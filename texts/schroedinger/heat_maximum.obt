@@ -25,40 +25,43 @@ Schema inner_top_at (i : IsInnerPoint K E a r D x t) : IsLocalTop K E a r w x t 
 End ;
 End ;
 
-Section (D : (Pi (z : Vec P) -> prop)) ;
+Section (D : (Pi (x : Vec E) (t : Scalar) -> prop)) ;
+# D as a condition on the pair z = (x, t).
+# Example: fst z <= snd z for the condition x <= t.
+abbrevTerm pairPart : (Pi (z : Vec P) -> prop) := (fn (z : Vec P) => (D (fst z)) (snd z)) ;
+let DP := (pairPart K E a r D) ;
 # w(x, t) as a function of the pair z = (x, t).
 # Example: fst z * snd z for w(x, t) = x t.
 abbrevTerm onPairs (w : Motion) : (Pi (z : Vec P) -> Scalar) := (fn (z : Vec P) => (w (fst z)) (snd z)) ;
-let parts := (fn (y : Vec E) (s : Scalar) => D (place y s)) ;
-Schema below_at (w : Motion) (v : Scalar) (m : (Forall (y : Vec P) (d : D y) -> (onPairs K E a r D w) y <= v)) (y : Vec E) (s : Scalar) (d : D (place y s)) : (w y) s <= v := (m (place y s) d) ;
-Schema inner_top_pair (w : Motion) (x : Vec E) (t : Scalar) (m : (Forall (y : Vec P) (d : D y) -> (onPairs K E a r D w) y <= (w x) t)) (i : IsInnerPoint K E a r parts x t) : IsLocalTop K E a r w x t :=
-  (inner_top_at K E a r parts w x t (fn (y : Vec E) (s : Scalar) (d : D (place y s)) => (below_at K E a r D w ((w x) t) m y s d)) i) ;
+Schema below_at (w : Motion) (v : Scalar) (m : (Forall (y : Vec P) (d : DP y) -> (onPairs K E a r D w) y <= v)) (y : Vec E) (s : Scalar) (d : (D y) s) : (w y) s <= v := (m (place y s) d) ;
+Schema inner_top_pair (w : Motion) (x : Vec E) (t : Scalar) (m : (Forall (y : Vec P) (d : DP y) -> (onPairs K E a r D w) y <= (w x) t)) (i : IsInnerPoint K E a r D x t) : IsLocalTop K E a r w x t :=
+  (inner_top_at K E a r D w x t (fn (y : Vec E) (s : Scalar) (d : (D y) s) => (below_at K E a r D w ((w x) t) m y s d)) i) ;
 # w(x, t) is the largest value of w on D.
 # Example: (1, 1) for w(x, t) = x t on [0, 1] x [0, 1].
 # Counterexample: (0, 1) for this w.
-abbrevFm IsTopAt (w : Motion) (x : Vec E) (t : Scalar) := Both (D (place x t)) (Forall (y : Vec P) (d : D y) -> (onPairs K E a r D w) y <= (w x) t) ;
-Schema top_of_maximum (w : Motion) (z : Vec P) (m : IsMaximumAt K P D (onPairs K E a r D w) z) : IsTopAt K E a r D w (fst z) (snd z) := m ;
+abbrevFm IsTopAt (w : Motion) (x : Vec E) (t : Scalar) := Both ((D x) t) (Forall (y : Vec P) (d : DP y) -> (onPairs K E a r D w) y <= (w x) t) ;
+Schema top_of_maximum (w : Motion) (z : Vec P) (m : IsMaximumAt K P DP (onPairs K E a r D w) z) : IsTopAt K E a r D w (fst z) (snd z) := m ;
 Section (u g : Motion) ;
 let w := (fn (y : Vec E) (s : Scalar) => (u y) s - (g y) s) ;
 let gapHere := (onPairs K E a r D (fn (y : Vec E) (s : Scalar) => (u y) s - (g y) s)) ;
 # (x, t) is an inner point of D with u_t <= sum of the second derivatives of u, and with > in place of <= for g.
 # Example: (0, 1) for D = [-1, 1] x [0, 1], u = 0 and g(x, t) = t.
 # Counterexample: (0, 0) for these.
-abbrevFm IsInsideCase (x : Vec E) (t : Scalar) := Both (IsInnerPoint K E a r parts x t) (Both (IsHeatBelow K E a r u x t) (IsHeatAbove K E a r g x t)) ;
+abbrevFm IsInsideCase (x : Vec E) (t : Scalar) := Both (IsInnerPoint K E a r D x t) (Both (IsHeatBelow K E a r u x t) (IsHeatAbove K E a r g x t)) ;
 # Each point (x, t) of D has u(x, t) - g(x, t) <= B or is such an inner point.
 # Example: u = 0, g(x, t) = t and B = 0 on D = [0, 1] x [0, 1]: the inner points have t > 0, and the other ones with t > 0 have u - g = -t <= 0.
 # Counterexample: u(x, t) = x, g(x, t) = t and B = 0 on this D: (1, 1/2) is no inner point, and u - g = 1/2 there.
-abbrevFm IsEdgeBelow (B : Scalar) := (Forall (x : Vec E) (t : Scalar) (d : D (place x t)) -> Or ((w x) t <= B) (IsInsideCase K E a r D u g x t)) ;
-Schema no_maximum_inside (x : Vec E) (t : Scalar) (m : (Forall (y : Vec P) (d : D y) -> gapHere y <= (w x) t)) (i : IsInsideCase K E a r D u g x t) : False :=
+abbrevFm IsEdgeBelow (B : Scalar) := (Forall (x : Vec E) (t : Scalar) (d : (D x) t) -> Or ((w x) t <= B) (IsInsideCase K E a r D u g x t)) ;
+Schema no_maximum_inside (x : Vec E) (t : Scalar) (m : (Forall (y : Vec P) (d : DP y) -> gapHere y <= (w x) t)) (i : IsInsideCase K E a r D u g x t) : False :=
   (no_inner_maximum K E a r u g x t (inner_top_pair K E a r D w x t m (fst i)) (fst (snd i)) (snd (snd i))) ;
 Schema below_edge (B v : Scalar) (x : Vec E) (t : Scalar) (no : (Forall (i : IsInsideCase K E a r D u g x t) -> False)) (c : Or (v <= B) (IsInsideCase K E a r D u g x t)) : v <= B :=
   (or_elim (v <= B) (IsInsideCase K E a r D u g x t) (v <= B) (l. l) (i. (false_elim (v <= B) (no i))) c) ;
-Schema maximum_on_edge (B : Scalar) (e : IsEdgeBelow K E a r D u g B) (x : Vec E) (t : Scalar) (d : D (place x t)) (m : (Forall (y : Vec P) (d : D y) -> gapHere y <= (w x) t)) : (w x) t <= B :=
+Schema maximum_on_edge (B : Scalar) (e : IsEdgeBelow K E a r D u g B) (x : Vec E) (t : Scalar) (d : (D x) t) (m : (Forall (y : Vec P) (d : DP y) -> gapHere y <= (w x) t)) : (w x) t <= B :=
   (below_edge K E a r D u g B ((w x) t) x t (fn (i : IsInsideCase K E a r D u g x t) => (no_maximum_inside K E a r D u g x t m i)) (e x t d)) ;
-Schema below_edge_everywhere (B : Scalar) (e : IsEdgeBelow K E a r D u g B) (x : Vec E) (t : Scalar) (m : IsTopAt K E a r D w x t) (y : Vec E) (s : Scalar) (d : D (place y s)) : (w y) s <= B :=
+Schema below_edge_everywhere (B : Scalar) (e : IsEdgeBelow K E a r D u g B) (x : Vec E) (t : Scalar) (m : IsTopAt K E a r D w x t) (y : Vec E) (s : Scalar) (d : (D y) s) : (w y) s <= B :=
   (fle_trans K ((w y) s) ((w x) t) B (below_at K E a r D w ((w x) t) (snd m) y s d) (maximum_on_edge K E a r D u g B e x t (fst m) (snd m))) ;
 # The comparison: u - g <= B on the edge of D gives u - g <= B on D.
-Schema heat_comparison (B : Scalar) (e : IsEdgeBelow K E a r D u g B) (z : Vec P) (m : IsMaximumAt K P D gapHere z) (y : Vec E) (s : Scalar) (d : D (place y s)) : (w y) s <= B :=
+Schema heat_comparison (B : Scalar) (e : IsEdgeBelow K E a r D u g B) (z : Vec P) (m : IsMaximumAt K P DP gapHere z) (y : Vec E) (s : Scalar) (d : (D y) s) : (w y) s <= B :=
   (below_edge_everywhere K E a r D u g B e (fst z) (snd z) (top_of_maximum K E a r D w z m) y s d) ;
 End ;
 End ;
