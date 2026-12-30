@@ -59,5 +59,6 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.27 | dual space of the weak topology | `functional_from_pair`, `functional_of_pair` in `dual_pairs.obt` |
 | 3.28, 3.29 | metrizable spaces | `countable_seminorms.obt`, `metrizable_space.obt` (a supremum for the series (3.15)) |
 | 3.30, 3.31 | Fréchet spaces, uniform boundedness | `frechet_space.obt` |
-| 3.32, 3.33 | open mapping theorem, examples | open |
+| 3.32 | open mapping theorem | `open_mapping_frechet.obt` |
+| 3.33 | examples of Fréchet spaces | open |
 | 3.36 to 3.47 | distributions, Fourier transform | open |

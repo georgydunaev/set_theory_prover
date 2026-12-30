@@ -1,6 +1,21 @@
 # texts/functional_analysis/open_mapping_frechet.obt
 # The open mapping theorem for Fréchet spaces: a continuous linear map from one onto another maps open sets to open sets, for real scalars.
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Theorem 3.32. The notes cite its proof.
+#
+# How to read the names (V, m, p, w, g as in countable_seminorms.obt; V', m', p', g' for the second space, with the same numbers w n):
+#   IsAlmostOpen T        for r > 0 there is s > 0 such that each v with g' v <= s is a limit of values T x with g x <= r
+#   IsOpenAtZero T        the same, with v = T x
+#   IsNearImage y a t     y is a limit of values T x with g (a - x) <= t/2
+#   IsCorrection y n p q  the step from a ball p to a smaller ball q in it, whose centre x has g' (y - T x) <= w n
+#   imageOf W             the values of T on W
+# Proved:
+# - almost_open: a linear map onto a Fréchet space is almost open, by Baire's theorem in the second space;
+# - open_from_almost: an almost open, continuous linear map is open around 0, if the first space is complete;
+# - frechet_open_mapping: T maps open sets to open sets, and frechet_inverse_continuous: if T has an inverse, this is continuous.
+#
+# [WHY] The balls of the second part are nested, so that their centres converge by the lemmas on balls in baire.obt, and no series is needed.
+# The sizes g and g' are premises of the theorems; cut_size_exists gives them, and reciprocal_weights the numbers w n.
+# Other premises of the last two: excluded middle, the supremum law, dependent choice, and that the seminorms of the second space separate points.
 use "frechet_space.obt";
 use "metrizable_space.obt";
 
@@ -104,6 +119,8 @@ Schema smaller_ball (a x : el V) (t : Scalar) (t0 : 0 < t) (h : g (a -_V x) <= h
   qed ;
 
 # One step: from the ball with centre a and radius t to one with radius t/8, whose centre x has T x near y.
+# Example: T x = x on R, y = 1 and w n = 1/(n + 1), n = 1: from the centre 0 and radius 2 to the centre 1 and radius 1/4.
+# Counterexample: the same with the new centre 0, as |1 - 0| > 1/2.
 abbrevFm IsCorrection (y : el V') (n : Nat) (p q : PointRadius K (el V)) :=
   (Forall (t0 : 0 < snd p) (h : IsNearImage K V V' g g' T y (fst p) (snd p)) -> Both (BallStep K (el V) (fn (x y : el V) => g (gadd V x (gneg V y))) (fn (x : el V) => x =_V x) p q) (Both (IsNearImage K V V' g g' T y (fst q) (snd q)) (g' (y -_V' T (fst q)) <= w n))) ;
 Schema correction (y : el V') (n : Nat) (a : el V) (t : Scalar) (t0 : 0 < t) (h : IsNearImage K V V' g g' T y a t) : (Exists (q : PointRadius K (el V)) * IsCorrection em K V V' g g' T mx my ad w wt ao y n (pair (x. Scalar) a t) q) :=
@@ -276,5 +293,62 @@ Schema almost_open (em : ExcludedMiddle) (complete : SupremumLaw K) (dc : Depend
       (fn (v : el V') (h : g' v <= d) => almost_from_ball K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l em complete r n c s s0 near v ((small v) h))
     show (Exists (s : Scalar) * Both (0 < s) (Forall (v : el V') (h : g' v <= s) (e : Scalar) (e0 : 0 < e) -> (Exists (x : el V) * Both (g x <= r) (g' (v -_V' T x) <= e)))) with d by d0 and goal
   qed ;
+
+End ;
+
+# ---- Theorem 3.32 ----
+
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (p : (Pi (n : Nat) -> SizeOn K V m)) (f : IsSeminormFamily K V m Nat p) (w : (Pi (n : Nat) -> rel (ring K))) (wt : IsNullWeights K w) (g : SizeOn K V m) (cs : IsCutSize K V m vl p f w wt g) (V' : AbelianGroup) (m' : (Pi (c : rel (ring K)) (x : el V') -> el V')) (vl' : VectorSpaceLaws K V' (c. x. m' c x)) (p' : (Pi (n : Nat) -> SizeOn K V' m')) (f' : IsSeminormFamily K V' m' Nat p') (g' : SizeOn K V' m') (cs' : IsCutSize K V' m' vl' p' f' w wt g') (T : (Pi (x : el V) -> el V')) (l : (Both (Forall (x y : el V) -> Id (el V') (T (gadd V x y)) (gadd V' (T x) (T y))) (Forall (c : rel (ring K)) (x : el V) -> Id (el V') (T (m c x)) (m' c (T x))))) ;
+open scalar_signs K ;
+open groups_signs ;
+let x - y := (rsub Ring x y) ;
+
+# The values T x for x in W.
+# Example: T x = x1 on the plane and W = the disc |x| < 1: the numbers between -1 and 1.
+abbrevTerm imageOf : (Pi (W : Sets (el V)) -> Sets (el V')) := (fn (W : Sets (el V)) (y : el V') => (Exists (x : el V) * Both (W x) (T x =_V' y))) ;
+
+Schema continuous_small (c : IsFamilyContinuousMap K V m vl Nat p f V' m' vl' Nat p' f' T l) : IsSmallAtZero K V V' g g' T :=
+  proof
+    take (e : Scalar) (e0 : 0 < e)
+    obtain q where s : IsFiniteSum K V' m' Nat p' q and k : (Forall (y : el V') (h : q y <= e) -> g' y <= e) by cut_below_sum K V' m' vl' p' f' w wt g' cs' e e0
+    let Ball := (seminormBall K V' m' q 0_V' e)
+    have sq : IsSeminorm K V' m' q by finite_sum_seminorm K V' m' vl' Nat p' f' q s
+    have zeroIn : Ball (T 0_V) by transport (el V') (z. Ball z) 0_V' (T 0_V) (eq_sym (el V') (T 0_V) 0_V' (group_hom_zero V V' (x. T x) (x. y. (((fst l) x) y)))) (seminorm_ball_center K V' m' vl' q sq 0_V' e e0)
+    obtain a where sa : IsFiniteSum K V m Nat p a and some : (Exists (t : Scalar) * Both (0 < t) (Within (el V) (seminormBall K V m a 0_V t) (fn (x : el V) => Ball (T x)))) by (((c Ball) (seminorm_ball_open K V' m' vl' Nat p' f' q s 0_V' e)) 0_V) zeroIn
+    obtain (t : Scalar) where t0 : 0 < t and i : (Within (el V) (seminormBall K V m a 0_V t) (fn (x : el V) => Ball (T x))) by some
+    obtain (d : Scalar) where d0 : 0 < d and j : (Forall (x : el V) (h : g x <= d) -> a x < t) by ((small_finite_sum K V m vl p f w wt g cs a sa) t) t0
+    show (Exists (d : Scalar) * Both (0 < d) (Forall (x : el V) (h : g x <= d) -> g' (T x) <= e)) with d by d0 and
+      (fn (x : el V) (h : g x <= d) => (k (T x)) (fst (transport Scalar (z. z < e) (q (T x -_V' 0_V')) (q (T x)) (eq_sym Scalar (q (T x)) (q (T x -_V' 0_V')) (at_zero K V' m' vl' Nat p' f' q (T x)))
+        ((i x) (transport Scalar (z. z < t) (a x) (a (x -_V 0_V)) (at_zero K V m vl Nat p f a x) ((j x) h))))))
+  qed ;
+Schema size_definite (sp : IsSeparatingFamily K V' m' vl' Nat p' f') (v : el V') (h : g' v = 0) : v =_V' 0_V' :=
+  (cut_distance_definite K V' m' vl' p' f' w wt g' cs' sp v 0_V' (eq_trans Scalar (g' (v -_V' 0_V')) (g' v) 0 (eq_map (el V') Scalar (z. g' z) (v -_V' 0_V') v (calc v -_V' 0_V' =_V' v by algebra)) h)) ;
+Schema open_at_zero (em : ExcludedMiddle) (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (dc' : DependentChoice (NumberedOf (PointRadius K (el V')))) (BX : IsCompleteFamily K V m vl Nat p f) (BY : IsCompleteFamily K V' m' vl' Nat p' f') (sp : IsSeparatingFamily K V' m' vl' Nat p' f') (c : IsFamilyContinuousMap K V m vl Nat p f V' m' vl' Nat p' f' T l) (sj : (Forall (y : el V') -> (Exists (x : el V) * T x =_V' y))) : IsOpenAtZero K V V' g g' T :=
+  (open_from_almost em K V V' g g' T (cut_is_metric K V m vl p f w wt g cs) (cut_is_metric K V' m' vl' p' f' w wt g' cs') (fst l) w wt (almost_open K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l em complete dc' (frechet_metric_complete K V' m' vl' p' f' w wt g' cs' BY) sj) complete dc (frechet_metric_complete K V m vl p f w wt g cs BX)
+    (continuous_small K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l c) (fn (v : el V') (h : g' v = 0) => size_definite K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l sp v h) (fn (v : el V') => cut_nonneg K V' m' vl' p' f' w wt g' cs' v)) ;
+Schema moved_solution (x0 x : el V) (y0 y : el V') (h : T x0 =_V' y0) (k : T x =_V' y0 -_V' y) : T (x0 -_V x) =_V' y :=
+  (eq_trans (el V') (T (x0 -_V x)) (T x0 -_V' T x) y (group_hom_sub V V' (x. T x) (x. y. (((fst l) x) y)) x0 x)
+    (eq_trans (el V') (T x0 -_V' T x) (y0 -_V' (y0 -_V' y)) y (eq_map2 (el V') (el V') (el V') (a. b. a -_V' b) (T x0) y0 (T x) (y0 -_V' y) h k) (calc y0 -_V' (y0 -_V' y) =_V' y by algebra))) ;
+# Theorem 3.32 i) of the notes
+Schema frechet_open_mapping (em : ExcludedMiddle) (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (dc' : DependentChoice (NumberedOf (PointRadius K (el V')))) (BX : IsCompleteFamily K V m vl Nat p f) (BY : IsCompleteFamily K V' m' vl' Nat p' f') (sp : IsSeparatingFamily K V' m' vl' Nat p' f') (c : IsFamilyContinuousMap K V m vl Nat p f V' m' vl' Nat p' f' T l) (sj : (Forall (y : el V') -> (Exists (x : el V) * T x =_V' y))) (W : Sets (el V)) (o : (familyOpens K V m Nat p) W) : (familyOpens K V' m' Nat p') ((imageOf K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l) W) :=
+  (family_from_metric K V' m' vl' p' f' w wt g' cs' ((imageOf K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l) W) (proof
+    take (y0 : el V') (i : (Exists (x : el V) * Both (W x) (T x =_V' y0)))
+    obtain x0 where inW : W x0 and e : T x0 =_V' y0 by i
+    obtain (r : Scalar) where r0 : 0 < r and b : (Forall (z : el V) (n : g (x0 -_V z) <= r) -> W z) by ((metric_from_family K V m vl p f w wt g cs W o) x0) inW
+    obtain (s : Scalar) where s0 : 0 < s and k : (Forall (v : el V') (h : g' v <= s) -> (Exists (x : el V) * Both (g x <= r) (T x =_V' v))) by ((open_at_zero K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l em complete dc dc' BX BY sp c sj) r) r0
+    have all : (Forall (y : el V') (n : g' (y0 -_V' y) <= s) -> (Exists (x : el V) * Both (W x) (T x =_V' y))) by
+      proof
+        take (y : el V') (n : g' (y0 -_V' y) <= s)
+        obtain x where gx : g x <= r and tx : T x =_V' y0 -_V' y by (k (y0 -_V' y)) n
+        have near : g (x0 -_V (x0 -_V x)) <= r by transport (el V) (z. g z <= r) x (x0 -_V (x0 -_V x)) (calc x =_V x0 -_V (x0 -_V x) by algebra) gx
+        show (Exists (x : el V) * Both (W x) (T x =_V' y)) with (x0 -_V x) by (b (x0 -_V x)) near and moved_solution K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l x0 x y0 y e tx
+      qed
+    show (Exists (s : Scalar) * Both (0 < s) (Forall (y : el V') (n : g' (y0 -_V' y) <= s) -> (Exists (x : el V) * Both (W x) (T x =_V' y)))) with s by s0 and all
+  qed)) ;
+# Theorem 3.32 ii) of the notes: S is the inverse of T
+Schema frechet_inverse_continuous (em : ExcludedMiddle) (complete : SupremumLaw K) (dc : DependentChoice (NumberedOf (PointRadius K (el V)))) (dc' : DependentChoice (NumberedOf (PointRadius K (el V')))) (BX : IsCompleteFamily K V m vl Nat p f) (BY : IsCompleteFamily K V' m' vl' Nat p' f') (sp : IsSeparatingFamily K V' m' vl' Nat p' f') (c : IsFamilyContinuousMap K V m vl Nat p f V' m' vl' Nat p' f' T l) (sj : (Forall (y : el V') -> (Exists (x : el V) * T x =_V' y))) (S : (Pi (y : el V') -> el V)) (back : (Forall (x : el V) -> S (T x) =_V x)) (forth : (Forall (y : el V') -> T (S y) =_V' y)) (W : Sets (el V)) (o : (familyOpens K V m Nat p) W) : (familyOpens K V' m' Nat p') (fn (y : el V') => W (S y)) :=
+  (fn (y : el V') (h : W (S y)) => ball_within K V' m' vl' Nat p' f' ((imageOf K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l) W) (fn (y : el V') => W (S y)) y
+    (fn (z : el V') (i : (Exists (x : el V) * Both (W x) (T x =_V' z))) => (exists_elim (x. j. transport (el V) (u. W u) x (S z) (eq_trans (el V) x (S (T x)) (S z) (eq_sym (el V) (S (T x)) x (back x)) (eq_map (el V') (el V) (u. S u) (T x) z (snd j))) (fst j)) i))
+    (((frechet_open_mapping K V m vl p f w wt g cs V' m' vl' p' f' g' cs' T l em complete dc dc' BX BY sp c sj W o) y) (exists_intro (x. Both (W x) (T x =_V' y)) (S y) (both (W (S y)) (T (S y) =_V' y) h (forth y))))) ;
 
 End ;
