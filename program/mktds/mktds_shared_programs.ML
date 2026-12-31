@@ -11,7 +11,8 @@ struct
     structure A = MKTDSArithmetic
     structure M = MKTDSArithmeticNumbers
     val j = V "@j"
-    fun left_after u n = if n <= 0 then 0 else case u of Var _ => n - 1 | Node (_, _, us) => List.foldl (fn (u, n) => left_after u n) (n - 1) us
+    fun left_after (u : expr) (n : int) : int = if n <= 0 then 0 else case u of
+        Node (_, _, us) => List.foldl (fn (u, n) => left_after u n) (n - 1) us | _ => n - 1
     fun small n u = left_after u n > 0                                      (* u has fewer than n symbols *)
     val renamed = MKTDSArithmeticLaws.renamed
     val tree_lemmas = ref [] : (string * thm) list ref

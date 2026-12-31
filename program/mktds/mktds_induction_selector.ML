@@ -9,7 +9,6 @@ struct
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSExplicitProofs MKTDSCompleteInduction MKTDSProgramSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
-    structure K = MKTDSArithmeticBounds
     structure N = MKTDSFreshNames
     structure M = MKTDSArithmeticNumbers
     structure S = MKTDSSelectorProofs
@@ -139,11 +138,11 @@ struct
        for all p in codes, for some y, e: (y, (p, e)) is an instance. A name y that p does not use at all can be put for x. *)
     val each_formula_has_instance =
       let
-        fun apart q = conj (neg (eq q F.x_)) (neg (eq q F.d_))
-        val parameters_are_apart = K.least_induction ("isParameterClosed", N.parameters) apart
-              (let fun both h u = let val prover = MKTDSSideConditions.prover (List.map A.member_set h)
-                                 in andI2 (#different prover u F.x_) (#different prover u F.d_) end
-               in [fn _ => both [] N.first_parameter, fn hs => let val h = #1 (hd hs) in both [h] (sy "bit0" [A.element h]) end] end)
+        (* |- not q = z, for |- q in parameters and a name z of the formulas *)
+        fun apart hq z =
+          let val q = A.element hq
+          in valOf (List.find (fn th => concl th = neg (eq q z)) (parts (length F.all_names) (allInE MKTDSExtensionTruth.parameters_are_apart hq))) end
+          handle Option => raise MKTDS "apart"
         val hp = assume (mem vp MKTDSMetalemmaVerifier.codes)
         val th = N.with_fresh [hp] (fn (hq, cs) =>
           let val hc = hd cs
@@ -152,19 +151,19 @@ struct
               val s0 = is_set [] F.x_
           in obtain (allInE (allInE (at_with [s0] [F.x_] N.unused_names_can_be_put) hy) hc) (fn (e', h) =>
                let val no_q = allInE (at_with [A.member_set hy] [q] N.unused_is_absent) hc
-                   val different_ = allInE parameters_are_apart hq
                    val sub_ = andE1 h
                    val sets = [A.member_set hy, A.member_set hp, hd (parts 3 (open_def sub_))]
                    val m = triple q vp (Var e')
                    val e_i = unfold (body_variables instances) instances
                    val (z, r) = case definiens e_i of Node (_, [z], [r]) => (z, r) | _ => raise MKTDS "instances"
-                   fun some q' (v :: vs) th = (case q' of Node (_, [x], [r]) => exI x r v (some (put [] v x r) vs th) | _ => raise MKTDS "instances")
+                   fun some q' (v :: vs) th = (case q' of
+                         Node (_, [x], [r]) => exI x r v (some (put [] v x r) vs th) | _ => raise MKTDS "instances")
                      | some _ [] th = th
                    val inside = some (put [] m z r) [q, vp, Var e']
-                         (andIs [refl m, M.code_tree hp, hy, andE1 different_, andE2 different_, no_q, sub_])
+                         (andIs [refl m, M.code_tree hp, hy, apart hq F.x_, apart hq F.d_, no_q, sub_])
                    val th = move (fn w => mem m w) (sym e_i) (impEs (class_intro z r m) [is_set sets m, inside])
                    fun goal y' e' = mem (triple y' vp e') instances
                in exI y (ex e (goal vy ve)) q (exI e (goal q ve) (Var e') th) end) end)
-      in allInI p MKTDSMetalemmaVerifier.codes th end
+      in N.given_consistency (allInI p MKTDSMetalemmaVerifier.codes th) end
   end
 end;
