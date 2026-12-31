@@ -30,14 +30,14 @@ Schema near_values_tend (v : (Pi (n : Nat) -> NumFun K X)) (o : (Forall (n : Nat
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (N. s. (exists_intro N (fn (k : Nat) => fle_trans (transport (z. z <= freciprocal K (nadd N k)) (norm_sub_flip K (fieldNormed K) (u x) ((v (nadd N k)) x)) (o (nadd N k) x)) (s k)))) (freciprocals_vanish em K complete e e0))) ;
 Schema integrable_from_near (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (v : NumFun K X) * IsNearIntegrable K X L I u C e v))) : Both (IsIntegrable K X L I u) (Exists (R : Scalar) * Both (IntegralIs K X L I (fn (x : X) => |u x|) R) (R <= C)) :=
   proof
-    obtain (v : (Pi (n : Nat) -> NumFun K X)) where o : (Forall (n : Nat) -> IsNearIntegrable K X L I u C (freciprocal K n) (v n)) by (choice_of_first_terms K X cc) (fn (n : Nat) (v : NumFun K X) => IsNearIntegrable K X L I u C (freciprocal K n) v) (fn (n : Nat) => h (freciprocal K n) (freciprocal_pos K n))
+    obtain (v : (Pi (n : Nat) -> NumFun K X)) where o : (Forall (n : Nat) -> IsNearIntegrable K X L I u C (freciprocal K n) (v n)) by (choice_of_first_terms cc) (fn (n : Nat) (v : NumFun K X) => IsNearIntegrable K X L I u C (freciprocal K n) v) (fn (n : Nat) => h (freciprocal K n) (freciprocal_pos K n))
     obtain (J : (Pi (n : Nat) -> Scalar)) where j : (Forall (n : Nat) -> IntegralIs K X L I (fn (x : X) => |(v n) x|) (J n)) by integrals_exist em K complete X L I w un (fn (n : Nat) (x : X) => |(v n) x|) (fn (n : Nat) => (exists_elim (R. a. (exists_intro R (fst a))) (fst (snd (o n)))))
-    have t : (Forall (x : X) -> TendsTo K (fn (n : Nat) => (v n) x) (u x)) by (fn (x : X) => near_values_tend em K complete X L I w cc un uc u C v (fn (n : Nat) (x : X) => (snd (snd (o n))) x) x)
-    have m : IsMeasurable K X L I u by measurable_limit em K complete X L I w cc un uc v (fn (n : Nat) => (exists_elim (R. a. (integrable_is_measurable em K complete X L I w (v n) (exists_intro R a))) (fst (o n)))) (fn (x : X) => False) (null_empty w) u (fn (x : X) (z : Not False) => t x)
+    have t : (Forall (x : X) -> TendsTo K (fn (n : Nat) => (v n) x) (u x)) by (fn (x : X) => near_values_tend em complete w cc un uc C (fn (n : Nat) (x : X) => (snd (snd (o n))) x))
+    have m : IsMeasurable K X L I u by measurable_limit em complete w cc un uc (fn (n : Nat) => (exists_elim (R. a. (integrable_is_measurable em K complete X L I w (v n) (exists_intro R a))) (fst (o n)))) (null_empty w) (fn (x : X) (z : Not False) => t x)
     obtain (R : Scalar) where r : IntegralIs K X L I (fn (x : X) => |u x|) R and l : R <= C by
       fatou em K complete X L I w cc un uc (fn (n : Nat) (x : X) => |(v n) x|) J j C (fn (n : Nat) => (exists_elim (R. a. (transport (z. z <= C) (integral_determined em complete w (fst a) (j n)) (snd a))) (fst (snd (o n))))) (fn (x : X) => False) (null_empty w)
-        (fn (x : X) (z : Not False) (n : Nat) => fabs_nonneg K ((v n) x)) (fn (x : X) => |u x|) (fn (x : X) (z : Not False) => tends_abs K (fn (n : Nat) => (v n) x) (u x) (t x))
+        (fn (x : X) (z : Not False) (n : Nat) => fabs_nonneg) (fn (x : X) => |u x|) (fn (x : X) (z : Not False) => tends_abs (t x))
     show Both (IsIntegrable K X L I u) (Exists (R : Scalar) * Both (IntegralIs K X L I (fn (x : X) => |u x|) R) (R <= C)) by
-      both (measurable_is_integrable em K complete X L I w (fn (x : X) => False) (null_empty w) u m (fn (x : X) => |u x|) (exists_intro R r) (fn (x : X) (z : Not False) => fle_refl K (|u x|))) (exists_intro R (both r l))
+      both (measurable_is_integrable em K complete X L I w (fn (x : X) => False) (null_empty w) u m (fn (x : X) => |u x|) (exists_intro R r) (fn (x : X) (z : Not False) => fle_refl)) (exists_intro R (both r l))
   qed ;
 End ;

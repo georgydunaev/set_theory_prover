@@ -22,19 +22,19 @@ let Whole := (powerIntegral K I n) ;
 let simple := (power_integral K I (line_integral_laws em K complete I v) n) ;
 let moves := (fn (f : NumFun K (el (vecs (normedPower K n)))) (R : (rel (ring K))) (j : (IntegralIs K (el (vecs (normedPower K n))) (fn (f : NumFun K (el (vecs (normedPower K n)))) => (IsBump K (normedPower K n) f)) (powerIntegral K I n) f R)) (c : (el (vecs (normedPower K n)))) => (power_integral_translated em K complete I v n f R j c)) ;
 Schema kernel_value_small_far (t : Scalar) (t0 : 0 < t) (f : NumFun K (Vec F)) (C : Scalar) (bf : (Forall (x : Vec F) -> |f x| <= C)) (sf : IsSmallFar K F f) (u : NumFun K (Vec F)) (hu : (Forall (x : Vec F) -> IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) Whole (fn (y : Vec F) => p t x y * f y) (u x))) : IsSmallFar K F u :=
-  (exists_elim (m. hm. (kernel_keeps_small_far em K complete F Whole simple moves (gauss t) (fn (z : Vec F) => gauss_above_zero em K complete d i I v cc un uc cn ux a ja n t t0 z) (gauss_has_total em K complete d i I v cc un uc cn ux a ja n t t0) (fn (x y : Vec F) => p t x y) (inv (dm t)) (fst (growth_positive im (fst t0)))
-      (fn (x y : Vec F) => (evolution_row_below em K complete F Whole simple moves M M0 dm im (fn (t : Scalar) => gauss t) (fn (t : Scalar) (t0 : 0 < t) (z : Vec F) => gauss_above_zero em K complete d i I v cc un uc cn ux a ja n t t0 z) (fn (t : Scalar) (t0 : 0 < t) => gauss_has_total em K complete d i I v cc un uc cn ux a ja n t t0) p bd t t0 x y)) f C bf m (fst hm) sf u hu))
+  (exists_elim (m. hm. (kernel_keeps_small_far em K complete F Whole simple moves (gauss t) (fn (z : Vec F) => gauss_above_zero em complete i v cc un uc cn ux ja t0) (gauss_has_total em complete i v cc un uc cn ux ja t0) (fn (x y : Vec F) => p t x y) (inv (dm t)) (fst (growth_positive im (fst t0)))
+      (fn (x y : Vec F) => (evolution_row_below em K complete F Whole simple moves M M0 dm im (fn (t : Scalar) => gauss t) (fn (t : Scalar) (t0 : 0 < t) (z : Vec F) => gauss_above_zero em complete i v cc un uc cn ux ja t0) (fn (t : Scalar) (t0 : 0 < t) => gauss_has_total em complete i v cc un uc cn ux ja t0) p bd t t0 x y)) f C bf m (fst hm) sf u hu))
     (snd (snd (gauss_power_moment em complete i v cc un uc cn ux (heat_rate_positive t0) (ja t t0) (fzero_lt_one K) n)))) ;
 Schema small_far_equal (f g : NumFun K (Vec F)) (sf : IsSmallFar K F f) (h : (Forall (x : Vec F) -> g x = f x)) : IsSmallFar K F g :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (r. hr. exists_intro r (fn (x : Vec F) (l : r <= |x|_F) => (transport (y. |y| <= e) (eq_sym (h x)) (hr x l)))) (sf e e0)) ;
 Schema evolution_small_far (f : NumFun K (Vec F)) (C : Scalar) (bf : (Forall (x : Vec F) -> |f x| <= C)) (sf : IsSmallFar K F f) (U : (Pi (t : Scalar) -> NumFun K (Vec F))) (hU : IsUniformEvolution K F Whole dm p f C U) (t : Scalar) (t0 : 0 <= t) : IsSmallFar K F (U t) :=
-  (or_elim (z. (transport Scalar (s. IsSmallFar K F (U s)) 0 t (eq_sym z) (small_far_equal em K complete d i I v cc un uc cn ux a ja n up uq ck uw M M0 dm im p bd jc co f (U 0) sf (fst (fst hU)))))
-    (z. (kernel_value_small_far em K complete d i I v cc un uc cn ux a ja n up uq ck uw M M0 dm im p bd jc co t z f C bf sf (U t) ((snd (fst hU)) t z)))
+  (or_elim (z. (transport (s. IsSmallFar K F (U s)) (eq_sym z) (small_far_equal bd jc co sf (fst (fst hU)))))
+    (z. (kernel_value_small_far bd jc co z bf sf ((snd (fst hU)) t z)))
     (fzero_or_pos t0)) ;
 Schema vanishing_evolution (f : NumFun K (Vec F)) (cf : IsContinuousMap K F (fieldNormed K) f) (sf : IsSmallFar K F f) : (Exists (C : Scalar) * (Exists (U : (Pi (t : Scalar) -> NumFun K (Vec F))) * Both (IsUniformEvolution K F Whole dm p f C U) (Forall (t : Scalar) (t0 : 0 <= t) -> IsSmallFar K F (U t)))) :=
-  (exists_elim (C. bf. exists_elim (U. hU. exists_intro C (exists_intro U (both hU (fn (t : Scalar) (t0 : 0 <= t) => evolution_small_far em K complete d i I v cc un uc cn ux a ja n up uq ck uw M M0 dm im p bd jc co f C bf sf U hU t t0))))
-      (evolution_between_gaussians em K complete d i I v cc un uc cn ux a ja n up uq ck uw M M0 dm im p bd jc co f C bf (vanishing_is_uniform em K F (clusters_power em K complete n) f cf sf)))
-    (vanishing_function_bounded em K F (clusters_power em K complete n) f cf sf)) ;
+  (exists_elim (C. bf. exists_elim (U. hU. exists_intro C (exists_intro U (both hU (fn (t : Scalar) (t0 : 0 <= t) => evolution_small_far bd jc co bf sf hU t0))))
+      (evolution_between_gaussians bd jc co bf (vanishing_is_uniform em (clusters_power em complete) cf sf)))
+    (vanishing_function_bounded em (clusters_power em complete) cf sf)) ;
 End ;
 End ;
 End ;
