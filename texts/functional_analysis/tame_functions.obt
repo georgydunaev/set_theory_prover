@@ -33,6 +33,12 @@ Schema tame_from (N : Scalar) (f : PlaneMap) (a : 0 <= N) (l1 : (Forall (y p q :
     show IsTame K f by exists_intro (N. IsTameBy K N f) N (both (0 <= N) (Both (LipschitzInEach K N f) (Both (Forall (x y : Scalar) -> |f x y| <= N) (VanishesBeyond K N f))) a
       (both (LipschitzInEach K N f) (Both (Forall (x y : Scalar) -> |f x y| <= N) (VanishesBeyond K N f)) l (both (Forall (x y : Scalar) -> |f x y| <= N) (VanishesBeyond K N f) b z)))
   qed ;
+Schema no_change_at_zero (d : Scalar) : |0 - 0| <= 0 * d := (transport Scalar (z. |0 - 0| <= z) (0 * 0) (0 * d) (calc 0 * 0 = 0 * d by algebra) (size_at_most_zero K (0 - 0) 0 (calc 0 - 0 = 0 by algebra))) ;
+Schema zero_is_tame : IsTame K (fn (x y : Scalar) => 0) :=
+  proof
+    show IsTame K (fn (x y : Scalar) => 0) by tame_from K 0 (fn (x y : Scalar) => 0) (fle_refl K 0) (fn (y p q : Scalar) => no_change_at_zero K (|p - q|)) (fn (x p q : Scalar) => no_change_at_zero K (|p - q|)) (fn (x y : Scalar) => fle_of_eq K (|0|) 0 (fabs_zero K))
+      (fn (x y : Scalar) (k : 0 <= |x|) => refl 0) (fn (x y : Scalar) (k : 0 <= |y|) => refl 0)
+  qed ;
 Schema same_values_tame (f g : PlaneMap) (e : (Forall (x y : Scalar) -> f x y = g x y)) (t : IsTame K f) : IsTame K g :=
   (exists_elim (N. i. tame_from K N g (fst i)
     (fn (y p q : Scalar) => transport Scalar (z. |z| <= N * |p - q|) (f p y - f q y) (g p y - g q y) (calc f p y - f q y = g p y - f q y by e p y at f p y = g p y - g q y by e q y) ((fst (fst (snd i))) y p q))
