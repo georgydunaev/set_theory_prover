@@ -1,0 +1,147 @@
+# texts/functional_analysis/closed_families.obt
+# When the functions of a family lie in the Schwartz space of several variables: a family that contains the partial derivatives of its functions, with bounds.
+# It is the common step of the products with coordinates and of the Fourier transform (coordinate_products.obt, directional_transform.obt).
+#
+# How to read the names (X, I, move, V, ev, p, w as in partial_function_space.obt; the functions of the family are val s for the states s in St):
+#   next i s                 the state of the partial derivative of val s in the direction i
+#   afterWord a s            the state of the partial derivative with the word a
+#   IsClosedFamily val next q c   val (next i s) is the partial derivative of val s; the sizes q n s grow with n; q n (next i s) <= c n q (n + 1) s;
+#                            and for each n there are N and B with |w n t| |val s t| <= B q N s for all s and t
+# Proved:
+# - closed_family_element: each val s is the function of an element x of V, whose partial derivative with the word a is val (afterWord a s);
+# - closed_family_size: for each n there are N and B with p n x <= B q N s for all these s and x;
+# - partial_same_function: two elements of V with the same function are equal.
+#
+# [WHY] With states no formula for a derivative of higher order is needed, only one step.
+use "smooth_multiplier.obt" ;
+use "partial_tempered.obt" ;
+
+Section (X I : (LargeType 0)) (St : (LargeType 0)) (next : (Pi (i : I) (s : St) -> St)) ;
+# Example: St the functions on K^2 and next i s the partial derivative of s: for the word i j the derivative of s by j and then by i.
+abbrevTerm afterWord (a : (List I)) (s : St) : St := (list_rec (b. St) s (i. b. r. next i r) a) ;
+End ;
+
+Section (K : OrderedField) (X I : (LargeType 0)) (move : (Pi (i : I) (s : rel (ring K)) (x : X) -> X)) (w : PointWeights K X)
+  (St : (LargeType 0)) (val : (Pi (s : St) (t : X) -> rel (ring K))) (next : (Pi (i : I) (s : St) -> St)) (q : (Pi (n : Nat) (s : St) -> rel (ring K)))
+  (c : (Pi (n : Nat) -> rel (ring K))) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+# Example: q n s >= 0, and q n s <= q (n + 1) s.
+abbrevFm AreGrowingSizes := (Both (Forall (n : Nat) (s : St) -> 0 <= q n s) (Forall (n : Nat) (s : St) -> q n s <= q (succ n) s)) ;
+# Example: q n s the seminorm p n of an element s, next i s its partial derivative, and c n = 1.
+abbrevFm AreNextSizes := (Both (Forall (n : Nat) -> 0 <= c n) (Forall (i : I) (n : Nat) (s : St) -> q n (next i s) <= c n * q (succ n) s)) ;
+# Example: B = 1 and N = n for the seminorms.
+abbrevFm IsValueBound (n N : Nat) (B : Scalar) := (Both (0 <= B) (Forall (s : St) (t : X) -> |(w n) t| * |val s t| <= B * q N s)) ;
+# Example: St the Schwartz space on K^2.
+# Counterexample: St with the one function 1 on K^2 and next i 1 = 1: the derivative of 1 is 0.
+abbrevFm IsClosedFamily := (Both (Forall (i : I) (s : St) (t : X) (u v : Scalar) ->
+  IsCurvePrimitive K Line (fn (r : Scalar) => val (next i s) (move i r t)) (fn (r : Scalar) => val s (move i r t)) u v)
+  (Both (AreGrowingSizes K X I move w St val next q c) (Both (AreNextSizes K X I move w St val next q c) (Forall (n : Nat) -> (Exists (N : Nat) * (Exists (B : Scalar) * IsValueBound K X I move w St val next q c n N B)))))) ;
+End ;
+
+# ---- the constants of repeated steps ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema family_scaled_step (B x y z : Scalar) (B0 : 0 <= B) (h : x <= y * z) : B * x <= B * y * z :=
+  (calc B * x <= B * (y * z) by fmul_le B0 h = B * y * z by algebra) ;
+Schema family_step_size (x c y f z z' : Scalar) (h : x <= c * y) (y0 : 0 <= y) (c0 : 0 <= 1 + c) (h' : y <= f * z) (e : z = z') : x <= (1 + c) * f * z' :=
+  (calc x <= c * y by h <= (1 + c) * y by fmul_le_right y0 (transport (z. c <= z) (gcomm Group c 1) (fle_add_nonneg K c 1 (fst (fzero_lt_one K))))
+    <= (1 + c) * (f * z) by fmul_le c0 h' = (1 + c) * (f * z') by e = (1 + c) * f * z' by algebra) ;
+End ;
+Section (K : OrderedField) (c : (Pi (n : Nat) -> rel (ring K))) (c0 : (Forall (n : Nat) -> fle K (rzero (ring K)) (c n))) ;
+open normed_signs K ;
+# The factor for l steps that begin at the size n: (1 + c n) (1 + c (n + 1)) ... (1 + c (n + l - 1)).
+# Example: c n = 1: 2^l.
+abbrevTerm stepFactor (l : Nat) : (Pi (n : Nat) -> Scalar) := (nat_rec (l. (Pi (n : Nat) -> Scalar)) (fn (n : Nat) => 1) (l. h. (fn (n : Nat) => (1 + c n) * h (succ n))) l) ;
+Schema first_step_factor (n : Nat) : 0 <= 1 + c n := (fadd_nonneg (fst (fzero_lt_one K)) (c0 n)) ;
+Schema step_factor_above_one (l : Nat) : (Forall (n : Nat) -> 1 <= (stepFactor K c c0 l) n) :=
+  (nat_rec (l. (Forall (n : Nat) -> 1 <= (stepFactor K c c0 l) n)) (fn (n : Nat) => fle_refl)
+    (l. h. (fn (n : Nat) => (calc 1 = 1 * 1 by algebra <= (1 + c n) * (stepFactor K c c0 l) (succ n) by
+      fmul_le_both (fst (fzero_lt_one K)) (fle_add_nonneg (c0 n)) (fst (fzero_lt_one K)) (h (succ n))))) l) ;
+Schema step_factor_grows (l : Nat) : (Forall (n : Nat) -> (stepFactor K c c0 l) n <= (stepFactor K c c0 (succ l)) n) :=
+  (nat_rec (l. (Forall (n : Nat) -> (stepFactor K c c0 l) n <= (stepFactor K c c0 (succ l)) n)) (fn (n : Nat) => (step_factor_above_one K c c0 (succ zero)) n)
+    (l. h. (fn (n : Nat) => fmul_le (first_step_factor K c c0 n) (h (succ n)))) l) ;
+Schema step_factor_later (l j n : Nat) : (stepFactor K c c0 l) n <= (stepFactor K c c0 (nadd l j)) n :=
+  (nat_rec (j. (stepFactor K c c0 l) n <= (stepFactor K c c0 (nadd l j)) n) fle_refl
+    (j. h. fle_trans h ((step_factor_grows K c c0 (nadd l j)) n)) j) ;
+End ;
+
+Section (K : OrderedField) (X I : (LargeType 0)) (move : (Pi (i : I) (s : rel (ring K)) (x : X) -> X)) (w : PointWeights K X)
+  (St : (LargeType 0)) (val : (Pi (s : St) (t : X) -> rel (ring K))) (next : (Pi (i : I) (s : St) -> St)) (q : (Pi (n : Nat) (s : St) -> rel (ring K)))
+  (c : (Pi (n : Nat) -> rel (ring K))) (cf : IsClosedFamily K X I move w St val next q c) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let after a s := (afterWord X I St next a s) ;
+let len a := (wordLength I a) ;
+let c0 := (fst (fst (snd (snd cf)))) ;
+let factor l n := ((stepFactor K c (fst (fst (snd (snd cf)))) l) n) ;
+Schema family_sizes_later (n i : Nat) (s : St) : q n s <= q (nadd n i) s :=
+  (nat_rec (i. q n s <= q (nadd n i) s) fle_refl (i. h. fle_trans h (((snd (fst (snd cf))) (nadd n i)) s)) i) ;
+Schema family_word_step (i : I) (a : (List I)) (s : St) (h : (Forall (n : Nat) -> q n (after a s) <= factor (len a) n * q (nadd n (len a)) s)) (n : Nat) :
+  q n (after (cons I i a) s) <= factor (len (cons I i a)) n * q (nadd n (len (cons I i a))) s :=
+  (family_step_size K (q n (next i (after a s))) (c n) (q (succ n) (after a s)) (factor (len a) (succ n)) (q (nadd (succ n) (len a)) s) (q (succ (nadd n (len a))) s)
+    ((((snd (fst (snd (snd cf)))) i) n) (after a s)) (((fst (fst (snd cf))) (succ n)) (after a s)) (first_step_factor K c c0 n) (h (succ n))
+    (eq_map Nat Scalar (z. q z s) (nadd (succ n) (len a)) (succ (nadd n (len a))) (nadd_succ_left n (len a)))) ;
+Schema family_word_size (a : (List I)) (s : St) : (Forall (n : Nat) -> q n (after a s) <= factor (len a) n * q (nadd n (len a)) s) :=
+  (list_rec (a. (Forall (n : Nat) -> q n (after a s) <= factor (len a) n * q (nadd n (len a)) s))
+    (fn (n : Nat) => (calc q n s <= q n s by fle_refl = 1 * q n s by algebra)) (i. a. h. (fn (n : Nat) => family_word_step i h n)) a) ;
+# all words with at most l letters at the same time
+Schema family_short_words (n l j : Nat) (a : (List I)) (e : Id Nat l (nadd (len a) j)) (s : St) : q n (after a s) <= factor l n * q (nadd n l) s :=
+  (transport (z. q n (after a s) <= factor z n * q (nadd n z) s) (eq_sym e)
+    (calc q n (after a s) <= factor (len a) n * q (nadd n (len a)) s by (family_word_size cf a s) n
+      <= factor (nadd (len a) j) n * q (nadd n (nadd (len a) j)) s by fmul_le_both (fle_trans (fst (fzero_lt_one K)) ((step_factor_above_one K c c0 (len a)) n))
+        (step_factor_later K c c0 (len a) j n) (((fst (fst (snd cf))) (nadd n (len a))) s)
+        (transport (z. q (nadd n (len a)) s <= q z s) (nadd_assoc n (len a) j) (family_sizes_later cf (nadd n (len a)) j s)))) ;
+abbrevTerm familyChain (s : St) : WordValues K X I := (fn (a : (List I)) (t : X) => val (after a s) t) ;
+Schema family_chain (s : St) : IsPartialChain K X I move (familyChain K X I move w St val next q c cf s) :=
+  (fn (a : (List I)) (i : I) (t : X) (u v : Scalar) => (((((fst cf) i) (after a s)) t) u) v) ;
+Schema family_bound (n : Nat) : (Exists (N : Nat) * (Exists (B : Scalar) * Both (0 <= B) (Forall (s : St) ->
+  IsWordBound K X I w (familyChain K X I move w St val next q c cf s) n (B * q N s)))) :=
+  (exists_elim (N. i. exists_elim (B. b. exists_intro (nadd N n) (exists_intro (B * factor n N) (both
+    (fmul_nonneg (fst b) (fle_trans (fst (fzero_lt_one K)) ((step_factor_above_one K c c0 n) N)))
+    (fn (s : St) (a : (List I)) (j : Nat) (l : Id Nat n (nadd (len a) j)) (t : X) =>
+      (calc |(w n) t| * |val (after a s) t| <= B * q N (after a s) by ((snd b) (after a s)) t
+        <= B * factor n N * q (nadd N n) s by family_scaled_step (fst b) (family_short_words cf N l s)))))) i) ((snd (snd (snd cf))) n)) ;
+Section (Z : Sets X) (no : (Forall (t : X) (z : Z t) -> False)) ;
+Schema family_admitted (s : St) : IsPartialAdmitted K X I move w Z (familyChain K X I move w St val next q c cf s) :=
+  (both (family_chain cf s) (both (fn (a : (List I)) (t : X) (o : Z t) => false_elim ((no t) o))
+    (fn (n : Nat) => exists_elim (N. i. exists_elim (B. b. exists_intro (B * q N s) ((snd b) s)) i) (family_bound cf n)))) ;
+End ;
+End ;
+
+# ---- the elements with these functions ----
+Section (em : ExcludedMiddle) (K : OrderedField) (X I : (LargeType 0)) (move : (Pi (i : I) (s : rel (ring K)) (x : X) -> X)) (start : X)
+  (stay : (Forall (i : I) (t : X) -> Id X (move i (rzero (ring K)) t) t)) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+# a function without values ≠ 0 has only the partial derivatives 0
+Schema chain_of_zero_step (i : I) (u F : (Pi (t : X) -> Scalar)) (p : (Forall (t : X) (a b : Scalar) -> IsCurvePrimitive K Line
+  (fn (s : Scalar) => u (move i s t)) (fn (s : Scalar) => F (move i s t)) a b)) (e : (Forall (t : X) -> F t = 0)) (t : X) : u (move i 0 t) = 0 :=
+  (slope_of_zero_function K (fn (s : Scalar) => u (move i s t)) (fn (s : Scalar) => F (move i s t)) (p t) (fn (s : Scalar) => e (move i s t)) 0) ;
+Schema chain_of_zero (g : WordValues K X I) (h : IsPartialChain K X I move g) (z : (Forall (t : X) -> (g (nil I)) t = 0)) (a : (List I)) : (Forall (t : X) -> (g a) t = 0) :=
+  (list_rec (a. (Forall (t : X) -> (g a) t = 0)) z (i. a. e. (fn (t : X) => transport (y. (g (cons I i a)) y = 0) ((stay i) t)
+    (chain_of_zero_step em K X I move start stay i (g (cons I i a)) (g a) ((h a) i) e t))) a) ;
+Section (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (ev : (Pi (x : el V) -> WordValues K X I))
+  (w : PointWeights K X) (Z : Sets X) (p : (Pi (n : Nat) -> SizeOn K V m)) (sp : IsPartialSpaceBy K X I move V m ev w Z) (sz : IsWordSize K X I V m ev w p) ;
+open groups_signs ;
+Schema partial_same_function (x y : el V) (h : (Forall (t : X) -> ((ev x) (nil I)) t = ((ev y) (nil I)) t)) : x =_V y :=
+  (group_sub_zero (((snd (snd (snd sp))) (x -_V y)) (fn (a : (List I)) (t : X) => (chain_of_zero em K X I move start stay (ev (x -_V y)) (fst ((fst (snd sp)) (x -_V y)))
+    (fn (t : X) => (calc ((ev (x -_V y)) (nil I)) t = ((ev x) (nil I)) t - ((ev y) (nil I)) t by word_evaluated_difference move start vl (fst sp) sz
+      = ((ev y) (nil I)) t - ((ev y) (nil I)) t by h t at ((ev x) (nil I)) t = 0 by algebra)) a) t))) ;
+Section (no : (Forall (t : X) (z : Z t) -> False)) (St : Large) (val : (Pi (s : St) (t : X) -> rel (ring K))) (next : (Pi (i : I) (s : St) -> St))
+  (q : (Pi (n : Nat) (s : St) -> rel (ring K))) (c : (Pi (n : Nat) -> rel (ring K))) (cf : IsClosedFamily K X I move w St val next q c) ;
+let after a s := (afterWord X I St next a s) ;
+Schema closed_family_element (s : St) : (Exists (x : el V) * (Forall (a : (List I)) (t : X) -> ((ev x) a) t = val (after a s) t)) :=
+  (((fst (snd (snd sp))) (familyChain K X I move w St val next q c cf s)) (family_admitted cf no s)) ;
+Schema closed_family_values (s : St) (x : el V) (h : (Forall (t : X) -> ((ev x) (nil I)) t = val s t)) (a : (List I)) (t : X) : ((ev x) a) t = val (after a s) t :=
+  (exists_elim (y. e. transport (z. ((ev z) a) t = val (after a s) t) (partial_same_function em start stay vl sp sz (fn (t : X) =>
+    eq_trans ((e (nil I)) t) (eq_sym (h t)))) ((e a) t)) (closed_family_element em start stay vl sp sz no cf s)) ;
+Schema closed_family_size (n : Nat) : (Exists (N : Nat) * (Exists (B : Scalar) * Both (0 <= B) (Forall (s : St) (x : el V)
+  (h : (Forall (t : X) -> ((ev x) (nil I)) t = val s t)) -> (p n) x <= B * q N s))) :=
+  (exists_elim (N. i. exists_elim (B. b. exists_intro N (exists_intro B (both (fst b) (fn (s : St) (x : el V)
+    (h : (Forall (t : X) -> ((ev x) (nil I)) t = val s t)) => word_size_is_smallest move start vl (fst sp) sz
+      (fn (a : (List I)) (j : Nat) (l : Id Nat n (nadd (wordLength I a) j)) (t : X) => fle_eq (eq_map (z. |(w n) t| * |z|)
+        (eq_sym (closed_family_values em start stay vl sp sz no cf s x h a t))) refl (((((snd b) s) a) j) l t)))))) i) (family_bound cf n)) ;
+End ;
+End ;
+End ;
