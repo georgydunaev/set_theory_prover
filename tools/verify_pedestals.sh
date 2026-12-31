@@ -419,6 +419,7 @@ FAST_TESTS="
   test_publish_pages
   test_report_consistency
   test_run_progress
+  test_site_run
   test_run_ml_safe
   test_skipped_tests
   test_cost_page
