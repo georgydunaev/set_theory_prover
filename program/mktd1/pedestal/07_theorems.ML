@@ -905,7 +905,7 @@ struct
         in
           case p of
               PPedestalDef_prf (nm, _) => node (named nm) []
-            | PAxiom_prf (nm, _) => node (named nm) []
+            | PAxiom_prf _ => node (rule_name q) []
             | PThm_prf nm => node (named nm) []
             | PAlias_prf (nm, _, b) => node (named nm) [b]
             | PSlot_prf i => node ("PSlot_prf " ^ Int.toString i) []
