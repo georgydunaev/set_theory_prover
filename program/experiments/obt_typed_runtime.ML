@@ -70,14 +70,25 @@ struct
   fun chr8 n = let val k = force n : Nat in if k < 256 then SOME (B (IntInf.toInt k)) else NONE end
 
   datatype Rest = At of string * int | Cells of UChar8 List Th
+  fun rest (S s) = At (s, 0) | rest (Implode l) = Cells l
+  fun next (At (s, i)) = if i >= size s then NONE else SOME (Now (B (Char.ord (String.sub (s, i)))), At (s, i + 1))
+    | next (Cells l) = (case force l of Nil => NONE | Cons (u, m) => SOME (u, Cells m))
+  fun ltString (a, b) =
+    case (force a, force b) of
+        (S s, S t) => String.compare (s, t) = LESS
+      | (v, w) =>
+          let
+            fun go (x, y) =
+              case (next x, next y) of
+                  (_, NONE) => false
+                | (NONE, SOME _) => true
+                | (SOME (u, x'), SOME (v, y')) => let val j = codeOf u val k = codeOf v in j < k orelse (j = k andalso go (x', y')) end
+          in go (rest v, rest w) end
   fun eqString (a, b) =
     case (force a, force b) of
         (S s, S t) => s = t
       | (v, w) =>
           let
-            fun rest (S s) = At (s, 0) | rest (Implode l) = Cells l
-            fun next (At (s, i)) = if i >= size s then NONE else SOME (Now (B (Char.ord (String.sub (s, i)))), At (s, i + 1))
-              | next (Cells l) = (case force l of Nil => NONE | Cons (u, m) => SOME (u, Cells m))
             fun go (x, y, seen) =
               case (next x, next y) of
                   (NONE, NONE) => let val u = S (String.implode (List.rev seen)) in keep (a, u); keep (b, u); true end

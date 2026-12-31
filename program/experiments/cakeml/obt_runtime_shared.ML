@@ -92,18 +92,18 @@ struct
           | _ => NONE
     in go (codes, []) end
 
+  fun rest v = case v of S s => At (s, 0) | C ("implode", [l]) => Cells l | _ => raise Other
+  fun next r =
+    case r of
+        At (s, i) => if i >= String.size s then NONE else SOME (now (B (byteAt s i)), At (s, i + 1))
+      | Cells l =>
+          (case force l of
+               C ("nil", [_]) => NONE
+             | C ("cons", [_, u, m]) => SOME (u, Cells m)
+             | _ => raise Other)
+  fun known u = case byteCode u of SOME k => k | NONE => raise Other
   fun eqString (a : Th, b : Th) =
     let
-      fun rest v = case v of S s => At (s, 0) | C ("implode", [l]) => Cells l | _ => raise Other
-      fun next r =
-        case r of
-            At (s, i) => if i >= String.size s then NONE else SOME (now (B (byteAt s i)), At (s, i + 1))
-          | Cells l =>
-              (case force l of
-                   C ("nil", [_]) => NONE
-                 | C ("cons", [_, u, m]) => SOME (u, Cells m)
-                 | _ => raise Other)
-      fun known u = case byteCode u of SOME k => k | NONE => raise Other
       fun go (x, y, seen) =
         let val nx = next x val ny = next y in
           case (nx, ny) of
@@ -122,6 +122,28 @@ struct
         | _ => other ()
     end
 
+  fun ltString (a : Th, b : Th) =
+    let
+      fun codes (s, t, i) =
+        if i >= String.size t then 0 = 1 else if i >= String.size s then 0 = 0
+        else let val j = byteAt s i val k = byteAt t i in j < k orelse (j = k andalso codes (s, t, i + 1)) end
+      fun go (x, y) =
+        let val nx = next x val ny = next y in
+          case (nx, ny) of
+              (_, NONE) => 0 = 1
+            | (NONE, SOME _) => 0 = 0
+            | (SOME (u, x'), SOME (v, y')) =>
+                let val j = known u val k = known v in j < k orelse (j = k andalso go (x', y')) end
+        end
+      val v = force a
+      val w = force b
+      fun other () = let val rv = rest v val rw = rest w in SOME (go (rv, rw)) end handle Other => NONE
+    in
+      case (v, w) of
+          (S s, S t) => SOME (codes (s, t, 0))
+        | _ => other ()
+    end
+
   fun native kind (args : Th list) =
     let
       fun truth b = C (if b then "true" else "false", [])
@@ -135,6 +157,7 @@ struct
     in
       case (kind, args) of
           ("eqString", [a, b]) => Option.map truth (eqString (a, b))
+        | ("ltString", [a, b]) => Option.map truth (ltString (a, b))
         | ("ord8", [a]) => Option.map (fn k => N (IntInf.fromInt k)) (byteCode a)
         | ("chr8", [a]) =>
             (case number a of

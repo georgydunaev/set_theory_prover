@@ -592,6 +592,8 @@ def argument_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("termination", help="termination checker: which functions of a .obt file certainly end")
     p.add_argument("target")
     p.add_argument("--json", action="store_true", help="print the answers as JSON")
+    p = sub.add_parser("signatures", help="print the declarations of a .obt file without rules of computation, bodies and proofs")
+    p.add_argument("target")
     sub.add_parser("view", help="show a .obt file with colours, in the terminal or as an HTML page")
     p = sub.add_parser("obt", help="write a .mktd3 file as a .obt file, and check it")
     p.add_argument("source", metavar="FILE.mktd3")
@@ -625,6 +627,10 @@ def main(argv=None) -> int:
         return cmd_run_obt(args.target)
     if args.command == "termination":
         return cmd_termination(args.target, args.json)
+    if args.command == "signatures":
+        with open(args.target, encoding="utf-8") as f:
+            print(theory_files.signatures(f.read()), end="")
+        return 0
     if args.command == "obt":
         return cmd_obt(args.source, args.output)
     if args.command == "check":

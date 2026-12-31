@@ -299,17 +299,17 @@ class TestObtExtract(unittest.TestCase):
         self.assertIn("VALUE six = 6\n", out, out)
 
     def test_bytes_and_strings_on_machine_values_agree_with_their_rules(self):
-        """ord8, chr8 and eqName of obt_type_checker.obt compute on bytes and strings; the same functions with
+        """ord8, chr8, eqName and nameLt of obt_type_checker.obt compute on bytes and strings; the same functions with
         their rules in another order, or with another andb, are not recognized: the values are the same."""
         with open(os.path.join(OBT_DIR, "obt_type_checker.obt"), encoding="utf-8") as f:
             source = f.read()
-        text = source[:source.index("Const explode ")]
+        text = source[:source.index("Const explode ")] + re.search(r"^Const nameLt .*?^End ;\n", source, re.S | re.M).group(0)
         # copies whose name ends in R: other rules for andb and bitValue, so nothing that uses them is recognized
-        names = ["andb", "bitValue", "shiftIn", "ord8", "bitOf", "below", "chr8", "eqBytes", "eqName", "ite"]
+        names = ["andb", "bitValue", "shiftIn", "ord8", "bitOf", "below", "chr8", "eqBytes", "eqName", "ite", "orb", "bytesLt", "nameLt"]
         copies = []
-        for name in ["andb", "ite", "bitValue", "shiftIn", "ord8", "bitOf", "below", "chr8", "eqBytes", "eqName"]:
+        for name in ["andb", "ite", "bitValue", "shiftIn", "ord8", "bitOf", "below", "chr8", "eqBytes", "eqName", "orb", "nameLt"]:
             block = re.search(r"^Const " + name + r" .*?^End ;\n", text, re.S | re.M).group(0)
-            if name in ("andb", "ite", "bitValue"):  # the two rules exchanged
+            if name in ("andb", "ite", "bitValue", "orb"):  # the two rules exchanged
                 lines = block.splitlines()
                 lines[2], lines[3] = lines[3], lines[2]
                 block = "\n".join(lines) + "\n"
@@ -353,7 +353,8 @@ class TestObtExtract(unittest.TestCase):
         val chrs = List.concat (List.map (fn k => two ("chr" ^ Int.toString k, app ("chr8", [num k]), app ("chr8R", [num k]))) (codes @ [256, 300]));
         val texts = ["", "a", "b", "ab", "abc", "\\"q\\\\\\n", "\\200\\255"];
         fun pairsOf (f, g) = List.concat (List.map (fn s => List.concat (List.map (fn t =>
-          two ("eq", app ("eqName", [f s, g t]), app ("eqNameR", [f s, g t]))) texts)) texts);
+          two ("eq", app ("eqName", [f s, g t]), app ("eqNameR", [f s, g t]))
+          @ two ("lt", app ("nameLt", [f s, g t]), app ("nameLtR", [f s, g t]))) texts)) texts);
         val forms =
           two ("apart", app ("firstByte", [string "ab"]), app ("firstByte", [made "ab"]))
           @ two ("bit", app ("highBit", [byte 200]), app ("highBit", [app ("chr8", [num 200])]))
@@ -372,12 +373,13 @@ class TestObtExtract(unittest.TestCase):
         self.assertIn("LITERAL=true", out, out[-3000:])
         kinds = re.search(r"KINDS=(.*)", out).group(1).split(",")
         self.assertEqual(sorted(kinds), sorted(["eqNat", "lt", "minus", "plus", "andb", "ite", "bitValue", "shiftIn", "ord8",
-                                                "bitOf", "below", "chr8", "eqBytes", "eqName"]))
+                                                "bitOf", "below", "chr8", "eqBytes", "eqName", "orb", "bytesLt", "nameLt"]))
         values = [line.split("|")[1:] for line in out.splitlines() if line.startswith("VALUE|")]
-        self.assertEqual(len(values), 256 + 258 + 4 * 49 + 5, out[-3000:])
+        self.assertEqual(len(values), 256 + 258 + 2 * 4 * 49 + 5, out[-3000:])
         for label, ours, rules in values:
             self.assertEqual(ours, rules.replace("eqNameR", "eqName"), label)
         self.assertEqual([ours for label, ours, _ in values if label == "eq"].count("true"), 4 * 7)
+        self.assertEqual([ours for label, ours, _ in values if label == "lt"].count("true"), 4 * 21)
 
 
     def test_the_string_of_computed_codes_is_a_machine_string(self):
