@@ -21,7 +21,7 @@ struct
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas MKTDSOpenProvability
          MKTDSExtensionListedProofs
     open MKTDSExtensionTuples.Words
-    val [hr, hr', hs] = R.closed_variables                    (* s stands for the quotation of the program p *)
+    val [hr, hr', hs] = List.take (R.closed_variables, 3)                    (* s stands for the quotation of the program p *)
     val [r, r', s] = List.map element [hr, hr', hs]
     val hp = assume (mem (Var (V "p")) M.trees)
     val (k, n) = (V "k", V "n")

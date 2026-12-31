@@ -20,7 +20,7 @@ struct
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas MKTDSOpenProvability
     open MKTDSExtensionTuples.Words
     val shows = E.shows
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
     val ha = assume (mem va M.trees)
     fun implication q = case q of Node ("Imp", _, [p, q]) => (p, q) | _ => raise MKTDS "implication"

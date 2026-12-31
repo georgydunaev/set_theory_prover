@@ -23,7 +23,7 @@ struct
     open MKTDSExtensionReflection MKTDSExtensionArithmetic MKTDSExtensionTrees MKTDSExtensionProvability
     val pa = A.pa
     val k = V "k" val vk = Var k
-    val [hr, _, hs] = R.closed_variables
+    val (hr, hs) = (hd R.closed_variables, List.nth (R.closed_variables, 2))
     val [r, s] = List.map A.element [hr, hs]
     val p = V "p" val vp = Var p
     val hprog = assume (mem vp MKTDSTreePrograms.programs)

@@ -27,7 +27,7 @@ struct
        r' is the quotation of falsity, and r that of the tree a = "n_ is no proof of falsity". *)
     val bot_tree = M.tree [] code_bot
     fun own (r, a) = eq r (quotation a)
-    val [hr, hr', hs] = R.closed_variables
+    val [hr, hr', hs] = List.take (R.closed_variables, 3)
     val statement_tree = constant_tree no_falsity                  (* needs only |- r' in closed_terms *)
     val given_quotations = [own (r, no_falsity), own (r', code_bot)]
     fun proof_below n b = shows (proof_up_to n b)

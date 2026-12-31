@@ -25,7 +25,7 @@ struct
     val (element, member_set, trees, numerals) = (A.element, A.member_set, M.trees, A.numerals)
     val shows = E.shows
     fun wrong _ = raise MKTDS "inconsistency_scheme"
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
     fun quotation ht = Pr.quotation (element ht)
     fun closed_quotation ht = closed_number (quotation_number ht)
@@ -70,7 +70,7 @@ struct
                      (fn (_, _, _, k) => named (law no_proof_of_falsity is_untrue k)) end))))
         val th = OP.for_closed R.closed_variables (impI (concl own_) (E.given [member_set (R.over [] (Pr.provable r'))] th))
         val zero_ = E.closed_numeral E.zero_numeral                  (* the other closed terms do not occur *)
-        val th = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [zero_, closed_quotation ha, zero_]
+        val th = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [zero_, closed_quotation ha, zero_, zero_]
       in allInI a trees (impI (concl no) (allInI n numerals (impE th (refl (quotation ha))))) end
 
     (* ---- the scheme ---- *)

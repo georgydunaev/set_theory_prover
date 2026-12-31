@@ -146,8 +146,8 @@ struct
       in all_points [a, b, a', b'] (notI (concl e) th) end
 
     (* ---- tuples ----
-       The tuple of u1, ..., uj is the pair of u1 and the tuple of the others; j goes from 2 to the
-       number of the names in rule_names. *)
+       The tuple of u1, ..., uj is the pair of u1 and the tuple of the others; j goes from 2 to
+       the number of the names in rule_names. *)
     fun nested f [u] = u | nested f (u :: us) = f u (nested f us) | nested _ [] = raise MKTDS "nested"
     val code_tuple = nested F.pa_pair
     val number_tuple = nested pair_
@@ -217,7 +217,10 @@ struct
                        (orI2 p (change j hs (move (named u) (sym e) (name_by hs [k1, k2] (u, pair_ (element h1) (element h2))), h) (follow [smaller, this] hs not_second [k1, k2] [assume q']))) end)) | _ => raise MKTDS ""))
                (orI2 p (follow [no_pair, this] hs not_pair [h] [assume (#2 pair_case)])) end)
       in th end
-    val tuples_are_decided = List.foldl next_decision pairs_are_decided (List.tabulate (length rule_names - 2, fn i => i + 3))        (* all m t. t is a name of m --> m is a tuple with a part for each name of a rule, or PA proves that t is none *)
+    (* for j from 2 to the number of the names in rule_names: all m t. t is a name of m --> m is a tuple of j parts, or PA proves that t is none *)
+    val tuples_are_decided =
+      let fun go _ [] = [] | go th (j :: js) = let val th = next_decision (j, th) in (j, th) :: go th js end
+      in (2, pairs_are_decided) :: go pairs_are_decided (List.tabulate (length rule_names - 2, fn i => i + 3)) end
     (* the words of the files after this one *)
     structure Words =
     struct

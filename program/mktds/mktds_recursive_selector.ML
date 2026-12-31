@@ -51,13 +51,13 @@ struct
     val rule_ = (x', y', conjs [mem (Var x') numerals, mem (Var y') numerals, shows (least_proof (Var x') (Var y'))])
     val _ = define_term ("least_proof_selector", [], let val (x, y, p) = rule_ in pairs_with x y p end)
     val selector = sy "least_proof_selector" []
-    (* |- th with the quotations for r and r'; r'' is not used, and gets 0 *)
+    (* |- th with the quotations for r and r'; the other closed variables are not used, and get 0 *)
     fun for_quotations th =
       let val zero_term = closed E.zero_numeral
           val tb = quotation_closed bot_tree
           val t_statement = allInE (MKTDSOpenProvability.for_closed [hr'] statement_tree) tb
-          val th = MKTDSOpenProvability.for_closed [hr, hr', hs] (impIs given_quotations th)
-      in impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [quotation_closed t_statement, tb, zero_term]) [refl r_value, refl r'_value] end
+          val th = MKTDSOpenProvability.for_closed MKTDSExtensionTruth.closed_variables (impIs given_quotations th)
+      in impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [quotation_closed t_statement, tb, zero_term, zero_term]) [refl r_value, refl r'_value] end
     fun as_symbol p n t th = move p (sym (unfold (body_variables (least_proof n t)) (least_proof n t))) th
     val least_proof_is_unique =     (* n, t, w numerals: PA proves both t and w to be the least proof at n, so t = w *)
       let val hw = assume (mem vw numerals)

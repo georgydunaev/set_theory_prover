@@ -20,8 +20,8 @@ struct
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas
     open MKTDSExtensionTuples.Words
     val shows = E.shows
-    val [hr, hr', hr''] = R.closed_variables
-    val [r, r', r''] = List.map element R.closed_variables
+    val [hr, hr', hr''] = List.take (R.closed_variables, 3)
+    val [r, r', r''] = List.map element [hr, hr', hr'']
     val hb = assume (mem vb M.trees)
     val ha = assume (mem va M.trees)
     val hc = assume (mem vc M.trees)

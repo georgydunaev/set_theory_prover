@@ -21,14 +21,21 @@ struct
   in
     (* ---- a step by one rule ----
        code_no_step_R(n_): n_ is no pair of a number n and a tuple that is a step to n by the rule R *)
-    val step_names = seventh_name :: rule_names
-    val step_code = pa_pair (v seventh_name) (code_tuple (List.map v rule_names))
+    (* [WHY] a rule with few variables gets few names: the last one stands for all the other parts of the tuple. With a name for each part, the theorems
+       about all rules took four times as long. *)
+    val all_parts = length rule_names            (* the parts of the tuple of a step *)
+    fun own_parts (r : J.rule) = Int.min (#n r + 1, all_parts)
+    fun step_names r = seventh_name :: List.take (rule_names, own_parts r)
+    fun step_code r = pa_pair (v seventh_name) (code_tuple (List.map v (List.take (rule_names, own_parts r))))
+    fun grouped_points r hus =           (* the points of a tuple with all parts, for the names of the rule *)
+      let val k = own_parts r - 1 val rest = List.drop (hus, k)
+      in List.take (hus, k) @ [point rest (number_tuple (List.map element rest))] end
     fun step_premises r = let val (_, js, c) = rule_parts r in
           equal (v seventh_name) (number_term c) :: List.map (fn j => of_term smaller (pa_pair (number_term j) (v seventh_name))) js end
     fun no_step_name (r : J.rule) = "code_no_step_" ^ #name r
     val no_steps = List.map (fn r =>
       let val chain = List.foldr (fn (p, q) => oimp p q) code_bot (step_premises r)
-          val c = code_all_ step_names (oimp (equal xn step_code) chain)
+          val c = code_all_ (step_names r) (oimp (equal xn (step_code r)) chain)
           val p = define_predicate (fn _ => []) (no_step_name r, c)
           val () = name_predicate p ("isNoStepIn_" ^ #name r)
       in (r, chain, p) end) J.rules
@@ -37,8 +44,8 @@ struct
     fun no_step_of h (hn, hus) =
       let val hz = point (hn :: hus) (pair_ (element hn) (number_tuple (List.map element hus)))
       in impE (at_points (opened_fresh (said h hz)) (hn :: hus)) (refl (element hz)) end
-    val us = List.map (fn i => V ("u" ^ Int.toString i)) (List.tabulate (length rule_names, fn i => i + 1))
-    val qs = List.map (fn i => V ("q" ^ Int.toString i)) (List.tabulate (length rule_names, fn i => i + 1))
+    val us = List.map (fn i => V ("u" ^ Int.toString i)) (List.tabulate (all_parts, fn i => i + 1))
+    val qs = List.map (fn i => V ("q" ^ Int.toString i)) (List.tabulate (all_parts, fn i => i + 1))
     fun equal_parts hs (us, us') e =          (* |- u1 = u1', ... from |- the tuples us and us' are the same *)
       case (us, us') of
         ([_], [_]) => [e]
@@ -47,10 +54,10 @@ struct
       | _ => raise MKTDS "equal_parts"
     (* PA proves for all n and us: if the premises of the rule imply falsity, the pair of n and the tuple us is no step *)
     fun impossible_step (r, chain, p : predicate) =
-      theorem_about [p, smaller] (all_ (length step_names) ^ "iai", code_all_ step_names (oimp chain (of_term p step_code)))
+      theorem_about [p, smaller] (all_ (length (step_names r)) ^ "iai", code_all_ (step_names r) (oimp chain (of_term p (step_code r))))
         (fn (hs as hn' :: hus, [h, e]) => (fn goal =>
            let
-             val hz = List.last hs val hus = List.take (hus, length rule_names)
+             val hz = List.last hs val hus = List.take (hus, own_parts r)
              val u = no_step_at r (element hz)
              val zs = List.map (fn _ => fresh ()) (hn' :: hus)
              val hzs = List.map (point_of o Var) zs
@@ -64,16 +71,18 @@ struct
     (* for n that is not true, numbers us with names qs, and a name t of n: PA proves that n and us are no step by the rule *)
     fun step_is_refuted (r, chain, p : predicate) =
       let
+        val (us, qs) = (List.take (us, own_parts r), List.take (qs, own_parts r))
         val hs = hn :: ht :: List.map (point_of o Var) (us @ qs)
         val hn_ = assume (named vt vn)
         val hqs = ListPair.map (fn (q, u) => assume (named (Var q) (Var u))) (qs, us)
         val (below, no) = (assume (refuted_below vn), assume (neg (is_true vn)))
-        val inst = instance_about [p, smaller] hs (impossible_step (r, chain, p)) (List.map (named_term hs) (hn_ :: hqs))
+        val own_names = List.map (named_term hs) (hn_ :: hqs)
+        val inst = instance_about [p, smaller] hs (impossible_step (r, chain, p)) own_names
         val whole = (case concl inst of Node (_, _, [_, Node (_, _, [_, c, _])]) => c | _ => raise MKTDS "step_is_refuted")
         val law = at_points (law_of r) (List.map (point hs o Var) (List.take (us, #n r)))
         val (ps, c) = premises_of (concl law)
         val (ps, c) = (List.map number_of_truth ps, number_of_truth c)
-        val trees = truth_tree smaller :: truth_tree p :: List.map (fn h => #is_tree (named_term hs h)) (hn_ :: hqs) @ name_facts
+        val trees = truth_tree smaller :: truth_tree p :: List.map #is_tree own_names @ name_facts
         val hs_all = tree_point_in (#tree smaller) :: tree_point_in (#tree p) :: hs
         fun parts_of c = case c of Node ("point_code_imp", _, [_, a, b]) => (a, b) | _ => raise MKTDS "step_is_refuted"
         fun tree_ u = true_tree hs_all trees u
