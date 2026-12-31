@@ -109,7 +109,6 @@ def without_proofs(text):
     return "".join(kept)
 
 
-<<<<<<< Updated upstream
 def signatures(text):
     """The declarations of a theory file for a reader: comments before a block, parameters and types of the constants, forms of
     the types, statements; no computation or elimination rules, bodies of definitions or proofs.
@@ -139,7 +138,8 @@ def signatures(text):
         elif keep:
             block.append(piece)
     return "\n".join(shown) + "\n"
-=======
+
+
 # [WHY] The name of a theorem holds only these characters; one with subscripts in braces, as x_{1}, is a variable (obt_type_checker.ML).
 WORD = re.compile(r"[A-Za-z0-9_']+")
 SENTENCE = re.compile(r'(?:"(?:[^"\\\n]|\\.)*"|[^;"]|")*;?')
@@ -153,7 +153,6 @@ def sentences(text):
 
 def words(text):
     return set(WORD.findall(text))
->>>>>>> Stashed changes
 
 
 def plain(value, numbers):
