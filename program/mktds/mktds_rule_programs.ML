@@ -45,7 +45,7 @@ struct
        Premise i: the premise ai (from 1). Assumed a: the assumption that Lam (a, _) takes away. Axiom: |- q in pa, for a q made of the inputs.
        Theorem: a closed |- PA proves c, whose proof is a constant of the program. *)
     datatype step = Premise of int | Assumed of expr | Lam of expr * step | App of step * step | Classical of expr | Axiom of thm | Theorem of thm
-    val connectives = ["code_neg", "code_and", "code_or", "code_iff"]
+    val connectives = ["code_neg", "code_and", "code_or", "code_iff", "code_exists"]
     fun in_connectives e = case e of
         Node (s, [], es) => if member s connectives then in_connectives (definiens (unfold [] e)) else Node (s, [], List.map in_connectives es)
       | _ => e
