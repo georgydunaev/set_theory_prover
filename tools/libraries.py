@@ -41,8 +41,9 @@ from tools.sml_utils import sml_string                 # noqa: E402
 
 SYSTEMS = {
     # top: the file that uses every library; before: loaded before all libraries; after: what TOP loads and is no library;
+    # minheap: megabytes that Poly/ML takes at once ([WHY] a small heap is collected again and again: 35 s for the first 36 libraries, not 26);
     # save: a state is saved after so many seconds of work; kept: so many states
-    "mktds": {"top": "mktds/mktds_all.ML", "before": "shared/libs/000_use_all_libs.ML", "save": 3, "kept": 12,       # 16 MB each
+    "mktds": {"top": "mktds/mktds_all.ML", "before": "shared/libs/000_use_all_libs.ML", "minheap": 1200, "save": 3, "kept": 12,       # 16 MB each
               "reader": "mktds/mktds_theory_files.ML"},
     # [WHY] OBELISK_CHECK_UPTO=nothing: all.ML then stops before the library. def_generators_apply.ML looks at every
     # definition, and the entries at every theorem, so they come after all libraries, with the command run.
@@ -326,7 +327,7 @@ end;
         env = {k: v for k, v in os.environ.items() if not k.startswith("OBELISK_")} | s.settings.get("environment", {})
         with open(log, "w") as out:
             try:
-                code = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3300", "--use", str(script)], cwd=s.program, env=env,
+                code = subprocess.run(["poly", "-q", "--error-exit", "--minheap", str(s.settings.get("minheap", 100)), "--maxheap", "3300", "--use", str(script)], cwd=s.program, env=env,
                                       stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, timeout=timeout).returncode
             except subprocess.TimeoutExpired:
                 code = f"none after {timeout} s"
