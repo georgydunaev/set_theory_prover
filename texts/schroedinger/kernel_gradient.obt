@@ -21,15 +21,18 @@ abbrevFm HasSlopesBelowAlong := (Forall (t : Scalar) (t0 : 0 < t) (x y : Vec F) 
   (Forall (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) -> |c| <= b * (inv q + four * q * M) * (w t x y + w t x y)))) ;
 End ;
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema slope_kept_by_values (f f' : NumFun K Scalar) (c : Scalar) (e : (Forall (h : Scalar) -> f h = f' h)) (s : HasSlopeAtZero K f c) : HasSlopeAtZero K f' c :=
+  (fn (n : Scalar) (n0 : 0 < n) => (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (h1 : |h| <= 1) (l : |h| <= r) =>
+    (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |(z - f 0) - h * c|) (e h)) (eq_map (z. |(f' h - z) - h * c|) (e 0))))) ((snd hr) h h1 l)))))) (s n n0))) ;
+End ;
 Section (K : OrderedField) (F : NormedSpace K) (a : (el (vecs F))) (p w p' w' : (Pi (t : (rel (ring K))) (x y : (el (vecs F))) -> (rel (ring K)))) (b M : (rel (ring K)))
   (ep : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (x y : (el (vecs F))) -> (Id (rel (ring K)) (p t x y) (p' t x y)))) (ew : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (x y : (el (vecs F))) -> (Id (rel (ring K)) (w t x y) (w' t x y)))) ;
 open normed_signs K ;
 let four := (1 + 1 + (1 + 1)) ;
-Schema slope_kept_by_values (f f' : NumFun K Scalar) (c : Scalar) (e : (Forall (h : Scalar) -> f h = f' h)) (s : HasSlopeAtZero K f c) : HasSlopeAtZero K f' c :=
-  (fn (n : Scalar) (n0 : 0 < n) => (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (h1 : |h| <= 1) (l : |h| <= r) =>
-    (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |(z - f 0) - h * c|) (e h)) (eq_map (z. |(f' h - z) - h * c|) (e 0))))) ((snd hr) h h1 l)))))) (s n n0))) ;
 Schema slopes_replaced (s : HasSlopesBelowAlong K F a p w b M) : HasSlopesBelowAlong K F a p' w' b M :=
-  (fn (t : Scalar) (t0 : 0 < t) (x y : Vec F) => (exists_elim (c. hc. (exists_intro c (both (slope_kept_by_values a b M ep ew (fn (h : Scalar) => (ep t t0 (x +_F scaled F h a) y)) (fst hc))
+  (fn (t : Scalar) (t0 : 0 < t) (x y : Vec F) => (exists_elim (c. hc. (exists_intro c (both (slope_kept_by_values (fn (h : Scalar) => (ep t t0 (x +_F scaled F h a) y)) (fst hc))
     (fn (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) => (fle_trans ((snd hc) q q0 ql) (fle_of_eq (eq_map (z. b * (inv q + four * q * M) * (z + z)) (ew t t0 x y)))))))) (s t t0 x y))) ;
 Schema changes_replaced (s : ChangesBelowAlong K F a p w b M) : ChangesBelowAlong K F a p' w' b M :=
   (fn (t : Scalar) (t0 : 0 < t) (x y : Vec F) (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) (h : Scalar) =>

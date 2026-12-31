@@ -8,13 +8,15 @@
 #   gaussian_weights_are_family   the Gaussian weights satisfy the premises IsWeightFamily of kernel_gradient.obt
 #   schroedinger_gradient         the derivative and its bound (HasSlopesBelowAlong)
 #   schroedinger_kernel_changes   the change of p from x to x + h e_j, for all h, with the same factor (ChangesBelowAlong)
+#   schroedinger_gradient_continuous   this derivative is continuous in (t, x, y) together (HasContinuousSlopesAlong, gradient_continuous.obt)
+#   schroedinger_second_gradient, schroedinger_second_continuous   the same for the derivatives in y, since p(t, x, y) = p(t, y, x)
 #
 # [WHY] The thesis has the smaller constants b_r e^(tM) t^(-1/2) (1 + 2^(r/2 + 1) M t) and one G_2t. Here the constants come from the comparison of G_s with G_t for
-# s <= t <= 4 s by the factor 2^r, which needs no roots of numbers. By the symmetry of p the same holds for the derivatives in y.
+# s <= t <= 4 s by the factor 2^r, which needs no roots of numbers.
 use "schroedinger_series.obt" ;
 use "schroedinger_gap.obt" ;
 use "heat_weight_moves.obt" ;
-use "kernel_gradient.obt" ;
+use "gradient_continuous.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
   (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K)))
@@ -147,5 +149,13 @@ Schema schroedinger_gradient (j : Nat) : HasSlopesBelowAlong K F (axis K r j) ke
   (gradient_of_values em complete (gradient_premises em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (rows_typed em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (four_powers_nonneg em complete i v cl un ux cns uxs ja) (two_powers_nonneg em complete i v cl un ux cns uxs ja) (gaussian_weights_are_family em complete i v cl un ux cns uxs ja) (kernel_has_values em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (gauss_has_values em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam)) ;
 Schema schroedinger_kernel_changes (j : Nat) : ChangesBelowAlong K F (axis K r j) kernel wider (two * (four * P2) * P2) M :=
   (change_of_values em complete (gradient_premises em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (rows_typed em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (four_powers_nonneg em complete i v cl un ux cns uxs ja) (two_powers_nonneg em complete i v cl un ux cns uxs ja) (gaussian_weights_are_family em complete i v cl un ux cns uxs ja) (kernel_has_values em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (gauss_has_values em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam)) ;
+Schema schroedinger_gradient_continuous (j : Nat) : HasContinuousSlopesAlong K F (axis K r j) kernel :=
+  (continuous_gradient_of_values em complete (gradient_premises em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (rows_typed em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam) (four_powers_nonneg em complete i v cl un ux cns uxs ja r) (two_powers_nonneg em complete i v cl un ux cns uxs ja r) (gaussian_weights_are_family em complete i v cl un ux cns uxs ja) (kernel_has_values em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam)) ;
+let kernelTurned := (fn (t : Scalar) (x y : (Vec F)) => rpart (kernelOf Z X G B kk t y x)) ;
+Schema kernel_turned (t : Scalar) (x y : (Vec F)) : rpart (kernelOf Z X G B kk t x y) = rpart (kernelOf Z X G B kk t y x) := (real_part_symmetric Space rpart ipart join p ((kk (half * t)) x) ((kk (half * t)) y)) ;
+Schema schroedinger_second_gradient (j : Nat) : HasSlopesBelowAlong K F (axis K r j) kernelTurned wider (two * (four * P2) * P2) M :=
+  (slopes_replaced (fn (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) => (kernel_turned em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam t x y)) (fn (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) => (refl (wider t x y))) (schroedinger_gradient em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam j)) ;
+Schema schroedinger_second_continuous (j : Nat) : HasContinuousSlopesAlong K F (axis K r j) kernelTurned :=
+  (continuous_slopes_replaced K F (axis K r j) kernel kernelTurned (fn (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) => (kernel_turned em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam t x y)) (schroedinger_gradient_continuous em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur ja rows fam j)) ;
 End ;
 End ;
