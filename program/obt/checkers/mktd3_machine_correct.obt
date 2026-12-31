@@ -7,6 +7,9 @@ use "mktd3_typing_correct.obt";
 
 # ==== the claim ====
 
+# g has no entry for c
+abbrevType Fresh (g : (Store Entry)) (c : String) := (Pi (e : Entry) -> (Pi (h : (Declared g c e)) -> Empty)) ;
+
 # An element of (Reported g s) shows that the text s is right after the symbols of g. Each line extends g by the symbol of the line, and the
 # rest of the text is right after the longer signature. n: the name is new; d: the type is one; e: the proof or the definition has its type.
 # For the definitions by elements: m is the number of the arguments, u says what the elements are, and h that no proper class is one.
@@ -16,18 +19,18 @@ Type Reported
   Introduction
     (g : (Store Entry)) |- (reported_end g) : (Reported g "end\n") ;
     (g : (Store Entry)) (m : String) |- (reported_error g m) : (Reported g (cat "error: " m)) ;
-    (g : (Store Entry)) (c : String) (a : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s))
+    (g : (Store Entry)) (c : String) (a : Tm) (s : String) (n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s))
       |- (reported_axiom g c a s n r d i) : (Reported g (typeLine "axiom" c a s)) ;
-    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s))
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s))
       |- (reported_theorem g c a t s n r d e i) : (Reported g (typeLine "theorem" c a s)) ;
-    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s))
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s))
       |- (reported_definition g c a t s n r d e i) : (Reported g (definitionLine "define" c a t s)) ;
-    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s))
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s))
       |- (reported_data g c a t s n r d e i) : (Reported g (definitionLine "dataTerm" c a t s)) ;
-    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (m : Nat) (u : Tm) (k : (Id (Answer Nat) (classArguments a) (done Nat m))) (e : (HasType g (nil Tm) t (pi class (shift 1 (propertyType a)))))
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (m : Nat) (u : Tm) (k : (Id (Answer Nat) (classArguments a) (done Nat m))) (e : (HasType g (nil Tm) t (pi class (shift 1 (propertyType a)))))
       (b : (Id (Answer Tm) (bodyBelow (succ m) t) (done Tm u))) (h : (Holds (orb (isLeastInductive m u) (failsForClass m u)))) (i : (Reported (keepIn Entry (codes c) (entry a (member m t)) g) s))
       |- (reported_member g c a t s n r d m u k e b h i) : (Reported g (definitionLine "member" c a t s)) ;
-    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (m : Nat) (u : Tm) (k : (Id (Answer Nat) (classArguments a) (done Nat m))) (e : (HasType g (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))))
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (m : Nat) (u : Tm) (k : (Id (Answer Nat) (classArguments a) (done Nat m))) (e : (HasType g (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))))
       (b : (Id (Answer Tm) (bodyBelow (succ (succ m)) t) (done Tm u))) (h : (Holds (andb (failsForClass m u) (failsForClass (succ m) u)))) (i : (Reported (keepIn Entry (codes c) (entry a (pairMember m t)) g) s))
       |- (reported_pairs g c a t s n r d m u k e b h i) : (Reported g (definitionLine "pairMember" c a t s)) ;
   Elimination
@@ -46,9 +49,12 @@ abbrevType Allows (g : (Store Entry)) (c : String) (line(s : String) : String) (
 
 Section (g : (Store Entry)) (c : String) (a : Tm) ;
 
-Schema new_ok (P(e : Entry) : type) (s : (Answer Entry)) (h(n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) : (IfDone Entry (e. (P e)) s)) : (IfDone Entry (e. (P e)) (newSymbol g c a s))
+Schema not_kept (e : Entry) (k : (Declared g c e)) (n : (Holds (isNew (entryOf g c)))) : Empty
+  := (never Empty (transport (s. (Holds (isNew s))) k n)) ;
+
+Schema new_ok (P(e : Entry) : type) (s : (Answer Entry)) (h(n : (Fresh g c)) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) : (IfDone Entry (e. (P e)) s)) : (IfDone Entry (e. (P e)) (newSymbol g c a s))
   := (demand_ok Entry (e. (P e)) (isNew (entryOf g c)) "the name is used already" (andThen Sort Entry (sortOf depth g (nil Tm) a) (r. s))
-       (n. (then_ok Sort Entry (r. (HasType g (nil Tm) a (sort r))) (e. (P e)) (sortOf depth g (nil Tm) a) (sort_of_ok g depth (nil Tm) a) (r. s) (r. d. (h n r d))))) ;
+       (n. (then_ok Sort Entry (r. (HasType g (nil Tm) a (sort r))) (e. (P e)) (sortOf depth g (nil Tm) a) (sort_of_ok g depth (nil Tm) a) (r. s) (r. d. (h (fn (e : Entry) (k : (Declared g c e)) => (not_kept g c a e k n)) r d))))) ;
 
 Schema assumed_ok : (IfDone Entry (e. (Allows g c (s. (typeLine "axiom" c a s)) e)) (assumed g c a))
   := (new_ok g c a (e. (Allows g c (s. (typeLine "axiom" c a s)) e)) (done Entry (entry a opaque))
