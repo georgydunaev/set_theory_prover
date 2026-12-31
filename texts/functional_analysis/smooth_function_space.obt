@@ -56,7 +56,7 @@ Schema slope_from_three (P Q s' s d : Scalar) (d0 : 0 <= d) (e : Scalar) (e0 : 0
     = d * (half * (half * e) + half * (half * e) + (half * (half * e) + half * (half * e))) by algebra = d * e by four_quarters K e) ;
 End ;
 
-Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (ev : (Pi (x : el V) -> Derivatives K)) (w : Derivatives K) ;
+Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (ev : (Pi (x : el V) -> Derivatives K)) ;
 open normed_signs K ;
 open groups_signs ;
 # Sums and multiples of the elements of V are those of all derivatives.
@@ -66,77 +66,80 @@ abbrevFm IsLinearEvaluation := (Both (Forall (x y : el V) (k : Nat) (t : Scalar)
 # V has linear evaluations, its elements are admitted, each admitted chain is that of an element, and only 0 has the values 0.
 # Example: V = the Schwartz space, w n t = (1 + |t|)^n and Z empty.
 # Counterexample: V = the functions e^(-t^2) q(t) with polynomials q: not each rapidly falling function is one.
-abbrevFm IsSmoothSpaceBy (Z : Sets Scalar) := (Both (IsLinearEvaluation K V m ev w) (Both (Forall (x : el V) -> IsAdmitted K w Z (ev x))
+abbrevFm IsSmoothSpaceBy (w : Derivatives K) (Z : Sets Scalar) := (Both (IsLinearEvaluation K V m ev) (Both (Forall (x : el V) -> IsAdmitted K w Z (ev x))
   (Both (Forall (g : Derivatives K) (a : IsAdmitted K w Z g) -> (Exists (x : el V) * (Forall (k : Nat) (t : Scalar) -> ((ev x) k) t = (g k) t)))
     (Forall (x : el V) (z : (Forall (k : Nat) (t : Scalar) -> ((ev x) k) t = 0)) -> x =_V 0_V)))) ;
 # Example: w n t = 1 and p n x = the largest of the numbers sup |x^(k)| for k <= n.
 # Counterexample: the sum of these numbers, which is a bound, but not the smallest.
-abbrevFm IsWeightedSize (p : (Pi (n : Nat) -> SizeOn K V m)) := (Forall (n : Nat) (x : el V) -> Both (IsWeightedBound K w (ev x) n ((p n) x))
+abbrevFm IsWeightedSize (w : Derivatives K) (p : (Pi (n : Nat) -> SizeOn K V m)) :=
+  (Forall (n : Nat) (x : el V) -> Both (IsWeightedBound K w (ev x) n ((p n) x))
   (Forall (C : Scalar) (b : IsWeightedBound K w (ev x) n C) -> (p n) x <= C)) ;
 End ;
 
 # ---- the numbers p n are seminorms ----
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x))
-  (ev : (Pi (x : el V) -> Derivatives K)) (w : Derivatives K) (w1 : (Forall (n : Nat) (t : rel (ring K)) -> fle K (rone (ring K)) ((w n) t)))
-  (Z : Sets (rel (ring K))) (p : (Pi (n : Nat) -> SizeOn K V m)) (sp : IsSmoothSpaceBy K V m ev w Z) (sz : IsWeightedSize K V m ev w p) ;
+  (ev : (Pi (x : el V) -> Derivatives K)) (w : Derivatives K)  (p : (Pi (n : Nat) -> SizeOn K V m)) (lin : IsLinearEvaluation K V m ev)
+    (sz : IsWeightedSize K V m ev w p) ;
 open normed_signs K ;
 open groups_signs ;
 let Line := (fieldNormed K) ;
-Schema evaluated_sum (x y : el V) (k : Nat) (t : Scalar) : ((ev (x +_V y)) k) t = ((ev x) k) t + ((ev y) k) t := ((((fst (fst sp)) x) y) k) t ;
-Schema evaluated_multiple (c : Scalar) (x : el V) (k : Nat) (t : Scalar) : ((ev (m c x)) k) t = c * ((ev x) k) t := ((((snd (fst sp)) c) x) k) t ;
+Schema evaluated_sum (x y : el V) (k : Nat) (t : Scalar) : ((ev (x +_V y)) k) t = ((ev x) k) t + ((ev y) k) t := ((((fst lin) x) y) k) t ;
+Schema evaluated_multiple (c : Scalar) (x : el V) (k : Nat) (t : Scalar) : ((ev (m c x)) k) t = c * ((ev x) k) t := ((((snd lin) c) x) k) t ;
 Schema evaluated_difference (x y : el V) (k : Nat) (t : Scalar) : ((ev (x -_V y)) k) t = ((ev x) k) t - ((ev y) k) t :=
   (calc ((ev (x -_V y)) k) t = ((ev (x -_V y)) k) t + ((ev y) k) t - ((ev y) k) t by algebra = ((ev (x -_V y +_V y)) k) t -
-    ((ev y) k) t by sym evaluated_sum K V m vl ev w w1 Z p sp sz (x -_V y) y k t
+    ((ev y) k) t by sym evaluated_sum K V m vl ev w p lin sz (x -_V y) y k t
     = ((ev x) k) t - ((ev y) k) t by eq_map (el V) Scalar (z. ((ev z) k) t) (x -_V y +_V y) x (calc x -_V y +_V y =_V x by algebra) at
       ((ev (x -_V y +_V y)) k) t) ;
 Schema size_is_bound (n : Nat) (x : el V) : IsWeightedBound K w (ev x) n ((p n) x) := fst ((sz n) x) ;
 Schema size_is_smallest (n : Nat) (x : el V) (C : Scalar) (b : IsWeightedBound K w (ev x) n C) : (p n) x <= C := ((snd ((sz n) x)) C) b ;
 Schema weighted_sum (n : Nat) (x y : el V) : (p n) (x +_V y) <= (p n) x + (p n) y :=
-  (size_is_smallest K V m vl ev w w1 Z p sp sz n (x +_V y) ((p n) x + (p n) y) (fn (k j : Nat) (l : Id Nat n (nadd k j)) (t : Scalar) =>
-    (calc |(w n) t| * |((ev (x +_V y)) k) t| = |(w n) t| * |((ev x) k) t + ((ev y) k) t| by evaluated_sum K V m vl ev w w1 Z p sp sz x y k t
+  (size_is_smallest K V m vl ev w p lin sz n (x +_V y) ((p n) x + (p n) y) (fn (k j : Nat) (l : Id Nat n (nadd k j)) (t : Scalar) =>
+    (calc |(w n) t| * |((ev (x +_V y)) k) t| = |(w n) t| * |((ev x) k) t + ((ev y) k) t| by evaluated_sum K V m vl ev w p lin sz x y k t
       <= |(w n) t| * (|((ev x) k) t| + |((ev y) k) t|) by fmul_le K (|((ev x) k) t + ((ev y) k) t|) (|((ev x) k) t| + |((ev y) k) t|) (|(w n) t|)
         (fabs_nonneg K ((w n) t)) (fabs_triangle K (((ev x) k) t) (((ev y) k) t))
       = |(w n) t| * |((ev x) k) t| + |(w n) t| * |((ev y) k) t| by algebra
       <= (p n) x + (p n) y by fle_add_both K (|(w n) t| * |((ev x) k) t|) ((p n) x) (|(w n) t| * |((ev y) k) t|) ((p n) y)
-        (((((size_is_bound K V m vl ev w w1 Z p sp sz n x) k) j) l) t) (((((size_is_bound K V m vl ev w w1 Z p sp sz n y) k) j) l) t)))) ;
+        (((((size_is_bound K V m vl ev w p lin sz n x) k) j) l) t) (((((size_is_bound K V m vl ev w p lin sz n y) k) j) l) t)))) ;
 Schema weighted_multiple_below (n : Nat) (c : Scalar) (x : el V) : (p n) (m c x) <= |c| * (p n) x :=
-  (size_is_smallest K V m vl ev w w1 Z p sp sz n (m c x) (|c| * (p n) x) (fn (k j : Nat) (l : Id Nat n (nadd k j)) (t : Scalar) =>
-    (calc |(w n) t| * |((ev (m c x)) k) t| = |(w n) t| * |c * ((ev x) k) t| by evaluated_multiple K V m vl ev w w1 Z p sp sz c x k t = |(w n) t| *
+  (size_is_smallest K V m vl ev w p lin sz n (m c x) (|c| * (p n) x) (fn (k j : Nat) (l : Id Nat n (nadd k j)) (t : Scalar) =>
+    (calc |(w n) t| * |((ev (m c x)) k) t| = |(w n) t| * |c * ((ev x) k) t| by evaluated_multiple K V m vl ev w p lin sz c x k t = |(w n) t| *
       (|c| * |((ev x) k) t|) by fabs_mul K c (((ev x) k) t)
       = |c| * (|(w n) t| * |((ev x) k) t|) by algebra <= |c| * (p n) x by fmul_le K (|(w n) t| * |((ev x) k) t|) ((p n) x) (|c|) (fabs_nonneg K c)
-        (((((size_is_bound K V m vl ev w w1 Z p sp sz n x) k) j) l) t)))) ;
+        (((((size_is_bound K V m vl ev w p lin sz n x) k) j) l) t)))) ;
 Schema weighted_nonneg (n : Nat) (x : el V) : 0 <= (p n) x :=
   (fle_trans K 0 (|(w n) 0| * |((ev x) n) 0|) ((p n) x) (fmul_nonneg K (|(w n) 0|) (|((ev x) n) 0|) (fabs_nonneg K ((w n) 0)) (fabs_nonneg K (((ev x) n) 0)))
-    (((((size_is_bound K V m vl ev w w1 Z p sp sz n x) n) zero) (refl n)) 0)) ;
+    (((((size_is_bound K V m vl ev w p lin sz n x) n) zero) (refl n)) 0)) ;
 Schema multiple_taken_back (c : Scalar) (c0 : c ≠ 0) (x : el V) : m (inv c) (m c x) =_V x :=
   (eq_trans (el V) (m (inv c) (m c x)) (m (inv c * c) x) x (eq_sym (el V) (m (inv c * c) x) (m (inv c) (m c x)) ((((fst (snd vl)) (inv c)) c) x))
     (eq_trans (el V) (m (inv c * c) x) (m 1 x) x (eq_map Scalar (el V) (z. m z x) (inv c * c) 1 (finv_left K c c0)) ((snd (snd vl)) x))) ;
 Schema weighted_multiple_above (n : Nat) (c : Scalar) (x : el V) : |c| * (p n) x <= (p n) (m c x) :=
   (or_elim (c = 0) (c ≠ 0) (|c| * (p n) x <= (p n) (m c x))
     (e. calc |c| * (p n) x = |0| * (p n) x by e at c = 0 * (p n) x by fabs_zero K = 0 by algebra <= (p n)
-      (m c x) by weighted_nonneg K V m vl ev w w1 Z p sp sz n (m c x))
+      (m c x) by weighted_nonneg K V m vl ev w p lin sz n (m c x))
     (c0. calc |c| * (p n) x = |c| * (p n) (m (inv c) (m c x)) by eq_map (el V) Scalar (z. (p n) z) x (m (inv c) (m c x))
-      (eq_sym (el V) (m (inv c) (m c x)) x (multiple_taken_back K V m vl ev w w1 Z p sp sz c c0 x)) at (p n) x
+      (eq_sym (el V) (m (inv c) (m c x)) x (multiple_taken_back K V m vl ev w p lin sz c c0 x)) at (p n) x
       <= |c| * (|inv c| * (p n) (m c x)) by fmul_le K ((p n) (m (inv c) (m c x))) (|inv c| * (p n) (m c x)) (|c|) (fabs_nonneg K c)
-        (weighted_multiple_below K V m vl ev w w1 Z p sp sz n (inv c) (m c x))
+        (weighted_multiple_below K V m vl ev w p lin sz n (inv c) (m c x))
       = |c| * |inv c| * (p n) (m c x) by algebra = |c * inv c| * (p n) (m c x) by sym fabs_mul K c (inv c) = |1| * (p n)
         (m c x) by finv_right K c c0 at c * inv c
       = 1 * (p n) (m c x) by fabs_of_nonneg K 1 (fst (fzero_lt_one K)) at |1| = (p n) (m c x) by algebra)
     (feq_or_ne K c 0)) ;
 Schema weighted_seminorms : IsSeminormFamily K V m Nat p :=
   (fn (n : Nat) => both (NormOfSum K V (x. (p n) x)) (NormOfMultiple K V (c. x. m c x) (x. (p n) x))
-    (fn (x y : el V) => weighted_sum K V m vl ev w w1 Z p sp sz n x y)
-    (fn (c : Scalar) (x : el V) => fle_antisym K ((p n) (m c x)) (|c| * (p n) x) (weighted_multiple_below K V m vl ev w w1 Z p sp sz n c x)
-      (weighted_multiple_above K V m vl ev w w1 Z p sp sz n c x))) ;
+    (fn (x y : el V) => weighted_sum K V m vl ev w p lin sz n x y)
+    (fn (c : Scalar) (x : el V) => fle_antisym K ((p n) (m c x)) (|c| * (p n) x) (weighted_multiple_below K V m vl ev w p lin sz n c x)
+      (weighted_multiple_above K V m vl ev w p lin sz n c x))) ;
 # each value is below the seminorm of its order
-Schema value_below_size (x : el V) (k : Nat) (t : Scalar) : |((ev x) k) t| <= (p k) x :=
+Schema value_below_size (w1 : (Forall (n : Nat) (t : Scalar) -> 1 <= (w n) t)) (x : el V) (k : Nat) (t : Scalar) : |((ev x) k) t| <= (p k) x :=
   (calc |((ev x) k) t| = 1 * |((ev x) k) t| by algebra <= |(w k) t| * |((ev x) k) t| by fmul_le_right K 1 (|(w k) t|) (|((ev x) k) t|)
     (fabs_nonneg K (((ev x) k) t)) (fle_trans K 1 ((w k) t) (|(w k) t|) ((w1 k) t) (fle_abs K ((w k) t)))
-    <= (p k) x by (((((size_is_bound K V m vl ev w w1 Z p sp sz k x) k) zero) (refl k)) t)) ;
-Schema weighted_separating : IsSeparatingFamily K V m vl Nat p (weighted_seminorms K V m vl ev w w1 Z p sp sz) :=
-  (fn (x : el V) (z : (Forall (n : Nat) -> (p n) x = 0)) => ((snd (snd (snd sp))) x) (fn (k : Nat) (t : Scalar) => fabs_definite K (((ev x) k) t)
+    <= (p k) x by (((((size_is_bound K V m vl ev w p lin sz k x) k) zero) (refl k)) t)) ;
+Schema weighted_separating (w1 : (Forall (n : Nat) (t : Scalar) -> 1 <= (w n) t))
+  (only : (Forall (x : el V) (z : (Forall (k : Nat) (t : Scalar) -> ((ev x) k) t = 0)) -> x =_V 0_V)) : IsSeparatingFamily K V m vl Nat p
+  (weighted_seminorms K V m vl ev w p lin sz) :=
+  (fn (x : el V) (z : (Forall (n : Nat) -> (p n) x = 0)) => (only x) (fn (k : Nat) (t : Scalar) => fabs_definite K (((ev x) k) t)
     (fle_antisym K (|((ev x) k) t|) 0 (fle_eq K (|((ev x) k) t|) (|((ev x) k) t|) ((p k) x) 0 (refl (|((ev x) k) t|)) (z k)
-      (value_below_size K V m vl ev w w1 Z p sp sz x k t)) (fabs_nonneg K (((ev x) k) t))))) ;
+      (value_below_size K V m vl ev w p lin sz w1 x k t)) (fabs_nonneg K (((ev x) k) t))))) ;
 End ;
 
 # ---- the space is complete ----
@@ -151,20 +154,20 @@ Schema chain_of_element (x : el V) : IsDerivativeChain K (ev x) := fst ((fst (sn
 Schema growths_differ (em : ExcludedMiddle) (complete : SupremumLaw K) (y z : el V) (k : Nat) (u v : Scalar) (uv : u <= v) (B : Scalar)
   (b : (p (succ k)) (y -_V z) <= B) : |((ev y) k) v - ((ev y) k) u - (((ev z) k) v - ((ev z) k) u)| <= (v - u) * B :=
   (calc |((ev y) k) v - ((ev y) k) u - (((ev z) k) v - ((ev z) k) u)| = |((ev y) k) v - ((ev z) k) v - (((ev y) k) u - ((ev z) k) u)| by algebra
-    = |((ev (y -_V z)) k) v - (((ev y) k) u - ((ev z) k) u)| by sym evaluated_difference K V m vl ev w w1 Z p sp sz y z k v = |((ev (y -_V z)) k) v -
-      ((ev (y -_V z)) k) u| by sym evaluated_difference K V m vl ev w w1 Z p sp sz y z k u
+    = |((ev (y -_V z)) k) v - (((ev y) k) u - ((ev z) k) u)| by sym evaluated_difference K V m vl ev w p (fst sp) sz y z k v = |((ev (y -_V z)) k) v -
+      ((ev (y -_V z)) k) u| by sym evaluated_difference K V m vl ev w p (fst sp) sz y z k u
     <= (v - u) * B by flat_bound em K Line complete ((ev (y -_V z)) (succ k)) ((ev (y -_V z)) k) B u v uv
       ((((chain_of_element K V m vl ev w w1 Z p sp sz (y -_V z)) k) u) v)
       (fn (r : Scalar) (ar : u <= r) (rb : r <= v) => fle_trans K (|((ev (y -_V z)) (succ k)) r|) ((p (succ k)) (y -_V z)) B
-        (value_below_size K V m vl ev w w1 Z p sp sz (y -_V z) (succ k) r) b)) ;
+        (value_below_size K V m vl ev w p (fst sp) sz w1 (y -_V z) (succ k) r) b)) ;
 Section (D : Large) (le : (Pi (a : D) (b : D) -> prop)) (dir : IsDirected D le) (x : (Pi (a : D) -> el V))
-  (h : IsCauchyNet K V m vl Nat p (weighted_seminorms K V m vl ev w w1 Z p sp sz) D le x) ;
+  (h : IsCauchyNet K V m vl Nat p (weighted_seminorms K V m vl ev w p (fst sp) sz) D le x) ;
 Schema net_values_cauchy (k : Nat) (t : Scalar) : NumbersCauchy K D le (fn (b : D) => ((ev (x b)) k) t) :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (a. i. exists_intro (a. (Forall (b c : D) (h : le a b) (k' : le a c) -> |((ev (x b)) k) t -
     ((ev (x c)) k) t| < e)) a
     (fn (b c : D) (j : le a b) (j' : le a c) => fle_lt_trans K (|((ev (x b)) k) t - ((ev (x c)) k) t|) ((p k) (x b -_V x c)) e
-      (calc |((ev (x b)) k) t - ((ev (x c)) k) t| = |((ev (x b -_V x c)) k) t| by sym evaluated_difference K V m vl ev w w1 Z p sp sz (x b) (x c) k t <= (p k)
-        (x b -_V x c) by value_below_size K V m vl ev w w1 Z p sp sz (x b -_V x c) k t)
+      (calc |((ev (x b)) k) t - ((ev (x c)) k) t| = |((ev (x b -_V x c)) k) t| by sym evaluated_difference K V m vl ev w p (fst sp) sz (x b) (x c) k t <= (p k)
+        (x b -_V x c) by value_below_size K V m vl ev w p (fst sp) sz w1 (x b -_V x c) k t)
       ((((i b) c) j) j'))) (((h k) e) e0)) ;
 Section (g : Derivatives K) (l : (Forall (k : Nat) (t : rel (ring K)) -> NumbersTendTo K D le (fn (b : D) => ((ev (x b)) k) t) ((g k) t))) ;
 # x b is near g in each seminorm, for all b after some index
@@ -174,9 +177,9 @@ Schema net_near_limit (n : Nat) (e : Scalar) (e0 : 0 < e) : (Exists (a : D) *
     (fn (b : D) (j : le a b) (k i' : Nat) (q : Id Nat n (nadd k i')) (t : Scalar) => limit_keeps_bound K D le dir (fn (b : D) => ((ev (x b)) k) t) ((g k) t)
       ((l k) t) (((ev (x b)) k) t) ((w n) t) e
       (exists_intro (a. (Forall (c : D) (j : le a c) -> |(w n) t| * |((ev (x b)) k) t - ((ev (x c)) k) t| <= e)) a (fn (c : D) (j' : le a c) =>
-        (calc |(w n) t| * |((ev (x b)) k) t - ((ev (x c)) k) t| = |(w n) t| * |((ev (x b -_V x c)) k) t| by sym evaluated_difference K V m vl ev w w1 Z p sp sz
+        (calc |(w n) t| * |((ev (x b)) k) t - ((ev (x c)) k) t| = |(w n) t| * |((ev (x b -_V x c)) k) t| by sym evaluated_difference K V m vl ev w p (fst sp) sz
           (x b) (x c) k t
-          <= (p n) (x b -_V x c) by (((((size_is_bound K V m vl ev w w1 Z p sp sz n (x b -_V x c)) k) i') q) t) <= e by fst ((((i b) c) j) j'))))))
+          <= (p n) (x b -_V x c) by (((((size_is_bound K V m vl ev w p (fst sp) sz n (x b -_V x c)) k) i') q) t) <= e by fst ((((i b) c) j) j'))))))
     (((h n) e) e0)) ;
 Schema limit_vanishes (k : Nat) (t : Scalar) (o : Z t) : (g k) t = 0 :=
   (number_limit_unique K D le dir (fn (b : D) => ((ev (x b)) k) t) ((g k) t) ((l k) t) 0
@@ -190,7 +193,7 @@ Schema limit_bounded (n : Nat) : (Exists (C : Scalar) * IsWeightedBound K w g n 
       (|((ev (x a)) k) t| + |((ev (x a)) k) t - (g k) t|) (|(w n) t|) (fabs_nonneg K ((w n) t)) (size_from_difference K (((ev (x a)) k) t) ((g k) t))
       = |(w n) t| * |((ev (x a)) k) t| + |(w n) t| * |((ev (x a)) k) t - (g k) t| by algebra
       <= (p n) (x a) + 1 by fle_add_both K (|(w n) t| * |((ev (x a)) k) t|) ((p n) (x a)) (|(w n) t| * |((ev (x a)) k) t - (g k) t|) 1
-        (((((size_is_bound K V m vl ev w w1 Z p sp sz n (x a)) k) j) q) t) ((((((i a) (((fst (snd dir)) a))) k) j) q) t))))
+        (((((size_is_bound K V m vl ev w p (fst sp) sz n (x a)) k) j) q) t) ((((((i a) (((fst (snd dir)) a))) k) j) q) t))))
     (net_near_limit K V m vl ev w w1 Z p sp sz D le dir x h g l n 1 (fzero_lt_one K))) ;
 Schema growth_near_limit (em : ExcludedMiddle) (complete : SupremumLaw K) (a : D) (k : Nat) (e : Scalar)
   (i : (Forall (c : D) (j : le a c) -> (p (succ k)) (x a -_V x c) < e)) (u v : Scalar) (uv : u <= v)
@@ -205,8 +208,8 @@ Schema value_near_limit (a : D) (k : Nat) (e : Scalar) (i : (Forall (c : D) (j :
   (limit_keeps_distance K D le dir (fn (b : D) => ((ev (x b)) k) t) ((g k) t) ((l k) t) (((ev (x a)) k) t) e
     (exists_intro (a'. (Forall (c : D) (j : le a' c) -> |((ev (x a)) k) t - ((ev (x c)) k) t| <= e)) a
       (fn (c : D) (j : le a c) => (calc |((ev (x a)) k) t - ((ev (x c)) k) t| = |((ev
-        (x a -_V x c)) k) t| by sym evaluated_difference K V m vl ev w w1 Z p sp sz (x a) (x c) k t <= (p k)
-        (x a -_V x c) by value_below_size K V m vl ev w w1 Z p sp sz (x a -_V x c) k t <= e by fst ((i c) j))))) ;
+        (x a -_V x c)) k) t| by sym evaluated_difference K V m vl ev w p (fst sp) sz (x a) (x c) k t <= (p k)
+        (x a -_V x c) by value_below_size K V m vl ev w p (fst sp) sz w1 (x a -_V x c) k t <= e by fst ((i c) j))))) ;
 Schema limit_is_chain (em : ExcludedMiddle) (complete : SupremumLaw K) : IsDerivativeChain K g :=
   (fn (k : Nat) (a b r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
     exists_elim (a'. i. exists_elim (d. j. exists_intro (d. Both (0 < d) (SlopeNear K Line (g k) a b ((g (succ k)) r) e r d)) d
@@ -227,11 +230,11 @@ Schema limit_admitted (em : ExcludedMiddle) (complete : SupremumLaw K) : IsAdmit
       (fn (k : Nat) (t : Scalar) (o : Z t) => limit_vanishes K V m vl ev w w1 Z p sp sz D le dir x h g l k t o)
       (fn (n : Nat) => limit_bounded K V m vl ev w w1 Z p sp sz D le dir x h g l n))) ;
 Schema net_tends_to_element (c : el V) (y : (Forall (k : Nat) (t : Scalar) -> ((ev c) k) t = (g k) t)) : NetTendsTo D le (el V) (familyOpens K V m Nat p) x c :=
-  (net_tends_from_seminorms K V m vl Nat p (weighted_seminorms K V m vl ev w w1 Z p sp sz) D le dir x c (fn (n : Nat) (e : Scalar) (e0 : 0 < e) =>
+  (net_tends_from_seminorms K V m vl Nat p (weighted_seminorms K V m vl ev w p (fst sp) sz) D le dir x c (fn (n : Nat) (e : Scalar) (e0 : 0 < e) =>
     exists_elim (a. i. exists_intro (a. (Forall (b : D) (j : le a b) -> (p n) (x b -_V c) < e)) a
       (fn (b : D) (j : le a b) => fle_lt_trans K ((p n) (x b -_V c)) (half * e) e
-      (size_is_smallest K V m vl ev w w1 Z p sp sz n (x b -_V c) (half * e) (fn (k i' : Nat) (q : Id Nat n (nadd k i')) (t : Scalar) =>
-        (calc |(w n) t| * |((ev (x b -_V c)) k) t| = |(w n) t| * |((ev (x b)) k) t - ((ev c) k) t| by evaluated_difference K V m vl ev w w1 Z p sp sz
+      (size_is_smallest K V m vl ev w p (fst sp) sz n (x b -_V c) (half * e) (fn (k i' : Nat) (q : Id Nat n (nadd k i')) (t : Scalar) =>
+        (calc |(w n) t| * |((ev (x b -_V c)) k) t| = |(w n) t| * |((ev (x b)) k) t - ((ev c) k) t| by evaluated_difference K V m vl ev w p (fst sp) sz
           (x b) c k t = |(w n) t| * |((ev (x b)) k) t - (g k) t| by (y k) t at ((ev c) k) t
           <= half * e by ((((((i b) j) k) i') q) t))))
       (flt_eq K (half * e) (half * e) (half * e + half * e) e (refl (half * e)) (fhalf_sum K e) (fabove K (half * e) (half * e) (fhalf_of_pos K e e0)))))
@@ -239,9 +242,9 @@ Schema net_tends_to_element (c : el V) (y : (Forall (k : Nat) (t : Scalar) -> ((
 End ;
 End ;
 Schema smooth_space_complete (em : ExcludedMiddle) (complete : SupremumLaw K) (uc : UniqueChoice (OrderAndTime K) Scalar) : IsCompleteFamily K V m vl Nat p
-  (weighted_seminorms K V m vl ev w w1 Z p sp sz) :=
+  (weighted_seminorms K V m vl ev w p (fst sp) sz) :=
   (fn (D : Large) (le : (Pi (a : D) (b : D) -> prop)) (dir : IsDirected D le) (x : (Pi (a : D) -> el V))
-    (h : IsCauchyNet K V m vl Nat p (weighted_seminorms K V m vl ev w w1 Z p sp sz) D le x) =>
+    (h : IsCauchyNet K V m vl Nat p (weighted_seminorms K V m vl ev w p (fst sp) sz) D le x) =>
     exists_elim (f. l. exists_elim (c. y. exists_intro (c. NetTendsTo D le (el V) (familyOpens K V m Nat p) x c) c
         (net_tends_to_element K V m vl ev w w1 Z p sp sz D le dir x h (fn (k : Nat) (t : Scalar) => f (pair (k. Scalar) k t))
           (fn (k : Nat) (t : Scalar) => l (pair (k. Scalar) k t)) c y))
@@ -279,14 +282,13 @@ Section (V : AbelianGroup) (m : (Pi (c : Scalar) (x : el V) -> el V)) (vl : Vect
 # the Schwartz space
 Schema schwartz_space_complete (sp : IsSmoothSpaceBy K V m ev (growingWeight K) (noPoint K)) (sz : IsWeightedSize K V m ev (growingWeight K) p)
   (em : ExcludedMiddle) (complete : SupremumLaw K) (uc : UniqueChoice (OrderAndTime K) Scalar)
-    : IsCompleteFamily K V m vl Nat p (weighted_seminorms K V m vl ev (growingWeight K) (fn (n : Nat) (t : Scalar) => growing_weight_large K n t)
-      (noPoint K) p sp sz) :=
+    : IsCompleteFamily K V m vl Nat p (weighted_seminorms K V m vl ev (growingWeight K) p (fst sp) sz) :=
   (smooth_space_complete K V m vl ev (growingWeight K) (fn (n : Nat) (t : Scalar) => growing_weight_large K n t) (noPoint K) p sp sz em complete uc) ;
 # the smooth functions with all derivatives bounded that are 0 at the points of Z; if Z is the complement of a compact set, the
 # bounds always exist, because continuous functions are bounded on a compact set; this is not proved here
 Schema supported_space_complete (Z : Sets Scalar) (sp : IsSmoothSpaceBy K V m ev (evenWeight K) Z) (sz : IsWeightedSize K V m ev (evenWeight K) p)
   (em : ExcludedMiddle) (complete : SupremumLaw K) (uc : UniqueChoice (OrderAndTime K) Scalar)
-    : IsCompleteFamily K V m vl Nat p (weighted_seminorms K V m vl ev (evenWeight K) (fn (n : Nat) (t : Scalar) => fle_refl K 1) Z p sp sz) :=
+    : IsCompleteFamily K V m vl Nat p (weighted_seminorms K V m vl ev (evenWeight K) p (fst sp) sz) :=
   (smooth_space_complete K V m vl ev (evenWeight K) (fn (n : Nat) (t : Scalar) => fle_refl K 1) Z p sp sz em complete uc) ;
 End ;
 End ;
