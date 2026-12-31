@@ -90,7 +90,8 @@ theorem proofCartesianProdElimRight (A B x y : Class) (hInProd : [x, y] in (A * 
 theorem proofInverseInvolutive (R x y : Class) :
   ([x, y] in R -> [x, y] in Converse(Converse(R))) /\ ([x, y] in Converse(Converse(R)) -> [x, y] in R) =
   let
-    val compr1 : ([x, y] in Converse(Converse(R)) -> isSet([x, y]) /\ exists (u v : Class). [v, u] in Converse(R) /\ [x, y] = [u, v]) /\
+    val compr1 : ([x, y] in Converse(Converse(R)) -> isSet([x, y]) /\
+      exists (u v : Class). [v, u] in Converse(R) /\ [x, y] = [u, v]) /\
         (isSet([x, y]) /\ (exists (u v : Class). [v, u] in Converse(R) /\ [x, y] = [u, v]) -> [x, y] in Converse(Converse(R))) =
       compr(p. exists (u v : Class). [v, u] in Converse(R) /\ p = [u, v], [x, y])
     val compr2 : ([y, x] in Converse(R) -> isSet([y, x]) /\ exists (u v : Class). [v, u] in R /\ [y, x] = [u, v]) /\

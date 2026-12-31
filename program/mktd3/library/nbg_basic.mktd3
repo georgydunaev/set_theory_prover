@@ -1,7 +1,7 @@
 theory MKTD3;
 # Facts about classes on which the other files of this folder build: Russell's class, the class without members and the class
 # of all sets, binary unions and intersections given by comprehensions, equality, pairs.
-# The proofs are proof expressions (../surface/proof_expression_reader.ML.dev.md), checked by the MKTD3 pedestal after the translation.
+# The proofs are proof expressions (../surface/proof_expression_reader.ML.dev.md); the MKTD3 pedestal checks their translation.
 # [WHY] No entries of the MKTD3 library: that is ../theories/library.mktd3. Here a class is mostly written out by a comprehension.
 
 # The classes that are sets and no members of themselves.

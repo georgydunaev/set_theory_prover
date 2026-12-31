@@ -31,7 +31,8 @@ formula respectsEquivRel(R, F) =
 
 # Induced Class Map F_bar.
 class InducedMap(A, R, B, F) =
-  { ind_pair | exists (ind_x ind_y : Class). (ind_x in A /\ ind_y in B /\ [ind_x, ind_y] in F) /\ ind_pair = [ClassOf(A, R, ind_x), ind_y] };
+  { ind_pair | exists (ind_x ind_y : Class).
+      (ind_x in A /\ ind_y in B /\ [ind_x, ind_y] in F) /\ ind_pair = [ClassOf(A, R, ind_x), ind_y] };
 
 # Equivalence Relation Endpoints.
 theorem proofEquivRelEndpoints (A R u v : Class) (hEquiv : isEquivRelOn(A, R)) (hUVinR : [u, v] in R) : u in A /\ v in A =
