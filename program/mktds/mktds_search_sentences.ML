@@ -104,8 +104,8 @@ struct
           in renamed_to q (by_three (ht, hu) (smaller (ht, h) h') (fn e => e) (smaller (hu, h') h)) end) | _ => wrong)
 
     (* ---- the bound ---- *)
-    val [_, r', s] = List.map element R.closed_variables
-    val [_, r'_term, s_term] = R.closed_variables
+    val [_, r'_term, s_term] = List.take (R.closed_variables, 3)
+    val (r', s) = (element r'_term, element s_term)
     val pair_term = F.pa_pair (v v0) (v v1)
     val pair_is_bounded = by_values 5 (oimp (code_most xw xt) (oimp (code_most xu xy) (oimp (value_is [xt, xy] pair_term xx) (code_most (F.pa_pair xw xu) xx))))
           (fn (hs as [hw, ht, hu, hy, _], [h1, h2, e]) => (fn q =>
