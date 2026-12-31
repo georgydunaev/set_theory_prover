@@ -53,6 +53,8 @@ KEYWORDS = set("""Type Const Axm Thm Schema Example Counterexample abbrevTerm ab
 and use type Section Variable let in where calc Notation by from have show assume take fn Pi Sigma discouraged checked axiom""".split())
 WORD = re.compile(r'"(?:[^"\\]|\\.)*"|[\w\']+')
 BINDER = re.compile(r"\((?:fn|Pi) \(([\w']+) :|\b([A-Za-z_][\w']*)\. ")
+# names that the translation binds itself inside a term; `close` tells by them what is bound, so the program must not use them
+DUMMIES = ["this", "that"]
 CALL = re.compile(r"(\(?)\x01(\d+)\x02")
 
 
@@ -194,9 +196,10 @@ class Translator:
         self.inference = S.Inference(basis, PRIMITIVES)
         self.program = self.inference.run(texts)
         self.uses = uses
+        self.shorten, self.short_types = True, {}    # the type of a record, written out -> its short name
         self.constants, self.of_var, self.records, self.equalities, self.data_names, self.data = [], {}, {}, {}, {}, []
         self.warnings, self.tyscope, self.owner, self.copies, self.checks, self.blocks, self.globals = [], {}, "", {}, [], [], {}
-        self.taken = set(KEYWORDS) | {"Exn"}
+        self.taken = set(KEYWORDS) | {"Exn", "app"} | {*DUMMIES, "refs"}
         files = theory_files.Files()
         for name in USES:
             for path in files.closure(str(ROOT / "program/obt/std" / name)):
@@ -259,7 +262,7 @@ class Translator:
         if isinstance(t, S.Arrow):
             eff, refs = self.effect(t.eff)
             result = self.result(self.type(t.b), eff)
-            return f"(Pi (x : {self.type(t.a)}) -> {f'(Pi (s : {self.state_type(refs)}) -> {result})' if refs else result})"
+            return f"(Pi (this : {self.type(t.a)}) -> {f'(Pi (refs : {self.state_type(refs)}) -> {result})' if refs else result})"
         args = [self.type(a) for a in t.args]
         if any(a.startswith("(Pi ") for a in args):
             self.warnings.append(f"functions as parts of a value, {S.shown(t)}: the compiled program stops where it compares their types")
@@ -270,7 +273,17 @@ class Translator:
         else:
             head = {"int": "Nat", "char": "Nat", "string": "String", "bool": "Bool", "unit": "Unit", "exn": "Exn", "list": "List",
                     "option": "Option"}.get(t.name) or self.data_names[t.name]
-        return f"({' '.join([head, *args])})" if args else head
+        whole = f"({' '.join([head, *args])})" if args else head
+        return self.short_type(t, whole) if t.name[0] == "{" and self.shorten else whole
+
+    def short_type(self, t, whole):
+        """A name for the type of a record without type variables, since it lists the types of all its fields"""
+        if S.variables(t, []) or len(t.args) < 3:
+            return whole
+        if whole not in self.short_types:
+            name = self.inference.record_names.get(t.name, "Fields")
+            self.short_types[whole] = self.global_name(name + "_type" if name in self.locals else name)
+        return self.short_types[whole]
 
     @staticmethod
     def product(args):
@@ -306,7 +319,7 @@ class Translator:
         if name not in self.records:
             labels = name.strip("{}").split(",")
             c = S.record_constructor(labels)
-            self.records[name] = (self.global_name("Record_" + "_".join(labels)), self.constructor(c), labels)
+            self.records[name] = (self.global_name("Record_" + "_".join(labels if len(labels) < 5 else [*labels[:3], "and", str(len(labels) - 3)])), self.constructor(c), labels)
         return self.records[name][0]
 
     def tuple(self, types, texts):
@@ -699,6 +712,7 @@ class Translator:
         seq = Sequence(self, scope)
         for app in apps:
             f = seq.add(found, self.type(ty), "f")
+            f = f"({f})" if re.fullmatch("\x01\\d+\x02", f) else f    # `(c x)` would be the constant c with one argument
             x = seq.add(self.tr(app.x, seq.scope), self.type(app.x.ty))
             eff, refs = self.effect(S.prune(ty).eff)
             found, ty = (f"(({f} {x}) {self.state(refs, seq.scope.state)})" if refs else f"({f} {x})", eff), app.ty
@@ -752,7 +766,15 @@ class Translator:
             const = self.copies[key] = self.new(self.global_name(f"get_{label}_of_{name}"), types, [("r", ty)], result, Scope())
             fields = [(self.fresh(n, Scope()), t) for n, t in zip(labels, types)]
             const.rules = [(fields, [f"({' '.join([c, *types, *(n for n, _ in fields)])})"], fields[labels.index(label)][0])]
-        return self.call(self.copies[key], [self.type(a) for a in record.args] + [text])
+        getter, args = self.copies[key], [self.type(a) for a in record.args]
+        short = self.type(record)
+        if short in self.short_types.values():
+            key = (short, label)
+            if key not in self.copies:
+                const = self.copies[key] = self.new(self.global_name(f"{label}_of_{short}"), [], [("r", short)], args[labels.index(label)], Scope())
+                const.rules = [([("r", short)], ["r"], self.call(getter, args + ["r"]))]
+            return self.call(self.copies[key], [text])
+        return self.call(getter, args + [text])
 
     # ---- equality ----
     def equality(self, ty, line):
@@ -768,12 +790,12 @@ class Translator:
         if ty.name == "unit":
             return lambda a, b: "true"
         types = [self.type(a) for a in ty.args]
-        inner = [f"(x. y. {self.equality(a, line)('x', 'y')})" for a in ty.args]
+        inner = [f"(this. that. {self.equality(a, line)('this', 'that')})" for a in ty.args]
         if ty.name == "*":
             def tupled(types, inner):
                 if len(types) == 2:
                     return f"(eqProd {' '.join(types + inner)}"
-                return f"(eqProd {types[0]} {self.product(types[1:])} {inner[0]} (x. y. {tupled(types[1:], inner[1:])} x y))"
+                return f"(eqProd {types[0]} {self.product(types[1:])} {inner[0]} (this. that. {tupled(types[1:], inner[1:])} this that))"
             return lambda a, b: f"{tupled(types, inner)} {a} {b})"
         if ty.name in ("list", "option"):
             head = "eqList" if ty.name == "list" else "eqOption"
@@ -1257,17 +1279,19 @@ class Translator:
             needed.add(const.id)
             self.close()
         body = [self.group_block(g) for g in self.components() if g[0].id in needed]
+        self.shorten = False    # the short names come after all types
         blocks = [self.data_block([(self.data_names[d.name], d.params, d.constructors) for d in block], block[0].comment) for block in self.blocks]
         blocks.append(self.data_block([("Exn", [], self.exceptions)], "the exceptions of the program"))
         blocks = [f"Type {name} {' '.join(f'(A{i + 1} : type)' for i in range(len(ls)))}\n  Formation\n    ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) : type ;\n"
                   f"  Introduction\n    {' '.join(f'({self.fresh(n, Scope())} : A{i + 1})' for i, n in enumerate(ls))}\n"
                   f"      |- ({c} {' '.join(f'A{i + 1}' for i in range(len(ls)))} {' '.join(self.fresh(n, Scope()) for n in ls)}) : ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) ;{NO_RULES}"
                   for name, c, ls in self.records.values()] + blocks
+        blocks += [f"abbrevType {name} := {whole} ;\n" for whole, name in self.short_types.items()]
         used, kept = words("\n".join(re.sub("#.*", "", b) for b in body)), []
         for block in reversed(blocks):    # a type is written if something after it needs it
             code = re.sub("#.*", "", block)
-            if set(re.findall(r"^Type ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)[0]) & used or \
-                    any({a or b} & used for a, b in re.findall(r"^Type ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)):
+            if set(re.findall(r"^(?:Type|abbrevType) ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)[0]) & used or \
+                    any({a or b} & used for a, b in re.findall(r"^(?:Type|abbrevType) ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)):
                 kept.insert(0, block)
                 used |= words(code)
         uses = "".join(f'use "{u}";\n' for u in dict.fromkeys(self.uses))
@@ -1318,11 +1342,11 @@ class Translator:
             return "".join(f" ({n} : {t})" if not t.startswith("((") or " : Bool)" not in t or " : Bool)" != t[-8:] else f" ({n}{t[1:]}" for n, t in items)
 
         def head(c, args):
-            parts = [c.name, *c.types, *(n for n, _ in c.extra), *args]
+            parts = [c.name, *(n for n, _ in c.extra), *c.types, *args]
             return f"({' '.join(parts)})" if len(parts) > 1 else c.name
 
         def shared(c):
-            return [(a, "type") for a in c.types] + c.extra
+            return c.extra + [(a, "type") for a in c.types]
         first = group[0]
         comment = "".join(comment_lines(c.comment) for c in group if c.comment)
         # `./obelisk compile` starts the constant `main`, which must have a rule
@@ -1333,11 +1357,11 @@ class Translator:
             return comment + line
         lines, rules = [], []
         for i, c in enumerate(group):
-            lines.append(f"{'Const' if i == 0 else '  and'} {c.name}{premises(shared(c) + c.params)} |- {head(c, [n for n, _ in c.params])} : {c.result} ;")
+            lines.append(f"{'Const' if i == 0 else '  and'} {c.name}{premises(shared(c) + c.params)}{' |-' if shared(c) + c.params else ''} {head(c, [n for n, _ in c.params])} : {c.result} ;")
             for bound, left, right in c.rules:
                 before = premises(shared(c) + bound).strip()
                 equation = f"{head(c, left)} =COMP= {self.linked(right)} : {c.result} ;"
-                rules.append(f"    {before}{' |- ' if before else ''}{equation}" if len(before) + len(equation) < 130 else f"    {before}\n      |- {equation}")
+                rules.append(f"    {before}{' |- ' if before else ''}{equation}" if not before or len(before) + len(equation) < 130 else f"    {before}\n      |- {equation}")
         return comment + "\n".join(lines) + "\n  Computation\n" + "\n".join(rules) + "\nEnd ;\n"
 
 

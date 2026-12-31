@@ -226,6 +226,7 @@ def exhaustive(rows, width):
 class Inference:
     def __init__(self, basis, primitives):
         """basis: SML text of functions of the Basis; primitives: name -> (type, what the translation writes)"""
+        self.record_names = {}    # the labels of a record type -> the name of its `type` declaration
         self.level, self.eff, self.current, self.copies, self.unresolved = 0, Effect(), None, [], []
         self.exn = Data("exn", [])
         top = Env()
@@ -707,6 +708,8 @@ class Inference:
 
     def d_type(self, d, env):
         for t in d.types + d.abbreviations:
+            if t.t.k == "record":
+                self.record_names["{" + ",".join(sorted(t.t.fields)) + "}"] = t.name
             env.types[t.name] = ("abbreviation", [p.strip("'") for p in t.params], t.t, self.frozen(env))
 
     @staticmethod
