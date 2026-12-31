@@ -54,7 +54,7 @@ Schema slope_changes (t a r s : Scalar) (t0 : 0 <= t) : |slope K t a r - slope K
     show |slope K t a r - slope K t a s| <= t * (|r - s| + |r - s|) by fle_eq K (half * d) (|slope K t a r - slope K t a s|) (t * (|r - s| + |r - s|)) (t * (|r - s| + |r - s|)) (eq_sym Scalar (|slope K t a r - slope K t a s|) (half * d) e2) (refl (t * (|r - s| + |r - s|)))
       (fle_trans K (half * d) (t * |r - s|) (t * (|r - s| + |r - s|)) l (fmul_le K (|r - s|) (|r - s| + |r - s|) t t0 (fle_add_nonneg K (|r - s|) (|r - s|) (fabs_nonneg K (r - s)))))
   qed ;
-Schema start_after (r s u a d : Scalar) (j : u <= s) (m : s - r <= d) (l : a + d < u) : a <= r :=
+Schema later_step_start (r s u a d : Scalar) (j : u <= s) (m : s - r <= d) (l : a + d < u) : a <= r :=
   (fle_eq K (a + d + (-d)) a (r + d + (-d)) r (calc a + d + (-d) = a by algebra) (calc r + d + (-d) = r by algebra) (fle_add_both K (a + d) (r + d) (-d) (-d) (fle_trans K (a + d) s (r + d) (fle_trans K (a + d) u s (fst l) j) (fle_eq K (s - r + r) s (d + r) (r + d) (calc s - r + r = s by algebra) (calc d + r = r + d by algebra) (fle_add_both K (s - r) d r r m (fle_refl K r)))) (fle_refl K (-d)))) ;
 Schema end_before (r s u a d : Scalar) (i : r <= u) (m : s - r <= d) (l : u + d < a) : s <= a :=
   (fle_trans K s (u + d) a (fle_eq K (s - r + r) s (d + u) (u + d) (calc s - r + r = s by algebra) (calc d + u = u + d by algebra) (fle_add_both K (s - r) d r u m i)) (fst l)) ;
@@ -92,7 +92,7 @@ End ;
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 let RealFun := (Pi (r : Real) -> Real) ;
-Schema slope_continuous (t a : Real) (t0 : 0_R <=_R t) : IsBoundedContinuous E (fn (r : Real) => slope Reals t a r) :=
+Schema line_slope_continuous (t a : Real) (t0 : 0_R <=_R t) : IsBoundedContinuous E (fn (r : Real) => slope Reals t a r) :=
   (bounded_continuous_intro E (fn (r : Real) => slope Reals t a r)
     (fn (c : Real) => slower_even E (fn (r : Real) => r) (fn (r : Real) => r) (fn (r : Real) => slope Reals t a r) t t0 (fn (r s : Real) => slope_changes Reals t a r s t0) c (identity_evenly_continuous E c) (identity_evenly_continuous E c))
     1_R (fst (fzero_lt_one Reals)) (fn (r : Real) => slope_size Reals t a r)) ;
@@ -162,7 +162,7 @@ Schema constant_below (b : Real) (w : (P a) y = y) (k : (Forall (r : Real) (l : 
       (o. or_left (g u =_R b) ((stepOf E P r s) y = 0) (k u o))
       (o.
         proof
-          have l : a <=_R r by start_after Reals r s u a d j m o
+          have l : a <=_R r by later_step_start Reals r s u a d j m o
           have e1 : (Forall (t : Real) (q : a <=_R t) -> (P t) y = y) by (fn (t : Real) (q : a <=_R t) => eq_trans Vec ((P t) y) ((P t) ((P a) y)) y (eq_map Vec Vec (z. (P t) z) y ((P a) y) (eq_sym Vec ((P a) y) y w)) (eq_trans Vec ((P t) ((P a) y)) ((P a) y) y ((snd p) a t q y) w))
           show Or (g u =_R b) ((stepOf E P r s) y = 0) by or_right (g u =_R b) ((stepOf E P r s) y = 0)
             (eq_trans Vec (vsub E ((P s) y) ((P r) y)) (vsub E y y) 0 (eq_map2 Vec Vec Vec (z. t. vsub E z t) ((P s) y) y ((P r) y) y (e1 s (fle_trans Reals a r s l (fle_trans Reals r u s i j))) (e1 r l)) (group_neg_right (vectors E) y))
@@ -202,8 +202,8 @@ Schema slopes_tend (r : Real) : TendsTo Reals (fn (n : Nat) => (F n) r) (f r) :=
         (eq_trans Real ((F n) r) 0_R (f r) (slope_zero Reals (fnat Reals n) a r l) (eq_sym Real (f r) 0_R ((snd i) r (fn (q : r <=_R a) => never_both Reals r a q o)))))
       (naturals_reach Reals em sup (r -_R a) (1_R +_R 1_R +_R (1_R +_R 1_R)) (fsub_pos Reals a r o))))
     (fle_or_lt Reals r a)) ;
-Schema half_line_borel : IsBorelFunction E f := (limit_is_borel E F f (fn (n : Nat) => continuous_is_borel E (F n) (slope_continuous E (fnat Reals n) a (fnat_nonneg Reals n))) (fn (r : Real) => slopes_tend em E sup cc un ur a f i r)) ;
-Schema slope_measurable (t : Real) (t0 : 0_R <=_R t) : IsBoundedMeasurable E (fn (r : Real) => slope Reals t a r) 1_R := (continuous_bounded_measurable em E sup cc un ur (fn (r : Real) => slope Reals t a r) (slope_continuous E t a t0) 1_R (fn (r : Real) => slope_size Reals t a r)) ;
+Schema half_line_borel : IsBorelFunction E f := (limit_is_borel E F f (fn (n : Nat) => continuous_is_borel E (F n) (line_slope_continuous E (fnat Reals n) a (fnat_nonneg Reals n))) (fn (r : Real) => slopes_tend em E sup cc un ur a f i r)) ;
+Schema slope_measurable (t : Real) (t0 : 0_R <=_R t) : IsBoundedMeasurable E (fn (r : Real) => slope Reals t a r) 1_R := (continuous_bounded_measurable em E sup cc un ur (fn (r : Real) => slope Reals t a r) (line_slope_continuous E t a t0) 1_R (fn (r : Real) => slope_size Reals t a r)) ;
 Schema slopes_near (I : (Pi (g : RealFun) -> Real)) (w : IsSimpleIntegral Reals Real (fn (f : RealFun) => IsBoundedContinuous E f) I) (e : Real) (e0 : pos E e) : (Exists (t : Real) * Both (0_R <=_R t) (SquareNear Reals Real (fn (f : RealFun) => IsBoundedContinuous E f) I (fn (r : Real) => slope Reals t a r) f e)) :=
   (exists_elim (N. h. exists_intro (t. Both (0_R <=_R t) (SquareNear Reals Real (fn (f : RealFun) => IsBoundedContinuous E f) I (fn (r : Real) => slope Reals t a r) f e)) (fnat Reals (nadd N zero))
       (both (0_R <=_R fnat Reals (nadd N zero)) (SquareNear Reals Real (fn (f : RealFun) => IsBoundedContinuous E f) I (fn (r : Real) => slope Reals (fnat Reals (nadd N zero)) a r) f e) (fnat_nonneg Reals (nadd N zero)) (h zero)))
@@ -223,7 +223,7 @@ let RealFun := (Pi (r : Real) -> Real) ;
 let sixteenth e := (quarterReal E (quarterReal E (quarterReal E (quarterReal E e)))) ;
 Section (a : Real) (f : RealFun) (i : IsIndicator em E sup cc un ur (fn (r : Real) => r <=_R a) f) (m : IsMeasurableForAll E f) (Q : Op) (hQ : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi f Q) ;
 let hf := (indicator_bounded em E sup cc un ur (fn (r : Real) => r <=_R a) f i m) ;
-Schema slope_keeps (t : Real) (t0 : 0_R <=_R t) (V : Op) (hV : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => slope Reals t a r) V) (y : Vec) (w : (P a) y = y) : V y = y :=
+Schema half_line_slope_keeps (t : Real) (t0 : 0_R <=_R t) (V : Op) (hV : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => slope Reals t a r) V) (y : Vec) (w : (P a) y = y) : V y = y :=
   proof
     obtain d where hd by small_factor Reals t (1_R +_R 1_R) t0 (ftwo_pos Reals)
     show V y = y by eq_trans Vec (V y) (complex 1_R \Scaling y) y
@@ -245,9 +245,9 @@ Schema projection_keeps (y : Vec) (w : (P a) y = y) : Q y = y :=
     proof
       obtain t where ht by slopes_near em E sup cc un ur a f i (M y) (vector_integral_simple em E sup P p uc v nc cc un ur M mi y) (sixteenth e) (small_part_positive em E sup P p uc v nc cc un ur M mi e e0)
       let s := (fn (r : Real) => slope Reals t a r)
-      have ks : IsBoundedContinuous E s by slope_continuous E t a (fst ht)
+      have ks : IsBoundedContinuous E s by line_slope_continuous E t a (fst ht)
       obtain (V : Op) where hV by continuous_function_exists em E sup P p uc v nc s ks
-      have b : IsBorelValue em E sup P p uc v nc cc un ur M mi s y y by transport Vec (z. IsBorelValue em E sup P p uc v nc cc un ur M mi s y z) (V y) y (slope_keeps em E sup P p uc v nc cc un ur M mi a f i m Q hQ t (fst ht) V hV y w) ((continuous_borel_operator em E sup P p uc v nc cc un ur M mi s ks V hV) y)
+      have b : IsBorelValue em E sup P p uc v nc cc un ur M mi s y y by transport Vec (z. IsBorelValue em E sup P p uc v nc cc un ur M mi s y z) (V y) y (half_line_slope_keeps em E sup P p uc v nc cc un ur M mi a f i m Q hQ t (fst ht) V hV y w) ((continuous_borel_operator em E sup P p uc v nc cc un ur M mi s ks V hV) y)
       show dsq E y (Q y) <=_R e by borel_values_near em E sup P p uc v nc cc un ur M mi s f 1_R 1_R (slope_measurable em E sup cc un ur a f i t (fst ht)) hf y y (Q y) b (hQ y) e e0 (snd ht)
     qed)))) ;
 Schema indicator_times_slope (t : Real) (t0 : 0_R <=_R t) (r : Real) : f r *_R slope Reals t a r =_R f r :=
@@ -260,7 +260,7 @@ Schema projection_drops (b : Real) (l : a <_Reals b) (y : Vec) (w : (P b) y = 0)
     obtain t where ht by slope_drops em E sup P p uc v nc cc un ur M mi a f i m Q hQ b l y w
     let s := (fn (r : Real) => slope Reals t a r)
     let fs := (fn (r : Real) => f r *_R s r)
-    have ks : IsBoundedContinuous E s by slope_continuous E t a (fst ht)
+    have ks : IsBoundedContinuous E s by line_slope_continuous E t a (fst ht)
     obtain (V : Op) where hV by continuous_function_exists em E sup P p uc v nc s ks
     have ms : IsBoundedMeasurable E s 1_R by slope_measurable em E sup cc un ur a f i t (fst ht)
     have k : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi fs (fn (x : Vec) => Q (V x)) by borel_operator_product em E sup P p uc v nc cc un ur M mi f 1_R hf Q hQ s 1_R ms V (continuous_borel_operator em E sup P p uc v nc cc un ur M mi s ks V hV)

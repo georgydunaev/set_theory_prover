@@ -366,6 +366,8 @@ functional_analysis/borel_functions | Borel functions of a real number
 functional_analysis/borel_values | The vector f(A) x for a Borel function f
 functional_analysis/borel_operators | The operator f(A) for a bounded Borel function f
 functional_analysis/borel_calculus | The laws of f(A) for bounded Borel functions
+functional_analysis/borel_projections | The spectral projections for Borel sets
+functional_analysis/half_line_projections | The projection of a half line is P(a)
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
