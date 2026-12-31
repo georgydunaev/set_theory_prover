@@ -303,6 +303,7 @@ functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/unitary_exponential | The unitary group of a bounded self-adjoint operator as an exponential
 functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
 functional_analysis/invariant_core | Invariant domains are cores

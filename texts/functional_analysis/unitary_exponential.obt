@@ -7,8 +7,8 @@
 #   IsExponentialOf t T     T is f(A) for f(r) = Co(t r) + i Si(t r)
 #   IsGroupOf U             U is a unitary group with U(t) x = x + t i A x + o(t) (stone_converse.obt)
 # Proved:
-# - exponential_exists: there is a family V such that V(t) is e^(i t A) for each t;
-# - exponential_sum, exponential_start, exponential_keeps_length: V(s + t) = V(s) V(t), V(0) = 1 and |V(t) x| = |x|;
+# - unitary_exponential_exists: there is a family V such that V(t) is e^(i t A) for each t;
+# - exponential_sum, unitary_exponential_start, exponential_keeps_length: V(s + t) = V(s) V(t), V(0) = 1 and |V(t) x| = |x|;
 # - exponential_slope: V(t) x = x + t i A x + o(t);
 # - exponential_is_group: V is the unitary group of A;
 # - stone_group_is_exponential: so each unitary group U of A has U(t) x = T x for the operator T = e^(i t A).
@@ -30,7 +30,7 @@ open normed_signs K ;
 # Example: F(r) = 2 r.
 # Counterexample: F(r) = r^2.
 abbrevFm MovesLittle (F : (Pi (x : Scalar) -> Scalar)) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |F (x + h) - F x| <= e))) ;
-Schema moved_time (t r s : Scalar) : t * r + t * (s - r) = t * s := (calc t * r + t * (s - r) = t * s by algebra) ;
+Schema time_moved_on (t r s : Scalar) : t * r + t * (s - r) = t * s := (calc t * r + t * (s - r) = t * s by algebra) ;
 Schema scaled_time_continuous (F : (Pi (x : Scalar) -> Scalar)) (m : MovesLittle K F) (t a b : Scalar) : CurveContinuous K (fieldNormed K) (fn (r : Scalar) => F (t * r)) a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
     proof
@@ -43,7 +43,7 @@ Schema scaled_time_continuous (F : (Pi (x : Scalar) -> Scalar)) (m : MovesLittle
               proof
                 have l : |t * (s - r)| <= q by fle_trans K (|t * (s - r)|) (d * |t|) q
                   (fle_eq K (|t| * |s - r|) (|t * (s - r)|) (|t| * d) (d * |t|) (eq_sym Scalar (|t * (s - r)|) (|t| * |s - r|) (fabs_mul K t (s - r))) (rmul_comm Ring (|t|) d) (fmul_le K (|s - r|) d (|t|) (fabs_nonneg K t) (fst n))) (snd (snd hd))
-                show |F (t * s) - F (t * r)| <= e by transport Scalar (z. |F z - F (t * r)| <= e) (t * r + t * (s - r)) (t * s) (moved_time K t r s) ((snd hq) (t * r) (t * (s - r)) l)
+                show |F (t * s) - F (t * r)| <= e by transport Scalar (z. |F z - F (t * r)| <= e) (t * r + t * (s - r)) (t * s) (time_moved_on K t r s) ((snd hq) (t * r) (t * (s - r)) l)
               qed))
     qed) ;
 Schema same_moved (x h : Scalar) : h = x + h - x := (calc h = x + h - x by algebra) ;
@@ -63,7 +63,7 @@ Schema angle_close (e r : Scalar) (k : CloseToStart K Co Si e r) (t : Scalar) (h
     qed)
     (fle_total K 0 t)) ;
 Schema square_of_opposite_time (t : Scalar) : (-t) * (-t) = t * t := (calc (-t) * (-t) = t * t by algebra) ;
-Schema opposite_distance (s t : Scalar) : -s - (-t) = -(s - t) := (calc -s - (-t) = -(s - t) by algebra) ;
+Schema distance_of_opposites (s t : Scalar) : -s - (-t) = -(s - t) := (calc -s - (-t) = -(s - t) by algebra) ;
 Schema start_close (M b : Scalar) (k : NearStart K Co Si M b) (t : Scalar) (h : |t| <= b) : Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) :=
   (or_elim (0 <= t) (t <= 0) (Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)))
     (t0. k t t0 (fle_trans K t (|t|) b (fle_abs K t) h))
@@ -71,7 +71,7 @@ Schema start_close (M b : Scalar) (k : NearStart K Co Si M b) (t : Scalar) (h : 
       have a : Both (|Si (-t) - (-t)| <= M * ((-t) * (-t))) (|Co (-t) - 1| <= M * ((-t) * (-t))) by k (-t) (fneg_nonneg K t t0) (fle_trans K (-t) (|t|) b (fneg_le_abs K t) h)
       have a' : Both (|Si (-t) - (-t)| <= M * (t * t)) (|Co (-t) - 1| <= M * (t * t)) by transport Scalar (z. Both (|Si (-t) - (-t)| <= M * z) (|Co (-t) - 1| <= M * z)) ((-t) * (-t)) (t * t) (square_of_opposite_time K Co Si cs t) a
       have s : |Si (-t) - (-t)| = |Si t - t| by eq_trans Scalar (|Si (-t) - (-t)|) (| -(Si t - t)|) (|Si t - t|)
-        (eq_map Scalar Scalar (z. |z|) (Si (-t) - (-t)) (-(Si t - t)) (eq_trans Scalar (Si (-t) - (-t)) (-Si t - (-t)) (-(Si t - t)) (eq_map Scalar Scalar (z. z - (-t)) (Si (-t)) (-Si t) (sine_odd K Co Si cs t)) (opposite_distance K Co Si cs (Si t) t))) (fabs_neg K (Si t - t))
+        (eq_map Scalar Scalar (z. |z|) (Si (-t) - (-t)) (-(Si t - t)) (eq_trans Scalar (Si (-t) - (-t)) (-Si t - (-t)) (-(Si t - t)) (eq_map Scalar Scalar (z. z - (-t)) (Si (-t)) (-Si t) (sine_odd K Co Si cs t)) (distance_of_opposites K Co Si cs (Si t) t))) (fabs_neg K (Si t - t))
       show Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) by both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) (transport Scalar (z. z <= M * (t * t)) (|Si (-t) - (-t)|) (|Si t - t|) s (fst a'))
         (transport Scalar (z. |z - 1| <= M * (t * t)) (Co (-t)) (Co t) (cosine_even K Co Si cs t) (snd a'))
     qed)
@@ -211,7 +211,7 @@ End ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
-Schema product_square (k q : Scalar) : (k * q) * (k * q) = k * k * (q * q) := (calc (k * q) * (k * q) = k * k * (q * q) by algebra) ;
+Schema square_of_product (k q : Scalar) : (k * q) * (k * q) = k * k * (q * q) := (calc (k * q) * (k * q) = k * k * (q * q) by algebra) ;
 Schema no_time (r : Scalar) : 0 * r = 0 := (calc 0 * r = 0 by algebra) ;
 Schema opposite_once (h : Scalar) : (-h) * (-1) = h := (calc (-h) * (-1) = h by algebra) ;
 Schema opposite_factor (a h r : Scalar) : a + (-h) * r = a + (-(h * r)) := (calc a + (-h) * r = a + (-(h * r)) by algebra) ;
@@ -234,7 +234,7 @@ Schema opposite_by_one (x : Vec) : complex (-_R 1_R) \Scaling x = - x := (eq_tra
 Schema norm_from_factor (n : Map (vectors E) R) (nq : NormOf E n) (v x : Vec) (k : Real) (k0 : 0_R <=_R k) (h : sqnorm v <=_R k *_R k *_R sqnorm x) : n v <=_R k *_R n x :=
   (fle_of_square_le Reals (n v) (k *_R n x) (fmul_nonneg Reals k (n x) k0 (snd (nq x)))
     (fle_eq Reals (sqnorm v) (n v *_R n v) (k *_R k *_R sqnorm x) ((k *_R n x) *_R (k *_R n x)) (eq_sym Real (n v *_R n v) (sqnorm v) (fst (nq v)))
-      (eq_trans Real (k *_R k *_R sqnorm x) (k *_R k *_R (n x *_R n x)) ((k *_R n x) *_R (k *_R n x)) (eq_map Real Real (z. k *_R k *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))) (eq_sym Real ((k *_R n x) *_R (k *_R n x)) (k *_R k *_R (n x *_R n x)) (product_square Reals k (n x)))) h)) ;
+      (eq_trans Real (k *_R k *_R sqnorm x) (k *_R k *_R (n x *_R n x)) ((k *_R n x) *_R (k *_R n x)) (eq_map Real Real (z. k *_R k *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))) (eq_sym Real ((k *_R n x) *_R (k *_R n x)) (k *_R k *_R (n x *_R n x)) (square_of_product Reals k (n x)))) h)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (w : LivesWithin E P c) ;
@@ -278,7 +278,7 @@ Schema exponential_sum (s t : Real) (S T U : Op) (hs : IsExponentialOf em E sup 
       (fn (r : Real) => eq_trans Real (Si ((s +_R t) *_R r)) (Si (s *_R r +_R t *_R r)) (d r) (eq_map Real Real (z. Si z) ((s +_R t) *_R r) (s *_R r +_R t *_R r) (times_of_sum Reals s t r))
         (eq_trans Real (Si (s *_R r +_R t *_R r)) (Si (s *_R r) *_R Co (t *_R r) +_R Co (s *_R r) *_R Si (t *_R r)) (d r) (sine_sum Reals Co Si cs (s *_R r) (t *_R r)) (other_sum Reals (Si (s *_R r) *_R Co (t *_R r)) (Co (s *_R r) *_R Si (t *_R r))))) x
   qed ;
-Schema exponential_start (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs 0_R T) (x : Vec) : T x = x :=
+Schema unitary_exponential_start (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs 0_R T) (x : Vec) : T x = x :=
   proof
     let Z := (fn (x : Vec) => complex 0_R \Scaling x)
     let S := (sumWithImaginary E i (fn (x : Vec) => x) Z)
@@ -367,7 +367,7 @@ Schema exponential_group : IsContractionGroup Reals N V :=
   proof
     have a : Both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V) by both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V) (fn (t : Real) => exponential_contracts em E sup P p c w i u Co Si cs A fa n nq V v t) (exponential_continuous em E sup P p c w i u Co Si cs A fa n nq V v)
     have g : (Forall (s t : Real) (x : Vec) -> (V (s +_R t)) x = (V s) ((V t) x)) by (fn (s t : Real) (x : Vec) => exponential_sum em E sup P p c w i u Co Si cs s t (V s) (V t) (V (s +_R t)) (v s) (v t) (v (s +_R t)) x)
-    have o : (Forall (x : Vec) -> (V 0_R) x = x) by (fn (x : Vec) => exponential_start em E sup P p c w i u Co Si cs (V 0_R) (v 0_R) x)
+    have o : (Forall (x : Vec) -> (V 0_R) x = x) by (fn (x : Vec) => unitary_exponential_start em E sup P p c w i u Co Si cs (V 0_R) (v 0_R) x)
     let B := (Both (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R) (StronglyContinuous Reals N V))
     let C := (Forall (s t : Real) (x : Vec) -> (V (s +_R t)) x = (V s) ((V t) x))
     let D := (Forall (x : Vec) -> (V 0_R) x = x)
@@ -389,7 +389,7 @@ End ;
 
 # ---- the family exists ----
 
-Schema exponential_exists (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (nest : NestedComplete E) : (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t))) :=
+Schema unitary_exponential_exists (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (nest : NestedComplete E) : (Exists (V : (Pi (t : Real) -> Operator E)) * (Forall (t : Real) -> IsExponentialOf em E sup P p c w i u Co Si cs t (V t))) :=
   proof
     let F := (fn (q : (Sigma (t : Real) * Vec)) (y : Vec) => (Exists (T : Op) * Both (IsExponentialOf em E sup P p c w i u Co Si cs (fst q) T) (T (snd q) = y)))
     have some : (Forall (t : Real) -> (Exists (T : Op) * IsExponentialOf em E sup P p c w i u Co Si cs t T)) by
@@ -426,7 +426,7 @@ Schema exponential_exists (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (nest
 Schema stone_group_is_exponential (hs : HilbertSpace E) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (A : Op) (fa : IsFunctionOf E P (fn (r : Real) => r) c A) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E)))
     (U : (Pi (t : Real) -> Operator E)) (g : IsGroupOf E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq U) (t : Real) (T : Op) (h : IsExponentialOf em E sup P p c w i u Co Si cs t T) (x : Vec) : (U t) x = T x :=
   proof
-    obtain (V : (Pi (t : Real) -> Operator E)) where v by exponential_exists em E sup P p c w i u Co Si cs uc (snd hs)
+    obtain (V : (Pi (t : Real) -> Operator E)) where v by unitary_exponential_exists em E sup P p c w i u Co Si cs uc (snd hs)
     have a : (U t) x = (V t) x by stone_group_unique E one (GraphOf E A) (operator_selfadjoint E A (fst (fst fa))) i u n nq em hs uc (operator_dense E A) U V g (exponential_is_group em E sup P p c w i u Co Si cs A fa n nq V v one) t x
     show (U t) x = T x by eq_trans Vec ((U t) x) ((V t) x) (T x) a (exponential_unique em E sup P p c w i u Co Si cs t (V t) T (v t) h x)
   qed ;
