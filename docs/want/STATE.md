@@ -17,8 +17,8 @@ One place to see what is being done and what is open. It holds links, not copies
 
 | Plan | What is left |
 |---|---|
-| [8: how a mathematician states a lemma](plans/PLAN_8_LEMMA_INPUT.md) | points 3 and 4 and the experiment |
-| [11: theory files as the source](plans/PLAN_11_THEORY_FILES.md) | steps 1 to 7 are done, the SML proofs of steps 5 and 7 are deleted; step 8 |
+| [8: how a mathematician states a lemma](plans/PLAN_8_LEMMA_INPUT.md) | built; the experiment waits for a reader from outside, its sheet is ready |
+| [11: theory files as the source](plans/PLAN_11_THEORY_FILES.md) | steps 1 to 7 are done, the SML proofs of steps 5 and 7 are deleted; step 8 (a session exists for `.mktd1` only: `./obelisk session`) |
 | [Self-hosting](SELF_HOSTING_PLAN.md) | see its last sections |
 | [19: programs written as theory files run faster](plans/PLAN_19_FASTER_PROGRAMS.md) | built; left is the small step 2 |
 

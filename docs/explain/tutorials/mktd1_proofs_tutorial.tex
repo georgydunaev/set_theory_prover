@@ -77,8 +77,24 @@ qed;
 \texttt{examples/tutorial/mktd1\_wrong\_step.mktd1} claims that $A\subseteq B$ and $x\in B$ give $x\in A$, and
 justifies it with the assumption \texttt{m}, which says $x\in B$:
 \input{out_mktd1_proofs_fail}
-The answer names the line and the step, the formula that was needed and the formula that the justification proves. A wrong step
+The answer names the line and the step, the formula that was needed, the formula that the justification proves, what is known at
+this step and what is left to show. A wrong step
 is not passed over: a file counts as checked only when the pedestal accepts every step.
+
+\section{Step by step}
+\texttt{./obelisk session} checks each step as soon as you have typed it, and answers with what is known and what is left to
+show. The word \texttt{proof} may be left out there. This is what it says to the first proof, with a mistake in the fourth line:
+\begin{lstlisting}[style=nbg]
+lemma and_is_symmetric : forall z A B. z in A /\ z in B --> z in B /\ z in A;
+take z A B;
+assume h;
+show by andI (andE1 h) (andE2 h);
+show by andI (andE2 h) (andE1 h);
+qed;
+\end{lstlisting}
+\input{out_mktd1_session}
+A refused step is not kept: write another one. The words \texttt{state}, \texttt{undo}, \texttt{save FILE.mktd1} and
+\texttt{help} stand on a line of their own, without a semicolon. \texttt{./obelisk session FILE.mktd1} goes on with a file.
 
 \section{A proof by contradiction}
 \begin{lstlisting}[style=nbg]
