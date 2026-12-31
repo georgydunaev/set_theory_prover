@@ -82,14 +82,14 @@ let spread := (half * h + half * (inv h * inv (k + k))) ;
 let D0 := (bell_total_positive em K complete d i I v cc un uc k D k0 jD) ;
 let around u := (fn (z : Scalar) => (bell K d k) (z + (-(u)))) ;
 Schema with_one (u z : Scalar) : inv D * (around u) z = q (z + (-(u))) * 1 := (calc inv D * (around u) z = (inv D * (around u) z) * 1 by algebra) ;
-Schema one_rate (u w : Scalar) : | -(u)| + spread = 1 * |u| + 0 * |w| + spread :=
+Schema one_rate_split (u w : Scalar) : | -(u)| + spread = 1 * |u| + 0 * |w| + spread :=
   (eq_trans Scalar (| -(u)| + spread) (|u| + spread) (1 * |u| + 0 * |w| + spread) (eq_map Scalar Scalar (z. z + spread) (| -(u)|) (|u|) (fabs_neg K u)) (calc |u| + spread = 1 * |u| + 0 * |w| + spread by algebra)) ;
 Schema gauss_with_one : HasShiftedMoments K Line I q one one 1 0 spread :=
   (fn (u w : Scalar) => (both (IsTameWeight K Line (fn (z : Scalar) => q (z + (-(u))) * 1)) (HasMomentBelow K Line I (fn (z : Scalar) => q (z + (-(u))) * 1) 1 (1 * |u| + 0 * |w| + spread))
     (tame_weight_same K Line (fn (z : Scalar) => inv D * (around u) z) (fn (z : Scalar) => q (z + (-(u))) * 1) (fn (z : Scalar) => (with_one em K complete d i I v cc un uc cn ux k D k0 jD h h0 u z))
       (tame_weight_multiple K Line (around u) (shifted_bell_tame em K complete d i I v cc un uc k D k0 jD (-(u))) (inv D) (fst (finv_pos K D D0))))
     (moment_below_same em K complete Line I (line_integral_laws em K complete I v) (fn (z : Scalar) => inv D * (around u) z) (fn (z : Scalar) => q (z + (-(u))) * 1) (fn (z : Scalar) => (with_one em K complete d i I v cc un uc cn ux k D k0 jD h h0 u z)) (inv D * D) 1 (| -(u)| + spread) (1 * |u| + 0 * |w| + spread)
-      (eq_trans Scalar (inv D * D) (D * inv D) 1 (rmul_comm (ring K) (inv D) D) (finv_right K D (fpos_ne_zero K D D0))) (one_rate em K complete d i I v cc un uc cn ux k D k0 jD h h0 u w)
+      (eq_trans Scalar (inv D * D) (D * inv D) 1 (rmul_comm (ring K) (inv D) D) (finv_right K D (fpos_ne_zero K D D0))) (one_rate_split em K complete d i I v cc un uc cn ux k D k0 jD h h0 u w)
       (moment_multiple em K complete Line I (line_integral_laws em K complete I v) (around u) D (| -(u)| + spread) (shifted_bell_moment em K complete d i I v cc un uc k D k0 jD (-(u)) h h0) (inv D) (fst (finv_pos K D D0)))))) ;
 Schema ones_weight (n : Nat) : (Forall (x : Vec (normedPower K n)) -> (powerWeight K one n) x = 1) :=
   (nat_rec (n. (Forall (x : Vec (normedPower K n)) -> (powerWeight K one n) x = 1)) (fn (x : Vec (normedPower K zero)) => (refl 1))
