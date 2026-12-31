@@ -3,7 +3,7 @@
 
   python3 program/experiments/cakeml/cakeml_bootstrap.py -o DIRECTORY
 
-Stage 0 is the extractor in Poly/ML (obt_extract.ML). It writes the programs programs/check.obt and programs/compile.obt, and
+Stage 0 is the extractor in Poly/ML (obt_extract_typed.ML). It writes the programs programs/check.obt and programs/compile.obt, and
 CakeML compiles them. From then on Poly/ML takes no part: the compiled `check` checks the files of both programs, the
 compiled `compile` writes both programs again, and the texts must be those of stage 0. CakeML would compile
 equal texts to equal programs, so this is the fixpoint. DIRECTORY gets the executables check and compile and the texts check.cml and
@@ -47,7 +47,7 @@ def bootstrap(directory):
     programs = {name: os.path.join(directory, name) for name in NAMES}
 
     def stage_0(name):
-        text = cakeml.extracted(os.path.join(cakeml.REPO_DIR, "program", "obt", "programs", name + ".obt"), whole=True)
+        text = cakeml.extracted(os.path.join(cakeml.REPO_DIR, "program", "obt", "programs", name + ".obt"))
         with open(programs[name] + ".cml", "w", encoding="utf-8") as f:
             f.write(cakeml.with_runtime(text))
         cakeml.compile_cakeml(cakeml.with_runtime(text), programs[name])
