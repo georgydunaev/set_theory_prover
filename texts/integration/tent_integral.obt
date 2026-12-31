@@ -1,6 +1,6 @@
 # texts/integration/tent_integral.obt
 # The integral of a tent, and the exchange of the two steps in the second difference of an average with tents. For chapter 2 of the author's thesis on
-# Schroedinger operators (#8468): smooth functions are dense.
+# Schroedinger operators (#19): smooth functions are dense.
 #
 #   tent_integral     the integral of s -> |s + d| + |s - d| - 2 |s| is 2 d^2, for d >= 0
 # Premises: excluded middle and the supremum law.

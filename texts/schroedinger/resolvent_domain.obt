@@ -1,6 +1,6 @@
 # texts/schroedinger/resolvent_domain.obt
 # The premises of lie_trotter.obt, duhamel.obt and dyson.obt about the domain D of the operator A, from the resolvent J = (1 + A)^(-1). So for these theorems it is
-# enough to know the operator A, the perturbation V and the two semigroups (chapter 3 of the author's thesis on Schroedinger operators, #8468).
+# enough to know the operator A, the perturbation V and the two semigroups (chapter 3 of the author's thesis on Schroedinger operators, #19).
 #
 # How to read the names:
 #   IsUnitResolvent G J     J = (1 + A)^(-1), defined on all of E, with |J w| <= |w| and |A J w| <= |w|; G is the graph of A

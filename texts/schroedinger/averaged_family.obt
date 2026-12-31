@@ -1,5 +1,5 @@
 # texts/schroedinger/averaged_family.obt
-# Averages of a family of operators, prepared for chapter 2 of the author's thesis on Schroedinger operators (#8468), where the heat semigroup is
+# Averages of a family of operators, prepared for chapter 2 of the author's thesis on Schroedinger operators (#19), where the heat semigroup is
 # the average of the translations U(y) with the weight p_t(y).
 #
 # E is a normed space with a real inner product g of its norm (InnerProductOfNorm), W(x) an operator on E for each point x of X, and q a weight on X. The average P of

@@ -1,5 +1,5 @@
 # texts/schroedinger/lie_trotter.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), the Lie-Trotter product formula for a bounded perturbation:
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), the Lie-Trotter product formula for a bounded perturbation:
 #   (P(t/n) W(t/n))^n x -> T(t) x for every x, uniformly for 0 <= t <= b     (lie_trotter)
 # where P, W and T are the semigroups of -A, -V and -(A + V), A is a possibly unbounded operator and V is bounded. In the thesis A is the nonnegative
 # Laplacian on L^2, V a bounded real potential, P(h) = e^(-h A), W(h) = e^(-h V) and T(h) = e^(-h (A + V)).

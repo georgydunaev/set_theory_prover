@@ -1,6 +1,6 @@
 # texts/integration/l2_unbounded_multiplier.obt
 # The multiplication A : f -> V f by a measurable real function V on the space L^2, where V need not be bounded. Its domain is the set of all f in L^2 for which
-# V f is in L^2. From chapter 1 of the author's thesis on Schroedinger operators (#8468), theorem "Spectrum of a multiplication operator", step 1, for real V.
+# V f is in L^2. From chapter 1 of the author's thesis on Schroedinger operators (#19), theorem "Spectrum of a multiplication operator", step 1, for real V.
 #
 #   MultiplierGraph V            the graph of A: x is the class of some f and z that of V f, where both are in L^2
 #   multiplier_graph_symmetric   <A x, y> = <x, A y>

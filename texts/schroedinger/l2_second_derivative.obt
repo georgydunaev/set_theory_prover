@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_second_derivative.obt
-# The heat semigroup of L^2 in a direction a (l2_heat.obt) on smooth functions, from chapter 2 of the author's thesis on Schroedinger operators (#8468): its
+# The heat semigroup of L^2 in a direction a (l2_heat.obt) on smooth functions, from chapter 2 of the author's thesis on Schroedinger operators (#19): its
 # generator A is -1/4 of the second derivative in the direction a.
 #
 #   PartsSecondDerivative       f2 is the second derivative of the complex function f in the direction a, uniformly on the space, and the parts of both are bumps

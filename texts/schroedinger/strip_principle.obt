@@ -1,5 +1,5 @@
 # texts/schroedinger/strip_principle.obt
-# The maximum principle of the heat equation: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The maximum principle of the heat equation: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   strip_maximum_principle   u_t <= sum of the second derivatives of u for 0 < t <= T, u bounded above, u <= B for t = 0: then u <= B for 0 <= t <= T
 #   heat_maximum_principle    the same on K^m with its unit vectors, for each complete ordered field K

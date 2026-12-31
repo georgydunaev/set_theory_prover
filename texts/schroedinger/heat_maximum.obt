@@ -1,5 +1,5 @@
 # texts/schroedinger/heat_maximum.obt
-# Comparison of a solution of the heat inequality with a barrier: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# Comparison of a solution of the heat inequality with a barrier: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   heat_comparison      u_t <= sum of the second derivatives of u, and > for g, at each inner point of D where u - g > B: if u - g has a maximum on D, it is <= B
 #   barrier_heat_above   g(x, t) = e (Q(x) + C t) is such a barrier if Q is a sum of squares and C is large (square_barrier.obt)

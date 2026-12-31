@@ -1,5 +1,5 @@
 # texts/schroedinger/gauss_generator.obt
-# The generator of the heat semigroup on vectors with a second derivative, from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The generator of the heat semigroup on vectors with a second derivative, from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 # U(y) is a strongly continuous group of isometries, and T(t) the average of the U(y) with the weight e^(-y^2/t) divided by its integral (heat_semigroup.obt).
 #

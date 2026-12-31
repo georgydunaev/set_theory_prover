@@ -1,6 +1,6 @@
 # texts/schroedinger/laplacian_translations.obt
 # The Laplacian on L^2(K^r) commutes with the translations, so the theorems on the spectrum along an orbit hold for minus the Laplacian plus V. From chapters 2 and
-# 4 of the author's thesis on Schroedinger operators (#8468).
+# 4 of the author's thesis on Schroedinger operators (#19).
 #
 #   slope_keeps                  if T(t) C = C T(t) for a linear C with |C x| = |x|, then the operator A of T(t) = e^(-tA) has A C x = C A x on its domain
 #   translation_heat_commutes    a translation U commutes with the heat semigroup of each direction

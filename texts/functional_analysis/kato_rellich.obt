@@ -1,7 +1,7 @@
 # texts/functional_analysis/kato_rellich.obt
 # The theorem of Kato and Rellich: if A is a self-adjoint operator on a complex Hilbert space, bounded or not, and B is a symmetric operator that is defined
 # on the domain of A with |B u| <= a |A u| + b |u| there for some a < 1, then A + B is self-adjoint on the domain of A.
-# T. Kato, Perturbation Theory for Linear Operators, chapter V, section 4.1, theorem 4.3; chapter 3 of the author's thesis on Schroedinger operators (#8468).
+# T. Kato, Perturbation Theory for Linear Operators, chapter V, section 4.1, theorem 4.3; chapter 3 of the author's thesis on Schroedinger operators (#19).
 #
 # How to read the names:
 #   G, H                        the graphs of A and B (unbounded_selfadjoint.obt): G x z says that x is in the domain of A and A x = z

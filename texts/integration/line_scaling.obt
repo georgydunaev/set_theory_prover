@@ -1,6 +1,6 @@
 # texts/integration/line_scaling.obt
 # The substitution y = c x with c > 0 on the line: the integral of f(c x) dx is (1/c) times the integral of f. Standard; prepared for the kernel of the heat
-# semigroup in chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# semigroup in chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   pulled_with_factor     if the integral of x -> g(phi(x)) is r times that of g for simple functions g, r >= 0, then for all integrable g
 #   bump_scaled            x -> f(c x) is a bump if f is one

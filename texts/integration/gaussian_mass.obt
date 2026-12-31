@@ -1,6 +1,6 @@
 # texts/integration/gaussian_mass.obt
 # How much of the weight e^(-k y^2) / A lies far from 0, where A is the integral of e^(-k y^2): a bound for the continuity of the heat semigroup at t = 0, from
-# chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   decay_times           t e^(-t) <= 1
 #   mass_ratio            1 - D / A <= s N with s = 1/(k + 1), where D is the integral of e^(-(k + 1) y^2) and N = 4 Q / B does not depend on k

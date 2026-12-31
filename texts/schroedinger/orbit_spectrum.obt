@@ -1,5 +1,5 @@
 # texts/schroedinger/orbit_spectrum.obt
-# From chapter 6 of the author's thesis on Schroedinger operators (#8468), Proposition "Constancy of the spectrum along orbit closures", part (1), for bounded
+# From chapter 6 of the author's thesis on Schroedinger operators (#19), Proposition "Constancy of the spectrum along orbit closures", part (1), for bounded
 # operators on a Hilbert space E: if T is a strong limit of operators U_n S U_n^(-1) with unitary U_n, and T is self-adjoint, then
 #   the spectrum of T is contained in that of S          limit_spectrum_inclusion
 #   and if S is such a limit of T too, they are equal    limit_spectra_equal

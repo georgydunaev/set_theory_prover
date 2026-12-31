@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_heat.obt
-# The heat semigroup of L^2 in a direction a, from chapter 2 of the author's thesis on Schroedinger operators (#8468): the averages of the translations
+# The heat semigroup of L^2 in a direction a, from chapter 2 of the author's thesis on Schroedinger operators (#19): the averages of the translations
 # (U(y) f)(x) = f(x + y a) with the weights e^(-y^2/t), divided by their integrals. They form a semigroup e^(-tA) with a self-adjoint A >= 0.
 #
 #   IsDirectionalHeat     U is the family of the translations, T that of the averages, and T(t) = e^(-tA) with a self-adjoint A >= 0 with a dense domain

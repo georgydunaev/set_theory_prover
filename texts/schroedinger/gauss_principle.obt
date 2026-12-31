@@ -1,6 +1,6 @@
 # texts/schroedinger/gauss_principle.obt
 # The maximum principle of the heat equation for functions with Gaussian growth, and uniqueness of solutions with such growth: from chapter 2 of the author's
-# thesis on Schroedinger operators (#8468). K is a complete ordered field, d(s) = e^(-s) for s >= 0 (IsDecay), and |x|^2 = powerSquare K m x on K^m.
+# thesis on Schroedinger operators (#19). K is a complete ordered field, d(s) = e^(-s) for s >= 0 (IsDecay), and |x|^2 = powerSquare K m x on K^m.
 #
 #   gauss_maximum_principle   u_t <= sum of the second derivatives of u for 0 < t <= T, u(x, t) <= M e^(n |x|^2), u <= B for t = 0: then u <= B for 0 <= t <= T
 #   gauss_uniqueness          two solutions u, v of the heat equation with |u|, |v| <= M e^(n |x|^2) and the same start are the same
