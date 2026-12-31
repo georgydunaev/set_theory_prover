@@ -1,9 +1,9 @@
-(* program/obt/site/rule_names_tex.ML: the names of the rules (type_declarations.ML), such as Sum.intro.1, for the articles on the rules of
+(* tools/rule_names_tex.ML: the names of the rules (type_declarations.ML), such as Sum.intro.1, for the articles on the rules of
    the systems with a theory file. Writes docs/reference/rules/rule_names/NAME.tex, one line \rulename{NAME OF THE RULE}{WHAT IT PROVES} for
    each rule of a type; docs/reference/rules/rule_names.tex reads them.
    [WHY] The names are computed from the theory file each time that the articles are built (tools/build_models.sh), so an article cannot
    disagree with the outline. The files are not committed.
-   Run from program/: poly -q --use obt/site/rule_names_tex.ML --eval "OS.Process.exit OS.Process.success" *)
+   Run from program/: poly -q --use ../tools/rule_names_tex.ML --error-exit </dev/null *)
 
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";

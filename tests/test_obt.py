@@ -489,8 +489,8 @@ class TestRocqAndLean(unittest.TestCase):
                 self.assertIn(r"\rulenames{" + re.sub(r"\d$", r"\\leanversion", name) + "}", article)
 
     def test_the_names_of_the_rules_in_the_articles(self):
-        """program/obt/site/rule_names_tex.ML names each rule of a type once, by its place."""
-        subprocess.run(["poly", "-q", "--error-exit", "--use", "obt/site/rule_names_tex.ML"], cwd=os.path.join(REPO_DIR, "program"),
+        """tools/rule_names_tex.ML names each rule of a type once, by its place."""
+        subprocess.run(["poly", "-q", "--error-exit", "--use", "../tools/rule_names_tex.ML"], cwd=os.path.join(REPO_DIR, "program"),
                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, check=True, timeout=100)
         folder = os.path.join(REPO_DIR, "docs", "reference", "rules", "rule_names")
         for file in sorted(os.listdir(folder)):
