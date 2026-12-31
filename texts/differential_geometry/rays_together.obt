@@ -49,9 +49,10 @@ Schema points_of_geodesic (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0
           (point_with_place irr K M E I (i. c i) a (Y (v - T)) (fst (geo (v - T) (since_time K T al v (fst d)) (until_time K T be v (snd d))))))))
     show (Exists (f : (Pi (t : Scalar) -> M)) * (Forall (v : Scalar) (i : T + al < v) (j : v < T + be) -> (AtPlace K M E I (i. c i) a (f v) (Y (v - T))))) with f by (fn (v : Scalar) (i : T + al < v) (j : v < T + be) => (w v (both (T + al < v) (v < T + be) i j)))
   qed ;
-Schema points_make_ray (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0) (b0 : 0 < be) (geo : (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) Y U al be)) (T : Scalar)
-  (unit : ((g a (Y 0)) (U 0)) (U 0) = 1) (f : (Pi (t : Scalar) -> M)) (w : (Forall (v : Scalar) (i : T + al < v) (j : v < T + be) -> (AtPlace K M E I (i. c i) a (f v) (Y (v - T))))) : (IsRayOn K M E I (i. c i) g G f (T + al) (T + be)) :=
-  (fn (v : Scalar) (i : T + al < v) (j : v < T + be) => proof
+Schema points_near_time (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0) (b0 : 0 < be) (geo : (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) Y U al be)) (T : Scalar)
+  (unit : ((g a (Y 0)) (U 0)) (U 0) = 1) (f : (Pi (t : Scalar) -> M)) (w : (Forall (v : Scalar) (i : T + al < v) (j : v < T + be) -> (AtPlace K M E I (i. c i) a (f v) (Y (v - T))))) (v : Scalar) (i : T + al < v) (j : v < T + be) :
+  (Exists (q : Scalar) * (RayNear K M E I (i. c i) g G a f v (laterBy K E Y (v - T)) (laterBy K E U (v - T)) q)) :=
+  proof
     let s := (v - T)
     have sa : al < s by since_time K T al v i
     have sb : s < be by until_time K T be v j
@@ -75,11 +76,15 @@ Schema points_make_ray (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0) (
         (Both (((g a ((laterBy K E Y s) 0)) ((laterBy K E U s) 0)) ((laterBy K E U s) 0) = 1) (Forall (r : Scalar) (l : |r| < q) -> (AtPlace K M E I (i. c i) a (f (v + r)) ((laterBy K E Y s) r))))
         (both (0 < q) (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) (laterBy K E Y s) (laterBy K E U s) (-q) q) q0 part)
         (both (((g a ((laterBy K E Y s) 0)) ((laterBy K E U s) 0)) ((laterBy K E U s) 0) = 1) (Forall (r : Scalar) (l : |r| < q) -> (AtPlace K M E I (i. c i) a (f (v + r)) ((laterBy K E Y s) r))) one' places))
-    show (RayAt K M E I (i. c i) g G f v) by (exists_intro (a. (Exists (X : Path K E) (V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a f v X V d))) a
-   (exists_intro (X. (Exists (V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a f v X V d))) (laterBy K E Y s)
-   (exists_intro (V. (Exists (d : Scalar) * (RayNear K M E I (i. c i) g G a f v (laterBy K E Y s) V d))) (laterBy K E U s)
-   (exists_intro (d. (RayNear K M E I (i. c i) g G a f v (laterBy K E Y s) (laterBy K E U s) d)) q near))))
-  qed) ;
+    show (Exists (q : Scalar) * (RayNear K M E I (i. c i) g G a f v (laterBy K E Y (v - T)) (laterBy K E U (v - T)) q)) with q by near
+  qed ;
+Schema points_make_ray (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0) (b0 : 0 < be) (geo : (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) Y U al be)) (T : Scalar)
+  (unit : ((g a (Y 0)) (U 0)) (U 0) = 1) (f : (Pi (t : Scalar) -> M)) (w : (Forall (v : Scalar) (i : T + al < v) (j : v < T + be) -> (AtPlace K M E I (i. c i) a (f v) (Y (v - T))))) : (IsRayOn K M E I (i. c i) g G f (T + al) (T + be)) :=
+  (fn (v : Scalar) (i : T + al < v) (j : v < T + be) => (exists_elim (q. near. (exists_intro (a. (Exists (X : Path K E) (V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a f v X V d))) a
+   (exists_intro (X. (Exists (V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a f v X V d))) (laterBy K E Y (v - T))
+   (exists_intro (V. (Exists (d : Scalar) * (RayNear K M E I (i. c i) g G a f v (laterBy K E Y (v - T)) V d))) (laterBy K E U (v - T))
+   (exists_intro (d. (RayNear K M E I (i. c i) g G a f v (laterBy K E Y (v - T)) (laterBy K E U (v - T)) d)) q near)))))
+    (points_near_time em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM a Y U al be a0 b0 geo T unit f w v i j))) ;
 
 # ---- two rays put together ----
 Schema curve_by_cases (f g' : (Pi (t : Scalar) -> M)) (b : Scalar) : (Exists (h : (Pi (t : Scalar) -> M)) * (Forall (v : Scalar) -> (Both (Forall (l : v < b) -> Id M (h v) (f v)) (Forall (n : Not (v < b)) -> Id M (h v) (g' v))))) :=

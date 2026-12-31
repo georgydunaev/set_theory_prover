@@ -175,6 +175,19 @@ Schema apart_never (f f' : (Pi (t : Scalar) -> M)) (u : Scalar) (h : (RayAt K M 
         (w1 t (half * e) (flt_le_trans K (|t - u|) d d1 l (fle_trans K d d3 d1 dd d31)) (flt_le_trans K (|t - u|) d (half * e) l de))
         (w2 t (half * e) (flt_le_trans K (|t - u|) d d2 l (fle_trans K d d3 d2 dd d32)) (flt_le_trans K (|t - u|) d (half * e) l de)) n (AgreeNear K M f f' u)))
   qed ;
+Schema same_state_agrees (f f' : (Pi (t : Scalar) -> M)) (u : Scalar) (a : I) (X V Y U : Path K E) (m : Scalar) (r : (RayNear K M E I (i. c i) g G a f u X V m)) (q : (RayNear K M E I (i. c i) g G a f' u Y U m))
+  (s : Scalar) (l : |s| < m) (e : X s =_E Y s) (e' : V s =_E U s) : (AgreeNear K M f f' u) :=
+  proof
+    show (Exists (e : Scalar) * Both (0 < e) (Forall (v : Scalar) (l : |v - u| < e) -> Id M (f v) (f' v))) with m by
+      (fst (fst r)) and (fn (v : Scalar) (l' : |v - u| < m) => (one_point_at irr K M E I (i. c i) g a (f v) (f' v) (Y (v - u))
+        (transport (Vec E) (z. (AtPlace K M E I (i. c i) a (f v) z)) (X (v - u)) (Y (v - u))
+          (fst (geodesics_agree em K E complete hE (codomainOf (c a)) ((fst atl) a) (acceleration K E (G a))
+            (acceleration_smooth K E (snd (snd hE)) (codomainOf (c a)) ((fst atl) a) (G a) (k a)) X V Y U (-m) m (snd (fst r)) (snd (fst q)) s
+            (fst (zero_ball_time K m s l)) (snd (zero_ball_time K m s l)) e e' (v - u)
+            (fst (zero_ball_time K m (v - u) l')) (snd (zero_ball_time K m (v - u) l'))))
+          (transport Scalar (z. (AtPlace K M E I (i. c i) a (f z) (X (v - u)))) (u + (v - u)) v (time_apart K v u) ((snd (snd r)) (v - u) l')))
+        (transport Scalar (z. (AtPlace K M E I (i. c i) a (f' z) (Y (v - u)))) (u + (v - u)) v (time_apart K v u) ((snd (snd q)) (v - u) l'))))
+  qed ;
 Schema same_chart_spreads (f f' : (Pi (t : Scalar) -> M)) (u : Scalar) (a : I) (X V Y U : Path K E) (m : Scalar) (r : (RayNear K M E I (i. c i) g G a f u X V m)) (q : (RayNear K M E I (i. c i) g G a f' u Y U m))
   (t : Scalar) (l : |t - u| < m) (n : (AgreeNear K M f f' t)) : (AgreeNear K M f f' u) :=
   proof
@@ -185,15 +198,7 @@ Schema same_chart_spreads (f f' : (Pi (t : Scalar) -> M)) (u : Scalar) (a : I) (
     have same : Both (X (t - u) =_E Y (t - u)) (V (t - u) =_E U (t - u)) by
       (state_once em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep f a t (X (t - u)) (V (t - u)) (Y (t - u)) (U (t - u)) s1
         (state_of_other K M E I (i. c i) g G a f' f t (Y (t - u)) (U (t - u)) s2 (agree_back K M f f' t n)))
-    show (Exists (e : Scalar) * Both (0 < e) (Forall (v : Scalar) (l : |v - u| < e) -> Id M (f v) (f' v))) with m by
-      (fst (fst r)) and (fn (v : Scalar) (l' : |v - u| < m) => (one_point_at irr K M E I (i. c i) g a (f v) (f' v) (Y (v - u))
-        (transport (Vec E) (z. (AtPlace K M E I (i. c i) a (f v) z)) (X (v - u)) (Y (v - u))
-          (fst (geodesics_agree em K E complete hE (codomainOf (c a)) ((fst atl) a) (acceleration K E (G a))
-            (acceleration_smooth K E (snd (snd hE)) (codomainOf (c a)) ((fst atl) a) (G a) (k a)) X V Y U (-m) m (snd (fst r)) (snd (fst q)) (t - u)
-            (fst (zero_ball_time K m (t - u) l)) (snd (zero_ball_time K m (t - u) l)) (fst same) (snd same) (v - u)
-            (fst (zero_ball_time K m (v - u) l')) (snd (zero_ball_time K m (v - u) l'))))
-          (transport Scalar (z. (AtPlace K M E I (i. c i) a (f z) (X (v - u)))) (u + (v - u)) v (time_apart K v u) ((snd (snd r)) (v - u) l')))
-        (transport Scalar (z. (AtPlace K M E I (i. c i) a (f' z) (Y (v - u)))) (u + (v - u)) v (time_apart K v u) ((snd (snd q)) (v - u) l'))))
+    show (AgreeNear K M f f' u) by (same_state_agrees em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover f f' u a X V Y U m r q (t - u) l (fst same) (snd same))
   qed ;
 Schema together_spreads (f f' : (Pi (t : Scalar) -> M)) (u : Scalar) (h : (RayAt K M E I (i. c i) g G f u)) (h' : (RayAt K M E I (i. c i) g G f' u)) (e : Id M (f u) (f' u)) : (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (l : |t - u| < d) (n : (AgreeNear K M f f' t)) -> (AgreeNear K M f f' u))) :=
   proof
