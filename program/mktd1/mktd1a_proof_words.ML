@@ -17,7 +17,8 @@ struct
   fun nameOf (IVariable_t (EInject (IName_Expre (HS s)))) = s | nameOf _ = raise WORDS "a computed name"
 
   datatype scope = Scope of int * binding list
-  and binding = Bound of string | Is of string * int | Code of string * Truth.Expression * scope | Letter of string * string list
+  and binding = Bound of string | Is of string * int | Code of string * Truth.Expression * scope | TermCode of string * Class.Expression * scope
+                   | Letter of string * string list | TermLetter of string
 
   val freeNames = ref ([] : (string * int) list)
   fun parameter k = N "param" [num k]
@@ -33,6 +34,68 @@ struct
     in go 0 l end
 
   fun list w parts = N w (parts @ [num (length parts)])
+
+  (* A formula or class term in quotation marks as a tree of the checker ("codes of formulas" in mktd1a_checker.obt). Its variables keep
+     their names; only a code variable is looked up in the scope l. *)
+  local
+    fun code former parts = N "code" (parts @ [num (length parts), ProofWords.name former])
+    fun name s = N "name" [ProofWords.name s]
+    fun variable x = code "variable" [name (nameOf x)]
+    (* the tree of any formula or class term: the checker knows no former of this name, so nothing can be proved about its code *)
+    fun letter s = code "letter" [name s]
+  in
+  fun formulaTree l (f : Truth.Expression) : int =
+    case f of
+      EAnti (EVar v) =>
+        let fun go (Code (t, g, Scope (_, l')) :: r) = if nameOf v = t then formulaTree l' g else go r
+              | go (Letter (t, _) :: r) = if nameOf v = t then letter t else go r
+              | go (_ :: r) = go r
+              | go [] = raise WORDS ("a free code variable " ^ nameOf v)
+        in go l end
+    | EVar x => code "formula_variable" [name (nameOf x)]
+    | EIf (p, q, r) => code "formula_conditional" (List.map (formulaTree l) [p, q, r])
+    | ESubst (p, v, x) => code "formula_substitution" [variable x, valueTree l v, formulaTree l p]
+    | ELet (p, v, x) => code "formula_let" [variable x, valueTree l v, formulaTree l p]
+    | EInject (HP h) =>
+        (case h of
+           TpBot => code "bot" [] | TpTop => code "top" []
+         | TpNeg p => code "neg" [formulaTree l p]
+         | TpImpl (p, q) => code "impl" [formulaTree l p, formulaTree l q]
+         | TpIff (p, q) => code "iff" [formulaTree l p, formulaTree l q]
+         | TpConj ps => code "and" (List.map (formulaTree l) ps)
+         | TpDisj ps => code "or" (List.map (formulaTree l) ps)
+         | TpIn (a, b) => code "in" [termTree l a, termTree l b]
+         | TpFora b => code "forall" (scopeTree l b)
+         | TpExis b => code "exists" (scopeTree l b)
+         | TpBinder (s, b) => code "formula_binder" (name s :: scopeTree l b)
+         | TpSymbol (s, _, ts) => code "predicate" (name s :: List.map (valueTree l) ts)
+         | _ => raise WORDS "a tree of another form")
+    | _ => raise WORDS "a tree of another form"
+  and termTree l (t : Class.Expression) : int =
+    case t of
+      EAnti (EVar v) =>
+        let fun go (TermCode (s, g, Scope (_, l')) :: r) = if nameOf v = s then termTree l' g else go r
+              | go (TermLetter s :: r) = if nameOf v = s then letter s else go r
+              | go (_ :: r) = go r
+              | go [] = raise WORDS ("a free code variable " ^ nameOf v)
+        in go l end
+    | EVar x => variable x
+    | EIf (p, a, b) => code "class_conditional" [formulaTree l p, termTree l a, termTree l b]
+    | ESubst (a, v, x) => code "class_substitution" [variable x, valueTree l v, termTree l a]
+    | ELet (a, v, x) => code "class_let" [variable x, valueTree l v, termTree l a]
+    | EInject (HC h) =>
+        (case h of
+           CpKappa b => code "comprehension" (scopeTree l b)
+         | CpEps b => code "set_epsilon" (scopeTree l b)
+         | CpEpsClass b => code "class_epsilon" (scopeTree l b)
+         | CpBinder (s, b) => code "class_binder" (name s :: scopeTree l b)
+         | CpSymbol (s, _, ts) => code "operator" (name s :: List.map (valueTree l) ts)
+         | _ => raise WORDS "a tree of another form")
+    | _ => raise WORDS "a tree of another form"
+  and valueTree l v = case v of EInject (HLO (VClass t)) => termTree l t | EInject (HLO (VTruth p)) => formulaTree l p | _ => raise WORDS "a value of another sort"
+  and scopeTree l (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), p))) =
+    if ty = TClass then [variable x, formulaTree l p] else raise WORDS "a tree with a bound variable that is no class"
+  end
 
   fun formula l (f : Truth.Expression) : int =
     case f of
@@ -72,6 +135,8 @@ struct
          | CpEpsClass b => N "epsClass" [body l b]
          | CpBinder (s, b) => if s = "Description" then N "the" [body l b] else raise WORDS s
          | CpSymbol (s, _, ts) => N "op" (List.map (value l) ts @ [num (length ts), ProofWords.name s])
+         | CpEnc (EInject (HLO (VTruth_Expression c))) => formulaTree l (mk_anti c)
+         | CpEnc (EInject (HLO (VClass_Expression c))) => termTree l (mk_anti c)
          | _ => raise WORDS "a class of codes")
     | _ => raise WORDS "a class term of another form"
   and value l v = case v of EInject (HLO (VClass t)) => class l t | _ => raise WORDS "an argument that is no class"
@@ -84,6 +149,7 @@ struct
     | Implies of (unit -> int) * (proof -> proof)
     | All of int * (int -> proof)                      (* the first new parameter, the instance at a term *)
     | Schema of Truth.Expression * scope -> proof
+    | TermSchema of Class.Expression * scope -> proof  (* the same for all class terms *)
   datatype 'a state = Later of unit -> 'a | Known of 'a
   type 'a later = 'a state ref
   fun later f = ref (Later f)
@@ -96,7 +162,7 @@ struct
       Made i => i
     | Implies (a, f) => let val h = N "assume" [a ()] in N "impI" [made (f (Made h)), h] end
     | All (k, f) => N "allI" [made (f (parameter (2 * k))), num (2 * k)]
-    | Schema _ => raise WORDS "a schema where a proof is needed"
+    | _ => raise WORDS "a schema where a proof is needed"
   fun implies a f = Implies (a, f)
   fun apply p q = case p of Implies (_, f) => f q | _ => step "impE" [made p, made q]
   fun assume a = N "assume" [a]
@@ -150,6 +216,15 @@ struct
   fun schemaBody x k = Schema (fn (f, Scope (n, l)) => k (n, formula (Bound x :: l) f, fn t => formula (Is (x, t) :: l) f))
 
   fun orElse d cases = step "orE" (List.concat (List.map (fn (h, p) => [made p, h]) cases) @ [made d])
+
+  (* the equation for a tree with one former, for all trees that are its parts *)
+  fun codeOf (Scope (n, l)) f =
+    case f of
+      EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), g))))) =>
+        if ty = TTruth_Expression then Schema (fn (p, s as Scope (k, _)) => codeOf (Scope (Int.max (k, n), Code (nameOf x, p, s) :: l)) g)
+        else TermSchema (fn (t, s as Scope (k, _)) => codeOf (Scope (Int.max (k, n), TermCode (nameOf x, t, s) :: l)) g)
+    | EInject (HP (TpSymbol ("Eq", _, [t, _]))) => step "codeDef" [value l t]
+    | _ => raise WORDS "an equation for a code"
 
   fun proofOf named =
     let
@@ -238,6 +313,8 @@ struct
               if ty = TClass then step "allI" [made (T (frame, newer scope (nameOf y) level, env) q), num (2 * level)]
               else if ty = TTruth_Expression then
                 Schema (fn (f, s as Scope (k, _)) => T (frame, Scope (Int.max (k, level), Code (nameOf y, f, s) :: l), env) q)
+              else if ty = TClass_Expression then
+                TermSchema (fn (t, s as Scope (k, _)) => T (frame, Scope (Int.max (k, level), TermCode (nameOf y, t, s) :: l), env) q)
               else raise WORDS "generalisation over another sort"
           | PExisL_prf (a, y, x, ty, q) =>
               let
@@ -250,6 +327,7 @@ struct
           | PBinderDef_prf (n, x, f, _) => step (case n of "def_at_most_one_binder" => "atMostOneDef" | "def_exists_unique_binder" => "exactlyOneDef" | "def_description_binder" => "theDef" | _ => raise WORDS n) [formula (Bound (nameOf x) :: l) f]
           | PIfDef_prf (f, a, b, _) => step "ifDef" [formula l f, class l a, class l b]
           | PPedestalDef_prf (n, _) => step "cite" [ProofWords.name (PedestalDefinitions.canonical_name n)]
+          | PEncAx_prf _ => codeOf scope (unquote (#2 (st q)))
           | PThm_prf n => named n
           | PAlias_prf (_, ps, b) => T (frameOf frame ps, scope, env) b
           | PSlot_prf i => (case frame of Frame {proofs, outer, ...} => T (outer, scope, env) (List.nth (proofs, i)) | _ => raise WORDS "slot")
@@ -263,6 +341,7 @@ struct
       and at v (va, scope as Scope (_, l)) =
         case (v, va) of
           (Schema k, EInject (HLO (VTruth_Expression c))) => k (mk_anti c, scope)
+        | (TermSchema k, EInject (HLO (VClass_Expression c))) => k (mk_anti c, scope)
         | (All (_, k), _) => k (value l va)
         | (_, EInject (HLO (VClass _))) => step "allE" [made v, value l va]
         | _ => raise WORDS "an instance of another sort"
@@ -270,7 +349,7 @@ struct
 
   val schemas = ref ([] : (string * proof) list)
   fun closedFormula n = mk_anti (#2 (parts (ThmWithPrf.Stmt_Expression (ThmWithPrf.named_theorem n))))
-  fun isSchema n = case closedFormula n of EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (_, ty), _))))) => ty = TTruth_Expression | _ => false
+  fun isSchema n = case closedFormula n of EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (_, ty), _))))) => ty = TTruth_Expression orelse ty = TClass_Expression | _ => false
   fun named n =
     if isSchema n then
       case List.find (fn (m, _) => m = n) (!schemas) of
@@ -278,7 +357,7 @@ struct
       | NONE => let val v = proofOf named (ThmWithPrf.prf (ThmWithPrf.named_theorem n)) in schemas := (n, v) :: !schemas; v end
     else step "cite" [ProofWords.name n]
 
-  (* a theorem about all formulas: its proof for a letter that stands for any formula, with the variables bound below it as arguments *)
+  (* a theorem about all formulas, or all trees: its proof for letters that stand for any formula, with the variables bound below as arguments *)
   fun binders (f : Truth.Expression) = case f of
       EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), p))))) => nameOf x :: binders p
     | EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), p))))) => nameOf x :: binders p
@@ -293,10 +372,13 @@ struct
     let val f = closedFormula n
     in
       if isSchema n then
-        case (f, named n) of
-          (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), g))))), Schema k) =>
-            let val s = [Letter (nameOf x, distinct (binders g))] in (made (k (EAnti (EVar x), Scope (0, s))), formula s g) end
-        | _ => raise WORDS "schema"
+        let
+          fun atLetters s (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), g)))))) (Schema k) =
+                let val s = Letter (nameOf x, distinct (binders g)) :: s in atLetters s g (k (EAnti (EVar x), Scope (0, s))) end
+            | atLetters s (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), g)))))) (TermSchema k) =
+                let val s = TermLetter (nameOf x) :: s in atLetters s g (k (EAnti (EVar x), Scope (0, s))) end
+            | atLetters s g p = (made p, formula s g)
+        in atLetters [] f (named n) end
       else (made (proofOf named (ThmWithPrf.prf (ThmWithPrf.named_theorem n))), formula [] f)
     end
 
@@ -312,9 +394,9 @@ struct
       fun group l = "(" ^ String.concatWith " " l ^ ")"
     in
       if word = "bound" then nth 0
-      else if word = "param" then group [word, nth 0]
+      else if word = "param" orelse word = "name" then group [word, nth 0]
       else if word = "and" orelse word = "or" then group (word :: without 1)
-      else if List.exists (fn w => w = word) ["pred", "op", "letter"] then group (word :: nth (length parts - 1) :: without 2)
+      else if List.exists (fn w => w = word) ["pred", "op", "letter", "code"] then group (word :: nth (length parts - 1) :: without 2)
       else group (word :: List.map show parts)
     end
 
@@ -389,9 +471,7 @@ struct
       file "theorems" (fn out => (List.app (fn (_, _, l) => TextIO.output (out, l ^ "\n")) (firstEntries () @ entries); TextIO.output (out, "end\n")))
     end
 
-  (* [WHY] Not translated: they speak of the codes of formulas, and the checker has no codes. *)
-  val aboutCodes = ["thm_code_of_variable_x", "thm_code_of_no_self_member", "thm_code_of_no_self_member_is_formula_code"]
-  fun library () = List.filter (fn n => not (List.exists (fn m => m = n) aboutCodes)) (ThmWithPrf.named_theorems ())
+  fun library () = ThmWithPrf.named_theorems ()
   (* the part k of n of the library, counted from 0 *)
   fun exportPart folder n k =
     let val names = library () val size = length names
