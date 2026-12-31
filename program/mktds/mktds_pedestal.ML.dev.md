@@ -136,7 +136,9 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
+| `mktds_theory_files.ML` | `.mktds` files as libraries, and theorems between them and Standard ML (`mktds_reader.ML.dev.md`) | no |
 | `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
+| `mktds_element_induction.mktds` | the complement of a class, and induction on the elements of sets | no |
 | `mktds_system_theorems.ML` | the theorem schemes and theorems of the system: `library.mktds` and three proved in Standard ML | no |
 | `mktds_theorems.ML` | these, and the library of selector proofs | no |
 | `mktds_recorder.ML` | the pedestal with a record of the step that made each theorem | no |

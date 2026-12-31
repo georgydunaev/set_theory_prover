@@ -24,13 +24,13 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from tools.libraries import System                     # noqa: E402
+from tools.libraries import System, TEXTS                     # noqa: E402
 from tools.sml_utils import sml_string                 # noqa: E402
 
 TOP = re.compile(r"(?:val|fun|structure|signature|functor|local|open|datatype|type|exception|infixr?|nonfix|use|abstype)\b")
 TOKEN = re.compile(r'\(\*|\*\)|"(?:[^"\\]|\\(?:\s+\\|.))*"|[A-Za-z][\w\']*|\n|.', re.S)
 
-NAMES = {"mktd1": "ThmWithPrf.named_theorems () @ PedestalDefinitions.list_registered_names ()", "mktds": "[]"}
+NAMES = {"mktd1": "ThmWithPrf.named_theorems () @ PedestalDefinitions.list_registered_names ()", "mktds": "List.map #name (!Libraries.given)"}
 
 RECORDER = r"""
 structure Recorder =
@@ -85,10 +85,10 @@ struct
     in here := file ^ ":" ^ Int.toString number; seen := []; go (); line ["seconds", !here, Time.fmt 2 (Time.- (Time.now (), start))];
        news (fn n => line ["names", !here, n]) end
   fun load file uses chunks =
-    (reached := "" :: file :: uses;
+    (reached := "" :: file :: uses; Libraries.open_now := [file];
      (case chunks of [] => (here := file ^ ":1"; !Libraries.read file; news (fn n => line ["names", !here, n]))
                    | _ => List.app (fn (n, t) => chunk (file, n, t)) chunks);
-     Libraries.loaded := file :: !Libraries.loaded; TextIO.flushOut out)
+     Libraries.open_now := []; Libraries.loaded := file :: !Libraries.loaded; TextIO.flushOut out)
 end;
 """
 
@@ -156,7 +156,7 @@ def graph(system, lines):
         chunks = declarations(text) if f.endswith(".ML") else [(1, system.code(f))]
         for number, t in chunks:
             here = f"{f}:{number}"
-            words = re.findall(r"[A-Za-z][\w']*", t) if f.endswith(".mktd1") else re.findall(r'"([\w\']+)"', t)
+            words = re.findall(r"[A-Za-z][\w']*", t) if f.endswith(TEXTS) else re.findall(r'"([\w\']+)"', t)
             for w in set(words) & set(home):
                 if home[w] != here:
                     g.setdefault(here, {"gives": [], "names": [], "uses": {}})["uses"].setdefault(home[w], w)
@@ -183,7 +183,7 @@ def main(arguments):
         reached = system.closure([f])
         lucky = {u: n for u, n in needed[f].items() if u not in reached}
         effect = set(re.findall(r'^use "([^"]+)";\s*\(\* effect', (system.program / f).read_text(encoding="utf-8"), re.M))
-        vain = [u for u in system.uses[f] if u not in effect and not u.endswith("_reader.ML") and not any(n in system.closure([u]) for n in needed[f])]
+        vain = [u for u in system.uses[f] if u not in effect and u != system.settings.get("reader") and not any(n in system.closure([u]) for n in needed[f])]
         missing += len(lucky)
         for u, n in lucky.items():
             print(f"{f} names {n} of {u} and does not use it")
