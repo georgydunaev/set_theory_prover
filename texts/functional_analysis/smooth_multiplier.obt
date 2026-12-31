@@ -147,6 +147,34 @@ Schema product_bound_up_to (A : Derivatives K) (g : GrowsSlowly K A) (n j : Nat)
       ((order_product_bound K (succ j)) A g n)) i) h)) j) ;
 End ;
 
+# ---- the function t ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+# t - c, 1, 0, 0, ...
+# Example: for c = 0 the chain of the function t.
+abbrevTerm timeChain (c : Scalar) : Derivatives K := (fn (k : Nat) => nat_rec (k. (Pi (t : Scalar) -> Scalar)) (fn (t : Scalar) => t - c) (k. h. nat_rec (k. (Pi (t : Scalar) -> Scalar)) (fn (t : Scalar) => 1) (k. h. (fn (t : Scalar) => 0)) k) k) ;
+Schema exact_slope (u F : RealMap) (a b : Scalar) (h : (Forall (p q r : Scalar) -> F q - F p = (q - p) * u r)) : IsCurvePrimitive K Line u F a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => exists_intro (d. Both (0 < d) (SlopeNear K Line F a b (u r) e r d)) 1 (both (0 < 1) (SlopeNear K Line F a b (u r) e r 1) (fzero_lt_one K)
+    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < 1) (j : |q - r| < 1) => (calc |F q - F p - (q - p) * u r| = |(q - p) * u r - (q - p) * u r| by h p q r = |0| by algebra = 0 by fabs_zero K <= (q - p) * e by fmul_nonneg K (q - p) e (fsub_nonneg K p q pq) (fst e0))))) ;
+Schema time_chain (c : Scalar) : IsDerivativeChain K (timeChain K c) :=
+  (fn (k : Nat) => nat_rec (k. (Forall (a b : Scalar) -> IsCurvePrimitive K Line ((timeChain K c) (succ k)) ((timeChain K c) k) a b)) (fn (a b : Scalar) => exact_slope K (fn (t : Scalar) => 1) (fn (t : Scalar) => t - c) a b (fn (p q r : Scalar) => calc q - c - (p - c) = (q - p) * 1 by algebra))
+    (k. h. nat_rec (k. (Forall (a b : Scalar) -> IsCurvePrimitive K Line ((timeChain K c) (succ (succ k))) ((timeChain K c) (succ k)) a b)) (fn (a b : Scalar) => exact_slope K (fn (t : Scalar) => 0) (fn (t : Scalar) => 1) a b (fn (p q r : Scalar) => calc 1 - 1 = (q - p) * 0 by algebra))
+      (k. h. (fn (a b : Scalar) => exact_slope K (fn (t : Scalar) => 0) (fn (t : Scalar) => 0) a b (fn (p q r : Scalar) => calc 0 - 0 = (q - p) * 0 by algebra))) k) k) ;
+Schema slow_by (f : RealMap) (N : Nat) (C : Scalar) (C0 : 0 <= C) (h : (Forall (t : Scalar) -> |f t| <= C * ((growingWeight K) N) t)) : (Exists (N : Nat) * (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) -> |f t| <= C * ((growingWeight K) N) t))) :=
+  (exists_intro (N. (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) -> |f t| <= C * ((growingWeight K) N) t))) N (exists_intro (C. Both (0 <= C) (Forall (t : Scalar) -> |f t| <= C * ((growingWeight K) N) t)) C (both (0 <= C) (Forall (t : Scalar) -> |f t| <= C * ((growingWeight K) N) t) C0 h))) ;
+Schema time_below (c t : Scalar) : |t - c| <= (1 + |c|) * ((1 + |t|) * 1) :=
+  (calc |t - c| = |t + (-c)| by algebra <= |t| + | -c| by fabs_triangle K t (-c) = |t| + |c| by fabs_neg K c at | -c| <= |t| + |c| + (1 + |c| * |t|) by fle_add_nonneg K (|t| + |c|) (1 + |c| * |t|) (fadd_nonneg K 1 (|c| * |t|) (fst (fzero_lt_one K)) (fmul_nonneg K (|c|) (|t|) (fabs_nonneg K c) (fabs_nonneg K t)))
+    = (1 + |c|) * ((1 + |t|) * 1) by algebra) ;
+Schema time_grows (c : Scalar) : GrowsSlowly K (timeChain K c) :=
+  (fn (k : Nat) => nat_rec (k. (Exists (N : Nat) * (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) -> |((timeChain K c) k) t| <= C * ((growingWeight K) N) t))))
+    (slow_by K (fn (t : Scalar) => t - c) (succ zero) (1 + |c|) (fadd_nonneg K 1 (|c|) (fst (fzero_lt_one K)) (fabs_nonneg K c)) (fn (t : Scalar) => time_below K c t))
+    (k. h. nat_rec (k. (Exists (N : Nat) * (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) -> |((timeChain K c) (succ k)) t| <= C * ((growingWeight K) N) t))))
+      (slow_by K (fn (t : Scalar) => 1) zero 1 (fst (fzero_lt_one K)) (fn (t : Scalar) => fle_of_eq K (|1|) (1 * 1) (calc |1| = 1 by fabs_of_nonneg K 1 (fst (fzero_lt_one K)) = 1 * 1 by algebra)))
+      (k. h. slow_by K (fn (t : Scalar) => 0) zero 0 (fle_refl K 0) (fn (t : Scalar) => fle_of_eq K (|0|) (0 * 1) (calc |0| = 0 by fabs_zero K = 0 * 1 by algebra))) k) k) ;
+End ;
+
 # ---- operators on the Schwartz space ----
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (ev : (Pi (x : el V) -> Derivatives K)) (p : (Pi (n : Nat) -> SizeOn K V m)) ;
 open normed_signs K ;
