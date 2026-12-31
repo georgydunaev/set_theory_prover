@@ -1,0 +1,123 @@
+# texts/functional_analysis/square_kernel.obt
+# A bounded operator A from L^2 of a normed space F to the bounded functions on a normed space E, |A f| <= C |f|, has a measurable kernel k(x, y):
+# (A f)(x) is the integral of k(x, y) f(y) over y, and the integral of k(x, y)^2 over y is at most C^2, for almost every x.
+# This is Corollary A.1.2 of the thesis for p = 2.
+#
+#   IsSquareKernel k             for almost every x the row k(x, .) gives the functional a(x), and the integral of its square is at most C^2
+#   square_operator_has_kernel   the theorem
+#
+# Steps: the theorem of Dunford and Pettis gives functionals a(x) with (A f)(x) = a(x)[f]; square_functional_on_pairs.obt makes one functional of them;
+# its density (../integration/cut_densities.obt) is k; the rows of k are tested with countably many bumps (../integration/rows_from_tests.obt), and that suffices (square_rows.obt).
+use "square_functional_on_pairs.obt" ;
+use "functional_on_pairs.obt" ;
+use "square_rows.obt" ;
+use "../integration/rows_from_tests.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (all : (Forall (A : (LargeType 0)) -> UniqueChoice A (rel (ring K)))) ;
+open normed_signs K ;
+let Pt := (XYPairs (Vec E) (Vec F)) ;
+let BumpE := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+let BumpF := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+let count n := (psum K (fn (i : Nat) => 1) n) ;
+let chi := (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (count n) p) ;
+Schema slices_integrable (u : NumFun K Pt) (i : IsIntegrable K Pt BumpP Double u) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y))) :=
+  (exists_elim (Q. q. exists_elim (h. o. exists_elim (N. n. null_subset (fst n) (fn (x : Vec E) (z : Not (IsIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y)))) => by_contradiction em (d. z (exists_intro (h x) ((snd n) x d))))) (snd o))
+    (finite_of_integral em complete S T (bump_slices T) (bumps_are_a_class (normedProduct K E F)) (all (Vec E)) q)) i) ;
+Schema slices_square_integrable (u : NumFun K Pt) (i : IsIntegrable K Pt BumpP Double u) (s : IsIntegrable K Pt BumpP Double (fn (p : Pt) => u p * u p)) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y))) :=
+  (almost_two em complete S cc (slices_integrable em K complete E F I S J T cc all u i) (slices_integrable em K complete E F I S J T cc all (fn (p : Pt) => u p * u p) s)
+    (fn (x : Vec E) (h : IsIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y))) (l : IsIntegrable K (Vec F) BumpF J (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y) * u (xyPair (Vec E) (Vec F) x y))) =>
+      both (integrable_is_measurable em K complete (Vec F) BumpF J T (fn (y : Vec F) => u (xyPair (Vec E) (Vec F) x y)) h) l)) ;
+Section (cp : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (el (vecs E)) (el (vecs F))))) (cn : CountableChoice Nat) (G : (Pi (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) -> (rel (ring K)))) (k : NumFun K (XYPairs (el (vecs E)) (el (vecs F))))
+  (d : IsLocalSquareDensity K (XYPairs (el (vecs E)) (el (vecs F))) (fn (f : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) => iterated K (el (vecs E)) (el (vecs F)) I J f) (fn (n : Nat) (p : XYPairs (el (vecs E)) (el (vecs F))) => plateau K (normedProduct K E F) (psum K (fn (i : Nat) => (rone (ring K))) n) p) G k) ;
+Schema density_times_bump (u : NumFun K Pt) (bu : BumpP u) (u0 : (Forall (p : Pt) -> 0 <= u p)) (u1 : (Forall (p : Pt) -> u p <= 1)) : Both (IsIntegrable K Pt BumpP Double (fn (p : Pt) => u p * k p)) (IsIntegrable K Pt BumpP Double (fn (p : Pt) => (u p * k p) * (u p * k p))) :=
+  (density_times_simple em K complete Pt BumpP Double (bump_product S T) cp cn (all Nat) (all Pt) (bump_products K (normedProduct K E F)) chi (plateaus_cut em K complete (normedProduct K E F) Double) G k d u bu u0 u1) ;
+Schema product_of_cuts (a b : Scalar) (a0 : 0 <= a) (a1 : a <= 1) (b0 : 0 <= b) (b1 : b <= 1) : a * b <= 1 := (calc a * b <= 1 * 1 by fmul_le_both a0 a1 b0 b1 = 1 by algebra) ;
+# the rows of k, cut by a plateau in y
+Schema cut_rows_square (l n : Nat) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => (plateau K E (count l) x * plateau K F (count n) y) * k (xyPair (Vec E) (Vec F) x y))) :=
+  ((fn (o : Both (IsIntegrable K Pt BumpP Double (fn (p : Pt) => (timesBumps K E F (fn (x : Vec E) => plateau K E (count l) x) (fn (y : Vec F) => plateau K F (count n) y)) p * k p)) (IsIntegrable K Pt BumpP Double (fn (p : Pt) => ((timesBumps K E F (fn (x : Vec E) => plateau K E (count l) x) (fn (y : Vec F) => plateau K F (count n) y)) p * k p) * ((timesBumps K E F (fn (x : Vec E) => plateau K E (count l) x) (fn (y : Vec F) => plateau K F (count n) y)) p * k p)))) =>
+      slices_square_integrable em K complete E F I S J T cc all (fn (p : Pt) => (timesBumps K E F (fn (x : Vec E) => plateau K E (count l) x) (fn (y : Vec F) => plateau K F (count n) y)) p * k p) (fst o) (snd o))
+    (density_times_bump em K complete E F I S J T cc all cp cn G k d (timesBumps K E F (fn (x : Vec E) => plateau K E (count l) x) (fn (y : Vec F) => plateau K F (count n) y)) (times_bump ((fst (fst (plateaus_cut em K complete E I))) l) ((fst (fst (plateaus_cut em K complete F J))) n))
+      (fn (p : Pt) => fmul_nonneg plateau_nonneg plateau_nonneg) (fn (p : Pt) => product_of_cuts em K complete E F I S J T cc all cp cn G k d (plateau K E (count l) (fst p)) (plateau K F (count n) (snd p)) plateau_nonneg plateau_le_one plateau_nonneg plateau_le_one))) ;
+Schema cut_rows_all : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Forall (n : Nat) -> IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => plateau K F (count n) y * k (xyPair (Vec E) (Vec F) x y)))) :=
+  (almost_each em K complete (Vec E) BumpE I S cc (fn (n : Nat) (x : Vec E) => IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => plateau K F (count n) y * k (xyPair (Vec E) (Vec F) x y))) (fn (n : Nat) =>
+    null_subset (almost_each em K complete (Vec E) BumpE I S cc (fn (l : Nat) (x : Vec E) => IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => (plateau K E (count l) x * plateau K F (count n) y) * k (xyPair (Vec E) (Vec F) x y))) (fn (l : Nat) => cut_rows_square em K complete E F I S J T cc all cp cn G k d l n))
+      (fn (x : Vec E) (z : Not (IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => plateau K F (count n) y * k (xyPair (Vec E) (Vec F) x y)))) (h : (Forall (l : Nat) -> IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => (plateau K E (count l) x * plateau K F (count n) y) * k (xyPair (Vec E) (Vec F) x y)))) =>
+        exists_elim (l. e. z (square_integrable_same em K complete (Vec F) BumpF J T (fn (y : Vec F) => (plateau K E (count (nadd l zero)) x * plateau K F (count n) y) * k (xyPair (Vec E) (Vec F) x y)) (h (nadd l zero)) (fn (y : Vec F) => plateau K F (count n) y * k (xyPair (Vec E) (Vec F) x y))
+            (fn (y : Vec F) => eq_trans (eq_map (z. (z * plateau K F (count n) y) * k (xyPair (Vec E) (Vec F) x y)) (plateau_one (e zero))) (calc (1 * plateau K F (count n) y) * k (xyPair (Vec E) (Vec F) x y) = plateau K F (count n) y * k (xyPair (Vec E) (Vec F) x y) by algebra))))
+          (constant_sums_exceed em complete (fzero_lt_one K) (|x|_E))))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsSquareSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R)
+  (V : (Pi (f : NumFun K (el (vecs F))) -> el (vecs M))) (hV : (Forall (f : NumFun K (el (vecs F))) (i : IsSquareIntegrable K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J f) -> R f (V f)))
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (ccF : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (cp : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (el (vecs E)) (el (vecs F))))) (cn : CountableChoice Nat) (all : (Forall (A : (LargeType 0)) -> UniqueChoice A (rel (ring K))))
+  (b : (Pi (i : Nat) -> el (vecs M))) (dense : IsDenseSequence K M b) (a : (Pi (x : el (vecs E)) -> Functional K M)) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C)
+  (ha : (Forall (x : el (vecs E)) -> BoundedFunctional K M (a x) C)) (ma : (Forall (v : el (vecs M)) -> IsMeasurable K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => IsBump K E f) I (fn (x : el (vecs E)) => a x v))) ;
+open normed_signs K ;
+let Pt := (XYPairs (Vec E) (Vec F)) ;
+let BumpE := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+let BumpF := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+let count n := (psum K (fn (i : Nat) => 1) n) ;
+let chi := (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (count n) p) ;
+let col u x := (squareColumn em K complete E F I S J T M R m V hV u x) ;
+let map := (fn (u : NumFun K Pt) (x : Vec E) => squareColumn em K complete E F I S J T M R m V hV u x) ;
+# G u is the integral over x of a(x)[u(x, .)].
+# Example: a = 0 and G = 0. Counterexample: a = 0 and G = 1.
+abbrevFm IsSquareIntegralOf (G : (Pi (u : NumFun K Pt) -> Scalar)) := (Forall (u : NumFun K Pt) (bu : BumpP u) -> IntegralIs K (Vec E) BumpE I (fn (x : Vec E) => a x (col u x)) (G u)) ;
+Section (G : (Pi (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) -> (rel (ring K)))) (g : IsSquareIntegralOf em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G) ;
+Schema square_values_same (u v : NumFun K Pt) (bu : BumpP u) (e : (Forall (p : Pt) -> u p = v p)) : G u = G v :=
+  ((fn (bv : BumpP v) => integral_determined em complete S (g u bu) (integral_is_same em complete S (g v bv) (fn (x : Vec E) => eq_map (z. a x z) (square_vectors_same em K complete (Vec F) BumpF J T M R m (slice K (Vec E) (Vec F) v x) (slice K (Vec E) (Vec F) u x) (col v x) (col u x)
+      (square_column_function em K complete E F I S J T M R m V hV v bv x) (square_column_function em K complete E F I S J T M R m V hV u bu x) (fn (y : Vec F) => eq_sym (e (xyPair (Vec E) (Vec F) x y)))))))
+    (fst (simple_same (bump_product S T) bu e))) ;
+Schema square_functional_below (u : NumFun K Pt) (bu : BumpP u) : |G u| <= C * I (fn (x : Vec E) => |col u x|_M) :=
+  (column_integral_below em K complete E F M I S J T map (square_columns_map em K complete E F I S J T M R m V hV) cc (all Nat) (all (Vec E)) b dense a C C0 ha ma G g u bu) ;
+Schema square_functional_linear : IsLinearOnSimple K Pt BumpP Double G := (column_integral_linear em K complete E F M I S J T map (square_columns_map em K complete E F I S J T M R m V hV) cc (all Nat) (all (Vec E)) b dense a C C0 ha ma G g) ;
+Schema wider_plateau_keeps (n : Nat) (x : Vec E) (y : Vec F) : plateau K E (count n + 1) x * (slice K (Vec E) (Vec F) (chi n) x) y = (slice K (Vec E) (Vec F) (chi n) x) y :=
+  (or_elim (l. eq_trans (eq_map (z. z * (slice K (Vec E) (Vec F) (chi n) x) y) (plateau_one l)) (calc 1 * (slice K (Vec E) (Vec F) (chi n) x) y = (slice K (Vec E) (Vec F) (chi n) x) y by algebra))
+    (l. eq_trans (eq_map (z. plateau K E (count n + 1) x * z) (slice_zero K E F (chi n) (count n + 1) (plateau_vanishes K (normedProduct K E F) (count n)) x l y)) (eq_trans (calc plateau K E (count n + 1) x * 0 = 0 by algebra) (eq_sym (slice_zero K E F (chi n) (count n + 1) (plateau_vanishes K (normedProduct K E F) (count n)) x l y))))
+    (fle_total (|x|_E) (count n + 1))) ;
+Schema wider_plateau_bump (n : Nat) : IsBump K E (fn (x : Vec E) => plateau K E (count n + 1) x) := (plateau_is_bump (fadd_nonneg (psum_nonneg (fn (i : Nat) => fst (fzero_lt_one K))) (fst (fzero_lt_one K)))) ;
+let bound := (fn (n : Nat) => C * C * I (fn (x : Vec E) => |plateau K E (count n + 1) x| * |plateau K E (count n + 1) x|)) ;
+Schema bound_nonneg (n : Nat) : 0 <= bound n := (fmul_nonneg (fsquare_nonneg K C) (square_total_nonneg em K complete (Vec E) BumpE I S (bump_products K E) (fn (x : Vec E) => plateau K E (count n + 1) x) (wider_plateau_bump em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g n))) ;
+Schema pair_cuts : IsCutSequence K Pt BumpP Double chi := (plateaus_cut em K complete (normedProduct K E F) Double) ;
+Schema square_functional_cut (n : Nat) : IsMeanSquareBounded K Pt BumpP Double (fn (u : NumFun K Pt) => G (fn (p : Pt) => chi n p * u p)) (bound n) :=
+  (cut_functional_bounded em K complete E F I S J T M R m V hV cc (chi n) ((fst (fst (pair_cuts em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g))) n) (fn (p : Pt) => plateau_nonneg) (fn (p : Pt) => plateau_le_one) (fn (x : Vec E) => plateau K E (count n + 1) x) (wider_plateau_bump em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g n)
+      (fn (x : Vec E) (y : Vec F) => wider_plateau_keeps em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g n x y) G C (fn (u : NumFun K Pt) (bu : BumpP u) => square_functional_below em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g u bu)) ;
+Schema square_functional_cuts : IsCutBounded K Pt BumpP Double chi G bound := (fn (n : Nat) => both (bound_nonneg em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g n) (square_functional_cut em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g n)) ;
+Schema square_density : (Exists (k : NumFun K Pt) * IsLocalSquareDensity K Pt BumpP Double chi G k) :=
+  (cut_density_exists em K complete Pt BumpP Double (bump_product S T) cp cn (all Nat) (all Pt) (bump_products K (normedProduct K E F)) chi (pair_cuts em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g) (fn (n : Nat) (p : Pt) => plateau_le_one) G (fn (u v : NumFun K Pt) (bu : BumpP u) (e : (Forall (p : Pt) -> u p = v p)) => square_values_same em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g u v bu e)
+    (square_functional_linear em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g) bound (square_functional_cuts em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g)) ;
+Section (k : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) (d : IsLocalSquareDensity K Pt BumpP Double chi G k) ;
+Schema square_product_column (f : NumFun K (Vec F)) (bf : BumpF f) (r : NumFun K (Vec E)) (br : BumpE r) (x : Vec E) : col (timesBumps K E F r f) x =_M r x \Scaling_M (V f) :=
+  (square_vectors_same em K complete (Vec F) BumpF J T M R m (slice K (Vec E) (Vec F) (timesBumps K E F r f) x) (fn (y : Vec F) => r x * f y) (col (timesBumps K E F r f) x) (r x \Scaling_M (V f)) (square_column_function em K complete E F I S J T M R m V hV (timesBumps K E F r f) (times_bump br bf) x)
+    ((snd (fst (snd m))) (r x) f (V f) (hV f (bump_square_integrable em K complete F J T f bf))) (fn (y : Vec F) => refl)) ;
+Schema density_tested (f : NumFun K (Vec F)) (bf : BumpF f) : IsTestedByRows em K complete E F I S J T cc (all Nat) (all (Vec E)) k f (fn (x : Vec E) => a x (V f)) :=
+  (fn (r : NumFun K (Vec E)) (br : BumpE r) => exists_intro (G (timesBumps K E F r f)) (both ((snd d) (timesBumps K E F r f) (times_bump br bf))
+    (integral_is_same em complete S (g (timesBumps K E F r f) (times_bump br bf)) (fn (x : Vec E) => eq_trans (eq_map (z. a x z) (square_product_column em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d f bf r br x)) ((snd (fst (ha x))) (r x) (V f)))))) ;
+Schema density_rows (f : NumFun K (Vec F)) (bf : BumpF f) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (a x (V f))) :=
+  (rows_from_tests em K complete E F I S J T cc (all Nat) (all (Vec E)) k f (fn (x : Vec E) => a x (V f)) (density_tested em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d f bf)) ;
+Section (u : (Pi (j : Nat) -> NumFun K (el (vecs F)))) (du : IsDenseList em K complete (Vec F) BumpF J T ccF cn (all Nat) (all (Vec F)) (bump_products K F) M R m V hV u) ;
+let cutF := (fn (n : Nat) (y : Vec F) => plateau K F (count n) y) ;
+Schema listed_rows : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Forall (j : Nat) -> IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (u j) y) (a x (V (u j))))) :=
+  (almost_each em K complete (Vec E) BumpE I S cc (fn (j : Nat) (x : Vec E) => IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (u j) y) (a x (V (u j)))) (fn (j : Nat) => density_rows em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d (u j) ((fst du) j))) ;
+Schema listed_cut_bump (n j : Nat) : BumpF (fn (y : Vec F) => cutF n y * (u j) y) := ((bump_products K F) (cutF n) ((fst (fst (plateaus_cut em K complete F J))) n) (u j) ((fst du) j)) ;
+Schema listed_cut_row (n : Nat) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Forall (j : Nat) -> IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (cutF n y * (u j) y)) (a x (V (fn (y : Vec F) => cutF n y * (u j) y))))) :=
+  (almost_each em K complete (Vec E) BumpE I S cc (fn (j : Nat) (x : Vec E) => IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (cutF n y * (u j) y)) (a x (V (fn (y : Vec F) => cutF n y * (u j) y)))) (fn (j : Nat) =>
+      density_rows em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d (fn (y : Vec F) => cutF n y * (u j) y) (listed_cut_bump em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d u du n j))) ;
+Schema listed_cut_rows : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Forall (n j : Nat) -> IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (cutF n y * (u j) y)) (a x (V (fn (y : Vec F) => cutF n y * (u j) y))))) :=
+  (almost_each em K complete (Vec E) BumpE I S cc (fn (n : Nat) (x : Vec E) => (Forall (j : Nat) -> IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (cutF n y * (u j) y)) (a x (V (fn (y : Vec F) => cutF n y * (u j) y))))) (fn (n : Nat) => listed_cut_row em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d u du n)) ;
+Schema density_row_of : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsRowOf em K complete (Vec F) BumpF J T ccF cn (all Nat) (all (Vec F)) (bump_products K F) M R m V hV u du C C0 (a x) (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y))) :=
+  (almost_two em complete S cc (almost_both em complete S cc (cut_rows_all em K complete E F I S J T cc all cp cn G k d) (listed_cut_rows em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d u du)) (listed_rows em K complete E F I S J T M R m V hV cc ccF cp cn all b dense a C C0 ha ma G g k d u du)
+    (fn (x : Vec E) (h : Both (Forall (n : Nat) -> IsSquareIntegrable K (Vec F) BumpF J (fn (y : Vec F) => cutF n y * k (xyPair (Vec E) (Vec F) x y))) (Forall (n j : Nat) -> IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (cutF n y * (u j) y)) (a x (V (fn (y : Vec F) => cutF n y * (u j) y)))))
+        (t : (Forall (j : Nat) -> IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (u j) y) (a x (V (u j))))) =>
+      row_from_list em K complete (Vec F) BumpF J T ccF cn (all Nat) (all (Vec F)) (bump_products K F) M R m V hV u du C C0 cutF (plateaus_cut em K complete F J) (fn (n : Nat) (y : Vec F) => plateau_le_one) (a x) (ha x) (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y)) h t)) ;
+End ;
+End ;
+End ;
+End ;

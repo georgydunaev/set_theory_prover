@@ -79,4 +79,12 @@ End ;
 Schema cut_density_exists : (Exists (f : NumFun K X) * IsLocalSquareDensity K X L I chi M f) :=
   (exists_elim (h. d. exists_elim (f. g. exists_intro f (joined_is_density em K complete X L I w cc cn un uc pr chi cut c1 M same l N b h d f g)) (joined_exists em K complete X L I w cc cn un uc pr chi cut c1 M same l N b h d)) (cut_densities_exist em K complete X L I w cc cn un uc pr chi cut c1 M same l N b)) ;
 End ;
+# a simple function u with values in [0, 1] times the density
+Section (chi : (Pi (n : Nat) -> NumFun K X)) (cut : IsCutSequence K X L I chi) (G : (Pi (f : NumFun K X) -> (rel (ring K)))) (k : NumFun K X) (d : IsLocalSquareDensity K X L I chi G k) ;
+Schema density_times_simple (u : NumFun K X) (lu : L u) (u0 : (Forall (x : X) -> 0 <= u x)) (u1 : (Forall (x : X) -> u x <= 1)) : Both (IsIntegrable K X L I (fn (x : X) => u x * k x)) (IsIntegrable K X L I (fn (x : X) => (u x * k x) * (u x * k x))) :=
+  (exists_elim (n. e. both (exists_intro (G u) (integral_is_same em complete w ((snd d) u lu) (fn (x : X) => (calc k x * u x = u x * k x by algebra))))
+      (snd (square_integrable_same em K complete X L I w (fn (x : X) => u x * (chi n x * k x)) (square_integrable_smaller em K complete X L I w cc cn un uc pr u lu u0 u1 (fn (x : X) => chi n x * k x) ((snd (fst d)) n))
+        (fn (x : X) => u x * k x) (fn (x : X) => eq_trans (calc u x * (chi n x * k x) = (chi n x * u x) * k x by algebra) (eq_map (z. z * k x) (e x))))))
+    ((snd (snd cut)) u lu)) ;
+End ;
 End ;
