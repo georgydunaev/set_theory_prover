@@ -46,7 +46,7 @@ TOOLS = {
     "": "verify_pedestals.sh check_selected.sh check_changes.py changed_checks.py check_texts.py libraries.py file_commands.py export_site.sh "
         "regen_site_detached.sh publish_pdfs_detached.sh full_run_cloud.sh push_branches_detached.sh heap_debug.sh run_progress.py workspace_paths.py",
     "checks": "check_base_in_obt.py check_base_in_rocq.py check_cakeml_subset.py check_document_paths.py check_gate_coverage.py check_mktd1a_in_obt.py "
-              "check_mktd3_in_obt.py check_mktds_in_obt.py check_nbgt_in_obt.py check_notation_links.py check_references.py check_statement_sizes.py check_symbol_ctors.py "
+              "check_mktd2_in_obt.py check_mktd3_in_obt.py check_mktds_in_obt.py check_nbgt_in_obt.py check_notation_links.py check_references.py check_statement_sizes.py check_symbol_ctors.py "
               "entry_numbers.py entry_numbers_ignore.txt gate_progress.py mktd1_check.sh obt_checkers.py pedestal_pass.py skipped_tests.py "
               "sml_escapes.py step_memory.py",
     "website": "book_pictures.py build_models.sh build_tutorials.sh compiler_pages.py constructor_notation.py cost_page.py derivation_reuse.py formalised.py "

@@ -82,7 +82,9 @@ class TestMktdsChecker(unittest.TestCase):
         good = [c for c in cases if c[2] != "error"]
         bad = [c for c in cases if c[2] == "error"]
         accepted = collections.Counter(rule for rule, _, _ in good)
-        self.assertEqual([rule for rule in RULES if rule != "assume" and accepted[rule] < 5], [])
+        # [WHY] An accepted discharge needs the proof of a condition, 6 million characters: the proofs of the system have those, not the cases.
+        self.assertEqual([rule for rule in RULES if rule not in ("assume", "discharge") and accepted[rule] < 5], [])
+        self.assertGreater(self.text("proofs.txt").count(" discharge"), 5)
         self.assertGreater(len(bad), 300)
         # one run for all that are accepted, each with a name of its own; a run ends at the first proof that is refused
         words = "\n".join(w.replace("'case theorem", "'case%d theorem" % i) for i, (_, w, _) in enumerate(good))

@@ -235,6 +235,8 @@ End ;
 
 # (rest known c): conditions that together imply c, if those known hold: none if c holds then in every instance. A condition without
 # metavariables is decided: it holds, or it is refused.
+# [WHY] "Eq" stands for the symbol f in the rule for freeFor, as in the pedestal, which looks only at the variables and parts there.
+# A known condition with the symbol f is then not used, and the printed conditions are those of the pedestal.
 Const rest (known : (List Cond)) (c : Cond) |- (rest known c) : (Answer (List Cond)) ;
   and reduced (known : (List Cond)) (c : Cond) |- (reduced known c) : (Answer (List Cond)) ;
   and notFreeAll (known : (List Cond)) (x : Var) (es : (List Tm)) |- (notFreeAll known x es) : (Answer (List Cond)) ;
@@ -256,7 +258,7 @@ Const rest (known : (List Cond)) (c : Cond) |- (rest known c) : (Answer (List Co
     (known : (List Cond)) (t : Tm) (x : Var) (y : Var) |- (reduced known (freeFor t x (var y))) =COMP= noCondition : (Answer (List Cond)) ;
     (known : (List Cond)) (t : Tm) (x : Var) (f : String) (ys : (List Var)) (es : (List Tm))
       |- (reduced known (freeFor t x (node f ys es)))
-         =COMP= (ite (Answer (List Cond)) (orb (sameTm t (var x)) (orb (inVars x ys) (isDoneEmpty (rest known (notFree x (node f ys es)))))) noCondition
+         =COMP= (ite (Answer (List Cond)) (orb (sameTm t (var x)) (orb (inVars x ys) (isDoneEmpty (rest known (notFree x (node "Eq" ys es)))))) noCondition
            (ite (Answer (List Cond)) (noneFree known ys t) (freeForAll known t x es) (leave (freeFor t x (node f ys es))))) : (Answer (List Cond)) ;
     (known : (List Cond)) (t : Tm) (x : Var) (f : String) (so : Sort)
       |- (reduced known (freeFor t x (meta f so)))
@@ -1421,7 +1423,7 @@ Const run (ws : (List Word)) (args : (List String)) (st : (List Item)) (kept : (
          =COMP= (ite String (andb (distinctNames ns) (isBody ns (nil Var) b)) (cat "define " (cat f (showNames ns (cat " :" (show b (cat "\n" l)))))) "error: define: not a definition\n") : String ;
 End ;
 
-# The declarations, then the text with the codes ks1. [WHY] By the form of ks1, as before in mktd3_checker.obt: else the type checker would compute
+# The declarations, then the text with the codes ks1. [WHY] By the form of ks1, as before in mktd3_proofs.obt: else the type checker would compute
 # all this in the rule of main.
 Const begin (ks1 : (List Nat)) (des : (List Decl)) (g : (Store Entry)) |- (begin ks1 des g) : String ;
   Computation
