@@ -104,7 +104,7 @@ End ;
 End ;
 let v t s := ((T (t - s)) (rho s)) ;
 let rate t := (M * (inv (d t) * (inv (d t) * |rho t|_E))) ;
-Schema rate_nonneg (t : Scalar) (t0 : 0 <= t) : 0 <= rate t :=
+Schema kernel_rate_nonneg (t : Scalar) (t0 : 0 <= t) : 0 <= rate t :=
   (fmul_nonneg K M (inv (d t) * (inv (d t) * |rho t|_E)) M0 (fmul_nonneg K (inv (d t)) (inv (d t) * |rho t|_E) (fst (growth_positive K M d i t t0)) (fmul_nonneg K (inv (d t)) (|rho t|_E) (fst (growth_positive K M d i t t0)) (norm_nonneg K E (rho t))))) ;
 Schema less_by_part (a b : Scalar) (b0 : 0 <= b) : a - b <= a := (fle_of_sub K (a - b) a (transport Scalar (z. 0 <= z) b (a - (a - b)) (calc b = a - (a - b) by algebra) b0)) ;
 Schema bounds_multiplied (a a' b b' c : Scalar) (b0 : 0 <= b) (c0 : 0 <= c) (a1 : 0 <= a') (l : a <= a') (k : b <= b') : a * (b * c) <= a' * (b' * c) :=
@@ -129,8 +129,8 @@ Schema kernel_steps_near (s' s t : Scalar) (p : 0 < s') (l : s' <= s) (k : s <= 
     (fsub_nonneg K s' s l) (fsub_nonneg K s t k) (fle_trans K 0 s' s (fst p) l) (fle_trans K 0 s t (fle_trans K 0 s' s (fst p) l) k)) ;
 Schema kernel_steps_both_near (s' s c t : Scalar) (p' : 0 < s') (p : 0 < s) (l' : s' <= c) (l : s <= c) (k' : s' <= t) (k : s <= t) (t0 : 0 <= t) : |v t s' -_E v t s|_E <= c * rate t :=
   (or_elim (s' <= s) (s <= s') (|v t s' -_E v t s|_E <= c * rate t)
-    (o. (fle_trans K (|v t s' -_E v t s|_E) (s * rate t) (c * rate t) (kernel_steps_near K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up s' s t p' o k) (fmul_le_right K s c (rate t) (rate_nonneg K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t t0) l)))
-    (o. (fle_trans K (|v t s' -_E v t s|_E) (s' * rate t) (c * rate t) (near_flip K E (s' * rate t) (v t s) (v t s') (kernel_steps_near K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up s s' t p o k')) (fmul_le_right K s' c (rate t) (rate_nonneg K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t t0) l'))) (fle_total K s' s)) ;
+    (o. (fle_trans K (|v t s' -_E v t s|_E) (s * rate t) (c * rate t) (kernel_steps_near K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up s' s t p' o k) (fmul_le_right K s c (rate t) (kernel_rate_nonneg K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t t0) l)))
+    (o. (fle_trans K (|v t s' -_E v t s|_E) (s' * rate t) (c * rate t) (near_flip K E (s' * rate t) (v t s) (v t s') (kernel_steps_near K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up s s' t p o k')) (fmul_le_right K s' c (rate t) (kernel_rate_nonneg K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t t0) l'))) (fle_total K s' s)) ;
 # k is the limit of T(t - s) r(s) for s -> 0, with the rate s c(t)
 # Example: M = 0, d = 1 and T = P: k = r(t).
 # Counterexample: the same with k = 0, if r(t) is not 0.
