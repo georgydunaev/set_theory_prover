@@ -203,6 +203,15 @@ integration/l2_unbounded_multiplier | Multiplication by an unbounded function on
 integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
 integration/power_multiplier | Multiplication operators on L^2(K^n)
 integration/null_slices | A closed set with null slices is a null set
+integration/binomial_mean | Binomial means
+integration/binomial_limit | Limits of binomial means
+integration/crossed_mean | Means of a function and an alternating function
+integration/exponential_sums | Sums of exponential functions with values >= 0
+integration/exponential_approximation | Approximation by sums of exponential functions
+integration/transform_value | The value that a Laplace transform gives to a function
+integration/transform_of_bumps | This value for bumps
+integration/measure_of_transform | The theorem of Bernstein: a measure from its Laplace transform
+integration/transform_continuity | Uniqueness and continuity of this measure
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
