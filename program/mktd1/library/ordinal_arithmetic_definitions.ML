@@ -1,4 +1,5 @@
-(* The laws of ordinal sum, product and power, as conditions on a class of pairs. The operations are in ordinal_operations.ML. *)
+(* The laws of ordinal sum, product and power, as conditions on a class of pairs.
+   The operations are in ordinal_operations.ML. *)
 use "mktd1/library/limit_ordinals.ML";
 use "mktd1/library/checked_twice.ML";
 use "mktd1/library/members_of_on.ML";
