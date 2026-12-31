@@ -8,7 +8,7 @@ the format of the outlines of the systems.
 The libraries, their chapters and the titles of the sections are docs/reference/library_outlines.txt. A section is one theory file, a row one
 block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of MKTD3. The name of a row leads to
 the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of MKTD3.
-The library over MKTDS has its proofs in Standard ML; its rows come from program/mktds/site/library_rows.ML, which loads all of MKTDS (1 to 2 minutes).
+The library over MKTDS has its proofs in Standard ML and in .mktds files; its rows come from program/mktds/site/library_rows.ML, which loads all of MKTDS (1 to 2 minutes).
 """
 # [WHY] (operator, 2026-12-29) decisions mktd3/libraries and mktds/library: a library is no system, so it has an outline and no pages of entries, rules or models.
 import html
@@ -353,7 +353,7 @@ TOKEN = re.compile(r'"[^"]*"|' r"'[01]+'b|∃!|[∀∃]|[^\W\d]\w*|[" + "".join(
 
 
 class MktdsOutline(Outlines):
-    """The library over MKTDS: its rows are definitions and theorems of Standard ML files."""
+    """The library over MKTDS: its rows are definitions and theorems of Standard ML files and .mktds files."""
 
     def __init__(self, spec, site, rows):
         """rows: the lines that program/mktds/site/library_rows.ML writes."""
@@ -366,7 +366,7 @@ class MktdsOutline(Outlines):
         for line in rows:
             kind, first, second, statement = line.split("\t")
             if kind == "Def":
-                name, file, notes = second, first.removesuffix(".ML"), []
+                name, file, notes = second, first.rpartition(".")[0], []
             else:
                 name, file, notes = first, self.file_of(first), [second]
             if name in self.own:
@@ -384,7 +384,7 @@ class MktdsOutline(Outlines):
         self.paths = {name: name for name in self.rows}
 
     def uses(self, name):
-        return []       # its files are Standard ML, without lines "use"
+        return []       # its lines "use" are not shown
 
     def file_of(self, theorem):
         """The file whose program has the proof: that of the structure which the list of theorems names, or the one that declares a value of this name."""
@@ -393,7 +393,12 @@ class MktdsOutline(Outlines):
                             if p.stem not in ("mktds_all", "mktds_theorems")}
             # ("name", "meaning", MKTDSStructure.value): the last structure of the entry has the proof
             entries = re.findall(r'\("(\w+)",\s*"[^"]*",([^"]*?)\)(?:,|\])', (REPO / SML / "mktds_theorems.ML").read_text(encoding="utf-8"))
+            # library.mktds belongs to the system
+            self.texts = {f"mktds/{p.stem}": p.read_text(encoding="utf-8") for p in sorted((REPO / SML).glob("mktds_*.mktds"))}
             self.structures = {name: re.findall(r"\b(MKTDS\w+)\.", proof)[-1:] for name, proof in entries}
+        for name, text in self.texts.items():
+            if re.search(rf"^theorem {theorem}\b", text, re.M):
+                return name
         for structure in self.structures.get(theorem, []):
             return next(name for name, text in self.sources.items() if re.search(rf"^structure {structure}\b", text, re.M))
         value = re.compile(rf"\bval (?:\([^)=]*\b{theorem}\b[^)=]*\)|{theorem}) *=")

@@ -1,7 +1,9 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. Those of the system itself: mktds_system_theorems.ML;
-   the others have their proofs in Standard ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
+   the others have their proofs in Standard ML, or in .mktds files of their own. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 use "shared/libs/entry_names.ML";
+use "mktds/mktds_theory_files.ML";
 use "mktds/mktds_system_theorems.ML";
+use "mktds/mktds_element_induction.mktds";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
 use "mktds/mktds_provability_conditions.ML";
@@ -308,6 +310,7 @@ struct
             consistency_selector_example),
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
+      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_element_induction.mktds"]))
     val entries : entry list = system_entries @ library_entries
     val () = EntryNames.check "MKTDS"
       {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,

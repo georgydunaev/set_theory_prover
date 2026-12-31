@@ -1,7 +1,8 @@
 (* program/mktds/mktds_system_theorems.ML: the theorem schemes and theorems of the system MKTDS, without the formalisation of selector
    proofs, which is a library over it (mktds_theorems.ML). Most are read from library.mktds. Untrusted: every theorem is a value of
    MKTDSPedestal.thm. *)
-use "mktds/mktds_reader.ML";
+use "mktds/mktds_theory_files.ML";
+use "mktds/library.mktds";
 structure MKTDSSystemTheorems =
 struct
   local
@@ -17,23 +18,19 @@ struct
       if is_theorem th andalso null (hyps th) then {name = name, meaning = meaning, uses = [], theorem = th, source = NONE}
       else raise MKTDS ("not a theorem: " ^ name)
     val sets : entry list = List.map sml_entry
-      [("empty_is_set", "the empty class is a set", MKTDSSetFacts.empty_is_set),
-       ("pair_is_set", "an ordered pair of sets is a set", MKTDSSetFacts.pair_is_set),
-       ("pair_injective", "equal ordered pairs of sets have equal components", MKTDSSetFacts.pair_injective)]
+      (List.map (fn (name, meaning) => (name, meaning, MKTDSTheoryFiles.theorem name))
+        [("empty_is_set", "the empty class is a set"), ("pair_is_set", "an ordered pair of sets is a set"),
+         ("pair_injective", "equal ordered pairs of sets have equal components")])
 
     (* ---- library.mktds; it may cite the theorems above ---- *)
     val library_path = "mktds/library.mktds"
-    val (declarations, library_source) =
-      R.read_file {scheme = fn _ => NONE,
-                   theorem = fn s => Option.map #theorem (List.find (fn e : entry => #name e = s) sets)} library_path
+    val {declarations, text = library_source} = MKTDSTheoryFiles.file_with_proofs library_path
     val schemes : scheme list = List.mapPartial (fn R.Scheme {name, meaning, proof, source, ...} =>
         SOME {name = name, meaning = meaning, theorem = MKTDSSchemes.theorem proof, source = SOME source} | _ => NONE) declarations
     val read_entries : entry list = List.mapPartial (fn R.Theorem {name, meaning, uses, theorem, source, ...} =>
         SOME {name = name, meaning = meaning, uses = uses, theorem = theorem, source = SOME source} | _ => NONE) declarations
     (* the proof of a scheme, for uses with metavariables (MKTDSSchemes.instance) *)
-    fun proof_of_scheme s =
-      case List.find (fn R.Scheme {name, ...} => name = s | _ => false) declarations of
-        SOME (R.Scheme {proof, ...}) => proof | _ => raise MKTDS ("no scheme " ^ s)
+    val proof_of_scheme = MKTDSTheoryFiles.scheme_proof
 
     (* ---- the labels "usage discouraged" (decision systems/discouraged-usage) ----
        [WHY] citations has the declarations of library.mktds only: a proof in Standard ML does not record what it cites. *)
@@ -44,7 +41,7 @@ struct
       in DiscouragedUsage.checkLabel (!labels) l; labels := !labels @ [l]; row end
     val citations : (string * string list) list = List.mapPartial (fn
         R.Scheme {name, cites, ...} => SOME (name, cites) | R.Theorem {name, cites, ...} => SOME (name, cites)
-      | R.Discouraged _ => NONE) declarations
+      | _ => NONE) declarations
 
     (* [WHY] (operator, 2026-12-29) the formalisation of selector proofs is a library over MKTDS with an outline of its own, and the
        pages of MKTDS do not repeat it: decision mktds/library *)

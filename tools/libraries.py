@@ -3,6 +3,8 @@
 
     python3 tools/libraries.py check SYSTEM [FILE...]   checks the libraries that have not passed as they are now; those
                                                         named, always. FILE: mktds/mktds_deduction.ML or mktds_deduction
+    python3 tools/libraries.py try SYSTEM FILE...       checks these and what they use, and not the libraries that use them: quick, for
+                                                        work on a proof, and no replacement for check
     python3 tools/libraries.py run SYSTEM FILE.ML...    the same, then loads all libraries, what follows them, and these files (tests)
     python3 tools/libraries.py list SYSTEM              each library with those that it uses, and whether it has passed
 
@@ -15,9 +17,10 @@ Poly/ML. So a changed library and all that use it, also through others, are chec
 To load them without what they use, states of Poly/ML are kept in build/libraries/ with the keys of the libraries in them.
 OBELISK_LIBRARIES_AGAIN=1 neither trusts the memory nor loads a state: the runs of the gate that skip nothing set it.
 
-[WHY] What a .mktd1 file gives is its text without the proofs of its lemmas: a user sees only their statements, so a new
+[WHY] What a .mktd1 or .mktds file gives is its text without the proofs: a user sees only the statements, so a new
 proof of an old statement does not make the users run again. A library in Standard ML gives functions too, and no hash of
 its theorems shows that a function still does the same; there every change counts.
+[WHY] One use in .mktds files does need the proof: a scheme that uses a scheme runs its proof again (MKTDSSchemes.instance).
 """
 import fcntl
 import functools
@@ -39,7 +42,8 @@ from tools.sml_utils import sml_string                 # noqa: E402
 SYSTEMS = {
     # top: the file that uses every library; before: loaded before all libraries; after: what TOP loads and is no library;
     # save: a state is saved after so many seconds of work; kept: so many states
-    "mktds": {"top": "mktds/mktds_all.ML", "before": "shared/libs/000_use_all_libs.ML", "save": 3, "kept": 12},      # 16 MB each
+    "mktds": {"top": "mktds/mktds_all.ML", "before": "shared/libs/000_use_all_libs.ML", "save": 3, "kept": 12,       # 16 MB each
+              "reader": "mktds/mktds_theory_files.ML"},
     # [WHY] OBELISK_CHECK_UPTO=nothing: all.ML then stops before the library. def_generators_apply.ML looks at every
     # definition, and the entries at every theorem, so they come after all libraries, with the command run.
     "mktd1": {"top": "mktd1/library/foundations.ML", "before": "mktd1/main/all.ML", "save": 40, "kept": 5,             # 350 MB each
@@ -49,7 +53,9 @@ SYSTEMS = {
               "environment": {"OBELISK_CHECK_UPTO": "nothing", "OBELISK_ALL_CONGRUENCE": "1"}, "then": "val () = CheckSelection.passedUpto := false;"},
 }
 # A library that looks into the proofs of others depends on them, not on the statements alone.
-READS_PROOFS = re.compile(r"\b(PThm_prf|axioms_used|defs_used|principles_used)\b")
+READS_PROOFS = re.compile(r"\b(PThm_prf|axioms_used|defs_used|principles_used|scheme_proof|file_with_proofs)\b")
+TEXTS = (".mktd1", ".mktds")          # libraries that are no Standard ML
+PROVED = ("lemma", "theorem", "scheme")
 
 
 class Wrong(Exception):
@@ -64,22 +70,36 @@ def digest(*parts):
     return h.hexdigest()[:24]
 
 
-def statements(text):
-    """A .mktd1 file without the proofs of its lemmas."""
-    kept, lemma, depth = [], False, 0
-    for piece in re.split(r"(\bproof\b|\bqed\b|;)", text):
-        if depth == 0:
-            if piece == "proof" and lemma:
-                depth = 1
-                continue
-            if piece == ";":
-                lemma = False
-            elif piece.split()[:1] == ["lemma"]:
-                lemma = True
-            kept.append(piece)
-        else:
+def parts(text):
+    """(piece of the text, the word that begins its declaration if the piece belongs to the proof, else None). A proof ends with the `;`
+    after its `qed`: a .mktds file names the last step between them."""
+    kind, depth, begins, ended = None, 0, True, False
+    for piece in re.split(r"""("[^"\n]*"|(?<![\w'-])(?:proof|qed)(?![\w'-])|;)""", text):
+        if begins and piece.strip():
+            kind, begins = piece.split()[0], False
+        inside = ended and piece != ";"
+        if depth or (piece == "proof" and kind in PROVED and not ended):
+            inside = True
             depth += {"proof": 1, "qed": -1}.get(piece, 0)
-    return "".join(kept)
+            ended = depth == 0
+        elif piece == ";":
+            begins, ended = True, False
+        yield piece, kind if inside else None
+
+
+def statements(text):
+    """A .mktd1 or .mktds file without the proofs of its lemmas, theorems and schemes."""
+    return "".join(piece for piece, proof in parts(text) if not proof)
+
+
+def without_strings(text):
+    return re.sub(r'"[^"\n]*"', '""', text)
+
+
+def reads_proofs(file, code):
+    if file.endswith(".mktds"):
+        return bool(re.search(r"=\s*scheme\b", without_strings("".join(piece for piece, proof in parts(code) if proof == "scheme"))))
+    return bool(READS_PROOFS.search(code))
 
 
 class System:
@@ -105,16 +125,16 @@ class System:
         for f in self.order:
             texts, uses = list(self.texts(f)), sorted(self.uses[f])
             self.full[f] = digest(common, *texts, *(self.full[u] for u in uses))
-            seen = self.full if READS_PROOFS.search(self.code(f)) else self.gives
+            seen = self.full if reads_proofs(f, self.code(f)) else self.gives
             self.keys[f] = digest(common, "key", *texts, *(seen[u] for u in uses))
-            self.gives[f] = digest(common, f, statements(self.code(f)), *(self.gives[u] for u in uses)) if f.endswith(".mktd1") else self.keys[f]
+            self.gives[f] = digest(common, f, statements(self.code(f)), *(self.gives[u] for u in uses)) if f.endswith(TEXTS) else self.keys[f]
 
     # `use "x.ML";` at the beginning of a line; foundations.ML says CheckSelection.useIfNeeded or readTheoryIfNeeded
     USE = r'^(?:val _ = CheckSelection\.(?:use|readTheory)IfNeeded|use)\s+"([^"]+)"'
 
     def read(self, file):
         text = (self.program / file).read_text(encoding="utf-8")
-        if file.endswith(".mktd1"):
+        if file.endswith(TEXTS):
             return re.sub(r'("[^"]*")|#[^\n]*', lambda m: m.group(1) or "", text)
         return strip_comments(text)
 
@@ -125,10 +145,11 @@ class System:
             return
         if not (self.program / file).is_file():
             raise Wrong(f"{path[-1]} uses {file}, which does not exist")
-        used = [u for u in re.findall(self.USE, self.code(file), re.M) if u not in self.after]
-        # [WHY] A .mktd1 file needs its reader and does not say so. Without this line a changed reader was loaded after the
+        # in a .mktds file only a library stands in a string after the word use
+        used = [u for u in re.findall(r'\buse\s+"([^"]+)"' if file.endswith(".mktds") else self.USE, self.code(file), re.M) if u not in self.after]
+        # [WHY] A text file needs its reader and does not say so. Without this line a changed reader was loaded after the
         # .mktd1 files that had passed before.
-        if file.endswith(".mktd1") and "reader" in self.settings:
+        if file.endswith(TEXTS) and "reader" in self.settings:
             used = [self.settings["reader"], *used]
         for u in used:
             self.visit(u, [*path, file])
@@ -149,7 +170,7 @@ class System:
     def texts(self, file):
         for f in [file, *self.named(file)]:
             yield f
-            yield self.code(f) if f.endswith((".ML", ".mktd1")) else (self.program / f).read_bytes()
+            yield self.code(f) if f.endswith((".ML", *TEXTS)) else (self.program / f).read_bytes()
 
     def closure(self, files):
         """The files and all that they use."""
@@ -161,17 +182,35 @@ class System:
 
     def declared(self):
         """[WHY] A library that forgets a `use` would pass or fail by what happens to be loaded before it."""
-        home = {}      # structures, and the theorems of .mktd1 files: Standard ML names one in a string that holds nothing else
+        home = {}      # structures, and the theorems of text files: Standard ML names one in a string that holds nothing else
+        symbols, faults = {}, []       # symbols: what .mktds files find by its name alone
         for f in self.order:
             for part in [f, *(n for n in self.named(f) if n.endswith(".ML"))]:
-                kind = "lemma|definition|rule" if part.endswith(".mktd1") else "structure|signature|functor"
-                for s in re.findall(rf"^(?:{kind})\s+([\w']+)", self.code(part), re.M):
-                    home.setdefault((s, part.endswith(".mktd1")), f)
-        faults = []
+                code = self.code(part)
+                kind = "lemma|definition|rule" if part.endswith(".mktd1") else "scheme|theorem" if part.endswith(".mktds") else "structure|signature|functor"
+                for s in re.findall(rf"^(?:{kind})\s+([\w']+)", code, re.M):
+                    if home.setdefault((s, part.endswith(TEXTS)), f) != f and part.endswith(".mktds"):
+                        faults.append(f"{home[s, True]} and {f} both have a theorem or scheme {s}")
+                # a definition of MKTDS: in Standard ML ("name", ["a", ...], body) or ("name", [], body), after define_form or define_term
+                for s in (re.findall(r"^definition\s+([\w']+)", code, re.M) if part.endswith(".mktds") else
+                          re.findall(r"""\("([A-Za-z][\w']{2,})",\s*\[["\]]""", code) if re.search(r"\bdefine_(?:form|term)\b", code) else []):
+                    symbols.setdefault(s, f)
+                if part.endswith(".ML"):
+                    for s in re.findall(r"""\bMKTDSTheoryFiles\.give\s*\("([\w']+)",""", code):
+                        home.setdefault((s, True), f)
         for f in self.order:
+            if f.endswith(".mktds"):
+                text = without_strings(self.code(f))
+                seen = self.closure([f])
+                named = [(home.get((s, True)), s) for s in re.findall(r"=\s*(?:scheme|theorem)\s+([\w']+)", text)]
+                named += [(symbols.get(s), s) for s in re.findall(r"[A-Za-z][\w']*", text)]
+                faults += [f"{f} names {s} and does not use {there}" for there, s in sorted({n for n in named if n[0] and n[0] not in seen})]
+                continue
             code, seen = self.code(f), self.closure([f])
             own = set(re.findall(r"\b(?:structure|signature|functor)\s+([\w']+)", code))
-            theorems = {(w, True) for w in re.findall(r"[A-Za-z][\w']*" if f.endswith(".mktd1") else r'"(\w+)"', code)}
+            # [WHY] In MKTDS other tables have the same names in strings, such as the rules of a coded theory; so only a string after one of these functions counts.
+            string = r'\b(?:theorem|scheme|scheme_proof)\s+"(\w+)"' if self.name == "mktds" else r'"(\w+)"'
+            theorems = {(w, True) for w in re.findall(r"[A-Za-z][\w']*" if f.endswith(".mktd1") else string, code)}
             words = set() if f.endswith(".mktd1") else set(re.findall(r"[A-Za-z][\w']*", re.sub(r'"(?:[^"\\]|\\.)*"', '""', code)))
             faults += [f"{f} names {n[0]} and does not use {home[n]}"
                        for n in sorted((theorems | {(w, False) for w in words - own}) & set(home)) if home[n] not in seen]
@@ -181,7 +220,7 @@ class System:
     def find(self, name):
         hits = [f for f in self.order if name in (f, Path(f).stem, Path(f).name, "program/" + f)]
         if len(hits) != 1:
-            raise Wrong(f"{name} is no library of {self.name}")
+            raise Wrong(f"{name} is no library of {self.name}; a new one gets its line in {self.top}")
         return hits[0]
 
 
@@ -217,10 +256,12 @@ class Checker:
                and all(f not in stale and self.system.full.get(f) == k for f, k in s[1].items())]
         return max(fit, key=lambda s: sum(self.seconds(f) for f in s[1] if f in needed), default=(None, {}))
 
-    def work(self, forced=(), files=()):
-        """(loads, stale): what to load, in order; the libraries to check come last, so that a state without them is saved."""
+    def work(self, forced=(), files=(), only=False):
+        """(loads, stale): what to load, in order; the libraries to check come last, so that a state without them is saved.
+        only: the forced libraries and what they use, and no other."""
         s = self.system
-        stale = {f for f in s.order if f in forced or not self.passed(f)}
+        within = s.closure(forced) if only else s.order
+        stale = {f for f in within if f in forced or not self.passed(f)}
         needed = set(s.order) if files else s.closure(stale)
         state, inside = self.best_state(needed, stale)
         left = [f for f in s.order if f in needed and f not in inside]
@@ -228,18 +269,23 @@ class Checker:
         behind = {f for f in left if s.closure([f]) & stale}
         return state, inside, [f for f in left if f not in behind] + [f for f in left if f in behind], stale
 
-    def run(self, forced=(), files=(), timeout=1800):
+    def run(self, forced=(), files=(), timeout=1800, only=False):
         self.build.mkdir(parents=True, exist_ok=True)
         with open(self.build / "lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            return self.locked(forced, files, timeout)
+            return self.locked(forced, files, timeout, only)
 
-    def locked(self, forced, files, timeout):
+    def locked(self, forced, files, timeout, only=False):
         s = self.system
-        state, inside, loads, stale = self.work(forced, files)
+        state, inside, loads, stale = self.work(forced, files, only)
         names = [Path(f).stem for f in s.order if f in stale]
-        print(f"{s.name}: {len(s.order) - len(stale)} of {len(s.order)} libraries are unchanged since they passed; to check: "
-              + (" ".join(names[:12]) or "none") + (f" and {len(names) - 12} more" if len(names) > 12 else ""), flush=True)
+        if only:
+            open_users = [f for f in s.order if f not in s.closure(forced) and s.closure([f]) & set(forced) and not self.passed(f)]
+            print(f"{s.name}: a try, no replacement for `check`: it leaves out {len(open_users)} libraries that use these and have not passed as they are now"
+                  f"; to load and check: {' '.join(names)}", flush=True)
+        else:
+            print(f"{s.name}: {len(s.order) - len(stale)} of {len(s.order)} libraries are unchanged since they passed; to check: "
+                  + (" ".join(names[:12]) or "none") + (f" and {len(names) - 12} more" if len(names) > 12 else ""), flush=True)
         if not loads and not files:
             return 0
         if state:
@@ -316,8 +362,8 @@ end;
 
 
 def main(arguments):
-    if len(arguments) < 2 or arguments[0] not in ("check", "run", "list") or arguments[1] not in SYSTEMS \
-            or (arguments[0] == "run") > (len(arguments) > 2):
+    if len(arguments) < 2 or arguments[0] not in ("check", "try", "run", "list") or arguments[1] not in SYSTEMS \
+            or (arguments[0] in ("run", "try")) > (len(arguments) > 2):
         print(__doc__, file=sys.stderr)
         return 2
     command, name, *rest = arguments
@@ -330,7 +376,7 @@ def main(arguments):
             return 0
         if command == "run":
             return checker.run(files=[*system.after, *(Path(f).resolve() for f in rest)])
-        return checker.run(forced=[system.find(f) for f in rest])
+        return checker.run(forced=[system.find(f) for f in rest], only=command == "try")
     except Wrong as fault:
         print(f"FAILED: {fault}")
         return 1
