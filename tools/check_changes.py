@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 from tools import changed_checks, step_memory, theory_files  # noqa: E402
 
-SOURCES = {".ML", ".mktd1", ".mktd2", ".mktd3", ".mktds", ".nbgt"}
+SOURCES = {".ML", ".mktd1", ".mktd2", ".mktd3", ".mktds", ".nbgt", ".base"}
 # folder of program/ -> the parts of a test's text that say that it loads this prover
 PROVERS = {"mktd1": "mktd1/", "mktd2": "mktd[23]/", "mktd3": "mktd3/", "bridge": "bridge/", "mktds": None, "nbgt": None, "base": None,
            "obt": None, "shared": "shared/libs/|mktd[13]/"}

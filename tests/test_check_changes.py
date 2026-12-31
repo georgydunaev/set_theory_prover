@@ -14,7 +14,7 @@ class CheckChanges(unittest.TestCase):
     def test_provers(self):
         self.assertEqual(check_changes.provers(["README.md", "texts/analysis/order.obt", "program/mktd3/site/export_MKTD3.ML",
                                                 "program/mktd3/README.md"]), [])
-        self.assertEqual(check_changes.provers(["program/base/base_sets.ML", "program/mktd3/pedestal/dependent_syntax.ML",
+        self.assertEqual(check_changes.provers(["program/base/theories/sets.base", "program/mktd3/pedestal/dependent_syntax.ML",
                                                 "program/shared/libs/notation.ML"]), ["base", "mktd3", "shared"])
         # Every folder that has a pedestal is a prover.
         found = {p.relative_to(REPO / "program").parts[0] for p in (REPO / "program").rglob("*pedestal*")}

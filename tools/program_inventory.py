@@ -186,7 +186,7 @@ ROLES = {
     # BASE (program/base/base_pedestal.ML.dev.md)
     "base/base_pedestal.ML": ("pedestal", "BASE pedestal: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
-    "base/base_theorems.ML": ("library", "BASE: the few theorems"),
+    "base/base_theorems.ML": ("library", "BASE: comprehension, on which the proof searches are built"),
     "base/base_reader.ML": ("library", "BASE reader of theories/*.base, definitions and proofs as text"),
     "base/base_axioms_used.ML": ("generator", "BasePedestal with the axioms that each theorem depends on, for the pages"),
     "base/base_recorder.ML": ("tool", "BASE pedestal, derived rules and proof search with a record of each proof, for base_rocq.ML"),
@@ -198,9 +198,8 @@ ROLES = {
     "base/base_prover.ML": ("library", "BASE proof search: a tableau replayed through the pedestal"),
     "base/class_prover.ML": ("library", "proof search for BASE and NBGT; every result is a theorem of the pedestal"),
     "base/base_library.ML": ("library", "BASE for the proof search of class_prover.ML, and the list of proved theorems"),
-    "base/base_sets.ML": ("library", "BASE algebra of classes and set existence"),
-    "base/base_relations.ML": ("library", "BASE products, relations and functions"),
-    "base/base_pairs.ML": ("library", "BASE separation, pairing, ordered pairs"),
+    "base/base_pairs.ML": ("library", "BASE: the theorems of theories/pairs.base for the proofs that a program makes"),
+    "base/base_files.ML": ("library", "BASE: the theorems by the file that proves them, for the pages"),
     "base/base_print.ML": ("generator", "BASE formulas as text"),
     "bridge/assistant.ML": ("tool", "MKTD3 entry point: pedestal, library, .mktd3 front end and bridge; compiles .mktd3 programs"),
     # MKTD3 pedestal (trusted base, FACTBOOK section 13)

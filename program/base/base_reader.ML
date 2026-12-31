@@ -215,12 +215,19 @@ struct
     fun term_in ({lets, ...} : env) t =
       case S.put_names lets (Mem (t, t)) of Mem (u, _) => H.term_of u | _ => raise BASE "term_in"
     fun known h = List.exists (fn (k, _) => k = h) (!BaseLibrary.table)
+    (* [WHY] The proof tree of each theorem that the reader has proved. A theorem of the pedestal is one step after the other, much
+       longer than its tree, and MKTDS translates the trees (../mktds/mktds_from_base.ML). *)
+    val trees : (string * D.sequent) list ref = ref []
+    fun sequent h =
+      case List.find (fn (k, _) => k = h) (!trees) of
+        SOME (_, s) => s
+      | NONE => (case BaseLibrary.get h of (_, SOME th) => D.of_thm th | _ => raise BASE ("the theorem " ^ h ^ " has no proof"))
     fun look ({facts, ...} : env) h =
       case List.find (fn (k, _) => k = h) facts of
         SOME (_, s) => s
       | NONE =>
           if known h then
-            (case BaseLibrary.get h of (_, SOME th) => D.of_thm th | _ => raise BASE ("the theorem " ^ h ^ " has no proof"))
+            sequent h
           else raise BASE ("no hypothesis, theorem or axiom " ^ h)
     fun with_fact (h, s) ({facts, lets} : env) : env =
       if List.exists (fn (k, _) => k = h) facts orelse known h then raise BASE ("the name " ^ h ^ " is taken")
@@ -351,7 +358,7 @@ struct
                 else BaseLibrary.unfold_all (String.concatWith " " ("Subclass" :: unfolded)) c cited p;
                 (c, rest)) end
         | _ => let val (s, rest) = proof_of {facts = [], lets = []} (H.form_of p) rest
-               in BaseLibrary.add c p (D.theorem s); (c, rest) end
+               in BaseLibrary.add c p (D.theorem s); trees := (c, s) :: !trees; (c, rest) end
       end
     fun params toks =
       case toks of ("(", _) :: rest => let val (xs, rest) = list name rest in (String.concatWith " " xs, expect ")" rest) end | _ => ("", toks)
@@ -391,9 +398,13 @@ struct
     (* read a file with those it uses, each once; read a text whose files are in a folder *)
     val read = read_once
     val read_text = read_text
+    (* a theorem that has been read, as a sequent without hypotheses *)
+    val sequent = sequent
     (* the theorems without the lemmas and the axioms, in the order of the files *)
     fun theorems () =
       List.filter (fn (n, _) => not (List.exists (fn l => l = n) (!lemmas) orelse List.exists (fn (a, _) => a = n) L.axioms))
         (BaseLibrary.theorems ())
+    (* read a file; the theorems that this has added *)
+    fun added_by path = let val known = List.length (theorems ()) in read path; List.drop (theorems (), known) end
   end
 end;

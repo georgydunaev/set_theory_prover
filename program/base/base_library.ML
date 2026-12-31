@@ -1,5 +1,5 @@
 (* program/base/base_library.ML: BASE for the proof search of class_prover.ML, and the list of proved theorems.
-   Load after base_pairs.ML and class_prover.ML. Untrusted.
+   Load after base_theorems.ML and class_prover.ML. Untrusted.
 
    Statements are written in the surface syntax of class_prover.ML, where defined notions stay
    folded. form_of expands them; a definition is notation and adds no principle. *)
@@ -290,10 +290,6 @@ struct
     fun opened d unfold = {unfold = unfold, opaque = "pair", depth = 6, steps = 100000, directed = d}
     val prove = prove_with [folded true "", folded true "Subclass", opened true "Subclass", folded false "Subclass", opened false "Subclass"]
     fun unfold_all names = prove_with [folded true names, opened true names, folded false names, opened false names]
-    (* a theorem of base_pairs.ML in surface syntax *)
-    fun pairs_theorem name statement =
-      case List.find (fn (m, _) => m = name) BasePairs.theorems of
-        SOME (_, th) => add name statement th | NONE => raise BaseHilbert.HILBERT ("no theorem " ^ name)
     fun theorems () = List.rev (List.mapPartial (fn (name, (_, th)) => Option.map (fn t => (name, t)) th) (!table))
   end
 end;
