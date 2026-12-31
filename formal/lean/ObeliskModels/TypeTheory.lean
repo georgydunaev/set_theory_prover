@@ -12,7 +12,6 @@ Here:
 - the "sion" constructors (EVar, EAnti, ESubst, ELet, EIf, ELOS) exist once, for every sort;
 - families that SML instantiates once per metalevel (Prf_p, Large_Obj_p, Small_Obj_p, the typed
   binder) have constructors quantified over the level n, with sorts up n S;
-- small and large types share the type constructors through ColKind;
 - there are no pattern functors (_p): every constructor is a constructor of Tm.
 Difference from SML: the sion constructors exist at every sort, also where SML has an unwrapped
 type (the level-0 Prf, Fm_TyBound_t); the proof checker, not the syntax, would exclude them there.
@@ -34,8 +33,7 @@ inductive Srt : Type where
   | SLO  -- large objects
   | SSO  -- small objects
   | SFam  -- class families
-  | SHuge  -- large types (SML Huge_Col)
-  | SSmall  -- small types (SML Small_Col)
+  | SHuge  -- types (SML Huge_Col)
   | SStmt  -- statements (sequents)
   | SCtx  -- contexts
   | STheory  -- theories
@@ -52,13 +50,6 @@ def up : Nat → Srt → Srt
 def lvl : Srt → Nat
   | .SExpr t => lvl t + 1
   | _ => 0
-
-inductive ColKind : Type where
-  | KSmall | KHuge
-
-def col : ColKind → Srt
-  | .KSmall => .SSmall
-  | .KHuge => .SHuge
 
 inductive Tm : Srt → Type where
   -- sion: variables and delayed computations, at every sort
@@ -126,41 +117,40 @@ inductive Tm : Srt → Type where
   | SDPrf {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SSO)
   | SDRestr {n : Nat} (r : Tm (up n .SRestr)) : Tm (up n .SSO)
   | SDStmt {n : Nat} (st : Tm (up n .SStmt)) : Tm (up n .SSO)
-  | SDSmallCol {n : Nat} (c : Tm (up n .SSmall)) : Tm (up n .SSO)
+  | SDSmallCol {n : Nat} (c : Tm (up n .SHuge)) : Tm (up n .SSO)
   | SDExpression {n : Nat} (v : Tm (up n .SLO)) : Tm (up n .SSO)
-  | SDDec {n : Nat} (c : Tm (up n .SCls)) (ty : Tm (up n .SSmall)) : Tm (up n .SSO)
+  | SDDec {n : Nat} (c : Tm (up n .SCls)) (ty : Tm (up n .SHuge)) : Tm (up n .SSO)
   -- class families
   | FId : Tm .SFam
-  -- large types (SML Huge_Col_p)
+  -- types (SML Huge_Col_p)
   | OWoInPr : Tm .SHuge
   | OLOST : Tm .SHuge
   | OSet : Tm .SHuge
   | OClass : Tm .SHuge
   | OFamily : Tm .SHuge
-  | OSmall (c : Tm .SSmall) : Tm .SHuge
-  -- type constructors (SML Constructors), shared by small and large types: col k
-  | UVoid {k : ColKind} : Tm (col k)
-  | UUnit {k : ColKind} : Tm (col k)
-  | UTruth {k : ColKind} : Tm (col k)
-  | UNat {k : ColKind} : Tm (col k)
-  | UChar {k : ColKind} : Tm (col k)
-  | UString {k : ColKind} : Tm (col k)
-  | UName {k : ColKind} : Tm (col k)
-  | UCtx {k : ColKind} : Tm (col k)
-  | UPrf {k : ColKind} : Tm (col k)
-  | URestr {k : ColKind} : Tm (col k)
-  | UStmt {k : ColKind} : Tm (col k)
-  | UTheory {k : ColKind} : Tm (col k)
-  | UUn {k : ColKind} (i : Nat) : Tm (col k)
-  | UList {k : ColKind} (c : Tm (col k)) : Tm (col k)
-  | UBinaryProduct {k : ColKind} (c : Tm (col k)) (d : Tm (col k)) : Tm (col k)
-  | UExpression {k : ColKind} (ty : Tm .SHuge) : Tm (col k)
-  | UVariable {k : ColKind} : Tm (col k)
-  | UTyVariable {k : ColKind} : Tm (col k)
-  | UsVariable {k : ColKind} (ty : Tm .SHuge) : Tm (col k)
-  | UType {k : ColKind} : Tm (col k)
-  | UTerm {k : ColKind} : Tm (col k)
-  | ULOE {k : ColKind} : Tm (col k)
+  -- type constructors (SML Constructors)
+  | UVoid : Tm .SHuge
+  | UUnit : Tm .SHuge
+  | UTruth : Tm .SHuge
+  | UNat : Tm .SHuge
+  | UChar : Tm .SHuge
+  | UString : Tm .SHuge
+  | UName : Tm .SHuge
+  | UCtx : Tm .SHuge
+  | UPrf : Tm .SHuge
+  | URestr : Tm .SHuge
+  | UStmt : Tm .SHuge
+  | UTheory : Tm .SHuge
+  | UUn (i : Nat) : Tm .SHuge
+  | UList (c : Tm .SHuge) : Tm .SHuge
+  | UBinaryProduct (c : Tm .SHuge) (d : Tm .SHuge) : Tm .SHuge
+  | UExpression (ty : Tm .SHuge) : Tm .SHuge
+  | UVariable : Tm .SHuge
+  | UTyVariable : Tm .SHuge
+  | UsVariable (ty : Tm .SHuge) : Tm .SHuge
+  | UType : Tm .SHuge
+  | UTerm : Tm .SHuge
+  | ULOE : Tm .SHuge
   -- contexts, theories, statements, restrictions; every sequent slot holds an Fm object
   | XCtx (hs : Tm (.SList (.SExpr .SFm))) : Tm .SCtx
   | ThTau : Tm .STheory
@@ -171,7 +161,7 @@ inductive Tm : Srt → Type where
   | PWeakening {n : Nat} (a : Tm (up n .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PWeak {n : Nat} (g : Tm (up n .SCtx)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PInCtx {n : Nat} (g : Tm (up n .SCtx)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAxiom {n : Nat} (axiom : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)  -- a row of the axiom table, at the names xs of its bound variables
+  | PAxiom {n : Nat} (row : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)  -- a row of the axiom table, at the names xs of its bound variables
   | PCredo {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | POmnis {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PInT {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
@@ -269,7 +259,6 @@ def occurs (needle : Name) : {s : Srt} → Tm s → Bool
   | _, .OSet => false
   | _, .OClass => false
   | _, .OFamily => false
-  | _, .OSmall c => (occurs needle c)
   | _, .UVoid => false
   | _, .UUnit => false
   | _, .UTruth => false
@@ -351,7 +340,7 @@ theorem occurs_quote (x : Name) {s : Srt} (e : Tm s) : occurs x (.HQuote e) = oc
 example : LargeObj := Tm.VClass (n := 0) (.CEnc (.EVar "v"))
 example : LargeTerm := Tm.VClass (n := 1) (.HQuote (.CEnc (.EVar "v")))
 example : PrfExpre := Tm.PMP (n := 1) (.EVar "p") (.PThm "thm_x")
-example : Tm .SHuge := Tm.UList (k := .KHuge) .UNat
+example : Tm .SHuge := .UList .UNat
 
 -- A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion.
 def seq : Tm .SStmt :=
