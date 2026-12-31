@@ -242,18 +242,22 @@ Schema orbit_primitive_continuous (w : Vec E) (b : Scalar) (F : Path K E) (f : I
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (T : TimeFamily K E) (l : FamilyLinear K E T) (g : IsSemigroup K E T)
-    (c : IsContraction K E T) (sc : StronglyContinuous K E T) (B : IsBanach K E) (cc : CountableChoice (Path K E)) (us : UniqueChoice (rel (ring K)) (el (vecs E))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (B : IsBanach K E) (cc : CountableChoice (Path K E)) (us : UniqueChoice (rel (ring K)) (el (vecs E))) ;
 open normed_signs K ;
-
 Schema normal_primitive_exists (u : Path K E) (b : Scalar) (b0 : 0 <= b) (k : CurveContinuous K E u 0 b) : (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F 0 b) (F 0 =_E 0_E)) :=
   (exists_elim
     (F. i. (exists_intro (F. Both (IsCurvePrimitive K E u F 0 b) (F 0 =_E 0_E)) (fn (t : Scalar) => F t -_E F 0)
       (both (IsCurvePrimitive K E u (fn (t : Scalar) => F t -_E F 0) 0 b) (F 0 -_E F 0 =_E 0_E) (primitive_from_zero K E u F b i) (calc F 0 -_E F 0 =_E 0_E by algebra))))
     (curve_primitive_exists em K E complete B cc us u 0 b b0 k)) ;
 
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (T : TimeFamily K E) (l : FamilyLinear K E T) (g : IsSemigroup K E T)
+    (c : IsContraction K E T) (sc : StronglyContinuous K E T) (B : IsBanach K E) (cc : CountableChoice (Path K E)) (us : UniqueChoice (rel (ring K)) (el (vecs E))) ;
+open normed_signs K ;
+
 Schema orbit_primitive_exists (w : Vec E) (b : Scalar) (b0 : 0 <= b) : (Exists (F : Path K E) * IsOrbitPrimitive K E T w b F) :=
-  (normal_primitive_exists em K E complete T l g c sc B cc us (fn (t : Scalar) => (T t) w) b b0 (orbit_continuous K E T l g c sc w b)) ;
+  (normal_primitive_exists em K E complete B cc us (fn (t : Scalar) => (T t) w) b b0 (orbit_continuous K E T l g c sc w b)) ;
 
 Schema next_nonneg (h : Scalar) (h0 : 0 < h) : 0 <= h + 1 := fle_trans K 0 h (h + 1) (fst h0) (fst (below_next em K E h)) ;
 
@@ -275,7 +279,7 @@ Schema rest_exists (h : Scalar) (h0 : 0 < h) (w : Vec E) : (Exists (z : Vec E) *
       (M. m. (exists_intro (z. IsRest em K E T h w z) (inv (h * h) \Scaling_E (h \Scaling_E (F h) -_E M h))
         (rest_from em K E complete T l g c sc B cc us h w (inv (h * h) \Scaling_E (h \Scaling_E (F h) -_E M h)) F M f m
           (square_undone em K E complete T l g c sc B cc us (h * h) (fmul_pos K h h h0 h0) (h \Scaling_E (F h) -_E M h)))))
-      (normal_primitive_exists em K E complete T l g c sc B cc us F (h + 1) (next_nonneg em K E complete T l g c sc B cc us h h0)
+      (normal_primitive_exists em K E complete B cc us F (h + 1) (next_nonneg em K E complete T l g c sc B cc us h h0)
         (orbit_primitive_continuous em K E complete T l g c w (h + 1) F f))))
     (orbit_primitive_exists em K E complete T l g c sc B cc us w (h + 1) (next_nonneg em K E complete T l g c sc B cc us h h0))) ;
 
