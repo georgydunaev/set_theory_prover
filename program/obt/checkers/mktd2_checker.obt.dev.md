@@ -33,5 +33,5 @@ excepted names. Whoever reads the output sees each use of the exception, as with
 ## Evidence
 
 The whole library of MKTD2, 1,010 entries with the first definitions. The nine entries of MKTD3 that the prover excludes are refused. On 500 random types, terms and
-definitions (`tests/mktd2_checker_cases.ML`) the checker and the prover agree, also about the rule that is broken. Nothing is proved
-about the checker in the theory file yet.
+definitions (`tests/mktd2_checker_cases.ML`) the checker and the prover agree, also about the rule that is broken. What is
+proved, and what is not: `mktd3_checker.obt.dev.md`, "What is proved".

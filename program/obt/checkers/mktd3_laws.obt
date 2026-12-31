@@ -1,0 +1,472 @@
+# program/obt/checkers/mktd3_laws.obt
+# Laws about the functions of mktd3_proofs.obt that distinguish the forms of terms. They say what is known in each case, and are used in
+# mktd3_equality_correct.obt and mktd3_checker_correct.obt.
+use "mktd3_rules.obt";
+use "proof_words_laws.obt";
+
+Section ;
+
+Schema map_eq2 (A B C : type) (g(a : A) (b : B) : C) (a c : A) (b d : B) (e : (Id A a c)) (k : (Id B b d)) : (Id C (g a b) (g c d))
+  := (trans C (g a b) (g c b) (g c d) (map_eq A C (z. (g z b)) a c e) (map_eq B C (z. (g c z)) b d k)) ;
+
+Schema map_eq3 (A B C D : type) (g(a : A) (b : B) (c : C) : D) (a a1 : A) (b b1 : B) (c c1 : C) (e : (Id A a a1)) (h : (Id B b b1)) (k : (Id C c c1)) : (Id D (g a b c) (g a1 b1 c1))
+  := (trans D (g a b c) (g a1 b1 c) (g a1 b1 c1) (map_eq2 A B D (y. z. (g y z c)) a a1 b b1 e h) (map_eq C D (z. (g a1 b1 z)) c c1 k)) ;
+
+# ==== an answer ====
+
+# what holds for every value x of s, given that s is the value x, holds for andThen
+Schema and_then (A B : type) (P(b : B) : type) (s : (Answer A)) (k(x : A) : (Answer B)) (h(x : A) (e : (Id (Answer A) s (done A x))) : (IfDone B (b. (P b)) (k x)))
+    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
+  := ((answer_rec (s. (Pi (h : (Pi (x : A) (e : (Id (Answer A) s (done A x))) -> (IfDone B (b. (P b)) (k x)))) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
+        (y. (fn (h : (Pi (x : A) (e : (Id (Answer A) (done A y) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => (h y (refl (done A y)))))
+        (m. (fn (h : (Pi (x : A) (e : (Id (Answer A) (wrong A m) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => star)) s)
+      (fn (x : A) (e : (Id (Answer A) s (done A x))) => (h x e))) ;
+
+# the same, where P is known of the value of s
+Schema then_ok (A B : type) (Q(a : A) : type) (P(b : B) : type) (s : (Answer A)) (q : (IfDone A (a. (Q a)) s)) (k(x : A) : (Answer B)) (h(x : A) (d : (Q x)) : (IfDone B (b. (P b)) (k x)))
+    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
+  := ((answer_rec (s. (Pi (q : (IfDone A (a. (Q a)) s)) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
+        (y. (fn (q : (Q y)) => (h y q))) (m. (fn (q : Unit) => star)) s) q) ;
+
+Schema if_done_map (A : type) (Q(a : A) : type) (P(a : A) : type) (s : (Answer A)) (q : (IfDone A (a. (Q a)) s)) (h(x : A) (d : (Q x)) : (P x)) : (IfDone A (a. (P a)) s)
+  := ((answer_rec (s. (Pi (q : (IfDone A (a. (Q a)) s)) -> (IfDone A (a. (P a)) s))) (y. (fn (q : (Q y)) => (h y q))) (m. (fn (q : Unit) => star)) s) q) ;
+
+Schema demand_ok (A : type) (P(a : A) : type) (c : Bool) (m : String) (s : (Answer A)) (h(k : (Holds c)) : (IfDone A (a. (P a)) s)) : (IfDone A (a. (P a)) (demand A c m s))
+  := (ite_cases (Answer A) (s. (IfDone A (a. (P a)) s)) c s (wrong A m) (k. (h k)) (k. star)) ;
+
+# ==== a name is known by its word ====
+
+abbrevTerm binderOf (w : String) : Binder
+  := (ite Binder (sameText w "pi") piB (ite Binder (sameText w "sigma") sigmaB lamB)) ;
+
+Schema binder_of_word (k : Binder) : (Id Binder (binderOf (binderWord k)) k) := (binder_rec (k. (Id Binder (binderOf (binderWord k)) k)) (refl piB) (refl sigmaB) (refl lamB) k) ;
+
+Schema binder_by_word (j k : Binder) (h : (Holds (eqString (binderWord j) (binderWord k)))) : (Id Binder j k)
+  := (trans Binder j (binderOf (binderWord k)) k
+       (trans Binder j (binderOf (binderWord j)) (binderOf (binderWord k)) (sym Binder (binderOf (binderWord j)) j (binder_of_word j))
+         (map_eq String Binder (w. (binderOf w)) (binderWord j) (binderWord k) ((same_strings (binderWord j) (binderWord k)) h)))
+       (binder_of_word k)) ;
+
+abbrevTerm formerOf (w : String) : Former
+  := (ite Former (sameText w "Nat") natF (ite Former (sameText w "SetSort") setF (ite Former (sameText w "Class") classF (ite Former (sameText w "id") idF (ite Former (sameText w "sum") sumF (ite Former (sameText w "tree") treeF (ite Former (sameText w "w") wF listF))))))) ;
+
+Schema former_of_word (k : Former) : (Id Former (formerOf (formerWord k)) k) := (former_rec (k. (Id Former (formerOf (formerWord k)) k)) (refl natF) (refl setF) (refl classF) (refl idF) (refl sumF) (refl treeF) (refl wF) (refl listF) k) ;
+
+Schema former_by_word (j k : Former) (h : (Holds (eqString (formerWord j) (formerWord k)))) : (Id Former j k)
+  := (trans Former j (formerOf (formerWord k)) k
+       (trans Former j (formerOf (formerWord j)) (formerOf (formerWord k)) (sym Former (formerOf (formerWord j)) j (former_of_word j))
+         (map_eq String Former (w. (formerOf w)) (formerWord j) (formerWord k) ((same_strings (formerWord j) (formerWord k)) h)))
+       (former_of_word k)) ;
+
+abbrevTerm introOf (w : String) : Intro
+  := (ite Intro (sameText w "pair") pairI (ite Intro (sameText w "refl") reflI (ite Intro (sameText w "succ") succI (ite Intro (sameText w "inl") inlI (ite Intro (sameText w "inr") inrI (ite Intro (sameText w "leaf") leafI (ite Intro (sameText w "branch") branchI (ite Intro (sameText w "sup") supI (ite Intro (sameText w "nil") nilI consI))))))))) ;
+
+# [WHY] One theorem for each name: together they are more steps than the type checker's limit.
+Thm word_pair : (Id Intro (introOf (introWord pairI)) pairI) := (refl pairI) ;
+Thm word_refl : (Id Intro (introOf (introWord reflI)) reflI) := (refl reflI) ;
+Thm word_succ : (Id Intro (introOf (introWord succI)) succI) := (refl succI) ;
+Thm word_inl : (Id Intro (introOf (introWord inlI)) inlI) := (refl inlI) ;
+Thm word_inr : (Id Intro (introOf (introWord inrI)) inrI) := (refl inrI) ;
+Thm word_leaf : (Id Intro (introOf (introWord leafI)) leafI) := (refl leafI) ;
+Thm word_branch : (Id Intro (introOf (introWord branchI)) branchI) := (refl branchI) ;
+Thm word_sup : (Id Intro (introOf (introWord supI)) supI) := (refl supI) ;
+Thm word_nil : (Id Intro (introOf (introWord nilI)) nilI) := (refl nilI) ;
+Thm word_cons : (Id Intro (introOf (introWord consI)) consI) := (refl consI) ;
+
+Schema intro_of_word (k : Intro) : (Id Intro (introOf (introWord k)) k) := (intro_rec (k. (Id Intro (introOf (introWord k)) k)) word_pair word_refl word_succ word_inl word_inr word_leaf word_branch word_sup word_nil word_cons k) ;
+
+Schema intro_by_word (j k : Intro) (h : (Holds (eqString (introWord j) (introWord k)))) : (Id Intro j k)
+  := (trans Intro j (introOf (introWord k)) k
+       (trans Intro j (introOf (introWord j)) (introOf (introWord k)) (sym Intro (introOf (introWord j)) j (intro_of_word j))
+         (map_eq String Intro (w. (introOf w)) (introWord j) (introWord k) ((same_strings (introWord j) (introWord k)) h)))
+       (intro_of_word k)) ;
+
+abbrevTerm recursorOf (w : String) : Recursor
+  := (ite Recursor (sameText w "fst") fstR (ite Recursor (sameText w "snd") sndR (ite Recursor (sameText w "transport") transportR (ite Recursor (sameText w "nat_rec") natRecR (ite Recursor (sameText w "sum_rec") sumRecR (ite Recursor (sameText w "tree_rec") treeRecR (ite Recursor (sameText w "w_rec") wRecR listRecR))))))) ;
+
+Schema recursor_of_word (k : Recursor) : (Id Recursor (recursorOf (recursorWord k)) k) := (recursor_rec (k. (Id Recursor (recursorOf (recursorWord k)) k)) (refl fstR) (refl sndR) (refl transportR) (refl natRecR) (refl sumRecR) (refl treeRecR) (refl wRecR) (refl listRecR) k) ;
+
+Schema recursor_by_word (j k : Recursor) (h : (Holds (eqString (recursorWord j) (recursorWord k)))) : (Id Recursor j k)
+  := (trans Recursor j (recursorOf (recursorWord k)) k
+       (trans Recursor j (recursorOf (recursorWord j)) (recursorOf (recursorWord k)) (sym Recursor (recursorOf (recursorWord j)) j (recursor_of_word j))
+         (map_eq String Recursor (w. (recursorOf w)) (recursorWord j) (recursorWord k) ((same_strings (recursorWord j) (recursorWord k)) h)))
+       (recursor_of_word k)) ;
+
+# ==== the forms of a term ====
+
+# a case distinction, without the hypotheses of an induction
+Schema tm_cases (P(t : Tm) : type) (c1(n : Nat) : (P (bound n))) (c2(c : String) : (P (const c))) (c3(r : Sort) : (P (sort r))) (c4(n : Nat) : (P (lit n))) (c5(k : Binder) (a : Tm) (b : Tm) : (P (bind k a b))) (c6(a : Tm) (t : Tm) (u : Tm) : (P (letIn a t u))) (c7(f : Tm) (x : Tm) : (P (app f x))) (c8(k : Former) (ts : (List Tm)) : (P (former k ts))) (c9(c : Intro) (ts : (List Tm)) : (P (intro c ts))) (c10(k : Recursor) (ts : (List Tm)) (u : Tm) : (P (elim k ts u))) (t : Tm) : (P t)
+  := (tm_rec (t. (P t)) (ts. Unit) (n. (c1 n)) (c. (c2 c)) (r. (c3 r)) (n. (c4 n)) (k. a. b. i. j. (c5 k a b)) (a. t. u. i. j. l. (c6 a t u)) (f. x. i. j. (c7 f x)) (k. ts. i. (c8 k ts)) (c. ts. i. (c9 c ts)) (k. ts. u. i. j. (c10 k ts u)) star (t. ts. i. j. star) t) ;
+
+# (is_app A P t yes no h z): P holds for (onApp A t yes no), if it holds for yes given that t is an application, and for no.
+# In the same way for the other forms, for a list with two elements and for a list with a given number of elements.
+Schema is_app (A : type) (P(a : A) : type) (t : Tm) (yes(f : Tm) (x : Tm) : A) (no : A) (h(f : Tm) (x : Tm) (e : (Id Tm t (app f x))) : (P (yes f x))) (z : (P no)) : (P (onApp A t (f. x. (yes f x)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm t (app f x))) -> (P (yes f x)))) -> (P (onApp A t (f. x. (yes f x)) no))))
+        (n1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (bound n1) (app f x))) -> (P (yes f x)))) => z))
+        (c1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (const c1) (app f x))) -> (P (yes f x)))) => z))
+        (r1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (sort r1) (app f x))) -> (P (yes f x)))) => z))
+        (n1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (lit n1) (app f x))) -> (P (yes f x)))) => z))
+        (k1. a1. b1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (bind k1 a1 b1) (app f x))) -> (P (yes f x)))) => z))
+        (a1. t1. u1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (letIn a1 t1 u1) (app f x))) -> (P (yes f x)))) => z))
+        (f1. x1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (app f1 x1) (app f x))) -> (P (yes f x)))) => (h f1 x1 (refl (app f1 x1)))))
+        (k1. ts1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (former k1 ts1) (app f x))) -> (P (yes f x)))) => z))
+        (c1. ts1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (intro c1 ts1) (app f x))) -> (P (yes f x)))) => z))
+        (k1. ts1. u1. (fn (h : (Pi (f : Tm) (x : Tm) (e : (Id Tm (elim k1 ts1 u1) (app f x))) -> (P (yes f x)))) => z)) t)
+      (fn (f : Tm) (x : Tm) (e : (Id Tm t (app f x))) => (h f x e))) ;
+
+Schema is_bind (A : type) (P(a : A) : type) (k : Binder) (t : Tm) (yes(a : Tm) (b : Tm) : A) (no : A) (h(a : Tm) (b : Tm) (e : (Id Tm t (bind k a b))) : (P (yes a b))) (z : (P no)) : (P (onBind A k t (a. b. (yes a b)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm t (bind k a b))) -> (P (yes a b)))) -> (P (onBind A k t (a. b. (yes a b)) no))))
+        (n1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (bound n1) (bind k a b))) -> (P (yes a b)))) => z))
+        (c1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (const c1) (bind k a b))) -> (P (yes a b)))) => z))
+        (r1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (sort r1) (bind k a b))) -> (P (yes a b)))) => z))
+        (n1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (lit n1) (bind k a b))) -> (P (yes a b)))) => z))
+        (k1. a1. b1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (bind k1 a1 b1) (bind k a b))) -> (P (yes a b)))) => (ite_cases A (v. (P v)) (eqString (binderWord k1) (binderWord k)) (yes a1 b1) no (q. (h a1 b1 (map_eq Binder Tm (v. (bind v a1 b1)) k1 k (binder_by_word k1 k q)))) (q. z))))
+        (a1. t1. u1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (letIn a1 t1 u1) (bind k a b))) -> (P (yes a b)))) => z))
+        (f1. x1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (app f1 x1) (bind k a b))) -> (P (yes a b)))) => z))
+        (k1. ts1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (former k1 ts1) (bind k a b))) -> (P (yes a b)))) => z))
+        (c1. ts1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (intro c1 ts1) (bind k a b))) -> (P (yes a b)))) => z))
+        (k1. ts1. u1. (fn (h : (Pi (a : Tm) (b : Tm) (e : (Id Tm (elim k1 ts1 u1) (bind k a b))) -> (P (yes a b)))) => z)) t)
+      (fn (a : Tm) (b : Tm) (e : (Id Tm t (bind k a b))) => (h a b e))) ;
+
+Schema is_sort (A : type) (P(a : A) : type) (t : Tm) (yes(r : Sort) : A) (no : A) (h(r : Sort) (e : (Id Tm t (sort r))) : (P (yes r))) (z : (P no)) : (P (onSort A t (r. (yes r)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (r : Sort) (e : (Id Tm t (sort r))) -> (P (yes r)))) -> (P (onSort A t (r. (yes r)) no))))
+        (n1. (fn (h : (Pi (r : Sort) (e : (Id Tm (bound n1) (sort r))) -> (P (yes r)))) => z))
+        (c1. (fn (h : (Pi (r : Sort) (e : (Id Tm (const c1) (sort r))) -> (P (yes r)))) => z))
+        (r1. (fn (h : (Pi (r : Sort) (e : (Id Tm (sort r1) (sort r))) -> (P (yes r)))) => (h r1 (refl (sort r1)))))
+        (n1. (fn (h : (Pi (r : Sort) (e : (Id Tm (lit n1) (sort r))) -> (P (yes r)))) => z))
+        (k1. a1. b1. (fn (h : (Pi (r : Sort) (e : (Id Tm (bind k1 a1 b1) (sort r))) -> (P (yes r)))) => z))
+        (a1. t1. u1. (fn (h : (Pi (r : Sort) (e : (Id Tm (letIn a1 t1 u1) (sort r))) -> (P (yes r)))) => z))
+        (f1. x1. (fn (h : (Pi (r : Sort) (e : (Id Tm (app f1 x1) (sort r))) -> (P (yes r)))) => z))
+        (k1. ts1. (fn (h : (Pi (r : Sort) (e : (Id Tm (former k1 ts1) (sort r))) -> (P (yes r)))) => z))
+        (c1. ts1. (fn (h : (Pi (r : Sort) (e : (Id Tm (intro c1 ts1) (sort r))) -> (P (yes r)))) => z))
+        (k1. ts1. u1. (fn (h : (Pi (r : Sort) (e : (Id Tm (elim k1 ts1 u1) (sort r))) -> (P (yes r)))) => z)) t)
+      (fn (r : Sort) (e : (Id Tm t (sort r))) => (h r e))) ;
+
+Schema is_lit (A : type) (P(a : A) : type) (t : Tm) (yes(n : Nat) : A) (no : A) (h(n : Nat) (e : (Id Tm t (lit n))) : (P (yes n))) (z : (P no)) : (P (onLit A t (n. (yes n)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (n : Nat) (e : (Id Tm t (lit n))) -> (P (yes n)))) -> (P (onLit A t (n. (yes n)) no))))
+        (n1. (fn (h : (Pi (n : Nat) (e : (Id Tm (bound n1) (lit n))) -> (P (yes n)))) => z))
+        (c1. (fn (h : (Pi (n : Nat) (e : (Id Tm (const c1) (lit n))) -> (P (yes n)))) => z))
+        (r1. (fn (h : (Pi (n : Nat) (e : (Id Tm (sort r1) (lit n))) -> (P (yes n)))) => z))
+        (n1. (fn (h : (Pi (n : Nat) (e : (Id Tm (lit n1) (lit n))) -> (P (yes n)))) => (h n1 (refl (lit n1)))))
+        (k1. a1. b1. (fn (h : (Pi (n : Nat) (e : (Id Tm (bind k1 a1 b1) (lit n))) -> (P (yes n)))) => z))
+        (a1. t1. u1. (fn (h : (Pi (n : Nat) (e : (Id Tm (letIn a1 t1 u1) (lit n))) -> (P (yes n)))) => z))
+        (f1. x1. (fn (h : (Pi (n : Nat) (e : (Id Tm (app f1 x1) (lit n))) -> (P (yes n)))) => z))
+        (k1. ts1. (fn (h : (Pi (n : Nat) (e : (Id Tm (former k1 ts1) (lit n))) -> (P (yes n)))) => z))
+        (c1. ts1. (fn (h : (Pi (n : Nat) (e : (Id Tm (intro c1 ts1) (lit n))) -> (P (yes n)))) => z))
+        (k1. ts1. u1. (fn (h : (Pi (n : Nat) (e : (Id Tm (elim k1 ts1 u1) (lit n))) -> (P (yes n)))) => z)) t)
+      (fn (n : Nat) (e : (Id Tm t (lit n))) => (h n e))) ;
+
+Schema is_none (A : type) (P(a : A) : type) (ts : (List Tm)) (yes : A) (no : A) (h(e : (Id (List Tm) ts (nil Tm))) : (P yes)) (z : (P no)) : (P (onNone A ts yes no))
+  := ((list_rec Tm (ts. (Pi (h : (Pi (e : (Id (List Tm) ts (nil Tm))) -> (P yes))) -> (P (onNone A ts yes no))))
+        (fn (h : (Pi (e : (Id (List Tm) (nil Tm) (nil Tm))) -> (P yes))) => (h (refl (nil Tm))))
+        (t. ts. i. (fn (h : (Pi (e : (Id (List Tm) (cons Tm t ts) (nil Tm))) -> (P yes))) => z)) ts)
+      (fn (e : (Id (List Tm) ts (nil Tm))) => (h  e))) ;
+
+Schema is_first (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x : Tm) (xs : (List Tm)) : A) (no : A) (h(x : Tm) (xs : (List Tm)) (e : (Id (List Tm) ts (cons Tm x xs))) : (P (yes x xs))) (z : (P no)) : (P (onFirst A ts (x. xs. (yes x xs)) no))
+  := ((list_rec Tm (ts. (Pi (h : (Pi (x : Tm) (xs : (List Tm)) (e : (Id (List Tm) ts (cons Tm x xs))) -> (P (yes x xs)))) -> (P (onFirst A ts (x. xs. (yes x xs)) no))))
+        (fn (h : (Pi (x : Tm) (xs : (List Tm)) (e : (Id (List Tm) (nil Tm) (cons Tm x xs))) -> (P (yes x xs)))) => z)
+        (t. ts. i. (fn (h : (Pi (x : Tm) (xs : (List Tm)) (e : (Id (List Tm) (cons Tm t ts) (cons Tm x xs))) -> (P (yes x xs)))) => (h t ts (refl (cons Tm t ts))))) ts)
+      (fn (x : Tm) (xs : (List Tm)) (e : (Id (List Tm) ts (cons Tm x xs))) => (h x xs e))) ;
+
+Schema is_given0 (A : type) (P(a : A) : type) (ts : (List Tm)) (yes : A) (no : A) (h(e : (Id (List Tm) ts (nil Tm))) : (P yes)) (z : (P no)) : (P (given0 A ts yes no))
+  := (is_none A (a. (P a)) ts yes no (e. (h e)) z) ;
+
+Schema is_given1 (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x1 : Tm) : A) (no : A) (h(x1 : Tm) (e : (Id (List Tm) ts (one x1))) : (P (yes x1))) (z : (P no)) : (P (given1 A ts (x1. (yes x1)) no))
+  := (is_first A (a. (P a)) ts (x1. xs. (given0 A xs (yes x1) no)) no
+       (x1. xs. e. (is_given0 A (a. (P a)) xs (yes x1) no
+         (f. (h x1 (trans (List Tm) ts (cons Tm x1 xs) (one x1) e (map_eq (List Tm) (List Tm) (z. (cons Tm x1 z)) xs (nil Tm) f)))) z)) z) ;
+
+Schema is_given2 (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x1 : Tm) (x2 : Tm) : A) (no : A) (h(x1 : Tm) (x2 : Tm) (e : (Id (List Tm) ts (two x1 x2))) : (P (yes x1 x2))) (z : (P no)) : (P (given2 A ts (x1. x2. (yes x1 x2)) no))
+  := (is_first A (a. (P a)) ts (x1. xs. (given1 A xs (x2. (yes x1 x2)) no)) no
+       (x1. xs. e. (is_given1 A (a. (P a)) xs (x2. (yes x1 x2)) no
+         (x2. f. (h x1 x2 (trans (List Tm) ts (cons Tm x1 xs) (two x1 x2) e (map_eq (List Tm) (List Tm) (z. (cons Tm x1 z)) xs (one x2) f)))) z)) z) ;
+
+Schema is_given3 (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x1 : Tm) (x2 : Tm) (x3 : Tm) : A) (no : A) (h(x1 : Tm) (x2 : Tm) (x3 : Tm) (e : (Id (List Tm) ts (three x1 x2 x3))) : (P (yes x1 x2 x3))) (z : (P no)) : (P (given3 A ts (x1. x2. x3. (yes x1 x2 x3)) no))
+  := (is_first A (a. (P a)) ts (x1. xs. (given2 A xs (x2. x3. (yes x1 x2 x3)) no)) no
+       (x1. xs. e. (is_given2 A (a. (P a)) xs (x2. x3. (yes x1 x2 x3)) no
+         (x2. x3. f. (h x1 x2 x3 (trans (List Tm) ts (cons Tm x1 xs) (three x1 x2 x3) e (map_eq (List Tm) (List Tm) (z. (cons Tm x1 z)) xs (two x2 x3) f)))) z)) z) ;
+
+Schema is_given4 (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x1 : Tm) (x2 : Tm) (x3 : Tm) (x4 : Tm) : A) (no : A) (h(x1 : Tm) (x2 : Tm) (x3 : Tm) (x4 : Tm) (e : (Id (List Tm) ts (four x1 x2 x3 x4))) : (P (yes x1 x2 x3 x4))) (z : (P no)) : (P (given4 A ts (x1. x2. x3. x4. (yes x1 x2 x3 x4)) no))
+  := (is_first A (a. (P a)) ts (x1. xs. (given3 A xs (x2. x3. x4. (yes x1 x2 x3 x4)) no)) no
+       (x1. xs. e. (is_given3 A (a. (P a)) xs (x2. x3. x4. (yes x1 x2 x3 x4)) no
+         (x2. x3. x4. f. (h x1 x2 x3 x4 (trans (List Tm) ts (cons Tm x1 xs) (four x1 x2 x3 x4) e (map_eq (List Tm) (List Tm) (z. (cons Tm x1 z)) xs (three x2 x3 x4) f)))) z)) z) ;
+
+Schema is_given5 (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x1 : Tm) (x2 : Tm) (x3 : Tm) (x4 : Tm) (x5 : Tm) : A) (no : A) (h(x1 : Tm) (x2 : Tm) (x3 : Tm) (x4 : Tm) (x5 : Tm) (e : (Id (List Tm) ts (five x1 x2 x3 x4 x5))) : (P (yes x1 x2 x3 x4 x5))) (z : (P no)) : (P (given5 A ts (x1. x2. x3. x4. x5. (yes x1 x2 x3 x4 x5)) no))
+  := (is_first A (a. (P a)) ts (x1. xs. (given4 A xs (x2. x3. x4. x5. (yes x1 x2 x3 x4 x5)) no)) no
+       (x1. xs. e. (is_given4 A (a. (P a)) xs (x2. x3. x4. x5. (yes x1 x2 x3 x4 x5)) no
+         (x2. x3. x4. x5. f. (h x1 x2 x3 x4 x5 (trans (List Tm) ts (cons Tm x1 xs) (five x1 x2 x3 x4 x5) e (map_eq (List Tm) (List Tm) (z. (cons Tm x1 z)) xs (four x2 x3 x4 x5) f)))) z)) z) ;
+
+Schema is_two (A : type) (P(a : A) : type) (ts : (List Tm)) (yes(x : Tm) (y : Tm) : A) (no : A) (h(x : Tm) (y : Tm) (e : (Id (List Tm) ts (two x y))) : (P (yes x y))) (z : (P no)) : (P (onTwo A ts (x. y. (yes x y)) no))
+  := ((list_rec Tm (ts. (Pi (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) ts (two x y))) -> (P (yes x y)))) -> (P (onTwo A ts (x. y. (yes x y)) no))))
+        (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (nil Tm) (two x y))) -> (P (yes x y)))) => z)
+        (t. ts. i. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (cons Tm t ts) (two x y))) -> (P (yes x y)))) => ((list_rec Tm (ts. (Pi (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (cons Tm t ts) (two x y))) -> (P (yes x y)))) -> (P (onTwo A (cons Tm t ts) (x. y. (yes x y)) no))))
+            (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (cons Tm t (nil Tm)) (two x y))) -> (P (yes x y)))) => z)
+            (u. us. j. (list_rec Tm (us. (Pi (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (cons Tm t (cons Tm u us)) (two x y))) -> (P (yes x y)))) -> (P (onTwo A (cons Tm t (cons Tm u us)) (x. y. (yes x y)) no))))
+              (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (cons Tm t (cons Tm u (nil Tm))) (two x y))) -> (P (yes x y)))) => (h t u (refl (two t u))))
+              (v. vs. l. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id (List Tm) (cons Tm t (cons Tm u (cons Tm v vs))) (two x y))) -> (P (yes x y)))) => z)) us)) ts) h))) ts)
+      (fn (x : Tm) (y : Tm) (e : (Id (List Tm) ts (two x y))) => (h x y e))) ;
+
+Schema is_pair (A : type) (P(a : A) : type) (t : Tm) (yes(x : Tm) (y : Tm) : A) (no : A) (h(x : Tm) (y : Tm) (e : (Id Tm t (intro pairI (two x y)))) : (P (yes x y))) (z : (P no)) : (P (onPair A t (x. y. (yes x y)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm t (intro pairI (two x y)))) -> (P (yes x y)))) -> (P (onPair A t (x. y. (yes x y)) no))))
+        (n1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (bound n1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (c1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (const c1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (r1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (sort r1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (n1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (lit n1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (k1. a1. b1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (bind k1 a1 b1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (a1. t1. u1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (letIn a1 t1 u1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (f1. x1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (app f1 x1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (k1. ts1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (former k1 ts1) (intro pairI (two x y)))) -> (P (yes x y)))) => z))
+        (c1. ts1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (intro c1 ts1) (intro pairI (two x y)))) -> (P (yes x y)))) => (ite_cases A (v. (P v)) (eqString (introWord c1) (introWord pairI)) (onTwo A ts1 (x. y. (yes x y)) no) no (q. (is_two A (v. (P v)) ts1 (x. y. (yes x y)) no (x. y. e. (h x y (map_eq2 Intro (List Tm) Tm (v. vs. (intro v vs)) c1 pairI ts1 (two x y) (intro_by_word c1 pairI q) e))) z)) (q. z))))
+        (k1. ts1. u1. (fn (h : (Pi (x : Tm) (y : Tm) (e : (Id Tm (elim k1 ts1 u1) (intro pairI (two x y)))) -> (P (yes x y)))) => z)) t)
+      (fn (x : Tm) (y : Tm) (e : (Id Tm t (intro pairI (two x y)))) => (h x y e))) ;
+
+abbrevTerm rest (ts : (List Tm)) : (List Tm) := (onFirst (List Tm) ts (x. xs. xs) (nil Tm)) ;
+
+Schema is_succ (A : type) (P(a : A) : type) (t : Tm) (yes(x : Tm) : A) (no : A) (h(x : Tm) (e : (Id Tm t (intro succI (one x)))) : (P (yes x))) (z : (P no)) : (P (onSucc A t (x. (yes x)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (x : Tm) (e : (Id Tm t (intro succI (one x)))) -> (P (yes x)))) -> (P (onSucc A t (x. (yes x)) no))))
+        (n1. (fn (h : (Pi (x : Tm) (e : (Id Tm (bound n1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (c1. (fn (h : (Pi (x : Tm) (e : (Id Tm (const c1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (r1. (fn (h : (Pi (x : Tm) (e : (Id Tm (sort r1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (n1. (fn (h : (Pi (x : Tm) (e : (Id Tm (lit n1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (k1. a1. b1. (fn (h : (Pi (x : Tm) (e : (Id Tm (bind k1 a1 b1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (a1. t1. u1. (fn (h : (Pi (x : Tm) (e : (Id Tm (letIn a1 t1 u1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (f1. x1. (fn (h : (Pi (x : Tm) (e : (Id Tm (app f1 x1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (k1. ts1. (fn (h : (Pi (x : Tm) (e : (Id Tm (former k1 ts1) (intro succI (one x)))) -> (P (yes x)))) => z))
+        (c1. ts1. (fn (h : (Pi (x : Tm) (e : (Id Tm (intro c1 ts1) (intro succI (one x)))) -> (P (yes x)))) => (ite_cases A (v. (P v)) (eqString (introWord c1) (introWord succI)) (onTwo A (cons Tm nat ts1) (x. y. (yes y)) no) no (q. (is_two A (v. (P v)) (cons Tm nat ts1) (x. y. (yes y)) no (x. y. e. (h y (map_eq2 Intro (List Tm) Tm (v. vs. (intro v vs)) c1 succI ts1 (one y) (intro_by_word c1 succI q) (map_eq (List Tm) (List Tm) (vs. (rest vs)) (cons Tm nat ts1) (two x y) e)))) z)) (q. z))))
+        (k1. ts1. u1. (fn (h : (Pi (x : Tm) (e : (Id Tm (elim k1 ts1 u1) (intro succI (one x)))) -> (P (yes x)))) => z)) t)
+      (fn (x : Tm) (e : (Id Tm t (intro succI (one x)))) => (h x e))) ;
+
+Schema is_const (s : String) (t : Tm) (h : (Holds (isConst s t))) : (Id Tm t (const s))
+  := ((tm_cases (t. (Pi (h : (Holds (isConst s t))) -> (Id Tm t (const s))))
+        (n. (fn (h : (Holds false)) => (never (Id Tm (bound n) (const s)) h)))
+        (c. (fn (h : (Holds (eqString c s))) => (map_eq String Tm (z. (const z)) c s ((same_strings c s) h))))
+        (r. (fn (h : (Holds false)) => (never (Id Tm (sort r) (const s)) h)))
+        (n. (fn (h : (Holds false)) => (never (Id Tm (lit n) (const s)) h)))
+        (k. a. b. (fn (h : (Holds false)) => (never (Id Tm (bind k a b) (const s)) h)))
+        (a. t. u. (fn (h : (Holds false)) => (never (Id Tm (letIn a t u) (const s)) h)))
+        (f. x. (fn (h : (Holds false)) => (never (Id Tm (app f x) (const s)) h)))
+        (k. ts. (fn (h : (Holds false)) => (never (Id Tm (former k ts) (const s)) h)))
+        (c. ts. (fn (h : (Holds false)) => (never (Id Tm (intro c ts) (const s)) h)))
+        (k. ts. u. (fn (h : (Holds false)) => (never (Id Tm (elim k ts u) (const s)) h))) t) h) ;
+
+# the symbol at the head of a term with its arguments
+Schema is_symbol (A : type) (P(a : A) : type) (t : Tm) (ts : (List Tm)) (yes(c : String) (us : (List Tm)) : A) (no : A) (h(c : String) (us : (List Tm)) (e : (Id Tm (applyTo t ts) (applyTo (const c) us))) : (P (yes c us))) (z : (P no)) : (P (onSymbol A t ts (c. us. (yes c us)) no))
+  := ((tm_rec (t. (Pi (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo t us1) (applyTo (const c) us))) -> (P (yes c us)))) -> (P (onSymbol A t us1 (c. us. (yes c us)) no)))) (ts. Unit)
+        (n1. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (bound n1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (c1. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (const c1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => (h c1 us1 (refl (applyTo (const c1) us1)))))
+        (r1. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (sort r1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (n1. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (lit n1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (k1. a1. b1. i. j. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (bind k1 a1 b1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (a1. t1. u1. i. j. l. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (letIn a1 t1 u1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (f1. x1. i. j. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (app f1 x1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => (i (cons Tm x1 us1) h)))
+        (k1. ts1. i. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (former k1 ts1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (c1. ts1. i. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (intro c1 ts1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        (k1. ts1. u1. i. j. (fn (us1 : (List Tm)) (h : (Pi (c : String) (us : (List Tm)) (e : (Id Tm (applyTo (elim k1 ts1 u1) us1) (applyTo (const c) us))) -> (P (yes c us)))) => z))
+        star (t. ts. i. j. star) t) ts (fn (c : String) (us : (List Tm)) (e : (Id Tm (applyTo t ts) (applyTo (const c) us))) => (h c us e))) ;
+
+# ==== the test of equality ====
+
+Schema same_sort (r s : Sort) : (Pi (h : (Holds (eqSort r s))) -> (Id Sort r s))
+  := (sort_rec (r. (Pi (h : (Holds (eqSort r s))) -> (Id Sort r s)))
+       ((sort_rec (s. (Pi (h : (Holds (eqSort prop s))) -> (Id Sort prop s)))
+         ((fn (h : (Holds (eqSort prop prop))) => (refl prop)))
+         (n. (fn (h : (Holds (eqSort prop (large n)))) => (never (Id Sort prop (large n)) h)))
+         (n. (fn (h : (Holds (eqSort prop (small n)))) => (never (Id Sort prop (small n)) h))) s))
+       (m. (sort_rec (s. (Pi (h : (Holds (eqSort (large m) s))) -> (Id Sort (large m) s)))
+         ((fn (h : (Holds (eqSort (large m) prop))) => (never (Id Sort (large m) prop) h)))
+         (n. (fn (h : (Holds (eqSort (large m) (large n)))) => (map_eq Nat Sort (z. (large z)) m n ((same_numbers m) n h))))
+         (n. (fn (h : (Holds (eqSort (large m) (small n)))) => (never (Id Sort (large m) (small n)) h))) s))
+       (m. (sort_rec (s. (Pi (h : (Holds (eqSort (small m) s))) -> (Id Sort (small m) s)))
+         ((fn (h : (Holds (eqSort (small m) prop))) => (never (Id Sort (small m) prop) h)))
+         (n. (fn (h : (Holds (eqSort (small m) (large n)))) => (never (Id Sort (small m) (large n)) h)))
+         (n. (fn (h : (Holds (eqSort (small m) (small n)))) => (map_eq Nat Sort (z. (small z)) m n ((same_numbers m) n h)))) s)) r) ;
+
+Schema same_tm (p : Tm) : (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))
+  := (tm_rec (p. (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))) (ps. (Pi (qs : (List Tm)) (h : (Holds (eqTms ps qs))) -> (Id (List Tm) ps qs)))
+       (n1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (bound n1) q))) -> (Id Tm (bound n1) q)))
+         (n2. (fn (h : (Holds (eqNat n1 n2))) => (map_eq Nat Tm (y. (bound y)) n1 n2 ((same_numbers n1) n2 h))))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (elim k2 ts2 u2)) h))) q)))
+       (c1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (const c1) q))) -> (Id Tm (const c1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (bound n2)) h)))
+         (c2. (fn (h : (Holds (eqString c1 c2))) => (map_eq String Tm (y. (const y)) c1 c2 ((same_strings c1 c2) h))))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (const c1) (elim k2 ts2 u2)) h))) q)))
+       (r1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (sort r1) q))) -> (Id Tm (sort r1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (const c2)) h)))
+         (r2. (fn (h : (Holds (eqSort r1 r2))) => (map_eq Sort Tm (y. (sort y)) r1 r2 ((same_sort r1 r2) h))))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (sort r1) (elim k2 ts2 u2)) h))) q)))
+       (n1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (lit n1) q))) -> (Id Tm (lit n1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (sort r2)) h)))
+         (n2. (fn (h : (Holds (eqNat n1 n2))) => (map_eq Nat Tm (y. (lit y)) n1 n2 ((same_numbers n1) n2 h))))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (lit n1) (elim k2 ts2 u2)) h))) q)))
+       (k1. a1. b1. i. j. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (bind k1 a1 b1) q))) -> (Id Tm (bind k1 a1 b1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds (andb (eqString (binderWord k1) (binderWord k2)) (andb (sameTm a1 a2) (sameTm b1 b2))))) => (map_eq3 Binder Tm Tm Tm (y. z. v. (bind y z v)) k1 k2 a1 a2 b1 b2 (binder_by_word k1 k2 (and_left (eqString (binderWord k1) (binderWord k2)) (andb (sameTm a1 a2) (sameTm b1 b2)) h)) (i a2 (and_left (sameTm a1 a2) (sameTm b1 b2) (and_right (eqString (binderWord k1) (binderWord k2)) (andb (sameTm a1 a2) (sameTm b1 b2)) h))) (j b2 (and_right (sameTm a1 a2) (sameTm b1 b2) (and_right (eqString (binderWord k1) (binderWord k2)) (andb (sameTm a1 a2) (sameTm b1 b2)) h))))))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 a1 b1) (elim k2 ts2 u2)) h))) q)))
+       (a1. t1. u1. i. j. l. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (letIn a1 t1 u1) q))) -> (Id Tm (letIn a1 t1 u1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds (andb (sameTm a1 a2) (andb (sameTm t1 t2) (sameTm u1 u2))))) => (map_eq3 Tm Tm Tm Tm (y. z. v. (letIn y z v)) a1 a2 t1 t2 u1 u2 (i a2 (and_left (sameTm a1 a2) (andb (sameTm t1 t2) (sameTm u1 u2)) h)) (j t2 (and_left (sameTm t1 t2) (sameTm u1 u2) (and_right (sameTm a1 a2) (andb (sameTm t1 t2) (sameTm u1 u2)) h))) (l u2 (and_right (sameTm t1 t2) (sameTm u1 u2) (and_right (sameTm a1 a2) (andb (sameTm t1 t2) (sameTm u1 u2)) h))))))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (letIn a1 t1 u1) (elim k2 ts2 u2)) h))) q)))
+       (f1. x1. i. j. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (app f1 x1) q))) -> (Id Tm (app f1 x1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds (andb (sameTm f1 f2) (sameTm x1 x2)))) => (map_eq2 Tm Tm Tm (y. z. (app y z)) f1 f2 x1 x2 (i f2 (and_left (sameTm f1 f2) (sameTm x1 x2) h)) (j x2 (and_right (sameTm f1 f2) (sameTm x1 x2) h)))))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (app f1 x1) (elim k2 ts2 u2)) h))) q)))
+       (k1. ts1. i. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (former k1 ts1) q))) -> (Id Tm (former k1 ts1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds (andb (eqString (formerWord k1) (formerWord k2)) (eqTms ts1 ts2)))) => (map_eq2 Former (List Tm) Tm (y. z. (former y z)) k1 k2 ts1 ts2 (former_by_word k1 k2 (and_left (eqString (formerWord k1) (formerWord k2)) (eqTms ts1 ts2) h)) (i ts2 (and_right (eqString (formerWord k1) (formerWord k2)) (eqTms ts1 ts2) h)))))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (former k1 ts1) (elim k2 ts2 u2)) h))) q)))
+       (c1. ts1. i. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (intro c1 ts1) q))) -> (Id Tm (intro c1 ts1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds (andb (eqString (introWord c1) (introWord c2)) (eqTms ts1 ts2)))) => (map_eq2 Intro (List Tm) Tm (y. z. (intro y z)) c1 c2 ts1 ts2 (intro_by_word c1 c2 (and_left (eqString (introWord c1) (introWord c2)) (eqTms ts1 ts2) h)) (i ts2 (and_right (eqString (introWord c1) (introWord c2)) (eqTms ts1 ts2) h)))))
+         (k2. ts2. u2. (fn (h : (Holds false)) => (never (Id Tm (intro c1 ts1) (elim k2 ts2 u2)) h))) q)))
+       (k1. ts1. u1. i. j. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (elim k1 ts1 u1) q))) -> (Id Tm (elim k1 ts1 u1) q)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (bound n2)) h)))
+         (c2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (const c2)) h)))
+         (r2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (sort r2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (lit n2)) h)))
+         (k2. a2. b2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (bind k2 a2 b2)) h)))
+         (a2. t2. u2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (letIn a2 t2 u2)) h)))
+         (f2. x2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (app f2 x2)) h)))
+         (k2. ts2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (former k2 ts2)) h)))
+         (c2. ts2. (fn (h : (Holds false)) => (never (Id Tm (elim k1 ts1 u1) (intro c2 ts2)) h)))
+         (k2. ts2. u2. (fn (h : (Holds (andb (eqString (recursorWord k1) (recursorWord k2)) (andb (eqTms ts1 ts2) (sameTm u1 u2))))) => (map_eq3 Recursor (List Tm) Tm Tm (y. z. v. (elim y z v)) k1 k2 ts1 ts2 u1 u2 (recursor_by_word k1 k2 (and_left (eqString (recursorWord k1) (recursorWord k2)) (andb (eqTms ts1 ts2) (sameTm u1 u2)) h)) (i ts2 (and_left (eqTms ts1 ts2) (sameTm u1 u2) (and_right (eqString (recursorWord k1) (recursorWord k2)) (andb (eqTms ts1 ts2) (sameTm u1 u2)) h))) (j u2 (and_right (eqTms ts1 ts2) (sameTm u1 u2) (and_right (eqString (recursorWord k1) (recursorWord k2)) (andb (eqTms ts1 ts2) (sameTm u1 u2)) h)))))) q)))
+       (fn (q : (List Tm)) => (list_rec Tm (q. (Pi (h : (Holds (eqTms (nil Tm) q))) -> (Id (List Tm) (nil Tm) q)))
+           (fn (h : (Holds true)) => (refl (nil Tm)))
+           (t. ts. i. (fn (h : (Holds false)) => (never (Id (List Tm) (nil Tm) (cons Tm t ts)) h))) q))
+       (a1. a2. i1. i2. (fn (q : (List Tm)) => (list_rec Tm (q. (Pi (h : (Holds (eqTms (cons Tm a1 a2) q))) -> (Id (List Tm) (cons Tm a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id (List Tm) (cons Tm a1 a2) (nil Tm)) h))
+           (b1. b2. i. (fn (h : (Holds (andb (sameTm a1 b1) (eqTms a2 b2)))) =>
+             (map_eq2 Tm (List Tm) (List Tm) (y. z. (cons Tm y z)) a1 b1 a2 b2 (i1 b1 (and_left (sameTm a1 b1) (eqTms a2 b2) h)) (i2 b2 (and_right (sameTm a1 b1) (eqTms a2 b2) h))))) q))) p) ;
+
+Schema is_id (A : type) (P(a : A) : type) (t : Tm) (yes(a : Tm) (x : Tm) (y : Tm) : A) (no : A) (h(a : Tm) (x : Tm) (y : Tm) (e : (Id Tm t (idOf a x y))) : (P (yes a x y))) (z : (P no)) : (P (onId A t (a. x. y. (yes a x y)) no))
+  := ((tm_cases (t. (Pi (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm t (idOf a x y))) -> (P (yes a x y)))) -> (P (onId A t (a. x. y. (yes a x y)) no))))
+        (n1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (bound n1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (c1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (const c1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (r1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (sort r1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (n1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (lit n1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (k1. a1. b1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (bind k1 a1 b1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (a1. t1. u1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (letIn a1 t1 u1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (f1. x1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (app f1 x1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (k1. ts1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (former k1 ts1) (idOf a x y))) -> (P (yes a x y)))) => (ite_cases A (v. (P v)) (eqString (formerWord k1) (formerWord idF)) (given3 A ts1 (a. x. y. (yes a x y)) no) no (q. (is_given3 A (v. (P v)) ts1 (a. x. y. (yes a x y)) no (a. x. y. e. (h a x y (map_eq2 Former (List Tm) Tm (v. vs. (former v vs)) k1 idF ts1 (three a x y) (former_by_word k1 idF q) e))) z)) (q. z))))
+        (c1. ts1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (intro c1 ts1) (idOf a x y))) -> (P (yes a x y)))) => z))
+        (k1. ts1. u1. (fn (h : (Pi (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm (elim k1 ts1 u1) (idOf a x y))) -> (P (yes a x y)))) => z)) t)
+      (fn (a : Tm) (x : Tm) (y : Tm) (e : (Id Tm t (idOf a x y))) => (h a x y e))) ;
+
+Schema is_bound (s : Nat) (t : Tm) (h : (Holds (isBound s t))) : (Id Tm t (bound s))
+  := ((tm_cases (t. (Pi (h : (Holds (isBound s t))) -> (Id Tm t (bound s))))
+        (n. (fn (h : (Holds (eqNat n s))) => (map_eq Nat Tm (z. (bound z)) n s ((same_numbers n) s h))))
+        (c. (fn (h : (Holds false)) => (never (Id Tm (const c) (bound s)) h)))
+        (r. (fn (h : (Holds false)) => (never (Id Tm (sort r) (bound s)) h)))
+        (n. (fn (h : (Holds false)) => (never (Id Tm (lit n) (bound s)) h)))
+        (k. a. b. (fn (h : (Holds false)) => (never (Id Tm (bind k a b) (bound s)) h)))
+        (a. t. u. (fn (h : (Holds false)) => (never (Id Tm (letIn a t u) (bound s)) h)))
+        (f. x. (fn (h : (Holds false)) => (never (Id Tm (app f x) (bound s)) h)))
+        (k. ts. (fn (h : (Holds false)) => (never (Id Tm (former k ts) (bound s)) h)))
+        (c. ts. (fn (h : (Holds false)) => (never (Id Tm (intro c ts) (bound s)) h)))
+        (k. ts. u. (fn (h : (Holds false)) => (never (Id Tm (elim k ts u) (bound s)) h))) t) h) ;
+
+# ==== substitution ====
+
+Schema not_less (n : Nat) : (Pi (k : Nat) (h : (Fails (lt n k))) -> (Fails (lt (succ n) k)))
+  := (nat_rec (n. (Pi (k : Nat) (h : (Fails (lt n k))) -> (Fails (lt (succ n) k))))
+       (fn (k : Nat) => (nat_rec (k. (Pi (h : (Fails (lt 0 k))) -> (Fails (lt (succ 0) k))))
+         (fn (h : (Fails false)) => (refl false)) (k. i. (fn (h : (Fails true)) => (never (Fails (lt (succ 0) (succ k))) (sym Bool true false h)))) k))
+       (n. i. (fn (k : Nat) => (nat_rec (k. (Pi (h : (Fails (lt (succ n) k))) -> (Fails (lt (succ (succ n)) k))))
+         (fn (h : (Fails false)) => (refl false)) (k. j. (fn (h : (Fails (lt n k))) => (i k h))) k))) n) ;
+
+Schema not_next (n : Nat) : (Pi (k : Nat) (h : (Fails (lt n k))) -> (Fails (eqNat (succ n) k)))
+  := (nat_rec (n. (Pi (k : Nat) (h : (Fails (lt n k))) -> (Fails (eqNat (succ n) k))))
+       (fn (k : Nat) => (nat_rec (k. (Pi (h : (Fails (lt 0 k))) -> (Fails (eqNat (succ 0) k))))
+         (fn (h : (Fails false)) => (refl false)) (k. i. (fn (h : (Fails true)) => (never (Fails (eqNat (succ 0) (succ k))) (sym Bool true false h)))) k))
+       (n. i. (fn (k : Nat) => (nat_rec (k. (Pi (h : (Fails (lt (succ n) k))) -> (Fails (eqNat (succ (succ n)) k))))
+         (fn (h : (Fails false)) => (refl false)) (k. j. (fn (h : (Fails (lt n k))) => (i k h))) k))) n) ;
+
+# a term under one more binder, which is put away again, stays as it was; k: the number of the binders on the way
+Schema put_back_var (v : Tm) (n k : Nat) : (Id Tm (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k (bound n))) (bound n))
+  := (ite_cases Tm (x. (Id Tm (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k x) (bound n))) (lt n k) (bound n) (bound (succ n))
+       (q. (ite_true Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))) q))
+       (q. (trans Tm (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (bound (succ n))) (ite Tm (eqNat (succ n) k) (shift k v) (bound n)) (bound n)
+         (ite_false Tm (lt (succ n) k) (bound (succ n)) (ite Tm (eqNat (succ n) k) (shift k v) (bound n)) ((not_less n) k q))
+         (ite_false Tm (eqNat (succ n) k) (shift k v) (bound n) ((not_next n) k q))))) ;
+
+Schema put_back (v : Tm) (t : Tm) : (Pi (k : Nat) -> (Id Tm (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k t)) t))
+  := (tm_rec (t. (Pi (k : Nat) -> (Id Tm (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k t)) t))) (ts. (Pi (k : Nat) -> (Id (List Tm) (mapBounds (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBounds (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k ts)) ts)))
+       (n1. (fn (k : Nat) => (put_back_var v n1 k)))
+       (c1. (fn (k : Nat) => (refl (const c1))))
+       (r1. (fn (k : Nat) => (refl (sort r1))))
+       (n1. (fn (k : Nat) => (refl (lit n1))))
+       (k1. a1. b1. i. j. (fn (k : Nat) => (map_eq2 Tm Tm Tm (x. y. (bind k1 x y)) (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k a1)) a1 (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) (succ k) (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) (succ k) b1)) b1 (i k) (j (succ k)))))
+       (a1. t1. u1. i. j. l. (fn (k : Nat) => (map_eq3 Tm Tm Tm Tm (x. y. z. (letIn x y z)) (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k a1)) a1 (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k t1)) t1 (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) (succ k) (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) (succ k) u1)) u1 (i k) (j k) (l (succ k)))))
+       (f1. x1. i. j. (fn (k : Nat) => (map_eq2 Tm Tm Tm (x. y. (app x y)) (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k f1)) f1 (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k x1)) x1 (i k) (j k))))
+       (k1. ts1. i. (fn (k : Nat) => (map_eq (List Tm) Tm (x. (former k1 x)) (mapBounds (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBounds (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k ts1)) ts1 (i k))))
+       (c1. ts1. i. (fn (k : Nat) => (map_eq (List Tm) Tm (x. (intro c1 x)) (mapBounds (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBounds (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k ts1)) ts1 (i k))))
+       (k1. ts1. u1. i. j. (fn (k : Nat) => (map_eq2 (List Tm) Tm Tm (x. y. (elim k1 x y)) (mapBounds (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBounds (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k ts1)) ts1 (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k u1)) u1 (i k) (j k))))
+       (fn (k : Nat) => (refl (nil Tm)))
+       (t. ts. i. j. (fn (k : Nat) => (map_eq2 Tm (List Tm) (List Tm) (x. y. (cons Tm x y)) (mapBound (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBound (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k t)) t (mapBounds (k. n. (ite Tm (lt n k) (bound n) (ite Tm (eqNat n k) (shift k v) (bound (minus n 1))))) k (mapBounds (k. n. (ite Tm (lt n k) (bound n) (bound (plus 1 n)))) k ts)) ts (i k) (j k)))) t) ;
+
+Schema put_shift (v : Tm) (t : Tm) : (Id Tm (put v (shift 1 t)) t) := ((put_back v t) 0) ;
+
+End ;
