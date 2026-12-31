@@ -39,6 +39,7 @@ ROLES = {
     # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)
     "nbgt/nbgt_pedestal.ML": ("pedestal", "NBGT pedestal: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
+    "nbgt/nbgt_reader.ML": ("library", "NBGT reader of theorems.nbgt, proofs in natural deduction as text"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
     "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
