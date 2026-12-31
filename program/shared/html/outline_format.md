@@ -24,8 +24,10 @@ Layout:
   and rules use; the axioms; the rules; then the subjects by size, each one beginning with its own definitions;
 - the rules of a type are one row of the kind TypeDeclaration, below its name, each with a name such as `Sum.intro.1` (decision
   `systems/type-declarations`; ZFCT, MKTD1B, MKTD2, MKTD3, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE,
-  Metamath). In MKTD3 the line `type NAME;` of a `.mktd3` file places it. The other systems have rules without types: the records
-  "Inference rules" of the generator (NBGT, BASE), or the rows of
+  Metamath). In MKTD3 the line `type NAME;` of a `.mktd3` file places it. In MKTDS the rules of a connective or quantifier stand in the
+  same way under the form of its symbol, with their own names, such as `impI`; the rules that belong to none are the section "Other
+  inference rules" after the definitions. The other systems have rules without types: the records "Inference rules" of the generator
+  (NBGT, BASE), or the rows of
   `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, at the place `[pedestal]`; `pedestal_rules` in `mktd1_outline.ML`, with links and comments from
   `tools/constructor_notation.py`);
 - after the rules, and in MKTD1A at the beginning, come type declarations and constants. In MKTD1A the intervening "Variables and parameters"
