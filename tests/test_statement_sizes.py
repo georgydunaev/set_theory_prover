@@ -22,6 +22,11 @@ class StatementSizes(unittest.TestCase):
         text = "# comment\n\n# = Heading\n\nThm Schema thm_a (x : X)   # proof\n  a =\n    b\nDef d\n  c\n"
         self.assertEqual([(k, n, sizes.size(s)) for k, n, s in sizes.outline_statements(text)], [("Thm", "thm_a", 3), ("Def", "d", 1)])
 
+    def test_a_rule_below_its_type_or_connective_is_an_entry(self):
+        text = "TypeDeclaration Sum\n  Sum.intro.1  a b\nSymb   implication\n  P \u27f6 Q\n  # comment\n  impI   P\n  iffE2  P Q\n"
+        self.assertEqual([(k, n, sizes.size(s)) for k, n, s in sizes.outline_statements(text)],
+                         [("TypeDeclaration", "Sum", 0), ("Rule", "Sum.intro.1", 2), ("Symb", "implication", 3), ("Rule", "impI", 1), ("Rule", "iffE2", 2)])
+
     def test_a_large_statement_is_found_in_every_format(self):
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)

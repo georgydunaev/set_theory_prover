@@ -1,0 +1,12 @@
+theory MKTD3;
+# Global choice: (eps x. phi) is a set with the property phi, if there is one.
+use "nbg_regularity.mktd3";
+
+# Global Choice selects a set element from any non-empty class.
+theorem proofChoiceFromNonEmptyClass (A z : Class) (hzInA : z in A) : isSet((eps x. x in A)) /\ (eps x. x in A) in A =
+  choice(x. x in A) pack(z, hzInA, exists (x : Set). x in A);
+
+# Global Choice on singleton equality is the identical element
+# [WHY] eps chooses among sets: for a proper class a no set equals a, so isSet(a) is needed.
+theorem proofSingletonChoiceEq (a : Class) (hSetA : isSet(a)) : (eps x. x = a) = a =
+  snd(choice(x. x = a) pack(a, refl(a), exists (x : Set). x = a));
