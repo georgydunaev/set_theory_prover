@@ -46,13 +46,13 @@ isImplication | c is the code of an implication: c = code_imp(a, b) for some set
 isTruthClass | t is the class of formulas that are true when the atoms in w are true: ⊥ is not in t, and implications follow the truth table | Example: the class of the formulas that a row of a truth table makes true | Counterexample: the class of all sets, since it contains ⊥
 hasApplicationTerms | d proves: if t is a proof of a ⟶ c and s a proof of a, then k(t, s) is a proof of c
 isChosenTerm | d proves for each formula a: y is a proof of a if e holds and t is one, or if e fails and s is one
-hasProofTerms | w and k have sets as values, each theorem a of d has a term t with "t is a proof of a" provable in d, and hasApplicationTerms(w, k, d)
-hasRefutationTerms | d proves: if t is no proof of a, then the term q(t, a) is a proof of "t is no proof of a"
+hasProofTerms | w and k have sets as values, each theorem a of d has a term t with "t is a proof of a" provable in d, and hasApplicationTerms(w, k, d) | Example: the map w that names every pair by ⊥ ⟶ ⊥, with any k that has sets as values | Counterexample: the map w that names every pair by ⊥, if d is consistent
+hasRefutationTerms | d proves: if t is no proof of a, then the term q(t, a) is a proof of "t is no proof of a" | Example: the map w that names every pair by ⊥ ⟶ ⊥, with any q that has sets as values | Counterexample: the map w that names every pair by ⊥, if d is consistent
 hasChoiceTerms | the term h((r, b), (t, s)) acts in d as t if r is a proof of b, and as s if not, see isChosenTerm
 isGeneralisedIn | if d proves c, then d proves the universal formula ∀x. c, where x is the variable with the empty name | Example: peano_arithmetic | Counterexample: propositional_axioms, which prove ⊥ ⟶ ⊥, but not ∀x. (⊥ ⟶ ⊥)
-hasSelectorTerms | d is a theory with the operations on proof terms that an explicit selector needs: application k, refutation q and choice h
+hasSelectorTerms | d is a theory with the operations on proof terms that an explicit selector needs: application k, refutation q and choice h | Example: consistency_selector_example has a theory with such terms | Counterexample: the map w that names every pair by ⊥, if d is consistent
 isTermFromFalsity | d proves that the term t is a proof of the formula "⊥ ⟶ x is no proof of ⊥"
-provesOnlyProvable | for each term t and formula a, b(a) is a set and d proves: if t is a proof of a, then a is provable, that is, b(a)
+provesOnlyProvable | for each term t and formula a, b(a) is a set and d proves: if t is a proof of a, then a is provable, that is, b(a) | Example: a map w that names every pair ⟨t, a⟩ by ⊥ | Counterexample: w names every pair by ⊥ ⟶ ⊥, b(a) is always ⊥, and d is consistent
 consistency_selector | the term h((x, ⊥), (k(t, x), q(x, ⊥))), which chooses k(t, x) if x is a proof of ⊥, and q(x, ⊥) if not
 selected_consistency | the formula "consistency_selector(x, t, k, q, h) is a proof of: x is no proof of ⊥"
 extension_tower | the family of the theories d, d + f(0), d + f(0) + f(1), ...: all pairs ⟨n, a⟩ where a is in d or is f(k) for some k < n | Example: its theory at 0 is d, and its theory at 2 is d + f(0) + f(1)
@@ -83,7 +83,7 @@ addition_axioms | the class of all axioms s + 0 = s and s + S(t) = S(s + t) for 
 multiplication_axioms | the class of all axioms s · 0 = 0 and s · S(t) = s · t + s for terms s, t | Example: S(0) · 0 = 0
 isArithmeticClosed | r contains all the logical and arithmetical axiom classes of Peano arithmetic, and with each a in r also ∀y. a for each name y
 peano_arithmetic | the class of the axioms of Peano arithmetic, with all their generalisations ∀y. a: the least class r with isArithmeticClosed(r) | Example: ∀y. ¬(S(y) = 0) | Counterexample: ∀y. 0 + y = y, which is a theorem, but no axiom
-hasInstanceAxioms | for each n in i, the implication from ∀x. c to each instance e of c at n is an axiom in d
+hasInstanceAxioms | for each n in i, the implication from ∀x. c to each instance e of c at n is an axiom in d | Example: peano_arithmetic and the class closed_terms | Counterexample: propositional_axioms, if i is not empty: (∀x. ⊥) ⟶ ⊥ is none of them
 instance_selector | the function that takes k to the proof of f(k) by modus ponens from the axiom (∀x. c) ⟶ f(k) and the proof u of ∀x. c
 isClosedTermClosed | r contains the code of 0 and is closed under pa_succ, pa_plus and pa_times
 closed_terms | the class of the codes of the terms without variables: the least class r with isClosedTermClosed(r) | Example: S(0) + 0 | Counterexample: S(x) for a variable x
@@ -256,7 +256,7 @@ set_theory | the coded theory ZF with the numbers of PA: peano_arithmetic with c
 isSetProof | w codes a proof of c in set_theory: a pair of a proof u in PA and a conjunction k of coded_set_axioms, where u proves "k ⟶ c"
 isTreeQuotationClosed | the class r contains ⟨0, ∅⟩ and ⟨S(0), {∅}⟩, and with ⟨p, a⟩ and ⟨q, b⟩ the pair ⟨pa_pair(p, q), ⟨a, b⟩⟩
 tree_quotations | the class of pairs ⟨q, c⟩ where the closed term q names the tree c, built as c is, as the least class with isTreeQuotationClosed
-isDiagonal | w is a pair ⟨e, q⟩ where q is a quotation of c, and e is c with q put for the variable with the name ∅
+isDiagonal | w is a pair ⟨e, q⟩ where q is a quotation of c, and e is c with q put for the variable with the name ∅ | Example: for a formula c without free variables, e is c itself
 says_tree | the judgement "a is a tree", as a tree
 says_name | the judgement "a is a name", as a tree
 says_different | the judgement "a ≠ b", as a tree
@@ -299,7 +299,7 @@ tree_value | the value at c and s of the function that tree_step defines by recu
 tree_rows | the function tree_value as one class: its row at c, and then at s, is tree_value(c, s)
 tree_part | the code c with each part that is no tree, application or binder replaced by the constant code_const(∅); a tree stays as it is
 tree_arithmetic | the class of those axioms of PA that are trees
-isNumberOf | c is a closed term whose value is a number of the tree t: PA proves "c = k" for such a numeral k
+isNumberOf | c is a closed term whose value is a number of the tree t: PA proves "c = k" for such a numeral k | Example: S(0) + 0 is a number of the tree {∅} | Counterexample: 0 is no number of {∅}
 isChecked | p is less than n, and in the set that a and b name: "(p + 1) * b + 1" divides a, by proofs in PA | Example: for n = 1, p = 0 and b = 1, the number a = 2 | Counterexample: for the same n, p and b, the number a = 3
 code_checked | the code of the formula that says isChecked(p, n, a, b), with the variables '00'b, '10'b, '01'b for n, a, b
 hasNumerals | the environment s gives the variables '00'b, '10'b, '01'b the numerals n, a, b as values
@@ -603,8 +603,8 @@ code_listed_proof_at_numeral | the code of the formula "t is a proof in theory_l
 code_least_listed_proof | the code of the formula "t is the least number with code_listed_proof_at_numeral(s, r, t)"
 least_listed_consistency_proof | the code of the formula "t1 is the least proof of 'n is no proof of falsity' in theory_listed_by(p) at the numeral of n", for n = n1
 least_listed_proof_selector | the class of the pairs of numerals ⟨n, t⟩ such that PA proves least_listed_consistency_proof(p, n, t)
-theory_with_axiom | the coded theory d with the additional axiom a
-provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator
+theory_with_axiom | the coded theory d with the additional axiom a | Example: with the axiom ⊥ each theory proves every formula
+provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator | Example: for the axiom ⊥ every formula c is provable in this sense, since d proves ⊥ ⟶ c
 consistency_with | the code of the formula "PA with the axiom a is consistent": a ⟶ ⊥ is not provable in PA
 and_its_consistency | the code of the formula "a, and PA with the axiom a is consistent"
 consistency_step | the recursion step for iterated_consistency: ⊥ ⟶ ⊥ for c = 0, and and_its_consistency(value of t at j and s) for c = j + 1
