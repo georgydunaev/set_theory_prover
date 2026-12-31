@@ -93,29 +93,29 @@ let x - y := (rsub Ring x y) ;
 
 # The functional x -> M (x, 0) on V.
 # Example: M (x, y) = 2 x + 3 y for V = R: 2 x.
-abbrevTerm firstPart : SizeOn K V m := (fn (x : el V) => M (sumPair V V x 0_V)) ;
+abbrevTerm partOnFirst : SizeOn K V m := (fn (x : el V) => M (sumPair V V x 0_V)) ;
 # The functional x -> M (0, x) on V.
 # Example: M (x, y) = 2 x + 3 y for V = R: 3 x.
-abbrevTerm secondPart : SizeOn K V m := (fn (x : el V) => M (sumPair V V 0_V x)) ;
+abbrevTerm partOnSecond : SizeOn K V m := (fn (x : el V) => M (sumPair V V 0_V x)) ;
 
 Schema pair_same (z w : SumPairs V V) (e : fst z =_V fst w) (d : snd z =_V snd w) : M z = M w := eq_map (SumPairs V V) Scalar (z. M z) z w (sum_pair_eq V V z w e d) ;
 Schema zero_multiplied (c : Scalar) : m c 0_V =_V 0_V := group_hom_zero V V (x. m c x) (x. y. ((((fst (fst vl)) c) x) y)) ;
-Schema first_linear : IsLinearFunctional K V (c. x. m c x) (firstPart K V m vl q r s t M l C) :=
+Schema first_place_linear : IsLinearFunctional K V (c. x. m c x) (partOnFirst K V m vl q r s t M l C) :=
   (both (Forall (x y : el V) -> M (sumPair V V (gadd V x y) 0_V) = M (sumPair V V x 0_V) + M (sumPair V V y 0_V)) (Forall (c : Scalar) (x : el V) -> M (sumPair V V (m c x) 0_V) = c * M (sumPair V V x 0_V))
     (fn (x y : el V) => eq_trans Scalar (M (sumPair V V (x +_V y) 0_V)) (M (sumAdd V V (sumPair V V x 0_V) (sumPair V V y 0_V))) (M (sumPair V V x 0_V) + M (sumPair V V y 0_V))
       (pair_same K V m vl q r s t M l C (sumPair V V (x +_V y) 0_V) (sumAdd V V (sumPair V V x 0_V) (sumPair V V y 0_V)) (refl (x +_V y)) (eq_sym (el V) (0_V +_V 0_V) 0_V (gzero_left V 0_V))) (((fst l) (sumPair V V x 0_V)) (sumPair V V y 0_V)))
     (fn (c : Scalar) (x : el V) => eq_trans Scalar (M (sumPair V V (m c x) 0_V)) (M (((pairMultiple K V m) c) (sumPair V V x 0_V))) (c * M (sumPair V V x 0_V))
       (pair_same K V m vl q r s t M l C (sumPair V V (m c x) 0_V) (((pairMultiple K V m) c) (sumPair V V x 0_V)) (refl (m c x)) (eq_sym (el V) (m c 0_V) 0_V (zero_multiplied K V m vl q r s t M l C c))) (((snd l) c) (sumPair V V x 0_V)))) ;
-Schema second_linear : IsLinearFunctional K V (c. x. m c x) (secondPart K V m vl q r s t M l C) :=
+Schema second_place_linear : IsLinearFunctional K V (c. x. m c x) (partOnSecond K V m vl q r s t M l C) :=
   (both (Forall (x y : el V) -> M (sumPair V V 0_V (gadd V x y)) = M (sumPair V V 0_V x) + M (sumPair V V 0_V y)) (Forall (c : Scalar) (x : el V) -> M (sumPair V V 0_V (m c x)) = c * M (sumPair V V 0_V x))
     (fn (x y : el V) => eq_trans Scalar (M (sumPair V V 0_V (x +_V y))) (M (sumAdd V V (sumPair V V 0_V x) (sumPair V V 0_V y))) (M (sumPair V V 0_V x) + M (sumPair V V 0_V y))
       (pair_same K V m vl q r s t M l C (sumPair V V 0_V (x +_V y)) (sumAdd V V (sumPair V V 0_V x) (sumPair V V 0_V y)) (eq_sym (el V) (0_V +_V 0_V) 0_V (gzero_left V 0_V)) (refl (x +_V y))) (((fst l) (sumPair V V 0_V x)) (sumPair V V 0_V y)))
     (fn (c : Scalar) (x : el V) => eq_trans Scalar (M (sumPair V V 0_V (m c x))) (M (((pairMultiple K V m) c) (sumPair V V 0_V x))) (c * M (sumPair V V 0_V x))
       (pair_same K V m vl q r s t M l C (sumPair V V 0_V (m c x)) (((pairMultiple K V m) c) (sumPair V V 0_V x)) (eq_sym (el V) (m c 0_V) 0_V (zero_multiplied K V m vl q r s t M l C c)) (refl (m c x))) (((snd l) c) (sumPair V V 0_V x)))) ;
-Schema first_below (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (x : el V) : |(firstPart K V m vl q r s t M l C) x| <= C * q x :=
+Schema first_below (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (x : el V) : |(partOnFirst K V m vl q r s t M l C) x| <= C * q x :=
   (fle_eq K (|M (sumPair V V x 0_V)|) (|M (sumPair V V x 0_V)|) (C * (q x + r 0_V)) (C * q x) (refl (|M (sumPair V V x 0_V)|))
     (calc C * (q x + r 0_V) = C * (q x + 0) by seminorm_zero K V m vl r t = C * q x by algebra) (b (sumPair V V x 0_V))) ;
-Schema second_below (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (x : el V) : |(secondPart K V m vl q r s t M l C) x| <= C * r x :=
+Schema second_below (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (x : el V) : |(partOnSecond K V m vl q r s t M l C) x| <= C * r x :=
   (fle_eq K (|M (sumPair V V 0_V x)|) (|M (sumPair V V 0_V x)|) (C * (q 0_V + r x)) (C * r x) (refl (|M (sumPair V V 0_V x)|))
     (calc C * (q 0_V + r x) = C * (0 + r x) by seminorm_zero K V m vl q s = C * r x by algebra) (b (sumPair V V 0_V x))) ;
 Schema parts_sum (x : el V) : M (sumPair V V x x) = M (sumPair V V x 0_V) + M (sumPair V V 0_V x) :=
@@ -151,11 +151,11 @@ Schema below_on_diagonal (L q r : SizeOn K V m) (C : Scalar) (b : (Forall (x : e
 
 Schema split_from_pairs (L q r : SizeOn K V m) (s : IsSeminorm K V m q) (t : IsSeminorm K V m r) (C : Scalar) (M : SizeOn K (pairsOf K V m) (pairMultiple K V m)) (l : IsLinearFunctional K (pairsOf K V m) (c. z. ((pairMultiple K V m) c) z) M)
     (b : (Forall (z : SumPairs V V) -> |M z| <= C * (q (fst z) + r (snd z)))) (e : (Forall (x : el V) -> L x = M (sumPair V V x x))) : IsSplit K V m vl L q r C :=
-  (exists_intro (M. (Exists (N : SizeOn K V m) * Both (IsLinearBelow K V m vl M q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = M x + N x)))) (firstPart K V m vl q r s t M l C)
-    (exists_intro (N. Both (IsLinearBelow K V m vl (firstPart K V m vl q r s t M l C) q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = (firstPart K V m vl q r s t M l C) x + N x))) (secondPart K V m vl q r s t M l C)
-      (proof show (Both (IsLinearBelow K V m vl (firstPart K V m vl q r s t M l C) q C) (Both (IsLinearBelow K V m vl (secondPart K V m vl q r s t M l C) r C) (Forall (x : el V) -> L x = (firstPart K V m vl q r s t M l C) x + (secondPart K V m vl q r s t M l C) x)))
-       by (both (IsLinearFunctional K V (c. x. m c x) (firstPart K V m vl q r s t M l C)) (Forall (x : el V) -> |(firstPart K V m vl q r s t M l C) x| <= C * q x) (first_linear K V m vl q r s t M l C) (fn (x : el V) => first_below K V m vl q r s t M l C b x))
-       and (both (IsLinearFunctional K V (c. x. m c x) (secondPart K V m vl q r s t M l C)) (Forall (x : el V) -> |(secondPart K V m vl q r s t M l C) x| <= C * r x) (second_linear K V m vl q r s t M l C) (fn (x : el V) => second_below K V m vl q r s t M l C b x))
+  (exists_intro (M. (Exists (N : SizeOn K V m) * Both (IsLinearBelow K V m vl M q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = M x + N x)))) (partOnFirst K V m vl q r s t M l C)
+    (exists_intro (N. Both (IsLinearBelow K V m vl (partOnFirst K V m vl q r s t M l C) q C) (Both (IsLinearBelow K V m vl N r C) (Forall (x : el V) -> L x = (partOnFirst K V m vl q r s t M l C) x + N x))) (partOnSecond K V m vl q r s t M l C)
+      (proof show (Both (IsLinearBelow K V m vl (partOnFirst K V m vl q r s t M l C) q C) (Both (IsLinearBelow K V m vl (partOnSecond K V m vl q r s t M l C) r C) (Forall (x : el V) -> L x = (partOnFirst K V m vl q r s t M l C) x + (partOnSecond K V m vl q r s t M l C) x)))
+       by (both (IsLinearFunctional K V (c. x. m c x) (partOnFirst K V m vl q r s t M l C)) (Forall (x : el V) -> |(partOnFirst K V m vl q r s t M l C) x| <= C * q x) (first_place_linear K V m vl q r s t M l C) (fn (x : el V) => first_below K V m vl q r s t M l C b x))
+       and (both (IsLinearFunctional K V (c. x. m c x) (partOnSecond K V m vl q r s t M l C)) (Forall (x : el V) -> |(partOnSecond K V m vl q r s t M l C) x| <= C * r x) (second_place_linear K V m vl q r s t M l C) (fn (x : el V) => second_below K V m vl q r s t M l C b x))
        and (fn (x : el V) => eq_trans Scalar (L x) (M (sumPair V V x x)) (M (sumPair V V x 0_V) + M (sumPair V V 0_V x)) (e x) (parts_sum K V m vl q r s t M l C x)) qed))) ;
 
 Schema functional_splits (em : ExcludedMiddle) (complete : SupremumLaw K) (zorn : ZornLaw (GraphOn K (pairsOf K V m))) (uc : UniqueChoice (SumPairs V V) Scalar)

@@ -48,6 +48,7 @@ here may stand in a file beside the one given.
 | Theorem 4.1.8 (Sard), one variable | `texts/integration/refined_cover.obt`, `sard_on_line.obt`: functions of the class C^2 on an open set of numbers |
 | Theorem 4.1.8 (Sard), m < n | `sard_small_dimension.obt`, with `cubes.obt`, `high_tent.obt`, `product_tents.obt` in `texts/integration/`: C^1 maps from an open set of K^m to K^n have null images; `sard_between_manifolds.obt`: the same between manifolds |
 | Theorem 4.1.8 (Sard), functions on K^m | `flat_points.obt`, `sard_for_functions.obt`: smooth functions on an open set of K^m, for each m |
+| Theorem 4.1.8 (Sard), all m and n | `functionals_by_vectors.obt`, `critical_image.obt`, `sard_general.obt` (K^m to K^n), `sard_on_manifolds.obt` (between manifolds), with `texts/integration/null_slices.obt` |
 | Examples 1.1.11, 1.1.15, 1.2.3 (3) | `scalar_actions.obt`, `scalar_spaces.obt`, `projective_charts.obt`, `projective_frames.obt`, `projective_space.obt`, `complex_projective_space.obt`: one proof for a field F of scalars, with the real and the complex projective spaces as cases; the complex plane is given by its two parts, and the pairs over K satisfy its premises |
 | 3.1.6 | the formula is the definition of `curvatureAt` in `chart_curvature.obt` |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. On a manifold with several charts, with the compactness: `moving_ends.obt`, `frame_pieces.obt`, `frame_on_piece.obt`, `frames_on_manifold.obt`, `bonnet_myers_on_manifold.obt`; for a complete metric: `hopf_rinow_on_manifold.obt` |
@@ -63,17 +64,12 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December; older files may prove some without a number):
-1.1.9 (classification of 1-manifolds) and 4.1.8 (Sard) for m >= n > 0 (n = 1 is done).
+1.1.9 (classification of 1-manifolds).
 
-Plan for 4.1.8 (no thin boxes and no permutation of the coordinates of K^n are needed). Induction over m, for smooth maps f = (p, q) from an open set of K^m to K^n x K:
+How 4.1.8 was proved: a point is critical if a linear functional, which is the dot product with a vector a of length 1, kills all f'(x)(v). This is a closed condition, so the critical points in a
+closed ball have a closed image. Induction over n for f = (p, q) to K^n x K: for t outside of the critical values of q, the level q = t is locally the image of K^(m-1)
+(`IsZeroPatch`), so the slice of the critical values at t is null by induction, and a closed set with null slices is null.
 
-1. (Done: `flat_points.obt`, `sard_for_functions.obt`.) Functions q to K. `Flat k q x`: all derivatives of q of the orders 1 to k are 0 at x. If k >= m, the values at the flat points are a null set: q(y) - q(x) = O(|y - x|^(k+1)) and cubes.
-   If x is flat of order k and not of order k + 1, some derivative u of q is 0 at all flat points of order k and u'(x) is not 0; near x the zeros of u are the image of an open set of
-   K^(m-1) under a smooth map s (inverse function theorem), and the critical points become critical points of q o s. A countable basis turns "near x" into countably many sets (`null_if`,
-   `null_countable` in `sard_between_manifolds.obt`).
-2. Points with q'(x) = 0: their values lie in K^n x (critical values of q), a null set.
-3. Points with q'(x) not 0: new coordinates in which q is the last one; for each value t of q the critical values of p are a null set by induction, and a compact set with null slices is null.
-4. Between manifolds: `values_null` in `sard_between_manifolds.obt` does the same for the critical points, if the predicate "critical" is added.
 Slow conversions of `fst x` for x in a concrete product such as R x R: write a function of the pair as a named term
 (`squaredRadius`), let functions take the whole pair (`q x`, not `q (fst x)`), and use the type `PairOf K E F` for the variables.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
