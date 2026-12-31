@@ -27,7 +27,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | Check before the merge of pedestal or library changes: only the steps that read a changed file (`CHECKS_AND_RUNS.md`, "What runs again") | `bash tools/verify_pedestals.sh --changed` |
 | Every step of the standard gate | `bash tools/verify_pedestals.sh` |
 | Every step, also the slow tests: the scheduled full run does this; by hand it needs a reason, which is kept with the times of the run | `bash tools/verify_pedestals.sh --full --because "REASON"` |
-| Check the libraries of MKTD1A or MKTDS that have changed and those that use them (`LIBRARIES.md`) | `python3 tools/libraries.py check mktd1`, or `mktds` (`list`: who uses whom; `run mktd1 FILE.ML`: with all libraries loaded) |
+| Check the libraries of MKTD1A or MKTDS that have changed and those that use them (`LIBRARIES.md`) | `python3 tools/libraries.py check mktd1`, or `mktds` (`try mktds FILE`: only this library and what it uses, for work on a proof; `list`: who uses whom; `run mktd1 FILE.ML`: with all libraries loaded) |
 | Full MKTD1A load (every entry and proof) | `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |

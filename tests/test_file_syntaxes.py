@@ -138,6 +138,10 @@ class TestFiles(unittest.TestCase):
     def test_mktds(self):
         self.derives(grammar("mktds"), tracked("mktds"))
 
+    def test_mktds_definitions(self):
+        self.assertEqual(refusal(grammar("mktds"), 'theory MKTDS; use "mktds/library.mktds"; use "mktds/x.ML"; definition f(A, b) "" : {x | x in A /\\ x in b};'
+                                 'definition c "" : f(c, c); definition p(a) "" : forall x. x in a;'), "")
+
     def test_mktd3(self):
         proofs, terms, files = grammar("mktd3_proofs"), grammar("mktd3"), {}
         for path in tracked("mktd3"):
@@ -182,7 +186,8 @@ class TestFiles(unittest.TestCase):
                 ("mktd3_proofs", "theory MKTD3; theorem t : Top;"), ("mktd1", "theory MKTD1A; lemma l : Top proof qed;"),
                 ("mktd1", "theory MKTD1A; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
                 ("mktds", 'theory MKTDS; theorem t : Bot proof qed s;'), ("mktds", 'theory MKTDS; scheme s "" : P /\\ Q \\/ P proof qed s;'),
-                ("mktds", 'theory MKTDS; scheme s "" : P proof s = impI P s; qed s;'),
+                ("mktds", 'theory MKTDS; scheme s "" : P proof s = impI P s; qed s;'), ("mktds", 'theory MKTDS; definition f(A) : A = A;'),
+                ("mktds", 'theory MKTDS; definition f() "" : Bot;'), ("mktds", 'theory MKTDS; definition c "" : c; use "mktds/x.ML";'),
                 ("zfct", "theory ZFCT;"), ("nbgt", 'theory NBGT; section "a"; section "b"; section "c"; theorem t : Bot;'),
                 ("base", "theory BASE; theorem t : Bot;"), ("base", "theory BASE; theorem t : a = b = c by search;"), ("base", "theory BASE; axiom a : exists x in. Bot;"),
                 ("nbgt", "theory NBGT; theorem t : Bot by left;"), ("nbgt", "theory NBGT; theorem t : Bot proof fix x; qed;")):

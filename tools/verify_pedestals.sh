@@ -439,6 +439,7 @@ test_write_reports
   test_mktd1a_checker_correct
   test_unused_names
   test_libraries
+  test_mktds_theory_files
   test_theorem_lookup
   test_two_variants_and_bridge
   test_verified_theorems
