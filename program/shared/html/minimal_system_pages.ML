@@ -79,7 +79,7 @@ struct
             in line ("  " ^ column n) first :: List.map (line ("  " ^ column "")) more end
         | part (RemarkPart said) = [("  " ^ comment_html address said, "  " ^ comment_text said)]
     in List.concat (List.map part parts) end
-  (* The links of a proof that tools/view_obt.py coloured. There the address of an entry is "@" and its name, and that of a parameter of the
+  (* The links of a proof that tools/view_obt.py coloured, or mktds/site/mktds_source_page.ML. There the address of an entry is "@" and its name, and that of a parameter of the
      theorem "@parameter " and its name. address: of an entry, if it has a page; above: the html of the page above the proof, whose
      formulas declare the parameters (MarkedSigns). What has no place here stays without a link. *)
   fun theory_file_proof (address : string -> string option) above html =
@@ -254,7 +254,7 @@ struct
           fun part_field (RulePart (n, rule)) = (htSpanA [htAttr "id" n, htAttr "class" "rule-name"] (html_escape n), formula_cell rule)
             | part_field (EmptyPart (n, said)) = (htSpanA [htAttr "class" "rule-name"] (html_escape n), html_escape (String.concatWith " " said))
             | part_field (RemarkPart said) = ("", html_escape (MarkedSigns.plain said))
-          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html signs (address root) value))
+          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (theory_file_proof (address root) "" (MarkedSigns.field_html signs (address root) value)))
           (* [WHY] What the entry says stands before its number and class: a reader comes for it (Morty, 2026-12-30). *)
           val (statement, others) = List.partition (fn (label, _) => List.exists (fn l => l = label) statement_labels) (#fields rc)
           val above = List.map field
