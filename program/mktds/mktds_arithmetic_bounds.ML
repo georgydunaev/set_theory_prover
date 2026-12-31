@@ -5,6 +5,7 @@
    same way strictly_bounded_all(y, z, t, c) with y + S(z) = t is "for all y below t, c". *)
 use "mktds/mktds_arithmetic_equations.ML";
 use "mktds/mktds_metalemma_verifier.ML";
+use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticBounds =
 struct
   local
@@ -22,32 +23,7 @@ struct
     val names = A.names
   in
     (* ---- substitution in codes ---- *)
-    (* |- all x in the least class. p(x), where closed(k) is the formula "k is closed under the clauses". cases: for
-       each clause, from the facts about its variables; a fact about the least class comes with p *)
-    fun least_induction_of (closed, least) p cases =
-      let
-        val (x, x') = (fresh (), c)
-        val body = conj (mem (Var x) least) (p (Var x))
-        val whole = class x body
-        val goal = closed whole
-        val ys = body_variables goal
-        fun walk i g facts =
-          case g of
-            Node ("AllIn", [y], [k, g]) =>
-              let val h = assume (mem (Var y) k)
-                  val fact = if k = whole then let val th = impE (class_elim x body (Var y)) h in (andE1 th, SOME (andE2 th)) end else (h, NONE)
-              in allInI y k (walk i g (facts @ [fact])) end
-          | Node ("In", _, [u, _]) =>
-              let
-                val su = is_set (List.map (A.member_set o #1) facts) u
-                val own = A.in_least (u, least) su (fn (cs, lift) =>
-                  List.foldl (fn ((h, SOME _), c) => allInE c (lift h) | ((h, NONE), c) => allInE c h) (List.nth (cs, i)) facts)
-              in impEs (class_intro x body u) [su, andI2 own (List.nth (cases, i) facts)] end
-          | _ => raise MKTDS "least_induction"
-        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (conjuncts (definiens (unfold ys goal))))))
-        val h = assume (mem (Var x') least)
-      in allInI x' least (andE2 (impE (class_elim x body (Var x')) (A.least_in h closed_))) end
-    fun least_induction (closed_name, least) = least_induction_of (fn k => sy closed_name [k], least)
+    fun least_induction (closed_name, least) = A.least_induction c (fn k => sy closed_name [k], least)
     val code_induction = least_induction ("isCodeClosed", V.codes)
     (* th from the hypothesis s = t, and from its negation *)
     fun by_cases s t yes no = orE2 (by [] (disj (eq s t) (neg (eq s t)))) (yes (assume (eq s t))) (no (assume (neg (eq s t))))
@@ -95,40 +71,23 @@ struct
     (* a variable that is free neither in c nor in t is not free in c with t put for y *)
     val substitution_keeps_absence =
       let
-        val h = assume (sub_ ve vc vy vt)
-        val [se, sc, each] = parts 3 (open_def h)
-        val in_t = assume (not_free vz vt)
-        val spec = (V "@c", V "@e", imp (not_free vz (Var (V "@c"))) (not_free vz (Var (V "@e"))))
-        val whole = pairs_with (#1 spec) (#2 spec) (#3 spec)
-        fun into sets (c, e) th = impE (#1 (in_pairs sets spec (c, e))) th
-        fun out sets (c, e) = impE (#2 (in_pairs sets spec (c, e))) (assume (mem (pair c e) whole))
-        fun absent facts x c = #not_free (MKTDSSideConditions.prover facts) x c
-        val st = assume (set vt)
-        val (h1, h2, h3, h4) = (fresh (), fresh (), fresh (), fresh ())
-        val [a1, b1, a2, b2] = List.map Var [h1, h2, h3, h4]
-        val sets = sy_ :: sz_ :: st :: List.map (assume o set) [a1, b1, a2, b2]
-        val c1 = into sets (variable vy, vt) (impI (not_free vz (variable vy)) in_t)
-        val c2 = allSetI h1 (impI (not_free vy a1) (into sets (a1, a1) (impI (not_free vz a1) (assume (not_free vz a1)))))
-        val c3 =
-          let val (m1, m2) = (mem (pair a1 b1) whole, mem (pair a2 b2) whole)
-              val (u, v) = (code_app a1 a2, code_app b1 b2)
-              val both = V.part_of V.not_free_parts [vz] 1 V.built_app sets [a1, a2] (assume (not_free vz u))
-              val no = absent (sets @ [impE (out sets (a1, b1)) (andE1 both), impE (out sets (a2, b2)) (andE2 both)]) vz v
-          in close_def_with [h1, h2, h3, h4] (sy "isApplicationClosed" [whole])
-               (allSetIs [h1, h2, h3, h4] (impIs [m1, m2] (into sets (u, v) (impI (not_free vz u) no)))) end
-        val c4 =
-          let val m1 = mem (pair a2 b2) whole
-              val (u, v) = (code_bind a1 a2, code_bind a1 b2)
-              val cases = V.part_of V.not_free_parts [vz] 2 V.built_bind sets [a1, a2] (assume (not_free vz u))
-              val same = move (fn w => not_free vz (code_bind w b2)) (assume (eq vz a1)) (absent sets vz (code_bind vz b2))
-              val inside = impE (out sets (a2, b2)) (assume (not_free vz a2))
-              (* the prover needs that the names differ; the clause itself does not *)
-              val other = MKTDSSideConditions.closure (not_free vz v) 5 (fn (q, belongs) => impE (at_with sets [a1, b2] q) (belongs inside))
-          in close_def_with [h1, h3, h4] (sy "isBindingClosed" [whole, vy, vt])
-               (allSetIs [h1, h3, h4] (impIs [neg (eq a1 vy), not_free a1 vt, m1] (into sets (u, v) (impI (not_free vz u) (orE2 cases same other))))) end
-        val closed_ = close_def_with [h1] (sy "isSubstitutionClosed" [whole, vy, vt]) (andIs [c1, c2, c3, c4])
-        val th = impE (#2 (in_pairs [sc, se] spec (vc, ve))) (impE (allE whole each) closed_)
-      in allSetIs [y, z, t] (allIs [e, c] (impIs [concl in_t, concl h] th)) end
+        val (h, in_t) = (assume (sub_ ve vc vx vt), assume (not_free vz vt))
+        fun absent facts c = #not_free (MKTDSSideConditions.prover facts) vz c
+        fun if_absent c f = impI (not_free vz c) (f (assume (not_free vz c)))
+        fun on_app sets ((a, a', _, i1), (b, b', _, i2)) = if_absent (code_app a b) (fn no =>
+          let val both = V.part_of V.not_free_parts [vz] 1 V.built_app (sz_ :: sets) [a, b] no
+          in absent (sz_ :: sets @ [impE i1 (andE1 both), impE i2 (andE2 both)]) (code_app a' b') end)
+        fun on_bind sets (y, _, _) (a, a', _, i) = if_absent (code_bind y a) (fn no =>
+          let
+            val sets = sz_ :: sets
+            val bound = move (fn w => not_free vz (code_bind w a')) (assume (eq vz y)) (absent sets (code_bind vz a'))
+            (* the prover needs that the names differ; the clause itself does not *)
+            val inside = MKTDSSideConditions.closure (not_free vz (code_bind y a')) 5 (fn (q, belongs) =>
+              impE (at_with sets [y, a'] q) (belongs (impE i (assume (not_free vz a)))))
+          in orE2 (V.part_of V.not_free_parts [vz] 2 V.built_bind sets [y, a] no) bound inside end)
+        val th = MKTDSSubstitutionValues.substitution_induction (fn e => fn c => imp (not_free vz c) (not_free vz e))
+          (fn _ => if_absent (variable vx) (fn _ => in_t), fn _ => fn (a, _) => if_absent a (fn no => no), on_app, on_bind) h
+      in allSetIs [x, z, t] (allIs [e, c] (impIs [concl in_t, concl h] th)) end
 
     (* ---- bounded quantifiers ---- *)
     fun above_t s = A.forall vy (A.forall vz (oimp (equal (plus (variable vy) s) vt) vc))

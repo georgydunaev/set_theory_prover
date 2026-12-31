@@ -72,6 +72,9 @@ struct
     val () = define_term ("trees", [], least "isTreeClosed")
     fun step i u sets hs = A.in_least (u, trees) (is_set sets u) (fn (cs, lift) =>
       List.foldl (fn (h, c) => allInE c (lift h)) (List.nth (cs, i)) hs)
+    (* |- all x in trees. p(x); use_pair gets |- s in trees, |- p(s) and the same for t *)
+    fun tree_induction (x, p) use_zero use_one use_pair =
+      A.least_induction x (fn r => sy "isTreeClosed" [r], trees) p [E.case_0 use_zero, E.case_0 use_one, E.case_2 use_pair]
     (* [WHY] {{0}} is the pair (0, 0), and {{{0}}} is the pair ({0}, {0}), since a pair is a Kuratowski pair. So these signs of
        applications and binders are no trees of a new kind. *)
     fun doubled t = up_to ["singleton", "pair"] (eq (pair t t) (one (one t))) (refl (pair t t))
@@ -110,7 +113,7 @@ struct
     val () = define_form ("isTreeNumberClosed", ["r"], conjs [inr (pair zero p0), inr (pair sign_one (succ p0)), sy "isPairNumbered" [vr]])
     val () = define_term ("tree_numbers", [], least "isTreeNumberClosed")
 
-    val tree_induction = V.pair_induction ("isTreeNumberClosed", tree_numbers)
+    val number_induction = V.pair_induction ("isTreeNumberClosed", tree_numbers)
     fun clause i z sets vs ths = V.clause tree_numbers i z sets vs ths
     fun ends h = case A.element h of Node (_, _, [t, k]) => (t, k) | _ => raise MKTDS "ends"
     (* only trees have numbers, and these are numerals *)
@@ -120,7 +123,7 @@ struct
         val h = assume (has vx vn)
         fun pair_case (vs, _, [(_, SOME p1), (_, SOME p2), (hk, _), _]) = andI2 (tree [andE1 p1, andE1 p2] (pair (hd vs) (List.nth (vs, 1)))) hk
           | pair_case _ = raise MKTDS "pair_case"
-      in allSetIs [x, n] (impI (concl h) (tree_induction (x, n, both (vx, vn))
+      in allSetIs [x, n] (impI (concl h) (number_induction (x, n, both (vx, vn))
            [fn _ => andI2 (tree [] zero) E.zero_numeral, fn _ => andI2 (tree [] sign_one) (E.succ_numeral E.zero_numeral), pair_case] h)) end
     fun numbered h =      (* |- t in trees, |- k in numerals, for h: |- has t k *)
       let val (t, k) = ends h
@@ -132,7 +135,7 @@ struct
         fun claim t = ex_in k numerals (has t vk)
         val number_0 = clause 0 (pair zero p0) [] [] []
         val number_1 = clause 1 (pair sign_one (succ p0)) [] [] []
-        fun pair_case [(ha, p1), (hb, p2)] = members (p1, fn (hm, h1) => members (p2, fn (hn, h2) =>
+        fun pair_case ((ha, p1), (hb, p2)) = members (p1, fn (hm, h1) => members (p2, fn (hn, h2) =>
               let
                 val hs = [number_closed hm, number_closed hn]
                 val (s, t, i, j) = (A.element ha, A.element hb, A.element hm, A.element hn)
@@ -141,10 +144,8 @@ struct
                    exInI k (has (pair s t) vk) hk (clause 2 (pair (pair s t) (A.element hk)) (List.map A.member_set [ha, hb, hm, hn, hk])
                      [s, t, i, j, A.element hk] [h1, h2, hk, e])) end))
           | pair_case _ = raise MKTDS "pair_case"
-      in E.induction ("isTreeClosed", trees, x, claim)
-           [(0, fn _ => tree [] zero, fn _ => exInI k (has zero vk) E.zero_numeral number_0),
-            (0, fn _ => tree [] sign_one, fn _ => exInI k (has sign_one vk) (E.succ_numeral E.zero_numeral) number_1),
-            (2, fn hs => tree hs (pair (A.element (hd hs)) (A.element (List.last hs))), pair_case)] end
+      in tree_induction (x, claim) (exInI k (has zero vk) E.zero_numeral number_0)
+           (exInI k (has sign_one vk) (E.succ_numeral E.zero_numeral) number_1) pair_case end
 
     (* ---- different trees have different numbers ---- *)
     (* {0} is no pair *)
@@ -229,9 +230,9 @@ struct
                   in iffI (impI same_tree way1) (impI same_number way2) end
               end
             val h = assume (has vy vl)
-          in allSetIs [y, l] (impI (concl h) (tree_induction (y, l, says (s, n1) (vy, vl)) (List.map inner [0, 1, 2]) h)) end
+          in allSetIs [y, l] (impI (concl h) (number_induction (y, l, says (s, n1) (vy, vl)) (List.map inner [0, 1, 2]) h)) end
         val h = assume (has vx vk)
-        val th = tree_induction (x, k, whole (vx, vk)) (List.map outer [0, 1, 2]) h
+        val th = number_induction (x, k, whole (vx, vk)) (List.map outer [0, 1, 2]) h
       in allSetIs [x, k] (impI (concl h) th) end
 
     (* ---- the names of proofs: the relation m of isProofPredicate(p, m, d) ----

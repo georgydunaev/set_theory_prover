@@ -73,9 +73,7 @@ struct
                  gives_result p (pair zero t) (has_size t) (hw, recursion_at_pair both_ (h0, hs, ht) (hy1, andE1 c1) (hy2, andE1 c2) (hw, andE1 c), andE2 c)) end))
           val [leaf0, leaf1] = leaf_sizes
           fun fact (h, SOME k) = (h, k) | fact _ = wrong ()
-          val th = E.induction ("isTreeClosed", trees, u, claim)
-                [(0, fn _ => M.tree [] zero, fn _ => leaf leaf0 T.zero_leaf), (0, fn _ => M.tree [] (one zero), fn _ => leaf leaf1 T.one_leaf),
-                 (2, fn hs => M.tree hs (pair (element (hd hs)) (element (List.last hs))), fn ps => node (hd ps) (List.last ps))]
+          val th = M.tree_induction (u, claim) (leaf leaf0 T.zero_leaf) (leaf leaf1 T.one_leaf) (fn (left, right) => node left right)
         in exInI (V "k") (all_in u trees (gives_w (Var (V "k")) (pair zero vu) (has_size vu))) hp th end))
   end
 end;

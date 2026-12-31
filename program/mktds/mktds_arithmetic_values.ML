@@ -34,21 +34,8 @@ struct
            (fn (cs, lift) => impE (allInE (allInE (allInE (List.last cs) hx) hn) (lift hs)) differ) end
     (* |- all s in environments(y). p(s): next gets x in names, n in numerals, s in environments(y) with p(s), and not x = y *)
     fun environment_induction y p at0 next =
-      let
-        val (s', x', n') = (fresh (), fresh (), fresh ())
-        val body = conj (mem (Var s') (environments y)) (p (Var s'))
-        val whole = class s' body
-        val (hx, hn, hs) = (assume (mem (Var x') names), assume (mem (Var n') numerals), assume (mem (Var s') whole))
-        val differ = assume (neg (eq (Var x') y))
-        val both = impE (class_elim s' body (Var s')) hs
-        val (m, ih) = (andE1 both, andE2 both)
-        val new = longer y (hx, hn, m) differ
-        fun enter h th = impEs (class_intro s' body (A.element h)) [A.member_set h, andI2 h th]
-        val empty_ = E.given [] (allE y (allI (V "y") empty_environment))
-        val closed_ = close_def_with [x', n', s'] (sy "isEnvironmentClosed" [whole, y])
-          (andI2 (enter empty_ at0) (allInI x' names (allInI n' numerals (allInI s' whole (impI (concl differ) (enter new (next (hx, hn, m, ih, differ))))))))
-        val h = assume (mem vs (environments y))
-      in allInI s (environments y) (andE2 (impE (class_elim s' body vs) (A.least_in h closed_))) end
+      let fun longer_case [(hx, _), (hn, _), (hs, SOME ih), (differ, _)] = next (hx, hn, hs, ih, differ) | longer_case _ = raise MKTDS "environment_induction"
+      in A.least_induction s (fn r => sy "isEnvironmentClosed" [r, y], environments y) p [fn _ => at0, longer_case] end
 
     (* ---- closing a code by an environment ---- *)
     val closings = sy "closings" []

@@ -30,35 +30,16 @@ struct
     fun succ_closed h = step 1 (succ o hd) [h]
     fun plus_closed h1 h2 = step 2 (fn ts => plus (hd ts) (List.last ts)) [h1, h2]
     fun times_closed h1 h2 = step 3 (fn ts => times (hd ts) (List.last ts)) [h1, h2]
-    (* |- all x in the least class. p(x), from the cases of its clauses: zero, and functions of the theorems p for the parts *)
-    fun induction (closed_name, least, x, p) cases =
-      let
-        val (a, b) = (fresh (), fresh ())              (* new names, for an induction inside an induction *)
-        val (va, vb) = (Var a, Var b)
-        val whole = class x (conj (mem (Var x) least) (p (Var x)))
-        fun out th = impE (class_elim x (conj (mem (Var x) least) (p (Var x))) (A.element th)) th
-        fun enter h th = impEs (class_intro x (conj (mem (Var x) least) (p (Var x))) (A.element h)) [A.member_set h, andI2 h th]
-        val (ha, hb) = (assume (mem va whole), assume (mem vb whole))
-        fun parts_of h = let val th = out h in (andE1 th, andE2 th) end
-        fun prove_case (0, close, use) = enter (close []) (use [])
-          | prove_case (1, close, use) = let val (h, p) = parts_of ha in allInI a whole (enter (close [h]) (use [(h, p)])) end
-          | prove_case (_, close, use) =
-              let val ((h1, p1), (h2, p2)) = (parts_of ha, parts_of hb)
-              in allInI a whole (allInI b whole (enter (close [h1, h2]) (use [(h1, p1), (h2, p2)]))) end
-        val goal = sy closed_name [whole]
-        val names = if List.exists (fn (k, _, _) => k = 2) cases then [a, b] else [a]
-        val h = assume (mem (Var x) least)
-      in allInI x least (andE2 (out (A.least_in h (close_def_with names goal (andIs (List.map prove_case cases)))))) end
-    fun term_cases use_zero use_succ use_plus use_times =
-      [(0, fn _ => zero_closed, fn _ => use_zero), (1, succ_closed o hd, use_succ o hd),
-       (2, fn hs => plus_closed (hd hs) (List.last hs), fn ps => use_plus (hd ps, List.last ps)),
-       (2, fn hs => times_closed (hd hs) (List.last hs), fn ps => use_times (hd ps, List.last ps))]
+    (* inductions: a case gets, for each part of the term, |- u in the class and |- p(u) *)
+    fun case_0 th _ = th
+    fun case_1 f [(h, SOME p)] = f (h, p) | case_1 _ _ = raise MKTDS "case_1"
+    fun case_2 f [(h1, SOME p1), (h2, SOME p2)] = f ((h1, p1), (h2, p2)) | case_2 _ _ = raise MKTDS "case_2"
     fun closed_term_induction (x, p) use_zero use_succ use_plus use_times =
-      induction ("isClosedTermClosed", closed_terms, x, p) (term_cases use_zero use_succ use_plus use_times)
+      A.least_induction x (fn r => sy "isClosedTermClosed" [r], closed_terms) p [case_0 use_zero, case_1 use_succ, case_2 use_plus, case_2 use_times]
     val zero_numeral = A.in_least (A.pa_zero, numerals) (is_set [] A.pa_zero) (fn (cs, _) => hd cs)
     fun succ_numeral h = let val u = succ (A.element h) in A.in_least (u, numerals) (is_set [A.member_set h] u) (fn (cs, lift) => allInE (List.last cs) (lift h)) end
     fun numeral_induction (x, p) use_zero use_succ =
-      induction ("isNumeralClosed", numerals, x, p) [(0, fn _ => zero_numeral, fn _ => use_zero), (1, succ_numeral o hd, use_succ o hd)]
+      A.least_induction x (fn r => sy "isNumeralClosed" [r], numerals) p [case_0 use_zero, case_1 use_succ]
 
     (* closed terms are terms, and no variable is free in them *)
     val closed_terms_are_terms =
