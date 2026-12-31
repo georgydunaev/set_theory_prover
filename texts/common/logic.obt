@@ -15,7 +15,7 @@ abbrevFm Both := (And (h : A) * B) ;
 
 # The proof of A and B from a proof a of A and a proof b of B.
 # Example: from proofs of 0 <= 1 and of 1 <= 2, the proof of both together.
-abbrevPrf both (a : A) (b : B) : Both A B := pair (h. B) a b ;
+abbrevPrf both (a : A) (b : B) : Both A B := pair a b ;
 
 # The proof of A that a proof p of A and B contains.
 # Example: from "x < y and y < z", the proof of x < y.

@@ -42,7 +42,7 @@ def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: i
              TextIO.output (output, "VERDICT=" ^ String.toString (kind ^ "|" ^ block ^ "|" ^ part ^ "|" ^ getOpt (problem, "")) ^ "\\n")) verdicts;
            TextIO.output (output, "DONE=" ^ Int.toString number ^ "|" ^ Time.toString (Time.now () - !started) ^ "\\n");
            TextIO.flushOut output; started := Time.now ());
-        val _ = ObtFiles.checkEach report (List.map (fn (i, used, own) => (i, List.map text used, text own)) [{", ".join(jobs)}]);
+        val _ = ObtFiles.checkEach ObtFill.fill report (List.map (fn (i, used, own) => (i, List.map text used, text own)) [{", ".join(jobs)}]);
         """, timeout=timeout, heap=heap)
         with open(os.path.join(tmp, "verdicts"), encoding="utf-8") as f:
             lines = f.read().split("\n")[:-1]    # what stands after the last line end was not written completely

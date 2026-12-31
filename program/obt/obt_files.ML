@@ -50,17 +50,41 @@ struct
       end
     end
 
-  (* The verdicts on the file `text`, which uses the files that `After` stands for. *)
-  fun check ({ cited = names, theory, clash } : After, text : string) : Verdict list =
-    let val blocks = readAfter names text
-    in case clash of SOME m => raise ObtError m | NONE => #2 (checkFrom theory blocks) end
+  fun proved (TheoremBlock (n, _, _)) = SOME (n, "Theorem")
+    | proved (SchemaBlock (n, _, _, _)) = SOME (n, "Schema")
+    | proved (AbbrevBlock ("abbrevPrf", n, _, _, _)) = SOME (n, "abbrevPrf")
+    | proved _ = NONE
+
+  (* The verdicts on the file `text`, which uses the files that `After` stands for. `fill` gives a block with the arguments that its proof leaves
+     out: ObtFill.fill of obt_fill.ML. [WHY] It is no part of what is trusted, so checkFrom judges the block that it gives; a block with
+     another statement than that of the text, or an axiom in its place, would be a mistake that no check of a proof finds, so that is compared here.
+     It is an argument, because the programs that only read files, and need no proofs, do not load it. *)
+  fun check (fill : Theory -> Block -> Block) ({ cited = names, theory, clash } : After, text : string) : Verdict list =
+    let
+      fun one (block, (theory, verdicts)) =
+        let
+          val (theory', new) =
+            case (proved block, (fill theory block, NONE) handle ObtError m => (block, SOME m)) of
+                (SOME (n, part), (_, SOME m)) => (theory, [{ block = n, part = part, kind = "theorem", problem = SOME m }])
+              | (SOME (n, part), (block', NONE)) =>
+                  if proved block' = proved block andalso withoutProof block' = withoutProof block then checkFrom theory [block']
+                  else (theory, [{ block = n, part = part, kind = "theorem", problem = SOME "obt_fill.ML changed more than the proof" }])
+              | (NONE, (_, reason)) =>
+                  let
+                    val (theory', verdicts) = checkFrom theory [block]
+                    fun why { block, part, kind, problem } =
+                      { block = block, part = part, kind = kind, problem = if isSome problem andalso isSome reason then reason else problem }
+                  in (theory', List.map why verdicts) end
+        in (theory', List.revAppend (new, verdicts)) end
+      val blocks = readAfter names text
+    in case clash of SOME m => raise ObtError m | NONE => List.rev (#2 (List.foldl one (theory, []) blocks)) end
 
   (* Checks files, each given as (its number, the texts it uses, its text), the used texts in an order in which each stands
      after those it uses, and reports each at once.
      [WHY] checkFrom goes through the blocks from left to right, and a Theory is a value that nothing changes. So files
      whose lists of used texts begin alike share the theory of that beginning, and only then: a theory depends on the order
      of its rules. One such list is kept; neighbours should begin alike. *)
-  fun checkEach (report : int * Verdict list -> unit) (files : (int * string list * string) list) : unit =
+  fun checkEach fill (report : int * Verdict list -> unit) (files : (int * string list * string) list) : unit =
     let
       fun along (_, _, []) = []
         | along (before', (text, after) :: kept, used :: rest) =
@@ -71,7 +95,7 @@ struct
         let
           val kept' = along (nothing, kept, used)
           val after = case List.rev kept' of (_, last) :: _ => last | [] => nothing
-        in report (number, check (after, text)); kept' end
+        in report (number, check fill (after, text)); kept' end
         handle ObtError m => (report (number, [{ block = "file", part = "syntax", kind = "file", problem = SOME m }]); kept)
     in ignore (List.foldl one [] files) end
 end;

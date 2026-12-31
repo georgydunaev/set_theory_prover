@@ -145,6 +145,7 @@ class Prover:
 
     def close(self):
         self.process.stdin.close()
+        self.process.stdout.close()
         self.process.wait()
 
 
