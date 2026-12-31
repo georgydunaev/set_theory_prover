@@ -343,6 +343,10 @@ functional_analysis/growing_products | Lie's product formula for bounded operato
 functional_analysis/supremum_space | Spaces with the largest value as norm, the maximum principle and the Laplace operator
 functional_analysis/endpoint_space | The boundary value problem on [0, 1]
 functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
+functional_analysis/function_space | Sets of bounded functions as normed spaces
+functional_analysis/vanishing_functions | Continuous functions that are small far from 0
+functional_analysis/function_space_complete | Complete spaces of functions
+functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/orthonormal_sequences | Orthonormal sequences and adjoint pairs
