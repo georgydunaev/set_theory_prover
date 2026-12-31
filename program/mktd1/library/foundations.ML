@@ -141,6 +141,7 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/function_spaces.mktd1"
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/w_type_recursion.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/ordinal_powers.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/ordinal_limits.mktd1";
+val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/normal_sum.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/size_steps.ML";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_sums.mktd1";
 val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/cardinal_infinite_squares.mktd1";

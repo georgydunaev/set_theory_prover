@@ -261,10 +261,10 @@ if [ -n "${OUTLINES}" ] && { changed outlines "${SITE_NAME}" '*_outline*.html' '
   BUILT="${BUILT} outlines@${O_SHA}"
 fi
 # [WHY] (operator, 2026-12-20) the html download of an outline is one file named after the system
-# (outlines/MKTD3.html) that keeps its look offline. It takes a second and an unchanged file is no
-# change to commit, so it is built on every run, after mathematics/outline.html above.
+# (outlines/MKTD3.html) that keeps its look offline; a second one, FunctionalAnalysis-2.html, where one is above 2 MB.
+# All take half a minute (2026-12-31) and an unchanged file is no change to commit, so they are built on every run, after mathematics/outline.html above.
 status "RUNNING build outline HTML files (${SITE_NAME} ${O_SHA})"
-timeout 120 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
+timeout 600 python3 "${P}/set_theory_prover/tools/outline_standalone.py" "${SITE}" || FAILED="${FAILED} outlinehtml"
 # [WHY] The book reads some of the generated statements only, and no test, document or script. Everything else counts as
 # an input, so a new kind of source is not missed.
 BOOK_STATEMENTS="$(cd "${P}/foundations" && grep -ohE '\\pedestalstmt\{[a-z][^}]*\}' ./*.tex | sed -E 's/.*\{(.*)\}/generated\/latex\/\1.tex/' | sort -u)"

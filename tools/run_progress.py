@@ -32,7 +32,7 @@ try:
 except ImportError:    # the copy in the folder of a run; its worker sets OBELISK_WS
     WS = os.environ.get("OBELISK_WS", "/botworkspace")
 RUNS = os.path.join(WS, "testing", "runs")
-PHASES = ["sync", "export", "checks", "commit", "gate"]   # site run (publish first)
+PHASES = ["sync", "export", "checks", "commit", "gate", "links"]   # site run (publish first)
 PDF_PHASES = ["sync", "build", "commit"]                   # PDF lane (*-pdf runs)
 STEP_RE = re.compile(r"^(\d+[a-z0-9]*)\. (.*?)\s*(?:\b\d+s\s+)?(PASS|FAIL)\s*$")   # "  23s PASS" since 2026-12-05
 
@@ -240,11 +240,11 @@ def render(run):
         ref_ids = [s[0] for s in ref_steps]
         ref_title = {i: t for i, t, _ in reversed(ref_steps)}
         rst = json.loads(read(os.path.join(ref, "progress.json"), "{}") or "{}")
-        # the gate ended at the export (old order) or at the end of the run (publish first)
+        # the gate ended at the export (old order), or at the check of the links or the end of the run (publish first)
         last_seen = max(rst.get("seen", {}).values() or [0])
         ref_end = rst.get("phases", {}).get("export")
         if not ref_end or ref_end < last_seen:
-            ref_end = rst.get("end")
+            ref_end = rst.get("phases", {}).get("links") or rst.get("end")
         if rst and not rst.get("post_hoc"):
             ref_dur = durations(rst, ref_ids, ref_end)
             if sum(ref_dur.values()) < 60:
@@ -262,8 +262,8 @@ def render(run):
     phase_idx = {"waiting": -1, "done": len(phases)}
     phase_idx.update({p: i for i, p in enumerate(phases)})
     k = phase_idx[phase]
-    # overall: site run export 25 %, checks 3 %, commit 2 %, gate 70 %; PDF lane 5/85/10 %
-    weights = {"sync": 0, "export": 25, "checks": 3, "commit": 2, "gate": 70, "build": 85}
+    # overall: site run export 25 %, checks 3 %, commit 2 %, gate 65 %, links 5 %; PDF lane 5/85/10 %
+    weights = {"sync": 0, "export": 25, "checks": 3, "commit": 2, "gate": 65, "links": 5, "build": 85}
     if mode == "pdf":
         weights.update(sync=5, commit=10)
     overall = float(sum(weights[p] for p in phases[:max(k, 0)]))

@@ -1,8 +1,7 @@
-(* Normal functions, fixed points and the Veblen property.
-   As stated, no class is normal or has the Veblen property: the conditions speak about every ordinal class, also ON,
-   where a class has the value V. *)
+(* Normal functions, fixed points and the Veblen property. ON itself is no argument: see members_of_on.ML. *)
 use "mktd1/library/checked_twice.ML";
 use "mktd1/library/limit_ordinals.ML";
+use "mktd1/library/members_of_on.ML";
 
 val def_normal_ord_func_cert : PedestalDefinitions.def_cert =
   let
@@ -20,24 +19,24 @@ val def_normal_ord_func_cert : PedestalDefinitions.def_cert =
           val fm_closure =
             Fora (TyVariable_id (A, TClass))
               (EInject (HP (TpImpl (
-                EInject (HPOrd (EVar A)),
-                EInject (HPOrd (val_F (EVar A)))
+                ordinal_in_on (EVar A),
+                ordinal_in_on (val_F (EVar A))
               ))))
           val fm_mono =
             Fora (TyVariable_id (A, TClass))
               (Fora (TyVariable_id (B, TClass))
                 (EInject (HP (TpImpl (
                   EInject (HP (TpConj [
-                    EInject (HPOrd (EVar A)),
+                    ordinal_in_on (EVar A),
                     EInject (HP (TpConj [
-                      EInject (HPOrd (EVar B)),
+                      ordinal_in_on (EVar B),
                       EInject (HP (TpIn (EVar A, EVar B)))
                     ]))
                   ])),
                   EInject (HP (TpIn (val_F (EVar A), val_F (EVar B))))
                 )))))
           val fm_limit_X =
-            EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass (EVar X)))])))
+            limit_in_on (EVar X)
           val sup_F_X =
             EInject (CHUnion (EInject (CHImage (F, EVar X))))
           val fm_cont =
@@ -102,7 +101,7 @@ val def_veblen_fixed_point_prop_cert : PedestalDefinitions.def_cert =
       rhs = fn [F] => (fn [B, A] =>
         Fora (TyVariable_id (B, TClass))
           (EInject (HP (TpImpl (
-            EInject (HPOrd (EVar B)),
+            ordinal_in_on (EVar B),
             Exis (TyVariable_id (A, TClass))
               (EInject (HP (TpConj [
                 EInject (HP (TpSymbol (
