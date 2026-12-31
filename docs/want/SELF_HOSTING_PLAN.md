@@ -31,7 +31,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 
 6. CakeML, whose compiler is proved correct, as the target (#8523). Done: the type checker and the extractor, compiled by CakeML,
    check their own files and write themselves again, the same text. How, and what is still trusted:
-   `program/experiments/cakeml/cakeml.dev.md`. `./obelisk compile` still uses Poly/ML.
+   `program/experiments/cakeml/cakeml.dev.md`. `./obelisk compile FILE.obt -o PROGRAM --target cakeml` compiles any theory file that way; Poly/ML stays the default.
 7. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
 
    Separate: a termination checker as an external tool (#8524). A second checker in Rust is not needed (operator, 2026-12-30).

@@ -1,8 +1,14 @@
 # CakeML as a target of the extraction (experiment, #8523)
 
 The programs that `obt/obt_extract.ML` and `experiments/obt_extract_typed.ML` write from a theory file, compiled by the
-verified compiler of CakeML instead of Poly/ML. `./obelisk` does not use this. Measurements and what follows from them:
-ticket #8523.
+verified compiler of CakeML instead of Poly/ML. Measurements and what follows from them: ticket #8523.
+
+    ./obelisk compile FILE.obt -o PROGRAM --target cakeml
+
+checks a theory file and compiles its `main` with CakeML. Poly/ML stays the default. The program needs neither Poly/ML nor the repository.
+On 2026-12-31 the six proof checkers of `program/obt/checkers/` were compiled this way, each in 15 to 32 seconds, and printed for the
+proofs of `tools/check_*_in_obt.py` the same as when Poly/ML compiled them. The script below also has the typed translation, which
+the command has not, and does not check the file:
 
     python3 program/experiments/cakeml/cakeml_program.py program/obt/programs/check.obt -o check [--typed] [--target cakeml|sml]
 
@@ -64,6 +70,7 @@ Not proved, and still trusted:
 - the assembler and the linker (`gcc`), for the program and for `cake`; the C code `basis_ffi.c` (start, reading, writing);
 - the assumptions of the theorem of CakeML: its model of the processor, the operating system, HOL4 itself; and that the
   prebuilt `cake.S` is the one that was proved, for which there is only the checksum of the release;
+- CakeML runs without one of its optimizations (`--call=false`; why: `compile_cakeml` in `cakeml_program.py`);
 - not Poly/ML as a compiler: it is needed to write the first text, and the programs that CakeML compiled write the same text. An error of
   Poly/ML could remain only if it changed that text and the changed program, compiled by CakeML, made the same change again;
 - a CakeML program may stop because its heap or stack is full (`CML_HEAP_SIZE`, `CML_STACK_SIZE`, in MiB, both fixed at the
