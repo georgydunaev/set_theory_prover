@@ -50,7 +50,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.79 | weakly continuous unitary groups | `weak_unitary_group.obt` |
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
 | 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |
-| 2.90 to 2.93 | residual theorem, Fourier transform, example of Nelson | open |
+| 2.90, 2.93 | residual theorem, example of Nelson | open |
 | 2.94, 2.96, 2.98 | commutation relation, Weyl relation | `weyl_relation.obt`: P Q x = Q P x - i x if P x, Q x and Q P x exist; open: a dense domain kept by P and Q on which both are essentially self-adjoint; `bounded_commutator.obt`: 2.98 |
 | 2.95, 2.97 | theorem of von Neumann (no proof in the notes), an example | open |
 | 2.102 | product formula | `product_of_groups.obt`; `texts/schroedinger/lie_trotter.obt` has the formula for a bounded perturbation |
@@ -87,4 +87,4 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.38 | convergent sequences of test functions | `convergent_in_a_part.obt`, `test_function_sequences.obt` (the supremum of the sizes in place of their sum) |
 | 3.39 | inductive limits | `union_of_spaces.obt` for seminorms that are given on the whole space; open: the general definition |
 | 3.42, 3.47 | adjoint map, transforms of tempered distributions | `tempered_distributions.obt`, for each continuous linear map of the Schwartz space into itself; open: that the Fourier transform is one |
-| 3.46 | Fourier transform on the Schwartz space | open |
+| 2.91, 2.92, 3.46 | Fourier transform on the Schwartz space | `whole_line_integral.obt`, `smooth_multiplier.obt`, `wave_transform.obt`: one real variable, each bounded wave (cos, sin): into the Schwartz space, linear, continuous, derivative and multiplication exchanged; open: the inversion |
