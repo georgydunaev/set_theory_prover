@@ -52,6 +52,14 @@ Schema multiple_renamed (C C' c A' A : Scalar) (e : C = C') (h : C' = c * A') (k
 Schema split_into_equals (A A' B B' C : Scalar) (e : C = A + B) (h : A = A') (k : B = B') : C = A' + B' := (eq_trans Scalar C (A + B) (A' + B') e (eq_trans Scalar (A + B) (A' + B) (A' + B') (eq_map Scalar Scalar (z. z + B) A A' h) (eq_map Scalar Scalar (z. A' + z) B B' k))) ;
 End ;
 
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# A linear functional l on E x K takes the value l(0, 1) t at (0, t).
+Schema last_value (l : Fun K (normedProduct K E (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) l) (t : Scalar) : l (vpair K E (fieldNormed K) (gzero (vecs E)) t) = l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * t :=
+  (last_times K (l (vpair K E (fieldNormed K) (gzero (vecs E)) t)) (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1)) t (eq_trans Scalar (l (vpair K E (fieldNormed K) (gzero (vecs E)) t)) (l (scaled (normedProduct K E (fieldNormed K)) t (vpair K E (fieldNormed K) (gzero (vecs E)) 1))) (t * l (vpair K E (fieldNormed K) (gzero (vecs E)) 1))
+    (eq_map (PairOf K E (fieldNormed K)) Scalar (z. l z) (vpair K E (fieldNormed K) (gzero (vecs E)) t) (scaled (normedProduct K E (fieldNormed K)) t (vpair K E (fieldNormed K) (gzero (vecs E)) 1)) (second_slot_scaled K E t)) ((snd i) t (vpair K E (fieldNormed K) (gzero (vecs E)) 1)))) ;
+End ;
+
 Section (K : OrderedField) (E : NormedSpace K) (D : (Pi (a : el (vecs E)) -> Fun K E (fieldNormed K))) ;
 open normed_signs K ;
 # The dot product on E x K: (a, b) . (p, t) = D(a)(p) + b t.
@@ -77,11 +85,8 @@ Schema dot_beside_symmetric (a w : (PairOf K E (fieldNormed K))) : ((dotBesideLa
   (symmetric_last_product K ((D (fst a)) (fst w)) ((D (fst w)) (fst a)) (snd a) (snd w) ((dot_symmetric K E D h) (fst a) (fst w))) ;
 Schema dot_beside_at_most (a w : (PairOf K E (fieldNormed K))) : |((dotBesideLast K E D) a) w| <= pairNorm K E (fieldNormed K) a * pairNorm K E (fieldNormed K) w :=
   (bound_last_product K ((D (fst a)) (fst w)) (|fst a|_E) (|fst w|_E) (snd a) (snd w) (norm_nonneg K E (fst a)) (norm_nonneg K E (fst w)) ((dot_at_most K E D h) (fst a) (fst w))) ;
-Schema last_value (l : Fun K (normedProduct K E (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) l) (t : Scalar) : l (vpair K E (fieldNormed K) (gzero (vecs E)) t) = l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * t :=
-  (last_times K (l (vpair K E (fieldNormed K) (gzero (vecs E)) t)) (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1)) t (eq_trans Scalar (l (vpair K E (fieldNormed K) (gzero (vecs E)) t)) (l (scaled (normedProduct K E (fieldNormed K)) t (vpair K E (fieldNormed K) (gzero (vecs E)) 1))) (t * l (vpair K E (fieldNormed K) (gzero (vecs E)) 1))
-    (eq_map (PairOf K E (fieldNormed K)) Scalar (z. l z) (vpair K E (fieldNormed K) (gzero (vecs E)) t) (scaled (normedProduct K E (fieldNormed K)) t (vpair K E (fieldNormed K) (gzero (vecs E)) 1)) (second_slot_scaled K E t)) ((snd i) t (vpair K E (fieldNormed K) (gzero (vecs E)) 1)))) ;
 Schema functional_at (l : Fun K (normedProduct K E (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) l) (a : Vec E) (e : (Forall (x : Vec E) -> l (vpair K E (fieldNormed K) x 0) = (D a) x)) (w : (PairOf K E (fieldNormed K))) : l w = (D a) (fst w) + l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * snd w :=
-  (split_into_equals K (l (vpair K E (fieldNormed K) (fst w) 0)) ((D a) (fst w)) (l (vpair K E (fieldNormed K) (gzero (vecs E)) (snd w))) (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * snd w) (l w) (linear_split K E (fieldNormed K) (fieldNormed K) l (linear_on_pairs K E (fieldNormed K) (fieldNormed K) l i) w) (e (fst w)) (last_value K E D h l i (snd w))) ;
+  (split_into_equals K (l (vpair K E (fieldNormed K) (fst w) 0)) ((D a) (fst w)) (l (vpair K E (fieldNormed K) (gzero (vecs E)) (snd w))) (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * snd w) (l w) (linear_split K E (fieldNormed K) (fieldNormed K) l (linear_on_pairs K E (fieldNormed K) (fieldNormed K) l i) w) (e (fst w)) (last_value K E l i (snd w))) ;
 Schema functional_is_dot (l : Fun K (normedProduct K E (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) l) (a : Vec E) (e : (Forall (x : Vec E) -> l (vpair K E (fieldNormed K) x 0) = (D a) x)) (w : (PairOf K E (fieldNormed K))) : l w = ((dotBesideLast K E D) (vpair K E (fieldNormed K) a (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1)))) w :=
   (eq_trans Scalar (l w) ((D a) (fst w) + l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * snd w) (((dotBesideLast K E D) (vpair K E (fieldNormed K) a (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1)))) w) (functional_at K E D h l i a e w)
     (eq_sym Scalar (((dotBesideLast K E D) (vpair K E (fieldNormed K) a (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1)))) w) ((D a) (fst w) + l (vpair K E (fieldNormed K) (gzero (vecs E)) 1) * snd w) (dot_beside_at K E D h (vpair K E (fieldNormed K) a (l (vpair K E (fieldNormed K) (gzero (vecs E)) 1))) w))) ;

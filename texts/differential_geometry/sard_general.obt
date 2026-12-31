@@ -1,0 +1,136 @@
+# Sard's theorem for smooth maps from K^m to K^n: Bär, Differential Geometry, Theorem 4.1.8, for all m and n.
+#
+#   critical_on_level    f = (p, q): on a level q = t without critical points of q, a critical point of f is a critical point of p on the level
+#   sard_on_powers       the critical values of a smooth map from an open set of K^m to K^n are a null set
+#
+# Idea: induction over n. The last coordinate q of f = (p, q) has a null set N of critical values (sard_for_functions.obt). For t outside of N the level q = t is
+# locally the image of K^(m-1), so by induction the critical values (y, t) of f form a null set for this t. The critical points in a ball have a closed
+# image (critical_image.obt), and a closed set with null slices is a null set (null_slices.obt).
+use "critical_image.obt";
+use "sard_for_functions.obt";
+
+Section (K : OrderedField) (E F : NormedSpace K) ;
+open normed_signs K ;
+Schema point_with_value (Q G : Sets (Vec E)) (h : Fun K E F) (b : Vec E) (r : Vec F) (q : Q b) (g : G b) (e : h b =_F r) : (Exists (b : Vec E) * Both (Both (Q b) (G b)) (h b =_F r)) :=
+  (exists_intro (b. Both (Both (Q b) (G b)) (h b =_F r)) b (both (Both (Q b) (G b)) (h b =_F r) (both (Q b) (G b) q g) e)) ;
+Schema critical_point_from (q : Fun K E (fieldNormed K)) (y : Vec E) (L : Fun K E (fieldNormed K)) (d : IsDerivative K E (fieldNormed K) q y L) (z : (Forall (v : Vec E) -> L v = 0)) : IsCriticalPoint K E q y :=
+  (exists_intro (L. Both (IsDerivative K E (fieldNormed K) q y L) (Forall (v : Vec E) -> L v = 0)) L (both (IsDerivative K E (fieldNormed K) q y L) (Forall (v : Vec E) -> L v = 0) d z)) ;
+Schema functional_of_pair (l : Fun K (normedProduct K F (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K F (fieldNormed K)) (fieldNormed K) l) (w : (PairOf K F (fieldNormed K))) : l w = l (vpair K F (fieldNormed K) (fst w) 0) + l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) * snd w :=
+  (eq_trans Scalar (l w) (l (vpair K F (fieldNormed K) (fst w) 0) + l (vpair K F (fieldNormed K) (gzero (vecs F)) (snd w))) (l (vpair K F (fieldNormed K) (fst w) 0) + l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) * snd w) (linear_split K F (fieldNormed K) (fieldNormed K) l (linear_on_pairs K F (fieldNormed K) (fieldNormed K) l i) w)
+    (eq_map Scalar Scalar (z. l (vpair K F (fieldNormed K) (fst w) 0) + z) (l (vpair K F (fieldNormed K) (gzero (vecs F)) (snd w))) (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) * snd w) (last_value K F l i (snd w)))) ;
+Schema second_term_zero (X A b c : Scalar) (e : X = A + b * c) (z : A = 0) (x : X = 0) : b * c = 0 := (eq_trans Scalar (b * c) (0 + b * c) 0 (calc b * c = 0 + b * c by algebra) (eq_trans Scalar (0 + b * c) (A + b * c) 0 (eq_map Scalar Scalar (z. z + b * c) 0 A (eq_sym Scalar A 0 z)) (eq_trans Scalar (A + b * c) X 0 (eq_sym Scalar X (A + b * c) e) x))) ;
+Schema equal_from_difference (a t : Scalar) (h : a + (-t) = 0) : a = t := (eq_trans Scalar a (a + (-t) + t) t (calc a = a + (-t) + t by algebra) (eq_trans Scalar (a + (-t) + t) (0 + t) t (eq_map Scalar Scalar (z. z + t) (a + (-t)) 0 h) (calc 0 + t = t by algebra))) ;
+Schema difference_of_equals (a t : Scalar) (h : a = t) : a + (-t) = 0 := (eq_trans Scalar (a + (-t)) (t + (-t)) 0 (eq_map Scalar Scalar (z. z + (-t)) a t h) (calc t + (-t) = 0 by algebra)) ;
+Schema sum_zero_left (X A b c : Scalar) (e : X = A + b * c) (z : c = 0) (x : X = 0) : A = 0 := (eq_trans Scalar A (A + b * 0) 0 (calc A = A + b * 0 by algebra) (eq_trans Scalar (A + b * 0) (A + b * c) 0 (eq_map Scalar Scalar (z. A + b * z) 0 c (eq_sym Scalar c 0 z)) (eq_trans Scalar (A + b * c) X 0 (eq_sym Scalar X (A + b * c) e) x))) ;
+Schema sum_of_two_zeros (X A b c : Scalar) (e : X = A + b * c) (z : A = 0) (y : b = 0) : X = 0 := (eq_trans Scalar X (A + b * c) 0 e (eq_trans Scalar (A + b * c) (0 + b * c) 0 (eq_map Scalar Scalar (z. z + b * c) A 0 z) (eq_trans Scalar (0 + b * c) (0 + 0 * c) 0 (eq_map Scalar Scalar (z. 0 + z * c) b 0 y) (calc 0 + 0 * c = 0 by algebra)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (F : NormedSpace K) (g : Fun K F (fieldNormed K)) (n : Not (Forall (p : (el (vecs F))) -> Id (rel (ring K)) (g p) (rzero (ring K)))) ;
+open normed_signs K ;
+Schema all_zero_else (m : Not (IsNonzeroFunctional K F g)) (p : Vec F) : g p = 0 := (or_elim (g p = 0) (g p ≠ 0) (g p = 0) (e. e) (e. (false_elim (g p = 0) (m (exists_intro (z. g z ≠ 0) p e)))) (em (g p = 0))) ;
+Schema nonzero_if_not_all_zero : IsNonzeroFunctional K F g :=
+  (or_elim (IsNonzeroFunctional K F g) (Not (IsNonzeroFunctional K F g)) (IsNonzeroFunctional K F g) (n. n) (m. (false_elim (IsNonzeroFunctional K F g) (n (fn (p : Vec F) => (all_zero_else em K F g n m p))))) (em (IsNonzeroFunctional K F g))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E F : NormedSpace K) (f : Fun K E (normedProduct K F (fieldNormed K))) (y : (el (vecs E))) (L : Fun K E (normedProduct K F (fieldNormed K))) (d : IsDerivative K E (normedProduct K F (fieldNormed K)) f y L) (bL : Bounded K E (normedProduct K F (fieldNormed K)) L)
+  (l : Fun K (normedProduct K F (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K F (fieldNormed K)) (fieldNormed K) l) (nz : IsNonzeroFunctional K (normedProduct K F (fieldNormed K)) l) (k : (Forall (v : (el (vecs E))) -> Id (rel (ring K)) (l (L v)) (rzero (ring K)))) (nc : Not (IsCriticalPoint K E (fn (y : (el (vecs E))) => snd (f y)) y)) ;
+open normed_signs K ;
+Schema second_has_derivative : IsDerivative K E (fieldNormed K) (fn (y : Vec E) => snd (f y)) y (fn (v : Vec E) => snd (L v)) :=
+  (map_derivative_chain K E (normedProduct K F (fieldNormed K)) (fieldNormed K) (secondMap K F (fieldNormed K)) f y (secondMap K F (fieldNormed K)) L (map_derivative_linear K (normedProduct K F (fieldNormed K)) (fieldNormed K) (secondMap K F (fieldNormed K)) (second_linear K F (fieldNormed K)) (f y)) d (second_bounded K F (fieldNormed K)) bL) ;
+Schema first_has_derivative : IsDerivative K E F (fn (y : Vec E) => fst (f y)) y (fn (v : Vec E) => fst (L v)) :=
+  (map_derivative_chain K E (normedProduct K F (fieldNormed K)) F (firstMap K F (fieldNormed K)) f y (firstMap K F (fieldNormed K)) L (map_derivative_linear K (normedProduct K F (fieldNormed K)) F (firstMap K F (fieldNormed K)) (first_linear K F (fieldNormed K)) (f y)) d (first_bounded K F (fieldNormed K)) bL) ;
+Schema weight_times_second (z : (Forall (p : Vec F) -> l (vpair K F (fieldNormed K) p 0) = 0)) (v : Vec E) : l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) * snd (L v) = 0 :=
+  (second_term_zero K E F (l (L v)) (l (vpair K F (fieldNormed K) (fst (L v)) 0)) (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1)) (snd (L v)) (functional_of_pair K E F l i (L v)) (z (fst (L v))) (k v)) ;
+Schema last_weight_zero (z : (Forall (p : Vec F) -> l (vpair K F (fieldNormed K) p 0) = 0)) : l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) = 0 :=
+  (or_elim (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) = 0) (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) ≠ 0) (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) = 0) (e. e)
+    (n. (false_elim (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) = 0) (nc (critical_point_from K E F (fn (y : Vec E) => snd (f y)) y (fn (v : Vec E) => snd (L v)) (second_has_derivative em K E F f y L d bL l i nz k nc)
+        (fn (v : Vec E) => (fmul_zero K (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1)) (snd (L v)) n (weight_times_second em K E F f y L d bL l i nz k nc z v)))))))
+    (em (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1) = 0))) ;
+Schema first_part_cannot_vanish (z : (Forall (p : Vec F) -> l (vpair K F (fieldNormed K) p 0) = 0)) : False :=
+  (exists_elim (w. m. (m (sum_of_two_zeros K E F (l w) (l (vpair K F (fieldNormed K) (fst w) 0)) (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1)) (snd w) (functional_of_pair K E F l i w) (z (fst w)) (last_weight_zero em K E F f y L d bL l i nz k nc z)))) nz) ;
+Schema first_part_not_zero : IsNonzeroFunctional K F (fn (p : Vec F) => l (vpair K F (fieldNormed K) p 0)) :=
+  (nonzero_if_not_all_zero em K F (fn (p : Vec F) => l (vpair K F (fieldNormed K) p 0)) (fn (z : (Forall (p : Vec F) -> l (vpair K F (fieldNormed K) p 0) = 0)) => (first_part_cannot_vanish em K E F f y L d bL l i nz k nc z))) ;
+End ;
+
+Section (K : OrderedField) (H E Y G : NormedSpace K) (f : Fun K E Y) (s : Fun K H E) (b : (el (vecs H))) (L : Fun K E Y) (d : IsDerivative K E Y f (s b) L) (bL : Bounded K E Y L)
+  (S : Fun K H E) (ds : IsDerivative K H E s b S) (bS : Bounded K H E S) ;
+open normed_signs K ;
+Schema derivative_of_part (M : Fun K Y G) (lM : IsLinear K Y G M) (bM : Bounded K Y G M) : IsDerivative K H G (fn (b : Vec H) => M (f (s b))) b (fn (v : Vec H) => M (L (S v))) :=
+  (map_derivative_chain K H E G (fn (y : Vec E) => M (f y)) s b (fn (v : Vec E) => M (L v)) S
+      (map_derivative_chain K E Y G M f (s b) M L (map_derivative_linear K Y G M lM (f (s b))) d bM bL) ds
+      (bounded_after K E Y G M L bM bL) bS) ;
+End ;
+
+Section (K : OrderedField) (H E F : NormedSpace K) (f : Fun K E (normedProduct K F (fieldNormed K))) (s : Fun K H E) (b : (el (vecs H))) (L : Fun K E (normedProduct K F (fieldNormed K))) (d : IsDerivative K E (normedProduct K F (fieldNormed K)) f (s b) L) (bL : Bounded K E (normedProduct K F (fieldNormed K)) L)
+  (S : Fun K H E) (ds : IsDerivative K H E s b S) (bS : Bounded K H E S) (Q : Sets (el (vecs H))) (oQ : IsNormOpen K H Q) (ib : Q b) (t : (rel (ring K))) (lev : (Forall (b : (el (vecs H))) (i : Q b) -> Id (rel (ring K)) (snd (f (s b))) t)) ;
+open normed_signs K ;
+Schema second_stays (v : Vec H) : snd (L (S v)) = 0 :=
+  (same_rate K H (fieldNormed K) Q oQ (fn (b : (el (vecs H))) => snd (f (s b))) (fn (b : Vec H) => t) (fn (b : Vec H) (i : Q b) => ((lev b) i)) b ib (fn (v : Vec H) => snd (L (S v))) (zeroMap K H (fieldNormed K))
+    (derivative_of_part K H E (normedProduct K F (fieldNormed K)) (fieldNormed K) f s b L d bL S ds bS (secondMap K F (fieldNormed K)) (second_linear K F (fieldNormed K)) (second_bounded K F (fieldNormed K)))
+    (map_derivative_constant K H (fieldNormed K) t b) v) ;
+Schema first_on_level : IsDerivative K H F (fn (b : (el (vecs H))) => fst (f (s b))) b (fn (v : Vec H) => fst (L (S v))) :=
+  (derivative_of_part K H E (normedProduct K F (fieldNormed K)) F f s b L d bL S ds bS (firstMap K F (fieldNormed K)) (first_linear K F (fieldNormed K)) (first_bounded K F (fieldNormed K))) ;
+# If l vanishes on the values of f'(y), then its first part vanishes on the values of (p after s)'(b): on the level the second coordinate does not change.
+Schema first_part_vanishes (l : Fun K (normedProduct K F (fieldNormed K)) (fieldNormed K)) (i : IsLinear K (normedProduct K F (fieldNormed K)) (fieldNormed K) l) (k : (Forall (v : Vec E) -> l (L v) = 0)) (v : Vec H) : l (vpair K F (fieldNormed K) (fst (L (S v))) 0) = 0 :=
+  (sum_zero_left K E F (l (L (S v))) (l (vpair K F (fieldNormed K) (fst (L (S v))) 0)) (l (vpair K F (fieldNormed K) (gzero (vecs F)) 1)) (snd (L (S v))) (functional_of_pair K E F l i (L (S v))) (second_stays K H E F f s b L d bL S ds bS Q oQ ib t lev v) (k (S v))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (H E F : NormedSpace K) (f : Fun K E (normedProduct K F (fieldNormed K))) (s : Fun K H E) (b : (el (vecs H))) (A : Fun K E (normedProduct K F (fieldNormed K))) (dA : IsDerivative K E (normedProduct K F (fieldNormed K)) f (s b) A) (bA : Bounded K E (normedProduct K F (fieldNormed K)) A)
+  (S : Fun K H E) (ds : IsDerivative K H E s b S) (bS : Bounded K H E S) (Q : Sets (el (vecs H))) (oQ : IsNormOpen K H Q) (ib : Q b) (t : (rel (ring K))) (lev : (Forall (b : (el (vecs H))) (i : Q b) -> Id (rel (ring K)) (snd (f (s b))) t)) ;
+open normed_signs K ;
+# Let the map s from H into E have its values on the level q = t of f = (p, q), and let s(b) be a critical point of f, but not of q. Then b is a critical point of p after s.
+# Example: f(x, y) = (x^2 + y, y) on R^2 with t = 0 and s(b) = (b, 0): the critical point (0, 0) of f gives the critical point 0 of b^2.
+Schema critical_on_level (c : (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f (s b))) (nc : Not (IsCriticalPoint K E (fn (y : (el (vecs E))) => snd (f y)) (s b))) : (IsCriticalFor K H F (fn (b : (el (vecs H))) => fst (f (s b))) b) :=
+  (exists_elim (l. m. (exists_elim (L. dL.
+    ((fn (k : (Forall (v : Vec E) -> l (A v) = 0)) => (critical_for K H F (fn (b : (el (vecs H))) => fst (f (s b))) b (fn (p : Vec F) => l (vpair K F (fieldNormed K) p 0)) (functional_first K F l (fst (fst m))) (first_part_not_zero em K E F f (s b) A dA bA l (fst (fst m)) (snd (fst m)) k nc)
+        (fn (v : Vec H) => fst (A (S v))) (first_on_level K H E F f s b A dA bA S ds bS Q oQ ib t lev) (fn (v : Vec H) => (first_part_vanishes K H E F f s b A dA bA S ds bS Q oQ ib t lev l (fst (fst m)) k v))))
+      (fn (v : Vec E) => (eq_trans Scalar (l (A v)) (l (L v)) 0 (eq_map (Vec (normedProduct K F (fieldNormed K))) Scalar (z. l z) (A v) (L v) (map_derivative_unique K E (normedProduct K F (fieldNormed K)) f (s b) A L dA (fst dL) v)) ((snd dL) v))))) (snd m))) c) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) (W : Sets (el (vecs E))) (f : Fun K E (normedProduct K F (fieldNormed K))) (t : (rel (ring K))) ;
+open normed_signs K ;
+# y is a critical point of f = (p, q) in W with q(y) = t, but not a critical point of q.
+# Example: f(x, y) = (x^2 + y, y) on R^2: the point (0, t).
+# Counterexample: the point (1, t).
+abbrevFm OnRegularLevel (y : Vec E) := Both (Both (W y) (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f y)) (Both (snd (f y) = t) (Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) y))) ;
+End ;
+
+Section (K : OrderedField) (H E : NormedSpace K) (W U : Sets (el (vecs E))) (u : Fun K E (fieldNormed K)) (Q : Sets (el (vecs H))) (s : Fun K H E) (pat : IsZeroPatch K H E W U u Q s) ;
+open normed_signs K ;
+Schema patch_is_open : IsNormOpen K H Q := (fst (fst pat)) ;
+Schema patch_is_smooth : IsSmooth K H E Q s := (snd (fst pat)) ;
+Schema patch_goes_into : MapsInto K H E Q W s := (fst (snd pat)) ;
+Schema patch_has_zeros : (Forall (b : Vec H) (i : Q b) -> u (s b) = 0) := (fst (snd (snd pat))) ;
+Schema patch_covers : (Forall (y : Vec E) (i : U y) (z : u y = 0) -> (Exists (b : Vec H) * Both (Q b) (s b =_E y))) := (snd (snd (snd pat))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (H : NormedSpace K) (E F : NormedSpace K) (W : Sets (el (vecs E))) (oW : IsNormOpen K E W) (f : Fun K E (normedProduct K F (fieldNormed K))) (sf : IsSmooth K E (normedProduct K F (fieldNormed K)) W f) (t : (rel (ring K))) (hE : FiniteLike K E) (U : Sets (el (vecs E))) (Q : Sets (el (vecs H))) (s : Fun K H E) (pat : IsZeroPatch K H E W U (fn (y : (el (vecs E))) => (radd (ring K) (snd (f y)) (rneg (ring K) t))) Q s) ;
+open normed_signs K ;
+Schema patch_level (b : Vec H) (i : Q b) : snd (f (s b)) = t :=
+  (equal_from_difference K E F (snd (f (s b))) t (((patch_has_zeros K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) b) i)) ;
+Schema level_point_found (b : Vec H) (i : Q b) (c : (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f (s b))) (nc : Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) (s b))) : (IsCriticalFor K H F (fn (b : (el (vecs H))) => fst (f (s b))) b) :=
+  (exists_elim (D. d. (exists_elim (S. ds. (critical_on_level em K H E F f s b (D (s b)) (fst (((fst d) (s b)) (((patch_goes_into K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) b) i))) (snd (((fst d) (s b)) (((patch_goes_into K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) b) i)))
+      (S b) (fst (((fst ds) b) i)) (snd (((fst ds) b) i)) Q (patch_is_open K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) i t (fn (b : Vec H) (i : Q b) => (patch_level em K H E F W oW f sf t hE U Q s pat b i)) c nc))
+    ((patch_is_smooth K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) (succ zero)))) (sf (succ zero))) ;
+Schema level_point_at (b : Vec H) (i : Q b) (y : Vec E) (e : s b =_E y) (g : OnRegularLevel K E F W f t y) : (IsCriticalFor K H F (fn (b : (el (vecs H))) => fst (f (s b))) b) :=
+  (level_point_found em K H E F W oW f sf t hE U Q s pat b i (transport (Vec E) (y. (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f y)) y (s b) (eq_sym (Vec E) (s b) y e) (snd (fst g)))
+        (transport (Vec E) (y. Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) y)) y (s b) (eq_sym (Vec E) (s b) y e) (snd (snd g)))) ;
+Schema level_covered (y : Vec E) (u : U y) (e : snd (f y) = t) : (Exists (b : Vec H) * Both (Q b) (s b =_E y)) :=
+  ((((patch_covers K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) y) u) (difference_of_equals K E F (snd (f y)) t e)) ;
+Schema first_values_equal (y y' : Vec E) (e : y =_E y') (r : Vec F) (k : fst (f y') =_F r) : fst (f y) =_F r := (eq_trans (Vec F) (fst (f y)) (fst (f y')) r (eq_map (Vec E) (Vec F) (y. fst (f y)) y y' e) k) ;
+Schema level_value_from (b : Vec H) (i : Q b) (y : Vec E) (e : s b =_E y) (g : OnRegularLevel K E F W f t y) (r : Vec F) (k : fst (f y) =_F r) : (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F (fn (b : Vec H) => fst (f (s b))) b)) (fst (f (s b)) =_F r)) :=
+  (point_with_value K H F Q (fn (b : Vec H) => (IsCriticalFor K H F (fn (b : (el (vecs H))) => fst (f (s b))) b)) (fn (b : (el (vecs H))) => fst (f (s b))) b r i (level_point_at em K H E F W oW f sf t hE U Q s pat b i y e g) (first_values_equal em K H E F W oW f sf t hE U Q s pat (s b) y e r k)) ;
+Schema level_value_found (y : Vec E) (u : U y) (g : OnRegularLevel K E F W f t y) (r : Vec F) (e : fst (f y) =_F r) : (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F (fn (b : Vec H) => fst (f (s b))) b)) (fst (f (s b)) =_F r)) :=
+  (exists_elim (b. h. (level_value_from em K H E F W oW f sf t hE U Q s pat b (fst h) y (snd h) g r e)) (level_covered em K H E F W oW f sf t hE U Q s pat y u (fst (snd g)))) ;
+Schema level_values_found (r : Vec F) (h : (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r))) : (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F (fn (b : Vec H) => fst (f (s b))) b)) (fst (f (s b)) =_F r)) :=
+  (exists_elim (y. g. (level_value_found em K H E F W oW f sf t hE U Q s pat y (fst (fst g)) (snd (fst g)) r (snd g))) h) ;
+Schema level_map_into_pairs (n : Nat) : IsC K H (normedProduct K F (fieldNormed K)) Q n (mapAfter K H E (normedProduct K F (fieldNormed K)) f s) :=
+  (class_compose K H E (normedProduct K F (fieldNormed K)) Q W (((((snd (snd hE)) H) (normedProduct K F (fieldNormed K))) Q) (patch_is_open K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat)) n f s (patch_goes_into K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) (sf n) ((patch_is_smooth K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat) n)) ;
+Schema level_map_smooth : IsSmooth K H F Q (fn (b : (el (vecs H))) => fst (f (s b))) :=
+  (fn (n : Nat) => (class_first K H F (fieldNormed K) Q n (mapAfter K H E (normedProduct K F (fieldNormed K)) f s) (level_map_into_pairs em K H E F W oW f sf t hE U Q s pat n))) ;
+Schema level_critical_null (J : (Pi (g : NumFun K (Vec F)) -> Scalar)) (lower : (Forall (Q : Sets (Vec H)) (h : Fun K H F) (o : IsNormOpen K H Q) (s : IsSmooth K H F Q h) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F h b)) (h b =_F r))))) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F (fn (b : Vec H) => fst (f (s b))) b)) (fst (f (s b)) =_F r))) :=
+  ((((lower Q) (fn (b : (el (vecs H))) => fst (f (s b)))) (patch_is_open K H E W U (fn (y : Vec E) => snd (f y) + (-t)) Q s pat)) (level_map_smooth em K H E F W oW f sf t hE U Q s pat)) ;
+Schema level_patch_null (J : (Pi (g : NumFun K (Vec F)) -> Scalar)) (lower : (Forall (Q : Sets (Vec H)) (h : Fun K H F) (o : IsNormOpen K H Q) (s : IsSmooth K H F Q h) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F h b)) (h b =_F r))))) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r))) :=
+  (null_subset K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F (fn (b : Vec H) => fst (f (s b))) b)) (fst (f (s b)) =_F r))) (level_critical_null em K H E F W oW f sf t hE U Q s pat J lower) (fn (r : Vec F) => (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r)))
+    (fn (r : Vec F) (h : (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r))) => (level_values_found em K H E F W oW f sf t hE U Q s pat r h))) ;
+End ;
