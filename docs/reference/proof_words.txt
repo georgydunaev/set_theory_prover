@@ -1,0 +1,433 @@
+# The words and signs of the proof languages: the source of the pages words/<language>/<entry>.html of the site, which every
+# such word of a displayed proof links to (Morty, 2026-12-31).
+#
+# Read by tools/proof_words.py. The format is that of docs/reference/glossary.txt, with one page for each entry:
+#   @ language/entry | Title    language: obt or mktds; entry: the word, or the name that tools/obt_places.py (MARKS) gives a sign
+#   > FILE NAME                 an example: the declaration NAME of the file, as it is written there and checked. The page links to it
+#   [[entry|text]]              a link to another word of the same language; [[language/entry|text]] of another
+#   [site:path|text]            a file of the site
+#   `text`                      as it is written in a file
+# Say what the word means in a proof, for a reader who knows mathematics and no proof assistant. An example is short.
+
+# ==== .obt: steps of a proof ====
+
+@ obt/by | by
+Gives the reason of the step before it. What stands behind it is a proof: the name of a theorem with its arguments, a hypothesis such as h, a longer proof in parentheses, or the word [[algebra]].
+
+In a [[calc]], `= b by p` says that p proves that the last term equals b. In a [[proof]] in steps, `have h : A by p` says that p proves A. The type checker compares each reason with what it has to prove, and refuses the file if they differ.
+
+> texts/common/abelian_group.obt group_neg_zero
+
+@ obt/algebra | algebra
+The reason `by algebra` says that the two sides are equal by the laws of a commutative ring, or of an abelian group: a + b = b + a, a (b + c) = a b + a c, a + (-a) = 0 and the others.
+
+No proof search and no trust stands behind it. A program brings both sides to one normal form, a sum of products in alphabetical order, and writes out a proof that cites one law at each step. The type checker reads all of that proof. If the laws do not give the equality, the file is refused.
+
+It uses no hypothesis. A step that needs one, for example x = 0, cites it as a step of its own. What is no sum, difference, product, 0 or 1 counts as a letter, and so does a number times a vector.
+
+The laws are the theorems of [site:texts/common/abelian_group.html|abelian_group.obt] and [site:texts/common/commutative_ring.html|commutative_ring.obt].
+
+> texts/common/ring_abbreviations.obt ring_sub_zero
+> texts/analysis/cosine_laws.obt by_one
+
+@ obt/calc | calc
+Begins a chain of equalities, as on paper: `calc a = b by p = c by q` proves a = c. Each step has its reason behind [[by]].
+
+A reason needs to prove only what changes. If b differs from a in one part, p is a proof that the old part equals the new one. Steps with ≤ and < may stand beside those with =. The result is then a ≤ c, or a < c if one step has <.
+
+The chain is written out with the theorems that equality is transitive, symmetric and kept by every function ([site:texts/common/equality.html|equality.obt]).
+
+> texts/common/abelian_group.obt group_neg_zero
+
+@ obt/sym | sym
+Reads an equality from right to left. In a [[calc]] the step `= b by sym p` is right if p proves b = a, or the same for the part that changes.
+
+> texts/common/abelian_group.obt group_neg_zero
+
+@ obt/at | at
+Says which part of the term a step of a [[calc]] changes: `= b by p at s` replaces the part s, and p is about s. Without the word, it is the smallest part that contains every difference between the two terms.
+
+> texts/functional_analysis/axis_cut.obt no_part_one
+
+@ obt/in | in
+In a step of a [[calc]], names the type of the part that changes: `by p in A`. It is needed where this part has another type than the whole term, for example a number inside an equation between vectors.
+
+> texts/differential_geometry/bonnet_myers.obt zero_times
+
+@ obt/proof | proof
+Begins a proof in named steps, which ends with [[qed]]. The steps are [[take]], [[assume]], [[have]], [[obtain]] and [[let]]. The last one is [[show]], which states what is proved.
+
+The steps are a way to write one term. Before the type checker reads the file, they are written out as this term, and each formula that a step states is compared with its reason.
+
+> texts/functional_analysis/baire.obt in_closure
+
+@ obt/qed | qed
+Ends a proof in steps, which began with [[proof]]. The step before it is [[show]]. The word is short for the Latin "quod erat demonstrandum", what was to be shown.
+
+> texts/topology/order_topology.obt order_topology
+
+@ obt/take | take
+A step of a [[proof]]: "let x be given". What follows is proved for every such x, so the steps after `take (x : A)` prove a statement that begins with "for all x in A".
+
+A hypothesis may stand beside the variables: `take (e : Scalar) (e0 : 0 < e)` is "let e > 0", and e0 is the name of the fact that e > 0. The types may be left out where the statement shows them.
+
+> texts/functional_analysis/baire.obt in_closure
+
+@ obt/assume | assume
+A step of a [[proof]]: `assume h : B` assumes B and calls this assumption h. The steps after it prove a statement "if B, then ...", and cite the assumption as h. The word means the same as [[take]]; one uses it for facts, and take for objects.
+
+> texts/functional_analysis/baire.obt outside_dense
+
+@ obt/have | have
+A step of a [[proof]]: `have h : B by p` states the fact B, gives its proof p, and calls it h. Later steps cite it as h.
+
+> texts/functional_analysis/baire.obt in_closure
+
+@ obt/obtain | obtain
+A step of a [[proof]]: takes an element that exists. If p proves that there is an x with the properties B and C, then `obtain x where h : B and k : C by p` gives such an x a name, and calls the two facts about it h and k. A fact may stand without its formula.
+
+> texts/functional_analysis/borel_calculus.obt continuous_functions_commute
+
+@ obt/show | show
+The last step of a [[proof]]: states what is proved and gives the reason behind [[by]]. For a statement "there is an x with ...", the word [[with]] names the x. For a statement with several parts, [[and]] stands between their reasons.
+
+> texts/functional_analysis/baire.obt in_closure
+
+@ obt/with | with
+Names the element that has the property, in the proof of a statement "there is an x with ...": `show (Exists (x : A) * B) with t by p` proves it with t for x, and p proves B for this t.
+
+> texts/functional_analysis/baire.obt in_closure
+
+@ obt/and | and
+Stands between things of one kind: the reasons for the parts of a statement ([[by]] p and q), the facts about an element ([[obtain]] x where h : B and k : C), the local names of a declaration ([[where]] a := t and b := u), and functions that are defined by each other in a [[Const]] block. The connective "and" between two formulas is written ∧ or Both.
+
+> texts/topology/order_topology.obt order_topology
+
+@ obt/where | where
+Behind a statement and its proof, introduces names for this declaration alone: `where a := t and b := u`. Such a name stands for the term behind [[defined-as|≔]] and may be used in the whole declaration. In a step [[obtain]], the word stands before the facts about the element.
+
+> texts/functional_analysis/borel_calculus.obt continuous_functions_commute
+
+# ==== .obt: declarations ====
+
+@ obt/Thm | Thm
+Declares a theorem: its name, the statement behind the colon, and the proof behind [[defined-as|≔]]. The file is accepted only if the proof proves this statement. A theorem with parameters is a [[Schema]].
+
+> texts/numbers/rational_archimedean.obt rat_archimedean
+
+@ obt/Schema | Schema
+Declares a theorem with parameters: its name, the parameters with their types or statements in parentheses, the statement, and the proof behind [[defined-as|≔]]. A parameter is an object, such as `(x : E)`, or a hypothesis, such as `(e : x = 0)`. A citation gives a value for each of them, in this order; what is clear from the others may be left out.
+
+> texts/common/abelian_group.obt gassoc
+
+@ obt/Axm | Axm
+Declares an axiom: a name and a statement without a proof. Every theorem that uses it, also through others, depends on it.
+
+@ obt/Example | Example
+Declares a theorem that shows a definition at work. The name behind [[of]] is the definition, and the statement mentions it. The proof is checked as every other one.
+
+> texts/numbers/integer_examples.obt sum_of_two_and_three
+
+@ obt/Counterexample | Counterexample
+Declares a theorem that shows the limit of a definition: something does not hold. The name behind [[of]] is the definition. The proof is checked as every other one.
+
+> texts/common/natural_number_examples.obt zero_is_no_successor
+
+@ obt/of | of
+Stands between the name of an [[Example]] or a [[Counterexample]] and the definition that it is about.
+
+> texts/common/logic_examples.obt one_is_not_zero
+
+@ obt/abbrevType | abbrevType
+Declares a short name for a type. The name and what stands behind [[defined-as|≔]] mean the same everywhere.
+
+> texts/functional_analysis/baire.obt PointRadius
+
+@ obt/abbrevFm | abbrevFm
+Declares a short name for a statement, often with parameters. The name and what stands behind [[defined-as|≔]] mean the same everywhere. "Fm" is short for formula.
+
+> texts/analysis/contraction.obt IsFactor
+
+@ obt/abbrevTerm | abbrevTerm
+Declares a short name for an object, such as a number, a set or a function. The name and what stands behind [[defined-as|≔]] mean the same everywhere.
+
+> texts/analysis/quotient_rule.obt inverseMap
+
+@ obt/abbrevPrf | abbrevPrf
+Declares a short name for a proof. "Prf" is short for proof.
+
+> texts/common/complete_ordered_field_model.obt completeness
+
+@ obt/Type | Type
+Declares a type by its rules, under the headings [[Formation]], [[Introduction]], [[Elimination]], [[Computation]] and [[Uniqueness]]. The rules are assumed: whoever trusts a theorem that uses the type trusts them. A structure, such as an ordered field, is such a type too: its elements are the structures.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/Const | Const
+Declares a constant or a function: its type, and under [[Computation]] the equations that define it.
+
+@ obt/Formation | Formation
+The heading, in a [[Type]] block, of the rules that say when the type exists and which parameters it has.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/Introduction | Introduction
+The heading, in a [[Type]] block, of the rules that make elements of the type.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/Elimination | Elimination
+The heading, in a [[Type]] block, of the rules that use an element of the type: what one gets from it.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/Computation | Computation
+The heading of the rules that say what a use of a constructed element gives. They are equations by definition, written with [[computes-to|≡]].
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/Uniqueness | Uniqueness
+The heading, in a [[Type]] block, of the rules that say when two elements are equal by definition because their parts are.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/discouraged | discouraged
+A label: new proofs should not cite this entry. It names the reason and, behind the word use, what to cite instead. It is advice and changes no theorem. The reasons are explained in the [site:glossary/math.html#discouraged-usage|glossary].
+
+@ obt/checked | checked
+A label that a translator writes: which system checked this entry before it was written into the file, and which axioms its proof uses.
+
+# ==== .obt: names for a part of a file ====
+
+@ obt/Section | Section
+Begins a part of a file with common parameters, which ends with [[End]]. `Section (K : OrderedField) ;` is "let K be an ordered field": every declaration in it takes K as its first parameter. Names that a [[let]] declares in it hold until its end.
+
+@ obt/End | End
+Ends a [[Section]], a [[Notation]] block, or a block of rules ([[Type]], [[Const]]).
+
+@ obt/let | let
+Gives a local name or a sign: `let F := (rel R) ;` lets F stand for the term behind [[defined-as|≔]], and `let x + y := (radd R x y) ;` says what + means here. In a [[Section]] it holds until the end of the section, and in a [[proof]] for the steps below.
+
+@ obt/Notation | Notation
+Gives a name to a set of signs, such as +, 0 and = for an abelian group. A [[Section]] brings them in with [[open]]. The block has parameters, for example the group, and ends with [[End]].
+
+@ obt/open | open
+Brings the signs of a [[Notation]] block into a [[Section]]: after `open group_signs R ;` the signs 0, + and - are those of the group R.
+
+@ obt/use | use
+Names another file, whose declarations this file may cite. A file is checked together with all files that it uses.
+
+# ==== .obt: signs ====
+
+@ obt/paren | ( ) Parentheses
+`(f a b)` is the function f applied to the arguments a and b. A theorem is applied in the same way: `(theorem a b)` is what it says for a and b. Behind a word such as Schema or behind ∀ and λ, `(x : A)` introduces the variable x with its type A. Elsewhere parentheses group, as in a + (b + c).
+
+> texts/common/abelian_group.obt gassoc
+
+@ obt/colon | : Colon
+`x : A` says that x is an element of A. If A is a statement, then `h : A` says that h is a proof of A, or a hypothesis that A holds. Behind the name of a theorem, the colon stands before its statement.
+
+> texts/analysis/quotient_rule.obt inverseMap
+
+@ obt/defined-as | ≔ Is defined as
+Stands between a name and what it stands for. In a [[Thm|theorem]] the proof stands behind it. In a file it is written `:=`.
+
+> texts/analysis/contraction.obt IsFactor
+
+@ obt/arrow | → Arrow
+Stands behind the variable of a function type or of a "for all": `(Forall (x : A) -> B)` is "for all x in A, B holds", and `(Pi (x : A) -> B)` is the type of the functions that take each x in A to an element of B. In a file it is written `->`.
+
+> texts/topology/topological_space.obt Discrete
+
+@ obt/double-arrow | ⇒ Double arrow
+Stands behind the variable of a function: `(fn (x : A) => t)`, shown λ (x : A) ⇒ t, is the function that takes x to t. A proof of "for all x" is such a function: it takes each x to a proof. In a file it is written `=>`.
+
+> texts/analysis/quotient_rule.obt inverseMap
+
+@ obt/times | × Times
+Stands behind the variable of a type of pairs or of a "there exists": `(Exists (x : A) * B)` is "there is an x in A with B", and `(Sigma (x : A) * B)` is the type of the pairs of an x in A and an element of B. In a file it is written `*`. The product of two numbers is a sign that a [[let]] declares, and links to it.
+
+> texts/topology/product.obt Pairs
+
+@ obt/bar | | Bar
+Stands behind the variable of a set or class that a property gives: "the x such that". The norm |x| is a sign that a [[let]] declares, and links to it.
+
+@ obt/turnstile | ⊢ Turnstile
+Stands in a rule between the premises and the conclusion: "from this follows". In a file it is written `|-`.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/computes-to | ≡ Is equal by definition
+`a ≡ b` says that a and b are equal by definition: the type checker replaces a by b when it compares two terms, and no proof is needed. In a file it is written `=COMP=`.
+
+> texts/common/complete_ordered_field.obt CompleteOrderedField
+
+@ obt/dot | . Dot
+`x. t` is the term t in which x is a variable: the function of x that t describes, given to a rule as an argument. For example, the first argument of the rule of induction is `(n. P)`, the statement P about n.
+
+> texts/numbers/integer_order.obt int_order_laws
+
+@ obt/semicolon | ; Semicolon
+Ends a declaration, or one rule of a [[Type]] or [[Const]] block.
+
+@ obt/left-out | _ Left out
+Stands for an argument that is clear from the others. A program finds it and gives the complete proof to the type checker, so a wrong guess can only make the proof fail.
+
+@ obt/comma | , Comma
+Separates two parts of a list.
+
+@ obt/number | Numbers
+A numeral stands for a natural number, 0, 1, 2 and so on; 3 is the third successor of 0. Where a [[let]] or a [[Notation]] block declares 0 and 1, they are the zero and the one of a ring or a field, and link to this declaration.
+
+> texts/common/logic_examples.obt one_is_not_zero
+
+@ obt/type | type
+`A : type` says that A is a type, a collection of objects such as the natural numbers.
+
+> texts/common/equality.obt eq_map
+
+# ==== .mktds ====
+
+@ mktds/theory | theory
+The first word of a file: `theory MKTDS;` says that its declarations are of the theory MKTDS.
+
+@ mktds/use | use
+Names another library, whose theorems and symbols this file may cite. It is loaded first, and only once.
+
+@ mktds/scheme | scheme
+Declares a theorem scheme: a theorem with metavariables, such as P for any formula. Each choice of formulas, terms and variables that satisfies the conditions behind [[if]] gives a theorem. In a step, `scheme n [P := ...]` is the instance of the scheme n that was proved before.
+
+> program/mktds/library.mktds vacuous_all
+
+@ mktds/theorem | theorem
+Declares a theorem without metavariables. In a step, `theorem n` cites the theorem n that was proved before.
+
+@ mktds/axiom | axiom
+A step that cites an axiom of MKTDS. In brackets stands what its metavariables are, for example `[P := (x in y)]`.
+
+@ mktds/definition | definition
+A step that cites the definition of a symbol: the sentence that says when the symbol applies. In brackets stand the names of the bound variables.
+
+@ mktds/proof | proof
+Begins the steps of a proof. Each step has the form `name = rule arguments;`, and the name stands for what the rule proves. The arguments are formulas and terms in parentheses, and names of earlier steps. The proof ends with [[qed]].
+
+> program/mktds/library.mktds ex_intro
+
+@ mktds/qed | qed
+Ends a proof and names the step that proves the statement. This step must have no hypothesis left. The word is short for the Latin "quod erat demonstrandum", what was to be shown.
+
+> program/mktds/library.mktds ex_intro
+
+@ mktds/if | if
+Begins the side conditions of a [[scheme]], such as "x not free in P". An instance of the scheme is a theorem only if they hold for it.
+
+> program/mktds/library.mktds vacuous_all
+
+@ mktds/discouraged | discouraged
+A label: new proofs should not cite this entry. It names the reason and, behind the word use, what to cite instead. It is advice and changes no theorem. The reasons are explained in the [site:glossary/math.html#discouraged-usage|glossary].
+
+@ mktds/step | = Step
+In `name = rule arguments;` the sign = gives a name to a step of the [[proof]]: the name stands for the sentence that the rule proves, and later steps use it. Inside a formula = is the equality of two classes.
+
+> program/mktds/library.mktds ex_intro
+
+@ mktds/variable | Variables
+A small letter such as x is a variable of the theory: it stands for any class. A letter that no quantifier binds is free. A [[scheme]] may name its bound variables by letters too, and an instance may choose others: `[x := u]`.
+
+A capital letter such as P or T is a [site:glossary/mktds.html#metavariable|metavariable]: it stands for a formula or a term.
+
+@ mktds/number | Numbers
+A number says which part is meant: `andE 1 h` is the first half of the conjunction that h proves, `andE 2 h` the second.
+
+@ mktds/paren | ( ) Parentheses
+Show what belongs together. In a [[proof]] every formula or term that a rule takes stands in parentheses, so that it is not mistaken for the name of a [[step]].
+
+@ mktds/bracket | [ ] Brackets
+Behind a cited entry, `[P := (x in y), T := (z)]` says what its metavariables and bound variables are, see [[becomes]]. In a statement, P[T/x] is the formula P with T in the place of x, see the glossary on [site:glossary/mktds.html#substitution|substitution].
+
+@ mktds/becomes | := Chosen as
+`P := (x in y)` says that P is x in y in this instance of a [[scheme]] or an [[axiom]].
+
+@ mktds/colon | : Colon
+Separates the name of a declaration, with its comment, from what it states.
+
+@ mktds/semicolon | ; Semicolon
+Ends a [[step]] of a proof.
+
+@ mktds/dot | . Dot
+Separates the variables behind a quantifier from the formula that it is about. The formula reaches as far to the right as possible.
+
+@ mktds/comma | , Comma
+Separates side conditions, or the choices in [[bracket|brackets]].
+
+# ==== .mktds: proofs in blocks ====
+
+@ mktds/fix | fix
+To prove that something holds for all x, `fix x;` takes one x and nothing else is known about it. What is left to prove is the sentence for this x.
+
+Behind [[with]] stands a name for what the quantifier says about x: in `fix x with h`, h says that x is a set, or that x is in the class over which the quantifier goes.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/assume | assume
+To prove an implication, `assume h : P;` takes its first half as known, under the name h. What is left to prove is its second half. To prove a negation, it takes the negated sentence as known, and a contradiction is left to prove.
+
+The sentence may be left out: `assume h;`. In a proof whose [[step|steps]] cite rules, `h = assume (P);` is a step with the hypothesis P, which a later step must discharge.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/suppose | suppose
+Begins a proof by contradiction: `suppose h : ~ P;` takes the opposite of what is to be proved as known, under the name h. A contradiction is left to prove.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/with | with
+Gives names to what is known about a new variable, see [[fix]] and [[obtain]].
+
+@ mktds/have | have
+`have h : P` states a sentence on the way, and its reason stands behind it: [[by]] with facts, or a [[proof]] of its own. Later steps use it under the name h.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/obtain | obtain
+From the fact that something exists, `obtain x with h : P` takes one such x, and h says that P holds for it. The reason, behind [[by]] or in a [[proof]], proves that it exists. Nothing else is known about x.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/calc | calc
+Begins a chain, as on paper: `calc h : a = b by p = c by q` proves a = c under the name h. Each step has its reason. Chains of <--> and --> are written in the same way.
+
+@ mktds/let | let
+`let c := t;` makes c a short name for the term t until the end of the proof.
+
+@ mktds/cases | cases
+Divides a proof: if the fact f says that P or Q holds, `cases f` proves the goal once in the [[case]] P and once in the case Q. `cases (P)` has the cases P and not P.
+
+@ mktds/case | case
+Begins one of the [[cases]]. In `case h : P`, h is the name of what is known in this case.
+
+@ mktds/unfold | unfold
+`unfold n;` replaces the symbol n by its definition in the sentence that is left to prove.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/show | show
+Proves what is left to prove, and so it ends a proof. The sentence may stand behind the word as a reminder; then comes the reason, [[by]] with facts or a [[proof]] of its own.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/by | by
+Gives the reason of a sentence: the facts from which it follows. A fact is the name of an earlier step, a theorem or an axiom.
+
+A program looks for the proof from these facts by propositional logic and the rules for quantifiers and equality, and the inference rules of MKTDS then check it. It uses no theorem and no definition that is not named. In `f[t, _]` the fact f is used for the term t. That a step is refused does not mean that it is wrong.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/opening | opening
+Names the symbols whose definitions the program may use, besides the facts behind [[by]]: `by h opening Subclass`.
+
+@ mktds/derived | derived
+`derived by f` is a reason for a sentence which says that a coded theory proves something. It holds if the coded sentence follows by propositional logic from those that the facts give. See the glossary on [site:glossary/mktds.html#coded-theory|coded theories].
+
+@ mktds/left-out | _ Left out
+In `f[t, _]` the sign _ stands for a term that the program finds itself, see [[by]].

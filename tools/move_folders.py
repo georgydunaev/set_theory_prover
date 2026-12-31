@@ -33,12 +33,12 @@ MKTDS = [
     ("pedestal", r"pedestal"),
     ("", r"all|theorems"),
     ("basis", r"deduction|print|schemes|base_proofs|base_recorder|from_base|set_facts|side_conditions|reader|prover|axioms_used"),
-    ("provability", r"arithmetic_extensions|(open_|true_|set_)?provability(_conditions)?|diagonal_.*|.*consistency.*|explicit_selectors|operator_with_axiom"),
+    ("provability", r"listed_(provability|selector)|theory_listings|(tower|set_theory)_program|arithmetic_extensions|(open_|true_|set_)?provability(_conditions)?|diagonal_.*|.*consistency.*|explicit_selectors|operator_with_axiom"),
     ("arithmetic", r"arithmetic.*|named_sets"),
     ("extensions", r"(complete_)?extensions?(_.*)?|fresh_names|partial_truth|contentual_proofs|truth_definitions"),
-    ("programs", r".*_programs|proof_contexts|bounded_quantifiers|table_.*|truth_tables|truth_sentences|search_sentences|quotation_sizes|(least_)?proof_bounds"
+    ("programs", r".*_programs|proof_contexts|bounded_quantifiers|table_.*|truth_tables|truth_sentences|numeral_sentences|quotation_sizes|proof_notions|least_proofs?(_search)?|listed_proof_notion"
                  r"|recursive_selector|refuted_steps|closed_instances|program_steps"),
-    ("trees", r"tree_.*|judgements?(_rules)?|rule_formulas|true_numbers|proof_(rules|formula|predicate|number_pairs)"),
+    ("trees", r"tree_.*|judgements?(_rules)?|rule_formulas|true_numbers|true_number_formula|proof_(rules|formula|predicate|number_pairs)"),
     ("coded", r"proof_codes|proof_steps|selector_proofs|truth_classes|metalemma_verifier|substitution_values|theory_towers|coded_mktds|quoted_language"
               r"|added_axioms?|set_theory|set_induction|iteration"),
 ]

@@ -54,12 +54,12 @@ class TestObtLabels(unittest.TestCase):
 
     def test_view(self):
         text = "Thm t : (Pi (\\Gamma_1 : Nat) -> (f A_{ij} \\Gamma_1)) := x ;\ndiscouraged t : special-case use u ;\n"
-        self.assertEqual("".join(t for t, _ in view_obt.lines_of(text, True)[0]), "Thm t : (Π (Γ_1 : Nat) → (f A_{ij} Γ_1)) ≔ x ;")
+        self.assertEqual("".join(t for t, *_ in view_obt.lines_of(text, True)[0]), "Thm t : (Π (Γ_1 : Nat) → (f A_{ij} Γ_1)) ≔ x ;")
         self.assertEqual("".join(t[1] for t in view_obt.read_tokens(text)), text)
         self.assertEqual([t[1] for t in view_obt.read_tokens(text) if t[0] == "other"], [])
         self.assertEqual(view_obt.shown_name("\\lambda_{12}"), "λ_{12}")
         string = 'Thm t : (f "a \\"\\n") := x ;'          # an escape in a string is no Greek letter
-        self.assertEqual("".join(t for t, _ in view_obt.lines_of(string, True)[0]), string.replace(":=", "≔"))
+        self.assertEqual("".join(t for t, *_ in view_obt.lines_of(string, True)[0]), string.replace(":=", "≔"))
 
 
 if __name__ == "__main__":

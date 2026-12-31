@@ -19,7 +19,7 @@ struct
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas MKTDSOpenProvability
          MKTDSExtensionSetProofs
     open MKTDSExtensionTuples.Words
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
     val (k, n) = (V "k", V "n")
     val [vk, vn] = List.map Var [k, n]
