@@ -65,7 +65,8 @@ struct
                    in use ([], MKTDSProofCodes.Known (opened_proof (impE (at_with [member_set h] [pa, q] axiom_lemma) h))) end
       | Premise i => use ([], Hyp (Var (V ("@" ^ Int.toString i))))       (* its place, filled when the proofs are there *)
     fun fill proofs d = case d of
-        Hyp (Var (V s)) => if String.isPrefix "@" s then MKTDSProofCodes.Known (List.nth (proofs, valOf (Int.fromString (String.extract (s, 1, NONE))) - 1)) else d
+        Hyp (Var (V s)) => if String.isPrefix "@" s then MKTDSProofCodes.Known (List.nth (proofs, valOf (Int.fromString (String.extract (s, 1,
+            NONE))) - 1)) else d
       | MKTDSProofCodes.Lam (a, d) => MKTDSProofCodes.Lam (a, fill proofs d)
       | MKTDSProofCodes.App (d, d') => MKTDSProofCodes.App (fill proofs d, fill proofs d')
       | _ => d
