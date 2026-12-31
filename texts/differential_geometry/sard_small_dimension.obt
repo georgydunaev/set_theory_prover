@@ -174,3 +174,41 @@ Schema thin_image_general (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec F
         (fadd_pos_right K (oneMore K (fnat K m)) (oneMore K (fnat K m)) (fst (natural_more em K complete m)) (natural_more em K complete m)))))
     (fn (y : Vec F) => (Exists (x : Vec E) * Both (W x) (f x =_F y))) (fn (y : Vec F) (h : (Exists (x : Vec E) * Both (W x) (f x =_F y))) => tame_level em K complete E F J S P s e n k u W f oW c1 D g y h)) ;
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema twice_as_many (q : Scalar) (k : Nat) : psum K (fn (i : Nat) => half * q) (twiceNat k) = psum K (fn (i : Nat) => q) k :=
+  (nat_rec (k. psum K (fn (i : Nat) => half * q) (twiceNat k) = psum K (fn (i : Nat) => q) k) (refl 0) (k. h. (eq_trans Scalar (psum K (fn (i : Nat) => half * q) (twiceNat k) + half * q + half * q) (psum K (fn (i : Nat) => q) k + half * q + half * q) (psum K (fn (i : Nat) => q) k + q)
+    (eq_map Scalar Scalar (z. z + half * q + half * q) (psum K (fn (i : Nat) => half * q) (twiceNat k)) (psum K (fn (i : Nat) => q) k) h)
+    (eq_trans Scalar (psum K (fn (i : Nat) => q) k + half * q + half * q) (psum K (fn (i : Nat) => q) k + (half * q + half * q)) (psum K (fn (i : Nat) => q) k + q) (calc psum K (fn (i : Nat) => q) k + half * q + half * q = psum K (fn (i : Nat) => q) k + (half * q + half * q) by algebra)
+      (eq_map Scalar Scalar (z. psum K (fn (i : Nat) => q) k + z) (half * q + half * q) q (fhalf_sum K q))))) k) ;
+Schema powers_make_one (m : Nat) : psum K (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m) = 1 :=
+  (nat_rec (m. psum K (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m) = 1) (calc 0 + 1 = 1 by algebra)
+    (m. h. (eq_trans Scalar (psum K (fn (i : Nat) => half * powered K half 1 m) (twiceNat (powerOfTwo K m))) (psum K (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m)) 1 (twice_as_many K (powered K half 1 m) (powerOfTwo K m)) h)) m) ;
+# 2^m times 1 / 2^n is at most 1 / 2 for m < n.
+Schema few_cubes (m n j : Nat) (e : Id Nat (nadd (succ m) j) n) : psum K (fn (i : Nat) => powered K half 1 n) (powerOfTwo K m) <= half :=
+  (transport Nat (n. psum K (fn (i : Nat) => powered K half 1 n) (powerOfTwo K m) <= half) (nadd (succ m) j) n e
+    (fle_trans K (psum K (fn (i : Nat) => powered K half 1 (nadd (succ m) j)) (powerOfTwo K m)) (psum K (fn (i : Nat) => half * powered K half 1 m) (powerOfTwo K m)) half
+      (psum_below K (fn (i : Nat) => powered K half 1 (nadd (succ m) j)) (fn (i : Nat) => half * powered K half 1 m) (fn (i : Nat) => powered_decreases K half (both (0 <= half) (0 < 1 - half) (fst (fhalf_pos K)) (fsub_pos K half 1 (flt_eq K (half * 1) half 1 1 (calc half * 1 = half by algebra) (refl 1) (fhalf_less K 1 (fzero_lt_one K))))) 1 (fst (fzero_lt_one K)) (succ m) j) (powerOfTwo K m))
+      (fle_of_eq K (psum K (fn (i : Nat) => half * powered K half 1 m) (powerOfTwo K m)) half (eq_trans Scalar (psum K (fn (i : Nat) => half * powered K half 1 m) (powerOfTwo K m)) (half * psum K (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m)) half (psum_multiple K half (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m))
+        (eq_trans Scalar (half * psum K (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m)) (half * 1) half (eq_map Scalar Scalar (z. half * z) (psum K (fn (i : Nat) => powered K half 1 m) (powerOfTwo K m)) 1 (powers_make_one K m)) (calc half * 1 = half by algebra)))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+Schema thin_image_of_cubes (E F : NormedSpace K) (J : (Pi (g : NumFun K (Vec F)) -> Scalar)) (S : BumpIntegral K F J) (n k : Nat) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec F))) (u : AlwaysUniform K E)
+    (cubes : HasCubes K E k) (tents : HasTents K F J n) (few : psum K (fn (i : Nat) => powered K half 1 n) k <= half) (W : Sets (Vec E)) (f : Fun K E F) (oW : IsNormOpen K E W) (c1 : IsC K E F W (succ zero) f)
+  : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => (Exists (x : Vec E) * Both (W x) (f x =_F y))) :=
+  (exists_elim (P. t. (exists_elim (D. t. (exists_elim (s. t. (exists_elim (e. g. (exists_elim (A. a.
+    (thin_image_general em K complete E F J S P s e n k cc u D g few A a W f oW c1)) tents)) t)) t)) t)) cubes) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) ;
+open normed_signs K ;
+# Theorem 4.1.8 for m < n: a map of the class C^1 from an open set W of K^m to K^n has a null set as its image. Here n = m + 1 + j.
+# Its derivative at x maps K^m onto no K^n, so each point is critical, and this is what the theorem says for m < n.
+# Example: a curve x(t) of the class C^1 in the plane, with m = 1 and n = 2.
+Schema thin_image (m n j : Nat) (e : Id Nat (nadd (succ m) j) n) (cc : CountableChoice (Pi (i : Nat) -> NumFun K (Vec (normedPower K n)))) (W : Sets (Vec (normedPower K m))) (f : Fun K (normedPower K m) (normedPower K n)) (oW : IsNormOpen K (normedPower K m) W) (c1 : IsC K (normedPower K m) (normedPower K n) W (succ zero) f)
+  : IsNull K (Vec (normedPower K n)) (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n) (fn (y : Vec (normedPower K n)) => (Exists (x : Vec (normedPower K m)) * Both (W x) (Id (Vec (normedPower K n)) (f x) y))) :=
+  (thin_image_of_cubes em K complete (normedPower K m) (normedPower K n) (powerIntegral K I n) (power_integral K I (line_integral_laws em K complete I v) n) n (powerOfTwo K m) cc (fst (finite_like_power K m)) (power_cubes K m) (power_tents em K complete I v n) (few_cubes K m n j e) W f oW c1) ;
+End ;
