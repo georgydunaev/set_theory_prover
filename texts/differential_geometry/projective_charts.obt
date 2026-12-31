@@ -1,0 +1,451 @@
+# The projective space of a normed space G: Bär, Differential Geometry, Example 1.1.11 and Example 1.2.3 (3), the charts.
+#
+# How to read the names:
+#   P, line        a set P with a map line from the vectors v of G other than 0 to P; IsProjective says that P is the set of the lines through 0 in G and line v is
+#                  the line through v. projective_exists.obt has such a set
+#   b, q, l, c     for each index a the parts of a frame (IsLineFrame): the affine map x to b(x) + c from E into G is the embedding alpha of the notes, l is the linear
+#                  form that is 1 on its image, and q(v) is the coordinate of the vector v in E, so v = b(q(v)) + l(v) c
+#   frameDomain a  the lines on which l is not 0, that is, the lines that meet the image of alpha: U_alpha in the notes
+#   f              the coordinates of the lines: f(a, line v) = q(v) / l(v)
+#
+# Main statements:
+#   chart_values_exist     there is such a map f, by unique choice
+#   frameChart             the chart for the index a, from frameDomain a to all of E, with the inverse x to line (b(x) + c)
+#   projective_atlas       if each line lies in some frameDomain a, these charts are a smooth atlas
+#
+# Compared with the notes: they use one n-dimensional hyperplane for each chart, given by a matrix. Here E and G are any spaces like K^n, with frames.
+use "smooth_atlas.obt";
+use "arc_length.obt";
+use "radial_length.obt";
+use "../numbers/predicates.obt";
+
+Section (K : OrderedField) (G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P)) ;
+open normed_signs K ;
+
+# P is the set of the lines through 0 in G: each point of P is line v for some v, and line v = line w exactly if w is a multiple of v.
+# Example: the lines through 0 in R^2 with P the angles from 0 to pi, where 0 and pi are the same point.
+# Counterexample: the circle with line v = v / |v|: v and -v lie on one line.
+abbrevFm IsProjective :=
+  (Both (Forall (p : P) -> (Exists (v : Vec G) (n : (Not (Id (Vec G) v 0_G))) * Id P ((line v) n) p))
+    (Forall (v w : Vec G) (n : (Not (Id (Vec G) v 0_G))) (m : (Not (Id (Vec G) w 0_G))) -> Both
+      (Forall (e : Id P ((line v) n) ((line w) m)) -> (Exists (t : Scalar) * Id (Vec G) w (scaled G t v)))
+      (Forall (e : (Exists (t : Scalar) * Id (Vec G) w (scaled G t v))) -> Id P ((line v) n) ((line w) m)))) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) ;
+open normed_signs K ;
+
+# A frame: linear maps B from E to G, Q from G to E and L from G to K, and a vector C, with Q(B x + C) = x, L(B x + C) = 1 and v = B(Q v) + L(v) C.
+# Example: E = R^2 and G = R^3 with B(x, y) = (x, y, 0), C = (0, 0, 1), Q(x, y, z) = (x, y) and L(x, y, z) = z.
+# Counterexample: the same with C = 0: the plane B(x) + C contains 0, so it meets each line in it in many points.
+abbrevFm IsLineFrame (B : Fun K E G) (Q : Fun K G E) (L : Fun K G (fieldNormed K)) (C : Vec G) :=
+  (Both (Both (BoundedLinear K E G B) (Both (BoundedLinear K G E Q) (BoundedLinear K G (fieldNormed K) L)))
+  (Both (Both (Forall (x : Vec E) -> Id (Vec E) (Q (gadd (vecs G) (B x) C)) x) (Forall (x : Vec E) -> L (gadd (vecs G) (B x) C) = 1))
+  (Forall (v : Vec G) -> Id (Vec G) v (gadd (vecs G) (B (Q v)) (scaled G (L v) C))))) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P))
+  (A : (LargeType 0)) (b : (Pi (a : A) -> Fun K E G)) (q : (Pi (a : A) -> Fun K G E)) (l : (Pi (a : A) -> Fun K G (fieldNormed K)))
+  (c : (Pi (a : A) -> (el (vecs G)))) ;
+open normed_signs K ;
+
+# The lines that are spanned by a vector v with l(v) not 0.
+# Example: in R^3 with l(x, y, z) = z: the lines that are not in the plane z = 0.
+abbrevTerm frameDomain (a : A) : Sets P := (fn (p : P) => (Exists (v : Vec G) (n : (Not (Id (Vec G) v 0_G))) * Both (Id P ((line v) n) p)
+  (Not ((l a) v = 0)))) ;
+# x is the coordinate of the line p: x = q(v) / l(v) for a vector v on p.
+# Example: in R^3 with l(x, y, z) = z and q(x, y, z) = (x, y) the line through (2, 4, 2) has the coordinate (1, 2).
+abbrevFm IsChartValue (a : A) (p : P) (x : Vec E) := (Exists (v : Vec G) (n : (Not (Id (Vec G) v 0_G))) * Both (Both (Id P ((line v) n) p) (Not ((l a) v = 0)))
+  (Id (Vec E) x (scaled E (inv ((l a) v)) ((q a) v)))) ;
+# The pairs of an index a and a line in frameDomain a.
+# Example: a and the line through c(a).
+abbrevTerm FramePoints : Large := (Sigma (a : A) * Part P (frameDomain K E G P line A b q l c a)) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- numbers ----
+Schema ratio_same (t s : Scalar) (n : t * s ≠ 0) (m : s ≠ 0) : inv (t * s) * t = inv s :=
+  (fmul_cancel K s (inv (t * s) * t) (inv s) m
+    (eq_trans Scalar (s * (inv (t * s) * t)) (t * s * inv (t * s)) (s * inv s) (calc s * (inv (t * s) * t) = t * s * inv (t * s) by algebra)
+      (eq_trans Scalar (t * s * inv (t * s)) 1 (s * inv s) (finv_right K (t * s) n) (eq_sym Scalar (s * inv s) 1 (finv_right K s m))))) ;
+Schema inverse_of_one : inv 1 = 1 :=
+  (eq_trans Scalar (inv 1) (1 * inv 1) 1 (calc inv 1 = 1 * inv 1 by algebra) (finv_right K 1 (fpos_ne_zero K 1 (fzero_lt_one K)))) ;
+Schema inverse_not_zero (s : Scalar) (n : s ≠ 0) : inv s ≠ 0 :=
+  (fn (e : inv s = 0) => ((fpos_ne_zero K 1 (fzero_lt_one K)) (eq_trans Scalar 1 (s * inv s) 0 (eq_sym Scalar (s * inv s) 1 (finv_right K s n))
+    (eq_trans Scalar (s * inv s) (s * 0) 0 (eq_map Scalar Scalar (z. s * z) (inv s) 0 e) (calc s * 0 = 0 by algebra))))) ;
+# the numbers other than 0 are an open set
+Schema nonzero_open : IsNormOpen K (fieldNormed K) (fn (y : Scalar) => Not (y = 0)) :=
+  (fn (a : Scalar) (n : Not (a = 0)) =>
+    (has_norm_ball K (fieldNormed K) (fn (y : Scalar) => Not (y = 0)) a (|a|) (fabs_pos K a n)
+      (fn (y : Scalar) (h : (normBall K (fieldNormed K) a (|a|)) y) (e : y = 0) =>
+        ((snd (transport Scalar (z. z < |a|) (|y - a|) (|a|)
+          (eq_trans Scalar (|y - a|) (| -a|) (|a|) (eq_map Scalar Scalar (z. |z|) (y - a) (-a)
+            (eq_trans Scalar (y - a) (0 - a) (-a) (eq_map Scalar Scalar (z. z - a) y 0 e) (calc 0 - a = -a by algebra))) (fabs_neg K a)) h)) (refl (|a|)))))) ;
+
+End ;
+
+Section (K : OrderedField) (E F G : NormedSpace K) ;
+open normed_signs K ;
+
+Schema both_bounded (M : Fun K F G) (L : Fun K E F) (m : BoundedLinear K F G M) (l : BoundedLinear K E F L) : BoundedLinear K E G (fn (x : Vec E) => M (L x)) :=
+  (both (IsLinear K E G (fn (x : Vec E) => M (L x))) (Bounded K E G (fn (x : Vec E) => M (L x))) (linear_compose K E F G M L (fst m) (fst l))
+    (bounded_after K E F G M L (snd m) (snd l))) ;
+
+End ;
+
+Section (K : OrderedField) (H E : NormedSpace K) (hH : FiniteLike K H) ;
+open normed_signs K ;
+
+Schema where_nonzero_open (S : Sets (Vec H)) (s : Fun K H (fieldNormed K)) (j : IsSmooth K H (fieldNormed K) (allPoints K H) s) : IsNormOpen K H
+  (fn (x : Vec H) => Not (s x = 0)) :=
+  (preimage_is_open K H (fieldNormed K) s (fn (x : Vec H) => ((smooth_continuous_on K H (fieldNormed K) (allPoints K H) s j) x) (refl x))
+    (fn (y : Scalar) => Not (y = 0)) (nonzero_open K)) ;
+Schema nonzero_inverse_smooth (S : Sets (Vec H)) (o : IsNormOpen K H S) (s : Fun K H (fieldNormed K)) (j : IsSmooth K H (fieldNormed K) S s)
+  (n : (Forall (x : Vec H) (i : S x) -> Not (s x = 0))) : IsSmooth K H (fieldNormed K) S (fn (x : Vec H) => inv (s x)) :=
+  (smooth_same K H (fieldNormed K) S o (fn (x : Vec H) => inv (s x) * 1) (fn (x : Vec H) => inv (s x))
+    (fn (x : Vec H) (i : S x) => (calc inv (s x) * 1 = inv (s x) by algebra))
+    (smooth_inverse_family K H (fieldNormed K) hH (finite_like_field K) S o (fn (x : Vec H) => (fn (z : Scalar) => s x * z))
+      (fn (x : Vec H) => (fn (z : Scalar) => inv (s x) * z))
+      (fn (x : Vec H) (i : S x) => homothety_linear K (fieldNormed K) (s x))
+      (fn (x : Vec H) (i : S x) => (both (Forall (z : Scalar) -> s x * (inv (s x) * z) = z) (Forall (z : Scalar) -> inv (s x) * (s x * z) = z)
+          (fn (z : Scalar) => (cancel_left K (s x) (inv (s x)) z (finv_right K (s x) ((n x) i))))
+            (fn (z : Scalar) => (cancel_left K (inv (s x)) (s x) z (finv_left K (s x) ((n x) i))))))
+      (fn (v : Scalar) => (smooth_times K H (fieldNormed K) S s (constantMap K H (fieldNormed K) v) j (smooth_constant K H (fieldNormed K) S v))) 1)) ;
+Schema affine_smooth (S : Sets (Vec H)) (g : Fun K H E) (gl : BoundedLinear K H E g) (k : Vec E) : IsSmooth K H E S (fn (x : Vec H) => gadd (vecs E) (g x) k) :=
+  (smooth_sum K H E S g (constantMap K H E k) (smooth_linear K H E S g gl) (smooth_constant K H E S k)) ;
+Schema affine_open (s : Fun K H (fieldNormed K)) (sl : BoundedLinear K H (fieldNormed K) s) (m : Scalar) : IsNormOpen K H (fn (x : Vec H) => Not (s x + m = 0))
+  :=
+  (where_nonzero_open K H E hH (allPoints K H) (fn (x : Vec H) => s x + m) (affine_smooth K H (fieldNormed K) hH (allPoints K H) s sl m)) ;
+# the map x to (g x + k) / (s x + m) for linear maps g and s
+Schema fraction_smooth (g : Fun K H E) (gl : BoundedLinear K H E g) (k : Vec E) (s : Fun K H (fieldNormed K)) (sl : BoundedLinear K H (fieldNormed K) s)
+  (m : Scalar)
+    : Both (IsNormOpen K H (fn (x : Vec H) => Not (s x + m = 0))) (IsSmooth K H E (fn (x : Vec H) => Not (s x + m = 0))
+      (fn (x : Vec H) => scaled E (inv (s x + m)) (gadd (vecs E) (g x) k))) :=
+  (both (IsNormOpen K H (fn (x : Vec H) => Not (s x + m = 0))) (IsSmooth K H E (fn (x : Vec H) => Not (s x + m = 0))
+    (fn (x : Vec H) => scaled E (inv (s x + m)) (gadd (vecs E) (g x) k)))
+    (affine_open K H E hH s sl m)
+    (smooth_times K H E (fn (x : Vec H) => Not (s x + m = 0)) (fn (x : Vec H) => inv (s x + m)) (fn (x : Vec H) => gadd (vecs E) (g x) k)
+      (nonzero_inverse_smooth K H E hH (fn (x : Vec H) => Not (s x + m = 0)) (affine_open K H E hH s sl m) (fn (x : Vec H) => s x + m)
+        (affine_smooth K H (fieldNormed K) hH (fn (x : Vec H) => Not (s x + m = 0)) s sl m) (fn (x : Vec H) (i : Not (s x + m = 0)) => i))
+      (affine_smooth K H E hH (fn (x : Vec H) => Not (s x + m = 0)) g gl k))) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P))
+  (A : (LargeType 0)) (b : (Pi (a : A) -> Fun K E G)) (q : (Pi (a : A) -> Fun K G E)) (l : (Pi (a : A) -> Fun K G (fieldNormed K)))
+  (c : (Pi (a : A) -> (el (vecs G)))) (pr : IsProjective K G P line) (fr : (Forall (a : A) -> IsLineFrame K E G (b a) (q a) (l a) (c a))) ;
+open normed_signs K ;
+
+# ---- the coordinate of a line ----
+Schema form_of_multiple (a : A) (v w : Vec G) (t : Scalar) (e : Id (Vec G) w (scaled G t v)) : (l a) w = t * (l a) v :=
+  (eq_trans Scalar ((l a) w) ((l a) (scaled G t v)) (t * (l a) v) (eq_map (Vec G) Scalar (z. (l a) z) w (scaled G t v) e)
+    (((snd (fst (snd (snd (fst (fr a)))))) t) v)) ;
+Schema value_of_multiple (a : A) (v w : Vec G) (t : Scalar) (e : Id (Vec G) w (scaled G t v)) (n : Not ((l a) v = 0)) (m : Not ((l a) w = 0)) : Id (Vec E)
+  (scaled E (inv ((l a) w)) ((q a) w)) (scaled E (inv ((l a) v)) ((q a) v)) :=
+  (eq_trans (Vec E) (scaled E (inv ((l a) w)) ((q a) w)) (scaled E (inv (t * (l a) v)) (scaled E t ((q a) v))) (scaled E (inv ((l a) v)) ((q a) v))
+    (eq_map2 Scalar (Vec E) (Vec E) (y. z. scaled E (inv y) z) ((l a) w) (t * (l a) v) ((q a) w) (scaled E t ((q a) v))
+      (form_of_multiple K E G P line A b q l c pr fr a v w t e) (eq_trans (Vec E) ((q a) w) ((q a) (scaled G t v)) (scaled E t ((q a) v))
+        (eq_map (Vec G) (Vec E) (z. (q a) z) w (scaled G t v) e) (((snd (fst (fst (snd (fst (fr a)))))) t) v)))
+    (eq_trans (Vec E) (scaled E (inv (t * (l a) v)) (scaled E t ((q a) v))) (scaled E (inv (t * (l a) v) * t) ((q a) v)) (scaled E (inv ((l a) v)) ((q a) v))
+      (eq_sym (Vec E) (scaled E (inv (t * (l a) v) * t) ((q a) v)) (scaled E (inv (t * (l a) v)) (scaled E t ((q a) v)))
+        (mul_scaled K E (inv (t * (l a) v)) t ((q a) v)))
+      (eq_map Scalar (Vec E) (z. scaled E z ((q a) v)) (inv (t * (l a) v) * t) (inv ((l a) v))
+        (ratio_same K t ((l a) v) (fn (y : t * (l a) v = 0) => (m (eq_trans Scalar ((l a) w) (t * (l a) v) 0
+          (form_of_multiple K E G P line A b q l c pr fr a v w t e) y))) n)))) ;
+Schema line_value_unique (a : A) (p : P) (x y : Vec E) (h : (IsChartValue K E G P line A b q l c a p x)) (k : (IsChartValue K E G P line A b q l c a p y)) : Id
+  (Vec E) y x :=
+  (exists_elim (v. i. (exists_elim (n. r. (exists_elim (w. j. (exists_elim (m. s. (exists_elim
+      (t. e. (eq_trans (Vec E) y (scaled E (inv ((l a) w)) ((q a) w)) x (snd s)
+        (eq_trans (Vec E) (scaled E (inv ((l a) w)) ((q a) w)) (scaled E (inv ((l a) v)) ((q a) v)) x
+        (value_of_multiple K E G P line A b q l c pr fr a v w t e (snd (fst r)) (snd (fst s)))
+        (eq_sym (Vec E) x (scaled E (inv ((l a) v)) ((q a) v)) (snd r)))))
+      ((fst (((((snd pr) v) w) n) m)) (eq_trans P ((line v) n) p ((line w) m) (fst (fst r)) (eq_sym P ((line w) m) p (fst (fst s)))))))
+      j)) k)) i)) h) ;
+Schema line_value_exists (a : A) (p : P) (h : (frameDomain K E G P line A b q l c a) p) : (Exists (x : Vec E) * (IsChartValue K E G P line A b q l c a p x)) :=
+  (exists_elim (v. i. (exists_elim (n. r. (exists_intro (x. (IsChartValue K E G P line A b q l c a p x)) (scaled E (inv ((l a) v)) ((q a) v))
+      (exists_intro (v'. (Exists (n : (Not (Id (Vec G) v' 0_G))) * Both (Both (Id P ((line v') n) p) (Not ((l a) v' = 0)))
+        (Id (Vec E) (scaled E (inv ((l a) v)) ((q a) v)) (scaled E (inv ((l a) v')) ((q a) v'))))) v
+        (exists_intro (n. Both (Both (Id P ((line v) n) p) (Not ((l a) v = 0)))
+          (Id (Vec E) (scaled E (inv ((l a) v)) ((q a) v)) (scaled E (inv ((l a) v)) ((q a) v)))) n
+          (both (Both (Id P ((line v) n) p) (Not ((l a) v = 0))) (Id (Vec E) (scaled E (inv ((l a) v)) ((q a) v)) (scaled E (inv ((l a) v)) ((q a) v))) r
+            (refl (scaled E (inv ((l a) v)) ((q a) v)))))))) i)) h) ;
+Schema chart_values_exist (uc : UniqueChoice (FramePoints K E G P line A b q l c) (Vec E)) :
+  (Exists (f : (Pi (z : (FramePoints K E G P line A b q l c)) -> Vec E)) *
+  (Forall (z : (FramePoints K E G P line A b q l c)) -> (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) (f z)))) :=
+  ((uc (fn (z : (FramePoints K E G P line A b q l c)) (x : Vec E) => (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) x)))
+    (fn (z : (FramePoints K E G P line A b q l c)) => (exists_elim (x. h.
+      (exists_intro (x. Both (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) x)
+      (Forall (y : Vec E) (k : (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) y)) -> Id (Vec E) y x)) x
+        (both (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) x)
+          (Forall (y : Vec E) (k : (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) y)) -> Id (Vec E) y x) h
+          (fn (y : Vec E) (k : (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) y)) =>
+          (line_value_unique K E G P line A b q l c pr fr (fst z) (fst (snd z)) x y h k)))))
+      (line_value_exists K E G P line A b q l c pr fr (fst z) (fst (snd z)) (snd (snd z)))))) ;
+
+# ---- the points b(x) + c ----
+Schema place_not_zero (a : A) (x : Vec E) : (Not (Id (Vec G) (gadd (vecs G) ((b a) x) (c a)) 0_G)) :=
+  (fn (e : Id (Vec G) (gadd (vecs G) ((b a) x) (c a)) 0_G) => ((fpos_ne_zero K 1 (fzero_lt_one K))
+    (eq_trans Scalar 1 ((l a) (gadd (vecs G) ((b a) x) (c a))) 0 (eq_sym Scalar ((l a) (gadd (vecs G) ((b a) x) (c a))) 1 ((snd (fst (snd (fr a)))) x))
+    (eq_trans Scalar ((l a) (gadd (vecs G) ((b a) x) (c a))) ((l a) 0_G) 0 (eq_map (Vec G) Scalar (z. (l a) z) (gadd (vecs G) ((b a) x) (c a)) 0_G e)
+      (linear_zero K G (fieldNormed K) (l a) (fst (snd (snd (fst (fr a)))))))))) ;
+Schema place_form_not_zero (a : A) (x : Vec E) : Not ((l a) (gadd (vecs G) ((b a) x) (c a)) = 0) :=
+  (fn (e : (l a) (gadd (vecs G) ((b a) x) (c a)) = 0) => ((fpos_ne_zero K 1 (fzero_lt_one K))
+    (eq_trans Scalar 1 ((l a) (gadd (vecs G) ((b a) x) (c a))) 0 (eq_sym Scalar ((l a) (gadd (vecs G) ((b a) x) (c a))) 1 ((snd (fst (snd (fr a)))) x)) e))) ;
+Schema place_in_domain (a : A) (x : Vec E) : (frameDomain K E G P line A b q l c a)
+  ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) :=
+  (exists_intro (v. (Exists (n : (Not (Id (Vec G) v 0_G))) * Both (Id P ((line v) n)
+    ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) (Not ((l a) v = 0)))) (gadd (vecs G) ((b a) x) (c a))
+    (exists_intro (n. Both (Id P ((line (gadd (vecs G) ((b a) x) (c a))) n)
+      ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) (Not ((l a) (gadd (vecs G) ((b a) x) (c a)) = 0)))
+      (place_not_zero K E G P line A b q l c pr fr a x)
+      (both (Id P ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))
+        ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) (Not ((l a) (gadd (vecs G) ((b a) x) (c a)) = 0))
+        (refl ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)))
+        (place_form_not_zero K E G P line A b q l c pr fr a x)))) ;
+# b(q(v) / l(v)) + c = v / l(v)
+Schema place_of_value (a : A) (v : Vec G) (n : Not ((l a) v = 0)) : Id (Vec G) (gadd (vecs G) ((b a) (scaled E (inv ((l a) v)) ((q a) v))) (c a))
+  (scaled G (inv ((l a) v)) v) :=
+  (eq_sym (Vec G) (scaled G (inv ((l a) v)) v) (gadd (vecs G) ((b a) (scaled E (inv ((l a) v)) ((q a) v))) (c a))
+    (eq_trans (Vec G) (scaled G (inv ((l a) v)) v) (scaled G (inv ((l a) v)) (gadd (vecs G) ((b a) ((q a) v)) (scaled G ((l a) v) (c a))))
+      (gadd (vecs G) ((b a) (scaled E (inv ((l a) v)) ((q a) v))) (c a))
+      (eq_map (Vec G) (Vec G) (z. scaled G (inv ((l a) v)) z) v (gadd (vecs G) ((b a) ((q a) v)) (scaled G ((l a) v) (c a))) ((snd (snd (fr a))) v))
+      (eq_trans (Vec G) (scaled G (inv ((l a) v)) (gadd (vecs G) ((b a) ((q a) v)) (scaled G ((l a) v) (c a))))
+        (gadd (vecs G) (scaled G (inv ((l a) v)) ((b a) ((q a) v))) (scaled G (inv ((l a) v)) (scaled G ((l a) v) (c a))))
+        (gadd (vecs G) ((b a) (scaled E (inv ((l a) v)) ((q a) v))) (c a))
+        (scaled_add K G (inv ((l a) v)) ((b a) ((q a) v)) (scaled G ((l a) v) (c a)))
+        (eq_map2 (Vec G) (Vec G) (Vec G) (y. z. gadd (vecs G) y z) (scaled G (inv ((l a) v)) ((b a) ((q a) v))) ((b a) (scaled E (inv ((l a) v)) ((q a) v)))
+          (scaled G (inv ((l a) v)) (scaled G ((l a) v) (c a))) (c a)
+          (eq_sym (Vec G) ((b a) (scaled E (inv ((l a) v)) ((q a) v))) (scaled G (inv ((l a) v)) ((b a) ((q a) v)))
+            (((snd (fst (fst (fst (fr a))))) (inv ((l a) v))) ((q a) v)))
+          (eq_trans (Vec G) (scaled G (inv ((l a) v)) (scaled G ((l a) v) (c a))) (scaled G (inv ((l a) v) * (l a) v) (c a)) (c a)
+            (eq_sym (Vec G) (scaled G (inv ((l a) v) * (l a) v) (c a)) (scaled G (inv ((l a) v)) (scaled G ((l a) v) (c a)))
+            (mul_scaled K G (inv ((l a) v)) ((l a) v) (c a)))
+            (eq_trans (Vec G) (scaled G (inv ((l a) v) * (l a) v) (c a)) (scaled G 1 (c a)) (c a)
+              (eq_map Scalar (Vec G) (z. scaled G z (c a)) (inv ((l a) v) * (l a) v) 1 (finv_left K ((l a) v) n)) (one_scaled K G (c a)))))))) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P))
+  (A : (LargeType 0)) (b : (Pi (a : A) -> Fun K E G)) (q : (Pi (a : A) -> Fun K G E)) (l : (Pi (a : A) -> Fun K G (fieldNormed K)))
+  (c : (Pi (a : A) -> (el (vecs G)))) (pr : IsProjective K G P line) (fr : (Forall (a : A) -> IsLineFrame K E G (b a) (q a) (l a) (c a)))
+    (f : (Pi (z : (FramePoints K E G P line A b q l c)) -> (el (vecs E))))
+      (fv : (Forall (z : (FramePoints K E G P line A b q l c)) -> (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) (f z)))) ;
+open normed_signs K ;
+
+Schema line_value_at (a : A) (v : Vec G) (n : (Not (Id (Vec G) v 0_G))) (h : (frameDomain K E G P line A b q l c a) ((line v) n)) (m : Not ((l a) v = 0)) : Id
+  (Vec E) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a (part P (frameDomain K E G P line A b q l c a) ((line v) n) h)))
+  (scaled E (inv ((l a) v)) ((q a) v)) :=
+  (line_value_unique K E G P line A b q l c pr fr a ((line v) n) (scaled E (inv ((l a) v)) ((q a) v))
+    (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a (part P (frameDomain K E G P line A b q l c a) ((line v) n) h)))
+    (exists_intro (v'. (Exists (n' : (Not (Id (Vec G) v' 0_G))) * Both (Both (Id P ((line v') n') ((line v) n)) (Not ((l a) v' = 0)))
+      (Id (Vec E) (scaled E (inv ((l a) v)) ((q a) v)) (scaled E (inv ((l a) v')) ((q a) v'))))) v
+        (exists_intro (n'. Both (Both (Id P ((line v) n') ((line v) n)) (Not ((l a) v = 0)))
+          (Id (Vec E) (scaled E (inv ((l a) v)) ((q a) v)) (scaled E (inv ((l a) v)) ((q a) v)))) n
+          (both (Both (Id P ((line v) n) ((line v) n)) (Not ((l a) v = 0)))
+            (Id (Vec E) (scaled E (inv ((l a) v)) ((q a) v)) (scaled E (inv ((l a) v)) ((q a) v)))
+            (both (Id P ((line v) n) ((line v) n)) (Not ((l a) v = 0)) (refl ((line v) n)) m) (refl (scaled E (inv ((l a) v)) ((q a) v))))))
+    (fv (pair (a. Part P (frameDomain K E G P line A b q l c a)) a (part P (frameDomain K E G P line A b q l c a) ((line v) n) h)))) ;
+Schema value_of_place (a : A) (x : Vec E) (h : (frameDomain K E G P line A b q l c a)
+  ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) : Id (Vec E)
+  (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a (part P (frameDomain K E G P line A b q l c a)
+  ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) h))) x :=
+  (eq_trans (Vec E) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a
+    (part P (frameDomain K E G P line A b q l c a) ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) h)))
+    (scaled E (inv ((l a) (gadd (vecs G) ((b a) x) (c a)))) ((q a) (gadd (vecs G) ((b a) x) (c a)))) x
+    (line_value_at K E G P line A b q l c pr fr f fv a (gadd (vecs G) ((b a) x) (c a)) (place_not_zero K E G P line A b q l c pr fr a x) h
+    (place_form_not_zero K E G P line A b q l c pr fr a x))
+    (eq_trans (Vec E) (scaled E (inv ((l a) (gadd (vecs G) ((b a) x) (c a)))) ((q a) (gadd (vecs G) ((b a) x) (c a)))) (scaled E 1 x) x
+      (eq_map2 Scalar (Vec E) (Vec E) (y. z. scaled E y z) (inv ((l a) (gadd (vecs G) ((b a) x) (c a)))) 1 ((q a) (gadd (vecs G) ((b a) x) (c a))) x
+        (eq_trans Scalar (inv ((l a) (gadd (vecs G) ((b a) x) (c a)))) (inv 1) 1
+        (eq_map Scalar Scalar (z. inv z) ((l a) (gadd (vecs G) ((b a) x) (c a))) 1 ((snd (fst (snd (fr a)))) x)) (inverse_of_one K))
+        ((fst (fst (snd (fr a)))) x))
+      (one_scaled K E x))) ;
+# the line through b(x) + c for x = f(p) is p
+Schema place_line (a : A) (p : P) (x : Vec E) (h : (IsChartValue K E G P line A b q l c a p x)) : Id P
+  ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) p :=
+  (exists_elim (v. i. (exists_elim (n. r.
+      (eq_trans P ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) ((line v) n) p
+        (eq_sym P ((line v) n) ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))
+        ((snd (((((snd pr) v) (gadd (vecs G) ((b a) x) (c a))) n) (place_not_zero K E G P line A b q l c pr fr a x)))
+          (exists_intro (t. Id (Vec G) (gadd (vecs G) ((b a) x) (c a)) (scaled G t v)) (inv ((l a) v))
+            (eq_trans (Vec G) (gadd (vecs G) ((b a) x) (c a)) (gadd (vecs G) ((b a) (scaled E (inv ((l a) v)) ((q a) v))) (c a)) (scaled G (inv ((l a) v)) v)
+              (eq_map (Vec E) (Vec G) (z. (gadd (vecs G) ((b a) z) (c a))) x (scaled E (inv ((l a) v)) ((q a) v)) (snd r))
+              (place_of_value K E G P line A b q l c pr fr a v (snd (fst r))))))) (fst (fst r))))
+      i)) h) ;
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P))
+  (A : (LargeType 0)) (b : (Pi (a : A) -> Fun K E G)) (q : (Pi (a : A) -> Fun K G E)) (l : (Pi (a : A) -> Fun K G (fieldNormed K)))
+  (c : (Pi (a : A) -> (el (vecs G)))) (f : (Pi (z : (FramePoints K E G P line A b q l c)) -> (el (vecs E)))) ;
+open normed_signs K ;
+
+# The coordinate f(a, s) of the line s, as a function of s.
+# Example: in R^3 with l(x, y, z) = z the line through (2, 4, 2) goes to (1, 2).
+abbrevTerm lineReading (a : A) : Reading K P E (frameDomain K E G P line A b q l c a) :=
+  (fn (s : Part P (frameDomain K E G P line A b q l c a)) => f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s)) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P))
+  (A : (LargeType 0)) (b : (Pi (a : A) -> Fun K E G)) (q : (Pi (a : A) -> Fun K G E)) (l : (Pi (a : A) -> Fun K G (fieldNormed K)))
+  (c : (Pi (a : A) -> (el (vecs G)))) (pr : IsProjective K G P line) (fr : (Forall (a : A) -> IsLineFrame K E G (b a) (q a) (l a) (c a)))
+    (f : (Pi (z : (FramePoints K E G P line A b q l c)) -> (el (vecs E))))
+      (fv : (Forall (z : (FramePoints K E G P line A b q l c)) -> (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) (f z)))) ;
+open normed_signs K ;
+
+# The line s to its coordinate f(a, s), with values in the whole of E.
+# Example: in R^3 with l(x, y, z) = z the line through (2, 4, 2) goes to (1, 2).
+abbrevTerm chartForward (a : A) : ChartMap P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E) :=
+  (fn (s : Part P (frameDomain K E G P line A b q l c a)) => (point (normSpace K E) (allPoints K E)
+  (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s)) (refl (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s))))) ;
+# x to the line through b(x) + c.
+# Example: in R^3 with l(x, y, z) = z the point (1, 2) goes to the line through (1, 2, 1).
+abbrevTerm chartBackward (a : A) : ChartInverse P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E) :=
+  (fn (x : (Points (normSpace K E) (allPoints K E))) => (part P (frameDomain K E G P line A b q l c a)
+  ((line (gadd (vecs G) ((b a) (fst x)) (c a))) (place_not_zero K E G P line A b q l c pr fr a (fst x)))
+  (place_in_domain K E G P line A b q l c pr fr a (fst x)))) ;
+Schema frame_left (irr : ProofIrrelevance) (a : A) : LeftInverse P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E)
+  (chartForward K E G P line A b q l c pr fr f fv a) (chartBackward K E G P line A b q l c pr fr f fv a) :=
+  (fn (s : Part P (frameDomain K E G P line A b q l c a)) => (with_proofs_equal irr P (m. (frameDomain K E G P line A b q l c a) m)
+    (part P (frameDomain K E G P line A b q l c a) ((line (gadd (vecs G) ((b a) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s))) (c a)))
+    (place_not_zero K E G P line A b q l c pr fr a (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s))))
+    (place_in_domain K E G P line A b q l c pr fr a (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s)))) s
+    (place_line K E G P line A b q l c pr fr f fv a (fst s) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s))
+    (fv (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s))))) ;
+Schema frame_right (irr : ProofIrrelevance) (a : A) : RightInverse P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E)
+  (chartForward K E G P line A b q l c pr fr f fv a) (chartBackward K E G P line A b q l c pr fr f fv a) :=
+  (fn (x : (Points (normSpace K E) (allPoints K E))) => (with_proofs_equal irr (Vec E) (m. (allPoints K E) m)
+    (point (normSpace K E) (allPoints K E) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a
+    (part P (frameDomain K E G P line A b q l c a) ((line (gadd (vecs G) ((b a) (fst x)) (c a))) (place_not_zero K E G P line A b q l c pr fr a (fst x)))
+    (place_in_domain K E G P line A b q l c pr fr a (fst x))))) (refl (f
+    (pair (a. Part P (frameDomain K E G P line A b q l c a)) a (part P (frameDomain K E G P line A b q l c a)
+    ((line (gadd (vecs G) ((b a) (fst x)) (c a))) (place_not_zero K E G P line A b q l c pr fr a (fst x)))
+    (place_in_domain K E G P line A b q l c pr fr a (fst x))))))) x (value_of_place K E G P line A b q l c pr fr f fv a (fst x)
+    (place_in_domain K E G P line A b q l c pr fr a (fst x))))) ;
+# The chart for the index a: the lines on which l is not 0, with the coordinate f, and the inverse x to line (b(x) + c).
+# Example: in R^3 with l(x, y, z) = z the line through (2, 4, 2) goes to (1, 2), and (1, 2) to the line through (1, 2, 1).
+abbrevTerm frameChart (irr : ProofIrrelevance) (a : A) : Chart P (normSpace K E) :=
+  mkChart P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E) (chartForward K E G P line A b q l c pr fr f fv a)
+    (chartBackward K E G P line A b q l c pr fr f fv a)
+    (both (LeftInverse P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E) (chartForward K E G P line A b q l c pr fr f fv a)
+      (chartBackward K E G P line A b q l c pr fr f fv a)) (RightInverse P (normSpace K E) (frameDomain K E G P line A b q l c a) (allPoints K E)
+      (chartForward K E G P line A b q l c pr fr f fv a) (chartBackward K E G P line A b q l c pr fr f fv a))
+      (frame_left K E G P line A b q l c pr fr f fv irr a) (frame_right K E G P line A b q l c pr fr f fv irr a)) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (P : (LargeType 0)) (line : (Pi (v : (el (vecs G))) (n : (Not (Id (el (vecs G)) v (gzero (vecs G))))) -> P))
+  (A : (LargeType 0)) (b : (Pi (a : A) -> Fun K E G)) (q : (Pi (a : A) -> Fun K G E)) (l : (Pi (a : A) -> Fun K G (fieldNormed K)))
+  (c : (Pi (a : A) -> (el (vecs G)))) (pr : IsProjective K G P line) (fr : (Forall (a : A) -> IsLineFrame K E G (b a) (q a) (l a) (c a)))
+    (f : (Pi (z : (FramePoints K E G P line A b q l c)) -> (el (vecs E))))
+      (fv : (Forall (z : (FramePoints K E G P line A b q l c)) -> (IsChartValue K E G P line A b q l c (fst z) (fst (snd z)) (f z)))) (irr : ProofIrrelevance) ;
+open normed_signs K ;
+
+# ---- the change from the chart a to the chart b' ----
+Schema form_of_place (a b' : A) (x : Vec E) : (l b') (gadd (vecs G) ((b a) x) (c a)) = (l b') ((b a) x) + (l b') (c a) :=
+  (((fst (fst (snd (snd (fst (fr b')))))) ((b a) x)) (c a)) ;
+Schema place_in_other (a b' : A) (x : Vec E) (w : Not ((l b') ((b a) x) + (l b') (c a) = 0)) : (frameDomain K E G P line A b q l c b')
+  ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) :=
+  (exists_intro (v. (Exists (n : (Not (Id (Vec G) v 0_G))) * Both (Id P ((line v) n)
+    ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) (Not ((l b') v = 0)))) (gadd (vecs G) ((b a) x) (c a))
+    (exists_intro (n. Both (Id P ((line (gadd (vecs G) ((b a) x) (c a))) n)
+      ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) (Not ((l b') (gadd (vecs G) ((b a) x) (c a)) = 0)))
+      (place_not_zero K E G P line A b q l c pr fr a x)
+      (both (Id P ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))
+        ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) (Not ((l b') (gadd (vecs G) ((b a) x) (c a)) = 0))
+        (refl ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)))
+        (fn (e : (l b') (gadd (vecs G) ((b a) x) (c a)) = 0) => (w (eq_trans Scalar ((l b') ((b a) x) + (l b') (c a))
+        ((l b') (gadd (vecs G) ((b a) x) (c a))) 0 (eq_sym Scalar ((l b') (gadd (vecs G) ((b a) x) (c a))) ((l b') ((b a) x) + (l b') (c a))
+        (form_of_place K E G P line A b q l c pr fr f fv irr a b' x)) e)))))) ;
+Schema value_in_other (a b' : A) (x : Vec E) (w : Not ((l b') ((b a) x) + (l b') (c a) = 0))
+  (k : (frameDomain K E G P line A b q l c b') ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x))) : Id (Vec E)
+  (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))))
+  (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) b' (part P (frameDomain K E G P line A b q l c b')
+  ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) k))) :=
+  (eq_sym (Vec E) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) b'
+    (part P (frameDomain K E G P line A b q l c b') ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) k)))
+    (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))))
+    (eq_trans (Vec E) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) b'
+      (part P (frameDomain K E G P line A b q l c b') ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) k)))
+      (scaled E (inv ((l b') (gadd (vecs G) ((b a) x) (c a)))) ((q b') (gadd (vecs G) ((b a) x) (c a))))
+      (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))))
+      (line_value_at K E G P line A b q l c pr fr f fv b' (gadd (vecs G) ((b a) x) (c a)) (place_not_zero K E G P line A b q l c pr fr a x) k
+        (fn (e : (l b') (gadd (vecs G) ((b a) x) (c a)) = 0) => (w (eq_trans Scalar ((l b') ((b a) x) + (l b') (c a))
+        ((l b') (gadd (vecs G) ((b a) x) (c a))) 0 (eq_sym Scalar ((l b') (gadd (vecs G) ((b a) x) (c a))) ((l b') ((b a) x) + (l b') (c a))
+        (form_of_place K E G P line A b q l c pr fr f fv irr a b' x)) e))))
+      (eq_map2 Scalar (Vec E) (Vec E) (y. z. scaled E (inv y) z) ((l b') (gadd (vecs G) ((b a) x) (c a))) ((l b') ((b a) x) + (l b') (c a))
+        ((q b') (gadd (vecs G) ((b a) x) (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))) (form_of_place K E G P line A b q l c pr fr f fv irr a b' x)
+        (((fst (fst (fst (snd (fst (fr b')))))) ((b a) x)) (c a))))) ;
+Schema change_reads (a b' : A) (p : P) (x : Vec E) (h : (IsChartValue K E G P line A b q l c a p x)) (w : Not ((l b') ((b a) x) + (l b') (c a) = 0)) :
+  (Exists (k : (frameDomain K E G P line A b q l c b') p) * Id (Vec E) (scaled E (inv ((l b') ((b a) x) + (l b') (c a)))
+  (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a)))) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) b'
+  (part P (frameDomain K E G P line A b q l c b') p k)))) :=
+  (transport P (p. (Exists (k : (frameDomain K E G P line A b q l c b') p) * Id (Vec E)
+    (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))))
+    (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) b' (part P (frameDomain K E G P line A b q l c b') p k)))))
+    ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) p (place_line K E G P line A b q l c pr fr f fv a p x h)
+    (exists_intro (k. Id (Vec E) (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))))
+      (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) b' (part P (frameDomain K E G P line A b q l c b')
+      ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) k))))
+      (place_in_other K E G P line A b q l c pr fr f fv irr a b' x w) (value_in_other K E G P line A b q l c pr fr f fv irr a b' x w
+      (place_in_other K E G P line A b q l c pr fr f fv irr a b' x w)))) ;
+# if p lies in both domains, the other form is not 0 at b(x) + c
+Schema change_defined (a b' : A) (p : P) (x : Vec E) (h : (IsChartValue K E G P line A b q l c a p x)) (k : (frameDomain K E G P line A b q l c b') p) : Not
+  ((l b') ((b a) x) + (l b') (c a) = 0) :=
+  (fn (e : (l b') ((b a) x) + (l b') (c a) = 0) => (exists_elim (v. i. (exists_elim (n. r. (exists_elim (t. j.
+      ((snd r) (eq_trans Scalar ((l b') v) ((l b') (scaled G t (gadd (vecs G) ((b a) x) (c a)))) 0
+        (eq_map (Vec G) Scalar (z. (l b') z) v (scaled G t (gadd (vecs G) ((b a) x) (c a))) j)
+        (eq_trans Scalar ((l b') (scaled G t (gadd (vecs G) ((b a) x) (c a)))) (t * (l b') (gadd (vecs G) ((b a) x) (c a))) 0
+          (((snd (fst (snd (snd (fst (fr b')))))) t) (gadd (vecs G) ((b a) x) (c a)))
+          (eq_trans Scalar (t * (l b') (gadd (vecs G) ((b a) x) (c a))) (t * 0) 0
+            (eq_map Scalar Scalar (z. t * z) ((l b') (gadd (vecs G) ((b a) x) (c a))) 0
+            (eq_trans Scalar ((l b') (gadd (vecs G) ((b a) x) (c a))) ((l b') ((b a) x) + (l b') (c a)) 0
+            (form_of_place K E G P line A b q l c pr fr f fv irr a b' x) e)) (calc t * 0 = 0 by algebra))))))
+      ((fst (((((snd pr) (gadd (vecs G) ((b a) x) (c a))) v) (place_not_zero K E G P line A b q l c pr fr a x)) n))
+        (eq_trans P ((line (gadd (vecs G) ((b a) x) (c a))) (place_not_zero K E G P line A b q l c pr fr a x)) p ((line v) n)
+        (place_line K E G P line A b q l c pr fr f fv a p x h) (eq_sym P ((line v) n) p (fst r))))))
+      i)) k)) ;
+Schema change_smooth (hE : FiniteLike K E) (a b' : A) : Both (IsNormOpen K E (fn (x : Vec E) => Not ((l b') ((b a) x) + (l b') (c a) = 0)))
+  (IsSmooth K E E (fn (x : Vec E) => Not ((l b') ((b a) x) + (l b') (c a) = 0))
+  (fn (x : Vec E) => (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a)))))) :=
+  (fraction_smooth K E E hE (fn (x : Vec E) => (q b') ((b a) x)) (both_bounded K E G E (q b') (b a) (fst (snd (fst (fr b')))) (fst (fst (fr a))))
+    ((q b') (c a)) (fn (x : Vec E) => (l b') ((b a) x)) (both_bounded K E G (fieldNormed K) (l b') (b a) (snd (snd (fst (fr b')))) (fst (fst (fr a))))
+    ((l b') (c a))) ;
+Schema change_reads_as (a b' : A) : ReadsAs K P E (frameDomain K E G P line A b q l c a) (lineReading K E G P line A b q l c f a) P E
+  (frameDomain K E G P line A b q l c b') (lineReading K E G P line A b q l c f b') (m. m) (fn (x : Vec E) => Not ((l b') ((b a) x) + (l b') (c a) = 0))
+  (fn (x : Vec E) => (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a))))) :=
+  (fn (t : Part P (frameDomain K E G P line A b q l c a)) (w : (fn (x : Vec E) => Not ((l b') ((b a) x) + (l b') (c a) = 0))
+    (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a t))) =>
+    (change_reads K E G P line A b q l c pr fr f fv irr a b' (fst t) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a t))
+    (fv (pair (a. Part P (frameDomain K E G P line A b q l c a)) a t)) w)) ;
+Schema change_at_point (a b' : A) (s : Part P (frameDomain K E G P line A b q l c a)) (k : (frameDomain K E G P line A b q l c b') (fst s)) :
+  (fn (x : Vec E) => Not ((l b') ((b a) x) + (l b') (c a) = 0)) ((lineReading K E G P line A b q l c f a) s) :=
+  (change_defined K E G P line A b q l c pr fr f fv irr a b' (fst s) (f (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s))
+  (fv (pair (a. Part P (frameDomain K E G P line A b q l c a)) a s)) k) ;
+Schema change_form (hE : FiniteLike K E) (a b' : A) (s : Part P (frameDomain K E G P line A b q l c a)) (k : (frameDomain K E G P line A b q l c b') (fst s))
+  : HasLocalForm K P E (frameDomain K E G P line A b q l c a) (lineReading K E G P line A b q l c f a) P E (frameDomain K E G P line A b q l c b')
+  (lineReading K E G P line A b q l c f b') (m. m) s :=
+  (local_form K P E (frameDomain K E G P line A b q l c a) (lineReading K E G P line A b q l c f a) P E (frameDomain K E G P line A b q l c b')
+    (lineReading K E G P line A b q l c f b') (m. m) s (fn (x : Vec E) => Not ((l b') ((b a) x) + (l b') (c a) = 0))
+    (fn (x : Vec E) => (scaled E (inv ((l b') ((b a) x) + (l b') (c a))) (gadd (vecs E) ((q b') ((b a) x)) ((q b') (c a)))))
+    (fst (change_smooth K E G P line A b q l c pr fr f fv irr hE a b')) (change_at_point K E G P line A b q l c pr fr f fv irr a b' s k)
+    (snd (change_smooth K E G P line A b q l c pr fr f fv irr hE a b')) (change_reads_as K E G P line A b q l c pr fr f fv irr a b')) ;
+Schema projective_atlas (hE : FiniteLike K E) (cover : Covers P A (a. (frameDomain K E G P line A b q l c a))) : SmoothChartAtlas K P E A
+  (a. frameChart K E G P line A b q l c pr fr f fv irr a) :=
+  (both (OpenCodomains K P E A (a. frameChart K E G P line A b q l c pr fr f fv irr a))
+    (SmoothAtlas K P E A (a. (domainOf (frameChart K E G P line A b q l c pr fr f fv irr a)))
+    (a. (reading K P E (frameChart K E G P line A b q l c pr fr f fv irr a))))
+    (fn (a : A) => (whole_space_is_open K E))
+    (both (Covers P A (a. (domainOf (frameChart K E G P line A b q l c pr fr f fv irr a))))
+      (SmoothBetween K P E A (a. (domainOf (frameChart K E G P line A b q l c pr fr f fv irr a)))
+      (a. (reading K P E (frameChart K E G P line A b q l c pr fr f fv irr a))) P E A (a. (domainOf (frameChart K E G P line A b q l c pr fr f fv irr a)))
+      (a. (reading K P E (frameChart K E G P line A b q l c pr fr f fv irr a))) (m. m)) cover
+      (fn (a b' : A) (s : Part P (domainOf (frameChart K E G P line A b q l c pr fr f fv irr a)))
+        (k : (domainOf (frameChart K E G P line A b q l c pr fr f fv irr b')) (fst s)) => (change_form K E G P line A b q l c pr fr f fv irr hE a b' s k)))) ;
+
+End ;
