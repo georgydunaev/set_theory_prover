@@ -61,10 +61,12 @@ class Pages(unittest.TestCase):
         with open(os.path.join(REPO_DIR, "program/mktds/site/mktds_source_page.ML"), encoding="utf-8") as f:
             source = f.read()
         marks = re.search(r"val marks = \[(.*?)\]\n", source, re.S)[1]
-        used = set(re.findall(r'", "([a-z]+)"\)', marks)) | set(re.findall(r'page "([a-z]+)"', source))
+        used = set(re.findall(r'", "([a-z]+)"\)', marks)) | set(re.findall(r'page "([a-z-]+)"', source))
         used |= set(re.findall(r'\("([a-z]+)", "(?:def_)?"\)', source)) | {"proof", "qed", "if", "discouraged"}
+        for words in re.findall(r"val (?:naming|block)_words = \[(.*?)\]", source):
+            used |= set(re.findall(r'"([a-z]+)"', words))
         self.assertLessEqual(used, {entry for language, entry in proof_words.entries() if language == "mktds"})
-        self.assertGreater(len(used), 12)
+        self.assertGreater(len(used), 30)
 
 
 if __name__ == "__main__":

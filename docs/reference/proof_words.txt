@@ -353,3 +353,75 @@ Separates the variables behind a quantifier from the formula that it is about. T
 
 @ mktds/comma | , Comma
 Separates side conditions, or the choices in [[bracket|brackets]].
+
+# ==== .mktds: proofs in blocks ====
+
+@ mktds/fix | fix
+To prove that something holds for all x, `fix x;` takes one x and nothing else is known about it. What is left to prove is the sentence for this x.
+
+Behind [[with]] stands a name for what the quantifier says about x: in `fix x with h`, h says that x is a set, or that x is in the class over which the quantifier goes.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/assume | assume
+To prove an implication, `assume h : P;` takes its first half as known, under the name h. What is left to prove is its second half. To prove a negation, it takes the negated sentence as known, and a contradiction is left to prove.
+
+The sentence may be left out: `assume h;`. In a proof whose [[step|steps]] cite rules, `h = assume (P);` is a step with the hypothesis P, which a later step must discharge.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/suppose | suppose
+Begins a proof by contradiction: `suppose h : ~ P;` takes the opposite of what is to be proved as known, under the name h. A contradiction is left to prove.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/with | with
+Gives names to what is known about a new variable, see [[fix]] and [[obtain]].
+
+@ mktds/have | have
+`have h : P` states a sentence on the way, and its reason stands behind it: [[by]] with facts, or a [[proof]] of its own. Later steps use it under the name h.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/obtain | obtain
+From the fact that something exists, `obtain x with h : P` takes one such x, and h says that P holds for it. The reason, behind [[by]] or in a [[proof]], proves that it exists. Nothing else is known about x.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/calc | calc
+Begins a chain, as on paper: `calc h : a = b by p = c by q` proves a = c under the name h. Each step has its reason. Chains of <--> and --> are written in the same way.
+
+@ mktds/let | let
+`let c := t;` makes c a short name for the term t until the end of the proof.
+
+@ mktds/cases | cases
+Divides a proof: if the fact f says that P or Q holds, `cases f` proves the goal once in the [[case]] P and once in the case Q. `cases (P)` has the cases P and not P.
+
+@ mktds/case | case
+Begins one of the [[cases]]. In `case h : P`, h is the name of what is known in this case.
+
+@ mktds/unfold | unfold
+`unfold n;` replaces the symbol n by its definition in the sentence that is left to prove.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/show | show
+Proves what is left to prove, and so it ends a proof. The sentence may stand behind the word as a reminder; then comes the reason, [[by]] with facts or a [[proof]] of its own.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/by | by
+Gives the reason of a sentence: the facts from which it follows. A fact is the name of an earlier step, a theorem or an axiom.
+
+A program looks for the proof from these facts by propositional logic and the rules for quantifiers and equality, and the inference rules of MKTDS then check it. It uses no theorem and no definition that is not named. In `f[t, _]` the fact f is used for the term t. That a step is refused does not mean that it is wrong.
+
+> program/mktds/mktds_element_induction.mktds element_induction
+
+@ mktds/opening | opening
+Names the symbols whose definitions the program may use, besides the facts behind [[by]]: `by h opening Subclass`.
+
+@ mktds/derived | derived
+`derived by f` is a reason for a sentence which says that a coded theory proves something. It holds if the coded sentence follows by propositional logic from those that the facts give. See the glossary on [site:glossary/mktds.html#coded-theory|coded theories].
+
+@ mktds/left-out | _ Left out
+In `f[t, _]` the sign _ stands for a term that the program finds itself, see [[by]].

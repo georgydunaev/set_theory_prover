@@ -77,7 +77,7 @@ def declaration(text, name):
     word = "scheme|theorem" if text.lstrip("# ").startswith("program/mktds") else "|".join(view_obt.BLOCK_WORDS)
     m = re.search(rf"^(?:{word}) +{re.escape(name)}(?![\w']).*?;[ \t]*(?:#.*)?$", text, re.S | re.M)
     if m and re.match("Type|Const|scheme|theorem", m[0]):
-        m = re.compile(r".*?^(?:End *|qed \w+);", re.S | re.M).match(text, m.start())
+        m = re.compile(r".*?^(?:End *|qed(?: \w+)?);", re.S | re.M).match(text, m.start())
     if not m:
         raise WordError(f"no declaration {name}")
     return m.span()
@@ -91,8 +91,10 @@ def example(file, name):
     start, end = declaration(text, name)
     first, last = text.count("\n", 0, start), text.count("\n", 0, end)
     if not file.endswith(".obt"):
-        folder = "theorem_schemes" if text[start:].startswith("scheme") else "theorems"
-        return f'<p class="from">Example: <a href="../../MKTDS/{folder}/{name}.html">{name}</a> of MKTDS</p>\n<pre>{html.escape(text[start:end], quote=False)}</pre>\n'
+        kind = "theorem_schemes" if text[start:].startswith("scheme") else "theorems"
+        # the libraries over library.mktds have one outline and no pages of their own
+        place, system = (f"MKTDS/{kind}/{name}.html", "MKTDS") if file.endswith("/library.mktds") else (f"SelectorProofs/outline.html#{name}", "the selector proofs")
+        return f'<p class="from">Example: <a href="../../{place}">{name}</a> of {system}</p>\n<pre>{html.escape(text[start:end], quote=False)}</pre>\n'
     page = file.removesuffix(".obt") + ".html"
     links = view_obt.links_of(path, text, True, "../../" + view_obt.WORDS)
 
