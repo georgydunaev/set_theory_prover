@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1,mktd2,mktd3,obt,compiler}_tutorial.pdf.
+# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1_proofs,mktd1,mktd2,mktd3,obt,compiler}_tutorial.pdf.
 #
 #   bash tools/build_tutorials.sh            # run the examples, then typeset the PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
@@ -52,6 +52,8 @@ if [ "${1:-}" != --no-run ]; then
   # [WHY] The first check after a change of program/ saves a heap and prints its progress, so run it once before.
   (cd "${REPO}" && bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML) >/dev/null 2>&1
   capture mktd1_pass bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML
+  capture mktd1_proofs_pass ./obelisk check examples/tutorial/mktd1_first_proofs.mktd1
+  capture mktd1_proofs_fail ./obelisk check examples/tutorial/mktd1_wrong_step.mktd1
   capture mktd1_fail bash tools/mktd1_check.sh examples/tutorial/mktd1_wrong_proof.ML
   for s in nbgt base; do
     capture ${s}_session bash -c "cd program && timeout 100 poly -q --use ../examples/tutorial/${s}_first_steps.ML </dev/null | sed -n '/^=====BEGIN/,/^=====END/p' | sed '1d;\$d'"
@@ -59,7 +61,7 @@ if [ "${1:-}" != --no-run ]; then
 fi
 
 status=0
-for m in nbgt_tutorial base_tutorial mktd1_tutorial mktd2_tutorial mktd3_tutorial obt_tutorial compiler_tutorial; do
+for m in nbgt_tutorial base_tutorial mktd1_proofs_tutorial mktd1_tutorial mktd2_tutorial mktd3_tutorial obt_tutorial compiler_tutorial; do
   (cd "${T}" && for pass in 1 2 3 4; do
      timeout 100 pdflatex -interaction=nonstopmode -halt-on-error "${m}.tex" > "${m}.build.log" 2>&1 || exit 1
      [ "${pass}" != 1 ] || BIBINPUTS="${REPO}/docs/reference:" timeout 100 bibtex "${m}" > "${m}.build.log" 2>&1 || exit 1

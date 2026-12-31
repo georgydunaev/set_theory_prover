@@ -402,7 +402,7 @@ def sml_text(escaped: str) -> str:
 def check_mktd1(file_path: str, as_json: bool) -> int:
     """Check a file in the language of the MKTD1A library, with that library loaded (tools/mktd1_check.sh)."""
     abs_path = os.path.abspath(file_path)
-    result = subprocess.run(["bash", os.path.join(REPO_DIR, "tools", "mktd1_check.sh"), abs_path], stdout=subprocess.PIPE, text=True)
+    result = subprocess.run(["bash", os.path.join(REPO_DIR, "tools", "mktd1_check.sh"), abs_path], stdout=subprocess.PIPE, encoding="utf-8", errors="replace")
     lines = [line[len("[mktd1] "):] for line in result.stdout.splitlines() if line.startswith("[mktd1] ")]
     theorems = [dict(zip(("name", "formula"), line[len("PASS "):].split(": ", 1))) for line in lines if line.startswith("PASS ")]
     refused = next((i for i, line in enumerate(lines) if line.startswith("FAIL: ")), None)

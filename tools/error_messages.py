@@ -19,7 +19,7 @@ class Refusal(NamedTuple):
 
 # The signs of the site and how a .mktd1 file writes them (NOTATION.txt).
 ASCII_OF_SIGN = {"∈": "in", "⊆": "c=", "∧": "/\\", "∨": "\\/", "¬": "~", "∀": "forall", "∃": "exists", "⟶": "-->",
-                 "→": "-->", "⟷": "<-->", "↔": "<-->", "⊥": "Bot", "∪": "u+", "∅": "emp"}
+                 "→": "-->", "⟷": "<-->", "↔": "<-->", "⊥": "Bot", "∪": "u+", "∅": "0"}
 
 
 def shown(file: str, refusal: Refusal) -> str:
@@ -44,31 +44,55 @@ def labelled(message: str, labels: dict) -> tuple:
 
 # ---- .mktd1 ----
 
-def mktd1_place(source: str, lemma: str, step: str) -> Optional[int]:
-    """The line of a step of a lemma, or of the lemma if several steps begin alike."""
+def mktd1_place(source: str, lemma: str, steps: list) -> Optional[int]:
+    """The line of a step inside a lemma, each step of `steps` inside the one before; or the line up to which the way is
+    clear, if several steps begin alike."""
     # [WHY] The reader works on the text without its comments and lines; the step is found again by its first words.
     head = re.search(rf"^[ \t]*(?:lemma|rule|definition)\s+{re.escape(lemma)}\b", source, re.M)
     if not head:
         return None
-    end = re.compile(r"^(?:lemma|rule|definition)\s", re.M).search(source, head.end())
-    body_end = end.start() if end else len(source)
-    words = step.split()
-    if words:
-        steps = [m.start() for m in re.finditer(r"\b" + r"\s+".join(map(re.escape, words)) + r"(?![\w'])", source[head.end():body_end])]
-        if len(steps) == 1:
-            return line_of(source, head.end() + steps[0])
-    return line_of(source, head.start())
+    end = re.compile(r"^[ \t]*(?:lemma|rule|definition|section|abbrevTerm|abbrevFm)\s", re.M).search(source, head.end())
+    position, stop = head.end(), end.start() if end else len(source)
+    place = head.start()
+    for step in steps:
+        # up to the ":" or "=" that follows the name of a fact, so that "have r" does not find "have r1"
+        found = [m for m in re.finditer(r"\b" + r"\s+".join(map(re.escape, step.split())) + r"(?![\w'])", source[position:stop])]
+        if len(found) != 1:
+            break
+        place = position + found[0].start()
+        position += found[0].end()
+        # the block of this step: from its "proof" to the matching "qed"
+        depth, block_end = 0, stop
+        for word in re.finditer(r"\b(proof|qed)\b|;", source[position:stop]):
+            if word.group() == ";" and depth == 0:
+                block_end = position + word.start()
+                break
+            depth += {"proof": 1, "qed": -1}.get(word.group(), 0)
+            if word.group() == "qed" and depth == 0:
+                block_end = position + word.start()
+                break
+        stop = block_end
+    return line_of(source, place)
+
+
+def plain(message: str) -> str:
+    """A message of the pedestal without the codes of its colours, also where exnMessage has written them as text."""
+    for _ in range(2):
+        message = re.sub(r"\x1b\[[0-9;]*m|\\\^\[\[[0-9;]*m|\\027\[[0-9;]*m", "", message)
+        message = re.sub(r"(?:\\[12]\d\d)+", lambda m: bytes(int(b) for b in m.group()[1:].split("\\")).decode("utf-8", "replace"), message)
+    return re.sub(r"\\n", "\n", message).replace("\\\\", "\\")
 
 
 def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     """`message` is that of Mktd1Reader.Mktd1Error: "PATH: LEMMA: STEP: what is wrong", and lines with formulas."""
-    text = message.removeprefix(path + ": ")
-    first, _, _ = text.partition("\n")
-    m = re.match(r"([\w'\\{}]+): (.*)", first)
-    lemma, rest = (m.group(1), m.group(2)) if m and re.search(rf"^[ \t]*(?:lemma|rule|definition)\s+{re.escape(m.group(1))}\b", source, re.M) else ("", first)
+    text = plain(message.removeprefix(path + ": "))
+    first = text.partition("\n")[0]
+    m = re.match(r"([^\s,:]+)((?:, \w+ [\w']+)*): (.*)", first)
+    known = m and re.search(rf"^[ \t]*(?:lemma|rule|definition)\s+{re.escape(m.group(1))}\b", source, re.M)
+    lemma, around, rest = (m.group(1), m.group(2).split(", ")[1:], m.group(3)) if known else ("", [], first)
     step = re.match(r"((?:have|note|obtain|assume) [\w']+|show|cases)\b", rest)
     what = step.group(1) if step else ""
-    line = mktd1_place(source, lemma, what) if lemma else None
+    line = mktd1_place(source, lemma, around + [what] * bool(what)) if lemma else None
     inside = f"lemma {lemma}" if lemma else ""
     formulas = labelled(text, {"expected": "expected", "found": "found", "rule": "the rule", "fact": "the fact"})
 
@@ -78,6 +102,11 @@ def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     if "the steps prove another statement" in rest:
         return Refusal("The steps are correct, but together they prove another statement than the lemma.", line, inside, formulas,
                        "compare `take`, `assume` and the last `show` with the statement, from left to right.")
+    m = re.search(r"MP: the antecedent (.*) is different from the formula ‹(.*)› of the first premise", rest)
+    if m:
+        needed, given = (re.sub(r"\[([^\]@]+)@[^\]]*\]", r"\1", formula) for formula in m.groups())
+        return Refusal(f"In the justification of `{what}`, an implication or inclusion is used with a fact that is not its premise.", line, inside,
+                       (("expected", needed), ("found", given)), "look which fact gives the expected formula; often two names are exchanged.")
     if "the rule does not apply to this fact" in rest:
         return Refusal("A rule is used with a fact that is not its premise.", line, inside, formulas,
                        "give a fact that is the premise, the part to the left of the first `-->`. A name of a bound variable counts, too.")
@@ -107,7 +136,8 @@ def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     if "unknown step" in rest:
         return Refusal(rest[0].upper() + rest[1:] + ".", line, inside, (),
                        "a step begins with take, assume, have, note, obtain, cases, parts or show, and ends with a semicolon.")
-    return Refusal(rest, line, inside, formulas)
+    # what an exception of the pedestal says, without the name of the exception
+    return Refusal(re.sub(r"\b\w+(?:Err|Error|Exn) \"(.*)\"$", r"\1", rest), line, inside, formulas)
 
 
 # ---- .mktd3 ----

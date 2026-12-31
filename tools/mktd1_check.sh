@@ -25,8 +25,10 @@ done
 status="$(bash "${REPO}/tools/heap_debug.sh" status)"
 case "${status}" in
   current:*) ;;
-  *) echo "[mktd1] saving the pedestal heap once (a few minutes, only after a change of program/)..." >&2
-     bash "${REPO}/tools/heap_debug.sh" save >&2
+  *) echo "[mktd1] loading and checking the library of MKTD1A once; this takes a few minutes, later checks take seconds..." >&2
+     mkdir -p "${REPO}/build"
+     bash "${REPO}/tools/heap_debug.sh" save > "${REPO}/build/mktd1_check_save.log" 2>&1 \
+       || { echo "[mktd1] the library could not be loaded; see build/mktd1_check_save.log" >&2; exit 1; }
      status="$(bash "${REPO}/tools/heap_debug.sh" status)" ;;
 esac
 state="${status#current: }"
@@ -61,11 +63,11 @@ set +e
   > "${log}" 2>&1
 rc=$?
 set -e
-grep '^\[mktd1\]' "${log}" || true
-if [ "${rc}" -ne 0 ] || grep -q -E '^Error-|Static Errors|^Exception-' "${log}"; then
+grep -a '^\[mktd1\]' "${log}" || true
+if [ "${rc}" -ne 0 ] || grep -a -q -E '^Error-|Static Errors|^Exception-' "${log}"; then
   # Exceptions are caught and shown on the [mktd1] FAIL line above; add the compiler's messages
   # (FILE:LINE: error: ...) when the file did not compile.
-  grep -E -A2 ':[0-9]+: error:' "${log}" | head -20
+  grep -a -E -A2 ':[0-9]+: error:' "${log}" | head -20
   exit 1
 fi
 exit 0
