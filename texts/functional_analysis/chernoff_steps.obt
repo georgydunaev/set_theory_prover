@@ -116,23 +116,25 @@ End ;
 # Example: F x = x and v = x: the left side is 0.
 # Counterexample: F x = x, v = x + g with |g| = 1 and L = e = 0, as the bound is 0 then.
 abbrevFm FollowsSteps (F : Fun K E E) (x : Vec E) (L q e h d s : Scalar) (v : Vec E) := (Forall (n : Nat) -> (q + q) * |(iterates K E F x) n -_E v|_E <= stepsBound K L q e h d (fnat K n * h) s) ;
-Section (F : Fun K E E) (lin : IsLinear K E E F) (con : BoundedBy K E E F 1) (x : Vec E) (L q e h d : Scalar) (L0 : 0 <= L) (q0 : 0 <= q) (e0 : 0 <= e) (h0 : 0 < h) (d0 : 0 <= d) (start : |x -_E F x|_E <= h * L) ;
-Schema step_contracts (y z : Vec E) : |F y -_E F z|_E <= |y -_E z|_E := (near_less K E (1 * |y -_E z|_E) (|y -_E z|_E) (fle_of_eq K (1 * |y -_E z|_E) (|y -_E z|_E) (calc 1 * |y -_E z|_E = |y -_E z|_E by algebra)) (F y) (F z) (near_through K E F lin 1 (fst (fzero_lt_one K)) con (|y -_E z|_E) y z (fle_refl K (|y -_E z|_E)))) ;
+Section (F : Fun K E E) (lin : IsLinear K E E F) (con : BoundedBy K E E F 1) (x : Vec E) (L h : Scalar) (start : |x -_E F x|_E <= h * L) ;
+Schema powers_step_contracts (y z : Vec E) : |F y -_E F z|_E <= |y -_E z|_E := (near_less K E (1 * |y -_E z|_E) (|y -_E z|_E) (fle_of_eq K (1 * |y -_E z|_E) (|y -_E z|_E) (calc 1 * |y -_E z|_E = |y -_E z|_E by algebra)) (F y) (F z) (near_through K E F lin 1 (fst (fzero_lt_one K)) con (|y -_E z|_E) y z (fle_refl K (|y -_E z|_E)))) ;
 Schema powers_leave_start (n : Nat) : |(iterates K E F x) n -_E x|_E <= fnat K n * h * L :=
   (nat_rec (n. |(iterates K E F x) n -_E x|_E <= fnat K n * h * L) (near_less K E 0 (0 * h * L) (fle_of_eq K 0 (0 * h * L) (calc 0 = 0 * h * L by algebra)) x x (near_itself K E 0 (fle_refl K 0) x x (refl x)))
     (n. i. near_less K E (fnat K n * h * L + h * L) ((fnat K n + 1) * h * L) (fle_of_eq K (fnat K n * h * L + h * L) ((fnat K n + 1) * h * L) (calc fnat K n * h * L + h * L = (fnat K n + 1) * h * L by algebra)) (F ((iterates K E F x) n)) x
-      (near_trans K E (fnat K n * h * L) (h * L) (F ((iterates K E F x) n)) (F x) x (fle_trans K (|F ((iterates K E F x) n) -_E F x|_E) (|(iterates K E F x) n -_E x|_E) (fnat K n * h * L) (step_contracts K E F lin con x L q e h d L0 q0 e0 h0 d0 start ((iterates K E F x) n) x) i) (near_flip K E (h * L) x (F x) start))) n) ;
+      (near_trans K E (fnat K n * h * L) (h * L) (F ((iterates K E F x) n)) (F x) x (fle_trans K (|F ((iterates K E F x) n) -_E F x|_E) (|(iterates K E F x) n -_E x|_E) (fnat K n * h * L) (powers_step_contracts K E F lin con x L h start ((iterates K E F x) n) x) i) (near_flip K E (h * L) x (F x) start))) n) ;
+End ;
+Section (F : Fun K E E) (lin : IsLinear K E E F) (con : BoundedBy K E E F 1) (x : Vec E) (L q e h d : Scalar) (L0 : 0 <= L) (q0 : 0 <= q) (e0 : 0 <= e) (h0 : 0 < h) (d0 : 0 <= d) (start : |x -_E F x|_E <= h * L) ;
 Schema follows_at_start : FollowsSteps K E F x L q e h d 0 x :=
   (fn (n : Nat) => in_steps_bound K L q e h d (fnat K n * h) 0 (fnat K n * h) (|(iterates K E F x) n -_E x|_E) L0 q0 (fadd_nonneg K (fnat K n * h * h) (0 * d) (fmul_nonneg K (fnat K n * h) h (count_nonneg K n h (fst h0)) (fst h0)) (fle_of_eq K 0 (0 * d) (calc 0 = 0 * d by algebra)))
     (calc fnat K n * h * (fnat K n * h) = (fnat K n * h - 0) * (fnat K n * h - 0) by algebra)
-    (fle_trans K (|(iterates K E F x) n -_E x|_E) (fnat K n * h * L) (fnat K n * h * L + 0 * (e + e)) (powers_leave_start K E F lin con x L q e h d L0 q0 e0 h0 d0 start n) (fle_of_eq K (fnat K n * h * L) (fnat K n * h * L + 0 * (e + e)) (calc fnat K n * h * L = fnat K n * h * L + 0 * (e + e) by algebra)))) ;
+    (fle_trans K (|(iterates K E F x) n -_E x|_E) (fnat K n * h * L) (fnat K n * h * L + 0 * (e + e)) (powers_leave_start K E F lin con x L h start n) (fle_of_eq K (fnat K n * h * L) (fnat K n * h * L + 0 * (e + e)) (calc fnat K n * h * L = fnat K n * h * L + 0 * (e + e) by algebra)))) ;
 
 Section (v v' g : Vec E) (n : IsNear K E (d * e) (v' +_E d g) v) (m : IsNear K E (h * e) (F v') (v' -_E h g)) (s : Scalar) (s0 : 0 <= s) (z : |x -_E v|_E <= s * (L + (e + e))) ;
 # See the head of the file.
 Schema start_step : |x -_E v'|_E <= (s + d) * (L + (e + e)) :=
   (fle_trans K (|x -_E v'|_E) (|x -_E v|_E + d * (L + (e + e))) ((s + d) * (L + (e + e)))
     (first_step_numbers K E h d e L (|x -_E v|_E) (|x -_E v'|_E) (|x -_E F v'|_E) h0 d0 (one_step K E h d e (fst h0) d0 v v' g (F v') n m x)
-      (near_trans K E (h * L) (|x -_E v'|_E) x (F x) (F v') start (step_contracts K E F lin con x L q e h d L0 q0 e0 h0 d0 start x v')))
+      (near_trans K E (h * L) (|x -_E v'|_E) x (F x) (F v') start (powers_step_contracts K E F lin con x L h start x v')))
     (fle_eq K (|x -_E v|_E + d * (L + (e + e))) (|x -_E v|_E + d * (L + (e + e))) (s * (L + (e + e)) + d * (L + (e + e))) ((s + d) * (L + (e + e))) (refl (|x -_E v|_E + d * (L + (e + e)))) (calc s * (L + (e + e)) + d * (L + (e + e)) = (s + d) * (L + (e + e)) by algebra) (fle_add K (|x -_E v|_E) (s * (L + (e + e))) (d * (L + (e + e))) z))) ;
 Schema follows_next (f : FollowsSteps K E F x L q e h d s v) : FollowsSteps K E F x L q e h d (s + d) v' :=
   (fn (n' : Nat) => nat_rec (n'. (q + q) * |(iterates K E F x) n' -_E v'|_E <= stepsBound K L q e h d (fnat K n' * h) (s + d))
@@ -145,7 +147,7 @@ Schema follows_next (f : FollowsSteps K E F x L q e h d s v) : FollowsSteps K E 
           (next_step_numbers K h d e q (|F ((iterates K E F x) n') -_E v|_E) (|F ((iterates K E F x) n') -_E v'|_E) (|F ((iterates K E F x) n') -_E F v'|_E) (stepsBound K L q e h d (fnat K n' * h + h) s) (stepsBound K L q e h d (fnat K n' * h) (s + d)) (fst h0) d0 q0
             (one_step K E h d e (fst h0) d0 v v' g (F v') n m (F ((iterates K E F x) n')))
             (transport Scalar (t. (q + q) * |F ((iterates K E F x) n') -_E v|_E <= stepsBound K L q e h d t s) ((fnat K n' + 1) * h) (fnat K n' * h + h) (calc (fnat K n' + 1) * h = fnat K n' * h + h by algebra) (f (succ n')))
-            (fle_trans K ((q + q) * |F ((iterates K E F x) n') -_E F v'|_E) ((q + q) * |(iterates K E F x) n' -_E v'|_E) (stepsBound K L q e h d (fnat K n' * h) (s + d)) (fmul_le K (|F ((iterates K E F x) n') -_E F v'|_E) (|(iterates K E F x) n' -_E v'|_E) (q + q) (fadd_nonneg K q q q0 q0) (step_contracts K E F lin con x L q e h d L0 q0 e0 h0 d0 start ((iterates K E F x) n') v')) i))
+            (fle_trans K ((q + q) * |F ((iterates K E F x) n') -_E F v'|_E) ((q + q) * |(iterates K E F x) n' -_E v'|_E) (stepsBound K L q e h d (fnat K n' * h) (s + d)) (fmul_le K (|F ((iterates K E F x) n') -_E F v'|_E) (|(iterates K E F x) n' -_E v'|_E) (q + q) (fadd_nonneg K q q q0 q0) (powers_step_contracts K E F lin con x L h start ((iterates K E F x) n') v')) i))
           (fle_of_eq K (h * stepsBound K L q e h d (fnat K n' * h + h) s + d * stepsBound K L q e h d (fnat K n' * h) (s + d) + (q + q) * (h * d * (e + e))) ((h + d) * stepsBound K L q e h d (fnat K n' * h + h) (s + d)) (bound_recursion K L q e h d (fnat K n' * h) s))))) n') ;
 End ;
 End ;
