@@ -577,7 +577,7 @@ in
         fun d env i = derived (value env g (sub i))
         fun formula () = conclusionOf n
         fun ax make' = schema (formula ()) (ofTree make')
-        fun unsupported () = no ("the rule " ^ ProofPasses.ctor_name last)
+        fun unsupported () = no ("the rule " ^ ThmWithPrf.rule_name (Prf_id last))
       in case last of
           PWeakening_prf _ => value env g (sub 0)
         | PWeak_prf _ => value env g (sub 0)
@@ -655,19 +655,30 @@ in
             in Derived {context = h,formula = r,sequent = rule (h,r) "choose" R.lem_translated_choose
                  [contextCode h,nameTerm name,nameTerm new,codeOf p,codeOf q,codeOf r]
                  (contextFact h :: facts @ [sortFact r,notFreeInContext new h,notFree new r,#sequent (into h c),#sequent (moved q h e)])} end
-        | PA1_prf => ax (connective (0,0)) | PA2_prf => ax (connective (0,1))
-        | PA3_prf => ax (connective (1,0)) | PA4_prf => ax (lists "A4") | PA5_prf => ax (lists "A5")
-        | PA6_prf => ax (connective (2,0)) | PA7_prf => ax (lists "A7") | PA8_prf => ax (lists "A8")
-        | PA9_prf => ax (connective (3,0)) | PA10_prf => ax (connective (3,1)) | PA11_prf => ax (connective (3,2))
-        | PA12_prf => ax (connective (3,3)) | PA13_prf => ax (connective (3,4))
-        | PIffFwd_prf => ax (connective (4,0)) | PIffBwd_prf => ax (connective (4,1)) | PIffIntro_prf => ax (connective (4,2))
-        | PComprElimAx_prf x => ax (comprehension 0 x) | PComprIntroAx_prf x => ax (comprehension 1 x)
+        | PAxiom_prf (name,vars) =>
+            (case (name,vars) of
+                 ("axm_prop_weakening",[]) => ax (connective (0,0))
+               | ("axm_prop_frege",[]) => ax (connective (0,1))
+               | ("axm_prop_conj_left",[]) => ax (connective (1,0))
+               | ("axm_prop_conj_right",[]) => ax (lists "A4")
+               | ("axm_prop_conj_intro",[]) => ax (lists "A5")
+               | ("axm_prop_disj_left",[]) => ax (connective (2,0))
+               | ("axm_prop_disj_right",[]) => ax (lists "A7")
+               | ("axm_prop_disj_elim",[]) => ax (lists "A8")
+               | ("axm_prop_neg_elim",[]) => ax (connective (3,0))
+               | ("axm_prop_neg_intro",[]) => ax (connective (3,1))
+               | ("axm_prop_ex_falso",[]) => ax (connective (3,2))
+               | ("axm_prop_excluded_middle",[]) => ax (connective (3,3))
+               | ("axm_prop_verum",[]) => ax (connective (3,4))
+               | ("axm_prop_iff_forward",[]) => ax (connective (4,0))
+               | ("axm_prop_iff_backward",[]) => ax (connective (4,1))
+               | ("axm_prop_iff_intro",[]) => ax (connective (4,2))
+               | ("axm_comprehension_elim",[x]) => ax (comprehension 0 x)
+               | ("axm_comprehension_intro",[x]) => ax (comprehension 1 x)
+               | ("axm_discourse_non_empty",[]) => unsupported ()
+               | (_,[]) => Derived (given (formula ()))
+               | _ => unsupported ())
         | PPedestalDef_prf _ => Derived (given (formula ()))
-        | PEqElemAx_prf => Derived (given (formula ())) | PHeredityAx_prf => Derived (given (formula ()))
-        | PPairSetAx_prf => Derived (given (formula ())) | PPowSetAx_prf => Derived (given (formula ()))
-        | POmegaSetAx_prf => Derived (given (formula ())) | PTarskiAx_prf => Derived (given (formula ()))
-        | PSizeLimElimAx_prf => Derived (given (formula ())) | PSizeLimIntroAx_prf => Derived (given (formula ()))
-        | PEpsIndAx_prf => Derived (given (formula ()))
         | PThm_prf nm => theorem nm
         | _ => unsupported ()
       end

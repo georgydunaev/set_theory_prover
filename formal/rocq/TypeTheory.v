@@ -164,20 +164,7 @@ Inductive Tm : Srt -> Type :=
   | PWeakening {n : nat} (a : Tm (up n SFm)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PWeak {n : nat} (g : Tm (up n SCtx)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PInCtx {n : nat} (g : Tm (up n SCtx)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
-  | PA0 {n : nat} : Tm (up n SPrf)
-  | PA1 {n : nat} : Tm (up n SPrf)
-  | PA2 {n : nat} : Tm (up n SPrf)
-  | PA3 {n : nat} : Tm (up n SPrf)
-  | PA4 {n : nat} : Tm (up n SPrf)
-  | PA5 {n : nat} : Tm (up n SPrf)
-  | PA6 {n : nat} : Tm (up n SPrf)
-  | PA7 {n : nat} : Tm (up n SPrf)
-  | PA8 {n : nat} : Tm (up n SPrf)
-  | PA9 {n : nat} : Tm (up n SPrf)
-  | PA10 {n : nat} : Tm (up n SPrf)
-  | PA11 {n : nat} : Tm (up n SPrf)
-  | PA12 {n : nat} : Tm (up n SPrf)
-  | PA13 {n : nat} : Tm (up n SPrf)
+  | PAxiom {n : nat} (axiom : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)  (* a row of the axiom table, at the names xs of its bound variables *)
   | PCredo {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | POmnis {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PInT {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
@@ -196,29 +183,12 @@ Inductive Tm : Srt -> Type :=
   | PExisR {n : nat} (a : Tm (up (S n) SFm)) (t : Tm SLO) (x : Tm (up n SVar)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PForaR {n : nat} (a : Tm (up (S n) SFm)) (x : Tm (up n SVar)) (y : Tm (up n SVar)) (ty : Tm SHuge) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PExisL {n : nat} (a : Tm (up (S n) SFm)) (x : Tm (up n SVar)) (y : Tm (up n SVar)) (ty : Tm SHuge) (p : Tm (up n SPrf)) : Tm (up n SPrf)
-  | PComprElimAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PComprIntroAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PEpsIndAx {n : nat} : Tm (up n SPrf)
-  | PPowSetAx {n : nat} : Tm (up n SPrf)
-  | PIffFwd {n : nat} : Tm (up n SPrf)
-  | PIffBwd {n : nat} : Tm (up n SPrf)
-  | PIffIntro {n : nat} : Tm (up n SPrf)
   | PPedestalDef {n : nat} (f : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
-  | PEqElemAx {n : nat} : Tm (up n SPrf)
-  | PHeredityAx {n : nat} : Tm (up n SPrf)
-  | PSizeLimElimAx {n : nat} : Tm (up n SPrf)
-  | PSizeLimIntroAx {n : nat} : Tm (up n SPrf)
-  | PPairSetAx {n : nat} : Tm (up n SPrf)
-  | POmegaSetAx {n : nat} : Tm (up n SPrf)
   | PIfDef {n : nat} (a : Tm (up n SFm)) (c : Tm (up n SCls)) (d : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PTarskiAx {n : nat} : Tm (up n SPrf)
   | PSigmaAx {n : nat} (a : Tm (up n SFm)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)  (* phi(|t/x|) <-> phi[t/x] *)
   | PSigmaClassAx {n : nat} (c : Tm (up n SCls)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PZetaAx {n : nat} (x : Tm (up n SVar)) (t : Tm (up n SVar)) : Tm (up n SPrf)  (* let x = t in phi <-> exists x (x = t /\ phi) *)
   | PZetaClassAx {n : nat} (c : Tm (up n SCls)) (t : Tm (up n SCls)) (x : Tm (up n SVar)) (z : Tm (up n SVar)) : Tm (up n SPrf)
   | PBinderDef {n : nat} (f : string) (x : Tm (up n SVar)) (a : Tm (up n SFm)) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)
-  | PEpsChoiceAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
-  | PEpsClassAx {n : nat} (x : Tm (up n SVar)) : Tm (up n SPrf)
   | PThm {n : nat} (thm : string) : Tm (up n SPrf)
   | PAlias {n : nat} (rule : string) (premises : Tm (SList (up n SPrf))) (body : Tm (up n SPrf)) : Tm (up n SPrf)  (* one use of a derived rule *)
   | PSlot {n : nat} (i : nat) : Tm (up n SPrf)  (* premise i of the nearest enclosing alias *)
@@ -324,20 +294,7 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PWeakening a p => orb (occurs needle a) (occurs needle p)
   | PWeak g p => orb (occurs needle g) (occurs needle p)
   | PInCtx g p => orb (occurs needle g) (occurs needle p)
-  | PA0 => false
-  | PA1 => false
-  | PA2 => false
-  | PA3 => false
-  | PA4 => false
-  | PA5 => false
-  | PA6 => false
-  | PA7 => false
-  | PA8 => false
-  | PA9 => false
-  | PA10 => false
-  | PA11 => false
-  | PA12 => false
-  | PA13 => false
+  | PAxiom _ xs => occurs needle xs
   | PCredo p => occurs needle p
   | POmnis p => occurs needle p
   | PInT p => occurs needle p
@@ -356,29 +313,12 @@ Fixpoint occurs (needle : Name) {s : Srt} (t : Tm s) {struct t} : bool :=
   | PExisR a t x p => orb (occurs needle a) (orb (occurs needle t) (orb (occurs needle x) (occurs needle p)))
   | PForaR a x y ty p => orb (occurs needle a) (orb (occurs needle x) (orb (occurs needle y) (orb (occurs needle ty) (occurs needle p))))
   | PExisL a x y ty p => orb (occurs needle a) (orb (occurs needle x) (orb (occurs needle y) (orb (occurs needle ty) (occurs needle p))))
-  | PComprElimAx x => occurs needle x
-  | PComprIntroAx x => occurs needle x
-  | PEpsIndAx => false
-  | PPowSetAx => false
-  | PIffFwd => false
-  | PIffBwd => false
-  | PIffIntro => false
   | PPedestalDef _ xs => occurs needle xs
-  | PEqElemAx => false
-  | PHeredityAx => false
-  | PSizeLimElimAx => false
-  | PSizeLimIntroAx => false
-  | PPairSetAx => false
-  | POmegaSetAx => false
   | PIfDef a c d x => orb (occurs needle a) (orb (occurs needle c) (orb (occurs needle d) (occurs needle x)))
-  | PTarskiAx => false
   | PSigmaAx a t x => orb (occurs needle a) (orb (occurs needle t) (occurs needle x))
   | PSigmaClassAx c t x => orb (occurs needle c) (orb (occurs needle t) (occurs needle x))
-  | PZetaAx x t => orb (occurs needle x) (occurs needle t)
   | PZetaClassAx c t x z => orb (occurs needle c) (orb (occurs needle t) (orb (occurs needle x) (occurs needle z)))
   | PBinderDef _ x a xs => orb (occurs needle x) (orb (occurs needle a) (occurs needle xs))
-  | PEpsChoiceAx x => occurs needle x
-  | PEpsClassAx x => occurs needle x
   | PThm _ => false
   | PAlias _ premises body => orb (occurs needle premises) (occurs needle body)
   | PSlot _ => false

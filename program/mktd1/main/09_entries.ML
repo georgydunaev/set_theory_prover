@@ -614,7 +614,7 @@ in
 (X in V) <--> forall (f function) exists (a set) forall (x in X) : (f(x) =/= y)
 *)
   print_endl "6. Tarski's axiom";
-  Stmt.Expression.show (TarskiAx_Stmt_Expression ());
+  Stmt.Expression.show TarskiAx_Stmt_Expression;
   print_endl "";
   print_endl "";
   print_endl "Definitions: ";

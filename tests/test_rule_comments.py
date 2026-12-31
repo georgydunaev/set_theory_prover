@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 import constructor_notation as notation  # noqa: E402
+import render_proof_constructors  # noqa: E402
 
 RULES = [rule for title, rules in notation.RULE_GROUPS if title != "Axioms" for rule in rules]
 LINK = re.compile(r"<a [^>]*>.*?</a>")
@@ -22,6 +23,9 @@ def unlinked(html):
 
 
 class RuleComments(unittest.TestCase):
+    def test_every_rule_of_the_pedestal_is_described(self):
+        self.assertEqual(set(render_proof_constructors.declarations()), {f"P{stem}_prf" for stem in notation.RULE})
+
     def test_every_sign_is_a_link(self):
         bad = [(r.stem, unlinked(notation.formula(r.schema, r.stem))) for r in RULES]
         self.assertEqual([], [b for b in bad if b[1]])

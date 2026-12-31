@@ -25,8 +25,6 @@ DATATYPE = "Prf_p"
 PROOF = "'Prf_EXPRESSION"
 # Constructors without a builder: only Thm.name_theorem and Thm.alias make them.
 NO_BUILDER = {"PThm_prf", "PAlias_prf", "PSlot_prf"}
-# Constant constructors whose builder takes ().
-UNIT_BUILDER = {"POmegaSetAx_prf", "PTarskiAx_prf"}
 
 
 def args(t):
@@ -128,8 +126,6 @@ def generate():
             vs = " ".join(f"a{i}" for i in range(len(ts)))
             arg = vs if len(ts) == 1 else "(" + vs.replace(" ", ", ") + ")"
             out.append(f"  fun {name} {vs} = Prf_id ({c} {arg})")
-        elif c in UNIT_BUILDER:
-            out.append(f"  fun {name} () = Prf_id {c}")
         else:
             out.append(f"  val {name} = Prf_id {c}")
     return "\n".join(out + ["", "end;", ""]), len(ctors)

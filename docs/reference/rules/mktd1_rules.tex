@@ -128,9 +128,8 @@ $(\F,[\bigvee[\,]]\vdash\bot)$.
 
 The pedestal states its axioms in $\F$ (and transfers plain derivations to $\T$ via
 $\proofctor{InT}$, Section~\ref{sec:reflection}). Classical propositional logic and non-emptiness of
-the class domain are given by the premise-free proof constructors of the table below
-(\code{PA0\_prf}, \dots, \code{PA13\_prf}, \code{PIffFwd\_prf}, \code{PIffBwd\_prf},
-\code{PIffIntro\_prf}; statements \code{A0\_Stmt\_Expression}, \dots{} in
+the class domain are given by the rows of the table below, which are rows of the axiom table of the pedestal
+(\sourcefile{program/mktd1/pedestal/axiom_table.ML}{axiom\_table.ML}; statements \code{A0\_Stmt\_Expression}, \dots{} in
 \sourcefile{program/mktd1/pedestal/05_rules.ML}{05\_rules.ML}). Each of them is one closed sequent $(\F, [\,] \vdash \forall(\alpha{:}\mathrm{Fm})\ldots)$
 whose letters are bound variables of sort $\mathrm{Fm}$; the table omits the empty context and the
 quantifiers over $\varphi$, $\psi$, $\chi$: a letter stands for the antiquotation $\aq{\alpha}$ of
@@ -258,6 +257,8 @@ $\proofctor{ForaR}$ cannot bind $\alpha$ there yet.
 
 \section{Class-theory axioms and extension rules}\label{sec:axioms}
 
+The closed axioms of this section and of the section before are the rows of one table,
+\sourcefile{program/mktd1/pedestal/axiom_table.ML}{axiom\_table.ML}, which no library can extend.
 Every axiom schema below concludes $(\F, [\,] \vdash \psi)$ (with distinct formal variable
 parameters where universally closed). Predefined symbols ($\mathsf{set}$, $\subseteq$, $=$,
 $\mathcal P$, $V$, $\emptyset$, $\omega$, $\{a,b\}$, $\bigcup$, $|A|$, $\prec$,

@@ -78,7 +78,6 @@ struct
     fun theorem_witness (ename: string) : Thm option =
       case ename of
       "thm_empty_set_is_subclass"        => SOME (Mktd1Reader.theorem "thm_empty_set_is_subclass")
-    | "axm_tarski_universes"           => SOME (Thm.TarskiAx ())
     | "thm_union"                     => SOME (Mktd1Reader.theorem "lem_union_set_from_tarski")
     | "thm_intensionality"            => SOME (Mktd1Reader.theorem "thm_intensionality")
     | "thm_ordinals_is_ordinal"         => SOME (Mktd1Reader.theorem "thm_ordinals_is_ordinal")
@@ -113,45 +112,22 @@ struct
     | "thm_von_neumann_hierarchy_by_transfinite_recursion" => SOME (Mktd1Reader.theorem "thm_von_neumann_hierarchy_by_transfinite_recursion")
       | _ => NONE
 
-    (* Axioms: the pedestal axiom constructor, closed by generalisation where the entry states the
-       closed formula; and the derivations above. *)
+    (* Axioms: the row of the pedestal's table (axiom_table.ML); and the derivations above. The other rows that take bound names
+       are in rule_instance: their entries show the rule. *)
     fun axiom_witness (ename: string) : Thm option =
       case ename of
-          "axm_prop_weakening"      => SOME Thm.A1_closed
-        | "axm_prop_frege"          => SOME Thm.A2_closed
-        | "axm_prop_conj_left"       => SOME Thm.A3_closed
-        | "axm_prop_conj_right"      => SOME Thm.A4_closed
-        | "axm_prop_conj_intro"      => SOME Thm.A5_closed
-        | "axm_prop_disj_left"       => SOME Thm.A6_closed
-        | "axm_prop_disj_right"      => SOME Thm.A7_closed
-        | "axm_prop_disj_elim"       => SOME Thm.A8_closed
-        | "axm_prop_neg_elim"        => SOME Thm.A9_closed
-        | "axm_prop_neg_intro"       => SOME Thm.A10_closed
-        | "axm_prop_ex_falso"        => SOME Thm.A11_closed
-        | "axm_prop_excluded_middle" => SOME Thm.A12_closed
-        | "axm_prop_verum"          => SOME Thm.A13_closed
-        | "axm_prop_iff_forward"   => SOME Thm.IffFwd_closed
-        | "axm_prop_iff_backward"  => SOME Thm.IffBwd_closed
-        | "axm_prop_iff_intro"     => SOME Thm.IffIntro_closed
-        | "thm_iff_conjunction"    => SOME (iff_def_derived ())
-        | "axm_discourse_non_empty"  => SOME Thm.A0_closed
-        | "axm_equal_elements"       => SOME Thm.EqElemAx_closed
-        | "axm_size_limitation_elim"  => SOME Thm.SizeLimElimAx_closed
-        | "axm_size_limitation_intro" => SOME Thm.SizeLimIntroAx_closed
-        | "axm_comprehension_elim"   => SOME (Thm.ComprElimAx_closed vx)
-        | "axm_comprehension_intro"  => SOME (Thm.ComprIntroAx_closed vx)
+          "thm_iff_conjunction"    => SOME (iff_def_derived ())
         | "thm_class_comprehension"  => SOME (ComprIff_derived vx)
         | "thm_left_in_sound"        => SOME LeftInSound_closed
         | "thm_right_in_sound"       => SOME RightInSound_closed
         | "thm_extensionality"     => SOME (extensionality_derived ())
-        | "axm_heredity"           => SOME Thm.HeredityAx_closed
-        | "axm_exponent"           => SOME Thm.PowSetAx_closed
-        | "axm_regularity"         => SOME Thm.EpsIndAx_closed
         | "thm_size_limitation"     => SOME SizeLimIff_closed
-        | "axm_omega_is_set"         => SOME (Thm.OmegaSetAx ())
-        | "axm_pair_set"             => SOME Thm.PairSetAx_closed
-        | "axm_tarski_universes"    => SOME (Thm.TarskiAx ())
-        | _ => NONE
+        | "axm_comprehension_elim"   => SOME (Thm.ComprElimAx_closed vx)
+        | "axm_comprehension_intro"  => SOME (Thm.ComprIntroAx_closed vx)
+        | _ =>
+            if List.exists (fn {name, bound, ...} => name = ename andalso bound = 0) AxiomTable.rows
+            then SOME (Thm.Axiom ename [])
+            else NONE
 
     (* Inference rules: a small checked application of the pedestal rule. Only its root node is
        shown; the premises are an arbitrary example. *)

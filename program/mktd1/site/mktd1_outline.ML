@@ -243,7 +243,7 @@ fun write_outline () : int =
         | (NONE, NONE) =>
                   let val key = {number = !key_count, text = text}
                   in key_count := !key_count + 1; HashArray.update (!keys, text, key); key end
-    fun rule_name (Prf_id raw : Prf) = ProofPasses.ctor_name raw
+    val rule_name = ThmWithPrf.rule_name
     (* the text that says which sequents are the same: the names are those of the syntax tree *)
     fun plain show = strip_ansi (without_colours (fn () => with_show_types false show))
     (* the text for the reader. [WHY] Printing again costs time, and a text that may_occur excludes has nothing to change. *)

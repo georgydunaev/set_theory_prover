@@ -188,13 +188,9 @@ fun Prf_isFree (ifz:isFree.state) (Prf_id p : Prf) : bool =
     fun bound () = occurs (fn _ => false)
   in
     case p of
-      PComprElimAx_prf _ => bound ()
-    | PComprIntroAx_prf _ => bound ()
-    | PEpsChoiceAx_prf _ => bound ()
-    | PEpsClassAx_prf _ => bound ()
+      PAxiom_prf _ => bound ()
     | PSigmaAx_prf _ => bound ()
     | PSigmaClassAx_prf _ => bound ()
-    | PZetaAx_prf _ => bound ()
     | PZetaClassAx_prf _ => bound ()
     | PBinderDef_prf _ => bound ()
     | PIfDef_prf _ => bound ()
