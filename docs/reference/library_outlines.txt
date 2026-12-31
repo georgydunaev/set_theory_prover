@@ -434,6 +434,12 @@ functional_analysis/wave_example | Example 2.97 from multiplications by cos(tx) 
 functional_analysis/multiplier_rules | From pointwise laws of functions to laws of operators on L^2
 functional_analysis/wave_multiplier_l2 | The multiplications by cos(tx) and sin(tx) on L^2 of the plane
 functional_analysis/wave_example_l2 | Position and momentum without the Weyl relation, on L^2 of the plane
+functional_analysis/full_integral | The integral of a curve over the whole line
+functional_analysis/orbit_averages | Averages of a vector over a group
+functional_analysis/weyl_averages | Averages under two groups with the Weyl relation
+functional_analysis/weyl_domain | A common domain of two groups
+functional_analysis/hump_weights | Smooth weights with the integral 1
+functional_analysis/weyl_corollary | The Weyl relation gives the canonical commutation relation
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
