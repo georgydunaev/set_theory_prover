@@ -1,0 +1,111 @@
+(* program/mktds/mktds_proof_words.ML: recorded proofs of MKTDS as text for the proof checker that is written as a theory file
+   (program/obt/checkers/mktds_checker.obt, format: mktds_checker.obt.dev.md). Load after mktds_recorder.ML, the libraries with the
+   theorems, and obt/checkers/proof_words.ML. Untrusted: the checker checks the proofs, and tools/check_mktds_in_obt.py compares
+   what it prints with the definitions, axioms and theorems of MKTDSPedestal. *)
+
+structure MKTDSProofWords =
+struct
+  local
+    open MKTDSLanguage
+    structure K = MKTDSPedestal
+    val (number, name) = (ProofWords.number, ProofWords.name)
+    fun digits n = ProofWords.digits (IntInf.fromInt n)
+    (* a metavariable for a variable begins with a question mark *)
+    fun var_name (MV x) = "?" ^ x
+      | var_name (V x) = if String.isPrefix "?" x then raise MKTDS ("the checker would read this name as a metavariable: " ^ x) else x
+    val variable = name o var_name
+  in
+    fun expr e =
+      case e of
+        Var x => number "var" [variable x]
+      | Node (s, xs, es) => number "node" (List.map expr es @ List.map variable xs @ [digits (length es), name s])
+      | Meta (m, Term) => number "metaTerm" [name m]
+      | Meta (m, Form) => number "metaForm" [name m]
+      | Sub (e, t, x) => number "sub" [expr e, expr t, variable x]
+    fun condition c =
+      case c of
+        Distinct (x, y) => number "distinct" [variable x, variable y]
+      | NotFree (x, e) => number "notFree" [expr e, variable x]
+      | FreeFor (t, x, e) => number "freeFor" [expr t, expr e, variable x]
+    fun assignments ({vars, exprs} : assignment) =
+      List.map (fn (m, y) => number "putVar" [name m, variable y]) vars @ List.map (fn (m, e) => number "put" [expr e, name m]) exprs
+
+    (* What a rule was applied to, in the order in which the checker wants it: what is on the stack, then the names and numbers.
+       proof: what gives the node of a premise *)
+    fun step proof (rule, arguments) =
+      let
+        fun on_stack a =
+          case a of
+            K.Theorem th => [proof th] | K.Expr e => [expr e] | K.Condition c => [condition c] | K.Assignment a => assignments a
+          | K.Variable _ => [] | K.Number _ => [] | K.Name _ => []
+        val stack = List.concat (List.map on_stack arguments)
+        val variables = List.mapPartial (fn K.Variable x => SOME (variable x) | _ => NONE) arguments
+        val names = List.mapPartial (fn K.Name n => SOME (name n) | _ => NONE) arguments
+        (* the pedestal counts the members of a list of formulas from 1, the checker from 0 *)
+        val numbers = List.mapPartial (fn K.Number i => SOME (digits (i - 1)) | _ => NONE) arguments
+        fun counted n = [digits (length stack - n)]
+      in
+        case rule of
+          "axiom" => number "instance" (stack @ counted 0 @ names)
+        | "andI" => number rule (stack @ counted 0)
+        | "orI" => number rule (stack @ numbers @ counted 1)
+        | "orE" => number rule (stack @ counted 2)
+        | "with_conditions" => number rule (stack @ counted 1)
+        | "instantiate" => number rule (stack @ counted 1)
+        | _ => number rule (stack @ variables @ numbers @ names)
+      end
+    (* [WHY] The numbers of the theorems go on when a test makes new ones, so the table grows. *)
+    val done : int option array ref = ref (Array.array (1024, NONE))
+    fun proof th =
+      let
+        val i = K.number th
+        val size = Array.length (!done)
+        val _ = if i < size then ()
+                else let val more = Array.array (2 * i, NONE) in Array.copy {src = !done, dst = more, di = 0}; done := more end
+      in
+        case Array.sub (!done, i) of
+          SOME n => n
+        | NONE => let val n = step proof (K.step th) in Array.update (!done, i, SOME n); n end
+      end
+
+    (* ---- the lines that the checker has to print ---- *)
+    fun shown_var x = (case x of V _ => " '" ^ var_name x | MV _ => " " ^ var_name x)
+    fun shown e =
+      case e of
+        Var x => shown_var x
+      | Node (s, xs, es) => " (" ^ s ^ String.concat (List.map shown_var xs @ List.map shown es) ^ ")"
+      | Meta (m, Term) => " $" ^ m
+      | Meta (m, Form) => " %" ^ m
+      | Sub (e, t, x) => " [" ^ shown e ^ shown t ^ shown_var x ^ "]"
+    fun shown_condition c =
+      " if" ^ (case c of
+        Distinct (x, y) => " distinct" ^ shown_var x ^ shown_var y
+      | NotFree (x, e) => " notFree" ^ shown_var x ^ shown e
+      | FreeFor (t, x, e) => " freeFor" ^ shown t ^ shown_var x ^ shown e)
+    fun line (word, n, cs, p) = word ^ " " ^ n ^ " :" ^ shown p ^ String.concat (List.map shown_condition cs) ^ "\n"
+    fun theorem_line (n, th) = line (if K.is_theorem th then "theorem" else "scheme", n, K.conds th, K.concl th)
+    fun definition_line ({name, args, body, ...} : definition) =
+      "define " ^ name ^ String.concat (List.map (fn a => " $" ^ a) args) ^ " :" ^ shown body ^ "\n"
+
+    (* the definitions that the checker begins with (firstDeclarations) *)
+    val first = ["isSet", "Subclass", "empty_class", "upair", "singleton", "pair", "bit0", "bit1", "code_var", "code_const", "code_app",
+                 "code_bind", "NotFreeIn", "FreeForIn"]
+
+    (* the definitions, the axioms and these theorems *)
+    fun export folder theorems =
+      let
+        fun file name f = let val out = TextIO.openOut (folder ^ "/" ^ name) in f out; TextIO.closeOut out end
+        val (known, others) = List.partition (fn d : definition => member (#name d) first) (K.definitions ())
+        fun definition ({name, args, body, ...} : definition) =
+          ([expr body], String.concat (List.map (fn a => "'" ^ a ^ " ") args) ^ "'" ^ name ^ " define")
+        fun axiom (n, cs, p) = (expr p :: List.map condition cs, "'" ^ n ^ " axiom")
+        fun theorem (n, th) = ([proof th], "'" ^ n ^ " theorem")
+      in
+        file "proofs.txt" (fn out => ProofWords.write out (fn _ => ("keep", "ref"))
+          (List.map definition others @ List.map axiom K.axioms @ List.map theorem theorems));
+        file "theorems.txt" (fn out => List.app (fn s => TextIO.output (out, s))
+          (List.map definition_line (known @ others) @ List.map (fn (n, cs, p) => line ("axiom", n, cs, p)) K.axioms
+           @ List.map theorem_line theorems @ ["end\n"]))
+      end
+  end
+end;

@@ -848,7 +848,7 @@ End ;
 
 # ==== what every proof begins with ====
 
-# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: see before in mktd3_checker.obt.
+# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: see before in mktd3_proofs.obt.
 Const before (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before cs s rest) : (List Nat) ;
   Computation
     (s : String) (rest : (List Nat)) |- (before (nil Nat) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
