@@ -40,9 +40,7 @@ struct
     val said = Pr.provable (Pr.quotation absurd)                                                   (* "PA proves a --> falsity" *)
     val consistency_is =                    (* a in trees: consistency_with(a) = "PA does not prove a --> falsity" *)
       let
-        val (b, d) = (V "b", V "d")
-        val value_ = allIs [b, d] (impI (concl OW.h_operator) (allSetI a OW.value_is))
-        val e1 = at_with [is_set [] code_bot] [code_bot] (at_with [sa] [va] (impE (at_with [] [PC.operator, A.pa] value_) PC.provability_is_operator))
+        val e1 = OW.value_at PC.provability_is_operator sa (is_set [] code_bot)
         val e2 = allSetE PC.arithmetic_provability_value (set_of absurd_tree)
         val box_ = Pr.box absurd
         val e3 = trans (unfold (body_variables box_) box_) (cong (fn w => Pr.provable (Pr.quotation w)) (TP.is_part absurd_tree))

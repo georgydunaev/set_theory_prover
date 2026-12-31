@@ -1,6 +1,8 @@
 (* program/mktds/mktds_consistency_selector.ML: PA proves of each number that it is no proof of falsity, or proves that this has a proof: the formula "n_ is
    a proof of a" satisfies isProofFormula for PA, and the least proof of "n_ is no proof of falsity" is a selector that PA verifies.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md. *)
+use "mktds/mktds_theory_files.ML";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_least_proofs.ML";
 structure MKTDSConsistencySelector =
 struct
@@ -174,7 +176,7 @@ struct
     (* ---- the consistency scheme of PA ---- *)
     val e_bot = formula_of hbot
     val consistency_scheme_provable_in_arithmetic = (* PA proves: for each x, "x is no proof of falsity" is provable *)
-      impEs (at_with [] [e_bot, b, A.pa] SP.consistency_scheme_provable) [A.arithmetic_is_theory, open_provability_is_operator, falsity_proof_formula]
+      impE (allE e_bot (impE (at_with [] [b, A.pa] (MKTDSTheoryFiles.theorem "consistency_scheme_provable")) (andI2 A.arithmetic_is_theory open_provability_is_operator))) falsity_proof_formula
     val consistency_scheme_not_strongly_provable_in_arithmetic =       (* but not that no x is a proof of falsity *)
       let
         val h = assume (shows (oneg e_bot))

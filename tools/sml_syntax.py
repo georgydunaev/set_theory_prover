@@ -1,6 +1,6 @@
 """Reads the part of Standard ML that tools/sml_to_obt.py translates, as a tree of `Node`.
 
-`while`, functors, `infix` declarations, real numbers and words are refused here. Signatures are skipped: they only hide names. The operators have the fixity of the Basis."""
+`while` is refused here; real numbers and words count as names that are not translated. Signatures are skipped: they only hide names. The operators have the fixity of the Basis."""
 import re
 
 
@@ -19,7 +19,7 @@ class Node:
         return f"{self.k}({', '.join(f'{n}={v!r}' for n, v in self.__dict__.items() if n not in ('k', 'line'))})"
 
 
-TOKEN = re.compile(r"""(?P<space>\s+)|(?P<comment>\(\*)|(?P<string>\#?"(?:[^"\\]|\\\s+\\|\\\^.|\\\d{3}|\\.)*")|(?P<number>~?\d+)
+TOKEN = re.compile(r"""(?P<space>\s+)|(?P<comment>\(\*)|(?P<string>\#?"(?:[^"\\]|\\\s+\\|\\\^.|\\\d{3}|\\.)*")|(?P<real>~?\d+\.\d+|0w\d+)|(?P<number>~?\d+)
   |(?P<name>[A-Za-z][\w']*(?:\.[A-Za-z][\w']*)*(?:\.[!%&$\#+\-/:<=>?@\\~`^|*]+)?)|(?P<tyvar>''?[A-Za-z][\w']*)
   |(?P<sign>\.\.\.|[()\[\]{},;_]|[!%&$\#+\-/:<=>?@\\~`^|*]+)""", re.X)
 KEYWORDS = set("""abstype and andalso as case datatype do else end exception fn fun functor handle if in include infix infixr let local
@@ -57,7 +57,7 @@ def tokens(text):
             if kind == "string":
                 kind, value = ("char", unescape(piece[2:-1])) if piece[0] == "#" else ("string", unescape(piece[1:-1]))
             else:
-                value = piece
+                kind, value = "name" if kind == "real" else kind, piece    # a name that is not translated
                 if kind == "name" and piece in KEYWORDS or kind == "sign" and piece in ("=", "|", "=>", "->", ":", ":>", "...", "#", "(", ")", "[", "]", "{", "}", ",", ";", "_"):
                     kind = "word"
             found.append((kind, value, line, comments))
@@ -69,7 +69,7 @@ def tokens(text):
 
 class Parser:
     def __init__(self, text):
-        self.toks, self.i = tokens(text), 0
+        self.toks, self.i, self.infixes = tokens(text), 0, dict(INFIX)
 
     def at(self, *words, ahead=0):
         kind, value, *_ = self.toks[self.i + ahead]
@@ -156,7 +156,7 @@ class Parser:
 
     def pattern_cons(self):
         line = self.line
-        if self.is_name() and self.atomic_pattern_begins(1) and self.toks[self.i][1] not in INFIX:
+        if self.is_name() and self.atomic_pattern_begins(1) and self.toks[self.i][1] not in self.infixes:
             name = self.next()
             left = Node("con", line, name=name, p=self.atomic_pattern())
         else:
@@ -168,7 +168,7 @@ class Parser:
 
     def atomic_pattern_begins(self, ahead=0):
         kind, value, *_ = self.toks[self.i + ahead]
-        return kind in ("number", "string", "char") or kind == "name" and value not in INFIX or kind == "word" and value in ("(", "[", "{", "_", "op")
+        return kind in ("number", "string", "char") or kind == "name" and value not in self.infixes or kind == "word" and value in ("(", "[", "{", "_", "op")
 
     def atomic_pattern(self):
         line, (kind, value, *_) = self.line, self.toks[self.i]
@@ -262,22 +262,22 @@ class Parser:
 
     def operator(self):
         kind, value, *_ = self.toks[self.i]
-        return value if (kind in ("name", "sign") or (kind, value) == ("word", "=")) and value in INFIX else None
+        return value if (kind in ("name", "sign") or (kind, value) == ("word", "=")) and value in self.infixes else None
 
     def infix(self, level):
         if self.at("raise", "if", "case", "fn"):
             return self.expression()
         left = self.application()
-        while (op := self.operator()) and INFIX[op][0] >= level:
+        while (op := self.operator()) and self.infixes[op][0] >= level:
             line = self.line
             self.next()
-            right = self.infix(INFIX[op][0] + 1 - INFIX[op][1])
+            right = self.infix(self.infixes[op][0] + 1 - self.infixes[op][1])
             left = Node("app", line, f=Node("name", line, name=op), x=Node("tuple", line, parts=[left, right]))
         return left
 
     def begins(self):
         kind, value, *_ = self.toks[self.i]
-        return kind in ("number", "string", "char") or kind in ("name", "sign") and value not in INFIX or kind == "word" and value in ("(", "[", "{", "#", "let", "op")
+        return kind in ("number", "string", "char") or kind in ("name", "sign") and value not in self.infixes or kind == "word" and value in ("(", "[", "{", "#", "let", "op")
 
     def application(self):
         left = self.atomic()
@@ -382,6 +382,8 @@ class Parser:
             return [Node(word, line, types=found, abbreviations=abbreviations, comment=comment)]
         if word == "exception":
             name = self.name()
+            if self.take("="):
+                return [Node("same_exception", line, name=name, other=self.name())]
             return [Node("exception", line, name=name, t=self.type() if self.take("of") else None, comment=comment)]
         if word == "open":
             names = []
@@ -404,7 +406,25 @@ class Parser:
                 decls = self.declarations("end")
                 self.expect("end")
                 return [Node("structure", line, name=name, decls=decls, comment=comment)]
-            return [Node("structure", line, name=name, alias=self.name(), decls=None, comment=comment)]
+            alias = self.name()
+            if self.take("("):    # what a functor gives
+                depth = 1
+                while depth:
+                    depth += self.at("(") - self.at(")")
+                    self.next()
+                return [Node("functor", line, name=name)]
+            return [Node("structure", line, name=name, alias=alias, decls=None, comment=comment)]
+        if word == "functor":
+            name = self.name()
+            while not self.take("struct"):
+                self.next()
+            self.skip_to_end()
+            return [Node("functor", line, name=name)]
+        if word in ("infix", "infixr"):
+            level = int(self.next()) if self.toks[self.i][0] == "number" else 0
+            while self.toks[self.i][0] in ("name", "sign"):
+                self.infixes[self.next()] = (level, int(word == "infixr"))
+            return []
         if word == "signature":
             depth = 0
             while True:
@@ -415,7 +435,18 @@ class Parser:
         if word == "use" and self.toks[self.i][0] == "string":    # the files are given in their order
             self.next()
             return []
+        if self.toks[self.i - 1][0] == "name":    # an expression, for what it does
+            self.i -= 1
+            return [Node("val", line, p=Node("wild", line), e=self.expression(), comment="")]
         raise Refused(f"line {line}: a declaration with `{word}` is not translated")
+
+    def skip_to_end(self):
+        """After `struct`, `sig` or the like: to the `end` that belongs to it"""
+        depth = 1
+        while depth:
+            here = self.toks[self.i][0] == "word" and self.toks[self.i][1]
+            self.next()
+            depth += (here in ("sig", "struct", "let", "local", "abstype")) - (here == "end")
 
     def type_binding(self, word):
         line, params = self.line, []
@@ -437,11 +468,16 @@ class Parser:
     def function(self):
         line, clauses, name = self.line, [], None
         while True:
-            self.take("op")
-            found = self.name()
+            patterns = []
+            if self.toks[self.i][0] == "name" and self.toks[self.i + 1][0] in ("name", "sign") and self.toks[self.i + 1][1] in self.infixes:
+                left, found = self.atomic_pattern(), self.next()    # fun a IN b = ...
+                patterns.append(Node("tuple", line, parts=[left, self.atomic_pattern()]))
+            else:
+                self.take("op")
+                found = self.name()
             if name not in (None, found):
                 self.fail(name)
-            name, patterns = found, []
+            name = found
             while self.atomic_pattern_begins():
                 patterns.append(self.atomic_pattern())
             result = self.type() if self.take(":") else None

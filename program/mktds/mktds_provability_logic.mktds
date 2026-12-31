@@ -1,0 +1,148 @@
+# program/mktds/mktds_provability_logic.mktds: what follows from the derivability conditions alone: the theorem of Löb, the second incompleteness
+# theorem, and the consistency scheme of S. Artemov (arXiv:2403.12272, section 5.2). The definitions: mktds_selector_proofs.ML.
+# The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+# [WHY] A file of its own in the readable language: these proofs are short and are read more than others, and few libraries stand on them.
+theory MKTDS;
+use "mktds/mktds_coded_reasons.ML";
+use "mktds/mktds_selector_proofs.ML";
+
+# ---- the conditions on two formulas ----
+
+theorem box_is_set "for a set a, the formula 'a is provable' is a set" :
+  forall b. forall d. isProvabilityOperator(b, d) --> (forall a set. isSet(value(b, a)))
+proof
+  fix b, d; assume h; show by h opening isProvabilityOperator;
+qed;
+
+theorem box_of_consequence "if d proves a --> c, it proves: if a is provable, so is c" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) -->
+    (forall a set. forall c set. Proves(d, code_imp(a, c)) --> Proves(d, code_imp(value(b, a), value(b, c))))
+proof
+  fix b, d; assume h; fix a with a_set, c with c_set; assume step;
+  have in_box : Proves(d, value(b, code_imp(a, c))) by h, step, proves_is_set opening isProvabilityOperator;
+  have parts : Proves(d, code_imp(value(b, code_imp(a, c)), code_imp(value(b, a), value(b, c)))) by h, a_set, c_set opening isProvabilityOperator;
+  show derived by h, in_box, parts, box_is_set[b, d], a_set, c_set;
+qed;
+
+theorem box_of_two_premises "if d proves a --> (c --> e), it proves: if a and c are provable, so is e" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) -->
+    (forall a set. forall c set. forall e set. Proves(d, code_imp(a, code_imp(c, e))) --> Proves(d, code_imp(value(b, a), code_imp(value(b, c), value(b, e)))))
+proof
+  fix b, d; assume h; fix a with a_set, c with c_set, e with e_set; assume step;
+  have first : Proves(d, code_imp(value(b, a), value(b, code_imp(c, e)))) by box_of_consequence[b, d], h, a_set, c_set, e_set, step, code_imp_is_set;
+  have second : Proves(d, code_imp(value(b, code_imp(c, e)), code_imp(value(b, c), value(b, e)))) by h, c_set, e_set opening isProvabilityOperator;
+  show derived by h, first, second, box_is_set[b, d], a_set, c_set, e_set;
+qed;
+
+# ---- Löb and Gödel ----
+
+theorem loeb "the theorem of Löb: if d proves 'if a is provable, then a', it proves a" :
+  forall b. forall d. isProvabilityNotion(b, d) --> (forall a set. Proves(d, code_imp(value(b, a), a)) --> Proves(d, a))
+proof
+  fix b, d; assume notion; fix a with a_set; assume reflects;
+  have h : isTheory(d) /\ isProvabilityOperator(b, d) by notion opening isProvabilityNotion;
+  # g says: if g is provable, then a
+  obtain g with g_set : isSet(g), opens : Proves(d, code_imp(g, code_imp(value(b, g), a))), closes : Proves(d, code_imp(code_imp(value(b, g), a), g))
+    by notion, a_set opening isProvabilityNotion hasFixedPoints;
+  let box_g := value(b, g);
+  have sets : forall c set. isSet(value(b, c)) by h, box_is_set[b, d];
+  have twice : Proves(d, code_imp(box_g, code_imp(value(b, box_g), value(b, a)))) by box_of_two_premises[b, d], h, g_set, a_set, sets, opens;
+  have repeats : Proves(d, code_imp(box_g, value(b, box_g))) by h, g_set opening isProvabilityOperator;
+  have g_gives_a : Proves(d, code_imp(box_g, a)) derived by h, reflects, twice, repeats, sets, a_set, g_set;
+  have g_holds : Proves(d, g) derived by h, closes, g_gives_a, sets, a_set, g_set;
+  have box_g_holds : Proves(d, box_g) by h, g_holds, g_set opening isProvabilityOperator;
+  show derived by h, g_gives_a, box_g_holds, sets, a_set, g_set;
+qed;
+
+theorem consistency_unprovable "the second incompleteness theorem: a consistent d does not prove its consistency formula" :
+  forall b. forall d. isProvabilityNotion(b, d) /\ isConsistent(d) --> ~ Proves(d, consistency_formula(b))
+proof
+  fix b, d; assume h; assume con;
+  have reflects : Proves(d, code_imp(value(b, code_bot), code_bot)) by con opening consistency_formula code_neg;
+  show by loeb[b, d], h, reflects, code_bot_is_set opening isConsistent;
+qed;
+
+# ---- what d proves to be provable ----
+
+theorem boxed_only_if "d proves that f is provable only if d proves f from its consistency, if d proves b(not f) from not f" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) --> (forall f set.
+    Proves(d, code_imp(code_neg(f), value(b, code_neg(f)))) /\ Proves(d, value(b, f)) --> Proves(d, code_imp(consistency_formula(b), f)))
+proof
+  fix b, d; assume h; fix f with f_set; assume given_f;
+  have absurd : Proves(d, code_imp(code_neg(f), code_imp(f, code_bot))) derived by h, f_set;
+  have both : Proves(d, code_imp(value(b, code_neg(f)), code_imp(value(b, f), value(b, code_bot))))
+    by box_of_two_premises[b, d], h, absurd, f_set, code_bot_is_set, code_neg_is_set;
+  show derived by h, given_f, both, box_is_set[b, d], f_set opening consistency_formula;
+qed;
+
+theorem boxed_if "d proves that f is provable if d proves f from its consistency, and b(f) from f" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) --> (forall f set.
+    Proves(d, code_imp(consistency_formula(b), f)) /\ Proves(d, code_imp(f, value(b, f))) --> Proves(d, value(b, f)))
+proof
+  fix b, d; assume h; fix f with f_set; assume given_f;
+  have anything : Proves(d, code_imp(code_bot, f)) derived by h, f_set;
+  have from_bot : Proves(d, code_imp(value(b, code_bot), value(b, f))) by box_of_consequence[b, d], h, anything, f_set, code_bot_is_set;
+  show derived by h, given_f, from_bot, box_is_set[b, d], f_set opening consistency_formula;
+qed;
+
+# ---- the consistency scheme: e is the open formula "x is a proof of falsity" ----
+
+theorem consistency_scheme_provable "d proves that for each x the formula 'x is no proof of Bot' is provable" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) --> (forall e. isProofFormula(e, code_bot, b, d) --> Proves(d, value(b, code_neg(e))))
+proof
+  fix b, d; assume h; fix e; assume formula;
+  have facts : isSet(e) /\ Proves(d, code_imp(e, value(b, code_bot))) /\ Proves(d, code_imp(code_neg(e), value(b, code_neg(e))))
+    by formula opening isProofFormula;
+  have from_consistency : Proves(d, code_imp(consistency_formula(b), code_neg(e))) derived by h, facts, box_is_set[b, d] opening consistency_formula;
+  show by boxed_if[b, d], h, facts, from_consistency, code_neg_is_set;
+qed;
+
+theorem consistency_scheme_not_strongly_provable "a consistent d does not prove 'for all x, x is no proof of Bot'" :
+  forall b. forall d. isProvabilityNotion(b, d) /\ isConsistent(d) --> (forall e. isProofFormula(e, code_bot, b, d) --> ~ Proves(d, code_neg(e)))
+proof
+  fix b, d; assume h; fix e; assume formula; assume no_proof;
+  have e_gives : Proves(d, code_imp(e, code_bot)) by no_proof opening code_neg;
+  have consistency : Proves(d, code_imp(value(b, code_bot), code_bot)) by formula, e_gives opening isProofFormula;
+  show by consistency_unprovable[b, d], h, consistency opening consistency_formula code_neg;
+qed;
+
+theorem unprovability_of_inconsistency_not_provable "if d does not prove its inconsistency, it does not prove that this is unprovable" :
+  forall b. forall d. isProvabilityNotion(b, d) /\ ~ Proves(d, value(b, code_bot)) -->
+    (forall e. isProofFormula(e, value(b, code_bot), b, d) --> ~ Proves(d, value(b, code_neg(e))))
+proof
+  fix b, d; assume given_d; fix e; assume formula; assume unprovable;
+  let inconsistency := value(b, code_bot);
+  have h : isTheory(d) /\ isProvabilityOperator(b, d) by given_d opening isProvabilityNotion;
+  have facts : isSet(e) /\ Proves(d, code_imp(e, value(b, e))) by formula opening isProofFormula;
+  have sets : forall c set. isSet(value(b, c)) by h, box_is_set[b, d];
+  have absurd : Proves(d, code_imp(code_neg(e), code_imp(e, code_bot))) derived by h, facts;
+  have both : Proves(d, code_imp(value(b, code_neg(e)), code_imp(value(b, e), inconsistency)))
+    by box_of_two_premises[b, d], h, facts, absurd, code_bot_is_set, code_neg_is_set;
+  have e_gives : Proves(d, code_imp(e, inconsistency)) derived by h, facts, both, unprovable, sets;
+  have reflects : Proves(d, code_imp(value(b, inconsistency), inconsistency)) by formula, e_gives opening isProofFormula;
+  show by loeb[b, d], given_d, reflects, sets, code_bot_is_set;
+qed;
+
+# ---- a proof predicate p on names of proofs, see isProofPredicate ----
+
+theorem unprovable_is_instance_provable "if d does not prove a, it proves of each named u that u is no proof of a" :
+  forall p. forall m. forall d. isProofPredicate(p, m, d) --> (forall a set. ~ Proves(d, a) --> refutesEachProof(p, m, a, d))
+proof
+  fix p, m, d; assume h; fix a with a_set; assume unproved;
+  unfold refutesEachProof;
+  fix t with t_set, u with u_set, e with e_set; assume named; assume instance;
+  have no_proof : ~ isProofOf(u, a, d) by unproved opening Proves;
+  show by h, t_set, u_set, a_set, e_set, named, instance, no_proof opening isProofPredicate;
+qed;
+
+theorem inconsistency_scheme_only_instances "the scheme 'x is no proof of b(Bot)': only its instances are provable, if d does not prove b(Bot)" :
+  forall b. forall d. isProvabilityNotion(b, d) /\ ~ Proves(d, value(b, code_bot)) --> (forall p. forall m.
+    isProofFormula(p, value(b, code_bot), b, d) /\ isProofPredicate(p, m, d) -->
+      ~ Proves(d, value(b, code_neg(p))) /\ refutesEachProof(p, m, value(b, code_bot), d))
+proof
+  fix b, d; assume given_d; fix p, m; assume given_p;
+  have inconsistency_set : isSet(value(b, code_bot)) by given_d, box_is_set[b, d], code_bot_is_set opening isProvabilityNotion;
+  have one : ~ Proves(d, value(b, code_neg(p))) by unprovability_of_inconsistency_not_provable[b, d], given_d, given_p;
+  have each : refutesEachProof(p, m, value(b, code_bot), d) by unprovable_is_instance_provable[p, m, d], given_d, given_p, inconsistency_set;
+  show by one, each;
+qed;

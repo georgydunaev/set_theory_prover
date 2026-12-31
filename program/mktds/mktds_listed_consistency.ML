@@ -62,10 +62,6 @@ struct
       in OP.at_quotations (OP.for_closed [hr, hs] (impIs [OP.own (r, code_bot), OP.own (s, vp)] th)) [hbot, tp] end
     val inconsistency = LP.code_listed_provable (Pr.quotation vp, Pr.quotation code_bot)
     val consistency = oneg inconsistency                     (* "falsity is not provable from the axioms that p lists" *)
-    fun value_at_falsity () =
-      let val (b, d, c) = (V "b", V "d", V "a")
-          val value_ = allIs [b, d] (impI (concl OW.h_operator) (allSetI c OW.value_is))
-      in at_with [is_set [] code_bot] [code_bot] (at_with [A.member_set hk] [vk] (impE (at_with [] [PC.operator, pa] value_) PC.provability_is_operator)) end
     val listed_theory_does_not_prove_consistency =     (* p in programs, if the theory is consistent *)
       let
         val T = PR.listed_theory vp
@@ -99,7 +95,7 @@ struct
                    in notI (concl bad) (notE no_falsity falsity) end)
             val no = impE (allSetE MKTDSArithmeticExtensions.extension_does_not_prove_consistency sk) con
             val formula = (case concl no of Node (_, _, [Node (_, _, [_, q])]) => q | _ => raise MKTDS "listed_consistency")
-            val e = trans (unfold [] formula) (cong oneg (trans (value_at_falsity ()) (allSetE PC.arithmetic_provability_value si)))
+            val e = trans (unfold [] formula) (cong oneg (trans (OW.value_at PC.provability_is_operator (A.member_set hk) (is_set [] code_bot)) (allSetE PC.arithmetic_provability_value si)))
           in allInI k assumptions (impI (concl given_) (notE no (move (proves extension) (sym e) th))) end
         val said = assume (proves T consistency)
         val th = members (impE (iffE1 (law_at (is_set [sp] consistency))) said, fn (hk', th) => impE (allInE from_k hk') th)

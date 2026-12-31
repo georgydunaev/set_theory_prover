@@ -5,11 +5,13 @@ A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, an
 Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 
 - definitions and proofs: `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`;
+- what a selector proof gives, and the theorems of Löb and Gödel, as proofs to be read: `program/mktds/mktds_selector_instances.mktds`,
+  `program/mktds/mktds_provability_logic.mktds`;
 - Peano arithmetic (PA) as a coded theory: `program/mktds/mktds_arithmetic.ML`;
 - the standard model of PA: `program/mktds/mktds_arithmetic_model.ML`;
 - the proof predicate of PA: `program/mktds/mktds_proof_predicate.ML`;
 - fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
-- the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
+- the consistency results with explicit selectors: `program/mktds/mktds_explicit_consistency.mktds`;
 - primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`;
 - the usual primitive recursive functions of numbers: `program/mktds/mktds_number_programs.ML`, `program/mktds/mktds_number_functions.ML`;
 - the levels Σₙ and Πₙ of formulas: `program/mktds/mktds_formula_levels.ML`, `program/mktds/mktds_quantifier_prefix.ML`;
@@ -80,7 +82,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | series {F(0), F(1), ...}, Section 1.2 | a class f with a set `value(f, n)` for each n in i, `isSeries` | f and i are any classes; the paper has primitive recursive series |
 | u:F, proof predicate | `isProofOf(u, a, d)` | proofs are trees, not numbers |
 | selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term: `isPrimitiveRecursive(s, i)`, below |
-| the formula u:F inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; for PA the theorem `proof_predicate_of_arithmetic` |
+| the formula u:F inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; for PA the theorem `proof_predicate_of_arithmetic`. `isProofNotion(p, m, i, d)` joins it with the other two hypotheses about d |
 | selector proof ⟨s, v⟩, Section 1.3, Definition 1 | `isSelectorProof(s, u, f, i, p, m, d)` | the verified sentence is ∀x c, with c(n) = p(t), t a name of the pair of s(n) and f(n) |
 | Example 3, X ⟶ ¬¬X | `double_negation_selected`; in PA `double_negation_selected_in_arithmetic`, `double_negation_term_is_right`, `double_negation_selector_is_primitive_recursive` | in PA s is a term, and x is any tree; "x is the number of a tree" is a premise, which cannot be left out: `double_negation_selected_only_for_trees`. The paper assumes that each number is a code |
 | Example 4, the union of PA, PA + Con(PA), ... | `proof_in_directed_union`, `proof_in_tower`, `tower_is_consistent` | for any theory d and any added axioms f(0), f(1), ... |
@@ -96,10 +98,10 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate: section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis about d; for PA the theorem `provability_is_operator` |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
-| its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis |
-| Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis |
-| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses about d |
-| the same for PA | `loeb_for_arithmetic`, `arithmetic_does_not_prove_consistency` | no hypotheses |
+| its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis; for PA `arithmetic_selector_is_right`, without hypotheses |
+| Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis; for PA `no_arithmetic_selector_for_falsity`, without hypotheses |
+| second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses about d: `isProvabilityNotion(b, d)` |
+| the same for PA | `provability_of_arithmetic`, `loeb_for_arithmetic`, `arithmetic_does_not_prove_consistency` | no hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
 | the same in the form (7), s(x):(¬ x:⊥) | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |
 | both forms for PA, by its own proof predicate | `consistency_scheme_provable_in_arithmetic`, `consistency_selector_is_total`, `selector_gives_least_proofs`, `selector_is_primitive_recursive` | no hypotheses; the selector is a formula of PA, "the least proof", and the function that it describes is primitive recursive |

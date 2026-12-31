@@ -87,8 +87,7 @@ struct
         val h = assume (proves A.pa vc)
         val e = unfold [] ST.set_theory
         val stays = move (sub A.pa) (sym e) (allE ST.coded_axioms (allE A.pa (allIs [V "d", V "z"] MKTDSAddedAxioms.old_axioms_stay)))
-      in allI c (impI (concl h) (MKTDSProofCodes.with_proof h (fn (w, hw) => proves_intro
-           (impEs (at [Var w, vc, A.pa, ST.set_theory] (MKTDSArithmeticLaws.renamed MKTDSSelectorProofs.more_axioms)) [stays, hw])))) end
+      in allI c (impI (concl h) (MKTDSSelectorProofs.larger_proves stays h)) end
     fun in_set_theory th = case concl th of Node (_, _, [_, q]) => impE (allE q arithmetic_is_in_set_theory) th | _ => raise MKTDS "in_set_theory"
     val proofs_of_set_theory =           (* all sets c. set_theory proves c <-> some w is a proof of c from the axioms for sets, as the judgement says it *)
       let

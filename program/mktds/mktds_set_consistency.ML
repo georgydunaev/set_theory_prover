@@ -58,10 +58,6 @@ struct
         val th = proved_by_completeness (plain_implication (pi, ps)) th
       in OP.at_quotations (OP.for_closed [hr] (impI (OP.own (r, code_bot)) th)) [hbot] end
     val consistency = oneg (SP.code_set_provable (Pr.quotation code_bot))                            (* "falsity is not provable in set_theory" *)
-    fun value_at_falsity () =
-      let val (b, d, c) = (V "b", V "d", V "a")
-          val value_ = allIs [b, d] (impI (concl OW.h_operator) (allSetI c OW.value_is))
-      in at_with [is_set [] code_bot] [code_bot] (at_with [A.member_set hk] [vk] (impE (at_with [] [PC.operator, pa] value_) PC.provability_is_operator)) end
     val [sk, s_bot] = [A.member_set hk, is_set [] code_bot]
     val s_provable = A.member_set (allInE (OP.for_closed [hr] (R.over [] (SP.code_set_provable r))) (closed_number (quotation_number hbot)))
     val si = is_set [sk] (oimp vk code_bot)
@@ -87,7 +83,7 @@ struct
         val own_consistency = impE (iffE2 (in_extension (is_set [sb] (oneg box_i)))) th
         val no = impE (allSetE MKTDSArithmeticExtensions.extension_does_not_prove_consistency sk) (allInE (impE assumptions_are_consistent h_consistent) hk)
         val formula = (case concl no of Node (_, _, [Node (_, _, [_, q])]) => q | _ => raise MKTDS "assumptions_do_not_prove_consistency")
-        val e = trans (unfold [] formula) (cong oneg (trans (value_at_falsity ()) (allSetE PC.arithmetic_provability_value si)))
+        val e = trans (unfold [] formula) (cong oneg (trans (OW.value_at PC.provability_is_operator (A.member_set hk) (is_set [] code_bot)) (allSetE PC.arithmetic_provability_value si)))
       in impI (concl h_consistent) (allInI k ST.assumptions (notI (concl given_) (notE no (move (proves extension) (sym e) own_consistency)))) end
     val set_theory_does_not_prove_consistency =     (* if set_theory is consistent *)
       let

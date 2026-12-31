@@ -1,11 +1,11 @@
 # What the definitions of the library Selector proofs (program/mktds/) say: NAME | comment, in the order of the outline when the line was written.
 # tools/library_outlines.py puts the comment under the name in the outline; a name of another row in it becomes a link.
 # A new definition gets a line here: what the thing is or what the predicate says, with the letters of the definition, one sentence, at most
-# about 25 words. The tool prints the definitions that have none.
+# about 25 words. " | Example: ..." and " | Counterexample: ..." may follow in the same line; each gets its own line in the outline. The tool prints the definitions that have none.
 code_bot | the code of falsity ⊥: the constant with the name "Bot"
 implication_sign | the code of the sign of implication: the constant with the name "Imp"
 code_imp | the code of the formula a ⟶ b, where a and b are the codes of its parts
-code_neg | the code of the negation of a, which is the implication a ⟶ ⊥
+code_neg | the code of the negation of a, which is the implication a ⟶ ⊥ | Example: ¬⊥ is the code of ⊥ ⟶ ⊥, a theorem of every theory
 universal_sign | the code of the sign of the universal quantifier: the constant with the name "All"
 code_all | the code of the formula ∀x. a, where x is the variable whose name is the empty list ∅
 axiom_k | the code of the axiom a ⟶ (b ⟶ a)
@@ -14,45 +14,48 @@ axiom_dn | the code of the axiom ¬¬a ⟶ a, the elimination of double negation
 propositional_axioms | the class of all axioms axiom_k(a, b), axiom_s(a, b, c) and axiom_dn(a) for sets a, b, c
 by_axiom | the proof of a that cites a as an axiom, coded as the pair ⟨∅, a⟩
 by_mp | the proof by modus ponens from a proof u of an implication and a proof v of its premise, coded as ⟨{∅}, ⟨u, v⟩⟩
-isProofClosed | r contains ⟨by_axiom(a), a⟩ for each axiom a in d, and with ⟨u, a ⟶ b⟩ and ⟨v, a⟩ also ⟨by_mp(u, v), b⟩
-isProofOf | u is a proof of the formula a from the axioms d: the pair ⟨u, a⟩ is in every class r with isProofClosed(r, d)
-Proves | the theory with the axioms d proves a: some u is a proof of a from d
-isTheory | d contains all propositional_axioms; d is the class of axioms of a coded theory
-isConsistent | the theory d does not prove falsity, code_bot
+isProofClosed | r contains ⟨by_axiom(a), a⟩ for each axiom a in d, and with ⟨u, a ⟶ b⟩ and ⟨v, a⟩ also ⟨by_mp(u, v), b⟩ | Example: the class of all ordered pairs of sets | Counterexample: the empty class, if d has an axiom
+isProofOf | u is a proof of the formula a from the axioms d: the pair ⟨u, a⟩ is in every class r with isProofClosed(r, d) | Example: by_axiom(a) is a proof of a, for each a in d | Counterexample: ∅ is a proof of nothing
+Proves | the theory with the axioms d proves a: some u is a proof of a from d | Example: d proves each of its axioms | Counterexample: peano_arithmetic does not prove code_bot
+isTheory | d contains all propositional_axioms; d is the class of axioms of a coded theory | Example: propositional_axioms, and peano_arithmetic | Counterexample: the empty class
+isConsistent | the theory d does not prove falsity, code_bot | Example: propositional_axioms, and peano_arithmetic | Counterexample: the class of all sets, which has ⊥ as an axiom
 identity_proof | an explicit proof of a ⟶ a from axiom_s and axiom_k by modus ponens
 double_negation_proof | an explicit proof of a ⟶ ¬¬a from axiom_k and axiom_s by modus ponens
-value | the value of the function f at a; f is a class of ordered pairs
-theory_at | the class of all x with ⟨i, x⟩ in r: the theory with the index i in the family r
-consistency_formula | the formula ¬b(⊥): "falsity is not provable", where b(a) is the formula "a is provable"
-isSeries | f assigns a set f(n) to each n in i; f is read as a series of formulas or proofs with the indices i
-isSelector | for each n in i, s(n) is a proof of the formula f(n) from d
-isApplicationClosed | if ⟨a, b⟩ and ⟨c, e⟩ are in r, then the pair of code_app(a, c) and code_app(b, e) is in r
-isBindingClosed | for ⟨a, b⟩ in r and each name y ≠ x not free in t, the pair of code_bind(y, a) and code_bind(y, b) is in r
+value | the value of the function f at a; f is a class of ordered pairs | Example: for f = {⟨a, b⟩} the value at a is b | Counterexample: if f has two values at a, this is their union
+theory_at | the class of all x with ⟨i, x⟩ in r: the theory with the index i in the family r | Example: in the extension_tower of d and f, the theory at 1 is d + f(0)
+consistency_formula | the formula ¬b(⊥): "falsity is not provable", where b(a) is the formula "a is provable" | Example: for arithmetic_provability it is the formula Con(PA)
+isSeries | f assigns a set f(n) to each n in i; f is read as a series of formulas or proofs with the indices i | Example: a function that gives each n in i a formula | Counterexample: the class of all ordered pairs, whose value at n is the class of all sets, which is no set
+isSelector | for each n in i, s(n) is a proof of the formula f(n) from d | Example: if each f(n) is an axiom, the function n ↦ by_axiom(f(n)) | Counterexample: if d is consistent and some f(n) is ⊥, then f has no selector
+isApplicationClosed | if ⟨a, b⟩ and ⟨c, e⟩ are in r, then the pair of code_app(a, c) and code_app(b, e) is in r | Example: the class of all pairs ⟨a, a⟩ | Counterexample: the class with the one element ⟨∅, ∅⟩
+isBindingClosed | for ⟨a, b⟩ in r and each name y ≠ x not free in t, the pair of code_bind(y, a) and code_bind(y, b) is in r | Example: the class of all pairs ⟨a, a⟩ | Counterexample: the class with the one element ⟨x, x⟩
 isSubstitutionClosed | r contains ⟨code_var(x), t⟩ and ⟨a, a⟩ for each a where x is not free, and obeys isApplicationClosed(r) and isBindingClosed(r, x, t)
-isSubstitution | e is the result of the substitution of t for the variable x in the code c, without capture of variables of t
-isInstance | e is the instance of the open formula c at t: t is substituted for the variable with the empty name ∅
-hasInstances | for each n in i, d proves the implication from ∀x. c to each instance e of c at n
-isProofPredicate | for each name t that m gives a pair ⟨u, a⟩, d proves the instance p(t) if u is a proof of a from d, and otherwise refutes it
-isVerifier | v is the formula ∀x. c(x), where for each n in i, c(n) is p(t) for some name t that m gives the pair ⟨s(n), f(n)⟩
-isSelectorProof | s and f are series over i, and u proves in d a formula v that says "for all n, s(n) is a proof of f(n)", see isVerifier
-isDirected | for all indices j, k in i there is an n in i such that the theory of r at n contains those at j and at k
-isProvabilityOperator | the map b from a to the formula "a is provable" satisfies the derivability conditions of Hilbert, Bernays and Löb in the theory d
-hasFixedPoints | for each formula a there is a formula g such that d proves both directions of g ⟷ (b(g) ⟶ a)
+isSubstitution | e is the result of the substitution of t for the variable x in the code c, without capture of variables of t | Example: for c = code_app(code_var(x), code_const(y)), the result is code_app(t, code_const(y)) | Counterexample: for y ≠ x, the variable y cannot be put for x in code_bind(y, code_var(x)), because the binder would catch it
+isInstance | e is the instance of the open formula c at t: t is substituted for the variable with the empty name ∅ | Example: the instance of the formula x = x at 0 is 0 = 0
+hasInstances | for each n in i, d proves the implication from ∀x. c to each instance e of c at n | Example: peano_arithmetic and the class numerals | Counterexample: propositional_axioms, which do not prove (∀x. ⊥) ⟶ ⊥, if i is not empty
+isProofPredicate | for each name t that m gives a pair ⟨u, a⟩, d proves the instance p(t) if u is a proof of a from d, and otherwise refutes it | Example: proof_predicate for peano_arithmetic | Counterexample: the formula ⊥, if m names a pair ⟨u, a⟩ where u is a proof of a and d is consistent
+isProofNotion | what d knows of its own proofs: it contains propositional logic, proves the instances at i of what it proves for all x, and p is its proof predicate | Example: proof_predicate and proof_names for peano_arithmetic, with the numerals as i, see proofs_of_arithmetic
+refutesEachProof | for each name t of a pair ⟨u, a⟩, d refutes p(t), so it proves of each named u that u is no proof of a | Example: peano_arithmetic with a = ⊥, see consistency_instances_provable | Counterexample: a formula a that has a proof with a name in m, for a consistent d
+isVerifier | s and f are series over i, and v is the formula ∀x. c(x), where for each n in i, c(n) is p(t) for some name t that m gives the pair ⟨s(n), f(n)⟩
+isSelectorProof | u proves in d a formula v that says "for all n, s(n) is a proof of f(n)", see isVerifier
+isDirected | for all indices j, k in i there is an n in i such that the theory of r at n contains those at j and at k | Example: an extension_tower over ω, whose theories grow with the index | Counterexample: two theories, neither of which contains the other
+isProvabilityOperator | the map b from a to the formula "a is provable" satisfies the derivability conditions of Hilbert, Bernays and Löb in the theory d | Example: the map b(a) = a, which satisfies the conditions, although it says nothing about proofs | Counterexample: the map b(a) = ⊥, if d is consistent
+hasFixedPoints | for each formula a there is a formula g such that d proves both directions of g ⟷ (b(g) ⟶ a) | Example: a map with one constant value c: g is the formula c ⟶ a | Counterexample: the map b(a) = a, if d is consistent: for a = ⊥, g would be equivalent to its own negation
+isProvabilityNotion | the map b says in the theory d what is provable: it satisfies the derivability conditions and has fixed points. Then the theorems of Löb and Gödel hold for d | Example: arithmetic_provability for peano_arithmetic, see provability_of_arithmetic | Counterexample: for a consistent d, the map b(a) = a satisfies the conditions, but has no fixed point for ⊥
 isProofFormula | d proves e ⟶ b(a), e ⟶ b(e), ¬e ⟶ b(¬e), and b(a) ⟶ c if it proves e ⟶ c, for c = ⊥ and c = b(⊥)
-isImplication | c is the code of an implication: c = code_imp(a, b) for some sets a, b
-isTruthClass | t is the class of formulas that are true when the atoms in w are true: ⊥ is not in t, and implications follow the truth table
+isImplication | c is the code of an implication: c = code_imp(a, b) for some sets a, b | Example: code_neg(a), which is a ⟶ ⊥ | Counterexample: code_bot
+isTruthClass | t is the class of formulas that are true when the atoms in w are true: ⊥ is not in t, and implications follow the truth table | Example: the class of the formulas that a row of a truth table makes true | Counterexample: the class of all sets, since it contains ⊥
 hasApplicationTerms | d proves: if t is a proof of a ⟶ c and s a proof of a, then k(t, s) is a proof of c
 isChosenTerm | d proves for each formula a: y is a proof of a if e holds and t is one, or if e fails and s is one
-hasProofTerms | w and k have sets as values, each theorem a of d has a term t with "t is a proof of a" provable in d, and hasApplicationTerms(w, k, d)
-hasRefutationTerms | d proves: if t is no proof of a, then the term q(t, a) is a proof of "t is no proof of a"
+hasProofTerms | w and k have sets as values, each theorem a of d has a term t with "t is a proof of a" provable in d, and hasApplicationTerms(w, k, d) | Example: the map w that names every pair by ⊥ ⟶ ⊥, with any k that has sets as values | Counterexample: the map w that names every pair by ⊥, if d is consistent
+hasRefutationTerms | d proves: if t is no proof of a, then the term q(t, a) is a proof of "t is no proof of a" | Example: the map w that names every pair by ⊥ ⟶ ⊥, with any q that has sets as values | Counterexample: the map w that names every pair by ⊥, if d is consistent
 hasChoiceTerms | the term h((r, b), (t, s)) acts in d as t if r is a proof of b, and as s if not, see isChosenTerm
-isGeneralisedIn | if d proves c, then d proves the universal formula ∀x. c, where x is the variable with the empty name
-hasSelectorTerms | d is a theory with the operations on proof terms that an explicit selector needs: application k, refutation q and choice h
+isGeneralisedIn | if d proves c, then d proves the universal formula ∀x. c, where x is the variable with the empty name | Example: peano_arithmetic | Counterexample: propositional_axioms, which prove ⊥ ⟶ ⊥, but not ∀x. (⊥ ⟶ ⊥)
+hasSelectorTerms | d is a theory with the operations on proof terms that an explicit selector needs: application k, refutation q and choice h | Example: consistency_selector_example has a theory with such terms | Counterexample: the map w that names every pair by ⊥, if d is consistent
 isTermFromFalsity | d proves that the term t is a proof of the formula "⊥ ⟶ x is no proof of ⊥"
-provesOnlyProvable | for each term t and formula a, d proves: if t is a proof of a, then a is provable, that is, b(a)
+provesOnlyProvable | for each term t and formula a, b(a) is a set and d proves: if t is a proof of a, then a is provable, that is, b(a) | Example: a map w that names every pair ⟨t, a⟩ by ⊥ | Counterexample: w names every pair by ⊥ ⟶ ⊥, b(a) is always ⊥, and d is consistent
 consistency_selector | the term h((x, ⊥), (k(t, x), q(x, ⊥))), which chooses k(t, x) if x is a proof of ⊥, and q(x, ⊥) if not
 selected_consistency | the formula "consistency_selector(x, t, k, q, h) is a proof of: x is no proof of ⊥"
-extension_tower | the family of the theories d, d + f(0), d + f(0) + f(1), ...: all pairs ⟨n, a⟩ where a is in d or is f(k) for some k < n
+extension_tower | the family of the theories d, d + f(0), d + f(0) + f(1), ...: all pairs ⟨n, a⟩ where a is in d or is f(k) for some k < n | Example: its theory at 0 is d, and its theory at 2 is d + f(0) + f(1)
 code_forall | the code of the formula ∀y. a, where y is the name of a variable and a the code of a formula
 succ_sign | the code of the sign of the successor function: the constant with the name "S"
 plus_sign | the code of the sign of addition: the constant with the name "+"
@@ -63,41 +66,41 @@ pa_succ | the code of the term S(a), the successor of a, where a is the code of 
 pa_plus | the code of the term a + b, where a and b are the codes of terms
 pa_times | the code of the term a · b, where a and b are the codes of terms
 pa_eq | the code of the formula a = b, where a and b are the codes of terms
-isNameClosed | r contains the empty name ∅, and with each a in r also bit0(a) and bit1(a)
-isNumeralClosed | r contains the code of 0, and with each a in r also the code of S(a)
-names | the class of all names of variables, the finite lists of bits: the least class r with isNameClosed(r)
-numerals | the class of the codes of the numerals 0, S(0), S(S(0)), ...: the least class r with isNumeralClosed(r)
+isNameClosed | r contains the empty name ∅, and with each a in r also bit0(a) and bit1(a) | Example: the class of all sets | Counterexample: the class with the one element ∅
+isNumeralClosed | r contains the code of 0, and with each a in r also the code of S(a) | Example: the class pa_terms | Counterexample: the class with the one element 0
+names | the class of all names of variables, the finite lists of bits: the least class r with isNameClosed(r) | Example: ∅, '1'b and '10'b
+numerals | the class of the codes of the numerals 0, S(0), S(S(0)), ...: the least class r with isNumeralClosed(r) | Example: S(S(0)) | Counterexample: 0 + S(0) is a closed term with the value 1, but no numeral
 isTermClosed | r contains the variables with a name in names and the code of 0, and is closed under pa_succ, pa_plus and pa_times
-pa_terms | the class of the codes of the terms of Peano arithmetic: the least class r with isTermClosed(r)
-instantiation_axioms | the class of all axioms (∀y. c) ⟶ c[t/y] for a name y and a term t of Peano arithmetic
+pa_terms | the class of the codes of the terms of Peano arithmetic: the least class r with isTermClosed(r) | Example: 0 + S(x) for a variable x | Counterexample: 0 = 0, which is a formula
+instantiation_axioms | the class of all axioms (∀y. c) ⟶ c[t/y] for a name y and a term t of Peano arithmetic | Example: (∀y. y = y) ⟶ 0 = 0 | Counterexample: (∀y. ¬∀z. y = z) ⟶ ¬∀z. z = z, because the binder catches z
 distribution_axioms | the class of all axioms (∀y. a ⟶ b) ⟶ ((∀y. a) ⟶ (∀y. b)) for a name y
-vacuous_axioms | the class of all axioms a ⟶ ∀y. a for a name y that is not free in a
-reflexivity_axioms | the class of all axioms t = t for a term t of Peano arithmetic
+vacuous_axioms | the class of all axioms a ⟶ ∀y. a for a name y that is not free in a | Example: 0 = 0 ⟶ ∀y. 0 = 0 | Counterexample: y = 0 ⟶ ∀y. y = 0
+reflexivity_axioms | the class of all axioms t = t for a term t of Peano arithmetic | Example: S(0) = S(0) | Counterexample: 0 + 0 = 0, which is an axiom of addition
 replacement_axioms | the class of all axioms ((∀y. c) ⟶ (∀y. c)) ⟶ (s = t ⟶ (c[s/y] ⟶ c[t/y])) for terms s, t; the first premise only shows y and c
-induction_axioms | the class of all axioms c[0/y] ⟶ ((∀y. c ⟶ c[S(y)/y]) ⟶ ∀y. c) for a name y
-successor_axioms | the class of all axioms ¬(S(s) = 0) and S(s) = S(t) ⟶ s = t for terms s, t
-addition_axioms | the class of all axioms s + 0 = s and s + S(t) = S(s + t) for terms s, t
-multiplication_axioms | the class of all axioms s · 0 = 0 and s · S(t) = s · t + s for terms s, t
+induction_axioms | the class of all axioms c[0/y] ⟶ ((∀y. c ⟶ c[S(y)/y]) ⟶ ∀y. c) for a name y | Example: for c the formula 0 + y = y: from 0 + 0 = 0 and ∀y. (0 + y = y ⟶ 0 + S(y) = S(y)) it gives ∀y. 0 + y = y
+successor_axioms | the class of all axioms ¬(S(s) = 0) and S(s) = S(t) ⟶ s = t for terms s, t | Example: ¬(S(0) = 0)
+addition_axioms | the class of all axioms s + 0 = s and s + S(t) = S(s + t) for terms s, t | Example: 0 + S(0) = S(0 + 0) | Counterexample: 0 + S(0) = S(0), which is a theorem, but no axiom
+multiplication_axioms | the class of all axioms s · 0 = 0 and s · S(t) = s · t + s for terms s, t | Example: S(0) · 0 = 0
 isArithmeticClosed | r contains all the logical and arithmetical axiom classes of Peano arithmetic, and with each a in r also ∀y. a for each name y
-peano_arithmetic | the class of the axioms of Peano arithmetic, with all their generalisations ∀y. a: the least class r with isArithmeticClosed(r)
-hasInstanceAxioms | for each n in i, the implication from ∀x. c to each instance e of c at n is an axiom in d
+peano_arithmetic | the class of the axioms of Peano arithmetic, with all their generalisations ∀y. a: the least class r with isArithmeticClosed(r) | Example: ∀y. ¬(S(y) = 0) | Counterexample: ∀y. 0 + y = y, which is a theorem, but no axiom
+hasInstanceAxioms | for each n in i, the implication from ∀x. c to each instance e of c at n is an axiom in d | Example: peano_arithmetic and the class closed_terms | Counterexample: propositional_axioms, if i is not empty: (∀x. ⊥) ⟶ ⊥ is none of them
 instance_selector | the function that takes k to the proof of f(k) by modus ponens from the axiom (∀x. c) ⟶ f(k) and the proof u of ∀x. c
 isClosedTermClosed | r contains the code of 0 and is closed under pa_succ, pa_plus and pa_times
-closed_terms | the class of the codes of the terms without variables: the least class r with isClosedTermClosed(r)
+closed_terms | the class of the codes of the terms without variables: the least class r with isClosedTermClosed(r) | Example: S(0) + 0 | Counterexample: S(x) for a variable x
 row | the class of all z with ⟨a, z⟩ in r: the value at a of r, read as a function whose values are classes
 sum_step | the step of the recursion for sum_value: s together with the values t(j)(s) for all j in c
 isSumAttempt | k is transitive, and t(c)(s) = sum_step(t, c, s) for each c in k and each set s: t obeys the recursion for the sum on k
-sum_value | the sum s + c, defined by recursion on c for all sets: s + c is s together with the elements s + j for all j in c
+sum_value | the sum s + c, defined by recursion on c for all sets: s + c is s together with the elements s + j for all j in c | Example: 2 + 3 = 5 | Counterexample: the sum is not commutative beyond ω: 1 + ω = ω, but ω + 1 has the element ω
 sum_rows | the function sum_value as a class of pairs: its row at c, at s, is sum_value(c, s)
 product_step | the step of the recursion for product_value: the union of the sums t(j)(s) + s for all j in c
 isProductAttempt | k is transitive, and t(c)(s) = product_step(t, c, s) for each c in k and each set s: t obeys the recursion for the product on k
-product_value | the product s · c, defined by recursion on c for all sets: s · c is the union of s · j + s for all j in c
+product_value | the product s · c, defined by recursion on c for all sets: s · c is the union of s · j + s for all j in c | Example: 2 · 3 = 6
 product_rows | the function product_value as a class of pairs: its row at c, at s, is product_value(c, s)
-update | the assignment s with the value at y changed to n
-isAssignment | s is a set that gives each set y, read as the name of a variable, a natural number row(s, y)
-number_part | the class of the natural numbers in x: "x ∩ ω"
-equality_value | the truth value of m = k: {∅} if m = k, and ∅ if not
-implication_value | the truth value of p ⟶ q: {∅} or ∅, where a truth value counts as true if ∅ is an element of it
+update | the assignment s with the value at y changed to n | Example: at y the new assignment has the value n, and at each x ≠ y the value row(s, x)
+isAssignment | s is a set that gives each set y, read as the name of a variable, a natural number row(s, y) | Example: ∅, which gives each variable the value 0 | Counterexample: {⟨∅, {∅}⟩}, whose value at ∅ is the set {{∅}}, no natural number
+number_part | the class of the natural numbers in x: "x ∩ ω" | Example: of {0, {1}} it is {0}
+equality_value | the truth value of m = k: {∅} if m = k, and ∅ if not | Example: of 0 and 0 it is {∅}, and of 0 and 1 it is ∅
+implication_value | the truth value of p ⟶ q: {∅} or ∅, where a truth value counts as true if ∅ is an element of it | Example: from p = ∅ every implication has the value {∅} | Counterexample: for p = {∅} and q = ∅ the value is ∅
 succ_meaning | the meaning of the sign S: the function that takes a set m to its successor
 plus_meaning | the meaning of the sign +: the function that takes m to the function that takes k to m + k
 times_meaning | the meaning of the sign *: the function that takes m to the function that takes k to m · k
@@ -109,8 +112,8 @@ meaning_step | the step of the recursion for meaning: the value of the code c at
 isMeaningAttempt | k is transitive, and t(c)(s) = meaning_step(t, c, s) for each c in k and each set s: t obeys the recursion for the meaning on k
 meaning | the value of the code c in the standard model at the assignment s: a number for a term, a truth value for a formula
 meaning_rows | the function meaning as a class of pairs: its row at c, at s, is meaning(c, s)
-isTrueAt | the formula c is true in the standard model at the assignment s: ∅ is an element of meaning(c, s)
-arithmetic_truths | the class of the formulas that are true in the standard model at every assignment
+isTrueAt | the formula c is true in the standard model at the assignment s: ∅ is an element of meaning(c, s) | Example: x = 0 is true at s if s gives x the value 0 | Counterexample: 0 = S(0) is true at no assignment
+arithmetic_truths | the class of the formulas that are true in the standard model at every assignment | Example: each theorem of Peano arithmetic | Counterexample: x = 0, which is true at some assignments only
 quoted_empty_class | the code of the term ∅: the constant with the name "empty_class"
 quoted_bit0 | the code of the term bit0(t), where a is the code of t
 quoted_bit1 | the code of the term bit1(t), where a is the code of t
@@ -137,18 +140,18 @@ not_free_rules | the class of the formulas with the rules of NotFreeIn for quote
 free_for_leaf_rules | the class of the formulas that say, for quotations: v is free for s in each variable, and in t if s is not free in t
 free_for_rules | the class of the formulas with the rules of FreeForIn for quoted applications and binders; under a binder of w, w must not be free in the term p
 provesCodeRules | d proves every formula in the six classes of rules about names, NotFreeIn and FreeForIn, from empty_name_rules to free_for_rules
-bounded_all | the code of ∀y. ∀z. (y + z = t ⟶ c): "c for all y ≤ t", if z ≠ y is not free in t and c
+bounded_all | the code of ∀y. ∀z. (y + z = t ⟶ c): "c for all y ≤ t", if z ≠ y is not free in t and c | Example: for t = S(0) and c the formula y · y = y, a true formula | Counterexample: for t = S(S(0)) and the same c it is false
 strictly_bounded_all | the code of ∀y. ∀z. (y + S(z) = t ⟶ c): "c for all y < t", if z ≠ y is not free in t and c | Example: PA proves it for t = 0 and any formula c, since no number is below 0.
 isAuxiliary | z can be the second variable of a bounded quantifier over y in c: y and z are different names, c is a code, and z is not free in c | Example: z beside y in the code of "y = 0". | Counterexample: z beside y in the code of "y = z": a quantifier over z would bind the z of the formula.
 instancesProved | PA proves c[k/y] for each numeral k such that PA proves k + l = t for some numeral l, that is, for each k ≤ t
 instancesDecided | for each numeral k, PA proves or refutes the code c with k put for the variable y
 divides | PA proves "m * q = a" for some closed term q
-isInvertible | a is invertible modulo m: PA proves "a * x + m * y = m * z + 1" for some closed terms x, y, z
-isAtMost | PA proves "u + y = n" for some numeral y
+isInvertible | a is invertible modulo m: PA proves "a * x + m * y = m * z + 1" for some closed terms x, y, z | Example: the numeral of 3 modulo that of 5, since 3 · 2 = 5 + 1 | Counterexample: the numeral of 2 modulo that of 4
+isAtMost | PA proves "u + y = n" for some numeral y | Example: the numeral of 1 is at most that of 3 | Counterexample: the numeral of 3 is not at most that of 1
 isCommonMultiple | each of the numbers 1, ..., n divides m: for each numeral d for which PA proves "d < n", d + 1 divides m | Example: 12 is a common multiple of 1, ..., 4. | Counterexample: 12 is no common multiple of 1, ..., 5.
 namesSet | a and b name the class s up to n: a numeral "u ≤ n" is in s exactly if PA proves that "(u + 1) * b + 1" divides a
 separatesSet | for each numeral u ≤ n: "(u + 1) * b + 1" divides a if u is in s, and a is invertible modulo this number if not | Example: b = 2, n = 1: a = 3 · 5 separates {0, 1}, and a = 3 separates {0}.
-isTreeClosed | the class r contains ∅ and {∅}, and with a and b the pair ⟨a, b⟩
+isTreeClosed | the class r contains ∅ and {∅}, and with a and b the pair ⟨a, b⟩ | Example: the class of all sets | Counterexample: {∅, {∅}}, which lacks the pair ⟨∅, ∅⟩
 trees | the class of trees: the sets built from ∅ and {∅} by ordered pairs, as the least class with isTreeClosed
 isPairNumbered | if r gives a and b the numbers m and n, it gives ⟨a, b⟩ each numeral equal in PA to "(m + n) * (m + n) + m + 2"
 isTreeNumberClosed | the class r gives ∅ the number 0, {∅} the number 1, and each pair a number computed from those of its parts, as in isPairNumbered
@@ -165,8 +168,8 @@ program_after | the composition of two programs: b runs first, and a gets its re
 program_recursion | the program defined by recursion on the second part of the input: a gives the result at ∅ and {∅}, and b that at a pair
 isProgramClosed | the class r contains the constant programs of trees, the identity, left and right, and is closed under pairing, composition and recursion of programs
 tree_programs | the class of programs on trees, as the least class with isProgramClosed
-isLeaf | t is ∅ or {∅}
-isBaseInput | x is a leaf (∅ or {∅}) or a pair ⟨p, t⟩ with a leaf t; for such inputs a recursion uses its first program
+isLeaf | t is ∅ or {∅} | Example: {∅} | Counterexample: the pair ⟨∅, ∅⟩
+isBaseInput | x is a leaf (∅ or {∅}) or a pair ⟨p, t⟩ with a leaf t; for such inputs a recursion uses its first program | Example: ⟨p, ∅⟩ for each p | Counterexample: ⟨p, ⟨∅, ∅⟩⟩, where the recursion takes a step
 isRecursionStepClosed | if r gives the recursion of j, k the results z1, z2 at ⟨p, a⟩, ⟨p, b⟩, its result at ⟨p, ⟨a, b⟩⟩ is that of k for ⟨⟨p, ⟨a, b⟩⟩, ⟨z1, z2⟩⟩
 isPairProgramClosed | if r gives the programs j and k the results y and z for x, it gives program_pair(j, k) the result ⟨y, z⟩ for x
 isCompositionClosed | if r gives k the result z for x, and j the result y for z, it gives program_after(j, k) the result y for x
@@ -178,7 +181,7 @@ isRightOfLeafClosed | the class r gives program_right the result x for each leaf
 isRightOfPairClosed | the class r gives program_right the result b for each pair ⟨a, b⟩ of trees
 isComputationClosed | the class r of triples ⟨j, ⟨x, y⟩⟩ is closed under the ten rules that say which result y a program j has for an input x
 tree_computations | the class of triples ⟨j, ⟨x, y⟩⟩ where the program j has the result y for the input x, as the least class with isComputationClosed
-isPrimitiveRecursive | the function g is primitive recursive on i: one program on trees has the result g(n) for each input n in i
+isPrimitiveRecursive | the function g is primitive recursive on i: one program on trees has the result g(n) for each input n in i | Example: a function with one constant value a in trees, by program_constant(a) | Counterexample: a function that has at some n in i a value that is no tree
 code_least | the code of "for some y: r, no u < y has s, and q"; if s is r with u for y: the least number with r has q
 refutedBelow | for each numeral k less than n, r with k put for y and s with k put for u are the same code e, and PA proves "e ⟶ ⊥"
 canSearch | the side conditions of code_least(y, z, u, r, s, q): z and u are auxiliary beside y in r and in q, and z and y beside u in s | Example: r is the code of "y · y = 4", s that of "u · u = 4", and q that of "y = 2".
@@ -196,8 +199,8 @@ decided | PA proves or refutes c with the numerals of the environment s put for 
 decidedUpTo | for each numeral k up to t, PA decides c in the environment s with the value k for y added
 canBound | the conditions for a quantifier over y up to t in c: z is auxiliary, s gives y and z no value, b is t closed by s, and PA decides c up to b
 pa_pair | the term "(a + b) * (a + b) + a + 2" of PA, which gives the number of a pair of trees from the numbers a and b of its parts
-isLess | PA proves "u + S(l) = v" for some closed term l
-isBelow | the tree s has a smaller number than the tree t, by a proof in PA
+isLess | PA proves "u + S(l) = v" for some closed term l | Example: the numeral of 1 is less than that of 3 | Counterexample: no numeral is less than itself
+isBelow | the tree s has a smaller number than the tree t, by a proof in PA | Example: ∅ is below {∅}, since their numbers are 0 and 1 | Counterexample: no tree is below itself
 code_true | the code of the true formula "⊥ ⟶ ⊥"
 theory_with_axioms | the coded theory d with the members of z as further axioms: the union of d and z
 isConjunctionClosed | the class r contains code_true and each member of z, and with a and b the code of "a ∧ b"
@@ -244,7 +247,7 @@ guarded_instances | the class of axioms "u is a number ⟶ (for all numbers y, c
 set_instances | the class of axioms "t = t ⟶ (for all sets y, c) ⟶ e", where e is c with the term t of PA put for y
 set_distributions | the class of axioms "(for all sets y, a ⟶ b) ⟶ (for all sets y, a) ⟶ (for all sets y, b)"
 set_vacuous_axioms | the class of axioms "a ⟶ (for all sets y, a)", where y is not free in a
-separation_axioms | the axioms of separation: for each set a some set b has as members exactly the z ∈ a with c; b is not free in c
+separation_axioms | the axioms of separation: for each set a some set b has as members exactly the z ∈ a with c; b is not free in c | Example: for c the formula ¬(z ∈ z), each set a has the subset of its elements that are not elements of themselves
 collection_axioms | the axioms of collection: if for each z ∈ a some set w has c, then some set b has, for each z ∈ a, such a w as a member
 isSetAxiomClosed | the class r contains set_axiom, the logical, induction, separation and collection axioms, and is closed under the quantifiers for numbers and for sets
 set_axioms | the class of the axioms for numbers and sets in set theory, under any universal quantifiers, as the least class with isSetAxiomClosed
@@ -253,7 +256,7 @@ set_theory | the coded theory ZF with the numbers of PA: peano_arithmetic with c
 isSetProof | w codes a proof of c in set_theory: a pair of a proof u in PA and a conjunction k of coded_set_axioms, where u proves "k ⟶ c"
 isTreeQuotationClosed | the class r contains ⟨0, ∅⟩ and ⟨S(0), {∅}⟩, and with ⟨p, a⟩ and ⟨q, b⟩ the pair ⟨pa_pair(p, q), ⟨a, b⟩⟩
 tree_quotations | the class of pairs ⟨q, c⟩ where the closed term q names the tree c, built as c is, as the least class with isTreeQuotationClosed
-isDiagonal | w is a pair ⟨e, q⟩ where q is a quotation of c, and e is c with q put for the variable with the name ∅
+isDiagonal | w is a pair ⟨e, q⟩ where q is a quotation of c, and e is c with q put for the variable with the name ∅ | Example: for a formula c without free variables, e is c itself
 says_tree | the judgement "a is a tree", as a tree
 says_name | the judgement "a is a name", as a tree
 says_different | the judgement "a ≠ b", as a tree
@@ -296,8 +299,8 @@ tree_value | the value at c and s of the function that tree_step defines by recu
 tree_rows | the function tree_value as one class: its row at c, and then at s, is tree_value(c, s)
 tree_part | the code c with each part that is no tree, application or binder replaced by the constant code_const(∅); a tree stays as it is
 tree_arithmetic | the class of those axioms of PA that are trees
-isNumberOf | c is a closed term whose value is a number of the tree t: PA proves "c = k" for such a numeral k
-isChecked | p is less than n, and in the set that a and b name: "(p + 1) * b + 1" divides a, by proofs in PA
+isNumberOf | c is a closed term whose value is a number of the tree t: PA proves "c = k" for such a numeral k | Example: S(0) + 0 is a number of the tree {∅} | Counterexample: 0 is no number of {∅}
+isChecked | p is less than n, and in the set that a and b name: "(p + 1) * b + 1" divides a, by proofs in PA | Example: for n = 1, p = 0 and b = 1, the number a = 2 | Counterexample: for the same n, p and b, the number a = 3
 code_checked | the code of the formula that says isChecked(p, n, a, b), with the variables '00'b, '10'b, '01'b for n, a, b
 hasNumerals | the environment s gives the variables '00'b, '10'b, '01'b the numerals n, a, b as values
 isCheckingEnvironment | s is an environment with the values n, a, b as in hasNumerals, and with none for '0'b, '11'b, '000'b, the variables that code_checked binds
@@ -518,8 +521,8 @@ other_names | the class of all names except q
 isParameterClosed | r contains the name '11111'b and with each a also bit0(a)
 parameters | the least class that contains the name '11111'b and is closed under bit0: names reserved for fresh variables
 isUnusedAbove | the code c has no variable, free or bound, whose name is a parameter with a larger tree number than t
-isPossible | PA does not refute the formula with the code g
-hasCounterexample | for some parameter p, PA proves that g implies the negation of d with the variable p for y
+isPossible | PA does not refute the formula with the code g | Example: 0 = 0 | Counterexample: ⊥
+hasCounterexample | for some parameter p, PA proves that g implies the negation of d with the variable p for y | Example: d is the formula y = 0, and g is ¬(p = 0) for a parameter p | Counterexample: if g is ⊤ and d is y = y, there is none
 isDecidedBy | PA proves g ⟶ c or g ⟶ ¬c; in the second case, if c is the code of ∀y. d, there is also a counterexample given g
 isNextStage | h is the code of a formula that PA does not refute, implies g in PA, and decides each formula whose tree number is n
 next_code | a code h with isNextStage(h, n, g), chosen by global choice
@@ -528,10 +531,8 @@ isStageAttempt | t is a partial solution of the recursion for the stages: k is t
 stage_value | the stage c of the construction that begins with the code s, defined as the union of the values of all isStageAttempt solutions at c
 stage_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ stage_value(c, s): the function stage_value as one class
 refutesAnInstance | for some parameter p, h contains the negation of d with the variable p for y
-isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h
+isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h | Example: limit_of_stages(g) for a formula g that PA does not refute | Counterexample: the class of all codes, which is not consistent
 limit_of_stages | the class of the codes c such that for some numeral n PA proves stage_value(n, g) ⟶ c
-isValue | n is ∅, for "no value", or a member of the class k | Example: isValue(codes, code_bot).
-isAssignmentInto | s is a set that gives to each name nothing or a member of the class k, such as a code or a number of a complete extension | Example: ∅, which gives nothing to each name, is an assignment into each class.
 plain_names | the class of the names that are not parameters
 code_exists | the code of the formula ∃y. c, written as ¬∀y. ¬c
 code_truth | the code of the formula "t is the number of a true judgement": t ≤ c is in a set coded by a, b with code_is_correct, for some a, b, c
@@ -544,7 +545,6 @@ arithmetic_provability | the function that takes each set a to provability_of(a)
 code_numeral_rule | the code of the formula "n is (number of the numeral 0, 0), or (number of S(q), x + 1) for a smaller member (q, x) of the coded set"
 code_numeral_set | the code of the formula "each n up to c in the set coded by a and b satisfies code_numeral_rule"
 code_numeral_number | the code of the formula "t is a pair (q, x), where q is the number of the numeral of x"
-refutesUntrueBelow | PA refutes "p is a true number", at each numeral of p, for each number p < n of the extension h that is not true: the hypothesis of the induction for untrue_is_refuted | Example: n = 0, because no number is less than 0.
 code_provable_at_numeral | the code of the formula "the formula with the number r is provable in PA, with the numeral of n put for the variable n = '00'b"
 code_is_proof_of | the code of the formula "t is the number of a proof in PA of the formula with the number s"
 number_number_code_for_term | a term of PA for number_code_for_term on numbers: if a and b have the numbers of t and u, it has the number of number_code_for_term(t, u)
@@ -567,7 +567,7 @@ code_updates | the code of the formula "the assignment f' gives y' the value m',
 code_value_rule | the code of the formula "n is a pair (term, value) by the rule for 0, S, + or · from entries, or by the assignment for a variable"
 code_computation | the code of the formula "each entry n of the finite set coded by a, b and c satisfies code_value_rule"
 code_evaluates | the code of the formula "the term with the number s has the value t at the assignment '0100'b": some computation has the entry (s, t)
-isSentence | no name is free in c
+isSentence | no name is free in c | Example: 0 = 0, and ∀y. y = 0 | Counterexample: y = 0
 code_true_at | the code of the formula "t holds of u"; another name for code_for_term(t, u)
 true_equation | the code of the formula "n is a pair (number of an equation, e), and both sides have the same value at the assignment e"
 true_implication | the code of the formula "n is a pair (number of p ⟶ q, e), and if t holds of (p, e), then t holds of (q, e)"
@@ -600,8 +600,8 @@ code_listed_proof_at_numeral | the code of the formula "t is a proof in theory_l
 code_least_listed_proof | the code of the formula "t is the least number with code_listed_proof_at_numeral(s, r, t)"
 least_listed_consistency_proof | the code of the formula "t1 is the least proof of 'n is no proof of falsity' in theory_listed_by(p) at the numeral of n", for n = n1
 least_listed_proof_selector | the class of the pairs of numerals ⟨n, t⟩ such that PA proves least_listed_consistency_proof(p, n, t)
-theory_with_axiom | the coded theory d with the additional axiom a
-provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator
+theory_with_axiom | the coded theory d with the additional axiom a | Example: with the axiom ⊥ each theory proves every formula
+provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator | Example: for the axiom ⊥ every formula c is provable in this sense, since d proves ⊥ ⟶ c
 consistency_with | the code of the formula "PA with the axiom a is consistent": a ⟶ ⊥ is not provable in PA
 and_its_consistency | the code of the formula "a, and PA with the axiom a is consistent"
 consistency_step | the recursion step for iterated_consistency: ⊥ ⟶ ⊥ for c = 0, and and_its_consistency(value of t at j and s) for c = j + 1
@@ -790,7 +790,7 @@ bounds_for | the terms over plain_names in which neither y nor z is free, for tw
 isBoundedClosed | r contains ⊥ and all equations of terms over plain_names, and is closed under implication and under bounded quantifiers ∀y ≤ t
 isSomeClosed | r contains l, and with each formula c also ∃y. c for each y ∈ plain_names
 isAllClosed | r contains l, and with each formula c also ∀y. c for each y ∈ plain_names
-bounded_formulas | the least class that is closed in the sense of isBoundedClosed: the formulas of Peano arithmetic whose quantifiers are all bounded
+bounded_formulas | the least class that is closed in the sense of isBoundedClosed: the formulas of Peano arithmetic whose quantifiers are all bounded | Example: ∀y ≤ S(0). y · y = y | Counterexample: ∀y. y = y
 formulas_by_some | the formulas ∃y₁. … ∃yₖ. c with c ∈ l and k ≥ 0
 formulas_by_all | the formulas ∀y₁. … ∀yₖ. c with c ∈ l and k ≥ 0
 formula_levels_step | the recursion step for formula_levels: both_of(bounded_formulas, bounded_formulas) for c = 0, and both_of(formulas_by_some(Πⱼ), formulas_by_all(Σⱼ)) for c = j + 1
@@ -800,8 +800,8 @@ formula_levels_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ form
 formula_levels | Σₙ and Πₙ in one class: both_of(sigma_formulas(n), pi_formulas(n))
 sigma_formulas | the Σₙ formulas of Peano arithmetic: bounded formulas for n = 0, and for n + 1 the formulas ∃y₁. … ∃yₖ. c with c in Πₙ
 pi_formulas | the Πₙ formulas of Peano arithmetic: bounded formulas for n = 0, and for n + 1 the formulas ∀y₁. … ∀yₖ. c with c in Σₙ
-isSomeFormula | c is ∃y. d for some sets y and d: it begins with ∃
-isAllFormula | c is ∀y. d for some sets y and d: it begins with ∀
+isSomeFormula | c is ∃y. d for some sets y and d: it begins with ∃ | Example: ∃y. y = 0 | Counterexample: ⊥
+isAllFormula | c is ∀y. d for some sets y and d: it begins with ∀ | Example: ∀y. y = 0 | Counterexample: ⊥
 without_some | the members of l that do not begin with ∃
 without_all | the members of l that do not begin with ∀
 move_name_step | the recursion step for move_name: the name '11110'b for c = 0, and bit0 of the value of t at j and s for c = j + 1
@@ -862,8 +862,8 @@ isNumberComputationClosed | r is closed under the nine rules that say which valu
 number_computations | the class of all ⟨j, ⟨l, y⟩⟩ where the program j of number_programs has the value y for the list of arguments l
 isNumberLookup | p finds entries of tables: entry 0 of the number of a pair is the first part, and entry d + 1 is entry d of the second part
 agreesOnTreeNumbers | if the tree program j has the result y for the tree x, the function p has the number of y as its value for the number of x
-isNumeralFunction | g(n) is a numeral for each numeral n
-isNumberRecursive | one program of number_programs has the value g(n) for each numeral n: g is primitive recursive in the usual sense
+isNumeralFunction | g(n) is a numeral for each numeral n | Example: n ↦ S(n) on the numerals | Counterexample: n ↦ n + 0, whose values are closed terms, but no numerals
+isNumberRecursive | one program of number_programs has the value g(n) for each numeral n: g is primitive recursive in the usual sense | Example: n ↦ S(n), by function_successor | Counterexample: the function n ↦ A(n, n) for the function A of Ackermann
 isNumeralValueClosed | r contains ⟨0, ∅⟩ for the numeral 0, and with ⟨m, n⟩ also ⟨S(m), n + 1⟩ for a numeral m and a number n of ω
 numeral_values | the class of all ⟨m, n⟩ where the numeral m stands for the number n of ω
 program_of_code_for_term | a program on trees that takes ⟨a, b⟩ to code_for_term(a, b)
@@ -880,7 +880,6 @@ code_is_value | the equation t = u
 code_true_after | the Σ₁ formula "for the pair n_ = (x, e): some evaluation gives the formula with the number x, at the list e of values, the value 1 after the moves t"
 number_code_exists | the term of PA for the number of the code ∃a. b, from the terms for the numbers of its parts
 number_bounded_all | the term of PA for the number of the code of the bounded quantifier ∀a ≤ c. d, which is written with the variable b, from the terms for the numbers of its parts
-point_code_exists | the point of h for the number of the code ∃m. n, from the points of its parts
 point_bounded_all | the point of h for the number of the code of a bounded quantifier ∀, from the points of its four parts
 beginsWithSome | the point x of h is the number of a code ∃y. z, for some points y and z
 beginsWithAll | the point x of h is the number of a code ∀y. z, for some points y and z
@@ -998,3 +997,29 @@ containsCodesIn | code_contains_codes(a, b, c) read in h: the finite set coded b
 code_is_code_number | the formula of PA for: n is the number of a code, that is, n is in each finite set that contains, up to n, what the rules for codes build
 isCodeNumberIn | code_is_code_number(n) read in h: n is in each finite set that contains, up to n, what the rules for codes build
 code_induction_has_proofs | the formula of PA for: for each number p of a code there are y and e that meet code_induction_conditions(y, p, e), and the term s(y, p, e) is a proof of complete_induction(y, p, e); u and w are the numbers of the proofs of two theorems that s uses
+number_code_at_most | a term of PA for code_at_most on numbers: if a and b have the numbers of t and u, it has the number of code_at_most(t, u)
+number_distributed_proof | a term of PA for distributed_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of distributed_proof(t, u, v, w)
+number_distributed_twice | a term of PA for distributed_twice on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of distributed_twice(t, u, v, w)
+number_induction_end_proof | a term of PA for induction_end_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of induction_end_proof(t, u, v, w)
+number_induction_axiom_proof | a term of PA for induction_axiom_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of induction_axiom_proof(t, u, v, w)
+number_induction_base_proof | a term of PA for induction_base_proof on numbers: if a, b and c have the numbers of t, u and v, it has the number of induction_base_proof(t, u, v)
+number_second_twice | a term of PA for second_twice on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of second_twice(t, u, v, w)
+number_first_twice | a term of PA for first_twice on numbers: if a, b and c have the numbers of t, u and v, it has the number of first_twice(t, u, v)
+number_classical_twice | a term of PA for classical_twice on numbers: if a and b have the numbers of t and u, it has the number of classical_twice(t, u)
+number_case_proof | a term of PA for case_proof on numbers: if a, b and c have the numbers of t, u and v, it has the number of case_proof(t, u, v)
+number_replacement_proof | a term of PA for replacement_proof on numbers: if a, b and c have the numbers of t, u and v, it has the number of replacement_proof(t, u, v)
+number_last_below_proof | a term of PA for last_below_proof on numbers: if a and b have the numbers of t and u, it has the number of last_below_proof(t, u)
+number_below_next_proof | a term of PA for below_next_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of below_next_proof(t, u, v, w)
+number_induction_step_proof | a term of PA for induction_step_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of induction_step_proof(t, u, v, w)
+number_code_for_all_below | a term of PA for code_for_all_below on numbers: if a, b and c have the numbers of t, u and v, it has the number of code_for_all_below(t, u, v)
+number_complete_induction | a term of PA for complete_induction on numbers: if a, b and c have the numbers of t, u and v, it has the number of complete_induction(t, u, v)
+number_code_nothing_below_zero | a term of PA whose value is the number of code_nothing_below_zero
+number_code_last_below_next | a term of PA whose value is the number of code_last_below_next
+program_of_code_exists | a program on trees that takes ⟨y, c⟩ to code_exists(y, c)
+program_of_code_at_most | a program on trees that takes ⟨s, t⟩ to code_at_most(s, t)
+program_of_distributed_proof | a program on trees that takes ⟨y, ⟨a, ⟨b, u⟩⟩⟩ to distributed_proof(y, a, b, u)
+program_of_distributed_twice | a program on trees that takes ⟨y, ⟨a, ⟨b, u⟩⟩⟩ to distributed_twice(y, a, b, u)
+program_of_first_twice | a program on trees that takes ⟨y, ⟨a, b⟩⟩ to first_twice(y, a, b)
+program_of_second_twice | a program on trees that takes ⟨y, ⟨a, ⟨b, c⟩⟩⟩ to second_twice(y, a, b, c)
+program_of_classical_twice | a program on trees that takes ⟨y, a⟩ to classical_twice(y, a)
+program_of_last_below_proof | a program on trees that takes ⟨y, w⟩ to last_below_proof(y, w)

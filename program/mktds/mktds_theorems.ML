@@ -3,6 +3,10 @@
 use "shared/libs/entry_names.ML";
 use "mktds/mktds_theory_files.ML";
 use "mktds/mktds_system_theorems.ML";
+use "mktds/mktds_selector_instances.mktds";
+use "mktds/mktds_provability_logic.mktds";
+use "mktds/mktds_explicit_consistency.mktds";
+use "mktds/mktds_provability_with_axiom.mktds";
 use "mktds/mktds_element_induction.mktds";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
@@ -70,40 +74,13 @@ struct
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
            ("proof_is_nonempty", "the empty class is no proof", proof_is_nonempty),
            ("more_axioms", "a proof stays a proof when axioms are added", more_axioms),
+           ("larger_theory_proves_more", "a theory proves what a theory included in it proves", larger_theory_proves_more),
+           ("larger_theory_is_theory", "a class of axioms that includes a theory is a theory", larger_theory_is_theory),
            ("double_negation_selected", "a selector proof: for each formula a an explicit proof of its double negation introduction",
             double_negation_selected),
            ("proof_in_directed_union", "a proof from a directed union of theories is a proof from one of them", proof_in_directed_union),
-           ("selector_gives_instances", "if a series has a selector proof in d, then d proves each of its formulas", selector_gives_instances),
-           ("consistent_selector_is_right", "in a consistent theory the selector of a selector proof gives a proof of each formula",
-            consistent_selector_is_right),
-           ("no_selector_for_falsity", "in a consistent theory falsity is in no series with a selector proof", no_selector_for_falsity),
-           ("unprovable_is_instance_provable", "if d does not prove a, it proves of each named u that u is no proof of a",
-            unprovable_is_instance_provable),
-           ("loeb", "the theorem of Loeb: if d proves that a follows from the provability of a, then d proves a", loeb),
-           ("consistency_unprovable", "the second incompleteness theorem: a consistent d does not prove its consistency formula",
-            consistency_unprovable),
-           ("boxed_only_if", "d proves that f is provable only if d proves f from its consistency, if d proves b(not f) from not f",
-            boxed_only_if),
-           ("boxed_if", "d proves that f is provable if d proves f from its consistency, and b(f) from f", boxed_if),
-           ("consistency_scheme_provable", "d proves that for each x the formula 'x is no proof of Bot' is provable", consistency_scheme_provable),
-           ("consistency_scheme_not_strongly_provable", "a consistent d does not prove 'x is no proof of Bot' for all x at once",
-            consistency_scheme_not_strongly_provable),
-           ("unprovability_of_inconsistency_not_provable",
-            "if d does not prove b(Bot), d does not prove that for each x the formula 'x is no proof of b(Bot)' is provable",
-            unprovability_of_inconsistency_not_provable),
-           ("inconsistency_scheme_only_instances",
-            "if d does not prove b(Bot), it proves of each named u that u is no proof of b(Bot), but not that for each x the formula 'x is no proof of b(Bot)' is provable",
-            inconsistency_scheme_only_instances),
            ("strong_proof_gives_selector", "from a proof of a universal formula a selector for its instances, if the instantiation axioms are in d",
             strong_proof_gives_selector),
-           ("consistency_scheme_selected", "d proves 's(x) is a proof of: x is no proof of Bot' for the explicit selector s, built from a term t for: Bot --> x is no proof of Bot",
-            consistency_scheme_selected),
-           ("consistency_scheme_has_selector", "the term t exists, so the consistency scheme has an explicit selector", consistency_scheme_has_selector),
-           ("consistency_scheme_has_selector_proof", "the consistency scheme with its explicit selector has a selector proof",
-            consistency_scheme_has_selector_proof),
-           ("explicit_gives_provable", "if d proves that t is a proof of a, it proves that a is provable", explicit_gives_provable),
-           ("inconsistency_scheme_has_no_selector", "if d does not prove b(Bot), no term is a selector for the scheme 'x is no proof of b(Bot)'",
-            inconsistency_scheme_has_no_selector),
            ("numerals_are_terms", "the numerals are terms of Peano arithmetic", numerals_are_terms),
            ("arithmetic_is_theory", "coded Peano arithmetic contains propositional logic", arithmetic_is_theory),
            ("arithmetic_generalisation", "the rule of generalisation: if PA proves a, it proves 'for all y, a'", arithmetic_generalisation),
@@ -290,6 +267,11 @@ struct
             MKTDSTrueNumbers.rules_describe_true_numbers),
            ("proof_predicate_of_arithmetic", "a formula of PA is its proof predicate: PA proves or refutes each instance, as it should",
             MKTDSProofPredicate.proof_predicate_of_arithmetic),
+           ("proofs_of_arithmetic", "PA knows of its own proofs what the theorems on selector proofs need, with the numerals as indices",
+            MKTDSProofPredicate.proofs_of_arithmetic),
+           ("arithmetic_selector_is_right", "the selector of a selector proof in PA gives a proof in PA of each formula of the series",
+            MKTDSProofPredicate.arithmetic_selector_is_right),
+           ("no_arithmetic_selector_for_falsity", "falsity is in no series with a selector proof in PA", MKTDSProofPredicate.no_arithmetic_selector_for_falsity),
            ("consistency_instances_provable", "for each u with a number, PA proves that u is no proof of falsity",
             MKTDSProofPredicate.consistency_instances_provable),
            ("tree_theory_proves_parts", "if PA proves a, then PA with the axioms that are trees proves the tree part of a", MKTDSTreeProofs.tree_theory_proves_parts),
@@ -319,6 +301,8 @@ struct
            ("arithmetic_provability_value", "the class arithmetic_provability gives a set a the formula 'a is provable'", MKTDSProvabilityConditions.arithmetic_provability_value),
            ("provability_is_operator", "'a is provable in PA' satisfies the conditions of Hilbert, Bernays and Loeb", MKTDSProvabilityConditions.provability_is_operator),
            ("operator_has_fixed_points", "'a is provable in PA' has the fixed points that the theorem of Loeb needs", MKTDSProvabilityConditions.operator_has_fixed_points),
+           ("provability_of_arithmetic", "arithmetic_provability is a notion of provability for PA, so the theorems of Loeb and Goedel hold for PA",
+            MKTDSProvabilityConditions.provability_of_arithmetic),
            ("loeb_for_arithmetic", "the theorem of Loeb for PA: if PA proves 'if a is provable, then a', it proves a", MKTDSProvabilityConditions.loeb_for_arithmetic),
            ("arithmetic_does_not_prove_consistency", "the second incompleteness theorem for PA: PA does not prove that falsity is not provable",
             MKTDSProvabilityConditions.arithmetic_does_not_prove_consistency),
@@ -366,12 +350,6 @@ struct
             MKTDSNaturalNumerals.numeral_values_are_unique),
            ("deduction_theorem", "a theory with the axiom a proves c exactly if the theory proves a --> c",
             MKTDSAddedAxiom.deduction_theorem),
-           ("operator_with_axiom", "a provability operator of d gives one of d with one more axiom",
-            MKTDSOperatorWithAxiom.operator_with_axiom),
-           ("fixed_points_with_axiom", "if the operator has fixed points, so has the one with the axiom",
-            MKTDSOperatorWithAxiom.fixed_points_with_axiom),
-           ("own_consistency_scheme", "if d recognises the proofs of a --> Bot, it proves the consistency scheme of d with a",
-            MKTDSOperatorWithAxiom.own_consistency_scheme),
            ("consistency_scheme_of_extension", "PA proves the consistency scheme of PA with the axiom a: for each n, 'n is no proof of Bot from a' is provable from a",
             MKTDSArithmeticExtensions.consistency_scheme_of_extension),
            ("extension_does_not_prove_consistency", "if PA with the axiom a is consistent, it does not prove that it is",
@@ -483,7 +461,7 @@ struct
             consistency_selector_example),
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
-      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_element_induction.mktds"]))
+      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_selector_instances.mktds", "mktds/mktds_provability_logic.mktds", "mktds/mktds_explicit_consistency.mktds", "mktds/mktds_provability_with_axiom.mktds", "mktds/mktds_element_induction.mktds"]))
     val entries : entry list = system_entries @ library_entries
     val () = EntryNames.check "MKTDS"
       {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,

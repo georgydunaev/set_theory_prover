@@ -469,10 +469,21 @@ class Inference:
         self.eff = old
         return ty
 
+    def known_cases(self, cases, env, patterns):
+        """The cases without a constructor that is left out"""
+        def fits(p):
+            if p.k == "con" and isinstance(env.find("values", p.name), LeftOut):
+                return False
+            return all(fits(q) for v in vars(p).values() for q in (v if isinstance(v, list) else v.values() if isinstance(v, dict) else [v]) if isinstance(q, Node))
+        found = [c for c in cases if all(fits(p) for p in patterns(c))]
+        if not found:
+            raise Refused(f"line {patterns(cases[0])[0].line}: no case is left, because a constructor is left out")
+        return found
+
     def rules(self, rules, env, arg, result, eff):
         """Types the rules (pattern, expression) and gives [(pattern, expression)] for the translation."""
         rows = []
-        for p, e in rules:
+        for p, e in self.known_cases(rules, env, lambda rule: [rule[0]]):
             bound = {}
             ty, fits = self.pattern(p, env, bound)
             self.unify(ty, arg, p.line)
@@ -624,7 +635,7 @@ class Inference:
         for f in functions:
             old_current, self.current = self.current, f.var
             f.rows = []
-            for patterns, e in f.clauses:
+            for patterns, e in self.known_cases(f.clauses, env, lambda clause: clause[0]):
                 bound, fits = {}, []
                 for p, a in zip(patterns, f.args):
                     ty, q = self.pattern(p, env, bound)
@@ -766,14 +777,33 @@ class Inference:
         for t, data in zip(d.types, d.data):
             for name, of in t.constructors:
                 params = {p.name: p for p in data.params}
+                if self.partial and of and self.has_reference(of):
+                    # [WHY] A program that never makes such a value is the same without the constructor: making one raises Fail (e_name), and
+                    # its cases are left out (known_cases).
+                    env.values[name] = LeftOut(f"line {d.line}: a constructor that holds a reference")
+                    self.left.append(f"the constructor {name}, which holds a reference")
+                    continue
                 fields = [] if of is None else [self.type(p, env, params) for p in (of.parts if of.k == "product" else [of])]
                 env.values[name] = Constructor(name, data, fields, of is not None)
+
+    @staticmethod
+    def has_reference(t):
+        return t.k == "con" and t.name == "ref" or any(Inference.has_reference(p) for v in vars(t).values() for p in (v if isinstance(v, list) else [v]) if isinstance(p, Node))
 
     names = {"int", "string", "char", "bool", "unit", "exn", "list", "option", "order"}
 
     def d_exception(self, d, env):
         fields = [] if d.t is None else [self.type(p, env, {}) for p in (d.t.parts if d.t.k == "product" else [d.t])]
         env.values[d.name] = Constructor(d.name, self.exn, fields, d.t is not None)
+
+    def d_same_exception(self, d, env):
+        other = env.find("values", d.other)
+        if not isinstance(other, Constructor):
+            raise Refused(f"line {d.line}: the exception {d.other} is not translated")
+        env.values[d.name], d.k = other, "left"
+
+    def d_functor(self, d, env):
+        raise Refused(f"line {d.line}: a functor, {d.name}")
 
     def d_open(self, d, env):
         for name in d.names:
