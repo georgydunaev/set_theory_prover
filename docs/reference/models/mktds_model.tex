@@ -154,7 +154,7 @@ the values of $\ab{code\_var}$, $\ab{code\_const}$, $\ab{code\_app}$ and $\ab{co
 \end{lemma}
 \begin{proof}
 $\mathcal T$ proves that $\emptyset$ is a set, that $\{a\}$ and $\langle a,b\rangle$ are sets if $a$ and $b$ are, that $\langle a,b\rangle\neq\emptyset$ for a set $a$, and that pairs of sets are injective.
-These are the usual proofs from the axioms; they are written out for BASE in \code{base\_pairs.ML}, and \code{mktds\_side\_conditions.ML} has the statements for MKTDS.
+These are the usual proofs from the axioms; they are written out for BASE in \code{theories/pairs.base}, and \code{mktds\_side\_conditions.ML} has the statements for MKTDS.
 A singleton of a set is not empty, and singletons of sets are injective, so the sets $0$, $1$, $2$, $3$ are different.
 The claims about the four symbols follow, because their first components are $0$, $1$, $2$, $3$. Now names. Different names have different lists of bits, because each character gives eight bits. So one list is a proper beginning of the other, or there is a first
 bit at which the lists differ. Peel off the common beginning by injectivity of pairs. In the first case

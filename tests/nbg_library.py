@@ -1,4 +1,4 @@
-"""Runs Standard ML against a library of proof expressions (program/mktd3/library/nbg_*.ML), for the tests of these libraries."""
+"""Runs Standard ML against the language of the proof expressions (program/mktd3/surface/) and files that use it, for tests."""
 import os
 import sys
 

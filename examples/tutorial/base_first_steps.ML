@@ -2,10 +2,17 @@
    Run: cd program && poly -q --use ../examples/tutorial/base_first_steps.ML </dev/null
    (tools/build_tutorials.sh captures the lines between the two markers). *)
 use "shared/libs/000_use_all_libs.ML";
+use "shared/libs/display_name.ML";
+use "shared/libs/marked_names.ML";
 use "base/base_pedestal.ML";
 use "base/base_deduction.ML";
 use "base/base_theorems.ML";
 use "base/base_print.ML";
+use "base/base_trees.ML";
+use "base/base_prover.ML";
+use "base/class_prover.ML";
+use "base/base_library.ML";
+use "base/base_reader.ML";
 structure K = BasePedestal;
 open BaseLanguage BaseDeduction;
 val show = fn s => print (BasePrint.sequent s ^ "\n");
@@ -41,5 +48,5 @@ val _ =
 
 (* an axiom, and a theorem of the library *)
 val _ = show_thm (K.axiom "union_set");
-val _ = show_thm (#2 (valOf (List.find (fn (n, _) => n = "russell_class_is_proper") BaseTheorems.theorems)));
+val _ = show_thm (#2 (valOf (List.find (fn (n, _) => n = "russell_class_is_proper") (BaseReader.added_by "base/theories/basic.base"))));
 val _ = print "=====END\n";

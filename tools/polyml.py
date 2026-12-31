@@ -1,4 +1,5 @@
 """Run Standard ML code in Poly/ML and see whether it ran to its end."""
+import glob
 import os
 import re
 import secrets
@@ -61,23 +62,15 @@ PROOF_EXPRESSION_MODULES = [
     "mktd2/mktd2_classification.ML",
     "mktd3/surface/proof_expressions.ML",
     "mktd3/surface/proof_expression_tactics.ML",
-    "mktd3/library/nbg_set_algebra.ML",
     "mktd3/library/nbg_quat_stage3.ML",
     "mktd3/surface/proof_expression_reader.ML",
-    "mktd3/library/nbg_functions.ML",
-    "mktd3/library/nbg_relational_algebra.ML",
-    "mktd3/library/nbg_function_spaces.ML",
-    "mktd3/library/nbg_power_theorems.ML",
-    "mktd3/library/nbg_quotients.ML",
-    "mktd3/library/nbg_orders.ML",
-    "mktd3/library/nbg_regularity.ML",
-    "mktd3/library/nbg_choice_theorems.ML",
-    "mktd3/library/nbg_limitation_of_size.ML",
-    "mktd3/library/nbg_ordinal_properties.ML",
-    "mktd3/library/nbg_ordinals.ML",
     "mktd3/library/nbg_quat_ext.ML",
     "mktd3/surface/proof_expression_to_pedestal.ML",
 ]
+
+
+# The theorems of nbg_*.mktd3; each of these files uses the one before it, so this one reads all.
+NBG_LIBRARY = os.path.join(PROGRAM_DIR, "mktd3", "library", "nbg_ordinals.mktd3")
 
 
 def build_nbg_load_preamble() -> str:
@@ -89,8 +82,8 @@ def build_nbg_load_preamble() -> str:
 
 
 def proof_expression_proofs():
-    """(file, structure, value) of every proof that PROOF_EXPRESSION_MODULES state as `val proofNAME : Expr =`;
-    a value that a later module opens is listed once, where it is stated."""
+    """(file, structure, value) of every proof that PROOF_EXPRESSION_MODULES state as `val proofNAME : Expr =`: those of
+    program/mktd3/surface/, which the bridge uses; a value that a later module opens is listed once, where it is stated."""
     seen = set()
     for module in PROOF_EXPRESSION_MODULES:
         with open(os.path.join(PROGRAM_DIR, module), encoding="utf-8") as f:
@@ -99,3 +92,13 @@ def proof_expression_proofs():
             if value not in seen:
                 seen.add(value)
                 yield os.path.basename(module), re.search(r"^structure (\w+)", text, re.M).group(1), value
+
+
+def nbg_theorem_files():
+    """{theorem: file} for the theorems of program/mktd3/library/nbg_*.mktd3"""
+    files = sorted(glob.glob(os.path.join(PROGRAM_DIR, "mktd3", "library", "nbg_*.mktd3")))
+    found = {}
+    for path in files:
+        with open(path, encoding="utf-8") as f:
+            found.update((name, os.path.basename(path)) for name in re.findall(r"^theorem (\w+)", f.read(), re.M))
+    return found

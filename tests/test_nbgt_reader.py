@@ -1,9 +1,9 @@
-"""program/nbgt/theorems.nbgt and its reader: the theorems and Hilbert steps are those of nbgt_theorems.ML, and wrong proofs are refused."""
+"""program/nbgt/theorems.nbgt and its reader: wrong proofs are refused. (That the theorems of theorems.nbgt
+are accepted: test_nbgt_pedestal.py.)"""
 import unittest
 
-from test_nbgt_pedestal import END, FILES, poly
+from test_nbgt_pedestal import FILES, poly
 
-READER = FILES + ["nbgt/nbgt_reader.ML"]
 WRONG = {     # a proof -> a part of the refusal
     "theorem t : Bot by h;": "no hypothesis, theorem or axiom h",
     "theorem t : forall a. (a = a) proof fix a; show refl(V); qed;": "the reason proves V = V",
@@ -21,22 +21,10 @@ WRONG = {     # a proof -> a part of the refusal
 
 
 class TestNbgtReader(unittest.TestCase):
-    def test_same_proofs(self):
-        code, out = poly(READER, """
-          val _ = PolyML.print_depth 0;
-          val read = NBGTReader.read "nbgt/theorems.nbgt";
-          fun facts proofs = List.map (fn (n, p) => (n, NBGTProof.concl p, NBGTPrint.proof_lines p)) proofs;
-          val _ = print (if facts read = facts NBGTTheorems.proofs then "SAME\\n" else "DIFFERENT\\n");
-          val _ = print ("COUNT=" ^ Int.toString (List.length read) ^ "\\n");""")
-        self.assertEqual(code, 0, out[-3000:])
-        self.assertIn(END, out)
-        self.assertIn("SAME\n", out)
-        self.assertRegex(out, r"COUNT=[1-9]")
-
     def test_refusals(self):
         tries = "".join('val _ = (NBGTReader.theorems_of_text "%s"; print "@@ACCEPTED\\n") handle NBGTLanguage.NBGT m => print ("@@" ^ m ^ "\\n");\n'
                         % ("theory NBGT;\n" + text).replace("\\", "\\\\").replace("\n", "\\n") for text in WRONG)
-        code, out = poly(READER, "val _ = PolyML.print_depth 0;\n" + tries)
+        code, out = poly(FILES, "val _ = PolyML.print_depth 0;\n" + tries)
         self.assertEqual(code, 0, out[-3000:])
         answers = [line for line in out.splitlines() if line.startswith("@@")]
         self.assertEqual(len(answers), len(WRONG))
