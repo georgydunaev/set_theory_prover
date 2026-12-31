@@ -184,7 +184,7 @@ Schema smoothed_error (f : RealMap) (h : Good f) (e C : Scalar) (C0 : 0 <= C) (b
   (weighted_mean_near K Co Si cs J m f (fn (u : Scalar) => F n (t - u)) h (moved_kernel_continuous K Co Si cs n t) (f t) e (C * (1 + 1)) (fnat K n) (kernel_mean K Co Si cs J m n t)
     (fn (u : Scalar) => kernel_bound K (f u + (-(f t))) (F n (t - u)) e C (circleGap K Co Si cs t u) (c n (t - u)) (fejer_nonneg K Co Si cs n (t - u)) C0
       (turned_value_bound K Co Si cs J m (f u) (f t) (e + C * circleGap K Co Si cs t u) (b t u)) (fejer_closed K Co Si cs n (t - u))
-      (calc | -(c n (t - u))| = |c n (t - u)| by fabs_neg K (c n (t - u)) <= 1 by cosine_at_most_one K Co Si cs (fnat K n * (t - u))))) ;
+      (calc | -(c n (t - u))| = |c n (t - u)| by fabs_neg K (c n (t - u)) at | -(c n (t - u))| <= 1 by cosine_at_most_one K Co Si cs (fnat K n * (t - u))))) ;
 Schema smoothed_near (f : RealMap) (h : Good f) (e C : Scalar) (e0 : 0 < e) (C0 : 0 <= C) (b : (Forall (t u : Scalar) -> |f t - f u| <= e + C * circleGap K Co Si cs t u)) (n : Nat) (l : C * (1 + 1) * inv e < fnat K n) (t : Scalar)
     : |inv (fnat K n) * smoothedSum K Co Si cs J m f n t - f t| <= e + e :=
   (mean_error K (fnat K n) (smoothedSum K Co Si cs J m f n t) (f t) e C
