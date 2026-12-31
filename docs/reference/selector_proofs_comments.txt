@@ -870,6 +870,82 @@ isNumberRecursive | one program of number_programs has the value g(n) for each n
 isNumeralValueClosed | r contains ⟨0, ∅⟩ for the numeral 0, and with ⟨m, n⟩ also ⟨S(m), n + 1⟩ for a numeral m and a number n of ω
 numeral_values | the class of all ⟨m, n⟩ where the numeral m stands for the number n of ω
 program_of_code_for_term | a program on trees that takes ⟨a, b⟩ to code_for_term(a, b)
+code_is_entry_below | the formula "t is a member of the finite set with the certificate a_, b_, and t is at most c_". In the comments on evaluations a_, b_, c_ are the variables of the certificate
+code_all_true | the formula "for all v, w with v + w = t the entry ((x, ((z, w), ((y, v), e))), (0, 1)) is in the set": x is true at e for all values of y up to t
+code_begins_some | the formula "t is the number of a code ∃y. x"
+code_begins_all | the formula "t is the number of a code ∀y. x"
+code_begins_pair | the formula "t is the number of a pair"
+code_term_step | the formula "the entry n_ comes from entries of the set by one of the rules for terms": two rules for variables in a list, one for the empty list, and one each for 0, S, + and ·
+code_formula_step | the formula "the entry n_ comes from entries of the set by one of the rules for formulas": equations, ⊥, implications and bounded quantifiers, with the value 1 for true and 0 for false
+code_move_step | the formula "the entry n_ comes from entries of the set by one of the rules for quantifiers": a move gives the value of the variable of a quantifier ∃ or ∀, and a move is passed when the formula does not begin with its quantifier
+code_evaluation | the formula "each entry of the set with the certificate a_, b_, c_ comes from entries of the set by a rule": the set is an evaluation
+code_is_value | the equation t = u
+code_true_after | the Σ₁ formula "for the pair n_ = (x, e): some evaluation gives the formula with the number x, at the list e of values, the value 1 after the moves t"
+number_code_exists | the term of PA for the number of the code ∃a. b, from the terms for the numbers of its parts
+number_bounded_all | the term of PA for the number of the code of the bounded quantifier ∀a ≤ c. d, which is written with the variable b, from the terms for the numbers of its parts
+point_code_exists | the point of h for the number of the code ∃m. n, from the points of its parts
+point_bounded_all | the point of h for the number of the code of a bounded quantifier ∀, from the points of its four parts
+beginsWithSome | the point x of h is the number of a code ∃y. z, for some points y and z
+beginsWithAll | the point x of h is the number of a code ∀y. z, for some points y and z
+isPairIn | the point x of h is a pair of two points
+areAllTrueIn | for all points v and w of h with the sum t, the entry ((x, ((z, w), ((y, v), e))), (0, 1)) is in the set with the certificate a, b, c
+isTermStepIn | in h the entry n comes from entries of the set with the certificate a, b, c by one of the rules for terms: what code_term_step says
+isFormulaStepIn | in h the entry n comes from entries of the set with the certificate a, b, c by one of the rules for formulas: what code_formula_step says
+isMoveStepIn | in h the entry n comes from entries of the set with the certificate a, b, c by one of the rules for quantifiers: what code_move_step says
+isEvaluationIn | in h each entry of the set with the certificate a, b, c comes from entries of the set by a rule
+evaluatedIn | some evaluation of h has the entry ((x, e), (s, v)): the term or formula x has at the list e of values, with the moves s, the value v
+areAllEvaluatedIn | for all points v and w of h with the sum t, some evaluation has the entry ((x, ((z, w), ((y, v), e))), (0, 1))
+givesValuesOf | s is an assignment of points of h that gives each name y the one value that the evaluations give to the variable y at the list e
+winning_moves | the lists of moves after which the evaluations of h give the formula x the value 1 at the list e
+sigma_truth | the truth formula for Σₙ: n quantifiers for moves, by turns ∃ and ∀, before the Σ₁ formula code_true_after for the list of these moves. Its free variable n_ stands for the pair of the number of a formula and a list of values
+pi_truth | the truth formula for Πₙ: as sigma_truth, but the quantifiers begin with ∀
+longer_list | the term ((the quotation of y, the variable y), t) of PA: the list t with the name y and its value before it
+listed_names | the names of plain_names without n_, the variable of the truth formulas
+isVariableListClosed | r contains the term 0, and with each t also longer_list(y, t) for each y ∈ listed_names
+variable_lists | the terms of PA that list variables with their names: ((y₁, y₁), ((y₂, y₂), … 0)), where the first y₁ of a pair is a quotation and the second the variable
+coversVariablesOf | each variable that is free in c is free in t
+distributed_proof | from a proof u of ∀y. (a ⟶ b), the proof of (∀y. a) ⟶ (∀y. b)
+distributed_twice | from a proof u of ∀x. ∀y. (a ⟶ b), the proof of (∀x. ∀y. a) ⟶ (∀x. ∀y. b); x is the variable whose name is the empty list ∅
+first_twice | the proof of ∀x. ∀y. (a ⟶ (b ⟶ a)), an axiom
+second_twice | the proof of ∀x. ∀y. of the axiom (a ⟶ (b ⟶ c)) ⟶ ((a ⟶ b) ⟶ (a ⟶ c))
+classical_twice | the proof of ∀x. ∀y. (((a ⟶ ⊥) ⟶ ⊥) ⟶ a), an axiom
+code_for_all_below | the code of the formula "for all y < t, e"
+complete_induction | the code of complete induction for p: if for all x "e for all y < x" implies p, then p for all x; e is p with y for x
+code_nothing_below_zero | the code of the formula "no number is less than 0"
+code_last_below_next | the code of the formula: for each b < S(x) that is not less than x, x = b
+case_proof | the proof that a ⟶ e and ¬a ⟶ e together imply e, for all x and y
+last_below_proof | from a proof w of ∀x. code_last_below_next, the proof that y < S(x) and not y < x imply x = y, for all x and y
+replacement_proof | the proof that x = y and p imply e, for all x and y; e is p with y for x
+below_next_proof | the proof that y < x ⟶ e, p and y < S(x) imply e, for all x and y; w is a proof of ∀x. code_last_below_next
+induction_step_proof | the proof that the assumption of complete induction carries "e for all y < x" from each x to S(x)
+induction_base_proof | the proof of "e for all y < 0", from a proof u of code_nothing_below_zero
+induction_axiom_proof | from a proof u of the case 0, the proof by the induction axiom: if the step holds, "e for all y < x" holds for all x
+induction_end_proof | from a proof t that the assumption gives "e for all y < x" for all x, the proof of complete_induction(y, p, e)
+complete_induction_instances | the class of the triples ⟨y, ⟨p, e⟩⟩ of a tree p, a name y that is not free in p, and p with y for x, e
+complete_induction_series | the function that takes ⟨y, ⟨p, e⟩⟩ to the formula complete_induction(y, p, e)
+complete_induction_selector | the function that takes ⟨y, ⟨p, e⟩⟩ to a proof of complete_induction(y, p, e), made from proofs u and w of two theorems of PA
+code_induction_conditions | the formula of PA for: y is a name, not x and not the bound variable of "at most", y is not free in p, and e is p with y for x
+isChainRecursion | the program p goes along a chain ⟨e, ∅⟩ or ⟨e, ⟨b, c⟩⟩, where c is a chain: j gives the result at the end, and k the result from the one for c
+operand_flag | the program that tells a numeral from a term s + t or s · t: its result is a leaf for a numeral and ⟨∅, ∅⟩ for the other two
+isLeftRecursion | the program p goes from a term s + t or s · t to s: j gives the result if s is a numeral, and k the result from the one for s
+polynomial_variable | the variable x of the polynomials, as a term of Peano arithmetic
+isPowersClosed | r contains the variable x of the polynomials, and with each w also the product w · x
+variable_powers | the powers x, x · x, (x · x) · x, … of the variable of the polynomials
+isHigherPartsClosed | r contains ⟨w, a · w⟩ for each power w and numeral a, and with ⟨w · x, s⟩ also ⟨w, s + b · w⟩ for each numeral b
+higher_parts | the pairs ⟨w, s⟩ where w is a power of x and s is a sum aₙ · xⁿ + … + b · w whose last term has the power w
+polynomials | the numerals and the terms (…(aₙ · xⁿ + aₙ₋₁ · xⁿ⁻¹) + … + a₁ · x) + a₀ of Peano arithmetic with numerals as coefficients
+isHornerClosed | r contains ⟨a, ∅⟩ for each numeral a, and with ⟨t, y⟩ also ⟨t · x + b, ⟨b, ⟨t, y⟩⟩⟩ for each numeral b
+horner_forms | the pairs ⟨t, y⟩ of a term t = (…(aₙ · x + aₙ₋₁) · x + …) · x + a₀, the Horner form of a polynomial, and the list y of its parts
+isHornerValue | w is a triple ⟨⟨t, y⟩, u⟩ where t is a Horner form with the parts y and u is a proof of s = t in the context m at x
+isSumTablesClosed | r contains the one-line table of each numeral a and its sum with s, and with a table for t also those for t · x + b
+sum_tables | the pairs ⟨t, e⟩ of a Horner form t and a table e, which has for t and each Horner form inside t the Horner form of its sum with s
+isTableFor | the table e begins with the line ⟨t, v⟩, where v is a Horner form of s + t with its proof, see isHornerValue
+isPartValue | v is a pair ⟨s, u⟩ where ⟨p, s⟩ is in higher_parts and u is a proof of t = s in the context m at x
+isPolynomialValue | v is a pair ⟨s, u⟩ where s is one of the polynomials and u is a proof of t = s in the context m at x
+isHornerMultiple | v is a triple ⟨⟨t, y⟩, u⟩ where t is a Horner form with the parts y and u is a proof of s = t · p in the context m at x
+function_of_program | the function on i that the program j computes: the pairs ⟨n, w⟩ where n is in i and w is the result of j for n
+polynomial_pairs | the pairs ⟨f, g⟩ of polynomials
+product_equations | the series of the equations f · g = p(f, g), one for each pair ⟨f, g⟩ of polynomials
 letter_sign | the code of a new sign, for a formula that is not fixed yet
 letter | the formula letter: the sign letter_sign applied to the variable n_, a place for any formula with this variable
 code_agrees_up_to | the formula "t meets Tarski's conditions for each formula with a number at most u, at each assignment"

@@ -35,7 +35,7 @@ struct
       | NONE =>
           let fun use th = TP.use [] th in case c of
               Node ("code_app", _, [a, b]) => use TP.absent_application [x, a, b] [absent_in facts x a, absent_in facts x b]
-            | Node ("code_bind", _, [y, a]) => if x = y then use TP.absent_own_binder [x, a] [] else use TP.absent_binder [x, y, a] [F.apart x y, absent_in facts x a]
+            | Node ("code_bind", _, [y, a]) => if x = y then use TP.absent_own_binder [x, a] [] else use TP.absent_binder [x, y, a] [absent_in facts x a]
             | Node ("code_const", _, [y]) => use absent_constant [x, y] []
             | Node ("code_var", _, [y]) => E.given [] (#not_free (MKTDSSideConditions.prover [F.apart x y]) x c)
             | Node (f, _, us) =>

@@ -2,7 +2,7 @@
    at 0, and it goes up by one with each step. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_invariant_statements.ML.dev.md.
 
-   agreesUpTo(h, t, n): t meets Tarski's conditions at each formula c with a number at most n, and each assignment e. *)
+   isTruthUpTo(h, t, n): t meets Tarski's conditions at each formula c with a number at most n, and each assignment e. *)
 use "mktds/mktds_complete_extensions.ML";
 use "mktds/mktds_extension_arithmetic.ML";
 use "mktds/mktds_extension_assignments.ML";
@@ -42,9 +42,9 @@ struct
     (* |- the formula t is uniform, for a variable t: a hypothesis *)
     val h_uniform = assume (uniform vt)
     fun formula_facts t = (R.over [assume (mem t R.plain_codes)] (truth_from t), impE (allInE truth_is_uniform (assume (mem t R.plain_codes))) (assume (uniform t)))
-    val () = define_form ("agreesUpTo", ["h", "t", "n'"],
+    val () = define_form ("isTruthUpTo", ["h", "t", "n'"],
           all_in c points (all_in e points (imp (at_most vc vn) (iff (holds_at vt (pair_ vc ve)) (true_from vt (pair_ vc ve))))))
-    fun agrees_up_to t n = sy "agreesUpTo" [vh_, t, n]
+    fun agrees_up_to t n = sy "isTruthUpTo" [vh_, t, n]
     val () = R.atoms := ("code_agrees_up_to", fn env : R.environment => fn us =>
       let
         val (t, u) = (case us of [t, u] => (t, u) | _ => raise MKTDS "code_agrees_up_to")
@@ -149,7 +149,7 @@ struct
     fun none_is_less hx h = with_most h (fn (hk, e) => absurd (bot ()) [hx, hk] [(one_, e)] (sum (element hx) (element hk)))
     val agreement_starts =         (* u agrees up to 0 *)
       let val th = agreement_intro vu zero_point (fn (hc, he, small) => next_agrees (hc, he) (close_same_at vt vu hc (fn (hx, hf, less_) =>
-            let val e = impE (at_points only_zero [hc]) small
+            let val e = impE (iffE1 (at_points O.most_zero [hc])) small
             in raa (iff (holds_at vt (pair_ (element hx) (element hf))) (holds_at vu (pair_ (element hx) (element hf)))) (none_is_less hx (move (less (element hx)) e less_)) end)))
       in impI (concl follows_) th end
     val h_agrees = assume (agrees_up_to vt vn)
@@ -200,7 +200,7 @@ struct
              val e1 = trans (trans (cong values d) (at_ [y0, s0] W.values_of_constant)) (sym d)
              val row_ = at_with (is_set [] F.n_ :: A.member_set hx :: sets) [R.assignment_name h, F.n_, vx] Model.update_same
              val e2 = trans (at_ [F.n_, s0] W.values_of_variable) (trans (cong (W.value_or F.n_) row_)
-                   (impE (allE vx (allE F.n_ W.value_of_some)) (allInE R.points_are_not_empty hx)))
+                   (impE (allE vx (allE F.n_ W.value_of_some)) (R.point_is_not_empty hx)))
            in trans e (trans (cong (fn w => code_app w (values x_n)) e1) (cong (code_app sign) e2)) end) end
 
     (* ---- in Peano arithmetic ---- *)

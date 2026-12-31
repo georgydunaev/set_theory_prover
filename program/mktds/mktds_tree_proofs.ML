@@ -177,7 +177,7 @@ struct
     fun use sets th ts hs = impEs (at_with (List.map (is_set sets) ts) ts th) hs
     val absent_application = lemma [x, a, b] [not_free vx va, not_free vx vb] (fn (sets, hs) => no_free hs sets vx (code_app va vb))
     val absent_own_binder = lemma [x, a] [] (fn (sets, _) => no_free [] sets vx (code_bind vx va))
-    val absent_binder = lemma [x, y, a] [neg (eq vx vy), not_free vx va] (fn (sets, hs) => no_free hs sets vx (code_bind vy va))
+    val absent_binder = lemma [x, y, a] [not_free vx va] (fn (sets, hs) => no_free hs sets vx (code_bind vy va))
     val put_absent = lemma [x, t, a] [not_free vx va] (fn (sets, hs) => put_in hs [] sets (va, vx, vt))
     val put_application = lemma [x, t, a, b, c, e] [sub_ vc va vx vt, sub_ ve vb vx vt] (fn (sets, hs) => put_in [] hs sets (code_app va vb, vx, vt))
     val put_binder = lemma [x, t, y, a, e] [neg (eq vy vx), not_free vy vt, sub_ ve va vx vt] (fn (sets, hs as [no, _, h]) =>
@@ -214,7 +214,7 @@ struct
                   val sets = [A.member_set hy, sa, sy_, A.member_set ta]
               in result e (part_bind sets hy a) (M.tree [hy, ta] (code_bind y (part a)), fn h =>
                    two_cases (eq vx y) (fn e => move (fn w => not_free vx (code_bind w (part a))) e (use sets absent_own_binder [vx, part a] []))
-                     (fn no => use sets absent_binder [vx, y, part a] [no, impE (allSetE na sy_) (by [U.absent_part 2 sets [y, a] h, no] (not_free vx a))])) end
+                     (fn no => use sets absent_binder [vx, y, part a] [impE (allSetE na sy_) (by [U.absent_part 2 sets [y, a] h, no] (not_free vx a))])) end
           | on_bind _ _ = raise MKTDS "on_bind"
         fun on_other e = result (refl vc) e (junk_is_tree, fn _ => no_free [] [sy_] vx junk)
         val step = member sx (by_shape sx (p vc) on_tree on_app on_bind on_other)
