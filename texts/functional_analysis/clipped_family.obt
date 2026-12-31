@@ -15,6 +15,7 @@
 #
 # [WHY] No spectral family of an unbounded operator lives within a number, so function_exists cannot be used for it. But on a vector of the window the
 # family P and the family Q give the same vectors, so every theorem on f(A) for bounded A can be used there.
+use "half_powers.obt";
 use "continuous_functions.obt";
 use "operator_cone.obt";
 
@@ -23,7 +24,6 @@ open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
 Schema opposite_before_itself (c : Scalar) (c0 : 0 <= c) : - c <= c :=
   (fle_trans K (- c) 0 c (fle_eq K (- c) (- c) (- 0) 0 (refl (- c)) (calc - 0 = 0 by algebra) (fle_neg K 0 c c0)) c0) ;
-Schema never_both (a b : Scalar) (h : a <= b) (k : b < a) : False := ((snd (fle_lt_trans K a b a h k)) (refl a)) ;
 Schema step_starts_later (b r s a d : Scalar) (d1 : d <= 1) (j : a <= s) (m : s - r <= d) (k : IsWithinOne K b a) : - (b + 1 + 1) <= r :=
   (fle_trans K (- (b + 1 + 1)) (a - 1) r
     (fle_eq K (- (b + 1) + (- 1)) (- (b + 1 + 1)) (a + (- 1)) (a - 1) (calc - (b + 1) + (- 1) = - (b + 1 + 1) by algebra) (refl (a - 1)) (fle_add K (- (b + 1)) a (- 1) (fst k)))

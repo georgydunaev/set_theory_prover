@@ -11,6 +11,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
   `apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-science lmodern`.
 - The full gate runs in the cloud: put this repository, `foundations` and `obeliskproofassistant.github.io` side by side.
   Every step has to pass there too. The full site run takes place in the cloud: `tools/full_run_cloud.sh`. It installs Rocq (`coq`). It installs CakeML too (`tools/install_cakeml.sh`).
+- For a change in `program/base/` or `formal/rocq/`: `apt-get install -y --no-install-recommends coq` (10 seconds), then `python3 -m unittest tests.test_base_rocq` (about 100 seconds). For the CakeML files: `bash tools/install_cakeml.sh`. Without them these tests skip themselves.
 - One large Poly/ML job at a time, with `--maxheap 3300`.
 
 ## Check
@@ -20,6 +21,8 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | Check what has changed since `main`: it chooses among the commands below, calls them, and says what it did not check | `./obelisk check [--list] [--base COMMIT]` (`tools/check_changes.py`) |
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) |
 | The smallest checks that fit the files changed since a commit, without the gate's memory; GitHub runs them for every pull request (`CHECKS_AND_RUNS.md`, "What runs again") | `python3 tools/changed_checks.py origin/main [--list]` |
+| Wait for the checks of a pull request on GitHub and see how they ended, before the merge (usually one to three minutes) | `python3 tools/wait_for_checks.py NUMBER` |
+| Which names of a theory file another text declares too, so that no file can use both (`tools/check_texts.py FILE.obt` says it as well) | `python3 tools/theory_names.py FILE.obt ...` |
 | Check before the merge of pedestal or library changes: only the steps that read a changed file (`CHECKS_AND_RUNS.md`, "What runs again") | `bash tools/verify_pedestals.sh --changed` |
 | Every step of the standard gate | `bash tools/verify_pedestals.sh` |
 | Every step, also the slow tests: the scheduled full run does this; by hand it needs a reason, which is kept with the times of the run | `bash tools/verify_pedestals.sh --full --because "REASON"` |
@@ -89,6 +92,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | Find the ten most costly unnecessary repetitions in the code (an agent of Claude Code, reads only) | ask Claude Code for the agent `unnecessary-repetitions` (`.claude/agents/unnecessary-repetitions.md`); `python3 tools/repeated_statements.py` lists the theorems of `texts/` that are stated twice |
 | List the theorems with the longest proofs of every system, measured in the sources in seconds; an agent of Claude Code says why each is long and what shortens it (reads only) | `python3 tools/long_proofs.py [--rows N] [SYSTEM or FOLDER or FILE ...]`; ask Claude Code for the agent `long-proofs` (`.claude/agents/long-proofs.md`) |
 | List the definitions, lemmas, axioms and rules that nothing else refers to (Morty, 2026-12-30), in `docs/generated/unused.txt`, whose head says what counts as a use; written with the other reports, too | `python3 tools/unused_names.py` (20 s; MKTD1A is taken over from the last list); with `--mktd1a` that system too (Poly/ML, about 2 minutes more after a change of its library) |
+| Find out from the notes, pull requests, failed checks and transcripts what costs Claude time or causes mistakes here, and what would end it (an agent of Claude Code, reads only) | ask Claude Code for the agent `work-obstacles` (`.claude/agents/work-obstacles.md`) |
 | Improve the wording of given texts, here, in the book or on the website, without changing what they claim (an agent of Claude Code, edits files) | ask Claude Code for the agent `wording` (`.claude/agents/wording.md`) and name the texts; read its changes before the commit |
 | Push the local branches of this repository and of those next to it in the background, about every half an hour, 2 to 3 minutes apart (commits only; never `main`, never forced) | `bash tools/push_branches_detached.sh [DIR...]`; `--status`, `--stop`, `--dry-run` |
 

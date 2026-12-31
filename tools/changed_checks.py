@@ -51,6 +51,18 @@ def changed(base):
     return sorted(os.fsdecode(name) for name in listed.split(b"\0") if name)
 
 
+def conflict_markers(files):
+    """The places where a marker of an unfinished merge was committed."""
+    found = []
+    for name in files:
+        path = REPO / name
+        if path.is_file() and not path.is_symlink():
+            for number, line in enumerate(path.read_bytes().split(b"\n"), 1):
+                if re.match(rb"(<<<<<<<|>>>>>>>|\|\|\|\|\|\|\|) ", line):    # ======= also underlines titles
+                    found.append(f"{name}:{number}")
+    return found
+
+
 def gate_tests():
     """The tests that the gate counts as fast."""
     group, = re.findall(r'^FAST_TESTS="([^"]*)"', (REPO / "tools/verify_pedestals.sh").read_text(encoding="utf-8"), re.MULTILINE)
@@ -102,7 +114,8 @@ def main():
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()
     texts = {p.stem: p.read_text(encoding="utf-8") for p in sorted((REPO / "tests").glob("test_*.py"))}
-    theories, tests, left = choose(changed(args.base), texts)
+    files = changed(args.base)
+    theories, tests, left = choose(files, texts)
 
     python = [sys.executable, "-B"]
     checks = [(f"tools/{t[0]}", [*python, f"tools/{t[0]}", *t[1:]]) for t in QUICK_TOOLS]
@@ -120,6 +133,9 @@ def main():
         return 0
 
     end, failed = time.monotonic() + MINUTES * 60, []
+    if markers := conflict_markers(files):
+        failed.append("no markers of an unfinished merge")
+        print("FAIL  markers of an unfinished merge: " + ", ".join(markers), flush=True)
     for name, command in checks:
         start = time.monotonic()
         status, output = run(command, max(1, end - start))
@@ -134,7 +150,7 @@ def main():
             failed.append(name)
         if not good or command[2] == "tools/check_texts.py":
             print("\n".join(f"      {line}" for line in output.splitlines()[-60:]), flush=True)
-    summary = [f"{len(checks)} checks, {len(failed)} failed" + "".join(f"\n- FAIL {f}" for f in failed)]
+    summary = [f"{len(checks) + 1} checks, {len(failed)} failed" + "".join(f"\n- FAIL {f}" for f in failed)]
     if left:
         summary.append("Not checked here (tools/verify_pedestals.sh --changed):" + "".join(f"\n- {n}" for n in left))
     print("\n" + "\n\n".join(summary))

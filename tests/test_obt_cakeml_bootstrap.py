@@ -19,7 +19,7 @@ from test_obt_type_checker_obt import whole_files  # noqa: E402
 from tools.theory_check import obt_verdicts  # noqa: E402
 
 
-@unittest.skipUnless(os.path.exists(os.path.join(bootstrap.cakeml.CAKEML, "cake")), "no CakeML compiler (CAKEML_DIR)")
+@unittest.skipUnless(os.path.exists(os.path.join(bootstrap.cakeml.CAKEML, "cake")), "no CakeML compiler (CAKEML_DIR): bash tools/install_cakeml.sh")
 @unittest.skipUnless(shutil.which("gcc"), "gcc assembles and links what CakeML writes")
 class TestObtCakeMLBootstrap(unittest.TestCase):
     def test_fixpoint_and_verdicts(self):
