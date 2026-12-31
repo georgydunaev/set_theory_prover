@@ -4,7 +4,7 @@
 #   bash tools/mktd1_check.sh FILE.mktd1|FILE.ML...
 #
 # A FILE.mktd1 is a proof in the language of the library (program/mktd1/theories/mktd1_reader.ML); every lemma in it may
-# cite the library. `./obelisk check FILE.mktd1` calls this script and explains a refusal (tools/mktd1_errors.py).
+# cite the library. `./obelisk check FILE.mktd1` calls this script and explains a refusal (tools/error_messages.py).
 # A FILE.ML builds theorems with the pedestal API (ThmWithPrf, SeqKit) and submits each one with
 #   val my_thm = DefGen.verify "my_thm" proof;
 # DefGen.verify replays the proof term in the pedestal checker and fails unless the proof checker

@@ -55,8 +55,9 @@ def mktd1_place(source: str, lemma: str, steps: list) -> Optional[int]:
     position, stop = head.end(), end.start() if end else len(source)
     place = head.start()
     for step in steps:
+        between = r"\s[^;]*?\bwhere\s+" if step.startswith("obtain ") else r"\s+"    # "obtain x where NAME"
         # up to the ":" or "=" that follows the name of a fact, so that "have r" does not find "have r1"
-        found = [m for m in re.finditer(r"\b" + r"\s+".join(map(re.escape, step.split())) + r"(?![\w'])", source[position:stop])]
+        found = [m for m in re.finditer(r"\b" + between.join(map(re.escape, step.split())) + r"(?![\w'])", source[position:stop])]
         if len(found) != 1:
             break
         place = position + found[0].start()
@@ -83,6 +84,22 @@ def plain(message: str) -> str:
     return re.sub(r"\\n", "\n", message).replace("\\\\", "\\")
 
 
+def mktd1_mention(source: str, lemma: str, text: str) -> Optional[int]:
+    """The only line of a lemma that contains `text` as a whole word, for a message that names no step."""
+    first = mktd1_place(source, lemma, [])
+    lines = source.splitlines()[first - 1:] if first else []
+    following = [n for n, line in enumerate(lines) if n and re.match(r"[ \t]*(?:lemma|rule|definition|section|abbrevTerm|abbrevFm)\s", line)]
+    lines = lines[:following[0]] if following else lines
+    found = [n for n, line in enumerate(lines, first or 0) if re.search(rf"(?<![\w']){re.escape(text)}(?![\w'])", line)]
+    return found[0] if len(found) == 1 else None
+
+
+# what a function of the pedestal or the library says when a fact has the wrong form -> the form that it needs
+MKTD1_NEEDS = {"and_elim": "P /\\ Q", "dest_and": "P /\\ Q", "dest_or": "P \\/ Q", "dest_sub": "A c= B", "dest_in": "x in A", "dest_neg": "~ P",
+               "dest_ex": "exists x. P", "inst: alert": "forall x. P", "expected an equation": "A = B", "dest_iff": "P <--> Q",
+               "subI: expected": "forall v. v in X --> v in Y"}
+
+
 def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     """`message` is that of Mktd1Reader.Mktd1Error: "PATH: LEMMA: STEP: what is wrong", and lines with formulas."""
     text = plain(message.removeprefix(path + ": "))
@@ -95,6 +112,10 @@ def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     line = mktd1_place(source, lemma, around + [what] * bool(what)) if lemma else None
     inside = f"lemma {lemma}" if lemma else ""
     formulas = labelled(text, {"expected": "expected", "found": "found", "rule": "the rule", "fact": "the fact"})
+
+    if lemma and not what:
+        # "RULE: what is wrong" or "RULE J: what is wrong", without the step
+        line = mktd1_mention(source, lemma, re.split(r"[\s:]", rest)[0]) or line
 
     if "the justification proves another formula" in rest:
         return Refusal(f"The step `{what}` states one formula, but its justification proves another.", line, inside, formulas,
@@ -110,22 +131,37 @@ def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     if "the rule does not apply to this fact" in rest:
         return Refusal("A rule is used with a fact that is not its premise.", line, inside, formulas,
                        "give a fact that is the premise, the part to the left of the first `-->`. A name of a bound variable counts, too.")
+    needs = next((form for sign, form in MKTD1_NEEDS.items() if sign in rest), "")
+    if needs:
+        justification = re.search(r"^show (?:.* )?by (.*?): ", rest)
+        used = (("rule used", justification.group(1)),) if justification else ()
+        return Refusal("A rule is used with a fact of another form than it needs.", line, inside, used + (("needs a fact", needs),),
+                       "the table of the rules is in the MKTD1A tutorial, docs/explain/tutorials/mktd1_proofs_tutorial.pdf, section 6.")
     m = re.search(r"unknown justification (\S+)", rest)
     if m:
         name = m.group(1)
+        line = mktd1_mention(source, lemma, name) or line
         known = set(re.findall(r"\b(?:have|note|assume|lemma|where|case)\s+([\w']+)", source))
         near = difflib.get_close_matches(name, known, n=1)
         return Refusal(f"`{name}` is no fact of this proof, no rule and no theorem of the library, or it has the wrong number of arguments.",
                        line, inside, (), f"`{near[0]}`, which this file has." if near else
                        "look at the spelling; every theorem of the library is at https://obeliskproofassistant.github.io/MKTD1A/entries.html")
     if "cannot read the" in rest:
-        signs = [c for c in dict.fromkeys(source) if c in ASCII_OF_SIGN]
+        # the name of a sign in a comment does no harm
+        signs = [c for c in dict.fromkeys(re.sub(r"^\s*#.*", "", source, flags=re.M)) if c in ASCII_OF_SIGN]
         used = [f"{ASCII_OF_SIGN[c]} for {c}" for c in signs]
-        m = re.search(r"cannot read the (formula|class) (.*): (.*)$", rest)
+        m = re.search(r"cannot read the (formula|class) (.*?): (Unexpected .*|.*)$", rest)
         problem = f"The {m.group(1)} cannot be read: {m.group(3)}." if m else rest
+        quoted = re.search(re.escape(m.group(2)), source) if m else None
+        line = line_of(source, quoted.start()) if quoted else line
         if signs and "Unexpected character" in rest:
             return Refusal(f"The sign {signs[0]} cannot be used in a .mktd1 file.", line, inside, (), "write " + ", ".join(used) + ".")
         return Refusal(problem, line, inside, (("formula", m.group(2)),) if m else (), "compare it with the signs in NOTATION.txt.")
+    m = re.match(r"cases: no disjunction, (.*)", rest)
+    if m:
+        return Refusal("`cases` needs a fact P \\/ Q.", line, inside, (("found", m.group(1)),))
+    if "the formula to show is no disjunction" in rest:
+        return Refusal("`orI1` and `orI2` prove P \\/ Q, but the formula to show has another form.", line, inside)
     if "no premise is left" in rest:
         return Refusal(f"`{what}` has nothing to assume: what is left to show is no implication.", line, inside, (),
                        "remove the `assume`, or `take` the variables of `forall` first.")
