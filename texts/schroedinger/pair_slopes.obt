@@ -9,6 +9,7 @@
 #   cut_step          <R(h)(s) - R(0)(s), v(t - s)> changes at most by |h| r 2 b M (G(h) + G(0)) from s = r^2 to s = r^2/4 (rows_difference_step)
 #   limit_change      the estimate of p(h) - p(0)
 #   limit_has_slope   the slope of p, by slope_of_limits
+#   slope_near_cut    this slope is within q 4 b M (G + G) of that of the cut at the time q^2, if G(h) <= G for |h| <= 1
 use "difference_of_rows.obt" ;
 use "cut_pairs.obt" ;
 use "../integration/slope_of_limits.obt" ;
@@ -17,6 +18,9 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema size_by_other (P C e f : Scalar) (h : |P - C| <= e) (k : |C| <= f) : |P| <= e + f :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (calc P = (P - C) + C by algebra))) (fle_trans fabs_triangle (fle_add_both h k))) ;
+Schema doubled_change (D h r R : Scalar) (l : D <= |h| * r + |h| * r) (k : r <= R) : D <= |h| * (R + R) :=
+  (fle_trans l (fle_trans (fle_of_eq (calc |h| * r + |h| * r = |h| * (r + r) by algebra)) (fmul_le (fabs_nonneg h) (fle_add_both k k)))) ;
+Schema rate_below_largest (q b M S R : Scalar) (q0 : 0 <= q) (b0 : 0 <= b) (M0 : 0 <= M) (l : S <= R) : q * ((1 + 1) * b * (M * S)) <= q * ((1 + 1) * b * (M * R)) := (fmul_le q0 (fmul_le (fmul_nonneg one_and_one_nonneg b0) (fmul_le M0 l))) ;
 Schema change_collected (h q p b M S : Scalar) : (h * (q * ((1 + 1) * b * (M * S))) + h * (q * ((1 + 1) * b * (M * S)))) + h * b * p * S = h * (b * (p + (1 + 1 + (1 + 1)) * q * M) * S) :=
   (calc (h * (q * ((1 + 1) * b * (M * S))) + h * (q * ((1 + 1) * b * (M * S)))) + h * b * p * S = h * (b * (p + (1 + 1 + (1 + 1)) * q * M) * S) by algebra) ;
 End ;
@@ -68,6 +72,11 @@ Schema limit_has_slope (Gm : Scalar) (Gb : (Forall (h : Scalar) (h1 : |h| <= 1) 
   (exists_elim (a. o. (exists_intro a (fst o))) (slope_of_limits K complete (fn (k : Nat) (h : Scalar) => cutHere h (time_ k)) p (q * (two * b * (M * (Gm + Gm)))) (fmul_nonneg (fst q0) (fmul_nonneg (fmul_nonneg one_and_one_nonneg b0) (fmul_nonneg M0 (fadd_nonneg (largest_gauge_nonneg gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql lim Gb) (largest_gauge_nonneg gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql lim Gb)))))
     (fn (k : Nat) (h : Scalar) (h1 : |h| <= 1) => (fle_trans (cut_step gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql (halved_root_positive gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql) (root_time_below gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql)) (fmul_le (fabs_nonneg h) (fle_trans (fmul_le (fst (halved_root_positive gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql k)) (fmul_le (fmul_nonneg (one_and_one_nonneg K) b0) (fmul_le M0 (fle_add_both (Gb h h1) (Gb 0 (fle_trans (fle_of_eq fabs_zero) (fst (fzero_lt_one K)))))))) (fle_of_eq (halved_multiple q (two * b * (M * (Gm + Gm))) k))))))
     (fn (k : Nat) => (slopes (root k) (halved_root_positive gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql) (v (t - time_ k)))) (fn (h : Scalar) (h1 : |h| <= 1) => (cuts_tend_to_limit gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql lim)) em)) ;
+Schema cut_change_near (Gm : Scalar) (Gb : (Forall (h : Scalar) (h1 : |h| <= 1) -> G h <= Gm)) (h : Scalar) (h1 : |h| <= 1) : |(p h - p 0) - (cutHere h (q * q) - cutHere 0 (q * q))| <= |h| * (q * (two * b * (M * (Gm + Gm))) + q * (two * b * (M * (Gm + Gm)))) :=
+  (doubled_change (limit_near_cut gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql lim h) (rate_below_largest (fst q0) b0 M0 (fle_add_both (Gb h h1) (Gb 0 (fle_trans (fle_of_eq fabs_zero) (fst (fzero_lt_one K))))))) ;
+# the slope of p is near that of the cut at the time q^2, and the bound tends to 0 with q
+Schema slope_near_cut (Gm : Scalar) (Gb : (Forall (h : Scalar) (h1 : |h| <= 1) -> G h <= Gm)) (a a' : Scalar) (sp : HasSlopeAtZero K p a) (sc : HasSlopeAtZero K (fn (h : Scalar) => cutHere h (q * q)) a') : |a' - a| <= q * (two * b * (M * (Gm + Gm))) + q * (two * b * (M * (Gm + Gm))) :=
+  (slopes_within (fn (h : Scalar) (h1 : |h| <= 1) => (cut_change_near gS gS' cS cS' i M0 bS bS' sy' c0 t0 near slope ov kv sW bW oR b0 G0 ord small q0 ql lim Gb h1)) sp sc) ;
 End ;
 End ;
 End ;
