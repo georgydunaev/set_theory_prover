@@ -89,7 +89,7 @@ Schema bound_multiple (m : Scalar) (R : Kernel) (c : Scalar) (b : GaussBound K d
       (both (0 <= |c| * C) (Forall (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) -> |c * (R h) y| <= (|c| * C) * (bell K d m) y) (fmul_nonneg K (|c|) C (fabs_nonneg K c) (fst p))
         (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (fle_eq K (|c| * |(R h) y|) (|c * (R h) y|) (|c| * (C * (bell K d m) y)) ((|c| * C) * (bell K d m) y) (eq_sym Scalar (|c * (R h) y|) (|c| * |(R h) y|) (fabs_mul K c ((R h) y)))
           (calc |c| * (C * (bell K d m) y) = (|c| * C) * (bell K d m) y by algebra) (fmul_le K (|(R h) y|) (C * (bell K d m) y) (|c|) (fabs_nonneg K c) ((snd p) h h0 h1 y))))))) b) ;
-Schema bound_step (m : Scalar) (R : Kernel) (b : GaussBound K d m R) : GaussBound K d m (fn (h y : Scalar) => h * (R h) y) :=
+Schema gauss_bound_step (m : Scalar) (R : Kernel) (b : GaussBound K d m R) : GaussBound K d m (fn (h y : Scalar) => h * (R h) y) :=
   (bound_below K d i m R (fn (h y : Scalar) => h * (R h) y) b (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) =>
     (fle_trans K (|h * (R h) y|) (h * |(R h) y|) (|(R h) y|) (abs_of_product_below K h ((R h) y) (|(R h) y|) (fst h0) (fle_refl K (|(R h) y|)))
       (fle_eq K (|(R h) y| * h) (h * |(R h) y|) (|(R h) y| * 1) (|(R h) y|) (rmul_comm (ring K) (|(R h) y|) h) (ring_one_right (ring K) (|(R h) y|)) (fmul_le K h 1 (|(R h) y|) (fabs_nonneg K ((R h) y)) h1))))) ;
@@ -217,7 +217,7 @@ Schema bound_slope (m : Scalar) (m0 : 0 < m) (R : Kernel) (b : GaussBound K d (m
     (bound_multiple K d i m (fn (h y : Scalar) => (y * (R h) y + y * (R h) y) + h * (R h) y) k
       (bound_sum K d i m (fn (h y : Scalar) => y * (R h) y + y * (R h) y) (fn (h y : Scalar) => h * (R h) y)
         (bound_sum K d i m (fn (h y : Scalar) => y * (R h) y) (fn (h y : Scalar) => y * (R h) y) (bound_line em K complete d i m m0 R b) (bound_line em K complete d i m m0 R b))
-        (bound_step K d i m R (bound_weaker em K complete d i k m m0 R b))))
+        (gauss_bound_step K d i m R (bound_weaker em K complete d i k m m0 R b))))
     (fn (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (y : Scalar) => (fle_eq K (|(k * (y + y + h)) * (R h) y|) (|(k * (y + y + h)) * (R h) y|) (|(k * (y + y + h)) * (R h) y|) (|k * ((y * (R h) y + y * (R h) y) + h * (R h) y)|) (refl (|(k * (y + y + h)) * (R h) y|))
       (eq_map Scalar Scalar (z. |z|) ((k * (y + y + h)) * (R h) y) (k * ((y * (R h) y + y * (R h) y) + h * (R h) y)) (calc (k * (y + y + h)) * (R h) y = k * ((y * (R h) y + y * (R h) y) + h * (R h) y) by algebra)) (fle_refl K (|(k * (y + y + h)) * (R h) y|))))) ;
 Section (m : (rel (ring K))) (m0 : 0 < m) (l : ((m + m) + (m + m)) + ((m + m) + (m + m)) <= k) ;

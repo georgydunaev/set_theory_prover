@@ -33,7 +33,7 @@ Schema triple_multiple (c : Scalar) (c0 : 0 <= c) (x : Vec E) (h : InTriple K E 
       (eq_trans (Vec E) (c \Scaling_E (-_E (L x))) (-_E (c \Scaling_E L x)) (-_E (L (c \Scaling_E x))) (scaled_neg K E c (L x)) (eq_map (Vec E) (Vec E) (z. -_E z) (c \Scaling_E L x) (L (c \Scaling_E x)) (eq_sym (Vec E) (L (c \Scaling_E x)) (c \Scaling_E L x) ((snd lin) c x))))
       (cone_multiple K E D0 kD c c0 (-_E (L x)) (snd (snd h))))) ;
 Section (x : Vec E) (h : (Forall (e : (rel (ring K))) (e0 : (flt K (rzero (ring K)) e)) -> (Exists (y : Vec E) * Both (InTriple K E D0 L y) (IsNear K E e y x)))) ;
-Schema mapped_near (y : Vec E) (d e : Scalar) (n : IsNear K E d y x) (s : d * C <= e) : IsNear K E e (L y) (L x) :=
+Schema cone_mapped_near (y : Vec E) (d e : Scalar) (n : IsNear K E d y x) (s : d * C <= e) : IsNear K E e (L y) (L x) :=
   (fle_trans K (|L y -_E L x|_E) (C * |y -_E x|_E) e (fle_eq K (|L (y -_E x)|_E) (|L y -_E L x|_E) (C * |y -_E x|_E) (C * |y -_E x|_E) (eq_map (Vec E) Scalar (z. |z|_E) (L (y -_E x)) (L y -_E L x) (linear_sub K E E L lin y x)) (refl (C * |y -_E x|_E)) (b (y -_E x)))
     (fle_trans K (C * |y -_E x|_E) (C * d) e (fmul_le K (|y -_E x|_E) d C C0 n) (fle_eq K (d * C) (C * d) e e (calc d * C = C * d by algebra) (refl e) s))) ;
 Schema opposite_near (u v : Vec E) (e : Scalar) (n : IsNear K E e u v) : IsNear K E e (-_E u) (-_E v) :=
@@ -41,8 +41,8 @@ Schema opposite_near (u v : Vec E) (e : Scalar) (n : IsNear K E e u v) : IsNear 
 Schema triple_limit : InTriple K E D0 L x :=
   (triple_intro K E D0 kD L lin C C0 b x
     (cone_limit K E D0 kD x (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (y. c. (exists_intro (y. Both (D0 y) (IsNear K E e y x)) y (both (D0 y) (IsNear K E e y x) (fst (fst c)) (snd c)))) (h e e0))))
-    (cone_limit K E D0 kD (L x) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. s. (exists_elim (y. c. (exists_intro (z. Both (D0 z) (IsNear K E e z (L x))) (L y) (both (D0 (L y)) (IsNear K E e (L y) (L x)) (fst (snd (fst c))) (mapped_near K E D0 kD L lin C C0 b x h y d e (snd c) (snd (snd s)))))) (h d (fst s)))) (small_factor K C e C0 e0))))
-    (cone_limit K E D0 kD (-_E (L x)) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. s. (exists_elim (y. c. (exists_intro (z. Both (D0 z) (IsNear K E e z (-_E (L x)))) (-_E (L y)) (both (D0 (-_E (L y))) (IsNear K E e (-_E (L y)) (-_E (L x))) (snd (snd (fst c))) (opposite_near K E D0 kD L lin C C0 b x h (L y) (L x) e (mapped_near K E D0 kD L lin C C0 b x h y d e (snd c) (snd (snd s))))))) (h d (fst s)))) (small_factor K C e C0 e0))))) ;
+    (cone_limit K E D0 kD (L x) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. s. (exists_elim (y. c. (exists_intro (z. Both (D0 z) (IsNear K E e z (L x))) (L y) (both (D0 (L y)) (IsNear K E e (L y) (L x)) (fst (snd (fst c))) (cone_mapped_near K E D0 kD L lin C C0 b x h y d e (snd c) (snd (snd s)))))) (h d (fst s)))) (small_factor K C e C0 e0))))
+    (cone_limit K E D0 kD (-_E (L x)) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. s. (exists_elim (y. c. (exists_intro (z. Both (D0 z) (IsNear K E e z (-_E (L x)))) (-_E (L y)) (both (D0 (-_E (L y))) (IsNear K E e (-_E (L y)) (-_E (L x))) (snd (snd (fst c))) (opposite_near K E D0 kD L lin C C0 b x h (L y) (L x) e (cone_mapped_near K E D0 kD L lin C C0 b x h y d e (snd c) (snd (snd s))))))) (h d (fst s)))) (small_factor K C e C0 e0))))) ;
 End ;
 Schema triple_closed : IsClosedCone K E (fn (x : Vec E) => InTriple K E D0 L x) :=
   (both (Forall (x y : Vec E) (p : InTriple K E D0 L x) (q : InTriple K E D0 L y) -> InTriple K E D0 L (x +_E y)) (Both (Forall (c : Scalar) (c0 : 0 <= c) (x : Vec E) (p : InTriple K E D0 L x) -> InTriple K E D0 L (c \Scaling_E x))
