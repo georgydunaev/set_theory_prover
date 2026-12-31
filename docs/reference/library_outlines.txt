@@ -669,6 +669,22 @@ differential_geometry/functionals_by_vectors | Linear functionals on K^n are dot
 differential_geometry/critical_image | The image of the critical points in a ball is closed
 differential_geometry/sard_general | Sard's theorem for maps from K^m to K^n
 differential_geometry/sard_on_manifolds | Sard's theorem for maps between manifolds
+differential_geometry/line_arcs | Arcs in a space
+differential_geometry/arc_ends | A curve leaves an arc along one of its ends
+differential_geometry/arc_changes | Increasing changes of the parameter of an arc
+differential_geometry/arc_extension | Two arcs joined to one arc
+differential_geometry/arc_absorbs | An arc extended along a curve
+differential_geometry/closed_curves | Closed curves in a connected space
+differential_geometry/arc_closes | An arc and a curve that close to a loop
+differential_geometry/arc_returns | Where a curve comes back to an arc
+differential_geometry/arc_grows | Two arcs that meet lie on one arc or on a loop
+differential_geometry/arc_sequences | Longer and longer arcs
+differential_geometry/arc_union | The union of longer and longer arcs is an arc
+differential_geometry/arcs_that_cover | A space covered by countably many arcs
+differential_geometry/arc_is_line | An open interval is homeomorphic to the line
+differential_geometry/chart_arcs | Arcs from the charts of a 1-dimensional manifold
+differential_geometry/loops_homeomorphic | Two closed curves are homeomorphic
+differential_geometry/one_manifolds | The connected 1-dimensional manifolds: line and circle
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
