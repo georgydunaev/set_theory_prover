@@ -1,7 +1,7 @@
 # mktds_checker.obt: the proof checker of MKTDS as a theory file
 
 `python3 tools/check_mktds_in_obt.py [DIR]` compiles the checker, writes the definitions, axioms and recorded proofs of MKTDS for it, and
-compares what it prints with those of `MKTDSPedestal`; about a minute, of it 25 seconds for the checker.
+compares what it prints with those of `MKTDSPedestal`; about half a minute.
 Test: `tests/test_mktds_checker.py`. How a checker reads a proof, and why it does so with stacks and numbers: `base_checker.obt.dev.md`.
 
 The checker prints a line for each entry: `define` with the arguments and the body, `axiom`, `theorem`, and `scheme` for a theorem with
@@ -10,10 +10,29 @@ it prints `error: ...` and stops.
 
 ## What is checked
 
-The system MKTDS: the pedestal's definitions, the 12 axioms, and the theorem schemes and theorems of `mktds_system_theorems.ML`. **Left out** is the
-library of selector proofs (182 theorems, `mktds_theorems.ML`): its proofs make more than 43 million steps of the pedestal, against 0.6 million for
-the system, and their record does not fit into 13 GB of memory. The checker knows all rules that they use; to check them, they
-have to be exported in parts.
+The system MKTDS: the pedestal's definitions, the 12 axioms, and the theorem schemes and theorems of `mktds_system_theorems.ML`; and, by a command of
+its own, the library of selector proofs with them.
+
+### The library of selector proofs, in parts
+
+`python3 tools/check_mktds_library_in_obt.py` checks all theorems of `mktds_theorems.ML`. Test with one library file: `tests/test_mktds_library_checker.py`.
+
+Measured on 31 December 2026 (state 0db0c1a), on a machine with 4 processors and 16 GB of memory: all 200 theorem schemes and theorems are accepted. The library
+makes 100.6 million steps of the pedestal, of which the theorems need 75.8 million, in 87 parts with 2.1 GB of text. It takes 47 minutes: 6 for the first
+loading, 41 for the second one and the checks, with four checkers at a time (160 minutes of processor time together; at most 200 seconds for one part).
+Memory: 5.5 GB for the export and 1.3 GB for each checker. The parts took 7,166 theorems from each other. Because of the time the command is in no gate:
+run it after a change of the checker, the pedestal or the export, or before saying that the whole library is checked. `--upto` checks one library file with what it uses.
+
+[WHY] In parts, because the record of all steps does not fit into memory. How it goes (`program/mktds/mktds_proof_parts.ML`):
+
+- The library is loaded twice. The first loading notes for each step only its premises. From them follows which steps the theorems need, where a part
+  ends (with a library file if there are enough steps, else after a million) and which theorems a later part uses. The second loading writes the parts.
+- A theorem that a later part uses is proved in its part under the name `step_N`, with its hypotheses as premises, and stands in the later part as an
+  axiom with this name.
+- The checker is not changed and knows nothing of parts. The tool accepts an axiom `step_N` only if the checker printed the same line, except for its first word,
+  as a theorem or a scheme in a part before. It also asks that a definition or an axiom of MKTDS is the same line in every part, that a later part has all
+  of those before it, and that the theorems are those of the pedestal. So the parts together are one proof, and besides the checker only this comparison
+  (`Parts` in the tool) has to be trusted for that; the export has not.
 
 ## What is proved
 

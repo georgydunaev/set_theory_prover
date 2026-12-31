@@ -210,6 +210,7 @@ ROLES = {
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
     "mktds/mktds_recorder.ML": ("tool", "MKTDSPedestal with a record of the step that made each theorem, for the export of the proofs"),
     "mktds/mktds_proof_words.ML": ("tool", "MKTDS proofs exported to the checker that is written as a theory file (obt/checkers/mktds_checker.obt)"),
+    "mktds/mktds_proof_parts.ML": ("tool", "MKTDS proofs of the whole library exported in parts, for tools/check_mktds_library_in_obt.py"),
     "mktds/mktds_system_theorems.ML": ("library", "MKTDS theorem schemes and theorems of the system: library.mktds, and three proved in SML"),
     "mktds/mktds_theory_files.ML": ("library", "MKTDS .mktds files as libraries, and theorems between them and Standard ML"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
