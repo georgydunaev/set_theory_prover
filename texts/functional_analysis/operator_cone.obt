@@ -243,3 +243,30 @@ Schema members_commute (B : Op) (b : IsPositive E B) (Y Z : Op) (m : InCone E B 
     (fn (x : Vec) => eq_sym Vec (B (Y x)) (Y (B x)) ((cone_commutes E B B (fst b) (fn (x : Vec) => refl (B (B x))) Y m) x)) Z n) ;
 
 End ;
+
+# ---- positive contractions ----
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema below_one_multiple (a s : Scalar) (h : a <= s) : a <= 1 * s := fle_eq K a a s (1 * s) (refl a) (calc s = 1 * s by algebra) h ;
+# u <= 1 a and a <= s give u <= s
+Schema through_one (u a s : Scalar) (h : u <= 1 * a) (k : a <= s) : u <= s :=
+  fle_trans K u a s (fle_eq K u u (1 * a) a (refl u) (calc 1 * a = a by algebra) h) k ;
+End ;
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let Op := Operator E ;
+Schema symmetric_sub (T : Op) (s : SymmetricOperator E T) (x y : Vec) : T (vsub E x y) = vsub E (T x) (T y) :=
+  group_hom_sub (vectors E) (vectors E) (x. T x) (x. y. symmetric_additive E T s x y) x y ;
+
+# <x, Y(Y x)> = |Y x|^2
+Schema square_value (Y : Op) (y : SymmetricOperator E Y) (x : Vec) : formValue E (fn (x : Vec) => Y (Y x)) x =_R sqnorm (Y x) :=
+  (form_value_unique E (fn (x : Vec) => Y (Y x)) (symmetric_product E Y Y y y (fn (x : Vec) => refl (Y (Y x)))) x (sqnorm (Y x))
+    (calc complex (sqnorm (Y x)) =_C inner (Y x) (Y x) by square_real E (Y x) =_C inner x (Y (Y x)) by (y x) (Y x))) ;
+
+# <x, Y x> <= |x|^2 gives |Y x|^2 <= |x|^2, for a positive Y
+Schema positive_contracts (Y : Op) (y : IsPositive E Y) (h : (Forall (x : Vec) -> formValue E Y x <=_R sqnorm x)) (x : Vec) : sqnorm (Y x) <=_R sqnorm x :=
+  (through_one Reals (sqnorm (Y x)) (formValue E Y x) (sqnorm x)
+    (positive_square_small E Y y 1_R (fst (fzero_lt_one Reals)) (fn (x : Vec) => below_one_multiple Reals (formValue E Y x) (sqnorm x) (h x)) x)
+    (h x)) ;
+End ;
