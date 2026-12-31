@@ -37,7 +37,8 @@ open normed_signs K ;
 
 # The covariant derivative of the field Y along the map f, at the point p in the direction u (Definition 2.4.3): A u + G(f p)(L u, Y p),
 # where L is the derivative of f at p, A that of Y, and G are the Christoffel symbols of the chart of M.
-# Example: f(t) = (1, t) and Y(t) = (0, 1), the velocity of the unit circle in polar coordinates (Example 2.4.8): L u = (0, u), A = 0, and at u = 1 it is (-1, 0).
+# Example: f(t) = (1, t) and Y(t) = (0, 1), the velocity of the unit circle in polar coordinates (Example 2.4.8): L u = (0, u) and A = 0.
+# At u = 1 it is (-1, 0).
 # Counterexample: The derivative A u alone: it is 0 in this example in polar coordinates, but not 0 in Cartesian ones.
 abbrevTerm covariantAlong (H E : NormedSpace K) (G : ConnectionMap K E) (f L Y A : Fun K H E) (p u : Vec H) : Vec E :=
   A u +_E ((G (f p)) (L u)) (Y p) ;
@@ -48,13 +49,13 @@ Schema slope_of_map (H E : NormedSpace K) (g L : Fun K H E) (c : Path K H) (t : 
   slope_through K H E g c t L d b u h ;
 
 # The line r -> p + r u has the velocity u and starts at p.
-Schema line_velocity (H : NormedSpace K) (p u : Vec H) : HasSlopeAt K H (lineThrough K H p u) 0 u := line_derivative K H p u 0 ;
+Schema line_through_velocity (H : NormedSpace K) (p u : Vec H) : HasSlopeAt K H (lineThrough K H p u) 0 u := line_derivative K H p u 0 ;
 
 Schema line_slope_same (H E : NormedSpace K) (Y A : Fun K H E) (p u : Vec H) (d : IsDerivative K H E Y p A) (b : Bounded K H E A)
     : HasSlopeAt K E (fn (r : Scalar) => Y ((lineThrough K H p u) r)) 0 (A u) :=
   (slope_of_map K H E Y A (lineThrough K H p u) 0
     (transport (Vec H) (z. IsDerivative K H E Y z A) p ((lineThrough K H p u) 0) (eq_sym (Vec H) ((lineThrough K H p u) 0) p (line_start K H p u)) d)
-    b u (line_velocity K H p u)) ;
+    b u (line_through_velocity K H p u)) ;
 Schema covariant_same (H E : NormedSpace K) (G : ConnectionMap K E) (f L Y A Y' A' : Fun K H E) (p u : Vec H) (e : Y p =_E Y' p) (e' : A u =_E A' u)
     : covariantAlong K H E G f L Y A p u =_E covariantAlong K H E G f L Y' A' p u :=
   (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. x +_E ((G (f p)) (L u)) y) (A u) (A' u) (Y p) (Y' p) e' e) ;
