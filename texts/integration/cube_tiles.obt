@@ -26,25 +26,25 @@ Schema strips_join (f s : Scalar) (n : Nat) : f * st 1 s + f * st (fnat K n) (s 
   (eq_trans (calc f * (H s - H (s - 1)) + f * (H (s - 1) - H (s - 1 - fnat K n)) = f * (H s - H (s - 1 - fnat K n)) by algebra) (eq_map (z. f * (H s - H z)) (calc s - 1 - fnat K n = s - (fnat K n + 1) by algebra))) ;
 Schema no_strip (f s : Scalar) : 0 = f * st 0 s := (eq_sym (eq_trans (eq_map (z. f * (H s - H z)) (calc s - 0 = s by algebra)) (calc f * (H s - H s) = 0 by algebra))) ;
 Schema tiled_strip (m : Nat) (f : NumFun K (Vec F)) (e : (Forall (x : Vec F) -> f (Sh m x) = f x)) (o : (Forall (x : Vec F) -> c m (Sh m x) = c m x - 1)) (n : Nat) : (Forall (x : Vec F) -> (orbitSum K (Vec F) (Sh m) (fn (x : Vec F) => f x * st 1 (c m x)) n) x = f x * st (fnat K n) (c m x)) :=
-  (nat_rec (n. (Forall (x : Vec F) -> (orbitSum K (Vec F) (Sh m) (fn (x : Vec F) => f x * st 1 (c m x)) n) x = f x * st (fnat K n) (c m x))) (fn (x : Vec F) => (no_strip K F c ax H N (f x) (c m x)))
-    (n. i. (fn (x : Vec F) => (eq_trans (eq_map (z. f x * st 1 (c m x) + z) (eq_trans (i (Sh m x)) (eq_trans (eq_map (z. z * st (fnat K n) (c m (Sh m x))) (e x)) (eq_map (z. f x * st (fnat K n) z) (o x))))) (strips_join K F c ax H N (f x) (c m x) n)))) n) ;
+  (nat_rec (n. (Forall (x : Vec F) -> (orbitSum K (Vec F) (Sh m) (fn (x : Vec F) => f x * st 1 (c m x)) n) x = f x * st (fnat K n) (c m x))) (fn (x : Vec F) => (no_strip c ax N))
+    (n. i. (fn (x : Vec F) => (eq_trans (eq_map (z. f x * st 1 (c m x) + z) (eq_trans (i (Sh m x)) (eq_trans (eq_map (z. z * st (fnat K n) (c m (Sh m x))) (e x)) (eq_map (z. f x * st (fnat K n) z) (o x))))) (strips_join c ax N)))) n) ;
 Section (d : Nat) (dif : (Forall (i : Nat) (x y : Vec F) -> c i (x -_F y) = c i x - c i y)) (one : (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) d)) (t : Scalar) -> c i (ax i t) = t))
   (up : (Forall (i k : Nat) (t : Scalar) -> c (succ (nadd i k)) (ax i t) = 0)) (down : (Forall (i k : Nat) (t : Scalar) -> c i (ax (succ (nadd i k)) t) = 0)) ;
 Schema same_after_zero (i : Nat) (u x : Vec F) (z : c i u = 0) : c i (x -_F u) = c i x := (eq_trans (dif i x u) (eq_trans (eq_map (y. c i x - y) z) (calc c i x - 0 = c i x by algebra))) ;
 Schema side_not_moved (u : Vec F) (m : Nat) : (Forall (z : (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) -> c i u = 0)) (x : Vec F) -> (sw m) (x -_F u) = (sw m) x) :=
   (nat_rec (m. (Forall (z : (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) -> c i u = 0)) (x : Vec F) -> (sw m) (x -_F u) = (sw m) x))
-    (fn (z : (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) zero)) -> c i u = 0)) (x : Vec F) => refl 1)
+    (fn (z : (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) zero)) -> c i u = 0)) (x : Vec F) => refl)
     (m. o. (fn (z : (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) (succ m))) -> c i u = 0)) (x : Vec F) =>
       (eq_trans (eq_map (y. y * st (fnat K N) (c m (x -_F u))) ((o (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) => (z i (succ k) (eq_map (n. (succ n)) h)))) x))
-        (eq_map (y. (sw m) x * st (fnat K N) y) (same_after_zero K F c ax H N d dif one up down m u x (z m zero (refl (succ m)))))))) m) ;
+        (eq_map (y. (sw m) x * st (fnat K N) y) (same_after_zero H N dif one up down x (z m zero refl)))))) m) ;
 # The function f does not change under the shifts along the axes i < m.
 # Example: f(x) = c(m, x). Counterexample: m = 1 and f(x) = c(0, x).
 abbrevFm IsKeptBelow (m : Nat) (f : NumFun K (Vec F)) := (Forall (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) (x : Vec F) -> f (Sh i x) = f x) ;
 Schema strip_kept (m : Nat) (f : NumFun K (Vec F)) (e : IsKeptBelow K F c ax H N d dif one up down (succ m) f) : IsKeptBelow K F c ax H N d dif one up down m (fn (x : Vec F) => st 1 (c m x) * f x) :=
   (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) (x : Vec F) => (eq_trans (eq_map (y. st 1 (c m (Sh i x)) * y) (e i (succ k) (eq_map (n. (succ n)) h) x))
-    (eq_map (y. st 1 y * f x) (same_after_zero K F c ax H N d dif one up down m (ax i 1) x (transport Nat (n. c n (ax i 1) = 0) (succ (nadd i k)) m h (up i k 1)))))) ;
+    (eq_map (y. st 1 y * f x) (same_after_zero H N dif one up down x (transport (n. c n (ax i 1) = 0) h (up i k 1)))))) ;
 Schema product_kept (m : Nat) (f : NumFun K (Vec F)) (e : IsKeptBelow K F c ax H N d dif one up down (succ m) f) (x : Vec F) : (sw m) (Sh m x) * f (Sh m x) = (sw m) x * f x :=
-  (eq_trans (eq_map (y. (sw m) (Sh m x) * y) (e m zero (refl (succ m)) x)) (eq_map (y. y * f x) ((side_not_moved K F c ax H N d dif one up down (ax m 1) m) (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) => (transport Nat (n. c i (ax n 1) = 0) (succ (nadd i k)) m h (down i k 1))) x))) ;
+  (eq_trans (eq_map (y. (sw m) (Sh m x) * y) (e m zero refl x)) (eq_map (y. y * f x) ((side_not_moved H N dif one up down (ax m 1) m) (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) m)) => (transport (n. c i (ax n 1) = 0) h (down i k 1))) x))) ;
 # The sum over the cube of the function (unit cube for m coordinates) times f is (large cube for m coordinates) times f.
 # Example: m = 0: f = f. Counterexample: m = 1 and an f that is not kept, as f(x) = c(0, x).
 abbrevFm IsTiledFor (m : Nat) := (Forall (k : Nat) (h : (Id Nat (nadd m k) d)) (f : NumFun K (Vec F)) (e : IsKeptBelow K F c ax H N d dif one up down m f) (x : Vec F) -> (cubeSum K (Vec F) Sh m N (fn (x : Vec F) => (bw m) x * f x)) x = (sw m) x * f x) ;
@@ -52,13 +52,13 @@ Schema tiles_next (m : Nat) (o : IsTiledFor K F c ax H N d dif one up down m) : 
   (fn (k : Nat) (h : (Id Nat (nadd (succ m) k) d)) (f : NumFun K (Vec F)) (e : IsKeptBelow K F c ax H N d dif one up down (succ m) f) (x : Vec F) =>
     (eq_trans ((orbit_sum_same K (Vec F) (Sh m) (cubeSum K (Vec F) Sh m N (fn (x : Vec F) => (bw (succ m)) x * f x)) (fn (x : Vec F) => (sw m) x * f x * st 1 (c m x))
         (fn (x : Vec F) => (eq_trans ((cube_sum_same K (Vec F) Sh N (fn (x : Vec F) => (bw (succ m)) x * f x) (fn (x : Vec F) => (bw m) x * (st 1 (c m x) * f x)) (fn (x : Vec F) => (calc (bw m) x * st 1 (c m x) * f x = (bw m) x * (st 1 (c m x) * f x) by algebra)) m) x)
-          (eq_trans (o (succ k) (eq_trans (eq_sym (nadd_succ_left m k)) h) (fn (x : Vec F) => st 1 (c m x) * f x) (strip_kept K F c ax H N d dif one up down m f e) x) (calc (sw m) x * (st 1 (c m x) * f x) = (sw m) x * f x * st 1 (c m x) by algebra)))) N) x)
-      (eq_trans ((tiled_strip K F c ax H N m (fn (x : Vec F) => (sw m) x * f x) (fn (x : Vec F) => (product_kept K F c ax H N d dif one up down m f e x)) (fn (x : Vec F) => (eq_trans (dif m x (ax m 1)) (eq_map (z. c m x - z) (one m k (eq_trans (eq_sym (nadd_succ_left m k)) h) 1)))) N) x)
+          (eq_trans (o (succ k) (eq_trans (eq_sym (nadd_succ_left m k)) h) (fn (x : Vec F) => st 1 (c m x) * f x) (strip_kept e) x) (calc (sw m) x * (st 1 (c m x) * f x) = (sw m) x * f x * st 1 (c m x) by algebra)))) N) x)
+      (eq_trans ((tiled_strip K F c ax H N m (fn (x : Vec F) => (sw m) x * f x) (fn (x : Vec F) => (product_kept e)) (fn (x : Vec F) => (eq_trans (dif m x (ax m 1)) (eq_map (z. c m x - z) (one m k (eq_trans (eq_sym nadd_succ_left) h) 1)))) N) x)
         (calc (sw m) x * f x * st (fnat K N) (c m x) = (sw m) x * st (fnat K N) (c m x) * f x by algebra)))) ;
 Schema all_tiled (m : Nat) : IsTiledFor K F c ax H N d dif one up down m :=
-  (nat_rec (m. IsTiledFor K F c ax H N d dif one up down m) (fn (k : Nat) (h : (Id Nat (nadd zero k) d)) (f : NumFun K (Vec F)) (e : IsKeptBelow K F c ax H N d dif one up down zero f) (x : Vec F) => refl (1 * f x)) (m. o. (tiles_next K F c ax H N d dif one up down m o)) m) ;
+  (nat_rec (m. IsTiledFor K F c ax H N d dif one up down m) (fn (k : Nat) (h : (Id Nat (nadd zero k) d)) (f : NumFun K (Vec F)) (e : IsKeptBelow K F c ax H N d dif one up down zero f) (x : Vec F) => refl) (m. o. (tiles_next o)) m) ;
 Schema cube_of_tiles (x : Vec F) : (cubeSum K (Vec F) Sh d N (bw d)) x = (sw d) x :=
   (eq_trans ((cube_sum_same K (Vec F) Sh N (bw d) (fn (x : Vec F) => (bw d) x * 1) (fn (x : Vec F) => (calc (bw d) x = (bw d) x * 1 by algebra)) d) x)
-    (eq_trans ((all_tiled K F c ax H N d dif one up down d) zero (refl d) (fn (x : Vec F) => 1) (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) d)) (x : Vec F) => refl 1) x) (calc (sw d) x * 1 = (sw d) x by algebra))) ;
+    (eq_trans ((all_tiled H N dif one up down d) zero refl (fn (x : Vec F) => 1) (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) d)) (x : Vec F) => refl) x) (calc (sw d) x * 1 = (sw d) x by algebra))) ;
 End ;
 End ;
