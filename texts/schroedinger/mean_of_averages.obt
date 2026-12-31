@@ -22,7 +22,7 @@ Schema gap_of_gaps (a p m h k u v : Scalar) (e : m = p - a) (i : |p - h| <= u) (
     (fle_trans fabs_triangle (fle_add_both i (transport (z. z <= v) (eq_sym (fabs_neg (m - k))) j)))) ;
 Schema two_steps_near (a b h u v : Scalar) (i : |a - b| <= u) (j : |b - h| <= v) : |a - h| <= u + v :=
   (transport (z. |z| <= u + v) (calc (a - b) + (b - h) = a - h by algebra) (fle_trans (fabs_triangle (a - b) (b - h)) (fle_add_both i j))) ;
-Schema share_of_sum (D c d e : Scalar) (d0 : 0 <= d) (D0 : 0 <= D) (c0 : 0 <= c) (l : (D + c) * d <= e) : Both (D * d <= e) (c * d <= e) :=
+Schema shares_of_total (D c d e : Scalar) (d0 : 0 <= d) (D0 : 0 <= D) (c0 : 0 <= c) (l : (D + c) * d <= e) : Both (D * d <= e) (c * d <= e) :=
   (both (fle_trans (fmul_le_right d0 (fle_add_nonneg c0)) l) (fle_trans (fmul_le_right d0 (transport (z. c <= z) (calc c + D = D + c by algebra) (fle_add_nonneg c D0))) l)) ;
 End ;
 
@@ -82,7 +82,7 @@ Schema average_near_function (e : Scalar) (e0 : 0 < e) : (Exists (h : NumFun K O
     obtain (d : Scalar) where d0 : 0 < d and dl : (D + |c|) * d <= half * e by short_enough (fadd_nonneg D0 (fabs_nonneg c)) h0
     obtain (v : NumFun K (Vec F)) where b : IsBump K F v and m : MeanNear K (Vec F) Bump J w v d by simple_mean_near em complete S j d0
     obtain (d' : Scalar) where n : IntegralIs K (Vec F) Bump J (fn (g : Vec F) => |w g - v g|) d' and dd : d' <= d by m
-    have both' : Both (D * d <= half * e) (|c| * d <= half * e) by share_of_sum (fst d0) D0 fabs_nonneg dl
+    have both' : Both (D * d <= half * e) (|c| * d <= half * e) by shares_of_total (fst d0) D0 fabs_nonneg dl
     obtain (h : NumFun K Om) where ih : IntegralIs K Om LO E h (J v * c) and nh : (Forall (x : Om) (a : Scalar) (i : IntegralIs K (Vec F) Bump J (fn (g : Vec F) => v g * H g x) a) -> |a - h x| <= half * e) by mean_of_signed_bump em complete S SO mean cj un uj hb mH cov steady b h0
     show (Exists (h : NumFun K Om) * IsNearFunction K Om LO E A (T * c) e h) with h
       by (both (exists_intro (J v * c) (both ih (fle_trans (total_moves_less em complete S SO mean cj un uj hb mH cov steady ce ch uo i1 D0 j av b n)
