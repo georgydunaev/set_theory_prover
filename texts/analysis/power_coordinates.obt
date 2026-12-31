@@ -28,9 +28,9 @@ Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 # The coordinates of the pairs (x, s), from the coordinates co of x: s is the coordinate 0.
 # Example: the coordinate 0 of (x, 5) is 5.
-abbrevTerm lastCoordinate (co : (Pi (i : Nat) (x : Vec E) -> Scalar)) (i : Nat) (x : (PairOf K E (fieldNormed K))) : Scalar := (nat_rec (i. Scalar) (snd x) (i. z. (co i (fst x))) i) ;
+abbrevTerm appendedCoordinate (co : (Pi (i : Nat) (x : Vec E) -> Scalar)) (i : Nat) (x : (PairOf K E (fieldNormed K))) : Scalar := (nat_rec (i. Scalar) (snd x) (i. z. (co i (fst x))) i) ;
 # Example: the axis 0 has the vectors (0, t).
-abbrevTerm lastAxis (ax : (Pi (i : Nat) (t : Scalar) -> Vec E)) (i : Nat) (t : Scalar) : (PairOf K E (fieldNormed K)) :=
+abbrevTerm appendedAxis (ax : (Pi (i : Nat) (t : Scalar) -> Vec E)) (i : Nat) (t : Scalar) : (PairOf K E (fieldNormed K)) :=
   (nat_rec (i. (PairOf K E (fieldNormed K))) (vpair K E (fieldNormed K) 0_E t) (i. z. (vpair K E (fieldNormed K) (ax i t) 0)) i) ;
 End ;
 
@@ -53,8 +53,8 @@ abbrevFm AxesGenerate := (Forall (Q : (Pi (x : Vec E) -> prop)) (z : Q 0_E) (s :
 abbrevFm HasCoordinates := (Both (Both (DifferenceLaw K E r co ax) (IsWithinNorm K E r co ax)) (Both (Both (OnAxis K E r co ax) (OffAxes K E r co ax)) (Both (IsInside K E r co ax) (AxesGenerate K E r co ax)))) ;
 let N := (normedProduct K E (fieldNormed K)) ;
 let pr := (fn (x : Vec E) (s : Scalar) => vpair K E (fieldNormed K) x s) ;
-let c1 := (fn (i : Nat) (x : (PairOf K E (fieldNormed K))) => lastCoordinate K E co i x) ;
-let a1 := (fn (i : Nat) (t : Scalar) => lastAxis K E ax i t) ;
+let c1 := (fn (i : Nat) (x : (PairOf K E (fieldNormed K))) => appendedCoordinate K E co i x) ;
+let a1 := (fn (i : Nat) (t : Scalar) => appendedAxis K E ax i t) ;
 Section (h : HasCoordinates K E r co ax) ;
 Schema first_case_of_difference (x y : PairOf K E (fieldNormed K)) : c1 zero (nsub K N x y) = c1 zero x - c1 zero y := (second_of_difference K E (fieldNormed K) x y) ;
 Schema later_case_of_difference (i : Nat) (x y : PairOf K E (fieldNormed K)) : c1 (succ i) (nsub K N x y) = c1 (succ i) x - c1 (succ i) y :=
@@ -78,20 +78,20 @@ Schema next_inside : IsInside K N (succ r) c1 a1 :=
       (fle_add_both ((snd b) (fst x) (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) r)) => (a (succ i) k (eq_map (n. (succ n)) (eq_trans (nadd_succ_left i k) h)))))
         (fle_trans (a zero r (eq_map (n. (succ n)) (nadd_zero_left r))) (fle_abs K R))))))) ((fst (snd (snd h))) R))) ;
 Section (Q : (Pi (x : (PairOf K E (fieldNormed K))) -> prop)) (z : Q (vpair K E (fieldNormed K) 0_E 0)) (s : (Forall (x y : (PairOf K E (fieldNormed K))) (a : Q x) (b : Q y) -> Q (sumAdd (vecs E) (additive (ring K)) x y)))
-  (l : (Forall (i k : Nat) (e : (Id Nat (succ (nadd i k)) (succ r))) (t : Scalar) -> Q (lastAxis K E ax i t))) ;
-Schema generated_first (y : Vec E) : Q (vpair K E (fieldNormed K) y 0) :=
+  (l : (Forall (i k : Nat) (e : (Id Nat (succ (nadd i k)) (succ r))) (t : Scalar) -> Q (appendedAxis K E ax i t))) ;
+Schema axes_give_first (y : Vec E) : Q (vpair K E (fieldNormed K) y 0) :=
   ((snd (snd (snd h))) (fn (y : Vec E) => Q (vpair K E (fieldNormed K) y 0)) z
     (fn (y y1 : Vec E) (a : Q (vpair K E (fieldNormed K) y 0)) (b : Q (vpair K E (fieldNormed K) y1 0)) => (transport (PairOf K E (fieldNormed K)) (y. Q y) (sumAdd (vecs E) (additive (ring K)) (vpair K E (fieldNormed K) y 0) (vpair K E (fieldNormed K) y1 0)) (vpair K E (fieldNormed K) (y +_E y1) 0)
       (first_parts_sum K E (fieldNormed K) y y1) (s (vpair K E (fieldNormed K) y 0) (vpair K E (fieldNormed K) y1 0) a b)))
     (fn (i k : Nat) (e : (Id Nat (succ (nadd i k)) r)) (t : Scalar) => (l (succ i) k (eq_map (n. (succ n)) (eq_trans (nadd_succ_left i k) e)) t)) y) ;
-Schema generated_second (t : Scalar) : Q (vpair K E (fieldNormed K) 0_E t) := (l zero r (eq_map (n. (succ n)) (nadd_zero_left r)) t) ;
-Schema generated_pair (x : (PairOf K E (fieldNormed K))) : Q x :=
+Schema axes_give_second (t : Scalar) : Q (vpair K E (fieldNormed K) 0_E t) := (l zero r (eq_map (n. (succ n)) (nadd_zero_left r)) t) ;
+Schema axes_give_pair (x : (PairOf K E (fieldNormed K))) : Q x :=
   (transport (PairOf K E (fieldNormed K)) (y. Q y) (sumAdd (vecs E) (additive (ring K)) (vpair K E (fieldNormed K) (fst x) 0) (vpair K E (fieldNormed K) 0_E (snd x))) x (pair_from_parts K E (fieldNormed K) x)
-    (s (vpair K E (fieldNormed K) (fst x) 0) (vpair K E (fieldNormed K) 0_E (snd x)) (generated_first K E r co ax h Q z s l (fst x)) (generated_second K E r co ax h Q z s l (snd x)))) ;
+    (s (vpair K E (fieldNormed K) (fst x) 0) (vpair K E (fieldNormed K) 0_E (snd x)) (axes_give_first K E r co ax h Q z s l (fst x)) (axes_give_second K E r co ax h Q z s l (snd x)))) ;
 End ;
 Schema next_generate : AxesGenerate K N (succ r) c1 a1 :=
   (fn (Q : (Pi (x : Vec N) -> prop)) (z : Q (gzero (vecs N))) (s : (Forall (x y : Vec N) (a : Q x) (b : Q y) -> Q (gadd (vecs N) x y))) (l : (Forall (i k : Nat) (e : (Id Nat (succ (nadd i k)) (succ r))) (t : Scalar) -> Q (a1 i t))) (x : Vec N) =>
-    (generated_pair K E r co ax h Q z s l x)) ;
+    (axes_give_pair K E r co ax h Q z s l x)) ;
 Schema next_has_coordinates : HasCoordinates K N (succ r) c1 a1 :=
   (both (both (next_difference K E r co ax h) (next_within K E r co ax h)) (both (both (next_on_axis K E r co ax h) (next_off_axes K E r co ax h)) (both (next_inside K E r co ax h) (next_generate K E r co ax h)))) ;
 Schema coordinate_continuous (i : Nat) : IsContinuousMap K E (fieldNormed K) (co i) :=
@@ -114,11 +114,11 @@ Schema point_has_coordinates : HasCoordinates K O zero c0 a0 :=
 # See the head of the file.
 # Example: r = 2, i = 0 and x = (3, 5): 5.
 abbrevTerm powerCoordinate (r : Nat) : (Pi (i : Nat) (x : Vec (normedPower K r)) -> Scalar) :=
-  (nat_rec (r. (Pi (i : Nat) (x : Vec (normedPower K r)) -> Scalar)) c0 (r. co. (fn (i : Nat) (x : (PairOf K (normedPower K r) (fieldNormed K))) => lastCoordinate K (normedPower K r) co i x)) r) ;
+  (nat_rec (r. (Pi (i : Nat) (x : Vec (normedPower K r)) -> Scalar)) c0 (r. co. (fn (i : Nat) (x : (PairOf K (normedPower K r) (fieldNormed K))) => appendedCoordinate K (normedPower K r) co i x)) r) ;
 # See the head of the file.
 # Example: r = 2, i = 0 and t = 5: (0, 5).
 abbrevTerm powerAxis (r : Nat) : (Pi (i : Nat) (t : Scalar) -> Vec (normedPower K r)) :=
-  (nat_rec (r. (Pi (i : Nat) (t : Scalar) -> Vec (normedPower K r))) a0 (r. ax. (fn (i : Nat) (t : Scalar) => lastAxis K (normedPower K r) ax i t)) r) ;
+  (nat_rec (r. (Pi (i : Nat) (t : Scalar) -> Vec (normedPower K r))) a0 (r. ax. (fn (i : Nat) (t : Scalar) => appendedAxis K (normedPower K r) ax i t)) r) ;
 Schema power_has_coordinates (r : Nat) : HasCoordinates K (normedPower K r) r (powerCoordinate K r) (powerAxis K r) :=
   (nat_rec (r. HasCoordinates K (normedPower K r) r (powerCoordinate K r) (powerAxis K r)) (point_has_coordinates K) (r. h. (next_has_coordinates K (normedPower K r) r (powerCoordinate K r) (powerAxis K r) h)) r) ;
 End ;

@@ -16,6 +16,19 @@ use "measurable_products.obt" ;
 use "../common/natural_successor.obt" ;
 use "../common/nat_addition.obt" ;
 
+Section (K : OrderedField) (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) ;
+open normed_signs K ;
+# See the head of the file.
+# Example: t = 1 and s = 1/2: 1.
+abbrevTerm strip (t s : Scalar) : Scalar := (H s - H (s - t)) ;
+End ;
+Section (K : OrderedField) (F : NormedSpace K) (c : (Pi (i : Nat) (x : (el (vecs F))) -> (rel (ring K)))) (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) ;
+open normed_signs K ;
+# See the head of the file.
+# Example: m = 2: the function 1 for 0 <= c(0, x) < 1 and 0 <= c(1, x) < 1, and 0 elsewhere.
+abbrevTerm boxWeight (m : Nat) : NumFun K (Vec F) := (nat_rec (m. NumFun K (Vec F)) (fn (x : Vec F) => 1) (m. w. (fn (x : Vec F) => w x * strip K H 1 (c m x))) m) ;
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
   (cj : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (uj : UniqueChoice (el (vecs F)) (rel (ring K)))
   (d : Nat) (c : (Pi (i : Nat) (x : (el (vecs F))) -> (rel (ring K)))) (ax : (Pi (i : Nat) (t : (rel (ring K))) -> (el (vecs F)))) (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (iH : IsIndicator K (rel (ring K)) (fn (s : (rel (ring K))) => (fle K (rzero (ring K)) s)) H) ;
@@ -29,10 +42,7 @@ Schema step_at (s : Scalar) (l : 0 <= s) : H s = 1 := ((fst (iH s)) l) ;
 Schema step_before (s : Scalar) (l : s < 0) : H s = 0 := ((snd (iH s)) (fn (a : 0 <= s) => (flt_not_le K s 0 l a))) ;
 Schema step_between (s : Scalar) : Both (0 <= H s) (H s <= 1) :=
   (or_elim (a. (transport (z. Both (0 <= z) (z <= 1)) (eq_sym (step_at em K complete F J S cj un uj d c ax H iH dif cont one up down s a)) (both (fst (fzero_lt_one K)) (fle_refl 1)))) (a. (transport (z. Both (0 <= z) (z <= 1)) (eq_sym (step_before em K complete F J S cj un uj d c ax H iH dif cont one up down s a)) (both (fle_refl 0) (fst (fzero_lt_one K))))) (fle_or_lt K 0 s)) ;
-# See the head of the file.
-# Example: t = 1 and s = 1/2: 1.
-abbrevTerm strip (t s : Scalar) : Scalar := (H s - H (s - t)) ;
-let st := (fn (t s : Scalar) => strip em K complete F J S cj un uj d c ax H iH dif cont one up down t s) ;
+let st := (fn (t s : Scalar) => strip K H t s) ;
 Schema strip_bounded (t s : Scalar) : |st t s| <= 1 :=
   (fabs_le K (st t s) 1 (fsub_le_of_le_add K (H s) (H (s - t)) 1 (fle_trans (snd (step_between em K complete F J S cj un uj d c ax H iH dif cont one up down s)) (calc 1 <= 1 + H (s - t) by fle_add_nonneg (fst (step_between em K complete F J S cj un uj d c ax H iH dif cont one up down (s - t))) = H (s - t) + 1 by algebra)))
     (fle_eq (calc H (s - t) - H s = -(H s - H (s - t)) by algebra) (refl 1) (fsub_le_of_le_add K (H (s - t)) (H s) 1 (fle_trans (snd (step_between em K complete F J S cj un uj d c ax H iH dif cont one up down (s - t))) (calc 1 <= 1 + H s by fle_add_nonneg (fst (step_between em K complete F J S cj un uj d c ax H iH dif cont one up down s)) = H s + 1 by algebra))))) ;
@@ -60,10 +70,7 @@ Schema step_measurable (i : Nat) (t : Scalar) : Meas (fn (x : Vec F) => H (c i x
 Schema strip_measurable (i : Nat) (t : Scalar) : Meas (fn (x : Vec F) => st t (c i x)) :=
   (measurable_difference em K complete (Vec F) Bump J S cj un uj (fn (x : Vec F) => H (c i x)) (measurable_same em K complete (Vec F) Bump J S (fn (x : Vec F) => H (c i x - 0)) (step_measurable em K complete F J S cj un uj d c ax H iH dif cont one up down i 0) (fn (x : Vec F) => H (c i x)) (fn (x : Vec F) => (eq_map (z. H z) (calc c i x - 0 = c i x by algebra))))
     (fn (x : Vec F) => H (c i x - t)) (step_measurable em K complete F J S cj un uj d c ax H iH dif cont one up down i t)) ;
-# See the head of the file.
-# Example: m = 2: the function 1 for 0 <= c(0, x) < 1 and 0 <= c(1, x) < 1, and 0 elsewhere.
-abbrevTerm boxWeight (m : Nat) : NumFun K (Vec F) := (nat_rec (m. NumFun K (Vec F)) (fn (x : Vec F) => 1) (m. w. (fn (x : Vec F) => w x * st 1 (c m x))) m) ;
-let bw := (fn (m : Nat) => boxWeight em K complete F J S cj un uj d c ax H iH dif cont one up down m) ;
+let bw := (fn (m : Nat) => boxWeight K F c H m) ;
 Schema product_measurable_here (f g : NumFun K (Vec F)) (a : Meas f) (b : Meas g) : Meas (fn (x : Vec F) => f x * g x) := (measurable_product em K complete (Vec F) Bump J S cj un uj (bump_products K F) f a g b) ;
 Schema product_below_one (s t : Scalar) (a : |s| <= 1) (b : |t| <= 1) : |s * t| <= 1 := (fle_trans (product_abs_below K s t 1 1 a b) (fle_of_eq (calc 1 * 1 = 1 by algebra))) ;
 Schema box_measurable (m : Nat) : Meas (bw m) :=
