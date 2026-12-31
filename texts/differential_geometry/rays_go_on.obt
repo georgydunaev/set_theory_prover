@@ -107,5 +107,91 @@ Schema read_near (a : I) (q : M) (y : Vec E) (h : (AtPlace K M E I (i. c i) a q 
         (short_chain_below em irr K M E I (i. c i) g atl gm complete cl sep a y D R0 r dn rR (fst Dp) inside hE (fn (L : Scalar) => (ChainLength K M (ManifoldPiece K M E I (i. c i) g) q m L)) (|y -_E y|_E) x (fst di)
           (little_distance em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM D x r Dp (snd di) y) 1 (fzero_lt_one K)))) h'))
   qed ;
+Schema goes_on_in_chart (f : (Pi (t : Scalar) -> M)) (t : Scalar) (a : I) (X V : Path K E) (d : Scalar) (r : (RayNear K M E I (i. c i) g G a f t X V d)) (e : Scalar) (Y U : Path K E) (al be : Scalar)
+  (e0 : 0 < e) (p : Both (Both (Both (al < 0) (e < be)) (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) Y U al be)) (Both (Y 0 =_E (X 0)) (U 0 =_E (V 0)))) : (Exists (f' : (Pi (t : Scalar) -> M)) (a1 b1 : Scalar) * Both (Both (a1 < t) (t + e < b1)) (Both (IsRayOn K M E I (i. c i) g G f' a1 b1) (AgreeNear K M f f' t))) :=
+  proof
+    have a0 : al < 0 by fst (fst (fst p))
+    have b0 : 0 < be by flt_le_trans K 0 e be e0 (fst (snd (fst (fst p))))
+    have unit : ((g a (Y 0)) (U 0)) (U 0) = 1 by
+      (transport (Vec E) (v. ((g a (Y 0)) v) v = 1) (V 0) (U 0) (eq_sym (Vec E) (U 0) (V 0) (snd (snd p)))
+        (transport (Vec E) (x. ((g a x) (V 0)) (V 0) = 1) (X 0) (Y 0) (eq_sym (Vec E) (Y 0) (X 0) (fst (snd p))) (fst (snd r))))
+    obtain (f' : (Pi (t : Scalar) -> M)) where w : (Forall (v : Scalar) (i : t + al < v) (j : v < t + be) -> (AtPlace K M E I (i. c i) a (f' v) (Y (v - t)))) by
+      (points_of_geodesic em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM a Y U al be a0 b0 (snd (fst p)) t)
+    have on : (IsRayOn K M E I (i. c i) g G f' (t + al) (t + be)) by (points_make_ray em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM a Y U al be a0 b0 (snd (fst p)) t unit f' w)
+    have i : t + al < t by flt_eq K (t + al) (t + al) (t + 0) t (refl (t + al)) (zero_plus K t) (flt_add_left K al 0 t a0)
+    have j : t < t + be by flt_eq K (t + 0) t (t + be) (t + be) (zero_plus K t) (refl (t + be)) (flt_add_left K 0 be t b0)
+    let Y' := (laterBy K E Y (t - t))
+    let U' := (laterBy K E U (t - t))
+    obtain (q : Scalar) where rq : (RayNear K M E I (i. c i) g G a f' t Y' U' q) by (points_near_time em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM a Y U al be a0 b0 (snd (fst p)) t unit f' w t i j)
+    have z : 0 = t - t + 0 by algebra
+    obtain (m : Scalar) where m0 : 0 < m and m1 : m <= d and m2 : m <= q by smaller_above K d q 0 (fst (fst r)) (fst (fst rq))
+    have agree : (AgreeNear K M f f' t) by
+      (same_state_agrees em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover f f' t a X V Y' U' m
+        (ray_for_less K M E I (i. c i) g G a f f t X V d m r m0 m1 (fn (v : Scalar) (l : |v - t| < m) => refl (f v)))
+        (ray_for_less K M E I (i. c i) g G a f' f' t Y' U' q m rq m0 m2 (fn (v : Scalar) (l : |v - t| < m) => refl (f' v))) 0 (zero_within K m m0)
+        (eq_trans (Vec E) (X 0) (Y 0) (Y' 0) (eq_sym (Vec E) (Y 0) (X 0) (fst (snd p))) (eq_map Scalar (Vec E) (s. Y s) 0 (t - t + 0) z))
+        (eq_trans (Vec E) (V 0) (U 0) (U' 0) (eq_sym (Vec E) (U 0) (V 0) (snd (snd p))) (eq_map Scalar (Vec E) (s. U s) 0 (t - t + 0) z)))
+    show (Exists (f' : (Pi (t : Scalar) -> M)) (a1 b1 : Scalar) * Both (Both (a1 < t) (t + e < b1)) (Both (IsRayOn K M E I (i. c i) g G f' a1 b1) (AgreeNear K M f f' t))) by
+      (exists_intro (f'. (Exists (a1 : Scalar) (b1 : Scalar) * Both (Both (a1 < t) (t + e < b1)) (Both (IsRayOn K M E I (i. c i) g G f' a1 b1) (AgreeNear K M f f' t)))) f'
+   (exists_intro (a1. (Exists (b1 : Scalar) * Both (Both (a1 < t) (t + e < b1)) (Both (IsRayOn K M E I (i. c i) g G f' a1 b1) (AgreeNear K M f f' t)))) (t + al)
+   (exists_intro (b1. Both (Both ((t + al) < t) (t + e < b1)) (Both (IsRayOn K M E I (i. c i) g G f' (t + al) b1) (AgreeNear K M f f' t))) (t + be) (both (Both (t + al < t) (t + e < t + be)) (Both (IsRayOn K M E I (i. c i) g G f' (t + al) (t + be)) (AgreeNear K M f f' t)) (both (t + al < t) (t + e < t + be) i (flt_add_left K e be t (snd (fst (fst p))))) (both (IsRayOn K M E I (i. c i) g G f' (t + al) (t + be)) (AgreeNear K M f f' t) on agree)))))
+  qed ;
+Schema goes_on_near (a : I) (q : M) (y : Vec E) (h : (AtPlace K M E I (i. c i) a q y)) (w : (codomainOf (c a)) y) :
+  (Exists (r e : Scalar) * Both (Both (0 < r) (0 < e)) (GoesOnNear K M E I (i. c i) g G q r e)) :=
+  proof
+    obtain (C : Scalar) where b_0 by (low a y w)
+    obtain (R0 : Scalar) where b by b_0
+    have Rp : 0 < R0 by snd (fst b)
+    let D := ((C + 1) * 1)
+    have dn : DominatesNorm K E (codomainOf (c a)) (g a) y (C + 1) R0 by dominates_from_bound K E (codomainOf (c a)) (g a) y C (fst (fst b)) R0 (snd b)
+    have D0 : 0 <= D by fmul_nonneg K (C + 1) 1 (fst (fsuccessor_pos K C (fst (fst b)))) (fst (fzero_lt_one K))
+    obtain (d1 : Scalar) where la1 by (long_around em K E complete hE B uc (codomainOf (c a)) ((fst atl) a) (G a) (k a) y w D D0)
+    obtain (e : Scalar) where d10 : Both (0 < d1) (0 < e) and long : (LongAround K E (codomainOf (c a)) (G a) y D d1 e) by la1
+    obtain (d : Scalar) where d0 : 0 < d and dd : d <= d1 and dR : d <= R0 by smaller_above K d1 R0 0 (fst d10) Rp
+    obtain (r : Scalar) where r0 : 0 < r and near : (ReadNear K M E I (i. c i) g a q y r d) by (read_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM a q y h w d d0)
+    have all : (GoesOnNear K M E I (i. c i) g G q r e) by
+      (fn (f : (Pi (t : Scalar) -> M)) (t : Scalar) (ra : (RayAt K M E I (i. c i) g G f t)) (n : (IsWithin K M (ManifoldPiece K M E I (i. c i) g) q (f t) r)) => (exists_elim (z. zz. (exists_elim (X. x1. (exists_elim (V. x2. (exists_elim (s. x.
+        ((fn (e1 : X 0 =_E z) => ((fn (n0 : |X 0 -_E y|_E < d) => (exists_elim (Y. y1. (exists_elim (U. y2. (exists_elim (al. y3. (exists_elim (be. p.
+              (goes_on_in_chart em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM f t a X V s x e Y U al be (snd d10) p)) y3)) y2)) y1))
+            (long (X 0) (V 0) (flt_le_trans K (|X 0 -_E y|_E) d d1 n0 dd) (dn (X 0) (flt_le_trans K (|X 0 -_E y|_E) d R0 n0 dR) (V 0) 1 (fst (fzero_lt_one K))
+              (eq_trans Scalar (1 * 1) 1 (((g a (X 0)) (V 0)) (V 0)) (calc 1 * 1 = 1 by algebra) (eq_sym Scalar (((g a (X 0)) (V 0)) (V 0)) 1 (fst (snd x))))))))
+          (transport (Vec E) (v. |v -_E y|_E < d) z (X 0) (eq_sym (Vec E) (X 0) z e1) (snd zz))))
+        (one_place irr K M E I (i. c i) g a (f t) (X 0) z (transport Scalar (v. (AtPlace K M E I (i. c i) a (f v) (X 0))) (t + 0) t (zero_plus K t)
+          ((snd (snd x)) 0 (zero_within K s (fst (fst x))))) (fst zz)))) x2)) x1))
+        (ray_at_in_chart em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep f a t ra z (fst zz)))) (near (f t) n)))
+    show (Exists (r e : Scalar) * Both (Both (0 < r) (0 < e)) (GoesOnNear K M E I (i. c i) g G q r e)) by
+      (exists_intro (r. (Exists (e : Scalar) * Both (Both (0 < r) (0 < e)) (GoesOnNear K M E I (i. c i) g G q r e))) r
+   (exists_intro (e. Both (Both (0 < r) (0 < e)) (GoesOnNear K M E I (i. c i) g G q r e)) e (both (Both (0 < r) (0 < e)) (GoesOnNear K M E I (i. c i) g G q r e) (both (0 < r) (0 < e) r0 (snd d10)) all)))
+  qed ;
+
+# ---- a ray before the time b has a limit for t to b, and goes on ----
+Schema ray_joined_at_speed (f : (Pi (t : Scalar) -> M)) (a' b : Scalar) (a0 : a' < 0) (on : (IsRayOn K M E I (i. c i) g G f a' b)) : JoinedAtSpeed K M (ManifoldPiece K M E I (i. c i) g) f 1 b :=
+  (fn (s t : Scalar) (s0 : 0 < s) (st : s <= t) (tb : t < b) => (chain_same K M (ManifoldPiece K M E I (i. c i) g) (f s) (f t) (t - s) (1 * (t - s)) (calc t - s = 1 * (t - s) by algebra)
+    (chain_on_part em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low f a' b on s t (flt_le_trans K a' 0 s a0 (fst s0)) st tb))) ;
+Schema ray_has_limit (cs : (IsCompleteSpace K M (ManifoldPiece K M E I (i. c i) g) (fn (x : M) => Id M x x))) (f : (Pi (t : Scalar) -> M)) (a' b : Scalar) (a0 : a' < 0) (b0 : 0 < b) (on : (IsRayOn K M E I (i. c i) g G f a' b)) :
+  (Exists (q : M) * TendsIn K M (ManifoldPiece K M E I (i. c i) g) (fn (n : Nat) => f (timeNear K b n)) q) :=
+  (exists_elim (q. h. (exists_intro (q. TendsIn K M (ManifoldPiece K M E I (i. c i) g) (fn (n : Nat) => f (timeNear K b n)) q) q (snd h)))
+    (cs (fn (n : Nat) => f (timeNear K b n)) (fn (n : Nat) => refl (f (timeNear K b n)))
+      (times_cauchy em K complete M (ManifoldPiece K M E I (i. c i) g) (manifold_pieces_fair em K M E I (i. c i) g complete gm) f 1 b (fst (fzero_lt_one K)) b0 (ray_joined_at_speed em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM f a' b a0 on)))) ;
+Schema ray_goes_on (cs : (IsCompleteSpace K M (ManifoldPiece K M E I (i. c i) g) (fn (x : M) => Id M x x))) (f : (Pi (t : Scalar) -> M)) (a' b : Scalar) (a0 : a' < 0) (b0 : 0 < b) (on : (IsRayOn K M E I (i. c i) g G f a' b)) : (Exists (d' : Scalar) (h : (Pi (t : Scalar) -> M)) * Both (Both (b < d') (IsRayOn K M E I (i. c i) g G h a' d')) (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v))) :=
+  proof
+    obtain (q : M) where lim by (ray_has_limit em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM cs f a' b a0 b0 on)
+    obtain (a : I) where dq by (cover q)
+    let y := (placeIn K M E I (i. c i) a q dq)
+    obtain (r : Scalar) where re by (goes_on_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM a q y (exists_intro (k. (placeIn K M E I (i. c i) a q k) =_E y) dq (refl y)) (snd ((mapOf (c a)) (part M (domainOf (c a)) q dq))))
+    obtain (e : Scalar) where re0 : Both (0 < r) (0 < e) and go : (GoesOnNear K M E I (i. c i) g G q r e) by re
+    obtain (t : Scalar) where tt : Both (0 < t) (t < b) and te : b < t + e and wi : (IsWithin K M (ManifoldPiece K M E I (i. c i) g) q (f t) r) by
+      (late_and_near em K complete M (ManifoldPiece K M E I (i. c i) g) (manifold_pieces_fair em K M E I (i. c i) g complete gm) f b b0 q lim r (fst re0) e (snd re0))
+    have ta : a' < t by flt_le_trans K a' 0 t a0 (fst (fst tt))
+    obtain (f' : (Pi (t : Scalar) -> M)) where p_0 by (go f t (on t ta (snd tt)) wi)
+    obtain (a1 : Scalar) where p_1 by p_0
+    obtain (b1 : Scalar) where p by p_1
+    have b2 : b < b1 by flt_le_trans K b (t + e) b1 te (fst (snd (fst p)))
+    obtain (h : (Pi (t : Scalar) -> M)) where h1 : (IsRayOn K M E I (i. c i) g G h a' b1) and h2 : (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v)) by
+      (rays_joined em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover ucM f f' a' b a1 b1 on (fst (snd p)) t ta (snd tt) (fst (fst p)) b2 (snd (snd p)))
+    show (Exists (d' : Scalar) (h : (Pi (t : Scalar) -> M)) * Both (Both (b < d') (IsRayOn K M E I (i. c i) g G h a' d')) (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v))) by
+      (exists_intro (d'. (Exists (h : (Pi (t : Scalar) -> M)) * Both (Both (b < d') (IsRayOn K M E I (i. c i) g G h a' d')) (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v)))) b1
+   (exists_intro (h. Both (Both (b < b1) (IsRayOn K M E I (i. c i) g G h a' b1)) (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v))) h (both (Both (b < b1) (IsRayOn K M E I (i. c i) g G h a' b1)) (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v)) (both (b < b1) (IsRayOn K M E I (i. c i) g G h a' b1) b2 h1) h2)))
+  qed ;
 
 End ;
