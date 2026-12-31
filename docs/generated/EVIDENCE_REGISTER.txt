@@ -897,7 +897,7 @@ MP  [core]
   Tests:   slices aa, aj, h, k, v
   Library: class_equality.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML
 Ident  [core]
-  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
+  Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.ident
@@ -924,7 +924,7 @@ ConjL  [core]
   Tests:   slices ao
   Library: none
 ConjR  [core]
-  Spec:    Structural and propositional sequent rules
+  Spec:    Structural and propositional sequent rules; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.andR (two members only)
@@ -942,7 +942,7 @@ DisjR  [core]
   Tests:   slices ao
   Library: eq_subst.ML, seq_kit_base.ML
 DisjL  [core]
-  Spec:    Structural and propositional sequent rules
+  Spec:    Structural and propositional sequent rules; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.orL (two members only)
