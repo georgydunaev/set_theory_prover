@@ -3,8 +3,10 @@
 #
 #   HasSlopeAtZero f c   f(x) = f(0) + x c + o(x)
 #   IsTangentTo g f      g(x) = f(x) + o(x)
+#   IsUniformTangent P a b   a(x, u) = b(x, u) + o(x), for all u with P(u) at once
 # Proved:
-# - tangent_has_slope: if f(x) = c(0) + c(1) x + c(2) x^2 + ... for |x| <= 1 in the sense of IsExpansion (limit_of_power_series.obt) and g is tangent to f, then g has the slope c(1).
+# - tangent_has_slope: if f(x) = c(0) + c(1) x + c(2) x^2 + ... for |x| <= 1 in the sense of IsExpansion (limit_of_power_series.obt) and g is tangent to f, then g has the slope c(1);
+# - tangent_from_bound: if |g(x) - f(x)| <= A times each bound of |a(x, u) - b(x, u)|, and a is tangent to b uniformly in u, then g is tangent to f.
 use "limit_of_power_series.obt";
 use "transform_value.obt";
 
@@ -45,5 +47,19 @@ Schema tangent_has_slope : HasSlopeAtZero K g c1 :=
         (both (0 < q) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= q) -> |(g x - g 0) - x * c1| <= |x| * e) (fst k)
           (fn (y : Scalar) (y1 : |y| <= 1) (l : |y| <= q) => slope_with_room K R c f g x t R0 e r (inv (R2 + 1) * (half * e)) (snd s) y y1 (fle_trans l (snd (snd k))) ((snd h) y y1 (fle_trans l (fst (snd k))))))))
         (common_radius K r (inv (R2 + 1) * (half * e)) (fst h) (fst s)))) (share_above K (half * e) R2 (fhalf_of_pos K e e0) R0))) (t (half * e) (fhalf_of_pos K e e0)))) ;
+End ;
+End ;
+
+Section (K : OrderedField) (X : (LargeType 0)) (P : (Pi (u : X) -> prop)) (a b : (Pi (x : (rel (ring K))) (u : X) -> (rel (ring K)))) ;
+open normed_signs K ;
+# See the head of the file.
+# Example: a(x, u) = sin(u + x) and b(x, u) = sin u + x cos u, for all real u. Counterexample: a(x, u) = u x^2 and b = 0, for all real u: the remainder is not small for all u at once.
+abbrevFm IsUniformTangent := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) (u : X) (o : P u) -> |(a x) u - (b x) u| <= |x| * e))) ;
+Section (g f : (NumFun K Scalar)) (A : Scalar) (A0 : 0 <= A) (near : (Forall (gap : Scalar) (gap0 : 0 <= gap) (x : Scalar) (x1 : |x| <= 1) (h : (Forall (u : X) (o : P u) -> |(a x) u - (b x) u| <= gap)) -> |g x - f x| <= gap * A)) (t : IsUniformTangent K X P a b) ;
+Schema tangent_from_bound : IsTangentTo K g f :=
+  (fn (e : Scalar) (e0 : 0 < e) => ((fn (s : Both (0 < inv (A + 1) * e) (inv (A + 1) * e * A <= e)) => (exists_elim (r. h. (exists_intro (r. Both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) -> |g x - f x| <= |x| * e)) r
+    (both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) -> |g x - f x| <= |x| * e) (fst h) (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= r) =>
+      (fle_trans (near (|x| * (inv (A + 1) * e)) (fmul_nonneg (fabs_nonneg x) (fst (fst s))) x x1 (fn (u : X) (o : P u) => (snd h) x x1 l u o))
+        (fle_eq (calc |x| * ((inv (A + 1) * e) * A) = (|x| * (inv (A + 1) * e)) * A by algebra) (refl (|x| * e)) (fmul_le (fabs_nonneg x) (snd s)))))))) (t (inv (A + 1) * e) (fst s)))) (share_above K e A e0 A0))) ;
 End ;
 End ;
