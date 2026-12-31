@@ -210,10 +210,11 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
     return 1 if failed else 0
 
 
-def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None) -> int:
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None, load: bool = True) -> int:
     """Write a theory file that the type checker accepts as an SML program (program/obt/obt_extract.ML), to the file
     `output` or to standard output; with NAME, compute the closed term NAME with it and print the value, and the program
-    only to `output`. With NAME or the function `entry`, the program holds only the definitions that it needs."""
+    only to `output`. With NAME or the function `entry`, the program holds only the definitions that it needs. load: Poly/ML
+    compiles the program once, which shows that it is one; needless when the caller compiles it, and it takes longer than the extraction."""
     abs_path = resolve_file_path(target)
     if not abs_path:
         print(f"obelisk extract: no such file: {target}", file=sys.stderr)
@@ -244,6 +245,11 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     terms = f'[({sml_string(name)}, ObtTypeChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
     entries = f"[{sml_string(name or entry)}]" if name or entry else "[]"
     writer = f"programOf {entries}" if name or entry else "program"
+    values = f"""
+    PolyML.use {sml_string(out_path)};
+    val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
+      handle ObtRuntime.Stuck m => print ("OBT_STUCK=" ^ m ^ "\\n");
+    """ if load or name else ""
     rc, out, err = run_polyml(f"""
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_type_checker.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
@@ -259,10 +265,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
                    in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
            | found => List.app (fn {{ function, problem }} => print ("OBT_EXTRACT_ERROR=" ^ function ^ ": " ^ problem ^ "\\n")) found end
       handle ObtExtract.ExtractError m => print ("OBT_EXTRACT_ERROR=" ^ m ^ "\\n");
-    PolyML.use {sml_string(out_path)};
-    val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
-      handle ObtRuntime.Stuck m => print ("OBT_STUCK=" ^ m ^ "\\n");
-    """, timeout=110)
+    {values}""", timeout=110)
     lines = out.splitlines()
     refused = [line.split("=", 1)[1] for line in lines if line.startswith("OBT_EXTRACT_ERROR=")]
     for problem in refused:
@@ -286,7 +289,7 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
 
 def extract_main(command: str, target: str, program: str) -> int:
     """Write the theory file as the SML program `program`; an error if it has no function main."""
-    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main")
+    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main", load=False)
     if rc != 0:
         return rc
     with open(program, encoding="utf-8") as f:

@@ -23,15 +23,15 @@ def loading(files: theory_files.Files, state: Optional[str], folder: str) -> str
 
 
 def vector(folder: str, texts: List[str]) -> str:
-    """Declares `text`, the texts by their numbers. They are read from files: a string of Standard ML would be longer and slower to compile."""
+    """Declares `text`, the texts by their numbers. Each is read from a file when it is asked for: a string of Standard ML would be longer and
+    slower to compile, and all texts of many files together may not fit into the memory."""
     paths = [os.path.join(folder, f"{i}.obt") for i in range(len(texts))]
     for path, text in zip(paths, texts):
         with open(path, "wb") as f:
             f.write(text.encode())
     return f"""
-        val texts = Vector.fromList (List.map (fn path => let val file = TextIO.openIn path in TextIO.inputAll file before TextIO.closeIn file end)
-          [{", ".join(map(sml_string, paths))}]);
-        fun text i = Vector.sub (texts, i);"""
+        val paths = Vector.fromList [{", ".join(map(sml_string, paths))}];
+        fun text i = let val file = TextIO.openIn (Vector.sub (paths, i)) in TextIO.inputAll file before TextIO.closeIn file end;"""
 
 
 def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: int = 1500, stored: bool = False,
@@ -43,23 +43,23 @@ def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: i
     alone when each starts anew. The limits hold for the whole process, so they are no wider for a file here than on its own."""
     paths = sorted(paths, key=files.closure)
     closures = [files.closure(path) for path in paths]
-    # [WHY] A used file is read without its proofs, exactly as Files.key hashes it.
-    numbers = {path: i for i, path in enumerate(dict.fromkeys(p for closure in closures for p in closure[:-1]))}
-    own = {path: len(numbers) + i for i, path in enumerate(paths)}
+    # [WHY] The used files are read exactly as Files.key hashes them: without proofs, and only what `path` names.
+    given = [files.given(path) for path in paths]
+    numbers = {text: i for i, text in enumerate(dict.fromkeys(text for texts in given for text in texts))}
     most = max(range(len(paths)), key=lambda i: len(closures[i]))
-    used = closures[most][:-1]
+    used = given[most]
     state, known = theory_states.best(files, used) if stored else (None, 0)
-    new = theory_states.new() if save and theory_states.size(files, used[known:]) >= theory_states.WORTH else None
+    new = theory_states.new() if save and theory_states.size(used[known:]) >= theory_states.WORTH else None
     # [WHY] It is saved before the file is checked: then the next try is quick also when that check does not end.
     keep = f"""if number <> {most} then () else
           (obtKept := kept; PolyML.shareCommonData PolyML.rootFunction; PolyML.SaveState.saveState {sml_string(new + ".state")};
            TextIO.output (output, "SAVED=\\n"); TextIO.flushOut output) handle _ => ()""" if new else "()"
     with tempfile.TemporaryDirectory() as tmp:
-        texts = [*map(files.seen_by_users, numbers), *(files.texts[path] for path in map(os.path.realpath, paths))]
+        texts = [*numbers, *(files.texts[path] for path in map(os.path.realpath, paths))]
         verdicts = os.path.join(tmp, "verdicts")
         with open(verdicts, "wb"):
             pass
-        jobs = [f"({i}, {[numbers[p] for p in closure[:-1]]}, {own[paths[i]]})" for i, closure in enumerate(closures)]
+        jobs = [f"({i}, {[numbers[text] for text in texts_given]}, {len(numbers) + i})" for i, texts_given in enumerate(given)]
         # [WHY] The verdicts go to a file, which holds those of the finished files also when the time or the memory ends.
         rc, out, err = run_polyml(f"""
         {loading(files, state, tmp)}
@@ -82,6 +82,7 @@ def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: i
         theory_states.forget(state)
         return obt_check(files, paths, timeout, heap, stored, save)
     blocks: List[dict] = []
+    again = []
     for line in lines:
         word, value = line.split("=", 1)
         if word == "VERDICT":
@@ -90,9 +91,16 @@ def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: i
         elif word == "DONE":
             number, seconds = value.split("|")
             path = paths[int(number)]
-            files.checked[path], files.seconds[path] = blocks, float(seconds)
-            theory_files.remember(files.key(path), blocks)
+            if any(files.left_out[os.path.realpath(path)] & theory_files.words(b["problem"]) for b in blocks if b["problem"]):
+                again.append(path)    # the type checker misses a statement that was left out
+            else:
+                files.checked[path], files.seconds[path] = blocks, float(seconds)
+                theory_files.remember(files.key(path), blocks)
             blocks = []
+    if again:
+        for path in again:
+            files.give_all(os.path.realpath(path))
+        obt_check(files, again, timeout, heap, stored, save)
     left = [path for path in paths if path not in files.checked]
     if left and len(paths) == 1:    # of several files, each that is left is tried again
         sys.stderr.write(f"[COMPILE ERROR] the check did not end:\n{out[-3000:]}\n{err}\n")
@@ -152,11 +160,11 @@ def obt_warnings(abs_path: str, files: theory_files.Files, timeout: int = 110, h
     """The warnings of program/obt/obt_warnings.ML on a theory file that the type checker accepts; `files` has read it.
     [WHY] They are no verdict: if they cannot be made, stderr says so and the verdict stays."""
     order = files.closure(abs_path)
-    state, _ = theory_states.best(files, order[:-1]) if files.stored else (None, 0)
+    state, _ = theory_states.best(files, files.given(abs_path)) if files.stored else (None, 0)
     with tempfile.TemporaryDirectory() as tmp:
         rc, out, err = run_polyml(f"""
         {loading(files, state, tmp)}
-        {vector(tmp, [*map(files.seen_by_users, order[:-1]), files.texts[order[-1]]])}
+        {vector(tmp, [*files.given(abs_path), files.texts[order[-1]]])}
         PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt", "obt_warnings.ML"))};
         val _ = List.app (fn {{ block, problem }} => print ("OBT_WARNING=" ^ block ^ "|" ^ problem ^ "\\n"))
           (ObtWarnings.warnings (ObtFiles.useFiles [!obtKept] (List.tabulate ({len(order) - 1}, text)), text {len(order) - 1}));

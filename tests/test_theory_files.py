@@ -76,7 +76,7 @@ class TestTheoryFiles(unittest.TestCase):
                 f.write(text)
 
     def setUp(self):
-        for module, name in ((theory_files, "STORE"), (theory_files, "WRITTEN"), (theory_states, "STORE")):
+        for module, name in ((theory_files, "STORE"), (theory_files, "SHARED_STORE"), (theory_files, "WRITTEN"), (theory_states, "STORE")):
             store = tempfile.TemporaryDirectory()
             self.addCleanup(store.cleanup)
             patch = mock.patch.object(module, name, store.name)
@@ -161,15 +161,15 @@ class TestTheoryFiles(unittest.TestCase):
             self.verdicts("both.obt", fresh=True, files=files)
             self.verdicts("right.obt", fresh=True, files=files)
             self.assertEqual(len(checked), 4)
-            checked.clear()
-            try:
-                with open(self.path("nat.obt"), "a", encoding="utf-8") as f:
-                    f.write("Thm one : Nat := 1 ;\n")
-                self.verdicts("both.obt")
-            finally:
-                with open(self.path("nat.obt"), "w", encoding="utf-8") as f:
-                    f.write(NAT)
-            self.assertEqual(len(checked), 4)  # every file stands on nat.obt
+            # what is added to nat.obt, on which every file stands; the number of files that are checked again, nat.obt and both.obt always
+            for added, number in (("Thm one : Nat := 1 ;\n", 2), ("Axm one : Nat ;\n", 4), ("abbrevTerm one : Nat := 1 ;\n", 4)):
+                checked.clear()
+                try:
+                    self.write("nat.obt", NAT + added)
+                    self.verdicts("both.obt")
+                finally:
+                    self.write("nat.obt", NAT)
+                self.assertEqual(len(checked), number, added)
 
     def test_only_what_a_file_sees_of_another_makes_it_be_checked_again(self):
         base = ('use "nat.obt";\nabbrevTerm three : Nat := 3 ;\nThm same : (Pi (x : Nat) -> (Id Nat x x)) := (fn (x : Nat) => (refl x)) ;\n'
@@ -186,7 +186,9 @@ class TestTheoryFiles(unittest.TestCase):
                  (base.replace("k =COMP= 3", "k =COMP= 4"), True, "is not"),    # a computation rule
                  (base.replace("zero : (Id Nat 0 0) := (refl 0)", "zero : (Id Nat 1 1) := (refl 1)"), True, "expected (Id Nat 0 0)"),    # a statement
                  (base.replace("(A : type) (x : A)", "(A : type) (y : A)").replace("(Id A x x) := (refl x)", "(Id A y y) := (refl y)"), True, None),
-                 (base.replace("Thm same", "Thm other"), True, None),    # a name
+                 (base.replace("Thm same", "Thm other"), False, None),    # a theorem that the user does not name
+                 (base.replace("(Pi (x : Nat) -> (Id Nat x x))", "(Pi (x : Nat) -> (Id Nat x three))"), False, "same is rejected"),
+                 (base.replace("Schema self", "Schema self2"), True, "self"),    # a theorem that it names
                  (base.replace("abbrevPrf zero", "Thm zero"), True, None),
                  (base.replace(":= (refl 0) ;", ";").replace("abbrevPrf zero", "Axm zero"), True, None),    # a theorem becomes an axiom
                  ("\n".join(base.split("\n")[:1] + base.split("\n")[2:5] + base.split("\n")[1:2] + base.split("\n")[5:]), True, None)]    # the order
@@ -210,6 +212,49 @@ class TestTheoryFiles(unittest.TestCase):
         self.assertEqual(self.problems("user.obt"), [])
         self.write("edited.obt", sign % "1")
         self.assertIn("is not", " ".join(b["problem"] or "" for b in self.verdicts("user.obt", recheck=False)))
+
+    def test_a_file_gets_the_statements_that_it_names(self):
+        self.write("many.obt", 'use "nat.obt";\nThm p : (Id Nat 0 0) := (refl 0) ;\nThm q : (Id (Id Nat 0 0) p p) := (refl p) ;\n'
+                               'Thm r : (Id Nat 1 1) := (refl 1) ;\nThm s_2 : (Id Nat 2 2) := (refl 2) ;\nThm no : (Id Nat 3 3) := (refl 3) ;\n'
+                               'abbrevTerm d : (Id Nat 1 1) := r ;\nAxm ax : (Id Nat 0 1) ;\n')
+        self.write("again.obt", 'use "nat.obt";\nThm no : (Id Nat 4 4) := (refl 4) ;\n')
+        self.write("names.obt", 'use "many.obt";\nThm a : (Id (Id Nat 0 0) p p) := q ;\nThm b : (Id Nat 2 2) := s_2 ;\n')
+        self.write("own_name.obt", 'use "many.obt";\nThm no : Nat := 0 ;\n')
+        self.write("both_no.obt", 'use "many.obt";\nuse "again.obt";\nThm a : (Id (Id Nat 0 0) p p) := q ;\n')
+        for name in ("many.obt", "again.obt", "names.obt", "own_name.obt", "both_no.obt"):
+            self.addCleanup(os.remove, self.path(name))
+        files = theory_files.Files()
+        shown = files.given(self.path("names.obt"))
+        self.assertEqual(files.left_out[os.path.realpath(self.path("names.obt"))], {"no"})    # p by q, r by the definition d
+        self.assertNotIn("Thm no", shown[1])
+        self.assertIn("Axm ax", shown[1])
+        everything = theory_files.Files(stored=False)
+        self.assertEqual(everything.given(self.path("names.obt")), [everything.seen_by_users(p) for p in everything.closure(self.path("names.obt"))[:-1]])
+        self.assertEqual(self.problems("names.obt"), [])
+        for name in ("own_name.obt", "both_no.obt"):    # a name that is declared twice is found as before
+            with self.subTest(name):
+                self.assertIn("declared twice", " ".join(self.problems(name)))
+                self.assertEqual(self.verdicts(name), self.verdicts(name, fresh=True))
+        # a statement that is left out by mistake: the check is repeated with all statements
+        words = theory_files.words
+        with mock.patch.object(theory_files, "words", lambda text: words(text) - ({"q"} if text.startswith("\nThm a") else set())):
+            files = theory_files.Files()
+            self.assertIn("q", (files.given(self.path("names.obt")), files.left_out[os.path.realpath(self.path("names.obt"))])[1])
+            self.assertEqual([b["problem"] for b in self.verdicts("names.obt", files=files)], [None, None])
+            self.assertEqual(files.whole_ones, {os.path.realpath(self.path("names.obt"))})
+
+    def test_accepted_files_are_shared_between_machines(self):
+        self.assertEqual(self.problems("both.obt"), [])
+        with tempfile.TemporaryDirectory() as own, mock.patch.object(theory_files, "STORE", own):    # another machine
+            files = theory_files.Files()
+            self.assertEqual(theory_check.unchecked(files, self.path("both.obt"), fresh=False), [])
+            self.assertEqual(len(os.listdir(own)), 4)
+            self.assertEqual(len(theory_check.unchecked(files, self.path("both.obt"), fresh=True)), 4)
+            for name in os.listdir(theory_files.SHARED_STORE):    # a file that was not written completely counts for nothing
+                os.remove(os.path.join(own, name))
+                with open(os.path.join(theory_files.SHARED_STORE, name), "r+", encoding="utf-8") as f:
+                    f.truncate(5)
+            self.assertEqual(len(theory_check.unchecked(files, self.path("both.obt"), fresh=False)), 4)
 
     def states(self):
         return theory_states.listed()
@@ -249,7 +294,7 @@ class TestTheoryFiles(unittest.TestCase):
             # the hashes beside the state only choose it: also when they lie, the texts in the state decide
             self.write("edited.obt", base.replace("Nat := 3", "Nat := 2"))
             files = theory_files.Files()
-            wanted = [files.seen_digest(p) for p in files.closure(self.path("user.obt"))[:-1]]
+            wanted = [files.digest(text) for text in files.given(self.path("user.obt"))]
             for path, about in self.states():
                 with open(path + ".json", "w", encoding="utf-8") as f:
                     json.dump({**about, "used": wanted}, f)
@@ -259,7 +304,7 @@ class TestTheoryFiles(unittest.TestCase):
 
     def test_a_state_that_is_old_or_damaged_is_not_used(self):
         def order(files):
-            return files.closure(self.path("both.obt"))[:-1]
+            return files.given(self.path("both.obt"))
         with mock.patch.object(theory_states, "WORTH", 1):
             self.assertEqual(self.problems("both.obt"), [])
             (path, _), = self.states()
