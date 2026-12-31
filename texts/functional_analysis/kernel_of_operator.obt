@@ -65,3 +65,68 @@ Schema rows_for_all (bumps : (Forall (f : NumFun K (Vec F)) (v : Vec M) (bf : Is
       (fn (x : Vec E) => Not (RowGives em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb f v x)) (fn (x : Vec E) (z : Not (RowGives em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb f v x)) (g : (Forall (i : Nat) -> RowGives em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb (u i) (V (u i)) x)) => z (row_by_limit em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb f v h u n (fn (i : Nat) => V (u i)) hu x g)))
   qed ;
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsMeanSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (ccF : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (all : (Forall (A : (LargeType 0)) -> UniqueChoice A (rel (ring K))))
+  (a : (Pi (x : el (vecs E)) -> Functional K M)) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C) (ha : (Forall (x : el (vecs E)) -> BoundedFunctional K M (a x) C)) (ma : (Forall (v : el (vecs M)) -> IsMeasurable K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => IsBump K E f) I (fn (x : el (vecs E)) => a x v)))
+  (b : (Pi (i : Nat) -> el (vecs M))) (dense : IsDenseSequence K M b) (V : (Pi (f : NumFun K (el (vecs F))) -> el (vecs M))) (hV : (Forall (f : NumFun K (el (vecs F))) (i : IsIntegrable K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J f) -> R f (V f))) ;
+open normed_signs K ;
+let Pt := (XYPairs (Vec E) (Vec F)) ;
+let BumpE := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+let BumpF := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+let count n := (psum K (fn (i : Nat) => 1) n) ;
+Schema product_column (f : NumFun K (Vec F)) (bf : IsBump K F f) (v : Vec M) (h : R f v) (r : NumFun K (Vec E)) (br : IsBump K E r) (x : Vec E) : column em K complete E F I S J T M R m V hV (timesBumps K E F r f) x =_M r x \Scaling_M v :=
+  (mean_vector_unique em K complete (Vec F) BumpF J T M R m (slice K (Vec E) (Vec F) (timesBumps K E F r f) x) (column em K complete E F I S J T M R m V hV (timesBumps K E F r f) x) (r x \Scaling_M v) (column_function em K complete E F I S J T M R m V hV (timesBumps K E F r f) (times_bump K E F r f br bf) x) ((snd (fst (snd m))) (r x) f v h)) ;
+Section (G : (Pi (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) -> (rel (ring K)))) (g : IsPairFunctional em K complete E F I S J T M R m V hV cc (all Nat) (all (Vec E)) b dense a C C0 ha ma G) (k : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) (kb : (Forall (p : XYPairs (el (vecs E)) (el (vecs F))) -> fle K (fabs K (k p)) C))
+  (rk : (Forall (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) (bu : IsBump K (normedProduct K E F) u) -> IntegralIs K (XYPairs (el (vecs E)) (el (vecs F))) (fn (f : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) => IsBump K (normedProduct K E F) f) (fn (f : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) => iterated K (el (vecs E)) (el (vecs F)) I J f) (fn (p : XYPairs (el (vecs E)) (el (vecs F))) => rmul (ring K) (k p) (u p)) (G u))) ;
+Schema bump_rows_tested (f : NumFun K (Vec F)) (bf : IsBump K F f) (v : Vec M) (h : R f v) : HasRowsTested em K complete E F I S J T cc (all Nat) (all (Vec E)) k C kb f (fn (x : Vec E) => a x v) :=
+  (fn (r : NumFun K (Vec E)) (br : IsBump K E r) => exists_intro (G (timesBumps K E F r f)) (both (rk (timesBumps K E F r f) (times_bump K E F r f br bf))
+    (integral_is_same em K complete (Vec E) BumpE I S (fn (x : Vec E) => a x (column em K complete E F I S J T M R m V hV (timesBumps K E F r f) x)) (G (timesBumps K E F r f)) (g (timesBumps K E F r f) (times_bump K E F r f br bf)) (fn (x : Vec E) => r x * a x v)
+      (fn (x : Vec E) => eq_trans (eq_map (z. a x z) (product_column em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV f bf v h r br x)) ((snd (fst (ha x))) (r x) v))))) ;
+Schema bump_rows_given (f : NumFun K (Vec F)) (v : Vec M) (bf : IsBump K F f) (h : R f v) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => RowGives em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb f v x) :=
+  (rows_determined em K complete E F I S J T cc (all Nat) (all (Vec E)) k C kb f bf (fn (x : Vec E) => a x v) (C * |v|_M) (ma v) (fn (x : Vec E) => (snd (ha x)) v)
+    (bump_rows_tested em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV G g k kb rk f bf v h)) ;
+Schema rows_given (f : NumFun K (Vec F)) (v : Vec M) (h : R f v) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => RowGives em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb f v x) :=
+  (rows_for_all em K complete E F I S J T M R m cc ccF all a C C0 ha ma k kb (fn (f : NumFun K (Vec F)) (v : Vec M) (bf : IsBump K F f) (h : R f v) => bump_rows_given em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV G g k kb rk f v bf h) V hV f v h) ;
+End ;
+# k is measurable with |k| <= C, and G u is the integral of k u, for each bump u.
+# Example: G = 0 and k = 0. Counterexample: G = 0 and k = C, if C is not 0.
+abbrevFm IsDensityOf (G : (Pi (u : NumFun K Pt) -> Scalar)) (k : NumFun K Pt) := (Both (Both (IsMeasurable K Pt BumpP Double k) (Forall (p : Pt) -> |k p| <= C)) (Forall (u : NumFun K Pt) (bu : IsBump K (normedProduct K E F) u) -> IntegralIs K Pt BumpP Double (fn (p : Pt) => k p * u p) (G u))) ;
+# k is measurable with |k| <= C, and the integral of k(x, y) f(y) over y is a(x)[v], for almost every x, if v is the vector of f.
+# Example: a = 0 and k = 0. Counterexample: a = 0 and k = C, if C is not 0.
+abbrevFm IsFamilyKernel (k : NumFun K Pt) := (Both (Both (IsMeasurable K Pt BumpP Double k) (Forall (p : Pt) -> |k p| <= C)) (Forall (f : NumFun K (Vec F)) (v : Vec M) (h : R f v) -> HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (a x v)))) ;
+Schema density_of_functional (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) (G : (Pi (u : NumFun K Pt) -> Scalar)) (l : IsLinearOnSimple K Pt BumpP Double G) (q : IsMeanBounded K Pt BumpP Double G C) : (Exists (k : NumFun K Pt) * IsDensityOf em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV G k) :=
+  (bounded_density_exists em K complete Pt BumpP Double (bump_product K E F I S J T) cp cn (all Nat) (all Pt) (bump_products K (normedProduct K E F)) (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (count n) p) (plateaus_cut em K complete (normedProduct K E F) Double) G C C0 l q) ;
+Schema kernel_from_density (G : (Pi (u : NumFun K Pt) -> Scalar)) (g : IsPairFunctional em K complete E F I S J T M R m V hV cc (all Nat) (all (Vec E)) b dense a C C0 ha ma G) (k : NumFun K Pt) (o : IsDensityOf em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV G k) : IsFamilyKernel em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV k :=
+  (both (fst o) (fn (f : NumFun K (Vec F)) (v : Vec M) (h : R f v) => rows_given em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV G g k (snd (fst o)) (snd o) f v h)) ;
+Schema family_has_kernel (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) : (Exists (k : NumFun K Pt) * IsFamilyKernel em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV k) :=
+  (exists_elim (G. g. exists_elim (k. o. exists_intro k (kernel_from_density em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV G g k o)) (density_of_functional em K complete E F I S J T M R m cc ccF all a C C0 ha ma b dense V hV cp cn G (pair_functional_linear em K complete E F I S J T M R m V hV cc (all Nat) (all (Vec E)) b dense a C C0 ha ma G g) (pair_functional_bounded em K complete E F I S J T M R m V hV cc (all Nat) (all (Vec E)) b dense a C C0 ha ma G g))) (pair_functional_exists em K complete E F I S J T M R m V hV cc (all Nat) (all (Vec E)) b dense a C C0 ha ma (all (NumFun K Pt)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsMeanSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (ccF : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (all : (Forall (A : (LargeType 0)) -> UniqueChoice A (rel (ring K))))
+  (b : (Pi (i : Nat) -> el (vecs M))) (dense : IsDenseSequence K M b) ;
+open normed_signs K ;
+let Pt := (XYPairs (Vec E) (Vec F)) ;
+let BumpE := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+let BumpF := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+Schema operator_has_kernel (uv : UniqueChoice (NumFun K (Vec F)) (Vec M)) (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) (A : (Pi (v : Vec M) -> NumFun K (Vec E))) (C : Scalar) (C0 : 0 <= C) (o : IsOperatorToBounded K M (Vec E) BumpE I A C) :
+    (Exists (k : NumFun K Pt) * Both (Both (IsMeasurable K Pt BumpP Double k) (Forall (p : Pt) -> |k p| <= C)) (IsKernelOf em K complete E F I S J T M R m A k)) :=
+  proof
+    obtain (V : (Pi (f : NumFun K (Vec F)) -> Vec M)) where hV : (Forall (f : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) BumpF J f) -> R f (V f)) by (vector_choice em K complete E F I S J T M R m uv)
+    obtain (a : (Pi (x : Vec E) -> Functional K M)) where h : Both (Both (Forall (x : Vec E) -> BoundedFunctional K M (a x) C) (Forall (v : Vec M) -> IsMeasurable K (Vec E) BumpE I (fn (x : Vec E) => a x v))) (IsFamilyOf K M (Vec E) BumpE I A a) by
+      (dunford_pettis em K complete M b dense (Vec E) BumpE I S cc A (all (XYPairs (Vec E) (Vec M))) C C0 o)
+    obtain (k : NumFun K Pt) where q : IsFamilyKernel em K complete E F I S J T M R m cc ccF all a C C0 (fst (fst h)) (snd (fst h)) b dense V hV k by
+      (family_has_kernel em K complete E F I S J T M R m cc ccF all a C C0 (fst (fst h)) (snd (fst h)) b dense V hV cp cn)
+    show (Exists (k : NumFun K Pt) * Both (Both (IsMeasurable K Pt BumpP Double k) (Forall (p : Pt) -> |k p| <= C)) (IsKernelOf em K complete E F I S J T M R m A k)) by
+      (exists_intro k (both (fst q) (fn (f : NumFun K (Vec F)) (v : Vec M) (r : R f v) => almost_two em K complete (Vec E) BumpE I S cc (fn (x : Vec E) => IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (a x v)) (fn (x : Vec E) => a x v = A v x)
+        (fn (x : Vec E) => IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (A v x)) ((snd q) f v r) ((snd h) v)
+        (fn (x : Vec E) (j : IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (a x v)) (e : a x v = A v x) => transport (z. IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) z) e j))))
+  qed ;
+End ;
