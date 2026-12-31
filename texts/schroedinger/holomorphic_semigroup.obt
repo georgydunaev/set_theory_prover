@@ -17,6 +17,16 @@ use "../functional_analysis/stone_converse.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+Schema middle_last (p a : Scalar) : p + a + p = (p + p) + a := (calc p + a + p = (p + p) + a by algebra) ;
+Schema four_squares_nonneg (v : Scalar) : 0 <= (1 + 1 + (1 + 1)) * (v * v) := (fmul_nonneg K (1 + 1 + (1 + 1)) (v * v) (fadd_nonneg K (1 + 1) (1 + 1) (fst (ftwo_pos K)) (fst (ftwo_pos K))) (fsquare_nonneg K v)) ;
+Schema above_opposite (a c : Scalar) (h : |a| <= c) : 0 <= c + a := (transport Scalar (z. 0 <= z) (c - (-a)) (c + a) (calc c - (-a) = c + a by algebra) (fsub_nonneg K (-a) c (fle_trans K (-a) (|a|) c (fneg_le_abs K a) h))) ;
+Schema radius_exists (v c e : Scalar) (c0 : 0 < c) (e0 : 0 < e) : (Exists (r1 : Scalar) * (Exists (r : Scalar) * Both ((1 + 1 + (1 + 1)) * (v * v) * r1 <= e) (Both (0 < r) (Both (r <= r1) (r <= c))))) :=
+  (exists_elim (r1. a. (exists_elim (r. b. (exists_intro (r1. (Exists (r : Scalar) * Both ((1 + 1 + (1 + 1)) * (v * v) * r1 <= e) (Both (0 < r) (Both (r <= r1) (r <= c))))) r1 (exists_intro (r. Both ((1 + 1 + (1 + 1)) * (v * v) * r1 <= e) (Both (0 < r) (Both (r <= r1) (r <= c)))) r
+      (both ((1 + 1 + (1 + 1)) * (v * v) * r1 <= e) (Both (0 < r) (Both (r <= r1) (r <= c))) (snd a) b)))) (smaller_above K r1 c 0 (fst a) c0)))
+    (short_enough K ((1 + 1 + (1 + 1)) * (v * v)) (four_squares_nonneg K v) e e0)) ;
+Schema quadratic_small (v r x e r1 : Scalar) (k0 : 0 <= (1 + 1 + (1 + 1)) * (v * v)) (r0 : 0 <= r) (x0 : 0 <= x) (l : r <= r1) (h : (1 + 1 + (1 + 1)) * (v * v) * r1 <= e) : (1 + 1 + (1 + 1)) * (r * (r * (v * (v * x)))) <= e * (r * x) :=
+  (transport Scalar (z. z <= e * (r * x)) ((1 + 1 + (1 + 1)) * (v * v) * r * (r * x)) ((1 + 1 + (1 + 1)) * (r * (r * (v * (v * x))))) (calc (1 + 1 + (1 + 1)) * (v * v) * r * (r * x) = (1 + 1 + (1 + 1)) * (r * (r * (v * (v * x)))) by algebra)
+    (fmul_le_right K ((1 + 1 + (1 + 1)) * (v * v) * r) e (r * x) (fmul_nonneg K r x r0 x0) (fle_trans K ((1 + 1 + (1 + 1)) * (v * v) * r) ((1 + 1 + (1 + 1)) * (v * v) * r1) e (fmul_le K r r1 ((1 + 1 + (1 + 1)) * (v * v)) k0 l) h))) ;
 Schema without_one (a b : Scalar) (h : a <= 1 * b) : a <= b := (transport Scalar (z. a <= z) (1 * b) b (calc 1 * b = b by algebra) h) ;
 Schema twice_divided (r z y v : Scalar) (r0 : 0 < r) (h : r * z <= y) (k : r * y <= v) : z <= inv r * (inv r * v) :=
   (fle_trans K z (inv r * y) (inv r * (inv r * v)) (divide_bound K r z y r0 h) (fmul_le K y (inv r * v) (inv r) (fst (finv_pos K r r0)) (divide_bound K r y v r0 k))) ;
@@ -44,6 +54,23 @@ open inner_signs E ;
 # With T(s) = e^(-sA) and U(t) = e^(itA) this is e^(-(s + i t)A).
 # Example: for A x = 3 x on C, the multiplication by e^(-3 z), z = s + i t.
 abbrevTerm complexTime (T U : (Pi (t : Real) -> Operator E)) (s t : Real) : Operator E := (fn (x : Vec) => (T s) ((U (-_R t)) x)) ;
+# The complex number a + b i, for real numbers a and b.
+abbrevTerm fromParts (i : Complex) (a b : Real) : Complex := complex a +_C complex b *_C i ;
+Section (n : Map (vectors E) R) (nq : NormOf E n) ;
+let N := (normedFrom E n nq) ;
+# D is the derivative of the family P at z = s + i t in the operator norm: |P(z + h) x - (P(z) x + h D x)| <= e R |x| for all x, if h = a + b i is small enough
+# and |a|, |b| <= R. As |h| >= max(|a|, |b|), this is the usual o(|h|), uniformly for |x| <= 1.
+# Example: on C, P(z) x = e^z x and D x = e^z x.
+# Counterexample: on C, P(s + i t) x = s x has no derivative: with D x = c x the direction a gives c = 1, and the direction b gives c = 0.
+abbrevFm HasComplexDerivative (i : Complex) (P : (Pi (s t : Real) -> Operator E)) (s t : Real) (D : Operator E) :=
+  (Forall (e : Real) (e0 : pos E e) -> (Exists (r : Real) * Both (pos E r) (Forall (R0 a b : Real) (l : R0 <=_R r) (aR : fabs Reals a <=_R R0) (bR : fabs Reals b <=_R R0) (x : Vec) ->
+    IsNear Reals N (e *_R (R0 *_R n x)) ((P (s +_R a) (t +_R b)) x) ((P s t) x + fromParts E i a b \Scaling (D x))))) ;
+# For each z = s + i t with s > 0 the family P has a derivative at z in the operator norm, and it is a bounded linear operator over the complex numbers.
+# Example: on C, P(z) x = e^(-z) x.
+# Counterexample: on C, P(s + i t) x = e^(-s) x.
+abbrevFm IsHolomorphicOnRight (i : Complex) (P : (Pi (s t : Real) -> Operator E)) :=
+  (Forall (s t : Real) (s0 : pos E s) -> (Exists (D : Operator E) * Both (IsLinearOperator E D) (Both (BoundedBy Reals N N D (finv Reals s)) (HasComplexDerivative E n nq i P s t D)))) ;
+End ;
 Section (n : Map (vectors E) R) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E))) (G : Relation E) (sG : SelfAdjointGraph E G) (i : Complex) (u : IsImaginaryNumber E i)
   (T U : (Pi (t : Real) -> Operator E)) (sT : IsSymmetricSemigroup E n nq G T) (g : IsGroupOf E one G sG i u n nq U) ;
 let N := (normedFrom E n nq) ;
@@ -135,6 +162,46 @@ Schema quarters_derivative (y' : Vec) (gy' : G (P (r2 +_R r2) t w) y') (R0 a b :
   IsNear Reals N ((1_R +_R 1_R +_R (1_R +_R 1_R)) *_R (R0 *_R (R0 *_R (finv Reals r *_R (finv Reals r *_R n w))))) (P (r2 +_R a +_R r2) (b +_R t) w) (P (r2 +_R r2) t w - complex a \Scaling y' - complex b \Scaling (i \Scaling y')) :=
   (exists_elim (y. a1. (exists_elim (z. b1. (step_from_all E n nq one G sG i u T U sT g em hs cc uc d r r0 t w y (fst b1) y' gy' z (fst (snd b1)) R0 (finv Reals r *_R (finv Reals r *_R n w)) a b (fle_trans Reals (n z) (finv Reals r *_R (finv Reals r *_R n v)) (finv Reals r *_R (finv Reals r *_R n w)) (snd (snd b1)) (turned_size E n nq one G sG i u T U sT g em hs cc uc d r r0 t w)) aR bR a0)) a1)) (domain_twice E n nq one G sG i u T U sT g em hs cc uc d r r0 v)) ;
 End ;
+End ;
+# ---- the derivative ----
+
+Section (s : Real) (s0 : pos E s) (t : Real) ;
+let q := (fhalf Reals *_R (fhalf Reals *_R s)) ;
+let q2 := (q +_R q) ;
+let four := (1_R +_R 1_R +_R (1_R +_R 1_R)) ;
+Schema quarter_positive : pos E q := (fhalf_of_pos Reals (fhalf Reals *_R s) (fhalf_of_pos Reals s s0)) ;
+Schema two_quarters : q2 =_R fhalf Reals *_R s := (fhalf_sum Reals (fhalf Reals *_R s)) ;
+Schema four_quarters_whole : q2 +_R q2 =_R s := (eq_trans Real (q2 +_R q2) (fhalf Reals *_R s +_R fhalf Reals *_R s) s (eq_map Real Real (p. p +_R p) q2 (fhalf Reals *_R s) (two_quarters E n nq one G sG i u T U sT g em hs cc uc d s s0 t)) (fhalf_sum Reals s)) ;
+# e^(-zA) w is in the domain of A for Re z > 0
+Schema complex_time_in_domain (w : Vec) : (Exists (y : Vec) * G (P s t w) y) := (transport Real (p. (Exists (y : Vec) * G (P p t w) y)) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t) (quarters_in_domain E n nq one G sG i u T U sT g em hs cc uc d q (quarter_positive E n nq one G sG i u T U sT g em hs cc uc d s s0 t) t w)) ;
+Schema complex_time_value_small (w y : Vec) (h : G (P s t w) y) : n y <=_R finv Reals s *_R n w :=
+  (exists_elim (z. a. (transport Vec (p. n p <=_R finv Reals s *_R n w) z y (generated_value_single em Reals N (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. G x y) T (fst sT) (P s t w) z y (fst a) h)
+      (divide_bound Reals s (n z) (n w) s0 (fle_trans Reals (s *_R n z) (n ((U (-_R t)) w)) (n w) (snd a) (without_one Reals (n ((U (-_R t)) w)) (n w) ((fst (snd (snd (snd (snd (fst g)))))) (-_R t) w))))))
+    (smoothing_everywhere em E hs n nq cc uc G T sT s s0 ((U (-_R t)) w))) ;
+Schema scaling_by_parts (a b : Real) (p y : Vec) : p - complex a \Scaling y - complex b \Scaling (i \Scaling y) = p - fromParts E i a b \Scaling y :=
+  (eq_trans Vec (p - complex a \Scaling y - complex b \Scaling (i \Scaling y)) (p - (complex a \Scaling y + complex b \Scaling (i \Scaling y))) (p - fromParts E i a b \Scaling y) (calc p - complex a \Scaling y - complex b \Scaling (i \Scaling y) = p - (complex a \Scaling y + complex b \Scaling (i \Scaling y)) by algebra)
+    (eq_map Vec Vec (c. p - c) (complex a \Scaling y + complex b \Scaling (i \Scaling y)) (fromParts E i a b \Scaling y)
+      (eq_trans Vec (complex a \Scaling y + complex b \Scaling (i \Scaling y)) (complex a \Scaling y + (complex b *_C i) \Scaling y) (fromParts E i a b \Scaling y) (eq_map Vec Vec (c. complex a \Scaling y + c) (complex b \Scaling (i \Scaling y)) ((complex b *_C i) \Scaling y) (scale_product E (complex b) i y))
+        (eq_sym Vec (fromParts E i a b \Scaling y) (complex a \Scaling y + (complex b *_C i) \Scaling y) (scale_sum_of_scalars E (complex a) (complex b *_C i) y))))) ;
+Schema complex_time_derivative (w y : Vec) (h : G (P s t w) y) (R0 a b : Real) (aR : fabs Reals a <=_R R0) (bR : fabs Reals b <=_R R0) (a0 : 0_R <=_R fhalf Reals *_R s +_R a) :
+  IsNear Reals N (four *_R (R0 *_R (R0 *_R (finv Reals q *_R (finv Reals q *_R n w))))) (P (s +_R a) (t +_R b) w) (P s t w - fromParts E i a b \Scaling y) :=
+  proof
+    let bound := (four *_R (R0 *_R (R0 *_R (finv Reals q *_R (finv Reals q *_R n w)))))
+    have e1 : q2 +_R a +_R q2 =_R s +_R a by eq_trans Real (q2 +_R a +_R q2) ((q2 +_R q2) +_R a) (s +_R a) (middle_last Reals q2 a) (eq_map Real Real (p. p +_R a) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t))
+    have h' : G (P (q2 +_R q2) t w) y by transport Real (p. G (P p t w) y) s (q2 +_R q2) (eq_sym Real (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t)) h
+    have a1 : 0_R <=_R q2 +_R a by transport Real (p. 0_R <=_R p +_R a) (fhalf Reals *_R s) q2 (eq_sym Real q2 (fhalf Reals *_R s) (two_quarters E n nq one G sG i u T U sT g em hs cc uc d s s0 t)) a0
+    have c : IsNear Reals N bound (P (q2 +_R a +_R q2) (b +_R t) w) (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) by quarters_derivative E n nq one G sG i u T U sT g em hs cc uc d q (quarter_positive E n nq one G sG i u T U sT g em hs cc uc d s s0 t) t w y h' R0 a b aR bR a1
+    have left : P (q2 +_R a +_R q2) (b +_R t) w = P (s +_R a) (t +_R b) w by eq_map2 Real Real Vec (p. r. P p r w) (q2 +_R a +_R q2) (s +_R a) (b +_R t) (t +_R b) e1 (gcomm R b t)
+    have right : P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y) = P s t w - fromParts E i a b \Scaling y by eq_trans Vec (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) (P (q2 +_R q2) t w - fromParts E i a b \Scaling y) (P s t w - fromParts E i a b \Scaling y) (scaling_by_parts E n nq one G sG i u T U sT g em hs cc uc d s s0 t a b (P (q2 +_R q2) t w) y) (eq_map Real Vec (p. P p t w - fromParts E i a b \Scaling y) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t))
+    show IsNear Reals N bound (P (s +_R a) (t +_R b) w) (P s t w - fromParts E i a b \Scaling y) by near_replaced Reals N bound (P (q2 +_R a +_R q2) (b +_R t) w) (P (s +_R a) (t +_R b) w) (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) (P s t w - fromParts E i a b \Scaling y) left right c
+  qed ;
+# with 4 (1/q)^2 r1 <= e and r <= s/2
+Schema small_step (e r1 r : Real) (r1e : four *_R (finv Reals q *_R finv Reals q) *_R r1 <=_R e) (l1 : r <=_R r1) (l2 : r <=_R fhalf Reals *_R s) (R0 a b : Real) (l : R0 <=_R r) (aR : fabs Reals a <=_R R0) (bR : fabs Reals b <=_R R0) (w y : Vec) (h : G (P s t w) y) :
+  IsNear Reals N (e *_R (R0 *_R n w)) (P (s +_R a) (t +_R b) w) (P s t w - fromParts E i a b \Scaling y) :=
+  (near_less Reals N (four *_R (R0 *_R (R0 *_R (finv Reals q *_R (finv Reals q *_R n w))))) (e *_R (R0 *_R n w)) (quadratic_small Reals (finv Reals q) R0 (n w) e r1 (four_squares_nonneg Reals (finv Reals q)) (fle_trans Reals 0_R (fabs Reals a) R0 (fabs_nonneg Reals a) aR) (snd (nq w)) (fle_trans Reals R0 r r1 l l1) r1e) (P (s +_R a) (t +_R b) w) (P s t w - fromParts E i a b \Scaling y)
+    (complex_time_derivative E n nq one G sG i u T U sT g em hs cc uc d s s0 t w y h R0 a b aR bR (above_opposite Reals a (fhalf Reals *_R s) (fle_trans Reals (fabs Reals a) R0 (fhalf Reals *_R s) aR (fle_trans Reals R0 r (fhalf Reals *_R s) l l2))))) ;
+Schema small_radius (e : Real) (e0 : pos E e) : (Exists (r1 : Real) * (Exists (r : Real) * Both (four *_R (finv Reals q *_R finv Reals q) *_R r1 <=_R e) (Both (pos E r) (Both (r <=_R r1) (r <=_R fhalf Reals *_R s))))) :=
+  (radius_exists Reals (finv Reals q) (fhalf Reals *_R s) e (fhalf_of_pos Reals s s0) e0) ;
 End ;
 End ;
 End ;
