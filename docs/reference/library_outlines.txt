@@ -419,6 +419,10 @@ functional_analysis/null_sets | Countable unions of sets with the projection 0
 functional_analysis/spectrum_measure | The projection valued measure lives on the spectrum
 functional_analysis/bounded_operator_calculus | The functional calculus of a bounded operator on its spectrum
 functional_analysis/pushed_integral | The transformation formula for integrals
+functional_analysis/pair_graph | A self-adjoint operator from the bounded operators 1/(1 + G^2) and G/(1 + G^2)
+functional_analysis/unbounded_borel | The operator g(A) for a Borel function g that may be unbounded
+functional_analysis/function_domain | The domain of g(A): the integral of g^2 is finite
+functional_analysis/function_calculus | There is exactly one g(A) for each Borel function g, and h(g(A)) = (h after g)(A)
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
