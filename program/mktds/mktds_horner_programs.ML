@@ -65,7 +65,9 @@ struct
     fun infer (p : place) rs law args proofs use =
       let val p = knowing rs p
           fun judge (r : run, h) = J {tree = context_tree p (shown_formula h), proof = r, holds = h}
-      in derive_in p (detached (instantiated law (List.map term_argument args)) (List.map judge proofs)) (fn j => use (#proof j, #holds j)) end
+          val parts_ = List.map (member_set o #result) (#known p)          (* a term of args may be a sum of known terms *)
+          fun argument_ h : argument = let val {term, absent, sets} = term_argument h in {term = term, absent = absent, sets = sets @ parts_} end
+      in derive_in p (detached (instantiated law (List.map argument_ args)) (List.map judge proofs)) (fn j => use (#proof j, #holds j)) end
     fun with_laws laws use = open_context h_context (fn opened =>
       let fun go [] ps = use opened (List.rev ps) | go (l :: ls) ps = with_sentence opened l (fn p => go ls (p :: ps)) in go laws [] end)
 
