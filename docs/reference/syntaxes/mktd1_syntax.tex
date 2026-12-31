@@ -214,7 +214,7 @@ Implicit where & $\varphi\ \mathsf{where}\ x=t$ & Syntactic macro for $\exists(x
 \end{center}
 The partial operation $e[o/x]$ traverses $e$ without renaming binders: if $x$ occurs free under a
 binder whose variable belongs to $\mathrm{FV}(o)$, or if $x$ occurs free inside a quotation
-$\q{\cdot}$, $e[o/x]$ is undefined (returns \code{NONE} in the pedestal). In the internal reflective
+$\q{\cdot}$ (except a code variable $\aq{x}$ in the argument of $\mathsf{Enc}$), $e[o/x]$ is undefined (returns \code{NONE} in the pedestal). In the internal reflective
 hygiene predicates, argument order follows ``what, instead of what, where'' or the pedestal's
 constructor signature (\code{TpFFI} stores target, replacement, variable; surface notation writes
 $\mathsf{FFI}(t,x,\varphi)$, FACTBOOK~\S6).
@@ -238,7 +238,7 @@ Any expression in $E_{\mathsf{Bool}}\setminus\Fm_0$ or $E_{\Class}\setminus\Clas
 The stratum is a separate notion from the metalevel: both $\varphi\in\Fm_0$ and $\Holds(S)\in E_{\mathsf{Bool}}\setminus\Fm_0$
 belong to $E_{\mathsf{Bool}}$ and therefore have syntactic sort $\Fm$ (metalevel~$1$). Being
 object-level is a decidable syntactic predicate on raw trees, not a separate grammar sort.
-For an expression $e$ in which the defined symbols, whose definitions are acyclic, have been expanded,
+For an expression $e$ in which the defined symbols, whose definitions are acyclic, have been expanded (for this count also inside quotations),
 $|e|$ is the number of AST nodes and $m(e)$ the number of occurrences of the eight reflective
 constructors above (including occurrences inside quotations).
 
@@ -270,7 +270,9 @@ The test \code{tests/test\_primitive\_symbols.py} compares the grammar and this 
 
 Because Standard ML lacks polymorphic recursion over nested datatypes, functions traversing
 \code{'a expression} across quotation layers are unrolled up to a fixed finite metalevel depth.
-Two syntactic implementation conventions are maintained explicitly (D4 is fixed: every binder carries \code{Fm\_TyBound\_t}, and the parameters of registered definitions are plain variables):
+Two conventions of the implementation are listed here. The labels number the differences between the pedestal and its articles in
+\code{docs/decided/decisions.txt}, entry \code{mktd1/model-differences}. D4 (one payload for all binders) is done: every binder carries
+\code{Fm\_TyBound\_t}, and the parameters of registered definitions are plain variables.
 \begin{itemize}[nosep]
 \item \textbf{D2 (intended):} $\Fm_0$ and $\Class_0$ are checked by recursive boolean predicates
       rather than duplicating the sort grammar.

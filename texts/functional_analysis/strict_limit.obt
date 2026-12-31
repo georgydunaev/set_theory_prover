@@ -1,8 +1,8 @@
 # texts/functional_analysis/strict_limit.obt
 # The strict inductive limit: a vector space V that is the union of subspaces A 0, A 1, ..., each contained in the next, where each A n has its own locally convex
 # topology and the topology of A (n + 1) gives the one of A n on A n.
-# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definition 3.39, for real scalars. The notes state
-# the properties below without a proof.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definition 3.39, for real scalars. The notes give
+# the definition and say that V is a locally convex space; the rest is standard.
 #
 # How to read the names (V, m as in seminorm_family.obt; n is a natural number):
 #   P n i              for each index i a seminorm on A n; its values outside of A n do not matter. These give the topology of A n

@@ -9,7 +9,7 @@
 # - bound_from_operator: if |T x| <= m |x| for all x, then |f(a)| <= m for each a in the spectrum. Together: the norm of f(A) is the supremum of |f| on the spectrum;
 # - function_on_spectrum_unique: if f = g on the spectrum, then f(A) = g(A);
 # - positive_function: if 0 <= f on the spectrum, then T is positive;
-# - function_at_eigenvector: if A x = a x, then T x = f(a) x.
+# - function_at_point: if x belongs to the point a (IsAtPoint), then T x = f(a) x. If A x = a x, x does: eigenvector_at_point (eigenvalue_projections.obt).
 use "continuous_functions.obt";
 use "constant_projections.obt";
 

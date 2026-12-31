@@ -1,4 +1,4 @@
-(* program/base/class_prover.ML: a proof search for the two minimal class theories, BASE and NBGT.
+(* program/base/class_prover.ML: a proof search for class theories with a Hilbert-style pedestal, used for BASE.
    Untrusted: every result is a value of the pedestal's abstract type thm, built by its axioms and rules.
 
    ClassSequents: sequents H |- p over a Hilbert-style pedestal, with H sorted, so that joining two

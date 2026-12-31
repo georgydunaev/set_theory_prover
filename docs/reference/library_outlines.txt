@@ -463,6 +463,15 @@ functional_analysis/tempered_fourier | The Fourier transform of tempered distrib
 functional_analysis/seminorm_extension | A seminorm on a subspace extends below a larger one
 functional_analysis/strict_limit | Strict inductive limits of locally convex spaces
 functional_analysis/strict_limit_topology | The topology of a strict inductive limit
+functional_analysis/chernoff_steps | The powers of a contraction and implicit steps
+functional_analysis/chernoff_theorem | The theorem of Chernoff
+functional_analysis/product_with_closure | The product formula for the closure of A + B
+functional_analysis/product_of_groups_closure | The product formula for essentially self-adjoint A + B
+functional_analysis/strict_limit_gap | Neighbourhoods of the parts of a strict inductive limit
+functional_analysis/strict_limit_complete | Strict inductive limits of complete spaces are complete
+functional_analysis/waves_determine | The operators sin(s A) determine f(A)
+functional_analysis/group_calculus | The functional calculus of a unitary group
+functional_analysis/moved_calculus | Functions of Q moved by the Weyl relation
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r

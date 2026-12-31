@@ -404,7 +404,7 @@ Every set is an element of a universe.
 If K is transitive and every subset of A that is an element of K lies in A, then K is contained in A.
 
 @ rul_soundness_of_full_theory
-If it has been derived in ℱ from the empty context that a statement is derivable, then the statement may be derived.
+If ‹ℱ, [] ⊢ 𝛂› has been derived in ℱ from the empty context, then 𝛂 may be derived in ℱ from the empty context.
 
 @ stm_semantic_completeness_of_full_theory
 For every formula 𝛗 without free variables: if ⟦𝛗⟧, then 𝛗 is derivable in ℱ from the empty context.
@@ -524,7 +524,7 @@ Every element of the power class of A is a subclass of A.
 The union of a set is a set.
 
 @ rul_omnis
-If a statement has been derived in a theory, then it may be derived in ℱ from the empty context that the statement is derivable in that theory.
+If 𝛂 has been derived in ℱ from the empty context, then ‹ℱ, [] ⊢ 𝛂› may be derived in ℱ from the empty context.
 
 @ def_tagged_projection
 pr(s)(L) consists of the sets x for which TaggedElement(x, s) is in L.
@@ -1118,7 +1118,7 @@ The relation of an atomic step is the step itself; the relation of a sequence is
 The algebra collects the step of every construct into one function, as recursion on trees needs it.
 
 @ def_program_semantics
-Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. The definition takes the intersection of all such functions; there is exactly one.
+Sem(S) is the function on programs given by recursion with the algebra of meanings. Sem(S)(c) contains (s, t) when c, started in s, can end in t. The definition takes the intersection of all such functions; if S is a set, there is exactly one.
 
 @ def_skip_program
 SkipProgram(S) is the atomic step that leaves every state as it is.
@@ -1154,16 +1154,16 @@ An if is a different tree from every atomic step, every sequence and every while
 For a set S of states, Sem(S)(c) is a set of pairs of states for every program c.
 
 @ thm_meaning_of_step
-The meaning of an atomic step r is r.
+Let the states form a set. Then the meaning of an atomic step r is r.
 
 @ thm_meaning_of_sequence
-The meaning of a sequence is the composition of the meanings of its parts.
+Let the states form a set. Then the meaning of a sequence is the composition of the meanings of its parts.
 
 @ thm_meaning_of_if
 IfProgram(b, c, d) leads from s to t exactly when (s is in b and c leads from s to t) or (s is not in b and d leads from s to t).
 
 @ thm_meaning_of_while
-The meaning of WhileProgram(b, c) is the least relation that is closed under the steps of the loop.
+Let the states form a set. Then the meaning of WhileProgram(b, c) is the least relation that is closed under the steps of the loop.
 
 @ thm_outcomes_of_if
 The outcomes of IfProgram(b, c, d) from s are given by the class conditional CIF: they are the outcomes of c if s is in b, and the outcomes of d otherwise.
@@ -1322,7 +1322,7 @@ From every state s, IfZeroProgram(N, x, y) ends in exactly one state: s with the
 At the end of IfZeroProgram(N, x, y), y has the value 1 if x had the value 0 at the start, and the value 2 otherwise. Every other variable keeps its value.
 
 @ thm_hoare_step
-The triple {P} r {Q} holds for an atomic step r if r leads from the states in P only to states in Q.
+Let the states form a set. The triple {P} r {Q} holds for an atomic step r if r leads from the states in P only to states in Q.
 
 @ thm_hoare_assignment
 The triple {P} x := e {Q} holds when P is the class of the states that the assignment sends into Q.
@@ -1334,7 +1334,7 @@ If the triples {P} c {R} and {R} d {Q} hold, then the triple {P} SequenceProgram
 Let A be the class of the elements of P that are not in b. If the triples {P ∩ b} c {Q} and {A} d {Q} hold, then the triple {P} IfProgram(b, c, d) {Q} holds.
 
 @ thm_hoare_while
-Let A be the class of the elements of P that are not in b. If the triple {P ∩ b} c {P} holds, then the triple {P} WhileProgram(b, c) {A} holds. P is the invariant of the loop.
+Let the states form a set, and let A be the class of the elements of P that are not in b. If the triple {P ∩ b} c {P} holds, then the triple {P} WhileProgram(b, c) {A} holds. P is the invariant of the loop.
 
 @ thm_hoare_consequence
 If A is a subclass of P, Q is a subclass of B, and the triple {P} c {Q} holds, then the triple {A} c {B} holds.
@@ -1844,13 +1844,13 @@ The formula code q is the result of putting the code of the variable with the na
 If R contains (g, UniversalCode(x, p)), and q is p with a term code s put for the name with the code x, then R contains (g, q). Here g is the code of a context.
 
 @ def_generalization_rule
-If R contains (g, q), where q is p with the name y put for x, and y is not free in g, then R contains (g, UniversalCode(x, p)).
+If R contains (g, q), where q is p with the name y put for x, y is x itself or is not free in p, and y is not free in g, then R contains (g, UniversalCode(x, p)).
 
 @ def_witness_rule
 If R contains (g, q), where q is p with a term code s put for the name with the code x, then R contains (g, ExistentialCode(x, p)). Here g is the code of a context.
 
 @ def_choice_of_name_rule
-Suppose that R contains (g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with the name y put for x, and y is free neither in g nor in r. Then R contains (g, r).
+Suppose that R contains (g, ExistentialCode(x, p)) and the code of the sequent with q in front of g and with the conclusion r, where q is p with the name y put for x, y is x itself or is not free in p, and y is free neither in g nor in r. Then R contains (g, r).
 
 @ def_quantifier_rules
 QuantifierRules(R) says that a class R of codes of sequents is closed under the two rules for each quantifier.
@@ -2165,7 +2165,7 @@ If p is the code of a logical axiom, or p is the code of a formula and an elemen
 For all codes p and q of formulas: if Provable(D, ImplicationCode(p, q)) and Provable(D, p), then Provable(D, q).
 
 @ def_list_conjunction_closed
-isListConjunctionClosed(R) says that R contains the pair of the empty list and the code of ‹⋀[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code ConjunctionCode(p, u).
+isListConjunctionClosed(R) says that R contains the pair of the empty list and the code of ‹⋀[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code ConjunctionCode(p, u). Here p and u are codes of formulas, and l is the code of a list of formulas.
 
 @ def_list_conjunction_pairs
 ListConjunctionPairs is the least class R with isListConjunctionClosed(R). It consists of the pairs of the code of a list of formulas and the code of the conjunction of this list.
@@ -2195,7 +2195,7 @@ ListConjunctionCode of the list with p in front of l is ConjunctionCode(p, ListC
 If l is the code of a list of formulas, then ListConjunctionCode(l) is the code of a formula.
 
 @ def_list_disjunction_closed
-isListDisjunctionClosed(R) says that R contains the pair of the empty list and the code of ‹⋁[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code DisjunctionCode(p, u).
+isListDisjunctionClosed(R) says that R contains the pair of the empty list and the code of ‹⋁[]›, and with the pair (l, u) also the pair of the list with p in front of l and the code DisjunctionCode(p, u). Here p and u are codes of formulas, and l is the code of a list of formulas.
 
 @ def_list_disjunction_pairs
 ListDisjunctionPairs is the least class R with isListDisjunctionClosed(R). It consists of the pairs of the code of a list of formulas and the code of the disjunction of this list.
@@ -2600,7 +2600,7 @@ OwnBinderStepCode(k, a) is the code of the formula that says that x is not free 
 OwnNamedBinderStepCode(k, a) is the code of the formula that says that x is not free in a code made of a name, a bound variable and a formula when x itself is the bound variable, for the tag k and the class a of the part.
 
 @ def_own_binding_step_code
-OwnBindingStepCode(k, a, b) is the code of the formula that says that x is not free in a code made of a bound variable, a value and a body when x itself is the bound variable, for the tag k and the classes a and b of the parts.
+OwnBindingStepCode(k, a, b) is the code of the formula that says that x is not free in a code made of a bound variable, a value and a body when x itself is the bound variable and x is not free in the value, for the tag k and the classes a and b of the parts.
 
 @ def_substitution_nullary_step_code
 SubstitutionNullaryStepCode(k) is the code of the formula that says that the substitution of s for x leaves a code without parts as it is, for the tag k.
@@ -3164,16 +3164,16 @@ The power a^b is the value at b of the iteration of multiplying by a, starting f
 If a is a set, then the iteration of S from a solves the recursion of the iteration.
 
 @ thm_ordinal_iteration_in_on
-If S sends ordinals to ordinals and a is an ordinal, then every value of the iteration of S from a at an ordinal is an ordinal.
+If S sends ordinals in ON to ordinals in ON and a is an ordinal in ON, then every value of the iteration of S from a at an ordinal in ON is an ordinal in ON.
 
 @ thm_ordinal_iteration_members
-If S sends ordinals to ordinals, then z is in the value at b of the iteration of S from a exactly when z is in a or z is in S applied to the value at some c < b.
+If S sends ordinals in ON to ordinals in ON, and a and b are in ON, then z is in the value at b of the iteration of S from a exactly when z is in a or z is in S applied to the value at some c < b.
 
 @ thm_ordinal_sum_in_on
-The sum of two ordinals is an ordinal.
+The sum of two ordinals in ON is an ordinal in ON.
 
 @ thm_ordinal_sum_members
-For ordinals a and b, the members of a + b are the members of a and the ordinals a + c with c < b.
+For ordinals a and b in ON, the members of a + b are the members of a and the ordinals a + c with c < b.
 
 @ thm_ordinal_sum_zero
 Adding 0 on the right changes nothing.
@@ -3188,13 +3188,13 @@ The sum of a and the successor of b is the successor of a + b.
 Adding 1 on the right gives the successor.
 
 @ thm_ordinal_sum_limit
-For ordinals a and b, if b is a limit and not 0, then a + b is the union of all a + c with c < b.
+For ordinals a and b in ON, if b is a limit and not 0, then a + b is the union of all a + c with c < b.
 
 @ thm_ordinal_sum_right_monotone
 Addition is strictly increasing in the right summand.
 
 @ thm_ordinal_sum_reflects_order
-For ordinals a, b and c: if a + b < a + c, then b < c.
+For ordinals a, b and c in ON: if a + b < a + c, then b < c.
 
 @ thm_ordinal_sum_left_cancellation
 A common left summand can be cancelled.
@@ -3209,25 +3209,25 @@ A sum is at least its left summand.
 A sum is at least its right summand.
 
 @ thm_ordinal_sum_associative
-Addition of ordinals is associative.
+Addition of ordinals in ON is associative.
 
 @ thm_ordinal_sum_is_limit
-For ordinals a and b, if b is a limit and not 0, then a + b is a limit.
+For ordinals a and b in ON, if b is a limit and not 0, then a + b is a limit.
 
 @ thm_ordinal_subtraction
-Whenever a is at most b, some ordinal c gives a + c = b.
+For ordinals a and b in ON with a at most b, some ordinal c gives a + c = b.
 
 @ thm_ordinal_product_in_on
-The product of two ordinals is an ordinal.
+The product of two ordinals in ON is an ordinal in ON.
 
 @ thm_ordinal_product_one_step
 For ordinals a and b, a set is in a · b exactly when it is in a · c + a for some c < b.
 
 @ thm_ordinal_product_members
-For ordinals a and b, the members of a · b are the ordinals a · c + r with c < b and r < a.
+For ordinals a and b in ON, the members of a · b are the ordinals a · c + r with c < b and r < a.
 
 @ thm_ordinal_product_member
-For ordinals a and b, if c is a member of b and d is a member of a, then a · c + d is a member of a · b.
+For ordinals a and b in ON, if c is a member of b and d is a member of a, then a · c + d is a member of a · b.
 
 @ thm_ordinal_product_zero
 A product with 0 on the right is 0.
@@ -3245,7 +3245,7 @@ Multiplying by 1 on the right changes nothing.
 Multiplying by 1 on the left changes nothing.
 
 @ thm_ordinal_product_limit
-For ordinals a and b, if b is a limit, then a · b is the union of all a · c with c < b.
+For ordinals a and b in ON, if b is a limit, then a · b is the union of all a · c with c < b.
 
 @ thm_ordinal_product_right_monotone
 Multiplication is strictly increasing in the right factor when the left factor is not 0.
@@ -3269,22 +3269,22 @@ For ordinals a and b in ON, if 0 is a member of b, then a is a subclass of a · 
 For ordinals a and b in ON, if 0 is a member of a and of b, then 0 is a member of a · b.
 
 @ thm_ordinal_product_distributive
-For ordinals a, b and c: a · (b + c) = a · b + a · c.
+For ordinals a, b and c in ON: a · (b + c) = a · b + a · c.
 
 @ thm_ordinal_product_associative
-Multiplication of ordinals is associative.
+Multiplication of ordinals in ON is associative.
 
 @ thm_ordinal_product_is_limit
-For ordinals a and b, if b is a limit, then a · b is a limit.
+For ordinals a and b in ON, if b is a limit, then a · b is a limit.
 
 @ thm_ordinal_division
-For ordinals a and b with a not 0, there are an ordinal q and some r < a with b = a · q + r.
+For ordinals a and b in ON with a not 0, there are an ordinal q and some r < a with b = a · q + r.
 
 @ thm_ordinal_division_unique
 If a · b + r = a · c + s with r < a and s < a, then b = c and r = s.
 
 @ thm_ordinal_power_in_on
-The power of two ordinals is an ordinal.
+The power of two ordinals in ON is an ordinal in ON.
 
 @ thm_ordinal_power_one_step
 For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c · a for some c < b.
@@ -3293,7 +3293,7 @@ For ordinals a and b, a set is in a^b exactly when it is in 1 or in a^c · a for
 For ordinals a and b in ON, 0 is a member of a^b.
 
 @ thm_ordinal_power_zero
-Every ordinal to the power 0 is 1.
+Every ordinal in ON to the power 0 is 1.
 
 @ thm_ordinal_power_successor
 For a base that is not 0, raising the exponent by one multiplies the power by the base on the right.
@@ -3305,7 +3305,7 @@ For a base that is not 0, the power with exponent 1 is the base.
 Every power of 1 is 1.
 
 @ thm_ordinal_power_limit
-For ordinals a and b, if b is a limit and not 0, then a^b is the union of all a^c with c < b.
+For ordinals a and b in ON, if b is a limit and not 0, then a^b is the union of all a^c with c < b.
 
 @ thm_ordinal_power_right_weakly_monotone
 Powers are weakly increasing in the exponent.
@@ -3323,13 +3323,13 @@ For a base greater than 1, equal powers have equal exponents.
 For a base greater than 1, a power is at least its exponent.
 
 @ thm_ordinal_power_of_sum
-For ordinals a, b and c: a^(b + c) = a^b · a^c.
+For ordinals a, b and c in ON: a^(b + c) = a^b · a^c.
 
 @ thm_ordinal_power_of_product
-For ordinals a, b and c: a^(b · c) = (a^b)^c.
+For ordinals a, b and c in ON: a^(b · c) = (a^b)^c.
 
 @ thm_ordinal_power_is_limit
-For ordinals a and b, if a is greater than 1 and b is a limit and not 0, then a^b is a limit.
+For ordinals a and b in ON, if a is greater than 1 and b is a limit and not 0, then a^b is a limit.
 
 @ thm_class_injects_into_sum
 Every class injects into its disjoint sum with any class.
@@ -3734,7 +3734,7 @@ LiftedWall(w) is the wall w with the successor of its direction: a wall of a cub
 NoWall is the pair (0, 0), which is no wall. An open box without a missing wall is the whole surface of a cube: a sphere.
 
 @ def_wall_above
-The wall v of the larger cube lies over the wall u, and over no other wall.
+A wall of the cube of the size n lies under v exactly when it is u. If u is no wall of this cube, then v lies over none of its walls.
 
 @ def_tube_value
 The value is the path over the rest of s if the rest lies on the box, and otherwise the cube x at the start or y at the end.

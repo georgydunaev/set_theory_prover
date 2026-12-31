@@ -110,9 +110,9 @@ $\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules
 builds the new pedestal theorem from the old ones with \rulename{mp}, \rulename{gen} and the axioms
 of logic (the deduction theorem, run on each step). Here $H-\psi$ is $H$ with every occurrence of
 $\psi$ removed, and $H,K$ is $H$ followed by the members of $K$ that are not in $H$. On top of
-them the file defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$, and
-proves the theorems listed on the \sitelink{NBGT/outline.html}{outline}; a theorem is a sequent
-without hypotheses. A mistake in this file can only make a proof fail, never produce a false
+them the file defines introduction and elimination rules for $\wedge$, $\vee$ and $\exists$. The theorems
+listed on the \sitelink{NBGT/outline.html}{outline} are proved in \code{program/nbgt/theorems.nbgt}; a theorem is a sequent
+without hypotheses. A mistake in these files can only make a proof fail, never produce a false
 theorem.
 
 \section{Axioms}\label{sec:axioms}

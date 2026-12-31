@@ -10,7 +10,7 @@ each on one source line. The labels [.mktd1], ... are those of tools/formalised.
 authors are the rows of docs/reference/textbooks.tsv; the site links to them and has no copy. A paper whose PDF was not built keeps its last published PDF, if there is
 one; a PDF whose source is gone is removed.
 
-The check is a report, never a condition for publishing (AGENTS.md, principle 6)."""
+The check is a report, never a condition for publishing."""
 import html
 import os
 import re

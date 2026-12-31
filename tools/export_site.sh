@@ -61,7 +61,7 @@ START="$(mktemp)"
 trap 'rm -rf "${START}" "${STAGES}"' EXIT
 
 # parallel_budget: the MiB of --maxheap that may run at once; 0 = one system at a time.
-# [WHY] In a container below 8 GiB only one Poly/ML may run (AGENTS.md section 2; the threshold is
+# [WHY] In a container below 8 GiB only one Poly/ML may run (the threshold is
 # that of verify_pedestals.sh and regen_site_detached.sh). OBELISK_MEMORY_RESERVE_MB is the memory of
 # another job the caller has just started (the gate); OBELISK_EXPORT_BUDGET_MB replaces the result.
 parallel_budget() {

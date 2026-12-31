@@ -28,7 +28,7 @@ Regularity is here the axiom of $\in$-induction, $\Pow(K)\subseteq K\to V\subset
 
 The definitions are \raw{def_ordinal_class}, \raw{def_class_of_ordinals} and
 \raw{def_successor}. The predicate $\ab{isLimitOrd}$ is also true of
-$\emptyset$; the limits of the paper are $\ab{NonemptyLimitOrd}$. Transfinite recursion is \libthm{MKTD1A}{thm_transfinite_recursion}. The operations are in the files \raw{ordinal_arithmetic_*.ML} of \raw{program/mktd1/library/}. The letters refer to the parts of the theorem on the operation in the paper.
+$\emptyset$; the limits of the paper are $\ab{NonemptyLimitOrd}$. Transfinite recursion is \libthm{MKTD1A}{thm_transfinite_recursion}. The operations are defined in the files \raw{ordinal_arithmetic_*.ML} of \raw{program/mktd1/library/}; their laws are in \raw{ordinal_sums.mktd1}, \raw{ordinal_products.mktd1} and \raw{ordinal_powers.mktd1} of \raw{program/mktd1/theories/}. The letters refer to the parts of the theorem on the operation in the paper.
 
 \paragraph{Sum.} The sum is constructed by a general iteration along the ordinals, which
 takes (f) as the basic law: \pedestalthm{thm_ordinal_sum_members}. From it follow the clauses of the recursion:
@@ -72,7 +72,7 @@ $\mu^+<\lambda$ for every cardinal $\mu<\lambda$: \pedestalthm{thm_limit_cardina
 \item Cantor's theorem: \pedestalthm{thm_cantor}; the class $\Cn$ is proper: \pedestalthm{thm_set_cardinals_proper}.
 \item The least cardinal above a given one: \pedestalthm{thm_successor_cardinal_least}.
 \item The laws of $\oplus$ and $\otimes$ for arbitrary classes
-(\raw{cardinal_sums.ML}, \raw{cardinal_products.ML}), such as \pedestalthm{thm_class_sum_associative}, \pedestalthm{thm_class_product_associative}, \pedestalthm{thm_class_product_distributive}.
+(\raw{cardinal_sums.mktd1}, \raw{cardinal_products.mktd1}), such as \pedestalthm{thm_class_sum_associative}, \pedestalthm{thm_class_product_associative}, \pedestalthm{thm_class_product_distributive}.
 \item The cardinal of a universe, for class universes: $|U|=U\cap\On$ is \pedestalthm{thm_class_universe_cardinality},
 strong limit \pedestalthm{thm_class_universe_strong_limit}, regular \pedestalthm{thm_class_universe_regular}.
 One direction of the equivalence of Tarski's axiom with inaccessible cardinals above every ordinal, with $|u|$ for a universe $u$ as the inaccessible cardinal:

@@ -39,8 +39,8 @@ Tutorial: `docs/explain/tutorials/mktd1_proofs_tutorial.tex`.
   proof. The `.mktd1` files are in the fingerprint of the heap of `tools/heap_debug.sh`.
 - A name in a justification is, in this order: a procedure of the table in `word`, a fact or
   hypothesis of the block, a theorem named in the pedestal (`Thm.named_theorems`, cited by
-  `PThm_prf`), a library theorem that is an SML value and not named (`valueTheorems`, until the
-  file that proves it is translated), or a pedestal axiom with class parameters (`axiom`). A theorem
+  `PThm_prf`), a library theorem that is an SML value and not named (`DefGen.cited`, filled by
+  `DefGen.cite_as`), or a pedestal axiom with class parameters (`axiom`). A theorem
   or a fact takes arguments from left to right: `[t1, ..., tn]` instantiates it, a justification discharges its next premise,
   so `NAME [a, b] h k` is modus ponens twice. `use J ...` does the same when `J` is not a name. The bound variables
   are renamed only if a term would be captured.

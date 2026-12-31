@@ -17,7 +17,8 @@
       (`ClassSort`) everywhere as the default type of terms and bound variables.
       ANY KIND OF CLASS COMPREHENSION `{x | phi(x)}` MUST NOT BE ALTERED WITH
       NBG PREDICATIVITY OR `Set`-TYPE MOTIVATION -- IT MUST USE `Class` VARIABLES!
-    - Successful compilation = Machine-Verified Mathematical Theorem.
+    - Successful compilation means that this untrusted front end accepts the proof. It is a theorem
+      only when its translation (ProofExpressionToPedestal) passes DependentTypeChecker.
 **)
 
 structure ProofExpressions =

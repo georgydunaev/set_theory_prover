@@ -150,6 +150,7 @@ A \code{reason} $w\;e_1\dots e_n$ is looked up in the table. If $w$ is not there
 \code{rewrite [r1, ..., rn] s} & the formula to prove, from $s$, which differs from it only by exchanging the sides of the equations $r_i$ \\
 \code{unfold d [t1, ..., tn]} & the definition $d$ at the classes $t_i$ \\
 \code{elem d [t1, ..., tn] [z]} & $z\in A\leftrightarrow(z\text{ is a set}\wedge\dots)$ for the class $A$ that $d$ defines, at $t_i$ \\
+\code{choice [\{x | phi\}]} & $(\exists x.\,x\text{ is a set}\wedge\varphi)\to(\varepsilon x.\,\varphi)\in\{x\mid\varphi\}$ \\
 \code{compr [\{y | phi\}] [t]} & $t\in\{y\mid\varphi\}\leftrightarrow(t\text{ is a set}\wedge\varphi[t/y])$ \\
 \code{if\_true \{phi\} [A, B]}; \ \code{if\_false} \dots & $\varphi\to\code{CIF phi THEN A ELSE B FI}=A$; \ $\neg\varphi\to\code{CIF phi THEN A ELSE B FI}=B$ \\
 \bottomrule

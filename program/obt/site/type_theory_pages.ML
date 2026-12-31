@@ -1,5 +1,5 @@
 (* program/obt/site/type_theory_pages.ML: the pages and data files of a theory file: of MKTD3 (mktd3_pages.ML), and of a type theory without a pedestal
-   (ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
+   (ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE, ZFCT, MKTD1B) or of Metamath, in the layout of shared/html/minimal_system_pages.ML. Every record is read from the theory
    file after program/obt/obt_type_checker.ML has accepted it: one section for each Type block of the file, one
    record for each Type block with its rules (type_declarations.ML) and each Axm block, the definitions (Const and abbreviations), and the theorems
    (Thm and Schema) with their proofs.

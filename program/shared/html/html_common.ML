@@ -41,7 +41,7 @@ val entries_stem = system_file nameMKTD1A "entries";
 val entries_page = entries_stem ^ ".html";
 
 (* [WHY] The look of the generated pages is css/obelisk_pages.css in the site repository
-   (by AGENTS.md principle 7, one change in one file). rel_root is the path from the page to
+   (one change in one file). rel_root is the path from the page to
    generated/. *)
 fun pages_css_link rel_root =
   htLinkA [htAttr "rel" "stylesheet", htAttr "href" (rel_root ^ "../css/obelisk_pages.css")];

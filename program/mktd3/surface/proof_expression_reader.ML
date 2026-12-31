@@ -11,8 +11,7 @@
     3. Each verified declaration `theorem name : Formula = ProofTerm;` is added to the
        typing environment so subsequent programs can compose previously proven theorems
        as typed library functions/lemmas!
-    4. A file names its theory, one of the six of FACTBOOK section 1, and may name a stronger one
-       later (`theory NBGT; ... theory MKTD3;`).
+    4. A file names its theory once, at the beginning: `theory MKTD3;` (decision mktd3/one-theory).
     5. `formula` and `class` declarations, theorem binders, `h[a, b]`, `let val`, `elim_in`,
        `intro_in` and `use` are abbreviations: they are expanded into (1) and (2) before any
        check, so they add no rule of proof (proof_expression_reader.ML.dev.md).
