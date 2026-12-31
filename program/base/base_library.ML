@@ -7,7 +7,7 @@
 structure BaseHilbert =
 struct
   local
-    open BaseLanguage
+    open ClassSurface BaseLanguage
     structure K = BasePedestal
     structure D = BaseDeduction
   in

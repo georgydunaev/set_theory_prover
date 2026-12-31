@@ -6,6 +6,7 @@
 structure BaseReader =
 struct
   local
+    open ClassSurface
     structure L = BaseLanguage
     structure D = BaseTrees
     structure H = BaseHilbert
