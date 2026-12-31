@@ -133,7 +133,7 @@ mktd1/model-differences and mktd3/model-differences (docs/decided/decisions.txt)
 
 Where we are. These two decisions say which differences are intended, fixed or open.
 
-Next steps. For MKTD1A, D8 waits for the operator to lift the delay.
+Next steps. For MKTD1A, D8 is done (2026-12-31).
 
 How to tell it is achieved.
   - The two decisions have no open difference; every former one is removed from the code or
@@ -343,9 +343,9 @@ Tickets: #8119, #8120, #8185.
 
 DECISIONS WAITING FOR THE OPERATOR
 
-  D8, one sort of types with a size predicate instead of Small_Col and Huge_Col (decision
-  mktd1/model-differences): delayed until the operator lifts the delay. (Decided and no longer waiting: global choice in the core, EpsChoiceAx, and D1
-  plain sequents on 2026-12-03; D12, the class conditional as a definition, on 2026-12-04.)
+  None. (Decided and no longer waiting: global choice in the core, EpsChoiceAx, and D1
+  plain sequents on 2026-12-03; D12, the class conditional as a definition, on 2026-12-04; D8, one sort
+  of types, on 2026-12-30.)
 
 
 WHAT IS NOT A GOAL, AND WHY

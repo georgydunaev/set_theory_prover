@@ -1285,7 +1285,7 @@ val CLOS       = ELOS;
   | SDpString    of string
   (**** All types up to medium are also values. ****)
   (*| VTinyType  of TinyType *)
-  | SDpSmall_Col of Small_Type
+  | SDpSmall_Col of Huge.Col.Expression
 *)
 
 

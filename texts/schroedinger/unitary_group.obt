@@ -77,3 +77,19 @@ Schema unitary_group_isometric : IsIsometricGroup Reals H U :=
           (fn (y : Real) (f : Vec) => unitary_keeps_norm E n nq U g y f) (fn (f : Vec) (e : Real) (e0 : pos E e) => group_moves_little E n nq U g dense f e e0))))) ;
 End ;
 End ;
+
+# ---- a unitary operator as an operator of the real normed space ----
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (W : Operator E) (l : IsLinearOperator E W) ;
+open inner_signs E ;
+let H := (normedFrom E n nq) ;
+Schema real_linear_operator : IsLinear Reals H H W :=
+  (both (Forall (x z : Vec) -> W (x + z) = W x + W z) (Forall (c : Real) (x : Vec) -> W (complex c \Scaling x) = complex c \Scaling (W x)) (fst l) (fn (c : Real) (x : Vec) => (((snd l) (complex c)) x))) ;
+Section (u : IsUnitaryOperator E W) ;
+Schema unitary_operator_norm (f : Vec) : n (W f) =_R n f :=
+  (fsquare_cancel Reals (n (W f)) (n f) (snd (nq (W f))) (snd (nq f))
+    (eq_trans Real (n (W f) *_R n (W f)) (sqnorm (W f)) (n f *_R n f) (fst (nq (W f)))
+      (eq_trans Real (sqnorm (W f)) (sqnorm f) (n f *_R n f)
+        (creal_injective E (sqnorm (W f)) (sqnorm f) (eq_trans Complex (complex (sqnorm (W f))) (inner (W f) (W f)) (complex (sqnorm f)) (square_real E (W f)) (eq_trans Complex (inner (W f) (W f)) (inner f f) (complex (sqnorm f)) ((fst u) f f) (eq_sym Complex (complex (sqnorm f)) (inner f f) (square_real E f)))))
+        (eq_sym Real (n f *_R n f) (sqnorm f) (fst (nq f)))))) ;
+End ;
+End ;

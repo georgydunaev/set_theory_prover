@@ -1,0 +1,75 @@
+# program/obt/checkers/mktds_laws.obt
+# What a test of equality of mktds_checker.obt says, if it answers yes. Used in mktds_rules_correct.obt.
+use "mktds_checker.obt";
+use "proof_words_laws.obt";
+
+Section ;
+
+Schema same_var (x : Var) : (Pi (y : Var) (h : (Holds (eqVar x y))) -> (Id Var x y))
+  := (var_rec (x. (Pi (y : Var) (h : (Holds (eqVar x y))) -> (Id Var x y)))
+       (f. (fn (y : Var) => (var_rec (y. (Pi (h : (Holds (isNamed f y))) -> (Id Var (named f) y)))
+         (w. (fn (h : (Holds (eqString f w))) => (map_eq String Var (z. (named z)) f w ((same_strings f w) h))))
+         (w. (fn (h : (Holds false)) => (never (Id Var (named f) (variable w)) h))) y)))
+       (f. (fn (y : Var) => (var_rec (y. (Pi (h : (Holds (isVariable f y))) -> (Id Var (variable f) y)))
+         (w. (fn (h : (Holds false)) => (never (Id Var (variable f) (named w)) h)))
+         (w. (fn (h : (Holds (eqString f w))) => (map_eq String Var (z. (variable z)) f w ((same_strings f w) h)))) y))) x) ;
+
+Schema same_vars (xs : (List Var)) : (Pi (ys : (List Var)) (h : (Holds (eqVars xs ys))) -> (Id (List Var) xs ys))
+  := (list_rec Var (xs. (Pi (ys : (List Var)) (h : (Holds (eqVars xs ys))) -> (Id (List Var) xs ys)))
+       (fn (ys : (List Var)) => (list_rec Var (ys. (Pi (h : (Holds (eqVars (nil Var) ys))) -> (Id (List Var) (nil Var) ys)))
+         (fn (h : (Holds true)) => (refl (nil Var))) (y. ys. i. (fn (h : (Holds false)) => (never (Id (List Var) (nil Var) (cons Var y ys)) h))) ys))
+       (x. xs. i. (fn (ys : (List Var)) => (list_rec Var (ys. (Pi (h : (Holds (eqVars (cons Var x xs) ys))) -> (Id (List Var) (cons Var x xs) ys)))
+         (fn (h : (Holds false)) => (never (Id (List Var) (cons Var x xs) (nil Var)) h))
+         (y. ys. j. (fn (h : (Holds (andb (eqVar x y) (eqVars xs ys)))) =>
+           (map_eq2 Var (List Var) (List Var) (z. zs. (cons Var z zs)) x y xs ys ((same_var x) y (and_left (eqVar x y) (eqVars xs ys) h)) (i ys (and_right (eqVar x y) (eqVars xs ys) h))))) ys))) xs) ;
+
+Schema same_sort (so : Sort) : (Pi (so1 : Sort) (h : (Holds (eqSort so so1))) -> (Id Sort so so1))
+  := (sort_rec (so. (Pi (so1 : Sort) (h : (Holds (eqSort so so1))) -> (Id Sort so so1)))
+       (fn (so1 : Sort) => (sort_rec (so1. (Pi (h : (Holds (eqSort termS so1))) -> (Id Sort termS so1)))
+         (fn (h : (Holds true)) => (refl termS)) (fn (h : (Holds false)) => (never (Id Sort termS formS) h)) so1))
+       (fn (so1 : Sort) => (sort_rec (so1. (Pi (h : (Holds (eqSort formS so1))) -> (Id Sort formS so1)))
+         (fn (h : (Holds false)) => (never (Id Sort formS termS) h)) (fn (h : (Holds true)) => (refl formS)) so1)) so) ;
+
+Schema same_sorts (xs : (List Sort)) : (Pi (ys : (List Sort)) (h : (Holds (eqSorts xs ys))) -> (Id (List Sort) xs ys))
+  := (list_rec Sort (xs. (Pi (ys : (List Sort)) (h : (Holds (eqSorts xs ys))) -> (Id (List Sort) xs ys)))
+       (fn (ys : (List Sort)) => (list_rec Sort (ys. (Pi (h : (Holds (eqSorts (nil Sort) ys))) -> (Id (List Sort) (nil Sort) ys)))
+         (fn (h : (Holds true)) => (refl (nil Sort))) (y. ys. i. (fn (h : (Holds false)) => (never (Id (List Sort) (nil Sort) (cons Sort y ys)) h))) ys))
+       (x. xs. i. (fn (ys : (List Sort)) => (list_rec Sort (ys. (Pi (h : (Holds (eqSorts (cons Sort x xs) ys))) -> (Id (List Sort) (cons Sort x xs) ys)))
+         (fn (h : (Holds false)) => (never (Id (List Sort) (cons Sort x xs) (nil Sort)) h))
+         (y. ys. j. (fn (h : (Holds (andb (eqSort x y) (eqSorts xs ys)))) =>
+           (map_eq2 Sort (List Sort) (List Sort) (z. zs. (cons Sort z zs)) x y xs ys ((same_sort x) y (and_left (eqSort x y) (eqSorts xs ys) h)) (i ys (and_right (eqSort x y) (eqSorts xs ys) h))))) ys))) xs) ;
+
+Schema same_tm (p : Tm) : (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))
+  := (tm_rec (p. (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))) (ps. (Pi (qs : (List Tm)) (h : (Holds (eqTms ps qs))) -> (Id (List Tm) ps qs)))
+       (x1. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (var x1) q))) -> (Id Tm (var x1) q))) (qs. Unit)
+         (y2. (fn (h : (Holds (eqVar x1 y2))) => (map_eq Var Tm (z. (var z)) x1 y2 ((same_var x1) y2 h))))
+         (w2. ys2. es2. j. (fn (h : (Holds false)) => (never (Id Tm (var x1) (node w2 ys2 es2)) h)))
+         (w2. so2. (fn (h : (Holds false)) => (never (Id Tm (var x1) (meta w2 so2)) h)))
+         (a2. b2. y2. j. l. (fn (h : (Holds false)) => (never (Id Tm (var x1) (sub a2 b2 y2)) h))) star (e. es. j. l. star) q)))
+       (f1. xs1. es1. i. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (node f1 xs1 es1) q))) -> (Id Tm (node f1 xs1 es1) q))) (qs. Unit)
+         (y2. (fn (h : (Holds false)) => (never (Id Tm (node f1 xs1 es1) (var y2)) h)))
+         (w2. ys2. es2. j. (fn (h : (Holds (andb (eqString f1 w2) (andb (eqVars xs1 ys2) (eqTms es1 es2))))) => (map_eq3 String (List Var) (List Tm) Tm (y. z. v. (node y z v)) f1 w2 xs1 ys2 es1 es2 ((same_strings f1 w2) (and_left (eqString f1 w2) (andb (eqVars xs1 ys2) (eqTms es1 es2)) h)) ((same_vars xs1) ys2 (and_left (eqVars xs1 ys2) (eqTms es1 es2) (and_right (eqString f1 w2) (andb (eqVars xs1 ys2) (eqTms es1 es2)) h))) (i es2 (and_right (eqVars xs1 ys2) (eqTms es1 es2) (and_right (eqString f1 w2) (andb (eqVars xs1 ys2) (eqTms es1 es2)) h))))))
+         (w2. so2. (fn (h : (Holds false)) => (never (Id Tm (node f1 xs1 es1) (meta w2 so2)) h)))
+         (a2. b2. y2. j. l. (fn (h : (Holds false)) => (never (Id Tm (node f1 xs1 es1) (sub a2 b2 y2)) h))) star (e. es. j. l. star) q)))
+       (f1. so1. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (meta f1 so1) q))) -> (Id Tm (meta f1 so1) q))) (qs. Unit)
+         (y2. (fn (h : (Holds false)) => (never (Id Tm (meta f1 so1) (var y2)) h)))
+         (w2. ys2. es2. j. (fn (h : (Holds false)) => (never (Id Tm (meta f1 so1) (node w2 ys2 es2)) h)))
+         (w2. so2. (fn (h : (Holds (andb (eqString f1 w2) (eqSort so1 so2)))) => (map_eq2 String Sort Tm (y. z. (meta y z)) f1 w2 so1 so2 ((same_strings f1 w2) (and_left (eqString f1 w2) (eqSort so1 so2) h)) ((same_sort so1) so2 (and_right (eqString f1 w2) (eqSort so1 so2) h)))))
+         (a2. b2. y2. j. l. (fn (h : (Holds false)) => (never (Id Tm (meta f1 so1) (sub a2 b2 y2)) h))) star (e. es. j. l. star) q)))
+       (a1. b1. x1. ia. ib. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (sub a1 b1 x1) q))) -> (Id Tm (sub a1 b1 x1) q))) (qs. Unit)
+         (y2. (fn (h : (Holds false)) => (never (Id Tm (sub a1 b1 x1) (var y2)) h)))
+         (w2. ys2. es2. j. (fn (h : (Holds false)) => (never (Id Tm (sub a1 b1 x1) (node w2 ys2 es2)) h)))
+         (w2. so2. (fn (h : (Holds false)) => (never (Id Tm (sub a1 b1 x1) (meta w2 so2)) h)))
+         (a2. b2. y2. j. l. (fn (h : (Holds (andb (sameTm a1 a2) (andb (sameTm b1 b2) (eqVar x1 y2))))) => (map_eq3 Tm Tm Var Tm (y. z. v. (sub y z v)) a1 a2 b1 b2 x1 y2 (ia a2 (and_left (sameTm a1 a2) (andb (sameTm b1 b2) (eqVar x1 y2)) h)) (ib b2 (and_left (sameTm b1 b2) (eqVar x1 y2) (and_right (sameTm a1 a2) (andb (sameTm b1 b2) (eqVar x1 y2)) h))) ((same_var x1) y2 (and_right (sameTm b1 b2) (eqVar x1 y2) (and_right (sameTm a1 a2) (andb (sameTm b1 b2) (eqVar x1 y2)) h)))))) star (e. es. j. l. star) q)))
+       (fn (ys : (List Tm)) => (list_rec Tm (ys. (Pi (h : (Holds (eqTms (nil Tm) ys))) -> (Id (List Tm) (nil Tm) ys)))
+         (fn (h : (Holds true)) => (refl (nil Tm))) (y. ys. i. (fn (h : (Holds false)) => (never (Id (List Tm) (nil Tm) (cons Tm y ys)) h))) ys))
+       (x. xs. i. i2. (fn (ys : (List Tm)) => (list_rec Tm (ys. (Pi (h : (Holds (eqTms (cons Tm x xs) ys))) -> (Id (List Tm) (cons Tm x xs) ys)))
+         (fn (h : (Holds false)) => (never (Id (List Tm) (cons Tm x xs) (nil Tm)) h))
+         (y. ys. j. (fn (h : (Holds (andb (sameTm x y) (eqTms xs ys)))) =>
+           (map_eq2 Tm (List Tm) (List Tm) (z. zs. (cons Tm z zs)) x y xs ys (i y (and_left (sameTm x y) (eqTms xs ys) h)) (i2 ys (and_right (sameTm x y) (eqTms xs ys) h))))) ys))) p) ;
+
+Schema no_vars (xs : (List Var)) : (Pi (h : (Holds (eqNat (length Var xs) 0))) -> (Id (List Var) xs (nil Var)))
+  := (list_rec Var (xs. (Pi (h : (Holds (eqNat (length Var xs) 0))) -> (Id (List Var) xs (nil Var)))) (fn (h : (Holds true)) => (refl (nil Var)))
+       (x. xs. i. (fn (h : (Holds false)) => (never (Id (List Var) (cons Var x xs) (nil Var)) h))) xs) ;
+
+End ;
