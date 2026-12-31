@@ -172,7 +172,7 @@ struct
     val no_entries =
       let val hx = new_point () val set_ = (one_, one_, zero_) val h = assume (entry (element hx) set_)
           val both = open_def_with [] h
-          val at_0 = move (fn w => member_of w (one_, one_)) (impE (at_points only_zero [hx]) (andE1 both)) (andE2 both)
+          val at_0 = move (fn w => member_of w (one_, one_)) (impE (iffE1 (at_points MKTDSExtensionOrder.most_zero [hx])) (andE1 both)) (andE2 both)
           val h_one = point [] one_
       in ([h_one, h_one, zero_point],
            folded_ (formation set_) (allInI (name_of hx) points (impI (concl h) (raa (step (element hx) set_) (notE zero_is_out at_0))))) end

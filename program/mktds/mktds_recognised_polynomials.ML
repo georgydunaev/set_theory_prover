@@ -180,6 +180,6 @@ struct
         val th = raa_not goal (notE MKTDSArithmeticModel.arithmetic_is_consistent all_ handle MKTDS _ =>
                    notE (open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent) all_)
         val back = let val h = assume goal in impI goal (allInE polynomials_recognised_in_arithmetic h) end
-      in MKTDSFreshNames.given_consistency (allInI f A.terms (iffI back (impI shows_ th))) end
+      in allInI f A.terms (iffI back (impI shows_ th)) end
   end
 end;
