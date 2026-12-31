@@ -580,9 +580,6 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema unit_times_within (a b : Scalar) (a0 : a < 0) (b1 : 1 < b) : TimesInside K (interval K a b) 0 1 :=
-  (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) =>
-    both (a < u) (u < b) (flt_le_trans K a 0 u a0 i) (fle_lt_trans K u 1 b j b1)) ;
 Schema along_linear (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E)) (G : ConnectionMap K E)
     (hG : IsConnectionMap K E W G) (T : Sets Scalar) (c c1 : Path K E) (sm : SmoothIn K E W T c c1)
     : LinearOn K E T (alongCurve K E G c c1) :=
@@ -628,7 +625,7 @@ Schema wave_has_index (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finit
                  ((g (c t)) (curvatureAt K E G GG (c t) (f t \Scaling_E V t) (c1 t) (c1 t))) (f t \Scaling_E V t)) 0 1
             I)) :=
   ((fn (sV : IsSmooth K (fieldNormed K) E (interval K a b) V) =>
-      index_exists em K complete E hE W oW g G lc GG hG dG uc uk (interval K a b) (unit_times_within K a b a0 b1) c c1
+      index_exists em K complete E hE W oW g G lc GG hG dG uc uk (interval K a b) (unit_times_inside K a b a0 b1) c c1
         sm hc geo r r0 sp no (fn (t : Scalar) => f t \Scaling_E V t) (fn (t : Scalar) => f1 t \Scaling_E V t)
         (smooth_times K (fieldNormed K) E (interval K a b) f V sf sV)
         (rate_of_multiple K E hE (interval K a b) (alongCurve K E G c c1)
@@ -727,7 +724,7 @@ Schema parallel_term (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finite
            df f0 fe (fn (t : Scalar) => V t +_E (-(inv (r * r) * ((g (c 0)) (V 0)) (c1 0))) \Scaling_E c1 t)
            (shifted_follows K E hE W G hG (interval K a b) c c1 sm geo V hV
               (-(inv (r * r) * ((g (c 0)) (V 0)) (c1 0))))))
-    (unit_times_within K a b a0 b1)) ;
+    (unit_times_inside K a b a0 b1)) ;
 
 # ---- the sum over a parallel orthonormal basis ----
 Schema sum_at_time (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
@@ -758,7 +755,7 @@ Schema sum_at_time (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLi
         (fn (u : Vec E) => curvatureAt K E G GG (c t) u (c1 t) (c1 t))
         (curvature_linear_1 K E W oW G GG hG dG (fst (snd lc)) (c t) (((snd (snd sm)) t) j) (c1 t) (c1 t))
         (f1 t * f1 t) (f t * f t))
-    ((((unit_times_within K a b a0 b1) t) l) l')) ;
+    ((((unit_times_inside K a b a0 b1) t) l) l')) ;
 
 End ;
 
@@ -937,7 +934,7 @@ Schema smooth_is_tame (complete : SupremumLaw K) (T : Sets Scalar) (oT : IsNormO
 Schema double_is_tame (complete : SupremumLaw K) (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si)
     (w : Scalar) : IsTameFunction K (fn (t : Scalar) => Co ((w + w) * t)) 0 1 :=
   (smooth_is_tame em K complete (interval K (-1) (1 + 1)) (interval_is_open K (-1) (1 + 1))
-    (unit_times_within K (-1) (1 + 1)
+    (unit_times_inside K (-1) (1 + 1)
       (flt_eq K (-1) (-1) (-0) 0 (refl (-1)) (group_neg_zero Group) (flt_neg K 0 1 (fzero_lt_one K)))
       (flt_eq K (0 + 1) 1 (1 + 1) (1 + 1) (gzero_left Group 1) (refl (1 + 1))
         (flt_add K 0 1 1 (fzero_lt_one K))))
@@ -1070,7 +1067,7 @@ Schema total_below (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLi
             at (frameSize K E m0 e0 w0 - 1) * kap * (fn (t : Scalar) => ((g (c t)) (c1 t)) (c1 t)) t
         = (frameSize K E m0 e0 w0 - 1) * (kap * (r * r))  by algebra)
       (refl (ricciAt K E m0 e0 w0 G GG (c t) (c1 t) (c1 t)))
-      (((rl (c t)) (((snd (snd sm)) t) ((((unit_times_within K a b a0 b1) t) l) l'))) (c1 t)))
+      (((rl (c t)) (((snd (snd sm)) t) ((((unit_times_inside K a b a0 b1) t) l) l'))) (c1 t)))
     (unit_circle K Co Si cs (w * t))
     (double_cosine K Co Si cs w t)) ;
 Schema shortest_is_short (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
