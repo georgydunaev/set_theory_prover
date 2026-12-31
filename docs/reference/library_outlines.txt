@@ -590,6 +590,8 @@ functional_analysis/kernel_criterion | Weakly continuous maps from measures to f
 functional_analysis/density_measures | The signed measure with an integrable density
 functional_analysis/full_support | Kernels and measures with full support
 functional_analysis/simon_criterion | Simon's criterion for kernels
+functional_analysis/linear_samples | A functional from its values at a dense sequence
+functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
