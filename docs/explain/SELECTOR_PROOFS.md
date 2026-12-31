@@ -180,7 +180,9 @@ functions are `number_programs`: 0, S, projections, composition and primitive re
 
 What the table in section 4 calls "in work". The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, which no result here needs.
 
-ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
+ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown. ZF has no signs 0, S, + and ·, so there
+"ZF proves its own consistency scheme" speaks of a translation of the formulas of PA. For the scheme one would have to show that ZF proves the translation of each theorem of PA, with + and ·
+defined by recursion on ω. The paper gives no such statement: it says that the methods "seem to apply" to ZF (Section 4.1).
 
 MKTDS as a coded theory: that a formula of it says "is provable in MKTDS" and satisfies the conditions of Hilbert, Bernays and Löb, as
 `provability_is_operator` shows for PA. Its axioms, rules and consistency scheme are there (`program/mktds/mktds_coded_mktds.ML.dev.md`).
