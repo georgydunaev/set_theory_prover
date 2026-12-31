@@ -1,0 +1,86 @@
+# The length of a shortest unit ray on a manifold with several charts and a lower bound for the Ricci curvature: Bär, Differential Geometry, Theorem 5.4.4
+# (Bonnet-Myers), the bound pi / s.
+#
+#   MAIN
+use "frames_on_manifold.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# If a(0), ..., a(m-1) are not negative, their sum is not negative.
+# Example: 1 + 0 + 2 = 3. Counterexample: -1 + 2 - 3 = -2 with a negative number.
+abbrevFm KeepsSign (m : Nat) := (Forall (a : (Pi (i : Nat) -> Scalar)) (h : (Forall (i : Nat) (l : IndexBelow i m) -> 0 <= a i)) -> 0 <= sumOver Group m a) ;
+Schema sums_keep_sign (m : Nat) : KeepsSign K m :=
+  (nat_rec (m. KeepsSign K m) (fn (a : (Pi (i : Nat) -> Scalar)) (h : (Forall (i : Nat) (l : IndexBelow i zero) -> 0 <= a i)) => fle_refl K 0)
+    (m. p. (fn (a : (Pi (i : Nat) -> Scalar)) (h : (Forall (i : Nat) (l : IndexBelow i (succ m)) -> 0 <= a i)) =>
+      (fadd_nonneg K (sumOver Group m (fn (i : Nat) => a (succ i))) (a zero) ((p (fn (i : Nat) => a (succ i))) (fn (i : Nat) (l : IndexBelow i m) => (h (succ i)) (below_next i m l))) ((h zero) (below_first m)))))
+    m) ;
+Schema bend_not_negative (d L J e y : Scalar) (y0 : 0 < y) (h : d <= L) (k : L <= d - 0 + half * ((J + e) * (y * y))) : 0 <= J + e * 1 :=
+  (positive_factor K (half * (y * y)) (fmul_pos K half (y * y) (fhalf_pos K) (fmul_pos K y y y0 y0)) (J + e * 1)
+    (fle_eq K (d + (-d)) 0 (d - 0 + half * ((J + e) * (y * y)) + (-d)) (half * (y * y) * (J + e * 1)) (calc d + (-d) = 0 by algebra) (calc d - 0 + half * ((J + e) * (y * y)) + (-d) = half * (y * y) * (J + e * 1) by algebra)
+      (fle_add K d (d - 0 + half * ((J + e) * (y * y))) (-d) (fle_trans K d L (d - 0 + half * ((J + e) * (y * y))) h k)))) ;
+Schema time_between (d : Scalar) (d0 : 0 < d) : (Exists (y : Scalar) * Both (0 < y) (y < d)) :=
+  (exists_intro (y. Both (0 < y) (y < d)) (fmid K 0 d) (both (0 < fmid K 0 d) (fmid K 0 d < d) (fmid_above K 0 d d0) (fmid_below K 0 d d0))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (G : ConnectionMap K E) (hG : IsConnectionMap K E W G) ;
+open normed_signs K ;
+
+# ---- a geodesic with the velocity 0 stays where it is ----
+Schema resting_acceleration (x : Vec E) (i : W x) : (acceleration K E G) (vpair K E E x 0_E) =_E 0_E :=
+  (calc (acceleration K E G) (vpair K E E x 0_E)
+    =_E (acceleration K E G) (vpair K E E x (0 \Scaling_E 0_E)) by sym zero_scaled K E 0_E
+    =_E 0 \Scaling_E (0 \Scaling_E (acceleration K E G) (vpair K E E x 0_E)) by ((((acceleration_spray K E W G hG) x) i) 0_E) 0
+    =_E 0_E by zero_scaled K E (0 \Scaling_E (acceleration K E G) (vpair K E E x 0_E))) ;
+Schema resting_geodesic (x : Vec E) (i : W x) (a b : Scalar) : IsGeodesic K E W (acceleration K E G) (fn (y : Scalar) => x) (fn (y : Scalar) => 0_E) a b :=
+  (fn (u : Scalar) (l : a < u) (l' : u < b) => (both (W x) (Both (HasSlopeAt K E (fn (y : Scalar) => x) u 0_E) (HasSlopeAt K E (fn (y : Scalar) => 0_E) u ((acceleration K E G) (vpair K E E x 0_E)))) i
+    (both (HasSlopeAt K E (fn (y : Scalar) => x) u 0_E) (HasSlopeAt K E (fn (y : Scalar) => 0_E) u ((acceleration K E G) (vpair K E E x 0_E))) (constant_slope K E x u)
+      (transport (Vec E) (z. HasSlopeAt K E (fn (y : Scalar) => 0_E) u z) 0_E ((acceleration K E G) (vpair K E E x 0_E)) (eq_sym (Vec E) ((acceleration K E G) (vpair K E E x 0_E)) 0_E (resting_acceleration K E W G hG x i)) (constant_slope K E 0_E u))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (el (vecs E))) (oW : IsNormOpen K E W) (G : ConnectionMap K E) (hG : IsConnectionMap K E W G) ;
+open normed_signs K ;
+
+Schema resting_start (x w : Vec E) (z : w =_E 0_E) (d : Scalar) (d0 : 0 < d) (X X1 : Path K E) (h : GeodesicFrom K E W (acceleration K E G) x w d X X1) (y : Scalar) (y0 : 0 <= y) (l : y < d) : X y =_E x :=
+  (fst (geodesics_agree em K E complete hE W oW (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W oW G hG) X X1 (fn (y : Scalar) => x) (fn (y : Scalar) => 0_E) (-d) d (snd h)
+    (resting_geodesic K E W G hG x (transport (Vec E) (z. W z) (X 0) x (fst (fst h)) (fst (((snd h) 0 (below_zero K d d0)) d0))) (-d) d) 0 (below_zero K d d0) d0 (fst (fst h)) (eq_trans (Vec E) (X1 0) w 0_E (snd (fst h)) z)
+    y (flt_le_trans K (-d) 0 y (below_zero K d d0) y0) l)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
+    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i))) (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i))) (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
+    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
+    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
+    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t))) (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
+    (sf : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph)) (sf1 : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph1)) (sp : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ps)) (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K) (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K)))) (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap))))) (gam : (Pi (t : (rel (ring K))) -> M)) ;
+open normed_signs K ;
+
+# ---- frames where ph is 0 ----
+Schema nothing_moves (t : Scalar) (z : ph t = 0) (v : Vec E) : ph t \Scaling_E v =_E 0_E := (eq_trans (Vec E) (ph t \Scaling_E v) (0 \Scaling_E v) 0_E (eq_map Scalar (Vec E) (r. r \Scaling_E v) (ph t) 0 z) (zero_scaled K E v)) ;
+Schema resting_starts (a : I) (x w : Vec E) (i : (codomainOf (c a)) x) (z : w =_E 0_E) : (StartsWith K M E I (i. c i) g G a x w (fn (y : Scalar) => x)) :=
+  (exists_intro (X1. (Exists (d : Scalar) * Both (0 < d) (GeodesicFrom K E (codomainOf (c a)) (acceleration K E (G a)) x w d (fn (y : Scalar) => x) X1))) (fn (y : Scalar) => 0_E)
+   (exists_intro (d. Both (0 < d) (GeodesicFrom K E (codomainOf (c a)) (acceleration K E (G a)) x w d (fn (y : Scalar) => x) (fn (y : Scalar) => 0_E))) 1 (both (0 < 1) (GeodesicFrom K E (codomainOf (c a)) (acceleration K E (G a)) x w 1 (fn (y : Scalar) => x) (fn (y : Scalar) => 0_E)) (fzero_lt_one K) (both (Both (x =_E x) (0_E =_E w)) (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) (fn (y : Scalar) => x) (fn (y : Scalar) => 0_E) (-1) 1) (both (x =_E x) (0_E =_E w) (refl x) (eq_sym (Vec E) w 0_E z)) (resting_geodesic K E (codomainOf (c a)) (G a) (k a) x i (-1) 1))))) ;
+Schema state_inside (a : I) (t : Scalar) (x v : Vec E) (h : (HasState K M E I (i. c i) g G a gam t x v)) : (codomainOf (c a)) x :=
+  (exists_elim (X. wz0. (exists_elim (V. wz1. (exists_elim (d. wz. (transport (Vec E) (z. (codomainOf (c a)) z) (X 0) x (fst (snd wz)) (fst (((snd (fst (fst wz))) 0 (below_zero K d (fst (fst (fst wz))))) (fst (fst (fst wz))))))) wz1)) wz0)) h) ;
+Schema resting_frame (ray : IsUnitRay K M E I (i. c i) g G gam) (t : Scalar) (z : ph t = 0) : (Exists (m : Nat) (a : I) (x : Vec E) * (FrameAt K M E I (i. c i) g G gam ph m t a (fn (i : Nat) (y : Scalar) => x))) :=
+  (exists_elim (a. wz0. (exists_elim (X. wz1. (exists_elim (V. wz2. (exists_elim (d. wz. (exists_elim (m. ob0. (exists_elim (b. ob. (exists_intro (m. (Exists (a : I) (x : Vec E) * (FrameAt K M E I (i. c i) g G gam ph m t a (fn (i : Nat) (y : Scalar) => x)))) m
+   (exists_intro (a. (Exists (x : Vec E) * (FrameAt K M E I (i. c i) g G gam ph m t a (fn (i : Nat) (y : Scalar) => x)))) a
+   (exists_intro (x. (FrameAt K M E I (i. c i) g G gam ph m t a (fn (i : Nat) (y : Scalar) => x))) (X 0) (exists_intro (x. (Exists (v : Vec E) (b : (Pi (i : Nat) -> Vec E)) * Both (HasState K M E I (i. c i) g G a gam t x v) (Both (IsOrthonormalBasis K E (g a x) m b) (Forall (i : Nat) (l : IndexBelow i m) -> (StartsWith K M E I (i. c i) g G a x (ph t \Scaling_E acrossPart K E (g a x) 1 (b i) v) ((fn (i : Nat) (y : Scalar) => (X 0)) i)))))) (X 0)
+   (exists_intro (v. (Exists (b : (Pi (i : Nat) -> Vec E)) * Both (HasState K M E I (i. c i) g G a gam t (X 0) v) (Both (IsOrthonormalBasis K E (g a (X 0)) m b) (Forall (i : Nat) (l : IndexBelow i m) -> (StartsWith K M E I (i. c i) g G a (X 0) (ph t \Scaling_E acrossPart K E (g a (X 0)) 1 (b i) v) ((fn (i : Nat) (y : Scalar) => (X 0)) i)))))) (V 0)
+   (exists_intro (b. Both (HasState K M E I (i. c i) g G a gam t (X 0) (V 0)) (Both (IsOrthonormalBasis K E (g a (X 0)) m b) (Forall (i : Nat) (l : IndexBelow i m) -> (StartsWith K M E I (i. c i) g G a (X 0) (ph t \Scaling_E acrossPart K E (g a (X 0)) 1 (b i) (V 0)) ((fn (i : Nat) (y : Scalar) => (X 0)) i))))) b (both (HasState K M E I (i. c i) g G a gam t (X 0) (V 0)) (Both (IsOrthonormalBasis K E (g a (X 0)) m b) (Forall (i : Nat) (l : IndexBelow i m) -> (StartsWith K M E I (i. c i) g G a (X 0) (ph t \Scaling_E acrossPart K E (g a (X 0)) 1 (b i) (V 0)) (fn (y : Scalar) => (X 0))))) (state_of K M E I (i. c i) g G a gam t X V d wz (X 0) (V 0) (refl (X 0)) (refl (V 0))) (both (IsOrthonormalBasis K E (g a (X 0)) m b) (Forall (i : Nat) (l : IndexBelow i m) -> (StartsWith K M E I (i. c i) g G a (X 0) (ph t \Scaling_E acrossPart K E (g a (X 0)) 1 (b i) (V 0)) (fn (y : Scalar) => (X 0)))) ob (fn (i : Nat) (l : IndexBelow i m) => resting_starts em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam a (X 0) (ph t \Scaling_E acrossPart K E (g a (X 0)) 1 (b i) (V 0)) (state_inside em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam a t (X 0) (V 0) (state_of K M E I (i. c i) g G a gam t X V d wz (X 0) (V 0) (refl (X 0)) (refl (V 0)))) (nothing_moves em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam t z (acrossPart K E (g a (X 0)) 1 (b i) (V 0))))))))))))) ob0)) (orthonormal_basis_of_frame em K complete E (g a (X 0)) (metric_rules K E (codomainOf (c a)) (g a) (fst ((fst gm) a)) (X 0) (state_inside em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam a t (X 0) (V 0) (state_of K M E I (i. c i) g G a gam t X V d wz (X 0) (V 0) (refl (X 0)) (refl (V 0))))) (metric_decides K E (codomainOf (c a)) (g a) (fst ((fst gm) a)) (X 0) (state_inside em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam a t (X 0) (V 0) (state_of K M E I (i. c i) g G a gam t X V d wz (X 0) (V 0) (refl (X 0)) (refl (V 0))))) m0 e0 w0 fr))) wz2)) wz1)) wz0)) (ray t)) ;
+Schema frame_rests (t : Scalar) (z : ph t = 0) (m : Nat) (a : I) (X : (Pi (i : Nat) -> Path K E)) (f : (FrameAt K M E I (i. c i) g G gam ph m t a X)) (i : Nat) (l : IndexBelow i m) : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (h : y < d) -> (AtPlace K M E I (i. c i) a (gam t) ((X i) y)))) :=
+  (exists_elim (x. wz0. (exists_elim (v. wz1. (exists_elim (b. wz. (exists_elim (X1. q0. (exists_elim (d. q. (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (h : y < d) -> (AtPlace K M E I (i. c i) a (gam t) ((X i) y)))) d (both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (h : y < d) -> (AtPlace K M E I (i. c i) a (gam t) ((X i) y))) (fst q) (fn (y : Scalar) (y0 : 0 <= y) (h : y < d) => transport (Vec E) (z. (AtPlace K M E I (i. c i) a (gam t) z)) x ((X i) y) (eq_sym (Vec E) ((X i) y) x (resting_start em K complete E hE (codomainOf (c a)) ((fst atl) a) (G a) (k a) x (ph t \Scaling_E acrossPart K E (g a x) 1 (b i) v) (nothing_moves em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam t z (acrossPart K E (g a x) 1 (b i) v)) d (fst q) (X i) X1 (snd q) y y0 h)) (place_at_state K M E I (i. c i) g G a gam t x v (fst wz)))))) q0)) ((snd (snd wz)) i l))) wz1)) wz0)) f) ;
+
+# ---- the bound ----
+Schema bend_at_rest (d : Scalar) (far : (ManifoldDistance K M E I (i. c i) g (gam 0) (gam d) d)) (a a' : I) (X X' : Path K E) (J : Scalar) (d1 d2 : Scalar) (p1 : 0 < d1) (p2 : 0 < d2) (h1 : (Forall (y : Scalar) (y0 : 0 <= y) (h : y < d1) -> (AtPlace K M E I (i. c i) a (gam 0) (X y))))
+  (h2 : (Forall (y : Scalar) (y0 : 0 <= y) (h : y < d2) -> (AtPlace K M E I (i. c i) a' (gam d) (X' y)))) (nc : (NearChains K M E I (i. c i) g G a X a' X' (d - 0) J)) : 0 <= J :=
+  (below_by_small K 0 J 1 (fst (fzero_lt_one K)) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d3. u3. (exists_elim (d4. u4. (exists_elim (d5. u5. (exists_elim (y. q. (exists_elim (L. r. (bend_not_negative K d L J e y (fst q) (distance_below_chain K M (ManifoldPiece K M E I (i. c i) g) (gam 0) (gam d) d far L (fst r)) (snd r)))
+     ((snd u3) y (fst (fst q)) (flt_le_trans K y d5 d3 (snd q) (snd (snd u5))) (gam 0) (gam d) (h1 y (fst (fst q)) (flt_le_trans K y d4 d1 (flt_le_trans K y d5 d4 (snd q) (fst (snd u5))) (fst (snd u4)))) (h2 y (fst (fst q)) (flt_le_trans K y d4 d2 (flt_le_trans K y d5 d4 (snd q) (fst (snd u5))) (snd (snd u4)))))))
+     (time_between K d5 (fst u5)))) (smaller_above K d4 d3 0 (fst u4) (fst u3)))) (smaller_above K d1 d2 0 p1 p2))) (nc e e0)))) ;
+Schema end_index_not_negative (ray : IsUnitRay K M E I (i. c i) g G gam) (d : Scalar) (d0 : 0 <= d) (far : (ManifoldDistance K M E I (i. c i) g (gam 0) (gam d) d)) (z0 : ph 0 = 0) (z1 : ph d = 0) : 0 <= Ps d - Ps 0 :=
+  (exists_elim (m. f0. (exists_elim (a. f1. (exists_elim (x. f. (exists_elim (a'. wz0. (exists_elim (X'. wz1. (exists_elim (J. wz. (fle_trans K 0 (sumOver Group m J) (Ps d - Ps 0) (((sums_keep_sign K m) J) (fn (i : Nat) (l : IndexBelow i m) => (exists_elim (d1. u1. (exists_elim (d2. u2. (bend_at_rest em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam d far a a' (fn (y : Scalar) => x) (X' i) (J i) d1 d2 (fst u1) (fst u2) (snd u1) (snd u2) ((snd (snd wz)) i l))) (frame_rests em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam d z1 m a' X' (fst wz) i l))) (frame_rests em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam 0 z0 m a (fn (i : Nat) (y : Scalar) => x) f i l)))) (fst (snd wz)))) wz1)) wz0)) ((((frames_along_ray em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m ray 0 d d0) a) (fn (i : Nat) (y : Scalar) => x)) f))) f1)) f0)) (resting_frame em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam ray 0 z0)) ;
+
+End ;
