@@ -82,4 +82,9 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.30, 3.31 | Fréchet spaces, uniform boundedness | `frechet_space.obt` |
 | 3.32 | open mapping theorem | `open_mapping_frechet.obt` |
 | 3.33, 3.35 | examples of Fréchet spaces | `smooth_function_space.obt` (with `nets_of_numbers.obt`), for real functions of one variable; the space is given by its laws; open: several variables |
-| 3.36 to 3.47 | distributions, Fourier transform | open |
+| 3.36, 3.37, 3.40, 3.43, 3.44 | test functions, distributions, derivative | `union_of_spaces.obt`, `distributions.obt`, for real functions of one variable, with the space of test functions given by its laws; (iv) of 3.40: `test_function_sequences.obt` |
+| 3.41, 3.45 | examples of distributions | `distributions.obt`: the delta distribution and its derivative; `regular_distributions.obt` (with `curve_products.obt`): continuous functions, the Heaviside function, where the functional is given by its integrals; open: 3.41 (i), (ii), (v), locally integrable functions |
+| 3.38 | convergent sequences of test functions | `convergent_in_a_part.obt`, `test_function_sequences.obt` (the supremum of the sizes in place of their sum) |
+| 3.39 | inductive limits | `union_of_spaces.obt` for seminorms that are given on the whole space; open: the general definition |
+| 3.42, 3.47 | adjoint map, transforms of tempered distributions | `tempered_distributions.obt`, for each continuous linear map of the Schwartz space into itself; open: that the Fourier transform is one |
+| 3.46 | Fourier transform on the Schwartz space | open |

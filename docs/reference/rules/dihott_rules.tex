@@ -24,6 +24,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy
 \maketitle
@@ -31,8 +33,8 @@
 This article states the rules of DIHoTT, homotopy type theory with a directed interval. This \emph{directed} type theory is by Riehl and Shulman \cite{RiehlShulman17}; the
 literature calls it simplicial type theory (STT) or sHoTT. The rules follow
 Definition 2.1 of Gratzer, Weinberger and Buchholtz \cite{GratzerWeinbergerBuchholtz24}. The theory file
-\sitelink{generated/DIHoTT.obt}{\code{program/obt/dihott.obt}} states the rules with the names given here. The file covers a part of the theory: the last
-section says what is left out. The project has no pedestal for DIHoTT, and the authors of the papers have not checked this article.
+\sitelink{generated/DIHoTT.obt}{\code{program/obt/dihott.obt}} states the rules with the names given here. The file covers a part of the theory: the
+section \emph{What the file leaves out} says what is left out. The project has no pedestal for DIHoTT, and the authors of the papers have not checked this article.
 \end{abstract}
 
 \section{What is added to HoTT}
@@ -133,6 +135,8 @@ no theorem of DIHoTT may be used in ZFCT, NBGT, MKTDS, MKTD1A, MKTD2, MKTD3 or B
 \item That composition in a Segal type is associative and has units.
 \end{itemize}
 The order of $\mathbb I$ and univalence are axioms, so a term that uses them need not compute.
+
+\rulenames{dihott}{DIHoTT}
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -24,6 +24,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy
 \maketitle
@@ -130,6 +132,8 @@ equivalent types is built from other rules, and transport along it has computati
 The file leaves out higher inductive types, $W$-types and the general scheme of inductive types. It compares levels with variables by
 the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there.
 \paragraph{Sources.} Identity types are from \cite{MartinLof75}.
+
+\rulenames{hott}{HoTT}
 
 \bibliographystyle{plain}
 \bibliography{references}
