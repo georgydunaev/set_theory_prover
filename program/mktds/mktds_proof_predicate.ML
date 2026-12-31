@@ -348,14 +348,13 @@ struct
     val sets1 = List.map (A.member_set o #1) [r_facts, s_facts, q_facts] @ #sets env1
     val able =       (* canSearch *)
       let
-        val [ny, nz, nu] = List.map F.name_of [P.y_, P.z_, P.u_]
         fun absent x (c' : thm * thm, part) =
           let val (e, c) = (element (#1 c'), #1 part)
           in impEs (at_with (is_set [] c :: sets1) [c, e] (allInE (at_with [is_set [] P.y_, is_set [] x] [P.y_, x] W.closing_keeps_absence) (place1 P.y_))) [P.absent x part, #2 c'] end
+        fun beside z y (part as ((h, _), _)) = close_def_with [] (sy "isAuxiliary" [z, y, element h]) (andIs [F.name_of y, F.name_of z, F.apart y z, h, absent z part])
         val (r_, s_, q_) = ((r_facts, r_part), (s_facts, s_part), (q_facts, q_part))
       in close_def_with [] (sy "canSearch" [P.y_, P.z_, P.u_, vr', vs', vq'])
-           (andIs ([ny, nz, nu, F.apart P.y_ P.z_, F.apart P.u_ P.y_, F.apart P.u_ P.z_] @ List.map #1 [r_facts, s_facts, q_facts] @
-                   [absent P.z_ r_, absent P.z_ s_, absent P.z_ q_, absent P.u_ r_, absent P.u_ q_, absent P.y_ s_])) end
+           (andIs [beside P.z_ P.y_ r_, beside P.u_ P.y_ r_, beside P.z_ P.u_ s_, beside P.y_ P.u_ s_, beside P.z_ P.y_ q_, beside P.u_ P.y_ q_]) end
     (* for the numeral j: the code r_at of "j is a certificate for i" and q_at of the answer; both are results of substitutions *)
     val [r_closed, s_closed, q_closed] = [closing P.y_ hj r_part, closing P.u_ hj s_part, closing P.y_ hj q_part]
     val (r_code, q_code) = (#3 (W.ends r_closed), #3 (W.ends q_closed))

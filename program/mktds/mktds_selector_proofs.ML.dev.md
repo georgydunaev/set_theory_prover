@@ -87,7 +87,8 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   that are no codes; `proof_names` does not name these proofs.
 - `[WHY]` `code_least(y, z, u, r, s, q)` has r twice, as r with the variable y and as s with the variable u. A theorem about two
   substitutions one after the other is then not needed; for given formulas both codes are computed.
-- `[WHY]` `numerals_split` says "n + S(z) = y" and not "S(z) + n = y", because then its base case and its step use the axioms for + directly.
+- `[WHY]` `numerals_split` says "n + S(z) = y" and not "S(z) + n = y": the cases z = 0 and z = S(z) of "n + z = y" are then "n = y" and this premise, by the axioms for +.
+- `[WHY]` `isAuxiliary(z, y, c)` names what each theorem on a bounded quantifier needs of its second variable z; `canBound` and `canSearch` are made of it.
 - `[WHY]` The axiom of replacement is "(for all y, c) ⟶ (for all y, c)" ⟶ s = t ⟶ c(s) ⟶ c(t). The premise is provable, so the theory is the
   same. It shows y and c: without it nothing in the axiom bounds the size of c, and a check of proofs in PA could not be a bounded formula.
 - Truth (`mktds_arithmetic_truth.ML`): `holds(c, s)` is "PA proves c with the numerals of the environment s put for its variables", and

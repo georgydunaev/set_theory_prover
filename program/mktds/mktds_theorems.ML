@@ -134,6 +134,8 @@ struct
            ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
             MKTDSSetConsistency.set_theory_does_not_prove_consistency),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
+           ("least_is_unique", "if n is the least numeral for which PA proves r, then PA proves that n is the only number with r such that no smaller number has r",
+            least_is_unique),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),
            ("name_rules", "each name is empty or a shorter name with a bit in front", MKTDSProofRules.name_rules),

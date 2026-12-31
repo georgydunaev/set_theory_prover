@@ -221,8 +221,9 @@ struct
                                              [E.not_free_in (is_set [] x) (closed hi), hd_, #2 absent_ x]
             val low1 = in_low (h1, (P1.predicate, absent1))
             val low2 = in_low (h2, (P2.predicate, absent2))
+            fun beside z y c absent = close_def_with [] (sy "isAuxiliary" [z, y, element c]) (andIs [name y, name z, F.apart y z, c, absent])
             val able = close_def_with [] (sy "canSearch" [w_, z_, t_, vd1, vd2, vf])
-              (andIs (List.map name [w_, z_, t_] @ [F.apart w_ z_, F.apart t_ w_, F.apart t_ z_, c1, c2, hf, low1 z_, low2 z_, fz, low1 t_, ft, low2 w_]))
+              (andIs [beside z_ w_ c1 (low1 z_), beside t_ w_ c1 (low1 t_), beside z_ t_ c2 (low2 z_), beside w_ t_ c2 (low2 w_), beside z_ w_ hf fz, beside t_ w_ hf ft])
           in put_closed w_ (closed hn) hf (fn hb => 
              let
                val number_r = impE (at_with [sr, A.member_set hc'] [r, vc'] quotation_is_number) hr

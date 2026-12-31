@@ -222,8 +222,7 @@ struct
         val sets = [hc, A.member_set he, A.member_set hx, A.member_set hn, hs]
         val th = closes_more sets (h, hx, hn, put_in [E.not_free_in (A.member_set hx) he] [] sets ve vx vn)
       in allSetIs [c, s] (allIs [e, x, n] (impIs (List.map concl [he, hx, hn, h]) th)) end
-    val closed_terms_are_codes = C.closed_terms_are_codes
-    fun numeral_code h = allInE closed_terms_are_codes (E.closed_numeral h)
+    fun numeral_code h = allInE C.closed_terms_are_codes (E.closed_numeral h)
     val closing_keeps_absence =
       let
         val hz = assume (set vz)
@@ -243,34 +242,14 @@ struct
                    val no_d = impEs (at_with more [vc, d] ih) [no, m1]
                in impEs (at_with more [x, vz, n, ve, d] K.substitution_keeps_absence) [E.not_free_in hz (E.closed_numeral hn), s1, no_d] end))) end
       in allSetIs [y, z] (over_environments p at0 next) end
-    (* a code with a closed term put for a variable is a code *)
+    (* a closed term can be put for a variable in a code, and the result is a code *)
     val codes_with_closed_terms =
       let
-        val (sy_, ht) = (assume (set vy), assume (mem vt E.closed_terms))
-        fun q c = conj (mem ve V.codes) (sub_ ve c vy vt)
-        val body = fn c => ex e (q c)
-        fun var_case facts =
-          let val h = K.first (hd facts) val u = A.element h val sets = [sy_, A.member_set ht, A.member_set h]
-              val c = A.variable u
-              fun is e he sc = exI e (q c) (A.element he) (andI2 he sc)
-          in K.by_cases vy u (fn eq_ => move (body o A.variable) eq_ (exI e (q (A.variable vy)) vt (andI2 (allInE closed_terms_are_codes ht) (put_in [] [] sets (A.variable vy) vy vt))))
-               (fn no => is e (C.code [h] c) (put_in [no] [] sets c vy vt)) end
-        fun const_case facts =
-          let val h = K.first (hd facts) val c = sy "code_const" [A.element h]
-          in exI e (q c) c (andI2 (C.code [h] c) (put_in [] [] [sy_, A.member_set ht, A.member_set h] c vy vt)) end
-        val app_case = K.binary (fn (h1, p1) => fn (h2, p2) => obtain p1 (fn (d1, k1) => obtain p2 (fn (d2, k2) =>
-          let val c = code_app (A.element h1) (A.element h2)
-              val sets = List.map A.member_set [ht, h1, h2, andE1 k1, andE1 k2] @ [sy_]
-              val d = code_app (Var d1) (Var d2)
-          in exI e (q c) d (andI2 (C.code [andE1 k1, andE1 k2] d) (put_in [] [andE2 k1, andE2 k2] sets c vy vt)) end)))
-        val bind_case = K.binder (fn h => fn (ha, p1) =>
-          let val (u, a) = (A.element h, A.element ha)
-              val sets = [sy_] @ List.map A.member_set [ht, h, ha]
-          in K.by_cases vy u (fn eq_ => move (fn w => body (code_bind w a)) eq_ (exI e (q (code_bind vy a)) (code_bind vy a)
-                  (andI2 (move (fn w => mem (code_bind w a) V.codes) (sym eq_) (C.code [h, ha] (code_bind u a))) (put_in [] [] sets (code_bind vy a) vy vt))))
-               (fn no => obtain p1 (fn (d1, k1) => let val d = code_bind u (Var d1) in exI e (q (code_bind u a)) d
-                  (andI2 (C.code [h, andE1 k1] d) (put_in [no, E.not_free_in (A.member_set h) ht] [andE2 k1] (A.member_set (andE1 k1) :: sets) (code_bind u a) vy vt)) end)) end)
-      in allSetI y (allInI t E.closed_terms (K.code_induction body [var_case, const_case, app_case, bind_case])) end
+        val (sy_, ht, hc) = (assume (set vy), assume (mem vt E.closed_terms), assume (mem vc V.codes))
+        fun q e = conj (mem e V.codes) (sub_ e vc vy vt)
+        val th = obtain (allInE (allInE (at_with [sy_] [vy] K.closed_terms_can_be_put) ht) hc) (fn (e', put_) =>
+          exI e (q ve) (Var e') (andI2 (impE (allE (Var e') (allInE (allInE (at_with [sy_] [vy] C.results_are_codes) (allInE C.closed_terms_are_codes ht)) hc)) put_) put_))
+      in allSetI y (allInI t E.closed_terms (allInI c V.codes th)) end
     val codes_are_closed =
       let
         val hc = assume (mem vc V.codes)
