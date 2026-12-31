@@ -26,6 +26,13 @@ Const andThen (A : type) (B : type) (s : (Answer A)) (k (x : A) : (Answer B)) |-
     (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
 End ;
 
+# whether there is an element
+Const isKept (A : type) (a : (Answer A)) |- (isKept A a) : Bool ;
+  Computation
+    (A : type) (x : A) |- (isKept A (done A x)) =COMP= true : Bool ;
+    (A : type) (m : String) |- (isKept A (wrong A m)) =COMP= false : Bool ;
+End ;
+
 # ==== tables ====
 
 # elements of A with their names

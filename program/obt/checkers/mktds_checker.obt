@@ -1050,12 +1050,7 @@ End ;
 # The key of a symbol is 1 and its name, that of an axiom or theorem 0 and its name.
 abbrevTerm symbolKey (f : String) : (List Nat) := (cons Nat 1 (codes f)) ;
 abbrevTerm statementKey (f : String) : (List Nat) := (cons Nat 0 (codes f)) ;
-Const isThere (o : (Answer Entry)) |- (isThere o) : Bool ;
-  Computation
-    (en : Entry) |- (isThere (done Entry en)) =COMP= true : Bool ;
-    (f : String) |- (isThere (wrong Entry f)) =COMP= false : Bool ;
-End ;
-abbrevTerm isNew (g : (Store Entry)) (key : (List Nat)) : Bool := (notb (isThere (recallFrom Entry key g))) ;
+abbrevTerm isNew (g : (Store Entry)) (key : (List Nat)) : Bool := (notb (isKept Entry (recallFrom Entry key g))) ;
 
 Const eqSorts (sos : (List Sort)) (sos1 : (List Sort)) |- (eqSorts sos sos1) : Bool ;
   Computation
