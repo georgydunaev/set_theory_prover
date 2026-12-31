@@ -106,9 +106,9 @@ struct
         val (vf, vg) = (element hf, element hg) val n = pair vf vg
         val sets = s_value :: List.map member_set [hf, hg]
         val c = equation_ p (vf, vg) n
-        val (f', g') = (fresh (), fresh ())
         fun body (a, b) c' = conj (eq n (pair a b)) (eq c' (equation_ p (a, b) n))
-        val fact = exInI f' (ex_in g' polynomials (body (Var f', Var g') c)) hf (exInI g' (body (vf, Var g') c) hg (andI2 (refl n) (refl c)))
+        (* the names f and g of the rule *)
+        val fact = exInI f (ex_in g polynomials (body (Var f, Var g) c)) hf (exInI g (body (vf, Var g) c) hg (andI2 (refl n) (refl c)))
         val th = SP.value_of_pairs sets (equation_rule p) (n, c) fact (fn u => fn h => members (h, fn (ha, h) => members (h, fn (hb, h) =>
               let val (e1, e2) = pair_parts (List.map member_set [ha, hb] @ sets) (andE1 h)          (* f = a, g = b *)
               in move (fn w => eq u (equation_ p (w, vg) n)) (sym e1) (move (fn w => eq u (equation_ p (element ha, w) n)) (sym e2) (andE2 h)) end)))
