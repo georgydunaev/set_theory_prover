@@ -86,4 +86,14 @@ Schema double_value_exists (J J' : OnBumps) (j : IsSignedMeasure K E J) (j' : Is
   qed ;
 End ;
 End ;
+# the difference of two kernels, and a multiple of a kernel
+Schema kernel_difference (k k' : (Pi (x y : Vec E) -> Scalar)) (B C : Scalar) (q : IsBoundedKernel K E E k B) (r : IsBoundedKernel K E E k' C) : IsBoundedKernel K E E (fn (x y : Vec E) => (k x) y - (k' x) y) (B + C) :=
+  (both (both (fn (x : Vec E) => fst (test_difference em K complete E cc un uc cn cv (k x) (k' x) (second_test em K complete E cc un uc cn cv k B q x) (second_test em K complete E cc un uc cn cv k' C r x)))
+      (fn (y : Vec E) => fst (test_difference em K complete E cc un uc cn cv (fn (x : Vec E) => (k x) y) (fn (x : Vec E) => (k' x) y) (first_test em K complete E cc un uc cn cv k B q y) (first_test em K complete E cc un uc cn cv k' C r y))))
+    (fn (x y : Vec E) => (calc |(k x) y - (k' x) y| = |(k x) y + (-1) * (k' x) y| by algebra <= |(k x) y| + |(-1) * (k' x) y| by fabs_triangle = |(k x) y| + | -((k' x) y)| by algebra
+      <= |(k x) y| + |(k' x) y| by fle_add_both fle_refl (fle_of_eq (fabs_neg ((k' x) y))) <= B + C by fle_add_both ((snd q) x y) ((snd r) x y)))) ;
+Schema kernel_multiple (k : (Pi (x y : Vec E) -> Scalar)) (B s : Scalar) (q : IsBoundedKernel K E E k B) : IsBoundedKernel K E E (fn (x y : Vec E) => s * (k x) y) (|s| * B) :=
+  (both (both (fn (x : Vec E) (a : Vec E) => times_continuous K E (fieldNormed K) (fn (y : Vec E) => s) (k x) a ((constant_continuous K E (fieldNormed K) s) a) ((fst (fst q)) x a))
+      (fn (y : Vec E) (a : Vec E) => times_continuous K E (fieldNormed K) (fn (x : Vec E) => s) (fn (x : Vec E) => (k x) y) a ((constant_continuous K E (fieldNormed K) s) a) ((snd (fst q)) y a)))
+    (fn (x y : Vec E) => (calc |s * (k x) y| = |s| * |(k x) y| by fabs_mul <= |s| * B by fmul_le fabs_nonneg ((snd q) x y)))) ;
 End ;
