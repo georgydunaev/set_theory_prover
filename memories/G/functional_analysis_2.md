@@ -7,7 +7,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 
 | Number | Subject | Where, and what is missing |
 |---|---|---|
-| 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
+| 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; division into point, continuous and residual spectrum: `spectrum_kinds.obt`; a self-adjoint operator has no residual spectrum: `selfadjoint_kinds.obt` |
 | 1.2, 1.11 | functional calculus | `operator_functions.obt`: what f(A) is for real f, only one, sums, products, norm bound; `function_exists.obt`, `continuous_functions.obt`: f(A) exists for each continuous f; `functions_on_spectrum.obt`, `spectral_mapping.obt`: iv) to vii); `complex_functions.obt`: complex f = g + i h, their spectrum in `complex_spectral_mapping.obt`; `bounded_operator_calculus.obt`: 1.11, i) to iv), for real Borel functions on the spectrum, with uniqueness; v) to viii) are in the files named for 2.44, complex functions in `complex_borel.obt` |
 | 1.3 | theorem of Riesz and Schauder | `compact_operator.obt`, `compact_spectrum.obt`; part: finite multiplicity only as "no orthonormal sequence of eigenvectors has eigenvalues that stay away from 0" |
 | 1.4, 1.5 | theorem of Hilbert and Schmidt, spectral theorem for compact operators | `compact_eigenvalue.obt`, `compact_deflation.obt`, `compact_sum.obt`; formula (1.10) with convergence in the operator norm; open: an orthonormal basis of the kernel (1.4), and (1.11) with the projections on the whole eigenspaces |
