@@ -13,13 +13,6 @@
 use "product_of_semigroups.obt";
 use "unitary_core.obt";
 
-Section (K : OrderedField) (E : (NormedSpace K)) ;
-open normed_signs K ;
-Schema same_graph_generated (G(x : Vec E)(y : Vec E) : prop) (H(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (back : (Forall (x y : Vec E) (h : H x y) -> G x y)) (to : (Forall (x y : Vec E) (h : G x y) -> H x y))
-    : IsGeneratedBy K E (x. y. H x y) T :=
-  (generated_parts K E (x. y. H x y) T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) (fn (x y : Vec E) (h : H x y) => (fst (snd (snd (snd (snd g))))) x y (back x y h)) (fn (x y : Vec E) (h : HasSlope0 K E T x y) => to x y ((snd (snd (snd (snd (snd g))))) x y h))) ;
-End ;
-
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
 # Example: A x = 2 x and B x = 3 x on C: 1 is related to 5.

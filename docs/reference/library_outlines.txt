@@ -318,6 +318,7 @@ functional_analysis/invariant_core | Invariant domains are cores
 functional_analysis/unitary_core | Cores of self-adjoint operators
 functional_analysis/product_of_semigroups | The product formula for the contraction semigroups of two unbounded operators
 functional_analysis/product_of_groups | The product formula for the unitary groups of two self-adjoint operators
+functional_analysis/growing_products | Lie's product formula for bounded operators, and the product formula for growing semigroups
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
@@ -334,6 +335,7 @@ functional_analysis/graph_projection | The projection onto the graph of an opera
 functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
 functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
 functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
+functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
@@ -457,6 +459,7 @@ functional_analysis/power_bounded_steps | Inverses whose powers have a common bo
 functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
 functional_analysis/growth_bound | Every strongly continuous semigroup has a bound M e^(wt)
 functional_analysis/general_semigroup_laws | The generator of a strongly continuous semigroup
+functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
 functional_analysis/curve_integral | The integral of a curve
@@ -636,6 +639,8 @@ differential_geometry/complex_projective_space | Real and complex projective spa
 differential_geometry/sard_on_line | Sard's theorem for functions of one variable
 differential_geometry/sard_small_dimension | Images in a space of larger dimension are null sets
 differential_geometry/sard_between_manifolds | Images in a manifold of larger dimension are null sets
+differential_geometry/flat_points | Values at points where many derivatives vanish
+differential_geometry/sard_for_functions | The critical values of a smooth function are a null set
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
