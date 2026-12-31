@@ -50,6 +50,8 @@ struct
            ("mp_lemma", "in a coded theory, by_mp(u, v) is a proof by modus ponens", mp_lemma),
            ("proof_is_nonempty", "the empty class is no proof", proof_is_nonempty),
            ("more_axioms", "a proof stays a proof when axioms are added", more_axioms),
+           ("larger_theory_proves_more", "a theory proves what a theory included in it proves", larger_theory_proves_more),
+           ("larger_theory_is_theory", "a class of axioms that includes a theory is a theory", larger_theory_is_theory),
            ("double_negation_selected", "a selector proof: for each formula a an explicit proof of its double negation introduction",
             double_negation_selected),
            ("proof_in_directed_union", "a proof from a directed union of theories is a proof from one of them", proof_in_directed_union),

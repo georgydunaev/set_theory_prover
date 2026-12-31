@@ -373,8 +373,7 @@ struct
         fun included (d, e, f) = let val z = fresh () val hz = assume (mem (Var z) d)
           in close_def_with [z] (sub d e) (allInI z d (impE (f (allSetE same (member_set hz))) hz)) end
       in allI (V "p") (impI (concl h) (use (hp, included (union, listed, iffE1), included (listed, union, iffE2)))) end
-    fun carried s h = case (concl s, concl h) of
-        (Node (_, _, [d, e]), Node (_, _, [_, c])) => impEs (at_with [] [d, e, c] (MKTDSArithmeticLaws.renamed Tower.same_theorems)) [s, h] | _ => wrong "carried"
+    val carried = MKTDSSelectorProofs.larger_proves
     val union_proves_consistency_scheme =         (* all p. if p lists the union: the union proves its consistency scheme *)
       for_listings (fn (hp, _, into_) => carried into_ (allInE MKTDSListedProvability.listed_theory_proves_consistency_scheme hp))
     val union_does_not_prove_consistency =        (* all p. if p lists the union: the union does not prove its consistency as one formula *)

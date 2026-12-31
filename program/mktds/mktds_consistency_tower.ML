@@ -48,12 +48,7 @@ struct
            (allInI n omega (allSetI a th)) end
 
     (* ---- the same members, the same theorems ---- *)
-    val same_theorems =             (* all classes d e. if d is included in e, e proves what d proves *)
-      let val (d, e) = (V "d", V "e'") val (vd, ve) = (Var d, Var e)
-          val (h, s) = (assume (proves vd vc), assume (sub vd ve))
-      in allIs [d, e, c] (impIs [concl s, concl h] (with_proof h (fn (w, p) => proves_intro (impEs (at_with [] [Var w, vc, vd, ve] (renamed SP.more_axioms)) [s, p])))) end
-    fun carried s h = case (concl s, concl h) of
-        (Node (_, _, [d, e]), Node (_, _, [_, c])) => impEs (at_with [] [d, e, c] same_theorems) [s, h] | _ => raise MKTDS "carried"
+    val carried = SP.larger_proves
     fun included t u f = let val z = fresh () in close_def_with [z] (sub t u) (allInI z t (f (assume (mem (Var z) t)))) end
     fun out_member h = A.out_of h
     (* a in trees, c a set: to prove c from "a, and PA with a is consistent" is to prove it from the two *)

@@ -124,6 +124,18 @@ struct
         val (su, sa) = proof_sets h
       in prove [u, a, d, e] [sub vd ve, proof vu va vd]
            (close_def_with [r] (proof vu va ve) (andIs [su, sa, allI r (impI (closed vr ve) (proof_member h less))])) end
+    (* A larger theory proves more, and is a theory. larger_proves gets |- d is included in e, and |- d proves a: |- e proves a *)
+    val larger_theory_proves_more =
+      let val (s, h) = (assume (sub vd ve), assume (proves vd va))
+      in allIs [d, e, a] (impIs [concl s, concl h] (with_proof h (fn (w, hw) => proves_intro (impEs (at [Var w, va, vd, ve] more_axioms) [s, hw])))) end
+    fun larger_proves s h = case (concl s, concl h) of
+        (Node (_, _, [d, e]), Node (_, _, [_, a])) => impEs (at [d, e, a] larger_theory_proves_more) [s, h] | _ => raise MKTDS "larger_proves"
+    val larger_theory_is_theory =
+      let val (s, h, m) = (assume (sub vd ve), assume (theory vd), assume (mem vx propositional))
+      in allIs [d, e] (impIs [concl s, concl h] (close_def_with [] (theory ve) (close_def_with [x] (sub propositional ve)
+           (allInI x propositional (allInE (open_def s) (allInE (open_def (open_def h)) m)))))) end
+    fun larger_is_theory s h = case concl s of
+        Node (_, _, [d, e]) => impEs (at [d, e] larger_theory_is_theory) [s, h] | _ => raise MKTDS "larger_is_theory"
 
     (* ---- the element that a class of pairs assigns to a ---- *)
     (* all f a c. isSet a --> isSet c --> (a, c) in f --> (all sets y. (a, y) in f --> y = c) --> value(f, a) = c *)

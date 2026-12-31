@@ -477,9 +477,7 @@ struct
           let
             val consistent_ = List.last (parts 3 ex)
             val included = open_def (hd (parts 3 (open_def (andE1 ex))))
-            val d = case concl included of Node (_, _, [_, d]) => d | _ => raise MKTDS "propositional_logic_consistent"
-            val larger = with_proof (assume h) (fn (u, hu) =>
-              proves_intro (impEs (at [Var u, code_bot, propositional, d] S.more_axioms) [included, hu]))
+            val larger = S.larger_proves included (assume h)
           in notE consistent_ larger end)
       in close_def_with [] (consistent propositional) (notI h th) end
 
