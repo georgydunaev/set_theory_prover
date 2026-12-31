@@ -124,4 +124,7 @@ Schema growing_not_turned : IsTurnedSemigroup K E (fn (x : Vec E) => x) (x. y. G
   (turned_parts K E (fn (x : Vec E) => x) (x. y. G x y) T (fst g) (fst (snd g)) (fst (snd (snd (snd g)))) (fst (snd (snd (snd (snd g)))))
     (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (h : G x y) => growing_keeps_graph K E (x. y. G x y) M d im T g t t0 x y h) (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => refl ((T t) x))) ;
 End ;
+Schema contraction_may_grow (G(x : Vec E)(y : Vec E) : prop) (M : Scalar) (d : (Pi (t : Scalar) -> Scalar)) (im : IsDecay K M d) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) : IsGrowingSemigroup K E (x. y. G x y) d T :=
+  (growing_parts K E (x. y. G x y) d T (fst g) (fst (snd g)) (fn (t : Scalar) (t0 : 0 <= t) => larger_bound K E E (T t) 1 (inv (d t)) (growth_at_least_one K M d im t t0) ((fst (snd (snd g))) t t0))
+    (fst (snd (snd (snd g)))) (fst (snd (snd (snd (snd g))))) (snd (snd (snd (snd (snd g)))))) ;
 End ;

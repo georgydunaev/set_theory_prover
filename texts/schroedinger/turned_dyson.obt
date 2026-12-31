@@ -30,6 +30,16 @@ abbrevFm IsTurnedSemigroup (Z : Fun K E E) (G(x : Vec E)(y : Vec E) : prop) (T :
       (Both (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((T t) x) ((T t) y))
         (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))))))) ;
 
+# The A(n) are the terms of a Dyson series for T: A(0) = P and -A(n + 1)(t) x is the integral of P(t - s) V A(n)(s) x over 0 <= s <= t <= b; |A(n)(t) x| <= |x| (Mt)^n/n!;
+# the sum of the first n terms differs from T(t) x by at most B |x| (Mt)^n/n!; and it converges to T(t) in the operator norm, uniformly for 0 <= t <= b.
+# Example: on R, P(t) = 1, V x = x, T(t) x = e^(-t) x, A(n)(t) x = (-t)^n/n! x, M = 1 and B = 1.
+# Counterexample: the same with T(t) = 1.
+abbrevFm IsDysonExpansion (P T : TimeFamily K E) (V : Fun K E E) (M b B : Scalar) (N : (Pi (n : Nat) -> TimeFamily K E)) :=
+  (Both (IsDysonSequence K E P V b N)
+    (Both (Forall (n : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |((N n) t) x|_E <= |x|_E * expTerm K (M * t) n)
+      (Both (Forall (n : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E sumOfTerms K E N n t x|_E <= B * |x|_E * expTerm K (M * t) n)
+        (Forall (e : Scalar) (e0 : 0 < e) -> Eventually (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E sumOfTerms K E N n t x|_E <= e * |x|_E)))))) ;
+
 Schema composed_is_linear (Z V : Fun K E E) (z : IsLinear K E E Z) (l : IsLinear K E E V) : IsLinear K E E (fn (w : Vec E) => Z (V w)) :=
   (both (Forall (x y : Vec E) -> Z (V (x +_E y)) =_E Z (V x) +_E Z (V y)) (Forall (c : Scalar) (x : Vec E) -> Z (V (c x)) =_E c \Scaling_E Z (V x))
     (fn (x y : Vec E) => eq_trans (Vec E) (Z (V (x +_E y))) (Z (V x +_E V y)) (Z (V x) +_E Z (V y)) (eq_map (Vec E) (Vec E) (v. Z v) (V (x +_E y)) (V x +_E V y) ((fst l) x y)) ((fst z) (V x) (V y)))
@@ -127,6 +137,17 @@ Schema turned_dyson_series (e : Scalar) (e0 : 0 < e) : Eventually (n. (Forall (t
   (dyson_series_as_sums em K E complete P lP sP cP c ZV lZ M M0 vZ T lT sT cT b B b0 B0 below J D lJ lD norms slopesP slopesT R keeps image ban cc uv N a e e0) ;
 Schema turned_term_bound (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) (n : Nat) : |((N n) t) x|_E <= |x|_E * expTerm K (M * t) n :=
   ((dyson_term_bound em K E complete P lP sP cP c ZV lZ M M0 vZ b (fst b0) N a x n) t t0 tb) ;
+Schema turned_all_parts : IsDysonExpansion K E P T ZV M b B N :=
+  proof show (Both (IsDysonSequence K E P ZV b N)
+    (Both (Forall (n : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |((N n) t) x|_E <= |x|_E * expTerm K (M * t) n)
+      (Both (Forall (n : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E sumOfTerms K E N n t x|_E <= B * |x|_E * expTerm K (M * t) n)
+        (Forall (e : Scalar) (e0 : 0 < e) -> Eventually (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> |(T t) x -_E sumOfTerms K E N n t x|_E <= e * |x|_E))))))
+    by a and (fn (n : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) => turned_term_bound em K E complete Z iz (x. y. G x y) J u dense P tP c V lV M M0 v T tT b B b0 B0 below ban cc uv N a t t0 tb x n)
+    and (fn (n : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) => turned_dyson_bound em K E complete Z iz (x. y. G x y) J u dense P tP c V lV M M0 v T tT b B b0 B0 below ban cc uv N a t t0 tb x n) and (fn (e : Scalar) (e0 : 0 < e) => turned_dyson_series em K E complete Z iz (x. y. G x y) J u dense P tP c V lV M M0 v T tT b B b0 B0 below ban cc uv N a e e0) qed ;
 End ;
+Schema turned_terms_exist (uj : UniqueChoice (Path K E) (Vec E)) : (Exists (N : (Pi (n : Nat) -> TimeFamily K E)) * IsDysonSequence K E P ZV b N) :=
+  (dyson_family_exists em K E complete P lP sP cP c ZV lZ M M0 vZ b (fst b0) ban cc uv uj) ;
+Schema turned_expansion (uj : UniqueChoice (Path K E) (Vec E)) : (Exists (N : (Pi (n : Nat) -> TimeFamily K E)) * IsDysonExpansion K E P T ZV M b B N) :=
+  (exists_elim (N. a. (exists_intro (N. IsDysonExpansion K E P T ZV M b B N) N (turned_all_parts em K E complete Z iz (x. y. G x y) J u dense P tP c V lV M M0 v T tT b B b0 B0 below ban cc uv N a))) (turned_terms_exist em K E complete Z iz (x. y. G x y) J u dense P tP c V lV M M0 v T tT b B b0 B0 below ban cc uv uj)) ;
 End ;
 End ;
