@@ -65,6 +65,11 @@ Section (K : OrderedField) (E : NormedSpace K) (D : (Pi (x : (el (vecs E))) -> p
 abbrevFm AreHeatRows := (Both (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (y : (el (vecs F))) (f : (el (vecs E))) -> (Id (el (vecs E)) ((P t) ((V y) f)) ((V y) ((P t) f)))) (Both (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (rho s)) (Forall (h s : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (s0 : (flt K (rzero (ring K)) s)) -> (Id (el (vecs E)) ((P h) (rho s)) (rho (radd (ring K) h s)))))) ;
 Schema are_heat_rows_intro (cP : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (y : (el (vecs F))) (f : (el (vecs E))) -> (Id (el (vecs E)) ((P t) ((V y) f)) ((V y) ((P t) f))))) (rD : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (rho s))) (sem : (Forall (h s : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (s0 : (flt K (rzero (ring K)) s)) -> (Id (el (vecs E)) ((P h) (rho s)) (rho (radd (ring K) h s))))) : (AreHeatRows K E D P F V rho) := (both (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (y : (el (vecs F))) (f : (el (vecs E))) -> (Id (el (vecs E)) ((P t) ((V y) f)) ((V y) ((P t) f)))) (Both (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (rho s)) (Forall (h s : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (s0 : (flt K (rzero (ring K)) s)) -> (Id (el (vecs E)) ((P h) (rho s)) (rho (radd (ring K) h s))))) cP (both (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (rho s)) (Forall (h s : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (s0 : (flt K (rzero (ring K)) s)) -> (Id (el (vecs E)) ((P h) (rho s)) (rho (radd (ring K) h s)))) rD sem)) ;
 End ;
+Section (K : OrderedField) (E : NormedSpace K) (F : NormedSpace K) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (T : TimeFamily K E) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (kk : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) ;
+# kk(t, x) is the row of T(t) at x, for all t > 0
+# Example: T(t) = e^(tL) and kk(t, x)(y) = the Gaussian kernel at y - x. Counterexample: kk(t, x) = rho(1) for all t and x.
+abbrevFm IsRowFamily := (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (AreRows K E F M d T V rho t (kk t))) ;
+End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P : TimeFamily K E) (T : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
   (kc : (IsRowCone K E (x. y. g x y) D)) (ks : (IsRowSemigroup K E D M d T)) (ko : (IsRowOrder K E D d P T)) (kv : (IsRowAction K E (x. y. g x y) D F V)) (kh : (AreHeatRows K E D P F V rho)) ;
 open normed_signs K ;
@@ -85,8 +90,8 @@ let near_row t x v := (Forall (s : Scalar) (s0 : 0 < s) (l : s <= t) -> |(T (t -
 Schema rows_same (t : Scalar) (k k' : (Pi (x : X) -> Vec E)) (r : (RowsAt t k)) (e : (Forall (x : X) -> k' x =_E k x)) : (RowsAt t k') :=
   (fn (x : X) => (transport (Vec E) (v. (near_row t x v)) (k x) (k' x) (eq_sym (Vec E) (k' x) (k x) (e x)) (r x))) ;
 Schema cone_family_exists (ban : IsBanach K E) (uc : UniqueChoice (el (vecs F)) (el (vecs E))) (uw : (UniqueChoice (Sigma (x : X) * Scalar) (Vec E))) :
-  (Exists (kk : (Pi (t : Scalar) (x : X) -> Vec E)) * (Forall (t : Scalar) (t0 : 0 < t) -> (RowsAt t (kk t)))) :=
-  (exists_elim (kk. h. (exists_intro (kk. (Forall (t : Scalar) (t0 : 0 < t) -> (RowsAt t (kk t)))) kk
+  (Exists (kk : (Pi (t : Scalar) (x : X) -> Vec E)) * (IsRowFamily K E F M d T V rho kk)) :=
+  (exists_elim (kk. h. (exists_intro (kk. (IsRowFamily K E F M d T V rho kk)) kk
     (fn (t : Scalar) (t0 : 0 < t) => (exists_elim (k. r. (rows_same em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh t k (kk t) r (h t t0 k r))) (cone_rows_exist em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh t t0 ban uc)))))
     (family_exists em K X (Vec E) 0_E RowsAt (fn (t : Scalar) (t0 : 0 < t) => (cone_rows_exist em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh t t0 ban uc))
       (fn (t : Scalar) (t0 : 0 < t) (k k' : (Pi (x : X) -> Vec E)) (r : (RowsAt t k)) (r' : (RowsAt t k')) (x : X) => (cone_rows_unique em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh t t0 k r k' r' x)) uw)) ;
