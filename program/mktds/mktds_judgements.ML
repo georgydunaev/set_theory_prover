@@ -8,6 +8,7 @@ use "mktds/mktds_proof_rules.ML";
 use "mktds/mktds_arithmetic_formulas.ML";
 use "mktds/mktds_tree_order.ML";
 use "mktds/mktds_set_theory.ML";
+use "mktds/mktds_program_runs.ML";
 structure MKTDSJudgements =
 struct
   local
@@ -18,6 +19,7 @@ struct
     structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
     structure O = MKTDSTreeOrder
+    structure PR = MKTDSProgramRuns
     structure R = MKTDSProofRules
     structure S = MKTDSSelectorProofs
     structure U = MKTDSSubstitutionValues
@@ -29,34 +31,7 @@ struct
     val variable = A.variable
     val sub_ = A.substitution
   in
-    (* ---- parts of trees ---- *)
-    val parts_are_trees =
-      let
-        val [p, q] = List.map V ["p", "q"]      (* a and b are bound in the clauses *)
-        val [vp, vq] = List.map Var [p, q]
-        fun says u = all_sets [p, q] (imp (eq u (pair vp vq)) (conj (tr vp) (tr vq)))
-        val [sa, sb] = List.map (assume o set) [vp, vq]
-        fun none u no = allSetIs [p, q] (let val e = eq u (pair vp vq) in impI e (raa (conj (tr vp) (tr vq)) (no (assume e))) end)
-        val at0 = none zero (fn e => notE (impE (at_with [sa, sb] [vp, vq] MKTDSSetFacts.pair_is_not_empty) sa) (sym e))
-        val at1 = none (one zero) (fn e => notE (at_with [sa, sb] [vp, vq] M.pair_is_not_one) (sym e))
-        fun at2 [(h1, _), (h2, _)] =
-              let val u = pair (A.element h1) (A.element h2)
-                  val e = eq u (pair vp vq)
-                  val (e1, e2) = pair_parts (sa :: sb :: List.map A.member_set [h1, h2]) (assume e)
-              in allSetIs [p, q] (impI e (andI2 (move tr e1 h1) (move tr e2 h2))) end
-          | at2 _ = raise MKTDS "parts_are_trees"
-        val th = K.least_induction ("isTreeClosed", trees) says [fn _ => at0, fn _ => at1, at2]
-        val h = assume (tr (pair va vb))
-        val sets = List.map (assume o set) [va, vb]
-      in allSetIs [a, b] (impI (concl h) (impE (at_with sets [va, vb] (allInE th h)) (refl (pair va vb)))) end
-    (* the trees that a tree is built from: |- u in trees for the variables and other parts without a definition *)
-    fun tree_parts sets h =
-      let val u = A.element h
-      in if not (O.has_variables u) then [] else case u of
-          Node ("pair", _, [s, t]) =>
-            let val th = impE (at_with (List.map (is_set sets) [s, t]) [s, t] parts_are_trees) h in tree_parts sets (andE1 th) @ tree_parts sets (andE2 th) end
-        | Var _ => [h]
-        | _ => let val (u', e) = O.view u in if u' = u then [h] else tree_parts sets (move tr e h) end end
+    val (parts_are_trees, tree_parts) = (O.parts_are_trees, O.tree_parts)
     val terms_are_trees = K.least_induction ("isTermClosed", terms) tr
       let
         fun tree1 f [(_, SOME p)] = M.tree [p] (f (A.element p)) | tree1 _ _ = raise MKTDS "terms_are_trees"
@@ -86,7 +61,7 @@ struct
        [WHY] The arguments stand in an order, and some of them several times, for which the premises of each rule have smaller numbers than its
        conclusion: a premise fits into the conclusion part by part. 0 and S(variable u) are there since "0 is put for y" and "S(y) is put for y"
        are premises of the axiom of induction. *)
-    val tags = let fun next 0 t = [] | next n t = t :: next (n - 1) (pair zero t) in zero :: next 12 (one zero) end
+    val tags = let fun next 0 t = [] | next n t = t :: next (n - 1) (pair zero t) in zero :: next 15 (one zero) end
     fun padded u = pair u (pair u (pair (pair A.pa_zero (A.succ (variable u))) (pair u u)))
     val kinds =     (* the name, the number of arguments, the body, and the facts that make it true *)
       [("says_tree", 1, fn us => hd us, fn us => []),
@@ -102,7 +77,11 @@ struct
           fn us => [sy "isDiagonal" us]),
        ("says_set_axiom", 1, fn us => padded (hd us), fn us => [mem (hd us) ST.set_axioms]),
        ("says_assumption", 1, fn us => pair (padded (hd us)) (padded (hd us)), fn us => [mem (hd us) ST.assumptions]),
-       ("says_set_proof", 2, fn us => let val (w, c) = (hd us, List.nth (us, 1)) in pair (pair w (oimp w c)) (pair (padded w) (pair (padded w) c)) end, fn us => [sy "isSetProof" us])]
+       ("says_set_proof", 2, fn us => let val (w, c) = (hd us, List.nth (us, 1)) in pair (pair w (oimp w c)) (pair (padded w) (pair (padded w) c)) end, fn us => [sy "isSetProof" us]),
+       ("says_run", 4, fn [w, p, x, y] => PR.body (w, (p, x, y)) | _ => raise MKTDS "kinds", fn [w, p, x, y] => [PR.is_run (w, (p, x, y))] | _ => raise MKTDS "kinds"),
+       ("says_listed", 3, fn [v, p, k] => PR.listing (v, (p, k)) | _ => raise MKTDS "kinds", fn [v, p, k] => [PR.is_listing (v, (p, k))] | _ => raise MKTDS "kinds"),
+       ("says_listed_proof", 3, fn [w, p, c] => pair p (pair (pair w (oimp w c)) (pair (padded w) (pair (padded w) c))) | _ => raise MKTDS "kinds",
+          fn us => [sy "isListedProof" us])]
     fun kind s = valOf (List.find (fn (s', _, _, _) => s' = s) kinds)
     fun tag_of s = let fun at ((s', _, _, _) :: ks, t :: ts) = if s' = s then t else at (ks, ts) | at _ = raise MKTDS "tag_of" in at (kinds, tags) end
     fun says (s, us) = sy s us
@@ -351,7 +330,20 @@ struct
             (fn (_, _, [ha, hb]) => [allInE (allInE ST.two_assumptions ha) hb] | _ => bad ()),
           rule "set_proof" 3 (fn [u, k, c] => ("says_set_proof", [pair u k, c]) | _ => bad ()) (fn [u, k, c] => [as_ k, pr_ (u, oimp k c)] | _ => bad ())
             (fn ([u, k, c], _, hs) => [ST.set_proof_intro (u, k, c) hs] | _ => bad ())] end
-    val rules : rule list = tree_rules @ name_rules @ difference_rules @ quotation_rules @ term_rules @ absence_rules @ substitution_rules @ axiom_rules @ proof_rules @ diagonal_rules @ set_axiom_rules
+    (* ---- the runs of programs, the axioms that a program lists, and proofs from them (mktds_program_runs.ML) ---- *)
+    fun runs_ (w, (p, x, y)) = ("says_run", [w, p, x, y])
+    fun lists_ (v, (p, k)) = ("says_listed", [v, p, k])
+    val program_rules =
+      List.map (fn (i, (name, _, xs, f)) =>
+        rule name (length xs) (fn us => let val (needs, c) = f us in runs_ (PR.held needs, c) end) (fn us => List.map runs_ (#1 (f us)))
+          (fn (us, ts, hs) => [PR.run_by (i - 1) us ts hs])) (numbered PR.steps)
+      @ List.map (fn (i, (name, _, xs, f)) =>
+        rule name (length xs) (fn us => lists_ (#3 (f us))) (fn us => let val (needs, own, _) = f us in List.map runs_ needs @ List.map lists_ own end)
+          (fn (us, ts, hs) => [PR.listed_by (i - 1) us ts hs])) (numbered PR.listing_steps)
+      @ [rule "listed_proof" 5 (fn [v, p, u, k, c] => ("says_listed_proof", [PR.held_proof (v, p, u, k), p, c]) | _ => bad ())
+           (fn [v, p, u, k, c] => [lists_ (v, (p, k)), pr_ (u, oimp k c)] | _ => bad ())
+           (fn ([v, p, u, k, c], [tv, _, _, tk, _], hs) => [PR.listed_proof_intro (v, p, u, k, c) (tv :: tk :: hs)] | _ => bad ())]
+    val rules : rule list = tree_rules @ name_rules @ difference_rules @ quotation_rules @ term_rules @ absence_rules @ substitution_rules @ axiom_rules @ proof_rules @ diagonal_rules @ set_axiom_rules @ program_rules
     (* |- the conclusion is true, from the variables as trees, and the true premises *)
     fun rule_is_sound ({conclusion, premises, prove, ...} : rule) us (ts, hs) =
       let

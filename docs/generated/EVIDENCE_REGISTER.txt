@@ -26,7 +26,7 @@ Named, not checked: read the section. Each system's rows follow.
 System  Rows  In rules  In models  In soundness  Lean  Tests
 NBGT      33        33         33            33      0      3
 BASE      20        20         20            20      0      2
-MKTD1A    63        63         63            63     23     55
+MKTD1A    63        63         63            63     23     56
 MKTD3     37        37         37            37     21     37
 
 NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
@@ -520,30 +520,30 @@ MKTD1A pedestal rules (Thm.rule_principle)
 ==========================================
 Omnis  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
-  Model:   Admissible structures; Soundness and conditional relative consistency
+  Model:   Admissible structures; Soundness and conditional relative consistency; Consistency relative to the core itself
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.omnis
   Recheck: none yet
   Self:    none yet
-  Tests:   slices f, k, n, z
+  Tests:   slices av, f, k, n, z
   Library: entry_proofs.ML, example_derivations.ML
 Credo  [principle: Reflection rules Omnis and Credo]
   Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
-  Model:   Admissible structures; Soundness and conditional relative consistency
+  Model:   Admissible structures; Soundness and conditional relative consistency; Consistency relative to the core itself
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.credo
   Recheck: none yet
   Self:    none yet
-  Tests:   slices f, h, n, z
+  Tests:   slices av, f, h, n, z
   Library: entry_proofs.ML, example_derivations.ML
 InT  [principle: Theories as part of the language, and Holds]
   Spec:    Judgements, contexts, and proof trees; Logical and domain axioms; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
-  Model:   Soundness and conditional relative consistency
+  Model:   Soundness and conditional relative consistency; Consistency relative to the core itself
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, at, z
+  Tests:   slices ao, at, av, z
   Library: entry_proofs.ML
 SigmaAx  [core]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
@@ -552,7 +552,7 @@ SigmaAx  [core]
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
-  Tests:   slices h, z
+  Tests:   slices av, h, z
   Library: epsilon_quantifiers.ML, eq_subst.ML, let_subst.ML
 SigmaClassAx  [core]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
@@ -705,7 +705,7 @@ A13  [core]
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
-  Tests:   slices at, f, h, k, l, n, v, z
+  Tests:   slices at, av, f, h, k, l, n, v, z
   Library: entry_proofs.ML, members_are_sets.ML
 IffFwd  [core]
   Spec:    Logical and domain axioms
@@ -835,8 +835,8 @@ TarskiAx  [core]
   Library: class_theory_formulas.ML
 EpsChoiceAx  [core]
   Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Consistency relative to the core itself
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Consistency relative to the core itself
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
@@ -844,12 +844,12 @@ EpsChoiceAx  [core]
   Library: epsilon_quantifiers.ML
 EpsClassAx  [principle: Class epsilon]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
-  Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
+  Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa)); Consistency relative to the core itself
+  Soundness: Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa)); Consistency relative to the core itself
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
-  Tests:   slices at
+  Tests:   slices at, av
   Library: epsilon_quantifiers.ML
 ZetaAx  [core]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
@@ -903,7 +903,7 @@ Ident  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.ident
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
-  Tests:   slices aa, ao, au, d, f, g, h, i, l, n, t, v, z
+  Tests:   slices aa, ao, au, av, d, f, g, h, i, l, n, t, v, z
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, example_derivations.ML, guarded_definitions.ML, let_subst.ML, members_are_sets.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_inequality.ML, syntax_code_substitution.ML, syntax_code_terms.ML, syntax_codes.ML, syntax_derivations.ML, syntax_encoding.ML, syntax_relations.ML, unique_members.ML
 Cut  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules; Logical and domain axioms
@@ -993,7 +993,7 @@ ForaL  [core]
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allL
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
-  Tests:   slices aa, au, d, f, g, h, l, n
+  Tests:   slices aa, au, av, d, f, g, h, l, n
   Library: entry_proofs.ML, syntax_encoding.ML
 ExisR  [core]
   Spec:    Quantifier rules and instance guards
@@ -1024,12 +1024,12 @@ ExisL  [core]
   Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML
 EncAx  [principle: Coding of syntax by classes]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
-  Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
-  Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
+  Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency; Consistency relative to the core itself
+  Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency; Consistency relative to the core itself
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
-  Tests:   none yet
+  Tests:   slices av
   Library: entries.ML, entry_proofs.ML, syntax_encoding.ML
 BinderDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
@@ -1078,7 +1078,7 @@ Slot  [core]
   Library: none
 ReflDec  [principle: Syntactic predicates inside formulas]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
-  Model:   Soundness and conditional relative consistency
+  Model:   Soundness and conditional relative consistency; Consistency relative to the core itself
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
@@ -1086,7 +1086,7 @@ ReflDec  [principle: Syntactic predicates inside formulas]
   Tests:   none yet
   Library: none
 
-Rows: 63; with Lean 23, Recheck 48, Self 0, Tests 55, Library 40.
+Rows: 63; with Lean 23, Recheck 48, Self 0, Tests 56, Library 40.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

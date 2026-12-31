@@ -11,6 +11,7 @@ struct
     structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
     structure O = MKTDSTreeOrder
+    structure PR = MKTDSProgramRuns
     structure R = MKTDSProofRules
     structure U = MKTDSSubstitutionValues
     val [e, p, t, w] = List.map V ["e", "p", "t", "w"]
@@ -242,6 +243,42 @@ struct
                    let val ts = tc :: tree_parts [A.member_set hk, #1 (proof_sets hp)] (move tr e tw)
                    in move (fn w => G [w, c]) (sym e) (finish "set_proof" [] [u, k, c] ts
                         [J "says_assumption" [k] ts [hk], J "says_proof" [u, oimp k c] ts [hp]]) end | _ => bad ())
+             | ("says_run", [w, p, x, y], [_, _, _, _, hr]) =>
+                 let
+                   val c = pair p (pair x y)
+                   fun case_ (name, _, xs, f) h = opened_form (2 + length xs + length (#1 (f (List.map Var xs)))) h (fn (us, e1 :: e2 :: rest) =>
+                     let
+                       val (needs, (p', x', y')) = f us
+                       val (ts, hs) = (List.take (rest, length xs), List.drop (rest, length xs))
+                       val w' = PR.held needs
+                       val (ep, e2) = pair_parts (List.map A.member_set ts @ sets) e2
+                       val (ex_, ey) = pair_parts (List.map A.member_set ts @ sets) e2
+                       val th = finish name [] us ts (List.map (fn ((w, (p, x, y)), h) => J "says_run" [w, p, x, y] ts [h]) (ListPair.zip (needs, hs)))
+                       val th = move (fn u => G [u, p', x', y']) (sym e1) th
+                       val th = move (fn u => G [w, u, x', y']) (sym ep) th
+                       val th = move (fn u => G [w, p, u, y']) (sym ex_) th
+                     in move (fn u => G [w, p, x, u]) (sym ey) th end | _ => bad ())
+                 in alternatives whole (impE (at_with (List.map (is_set sets) [w, c]) [w, c] PR.run_rules) hr) (List.map case_ PR.steps) end
+             | ("says_listed", [v, p, k], [_, _, _, hl]) =>
+                 let
+                   val c = pair p k
+                   fun case_ (name, _, xs, f) h =
+                     let val (needs, own, _) = f (List.map Var xs) in opened_form (2 + length xs + length needs + length own) h (fn (us, e1 :: e2 :: rest) =>
+                     let
+                       val (needs, own, (v', (p', k'))) = f us
+                       val (ts, hs) = (List.take (rest, length xs), List.drop (rest, length xs))
+                       val (ep, ek) = pair_parts (List.map A.member_set ts @ sets) e2
+                       val premises = List.map (fn (w, (p, x, y)) => ("says_run", [w, p, x, y])) needs @ List.map (fn (v, (p, k)) => ("says_listed", [v, p, k])) own
+                       val th = finish name [] us ts (List.map (fn ((s, us), h) => J s us ts [h]) (ListPair.zip (premises, hs)))
+                       val th = move (fn u => G [u, p', k']) (sym e1) th
+                       val th = move (fn u => G [v, u, k']) (sym ep) th
+                     in move (fn u => G [v, p, u]) (sym ek) th end | _ => bad ()) end
+                 in alternatives whole (impE (at_with (List.map (is_set sets) [v, c]) [v, c] PR.listing_rules) hl) (List.map case_ PR.listing_steps) end
+             | ("says_listed_proof", [w, p, c], [tw, tp, tc, h]) =>
+                 opened_form 5 (open_def h) (fn ([v, u, k], [e, tv, tk, hl, hp]) =>
+                   let val ts = tv :: tp :: tk :: tc :: tree_parts (List.map A.member_set [tv, tp, tk] @ [#1 (proof_sets hp)]) (move tr e tw)
+                   in move (fn w => G [w, p, c]) (sym e) (finish "listed_proof" [] [v, p, u, k, c] ts
+                        [J "says_listed" [v, p, k] ts [hl], J "says_proof" [u, oimp k c] ts [hp]]) end | _ => bad ())
              | ("says_assumption", [u], [tu, mu]) =>
                  let
                    fun at e th = at_1 (fn w => [w]) e th

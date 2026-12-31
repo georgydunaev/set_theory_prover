@@ -77,6 +77,9 @@ So that after a change only that library and those that use it are checked again
 @ systems/versions | What is the version of a system?
 The hash of the contents that its checks read, not a git commit (proposed by Claude, 2026-12-29; the operator has not decided). Context: a commit changes with every edit of a document, so it would forget verdicts that still hold, and it does not show an edit that is not committed. Consequences: nobody keeps version numbers by hand. The commit is still written into the reports and the pages, for a reader who wants to find the sources; it decides nothing about a kept verdict of a theory file.
 
+@ systems/proof-words | Where do the words of a displayed proof lead?
+Everything meaningful in a proof is a link (Morty, 2026-12-31). A name leads to its declaration, a variable to the place that binds it, the name of a step to the step, and a word or sign of the proof language, such as by, algebra or :=, to a page of its own. Context: only the names of theorems were links, so a reader who did not know the word algebra found no explanation. The words have pages and no glossary entries, because a page has room for checked examples from the texts, and the same word means different things in two proof languages. Consequences: the texts are in docs/reference/proof_words.txt, one part for each language, and tools/proof_words.py stops if an example is not in its file. The programs that write the links read words and no terms, so a link explains a proof and checks nothing. Pages with proofs are about two fifths larger than before. In the derivations of MKTD1A the signs inside a formula have no links, because there no sort is read from the characters of a text ([[mktd1/derivation-data]]).
+
 # ---- NBGT ----
 
 @ nbgt/purpose | What is NBGT for?

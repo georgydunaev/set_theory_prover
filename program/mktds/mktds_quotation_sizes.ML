@@ -1,11 +1,11 @@
 (* program/mktds/mktds_quotation_sizes.ML: a program gives a bound for the size of the quotation of a tree. Untrusted:
    every theorem is a value of MKTDSPedestal.thm. Choices: mktds_decision_programs.ML.dev.md. *)
-use "mktds/mktds_search_programs.ML";
+use "mktds/mktds_sentence_programs.ML";
 structure MKTDSQuotationSizes =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
-         MKTDSTruthSentences MKTDSTableContexts MKTDSTruthTables MKTDSTruthPrograms MKTDSFunctionPrograms MKTDSSearchSentences MKTDSClosedInstances MKTDSProofBounds MKTDSSearchPrograms
+         MKTDSTruthSentences MKTDSTableContexts MKTDSTruthTables MKTDSFunctionPrograms MKTDSNumeralSentences MKTDSSentencePrograms MKTDSClosedInstances
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure M = MKTDSArithmeticNumbers
@@ -21,6 +21,7 @@ struct
     fun tree_of h = allInE T.numerals_are_trees h
     val h0 = M.tree [] zero
     val closed = E.closed_numeral
+    val shows = E.shows
     val quotation = Pr.quotation
     val quotation_closed = MKTDSExtensionTrees.quotation_closed
   in
