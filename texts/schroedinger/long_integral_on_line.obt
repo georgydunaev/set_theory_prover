@@ -9,7 +9,7 @@
 # [WHY] e^(-c|s|) q(|s|) is cut off with a plateau at the distance n, because curve_is_line_integral needs a function that is 0 far out. Then n tends to infinity on both sides.
 use "../integration/curve_is_line_integral.obt";
 use "../functional_analysis/semigroup_integrals.obt";
-use "gauss_weight.obt";
+use "../integration/decay_far.obt";
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
