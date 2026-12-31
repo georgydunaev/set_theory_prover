@@ -1220,6 +1220,12 @@ class Translator:
         for c in self.constants:
             c.extra = [(a, "type") for a in sorted(c.free - set(c.near))] + [(n, t) for n, t in c.near.items() if n in c.free]
 
+    def written_out(self, text):
+        """the text without short names of types: the programs that compile theory files refuse them on the left side of a rule"""
+        for whole, name in reversed(self.short_types.items()):    # a type comes after those that it mentions
+            text = re.sub(rf"(?<![\w']){name}(?![\w'])", lambda _: whole, text)
+        return text
+
     def linked(self, text):
         def one(m):
             c = self.constants[int(m[2])]
@@ -1360,7 +1366,7 @@ class Translator:
             lines.append(f"{'Const' if i == 0 else '  and'} {c.name}{premises(shared(c) + c.params)}{' |-' if shared(c) + c.params else ''} {head(c, [n for n, _ in c.params])} : {c.result} ;")
             for bound, left, right in c.rules:
                 before = premises(shared(c) + bound).strip()
-                equation = f"{head(c, left)} =COMP= {self.linked(right)} : {c.result} ;"
+                equation = f"{head(c, map(self.written_out, left))} =COMP= {self.linked(right)} : {c.result} ;"
                 rules.append(f"    {before}{' |- ' if before else ''}{equation}" if not before or len(before) + len(equation) < 130 else f"    {before}\n      |- {equation}")
         return comment + "\n".join(lines) + "\n  Computation\n" + "\n".join(rules) + "\nEnd ;\n"
 
