@@ -1,0 +1,156 @@
+# Sard's theorem for functions of one variable: Bär, Differential Geometry, Theorem 4.1.8, for M = R = the line.
+#
+use "../integration/refined_cover.obt";
+use "../integration/tent_integral.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# The tent with the centre z and the width d, made so high that it is at least 1 at the points y with |y - z| <= d / 2.
+# Example: z = 0 and d = 1: the values at y = 0, 1/2 and 1 are 2, 1 and 0.
+abbrevTerm highTent (d z : Scalar) : NumFun K Scalar := (fn (y : Scalar) => inv d * (wideTent K d (y + (-z)))) ;
+
+Schema near_gap (A B S d s m : Scalar) (e : m = d) : (((A + B) + (-(S + S))) + (-d)) = ((A + B) + m) + (-(((s + d) + (-(s + (-d)))) + (S + S))) :=
+  (eq_trans Scalar (((A + B) + (-(S + S))) + (-d)) ((A + B) + d + (-(((s + d) + (-(s + (-d)))) + (S + S)))) ((A + B) + m + (-(((s + d) + (-(s + (-d)))) + (S + S))))
+    (calc ((A + B) + (-(S + S))) + (-d) = (A + B) + d + (-(((s + d) + (-(s + (-d)))) + (S + S))) by algebra)
+    (eq_map Scalar Scalar (z. (A + B) + z + (-(((s + d) + (-(s + (-d)))) + (S + S)))) d m (eq_sym Scalar m d e))) ;
+# d <= wideTent(d, s) for |s| <= d / 2
+Schema tent_near (d s : Scalar) (h : |s| <= half * d) : d <= (wideTent K d s) :=
+  (le_from K d (wideTent K d s) (((s + d) + (-(s + (-d)))) + (|s| + |s|)) ((|s + d| + |s + (-d)|) + (half * d + half * d))
+    (fle_add_both K ((s + d) + (-(s + (-d)))) (|s + d| + |s + (-d)|) (|s| + |s|) (half * d + half * d)
+      (fle_add_both K (s + d) (|s + d|) (-(s + (-d))) (|s + (-d)|) (fle_abs K (s + d)) (fneg_le_abs K (s + (-d))))
+      (fle_add_both K (|s|) (half * d) (|s|) (half * d) h h))
+    (near_gap K (|s + d|) (|s + (-d)|) (|s|) d s (half * d + half * d) (fhalf_sum K d))) ;
+Schema high_tent_near (d : Scalar) (d0 : 0 < d) (z y : Scalar) (h : |y + (-z)| <= half * d) : 1 <= (highTent K d z) y :=
+  (fle_trans K 1 (inv d * d) (inv d * (wideTent K d (y + (-z)))) (fle_of_eq K 1 (inv d * d) (eq_sym Scalar (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0))))
+    (fmul_le K d (wideTent K d (y + (-z))) (inv d) (fst (finv_pos K d d0)) (tent_near K d (y + (-z)) h))) ;
+Schema high_tent_nonneg (d : Scalar) (d0 : 0 < d) (z y : Scalar) : 0 <= (highTent K d z) y :=
+  (fmul_nonneg K (inv d) (wideTent K d (y + (-z))) (fst (finv_pos K d d0)) (tent_nonneg K d (y + (-z)))) ;
+Schema high_tent_bump (d z : Scalar) : IsBump K (fieldNormed K) (highTent K d z) :=
+  (bump_multiple K (fieldNormed K) (inv d) (fn (y : Scalar) => (wideTent K d (y + (-z)))) (bump_translated K (fieldNormed K) (fn (s : Scalar) => (wideTent K d s)) (tent_bump K d) (-z))) ;
+Schema tent_height (d : Scalar) (d0 : 0 < d) : inv d * (d * d + d * d) = d + d :=
+  (eq_trans Scalar (inv d * (d * d + d * d)) ((inv d * d) * (d + d)) (d + d) (calc inv d * (d * d + d * d) = (inv d * d) * (d + d) by algebra)
+    (eq_trans Scalar ((inv d * d) * (d + d)) (1 * (d + d)) (d + d) (eq_map Scalar Scalar (z. z * (d + d)) (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0))) (calc 1 * (d + d) = d + d by algebra))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) ;
+open normed_signs K ;
+Schema high_tent_integral (d : Scalar) (d0 : 0 < d) (z : Scalar) : I (highTent K d z) = d + d :=
+  (eq_trans Scalar (I (highTent K d z)) (inv d * I (fn (y : Scalar) => (wideTent K d (y + (-z))))) (d + d)
+    (snd (simple_multiple K Scalar (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (line_integral_laws em K complete I v) (inv d) (fn (y : Scalar) => (wideTent K d (y + (-z))))
+      (bump_translated K (fieldNormed K) (fn (s : Scalar) => (wideTent K d s)) (tent_bump K d) (-z))))
+    (eq_trans Scalar (inv d * I (fn (y : Scalar) => (wideTent K d (y + (-z))))) (inv d * (d * d + d * d)) (d + d)
+      (eq_map Scalar Scalar (r. inv d * r) (I (fn (y : Scalar) => (wideTent K d (y + (-z))))) (d * d + d * d)
+        (eq_trans Scalar (I (fn (y : Scalar) => (wideTent K d (y + (-z))))) (I (fn (s : Scalar) => (wideTent K d s))) (d * d + d * d)
+          (line_translated em K complete I v (fn (s : Scalar) => (wideTent K d s)) (tent_bump K d) (-z)) (tent_integral em K complete I v d)))
+      (tent_height K d d0))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# The half number i of the interval c = (t, h) from t to t + h: (t, h/2) for i = 0, and (t + h/2, h/2) for the other i.
+# Example: c = (0, 1): (0, 1/2) and (1/2, 1/2).
+abbrevTerm halfInterval (i : Nat) (c : (PairOf K (fieldNormed K) (fieldNormed K))) : (PairOf K (fieldNormed K) (fieldNormed K)) :=
+  (vpair K (fieldNormed K) (fieldNormed K) (nat_rec (i. Scalar) (fst c) (i. r. fst c + half * snd c) i) (half * snd c)) ;
+# The interval from t to t + h, where h > 0, is a part of the interval from a to b.
+# Example: a = 0, b = 2 and (t, h) = (1/2, 1).
+# Counterexample: the same with (t, h) = (1, 2).
+abbrevFm LiesWithin (a b : Scalar) (c : (PairOf K (fieldNormed K) (fieldNormed K))) := (Both (0 < snd c) (Both (a <= fst c) (fst c + snd c <= b))) ;
+# y is the value F(x) at a point x of the interval c with R(x).
+# Example: F(x) = x^2, R(x) for x = 0, c = (-1, 2) and y = 0.
+# Counterexample: the same with y = 1, because 1 is only the value at 1 and -1.
+abbrevFm IsValueOn (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (y : Scalar) :=
+  (Exists (x : Scalar) * (Both (Both (fst c <= x) (x <= fst c + snd c)) (Both (R x) (F x = y)))) ;
+# The high tent at the value of F at the right end of the interval c = (t, h), with the width M h^2.
+# Example: F(x) = x^2, M = 2 and c = (-1, 1): the high tent with the centre 0 and the width 2.
+abbrevTerm endTent (F : (Pi (x : Scalar) -> Scalar)) (M : Scalar) (c : (PairOf K (fieldNormed K) (fieldNormed K))) : NumFun K Scalar := (highTent K (M * (snd c * snd c)) (F (fst c + snd c))) ;
+
+Schema half_gap (t h k : Scalar) (e : k + k = h) : t + h + (-(t + k)) = k + (-0) :=
+  (eq_trans Scalar (t + h + (-(t + k))) (t + (k + k) + (-(t + k))) (k + (-0)) (eq_map Scalar Scalar (z. t + z + (-(t + k))) h (k + k) (eq_sym Scalar (k + k) h e)) (calc t + (k + k) + (-(t + k)) = k + (-0) by algebra)) ;
+Schema cost_of_halves (M h k : Scalar) (e : k + k = h) : 0 + (M * (k * k) + M * (k * k)) + (M * (k * k) + M * (k * k)) = half * (M * (h * h) + M * (h * h)) :=
+  (eq_trans Scalar (0 + (M * (k * k) + M * (k * k)) + (M * (k * k) + M * (k * k))) (half * (M * (h * h)) + half * (M * (h * h))) (half * (M * (h * h) + M * (h * h)))
+    (eq_trans Scalar (0 + (M * (k * k) + M * (k * k)) + (M * (k * k) + M * (k * k))) (M * (h * h)) (half * (M * (h * h)) + half * (M * (h * h)))
+      (eq_trans Scalar (0 + (M * (k * k) + M * (k * k)) + (M * (k * k) + M * (k * k))) (M * ((k + k) * (k + k))) (M * (h * h)) (calc 0 + (M * (k * k) + M * (k * k)) + (M * (k * k) + M * (k * k)) = M * ((k + k) * (k + k)) by algebra)
+        (eq_map Scalar Scalar (z. M * (z * z)) (k + k) h e))
+      (eq_sym Scalar (half * (M * (h * h)) + half * (M * (h * h))) (M * (h * h)) (fhalf_sum K (M * (h * h)))))
+    (calc half * (M * (h * h)) + half * (M * (h * h)) = half * (M * (h * h) + M * (h * h)) by algebra)) ;
+Schema left_half_end (t h b : Scalar) (h0 : 0 < h) (k : t + h <= b) : t + half * h <= b :=
+  (fle_trans K (t + half * h) (t + h) b
+    (le_from K (t + half * h) (t + h) 0 (half * h) (fst (fhalf_of_pos K h h0)) (half_gap K t h (half * h) (fhalf_sum K h))) k) ;
+Schema right_half_end (t h : Scalar) : t + half * h + half * h = t + h :=
+  (eq_trans Scalar (t + half * h + half * h) (t + (half * h + half * h)) (t + h) (calc t + half * h + half * h = t + (half * h + half * h) by algebra)
+    (eq_map Scalar Scalar (z. t + z) (half * h + half * h) h (fhalf_sum K h))) ;
+Schema half_within (a b : Scalar) (i : Nat) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) : LiesWithin K a b (halfInterval K i c) :=
+  (nat_rec (i. LiesWithin K a b (halfInterval K i c))
+    (both (0 < half * snd c) (Both (a <= fst c) (fst c + half * snd c <= b)) (fhalf_of_pos K (snd c) (fst o))
+      (both (a <= fst c) (fst c + half * snd c <= b) (fst (snd o)) (left_half_end K (fst c) (snd c) b (fst o) (snd (snd o)))))
+    (i. r. (both (0 < half * snd c) (Both (a <= fst c + half * snd c) (fst c + half * snd c + half * snd c <= b)) (fhalf_of_pos K (snd c) (fst o))
+      (both (a <= fst c + half * snd c) (fst c + half * snd c + half * snd c <= b)
+        (fle_trans K a (fst c) (fst c + half * snd c) (fst (snd o)) (le_from K (fst c) (fst c + half * snd c) 0 (half * snd c) (fst (fhalf_of_pos K (snd c) (fst o))) (calc fst c + half * snd c + (-(fst c)) = half * snd c + (-0) by algebra)))
+        (fle_trans K (fst c + half * snd c + half * snd c) (fst c + snd c) b (fle_of_eq K (fst c + half * snd c + half * snd c) (fst c + snd c) (right_half_end K (fst c) (snd c))) (snd (snd o))))))
+    i) ;
+Schema in_half (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (y : Scalar) (i j : Nat) (e : Id Nat (nadd (succ i) j) (succ (succ zero))) (s : IsValueOn K F R (halfInterval K i c) y)
+  : (Exists (i j : Nat) * Both (Id Nat (nadd (succ i) j) (succ (succ zero))) (IsValueOn K F R (halfInterval K i c) y)) :=
+  (exists_intro (i. (Exists (j : Nat) * Both (Id Nat (nadd (succ i) j) (succ (succ zero))) (IsValueOn K F R (halfInterval K i c) y))) i
+    (exists_intro (j. Both (Id Nat (nadd (succ i) j) (succ (succ zero))) (IsValueOn K F R (halfInterval K i c) y)) j
+      (both (Id Nat (nadd (succ i) j) (succ (succ zero))) (IsValueOn K F R (halfInterval K i c) y) e s))) ;
+Schema halves_cover (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (y : Scalar) (s : IsValueOn K F R c y)
+  : (Exists (i j : Nat) * Both (Id Nat (nadd (succ i) j) (succ (succ zero))) (IsValueOn K F R (halfInterval K i c) y)) :=
+  (exists_elim (x. p. (or_elim (x <= fst c + half * snd c) (fst c + half * snd c <= x) (Exists (i j : Nat) * Both (Id Nat (nadd (succ i) j) (succ (succ zero))) (IsValueOn K F R (halfInterval K i c) y))
+    (l. (in_half K F R c y zero (succ zero) (refl (succ (succ zero))) (exists_intro (x. (Both (Both (fst c <= x) (x <= fst c + half * snd c)) (Both (R x) (F x = y)))) x
+      (both (Both (fst c <= x) (x <= fst c + half * snd c)) (Both (R x) (F x = y)) (both (fst c <= x) (x <= fst c + half * snd c) (fst (fst p)) l) (snd p)))))
+    (l. (in_half K F R c y (succ zero) zero (refl (succ (succ zero))) (exists_intro (x. (Both (Both (fst c + half * snd c <= x) (x <= fst c + half * snd c + half * snd c)) (Both (R x) (F x = y)))) x
+      (both (Both (fst c + half * snd c <= x) (x <= fst c + half * snd c + half * snd c)) (Both (R x) (F x = y)) (both (fst c + half * snd c <= x) (x <= fst c + half * snd c + half * snd c) l
+        (fle_trans K x (fst c + snd c) (fst c + half * snd c + half * snd c) (snd (fst p)) (fle_of_eq K (fst c + snd c) (fst c + half * snd c + half * snd c) (eq_sym Scalar (fst c + half * snd c + half * snd c) (fst c + snd c) (right_half_end K (fst c) (snd c))))))
+        (snd p)))))
+    (fle_total K x (fst c + half * snd c)))) s) ;
+Schema cost_halved (M : Scalar) (c : (PairOf K (fieldNormed K) (fieldNormed K))) : psum K (fn (i : Nat) => M * (snd (halfInterval K i c) * snd (halfInterval K i c)) + M * (snd (halfInterval K i c) * snd (halfInterval K i c))) (succ (succ zero)) <= half * (M * (snd c * snd c) + M * (snd c * snd c)) :=
+  (fle_of_eq K (0 + (M * ((half * snd c) * (half * snd c)) + M * ((half * snd c) * (half * snd c))) + (M * ((half * snd c) * (half * snd c)) + M * ((half * snd c) * (half * snd c)))) (half * (M * (snd c * snd c) + M * (snd c * snd c)))
+    (cost_of_halves K M (snd c) (half * snd c) (fhalf_sum K (snd c)))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# At the points x with R(x) the function F is flat: |F(x) - F(u)| <= C (u - x)^2 for a <= x <= u <= b.
+# Example: F(x) = x^2, R(x) for x = 0 and C = 1. In general R(x) says that the derivative of F at x is 0.
+# Counterexample: F(x) = x, if some x < b in the interval has R(x).
+abbrevFm FlatAt (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (a b C : Scalar) :=
+  (Forall (x u : Scalar) (i : a <= x) (j : x <= u) (k : u <= b) (r : R x) -> |F x + (-(F u))| <= C * ((u + (-x)) * (u + (-x)))) ;
+
+Schema half_of_double (C s : Scalar) : half * ((C + C) * s) = C * s :=
+  (eq_trans Scalar (half * ((C + C) * s)) (half * (C * s) + half * (C * s)) (C * s) (calc half * ((C + C) * s) = half * (C * s) + half * (C * s) by algebra) (fhalf_sum K (C * s))) ;
+Schema end_step (t h x : Scalar) (i : t <= x) : t + h + (-x) <= h :=
+  (le_from K (t + h + (-x)) h t x i (calc h + (-(t + h + (-x))) = x + (-t) by algebra)) ;
+Schema value_near_end (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (a b C : Scalar) (C0 : 0 < C) (flat : FlatAt K F R a b C) (t h : Scalar) (l : a <= t) (m : t + h <= b)
+    (x : Scalar) (i : t <= x) (j : x <= t + h) (r : R x) : |F x + (-(F (t + h)))| <= half * ((C + C) * (h * h)) :=
+  (fle_trans K (|F x + (-(F (t + h)))|) (C * ((t + h + (-x)) * (t + h + (-x)))) (half * ((C + C) * (h * h)))
+    ((((((flat x) (t + h)) (fle_trans K a t x l i)) j) m) r)
+    (fle_trans K (C * ((t + h + (-x)) * (t + h + (-x)))) (C * (h * h)) (half * ((C + C) * (h * h)))
+      (fmul_le K ((t + h + (-x)) * (t + h + (-x))) (h * h) C (fst C0) (fsquare_le K (t + h + (-x)) h (fsub_nonneg K x (t + h) j) (end_step K t h x i)))
+      (fle_of_eq K (C * (h * h)) (half * ((C + C) * (h * h))) (eq_sym Scalar (half * ((C + C) * (h * h))) (C * (h * h)) (half_of_double K C (h * h)))))) ;
+Schema width_positive (C h : Scalar) (C0 : 0 < C) (h0 : 0 < h) : 0 < (C + C) * (h * h) :=
+  (fmul_pos K (C + C) (h * h) (fadd_pos_right K C C (fst C0) C0) (fmul_pos K h h h0 h0)) ;
+Schema end_tent_near (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (a b C : Scalar) (C0 : 0 < C) (flat : FlatAt K F R a b C) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) (y : Scalar) (s : IsValueOn K F R c y)
+  : 1 <= (endTent K F (C + C) c) y :=
+  (exists_elim (x. p. (high_tent_near K ((C + C) * (snd c * snd c)) (width_positive K C (snd c) C0 (fst o)) (F (fst c + snd c)) y
+    (fle_eq K (|F x + (-(F (fst c + snd c)))|) (|y + (-(F (fst c + snd c)))|) (half * ((C + C) * (snd c * snd c))) (half * ((C + C) * (snd c * snd c)))
+      (eq_map Scalar Scalar (z. |z + (-(F (fst c + snd c)))|) (F x) y (snd (snd p))) (refl (half * ((C + C) * (snd c * snd c))))
+      (value_near_end K F R a b C C0 flat (fst c) (snd c) (fst (snd o)) (snd (snd o)) x (fst (fst p)) (snd (fst p)) (fst (snd p)))))) s) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) ;
+open normed_signs K ;
+Schema flat_values_null (F : (Pi (x : Scalar) -> Scalar)) (R : (Pi (x : Scalar) -> prop)) (a b C : Scalar) (C0 : 0 < C) (flat : FlatAt K F R a b C) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c)
+  : IsNull K Scalar (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (fn (y : Scalar) => IsValueOn K F R c y) :=
+  (refined_null em K complete Scalar (PairOf K (fieldNormed K) (fieldNormed K)) (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (line_integral_laws em K complete I v) (fn (i : Nat) (c : (PairOf K (fieldNormed K) (fieldNormed K))) => (halfInterval K i c)) (succ (succ zero))
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) => (endTent K F (C + C) c)) (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) => LiesWithin K a b c) (fn (i : Nat) (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) => half_within K a b i c o)
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) => high_tent_bump K ((C + C) * (snd c * snd c)) (F (fst c + snd c)))
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) (y : Scalar) => high_tent_nonneg K ((C + C) * (snd c * snd c)) (width_positive K C (snd c) C0 (fst o)) (F (fst c + snd c)) y)
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) => (C + C) * (snd c * snd c) + (C + C) * (snd c * snd c))
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) => fle_of_eq K (I (endTent K F (C + C) c)) ((C + C) * (snd c * snd c) + (C + C) * (snd c * snd c)) (high_tent_integral em K complete I v ((C + C) * (snd c * snd c)) (width_positive K C (snd c) C0 (fst o)) (F (fst c + snd c))))
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) => cost_halved K (C + C) c)
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (y : Scalar) => IsValueOn K F R c y) (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) (y : Scalar) (s : IsValueOn K F R c y) => end_tent_near K F R a b C C0 flat c o y s)
+    (fn (c : (PairOf K (fieldNormed K) (fieldNormed K))) (o : LiesWithin K a b c) (y : Scalar) (s : IsValueOn K F R c y) => halves_cover K F R c y s) c o) ;
+End ;

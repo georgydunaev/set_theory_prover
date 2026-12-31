@@ -44,11 +44,12 @@ abbrevTerm refined (child : (Pi (i : Nat) (c : A) -> A)) (k : Nat) (T : (Pi (c :
   nat_rec (n. (Pi (c : A) -> NumFun K X)) T (n. Q. (fn (c : A) (x : X) => psum K (fn (i : Nat) => (Q ((child i) c)) x) k)) n ;
 End ;
 
-Section (K : OrderedField) (X A : (LargeType 0)) (child : (Pi (i : Nat) (c : A) -> A)) (k : Nat) (T : (Pi (c : A) -> NumFun K X)) ;
+Section (K : OrderedField) (X A : (LargeType 0)) (child : (Pi (i : Nat) (c : A) -> A)) (k : Nat) (T : (Pi (c : A) -> NumFun K X))
+    (Fit : (Pi (c : A) -> prop)) (later : (Forall (i : Nat) (c : A) (o : Fit c) -> Fit ((child i) c))) ;
 open normed_signs K ;
-Schema refined_nonneg (T0 : (Forall (c : A) (x : X) -> 0 <= (T c) x)) (n : Nat) : (Forall (c : A) (x : X) -> 0 <= ((refined K X A child k T n) c) x) :=
-  (nat_rec (n. (Forall (c : A) (x : X) -> 0 <= ((refined K X A child k T n) c) x)) T0
-    (n. h. (fn (c : A) (x : X) => psum_nonneg K (fn (i : Nat) => ((refined K X A child k T n) ((child i) c)) x) (fn (i : Nat) => (h ((child i) c)) x) k)) n) ;
+Schema refined_nonneg (T0 : (Forall (c : A) (o : Fit c) (x : X) -> 0 <= (T c) x)) (n : Nat) : (Forall (c : A) (o : Fit c) (x : X) -> 0 <= ((refined K X A child k T n) c) x) :=
+  (nat_rec (n. (Forall (c : A) (o : Fit c) (x : X) -> 0 <= ((refined K X A child k T n) c) x)) T0
+    (n. h. (fn (c : A) (o : Fit c) (x : X) => psum_nonneg K (fn (i : Nat) => ((refined K X A child k T n) ((child i) c)) x) (fn (i : Nat) => ((h ((child i) c)) (((later i) c) o)) x) k)) n) ;
 End ;
 
 Section (K : OrderedField) (X A : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
@@ -72,7 +73,7 @@ Schema refined_cost (Tl : (Forall (c : A) (o : Fit c) -> L (T c))) (cost : (Pi (
           (psum_below K (fn (i : Nat) => I ((refined K X A child k T n) ((child i) c))) (fn (i : Nat) => halves K 1 n * cost ((child i) c)) (fn (i : Nat) => (h ((child i) c)) (((later i) c) o)) k))
         (halved_total K (halves K 1 n) (fst (halves_pos K 1 (fzero_lt_one K) n)) (fn (i : Nat) => cost ((child i) c)) k (cost c) ((halved c) o))))) n) ;
 # A point of the set has a value of at least 1.
-Schema refined_covers (T0 : (Forall (c : A) (x : X) -> 0 <= (T c) x)) (S : (Pi (c : A) (x : X) -> prop)) (T1 : (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> 1 <= (T c) x))
+Schema refined_covers (T0 : (Forall (c : A) (o : Fit c) (x : X) -> 0 <= (T c) x)) (S : (Pi (c : A) (x : X) -> prop)) (T1 : (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> 1 <= (T c) x))
     (cut : (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> (Exists (i j : Nat) * Both (Id Nat (nadd (succ i) j) k) ((S ((child i) c)) x)))) (n : Nat)
   : (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> 1 <= ((refined K X A child k T n) c) x) :=
   (nat_rec (n. (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> 1 <= ((refined K X A child k T n) c) x)) T1
@@ -80,7 +81,7 @@ Schema refined_covers (T0 : (Forall (c : A) (x : X) -> 0 <= (T c) x)) (S : (Pi (
       (exists_elim (i. t. (exists_elim (j. p.
         (fle_trans K 1 (((refined K X A child k T n) ((child i) c)) x) (((refined K X A child k T (succ n)) c) x)
           ((((h ((child i) c)) (((later i) c) o)) x) (snd p))
-          (term_of_total K (fn (i : Nat) => ((refined K X A child k T n) ((child i) c)) x) (fn (i : Nat) => ((refined_nonneg K X A child k T T0 n) ((child i) c)) x) i j k (fst p)))) t))
+          (term_of_total K (fn (i : Nat) => ((refined K X A child k T n) ((child i) c)) x) (fn (i : Nat) => (((refined_nonneg K X A child k T Fit later T0 n) ((child i) c)) (((later i) c) o)) x) i j k (fst p)))) t))
         ((((cut c) o) x) s)))) n) ;
 End ;
 
@@ -101,9 +102,9 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X A
 open normed_signs K ;
 # The same for functions R(n, c) that belong to cells c.
 Schema null_by_family (R : (Pi (n : Nat) (c : A) -> NumFun K X)) (Rl : (Forall (n : Nat) (c : A) (o : Fit c) -> L ((R n) c)))
-    (R0 : (Forall (n : Nat) (c : A) (x : X) -> 0 <= ((R n) c) x)) (cost : (Pi (c : A) -> Scalar)) (cheap : (Forall (n : Nat) (c : A) (o : Fit c) -> I ((R n) c) <= halves K 1 n * cost c))
+    (R0 : (Forall (n : Nat) (c : A) (o : Fit c) (x : X) -> 0 <= ((R n) c) x)) (cost : (Pi (c : A) -> Scalar)) (cheap : (Forall (n : Nat) (c : A) (o : Fit c) -> I ((R n) c) <= halves K 1 n * cost c))
     (S : (Pi (c : A) (x : X) -> prop)) (R1 : (Forall (n : Nat) (c : A) (o : Fit c) (x : X) (s : (S c) x) -> 1 <= ((R n) c) x)) (c : A) (o : Fit c) : IsNull K X L I (fn (x : X) => (S c) x) :=
-  (null_by_costs em K complete X L I w (fn (n : Nat) => (R (succ n)) c) (fn (n : Nat) => ((Rl (succ n)) c) o) (fn (n : Nat) => (R0 (succ n)) c)
+  (null_by_costs em K complete X L I w (fn (n : Nat) => (R (succ n)) c) (fn (n : Nat) => ((Rl (succ n)) c) o) (fn (n : Nat) => ((R0 (succ n)) c) o)
     (cost c) (fn (n : Nat) => ((cheap (succ n)) c) o) (fn (x : X) => (S c) x) (fn (x : X) (s : (S c) x) (n : Nat) => ((((R1 (succ n)) c) o) x) s)) ;
 End ;
 
@@ -113,12 +114,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X A
 open normed_signs K ;
 # The points x with S(c, x) are a null set, if each cutting covers them again and halves the cost.
 # Example: the critical values of a function of one variable, sard_on_line.obt.
-Schema refined_null (Tl : (Forall (c : A) (o : Fit c) -> L (T c))) (T0 : (Forall (c : A) (x : X) -> 0 <= (T c) x))
+Schema refined_null (Tl : (Forall (c : A) (o : Fit c) -> L (T c))) (T0 : (Forall (c : A) (o : Fit c) (x : X) -> 0 <= (T c) x))
     (cost : (Pi (c : A) -> Scalar)) (Tc : (Forall (c : A) (o : Fit c) -> I (T c) <= cost c))
     (halved : (Forall (c : A) (o : Fit c) -> psum K (fn (i : Nat) => cost ((child i) c)) k <= half * cost c))
     (S : (Pi (c : A) (x : X) -> prop)) (T1 : (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> 1 <= (T c) x))
     (cut : (Forall (c : A) (o : Fit c) (x : X) (s : (S c) x) -> (Exists (i j : Nat) * Both (Id Nat (nadd (succ i) j) k) ((S ((child i) c)) x))))
     (c : A) (o : Fit c) : IsNull K X L I (fn (x : X) => (S c) x) :=
   (null_by_family em K complete X A L I w Fit (fn (n : Nat) => refined K X A child k T n) (fn (n : Nat) => refined_simple K X A L I w child k T Fit later Tl n)
-    (fn (n : Nat) => refined_nonneg K X A child k T T0 n) cost (fn (n : Nat) => refined_cost K X A L I w child k T Fit later Tl cost Tc halved n) S (fn (n : Nat) => refined_covers K X A L I w child k T Fit later T0 S T1 cut n) c o) ;
+    (fn (n : Nat) => refined_nonneg K X A child k T Fit later T0 n) cost (fn (n : Nat) => refined_cost K X A L I w child k T Fit later Tl cost Tc halved n) S (fn (n : Nat) => refined_covers K X A L I w child k T Fit later T0 S T1 cut n) c o) ;
 End ;
