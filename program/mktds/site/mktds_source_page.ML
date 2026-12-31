@@ -13,8 +13,8 @@ local
   datatype token = Space of string | Word of string | Text of string | Sign of string | Comment of string
 
   (* longer signs first *)
-  val signs = ["<-->", "-->", "/\", "\\/", ":=", "!="]
-  fun is_letter c = Char.isAlphaNum c orelse c = #"_" orelse c = #"\" orelse c = #"'"
+  val signs = ["<-->", "-->", "/\\", "\\/", ":=", "!="]
+  fun is_letter c = Char.isAlphaNum c orelse c = #"_" orelse c = #"\\" orelse c = #"'"
   fun tokens s =
     if Substring.isEmpty s then []
     else
@@ -40,7 +40,7 @@ local
   fun step_id name = "step-" ^ name
 
   (* the entry of a sign or word of the formulas *)
-  val symbols = [("<-->", "equivalence"), ("-->", "implication"), ("/\", "conjunction"), ("\\/", "disjunction"), ("~", "negation"), ("=", "equality"),
+  val symbols = [("<-->", "equivalence"), ("-->", "implication"), ("/\\", "conjunction"), ("\\/", "disjunction"), ("~", "negation"), ("=", "equality"),
                  ("!=", "equality"), ("in", "membership"), ("notin", "membership"), ("Bot", "falsity"), ("forall", "forall"), ("exists", "exists"), ("set", "isSet")]
   val marks = [("(", "paren"), (")", "paren"), ("[", "bracket"), ("]", "bracket"), (":=", "becomes"), (":", "colon"), (";", "semicolon"), (",", "comma"),
                (".", "dot"), ("/", "bracket")]

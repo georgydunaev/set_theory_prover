@@ -319,3 +319,37 @@ Begins the side conditions of a [[scheme]], such as "x not free in P". An instan
 
 @ mktds/discouraged | discouraged
 A label: new proofs should not cite this entry. It names the reason and, behind the word use, what to cite instead. It is advice and changes no theorem. The reasons are explained in the [site:glossary/math.html#discouraged-usage|glossary].
+
+@ mktds/step | = Step
+In `name = rule arguments;` the sign = gives a name to a step of the [[proof]]: the name stands for the sentence that the rule proves, and later steps use it. Inside a formula = is the equality of two classes.
+
+> program/mktds/library.mktds ex_intro
+
+@ mktds/variable | Variables
+A small letter such as x is a variable of the theory: it stands for any class. A letter that no quantifier binds is free. A [[scheme]] may name its bound variables by letters too, and an instance may choose others: `[x := u]`.
+
+A capital letter such as P or T is a [site:glossary/mktds.html#metavariable|metavariable]: it stands for a formula or a term.
+
+@ mktds/number | Numbers
+A number says which part is meant: `andE 1 h` is the first half of the conjunction that h proves, `andE 2 h` the second.
+
+@ mktds/paren | ( ) Parentheses
+Show what belongs together. In a [[proof]] every formula or term that a rule takes stands in parentheses, so that it is not mistaken for the name of a [[step]].
+
+@ mktds/bracket | [ ] Brackets
+Behind a cited entry, `[P := (x in y), T := (z)]` says what its metavariables and bound variables are, see [[becomes]]. In a statement, P[T/x] is the formula P with T in the place of x, see the glossary on [site:glossary/mktds.html#substitution|substitution].
+
+@ mktds/becomes | := Chosen as
+`P := (x in y)` says that P is x in y in this instance of a [[scheme]] or an [[axiom]].
+
+@ mktds/colon | : Colon
+Separates the name of a declaration, with its comment, from what it states.
+
+@ mktds/semicolon | ; Semicolon
+Ends a [[step]] of a proof.
+
+@ mktds/dot | . Dot
+Separates the variables behind a quantifier from the formula that it is about. The formula reaches as far to the right as possible.
+
+@ mktds/comma | , Comma
+Separates side conditions, or the choices in [[bracket|brackets]].
