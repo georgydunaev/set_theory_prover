@@ -198,6 +198,7 @@ ROLES = {
     "mktds/mktds_inconsistency_scheme.ML": ("library", "MKTDS PA proves each instance of 'n is no proof that falsity is provable', and not the scheme"),
     "mktds/mktds_iterated_consistency.ML": ("library", "MKTDS the iterated consistency statements of PA are true"),
     "mktds/mktds_consistency_tower.ML": ("library", "MKTDS the union of PA, PA + Con(PA), ... is consistent"),
+    "mktds/mktds_tower_program.ML": ("library", "MKTDS a program lists the axioms of the union of PA, PA + Con(PA), ..., which proves its own consistency scheme"),
     "mktds/mktds_quoted_language.ML": ("library", "MKTDS the code of a formula of MKTDS, with a symbol for each symbol"),
     "mktds/mktds_coded_mktds.ML": ("library", "MKTDS the axioms and rules of MKTDS as a coded theory, read off the pedestal"),
     "mktds/mktds_own_consistency.ML": ("library", "MKTDS MKTDS seen from inside, and its own consistency scheme"),
