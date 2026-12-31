@@ -112,10 +112,11 @@ struct
     fun after_result (x, y) = ex z1 (conjs [set vz1, computes vk x vz1, computes vj vz1 y])
     fun step_result (x, y) = ex z1 (ex z2 (conjs [set vz1, set vz2, computes (form 6 [vj, vk]) (pair vp' va') vz1,
           computes (form 6 [vj, vk]) (pair vp' vb') vz2, computes vk (pair x (pair vz1 vz2)) y]))
-    fun part_result which (x, y) = conj (imp (leaf x) (eq y x)) (all_sets [a', b'] (imp (eq x (pair va' vb')) (eq y (which (va', vb')))))
+    fun side left (x, y) = if left then x else y
+    fun part_result left (x, y) = conj (imp (leaf x) (eq y x)) (all_sets [a', b'] (imp (eq x (pair va' vb')) (eq y (side left (va', vb')))))
     fun recursion_result (x, y) = conj (imp (base_input x) (computes vj x y))
           (all_sets [p', a', b'] (imp (eq x (pair vp' (pair va' vb'))) (step_result (x, y))))
-    val results = [([a'], [va'], fn (_, y) => eq y va'), ([], [], fn (x, y) => eq y x), ([], [], part_result #1), ([], [], part_result #2),
+    val results = [([a'], [va'], fn (_, y) => eq y va'), ([], [], fn (x, y) => eq y x), ([], [], part_result true), ([], [], part_result false),
                    ([j, k], [vj, vk], pair_result), ([j, k], [vj, vk], after_result), ([j, k], [vj, vk], recursion_result)]
     fun shape i (u, x, y) = let val (vs, es, result) = List.nth (results, i) in all_sets vs (imp (eq u (form i es)) (result (x, y))) end
     fun shapes q = conjs (List.tabulate (7, fn i => shape i q))
@@ -146,74 +147,71 @@ struct
        fn [j, k, x, y, z] => (form 4 [j, k], x, pair y z) | _ => wrong (), fn [j, k, x, _, y] => (form 5 [j, k], x, y) | _ => wrong (),
        fn [j, k, x, y] => (form 6 [j, k], x, y) | _ => wrong (),
        fn [j, k, p, a, b, _, _, y] => (form 6 [j, k], pair p (pair a b), y) | _ => wrong ()]
+    (* Each rule gives a result of the shape for its kind of program. A proof gets the values vs of the variables of the rule, its program, input and result, |- the
+       variables are sets, the facts of the rule, and eqs (): the equations of the arguments of the program with those of the shape. *)
+    val primed_sets = List.map (assume o set) [va', vb', vp']
+    fun fact facts i = #1 (List.nth (facts, i))
+    (* |- some v1 v2. body, at s1 and s2 *)
+    fun some2 body (s1, s2) th = case body of
+        Node (_, [v1], [q as Node (_, [v2], [_])]) => exI v1 q s1 (case put [] s1 v1 q of Node (_, _, [q']) => exI v2 q' s2 th | _ => raise MKTDS "some2")
+      | _ => raise MKTDS "some2"
+    (* the shape of "left" and "right": a leaf stays, and a pair gives a part *)
+    fun part_shape left (x, y) on_leaf on_pair =
+      let val e = eq x (pair va' vb')
+      in andI2 (impI (leaf x) (on_leaf (assume (leaf x)))) (allSetIs [a', b'] (impI e (on_pair (eq y (side left (va', vb'))) (assume e)))) end
+    fun part_of_leaf left (_, (_, x, y), sets, facts) _ =
+      part_shape left (x, y) (fn _ => refl x) (fn goal => fn e => raa goal (leaf_is_no_pair (primed_sets @ sets) (fact facts 0) e))
+    fun part_of_pair left (_, (_, x, y), sets, _) _ =
+      part_shape left (x, y) (fn l => raa (eq y x) (leaf_is_no_pair sets l (refl x))) (fn _ => fn e => side left (pair_parts (primed_sets @ sets) e))
+    (* the arguments j0, k0 of the rule are the j, k of the shape f *)
+    fun with_jk f (j', k') = put [] k' k (put [] j' j f)
+    fun same_arguments sets eqs (j0, k0) q th =
+      let val (e1, e2) = pair_parts sets (eqs ()) in move (fn w => q (vj, w)) e2 (move (fn w => q (w, k0)) e1 th) end
+    fun pairing_shape ([j0, k0, _, y1, y2], (_, x, y), sets, facts) eqs =
+          let val whole = with_jk (pair_result (x, y))
+          in same_arguments sets eqs (j0, k0) whole (some2 (whole (j0, k0)) (y1, y2) (andIs [is_set sets y1, is_set sets y2, fact facts 0, fact facts 1, refl y])) end
+      | pairing_shape _ _ = wrong ()
+    fun after_shape ([j0, k0, _, z0, _], (_, x, y), sets, facts) eqs =
+          let val whole = with_jk (after_result (x, y))
+          in same_arguments sets eqs (j0, k0) whole (case whole (j0, k0) of
+               Node (_, [v], [q]) => exI v q z0 (andIs [is_set sets z0, fact facts 0, fact facts 1]) | _ => wrong ()) end
+      | after_shape _ _ = wrong ()
+    (* a recursion: the result at a base input, and the one at (p', (a', b')). Only one of the two cases is possible *)
+    fun recursion_shape sets eqs (j0, k0) (x, y) at_base at_pair =
+      let
+        val e = eq x (pair vp' (pair va' vb'))
+        val step = put [] k0 k (put [] j0 j (step_result (x, y)))
+      in same_arguments sets eqs (j0, k0) (with_jk (recursion_result (x, y)))
+           (andI2 (impI (base_input x) (at_base (computes j0 x y) (assume (base_input x)))) (allSetIs [p', a', b'] (impI e (at_pair step (assume e))))) end
+    fun base_shape ([j0, k0, _, _], (_, x, y), sets, facts) eqs = recursion_shape sets eqs (j0, k0) (x, y)
+          (fn _ => fn _ => fact facts 1) (fn goal => fn e => raa goal (base_is_no_pair (primed_sets @ sets) (fact facts 0) e))
+      | base_shape _ _ = wrong ()
+    fun step_shape ([j0, k0, p0, a0, b0, y1, y2, _], (_, x, y), sets, facts) eqs = recursion_shape sets eqs (j0, k0) (x, y)
+          (fn goal => fn h => raa goal (base_is_no_pair sets h (refl x)))
+          (fn goal => fn e =>
+            let
+              val (e1, e2) = pair_parts (primed_sets @ sets) e
+              val (e2, e3) = pair_parts (primed_sets @ sets) e2
+              fun input_moved e' (a0, y') th =         (* from the input (p0, a0) to (p', a') *)
+                let val u = form 6 [j0, k0]
+                in move (fn w => computes u (pair w (right_side e')) y') e1 (move (fn w => computes u (pair p0 w) y') e' th) end
+            in some2 goal (y1, y2) (andIs [is_set sets y1, is_set sets y2, input_moved e2 (a0, y1) (fact facts 0), input_moved e3 (b0, y2) (fact facts 1), fact facts 2]) end)
+      | step_shape _ _ = wrong ()
     val result_shapes =
       let
-        (* own: the proof for the shape of the same kind i, from the equations of the arguments *)
-        fun all_shapes i (q as (u, _, _)) sets own =
+        (* own: the proof for the shape of the same kind i; the program of another kind has another tag *)
+        fun all_shapes i (q as (u, x, y)) sets own =
           andIs (List.tabulate (7, fn j =>
             let
               val (vs, es, result) = List.nth (results, j)
               val e = eq u (form j es)
-              val sets = List.map (assume o set) es @ sets
-              fun parts_of () = program_parts sets (assume e)
-              val (_, x, y) = q
-            in allSetIs vs (impI e (if i = j then own sets (fn () => #2 (parts_of ())) else raa (result (x, y)) (tags_differ (#1 (parts_of ()))))) end))
-        val [sa', sb', sp'] = List.map (assume o set) [va', vb', vp']
-        fun kind i prove r = (r, fn vs => fn sets => fn facts => let val q = r vs in all_shapes i q sets (fn sets => fn eqs => prove (vs, q, sets, facts) eqs) end)
-        fun fact facts i = #1 (List.nth (facts, i))
-        fun some2 body (s1, s2) th = case body of
-            Node (_, [v1], [q as Node (_, [v2], [_])]) => exI v1 q s1 (case put [] s1 v1 q of Node (_, _, [q']) => exI v2 q' s2 th | _ => raise MKTDS "some2")
-          | _ => raise MKTDS "some2"
-        fun on_leaf (_, (_, x, _), sets, facts) _ =
-          andI2 (impI (leaf x) (refl x)) (allSetIs [a', b'] (let val e = eq x (pair va' vb')
-            in impI e (raa (eq x (hd [va'])) (leaf_is_no_pair (sa' :: sb' :: sets) (fact facts 0) (assume e))) end))
-        fun on_leaf_right (_, (_, x, _), sets, facts) _ =
-          andI2 (impI (leaf x) (refl x)) (allSetIs [a', b'] (let val e = eq x (pair va' vb')
-            in impI e (raa (eq x vb') (leaf_is_no_pair (sa' :: sb' :: sets) (fact facts 0) (assume e))) end))
-        fun on_pair which (_, (_, x, y), sets, _) _ =
-          andI2 (impI (leaf x) (raa (eq y x) (leaf_is_no_pair sets (assume (leaf x)) (refl x))))
-            (allSetIs [a', b'] (let val e = eq x (pair va' vb') in impI e (which (pair_parts (sa' :: sb' :: sets) (assume e))) end))
-        (* the arguments j, k of the rule are those of the shape *)
-        fun same_arguments sets eqs (j0, k0) q th =
-          let val (e1, e2) = pair_parts sets (eqs ()) in move (fn w => q (vj, w)) e2 (move (fn w => q (w, k0)) e1 th) end
-        fun with_jk f = fn (j', k') => put [] k' k (put [] j' j f)
-        fun on_pairing ([j0, k0, _, y1, y2], (_, x, y), sets, facts) eqs = same_arguments sets eqs (j0, k0) (with_jk (pair_result (x, y)))
-              (some2 (with_jk (pair_result (x, y)) (j0, k0)) (y1, y2) (andIs [is_set sets y1, is_set sets y2, fact facts 0, fact facts 1, refl y]))
-          | on_pairing _ _ = wrong ()
-        fun on_after ([j0, k0, _, z0, _], (_, x, y), sets, facts) eqs = same_arguments sets eqs (j0, k0) (with_jk (after_result (x, y)))
-              (case with_jk (after_result (x, y)) (j0, k0) of
-                 Node (_, [v], [q]) => exI v q z0 (andIs [is_set sets z0, fact facts 0, fact facts 1]) | _ => wrong ())
-          | on_after _ _ = wrong ()
-        fun on_base ([j0, k0, _, _], (_, x, y), sets, facts) eqs =
-              let
-                val (sets', base) = (sa' :: sb' :: sp' :: sets, fact facts 0)
-                val e = eq x (pair vp' (pair va' vb'))
-                val no = base_is_no_pair sets' base (assume e)          (* a base input is no (p', (a', b')) *)
-                fun whole jk = with_jk (recursion_result (x, y)) jk
-                val step = (case whole (j0, k0) of Node (_, _, [_, Node (_, _, [Node (_, _, [Node (_, _, [Node (_, _, [_, g])])])])]) => g | _ => wrong ())
-              in same_arguments sets eqs (j0, k0) whole (andI2 (impI (base_input x) (fact facts 1)) (allSetIs [p', a', b'] (impI e (raa step no)))) end
-          | on_base _ _ = wrong ()
-        fun on_step ([j0, k0, p0, a0, b0, y1, y2, _], (_, x, y), sets, facts) eqs =
-              let
-                val sets' = sa' :: sb' :: sp' :: sets
-                val inner = pair a0 b0
-                fun whole jk = with_jk (recursion_result (x, y)) jk
-                val h = base_input x
-                val no = base_is_no_pair sets (assume h) (refl x)
-                val e = eq x (pair vp' (pair va' vb'))
-                val (e1, e2) = pair_parts sets' (assume e)
-                val (e2, e3) = pair_parts sets' e2
-                val rec_ = form 6 [j0, k0]
-                val body = put [] k0 k (put [] j0 j (step_result (x, y)))
-                val h1 = move (fn w => computes rec_ (pair w va') y1) e1 (move (fn w => computes rec_ (pair p0 w) y1) e2 (fact facts 0))
-                val h2 = move (fn w => computes rec_ (pair w vb') y2) e1 (move (fn w => computes rec_ (pair p0 w) y2) e3 (fact facts 1))
-                val step = some2 body (y1, y2) (andIs [is_set sets y1, is_set sets y2, h1, h2, fact facts 2])
-              in same_arguments sets eqs (j0, k0) whole
-                   (andI2 (impI h (raa (computes j0 x y) no)) (allSetIs [p', a', b'] (impI e step))) end
-          | on_step _ _ = wrong ()
-        val proofs = [kind 0 (fn _ => fn eqs => eqs ()), kind 1 (fn (_, (_, x, _), _, _) => fn _ => refl x), kind 2 on_leaf, kind 2 (on_pair #1),
-                      kind 3 on_leaf_right, kind 3 (on_pair #2), kind 4 on_pairing, kind 5 on_after, kind 6 on_base, kind 6 on_step]
-      in by_induction shapes (List.map (fn (prove, r) => prove r) (ListPair.zip (proofs, rule_ends))) end
+              fun parts_of () = program_parts (List.map (assume o set) es @ sets) (assume e)
+            in allSetIs vs (impI e (if i = j then own (List.map (assume o set) es @ sets) (fn () => #2 (parts_of ()))
+                                    else raa (result (x, y)) (tags_differ (#1 (parts_of ()))))) end))
+        fun kind (i, prove) r = (r, fn vs => fn sets => fn facts => all_shapes i (r vs) sets (fn sets => prove (vs, r vs, sets, facts)))
+        val proofs = [(0, fn _ => fn eqs => eqs ()), (1, fn (_, (_, x, _), _, _) => fn _ => refl x), (2, part_of_leaf true), (2, part_of_pair true),
+                      (3, part_of_leaf false), (3, part_of_pair false), (4, pairing_shape), (5, after_shape), (6, base_shape), (6, step_shape)]
+      in by_induction shapes (ListPair.map (fn (p, r) => kind p r) (proofs, rule_ends)) end
 
     (* ---- each program has at most one result ---- *)
     val programs_have_one_result =
@@ -377,75 +375,74 @@ struct
     fun instance e c n = sy "isInstance" [e, c, n]
     val numerals_are_trees =
       E.numeral_induction (n, is_tree) (tree [] A.pa_zero) (fn (h, p) => tree [p] (A.succ (element h)))
+    fun has_all_instances c j = all_in n numerals (all_set e (imp (instance ve c vn) (computes j vn ve)))      (* the program j computes c(n) from n *)
+    fun instances_computed c = ex_in j programs (has_all_instances c vj)
     val instances_are_primitive_recursive =
       let
         val hn = assume (mem vn numerals)
         val (tn, sn) = (allInE numerals_are_trees hn, member_set hn)
         val s0 = is_set [] zero
-        fun body c j = all_in n numerals (all_set e (imp (instance ve c vn) (computes j vn ve)))
-        fun claim c = ex_in j programs (body c vj)
-        (* prove gets the four facts of substitution_parts about e and c, and gives |- the program and |- its result e *)
-        fun pack sets c prove =
+        fun result_set h = hd (A.substitution_sets h)
+        (* the claim for c, from |- a program j; prove gets the four facts of substitution_parts about an instance e of c, and gives |- computes j n e *)
+        fun pack sets c hj prove =
           let
             val h = assume (instance ve c vn)
-            val st = is_set sets c
-            val ps = parts 4 (impE (at_with [s0, sn, st] [zero, vn, ve, c] U.substitution_parts) (open_def h))
-            val (hj, th) = prove ps
-          in exInI j (body c vj) hj (allInI n numerals (allSetI e (impI (concl h) th))) end
-        fun equal_to e_ (hj, th) = (hj, move (fn w => computes (element hj) vn w) (sym e_) th)
-        fun absent hc no = pack [member_set hc] (element hc) (fn ps =>
-          equal_to (impE (hd ps) no) (program_for tn ([], [M.code_tree hc], []) (element hc)))
+            val ps = parts 4 (impE (at_with [s0, sn, is_set sets c] [zero, vn, ve, c] U.substitution_parts) (open_def h))
+          in exInI j (has_all_instances c vj) hj (allInI n numerals (allSetI e (impI (concl h) (prove ps)))) end
+        (* for one variable in place of the results of the parts: r1, ..., rm from the programs js; whole makes the result from them *)
+        fun composed (facts : (thm * thm) list) constant whole =
+          let
+            val rs = List.map (fn _ => fresh ()) facts
+            val hs = ListPair.map (fn ((hj, _), r) => assume (computes (element hj) vn (Var r))) (facts, rs)
+            val (hj, th) = program_for tn (ListPair.map (fn ((hj, _), h) => (hj, h)) (facts, hs), constant, List.map (assume o set o Var) rs) (whole (List.map Var rs))
+          in (hj, allSetIs rs (impIs (List.map concl hs) th)) end
+        (* |- computes j n (whole r1 ... rm), from what composed gives and |- ri is part i with n for the variable *)
+        fun at_results (facts, th) ks =
+          impEs (at_with (List.map result_set ks) (List.map result ks) th)
+            (ListPair.map (fn ((_, f), k) => impE (at_with [result_set k] [result k] (allInE f hn)) (S.instance_from k)) (facts, ks))
+        and result k = case concl k of Node (_, _, [r, _, _, _]) => r | _ => wrong ()
+        fun equal_to j e_ th = move (fn w => computes j vn w) (sym e_) th
+        fun absent hc no =          (* c itself is the result *)
+          let val (hj, th) = program_for tn ([], [M.code_tree hc], []) (element hc)
+          in pack [member_set hc] (element hc) hj (fn ps => equal_to (element hj) (impE (hd ps) no) th) end
         fun not_free facts sets c = #not_free (MKTDSSideConditions.prover (facts @ sets)) zero c
         (* |- the code of the kind i is in codes; facts: |- in names or in codes for its parts *)
-        fun code i us = sy (List.nth (["code_var", "code_const", "code_app", "code_bind"], i)) us
-        fun in_codes i facts = let val u = code i (List.map element facts)
+        fun in_codes i facts =
+          let val u = sy (List.nth (["code_var", "code_const", "code_app", "code_bind"], i)) (List.map element facts)
           in A.in_least (u, V'.codes) (is_set (List.map member_set facts) u) (fn (cs, lift) =>
                List.foldl (fn (h, c) => allInE c (if concl h = mem (element h) V'.codes then lift h else h)) (List.nth (cs, i)) facts) end
         fun var_case facts =
           let val h = #1 (hd facts) val u = element h
           in K.by_cases zero u
-               (fn e_ => move (claim o A.variable) e_ (pack [] (A.variable zero) (fn ps =>
-                  equal_to (impE (List.nth (ps, 1)) (refl (A.variable zero))) (program_for tn ([], [], []) vn))))
+               (fn e_ => move (instances_computed o A.variable) e_
+                  (let val (hj, th) = program_for tn ([], [], []) vn
+                   in pack [] (A.variable zero) hj (fn ps => equal_to (element hj) (impE (List.nth (ps, 1)) (refl (A.variable zero))) th) end))
                (fn no => absent (in_codes 0 [h]) (not_free [no] [member_set h, s0] (A.variable u))) end
         fun const_case facts =
           let val h = #1 (hd facts) in absent (in_codes 1 [h]) (not_free [] [member_set h, s0] (sy "code_const" [element h])) end
-        fun with_sets case_ facts = E.given (List.map (member_set o #1) facts) (case_ facts)
-        fun set_of_result h = hd (parts 3 (open_def h))
-        (* the result of the program in p, |- all n e. ..., for |- isSubstitution(r, a, ∅, n) *)
-        fun use p h = let val r = (case concl h of Node (_, _, [r, _, _, _]) => r | _ => wrong ())
-          in impE (at_with [set_of_result h] [r] (allInE p hn)) (S.instance_from h) end
-        val app_case = K.binary (fn (h1, p1) => fn (h2, p2) => members (p1, fn (hj1, f1) => members (p2, fn (hj2, f2) =>
+        val app_case = K.binary (fn (h1, p1) => fn (h2, p2) => members (p1, fn f1 => members (p2, fn f2 =>
           let
-            val (s, t') = (element h1, element h2)
-            val sets = [member_set h1, member_set h2]
-            val c0 = code_app s t'
-          in pack sets c0 (fn ps =>
-               let
-                 val made : thm option ref = ref NONE       (* the program does not depend on the parts of e *)
-                 val th = obtain (impE (at_with sets [s, t'] (open_def (List.nth (ps, 2)))) (refl c0)) (fn (r1, h) => obtain h (fn (r2, h) =>
-                   let val [e_, k1, k2] = parts 3 h
-                       val own = [set_of_result k1, set_of_result k2]
-                       val (hj, th) = equal_to e_ (program_for tn ([(hj1, use f1 k1), (hj2, use f2 k2)], [], own) (code_app (Var r1) (Var r2)))
-                   in made := SOME hj; th end))
-               in (valOf (!made), th) end) end)))
+            val us = [element h1, element h2]
+            val sets = List.map member_set [h1, h2]
+            val (hj, th) = composed [f1, f2] [] (sy "code_app")
+          in pack sets (sy "code_app" us) hj (fn ps =>
+               obtain (impE (at_with sets us (open_def (List.nth (ps, 2)))) (refl (sy "code_app" us))) (fn (_, h) => obtain h (fn (_, h) =>
+                 let val [e_, k1, k2] = parts 3 h in equal_to (element hj) e_ (at_results ([f1, f2], th) [k1, k2]) end))) end)))
         val bind_case = K.binder (fn h => fn (ha, p1) =>
           let
             val (u, s) = (element h, element ha)
             val sets = [member_set h, member_set ha]
-            val c0 = code_bind u s
           in K.by_cases zero u
                (fn e_ => absent (in_codes 3 [h, ha]) (move (fn w => sy "NotFreeIn" [zero, code_bind w s]) e_ (not_free [] (s0 :: sets) (code_bind zero s))))
-               (fn no => members (p1, fn (hj1, f1) => pack sets c0 (fn ps =>
+               (fn no => members (p1, fn f1 =>
                  let
-                   val made : thm option ref = ref NONE
+                   val (hj, th) = composed [f1] [M.name_tree h] (code_bind u o hd)
                    val differ = notI (eq u zero) (notE no (sym (assume (eq u zero))))
-                   val th = obtain (impEs (at_with sets [u, s] (open_def (List.nth (ps, 3)))) [refl c0, differ]) (fn (r1, h') =>
-                     let val (e_, k1) = (andE1 h', andE2 h')
-                         val own = [set_of_result k1]
-                         val (hj, th) = equal_to e_ (program_for tn ([(hj1, use f1 k1)], [M.name_tree h], own) (code_bind u (Var r1)))
-                     in made := SOME hj; th end)
-                 in (valOf (!made), th) end))) end)
-      in K.code_induction claim (List.map with_sets [var_case, const_case, app_case, bind_case]) end
+                 in pack sets (code_bind u s) hj (fn ps =>
+                      obtain (impEs (at_with sets [u, s] (open_def (List.nth (ps, 3)))) [refl (code_bind u s), differ]) (fn (_, h') =>
+                        equal_to (element hj) (andE1 h') (at_results ([f1], th) [andE2 h']))) end)) end)
+        fun with_sets case_ facts = E.given (List.map (member_set o #1) facts) (case_ facts)
+      in K.code_induction instances_computed (List.map with_sets [var_case, const_case, app_case, bind_case]) end
 
     (* ---- Proposition 2(i) with a primitive recursive selector ----
        PA proves "all x. c" by u, and f(n) is c(n). [WHY] Only for a tree u and a code c: a constant program has a tree as its result. *)
