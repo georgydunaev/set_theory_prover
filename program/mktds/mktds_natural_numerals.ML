@@ -1,5 +1,5 @@
-(* program/mktds/mktds_natural_numerals.ML: the numerals 0, S(0), S(S(0)), ... with S are a copy of omega with its successor. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_number_programs.ML.dev.md.
+(* program/mktds/mktds_natural_numerals.ML: the numerals 0, S(0), S(S(0)), ... with S are a copy of omega with its successor.
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_number_programs.ML.dev.md.
 
    So the usual primitive recursive functions of the numerals are those of omega: their definition uses 0 and S only. *)
 use "mktds/mktds_arithmetic_model.ML";
@@ -66,7 +66,8 @@ struct
                            val ih = impE (at_with sets [m', n'] (valOf (#2 (List.nth (facts1, 3))))) (fact facts2 3)
                            val e_m = P.next_parts sets e
                            val e_n = impE (allInE (allInE N.next_is_injective (fact facts1 1)) (fact facts2 1)) (trans (sym e1) (trans e' e2))
-                       in iffI (impI (concl e) (trans e1 (trans (cong next (impE (iffE1 ih) e_m)) (sym e2)))) (impI (concl e') (cong succ (impE (iffE2 ih) e_n))) end end
+                       in iffI (impI (concl e) (trans e1 (trans (cong next (impE (iffE1 ih) e_m)) (sym e2))))
+                              (impI (concl e') (cong succ (impE (iffE2 ih) e_n))) end end
             val h = assume (stands vk vl)
           in allSetIs [k, l] (impI (concl h) (induction (k, l, says (a, b) (vk, vl)) (List.map inner [0, 1]) h)) end
         val h = assume (stands vm vn)
