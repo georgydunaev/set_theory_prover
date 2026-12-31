@@ -137,6 +137,38 @@ Schema late_cut_total_above (n : Nat) : l (h + h) <= I (cut_ (h + h) n) + d (h *
       (bump_value_early K d l i em complete m I v h y r q h0 y0 r0 q0 hr hq (cut_ (h + h) n) (late_cut_bump K d l i em complete m I v (h + h) (fadd_nonneg (fst h0) (fst h0)) n))
       (value_of_multiple K d l i em complete m y y0 (d (h * count_ n)) (fn (u : Scalar) => d (h * u)) (l h) (late_value K d l i em complete m I v h y r q h0 y0 r0 q0 hr hq h q q0 hq)))
     (fn (u : Scalar) (u0 : 0 <= u) => late_cut_above K d l i em complete m I v h (fst h0) n u u0)) ;
+Schema between_both (x L w e : Scalar) (e0 : 0 <= e) (k : w <= e) (a : x <= L) (b : L <= x + w) : |x - L| <= e :=
+  (fabs_le (fle_trans (fle_eq (refl (x - L)) (calc L - L = 0 by algebra) (fle_add K x L (-L) a)) e0) (fle_trans (fle_eq (calc L + (-x) = -(x - L) by algebra) (calc (x + w) + (-x) = w by algebra) (fle_add K L (x + w) (-x) b)) k)) ;
+Schema start_far (e : Scalar) (e0 : 0 < e) : Eventually (n. d (h * count_ n) * l h <= e) :=
+  (exists_elim (z. k. (eventually_map (n. inv h * z <= count_ n) (n. d (h * count_ n) * l h <= e)
+      (n. o. (fle_trans (fle_trans (fle_of_eq rmul_comm) (fmul_le_right K (l h) (|l h|) (d (h * count_ n)) (weight_nonneg K d l i em complete m I v h (count_ n) (fst h0) (ones_nonneg K (fieldNormed K) n)) (fle_abs K (l h))))
+        ((snd k) (h * count_ n) (fle_eq (calc h * (inv h * z) = (inv h * h) * z by algebra = 1 * z by finv_left (fpos_ne_zero h0) = z by algebra) (refl (h * count_ n)) (fmul_le (fst h0) o)))))
+      (constant_sums_exceed em K complete 1 one0 (inv h * z)))) (decay_far K d i em complete (l h) e e0)) ;
+Schema late_totals_tend : TendsTo K (fn (n : Nat) => I (cut_ (h + h) n)) (l (h + h)) :=
+  (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (n. d (h * count_ n) * l h <= e) (n. |I (cut_ (h + h) n) - l (h + h)| <= e)
+    (n. k. (between_both K d l i em complete m I v h y r q h0 y0 r0 q0 hr hq (I (cut_ (h + h) n)) (l (h + h)) (d (h * count_ n) * l h) e (fst e0) k (late_cut_total_below K d l i em complete m I v h y r q h0 y0 r0 q0 hr hq n) (late_cut_total_above K d l i em complete m I v h y r q h0 y0 r0 q0 hr hq n)))
+    (start_far K d l i em complete m I v h y r q h0 y0 r0 q0 hr hq e e0))) ;
 End ;
+Section (h : Scalar) (h0 : 0 < h) ;
+Schema late_totals_limit : TendsTo K (fn (n : Nat) => I (cut_ (h + h) n)) (l (h + h)) :=
+  (or_elim (k. (late_totals_tend K d l i em complete m I v h 1 0 (h - 1) h0 one0 (fle_refl 0) (fsub_nonneg k) (calc 0 + 1 = 1 by algebra) (calc (h - 1) + 1 = h by algebra)))
+    (k. (late_totals_tend K d l i em complete m I v h h (1 - h) 0 h0 h0 (fsub_nonneg k) (fle_refl 0) (calc (1 - h) + h = 1 by algebra) (calc 0 + h = h by algebra))) (fle_total K 1 h)) ;
+Schema late_total_below (n : Nat) : I (cut_ (h + h) n) <= l (h + h) :=
+  (or_elim (k. (late_cut_total_below K d l i em complete m I v h 1 0 (h - 1) h0 one0 (fle_refl 0) (fsub_nonneg k) (calc 0 + 1 = 1 by algebra) (calc (h - 1) + 1 = h by algebra) n))
+    (k. (late_cut_total_below K d l i em complete m I v h h (1 - h) 0 h0 h0 (fsub_nonneg k) (fle_refl 0) (calc (1 - h) + h = 1 by algebra) (calc 0 + h = h by algebra) n)) (fle_total K 1 h)) ;
+Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K Scalar)) ;
+let Total f J := (IntegralIs K Scalar Bump I f J) ;
+Schema late_limit_exists : (Exists (G : Scalar) * Both (TendsTo K (fn (n : Nat) => I (cut_ (h + h) n)) G) (Total (late (h + h)) G)) :=
+  (monotone_convergence em K complete Scalar Bump I (transform_laws K d l i em complete m I v) cc (fn (n : Nat) => cut_ (h + h) n) (fn (n : Nat) => I (cut_ (h + h) n))
+    (fn (n : Nat) => (integral_is_simple em K complete Scalar Bump I (transform_laws K d l i em complete m I v) (cut_ (h + h) n) (late_cut_bump K d l i em complete m I v (h + h) (fadd_nonneg (fst h0) (fst h0)) n))) (l (h + h)) (fn (n : Nat) => late_total_below K d l i em complete m I v h h0 n) (fn (x : Scalar) => False) (null_empty K Scalar Bump I (transform_laws K d l i em complete m I v))
+    (fn (x : Scalar) (t : (Not False)) (n : Nat) => (cuts_grow K (fieldNormed K) (late (h + h)) (fn (u : Scalar) => late_nonneg K d l i em complete m I v (h + h) (fadd_nonneg (fst h0) (fst h0)) u) n x)) (late (h + h))
+    (fn (x : Scalar) (t : (Not False)) => (tends_eventually K (fn (n : Nat) => (cut_ (h + h) n) x) ((late (h + h)) x)
+      (eventually_map (n. |x| <= count_ n) (n. (cut_ (h + h) n) x = (late (h + h)) x) (n. o. (cuts_reach K (fieldNormed K) (late (h + h)) n x o)) (constant_sums_exceed em K complete 1 one0 (|x|)))))) ;
+Schema late_total : Total (late (h + h)) (l (h + h)) :=
+  (exists_elim (G. k. (transport (z. Total (late (h + h)) z) (tends_unique K (fn (n : Nat) => I (cut_ (h + h) n)) G (l (h + h)) (fst k) (late_totals_limit K d l i em complete m I v h h0)) (snd k))) (late_limit_exists K d l i em complete m I v h h0 cc)) ;
+End ;
+End ;
+Schema transform_of_integral (cc : CountableChoice (Pi (n : Nat) -> NumFun K Scalar)) (t : Scalar) (t0 : 0 < t) : IntegralIs K Scalar Bump I (lateDecay K d l t) (l t) :=
+  (transport (z. IntegralIs K Scalar Bump I (late z) (l z)) (fhalf_sum K t) (late_total K d l i em complete m I v (half * t) (fhalf_of_pos K t t0) cc)) ;
 End ;
 End ;
