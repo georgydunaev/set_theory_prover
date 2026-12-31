@@ -432,6 +432,21 @@ check_links() {
     || { flag "links: the published site could not be fetched, not checked"; return; }
   status "RUNNING links of the published site ($(git -C "${site}" rev-parse --short HEAD))"
   check links python3 "${site}/tools/check_html_links.py"
+  [ -z "${FULL}" ] || check_site_tests "${site}"
+}
+# [WHY] (2026-12-31) No run executed the tests of the website, and five of its files had become old unnoticed. They take 10
+# minutes one after the other, so three run at a time. A message can have 100 KB, so the log keeps the beginning of a line.
+check_site_tests() {   # SITE
+  local folder="${RUN}/site-tests" t
+  mkdir -p "${folder}"
+  status "RUNNING tests of the website"
+  printf '%s\n' "$1"/tests/test_*.py | xargs -P 3 -I '{}' bash -c 't="$(basename "$1" .py)"
+    timeout 900 python3 -B -m unittest discover -v -s "$(dirname "$1")" -p "${t}.py" > "$2/${t}.log" 2>&1 && touch "$2/${t}.ok"' _ '{}' "${folder}"
+  for t in "$1"/tests/test_*.py; do
+    t="$(basename "${t}" .py)"
+    [ -f "${folder}/${t}.ok" ] || { flag "website ${t} flagged"; tail -20 "${folder}/${t}.log" | cut -c1-500; }
+  done
+  python3 "${S}/tools/skipped_tests.py" "${folder}"/*.log | cut -c1-500
 }
 check references python3 "${S}/tools/check_references.py" --quiet
 check statement-sizes python3 "${S}/tools/check_statement_sizes.py" "${T}/obeliskproofassistant.github.io/generated"

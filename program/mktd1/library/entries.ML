@@ -561,7 +561,7 @@ fun big_domain_def_entry () : Entry =
 fun class_if_then_else_def_entry () : Entry =
 {
   field_title       = (
-      "CIF-THEN-ELSE-FI (Class conditional with NFV side condition and context turnstile)"
+      "CIF-THEN-ELSE-FI (Class conditional)"
     ),
   field_yty         = YDef,
   field_data        = DFm (class_if_then_else_def_entry_fm),
