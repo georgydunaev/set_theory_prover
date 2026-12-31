@@ -57,6 +57,17 @@ Schema number_cone_kept (A : Operator E) (kA : (Forall (x : Vec) (h : Dual x) ->
 Schema number_cone_gap (U W : Operator E) (lU : IsLinear Reals H H U) (lW : IsLinear Reals H H W) (cU : (Forall (x : Vec) -> U (c \Scaling x) = c \Scaling (U x))) (cW : (Forall (x : Vec) -> W (c \Scaling x) = c \Scaling (W x)))
     (kA : (Forall (x : Vec) (h : Dual x) -> Dual (gadd (vectors E) (U x) (gneg (vectors E) (W x))))) (x : Vec) (h : NumberCone E rpart n nq N c x) : NumberCone E rpart n nq N c (gadd (vectors E) (U x) (gneg (vectors E) (W x))) :=
   (number_cone_kept E rpart ipart join p n nq N c (fn (x : Vec) => (gadd (vectors E) (U x) (gneg (vectors E) (W x)))) kA (fn (x : Vec) => (gap_commutes Reals H L U W (scalar_multiple_linear E n nq c) lU lW cU cW x)) (fn (x : Vec) => (gap_opposite Reals H L U W (scalar_multiple_linear E n nq c) lU lW cU cW x)) x h) ;
+Section (S P : Operator E) (lS : IsLinear Reals H H S) (lP : IsLinear Reals H H P) (yS : SymmetricOperator E S) (yP : SymmetricOperator E P) (a : Real) ;
+let W := (fn (x : Vec) => (scaled H a (P x))) ;
+let lW := (multiple_is_linear Reals H P lP a) ;
+let cS := (fn (x : Vec) => (symmetric_multiples E S yS c x)) ;
+let cP := (fn (x : Vec) => (symmetric_multiples E P yP c x)) ;
+let cW := (fn (x : Vec) => (multiple_commutes Reals H L P P (scalar_multiple_linear E n nq c) lP lP cP cP a x)) ;
+Schema number_cone_above (o : (Forall (x : Vec) (h : Dual x) -> Dual (gadd (vectors E) (S x) (gneg (vectors E) (scaled H a (P x)))))) (x : Vec) (h : NumberCone E rpart n nq N c x) : NumberCone E rpart n nq N c (gadd (vectors E) (S x) (gneg (vectors E) (scaled H a (P x)))) :=
+  (number_cone_gap E rpart ipart join p n nq N c S W lS lW cS cW o x h) ;
+Schema number_cone_below (o : (Forall (x : Vec) (h : Dual x) -> Dual (gadd (vectors E) (scaled H a (P x)) (gneg (vectors E) (S x))))) (x : Vec) (h : NumberCone E rpart n nq N c x) : NumberCone E rpart n nq N c (gadd (vectors E) (scaled H a (P x)) (gneg (vectors E) (S x))) :=
+  (number_cone_gap E rpart ipart join p n nq N c W S lW lS cW cS o x h) ;
+End ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -89,24 +100,18 @@ let L := (fn (x : (el G)) => ((m (join (rzero (ring (cf_reals Z))) (rone (ring (
 let Cone := (fn (x : (el G)) => (NumberCone (mkInnerProductSpace Z G m B Q q) rpart n nq (fn (x : (el G)) => (IsNonnegClass Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G R x)) (join (rzero (ring (cf_reals Z))) (rone (ring (cf_reals Z)))) x)) ;
 let ig := (real_part_form Space rpart ipart join p n nq) ;
 let act := (translations_action em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV n nq) ;
-Schema turn_linear : (IsLinear K H H L) := (scalar_multiple_linear Space n nq turn) ;
 Schema cone_closed : (IsClosedCone (RealField Space) H Cone) := (number_cone_closed Space rpart ipart join p n nq Nonneg turn) ;
 Schema cone_pairs (x y : (el G)) (h : (Cone x)) (h' : (Cone y)) : 0 <= (rpart (B x y)) := (turned_pairs em Z complete X Bump J w rpart ipart join p l G m B Q R s q cp un ux (bump_products K E) x y h h') ;
 Schema kept_by (A : (Map G G)) (kA : (Forall (x : (el G)) (h : (Pos x)) -> (Pos (A x)))) (cA : (Forall (x : (el G)) -> (Id (el G) (A (L x)) (L (A x))))) (nA : (Forall (x : (el G)) -> (Id (el G) (A (gneg G x)) (gneg G (A x))))) (x : (el G)) (h : (Cone x)) : (Cone (A x)) :=
   (number_cone_kept Space rpart ipart join p n nq Nonneg turn A kA cA nA x h) ;
 Schema semigroup_turned (t : Scalar) (t0 : 0 <= t) (x : (el G)) : (Id (el G) ((S t) (L x)) (L ((S t) x))) := (symmetric_multiples Space (S t) (yS t t0) turn x) ;
-Schema heat_turned (t : Scalar) (t0 : 0 <= t) (x : (el G)) : (Id (el G) ((P t) (L x)) (L ((P t) x))) := (symmetric_multiples Space (P t) ((snd (snd (snd (snd hP)))) t t0) turn x) ;
 Schema cone_kept (t : Scalar) (t0 : 0 <= t) (x : (el G)) (h : (Cone x)) : (Cone ((S t) x)) :=
   (kept_by em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up (S t) (kS t t0) (fn (x : (el G)) => (semigroup_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 x)) (fn (x : (el G)) => (group_hom_neg G G (z. ((S t) z)) (x. y. ((fst (lS t)) x y)) x)) x h) ;
 Section (t : (rel (ring (cf_reals Z)))) (t0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) t)) ;
 let lP := ((fst hP) t) ;
-let heat c := (fn (x : (el G)) => (scaled H c ((P t) x))) ;
-Schema heat_multiple_linear (c : Scalar) : (IsLinear K H H (heat c)) := (multiple_is_linear K H (P t) lP c) ;
-Schema heat_multiple_turned (c : Scalar) (x : (el G)) : (Id (el G) ((heat c) (L x)) (L ((heat c) x))) := (multiple_commutes K H L (P t) (P t) (turn_linear em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) lP lP (fn (x : (el G)) => (heat_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 x)) (fn (x : (el G)) => (heat_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 x)) c x) ;
-Schema cone_above (x : (el G)) (h : (Cone x)) : (Cone (gadd G ((S t) x) (gneg G (scaled H (d t) ((P t) x))))) :=
-  (number_cone_gap Space rpart ipart join p n nq Nonneg turn (S t) (heat (d t)) (lS t) (heat_multiple_linear em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 (d t)) (fn (x : (el G)) => (semigroup_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 x)) (fn (x : (el G)) => (heat_multiple_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 (d t) x)) (lo t t0) x h) ;
-Schema cone_below (x : (el G)) (h : (Cone x)) : (Cone (gadd G (scaled H (finv K (d t)) ((P t) x)) (gneg G ((S t) x)))) :=
-  (number_cone_gap Space rpart ipart join p n nq Nonneg turn (heat (finv K (d t))) (S t) (heat_multiple_linear em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 (finv K (d t))) (lS t) (fn (x : (el G)) => (heat_multiple_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 (finv K (d t)) x)) (fn (x : (el G)) => (semigroup_turned em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up t t0 x)) (up t t0) x h) ;
+let yP := ((snd (snd (snd (snd hP)))) t t0) ;
+Schema cone_above (x : (el G)) (h : (Cone x)) : (Cone (gadd G ((S t) x) (gneg G (scaled H (d t) ((P t) x))))) := (number_cone_above Space rpart ipart join p n nq Nonneg turn (S t) (P t) (lS t) lP (yS t t0) yP (d t) (lo t t0) x h) ;
+Schema cone_below (x : (el G)) (h : (Cone x)) : (Cone (gadd G (scaled H (finv K (d t)) ((P t) x)) (gneg G ((S t) x)))) := (number_cone_below Space rpart ipart join p n nq Nonneg turn (S t) (P t) (lS t) lP (yS t t0) yP (finv K (d t)) (up t t0) x h) ;
 End ;
 # ---- translations ----
 Schema translation_linear (y : X) : (IsLinear K H H (V y)) := (real_linear_operator Space n nq (V y) (fst (each_translation_unitary em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV y))) ;
