@@ -42,9 +42,13 @@ def poly(code, on_line=lambda line: None):
         process.stdin.write(code)
         process.stdin.close()
         last = []
-        for line in process.stdout:
-            last = (last + [line])[-20:]
-            on_line(line)
+        try:
+            for line in process.stdout:
+                last = (last + [line])[-20:]
+                on_line(line)
+        except BaseException:
+            process.kill()
+            raise
     if process.returncode != 0:
         raise RuntimeError("".join(last)[-2000:])
 
@@ -90,14 +94,14 @@ class Parts:
         self.printed += len(mine)
 
 
-def main():
+def main(arguments=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--upto", nargs=2, metavar=("FILE", "EXPRESSION"), default=(LIBRARY, THEOREMS))
     parser.add_argument("--size", type=int, default=1000000)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--keep", metavar="DIR")
     parser.add_argument("--checker", metavar="PROGRAM", help="a compiled checker")
-    options = parser.parse_args()
+    options = parser.parse_args(arguments)
     folder = os.path.abspath(options.keep or tempfile.mkdtemp(prefix="mktds_library_"))
     os.makedirs(folder, exist_ok=True)
     started = time.time()
@@ -124,27 +128,34 @@ def main():
                 if r.returncode != 0:
                     out.write("error: " + r.stderr[-1000:] + "\n")
             size = os.path.getsize(os.path.join(here, "proofs.txt"))
-            if not options.keep:
-                os.remove(os.path.join(here, "proofs.txt"))
             return size, time.time() - begin
         with ThreadPoolExecutor(options.jobs) as pool:
             running = []
+            accepted = 0
+
+            def accept(wait):
+                """Go through the parts that the checker has read, in their order."""
+                nonlocal accepted
+                while accepted < len(running) and (wait or running[accepted].done()):
+                    size, seconds = running[accepted].result()
+                    accepted += 1
+                    texts = []
+                    for name in ("printed.txt", "theorems.txt"):
+                        with open(os.path.join(folder, str(accepted), name)) as f:
+                            texts.append(f.read())
+                    parts.accept(accepted, *texts)
+                    if not options.keep:
+                        shutil.rmtree(os.path.join(folder, str(accepted)))
+                    say("part %d of %d accepted: %.1f MB of proofs, %.1f s" % (accepted, count, size / 1e6, seconds))
 
             def on_line(line):
                 if line.startswith("part "):
-                    say("written: " + line.strip())
                     running.append(pool.submit(run, int(line.split()[1])))
+                    accept(wait=False)
             poly(LOAD + 'val finish = MKTDSProofParts.write_parts "%s";\nval _ = use "%s";\nval _ = finish ();\n' % (folder, library), on_line)
             if len(running) != count:
                 raise RuntimeError("%d parts were written, not %d" % (len(running), count))
-            for number, job in enumerate(running, 1):
-                size, seconds = job.result()
-                texts = []
-                for name in ("printed.txt", "theorems.txt"):
-                    with open(os.path.join(folder, str(number), name)) as f:
-                        texts.append(f.read())
-                parts.accept(number, *texts)
-                say("part %d of %d accepted: %.1f MB of proofs, %.1f s" % (number, count, size / 1e6, seconds))
+            accept(wait=True)
         with open(os.path.join(folder, "entries.txt")) as f:
             wanted = len(f.readlines())
         if parts.printed != wanted:
