@@ -17,6 +17,9 @@ same twenty premises and the same three lemmas in every file.
    `texts/differential_geometry/riemannian_manifold.obt`, `riemannian_chart.obt` and `texts/analysis/usual_principles.obt`.
    Use these first; a new group should mean something in the subject and serve several theorems. Premises that always hold
    for K^n are proved once (`like_coordinates_power`).
+   Data with its laws, such as a product, its one and the inverses, become one object: a record (`Sigma`) with a function for
+   each part. Models: `ScalarField` and `ScalarModule` in `scalar_actions.obt`, `LineFrame` in `projective_charts.obt`. The
+   checker also gets by with fewer steps, because it compares one name instead of the parts.
 3. **Lemmas proved twice**, often under another name. Search for the statement, not only for a name. Keep the one that the
    other file can use already, or move it to an earlier file.
 4. **Long proofs.** `python3 tools/long_proofs.py FILES`; the reasons and cures are in `.claude/agents/long-proofs.md`.
