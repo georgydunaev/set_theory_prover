@@ -18,52 +18,46 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
   (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice X (rel (ring K))) (pr : SimpleProducts K X L) ;
 open normed_signs K ;
-Schema size_minus_nonneg (t : Scalar) : 0 <= |t| - t := (fsub_nonneg K t (|t|) (fle_abs K t)) ;
+Schema size_minus_nonneg (t : Scalar) : 0 <= |t| - t := (fsub_nonneg fle_abs) ;
 Schema simple_size (r : NumFun K X) (Lr : L r) : L (fn (x : X) => |r x|) := ((fst (snd w)) r Lr) ;
 Schema simple_size_minus (r : NumFun K X) (Lr : L r) : L (fn (x : X) => |r x| - r x) :=
   (fst (simple_same K X L I w (fn (x : X) => |r x| + (-1) * r x) (fst ((fst (snd (fst w))) (fn (x : X) => |r x|) (fn (x : X) => (-1) * r x) ((fst (snd w)) r Lr) (fst ((snd (snd (fst w))) (-1) r Lr))))
     (fn (x : X) => |r x| - r x) (fn (x : X) => (calc |r x| + (-1) * r x = |r x| - r x by algebra)))) ;
 Section (a : NumFun K X) (h : TestsToZero K X L I a) ;
 Schema tests_to_zero_signed (r : NumFun K X) (Lr : L r) : IntegralIs K X L I (fn (x : X) => a x * r x) 0 :=
-  (integral_is_same em K complete X L I w (fn (x : X) => a x * |r x| - a x * (|r x| - r x)) 0
-    (transport Scalar (z. IntegralIs K X L I (fn (x : X) => a x * |r x| - a x * (|r x| - r x)) z) (0 - 0) 0 (calc 0 - 0 = 0 by algebra)
-      (integral_is_difference em K complete X L I w (fn (x : X) => a x * |r x|) 0 (h (fn (x : X) => |r x|) (simple_size em K complete X L I w cc un uc pr r Lr) (fn (x : X) => fabs_nonneg K (r x)))
-        (fn (x : X) => a x * (|r x| - r x)) 0 (h (fn (x : X) => |r x| - r x) (simple_size_minus em K complete X L I w cc un uc pr r Lr) (fn (x : X) => size_minus_nonneg em K complete X L I w cc un uc pr (r x)))))
-    (fn (x : X) => a x * r x) (fn (x : X) => (calc a x * |r x| - a x * (|r x| - r x) = a x * r x by algebra))) ;
+  (integral_is_same em complete w
+    (transport (z. IntegralIs K X L I (fn (x : X) => a x * |r x| - a x * (|r x| - r x)) z) (calc 0 - 0 = 0 by algebra)
+      (integral_is_difference em complete w (h (fn (x : X) => |r x|) (simple_size em complete w cc un uc pr Lr) (fn (x : X) => fabs_nonneg)) (h (fn (x : X) => |r x| - r x) (simple_size_minus em complete w cc un uc pr Lr) (fn (x : X) => size_minus_nonneg em complete w cc un uc pr)))) (fn (x : X) => (calc a x * |r x| - a x * (|r x| - r x) = a x * r x by algebra))) ;
 Schema tests_to_zero_cut (chi : NumFun K X) (lc : L chi) : TestsToZero K X L I (fn (x : X) => chi x * a x) :=
-  (fn (r : NumFun K X) (Lr : L r) (r0 : (Forall (x : X) -> 0 <= r x)) => (integral_is_same em K complete X L I w (fn (x : X) => a x * (chi x * r x)) 0 (tests_to_zero_signed em K complete X L I w cc un uc pr a h (fn (x : X) => chi x * r x) (pr chi lc r Lr))
-    (fn (x : X) => (chi x * a x) * r x) (fn (x : X) => (calc a x * (chi x * r x) = (chi x * a x) * r x by algebra)))) ;
+  (fn (r : NumFun K X) (Lr : L r) (r0 : (Forall (x : X) -> 0 <= r x)) => (integral_is_same em complete w (tests_to_zero_signed em complete w cc un uc pr h (pr chi lc r Lr)) (fn (x : X) => (calc a x * (chi x * r x) = (chi x * a x) * r x by algebra)))) ;
 Schema square_total_below (S : Scalar) (i : IntegralIs K X L I (fn (x : X) => a x * a x) S) (r : NumFun K X) (Lr : L r) (e : Scalar) (o : SquareNear K X L I a r e) : S <= e :=
-  (exists_elim (D. j. (exists_elim (R. k. (fle_trans K S D e
-      (transport Scalar (z. S <= z) (S + R) D
-        (integral_determined em K complete X L I w (fn (x : X) => (a x - r x) * (a x - r x)) (S + R) D
+  (exists_elim (D. j. (exists_elim (R. k. (fle_trans
+      (transport (z. S <= z)
+        (integral_determined em complete w
           (integral_is_same em K complete X L I w (fn (x : X) => (a x * a x + r x * r x) + (-(1 + 1)) * (a x * r x)) (S + R)
-            (transport Scalar (z. IntegralIs K X L I (fn (x : X) => (a x * a x + r x * r x) + (-(1 + 1)) * (a x * r x)) z) ((S + R) + (-(1 + 1)) * 0) (S + R) (calc (S + R) + (-(1 + 1)) * 0 = S + R by algebra)
-              (integral_is_sum em K complete X L I w (fn (x : X) => a x * a x + r x * r x) (S + R) (integral_is_sum em K complete X L I w (fn (x : X) => a x * a x) S i (fn (x : X) => r x * r x) R k)
-                (fn (x : X) => (-(1 + 1)) * (a x * r x)) ((-(1 + 1)) * 0) (integral_is_multiple em K complete X L I w (-(1 + 1)) (fn (x : X) => a x * r x) 0 (tests_to_zero_signed em K complete X L I w cc un uc pr a h r Lr))))
+            (transport (z. IntegralIs K X L I (fn (x : X) => (a x * a x + r x * r x) + (-(1 + 1)) * (a x * r x)) z) (calc (S + R) + (-(1 + 1)) * 0 = S + R by algebra)
+              (integral_is_sum em complete w (integral_is_sum em complete w i k) (integral_is_multiple em complete w (-(1 + 1)) (tests_to_zero_signed em complete w cc un uc pr h Lr))))
             (fn (x : X) => (a x - r x) * (a x - r x)) (fn (x : X) => (calc (a x * a x + r x * r x) + (-(1 + 1)) * (a x * r x) = (a x - r x) * (a x - r x) by algebra)))
           (fst j))
-        (fle_add_nonneg K S R (integral_is_nonneg em K complete X L I w (fn (x : X) => r x * r x) R k (fn (x : X) => fsquare_nonneg K (r x)))))
+        (fle_add_nonneg (integral_is_nonneg em complete w k (fn (x : X) => fsquare_nonneg))))
       (snd j)))
-    (snd (simple_square_integrable em K complete X L I w pr r Lr)))) o) ;
+    (snd (simple_square_integrable em complete w pr Lr)))) o) ;
 Schema zero_from_tests (sa : IsSquareIntegrable K X L I a) : IsNull K X L I (fn (x : X) => a x ≠ 0) :=
-  (exists_elim (S. i. (square_integral_zero em K complete X L I w cc a (transport Scalar (z. IntegralIs K X L I (fn (x : X) => a x * a x) z) S 0
-      (fle_antisym K S 0
-        (fle_with_room K S 0 (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. o. (transport Scalar (z. S <= z) e (0 + e) (calc e = 0 + e by algebra) (square_total_below em K complete X L I w cc un uc pr a h S i r (fst o) e (snd o))))
-          (simple_functions_dense em K complete X L I w cc un uc pr a sa e e0))))
-        (integral_is_nonneg em K complete X L I w (fn (x : X) => a x * a x) S i (fn (x : X) => fsquare_nonneg K (a x)))) i)))
+  (exists_elim (S. i. (square_integral_zero em complete w cc (transport (z. IntegralIs K X L I (fn (x : X) => a x * a x) z)
+      (fle_antisym
+        (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. o. (transport (z. S <= z) (calc e = 0 + e by algebra) (square_total_below em complete w cc un uc pr h i (fst o) (snd o))))
+          (simple_functions_dense em complete w cc un uc pr sa e0))))
+        (integral_is_nonneg em complete w i (fn (x : X) => fsquare_nonneg))) i)))
     (snd sa)) ;
 End ;
 Schema cut_zero_from_tests (a : NumFun K X) (h : TestsToZero K X L I a) (chi : NumFun K X) (lc : L chi) (sa : IsSquareIntegrable K X L I (fn (x : X) => chi x * a x)) : IsNull K X L I (fn (x : X) => chi x * a x ≠ 0) :=
-  (zero_from_tests em K complete X L I w cc un uc pr (fn (x : X) => chi x * a x) (tests_to_zero_cut em K complete X L I w cc un uc pr a h chi lc) sa) ;
+  (zero_from_tests em complete w cc un uc pr (tests_to_zero_cut em complete w cc un uc pr h lc) sa) ;
 Schema equal_from_tests (a b : NumFun K X) (h : (Forall (r : NumFun K X) (Lr : L r) (r0 : (Forall (x : X) -> 0 <= r x)) -> (Exists (J : Scalar) * Both (IntegralIs K X L I (fn (x : X) => a x * r x) J) (IntegralIs K X L I (fn (x : X) => b x * r x) J))))
     (chi : (Pi (n : Nat) -> NumFun K X)) (lc : (Forall (n : Nat) -> L (chi n))) (all : (Forall (x : X) -> (Exists (n : Nat) * (chi n) x ≠ 0))) (sa : (Forall (n : Nat) -> IsSquareIntegrable K X L I (fn (x : X) => (chi n) x * (a x - b x)))) : IsNull K X L I (fn (x : X) => a x ≠ b x) :=
-  (null_subset K X L I (fn (x : X) => (Exists (n : Nat) * (chi n) x * (a x - b x) ≠ 0)) (null_union em K complete X L I w cc (fn (n : Nat) (x : X) => (chi n) x * (a x - b x) ≠ 0)
+  (null_subset (null_union em K complete X L I w cc (fn (n : Nat) (x : X) => (chi n) x * (a x - b x) ≠ 0)
       (fn (n : Nat) => (cut_zero_from_tests em K complete X L I w cc un uc pr (fn (x : X) => a x - b x)
-        (fn (r : NumFun K X) (Lr : L r) (r0 : (Forall (x : X) -> 0 <= r x)) => (exists_elim (J. j. (integral_is_same em K complete X L I w (fn (x : X) => a x * r x - b x * r x) 0
-            (transport Scalar (z. IntegralIs K X L I (fn (x : X) => a x * r x - b x * r x) z) (J - J) 0 (calc J - J = 0 by algebra) (integral_is_difference em K complete X L I w (fn (x : X) => a x * r x) J (fst j) (fn (x : X) => b x * r x) J (snd j)))
-            (fn (x : X) => (a x - b x) * r x) (fn (x : X) => (calc a x * r x - b x * r x = (a x - b x) * r x by algebra)))) (h r Lr r0)))
+        (fn (r : NumFun K X) (Lr : L r) (r0 : (Forall (x : X) -> 0 <= r x)) => (exists_elim (J. j. (integral_is_same em complete w
+            (transport (z. IntegralIs K X L I (fn (x : X) => a x * r x - b x * r x) z) (calc J - J = 0 by algebra) (integral_is_difference em complete w (fst j) (snd j))) (fn (x : X) => (calc a x * r x - b x * r x = (a x - b x) * r x by algebra)))) (h r Lr r0)))
         (chi n) (lc n) (sa n))))
-    (fn (x : X) => a x ≠ b x)
-    (fn (x : X) (o : a x ≠ b x) => (exists_elim (n. k. (exists_intro (n. (chi n) x * (a x - b x) ≠ 0) n (fn (z : (chi n) x * (a x - b x) = 0) => (o (group_sub_zero Group (a x) (b x) (fmul_zero K ((chi n) x) (a x - b x) k z)))))) (all x)))) ;
+    (fn (x : X) (o : a x ≠ b x) => (exists_elim (n. k. (exists_intro n (fn (z : (chi n) x * (a x - b x) = 0) => (o (group_sub_zero (fmul_zero k z)))))) (all x)))) ;
 End ;

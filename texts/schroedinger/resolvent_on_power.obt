@@ -14,11 +14,11 @@ use "heat_square.obt";
 Section (K : OrderedField) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
 open normed_signs K ;
 Schema squared_length_definite (n : Nat) : (Forall (x : Vec (normedPower K n)) (e : (squaredLength K n) x = 0) -> (Id (Vec (normedPower K n)) x (gzero (vecs (normedPower K n))))) :=
-  (nat_rec (n. (Forall (x : Vec (normedPower K n)) (e : (squaredLength K n) x = 0) -> (Id (Vec (normedPower K n)) x (gzero (vecs (normedPower K n)))))) (fn (x : Vec (normedPower K zero)) (e : 0 = 0) => (one_point_eq x (gzero (vecs (normedPower K zero)))))
+  (nat_rec (n. (Forall (x : Vec (normedPower K n)) (e : (squaredLength K n) x = 0) -> (Id (Vec (normedPower K n)) x (gzero (vecs (normedPower K n)))))) (fn (x : Vec (normedPower K zero)) (e : 0 = 0) => one_point_eq)
     (n. h. (fn (x : (XYPairs (Vec (normedPower K n)) Scalar)) (e : (squaredLength K n) (fst x) + snd x * snd x = 0) =>
-      (sum_pair_eq (vecs (normedPower K n)) (additive (ring K)) x (gzero (vecs (normedPower K (succ n))))
-        (h (fst x) (fsum_zero K ((squaredLength K n) (fst x)) (snd x * snd x) ((squared_length_nonneg K d i n) (fst x)) (fsquare_nonneg K (snd x)) e))
-        (fsquare_zero K (snd x) (fsum_zero K (snd x * snd x) ((squaredLength K n) (fst x)) (fsquare_nonneg K (snd x)) ((squared_length_nonneg K d i n) (fst x)) (eq_trans Scalar (snd x * snd x + (squaredLength K n) (fst x)) ((squaredLength K n) (fst x) + snd x * snd x) 0 (calc snd x * snd x + (squaredLength K n) (fst x) = (squaredLength K n) (fst x) + snd x * snd x by algebra) e)))))) n) ;
+      (sum_pair_eq
+        (h (fst x) (fsum_zero ((squared_length_nonneg i n) (fst x)) fsquare_nonneg e))
+        (fsquare_zero (fsum_zero fsquare_nonneg ((squared_length_nonneg i n) (fst x)) (eq_trans Scalar (snd x * snd x + (squaredLength K n) (fst x)) ((squaredLength K n) (fst x) + snd x * snd x) 0 (calc snd x * snd x + (squaredLength K n) (fst x) = (squaredLength K n) (fst x) + snd x * snd x by algebra) e)))))) n) ;
 End ;
 
 # If one number z with T x u z exists for all u not x, then it is a function of x and u. At u = x the function is 0.
@@ -26,14 +26,14 @@ Section (em : ExcludedMiddle) (K : OrderedField) (X : (LargeType 0)) (ch : Uniqu
 open normed_signs K ;
 let IsNumber := (fn (p : XYPairs X X) (z : Scalar) => Both (Forall (e : (Id X (snd p) (fst p))) -> z = 0) (Forall (k : Not (Id X (snd p) (fst p))) -> T (fst p) (snd p) z)) ;
 Schema function_off_diagonal (ex : (Forall (x u : X) (k : Not (Id X u x)) -> (Exists (z : Scalar) * T x u z))) (one : (Forall (x u : X) (y z : Scalar) (j : T x u y) (l : T x u z) -> y = z)) : (Exists (g : (Pi (x : X) -> NumFun K X)) * (Forall (x u : X) (k : Not (Id X u x)) -> T x u ((g x) u))) :=
-  (exists_elim (g. h. (exists_intro (g. (Forall (x u : X) (k : Not (Id X u x)) -> T x u ((g x) u))) (fn (x u : X) => g (xyPair X X x u)) (fn (x u : X) (k : Not (Id X u x)) => (snd (h (xyPair X X x u))) k)))
-    (ch (fn (p : XYPairs X X) (z : Scalar) => IsNumber p z) (fn (p : XYPairs X X) => (or_elim (Id X (snd p) (fst p)) (Not (Id X (snd p) (fst p))) (Exists (z : Scalar) * Both (IsNumber p z) (Forall (y : Scalar) (l : IsNumber p y) -> y = z))
+  (exists_elim (g. h. (exists_intro (fn (x u : X) => g (xyPair X X x u)) (fn (x u : X) (k : Not (Id X u x)) => (snd (h (xyPair X X x u))) k)))
+    (ch (fn (p : XYPairs X X) (z : Scalar) => IsNumber p z) (fn (p : XYPairs X X) => (or_elim
       (e. (exists_intro (z. Both (IsNumber p z) (Forall (y : Scalar) (l : IsNumber p y) -> y = z)) 0
-        (both (IsNumber p 0) (Forall (y : Scalar) (l : IsNumber p y) -> y = 0)
-          (both (Forall (e : (Id X (snd p) (fst p))) -> 0 = 0) (Forall (k : Not (Id X (snd p) (fst p))) -> T (fst p) (snd p) 0) (fn (e : (Id X (snd p) (fst p))) => refl 0) (fn (k : Not (Id X (snd p) (fst p))) => (false_elim (T (fst p) (snd p) 0) (k e)))) (fn (y : Scalar) (l : IsNumber p y) => (fst l) e))))
+        (both
+          (both (fn (e : (Id X (snd p) (fst p))) => refl) (fn (k : Not (Id X (snd p) (fst p))) => (false_elim (k e)))) (fn (y : Scalar) (l : IsNumber p y) => (fst l) e))))
       (k. (exists_elim (g. j. (exists_intro (z. Both (IsNumber p z) (Forall (y : Scalar) (l : IsNumber p y) -> y = z)) g
-        (both (IsNumber p g) (Forall (y : Scalar) (l : IsNumber p y) -> y = g)
-          (both (Forall (e : (Id X (snd p) (fst p))) -> g = 0) (Forall (k : Not (Id X (snd p) (fst p))) -> T (fst p) (snd p) g) (fn (e : (Id X (snd p) (fst p))) => (false_elim (g = 0) (k e))) (fn (k : Not (Id X (snd p) (fst p))) => j))
+        (both
+          (both (fn (e : (Id X (snd p) (fst p))) => (false_elim (k e))) (fn (k : Not (Id X (snd p) (fst p))) => j))
           (fn (y : Scalar) (l : IsNumber p y) => (one (fst p) (snd p) y g ((snd l) k) j)))))
         (ex (fst p) (snd p) k)))
       (em (Id X (snd p) (fst p))))))) ;
@@ -44,7 +44,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (X : (LargeType 0)) (ch : Uniqu
   (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (c : (rel (ring K))) (c0 : (flt K (rzero (ring K)) c)) ;
 open normed_signs K ;
 Schema time_integrals_off_diagonal (h : (Pi (x u : X) (t : Scalar) -> Scalar)) (ex : (Forall (x u : X) (k : Not (Id X u x)) -> (Exists (z : Scalar) * IsTimeIntegral K I d c (h x u) z))) : (Exists (g : (Pi (x : X) -> NumFun K X)) * (Forall (x u : X) (k : Not (Id X u x)) -> IsTimeIntegral K I d c (h x u) ((g x) u))) :=
-  (function_off_diagonal em K X ch (fn (x u : X) (z : Scalar) => IsTimeIntegral K I d c (h x u) z) ex (fn (x u : X) (y z : Scalar) (j : IsTimeIntegral K I d c (h x u) y) (l : IsTimeIntegral K I d c (h x u) z) => time_integral_unique em K complete I v cc un uc d i c c0 (h x u) y z j l)) ;
+  (function_off_diagonal em K X ch (fn (x u : X) (z : Scalar) => IsTimeIntegral K I d c (h x u) z) ex (fn (x u : X) (y z : Scalar) (j : IsTimeIntegral K I d c (h x u) y) (l : IsTimeIntegral K I d c (h x u) z) => time_integral_unique em complete v cc un uc i c0 j l)) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -83,44 +83,44 @@ let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
 let front t := (powered K (inv (a t)) 1 r) ;
 Schema value_nonneg_at (t : Scalar) (t0 : 0 < t) (u y : X) : 0 <= rpart (kernelOf Z X G B kk t u y) := (fst ((fst (snd (snd (snd pk)))) t t0 u y)) ;
 Schema kern_below_gauss (t : Scalar) (t0 : 0 < t) (y u : X) : (kern t y) u <= (gauss t) (u -_F y) :=
-  (fle_trans K ((kern t y) u) (|(kern t y) u|) ((gauss t) (u -_F y)) (fle_abs K ((kern t y) u))
-    (damped_by_weight K M dm im (rpart (kernelOf Z X G B kk t u y)) ((gauss t) (u -_F y)) t t0
-      (transport X (z. |rpart (kernelOf Z X G B kk t z y)| <= inv (dm t) * (gauss t) (u -_F y)) (y +_F (u -_F y)) u (calc y +_F (u -_F y) =_F u by algebra) (semigroup_kernel_below em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 y (u -_F y))))) ;
-Schema gauss_is_unit (t : Scalar) (t0 : 0 < t) : IsUnitWeight K F Whole (gauss t) := (heat_is_unit em K complete d i J v cl un ux cns uxs a ja r t t0) ;
-Schema moved_gauss_total (t : Scalar) (t0 : 0 < t) (y : X) : IntegralIs K X Bump Whole (fn (u : X) => (gauss t) (u -_F y)) 1 := (snd (snd (snd (shifted_unit_weight K F Whole simple moves (gauss t) (gauss_is_unit em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0) y)))) ;
+  (fle_trans fle_abs
+    (damped_by_weight im t0
+      (transport (z. |rpart (kernelOf Z X G B kk t z y)| <= inv (dm t) * (gauss t) (u -_F y)) (calc y +_F (u -_F y) =_F u by algebra) (semigroup_kernel_below em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0)))) ;
+Schema gauss_is_unit (t : Scalar) (t0 : 0 < t) : IsUnitWeight K F Whole (gauss t) := (heat_is_unit em complete i v cl un ux cns uxs ja t0) ;
+Schema moved_gauss_total (t : Scalar) (t0 : 0 < t) (y : X) : IntegralIs K X Bump Whole (fn (u : X) => (gauss t) (u -_F y)) 1 := (snd (snd (snd (shifted_unit_weight simple moves (gauss_is_unit em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0) y)))) ;
 Schema gauss_below_front (t : Scalar) (t0 : 0 < t) (z : X) : (gauss t) z <= front t :=
-  (fle_eq K (front t * d (heatRate K t * Len z)) ((gauss t) z) (front t * 1) (front t) (eq_sym Scalar ((gauss t) z) (front t * d (heatRate K t * Len z)) ((gauss_closed_form K d i (heatRate K t) (fst (heat_rate_positive K t t0)) (inv (a t)) r) z)) (calc front t * 1 = front t by algebra)
-    (fmul_le K (d (heatRate K t * Len z)) 1 (front t) (power_nonneg K (inv (a t)) (fst (finv_pos K (a t) (mass_at_positive em K complete d i J v cl un ux a ja t t0))) r) (decay_le_one K d i (heatRate K t * Len z) (fmul_nonneg K (heatRate K t) (Len z) (fst (heat_rate_positive K t t0)) ((squared_length_nonneg K d i r) z))))) ;
+  (fle_eq (eq_sym ((gauss_closed_form i (fst (heat_rate_positive t0)) (inv (a t)) r) z)) (calc front t * 1 = front t by algebra)
+    (fmul_le (power_nonneg (fst (finv_pos (mass_at_positive em complete i v cl un ux ja t0)))) (decay_le_one i (fmul_nonneg (fst (heat_rate_positive t0)) ((squared_length_nonneg i r) z))))) ;
 Schema front_later (e t : Scalar) (e0 : 0 < e) (l : e <= t) : front t <= powered K ((1 + inv e) * inv (a 1)) 1 r :=
-  ((fn (t0 : 0 < t) => (powers_ordered K (inv (a t)) ((1 + inv e) * inv (a 1)) (fst (finv_pos K (a t) (mass_at_positive em K complete d i J v cl un ux a ja t t0)))
-    (fle_trans K (inv (a t)) ((1 + inv t) * inv (a 1)) ((1 + inv e) * inv (a 1)) (mass_inverse_below em K complete d i J v cl un ux a ja t t0)
-      (fmul_le_right K (1 + inv t) (1 + inv e) (inv (a 1)) (fst (finv_pos K (a 1) (mass_at_positive em K complete d i J v cl un ux a ja 1 (fzero_lt_one K))))
-        (fle_add_both K 1 1 (inv t) (inv e) (fle_refl K 1) (transport Scalar (z. inv t <= z) (1 * inv e) (inv e) (calc 1 * inv e = inv e by algebra) (inverse_at_most K t e 1 t0 e0 (transport Scalar (z. e <= z) t (1 * t) (calc t = 1 * t by algebra) l)))))) r))
-    (flt_le_trans K 0 e t e0 l)) ;
+  ((fn (t0 : 0 < t) => (powers_ordered (fst (finv_pos (mass_at_positive em complete i v cl un ux ja t0)))
+    (fle_trans (mass_inverse_below em complete i v cl un ux ja t0)
+      (fmul_le_right (fst (finv_pos (mass_at_positive em complete i v cl un ux ja (fzero_lt_one K))))
+        (fle_add_both fle_refl (transport (z. inv t <= z) (calc 1 * inv e = inv e by algebra) (inverse_at_most t0 e0 (transport (z. e <= z) (calc t = 1 * t by algebra) l))))))))
+    (flt_le_trans e0 l)) ;
 Schema kern_bounded_after (y : X) : BoundedAfter K F (fn (t : Scalar) => kern t y) :=
-  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (C. (Forall (t : Scalar) (l : e <= t) (u : X) -> |(kern t y) u| <= C)) (powered K ((1 + inv e) * inv (a 1)) 1 r)
-    (fn (t : Scalar) (l : e <= t) (u : X) => ((fn (t0 : 0 < t) => (transport Scalar (z. z <= powered K ((1 + inv e) * inv (a 1)) 1 r) ((kern t y) u) (|(kern t y) u|)
-        (eq_sym Scalar (|(kern t y) u|) ((kern t y) u) (fabs_of_nonneg K ((kern t y) u) (fmul_nonneg K (dm (|t|)) (rpart (kernelOf Z X G B kk t u y)) (fst (fst ((fst (snd im)) (|t|) (fabs_nonneg K t)))) (value_nonneg_at em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 u y))))
-        (fle_trans K ((kern t y) u) ((gauss t) (u -_F y)) (powered K ((1 + inv e) * inv (a 1)) 1 r) (kern_below_gauss em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 y u)
-          (fle_trans K ((gauss t) (u -_F y)) (front t) (powered K ((1 + inv e) * inv (a 1)) 1 r) (gauss_below_front em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 (u -_F y)) (front_later em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk e t e0 l)))))
-      (flt_le_trans K 0 e t e0 l))))) ;
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (powered K ((1 + inv e) * inv (a 1)) 1 r)
+    (fn (t : Scalar) (l : e <= t) (u : X) => ((fn (t0 : 0 < t) => (transport (z. z <= powered K ((1 + inv e) * inv (a 1)) 1 r)
+        (eq_sym (fabs_of_nonneg (fmul_nonneg (fst (fst ((fst (snd im)) (|t|) fabs_nonneg))) (value_nonneg_at em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0 u y))))
+        (fle_trans (kern_below_gauss em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0 y u)
+          (fle_trans (gauss_below_front em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0) (front_later em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk e0 l)))))
+      (flt_le_trans e0 l))))) ;
 Section (joint : (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 y1 : (Vec F)) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x y : (Vec F)) (h1 : |t - t1| < c) (h2 : |x -_F x1|_F < c) (h3 : |y -_F y1|_F < c) -> |rpart (kernelOf Z (el (vecs F)) G B kk t x y) - rpart (kernelOf Z (el (vecs F)) G B kk t1 x1 y1)| <= e)))) ;
 Schema kern_after_start (y : X) : ContinuousAfterStart K F (fn (t : Scalar) => kern t y) :=
-  (damped_after_start K M dm im F (fn (t : Scalar) (u : X) => rpart (kernelOf Z X G B kk t u y)) (kernel_after_start K M dm im F (fn (t : Scalar) (u y : X) => rpart (kernelOf Z X G B kk t u y)) joint y)) ;
+  (damped_after_start im (kernel_after_start K M dm im F (fn (t : Scalar) (u y : X) => rpart (kernelOf Z X G B kk t u y)) joint y)) ;
 Schema kernel_continuous_later (x z : X) : ContinuousLater K (fn (t : Scalar) => rpart (kernelOf Z X G B kk t (x +_F z) x)) :=
-  (fn (t1 : Scalar) (p0 : 0 < t1) (e : Scalar) (e0 : 0 < e) => (exists_elim (q. o. (norm_within_intro K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => rpart (kernelOf Z X G B kk t (x +_F z) x)) t1 e q (fst o)
-      (fn (t : Scalar) (l : |t - t1| < q) => (fle_lt_trans K (|rpart (kernelOf Z X G B kk t (x +_F z) x) - rpart (kernelOf Z X G B kk t1 (x +_F z) x)|) (half * e) e
-        ((snd o) t (x +_F z) x l (fle_lt_trans K (|(x +_F z) -_F (x +_F z)|_F) 0 q (fle_of_eq K (|(x +_F z) -_F (x +_F z)|_F) 0 (self_distance K F (x +_F z))) (fst o)) (fle_lt_trans K (|x -_F x|_F) 0 q (fle_of_eq K (|x -_F x|_F) 0 (self_distance K F x)) (fst o)))
-        (fhalf_less K e e0)))))
-    (joint t1 p0 (x +_F z) x (half * e) (fhalf_of_pos K e e0)))) ;
+  (fn (t1 : Scalar) (p0 : 0 < t1) (e : Scalar) (e0 : 0 < e) => (exists_elim (q. o. (norm_within_intro (fst o)
+      (fn (t : Scalar) (l : |t - t1| < q) => (fle_lt_trans
+        ((snd o) t (x +_F z) x l (fle_lt_trans (fle_of_eq self_distance) (fst o)) (fle_lt_trans (fle_of_eq self_distance) (fst o)))
+        (fhalf_less e0)))))
+    (joint t1 p0 (x +_F z) x (half * e) (fhalf_of_pos e0)))) ;
 Section (c : (rel (ring (cf_reals Z)))) (c0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) c)) ;
 Schema apart_length_positive (x u : X) (k : Not (u =_F x)) : 0 < Len (u -_F x) :=
-  (both (0 <= Len (u -_F x)) (Not (0 = Len (u -_F x))) ((squared_length_nonneg K d i r) (u -_F x)) (fn (e : 0 = Len (u -_F x)) => k (group_sub_zero (vecs F) u x ((squared_length_definite K d i r) (u -_F x) (eq_sym Scalar 0 (Len (u -_F x)) e))))) ;
+  (both ((squared_length_nonneg i r) (u -_F x)) (fn (e : 0 = Len (u -_F x)) => k (group_sub_zero ((squared_length_definite i r) (u -_F x) (eq_sym e))))) ;
 Schema resolvent_kernel_value (x u : X) (k : Not (u =_F x)) : (Exists (z : Scalar) * IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) u) z) :=
-  (transport X (y. (Exists (z : Scalar) * IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) y) z)) (x +_F (u -_F x)) u (calc x +_F (u -_F x) =_F u by algebra)
-    (resolvent_value_exists em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 (fn (x z : X) => kernel_continuous_later em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint x z) x (u -_F x) (apart_length_positive em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint c c0 x u k))) ;
+  (transport (y. (Exists (z : Scalar) * IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) y) z)) (calc x +_F (u -_F x) =_F u by algebra)
+    (resolvent_value_exists em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk c0 (fn (x z : X) => kernel_continuous_later em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk joint) x (apart_length_positive em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk joint c0 k))) ;
 Schema resolvent_kernel_exists : (Exists (g : (Pi (x : X) -> NumFun K X)) * (Forall (x u : X) (k : Not (u =_F x)) -> IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) u) ((g x) u))) :=
-  (time_integrals_off_diagonal em K X ukk complete J v cl un ux d i c c0 (fn (x u : X) (t : Scalar) => (kern t x) u) (fn (x u : X) (k : Not (u =_F x)) => resolvent_kernel_value em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint c c0 x u k)) ;
+  (time_integrals_off_diagonal em K X ukk complete J v cl un ux d i c c0 (fn (x u : X) (t : Scalar) => (kern t x) u) (fn (x u : X) (k : Not (u =_F x)) => resolvent_kernel_value em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk joint c0 k)) ;
 Section (M0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) M)) (cpt : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (XYPairs (rel (ring (cf_reals Z))) (el (vecs (normedPower (cf_reals Z) r))))))
   (near : (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 : (Vec F)) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x : (Vec F)) (h : |t - t1| < c) (k : |x -_F x1|_F < c) -> IsNear (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) e ((kk t) x) ((kk t1) x1)))))
   (point : (Forall (x : X) -> IsNull K X Bump Whole (fn (u : X) => u =_F x))) ;
@@ -131,8 +131,8 @@ Schema resolvent_kernel_gives_resolvent (g : (Pi (x : X) -> NumFun K X)) (b : (F
     (Gr(x : (el G))(y : (el G)) : prop) (gS : IsGrowingSemigroup K N (x. y. Gr x y) dm S) (y z : (el G)) (h : Gr y z) (o : z +_N M \Scaling_N y +_N c \Scaling_N y =_N phi)
     (W : (ComplexFun Z X)) (aW : (IsL2 Z X Bump Whole rpart ipart) W) (rW : R W y) : IsNull K X Bump Whole (fn (x : X) => Not (IntegralIs K X Bump Whole (fn (u : X) => (g x) u * f u) (rpart (W x)))) :=
   (kernel_gives_resolvent em Z complete rpart ipart join p F J v Whole simple up uf cpt cl un ux uc d i c c0 G m B Q R s q n nq M M0 dm im S kk (fst pk) cf f fr fi phi af rf D fc f0 fD (fn (t : Scalar) (y u : X) => (gauss t) (u -_F y))
-    (fn (t : Scalar) (t0 : 0 < t) (u y : X) => value_nonneg_at em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 u y) (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_below_gauss em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 y u) (fn (t : Scalar) (t0 : 0 < t) (y : X) => moved_gauss_total em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 y) near cp
-    (x. y. Gr x y) gS y z h o W aW rW (fn (y : X) => kern_after_start em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint y) (fn (y : X) => kern_bounded_after em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk y) g (fn (x u : X) => u =_F x) point b) ;
+    (fn (t : Scalar) (t0 : 0 < t) (u y : X) => value_nonneg_at em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0) (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_below_gauss em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0) (fn (t : Scalar) (t0 : 0 < t) (y : X) => moved_gauss_total em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0) near cp
+    (x. y. Gr x y) gS y z h o W aW rW (fn (y : X) => kern_after_start em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk joint) (fn (y : X) => kern_bounded_after em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk) g (fn (x u : X) => u =_F x) point b) ;
 End ;
 End ;
 End ;

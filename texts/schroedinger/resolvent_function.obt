@@ -14,13 +14,13 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I :
   (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (c : (rel (ring K))) (c0 : flt K (rzero (ring K)) c) ;
 open normed_signs K ;
 Schema time_one_exists : (Exists (u : Scalar) * IsTimeIntegral K I d c (fn (t : Scalar) => 1) u) :=
-  (time_integral_exists em K complete I v cc un uc d i c c0 (fn (t : Scalar) => 1) (fn (t : Scalar) (t0 : 0 < t) => (constant_continuous K (fieldNormed K) (fieldNormed K) 1) t) 1 (fn (t : Scalar) (t0 : 0 < t) => fle_of_eq K (|1|) 1 (fabs_of_nonneg K 1 (fst (fzero_lt_one K))))) ;
+  (time_integral_exists em K complete I v cc un uc d i c c0 (fn (t : Scalar) => 1) (fn (t : Scalar) (t0 : 0 < t) => (constant_continuous K (fieldNormed K) (fieldNormed K) 1) t) 1 (fn (t : Scalar) (t0 : 0 < t) => fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K))))) ;
 Schema time_integral_size (u : Scalar) (o : IsTimeIntegral K I d c (fn (t : Scalar) => 1) u) (q : (Pi (t : Scalar) -> Scalar)) (g D : Scalar) (q0 : (Forall (t : Scalar) (t0 : 0 < t) -> 0 <= q t)) (qD : (Forall (t : Scalar) (t0 : 0 < t) -> q t <= D)) (j : IsTimeIntegral K I d c q g) : |g| <= D * u :=
-  (fle_eq K g (|g|) (D * u) (D * u)
-    (eq_sym Scalar (|g|) g (fabs_of_nonneg K g (transport Scalar (z. z <= g) (0 * u) 0 (calc 0 * u = 0 by algebra)
-      (time_integral_monotone em K complete I v cc un uc d i c c0 (fn (t : Scalar) => 0 * 1) q (0 * u) g (time_integral_multiple em K complete I v cc un uc d i c c0 0 (fn (t : Scalar) => 1) u o) j (fn (t : Scalar) (t0 : 0 < t) => (transport Scalar (z. z <= q t) 0 (0 * 1) (calc 0 = 0 * 1 by algebra) (q0 t t0)))))))
-    (refl (D * u))
-    (time_integral_monotone em K complete I v cc un uc d i c c0 q (fn (t : Scalar) => D * 1) g (D * u) j (time_integral_multiple em K complete I v cc un uc d i c c0 D (fn (t : Scalar) => 1) u o) (fn (t : Scalar) (t0 : 0 < t) => (transport Scalar (z. q t <= z) D (D * 1) (calc D = D * 1 by algebra) (qD t t0))))) ;
+  (fle_eq
+    (eq_sym (fabs_of_nonneg (transport (z. z <= g) (calc 0 * u = 0 by algebra)
+      (time_integral_monotone em complete v cc un uc i c0 (time_integral_multiple em complete v cc un uc i c0 0 o) j (fn (t : Scalar) (t0 : 0 < t) => (transport (z. z <= q t) (calc 0 = 0 * 1 by algebra) (q0 t t0)))))))
+    refl
+    (time_integral_monotone em complete v cc un uc i c0 j (time_integral_multiple em complete v cc un uc i c0 D o) (fn (t : Scalar) (t0 : 0 < t) => (transport (z. q t <= z) (calc D = D * 1 by algebra) (qD t t0))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -52,26 +52,26 @@ Section (D : (rel (ring (cf_reals Z)))) (fc : IsContinuousMap K F (fieldNormed K
 let real t := (join t (rzero (ring (cf_reals Z)))) ;
 Section (cx : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (el (vecs F)))) ;
 Schema resolvent_average_size (u : Scalar) (o : IsTimeIntegral K I d c (fn (t : Scalar) => 1) u) (A : NumFun K X) (b : (Forall (y : X) -> IsTimeIntegral K I d c (fn (t : Scalar) => (avg t) y) (A y))) (x : X) : |A x| <= D * u :=
-  (time_integral_size em K complete I v cl un ux d i c c0 u o (fn (t : Scalar) => (avg t) x) (A x) D
-    (fn (t : Scalar) (t0 : 0 < t) => averages_nonneg em K complete F I v J T up uq cp cl un ux uf d i c c0 (fn (t : Scalar) (y : X) => kern t y) wt f D avg (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_nonneg em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near t t0 y u) kw w1 f0 fD (fn (t : Scalar) (t0 : 0 < t) (y : X) => row_integral em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r t t0 y) t t0 x) (fn (t : Scalar) (t0 : 0 < t) => averages_below em K complete F I v J T up uq cp cl un ux uf d i c c0 (fn (t : Scalar) (y : X) => kern t y) wt f D avg (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_nonneg em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near t t0 y u) kw w1 f0 fD (fn (t : Scalar) (t0 : 0 < t) (y : X) => row_integral em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r t t0 y) t t0 x) (b x)) ;
+  (time_integral_size em complete v cl un ux i c0 o
+    (fn (t : Scalar) (t0 : 0 < t) => averages_nonneg em K complete F I v J T up uq cp cl un ux uf d i c c0 (fn (t : Scalar) (y : X) => kern t y) wt f D avg (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_nonneg em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near t0) kw w1 f0 fD (fn (t : Scalar) (t0 : 0 < t) (y : X) => row_integral em complete p v T up uq cp cl un ux uf i c0 s nq M0 im kg fr fi a r t0) t t0 x) (fn (t : Scalar) (t0 : 0 < t) => averages_below em K complete F I v J T up uq cp cl un ux uf d i c c0 (fn (t : Scalar) (y : X) => kern t y) wt f D avg (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_nonneg em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near t0) kw w1 f0 fD (fn (t : Scalar) (t0 : 0 < t) (y : X) => row_integral em complete p v T up uq cp cl un ux uf i c0 s nq M0 im kg fr fi a r t0) t t0 x) (b x)) ;
 Section (Gr(x : (el G))(y : (el G)) : prop) (gS : IsGrowingSemigroup (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (x. y. Gr x y) dm S)
   (y z : (el G)) (h : Gr y z) (o : z +_N M \Scaling_N y +_N c \Scaling_N y =_N phi) ;
 Schema resolvent_tested_bump (A : NumFun K X) (b : (Forall (y : X) -> IsTimeIntegral K I d c (fn (t : Scalar) => (avg t) y) (A y))) (k : NumFun K X) (bk : Bump k) (k0 : (Forall (x : X) -> 0 <= k x)) (om : (el G)) (j : R (fn (x : X) => real (k x)) om) : IntegralIs K X Bump J (fn (x : X) => A x * k x) (rpart (B y om)) :=
-  (exists_elim (E. e. (resolvent_average_tested em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near (fn (x : X) => real (k x)) k (fn (x : X) => join_real_part Z rpart ipart join p (k x) 0) (fn (x : X) => real_join_imag em Z complete rpart ipart join p F J T cx un uf G m B Q R s (k x)) om
-    (real_bump_in_l2 em Z complete rpart ipart join p F J T cx un uf G m B Q R s k bk) j (x. y. Gr x y) gS (bump_continuous_map K F k bk) k0 E (snd e) y z h o A b)) (bump_bounded K F k bk)) ;
+  (exists_elim (E. e. (resolvent_average_tested em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near (fn (x : X) => join_real_part p) (fn (x : X) => real_join_imag em complete p T cx un uf s)
+    (real_bump_in_l2 em complete p T cx un uf s bk) j gS (bump_continuous_map bk) k0 (snd e) h o b)) (bump_bounded bk)) ;
 Section (V : (ComplexFun Z (el (vecs F)))) (aV : (IsL2 Z (el (vecs F)) (fn (f : (NumFun (cf_reals Z) (el (vecs F)))) => (IsBump (cf_reals Z) F f)) J rpart ipart) V) (rV : R V y) ;
 Schema resolvent_is_average (A : NumFun K X) (b : (Forall (y : X) -> IsTimeIntegral K I d c (fn (t : Scalar) => (avg t) y) (A y))) : IsNull K X Bump J (fn (x : X) => A x ≠ rpart (V x)) :=
-  (exists_elim (u. l. (tested_vector em Z complete rpart ipart join p F J T cx un uf G m B Q R s V y aV rV A (D * u) (fn (x : X) => resolvent_average_size em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near cx u l A b x)
-    (fn (k : NumFun K X) (bk : Bump k) (k0 : (Forall (x : X) -> 0 <= k x)) (om : (el G)) (j : R (fn (x : X) => real (k x)) om) => resolvent_tested_bump em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near cx (x. y. Gr x y) gS y z h o A b k bk k0 om j)))
-    (time_one_exists em K complete I v cl un ux d i c c0)) ;
+  (exists_elim (u. l. (tested_vector em complete p T cx un uf s aV rV (fn (x : X) => resolvent_average_size em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near cx l b x)
+    (fn (k : NumFun K X) (bk : Bump k) (k0 : (Forall (x : X) -> 0 <= k x)) (om : (el G)) (j : R (fn (x : X) => real (k x)) om) => resolvent_tested_bump em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near cx gS h o b bk k0 j)))
+    (time_one_exists em complete v cl un ux i c0)) ;
 # g x is the kernel u -> g(x, u); it needs to be given for almost all u only, since it is infinite at u = x in dimensions above 1
 Schema kernel_gives_resolvent (pc : (Forall (y : X) -> ContinuousAfterStart K F (fn (t : Scalar) => kern t y))) (pb : (Forall (y : X) -> BoundedAfter K F (fn (t : Scalar) => kern t y)))
   (g : (Pi (x : X) -> NumFun K X)) (N0 : (Pi (x u : X) -> prop)) (null : (Forall (x : X) -> IsNull K X Bump J (N0 x))) (b : (Forall (x u : X) (k : Not ((N0 x) u)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (kern t x) u) ((g x) u)))
     : IsNull K X Bump J (fn (x : X) => Not (IntegralIs K X Bump J (fn (u : X) => (g x) u * f u) (rpart (V x)))) :=
-  (exists_elim (A. l. (null_subset K X Bump J (fn (x : X) => A x ≠ rpart (V x)) (resolvent_is_average em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near cx (x. y. Gr x y) gS y z h o V aV rV A l) (fn (x : X) => Not (IntegralIs K X Bump J (fn (u : X) => (g x) u * f u) (rpart (V x))))
-      (fn (x : X) (k : Not (IntegralIs K X Bump J (fn (u : X) => (g x) u * f u) (rpart (V x)))) (e : A x = rpart (V x)) => k (transport Scalar (z. IntegralIs K X Bump J (fn (u : X) => (g x) u * f u) z) (A x) (rpart (V x)) e
-        (resolvent_average_by_kernel em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near x (pc x) (pb x) (A x) (l x) (N0 x) (null x) (g x) (fn (u : X) (n : Not ((N0 x) u)) => b x u n))))))
-    (resolvent_average_exists em Z complete rpart ipart join p F I v J T up uq cp cl un ux uf d i c c0 G m B Q R s q n nq M M0 dm im S kk kg cf f fr fi phi a r D fc f0 fD wt kp kw w1 near)) ;
+  (exists_elim (A. l. (null_subset (resolvent_is_average em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near cx gS h o aV rV l)
+      (fn (x : X) (k : Not (IntegralIs K X Bump J (fn (u : X) => (g x) u * f u) (rpart (V x)))) (e : A x = rpart (V x)) => k (transport (z. IntegralIs K X Bump J (fn (u : X) => (g x) u * f u) z) e
+        (resolvent_average_by_kernel em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near (pc x) (pb x) (l x) (null x) (fn (u : X) (n : Not ((N0 x) u)) => b x u n))))))
+    (resolvent_average_exists em complete p v T up uq cp cl un ux uf i c0 s M0 im kg fr fi a r fc f0 fD kp kw w1 near)) ;
 End ;
 End ;
 End ;
