@@ -97,7 +97,7 @@ struct
                 let
                   val (id, rest) = until #"\"" (Substring.triml 4 rest)
                   val (_, rest) = until #">" rest
-                in if Substring.isPrefix (name ^ "</span>") rest then SOME ("#" ^ id) else look rest end
+                in if Substring.isPrefix (name ^ htSpanClose) rest then SOME ("#" ^ id) else look rest end
             end
         in look (Substring.full above) end
       val parameter = "parameter "
