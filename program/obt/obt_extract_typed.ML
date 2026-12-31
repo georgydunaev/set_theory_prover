@@ -374,7 +374,8 @@ struct
               ^ (if null types then names (ListPair.map (fn (x, t) => x ^ " : " ^ t) (xs, texts)) ^ " : " ^ result
                  else names xs ^ String.concat (List.filter marked (texts @ [result]))) ^ " =\n    "
           in
-            head
+            (if f = "main" andalso head <> "s_main (a0 : String Th) : String =\n    " then refused (f, "it is no function from String to String") else "")
+            ^ head
             ^ (case d of
                    ObtExtract.Rules rs =>
                      let val rows = List.map (row kinds) rs
@@ -493,6 +494,7 @@ struct
   (* the program with types, or the first reason why there is none *)
   datatype Written = Program of string | NoTypes of string
   fun written name blocks =
+    if not (List.exists (fn (n, _) => n = "main") (ObtExtract.definitions blocks)) then NoTypes "there is no function main" else
     let val t = text name blocks
     in case String.fields (fn c => c = mark) t of _ :: why :: _ => NoTypes why | _ => Program t end
 end
