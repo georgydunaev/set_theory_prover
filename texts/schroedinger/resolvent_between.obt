@@ -52,7 +52,7 @@ Schema weighted_through (r : Scalar) : L ((Weighted r) x) =_E e r \Scaling_E (dw
     (eq_map (Vec E) (Vec E) (y. e r \Scaling_E y) (L (dw r \Scaling_E ((T r) x))) (dw r \Scaling_E (L ((T r) x))) ((snd l) (dw r) ((T r) x)))) ;
 Schema growth_cancelled (p q n1 : Scalar) (p0 : 0 < p) : q * (p * (inv p * n1)) = q * n1 :=
   (eq_trans Scalar (q * (p * (inv p * n1))) (q * ((p * inv p) * n1)) (q * n1) (calc q * (p * (inv p * n1)) = q * ((p * inv p) * n1) by algebra) (eq_trans Scalar (q * ((p * inv p) * n1)) (q * (1 * n1)) (q * n1) (eq_map Scalar Scalar (z. q * (z * n1)) (p * inv p) 1 (finv_right K p (fpos_ne_zero K p p0))) (calc q * (1 * n1) = q * n1 by algebra))) ;
-Schema weighted_far (r : Scalar) (r0 : 0 < r) : |L ((Weighted r) x)|_E <= (d (a * D) * N) * slow r :=
+Schema weighted_value_far (r : Scalar) (r0 : 0 < r) : |L ((Weighted r) x)|_E <= (d (a * D) * N) * slow r :=
   (fle_trans K (|L ((Weighted r) x)|_E) (e r * (dw r * (inv (dw r) * (d (heatRate K r * (D * D)) * N)))) ((d (a * D) * N) * slow r)
     (transport Scalar (z. z <= e r * (dw r * (inv (dw r) * (d (heatRate K r * (D * D)) * N)))) (|e r \Scaling_E (dw r \Scaling_E (L ((T r) x)))|_E) (|L ((Weighted r) x)|_E)
       (norm_eq K E (e r \Scaling_E (dw r \Scaling_E (L ((T r) x)))) (L ((Weighted r) x)) (eq_sym (Vec E) (L ((Weighted r) x)) (e r \Scaling_E (dw r \Scaling_E (L ((T r) x)))) (weighted_through em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r)))
@@ -74,11 +74,11 @@ Schema start_is_near (r0 : Scalar) (e0 : 0 < r0) : (Exists (s : Scalar) * Both (
 let C := (d (a * D) * N) ;
 Schema far_bound_nonneg : 0 <= C := (fmul_nonneg K (d (a * D)) N (fst (fst ((fst (snd i)) (a * D) (fmul_nonneg K a D a0 D0)))) N0) ;
 Schema start_far : |L ((Weighted 0) x)|_E <= C :=
-  (start_value_below em K complete E k k0 slow is (fn (r : Scalar) => L ((Weighted r) x)) C (far_bound_nonneg em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far) (fn (r : Scalar) (r0 : 0 < r) => start_is_near em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r r0) (fn (r : Scalar) (r0 : 0 < r) => weighted_far em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r r0)) ;
+  (start_value_below em K complete E k k0 slow is (fn (r : Scalar) => L ((Weighted r) x)) C (far_bound_nonneg em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far) (fn (r : Scalar) (r0 : 0 < r) => start_is_near em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r r0) (fn (r : Scalar) (r0 : 0 < r) => weighted_value_far em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r r0)) ;
 Schema weighted_far_always (r : Scalar) (r0 : 0 <= r) : |L ((Weighted r) x)|_E <= C * slow r :=
   (or_elim (0 = r) (Not (0 = r)) (|L ((Weighted r) x)|_E <= C * slow r)
     (p. (transport Scalar (z. |L ((Weighted z) x)|_E <= C * slow z) 0 r p (transport Scalar (z. |L ((Weighted 0) x)|_E <= z) C (C * slow 0) (eq_trans Scalar C (C * 1) (C * slow 0) (calc C = C * 1 by algebra) (eq_map Scalar Scalar (z. C * z) 1 (slow 0) (eq_sym Scalar (slow 0) 1 (fst (fst is))))) (start_far em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far))))
-    (p. weighted_far em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r (both (0 <= r) (Not (0 = r)) r0 p))
+    (p. weighted_value_far em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0 L l c c0 b x N N0 far r (both (0 <= r) (Not (0 = r)) r0 p))
     (em (0 = r))) ;
 Schema resolvent_between (v z : Vec E) (h : G v z) (q : z +_E w v +_E (k + a * a) v =_E x) : |L v|_E <= (d (a * D) * N) * inv k :=
   (long_integral_through em K complete E k k0 slow is L l c c0 b (fn (r : Scalar) => (Weighted r) x) v
