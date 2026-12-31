@@ -18,47 +18,49 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 let RealMap := (Pi (r : Scalar) -> Scalar) ;
 let Good f := (Exists (N : Scalar) * IsLineGood K N f) ;
-Schema good_times_by (M N : Scalar) (h f : RealMap) (gh : IsLineGood K M h) (gf : IsLineGood K N f) : IsLineGood K (M * N + M * N + N) (fn (r : Scalar) => h r * f r) :=
+Schema good_times_by (M N : Scalar) (h f : RealMap) (gh : IsLineGood K M h) (gf : IsLineGood K N f) : IsLineGood K (M * N + M * N + N)
+  (fn (r : Scalar) => h r * f r) :=
   proof
     have M0 : 0 <= M by fst gh
     have N0 : 0 <= N by fst gf
-    have P0 : 0 <= M * N by fmul_nonneg K M N M0 N0
-    have S0 : 0 <= M * N + M * N by fadd_nonneg K (M * N) (M * N) P0 P0
-    show IsLineGood K (M * N + M * N + N) (fn (r : Scalar) => h r * f r) by line_good_intro K (M * N + M * N + N) (fn (r : Scalar) => h r * f r) (fadd_nonneg K (M * N + M * N) N S0 N0)
+    have P0 : 0 <= M * N by fmul_nonneg M0 N0
+    have S0 : 0 <= M * N + M * N by fadd_nonneg P0 P0
+    show IsLineGood K (M * N + M * N + N) (fn (r : Scalar) => h r * f r) by line_good_intro (fadd_nonneg S0 N0)
       (fn (p q : Scalar) => calc |h p * f p - h q * f q| = |(h p * f p - h q * f p) + (h q * f p - h q * f q)| by algebra
-        <= |h p * f p - h q * f p| + |h q * f p - h q * f q| by fabs_triangle K (h p * f p - h q * f p) (h q * f p - h q * f q)
-        <= M * N * |p - q| + M * N * |p - q| by fle_add_both K (|h p * f p - h q * f p|) (M * N * |p - q|) (|h q * f p - h q * f q|) (M * N * |p - q|)
-          (first_factor_change K (h p) (h q) (f p) M N (|p - q|) ((fst (snd gh)) p q) ((fst (snd (snd gf))) p))
-          (second_factor_change K (f p) (f q) (h q) M N (|p - q|) ((fst (snd gf)) p q) ((fst (snd (snd gh))) q))
+        <= |h p * f p - h q * f p| + |h q * f p - h q * f q| by fabs_triangle
+        <= M * N * |p - q| + M * N * |p - q| by fle_add_both
+          (first_factor_change ((fst (snd gh)) p q) ((fst (snd (snd gf))) p))
+          (second_factor_change ((fst (snd gf)) p q) ((fst (snd (snd gh))) q))
         = (M * N + M * N) * |p - q| by algebra
-        <= (M * N + M * N + N) * |p - q| by larger_line_factor K (M * N + M * N) (M * N + M * N + N) (|p - q|) (fle_add_nonneg K (M * N + M * N) N N0) (fabs_nonneg K (p - q)))
-      (fn (r : Scalar) => fle_trans K (|h r * f r|) (M * N) (M * N + M * N + N) (product_size_below K (h r) (f r) M N ((fst (snd (snd gh))) r) ((fst (snd (snd gf))) r))
-        (fle_trans K (M * N) (M * N + M * N) (M * N + M * N + N) (fle_add_nonneg K (M * N) (M * N) P0) (fle_add_nonneg K (M * N + M * N) N N0)))
-      (fn (r : Scalar) (l : M * N + M * N + N <= |r|) => multiple_of_zero_value K (h r) (f r) ((snd (snd (snd gf))) r (fle_trans K N (M * N + M * N + N) (|r|) (second_bound_below_sum K (M * N + M * N) N S0) l)))
+        <= (M * N + M * N + N) * |p - q| by larger_line_factor (fle_add_nonneg N0) fabs_nonneg)
+      (fn (r : Scalar) => fle_trans (product_size_below ((fst (snd (snd gh))) r) ((fst (snd (snd gf))) r))
+        (fle_trans (fle_add_nonneg P0) (fle_add_nonneg (M * N + M * N) N0)))
+      (fn (r : Scalar) (l : M * N + M * N + N <= |r|) => multiple_of_zero_value ((snd (snd (snd gf))) r (fle_trans (second_bound_below_sum S0) l)))
   qed ;
 Schema good_times (h f : RealMap) (gh : Good h) (gf : Good f) : Good (fn (r : Scalar) => h r * f r) :=
-  (exists_elim (M. i. exists_elim (N. j. exists_intro (N. IsLineGood K N (fn (r : Scalar) => h r * f r)) (M * N + M * N + N) (good_times_by K M N h f i j)) gf) gh) ;
+  (exists_elim (M. i. exists_elim (N. j. exists_intro (M * N + M * N + N) (good_times_by i j)) gf) gh) ;
 Schema good_line_multiple (c : Scalar) (f : RealMap) (gf : Good f) : Good (fn (r : Scalar) => c * f r) :=
-  (good_factor K 1 (fn (r : Scalar) => c) (fn (r : Scalar) => 0) (constant_factor K c) f gf) ;
+  (good_factor (constant_factor c) gf) ;
 Schema level_function_exists (R : Scalar) (R0 : 0 <= R) : (Exists (k : RealMap) * Both (Good k) (Forall (r : Scalar) (l : |r| <= R) -> k r = 1)) :=
   proof
     let k := (fn (r : Scalar) => plateau K (fieldNormed K) R r)
     let N := (R + 1)
     have o0 : 0 <= 1 by fst (fzero_lt_one K)
-    have o1 : 1 <= N by second_bound_below_sum K R 1 R0
-    have g : IsLineGood K N k by line_good_intro K N k (fadd_nonneg K R 1 R0 o0)
-      (fn (p q : Scalar) => fle_trans K (|k p - k q|) (1 * |p - q|) (N * |p - q|) ((plateau_slope K (fieldNormed K) R) p q) (larger_line_factor K 1 N (|p - q|) o1 (fabs_nonneg K (p - q))))
-      (fn (r : Scalar) => fle_trans K (|k r|) 1 N (fle_eq K (k r) (|k r|) 1 1 (eq_sym Scalar (|k r|) (k r) (fabs_of_nonneg K (k r) (plateau_nonneg K (fieldNormed K) R r))) (refl 1) (plateau_le_one K (fieldNormed K) R r)) o1)
-      (fn (r : Scalar) (l : N <= |r|) => (plateau_vanishes K (fieldNormed K) R) r l)
-    show (Exists (k : RealMap) * Both (Good k) (Forall (r : Scalar) (l : |r| <= R) -> k r = 1)) by exists_intro (k. Both (Good k) (Forall (r : Scalar) (l : |r| <= R) -> k r = 1)) k
-      (both (Good k) (Forall (r : Scalar) (l : |r| <= R) -> k r = 1) (exists_intro (N. IsLineGood K N k) N g) (fn (r : Scalar) (l : |r| <= R) => plateau_one K (fieldNormed K) R r l))
+    have o1 : 1 <= N by second_bound_below_sum R0
+    have g : IsLineGood K N k by line_good_intro (fadd_nonneg R0 o0)
+      (fn (p q : Scalar) => fle_trans ((plateau_slope (fieldNormed K) R) p q) (larger_line_factor o1 fabs_nonneg))
+      (fn (r : Scalar) => fle_trans (fle_eq (eq_sym (fabs_of_nonneg plateau_nonneg)) refl (plateau_le_one K (fieldNormed K) R r)) o1)
+      (fn (r : Scalar) (l : N <= |r|) => (plateau_vanishes (fieldNormed K) R) r l)
+    show (Exists (k : RealMap) * Both (Good k) (Forall (r : Scalar) (l : |r| <= R) -> k r = 1)) by exists_intro k
+      (both (exists_intro N g) (fn (r : Scalar) (l : |r| <= R) => plateau_one l))
   qed ;
 Schema right_or_left (N r : Scalar) (l : N <= |r|) : Or (N <= r) (r <= -N) :=
-  (or_elim (0 <= r) (r <= 0) (Or (N <= r) (r <= -N)) (h. or_left (N <= r) (r <= -N) (fle_eq K N N (|r|) r (refl N) (fabs_of_nonneg K r h) l))
-    (h. or_right (N <= r) (r <= -N) (fle_eq K (-(-r)) r (-N) (-N) (calc -(-r) = r by algebra) (refl (-N)) (fle_neg K N (-r) (fle_eq K N N (|r|) (-r) (refl N) (fabs_of_nonpos K r h) l)))) (fle_total K 0 r)) ;
+  (or_elim (h. or_left (fle_eq refl (fabs_of_nonneg h) l))
+    (h. or_right (fle_eq (calc -(-r) = r by algebra) refl (fle_neg (fle_eq (refl N) (fabs_of_nonpos h) l)))) (fle_total 0 r)) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (cc : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (cc : CountableChoice (Path K (fieldNormed K)))
+  (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
 open normed_signs K ;
 let RealMap := (Pi (r : Scalar) -> Scalar) ;
 let Line := (fieldNormed K) ;
@@ -66,47 +68,51 @@ let Good f := (Exists (N : Scalar) * IsLineGood K N f) ;
 Section (q F : RealMap) (N : Scalar) (g : IsLineGood K N q) (p : (Forall (a b : Scalar) -> IsCurvePrimitive K Line q F a b)) (z : IsFullIntegral K Line q 0) ;
 let Q := (fn (r : Scalar) => F r + (-(F (-N)))) ;
 Schema wide_growth (R : Scalar) (l : N <= R) : F R - F (-R) = F N - F (-N) :=
-  (trimmed_ends em K complete Line q F (-R) R N (fst g) (fle_neg K N R l) l (p (-R) R) (snd (snd (snd g)))) ;
+  (trimmed_ends em complete (fst g) (fle_neg l) l (p (-R) R) (snd (snd (snd g)))) ;
 Schema wide_growth_zero (R : Scalar) (R0 : 0 <= R) (i : IsCurveIntegral K Line q (-R) R 0) : F R - F (-R) = 0 :=
-  (curve_integral_unique em K Line complete q q (-R) R (ends_ordered K Line R R0) (F R - F (-R)) 0 (growth_is_integral em K complete q F p (-R) R) i (fn (r : Scalar) (ar : -R <= r) (rb : r <= R) => refl (q r))) ;
+  (curve_integral_unique em complete (ends_ordered Line R0) (growth_is_integral em complete p (-R) R) i
+    (fn (r : Scalar) (ar : -R <= r) (rb : r <= R) => refl)) ;
 Schema equal_from_growth (x y : Scalar) (e : x - y = 0) : x = y := (calc x = (x - y) + y by algebra = 0 + y by e = y by algebra) ;
 Schema primitive_ends_equal : F N = F (-N) :=
-  (exists_elim (M. h. equal_from_growth em K complete cc us q F N g p z (F N) (F (-N)) (eq_trans Scalar (F N - F (-N)) (F (N + M) - F (-(N + M))) 0
-    (eq_sym Scalar (F (N + M) - F (-(N + M))) (F N - F (-N)) (wide_growth em K complete cc us q F N g p z (N + M) (fle_add_nonneg K N M (fst h))))
-    (wide_growth_zero em K complete cc us q F N g p z (N + M) (fadd_nonneg K N M (fst g) (fst h))
-      ((snd h) (-(N + M)) (N + M) (fle_neg K M (N + M) (second_bound_below_sum K N M (fst g))) (second_bound_below_sum K N M (fst g)))))) z) ;
+  (exists_elim (M. h. equal_from_growth em complete cc us g p z (eq_trans
+    (eq_sym (wide_growth em complete cc us g p z (fle_add_nonneg (fst h))))
+    (wide_growth_zero em complete cc us g p z (fadd_nonneg (fst g) (fst h))
+      ((snd h) (-(N + M)) (N + M) (fle_neg (second_bound_below_sum (fst g))) (second_bound_below_sum (fst g)))))) z) ;
 Schema primitive_far (r : Scalar) (l : N <= |r|) : Q r = 0 :=
-  (or_elim (N <= r) (r <= -N) (Q r = 0)
-    (h. eq_trans Scalar (Q r) (F (-N) + (-(F (-N)))) 0 (eq_map Scalar Scalar (y. y + (-(F (-N)))) (F r) (F (-N)) (eq_trans Scalar (F r) (F N) (F (-N))
-      (flat_part em K complete Line q F N r h (p N r) (fn (s : Scalar) (a : N <= s) (b : s <= r) => (snd (snd (snd g))) s (beyond_right K Line N s a))) (primitive_ends_equal em K complete cc us q F N g p z)))
+  (or_elim
+    (h. eq_trans (eq_map (y. y + (-(F (-N)))) (eq_trans
+      (flat_part em complete h (p N r) (fn (s : Scalar) (a : N <= s) (b : s <= r) => (snd (snd (snd g))) s (beyond_right Line a)))
+        (primitive_ends_equal em complete cc us g p z)))
       (calc F (-N) + (-(F (-N))) = 0 by algebra))
-    (h. eq_trans Scalar (Q r) (F (-N) + (-(F (-N)))) 0 (eq_map Scalar Scalar (y. y + (-(F (-N)))) (F r) (F (-N)) (eq_sym Scalar (F (-N)) (F r)
-      (flat_part em K complete Line q F r (-N) h (p r (-N)) (fn (s : Scalar) (a : r <= s) (b : s <= -N) => (snd (snd (snd g))) s (beyond_left K Line N s b)))))
-      (calc F (-N) + (-(F (-N))) = 0 by algebra)) (right_or_left K N r l)) ;
+    (h. eq_trans (eq_map (y. y + (-(F (-N)))) (eq_sym
+      (flat_part em complete h (p r (-N)) (fn (s : Scalar) (a : r <= s) (b : s <= -N) => (snd (snd (snd g))) s (beyond_left Line b)))))
+      (calc F (-N) + (-(F (-N))) = 0 by algebra)) (right_or_left l)) ;
 Schema primitive_steady (r s : Scalar) : |Q r - Q s| <= N * |r - s| :=
-  (calc |(F r + (-(F (-N)))) - (F s + (-(F (-N))))| = |F r - F s| by algebra <= N * |r - s| by value_moves em K complete q F N s r p (fst (snd (snd g)))) ;
+  (calc |(F r + (-(F (-N)))) - (F s + (-(F (-N))))| = |F r - F s| by algebra <= N * |r - s| by value_moves em complete p (fst (snd (snd g)))) ;
 Schema primitive_size (r : Scalar) : |Q r| <= N * (N + N) :=
-  (or_elim (|r| <= N) (N <= |r|) (|Q r| <= N * (N + N))
-    (l. calc |F r + (-(F (-N)))| = |F r - F (-N)| by algebra <= N * |r - (-N)| by value_moves em K complete q F N (-N) r p (fst (snd (snd g)))
-      <= N * (N + N) by fmul_le K (|r - (-N)|) (N + N) N (fst g) (calc |r - (-N)| = |r + N| by algebra <= |r| + |N| by fabs_triangle K r N = |r| + N by fabs_of_nonneg K N (fst g) <= N + N by fle_add K (|r|) N N l))
-    (l. fle_eq K 0 (|Q r|) (N * (N + N)) (N * (N + N)) (eq_sym Scalar (|Q r|) 0 (eq_trans Scalar (|Q r|) (|0|) 0 (eq_map Scalar Scalar (y. |y|) (Q r) 0 (primitive_far em K complete cc us q F N g p z r l)) (fabs_zero K))) (refl (N * (N + N)))
-      (fmul_nonneg K N (N + N) (fst g) (fadd_nonneg K N N (fst g) (fst g)))) (fle_total K (|r|) N)) ;
+  (or_elim
+    (l. calc |F r + (-(F (-N)))| = |F r - F (-N)| by algebra <= N * |r - (-N)| by value_moves em complete p (fst (snd (snd g)))
+      <= N * (N + N) by fmul_le (fst g) (calc |r - (-N)| = |r + N| by algebra <= |r| + |N| by fabs_triangle = |r| + N by fabs_of_nonneg
+        (fst g) <= N + N by fle_add l))
+    (l. fle_eq (eq_sym (eq_trans (eq_map (y. |y|) (primitive_far em complete cc us g p z l)) fabs_zero)) refl
+      (fmul_nonneg (fst g) (fadd_nonneg (fst g) (fst g)))) (fle_total (|r|) N)) ;
 Schema primitive_is_good : HasGoodSlope K Q q :=
   proof
     let S := (N * (N + N))
     let L := (N + S)
-    have S0 : 0 <= S by fmul_nonneg K N (N + N) (fst g) (fadd_nonneg K N N (fst g) (fst g))
-    have h : IsLineGood K L Q by line_good_intro K L Q (fadd_nonneg K N S (fst g) S0)
-      (fn (r s : Scalar) => fle_trans K (|Q r - Q s|) (N * |r - s|) (L * |r - s|) (primitive_steady em K complete cc us q F N g p z r s) (larger_line_factor K N L (|r - s|) (fle_add_nonneg K N S S0) (fabs_nonneg K (r - s))))
-      (fn (r : Scalar) => fle_trans K (|Q r|) S L (primitive_size em K complete cc us q F N g p z r) (second_bound_below_sum K N S (fst g)))
-      (fn (r : Scalar) (l : L <= |r|) => primitive_far em K complete cc us q F N g p z r (fle_trans K N L (|r|) (fle_add_nonneg K N S S0) l))
-    have d : HasQuadraticSlope K Q q N by (fn (x y : Scalar) => calc |(F y + (-(F (-N)))) - (F x + (-(F (-N)))) - (y - x) * q x| = |F y - F x - (y - x) * q x| by algebra
-      <= N * ((y - x) * (y - x)) by (steady_primitive_error em K complete q F N (fst g) (fst (snd g)) p) x y)
-    show HasGoodSlope K Q q by good_slope_intro K Q q (exists_intro (M. IsLineGood K M Q) L h) (exists_intro (M. IsLineGood K M q) N g) N d
+    have S0 : 0 <= S by fmul_nonneg (fst g) (fadd_nonneg (fst g) (fst g))
+    have h : IsLineGood K L Q by line_good_intro (fadd_nonneg (fst g) S0)
+      (fn (r s : Scalar) => fle_trans (primitive_steady em complete cc us g p z) (larger_line_factor (fle_add_nonneg N S0) (fabs_nonneg (r - s))))
+      (fn (r : Scalar) => fle_trans (primitive_size em complete cc us g p z) (second_bound_below_sum S (fst g)))
+      (fn (r : Scalar) (l : L <= |r|) => primitive_far em complete cc us g p z (fle_trans (fle_add_nonneg S0) l))
+    have d : HasQuadraticSlope K Q q N by (fn (x y : Scalar) => calc |(F y + (-(F (-N)))) - (F x + (-(F (-N)))) - (y - x) * q x| = |F y - F x -
+      (y - x) * q x| by algebra
+      <= N * ((y - x) * (y - x)) by (steady_primitive_error em complete (fst g) (fst (snd g)) p) x y)
+    show HasGoodSlope K Q q by good_slope_intro (exists_intro L h) (exists_intro N g) d
   qed ;
 End ;
 # See the head of the file.
 Schema good_primitive_exists (q : RealMap) (g : Good q) (z : IsFullIntegral K Line q 0) : (Exists (Q : RealMap) * HasGoodSlope K Q q) :=
-  (exists_elim (N. i. exists_elim (F. f. exists_intro (Q. HasGoodSlope K Q q) (fn (r : Scalar) => F r + (-(F (-N)))) (primitive_is_good em K complete cc us q F N i (fst f) z))
-    (line_primitive_exists em K complete cc us q (fn (a b : Scalar) => continuous_from_distance K q N (fst i) (fst (snd i)) a b))) g) ;
+  (exists_elim (N. i. exists_elim (F. f. exists_intro (fn (r : Scalar) => F r + (-(F (-N)))) (primitive_is_good em complete cc us i (fst f) z))
+    (line_primitive_exists em complete cc us (fn (a b : Scalar) => continuous_from_distance (fst i) (fst (snd i)) a b))) g) ;
 End ;
