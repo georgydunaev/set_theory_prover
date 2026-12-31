@@ -13,7 +13,7 @@
 # - fourier_space_inversion: Q(P s) = (2 pi)^n s = P(Q s);
 # - fourier_space_onto, fourier_space_one_to_one: each pair of elements of V is the transform of exactly one pair;
 # - fourier_space_laws: the partial derivative j of P s is P(-i t_j s), and the product of P s with the coordinate s_j is P(-i d_j s).
-# [WHY] No factor (2 pi)^(-n/2) is used, so that no square root is needed. That the order of the integrals does not matter is not proved here.
+# [WHY] No factor (2 pi)^(-n/2) is used, so that no square root is needed. The formula of Plancherel is in plancherel_on_space.obt. That the order of the integrals does not matter is not proved here.
 use "coordinate_bounds.obt" ;
 use "two_pi_factor.obt" ;
 use "tempered_fourier.obt" ;
