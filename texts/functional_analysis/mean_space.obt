@@ -121,5 +121,5 @@ Schema mean_vectors_same (f g : NumFun K X) (x y : Vec E) (h : R f x) (k : R g y
     show x =_E y by (group_sub_zero (norm_definite z))
   qed ;
 Schema mean_vector_unique (f : NumFun K X) (x y : Vec E) (h : R f x) (k : R f y) : x =_E y :=
-  (mean_vectors_same em K complete X L I w E R m f f x y h k (null_subset K X L I (fn (z : X) => False) (null_empty K X L I w) (fn (z : X) => Not (f z = f z)) (fn (z : X) (n : Not (f z = f z)) => n refl))) ;
+  (mean_vectors_same em complete w m h k (null_subset (null_empty w) (fn (z : X) (n : Not (f z = f z)) => n refl))) ;
 End ;
