@@ -58,8 +58,9 @@ relation  <- NOTEQ / '<=' / '<' / RELSUB
 expr      <- 'calc' sum step+ / steps / sum (('=' / EQSUB / relation) sum)?
 steps     <- 'proof' stage* 'show' expr reason 'qed'
 step      <- ('=' / EQSUB) sum 'by' 'sym'? apply ('at' sum)? ('in' apply)? / ('<=' / '<' / RELSUB) sum 'by' apply
-stage     <- 'take' ('(' NAME+ ':' expr ')')+ / 'assume' NAME ':' expr / 'have' NAME ':' expr reason / 'let' meaning
+stage     <- 'take' ('(' NAME+ ':' expr ')' / !word NAME)+ / 'assume' NAME (':' expr)? / 'have' NAME ':' expr reason / 'let' meaning
            / 'obtain' (NAME / '(' NAME ':' expr ')') 'where' fact ('and' fact)* 'by' expr
+word      <- 'take' / 'assume' / 'have' / 'obtain' / 'let' / 'show'
 fact      <- NAME (':' expr)?
 reason    <- ('with' atom+)? 'by' expr ('and' expr)*
 sum       <- (('-' / NEGSUB) apply / product) (('+' / PLUSSUB / '-' / NEGSUB) product)*
