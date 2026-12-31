@@ -42,7 +42,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.16, 1.17 | projection valued measures and their integral | `line_measure.obt`, `measure_operator.obt`, `bounded_measure.obt`: the integral of f is f(A) for the operator A of the measure |
 | 2.4, 2.5, 2.9, 2.10 | closable operators; operators whose adjoint has a small domain | `small_adjoint_domain.obt`; the examples for each inner product space with the property that the proof uses, not in L^2(R) |
 | 2.2 iii, 2.19 | i d/dt on [0, 1] | `interval_derivative.obt` (adjoints, self-adjoint extensions, spectra, from the laws of the integration J), `interval_l2.obt` (L^2([0, 1]) has these laws; steps: `bounded_extension`, `interval_integral`, `interval_primitives`, `volterra_estimate`, `start_end_operators`, `interval_space`) |
-| 2.2 i, ii, 2.6, 2.7, 2.25, 2.28 | examples of unbounded operators | open (found on 2026-12-31): i d/dt on the line and on the half line, position and momentum, the Laplace operator is semibounded |
+| 2.6, 2.7 | i d/dt on smooth and on C^1 functions with compact support | `compact_slopes.obt` (both have the same closure, on the line and on the half line; steps: `compact_curves`, `function_vectors`, `function_vectors_l2`, `smooth_slopes`; sums of copies of a hump in place of the convolution) |
+| 2.2 i, ii | position and momentum | `../integration/l2_unbounded_multiplier.obt`, `position_momentum.obt`, `position_momentum_l2.obt` |
+| 2.25, 2.28 | examples of unbounded operators | open (found on 2026-12-31): i d/dt on the half line, the Laplace operator is semibounded |
 | 2.56 | Cauchy problem | `cauchy_problem.obt` |
 | 2.58 | norm-continuous semigroups | `norm_continuous_semigroup.obt`, `exponential_series.obt` (T(t) as the exponential series) |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 with the integral formula: `resolvent_by_integral` for real numbers, `right_half_plane.obt` for complex numbers |

@@ -18,7 +18,8 @@ Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_re
   (p : (HasRealParts Z rpart ipart join)) (pr : (SimpleProducts (cf_reals Z) X L)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup)
   (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z)))))
   (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
-  (cu : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z)))))
+  (cu : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z)))))
+    (uc : (UniqueChoice X (rel (ring (cf_reals Z)))))
   (T : (Pi (f : NumFun (cf_reals Z) X) -> el G)) (t : IsRealClassMap em Z complete X L I w rpart ipart join p pr l G m B Q R s T)
   (i : (rel (cf_ring Z))) (im : IsImaginaryNumber (mkInnerProductSpace Z G m B Q q) i) ;
 open normed_signs (cf_reals Z) ;
@@ -28,15 +29,21 @@ let RealMap := (NumFun (cf_reals Z) X) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;
 let ui := (imaginary_is_unit_part Z rpart ipart join p i (fst im) (snd im)) ;
 Schema model_class_sum (f g : RealMap) (h : L f) (k : L g) : Id (el G) (T (fn (x : X) => f x + g x)) (gadd G (T f) (T g)) := (class_of_sum t h k) ;
-Schema model_class_multiple (a : Scalar) (f : RealMap) (h : L f) : Id (el G) (T (fn (x : X) => a * f x)) ((m (complex a)) (T f)) := (class_of_real_multiple t h) ;
-Schema model_class_product (f g : RealMap) (h : L f) (k : L g) : Id Complex ((B (T f)) (T g)) (complex (I (fn (x : X) => f x * g x))) := (real_class_product t h k) ;
-Schema model_classes_dense (x : el G) (e : Scalar) (e0 : 0 < e) : (Exists (f g : RealMap) * Both (Both (L f) (L g)) (dsq Space (gadd G (T f) ((m i) (T g))) x <= e)) :=
+Schema model_class_multiple (a : Scalar) (f : RealMap) (h : L f) : Id (el G) (T (fn (x : X) => a * f x)) ((m (complex a)) (T f)) :=
+  (class_of_real_multiple t h) ;
+Schema model_class_product (f g : RealMap) (h : L f) (k : L g) : Id Complex ((B (T f)) (T g)) (complex (I (fn (x : X) => f x * g x))) :=
+  (real_class_product t h k) ;
+Schema model_classes_dense (x : el G) (e : Scalar) (e0 : 0 < e) : (Exists (f g : RealMap) * Both (Both (L f) (L g))
+  (dsq Space (gadd G (T f) ((m i) (T g))) x <= e)) :=
   (exists_elim (f. h. exists_elim (g. k. exists_intro f (exists_intro g (both (fst k) (dsq_near_flip Space x (gadd G (T f) ((m i) (T g))) e (snd k))))) h)
     (classes_dense t cu un uc ui x e0)) ;
 # See the head of the file.
 Schema classes_are_function_model : IsFunctionModel Space X L I i im T :=
-  (both (both (fn (f g : RealMap) (h : L f) (k : L g) => model_class_sum em Z complete X L I w rpart ipart join p pr l G m B Q R s q cu un uc T t i im f g h k) (fn (a : Scalar) (f : RealMap) (h : L f) => model_class_multiple em Z complete X L I w rpart ipart join p pr l G m B Q R s q cu un uc T t i im a f h))
-    (both (fn (f g : RealMap) (h : L f) (k : L g) => model_class_product em Z complete X L I w rpart ipart join p pr l G m B Q R s q cu un uc T t i im f g h k) (fn (x : el G) (e : Scalar) (e0 : 0 < e) => model_classes_dense em Z complete X L I w rpart ipart join p pr l G m B Q R s q cu un uc T t i im x e e0))) ;
+  (both (both (fn (f g : RealMap) (h : L f) (k : L g) => model_class_sum cu un uc t im h k)
+    (fn (a : Scalar) (f : RealMap) (h : L f) => model_class_multiple cu un uc t im h))
+    (both (fn (f g : RealMap) (h : L f) (k : L g) => model_class_product cu un uc t im h k)
+      (fn (x : el G) (e : Scalar) (e0 : 0 < e) => model_classes_dense cu un uc t im x e0))) ;
 Schema numbers_by_parts (z : Complex) : (Exists (a b : Scalar) * Id Complex z (complex a +_Z complex b *_Z i)) :=
-  (exists_intro (rpart z) (exists_intro (ipart i * ipart z) (eq_trans (eq_sym (number_by_parts ui)) (eq_map (w. complex (rpart z) +_Z w) (rmul_comm i (complex (ipart i * ipart z))))))) ;
+  (exists_intro (rpart z) (exists_intro (ipart i * ipart z) (eq_trans (eq_sym (number_by_parts ui))
+    (eq_map (w. complex (rpart z) +_Z w) (rmul_comm i (complex (ipart i * ipart z))))))) ;
 End ;
