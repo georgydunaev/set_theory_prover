@@ -191,7 +191,7 @@ let Space := (mkInnerProductSpace Z G m B Q q) ;
 let H := (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ;
 let laws := (power_l2_laws em Z complete rpart ipart join p J v r cc un uc) ;
 let simple := (power_simple_integral em Z complete rpart ipart join p J v r) ;
-let c \Scaling_H x := (scaled H c x) ;
+let (c : Real) \Scaling_H (x : (el G)) := (scaled H c x) ;
 let x -_H y := (gadd G x (gneg G y)) ;
 let -_K c := (gneg (additive (ring K)) c) ;
 let Nonneg := (fn (k : (el G)) => (IsNonnegClass Z Points Simple Power rpart ipart G R k)) ;

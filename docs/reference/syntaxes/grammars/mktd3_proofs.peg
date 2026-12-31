@@ -6,12 +6,18 @@ MARK    -->|->|=>|<-->|<->|/\\|\\/|c=|:=|<\||\|>|<<|>>|\[\||\|\]|[=:;,.|(){}\[\]
 STRING  "[^"\n]*"
 WORD    [A-Za-z0-9_'*](-[A-Za-z]|[A-Za-z0-9_'*])*
 ESCAPE  \\[A-Za-z](-[A-Za-z]|[A-Za-z0-9_'*])*
+SIGN    [\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf][\x80-\xbf]
 equal   Val val, Theorem theorem, Formula formula, type formula, Type formula, Theory theory, lam Lam
 equal   Pi forall, Sigma exists, True Top, False Bot, dunaev_fst pr1, dunaev_snd pr2
 equal   \in in, \subseteq c=, \Bot Bot, \bot Bot, \Top Top, \top Top, \forall forall, \exists exists
 equal   \Pi forall, \Sigma exists, \iff <->, \leftrightarrow <->, \longleftrightarrow <->
 equal   \to ->, \rightarrow ->, \longrightarrow ->, \times /\, \land /\, \lor \/, \neg ~, \lnot ~
 equal   \cup u, \cap n, \emptyset 0, \omega omega, \Pow Pow
+equal   \xe2\x88\x88 in, \xe2\x8a\x86 c=, \xe2\x88\xa7 /\, \xe2\x88\xa8 \/
+equal   \xc2\xac ~, \xe2\x88\x80 forall, \xe2\x88\x83 exists, \xe2\x86\x92 ->
+equal   \xe2\x9f\xb6 ->, \xe2\x86\x94 <->, \xe2\x9f\xb7 <->, \xe2\x8a\xa5 Bot
+equal   \xe2\x8a\xa4 Top, \xe2\x88\xaa u, \xe2\x88\xa9 n, \xe2\x88\x85 0
+equal   \xcf\x89 omega
 %syntax
 file        <- 'theory' 'MKTD3' ';' declaration* end
 declaration <- 'use' STRING ';'

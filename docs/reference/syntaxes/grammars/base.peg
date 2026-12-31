@@ -1,0 +1,49 @@
+%lexemes
+skip    [ \t\n\v\f\r]+
+skip    #[^\n]*
+MARK    <-->|-->|/\\|\\/|:=|c=|[(){}\[\]<>|,:;.=~]
+STRING  "[^"\n]*"
+ZERO    0(?![A-Za-z0-9_])
+NAME    [A-Za-z][A-Za-z0-9_]*
+%syntax
+file        <- 'theory' 'BASE' ';' declaration* end
+declaration <- 'use' STRING ';'
+             / 'axiom' name ':' formula ';'
+             / 'define' name parameters? ':=' term ';'
+             / 'predicate' name parameters? ':=' formula ';'
+             / ('theorem' / 'lemma') name ':' formula ('by' search / proof) ';'
+parameters  <- '(' name (',' name)* ')'
+search      <- 'search' ('(' names? (';' 'unfolding' names)? ')')?
+names       <- name (',' name)*
+proof       <- 'by' reason / 'proof' line* 'show' reason ';' 'qed'
+line        <- 'fix' name+ ';'
+             / 'assume' facts ';'
+             / 'let' name ':=' term ';'
+             / 'have' facts proof ';'
+             / 'obtain' name 'with' facts 'from' reason ';'
+facts       <- name ':' formula ('and' name ':' formula)*
+reason      <- item+
+item        <- head ('[' term (',' term)* ']')*
+head        <- '(' reason (',' reason)* ')'
+             / ('fst' / 'snd') '(' reason ')'
+             / 'refl' '(' term ')'
+             / 'fn' '(' name '.' reason ')'
+             / 'witness' '(' term ',' reason ')'
+             / 'comprehension' '(' term ',' term ')'
+             / 'subst' '(' name '.' formula ',' reason ',' reason ')'
+             / 'tableau' '(' (reason (',' reason)*)? (';' 'keeping' names)? ')'
+             / !word name
+word        <- 'fst' / 'snd' / 'refl' / 'fn' / 'witness' / 'comprehension' / 'subst' / 'tableau'
+formula     <- implication ('<-->' implication)?
+implication <- disjunction ('-->' implication)?
+disjunction <- conjunction ('\/' disjunction)?
+conjunction <- part ('/\' conjunction)?
+part        <- ('forall' / 'exists') name+ (':' 'set' / 'in' term)? '.' formula
+             / '~' part / 'Bot' / relation / '(' formula ')'
+             / name ('(' term (',' term)* ')')?
+relation    <- term ('in' / '=' / 'c=') term
+term        <- basic ('[' term ']')*
+basic       <- '{' name '|' formula '}' / '{' term (',' term)? '}' / '<' term ',' term '>'
+             / '(' term ')' / ZERO / name ('(' term (',' term)* ')')?
+name        <- !reserved NAME
+reserved    <- 'forall' / 'exists' / 'in' / 'Bot' / 'set' / 'by' / 'from' / 'and'
