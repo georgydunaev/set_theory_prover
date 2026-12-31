@@ -6,7 +6,7 @@ structure MKTDSPedestal :> sig include MKTDS_PEDESTAL val axioms_used : thm -> s
 struct
   structure K = MKTDSPedestal
   datatype thm = Thm of AxiomSets.set * K.thm
-  val (definitions, axioms, sort_of, define, statement) = (K.definitions, K.axioms, K.sort_of, K.define, K.statement)
+  val (definitions, definition_of, axioms, sort_of, define, statement) = (K.definitions, K.definition_of, K.axioms, K.sort_of, K.define, K.statement)
   val all = List.map #1 axioms
   fun axioms_used (Thm (s, _)) = AxiomSets.names all s
   fun of_none th = Thm (AxiomSets.empty, th)
