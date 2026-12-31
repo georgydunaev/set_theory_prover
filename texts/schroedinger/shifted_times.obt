@@ -1,15 +1,16 @@
 # texts/schroedinger/shifted_times.obt
-# The semigroup e^(-zH) for complex z = s + i t with s > 0, for a self-adjoint H that is only bounded below by -M, as the product of the number e^(zM) and e^(-z(H + M)).
-# For chapter 3 of the author's thesis on Schroedinger operators (#19).
+# The number e^(zM), M >= 0, as an operator on a complex Hilbert space, and the product rule for the complex derivative. With both, e^(-zH) = e^(zM) e^(-z(H + M)) is
+# holomorphic for a self-adjoint H that is only bounded below by -M: schroedinger_times.obt. For chapter 3 of the author's thesis on Schroedinger operators (#19).
 #
 # How to read the names:
 #   dm(t) = e^(-Mt)          (IsDecay); W is the unitary group of the multiplication by M, so W(t) x = e^(i t M) x
-#   factorTime dm W s t      x -> 1/dm(s) W(t) x, the multiplication by e^(zM)
-#   e^(-z(H + M))            holomorphic_semigroup.obt
+#   factor s t x             1/dm(s) W(t) x, which is e^((s + i t)M) x
+#   HasBoundedDerivative     there is a complex derivative in the operator norm, and it is a bounded linear operator
 # Proved:
-# - complex_product_derivative: the product rule for HasComplexDerivative;
-# - factor_derivative: z -> e^(zM) has a derivative at each z with s > 0;
-# - bounded_below_complex_times: a family P(z) with P(s) = e^(-sH), P(z + w) = P(z) P(w), |P(z) x| <= e^(Ms) |x|, and holomorphic for s > 0 (IsComplexExtension).
+# - complex_product_derivative, product_bounded_derivative: the product rule;
+# - still_grows, multiplication_times: the semigroup of A = 0 is constant, so dm(t) x is that of A = M, and e^(-zM) is holomorphic for Re z > 0;
+# - factor_derivative, factor_law, factor_bounded_at, factor_commutes_at: z -> e^(zM) has a derivative for Re z > 0, e^((z + w)M) = e^(zM) e^(wM), |e^(zM) x| <= e^(Ms) |x|,
+#   and it commutes with each linear contraction.
 # [WHY] No cosine and no sine: the theorem on e^(-zA) is applied to A = M too. It gives e^(-zM) only for Re z > 0, so near z = s + i t the factor is written as
 # e^((s + 1)M) e^(-(1 - a)M) for the real part s + a, |a| <= 1.
 use "schroedinger_holomorphic.obt";

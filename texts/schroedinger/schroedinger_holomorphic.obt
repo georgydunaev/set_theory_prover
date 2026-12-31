@@ -11,7 +11,7 @@
 # - raised_complex_times: for A = H + M, where H is self-adjoint and bounded below by -M;
 # - laplace_complex_times: for A = minus the Laplacian;
 # - schroedinger_complex_times: for A = -Laplacian + V + M.
-# NOT proved here: the same for H itself (a factor e^(zM) more) and the Dyson series for complex z.
+# The same for H itself, with a factor e^(zM) more: schroedinger_times.obt.
 use "holomorphic_semigroup.obt";
 use "laplace_schroedinger.obt";
 
