@@ -1,7 +1,7 @@
 (* tests/nbgt_pedestal.ML: accepted and refused inferences of program/nbgt/nbgt_pedestal.ML (axioms of
    logic, modus ponens, generalisation) and of the natural deduction derived from it
-   (NBGTDeduction in program/nbgt/nbgt_theorems.ML).
-   Run by tests/test_nbgt_pedestal.py, after the three files of program/nbgt/. *)
+   (NBGTDeduction in program/nbgt/nbgt_deduction.ML).
+   Run by tests/test_nbgt_pedestal.py, after the files of program/nbgt/. *)
 val _ = PolyML.use "shared/libs/entry_names.ML";
 local
   structure K = NBGTPedestal
@@ -92,7 +92,7 @@ local
   val _ = refused "allI, name free in one of two hypotheses"
     (fn () => allI "c" (impE (assume (Imp (m "c" "c", a_in_b))) (assume (m "c" "c"))))
   val _ = refused "exE with the witness free in the conclusion"
-    (fn () => NBGTTheorems.exE "a" a_in_b (assume (ex "a" a_in_b)) ab)
+    (fn () => NBGTRules.exE "a" a_in_b (assume (ex "a" a_in_b)) ab)
   val _ = refused "allE on an implication" (fn () => allE (v "a") (impI a_in_b ab))
   val _ = refused "allE under a negation" (fn () => allE (v "a") (assume (ex "a" a_in_b)))
   val _ = refused "impE with another premise" (fn () => impE false_ab (assume b_in_a))

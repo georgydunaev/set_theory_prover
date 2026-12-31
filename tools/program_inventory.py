@@ -38,7 +38,8 @@ ROLES = {
     "obt/obt_warnings.ML": ("tool", "warns about computation rules of an accepted theory file: a missing case, two rules that may disagree"),
     # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)
     "nbgt/nbgt_pedestal.ML": ("pedestal", "NBGT pedestal: language, axioms and rules of NBG + Tarski"),
-    "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
+    "nbgt/nbgt_deduction.ML": ("library", "NBGT recorded Hilbert proofs and derived rules"),
+    "nbgt/nbgt_theorems.ML": ("library", "NBGT: the theorems of theorems.nbgt"),
     "nbgt/nbgt_reader.ML": ("library", "NBGT reader of theorems.nbgt, proofs in natural deduction as text"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)

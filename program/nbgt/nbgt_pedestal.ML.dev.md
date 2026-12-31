@@ -14,8 +14,8 @@ class y, and replacement did not apply to such an f.
 | File | Content | Trusted |
 |---|---|---|
 | `nbgt_pedestal.ML` | language, abbreviations, axioms, the abstract type `thm`, the axiom schemas of logic and the two rules | yes, all of it; it loads nothing |
-| `nbgt_theorems.ML` | recorded Hilbert proof DAGs (`NBGTProof`), natural deduction derived from the pedestal (`NBGTDeduction`), derived rules and a few theorems | no |
-| `theorems.nbgt`, `nbgt_reader.ML` | the theorems with proofs in natural deduction as text, and their reader (`nbgt_reader.ML.dev.md`) | no |
+| `nbgt_deduction.ML` | recorded Hilbert proof DAGs (`NBGTProof`), natural deduction derived from the pedestal (`NBGTDeduction`, `NBGTRules`) | no |
+| `theorems.nbgt`, `nbgt_reader.ML`, `nbgt_theorems.ML` | the theorems with proofs in natural deduction as text, their reader (`nbgt_reader.ML.dev.md`), and the list that it gives | no |
 | `nbgt_print.ML` | formulas as text (Unicode for pages, ASCII of `NOTATION.txt` and Hilbert proof steps for `NBGT.nbgt`) | no, but a wrong display would mislead a reader |
 | `nbgt_proof_words.ML` | the recorded proofs as text for the checker written as a theory file (`../obt/checkers/nbgt_checker.obt.dev.md`) | no |
 | `site/NBGT_html_generator.ML`, `site/export_NBGT.ML` | the NBGT pages (index, outline, entries, one page per record) and NBGT_library.json, NBGT.obt, NBGT.nbgt | no |
@@ -48,7 +48,7 @@ ponens) and `gen` (generalisation). Then the 24 axioms of the theory (`axiom`).
   free names. The condition of natural deduction ("x not free in a hypothesis") lives in
   `quantified_implication` and in the derived `allI`.
 - `[WHY]` Proofs are written in natural deduction all the same: `NBGTDeduction` in
-  `nbgt_theorems.ML` keeps a sequent H |- p with the pedestal theorem |- h1 -> ... -> p and builds it
+  `nbgt_deduction.ML` keeps a sequent H |- p with the pedestal theorem |- h1 -> ... -> p and builds it
   for each step (the deduction theorem, run step by step). It is untrusted: a mistake there can only
   make a step fail.
 - `[WHY]` The schemas take a formula, but they are schemas of logic. There is no axiom schema of the

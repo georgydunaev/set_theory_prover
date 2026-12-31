@@ -11,8 +11,10 @@ use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
 use "nbgt/nbgt_pedestal.ML";
-use "nbgt/nbgt_theorems.ML";
+use "nbgt/nbgt_deduction.ML";
 use "nbgt/nbgt_print.ML";
+use "nbgt/nbgt_reader.ML";
+use "nbgt/nbgt_theorems.ML";
 
 local
   open NBGTLanguage MinimalSystemPages
@@ -115,7 +117,7 @@ local
                ("Pedestal check", "A value of the abstract type " ^ shown "NBGTPedestal.thm" ^
                                 ", built only by modus ponens and generalisation from the axioms when this page was generated."),
                axioms_used (theory_axioms_of name),
-               ("Proof", shown "program/nbgt/nbgt_theorems.ML")],
+               ("Proof", shown "program/nbgt/theorems.nbgt")],
      text = NBGTPrint.theorem th}) NBGTTheorems.theorems)
   val sections =
     [("Inference rules", rule_records), ("Language", symbol_records), ("Abbreviations", definition_records),

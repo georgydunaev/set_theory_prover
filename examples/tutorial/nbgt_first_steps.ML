@@ -2,9 +2,13 @@
    Run: cd program && poly -q --use ../examples/tutorial/nbgt_first_steps.ML </dev/null
    (tools/build_tutorials.sh captures the lines between the two markers). *)
 use "shared/libs/000_use_all_libs.ML";
+use "shared/libs/display_name.ML";
+use "shared/libs/marked_names.ML";
 use "nbgt/nbgt_pedestal.ML";
-use "nbgt/nbgt_theorems.ML";
+use "nbgt/nbgt_deduction.ML";
 use "nbgt/nbgt_print.ML";
+use "nbgt/nbgt_reader.ML";
+use "nbgt/nbgt_theorems.ML";
 structure K = NBGTPedestal;
 open NBGTLanguage NBGTDeduction;
 val show_thm = fn th => print (NBGTPrint.theorem th ^ "\n");
