@@ -1,0 +1,36 @@
+# program/obt/checkers/base_rules.obt
+# The theorems of BASE: what follows by the rules of BasePedestal (program/base/base_pedestal.ML), as a type. Nothing here is a
+# program; base_checker_correct.obt proves that the checker prints only such theorems.
+# The axioms (axiomNamed), abstraction, and the putting of terms and formulas are those of base_checker.obt.
+use "base_checker.obt";
+
+# An element of (Theorem p) is a proof of p. The five rules: axiom, mp, gen, inst_term and inst_meta of BasePedestal, in this order,
+# with the conditions under which the pedestal accepts them.
+Type Theorem
+  Formation
+    (p : Form) |- (Theorem p) : type ;
+  Introduction
+    (x : String) (p : Form) (e : (Id (Answer Form) (axiomNamed x) (done Form p))) |- (by_axiom x p e) : (Theorem p) ;
+    (p : Form) (q : Form) (s : (Theorem (imp p q))) (t : (Theorem p)) |- (by_mp p q s t) : (Theorem q) ;
+    (x : String) (p : Form) (t : (Theorem p)) |- (by_gen x p t) : (Theorem (forAll x p)) ;
+    (x : String) (u : Term) (p : Form) (c : (Id Bool (closedTerm 0 u) true)) (t : (Theorem p)) |- (by_term x u p c t) : (Theorem (put1 x u p)) ;
+    (m : String) (xs : (List String)) (body : Form) (p : Form)
+    (c : (Id Bool (andb (closedForm 0 body) (distinctNames xs)) true)) (a : (Id Bool (arityForm m (length String xs) p) true)) (t : (Theorem p))
+      |- (by_meta m xs body p c a t) : (Theorem (putMeta m xs body p)) ;
+  Elimination
+    # induction on a proof
+    (P(p : Form) (t : (Theorem p)) : type)
+    (r1(x : String) (p : Form) (e : (Id (Answer Form) (axiomNamed x) (done Form p))) : (P p (by_axiom x p e)))
+    (r2(p : Form) (q : Form) (s : (Theorem (imp p q))) (t : (Theorem p)) (i : (P (imp p q) s)) (j : (P p t)) : (P q (by_mp p q s t)))
+    (r3(x : String) (p : Form) (t : (Theorem p)) (i : (P p t)) : (P (forAll x p) (by_gen x p t)))
+    (r4(x : String) (u : Term) (p : Form) (c : (Id Bool (closedTerm 0 u) true)) (t : (Theorem p)) (i : (P p t)) : (P (put1 x u p) (by_term x u p c t)))
+    (r5(m : String) (xs : (List String)) (body : Form) (p : Form)
+      (c : (Id Bool (andb (closedForm 0 body) (distinctNames xs)) true)) (a : (Id Bool (arityForm m (length String xs) p) true)) (t : (Theorem p)) (i : (P p t))
+      : (P (putMeta m xs body p) (by_meta m xs body p c a t)))
+    (p : Form) (t : (Theorem p))
+      |- (theorem_rec P r1 r2 r3 r4 r5 t) : (P p t) ;
+  Computation
+    # No rule: the Elimination rule is used only in proofs, which are checked and never computed.
+  Uniqueness
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
+End ;

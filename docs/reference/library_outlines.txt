@@ -303,6 +303,7 @@ functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/unitary_exponential | The unitary group of a bounded self-adjoint operator as an exponential
 functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
 functional_analysis/invariant_core | Invariant domains are cores
@@ -353,6 +354,9 @@ functional_analysis/graph_bound | A symmetric operator on a part of the space wh
 functional_analysis/resolvent_pair | Two bounded symmetric operators for a self-adjoint operator
 functional_analysis/unbounded_spectral_family | The spectral family of a self-adjoint operator that need not be bounded
 functional_analysis/unbounded_spectral_sums | A self-adjoint operator that need not be bounded as the integral of its spectral family
+functional_analysis/clipped_family | A spectral family that is cut off outside an interval
+functional_analysis/function_graph | Continuous functions of an unbounded self-adjoint operator as self-adjoint operators
+functional_analysis/bounded_functions | Bounded continuous functions of an unbounded self-adjoint operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
@@ -413,6 +417,7 @@ differential_geometry/real_charts | Charts with values in R^n
 # Smooth manifolds
 differential_geometry/smooth_between | Smooth maps and smooth atlases
 differential_geometry/smooth_atlas | The topology of a smooth atlas
+differential_geometry/inverse_on_manifold | The inverse function theorem on manifolds
 differential_geometry/maximal_atlas | The maximal smooth atlas
 # Tangent vectors
 differential_geometry/derivative_in_charts | The derivative in charts
@@ -532,6 +537,7 @@ differential_geometry/mixed_isometries | Isometries of pseudospheres and pseudoh
 differential_geometry/model_isometries | Rotations and Lorentz boosts
 differential_geometry/sphere_diameter | The diameter of the sphere
 differential_geometry/polar_coordinates | Polar coordinates and metrics A + q(x) B
+differential_geometry/flat_cone | Cones are flat
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last

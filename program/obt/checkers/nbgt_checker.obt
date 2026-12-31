@@ -24,11 +24,33 @@ Type Tm
     (k : Op) (ts : (List Tm)) |- (form k ts) : Tm ;
     (p : Tm) |- (all p) : Tm ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(k : Op) : type) (c1 : (P botO)) (c2 : (P inO)) (c3 : (P eqO)) (c4 : (P impO)) (k : Op)
+      |- (op_rec P c1 c2 c3 c4 k) : (P k) ;
+    # Induction on terms and lists of terms at once
+    (P(t : Tm) : type) (Q(ts : (List Tm)) : type)
+    (c1(n : Nat) : (P (bound n)))
+    (c2(x : String) : (P (free x)))
+    (c3(f : String) (ts : (List Tm)) (i : (Q ts)) : (P (app f ts)))
+    (c4(k : Op) (ts : (List Tm)) (i : (Q ts)) : (P (form k ts)))
+    (c5(p : Tm) (i : (P p)) : (P (all p)))
+    (c6 : (Q (nil Tm)))
+    (c7(t : Tm) (ts : (List Tm)) (i : (P t)) (j : (Q ts)) : (Q (cons Tm t ts)))
+    (t : Tm)
+      |- (tm_rec P Q c1 c2 c3 c4 c5 c6 c7 t) : (P t) ;
+    (P(t : Tm) : type) (Q(ts : (List Tm)) : type)
+    (c1(n : Nat) : (P (bound n)))
+    (c2(x : String) : (P (free x)))
+    (c3(f : String) (ts : (List Tm)) (i : (Q ts)) : (P (app f ts)))
+    (c4(k : Op) (ts : (List Tm)) (i : (Q ts)) : (P (form k ts)))
+    (c5(p : Tm) (i : (P p)) : (P (all p)))
+    (c6 : (Q (nil Tm)))
+    (c7(t : Tm) (ts : (List Tm)) (i : (P t)) (j : (Q ts)) : (Q (cons Tm t ts)))
+    (ts : (List Tm))
+      |- (tms_rec P Q c1 c2 c3 c4 c5 c6 c7 ts) : (Q ts) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rules are used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: they are used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 abbrevTerm app0 (f : String) : Tm := (app f (nil Tm)) ;
@@ -84,20 +106,29 @@ Const eqTm (s : Tm) (t : Tm) |- (eqTm s t) : Bool ;
   and sameTm (s : Tm) (t : Tm) |- (sameTm s t) : Bool ;
   Computation
     (m : Nat) (n : Nat) |- (eqTm (bound m) (bound n)) =COMP= (eqNat m n) : Bool ;
-    (m : Nat) (g : String) |- (eqTm (bound m) (free g)) =COMP= false : Bool ;
+    (m : Nat) (y : String) |- (eqTm (bound m) (free y)) =COMP= false : Bool ;
     (m : Nat) (g : String) (ts : (List Tm)) |- (eqTm (bound m) (app g ts)) =COMP= false : Bool ;
     (m : Nat) (k : Op) (ts : (List Tm)) |- (eqTm (bound m) (form k ts)) =COMP= false : Bool ;
-    (m : Nat) (x : Tm) |- (eqTm (bound m) (all x)) =COMP= false : Bool ;
+    (m : Nat) (q : Tm) |- (eqTm (bound m) (all q)) =COMP= false : Bool ;
+    (x : String) (n : Nat) |- (eqTm (free x) (bound n)) =COMP= false : Bool ;
     (x : String) (y : String) |- (eqTm (free x) (free y)) =COMP= (eqString x y) : Bool ;
     (x : String) (g : String) (ts : (List Tm)) |- (eqTm (free x) (app g ts)) =COMP= false : Bool ;
     (x : String) (k : Op) (ts : (List Tm)) |- (eqTm (free x) (form k ts)) =COMP= false : Bool ;
-    (x : String) (y : Tm) |- (eqTm (free x) (all y)) =COMP= false : Bool ;
+    (x : String) (q : Tm) |- (eqTm (free x) (all q)) =COMP= false : Bool ;
+    (f : String) (ss : (List Tm)) (n : Nat) |- (eqTm (app f ss) (bound n)) =COMP= false : Bool ;
+    (f : String) (ss : (List Tm)) (y : String) |- (eqTm (app f ss) (free y)) =COMP= false : Bool ;
     (f : String) (ss : (List Tm)) (g : String) (ts : (List Tm)) |- (eqTm (app f ss) (app g ts)) =COMP= (andb (eqString f g) (eqTms ss ts)) : Bool ;
     (f : String) (ss : (List Tm)) (k : Op) (ts : (List Tm)) |- (eqTm (app f ss) (form k ts)) =COMP= false : Bool ;
-    (f : String) (ss : (List Tm)) (x : Tm) |- (eqTm (app f ss) (all x)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Op) (ts : (List Tm))
-      |- (eqTm (form j ss) (form k ts)) =COMP= (andb (eqString (word j) (word k)) (eqTms ss ts)) : Bool ;
-    (j : Op) (ss : (List Tm)) (x : Tm) |- (eqTm (form j ss) (all x)) =COMP= false : Bool ;
+    (f : String) (ss : (List Tm)) (q : Tm) |- (eqTm (app f ss) (all q)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (n : Nat) |- (eqTm (form j ss) (bound n)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (y : String) |- (eqTm (form j ss) (free y)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (g : String) (ts : (List Tm)) |- (eqTm (form j ss) (app g ts)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Op) (ts : (List Tm)) |- (eqTm (form j ss) (form k ts)) =COMP= (andb (eqString (word j) (word k)) (eqTms ss ts)) : Bool ;
+    (j : Op) (ss : (List Tm)) (q : Tm) |- (eqTm (form j ss) (all q)) =COMP= false : Bool ;
+    (p : Tm) (n : Nat) |- (eqTm (all p) (bound n)) =COMP= false : Bool ;
+    (p : Tm) (y : String) |- (eqTm (all p) (free y)) =COMP= false : Bool ;
+    (p : Tm) (g : String) (ts : (List Tm)) |- (eqTm (all p) (app g ts)) =COMP= false : Bool ;
+    (p : Tm) (k : Op) (ts : (List Tm)) |- (eqTm (all p) (form k ts)) =COMP= false : Bool ;
     (p : Tm) (q : Tm) |- (eqTm (all p) (all q)) =COMP= (sameTm p q) : Bool ;
     (eqTms (nil Tm) (nil Tm)) =COMP= true : Bool ;
     (t : Tm) (ts : (List Tm)) |- (eqTms (nil Tm) (cons Tm t ts)) =COMP= false : Bool ;
@@ -176,8 +207,8 @@ abbrevTerm upair (s : Tm) (t : Tm) : Tm := (app2 "upair" s t) ;
 abbrevTerm memRel : Tm := (app0 "mem_rel") ;
 abbrevTerm omega : Tm := (app0 "omega") ;
 abbrevTerm singleton (t : Tm) : Tm := (upair t t) ;
-# Kuratowski: (x, y) = {{x, x}, {x, y}}
-abbrevTerm pair (s : Tm) (t : Tm) : Tm := (upair (singleton s) (upair s t)) ;
+# Kuratowski. [WHY] Not called pair: that is the pair of a Sigma type, which the proofs about the checker use. (x, y) = {{x, x}, {x, y}}
+abbrevTerm orderedPair (s : Tm) (t : Tm) : Tm := (upair (singleton s) (upair s t)) ;
 abbrevTerm emptyClass : Tm := (app2 "inter" memRel (app1 "compl" memRel)) ;
 abbrevTerm successor (t : Tm) : Tm := (app1 "union" (upair t (singleton t))) ;
 
@@ -190,15 +221,15 @@ abbrevTerm existsIn (x : String) (a : Tm) (p : Tm) : Tm := (exists x (conj (isin
 abbrevTerm subclass (s : Tm) (t : Tm) : Tm := (put "%a" s (put "%b" t (allIn "x" (free "%a") (isin (free "x") (free "%b"))))) ;
 abbrevTerm isSingleValued (t : Tm) : Tm
   := (put "%f" t (allSet "x" (allSet "y" (allSet "z"
-       (imp (conj (isin (pair (free "x") (free "y")) (free "%f")) (isin (pair (free "x") (free "z")) (free "%f"))) (equals (free "y") (free "z"))))))) ;
+       (imp (conj (isin (orderedPair (free "x") (free "y")) (free "%f")) (isin (orderedPair (free "x") (free "z")) (free "%f"))) (equals (free "y") (free "z"))))))) ;
 abbrevTerm isInductive (t : Tm) : Tm
   := (put "%a" t (conj (isin emptyClass (free "%a")) (allIn "x" (free "%a") (isin (successor (free "x")) (free "%a"))))) ;
 abbrevTerm isOneToOne (t : Tm) : Tm
   := (put "%g" t (allSet "x" (allSet "y" (allSet "z"
-       (imp (conj (isin (pair (free "x") (free "z")) (free "%g")) (isin (pair (free "y") (free "z")) (free "%g"))) (equals (free "x") (free "y"))))))) ;
+       (imp (conj (isin (orderedPair (free "x") (free "z")) (free "%g")) (isin (orderedPair (free "y") (free "z")) (free "%g"))) (equals (free "x") (free "y"))))))) ;
 abbrevTerm injects (s : Tm) (t : Tm) : Tm
   := (put "%a" s (put "%b" t (exists "g" (conj (isSingleValued (free "g")) (conj (isOneToOne (free "g"))
-       (allIn "x" (free "%a") (existsIn "y" (free "%b") (isin (pair (free "x") (free "y")) (free "g"))))))))) ;
+       (allIn "x" (free "%a") (existsIn "y" (free "%b") (isin (orderedPair (free "x") (free "y")) (free "g"))))))))) ;
 abbrevTerm isTransitive (t : Tm) : Tm := (put "%u" t (allIn "x" (free "%u") (subclass (free "x") (free "%u")))) ;
 abbrevTerm isHereditary (t : Tm) : Tm
   := (put "%u" t (allIn "x" (free "%u") (forAll "y" (imp (subclass (free "y") (free "x")) (isin (free "y") (free "%u")))))) ;
@@ -215,48 +246,50 @@ abbrevTerm isUniverse (t : Tm) : Tm := (conj (isSet t) (isClassUniverse t)) ;
 # ==== the axioms ====
 
 # name after name, as in axioms of nbgt_pedestal.ML
-abbrevTerm axiomNamed (c : String) : (Answer Tm)
-  := (ite (Answer Tm) (eqString c "extensionality")
-       (done Tm (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b"))))))
-     (ite (Answer Tm) (eqString c "upair_members")
-       (done Tm (forAll "x" (forAll "y" (forAll "z" (iff (isin (free "z") (upair (free "x") (free "y"))) (conj (isSet (free "z")) (disj (equals (free "z") (free "x")) (equals (free "z") (free "y")))))))))
-     (ite (Answer Tm) (eqString c "mem_rel_members")
-       (done Tm (allSet "x" (allSet "y" (iff (isin (pair (free "x") (free "y")) memRel) (isin (free "x") (free "y"))))))
-     (ite (Answer Tm) (eqString c "intersection")
-       (done Tm (forAll "a" (forAll "b" (forAll "x" (iff (isin (free "x") (app2 "inter" (free "a") (free "b"))) (conj (isin (free "x") (free "a")) (isin (free "x") (free "b"))))))))
-     (ite (Answer Tm) (eqString c "complement")
-       (done Tm (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "compl" (free "a"))) (neg (isin (free "x") (free "a")))))))
-     (ite (Answer Tm) (eqString c "domain")
-       (done Tm (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "dom" (free "a"))) (exists "y" (isin (pair (free "x") (free "y")) (free "a")))))))
-     (ite (Answer Tm) (eqString c "product_by_v")
-       (done Tm (forAll "a" (allSet "u" (iff (isin (free "u") (app1 "cross_v" (free "a"))) (exists "x" (exists "y" (conj (equals (free "u") (pair (free "x") (free "y"))) (isin (free "x") (free "a")))))))))
-     (ite (Answer Tm) (eqString c "circular_permutation")
-       (done Tm (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "circ" (free "a"))) (isin (pair (pair (free "y") (free "z")) (free "x")) (free "a"))))))))
-     (ite (Answer Tm) (eqString c "transposition")
-       (done Tm (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "transp" (free "a"))) (isin (pair (pair (free "x") (free "z")) (free "y")) (free "a"))))))))
-     (ite (Answer Tm) (eqString c "image_members")
-       (done Tm (forAll "f" (forAll "a" (forAll "y" (iff (isin (free "y") (app2 "image" (free "f") (free "a"))) (conj (isSet (free "y")) (existsIn "x" (free "a") (isin (pair (free "x") (free "y")) (free "f")))))))))
-     (ite (Answer Tm) (eqString c "union_members")
-       (done Tm (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "union" (free "a"))) (existsIn "y" (free "a") (isin (free "x") (free "y")))))))
-     (ite (Answer Tm) (eqString c "power_members")
-       (done Tm (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "power" (free "a"))) (conj (isSet (free "x")) (subclass (free "x") (free "a")))))))
-     (ite (Answer Tm) (eqString c "pairing") (done Tm (allSet "x" (allSet "y" (isSet (upair (free "x") (free "y"))))))
-     (ite (Answer Tm) (eqString c "replacement")
-       (done Tm (forAll "f" (allSet "a" (imp (isSingleValued (free "f")) (isSet (app2 "image" (free "f") (free "a")))))))
-     (ite (Answer Tm) (eqString c "union_set") (done Tm (allSet "a" (isSet (app1 "union" (free "a")))))
-     (ite (Answer Tm) (eqString c "power_set") (done Tm (allSet "a" (isSet (app1 "power" (free "a")))))
-     (ite (Answer Tm) (eqString c "infinity") (done Tm (isSet omega))
-     (ite (Answer Tm) (eqString c "omega_inductive") (done Tm (isInductive omega))
-     (ite (Answer Tm) (eqString c "omega_least") (done Tm (forAll "a" (imp (isInductive (free "a")) (subclass omega (free "a")))))
-     (ite (Answer Tm) (eqString c "regularity")
-       (done Tm (allSet "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))))))))
-     (ite (Answer Tm) (eqString c "global_choice")
-       (done Tm (allSet "x" (imp (exists "u" (isin (free "u") (free "x"))) (isin (app1 "choice" (free "x")) (free "x")))))
-     (ite (Answer Tm) (eqString c "tarski") (done Tm (allSet "x" (isUniverse (app1 "universe" (free "x")))))
-     (ite (Answer Tm) (eqString c "universe_contains") (done Tm (allSet "x" (isin (free "x") (app1 "universe" (free "x")))))
-     (ite (Answer Tm) (eqString c "universe_least")
-       (done Tm (allSet "x" (forAll "u" (imp (isUniverse (free "u")) (imp (isin (free "x") (free "u")) (subclass (app1 "universe" (free "x")) (free "u")))))))
-     (wrong Tm (cat "there is no axiom " c)))))))))))))))))))))))))) ;
+abbrevTerm axioms : (Table Tm)
+  := (entry Tm "extensionality"
+       (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")))))
+     (entry Tm "upair_members"
+       (forAll "x" (forAll "y" (forAll "z" (iff (isin (free "z") (upair (free "x") (free "y"))) (conj (isSet (free "z")) (disj (equals (free "z") (free "x")) (equals (free "z") (free "y"))))))))
+     (entry Tm "mem_rel_members"
+       (allSet "x" (allSet "y" (iff (isin (orderedPair (free "x") (free "y")) memRel) (isin (free "x") (free "y")))))
+     (entry Tm "intersection"
+       (forAll "a" (forAll "b" (forAll "x" (iff (isin (free "x") (app2 "inter" (free "a") (free "b"))) (conj (isin (free "x") (free "a")) (isin (free "x") (free "b")))))))
+     (entry Tm "complement"
+       (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "compl" (free "a"))) (neg (isin (free "x") (free "a"))))))
+     (entry Tm "domain"
+       (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "dom" (free "a"))) (exists "y" (isin (orderedPair (free "x") (free "y")) (free "a"))))))
+     (entry Tm "product_by_v"
+       (forAll "a" (allSet "u" (iff (isin (free "u") (app1 "cross_v" (free "a"))) (exists "x" (exists "y" (conj (equals (free "u") (orderedPair (free "x") (free "y"))) (isin (free "x") (free "a"))))))))
+     (entry Tm "circular_permutation"
+       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (orderedPair (orderedPair (free "x") (free "y")) (free "z")) (app1 "circ" (free "a"))) (isin (orderedPair (orderedPair (free "y") (free "z")) (free "x")) (free "a")))))))
+     (entry Tm "transposition"
+       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (orderedPair (orderedPair (free "x") (free "y")) (free "z")) (app1 "transp" (free "a"))) (isin (orderedPair (orderedPair (free "x") (free "z")) (free "y")) (free "a")))))))
+     (entry Tm "image_members"
+       (forAll "f" (forAll "a" (forAll "y" (iff (isin (free "y") (app2 "image" (free "f") (free "a"))) (conj (isSet (free "y")) (existsIn "x" (free "a") (isin (orderedPair (free "x") (free "y")) (free "f"))))))))
+     (entry Tm "union_members"
+       (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "union" (free "a"))) (existsIn "y" (free "a") (isin (free "x") (free "y"))))))
+     (entry Tm "power_members"
+       (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "power" (free "a"))) (conj (isSet (free "x")) (subclass (free "x") (free "a"))))))
+     (entry Tm "pairing" (allSet "x" (allSet "y" (isSet (upair (free "x") (free "y")))))
+     (entry Tm "replacement"
+       (forAll "f" (allSet "a" (imp (isSingleValued (free "f")) (isSet (app2 "image" (free "f") (free "a"))))))
+     (entry Tm "union_set" (allSet "a" (isSet (app1 "union" (free "a"))))
+     (entry Tm "power_set" (allSet "a" (isSet (app1 "power" (free "a"))))
+     (entry Tm "infinity" (isSet omega)
+     (entry Tm "omega_inductive" (isInductive omega)
+     (entry Tm "omega_least" (forAll "a" (imp (isInductive (free "a")) (subclass omega (free "a"))))
+     (entry Tm "regularity"
+       (allSet "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))))))
+     (entry Tm "global_choice"
+       (allSet "x" (imp (exists "u" (isin (free "u") (free "x"))) (isin (app1 "choice" (free "x")) (free "x"))))
+     (entry Tm "tarski" (allSet "x" (isUniverse (app1 "universe" (free "x"))))
+     (entry Tm "universe_contains" (allSet "x" (isin (free "x") (app1 "universe" (free "x"))))
+     (entry Tm "universe_least"
+       (allSet "x" (forAll "u" (imp (isUniverse (free "u")) (imp (isin (free "x") (free "u")) (subclass (app1 "universe" (free "x")) (free "u"))))))
+     (noEntry Tm))))))))))))))))))))))))) ;
+
+abbrevTerm axiomNamed (c : String) : (Answer Tm) := (lookUp Tm c axioms (cat "there is no axiom " c)) ;
 
 # ==== the axiom schemas of logic and the two rules ====
 
@@ -272,88 +305,111 @@ Type Item
     (p : Tm) |- (aForm p) : Item ;
     (p : Tm) |- (aProof p) : Item ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(i : Item) : type) (c1(t : Tm) : (P (aTerm t))) (c2(p : Tm) : (P (aForm p))) (c3(p : Tm) : (P (aProof p))) (i : Item)
+      |- (item_rec P c1 c2 c3 i) : (P i) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rules are used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: they are used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
+End ;
+
+# [WHY] Every function here has one rule for each case, and none that fits "all the rest". Such a last rule would do for a program, which takes
+# the first rule that fits, but not for a proof: (f st) = wrong for every st, and (f (cons Item i st)) = done, give done = wrong.
+
+# A term, a formula or a proof from the top of the stack st goes to k, with the rest of the stack; the message m if there is none.
+Const popTerm (A : type) (m : String) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A)) |- (popTerm A m st (t. rest. (k t rest))) : (Answer A) ;
+  Computation
+    (A : type) (m : String) (k (t : Tm) (rest : (List Item)) : (Answer A)) |- (popTerm A m (nil Item) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popTerm A m (cons Item (aTerm t) st) (t. rest. (k t rest))) =COMP= (k t st) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popTerm A m (cons Item (aForm t) st) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popTerm A m (cons Item (aProof t) st) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+End ;
+
+Const popForm (A : type) (m : String) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A)) |- (popForm A m st (t. rest. (k t rest))) : (Answer A) ;
+  Computation
+    (A : type) (m : String) (k (t : Tm) (rest : (List Item)) : (Answer A)) |- (popForm A m (nil Item) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popForm A m (cons Item (aTerm t) st) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popForm A m (cons Item (aForm t) st) (t. rest. (k t rest))) =COMP= (k t st) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popForm A m (cons Item (aProof t) st) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+End ;
+
+Const popProof (A : type) (m : String) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A)) |- (popProof A m st (t. rest. (k t rest))) : (Answer A) ;
+  Computation
+    (A : type) (m : String) (k (t : Tm) (rest : (List Item)) : (Answer A)) |- (popProof A m (nil Item) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popProof A m (cons Item (aTerm t) st) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popProof A m (cons Item (aForm t) st) (t. rest. (k t rest))) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (m : String) (t : Tm) (st : (List Item)) (k (t : Tm) (rest : (List Item)) : (Answer A))
+      |- (popProof A m (cons Item (aProof t) st) (t. rest. (k t rest))) =COMP= (k t st) : (Answer A) ;
+End ;
+
+# the parts of p --> q go to k; the message m for another formula
+Const whenImp (s : Tm) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp s m (p. q. (k p q))) : (Answer Tm) ;
+  Computation
+    (n : Nat) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (bound n) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (x : String) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (free x) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (f : String) (ts : (List Tm)) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (app f ts) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (p : Tm) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (all p) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (ts : (List Tm)) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form botO ts) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (ts : (List Tm)) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form inO ts) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (ts : (List Tm)) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form eqO ts) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form impO (nil Tm)) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (p : Tm) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form impO (cons Tm p (nil Tm))) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (p : Tm) (q : Tm) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form impO (cons Tm p (cons Tm q (nil Tm)))) m (p. q. (k p q))) =COMP= (k p q) : (Answer Tm) ;
+    (p : Tm) (q : Tm) (r : Tm) (ts : (List Tm)) (m : String) (k (p : Tm) (q : Tm) : (Answer Tm)) |- (whenImp (form impO (cons Tm p (cons Tm q (cons Tm r ts)))) m (p. q. (k p q))) =COMP= (wrong Tm m) : (Answer Tm) ;
 End ;
 
 # Each takes its parts from the top of the stack st, the last one first.
 
 # p --> (q --> p)
-Const weakening (st : (List Item)) |- (weakening st) : (Answer Tm) ;
-  Computation
-    (q : Tm) (p : Tm) (st : (List Item))
-      |- (weakening (cons Item (aForm q) (cons Item (aForm p) st))) =COMP= (checked p (checked q (done Tm (imp p (imp q p))))) : (Answer Tm) ;
-    (st : (List Item)) |- (weakening st) =COMP= (wrong Tm "weakening: two formulas are needed") : (Answer Tm) ;
-End ;
+abbrevTerm weakening (st : (List Item)) : (Answer Tm)
+  := (popForm Tm "weakening: two formulas are needed" st (q. st1. (popForm Tm "weakening: two formulas are needed" st1 (p. st2.
+       (checked p (checked q (done Tm (imp p (imp q p))))))))) ;
 
 # (p --> (q --> r)) --> ((p --> q) --> (p --> r))
-Const frege (st : (List Item)) |- (frege st) : (Answer Tm) ;
-  Computation
-    (r : Tm) (q : Tm) (p : Tm) (st : (List Item))
-      |- (frege (cons Item (aForm r) (cons Item (aForm q) (cons Item (aForm p) st))))
-         =COMP= (checked p (checked q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r))))))) : (Answer Tm) ;
-    (st : (List Item)) |- (frege st) =COMP= (wrong Tm "frege: three formulas are needed") : (Answer Tm) ;
-End ;
+abbrevTerm frege (st : (List Item)) : (Answer Tm)
+  := (popForm Tm "frege: three formulas are needed" st (r. st1. (popForm Tm "frege: three formulas are needed" st1 (q. st2.
+       (popForm Tm "frege: three formulas are needed" st2 (p. st3.
+         (checked p (checked q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r))))))))))))) ;
 
 # not not p --> p
-Const doubleNegation (st : (List Item)) |- (doubleNegation st) : (Answer Tm) ;
-  Computation
-    (p : Tm) (st : (List Item))
-      |- (doubleNegation (cons Item (aForm p) st)) =COMP= (checked p (done Tm (imp (imp (imp p bot) bot) p))) : (Answer Tm) ;
-    (st : (List Item)) |- (doubleNegation st) =COMP= (wrong Tm "double_negation: a formula is needed") : (Answer Tm) ;
-End ;
+abbrevTerm doubleNegation (st : (List Item)) : (Answer Tm)
+  := (popForm Tm "double_negation: a formula is needed" st (p. st1. (checked p (done Tm (imp (imp (imp p bot) bot) p))))) ;
 
 # (all x. p) --> p with t for x
-Const instantiation (x : String) (st : (List Item)) |- (instantiation x st) : (Answer Tm) ;
-  Computation
-    (x : String) (t : Tm) (p : Tm) (st : (List Item))
-      |- (instantiation x (cons Item (aTerm t) (cons Item (aForm p) st)))
-         =COMP= (checked p (checked t (done Tm (imp (forAll x p) (put x t p))))) : (Answer Tm) ;
-    (x : String) (st : (List Item)) |- (instantiation x st) =COMP= (wrong Tm "instantiation: a formula and a term are needed") : (Answer Tm) ;
-End ;
+abbrevTerm instantiation (x : String) (st : (List Item)) : (Answer Tm)
+  := (popTerm Tm "instantiation: a formula and a term are needed" st (t. st1. (popForm Tm "instantiation: a formula and a term are needed" st1 (p. st2.
+       (checked p (checked t (done Tm (imp (forAll x p) (put x t p))))))))) ;
 
 # (all x. p --> q) --> (p --> all x. q), x not in p
-Const quantifiedImplication (x : String) (st : (List Item)) |- (quantifiedImplication x st) : (Answer Tm) ;
-  Computation
-    (x : String) (q : Tm) (p : Tm) (st : (List Item))
-      |- (quantifiedImplication x (cons Item (aForm q) (cons Item (aForm p) st)))
-         =COMP= (checked p (checked q (demand (notb (occurs x p)) "quantified_implication: the name is in the premise" (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q))))))) : (Answer Tm) ;
-    (x : String) (st : (List Item))
-      |- (quantifiedImplication x st) =COMP= (wrong Tm "quantified_implication: two formulas are needed") : (Answer Tm) ;
-End ;
+abbrevTerm quantifiedImplication (x : String) (st : (List Item)) : (Answer Tm)
+  := (popForm Tm "quantified_implication: two formulas are needed" st (q. st1. (popForm Tm "quantified_implication: two formulas are needed" st1 (p. st2.
+       (checked p (checked q (demand (notb (occurs x p)) "quantified_implication: the name is in the premise"
+         (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q))))))))))) ;
 
-Const reflexivity (st : (List Item)) |- (reflexivity st) : (Answer Tm) ;
-  Computation
-    (t : Tm) (st : (List Item)) |- (reflexivity (cons Item (aTerm t) st)) =COMP= (checked t (done Tm (equals t t))) : (Answer Tm) ;
-    (st : (List Item)) |- (reflexivity st) =COMP= (wrong Tm "refl: a term is needed") : (Answer Tm) ;
-End ;
+abbrevTerm reflexivity (st : (List Item)) : (Answer Tm) := (popTerm Tm "refl: a term is needed" st (t. st1. (checked t (done Tm (equals t t))))) ;
 
 # s = t --> (p with s for x --> p with t for x)
-Const leibniz (x : String) (st : (List Item)) |- (leibniz x st) : (Answer Tm) ;
-  Computation
-    (x : String) (t : Tm) (s : Tm) (p : Tm) (st : (List Item))
-      |- (leibniz x (cons Item (aTerm t) (cons Item (aTerm s) (cons Item (aForm p) st))))
-         =COMP= (checked p (checked s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p))))))) : (Answer Tm) ;
-    (x : String) (st : (List Item)) |- (leibniz x st) =COMP= (wrong Tm "leibniz: a formula and two terms are needed") : (Answer Tm) ;
-End ;
+abbrevTerm leibniz (x : String) (st : (List Item)) : (Answer Tm)
+  := (popTerm Tm "leibniz: a formula and two terms are needed" st (t. st1. (popTerm Tm "leibniz: a formula and two terms are needed" st1 (s. st2.
+       (popForm Tm "leibniz: a formula and two terms are needed" st2 (p. st3.
+         (checked p (checked s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p))))))))))))) ;
 
-Const mp (st : (List Item)) |- (mp st) : (Answer Tm) ;
-  Computation
-    (r : Tm) (p : Tm) (q : Tm) (st : (List Item))
-      |- (mp (cons Item (aProof r) (cons Item (aProof (form impO (cons Tm p (cons Tm q (nil Tm))))) st)))
-         =COMP= (demand (sameTm p r) "mp: the formula is not the premise of the implication" (done Tm q)) : (Answer Tm) ;
-    (st : (List Item)) |- (mp st) =COMP= (wrong Tm "mp: a proof of an implication and one of its premise are needed") : (Answer Tm) ;
-End ;
+abbrevTerm mp (st : (List Item)) : (Answer Tm)
+  := (popProof Tm "mp: a proof of an implication and one of its premise are needed" st (r. st1.
+       (popProof Tm "mp: a proof of an implication and one of its premise are needed" st1 (s. st2.
+         (whenImp s "mp: a proof of an implication and one of its premise are needed" (p. q.
+           (demand (sameTm p r) "mp: the formula is not the premise of the implication" (done Tm q)))))))) ;
 
 # [WHY] No condition: a theorem has no hypotheses.
-Const gen (x : String) (st : (List Item)) |- (gen x st) : (Answer Tm) ;
-  Computation
-    (x : String) (p : Tm) (st : (List Item)) |- (gen x (cons Item (aProof p) st)) =COMP= (done Tm (forAll x p)) : (Answer Tm) ;
-    (x : String) (st : (List Item)) |- (gen x st) =COMP= (wrong Tm "gen: a proof is needed") : (Answer Tm) ;
-End ;
+abbrevTerm gen (x : String) (st : (List Item)) : (Answer Tm) := (popProof Tm "gen: a proof is needed" st (p. st1. (done Tm (forAll x p)))) ;
 
 # ==== the machine that reads a proof ====
 
@@ -373,38 +429,24 @@ Const proved (n : Nat) (st : (List Item)) (a : (Answer Tm)) |- (proved n st a) :
 End ;
 
 # in and eq of the last two terms, imp of the last two formulas, all of the last formula
-Const atom (k : Op) (st : (List Item)) |- (atom k st) : (Answer (List Item)) ;
-  Computation
-    (k : Op) (t : Tm) (s : Tm) (st : (List Item))
-      |- (atom k (cons Item (aTerm t) (cons Item (aTerm s) st)))
-         =COMP= (done (List Item) (cons Item (aForm (form k (cons Tm s (cons Tm t (nil Tm))))) st)) : (Answer (List Item)) ;
-    (k : Op) (st : (List Item)) |- (atom k st) =COMP= (wrong (List Item) "two terms are needed") : (Answer (List Item)) ;
-End ;
+abbrevTerm atom (k : Op) (st : (List Item)) : (Answer (List Item))
+  := (popTerm (List Item) "two terms are needed" st (t. st1. (popTerm (List Item) "two terms are needed" st1 (s. st2.
+       (done (List Item) (cons Item (aForm (form k (cons Tm s (cons Tm t (nil Tm))))) st2)))))) ;
 
-Const implication (st : (List Item)) |- (implication st) : (Answer (List Item)) ;
-  Computation
-    (q : Tm) (p : Tm) (st : (List Item))
-      |- (implication (cons Item (aForm q) (cons Item (aForm p) st)))
-         =COMP= (done (List Item) (cons Item (aForm (imp p q)) st)) : (Answer (List Item)) ;
-    (st : (List Item)) |- (implication st) =COMP= (wrong (List Item) "two formulas are needed") : (Answer (List Item)) ;
-End ;
+abbrevTerm implication (st : (List Item)) : (Answer (List Item))
+  := (popForm (List Item) "two formulas are needed" st (q. st1. (popForm (List Item) "two formulas are needed" st1 (p. st2.
+       (done (List Item) (cons Item (aForm (imp p q)) st2)))))) ;
 
-Const quantified (st : (List Item)) |- (quantified st) : (Answer (List Item)) ;
-  Computation
-    (p : Tm) (st : (List Item))
-      |- (quantified (cons Item (aForm p) st)) =COMP= (done (List Item) (cons Item (aForm (all p)) st)) : (Answer (List Item)) ;
-    (st : (List Item)) |- (quantified st) =COMP= (wrong (List Item) "a formula is needed") : (Answer (List Item)) ;
-End ;
+abbrevTerm quantified (st : (List Item)) : (Answer (List Item))
+  := (popForm (List Item) "a formula is needed" st (p. st1. (done (List Item) (cons Item (aForm (all p)) st1)))) ;
 
 # f applied to the last n terms and to ts
 Const applied (f : String) (n : Nat) (ts : (List Tm)) (st : (List Item)) |- (applied f n ts st) : (Answer (List Item)) ;
   Computation
     (f : String) (ts : (List Tm)) (st : (List Item))
       |- (applied f 0 ts st) =COMP= (done (List Item) (cons Item (aTerm (app f ts)) st)) : (Answer (List Item)) ;
-    (f : String) (n : Nat) (ts : (List Tm)) (t : Tm) (st : (List Item))
-      |- (applied f (succ n) ts (cons Item (aTerm t) st)) =COMP= (applied f n (cons Tm t ts) st) : (Answer (List Item)) ;
     (f : String) (n : Nat) (ts : (List Tm)) (st : (List Item))
-      |- (applied f (succ n) ts st) =COMP= (wrong (List Item) "a term is missing") : (Answer (List Item)) ;
+      |- (applied f (succ n) ts st) =COMP= (popTerm (List Item) "a term is missing" st (t. st1. (applied f n (cons Tm t ts) st1))) : (Answer (List Item)) ;
 End ;
 
 abbrevTerm number (n : String) : Nat := (numberOf 0 (codes n)) ;
@@ -451,8 +493,8 @@ Const run (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (St
     (w : String) (ws : (List Word)) (y : String) (x : String) (st : (List Item)) (kept : (Store Item))
       |- (run (cons Word (instruction w) ws) (cons String y (cons String x (nil String))) st kept)
          =COMP= (went ws (ite (Answer (List Item)) (eqString w "app") (applied y (number x) (nil Tm) st) (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w))) kept) : String ;
-    (w : String) (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (Store Item))
-      |- (run (cons Word (instruction w) ws) xs st kept) =COMP= "error: an instruction has too many arguments\n" : String ;
+    (w : String) (ws : (List Word)) (z : String) (y : String) (x : String) (xs : (List String)) (st : (List Item)) (kept : (Store Item))
+      |- (run (cons Word (instruction w) ws) (cons String z (cons String y (cons String x xs))) st kept) =COMP= "error: an instruction has too many arguments\n" : String ;
     (ws : (List Word)) (st : (List Item)) (kept : (Store Item))
       |- (went ws (done (List Item) st) kept) =COMP= (run ws (nil String) st kept) : String ;
     (ws : (List Word)) (m : String) (kept : (Store Item)) |- (went ws (wrong (List Item) m) kept) =COMP= (cat "error: " (cat m "\n")) : String ;
@@ -462,8 +504,11 @@ Const run (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (St
     (x : String) (ws : (List Word)) (p : Tm) (kept : (Store Item))
       |- (theorem x ws (cons Item (aProof p) (nil Item)) kept)
          =COMP= (cat x (cat " : " (show p (cat "\n" (run ws (nil String) (nil Item) kept))))) : String ;
-    (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item))
-      |- (theorem x ws st kept) =COMP= "error: theorem: one proof is needed\n" : String ;
+    (x : String) (ws : (List Word)) (kept : (Store Item)) |- (theorem x ws (nil Item) kept) =COMP= "error: theorem: one proof is needed\n" : String ;
+    (x : String) (ws : (List Word)) (p : Tm) (i : Item) (st : (List Item)) (kept : (Store Item))
+      |- (theorem x ws (cons Item (aProof p) (cons Item i st)) kept) =COMP= "error: theorem: one proof is needed\n" : String ;
+    (x : String) (ws : (List Word)) (t : Tm) (st : (List Item)) (kept : (Store Item)) |- (theorem x ws (cons Item (aTerm t) st) kept) =COMP= "error: theorem: one proof is needed\n" : String ;
+    (x : String) (ws : (List Word)) (p : Tm) (st : (List Item)) (kept : (Store Item)) |- (theorem x ws (cons Item (aForm p) st) kept) =COMP= "error: theorem: one proof is needed\n" : String ;
 End ;
 
 # the text that is typed and the text that is printed (program/obt/obt_console.ML)

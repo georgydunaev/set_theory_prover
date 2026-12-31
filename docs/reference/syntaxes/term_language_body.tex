@@ -54,6 +54,7 @@ type, \code{abbrevPrf} a proof of the stated formula.
 \code{term theorem $c$ : $A$ := $p$} & the theorem $c$ with the statement $A$ and the proof $p$ \\
 \code{term theorem $c$ : $A$ by $\tau$ $n$} & the theorem $c$ with the statement $A$ and the proof that the search $\tau$ of depth $n$ finds \\
 \code{discouraged $c$ : $r$ use $\bar m$ allowed $\bar k$} & new proofs should use $\bar m$ instead of the definition, constant or theorem $c$, for the reason $r$; the proofs of $\bar m$ and $\bar k$ may use $c$. Validity does not depend on it \\
+\code{type $c$} & the place of the type $c$ in the outline and in the theory file: its rules, which the file does not repeat, are printed there. Each $c$ is a type of \code{program/mktd3/theories/mktd3\_types.obt} and has one place at most. Validity does not depend on it \\
 \code{section}, \code{subsection} & headings; no meaning in the theory \\
 \bottomrule
 \end{tabular}

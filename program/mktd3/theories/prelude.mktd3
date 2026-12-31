@@ -1,4 +1,15 @@
 theory MKTD3;
+
+# The place of a type: the outline shows its rules here. The rules are in mktd3_types.obt.
+type Prop;
+type Class;
+type Forall;
+type Pi;
+type False;
+type And;
+type Exists;
+type Id;
+
 # Notations and proof abbreviations shared by the .mktd3 files of the MKTD3 library. Each one is
 # replaced by its body before the pedestal checks anything (pedestal_term_reader.ML.dev.md); the types of
 # the parameters are read for the reader of the file, and the pedestal checks every expansion.

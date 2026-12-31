@@ -45,10 +45,10 @@ refuses broken proofs; a test with random proofs compares its verdicts with thos
 
 | System | State |
 |---|---|
-| BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds |
+| BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds; proved correct: `base_checker_correct.obt` |
 | MKTD3 | done: `mktd3_checker.obt` (`mktd3_checker.obt.dev.md`), all definitions, axioms and theorems, 4 seconds |
 | MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems but the three about codes of formulas, 3 minutes |
-| NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second |
+| NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second; proved correct: `nbgt_checker_correct.obt` |
 
 ## The route through ODL (proposal of 2026-12-03)
 

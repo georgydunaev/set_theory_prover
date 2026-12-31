@@ -27,7 +27,7 @@ End ;
 Section (R : CommutativeRing) ;
 open ring_signs R ;
 # (z - c)^2 (z + c)^2 = 0, if c^2 = z^2
-Schema roots_cancel (z c : F) (e : c * c = z * z) : (z - c) * (z - c) * ((z - (-c)) * (z - (-c))) = 0 :=
+Schema opposite_roots_cancel (z c : F) (e : c * c = z * z) : (z - c) * (z - c) * ((z - (-c)) * (z - (-c))) = 0 :=
   calc (z - c) * (z - c) * ((z - (-c)) * (z - (-c)))
     = (z * z - c * c) * (z * z - c * c)  by algebra
     = (z * z - z * z) * (z * z - z * z)  by eq_map F F (w. (z * z - w) * (z * z - w)) (c * c) (z * z) e
@@ -190,7 +190,7 @@ Schema root_or_minus (z : Complex) (h : conj z =_C z) (r : Real) (e : r *_R r =_
               by square_of_shifted em E sup z h (gneg R r)
           =_C (z -_C complex r) *_C (z -_C complex r) *_C ((z -_C gneg C (complex r)) *_C (z -_C gneg C (complex r)))
               by eq_map Complex Complex (w. (z -_C w) *_C (z -_C w)) (complex (gneg R r)) (gneg C (complex r)) m
-          =_C 0_C            by roots_cancel (cf_ring (field_of E)) z (complex r) zz
+          =_C 0_C            by opposite_roots_cancel (cf_ring (field_of E)) z (complex r) zz
           =_C complex 0_R    by sym creal_zero E))
     show Or (sqabs (z -_C complex r) =_R 0_R) (sqabs (z -_C complex (gneg R r)) =_R 0_R)
       by (or_elim (sqabs (z -_C complex r) =_R 0_R) (sqabs (z -_C complex r) ≠_R 0_R)
