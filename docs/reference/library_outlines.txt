@@ -319,6 +319,10 @@ functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric oper
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
 functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
 functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
+functional_analysis/hilbert_basis | Each orthonormal set is part of an orthonormal basis
+functional_analysis/compact_basis | An orthonormal basis of eigenvectors of a compact symmetric operator
+functional_analysis/compact_eigenspaces | A compact symmetric operator is the sum of its eigenvalues times the projections onto the eigenspaces
+functional_analysis/finite_eigenspaces | The eigenvalues other than 0 of a compact symmetric operator have finite multiplicity
 functional_analysis/friedrichs_form | The form of a symmetric operator that is bounded below
 functional_analysis/friedrichs_extension | The self-adjoint extension of Friedrichs
 functional_analysis/pair_space | The space E x E of pairs of vectors

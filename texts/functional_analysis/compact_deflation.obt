@@ -67,6 +67,9 @@ abbrevTerm cutFamily (v : Vec) (A : SubsetFamily E) : SubsetFamily E := (fn (d :
 Schema cut_member (v : Vec) (A : SubsetFamily E) (d : Real) (x : Vec) (a : (A d) x) : ((cutFamily E v A) d) ((lineCut E v) x) :=
   (exists_intro (x'. Both ((A d) x') ((lineCut E v) x = (lineCut E v) x')) x (both ((A d) x) ((lineCut E v) x = (lineCut E v) x) a (refl ((lineCut E v) x)))) ;
 
+Schema inverse_times (r : Real) (n : r ≠_R 0_R) (z : Complex) (one : complex 1_R *_C z =_C z) (f : complex r *_C z =_C 0_C) : z =_C 0_C :=
+  (calc z =_C complex 1_R *_C z by sym one =_C complex (finv Reals r *_R r) *_C z by sym finv_left Reals r n in Real =_C (complex (finv Reals r) *_C complex r) *_C z by creal_mul E (finv Reals r) r =_C complex (finv Reals r) *_C (complex r *_C z) by rmul_assoc (cf_ring (field_of E)) (complex (finv Reals r)) (complex r) z
+    =_C complex (finv Reals r) *_C 0_C by f =_C 0_C by ring_mul_zero (cf_ring (field_of E)) (complex (finv Reals r))) ;
 Section (S : Operator E) (t : SymmetricOperator E S) (l : Real) (v : Vec) (e : S v = complex l \Scaling v) ;
 Schema deflated_at_cut (x : Vec) : (deflated E S l v) x = S ((lineCut E v) x) :=
   (calc S x - complex l \Scaling (inner v x \Scaling v) = S x - (complex l *_C inner v x) \Scaling v by scale_product E (complex l) (inner v x) v = S x - (inner v x *_C complex l) \Scaling v by rmul_comm (cf_ring (field_of E)) (complex l) (inner v x) in Complex
@@ -98,13 +101,10 @@ Schema deflated_compact (k : IsCompactOperator E S) : IsCompactOperator E (defla
 Schema deflated_below (b : (Forall (x : Vec) -> sqnorm (S x) <=_R l *_R l *_R sqnorm x)) (x : Vec) : sqnorm ((deflated E S l v) x) <=_R l *_R l *_R sqnorm x :=
   (transport Vec (w. sqnorm w <=_R l *_R l *_R sqnorm x) (S ((lineCut E v) x)) ((deflated E S l v) x) (eq_sym Vec ((deflated E S l v) x) (S ((lineCut E v) x)) (deflated_at_cut E S t l v e x))
     (fle_trans Reals (sqnorm (S ((lineCut E v) x))) (l *_R l *_R sqnorm ((lineCut E v) x)) (l *_R l *_R sqnorm x) (b ((lineCut E v) x)) (fmul_le Reals (sqnorm ((lineCut E v) x)) (sqnorm x) (l *_R l) (fsquare_nonneg Reals l) (cut_shrinks E l v x u)))) ;
-Schema inverse_times (r : Real) (n : r ≠_R 0_R) (z : Complex) (one : complex 1_R *_C z =_C z) (f : complex r *_C z =_C 0_C) : z =_C 0_C :=
-  (calc z =_C complex 1_R *_C z by sym one =_C complex (finv Reals r *_R r) *_C z by sym finv_left Reals r n in Real =_C (complex (finv Reals r) *_C complex r) *_C z by creal_mul E (finv Reals r) r =_C complex (finv Reals r) *_C (complex r *_C z) by rmul_assoc (cf_ring (field_of E)) (complex (finv Reals r)) (complex r) z
-    =_C complex (finv Reals r) *_C 0_C by f =_C 0_C by ring_mul_zero (cf_ring (field_of E)) (complex (finv Reals r))) ;
 # Where S is 0, x is orthogonal to v ...
 Schema orthogonal_to_zeros (w : Vec) (z : S w = 0) : inner v w =_C 0_C :=
   (or_elim (Both (sqnorm v =_R 1_R) (l ≠_R 0_R)) (Both (v = 0) (l =_R 0_R)) (inner v w =_C 0_C)
-    (h. inverse_times E S t l v e u l (snd h) (inner v w) (one_times_inner E v w) (calc complex l *_C inner v w =_C inner v (S w) by number_into_form E S t l v e w =_C inner v 0 by z in Vec =_C 0_C by orthogonal_to_nothing E v))
+    (h. inverse_times E l (snd h) (inner v w) (one_times_inner E v w) (calc complex l *_C inner v w =_C inner v (S w) by number_into_form E S t l v e w =_C inner v 0 by z in Vec =_C 0_C by orthogonal_to_nothing E v))
     (h. (calc inner v w =_C inner 0 w by fst h in Vec =_C 0_C by inner_zero_left E w)) u) ;
 # ... so the new operator is 0 there too.
 Schema deflated_keeps_zero (w : Vec) (z : S w = 0) : (deflated E S l v) w = 0 :=
