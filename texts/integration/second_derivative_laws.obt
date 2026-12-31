@@ -1,5 +1,5 @@
 # texts/integration/second_derivative_laws.obt
-# Sums, multiples and translates of bumps with a second derivative. For chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# Sums, multiples and translates of bumps with a second derivative. For chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   BumpSecond a f g    f and g are bumps, and g is the second derivative of f in the direction a
 #   bump_second_same, bump_second_zero, bump_second_sum, bump_second_multiple, bump_second_moved

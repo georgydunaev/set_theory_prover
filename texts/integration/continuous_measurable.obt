@@ -1,6 +1,6 @@
 # texts/integration/continuous_measurable.obt
 # Bounded continuous functions on a normed space E are measurable for the integral that extends the integral of the bumps. Standard; prepared for the averages of
-# unitary groups in chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# unitary groups in chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   raise                 the numbers V(y) - N |x - y| for all y in E; their supremum is W_N(x)
 #   raise_slope           W_N has the Lipschitz constant N, and V <= W_N <= B

@@ -1,5 +1,5 @@
 # texts/schroedinger/gauss_average.obt
-# The heat semigroup of a group of isometries, from chapter 2 of the author's thesis on Schroedinger operators (#8468). U(y), for y on the line, is a strongly
+# The heat semigroup of a group of isometries, from chapter 2 of the author's thesis on Schroedinger operators (#19). U(y), for y on the line, is a strongly
 # continuous group of linear isometries of a normed space E with a real inner product g; in the thesis U(y) is the translation by y on L^2(R). P_k is the average
 # of the U(y) with the weight e^(-k y^2) / A, where A is the integral of e^(-k y^2):
 #   g(P_k f, h) = the integral of (e^(-k y^2) / A) g(U(y) f, h) dy.

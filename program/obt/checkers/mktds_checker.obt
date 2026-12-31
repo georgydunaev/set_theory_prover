@@ -131,18 +131,6 @@ Const onSub (A : type) (e : Tm) (yes (a : Tm) (b : Tm) (x : Var) : A) (no : A) |
     (A : type) (f : String) (so : Sort) (yes (a : Tm) (b : Tm) (x : Var) : A) (no : A) |- (onSub A (meta f so) (a. b. x. (yes a b x)) no) =COMP= no : A ;
     (A : type) (e : Tm) (t : Tm) (y : Var) (yes (a : Tm) (b : Tm) (x : Var) : A) (no : A) |- (onSub A (sub e t y) (a. b. x. (yes a b x)) no) =COMP= (yes e t y) : A ;
 End ;
-# the first element of a list and the others; nothing, if the list is empty
-Const onCons (A : type) (B : type) (l : (List A)) (yes (a : A) (rest : (List A)) : B) (no : B) |- (onCons A B l (a. rest. (yes a rest)) no) : B ;
-  Computation
-    (A : type) (B : type) (yes (a : A) (rest : (List A)) : B) (no : B) |- (onCons A B (nil A) (a. rest. (yes a rest)) no) =COMP= no : B ;
-    (A : type) (B : type) (b : A) (l : (List A)) (yes (a : A) (rest : (List A)) : B) (no : B) |- (onCons A B (cons A b l) (a. rest. (yes a rest)) no) =COMP= (yes b l) : B ;
-End ;
-Const onNil (A : type) (B : type) (l : (List A)) (yes : B) (no : B) |- (onNil A B l yes no) : B ;
-  Computation
-    (A : type) (B : type) (yes : B) (no : B) |- (onNil A B (nil A) yes no) =COMP= yes : B ;
-    (A : type) (B : type) (b : A) (l : (List A)) (yes : B) (no : B) |- (onNil A B (cons A b l) yes no) =COMP= no : B ;
-End ;
-
 # [WHY] sameTm: as sameForm in base_checker.obt, the runtime sees at once that two parts are one object in memory
 Const eqTm (s : Tm) (t : Tm) |- (eqTm s t) : Bool ;
   and eqTms (ts : (List Tm)) (es : (List Tm)) |- (eqTms ts es) : Bool ;

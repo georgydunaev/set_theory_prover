@@ -1,5 +1,5 @@
 # texts/schroedinger/semigroup_bounds.obt
-# Two-sided bounds of the semigroup T(t) = e^(-t(A + V)) by P(t) = e^(-tA), from chapter 3 of the author's thesis on Schroedinger operators (#8468). C is a closed
+# Two-sided bounds of the semigroup T(t) = e^(-t(A + V)) by P(t) = e^(-tA), from chapter 3 of the author's thesis on Schroedinger operators (#19). C is a closed
 # cone of vectors x >= 0, P(t) maps C into C, and -M x <= V x <= M x for x in C. For x in C and t >= 0:
 #
 #   potential_positive       T(t) x >= 0

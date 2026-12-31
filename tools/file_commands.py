@@ -296,19 +296,34 @@ def extract_main(command: str, target: str, program: str) -> int:
     return 0
 
 
-def cmd_compile_obt(target: str, output: str) -> int:
-    """Compile a theory file that the type checker accepts to an executable: what `obelisk run` does. It needs the
-    shared library of Poly/ML at run time, not the repository."""
+def cakeml_program():
+    """program/experiments/cakeml/cakeml_program.py. [WHY] Imported here and not above: it imports this file."""
+    sys.path.insert(0, os.path.join(PROGRAM_DIR, "experiments", "cakeml"))
+    import cakeml_program
+    return cakeml_program
+
+
+def cmd_compile_obt(target: str, output: str, language: str = "sml") -> int:
+    """Compile a theory file that the type checker accepts to an executable: what `obelisk run` does. By Poly/ML (`sml`): it
+    needs the shared library of Poly/ML at run time, not the repository. By CakeML: it needs neither."""
     destination = os.path.abspath(output)
     if output.endswith((".obt", ".sml", ".ML")) or os.path.isdir(destination):
         print("obelisk compile: -o names an executable; `obelisk extract FILE.obt -o FILE.sml` writes the SML program", file=sys.stderr)
         return 2
     try:
+        cakeml = cakeml_program() if language == "cakeml" else None
+        if cakeml:
+            cakeml.find_compiler()      # before the theory file is checked, which can take longer
         with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
             program = os.path.join(work, "extracted.sml")
             rc = extract_main("compile", target, program)
             if rc != 0:
                 return rc
+            if cakeml:
+                with open(program, encoding="utf-8") as f:
+                    cakeml.compile_cakeml(cakeml.with_runtime(f.read()), destination)
+                print(f"[PASS] wrote {destination}")
+                return 0
             with open(os.path.join(work, "program.sml"), "w", encoding="utf-8") as out:
                 for part in (os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"), os.path.join(PROGRAM_DIR, "obt/obt_console.ML"), program):
                     with open(part, encoding="utf-8") as f:
@@ -319,7 +334,7 @@ fun main () = ObtConsole.run Extracted.s_main
     (TextIO.output (TextIO.stdErr, "the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
 """)
             os.replace(native_program(work, "program.sml"), destination)
-    except (OSError, subprocess.CalledProcessError) as error:
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"obelisk compile: {error}", file=sys.stderr)
         return 1
     print(f"[PASS] wrote {destination}")
@@ -563,7 +578,8 @@ def argument_parser() -> argparse.ArgumentParser:
     p.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module")
     p.add_argument("--entry", dest="named_entry", help="the same")
     p.add_argument("-o", "--output", help="ODL: a source file (.sml, .ML, .cml) or, with an entry, an executable; .obt: the executable that runs main")
-    p.add_argument("--target", dest="language", choices=["sml", "cakeml"], default="sml", help="language generated from ODL")
+    p.add_argument("--target", dest="language", choices=["sml", "cakeml"], default="sml",
+                   help="ODL: the language generated; .obt with -o: the compiler, Poly/ML (sml) or CakeML")
     check_options(p)
 
     p = sub.add_parser("run", help="run main of a .obt file in the terminal")
@@ -625,7 +641,9 @@ def main(argv=None) -> int:
     if args.target.endswith(".obt") and args.output is not None:
         if entry is not None or args.strict or args.json:
             parser.error("a theory file is compiled with -o only; its entry is main")
-        return cmd_compile_obt(args.target, args.output)
+        return cmd_compile_obt(args.target, args.output, args.language)
+    if args.target.endswith(".obt") and args.language != "sml":
+        parser.error("--target needs -o for a theory file")
     if entry is not None or args.output is not None:
         parser.error("an entry name applies only to ODL sources, and -o to ODL and .obt sources")
     return cmd_compile(args.target, as_json=args.json, strict=args.strict)

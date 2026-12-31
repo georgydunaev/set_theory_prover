@@ -1,5 +1,5 @@
 # texts/schroedinger/heat_strip.obt
-# The barrier e (Q(x) + C t) on the cylinder |x| <= R, 0 <= t <= T: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The barrier e (Q(x) + C t) on the cylinder |x| <= R, 0 <= t <= T: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   cylinder_inner        (x, t) with |x| < R and 0 < t <= T is an inner point of the cylinder
 #   motion_falls          the barrier falls at most linearly below each point (x, t)

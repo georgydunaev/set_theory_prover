@@ -31,7 +31,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 
 6. CakeML, whose compiler is proved correct, as the target (#8523). Done: the type checker and the extractor, compiled by CakeML,
    check their own files and write themselves again, the same text. How, and what is still trusted:
-   `program/experiments/cakeml/cakeml.dev.md`. `./obelisk compile` still uses Poly/ML.
+   `program/experiments/cakeml/cakeml.dev.md`. `./obelisk compile FILE.obt -o PROGRAM --target cakeml` compiles any theory file that way; Poly/ML stays the default.
 7. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
 
    Separate: a termination checker as an external tool (#8524). A second checker in Rust is not needed (operator, 2026-12-30).
@@ -47,12 +47,12 @@ refuses broken proofs; a test with random proofs compares its verdicts with thos
 |---|---|
 | BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds; proved correct: `base_checker_correct.obt` |
 | MKTD3 | done: `mktd3_checker.obt` (`mktd3_checker.obt.dev.md`), all definitions, axioms and theorems, 4 seconds; proved correct: `mktd3_checker_correct.obt` |
-| MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems, 3 minutes |
+| MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems, 3 minutes; proved correct: `mktd1a_checker_correct.obt` |
 | NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second; proved correct: `nbgt_checker_correct.obt` |
-| MKTD2 | done: `mktd2_checker.obt` (`mktd2_checker.obt.dev.md`), the machine of MKTD3 with the strict rules, all definitions, axioms and theorems, 13 seconds; proved for the rules of MKTD3, not for the strict ones: `mktd2_checker_correct.obt` |
+| MKTD2 | done: `mktd2_checker.obt` (`mktd2_checker.obt.dev.md`), the machine of MKTD3 with the strict rules, all definitions, axioms and theorems, 13 seconds; proved correct, also for the strict rules: `mktd2_checker_correct.obt` |
 | MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs is left out, because it is too large; proved correct: `mktds_checker_correct.obt` |
 
-The proofs that the checkers are correct go on with MKTD1A.
+All six checkers are proved correct. What each proof says and what it does not say: the `.dev.md` files.
 
 ### Not begun: that the program means what the theory file says
 

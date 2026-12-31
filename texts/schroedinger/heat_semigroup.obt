@@ -1,5 +1,5 @@
 # texts/schroedinger/heat_semigroup.obt
-# The heat semigroup of a strongly continuous group U(y) of isometries, y on the line, from chapter 2 of the author's thesis on Schroedinger operators (#8468):
+# The heat semigroup of a strongly continuous group U(y) of isometries, y on the line, from chapter 2 of the author's thesis on Schroedinger operators (#19):
 #   T(t) = the average of the U(y) with the weight e^(-y^2/t) divided by its integral, for t > 0, and T(0) = 1.
 # It is a strongly continuous symmetric semigroup of contractions (heat_linear, heat_law_holds, heat_contraction, heat_continuous, heat_symmetric), and it exists,
 # if the averages exist (heat_family_exists).

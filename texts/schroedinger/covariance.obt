@@ -1,5 +1,5 @@
 # texts/schroedinger/covariance.obt
-# From chapter 4 of the author's thesis on Schroedinger operators (#8468):
+# From chapter 4 of the author's thesis on Schroedinger operators (#19):
 # the algebra of translation covariance and of the reduced kernel.
 #
 # Continuity, integrals, the Laplacian and the existence of the kernels are NOT formalised; what is used of them is a premise.

@@ -1,6 +1,6 @@
 # texts/schroedinger/finite_cover.obt
 # Balls of K^r are covered by finitely many sets of a small diameter. This is the finite part of the theorem of Arzela and Ascoli (arzela_ascoli.obt), which
-# chapter 4 of the author's thesis on Schroedinger operators (#8468) uses for the hull of a potential.
+# chapter 4 of the author's thesis on Schroedinger operators (#19) uses for the hull of a potential.
 #
 #   CoveredBy e S         S is contained in a union of finitely many sets of the diameter e or less
 #   interval_covered      each interval [a, a + C] of the line is so, for each e > 0

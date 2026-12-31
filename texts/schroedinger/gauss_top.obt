@@ -1,5 +1,5 @@
 # texts/schroedinger/gauss_top.obt
-# A positive maximum of u e^(-p) with p(x, t) = (m + k t) Q(x) + C t, where Q(x) = |x|^2: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# A positive maximum of u e^(-p) with p(x, t) = (m + k t) Q(x) + C t, where Q(x) = |x|^2: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   top_past_slope     at such a maximum with the value U = u(x, t) >= 0 the derivative of u in t is at least U (k Q(x) + C)
 #   top_side_slope     and the second derivative in the direction a is at most U (2 A q + 8 A^2 b^2), where A = m + k t and Q(x + h a) = Q(x) + h b + h^2 q

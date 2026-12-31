@@ -1,5 +1,5 @@
 # texts/schroedinger/dyson.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), the Dyson series T(t) = A(0)(t) + A(1)(t) + ... of the perturbed semigroup (duhamel.obt), with
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), the Dyson series T(t) = A(0)(t) + A(1)(t) + ... of the perturbed semigroup (duhamel.obt), with
 #   A(0) = P   and   A(n + 1)(t) x = -(the integral of P(t - s) V A(n)(s) x over 0 <= s <= t).
 #
 # Proved, for 0 <= t <= b:

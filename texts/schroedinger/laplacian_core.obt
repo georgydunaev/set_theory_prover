@@ -1,6 +1,6 @@
 # texts/schroedinger/laplacian_core.obt
 # The smooth functions with bounded support determine the Laplacian: for each u in the domain of the self-adjoint operator A of laplacian_translations.obt there
-# are smooth functions f with f near u and minus the Laplacian of f near A u. From chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# are smooth functions f with f near u and minus the Laplacian of f near A u. From chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   smooth_sums_kept     a translation maps the vectors x + z into such vectors, for the pairs x = f, z = -(the sum of the second derivatives of f)
 #   smooth_stay          so the averages of translations keep the vectors orthogonal to them, and so does e^(-tA)

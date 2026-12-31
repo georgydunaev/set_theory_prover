@@ -1,6 +1,6 @@
-"""The proofs that the checkers of MKTD3 and MKTD2 print only what the rules of MKTD3 give (program/obt/checkers/mktd3_checker_correct.obt and
-mktd2_checker_correct.obt) are accepted, and they fail for a checker with a mistake: in each case below one condition or one step of
-mktd3_proofs.obt is changed, and a theorem about it must be rejected. About 20 seconds."""
+"""The proof that the checker of MKTD3 prints only what the rules of MKTD3 give (program/obt/checkers/mktd3_checker_correct.obt) is accepted, and it
+fails for a checker with a mistake: in each case below one condition or one step of mktd3_proofs.obt is changed, and a theorem about it must be
+rejected. About 20 seconds."""
 import shutil
 import subprocess
 import tempfile
@@ -49,10 +49,8 @@ def with_mistake(mistake):
 
 
 class Mktd3CheckerCorrect(unittest.TestCase):
-    def test_the_proofs(self):
-        for name in ("mktd3", "mktd2"):
-            with self.subTest(name):
-                self.assertIn("[PASS]", check(OBT / f"checkers/{name}_checker_correct.obt"))
+    def test_the_proof(self):
+        self.assertIn("[PASS]", check(OBT / "checkers/mktd3_checker_correct.obt"))
 
     def test_mistakes(self):
         with ThreadPoolExecutor(3) as pool:

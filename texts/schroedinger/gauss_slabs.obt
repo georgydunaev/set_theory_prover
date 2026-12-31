@@ -1,6 +1,6 @@
 # texts/schroedinger/gauss_slabs.obt
 # From a short time to any time: a statement on functions on 0 <= t <= T for T <= z, applied on the slabs [0, z], [z, 2 z], ... For the maximum principle with
-# Gaussian growth, from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# Gaussian growth, from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   IsHeatWithWeight     v_t <= sum of the second derivatives of v for 0 < t <= T, v(x, t) c(x) <= M, v <= 0 for t = 0, and v is upper continuous
 #   weight_later         then v(x, z + t) is such a function for 0 <= t <= T - z, if v(x, z) <= 0

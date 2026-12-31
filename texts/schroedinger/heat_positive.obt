@@ -1,5 +1,5 @@
 # texts/schroedinger/heat_positive.obt
-# The heat semigroup of a group of isometries U(y) keeps a cone that the U(y) keep: from chapter 3 of the author's thesis on Schroedinger operators (#8468), where the
+# The heat semigroup of a group of isometries U(y) keeps a cone that the U(y) keep: from chapter 3 of the author's thesis on Schroedinger operators (#19), where the
 # U(y) are the translations and the cone consists of the functions that are at least 0.
 #
 #   dual_cone_closed     the vectors x with <x, k> >= 0 for all k in N are a closed cone (DualCone here, IsClosedCone in potential_order.obt)

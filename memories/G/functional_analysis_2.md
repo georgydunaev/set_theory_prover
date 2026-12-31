@@ -17,7 +17,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.19 | invertible operators are an open set | `nearby_inverse.obt` |
 | 1.20 | the spectrum is the support of the projections | `resolvent_and_projections.obt`, also for unbounded operators: a real a is in the resolvent set exactly if P(a + e) = P(a - e) for some e > 0 |
 | 1.29 to 1.31 | discrete and essential spectrum | `discrete_spectrum.obt`, also for unbounded operators; finite dimension means: no orthonormal sequence |
-| 1.21 to 1.28 | cyclic vectors, multiplication form | open; multiplication operators are in `texts/integration` |
+| 1.21 to 1.28 | cyclic vectors, multiplication form | `cyclic_parts.obt`, `splitting_sequence.obt`, `generating_sequence.obt`: 1.24; `level_vectors.obt`, `line_model.obt`, `line_space.obt`, `multiplication_model.obt`: 1.23 for countably many vectors at once; `multiplication_form.obt`: 1.25, 1.26, for bounded and unbounded A and with a finite measure (`total_measure.obt`); open: that the measures live on the spectrum, 1.27, 1.28 |
 | 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure is in `essential_selfadjoint.obt` |
 | 2.11 | adjoint of an operator | `unbounded_selfadjoint` (i), `graph_projection` (ii), `essential_selfadjoint` (iii) |
 | 2.12, 2.14 | symmetric extensions | `double_adjoint` (2.12, 2.14 iv), `essential_selfadjoint` (`adjoint_reverses`, `unique_extension`: 2.14 i, ii), `selfadjoint_is_maximal` (iii) |
@@ -28,7 +28,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; that it exists exactly if the bases have the same cardinality is open |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
-| 2.42, 2.43, 2.46 | normal operators, multiplication form | open |
+| 2.43 | multiplication form | `multiplication_form.obt`, with `calculus_of_operator.obt` and `total_measure.obt`. Done |
+| 2.42, 2.46 | normal operators, transformation formula | open |
 | 2.44, 2.49 to 2.55 | functional calculus for unbounded A | `clipped_family.obt`, `bounded_functions.obt`: f(A) for bounded continuous real f, i) and ii); `positive_functions.obt`: v) and vi) for them; `spectral_integral.obt`: f -> <x, f(A) x> is an integral as in `texts/integration` `borel_functions.obt`, `borel_values.obt`: f(A) x for bounded Borel f, as the limit of the g(A) x with continuous g near f in the mean square ; `borel_operators.obt`, `borel_calculus.obt`: the operator f(A), i), ii), iv), v), vi) for real f; `function_graph.obt`: g(A) for each continuous real g is self-adjoint, and it is A for g(r) = r; `domain_limit.obt`: iii); `complex_borel.obt`: i), ii), iv) for complex f, and existence of the integrals; `calculus_unique.obt` (with `half_line_steps.obt`): i) to iv) determine the map; `calculus_exists.obt`: the theorem without a spectral family among its premises. Done |
 | 2.45 | spectral projections of Borel sets | `borel_projections.obt`: i) to iv); `half_line_projections.obt`: the projection of ]-oo, a] is P(a) |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18 |

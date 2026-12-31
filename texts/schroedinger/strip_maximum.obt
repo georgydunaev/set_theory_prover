@@ -1,6 +1,6 @@
 # texts/schroedinger/strip_maximum.obt
 # What the maximum principle (strip_principle.obt) needs of the cylinder |x| <= R, 0 <= t <= T and of differences of functions: from chapter 2 of the author's thesis
-# on Schroedinger operators (#8468).
+# on Schroedinger operators (#19).
 #
 #   minus_upper        u - g is upper continuous if u is, and if g falls at most linearly below each point
 #   cylinder_closed    the cylinder is closed

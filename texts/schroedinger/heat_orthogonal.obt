@@ -1,6 +1,6 @@
 # texts/schroedinger/heat_orthogonal.obt
 # A vector that is orthogonal to all U(y) v is orthogonal to the averages T(t) v of them, where T is the heat semigroup of the group U (heat_semigroup.obt): from
-# chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   average_zero       g(P v, k) = 0 for an average P of the W(x), if g(W(x) v, k) = 0 for all x
 #   heat_zero          the same for T(t), with a real inner product g

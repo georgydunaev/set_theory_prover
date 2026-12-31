@@ -1,5 +1,5 @@
 # texts/schroedinger/normalized_metric.obt
-# From chapter 4 of the author's thesis on Schroedinger operators (#8468), Lemma "Normalization of the growth constant":
+# From chapter 4 of the author's thesis on Schroedinger operators (#19), Lemma "Normalization of the growth constant":
 # the vectors g of the normed space E act on the points of a space X with the distance d, and d(T(g, x), T(g, y)) <= C (1 + |g|) d(x, y). For
 #   D(x, y) = the supremum over g of d(T(g, x), T(g, y)) / (1 + |g|)
 # D is a distance on X (normalized_is_metric) with d <= D <= C d (normalized_above, normalized_below), a function that is Lipschitz for d is so for D with the

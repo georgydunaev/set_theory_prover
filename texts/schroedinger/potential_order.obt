@@ -1,6 +1,6 @@
 # texts/schroedinger/potential_order.obt
 # How the semigroup T_V(t) = e^(-t(A + V)) of a bounded potential V depends on the order of the potentials, from chapter 3 of the author's thesis on Schroedinger
-# operators (#8468). The vectors x >= 0 are those of a closed cone C, for example the functions in L^2 that are at least 0 almost everywhere.
+# operators (#19). The vectors x >= 0 are those of a closed cone C, for example the functions in L^2 that are at least 0 almost everywhere.
 # Let e^(-tA) map C into C.
 #
 #   positive_semigroup      M x - V x >= 0 for x >= 0: then T_V(t) x >= 0 for x >= 0

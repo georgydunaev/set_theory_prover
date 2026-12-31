@@ -1,6 +1,6 @@
 # texts/schroedinger/square_barrier.obt
 # The sum of the squares of the coordinates on K^n, with what the maximum principle needs of it (heat_maximum.obt): from chapter 2 of the author's thesis on
-# Schroedinger operators (#8468), where a function that grows at infinity shows that a maximum is not reached far away.
+# Schroedinger operators (#19), where a function that grows at infinity shows that a maximum is not reached far away.
 #
 #   IsBarrier E u Q N     Q >= 0 grows at least like |x| - N, is quadratic, continuous, and the vectors u(i) have norms of at most 1
 #   next_barrier          from E to E x K, with Q(x) + t^2 and N + 1
