@@ -141,20 +141,7 @@ RSubst x:Tm[^Var] t:Tm[^LO] : Restr
 PWeakening {n} a:Tm[n:Fm] p:Tm[n:Prf] : n:Prf
 PWeak {n} g:Tm[n:Ctx] p:Tm[n:Prf] : n:Prf
 PInCtx {n} g:Tm[n:Ctx] p:Tm[n:Prf] : n:Prf
-PA0 {n} : n:Prf
-PA1 {n} : n:Prf
-PA2 {n} : n:Prf
-PA3 {n} : n:Prf
-PA4 {n} : n:Prf
-PA5 {n} : n:Prf
-PA6 {n} : n:Prf
-PA7 {n} : n:Prf
-PA8 {n} : n:Prf
-PA9 {n} : n:Prf
-PA10 {n} : n:Prf
-PA11 {n} : n:Prf
-PA12 {n} : n:Prf
-PA13 {n} : n:Prf
+PAxiom {n} axiom:String xs:Tm[*n:Var] : n:Prf  -- a row of the axiom table, at the names xs of its bound variables
 PCredo {n} p:Tm[n:Prf] : n:Prf
 POmnis {n} p:Tm[n:Prf] : n:Prf
 PInT {n} p:Tm[n:Prf] : n:Prf
@@ -173,29 +160,12 @@ PForaL {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PExisR {n} a:Tm[n+1:Fm] t:Tm[LO] x:Tm[n:Var] p:Tm[n:Prf] : n:Prf
 PForaR {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
 PExisL {n} a:Tm[n+1:Fm] x:Tm[n:Var] y:Tm[n:Var] ty:Tm[Huge] p:Tm[n:Prf] : n:Prf
-PComprElimAx {n} x:Tm[n:Var] : n:Prf
-PComprIntroAx {n} x:Tm[n:Var] : n:Prf
-PEpsIndAx {n} : n:Prf
-PPowSetAx {n} : n:Prf
-PIffFwd {n} : n:Prf
-PIffBwd {n} : n:Prf
-PIffIntro {n} : n:Prf
 PPedestalDef {n} f:String xs:Tm[*n:Var] : n:Prf
-PEqElemAx {n} : n:Prf
-PHeredityAx {n} : n:Prf
-PSizeLimElimAx {n} : n:Prf
-PSizeLimIntroAx {n} : n:Prf
-PPairSetAx {n} : n:Prf
-POmegaSetAx {n} : n:Prf
 PIfDef {n} a:Tm[n:Fm] c:Tm[n:Cls] d:Tm[n:Cls] x:Tm[n:Var] : n:Prf
-PTarskiAx {n} : n:Prf
 PSigmaAx {n} a:Tm[n:Fm] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf  -- phi(|t/x|) <-> phi[t/x]
 PSigmaClassAx {n} c:Tm[n:Cls] t:Tm[n:Cls] x:Tm[n:Var] : n:Prf
-PZetaAx {n} x:Tm[n:Var] t:Tm[n:Var] : n:Prf  -- let x = t in phi <-> exists x (x = t /\\ phi)
 PZetaClassAx {n} c:Tm[n:Cls] t:Tm[n:Cls] x:Tm[n:Var] z:Tm[n:Var] : n:Prf
 PBinderDef {n} f:String x:Tm[n:Var] a:Tm[n:Fm] xs:Tm[*n:Var] : n:Prf
-PEpsChoiceAx {n} x:Tm[n:Var] : n:Prf
-PEpsClassAx {n} x:Tm[n:Var] : n:Prf
 PThm {n} thm:String : n:Prf
 PAlias {n} rule:String premises:Tm[*n:Prf] body:Tm[n:Prf] : n:Prf  -- one use of a derived rule
 PSlot {n} i:Nat : n:Prf  -- premise i of the nearest enclosing alias

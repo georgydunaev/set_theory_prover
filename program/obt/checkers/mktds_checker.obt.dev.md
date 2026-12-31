@@ -15,6 +15,32 @@ library of selector proofs (182 theorems, `mktds_theorems.ML`): its proofs make 
 the system, and their record does not fit into 13 GB of memory. The checker knows all rules that they use; to check them, they
 have to be exported in parts.
 
+## What is proved
+
+`mktds_checker_correct.obt`, theorem `checker_correct`: for every text `input`, each line of `(main input)` before `end` or an error is right by the rules
+of MKTDS, over the primitive symbols and the lines before it (`Reported`):
+
+- `axiom`: the name is new, and the formula and its conditions are well-formed;
+- `theorem` and `scheme`: the name is new, and the formula follows without hypotheses, in each instance that satisfies the printed conditions;
+- `define`: the name is new, the body is well-formed, and what is free in it is one of the arguments, which are different.
+
+"Follows" is the type `Theorem` in `mktds_rules.obt`, with one constructor for each rule of the pedestal; "well-formed" is `Formed`.
+Check: `./obelisk check program/obt/checkers/mktds_checker_correct.obt`, 3 seconds. `tests/test_mktds_checker_correct.py` also makes 19 mistakes in the
+checker, one at a time, and sees that the proof then fails.
+
+What the theorem does not say:
+
+- That the program does what the theory file says, as for BASE: `base_checker.obt.dev.md`, "What is proved".
+- That MKTDS is consistent, or that the rules in `mktds_rules.obt` are those of the pedestal. They are written so that the two can be read side by side.
+- That the side conditions are right. The rules name the functions of the checker that decide them (`leftOf`, with `rest`), that put a term for a variable
+  (`put`, `evaluate`), that make an instance (`instance`, `instanceConds`), and that write a condition as a formula (`statement`), and nothing is proved about what these
+  functions do. A mistake in one of them is a mistake in the claim too.
+- That every right proof is accepted.
+
+The proof: `mktds_laws.obt` has the tests of equality, `mktds_rules_correct.obt` a theorem for each rule, `mktds_checker_correct.obt` the instructions.
+[WHY] What is kept under a number is used again after more names are added. So it is claimed from the start for every later signature (`Lasting`), and
+`Theorem` needs no rule that says so.
+
 ## What has to be trusted
 
 - this file: the language, the side conditions, the rules, the first definitions, the formula of a side condition (`statement`), `show`;
@@ -32,7 +58,7 @@ bound variables, as in the other checkers: the side conditions and the schemes o
   keeps terms and formulas apart. So no rule looks through a formula again, as `sort_of` does.
 - **A metavariable is its name and its sort.** `P` for a term and `P` for a formula are two metavariables, where the pedestal refuses a theorem with both. An
   assignment gives its sort too, so an instance of the wrong sort does not exist; it is an assignment to another metavariable.
-- **The first definitions** (`firstDeclarations`) are in the checker: `isSet`, of which rules speak, and what `statement` needs. No text can give these
+- **The first definitions** (`firstDefinitions`) are in the checker: `isSet`, of which rules speak, and what `statement` needs. No text can give these
   names another meaning.
 - The members of `And` and `Or` are counted from 0.
 
@@ -69,12 +95,13 @@ variable x is written `'x`, a metavariable for a variable `'?x`.
 
 - A symbol is known by its name, also a primitive one, as in the pedestal. So there is one constructor for all formulas, and a rule asks for the symbol.
 - `rest`, `holds`, `put`, `evaluate`, `assign`, `statement` have the names that they have in the pedestal, so that the two can be read side by side.
-- The warnings of `./obelisk compile` are expected: `mktd1a_checker.obt.dev.md`, "Choices".
-- About 65 functions end with a rule for everything that the rules before it do not fit. A program takes the first rule that fits, so it does what is meant.
-  As equations of the theory file such rules contradict the ones before them. So before anything is proved about this
-  checker, each of them has to become one rule for each constructor, as in `mktd2_checker.obt`.
+- One warning of `./obelisk compile` is expected, about the two rules of `sameTm`: `mktd1a_checker.obt.dev.md`, "Choices".
+- A rule takes the stack and the formulas apart with a few small functions (`onItem`, `onNode`, `onCons`, `onNil`) and abbreviations made of them
+  (`popProof`, `withTwo`). So each function has one rule for each constructor, and no last rule for all the rest, which as an equation would contradict
+  the others. `./obelisk termination` sees that every function ends.
+- The first definitions are a text (`firstDefinitions`), as in the checker of MKTD3, so that the checker tests them too.
 
 ## Evidence
 
 All entries of the system. The checker and the pedestal agree on about 2,000 random applications of the rules, with and without metavariables, of
-which more than 300 are refused (`tests/mktds_checker_cases.ML`). Nothing is proved about the checker in the theory file yet.
+which more than 300 are refused (`tests/mktds_checker_cases.ML`). What is proved: see there.

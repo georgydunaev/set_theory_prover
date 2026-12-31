@@ -47,10 +47,10 @@ refuses broken proofs; a test with random proofs compares its verdicts with thos
 |---|---|
 | BASE | done: `base_checker.obt` (`base_checker.obt.dev.md`), all axioms and theorems, 15 seconds; proved correct: `base_checker_correct.obt` |
 | MKTD3 | done: `mktd3_checker.obt` (`mktd3_checker.obt.dev.md`), all definitions, axioms and theorems, 4 seconds; proved correct: `mktd3_checker_correct.obt` |
-| MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems but the three about codes of formulas, 3 minutes |
+| MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems, 3 minutes |
 | NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second; proved correct: `nbgt_checker_correct.obt` |
 | MKTD2 | done: `mktd2_checker.obt` (`mktd2_checker.obt.dev.md`), the machine of MKTD3 with the strict rules, all definitions, axioms and theorems, 13 seconds; proved for the rules of MKTD3, not for the strict ones: `mktd2_checker_correct.obt` |
-| MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs is left out, because it is too large |
+| MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs is left out, because it is too large; proved correct: `mktds_checker_correct.obt` |
 
 The proofs that the checkers are correct go on with MKTD1A.
 
@@ -156,8 +156,8 @@ settled. Track the obligations for the rest of the calculus separately.
 - MKTD1A: settle reflective evaluation/truth dependencies and admissible
   assignments; justify each admitted reflective schema. Keep the agreed
   object-level predicate and one-step explicit substitutions unless a concrete
-  proof requires a change. The axiom-table refactor remains a separate proposal
-  in plans/PLAN_5_AXIOM_TABLE.md, not a prerequisite to the first small checker.
+  proof requires a change. The axioms are one table since 2026-12-31
+  (plans/archive/PLAN_5_AXIOM_TABLE.md).
 - Prove or precisely delimit the correspondence of the executable rules to
   these models. A stronger reference calculus does not automatically validate a
   partial implementation, and a hosted implementation does not prove its host

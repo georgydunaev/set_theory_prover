@@ -3174,7 +3174,7 @@ fun upair_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (upair_def_entry_fm),
-  field_opt_comment = SOME ("Defines the unordered pair class {a, b} = { x : Class | (x = a) " ^ g_logical_or ^ " (x = b) }. Paired in the pedestal with the unordered-pair sethood axiom rule PairSetAx (PPairSetAx_prf in 06_definitions.ML: " ^ g_for_all ^ "(A:Class)" ^ g_for_all ^ "(B:Class)(((A set) " ^ g_logical_and ^ " (B set)) " ^ g_long_rightwards_arrow ^ " ({A, B} set)))."),
+  field_opt_comment = SOME ("Defines the unordered pair class {a, b} = { x : Class | (x = a) " ^ g_logical_or ^ " (x = b) }. Paired in the pedestal with the unordered-pair sethood axiom rule PairSetAx (06_definitions.ML: " ^ g_for_all ^ "(A:Class)" ^ g_for_all ^ "(B:Class)(((A set) " ^ g_logical_and ^ " (B set)) " ^ g_long_rightwards_arrow ^ " ({A, B} set)))."),
   field_cmd         = Unit_id
 };
 
@@ -3310,7 +3310,7 @@ fun omega_in_on_thm_entry () : Entry =
     ),
   field_yty         = YThm,
   field_data        = DFm (omega_in_on_thm_entry_fm),
-  field_opt_comment = SOME ("Pedestal proof term (thm_3_63_omega_in_on : Thm): combines axm_omega_is_set (POmegaSetAx_prf) with isOrdClass(" ^ g_greek_small_omega ^ ") (thm_3_62_omega_ordinal) via def_class_of_ordinals."),
+  field_opt_comment = SOME ("Pedestal proof term (thm_3_63_omega_in_on : Thm): combines axm_omega_is_set with isOrdClass(" ^ g_greek_small_omega ^ ") (thm_3_62_omega_ordinal) via def_class_of_ordinals."),
   field_cmd         = Unit_id
 };
 
@@ -3504,7 +3504,7 @@ fun global_choice_axm_entry () : Entry =
   field_title       = ("Global choice: " ^ s_eps_set ^ " chooses a set"),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EpsChoiceAx_closed GlobVar.vx)),
-  field_opt_comment = SOME ("Pedestal rule EpsChoiceAx (PEpsChoiceAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by thm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
+  field_opt_comment = SOME ("Pedestal rule EpsChoiceAx, for every object-level formula " ^ g_greek_small_phi ^ ": if some set satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_set ^ "x." ^ g_greek_small_phi ^ " is such a set (a member of {x | " ^ g_greek_small_phi ^ "} is a set satisfying " ^ g_greek_small_phi ^ ", by thm_class_comprehension). Nothing is said when no set satisfies " ^ g_greek_small_phi ^ ". This is global choice for sets, as in Kelley's and Morse's systems; it gives a well-ordering of all sets. It is part of the core."),
   field_cmd         = Unit_id
 };
 
@@ -3514,7 +3514,7 @@ fun class_epsilon_axm_entry () : Entry =
   field_title       = ("Class choice: " ^ s_eps_class ^ " chooses a class"),
   field_yty         = YAxm,
   field_data        = DFm (thm_to_entry_fm (Thm.EpsClassAx_closed GlobVar.vx)),
-  field_opt_comment = SOME ("Pedestal rule EpsClassAx (PEpsClassAx_prf), for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/reference/extensions.txt)."),
+  field_opt_comment = SOME ("Pedestal rule EpsClassAx, for every object-level formula " ^ g_greek_small_phi ^ ": if some class satisfies " ^ g_greek_small_phi ^ ", then " ^ s_eps_class ^ "x." ^ g_greek_small_phi ^ " satisfies it, written with the explicit substitution that axm_sigma unfolds. Unlike " ^ s_eps_set ^ " of axm_global_choice it asks for no set: " ^ s_eps_class ^ " is a symbol of the language whose range is the conglomerate of all classes, not an operation of class theory. In the model of mktd1_model.tex it is a choice function of the metatheory on the nonempty collections of classes. An extension, not part of the core (docs/reference/extensions.txt)."),
   field_cmd         = Unit_id
 };
 
@@ -4814,7 +4814,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("axm_sigma_class", let_subst_axm_entry ("Explicit substitution in a class term", LetSubst.thm_sigma_class_example,
      "Pedestal rule SigmaClassAx (PSigmaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x: A with the explicit substitution of t for x is equal to the class that the substitution gives. The rule computes this class and refuses a substitution that would capture a variable. The entry shows the instance with {x} and the empty class.")),
   ("axm_zeta", let_subst_axm_entry ("Let-binding in a formula", Thm.ZetaAx_closed GlobVar.vx GlobVar.vt,
-     "Pedestal rule ZetaAx (PZetaAx_prf), for all distinct names of the bound variables x and t: a let-binding in a formula says that some class x is equal to t and satisfies the formula.")),
+     "Pedestal rule ZetaAx, for all distinct names of the bound variables x and t: a let-binding in a formula says that some class x is equal to t and satisfies the formula.")),
   ("axm_zeta_class", let_subst_axm_entry ("Let-binding in a class term", LetSubst.thm_zeta_class_example,
      "Pedestal rule ZetaClassAx (PZetaClassAx_prf). There is one axiom for all object-level classes A and t and each variable x that is not free in t: the class A with x bound to t has as members the sets z that are in A for some x equal to t. The entry shows the instance with {x} and the empty class.")),
   ("axm_enc_bot", enc_axm_entry ("bot", "", [], "falsity")),

@@ -213,8 +213,8 @@ additional calculations.
 (* Prf_p: Untrusted syntax tree of proof certificates.
    All proof verification is performed in program/mktd1/pedestal/07_theorems.ML
    (ThmWithPrf.derive, ThmWithPrf.check, ThmWithPrf.slow_check, and
-   ThmWithPrf.checkPipeline), which enforce object-level Fm_0 stratification on
-   PComprElimAx_prf, PComprIntroAx_prf, and validate PPedestalDef_prf against the opaque conservative
+   ThmWithPrf.checkPipeline), which enforce object-level Fm_0 stratification, look PAxiom_prf
+   up in the table AxiomTable (axiom_table.ML), and validate PPedestalDef_prf against the opaque conservative
    definition registry PedestalDefinitions :> PEDESTAL_DEFINITIONS in
    program/mktd1/pedestal/06_definitions.ML. *)
 datatype
@@ -236,20 +236,8 @@ datatype
   'Truth_EXPRESSION * 'Prf_EXPRESSION
   |      PWeak_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
   |     PInCtx_prf  of    ('Ctx_Expression_EXPRESSION) * 'Prf_EXPRESSION
-  |        PA0_prf
-  |        PA1_prf
-  |        PA2_prf
-  |        PA3_prf
-  |        PA4_prf
-  |        PA5_prf
-  |        PA6_prf
-  |        PA7_prf
-  |        PA8_prf
-  |        PA9_prf
-  |       PA10_prf
-  |       PA11_prf
-  |       PA12_prf
-  |       PA13_prf
+  (* an axiom: its name and its bound names, a row of the table axiom_table.ML (plan 5) *)
+  |     PAxiom_prf  of string * 'VARIABLE list
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
   (* rul_in_t (D7): a derivation in F that uses neither Omnis nor Credo
@@ -277,34 +265,14 @@ datatype
   |     PForaR_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
   |     PExisL_prf  of  'Truth_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE * 'Large_Type * 'Prf_EXPRESSION
 
-  | PComprElimAx_prf of 'VARIABLE  (* the bound name; the formula is quantified in the statement (PLAN_9 section 2.5) *)
-  | PComprIntroAx_prf of 'VARIABLE
-
-  |  PEpsIndAx_prf
-  |  PPowSetAx_prf
-  (* [WHY] The biconditional is introduced and eliminated by three axioms
-     that use implication only; (A<->B) <-> ((A->B) /\ (B->A)) is the theorem thm_iff_conjunction. *)
-  |    PIffFwd_prf
-  |    PIffBwd_prf
-  |    PIffIntro_prf
   | PPedestalDef_prf  of   string * 'VARIABLE list
-  | PEqElemAx_prf
-  | PHeredityAx_prf
-  | PSizeLimElimAx_prf
-  | PSizeLimIntroAx_prf
-  | PPairSetAx_prf
-  | POmegaSetAx_prf
   (* D12: rule IfDef, the definition of the class conditional:
      CIF phi THEN A ELSE B FI = {z | (phi /\ z in A) \/ (~phi /\ z in B)}, z fresh *)
   | PIfDef_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE
-  | PTarskiAx_prf  (* axm_tarski_universes: every set lies in a set-sized universe *)
   | PSigmaAx_prf of 'Truth_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* phi(|t/x|) <-> phi[t/x] *)
   | PSigmaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE  (* A(|t/x|) = A[t/x] *)
-  | PZetaAx_prf of 'VARIABLE * 'VARIABLE  (* bound names x, t of: forall (phi : Fm) (t : Class), let x = t in [[phi]] <-> exists x (x = t /\ [[phi]]) *)
   | PZetaClassAx_prf of 'Class_Expression_EXPRESSION * 'Class_Expression_EXPRESSION * 'VARIABLE * 'VARIABLE  (* let x = t in A = {z | exists x (x = t /\ z in A)} *)
   | PBinderDef_prf of string * 'VARIABLE * 'Truth_EXPRESSION * 'VARIABLE list  (* rule BinderDef: the definition of a binder symbol, instantiated at variable x, body phi and auxiliary variables *)
-  | PEpsChoiceAx_prf of 'VARIABLE  (* axm_global_choice: (exists set x, phi) --> eps x.phi in {x | phi} *)
-  | PEpsClassAx_prf of 'VARIABLE  (* axm_class_epsilon: (exists x, phi) --> phi(|epsC x.phi / x|) *)
   (* #8220: a theorem already checked by the pedestal, cited by its name.
      Only Thm.name_theorem (07_theorems.ML) enters a name, together with the checked statement and its
      proof; the citation concludes exactly that statement. *)

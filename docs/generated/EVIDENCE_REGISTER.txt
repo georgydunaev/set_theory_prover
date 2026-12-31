@@ -26,7 +26,7 @@ Named, not checked: read the section. Each system's rows follow.
 System  Rows  In rules  In models  In soundness  Lean  Tests
 NBGT      33        33         33            33      0      2
 BASE      20        20         20            20      0      1
-MKTD1A    63        63         63            63     23     32
+MKTD1A    63        63         63            63     23     55
 MKTD3     37        37         37            37     21     37
 
 NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
@@ -543,7 +543,7 @@ InT  [principle: Theories as part of the language, and Holds]
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, z
+  Tests:   slices ao, at, z
   Library: entry_proofs.ML
 SigmaAx  [core]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
@@ -563,15 +563,6 @@ SigmaClassAx  [core]
   Self:    none yet
   Tests:   none yet
   Library: eq_subst.ML, let_subst.ML
-ZetaAx  [core]
-  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   slices h
-  Library: epsilon_quantifiers.ML, let_subst.ML
 ZetaClassAx  [core]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   Well-definedness: a construction under restriction R
@@ -590,6 +581,285 @@ PedestalDef  [core]
   Self:    none yet
   Tests:   slices h, k, u
   Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, members_are_sets.ML, normal_functions.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, syntax_axiom_steps.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML
+A0  [core]
+  Spec:    Logical and domain axioms
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A1  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
+  Self:    none yet
+  Tests:   slices aj, at, k
+  Library: entry_proofs.ML
+A2  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
+  Self:    none yet
+  Tests:   slices aj, at
+  Library: none
+A3  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A4  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A5  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A6  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A7  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A8  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: seq_kit_base.ML
+A9  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: reduced_substitution.ML, seq_kit_base.ML
+A10  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: none yet
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+A11  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML
+A12  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.em
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML
+A13  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at, f, h, k, l, n, v, z
+  Library: entry_proofs.ML, members_are_sets.ML
+IffFwd  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+IffBwd  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+IffIntro  [core]
+  Spec:    Logical and domain axioms
+  Model:   Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: def_generators.ML, entry_proofs.ML
+ComprElimAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+ComprIntroAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+EpsIndAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+PowSetAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: dunaev_pair_laws.ML, entry_proofs.ML
+EqElemAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.eqSubst
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+HeredityAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at, h
+  Library: dunaev_pair_laws.ML
+SizeLimElimAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+SizeLimIntroAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: none
+PairSetAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at, h
+  Library: dunaev_pair_laws.ML
+OmegaSetAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at, o
+  Library: none
+TarskiAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at, k, z
+  Library: class_theory_formulas.ML
+EpsChoiceAx  [core]
+  Spec:    Class-theory axioms and extension rules
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: epsilon_quantifiers.ML
+EpsClassAx  [principle: Class epsilon]
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
+  Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at
+  Library: epsilon_quantifiers.ML
+ZetaAx  [core]
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
+  Lean:    none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
+  Self:    none yet
+  Tests:   slices at, h
+  Library: epsilon_quantifiers.ML, let_subst.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -617,132 +887,6 @@ InCtx  [core]
   Self:    none yet
   Tests:   slices aa, ao
   Library: class_equality.ML, def_generators.ML, eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML
-A0  [core]
-  Spec:    Logical and domain axioms
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A1  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
-  Self:    none yet
-  Tests:   slices aj, k
-  Library: entry_proofs.ML
-A2  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: slice aj: the ODL K/S/MP checker re-checks the same finite proof trees
-  Self:    none yet
-  Tests:   slices aj
-  Library: none
-A3  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A4  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A5  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A6  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A7  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A8  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: seq_kit_base.ML
-A9  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: reduced_substitution.ML, seq_kit_base.ML
-A10  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: none yet
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-A11  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: members_are_sets.ML, reduced_substitution.ML, seq_kit_base.ML
-A12  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.em
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: eq_subst.ML, reduced_substitution.ML, seq_kit_base.ML
-A13  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   slices f, h, k, l, n, v, z
-  Library: entry_proofs.ML, members_are_sets.ML
 MP  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -878,141 +1022,15 @@ ExisL  [core]
   Self:    none yet
   Tests:   slices aa, h, n
   Library: entry_proofs.ML, eq_subst.ML, let_subst.ML, seq_kit_base.ML
-ComprElimAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-ComprIntroAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
-  Lean:    formal/lean/ObeliskModels/MKTD1A/MK.lean MKAx.compr (object-level bodies only)
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-EpsIndAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-PowSetAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: dunaev_pair_laws.ML, entry_proofs.ML
-EqElemAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.eqSubst
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-HeredityAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   slices h
-  Library: dunaev_pair_laws.ML
-SizeLimElimAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-SizeLimIntroAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-PairSetAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   slices h
-  Library: dunaev_pair_laws.ML
-EpsChoiceAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: epsilon_quantifiers.ML
-EpsClassAx  [principle: Class epsilon]
-  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
-  Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: epsilon_quantifiers.ML
 EncAx  [principle: Coding of syntax by classes]
   Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: entries.ML, entry_proofs.ML, syntax_encoding.ML
-IffFwd  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-IffBwd  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: none
-IffIntro  [core]
-  Spec:    Logical and domain axioms
-  Model:   Soundness and conditional relative consistency
-  Soundness: Soundness and conditional relative consistency
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   none yet
-  Library: def_generators.ML, entry_proofs.ML
 BinderDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
@@ -1031,15 +1049,6 @@ IfDef  [core]
   Self:    none yet
   Tests:   slices h, o, z
   Library: class_definitions.ML, conditional_from_comprehension.ML
-OmegaSetAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   slices o
-  Library: entry_proofs.ML
 Thm  [core]
   Spec:    Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
@@ -1076,17 +1085,8 @@ ReflDec  [principle: Syntactic predicates inside formulas]
   Self:    none yet
   Tests:   none yet
   Library: none
-TarskiAx  [core]
-  Spec:    Class-theory axioms and extension rules
-  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
-  Lean:    none yet
-  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
-  Self:    none yet
-  Tests:   slices k, z
-  Library: class_theory_formulas.ML, entry_proofs.ML
 
-Rows: 63; with Lean 23, Recheck 47, Self 0, Tests 32, Library 41.
+Rows: 63; with Lean 23, Recheck 48, Self 0, Tests 55, Library 40.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================

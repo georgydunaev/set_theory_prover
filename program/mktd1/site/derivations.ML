@@ -82,7 +82,7 @@ struct
           else raise Fail ("no page is written for the proof alias " ^ nm)
       | PPedestalDef_prf (id, _) => Constructor (ProofPasses.ctor_name raw, SOME id)
       | PBinderDef_prf (id, _, _, _) => Constructor (ProofPasses.ctor_name raw, SOME id)
-      | _ => Constructor (ProofPasses.ctor_name raw, NONE)
+      | _ => Constructor (ThmWithPrf.rule_name p, NONE)
 
   type text = DerivationNames.piece list
   datatype premise = Step of int | Result of result

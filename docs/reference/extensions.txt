@@ -35,7 +35,8 @@ obligation of the core.
 Implementing the core correctly is the minimal programme of Obelisk.
 
 The pedestal decides in one place which rules are core: Thm.rule_principle
-(program/mktd1/pedestal/07_theorems.ML), one row per rule and no default. Every other rule names the
+(program/mktd1/pedestal/07_theorems.ML), one row per rule and no default; an axiom has its answer in its row of
+program/mktd1/pedestal/axiom_table.ML. Every other rule names the
 principle of section 3 it belongs to. Thm.principles_used collects them over a whole proof. An entry page shows the
 row "Principles Beyond MK Used" only when the list is not empty; generated/theory_db.json has the
 field principles_used. Tested by tests/sml_slices/slice_z_core_marking.ML (gate step 4w).

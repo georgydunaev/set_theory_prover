@@ -364,6 +364,10 @@ functional_analysis/spectral_integral | The integral that belongs to an operator
 functional_analysis/compared_integrals | Two integrals on the same simple functions
 functional_analysis/borel_functions | Borel functions of a real number
 functional_analysis/borel_values | The vector f(A) x for a Borel function f
+functional_analysis/borel_operators | The operator f(A) for a bounded Borel function f
+functional_analysis/borel_calculus | The laws of f(A) for bounded Borel functions
+functional_analysis/borel_projections | The spectral projections for Borel sets
+functional_analysis/half_line_projections | The projection of a half line is P(a)
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
@@ -548,6 +552,12 @@ differential_geometry/flat_cone | Cones are flat
 differential_geometry/projective_charts | Projective spaces: the charts
 differential_geometry/projective_frames | Projective spaces: enough charts
 differential_geometry/projective_space | Projective spaces are manifolds
+differential_geometry/chart_ball | A curve that starts in a ball of a chart
+differential_geometry/curve_in_chart | A curve of one chart read in another chart
+differential_geometry/manifold_distance | The distance on a Riemannian manifold
+differential_geometry/local_distance | Near a point the distance is the distance in a chart
+differential_geometry/first_step_on_manifold | The first step of a shortest geodesic on a manifold
+differential_geometry/shortest_on_manifold | Shortest geodesics on a complete manifold
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last

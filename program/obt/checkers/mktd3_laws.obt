@@ -6,28 +6,6 @@ use "proof_words_laws.obt";
 
 Section ;
 
-Schema map_eq2 (A B C : type) (g(a : A) (b : B) : C) (a c : A) (b d : B) (e : (Id A a c)) (k : (Id B b d)) : (Id C (g a b) (g c d))
-  := (trans C (g a b) (g c b) (g c d) (map_eq A C (z. (g z b)) a c e) (map_eq B C (z. (g c z)) b d k)) ;
-
-Schema map_eq3 (A B C D : type) (g(a : A) (b : B) (c : C) : D) (a a1 : A) (b b1 : B) (c c1 : C) (e : (Id A a a1)) (h : (Id B b b1)) (k : (Id C c c1)) : (Id D (g a b c) (g a1 b1 c1))
-  := (trans D (g a b c) (g a1 b1 c) (g a1 b1 c1) (map_eq2 A B D (y. z. (g y z c)) a a1 b b1 e h) (map_eq C D (z. (g a1 b1 z)) c c1 k)) ;
-
-# ==== an answer ====
-
-# what holds for every value x of s, given that s is the value x, holds for andThen
-Schema and_then (A B : type) (P(b : B) : type) (s : (Answer A)) (k(x : A) : (Answer B)) (h(x : A) (e : (Id (Answer A) s (done A x))) : (IfDone B (b. (P b)) (k x)))
-    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
-  := ((answer_rec (s. (Pi (h : (Pi (x : A) (e : (Id (Answer A) s (done A x))) -> (IfDone B (b. (P b)) (k x)))) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
-        (y. (fn (h : (Pi (x : A) (e : (Id (Answer A) (done A y) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => (h y (refl (done A y)))))
-        (m. (fn (h : (Pi (x : A) (e : (Id (Answer A) (wrong A m) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => star)) s)
-      (fn (x : A) (e : (Id (Answer A) s (done A x))) => (h x e))) ;
-
-# the same, where P is known of the value of s
-Schema then_ok (A B : type) (Q(a : A) : type) (P(b : B) : type) (s : (Answer A)) (q : (IfDone A (a. (Q a)) s)) (k(x : A) : (Answer B)) (h(x : A) (d : (Q x)) : (IfDone B (b. (P b)) (k x)))
-    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
-  := ((answer_rec (s. (Pi (q : (IfDone A (a. (Q a)) s)) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
-        (y. (fn (q : (Q y)) => (h y q))) (m. (fn (q : Unit) => star)) s) q) ;
-
 Schema if_done_map (A : type) (Q(a : A) : type) (P(a : A) : type) (s : (Answer A)) (q : (IfDone A (a. (Q a)) s)) (h(x : A) (d : (Q x)) : (P x)) : (IfDone A (a. (P a)) s)
   := ((answer_rec (s. (Pi (q : (IfDone A (a. (Q a)) s)) -> (IfDone A (a. (P a)) s))) (y. (fn (q : (Q y)) => (h y q))) (m. (fn (q : Unit) => star)) s) q) ;
 

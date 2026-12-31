@@ -1,13 +1,14 @@
 # program/obt/checkers/mktd1a_checker.obt
 # The proof checker of MKTD1A as a program in a theory file: it reads definitions, axioms and proofs and prints what they define,
-# assume and prove. The language is that of program/mktd1/pedestal/ without the formulas about formulas, and the rules are those of
-# natural deduction; what differs, the format of the proofs and how to run it: mktd1a_checker.obt.dev.md.
+# assume and prove. The language is that of program/mktd1/pedestal/ without the formulas about formulas, but with codes of formulas, and the
+# rules are those of natural deduction; what differs, the format of the proofs and how to run it: mktd1a_checker.obt.dev.md.
 use "proof_words.obt";
 
 # ==== the language ====
 
-# The names of what makes formulas (and ifO, a class) from their parts; the three kinds of symbols: a predicate, an operator, and a
-# letter that stands for any formula with the variables given to it; the binders of one variable; let x = t in p, and p(|t/x|).
+# The names of what makes formulas (and ifO, a class) from their parts; the kinds of symbols: a predicate, an operator, a letter that
+# stands for any formula with the variables given to it, and two for codes (see "codes of formulas" below); the binders of one variable;
+# let x = t in p, and p(|t/x|).
 Type Op
   Formation
     Op : type ;
@@ -27,6 +28,8 @@ Type Op
     predK : Kind ;
     operK : Kind ;
     letterK : Kind ;
+    codeK : Kind ;
+    nameK : Kind ;
     allB : Binder ;
     someB : Binder ;
     classB : Binder ;
@@ -92,6 +95,8 @@ Const kindWord (k : Kind) |- (kindWord k) : String ;
     (kindWord predK) =COMP= "pred" : String ;
     (kindWord operK) =COMP= "op" : String ;
     (kindWord letterK) =COMP= "letter" : String ;
+    (kindWord codeK) =COMP= "code" : String ;
+    (kindWord nameK) =COMP= "name" : String ;
 End ;
 
 Const binderWord (k : Binder) |- (binderWord k) : String ;
@@ -584,6 +589,176 @@ Const ifDef (st : (List Item)) |- (ifDef st) : (Answer Seq) ;
     (st : (List Item)) |- (ifDef st) =COMP= (wrong Seq "ifDef: a formula and two classes are needed") : (Answer Seq) ;
 End ;
 
+# ==== codes of formulas ====
+
+# A formula or class in quotation marks is written as a tree: (code f parts) for the former f, a word such as forall, with (name x) for a
+# name x among the parts. A variable is (code variable (name x)), with the name x that it has in the quotation: here
+# variables have names, because their codes depend on them. The tree itself stands for its code, a class.
+# [WHY] The rule below says for each tree what class it is, by the trees of its parts. So the trees are defined one after the other, each
+# once, and the rule adds no strength. No definition may name a tree (known, below), so no circle can arise.
+
+# what comes after the tag in a code: n parts; a name and a list of parts, with the empty set at its end; the first part and
+# the same former with the others, or the empty set with the tag n if there is none
+Type Layout
+  Formation
+    Layout : type ;
+  Introduction
+    (n : Nat) |- (parted n) : Layout ;
+    applied : Layout ;
+    (n : Nat) |- (chained n) : Layout ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+abbrevTerm classOp (c : String) (ts : (List Tm)) : Tm := (symbol operK c ts) ;
+abbrevTerm emptySet : Tm := (classOp "EmptySet" (nil Tm)) ;
+abbrevTerm pairOf (s : Tm) (t : Tm) : Tm := (classOp "DOPair" (cons Tm s (cons Tm t (nil Tm)))) ;
+abbrevTerm tagged (n : Nat) (t : Tm) : Tm := (pairOf (classOp (cat "set" (written n)) (nil Tm)) t) ;
+
+Const digit (x : Bit) |- (digit x) : String ;
+  Computation
+    (digit b0) =COMP= "0" : String ;
+    (digit b1) =COMP= "1" : String ;
+End ;
+
+# the four bits in front of the list t
+abbrevTerm fourBits (a : Bit) (b : Bit) (c : Bit) (d : Bit) (t : Tm) : Tm
+  := (classOp (cat "Bits" (cat (digit a) (cat (digit b) (cat (digit c) (digit d))))) (cons Tm t (nil Tm))) ;
+
+# the code of a name: the bits of its characters
+Const nameCode (us : (List UChar8)) |- (nameCode us) : Tm ;
+  Computation
+    (nameCode (nil UChar8)) =COMP= emptySet : Tm ;
+    (a : Bit) (b : Bit) (c : Bit) (d : Bit) (e : Bit) (f : Bit) (g : Bit) (h : Bit) (us : (List UChar8))
+      |- (nameCode (cons UChar8 (uchar8 a b c d e f g h) us)) =COMP= (fourBits a b c d (fourBits e f g h (nameCode us))) : Tm ;
+End ;
+
+# a part of a tree: a name by its code, another part as it is
+Const partCode (t : Tm) |- (partCode t) : Tm ;
+  and ofKind (k : Kind) (c : String) (ts : (List Tm)) |- (ofKind k c ts) : Tm ;
+  Computation
+    (n : Nat) |- (partCode (bound n)) =COMP= (bound n) : Tm ;
+    (n : Nat) |- (partCode (param n)) =COMP= (param n) : Tm ;
+    (k : Op) (ts : (List Tm)) |- (partCode (op k ts)) =COMP= (op k ts) : Tm ;
+    (k : Binder) (b : Tm) |- (partCode (bind k b)) =COMP= (bind k b) : Tm ;
+    (k : Local) (t : Tm) (b : Tm) |- (partCode (bindAt k t b)) =COMP= (bindAt k t b) : Tm ;
+    (k : Kind) (c : String) (ts : (List Tm)) |- (partCode (symbol k c ts)) =COMP= (ofKind k c ts) : Tm ;
+    (c : String) (ts : (List Tm)) |- (ofKind nameK c ts) =COMP= (nameCode (explode c)) : Tm ;
+    (c : String) (ts : (List Tm)) |- (ofKind predK c ts) =COMP= (symbol predK c ts) : Tm ;
+    (c : String) (ts : (List Tm)) |- (ofKind operK c ts) =COMP= (symbol operK c ts) : Tm ;
+    (c : String) (ts : (List Tm)) |- (ofKind letterK c ts) =COMP= (symbol letterK c ts) : Tm ;
+    (c : String) (ts : (List Tm)) |- (ofKind codeK c ts) =COMP= (symbol codeK c ts) : Tm ;
+End ;
+
+# (s, (t, ...)), up to the last part; the empty set if there is none
+Const inPairs (ts : (List Tm)) |- (inPairs ts) : Tm ;
+  and pairedWith (s : Tm) (ts : (List Tm)) |- (pairedWith s ts) : Tm ;
+  Computation
+    (inPairs (nil Tm)) =COMP= emptySet : Tm ;
+    (t : Tm) (ts : (List Tm)) |- (inPairs (cons Tm t ts)) =COMP= (pairedWith (partCode t) ts) : Tm ;
+    (s : Tm) |- (pairedWith s (nil Tm)) =COMP= s : Tm ;
+    (s : Tm) (t : Tm) (ts : (List Tm)) |- (pairedWith s (cons Tm t ts)) =COMP= (pairOf s (pairedWith (partCode t) ts)) : Tm ;
+End ;
+
+Type Former
+  Formation
+    Former : type ;
+  Introduction
+    (tag : Nat) (l : Layout) |- (former tag l) : Former ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# The formers with their tags, as the pedestal numbers them (enc_formers). The parts, in this order: a name, the variable that is
+# bound, the value for it, and the other parts.
+abbrevTerm formerNamed (w : String) : (Answer Former)
+  := (ite (Answer Former) (eqString w "bot") (done Former (former 0 (parted 0)))
+     (ite (Answer Former) (eqString w "top") (done Former (former 1 (parted 0)))
+     (ite (Answer Former) (eqString w "neg") (done Former (former 2 (parted 1)))
+     (ite (Answer Former) (eqString w "impl") (done Former (former 3 (parted 2)))
+     (ite (Answer Former) (eqString w "and") (done Former (former 4 (chained 25)))
+     (ite (Answer Former) (eqString w "or") (done Former (former 5 (chained 26)))
+     (ite (Answer Former) (eqString w "iff") (done Former (former 6 (parted 2)))
+     (ite (Answer Former) (eqString w "in") (done Former (former 7 (parted 2)))
+     (ite (Answer Former) (eqString w "variable") (done Former (former 8 (parted 1)))
+     (ite (Answer Former) (eqString w "formula_variable") (done Former (former 9 (parted 1)))
+     (ite (Answer Former) (eqString w "forall") (done Former (former 10 (parted 2)))
+     (ite (Answer Former) (eqString w "exists") (done Former (former 11 (parted 2)))
+     (ite (Answer Former) (eqString w "comprehension") (done Former (former 12 (parted 2)))
+     (ite (Answer Former) (eqString w "set_epsilon") (done Former (former 13 (parted 2)))
+     (ite (Answer Former) (eqString w "class_epsilon") (done Former (former 14 (parted 2)))
+     (ite (Answer Former) (eqString w "operator") (done Former (former 15 applied))
+     (ite (Answer Former) (eqString w "predicate") (done Former (former 16 applied))
+     (ite (Answer Former) (eqString w "class_binder") (done Former (former 17 (parted 3)))
+     (ite (Answer Former) (eqString w "formula_binder") (done Former (former 18 (parted 3)))
+     (ite (Answer Former) (eqString w "class_conditional") (done Former (former 19 (parted 3)))
+     (ite (Answer Former) (eqString w "formula_conditional") (done Former (former 20 (parted 3)))
+     (ite (Answer Former) (eqString w "class_substitution") (done Former (former 21 (parted 3)))
+     (ite (Answer Former) (eqString w "formula_substitution") (done Former (former 22 (parted 3)))
+     (ite (Answer Former) (eqString w "class_let") (done Former (former 23 (parted 3)))
+     (ite (Answer Former) (eqString w "formula_let") (done Former (former 24 (parted 3)))
+     (wrong Former "codeDef: an unknown former")))))))))))))))))))))))))) ;
+
+# the code of the tree with this former and these parts
+Const layout (w : String) (f : (Answer Former)) (ts : (List Tm)) |- (layout w f ts) : (Answer Tm) ;
+  and laidOut (w : String) (n : Nat) (l : Layout) (ts : (List Tm)) |- (laidOut w n l ts) : (Answer Tm) ;
+  and inChain (w : String) (n : Nat) (m : Nat) (ts : (List Tm)) |- (inChain w n m ts) : Tm ;
+  and inList (n : Nat) (ts : (List Tm)) |- (inList n ts) : (Answer Tm) ;
+  and listed (ts : (List Tm)) |- (listed ts) : Tm ;
+  Computation
+    (w : String) (m : String) (ts : (List Tm)) |- (layout w (wrong Former m) ts) =COMP= (wrong Tm m) : (Answer Tm) ;
+    (w : String) (n : Nat) (l : Layout) (ts : (List Tm)) |- (layout w (done Former (former n l)) ts) =COMP= (laidOut w n l ts) : (Answer Tm) ;
+    (w : String) (n : Nat) (k : Nat) (ts : (List Tm))
+      |- (laidOut w n (parted k) ts) =COMP= (demand Tm (eqNat (length Tm ts) k) "codeDef: a former with another number of parts" (done Tm (tagged n (inPairs ts)))) : (Answer Tm) ;
+    (w : String) (n : Nat) (ts : (List Tm)) |- (laidOut w n applied ts) =COMP= (inList n ts) : (Answer Tm) ;
+    (w : String) (n : Nat) (m : Nat) (ts : (List Tm)) |- (laidOut w n (chained m) ts) =COMP= (done Tm (inChain w n m ts)) : (Answer Tm) ;
+    (n : Nat) |- (inList n (nil Tm)) =COMP= (wrong Tm "codeDef: a former with another number of parts") : (Answer Tm) ;
+    (n : Nat) (t : Tm) (ts : (List Tm)) |- (inList n (cons Tm t ts)) =COMP= (done Tm (tagged n (pairOf (partCode t) (listed ts)))) : (Answer Tm) ;
+    (listed (nil Tm)) =COMP= emptySet : Tm ;
+    (t : Tm) (ts : (List Tm)) |- (listed (cons Tm t ts)) =COMP= (pairOf (partCode t) (listed ts)) : Tm ;
+    (w : String) (n : Nat) (m : Nat) |- (inChain w n m (nil Tm)) =COMP= (tagged m emptySet) : Tm ;
+    (w : String) (n : Nat) (m : Nat) (t : Tm) (ts : (List Tm))
+      |- (inChain w n m (cons Tm t ts)) =COMP= (tagged n (pairOf (partCode t) (symbol codeK w ts))) : Tm ;
+End ;
+
+# a tree t = its code
+abbrevTerm noTree : (Answer Seq) := (wrong Seq "codeDef: a tree is needed") ;
+Const codeDef (st : (List Item)) |- (codeDef st) : (Answer Seq) ;
+  and codeOf (i : Item) |- (codeOf i) : (Answer Seq) ;
+  and codeOfClass (t : Tm) |- (codeOfClass t) : (Answer Seq) ;
+  and codeOfSymbol (k : Kind) (c : String) (ts : (List Tm)) |- (codeOfSymbol k c ts) : (Answer Seq) ;
+  and equation (t : Tm) (a : (Answer Tm)) |- (equation t a) : (Answer Seq) ;
+  Computation
+    (codeDef (nil Item)) =COMP= noTree : (Answer Seq) ;
+    (i : Item) (st : (List Item)) |- (codeDef (cons Item i st)) =COMP= (codeOf i) : (Answer Seq) ;
+    (a : Tm) |- (codeOf (aForm a)) =COMP= noTree : (Answer Seq) ;
+    (p : Seq) |- (codeOf (aProof p)) =COMP= noTree : (Answer Seq) ;
+    (t : Tm) |- (codeOf (aClass t)) =COMP= (codeOfClass t) : (Answer Seq) ;
+    (n : Nat) |- (codeOfClass (bound n)) =COMP= noTree : (Answer Seq) ;
+    (n : Nat) |- (codeOfClass (param n)) =COMP= noTree : (Answer Seq) ;
+    (k : Op) (ts : (List Tm)) |- (codeOfClass (op k ts)) =COMP= noTree : (Answer Seq) ;
+    (k : Binder) (b : Tm) |- (codeOfClass (bind k b)) =COMP= noTree : (Answer Seq) ;
+    (k : Local) (t : Tm) (b : Tm) |- (codeOfClass (bindAt k t b)) =COMP= noTree : (Answer Seq) ;
+    (k : Kind) (c : String) (ts : (List Tm)) |- (codeOfClass (symbol k c ts)) =COMP= (codeOfSymbol k c ts) : (Answer Seq) ;
+    (c : String) (ts : (List Tm)) |- (codeOfSymbol predK c ts) =COMP= noTree : (Answer Seq) ;
+    (c : String) (ts : (List Tm)) |- (codeOfSymbol operK c ts) =COMP= noTree : (Answer Seq) ;
+    (c : String) (ts : (List Tm)) |- (codeOfSymbol letterK c ts) =COMP= noTree : (Answer Seq) ;
+    (c : String) (ts : (List Tm)) |- (codeOfSymbol nameK c ts) =COMP= noTree : (Answer Seq) ;
+    (c : String) (ts : (List Tm))
+      |- (codeOfSymbol codeK c ts)
+         =COMP= (demand Seq (closedAllAt 0 ts) "codeDef: a variable without a binder" (equation (symbol codeK c ts) (layout c (formerNamed c) ts))) : (Answer Seq) ;
+    (t : Tm) (s : Tm) |- (equation t (done Tm s)) =COMP= (done Seq (seq (nil Hyp) (equal t s))) : (Answer Seq) ;
+    (t : Tm) (m : String) |- (equation t (wrong Tm m)) =COMP= (wrong Seq m) : (Answer Seq) ;
+End ;
+
 # ==== the signature ====
 
 # The signature is a store. The key of a theorem, axiom or definition is 0 and its name, that of a predicate 1 and its name, that of an
@@ -594,6 +769,8 @@ Const symbolKey (k : Kind) (c : String) |- (symbolKey k c) : (List Nat) ;
     (c : String) |- (symbolKey predK c) =COMP= (cons Nat 1 (codes c)) : (List Nat) ;
     (c : String) |- (symbolKey operK c) =COMP= (cons Nat 2 (codes c)) : (List Nat) ;
     (c : String) |- (symbolKey letterK c) =COMP= (cons Nat 3 (codes c)) : (List Nat) ;
+    (c : String) |- (symbolKey codeK c) =COMP= (cons Nat 4 (codes c)) : (List Nat) ;
+    (c : String) |- (symbolKey nameK c) =COMP= (cons Nat 5 (codes c)) : (List Nat) ;
 End ;
 
 Const isThere (a : (Answer Tm)) |- (isThere a) : Bool ;
@@ -755,6 +932,7 @@ abbrevTerm withNone (w : String) (st : (List Item)) : (Answer (List Item))
      (ite (Answer (List Item)) (eqString w "top") (forms 0 st (ts. (aForm (op topO ts))))
      (ite (Answer (List Item)) (eqString w "topI") (given 0 (done Seq (seq (nil Hyp) (op0 topO))) st)
      (ite (Answer (List Item)) (eqString w "ifDef") (given 3 (ifDef st) st)
+     (ite (Answer (List Item)) (eqString w "codeDef") (given 1 (codeDef st) st)
      (ite (Answer (List Item)) (eqString w "exactlyOne") (bodyOf exactlyOneB st (t. (aForm t)))
      (ite (Answer (List Item)) (eqString w "atMostOne") (bodyOf atMostOneB st (t. (aForm t)))
      (ite (Answer (List Item)) (eqString w "the") (bodyOf theB st (t. (aClass t)))
@@ -767,7 +945,7 @@ abbrevTerm withNone (w : String) (st : (List Item)) : (Answer (List Item))
      (ite (Answer (List Item)) (eqString w "letDef") (given 2 (letDef st) st)
      (ite (Answer (List Item)) (eqString w "substDef") (given 2 (substDef st) st)
      (ite (Answer (List Item)) (eqString w "epsClassI") (given 1 (epsClassI st) st)
-     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)))))))))))))))))))))))))))))))))))))))))) ;
+     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w))))))))))))))))))))))))))))))))))))))))))) ;
 # The same with one argument x, and with the two arguments x and y
 abbrevTerm withOne (w : String) (x : String) (st : (List Item)) : (Answer (List Item))
   := (ite (Answer (List Item)) (eqString w "allI") (given 1 (allI (number x) st) st)
@@ -779,12 +957,14 @@ abbrevTerm withOne (w : String) (x : String) (st : (List Item)) : (Answer (List 
      (ite (Answer (List Item)) (eqString w "someE") (given 3 (someE (number x) st) st)
      (ite (Answer (List Item)) (eqString w "bound") (classes 0 st (ts. (aClass (bound (number x)))))
      (ite (Answer (List Item)) (eqString w "param") (classes 0 st (ts. (aClass (param (number x)))))
-     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w))))))))))) ;
+     (ite (Answer (List Item)) (eqString w "name") (classes 0 st (ts. (aClass (symbol nameK x ts))))
+     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)))))))))))) ;
 abbrevTerm withTwo (w : String) (x : String) (y : String) (st : (List Item)) : (Answer (List Item))
   := (ite (Answer (List Item)) (eqString w "pred") (classes (number x) st (ts. (aForm (symbol predK y ts))))
      (ite (Answer (List Item)) (eqString w "op") (classes (number x) st (ts. (aClass (symbol operK y ts))))
      (ite (Answer (List Item)) (eqString w "letter") (classes (number x) st (ts. (aForm (symbol letterK y ts))))
-     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w))))) ;
+     (ite (Answer (List Item)) (eqString w "code") (classes (number x) st (ts. (aClass (symbol codeK y ts))))
+     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)))))) ;
 # ws: the words to come; xs: the arguments read since the last instruction, the last one first; st: the formulas, classes and proofs,
 # the last one first; kept: those that are kept; g: the signature; h: the number for the next hypothesis
 Const run (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (run ws xs st kept g h) : String ;
@@ -847,13 +1027,6 @@ Const run (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (St
 End ;
 
 # ==== what every proof begins with ====
-
-# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: see before in mktd3_proofs.obt.
-Const before (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before cs s rest) : (List Nat) ;
-  Computation
-    (s : String) (rest : (List Nat)) |- (before (nil Nat) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-    (c : Nat) (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before (cons Nat c cs) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-End ;
 
 # isSet, Subclass and Eq, as in program/mktd1/pedestal/06_definitions.ML. [WHY] The rules above speak of isSet and Eq, so a text cannot
 # give these names another meaning.

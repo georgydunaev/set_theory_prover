@@ -25,6 +25,8 @@ here may stand in a file beside the one given.
 | the estimate inside 5.1.7 | `increasing.obt`, `radial_length.obt` |
 | 5.1.7 with its best constant, 5.1.10 to 5.1.12, in a chart | `ray_lands.obt`, `root_growth.obt`, `smoothed_radius.obt`, `short_geodesics.obt` |
 | 5.1.8, in a chart in K^n | `metric_lower_bound.obt`, `riemannian_distance.obt`, without the exponential map |
+| 5.1.8, on a manifold with several charts in K^n | `chart_ball.obt`, `curve_in_chart.obt`, `manifold_distance.obt`: a curve of M is a chain of curves in charts (`ManifoldPiece`) |
+| 5.3.2, the shortest geodesic between two points, on a manifold with several charts | `shortest_on_manifold.obt` (geodesics that last forever are a premise, `RaysExist`); used by it: `local_distance.obt`: near a point the distance on M is the distance in a chart (`DistancesAgree`); `first_step_on_manifold.obt`: the first step towards a point in another chart |
 | 2.6.5 to 2.6.10 | `energy_variation.obt`, `critical_curves.obt` |
 | 5.1.13, 5.1.14, 5.1.15 | `distance_topology.obt`, `isometry_distance.obt` |
 | 5.3.2, (3) => (4) => (5), and 5.3.6 | `complete_distance.obt` |
@@ -54,7 +56,7 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December; older files may prove some without a number):
-1.1.9 (classification of 1-manifolds), 1.1.15 (complex projective spaces), 2.6.29, 4.1.8 (Sard), 5.4.4 (the compactness), 5.4.5 (2).
+1.1.9 (classification of 1-manifolds), 1.1.15 (complex projective spaces; larger than expected, as the theorems of the three real files need scalars that act on R^2n: a normed space F with a product that acts on E, frames linear for F, coordinates in F^n), 2.6.29, 4.1.8 (Sard), 5.4.4 (the compactness), 5.4.5 (2).
 Slow conversions of `fst x` for x in a concrete product such as R x R: write a function of the pair as a named term
 (`squaredRadius`), let functions take the whole pair (`q x`, not `q (fst x)`), and use the type `PairOf K E F` for the variables.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.

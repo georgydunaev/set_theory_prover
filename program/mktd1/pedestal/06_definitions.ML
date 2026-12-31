@@ -2683,7 +2683,7 @@ val PairSetAx_Stmt_Expression : Stmt.Expression =
        (Impl (And (Set A) (Set B)) (Set (EInject (CHUPair (A, B))))) end;
 
 (** Rule: OmegaSetAx (axm_omega_is_set: (omega set)) **)
-fun OmegaSetAx_Stmt_Expression () : Stmt.Expression =
+val OmegaSetAx_Stmt_Expression : Stmt.Expression =
   Stmt_Expression Fau (Ctx_EQuote (XCtx [])) ((Set (EInject (CHOmega))));
 
 (** Guard of the class conditional (rule IfDef below): phi, A, B must be object-level
@@ -2698,7 +2698,7 @@ fun if_ax_guard (rule: string) (phi: Truth.Expression) (A: Class.Expression) (B:
 
 (** Rule: TarskiAx (axm_tarski_universes, part of MKTD1A by definition, FACTBOOK section 1):
     forall (x:Class), (x set) --> exists (u:Class), ((u universe) /\ (x in u)) **)
-fun TarskiAx_Stmt_Expression () : Stmt.Expression =
+val TarskiAx_Stmt_Expression : Stmt.Expression =
   let
     val vx = GlobVar.vx
     val vu = GlobVar.vu
