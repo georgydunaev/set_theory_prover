@@ -533,6 +533,7 @@ differential_geometry/mixed_isometries | Isometries of pseudospheres and pseudoh
 differential_geometry/model_isometries | Rotations and Lorentz boosts
 differential_geometry/sphere_diameter | The diameter of the sphere
 differential_geometry/polar_coordinates | Polar coordinates and metrics A + q(x) B
+differential_geometry/flat_cone | Cones are flat
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
