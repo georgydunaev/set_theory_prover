@@ -16,7 +16,7 @@ val thB = ImplR (Ident Fau Top)         (* |- Top -> Top *)
 val om = Omnis thA                      (* |- Holds (|- Top): not a theorem of T *)
 (* the proof of a theorem derives exactly its statement *)
 fun faithful th = (derive (prf th) = Stmt_Expression th) handle _ => false
-fun footprints p = [axioms_used p, defs_used p, principles_used p, unchecked_assumptions p]
+fun footprints p = [axioms_used p, defs_used p, principles_used p]
 
 (* 1-2. two premises, and a nested alias whose premises are the slots of the outer one *)
 fun pair [a, b] = AndR a b

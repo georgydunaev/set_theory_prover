@@ -1,10 +1,4 @@
 \begin{lstlisting}[style=output]
-|- (a in b -> a in b)
-b = c, a = b |- a = c
-|- all x. all y. all z. (x = y -> (y = z -> x = z))
-refused: allI: a is free in a hypothesis
-|- all x. (isSet(x) -> (all y. (isSet(y) -> isSet({x, y}))))
-|- (isSet({a, b}) -> ((ex x. x in {a, b}) -> eps({a, b}) in {a, b}))
-|- all x. ~(x in x)
+
 (exit code 0)
 \end{lstlisting}

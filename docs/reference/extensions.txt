@@ -36,8 +36,7 @@ Implementing the core correctly is the minimal programme of Obelisk.
 
 The pedestal decides in one place which rules are core: Thm.rule_principle
 (program/mktd1/pedestal/07_theorems.ML), one row per rule and no default. Every other rule names the
-principle of section 3 it belongs to; an unchecked general definition is reported as "Unchecked
-postulate <name>". Thm.principles_used collects them over a whole proof. An entry page shows the
+principle of section 3 it belongs to. Thm.principles_used collects them over a whole proof. An entry page shows the
 row "Principles Beyond MK Used" only when the list is not empty; generated/theory_db.json has the
 field principles_used. Tested by tests/sml_slices/slice_z_core_marking.ML (gate step 4w).
 
@@ -101,8 +100,8 @@ Stratification (a restriction that guards the principles above)
   part of the soundness proof on paper (model article), not yet reviewed.
 
 Reflective principle
-  Co-necessitation for Holds (axm_meta_conecessitation). Status: unchecked postulate (marked on every
-  dependent entry). Instantiation and generalisation for Holds are not stated: at object level they are
+  Co-necessitation for Holds (stm_meta_conecessitation). Status: a true statement about the intended model, given by no
+  rule of the pedestal (until 2026-12-31 it was an unchecked postulate that no proof used). Instantiation and generalisation for Holds are not stated: at object level they are
   thm_forall_at_class and the rule ForaR (rul_generalisation).
 
 Löb's theorem and Gödel's second incompleteness theorem

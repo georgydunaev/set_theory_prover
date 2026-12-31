@@ -354,6 +354,10 @@ functional_analysis/graph_bound | A symmetric operator on a part of the space wh
 functional_analysis/resolvent_pair | Two bounded symmetric operators for a self-adjoint operator
 functional_analysis/unbounded_spectral_family | The spectral family of a self-adjoint operator that need not be bounded
 functional_analysis/unbounded_spectral_sums | A self-adjoint operator that need not be bounded as the integral of its spectral family
+functional_analysis/clipped_family | A spectral family that is cut off outside an interval
+functional_analysis/function_graph | Continuous functions of an unbounded self-adjoint operator as self-adjoint operators
+functional_analysis/bounded_functions | Bounded continuous functions of an unbounded self-adjoint operator
+functional_analysis/unbounded_exponential | The unitary group of a self-adjoint operator as an exponential
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them

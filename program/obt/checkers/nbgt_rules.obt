@@ -1,0 +1,34 @@
+# program/obt/checkers/nbgt_rules.obt
+# The theorems of NBGT: what follows by the rules of NBGTPedestal (program/nbgt/nbgt_pedestal.ML), as a type. Nothing here is a
+# program; nbgt_checker_correct.obt proves that the checker prints only such theorems.
+# The axioms (axiomNamed), wellFormed, occurs, put and forAll are those of nbgt_checker.obt.
+use "nbgt_checker.obt";
+
+# An element of (Theorem p) is a proof of p: the axioms, the seven axiom schemas of logic, modus ponens and generalisation, in the order of
+# the signature NBGT_PEDESTAL, with the conditions under which the pedestal accepts them.
+Type Theorem
+  Formation
+    (p : Tm) |- (Theorem p) : type ;
+  Introduction
+    (x : String) (p : Tm) (e : (Id (Answer Tm) (axiomNamed x) (done Tm p))) |- (by_axiom x p e) : (Theorem p) ;
+    (p : Tm) (q : Tm) (a : (Id Bool (wellFormed 0 p) true)) (b : (Id Bool (wellFormed 0 q) true))
+      |- (by_weakening p q a b) : (Theorem (imp p (imp q p))) ;
+    (p : Tm) (q : Tm) (r : Tm) (a : (Id Bool (wellFormed 0 p) true)) (b : (Id Bool (wellFormed 0 q) true)) (c : (Id Bool (wellFormed 0 r) true))
+      |- (by_frege p q r a b c) : (Theorem (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))) ;
+    (p : Tm) (a : (Id Bool (wellFormed 0 p) true)) |- (by_double_negation p a) : (Theorem (imp (imp (imp p bot) bot) p)) ;
+    (x : String) (p : Tm) (t : Tm) (a : (Id Bool (wellFormed 0 p) true)) (b : (Id Bool (wellFormed 0 t) true))
+      |- (by_instantiation x p t a b) : (Theorem (imp (forAll x p) (put x t p))) ;
+    (x : String) (p : Tm) (q : Tm) (a : (Id Bool (wellFormed 0 p) true)) (b : (Id Bool (wellFormed 0 q) true)) (c : (Id Bool (occurs x p) false))
+      |- (by_quantified_implication x p q a b c) : (Theorem (imp (forAll x (imp p q)) (imp p (forAll x q)))) ;
+    (t : Tm) (a : (Id Bool (wellFormed 0 t) true)) |- (by_refl t a) : (Theorem (equals t t)) ;
+    (x : String) (p : Tm) (s : Tm) (t : Tm) (a : (Id Bool (wellFormed 0 p) true)) (b : (Id Bool (wellFormed 0 s) true)) (c : (Id Bool (wellFormed 0 t) true))
+      |- (by_leibniz x p s t a b c) : (Theorem (imp (equals s t) (imp (put x s p) (put x t p)))) ;
+    (p : Tm) (q : Tm) (s : (Theorem (imp p q))) (t : (Theorem p)) |- (by_mp p q s t) : (Theorem q) ;
+    (x : String) (p : Tm) (t : (Theorem p)) |- (by_gen x p t) : (Theorem (forAll x p)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;

@@ -24,8 +24,10 @@ Layout:
   and rules use; the axioms; the rules; then the subjects by size, each one beginning with its own definitions;
 - the rules of a type are one row of the kind TypeDeclaration, below its name, each with a name such as `Sum.intro.1` (decision
   `systems/type-declarations`; ZFCT, MKTD1B, MKTD2, MKTD3, ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE,
-  Metamath). In MKTD3 the line `type NAME;` of a `.mktd3` file places it. The other systems have rules without types: the records
-  "Inference rules" of the generator (NBGT, BASE), or the rows of
+  Metamath). In MKTD3 the line `type NAME;` of a `.mktd3` file places it. In MKTDS the rules of a connective or quantifier stand in the
+  same way under the form of its symbol, with their own names, such as `impI`; the rules that belong to none are the section "Other
+  inference rules" after the definitions. The other systems have rules without types: the records "Inference rules" of the generator
+  (NBGT, BASE), or the rows of
   `docs/reference/proof_constructors.tsv` without the group Axioms (MKTD1A, at the place `[pedestal]`; `pedestal_rules` in `mktd1_outline.ML`, with links and comments from
   `tools/constructor_notation.py`);
 - after the rules, and in MKTD1A at the beginning, come type declarations and constants. In MKTD1A the intervening "Variables and parameters"
@@ -98,7 +100,6 @@ A derivation of the MKTD1A pedestal is published as data, `MKTD1A/proofs/<NAME>.
 `MKTD1A/derivation.html?name=NAME` draws it in the browser (`js/derivation.js` of the site). The page has these lines:
 
 ```
-# unchecked postulates: NAME, ...        only if the proof uses some
 §1 = FORMULA                             a name of a formula
 ¶1 = TERM                                a name of a class term
 Γ1 = [FORMULA;...]                       a name of a context
@@ -118,7 +119,7 @@ A derivation of the MKTD1A pedestal is published as data, `MKTD1A/proofs/<NAME>.
 The data is written from the types of `program/mktd1/site/derivations.ML`, and the sort of each part is given by the type of
 its JSON value, so that nothing has to be recognised in a text (decision `mktd1/derivation-data`):
 
-- `postulates` and `lines`. A line is a name or a step.
+- `postulates` (always empty since 2026-12-31) and `lines`. A line is a name or a step.
 - A name is an object with one field, `context`, `formula` or `term`, and its text. The page shows the names of each sort
   with a sign and a number of their own, counted from 1: `Γ1`, `§1`, `¶1`.
 - A text is a string, or a list of strings and numbers: a string is shown as it is, the number `k` is the `k`-th name of the

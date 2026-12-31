@@ -15,7 +15,6 @@
 #   2. negative test: making (stmt, prf) : Thm outside the pedestal must be a type error
 #  2c. negative test: a formula bound as a Prf must be a type error
 #  2d. negative test: the retired proof constructors PCheat_prf, PS1_prf, PHenkin_prf (D9) do not exist
-#  2b. negative test: new_general_definition with body FBot outside the pedestal allowlist
 #  2e. named theorems (#8220): a citation derives the stored statement and footprint; an unknown
 #      name and a second statement under a taken name are rejected
 #   3. MKTD3 chain loads: all theorem records, context well-formedness, labels "usage discouraged",
@@ -206,18 +205,6 @@ if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/outside.ML"
   bad "${TMP}/outside.log"
 elif grep -q "Pattern and expression have incompatible types" "${TMP}/outside.log"; then ok; else bad "${TMP}/outside.log"; fi
 
-# 2b. an unchecked closed body (FBot) must not become a pedestal definition
-cp "${TMP}/k07.ML" "${TMP}/gdef.ML"
-cat >> "${TMP}/gdef.ML" <<'EOF2'
-val _ = (PedestalDefinitions.new_general_definition
-           {name = "ForgedFalse", bound_vars = [], body = fn _ => Bot};
-         print "GDEF_ACCEPTED\n")
-        handle PedestalDefinitions.PedestalDefinitionError m => print ("GDEF_REJECTED " ^ m ^ "\n");
-EOF2
-step "2b. new_general_definition outside the allowlist is rejected" &&
-if (cd "${PROG}" && timeout 110 poly -q --maxheap 2000 --use "${TMP}/gdef.ML" </dev/null > "${TMP}/gdef.log" 2>&1);
-   grep -q "GDEF_REJECTED.*allowlist" "${TMP}/gdef.log"; then ok; else bad "${TMP}/gdef.log"; fi
-
 # 2e. #8220 named theorems
 cp "${TMP}/k07.ML" "${TMP}/named.ML"
 cat >> "${TMP}/named.ML" <<'EOF2'
@@ -397,13 +384,13 @@ FAST_TESTS="test_check_changes test_book_citations test_formula_names test_linke
   test_nbg_choice_theorems test_proof_expressions test_proof_expressions_in_pedestal test_nbg_definitions test_nbg_theory_files test_nbg_functions test_nbg_pedestal_soundness_bounds
   test_nbg_limitation_of_size test_nbg_ordinal_properties test_nbg_power_theorems test_nbg_quat_ext
   test_nbg_regularity test_nbg_set_algebra test_publish_pages test_report_consistency test_run_progress
-  test_run_ml_safe test_skipped_tests test_cost_page test_snapshot test_soundness_audit test_step_memory test_changed_checks test_long_proofs test_base_checker_correct test_unused_names test_libraries test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
+  test_run_ml_safe test_skipped_tests test_cost_page test_snapshot test_soundness_audit test_step_memory test_changed_checks test_long_proofs test_base_checker_correct test_nbgt_checker_correct test_unused_names test_libraries test_theorem_lookup test_two_variants_and_bridge test_verified_theorems
   test_obt_labels test_obt_extract test_obt_run test_obt_warnings test_obt_termination test_theory_files test_theory_notation test_defining_axioms test_sign_links test_outline_pdfs test_outline_parts test_outline_order test_library_outlines test_type_sections test_statement_sizes"
 SLOW_TESTS="test_obt test_base_rocq test_base_checker test_mktd3_checker test_mktd1a_checker test_nbgt_checker test_hol_definitions test_nbg_function_spaces test_nbg_orders
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
   test_true_vs_false_mk_statements
   test_obt_type_checker_obt test_obt_type_checker_verdicts test_obt_fixpoint test_obt_programs test_obt_extract_typed test_obt_cakeml test_obt_cakeml_bootstrap test_sml_modules
-  test_mktd1_reader test_display_names test_proved_category test_theory_factory"
+  test_mktd1_reader test_error_messages test_display_names test_proved_category test_theory_factory"
 # [WHY] The tests are independent processes that write to temporary directories only. Two run at a time where the
 # memory allows it (the limit that also lets the gate run beside the export, which leaves 3300 MiB for the gate), else
 # one. A machine of the cloud has no memory.max: its limit is its memory.

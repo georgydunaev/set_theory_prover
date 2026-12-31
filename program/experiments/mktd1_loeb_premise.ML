@@ -172,7 +172,7 @@ in
         in suppose [] given (fn h => use all (ClosureKit.joinAnd (map (at' h) [steps,kTerm] @ ClosureKit.splitAnd 4 h))) end)))
       val second = named "thm_incompleteness_of_the_list" (generalize (vari "t") (fn t =>
         suppose [] (isCodeTerm (codeAt "FalsityCode" [],t)) (fn h => use (allE thm_second_incompleteness [list,k,t]) (ClosureKit.joinAnd [at' h steps,at' h kTerm,h]))))
-      (* [WHY] InT last: a statement of T does not combine with one of F. It refuses Omnis, Credo, Enc and unchecked assumptions. *)
+      (* [WHY] InT last: a statement of T does not combine with one of F. It refuses Omnis, Credo and Enc. *)
       val all = map ThmWithPrf.InT [closure,inside,steps,loeb,second]
       val () = List.app (fn th => say (Truth.Expression.dStr dStr_init (concl th) ^ "\n#  open hypotheses: " ^ Int.toString (length (gl_of th)))) all
     in say ("done: " ^ seconds start ^ " s, peak " ^ peak ()); all end

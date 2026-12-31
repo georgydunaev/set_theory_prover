@@ -14,6 +14,16 @@ step that breaks a rule it prints `error: ...` and stops.
 
 Not the SML of NBGT and not `nbgt_proof_words.ML`. The tool compares the axioms and theorems as text with those of the pedestal.
 
+## What is proved
+
+`nbgt_checker_correct.obt`, theorem `checker_correct`: for every text `input`, `(main input)` consists of a line for each theorem, and then `end` or
+an error. Each line is a name and `(show p)`, and there is a proof of `p` by the rules of `NBGTPedestal` (`Theorem` in `nbgt_rules.obt`).
+Check: `./obelisk check program/obt/checkers/nbgt_checker_correct.obt`, 3 seconds. `tests/test_nbgt_checker_correct.py` also makes mistakes in the
+checker, one at a time, and sees that the proof then fails. What it does not say is the same as for BASE: `base_checker.obt.dev.md`, "What is proved".
+
+The proof is shorter than that for BASE, because the checker has the rules of the pedestal and no hypotheses. It says that every element of the stack
+and the store that counts as proved has a proof (`Good`), and follows the instructions one after the other.
+
 ## Rules
 
 Those of `NBGTPedestal`, each as it is there: seven axiom schemas of logic, modus ponens, generalisation. A proof has no hypotheses. [WHY] Not natural
@@ -45,9 +55,9 @@ Words as in `base_checker.obt.dev.md`. There is one stack, of terms, formulas an
 
 - The axioms are written with names, as in the pedestal, so that the two can be read side by side. A definition such as `isTight` has parameters like
   `%u`, which no axiom uses as a name.
-- The warnings of `./obelisk compile` are expected: `mktd1a_checker.obt.dev.md`, "Choices".
+- `sameTm` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices".
 
 ## Evidence
 
 All 24 axioms and 8 theorems. The checker and the pedestal agree on random applications of the rules, more than 300 that are accepted and more than 100 that are
-refused (`tests/nbgt_checker_cases.ML`). Nothing is proved about the checker in the theory file yet.
+refused (`tests/nbgt_checker_cases.ML`). A proof: see "What is proved".

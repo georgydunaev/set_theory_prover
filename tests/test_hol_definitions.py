@@ -259,7 +259,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_unary_union",
             "def_unary_intersection",
             "def_big_domain",
-            "def_class_conditional",
             "def_value_at_arg",
             "def_relational_image",
             "def_set_valued_domain",
@@ -276,7 +275,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_binary_intersection",
             "def_is_cardinal",
             "def_dunaev_ordered_pair",
-            "axm_meta_conecessitation",
             "def_class_eq",
             "def_singleton",
             "def_binary_union",
@@ -303,6 +301,9 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
         # The definitions of these two binders are instances of the rule BinderDef, not postulates (#8562).
         self.assertNotIn("KDEF:def_at_most_one_binder", proc.stdout)
         self.assertNotIn("KDEF:def_exists_unique_binder", proc.stdout)
+        # The conditional is defined by the rule IfDef; the statement about Holds is no rule of the pedestal.
+        self.assertNotIn("KDEF:def_class_conditional", proc.stdout)
+        self.assertNotIn("meta_conecessitation", proc.stdout)
         # #8183: the conditionals over types (thm_simple_conditional_*, thm_dependent_conditional_*) are theorems derived from IfDef, not pedestal definitions
         for name in ("thm_simple_conditional_true", "thm_simple_conditional_false",
                      "thm_dependent_conditional_true", "thm_dependent_conditional_false"):

@@ -586,7 +586,7 @@ Every class that is closed under forming trees contains all of WType(F).
 @ thm_w_type_inversion
 Every element of WType(F) is a tree (a, f) with a label a of F and a function f from the branches of a into WType(F).
 
-@ axm_meta_conecessitation
+@ stm_meta_conecessitation
 For every context C and every formula 𝛗: if ‹ℱ, C ⊢ 𝛗› is derivable in ℱ from the empty context, then 𝛗 is derivable in ℱ from C.
 
 @ def_at_most_one_binder
