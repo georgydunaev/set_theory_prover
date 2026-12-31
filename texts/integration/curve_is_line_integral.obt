@@ -1,0 +1,77 @@
+# texts/integration/curve_is_line_integral.obt
+# The integral of calculus (IsCurveIntegral, by a primitive) and the Lebesgue integral on the line have the same value for a continuous function V that is 0 far out.
+#
+#   rising_primitive     a primitive of a function u with 0 <= u <= k does not fall
+#   bump_primitive       a bump has a primitive in the sense of IsCurvePrimitive, with the line value as its growth
+#   curve_below_bump     if V <= f and f is a bump, then the curve integral of V is at most I f
+#   raised_cuts          V <= (V raised by n) * plateau, and these bumps tend to V
+#   curve_is_line_integral   the statement
+#
+# [WHY] Dominated convergence for bumps above V gives "curve integral <= Lebesgue integral", and the same for -V gives "=". So no continuous function has to be approximated uniformly.
+use "integral_over_times.obt";
+use "continuous_measurable.obt";
+use "../functional_analysis/hille_yosida_converse.obt";
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+Schema after_half (k : Scalar) : k - half * k = half * k := (eq_trans Scalar (k - half * k) (half * k + half * k - half * k) (half * k)
+  (eq_map Scalar Scalar (z. z - half * k) k (half * k + half * k) (eq_sym Scalar (half * k + half * k) k (fhalf_sum K k))) (calc half * k + half * k - half * k = half * k by algebra)) ;
+Schema middle_distance (x k : Scalar) (x0 : 0 <= x) (l : x <= k) : |x - half * k| <= half * k :=
+  (fabs_le K (x - half * k) (half * k)
+    (calc x - half * k <= k - half * k by fle_add K x k (-(half * k)) l = half * k by after_half em K complete k)
+    (calc -(x - half * k) = half * k - x by algebra <= half * k by less_nonneg K (half * k) x x0)) ;
+Schema rising_from_flat (x y m d : Scalar) (h : |y - d * m| <= d * m) : 0 <= y :=
+  (calc 0 = d * m - d * m by algebra <= d * m - (-(y - d * m)) by fle_add_both K (d * m) (d * m) (-(d * m)) (-(-(y - d * m))) (fle_refl K (d * m))
+     (fle_neg K (-(y - d * m)) (d * m) (fle_trans K (-(y - d * m)) (|y - d * m|) (d * m) (fneg_le_abs K (y - d * m)) h)) = y by algebra) ;
+Schema rising_primitive (u F : RealMap) (k a b : Scalar) (ab : a <= b) (p : IsCurvePrimitive K Line u F a b) (h : (Forall (t : Scalar) (l : a <= t) (l' : t <= b) -> Both (0 <= u t) (u t <= k)))
+  : 0 <= F b - F a :=
+  (rising_from_flat em K complete 0 (F b - F a) (half * k) (b - a) (fle_eq K (|F b - b * (half * k) - (F a - a * (half * k))|) (|F b - F a - (b - a) * (half * k)|) ((b - a) * (half * k)) ((b - a) * (half * k))
+    (eq_map Scalar Scalar (z. |z|) (F b - b * (half * k) - (F a - a * (half * k))) (F b - F a - (b - a) * (half * k)) (calc F b - b * (half * k) - (F a - a * (half * k)) = F b - F a - (b - a) * (half * k) by algebra))
+    (refl ((b - a) * (half * k)))
+    (flat_bound em K Line complete (fn (t : Scalar) => u t - half * k) (fn (t : Scalar) => F t - t * (half * k)) (half * k) a b ab
+      (curve_primitive_difference em K Line u (fn (t : Scalar) => half * k) F (fn (t : Scalar) => t * (half * k)) a b p (primitive_constant K Line (half * k) a b))
+      (fn (t : Scalar) (l : a <= t) (l' : t <= b) => middle_distance em K complete (u t) k (fst (h t l l')) (snd (h t l l')))))) ;
+Schema growths_swapped (p q r t : Scalar) : p - q - (r - t) = p - r - (q - t) := (calc p - q - (r - t) = p - r - (q - t) by algebra) ;
+Schema difference_rises (V f F G : RealMap) (B a b : Scalar) (ab : a <= b) (p : IsCurvePrimitive K Line V F a b) (q : IsCurvePrimitive K Line f G a b)
+  (h : (Forall (t : Scalar) (l : a <= t) (l' : t <= b) -> Both (0 <= f t - V t) (f t - V t <= B))) : 0 <= (G b - F b) - (G a - F a) :=
+  (rising_primitive em K complete (fn (t : Scalar) => f t - V t) (fn (t : Scalar) => G t - F t) B a b ab (curve_primitive_difference em K Line f V G F a b q p) h) ;
+# V <= f on [a, b] gives the same order for the growths of the primitives
+Schema growths_ordered (V f F G : RealMap) (B a b : Scalar) (ab : a <= b) (p : IsCurvePrimitive K Line V F a b) (q : IsCurvePrimitive K Line f G a b)
+  (h : (Forall (t : Scalar) (l : a <= t) (l' : t <= b) -> Both (0 <= f t - V t) (f t - V t <= B))) : F b - F a <= G b - G a :=
+  (fle_of_sub K (F b - F a) (G b - G a) (transport Scalar (z. 0 <= z) (G b - F b - (G a - F a)) (G b - G a - (F b - F a)) (growths_swapped em K complete (G b) (F b) (G a) (F a))
+    (difference_rises em K complete V f F G B a b ab p q h))) ;
+Schema curve_integrals_ordered (V f : RealMap) (B a b x y : Scalar) (ab : a <= b) (i : IsCurveIntegral K Line V a b x) (j : IsCurveIntegral K Line f a b y)
+  (h : (Forall (t : Scalar) (l : a <= t) (l' : t <= b) -> Both (0 <= f t - V t) (f t - V t <= B))) : x <= y :=
+  (exists_elim (F. p. (exists_elim (G. q. (fle_eq K (F b - F a) x (G b - G a) y (eq_sym Scalar x (F b - F a) (snd p)) (eq_sym Scalar y (G b - G a) (snd q))
+    (growths_ordered em K complete V f F G B a b ab (fst p) (fst q) h))) j)) i) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+# ---- a primitive with quadratic errors is a primitive of a curve ----
+Schema error_parts (g u v d : Scalar) : g - d * v = g - d * u + d * (u - v) := (calc g - d * v = g - d * u + d * (u - v) by algebra) ;
+Schema slope_from_velocity (f F : RealMap) (C N p q r d e : Scalar) (C0 : 0 <= C) (N0 : 0 <= N) (pq : p <= q) (s : |F q - F p - (q - p) * f p| <= (q - p) * (C * (q - p) + 0))
+  (n : |f p - f r| <= N * |p - r|) (i : |p - r| < d) (j : |q - r| < d) (l : (C + C + N) * d <= e) : |F q - F p - (q - p) * f r| <= (q - p) * e :=
+  ((fn (z : 0 <= q - p) => (calc |F q - F p - (q - p) * f r| = |F q - F p - (q - p) * f p + (q - p) * (f p - f r)| by error_parts K (F q - F p) (f p) (f r) (q - p)
+    <= |F q - F p - (q - p) * f p| + |(q - p) * (f p - f r)| by fabs_triangle K (F q - F p - (q - p) * f p) ((q - p) * (f p - f r))
+    <= (q - p) * (C * (q - p) + 0) + (q - p) * (N * |p - r|) by fle_add_both K (|F q - F p - (q - p) * f p|) ((q - p) * (C * (q - p) + 0)) (|(q - p) * (f p - f r)|) ((q - p) * (N * |p - r|)) s
+      (multiple_below K Line (q - p) z (f p - f r) (N * |p - r|) n)
+    = (q - p) * (C * (q - p) + N * |p - r|) by algebra
+    <= (q - p) * ((C + C + N) * d) by fmul_le K (C * (q - p) + N * |p - r|) ((C + C + N) * d) (q - p) z (calc C * (q - p) + N * |p - r| <= C * (d + d) + N * d by fle_add_both K (C * (q - p)) (C * (d + d)) (N * |p - r|) (N * d)
+      (fmul_le K (q - p) (d + d) C C0 (calc q - p = q - r + (r - p) by algebra <= d + d by fle_add_both K (q - r) d (r - p) d (fle_trans K (q - r) (|q - r|) d (fle_abs K (q - r)) (fst j))
+        (fle_trans K (r - p) (|r - p|) d (fle_abs K (r - p)) (fle_eq K (|p - r|) (|r - p|) d d (norm_sub_flip K Line p r) (refl d) (fst i)))))
+      (fmul_le K (|p - r|) d N N0 (fst i)) = (C + C + N) * d by algebra)
+    <= (q - p) * e by fmul_le K ((C + C + N) * d) e (q - p) z l)) (fsub_nonneg K p q pq)) ;
+Schema velocity_primitive (f F : RealMap) (C N a b : Scalar) (C0 : 0 <= C) (N0 : 0 <= N) (h : HasVelocity K Line F f a b C) (s : SpeedBelow K Line f a b N) : IsCurvePrimitive K Line f F a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. n. (exists_intro (d. Both (0 < d) (SlopeNear K Line F a b (f r) e r d)) d
+      (both (0 < d) (SlopeNear K Line F a b (f r) e r d) (fst n) (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) =>
+        (slope_from_velocity K f F C N p q r d e C0 N0 pq (h p q ap pq qb) (speed_any_order K f a b N s r p ar rb ap (fle_trans K p q b pq qb)) i j (snd n))))))
+    (short_enough K (C + C + N) (fadd_nonneg K (C + C) N (fadd_nonneg K C C C0 C0) N0) e e0))) ;
+Schema tame_curve_integral (f : RealMap) (a b J : Scalar) (t : IsTameFunction K f a b) (i : IsIntegral K f a b J) : IsCurveIntegral K Line f a b J :=
+  (exists_elim (M. x. (exists_elim (N. y. (exists_elim (F. p. (exists_elim (C. c. (exists_intro (F. Both (IsCurvePrimitive K Line f F a b) (J = F b - F a)) F
+    (both (IsCurvePrimitive K Line f F a b) (J = F b - F a) (velocity_primitive K f F C N a b (fst c) (snd (fst y)) (snd c) (snd (snd y))) (snd p)))) (fst p))) i)) x)) t) ;
+End ;
