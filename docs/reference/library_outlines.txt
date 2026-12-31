@@ -170,6 +170,9 @@ integration/line_translation | Translations and reflection of the line
 integration/product_integral | Integrals on a product
 integration/bump_product | Lipschitz functions on a product of normed spaces
 integration/power_space | The integral on K^n
+integration/high_tent | High tents with known integrals
+integration/product_tents | Products of bumps, and tents on K^n
+integration/cubes | Cubes in K^m cut into smaller cubes
 integration/order_of_integration | Both orders of integration for simple functions
 integration/line_orders | Both orders for the integral on the line
 integration/fubini_major | Slices of integrable functions
@@ -624,6 +627,7 @@ differential_geometry/projective_frames | Projective spaces: enough charts
 differential_geometry/projective_space | Projective spaces are manifolds
 differential_geometry/complex_projective_space | Real and complex projective spaces
 differential_geometry/sard_on_line | Sard's theorem for functions of one variable
+differential_geometry/sard_small_dimension | Images in a space of larger dimension are null sets
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
