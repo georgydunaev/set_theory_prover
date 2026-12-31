@@ -1,4 +1,4 @@
-# program/mktds/mktds_program_steps.ML, mktds_proof_contexts.ML, mktds_*_programs.ML, mktds_truth_sentences.ML, mktds_bounded_quantifiers.ML, mktds_table_*.ML, mktds_truth_tables.ML, mktds_closed_instances.ML, mktds_numeral_sentences.ML, mktds_quotation_sizes.ML, mktds_proof_notions.ML, mktds_least_proofs.ML, mktds_least_proof_search.ML, mktds_recursive_selector.ML
+# program/mktds/mktds_program_steps.ML, mktds_proof_contexts.ML, mktds_*_programs.ML, mktds_truth_sentences.ML, mktds_bounded_quantifiers.ML, mktds_table_*.ML, mktds_truth_tables.ML, mktds_closed_instances.ML, mktds_numeral_sentences.ML, mktds_true_number_formula.ML, mktds_quotation_sizes.ML, mktds_proof_notions.ML, mktds_least_proofs.ML, mktds_least_proof_search.ML, mktds_recursive_selector.ML
 
 The theorem `selector_is_primitive_recursive`: one program gives for each numeral n of PA the least proof of "n is no proof of ⊥". The programs are those of
 `mktds_tree_programs.ML`. What was known before: `mktds_complete_extensions.ML.dev.md`, "Formulas with a free variable". The idea:
@@ -64,3 +64,10 @@ variable: its theorems hold for all p.
 
 - The quantifiers of `gives_w` and `exists_program` bind k and w. So the variables for numerals have other names here.
 - In `run_for` a symbol gets a program of its own, `program_of_f`, at its first use. These symbols are not shown in the outline (`program/mktds/site/library_rows.ML`).
+
+## True numbers
+
+- `mktds_true_number_formula.ML`: if PA proves "m is a true number" for a numeral m, it is one, and if PA proves the negation, it is none.
+- `[WHY]` "n_ is a true number" (`code_truth`) is a formula about some certificate. Its instances are not decided by one bounded search, so `code_number_is_true` says the same with the least
+  certificate, and PA decides that at each numeral. The functors for the proof predicate make it (`MKTDSJudgementPredicate`), with the number itself in place of the number of a judgement.
+- In a complete extension of PA the second follows from the first (`isSearchedTrueIn`). So a wrong answer of PA would make PA inconsistent.
