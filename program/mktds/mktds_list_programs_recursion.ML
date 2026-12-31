@@ -88,6 +88,7 @@ struct
 
     (* ---- recursion along a list ----
        A result for a list l is a tree w with phi l w. qs: the typed theorems of the fixed inputs, each with |- it is a tree; q: the tree of these inputs.
+       silent: typed variables that only the statement has.
        base: |- some j in programs. for all qs, if premises, j gives for q a result for the empty list.
        step: |- some k in programs. for all qs, codes x2 and z2 of a list l2 and a name y2, and results v2 for l2, k gives for ((q, (z2, x2)), v2) a
        result for (y2, l2); step_program makes it, from the runs of qs and of z2, x2, v2. list_program makes both.
@@ -101,15 +102,15 @@ struct
     fun tuple_tree_of qs = M.tree (trees_of qs) (tuple_of qs)
     val decoded_x = assume (decodes vx2 vl2) val decoded_z = assume (decodes vz2 vy2)
     fun step_premises phi = [concl decoded_x, concl decoded_z, phi vl2 vv2]
-    fun base_program qs premises phi body = program_on (typed_of qs) (trees_of qs) premises (tuple_of qs) (phi zero) body
-    fun step_program qs premises phi body =
-      program_on (typed_of qs @ [hx2, hz2, hy2, hl2, hv2]) (trees_of qs @ [hz2, hx2, hv2]) (premises @ step_premises phi)
+    fun base_program (qs, silent) premises phi body = program_on (typed_of qs @ silent) (trees_of qs) premises (tuple_of qs) (phi zero) body
+    fun step_program (qs, silent) premises phi body =
+      program_on (typed_of qs @ silent @ [hx2, hz2, hy2, hl2, hv2]) (trees_of qs @ [hz2, hx2, hv2]) (premises @ step_premises phi)
         (pair (pair (tuple_of qs) (pair vz2 vx2)) vv2) (phi (pair vy2 vl2)) (fn (hi, rs) => fn done =>
           let val n = length rs - 3 in body (hi, List.take (rs, n), (List.nth (rs, n), List.nth (rs, n + 1), List.nth (rs, n + 2))) done end)
-    fun along_lists qs premises phi base step = members (base, fn (hj, j_law) => members (step, fn (hk, k_law) =>
+    fun along_lists (qs, silent) premises phi base step = members (base, fn (hj, j_law) => members (step, fn (hk, k_law) =>
       let
         val hq = tuple_tree_of qs
-        val typed = typed_of qs
+        val typed = typed_of qs @ silent
         val facts = List.map assume premises
         (* the two programs of the recursion on trees *)
         fun first_run (ht : thm) j_run = let val hi = two (hq, ht) in j_run hi (left hi (input hi) (hq, ht)) end
@@ -164,6 +165,6 @@ struct
         val typed_ = typed @ [hx2, hl2]
         val premises_ = premises @ [concl decoded_x]
       in exInI (V "k") (D.typed_all typed_ (imps premises_ (gives_w (Var (V "k")) (pair q vx2) (phi vl2)))) hp (all_trees typed_ (impIs premises_ th)) end))
-    fun list_program qs premises phi base step = along_lists qs premises phi (base_program qs premises phi base) (step_program qs premises phi step)
+    fun list_program inputs premises phi base step = along_lists inputs premises phi (base_program inputs premises phi base) (step_program inputs premises phi step)
   end
 end;

@@ -139,10 +139,10 @@ struct
         Node (_, _, [Node (_, _, [s, t]), _]) => notE (impE (at_with (List.map (is_set sets) [s, t]) [s, t] MKTDSSetFacts.pair_is_not_empty) (is_set sets s)) e
       | _ => wrong "nonempty"
     fun first_form rel (l, v) = conj (eq l zero) (eq v (#base rel))
-    val (l1, v1) = (V "l1", V "v1")
+    val (l1, v1, y0) = (V "l0", V "v0", V "y0")                (* [WHY] names that no term of a list has *)
     fun before_form (rel : relation) (y, l, v) (l', v') = conjs [set l', set v', eq l (pair y l'), eq v (#more rel (y, v')), in_ rel (l', v')]
     fun before_ rel (y, l, v) = ex l1 (ex v1 (before_form rel (y, l, v) (Var l1, Var v1)))
-    fun next_form rel (l, v) = ex_in y names (before_ rel (vy, l, v))
+    fun next_form rel (l, v) = ex_in y0 names (before_ rel (Var y0, l, v))
     fun origin rel = relation_induction rel (fn lv => disj (first_form rel lv) (next_form rel lv))
           (orI1 (next_form rel (zero, #base rel)) (andI2 (refl zero) (refl (#base rel))))
           (fn (hy, sl, sv, h, _) =>
@@ -150,7 +150,7 @@ struct
                  val th = andIs [sl, sv, refl l', refl v', h]
                  fun inner w = before_form rel (element hy, l', v') (set_name sl, w)
                  val th = exI l1 (ex v1 (before_form rel (element hy, l', v') (Var l1, Var v1))) (set_name sl) (exI v1 (inner (Var v1)) (set_name sv) th)
-             in orI2 (first_form rel (l', v')) (exInI y (before_ rel (vy, l', v')) hy th) end)
+             in orI2 (first_form rel (l', v')) (exInI y0 (before_ rel (Var y0, l', v')) hy th) end)
     (* |- goal, by use for the case (y, l) of the origin of a member: use gets |- isSet l', |- isSet v', |- l = (y, l'), |- v = more(y, v') and |- (l', v')
        in the class; |- y in listed_names is its first argument *)
     fun with_origin rel (sl, sv) h on_empty on_next =

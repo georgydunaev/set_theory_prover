@@ -43,7 +43,7 @@ struct
     fun longer_run hi (runs : name_runs) rt = run_by_definition hi [#name runs, #quoted runs, rt] (unfold [] (MKTDSVariableLists.longer_list (result_of (#name runs)) (result_of rt)))
     val term_is_given =
       let fun phi l w = S.is_term_of (l, w)
-      in with_quotations (fn quotations => members (list_program [] [] phi
+      in with_quotations (fn quotations => members (list_program ([], []) [] phi
            (fn (hi, _) => fn done => done (constant hi (M.tree [] A.pa_zero), member_base term_relation))
            (fn (hi, _, (rz, _, rv)) => fn done => quotations hi (rz, name_tree hy2, decoded_z) (fn runs =>
                 done (longer_run hi runs rv, member_more term_relation hy2 (set_of hl2, set_of hv2) (assume (phi vl2 vv2))))),
@@ -64,7 +64,7 @@ struct
       let
         fun phi l w = S.knows vs (l, w)
         val rel = known_relation (set_of hs)
-      in with_quotations (fn quotations => members (list_program [(hs, ts)] [] phi
+      in with_quotations (fn quotations => members (list_program ([(hs, ts)], []) [] phi
            (fn (hi, _) => fn done => done (constant hi (M.tree [] (#base rel)), member_base rel))
            (fn (hi, rqs, (rz, _, rv)) => fn done => quotations hi (rz, name_tree hy2, decoded_z) (fn runs =>
                 done (known_values_run hi runs (hd rqs) rv, member_more rel hy2 (set_of hl2, set_of hv2) (assume (phi vl2 vv2))))),
