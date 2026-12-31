@@ -102,7 +102,8 @@ Schema line_decay_moves (p q : Scalar) (l : -N <= p) (pq : p <= q) : |E q - E p|
 Schema minus_values_near (p q : Scalar) (l : -N <= p) (m : -N <= q) : | -E p - (-E q)| <= c * |p - q| :=
   (or_elim (p <= q) (q <= p) (| -E p - (-E q)| <= c * |p - q|)
     (k. (calc | -E p - (-E q)| = |E q - E p| by algebra <= c * (q - p) by line_decay_moves K d i N N0 p q l k = c * (-(p - q)) by algebra <= c * |p - q| by fmul_le c0 fneg_le_abs))
-    (k. (calc | -E p - (-E q)| = | -(E p - E q)| by algebra = |E p - E q| by fabs_neg K (E p - E q) <= c * (p - q) by line_decay_moves K d i N N0 q p m k <= c * |p - q| by fmul_le c0 fle_abs))
+    (k. fle_trans (fle_of_eq (eq_trans (calc | -E p - (-E q)| = | -(E p - E q)| by algebra) (fabs_neg K (E p - E q))))
+      (calc |E p - E q| <= c * (p - q) by line_decay_moves K d i N N0 q p m k <= c * |p - q| by fmul_le c0 fle_abs))
     (fle_total K p q)) ;
 Schema line_decay_primitive_from (a b : Scalar) (l : -N <= a) : IsCurvePrimitive K Line (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) a b :=
   (slope_from_errors_on K (fn (t : Scalar) => E t) (fn (t : Scalar) => -E t) c a b c0
