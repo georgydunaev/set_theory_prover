@@ -172,6 +172,7 @@ ROLES = {
     "mktds/mktds_arithmetic_extensions.ML": ("library", "MKTDS PA with one more axiom proves its consistency scheme, and not its consistency"),
     "mktds/mktds_proof_number_pairs.ML": ("library", "MKTDS PA decides its proof predicate at each pair of numerals"),
     "mktds/mktds_true_provability.ML": ("library", "MKTDS if 'a is provable' is true in the standard model, PA proves a"),
+    "mktds/mktds_inconsistency_scheme.ML": ("library", "MKTDS PA proves each instance of 'n is no proof that falsity is provable', and not the scheme"),
     "mktds/mktds_iterated_consistency.ML": ("library", "MKTDS the iterated consistency statements of PA are true"),
     "mktds/mktds_consistency_tower.ML": ("library", "MKTDS the union of PA, PA + Con(PA), ... is consistent"),
     "mktds/mktds_quoted_language.ML": ("library", "MKTDS the code of a formula of MKTDS, with a symbol for each symbol"),

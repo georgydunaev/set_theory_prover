@@ -1101,6 +1101,8 @@ mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability
 If the formula 'a is provable' is true in the standard model, PA proves a. A true equation or proof predicate at numerals is provable, since PA decides it.
+mktds/mktds_inconsistency_scheme | A scheme that has only its instances in PA
+Proposition 3 (i) of the paper, without hypotheses: for each number n, PA proves "n is no proof that falsity is provable". It does not prove that each of these formulas is provable.
 mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
