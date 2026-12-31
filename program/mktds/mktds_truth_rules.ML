@@ -74,7 +74,8 @@ struct
     val second_part = rule [vg, va, vb] [oimp vg (and_ (va, vb))] (oimp vg vb) (under_g (and_second (va, vb) (from_g 1)))
     val (first_assumption, second_assumption) =
       let val gh = and_ (vg, vh)
-      in (rule [vg, vh] [] (oimp gh vg) (Lam (gh, and_first (vg, vh) (Assumed gh))), rule [vg, vh] [] (oimp gh vh) (Lam (gh, and_second (vg, vh) (Assumed gh)))) end
+      in (rule [vg, vh] [] (oimp gh vg) (Lam (gh, and_first (vg, vh) (Assumed gh))), rule [vg, vh] [] (oimp gh vh)
+          (Lam (gh, and_second (vg, vh) (Assumed gh)))) end
 
     (* ---- equivalences ----
        [WHY] A long rule is made of short ones: the time for one derivation grows with the square of its length. by_rules hs premises c ths body: body gets
@@ -90,12 +91,14 @@ struct
     fun both_ways (a, b) = and_ (oimp a b, oimp b a)
     fun given (a, b) = oimp vg (iff_ (a, b))
     val (gxyz, gqxy) = (typed [vg, vx, vy, vz], typed [vg, vq, vx, vy])
-    val syllogism = rule [vg, va, vb, vc] [oimp vg (oimp va vb), oimp vg (oimp vb vc)] (oimp vg (oimp va vc)) (under_g (Lam (va, App (from_g 2, App (from_g 1, Assumed va)))))
+    val syllogism = rule [vg, va, vb, vc] [oimp vg (oimp va vb), oimp vg (oimp vb vc)] (oimp vg (oimp va vc))
+        (under_g (Lam (va, App (from_g 2, App (from_g 1, Assumed va)))))
     val two_ways = [first_part, second_part, joined]
     val iff_turned = by_rules (typed [vg, vx, vy]) [given (vx, vy)] (given (vy, vx)) two_ways
           (fn (apply, [left, right, join], [u1], done) =>
              let val (p, q) = (oimp vx vy, oimp vy vx) val u1 = as_ (oimp vg (both_ways (vx, vy))) u1
-             in apply left [vg, p, q] [u1] (fn s => apply right [vg, p, q] [u1] (fn t => apply join [vg, q, p] [t, s] (done o as_ (given (vy, vx))))) end | _ => bad ())
+             in apply left [vg, p, q] [u1] (fn s => apply right [vg, p, q] [u1] (fn t => apply join [vg, q, p] [t, s] (done o as_
+                 (given (vy, vx))))) end | _ => bad ())
     val iff_turned_alone = rule [vx, vy] [iff_ (vx, vy)] (iff_ (vy, vx)) (turned (vx, vy) (Premise 1))
     (* use gets the made proofs of g --> (a --> b) and g --> (b --> a), from u: g --> (a <-> b) *)
     fun halves apply (left, right) (a, b) u use =
@@ -110,11 +113,13 @@ struct
     val iff_chained = rule [vx, vy, vz] [iff_ (vx, vy), iff_ (vy, vz)] (iff_ (vx, vz)) (iff_after (vx, vy, vz) (Premise 1) (Premise 2))
     val iff_right = by_rules gxyz [given (vx, vy), iff_ (vy, vz)] (given (vx, vz)) [weakened, iff_joined] (fn (apply, [weak, join], [u1, u2], done) =>
           apply weak [vg, iff_ (vy, vz)] [u2] (fn p => apply join [vg, vx, vy, vz] [u1, p] done) | _ => bad ())
-    val iff_right_turned = by_rules gxyz [given (vx, vy), iff_ (vz, vy)] (given (vx, vz)) [iff_turned_alone, iff_right] (fn (apply, [turn, right], [u1, u2], done) =>
+    val iff_right_turned = by_rules gxyz [given (vx, vy), iff_ (vz, vy)] (given (vx, vz)) [iff_turned_alone, iff_right]
+        (fn (apply, [turn, right], [u1, u2], done) =>
           apply turn [vz, vy] [u2] (fn p => apply right [vg, vx, vy, vz] [u1, p] done) | _ => bad ())
     val iff_left = by_rules gqxy [given (vx, vy), iff_ (vq, vx)] (given (vq, vy)) [weakened, iff_joined] (fn (apply, [weak, join], [u1, u2], done) =>
           apply weak [vg, iff_ (vq, vx)] [u2] (fn p => apply join [vg, vq, vx, vy] [p, u1] done) | _ => bad ())
-    val iff_left_turned = by_rules gqxy [given (vx, vy), iff_ (vx, vq)] (given (vq, vy)) [iff_turned_alone, iff_left] (fn (apply, [turn, left], [u1, u2], done) =>
+    val iff_left_turned = by_rules gqxy [given (vx, vy), iff_ (vx, vq)] (given (vq, vy)) [iff_turned_alone, iff_left]
+        (fn (apply, [turn, left], [u1, u2], done) =>
           apply turn [vx, vq] [u2] (fn p => apply left [vg, vq, vx, vy] [u1, p] done) | _ => bad ())
 
     (* ---- the values of an implication ----
@@ -125,17 +130,20 @@ struct
           val return = rule xs [oimp vg (oimp b1 a1), oimp vg (oimp b2 a2)] (oimp vg (oimp q p)) (under_g back)
       in by_rules (typed xs) [given one, given two] (given (p, q)) (go :: return :: two_ways) (fn (apply, [go, return, left, right, join], [u1, u2], done) =>
            halves apply (left, right) one u1 (fn (s1, t1) => halves apply (left, right) two u2 (fn (s2, t2) =>
-             apply go xs [s1, s2] (fn s => apply return xs [t1, t2] (fn t => apply join [vg, oimp p q, oimp q p] [s, t] (done o as_ (given (p, q))))))) | _ => bad ()) end
+             apply go xs [s1, s2] (fn s => apply return xs [t1, t2] (fn t => apply join [vg, oimp p q, oimp q p] [s, t]
+                 (done o as_ (given (p, q))))))) | _ => bad ()) end
     val implies = oimp va vb
     val either = or_ (vp0, vq1)          (* p0 or q1 is a --> b, if p0 is "not a" and q1 is b *)
     val value_one = replaced [vg, vp0, va, vq1, vb] (vp0, oneg va) (vq1, vb) (either, implies)
           (Lam (either, Lam (va, App (from_g 2, App (Assumed either, Lam (vp0, App (App (from_g 1, Assumed vp0), Assumed va)))))))
-          (Lam (implies, Lam (oneg vp0, App (from_g 2, App (Assumed implies, App (Classical va, Lam (oneg va, App (Assumed (oneg vp0), App (from_g 1, Assumed (oneg va))))))))))
+          (Lam (implies, Lam (oneg vp0, App (from_g 2, App (Assumed implies, App (Classical va, Lam (oneg va, App
+              (Assumed (oneg vp0), App (from_g 1, Assumed (oneg va))))))))))
     val both = and_ (vp1, vq0)           (* p1 and q0 is not (a --> b), if p1 is a and q0 is "not b" *)
     val value_zero =
       let val no = oimp vp1 (oneg vq0)
       in replaced [vg, vp1, va, vq0, vb] (vp1, va) (vq0, oneg vb) (both, oneg implies)
-          (Lam (both, Lam (implies, App (Assumed both, Lam (vp1, Lam (vq0, App (App (from_g 2, Assumed vq0), App (Assumed implies, App (from_g 1, Assumed vp1)))))))))
+          (Lam (both, Lam (implies, App (Assumed both, Lam (vp1, Lam (vq0, App (App (from_g 2, Assumed vq0), App (Assumed implies, App
+              (from_g 1, Assumed vp1)))))))))
           (Lam (oneg implies, Lam (no, App (Assumed (oneg implies), Lam (va, App (Classical vb, Lam (oneg vb,
              App (App (Assumed no, App (from_g 1, Assumed va)), App (from_g 2, Assumed (oneg vb)))))))))) end
     fun iffs (x1, y1) (x0, y0) = and_ (iff_ (x1, y1), iff_ (x0, y0))
@@ -160,9 +168,11 @@ struct
     val hs_yz = List.map (fn x => assume (mem x A.names)) [vy, vz]
     val into_all = composed [] (hd hs_yz :: typed [vg, vf, vc]) [] [oimp vg (A.forall vy vf), oimp vf vc] (oimp vg (A.forall vy vc)) (fn {made, general, ...} =>
           fn us => fn done => general (hd hs_yz) (List.last us) (fn p =>
-            made [hd us, p] (under_g (App (App (distribution (hd hs_yz) (M.name_tree (hd hs_yz) :: typed [vf, vc]) (vf, vc), Premise 2), from_g 1))) (oimp vg (A.forall vy vc)) done))
+            made [hd us, p] (under_g (App (App (distribution (hd hs_yz) (M.name_tree (hd hs_yz) :: typed [vf, vc]) (vf, vc), Premise 2), from_g 1)))
+                (oimp vg (A.forall vy vc)) done))
     val itself = rule [vg] [] (oimp vg vg) (under_g (Assumed vg))
-    (* mapped xs (a, b) (p, q) forth back: from g --> (a <-> b) a proof of g --> (p <-> q). forth proves p --> q and back q --> p, from g, g --> (a --> b) and g --> (b --> a) *)
+    (* mapped xs (a, b) (p, q) forth back: from g --> (a <-> b) a proof of g --> (p <-> q). forth proves p --> q and back q --> p, from g, g --> (a -->
+       b) and g --> (b --> a) *)
     fun mapped xs one (p, q) forth back =
       let val (a, b) = one
           val premises = [oimp vg (oimp a b), oimp vg (oimp b a)]
@@ -171,12 +181,14 @@ struct
            halves apply (left, right) one u1 (fn (s, t) => apply go xs [s, t] (fn p1 => apply return xs [s, t] (fn p2 =>
              apply join [vg, oimp p q, oimp q p] [p1, p2] (done o as_ (given (p, q)))))) | _ => bad ()) end
     val iff_negated = mapped [vg, vx, vy] (vx, vy) (oneg vx, oneg vy)
-          (Lam (oneg vx, Lam (vy, App (Assumed (oneg vx), App (from_g 2, Assumed vy))))) (Lam (oneg vy, Lam (vx, App (Assumed (oneg vy), App (from_g 1, Assumed vx)))))
+          (Lam (oneg vx, Lam (vy, App (Assumed (oneg vx), App (from_g 2, Assumed vy))))) (Lam (oneg vy, Lam
+              (vx, App (Assumed (oneg vy), App (from_g 1, Assumed vx)))))
     val negation_moved = mapped [vg, vx, vy] (vx, oneg vy) (oneg vx, vy)
           (Lam (oneg vx, App (Classical vy, Lam (oneg vy, App (Assumed (oneg vx), App (from_g 2, Assumed (oneg vy)))))))
           (Lam (vy, Lam (vx, App (App (from_g 1, Assumed vx), Assumed vy))))
     val guarded = mapped [vg, vi, vx, vy] (vx, vy) (oimp vi vx, oimp vi vy)
-          (Lam (oimp vi vx, Lam (vi, App (from_g 1, App (Assumed (oimp vi vx), Assumed vi))))) (Lam (oimp vi vy, Lam (vi, App (from_g 2, App (Assumed (oimp vi vy), Assumed vi)))))
+          (Lam (oimp vi vx, Lam (vi, App (from_g 1, App (Assumed (oimp vi vx), Assumed vi)))))
+              (Lam (oimp vi vy, Lam (vi, App (from_g 2, App (Assumed (oimp vi vy), Assumed vi)))))
     (* from g --> for all y, for all z, d and d --> (p <-> q) a proof of g --> ((for all y, for all z, p) <-> for all y, for all z, q) *)
     val (vd', vp, vq') = (Var (V "d"), Var (V "p"), vq)
     fun all_z c = A.forall vz c
@@ -194,10 +206,12 @@ struct
            (oimp vg (decided_ (vr1, vr0, b)))
            [itself, first_part, second_part, guarded, negation_moved, under_two, chained, iff_joined, iff_negated, joined]
            (fn (apply, [same, left, right, guard, moved, under, chain, join_iff, negate, join], [u1, u2, u3, u4], done) =>
-             apply same [d] [] (fn p => apply left [d, iff_ (vq1, va), iff_ (vq0, oneg va)] [p] (fn s1 => apply right [d, iff_ (vq1, va), iff_ (vq0, oneg va)] [p] (fn s0 =>
+             apply same [d] [] (fn p => apply left [d, iff_ (vq1, va), iff_ (vq0, oneg va)] [p]
+                 (fn s1 => apply right [d, iff_ (vq1, va), iff_ (vq0, oneg va)] [p] (fn s0 =>
              apply moved [d, vq0, va] [s0] (fn s0 =>
              apply guard [d, vi, vq1, va] [s1] (fn s1 => apply guard [d, vi, oneg vq0, va] [s0] (fn s0 =>
-             apply under [vy, vz, vg, d, oimp vi vq1, oimp vi va] [u1, s1] (fn e1 => apply under [vy, vz, vg, d, oimp vi (oneg vq0), oimp vi va] [u1, s0] (fn e0 =>
+             apply under [vy, vz, vg, d, oimp vi vq1, oimp vi va] [u1, s1] (fn e1 => apply under [vy, vz, vg, d, oimp vi (oneg vq0), oimp vi va] [u1, s0]
+                 (fn e0 =>
              apply negate [vg, x0, b] [e0] (fn e0 =>
              apply chain [vg, vh, iff_ (vr1, x1)] [u2, u3] (fn r1 => apply chain [vg, vh, iff_ (vr0, oneg x0)] [u2, u4] (fn r0 =>
              apply join_iff [vg, vr1, x1, b] [r1, e1] (fn r1 => apply join_iff [vg, vr0, oneg x0, oneg b] [r0, e0] (fn r0 =>
