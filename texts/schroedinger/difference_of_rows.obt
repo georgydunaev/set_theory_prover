@@ -6,7 +6,7 @@
 # For the first derivatives in x of the kernel of a Schroedinger operator, chapter 3 of the author's thesis (#19), where B = |h| b for two points at the distance |h|.
 #
 #   potential_in_order   |<W u, v>| <= B M <n, v> from the first two premises, for one u and n
-#   difference_step      the statement
+#   rows_difference_step   the statement
 use "pair_difference.obt" ;
 use "cone_potential.obt" ;
 use "gauss_average_slope.obt" ;
@@ -69,7 +69,7 @@ Schema slope_between (r : Scalar) (r0 : 0 < r) (l : r * r <= half * t) (s : Scal
 Schema quarter_below (r : Scalar) (r0 : 0 < r) : half * r * (half * r) <= r * r := (fle_of_square_factors K r (fst r0)) ;
 Schema step_collected (r C : Scalar) (r0 : 0 < r) : r * r * (B * (two * inv r) * C) = r * (two * B * C) :=
   (eq_trans (calc r * r * (B * (two * inv r) * C) = r * (inv r * r) * (two * B * C) by algebra) (eq_trans (eq_map (z. r * z * (two * B * C)) (finv_left K r (fpos_ne_zero K r r0))) (calc r * 1 * (two * B * C) = r * (two * B * C) by algebra))) ;
-Schema difference_step (r : Scalar) (r0 : 0 < r) (l : r * r <= half * t) :
+Schema rows_difference_step (r : Scalar) (r0 : 0 < r) (l : r * r <= half * t) :
     |g (u (half * r * (half * r))) (v (t - half * r * (half * r))) - g (u (r * r)) (v (t - r * r))| <= r * (two * B * (M * G)) :=
   (fle_trans (fle_of_eq (abs_swap_change K (g (u (half * r * (half * r))) (v (t - half * r * (half * r)))) (g (u (r * r)) (v (t - r * r)))))
     (fle_trans (growth_between em K complete E (x. y. g x y) ig S S' W lS lS' gS gS' cS cS' M d i M0 bS bS' sy' c t c0 t0 near slope u v ou ov (half * r * (half * r)) (r * r) (B * (two * inv r) * (M * G)) (fmul_pos K (half * r) (half * r) (fmul_pos K half r (fhalf_pos K) r0) (fmul_pos K half r (fhalf_pos K) r0)) (quarter_below em K complete E (x. y. g x y) ig S S' W lS lS' gS gS' cS cS' M d i M0 bS bS' sy' c t c0 t0 near slope u v ou ov D kv sW bW n B G B0 G0 ord small r r0) (fle_lt_trans l (half_strictly_below K t t0))
