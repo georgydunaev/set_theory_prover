@@ -239,6 +239,11 @@ integration/l2_unbounded_multiplier | Multiplication by an unbounded function on
 integration/l2_multiplier_bound | Multiplication by a function that is bounded below
 integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
 integration/power_multiplier | Multiplication operators on L^2(K^n)
+integration/complex_multiplier | Multiplication by a complex function
+integration/l2_complex_multiplier | Multiplication by a complex function as an unbounded operator on L^2
+integration/l2_complex_spectrum | The spectrum of the multiplication by a complex function
+integration/l2_complex_bound | When the multiplication by a complex function is bounded or self-adjoint
+integration/power_complex_multiplier | Multiplication by a complex function on L^2(K^n)
 integration/null_slices | A closed set with null slices is a null set
 # Approximation by smooth functions
 integration/bump_shift | Small shifts of a bump
