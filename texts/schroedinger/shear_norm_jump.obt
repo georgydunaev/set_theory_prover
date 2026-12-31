@@ -91,7 +91,7 @@ Schema shear_gap_carried (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (f
 # Example: P(t) f is close to f for a wide bell f, so N >= e^t - e^(-t).
 Schema shear_norm_jump (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (D9 : Scalar) (D0 : 0 < D9) (o : (Forall (e : Scalar) (e0 : 0 < e) (e1 : e < D9) (v : (el G)) -> gapOf (spot e 0) (spot 0 0) t v <= N * n v)) (f : (el G)) : (inv (dm t) - dm t) * n ((P t) f) <= N * n f :=
   (transport Scalar (z. z <= N * n f) (gapOf (spot 0 half) (spot 0 0) t f) ((inv (dm t) - dm t) * n ((P t) f)) (shear_distance em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur t (fst t0) f)
-    (shear_gap_carried em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0 N N0 (shear_far em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t N D9 D0 o) f)) ;
+    (shear_gap_carried em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0 N N0 (fn (d1 : Scalar) (d0 : 0 < d1) => (shear_far em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t N D9 D0 o d1 d0)) f)) ;
 End ;
 End ;
 End ;
