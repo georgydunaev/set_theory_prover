@@ -43,16 +43,16 @@ Schema side_growth (u h B N : Scalar) : u * bend (h * B + h * h * N) + u * bend 
 Schema top_two_gaps (v w u : Scalar) : (v - u) + (w - u) = v + w - (u + u) := (calc (v - u) + (w - u) = v + w - (u + u) by algebra) ;
 Schema square_step_below (h : Scalar) (h0 : 0 <= h) (l : h <= 1) : h * h <= h := (fle_eq K (h * h) (h * h) (h * 1) h (refl (h * h)) (ring_one_right (ring K) h) (fmul_le K h 1 h h0 l)) ;
 Schema multiple_kept_below (x y c : Scalar) (c0 : 0 <= c) (l : x <= y) : x * c <= y * c := (fle_eq K (c * x) (x * c) (c * y) (y * c) (factors_swapped K c x) (factors_swapped K c y) (fmul_le K x y c c0 l)) ;
-Schema four_below (s y : Scalar) (l : s <= y) : four s <= four y := (fle_add_both K (s + s) (y + y) (s + s) (y + y) (fle_add_both K s y s y l l) (fle_add_both K s y s y l l)) ;
+Schema four_times_below (s y : Scalar) (l : s <= y) : four s <= four y := (fle_add_both K (s + s) (y + y) (s + s) (y + y) (fle_add_both K s y s y l l) (fle_add_both K s y s y l l)) ;
 Schema top_four_nonneg (b : Scalar) (b0 : 0 <= b) : 0 <= four b := (fadd_nonneg K (b + b) (b + b) (fadd_nonneg K b b b0 b0) (fadd_nonneg K b b b0 b0)) ;
 Schema four_nonpositive (s : Scalar) (l : s <= 0) : s + s + s + s <= 1 :=
-  (fle_trans K (s + s + s + s) 0 1 (fle_eq K (four s) (s + s + s + s) (four 0) 0 (calc four s = s + s + s + s by algebra) (calc four 0 = 0 by algebra) (four_below K s 0 l)) (fst (fzero_lt_one K))) ;
+  (fle_trans K (s + s + s + s) 0 1 (fle_eq K (four s) (s + s + s + s) (four 0) 0 (calc four s = s + s + s + s by algebra) (calc four 0 = 0 by algebra) (four_times_below K s 0 l)) (fst (fzero_lt_one K))) ;
 Schema four_regroup (s : Scalar) : four s = s + s + s + s := (calc four s = s + s + s + s by algebra) ;
 Schema four_multiple (h m N : Scalar) : four (h * m + h * N) = h * four (m + N) := (calc four (h * m + h * N) = h * four (m + N) by algebra) ;
 Schema four_small (h m N s : Scalar) (h0 : 0 <= h) (h1 : h <= 1) (N0 : 0 <= N) (l : s <= h * m + h * h * N) (k : h * four (m + N) <= 1) : s + s + s + s <= 1 :=
   (fle_trans K (s + s + s + s) (h * four (m + N)) 1
     (fle_eq K (four s) (s + s + s + s) (four (h * m + h * N)) (h * four (m + N)) (four_regroup K s) (four_multiple K h m N)
-      (four_below K s (h * m + h * N) (fle_trans K s (h * m + h * h * N) (h * m + h * N) l (fle_add_both K (h * m) (h * m) (h * h * N) (h * N) (fle_refl K (h * m)) (multiple_kept_below K (h * h) h N N0 (square_step_below K h h0 h1)))))) k) ;
+      (four_times_below K s (h * m + h * N) (fle_trans K s (h * m + h * h * N) (h * m + h * N) l (fle_add_both K (h * m) (h * m) (h * h * N) (h * N) (fle_refl K (h * m)) (multiple_kept_below K (h * h) h N N0 (square_step_below K h h0 h1)))))) k) ;
 Schema step_sizes (h B N : Scalar) (h0 : 0 <= h) : Both (h * B + h * h * N <= h * |B| + h * h * N) (-(h * B) + h * h * N <= h * |B| + h * h * N) :=
   (both (h * B + h * h * N <= h * |B| + h * h * N) (-(h * B) + h * h * N <= h * |B| + h * h * N)
     (fle_add_both K (h * B) (h * |B|) (h * h * N) (h * h * N) (fmul_le K B (|B|) h h0 (fle_abs K B)) (fle_refl K (h * h * N)))

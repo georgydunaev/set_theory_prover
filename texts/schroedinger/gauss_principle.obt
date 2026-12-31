@@ -58,7 +58,7 @@ Schema eight_nonneg (y : Scalar) (y0 : 0 <= y) : 0 <= eight y := (fadd_nonneg K 
 Schema numbers_first (A t S : Scalar) (S0 : 0 <= S) (l : t <= A) : t * S + t * S < A * S + A * S + 1 :=
   (fle_lt_trans K (t * S + t * S) (A * S + A * S) (A * S + A * S + 1) (fle_add_both K (t * S) (A * S) (t * S) (A * S) (multiple_kept_below K t A S S0 l) (multiple_kept_below K t A S S0 l))
     (flt_eq K (A * S + A * S + 0) (A * S + A * S) (A * S + A * S + 1) (A * S + A * S + 1) (calc A * S + A * S + 0 = A * S + A * S by algebra) (refl (A * S + A * S + 1)) (flt_add_left K 0 1 (A * S + A * S) (fzero_lt_one K)))) ;
-Schema numbers_second (A t : Scalar) (t0 : 0 <= t) (l : t <= A) : eight (four (t * t)) <= eight (four (A * A)) := (eight_below K (four (t * t)) (four (A * A)) (four_below K (t * t) (A * A) (fsquare_le K t A t0 l))) ;
+Schema numbers_second (A t : Scalar) (t0 : 0 <= t) (l : t <= A) : eight (four (t * t)) <= eight (four (A * A)) := (eight_below K (four (t * t)) (four (A * A)) (four_times_below K (t * t) (A * A) (fsquare_le K t A t0 l))) ;
 Schema numbers_third (u k z T : Scalar) (k0 : 0 <= k) (l : T <= z) (s : z * k <= u) : u + k * T <= u + u := (fle_add_both K u u (k * T) u (fle_refl K u) (fle_trans K (k * T) (z * k) u (fle_eq K (k * T) (k * T) (k * z) (z * k) (refl (k * T)) (factor_order K k z) (fmul_le K T z k k0 l)) s)) ;
 End ;
 
