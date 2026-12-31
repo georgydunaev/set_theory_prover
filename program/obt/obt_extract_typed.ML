@@ -17,7 +17,7 @@ struct
 
   (* [WHY] What has no typed form is written as a mark with the reason, and `written` looks for the first one. No other part of
      a program holds this character: names are mangled and strings escaped. So no function here needs a second result. *)
-  val mark = #"\001"
+  val mark = Char.chr 1
   fun marked s = Char.contains s mark
   fun refused (self, why) = str mark ^ self ^ ": " ^ why ^ str mark
 
