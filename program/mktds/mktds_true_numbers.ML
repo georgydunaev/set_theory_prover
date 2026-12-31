@@ -88,8 +88,7 @@ struct
             val less = moved_less hs e (andE1 th)
             val mem_ = moved_member hs (va, vb) e (andE2 th)
             val here = impE (iffE1 (impE (allInE (open_def_with [u] h') hk) less)) mem_
-          in out_numbers here (fn (hj, h) => exI j (conj (mem vj truths) (is_number vp vj)) (A.element hj) (andI2 hj
-               (C.with_value h (fn (hl, k1, e1) => C.number_by (#1 (C.number_parts h), hp, hl, k1, L.chain (number_closed hl :: hs) [e, e1]))))) end)
+          in out_numbers here (fn (hj, h) => exI j (conj (mem vj truths) (is_number vp vj)) (A.element hj) (andI2 hj (C.moved_number hp e h))) end)
       in allIs [p, n, a, b] (impIs (List.map concl ([hp, h, h'] @ closed_abn)) th) end
     (* the number of a true judgement that is below another one is checked *)
     val true_is_checked =
@@ -112,6 +111,15 @@ struct
             val back = L.symmetric hs e
           in close_def_with [] (G.checked vp vn va vb) (andI2 (moved_less hs back less) (moved_member hs (va, vb) back here)) end))
       in allIs [p, j, n, t, a, b] (impIs (List.map concl ([hj, h, hn, h0, hb, h'] @ List.take (closed_abn, 2))) th) end
+    (* equal numbers of pairs have equal parts. [WHY] a law with variables: for pairs of pairs the ring procedure takes minutes *)
+    val pairs_equal =
+      let
+        val hs = List.map (fn v => assume (mem v closed_terms)) [va, vb, vc, vd]
+        val (u1, u2) = (M.number_pair va vb, M.number_pair vc vd)
+        val two = succ (succ A.pa_zero)
+        val e = assume (is (M.code_pair va vb) (M.code_pair vc vd))
+        val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) (M.code_pair va vb), e, L.calculate hs (M.code_pair vc vd) (plus two u2)]]
+      in L.law [a, b, c, d] [concl e] (L.law_at M.number_pair_injective hs [va, vb, vc, vd] [inside]) end
     (* a tree with the number of a pair is a pair of trees with the numbers c and d *)
     fun parts_form (c, d) u = ex_in a trees (ex_in b trees (conjs [eq u (pair va vb), is_number c va, is_number d vb]))
     val number_of_pair_has_parts =
@@ -140,10 +148,7 @@ struct
                   val hs = number_closed (#1 n1) :: number_closed (#1 n2) :: number_closed (#1 r) :: hs
                   val same = O.same_number (hm, move (fn w => has w m) eq_ km, #3 r) r
                   val e3 = L.chain hs [move (fn w => is pair_ w) same e', L.symmetric hs e2]
-                  val two = succ (succ p0)
-                  val (u1, u2) = (M.number_pair vc vd, M.number_pair x y)
-                  val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) pair_, e3, L.calculate hs (M.code_pair x y) (plus two u2)]]
-                  val both = L.law_at M.number_pair_injective hs [vc, vd, x, y] [inside]
+                  val both = L.law_at pairs_equal hs [vc, vd, x, y] [e3]
                   val (s, t) = (A.element h1, A.element h2)
                 in exInI a (ex_in b trees (conjs [eq vj (pair va vb), is_number vc va, is_number vd vb])) h1
                      (exInI b (conjs [eq vj (pair s vb), is_number vc s, is_number vd vb]) h2 (andIs [eq_,
@@ -154,6 +159,19 @@ struct
     fun with_parts_of (cc, cd) h use =
       members (impEs (at_with [] [#2 (ends h), A.element cc, A.element cd] number_of_pair_has_parts) [cc, cd, h], fn (ha, th) =>
         members (th, fn (hb, th) => let val [e, n1, n2] = parts 3 th in use (ha, hb, e, n1, n2) end))
+    (* The tree t that a term c is the number of, read off c: use gets |- t = u, where u is built as c is, from the trees in known: theorems
+       |- isNumberOf(c', t'). A part c' that is no pair and has no tree in known gets a new one. h: |- isNumberOf(c, t); hs: closed terms *)
+    fun read_tree hs known h use =
+      let
+        val (c, t) = ends h
+        fun right_of_eq e = case concl e of Node (_, _, [_, u]) => u | _ => raise MKTDS "read_tree"
+      in case List.find (fn k => #1 (ends k) = c) known of
+          SOME k => use (known, impEs (at_with [] [c, c, t, #2 (ends k)] equal_trees) [h, k, L.reflexive [#2 (C.number_parts k)] c])
+        | NONE => (case c of
+            Node ("pa_pair", _, [p, q]) => with_parts_of (F.closed_of hs p, F.closed_of hs q) h (fn (_, _, e, h1, h2) =>
+              read_tree hs known h1 (fn (known, e1) => read_tree hs known h2 (fn (known, e2) =>
+                use (known, move (fn w => eq t (pair (right_of_eq e1) w)) e2 (move (fn w => eq t (pair w (#2 (ends h2)))) e1 e)))))
+          | _ => use (h :: known, refl t)) end
     (* the number of "x is a tree": x has a number *)
     val tree_numbers_known =
       let
@@ -202,9 +220,7 @@ struct
                     let
                       val th = rule_is_sound r xs (ts, hs)
                       val own = number (A.element th)
-                      val cc = #2 (C.number_parts own)
-                    in into_numbers hn th (C.with_value own (fn (hk, k1, e1) =>
-                         C.number_by (#1 (C.number_parts own), cn, hk, k1, L.chain [cn, cc, number_closed hk] [e, e1]))) end) end) end
+                    in into_numbers hn th (C.moved_number cn e own) end) end) end
         fun go 0 hks th = finish hks th
           | go i hks th = obtain th (fn (_, h) => go (i - 1) (hks @ [andE1 h]) (andE2 (andE2 h)))
       in impI (concl h) (go m [] (impE (iffE1 (andE2 truth)) h)) end

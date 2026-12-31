@@ -43,7 +43,7 @@ struct
         (* n is the number of the judgement about d', if k is that of d' *)
         val number_d = assume (C.is_number vk vd)
         val own = C.number_of [number_d, number_c] judged
-        val no = C.with_value own (fn (hm, k1, e1) => C.number_by (#1 (C.number_parts own), closed hn, hm, k1, L.chain [closed hn, code_closed, closed hm] [e, e1]))
+        val no = C.moved_number (closed hn) e own
         val same = MKTDSCertificateLaws.judgement_is_true (("says_diagonal", [vd, vc]), [#1 (C.number_parts number_d), hc]) (hn, no)
         val back = impI fact (obtain (assume fact) (fn (x, th) =>
           impEs (allE (Var x) (allI d' (impIs [C.is_number vk vd, fact_of ("says_diagonal", [vd, vc])] (impE (iffE2 same) (assume (fact_of ("says_diagonal", [vd, vc]))))))) [andE1 th, andE2 th]))
@@ -51,26 +51,8 @@ struct
           let
             val j = A.element hj
             (* the number n of j is that of the pair (tag, (k, i)) *)
-            val no' = C.with_value no' (fn (hm, k1, e1) =>
-              let val hs = [closed hn, code_closed, closed hm]
-              in C.number_by (#1 (C.number_parts no'), code_closed, hm, k1, L.chain hs [L.symmetric hs e, e1]) end)
-            val no' = opened (C.is_number body j) no'
-            (* use gets |- j' = u, where j' is the tree of the number h: |- isNumberOf(c, j'), and u is built as c is from the trees in known: theorems
-               |- isNumberOf(c', t). A leaf c' with no tree in it gets a new one. *)
-            fun unpack known (c, h) use =
-              let val t = (case concl h of Node (_, _, [_, t]) => t | _ => raise MKTDS "unpack") in
-              case List.find (fn k => (case concl k of Node (_, _, [c', _]) => c' = c | _ => false)) known of
-                SOME k => let val s = (case concl k of Node (_, _, [_, s]) => s | _ => raise MKTDS "unpack")
-                  in use (known, impEs (at_with [] [c, c, t, s] D.equal_trees) [h, k, L.reflexive [#2 (C.number_parts k)] c]) end
-              | NONE => (case c of
-                  Node ("pa_pair", _, [p, q]) => D.with_parts_of (code_is_closed p, code_is_closed q) h (fn (_, _, e, h1, h2) =>
-                    unpack known (p, h1) (fn (known, e1) => unpack known (q, h2) (fn (known, e2) =>
-                      use (known, move (fn w => eq t (pair (left e1) w)) e2 (move (fn w => eq t (pair w (right e2))) e1 e)))))
-                | _ => use (h :: known, refl t)) end
-            and code_is_closed c = F.closed_of [closed hk, closed hi] c
-            and left e = (case concl e of Node (_, _, [_, t]) => t | _ => raise MKTDS "unpack")
-            and right e = (case concl e of Node (_, _, [s, _]) => s | _ => raise MKTDS "unpack")
-          in unpack [number_c, C.number_of [] tag_tree] (body, no') (fn (known, e) =>
+            val no' = opened (C.is_number body j) (C.moved_number code_closed (L.symmetric [closed hn, code_closed] e) no')
+          in D.read_tree [closed hk, closed hi] [number_c, C.number_of [] tag_tree] no' (fn (known, e) =>
                let
                  val number_x = hd known
                  val hx = #1 (C.number_parts number_x)

@@ -38,6 +38,9 @@ struct
         fun tree2 f [(_, SOME p), (_, SOME q)] = M.tree [p, q] (f (A.element p) (A.element q)) | tree2 _ _ = raise MKTDS "terms_are_trees"
       in [fn hs => M.tree [M.name_tree (#1 (hd hs))] (variable (A.element (#1 (hd hs)))), fn _ => M.tree [] A.pa_zero, tree1 A.succ, tree2 A.plus, tree2 A.times] end
 
+    fun term_tree h = allInE terms_are_trees h
+    val falsity_tree = M.tree [] code_bot
+
     (* ---- quotations ----
        (q, c) in tree_quotations: q is the closed term that is built for the number of the tree c as c is built from ∅ and {∅}. [WHY] Not the
        numeral of this number: rules on trees can check this term, and the quotation of a pair is made from the quotations of its parts. *)
@@ -56,6 +59,12 @@ struct
       | _ => raise MKTDS "quotation_of_pair"
     (* isDiagonal(w, c): w is the pair of e and q, where q is the quotation of c, and e is c with q put for the variable with the empty name *)
     val () = define_form ("isDiagonal", ["w", "c"], ex e (ex q (conjs [eq (Var (V "w")) (pair ve vq), set vq, quotes vq vc, sub_ ve vc zero vq])))
+
+    (* |- isDiagonal((e, q), c), from |- isSet q, |- quotes q c and |- e is c with q for the variable with the empty name *)
+    fun diagonal_intro (e', q', c') hs =
+      let
+        fun body (e, q) = conjs [eq (pair e' q') (pair e q), set q, quotes q c', sub_ e c' zero q]
+      in close_def_with [e, q] (sy "isDiagonal" [pair e' q', c']) (exI e (ex q (body (ve, vq))) e' (exI q (body (e', vq)) q' (andIs (refl (pair e' q') :: hs)))) end
 
     (* ---- judgements ----
        [WHY] The arguments stand in an order, and some of them several times, for which the premises of each rule have smaller numbers than its
@@ -251,33 +260,48 @@ struct
     (* ---- the axioms of PA ---- *)
     val forall = A.forall
     fun member name q ts us hs = [A.axiom_member name q (sets_of ts) us (hs @ sets_of ts @ [refl q])]
-    fun propositional_rule name n f = rule name n (fn us => ax (f us)) none (fn (us, ts, _) => member "propositional_axioms" (f us) ts (List.take (us @ [hd us, hd us], 3)) [])
+    fun set_member name q ts us hs = [ST.axiom_member name q (sets_of ts) us (hs @ sets_of ts @ [refl q])]
+    fun sx u = ("says_set_axiom", [u])
+    (* A scheme: its class, the number of its variables, the axiom that they give, the premises, and the witnesses for the description of the class. PA and the set
+       axioms share seven schemes. Each is a rule for both: of_arithmetic and of_sets make it, and shared_names pairs the names of the two rules *)
+    structure Schemes =
+    struct
+      fun of_arithmetic name (scheme, n, f, premises, witnesses) =
+        rule name n (fn us => ax (f us)) premises (fn (us, ts, hs) => member scheme (f us) ts (witnesses us) hs)
+      fun of_sets name (scheme, n, f, premises, witnesses) =
+        rule name n (fn us => sx (f us)) premises (fn (us, ts, hs) => set_member scheme (f us) ts (witnesses us) hs)
+      fun same us = us
+      fun name_first us = [N (hd us)]
+      fun name_and_absent us = case us of [y, a] => [N y, absent_ y a] | _ => bad ()
+      fun propositional n f = ("propositional_axioms", n, f, none, fn us => List.take (us @ [hd us, hd us], 3))
+      val [first, second, classical, distribution, vacuous, replacement, induction] =
+        [propositional 2 (fn us => sy "axiom_k" us), propositional 3 (fn us => sy "axiom_s" us), propositional 1 (fn us => sy "axiom_dn" us),
+         ("distribution_axioms", 3, fn [y, a, b] => oimp (forall y (oimp a b)) (oimp (forall y a) (forall y b)) | _ => bad (), name_first, same),
+         ("vacuous_axioms", 2, fn [y, a] => oimp a (forall y a) | _ => bad (), name_and_absent, same),
+         ("replacement_axioms", 6, fn [y, c, s, t, a, b] => oimp (A.shown_context y c) (oimp (A.equal s t) (oimp a b)) | _ => bad (),
+          fn [y, c, s, t, a, b] => [N y, T s, T t, put_ (a, c, y, s), put_ (b, c, y, t)] | _ => bad (), same),
+         ("induction_axioms", 4, fn [y, c, a, e] => oimp a (oimp (forall y (oimp c e)) (forall y c)) | _ => bad (),
+          fn [y, c, a, e] => [N y, put_ (a, c, y, A.pa_zero), put_ (e, c, y, A.succ (variable y))] | _ => bad (), same)]
+    end
+    val shared_names =
+      [("axiom_first", "set_first"), ("axiom_second", "set_second"), ("axiom_classical", "set_classical"), ("axiom_distribution", "set_distribution_numbers"),
+       ("axiom_vacuous", "set_vacuous_numbers"), ("axiom_replacement", "set_replacement"), ("axiom_induction", "set_induction"), ("axiom_general", "set_general_numbers")]
     fun equation_rule name (scheme, k) n =     (* n = 1: the second term occurs nowhere, and is taken 0 *)
       let fun q us = List.nth (#2 (valOf (List.find (fn (s, _) => s = scheme) A.equations)) (hd us, if n = 1 then A.pa_zero else List.nth (us, 1)), k)
       in rule name n (fn us => ax (q us)) (fn us => List.map T us)
            (fn (us, ts, hs) => let val us' = if n = 1 then us @ [A.pa_zero] else us in member scheme (q us) ts us' (if n = 1 then hs @ [A.zero_term] else hs) end) end
-    val distribution = fn (y, a, b) => oimp (forall y (oimp a b)) (oimp (forall y a) (forall y b))
-    val axiom_rules =
-      [propositional_rule "axiom_first" 2 (fn us => sy "axiom_k" us), propositional_rule "axiom_second" 3 (fn us => sy "axiom_s" us),
-       propositional_rule "axiom_classical" 1 (fn us => sy "axiom_dn" us),
+    val axiom_rules = let open Schemes in
+      [of_arithmetic "axiom_first" first, of_arithmetic "axiom_second" second, of_arithmetic "axiom_classical" classical,
        rule "axiom_instance" 4 (fn [y, c, t, e] => ax (oimp (forall y c) e) | _ => bad ()) (fn [y, c, t, e] => [N y, T t, put_ (e, c, y, t)] | _ => bad ())
          (fn (_, _, [hy, ht, hs]) => [A.instantiation_member hy ht hs] | _ => bad ()),
-       rule "axiom_distribution" 3 (fn [y, a, b] => ax (distribution (y, a, b)) | _ => bad ()) (fn us => [N (hd us)])
-         (fn (us as [y, a, b], ts, hs) => member "distribution_axioms" (distribution (y, a, b)) ts us hs | _ => bad ()),
-       rule "axiom_vacuous" 2 (fn [y, a] => ax (oimp a (forall y a)) | _ => bad ()) (fn [y, a] => [N y, absent_ y a] | _ => bad ())
-         (fn (us as [y, a], ts, hs) => member "vacuous_axioms" (oimp a (forall y a)) ts us hs | _ => bad ()),
-       rule "axiom_reflexivity" 1 (fn us => ax (A.equal (hd us) (hd us))) (fn us => [T (hd us)]) (fn (us, ts, hs) => member "reflexivity_axioms" (A.equal (hd us) (hd us)) ts us hs),
-       rule "axiom_replacement" 6 (fn [y, c, s, t, a, b] => ax (oimp (A.shown_context y c) (oimp (A.equal s t) (oimp a b))) | _ => bad ())
-         (fn [y, c, s, t, a, b] => [N y, T s, T t, put_ (a, c, y, s), put_ (b, c, y, t)] | _ => bad ())
-         (fn (us as [y, c, s, t, a, b], ts, hs) => member "replacement_axioms" (oimp (A.shown_context y c) (oimp (A.equal s t) (oimp a b))) ts us hs | _ => bad ()),
-       rule "axiom_induction" 4 (fn [y, c, a, e] => ax (oimp a (oimp (forall y (oimp c e)) (forall y c))) | _ => bad ())
-         (fn [y, c, a, e] => [N y, put_ (a, c, y, A.pa_zero), put_ (e, c, y, A.succ (variable y))] | _ => bad ())
-         (fn (us as [y, c, a, e], ts, hs) => member "induction_axioms" (oimp a (oimp (forall y (oimp c e)) (forall y c))) ts us hs | _ => bad ()),
+       of_arithmetic "axiom_distribution" distribution, of_arithmetic "axiom_vacuous" vacuous,
+       of_arithmetic "axiom_reflexivity" ("reflexivity_axioms", 1, fn us => A.equal (hd us) (hd us), List.map T, same),
+       of_arithmetic "axiom_replacement" replacement, of_arithmetic "axiom_induction" induction,
        equation_rule "axiom_not_zero" ("successor_axioms", 0) 1, equation_rule "axiom_injective" ("successor_axioms", 1) 2,
        equation_rule "axiom_plus_zero" ("addition_axioms", 0) 1, equation_rule "axiom_plus_successor" ("addition_axioms", 1) 2,
        equation_rule "axiom_times_zero" ("multiplication_axioms", 0) 1, equation_rule "axiom_times_successor" ("multiplication_axioms", 1) 2,
        rule "axiom_general" 2 (fn [y, a] => ax (forall y a) | _ => bad ()) (fn [y, a] => [N y, ax a] | _ => bad ())
-         (fn ([y, a], ts, [hy, ha]) => [A.in_least (forall y a, pa) (is_set (sets_of ts) (forall y a)) (fn (cs, lift) => allInE (allInE (List.last cs) hy) (lift ha))] | _ => bad ())]
+         (fn ([y, a], ts, [hy, ha]) => [A.in_least (forall y a, pa) (is_set (sets_of ts) (forall y a)) (fn (cs, lift) => allInE (allInE (List.last cs) hy) (lift ha))] | _ => bad ())] end
     val proof_rules =
       [rule "proof_axiom" 1 (fn us => pr_ (by_axiom (hd us), hd us)) (fn us => [ax (hd us)]) (fn (us, ts, hs) => [impE (at_with (sets_of ts) [pa, hd us] axiom_lemma) (hd hs)]),
        rule "proof_detachment" 4 (fn [u, v, a, c] => pr_ (by_mp u v, a) | _ => bad ()) (fn [u, v, a, c] => [pr_ (u, oimp c a), pr_ (v, c)] | _ => bad ())
@@ -285,43 +309,25 @@ struct
     val diagonal_rules =
       [rule "diagonal" 3 (fn [e, q, c] => ("says_diagonal", [pair e q, c]) | _ => bad ()) (fn [e, q, c] => [Q q c, put_ (e, c, zero, q)] | _ => bad ())
          (fn ([e, q, c], ts, hs) =>
-              let val goal = sy "isDiagonal" [pair e q, c] val ys = body_variables goal
-                  val p = case definiens (unfold ys goal) of Node (_, [e'], [Node (_, [q'], [p])]) => (e', q', p) | _ => raise MKTDS "diagonal"
-                  val (e', q', p) = p
-              in [close_def_with ys goal (exI e' (ex q' p) e (exI q' (put [] e e' p) q (andIs (refl (pair e q) :: is_set (sets_of ts) q :: hs))))] end | _ => bad ())]
+              [diagonal_intro (e, q, c) (is_set (sets_of ts) q :: hs)] | _ => bad ())]
     (* ---- the axioms for sets, and their conjunctions (mktds_set_theory.ML) ---- *)
-    fun sx u = ("says_set_axiom", [u])
     fun as_ u = ("says_assumption", [u])
-    fun set_member name q ts us hs = [ST.axiom_member name q (sets_of ts) us (hs @ sets_of ts @ [refl q])]
-    (* the axioms that PA and the set axioms share are rules for each of them *)
-    fun set_scheme name n f premises scheme witnesses = rule name n (fn us => sx (f us)) premises (fn (us, ts, hs) => set_member scheme (f us) ts (witnesses us) hs)
     val set_axiom_rules =
       let
-        fun propositional name n f = set_scheme name n f none "propositional_axioms" (fn us => List.take (us @ [hd us, hd us], 3))
-        fun same us = us
-        fun distribution_ us = case us of [y, a, b] => distribution (y, a, b) | _ => bad ()
-        fun vacuous us = case us of [y, a] => oimp a (forall y a) | _ => bad ()
-        fun replacement us = case us of [y, c, s, t, a, b] => oimp (A.shown_context y c) (oimp (A.equal s t) (oimp a b)) | _ => bad ()
-        fun induction us = case us of [y, c, a, e] => oimp a (oimp (forall y (oimp c e)) (forall y c)) | _ => bad ()
-        fun guarded us = case us of [y, c, u, e] => ST.guarded u y c e | _ => bad ()
-        fun set_instance us = case us of [y, c, t, e] => ST.set_instance t y c e | _ => bad ()
-        fun set_distribution us = case us of [y, a, b] => ST.set_distribution y a b | _ => bad ()
-        fun set_vacuous us = case us of [y, a] => ST.set_vacuous y a | _ => bad ()
+        open Schemes
         fun general name for_sets =
           let val f = if for_sets then ST.for_all_sets else forall
           in rule name 2 (fn [y, a] => sx (f y a) | _ => bad ()) (fn [y, a] => [N y, sx a] | _ => bad ())
                (fn (_, _, [hy, ha]) => [ST.general_member for_sets hy ha] | _ => bad ()) end
-      in [propositional "set_first" 2 (fn us => sy "axiom_k" us), propositional "set_second" 3 (fn us => sy "axiom_s" us), propositional "set_classical" 1 (fn us => sy "axiom_dn" us),
-          set_scheme "set_distribution_numbers" 3 distribution_ (fn us => [N (hd us)]) "distribution_axioms" same,
-          set_scheme "set_vacuous_numbers" 2 vacuous (fn [y, a] => [N y, absent_ y a] | _ => bad ()) "vacuous_axioms" same,
-          set_scheme "set_replacement" 6 replacement (fn [y, c, s, t, a, b] => [N y, T s, T t, put_ (a, c, y, s), put_ (b, c, y, t)] | _ => bad ()) "replacement_axioms" same,
-          set_scheme "set_induction" 4 induction (fn [y, c, a, e] => [N y, put_ (a, c, y, A.pa_zero), put_ (e, c, y, A.succ (variable y))] | _ => bad ()) "induction_axioms" same,
-          set_scheme "set_guarded_instance" 4 guarded (fn [y, c, u, e] => [N y, N u, D u ST.bound_name, put_ (e, c, y, variable u)] | _ => bad ()) "guarded_instances" same,
-          set_scheme "set_instance" 4 set_instance (fn [y, c, t, e] => [N y, T t, put_ (e, c, y, t)] | _ => bad ()) "set_instances" same,
-          set_scheme "set_distribution" 3 set_distribution (fn us => [N (hd us)]) "set_distributions" same,
-          set_scheme "set_vacuous" 2 set_vacuous (fn [y, a] => [N y, absent_ y a] | _ => bad ()) "set_vacuous_axioms" same,
-          set_scheme "set_separation" 1 (fn us => ST.separation (hd us)) (fn us => [absent_ ST.separated (hd us)]) "separation_axioms" same,
-          set_scheme "set_collection" 1 (fn us => ST.collection (hd us)) (fn us => [absent_ ST.collected (hd us)]) "collection_axioms" same,
+      in [of_sets "set_first" first, of_sets "set_second" second, of_sets "set_classical" classical, of_sets "set_distribution_numbers" distribution,
+          of_sets "set_vacuous_numbers" vacuous, of_sets "set_replacement" replacement, of_sets "set_induction" induction,
+          of_sets "set_guarded_instance" ("guarded_instances", 4, fn [y, c, u, e] => ST.guarded u y c e | _ => bad (),
+            fn [y, c, u, e] => [N y, N u, D u ST.bound_name, put_ (e, c, y, variable u)] | _ => bad (), same),
+          of_sets "set_instance" ("set_instances", 4, fn [y, c, t, e] => ST.set_instance t y c e | _ => bad (), fn [y, c, t, e] => [N y, T t, put_ (e, c, y, t)] | _ => bad (), same),
+          of_sets "set_distribution" ("set_distributions", 3, fn [y, a, b] => ST.set_distribution y a b | _ => bad (), name_first, same),
+          of_sets "set_vacuous" ("set_vacuous_axioms", 2, fn [y, a] => ST.set_vacuous y a | _ => bad (), name_and_absent, same),
+          of_sets "set_separation" ("separation_axioms", 1, ST.separation o hd, fn us => [absent_ ST.separated (hd us)], same),
+          of_sets "set_collection" ("collection_axioms", 1, ST.collection o hd, fn us => [absent_ ST.collected (hd us)], same),
           rule "set_single" 0 (fn _ => sx ST.set_axiom) none (fn _ => [ST.single_member]),
           general "set_general_numbers" false, general "set_general" true,
           rule "assumption_true" 0 (fn _ => as_ ST.true_code) none (fn _ => [ST.true_assumption]),

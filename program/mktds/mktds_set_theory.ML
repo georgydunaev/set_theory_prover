@@ -157,6 +157,11 @@ struct
     val true_assumption = allE coded_axioms AA.nothing_is_conjunction
     val axiom_assumption = allE coded_axioms AA.axiom_is_conjunction
     val two_assumptions = allE coded_axioms AA.two_are_conjunction
+    val proved_from_assumptions =    (* all sets c. set_theory proves c <-> for some conjunction k of these axioms, PA proves k --> c *)
+      let val th = impE (allE coded_axioms (allE A.pa AA.deduction_theorem)) A.arithmetic_is_theory
+          val c = fresh () val sc = assume (set (Var c)) val law = allSetE th sc
+          val right = (case concl law of Node (_, _, [_, q]) => q | _ => raise MKTDS "proved_from_assumptions")
+      in allSetI c (move (fn w => iff (proves w (Var c)) right) (sym (unfold [] set_theory)) law) end
 
     (* ---- proofs ----
        A proof w of c from the set axioms is a pair of a conjunction k of them and a proof of k --> c in PA (deduction_theorem). *)

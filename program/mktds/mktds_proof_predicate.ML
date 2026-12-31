@@ -1,6 +1,13 @@
 (* program/mktds/mktds_proof_predicate.ML: PA proves or refutes each instance of "x is the number of a proof and of its last formula", as it
    should. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_selector_proofs.ML.dev.md. *)
+   Choices: mktds_selector_proofs.ML.dev.md.
+
+   The argument, for a judgement of any kind (MKTDSJudgementPredicate):
+     1. a certificate is right: a set in which each member up to c, and no other number, is given by a rule from smaller members has exactly the
+        numbers of the true judgements up to c, by induction on the numbers (correct_means);
+     2. so each certificate gives the right answer (answer_is_right), and there is one for each number (certificate_exists);
+     3. PA decides "y is a certificate" for each numeral y, and so finds the least one (least_member_is_found), and decides the answer there
+        (search_decides_fact, instance_is_decided). *)
 use "mktds/mktds_named_sets.ML";
 use "mktds/mktds_arithmetic_model.ML";
 use "mktds/mktds_proof_formula.ML";
@@ -35,60 +42,109 @@ struct
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
     open MKTDSPredicateWords
     structure P = MKTDSCertificates
+    val [w, e] = List.map V ["w", "e"]
+    val [vw, ve] = List.map Var [w, e]
+    val [k1, n1] = List.map V ["k1", "n1"]             (* [WHY] names that no property has free that is put for w *)
+    val hn_ = number n
   in
-    (* ---- the least number with a property ----
-       least p from: for the statement p about numerals, |- p(n) and |- n in numerals: goal, where use gets a numeral with p and
-       |- for all k in numerals, not p(k) if k + S(l) = that numeral *)
+    (* ---- induction along the smaller numerals, and the least number with a property ---- *)
     fun smaller k n = ex_in l numerals (is (plus k (succ vl)) n)
     fun none_below p n = all_in k numerals (imp (smaller vk n) (neg (p vk)))
-    fun least_with p = ex_in m numerals (conj (p vm) (none_below p vm))
-    fun least_number p (hn, h) =
+    val next_is_least =                (* a numeral less than S(m) is m, or less than m *)
       let
-        fun claim n = disj (none_below p n) (least_with p)
-        val hk = number k
-        val use_zero = orI1 (least_with p) (allInI k numerals (impI (smaller vk A.pa_zero) (members (assume (smaller vk A.pa_zero), fn (hl, e) =>
-          let val hs = List.map number_closed [hk, hl] val l' = element hl
-          in N.absurd (neg (p vk)) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [plus vk l'] [L.chain hs [L.symmetric hs (L.law_at L.plus_succ hs [vk, l'] []), e]]) end))))
-        fun use_succ (hm, ih) =
+        val (hk, hm) = (number k, number m)
+        val goal = disj (eq vk vm) (smaller vk vm)
+        val s = assume (smaller vk (succ vm))
+        val th = members (s, fn (hl, e) =>
           let
-            val m' = element hm
-            val none = assume (none_below p m')
-            val found = orI2 (none_below p (succ m')) (exInI m (conj (p vm) (none_below p vm)) hm (andI2 (assume (p m')) none))
-            val no = assume (neg (p m'))
-            val s = assume (smaller vk (succ m'))
-            val at_k = members (s, fn (hl, e) =>
-              let
-                val hs = List.map number_closed [hk, hl, hm]
-                val one = succ A.pa_zero
-                fun goal r = imp (is (plus vk (succ r)) (succ m')) (neg (p vk))
-                fun given r = assume (is (plus vk (succ r)) (succ m'))
-                fun down hs r = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [one, plus vk r, m'] [L.chain hs [L.calculate hs (plus one (plus vk r)) (plus vk (succ r)), given r,
-                                  L.calculate hs (succ m') (plus one m')]]
-                val same = impI (concl (given A.pa_zero))
-                  (let val e = M.same_numeral (hk, hm) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), down hs A.pa_zero])
-                   in move (fn w => neg (p w)) (sym e) no end)
-                fun next h = let val r = element h val hs = number_closed h :: hs
-                  in impI (concl (given (succ r))) (impE (impE (allE vk (allI k (impI (concl hk) (allInE none hk)))) hk)
-                       (exInI l (is (plus vk (succ vl)) m') h (down hs (succ r)))) end
-              in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases (fresh ()) goal same next) hl) e end)
-            val still = orI1 (least_with p) (allInI k numerals (impI (concl s) at_k))
-          in orE2 ih (orE2 (by [] (disj (p m') (neg (p m')))) found still) (orI2 (none_below p (succ m')) (assume (least_with p))) end
-        val all_ = E.numeral_induction (n, claim) use_zero use_succ
-        val none = assume (none_below p (succ (element hn)))
-        val zero_more = let val hs = [number_closed hn] val n' = element hn
-          in exInI l (is (plus n' (succ vl)) (succ n')) E.zero_numeral (L.calculate hs (plus n' (succ A.pa_zero)) (succ n')) end
-      in orE2 (allInE all_ (E.succ_numeral hn)) (raa (least_with p) (notE (impE (allInE none hn) zero_more) h)) (assume (least_with p)) end
-
-    (* the parts of a pair, from PA |- (r, s) = (r', s'). [WHY] a law with variables: for pairs of pairs the ring procedure takes minutes *)
-    val pairs_equal =
+            val hs = List.map number_closed [hk, hl, hm]
+            val e' = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [succ A.pa_zero, plus vk (element hl), vm]          (* k + l = m *)
+              [L.chain hs [L.calculate hs (plus (succ A.pa_zero) (plus vk (element hl))) (plus vk (succ (element hl))), e, L.calculate hs (succ vm) (plus (succ A.pa_zero) vm)]]
+            fun rest r = is (plus vk r) vm
+            val none = let val h = assume (rest A.pa_zero) in impI (concl h)
+              (orI1 (smaller vk vm) (M.same_numeral (hk, hm) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), h]))) end
+            fun some h = impI (rest (succ (element h))) (orI2 (eq vk vm) (exInI l (is (plus vk (succ vl)) vm) h (assume (rest (succ (element h))))))
+          in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases (fresh ()) (fn r => imp (rest r) goal) none some) hl) e' end)
+      in allInI k numerals (allInI m numerals (impI (concl s) th)) end
+    val numerals_are_well_founded =    (* a class w that has each numeral n if it has all smaller ones has all numerals *)
       let
-        val hs = List.map (fn v => assume (mem v closed_terms)) [va, vb, vc, vd]
-        val (u1, u2) = (M.number_pair va vb, M.number_pair vc vd)
-        val two = succ (succ A.pa_zero)
-        val e = assume (is (code_pair va vb) (code_pair vc vd))
-        val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) (code_pair va vb), e, L.calculate hs (code_pair vc vd) (plus two u2)]]
-      in L.law [a, b, c, d] [concl e] (L.law_at M.number_pair_injective hs [va, vb, vc, vd] [inside]) end
-    fun same_parts hs (r, s, r', s') e = let val both = L.law_at pairs_equal hs [r, s, r', s'] [e] in (andE1 both, andE2 both) end
+        val w = Var (V "w")
+        fun below_in n = all_in k1 numerals (imp (smaller (Var k1) n) (mem (Var k1) w))
+        val (hk, h) = (number k1, assume (all_in n1 numerals (imp (below_in (Var n1)) (mem (Var n1) w))))
+        val none = let val s = assume (smaller (Var k1) A.pa_zero) in allInI k1 numerals (impI (concl s) (members (s, fn (hl, e) =>
+          let val hs = List.map number_closed [hk, hl]
+          in N.absurd (mem (Var k1) w) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [plus (Var k1) (element hl)]
+               [L.chain hs [L.symmetric hs (L.law_at L.plus_succ hs [Var k1, element hl] []), e]]) end))) end
+        fun next (hm, ih) =
+          let val s = assume (smaller (Var k1) (succ (element hm)))
+              val here = move (fn u => mem u w) (sym (assume (eq (Var k1) (element hm)))) (impE (allInE h hm) ih)
+          in allInI k1 numerals (impI (concl s) (orE2 (impE (allInE (allInE next_is_least hk) hm) s) here
+               (impE (allInE ih hk) (assume (smaller (Var k1) (element hm)))))) end
+        val hn = number n1
+      in allI (V "w") (impI (concl h) (allInI n1 numerals (impE (allInE h hn) (allInE (E.numeral_induction (n1, below_in) none next) hn)))) end
+    (* |- for all n in numerals, p(n): step proves p(n) from |- n in numerals and |- for all k in numerals, p(k) if k < n *)
+    fun strong_induction p step =
+      let
+        val z = fresh ()
+        val whole = class z (p (Var z))
+        val (hn, hk) = (number n1, number k)
+        fun out h = impE (class_elim z (p (Var z)) (element h)) h
+        val ih = assume (all_in k1 numerals (imp (smaller (Var k1) (Var n1)) (mem (Var k1) whole)))
+        val ih' = let val s = smaller vk (Var n1) in allInI k numerals (impI s (out (impE (allInE ih hk) (assume s)))) end
+        val th = impEs (class_intro z (p (Var z)) (Var n1)) [A.member_set hn, step (hn, ih')]
+        val all_ = impE (allE whole numerals_are_well_founded) (allInI n1 numerals (impI (concl ih) th))
+      in allInI n1 numerals (out (allInE all_ hn)) end
+    (* from |- n in numerals and |- p(n): some numeral has p, and no smaller one has *)
+    fun least_number p (hn, h) =
+      let val goal = ex_in m numerals (conj (p vm) (none_below p vm)) val none = assume (neg goal)
+          val all_ = strong_induction (neg o p) (fn (hm, ih) => let val n = element hm in
+                notI (p n) (notE none (exInI m (conj (p vm) (none_below p vm)) hm (andI2 (assume (p n)) ih))) end)
+      in raa_not goal (notE (allInE all_ hn) h) end
+
+    (* ---- a class of numerals that a formula represents ----
+       represents(y, u, r, s, w): PA proves the code r at the numeral k (for the variable y) if k is in w, and else refutes it; s with the variable u gives the same
+       codes. Then the search of mktds_arithmetic_search.ML finds the least member of w. *)
+    fun both_put (e, k) = conj (A.substitution e vr vy k) (A.substitution e vs vu k)
+    fun decided_at (e, k) = conjs [both_put (e, k), imp (mem k vw) (shows e), imp (neg (mem k vw)) (shows (oneg e))]
+    val () = define_form ("represents", ["y", "u", "r", "s", "w"], all_in k numerals (ex e (decided_at (ve, vk))))
+    val least_member_is_found =
+      let
+        val h = assume (sy "represents" [vy, vu, vr, vs, vw])
+        val (hn, m0) = (number n, assume (mem vn vw))
+        val some_a = fn m => ex a (sy "isLeastWith" [m, va, vy, vu, vr, vs])
+        fun at hk = allInE (open_def_with [k, e] h) hk
+        val th = members (least_number (fn m => mem m vw) (hn, m0), fn (hm, th) => obtain (at hm) (fn (a', d) =>
+          let
+            val m = element hm
+            val [puts, yes, _] = parts 3 d
+            val refuted = obtain (at (number k)) (fn (e', d) =>
+              let val [puts, _, no] = parts 3 d
+                  val th = impE no (impE (allInE (andE2 th) (number k)) (assume (smaller vk m)))
+              in exI e (conj (both_put (ve, vk)) (shows (oimp ve code_bot))) (Var e') (andI2 puts (up_to ["code_neg"] (shows (oimp (Var e') code_bot)) th)) end)
+            val below_ = close_def_with [k, l, e] (sy "refutedBelow" [m, vy, vu, vr, vs]) (allInI k numerals (impI (smaller vk m) refuted))
+            val least = close_def_with [] (sy "isLeastWith" [m, Var a', vy, vu, vr, vs]) (andIs [puts, impE yes (andE1 th), below_])
+          in exInI n (conj (mem vn vw) (some_a vn)) hm (andI2 (andE1 th) (exI a (sy "isLeastWith" [m, va, vy, vu, vr, vs]) (Var a') least)) end))
+      in allIs [y, u, r, s, w] (impI (concl h) (allInI n numerals (impI (concl m0) th))) end
+    (* The same for the class of the numerals with the property p. each gives the code at the numeral k with its three facts; from |- p(n), use gets a numeral m,
+       |- p(m) and |- isLeastWith(m, a, ...) *)
+    fun least_represented p (y', u', r', s') each (hn, h) use =
+      let
+        val x = fresh ()
+        val whole = class x (p (Var x))
+        fun into h th = impEs (class_intro x (p (Var x)) (element h)) [A.member_set h, th]
+        fun out h m = impE (class_elim x (p (Var x)) (element h)) m
+        val hk = number k
+        val goal = ex e (conjs [conj (A.substitution ve r' y' vk) (A.substitution ve s' u' vk), imp (mem vk whole) (shows ve), imp (neg (mem vk whole)) (shows (oneg ve))])
+        val in_whole = iffI (impI (mem vk whole) (out hk (assume (mem vk whole)))) (impI (p vk) (into hk (assume (p vk))))
+        val each_ = each hk (fn (e', [puts, yes, no]) =>
+              let val body = case goal of Node (_, _, [q]) => q | _ => raise MKTDS "least_represented"
+              in exI e body e' (andIs [puts, by [in_whole, yes] (imp (mem vk whole) (shows e')), by [in_whole, no] (imp (neg (mem vk whole)) (shows (oneg e')))]) end
+            | _ => raise MKTDS "least_represented")
+        val represented = close_def_with [k, e] (sy "represents" [y', u', r', s', whole]) (allInI k numerals each_)
+        val th = impE (allInE (impE (at_with [] [y', u', r', s', whole] least_member_is_found) represented) hn) (into hn h)
+      in members (th, fn (hm, th) => obtain (andE2 th) (fn (_, least) => use (hm, out hm (andE1 th), least))) end
+
+    fun same_parts hs (r, s, r', s') e = let val both = L.law_at D.pairs_equal hs [r, s, r', s'] [e] in (andE1 both, andE2 both) end
     fun closed_all hs = List.map number_closed hs
     (* "u is in the set of a and b" as the formula has it, and back *)
     fun member_out hs (m, a, b) th = members (th, fn (hq, th) => MKTDSArithmeticDivisibility.divides_intro (number_closed hq :: hs) (N.member_modulus m b, a) (element hq) (andE2 th))
@@ -106,15 +162,86 @@ struct
         val w = plus (succ l') s'
         val whole = plus (plus r (succ l')) s'
       in G.below_by hs (hr, n) (L.closed hs w, L.chain hs [L.calculate hs (plus r w) whole, L.rewritten hs [e1] whole, e2]) end))
-    (* |- a and b name the true numbers below m, from |- (r in the set) <-> (r true) for a new numeral r with r < m *)
-    fun agrees_by (m, a, b) f =
-      let val r = fresh () val less = O.less (Var r) m
-      in close_def_with [r] (sy "agreesBelow" [m, a, b]) (allInI r numerals (impI less (f (number r) (assume less)))) end
     (* for numerals c, a, b, m: what code_step says of m, if a and b name the true numbers below m: |- holds(code_step, ...) <-> m true *)
     fun step_means env (hc_, ha, hb) (hm, agrees) =
       let val env = List.foldl (fn (p, env) => F.extended env p) env [(P.c_, hc_), (P.a_, ha), (P.b_, hb), (P.n_, hm)]
           val numbers = [hm, ha, hb]
       in andE2 (impEs (at_with [] (#s env :: List.map element numbers) D.rules_describe_true_numbers) [P.environment_for_step env numbers, agrees]) end
+
+    (* ---- sets that agree with the true numbers up to n ---- *)
+    fun right m (a, b) = iff (in_set m (a, b)) (true_number m)
+    val () = define_form ("agreesUpTo", ["n", "a", "b"], all_in u numerals (imp (below vu vn) (right vu (va, vb))))
+    fun agrees_up_to n (a, b) = sy "agreesUpTo" [n, a, b]
+    fun agrees_below n (a, b) = sy "agreesBelow" [n, a, b]
+    fun in_agreement h (hm, small) = impE (allInE (open_def_with [u, l] h) hm) small
+    val agreement_below =              (* for m up to n the set agrees below m *)
+      let
+        val (h, hm) = (assume (agrees_up_to vn (va, vb)), number m)
+        val (small, hr) = (assume (below vm vn), number u)
+        val less = assume (O.less vu vm)
+        val th = in_agreement h (hr, less_is_below (closed_all [hm, hn_]) (hr, vm, vn) less small)
+      in allInI n numerals (allInI m numerals (allIs [a, b] (impIs [concl h, concl small]
+           (close_def_with [u] (agrees_below vm (va, vb)) (allInI u numerals (impI (concl less) th)))))) end
+    val agreement_spreads =            (* a set that is right about each m up to n if it is right below m, is right up to n *)
+      let
+        fun step m = imps [below m vn, agrees_below m (va, vb)] (right m (va, vb))
+        val h = assume (all_in m numerals (step vm))
+        val all_ = strong_induction (fn m => imp (below m vn) (right m (va, vb))) (fn (hm, ih) =>
+          let
+            val m = element hm
+            val (small, hr) = (assume (below m vn), number u)
+            val less = assume (O.less vu m)
+            val smaller_ = members (open_def_with [fresh ()] less, fn (hl, e) => members (allInE E.closed_terms_have_values hl, fn (hv, e') =>
+              let val hs = hl :: closed_all [hv, hr, hm]
+              in exInI l (is (plus vu (succ vl)) m) hv (L.chain hs [L.symmetric hs (L.rewritten hs [e'] (plus vu (succ (element hl)))), e]) end))
+            val th = impEs (allInE ih hr) [smaller_, less_is_below (closed_all [hm, hn_]) (hr, m, vn) less small]
+            val agrees = close_def_with [u] (agrees_below m (va, vb)) (allInI u numerals (impI (concl less) th))
+          in impI (concl small) (impEs (allInE h hm) [small, agrees]) end)
+        val hu = number u
+      in allInI n numerals (allIs [a, b] (impI (concl h) (close_def_with [u, l] (agrees_up_to vn (va, vb)) (allInI u numerals (allInE all_ hu))))) end
+    val true_numbers_have_names =      (* for each numeral n, some numerals a and b agree up to n: finite_sets_have_names with numerals *)
+      let
+        val hm = number u
+        val small = assume (below vu vn)
+        val at_most_ = let val r = fresh () in close_def_with [r] (MKTDSArithmeticDivisibility.at_most vu vn) (members (small, fn (hr, e) => exInI r (is (plus vu (Var r)) vn) hr e)) end
+        fun some_b a = ex_in b numerals (agrees_up_to vn (a, vb))
+      in allInI n numerals (members (allInE (allE D.true_numbers MKTDSNamedSets.finite_sets_have_names) hn_, fn (ha0, th) => members (th, fn (hb0, names) =>
+           members (allInE E.closed_terms_have_values ha0, fn (ha, ea) => members (allInE E.closed_terms_have_values hb0, fn (hb, eb) =>
+             let
+               val (a0, b0, a', b') = (element ha0, element hb0, element ha, element hb)
+               val hs = [ha0, hb0] @ closed_all [hm, ha, hb]
+               (* the set of a0 and b0 is that of their values *)
+               fun way ((a, b), (a', b')) (ea, eb) = impI (in_set vu (a, b)) (members (open_def_with [fresh ()] (assume (in_set vu (a, b))), fn (hq, e) =>
+                 let val hs = hq :: hs val q = element hq
+                 in MKTDSArithmeticDivisibility.divides_intro hs (N.member_modulus vu b', a') q
+                      (L.chain hs [L.symmetric hs (L.rewritten hs [eb] (times (N.member_modulus vu b) q)), e, ea]) end))
+               val same = iffI (way ((a0, b0), (a', b')) (ea, eb)) (way ((a', b'), (a0, b0)) (L.symmetric hs ea, L.symmetric hs eb))
+               val th = by [same, impE (allInE (open_def_with [fresh ()] names) hm) at_most_] (right vu (a', b'))
+             in exInI a (some_b va) ha (exInI b (agrees_up_to vn (a', vb)) hb
+                  (close_def_with [u, l] (agrees_up_to vn (a', b')) (allInI u numerals (impI (concl small) th)))) end))))) end
+
+    (* What the formula says of a set: for each m up to c, a rule gives m from smaller members exactly if m is a member. This means that the set agrees with the
+       true numbers up to c. correct: that statement about the numerals c, a and b in the environment env *)
+    fun correct_means env (hc, ha, hb) correct = case correct of
+        Node (_, [x], [_, Node (_, _, [small, both])]) =>
+          let
+            val (c, a, b) = (element hc, element ha, element hb)
+            val hm = number x
+            val hs = closed_all [hm, ha, hb]
+            val m = Var x
+            (* "m is a member" as it stands in the two halves of the statement, with different bound names *)
+            val members_ = case both of Node (_, _, [Node (_, _, [_, p]), Node (_, _, [Node (_, _, [q]), _])]) => [p, q] | _ => raise MKTDS "correct_means"
+            val as_formulas = List.map (fn q => iffI (impI (in_set m (a, b)) (member_in hs (m, a, b) q (assume (in_set m (a, b))))) (impI q (member_out hs (m, a, b) (assume q)))) members_
+            fun step agrees = step_means env (hc, ha, hb) (hm, agrees)
+            val (h, h_small) = (assume correct, assume (below m c))                       (* small is the same with another bound name *)
+            val agrees = assume (agrees_below m (a, b))
+            val spread = allInI x numerals (impIs [concl h_small, concl agrees] (by (impE (allInE h hm) (convert small h_small) :: step agrees :: as_formulas) (right m (a, b))))
+            val out = impE (at_with [] [a, b] (allInE agreement_spreads hc)) (allInI (V "m") numerals (allInE spread (number (V "m"))))
+            val up_to_c = assume (agrees_up_to c (a, b))
+            val agrees = impEs (at_with [] [a, b] (allInE (allInE agreement_below hc) hm)) [up_to_c, h_small]
+            val back = allInI x numerals (impI small (impE (impI (below m c) (by (in_agreement up_to_c (hm, h_small) :: step agrees :: as_formulas) both)) (convert (below m c) (assume small))))
+          in iffI (impI correct out) (impI (concl up_to_c) back) end
+      | _ => raise MKTDS "correct_means"
 
     (* a part of the pair (r, r') = t for numerals r and r': |- r + w = t, for the first and the second part *)
     fun first_part hs (hr, hr', e) = let val th = L.law_at O.first_below hs [element hr, element hr'] []
@@ -122,6 +249,36 @@ struct
     fun second_part hs (hr, hr', e) use = members (allInE (L.law_at O.second_below hs [element hr] []) hr', fn (hl, th) =>
       use (hl :: hs, succ (element hl), L.chain (hl :: hs) [th, e]))
     fun at_most hs (hr, n) (w, e) = G.below_by hs (hr, n) (L.closed hs w, e)
+    (* ---- numbers of triples ---- *)
+    fun triple (a, b, c) = code_pair a (code_pair b c)
+    val triples_have_numbers =         (* some numeral m is (a, (b, c)), and a, b and c are at most m *)
+      let
+        val hs0 as [ha, hb, hc] = List.map number [a, b, c]
+        fun says m = conjs [is m (pa_pair va (pa_pair vb vc)), below va m, below vb m, below vc m]
+      in allInI a numerals (allInI b numerals (allInI c numerals (members (allInE E.closed_terms_have_values (L.closed (closed_all hs0) (code_pair vb vc)), fn (ht, et) =>
+           members (allInE E.closed_terms_have_values (L.closed (closed_all [ha, ht]) (code_pair va (element ht))), fn (hy, ey) =>
+             let
+               val y = element hy
+               val hs = closed_all (ht :: hy :: hs0)
+               val e = opened_pairs (is y (pa_pair va (pa_pair vb vc))) (L.symmetric hs (L.chain hs [L.rewritten hs [et] (triple (va, vb, vc)), ey]))
+               val a_small = at_most hs (ha, y) (first_part hs (ha, ht, ey))
+               (* t = (b, c) is at most m, and so are its parts: r + w1 = t and t + w = m *)
+               val th = second_part hs (ha, ht, ey) (fn (hs, w, e2) =>
+                 let fun inner hs hr (w1, e1) =
+                       let val r = element hr val whole = plus (plus r w1) w
+                       in at_most hs (hr, y) (plus w1 w, L.chain hs [L.calculate hs (plus r (plus w1 w)) whole, L.rewritten hs [e1] whole, e2]) end
+                 in andI2 (inner hs hb (first_part hs (hb, hc, et))) (second_part hs (hb, hc, et) (fn (hs, w1, e1) => inner hs hc (w1, e1))) end)
+             in exInI m (says vm) hy (andIs [e, a_small, andE1 th, andE2 th]) end))))) end
+    (* |- a = a', |- b = b' and |- c = c' for numerals, from two triples with one number m *)
+    fun same_triple hs ((ha, hb, hc), e) ((ha', hb', hc'), e') =
+      let
+        val hs = closed_all [ha, hb, hc, ha', hb', hc'] @ hs
+        val (a, b, c, a', b', c') = (element ha, element hb, element hc, element ha', element hb', element hc')
+        fun plain (a, b, c) e = opened_pairs (is (left_of e) (triple (a, b, c))) e
+        and left_of e = case concl e of Node (_, _, [_, Node (_, _, [m, _])]) => m | _ => raise MKTDS "same_triple"
+        val (e1, e2) = same_parts hs (a, code_pair b c, a', code_pair b' c') (L.chain hs [L.symmetric hs (plain (a, b, c) e), plain (a', b', c') e'])
+        val (e2, e3) = same_parts hs (b, c, b', c') e2
+      in (M.same_numeral (ha, ha') e1, M.same_numeral (hb, hb') e2, M.same_numeral (hc, hc') e3) end
 
     (* |- c in true_numbers <-> the fact of the judgement about the trees ts, for |- c in numerals and |- isNumberOf(c, the judgement) *)
     fun fact_of (kind_, us) = conjs (#4 (kind kind_) us)
@@ -221,122 +378,40 @@ struct
           (* c is a number of the judgement *)
           val no = K.named_out known hs (named, hc_)
           val truth_ = K.judgement_is_true (hc_, no)
-          (* the members of the set are the true numbers, up to c: else take the least number for which this fails *)
-          val abc = List.map number_closed [ha', hb', hc_]
-          fun right m = iff (in_set m (a', b')) (true_number m)
-          fun wrong m = conj (below m c) (neg (right m))
-          fun sides_or th = case concl th of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "sides_or"
-          fun all_right hm small =
-            let
-              val no = assume (neg (right (element hm)))
-              val least = least_number wrong (hm, andI2 small no)
-            in raa_not (right (element hm)) (members (least, fn (hm, th) =>
-                 let
-                   val m = element hm
-                   val (small, none) = (andE1 (andE1 th), andE2 th)
-                   val hs = number_closed hm :: abc
-                   val agrees = agrees_by (m, a', b') (fn hr => fn less =>
-                     let val r = element hr
-                         val shorter = members (open_def_with [fresh ()] less, fn (hl, e) => members (allInE E.closed_terms_have_values hl, fn (hv, e') =>
-                           let val hs = hl :: closed_all [hv, hr] @ hs
-                           in exInI l (is (plus r (succ vl)) m) hv (L.chain hs [L.symmetric hs (L.rewritten hs [e'] (plus r (succ (element hl)))), e]) end))
-                     in by [impE (allInE none hr) shorter, less_is_below hs (hr, m, c) less small] (right r) end)
-                   val step = step_means env (hc_, ha', hb') (hm, agrees)
-                   val at_m = impE (allInE correct hm) small
-                   val (one_, two) = (andE1 at_m, andE2 at_m)
-                   val first = #2 (sides_or one_)
-                   val second = (case #1 (sides_or two) of Node (_, _, [p]) => p | _ => raise MKTDS "all_right")
-                   val out = impI first (member_out hs (m, a', b') (assume first))
-                   val into = impI (in_set m (a', b')) (member_in hs (m, a', b') second (assume (in_set m (a', b'))))
-                 in by [andE2 (andE1 th), step, one_, two, out, into] (bot ()) end)) end
-          val zero_more = exInI l (is (plus c vl) c) E.zero_numeral (L.law_at L.plus_zero hs [c] [])
-          val right_c = all_right hc_ zero_more
+          (* the members of the set are the true numbers up to c *)
+          val agrees = impE (iffE1 (correct_means env (hc_, ha', hb') (concl correct))) correct
+          val right_c = in_agreement agrees (hc_, exInI l (is (plus c vl) c) E.zero_numeral (L.law_at L.plus_zero hs [c] []))
+          (* the answer opens j as a triple again, which is the same one *)
           val out = impI answer_says (members (assume answer_says, fn (hc2, th) => members (andE2 th, fn (ha2, th) => members (andE2 th, fn (hb2, th) =>
             let
-              val (c2, a2, b2) = (element hc2, element ha2, element hb2)
-              val hs = closed_all [hc2, ha2, hb2] @ hs
               val (e2, m2) = (andE1 (andE2 th), andE2 (andE2 th))
-              fun plain (a, b, c) e = opened_pairs (is vj (code_pair a (code_pair b c))) e
-              val (e3, e4) = same_parts hs (a2, code_pair b2 c2, a', code_pair b' c) (L.chain hs [L.symmetric hs (plain (a2, b2, c2) e2), plain (a', b', c) e_j])
-              val (e5, e6) = same_parts hs (b2, c2, b', c) e4
-              fun same (h, h') e = M.same_numeral (h, h') e
-              val th = member_out hs (c2, a2, b2) m2
-              val th = move (fn w => in_set w (a2, b2)) (same (hc2, hc_) e6) th
-              val th = move (fn w => in_set c (a', w)) (same (hb2, hb') e5) (move (fn w => in_set c (w, b2)) (same (ha2, ha') e3) th)
+              val (ea, eb, ec) = same_triple hs ((ha2, hb2, hc2), e2) ((ha', hb', hc_), e_j)
+              val th = member_out (closed_all [hc2, ha2, hb2] @ hs) (element hc2, element ha2, element hb2) m2
+              val th = move (fn w => in_set c (a', w)) eb (move (fn w => in_set c (w, element hb2)) ea (move (fn w => in_set w (element ha2, element hb2)) ec th))
             in by [th, right_c, truth_] fact end))))
           val back = impI fact
             (let
-               val inside = by [assume fact, right_c, truth_] (in_set c (a', b'))
                val g1 = some_body answer_says hc_
                val g2 = some_body g1 ha'
                val g3 = some_body g2 hb'
                val goal = case g3 of Node (_, _, [_, q]) => q | _ => raise MKTDS "back"
-             in some answer_says hc_ (andI2 (hd belows) (some g1 ha' (andI2 (List.nth (belows, 1)) (some g2 hb' (andI2 (List.last belows)
-                  (andI2 e_j (member_in hs (c, a', b') goal inside))))))) end)
+               val inside = member_in hs (c, a', b') goal (by [assume fact, right_c, truth_] (in_set c (a', b')))
+             in some answer_says hc_ (andI2 (hd belows) (some g1 ha' (andI2 (List.nth (belows, 1)) (some g2 hb' (andI2 (List.last belows) (andI2 e_j inside)))))) end)
         in iffI out back end))))
 
     (* ---- some j is a certificate ---- *)
     val certificate_exists = K.with_parts (fn known => K.with_judgement known (fn (hc_, no) =>
-      let
-        val c = element hc_
-        val named_set = allInE (allE D.true_numbers MKTDSNamedSets.finite_sets_have_names) hc_
-        val goal = ex_in j numerals certificate_says
-      in members (named_set, fn (ha0, th) => members (th, fn (hb0, names) =>
-           members (allInE E.closed_terms_have_values ha0, fn (ha', ea) => members (allInE E.closed_terms_have_values hb0, fn (hb', eb) =>
-             members (allInE E.closed_terms_have_values (L.closed (closed_all [hb', hc_]) (code_pair (element hb') c)), fn (ht, et) =>
-               members (allInE E.closed_terms_have_values (L.closed (closed_all [ha', ht]) (code_pair (element ha') (element ht))), fn (hy, ey) =>
-        let
-          val (a0, b0, a', b', t, y) = (element ha0, element hb0, element ha', element hb', element ht, element hy)
-          val hs = [ha0, hb0] @ closed_all (hc_ :: ha' :: hb' :: ht :: hy :: hks)
-          val a_small = at_most hs (ha', y) (first_part hs (ha', ht, ey))
-        in second_part hs (ha', ht, ey) (fn (hs, w, e) =>               (* t + w = y *)
+      members (allInE true_numbers_have_names hc_, fn (ha', th) => members (th, fn (hb', agrees) =>
+        members (allInE (allInE (allInE triples_have_numbers ha') hb') hc_, fn (hy, th) =>
           let
-            fun inner hs (hr, w1, e1) =              (* r + w1 = t gives r below y *)
-              let val r = element hr val whole = plus (plus r w1) w
-              in at_most hs (hr, y) (plus w1 w, L.chain hs [L.calculate hs (plus r (plus w1 w)) whole, L.rewritten hs [e1] whole, e]) end
-            val b_small = let val (w1, e1) = first_part hs (hb', hc_, et) in inner hs (hb', w1, e1) end
-          in second_part hs (hb', hc_, et) (fn (hs, w1, e1) =>
-            let
-              val c_small = inner hs (hc_, w1, e1)
-              val whole = code_pair a' (code_pair b' c)
-              val e_j = up_to [F.pa_pair_name] (is y (pa_pair a' (pa_pair b' c))) (L.symmetric hs (L.chain hs [L.rewritten hs [et] whole, ey]))
-              val says_y = put [] y j certificate_says
-              val g1 = some_body says_y hc_
-              val g2 = some_body g1 ha'
-              val [_, named, correct] = (case some_body g2 hb' of Node (_, _, [p, Node (_, _, [q, r])]) => [p, q, r] | _ => raise MKTDS "certificate_exists")
-              val named_ = K.named_in known hs (named, hc_, no)
-              (* the set of a and b is that of a0 and b0 *)
-              fun same_set hm =
-                let
-                  val m = element hm
-                  val hs = number_closed hm :: hs
-                  fun way ((a, b), (a', b')) (ea, eb) = impI (in_set m (a, b)) (members (open_def_with [fresh ()] (assume (in_set m (a, b))), fn (hq, e) =>
-                    let val hs = hq :: hs val q = element hq
-                    in MKTDSArithmeticDivisibility.divides_intro hs (N.member_modulus m b', a') q
-                         (L.chain hs [L.symmetric hs (L.rewritten hs [eb] (times (N.member_modulus m b) q)), e, ea]) end))
-                in iffI (way ((a0, b0), (a', b')) (ea, eb)) (way ((a', b'), (a0, b0)) (L.symmetric hs ea, L.symmetric hs eb)) end
-              (* m is in the set <-> m is a true number, for m up to c *)
-              fun right hm small =
-                let
-                  val m = element hm
-                  val at_most_ = let val r = fresh () in close_def_with [r] (MKTDSArithmeticDivisibility.at_most m c)
-                                   (members (small, fn (hr, e) => exInI r (is (plus m (Var r)) c) hr e)) end
-                in by [same_set hm, impE (allInE (open_def_with [fresh ()] names) hm) at_most_] (iff (in_set m (a', b')) (true_number m)) end
-              val correct_ = case correct of Node (_, [m'], [_, Node (_, _, [small, both])]) =>
-                  let
-                    val hm = number m'
-                    val m = Var m'
-                    val h_small = assume small
-                    val hs = number_closed hm :: hs
-                    val agrees = agrees_by (m, a', b') (fn hr => fn less => right hr (less_is_below hs (hr, m, c) less h_small))
-                    val step = step_means (env_with P.y_ hy) (hc_, ha', hb') (hm, agrees)
-                    val (first, second) = (case both of Node (_, _, [Node (_, _, [_, p]), Node (_, _, [Node (_, _, [q]), _])]) => (p, q) | _ => raise MKTDS "correct_")
-                    val into = impI (in_set m (a', b')) (member_in hs (m, a', b') first (assume (in_set m (a', b'))))
-                    val out = impI second (member_out hs (m, a', b') (assume second))
-                  in allInI m' numerals (impI small (by [right hm h_small, step, into, out] both)) end
-                | _ => raise MKTDS "certificate_exists"
-            in exInI j certificate_says hy (some says_y hc_ (andI2 c_small (some g1 ha' (andI2 a_small (some g2 hb' (andI2 b_small
-                 (andIs [e_j, named_, correct_]))))))) end) end) end)))))) end))
+            val [e_y, a_small, b_small, c_small] = parts 4 th
+            val says_y = put [] (element hy) j certificate_says
+            val g1 = some_body says_y hc_
+            val g2 = some_body g1 ha'
+            val (named, correct) = (case some_body g2 hb' of Node (_, _, [_, Node (_, _, [q, r])]) => (q, r) | _ => raise MKTDS "certificate_exists")
+            val named_ = K.named_in known (closed_all (hc_ :: ha' :: hb' :: hy :: hks)) (named, hc_, no)
+            val correct_ = impE (iffE2 (correct_means (env_with P.y_ hy) (hc_, ha', hb') correct)) agrees
+          in exInI j certificate_says hy (some says_y hc_ (andI2 c_small (some g1 ha' (andI2 a_small (some g2 hb' (andI2 b_small (andIs [e_y, named_, correct_]))))))) end)))))
 
     (* ---- the instances of the formula ---- *)
     val [r_part, s_part, q_part] = P.parts_of
@@ -366,19 +441,19 @@ struct
       in move (fn w => A.substitution e w y vj) same h2 end) end
     val both_put = andI2 (put_for P.y_ r_closed (vr', #2 r_facts)) (put_for P.u_ s_closed (vs', #2 s_facts))
     val answer_put = put_for P.y_ q_closed (vq', #2 q_facts)
-    (* |- PA proves or refutes the code e, and PA |- e <-> what the formula says *)
+    (* PA proves the code e if what the formula says is so, and else it refutes e *)
     fun truth_of_code h th ((c, form), says_) =
       let
         val s = #s env
         val th = P.folded (fn c => conj (sy "decided" [c, s]) (iff (holds c s) says_)) c th
         val e = #3 (W.ends h)
         val sets = #sets env
-        val d = T.at_value T.undecided_ sets (hd (#places env)) h (andE1 th)
-        val out = impI (shows e) (impE (iffE1 (andE2 th)) (T.holds_by sets h (assume (shows e))))
-        val back = impI says_ (T.at_value shows sets (hd (#places env)) h (impE (iffE2 (andE2 th)) (assume says_)))
-      in (d, iffI out back) end
-    val (r_decided, r_means) = truth_of_code r_closed is_certificate_truth (r_part, certificate_says)
-    val (q_decided, q_means) = truth_of_code q_closed answer_truth (q_part, answer_says)
+        val yes = impI says_ (T.at_value shows sets (hd (#places env)) h (impE (iffE2 (andE2 th)) (assume says_)))
+        val shown = impI (shows e) (T.holds_by sets h (assume (shows e)))
+        val decided_ = T.at_value T.undecided_ sets (hd (#places env)) h (andE1 th)
+      in [yes, by [shown, decided_, andE2 th] (imp (neg says_) (shows (oneg e)))] end
+    val r_truth = truth_of_code r_closed is_certificate_truth (r_part, certificate_says)
+    val q_truth = truth_of_code q_closed answer_truth (q_part, answer_says)
     fun at_numeral hn th = allInE (allInI j numerals th) hn       (* th for the numeral n in place of j *)
 
     (* |- closes e predicate s1, with the code e written out *)
@@ -390,53 +465,36 @@ struct
       in up_to [#predicate P.names] (W.closes e P.predicate s) h end
 
     (* ---- the theorem ---- *)
-    (* [WHY] a theorem with a variable: up_to would open each negation inside the long code that is put for it *)
-    val refutation_opened = let val h = assume (shows (oneg va)) in allI a (impI (concl h) (up_to ["code_neg"] (shows (oimp va code_bot)) h)) end
+    (* The least certificate n is found, and the answer at n decides the fact. The formula with the numeral codes vr', vs' and vq' for its parts: *)
+    val least' = sy "code_least" [P.y_, P.z_, P.u_, vr', vs', vq']
+    fun decides_fact e = conj (imp fact (shows e)) (imp (neg fact) (shows (oneg e)))
+    val search_decides_fact = members (certificate_exists, fn certificate =>
+      least_represented (fn n => put [] n j certificate_says) (P.y_, P.u_, vr', vs')
+        (fn hk => fn use => use (put [] (element hk) j r_code, List.map (at_numeral hk) (both_put :: r_truth))) certificate (fn (hn, is_certificate, least) =>
+          let
+            val a' = case concl least of Node (_, _, _ :: a' :: _) => a' | _ => raise MKTDS "search_decides_fact"
+            val th = impE (at_with [] [P.y_, P.z_, P.u_, vr', vs', vq'] MKTDSArithmeticSearch.least_is_decided) able
+            val th = impEs (at_with [] [a', put [] (element hn) j q_code] (allInE th hn)) [least, at_numeral hn answer_put]
+            val right = impE (at_numeral hn (impI certificate_says answer_is_right)) is_certificate
+          in by (th :: right :: List.map (at_numeral hn) q_truth) (decides_fact least') end))
     (* the hypotheses are those of numbers and trees, and that e' is the formula with the numerals put for its variables *)
     val instance_is_decided =
       let
         val ve' = Var (V "e'")
         val se = assume (set ve')
-        val goal = conj (imp fact (shows ve')) (imp (neg fact) (shows (oneg ve')))
-        val least' = sy "code_least" [P.y_, P.z_, P.u_, vr', vs', vq']
-        val searched = members (certificate_exists, fn (hn, h) =>
-          let
-            fun is_certificate n = shows (put [] n j r_code)
-            val shown = impE (iffE2 (at_numeral hn r_means)) h
-          in members (least_number is_certificate (hn, shown), fn (hn, th) =>
-               let
-                 val n = element hn
-                 val (yes, none) = (andE1 th, andE2 th)
-                 fun at e = put [] n j e
-                 val hk = number k
-                 val small = assume (smaller vk n)
-                 val e' = V "e"
-                 val refuted = let val e = put [] vk j r_code in
-                   impI (concl small) (exI e' (conj (conj (A.substitution (Var e') vr' P.y_ vk) (A.substitution (Var e') vs' P.u_ vk)) (shows (oimp (Var e') code_bot))) e
-                     (andI2 (at_numeral hk both_put) (impE (allE e refutation_opened)
-                       (by [at_numeral hk r_decided, impE (allInE none hk) small] (shows (oneg e)))))) end
-                 val refuted_below = close_def_with [k, l, e'] (sy "refutedBelow" [n, P.y_, P.u_, vr', vs']) (allInI k numerals refuted)
-                 val first_ = close_def_with [] (sy "isLeastWith" [n, at r_code, P.y_, P.u_, vr', vs']) (andIs [at_numeral hn both_put, yes, refuted_below])
-                 val th = impE (at_with [] [P.y_, P.z_, P.u_, vr', vs', vq'] MKTDSArithmeticSearch.least_is_decided) able
-                 val th = impEs (at_with [] [at r_code, at q_code] (allInE th hn)) [first_, at_numeral hn answer_put]
-                 val right = at_numeral hn (impI certificate_says answer_is_right)
-                 val right = impE right (impE (iffE1 (at_numeral hn r_means)) yes)
-               in by [th, right, at_numeral hn q_means, at_numeral hn q_decided]
-                    (conj (imp fact (shows least')) (imp (neg fact) (shows (oneg least')))) end) end)
         (* the instance is code_least of the closed parts *)
         val whole =
           let val sets = se :: sets1
               val s_open = W.closing_of (#places env1) sets (List.map #2 [r_facts, s_facts, q_facts]) P.least_certificate
               val own = up_to [#predicate P.names] (W.closes least' P.predicate s1) s_open
               val same = T.one_value (P.least_is_set sets least' :: sets) (place1 P.y_) own (assume (W.closes ve' P.predicate s1))
-          in move (fn w => conj (imp fact (shows w)) (imp (neg fact) (shows (oneg w)))) same searched end
+          in move decides_fact same search_decides_fact end
         (* the closed parts exist *)
         fun closed_part (c', (c, _), code) th =
           obtain (allInE (allInE (at_with [is_set [] P.y_] [P.y_] W.codes_are_closed) code) (place1 P.y_)) (fn (w, h) =>
             let val (Var x, body) = (c', conj (mem c' MKTDSMetalemmaVerifier.codes) (W.closes c' c s1))
             in impEs (allE (Var w) (allI x (impIs [mem c' MKTDSMetalemmaVerifier.codes, W.closes c' c s1] th))) [andE1 h, andE2 h] end)
-        val th = closed_part (vr', r_part, P.r_code) (closed_part (vs', s_part, P.s_code) (closed_part (vq', q_part, P.q_code) whole))
-      in th end
+      in closed_part (vr', r_part, P.r_code) (closed_part (vs', s_part, P.s_code) (closed_part (vq', q_part, P.q_code) whole)) end
   end
 end;
 
@@ -473,24 +531,20 @@ struct
               val (e1, e2) = (andE1 (andE2 th), andE2 (andE2 th))
               val e1 = opened_pairs (is vi (code_pair f g)) e1
               val (ef, eg) = same_parts hs (f, g, ku, ka) (L.chain hs [L.symmetric hs e1, L.symmetric hs e_i])
-              fun numbered h (hn, k1, t) e = C.number_by (t, number_closed h, hn, k1, e)
-              val own = C.number_of [numbered hf pu ef, numbered hg pa eg] judged
-              val hw = #2 (C.number_parts own)
-            in C.with_value own (fn (hk, k1, e) => C.number_by (#1 (C.number_parts own), number_closed hc_, hk, k1, L.chain (number_closed hk :: hw :: hs) [e2, e])) end))
+              fun numbered h e pn = C.moved_number (number_closed h) e (C.numeral_number pn)
+              val own = C.number_of [numbered hf ef pu, numbered hg eg pa] judged
+            in C.moved_number (number_closed hc_) e2 own end))
     fun named_in (pu, pa, e_i) hs (named, hc_, no) =
-      let val c = element hc_ in
-        let
-          val (hku, hka) = (#1 pu, #1 pa)
-          val hs = closed_all [hku, hka] @ hs
-          val u_small = at_most hs (hku, vi) (first_part hs (hku, hka, e_i))
-          val own = C.number_of [C.numeral_number pu, C.numeral_number pa] judged
-          val code = case concl own of Node (_, _, [code, _]) => code | _ => raise MKTDS "named_in"
-          val e2 = impEs (at_with [] [c, code, judged] D.equal_numbers) [no, own]
-          val e1 = opened_pairs (is vi (pa_pair (element hku) (element hka))) (L.symmetric hs e_i)
-          val g = some_body named hku
-        in some named hku (andI2 u_small (second_part hs (hku, hka, e_i) (fn (hs, w, e) =>
-             some g hka (andI2 (at_most hs (hka, vi) (w, e)) (andI2 e1 e2))))) end
-      end
+      let
+        val (hku, hka) = (#1 pu, #1 pa)
+        val hs = closed_all [hku, hka] @ hs
+        val own = C.number_of [C.numeral_number pu, C.numeral_number pa] judged
+        val e1 = opened_pairs (is vi (pa_pair (element hku) (element hka))) (L.symmetric hs e_i)
+        val e2 = impEs (at_with [] [element hc_, code_of own, judged] D.equal_numbers) [no, own]
+        val u_small = at_most hs (hku, vi) (first_part hs (hku, hka, e_i))
+      in some named hku (andI2 u_small (second_part hs (hku, hka, e_i) (fn (hs, w, e) =>
+           some (some_body named hku) hka (andI2 (at_most hs (hka, vi) (w, e)) (andI2 e1 e2))))) end
+    and code_of h = case concl h of Node (_, _, [code, _]) => code | _ => raise MKTDS "code_of"
   end
 end;
 

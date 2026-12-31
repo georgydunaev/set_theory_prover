@@ -491,6 +491,8 @@ number_says_listed_proof | the code of a PA term for the number of the judgement
 rule_listed_proof | the code of the PA formula of the rule: if v is a listing of κ for p and u proves κ ⟶ φ in PA, a proof w with isListedProof(w, p, φ) holds both
 true_numbers | the class of the numerals that are the number of a true judgement, a member of true_judgements
 agreesBelow | for each numeral u less than n: 1 + (u + 1) · b divides a if and only if u is in true_numbers
+agreesUpTo | for each numeral u up to n: 1 + (u + 1) · b divides a if and only if u is in true_numbers
+represents | PA decides w by r: for each numeral k, r at k for y (which is s at k for u) is provable if k is in w, and refutable if not | Example: the formula "y + y = 6" represents the class with the one numeral 3. | Counterexample: "the formula with the number y is provable" represents no class: PA does not refute it for each formula that has no proof.
 code_later_rules | the code of the disjunction of the formulas of the rules that code_step does not list itself
 code_step | the code of the formula "n is the number of a judgement that some rule gives from judgements with smaller numbers in the set coded by a and b"
 code_some_triple | the code of the formula "y is the pair (a, (b, c)) for some a, b, c up to y such that p", where y is the name of a variable
