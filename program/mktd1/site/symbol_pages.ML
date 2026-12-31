@@ -30,7 +30,7 @@ fun role_text (r: symbol_role) : string =
     | RoleMeta => "reflective symbol (speaks about syntax or derivability)"
     | RoleNotation => "notation (punctuation or part of a binder, no meaning of its own)"
     | RoleSort => "name of a sort or type"
-    | RoleSortFamily => "family of sorts indexed by a sort (not itself a sort)"
+    | RoleSortConstructor => "sort constructor (takes a sort and gives a sort; not itself a sort)"
     | RoleVariable => "variable letters"
     | RoleAnnotation => "printer annotation (only in displayed formulas with sorts)"
     | RoleMetatheory => "notation of the metatheory (not in either formal language)"
@@ -43,7 +43,7 @@ fun role_short (r: symbol_role) : string =
     | RoleMeta => "reflective"
     | RoleNotation => "notation"
     | RoleSort => "sort"
-    | RoleSortFamily => "sort family"
+    | RoleSortConstructor => "sort constructor"
     | RoleVariable => "variables"
     | RoleAnnotation => "annotation"
     | RoleMetatheory => "metatheory"
@@ -58,7 +58,7 @@ fun system_text (sy: symbol_system) : string =
 
 (* Laws and a formation rule exist only for symbols that build expressions with a meaning. *)
 fun has_laws (slug: string) : bool =
-  List.exists (fn r => r = RoleTheory orelse r = RoleLogic orelse r = RoleMeta orelse r = RoleSort orelse r = RoleSortFamily)
+  List.exists (fn r => r = RoleTheory orelse r = RoleLogic orelse r = RoleMeta orelse r = RoleSort orelse r = RoleSortConstructor)
     (#1 (symbol_role_info slug));
 
 fun symbol_kind_html slug =
@@ -66,6 +66,41 @@ fun symbol_kind_html slug =
 
 val example_sequent =
   "(" ^ g_math_script_cap_w ^ ", C " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")";
+
+(* When the sort constructor Expression is a functor (Morty, 2026-12-31): a part of the page expression-sort.html.
+   [WHY] The label is "Sort Constructor" and not "Sort Functor", because the entry gives only the action on sorts, and
+   because "functor" has another meaning in Standard ML. *)
+val expression_as_functor =
+  let
+    val arrow = " " ^ g_rightwards_arrow ^ " "
+    val mapsto = " " ^ g_rightwards_arrow_from_bar ^ " "
+    val isin = " " ^ g_element_of ^ " "
+  in
+    htP (htStrong "Is it a functor?" ^ " (In the sense of category theory, not of Standard ML.) By itself it is not: " ^
+         htCode ("A" ^ mapsto ^ "A.Expression") ^ " says only what happens to sorts. A functor also sends each morphism " ^
+         htCode ("A" ^ arrow ^ "B") ^ " to a function " ^ htCode ("A.Expression" ^ arrow ^ "B.Expression") ^
+         ", and it respects identities and composition. So the answer depends on the choice of the morphisms:") ^
+    htUl (
+      htLi (htStrong "All functions" ^ ": no function on expressions agrees with the values. There are only countably many expressions. If there are uncountably many classes, some class " ^
+            htCode "b" ^ " is the value of no expression without free variables, and the constant function with the value " ^ htCode "b" ^
+            " has no expression as its result.") ^
+      htLi (htStrong "Functions given by a term" ^ ": yes. A morphism " ^ htCode ("A" ^ arrow ^ "B") ^ " is an expression " ^ htCode "t : B.Expression" ^
+            " whose only free variable is " ^ htCode "x : A" ^ ". It acts by " ^
+            htAA [htAttr "href" "implicit-substitution.html"] "substitution" ^ ": " ^ htCode ("e" ^ mapsto ^ "t[e/x]") ^
+            ". For example, " ^ htCode ("(x" ^ isin ^ g_greek_small_omega ^ ")") ^ " is a morphism " ^ htCode ("Class" ^ arrow ^ "Bool") ^
+            " and sends a class term " ^ htCode "e" ^ " to the formula " ^ htCode ("(e" ^ isin ^ g_greek_small_omega ^ ")") ^ ".")) ^
+    htP ("For the second choice, let " ^ htCode "y : B" ^ " be the only free variable of " ^ htCode "s : C.Expression" ^
+         ". The two laws of a functor are:") ^
+    htUl (
+      htLi ("identity: " ^ htCode "x[e/x] = e" ^ ";") ^
+      htLi ("composition: " ^ htCode "(s[t/y])[e/x] = s[t[e/x]/y]" ^ ".")) ^
+    htP ("They hold for expressions without quotation and antiquotation, when expressions that differ only in the names of bound variables count as equal and substitution renames bound variables where needed. " ^
+         "This is an argument on paper, not a theorem checked by the pedestal. The substitution of the pedestal (" ^ htCode "04_subst.ML" ^
+         ") renames nothing and is refused where it would capture a variable. So it can happen that only one side of the second law is defined: for " ^
+         htCode ("s = " ^ g_for_all ^ "x (x" ^ isin ^ "y)") ^ " and " ^ htCode ("t = {z | z" ^ isin ^ "x}") ^
+         " the left side is refused, and the right side is " ^ htCode (g_for_all ^ "x (x" ^ isin ^ "{z | z" ^ isin ^ "e})") ^
+         " for an " ^ htCode "e" ^ " without free variables.")
+  end;
 
 val personal_symbol_pages : (string * string * string * string * string * string * string * string * (string * string) list) list = [
   ("quotation.html",
@@ -214,7 +249,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("Implicit Substitution " ^ g_math_bold_small_alpha ^ "[t/x]"),
    "Syntactic Hygiene &amp; Substitution",
    (g_math_bold_small_alpha ^ " : A.Expression, t : Class.Expression, x : Variable  " ^ g_rightwards_arrow ^ "  A.Expression"),
-   (htCode (g_math_bold_small_alpha ^ "[t/x]") ^ " is the result of putting " ^ htCode "t" ^ " for the free occurrences of " ^ htCode "x" ^ " in " ^ htCode g_math_bold_small_alpha ^ ", renaming bound variables to avoid capture. It is carried out at once when a term is built (" ^ htCode "simSubst" ^ ", " ^ htCode "04_subst.ML" ^ "; " ^ htCode "LetSubst.subst_fm" ^ ") and leaves no node in the syntax. It is refused when " ^ htCode "x" ^ " occurs inside a quotation."),
+   (htCode (g_math_bold_small_alpha ^ "[t/x]") ^ " is the result of putting " ^ htCode "t" ^ " for the free occurrences of " ^ htCode "x" ^ " in " ^ htCode g_math_bold_small_alpha ^ ". It is carried out at once when a term is built (" ^ htCode "simSubst" ^ ", " ^ htCode "04_subst.ML" ^ "; " ^ htCode "LetSubst.subst_fm" ^ ") and leaves no node in the syntax. No bound variable is renamed: the substitution is refused when it would capture a free variable of " ^ htCode "t" ^ ", and when " ^ htCode "x" ^ " occurs inside a quotation."),
    (htP ("One of four constructs (FACTBOOK section 4): the explicit substitution " ^ htCode (g_math_bold_small_alpha ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket) ^ " (" ^ htAA [htAttr "href" "explicit-substitution.html"] "explicit-substitution.html" ^ ") is a node whose meaning is this operation (rule SigmaAx); the explicit let-binder is " ^ htAA [htAttr "href" "let-binder.html"] "let-binder.html" ^ " and the implicit let is " ^ htAA [htAttr "href" "where-let.html"] "where-let.html" ^ ". Whether " ^ htCode "t" ^ " may be substituted is the side condition " ^ htCode ("Fm.FFI(t, x, " ^ g_math_bold_small_alpha ^ ")") ^ ".")),
    ("(" ^ g_for_all ^ "x. " ^ g_math_bold_small_alpha ^ ") " ^ g_long_rightwards_double_arrow ^ " " ^ g_math_bold_small_alpha ^ "[t/x]"),
    [("explicit-substitution.html", ("Explicit Substitution " ^ g_math_bold_small_alpha ^ g_z_notation_left_image_bracket ^ "t/x" ^ g_z_notation_right_image_bracket)),
@@ -802,13 +837,13 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("The syntactic sort " ^ htCode "Variable" ^ " of variable identifiers in the pedestal AST. Distinct from " ^ htCode "Class" ^ " (semantic collections) and " ^ htCode "Class.Expression" ^ " (syntactic class terms)."),
    (htP (htStrong ("SML AST Constructor:") ^ " " ^ htCode ("OpConstructor UVariable") ^ " (" ^ htCode "TVariable" ^ ") in " ^ htCode "typetheory.ML" ^ ". A metavariable " ^ htCode ("v : Variable") ^ " is a " ^ htStrong ("variable-name variable") ^ " (or variable variable), whereas " ^ htCode ("x : Class") ^ " is a " ^ htStrong ("class variable") ^ ".")),
    "(x : Variable)",
-   [("name-sort.html", "Syntactic Name Sort Name"), ("expression-sort.html", "Syntactic Expression Functor .Expression"), ("variables.html", "Alphabet Variables Reference")]),
+   [("name-sort.html", "Syntactic Name Sort Name"), ("expression-sort.html", "Sort Constructor Expression"), ("variables.html", "Alphabet Variables Reference")]),
 
   ("expression-sort.html", "Expression", "The expressions of a sort (A.Expression)", "Metatheoretic AST Sorts", ("Sort Constructor (A " ^ g_rightwards_arrow ^ " A.Expression)"),
    ("Postfix sort constructor " ^ htCode "A.Expression" ^ " mapping any semantic sort " ^ htCode "A" ^ " (such as " ^ htCode "Class" ^ ", " ^ htCode "Bool" ^ ", " ^ htCode "Ctx" ^ ") to the syntactic sort of its AST expressions (e.g., " ^ htCode "Class.Expression" ^ ", " ^ htCode ("Bool.Expression = Fm") ^ ")."),
-   (htP (htStrong ("SML AST Representation:") ^ " Enforces the off-by-one metalevel invariant between semantic values (" ^ htCode "A" ^ ") and checkable syntactic AST expressions (" ^ htCode "A.Expression" ^ ").")),
+   (htP (htStrong ("SML AST Representation:") ^ " Enforces the off-by-one metalevel invariant between semantic values (" ^ htCode "A" ^ ") and checkable syntactic AST expressions (" ^ htCode "A.Expression" ^ ").")) ^ expression_as_functor,
    "(t : X.Expression)",
-   [("variable-sort.html", "Variable Sort Variable"), ("fm-sort.html", "Formula Sort Fm (= Bool.Expression)"), ("quotation.html", ("Quotation Brackets " ^ g_single_left_pointing_angle_quotation_mark ^ "..." ^ g_single_right_pointing_angle_quotation_mark))]),
+   [("variable-sort.html", "Variable Sort Variable"), ("fm-sort.html", "Formula Sort Fm (= Bool.Expression)"), ("implicit-substitution.html", ("Implicit Substitution " ^ g_math_bold_small_alpha ^ "[t/x]")), ("quotation.html", ("Quotation Brackets " ^ g_single_left_pointing_angle_quotation_mark ^ "..." ^ g_single_right_pointing_angle_quotation_mark))]),
 
   ("name-sort.html", "Name", "The sort of variable names", "Metatheoretic AST Sorts", "Syntactic Sort (Raw Variable Names)",
    ("The underlying syntactic sort " ^ htCode "Name" ^ " of variable name tokens lifted into " ^ htCode "Variable" ^ " via " ^ htCode "IVariable_t" ^ "."),
@@ -826,7 +861,7 @@ val personal_symbol_pages : (string * string * string * string * string * string
    ("The nullary constructor UTerm denotes the sort " ^ htCode "Term" ^ ". Applying the expression-sort constructor to Term gives " ^ htCode "Term.Expression" ^ ", used for term syntax in " ^ htCode "mktd1/main/all.ML" ^ " (such as " ^ htCode "[t@Term.Expression]" ^ " in quantifier instantiation schemas)."),
    (htP (htStrong ("SML AST Representation:") ^ " Represented by " ^ htCode "UTerm" ^ " (" ^ htCode ("TTerm = hugf UTerm") ^ ", " ^ htCode ("TTerm_Expression = addexpr TTerm") ^ ") and " ^ htCode "Large.Term.Expression" ^ " in " ^ htCode "typetheory.ML" ^ " and " ^ htCode "03_printers.ML" ^ ".")),
    "Term.Expression",
-   [("expression-sort.html", "Parameterized Expression Sort .Expression"), ("type-sort.html", "Sort of all types Type"), ("class-type.html", "Default Type Class")]),
+   [("expression-sort.html", "Sort Constructor Expression"), ("type-sort.html", "Sort of all types Type"), ("class-type.html", "Default Type Class")]),
 
   ("empty-list-const.html", "[]", "Empty Hypothesis Context ([])", "Metatheoretic &amp; Structural Constant", "Ctx",
    ("Denotes the empty hypothesis context " ^ htCode ("[] : Ctx") ^ " in sequent judgments " ^ htCode ("(" ^ g_math_script_cap_w ^ ", [] " ^ g_right_tack ^ " " ^ g_math_bold_small_phi ^ ")") ^ " . It is never a class: the empty Dunaev class list is written " ^ htCode "nil" ^ " (= " ^ g_empty_set ^ ", Entry ") ^ ref_entry "def_class_lists" ^ ").",
