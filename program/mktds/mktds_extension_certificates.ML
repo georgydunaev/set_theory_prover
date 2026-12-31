@@ -4,6 +4,7 @@
    isCorrectIn(h, a, b, c): the set that a and b name has each number up to c exactly if a rule leads to it from smaller members. Such sets exist
    for each c, and any two agree. isTrueIn(h, n): n is a member of such a set. *)
 use "mktds/mktds_extension_steps.ML";
+use "mktds/mktds_extension_sets.ML";
 structure MKTDSExtensionCertificates =
 struct
   local
@@ -13,7 +14,8 @@ struct
     structure Q = MKTDSCertificates
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
-    open MKTDSExtensionArithmetic MKTDSExtensionSteps
+    structure O = MKTDSExtensionOrder
+    open MKTDSExtensionArithmetic MKTDSExtensionSteps MKTDSExtensionSets
     val [k, l, m, n, p, q, t, e] = List.map V ["k", "l", "m", "n", "p", "q", "t", "e"]
     val [vk, vl, vm, vn, vp, vq, vt, ve] = List.map Var [k, l, m, n, p, q, t, e]
     val vh = Var (V "h")
@@ -56,12 +58,8 @@ struct
     fun below_by (a, b) (a', b') m f =         (* the sets agree below m *)
       let val z = fresh () val hz = point_of (Var z) val h = assume (less (Var z) m)
       in renamed_to (agree_below m (a, b) (a', b')) (allInI z points (impI (concl h) (f (hz, h)))) end
-    val most_of_less = all_points [k, m, c] (             (* k < m and m at most c: k at most c, and k < S(c) *)
-      let val hk = point_of vk val (h1, h2) = (assume (less vk vm), assume (at_most vm vc))
-      in impIs [concl h1, concl h2] (with_most h1 (fn (hi, e1) => with_most h2 (fn (hj, e2) =>
-           let val hs = [hk, hm, hc, hi, hj] val rest = sum (element hi) (element hj)
-           in most_intro (vk, vc) (point hs (next rest)) (combine hs [(one_, e1), (one_, e2)] (sum vk (next rest), vc)) end))) end)
-    fun most_trans (h1, h2, h3) k_less m_small = impEs (at_points most_of_less [h1, h2, h3]) [k_less, m_small]
+    fun most_of_less (h1, h2, h3) k_less m_small =          (* k at most c, from |- k < m and |- m at most c, for these three points *)
+      impE (at_points O.less_is_most [h1, h3]) (impEs (at_points O.less_most [h1, h2, h3]) [k_less, m_small])
     val correct_sets_agree =
       let
         val (h1, h2) = (assume (correct (va, vb, vc)), assume (correct (va', vb', vc')))
@@ -72,88 +70,38 @@ struct
           let
             val m' = element hm
             val (s1, s2) = (assume (at_most m' vc), assume (at_most m' vc'))
-            val agrees = below_by (va, vb) (va', vb') m' (fn (hz, h) => impEs (allInE ih hz) [h, most_trans (hz, hm, hc) h s1, most_trans (hz, hm, hc') h s2])
+            val agrees = below_by (va, vb) (va', vb') m' (fn (hz, h) => impEs (allInE ih hz) [h, most_of_less (hz, hm, hc) h s1, most_of_less (hz, hm, hc') h s2])
             val same = impE (at_points step_is_local [hm, ha, hb, ha', hb']) agrees
           in impIs [concl s1, concl s2] (by [same, correct_at h1 hm s1, correct_at h2 hm s2] (iff (member_of m' (va, vb)) (member_of m' (va', vb')))) end)
         val s1 = assume (at_most vm vc) val s2 = assume (at_most vm vc')
       in all_points [a, b, c, a', b', c', m] (impIs (List.map concl [h1, h2, s1, s2]) (impEs (allInE th hm) [s1, s2])) end
-    val most_reflexive = all_points [m] (most_intro (vm, vm) zero_point (allInE P.sum_zero hm))
+    (* From a set that is correct for all numbers less than c: the numbers up to c to which a rule leads from it are a set that is correct
+       up to c. The two sets agree below c, and a step depends on nothing else. *)
+    fun next_correct (ha, hb, hc) below use =          (* below: |- step z <-> member z, from |- z in points and |- z < c *)
+      with_set (env_of [(F.a_, ha), (F.b_, hb)]) (F.n_, Q.code_step) hc (fn (ha', hb', all_) =>
+        let
+          val (c, old, new) = (element hc, (element ha, element hb), (element ha', element hb'))
+          val correct_ = correct_by (#1 new, #2 new, c) (fn (hx, x_small) =>
+            let
+              val x = element hx
+              val agrees = below_by old new x (fn (hz, z_less) =>
+                let val z_small = most_of_less (hz, hx, hc) z_less x_small
+                    val z_below = impEs (at_points O.less_most [hz, hx, hc]) [z_less, x_small]
+                in by [below (hz, z_below), impE (allInE all_ hz) z_small] (iff (member_of (element hz) old) (member_of (element hz) new)) end)
+              val same = impE (at_points step_is_local [hx, ha, hb, ha', hb']) agrees
+            in by [same, impE (allInE all_ hx) x_small] (iff (step x new) (member_of x new)) end)
+        in use (ha', hb', correct_) end)
     fun some_correct c = ex_in a' points (ex_in b' points (correct (va', vb', c)))
     val correct_sets_exist =
       let
         val claim = R.exists F.a_ (R.exists F.b_ code_correct)
-        val [x1, x2] = List.map R.number [1, 2]
-        fun give c ha hb h =
-          let val inner = ex_in x2 points (correct (element ha, Var x2, c))
-          in exInI x1 (ex_in x2 points (correct (Var x1, Var x2, c))) ha (exInI x2 (correct (element ha, Var x2, c)) hb h) end
-        (* a set for c = 0: with 0, or without *)
-        val zero_only = fn (hm, small) => with_most small (fn (hk, e) => with_cases hm (fn z => z) (fn (hj, z) =>
-              absurd (eq (element hm) zero_) [hm, hk, hj] [(one_, e), (one_, sym z)] (sum (element hj) (element hk))))
-        fun nothing_below (a, b) (c, d) = below_by (a, b) (c, d) zero_ (fn (hz, h) => with_most h (fn (hk, e) =>
-              absurd (iff (member_of (element hz) (a, b)) (member_of (element hz) (c, d))) [hz, hk] [(one_, e)] (sum (element hz) (element hk))))
-        val two = next one_
-        val at_0 = step zero_ (zero_, zero_)
-        val (h_one, h_two) = (point [] one_, point [] two)
-        fun base (a, ha) no_or_yes =
-          give zero_ ha h_one (correct_by (a, one_, zero_) (fn (hm, small) =>
-            let val e = zero_only (hm, small)
-                val same = impE (at_points step_is_local [zero_point, zero_point, zero_point, ha, h_one]) (nothing_below (zero_, zero_) (a, one_))
-                val at0 = by [same, no_or_yes] (iff (step zero_ (a, one_)) (member_of zero_ (a, one_)))
-            in move (fn w => iff (step w (a, one_)) (member_of w (a, one_))) (sym e) at0 end))
-        val with_0 =
-          let val h = assume at_0
-              val m0 = divides_intro (modulus zero_ one_, two) h_one (ring [] (product (modulus zero_ one_) one_) two)
-          in base (two, h_two) (by [h, m0] (iff at_0 (member_of zero_ (two, one_)))) end
-        val without_0 =
-          let val h = assume (neg at_0)
-              val d = assume (member_of zero_ (one_, one_))
-              val no = with_quotient d (fn (hx, e) => with_cases hx
-                (fn z => absurd (bot ()) [hx] [(one_, sym e), (two, z)] zero_)
-                (fn (hj, z) => absurd (bot ()) [hx, hj] [(one_, e), (two, sym z)] (product two (element hj))))
-          in base (one_, h_one) (by [h, notI (concl d) no] (iff at_0 (member_of zero_ (one_, one_)))) end
-        val start = orE2 (by [] (disj at_0 (neg at_0))) with_0 without_0
-        fun continue (hm, ih) = members (ih, fn (ha, th) => members (th, fn (hb, h) =>
-          let
-            val (m', a0, b0) = (element hm, element ha, element hb)
-            val sm = next m'
-            val h_sm = point [hm] sm
-            val is_step = step sm (a0, b0)
-            fun extend (he, says) =           (* says: |- step (S m) <-> e = 0 *)
-              members (at_points sets_can_be_extended [ha, hb, hm, he], fn (ha1, th) => members (th, fn (hb1, th) =>
-                let
-                  val (a1, b1) = (element ha1, element hb1)
-                  fun at_ hz small = impE (allInE th hz) small
-                  fun different hz small = notI (eq (element hz) sm) (let val e = assume (eq (element hz) sm)
-                    in with_most small (fn (hk, e1) => absurd (bot ()) [hz, hk, hm] [(one_, e1), (one_, sym e)] (element hk)) end)
-                  fun up hz small = with_most small (fn (hk, e1) => most_intro (element hz, sm) (point [hk] (next (element hk)))
-                        (combine [hz, hk, hm] [(one_, e1)] (sum (element hz) (next (element hk)), sm)))
-                  fun old hz small = by [at_ hz (up hz small), different hz small, small] (iff (member_of (element hz) (a0, b0)) (member_of (element hz) (a1, b1)))
-                in give sm ha1 hb1 (correct_by (a1, b1, sm) (fn (hz, small) =>
-                     let
-                       val z = element hz
-                       fun below_z shorter = below_by (a0, b0) (a1, b1) z (fn (hk, less_) => old hk (shorter hk less_))
-                       val same = eq z sm
-                       val whole = iff (step z (a1, b1)) (member_of z (a1, b1))
-                       val case1 =
-                         let val e = assume same
-                             val agrees = below_by (a0, b0) (a1, b1) sm (fn (hk, less_) => old hk (with_most less_ (fn (hi, e1) =>
-                                   most_intro (element hk, m') hi (combine [hk, hi, hm] [(one_, e1)] (sum (element hk) (element hi), m')))))
-                             val local_ = impE (at_points step_is_local [h_sm, ha, hb, ha1, hb1]) agrees
-                             val own = at_ h_sm (at_points most_reflexive [h_sm])
-                             val not_small = notI (at_most sm m') (with_most (assume (at_most sm m')) (fn (hk, e1) => absurd (bot ()) [hk, hm] [(one_, e1)] (element hk)))
-                         in move (fn w => iff (step w (a1, b1)) (member_of w (a1, b1))) (sym e)
-                              (by [local_, says, own, not_small, refl sm] (iff (step sm (a1, b1)) (member_of sm (a1, b1)))) end
-                       val case2 =
-                         let val no = assume (neg same)
-                             val below = with_most small (fn (hk, e1) => with_cases hk
-                               (fn zz => raa (at_most z m') (notE no (combine [hz, hk, hm] [(one_, e1), (one_, sym zz)] (z, sm))))
-                               (fn (hj, zz) => most_intro (z, m') hj (combine [hz, hk, hj, hm] [(one_, e1), (one_, sym zz)] (sum z (element hj), m'))))
-                             val local_ = impE (at_points step_is_local [hz, ha, hb, ha1, hb1]) (below_z (fn hk => fn less_ => most_trans (hk, hz, hm) less_ below))
-                         in by [local_, correct_at h hz below, old hz below] whole end
-                     in orE2 (by [] (disj same (neg same))) case1 case2 end)) end))
-            val yes = let val h = assume is_step in extend (zero_point, by [h, refl zero_] (iff is_step (eq zero_ zero_))) end
-            val no = let val h = assume (neg is_step) in extend (h_one, by [h, allInE P.next_not_zero zero_point] (iff is_step (eq one_ zero_))) end
-          in orE2 (by [] (disj is_step (neg is_step))) yes no end))
+        fun give c (ha, hb, h) = renamed_to (R.says (env_of []) F.c_ claim c)
+              (exInI a' (ex_in b' points (correct (va', vb', element c))) ha (exInI b' (correct (element ha, vb', element c)) hb h))
+        val start = next_correct (zero_point, zero_point, zero_point) (fn (hz, h) =>
+              raa (iff (step (element hz) (zero_, zero_)) (member_of (element hz) (zero_, zero_))) (notE (at_points O.not_less_zero [hz]) h)) (give zero_point)
+        fun continue (hm, ih) = cut_members (ih, fn (ha, th) => cut_members (th, fn (hb, h) =>
+          let val h_next = point [hm] (next (element hm))
+          in next_correct (ha, hb, h_next) (fn (hz, less_) => correct_at h hz (impE (iffE1 (at_points O.next_most [hz, hm])) less_)) (give h_next) end))
         val th = R.induction (env_of []) (F.c_, claim) start continue
       in all_points [c] (renamed_to (some_correct vc) (allInE th hc)) end
   end

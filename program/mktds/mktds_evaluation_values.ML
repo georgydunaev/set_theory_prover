@@ -29,7 +29,7 @@ struct
     val nothing = [h_one, h_one, zero_point]
     fun not_in_nothing hx h =            (* Bot from |- x is an entry of the empty set *)
       let val both = open_def_with [] h
-      in notE zero_is_out (move (fn w => member_of w (one_, one_)) (impE (at_points only_zero [hx]) (andE1 both)) (andE2 both)) end
+      in notE zero_is_out (move (fn w => member_of w (one_, one_)) (impE (iffE1 (at_points MKTDSExtensionOrder.most_zero [hx])) (andE1 both)) (andE2 both)) end
     val no_entries =
       let val set_ = set_of_points nothing
           val hx = new_point () val h = assume (entry (element hx) set_)
@@ -80,7 +80,7 @@ struct
             (* v < S(m): v = m, or v < m *)
             fun by_v (hv, e2) at_m older =
               let val v' = element hv
-              in two_cases (eq v' m') at_m (fn no => older (impEs (andE1 (at_points less_next [hv, hm])) [e2, no])) end
+              in two_cases (eq v' m') at_m (fn no => older (by [impE (iffE1 (at_points less_next [hv, hm])) e2, no] (less v' m'))) end
             fun with_m h = with_most h (fn (hj, e) =>            (* m + j = t *)
               let val j = element hj
                   val new_ = impE (allInE (allInE (opened_fresh given_) hm) hj) e

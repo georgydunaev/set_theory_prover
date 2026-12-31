@@ -45,7 +45,7 @@ struct
     val () = atom "code_set_provable_at" (fn env => fn [r] => symbol_for (set_provable_at (closed_value_of env r) (value_at_n env)) | _ => raise MKTDS "code_set_provable_at")
 
     (* ---- each n_ is no proof of falsity, or this has a proof ---- *)
-    val hbot = M.tree [] code_bot
+    val hbot = MKTDSJudgements.falsity_tree
     val scheme_of = fn r => oneg (set_proof_of r)
     val each_number_is_no_proof =        (* PA proves "n_ is no proof of falsity" is provable in set_theory at the numeral of n_. r is the quotation of falsity, r' that of this formula *)
       let
@@ -75,7 +75,7 @@ struct
             fun yes h = use_law falsity_gives_all hs [n, instance_] [ti, move (fn w => proves_set (n, w)) e h]
             fun no h =
               let val th = follow [at_c, number_r, truth_] hs said_ [name_n] [use_law untrue_is_refuted_at hs [u, t] [h, name_by hs [name_n, name_r] (t, u)]]
-              in use_law provable_is_set_provable hs [instance_] [ti, th] end
+              in use_law provable_is_set_provable hs [instance_] [th] end
             val th = two_cases (proves_set (n, P.point r)) yes no
             val goal = set_provable_at (#point at_c) n
             val th = folded_ goal (exInI k (conj (numeral vk n) (set_provable (symbol "code_for_term" [#point at_c, vk]))) hk (andI2 kk th))
@@ -93,8 +93,7 @@ struct
     val proofs_of_set_theory =           (* all sets c. set_theory proves c <-> some w is a proof of c from the axioms for sets, as the judgement says it *)
       let
         val sc = assume (set vc)
-        val th = allSetE (impE (allE ST.coded_axioms (allE A.pa MKTDSAddedAxioms.deduction_theorem)) A.arithmetic_is_theory) sc
-        val th = move (fn w => iff (proves w vc) (#2 (F.sides th))) (sym (unfold [] ST.set_theory)) th
+        val th = allSetE ST.proved_from_assumptions sc
         val (p, q) = F.sides th
         val w = fresh ()
         val some = ex w (ST.set_proof (Var w) vc)

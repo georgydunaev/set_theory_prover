@@ -116,10 +116,10 @@ struct
                 (impEs (at_with sets [vx, u, move_name (next (element hn))] O.below_is_transitive) [allInE h (assume p1), new])
                 (is (fn w => O.below_ w (move_name (next (element hn)))) (assume p2) new)
             | _ => raise MKTDS "earlier_moves_are_below") end
-      in Fr.given_consistency (by_steps p base step) end
+      in (by_steps p base step) end
     val move_is_new =                                  (* all n in omega. not m_n in earlier_moves(n) *)
       let val h = assume (mem (move_name vn) (earlier vn))
-      in Fr.given_consistency (allInI n omega (notI (concl h)
+      in (allInI n omega (notI (concl h)
            (notE (allE (move_name vn) Fr.not_below_itself) (allInE (allInE earlier_moves_are_below hn) h)))) end
     (* |- p(x) for |- x in earlier_moves(n), from |- all k in omega. p(m_k) *)
     fun of_earlier hn p th h = members (A.out_of h, fn (hk, e) =>

@@ -1,5 +1,9 @@
 (* program/mktds/mktds_provability.ML: the formula "the formula with this quotation is provable in PA", and the first condition of Hilbert, Bernays
-   and Loeb for it. Untrusted: every theorem is a value of MKTDSPedestal.thm.
+   and Loeb for it: if PA proves a, it proves "a is provable".
+   The argument. If PA proves a, there is a tree u that is a proof of a. Let i be the number of the pair (u, a), k the number of u and t that of a. "To be a
+   proof" is decided in PA (mktds_proof_predicate.ML), so PA proves "i is the number of a proof", and by calculation i = (k, t). So PA proves
+   "some x is the number of a proof with the last formula t".
+   Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_selector_proofs.ML.dev.md. *)
 use "mktds/mktds_tree_proofs.ML";
 use "mktds/mktds_diagonal_lemma.ML";
@@ -25,6 +29,7 @@ struct
     val (numerals, shows, trees, has, codes, pa) = (A.numerals, E.shows, M.trees, M.has, V'.codes, A.pa)
     val (element, closed) = (A.element, E.closed_numeral)
     val sub_ = A.substitution
+    fun result_set h = hd (A.substitution_sets h)         (* |- isSet r, from |- isSubstitution(r, c, y, t) *)
     val [q, i, t] = List.map V ["q", "i", "t"]
     val [vq, vi, vt] = List.map Var [q, i, t]
     val predicate = MKTDSProofFormula.predicate
@@ -81,7 +86,8 @@ struct
        "some x is the number of a proof, with a last formula that has the number t": for a term t *)
     val (x_, f_, w_) = (P.x_, P.f_, P.w_)
     fun no c = oimp c code_bot
-    fun not_the_formula t = A.forall f_ (no (A.equal (A.variable x_) (F.pa_pair (A.variable f_) t)))
+    fun not_the_pair x t = A.forall f_ (no (A.equal x (F.pa_pair (A.variable f_) t)))
+    fun not_the_formula t = not_the_pair (A.variable x_) t
     val () = define_term ("code_provable", ["t"], no (A.forall x_ (oimp predicate (not_the_formula vt))))
     fun provable t = sy "code_provable" [t]
     (* PA proves provable(t), if it proves some a and t is the number of a *)
@@ -98,44 +104,48 @@ struct
         val (_, hi) = M.numbered h_pair
         val e' = V "e'"
         val h = assume (sub_ (Var e') predicate x_ vi)
-        val sets = [set_ vu, set_ va, set_ vi, hd (parts 3 (open_def h))]
+        val sets = [set_ vu, set_ va, set_ vi, result_set h]
         val closed_ = MKTDSArithmeticValues.closes_more (is_set [] predicate :: sets) (MKTDSArithmeticValues.closes_nothing (is_set [] predicate), F.name_of x_, hi, h)
         val th = E.given (is_set sets (pair vu va) :: sets) (impE (impI (concl hi) (impE (impI (concl closed_) th) closed_)) hi)
       in allSetIs [u, a, i] (allI e' (impIs [concl h_pair, concl h] th)) end
     val predicate_code = G.named_as (unfold [] predicate) (fn w => mem w codes)
       (S.code [MKTDSProofFormula.r_code, MKTDSProofFormula.s_code, MKTDSProofFormula.q_code] (definiens (unfold [] predicate)))
-    fun given_consistency th = impE (impI (sy "isConsistent" [pa]) th) MKTDSArithmeticModel.arithmetic_is_consistent
-    val provable_from_theorem = given_consistency (
+    val (hx, hf) = (F.name_of x_, F.name_of f_)
+    fun number_of (hi, _, _) = (element hi, closed hi)                     (* the numeral of a number, and |- it is a closed term *)
+    (* |- PA proves provable(t), from a pair: |- PA proves e, the formula predicate with i for x_, and |- PA proves i = (k, t).
+       In PA: if no x is a proof with the last formula t, take i for x and k for the first part of the pair. *)
+    fun shown_by_pair sets (he, (vi, ci), (k, ck), ct) (is_proof, is_pair) =
+      let
+        val vt = (case concl ct of Node (_, _, [t, _]) => t | _ => raise MKTDS "shown_by_pair")
+        val e = (case concl he of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "shown_by_pair")
+        fun absent x h = E.not_free_in (is_set [] x) h
+        val facts = [absent x_ ct, absent f_ ct, absent f_ ci, absent f_ ck, F.apart x_ f_, F.apart f_ x_]
+        val none = A.forall x_ (oimp predicate (not_the_formula vt))
+        val none_at_i = oimp e (not_the_pair vi vt)
+        val i_put =
+          let val p = fresh () val h = assume (sub_ e (Var p) x_ vi)
+              val th = put_with facts [h] (set_ (Var p) :: sets) (none_at_i, oimp (Var p) (not_the_formula vt), x_, vi)
+          in impE (at_with [is_set [] predicate] [predicate] (allSetI p (impI (concl h) th))) he end
+        val k_put = put_with facts [] sets (no (A.equal vi (F.pa_pair k vt)), no (A.equal vi (F.pa_pair (A.variable f_) vt)), f_, k)
+        val at_i = App (Known (K.instance_of hx (E.term_of ci) i_put), Hyp none)
+        val at_k = App (Known (K.instance_of hf (E.term_of ck) k_put), App (at_i, Known is_proof))
+      in G.named_as (unfold (body_variables (provable vt)) (provable vt)) shows (A.in_pa sets (no none) (Lam (none, App (at_k, Known is_pair)))) end
+    val provable_from_theorem =          (* all a, t. if PA proves a and t is the number of a, PA proves provable(t) *)
       let
         val h = assume (proves pa va)
         val hn = assume (C.is_number vt va)
         val (ha, ct, _) = C.number_parts hn
-        val (hx, hf) = (F.name_of x_, F.name_of f_)
-        val sa = A.member_set ha
       in allIs [a, t] (impIs [concl h, concl hn] (members (impE (allInE TP.trees_have_tree_proofs ha) h, fn (hu, proof_) =>
         O.with_number (M.tree [hu, ha] (pair (element hu) va)) (fn pi => O.with_number hu (fn pu =>
           G.put_closed x_ (closed (#1 pi)) predicate_code (fn he =>
             let
-              val (vu, vi, k, e) = (element hu, element (#1 pi), element (#1 pu), (case concl he of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "provable"))
-              val sets = [A.member_set hu, sa, A.member_set (#1 pi), A.member_set (#1 pu), A.member_set ct, hd (parts 3 (open_def he))]
-              val shown = impE (andE1 (impEs (allE e (at_with sets [vu, va, vi] instances_are_decided)) [#2 pi, he])) proof_
-              (* PA proves i = (k, t) *)
-              val pair_ = F.pa_pair k vt
-              val number_ = impEs (at_with [] [k, vt, vu, va] C.number_pair) [C.numeral_number pu, hn]
-              val same = impEs (at_with [] [vi, pair_, pair vu va] D.equal_numbers) [C.numeral_number pi, number_]
-              val (ci, ck) = (closed (#1 pi), closed (#1 pu))
-              fun absent x h = E.not_free_in (is_set [] x) h
-              val facts = [absent x_ ct, absent f_ ct, absent f_ ci, absent f_ ck, F.apart x_ f_, F.apart f_ x_]
-              val at_i = A.forall f_ (no (A.equal vi (F.pa_pair (A.variable f_) vt)))
-              val first =       (* i for x_ *)
-                let val p = fresh () val h = assume (sub_ e (Var p) x_ vi)
-                    val th = put_with facts [h] (set_ (Var p) :: sets) (oimp e at_i, oimp (Var p) (not_the_formula vt), x_, vi)
-                in impE (at_with [is_set [] predicate] [predicate] (allSetI p (impI (concl h) th))) he end
-              val second = put_with facts [] sets (no (A.equal vi pair_), no (A.equal vi (F.pa_pair (A.variable f_) vt)), f_, k)
-              val all_ = A.forall x_ (oimp predicate (not_the_formula vt))
-              val th = A.in_pa sets (no all_) (Lam (all_, App (App (Known (K.instance_of hf (E.term_of ck) second),
-                         App (App (Known (K.instance_of hx (E.term_of ci) first), Hyp all_), Known shown)), Known same)))
-            in G.named_as (unfold (body_variables (provable vt)) (provable vt)) shows th end)))))) end)
+              val (vu, i, k) = (element hu, number_of pi, number_of pu)
+              val sets = List.map A.member_set [hu, ha, #1 pi, #1 pu, ct] @ [result_set he]
+              val e = (case concl he of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "provable_from_theorem")
+              val is_proof = impE (andE1 (impEs (allE e (at_with sets [vu, va, #1 i] instances_are_decided)) [#2 pi, he])) proof_
+              val number_ = impEs (at_with [] [#1 k, vt, vu, va] C.number_pair) [C.numeral_number pu, hn]
+              val is_pair = impEs (at_with [] [#1 i, F.pa_pair (#1 k) vt, pair vu va] D.equal_numbers) [C.numeral_number pi, number_]
+            in shown_by_pair sets (he, i, k, ct) (is_proof, is_pair) end)))))) end
 
     (* ---- the operator, and the first condition ----
        [WHY] Of the tree part of a, not of a: so it has a value for each set a, and is a formula with a number. *)

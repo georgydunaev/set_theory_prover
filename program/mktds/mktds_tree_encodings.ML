@@ -102,9 +102,8 @@ struct
       let
         fun claim t = ex_in x trees (encodes vx t)
         fun some h = case concl h of Node (_, _, [e, t]) => exInI x (encodes vx t) (hd (parts_of h)) h | _ => wrong "some"
-      in E.induction ("isTreeClosed", trees, t, claim)
-           [(0, fn _ => h0, fn _ => some zero_code), (0, fn _ => h1, fn _ => some one_code),
-            (2, fn hs => two (hd hs, List.last hs), fn ps => members (#2 (hd ps), fn (_, k1) => members (#2 (List.last ps), fn (_, k2) => some (pair_of k1 k2))))] end
+      in M.tree_induction (t, claim) (some zero_code) (some one_code)
+           (fn ((_, p1), (_, p2)) => members (p1, fn (_, k1) => members (p2, fn (_, k2) => some (pair_of k1 k2)))) end
 
     (* ---- the code of a term ----
        codes: |- isEncodingOf(e, s) for some terms s; the code of u is made from them and from codes of the terms without variables, for which use gets
@@ -198,9 +197,7 @@ struct
                    result_ (h, ht) (both_runs (fn whole => fn (z1, z2) => after whole (both whole z1 z2) (hj, hy, andE1 k)) (h, ht) c1_ (d2, p2)
                                       (Pair (ha, hb), Leaf (assume (leaf_fact (element ht))))) (andE2 k))) end
           in impEs (T.by_tree_cases (fn a => imps (facts1 a) (claim (pair a (element ht)))) hs first_leaf first_pair) [d1, p1] end | _ => wrong "node") | _ => wrong "node")
-        val total = E.induction ("isTreeClosed", trees, x, claim)
-              [(0, fn _ => h0, fn _ => on_leaf h0 T.zero_leaf), (0, fn _ => h1, fn _ => on_leaf h1 T.one_leaf),
-               (2, fn hs => two (hd hs, List.last hs), fn ps => node (hd ps) (List.last ps))]
+        val total = M.tree_induction (x, claim) (on_leaf h0 T.zero_leaf) (on_leaf h1 T.one_leaf) (fn (p1, p2) => node p1 p2)
         val [he, ht] = List.map (assume o is_tree) [ve, vt]
         val h = assume (decodes ve vt)
         val all_ = open_ (allInE (MKTDSArithmeticLaws.renamed total) he) (fn (t', w', [d, c, m]) =>

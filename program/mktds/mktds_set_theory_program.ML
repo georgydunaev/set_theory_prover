@@ -28,7 +28,7 @@ struct
     val f0 = S.set_axiom
     (* the theorem without the four terms on which the truth formulas depend, and without the consistency of PA, which is a theorem *)
     fun for_no_terms th = List.foldl (fn (_, th) => allInE th (MKTDSArithmeticEquations.closed_numeral MKTDSArithmeticEquations.zero_numeral))
-          (MKTDSOpenProvability.for_closed MKTDSExtensionTruth.closed_variables (MKTDSFreshNames.given_consistency th)) MKTDSExtensionTruth.closed_variables
+          (MKTDSOpenProvability.for_closed MKTDSExtensionTruth.closed_variables th) MKTDSExtensionTruth.closed_variables
   in
     (* ---- the code of the judgement "c is an axiom for sets" ---- *)
     fun judged c = MKTDSJudgements.says ("says_set_axiom", [c])

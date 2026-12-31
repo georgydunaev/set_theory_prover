@@ -134,6 +134,6 @@ struct
         val all_ = all_true sets0 (x_, at_x) (v_i, at_each)
         val h' = move true_ (unfold (body_variables (Pr.provable t)) (Pr.provable t)) h
         val th = raa_not goal (by (h' :: all_ :: truth [] (no (A.forall x_ at_x))) (bot ()))
-      in Pr.given_consistency (allI s (impI (concl h_s) (allInI a M.trees (impI (concl h) th)))) end
+      in allI s (impI (concl h_s) (allInI a M.trees (impI (concl h) th))) end
   end
 end;

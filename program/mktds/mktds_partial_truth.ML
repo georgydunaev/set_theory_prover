@@ -18,7 +18,6 @@ struct
     val (c, n, r, t) = (V "c", V "n", V "r", V "t")
     val [vc, vn, vr, vt] = List.map Var [c, n, r, t]
     val omega = W.omega
-    val shown = MKTDSFreshNames.given_consistency
     fun by_completeness hc th = MKTDSExtensionProvability.by_completeness hc th
   in
     (* The assignment without entries. It gives 0 to each variable. *)
@@ -75,7 +74,7 @@ struct
               (R.holds (sy "code_and" [p, q]) zero)
         val c' = code_iff a b
         val th = proved (plain_ c') (move (fn w => R.holds w zero) (sym (R.definition c')) th)
-      in shown (allInI n omega (allInI c (level vn) (impI (concl h_sentence) th))) end
+      in allInI n omega (allInI c (level vn) (impI (concl h_sentence) th)) end
     val falsity_has_each_level =
       let val plain_bot = R.over [] code_bot
           val atom = A.into_class (code_bot, sy "atomic_formulas" []) (A.member_set plain_bot) (fn goal => case goal of
@@ -94,6 +93,6 @@ struct
         val c' = oneg (element ha)
         val no = impE (allE zero R.holds_falsity) R.none_for_all
         val th = proved (R.over [ha] c') (by [meaning R.holds_negation [ha], i, no] (R.holds c' zero))
-      in shown (allInI n omega th) end
+      in allInI n omega th end
   end
 end;

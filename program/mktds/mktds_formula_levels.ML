@@ -72,8 +72,8 @@ struct
     fun all_more l (hy, h) = by_clause (by_all, forall) l 1 [hy, h]
     (* |- all c in the class. p(c); a fact about the class comes with p, as in K.least_induction *)
     fun bounded_induction p cases = K.least_induction ("isBoundedClosed", bounded) p cases
-    fun some_induction l = K.least_induction_of (fn k => sy "isSomeClosed" [k, l], by_some l)
-    fun all_induction l = K.least_induction_of (fn k => sy "isAllClosed" [k, l], by_all l)
+    fun some_induction l = A.least_induction c (fn k => sy "isSomeClosed" [k, l], by_some l)
+    fun all_induction l = A.least_induction c (fn k => sy "isAllClosed" [k, l], by_all l)
 
     (* ---- codes of different forms ---- *)
     val symbols = ["code_exists", "code_neg", F.bounded_all, F.bounded_ex, "code_and", "code_or", "code_var",

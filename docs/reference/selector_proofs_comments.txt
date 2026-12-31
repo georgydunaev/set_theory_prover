@@ -138,12 +138,16 @@ free_for_leaf_rules | the class of the formulas that say, for quotations: v is f
 free_for_rules | the class of the formulas with the rules of FreeForIn for quoted applications and binders; under a binder of w, w must not be free in the term p
 provesCodeRules | d proves every formula in the six classes of rules about names, NotFreeIn and FreeForIn, from empty_name_rules to free_for_rules
 bounded_all | the code of ∀y. ∀z. (y + z = t ⟶ c): "c for all y ≤ t", if z ≠ y is not free in t and c
+strictly_bounded_all | the code of ∀y. ∀z. (y + S(z) = t ⟶ c): "c for all y < t", if z ≠ y is not free in t and c | Example: PA proves it for t = 0 and any formula c, since no number is below 0.
+isAuxiliary | z can be the second variable of a bounded quantifier over y in c: y and z are different names, c is a code, and z is not free in c | Example: z beside y in the code of "y = 0". | Counterexample: z beside y in the code of "y = z": a quantifier over z would bind the z of the formula.
 instancesProved | PA proves c[k/y] for each numeral k such that PA proves k + l = t for some numeral l, that is, for each k ≤ t
 instancesDecided | for each numeral k, PA proves or refutes the code c with k put for the variable y
 divides | PA proves "m * q = a" for some closed term q
 isInvertible | a is invertible modulo m: PA proves "a * x + m * y = m * z + 1" for some closed terms x, y, z
 isAtMost | PA proves "u + y = n" for some numeral y
+isCommonMultiple | each of the numbers 1, ..., n divides m: for each numeral d for which PA proves "d < n", d + 1 divides m | Example: 12 is a common multiple of 1, ..., 4. | Counterexample: 12 is no common multiple of 1, ..., 5.
 namesSet | a and b name the class s up to n: a numeral "u ≤ n" is in s exactly if PA proves that "(u + 1) * b + 1" divides a
+separatesSet | for each numeral u ≤ n: "(u + 1) * b + 1" divides a if u is in s, and a is invertible modulo this number if not | Example: b = 2, n = 1: a = 3 · 5 separates {0, 1}, and a = 3 separates {0}.
 isTreeClosed | the class r contains ∅ and {∅}, and with a and b the pair ⟨a, b⟩
 trees | the class of trees: the sets built from ∅ and {∅} by ordered pairs, as the least class with isTreeClosed
 isPairNumbered | if r gives a and b the numbers m and n, it gives ⟨a, b⟩ each numeral equal in PA to "(m + n) * (m + n) + m + 2"
@@ -175,9 +179,9 @@ isRightOfPairClosed | the class r gives program_right the result b for each pair
 isComputationClosed | the class r of triples ⟨j, ⟨x, y⟩⟩ is closed under the ten rules that say which result y a program j has for an input x
 tree_computations | the class of triples ⟨j, ⟨x, y⟩⟩ where the program j has the result y for the input x, as the least class with isComputationClosed
 isPrimitiveRecursive | the function g is primitive recursive on i: one program on trees has the result g(n) for each input n in i
-code_least | the code of "for some y: r, s for no u < y, and q"; if s is r with u for y: the least number with r has q
+code_least | the code of "for some y: r, no u < y has s, and q"; if s is r with u for y: the least number with r has q
 refutedBelow | for each numeral k less than n, r with k put for y and s with k put for u are the same code e, and PA proves "e ⟶ ⊥"
-canSearch | the side conditions of code_least: y, z, u are three different names, r, s, q are codes, and z, u, y are not free where they must not be
+canSearch | the side conditions of code_least(y, z, u, r, s, q): z and u are auxiliary beside y in r and in q, and z and y beside u in s | Example: r is the code of "y · y = 4", s that of "u · u = 4", and q that of "y = 2".
 isLeastWith | PA proves a, which is r with n put for y and also s with n put for u, and refutes r for each numeral less than n
 isEnvironmentClosed | the class r contains ∅, and with s each ⟨⟨x, n⟩, s⟩ for a name x ≠ y and a numeral n
 environments | the class of finite lists of pairs ⟨x, n⟩ of a name x ≠ y and a numeral n, which gives values to variables other than y
@@ -190,7 +194,7 @@ bounded_ex | the code of "for some y up to t, c", written as "not for all y up t
 holds | PA proves c with the numerals of the environment s put for its variables
 decided | PA proves or refutes c with the numerals of the environment s put for its variables
 decidedUpTo | for each numeral k up to t, PA decides c in the environment s with the value k for y added
-canBound | the conditions for a quantifier over y up to t in c: s gives y and z no value, b is t closed by s, and PA decides c up to b
+canBound | the conditions for a quantifier over y up to t in c: z is auxiliary, s gives y and z no value, b is t closed by s, and PA decides c up to b
 pa_pair | the term "(a + b) * (a + b) + a + 2" of PA, which gives the number of a pair of trees from the numbers a and b of its parts
 isLess | PA proves "u + S(l) = v" for some closed term l
 isBelow | the tree s has a smaller number than the tree t, by a proof in PA
@@ -487,6 +491,8 @@ number_says_listed_proof | the code of a PA term for the number of the judgement
 rule_listed_proof | the code of the PA formula of the rule: if v is a listing of κ for p and u proves κ ⟶ φ in PA, a proof w with isListedProof(w, p, φ) holds both
 true_numbers | the class of the numerals that are the number of a true judgement, a member of true_judgements
 agreesBelow | for each numeral u less than n: 1 + (u + 1) · b divides a if and only if u is in true_numbers
+agreesUpTo | for each numeral u up to n: 1 + (u + 1) · b divides a if and only if u is in true_numbers
+represents | PA decides w by r: for each numeral k, r at k for y (which is s at k for u) is provable if k is in w, and refutable if not | Example: the formula "y + y = 6" represents the class with the one numeral 3. | Counterexample: "the formula with the number y is provable" represents no class: PA does not refute it for each formula that has no proof.
 code_later_rules | the code of the disjunction of the formulas of the rules that code_step does not list itself
 code_step | the code of the formula "n is the number of a judgement that some rule gives from judgements with smaller numbers in the set coded by a and b"
 code_some_triple | the code of the formula "y is the pair (a, (b, c)) for some a, b, c up to y such that p", where y is the name of a variable
@@ -521,11 +527,11 @@ stage_step | the recursion step for the stages: s if c is the numeral 0, and nex
 isStageAttempt | t is a partial solution of the recursion for the stages: k is transitive, and on k the values of t satisfy the equation of stage_step
 stage_value | the stage c of the construction that begins with the code s, defined as the union of the values of all isStageAttempt solutions at c
 stage_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ stage_value(c, s): the function stage_value as one class
-isClosedFrom | r contains n and with each a also the code of its successor S(a)
-numerals_from | the least class that contains n and is closed under the successor of PA
 refutesAnInstance | for some parameter p, h contains the negation of d with the variable p for y
 isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h
 limit_of_stages | the class of the codes c such that for some numeral n PA proves stage_value(n, g) ⟶ c
+isValue | n is ∅, for "no value", or a member of the class k | Example: isValue(codes, code_bot).
+isAssignmentInto | s is a set that gives to each name nothing or a member of the class k, such as a code or a number of a complete extension | Example: ∅, which gives nothing to each name, is an assignment into each class.
 plain_names | the class of the names that are not parameters
 code_exists | the code of the formula ∃y. c, written as ¬∀y. ¬c
 code_truth | the code of the formula "t is the number of a true judgement": t ≤ c is in a set coded by a, b with code_is_correct, for some a, b, c
@@ -538,6 +544,7 @@ arithmetic_provability | the function that takes each set a to provability_of(a)
 code_numeral_rule | the code of the formula "n is (number of the numeral 0, 0), or (number of S(q), x + 1) for a smaller member (q, x) of the coded set"
 code_numeral_set | the code of the formula "each n up to c in the set coded by a and b satisfies code_numeral_rule"
 code_numeral_number | the code of the formula "t is a pair (q, x), where q is the number of the numeral of x"
+refutesUntrueBelow | PA refutes "p is a true number", at each numeral of p, for each number p < n of the extension h that is not true: the hypothesis of the induction for untrue_is_refuted | Example: n = 0, because no number is less than 0.
 code_provable_at_numeral | the code of the formula "the formula with the number r is provable in PA, with the numeral of n put for the variable n = '00'b"
 code_is_proof_of | the code of the formula "t is the number of a proof in PA of the formula with the number s"
 number_number_code_for_term | a term of PA for number_code_for_term on numbers: if a and b have the numbers of t and u, it has the number of number_code_for_term(t, u)

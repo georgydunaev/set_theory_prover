@@ -79,15 +79,12 @@ struct
         fun claim u = ex q (conj (set vq) (is_name vq u))
         fun enter i (p, u) sets prove = A.in_least (pair p u, tree_names) (is_set sets (pair p u)) prove
         fun leaf i (p, u) = exI q (conj (set vq) (is_name vq u)) p (andI2 (is_set [] p) (enter i (p, u) [] (fn (cs, _) => List.nth (cs, i))))
-        fun pair_case [(ha, h1), (hb, h2)] = obtain h1 (fn (p1, h1) => obtain h2 (fn (p2, h2) =>
+        fun pair_case ((ha, h1), (hb, h2)) = obtain h1 (fn (p1, h1) => obtain h2 (fn (p2, h2) =>
               let val (a, b, p1, p2) = (A.element ha, A.element hb, Var p1, Var p2)
                   val sets = [andE1 h1, A.member_set ha, andE1 h2, A.member_set hb]
                   val whole = enter 2 (q_pair p1 p2, pair a b) sets (fn (cs, lift) => impEs (at_with sets [p1, a, p2, b] (List.nth (cs, 2))) [lift (andE2 h1), lift (andE2 h2)])
               in exI q (conj (set vq) (is_name vq (pair a b))) (q_pair p1 p2) (andI2 (is_set sets (q_pair p1 p2)) whole) end))
-          | pair_case _ = raise MKTDS "trees_have_names"
-      in MKTDSArithmeticEquations.induction ("isTreeClosed", M.trees, x, claim)
-           [(0, fn _ => M.tree [] zero, fn _ => leaf 0 (q_zero, zero)), (0, fn _ => M.tree [] (one zero), fn _ => leaf 1 (q_one, one zero)),
-            (2, fn hs => M.tree hs (pair (A.element (hd hs)) (A.element (List.last hs))), pair_case)] end
+      in M.tree_induction (x, claim) (leaf 0 (q_zero, zero)) (leaf 1 (q_one, one zero)) pair_case end
     (* "the tree with the name q is no proof of falsity" *)
     val x_name = name_of x
     fun no_proof_at q = case code_of no_proof of

@@ -179,6 +179,6 @@ struct
                (one ((andE1, andE2), Q.some_moves, zero_, some_rest_decides, p1, holds_existential, for_some))
                (one ((andE2, andE1), Q.all_moves, P.next zero_, all_rest_decides, p1', R.holds_universal, for_all))) end
         val th = W.natural_induction (n, p vn) base_ step (assume (mem vn omega))
-      in Fr.given_consistency (allI h (impI (X.complete vh) (allInI f plain_codes (allInI n omega th)))) end
+      in (allI h (impI (X.complete vh) (allInI f plain_codes (allInI n omega th)))) end
   end
 end;
