@@ -167,12 +167,14 @@ Schema upper_measurable (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpInt
       (fn (x : Vec E) (t : Not False) => (raises_tend em K complete E V B b G s x (c x)))))
     (function_choice K (Vec E) cc (fn (n : Nat) (g : NumFun K (Vec E)) => (Forall (x : Vec E) -> IsSupremum K (t. (IsRaise K E V (count n) x t)) (g x)))
       (fn (n : Nat) => (raise_function K E V B b complete uc (count n) (ones_nonneg K E n))))) ;
+Schema continuous_is_upper (c : IsContinuousMap K E (fieldNormed K) V) (x : Vec E) : IsUpperAt K E V x :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h.
+      (exists_intro (r. Both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e)) r
+        (both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e) (fst h)
+          (fn (y : Vec E) (l : |y -_E x|_E < r) => (step_from_close K (V y) (V x) e (fst ((snd h) y l))))))) (((c x) e) e0))) ;
 Schema continuous_measurable (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E)))
   (un : UniqueChoice Nat Scalar) (uc : UniqueChoice (Vec E) Scalar)
     (c : IsContinuousMap K E (fieldNormed K) V) : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I V :=
-  (upper_measurable em K complete E V B b I w cc un uc (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h.
-      (exists_intro (r. Both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e)) r
-        (both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e) (fst h)
-          (fn (y : Vec E) (l : |y -_E x|_E < r) => (step_from_close K (V y) (V x) e (fst ((snd h) y l))))))) (((c x) e) e0)))) ;
+  (upper_measurable em K complete E V B b I w cc un uc (fn (x : Vec E) => continuous_is_upper em K complete E V B b c x)) ;
 End ;
 End ;

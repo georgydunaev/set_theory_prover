@@ -115,7 +115,7 @@ Schema sides_pair (x y : Vec E) (s t : Scalar) : (Q (x +_E y) + (s + t) * (s + t
 Schema sides_known (p q c d : Scalar) (x y : Vec E) (s t : Scalar) (e : p = Q (x +_E y) + (s + t) * (s + t)) (e' : q = Q (x -_E y) + (s + (-(t))) * (s + (-(t)))) (e1 : c = Q x + s * s) (e2 : d = Q y + t * t) : p + q - (c + c) = d + d :=
   (sides_replace K p (Q (x +_E y) + (s + t) * (s + t)) q (Q (x -_E y) + (s + (-(t))) * (s + (-(t)))) c (Q x + s * s) d (Q y + t * t) e e' e1 e2 (sides_pair K E u Q N h x y s t)) ;
 Schema next_square_is (z : Vec P) : S z = Q (fst z) + snd z * snd z := (refl (S z)) ;
-Schema next_nonneg : (Forall (x : Vec P) -> 0 <= S x) :=
+Schema next_barrier_nonneg : (Forall (x : Vec P) -> 0 <= S x) :=
   (fn (z : Vec P) => (fadd_nonneg K (Q (fst z)) (snd z * snd z) ((barrier_nonneg K E u Q N h) (fst z)) (fsquare_nonneg K (snd z)))) ;
 Schema next_grows : (Forall (x : Vec P) -> |x|_P <= (N + 1) + S x) :=
   (fn (z : Vec P) => (grows_step K (|fst z|_E) (Q (fst z)) N (snd z) ((barrier_grows K E u Q N h) (fst z)))) ;
@@ -124,7 +124,7 @@ Schema next_sides : (Forall (x y : Vec P) -> S (x +_P y) + S (x -_P y) - (S x + 
 Schema next_scaled : (Forall (h : Scalar) (y : Vec P) -> S (scaled P h y) = h * h * S y) :=
   (fn (c : Scalar) (z : Vec P) => (eq_trans Scalar (S (scaled P c z)) (Q (scaled E c (fst z)) + (c * snd z) * (c * snd z)) (c * c * S z) (next_square_of_multiple K E u Q N h c z) (scaled_step K (Q (scaled E c (fst z))) c (Q (fst z)) (snd z) ((barrier_scaled K E u Q N h) c (fst z))))) ;
 Schema next_barrier : IsBarrier K P (nextFamily K E u) S (N + 1) :=
-  (barrier_of K P (nextFamily K E u) S (N + 1) (next_nonneg K E u Q N h) (next_grows K E u Q N h) (next_sides K E u Q N h) (next_scaled K E u Q N h) (fn (z : Vec P) => (next_lower K E u Q N h z)) (fn (i : Nat) => (next_axis_short K E u Q N h i))) ;
+  (barrier_of K P (nextFamily K E u) S (N + 1) (next_barrier_nonneg K E u Q N h) (next_grows K E u Q N h) (next_sides K E u Q N h) (next_scaled K E u Q N h) (fn (z : Vec P) => (next_lower K E u Q N h z)) (fn (i : Nat) => (next_axis_short K E u Q N h i))) ;
 End ;
 
 Section (K : OrderedField) ;
