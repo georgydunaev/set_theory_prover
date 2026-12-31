@@ -212,6 +212,7 @@ integration/l2_space | Square-integrable complex functions and their inner produ
 integration/l2_limits | The theorem of Riesz and Fischer for complex functions
 integration/l2_classes | The space L^2 of classes
 integration/l2_simple_dense | Functions with simple parts are dense in L^2
+integration/subsequences | Subsequences and their limits
 integration/l2_point_limits | Limits in L^2 and limits at each point
 integration/l2_hilbert | L^2 is a Hilbert space
 integration/l2_multiplier | Multiplication by a bounded function on L^2
@@ -263,6 +264,15 @@ integration/theorem_of_bernstein | The theorem of Bernstein in one place
 integration/slope_of_power_series | The slope at 0 of a function near a power series
 integration/uniform_slopes | Slopes of a family of functions and their continuity
 integration/slopes_added | The slope of a function of two numbers along the diagonal
+integration/maximal_inequality | The maximal inequality of ergodic theory
+integration/limited_functions | Bounded integrable functions for a probability measure
+integration/largest_means | The largest mean over cubes
+integration/means_everywhere | Means over cubes that are small at almost every point
+integration/cube_means | Sums over cubes for commuting maps
+integration/averages_cauchy | Averages are a Cauchy sequence in the mean square
+integration/cube_averages | The laws of the means over cubes
+integration/ergodic_mean_limit | The mean ergodic theorem
+integration/theorem_of_birkhoff | The theorem of Birkhoff
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
