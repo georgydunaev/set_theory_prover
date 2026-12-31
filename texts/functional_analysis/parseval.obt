@@ -2,12 +2,12 @@
 # The equation of Parseval: for a complete orthonormal sequence e the sum of all |<e(n), x>|^2 is |x|^2.
 #
 # How to read the names (e is an orthonormal sequence, x a vector):
-#   partAlong e x m   the sum of the <e(n), x> e(n) over the n < m
-#   massAlong e x n   |<e(n), x>|^2
+#   partOfVector e x m   the sum of the <e(n), x> e(n) over the n < m
+#   massOfVector e x n   |<e(n), x>|^2
 # Proved, with the partial sums psum of series.obt:
-# - bessel_for_sequences: the sum of the massAlong e x n over n < m is at most |x|^2;
-# - expansion_converges: in a complete space, partAlong e x m tends to x for m to infinity, if only 0 is orthogonal to all e(n);
-# - parseval: under the same premises the sum of all massAlong e x n is |x|^2.
+# - bessel_for_sequences: the sum of the massOfVector e x n over n < m is at most |x|^2;
+# - expansion_converges: in a complete space, partOfVector e x m tends to x for m to infinity, if only 0 is orthogonal to all e(n);
+# - parseval: under the same premises the sum of all massOfVector e x n is |x|^2.
 use "orthonormal_sequences.obt";
 use "../integration/series.obt";
 
@@ -15,10 +15,10 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 # See the head of the file.
 # Example: x = (3, 4) and the unit vectors of R^2: 0, (3, 0) and (3, 4) for m = 0, 1, 2.
-abbrevTerm partAlong (e : Sequence E) (x : Vec) : Sequence E := (fn (m : Nat) => nat_rec (n. Vec) 0 (n. h. h + inner (e n) x \Scaling e n) m) ;
+abbrevTerm partOfVector (e : Sequence E) (x : Vec) : Sequence E := (fn (m : Nat) => nat_rec (n. Vec) 0 (n. h. h + inner (e n) x \Scaling e n) m) ;
 # See the head of the file.
 # Example: x = (3, 4) and the unit vectors of R^2: 9 for n = 0 and 16 for n = 1.
-abbrevTerm massAlong (e : Sequence E) (x : Vec) : (Pi (n : Nat) -> Real) := (fn (n : Nat) => sqabs (inner (e n) x)) ;
+abbrevTerm massOfVector (e : Sequence E) (x : Vec) : (Pi (n : Nat) -> Real) := (fn (n : Nat) => sqabs (inner (e n) x)) ;
 
 # ---- one more unit vector ----
 Schema minus_right (x y z : Vec) : inner z (x - y) =_C inner z x -_C inner z y := (group_hom_sub (t. w. ip_add_right z t w) x y) ;
@@ -46,8 +46,8 @@ Schema rest_after_part (u p x : Vec) (n : sqnorm u =_R 1_R) (h : inner u p =_C 0
           (eq_map (z. inner u x -_C z) (product_with_new_part x n h)) (group_neg_right (inner u x)))))) ;
 
 Section (e : Sequence E) (o : IsOrthonormalSequence E e) (x : Vec) ;
-let S := (partAlong E e x) ;
-let mass := (massAlong E e x) ;
+let S := (partOfVector E e x) ;
+let mass := (massOfVector E e x) ;
 Schema unchanged_product (v p : Vec) (c : Complex) (y : Vec) (g : inner v y =_C 0_C) : inner v (p + c \Scaling y) =_C inner v p :=
   (calc inner v (p + c \Scaling y) =_C inner v p +_C inner v (c \Scaling y) by ip_add_right =_C inner v p +_C c *_C inner v y by ip_scale_right
     =_C inner v p +_C c *_C 0_C by g =_C inner v p +_C 0_C by ring_mul_zero (cf_ring (field_of E)) c =_C inner v p by algebra) ;
@@ -109,7 +109,7 @@ Schema segment_within (N k : Nat) (d : Real) (h : fabs Reals (psum Reals mass N 
         (calc s -_R psum Reals mass N -_R sqnorm (S (nadd N k) - S N) =_R s -_R (sqnorm (S (nadd N k) - S N) +_R psum Reals mass N) by algebra)))
     (fle_eq Reals (gneg R (psum Reals mass N -_R s)) (s -_R psum Reals mass N) d d (calc gneg R (psum Reals mass N -_R s) =_R s -_R psum Reals mass N by algebra) refl
       (abs_low h))) ;
-Schema parts_cauchy : IsCauchy E S :=
+Schema expansion_cauchy : IsCauchy E S :=
   (fn (d : Real) (d0 : pos E d) => exists_elim (N. h. exists_intro N
     (fn (k l : Nat) => dsq_near_trans
       (segment_within o em sup t b (h zero))
@@ -131,7 +131,7 @@ Section (nc : NestedComplete E) (w : (Forall (x : Vec) (o : (Forall (n : Nat) ->
 Schema expansion_converges : Converges E S x :=
   proof
     obtain (s : Real) where h by mass_has_sum o x em sup
-    obtain (y : Vec) where c by (complete_for_sequences nc) S (parts_cauchy o em sup (fst h) (fst (snd h)))
+    obtain (y : Vec) where c by (complete_for_sequences nc) S (expansion_cauchy o em sup (fst h) (fst (snd h)))
     have g : y = x by eq_sym (group_sub_zero ((w (x - y)) (fn (n : Nat) => limit_has_products o em sup c)))
     show Converges E S x by transport (z. Converges E S z) g c
   qed ;

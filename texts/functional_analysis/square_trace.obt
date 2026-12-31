@@ -39,7 +39,7 @@ Schema square_trace_of_adjoint (e f : Sequence E) (we : IsWholeSequence E e) (wf
     (fn (m : Nat) => series_same
       (fn (n : Nat) => eq_sym (entry_turned em hil adj (e n) (f m)))
       (parseval (fst we) (A' (f m)) em (fst hil) (snd hil) (snd we))) s h) ;
-Schema square_as_product (x : Vec) : inner x (A (A' x)) =_C complex (sqnorm (A' x)) :=
+Schema adjoint_square_product (x : Vec) : inner x (A (A' x)) =_C complex (sqnorm (A' x)) :=
   (eq_trans
     (eq_sym (((adjoint_pair_turned adj) x) (A' x)))
     (eq_sym square_real)) ;
@@ -47,12 +47,12 @@ Schema square_as_product (x : Vec) : inner x (A (A' x)) =_C complex (sqnorm (A' 
 Schema trace_of_square (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f) (s : Real) (h : HasSquareTrace E A e s) : HasTrace E (fn (x : Vec) => A (A' x)) f s :=
   (exists_intro (fn (n : Nat) => sqnorm (A' (f n)))
     (both
-      (fn (n : Nat) => square_as_product E em hil A A' adj (f n)) (square_trace_of_adjoint em hil adj we wf h))) ;
+      (fn (n : Nat) => adjoint_square_product E em hil A A' adj (f n)) (square_trace_of_adjoint em hil adj we wf h))) ;
 # See the head of the file.
 Schema square_trace_from_trace (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f) (s : Real) (h : HasTrace E (fn (x : Vec) => A (A' x)) f s) : HasSquareTrace E A e s :=
   (exists_elim (t. k. square_trace_of_adjoint em hil (adjoint_pair_turned adj) wf we
       (series_same (fn (n : Nat) => creal_injective
-        (eq_trans (eq_sym ((fst k) n)) (square_as_product em hil adj (f n)))) (snd k))) h) ;
+        (eq_trans (eq_sym ((fst k) n)) (adjoint_square_product em hil adj (f n)))) (snd k))) h) ;
 End ;
 # See the head of the file.
 Schema square_trace_unique (em : ExcludedMiddle) (hil : HilbertSpace E) (A A' : Op) (adj : IsAdjointPair E A A') (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f)
