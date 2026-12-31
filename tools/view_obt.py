@@ -508,14 +508,14 @@ def write_pages(path, text, stylesheet, above=""):
             f.write(content)
 
 
-def fragments(text, directory):
+def fragments(text, directory, all_names=False):
     """Thm_NAME.html: the proof of a theorem (Thm or Schema) as written, with the symbols of SYMBOLS. The pages of the systems with
     a theory file show it; the rules are entries of their own (program/obt/site/type_declarations.ML).
     [WHY] Only the generator of the pages knows them, so the address of an entry is "@" and its name, and that of a parameter, which the
-    statement above the proof binds, "@parameter " and its name: theory_file_proof in program/shared/html/minimal_system_pages.ML."""
+    statement above the proof binds, "@parameter " and its name. all_names: also of names that this text does not declare. See theory_file_proof in program/shared/html/minimal_system_pages.ML."""
     os.makedirs(directory, exist_ok=True)
     source, coloured = text.split("\n"), lines_of(text, False)
-    links = linked(text, {name: "@" + name for name in declarations(text)}, "../../" + WORDS, address=lambda *_: "")
+    links = linked(text, {name: "@" + name for name in ({t[1] for t in read_tokens(text)} if all_names else declarations(text))}, "../../" + WORDS, address=lambda *_: "")
     binder = {f"#{id}": number for number, id in links.anchors.items()}
     symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else shown_name(t) if role == "bound" else t
     for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
@@ -555,6 +555,7 @@ def main(argv=None):
     parser.add_argument("--html", metavar="PAGE", help="write an HTML page instead")
     parser.add_argument("--style", metavar="HREF", help="with --html: link this stylesheet (the pages of the site link css/site.css)")
     parser.add_argument("--fragments", metavar="DIRECTORY", help="write the proofs as parts of HTML pages")
+    parser.add_argument("--all-names", action="store_true", help="with --fragments: mark the names that the file does not declare too")
     parser.add_argument("--ascii", action="store_true", help="show Pi, fn, -> as they are written")
     parser.add_argument("--word", metavar="NAME", action="append", default=[], help="show this name without its symbol: --word And")
     parser.add_argument("--no-numbers", action="store_true", help="no line numbers")
@@ -567,7 +568,7 @@ def main(argv=None):
         with open(args.file, encoding="utf-8") as f:
             text = f.read()
         if args.fragments:
-            fragments(text, args.fragments)
+            fragments(text, args.fragments, args.all_names)
             return 0
         lines = lines_of(text, not args.ascii, args.word)
         if args.html:
