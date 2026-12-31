@@ -29,7 +29,8 @@ struct
     fun some_left hx r = guessed hx r left_
     fun some_right hx r = guessed hx r right_
     (* the parts of a pair *)
-    fun halves hs hx r = case result_of r of Node ("pair", _, [s, t]) => let val both_ = (two hs s, two hs t) in (left hx r both_, right hx r both_) end | _ => wrong ()
+    fun halves hs hx r = case result_of r of Node ("pair", _, [s, t]) => let val both_ = (two hs s, two hs t) in
+        (left hx r both_, right hx r both_) end | _ => wrong ()
     fun first_part hs hx r = #1 (halves hs hx r)
     fun second_part hs hx r = #2 (halves hs hx r)
 
@@ -46,7 +47,8 @@ struct
               val (q, zs) = (pair (element hq) (pair (element ha) (element hb)), pair (element hza) (element hzb))
               val hx = two hs (pair q zs)
               val r = both hx {program = hc, result = hv, computes = cv} (right hx (input hx) (two hs q, two hs zs))
-          in (#result r, T.compute 9 (T.form 6 [element base, element step], q, result_of r) (List.map member_set [base, step, hq, ha, hb, hza, hzb, #result r])
+          in (#result r, T.compute 9 (T.form 6 [element base, element step], q, result_of r) (List.map member_set [base, step, hq, ha, hb, hza, hzb,
+              #result r])
                 (List.map element [base, step, hq, ha, hb, hza, hzb, #result r]) [ca, cb, #computes r]) end
         fun total hq ht use = with_total rec_ (two [hq, ht] (pair (element hq) (element ht))) use
         (* the same for any results: a result of c exists *)
@@ -65,7 +67,8 @@ struct
       (typed_all [hq, he, hb, hc, hz, hy] (imps [computes vp (pair vq vc') vz, computes vk (pair (pair vq (pair ve (pair vb vc'))) vz) vy]
          (computes vp (pair vq (pair ve (pair vb vc'))) vy))))
     fun as_step pj pk hx (flag, re, r1, rz) side at_leaf at_entry =
-      choose hx flag (case at_leaf of SOME c => after hx re c | NONE => guessed hx re pj, let val r = both hx r1 rz in case at_entry of SOME c => after hx r c | NONE => guessed hx r pk end) side
+      choose hx flag (case at_leaf of SOME c => after hx re c | NONE => guessed hx re pj, let val r = both hx r1 rz in case at_entry of SOME c =>
+          after hx r c | NONE => guessed hx r pk end) side
     val chain_recursion =        (* all j, k in programs. some p in programs. isChainRecursion(j, k, p) *)
       let
         fun step hx hs (earlier : run -> run) side at_leaf at_entry =
@@ -82,7 +85,8 @@ struct
         val base = #total h hq he (fn z1 => #total h hq h0 (fn z2 =>
           let val r = label_run (#1 z1) (#1 z2)
               val zs = two [#1 z1, #1 z2] (pair (element (#1 z1)) (element (#1 z2)))
-          in #computes (first_result (hq, two [he, h0] (pair ve zero)) (#program h) (#at_pair h (hq, he, h0) z1 z2 (#result r, #computes r)) (#result r, zs)) end))
+          in #computes (first_result (hq, two [he, h0] (pair ve zero)) (#program h) (#at_pair h (hq, he, h0) z1 z2 (#result r, #computes r)) (#result r,
+              zs)) end))
         val (earlier_, at_entry) = (assume (computes (element whole) (pair vq vc') vz), assume (computes vk (pair (pair vq (pair ve (pair vb vc'))) vz) vy))
         val next = #total h hq he (fn ze => #total h hq hb (fn zb => #total h hq hc (fn zc => #some_pair h (hq, hb, hc) zb zc (fn hvr => fn zr =>
           with_total left_ (#1 zc) (fn (hv, cv) =>
@@ -96,7 +100,8 @@ struct
               val r = step hx hs (fn r => after hx (second_part hs hx (second_part hs hx r)) (left_, hz, cv)) (Pair (hb, hc)) NONE (SOME (hk, hy, at_entry))
               val zs = two hs (pair (element (#1 ze)) (element (#1 zr)))
               val hbc = two [hb, hc] (pair vb vc')
-            in #computes (first_result (hq, two [he, hbc] (pair ve (pair vb vc'))) (#program h) (#at_pair h (hq, he, hbc) ze zr (#result r, #computes r)) (#result r, zs)) end)))))
+            in #computes (first_result (hq, two [he, hbc] (pair ve (pair vb vc'))) (#program h) (#at_pair h (hq, he, hbc) ze zr (#result r, #computes r))
+                (#result r, zs)) end)))))
         val both_ = close_def_with [q, e, y, b, c', z] (sy "isChainRecursion" [vj, vk, element whole])
           (andI2 (trees_all [hq, he, hy] (impI (concl at_label) base)) (trees_all [hq, he, hb, hc, hz, hy] (impIs [concl earlier_, concl at_entry] next)))
       in allInI j programs (allInI k programs (exInI p (sy "isChainRecursion" [vj, vk, vp]) whole both_)) end
@@ -143,7 +148,8 @@ struct
               val l = result_of r
               val leaf_ = if l = zero then T.zero_leaf else if l = one zero then T.one_leaf else wrong ()
           in exInI t (body u) (#result r) (andI2 leaf_ (move (fn w => flag_is w l) (sym e) (moved_flag hx r))) end
-      in E.numeral_induction (n, goal) (give A.pa_zero (zero_parts, [h0])) (fn (hm, _) => give (A.succ (element hm)) (succ_parts (element hm), [h0, allInE T.numerals_are_trees hm])) end
+      in E.numeral_induction (n, goal) (give A.pa_zero (zero_parts, [h0])) (fn (hm, _) =>
+          give (A.succ (element hm)) (succ_parts (element hm), [h0, allInE T.numerals_are_trees hm])) end
 
     (* ---- recursion to the left part ----
        For programs j and k a program p, which gives for (q, o(s, t)) the result of j for the same input, if s has a flag that is a leaf, and the result
@@ -151,7 +157,8 @@ struct
     val hl = assume (is_tree vl)
     fun whole_term () = applied vo vs vt
     val () = define_form ("isLeftRecursion", ["j", "k", "p"], conj
-      (typed_all [hq, ho, hs, ht, hl, hy] (imps [T.leaf vl, flag_is vs vl, computes vj (pair vq (whole_term ())) vy] (computes vp (pair vq (whole_term ())) vy)))
+      (typed_all [hq, ho, hs, ht, hl,
+          hy] (imps [T.leaf vl, flag_is vs vl, computes vj (pair vq (whole_term ())) vy] (computes vp (pair vq (whole_term ())) vy)))
       (typed_all [hq, ho, hs, ht, hz, hy] (imps [flag_is vs tag, computes vp (pair vq vs) vz, computes vk (pair (pair vq (whole_term ())) vz) vy]
          (computes vp (pair vq (whole_term ())) vy))))
     val left_recursion =         (* all j, k in programs. some p in programs. isLeftRecursion(j, k, p) *)
@@ -180,7 +187,8 @@ struct
         val base = #total h hq h_tag (fn z1 => #total h hq (two parts_ t2) (fn z2 =>
           let val r = numeral_run (#1 z1) (#1 z2)
               val zs = two [#1 z1, #1 z2] (pair (element (#1 z1)) (element (#1 z2)))
-          in back (#computes (first_result (hq, h_raw) (#program h) (#at_pair h (hq, h_tag, two parts_ t2) z1 z2 (#result r, #computes r)) (#result r, zs))) end))
+          in back (#computes (first_result (hq, h_raw) (#program h) (#at_pair h (hq, h_tag, two parts_ t2) z1 z2 (#result r, #computes r)) (#result r,
+              zs))) end))
         val flag_t = assume (flag_is vs tag)
         val earlier_ = assume (computes (element whole) (pair vq vs) vz)
         val at_term = assume (computes vk (pair (pair vq (whole_term ())) vz) vy)
@@ -196,9 +204,11 @@ struct
               val hs' = parts_ @ [hv1, hv2, hv3] @ List.map (#1 o #2) [z_tag, z_o, z_s, z_t]
               val zs = two hs' (pair (element (#1 (#2 z_tag))) (element (#1 (#2 z_2))))
               val hx = two hs' (pair input_ (element zs))
-              fun earlier r = after hx (List.foldl (fn (part, r) => part hs' hx r) r [second_part, first_part, second_part, second_part, second_part, second_part]) (left_, hz, cv)
+              fun earlier r = after hx (List.foldl (fn (part, r) => part hs' hx r) r [second_part, first_part, second_part, second_part, second_part,
+                  second_part]) (left_, hz, cv)
               val r = step hx hs' earlier (h_tag, flag_t) (Pair (h0, h0)) NONE (SOME (hk, hy, move (fn w => computes vk (pair (pair vq w) vz) vy) e at_term))
-            in back (#computes (first_result (hq, h_raw) (#program h) (#at_pair h (hq, h_tag, #1 z_2) (#2 z_tag) (#2 z_2) (#result r, #computes r)) (#result r, zs))) end))))))))
+            in back (#computes (first_result (hq, h_raw) (#program h) (#at_pair h (hq, h_tag, #1 z_2) (#2 z_tag) (#2 z_2) (#result r, #computes r))
+                (#result r, zs))) end))))))))
         val both_ = close_def_with [q, o', s, t, l, y, z] (sy "isLeftRecursion" [vj, vk, element whole])
           (andI2 (trees_all [hq, ho, hs, ht, hl, hy] (impIs (List.map concl [l_, flag_l, at_numeral]) base))
                  (trees_all [hq, ho, hs, ht, hz, hy] (impIs (List.map concl [flag_t, earlier_, at_term]) next)))

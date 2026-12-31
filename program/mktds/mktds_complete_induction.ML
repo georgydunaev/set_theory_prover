@@ -5,6 +5,7 @@
    x is the variable with the empty name, e is p with the variable y for x, and y is not free in p. The proof is that of the paper: the axiom of
    induction for the formula "for all y < x, e". *)
 use "mktds/mktds_explicit_proofs.ML";
+use "mktds/mktds_proof_contexts.ML";
 structure MKTDSCompleteInduction =
 struct
   local

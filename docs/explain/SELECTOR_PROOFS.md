@@ -13,12 +13,15 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 - primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`;
 - the usual primitive recursive functions of numbers: `program/mktds/mktds_number_programs.ML`, `program/mktds/mktds_number_functions.ML`;
 - the levels Σₙ and Πₙ of formulas: `program/mktds/mktds_formula_levels.ML`, `program/mktds/mktds_quantifier_prefix.ML`;
+- truth formulas for these levels (Proposition 1): `program/mktds/mktds_evaluation_formulas.ML`, `program/mktds/mktds_sigma_truth.ML`, `program/mktds/mktds_sigma_truth_in_arithmetic.ML`;
+- examples 1 and 2: `program/mktds/mktds_complete_induction.ML`, `program/mktds/mktds_induction_selector.ML`, `program/mktds/mktds_inner_induction.ML`, `program/mktds/mktds_polynomial_products.ML`;
 - the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`, `program/mktds/mktds_recursive_selector.ML`;
 - the scheme {¬ x:□⊥} of PA: `program/mktds/mktds_inconsistency_scheme.ML`;
 - towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`, `program/mktds/mktds_tower_program.ML`;
 - MKTDS seen from inside: `program/mktds/mktds_own_consistency.ML`;
 - PA with one more axiom: `program/mktds/mktds_arithmetic_extensions.ML`;
-- PA with the axioms that a program lists: `program/mktds/mktds_program_runs.ML`, `program/mktds/mktds_listed_provability.ML`, `program/mktds/mktds_listed_consistency.ML`, `program/mktds/mktds_listed_selector.ML`;
+- PA with the axioms that a program lists: `program/mktds/mktds_program_runs.ML`, `program/mktds/mktds_listed_provability.ML`, `program/mktds/mktds_listed_consistency.ML`, `program/mktds/mktds_listed_selector.ML`, `program/mktds/mktds_theory_listings.ML`;
+- ZF and its extensions: `program/mktds/mktds_set_theory.ML`, `program/mktds/mktds_set_theory_program.ML`;
 - the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`;
 - examples: `program/mktds/mktds_truth_classes.ML`.
 
@@ -79,7 +82,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term: `isPrimitiveRecursive(s, i)`, below |
 | the formula u:F inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; for PA the theorem `proof_predicate_of_arithmetic` |
 | selector proof ⟨s, v⟩, Section 1.3, Definition 1 | `isSelectorProof(s, u, f, i, p, m, d)` | the verified sentence is ∀x c, with c(n) = p(t), t a name of the pair of s(n) and f(n) |
-| Example 3, X ⟶ ¬¬X | `double_negation_selected` | verified in MKTDS, not in PA |
+| Example 3, X ⟶ ¬¬X | `double_negation_selected`; in PA `double_negation_selected_in_arithmetic`, `double_negation_term_is_right`, `double_negation_selector_is_primitive_recursive` | in PA s is a term, and x is any tree; "x is the number of a tree" is a premise, which cannot be left out: `double_negation_selected_only_for_trees`. The paper assumes that each number is a code |
 | Example 4, the union of PA, PA + Con(PA), ... | `proof_in_directed_union`, `proof_in_tower`, `tower_is_consistent` | for any theory d and any added axioms f(0), f(1), ... |
 | the same for the consistency statements of PA | `proof_from_union`, `stage_proves_consistency_before`, `union_is_consistent` | no hypotheses; Con(PA_n) is "PA does not prove A(n) ⟶ ⊥", A(n) the conjunction of the axioms added before |
 | Example 4, the union proves its own consistency scheme, and not its consistency as one formula | `union_has_listing`, `union_proves_consistency_scheme`, `union_does_not_prove_consistency` | no hypotheses; "a proof in the union" is a proof from the axioms that a program lists, for any program p that lists those of the union |
@@ -105,6 +108,8 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a that is a tree (so also with finitely many); the second theorem assumes that T is consistent; "u is a proof of c in T" is expressed by u:(a ⟶ c) in PA |
 | Section 4.1, the same for T = PA with infinitely many axioms | `listed_theory_proves_consistency_scheme`, `listed_theory_does_not_prove_consistency`, `proofs_of_listed_theory`, `listed_selector_gives_least_proofs`, `listed_selector_is_primitive_recursive` | a primitive recursive program lists the axioms, which are trees; the second theorem assumes that T is consistent (`program/mktds/mktds_program_runs.ML.dev.md`) |
 | Section 4.1, the same for ZF | `set_theory_proves_consistency_scheme`, `set_theory_does_not_prove_consistency`, `proofs_of_set_theory` | hypothesis of the second: `set_theory` is consistent; for `set_theory`, ZF with a quantifier for numbers (`program/mktds/mktds_set_theory.ML.dev.md`); see section 6 |
+| Section 4.1, the same for the extensions of ZF | `set_theory_has_listing`, `set_theory_extensions_have_listings`, `set_theory_extensions_prove_consistency_scheme`, `set_theory_extensions_do_not_prove_consistency` | for `set_theory` with the axioms that a primitive recursive program lists, which are trees; the last theorem assumes that the extension is consistent |
+| Section 4.1, the same for every class d of axioms that a program lists | `listing_proves_consistency_scheme`, `listing_does_not_prove_consistency` | d contains PA; "a proof in d" is a proof from the axioms that the program lists |
 | the same for a theory d | `own_consistency_scheme`, `operator_with_axiom`, `fixed_points_with_axiom` | hypothesis: d recognises its proofs of a ⟶ ⊥ |
 | the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_instances`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
@@ -120,11 +125,11 @@ details and the text between the numbered statements. Whoever proves more change
 
 | Paper | State | Theorems | Difference |
 |---|---|---|---|
-| Example 1, complete induction | in work | | |
-| Example 2, products of polynomials | in work | | |
-| Example 3, X ⟶ ¬¬X | proved in MKTDS | `double_negation_selected` | the verification inside PA is in work |
-| Example 4, the union of PA, PA + Con(PA), ... | proved in MKTDS | `union_is_consistent`, `stage_proves_consistency_before` | that the union proves its own scheme is in work |
-| Proposition 1, truth definitions | weaker form proved; the full form is in work | `truth_definition_is_correct`, `falsity_is_never_true` | the levels are bounds for the depth of a formula, not Σₙ, and only sentences are allowed. The levels Σₙ and Πₙ are defined (`levels_grow`, `prefix_levels`), but no truth definition uses them yet |
+| Example 1, complete induction | proved in MKTDS and in PA | `arithmetic_proves_complete_induction`, `complete_induction_selector_is_right`, `each_formula_has_instance`; in PA `induction_selected_in_arithmetic`, `arithmetic_verifies_induction_selector` | an instance is a triple: the formula p, a second variable y, and p with y for x. PA proves it for all numbers y, p, e that satisfy these conditions; that each formula p has such y and e is proved in MKTDS, not in PA |
+| Example 2, products of polynomials | proved in MKTDS | `product_is_polynomial`, `product_selector_is_primitive_recursive` | the verification inside PA is in work |
+| Example 3, X ⟶ ¬¬X | proved in MKTDS and in PA | `double_negation_selected`; in PA `double_negation_selected_in_arithmetic`, `double_negation_selector_is_primitive_recursive` | in PA "x is the number of a tree" is a premise, which cannot be left out: `double_negation_selected_only_for_trees`. The paper assumes that each number is a code |
+| Example 4, the union of PA, PA + Con(PA), ... | proved | `union_is_consistent`, `union_proves_consistency_scheme`, `union_does_not_prove_consistency` | a proof in the union is a proof from the axioms that a program lists |
+| Proposition 1, truth definitions | proved | `sigma_truth_has_level`, `truth_is_correct`, `falsity_is_not_true`, `lists_cover_formulas` | none in the statement; also for Πₙ. The variable of the truth formula itself must not be free in the formula φ. "One function computes these proofs from n and φ" is not stated |
 | Section 3, PA proves the consistency of PA by a selector | proved with another selector | `consistency_selector_is_total`, `selector_gives_least_proofs`, `selector_is_primitive_recursive` | the selector is "the least proof", in the manner of Section 5.2. For each given proof the way of the paper is followed (`what_a_proof_proves_is_true`, `truth_excludes_falsity`); that PA verifies it for all proofs at once is in work |
 | Section 4, PA has no selector proof for the consistency of PA + Con(PA) | proved for the scheme {¬ x:□⊥} | `inconsistency_scheme_only_instances_in_arithmetic` | this is formula (12) of the paper, not the step that leads to it |
 | Section 4.1, extensions of PA | proved for each class of axioms that a program lists | `listed_theory_proves_consistency_scheme`, `listed_theory_does_not_prove_consistency` | the paper allows any theory T that contains PA; without a list of its axioms PA has no formula "u is a proof in T" |
@@ -177,7 +182,9 @@ functions are `number_programs`: 0, S, projections, composition and primitive re
 
 What the table in section 4 calls "in work". The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, which no result here needs.
 
-ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
+ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown. ZF has no signs 0, S, + and ·, so there
+"ZF proves its own consistency scheme" speaks of a translation of the formulas of PA. For the scheme one would have to show that ZF proves the translation of each theorem of PA, with + and ·
+defined by recursion on ω. The paper gives no such statement: it says that the methods "seem to apply" to ZF (Section 4.1).
 
 MKTDS as a coded theory: that a formula of it says "is provable in MKTDS" and satisfies the conditions of Hilbert, Bernays and Löb, as
 `provability_is_operator` shows for PA. Its axioms, rules and consistency scheme are there (`program/mktds/mktds_coded_mktds.ML.dev.md`).
@@ -224,9 +231,12 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
    and from the tree of this proof a bound for its number. If n is a proof of ⊥, each formula has a proof that is a term in n. Below the bound it searches. PA proves
    for each n that the result is the least proof: `selector_gives_least_proofs`.
 
-12. Partial truth definitions, the method of Section 3 of the paper: for each n a formula Trₙ of PA says which sentences of level n are true. PA proves Trₙ(c) ⟷ c for each such
-   sentence c, and ¬Trₙ(⊥): done, `truth_definition_is_correct` and `falsity_is_never_true`. From a proof u of a sentence PA thus
-   gets a proof that u proves only what is true, and not ⊥: done, `what_a_proof_proves_is_true` and `truth_excludes_falsity`. That PA verifies this for all u at once is not
-   built: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`, stage B.
+12. Truth definitions, the method of Section 3 of the paper: for each n a formula Trₙ of PA says which formulas of level n are true. There are two.
+   - `sigma_truth(n)`, for the levels Σₙ of the paper and formulas with free variables: its own level is Σₙ₊₁ (`sigma_truth_has_level`), and PA proves Trₙ(φ, y) ⟷ φ for each Σₙ formula φ and
+     the list y of its variables, and ¬Trₙ(⊥): done, `truth_is_correct` and `falsity_is_not_true`. This is Proposition 1. A bounded formula is evaluated by a finite set of values;
+     each block of quantifiers is one move of a game, so n moves are enough (`program/mktds/mktds_formula_levels.ML.dev.md`).
+   - `truth_definition(n)`, where the level bounds the depth of a formula, for sentences: done, `truth_definition_is_correct` and `falsity_is_never_true`. From a proof u of a sentence PA thus
+     gets a proof that u proves only what is true, and not ⊥: done, `what_a_proof_proves_is_true` and `truth_excludes_falsity`. That PA verifies this for all u at once is in work
+     (`docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`, stage B).
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

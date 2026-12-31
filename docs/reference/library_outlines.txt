@@ -1129,6 +1129,34 @@ mktds/mktds_quantifier_prefix | n quantifiers before a formula
 The quantifiers alternate between "for some" and "for all". Before a formula Σ₁ they make a formula Σₙ₊₁.
 mktds/mktds_prefix_truth | Such a formula as a game
 A formula with n quantifiers before it is true exactly if the player "for some" can win a game of n moves.
+mktds/mktds_evaluation_formulas | The formula "this formula has the value 1"
+An evaluation is a finite set of entries: each says which value a term or a formula has at a list of values. The formula that some evaluation gives the value 1 is Σ₁.
+mktds/mktds_evaluation_steps | What the rules of evaluations say
+mktds/mktds_evaluation_values | The value of a formula by evaluations
+mktds/mktds_evaluation_truth | A list that gives values to all variables
+mktds/mktds_evaluation_levels | The moves that win for a formula
+mktds/mktds_sigma_truth | Truth formulas for Σₙ and Πₙ
+sigma_truth(n) is a formula Σₙ₊₁ of Peano arithmetic: "the formula Σₙ with this number is true at this list of values".
+mktds/mktds_variable_lists | Lists of variables
+mktds/mktds_sigma_truth_in_arithmetic | Peano arithmetic proves that these truth formulas are right
+For each formula c of the level Σₙ, also with free variables, Peano arithmetic proves: sigma_truth(n) is true of c and the list of its variables exactly if c. This is Proposition 1 of the article.
+mktds/mktds_explicit_proofs | Proofs that are written out as terms
+mktds/mktds_complete_induction | Example 1: complete induction
+If p(x) follows from p(y) for all y < x, then p(x) for all x. The proof uses ordinary induction for "p(y) for all y < x".
+mktds/mktds_induction_selector | A selector for complete induction
+One primitive recursive function gives for each formula p a proof in Peano arithmetic of complete induction for p.
+mktds/mktds_inner_examples | Example 3 in Peano arithmetic
+Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
+mktds/mktds_inner_induction | Example 1 in Peano arithmetic
+Peano arithmetic proves for all formulas p at once: an explicit term is a proof of complete induction for p.
+mktds/mktds_chain_recursion | Recursion along a chain
+mktds/mktds_polynomials | Polynomials
+A polynomial is a term of Peano arithmetic: a sum of numerals times powers of one variable.
+mktds/mktds_horner_programs | Multiples of a polynomial
+mktds/mktds_horner_sums | Sums of polynomials
+mktds/mktds_polynomial_forms | From a polynomial to its Horner form and back
+mktds/mktds_polynomial_products | Example 2: products of polynomials
+One primitive recursive function gives the product p of two polynomials f and g, another a proof in Peano arithmetic of f · g = p.
 mktds/mktds_set_provability | ZF proves its own consistency scheme
 For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom
@@ -1156,8 +1184,16 @@ mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
+mktds/mktds_true_number_formula | Peano arithmetic is right about true numbers
+If PA proves of a numeral that it is the number of a true judgement, it is one, and if PA proves that it is none, it is none. So a program can ask PA.
+mktds/mktds_tree_encodings | Codes of trees
+A program cannot tell ∅ from {∅}, since both are leaves. In the codes of trees the two have different shapes, so programs can go along each tree.
+mktds/mktds_theory_listings | Every theory whose axioms a program lists
+Section 4.1 of the paper for each class d of axioms that a program lists besides those of PA: d proves its own consistency scheme, and not its consistency as one formula, if it is consistent.
 mktds/mktds_tower_program | The union of these theories proves its own consistency scheme
 One program lists the axioms of the union, so section 4.1 of the paper holds for it. The union proves for each number n that "n is no proof of falsity in the union" is provable in the union, and it does not prove its consistency as one formula.
+mktds/mktds_set_theory_program | ZF and its extensions
+One program lists the axioms of set_theory. For each program p another one lists these and the results of p, so section 4.1 of the paper holds for each such extension of ZF.
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
 mktds/mktds_element_induction | Induction on the elements of sets

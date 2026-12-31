@@ -5,7 +5,8 @@ use "mktds/mktds_polynomial_forms.ML";
 structure MKTDSPolynomialProducts =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms
+        MKTDSNumeralPrograms
          MKTDSChainRecursion MKTDSPolynomials MKTDSHornerPrograms MKTDSHornerSums MKTDSPolynomialForms
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
@@ -29,7 +30,8 @@ struct
     val horner_product_program = (* for x, (t, y) and a Horner form s: a Horner form of s * t *)
       with_laws [next_law, move_law] (fn opened => fn [next_, move_] => members (scale_program, fn scale_ => members (horner_sum_program, fn sum_ =>
         horner_program [hx, ht, hy] [concl h_t] (fn s => horner_value vm vx (times s vt))
-          (fn hi => fn [rx, rt, ry] => (fn (ra, ha) => fn done => use_horner hi scale_ [(rx, hx), (ra, ha)] [] {term = rt, list = ry, member = h_t} done) | _ => wrong)
+          (fn hi => fn [rx, rt, ry] => (fn (ra, ha) => fn done => use_horner hi scale_ [(rx, hx), (ra, ha)] [] {term = rt, list = ry, member = h_t} done) |
+              _ => wrong)
           (fn hi => fn [rx, rt, ry] => (fn (f, (rb, hb)) => fn (rz, ih) => fn done =>
              let val g = {term = rt, list = ry, member = h_t} : form
              in with_horner hi rz ih (fn (q, proof) => use_horner hi scale_ [(rx, hx), (rb, hb)] [] g (fn (rv, h) => with_horner hi rv h (fn (d, proof') =>
@@ -58,12 +60,14 @@ struct
     val factors_law = law 5 [(equal xw xu, variable_of 1), (equal xt xy, variable_of 2), (equal (times xu xy) xx, one__)] (equal (times xw xt) xx)
     val last_law = law 3 [(equal xu xw, one__), (equal xw xt, one__)] (equal xu xt)
     val polynomial_product_program =         (* for x, f and g: a polynomial h, and a proof of f * g = h *)
-      with_laws [factors_law, last_law] (fn opened => fn [factors_, last_] => members (form_program, fn form_ => members (horner_product_program, fn product_ =>
+      with_laws [factors_law, last_law] (fn opened => fn [factors_, last_] =>
+          members (form_program, fn form_ => members (horner_product_program, fn product_ =>
         members (polynomial_program, fn polynomial_ =>
           exists_program [hx, hf, hg] [concl pf, concl pg] (tuple [vx, vf, vg]) (polynomial_value (times vf vg)) (fn (hi, [rx, rf, rg]) => (fn done =>
             run_program hi form_ (both hi rx rf) [hx, hf] [pf] (fn (r1, h1) => with_horner hi r1 h1 (fn (f1, proof1) =>
             run_program hi form_ (both hi rx rg) [hx, hg] [pg] (fn (r2, h2) => with_horner hi r2 h2 (fn (f2, proof2) =>
-            use_horner hi product_ [(rx, hx), (#term f2, #result (#term f2)), (#list f2, #result (#list f2))] [#member f2] f1 (fn (r3, h3) => with_horner hi r3 h3 (fn (f3, proof3) =>
+            use_horner hi product_ [(rx, hx), (#term f2, #result (#term f2)), (#list f2, #result (#list f2))] [#member f2] f1 (fn (r3, h3) =>
+                with_horner hi r3 h3 (fn (f3, proof3) =>
             use_horner hi polynomial_ [(rx, hx)] [] f3 (fn (r4, h4) => with_part hi r4 h4 (fn ((rh, hh), proof4) =>
               let val p = place_of hi rx ([rf, rg, rh] @ List.concat (List.map form_runs [f1, f2, f3])) [] opened
                   val [i1, i2, i3] = List.map form_inner [f1, f2, f3] val [i_f, i_g, i_h] = List.map inner_polynomial [pf, pg, hh]
@@ -99,7 +103,8 @@ struct
     fun with_pair hn use =
       let val e = unfold [fresh (), fresh (), fresh ()] pairs_
           val (x, body) = case definiens e of Node ("Class", [x], [p]) => (x, p) | _ => wrong ()
-      in members (impE (class_elim x body (element hn)) (move (fn w => mem (element hn) w) e hn), fn (hf, h) => members (h, fn (hg, h) => use (hf, hg, h))) end
+      in members (impE (class_elim x body (element hn)) (move (fn w => mem (element hn) w) e hn), fn (hf, h) =>
+          members (h, fn (hg, h) => use (hf, hg, h))) end
     (* |- value(product_equations(p), (f, g)) = the equation f * g = p(f, g), where s_value is |- the value of p is a set *)
     fun equation_value p (hf, hg) s_value =
       let
@@ -133,7 +138,8 @@ struct
       in move (fn w => mem u w) (sym e) (impEs (class_intro x body u) [is_set (List.map member_set [hf, hg]) u,
            exInI a (ex_in b polynomials (eq u (pair (Var a) (Var b)))) hf (exInI b (eq u (pair (element hf) (Var b))) hg (refl u))]) end
     val product_is_polynomial =  (* all f, g in polynomials. PA proves f * g = h for some h in polynomials *)
-      members (product_and_proof, fn (_, law) => allInI f polynomials (allInI g polynomials (members (all_law law [polynomial_tree pf, polynomial_tree pg] [pf, pg], fn (_, h) =>
+      members (product_and_proof, fn (_, law) =>
+          allInI f polynomials (allInI g polynomials (members (all_law law [polynomial_tree pf, polynomial_tree pg] [pf, pg], fn (_, h) =>
         members (andE2 h, fn (_, h) => members (h, fn (_, h) => case parts 3 h of
           [_, hh, p] => exInI k (E.shows (equal (times vf vg) vk)) hh (proves_intro p) | _ => wrong ()))))))
     val product_selector_is_primitive_recursive =
@@ -144,7 +150,8 @@ struct
           val hn = assume (mem vn pairs_)
           (* for n in the class: the values of p and s, the theorems about them, and that the programs give them *)
           fun at_n goal prove = with_pair hn (fn (hf, hg, e) => move goal (sym e)
-            (members (all_law law [polynomial_tree hf, polynomial_tree hg] [hf, hg], fn (hw, h) => members (andE2 h, fn (hh, h') => members (h', fn (hu, h') => case parts 3 h' of
+            (members (all_law law [polynomial_tree hf, polynomial_tree hg] [hf, hg], fn (hw, h) =>
+                members (andE2 h, fn (hh, h') => members (h', fn (hu, h') => case parts 3 h' of
               [e', h_poly, proof_] =>
                 let val hx = M.tree [polynomial_tree hf, polynomial_tree hg] (pair (element hf) (element hg))
                     val r0 = renamed_result e' {program = hj, result = hw, computes = andE1 h}
@@ -163,7 +170,8 @@ struct
           val selects = close_def_with [n] (selector_of s p) (allInI n pairs_ (at_n (fn n => proof (value_ s n) (value_ (equations p) n) pa)
                 (fn ((hf, hg), (e, _, h), (e', _, proof_)) =>
                    let val n = pair (element hf) (element hg)
-                       val proof_ = move (fn w => proof w (equal (times (element hf) (element hg)) (case concl h of Node (_, _, [t, _]) => t | _ => wrong ())) pa) (sym e') proof_
+                       val proof_ = move (fn w => proof w (equal (times (element hf) (element hg)) (case concl h of Node (_, _, [t, _]) => t | _ =>
+                           wrong ())) pa) (sym e') proof_
                        val proof_ = move (fn w => proof (value_ s n) (equal (times (element hf) (element hg)) w) pa) (sym e) proof_
                        val e'' = equation_value p (hf, hg) (move set (sym e) (member_set h))
                    in move (fn w => proof (value_ s n) w pa) (sym e'') proof_ end)))
