@@ -4,12 +4,14 @@
 #
 # How to read the names (P is a spectral family, c >= 0):
 #   windowOf P c       the projection P(c) - P(-c)
+#   HasValueWithin P c f x z  z is f(A) x, as far as the steps between -(c + 1) and c + 1 tell it
 #   IsClipped P c Q    Q(r) = 0 for r < -c, Q(r) = P(r) for -c <= r <= c, and Q(r) = 1 for r > c
 # Proved:
 # - clipped_exists: there is such a Q; clipped_projections, clipped_lives: it is a family of projections that lives within c;
 # - clipped_on_window: Q(r) x = P(r) x for each r, if x is in the range of the window;
-# - agrees_on_window: if S is f(A) up to the interval of c, and F is f of the family Q, then S x = F x for x in the range of the window;
-# - piece_exists: for each continuous f there is a bounded S that is f(A) up to the interval of c, and pieces_agree: on the window there is only one.
+# - one_value_on_window: for x in the range of the window there is at most one z there that is near f(a) x on each short step that contains a;
+# - pieces_agree: so two operators that are f(A) up to the interval of c agree on the window;
+# - piece_exists: for each continuous f and each c there is a bounded operator that is f(A) up to the interval of c.
 #
 # [WHY] No spectral family of an unbounded operator lives within a number, so function_exists cannot be used for it. But on a vector of the window the
 # family P and the family Q give the same vectors, so every theorem on f(A) for bounded A can be used there.
@@ -162,45 +164,76 @@ Schema clipped_exists (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) : (Exists
           (fn (r : Real) (l : c <_Reals r) (x : Vec) => (fst (snd (v r x))) l) (fn (r : Real) (l : gneg R c <=_R r) (m : r <=_R c) (x : Vec) => ((snd (snd (v r x))) l) m)))
   qed ;
 
-Section (sup : SupremumLaw (cf_reals (field_of E))) (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) ;
+Section (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) ;
 let D := (windowOf E P c) ;
-# S is a function of the family P and F of the clipped family Q: they agree on the window
-Section (Q : Fam) (q : IsClipped E P c Q) (S F : Op) (h : IsFunctionOf E P f c S) (k : IsFunctionOf E Q f c F) ;
-Schema step_error_on_window (d e : Real) (n : NearOnSteps E P f c d e S) (x : Vec) (w : D x = x) (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a)
-    : sqnorm (stepError E Q r s (f a) x (S x)) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x) :=
+# z is the value of f(A) at x, as far as the steps with a number between -(c + 1) and c + 1 tell it: z is near f(a) x on each short step that contains a.
+# Example: A(x1, x2) = (2 x1, 5 x2) with its family, f(r) = r^2, c = 3, x = (1, 0) and z = (4, 0).
+# Counterexample: the same with z = (5, 0).
+abbrevFm HasValueWithin (x z : Vec) :=
+  (Forall (e : Real) (e0 : pos E e) -> (Exists (d : Real) * Both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x z) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)))) ;
+Schema function_has_value (S : Op) (h : IsFunctionOf E P f c S) (x : Vec) : HasValueWithin em E P p c c0 f x (S x) :=
+  (fn (e : Real) (e0 : pos E e) =>
+    proof
+      obtain d where hd by (snd h) e e0
+      show (Exists (d : Real) * Both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x (S x)) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x))) by
+        exists_intro (d. Both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x (S x)) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x))) d
+          (both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x (S x)) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)) (fst hd)
+            (fn (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) =>
+              transport Vec (v. dsq E v (complex (f a) \Scaling (stepOf E P r s) x) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)) (S ((stepOf E P r s) x)) ((stepOf E P r s) (S x)) ((step_commutes E S (fst (fst h)) P (snd (fst h)) r s) x) ((snd hd) r s a i j m o x)))
+    qed) ;
+Section (Q : Fam) (q : IsClipped E P c Q) (x : Vec) (w : D x = x) ;
+Schema clipped_error (z : Vec) (wz : D z = z) (e : Real) (r s b : Real) (h : sqnorm (stepError E P r s b x z) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)) : sqnorm (stepError E Q r s b x z) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x) :=
+  (transport Vec (v. dsq E v (complex b \Scaling (stepOf E Q r s) x) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x)) ((stepOf E P r s) z) ((stepOf E Q r s) z) (eq_sym Vec ((stepOf E Q r s) z) ((stepOf E P r s) z) (clipped_step E P p c c0 Q q r s z wz))
+    (transport Vec (v. dsq E ((stepOf E P r s) z) (complex b \Scaling v) <=_R e *_R e *_R sqnorm v) ((stepOf E P r s) x) ((stepOf E Q r s) x) (eq_sym Vec ((stepOf E Q r s) x) ((stepOf E P r s) x) (clipped_step E P p c c0 Q q r s x w)) h)) ;
+Schema values_near (sup : SupremumLaw Reals) (z z' : Vec) (wz : D z = z) (wz' : D z' = z') (h : HasValueWithin em E P p c c0 f x z) (h' : HasValueWithin em E P p c c0 f x z') (e : Real) (e0 : pos E e) : dsq E z z' <=_R e *_R e *_R sqnorm x :=
   proof
-    let y := ((stepOf E P r s) x)
-    have wS : D (S x) = S x by eq_trans Vec (D (S x)) (S (D x)) (S x) (eq_sym Vec (S (D x)) (D (S x)) ((step_commutes E S (fst (fst h)) P (snd (fst h)) l0 c) x)) (eq_map Vec Vec (v. S v) (D x) x w)
-    have a1 : (stepOf E Q r s) x = y by clipped_step E P p c c0 Q q r s x w
-    have a2 : (stepOf E Q r s) (S x) = S y by eq_trans Vec ((stepOf E Q r s) (S x)) ((stepOf E P r s) (S x)) (S y) (clipped_step E P p c c0 Q q r s (S x) wS) (eq_sym Vec (S y) ((stepOf E P r s) (S x)) ((step_commutes E S (fst (fst h)) P (snd (fst h)) r s) x))
-    show dsq E ((stepOf E Q r s) (S x)) (complex (f a) \Scaling (stepOf E Q r s) x) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x) by
-      transport Vec (v. dsq E v (complex (f a) \Scaling (stepOf E Q r s) x) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x)) (S y) ((stepOf E Q r s) (S x)) (eq_sym Vec ((stepOf E Q r s) (S x)) (S y) a2)
-        (transport Vec (v. dsq E (S y) (complex (f a) \Scaling v) <=_R e *_R e *_R sqnorm v) y ((stepOf E Q r s) x) (eq_sym Vec ((stepOf E Q r s) x) y a1) (n r s a i j m o x))
+    let e' := (fhalf Reals *_R e)
+    have qf : IsProjectionFamily E Q by clipped_projections E P p c c0 Q q
+    have ql : LivesWithin E Q c by clipped_lives E P p c c0 Q q
+    obtain d1 where h1 by h e' (fhalf_of_pos Reals e e0)
+    obtain d2 where h2 by h' e' (fhalf_of_pos Reals e e0)
+    obtain d3 where h3 by smaller_above Reals d1 d2 0_R (fst h1) (fst h2)
+    obtain d where hd by smaller_above Reals d3 1_R 0_R (fst h3) (fzero_lt_one Reals)
+    obtain t where ht by steps_exist em Reals sup c d (fst hd)
+    obtain (N : Nat) where hN by snd ht
+    have b : StepsBelow Reals t d by fst (fst ht)
+    have g : TagsBetween Reals t t by (fn (n : Nat) => both (t n <=_R t n) (t n <=_R t (succ n)) (fle_refl Reals (t n)) (fst (b n)))
+    let Z := (spectralSum E Q t (fn (n : Nat) => f (t n)) N)
+    have a1 : dsq E z (Z x) <=_R e' *_R e' *_R sqnorm x by near_sum_from_steps E Q qf c ql t t (fn (n : Nat) => f (t n)) d e' (snd (snd hd)) b g N (snd (fst ht)) hN x z
+      (fn (n : Nat) (o : IsWithinOne Reals c (t n)) => clipped_error em E P p c c0 f Q q x w z wz e' (t n) (t (succ n)) (f (t n))
+        ((snd h1) (t n) (t (succ n)) (t n) (fst (g n)) (snd (g n)) (fle_trans Reals (t (succ n) -_R t n) d d1 (snd (b n)) (fle_trans Reals d d3 d1 (fst (snd hd)) (fst (snd h3)))) o))
+    have a2 : dsq E z' (Z x) <=_R e' *_R e' *_R sqnorm x by near_sum_from_steps E Q qf c ql t t (fn (n : Nat) => f (t n)) d e' (snd (snd hd)) b g N (snd (fst ht)) hN x z'
+      (fn (n : Nat) (o : IsWithinOne Reals c (t n)) => clipped_error em E P p c c0 f Q q x w z' wz' e' (t n) (t (succ n)) (f (t n))
+        ((snd h2) (t n) (t (succ n)) (t n) (fst (g n)) (snd (g n)) (fle_trans Reals (t (succ n) -_R t n) d d2 (snd (b n)) (fle_trans Reals d d3 d2 (fst (snd hd)) (snd (snd h3)))) o))
+    show dsq E z z' <=_R e *_R e *_R sqnorm x by transport Vec (v. sqnorm v <=_R e *_R e *_R sqnorm x) (vsub E z (Z x) + vsub E (Z x) z') (vsub E z z') (eq_sym Vec (vsub E z z') (vsub E z (Z x) + vsub E (Z x) z') (by_way_of E z (Z x) z'))
+      (half_lengths_add E (vsub E z (Z x)) (vsub E (Z x) z') e (sqnorm x) e0 (square_nonneg E x) a1 (dsq_near_flip E z' (Z x) (e' *_R e' *_R sqnorm x) a2))
   qed ;
-Schema agrees_on_window (x : Vec) (w : D x = x) : S x = F x :=
-  (dsq_definite E (S x) (F x) (zero_of_small_squares Reals (dsq E (S x) (F x)) (sqnorm x) (square_nonneg E (vsub E (S x) (F x))) (square_nonneg E x)
-    (fn (e : Real) (e0 : pos E e) =>
-      proof
-        let e' := (fhalf Reals *_R e)
-        have qf : IsProjectionFamily E Q by clipped_projections E P p c c0 Q q
-        have ql : LivesWithin E Q c by clipped_lives E P p c c0 Q q
-        obtain d1 where h1 by (snd h) e' (fhalf_of_pos Reals e e0)
-        obtain d2 where h2 by near_together E Q c f f F F k k e' (fhalf_of_pos Reals e e0)
-        obtain d where hd by smaller_above Reals d1 d2 0_R (fst h1) (fst (fst h2))
-        obtain t where ht by steps_exist em Reals sup c d (fst hd)
-        obtain (N : Nat) where hN by snd ht
-        have b : StepsBelow Reals t d by fst (fst ht)
-        have g : TagsBetween Reals t t by (fn (n : Nat) => both (t n <=_R t n) (t n <=_R t (succ n)) (fle_refl Reals (t n)) (fst (b n)))
-        have d3 : d <=_R 1_R by fle_trans Reals d d2 1_R (snd (snd hd)) (snd (fst h2))
-        let Z := (spectralSum E Q t (fn (n : Nat) => f (t n)) N)
-        have a1 : dsq E (S x) (Z x) <=_R e' *_R e' *_R sqnorm x by near_sum_from_steps E Q qf c ql t t (fn (n : Nat) => f (t n)) d e' d3 b g N (snd (fst ht)) hN x (S x)
-          (fn (n : Nat) (o : IsWithinOne Reals c (t n)) => step_error_on_window em E P p c c0 sup f Q q S F h k d e' (near_for_smaller E P c f d1 d e' S (fst (snd hd)) (snd h1)) x w (t n) (t (succ n)) (t n) (fst (g n)) (snd (g n)) (snd (b n)) o)
-        have a2 : dsq E (F x) (Z x) <=_R e' *_R e' *_R sqnorm x by function_near_sum E Q qf c ql F (fst (fst k)) (snd (fst k)) f d e' d3 (near_for_smaller E Q c f d2 d e' F (snd (snd hd)) (fst (snd h2))) t t b g N (snd (fst ht)) hN x
-        show dsq E (S x) (F x) <=_R e *_R e *_R sqnorm x by transport Vec (v. sqnorm v <=_R e *_R e *_R sqnorm x) (vsub E (S x) (Z x) + vsub E (Z x) (F x)) (vsub E (S x) (F x)) (eq_sym Vec (vsub E (S x) (F x)) (vsub E (S x) (Z x) + vsub E (Z x) (F x)) (by_way_of E (S x) (Z x) (F x)))
-          (half_lengths_add E (vsub E (S x) (Z x)) (vsub E (Z x) (F x)) e (sqnorm x) e0 (square_nonneg E x) a1 (dsq_near_flip E (F x) (Z x) (e' *_R e' *_R sqnorm x) a2))
-      qed))) ;
+End ;
+Schema one_value_on_window (sup : SupremumLaw Reals) (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (x z z' : Vec) (w : D x = x) (wz : D z = z) (wz' : D z' = z') (h : HasValueWithin em E P p c c0 f x z) (h' : HasValueWithin em E P p c c0 f x z') : z = z' :=
+  proof
+    obtain (Q : Fam) where q by clipped_exists em E P p c c0 uc
+    show z = z' by dsq_definite E z z' (zero_of_small_squares Reals (dsq E z z') (sqnorm x) (square_nonneg E (vsub E z z')) (square_nonneg E x) (fn (e : Real) (e0 : pos E e) => values_near em E P p c c0 f Q q x w sup z z' wz wz' h h' e e0))
+  qed ;
+# an operator that is f(A) up to the interval of c keeps the window
+Schema piece_keeps_window (S : Op) (h : IsFunctionOf E P f c S) (x : Vec) : D (S x) = S (D x) := (eq_sym Vec (S (D x)) (D (S x)) ((step_commutes E S (fst (fst h)) P (snd (fst h)) l0 c) x)) ;
+Schema piece_in_window (S : Op) (h : IsFunctionOf E P f c S) (x : Vec) (w : D x = x) : D (S x) = S x := (eq_trans Vec (D (S x)) (S (D x)) (S x) (piece_keeps_window em E P p c c0 f S h x) (eq_map Vec Vec (v. S v) (D x) x w)) ;
+# two of them agree on the vectors of the window
+Schema pieces_agree (sup : SupremumLaw Reals) (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (S T : Op) (i : IsFunctionOf E P f c S) (j : IsFunctionOf E P f c T) (x : Vec) (w : D x = x) : S x = T x :=
+  (one_value_on_window em E P p c c0 f sup uc x (S x) (T x) w (piece_in_window em E P p c c0 f S i x w) (piece_in_window em E P p c c0 f T j x w) (function_has_value em E P p c c0 f S i x) (function_has_value em E P p c c0 f T j x)) ;
 End ;
 End ;
+
+Section (E : InnerProductSpace) (P : (Pi (r : (el (Rx E))) -> Operator E)) (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+# f(A) up to the interval of c is also f(A) up to each shorter one
+Schema shorter_interval (b c : Real) (l : b <=_R c) (T : Op) (k : IsFunctionOf E P f c T) : IsFunctionOf E P f b T :=
+  (function_intro E P b f T (fst (fst k)) (snd (fst k)) (fn (e : Real) (e0 : pos E e) =>
+    proof
+      obtain d where hd by (snd k) e e0
+      show (Exists (d : Real) * Both (pos E d) (NearOnSteps E P f b d e T)) by near_intro E P b f T d e (fst hd)
+        (fn (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals b a) (x : Vec) => (snd hd) r s a i j m (within_longer Reals b c a l o) x)
+    qed)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (h : (Forall (c : (el (Rx E))) -> IsEvenlyContinuous E f c)) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (nc : NestedComplete E) ;
@@ -252,20 +285,4 @@ Schema piece_exists (b : Real) (b0 : 0_R <=_R b) : (Exists (T : Op) * IsFunction
           qed))
   qed ;
 
-# f(A) up to the interval of c is also f(A) up to each shorter one
-Schema shorter_interval (b c : Real) (l : b <=_R c) (T : Op) (k : IsFunctionOf E P f c T) : IsFunctionOf E P f b T :=
-  (function_intro E P b f T (fst (fst k)) (snd (fst k)) (fn (e : Real) (e0 : pos E e) =>
-    proof
-      obtain d where hd by (snd k) e e0
-      show (Exists (d : Real) * Both (pos E d) (NearOnSteps E P f b d e T)) by near_intro E P b f T d e (fst hd)
-        (fn (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals b a) (x : Vec) => (snd hd) r s a i j m (within_longer Reals b c a l o) x)
-    qed)) ;
-
-# two of them agree on the vectors of the window
-Schema pieces_agree (c : Real) (c0 : 0_R <=_R c) (S T : Op) (i : IsFunctionOf E P f c S) (j : IsFunctionOf E P f c T) (x : Vec) (w : (windowOf E P c) x = x) : S x = T x :=
-  proof
-    obtain (Q : Fam) where q by clipped_exists em E P p c c0 uc
-    obtain (F : Op) where k by function_exists em E sup Q (clipped_projections E P p c c0 Q q) c (clipped_lives E P p c c0 Q q) f (h c) (unique_choice_for_vectors em E uc) nc
-    show S x = T x by eq_trans Vec (S x) (F x) (T x) (agrees_on_window em E P p c c0 sup f Q q S F i k x w) (eq_sym Vec (T x) (F x) (agrees_on_window em E P p c c0 sup f Q q T F j k x w))
-  qed ;
 End ;
