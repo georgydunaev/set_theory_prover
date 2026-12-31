@@ -31,7 +31,9 @@ under a hash of the type checker, of `tools/theory_check.py`, of the version of 
 (`without_proofs` in `tools/theory_files.py`), which is also the text that the type checker gets. So a new proof makes only its own file be checked again. They are not signed
 (decision `systems/signed-verdicts`). Several files that need a check are checked in one Poly process (`ObtFiles.checkEach`): files whose
 lists of used files begin alike share the theory of that beginning, since the type checker goes through the blocks from left to right.
-The file at which the process stops, by time or memory, is checked again in a process of its own, and the rest goes on without it.
+What the type checker knows after the used files is saved in `build/obt_states/` and taken over by the next check, also of another file as far as its list
+begins alike; `ObtFiles.useFiles` compares the texts. When a state is used, and why a verdict stays the same: `tools/theory_states.py`.
+`./obelisk compile --fresh FILE.obt` uses neither verdicts nor states, and so does `tools/check_texts.py --all`. The file at which the process stops, by time or memory, is checked again in a process of its own, and the rest goes on without it.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and a numeral above 100000 is refused; the string `"ab"` is a

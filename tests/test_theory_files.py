@@ -13,7 +13,7 @@ from unittest import mock
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
 from tools import file_commands as cli, theory_check  # noqa: E402
-from tools import theory_files  # noqa: E402
+from tools import theory_files, theory_states  # noqa: E402
 
 NAT = """
 Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ;
@@ -76,11 +76,12 @@ class TestTheoryFiles(unittest.TestCase):
                 f.write(text)
 
     def setUp(self):
-        store = tempfile.TemporaryDirectory()
-        self.addCleanup(store.cleanup)
-        patch = mock.patch.object(theory_files, "STORE", store.name)
-        patch.start()
-        self.addCleanup(patch.stop)
+        for module, name in ((theory_files, "STORE"), (theory_files, "WRITTEN"), (theory_states, "STORE")):
+            store = tempfile.TemporaryDirectory()
+            self.addCleanup(store.cleanup)
+            patch = mock.patch.object(module, name, store.name)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def path(self, name):
         return os.path.join(self.dir, name)
@@ -209,6 +210,113 @@ class TestTheoryFiles(unittest.TestCase):
         self.assertEqual(self.problems("user.obt"), [])
         self.write("edited.obt", sign % "1")
         self.assertIn("is not", " ".join(b["problem"] or "" for b in self.verdicts("user.obt", recheck=False)))
+
+    def states(self):
+        return theory_states.listed()
+
+    def test_a_saved_state_gives_the_verdicts_of_a_check_without_it(self):
+        base = 'use "nat.obt";\nabbrevTerm three : Nat := 3 ;\nThm zero : (Id Nat 0 0) := (refl 0) ;\n'
+        user = 'use "right.obt";\nuse "edited.obt";\nThm t : (Id Nat three 3) := (self Nat 3) ;\nThm u : (Id Nat 0 0) := zero ;\n'
+        for name, text in (("edited.obt", base), ("user.obt", user)):
+            self.write(name, text)
+            self.addCleanup(os.remove, self.path(name))
+        used = []
+        best = theory_states.best
+
+        def noted(*arguments):
+            used.append(best(*arguments))
+            return used[-1]
+        with mock.patch.object(theory_states, "WORTH", 1), mock.patch.object(theory_states, "best", noted):
+            self.assertEqual(self.problems("user.obt"), [])
+            self.assertEqual(len(self.states()), 1)
+            used.clear()
+            self.assertEqual(self.problems("user.obt"), [])
+            self.assertEqual([n for _, n in used], [3])    # all three used files
+            # an edited statement: what stands before it is taken over, the rest is not; how many files are known, and the problem
+            for text, known, problem in ((base + "# a remark\n", 3, None), (base.replace("Nat := 3", "Nat := 2"), 2, "is not"),
+                                         (base.replace("zero : (Id Nat 0 0) := (refl 0)", "zero : (Id Nat 1 1) := (refl 1)"), 2, "expected (Id Nat 0 0)"),
+                                         (base, 3, None)):
+                with self.subTest(text):
+                    self.write("edited.obt", text)
+                    used.clear()
+                    kept = self.verdicts("user.obt")
+                    self.assertEqual(used[-1][1], known)
+                    used.clear()
+                    self.assertEqual(kept, self.verdicts("user.obt", fresh=True))
+                    self.assertEqual(used, [])    # a fresh check asks for no state
+                    self.assertEqual([p for p in (b["problem"] for b in kept) if p and (not problem or problem not in p)], [])
+                    self.assertEqual(any(b["problem"] for b in kept), problem is not None)
+            # the hashes beside the state only choose it: also when they lie, the texts in the state decide
+            self.write("edited.obt", base.replace("Nat := 3", "Nat := 2"))
+            files = theory_files.Files()
+            wanted = [files.seen_digest(p) for p in files.closure(self.path("user.obt"))[:-1]]
+            for path, about in self.states():
+                with open(path + ".json", "w", encoding="utf-8") as f:
+                    json.dump({**about, "used": wanted}, f)
+            used.clear()
+            self.assertIn("is not", self.problems("user.obt")[0])
+            self.assertEqual(used[-1][1], 3)
+
+    def test_a_state_that_is_old_or_damaged_is_not_used(self):
+        def order(files):
+            return files.closure(self.path("both.obt"))[:-1]
+        with mock.patch.object(theory_states, "WORTH", 1):
+            self.assertEqual(self.problems("both.obt"), [])
+            (path, _), = self.states()
+            files = theory_files.Files()
+            self.assertEqual(theory_states.best(files, order(files)), (path, 3))
+            changed = theory_files.Files()
+            changed.checker[0] += b"\n"    # another type checker
+            self.assertEqual(theory_states.best(changed, order(changed)), (None, 0))
+            for name, value in (("poly_version", lambda: "another"), ("DRIVER", self.path("nat.obt"))):
+                with mock.patch.object(theory_files, name, value):
+                    other = theory_files.Files()
+                    self.assertEqual(theory_states.best(other, order(other)), (None, 0))
+            with open(path + ".state", "r+b") as f:    # one byte is altered
+                f.seek(os.path.getsize(path + ".state") // 2)
+                byte = f.read(1)
+                f.seek(-1, os.SEEK_CUR)
+                f.write(bytes([byte[0] ^ 1]))
+            with contextlib.redirect_stderr(io.StringIO()) as message:
+                self.assertEqual(self.problems("both.obt"), [])
+            self.assertIn("damaged or was altered", message.getvalue())
+            self.assertFalse(os.path.exists(path + ".state"))
+            (path, _), = self.states()    # a new one
+            # Poly/ML cannot open it, though the checksum is right
+            with open(path + ".state", "wb") as f:
+                f.write(b"no state")
+            theory_states.add(files, path, order(files))
+            self.assertEqual(self.problems("both.obt"), [])
+            self.assertNotEqual(self.states()[0][0], path)
+
+    def test_a_written_out_text_is_kept_until_what_it_depends_on_changes(self):
+        sign = 'use "nat.obt";\nNotation Signs ;\n  let two := %s ;\nEnd ;\nThm p : (Id Nat 0 0) := (refl %s) ;\n'
+        self.write("signs.obt", sign % ("2", "0"))
+        self.write("opens_signs.obt", 'use "signs.obt";\nSection ;\nopen Signs ;\nThm t : (Id Nat two 2) := (refl 2) ;\nEnd ;\n')
+        self.addCleanup(os.remove, self.path("signs.obt"))
+        self.addCleanup(os.remove, self.path("opens_signs.obt"))
+        path, written = os.path.realpath(self.path("opens_signs.obt")), []
+        write = theory_files.theory_notation.written_out
+
+        def text(stored=True):
+            files = theory_files.Files(stored)
+            files.closure(path)
+            return files.texts[path]
+
+        def counted(*arguments):
+            written.append(arguments[2])
+            return write(*arguments)
+        with mock.patch.object(theory_files.theory_notation, "written_out", counted):
+            for edit, again in ((("2", "0"), True), (("2", "0"), False), (("2", "(0)"), False), (("1", "0"), True)):
+                self.write("signs.obt", sign % edit)
+                written.clear()
+                kept = text()
+                self.assertEqual(path in written, again, edit)
+                self.assertEqual(kept, text(stored=False))
+            for name in os.listdir(theory_files.WRITTEN):    # a damaged text is written out again
+                with open(os.path.join(theory_files.WRITTEN, name), "ab") as f:
+                    f.write(b" ")
+            self.assertEqual(text(), kept)
 
     def test_a_text_without_proofs(self):
         self.assertEqual(theory_files.without_proofs(
