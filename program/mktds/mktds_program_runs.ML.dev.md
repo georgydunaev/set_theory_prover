@@ -1,4 +1,4 @@
-# program/mktds/mktds_program_runs.ML, mktds_extension_listed_proofs.ML, mktds_listed_provability.ML, mktds_listed_consistency.ML, mktds_listed_proof_notion.ML, mktds_listed_selector.ML, mktds_tower_program.ML
+# program/mktds/mktds_program_runs.ML, mktds_extension_listed_proofs.ML, mktds_listed_provability.ML, mktds_listed_consistency.ML, mktds_listed_proof_notion.ML, mktds_listed_selector.ML, mktds_theory_listings.ML, mktds_tree_encodings.ML, mktds_tower_program.ML, mktds_set_theory_program.ML
 
 Section 4.1 of S. Artemov, arXiv:2403.12272, for PA with infinitely many axioms: PA with the axioms that a program lists proves its own consistency scheme, and, if it is
 consistent, not its consistency as one formula. For PA with one more axiom: `mktds_added_axiom.ML.dev.md`.
@@ -10,7 +10,7 @@ consistent, not its consistency as one formula. For PA with one more axiom: `mkt
 - The programs (`mktds_tree_programs.ML`) are the primitive recursive functions on trees. By the usual argument, on paper and not proved here, their classes of results are the recursively
   enumerable classes of trees, besides the empty one. The theory for the empty class is PA.
 - An axiom is a tree here, as for `theory_with_axiom`: only trees have numbers. An axiom that is given as a tree has its number in PA.
-- Extensions of `set_theory` are covered as far as a program lists `set_axioms` that are trees; no such program is written here. `set_theory` itself has its own kind of judgement.
+- `isListingOf(p, d)`: p lists the axioms of d besides those of PA. What is proved for `theory_listed_by(p)` then holds for d (`mktds_theory_listings.ML`). So it holds for the extensions of ZF: below.
 
 ## Runs, listings and proofs
 
@@ -36,12 +36,27 @@ consistent, not its consistency as one formula. For PA with one more axiom: `mkt
   the proof u of k ⟶ ⊥, gives a proof of each c from the same v.
 - `[WHY]` That PA itself, and not only the theory, proves which number is the least proof: the statement is about a judgement that PA decides.
 
+## Codes of trees
+
+- `mktds_tree_encodings.ML`. `[WHY]` A program cannot tell ∅ from {∅}, since both are leaves. In the codes (`isEncodingOf`) the two differ in shape, and `tree_decoder` gives the tree of a code.
+- `along_trees` makes a program that goes along a tree, given by its code, from what it does at ∅, at {∅} and at a pair. Its instances: `quotation_program` gives a code of the quotation of the
+  tree, `number_program` its number.
+
 ## Example 4
 
 - `mktds_tower_program.ML`: some program lists the axioms Con(A(0)), Con(A(1)), ... of the union of `consistency_tower` (`mktds_added_axiom.ML.dev.md`). So the union is a theory of the kind
   above, and it is consistent. Its scheme and the non-provability of its consistency follow without hypotheses.
-- `[WHY]` The formula A(n + 1) holds a quotation of A(n). A program cannot tell ∅ from {∅}, but their quotations differ. So the programs work on codes (`isEncodingOf`), in which the two
-  differ in shape, and `tree_decoder` gives the tree at the end.
+- `[WHY]` The formula A(n + 1) holds a quotation of A(n), and the quotations of ∅ and {∅} differ. So the program works on codes of trees.
 - `[WHY]` `union_has_listing` says that a program exists and does not name it: the codes of the large closed parts of the formulas are only known to exist (`trees_have_codes`), and writing them
   down would give a term of the size of the proof predicate of PA.
 - The program is given x and counts the steps to the right in the tree x. So each A(n) is reached, and nothing else.
+
+## ZF and its extensions
+
+- `mktds_set_theory_program.ML`: some program lists the axioms of `set_theory`. It takes each tree e as a code of a tree c and asks PA whether the number of the judgement "c is an axiom for
+  sets" is a true number (`numbers_are_decided`). If so, its result is c, else a fixed axiom.
+- `[WHY]` It asks PA, and does not test the shape of c: the 89 rules for judgements already say what an axiom is, and PA decides them. That PA answers rightly is `numbers_proved_true_are_true`
+  and `numbers_proved_untrue_are_untrue` (`mktds_decision_programs.ML.dev.md`, "True numbers").
+- For a program p, one program gives for (u, f) the result of p for u, if f is a leaf, and else that of the program for `set_theory` (`set_theory_extensions_have_listings`).
+- For `set_theory` itself the two results are already in `mktds_set_provability.ML` and `mktds_set_consistency.ML`, with its own kind of judgement. With `set_theory_has_listing` the
+  selector of its scheme is primitive recursive too: `listed_selector_is_primitive_recursive`.
