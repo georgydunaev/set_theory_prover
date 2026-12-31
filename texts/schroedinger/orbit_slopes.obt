@@ -21,6 +21,9 @@ abbrevFm IsSlopeCurve (X W : Path K E) := (Forall (t : Scalar) (t0 : 0 < t) (e :
 # The slope of X at the time t, from the point at half the time.
 # Example: Q(r) = -e^(-r) and X(t) = e^(-t) on R give the path t -> -e^(-t).
 abbrevTerm orbitSlope (Q : TimeFamily K E) (X : Path K E) : Path K E := (fn (t : Scalar) => (Q (half * t)) (X (half * t))) ;
+Schema below_all_four (p q r s : Scalar) (p0 : 0 < p) (q0 : 0 < q) (r0 : 0 < r) (s0 : 0 < s) : (Exists (c : Scalar) * Both (0 < c) (Both (Both (c <= p) (c <= q)) (Both (c <= r) (c <= s)))) :=
+  (exists_elim (u. hu. (exists_elim (v. hv. (exists_elim (c. hc. (exists_intro c (both (fst hc) (both (both (fle_trans (fst (snd hc)) (fst (snd hu))) (fle_trans (fst (snd hc)) (snd (snd hu)))) (both (fle_trans (snd (snd hc)) (fst (snd hv))) (fle_trans (snd (snd hc)) (snd (snd hv))))))))
+    (smaller_above K u v 0 (fst hu) (fst hv)))) (smaller_above K r s 0 r0 s0))) (smaller_above K p q 0 p0 q0)) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M)) (bT : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (T r) (finv K (d r)))) ;
@@ -80,5 +83,30 @@ Schema backward_moved (a k q : Scalar) (a0 : 0 < a) (k0 : 0 <= k) (l : k <= a) (
           (orbit_point_split em K E T lT sT cT M d i M0 bT X o (a - k) (k + a) (a + a) (fsub_nonneg l) (later_time_positive em K E T lT sT cT M d i M0 bT k a k0 a0) (calc a - k + (k + a) = a + a by algebra))
           (eq_trans ((snd (lT (a - k))) k (slopeHere (k + a))) (eq_map (z. k \Scaling_E z) (orbit_point_split em K E T lT sT cT M d i M0 bT slopeHere (slope_is_orbit em K E T lT sT cT M d i M0 bT Q c sm X o) (a - k) (k + a) (a + a) (fsub_nonneg l) (later_time_positive em K E T lT sT cT M d i M0 bT k a k0 a0) (calc a - k + (k + a) = a + a by algebra))))))
       (near_through K E (T (a - k)) (lT (a - k)) (inv (d (a - k))) (bound_above_zero em K E T lT sT cT M d i M0 bT (a - k) (fsub_nonneg l)) (bT (a - k) (fsub_nonneg l)) (k * q) (X a) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) n))) ;
+Schema slope_right_case (t h e : Scalar) (t0 : 0 < t) (h0 : 0 <= h) (n : IsNear K E (h * e) ((T h) (X t)) (X t -_E h \Scaling_E (-_E slopeHere t))) : IsNear K E (|h| * e) (X (t + h)) (X t +_E h \Scaling_E slopeHere t) :=
+  (near_replaced K E (|h| * e) (X (h + t)) (X (t + h)) (X t +_E h \Scaling_E slopeHere t) (X t +_E h \Scaling_E slopeHere t) (eq_map (z. X z) (calc h + t = t + h by algebra)) (refl (X t +_E h \Scaling_E slopeHere t))
+    (transport Scalar (z. IsNear K E (z * e) (X (h + t)) (X t +_E h \Scaling_E slopeHere t)) h (|h|) (eq_sym (fabs_of_nonneg h0)) (forward_from_slope0 em K E T lT sT cT M d i M0 bT Q c sm X o t h e t0 h0 n))) ;
+Schema slope_left_case (t h e q : Scalar) (t0 : 0 < t) (h0 : h <= 0) (l : -h <= half * t) (b : inv (d (half * t)) * q <= e)
+    (n : IsNear K E ((-h) * (half * q)) ((T (-h)) (X (half * t))) (X (half * t) -_E (-h) \Scaling_E (-_E slopeHere (half * t)))) (m : IsNear K E (half * q) ((T (-h)) (slopeHere (half * t))) (slopeHere (half * t)))
+    : IsNear K E (|h| * e) (X (t + h)) (X t +_E h \Scaling_E slopeHere t) :=
+  (near_less K E (inv (d (half * t)) * ((-h) * q)) (|h| * e) (fle_trans (fle_of_eq (calc inv (d (half * t)) * ((-h) * q) = (-h) * (inv (d (half * t)) * q) by algebra)) (fle_trans (fmul_le (fneg_nonneg h0) b) (fle_of_eq (eq_map (z. z * e) (eq_sym (fabs_of_nonpos h0)))))) (X (t + h)) (X t +_E h \Scaling_E slopeHere t)
+    (near_replaced K E (inv (d (half * t)) * ((-h) * q)) (X (half * t + half * t - (-h))) (X (t + h)) (X (half * t + half * t) -_E (-h) \Scaling_E slopeHere (half * t + half * t)) (X t +_E h \Scaling_E slopeHere t)
+      (eq_map (z. X z) (eq_trans (calc half * t + half * t - (-h) = half * t + half * t + h by algebra) (eq_map (z. z + h) (fhalf_sum K t))))
+      (eq_trans (eq_map (z. X z -_E (-h) \Scaling_E slopeHere z) (fhalf_sum K t)) (eq_trans (eq_map (z. X t -_E z) (neg_scaled K E h (slopeHere t))) (calc X t -_E (-_E (h \Scaling_E slopeHere t)) =_E X t +_E h \Scaling_E slopeHere t by algebra)))
+      (backward_moved em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (-h) q (half_time_positive K t t0) (fneg_nonneg h0) l
+        (start_from_later em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (-h) q (half_time_positive K t t0) (fneg_nonneg h0) n m)))) ;
+Schema orbit_has_slope : IsSlopeCurve K E X slopeHere :=
+  (fn (t : Scalar) (t0 : 0 < t) (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim (q. hq. (exists_elim (c1. h1. (exists_elim (c2. h2. (exists_elim (c3. h3. (exists_elim (b. hc. (exists_intro b (both (fst hc) (fn (h : Scalar) (l : |h| <= b) =>
+      (or_elim (0 <= h) (h <= 0) (IsNear K E (|h| * e) (X (t + h)) (X t +_E h \Scaling_E slopeHere t))
+        (h0. (slope_right_case em K E T lT sT cT M d i M0 bT Q c sm X o t h e t0 h0 ((snd h1) h h0 (fle_trans (fle_abs h) (fle_trans l (fst (fst (snd hc))))))))
+        (h0. (slope_left_case em K E T lT sT cT M d i M0 bT Q c sm X o t h e q t0 h0 (fle_trans (fneg_le_abs K h) (fle_trans l (snd (snd (snd hc))))) (snd hq)
+          ((snd h2) (-h) (fneg_nonneg h0) (fle_trans (fneg_le_abs K h) (fle_trans l (snd (fst (snd hc))))))
+          ((snd h3) (-h) (fneg_nonneg h0) (fle_trans (fneg_le_abs K h) (fle_trans l (fst (snd (snd hc))))))))
+        (fle_total K 0 h)))))) (below_all_four K E c1 c2 c3 (half * t) (fst h1) (fst h2) (fst h3) (half_time_positive K t t0))))
+      (cT (slopeHere (half * t)) (half * q) (half_time_positive K q (fst hq)))))
+      ((slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (half_time_positive K t t0)) (half * q) (half_time_positive K q (fst hq)))))
+      ((slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o t t0) e e0)))
+      (short_enough (bound_above_zero em K E T lT sT cT M d i M0 bT (half * t) (fst (half_time_positive K t t0))) e0))) ;
 End ;
 End ;
