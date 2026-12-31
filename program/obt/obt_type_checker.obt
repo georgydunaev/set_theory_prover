@@ -2161,15 +2161,6 @@ Const withRule (rs : (List Rule)) (q : Rule) |- (withRule rs q) : (List Rule) ;
     (rs : (List Rule)) (q : Rule) |- (withRule rs q) =COMP= (append Rule rs (cons Rule q (nil Rule))) : (List Rule) ;
 End ;
 
-# a rule about f
-Const isAbout (f : String) (r : Rule) |- (isAbout f r) : Bool ;
-  Computation
-    (f : String) (ps : (List Premise)) (x : String) (a : (List Arg)) (o : (Option Tm)) (b : Tm) |- (isAbout f (rule ps (sym x a) o b)) =COMP= (eqName f x) : Bool ;
-    (f : String) (ps : (List Premise)) (x : String) (o : (Option Tm)) (b : Tm) |- (isAbout f (rule ps (var x) o b)) =COMP= false : Bool ;
-    (f : String) (ps : (List Premise)) (x : String) (a : (List Tm)) (o : (Option Tm)) (b : Tm) |- (isAbout f (rule ps (meta x a) o b)) =COMP= false : Bool ;
-    (f : String) (ps : (List Premise)) (x : String) (a : (List Tm)) (o : (Option Tm)) (b : Tm) |- (isAbout f (rule ps (par x a) o b)) =COMP= false : Bool ;
-End ;
-
 Const isNoRule (rs : (List Rule)) |- (isNoRule rs) : Bool ;
   Computation
     (isNoRule (nil Rule)) =COMP= true : Bool ;
@@ -2654,7 +2645,7 @@ Const match (th : Theory) (ctx : Context) (p : Tm) (t : Tm) (bound : (List Strin
          =COMP= (bindersRule th ctx t q rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) : Ans ;
     (th : Theory) (ctx : Context) (t : Tm) (ps : (List Premise)) (subject : Tm) (o : (Option Tm)) (a : Tm) (rs : (List Rule)) (s : State) (k (a1 : (List Under)) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
       |- (bindersRule th ctx t (rule ps subject o a) rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
-         =COMP= (ite Ans (orb (notb (isAbout (headName t) (rule ps subject o a))) (notb (allDirect (symArgs subject)))) (bindersTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (solve th ctx (rule ps subject o a) t (none Tm) s (sol. s1. (k (insideUnders ctx sol ps (symArgs subject)) s1)) (e. s1. (recover e s1 (bindersTry th ctx t rs s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) : Ans ;
+         =COMP= (ite Ans (notb (allDirect (symArgs subject))) (bindersTry th ctx t rs s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (solve th ctx (rule ps subject o a) t (none Tm) s (sol. s1. (k (insideUnders ctx sol ps (symArgs subject)) s1)) (e. s1. (recover e s1 (bindersTry th ctx t rs s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (y1. y2. (h y1 y2)))))) : Ans ;
     (th : Theory) (ctx : Context) (a : Tm) (s : State) (k (a1 : Bool) (a2 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
       |- (isSort th ctx a s (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2)))
          =COMP= (sortsEqual th ctx a (thSorts th) s (b. s1. (ite Ans b (k true s1) (ite Ans (anyWithPremises (thSorts th)) (sortGo th ctx a s1 (y1. y2. (k y1 y2)) (y1. y2. (h y1 y2))) (k false s1)))) (y1. y2. (h y1 y2))) : Ans ;
