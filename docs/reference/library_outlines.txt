@@ -236,6 +236,7 @@ integration/decay_on_line | The integral of e^(-|x|)
 integration/gaussian_line | The integral of e^(-k x^2)
 integration/bell_product | A product of two such functions on the plane
 integration/derivative_integral | The integral of a derivative over the whole line is 0
+integration/continuous_vanishing | Continuous functions that are 0 far from the point 0, and the integral of a derivative of them
 integration/heat_law | The Chapman-Kolmogorov law of the heat kernel
 integration/gaussian_mass | The weight far from 0
 integration/bell_moment | The second moment
@@ -464,6 +465,7 @@ functional_analysis/partial_distributions | Distributions in several variables a
 functional_analysis/partial_test_sequences | Convergent sequences of test functions in several variables
 functional_analysis/partial_continuity | Bounded partial derivatives give a Lipschitz function
 functional_analysis/partial_measures | Measures and locally integrable functions on K^d as distributions
+functional_analysis/partial_regular_derivative | Continuous functions on K^d and their partial derivatives as distributions
 functional_analysis/partial_tempered | Tempered distributions in several variables
 functional_analysis/partial_slow_functions | Slowly growing functions and measures as tempered distributions in several variables
 functional_analysis/power_tails | A power of 1/(1 + |t|) is integrable on K^d
