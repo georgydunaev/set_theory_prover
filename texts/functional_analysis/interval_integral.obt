@@ -3,12 +3,12 @@
 #
 # How to read the names (IsCurvePrimitive f F: F' = f on [0, 1], curve_integral.obt):
 #   IsUnitIntegral I        I f is the integral of f over [0, 1], if f has one (continuous_curve.obt)
-#   StaysAbove s c              s = 1 and c = 1, or s = -1 and c = 2; more exactly s s = 1 and 1 <= c + t s <= 2 on [0, 1]
-#   IsWeight s h r r' B     r' is the derivative of r, 1 <= r <= B, |r'| <= B, and 2 h r <= s r'. So r grows fast for s = 1 and falls fast for s = -1, if h is large
+#   StaysAbove s c          1 <= c + t s <= 2 on [0, 1]: s = 1 and c = 1, or s = -1 and c = 2
+#   IsWeight s h r r' B     r' is the derivative of r, 1 <= r <= B and 2 h r <= s r', where s s = 1. So r grows fast for s = 1 and falls fast for s = -1, if h is large
 # Proved:
 # - weight_exists: there is such a weight for each h;
-# - weighted_estimate: if F' = f and s (r(1) F(1)^2 - r(0) F(0)^2) <= 0, then the integral of r F^2 is at most 1/h^2 times that of r f^2;
-# - weight_layer: the integral of r^2 is at most r(0)^2/(4 h) for a falling weight.
+# - weighted_estimate: if F' = f and s (r(1) F(1)^2 - r(0) F(0)^2) <= 0, then the integral of r F^2 is at most 1/h^2 times that of r f^2.
+# A falling weight divided by r(0) is a thin layer at 0: falling_layer in interval_primitives.obt.
 #
 # [WHY] The estimate is the reason why the integration has no eigenvalues: for a weight with a large h it is as small as one likes. No exponential function is needed: the weights are
 # the powers of 1 + t and 2 - t.
@@ -138,7 +138,7 @@ Schema weight_smaller (h h' : Scalar) (l : h' <= h) (a : HasWeight h) : HasWeigh
 # See the head of the file.
 abbrevFm StaysAbove (c : Scalar) := (Forall (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) -> Both (1 <= t * s + t * 0 + c) (t * s + t * 0 + c <= 1 + 1)) ;
 Section (c : (rel (ring K))) (side : StaysAbove em K complete cc us I j s ss c) ;
-Schema first_weight : HasWeight (half * half) :=
+Schema starting_weight : HasWeight (half * half) :=
   proof
     let r := (fn (t : Scalar) => t * s + t * 0 + c)
     let r' := (fn (t : Scalar) => s + 0)
@@ -146,8 +146,8 @@ Schema first_weight : HasWeight (half * half) :=
     show HasWeight (half * half) by exists_intro r (exists_intro r' (exists_intro (1 + 1) (both (both (constant_curve em K complete (s + 0)) p) (fn (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) => both (side t t0 t1) (base_step K s (r t) ss (snd (side t t0 t1)))))))
   qed ;
 Schema weight_counted (n : Nat) : HasWeight (fnat K n * (half * half) + half * half) :=
-  (nat_rec (n. HasWeight (fnat K n * (half * half) + half * half)) (weight_smaller em K complete cc us I j s ss (half * half) (fnat K zero * (half * half) + half * half) (fle_of_eq K (0 * (half * half) + half * half) (half * half) (calc 0 * (half * half) + half * half = half * half by algebra)) (first_weight em K complete cc us I j s ss c side))
-    (n. h. transport (x. HasWeight x) (next_multiple K (fnat K n) (half * half)) (weights_product em K complete cc us I j s ss (fnat K n * (half * half) + half * half) (half * half) h (first_weight em K complete cc us I j s ss c side))) n) ;
+  (nat_rec (n. HasWeight (fnat K n * (half * half) + half * half)) (weight_smaller em K complete cc us I j s ss (half * half) (fnat K zero * (half * half) + half * half) (fle_of_eq K (0 * (half * half) + half * half) (half * half) (calc 0 * (half * half) + half * half = half * half by algebra)) (starting_weight em K complete cc us I j s ss c side))
+    (n. h. transport (x. HasWeight x) (next_multiple K (fnat K n) (half * half)) (weights_product em K complete cc us I j s ss (fnat K n * (half * half) + half * half) (half * half) h (starting_weight em K complete cc us I j s ss c side))) n) ;
 # See the head of the file.
 Schema weight_exists (h : Scalar) : HasWeight h :=
   (exists_elim (n. l. weight_smaller em K complete cc us I j s ss (fnat K n * (half * half) + half * half) h (quarters_reach K h (fnat K n) (fst l)) (weight_counted em K complete cc us I j s ss c side n)) (counts_exceed K em complete (h + h + (h + h)))) ;
