@@ -26,7 +26,6 @@ local
   (* [WHY] The printer writes a variable that a program has made as @pair, and it is shown as pair with a prime. The table of the signs knows
      names of letters only, so the variable is called pair_made_here while its links are made. *)
   val made_here = "_made_here"
-  val prime = "\226\128\178"
   fun renamed s =
     let
       fun name (c :: cs, w) = if SignLinks.is_letter c then name (cs, c :: w) else (String.implode (List.rev w), c :: cs)
@@ -38,7 +37,7 @@ local
   fun primed html =
     let val (before_, rest) = Substring.position made_here (Substring.full html)
     in if Substring.isEmpty rest then html
-       else Substring.string before_ ^ prime ^ primed (Substring.string (Substring.triml (size made_here) rest)) end
+       else Substring.string before_ ^ g_prime ^ primed (Substring.string (Substring.triml (size made_here) rest)) end
   val constants = List.mapPartial (fn {name, args = [], ...} => SOME name | _ => NONE) (MKTDSPedestal.definitions () : MKTDSLanguage.definition list)
   val signs = MKTDSSigns.link {names = SOME, constants = constants}
   fun linked statement = primed (MarkedSigns.html (fn e => SOME ("@" ^ e)) (signs (renamed statement)))
