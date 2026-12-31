@@ -12,6 +12,7 @@
 # g(w, c') are used instead of the jump of c'.
 # Premises: excluded middle, the supremum law, and unique choice, for the integrals and for the energy as a function. Finitely many choices need no axiom.
 use "critical_curves.obt";
+use "../analysis/zero_by_estimates.obt";
 use "broken_variation.obt";
 use "finite_span.obt";
 use "distance_topology.obt";
@@ -328,14 +329,6 @@ Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
 # ---- a tame function that is 0 between a and b is 0 at a and at b ----
-Schema small_is_zero (x N : Scalar) (N0 : 0 <= N) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |x| <= N * e)) : x = 0 :=
-  (or_elim (|x| <= 0) (0 < |x|) (x = 0) (l. fabs_definite K x (fle_antisym K (|x|) 0 l (fabs_nonneg K x)))
-    (l. (false_elim (x = 0)
-        (flt_not_le K (0 + (|x| - 0) * inv (N + 1) * N) (|x|) (snd (small_share K (|x|) 0 N N0 l))
-          (fle_eq K (|x|) (|x|) (N * ((|x| - 0) * inv (N + 1))) (0 + (|x| - 0) * inv (N + 1) * N) (refl (|x|))
-            (calc N * ((|x| - 0) * inv (N + 1)) = 0 + (|x| - 0) * inv (N + 1) * N by algebra)
-            ((h ((|x| - 0) * inv (N + 1))) (fst (small_share K (|x|) 0 N N0 l)))))))
-    (fle_or_lt K (|x|) 0)) ;
 Schema short_step (a b e : Scalar) (ab : a < b) (e0 : 0 < e) : (Exists (h : Scalar) * Both (0 < h) (Both (h <= e) (h < b - a))) :=
   (exists_elim (c. x. (exists_intro (h. Both (0 < h) (Both (h <= e) (h < b - a))) (half * c)
         (both (0 < half * c) (Both (half * c <= e) (half * c < b - a)) (fhalf_of_pos K c (fst x))
