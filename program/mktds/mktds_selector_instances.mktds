@@ -1,0 +1,64 @@
+# program/mktds/mktds_selector_instances.mktds: what a selector proof in d gives: Proposition 2(ii) of S. Artemov (arXiv:2403.12272) and its
+# corollaries. The definitions: mktds_selector_proofs.ML. The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+theory MKTDS;
+use "mktds/mktds_coded_reasons.ML";
+use "mktds/mktds_selector_proofs.ML";
+
+# The idea: d proves the verifier, so it proves for each n the formula e that says "s(n) is a proof of f(n)". If s(n) were no such proof,
+# d would refute e, because d decides correctly what is a proof.
+theorem selector_gives_proofs "if s has a selector proof in d, each s(n) is a proof of f(n), or d is inconsistent" :
+  forall s. forall u. forall f. forall i. forall p. forall m. forall d. isProofNotion(p, m, i, d) --> isSelectorProof(s, u, f, i, p, m, d) -->
+    (forall n in i. isProofOf(value(s, n), value(f, n), d) \/ Proves(d, code_bot))
+proof
+  fix s, u, f, i, p, m, d; assume notion; assume selected; fix n with n_in;
+  have facts : isTheory(d) /\ hasInstances(d, i) /\ isProofPredicate(p, m, d) by notion opening isProofNotion;
+  obtain v with verifier : isVerifier(v, s, f, i, p, m), v_proved : isProofOf(u, v, d) by selected opening isSelectorProof;
+  obtain c with c_set : isSet(c), v_is : v = code_all(c),
+    each : forall n in i. exists t. exists e. isSet(t) /\ (pair(t, pair(value(s, n), value(f, n))) in m /\ (isInstance(e, c, n) /\ isInstance(e, p, t)))
+    by verifier opening isVerifier;
+  # e says that s(n) is a proof of f(n)
+  obtain t, e with t_set : isSet(t), named : pair(t, pair(value(s, n), value(f, n))) in m, of_c : isInstance(e, c, n), of_p : isInstance(e, p, t) by each, n_in;
+  have sets : isSet(value(s, n)) /\ isSet(value(f, n)) by verifier, n_in opening isVerifier isSeries;
+  have e_set : isSet(e) by of_c opening isInstance isSubstitution;
+  have all_proved : Proves(d, code_all(c)) by v_proved, v_is opening Proves;
+  have instance : Proves(d, code_imp(code_all(c), e)) by facts, n_in, c_set, e_set, of_c opening hasInstances;
+  have e_proved : Proves(d, e) derived by facts, instance, all_proved, c_set, e_set;
+  cases (isProofOf(value(s, n), value(f, n), d));
+  case right : isProofOf(value(s, n), value(f, n), d) by right;
+  case wrong : ~ isProofOf(value(s, n), value(f, n), d)
+  proof
+    have refuted : Proves(d, code_neg(e)) by facts, t_set, sets, e_set, named, of_p, wrong opening isProofPredicate;
+    have falsity : Proves(d, code_bot) derived by facts, e_proved, refuted, e_set;
+    show by falsity;
+  qed;
+qed;
+
+theorem selector_gives_instances "if a series has a selector proof in d, then d proves each of its formulas" :
+  forall s. forall u. forall f. forall i. forall p. forall m. forall d. isProofNotion(p, m, i, d) --> isSelectorProof(s, u, f, i, p, m, d) -->
+    (forall n in i. Proves(d, value(f, n)))
+proof
+  fix s, u, f, i, p, m, d; assume notion; assume selected; fix n with n_in;
+  have theory : isTheory(d) by notion opening isProofNotion;
+  have formula : isSet(value(f, n)) by selected, n_in opening isSelectorProof isVerifier isSeries;
+  have cases_n : isProofOf(value(s, n), value(f, n), d) \/ Proves(d, code_bot) by selector_gives_proofs[s, u, f, i, p, m, d], notion, selected, n_in;
+  cases cases_n;
+  case right : isProofOf(value(s, n), value(f, n), d) by right opening Proves;
+  case falsity : Proves(d, code_bot) derived by theory, falsity, formula;
+qed;
+
+theorem consistent_selector_is_right "in a consistent theory the selector of a selector proof gives a proof of each formula" :
+  forall s. forall u. forall f. forall i. forall p. forall m. forall d. isProofNotion(p, m, i, d) --> isSelectorProof(s, u, f, i, p, m, d) -->
+    isConsistent(d) --> isSelector(s, f, i, d)
+proof
+  fix s, u, f, i, p, m, d; assume notion; assume selected; assume consistent;
+  show by selector_gives_proofs[s, u, f, i, p, m, d], notion, selected, consistent opening isSelector isConsistent;
+qed;
+
+theorem no_selector_for_falsity "in a consistent theory falsity is in no series with a selector proof" :
+  forall s. forall u. forall f. forall i. forall p. forall m. forall d. isProofNotion(p, m, i, d) --> isSelectorProof(s, u, f, i, p, m, d) -->
+    isConsistent(d) --> (forall n in i. ~ value(f, n) = code_bot)
+proof
+  fix s, u, f, i, p, m, d; assume notion; assume selected; assume consistent; fix n with n_in; assume is_falsity;
+  have proved : Proves(d, value(f, n)) by selector_gives_instances[s, u, f, i, p, m, d], notion, selected, n_in;
+  show by proved, is_falsity, consistent opening isConsistent;
+qed;

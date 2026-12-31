@@ -158,8 +158,7 @@ struct
     val parts_are_proved =             (* if PA proves a, it proves the tree part of a *)
       let val h = assume (proves pa va)
           val smaller = close_def_with [x] (sub TP.tree_pa pa) (allInI x TP.tree_pa (andE1 (A.out_of (assume (mem vx TP.tree_pa)))))
-      in allI a (impI (concl h) (obtain (open_def_with [fresh ()] (impE (allE va TP.tree_theory_proves_parts) h)) (fn (w, th) =>
-           proves_intro (impEs (at [Var w, TP.part va, TP.tree_pa, pa] SP.more_axioms) [smaller, th])))) end
+      in allI a (impI (concl h) (SP.larger_proves smaller (impE (allE va TP.tree_theory_proves_parts) h))) end
     val theorems_are_provable =        (* all sets a. if PA proves a, it proves provability_of(a) *)
       let val (sa, h) = (set_ va, assume (proves pa va))
           val tree_ = TP.part_tree sa

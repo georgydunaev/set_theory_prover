@@ -108,8 +108,7 @@ struct
         val h = assume (proves A.pa vc)
         val e = unfold [] the_theory
         val stays = move (sub A.pa) (sym e) (allE (PR.listed_axioms (Var (V "p"))) (allE A.pa (allIs [V "d", V "z"] MKTDSAddedAxioms.old_axioms_stay)))
-      in allI (V "p") (allI c (impI (concl h) (MKTDSProofCodes.with_proof h (fn (w, hw) => proves_intro
-           (impEs (at [Var w, vc, A.pa, the_theory] (MKTDSArithmeticLaws.renamed MKTDSSelectorProofs.more_axioms)) [stays, hw]))))) end
+      in allI (V "p") (allI c (impI (concl h) (MKTDSSelectorProofs.larger_proves stays h))) end
     fun in_listed_theory p th = case concl th of Node (_, _, [_, q]) => impE (allE q (allE p arithmetic_is_in_listed_theory)) th | _ => raise MKTDS "in_listed_theory"
     val formula_is_plain = for_closed [hr, hr', hs] (R.over [] (scheme_of (s, r)))
     fun at_programs th = allInI (V "p") T.programs (th (allInE PR.programs_are_trees hprog))

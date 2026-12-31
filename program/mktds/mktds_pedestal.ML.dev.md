@@ -17,9 +17,10 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_side_conditions.ML` | proves metalemmas, also one for several conditions and for conditions with metavariables | no |
 | `mktds_prover.ML` | propositional logic, instances, opening of definitions | no |
 | `mktds_proof_codes.ML`, `mktds_selector_proofs.ML`, `mktds_truth_classes.ML` | coded theories, selector proofs, examples (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_selector_instances.mktds`, `mktds_provability_logic.mktds` | what a selector proof gives; the theorems of Löb and Gödel from the derivability conditions | no |
 | `mktds_proof_steps.ML` | proof steps and terms that many of the files below use, in groups (nested structures); a step that a second file needs is moved here, not copied | no |
 | `mktds_set_induction.ML` | from u in {x \| p} to p[u/x] and back, and induction on the elements of sets | no |
-| `mktds_explicit_selectors.ML` | the consistency results with explicit selectors (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_explicit_selectors.ML`, `mktds_explicit_consistency.mktds` | the consistency results with explicit selectors (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic.ML` | Peano arithmetic as a coded theory (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_equations.ML` | PA decides each equation between closed terms (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_arithmetic_bounds.ML` | PA decides a formula with a bounded quantifier (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -197,7 +198,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_number_functions.ML` | functions on numerals: primitive recursion on trees and on numbers is the same (`mktds_number_programs.ML.dev.md`) | no |
 | `mktds_natural_numerals.ML` | the numerals of PA with 0 and S are a copy of omega (`mktds_number_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
-| `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_operator_with_axiom.ML`, `mktds_provability_with_axiom.mktds` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_arithmetic_extensions.ML` | PA with one more axiom proves its consistency scheme and, if it is consistent, not its consistency (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_proof_number_pairs.ML` | PA decides its proof predicate at each pair of numerals (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_true_provability.ML` | if 'a is provable' is true in the standard model, PA proves a (`mktds_added_axiom.ML.dev.md`) | no |
