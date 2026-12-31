@@ -27,6 +27,10 @@ class StatementLines(unittest.TestCase):
         made = re.sub(r"<[^>]*>", "", statement_lines.lines(LONG, 60)).split("\n")
         self.assertTrue(all(re.match(r"\s+(⟶|⟨)", line) for line in made[1:]), made)
 
+    def test_a_chain_does_not_move_to_the_right(self):
+        made = statement_lines.lines("(aaaa(x) ∧ (bbbb(x) ∧ (cccc(x) ∧ dddd(x))))", 20).split("\n")
+        self.assertEqual(len({len(line) - len(line.lstrip()) for line in made[1:]}), 1, made)
+
 
 if __name__ == "__main__":
     unittest.main()

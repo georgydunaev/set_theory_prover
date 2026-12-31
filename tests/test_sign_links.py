@@ -27,7 +27,7 @@ CASES = [f"isSet(x) := {E}y. x {I} y", "{x | x = a}", f"{{a, b}} = {{{L}a, b{R}}
          f"({A}x. x = {L}x, x{R}), x", 'code("=") = isSet']
 
 # statements of MKTDS, whose words and letters are links too; they are printed before CASES
-SCHEMES = ["(P[S/x]), if S is free for x in P, and x and y are different variables", "(H, x ∈ A ⊢ ⋀[P₁, P]) infer", f"{A}x set. x = '01'b", 'c("Bot")',
+SCHEMES = ["(P[S/x]), if S is free for x in P, and x and y are different variables", "(H, x ∈ A ⊢ ⋀[P₁, P]) infer", f"{A}b set. b = '01'b", 'c("Bot")',
            "a theorem with the open side condition C, and one that says that C holds"]
 
 
@@ -61,7 +61,7 @@ class SignLinks(unittest.TestCase):
                          [("P", letter), ("[", put), ("S", letter), ("/", put), ("x", letter), ("]", put), ("S", letter), ("is free for", "FreeFor"), ("x", letter),
                           ("P", letter), ("x", letter), ("y", letter), ("are different variables", "Distinct")])
         self.assertEqual([sign for sign, _ in self.links(1, self.schemes)], ["H", "x", "∈", "A", "⊢", "⋀", "P₁", "P"])
-        self.assertEqual(self.links(2, self.schemes), [(A, "forall_sets"), ("x", "binder 0"), ("set", "isSet"), ("x", "to 0"), ("=", "equality"),
+        self.assertEqual(self.links(2, self.schemes), [(A, "forall_sets"), ("b", "binder 0"), ("set", "isSet"), ("b", "to 0"), ("=", "equality"),
                                                        ("'01'b", page("code-of-a-name"))])
         self.assertIn(('&quot;Bot&quot;', page("code-of-a-name")), self.links(3, self.schemes))
         self.assertEqual(self.links(4, self.schemes), [("side condition C", page("side-condition")), ("C holds", page("side-condition"))])

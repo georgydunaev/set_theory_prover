@@ -82,7 +82,7 @@ def trimmed(items):
 
 
 def parts(items):
-    """The items cut at their weakest connective, or behind each comma."""
+    """The items cut at their weakest connective, or behind each comma: the pieces."""
     def cut(at, behind):
         found = [[]]
         for item in items:
@@ -101,6 +101,15 @@ def parts(items):
     return [items]
 
 
+def goes_on(piece):
+    """For ∧ (B ∧ C), a piece of A ∧ (B ∧ C): the brackets with the rest of the chain, else None."""
+    if len(piece) == 3 and piece[1][0] == " " and is_group(piece[2]) and piece[2][0][0] == "(":
+        inner = parts(piece[2][1])
+        if len(inner) > 1 and inner[1][0][0] == piece[0][0]:
+            return piece[2]
+    return None
+
+
 def laid(items, indent, room, width):
     """The items as HTML; room: how many signs still fit on the line on which they begin."""
     if size(items) <= room:
@@ -115,6 +124,10 @@ def laid(items, indent, room, width):
                 out.append(" " + flat(piece))
                 used += 1 + size(piece)
             else:
+                chain = goes_on(piece)
+                if chain and size(piece) > width - len(indent):     # [WHY] a long chain would move to the right with each member
+                    out.append("\n" + indent + flat(piece[:2]) + chain[0][1] + laid(chain[1], indent, width - len(indent) - 3, width) + chain[2][1])
+                    continue
                 out.append("\n" + indent + laid(piece, indent + STEP, width - len(indent), width))
                 used = len(indent) + size(piece)
         return "".join(out)

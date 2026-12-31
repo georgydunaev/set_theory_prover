@@ -57,6 +57,8 @@ in
       fun char i = String.sub (text, i)
       fun word_end i = if i < n andalso is_letter (char i) then word_end (i + 1) else i
       fun quoted_end q i = if i >= n then n else if char i = q then i + 1 else quoted_end q (i + 1)
+      (* the end of a list of bits, '01'b, whose first bit is at i: its b is no variable *)
+      fun bits_end i = if i < n andalso (char i = #"0" orelse char i = #"1") then bits_end (i + 1) else if starts i "'b" then i + 2 else 0
       fun entry e title (u, a) = if e = "" then u else M.sign {unicode = u, ascii = a, meaning = M.Entry e, title = title}
       (* the place of the bracket that closes the one before i, and whether one of the characters stands between them, outside inner brackets *)
       fun closing i depth found =
@@ -97,7 +99,8 @@ in
               SOME (_, e) => let val c = String.str (char i) in entry e "" (c, c) :: go (i + 1) ends scope true end
             | NONE =>
           let val c = char i in
-            if c = #"\"" then let val j = quoted_end c (i + 1) in String.substring (text, i, j - i) :: go j ends scope true end
+            if c = #"'" andalso bits_end (i + 1) > 0 then let val j = bits_end (i + 1) in String.substring (text, i, j - i) :: go j ends scope true end
+            else if c = #"\"" then let val j = quoted_end c (i + 1) in String.substring (text, i, j - i) :: go j ends scope true end
             else if is_letter c then
               let
                 val j = word_end i

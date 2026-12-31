@@ -225,8 +225,41 @@ local
        text = P.under cs (P.scope p)}
     end) MKTDSPedestal.axioms)
   val checked = ("Pedestal check", "A value of the abstract type " ^ shown "MKTDSPedestal.thm" ^ ", made when this page was generated.")
+  (* A declaration of library.mktds with the colours of a theory file (css/obelisk_pages.css). In a step, name = rule arguments, the rule and
+     what it cites are links; the page is in a folder beside those of the other entries. *)
+  fun source_html source =
+    let
+      fun member xs x = List.exists (fn y => y = x) xs
+      fun span kind = htSpanA [htAttr "class" kind] o html_escape
+      fun link folder name shown = htSpanA [htAttr "class" "type"] (htAA [htAttr "href" ("../" ^ folder ^ "/" ^ name ^ ".html")] (html_escape shown))
+      fun until_space s = let val (a, b) = Substring.splitl (fn c => Char.isAlphaNum c orelse c = #"_") (Substring.full s) in (Substring.string a, Substring.string b) end
+      fun cited folder prefix rest =      (* rest: a space, the name and its arguments *)
+        let val (name, more) = until_space (String.extract (rest, 1, NONE)) in " " ^ link folder (prefix ^ name) name ^ html_escape more end
+      fun step text =
+        case until_space text of
+            ("scheme", rest) => span "keyword" "scheme" ^ cited "theorem_schemes" "" rest
+          | ("theorem", rest) => span "keyword" "theorem" ^ cited "theorems" "" rest
+          | ("axiom", rest) => span "keyword" "axiom" ^ cited "axioms" "" rest
+          | ("definition", rest) => span "keyword" "definition" ^ cited "definitions" "def_" rest
+          | (rule, rest) =>
+              (case List.find (fn (_, name, _, _) => name = rule) rules of
+                   SOME ("", _, _, _) => link "rules" rule rule ^ html_escape rest
+                 | SOME (owner, _, _, _) => htSpanA [htAttr "class" "type"] (htAA [htAttr "href" ("../symbols/" ^ owner ^ ".html#" ^ rule)] rule) ^ html_escape rest
+                 | NONE => html_escape text)
+      fun line text =
+        let
+          val (indent, body) = Substring.splitl Char.isSpace (Substring.full text)
+          val (first, rest) = until_space (Substring.string body)
+          val shown =
+            if member ["scheme", "theorem"] first andalso rest <> "" then
+              let val (name, more) = until_space (String.extract (rest, 1, NONE)) in span "keyword" first ^ " " ^ span "name" name ^ html_escape more end
+            else if member ["proof", "qed", "if", "discouraged"] first then span "keyword" first ^ html_escape rest
+            else if String.isPrefix " = " rest then html_escape first ^ " = " ^ step (String.extract (rest, 3, NONE))
+            else html_escape (Substring.string body)
+        in Substring.string indent ^ shown end
+    in String.concatWith "\n" (List.map line (String.fields (fn c => c = #"\n") source)) end
   (* the declaration in the source file, with its proof in steps; else the proof is in Standard ML *)
-  fun proof (SOME source) = ("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] (html_escape source))
+  fun proof (SOME source) = ("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] (source_html source))
     | proof NONE = ("Proof", shown "program/mktds/")
   fun used_axioms th = axioms_used (MKTDSPedestal.axioms_used th)
   val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem, source} : MKTDSTheorems.scheme => fn num =>
