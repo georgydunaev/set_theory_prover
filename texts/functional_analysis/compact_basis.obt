@@ -10,31 +10,7 @@
 #
 # [WHY] The countable part v is chosen by dependent choice in compact_sum.obt. The kernel of T may need an uncountable basis, so the lemma of Zorn is a premise here.
 use "hilbert_basis.obt";
-
-Section (m : Nat) (n : Nat) ;
-# n is m + k, or m is n + 1 + k
-Schema at_or_before : Or (Exists (k : Nat) * Id Nat n (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)) :=
-  (nat_rec (n. Or (Exists (k : Nat) * Id Nat n (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)))
-    (nat_rec (m. Or (Exists (k : Nat) * Id Nat 0 (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ 0) k)))
-      (or_left (Exists (k : Nat) * Id Nat 0 (nadd 0 k)) (Exists (k : Nat) * Id Nat 0 (nadd (succ 0) k)) (exists_intro (k. Id Nat 0 (nadd 0 k)) 0 (refl 0)))
-      (m. h. or_right (Exists (k : Nat) * Id Nat 0 (nadd (succ m) k)) (Exists (k : Nat) * Id Nat (succ m) (nadd (succ 0) k)) (exists_intro (k. Id Nat (succ m) (nadd (succ 0) k)) m
-        (eq_sym Nat (nadd (succ 0) m) (succ m) (eq_trans Nat (nadd (succ 0) m) (succ (nadd 0 m)) (succ m) (nadd_succ_left 0 m) (eq_map Nat Nat (z. succ z) (nadd 0 m) m (nadd_zero_left m)))))) m)
-    (n. h. or_elim (Exists (k : Nat) * Id Nat n (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)) (Or (Exists (k : Nat) * Id Nat (succ n) (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ (succ n)) k)))
-      (a. exists_elim (k. e. or_left (Exists (k : Nat) * Id Nat (succ n) (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ (succ n)) k)) (exists_intro (k. Id Nat (succ n) (nadd m k)) (succ k) (eq_map Nat Nat (z. succ z) n (nadd m k) e))) a)
-      (a. exists_elim (k. e. (nat_rec (k. (Forall (e : Id Nat m (nadd (succ n) k)) -> Or (Exists (k : Nat) * Id Nat (succ n) (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ (succ n)) k))))
-        (fn (e : Id Nat m (nadd (succ n) 0)) => or_left (Exists (k : Nat) * Id Nat (succ n) (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ (succ n)) k)) (exists_intro (k. Id Nat (succ n) (nadd m k)) 0 (eq_sym Nat m (succ n) e)))
-        (k. u. (fn (e : Id Nat m (nadd (succ n) (succ k))) => or_right (Exists (k : Nat) * Id Nat (succ n) (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ (succ n)) k)) (exists_intro (k. Id Nat m (nadd (succ (succ n)) k)) k
-          (eq_trans Nat m (succ (nadd (succ n) k)) (nadd (succ (succ n)) k) e (eq_sym Nat (nadd (succ (succ n)) k) (succ (nadd (succ n) k)) (nadd_succ_left (succ n) k)))))) k) e) a) h) n) ;
-# m = n, or one of them comes later
-Schema same_or_apart : Or (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k))) :=
-  (or_elim (Exists (k : Nat) * Id Nat n (nadd m k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)) (Or (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k))))
-    (a. exists_elim (k. e. (nat_rec (k. (Forall (e : Id Nat n (nadd m k)) -> Or (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)))))
-      (fn (e : Id Nat n (nadd m 0)) => or_left (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k))) e)
-      (k. u. (fn (e : Id Nat n (nadd m (succ k))) => or_right (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)))
-        (or_left (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)) (exists_intro (k. Id Nat n (nadd (succ m) k)) k
-          (eq_trans Nat n (succ (nadd m k)) (nadd (succ m) k) e (eq_sym Nat (nadd (succ m) k) (succ (nadd m k)) (nadd_succ_left m k))))))) k) e) a)
-    (a. or_right (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k))) (or_right (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)) a)) (at_or_before m n)) ;
-End ;
+use "splitting_sequence.obt";
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -49,12 +25,10 @@ Section (T : Operator E) (l : (Pi (n : Nat) -> Real)) (v : Sequence E) (g : IsEi
 Schema unit_when_nonzero (n : Nat) (d : l n ≠_R 0_R) : sqnorm (v n) =_R 1_R :=
   (or_elim (Both (sqnorm (v n) =_R 1_R) (l n ≠_R 0_R)) (Both (v n = 0) (l n =_R 0_R)) (sqnorm (v n) =_R 1_R) (a. fst a) (a. false_elim (sqnorm (v n) =_R 1_R) (d (snd a))) ((fst (snd g)) n)) ;
 Schema different_orthogonal (m n : Nat) (d : Not (v m = v n)) : inner (v m) (v n) =_C 0_C :=
-  (or_elim (Id Nat n m) (Or (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k))) (inner (v m) (v n) =_C 0_C)
-    (e. false_elim (inner (v m) (v n) =_C 0_C) (d (eq_map Nat Vec (z. v z) m n (eq_sym Nat n m e))))
-    (a. or_elim (Exists (k : Nat) * Id Nat n (nadd (succ m) k)) (Exists (k : Nat) * Id Nat m (nadd (succ n) k)) (inner (v m) (v n) =_C 0_C)
-      (b. exists_elim (k. e. eq_trans Complex (inner (v m) (v n)) (inner (v m) (v (nadd (succ m) k))) 0_C (eq_map Nat Complex (z. inner (v m) (v z)) n (nadd (succ m) k) e) ((snd (snd g)) m k)) b)
-      (b. exists_elim (k. e. product_turned E (v n) (v m) (eq_trans Complex (inner (v n) (v m)) (inner (v n) (v (nadd (succ n) k))) 0_C (eq_map Nat Complex (z. inner (v n) (v z)) m (nadd (succ n) k) e) ((snd (snd g)) n k))) b) a)
-    (same_or_apart m n)) ;
+  (or_elim (IsAfter (succ n) m) (IsAfter (succ m) n) (inner (v m) (v n) =_C 0_C)
+    (b. exists_elim (k. e. product_turned E (v n) (v m) (eq_trans Complex (inner (v n) (v m)) (inner (v n) (v (nadd (succ n) k))) 0_C (eq_map Nat Complex (z. inner (v n) (v z)) m (nadd (succ n) k) e) ((snd (snd g)) n k))) b)
+    (b. exists_elim (k. e. eq_trans Complex (inner (v m) (v n)) (inner (v m) (v (nadd (succ m) k))) 0_C (eq_map Nat Complex (z. inner (v m) (v z)) n (nadd (succ m) k) e) ((snd (snd g)) m k)) b)
+    (one_is_later m n (fn (e : Id Nat m n) => d (eq_map Nat Vec (z. v z) m n e)))) ;
 Schema eigen_set_orthonormal : IsOrthonormalSet E (eigenSet E l v) :=
   (both (Forall (x : Vec) (a : (eigenSet E l v) x) -> sqnorm x =_R 1_R) (Forall (x y : Vec) (a : (eigenSet E l v) x) (b : (eigenSet E l v) y) (n : Not (x = y)) -> inner x y =_C 0_C)
     (fn (x : Vec) (a : (eigenSet E l v) x) => exists_elim (n. h. eq_trans Real (sqnorm x) (sqnorm (v n)) 1_R (eq_map Vec Real (z. sqnorm z) x (v n) (fst h)) (unit_when_nonzero E T l v g n (snd h))) a)
