@@ -36,7 +36,7 @@ struct
     val [e_, k, l, n_] = List.map V ["e", "k", "l", "n"]
     val [vk, vl, vn_] = List.map Var [k, l, n_]
     fun result_of h = case concl h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "result_of"
-    fun result_set h = hd (parts 3 (open_def h))
+    fun result_set h = hd (A.substitution_sets h)
     val (x_, z_, w_, t_) = (P.x_, P.z_, P.w_, P.t_)
     val name = F.name_of
     val names_ = List.map name [w_, z_, t_]

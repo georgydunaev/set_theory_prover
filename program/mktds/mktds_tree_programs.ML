@@ -283,11 +283,40 @@ struct
       let val x = element hx val th = allInE tree_cases hx
           val h = case concl th of Node (_, _, [_, h]) => h | _ => wrong ()
       in orE2 th (on_leaf (assume (leaf x))) (members (assume h, fn (ha, h) => members (h, fn (hb, e) => move p (sym e) (on_pair (ha, hb))))) end
+    fun total j = all_in x trees (has_result j vx)
+    (* total(recursion j k), from |- a program h1 = j with total(j) and the same for h2 = k: an induction on the second part t of the input (p, t) *)
+    fun recursion_is_total (h1, p1) (h2, p2) =
+      let
+        val (j, k) = (element h1, element h2)
+        val u = form 6 [j, k]
+        val (hx, hp) = (assume (is_tree vx), assume (is_tree vp))
+        fun at_base hx base = members (allInE p1 hx, fn (hy, c) =>
+          result hy (compute 8 (u, element hx, element hy) (List.map member_set [h1, h2, hx, hy]) [j, k, element hx, element hy] [base, c]))
+        fun at_leaf (ht, l) =            (* the input (p, t) for a leaf t *)
+          let val t' = element ht val input = pair vp t'
+              fun inside q = conjs [set vp', leaf vt, eq q (pair vp' vt)]
+              val some = exI p' (ex t (inside input)) vp (exI t (conjs [set vp, leaf vt, eq input (pair vp vt)]) t' (andIs [member_set hp, l, refl input]))
+          in allInI p trees (at_base (tree [hp, ht] input) (close_def_with [p', t] (base_input input) (orI2 (leaf input) some))) end
+        fun at_pair ps =                 (* the input (p, (s, t')), where the results y1 at (p, s) and y2 at (p, t') exist *)
+          let
+            val ((ha, pa), (hb, pb)) = (hd ps, List.last ps)
+            val (s, t') = (element ha, element hb)
+            val input = pair vp (pair s t')
+          in allInI p trees (members (allInE pa hp, fn (hy1, c1) => members (allInE pb hp, fn (hy2, c2) =>
+               let val (y1, y2) = (element hy1, element hy2)
+               in members (allInE p2 (tree [hp, ha, hb, hy1, hy2] (pair input (pair y1 y2))), fn (hy, c3) =>
+                    result hy (compute 9 (u, input, element hy) (List.map member_set [h1, h2, hp, ha, hb, hy1, hy2, hy])
+                      [j, k, vp, s, t', y1, y2, element hy] [c1, c2, c3])) end))) end
+        val at_pairs = E.induction ("isTreeClosed", trees, t, fn t => all_in p trees (has_result u (pair vp t)))
+          [(0, fn _ => tree [] zero, fn _ => at_leaf (tree [] zero, zero_leaf)), (0, fn _ => tree [] sign_one, fn _ => at_leaf (tree [] sign_one, one_leaf)),
+           (2, fn hs => tree hs (pair (element (hd hs)) (element (List.last hs))), at_pair)]
+      in allInI x trees (by_tree_cases (has_result u) hx
+           (fn l => at_base hx (close_def_with [p', t] (base_input vx) (orI1 (ex p' (ex t (conjs [set vp', leaf vt, eq vx (pair vp' vt)]))) l)))
+           (fn (hp, ht) => allInE (allInE at_pairs ht) hp)) end
     val programs_are_total =
       let
         val hx = assume (is_tree vx)
         val sx = member_set hx
-        fun total j = all_in x trees (has_result j vx)
         fun half i which = allInI x trees (by_tree_cases (has_result (form i [])) hx
               (fn h => result hx (compute (2 * i - 2) (form i [], vx, vx) [sx] [vx] [h]))
               (fn (ha, hb) => let val (s, t) = (element ha, element hb)
@@ -303,37 +332,8 @@ struct
         val on_after = two (fn (h1, p1) => fn (h2, p2) => allInI x trees (members (allInE p2 hx, fn (hz, c2) => members (allInE p1 hz, fn (hy, c1) =>
           let val (j, k, s, r) = (element h1, element h2, element hz, element hy)
           in result hy (compute 7 (form 5 [j, k], vx, r) (List.map member_set [h1, h2, hx, hz, hy]) [j, k, vx, s, r] [c2, c1]) end))))
-        val on_recursion = two (fn (h1, p1) => fn (h2, p2) =>
-          let
-            val (j, k) = (element h1, element h2)
-            val u = form 6 [j, k]
-            fun at_base hx base = members (allInE p1 hx, fn (hy, c) =>
-              result hy (compute 8 (u, element hx, element hy) (List.map member_set [h1, h2, hx, hy]) [j, k, element hx, element hy] [base, c]))
-            val hp = assume (is_tree vp)
-            fun claim t = all_in p trees (has_result u (pair vp t))
-            fun on_leaf (ht, l) =
-              let val t' = element ht val input = pair vp t'
-                  fun inside q = conjs [set vp', leaf vt, eq q (pair vp' vt)]
-                  val some = exI p' (ex t (inside input)) vp (exI t (conjs [set vp, leaf vt, eq input (pair vp vt)]) t' (andIs [member_set hp, l, refl input]))
-              in allInI p trees (at_base (tree [hp, ht] input) (close_def_with [p', t] (base_input input) (orI2 (leaf input) some))) end
-            fun on_step ps =
-              let
-                val ((ha, pa), (hb, pb)) = (hd ps, List.last ps)
-                val (s, t') = (element ha, element hb)
-                val input = pair vp (pair s t')
-              in allInI p trees (members (allInE pa hp, fn (hy1, c1) => members (allInE pb hp, fn (hy2, c2) =>
-                   let val (y1, y2) = (element hy1, element hy2)
-                   in members (allInE p2 (tree [hp, ha, hb, hy1, hy2] (pair input (pair y1 y2))), fn (hy, c3) =>
-                        result hy (compute 9 (u, input, element hy) (List.map member_set [h1, h2, hp, ha, hb, hy1, hy2, hy])
-                          [j, k, vp, s, t', y1, y2, element hy] [c1, c2, c3])) end))) end
-            val steps = E.induction ("isTreeClosed", trees, t, claim)
-              [(0, fn _ => tree [] zero, fn _ => on_leaf (tree [] zero, zero_leaf)), (0, fn _ => tree [] sign_one, fn _ => on_leaf (tree [] sign_one, one_leaf)),
-               (2, fn hs => tree hs (pair (element (hd hs)) (element (List.last hs))), on_step)]
-          in allInI x trees (by_tree_cases (has_result u) hx
-               (fn l => at_base hx (close_def_with [p', t] (base_input vx) (orI1 (ex p' (ex t (conjs [set vp', leaf vt, eq vx (pair vp' vt)]))) l)))
-               (fn (hp, ht) => allInE (allInE steps ht) hp)) end)
       in K.least_induction ("isProgramClosed", programs) total
-           [on_constant, fn _ => on_identity, fn _ => half 2 #1, fn _ => half 3 #2, on_pairing, on_after, on_recursion] end
+           [on_constant, fn _ => on_identity, fn _ => half 2 #1, fn _ => half 3 #2, on_pairing, on_after, two recursion_is_total] end
 
     (* ---- primitive recursive functions ----
        g is primitive recursive on i if one program has the result g(n) for each n in i. *)
