@@ -25,7 +25,7 @@ except the SML of MKTD3 (below).
 
 - Median of 3 or 5 runs; the rows of `obt_type_checker.obt` and MKTDS are single runs, except the SML of MKTDS. The same run varies by up to a quarter, so small
   differences mean nothing. Below 0.1 seconds the percentages are rough.
-- **SML by hand**: `obt_type_checker.ML`; for NBGT and MKTDS a small reader of the same proof text (about 90 and 140 lines) that calls the pedestal for each step. For MKTDS
+- **SML by hand**: `obt_type_checker.ML`; for NBGT and MKTDS a small reader of the same proof text (about 60 and 110 lines) that calls the pedestal for each step. For MKTDS
   this reader looks each definition up in the pedestal, which has it already, and does not define it.
 - **Not a fair pair: MKTD3.** The SML is `VerifiedTheorems.verifyAll` with the definitions and axioms, already loaded, so it reads no text. The checker compares terms by another method than the prover.
 - **Left out**: BASE and MKTD1A, because their checkers have other rules than the pedestals (hypotheses, natural deduction), and MKTD2.
