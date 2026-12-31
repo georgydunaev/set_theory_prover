@@ -2,7 +2,7 @@
    [WHY] One library, loaded with PolyML.use: the files of BASE load nothing themselves, and here they mean the BasePedestal of
    mktds_base_recorder.ML. *)
 use "shared/libs/display_name.ML";
-use "shared/libs/marked_names.ML";
+val () = PolyML.use "shared/libs/marked_names.ML";
 val () = PolyML.use "base/base_pedestal.ML";
 val () = PolyML.use "mktds/mktds_base_recorder.ML";
 val () = PolyML.use "base/base_deduction.ML";
