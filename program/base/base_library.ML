@@ -73,11 +73,11 @@ struct
     (* definitions of the surface syntax *)
     val terms : (string * (string list * tm)) list ref = ref []
     val preds : (string * (string list * fm)) list ref = ref []
-    fun lookup table g = Option.map #2 (List.find (fn (h, _) => h = g) (!table))
-    val predicate = lookup preds
+    fun lookup table g = Option.map #2 (List.find (fn (h, _) => h = g) table)
+    fun predicate g = lookup (!preds) g
     (* those of the axioms: a statement with one holds for every formula in its place *)
     fun metavariable a = List.exists (fn b => a = b) [("P", 0), ("Q", 0), ("R", 0), ("F", 1)]
-    fun class_body g = case lookup terms g of SOME (ps, Cls p) => SOME (ps, p) | _ => NONE
+    fun class_body g = case lookup (!terms) g of SOME (ps, Cls p) => SOME (ps, p) | _ => NONE
     fun term_of t =
       case t of
         B i => Bound i
@@ -87,7 +87,7 @@ struct
       | Def (g, ts) =>
           if List.exists (fn (f, _) => f = g) functions then App (g, List.map term_of ts)
           else
-            case lookup terms g of
+            case lookup (!terms) g of
               SOME (ps, b) =>
                 if List.length ps <> List.length ts then raise HILBERT ("arguments of " ^ g)
                 else (case ClassSurface.put_names (ListPair.zip (ps, ts)) (Mem (b, b)) of
@@ -101,7 +101,7 @@ struct
       | To (a, b) => Imp (form_of a, form_of b)
       | Al a => All (form_of a)
       | Pred (g, ts) =>
-          (case lookup preds g of
+          (case lookup (!preds) g of
              SOME (ps, b) =>
                if List.length ps <> List.length ts then raise HILBERT ("arguments of " ^ g)
                else form_of (ClassSurface.put_names (ListPair.zip (ps, ts)) b)

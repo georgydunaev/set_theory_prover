@@ -46,9 +46,12 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
      Done for the terms of MKTD3, the form in which its kernel prints statements and proofs: `mktd3/theories/theory_reader.ML` (changed in two places:
      it gives back no function that uses its position, and reads the characters from a vector) and `DependentSyntax.termToString`. Its 870 theorems come
      back character by character, 1.36 MB in 11 seconds; the test takes every ninth and 300 changed texts.
-     Not done, and why: the readers of `.mktd3`, `.base` and `.mktd1` files also run proof searches, which keep references inside data and in lists of
-     functions; the translator refuses this, and searches stay in Standard ML. To translate only the statements, such a reader has to be split in two
-     first. The reader of `.mktds` files is being rewritten (pull request 672), and gets searches too.
+     Done for the statements of BASE: its reader is split, `base/base_syntax.ML` only parses. Translated with it are the definitions
+     (`base_library.ML`), the expansion of a statement to a formula of the pedestal, and `base_print.ML` with the signs of the pages. The four files of
+     the library give the same formulas and the same displayed statements in half a second, and 300 changed texts the same formulas or refusals. The
+     parsed proofs are not compared, only the messages about their syntax.
+     Not done, and why: the readers of `.mktd3` and `.mktd1` files also run proof searches, which keep references inside data and in lists of
+     functions; the translator refuses this, and searches stay in Standard ML. Such a reader has to be split in two first, as that of BASE. The reader of `.mktds` files is being rewritten (pull request 672), and gets searches too.
    - Not begun: reading extracted programs back, and the program that writes out notation.
    The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
 

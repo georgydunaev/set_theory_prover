@@ -126,6 +126,11 @@ class LibraryOutlines(unittest.TestCase):
         self.assertEqual((text[first - 2], text[last]), ("proof", "qed;"))
         self.assertIn('<a class="type" href="outline.html#complement">complement</a> <span class="type">x</span> <a class="keyword" href="../words/mktds/by.html">by</a></span>', source)
 
+    def test_a_very_long_statement_is_folded(self):
+        folded = library_outlines.MktdsOutline.folded
+        self.assertEqual(folded("a =\n  b"), "  a =\n  b\n")
+        self.assertEqual(folded("a <b>=</b>\n" + "b" * 3000), '<details class="ol-long"><summary title="Show the statement">  a <b>=</b> … <span class="ol-dots">(3,004 characters)</span></summary>' + "b" * 3000 + "</details>")
+
     def test_the_list_of_the_libraries_can_be_read(self):
         found = library_outlines.libraries(library_outlines.SPEC.read_text(encoding="utf-8"), library_outlines.TEXTS)
         self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry", "SelectorProofs"])

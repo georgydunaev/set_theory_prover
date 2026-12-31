@@ -533,8 +533,6 @@ stage_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ stage_value(c
 refutesAnInstance | for some parameter p, h contains the negation of d with the variable p for y
 isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h | Example: limit_of_stages(g) for a formula g that PA does not refute | Counterexample: the class of all codes, which is not consistent
 limit_of_stages | the class of the codes c such that for some numeral n PA proves stage_value(n, g) ⟶ c
-isValue | n is ∅, for "no value", or a member of the class k | Example: isValue(codes, code_bot).
-isAssignmentInto | s is a set that gives to each name nothing or a member of the class k, such as a code or a number of a complete extension | Example: ∅, which gives nothing to each name, is an assignment into each class.
 plain_names | the class of the names that are not parameters
 code_exists | the code of the formula ∃y. c, written as ¬∀y. ¬c
 code_truth | the code of the formula "t is the number of a true judgement": t ≤ c is in a set coded by a, b with code_is_correct, for some a, b, c
@@ -547,7 +545,6 @@ arithmetic_provability | the function that takes each set a to provability_of(a)
 code_numeral_rule | the code of the formula "n is (number of the numeral 0, 0), or (number of S(q), x + 1) for a smaller member (q, x) of the coded set"
 code_numeral_set | the code of the formula "each n up to c in the set coded by a and b satisfies code_numeral_rule"
 code_numeral_number | the code of the formula "t is a pair (q, x), where q is the number of the numeral of x"
-refutesUntrueBelow | PA refutes "p is a true number", at each numeral of p, for each number p < n of the extension h that is not true: the hypothesis of the induction for untrue_is_refuted | Example: n = 0, because no number is less than 0.
 code_provable_at_numeral | the code of the formula "the formula with the number r is provable in PA, with the numeral of n put for the variable n = '00'b"
 code_is_proof_of | the code of the formula "t is the number of a proof in PA of the formula with the number s"
 number_number_code_for_term | a term of PA for number_code_for_term on numbers: if a and b have the numbers of t and u, it has the number of number_code_for_term(t, u)
@@ -883,7 +880,6 @@ code_is_value | the equation t = u
 code_true_after | the Σ₁ formula "for the pair n_ = (x, e): some evaluation gives the formula with the number x, at the list e of values, the value 1 after the moves t"
 number_code_exists | the term of PA for the number of the code ∃a. b, from the terms for the numbers of its parts
 number_bounded_all | the term of PA for the number of the code of the bounded quantifier ∀a ≤ c. d, which is written with the variable b, from the terms for the numbers of its parts
-point_code_exists | the point of h for the number of the code ∃m. n, from the points of its parts
 point_bounded_all | the point of h for the number of the code of a bounded quantifier ∀, from the points of its four parts
 beginsWithSome | the point x of h is the number of a code ∃y. z, for some points y and z
 beginsWithAll | the point x of h is the number of a code ∀y. z, for some points y and z
@@ -965,3 +961,29 @@ number_identity_proof | the term of PA for the number of the explicit proof of a
 number_double_negation_proof | the term of PA for the number of the explicit proof of a ⟶ ¬¬a, from the number of a
 number_instance_proof | the term of PA for the number of instance_proof(u, a, q), from the numbers of u, a and q
 double_negation_selector | the function that takes a tree a to the explicit proof of a ⟶ ¬¬a, as a class of pairs
+number_code_at_most | a term of PA for code_at_most on numbers: if a and b have the numbers of t and u, it has the number of code_at_most(t, u)
+number_distributed_proof | a term of PA for distributed_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of distributed_proof(t, u, v, w)
+number_distributed_twice | a term of PA for distributed_twice on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of distributed_twice(t, u, v, w)
+number_induction_end_proof | a term of PA for induction_end_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of induction_end_proof(t, u, v, w)
+number_induction_axiom_proof | a term of PA for induction_axiom_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of induction_axiom_proof(t, u, v, w)
+number_induction_base_proof | a term of PA for induction_base_proof on numbers: if a, b and c have the numbers of t, u and v, it has the number of induction_base_proof(t, u, v)
+number_second_twice | a term of PA for second_twice on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of second_twice(t, u, v, w)
+number_first_twice | a term of PA for first_twice on numbers: if a, b and c have the numbers of t, u and v, it has the number of first_twice(t, u, v)
+number_classical_twice | a term of PA for classical_twice on numbers: if a and b have the numbers of t and u, it has the number of classical_twice(t, u)
+number_case_proof | a term of PA for case_proof on numbers: if a, b and c have the numbers of t, u and v, it has the number of case_proof(t, u, v)
+number_replacement_proof | a term of PA for replacement_proof on numbers: if a, b and c have the numbers of t, u and v, it has the number of replacement_proof(t, u, v)
+number_last_below_proof | a term of PA for last_below_proof on numbers: if a and b have the numbers of t and u, it has the number of last_below_proof(t, u)
+number_below_next_proof | a term of PA for below_next_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of below_next_proof(t, u, v, w)
+number_induction_step_proof | a term of PA for induction_step_proof on numbers: if a, b, c and d have the numbers of t, u, v and w, it has the number of induction_step_proof(t, u, v, w)
+number_code_for_all_below | a term of PA for code_for_all_below on numbers: if a, b and c have the numbers of t, u and v, it has the number of code_for_all_below(t, u, v)
+number_complete_induction | a term of PA for complete_induction on numbers: if a, b and c have the numbers of t, u and v, it has the number of complete_induction(t, u, v)
+number_code_nothing_below_zero | a term of PA whose value is the number of code_nothing_below_zero
+number_code_last_below_next | a term of PA whose value is the number of code_last_below_next
+program_of_code_exists | a program on trees that takes ⟨y, c⟩ to code_exists(y, c)
+program_of_code_at_most | a program on trees that takes ⟨s, t⟩ to code_at_most(s, t)
+program_of_distributed_proof | a program on trees that takes ⟨y, ⟨a, ⟨b, u⟩⟩⟩ to distributed_proof(y, a, b, u)
+program_of_distributed_twice | a program on trees that takes ⟨y, ⟨a, ⟨b, u⟩⟩⟩ to distributed_twice(y, a, b, u)
+program_of_first_twice | a program on trees that takes ⟨y, ⟨a, b⟩⟩ to first_twice(y, a, b)
+program_of_second_twice | a program on trees that takes ⟨y, ⟨a, ⟨b, c⟩⟩⟩ to second_twice(y, a, b, c)
+program_of_classical_twice | a program on trees that takes ⟨y, a⟩ to classical_twice(y, a)
+program_of_last_below_proof | a program on trees that takes ⟨y, w⟩ to last_below_proof(y, w)

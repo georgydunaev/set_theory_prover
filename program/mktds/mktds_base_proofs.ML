@@ -12,5 +12,6 @@ val () = PolyML.use "base/base_prover.ML";
 val () = PolyML.use "base/base_print.ML";
 val () = PolyML.use "base/class_prover.ML";
 val () = PolyML.use "base/base_library.ML";
+val () = PolyML.use "base/base_syntax.ML";
 val () = PolyML.use "base/base_reader.ML";
 val () = PolyML.use "base/base_pairs.ML";
