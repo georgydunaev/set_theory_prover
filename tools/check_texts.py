@@ -28,7 +28,7 @@ import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-from tools import theory_files  # noqa: E402
+from tools import theory_files, theory_names  # noqa: E402
 from tools.theory_check import check_together, obt_verdicts, unchecked  # noqa: E402
 
 SECONDS, HEAP_MB = 300, 1500
@@ -151,6 +151,10 @@ def main():
     if args.detach:
         return detach(args.if_older)
     rows, failures = check(args.texts, args.all, args.lane)
+    # [WHY] Only for files given by name: hundreds of names occur in two texts that nobody wants to use together.
+    errors, notes = theory_names.report([os.path.join(REPO, t) for t in args.texts if t.endswith(".obt")])
+    print("".join(f"FAIL {e}\n" for e in errors) + "".join(f"note: {n}\n" for n in notes), end="")
+    failures += len(errors)
     print(f"{sum(not r.startswith(' ') for r in rows)} files, {failures} failed")
     return 1 if failures else 0
 

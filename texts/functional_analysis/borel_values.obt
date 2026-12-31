@@ -11,6 +11,7 @@
 #
 # [WHY] The notes define <x, f(A) y> as the integral of f for a complex measure, and get f(A) from the lemma of Riesz. Here f(A) x is the limit of the
 # vectors g(A) x. Only integrals >= 0 are used, and the sums and products of the functions g pass to the limit.
+use "half_powers.obt";
 use "spectral_integral.obt";
 use "borel_functions.obt";
 use "unitary_exponential.obt";
@@ -18,8 +19,6 @@ use "unitary_exponential.obt";
 Section (K : OrderedField) ;
 open scalar_signs K ;
 let x - y := (rsub Ring x y) ;
-Schema half_at_most_itself (e : Scalar) (e0 : 0 <= e) : half * e <= e :=
-  (fle_eq K (half * e) (half * e) (half * e + half * e) e (refl (half * e)) (fhalf_sum K e) (fle_add_nonneg K (half * e) (half * e) (fmul_nonneg K half e (fst (fhalf_pos K)) e0))) ;
 Schema quarter_below_itself (e : Scalar) (e0 : 0 <= e) : fquarter K e <= e :=
   (fle_trans K (fquarter K e) (half * e) e (half_at_most_itself K (half * e) (fmul_nonneg K half e (fst (fhalf_pos K)) e0)) (half_at_most_itself K e e0)) ;
 Schema square_of_difference_same (a b : Scalar) : (a + (-1) * b) * (a + (-1) * b) = (a - b) * (a - b) := (calc (a + (-1) * b) * (a + (-1) * b) = (a - b) * (a - b) by algebra) ;

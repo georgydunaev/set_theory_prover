@@ -395,6 +395,14 @@ functional_analysis/two_way_shift | Two-way shifts
 functional_analysis/circle_space | The space L^2 of the circle by its laws
 functional_analysis/circle_series | Completeness of the exponentials
 functional_analysis/circle_shift | The shift is a multiplication operator
+functional_analysis/circle_mean | The mean over a full turn
+functional_analysis/circle_integral_space | The space L^2 of a full turn
+functional_analysis/full_turn_shift | The two shifts on the space of a full turn
+functional_analysis/common_domain | Two generators on a common domain
+functional_analysis/reflected_group | A reflected unitary group
+functional_analysis/self_similar_bump | Averages of functions that vanish outside of an interval
+functional_analysis/self_similar_exists | A self-similar smooth function
+functional_analysis/bump_copies | Slopes of the copies of the self-similar function
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r

@@ -12,6 +12,7 @@
 #
 # [WHY] The projection Q commutes with P(b). For b > a, Q does not see x - P(b) x, so P(b) Q x = Q x, and P(a) Q x = Q x by the continuity from the right.
 # No limit of the vectors P(b) x is needed.
+use "half_powers.obt";
 use "borel_projections.obt";
 
 Section (K : OrderedField) ;
@@ -80,13 +81,6 @@ Schema steep_slope (a b : Scalar) (l : a < b) : (Exists (t : Scalar) * Both (0 <
       exists_intro (t. Both (0 <= t) (Forall (r : Scalar) (q : b <= r + half * (b - a)) -> slope K t a r = 0)) (inv d * c)
         (both (0 <= inv d * c) (Forall (r : Scalar) (q : b <= r + half * (b - a)) -> slope K (inv d * c) a r = 0) (fmul_nonneg K (inv d) c (fst (finv_pos K d d0)) c0) (fn (r : Scalar) (q : b <= r + half * (b - a)) => slope_zero K (inv d * c) a r (slope_past K a b r c c0 d0 q)))
   qed ;
-Schema naturals_reach (em : ExcludedMiddle) (complete : SupremumLaw K) (d b : Scalar) (d0 : 0 < d) : Eventually (n. b <= fnat K n * d) :=
-  (exists_elim (N. l. exists_intro (N. (Forall (k : Nat) -> b <= fnat K (nadd N k) * d)) N (fn (k : Nat) =>
-    proof
-      let m := (fnat K (nadd N k))
-      have a : inv d * b <= m by fle_trans K (inv d * b) (fnat K N) m (fst l) (fnat_le_sum K N k)
-      show b <= m * d by fle_eq K (d * (inv d * b)) b (d * m) (m * d) (eq_trans Scalar (d * (inv d * b)) (inv d * d * b) b (calc d * (inv d * b) = inv d * d * b by algebra) (eq_trans Scalar (inv d * d * b) (1 * b) b (eq_map Scalar Scalar (z. z * b) (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0))) (calc 1 * b = b by algebra))) (rmul_comm (ring K) d m) (fmul_le K (inv d * b) m d (fst d0) a)
-    qed)) (archimedean em (mkCompleteOrderedField K complete) (inv d * b))) ;
 End ;
 
 Section (E : InnerProductSpace) ;
