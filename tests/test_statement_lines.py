@@ -39,6 +39,11 @@ class StatementLines(unittest.TestCase):
         made = statement_lines.lines("∀a ∈ trees. ∀b ∈ trees. (Proves(theory, aaaa(a)) ⟶ Proves(theory, bbbb(a)))", 45)
         self.assertEqual(made.split("\n")[:2], ["∀a ∈ trees. ∀b ∈ trees.", "    (Proves(theory, aaaa(a))"])
 
+    def test_a_short_left_side_is_not_alone(self):
+        made = statement_lines.lines("(aaaa(x) ∧ (z ∈ {u | bbbb(u) ∧ cccc(u)}))", 24)
+        self.assertIn("∧ (z ∈ {u", made)
+        self.assertEqual(plain(made), plain("(aaaa(x) ∧ (z ∈ {u | bbbb(u) ∧ cccc(u)}))"))
+
 
 if __name__ == "__main__":
     unittest.main()

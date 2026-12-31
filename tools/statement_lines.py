@@ -137,6 +137,9 @@ def laid(items, indent, room, width):
     if size(items) <= room:
         return flat(items)
     pieces = parts(items)
+    if len(pieces) == 2 and pieces[1][0][0] in ("=", "∈") and size(pieces[0]) <= 8:      # [WHY] "(z" alone on a line says nothing
+        start = flat(pieces[0]) + " " + flat(pieces[1][:2])
+        return start + laid(pieces[1][2:], indent, room - size(pieces[0]) - 3, width)
     if len(pieces) > 1:
         out = [laid(pieces[0], indent, room, width)]
         used = size(pieces[0]) + (width - room)
