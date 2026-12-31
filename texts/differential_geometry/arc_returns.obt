@@ -1,6 +1,7 @@
 # texts/differential_geometry/arc_returns.obt
 # A curve g leaves the arc f at its end b, at the parameter q, and is on f again later. Then it comes back at the other end a, and it is not on f in between.
 #
+#   LeavesArc, ComesBack   the premises: g leaves f at q, and is on f again after q1
 #   first_return       the parameter q1 where g comes back
 #   caught_twice       one end of f can't run along two different pieces of curves
 #   returns_at_start   g comes back at the end a of f
@@ -9,6 +10,29 @@ use "arc_closes.obt";
 
 Section (K : OrderedField) (M : TopSpace) ;
 open normed_signs K ;
+
+# The curve g on (c, d) is on f for t0 < t < q and leaves f at q by its end b.
+# Example: M = R, f(x) = g(x) = x, a = 0, b = q = 1, c = t0 = 0 and d = 2.
+# Counterexample: the same with g(x) = 1 - x and q = 1: g leaves f by the end a.
+abbrevFm LeavesArc (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (g : (Pi (x : Scalar) -> pt M)) (c d t0 q : Scalar) :=
+  (Both (Both (c <= t0) (Both (t0 < q) (q < d))) (Both (Forall (t : Scalar) (l : t0 < t) (r : t < q) -> ((pointsOn K M f a b) (g t)))
+      (Both (Not ((pointsOn K M f a b) (g q))) (RunsToEnd K M f a b g q)))) ;
+Schema leaves_arc (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (g : (Pi (x : Scalar) -> pt M)) (c d t0 q : Scalar) (ct : c <= t0) (tq : t0 < q) (qd : q < d)
+    (gu(t : Scalar) (l : t0 < t) (r : t < q) : ((pointsOn K M f a b) (g t))) (off : Not ((pointsOn K M f a b) (g q)))
+      (run : RunsToEnd K M f a b g q) : LeavesArc K M f a b g c d t0 q :=
+  (both (both ct (both tq qd)) (both (fn (t : Scalar) (l : t0 < t) (r : t < q) => gu t l r) (both off run))) ;
+
+# After q the curve g is on f again for q1 < t <= t1, and not at q1.
+# Example: the circle with f and g as for LeavesAndReturns, and q1 = q.
+# Counterexample: M = R and g(x) = x: it does not come back.
+abbrevFm ComesBack (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (g : (Pi (x : Scalar) -> pt M)) (d q t1 q1 : Scalar) :=
+  (Both (Both (q < t1) (t1 < d)) (Both (Both (q <= q1) (q1 < t1)) (Both (Not ((pointsOn K M f a b) (g q1)))
+      (Forall (t : Scalar) (l : q1 < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t)))))) ;
+Schema comes_back (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (g : (Pi (x : Scalar) -> pt M)) (d q t1 q1 : Scalar) (qt : q < t1) (td : t1 < d)
+    (ret : Both (Both (q <= q1) (q1 < t1)) (Both (Not ((pointsOn K M f a b) (g q1))) (Forall (t : Scalar) (l : q1 < t) (r : t <= t1) ->
+      ((pointsOn K M f a b) (g t))))) : ComesBack K M f a b g d q t1 q1 :=
+  (both (both qt td) ret) ;
+
 # The end b of f can't run through two sets without a common point.
 Schema caught_twice (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (P Q : Sets (pt M)) (dis(p : pt M) (h : P p) (k : Q p) : False)
   (h : (Exists (s : Scalar) * Both (Both (a < s) (s < b)) (Forall (x : Scalar) (h : s < x) (k : x < b) -> P (f x))))
@@ -29,13 +53,13 @@ Schema piece_back (g : (Pi (x : Scalar) -> pt M)) (l r : Scalar) (p : pt M) (h :
   (back_from_turned h) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (hM : Hausdorff M)
-  (f : (Pi (x : (rel (ring K))) -> pt M)) (a b : (rel (ring K))) (F : (IsArc K M f a b)) (g : (Pi (x : (rel (ring K))) -> pt M)) (c d : (rel (ring K)))
-    (G : (IsArc K M g c d))
-  (t0 q : (rel (ring K))) (ct : fle K c t0) (tq : (flt K t0 q)) (qd : (flt K q d))
-  (gu(t : (rel (ring K))) (l : (flt K t0 t)) (r : (flt K t q)) : ((pointsOn K M f a b) (g t))) (off : Not ((pointsOn K M f a b) (g q)))
-    (run : (RunsToEnd K M f a b g q)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (hM : Hausdorff M) (f : (Pi (x : (rel (ring K))) -> pt M))
+  (a b : (rel (ring K))) (F : (IsArc K M f a b)) (g : (Pi (x : (rel (ring K))) -> pt M)) (c d : (rel (ring K))) (G : (IsArc K M g c d))
+  (t0 q : (rel (ring K))) (lv : LeavesArc K M f a b g c d t0 q) ;
 open normed_signs K ;
+let ct := (fst (fst lv)) ;
+let tq := (fst (snd (fst lv))) ;
+let off := (fst (snd (snd lv))) ;
 Schema first_return (t1 : Scalar) (qt : q < t1) (td : t1 < d) (u : ((pointsOn K M f a b) (g t1))) :
   (Exists (q1 : Scalar) * Both (Both (q <= q1) (q1 < t1)) (Both (Not ((pointsOn K M f a b) (g q1)))
   (Forall (t : Scalar) (l : q1 < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t))))) :=
@@ -58,27 +82,29 @@ Schema first_return (t1 : Scalar) (qt : q < t1) (td : t1 < d) (u : ((pointsOn K 
         (fle_lt_trans (fle_eq refl double_negative (fle_neg h)) td))))))) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (hM : Hausdorff M)
-  (f : (Pi (x : (rel (ring K))) -> pt M)) (a b : (rel (ring K))) (F : (IsArc K M f a b)) (g : (Pi (x : (rel (ring K))) -> pt M)) (c d : (rel (ring K)))
-    (G : (IsArc K M g c d))
-  (t0 q : (rel (ring K))) (ct : fle K c t0) (tq : (flt K t0 q)) (qd : (flt K q d))
-  (gu(t : (rel (ring K))) (l : (flt K t0 t)) (r : (flt K t q)) : ((pointsOn K M f a b) (g t))) (off : Not ((pointsOn K M f a b) (g q)))
-    (run : (RunsToEnd K M f a b g q)) (t1 : (rel (ring K))) (qt : (flt K q t1)) (td : (flt K t1 d)) (q1 : (rel (ring K)))
-    (ret : Both (Both (fle K q q1) ((flt K q1 t1))) (Both (Not ((pointsOn K M f a b) (g q1)))
-    (Forall (t : (rel (ring K))) (l : (flt K q1 t)) (r : fle K t t1) -> ((pointsOn K M f a b) (g t))))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (hM : Hausdorff M) (f : (Pi (x : (rel (ring K))) -> pt M))
+  (a b : (rel (ring K))) (F : (IsArc K M f a b)) (g : (Pi (x : (rel (ring K))) -> pt M)) (c d : (rel (ring K))) (G : (IsArc K M g c d))
+  (t0 q : (rel (ring K))) (lv : LeavesArc K M f a b g c d t0 q) (t1 : (rel (ring K))) (q1 : (rel (ring K))) (cb : ComesBack K M f a b g d q t1 q1) ;
 open normed_signs K ;
+let ct := (fst (fst lv)) ;
+let tq := (fst (snd (fst lv))) ;
+let qd := (snd (snd (fst lv))) ;
+let gu := (fst (snd lv)) ;
+let off := (fst (snd (snd lv))) ;
+let run := (snd (snd (snd lv))) ;
+let td := (snd (fst cb)) ;
+let ret := (snd cb) ;
 Schema return_inside_curve (t : Scalar) (l : t0 < t) (r : t <= t1) : Both (c < t) (t < d) :=
   (both (fle_lt_trans ct l) (fle_lt_trans r td)) ;
 Schema return_later : Both (t0 < q1) (q1 < t1) := (both (flt_le_trans tq (fst (fst ret))) (snd (fst ret))) ;
 Schema caught_leaving : (Exists (s : Scalar) * Both (Both (a < s) (s < b)) (Forall (x : Scalar) (h : s < x) (k : x < b) -> ((pointsOn K M g t0 q) (f x)))) :=
-  (end_is_caught em complete hM F (((fst (snd G)) q) (both (fle_lt_trans ct tq) qd)) off tq (t. l. r. (gu t l r))
+  (end_is_caught em complete hM F (((fst (snd G)) q) (both (fle_lt_trans ct tq) qd)) off tq (t. l. r. (((gu t) l) r))
     (t. l. r. (((fst (snd G)) t) (both (fle_lt_trans ct l) (fle_lt_trans (fst r) qd)))) run) ;
 
 # the curve g, read backwards from t1 to q1, runs in f
 Schema back_continuous (t : Scalar) (l : -t1 <= t) (r : t <= -q1) : IsContinuousAt K M (turned K M g) t :=
-  (follows_turned (((fst (snd G)) (-t)) (return_inside_curve em complete hM F G ct tq qd
-    (t. l. r. (gu t l r)) off run qt td ret (flt_le_trans
-    (fst (return_later em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret))
+  (follows_turned (((fst (snd G)) (-t)) (return_inside_curve em complete hM F G lv cb (flt_le_trans
+    (fst (return_later em complete hM F G lv cb))
       (fle_eq double_negative refl (fle_neg r)))
     (fle_eq refl double_negative (fle_neg l))))) ;
 Schema back_in_arc (t : Scalar) (l : -t1 < t) (r : t < -q1) : ((pointsOn K M f a b) (g (-t))) :=
@@ -91,37 +117,28 @@ Schema returns_at_start : (RunsToEnd K M (turned K M f) (-b) (-a) (turned K M g)
     (h. (false_elim
       (caught_twice
       (p. k. m. (pieces_apart (snd (fst G)) ct (fst (fst ret)) (fst td) tq (snd (fst ret)) k (piece_back m)))
-      (caught_leaving em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret)
-      (end_is_caught em complete hM F (back_continuous em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret (fst (back_starts em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret)) fle_refl)
-        (fn (k : ((pointsOn K M f a b) (g (-(-q1))))) => (back_off em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret k)) (back_starts em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret)
-        (t. l. r. (back_in_arc em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret l r))
-          (t. l. r. (back_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret (fst l) (fst r))) h))))
-    (one_end em complete hM F (back_continuous em complete hM F G ct tq qd
-      (t. l. r. (gu t l r)) off run qt td ret (fst (back_starts em complete hM F G ct tq qd
-      (t. l. r. (gu t l r)) off run qt td ret)) fle_refl)
-      (fn (k : ((pointsOn K M f a b) (g (-(-q1))))) => (back_off em complete hM F G ct tq qd
-      (t. l. r. (gu t l r)) off run qt td ret k)) (back_starts em complete hM F G ct tq qd
-      (t. l. r. (gu t l r)) off run qt td ret)
-        (t. l. r. (back_in_arc em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret l r))
-          (t. l. r. (back_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret (fst l) (fst r))))) ;
+      (caught_leaving em complete hM F G lv cb)
+      (end_is_caught em complete hM F (back_continuous em complete hM F G lv cb (fst (back_starts em complete hM F G lv cb)) fle_refl)
+        (fn (k : ((pointsOn K M f a b) (g (-(-q1))))) => (back_off em complete hM F G lv cb k)) (back_starts em complete hM F G lv cb)
+        (t. l. r. (back_in_arc em complete hM F G lv cb l r))
+          (t. l. r. (back_continuous em complete hM F G lv cb (fst l) (fst r))) h))))
+    (one_end em complete hM F (back_continuous em complete hM F G lv cb (fst (back_starts em complete hM F G lv cb)) fle_refl)
+      (fn (k : ((pointsOn K M f a b) (g (-(-q1))))) => (back_off em complete hM F G lv cb k)) (back_starts em complete hM F G lv cb)
+        (t. l. r. (back_in_arc em complete hM F G lv cb l r))
+          (t. l. r. (back_continuous em complete hM F G lv cb (fst l) (fst r))))) ;
 Schema caught_returning : (Exists (s : Scalar) * Both (Both ((-b) < s) (s < (-a)))
   (Forall (x : Scalar) (h : s < x) (k : x < (-a)) -> ((pointsOn K M (turned K M g) (-t1) (-q1)) ((turned K M f) x)))) :=
   (end_is_caught em complete hM (arc_turned F)
-    (back_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret
-    (fst (back_starts em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret)) fle_refl)
+    (back_continuous em complete hM F G lv cb
+    (fst (back_starts em complete hM F G lv cb)) fle_refl)
     (fn (k : ((pointsOn K M (turned K M f) (-b) (-a)) (g (-(-q1))))) =>
-    (back_off em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret (back_from_turned k))) (back_starts em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret)
-        (t. l. r. (to_turned (back_in_arc em complete hM F G ct tq qd
-          (t. l. r. (gu t l r)) off run qt td ret l r))) (t. l. r.
-          (back_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret (fst l) (fst r)))
-          (returns_at_start em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret)) ;
+    (back_off em complete hM F G lv cb (back_from_turned k))) (back_starts em complete hM F G lv cb)
+        (t. l. r. (to_turned (back_in_arc em complete hM F G lv cb l r))) (t. l. r.
+          (back_continuous em complete hM F G lv cb (fst l) (fst r)))
+          (returns_at_start em complete hM F G lv cb)) ;
 
 Schema third_continuous (t e : Scalar) (qt1 : q < t) (te : t < e) (eq : e <= q1) (s : Scalar) (l : t <= s) (r : s <= e) : IsContinuousAt K M g s :=
-  (((fst (snd G)) s) (return_inside_curve em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret
+  (((fst (snd G)) s) (return_inside_curve em complete hM F G lv cb
     (flt_le_trans (fle_lt_trans (fst tq) qt1) l) (fle_trans r (fle_trans eq (fst (snd (fst ret))))))) ;
 # g does not leave f at a third parameter e between q and q1
 Schema no_third_exit (t e : Scalar) (qt1 : q < t) (te : t < e) (eq : e <= q1) (n : Not ((pointsOn K M f a b) (g e)))
@@ -129,36 +146,31 @@ Schema no_third_exit (t e : Scalar) (qt1 : q < t) (te : t < e) (eq : e <= q1) (n
   (or_elim
     (r. (caught_twice
       (p. k. m. (pieces_apart (snd (fst G)) (fst (fst
-        (return_inside_curve em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret
+        (return_inside_curve em complete hM F G lv cb
         (fle_lt_trans (fst tq) qt1) (fle_trans (fst te) (fle_trans eq (fst (snd (fst ret)))))))) eq (fst td) te (snd (fst ret)) k
         (piece_back m)))
       (end_is_caught em complete hM (arc_turned F)
-        (third_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret qt1 te eq (fst te)
+        (third_continuous em complete hM F G lv cb qt1 te eq (fst te)
         fle_refl) (fn (k : ((pointsOn K M (turned K M f) (-b) (-a)) (g e))) => (n (back_from_turned k))) te
         (s. l. m. (to_turned (((h s) (fst l)) m))) (s. l. m.
-          (third_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret qt1 te eq (fst l) (fst m))) r)
-      (caught_returning em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret)))
+          (third_continuous em complete hM F G lv cb qt1 te eq (fst l) (fst m))) r)
+      (caught_returning em complete hM F G lv cb)))
     (r. (caught_twice
       (p. k. m. (pieces_apart (snd (fst G)) ct (fst qt1)
-        (fle_trans eq (fst (snd (return_inside_curve em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret
-        (fst (return_later em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret))
+        (fle_trans eq (fst (snd (return_inside_curve em complete hM F G lv cb
+        (fst (return_later em complete hM F G lv cb))
         (fst (snd (fst ret))))))) tq te k m))
-      (caught_leaving em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret)
-      (end_is_caught em complete hM F (third_continuous em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret qt1 te eq (fst te) fle_refl) n te
-        (s. l. m. (((h s) (fst l)) m)) (s. l. m. (third_continuous em complete hM F G ct tq qd
-          (t. l. r. (gu t l r)) off run qt td ret qt1 te eq (fst l) (fst m))) r)))
-    (one_end em complete hM F (third_continuous em complete hM F G ct tq qd
-      (t. l. r. (gu t l r)) off run qt td ret qt1 te eq (fst te) fle_refl) n te (s. l. m. (((h s) (fst l)) m))
-      (s. l. m. (third_continuous em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret qt1 te eq (fst l)
+      (caught_leaving em complete hM F G lv cb)
+      (end_is_caught em complete hM F (third_continuous em complete hM F G lv cb qt1 te eq (fst te) fle_refl) n te
+        (s. l. m. (((h s) (fst l)) m)) (s. l. m. (third_continuous em complete hM F G lv cb qt1 te eq (fst l) (fst m))) r)))
+    (one_end em complete hM F (third_continuous em complete hM F G lv cb qt1 te eq (fst te) fle_refl) n te (s. l. m. (((h s) (fst l)) m))
+      (s. l. m. (third_continuous em complete hM F G lv cb qt1 te eq (fst l)
       (fst m))))) ;
 Schema away_between (t : Scalar) (l : q <= t) (r : t <= q1) (u : ((pointsOn K M f a b) (g t))) : False :=
   (or_elim (k. (off (transport (z. ((pointsOn K M f a b) (g z))) (fle_antisym k l) u)))
     (k. (or_elim
-      (h. ((fst (snd ret)) (((h q1) r) (snd (return_inside_curve em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret (fst (return_later em complete hM F G ct tq qd
-        (t. l. r. (gu t l r)) off run qt td ret)) (fst (snd (fst ret))))))))
-      (h. (exists_elim (e. i. (no_third_exit em complete hM F G ct tq qd (t. l. r. (gu t l r)) off run qt td ret k (fst (snd i))
+      (h. ((fst (snd ret)) (((h q1) r) (snd (return_inside_curve em complete hM F G lv cb (fst (return_later em complete hM F G lv cb)) (fst (snd (fst ret))))))))
+      (h. (exists_elim (e. i. (no_third_exit em complete hM F G lv cb k (fst (snd i))
         (fle_of_not_lt (fn (m : q1 < e) => ((fst (snd ret)) ((((snd (snd (snd i))) q1) r) m)))) (fst (snd (snd i))) (snd (snd (snd i))))) h))
       (first_exit em complete (((snd (snd F)) a b fle_refl) fle_refl) d u
         (s. m. n. (((fst (snd G)) s) (both (fle_lt_trans ct (flt_le_trans (fle_lt_trans (fst tq) k) m)) n))))))

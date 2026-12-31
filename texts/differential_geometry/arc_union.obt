@@ -4,6 +4,7 @@
 #   later_longer    s(m + k) extends s(m)
 #   union_map       the map F that is on each interval the map of the arc s(n)
 #   union_ends      the infimum A and the supremum B of the ends
+#   IsUnionOfArcs   F is the map of each s(n), and A and B are the ends of the union
 #   union_is_arc    F is an arc from A to B
 use "arc_sequences.obt";
 
@@ -13,6 +14,19 @@ open normed_signs K ;
 # Example: w = (f, 0, 1) and x = 0.5.
 # Counterexample: w = (f, 0, 1) and x = 1.
 abbrevFm IsWithinEnds (w : (ArcData K M)) (x : Scalar) := Both (fst (snd w) < x) (x < snd (snd w)) ;
+# F is the map of the arc s(n) between the ends of s(n), for each n, and the interval from A to B is the union of the intervals of the arcs s(n).
+# Example: M = R, s(n) the map x to x between 1/(n + 2) and 1, with F(x) = x, A = 0 and B = 1.
+# Counterexample: the same with A = -1: the number -1/2 lies in no interval.
+abbrevFm IsUnionOfArcs (s : (Pi (n : Nat) -> (ArcData K M))) (F : (Pi (x : Scalar) -> pt M)) (A B : Scalar) :=
+  (Both (Forall (x : Scalar) (n : Nat) (i : (IsWithinEnds K M (s n) x)) -> Id (pt M) (F x) ((fst (s n)) x))
+      (Both (Forall (n : Nat) -> A <= (fst (snd (s n)))) (Both (Forall (n : Nat) -> (snd (snd (s n))) <= B)
+        (Forall (x : Scalar) (l : A < x) (r : x < B) -> (Exists (n : Nat) * (IsWithinEnds K M (s n) x)))))) ;
+Schema union_of_arcs (s : (Pi (n : Nat) -> (ArcData K M))) (F : (Pi (x : Scalar) -> pt M)) (A B : Scalar)
+    (fv : (Forall (x : Scalar) (n : Nat) (i : (IsWithinEnds K M (s n) x)) -> Id (pt M) (F x) ((fst (s n)) x)))
+      (ea : (Forall (n : Nat) -> A <= (fst (snd (s n))))) (eb : (Forall (n : Nat) -> (snd (snd (s n))) <= B))
+        (inside_some : (Forall (x : Scalar) (l : A < x) (r : x < B) -> (Exists (n : Nat) * (IsWithinEnds K M (s n) x)))) : IsUnionOfArcs K M s F A B :=
+  (both fv (both ea (both eb inside_some))) ;
+
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (lo hi : (rel (ring K))) (s : (Pi (n : Nat) -> (ArcData K M)))
@@ -97,10 +111,12 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (lo hi : (rel (ring K))) (s : (Pi (n : Nat) -> (ArcData K M)))
   (gd : (Forall (n : Nat) -> (IsGoodArc K M lo hi (s n)))) (st : (Forall (n : Nat) -> (IsLongerData K M lo hi (s n) (s (succ n)))))
-  (F : (Pi (x : (rel (ring K))) -> pt M)) (fv : (Forall (x : (rel (ring K))) (n : Nat) (i : (IsWithinEnds K M (s n) x)) -> Id (pt M) (F x) ((fst (s n)) x)))
-  (A B : (rel (ring K))) (ea : (Forall (n : Nat) -> fle K A (fst (snd (s n))))) (eb : (Forall (n : Nat) -> fle K (snd (snd (s n))) B))
-  (inside_some : (Forall (x : (rel (ring K))) (l : (flt K A x)) (r : (flt K x B)) -> (Exists (n : Nat) * (IsWithinEnds K M (s n) x)))) ;
+  (F : (Pi (x : (rel (ring K))) -> pt M)) (A B : (rel (ring K))) (un : IsUnionOfArcs K M s F A B) ;
 open normed_signs K ;
+let fv := (fst un) ;
+let ea := (fst (snd un)) ;
+let eb := (fst (snd (snd un))) ;
+let inside_some := (snd (snd (snd un))) ;
 Schema union_on_arc (n : Nat) (l r : Scalar) (al : (fst (snd (s n))) <= l) (rb : r <= (snd (snd (s n)))) (l1 r1 : Scalar) (ll : l1 <= l) (rr : r <= r1)
   (p : pt M) (h : ((pointsOn K M (fst (s n)) l r) p)) : ((pointsOn K M F l1 r1) p) :=
   (exists_elim (x. i. (transport (z. ((pointsOn K M F l1 r1) z))
@@ -108,7 +124,7 @@ Schema union_on_arc (n : Nat) (l r : Scalar) (al : (fst (snd (s n))) <= l) (rb :
     (fle_lt_trans al (fst (fst i))) (flt_le_trans (snd (fst i)) rb))) (snd i))
     (point_on (fle_lt_trans ll (fst (fst i))) (flt_le_trans (snd (fst i)) rr)))) h) ;
 Schema arc_in_union (n : Nat) (p : pt M) (h : ((onArc K M (s n)) p)) : ((pointsOn K M F A B) p) :=
-  (union_on_arc em complete gd st fv ea eb inside_some fle_refl
+  (union_on_arc em complete gd st un fle_refl
     fle_refl (ea n) (eb n) h) ;
 Schema union_in_arc (p : pt M) (h : ((pointsOn K M F A B) p)) : (Exists (n : Nat) * ((onArc K M (s n)) p)) :=
   (exists_elim (x. i. (exists_elim (n. j. (exists_intro n
@@ -123,7 +139,7 @@ Schema union_injective_at (n : Nat) (x y : Scalar) (i : (IsWithinEnds K M (s n) 
     (eq_trans e (((fv y) n) j)))) ;
 Schema union_injective : InjectiveBetween K M F A B :=
   (fn (x y : Scalar) (i : Both (A < x) (x < B)) (j : Both (A < y) (y < B)) (e : Id (pt M) (F x) (F y)) => (exists_elim (m. k. (exists_elim (n. l.
-    (union_injective_at em complete gd st fv ea eb inside_some (later_within em complete gd st k)
+    (union_injective_at em complete gd st un (later_within em complete gd st k)
       (transport (z. (IsWithinEnds K M (s z) y)) (nadd_comm n m) (later_within em complete gd st l)) e))
     (((inside_some y) (fst j)) (snd j)))) (((inside_some x) (fst i)) (snd i)))) ;
 Schema union_open : OpenBetween K M F A B :=
@@ -132,7 +148,7 @@ Schema union_open : OpenBetween K M F A B :=
     (inside ((((snd (snd (fst (gd n)))) m w) (snd (snd k))) (snd (snd q)))
       (transport (z. ((pointsOn K M (fst (s n)) m w) z))
         (eq_trans (eq_sym (((fv x) n) j)) (snd i)) (point_on (fst k) (fst q)))
-      (fn (p : pt M) (h : ((pointsOn K M (fst (s n)) m w) p)) => (union_on_arc em complete gd st fv ea eb inside_some (snd (snd k))
+      (fn (p : pt M) (h : ((pointsOn K M (fst (s n)) m w) p)) => (union_on_arc em complete gd st un (snd (snd k))
         (snd (snd q)) (fst (snd k)) (fst (snd q)) h))))
     (smaller_above (snd (fst i)) (snd j)))) (larger_below (fst (fst i)) (fst j))))
     (((inside_some x) (fle_lt_trans al (fst (fst i)))) (flt_le_trans (snd (fst i)) rb)))) h)))) ;
@@ -140,8 +156,8 @@ Schema union_is_arc : (IsArc K M F A B) :=
   (both
     (both (fle_lt_trans (ea zero)
       (flt_le_trans (fst (fst (fst (gd zero)))) (eb zero)))
-      (union_injective em complete gd st fv ea eb inside_some))
+      (union_injective em complete gd st un))
     (both
-      (fn (x : Scalar) (i : Both (A < x) (x < B)) => (union_continuous em complete gd st fv ea eb inside_some i))
-      (union_open em complete gd st fv ea eb inside_some))) ;
+      (fn (x : Scalar) (i : Both (A < x) (x < B)) => (union_continuous em complete gd st un i))
+      (union_open em complete gd st un))) ;
 End ;

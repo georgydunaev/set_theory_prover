@@ -228,13 +228,10 @@ Schema field_basis_from_values (E : NormedSpace K) (hE : FiniteLike K E) (A B : 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) ;
 open normed_signs K ;
 
 # ---- Jacobi fields ----
@@ -248,7 +245,7 @@ Schema fields_with_values (B' : IsBanach K E) (uc : UniqueChoice Scalar (PairOf 
         (IsJacobiField K E G GG c c' (X i) P a b))) x)))
     (((choice_below (fn (t : Scalar) => 0_E) m) (fn (i : Nat) (J : Path K E) =>
       (Exists (P : Path K E) * Both (Both (J t0 =_E j i) (P t0 =_E p i)) (IsJacobiField K E G GG c c' J P a b))))
-      (fn (i : Nat) (k : IndexBelow i m) => jacobi_exists em hE complete s h d tf B' uc inside l l' (j i) (p i)))) ;
+      (fn (i : Nat) (k : IndexBelow i m) => jacobi_exists em hE complete cu B' uc inside l l' (j i) (p i)))) ;
 # 3.4.3: a basis of the space E of the chart, of m vectors, gives a basis of 2 m Jacobi fields
 # Example: the geodesic (t, 0) in the plane, m = 2: the fields (1, 0), (0, 1), (t, 0) and (0, t).
 # Counterexample: the same without (t, 0): the field (t, 0) is not a combination of the other three.
@@ -260,12 +257,13 @@ Schema jacobi_field_basis (B' : IsBanach K E) (uc : UniqueChoice Scalar (PairOf 
         (exists_intro PX (exists_intro Y
         (exists_intro PY
         (field_basis_from_values hE
-          (christoffel_along_linear hE complete s h d tf inside) (tidal_linear hE complete s h d tf inside) l l'
+          (christoffel_along_linear hE complete cu inside) (tidal_linear hE complete cu inside) l l'
           (fn (J P J' P' : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (y' : IsJacobiField K E G GG c c' J' P' a b) (q : J t0 =_E J' t0)
-            (q' : P t0 =_E P' t0) (u : Scalar) (i : a <= u) (j : u <= b) => jacobi_unique em hE complete s h d tf inside l l' y y' q q' i j) be (fn (i : Nat) (k : IndexBelow i m) => snd ((x i) k)) (fn (i : Nat) (k : IndexBelow i m) => snd ((y i) k))
+            (q' : P t0 =_E P' t0) (u : Scalar) (i : a <= u) (j : u <= b) => jacobi_unique em hE complete cu inside l l' y y' q q' i j) be
+              (fn (i : Nat) (k : IndexBelow i m) => snd ((x i) k)) (fn (i : Nat) (k : IndexBelow i m) => snd ((y i) k))
             (fn (i : Nat) (k : IndexBelow i m) => fst ((x i) k)) (fn (i : Nat) (k : IndexBelow i m) => fst ((y i) k))))))))
-      y1)) (fields_with_values em hE complete s h d tf B' uc inside l l' m (fn (i : Nat) => 0_E) e))) x1))
-        (fields_with_values em hE complete s h d tf B' uc inside l l' m e (fn (i : Nat) => 0_E))) ;
+      y1)) (fields_with_values em hE complete cu B' uc inside l l' m (fn (i : Nat) => 0_E) e))) x1))
+        (fields_with_values em hE complete cu B' uc inside l l' m e (fn (i : Nat) => 0_E))) ;
 
 End ;
 
@@ -276,13 +274,11 @@ open normed_signs K ;
 # Example: a geodesic of the sphere S^2 has 4 Jacobi fields that form a basis.
 # Counterexample: the fields with the value 0 at t0 have the dimension n only.
 Schema power_field_basis (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueChoice K) (W : Sets (Vec (normedPower K n))) (T : Sets Scalar)
-  (c c' : Path K (normedPower K n)) (s : SmoothIn K (normedPower K n) W T c c') (G : ConnectionMap K (normedPower K n))
-    (GG : (Pi (x t u v : Vec (normedPower K n)) -> Vec (normedPower K n))) (h : IsConnectionMap K (normedPower K n) W G)
-      (d : IsSymbolDerivative K (normedPower K n) W G GG) (tf : IsTorsionFree K (normedPower K n) W G) (a b : Scalar) (inside : TimesInside K T a b)
-      (t0 : Scalar) (l : a <= t0) (l' : t0 <= b)
+    (c c' : Path K (normedPower K n)) (G : ConnectionMap K (normedPower K n)) (GG : (Pi (x t u v : Vec (normedPower K n)) -> Vec (normedPower K n)))
+    (cu : IsCurveInChart K (normedPower K n) W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b) (t0 : Scalar) (l : a <= t0) (l' : t0 <= b)
     : (Exists (X PX Y PY : (Pi (i : Nat) -> Path K (normedPower K n))) * IsFieldBasis K (normedPower K n) (alongCurve K (normedPower K n) G c c')
       (tidalMaps K (normedPower K n) G GG c c') a b n X PX Y PY) :=
-  (jacobi_field_basis em finite_like_power complete s h d tf (power_banach complete)
+  (jacobi_field_basis em finite_like_power complete cu (power_banach complete)
     ((uc (fieldNormed K)) (normedProduct K (normedProduct K (normedPower K n) (normedPower K n)) (fieldNormed K))) inside l l'
     (unit_vectors_basis K n)) ;
 
