@@ -139,7 +139,7 @@ RSubst x:Tm[^Var] t:Tm[^LO] : Restr
 PWeakening {n} a:Tm[n:Fm] p:Tm[n:Prf] : n:Prf
 PWeak {n} g:Tm[n:Ctx] p:Tm[n:Prf] : n:Prf
 PInCtx {n} g:Tm[n:Ctx] p:Tm[n:Prf] : n:Prf
-PAxiom {n} axiom:String xs:Tm[*n:Var] : n:Prf  -- a row of the axiom table, at the names xs of its bound variables
+PAxiom {n} row:String xs:Tm[*n:Var] : n:Prf  -- a row of the axiom table, at the names xs of its bound variables
 PCredo {n} p:Tm[n:Prf] : n:Prf
 POmnis {n} p:Tm[n:Prf] : n:Prf
 PInT {n} p:Tm[n:Prf] : n:Prf
@@ -182,6 +182,14 @@ def parse_sort(text):
     return (bool(lst), level, len(hats), atom)
 
 
+# [WHY] Lean and Rocq are rarely installed where this script runs. An argument named `axiom` was
+# written into the Lean file, which then did not compile, and nothing reported it.
+RESERVED = set("""abbrev as at axiom by class constant def do else end example exists export extends for
+forall fun from have if import in inductive infix instance let local macro match mutual namespace
+notation open opaque prefix private protected return section set_option show structure syntax
+theorem then universe variable where with Prop SProp Set Sort Type cofix fix""".split())
+
+
 def parse_spec():
     cons = []
     for line in SPEC.strip().splitlines():
@@ -198,6 +206,9 @@ def parse_spec():
             if w.startswith("{"):
                 continue
             an, ty = w.split(":", 1)
+            if an in RESERVED:
+                raise ValueError("%s: the argument name %r is a reserved word of Lean or Rocq"
+                                 % (name, an))
             m = re.match(r"^(Tm)\[(.*)\]$", ty)
             args.append((an, (m.group(1), parse_sort(m.group(2))) if m else (ty, None)))
         cons.append(("con", (name, params, args, parse_sort(res.strip()), note.strip())))
