@@ -33,6 +33,8 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | The same for MKTD3 (`program/obt/checkers/mktd3_checker.obt.dev.md`) | `python3 tools/check_mktd3_in_obt.py`; test: `python3 tests/test_mktd3_checker.py` |
 | The same for MKTD1A (`program/obt/checkers/mktd1a_checker.obt.dev.md`) | `python3 tools/check_mktd1a_in_obt.py`; test: `python3 tests/test_mktd1a_checker.py` |
 | The same for NBGT (`program/obt/checkers/nbgt_checker.obt.dev.md`) | `python3 tools/check_nbgt_in_obt.py`; test: `python3 tests/test_nbgt_checker.py`; the proof that it is correct: `./obelisk check program/obt/checkers/nbgt_checker_correct.obt`, test: `python3 tests/test_nbgt_checker_correct.py` |
+| The same for MKTD2, with its strict rules (`program/obt/checkers/mktd2_checker.obt.dev.md`) | `python3 tools/check_mktd2_in_obt.py`; test: `python3 tests/test_mktd2_checker.py` |
+| The same for MKTDS (`program/obt/checkers/mktds_checker.obt.dev.md`) | `python3 tools/check_mktds_in_obt.py`; test: `python3 tests/test_mktds_checker.py` |
 | One Python test (each drives Poly/ML, run one at a time); every test is in the gate | `python3 -m unittest tests/test_<name>.py` |
 | Check that no new statement has more than 160 symbols (runs in every site run; `--all` prints the sizes) | `python3 tools/check_statement_sizes.py [GENERATED_DIR]` |
 | Check that the book, both sites and these docs name entries, numbers and statuses as the generated report does (run after regeneration) | `python3 tools/check_references.py` |

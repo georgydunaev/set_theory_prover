@@ -5,7 +5,7 @@ MARK    :=|<-->|-->|/\\|\\/|n\+|[(){}\[\],:;.=~*]
 STRING  "[^"\n]*"
 NAME    (\\[A-Za-z]+(_([A-Za-z0-9]|\{[A-Za-z0-9]{2,}\}))?|[A-Za-z]_\{[A-Za-z0-9]+\})(?![A-Za-z0-9_'{])|[A-Za-z][A-Za-z0-9_]*
 %syntax
-file       <- 'theory' 'NBGT' ';' section section section end
+file       <- 'theory' 'NBGT' ';' (derivation+ / section section section) end
 section    <- 'section' STRING ';' (termabbrev / abbrev / axiom / theorem)*
 termabbrev <- 'abbrevTerm' term ':=' term ';'
 abbrev     <- 'abbrev' NAME '(' NAME (',' NAME)* ')' ':=' formula ';'
@@ -24,6 +24,23 @@ rule       <- 'axiom' NAME
             / 'gen' NAME NAME
 given      <- '(' formula ')'
 object     <- '(' term ')'
+derivation <- 'theorem' NAME ':' formula proof ';'
+proof      <- 'by' reason / 'proof' line* 'show' reason ';' 'qed'
+line       <- 'fix' NAME ';'
+            / 'assume' NAME ':' formula ';'
+            / 'have' NAME ':' formula proof ';'
+            / 'obtain' NAME 'with' NAME ':' formula 'from' reason ';'
+reason     <- item+
+item       <- head ('[' term (',' term)* ']')*
+head       <- '(' reason (',' reason)? ')'
+            / ('fst' / 'snd' / 'left' / 'right' / 'absurd') '(' reason ')'
+            / 'refl' '(' term ')'
+            / 'fn' '(' named ')'
+            / 'witness' '(' term ',' reason ')'
+            / 'cases' '(' reason ',' named ',' named ')'
+            / 'subst' '(' NAME '.' formula ',' reason ',' reason ')'
+            / !(reserved / 'fst' / 'snd' / 'left' / 'right' / 'absurd' / 'refl' / 'fn' / 'witness' / 'cases' / 'subst' / 'from') NAME
+named      <- NAME '.' reason
 formula    <- ('forall' / 'exists') NAME '.' formula / closed
 closed     <- relation / '~' operand / 'Bot'
             / '(' operand ('-->' / '<-->' / '/\' / '\/') operand ')'

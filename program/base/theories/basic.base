@@ -1,0 +1,54 @@
+theory BASE;
+# The axioms about sets and classes in the signs of this language, and the first theorems about class terms.
+# Language: ../base_reader.ML.dev.md. The pedestal says what each axiom is; a line that states another formula is refused.
+
+axiom extensionality : forall a b. (forall x. x in a <--> x in b) --> a = b;
+axiom set_exists : exists x. isSet(x);
+axiom replacement : forall f. isSingleValued(f) --> forall a : set. isSet(f[a]);
+axiom union_set : forall a : set. isSet(union(a));
+axiom regularity : forall a. (exists u. u in a) --> exists u in a. ~(exists x. x in u /\ x in a);
+axiom global_choice : forall x : set. (exists y. y in x) --> choice(x) in x;
+axiom tarski : forall x : set. exists u : set. x in u /\ isClassUniverse(u);
+
+# For every formula F, {y | F(y)} is the only class whose members are the sets x with F(x).
+theorem class_term_unique : forall c. (forall x. x in c <--> isSet(x) /\ F(x)) --> c = {y | F(y)}
+proof
+  fix c;
+  assume members_of_c : forall x. x in c <--> isSet(x) /\ F(x);
+  let t := {y | F(y)};
+  have same : forall x. x in c <--> x in t
+  proof
+    fix x;
+    have members_of_t : x in t <--> isSet(x) /\ F(x) by comprehension(x, t);
+    show (fn(h. snd(members_of_t) (fst(members_of_c[x]) h)), fn(h. snd(members_of_c[x]) (fst(members_of_t) h)));
+  qed;
+  show extensionality[c, t] same;
+qed;
+
+theorem empty_is_empty : forall x. ~(x in 0)
+proof
+  fix x;
+  assume h : x in 0;
+  show snd(fst(comprehension(x, 0)) h);
+qed;
+
+theorem universal_class_members : forall x : set. x in V
+proof
+  fix x;
+  assume h : isSet(x);
+  show snd(comprehension(x, V)) (h, fn(k. k));
+qed;
+
+# Russell's class is proper, so comprehension needs its premise isSet(x).
+theorem russell_class_is_proper : ~isSet({x | ~(x in x)})
+proof
+  let r := {x | ~(x in x)};
+  assume r_set : isSet(r);
+  have members_of_r : r in r <--> isSet(r) /\ ~(r in r) by comprehension(r, r);
+  have out : ~(r in r)
+  proof
+    assume h : r in r;
+    show snd(fst(members_of_r) h) h;
+  qed;
+  show out (snd(members_of_r) (r_set, out));
+qed;

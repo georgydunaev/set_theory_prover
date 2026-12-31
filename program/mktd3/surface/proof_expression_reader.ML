@@ -204,6 +204,23 @@ struct
     | "Pow" => TokPow
     | _ => raise LexError ("Unknown LaTeX escape command: \\" ^ w)
 
+  (* The signs of the site (NOTATION.txt) and the ASCII words that they stand for. [WHY] What a page shows can be typed or
+     copied into a file (Morty, 2026-12-30); a file may still be written in ASCII only. *)
+  val signs : (string * Token) list =
+    [(g_element_of, TokInRel), (g_subset_of_or_equal_to, TokSubRel), (g_logical_and, TokAnd), (g_logical_or, TokOr),
+     (g_not_sign, TokNeg), (g_for_all, TokForall), (g_there_exists, TokExists), (g_rightwards_arrow, TokArrow),
+     (g_long_rightwards_arrow, TokArrow), (g_left_right_arrow, TokIff), (g_long_left_right_arrow, TokIff),
+     (g_up_tack, TokBot), (g_down_tack, TokTop), (g_union, TokIdent "u"), (g_intersection, TokIdent "n"),
+     (g_empty_set, TokIdent "0"), (g_greek_small_omega, TokIdent "omega")]
+
+  (* a sign at the beginning of cs, a character of several bytes, and what follows it *)
+  fun splitSign (cs : char list) : string * char list =
+    let
+      fun more acc (c :: rest) = if Char.ord c >= 128 andalso Char.ord c < 192 then more (c :: acc) rest else (acc, c :: rest)
+        | more acc [] = (acc, [])
+      val (acc, rest) = case cs of c :: rest => if Char.ord c >= 192 then more [c] rest else ([c], rest) | [] => ([], [])
+    in (String.implode (List.rev acc), rest) end
+
   (* Each token with the number of its line. *)
   fun tokenizeLines (src: string) : (Token * int) list =
     let
@@ -288,7 +305,12 @@ struct
                     in
                       loop rest ((classifyWord w, !line) :: acc)
                     end
-                  else lexError ("Unexpected character: " ^ String.str c)
+                  else
+                    let val (sign, rest) = splitSign (c :: cs)
+                    in case List.find (fn (s, _) => s = sign) signs of
+                           SOME (_, token) => loop rest ((token, !line) :: acc)
+                         | NONE => lexError ("Unexpected character: " ^ sign)
+                    end
     in
       loop chars []
     end

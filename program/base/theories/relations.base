@@ -1,0 +1,170 @@
+theory BASE;
+# Existence of sets, products, relations and functions.
+use "sets.base";
+
+# Set existence.
+theorem set_of_equal : forall a b. a = b --> isSet(a) --> isSet(b) by search;
+theorem union_is_set : forall a. isSet(a) --> isSet(union(a)) by search(union_set);
+theorem join_as_union : forall a b. isSet(a) --> isSet(b) --> union({a, b}) = join(a, b) by search;
+theorem join_is_set : forall a b. isSet(a) --> isSet(b) --> isSet(join(a, b))
+  by search(join_as_union, set_of_equal, union_is_set, pairing);
+theorem separation : forall a b. isSet(a) --> isSet(inter(a, b)) by search(subclass_of_set_is_set);
+theorem diff_is_set : forall a b. isSet(a) --> isSet(diff(a, b)) by search(subclass_of_set_is_set);
+theorem meet_is_set : forall a x. x in a --> isSet(meet(a)) by search(subclass_of_set_is_set, meet_lower_bound);
+theorem successor_as_join : forall a. isSet(a) --> join(a, {a}) = successor(a) by search;
+theorem successor_is_set : forall a. isSet(a) --> isSet(successor(a))
+  by search(successor_as_join, join_is_set, singleton_of_set_is_set, set_of_equal);
+theorem universal_class_is_proper : ~isSet(V) by search(not_in_itself, in_universal);
+theorem compl_of_set_is_proper : forall a. isSet(a) --> ~isSet(compl(a))
+  by search(universal_class_is_proper, join_is_set, join_compl, set_of_equal);
+theorem union_of_power : forall a. union(power(a)) = a by search(singleton_of_set_is_set);
+theorem set_if_power_is_set : forall a. isSet(power(a)) --> isSet(a) by search(union_of_power, union_is_set, set_of_equal);
+theorem set_if_union_is_set : forall a. isSet(union(a)) --> isSet(a)
+  by search(power_of_set_is_set, subclass_of_set_is_set, union_upper_bound, members_are_sets);
+theorem power_not_sub : forall a. isSet(a) --> ~(power(a) c= a) by search(not_in_itself);
+theorem regularity_upair : forall a b. (exists u. u in {a, b}) --> exists u in {a, b}. ~(exists x. x in u /\ x in {a, b})
+  by search(regularity);
+theorem not_in_each_other : forall a b. ~(a in b /\ b in a) by search(regularity_upair);
+theorem in_successor : forall a. isSet(a) --> a in successor(a) by search;
+theorem successor_injective : forall a b. isSet(a) --> isSet(b) --> successor(a) = successor(b) --> a = b
+  by search(not_in_each_other);
+theorem successor_not_empty : forall a. isSet(a) --> ~(successor(a) = 0) by search;
+theorem singleton_injective : forall a b. isSet(a) --> {a} = {b} --> a = b by search;
+
+# Products.
+define product(a, b) := {p | exists x in a. exists y in b. p = <x, y>};
+
+theorem in_product : forall a b x y. isSet(x) --> isSet(y) --> (<x, y> in product(a, b) <--> x in a /\ y in b)
+  by search(pair_injective, pair_of_sets_is_set, members_are_sets);
+theorem product_monotone : forall a b c d. a c= c --> b c= d --> product(a, b) c= product(c, d) by search;
+theorem product_join : forall a b c. product(a, join(b, c)) = join(product(a, b), product(a, c)) by search;
+theorem product_empty : forall a. product(a, 0) = 0 by search;
+theorem empty_product : forall a. product(0, a) = 0 by search;
+
+# A product of sets is a set: it lies in the double power of the join.
+theorem upair_sub : forall c x y. x in c --> y in c --> {x, y} c= c by search;
+theorem in_power : forall c x. isSet(x) --> x c= c --> x in power(c) by search;
+theorem upair_in_power : forall c x y. x in c --> y in c --> {x, y} in power(c)
+  by search(upair_sub, in_power, pairing, members_are_sets);
+theorem upairs_in_double_power : forall c x y. x in c --> y in c --> {{x}, {x, y}} c= power(c)
+  by search(upair_sub, upair_in_power);
+# The same formula: <x, y> abbreviates this unordered pair.
+theorem pair_sub_power : forall c x y. x in c --> y in c --> <x, y> c= power(c) by upairs_in_double_power;
+theorem pair_in_double_power : forall c x y. x in c --> y in c --> <x, y> in power(power(c))
+  by search(pair_sub_power, in_power, pair_of_sets_is_set, members_are_sets);
+theorem in_if_equal : forall a b c. a = b --> b in c --> a in c by search;
+theorem product_only_if : forall a b p. p in product(a, b) --> exists x in a. exists y in b. p = <x, y> by search;
+theorem in_join_left : forall a b x. x in a --> x in join(a, b) by search(members_are_sets);
+theorem in_join_right : forall a b x. x in b --> x in join(a, b) by search(members_are_sets);
+theorem product_member_in_double_power : forall a b p. p in product(a, b) --> p in power(power(join(a, b)))
+  by search(product_only_if, in_if_equal, pair_in_double_power, in_join_left, in_join_right);
+theorem product_sub : forall a b. product(a, b) c= power(power(join(a, b))) by search(product_member_in_double_power);
+theorem product_is_set : forall a b. isSet(a) --> isSet(b) --> isSet(product(a, b))
+  by search(product_sub, join_is_set, power_of_set_is_set, subclass_of_set_is_set);
+
+# Relations; a relation is a class of pairs of sets.
+predicate isRelation(r) := forall p. p in r --> exists x : set. exists y : set. p = <x, y>;
+
+# The terms x and y are sets and r relates x to y; a pair with a proper class in it says nothing about the class.
+predicate Related(r, x, y) := isSet(x) /\ isSet(y) /\ <x, y> in r;
+define domain(r) := {x | exists y : set. <x, y> in r};
+define range(r) := {y | exists x : set. <x, y> in r};
+define converse(r) := {p | exists x : set. exists y : set. p = <y, x> /\ <x, y> in r};
+# First r, then s.
+define composite(r, s) := {p | exists x y z. p = <x, z> /\ Related(r, x, y) /\ Related(s, y, z)};
+define identity(a) := {p | exists x in a. p = <x, x>};
+define restriction(r, a) := {p | p in r /\ exists x in a. exists y : set. p = <x, y>};
+
+theorem relation_member : forall r p. isRelation(r) --> p in r --> exists x : set. exists y : set. p = <x, y>
+  by search(; unfolding isRelation, Related);
+theorem relation_sub_member :
+  forall r s p. isRelation(r) --> (forall x y. Related(r, x, y) --> Related(s, x, y)) --> p in r --> p in s
+  by search(relation_member, in_if_equal, eq_symmetric; unfolding isRelation, Related);
+theorem relation_sub : forall r s. isRelation(r) --> (forall x y. Related(r, x, y) --> Related(s, x, y)) --> r c= s
+  by search(relation_sub_member);
+theorem relation_extensionality :
+  forall r s. isRelation(r) --> isRelation(s) --> (forall x y. Related(r, x, y) <--> Related(s, x, y)) --> r = s
+  by search(relation_sub, sub_antisymmetric);
+theorem in_converse : forall r x y. isSet(x) --> isSet(y) --> (<x, y> in converse(r) <--> <y, x> in r)
+  by search(pair_injective, pair_of_sets_is_set; unfolding isRelation, Related);
+theorem converse_is_relation : forall r. isRelation(converse(r)) by search(; unfolding isRelation, Related);
+theorem in_converse_converse : forall r x y. isSet(x) --> isSet(y) --> (<x, y> in converse(converse(r)) <--> <x, y> in r)
+  by search(in_converse);
+theorem converse_converse : forall r. isRelation(r) --> converse(converse(r)) = r
+  by search(relation_extensionality, converse_is_relation, in_converse_converse; unfolding isRelation, Related);
+theorem in_composite_if : forall r s x y z. Related(r, x, y) --> Related(s, y, z) --> Related(composite(r, s), x, z)
+  by search(pair_of_sets_is_set; unfolding isRelation, Related);
+theorem in_composite_only_if : forall r s x z. Related(composite(r, s), x, z) --> exists y. Related(r, x, y) /\ Related(s, y, z)
+  by search(pair_injective; unfolding isRelation, Related);
+theorem composite_is_relation : forall r s. isRelation(composite(r, s)) by search(; unfolding isRelation, Related);
+theorem in_identity : forall a x y. isSet(x) --> isSet(y) --> (<x, y> in identity(a) <--> x in a /\ x = y)
+  by search(pair_injective, pair_of_sets_is_set; unfolding isRelation, Related);
+theorem identity_is_relation : forall a. isRelation(identity(a)) by search(; unfolding isRelation, Related);
+theorem in_restriction : forall r a x y. isSet(x) --> isSet(y) --> (<x, y> in restriction(r, a) <--> x in a /\ <x, y> in r)
+  by search(pair_injective, members_are_sets; unfolding isRelation, Related);
+theorem product_is_relation : forall a b. isRelation(product(a, b)) by search(members_are_sets; unfolding isRelation, Related);
+theorem domain_of_converse : forall r. domain(converse(r)) = range(r) by search(in_converse; unfolding isRelation, Related);
+theorem range_of_converse : forall r. range(converse(r)) = domain(r) by search(in_converse; unfolding isRelation, Related);
+theorem converse_join : forall r s. converse(join(r, s)) = join(converse(r), converse(s))
+  by search(; unfolding isRelation, Related);
+theorem domain_join : forall r s. domain(join(r, s)) = join(domain(r), domain(s)) by search(; unfolding isRelation, Related);
+theorem range_join : forall r s. range(join(r, s)) = join(range(r), range(s)) by search(; unfolding isRelation, Related);
+theorem domain_identity : forall a. domain(identity(a)) = a
+  by search(in_identity, members_are_sets; unfolding isRelation, Related);
+theorem relation_sub_product : forall r. isRelation(r) --> r c= product(domain(r), range(r))
+  by search(members_are_sets; unfolding isRelation, Related);
+
+# Functions: single-valued classes.
+theorem identity_single_valued : forall a. isSingleValued(identity(a))
+  by search(in_identity; unfolding isSingleValued, isOneToOne, Related);
+theorem identity_one_to_one : forall a. isOneToOne(identity(a))
+  by search(in_identity; unfolding isSingleValued, isOneToOne, Related);
+theorem converse_single_valued : forall f. isOneToOne(f) --> isSingleValued(converse(f))
+  by search(in_converse; unfolding isSingleValued, isOneToOne, Related);
+theorem converse_one_to_one : forall f. isSingleValued(f) --> isOneToOne(converse(f))
+  by search(in_converse; unfolding isSingleValued, isOneToOne, Related);
+theorem sub_single_valued : forall f g. g c= f --> isSingleValued(f) --> isSingleValued(g)
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem sub_one_to_one : forall f g. g c= f --> isOneToOne(f) --> isOneToOne(g)
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem single_value : forall f x y z. isSingleValued(f) --> Related(f, x, y) --> Related(f, x, z) --> y = z
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem one_argument : forall f x y z. isOneToOne(f) --> Related(f, x, z) --> Related(f, y, z) --> x = y
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem related_left_equal : forall r x y z. x = y --> Related(r, x, z) --> Related(r, y, z)
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem related_right_equal : forall r x y z. x = y --> Related(r, z, x) --> Related(r, z, y)
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+
+# If f relates x to y and nothing else, then a step of the composite from x passes through y.
+theorem composite_after_value :
+  forall f g x y z. isSingleValued(f) --> Related(f, x, y) --> Related(composite(f, g), x, z) --> Related(g, y, z)
+  by search(single_value, in_composite_only_if, related_left_equal);
+theorem composite_before_argument :
+  forall f g x y z. isOneToOne(g) --> Related(g, y, z) --> Related(composite(f, g), x, z) --> Related(f, x, y)
+  by search(one_argument, in_composite_only_if, related_right_equal);
+theorem single_valued_if : forall f. (forall x y z. Related(f, x, y) --> Related(f, x, z) --> y = z) --> isSingleValued(f)
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem composite_single_valued : forall f g. isSingleValued(f) --> isSingleValued(g) --> isSingleValued(composite(f, g))
+  by search(single_valued_if, single_value, in_composite_only_if, composite_after_value);
+theorem one_to_one_if : forall f. (forall x y z. Related(f, x, z) --> Related(f, y, z) --> x = y) --> isOneToOne(f)
+  by search(; unfolding isSingleValued, isOneToOne, Related);
+theorem composite_one_to_one : forall f g. isOneToOne(f) --> isOneToOne(g) --> isOneToOne(composite(f, g))
+  by search(one_to_one_if, one_argument, in_composite_only_if, composite_before_argument);
+theorem image_is_set : forall f a. isSingleValued(f) --> isSet(a) --> isSet(f[a]) by search(replacement);
+theorem image_monotone : forall f a b. a c= b --> f[a] c= f[b] by search;
+theorem image_join : forall f a b. f[join(a, b)] = join(f[a], f[b]) by search;
+theorem image_union : forall f a. f[union(a)] = {y | exists x in a. y in f[x]} by search(members_are_sets, union_upper_bound);
+theorem in_image_if : forall f a x y. isSet(y) --> x in a --> <x, y> in f --> y in f[a] by search(members_are_sets);
+theorem in_image_only_if : forall f a y. y in f[a] --> exists x in a. <x, y> in f by search;
+theorem image_composite_if : forall r s a z. z in s[r[a]] --> z in composite(r, s)[a]
+  by search(in_composite_if, in_image_if, in_image_only_if, members_are_sets; unfolding isRelation, Related);
+theorem image_composite_only_if : forall r s a z. z in composite(r, s)[a] --> z in s[r[a]]
+  by search(in_composite_only_if, in_image_if, in_image_only_if, members_are_sets; unfolding isRelation, Related);
+theorem image_composite : forall r s a. composite(r, s)[a] = s[r[a]]
+  by search(extensionality, image_composite_if, image_composite_only_if);
+theorem range_as_image : forall r. range(r) = r[domain(r)] by search(members_are_sets);
+theorem range_is_set : forall f. isSingleValued(f) --> isSet(domain(f)) --> isSet(range(f))
+  by search(range_as_image, image_is_set, set_of_equal, eq_symmetric);
+theorem function_is_set : forall f. isRelation(f) --> isSingleValued(f) --> isSet(domain(f)) --> isSet(f)
+  by search(relation_sub_product, product_is_set, range_is_set, subclass_of_set_is_set);

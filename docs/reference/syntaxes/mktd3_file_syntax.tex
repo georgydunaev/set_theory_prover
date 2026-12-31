@@ -19,7 +19,7 @@ After \code{theory} and \code{use} no declaration belongs to both, so the first 
 
 \section{The language of proof expressions}
 \begin{definition}[Two additions to the notation]
-A line \code{equal $v\;w$, \dots} in the first part says that a token $v$ counts as the token $w$. In the second part \code{split($a$, $s$, $b$, $f$)} takes, from the place $i$, as follows.
+A line \code{equal $v\;w$, \dots} in the first part says that a token $v$ counts as the token $w$; \code{\textbackslash xe2} is the byte with this hexadecimal number, so three of them write a sign such as $\in$. In the second part \code{split($a$, $s$, $b$, $f$)} takes, from the place $i$, as follows.
 Let $k\ge i$ be the least place such that $t_{i+1}\dots t_k$ has as many opening as closing brackets, contains no \code{;}, is taken by $a$ as if the text ended at $k$, and for which $s$, then $b$ and then $\code{\&}(f)$
 take tokens from $k$ on. The result is the place after $b$. Brackets are the opening \code{( [ \{ <| << [| let} and the closing \code{) ] \} |> >{}> |] end}, and $t_{i+1}\dots t_k$ closes none that it did not open.
 \end{definition}

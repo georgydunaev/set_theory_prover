@@ -6,15 +6,15 @@
 \sloppy
 \maketitle
 \begin{abstract}
-A \code{.nbgt} file writes the theory NBGT with its proofs: abbreviations, axioms, and theorems with every step of a Hilbert proof. The project has one,
-\sitelink{generated/NBGT.nbgt}{\code{NBGT.nbgt}}, generated from \code{program/nbgt/}. No program of the project reads the format back; the proofs are checked in the
-pedestal before the file is written. This article defines the texts, the formulas they stand for, and when a proof in such a file is correct, so that a checker can be written from it.
+There are two kinds of \code{.nbgt} files. The first writes the theory NBGT with its proofs: abbreviations, axioms, and theorems with every step of a Hilbert proof. The project has one,
+\sitelink{generated/NBGT.nbgt}{\code{NBGT.nbgt}}, generated from \code{program/nbgt/}. No program of the project reads it back; the proofs are checked in the
+pedestal before the file is written. The second kind holds theorems with proofs in natural deduction, written by hand: \code{program/nbgt/theorems.nbgt}. This article defines the texts, the formulas they stand for, and when a proof in such a file is correct, so that a checker can be written from it.
 \end{abstract}
 \grammarnotation
 
 \section{Grammar}
 \grammarfile{nbgt}
-The three sections hold the abbreviations, the axioms and the theorems, in this order.
+The three sections of a file of the first kind hold the abbreviations, the axioms and the theorems, in this order. A file of the second kind is a list of \code{derivation}s and uses the abbreviations and axioms of NBGT.
 
 \section{Terms and formulas}
 The abstract terms and formulas are those of \sitelink{syntaxes/nbgt_syntax.pdf}{\emph{Syntax of NBGT}}: terms $t::=x\mid g(t_1,\dots,t_n)$ for the function symbols $g$, and formulas
@@ -53,7 +53,7 @@ The texts on the left stand for what is on the right.
 earlier abbreviations and no variables besides the parameters.
 \end{definition}
 
-\section{Proofs}
+\section{Hilbert proofs}
 \begin{definition}[Steps]
 A \code{step} \code{$s$ = $r$;} proves the formula of the table, where $s_i$ is a name of an earlier step of the same proof and stands for its formula. If no line applies, the proof is not correct.
 \begin{center}
@@ -77,6 +77,46 @@ A \code{step} \code{$s$ = $r$;} proves the formula of the table, where $s_i$ is 
 \noindent A theorem \code{theorem $n$ : $\varphi$ proof \dots\ qed $s$; end;} is \emph{proved} if every step proves a formula, the names of its steps are distinct, and the step $s$ proves $\varphi$.
 \end{definition}
 Free variables may be generalised at once: a theorem has no hypotheses. The axioms are listed in \sitelink{rules/nbgt_rules.pdf}{\emph{Derivation Rules of NBGT}}.
+
+\section{Proofs in natural deduction}
+\begin{definition}[Reasons]
+A reason proves a formula from the formulas that names stand for: the hypotheses and lemmas of the proof, the earlier theorems, the axioms.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\code{$h$} & the formula of the name $h$ \\
+\code{$h$[$t_1$, \dots, $t_k$]} & $\varphi[t_1/x_1]\dots[t_k/x_k]$, if $h$ proves $\forall x_1\dots\forall x_k.\,\varphi$ \\
+\code{$h$ $k$} & $\psi$, if $h$ proves $\varphi\to\psi$ and $k$ proves $\varphi$; to the left: \code{h k l} is \code{(h k) l} \\
+\code{($h$, $k$)}; \ \code{fst($h$)}, \code{snd($h$)} & $\varphi\wedge\psi$ from its parts; \ $\varphi$ and $\psi$ from $\varphi\wedge\psi$ \\
+\code{left($h$)}, \ \code{right($h$)} & $\varphi\vee\psi$ from $\varphi$, and from $\psi$ \\
+\code{cases($h$, $l$. $a$, $r$. $b$)} & $\chi$, if $h$ proves $\varphi\vee\psi$, $a$ proves $\chi$ from $l:\varphi$, and $b$ proves $\chi$ from $r:\psi$ \\
+\code{fn($h$. $a$)} & $\varphi\to\psi$, if $a$ proves $\psi$ from $h:\varphi$ \\
+\code{witness($t$, $h$)} & $\exists x.\,\varphi$, if $h$ proves $\varphi[t/x]$ \\
+\code{absurd($h$)} & any formula, if $h$ proves $\bot$ \\
+\code{refl($t$)} & $t=t$ \\
+\code{subst($x$. $\varphi$, $e$, $h$)} & $\varphi[t/x]$, if $e$ proves $s=t$ and $h$ proves $\varphi[s/x]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{definition}
+
+\noindent \code{(h, k)}, \code{left}, \code{right}, \code{cases}, \code{fn}, \code{witness} and \code{absurd} stand only where the formula to prove is known: after \code{show}, after \code{by}, after \code{from}, and as a premise.
+\begin{definition}[Lines]
+A proof has a goal, at first the statement. A line changes it as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{6.2cm}L{10.4cm}@{}}
+\toprule
+\code{fix $x$;} & the goal $\forall y.\,\varphi$ becomes $\varphi[x/y]$; $x$ is free in no hypothesis and not in the goal \\
+\code{assume $h$ : $\varphi$;} & the goal $\varphi\to\psi$ becomes $\psi$, with $h:\varphi$ \\
+\code{have $h$ : $\varphi$ by $r$;} & the goal stays, with $h:\varphi$; instead of \code{by} a proof in lines may stand \\
+\code{obtain $x$ with $h$ : $\varphi$ from $r$;} & the goal stays, with $h:\varphi$, if $r$ proves $\exists x.\,\varphi$; $x$ is free in no other hypothesis and not in the goal \\
+\code{show $r$; qed} & ends the proof, if $r$ proves the goal \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{definition}
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

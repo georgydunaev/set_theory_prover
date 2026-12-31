@@ -31,7 +31,7 @@ sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
 poly -v                        # Poly/ML 5.7.1 Release ... (or later)
 git clone https://github.com/georgydunaev/set_theory_prover.git
 cd set_theory_prover
-./obelisk version              # prints the CLI and Poly/ML versions
+./obelisk --help                # lists the commands
 \end{lstlisting}
 All commands below run in the \texttt{set\_theory\_prover} directory.
 
@@ -82,6 +82,10 @@ but the declaration promised another.
 \texttt{Bot}, \texttt{Top}, \texttt{P -> Bot} & false, true, negation of $P$\\
 \texttt{forall (x:Class). P}, \texttt{exists (x:Class). P} & quantifiers (also \texttt{x:Set})\\
 \end{tabular}}
+
+The signs $\in$, $\subseteq$, $\land$, $\lor$, $\neg$, $\forall$, $\exists$, $\to$, $\leftrightarrow$, $\bot$, $\top$, $\cup$, $\cap$,
+$\emptyset$ and $\omega$ may be written instead of these words, for example by copying them from the website
+(\texttt{examples/tutorial/mktd3\_signs.mktd3}).
 
 \subsection*{Proofs (terms).}
 Read the table as ``to prove / to use a formula of this shape,
