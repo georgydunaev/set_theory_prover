@@ -85,19 +85,19 @@ Schema common_interval (x y : el V) : (Exists (a : Scalar) * (Exists (b : Scalar
               (minus_below em K complete V m vl ev p lin sz J S ts bd c (max (-a) (-c)) (fle_max_right K (-a) (-c))) (fle_max_right K b d) (snd j'))))))
     j) (interval_exists em K complete V m vl ev p lin sz J S ts bd y)) i) (interval_exists em K complete V m vl ev p lin sz J S ts bd x)) ;
 
-Schema sum_of_zeros (x y : el V) (k : Nat) (t : Scalar) (h : ((ev x) k) t = 0) (h' : ((ev y) k) t = 0) : ((ev (x +_V y)) k) t = 0 :=
+Schema values_sum_to_zero (x y : el V) (k : Nat) (t : Scalar) (h : ((ev x) k) t = 0) (h' : ((ev y) k) t = 0) : ((ev (x +_V y)) k) t = 0 :=
   (calc ((ev (x +_V y)) k) t = ((ev x) k) t + ((ev y) k) t by evaluated_sum K V m vl ev (evenWeight K) p lin sz x y k t = 0 + ((ev y) k) t by h at
     ((ev x) k) t = 0 + 0 by h' at ((ev y) k) t = 0 by algebra) ;
-Schema multiple_of_zero (x : el V) (k : Nat) (t c : Scalar) (h : ((ev x) k) t = 0) : ((ev (m c x)) k) t = 0 :=
+Schema zero_value_multiple (x : el V) (k : Nat) (t c : Scalar) (h : ((ev x) k) t = 0) : ((ev (m c x)) k) t = 0 :=
   (calc ((ev (m c x)) k) t = c * ((ev x) k) t by evaluated_multiple K V m vl ev (evenWeight K) p lin sz c x k t = c * 0 by h = 0 by algebra) ;
 Schema sum_of_growths (u u' v v' x y : Scalar) (h : x = u - u') (k : y = v - v') : u + v - (u' + v') = x + y :=
   (calc u + v - (u' + v') = u - u' + (v - v') by algebra = x + (v - v') by sym h at u - u' = x + y by sym k at v - v') ;
 
 Schema multiple_outside (x : el V) (a b c : Scalar) (h : IsZeroOutside K V m ev J S x a b) : IsZeroOutside K V m ev J S (m c x) a b :=
   (both (Forall (k : Nat) (t : Scalar) (l : t <= a) -> ((ev (m c x)) k) t = 0) (Forall (k : Nat) (t : Scalar) (l : b <= t) -> ((ev (m c x)) k) t = 0)
-    (fn (k : Nat) (t : Scalar) (l : t <= a) => multiple_of_zero em K complete V m vl ev p lin sz J S ts bd x k t c ((fst h) k t l))
-      (fn (k : Nat) (t : Scalar) (l : b <= t) => multiple_of_zero em K complete V m vl ev p lin sz J S ts bd x k t c ((snd h) k t l))) ;
-Schema multiple_of_difference (u u' c x : Scalar) (h : x = u - u') : u * c - u' * c = c * x :=
+    (fn (k : Nat) (t : Scalar) (l : t <= a) => zero_value_multiple em K complete V m vl ev p lin sz J S ts bd x k t c ((fst h) k t l))
+      (fn (k : Nat) (t : Scalar) (l : b <= t) => zero_value_multiple em K complete V m vl ev p lin sz J S ts bd x k t c ((snd h) k t l))) ;
+Schema multiple_of_growth_value (u u' c x : Scalar) (h : x = u - u') : u * c - u' * c = c * x :=
   (calc u * c - u' * c = c * (u - u') by algebra = c * x by sym h at u - u') ;
 Schema minus_of_growth (y u u' : Scalar) (h : y = u - u') (z : u = 0) : -y = u' := (calc -y = -(u - u') by h = -(0 - u') by z at u = u' by algebra) ;
 Schema element_continuous (x : el V) (k : Nat) (a b : Scalar) : CurveContinuous K Line ((ev x) k) a b :=
@@ -124,8 +124,8 @@ Section (g : (Pi (t : rel (ring K)) -> rel (ring K))) (L : SizeOn K V m) (gv : I
 Schema sum_outside (x y : el V) (a b : Scalar) (h : IsZeroOutside K V m ev J S x a b) (h' : IsZeroOutside K V m ev J S y a b) : IsZeroOutside K V m ev J S
   (x +_V y) a b :=
   (both (Forall (k : Nat) (t : Scalar) (l : t <= a) -> ((ev (x +_V y)) k) t = 0) (Forall (k : Nat) (t : Scalar) (l : b <= t) -> ((ev (x +_V y)) k) t = 0)
-    (fn (k : Nat) (t : Scalar) (l : t <= a) => sum_of_zeros em K complete V m vl ev p lin sz J S ts bd x y k t ((fst h) k t l) ((fst h') k t l))
-      (fn (k : Nat) (t : Scalar) (l : b <= t) => sum_of_zeros em K complete V m vl ev p lin sz J S ts bd x y k t ((snd h) k t l) ((snd h') k t l))) ;
+    (fn (k : Nat) (t : Scalar) (l : t <= a) => values_sum_to_zero em K complete V m vl ev p lin sz J S ts bd x y k t ((fst h) k t l) ((fst h') k t l))
+      (fn (k : Nat) (t : Scalar) (l : b <= t) => values_sum_to_zero em K complete V m vl ev p lin sz J S ts bd x y k t ((snd h) k t l) ((snd h') k t l))) ;
 Schema given_sum (x y : el V) : L (x +_V y) = L x + L y :=
   (exists_elim (a. i. exists_elim (b. j. exists_elim (P. u. exists_elim (Q. v.
       eq_trans Scalar (L (x +_V y)) (P b + Q b - (P a + Q a)) (L x + L y)
@@ -156,7 +156,7 @@ Schema given_multiple (c : Scalar) (x : el V) : L (m c x) = c * L x :=
               (multiple_primitive em K a b c (fn (t : Scalar) => g t * ((ev x) zero) t) P (fst u)) (refl (P b * c - P a * c))))
           (fn (r : Scalar) (ar : a <= r) (rb : r <= b) => (calc g r * ((ev (m c x)) zero) r = g r * (c * ((ev x) zero) r) by evaluated_multiple K V m vl ev
             (evenWeight K) p lin sz c x zero r = g r * ((ev x) zero) r * c by algebra)))
-        (multiple_of_difference em K complete V m vl ev p lin sz J S ts bd (P b) (P a) c (L x) (snd u)))
+        (multiple_of_growth_value em K complete V m vl ev p lin sz J S ts bd (P b) (P a) c (L x) (snd u)))
       (gv x a b (fst j) (snd j))) i) (interval_exists em K complete V m vl ev p lin sz J S ts bd x)) ;
 Schema given_linear : IsLinearFunctional K V (c. x. m c x) L :=
   (both (Forall (x y : el V) -> L (x +_V y) = L x + L y) (Forall (c : Scalar) (x : el V) -> L (m c x) = c * L x)

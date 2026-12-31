@@ -26,7 +26,7 @@ Schema four_term_sum (a b c d A B C D : Scalar) (h1 : |a| <= A) (h2 : |b| <= B) 
   (fle_trans K (|a + b + (c + d)|) (|a + b| + |c + d|) (A + B + (C + D)) (fabs_triangle K (a + b) (c + d)) (fle_add_both K (|a + b|) (A + B) (|c + d|) (C + D)
     (fle_trans K (|a + b|) (|a| + |b|) (A + B) (fabs_triangle K a b) (fle_add_both K (|a|) A (|b|) B h1 h2))
       (fle_trans K (|c + d|) (|c| + |d|) (C + D) (fabs_triangle K c d) (fle_add_both K (|c|) C (|d|) D h3 h4)))) ;
-Schema product_step (Fp Fq Gp Gq u v Fr Gr h t e : Scalar) (h0 : 0 <= h) (t1 : t <= 1) (s : |Fq - Fp - h * u| <= h * t) (s' : |Gq - Gp - h * v| <= h * t)
+Schema product_slope_step (Fp Fq Gp Gq u v Fr Gr h t e : Scalar) (h0 : 0 <= h) (t1 : t <= 1) (s : |Fq - Fp - h * u| <= h * t) (s' : |Gq - Gp - h * v| <= h * t)
   (n : |Fp - Fr| <= t) (n' : |Gq - Gr| <= t)
     (l : (|Gr| + 1 + |u| + (|Fr| + 1 + |v|)) * t <= e) : |Fq * Gq - Fp * Gp - h * (u * Gr + Fr * v)| <= h * e :=
   (calc |Fq * Gq - Fp * Gp - h * (u * Gr + Fr * v)| = |Gq * (Fq - Fp - h * u) + h * (u * (Gq - Gr)) +
@@ -65,7 +65,7 @@ Schema product_slope_near (F G : Path K Line) (a b r u v t e d : Scalar) (t1 : t
   (s1 : SlopeNear K Line F a b u t r d) (s2 : SlopeNear K Line G a b v t r d) (s3 : CurveNear K Line F a b r t d) (s4 : CurveNear K Line G a b r t d)
     : SlopeNear K Line (fn (t : Scalar) => F t * G t) a b (u * G r + F r * v) e r d :=
   (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) =>
-    product_step K (F p) (F q) (G p) (G q) u v (F r) (G r) (q - p) t e (fsub_nonneg K p q pq) t1 (s1 p q ap pq qb i j) (s2 p q ap pq qb i j)
+    product_slope_step K (F p) (F q) (G p) (G q) u v (F r) (G r) (q - p) t e (fsub_nonneg K p q pq) t1 (s1 p q ap pq qb i j) (s2 p q ap pq qb i j)
       (s3 p ap (fle_trans K p q b pq qb) i) (s4 q (fle_trans K a p q ap pq) qb j) l) ;
 
 Section (u F v G : (Pi (t : Scalar) -> Scalar)) (a b : Scalar) (h : IsCurvePrimitive K Line u F a b) (k : IsCurvePrimitive K Line v G a b)
