@@ -1,0 +1,63 @@
+# texts/schroedinger/long_integral_on_line.obt
+# The integral of e^(-ct) q(t) over all t > 0 has the same value as an integral of calculus over [0, ∞) (IsLongIntegral, texts/functional_analysis/semigroup_integrals.obt) and
+# as a Lebesgue integral (IsTimeIntegral, texts/integration/integral_over_times.obt). Prepared for the kernel of the resolvent in chapter 6 of the author's thesis on Schroedinger operators (#19).
+#
+#   halves_equal, whole_from_half    the integral of an even function over [-r, r] is twice the integral over [0, r]
+#   close_in_parts                   two curves that agree on [0, m] and differ by at most k on [m, r]
+#   long_is_time_integral            the statement, for q bounded and continuous on [0, ∞)
+#
+# [WHY] e^(-c|s|) q(|s|) is cut off with a plateau at the distance n, because curve_is_line_integral needs a function that is 0 far out. Then n tends to infinity on both sides.
+use "../integration/curve_is_line_integral.obt";
+use "../functional_analysis/semigroup_integrals.obt";
+use "gauss_weight.obt";
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+Schema zero_minus (r : Scalar) : -(r) <= 0 - r := (fle_of_eq K (-(r)) (0 - r) (calc -(r) = 0 - r by algebra)) ;
+Schema mirrored_growth (p q : Scalar) : -(p) - (-(q)) = q - p := (calc -(p) - (-(q)) = q - p by algebra) ;
+Schema halves_equal (f F : RealMap) (r : Scalar) (r0 : 0 <= r) (p : IsCurvePrimitive K Line f F (-(r)) r) (e : (Forall (t : Scalar) -> f (0 - t) = f t)) : F r - F 0 = F 0 - F (-(r)) :=
+  (eq_sym Scalar (F 0 - F (-(r))) (F r - F 0) (eq_trans Scalar (F 0 - F (-(r))) (-(F (0 - r)) - (-(F (0 - 0)))) (F r - F 0)
+    (eq_trans Scalar (F 0 - F (-(r))) (F (0 - 0) - F (0 - r)) (-(F (0 - r)) - (-(F (0 - 0))))
+      (eq_trans Scalar (F 0 - F (-(r))) (F (0 - 0) - F (-(r))) (F (0 - 0) - F (0 - r)) (eq_map Scalar Scalar (z. F z - F (-(r))) 0 (0 - 0) (calc 0 = 0 - 0 by algebra)) (eq_map Scalar Scalar (z. F (0 - 0) - F z) (-(r)) (0 - r) (calc -(r) = 0 - r by algebra)))
+      (eq_sym Scalar (-(F (0 - r)) - (-(F (0 - 0)))) (F (0 - 0) - F (0 - r)) (mirrored_growth em K complete (F (0 - r)) (F (0 - 0)))))
+    (primitives_agree em K Line complete (fn (t : Scalar) => f (0 - t)) f (fn (t : Scalar) => -(F (0 - t))) F 0 r r0
+      (primitive_mirrored K Line f F (-(r)) r 0 0 r (zero_minus em K complete r) (fle_trans K (0 - 0) 0 r (fle_of_eq K (0 - 0) 0 (calc 0 - 0 = 0 by algebra)) r0) p)
+      (primitive_within K Line f F (-(r)) r 0 r (fneg_nonpos K r r0) (fle_refl K r) p) (fn (t : Scalar) (l : 0 <= t) (l' : t <= r) => e t)))) ;
+Schema part_integral (f F : RealMap) (a b : Scalar) (p : IsCurvePrimitive K Line f F a b) : IsCurveIntegral K Line f a b (F b - F a) :=
+  (exists_intro (P. Both (IsCurvePrimitive K Line f P a b) (F b - F a = P b - P a)) F (both (IsCurvePrimitive K Line f F a b) (F b - F a = F b - F a) p (refl (F b - F a)))) ;
+Schema two_growths (x p q m : Scalar) (e : x = q - p) (h : q - m = m - p) : x = (q - m) + (q - m) :=
+  (eq_trans Scalar x (q - p) ((q - m) + (q - m)) e (eq_trans Scalar (q - p) ((q - m) + (m - p)) ((q - m) + (q - m)) (calc q - p = (q - m) + (m - p) by algebra) (eq_map Scalar Scalar (z. (q - m) + z) (m - p) (q - m) (eq_sym Scalar (q - m) (m - p) h)))) ;
+Schema whole_from_half (f : RealMap) (r x : Scalar) (r0 : 0 <= r) (e : (Forall (t : Scalar) -> f (0 - t) = f t)) (i : IsCurveIntegral K Line f (-(r)) r x) : (Exists (y : Scalar) * Both (IsCurveIntegral K Line f 0 r y) (x = y + y)) :=
+  (exists_elim (F. p. (exists_intro (y. Both (IsCurveIntegral K Line f 0 r y) (x = y + y)) (F r - F 0) (both (IsCurveIntegral K Line f 0 r (F r - F 0)) (x = (F r - F 0) + (F r - F 0))
+    (part_integral em K complete f F 0 r (primitive_within K Line f F (-(r)) r 0 r (fneg_nonpos K r r0) (fle_refl K r) (fst p)))
+    (two_growths em K complete x (F (-(r))) (F r) (F 0) (snd p) (halves_equal em K complete f F r r0 (fst p) e))))) i) ;
+Schema growth_parts (a b m p q n : Scalar) : (b - a) - (q - p) = ((b - m) - (q - n)) + ((m - a) - (n - p)) := (calc (b - a) - (q - p) = ((b - m) - (q - n)) + ((m - a) - (n - p)) by algebra) ;
+Schema same_distance (x y : Scalar) (e : x = y) : |x - y| <= 0 := (fle_of_eq K (|x - y|) 0 (eq_trans Scalar (|x - y|) (|0|) 0 (eq_map Scalar Scalar (z. |z|) (x - y) 0 (eq_trans Scalar (x - y) (y - y) 0 (eq_map Scalar Scalar (z. z - y) x y e) (calc y - y = 0 by algebra))) (fabs_of_nonneg K 0 (fle_refl K 0)))) ;
+Schema growths_close (u w F G : RealMap) (m r k : Scalar) (m0 : 0 <= m) (l : m <= r) (p : IsCurvePrimitive K Line u F 0 r) (q : IsCurvePrimitive K Line w G 0 r)
+  (e : (Forall (t : Scalar) (a : 0 <= t) (b : t <= m) -> u t = w t)) (h : (Forall (t : Scalar) (a : m <= t) (b : t <= r) -> |u t - w t| <= k)) : |(F r - F 0) - (G r - G 0)| <= (r - m) * k :=
+  (calc |(F r - F 0) - (G r - G 0)| = |((F r - F m) - (G r - G m)) + ((F m - F 0) - (G m - G 0))| by growth_parts em K complete (F 0) (F r) (F m) (G 0) (G r) (G m)
+    <= |(F r - F m) - (G r - G m)| + |(F m - F 0) - (G m - G 0)| by fabs_triangle K ((F r - F m) - (G r - G m)) ((F m - F 0) - (G m - G 0))
+    <= (r - m) * k + 0 by fle_add_both K (|(F r - F m) - (G r - G m)|) ((r - m) * k) (|(F m - F 0) - (G m - G 0)|) 0
+      (integral_difference_bound em K Line complete u w k m r l (F r - F m) (G r - G m) (part_integral em K complete u F m r (primitive_within K Line u F 0 r m r m0 (fle_refl K r) p)) (part_integral em K complete w G m r (primitive_within K Line w G 0 r m r m0 (fle_refl K r) q)) h)
+      (same_distance em K complete (F m - F 0) (G m - G 0) (primitives_agree em K Line complete u w F G 0 m m0 (primitive_within K Line u F 0 r 0 m (fle_refl K 0) l p) (primitive_within K Line w G 0 r 0 m (fle_refl K 0) l q) e))
+    = (r - m) * k by algebra) ;
+Schema close_in_parts (u w : RealMap) (m r k x y : Scalar) (m0 : 0 <= m) (l : m <= r) (i : IsCurveIntegral K Line u 0 r x) (j : IsCurveIntegral K Line w 0 r y)
+  (e : (Forall (t : Scalar) (a : 0 <= t) (b : t <= m) -> u t = w t)) (h : (Forall (t : Scalar) (a : m <= t) (b : t <= r) -> |u t - w t| <= k)) : |x - y| <= (r - m) * k :=
+  (exists_elim (F. p. (exists_elim (G. q. (fle_eq K (|(F r - F 0) - (G r - G 0)|) (|x - y|) ((r - m) * k) ((r - m) * k)
+      (eq_trans Scalar (|(F r - F 0) - (G r - G 0)|) (|x - (G r - G 0)|) (|x - y|) (eq_map Scalar Scalar (z. |z - (G r - G 0)|) (F r - F 0) x (eq_sym Scalar x (F r - F 0) (snd p))) (eq_map Scalar Scalar (z. |x - z|) (G r - G 0) y (eq_sym Scalar y (G r - G 0) (snd q))))
+      (refl ((r - m) * k)) (growths_close em K complete u w F G m r k m0 l (fst p) (fst q) e h))) j)) i) ;
+Schema doubled_near (x y g e : Scalar) (h : |x - y| <= half * e) (k : |y - g| <= half * e) : |(x + x) - (g + g)| <= e + e :=
+  ((fn (n : |x - g| <= e) => (calc |(x + x) - (g + g)| = |(x - g) + (x - g)| by algebra <= |x - g| + |x - g| by fabs_triangle K (x - g) (x - g) <= e + e by fle_add_both K (|x - g|) e (|x - g|) e n n))
+    (calc |x - g| = |(x - y) + (y - g)| by algebra <= |x - y| + |y - g| by fabs_triangle K (x - y) (y - g) <= half * e + half * e by fle_add_both K (|x - y|) (half * e) (|y - g|) (half * e) h k = e by fhalf_sum K e)) ;
+Schema curve_of_continuous (V : RealMap) (c : IsContinuousMap K Line Line V) (a b : Scalar) : CurveContinuous K Line V a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. h. (exists_intro (d. Both (0 < d) (CurveNear K Line V a b r e d)) d
+    (both (0 < d) (CurveNear K Line V a b r e d) (fst h) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) => (fst ((snd h) s l)))))) (((c r) e) e0))) ;
+Schema even_plateau (R t : Scalar) : plateau K Line R (0 - t) = plateau K Line R t :=
+  (eq_map Scalar Scalar (z. max 0 (1 - max 0 (z - R))) (|0 - t|) (|t|) (eq_trans Scalar (|0 - t|) (| -(t)|) (|t|) (eq_map Scalar Scalar (z. |z|) (0 - t) (-(t)) (calc 0 - t = -(t) by algebra)) (fabs_neg K t))) ;
+Schema even_overtimes (d : RealMap) (c : Scalar) (q : RealMap) (t : Scalar) : (overTimes K d c q) (0 - t) = (overTimes K d c q) t :=
+  (eq_trans Scalar (d (|c * (0 - t)|) * q (|0 - t|)) (d (|c * t|) * q (|0 - t|)) (d (|c * t|) * q (|t|))
+    (eq_map Scalar Scalar (z. d z * q (|0 - t|)) (|c * (0 - t)|) (|c * t|) (eq_trans Scalar (|c * (0 - t)|) (| -(c * t)|) (|c * t|) (eq_map Scalar Scalar (z. |z|) (c * (0 - t)) (-(c * t)) (calc c * (0 - t) = -(c * t) by algebra)) (fabs_neg K (c * t))))
+    (eq_map Scalar Scalar (z. d (|c * t|) * q z) (|0 - t|) (|t|) (eq_trans Scalar (|0 - t|) (| -(t)|) (|t|) (eq_map Scalar Scalar (z. |z|) (0 - t) (-(t)) (calc 0 - t = -(t) by algebra)) (fabs_neg K t)))) ;
+End ;

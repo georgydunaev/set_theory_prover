@@ -53,7 +53,7 @@ Schema side_sum_step (U A S T n b : Scalar) : U * ((A * S + A * S) + eight ((A *
       (eq_trans Scalar (eight ((A * A) * T) + eight ((A * b) * (A * b))) (eight ((A * A) * T + (A * b) * (A * b))) (eight ((A * A) * (T + b * b))) (eights_joined K ((A * A) * T) ((A * b) * (A * b))) (eq_map Scalar Scalar (z. eight z) ((A * A) * T + (A * b) * (A * b)) ((A * A) * (T + b * b)) (square_joined K A T b))))) ;
 Schema zero_sides_sum (U A : Scalar) : 0 = U * ((A * 0 + A * 0) + eight ((A * A) * 0)) := (calc 0 = U * ((A * 0 + A * 0) + (((A * A) * 0 + (A * A) * 0 + ((A * A) * 0 + (A * A) * 0)) + ((A * A) * 0 + (A * A) * 0 + ((A * A) * 0 + (A * A) * 0)))) by algebra) ;
 Schema not_below_itself (x : Scalar) (l : x < x) : False := ((snd l) (refl x)) ;
-Schema eight_below (y z : Scalar) (l : y <= z) : eight y <= eight z := (fle_add_both K (four y) (four z) (four y) (four z) (four_below K y z l) (four_below K y z l)) ;
+Schema eight_below (y z : Scalar) (l : y <= z) : eight y <= eight z := (fle_add_both K (four y) (four z) (four y) (four z) (four_times_below K y z l) (four_times_below K y z l)) ;
 Schema eight_multiple (w q : Scalar) : eight (w * q) = eight w * q := (calc ((w * q + w * q + (w * q + w * q)) + (w * q + w * q + (w * q + w * q))) = ((w + w + (w + w)) + (w + w + (w + w))) * q by algebra) ;
 Schema four_across (w q : Scalar) : w * four q = four w * q := (calc w * four q = four w * q by algebra) ;
 Schema eight_out (w q : Scalar) : eight (w * four q) = eight (four w) * q := (eq_trans Scalar (eight (w * four q)) (eight (four w * q)) (eight (four w) * q) (eq_map Scalar Scalar (z. eight z) (w * four q) (four w * q) (four_across K w q)) (eight_multiple K (four w) q)) ;
