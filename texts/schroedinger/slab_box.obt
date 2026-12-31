@@ -61,10 +61,10 @@ End ;
 Section ;
 # i < n, as n = 1 + i + k
 # Example: 2 is earlier than 5. Counterexample: 5 is not earlier than 5.
-abbrevFm IsEarlier (i n : Nat) := (Exists (k : Nat) * Id Nat n (succ (nadd i k))) ;
-Schema below_or_last (i n : Nat) (h : IsEarlier i (succ n)) : Or (Id Nat n i) (IsEarlier i n) :=
-  (exists_elim (k. e. ((nat_rec (k. (Forall (e : Id Nat (succ n) (succ (nadd i k))) -> Or (Id Nat n i) (IsEarlier i n))) (fn (e : Id Nat (succ n) (succ (nadd i 0))) => (or_left (Id Nat n i) (IsEarlier i n) (succ_injective n i e)))
-    (k. o. (fn (e : Id Nat (succ n) (succ (nadd i (succ k)))) => (or_right (Id Nat n i) (IsEarlier i n) (exists_intro (k. Id Nat n (succ (nadd i k))) k (succ_injective n (succ (nadd i k)) e))))) k) e)) h) ;
+abbrevFm IsNumberBefore (i n : Nat) := (Exists (k : Nat) * Id Nat n (succ (nadd i k))) ;
+Schema below_or_last (i n : Nat) (h : IsNumberBefore i (succ n)) : Or (Id Nat n i) (IsNumberBefore i n) :=
+  (exists_elim (k. e. ((nat_rec (k. (Forall (e : Id Nat (succ n) (succ (nadd i k))) -> Or (Id Nat n i) (IsNumberBefore i n))) (fn (e : Id Nat (succ n) (succ (nadd i 0))) => (or_left (Id Nat n i) (IsNumberBefore i n) (succ_injective n i e)))
+    (k. o. (fn (e : Id Nat (succ n) (succ (nadd i (succ k)))) => (or_right (Id Nat n i) (IsNumberBefore i n) (exists_intro (k. Id Nat n (succ (nadd i k))) k (succ_injective n (succ (nadd i k)) e))))) k) e)) h) ;
 End ;
 
 Section (K : OrderedField) (em : ExcludedMiddle) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (S : Fun K E E) (sS : (Forall (x y : (el (vecs E))) -> (Id (rel (ring K)) (g (S x) y) (g x (S y))))) (z9 : (Id (el (vecs E)) (S (gzero (vecs E))) (gzero (vecs E))))
@@ -73,7 +73,7 @@ open normed_signs K ;
 let sq x := (|x|_E * |x|_E) ;
 let gapAt x := ((S x) -_E l \Scaling_E x) ;
 let K1 := (kb + (L * ka + L * ka)) ;
-Section (cuts : HasCuts K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0) (a : Scalar) (a0 : 0 < a) ;
+Section (cuts : HasCuts K E (x. y. g x y) S Supp ka kb) (a : Scalar) (a0 : 0 < a) ;
 let W0 := (inv a + inv a + inv a) ;
 # the support of v is bounded in the direction of the coordinate j, or it lies there in a slab of the width c
 abbrevFm IsLimited (j : Nat) (v : Vec E) := (Exists (lo : Scalar) * (Exists (hi : Scalar) * (Supp j lo hi v))) ;
@@ -87,19 +87,19 @@ Schema limit_kept (j : Nat) (v w : Vec E) (q : Scalar) (b : IsGoodPart K E (x. y
   (exists_elim (lo. o1. (exists_elim (hi. s1. (exists_intro (lo. (Exists (hi : Scalar) * (Supp j lo hi w))) lo (exists_intro (hi. (Supp j lo hi w)) hi ((snd b) j lo hi s1)))) o1)) s) ;
 # w is a good part of v whose support lies in slabs of the width W0 for the coordinates below r
 # Example: r = 0 and w = v. Counterexample: w = 0.
-abbrevFm IsBoxedPart (r : Nat) (v : Vec E) (q : Scalar) (w : Vec E) := (Both (IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v q w) (Forall (j : Nat) (b : IsEarlier j r) -> LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j w)) ;
-Schema last_slab_added (r : Nat) (v w u : Vec E) (q q' : Scalar) (b : IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v q w) (lo hi : Scalar) (s : Both (Supp r lo hi u) (hi <= lo + W0)) (c : IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 w q' u) (j : Nat) (f : IsEarlier j (succ r)) : LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u :=
-  (or_elim (Id Nat r j) (IsEarlier j r) (LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u) (e. (transport Nat (j. LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u) r j e (exists_intro (lo. (Exists (hi : Scalar) * (Both (Supp r lo hi u) (hi <= lo + W0)))) lo (exists_intro (hi. (Both (Supp r lo hi u) (hi <= lo + W0))) hi s))))
+abbrevFm IsBoxedPart (r : Nat) (v : Vec E) (q : Scalar) (w : Vec E) := (Both (IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v q w) (Forall (j : Nat) (b : IsNumberBefore j r) -> LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j w)) ;
+Schema last_slab_added (r : Nat) (v w u : Vec E) (q q' : Scalar) (b : IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v q w) (lo hi : Scalar) (s : Both (Supp r lo hi u) (hi <= lo + W0)) (c : IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 w q' u) (j : Nat) (f : IsNumberBefore j (succ r)) : LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u :=
+  (or_elim (Id Nat r j) (IsNumberBefore j r) (LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u) (e. (transport Nat (j. LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u) r j e (exists_intro (lo. (Exists (hi : Scalar) * (Both (Supp r lo hi u) (hi <= lo + W0)))) lo (exists_intro (hi. (Both (Supp r lo hi u) (hi <= lo + W0))) hi s))))
     (f. (slab_kept K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j w u q' c ((snd b) j f))) (below_or_last j r f)) ;
 Schema box_reached (p : Scalar) (v : Vec E) (s : (Forall (j : Nat) -> IsLimited K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 j v)) (v0 : 0 < sq v) (h : sq (gapAt v) <= p * sq v) (r : Nat) : (Exists (w : Vec E) * (IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v (p + fnat K r * (K1 * (a * a))) w)) :=
   (nat_rec (r. (Exists (w : Vec E) * (IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v (p + fnat K r * (K1 * (a * a))) w)))
-    (exists_intro (w. (IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 zero v (p + fnat K zero * (K1 * (a * a))) w)) v (both (IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + fnat K zero * (K1 * (a * a))) v) (Forall (j : Nat) (b : IsEarlier j zero) -> LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j v)
+    (exists_intro (w. (IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 zero v (p + fnat K zero * (K1 * (a * a))) w)) v (both (IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + fnat K zero * (K1 * (a * a))) v) (Forall (j : Nat) (b : IsNumberBefore j zero) -> LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j v)
       (good_part_intro K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + 0 * (K1 * (a * a))) v v0 (transport Scalar (z. sq (gapAt v) <= z * sq v) p (p + 0 * (K1 * (a * a))) (calc p = p + 0 * (K1 * (a * a)) by algebra) h) (fn (k : Nat) (lo hi : Scalar) (s : Supp k lo hi v) => s))
-      (fn (j : Nat) (b : IsEarlier j zero) => (exists_elim (k. e. (false_elim (LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j v) ((succ_not_zero (nadd j k)) (eq_sym Nat zero (succ (nadd j k)) e)))) b))))
+      (fn (j : Nat) (b : IsNumberBefore j zero) => (exists_elim (k. e. (false_elim (LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j v) ((succ_not_zero (nadd j k)) (eq_sym Nat zero (succ (nadd j k)) e)))) b))))
     (r. rec. (exists_elim (w. b. (exists_elim (u. o1. (exists_elim (lo. o2. (exists_elim (hi. c. (exists_intro (w. (IsBoxedPart K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 (succ r) v (p + fnat K (succ r) * (K1 * (a * a))) w)) u
-        (both (IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + fnat K (succ r) * (K1 * (a * a))) u) (Forall (j : Nat) (b : IsEarlier j (succ r)) -> LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u)
+        (both (IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + fnat K (succ r) * (K1 * (a * a))) u) (Forall (j : Nat) (b : IsNumberBefore j (succ r)) -> LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 W0 j u)
           (good_part_after K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + fnat K r * (K1 * (a * a))) ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) w u (fst b) (snd c) (p + fnat K (succ r) * (K1 * (a * a))) (fle_of_eq K ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) (p + (fnat K r + 1) * (K1 * (a * a))) (calc (p + fnat K r * (K1 * (a * a))) + K1 * (a * a) = p + (fnat K r + 1) * (K1 * (a * a)) by algebra)))
-          (fn (j : Nat) (f : IsEarlier j (succ r)) => (last_slab_added K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v w u (p + fnat K r * (K1 * (a * a))) ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) b lo hi (fst c) (snd c) j f))))) o2)) o1))
+          (fn (j : Nat) (f : IsNumberBefore j (succ r)) => (last_slab_added K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v w u (p + fnat K r * (K1 * (a * a))) ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) b lo hi (fst c) (snd c) j f))))) o2)) o1))
       (limited_part K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r (p + fnat K r * (K1 * (a * a))) w (limit_kept K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v w (p + fnat K r * (K1 * (a * a))) (fst b) (s r)) (fst (fst (fst b))) (snd (fst (fst b)))))) rec)) r) ;
 End ;
 End ;

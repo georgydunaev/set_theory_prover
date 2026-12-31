@@ -20,7 +20,7 @@ Schema three_sums (a a1 a2 x2 b b1 b2 x1 c c1 c2 l : Scalar) (ea : a1 + a2 = a +
       (eq_trans Scalar (((a1 + a2) + (l * l) * (c1 + c2)) - (l * (b1 + b2) + l * (b1 + b2))) (((a + x2) + (l * l) * c) - (l * (b1 + b2) + l * (b1 + b2))) (((a + x2) + (l * l) * c) - (l * (b + x1) + l * (b + x1)))
         (eq_map2 Scalar Scalar Scalar (y. z. (y + (l * l) * z) - (l * (b1 + b2) + l * (b1 + b2))) (a1 + a2) (a + x2) (c1 + c2) c ea ec) (eq_map Scalar Scalar (z. ((a + x2) + (l * l) * c) - (l * z + l * z)) (b1 + b2) (b + x1) eb))
       (calc ((a + x2) + (l * l) * c) - (l * (b + x1) + l * (b + x1)) = (a + (l * l) * c - (l * b + l * b)) + (x2 - (l * x1 + l * x1)) by algebra))) ;
-Schema error_below (x2 x1 l k2 k1 L N : Scalar) (N0 : 0 <= N) (k0 : 0 <= k1) (h2 : |x2| <= k2 * N) (h1 : |x1| <= k1 * N) (o : |l| <= L) : x2 - (l * x1 + l * x1) <= (k2 + (L * k1 + L * k1)) * N :=
+Schema cut_loss_below (x2 x1 l k2 k1 L N : Scalar) (N0 : 0 <= N) (k0 : 0 <= k1) (h2 : |x2| <= k2 * N) (h1 : |x1| <= k1 * N) (o : |l| <= L) : x2 - (l * x1 + l * x1) <= (k2 + (L * k1 + L * k1)) * N :=
   ((fn (w : -(l * x1) <= (L * k1) * N) => (fle_eq K (x2 + ((-(l * x1)) + (-(l * x1)))) (x2 - (l * x1 + l * x1)) (k2 * N + ((L * k1) * N + (L * k1) * N)) ((k2 + (L * k1 + L * k1)) * N)
       (calc x2 + ((-(l * x1)) + (-(l * x1))) = x2 - (l * x1 + l * x1) by algebra) (calc k2 * N + ((L * k1) * N + (L * k1) * N) = (k2 + (L * k1 + L * k1)) * N by algebra)
       (fle_add_both K x2 (k2 * N) ((-(l * x1)) + (-(l * x1))) ((L * k1) * N + (L * k1) * N) (fle_trans K x2 (|x2|) (k2 * N) (fle_abs K x2) h2) (fle_add_both K (-(l * x1)) ((L * k1) * N) (-(l * x1)) ((L * k1) * N) w w))))
@@ -95,7 +95,7 @@ Schema cut_sizes_below (p : Scalar) (f : Vec E) (a : sq (gapAt f) <= p * sq f) :
         (eq_trans Scalar (g f f) (g (C f) (C f) + g (H f) (H f)) (sq (C f) + sq (H f)) (eq_sym Scalar (g (C f) (C f) + g (H f) (H f)) (g f f) (pieces_size K E (x. y. g x y) ig S sS l C H sC sH one f))
           (group_add_eq Group (g (C f) (C f)) (sq (C f)) (g (H f) (H f)) (sq (H f)) (form_self K E (x. y. g x y) ig (C f)) (form_self K E (x. y. g x y) ig (H f)))))))
     (fle_add_both K (sq (gapAt f)) (p * sq f) (g (cutError twice f) f - (l * g (cutError S f) f + l * g (cutError S f) f)) (loss * sq f) a
-      (error_below K (g (cutError twice f) f) (g (cutError S f) f) l k2 k1 L (sq f) (fsquare_nonneg K (|f|_E)) k0 (form_from_bound K E (x. y. g x y) ig S sS l C H sC sH one k1 k2 L k0 h1 h2 o k2 (cutError twice f) f (h2 f)) (form_from_bound K E (x. y. g x y) ig S sS l C H sC sH one k1 k2 L k0 h1 h2 o k1 (cutError S f) f (h1 f)) o))) ;
+      (cut_loss_below K (g (cutError twice f) f) (g (cutError S f) f) l k2 k1 L (sq f) (fsquare_nonneg K (|f|_E)) k0 (form_from_bound K E (x. y. g x y) ig S sS l C H sC sH one k1 k2 L k0 h1 h2 o k2 (cutError twice f) f (h2 f)) (form_from_bound K E (x. y. g x y) ig S sS l C H sC sH one k1 k2 L k0 h1 h2 o k1 (cutError S f) f (h1 f)) o))) ;
 Schema gap_of_nothing (z9 : S 0_E =_E 0_E) (x : Vec E) (e : sq x = 0) : sq (gapAt x) = 0 :=
   (eq_trans Scalar (sq (gapAt x)) (sq (0_E -_E l \Scaling_E 0_E)) 0
     (eq_trans Scalar (sq (gapAt x)) (sq (S 0_E -_E l \Scaling_E 0_E)) (sq (0_E -_E l \Scaling_E 0_E)) (eq_map (Vec E) Scalar (z. sq (S z -_E l \Scaling_E z)) x 0_E (norm_definite K E x (fsquare_zero K (|x|_E) e))) (eq_map (Vec E) Scalar (z. sq (z -_E l \Scaling_E 0_E)) (S 0_E) 0_E z9))
