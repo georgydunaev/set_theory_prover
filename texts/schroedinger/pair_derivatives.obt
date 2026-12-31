@@ -1,7 +1,7 @@
 # texts/schroedinger/pair_derivatives.obt
-# For two orbits X and Y of a semigroup T of symmetric operators, p(t) = <X(t/2), Y(t/2)> has derivatives of all orders at each t > 0 if X has them; this
-# is so if T(r) maps into the domain of the generator for r > 0 (HasSlopeMaps, orbit_slopes.obt). The kernel p(t, x, y) of e^(-tH) is such a product of rows. For chapter 3 of the author's thesis on
-# Schroedinger operators (#19).
+# For two orbits X and Y of a semigroup T of symmetric operators, p(t) = <X(t/2), Y(t/2)> has derivatives of all orders at each t > 0 if X has them. This is so if
+# T(r) maps into the domain of the generator for r > 0 (HasSlopeMaps, orbit_slopes.obt). The kernel p(t, x, y) of e^(-tH) is such a product of rows.
+# For chapter 3 of the author's thesis on Schroedinger operators (#19).
 #
 #   AreTimeDerivatives G     G(n + 1) is the derivative of G(n) at each t > 0, for each n
 #   pair_by_sum              <X(s), Y(u)> depends on s + u only
