@@ -832,7 +832,7 @@ datatype SideCond =
 fun transfer_condition reference =
   "The supplied proof uses neither " ^ reference ("rul_omnis", "rul_omnis") ^
   " nor " ^ reference ("rul_soundness_of_full_theory", "rul_soundness_of_full_theory") ^
-  " and cites no unchecked postulate at any step.";
+  " and cites no axiom about Enc at any step.";
 
 fun sideconbrackets s = (Colorise (ref Color_Off) s);
 

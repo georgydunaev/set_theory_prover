@@ -78,11 +78,7 @@ fun write_symbol_references () =
         else
           let
             val cert = PedestalDefinitions.lookup_cert name
-            val status =
-              case PedestalDefinitions.def_unchecked_assumption cert of
-                  NONE => "Checked definition."
-                | SOME dep => "Assumes " ^ html_escape dep ^ "."
-          in page key (SOME name) path status (SOME (PedestalDefinitions.def_formula cert)) end
+          in page key (SOME name) path "Checked definition." (SOME (PedestalDefinitions.def_formula cert)) end
       end
     val _ = List.app registered symbol_definitions
     val _ = List.app (fn (key,path) =>

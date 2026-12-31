@@ -4,6 +4,13 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
 `docs/want/plans/archive/PLAN_12_MKTD1A_SOURCE.md`). The files are listed with their sizes in
 `docs/generated/MKTD1A_SOURCE_SIZES.txt` (`tools/mktd1_source_sizes.py`).
 
+## Your own files
+
+`./obelisk check FILE.mktd1` reads a file outside the library, with the whole library loaded (`tools/mktd1_check.sh`).
+`tools/error_messages.py` explains the messages of `Mktd1Error` in words; it recognises them by their wording and by the
+lines `expected:`, `found:`, `rule:`, `fact:`, so a changed message is changed there, too (`tests/test_error_messages.py`).
+Tutorial: `docs/explain/tutorials/mktd1_proofs_tutorial.tex`.
+
 ## Invariants
 
 - The reader is not trusted. Every theorem it returns is built by the forward kit

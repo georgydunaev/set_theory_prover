@@ -155,7 +155,7 @@ val exists_unique_binder_rul = binder_definition_rul ("ExistsUniqueBinder", "def
 val description_binder_rul = binder_definition_rul ("DescriptionBinder", "def_description_binder");
 
 (* InT (pedestal rule PInT_prf, Thm.InT): from (F, G |- phi), derived without Omnis, Credo and
-   unchecked postulates, derive (T, G |- phi). *)
+   axioms about Enc, derive (T, G |- phi). *)
 fun in_t_rul () : Rule = (
   let
     open GlobVar;
@@ -300,6 +300,19 @@ fun negation_completeness_of_F_axm_entry_fm () = (
     f
   end
 );
+
+(* If F proves that phi is derivable from Gamma in F, then phi is derivable from Gamma in F. *)
+fun conecessitation_stm_fm () : Truth.Expression =
+  let
+    open GlobVar
+    fun derivable_in_F (context, formula) =
+      EInject (HP (TpHolds (EInject (HA (ApStmt (EInject (HI IpFau), context, formula))))))
+    val derivable = derivable_in_F (EVar vGamma, EVar vphi)
+  in
+    Fora (TyVariable_id (vGamma, TCtx))
+      (Fora (TyVariable_id (vphi, TTruth_Expression))
+        (EInject (HP (TpImpl (derivable_in_F (Ctx_EQuote (XCtx []), Fm_EQuote derivable), derivable)))))
+  end;
 
 fun in_T_then_in_F_axm_entry_fm () = (
   let
