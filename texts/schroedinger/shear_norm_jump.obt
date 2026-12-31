@@ -7,11 +7,27 @@
 #   half_semigroup     S_(0,1/2)(t) = e^t P(t), as V_(0,1/2) = -1
 #   shear_norm_jump    if |(S_(e,0)(t) - S_(0,0)(t)) f| <= N |f| for all f and all e in (0, D), then (e^t - e^(-t)) |P(t) f| <= N |f| for all f
 #
-# So the norm of S_(e,0)(t) - S_(0,0)(t) does not tend to 0 for e -> 0.
+#   shear_size         the factor on the left side is > 0 for f ≠ 0: P(t) f ≠ 0 by semigroup_injective.obt, and e^(-t) < 1 for t > 0
+#   last_coordinate_direction   the last coordinate of K^(j+1) is such an l
+#
+# So |(S_(e,0)(t) - S_(0,0)(t))| is at least (e^t - e^(-t)) |P(t) f| / |f| > 0 for points e as near to 0 as one likes, and does not tend to 0.
 # [WHY] The action is on the plane and not on the torus of the thesis: v and sin(2 pi x) have the period 1, so the operators are the same, and no quotient is needed.
 use "norm_gap.obt";
 use "shear_action.obt";
 use "constant_potential.obt";
+use "semigroup_injective.obt";
+
+Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (w9 : (rel (ring K))) (E : NormedSpace K) ;
+open normed_signs K ;
+# Example: E = K^j. Then (u, x) -> x is a direction on K^(j+1).
+Schema last_sum (u c : (PairOf K E (fieldNormed K))) : (Id Scalar (snd (sumAdd (vecs E) (vecs (fieldNormed K)) u c)) (snd u + snd c)) := (refl (snd u + snd c)) ;
+Schema last_below (u : (PairOf K E (fieldNormed K))) : |snd u| <= (pairNorm K E (fieldNormed K) u) :=
+  (fle_eq K (0 + |snd u|) (|snd u|) (|fst u|_E + |snd u|) (|fst u|_E + |snd u|) (gzero_left (additive (ring K)) (|snd u|)) (refl (|fst u|_E + |snd u|)) (fle_add_both K 0 (|fst u|_E) (|snd u|) (|snd u|) (norm_nonneg K E (fst u)) (fle_refl K (|snd u|)))) ;
+Schema last_reaches (x : Scalar) : (Exists (c : (PairOf K E (fieldNormed K))) * (Id Scalar (snd c) x)) := (exists_intro (c. (Id Scalar (snd c) x)) (sumPair (vecs E) (vecs (fieldNormed K)) (gzero (vecs E)) x) (refl x)) ;
+Schema last_coordinate_direction : IsDirection K Co Si w9 (normedProduct K E (fieldNormed K)) (fn (u : (PairOf K E (fieldNormed K))) => snd u) :=
+  proof show (Both (Forall (u c : (PairOf K E (fieldNormed K))) -> (Id Scalar (snd (sumAdd (vecs E) (vecs (fieldNormed K)) u c)) (snd u + snd c))) (Both (Forall (u : (PairOf K E (fieldNormed K))) -> |snd u| <= (pairNorm K E (fieldNormed K) u)) (Forall (x : Scalar) -> (Exists (c : (PairOf K E (fieldNormed K))) * (Id Scalar (snd c) x)))))
+  by (fn (u c : (PairOf K E (fieldNormed K))) => (last_sum K Co Si w9 E u c)) and (fn (u : (PairOf K E (fieldNormed K))) => (last_below K Co Si w9 E u)) and (fn (x : Scalar) => (last_reaches K Co Si w9 E x)) qed ;
+End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
@@ -74,6 +90,11 @@ Schema half_semigroup (t : Scalar) (t0 : 0 <= t) (x : (el G)) : (Id (el G) (((Sz
 let gapOf z y t v := n (gadd G (((Sz z) t) v) (gneg G (((Sz y) t) v))) ;
 Schema shear_distance (t : Scalar) (t0 : 0 <= t) (f : (el G)) : gapOf (spot 0 half) (spot 0 0) t f = (inv (dm t) - dm t) * n ((P t) f) :=
   (multiples_apart K (normedFrom Space n nq) (dm t) (inv (dm t)) (fle_trans K (dm t) 1 (inv (dm t)) (snd (((fst (snd im)) t) t0)) (growth_at_least_one K 1 dm im t t0)) (((Sz (spot 0 0)) t) f) (((Sz (spot 0 half)) t) f) ((P t) f) (half_semigroup em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur t t0 f) (start_semigroup em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur t t0 f)) ;
+Schema free_not_zero (t : Scalar) (t0 : 0 <= t) (f : (el G)) (e : n ((P t) f) = 0) : (Id (el G) f (gzero G)) :=
+  (heat_not_zero em Space complete n nq P (free_heat em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur) t t0 f e) ;
+Schema shear_size (t : Scalar) (t0 : 0 <= t) (d9 : dm t < 1) (f : (el G)) (z9 : Not (Id (el G) f (gzero G))) : 0 < (inv (dm t) - dm t) * n ((P t) f) :=
+  (fmul_pos K (inv (dm t) - dm t) (n ((P t) f)) (fsub_pos K (dm t) (inv (dm t)) (flt_le_trans K (dm t) 1 (inv (dm t)) d9 (growth_at_least_one K 1 dm im t t0)))
+    (both (0 <= n ((P t) f)) (Not (0 = n ((P t) f))) (norm_nonneg K (normedFrom Space n nq) ((P t) f)) (fn (e : 0 = n ((P t) f)) => (z9 (free_not_zero em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur t t0 f (eq_sym Scalar 0 (n ((P t) f)) e)))))) ;
 Section (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ja : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IntegralIs (cf_reals Z) (rel (ring (cf_reals Z))) (fn (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) J (bell (cf_reals Z) d (heatRate (cf_reals Z) t)) (a t))))
   (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (rows : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IsHeatRow Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq V ((familyProduct (mkInnerProductSpace Z G m B Q q) n nq D r) t) (powerWeight (cf_reals Z) (gaussWeight (cf_reals Z) d (a t) (heatRate (cf_reals Z) t)) r) (rho t))))
   (kz : (Pi (z : (XYPairs (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))))) (t : (rel (ring (cf_reals Z)))) (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (el G))) (fz : (Forall (z : (XYPairs (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))))) -> ((IsRowFamily (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (normedPower (cf_reals Z) r) (rone (ring (cf_reals Z))) dm (Sz z) V rho (kz z)))))

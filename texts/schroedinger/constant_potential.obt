@@ -13,6 +13,8 @@
 use "semigroup_compare.obt";
 use "semigroup_bounds.obt";
 use "l2_orbit_spectrum.obt";
+use "semigroup_injective.obt";
+use "commuting_semigroups.obt";
 
 Section (K : OrderedField) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) ;
 open normed_signs K ;
@@ -98,4 +100,11 @@ Schema constant_multiplier (u : (el G)) : (Id (el G) (W u) ((m ((cf_real Z) c)) 
     ((fst (fst s)) u)) ;
 End ;
 End ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (complete : SupremumLaw (RealField E)) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (T : (Pi (t : (el (Rx E))) -> Operator E)) (h : IsHeatSemigroup E n nq T) ;
+open inner_signs E ;
+# e^(-tA) x = 0 holds only for x = 0
+Schema heat_not_zero (t : Real) (t0 : 0_R <=_R t) (x : Vec) (e : n ((T t) x) =_R 0_R) : x = 0 :=
+  (semigroup_injective em E complete n nq T (fst (snd (fst (fst h)))) (snd (fst h)) (fst (snd (snd (snd (fst (fst h)))))) t t0 x (inner_norm_definite E n nq ((T t) x) e)) ;
 End ;
