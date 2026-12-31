@@ -211,7 +211,7 @@ End ;
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
-Schema square_of_product (k q : Scalar) : (k * q) * (k * q) = k * k * (q * q) := (calc (k * q) * (k * q) = k * k * (q * q) by algebra) ;
+Schema factor_square_split (k q : Scalar) : (k * q) * (k * q) = k * k * (q * q) := (calc (k * q) * (k * q) = k * k * (q * q) by algebra) ;
 Schema no_time (r : Scalar) : 0 * r = 0 := (calc 0 * r = 0 by algebra) ;
 Schema opposite_once (h : Scalar) : (-h) * (-1) = h := (calc (-h) * (-1) = h by algebra) ;
 Schema opposite_factor (a h r : Scalar) : a + (-h) * r = a + (-(h * r)) := (calc a + (-h) * r = a + (-(h * r)) by algebra) ;
@@ -234,7 +234,7 @@ Schema opposite_by_one (x : Vec) : complex (-_R 1_R) \Scaling x = - x := (eq_tra
 Schema norm_from_factor (n : Map (vectors E) R) (nq : NormOf E n) (v x : Vec) (k : Real) (k0 : 0_R <=_R k) (h : sqnorm v <=_R k *_R k *_R sqnorm x) : n v <=_R k *_R n x :=
   (fle_of_square_le Reals (n v) (k *_R n x) (fmul_nonneg Reals k (n x) k0 (snd (nq x)))
     (fle_eq Reals (sqnorm v) (n v *_R n v) (k *_R k *_R sqnorm x) ((k *_R n x) *_R (k *_R n x)) (eq_sym Real (n v *_R n v) (sqnorm v) (fst (nq v)))
-      (eq_trans Real (k *_R k *_R sqnorm x) (k *_R k *_R (n x *_R n x)) ((k *_R n x) *_R (k *_R n x)) (eq_map Real Real (z. k *_R k *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))) (eq_sym Real ((k *_R n x) *_R (k *_R n x)) (k *_R k *_R (n x *_R n x)) (square_of_product Reals k (n x)))) h)) ;
+      (eq_trans Real (k *_R k *_R sqnorm x) (k *_R k *_R (n x *_R n x)) ((k *_R n x) *_R (k *_R n x)) (eq_map Real Real (z. k *_R k *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))) (eq_sym Real ((k *_R n x) *_R (k *_R n x)) (k *_R k *_R (n x *_R n x)) (factor_square_split Reals k (n x)))) h)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (w : LivesWithin E P c) ;
