@@ -8,7 +8,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.libraries import Checker, System, Wrong, statements   # noqa: E402
+from tools.libraries import Checker, System, Wrong, reads_proofs, statements   # noqa: E402
 
 FILES = {
     "before.ML": 'use "shared/libs/libraries.ML";\nval base = 1;\n',
@@ -119,6 +119,70 @@ class TestLibraries(unittest.TestCase):
         for change in (("lemma one : X = X", "lemma one : X = {}"), ("X = {}", "X = V"), ("[x] : T proof show", "[x] : T proof have a : T by top; show"),
                        ("lemma three : T", "lemma three : ~F")):
             self.assertNotEqual(given, statements(text.replace(*change)), change)
+
+    MKTDS = ('theory MKTDS;\n# proof of nothing\ndefinition d(A) "a proof; of d" : A = A;\nscheme s "" : P --> P if x not free in P\n'
+             "proof\n p = assume (P);\n done = impI (P) p;\nqed done;\n"
+             'theorem t "its proof; and more" : isSet(d) proof a = scheme s; b = theorem u; qed b;\ndiscouraged t : proof-step;\n')
+
+    def test_only_the_statements_of_a_mktds_file_reach_its_users(self):
+        given = statements(self.MKTDS)
+        self.assertEqual(given.split(";")[-2].split(), ["discouraged", "t", ":", "proof-step"])
+        for change in (("p = assume (P);\n", ""), ("qed done", "qed other"), ("a = scheme s; ", ""), ("qed b", "qed a")):
+            self.assertEqual(given, statements(self.MKTDS.replace(*change)), change)
+        for change in (("P --> P", "P --> Q"), ("if x", "if y"), ("isSet(d)", "isSet(e)"), ("A = A", "A in A"), ("and more", "or less"), ("proof-step", "weaker")):
+            self.assertNotEqual(given, statements(self.MKTDS.replace(*change)), change)
+
+    def test_who_reads_proofs(self):
+        self.assertFalse(reads_proofs("a.mktds", self.MKTDS))                # a theorem that uses a scheme
+        self.assertTrue(reads_proofs("a.mktds", self.MKTDS.replace("p = assume (P);", "p = scheme r [P := (P)];")))
+        self.assertFalse(reads_proofs("a.ML", 'val t = MKTDSTheoryFiles.theorem "t";'))
+        self.assertTrue(reads_proofs("a.ML", 'val s = MKTDSTheoryFiles.scheme_proof "s";'))
+
+    def mktds(self, **changes):
+        """R reads the .mktds files; U and V use T; W uses U; only V needs the proof of the scheme s in T."""
+        files = {"R.ML": "val () = Libraries.read := (fn _ => ());\n", "T.mktds": self.MKTDS.replace("b = theorem u; qed b", "qed a"),
+                 "U.mktds": 'theory MKTDS; use "T.mktds";\ntheorem u "" : isSet(d) proof a = theorem t; qed a;\n',
+                 "V.mktds": 'theory MKTDS;\nuse "T.mktds";\nscheme v "" : P --> P proof a = scheme s; qed a;\n',
+                 "W.ML": 'use "U.mktds";\nstructure W = struct end;\n',
+                 "all.ML": 'val use = Libraries.load;\nuse "R.ML";\nuse "T.mktds";\nuse "U.mktds";\nuse "V.mktds";\nuse "W.ML";\n'}
+        for name, text in {**files, **{k.replace("_", "."): v for k, v in changes.items()}}.items():
+            self.write(name, text)
+        system = System("mktds", self.root / "program", {"top": "all.ML", "before": "before.ML", "reader": "R.ML"})
+        checker = Checker(system, self.root / "memory", self.root / "build")
+        checker.again = False
+        return checker
+
+    def test_a_new_proof_in_a_mktds_file(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(self.mktds().run(), 0, out)
+            text = (self.root / "program/T.mktds").read_text()
+            stale = {name: self.mktds(T_mktds=text.replace(*change)).work()[3] for name, change in
+                     {"proof": ("p = assume (P);", "p = assume (P); q = p;"), "statement": ("isSet(d)", "isSet(d(d))"), "comment": ("nothing", "all")}.items()}
+        self.assertEqual(stale, {"proof": {"T.mktds", "V.mktds"}, "statement": {"T.mktds", "U.mktds", "V.mktds", "W.ML"}, "comment": set()})
+
+    def test_missing_uses_and_names_twice_in_mktds_files(self):
+        for changes, message in (({"U_mktds": 'theory MKTDS;\ntheorem u "" : Bot proof a = theorem t; qed a;\n'}, "U.mktds names t and does not use T.mktds"),
+                                 ({"U_mktds": 'theory MKTDS;\ntheorem u "" : isSet(d) proof a = b; qed a;\n'}, "U.mktds names d and does not use T.mktds"),
+                                 ({"U_mktds": 'theory MKTDS;\nuse "T.mktds";\ntheorem t "" : Bot proof a = b; qed a;\n'}, "T.mktds and U.mktds both have a theorem or scheme t"),
+                                 ({"R_ML": 'define_term ("code_x", ["a"], a);\n', "U_mktds": 'theory MKTDS;\n', "T_mktds": 'theory MKTDS;\ndefinition e "" : code_x(e);\n',
+                                   "V_mktds": "theory MKTDS;\n", "W_ML": 'val t = MKTDSTheoryFiles.theorem "u"; use "U.mktds";\n'}, None),
+                                 ({"T_mktds": "theory MKTDS;\n" + 'theorem t "" : Bot proof a = b; qed a;\n', "U_mktds": "theory MKTDS;\n", "V_mktds": "theory MKTDS;\n",
+                                   "W_ML": 'val t = MKTDSTheoryFiles.theorem "t";\n'}, "W.ML names t and does not use T.mktds")):
+            with self.subTest(message):
+                if message is None:
+                    self.mktds(**changes)       # the reader comes before each .mktds file
+                else:
+                    with self.assertRaisesRegex(Wrong, message):
+                        self.mktds(**changes)
+
+    def test_a_try_leaves_the_users_out(self):
+        self.assertEqual(self.check()[0], 0)
+        self.write("C.ML", FILES["C.ML"].replace("D.d", "D.d + 1"))
+        code, loaded, out = self.check(forced=["C.ML"], only=True)
+        self.assertEqual((code, loaded[-1], "A" in loaded, "E" in loaded), (0, "C", False, False), out)
+        self.assertIn("no replacement for `check`: it leaves out 1 libraries", out)
+        self.assertEqual(self.stale(), ["A"])                                # C is remembered, A is still to be checked
 
     def test_a_theory_file_is_loaded_after_its_reader(self):
         self.write("R.ML", "structure R = struct end;\n")

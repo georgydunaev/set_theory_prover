@@ -1,0 +1,96 @@
+# program/mktds/mktds_element_induction.mktds: induction on the elements of sets, from the axiom of regularity.
+# The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+# [WHY] mktds_set_induction.ML still proves element_induction in Standard ML: about a hundred libraries stand on it, and with this file
+# they would all be checked again after each change of the reader.
+theory MKTDS;
+use "mktds/library.mktds";
+
+definition complement(A) "the sets that are not in A" : {x | x notin A};
+
+theorem complement_member "a set is in the complement of a class exactly if it is not in the class" :
+  forall c. forall x. x in complement(c) <--> isSet(x) /\ x notin c
+proof
+  member = scheme class_member [x := x, y := y, P := (x notin c), T := (x)];
+  definitions = definition complement [c, x];
+  equal = allE (c) definitions;
+  # the equation the other way round
+  same = axiom refl [T := (complement(c))];
+  turn = axiom leibniz [x := z, P := (z = complement(c)), S := (complement(c)), T := ({x | x notin c})];
+  turned = impE turn equal;
+  equal_back = impE turned same;
+  move = axiom leibniz [x := z, P := (x in z <--> isSet(x) /\ x notin c), S := ({x | x notin c}), T := (complement(c))];
+  moved = impE move equal_back;
+  one = impE moved member;
+  all_x = allI x one;
+  done = allI c all_x;
+qed done;
+
+theorem element_induction "if a set is in c whenever all its elements are, every set is in c" :
+  forall c. (forall x set. Subclass(x, c) --> x in c) --> (forall x set. x in c)
+proof
+  step = assume (forall x set. Subclass(x, c) --> x in c);
+  about = theorem complement_member;
+  outside = allE (c) about;
+
+  # suppose that the set x is not in c; then x is in the complement of c, which has a member u without members in the complement
+  x_set = assume (isSet(x));
+  x_no = assume (x in c --> Bot);
+  x_yes = assume (x in c);
+  x_falsity = impE x_no x_yes;
+  x_not = notI (x in c) x_falsity;
+  x_both = andI x_set x_not;
+  x_outside = allE (x) outside;
+  x_into = iffE2 x_outside;
+  x_there = impE x_into x_both;
+  some = exI u (u in complement(c)) (x) x_there;
+  regularity = axiom regularity;
+  regular = allE (complement(c)) regularity;
+  least = impE regular some;
+  u_there = assume (u in complement(c));
+  u_least = assume (~ (exists x. x in u /\ x in complement(c)));
+  u_outside = allE (u) outside;
+  u_out = iffE1 u_outside;
+  u_both = impE u_out u_there;
+  u_set = andE 1 u_both;
+  u_not = andE 2 u_both;
+
+  # each element v of u is in c, else it is in the complement
+  v_in = assume (v in u);
+  v_some = exI y (v in y) (u) v_in;
+  sets = definition isSet [x, y];
+  v_sets = allE (v) sets;
+  v_back = iffE2 v_sets;
+  v_set = impE v_back v_some;
+  v_no = assume (v in c --> Bot);
+  v_yes = assume (v in c);
+  v_falsity = impE v_no v_yes;
+  v_not = notI (v in c) v_falsity;
+  v_both = andI v_set v_not;
+  v_outside = allE (v) outside;
+  v_into = iffE2 v_outside;
+  v_there = impE v_into v_both;
+  v_common = andI v_in v_there;
+  v_found = exI x (x in u /\ x in complement(c)) (v) v_common;
+  v_absurd = notE u_least v_found;
+  v_not_not = impI (v in c --> Bot) v_absurd;
+  v_classical = axiom double_negation [P := (v in c)];
+  v_c = impE v_classical v_not_not;
+  all_v = allInI v (u) v_c;
+
+  # so u is included in c, and by the step u is in c
+  subclasses = definition Subclass [a, b, v];
+  subclasses_u = allE (u) subclasses;
+  subclasses_c = allE (c) subclasses_u;
+  u_back = iffE2 subclasses_c;
+  u_included = impE u_back all_v;
+  u_step = allSetE step u_set;
+  u_c = impE u_step u_included;
+  absurd = notE u_not u_c;
+  contradiction = exInE least absurd;
+  x_not_not = impI (x in c --> Bot) contradiction;
+  x_classical = axiom double_negation [P := (x in c)];
+  x_c = impE x_classical x_not_not;
+  all_x = allSetI x x_c;
+  from_step = impI (forall x set. Subclass(x, c) --> x in c) all_x;
+  done = allI c from_step;
+qed done;

@@ -1,7 +1,8 @@
 # program/mktds/mktds_reader.ML: the source format .mktds
 
-Which texts belong to the format and what they mean: `docs/reference/syntaxes/mktds_file_syntax.tex`. The library in this format is
-`library.mktds`; `mktds_system_theorems.ML` reads it. Test: `tests/mktds_pedestal.ML` (accepted and refused texts), `tests/test_file_syntaxes.py` (the grammar).
+Which texts belong to the format and what they mean: `docs/reference/syntaxes/mktds_file_syntax.tex`. The files in this format are
+libraries (`docs/reference/LIBRARIES.md`); `library.mktds` belongs to the system itself. Tests: `tests/mktds_pedestal.ML` (accepted and refused texts), `tests/test_mktds_theory_files.py` (libraries and
+definitions), `tests/test_file_syntaxes.py` (the grammar).
 
 - `[WHY]` A proof is a list of named steps, one for each use of a rule, and nothing is searched. So the file shows what the pedestal checks,
   and the reader has no logic of its own: a wrong step is refused by the rule.
@@ -11,4 +12,11 @@ Which texts belong to the format and what they mean: `docs/reference/syntaxes/mk
 - `[WHY]` A capital letter marks a metavariable for a term or formula, as the pages show them. The sort is known from the place in the text.
 - `[WHY]` A proof is read into `MKTDSSchemes.proof` and not only into a theorem, so that a later scheme can use it with metavariables.
 - What a proof cites is recorded for the file only (`MKTDSTheorems.citations`); the labels `discouraged` are checked against it.
-- A theorem with a proof in Standard ML can be cited (`library`), if `mktds_system_theorems.ML` proves it before it reads the file.
+- A theorem with a proof in Standard ML can be cited, if a library that the file uses has given it (`MKTDSTheoryFiles.give`).
+- `[WHY]` A file sees only the names of the libraries that it uses. The pedestal and the tables of `mktds_theory_files.ML` know all that happens to be loaded, so without this rule a file could pass
+  or fail by the order of loading. `Libraries.give` records which library gives a name; the definitions of Standard ML get there through `define_symbol` in `mktds_proof_codes.ML`.
+  `tools/libraries.py` finds most missing `use` lines before Poly/ML starts.
+- `[WHY]` A step may not have the name of a symbol that the file does not see, because the reader decides by the name what a word is.
+- `[WHY]` The reader adds all conditions stated to a scheme, also those that the proof does not need. The theorem then depends on the statement alone, so a new proof cannot disturb a user.
+- `[WHY]` A definition has its arguments and meaning in the form of a scheme, not `:=`: the body may be a formula or a term, and what follows `:` is what the declaration says. Its refusals repeat conditions of the
+  pedestal only to say which name is wrong; `MKTDSPedestal.define` decides.

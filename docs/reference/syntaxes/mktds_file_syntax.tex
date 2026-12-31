@@ -6,9 +6,9 @@
 \sloppy
 \maketitle
 \begin{abstract}
-A \code{.mktds} file belongs to the theory MKTDS. It holds theorem schemes and theorems, each with a proof in steps, one step for each use of a rule.
-This article defines the texts, the formulas they stand for, and what each step proves. The part of the library that is written in this format is published as
-\sitelink{generated/MKTDS.mktds}{\code{MKTDS.mktds}}; the other theorems have proofs in Standard ML.
+A \code{.mktds} file belongs to the theory MKTDS. It holds definitions, theorem schemes and theorems, each scheme and theorem with a proof in steps, one step for each use of a rule.
+This article defines the texts, the formulas they stand for, and what each step proves. The theorem schemes of MKTDS and theorems that use them are published in this format as
+\sitelink{generated/MKTDS.mktds}{\code{MKTDS.mktds}}; most other theorems have proofs in Standard ML.
 \end{abstract}
 \grammarnotation
 
@@ -20,7 +20,7 @@ The abstract syntax is that of \sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax
 \begin{definition}[Names]\label{def:names}
 A \code{NAME} that begins with a capital letter, or with \code{\textbackslash} and a capital letter, is a \emph{metavariable} for a term or for a formula.
 It stands for a term where the grammar has a \code{term}, and for a formula elsewhere. Every other \code{name} in a term or formula is a symbol if \code{choice} or a definition of
-the theory has this name. Else it is a variable: in a \code{scheme} a metavariable for a variable, in a \code{theorem} the name itself.
+the theory has this name. Else it is a variable: in a \code{scheme} or a \code{definition} a metavariable for a variable, in a \code{theorem} the name itself.
 A \code{theorem} contains no metavariable, and a bound variable is no symbol and does not begin with a capital letter.
 A name with \code{\textbackslash} or \code{\{\}} is shown with its Greek letter; the name is the text as it is written.
 \end{definition}
@@ -56,12 +56,26 @@ The texts on the left stand for what is on the right.
 \noindent A metavariable alone as the expression $e$ of a condition has the sort that it has in the statement, where it must occur.
 \end{definition}
 
+\section{Libraries}
+A file is a library. Each \code{use "$f$";} names a library that it needs, a \code{.mktds} file or a Standard ML file, by its path from \code{program/}. That library is loaded first, and only once.
+A file \emph{sees} the schemes, theorems and symbols of the libraries that it uses, also through others, the symbols of MKTDS itself, and three theorems:
+\code{empty\_is\_set}, \code{pair\_is\_set} and \code{pair\_injective}. A name that another library gives is refused, and the message names the \code{use} that is missing.
+No library uses itself, not even through others.
+
+\section{Definitions}
+\begin{definition}[Correct definitions]
+\code{definition $s$($a_1$, \dots, $a_n$) "\dots" : $b$;} makes $s$ a symbol with $n$ arguments, a predicate symbol if $b$ is a formula and else a function symbol; $s$ alone is a constant. In $b$ each $a_i$
+is a metavariable for a term. The definition is \emph{correct} if $s$ is neither a symbol nor the name of a scheme or theorem, the names $a_i$ are different and no symbols, $b$ binds no $a_i$ and
+all its other variables, and $b$ has no other metavariable and no substitution. So $s$ does not occur in $b$. The text says in English what $s$ means.
+\end{definition}
+The step \code{definition $s$ [\dots]} then proves the sentence that defines $s$ (Definition~\ref{def:steps}). The text $b$ is read as a term if a term followed by \code{;} stands there, else as a formula.
+
 \section{Declarations}
 Let $C$ be the list of the conditions stated after \code{if}, empty if there are none. Every formula and term of a proof is evaluated under $C$
 (\sitelink{syntaxes/mktds_syntax.pdf}{\emph{Syntax of MKTDS}}, evaluation), so $P\langle x/x\rangle$ and $P$ are the same there.
 \begin{definition}[Correct files]
 A \code{scheme} or \code{theorem} $n$ with the statement $\varphi$ is \emph{correct} if each of its steps proves something by Definition~\ref{def:steps}, its steps have
-different names, no earlier declaration has the name $n$, and the step named after \code{qed} proves $\varphi$ without hypotheses, under side conditions that are all in $C$. The text after $n$ says in
+different names, $n$ is no symbol and no declaration that the file sees has the name $n$, and the step named after \code{qed} proves $\varphi$ without hypotheses, under side conditions that are all in $C$. The text after $n$ says in
 English what the statement means. A \code{theorem} is correct only if, in addition, every side condition that its steps leave open has a metalemma, which the reader proves.
 A file is correct if all its declarations are.
 \end{definition}
@@ -95,8 +109,8 @@ The rules are those of \sitelink{rules/mktds_rules.pdf}{\emph{Derivation Rules o
 \midrule
 \code{definition $n$ [$x_1$, \dots]} & the sentence that defines the symbol $n$, with the bound variables $x_1,\dots$: first those for the arguments, then the auxiliary ones \\
 \code{axiom $n$ [$m_1$ := $e_1$, \dots]} & the axiom $n$ with $e_i$ for its metavariable $m_i$ \\
-\code{scheme $n$ [$m_1$ := $e_1$, \dots]} & the instance of the scheme $n$ declared earlier \\
-\code{theorem $n$} & the theorem $n$ declared earlier, or proved in Standard ML \\
+\code{scheme $n$ [$m_1$ := $e_1$, \dots]} & the instance of the scheme $n$, declared earlier or in a library that the file uses \\
+\code{theorem $n$} & the theorem $n$, declared earlier or in a library that the file uses; a library in Standard ML gives it with \code{MKTDSTheoryFiles.give} \\
 \bottomrule
 \end{longtable}
 \end{center}

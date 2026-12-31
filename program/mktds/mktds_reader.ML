@@ -1,5 +1,5 @@
-(* program/mktds/mktds_reader.ML: reads .mktds files, the source format of MKTDS: theorem schemes and theorems with their proofs in
-   steps, and labels "usage discouraged".
+(* program/mktds/mktds_reader.ML: reads .mktds files, the source format of MKTDS: the libraries that a file uses, definitions, theorem
+   schemes and theorems with their proofs in steps, and labels "usage discouraged". The files as libraries: mktds_theory_files.ML.
    Untrusted: each step calls a rule of the pedestal, and a result is a value of MKTDSPedestal.thm.
    Grammar: docs/reference/syntaxes/grammars/mktds.peg; meaning: docs/reference/syntaxes/mktds_file_syntax.tex; choices:
    mktds_reader.ML.dev.md. *)
@@ -18,6 +18,7 @@ struct
     datatype entry =
         Scheme of {name : string, meaning : string, cites : string list, proof : U.proof, source : string}
       | Theorem of {name : string, meaning : string, cites : string list, uses : use list, theorem : K.thm, source : string}
+      | Definition of {name : string, meaning : string, definition : definition, source : string}
       | Discouraged of string * DiscouragedUsage.Advice
 
     (* ---- tokens ---- *)
@@ -73,13 +74,16 @@ struct
        Another name is a symbol of the language, or a variable: in a scheme a metavariable for a variable, in a theorem a name. *)
     fun is_capital s = Char.isUpper (String.sub (s, if String.sub (s, 0) = #"\\" then 1 else 0))
     val reserved = ["forall", "exists", "in", "notin", "Bot"]
-    fun symbol s = List.find (fn d : definition => #name d = s) (K.definitions ())
+    fun symbol s = K.definition_of s
     fun is_symbol s = s = "choice" orelse isSome (symbol s)
 
     (* what a declaration may use *)
     type library = {scheme : string -> U.proof option, theorem : string -> K.thm option}
+    (* use: loads a library; SOME: why not. home: the library that gives a name of a kind ("scheme", "theorem", "symbol"), if the file does
+       not use that library *)
+    type surroundings = {library : library, use : string -> string option, home : string -> string -> string option}
 
-    fun read (library : library) text : entry list =
+    fun read_in ({library, use, home} : surroundings) text : entry list =
       let
         val left = ref (tokens text)
         val last = ref 0                                                    (* where the last token taken ends *)
@@ -88,7 +92,10 @@ struct
         fun here () = #from (hd (!left))
         fun fail m = refuse text (here ()) m
         fun shown t = case t of Name s => s | Mark s => s | Text s => "\"" ^ s ^ "\"" | Bits bs => MKTDSPrint.shown_bits bs | End => "the end of the file"
-        fun next () = let val p = hd (!left) in (if #token p = End then () else left := tl (!left); last := #to p; #token p) end
+        fun must_see kind s = case home kind s of
+            SOME file => fail (s ^ " is given by " ^ file ^ ", which this file does not use: add  use \"" ^ file ^ "\";") | NONE => ()
+        (* [WHY] The pedestal knows the symbols of all libraries that happen to be loaded. So each name is compared with those that are not used. *)
+        fun next () = let val p = hd (!left) in (case #token p of Name s => must_see "symbol" s | _ => (); if #token p = End then () else left := tl (!left); last := #to p; #token p) end
         fun at t = now () = t
         fun mark m = at (Mark m)
         fun word w = at (Name w)
@@ -212,10 +219,10 @@ struct
         val done : entry list ref = ref []                                  (* the last one first *)
         val find_scheme = fn s =>
           case List.find (fn Scheme {name, ...} => name = s | _ => false) (!done) of
-            SOME (Scheme {proof, ...}) => SOME proof | _ => #scheme library s
+            SOME (Scheme {proof, ...}) => SOME proof | _ => (must_see "scheme" s; #scheme library s)
         val find_theorem = fn s =>
           case List.find (fn Theorem {name, ...} => name = s | _ => false) (!done) of
-            SOME (Theorem {theorem, ...}) => SOME theorem | _ => #theorem library s
+            SOME (Theorem {theorem, ...}) => SOME theorem | _ => (must_see "theorem" s; #theorem library s)
 
         (* known: the side conditions stated; they hold in every step. used, cited: what the steps use, the last one first *)
         fun steps known used cited =
@@ -326,15 +333,31 @@ struct
         (* ---- declarations ---- *)
         fun new s =
           if List.exists (fn Scheme {name, ...} => name = s | Theorem {name, ...} => name = s | _ => false) (!done)
-            orelse isSome (#scheme library s) orelse isSome (#theorem library s) then fail (s ^ " is declared before") else s
+            orelse isSome (#scheme library s) orelse isSome (#theorem library s) then fail (s ^ " is declared before")
+          else if is_symbol s then fail (s ^ " is a symbol already") else s
+        (* The body of a definition: its arguments become metavariables for terms. The pedestal decides; the refusals here say more. *)
+        fun with_arguments wrong args =
+          let
+            fun name_of (MV x) = x | name_of (V x) = x
+            fun go scope e =
+              case e of
+                Var x => if member (name_of x) scope then e else if member (name_of x) args then Meta (name_of x, Term)
+                         else wrong (name_of x ^ " is neither an argument nor bound")
+              | Meta (m, s) => if not (member m args) then wrong (m ^ " is no argument")
+                               else if s = Form then wrong ("the argument " ^ m ^ " stands for a term, not for a formula") else e
+              | Sub _ => wrong "a definition has no substitution"
+              | Node (s, xs, es) =>
+                  let val ys = List.map name_of xs
+                  in case List.find (fn y => member y args) ys of
+                       SOME y => wrong ("the argument " ^ y ^ " is bound in the body")
+                     | NONE => Node (s, xs, List.map (go (ys @ scope)) es) end
+          in go [] end
         fun declaration () =
           let
             val from = here ()
             val kind = name ()
-            fun statement () =
-              let val s = new (name ())
-                  val meaning = case next () of Text t => t | _ => fail "the meaning in quotation marks expected"
-              in take_mark ":"; (s, meaning, formula ()) end
+            fun meaning () = case now () of Text t => (ignore (next ()); t) | _ => fail "the meaning in quotation marks expected"
+            fun statement () = let val s = new (name ()) val m = meaning () in take_mark ":"; (s, m, formula ()) end
             val (used, cited) = (ref [], ref [])
             fun source () = String.substring (text, from, !last - from)
             fun result known (s, p) proof =
@@ -349,12 +372,28 @@ struct
               end
           in
             case kind of
-              "scheme" =>
+              "definition" =>
+                let
+                  val _ = in_scheme := true
+                  val s = new (name ())
+                  fun wrong m = refuse text from (s ^ ": " ^ m)
+                  fun argument () = let val a = name () in if is_symbol a then fail (a ^ " is a symbol, not an argument") else a end
+                  val args = if taken (Mark "(") then list_of argument ")" else []
+                  val m = meaning ()
+                  val _ = take_mark ":"
+                  val start = !left
+                  val whole_term = (let val t = term () in if mark ";" then SOME t else NONE end) handle MKTDS _ => NONE
+                  val body = with_arguments wrong args (case whole_term of SOME t => t | NONE => (left := start; formula ()))
+                  val d = {name = s, args = args, body = body, result = K.sort_of body}
+                in K.define d handle MKTDS m => wrong m; take_mark ";";
+                   Definition {name = s, meaning = m, definition = d, source = source ()} end
+            | "scheme" =>
                 let
                   val _ = in_scheme := true
                   val (s, meaning, p) = statement ()
                   val known = conditions (metas p)
-                  val proof = steps known used cited
+                  (* [WHY] The conditions of the theorem are then those stated, whatever the proof needs: a new proof changes nothing for the users. *)
+                  val proof = (fn p => if null known then p else U.with_conditions known p) (steps known used cited)
                 in (ignore (result known (s, p) proof);
                     Scheme {name = s, meaning = meaning, cites = List.rev (!cited), proof = proof, source = source ()}) end
             | "theorem" =>
@@ -377,15 +416,23 @@ struct
                   val labels = List.mapPartial (fn Discouraged l => SOME l | _ => NONE) (!done)
                 in take_mark ";"; DiscouragedUsage.checkLabel labels (s, advice); Discouraged (s, advice) end
                 handle DiscouragedUsage.DiscouragedError m => fail ("discouraged: " ^ m))
-            | s => refuse text from ("scheme, theorem or discouraged expected, but there is " ^ s)
+            | s => refuse text from ("definition, scheme, theorem or discouraged expected, but there is " ^ s)
           end
         fun file () = if at End then List.rev (!done) else let val e = declaration () in done := e :: !done; file () end
-      in List.app take [Name "theory", Name "MKTDS", Mark ";"]; file () end
+        fun uses () =
+          if word "use" then
+            let val from = here ()
+                val _ = next ()
+                val file = case now () of Text t => t | _ => fail "the path of a library in quotation marks expected"
+            in case use file of SOME why => refuse text from why | NONE => (ignore (next ()); take_mark ";"; uses ()) end
+          else ()
+      in List.app take [Name "theory", Name "MKTDS", Mark ";"]; uses (); file () end
+    fun read library = read_in {library = library, use = fn _ => SOME "no library can be used here", home = fn _ => fn _ => NONE}
 
     (* path: relative to program/ *)
-    fun read_file library path =
+    fun read_file surroundings path =
       let val s = TextIO.openIn path val text = TextIO.inputAll s
-      in TextIO.closeIn s; (read library text, text) end
-      handle MKTDS m => raise MKTDS (path ^ ", " ^ m)
+      in TextIO.closeIn s; (read_in surroundings text, text) end
+      handle MKTDS m => raise MKTDS (if String.isPrefix "line " m then path ^ ", " ^ m else m)    (* else from a file that it uses *)
   end
 end;
