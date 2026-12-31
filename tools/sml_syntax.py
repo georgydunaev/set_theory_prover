@@ -1,7 +1,6 @@
 """Reads the part of Standard ML that tools/sml_to_obt.py translates, as a tree of `Node`.
 
-Not read: references and assignment are read as functions and refused later; `while`, functors, `infix` declarations, real numbers and words
-are refused here. Signatures are skipped: they only hide names. The operators have the fixity of the Basis."""
+`while`, functors, `infix` declarations, real numbers and words are refused here. Signatures are skipped: they only hide names. The operators have the fixity of the Basis."""
 import re
 
 
