@@ -24,33 +24,88 @@
 MKTD2 is the part of MKTD3 in which every type is a predicate on classes
 (\href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}, rules R1--R7). This note describes the category in which its contexts, types and
 terms live when they are read in MKTD1A, and shows where rule R1, that a data function has
-a set-elemented domain (a type whose elements are all sets), is needed. Claims that are not proved here are marked as obligations.
+a set-elemented domain (a type whose elements are all sets), is needed. What is not proved is said in the last section.
 
-\section{The syntactic category of strict contexts}
+\section{The syntactic category of strict contexts}\label{sec:syntactic}
 Categories with families (CwF) are Definition 3 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+A CwF needs types and terms that are closed under substitution. Earlier versions of this note stated that as an unproved obligation (S), for the terms that
+the strict pass of the checker accepts. In that form it is false. It holds for the calculus of rules R1--R7.
 
-The objects are strict telescopes $D=(x_1:A_1,\ldots,x_n:A_n)$: each $A_i$ is a type in
-the earlier variables, the MKTD3 checker accepts it, and the strict pass finds no violation.
-A substitution $\sigma:C\to D$ is a tuple $(a_1,\ldots,a_n)$ of strict terms with
-$C\vdash a_i:A_i[a_1/x_1,\ldots,a_{i-1}/x_{i-1}]$. Identity, composition and the
-context-extension bijection
+\subsection*{The strict pass is not closed under substitution}
+The variable $X$ of the type $\Small1$ is given, and $X$ is replaced by $\Nat$, which has the type $\Small1$:
+\[
+ X:\Small1\vdash\lambda y{:}\Nat.\,X:\Nat\to\Small1,\qquad
+ \vdash\lambda y{:}\Nat.\,\Nat:\Nat\to\Small1 .
+\]
+MKTD3 accepts both terms. The pass accepts the first and refuses the second, because the type that is \emph{inferred} for $\Nat$ is
+$\mathsf{LargeType}_0$, and rule R5 refuses a function whose body has a large inferred type. The type of a variable $p$ can also be strict while $p$ is
+refused, because the pass normalizes the type of a value: take
+$p:\mathsf{Id}\bigl((\lambda z{:}\Small1.\,\lambda y{:}\Nat.\,z)\,\Nat,\ (\lambda z{:}\Small1.\,\lambda y{:}\Nat.\,z)\,\Nat\bigr)$ at the type $\Nat\to\Small1$.
+Both examples are tests (\texttt{tests/sml\_slices/slice\_ap\_strict\_mktd2.ML}). This does not endanger soundness: the pass refuses
+a term that the rules allow, since $\Nat:\Small1$ by (R6-level). With the ascription $(\lambda k{:}\Small1.\,k)\,\Nat$ in the place of
+$\Nat$ the pass accepts the second term.
+
+\subsection*{The calculus $\mathcal S$}
+Let $\mathcal S$ be the calculus with the rules of \href{https://obeliskproofassistant.github.io/rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}},
+typed conversion, and these readings:
+\begin{itemize}
+\item \emph{Judgements.} $C\vdash A\ \mathsf{type}$, $C\vdash A\equiv B\ \mathsf{type}$, $C\vdash A\ \mathsf{setel}$, $C\vdash A\ \mathsf{small}_n$, $C\vdash t:A$,
+ $C\vdash t\equiv u:A$, and $C\vdash h:S\ \mathsf{op}$, which says that $h$ is an operator of the symbol type or type family $S$. Two operators are equal if they are convertible when they are applied to variables. All are taken relative
+ to the signature and to fixed schema parameters $\Theta$ (R5, R7).
+\item \emph{Smallness} is derived by the clauses that compute the level, without an order among them: propositions, $\Nat$ and $\Prop$ are $\mathsf{small}_0$; $\Small m$ is $\mathsf{small}_{m+1}$;
+ a product, sum, list, tree or W-type is $\mathsf{small}_n$ if its parts are; $A$ is $\mathsf{small}_n$ if $C\vdash A:\Small n$, or if $A$ is $\mathsf{small}_m$ with $m\le n$. A type that is $\mathsf{small}_n$ has the type $\Small n$.
+\item \emph{No premise denies a judgement.} The premise $C,x{:}A\nvdash B:\Prop$ of R1 is left out. A product or function that R1 then forms over a set-elemented
+ $A$, although $B$ is a proposition, is formed by R2 too, and by argument~1 of \href{https://obeliskproofassistant.github.io/models/mktd2_model.pdf}{\emph{Models of MKTD2}} both readings have the same value.
+ R7 calls $S$ a symbol type only if $S$ itself is not strict. This is left out as well: a data function $f$ may stand for an operator, and it is then read as $f[x]$.
+\item \emph{R5}: $\mathsf{LargeType}_i$ occurs in no derivation. So the body of a function may have any strict type, for $\Nat$ the type $\Small0$.
+\item \emph{R7}: an operator is a symbol of the signature, a parameter of $\Theta$, an operator variable, a term $\lambda x{:}A.\,h$ with $h$ an operator or a strict term or type over $C,x{:}A$, or an
+ operator with some of its arguments. With all its arguments it is a term or a type; its value type is a premise. Motives and arities are operators. Contexts
+ below a binder of a symbol type contain operator variables.
+\item \emph{Conversion} has the computation rules, $\eta$ and uniqueness of pairs, the unfolding of strict definitions, conversion of the type, and a congruence rule for each former, all with typed premises.
+\end{itemize}
+
+\subsection*{Theorem (S)}
+A substitution $\sigma:C'\to C$ for $C=(x_1:A_1,\ldots,x_n:A_n)$ is a tuple with
+$C'\vdash a_i:A_i[a_1/x_1,\ldots,a_{i-1}/x_{i-1}]$, and $\sigma\equiv\sigma'$ means that the components are convertible at these types.
+\begin{enumerate}
+\item If $C\vdash J$ is derivable in $\mathcal S$ and $\sigma:C'\to C$, then $C'\vdash J[\sigma]$ is derivable, for each form $J$ of judgement. In particular, strict types, set-elemented types and strict terms stay so.
+\item If also $\sigma\equiv\sigma'$, then $C\vdash t:A$ gives $C'\vdash t[\sigma]\equiv t[\sigma']:A[\sigma]$, and $C\vdash A\ \mathsf{type}$ gives $C'\vdash A[\sigma]\equiv A[\sigma']\ \mathsf{type}$; the same holds for operators.
+\end{enumerate}
+
+\emph{Proof.} \emph{Weakening}: a derivation over $C$ stays one when declarations with fresh names are added, by induction on derivations. A premise about the context
+only asks for the declaration of a variable, and binders are renamed apart from the new names.
+
+\emph{(1)} Use induction on the derivation of $C\vdash J$, for all $C'$ and $\sigma$, with the binders renamed apart from $C'$.
+\begin{itemize}
+\item \emph{A variable} $x_i:A_i$ becomes $a_i:A_i[\sigma]$, which is given. This holds also when $A_i$ is $\Small n$ and $x_i$ is used as a type: then $C'\vdash a_i:\Small n$, so
+ $a_i$ is a type, $\mathsf{small}_n$ and set-elemented by the rules that gave this for $x_i$. If $a_i$ is a proposition, nothing changes, because no rule asks that a type is no proposition.
+\item \emph{A premise under a binder}, $C,x{:}A\vdash J'$. The premise $C\vdash A\ \mathsf{type}$ gives $C'\vdash A[\sigma]\ \mathsf{type}$ by the induction hypothesis. By weakening,
+ $(\sigma,x)$ is a substitution $(C',x{:}A[\sigma])\to(C,x{:}A)$, and the induction hypothesis applies to $J'$. For an operator variable $Q{:}S$ keep $Q$ in the same way.
+\item \emph{A result type or premise with a substitution}, as $B[u/x]$ for an application, $B[\mathsf{fst}\,p/x]$, or $P\,t$ for a recursor: use
+ $B[u/x][\sigma]=B[\sigma,x][u[\sigma]/x]$.
+\item \emph{R1, R4, R6 and set-elementedness.} Their premises are judgements $\mathsf{setel}$, $\mathsf{small}_n$ or typings over $C$ or $C,x{:}A$, with the same number $n$ after the substitution. So the same rule applies to the premises that the induction hypothesis gives.
+\item \emph{R5 and R7.} No component of $\sigma$ contains $\mathsf{LargeType}_i$, since it is derived in $\mathcal S$. Symbols and their types are closed, and the parameters $\Theta$ are not substituted. So an operator stays an operator of the
+ substituted type, with the same number of arguments.
+\item \emph{Conversion.} Each computation rule, $\eta$ and uniqueness of pairs is a scheme: the substitution of an instance is an instance, by the equation above. A definition $c\,\vec x\equiv\delta$ has no free variable besides $\vec x$, so its instance at $\vec u$ becomes the instance at $\vec u[\sigma]$.
+\item Every other rule has premises over $C$ alone and no side condition on $C$.
+\end{itemize}
+
+\emph{(2)} Use induction on the derivation of the typing or formation judgement. A variable gives $a_i\equiv a_i'$, which is given. Each former has its congruence rule. Below a binder $x{:}A$ the induction hypothesis gives
+$A[\sigma]\equiv A[\sigma']$. So over $C',x{:}A[\sigma]$ the variable $x$ also has the type $A[\sigma']$ by conversion, and $(\sigma,x)\equiv(\sigma',x)$. For the conversion rule use~(1) for the conversion of the types. $\square$
+
+\subsection*{The category}
+The objects are strict telescopes, the arrows are substitutions up to $\equiv$, and the types and terms over $C$ are those of $\mathcal S$ up to $\equiv$. By~(1) composition
+$\tau_j[\sigma]$ and reindexing are defined, by~(2) they do not depend on the representatives, and the laws are those of simultaneous substitution. The extension $C.A=(C,x{:}A)$ has the projection $p$ and the variable $q=x$, and
 \[
  \{h:D\to C.A\mid p\circ h=\sigma\}\;\cong\;\{a\mid D\vdash a:A[\sigma]\}/{\equiv}
 \]
-are those of the MKTD3 note (categorical semantics of MKTD3). They restrict to strict
-telescopes provided substitution preserves strictness.
+splits off the last component. The empty telescope is terminal. So the strict telescopes form a CwF, closed under the types of R1 to R6.
 
-\textbf{Obligation (S).} If $A$ and $t$ are strict and $\sigma$ consists of strict terms,
-then $A[\sigma]$ and $t[\sigma]$ are strict. The rules are local, except R1, which asks a
-domain to be set-elemented, and R4, which asks the arities to be small. A set-elemented type stays set-elemented under substitution of
-terms for data variables, because the formers that make a type set-elemented (small types,
-$\Set$, $\Nat$, $\Prop$, pairs, sums, lists and trees of such, functions
-from a small type to such, and W-types with such labels and small arities) are preserved by substitution.
-Instantiating a schema's type parameter is not a substitution of this category; it is a
-separate step, since the instance must satisfy R1 again.
+Every strict telescope, substitution and conversion of $\mathcal S$ is one of the calculus with the declarative rules of MKTD3, so there is a map to that calculus which keeps
+extensions, types and terms. It is not proved that it is one to one: two strict terms could be convertible in MKTD3 only through terms that are not strict.
 
-Under (S) the strict telescopes form a sub-CwF of the MKTD3 CwF, closed under extension by
-strict types.
+Instantiating a schema's type parameter is not a substitution of this category. It is a separate step, and the instance must satisfy R1 again: $X\to X$ is no
+schema, since $X$ may be $\Class$.
 
 \section{The semantic category in MKTD1A}
 Fix a model $M$ of MKTD1A whose domain $D$ consists of classes. An object is a
@@ -103,10 +158,9 @@ universe (entries \texttt{axm\_tarski\_universes}, \texttt{def\_universe}). An e
 and can be the domain of a data function.
 
 \section{Status}
-The construction of sections~1 and~2 is the MKTD3 construction restricted, together with the
-reading of each strict type as a predicate. The section on soundness of \emph{Models of MKTD2} argues that typed conversion keeps
-the value of a strict term, and interprets W-types with small arities by recursion along the tree. Two things remain: obligation (S),
-and that the checker's conversion, which ignores types, accepts no more than typed conversion. The second is not needed in the model of MKTD3, with its universes above the classes: there
+Section~1 proves that the strict telescopes form a CwF, and Section~2 reads each strict type as a predicate. The section on soundness of \emph{Models of MKTD2} argues that typed conversion keeps
+the value of a strict term, and interprets W-types with small arities by recursion along the tree. One thing remains open:
+that what the checker and its strict pass accept is derivable in the calculus $\mathcal S$ of Section~\ref{sec:syntactic}. The checker's conversion ignores types, and it is not proved that it accepts no more than typed conversion. This is not needed in the model of MKTD3, with its universes above the classes: there
 the soundness theorem of \emph{Models of MKTD3} covers whatever the checker accepts.
 
 \paragraph{Further reading.}
