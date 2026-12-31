@@ -24,8 +24,12 @@ fun premisesV ps = now (list (ty "Premise") (List.map premiseV ps));
 fun ruleV ({ premises, subject, other, ty = a } : T.Rule) =
   C ("rule", [premisesV premises, now (tm subject), now (optionV other), now (tm a)]);
 fun rulesV rs = now (list (ty "Rule") (List.map ruleV rs));
-fun theoryV ({ typings, equations, sorts, inclusions, theorems, ... } : T.Theory) =
-  now (C ("theory", [rulesV typings, rulesV equations, rulesV sorts, rulesV inclusions, now (typedV theorems)]));
+fun indexV T.NoRules = now (C ("noRules", []))
+  | indexV (T.Red node) = nodeV node
+  | indexV (T.Black node) = nodeV node
+and nodeV (l, g, rs, r) = now (C ("rulesAt", [indexV l, now (name g), rulesV rs, indexV r]));
+fun theoryV ({ typings, equations, sorts, inclusions, theorems, typingsOf, equationsOf } : T.Theory) =
+  now (C ("theory", [rulesV typings, rulesV equations, rulesV sorts, rulesV inclusions, now (typedV theorems), indexV typingsOf, indexV equationsOf]));
 val start = now (C ("st", [now (N 0), now (N 0), now (C ("nil", [ty "Inferred"]))]));
 fun ending word = now (L (2, fn [_, s] => C (word, [s]) | _ => raise Fail "ending"));
 fun counted (C (word, [s])) =
