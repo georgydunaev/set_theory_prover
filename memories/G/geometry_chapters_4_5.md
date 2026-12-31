@@ -31,7 +31,8 @@ here may stand in a file beside the one given.
 | 2.6.5 to 2.6.10 | `energy_variation.obt`, `critical_curves.obt` |
 | 5.1.13, 5.1.14, 5.1.15 | `distance_topology.obt`, `isometry_distance.obt` |
 | 5.3.2, (3) => (4) => (5), and 5.3.6 | `complete_distance.obt` |
-| 5.3.2, (5) => geodesics last forever | `geodesic_lasts.obt`, `complete_geodesics.obt` |
+| 5.3.2, (5) => geodesics last forever, in a chart | `geodesic_lasts.obt`, `complete_geodesics.obt` |
+| 5.3.2, (5) => geodesics last forever, on a manifold with several charts | `rays_on_intervals.obt`, `rays_together.obt`, `rays_go_on.obt`, `rays_last_forever.obt`; put together with the rest for K^n in `hopf_rinow_on_manifold.obt`. Premise `ucM`: unique choice for values in M |
 | 5.3.2, the shortest geodesic between two points, in a chart | `divided_curves.obt`, `first_step.obt`, `endless_geodesics.obt`, `no_corner.obt`, `shortest_geodesic.obt`, `texts/analysis/cluster_points.obt` |
 | 5.2.1, 5.2.2 | `broken_variation.obt`, `critical_curves.obt`, `broken_critical.obt` (critical with corners implies geodesic), `second_variation.obt` |
 | 5.1.17, for a complete metric in a chart | `least_energy.obt` |
@@ -44,7 +45,7 @@ here may stand in a file beside the one given.
 | Examples 2.6.18, 2.5.3 | `flat_cone.obt`: the metric of the cone; its geodesics are not stated |
 | Examples 1.1.11, 1.2.3 (3) | `projective_charts.obt`, `projective_frames.obt`, `projective_space.obt`: the real projective spaces, over any ordered field with a countable basis |
 | 3.1.6 | the formula is the definition of `curvatureAt` in `chart_curvature.obt` |
-| 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. On a manifold with several charts, with the compactness: `moving_ends.obt`, `frame_pieces.obt`, `frame_on_piece.obt`, `frames_on_manifold.obt`, `bonnet_myers_on_manifold.obt`; premise: the geodesics last forever (`RaysExist`). Hopf-Rinow from a complete metric to `RaysExist` is proved in a chart only |
+| 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. On a manifold with several charts, with the compactness: `moving_ends.obt`, `frame_pieces.obt`, `frame_on_piece.obt`, `frames_on_manifold.obt`, `bonnet_myers_on_manifold.obt`; for a complete metric: `hopf_rinow_on_manifold.obt` |
 
 - `gauss_formula.obt` and `second_fundamental_form.obt` have only the algebra.
 - Setting: `IsPatch`, a smooth parametrisation f : Q -> W of a piece of the submanifold (H the coordinate space of M, E of

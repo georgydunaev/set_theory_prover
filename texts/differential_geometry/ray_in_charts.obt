@@ -414,10 +414,10 @@ Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (
   (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
     (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
       (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) (a : I) ;
+      (sep : (PointsSeparated K M E I (i. c i))) (gam : (Pi (t : (rel (ring K))) -> M)) (a : I) ;
 open normed_signs K ;
 
-Schema ray_at_place (s : Scalar) (p : Vec E) (h : (AtPlace K M E I (i. c i) a (gam s) p)) :
+Schema ray_at_in_chart (s : Scalar) (at' : (RayAt K M E I (i. c i) g G gam s)) (p : Vec E) (h : (AtPlace K M E I (i. c i) a (gam s) p)) :
   (Exists (X V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a gam s X V d)) :=
   (exists_elim (j. y1. (exists_elim (X. y2. (exists_elim (V. y3. (exists_elim
     (d. y. (exists_elim (Q. z1. (exists_elim (h. z2. (exists_elim (D. z3. (exists_elim (DD. z. (exists_elim (r. x.
@@ -427,7 +427,22 @@ Schema ray_at_place (s : Scalar) (p : Vec E) (h : (AtPlace K M E I (i. c i) a (g
       (ray_after_step em irr K M E I (i. c i) g atl gm complete hE G lc gam j a s X V d y Q h D DD (fst z) (snd z)))) z3)) z2)) z1))
     (chart_step_exists em irr K M E I (i. c i) g atl gm complete hE rev j a (gam s) (X 0) p
       (transport Scalar (r. (AtPlace K M E I (i. c i) j (gam r) (X 0))) (s + 0) s (zero_plus K s)
-        ((snd (snd y)) 0 (zero_within K d (fst (fst y))))) h))) y3)) y2)) y1)) (ray s)) ;
+        ((snd (snd y)) 0 (zero_within K d (fst (fst y))))) h))) y3)) y2)) y1)) at') ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
+  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
+  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
+  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
+    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
+      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
+      (sep : (PointsSeparated K M E I (i. c i))) (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) (a : I) ;
+open normed_signs K ;
+
+Schema ray_at_place (s : Scalar) (p : Vec E) (h : (AtPlace K M E I (i. c i) a (gam s) p)) :
+  (Exists (X V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a gam s X V d)) :=
+  (ray_at_in_chart em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep gam a s (ray s) p h) ;
 
 End ;
 

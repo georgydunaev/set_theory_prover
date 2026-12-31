@@ -11,8 +11,8 @@
 # The proof is that of the notes: for the fields sin(w t) v(i) along a shortest ray the sum of the second variations is not negative, and with w = pi / d this gives
 # s^2 <= w^2. The sum is taken piece by piece (frames_on_manifold.obt), so that the ray can run through several charts.
 # Premises: excluded middle, that two proofs of a proposition are equal, the supremum law and unique choice, an atlas that separates points, and that the geodesics last
-# for all times (RaysExist). For a connected manifold this follows from the completeness of the metric in the notes (Hopf-Rinow); that direction is proved in a chart
-# only (complete_geodesics.obt).
+# for all times (RaysExist). For a connected manifold this follows from the completeness of the metric in the notes (Hopf-Rinow); see
+# hopf_rinow_on_manifold.obt, which has the theorem for a complete metric.
 use "frames_on_manifold.obt";
 use "compact_balls.obt";
 
