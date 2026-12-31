@@ -43,7 +43,8 @@ val elem_iff_theorems : (string * Thm) list =
 (* [WHY] Congruence lemmas are produced only when a proof needs them
    (EqSubst.cong_lemma registers them on first use). This exhaustive pass, which shows that
    every plain definition has a derivable congruence, is a check, not library content: it runs
-   when OBELISK_ALL_CONGRUENCE=1 (set by tools/verify_pedestals.sh). *)
+   when OBELISK_ALL_CONGRUENCE=1 (set by tools/verify_pedestals.sh). It derives each congruence in all arguments at once, also
+   where the library has a lemma for each block of them (EqSubst.argument_blocks). *)
 val all_congruence_wanted = OS.Process.getEnv "OBELISK_ALL_CONGRUENCE" = SOME "1"
 fun already_registered label = List.exists (fn (l, _) => l = label) (DefGen.lemmas ())
 val (congruence_theorems, congruence_blocked) =

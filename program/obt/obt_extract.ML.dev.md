@@ -115,14 +115,14 @@ that only a computed argument of a premise shows. `leftProblems` of `obt_type_ch
   unless the file gives one of its symbols (`implode`, `cons`, `nil`, `uchar8`, `b0`, `b1`) computation
   rules. A rule that looks at the form of a byte or a string gets it by `ObtRuntime.apart`, a string
   one byte at a time.
-- `ord8` (the code of a byte), `chr8` (the byte of a code below 256) and `eqString` (equality of
-  strings) are recognized by their rules as well, in the form they have in `obt_type_checker.obt` (there
-  `eqString` is `eqName`). Their rules use other functions, so the patterns are a list: `'plus` in a
-  pattern is a symbol recognized as `plus` by a pattern before it. `andb`, `ite`, `bitValue`,
-  `shiftIn`, `bitOf`, `below` and `eqBytes` are recognized only for that and compute by their rules.
-- `eqString` looks at the bytes in the order of the rules and stops at the first difference: [WHY] a
+- `ord8` (the code of a byte), `chr8` (the byte of a code below 256), `eqString` (equality of
+  strings) and `ltString` (their order, byte by byte) are recognized by their rules as well, in the form they have in `obt_type_checker.obt` (there
+  `eqString` is `eqName` and `ltString` is `nameLt`). Their rules use other functions, so the patterns are a list: `'plus` in a
+  pattern is a symbol recognized as `plus` by a pattern before it. `andb`, `orb`, `ite`, `bitValue`,
+  `shiftIn`, `bitOf`, `below`, `eqBytes` and `ltBytes` are recognized only for that and compute by their rules.
+- `eqString` and `ltString` look at the bytes in the order of the rules and stop at the first difference: [WHY] a
   string may be typed, or not end. Two strings found equal are kept as `S`.
-  `tests/test_obt_extract.py` compares `ord8`, `chr8` and `eqString` with functions that are not
+  `tests/test_obt_extract.py` compares `ord8`, `chr8`, `eqString` and `ltString` with functions that are not
   recognized.
 - `fromCodes` (the string of a list of codes) and `charString` (that of one code) give an `S` if the codes are
   computed already, to the end of the list (`ObtRuntime.knownString`), and compute by their rules otherwise.

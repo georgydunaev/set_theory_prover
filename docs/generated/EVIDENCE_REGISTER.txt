@@ -1092,8 +1092,8 @@ MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
 Universe  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
-  Soundness: Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1101,8 +1101,8 @@ Universe  [term former]
   Library: none
 SmallUniverse  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
-  Soundness: Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1110,8 +1110,8 @@ SmallUniverse  [term former]
   Library: none
 TProp  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
-  Soundness: Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.srt
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1119,8 +1119,8 @@ TProp  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 TSet  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
-  Soundness: Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.setT
   Recheck: none yet
   Self:    none yet
@@ -1128,8 +1128,8 @@ TSet  [term former]
   Library: none
 TClass  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
-  Soundness: Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.classT
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1137,8 +1137,8 @@ TClass  [term former]
   Library: demo_types.ML, library_base.ML
 TSum  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1146,8 +1146,8 @@ TSum  [term former]
   Library: none
 InL  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1155,8 +1155,8 @@ InL  [term former]
   Library: none
 InR  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1164,8 +1164,8 @@ InR  [term former]
   Library: none
 SumRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1173,8 +1173,8 @@ SumRec  [term former]
   Library: none
 TTree  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1182,8 +1182,8 @@ TTree  [term former]
   Library: none
 Leaf  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1191,8 +1191,8 @@ Leaf  [term former]
   Library: none
 Branch  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1200,8 +1200,8 @@ Branch  [term former]
   Library: none
 TreeRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1209,8 +1209,8 @@ TreeRec  [term former]
   Library: none
 TW  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1218,8 +1218,8 @@ TW  [term former]
   Library: none
 Sup  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1227,8 +1227,8 @@ Sup  [term former]
   Library: none
 WRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1236,8 +1236,8 @@ WRec  [term former]
   Library: none
 TList  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1245,8 +1245,8 @@ TList  [term former]
   Library: none
 Nil  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1254,8 +1254,8 @@ Nil  [term former]
   Library: none
 Cons  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1263,8 +1263,8 @@ Cons  [term former]
   Library: none
 ListRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    none yet
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1272,8 +1272,8 @@ ListRec  [term former]
   Library: none
 TNat  [term former]
   Spec:    Sorts, base types, and small-universe rules
-  Model:   Two-hierarchy set-theoretic universe arrangement; Semantic typing soundness and relative-consistency scope
-  Soundness: Semantic typing soundness and relative-consistency scope
+  Model:   Two-hierarchy set-theoretic universe arrangement; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.nat
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1281,8 +1281,8 @@ TNat  [term former]
   Library: library_base.ML, peano_inductive_recursion.ML
 Var  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.var
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1290,8 +1290,8 @@ Var  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Const  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.const
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1299,8 +1299,8 @@ Const  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 NatLit  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lit
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1308,17 +1308,17 @@ NatLit  [term former]
   Library: peano_inductive_recursion.ML
 Succ  [term former]
   Spec:    Inductive data types, W-types, and identity transport; Conversion, normalization limits, and syntactic preservation
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.succ
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
-  Tests:   slices ad, ag, ah, ai, e
+  Tests:   slices ad, ag, ah, ai, as, e
   Library: library_base.ML, peano_inductive_recursion.ML
 Pi  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pi
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1326,8 +1326,8 @@ Pi  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Sigma  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.sigma
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1335,8 +1335,8 @@ Sigma  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Id  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.id
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1344,8 +1344,8 @@ Id  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Lam  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.lam
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1353,8 +1353,8 @@ Lam  [term former]
   Library: library_base.ML, peano_inductive_recursion.ML
 App  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.app
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1362,8 +1362,8 @@ App  [term former]
   Library: demo_types.ML, library_base.ML, peano_inductive_recursion.ML
 Pair  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.pair
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1371,8 +1371,8 @@ Pair  [term former]
   Library: library_base.ML
 Fst  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.fst
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1380,8 +1380,8 @@ Fst  [term former]
   Library: library_base.ML
 Snd  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.snd
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1389,8 +1389,8 @@ Snd  [term former]
   Library: library_base.ML
 Transport  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.transp
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    pst_eq_subst, pst_eq_sym, pst_eq_trans are closed terms built with it (VerifiedTheorems.derivedEqualityProofs, slice ae)
@@ -1398,8 +1398,8 @@ Transport  [term former]
   Library: library_base.ML, peano_inductive_recursion.ML
 Refl  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.refl
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1407,8 +1407,8 @@ Refl  [term former]
   Library: library_base.ML, peano_inductive_recursion.ML
 NatRec  [term former]
   Spec:    Inductive data types, W-types, and identity transport
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.natrec
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet
@@ -1416,8 +1416,8 @@ NatRec  [term former]
   Library: library_base.ML, peano_inductive_recursion.ML
 Let  [term former]
   Spec:    Signatures, contexts, and bidirectional typing rules
-  Model:   Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
-  Soundness: Denotation of types and terms, and soundness of conversion; Semantic typing soundness and relative-consistency scope
+  Model:   Values of terms; Soundness of the type checker
+  Soundness: Soundness of the type checker
   Lean:    formal/lean/ObeliskModels/MKTD3/Syntax.lean Tm.letE
   Recheck: tools/check_mktd3_in_obt.py: a program written as a theory file checks all uses in the library
   Self:    none yet

@@ -59,7 +59,7 @@ proof, a rejected proof, and the commands.
   `./obelisk compile FILE.mktd3`.
 - `docs/explain/tutorials/obt_tutorial.pdf`: theory files, which declare their types by their rules and prove theorems
   from them, checked with `./obelisk compile FILE.obt`. `./obelisk view FILE.obt` shows a file with colours
-  (`--html PAGE.html` writes a page). `./obelisk obt FILE.mktd3 -o FILE.obt`
+  (`--html PAGE.html` writes a page), `./obelisk signatures FILE.obt` only its declarations. `./obelisk obt FILE.mktd3 -o FILE.obt`
   writes the theorems of a `.mktd3` file in this form; the files of `examples/obt/` that say so at their beginning are generated in this way. The standard library of theory
   files is `program/obt/std/`.
 

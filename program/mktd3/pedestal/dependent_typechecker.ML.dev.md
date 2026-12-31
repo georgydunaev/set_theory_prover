@@ -108,6 +108,16 @@ represented empty values separately from absent fibres and requires the
 membership sethood guard. Projection of an opaque predicate proof uses an
 explicit let-ascription to its unfolded conjunction, as in `thm_pigraph_characterization`.
 
+## Conversion, eta, and the expected type
+
+Conversion is untyped. Why it is sound all the same is the theorem "Conversion of the checker" of docs/reference/models/mktd3_model.tex: every
+reduction keeps the value of a term, and the comparison accepts two terms of one type only if their values are equal. A change of
+`dependent_eval.ML`, `iotaStep`, `makeNormalizer`, `evalFuel` or `alphaEqEnv` has to keep that proof. In particular:
+- Eta is a case of the comparison (`pointwise`), never a step of the normal form or of `alphaEq`: `fn (X : SmallType 0) => f X` is not `f` when
+  f takes every large type.
+- An application or projection is compared by `heads`, not by `loop`, because `loop` is right only for terms of one type.
+- The public `check` computes the sort of the expected type. Slice as ("eta") has the two ill-formed expected types that were accepted before.
+
 ## Uniqueness of pairs
 
 `convFuel` compares `Pair (x, y)` with a term p that computes no further by comparing x with `Fst p` and y with
@@ -139,7 +149,7 @@ literals, dependent equality checking (including rejection), neutral arguments,
 fuel exhaustion, and a literal and a level beyond 63 bits. It parses and type-checks every
 declaration in examples/natural_numbers_theorems.odl and evaluates its closed
 addition program. The ODL lexer must reject unsupported input rather than silently
-change the program, and the parser exposes NatRec as nat_rec. The normalize helper now reduces beneath binders with function eta; eval remains
+change the program, and the parser exposes NatRec as nat_rec. The normalize helper reduces beneath binders, without eta; eval remains
 a separate execution operation. Neither is unrestricted mathematical delta normalization.
 No primitive Nat/omega bridge is claimed; the transparent top-level runtime is described below.
 

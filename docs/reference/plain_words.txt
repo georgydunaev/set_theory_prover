@@ -2728,6 +2728,12 @@ The three formulas for a substitution below a binder, and the two that say that 
 @ def_derives_substitution_steps
 All formulas for "x is not free" and for substitution are provable from D.
 
+@ def_substitution_setting
+All formulas for "x is not free" and for substitution are provable from D, x is the code of a name, and t and u are code terms of x and of s.
+
+@ def_scope_code_terms
+a, b and c are code terms of y, p and q.
+
 @ thm_derives_substitution_pairs
 If the formulas of DerivesSubstitutionSteps(D) are provable from D, t and u are code terms of the name x and of s, and z is a pair of a code and the result of putting s for x in it, then it is provable from D that z is such a pair.
 
@@ -3651,6 +3657,9 @@ An extension is made of a cubical map f from a cubical set K to a cubical set Y,
 
 @ def_uniquely_related
 UniquelyRelated(X, R) consists of the members of X that the relation R sends to exactly one value.
+
+@ def_stable_relation
+R relates every cube only to cubes of Y, and if R relates x to y, then for every substitution t, R relates x moved by t with D to y moved by t with B.
 
 @ thm_image_of_box
 If b gives contents of an open box in X and the cubical map k goes from X to Y, then ImageOfBox gives contents of the same open box in Y. Its value at a substitution r on the box is k(b(r)).

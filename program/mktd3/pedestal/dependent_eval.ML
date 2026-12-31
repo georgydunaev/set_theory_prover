@@ -14,6 +14,14 @@ struct
   open DependentReduction
   open DependentDefinitions
 
+  (* [WHY] Conversion does not look at types. It accepts terms of one type only when their values in the model are equal
+     (docs/reference/models/mktd3_model.tex, Theorem "conversion of the checker"). The proof goes case by case through `loop` and
+     `heads` below, so it has to be read again when a case changes. It needs three things:
+       - Eta is a comparison, never a reduction: fn (X : SmallType 0) => f X is not f when f takes every large type.
+       - App, Fst and Snd are compared through their heads, not by `loop`: two functions with equal applications need not have
+         one type, and `loop` says nothing about terms of different types.
+       - `loop` and `heads` get normal terms only. *)
+
   (* Full computational conversion plus bounded definition exposure. Shared
      fuel covers both operands and every repeated beta/delta phase. A closed
      formula may expose itself through comprehension: exhaustion is observable,
@@ -58,11 +66,36 @@ struct
             | Const _ => not (Option.isSome (lookupDefinition t))
             | _ => false
           fun parts x y p = loop x (normal (Fst p)) andalso loop y (normal (Snd p))
+          (* Eta: fn (x : A) => b and p are the same function if b and p x are the same for each x : A.
+             [WHY] A is the domain of p too, because the two are compared at one type. *)
+          fun pointwise x b p =
+            let val z = fresh "%conv" (x :: freeVars b @ freeVars p)
+            in loop (subst x (Var z) b) (normal (App (p, Var z))) end
+          (* Two terms that are applied or projected: the same variable or constant with equal arguments.
+             A defined constant is unfolded below, together with its arguments. *)
+          fun heads f g = case (f, g) of
+              (Var x, Var y) => x = y
+            | (Const c, Const d) => c = d
+            | (App (f, x), App (g, y)) => heads f g andalso loop x y
+            | (Fst x, Fst y) => heads x y
+            | (Snd x, Snd y) => heads x y
+            | _ => recursors f g
+          (* the types of all parts follow from the first ones, which are types themselves *)
+          and recursors f g = case (f, g) of
+              (SumRec (a, b, p, l, r, v), SumRec (a2, b2, p2, l2, r2, v2)) => both [a, b, p, l, r, v] [a2, b2, p2, l2, r2, v2]
+            | (WRec (a, b, p, e, t), WRec (a2, b2, p2, e2, t2)) => both [a, b, p, e, t] [a2, b2, p2, e2, t2]
+            | (TreeRec (a, p, l, b, t), TreeRec (a2, p2, l2, b2, t2)) => both [a, p, l, b, t] [a2, p2, l2, b2, t2]
+            | (ListRec (a, p, z, st, t), ListRec (b, q, w, step, u)) => both [a, p, z, st, t] [b, q, w, step, u]
+            | (NatRec (p, z, st, n), NatRec (q, w, step, m)) => both [p, z, st, n] [q, w, step, m]
+            | (Transport (t, p, x, y, e, px), Transport (u, q, v, w, f, qv)) =>
+                both [t, p, x, y, e, px] [u, q, v, w, f, qv]
+            | _ => false
           fun structural () = case (a, b) of
               (Pi (x, a1, b1), Pi (y, a2, b2)) => binders x a1 b1 y a2 b2
             | (Sigma (x, a1, b1), Sigma (y, a2, b2)) => binders x a1 b1 y a2 b2
             | (Lam (x, a1, b1), Lam (y, a2, b2)) => binders x a1 b1 y a2 b2
-            | (App (f, x), App (g, y)) => both [f, x] [g, y]
+            | (Lam (x, _, b1), p) => neutral p andalso pointwise x b1 p
+            | (p, Lam (y, _, b2)) => neutral p andalso pointwise y b2 p
             | (Pair (x, y), Pair (u, v)) => both [x, y] [u, v]
             | (Pair (x, y), p) => neutral p andalso parts x y p
             | (p, Pair (x, y)) => neutral p andalso parts x y p
@@ -70,26 +103,17 @@ struct
             | (TSum (a, b), TSum (a2, b2)) => both [a, b] [a2, b2]
             | (InL (a, b, x), InL (a2, b2, x2)) => both [a, b, x] [a2, b2, x2]
             | (InR (a, b, x), InR (a2, b2, x2)) => both [a, b, x] [a2, b2, x2]
-            | (SumRec (a, b, p, l, r, v), SumRec (a2, b2, p2, l2, r2, v2)) => both [a, b, p, l, r, v] [a2, b2, p2, l2, r2, v2]
             | (TTree a, TTree a2) => both [a] [a2]
             | (TW (a, b), TW (a2, b2)) => both [a, b] [a2, b2]
             | (Sup (a, b, x, s), Sup (a2, b2, x2, s2)) => both [a, b, x, s] [a2, b2, x2, s2]
-            | (WRec (a, b, p, e, t), WRec (a2, b2, p2, e2, t2)) => both [a, b, p, e, t] [a2, b2, p2, e2, t2]
             | (Leaf (a, x), Leaf (a2, x2)) => both [a, x] [a2, x2]
             | (Branch (a, l, r), Branch (a2, l2, r2)) => both [a, l, r] [a2, l2, r2]
-            | (TreeRec (a, p, l, b, t), TreeRec (a2, p2, l2, b2, t2)) => both [a, p, l, b, t] [a2, p2, l2, b2, t2]
             | (TList x, TList y) => loop x y
             | (Nil x, Nil y) => loop x y
             | (Cons (a, h, t), Cons (b, j, u)) => both [a, h, t] [b, j, u]
-            | (ListRec (a, p, z, st, t), ListRec (b, q, w, step, u)) => both [a, p, z, st, t] [b, q, w, step, u]
             | (Succ x, Succ y) => loop x y
-            | (Fst x, Fst y) => loop x y
-            | (Snd x, Snd y) => loop x y
             | (Refl x, Refl y) => loop x y
-            | (NatRec (p, z, st, n), NatRec (q, w, step, m)) => both [p, z, st, n] [q, w, step, m]
-            | (Transport (t, p, x, y, e, px), Transport (u, q, v, w, f, qv)) =>
-                both [t, p, x, y, e, px] [u, q, v, w, f, qv]
-            | _ => false
+            | _ => heads a b
         in
           same a b orelse structural () orelse
           (* Compare common subterms before exposing definitions. In particular,

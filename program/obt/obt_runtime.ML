@@ -125,17 +125,17 @@ struct
   (* [WHY] Two strings are compared as the rules do it, byte by byte and no further than the first
      difference: a string may be typed, or not end. Two equal strings are known to the end, and are
      kept as S. NONE: an argument is no string, and the rules apply. *)
+  fun rest (S s) = At (s, 0) | rest (C ("implode", [l])) = Cells l | rest _ = raise Other
+  fun next (At (s, i)) =
+        if i >= size s then NONE else SOME (now (B (Char.ord (String.sub (s, i)))), At (s, i + 1))
+    | next (Cells l) =
+        (case force l of
+             C ("nil", [_]) => NONE
+           | C ("cons", [_, u, m]) => SOME (u, Cells m)
+           | _ => raise Other)
+  fun known (u : Th) : int = case byteCode u of SOME k => k | NONE => raise Other
   fun eqString (a : Th, b : Th) : bool option =
     let
-      fun rest (S s) = At (s, 0) | rest (C ("implode", [l])) = Cells l | rest _ = raise Other
-      fun next (At (s, i)) =
-            if i >= size s then NONE else SOME (now (B (Char.ord (String.sub (s, i)))), At (s, i + 1))
-        | next (Cells l) =
-            (case force l of
-                 C ("nil", [_]) => NONE
-               | C ("cons", [_, u, m]) => SOME (u, Cells m)
-               | _ => raise Other)
-      fun known u = case byteCode u of SOME k => k | NONE => raise Other
       fun go (x, y, seen) =
         case (next x, next y) of
             (NONE, NONE) =>
@@ -149,8 +149,23 @@ struct
         | (v, w) => (SOME (go (rest v, rest w, [])) handle Other => NONE)
     end
 
+  (* the first string is before the second: the first different byte decides, as in the rules *)
+  fun ltString (a : Th, b : Th) : bool option =
+    let
+      fun go (x, y) =
+        case (next x, next y) of
+            (_, NONE) => false
+          | (NONE, SOME _) => true
+          | (SOME (u, x'), SOME (v, y')) =>
+              let val j = known u val k = known v in j < k orelse (j = k andalso go (x', y')) end
+    in
+      case (force a, force b) of
+          (S s, S t) => SOME (String.compare (s, t) = LESS)
+        | (v, w) => (SOME (go (rest v, rest w)) handle Other => NONE)
+    end
+
   (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
-     addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality of strings
+     addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality and order of strings
      and the string of given codes
      (obt_extract.ML recognizes them) compute here on unbounded integers, bytes and SML strings; their rules would take a step
      for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
@@ -167,6 +182,7 @@ struct
     in
       case (kind, args) of
           ("eqString", [a, b]) => Option.map truth (eqString (a, b))
+        | ("ltString", [a, b]) => Option.map truth (ltString (a, b))
         | ("ord8", [a]) => Option.map (N o IntInf.fromInt) (byteCode a)
         | ("chr8", [a]) =>
             (case number a of

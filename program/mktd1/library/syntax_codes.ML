@@ -56,7 +56,21 @@ in
   fun conjunct 1 _ th = th
     | conjunct _ 0 th = andE1 th
     | conjunct n i th = conjunct (n - 1) (i - 1) (andE2 th)
-  (* |- set0 in setk /\ ... /\ set(k-1) in setk, for k > 0
+  (* Facts that a proof uses one at a time, under one name: their conjunction, or name_1 and name_2, each with a half of them.
+     factAt i gives the fact i back, counted from 0.
+     [WHY] The conjunction of more than 20 of these facts would exceed the limit of a statement, 160 symbols
+     (tools/check_statement_sizes.py). *)
+  local
+    fun joined ths = List.foldr (fn (th,rest) => andI th rest) (List.last ths) (List.take (ths,length ths - 1))
+    fun named label ths = (length ths,DefGen.verify label (joined ths))
+  in
+    fun namedFacts label ths =
+      if length ths <= 20 then [named label ths]
+      else let val half = (length ths + 1) div 2 in [named (label ^ "_1") (List.take (ths,half)),named (label ^ "_2") (List.drop (ths,half))] end
+    fun factAt i ((n,th) :: rest) = if i < n then conjunct n i th else factAt (i - n) rest
+      | factAt _ [] = err "factAt"
+  end
+  (* |- set0 in setk, ..., |- set(k-1) in setk, for k > 0
      [WHY] Named: a proof that two tags differ showed the way from the smaller one up to the larger one each time. *)
   val numeralMembers =
     let
@@ -65,13 +79,12 @@ in
         else
           let
             fun member i = toNumeral k (In (num i) (num k))
-              (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (conjunct (k - 1) i (valOf previous)))
-            fun all i = if i = k - 1 then member i else andI (member i) (all (i + 1))
-            val th = DefGen.verify ("lem_numeral_" ^ Int.toString k ^ "_members") (all 0)
-          in th :: lemmas (k + 1) (SOME th) end
-    in lemmas 1 NONE end
+              (if i = k - 1 then selfInSuccessor (numeralSet i) else oldInSuccessor (factAt i previous))
+            val facts = namedFacts ("lem_numeral_" ^ Int.toString k ^ "_members") (List.tabulate (k,member))
+          in facts :: lemmas (k + 1) facts end
+    in lemmas 1 [] end
   (* |- seti in setk, for i < k *)
-  fun memberOfNumeral i k = conjunct k i (List.nth (numeralMembers,k - 1))
+  fun memberOfNumeral i k = factAt i (List.nth (numeralMembers,k - 1))
   val emptyIsZero = Thm.PedestalDef (hd numeral_certs) []                                (* set0 = the empty set *)
   val lem_containing_empty_is_no_pair = SeqKit.lawUnder "lem_containing_empty_is_no_pair" [vn,va,vb]
     (fn [n,_,_] => [In emp n] | _ => err "lem_containing_empty_is_no_pair")

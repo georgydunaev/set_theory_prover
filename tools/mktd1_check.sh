@@ -42,12 +42,15 @@ for f in "${files[@]}"; do
 done
 log="$(mktemp)"
 trap 'rm -f "${log}"' EXIT
-# [WHY] One Poly/ML at a time in the 4 GiB container (same locks as tools/heap_debug.sh).
-exec 9>"${REPO}/build/pedestal-gate.lock"
-flock -w 1800 9 || { echo "pedestal-gate.lock busy" >&2; exit 1; }
-if [ -d /botworkspace/testing ]; then
-  exec 8>/botworkspace/testing/poly.lock
-  flock -w 1800 8 || { echo "testing/poly.lock busy (detached run)" >&2; exit 1; }
+# [WHY] One Poly/ML at a time in the 4 GiB container (same locks as tools/heap_debug.sh). A caller that holds them, such as
+# the gate with tests/test_error_messages.py, says so: waiting for the caller would never end.
+if [ -z "${OBELISK_POLY_LOCK_HELD:-}" ]; then
+  exec 9>"${REPO}/build/pedestal-gate.lock"
+  flock -w 1800 9 || { echo "pedestal-gate.lock busy" >&2; exit 1; }
+  if [ -d /botworkspace/testing ]; then
+    exec 8>/botworkspace/testing/poly.lock
+    flock -w 1800 8 || { echo "testing/poly.lock busy (detached run)" >&2; exit 1; }
+  fi
 fi
 set +e
 (cd "${REPO}/program" && timeout "${MKTD1A_CHECK_TIMEOUT:-600}" poly -q --maxheap 3300 </dev/null --eval '
