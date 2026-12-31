@@ -50,7 +50,7 @@ refuses broken proofs; a test with random proofs compares its verdicts with thos
 | MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems, 3 minutes |
 | NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second; proved correct: `nbgt_checker_correct.obt` |
 | MKTD2 | done: `mktd2_checker.obt` (`mktd2_checker.obt.dev.md`), the machine of MKTD3 with the strict rules, all definitions, axioms and theorems, 13 seconds; proved for the rules of MKTD3, not for the strict ones: `mktd2_checker_correct.obt` |
-| MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs is left out, because it is too large |
+| MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs is left out, because it is too large; proved correct: `mktds_checker_correct.obt` |
 
 The proofs that the checkers are correct go on with MKTD1A.
 

@@ -1,0 +1,439 @@
+# program/obt/checkers/mktds_rules_correct.obt
+# Each rule of mktds_checker.obt gives only what the rules of MKTDS give (mktds_rules.obt): if everything on the stack is good, then so is
+# everything on the stack that the rule leaves. Used in mktds_checker_correct.obt.
+use "mktds_rules.obt";
+use "mktds_laws.obt";
+
+# what is on the stack is as the rules say
+Type Good
+  Formation
+    (g : (Store Entry)) (it : Item) |- (Good g it) : type ;
+    (g : (Store Entry)) (th : Thm) |- (GoodThm g th) : type ;
+  Introduction
+    # No rule of its own: (Good g it) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Good g it) stands for what the Computation rules give, and is used as that is.
+  Computation
+    (g : (Store Entry)) (t : Tm) |- (Good g (aTerm t)) =COMP= (Formed g termS t) : type ;
+    (g : (Store Entry)) (p : Tm) |- (Good g (aForm p)) =COMP= (Formed g formS p) : type ;
+    (g : (Store Entry)) (c : Cond) |- (Good g (aCond c)) =COMP= (FormedCond g c) : type ;
+    (g : (Store Entry)) (u : Put) |- (Good g (aPut u)) =COMP= (FormedPut g u) : type ;
+    (g : (Store Entry)) (th : Thm) |- (Good g (aProof th)) =COMP= (GoodThm g th) : type ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) |- (GoodThm g (thm cs hs p)) =COMP= (Theorem g cs hs p) : type ;
+  Uniqueness
+    # No rule of its own: (Good g it) stands for what the Computation rules give, and what is unique there is unique here.
+End ;
+
+abbrevType AllGood (g : (Store Entry)) (st : (List Item)) := (AllIn Item (i. (Good g i)) st) ;
+# if there is a new stack, all on it is good
+abbrevType Went (g : (Store Entry)) (o : (Answer (List Item))) := (IfDone (List Item) (st. (AllGood g st)) o) ;
+
+Section (g : (Store Entry)) ;
+let A st := (AllGood g st) ;
+let W o := (Went g o) ;
+let AllForms es := (AllIn Tm (z. (Formed g formS z)) es) ;
+
+# ==== the parts of the rules ====
+
+Schema demand_ok (b : Bool) (m : String) (o : (Answer (List Item))) (h(v : (Holds b)) : (W o)) : (W (demand b m o))
+  := (ite_cases (Answer (List Item)) (o. (W o)) b o (fault m) (v. (h v)) (v. star)) ;
+
+Schema under_ok (known cs : (List Cond)) (k(ds : (List Cond)) : (Answer (List Item))) (h(ds : (List Cond)) (e : (Left known cs ds)) : (W (k (joinConds known ds)))) : (W (under known cs (ds. (k ds))))
+  := (and_then (List Cond) (List Item) (st. (A st)) (leftOf known (nil Cond) cs) (ds. (k (joinConds known ds))) (ds. e. (h ds e))) ;
+
+Schema putUnder_ok (known : (List Cond)) (t : Tm) (x : Var) (p : Tm) (k(ds : (List Cond)) (q : Tm) : (Answer (List Item)))
+    (h(ds : (List Cond)) (e : (Left known (free1 t x p) ds)) : (W (k (joinConds known ds) (put (joinConds known ds) t x p)))) : (W (putUnder known t x p (ds. q. (k ds q))))
+  := (under_ok g known (free1 t x p) (ds. (k ds (put ds t x p))) (ds. e. (h ds e))) ;
+
+Schema popTerm_ok (m : String) (st : (List Item)) (a : (A st)) (k(e : Tm) (s1 : (List Item)) : (Answer (List Item))) (h(e : Tm) (s1 : (List Item)) (d : (Formed g termS e)) (b : (A s1)) : (W (k e s1))) : (W (popTerm m st (e. s1. (k e s1))))
+  := ((list_rec Item (st. (Pi (a : (A st)) -> (W (popTerm m st (e. s1. (k e s1)))))) (fn (a : Unit) => star)
+       (it. s1. i. (item_rec (it. (Pi (a : (A (cons Item it s1))) -> (W (popTerm m (cons Item it s1) (e. s1. (k e s1))))))
+         (t. (fn (a : (A (cons Item (aTerm t) s1))) => (h t s1 (fst a) (snd a))))
+         (t. (fn (a : (A (cons Item (aForm t) s1))) => star))
+         (c. (fn (a : (A (cons Item (aCond c) s1))) => star))
+         (u. (fn (a : (A (cons Item (aPut u) s1))) => star))
+         (th. (fn (a : (A (cons Item (aProof th) s1))) => star)) it)) st) a) ;
+
+Schema popForm_ok (m : String) (st : (List Item)) (a : (A st)) (k(e : Tm) (s1 : (List Item)) : (Answer (List Item))) (h(e : Tm) (s1 : (List Item)) (d : (Formed g formS e)) (b : (A s1)) : (W (k e s1))) : (W (popForm m st (e. s1. (k e s1))))
+  := ((list_rec Item (st. (Pi (a : (A st)) -> (W (popForm m st (e. s1. (k e s1)))))) (fn (a : Unit) => star)
+       (it. s1. i. (item_rec (it. (Pi (a : (A (cons Item it s1))) -> (W (popForm m (cons Item it s1) (e. s1. (k e s1))))))
+         (t. (fn (a : (A (cons Item (aTerm t) s1))) => star))
+         (t. (fn (a : (A (cons Item (aForm t) s1))) => (h t s1 (fst a) (snd a))))
+         (c. (fn (a : (A (cons Item (aCond c) s1))) => star))
+         (u. (fn (a : (A (cons Item (aPut u) s1))) => star))
+         (th. (fn (a : (A (cons Item (aProof th) s1))) => star)) it)) st) a) ;
+
+Schema popCond_ok (m : String) (st : (List Item)) (a : (A st)) (k(e : Cond) (s1 : (List Item)) : (Answer (List Item))) (h(e : Cond) (s1 : (List Item)) (d : (FormedCond g e)) (b : (A s1)) : (W (k e s1))) : (W (popCond m st (e. s1. (k e s1))))
+  := ((list_rec Item (st. (Pi (a : (A st)) -> (W (popCond m st (e. s1. (k e s1)))))) (fn (a : Unit) => star)
+       (it. s1. i. (item_rec (it. (Pi (a : (A (cons Item it s1))) -> (W (popCond m (cons Item it s1) (e. s1. (k e s1))))))
+         (t. (fn (a : (A (cons Item (aTerm t) s1))) => star))
+         (t. (fn (a : (A (cons Item (aForm t) s1))) => star))
+         (c. (fn (a : (A (cons Item (aCond c) s1))) => (h c s1 (fst a) (snd a))))
+         (u. (fn (a : (A (cons Item (aPut u) s1))) => star))
+         (th. (fn (a : (A (cons Item (aProof th) s1))) => star)) it)) st) a) ;
+
+Schema popPut_ok (m : String) (st : (List Item)) (a : (A st)) (k(e : Put) (s1 : (List Item)) : (Answer (List Item))) (h(e : Put) (s1 : (List Item)) (d : (FormedPut g e)) (b : (A s1)) : (W (k e s1))) : (W (popPut m st (e. s1. (k e s1))))
+  := ((list_rec Item (st. (Pi (a : (A st)) -> (W (popPut m st (e. s1. (k e s1)))))) (fn (a : Unit) => star)
+       (it. s1. i. (item_rec (it. (Pi (a : (A (cons Item it s1))) -> (W (popPut m (cons Item it s1) (e. s1. (k e s1))))))
+         (t. (fn (a : (A (cons Item (aTerm t) s1))) => star))
+         (t. (fn (a : (A (cons Item (aForm t) s1))) => star))
+         (c. (fn (a : (A (cons Item (aCond c) s1))) => star))
+         (u. (fn (a : (A (cons Item (aPut u) s1))) => (h u s1 (fst a) (snd a))))
+         (th. (fn (a : (A (cons Item (aProof th) s1))) => star)) it)) st) a) ;
+
+Schema popThm_ok (m : String) (st : (List Item)) (a : (A st)) (k(e : Thm) (s1 : (List Item)) : (Answer (List Item))) (h(e : Thm) (s1 : (List Item)) (d : (GoodThm g e)) (b : (A s1)) : (W (k e s1))) : (W (popThm m st (e. s1. (k e s1))))
+  := ((list_rec Item (st. (Pi (a : (A st)) -> (W (popThm m st (e. s1. (k e s1)))))) (fn (a : Unit) => star)
+       (it. s1. i. (item_rec (it. (Pi (a : (A (cons Item it s1))) -> (W (popThm m (cons Item it s1) (e. s1. (k e s1))))))
+         (t. (fn (a : (A (cons Item (aTerm t) s1))) => star))
+         (t. (fn (a : (A (cons Item (aForm t) s1))) => star))
+         (c. (fn (a : (A (cons Item (aCond c) s1))) => star))
+         (u. (fn (a : (A (cons Item (aPut u) s1))) => star))
+         (th. (fn (a : (A (cons Item (aProof th) s1))) => (h th s1 (fst a) (snd a)))) it)) st) a) ;
+
+Schema popSorted_ok (m : String) (st : (List Item)) (a : (A st)) (k(so : Sort) (e : Tm) (s1 : (List Item)) : (Answer (List Item))) (h(so : Sort) (e : Tm) (s1 : (List Item)) (d : (Formed g so e)) (b : (A s1)) : (W (k so e s1))) : (W (popSorted m st (so. e. s1. (k so e s1))))
+  := ((list_rec Item (st. (Pi (a : (A st)) -> (W (popSorted m st (so. e. s1. (k so e s1)))))) (fn (a : Unit) => star)
+       (it. s1. i. (item_rec (it. (Pi (a : (A (cons Item it s1))) -> (W (popSorted m (cons Item it s1) (so. e. s1. (k so e s1))))))
+         (t. (fn (a : (A (cons Item (aTerm t) s1))) => (h termS t s1 (fst a) (snd a))))
+         (t. (fn (a : (A (cons Item (aForm t) s1))) => (h formS t s1 (fst a) (snd a))))
+         (c. (fn (a : (A (cons Item (aCond c) s1))) => star))
+         (u. (fn (a : (A (cons Item (aPut u) s1))) => star))
+         (th. (fn (a : (A (cons Item (aProof th) s1))) => star)) it)) st) a) ;
+
+Schema popProof_ok (m : String) (st : (List Item)) (a : (A st)) (k(cs : (List Cond)) (hs : (List Tm)) (p : Tm) (s1 : (List Item)) : (Answer (List Item)))
+    (h(cs : (List Cond)) (hs : (List Tm)) (p : Tm) (s1 : (List Item)) (d : (Theorem g cs hs p)) (b : (A s1)) : (W (k cs hs p s1))) : (W (popProof m st (cs. hs. p. s1. (k cs hs p s1))))
+  := (popThm_ok g m st a (th. s1. (onThm th (cs. hs. p. (k cs hs p s1)))) (th. s1. d. b.
+       ((thm_rec (th. (Pi (d : (GoodThm g th)) -> (W (onThm th (cs. hs. p. (k cs hs p s1)))))) (cs. hs. p. (fn (d : (Theorem g cs hs p)) => (h cs hs p s1 d b))) th) d))) ;
+
+End ;
+
+# P: what is known of the formula p, and of its parts when it is taken apart
+Section (g : (Store Entry)) (s m : String) (P(p : Tm) : type) (p : Tm) (d : (P p)) ;
+let W o := (Went g o) ;
+
+Schema withMembers_ok (k(es : (List Tm)) : (Answer (List Item))) (h(es : (List Tm)) (d : (P (node s (nil Var) es))) : (W (k es))) : (W (withMembers s m p (es. (k es))))
+  := ((tm_rec (p. (Pi (d : (P p)) -> (W (withMembers s m p (es. (k es)))))) (es. Unit) (x. (fn (d : (P (var x))) => star))
+       (f. xs. es. i. (fn (d : (P (node f xs es))) => (demand_ok g (eqString f s) m (onNil Var (Answer (List Item)) xs (k es) (fault m)) (v.
+         ((list_rec Var (xs. (Pi (d : (P (node f xs es))) -> (W (onNil Var (Answer (List Item)) xs (k es) (fault m)))))
+           (fn (d : (P (node f (nil Var) es))) => (h es (transport (z. (P (node z (nil Var) es))) ((same_strings f s) v) d)))
+           (x. xs. i. (fn (d : (P (node f (cons Var x xs) es))) => star)) xs) d)))))
+       (f. so. (fn (d : (P (meta f so))) => star)) (e. t. x. i. j. (fn (d : (P (sub e t x))) => star)) star (e. es. i. j. star) p) d) ;
+
+Schema withBound_ok (k(x : Var) (es : (List Tm)) : (Answer (List Item))) (h(x : Var) (es : (List Tm)) (d : (P (node s (list1 Var x) es))) : (W (k x es))) : (W (withBound s m p (x. es. (k x es))))
+  := ((tm_rec (p. (Pi (d : (P p)) -> (W (withBound s m p (x. es. (k x es)))))) (es. Unit) (x. (fn (d : (P (var x))) => star))
+       (f. xs. es. i. (fn (d : (P (node f xs es))) => (demand_ok g (eqString f s) m (onCons Var (Answer (List Item)) xs (x. ys. (onNil Var (Answer (List Item)) ys (k x es) (fault m))) (fault m)) (v.
+         ((list_rec Var (xs. (Pi (d : (P (node f xs es))) -> (W (onCons Var (Answer (List Item)) xs (x. ys. (onNil Var (Answer (List Item)) ys (k x es) (fault m))) (fault m)))))
+           (fn (d : (P (node f (nil Var) es))) => star)
+           (x. xs. i. (list_rec Var (xs. (Pi (d : (P (node f (cons Var x xs) es))) -> (W (onNil Var (Answer (List Item)) xs (k x es) (fault m)))))
+             (fn (d : (P (node f (list1 Var x) es))) => (h x es (transport (z. (P (node z (list1 Var x) es))) ((same_strings f s) v) d)))
+             (y. ys. j. (fn (d : (P (node f (cons Var x (cons Var y ys)) es))) => star)) xs)) xs) d)))))
+       (f. so. (fn (d : (P (meta f so))) => star)) (e. t. x. i. j. (fn (d : (P (sub e t x))) => star)) star (e. es. i. j. star) p) d) ;
+
+End ;
+
+# the same for a list of arguments
+Section (g : (Store Entry)) (m : String) (P(es : (List Tm)) : type) (es : (List Tm)) (d : (P es)) ;
+let W o := (Went g o) ;
+
+Schema given0_ok (o : (Answer (List Item))) (h(d : (P (nil Tm))) : (W o)) : (W (given0 m es o))
+  := ((list_rec Tm (es. (Pi (d : (P es)) -> (W (given0 m es o)))) (fn (d : (P (nil Tm))) => (h d)) (a. es. i. (fn (d : (P (cons Tm a es))) => star)) es) d) ;
+
+Schema given1_ok (k(a : Tm) : (Answer (List Item))) (h(a : Tm) (d : (P (list1 Tm a))) : (W (k a))) : (W (given1 m es (a. (k a))))
+  := ((list_rec Tm (es. (Pi (d : (P es)) -> (W (given1 m es (a. (k a)))))) (fn (d : (P (nil Tm))) => star)
+       (a. es. i. (fn (d : (P (cons Tm a es))) => (given0_ok g m (z. (P (cons Tm a z))) es d (k a) (d. (h a d))))) es) d) ;
+
+Schema given2_ok (k(a : Tm) (b : Tm) : (Answer (List Item))) (h(a : Tm) (b : Tm) (d : (P (list2 Tm a b))) : (W (k a b))) : (W (given2 m es (a. b. (k a b))))
+  := ((list_rec Tm (es. (Pi (d : (P es)) -> (W (given2 m es (a. b. (k a b)))))) (fn (d : (P (nil Tm))) => star)
+       (a. es. i. (fn (d : (P (cons Tm a es))) => (given1_ok g m (z. (P (cons Tm a z))) es d (b. (k a b)) (b. d. (h a b d))))) es) d) ;
+
+End ;
+
+Section (g : (Store Entry)) (s m : String) (P(p : Tm) : type) (p : Tm) (d : (P p)) ;
+let W o := (Went g o) ;
+
+Schema withOne_ok (k(a : Tm) : (Answer (List Item))) (h(a : Tm) (d : (P (node1 s a))) : (W (k a))) : (W (withOne s m p (a. (k a))))
+  := (withMembers_ok g s m (p. (P p)) p d (es. (given1 m es (a. (k a)))) (es. d. (given1_ok g m (z. (P (node s (nil Var) z))) es d (a. (k a)) (a. d. (h a d))))) ;
+
+Schema withTwo_ok (k(a : Tm) (b : Tm) : (Answer (List Item))) (h(a : Tm) (b : Tm) (d : (P (node2 s a b))) : (W (k a b))) : (W (withTwo s m p (a. b. (k a b))))
+  := (withMembers_ok g s m (p. (P p)) p d (es. (given2 m es (a. b. (k a b)))) (es. d. (given2_ok g m (z. (P (node s (nil Var) z))) es d (a. b. (k a b)) (a. b. d. (h a b d))))) ;
+
+Schema withBind_ok (k(x : Var) (a : Tm) : (Answer (List Item))) (h(x : Var) (a : Tm) (d : (P (bind s x a))) : (W (k x a))) : (W (withBind s m p (x. a. (k x a))))
+  := (withBound_ok g s m (p. (P p)) p d (x. es. (given1 m es (a. (k x a)))) (x. es. d. (given1_ok g m (z. (P (node s (list1 Var x) z))) es d (a. (k x a)) (a. d. (h x a d))))) ;
+
+Schema withBindIn_ok (k(x : Var) (a : Tm) (b : Tm) : (Answer (List Item))) (h(x : Var) (a : Tm) (b : Tm) (d : (P (bindIn s x a b))) : (W (k x a b))) : (W (withBindIn s m p (x. a. b. (k x a b))))
+  := (withBound_ok g s m (p. (P p)) p d (x. es. (given2 m es (a. b. (k x a b)))) (x. es. d. (given2_ok g m (z. (P (node s (list1 Var x) z))) es d (a. b. (k x a b)) (a. b. d. (h x a b d))))) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+let A st := (AllGood g st) ;
+let W o := (Went g o) ;
+let AllForms es := (AllIn Tm (z. (Formed g formS z)) es) ;
+let AllThms ths := (AllIn Thm (z. (GoodThm g z)) ths) ;
+
+Schema proofs_ok (k(us : (List Thm)) (rest : (List Item)) : (Answer (List Item))) (h(us : (List Thm)) (rest : (List Item)) (t : (AllIn Thm (z. (GoodThm g z)) us)) (a : (A rest)) : (W (k us rest))) (n : Nat)
+    : (Pi (us : (List Thm)) (st : (List Item)) (t : (AllIn Thm (z. (GoodThm g z)) us)) (a : (A st)) -> (W (proofs n us st (us. rest. (k us rest)))))
+  := (nat_rec (n. (Pi (us : (List Thm)) (st : (List Item)) (t : (AllIn Thm (z. (GoodThm g z)) us)) (a : (A st)) -> (W (proofs n us st (us. rest. (k us rest))))))
+       (fn (us : (List Thm)) (st : (List Item)) (t : (AllIn Thm (z. (GoodThm g z)) us)) (a : (A st)) => (h us st t a))
+       (n. i. (fn (us : (List Thm)) (st : (List Item)) (t : (AllIn Thm (z. (GoodThm g z)) us)) (a : (A st)) =>
+         (popThm_ok g "a proof is missing" st a (e. s1. (proofs n (cons Thm e us) s1 (us. rest. (k us rest)))) (e. s1. d. b. (i (cons Thm e us) s1 (pair (z. (AllIn Thm (z. (GoodThm g z)) us)) d t) b))))) n) ;
+
+Schema forms_ok (k(us : (List Tm)) (rest : (List Item)) : (Answer (List Item))) (h(us : (List Tm)) (rest : (List Item)) (t : (AllIn Tm (z. (Formed g formS z)) us)) (a : (A rest)) : (W (k us rest))) (n : Nat)
+    : (Pi (us : (List Tm)) (st : (List Item)) (t : (AllIn Tm (z. (Formed g formS z)) us)) (a : (A st)) -> (W (forms n us st (us. rest. (k us rest)))))
+  := (nat_rec (n. (Pi (us : (List Tm)) (st : (List Item)) (t : (AllIn Tm (z. (Formed g formS z)) us)) (a : (A st)) -> (W (forms n us st (us. rest. (k us rest))))))
+       (fn (us : (List Tm)) (st : (List Item)) (t : (AllIn Tm (z. (Formed g formS z)) us)) (a : (A st)) => (h us st t a))
+       (n. i. (fn (us : (List Tm)) (st : (List Item)) (t : (AllIn Tm (z. (Formed g formS z)) us)) (a : (A st)) =>
+         (popForm_ok g "a formula is missing" st a (e. s1. (forms n (cons Tm e us) s1 (us. rest. (k us rest)))) (e. s1. d. b. (i (cons Tm e us) s1 (pair (z. (AllIn Tm (z. (Formed g formS z)) us)) d t) b))))) n) ;
+
+Schema conditions_ok (k(us : (List Cond)) (rest : (List Item)) : (Answer (List Item))) (h(us : (List Cond)) (rest : (List Item)) (t : (AllIn Cond (z. (FormedCond g z)) us)) (a : (A rest)) : (W (k us rest))) (n : Nat)
+    : (Pi (us : (List Cond)) (st : (List Item)) (t : (AllIn Cond (z. (FormedCond g z)) us)) (a : (A st)) -> (W (conditions n us st (us. rest. (k us rest)))))
+  := (nat_rec (n. (Pi (us : (List Cond)) (st : (List Item)) (t : (AllIn Cond (z. (FormedCond g z)) us)) (a : (A st)) -> (W (conditions n us st (us. rest. (k us rest))))))
+       (fn (us : (List Cond)) (st : (List Item)) (t : (AllIn Cond (z. (FormedCond g z)) us)) (a : (A st)) => (h us st t a))
+       (n. i. (fn (us : (List Cond)) (st : (List Item)) (t : (AllIn Cond (z. (FormedCond g z)) us)) (a : (A st)) =>
+         (popCond_ok g "a condition is missing" st a (e. s1. (conditions n (cons Cond e us) s1 (us. rest. (k us rest)))) (e. s1. d. b. (i (cons Cond e us) s1 (pair (z. (AllIn Cond (z. (FormedCond g z)) us)) d t) b))))) n) ;
+
+Schema putsOf_ok (k(us : (List Put)) (rest : (List Item)) : (Answer (List Item))) (h(us : (List Put)) (rest : (List Item)) (t : (AllIn Put (z. (FormedPut g z)) us)) (a : (A rest)) : (W (k us rest))) (n : Nat)
+    : (Pi (us : (List Put)) (st : (List Item)) (t : (AllIn Put (z. (FormedPut g z)) us)) (a : (A st)) -> (W (putsOf n us st (us. rest. (k us rest)))))
+  := (nat_rec (n. (Pi (us : (List Put)) (st : (List Item)) (t : (AllIn Put (z. (FormedPut g z)) us)) (a : (A st)) -> (W (putsOf n us st (us. rest. (k us rest))))))
+       (fn (us : (List Put)) (st : (List Item)) (t : (AllIn Put (z. (FormedPut g z)) us)) (a : (A st)) => (h us st t a))
+       (n. i. (fn (us : (List Put)) (st : (List Item)) (t : (AllIn Put (z. (FormedPut g z)) us)) (a : (A st)) =>
+         (popPut_ok g "an assignment is missing" st a (e. s1. (putsOf n (cons Put e us) s1 (us. rest. (k us rest)))) (e. s1. d. b. (i (cons Put e us) s1 (pair (z. (AllIn Put (z. (FormedPut g z)) us)) d t) b))))) n) ;
+
+# a member of a conjunction, with the members before and after it
+Schema member_ok (es : (List Tm)) (k(e : Tm) : (Answer (List Item))) (n : Nat)
+    : (Pi (h : (Pi (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) es)) -> (W (k p)))) -> (W (member n es (e. (k e)))))
+  := ((list_rec Tm (es. (Pi (n : Nat) (h : (Pi (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) es)) -> (W (k p)))) -> (W (member n es (e. (k e))))))
+       (fn (n : Nat) (h : (Pi (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) (nil Tm))) -> (W (k p)))) => star)
+       (a. es. i. (fn (n : Nat) => (nat_rec (n. (Pi (h : (Pi (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) (cons Tm a es))) -> (W (k p)))) -> (W (member n (cons Tm a es) (e. (k e))))))
+         (fn (h : (Pi (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) (cons Tm a es))) -> (W (k p)))) => (h (nil Tm) a es (refl (cons Tm a es))))
+         (n. j. (fn (h : (Pi (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) (cons Tm a es))) -> (W (k p)))) =>
+           (i n (fn (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) es)) => (h (cons Tm a ls) p ms (map_eq (List Tm) (List Tm) (z. (cons Tm a z)) (around ls p ms) es e)))))) n))) es) n) ;
+
+Schema inserted_ok (p : Tm) (n : Nat) : (Pi (es : (List Tm)) (t : (AllForms es)) (k : (Pi (es : (List Tm)) -> (Answer (List Item))))
+    (h : (Pi (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) -> (W (k (around ls p ms))))) -> (W (inserted n p es (es. (k es)))))
+  := (nat_rec (n. (Pi (es : (List Tm)) (t : (AllForms es)) (k : (Pi (es : (List Tm)) -> (Answer (List Item))))
+      (h : (Pi (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) -> (W (k (around ls p ms))))) -> (W (inserted n p es (es. (k es))))))
+       (fn (es : (List Tm)) (t : (AllForms es)) (k : (Pi (es : (List Tm)) -> (Answer (List Item)))) (h : (Pi (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) -> (W (k (around ls p ms))))) => (h (nil Tm) es star t))
+       (n. i. (fn (es : (List Tm)) => (list_rec Tm (es. (Pi (t : (AllForms es)) (k : (Pi (es : (List Tm)) -> (Answer (List Item))))
+           (h : (Pi (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) -> (W (k (around ls p ms))))) -> (W (inserted (succ n) p es (es. (k es))))))
+         (fn (t : Unit) (k : (Pi (es : (List Tm)) -> (Answer (List Item)))) (h : (Pi (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) -> (W (k (around ls p ms))))) => star)
+         (e. es. j. (fn (t : (AllForms (cons Tm e es))) (k : (Pi (es : (List Tm)) -> (Answer (List Item)))) (h : (Pi (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) -> (W (k (around ls p ms))))) =>
+           (i es (snd t) (fn (ts : (List Tm)) => (k (cons Tm e ts))) (fn (ls : (List Tm)) (ms : (List Tm)) (a : (AllForms ls)) (b : (AllForms ms)) => (h (cons Tm e ls) ms (pair (z. (AllForms ls)) (fst t) a) b))))) es))) n) ;
+
+Schema proof_of (cs : (List Cond)) (hs : (List Tm)) (p q : Tm) (v : (Holds (sameTm p q))) (d : (Theorem g cs hs p)) : (Theorem g cs hs q)
+  := (transport (z. (Theorem g cs hs z)) ((same_tm p) q v) d) ;
+Schema proof_for (cs : (List Cond)) (hs : (List Tm)) (p q : Tm) (v : (Holds (sameTm p q))) (d : (Theorem g cs hs q)) : (Theorem g cs hs p)
+  := (transport (z. (Theorem g cs hs z)) (sym Tm p q ((same_tm p) q v)) d) ;
+
+Schema all_proved (ths : (List Thm)) : (Pi (t : (AllThms ths)) -> (AllProved g (allConds ths) (allHyps ths) (conclusions ths)))
+  := (list_rec Thm (ths. (Pi (t : (AllThms ths)) -> (AllProved g (allConds ths) (allHyps ths) (conclusions ths)))) (fn (t : Unit) => (all_proved_nil g))
+       (th. ths. i. (thm_rec (th. (Pi (t : (AllThms (cons Thm th ths))) -> (AllProved g (allConds (cons Thm th ths)) (allHyps (cons Thm th ths)) (conclusions (cons Thm th ths)))))
+         (cs. hs. p. (fn (t : (AllThms (cons Thm (thm cs hs p) ths))) => (all_proved_cons g cs hs p (allConds ths) (allHyps ths) (conclusions ths) (fst t) (i (snd t))))) th)) ths) ;
+
+Schema cases_ok (r : Tm) (ps : (List Tm)) : (Pi (ths : (List Thm)) (t : (AllThms ths)) (k : (Pi (hs : (List Tm)) -> (Answer (List Item))))
+    (h : (Pi (hs : (List Tm)) (c : (Cases g r (allConds ths) hs ps)) -> (W (k hs)))) -> (W (cases r ps ths (hs. (k hs)))))
+  := (list_rec Tm (ps. (Pi (ths : (List Thm)) (t : (AllThms ths)) (k : (Pi (hs : (List Tm)) -> (Answer (List Item))))
+       (h : (Pi (hs : (List Tm)) (c : (Cases g r (allConds ths) hs ps)) -> (W (k hs)))) -> (W (cases r ps ths (hs. (k hs))))))
+       (fn (ths : (List Thm)) => (list_rec Thm (ths. (Pi (t : (AllThms ths)) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (allConds ths) hs (nil Tm))) -> (W (k hs)))) -> (W (cases r (nil Tm) ths (hs. (k hs))))))
+         (fn (t : Unit) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (nil Cond) hs (nil Tm))) -> (W (k hs)))) => (h (nil Tm) (cases_nil g r)))
+         (th. ths. i. (fn (t : (AllThms (cons Thm th ths))) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (allConds (cons Thm th ths)) hs (nil Tm))) -> (W (k hs)))) => star)) ths))
+       (p. ps. i. (fn (ths : (List Thm)) => (list_rec Thm (ths. (Pi (t : (AllThms ths)) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (allConds ths) hs (cons Tm p ps))) -> (W (k hs)))) -> (W (cases r (cons Tm p ps) ths (hs. (k hs))))))
+         (fn (t : Unit) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (nil Cond) hs (cons Tm p ps))) -> (W (k hs)))) => star)
+         (th. ths. j. (thm_rec (th. (Pi (t : (AllThms (cons Thm th ths))) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (allConds (cons Thm th ths)) hs (cons Tm p ps))) -> (W (k hs)))) -> (W (cases r (cons Tm p ps) (cons Thm th ths) (hs. (k hs))))))
+           (cs. ks. q. (fn (t : (AllThms (cons Thm (thm cs ks q) ths))) (k : (Pi (hs : (List Tm)) -> (Answer (List Item)))) (h : (Pi (hs : (List Tm)) (c : (Cases g r (joinConds cs (allConds ths)) hs (cons Tm p ps))) -> (W (k hs)))) =>
+             (demand_ok g (sameTm q r) "orE: another conclusion" (cases r ps ths (ls. (k (join (without p ks) ls)))) (v.
+               (i ths (snd t) (fn (ls : (List Tm)) => (k (join (without p ks) ls))) (fn (ls : (List Tm)) (c : (Cases g r (allConds ths) ls ps)) =>
+                 (h (join (without p ks) ls) (cases_cons g r cs ks p (allConds ths) ls ps (proof_of g cs ks q r v (fst t)) c)))))))) th)) ths))) ps) ;
+
+# p: the statement of a condition; the conditions cs are still to be looked at, those of ds stay
+Schema discharged_ok (p : Tm) (hs : (List Tm)) (q : Tm) (v : (Holds (ground p))) (b : (Theorem g (nil Cond) (nil Tm) p)) (k(us : (List Cond)) : (Answer (List Item))) (h(us : (List Cond)) (d : (Theorem g us hs q)) : (W (k us)))
+    (cs : (List Cond)) : (Pi (bo : Bool) (ds : (List Cond)) (d : (Theorem g (append Cond ds cs) hs q)) -> (W (discharged p bo cs ds (us. (k us)))))
+  := (list_rec Cond (cs. (Pi (bo : Bool) (ds : (List Cond)) (d : (Theorem g (append Cond ds cs) hs q)) -> (W (discharged p bo cs ds (us. (k us))))))
+       (fn (bo : Bool) => (bool_rec (bo. (Pi (ds : (List Cond)) (d : (Theorem g (append Cond ds (nil Cond)) hs q)) -> (W (discharged p bo (nil Cond) ds (us. (k us))))))
+         (fn (ds : (List Cond)) (d : (Theorem g (append Cond ds (nil Cond)) hs q)) => (h ds (transport (z. (Theorem g z hs q)) (append_nil Cond ds) d)))
+         (fn (ds : (List Cond)) (d : (Theorem g (append Cond ds (nil Cond)) hs q)) => star) bo))
+       (c. cs. i. (fn (bo : Bool) (ds : (List Cond)) (d : (Theorem g (append Cond ds (cons Cond c cs)) hs q)) =>
+         (ite_cases (Answer (List Item)) (o. (W o)) (andb (groundCond c) (sameTm (statement c) p)) (discharged p true cs ds (us. (k us))) (discharged p bo cs (append Cond ds (list1 Cond c)) (us. (k us)))
+           (w. (i true ds (by_discharge g ds c cs hs q (and_left (groundCond c) (sameTm (statement c) p) w)
+             (transport (z. (Holds (ground z))) (sym Tm (statement c) p ((same_tm (statement c)) p (and_right (groundCond c) (sameTm (statement c) p) w))) v)
+             (proof_for g (nil Cond) (nil Tm) (statement c) p (and_right (groundCond c) (sameTm (statement c) p) w) b) d)))
+           (w. (i bo (append Cond ds (list1 Cond c)) (transport (z. (Theorem g z hs q)) (sym (List Cond) (append Cond (append Cond ds (list1 Cond c)) cs) (append Cond ds (cons Cond c cs)) (append_assoc Cond ds (list1 Cond c) cs)) d)))))) cs) ;
+
+Schema item_formed (so : Sort) : (Pi (e : Tm) (a : (Formed g so e)) -> (Good g (itemOf so e)))
+  := (sort_rec (so. (Pi (e : Tm) (a : (Formed g so e)) -> (Good g (itemOf so e)))) (fn (e : Tm) (a : (Formed g termS e)) => a) (fn (e : Tm) (a : (Formed g formS e)) => a) so) ;
+
+End ;
+
+Section ;
+
+Schema instance_by (cs : (List Cond)) (r q : Tm) (v : (Holds (isInstance cs r q))) : (Id Tm (evaluate cs r) (evaluate cs q))
+  := (sym Tm (evaluate cs q) (evaluate cs r) ((same_tm (evaluate cs q)) (evaluate cs r) v)) ;
+
+End ;
+
+# ==== the rules ====
+
+Section (g : (Store Entry)) ;
+let A st := (AllGood g st) ;
+let W o := (Went g o) ;
+let AllForms es := (AllIn Tm (z. (Formed g formS z)) es) ;
+
+Schema assumed_ok (st : (List Item)) (a : (A st)) : (W (assumed st))
+  := (popForm_ok g "assume: a formula is needed" st a (p. s1. (proved (nil Cond) (list1 Tm p) p s1))
+       (p. s1. w_p. g_s1. (pair (z. (A s1)) (by_assumption g p w_p) g_s1))) ;
+
+Schema impI_ok (st : (List Item)) (a : (A st)) : (W (impI st))
+  := (popProof_ok g "impI: a formula and a proof are needed" st a (cs. hs. q. s1. (popForm "impI: a formula and a proof are needed" s1 (p. s2. (proved cs (without p hs) (node2 "Imp" p q) s2))))
+       (cs. hs. q. s1. d_q. g_s1. (popForm_ok g "impI: a formula and a proof are needed" s1 g_s1 (p. s2. (proved cs (without p hs) (node2 "Imp" p q) s2))
+       (p. s2. w_p. g_s2. (pair (z. (A s2)) (by_impI g cs hs p q w_p d_q) g_s2))))) ;
+
+Schema impE_ok (st : (List Item)) (a : (A st)) : (W (impE st))
+  := (popProof_ok g "impE: a proof of an implication and one of its premise are needed" st a (ds. ks. r. s1. (popProof "impE: a proof of an implication and one of its premise are needed" s1 (cs. hs. i. s2. (withTwo "Imp" "impE: not an implication" i (p. q. (demand (sameTm p r) "impE: not the premise" (proved (joinConds cs ds) (join hs ks) q s2)))))))
+       (ds. ks. r. s1. d_r. g_s1. (popProof_ok g "impE: a proof of an implication and one of its premise are needed" s1 g_s1 (cs. hs. i. s2. (withTwo "Imp" "impE: not an implication" i (p. q. (demand (sameTm p r) "impE: not the premise" (proved (joinConds cs ds) (join hs ks) q s2)))))
+       (cs. hs. i. s2. d_i. g_s2. (withTwo_ok g "Imp" "impE: not an implication" (z. (Theorem g cs hs z)) i d_i (p. q. (demand (sameTm p r) "impE: not the premise" (proved (joinConds cs ds) (join hs ks) q s2))) (p. q. c_i. (demand_ok g (sameTm p r) "impE: not the premise" (proved (joinConds cs ds) (join hs ks) q s2) (v1. (pair (z. (A s2)) (by_impE g cs hs ds ks p q c_i (proof_for g ds ks p r v1 d_r)) g_s2))))))))) ;
+
+Schema allI_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (allI x st))
+  := (popProof_ok g "allI: a proof is needed" st a (cs. hs. p. s1. (under cs (notFreeIn x hs) (ds. (proved ds hs (bind "All" x p) s1))))
+       (cs. hs. p. s1. d_p. g_s1. (under_ok g cs (notFreeIn x hs) (ds. (proved ds hs (bind "All" x p) s1)) (us1. e1. (pair (z. (A s1)) (by_allI g cs hs p x us1 d_p e1) g_s1))))) ;
+
+Schema allE_ok (st : (List Item)) (a : (A st)) : (W (allE st))
+  := (popProof_ok g "allE: a term and a proof of a universal formula are needed" st a (cs. hs. i. s1. (withBind "All" "allE: not a universal formula" i (x. p. (popTerm "allE: a term and a proof of a universal formula are needed" s1 (t. s2. (putUnder cs t x p (ds. q. (proved ds hs q s2))))))))
+       (cs. hs. i. s1. d_i. g_s1. (withBind_ok g "All" "allE: not a universal formula" (z. (Theorem g cs hs z)) i d_i (x. p. (popTerm "allE: a term and a proof of a universal formula are needed" s1 (t. s2. (putUnder cs t x p (ds. q. (proved ds hs q s2)))))) (x. p. c_i. (popTerm_ok g "allE: a term and a proof of a universal formula are needed" s1 g_s1 (t. s2. (putUnder cs t x p (ds. q. (proved ds hs q s2))))
+       (t. s2. w_t. g_s2. (putUnder_ok g cs t x p (ds. q. (proved ds hs q s2)) (us1. e1. (pair (z. (A s2)) (by_allE g cs hs p x t us1 c_i w_t e1) g_s2))))))))) ;
+
+Schema notI_ok (st : (List Item)) (a : (A st)) : (W (notI st))
+  := (popProof_ok g "notI: a formula and a proof of falsity are needed" st a (cs. hs. i. s1. (withMembers "Bot" "notI: not falsity" i (es. (given0 "notI: not falsity" es (popForm "notI: a formula and a proof of falsity are needed" s1 (p. s2. (proved cs (without p hs) (node1 "Not" p) s2)))))))
+       (cs. hs. i. s1. d_i. g_s1. (withMembers_ok g "Bot" "notI: not falsity" (z. (Theorem g cs hs z)) i d_i (es. (given0 "notI: not falsity" es (popForm "notI: a formula and a proof of falsity are needed" s1 (p. s2. (proved cs (without p hs) (node1 "Not" p) s2))))) (es. c_i. (given0_ok g "notI: not falsity" (z. (Theorem g cs hs (node "Bot" (nil Var) z))) es c_i (popForm "notI: a formula and a proof of falsity are needed" s1 (p. s2. (proved cs (without p hs) (node1 "Not" p) s2))) (n_i. (popForm_ok g "notI: a formula and a proof of falsity are needed" s1 g_s1 (p. s2. (proved cs (without p hs) (node1 "Not" p) s2))
+       (p. s2. w_p. g_s2. (pair (z. (A s2)) (by_notI g cs hs p w_p n_i) g_s2))))))))) ;
+
+Schema notE_ok (st : (List Item)) (a : (A st)) : (W (notE st))
+  := (popProof_ok g "notE: a proof of a negation and one of the formula are needed" st a (ds. ks. q. s1. (popProof "notE: a proof of a negation and one of the formula are needed" s1 (cs. hs. i. s2. (withOne "Not" "notE: not a negation" i (p. (demand (sameTm p q) "notE: another formula" (proved (joinConds cs ds) (join hs ks) (node0 "Bot") s2)))))))
+       (ds. ks. q. s1. d_q. g_s1. (popProof_ok g "notE: a proof of a negation and one of the formula are needed" s1 g_s1 (cs. hs. i. s2. (withOne "Not" "notE: not a negation" i (p. (demand (sameTm p q) "notE: another formula" (proved (joinConds cs ds) (join hs ks) (node0 "Bot") s2)))))
+       (cs. hs. i. s2. d_i. g_s2. (withOne_ok g "Not" "notE: not a negation" (z. (Theorem g cs hs z)) i d_i (p. (demand (sameTm p q) "notE: another formula" (proved (joinConds cs ds) (join hs ks) (node0 "Bot") s2))) (p. c_i. (demand_ok g (sameTm p q) "notE: another formula" (proved (joinConds cs ds) (join hs ks) (node0 "Bot") s2) (v1. (pair (z. (A s2)) (by_notE g cs hs ds ks p c_i (proof_for g ds ks p q v1 d_q)) g_s2))))))))) ;
+
+Schema andI_ok (n : Nat) (st : (List Item)) (a : (A st)) : (W (andI n st))
+  := ((proofs_ok g (ths. st1. (proved (allConds ths) (allHyps ths) (node "And" (nil Var) (conclusions ths)) st1)) (ths. st1. t_ths. g_st1. (pair (z. (A st1)) (by_andI g (allConds ths) (allHyps ths) (conclusions ths) ((all_proved g ths) t_ths)) g_st1)) n) (nil Thm) st star a) ;
+
+Schema andE_ok (i : Nat) (st : (List Item)) (a : (A st)) : (W (andE i st))
+  := (popProof_ok g "andE: a proof of a conjunction is needed" st a (cs. hs. c. s1. (withMembers "And" "andE: not a conjunction" c (ps. (member i ps (p. (proved cs hs p s1))))))
+       (cs. hs. c. s1. d_c. g_s1. (withMembers_ok g "And" "andE: not a conjunction" (z. (Theorem g cs hs z)) c d_c (ps. (member i ps (p. (proved cs hs p s1)))) (ps. c_c. ((member_ok g ps (p. (proved cs hs p s1)) i) (fn (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (e : (Id (List Tm) (around ls p ms) ps)) => (pair (z. (A s1)) (by_andE g cs hs ls p ms (transport (z. (Theorem g cs hs (conj z))) (sym (List Tm) (around ls p ms) ps e) c_c)) g_s1))))))) ;
+
+Schema orI_ok (i : Nat) (n : Nat) (st : (List Item)) (a : (A st)) : (W (orI i n st))
+  := (popProof_ok g "orI: a proof is needed" st a (cs. hs. p. s1. (forms n (nil Tm) s1 (ts. s2. (inserted i p ts (ps'. (proved cs hs (node "Or" (nil Var) ps') s2))))))
+       (cs. hs. p. s1. d_p. g_s1. ((forms_ok g (ts. s2. (inserted i p ts (ps'. (proved cs hs (node "Or" (nil Var) ps') s2)))) (ts. s2. t_ts. g_s2. ((inserted_ok g p i) ts t_ts (fn (ps' : (List Tm)) => (proved cs hs (node "Or" (nil Var) ps') s2)) (fn (ls : (List Tm)) (ms : (List Tm)) (t_ls : (AllForms ls)) (t_ms : (AllForms ms)) => (pair (z. (A s2)) (by_orI g cs hs ls p ms d_p t_ls t_ms) g_s2)))) n) (nil Tm) s1 star g_s1))) ;
+
+Schema orE_ok (n : Nat) (st : (List Item)) (a : (A st)) : (W (orE n st))
+  := ((proofs_ok g (ths. s1. (popProof "orE: a formula and a proof of a disjunction are needed" s1 (cs. hs. d. s2. (withMembers "Or" "orE: not a disjunction" d (ps. (popForm "orE: a formula and a proof of a disjunction are needed" s2 (r. s3. (cases r ps ths (ks'. (proved (joinConds cs (allConds ths)) (join hs ks') r s3)))))))))) (ths. s1. t_ths. g_s1. (popProof_ok g "orE: a formula and a proof of a disjunction are needed" s1 g_s1 (cs. hs. d. s2. (withMembers "Or" "orE: not a disjunction" d (ps. (popForm "orE: a formula and a proof of a disjunction are needed" s2 (r. s3. (cases r ps ths (ks'. (proved (joinConds cs (allConds ths)) (join hs ks') r s3))))))))
+       (cs. hs. d. s2. d_d. g_s2. (withMembers_ok g "Or" "orE: not a disjunction" (z. (Theorem g cs hs z)) d d_d (ps. (popForm "orE: a formula and a proof of a disjunction are needed" s2 (r. s3. (cases r ps ths (ks'. (proved (joinConds cs (allConds ths)) (join hs ks') r s3)))))) (ps. c_d. (popForm_ok g "orE: a formula and a proof of a disjunction are needed" s2 g_s2 (r. s3. (cases r ps ths (ks'. (proved (joinConds cs (allConds ths)) (join hs ks') r s3))))
+       (r. s3. w_r. g_s3. ((cases_ok g r ps) ths t_ths (fn (ks' : (List Tm)) => (proved (joinConds cs (allConds ths)) (join hs ks') r s3)) (fn (ks' : (List Tm)) (t_c : (Cases g r (allConds ths) ks' ps)) => (pair (z. (A s3)) (by_orE g cs hs (allConds ths) ks' ps r w_r c_d t_c) g_s3)))))))))) n) (nil Thm) st star a) ;
+
+Schema iffI_ok (st : (List Item)) (a : (A st)) : (W (iffI st))
+  := (popProof_ok g "iffI: proofs of two implications are needed" st a (ds. ks. j. s1. (popProof "iffI: proofs of two implications are needed" s1 (cs. hs. i. s2. (withTwo "Imp" "iffI: not implications" i (p. q. (withTwo "Imp" "iffI: not implications" j (r. t. (demand (sameTm p t) "iffI: not the converse" (demand (sameTm q r) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) s2))))))))))
+       (ds. ks. j. s1. d_j. g_s1. (popProof_ok g "iffI: proofs of two implications are needed" s1 g_s1 (cs. hs. i. s2. (withTwo "Imp" "iffI: not implications" i (p. q. (withTwo "Imp" "iffI: not implications" j (r. t. (demand (sameTm p t) "iffI: not the converse" (demand (sameTm q r) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) s2))))))))
+       (cs. hs. i. s2. d_i. g_s2. (withTwo_ok g "Imp" "iffI: not implications" (z. (Theorem g cs hs z)) i d_i (p. q. (withTwo "Imp" "iffI: not implications" j (r. t. (demand (sameTm p t) "iffI: not the converse" (demand (sameTm q r) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) s2)))))) (p. q. c_i. (withTwo_ok g "Imp" "iffI: not implications" (z. (Theorem g ds ks z)) j d_j (r. t. (demand (sameTm p t) "iffI: not the converse" (demand (sameTm q r) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) s2)))) (r. t. c_j. (demand_ok g (sameTm p t) "iffI: not the converse" (demand (sameTm q r) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) s2)) (v1. (demand_ok g (sameTm q r) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) s2) (v2. (pair (z. (A s2)) (by_iffI g cs hs ds ks p q c_i (transport (z. (Theorem g ds ks (imp z p))) (sym Tm q r ((same_tm q) r v2)) (transport (z. (Theorem g ds ks (imp r z))) (sym Tm p t ((same_tm p) t v1)) c_j))) g_s2))))))))))))) ;
+
+Schema iffE1_ok (st : (List Item)) (a : (A st)) : (W (iffE1 st))
+  := (popProof_ok g "iffE1: a proof of an equivalence is needed" st a (cs. hs. i. s1. (withTwo "Iff" "iffE1: not an equivalence" i (p. q. (proved cs hs (node2 "Imp" p q) s1))))
+       (cs. hs. i. s1. d_i. g_s1. (withTwo_ok g "Iff" "iffE1: not an equivalence" (z. (Theorem g cs hs z)) i d_i (p. q. (proved cs hs (node2 "Imp" p q) s1)) (p. q. c_i. (pair (z. (A s1)) (by_iffE1 g cs hs p q c_i) g_s1))))) ;
+
+Schema iffE2_ok (st : (List Item)) (a : (A st)) : (W (iffE2 st))
+  := (popProof_ok g "iffE2: a proof of an equivalence is needed" st a (cs. hs. i. s1. (withTwo "Iff" "iffE2: not an equivalence" i (p. q. (proved cs hs (node2 "Imp" q p) s1))))
+       (cs. hs. i. s1. d_i. g_s1. (withTwo_ok g "Iff" "iffE2: not an equivalence" (z. (Theorem g cs hs z)) i d_i (p. q. (proved cs hs (node2 "Imp" q p) s1)) (p. q. c_i. (pair (z. (A s1)) (by_iffE2 g cs hs p q c_i) g_s1))))) ;
+
+Schema exI_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (exI x st))
+  := (popProof_ok g "exI: a formula, a term and a proof are needed" st a (cs. hs. q. s1. (popTerm "exI: a formula, a term and a proof are needed" s1 (t. s2. (popForm "exI: a formula, a term and a proof are needed" s2 (p. s3. (putUnder cs t x p (ds. r. (demand (isInstance ds r q) "exI: not the instance of the formula" (proved ds hs (bind "Ex" x p) s3)))))))))
+       (cs. hs. q. s1. d_q. g_s1. (popTerm_ok g "exI: a formula, a term and a proof are needed" s1 g_s1 (t. s2. (popForm "exI: a formula, a term and a proof are needed" s2 (p. s3. (putUnder cs t x p (ds. r. (demand (isInstance ds r q) "exI: not the instance of the formula" (proved ds hs (bind "Ex" x p) s3)))))))
+       (t. s2. w_t. g_s2. (popForm_ok g "exI: a formula, a term and a proof are needed" s2 g_s2 (p. s3. (putUnder cs t x p (ds. r. (demand (isInstance ds r q) "exI: not the instance of the formula" (proved ds hs (bind "Ex" x p) s3)))))
+       (p. s3. w_p. g_s3. (putUnder_ok g cs t x p (ds. r. (demand (isInstance ds r q) "exI: not the instance of the formula" (proved ds hs (bind "Ex" x p) s3))) (us1. e1. (demand_ok g (isInstance (joinConds cs us1) (put (joinConds cs us1) t x p) q) "exI: not the instance of the formula" (proved (joinConds cs us1) hs (bind "Ex" x p) s3) (v1. (pair (z. (A s3)) (by_exI g cs hs p x t q us1 w_p w_t d_q e1 (instance_by (joinConds cs us1) (put (joinConds cs us1) t x p) q v1)) g_s3))))))))))) ;
+
+Schema exE_ok (st : (List Item)) (a : (A st)) : (W (exE st))
+  := (popProof_ok g "exE: a proof of an existential formula and one from its instance are needed" st a (ds. ks. q. s1. (popProof "exE: a proof of an existential formula and one from its instance are needed" s1 (cs. hs. i. s2. (withBind "Ex" "exE: not an existential formula" i (x. p. (under (joinConds cs ds) (notFreeIn x (cons Tm q (without p ks))) (cs'. (proved cs' (join hs (without p ks)) q s2))))))))
+       (ds. ks. q. s1. d_q. g_s1. (popProof_ok g "exE: a proof of an existential formula and one from its instance are needed" s1 g_s1 (cs. hs. i. s2. (withBind "Ex" "exE: not an existential formula" i (x. p. (under (joinConds cs ds) (notFreeIn x (cons Tm q (without p ks))) (cs'. (proved cs' (join hs (without p ks)) q s2))))))
+       (cs. hs. i. s2. d_i. g_s2. (withBind_ok g "Ex" "exE: not an existential formula" (z. (Theorem g cs hs z)) i d_i (x. p. (under (joinConds cs ds) (notFreeIn x (cons Tm q (without p ks))) (cs'. (proved cs' (join hs (without p ks)) q s2)))) (x. p. c_i. (under_ok g (joinConds cs ds) (notFreeIn x (cons Tm q (without p ks))) (cs'. (proved cs' (join hs (without p ks)) q s2)) (us1. e1. (pair (z. (A s2)) (by_exE g cs hs ds ks p x q us1 c_i d_q e1) g_s2))))))))) ;
+
+Schema exUniqueI_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (exUniqueI x st))
+  := (popProof_ok g "exUniqueI: a formula, a term and two proofs are needed" st a (ds. ks. r. s1. (popProof "exUniqueI: a formula, a term and two proofs are needed" s1 (cs. hs. q. s2. (popTerm "exUniqueI: a formula, a term and two proofs are needed" s2 (t. s3. (popForm "exUniqueI: a formula, a term and two proofs are needed" s3 (p. s4. (demand (sameTm r (node2 "Eq" (var x) t)) "exUniqueI: not the equation" (putUnder (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula" (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4))))))))))))))
+       (ds. ks. r. s1. d_r. g_s1. (popProof_ok g "exUniqueI: a formula, a term and two proofs are needed" s1 g_s1 (cs. hs. q. s2. (popTerm "exUniqueI: a formula, a term and two proofs are needed" s2 (t. s3. (popForm "exUniqueI: a formula, a term and two proofs are needed" s3 (p. s4. (demand (sameTm r (node2 "Eq" (var x) t)) "exUniqueI: not the equation" (putUnder (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula" (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4))))))))))))
+       (cs. hs. q. s2. d_q. g_s2. (popTerm_ok g "exUniqueI: a formula, a term and two proofs are needed" s2 g_s2 (t. s3. (popForm "exUniqueI: a formula, a term and two proofs are needed" s3 (p. s4. (demand (sameTm r (node2 "Eq" (var x) t)) "exUniqueI: not the equation" (putUnder (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula" (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4))))))))))
+       (t. s3. w_t. g_s3. (popForm_ok g "exUniqueI: a formula, a term and two proofs are needed" s3 g_s3 (p. s4. (demand (sameTm r (node2 "Eq" (var x) t)) "exUniqueI: not the equation" (putUnder (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula" (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4))))))))
+       (p. s4. w_p. g_s4. (demand_ok g (sameTm r (node2 "Eq" (var x) t)) "exUniqueI: not the equation" (putUnder (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula" (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4)))))) (v1. (putUnder_ok g (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula" (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4))))) (us1. e1. (demand_ok g (isInstance (joinConds (joinConds cs ds) us1) (put (joinConds (joinConds cs ds) us1) t x p) q) "exUniqueI: not the instance of the formula" (under (joinConds (joinConds cs ds) us1) (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4))) (v2. (under_ok g (joinConds (joinConds cs ds) us1) (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) s4)) (us2. e2. (pair (z. (A s4)) (by_exUniqueI g cs hs ds ks p x t q us1 us2 w_p w_t d_q (proof_of g ds ks r (node2 "Eq" (var x) t) v1 d_r) e1 (instance_by (joinConds (joinConds cs ds) us1) (put (joinConds (joinConds cs ds) us1) t x p) q v2) e2) g_s4))))))))))))))))) ;
+
+Schema exUniqueE1_ok (st : (List Item)) (a : (A st)) : (W (exUniqueE1 st))
+  := (popProof_ok g "exUniqueE1: a proof of unique existence is needed" st a (cs. hs. i. s1. (withBind "ExUnique" "exUniqueE1: not unique existence" i (x. p. (proved cs hs (bind "Ex" x p) s1))))
+       (cs. hs. i. s1. d_i. g_s1. (withBind_ok g "ExUnique" "exUniqueE1: not unique existence" (z. (Theorem g cs hs z)) i d_i (x. p. (proved cs hs (bind "Ex" x p) s1)) (x. p. c_i. (pair (z. (A s1)) (by_exUniqueE1 g cs hs p x c_i) g_s1))))) ;
+
+Schema exUniqueE2_ok (st : (List Item)) (a : (A st)) : (W (exUniqueE2 st))
+  := (popProof_ok g "exUniqueE2: two terms and three proofs are needed" st a (known. ls. r. s1. (popProof "exUniqueE2: two terms and three proofs are needed" s1 (ds. ks. q. s2. (popProof "exUniqueE2: two terms and three proofs are needed" s2 (cs. hs. i. s3. (withBind "ExUnique" "exUniqueE2: not unique existence" i (x. p. (popTerm "exUniqueE2: two terms and three proofs are needed" s3 (t. s4. (popTerm "exUniqueE2: two terms and three proofs are needed" s4 (s. s5. (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5))))))))))))))))))
+       (known. ls. r. s1. d_r. g_s1. (popProof_ok g "exUniqueE2: two terms and three proofs are needed" s1 g_s1 (ds. ks. q. s2. (popProof "exUniqueE2: two terms and three proofs are needed" s2 (cs. hs. i. s3. (withBind "ExUnique" "exUniqueE2: not unique existence" i (x. p. (popTerm "exUniqueE2: two terms and three proofs are needed" s3 (t. s4. (popTerm "exUniqueE2: two terms and three proofs are needed" s4 (s. s5. (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5))))))))))))))))
+       (ds. ks. q. s2. d_q. g_s2. (popProof_ok g "exUniqueE2: two terms and three proofs are needed" s2 g_s2 (cs. hs. i. s3. (withBind "ExUnique" "exUniqueE2: not unique existence" i (x. p. (popTerm "exUniqueE2: two terms and three proofs are needed" s3 (t. s4. (popTerm "exUniqueE2: two terms and three proofs are needed" s4 (s. s5. (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5))))))))))))))
+       (cs. hs. i. s3. d_i. g_s3. (withBind_ok g "ExUnique" "exUniqueE2: not unique existence" (z. (Theorem g cs hs z)) i d_i (x. p. (popTerm "exUniqueE2: two terms and three proofs are needed" s3 (t. s4. (popTerm "exUniqueE2: two terms and three proofs are needed" s4 (s. s5. (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5)))))))))))) (x. p. c_i. (popTerm_ok g "exUniqueE2: two terms and three proofs are needed" s3 g_s3 (t. s4. (popTerm "exUniqueE2: two terms and three proofs are needed" s4 (s. s5. (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5))))))))))
+       (t. s4. w_t. g_s4. (popTerm_ok g "exUniqueE2: two terms and three proofs are needed" s4 g_s4 (s. s5. (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5))))))))
+       (s. s5. w_s. g_s5. (putUnder_ok g (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b. (demand (isInstance cs' a q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5)))))) (us1. e1. (putUnder_ok g (joinConds (joinConds cs (joinConds ds known)) us1) t x p (ds'. b. (demand (isInstance (joinConds (joinConds cs (joinConds ds known)) us1) (put (joinConds (joinConds cs (joinConds ds known)) us1) s x p) q) "exUniqueE2: not the instance of the formula" (demand (isInstance ds' b r) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) s5)))) (us2. e2. (demand_ok g (isInstance (joinConds (joinConds cs (joinConds ds known)) us1) (put (joinConds (joinConds cs (joinConds ds known)) us1) s x p) q) "exUniqueE2: not the instance of the formula" (demand (isInstance (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) (put (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) t x p) r) "exUniqueE2: not the instance of the formula" (proved (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) (join hs (join ks ls)) (node2 "Eq" s t) s5)) (v1. (demand_ok g (isInstance (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) (put (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) t x p) r) "exUniqueE2: not the instance of the formula" (proved (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) (join hs (join ks ls)) (node2 "Eq" s t) s5) (v2. (pair (z. (A s5)) (by_exUniqueE2 g cs hs ds ks known ls p x s t q r us1 us2 w_s w_t c_i d_q d_r e1 e2 (instance_by (joinConds (joinConds cs (joinConds ds known)) us1) (put (joinConds (joinConds cs (joinConds ds known)) us1) s x p) q v1) (instance_by (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) (put (joinConds (joinConds (joinConds cs (joinConds ds known)) us1) us2) t x p) r v2)) g_s5))))))))))))))))))))) ;
+
+Schema allSetI_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (allSetI x st))
+  := (popProof_ok g "allSetI: a proof is needed" st a (cs. hs. p. s1. (under cs (notFreeIn x (without (node1 "isSet" (var x)) hs)) (ds. (proved ds (without (node1 "isSet" (var x)) hs) (bind "AllSet" x p) s1))))
+       (cs. hs. p. s1. d_p. g_s1. (under_ok g cs (notFreeIn x (without (node1 "isSet" (var x)) hs)) (ds. (proved ds (without (node1 "isSet" (var x)) hs) (bind "AllSet" x p) s1)) (us1. e1. (pair (z. (A s1)) (by_allSetI g cs hs p x us1 d_p e1) g_s1))))) ;
+
+Schema allSetE_ok (st : (List Item)) (a : (A st)) : (W (allSetE st))
+  := (popProof_ok g "allSetE: a proof for all sets and one of isSet are needed" st a (ds. ks. j. s1. (popProof "allSetE: a proof for all sets and one of isSet are needed" s1 (cs. hs. i. s2. (withBind "AllSet" "allSetE: other formulas" i (x. p. (withOne "isSet" "allSetE: other formulas" j (t. (putUnder (joinConds cs ds) t x p (cs'. q. (proved cs' (join hs ks) q s2))))))))))
+       (ds. ks. j. s1. d_j. g_s1. (popProof_ok g "allSetE: a proof for all sets and one of isSet are needed" s1 g_s1 (cs. hs. i. s2. (withBind "AllSet" "allSetE: other formulas" i (x. p. (withOne "isSet" "allSetE: other formulas" j (t. (putUnder (joinConds cs ds) t x p (cs'. q. (proved cs' (join hs ks) q s2))))))))
+       (cs. hs. i. s2. d_i. g_s2. (withBind_ok g "AllSet" "allSetE: other formulas" (z. (Theorem g cs hs z)) i d_i (x. p. (withOne "isSet" "allSetE: other formulas" j (t. (putUnder (joinConds cs ds) t x p (cs'. q. (proved cs' (join hs ks) q s2)))))) (x. p. c_i. (withOne_ok g "isSet" "allSetE: other formulas" (z. (Theorem g ds ks z)) j d_j (t. (putUnder (joinConds cs ds) t x p (cs'. q. (proved cs' (join hs ks) q s2)))) (t. c_j. (putUnder_ok g (joinConds cs ds) t x p (cs'. q. (proved cs' (join hs ks) q s2)) (us1. e1. (pair (z. (A s2)) (by_allSetE g cs hs ds ks p x t us1 c_i c_j e1) g_s2))))))))))) ;
+
+Schema allInI_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (allInI x st))
+  := (popProof_ok g "allInI: a term and a proof are needed" st a (cs. hs. p. s1. (popTerm "allInI: a term and a proof are needed" s1 (a. s2. (under cs (notFreeIn x (cons Tm a (without (node2 "In" (var x) a) hs))) (ds. (proved ds (without (node2 "In" (var x) a) hs) (bindIn "AllIn" x a p) s2))))))
+       (cs. hs. p. s1. d_p. g_s1. (popTerm_ok g "allInI: a term and a proof are needed" s1 g_s1 (a. s2. (under cs (notFreeIn x (cons Tm a (without (node2 "In" (var x) a) hs))) (ds. (proved ds (without (node2 "In" (var x) a) hs) (bindIn "AllIn" x a p) s2))))
+       (a. s2. w_a. g_s2. (under_ok g cs (notFreeIn x (cons Tm a (without (node2 "In" (var x) a) hs))) (ds. (proved ds (without (node2 "In" (var x) a) hs) (bindIn "AllIn" x a p) s2)) (us1. e1. (pair (z. (A s2)) (by_allInI g cs hs p x a us1 w_a d_p e1) g_s2))))))) ;
+
+Schema allInE_ok (st : (List Item)) (a : (A st)) : (W (allInE st))
+  := (popProof_ok g "allInE: a proof for all elements and one of a membership are needed" st a (ds. ks. j. s1. (popProof "allInE: a proof for all elements and one of a membership are needed" s1 (cs. hs. i. s2. (withBindIn "AllIn" "allInE: other formulas" i (x. a. p. (withTwo "In" "allInE: other formulas" j (t. b. (demand (sameTm a b) "allInE: another class" (putUnder (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q s2)))))))))))))
+       (ds. ks. j. s1. d_j. g_s1. (popProof_ok g "allInE: a proof for all elements and one of a membership are needed" s1 g_s1 (cs. hs. i. s2. (withBindIn "AllIn" "allInE: other formulas" i (x. a. p. (withTwo "In" "allInE: other formulas" j (t. b. (demand (sameTm a b) "allInE: another class" (putUnder (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q s2)))))))))))
+       (cs. hs. i. s2. d_i. g_s2. (withBindIn_ok g "AllIn" "allInE: other formulas" (z. (Theorem g cs hs z)) i d_i (x. a. p. (withTwo "In" "allInE: other formulas" j (t. b. (demand (sameTm a b) "allInE: another class" (putUnder (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q s2))))))))) (x. a. p. c_i. (withTwo_ok g "In" "allInE: other formulas" (z. (Theorem g ds ks z)) j d_j (t. b. (demand (sameTm a b) "allInE: another class" (putUnder (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q s2))))))) (t. b. c_j. (demand_ok g (sameTm a b) "allInE: another class" (putUnder (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q s2))))) (v1. (putUnder_ok g (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q s2)))) (us1. e1. (under_ok g (joinConds (joinConds cs ds) us1) (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (put (joinConds (joinConds cs ds) us1) t x p) s2)) (us2. e2. (pair (z. (A s2)) (by_allInE g cs hs ds ks p x a t us1 us2 c_i (transport (z. (Theorem g ds ks (isin t z))) (sym Tm a b ((same_tm a) b v1)) c_j) e1 e2) g_s2))))))))))))))) ;
+
+Schema exInI_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (exInI x st))
+  := (popProof_ok g "exInI: a formula and two proofs are needed" st a (ds. ks. q. s1. (popProof "exInI: a formula and two proofs are needed" s1 (cs. hs. i. s2. (popForm "exInI: a formula and two proofs are needed" s2 (p. s3. (withTwo "In" "exInI: not a membership" i (t. a. (putUnder (joinConds cs ds) t x p (cs'. r. (demand (isInstance cs' r q) "exInI: not the instance of the formula" (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3)))))))))))))
+       (ds. ks. q. s1. d_q. g_s1. (popProof_ok g "exInI: a formula and two proofs are needed" s1 g_s1 (cs. hs. i. s2. (popForm "exInI: a formula and two proofs are needed" s2 (p. s3. (withTwo "In" "exInI: not a membership" i (t. a. (putUnder (joinConds cs ds) t x p (cs'. r. (demand (isInstance cs' r q) "exInI: not the instance of the formula" (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3)))))))))))
+       (cs. hs. i. s2. d_i. g_s2. (popForm_ok g "exInI: a formula and two proofs are needed" s2 g_s2 (p. s3. (withTwo "In" "exInI: not a membership" i (t. a. (putUnder (joinConds cs ds) t x p (cs'. r. (demand (isInstance cs' r q) "exInI: not the instance of the formula" (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3)))))))))
+       (p. s3. w_p. g_s3. (withTwo_ok g "In" "exInI: not a membership" (z. (Theorem g cs hs z)) i d_i (t. a. (putUnder (joinConds cs ds) t x p (cs'. r. (demand (isInstance cs' r q) "exInI: not the instance of the formula" (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3))))))) (t. a. c_i. (putUnder_ok g (joinConds cs ds) t x p (cs'. r. (demand (isInstance cs' r q) "exInI: not the instance of the formula" (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3))))) (us1. e1. (demand_ok g (isInstance (joinConds (joinConds cs ds) us1) (put (joinConds (joinConds cs ds) us1) t x p) q) "exInI: not the instance of the formula" (under (joinConds (joinConds cs ds) us1) (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3))) (v1. (under_ok g (joinConds (joinConds cs ds) us1) (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) s3)) (us2. e2. (pair (z. (A s3)) (by_exInI g cs hs ds ks p x a t q us1 us2 w_p c_i d_q e1 (instance_by (joinConds (joinConds cs ds) us1) (put (joinConds (joinConds cs ds) us1) t x p) q v1) e2) g_s3))))))))))))))) ;
+
+Schema exInE_ok (st : (List Item)) (a : (A st)) : (W (exInE st))
+  := (popProof_ok g "exInE: a proof that an element exists and one from it are needed" st a (ds. ks. q. s1. (popProof "exInE: a proof that an element exists and one from it are needed" s1 (cs. hs. i. s2. (withBindIn "ExIn" "exInE: not an existential formula" i (x. a. p. (under (joinConds cs ds) (notFreeIn x (cons Tm a (cons Tm q (without p (without (node2 "In" (var x) a) ks))))) (cs'. (proved cs' (join hs (without p (without (node2 "In" (var x) a) ks))) q s2))))))))
+       (ds. ks. q. s1. d_q. g_s1. (popProof_ok g "exInE: a proof that an element exists and one from it are needed" s1 g_s1 (cs. hs. i. s2. (withBindIn "ExIn" "exInE: not an existential formula" i (x. a. p. (under (joinConds cs ds) (notFreeIn x (cons Tm a (cons Tm q (without p (without (node2 "In" (var x) a) ks))))) (cs'. (proved cs' (join hs (without p (without (node2 "In" (var x) a) ks))) q s2))))))
+       (cs. hs. i. s2. d_i. g_s2. (withBindIn_ok g "ExIn" "exInE: not an existential formula" (z. (Theorem g cs hs z)) i d_i (x. a. p. (under (joinConds cs ds) (notFreeIn x (cons Tm a (cons Tm q (without p (without (node2 "In" (var x) a) ks))))) (cs'. (proved cs' (join hs (without p (without (node2 "In" (var x) a) ks))) q s2)))) (x. a. p. c_i. (under_ok g (joinConds cs ds) (notFreeIn x (cons Tm a (cons Tm q (without p (without (node2 "In" (var x) a) ks))))) (cs'. (proved cs' (join hs (without p (without (node2 "In" (var x) a) ks))) q s2)) (us1. e1. (pair (z. (A s2)) (by_exInE g cs hs ds ks p x a q us1 c_i d_q e1) g_s2))))))))) ;
+
+Schema withConditions_ok (n : Nat) (st : (List Item)) (a : (A st)) : (W (withConditions n st))
+  := (popProof_ok g "with_conditions: a proof is needed" st a (cs. hs. p. s1. (conditions n (nil Cond) s1 (ds. s2. (proved (joinConds cs ds) (evaluateAll (joinConds cs ds) hs) (evaluate (joinConds cs ds) p) s2))))
+       (cs. hs. p. s1. d_p. g_s1. ((conditions_ok g (ds. s2. (proved (joinConds cs ds) (evaluateAll (joinConds cs ds) hs) (evaluate (joinConds cs ds) p) s2)) (ds. s2. t_ds. g_s2. (pair (z. (A s2)) (by_conditions g cs hs p ds d_p t_ds) g_s2)) n) (nil Cond) s1 star g_s1))) ;
+
+Schema instantiate_ok (n : Nat) (st : (List Item)) (a : (A st)) : (W (instantiate n st))
+  := (popProof_ok g "instantiate: a proof is needed" st a (cs. hs. p. s1. (putsOf n (nil Put) s1 (pus. s2. (proved (instanceConds pus (nil Cond) cs) (instances pus hs) (instance pus p) s2))))
+       (cs. hs. p. s1. d_p. g_s1. ((putsOf_ok g (pus. s2. (proved (instanceConds pus (nil Cond) cs) (instances pus hs) (instance pus p) s2)) (pus. s2. t_pus. g_s2. (pair (z. (A s2)) (by_instance g cs hs p pus d_p t_pus) g_s2)) n) (nil Put) s1 star g_s1))) ;
+
+Schema discharge_ok (st : (List Item)) (a : (A st)) : (W (discharge st))
+  := (popProof_ok g "discharge: a theorem and a proof are needed" st a (cs. hs. p. s1. (popProof "discharge: a theorem and a proof are needed" s1 (ds. ks. q. s2. (onNil Cond (Answer (List Item)) ds (onNil Tm (Answer (List Item)) ks (demand (ground q) "discharge: not a theorem" (discharged q false cs (nil Cond) (us. (proved us hs p s2)))) (fault "discharge: a theorem and a proof are needed")) (fault "discharge: a theorem and a proof are needed"))))) (cs. hs. p. s1. d_p. g_s1.
+       (popProof_ok g "discharge: a theorem and a proof are needed" s1 g_s1 (ds. ks. q. s2. (onNil Cond (Answer (List Item)) ds (onNil Tm (Answer (List Item)) ks (demand (ground q) "discharge: not a theorem" (discharged q false cs (nil Cond) (us. (proved us hs p s2)))) (fault "discharge: a theorem and a proof are needed")) (fault "discharge: a theorem and a proof are needed"))) (ds. ks. q. s2. d_q. g_s2.
+         ((list_rec Cond (ds. (Pi (d : (Theorem g ds ks q)) -> (W (onNil Cond (Answer (List Item)) ds (onNil Tm (Answer (List Item)) ks (demand (ground q) "discharge: not a theorem" (discharged q false cs (nil Cond) (us. (proved us hs p s2)))) (fault "discharge: a theorem and a proof are needed")) (fault "discharge: a theorem and a proof are needed"))))) (fn (d : (Theorem g (nil Cond) ks q)) =>
+           ((list_rec Tm (ks. (Pi (d : (Theorem g (nil Cond) ks q)) -> (W (onNil Tm (Answer (List Item)) ks (demand (ground q) "discharge: not a theorem" (discharged q false cs (nil Cond) (us. (proved us hs p s2)))) (fault "discharge: a theorem and a proof are needed"))))) (fn (d : (Theorem g (nil Cond) (nil Tm) q)) =>
+             (demand_ok g (ground q) "discharge: not a theorem" (discharged q false cs (nil Cond) (us. (proved us hs p s2))) (v. ((discharged_ok g q hs p v d (us. (proved us hs p s2)) (us. e. (pair (z. (A s2)) e g_s2)) cs) false (nil Cond) d_p))))
+             (k. ks. i. (fn (d : (Theorem g (nil Cond) (cons Tm k ks) q)) => star)) ks) d))
+           (c. ds. i. (fn (d : (Theorem g (cons Cond c ds) ks q)) => star)) ds) d_q))))) ;
+
+# ==== terms, conditions and assignments ====
+
+Schema doSub_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (doSub x st))
+  := (popTerm_ok g "sub: a term or formula and a term are needed" st a (t. s1. (popSorted "sub: a term or formula and a term are needed" s1 (so. e. s2. (push (itemOf so (sub e t x)) s2))))
+       (t. s1. w_t. g_s1. (popSorted_ok g "sub: a term or formula and a term are needed" s1 g_s1 (so. e. s2. (push (itemOf so (sub e t x)) s2))
+       (so. e. s2. w_e. g_s2. (pair (z. (A s2)) ((item_formed g so) (sub e t x) (formed_sub g so e t x w_e w_t)) g_s2))))) ;
+
+Schema doNotFree_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (doNotFree x st))
+  := (popSorted_ok g "notFree: a term or formula is needed" st a (so. e. s1. (push (aCond (notFree x e)) s1))
+       (so. e. s1. w_e. g_s1. (pair (z. (A s1)) (formed_notFree g x so e w_e) g_s1))) ;
+
+Schema doFreeFor_ok (x : Var) (st : (List Item)) (a : (A st)) : (W (doFreeFor x st))
+  := (popSorted_ok g "freeFor: a term, and a term or formula are needed" st a (so. e. s1. (popTerm "freeFor: a term, and a term or formula are needed" s1 (t. s2. (push (aCond (freeFor t x e)) s2))))
+       (so. e. s1. w_e. g_s1. (popTerm_ok g "freeFor: a term, and a term or formula are needed" s1 g_s1 (t. s2. (push (aCond (freeFor t x e)) s2))
+       (t. s2. w_t. g_s2. (pair (z. (A s2)) (formed_freeFor g t x so e w_t w_e) g_s2))))) ;
+
+Schema doPut_ok (f : String) (st : (List Item)) (a : (A st)) : (W (doPut f st))
+  := (popSorted_ok g "put: a term or formula is needed" st a (so. e. s1. (push (aPut (putTm f so e)) s1))
+       (so. e. s1. w_e. g_s1. (pair (z. (A s1)) (formed_putTm g f so e w_e) g_s1))) ;
+
+End ;

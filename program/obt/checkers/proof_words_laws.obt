@@ -63,6 +63,24 @@ Type IfDone (A : type) (P(a : A) : type)
     # No rule of its own: (IfDone A P a) stands for what the Computation rules give, and what is unique there is unique here.
 End ;
 
+Section ;
+
+# what holds for every value x of s, given that s is the value x, holds for andThen
+Schema and_then (A B : type) (P(b : B) : type) (s : (Answer A)) (k(x : A) : (Answer B)) (h(x : A) (e : (Id (Answer A) s (done A x))) : (IfDone B (b. (P b)) (k x)))
+    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
+  := ((answer_rec (s. (Pi (h : (Pi (x : A) (e : (Id (Answer A) s (done A x))) -> (IfDone B (b. (P b)) (k x)))) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
+        (y. (fn (h : (Pi (x : A) (e : (Id (Answer A) (done A y) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => (h y (refl (done A y)))))
+        (m. (fn (h : (Pi (x : A) (e : (Id (Answer A) (wrong A m) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => star)) s)
+      (fn (x : A) (e : (Id (Answer A) s (done A x))) => (h x e))) ;
+
+# the same, where P is known of the value of s
+Schema then_ok (A B : type) (Q(a : A) : type) (P(b : B) : type) (s : (Answer A)) (q : (IfDone A (a. (Q a)) s)) (k(x : A) : (Answer B)) (h(x : A) (d : (Q x)) : (IfDone B (b. (P b)) (k x)))
+    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
+  := ((answer_rec (s. (Pi (q : (IfDone A (a. (Q a)) s)) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
+        (y. (fn (q : (Q y)) => (h y q))) (m. (fn (q : Unit) => star)) s) q) ;
+
+End ;
+
 # P holds for all that is kept in a store
 Type AllKept (A : type) (P(a : A) : type)
   Formation
@@ -111,6 +129,66 @@ Schema keep_kept (a : A) (p : (P a)) (cs : (List Nat)) : (Pi (s : (Store A)) (h 
 
 End ;
 
+# ---- what is kept stays, if a new name is kept ----
+
+Section (A : type) ;
+let New a := (Holds (notb (isKept A a))) ;
+let Is a x := (Id (Answer A) a (done A x)) ;
+
+Schema nothing_there (P : type) (v : (Answer A)) : (Pi (n : (New v)) (x : A) (e : (Is v x)) -> P)
+  := (answer_rec (v. (Pi (n : (New v)) (x : A) (e : (Is v x)) -> P)) (y. (fn (n : (Holds false)) (x : A) (e : (Is (done A y) x)) => (never P n)))
+       (m. (fn (n : (New (wrong A m))) (x : A) (e : (Is (wrong A m) x)) => (fails_and_holds P (isKept A (wrong A m)) (refl false) (map_eq (Answer A) Bool (z. (isKept A z)) (wrong A m) (done A x) e)))) v) ;
+
+End ;
+
+Section (A : type) (b : A) ;
+let New a := (Holds (notb (isKept A a))) ;
+let Is a x := (Id (Answer A) a (done A x)) ;
+
+Schema kept_stays (cs : (List Nat)) : (Pi (s : (Store A)) (ds : (List Nat)) (x : A) (n : (New (recallFrom A cs s))) (e : (Is (recallFrom A ds s) x)) -> (Is (recallFrom A ds (keepIn A cs b s)) x))
+  := (list_rec Nat (cs. (Pi (s : (Store A)) (ds : (List Nat)) (x : A) (n : (New (recallFrom A cs s))) (e : (Is (recallFrom A ds s) x)) -> (Is (recallFrom A ds (keepIn A cs b s)) x)))
+       (fn (s : (Store A)) => (store_rec (s. (Pi (ds : (List Nat)) (x : A) (n : (New (recallFrom A (nil Nat) s))) (e : (Is (recallFrom A ds s) x)) -> (Is (recallFrom A ds (keepIn A (nil Nat) b s)) x))) (bs. Unit)
+         (v. bs. i. (fn (ds : (List Nat)) => (list_rec Nat (ds. (Pi (x : A) (n : (New v)) (e : (Is (recallFrom A ds (store A v bs)) x)) -> (Is (recallFrom A ds (store A (done A b) bs)) x)))
+           (fn (x : A) (n : (New v)) (e : (Is v x)) => ((nothing_there A (Is (done A b) x) v) n x e))
+           (d. ds. j. (fn (x : A) (n : (New v)) (e : (Is (recallBranch A d ds bs) x)) => e)) ds))) star (d. s. bs. i. j. star) s))
+       (c. cs. ih. (fn (s : (Store A)) => (store_rec (s. (Pi (ds : (List Nat)) (x : A) (n : (New (recallFrom A (cons Nat c cs) s))) (e : (Is (recallFrom A ds s) x)) -> (Is (recallFrom A ds (keepIn A (cons Nat c cs) b s)) x)))
+           (bs. (Pi (d : Nat) (ds : (List Nat)) (x : A) (n : (New (recallBranch A c cs bs))) (e : (Is (recallBranch A d ds bs) x)) -> (Is (recallBranch A d ds (keepBranch A c cs b bs)) x)))
+         (v. bs. i. (fn (ds : (List Nat)) => (list_rec Nat (ds. (Pi (x : A) (n : (New (recallBranch A c cs bs))) (e : (Is (recallFrom A ds (store A v bs)) x)) -> (Is (recallFrom A ds (store A v (keepBranch A c cs b bs))) x)))
+           (fn (x : A) (n : (New (recallBranch A c cs bs))) (e : (Is v x)) => e)
+           (d. ds. j. (fn (x : A) (n : (New (recallBranch A c cs bs))) (e : (Is (recallBranch A d ds bs) x)) => (i d ds x n e))) ds)))
+         (fn (d : Nat) (ds : (List Nat)) (x : A) (n : (New (recallBranch A c cs (noBranch A)))) (e : (Is (recallBranch A d ds (noBranch A)) x)) =>
+           ((nothing_there A (Is (recallBranch A d ds (keepBranch A c cs b (noBranch A))) x) (recallBranch A d ds (noBranch A))) (refl true) x e))
+         (h. s. bs. i. j. (fn (d : Nat) (ds : (List Nat)) (x : A) (n : (New (recallBranch A c cs (branch A h s bs)))) (e : (Is (recallBranch A d ds (branch A h s bs)) x)) =>
+           (by_cases (Is (recallBranch A d ds (keepBranch A c cs b (branch A h s bs))) x) (eqNat c h)
+             (q. (transport (z. (Is (recallBranch A d ds z) x)) (sym (Branches A) (keepBranch A c cs b (branch A h s bs)) (branch A h (keepIn A cs b s) bs) (ite_true (Branches A) (eqNat c h) (branch A h (keepIn A cs b s) bs) (branch A h s (keepBranch A c cs b bs)) q))
+               (by_cases (Is (recallBranch A d ds (branch A h (keepIn A cs b s) bs)) x) (eqNat d h)
+                 (r. (trans (Answer A) (recallBranch A d ds (branch A h (keepIn A cs b s) bs)) (recallFrom A ds (keepIn A cs b s)) (done A x) (ite_true (Answer A) (eqNat d h) (recallFrom A ds (keepIn A cs b s)) (recallBranch A d ds bs) r)
+                   (ih s ds x (transport (z. (New z)) (ite_true (Answer A) (eqNat c h) (recallFrom A cs s) (recallBranch A c cs bs) q) n)
+                     (transport (z. (Is z x)) (ite_true (Answer A) (eqNat d h) (recallFrom A ds s) (recallBranch A d ds bs) r) e))))
+                 (r. (transport (z. (Is z x)) (sym (Answer A) (recallBranch A d ds (branch A h (keepIn A cs b s) bs)) (recallBranch A d ds bs) (ite_false (Answer A) (eqNat d h) (recallFrom A ds (keepIn A cs b s)) (recallBranch A d ds bs) r))
+                   (transport (z. (Is z x)) (ite_false (Answer A) (eqNat d h) (recallFrom A ds s) (recallBranch A d ds bs) r) e))))))
+             (q. (transport (z. (Is (recallBranch A d ds z) x)) (sym (Branches A) (keepBranch A c cs b (branch A h s bs)) (branch A h s (keepBranch A c cs b bs)) (ite_false (Branches A) (eqNat c h) (branch A h (keepIn A cs b s) bs) (branch A h s (keepBranch A c cs b bs)) q))
+               (by_cases (Is (recallBranch A d ds (branch A h s (keepBranch A c cs b bs))) x) (eqNat d h)
+                 (r. (transport (z. (Is z x)) (sym (Answer A) (recallBranch A d ds (branch A h s (keepBranch A c cs b bs))) (recallFrom A ds s) (ite_true (Answer A) (eqNat d h) (recallFrom A ds s) (recallBranch A d ds (keepBranch A c cs b bs)) r))
+                   (transport (z. (Is z x)) (ite_true (Answer A) (eqNat d h) (recallFrom A ds s) (recallBranch A d ds bs) r) e)))
+                 (r. (trans (Answer A) (recallBranch A d ds (branch A h s (keepBranch A c cs b bs))) (recallBranch A d ds (keepBranch A c cs b bs)) (done A x) (ite_false (Answer A) (eqNat d h) (recallFrom A ds s) (recallBranch A d ds (keepBranch A c cs b bs)) r)
+                   (j d ds x (transport (z. (New z)) (ite_false (Answer A) (eqNat c h) (recallFrom A cs s) (recallBranch A c cs bs) q) n)
+                     (transport (z. (Is z x)) (ite_false (Answer A) (eqNat d h) (recallFrom A ds s) (recallBranch A d ds bs) r) e)))))))))) s))) cs) ;
+
+End ;
+
+# what holds for all that is kept holds still, if it is weakened
+Section (A : type) (P(a : A) : type) (Q(a : A) : type) (f(a : A) (p : (P a)) : (Q a)) ;
+
+Schema weaker_kept (s : (Store A)) : (Pi (h : (AllKept A (a. (P a)) s)) -> (AllKept A (a. (Q a)) s))
+  := (store_rec (s. (Pi (h : (AllKept A (a. (P a)) s)) -> (AllKept A (a. (Q a)) s))) (bs. (Pi (h : (AllBranches A (a. (P a)) bs)) -> (AllBranches A (a. (Q a)) bs)))
+       (v. bs. i. (fn (h : (AllKept A (a. (P a)) (store A v bs))) => (pair (z. (AllBranches A (a. (Q a)) bs))
+         ((answer_rec (v. (Pi (h : (IfDone A (a. (P a)) v)) -> (IfDone A (a. (Q a)) v))) (a. (fn (h : (P a)) => (f a h))) (m. (fn (h : Unit) => star)) v) (fst h)) (i (snd h)))))
+       (fn (h : Unit) => star)
+       (d. s. bs. i. j. (fn (h : (AllBranches A (a. (P a)) (branch A d s bs))) => (pair (z. (AllBranches A (a. (Q a)) bs)) (i (fst h)) (j (snd h))))) s) ;
+
+End ;
+
 # ==== the output ====
 
 # R: what is claimed of the printed text; it has to hold for every message of an error
@@ -131,6 +209,10 @@ Schema pop_all (A : type) (P(a : A) : type) (k(x : A) (rest : (List A)) : String
   := ((list_rec A (xs. (Pi (p : (AllIn A (a. (P a)) xs)) -> (R (pop A xs (x. rest. (k x rest))))))
         (fn (p : Unit) => (bad "something is missing before an instruction\n"))
         (x. xs. i. (fn (p : (AllIn A (a. (P a)) (cons A x xs))) => (h x xs (fst p) (snd p)))) xs) p) ;
+
+Schema recalled_ok (A : type) (k(x : A) : String) (a : (Answer A)) (h(x : A) (e : (Id (Answer A) a (done A x))) : (R (k x))) : (R (recalled A a (x. (k x))))
+  := ((answer_rec (b. (Pi (e : (Id (Answer A) a b)) -> (R (recalled A b (x. (k x)))))) (x. (fn (e : (Id (Answer A) a (done A x))) => (h x e)))
+        (m. (fn (e : (Id (Answer A) a (wrong A m))) => (bad (cat m "\n")))) a) (refl a)) ;
 
 Schema recalled_all (A : type) (P(a : A) : type) (k(x : A) : String) (a : (Answer A)) (p : (IfDone A (a. (P a)) a)) (h(x : A) (p : (P x)) : (R (k x)))
   : (R (recalled A a (x. (k x))))

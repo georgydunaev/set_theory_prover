@@ -622,12 +622,6 @@ Const typeOf (e : Entry) |- (typeOf e) : Tm ;
 End ;
 
 # k of what is there, or the reason why nothing is there
-Const andThen (A : type) (B : type) (s : (Answer A)) (k (x : A) : (Answer B)) |- (andThen A B s (x. (k x))) : (Answer B) ;
-  Computation
-    (A : type) (B : type) (x : A) (k (x : A) : (Answer B)) |- (andThen A B (done A x) (x. (k x))) =COMP= (k x) : (Answer B) ;
-    (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
-End ;
-
 abbrevTerm entryOf (g : (Store Entry)) (c : String) : (Answer Entry) := (recallFrom Entry (codes c) g) ;
 abbrevTerm noUnfolding : (Answer Tm) := (wrong Tm "nothing to unfold") ;
 
@@ -1451,14 +1445,6 @@ abbrevTerm symbols : (Store Entry)
      (keepIn Entry (codes "false_intro") (entry (pi (pi proposition (bound 0)) (const "False")) opaque)
      (keepIn Entry (codes "false_elim") (entry (pi proposition (pi (const "False") (bound 1))) opaque)
      (keepIn Entry (codes "In") (entry (pi class (pi class proposition)) opaque) (emptyStore Entry))))) ;
-
-# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: the type checker looks at the right side of
-# every rule, and without cs it would run the whole checker on the first definitions there.
-Const before (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before cs s rest) : (List Nat) ;
-  Computation
-    (s : String) (rest : (List Nat)) |- (before (nil Nat) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-    (c : Nat) (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before (cons Nat c cs) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-End ;
 
 # The definitions that the guard above relies on, as text: they are read, checked and printed like all others, and no later one can take
 # their names. isIndClass and Succ are here for isLeastInductive, isSet, Or and DOPair with what it is made of for the others.
