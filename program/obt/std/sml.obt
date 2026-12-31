@@ -10,6 +10,12 @@ Type Prod (A : type) (B : type)
     (Prod A B) : type ;
   Introduction
     (a : A) (b : B) |- (pair A B a b) : (Prod A B) ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule, because there is no Elimination rule.
+  Uniqueness
+    # No rule, because there is no Elimination rule.
 End ;
 
 Const fst (A : type) (B : type) (p : (Prod A B)) |- (fst A B p) : A ;
@@ -28,6 +34,12 @@ Type Option (A : type)
   Introduction
     (none A) : (Option A) ;
     (a : A) |- (some A a) : (Option A) ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule, because there is no Elimination rule.
+  Uniqueness
+    # No rule, because there is no Elimination rule.
 End ;
 
 # let val x = a in b end; a is computed once
@@ -43,6 +55,12 @@ Type Outcome (E : type) (A : type)
   Introduction
     (a : A) |- (returned E A a) : (Outcome E A) ;
     (e : E) |- (raised E A e) : (Outcome E A) ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule, because there is no Elimination rule.
+  Uniqueness
+    # No rule, because there is no Elimination rule.
 End ;
 
 # first r, then b with its value; an exception of r is passed on

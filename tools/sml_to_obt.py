@@ -1052,7 +1052,7 @@ class Translator:
         body = [self.group_block(g) for g in self.components()]
         records = [f"Type {name} {' '.join(f'(A{i + 1} : type)' for i in range(len(ls)))}\n  Formation\n    ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) : type ;\n"
                    f"  Introduction\n    {' '.join(f'({self.fresh(n, Scope())} : A{i + 1})' for i, n in enumerate(ls))}\n"
-                   f"      |- ({c} {' '.join(f'A{i + 1}' for i in range(len(ls)))} {' '.join(self.fresh(n, Scope()) for n in ls)}) : ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) ;\nEnd ;\n"
+                   f"      |- ({c} {' '.join(f'A{i + 1}' for i in range(len(ls)))} {' '.join(self.fresh(n, Scope()) for n in ls)}) : ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) ;{NO_RULES}"
                    for name, c, ls in self.records.values()]
         uses = "".join(f'use "{u}";\n' for u in dict.fromkeys(self.uses))
         return "\n".join([header + uses] + records + [b for b in blocks + [exn] if b] + body)
@@ -1078,7 +1078,7 @@ class Translator:
                 text = " ".join([self.constructor(c), *letters, *names.types])
                 lines.append(f"    {premises + ' |- ' if premises else ''}{f'({text})' if ' ' in text else text} : {whole} ;")
         self.tyscope = {}
-        return comment_lines(comment) + "\n".join(lines) + "\nEnd ;\n"
+        return comment_lines(comment) + "\n".join(lines) + NO_RULES
 
     def group_block(self, group):
         def premises(items):
@@ -1108,6 +1108,16 @@ class Translator:
         return comment + "\n".join(lines) + "\n  Computation\n" + "\n".join(rules) + "\nEnd ;\n"
 
 
+# every type has the five sections, and an empty one says why (tests/test_type_sections.py)
+NO_RULES = """
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule, because there is no Elimination rule.
+  Uniqueness
+    # No rule, because there is no Elimination rule.
+End ;
+"""
 BASIS_EXCEPTIONS = ("Match", "Bind", "Empty", "Option", "Subscript")
 
 
