@@ -15,6 +15,11 @@ class Refusal(NamedTuple):
     inside: str = ""            # "lemma t_wrong", "theorem t_b"
     formulas: tuple = ()        # (label, formula), such as ("expected", "z in B")
     advice: str = ""
+    known: tuple = ()           # (name, formula) of the facts that the step can use
+    to_show: str = ""           # what is left to show there
+
+
+MOST_FACTS = 12                 # so many known facts are shown, the latest ones
 
 
 # The signs of the site and how a .mktd1 file writes them (NOTATION.txt).
@@ -29,7 +34,21 @@ def shown(file: str, refusal: Refusal) -> str:
     lines += [f"    {label:<{width}}  {formula}" for label, formula in refusal.formulas]
     if refusal.advice:
         lines.append(f"  Try: {refusal.advice}")
+    lines += situation(refusal.known, refusal.to_show)
     return "\n".join(lines)
+
+
+def situation(known: tuple, to_show: str) -> list:
+    """The lines that say what a step can use, and what is left to show."""
+    lines = []
+    if known:
+        left_out = len(known) - MOST_FACTS
+        lines.append("  Known at this step" + (f" (and {left_out} earlier facts):" if left_out > 0 else ":"))
+        width = max(len(name) for name, _ in known[-MOST_FACTS:])
+        lines += [f"    {name:<{width}} : {formula}" for name, formula in known[-MOST_FACTS:]]
+    if to_show:
+        lines.append(f"  Left to show: {to_show}")
+    return lines
 
 
 def line_of(source: str, position: int) -> int:
@@ -101,7 +120,15 @@ MKTD1_NEEDS = {"and_elim": "P /\\ Q", "dest_and": "P /\\ Q", "dest_or": "P \\/ Q
 
 
 def explain_mktd1(message: str, path: str, source: str) -> Refusal:
-    """`message` is that of Mktd1Reader.Mktd1Error: "PATH: LEMMA: STEP: what is wrong", and lines with formulas."""
+    """`message` is that of Mktd1Reader.Mktd1Error: "PATH: LEMMA: STEP: what is wrong", and lines with formulas; after them
+    those of Mktd1Reader.placeText, with what is known and what is left to show."""
+    text = plain(message)
+    known = tuple(re.findall(r"^  known ([^\s:]+): (.*)$", text, re.M))
+    to_show = re.search(r"^  to show: (.*)$", text, re.M)
+    return explain_mktd1_step(message, path, source, [name for name, _ in known])._replace(known=known, to_show=to_show.group(1) if to_show else "")
+
+
+def explain_mktd1_step(message: str, path: str, source: str, facts: list) -> Refusal:
     text = plain(message.removeprefix(path + ": "))
     first = text.partition("\n")[0]
     m = re.match(r"([^\s,:]+)((?:, \w+ [\w']+)*): (.*)", first)
@@ -141,7 +168,7 @@ def explain_mktd1(message: str, path: str, source: str) -> Refusal:
     if m:
         name = m.group(1)
         line = mktd1_mention(source, lemma, name) or line
-        known = set(re.findall(r"\b(?:have|note|assume|lemma|where|case)\s+([\w']+)", source))
+        known = set(facts) | set(re.findall(r"\b(?:have|note|assume|lemma|where|case)\s+([\w']+)", source))
         near = difflib.get_close_matches(name, known, n=1)
         return Refusal(f"`{name}` is no fact of this proof, no rule and no theorem of the library, or it has the wrong number of arguments.",
                        line, inside, (), f"`{near[0]}`, which this file has." if near else

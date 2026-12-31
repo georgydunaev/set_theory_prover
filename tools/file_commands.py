@@ -4,6 +4,7 @@ the type checker that reads it.
 
   ./obelisk check                     without a file: the checks that the changes since main need (tools/check_changes.py)
   ./obelisk check FILE.mktd1|FILE.mktd3|FILE.obt|FILE.odl|FILE.ML [--json]
+  ./obelisk session [FILE.mktd1]      write a proof in the language of MKTD1A step by step, each step checked at once
   ./obelisk compile ...               the same check, or with ODL or -o a program; see ./obelisk compile --help
   ./obelisk run FILE.obt              run its main
   ./obelisk extract FILE.obt [NAME] [-o FILE.sml]
@@ -27,9 +28,9 @@ from typing import Optional, Tuple
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-from tools import error_messages, theory_files  # noqa: E402
+from tools import error_messages, mktd1_session, theory_files  # noqa: E402
 from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, run_polyml  # noqa: E402
-from tools.sml_utils import sml_string  # noqa: E402
+from tools.sml_utils import sml_string, sml_text  # noqa: E402
 from tools.theory_check import obt_termination, obt_verdicts, obt_warnings  # noqa: E402
 
 
@@ -428,13 +429,6 @@ def cmd_obt(source: str, target: str) -> int:
     return 0
 
 
-def sml_text(escaped: str) -> str:
-    """What String.toString wrote in one line, as text."""
-    plain = re.sub(rb"\\(\d{3}|.)", lambda m: bytes([int(m.group(1))]) if m.group(1).isdigit()
-                   else {b"n": b"\n", b"t": b"\t"}.get(m.group(1), m.group(1)), escaped.encode("utf-8"))
-    return plain.decode("utf-8", "replace")
-
-
 def check_mktd1(file_path: str, as_json: bool) -> int:
     """Check a file in the language of the MKTD1A library, with that library loaded (tools/mktd1_check.sh)."""
     abs_path = os.path.abspath(file_path)
@@ -447,7 +441,8 @@ def check_mktd1(file_path: str, as_json: bool) -> int:
         with open(abs_path, encoding="utf-8") as f:
             refusal = error_messages.explain_mktd1(message, abs_path, f.read())
         if as_json:
-            print(json.dumps({"file": abs_path, "status": "FAIL", "checker": "MKTD1A pedestal", "line": refusal.line, "message": message}, indent=2))
+            print(json.dumps({"file": abs_path, "status": "FAIL", "checker": "MKTD1A pedestal", "line": refusal.line, "message": message,
+                              "known": dict(refusal.known), "to_show": refusal.to_show}, indent=2))
         else:
             sys.stderr.write(error_messages.shown(file_path, refusal) + "\n")
         return 1
@@ -599,6 +594,9 @@ def argument_parser() -> argparse.ArgumentParser:
     p.add_argument("target")
     check_options(p)
 
+    p = sub.add_parser("session", help="write MKTD1A proofs step by step: each step is checked at once, and the answer says what is known and what is left to show")
+    p.add_argument("file", nargs="?", metavar="FILE.mktd1", help="go on with this file, and save to it")
+
     p = sub.add_parser("compile", help="check a file; an ODL file, or -o with a .obt file, also gives a program")
     p.add_argument("target")
     p.add_argument("entry", nargs="?", help="ODL definition to compile; without it the whole module")
@@ -644,6 +642,8 @@ def main(argv=None) -> int:
         return subprocess.call([sys.executable, "-B", os.path.join(REPO_DIR, "tools", "check_changes.py")] + argv[1:])
     parser = argument_parser()
     args = parser.parse_args(argv)
+    if args.command == "session":
+        return mktd1_session.main(args.file)
     if args.command == "run":
         return cmd_run_obt(args.target)
     if args.command == "termination":
