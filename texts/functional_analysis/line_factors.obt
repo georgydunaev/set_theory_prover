@@ -19,7 +19,8 @@ let Lip m L := (Forall (x y : Scalar) -> |m x - m y| <= L * |x - y|) ;
 # Example: m(x) = x, m'(x) = 1 and L = 1.
 # Counterexample: m(x) = x^2, for each m' and L, as m is not Lipschitz.
 abbrevFm IsSteadyFactor (L : Scalar) (m m' : RealMap) := (Both (0 <= L) (Both (Both (Lip m L) (Lip m' L)) (HasQuadraticSlope K m m' L))) ;
-Schema steady_factor_intro (L : Scalar) (m m' : RealMap) (L0 : 0 <= L) (a : Lip m L) (b : Lip m' L) (q : HasQuadraticSlope K m m' L) : IsSteadyFactor K L m m' :=
+Schema steady_factor_intro (L : Scalar) (m m' : RealMap) (L0 : 0 <= L) (a : Lip m L) (b : Lip m' L) (q : HasQuadraticSlope K m m' L) : IsSteadyFactor K L m m'
+  :=
   (both (0 <= L) (Both (Both (Lip m L) (Lip m' L)) (HasQuadraticSlope K m m' L)) L0
     (both (Both (Lip m L) (Lip m' L)) (HasQuadraticSlope K m m' L) (both (Lip m L) (Lip m' L) a b) q)) ;
 Section (L N : rel (ring K)) (L0 : fle K (rzero (ring K)) L) (N0 : fle K (rzero (ring K)) N) (m : (Pi (t : rel (ring K)) -> rel (ring K)))
@@ -42,7 +43,8 @@ Schema factor_value_bound (x : Scalar) : |m x * a x| <= A * N :=
 Schema joined_errors (u v U V d : Scalar) (h : |u| <= U * d) (k : |v| <= V * d) : |u + v| <= (U + V) * d :=
   (calc |u + v| <= |u| + |v| by fabs_triangle K u v <= U * d + V * d by fle_add_both K (|u|) (U * d) (|v|) (V * d) h k = (U + V) * d by algebra) ;
 Schema second_change_small (x y : Scalar) (k : |x| <= N) : |m x * (a x - a y)| <= A * N * |x - y| :=
-  (calc |m x * (a x - a y)| <= A * (N * |x - y|) by product_size_below K (m x) (a x - a y) A (N * |x - y|) (factor_on_ball K L N L0 N0 m l x k) ((fst (snd g)) x y)
+  (calc |m x * (a x - a y)| <= A * (N * |x - y|) by product_size_below K (m x) (a x - a y) A (N * |x - y|) (factor_on_ball K L N L0 N0 m l x k)
+    ((fst (snd g)) x y)
     = A * N * |x - y| by algebra) ;
 Schema first_change_small (x y : Scalar) : |(m x - m y) * a y| <= L * N * |x - y| :=
   (calc |(m x - m y) * a y| <= L * |x - y| * N by product_size_below K (m x - m y) (a y) (L * |x - y|) N (l x y) ((fst (snd (snd g))) y)
@@ -75,38 +77,45 @@ Schema good_factor_by : IsLineGood K (A * N + L * N + N) (fn (x : Scalar) => m x
     (fn (x : Scalar) (k : A * N + L * N + N <= |x|) => zero_beyond K L N L0 N0 m l a g x
       (fle_trans K N (A * N + L * N + N) (|x|) (second_bound_below_sum K (A * N + L * N) N C0) k))) (constant_nonneg K L N L0 N0 m l a g)) ;
 # ---- the slope ----
-Section (a' m' : (Pi (t : rel (ring K)) -> rel (ring K))) (g' : IsLineGood K N a') (D : rel (ring K)) (q : HasQuadraticSlope K a a' D) (q' : HasQuadraticSlope K m m' L) ;
+Section (a' m' : (Pi (t : rel (ring K)) -> rel (ring K))) (g' : IsLineGood K N a') (D : rel (ring K)) (q : HasQuadraticSlope K a a' D)
+  (q' : HasQuadraticSlope K m m' L) ;
 let sq x y := ((y - x) * (y - x)) ;
 let Err x y := (m y * a y - m x * a x - (y - x) * (m x * a' x + m' x * a x)) ;
-Schema error_three_parts (mx my nx ax ay bx h : Scalar) : my * ay - mx * ax - h * (mx * bx + nx * ax) = mx * (ay - ax - h * bx) + (my - mx - h * nx) * ax + (my - mx) * (ay - ax) :=
+Schema error_three_parts (mx my nx ax ay bx h : Scalar) : my * ay - mx * ax - h * (mx * bx + nx * ax) = mx * (ay - ax - h * bx) + (my - mx - h * nx) * ax +
+  (my - mx) * (ay - ax) :=
   (calc my * ay - mx * ax - h * (mx * bx + nx * ax) = mx * (ay - ax - h * bx) + (my - mx - h * nx) * ax + (my - mx) * (ay - ax) by algebra) ;
 Schema bound_split (u v z : Scalar) : u * z + (v + v) * z = (u + v + v) * z := (calc u * z + (v + v) * z = (u + v + v) * z by algebra) ;
 Schema factor_slope_parts (x y : Scalar) : Err x y = m x * (a y - a x - (y - x) * a' x) + (m y - m x - (y - x) * m' x) * a x + (m y - m x) * (a y - a x) :=
   (error_three_parts K L N L0 N0 m l a g a' m' g' D q q' (m x) (m y) (m' x) (a x) (a y) (a' x) (y - x)) ;
 Schema size_squared (x y : Scalar) : |y - x| * |y - x| = sq x y := (fabs_square K (y - x)) ;
 Schema factor_mixed_error (x y : Scalar) : |(m y - m x) * (a y - a x)| <= L * N * sq x y :=
-  (calc |(m y - m x) * (a y - a x)| <= L * |y - x| * (N * |y - x|) by product_size_below K (m y - m x) (a y - a x) (L * |y - x|) (N * |y - x|) (l y x) ((fst (snd g)) y x)
+  (calc |(m y - m x) * (a y - a x)| <= L * |y - x| * (N * |y - x|) by product_size_below K (m y - m x) (a y - a x) (L * |y - x|) (N * |y - x|) (l y x)
+    ((fst (snd g)) y x)
     = L * N * (|y - x| * |y - x|) by algebra = L * N * sq x y by size_squared K L N L0 N0 m l a g a' m' g' D q q' x y) ;
 Schema factor_first_error (x y : Scalar) (k : |x| <= N) : |m x * (a y - a x - (y - x) * a' x)| <= A * D * sq x y :=
   (calc |m x * (a y - a x - (y - x) * a' x)| <= A * (D * sq x y) by product_size_below K (m x) (a y - a x - (y - x) * a' x) A (D * sq x y)
     (factor_on_ball K L N L0 N0 m l x k) (q x y) = A * D * sq x y by algebra) ;
 Schema factor_second_error (x y : Scalar) : |(m y - m x - (y - x) * m' x) * a x| <= L * N * sq x y :=
-  (calc |(m y - m x - (y - x) * m' x) * a x| <= L * sq x y * N by product_size_below K (m y - m x - (y - x) * m' x) (a x) (L * sq x y) N (q' x y) ((fst (snd (snd g))) x)
+  (calc |(m y - m x - (y - x) * m' x) * a x| <= L * sq x y * N by product_size_below K (m y - m x - (y - x) * m' x) (a x) (L * sq x y) N (q' x y)
+    ((fst (snd (snd g))) x)
     = L * N * sq x y by algebra) ;
 Schema slope_error_near (x y : Scalar) (k : |x| <= N) : |Err x y| <= (A * D + L * N + L * N) * sq x y :=
   (transport Scalar (z. |z| <= (A * D + L * N + L * N) * sq x y)
     (m x * (a y - a x - (y - x) * a' x) + (m y - m x - (y - x) * m' x) * a x + (m y - m x) * (a y - a x)) (Err x y)
     (eq_sym Scalar (Err x y) (m x * (a y - a x - (y - x) * a' x) + (m y - m x - (y - x) * m' x) * a x + (m y - m x) * (a y - a x))
       (factor_slope_parts K L N L0 N0 m l a g a' m' g' D q q' x y))
-    (joined_errors K L N L0 N0 m l a g (m x * (a y - a x - (y - x) * a' x) + (m y - m x - (y - x) * m' x) * a x) ((m y - m x) * (a y - a x)) (A * D + L * N) (L * N) (sq x y)
+    (joined_errors K L N L0 N0 m l a g (m x * (a y - a x - (y - x) * a' x) + (m y - m x - (y - x) * m' x) * a x) ((m y - m x) * (a y - a x)) (A * D + L * N)
+      (L * N) (sq x y)
       (joined_errors K L N L0 N0 m l a g (m x * (a y - a x - (y - x) * a' x)) ((m y - m x - (y - x) * m' x) * a x) (A * D) (L * N) (sq x y)
         (factor_first_error K L N L0 N0 m l a g a' m' g' D q q' x y k) (factor_second_error K L N L0 N0 m l a g a' m' g' D q q' x y))
       (factor_mixed_error K L N L0 N0 m l a g a' m' g' D q q' x y))) ;
 # for |x| >= N the values a x and a' x are 0, and m y can take the place of m x
-Schema far_form_zero (u v s t h : Scalar) : u * v - s * 0 - h * (s * 0 + t * 0) = u * (v - 0 - h * 0) := (calc u * v - s * 0 - h * (s * 0 + t * 0) = u * (v - 0 - h * 0) by algebra) ;
+Schema far_form_zero (u v s t h : Scalar) : u * v - s * 0 - h * (s * 0 + t * 0) = u * (v - 0 - h * 0) :=
+  (calc u * v - s * 0 - h * (s * 0 + t * 0) = u * (v - 0 - h * 0) by algebra) ;
 Schema far_form (u v p r s t h : Scalar) (e : p = 0) (e' : r = 0) : u * v - s * p - h * (s * r + t * p) = u * (v - p - h * r) :=
   (transport Scalar (p. u * v - s * p - h * (s * r + t * p) = u * (v - p - h * r)) 0 p (eq_sym Scalar p 0 e)
-    (transport Scalar (r. u * v - s * 0 - h * (s * r + t * 0) = u * (v - 0 - h * r)) 0 r (eq_sym Scalar r 0 e') (far_form_zero K L N L0 N0 m l a g a' m' g' D q q' u v s t h))) ;
+    (transport Scalar (r. u * v - s * 0 - h * (s * r + t * 0) = u * (v - 0 - h * r)) 0 r (eq_sym Scalar r 0 e')
+      (far_form_zero K L N L0 N0 m l a g a' m' g' D q q' u v s t h))) ;
 Schema slope_error_far (x y : Scalar) (k : N <= |x|) (k' : |y| <= N) : |Err x y| <= A * D * sq x y :=
   (transport Scalar (z. |z| <= A * D * sq x y) (m y * (a y - a x - (y - x) * a' x)) (Err x y)
     (eq_sym Scalar (Err x y) (m y * (a y - a x - (y - x) * a' x))
@@ -118,7 +127,8 @@ Schema far_error_zero (x y : Scalar) (k : N <= |x|) (k' : N <= |y|) : Err x y = 
       ((snd (snd (snd g))) x k) ((snd (snd (snd g'))) x k)
     = m y * (0 - a x - (y - x) * a' x) by (snd (snd (snd g))) y k' at a y = m y * (0 - 0 - (y - x) * a' x) by (snd (snd (snd g))) x k at a x
     = m y * (0 - 0 - (y - x) * 0) by (snd (snd (snd g'))) x k at a' x = 0 by algebra) ;
-Schema square_error_nonneg (x y : Scalar) : 0 <= D * sq x y := (fle_trans K 0 (|a y - a x - (y - x) * a' x|) (D * sq x y) (fabs_nonneg K (a y - a x - (y - x) * a' x)) (q x y)) ;
+Schema square_error_nonneg (x y : Scalar) : 0 <= D * sq x y := (fle_trans K 0 (|a y - a x - (y - x) * a' x|) (D * sq x y)
+  (fabs_nonneg K (a y - a x - (y - x) * a' x)) (q x y)) ;
 Schema near_error_nonneg (x y : Scalar) : 0 <= A * D * sq x y :=
   (transport Scalar (z. 0 <= z) (A * (D * sq x y)) (A * D * sq x y) (calc A * (D * sq x y) = A * D * sq x y by algebra)
     (fmul_nonneg K A (D * sq x y) (ball_bound_nonneg K L N L0 N0 m l) (square_error_nonneg K L N L0 N0 m l a g a' m' g' D q q' x y))) ;
@@ -140,19 +150,22 @@ End ;
 # ---- sums ----
 Schema good_line_sum_by (N : Scalar) (a b : RealMap) (g : IsLineGood K N a) (h : IsLineGood K N b) : IsLineGood K (N + N) (fn (x : Scalar) => a x + b x) :=
   (line_good_intro K (N + N) (fn (x : Scalar) => a x + b x) (fadd_nonneg K N N (fst g) (fst g))
-    (fn (x y : Scalar) => (calc |a x + b x - (a y + b y)| = |a x - a y + (b x - b y)| by algebra <= |a x - a y| + |b x - b y| by fabs_triangle K (a x - a y) (b x - b y)
+    (fn (x y : Scalar) => (calc |a x + b x - (a y + b y)| = |a x - a y + (b x - b y)| by algebra <= |a x - a y| + |b x - b y| by fabs_triangle K (a x - a y)
+      (b x - b y)
       <= N * |x - y| + N * |x - y| by fle_add_both K (|a x - a y|) (N * |x - y|) (|b x - b y|) (N * |x - y|) ((fst (snd g)) x y) ((fst (snd h)) x y)
       = (N + N) * |x - y| by algebra))
     (fn (x : Scalar) => fle_trans K (|a x + b x|) (|a x| + |b x|) (N + N) (fabs_triangle K (a x) (b x))
       (fle_add_both K (|a x|) N (|b x|) N ((fst (snd (snd g))) x) ((fst (snd (snd h))) x)))
-    (fn (x : Scalar) (k : N + N <= |x|) => zero_from_two_zeros K (a x) (b x) ((snd (snd (snd g))) x (fle_trans K N (N + N) (|x|) (fle_add_nonneg K N N (fst g)) k))
+    (fn (x : Scalar) (k : N + N <= |x|) => zero_from_two_zeros K (a x) (b x)
+      ((snd (snd (snd g))) x (fle_trans K N (N + N) (|x|) (fle_add_nonneg K N N (fst g)) k))
       ((snd (snd (snd h))) x (fle_trans K N (N + N) (|x|) (fle_add_nonneg K N N (fst g)) k)))) ;
 Schema shared_line_bound (a b : RealMap) (g : Good a) (h : Good b) : (Exists (N : Scalar) * Both (IsLineGood K N a) (IsLineGood K N b)) :=
   (exists_elim (N. i. exists_elim (M. j. exists_intro (N. Both (IsLineGood K N a) (IsLineGood K N b)) (N + M)
     (both (IsLineGood K (N + M) a) (IsLineGood K (N + M) b) (line_good_larger K N (N + M) a (fle_add_nonneg K N M (fst j)) i)
       (line_good_larger K M (N + M) b (second_bound_below_sum K N M (fst i)) j))) h) g) ;
 Schema good_line_sum (a b : RealMap) (g : Good a) (h : Good b) : Good (fn (x : Scalar) => a x + b x) :=
-  (exists_elim (N. i. exists_intro (N. IsLineGood K N (fn (x : Scalar) => a x + b x)) (N + N) (good_line_sum_by K N a b (fst i) (snd i))) (shared_line_bound K a b g h)) ;
+  (exists_elim (N. i. exists_intro (N. IsLineGood K N (fn (x : Scalar) => a x + b x)) (N + N) (good_line_sum_by K N a b (fst i) (snd i)))
+    (shared_line_bound K a b g h)) ;
 Schema quadratic_sum (a b a' b' : RealMap) (C D : Scalar) (h : HasQuadraticSlope K a a' C) (k : HasQuadraticSlope K b b' D)
   : HasQuadraticSlope K (fn (x : Scalar) => a x + b x) (fn (x : Scalar) => a' x + b' x) (C + D) :=
   (fn (x y : Scalar) => (calc |a y + b y - (a x + b x) - (y - x) * (a' x + b' x)| = |a y - a x - (y - x) * a' x + (b y - b x - (y - x) * b' x)| by algebra
@@ -167,10 +180,12 @@ Schema good_slope_intro (a a' : RealMap) (g : Good a) (g' : Good a') (D : Scalar
 Schema sum_good_slope (a b a' b' : RealMap) (s : HasGoodSlope K a a') (t : HasGoodSlope K b b')
   : HasGoodSlope K (fn (x : Scalar) => a x + b x) (fn (x : Scalar) => a' x + b' x) :=
   (exists_elim (C. h. exists_elim (D. k. good_slope_intro K (fn (x : Scalar) => a x + b x) (fn (x : Scalar) => a' x + b' x)
-    (good_line_sum K a b (fst (fst s)) (fst (fst t))) (good_line_sum K a' b' (snd (fst s)) (snd (fst t))) (C + D) (quadratic_sum K a b a' b' C D h k)) (snd t)) (snd s)) ;
+    (good_line_sum K a b (fst (fst s)) (fst (fst t))) (good_line_sum K a' b' (snd (fst s)) (snd (fst t))) (C + D) (quadratic_sum K a b a' b' C D h k)) (snd t))
+      (snd s)) ;
 Schema line_good_same (N : Scalar) (a b : RealMap) (e : (Forall (x : Scalar) -> a x = b x)) (g : IsLineGood K N a) : IsLineGood K N b :=
   (line_good_intro K N b (fst g)
-    (fn (x y : Scalar) => transport Scalar (z. |z - b y| <= N * |x - y|) (a x) (b x) (e x) (transport Scalar (z. |a x - z| <= N * |x - y|) (a y) (b y) (e y) ((fst (snd g)) x y)))
+    (fn (x y : Scalar) => transport Scalar (z. |z - b y| <= N * |x - y|) (a x) (b x) (e x)
+      (transport Scalar (z. |a x - z| <= N * |x - y|) (a y) (b y) (e y) ((fst (snd g)) x y)))
     (fn (x : Scalar) => transport Scalar (z. |z| <= N) (a x) (b x) (e x) ((fst (snd (snd g))) x))
     (fn (x : Scalar) (k : N <= |x|) => eq_trans Scalar (b x) (a x) 0 (eq_sym Scalar (a x) (b x) (e x)) ((snd (snd (snd g))) x k))) ;
 Schema good_line_same (a b : RealMap) (e : (Forall (x : Scalar) -> a x = b x)) (g : Good a) : Good b :=
@@ -187,10 +202,12 @@ Schema good_slope_factor (a : RealMap) (g : Good a) : Good (fn (x : Scalar) => m
   (exists_elim (N. i. exists_intro (N. IsLineGood K N (fn (x : Scalar) => m' x * a x)) ((|m' 0| + L * N) * N + L * N + N)
     (good_factor_by K L N (fst f) (fst i) m' (snd (fst (snd f))) a i)) g) ;
 # See the head of the file.
-Schema factor_good_slope (a a' : RealMap) (s : HasGoodSlope K a a') : HasGoodSlope K (fn (x : Scalar) => m x * a x) (fn (x : Scalar) => m x * a' x + m' x * a x) :=
+Schema factor_good_slope (a a' : RealMap) (s : HasGoodSlope K a a') : HasGoodSlope K (fn (x : Scalar) => m x * a x)
+  (fn (x : Scalar) => m x * a' x + m' x * a x) :=
   (exists_elim (N. i. exists_elim (D. q. good_slope_intro K (fn (x : Scalar) => m x * a x) (fn (x : Scalar) => m x * a' x + m' x * a x)
     (good_factor K L m m' f a (fst (fst s)))
-    (good_line_sum K (fn (x : Scalar) => m x * a' x) (fn (x : Scalar) => m' x * a x) (good_factor K L m m' f a' (snd (fst s))) (good_slope_factor K L m m' f a (fst (fst s))))
+    (good_line_sum K (fn (x : Scalar) => m x * a' x) (fn (x : Scalar) => m' x * a x) (good_factor K L m m' f a' (snd (fst s)))
+      (good_slope_factor K L m m' f a (fst (fst s))))
     ((|m 0| + L * N) * D + L * N + L * N)
     (factor_quadratic_slope K L N (fst f) (fst (fst i)) m (fst (fst (snd f))) a (fst i) a' m' (snd i) D q (snd (snd f)))) (snd s))
     (shared_line_bound K a a' (fst (fst s)) (snd (fst s)))) ;
@@ -210,18 +227,21 @@ Schema identity_factor : IsSteadyFactor K 1 (fn (x : Scalar) => x) (fn (x : Scal
     (fn (x y : Scalar) => zero_change K x y (1 - 1) (calc 1 - 1 = 0 by algebra))
     (fn (x y : Scalar) => zero_square_error K x y (y - x - (y - x) * 1) (calc y - x - (y - x) * 1 = 0 by algebra))) ;
 # f(s x) for a function f with |f'| <= 1
-Section (f f' : (Pi (t : rel (ring K)) -> rel (ring K))) (D s : rel (ring K)) (D0 : fle K (rzero (ring K)) D) (d : (Forall (x y : Scalar) -> |f x - f y| <= D * |x - y|))
+Section (f f' : (Pi (t : rel (ring K)) -> rel (ring K))) (D s : rel (ring K)) (D0 : fle K (rzero (ring K)) D)
+  (d : (Forall (x y : Scalar) -> |f x - f y| <= D * |x - y|))
   (d' : (Forall (x y : Scalar) -> |f' x - f' y| <= D * |x - y|)) (q : (Forall (u v : Scalar) -> |f v - f u - (v - u) * f' u| <= D * ((v - u) * (v - u)))) ;
 let Ls := (D * |s| + D * (s * s)) ;
 Schema scale_parts_nonneg : Both (0 <= D * |s|) (0 <= D * (s * s)) :=
   (both (0 <= D * |s|) (0 <= D * (s * s)) (fmul_nonneg K D (|s|) D0 (fabs_nonneg K s)) (fmul_nonneg K D (s * s) D0 (fsquare_nonneg K s))) ;
-Schema scaled_distance_out (x y : Scalar) : |s * x - s * y| = |s| * |x - y| := (calc |s * x - s * y| = |s * (x - y)| by algebra = |s| * |x - y| by fabs_mul K s (x - y)) ;
+Schema scaled_distance_out (x y : Scalar) : |s * x - s * y| = |s| * |x - y| :=
+  (calc |s * x - s * y| = |s * (x - y)| by algebra = |s| * |x - y| by fabs_mul K s (x - y)) ;
 Schema rescaled_near (x y : Scalar) : |f (s * x) - f (s * y)| <= Ls * |x - y| :=
   (calc |f (s * x) - f (s * y)| <= D * |s * x - s * y| by d (s * x) (s * y) = D * (|s| * |x - y|) by scaled_distance_out K f f' D s D0 d d' q x y
     = D * |s| * |x - y| by algebra <= Ls * |x - y| by fmul_le_right K (D * |s|) Ls (|x - y|) (fabs_nonneg K (x - y))
       (fle_add_nonneg K (D * |s|) (D * (s * s)) (snd (scale_parts_nonneg K f f' D s D0 d d' q)))) ;
 Schema scaled_second (x y : Scalar) : |s * f' (s * x) - s * f' (s * y)| <= Ls * |x - y| :=
-  (calc |s * f' (s * x) - s * f' (s * y)| = |s * (f' (s * x) - f' (s * y))| by algebra = |s| * |f' (s * x) - f' (s * y)| by fabs_mul K s (f' (s * x) - f' (s * y))
+  (calc |s * f' (s * x) - s * f' (s * y)| = |s * (f' (s * x) - f' (s * y))| by algebra = |s| * |f' (s * x) - f' (s * y)| by fabs_mul K s
+    (f' (s * x) - f' (s * y))
     <= |s| * (D * |s * x - s * y|) by fmul_le K (|f' (s * x) - f' (s * y)|) (D * |s * x - s * y|) (|s|) (fabs_nonneg K s) (d' (s * x) (s * y))
     = |s| * (D * (|s| * |x - y|)) by scaled_distance_out K f f' D s D0 d d' q x y
     = D * (|s| * |s|) * |x - y| by algebra = D * (s * s) * |x - y| by fabs_square K s
@@ -253,14 +273,17 @@ Schema sine_factor : Steady (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => 
 End ;
 let Dn N := (N + (1 + 1) + (N + (1 + 1))) ;
 Schema turning_bound_nonneg (N : Scalar) (N0 : 0 <= N) : 0 <= Dn N :=
-  ((fn (e : 0 <= N + (1 + 1)) => fadd_nonneg K (N + (1 + 1)) (N + (1 + 1)) e e) (fadd_nonneg K N (1 + 1) N0 (fadd_nonneg K 1 1 (one_at_least_zero K) (one_at_least_zero K)))) ;
+  ((fn (e : 0 <= N + (1 + 1)) => fadd_nonneg K (N + (1 + 1)) (N + (1 + 1)) e e)
+    (fadd_nonneg K N (1 + 1) N0 (fadd_nonneg K 1 1 (one_at_least_zero K) (one_at_least_zero K)))) ;
 Schema turning_bound_exists : (Exists (D : Scalar) * Both (0 <= D) (IsTurningPair K Co Si D)) :=
   (exists_elim (N. n. exists_intro (D. Both (0 <= D) (IsTurningPair K Co Si D)) (Dn N)
-    (both (0 <= Dn N) (IsTurningPair K Co Si (Dn N)) (turning_bound_nonneg K Co Si cs N (fst n)) (turning_pair K Co Si cs N (fst n) (snd n)))) (step_errors K Co Si cs)) ;
+    (both (0 <= Dn N) (IsTurningPair K Co Si (Dn N)) (turning_bound_nonneg K Co Si cs N (fst n)) (turning_pair K Co Si cs N (fst n) (snd n))))
+      (step_errors K Co Si cs)) ;
 # See the head of the file.
 Schema wave_factors (s : Scalar) : Both (Steady (fn (x : Scalar) => Co (s * x)) (fn (x : Scalar) => s * (-(Si (s * x)))))
   (Steady (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => s * Co (s * x))) :=
-  (exists_elim (D. d. both (Steady (fn (x : Scalar) => Co (s * x)) (fn (x : Scalar) => s * (-(Si (s * x))))) (Steady (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => s * Co (s * x)))
+  (exists_elim (D. d. both (Steady (fn (x : Scalar) => Co (s * x)) (fn (x : Scalar) => s * (-(Si (s * x)))))
+    (Steady (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => s * Co (s * x)))
     (cosine_factor K Co Si cs D (fst d) (snd d) s) (sine_factor K Co Si cs D (fst d) (snd d) s)) (turning_bound_exists K Co Si cs)) ;
 End ;
 End ;

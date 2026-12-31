@@ -29,12 +29,14 @@ Schema place_is_factor : IsWaveFactor K Co Si (fn (x : Scalar) => x) :=
   (or_right (IsConst (fn (x : Scalar) => x)) (Or (IsPlace (fn (x : Scalar) => x)) (Or (IsCos (fn (x : Scalar) => x)) (IsSin (fn (x : Scalar) => x))))
     (or_left (IsPlace (fn (x : Scalar) => x)) (Or (IsCos (fn (x : Scalar) => x)) (IsSin (fn (x : Scalar) => x))) (fn (x : Scalar) => refl x))) ;
 Schema cosine_is_factor (s : Scalar) : IsWaveFactor K Co Si (fn (x : Scalar) => Co (s * x)) :=
-  (or_right (IsConst (fn (x : Scalar) => Co (s * x))) (Or (IsPlace (fn (x : Scalar) => Co (s * x))) (Or (IsCos (fn (x : Scalar) => Co (s * x))) (IsSin (fn (x : Scalar) => Co (s * x)))))
+  (or_right (IsConst (fn (x : Scalar) => Co (s * x))) (Or (IsPlace (fn (x : Scalar) => Co (s * x)))
+    (Or (IsCos (fn (x : Scalar) => Co (s * x))) (IsSin (fn (x : Scalar) => Co (s * x)))))
     (or_right (IsPlace (fn (x : Scalar) => Co (s * x))) (Or (IsCos (fn (x : Scalar) => Co (s * x))) (IsSin (fn (x : Scalar) => Co (s * x))))
       (or_left (IsCos (fn (x : Scalar) => Co (s * x))) (IsSin (fn (x : Scalar) => Co (s * x)))
         (exists_intro (s'. (Forall (x : Scalar) -> Co (s * x) = Co (s' * x))) s (fn (x : Scalar) => refl (Co (s * x))))))) ;
 Schema sine_is_factor (s : Scalar) : IsWaveFactor K Co Si (fn (x : Scalar) => Si (s * x)) :=
-  (or_right (IsConst (fn (x : Scalar) => Si (s * x))) (Or (IsPlace (fn (x : Scalar) => Si (s * x))) (Or (IsCos (fn (x : Scalar) => Si (s * x))) (IsSin (fn (x : Scalar) => Si (s * x)))))
+  (or_right (IsConst (fn (x : Scalar) => Si (s * x))) (Or (IsPlace (fn (x : Scalar) => Si (s * x)))
+    (Or (IsCos (fn (x : Scalar) => Si (s * x))) (IsSin (fn (x : Scalar) => Si (s * x)))))
     (or_right (IsPlace (fn (x : Scalar) => Si (s * x))) (Or (IsCos (fn (x : Scalar) => Si (s * x))) (IsSin (fn (x : Scalar) => Si (s * x))))
       (or_right (IsCos (fn (x : Scalar) => Si (s * x))) (IsSin (fn (x : Scalar) => Si (s * x)))
         (exists_intro (s'. (Forall (x : Scalar) -> Si (s * x) = Si (s' * x))) s (fn (x : Scalar) => refl (Si (s * x))))))) ;
@@ -86,17 +88,21 @@ Schema slope_of_class_factor (m a : RealMap) (w : IsWaveFactor K Co Si m) (ha : 
       (e. slope_after_factor K Co Si Gen 1 (fn (x : Scalar) => x) (fn (x : Scalar) => 1) m a a' (identity_factor K) e
         (wave_class_factor K Co Si Gen (fn (x : Scalar) => x) a' (place_is_factor K Co Si) (fst k)) (wave_class_multiple K Co Si Gen 1 a ha) (snd k))
       (w. or_elim (IsCos m) (IsSin m) (Slopes (fn (x : Scalar) => m x * a x))
-        (w. exists_elim (s. e. exists_elim (L. f. slope_after_factor K Co Si Gen L (fn (x : Scalar) => Co (s * x)) (fn (x : Scalar) => s * (-(Si (s * x)))) m a a' f e
+        (w. exists_elim (s. e. exists_elim (L. f. slope_after_factor K Co Si Gen L (fn (x : Scalar) => Co (s * x))
+          (fn (x : Scalar) => s * (-(Si (s * x)))) m a a' f e
           (wave_class_factor K Co Si Gen (fn (x : Scalar) => Co (s * x)) a' (cosine_is_factor K Co Si s) (fst k))
           (wave_class_same K Co Si Gen (fn (x : Scalar) => s * (-1) * (Si (s * x) * a x)) (fn (x : Scalar) => s * (-(Si (s * x))) * a x)
             (fn (x : Scalar) => turned_constant K Co Si Gen s (Si (s * x)) (a x))
-            (wave_class_multiple K Co Si Gen (s * (-1)) (fn (x : Scalar) => Si (s * x) * a x) (wave_class_factor K Co Si Gen (fn (x : Scalar) => Si (s * x)) a (sine_is_factor K Co Si s) ha)))
+            (wave_class_multiple K Co Si Gen (s * (-1)) (fn (x : Scalar) => Si (s * x) * a x)
+              (wave_class_factor K Co Si Gen (fn (x : Scalar) => Si (s * x)) a (sine_is_factor K Co Si s) ha)))
           (snd k)) (fst (wave_factors K Co Si cs s))) w)
-        (w. exists_elim (s. e. exists_elim (L. f. slope_after_factor K Co Si Gen L (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => s * Co (s * x)) m a a' f e
+        (w. exists_elim (s. e. exists_elim (L. f. slope_after_factor K Co Si Gen L (fn (x : Scalar) => Si (s * x))
+          (fn (x : Scalar) => s * Co (s * x)) m a a' f e
           (wave_class_factor K Co Si Gen (fn (x : Scalar) => Si (s * x)) a' (sine_is_factor K Co Si s) (fst k))
           (wave_class_same K Co Si Gen (fn (x : Scalar) => s * (Co (s * x) * a x)) (fn (x : Scalar) => s * Co (s * x) * a x)
             (fn (x : Scalar) => scaled_factor_value K Co Si Gen s (Co (s * x)) (a x))
-            (wave_class_multiple K Co Si Gen s (fn (x : Scalar) => Co (s * x) * a x) (wave_class_factor K Co Si Gen (fn (x : Scalar) => Co (s * x)) a (cosine_is_factor K Co Si s) ha)))
+            (wave_class_multiple K Co Si Gen s (fn (x : Scalar) => Co (s * x) * a x)
+              (wave_class_factor K Co Si Gen (fn (x : Scalar) => Co (s * x)) a (cosine_is_factor K Co Si s) ha)))
           (snd k)) (snd (wave_factors K Co Si cs s))) w) w) w) w) h) ;
 let Both2 := (fn (a : RealMap) => Both (Cl a) (Slopes a)) ;
 # See the head of the file.
@@ -133,21 +139,26 @@ Schema moved_factor_in (m a : RealMap) (w : IsWaveFactor K Co Si m) (h : Cl (Mv 
       (fn (x : Scalar) => moved_same_factor K Co Si Gen cs r m c x (a (x + r)) (e (x + r))) (wave_class_multiple K Co Si Gen c (Mv a) h)) w)
     (w. or_elim (IsPlace m) (Or (IsCos m) (IsSin m)) (Cl (fn (x : Scalar) => m (x + r) * a (x + r)))
       (e. wave_class_same K Co Si Gen (fn (x : Scalar) => x * a (x + r) + r * a (x + r)) (fn (x : Scalar) => m (x + r) * a (x + r))
-        (fn (x : Scalar) => eq_trans Scalar (x * a (x + r) + r * a (x + r)) ((x + r) * a (x + r)) (m (x + r) * a (x + r)) (moved_place_value K Co Si Gen cs r x (a (x + r)))
+        (fn (x : Scalar) => eq_trans Scalar (x * a (x + r) + r * a (x + r)) ((x + r) * a (x + r)) (m (x + r) * a (x + r))
+          (moved_place_value K Co Si Gen cs r x (a (x + r)))
           (moved_same_factor K Co Si Gen cs r m (x + r) x (a (x + r)) (e (x + r))))
         (wave_class_sum K Co Si Gen (fn (x : Scalar) => x * a (x + r)) (fn (x : Scalar) => r * a (x + r))
           (wave_class_factor K Co Si Gen (fn (x : Scalar) => x) (Mv a) (place_is_factor K Co Si) h) (wave_class_multiple K Co Si Gen r (Mv a) h)))
       (w. or_elim (IsCos m) (IsSin m) (Cl (fn (x : Scalar) => m (x + r) * a (x + r)))
-        (w. exists_elim (s. e. wave_class_same K Co Si Gen (fn (x : Scalar) => Co (s * r) * (Co (s * x) * a (x + r)) + (-(Si (s * r))) * (Si (s * x) * a (x + r)))
+        (w. exists_elim (s. e. wave_class_same K Co Si Gen (fn (x : Scalar) => Co (s * r) * (Co (s * x) * a (x + r)) + (-(Si (s * r))) *
+          (Si (s * x) * a (x + r)))
           (fn (x : Scalar) => m (x + r) * a (x + r))
-          (fn (x : Scalar) => eq_trans Scalar (Co (s * r) * (Co (s * x) * a (x + r)) + (-(Si (s * r))) * (Si (s * x) * a (x + r))) (Co (s * (x + r)) * a (x + r))
-            (m (x + r) * a (x + r)) (moved_cosine_value K Co Si Gen cs r s x (a (x + r))) (moved_same_factor K Co Si Gen cs r m (Co (s * (x + r))) x (a (x + r)) (e (x + r))))
+          (fn (x : Scalar) => eq_trans Scalar (Co (s * r) * (Co (s * x) * a (x + r)) + (-(Si (s * r))) * (Si (s * x) * a (x + r)))
+            (Co (s * (x + r)) * a (x + r))
+            (m (x + r) * a (x + r)) (moved_cosine_value K Co Si Gen cs r s x (a (x + r)))
+              (moved_same_factor K Co Si Gen cs r m (Co (s * (x + r))) x (a (x + r)) (e (x + r))))
           (two_factors_in K Co Si Gen cs r (fn (x : Scalar) => Co (s * x)) (fn (x : Scalar) => Si (s * x)) (Mv a) (Co (s * r)) (-(Si (s * r)))
             (cosine_is_factor K Co Si s) (sine_is_factor K Co Si s) h)) w)
         (w. exists_elim (s. e. wave_class_same K Co Si Gen (fn (x : Scalar) => Co (s * r) * (Si (s * x) * a (x + r)) + Si (s * r) * (Co (s * x) * a (x + r)))
           (fn (x : Scalar) => m (x + r) * a (x + r))
           (fn (x : Scalar) => eq_trans Scalar (Co (s * r) * (Si (s * x) * a (x + r)) + Si (s * r) * (Co (s * x) * a (x + r))) (Si (s * (x + r)) * a (x + r))
-            (m (x + r) * a (x + r)) (moved_sine_value K Co Si Gen cs r s x (a (x + r))) (moved_same_factor K Co Si Gen cs r m (Si (s * (x + r))) x (a (x + r)) (e (x + r))))
+            (m (x + r) * a (x + r)) (moved_sine_value K Co Si Gen cs r s x (a (x + r)))
+              (moved_same_factor K Co Si Gen cs r m (Si (s * (x + r))) x (a (x + r)) (e (x + r))))
           (two_factors_in K Co Si Gen cs r (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => Co (s * x)) (Mv a) (Co (s * r)) (Si (s * r))
             (sine_is_factor K Co Si s) (cosine_is_factor K Co Si s) h)) w) w) w) w) ;
 Schema moved_induction (P : (Pi (a : RealMap) -> prop)) (s : SumsIn P) (e : SameIn P)
@@ -166,19 +177,24 @@ End ;
 let ZeroUpTo a d := (Forall (x : Scalar) (l : x <= d) -> a x = 0) ;
 let LeftZero a := (Exists (d : Scalar) * Both (0 < d) (ZeroUpTo a d)) ;
 let RightZero a := (Forall (x : Scalar) (l : 0 <= x) -> a x = 0) ;
-Schema left_zero_sum (a b : RealMap) (d c e : Scalar) (e0 : 0 < e) (l : e <= d) (l' : e <= c) (h : ZeroUpTo a d) (k : ZeroUpTo b c) : LeftZero (fn (x : Scalar) => a x + b x) :=
+Schema left_zero_sum (a b : RealMap) (d c e : Scalar) (e0 : 0 < e) (l : e <= d) (l' : e <= c) (h : ZeroUpTo a d) (k : ZeroUpTo b c) : LeftZero
+  (fn (x : Scalar) => a x + b x) :=
   (exists_intro (d. Both (0 < d) (ZeroUpTo (fn (x : Scalar) => a x + b x) d)) e (both (0 < e) (ZeroUpTo (fn (x : Scalar) => a x + b x) e) e0
     (fn (x : Scalar) (i : x <= e) => zero_from_two_zeros K (a x) (b x) (h x (fle_trans K x e d i l)) (k x (fle_trans K x e c i l'))))) ;
 # See the head of the file.
 Schema wave_zero_left (g : (Forall (a : RealMap) (h : Gen a) -> LeftZero a)) (a : RealMap) (h : Cl a) : LeftZero a :=
   (h (fn (a : RealMap) => LeftZero a)
-    (fn (a b : RealMap) (h : LeftZero a) (k : LeftZero b) => exists_elim (d. i. exists_elim (c. j. or_elim (d <= c) (c <= d) (LeftZero (fn (x : Scalar) => a x + b x))
-      (l. left_zero_sum K Co Si Gen a b d c d (fst i) (fle_refl K d) l (snd i) (snd j)) (l. left_zero_sum K Co Si Gen a b d c c (fst j) l (fle_refl K c) (snd i) (snd j))
+    (fn (a b : RealMap) (h : LeftZero a) (k : LeftZero b) => exists_elim
+      (d. i. exists_elim (c. j. or_elim (d <= c) (c <= d) (LeftZero (fn (x : Scalar) => a x + b x))
+      (l. left_zero_sum K Co Si Gen a b d c d (fst i) (fle_refl K d) l (snd i) (snd j))
+        (l. left_zero_sum K Co Si Gen a b d c c (fst j) l (fle_refl K c) (snd i) (snd j))
       (fle_total K d c)) k) h)
     (fn (a b : RealMap) (e : (Forall (x : Scalar) -> a x = b x)) (h : LeftZero a) => exists_elim (d. i. exists_intro (d. Both (0 < d) (ZeroUpTo b d)) d
       (both (0 < d) (ZeroUpTo b d) (fst i) (fn (x : Scalar) (l : x <= d) => eq_trans Scalar (b x) (a x) 0 (eq_sym Scalar (a x) (b x) (e x)) ((snd i) x l)))) h)
-    (fn (m a : RealMap) (f : IsWaveFactor K Co Si m) (h : LeftZero a) => exists_elim (d. i. exists_intro (d. Both (0 < d) (ZeroUpTo (fn (x : Scalar) => m x * a x) d)) d
-      (both (0 < d) (ZeroUpTo (fn (x : Scalar) => m x * a x) d) (fst i) (fn (x : Scalar) (l : x <= d) => multiple_of_zero_value K (m x) (a x) ((snd i) x l)))) h) g) ;
+    (fn (m a : RealMap) (f : IsWaveFactor K Co Si m) (h : LeftZero a) => exists_elim
+      (d. i. exists_intro (d. Both (0 < d) (ZeroUpTo (fn (x : Scalar) => m x * a x) d)) d
+      (both (0 < d) (ZeroUpTo (fn (x : Scalar) => m x * a x) d) (fst i)
+        (fn (x : Scalar) (l : x <= d) => multiple_of_zero_value K (m x) (a x) ((snd i) x l)))) h) g) ;
 # See the head of the file.
 Schema wave_zero_right (g : (Forall (a : RealMap) (h : Gen a) -> RightZero a)) (a : RealMap) (h : Cl a) : RightZero a :=
   (h (fn (a : RealMap) => RightZero a)
