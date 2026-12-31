@@ -230,3 +230,41 @@ Schema step_near (s D : Scalar) (s0 : |s| < d0) (D0 : 0 < D) (s1 : s + D < d0) (
     (frame_in_chart em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep gam ph m j a (u + s) X f (Z s) ((snd (snd ray)) s s0)))) ;
 
 End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
+    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i))) (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i))) (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
+    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
+    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
+    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t))) (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
+    (sf : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ph) (sf1 : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ph1) (sp : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ps) (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K) (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K)))) (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap))))) (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K))) (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+open normed_signs K ;
+
+Schema step_between (p q : Scalar) (p0 : |p - u| < d0) (q0 : |q - u| < d0) (pq : p < q) : (FramesReach K M E I (i. c i) g G gam ph m Ps p q) :=
+  (transport Scalar (t. (FramesReach K M E I (i. c i) g G gam ph m Ps p t)) (u + (p - u) + (q - p)) q (calc u + (p + (-u)) + (q + (-p)) = q by algebra)
+    (transport Scalar (r. (FramesReach K M E I (i. c i) g G gam ph m Ps r (u + (p - u) + (q - p)))) (u + (p - u)) p (calc u + (p + (-u)) = p by algebra)
+      (step_near em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray (p - u) (q - p) p0 (fsub_pos K p q pq) (flt_eq K (q - u) (p - u + (q - p)) d0 d0 (calc q + (-u) = p + (-u) + (q + (-p)) by algebra) (refl d0) (snd (zero_ball_time K d0 (q - u) q0)))
+        (transport Scalar (z. |z| < d0) (q - u) (p - u + (q - p)) (calc q + (-u) = p + (-u) + (q + (-p)) by algebra) q0)))) ;
+Schema no_distance : |u - u| < d0 := (transport Scalar (z. |z| < d0) 0 (u - u) (calc 0 = u + (-u) by algebra) (zero_within K d0 (fst (fst ray)))) ;
+Schema step_or_stay (p q : Scalar) (p0 : |p - u| < d0) (q0 : |q - u| < d0) (pq : p <= q) : (FramesReach K M E I (i. c i) g G gam ph m Ps p q) :=
+  (or_elim (q <= p) (p < q) (FramesReach K M E I (i. c i) g G gam ph m Ps p q) (l. (transport Scalar (t. (FramesReach K M E I (i. c i) g G gam ph m Ps p t)) p q (fle_antisym K p q pq l) (frames_reach_same irr K M E I (i. c i) g G gam ph m Ps p))) (l. (step_between em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray p q p0 q0 l)) (fle_or_lt K q p)) ;
+Schema steps_near_time : LocallyRelated K (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) u :=
+  (exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) u d)) d0 (both (0 < d0) (RelatedWithin K (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) u d0) (fst (fst ray))
+    (fn (t : Scalar) (h : |t - u| < d0) => (both (Forall (l : u <= t) -> (FramesReach K M E I (i. c i) g G gam ph m Ps u t)) (Forall (l : t <= u) -> (FramesReach K M E I (i. c i) g G gam ph m Ps t u))
+      (fn (l : u <= t) => step_or_stay em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray u t (no_distance em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray) h l) (fn (l : t <= u) => step_or_stay em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray t u h (no_distance em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray) l))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
+    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i))) (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i))) (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
+    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
+    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
+    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t))) (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
+    (sf : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ph) (sf1 : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ph1) (sp : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ps) (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K) (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K)))) (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap))))) (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+open normed_signs K ;
+
+# ---- frames at any two times ----
+Schema frames_along_ray (s t : Scalar) (st : s <= t) : (FramesReach K M E I (i. c i) g G gam ph m Ps s t) :=
+  (interval_chain em K complete (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) s t st (frames_reach_transitive irr K M E I (i. c i) g G gam ph m Ps)
+    (fn (u : Scalar) (h : s <= u) (l : u <= t) => (exists_elim (a. wz0. (exists_elim (X. wz1. (exists_elim (V. wz2. (exists_elim (d. wz. (steps_near_time em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u X V d wz)) wz2)) wz1)) wz0)) (ray u)))) ;
+
+End ;
