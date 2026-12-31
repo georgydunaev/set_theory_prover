@@ -3,11 +3,12 @@
 import subprocess
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from tools import check_changes  # noqa: E402
+from tools import check_changes, theory_files  # noqa: E402
 
 
 class CheckChanges(unittest.TestCase):
@@ -28,8 +29,24 @@ class CheckChanges(unittest.TestCase):
         self.assertEqual(check_changes.slices(["base"]), ([], []))
 
     def test_users(self):
-        self.assertIn(str(REPO / "texts/integration/tonelli.obt"), check_changes.users(["texts/integration/base.obt"]))
+        with mock.patch.object(check_changes, "seen_change", lambda *_: True):
+            self.assertIn(str(REPO / "texts/integration/tonelli.obt"), check_changes.users(["texts/integration/base.obt"]))
         self.assertEqual(check_changes.users(["README.md"]), [])
+
+    def test_a_new_proof_makes_no_user_be_checked_again(self):
+        name = "texts/differential_geometry/chart_model.obt"
+        path = str(REPO / name)
+        self.assertEqual(check_changes.users([name]), [])    # as it is at HEAD, or changed in nothing that others see
+        text = Path(path).read_text(encoding="utf-8")
+
+        class Edited(theory_files.Files):
+            def read(self, p):
+                return super().read(p) if p != path else self.edited
+        for edited, change in ((text + "\n# a comment\n", False), (text + "\nThm more_here : Nat := 0 ;\n", True), (text + "\n)", True),
+                               (text + "\nNotation more_signs ;\n  let two := 2 ;\nEnd ;\n", True)):
+            now = Edited()
+            now.edited = edited
+            self.assertEqual(check_changes.seen_change(path, now, theory_files.Files()), change, edited[-60:])
 
     def test_list(self):
         shown = subprocess.run([str(REPO / "obelisk"), "check", "--list", "--base", "HEAD"], capture_output=True, text=True)

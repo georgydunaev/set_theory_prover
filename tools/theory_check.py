@@ -17,15 +17,18 @@ def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: i
     alone when each starts anew. The limits hold for the whole process, so they are no wider for a file here than on its own."""
     paths = sorted(paths, key=files.closure)
     closures = [files.closure(path) for path in paths]
-    numbers = {path: i for i, path in enumerate(dict.fromkeys(p for closure in closures for p in closure))}
+    # [WHY] A used file is read without its proofs, exactly as Files.key hashes it.
+    numbers = {path: i for i, path in enumerate(dict.fromkeys(p for closure in closures for p in closure[:-1]))}
+    own = {path: len(numbers) + i for i, path in enumerate(paths)}
     with tempfile.TemporaryDirectory() as tmp:
         def written(name, text):
             with open(os.path.join(tmp, name), "wb") as f:
                 f.write(text)
             return sml_string(f.name)
         loads = [f"PolyML.use {written(os.path.basename(name), text)};" for name, text in zip(theory_files.CHECKER, files.checker)]
-        texts = [written(f"{i}.obt", files.texts[path].encode()) for path, i in numbers.items()]
-        jobs = [f"({i}, {[numbers[p] for p in closure[:-1]]}, {numbers[closure[-1]]})" for i, closure in enumerate(closures)]
+        texts = [written(f"{i}.obt", text.encode()) for i, text in enumerate(
+            [*map(files.seen_by_users, numbers), *(files.texts[path] for path in map(os.path.realpath, paths))])]
+        jobs = [f"({i}, {[numbers[p] for p in closure[:-1]]}, {own[paths[i]]})" for i, closure in enumerate(closures)]
         # [WHY] The verdicts go to a file, which holds those of the finished files also when the time or the memory ends.
         rc, out, err = run_polyml(f"""
         {" ".join(loads)}

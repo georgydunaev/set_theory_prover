@@ -25,7 +25,8 @@ first, and a file that uses a rejected one is refused. So a proof is checked onc
 itself, and names the axioms and the assumed constants of the file and of each used file: a theorem rests on them too. Its first line says
 how many they are, `with 1 assumption: 1 constant (oops)`. A constant is assumed when no computation rule of its block mentions it on the
 left side; `tools/theory_files.py` finds it in the text, so the type checker and its self-hosted copies give the same verdicts as before. Verdicts of used files are kept in `build/obt_verdicts/`
-under a hash of the type checker, of `tools/theory_check.py`, of the version of Poly/ML and of all texts read; they are not signed
+under a hash of the type checker, of `tools/theory_check.py`, of the version of Poly/ML and of all texts read, of a used file only what a user sees of it: no proofs and no comments
+(`without_proofs` in `tools/theory_files.py`), which is also the text that the type checker gets. So a new proof makes only its own file be checked again. They are not signed
 (decision `systems/signed-verdicts`). Several files that need a check are checked in one Poly process (`ObtFiles.checkEach`): files whose
 lists of used files begin alike share the theory of that beginning, since the type checker goes through the blocks from left to right.
 The file at which the process stops, by time or memory, is checked again in a process of its own, and the rest goes on without it.
