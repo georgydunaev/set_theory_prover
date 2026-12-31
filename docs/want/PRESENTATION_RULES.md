@@ -100,6 +100,11 @@ Give each published resource one URL. When moving or replacing it, update caller
 - A row stands on a page when it says something about that entry. What holds for every entry of a kind is said once, in
   the glossary ("Reading an entry page"), with what a page without the row means. A status that is not the usual one is
   always shown (operator, 2026-12-27).
+- The rows that say what the entry states come first: name or title, the sentence in words, the statement with its
+  parameters and conditions, and the rules of a type declaration. Number, classification and "In Systems" follow, then the rest (Morty, 2026-12-30).
+- The last row of every entry page is "Question": a link that opens an issue on GitHub with the name of the entry filled in
+  (`program/shared/html/entry_question.ML`; Morty, 2026-12-30). It is the exception to the first rule of this section.
+- On a phone each label stands above its value (`css/obelisk_pages.css` of the site); no row is left out there.
 
 ## Formulas
 
