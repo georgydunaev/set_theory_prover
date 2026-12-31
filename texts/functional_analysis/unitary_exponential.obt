@@ -164,25 +164,6 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 # ---- a slope at each vector ----
-Schema near_slopes (T : TimeFamily K E) (x y y' : Vec E) (d e : Scalar) (d0 : 0 < d) (h : IsNear K E (d * (half * e)) ((T d) x) (x -_E d y)) (k : IsNear K E (d * (half * e)) ((T d) x) (x -_E d y')) : IsNear K E e y y' :=
-  proof
-    have a : IsNear K E (d * (half * e) + d * (half * e)) (x -_E d y') (x -_E d y) by near_trans K E (d * (half * e)) (d * (half * e)) (x -_E d y') ((T d) x) (x -_E d y) (near_flip K E (d * (half * e)) ((T d) x) (x -_E d y') k) h
-    have b : d * (half * e) + d * (half * e) = d * e by eq_trans Scalar (d * (half * e) + d * (half * e)) (d * (half * e + half * e)) (d * e) (calc d * (half * e) + d * (half * e) = d * (half * e + half * e) by algebra) (eq_map Scalar Scalar (z. d * z) (half * e + half * e) e (fhalf_sum K e))
-    have c : x -_E d y' -_E (x -_E d y) =_E d \Scaling_E (y -_E y') by eq_trans (Vec E) (x -_E d y' -_E (x -_E d y)) (d y -_E d y') (d \Scaling_E (y -_E y')) (calc x -_E d y' -_E (x -_E d y) =_E d y -_E d y' by algebra)
-      (eq_sym (Vec E) (d \Scaling_E (y -_E y')) (d y -_E d y') (group_hom_sub (vecs E) (vecs E) (v. d \Scaling_E v) (v. w. scaled_add K E d v w) y y'))
-    have n : |x -_E d y' -_E (x -_E d y)|_E = d * |y -_E y'|_E by eq_trans Scalar (|x -_E d y' -_E (x -_E d y)|_E) (|d \Scaling_E (y -_E y')|_E) (d * |y -_E y'|_E) (norm_eq K E (x -_E d y' -_E (x -_E d y)) (d \Scaling_E (y -_E y')) c)
-      (eq_trans Scalar (|d \Scaling_E (y -_E y')|_E) (|d| * |y -_E y'|_E) (d * |y -_E y'|_E) (norm_scaled K E d (y -_E y')) (eq_map Scalar Scalar (z. z * |y -_E y'|_E) (|d|) d (fabs_of_nonneg K d (fst d0))))
-    show |y -_E y'|_E <= e by fle_cancel_left_factor K d (|y -_E y'|_E) e (fst d0) (fn (z : d = 0) => (snd d0) (eq_sym Scalar d 0 z)) (fle_eq K (|x -_E d y' -_E (x -_E d y)|_E) (d * |y -_E y'|_E) (d * (half * e) + d * (half * e)) (d * e) n b a)
-  qed ;
-Schema one_slope (T : TimeFamily K E) (x y y' : Vec E) (h : HasSlope0 K E T x y) (k : HasSlope0 K E T x y') : y =_E y' :=
-  (near_equal K E y y' (fn (e : Scalar) (e0 : 0 < e) =>
-    proof
-      have e' : 0 < half * e by fhalf_of_pos K e e0
-      obtain d1 where h1 by h (half * e) e'
-      obtain d2 where h2 by k (half * e) e'
-      obtain d where hd by smaller_above K d1 d2 0 (fst h1) (fst h2)
-      show IsNear K E e y y' by near_slopes K E T x y y' d e (fst hd) ((snd h1) d (fst (fst hd)) (fst (snd hd))) ((snd h2) d (fst (fst hd)) (snd (snd hd)))
-    qed)) ;
 Schema continuous_from_slopes (T : TimeFamily K E) (all : (Forall (x : Vec E) -> (Exists (y : Vec E) * HasSlope0 K E T x y))) : StronglyContinuous K E T :=
   (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) =>
     proof
