@@ -10,7 +10,7 @@
 # - window_average_sum, window_average_multiple: v is linear in f;
 # - window_average_times: h(Q) v belongs to h f, for bounded continuous h;
 # - window_average_moved: U(s) v belongs to f(r + s);
-# - window_average_size: |v| <= 2 (N + M) m |x| if |f| <= m, f = 0 for |r| >= N and g = 0 for |r| >= M.
+# - window_average_size: |v| <= 2 (N + M) m |x| if |f| <= m, f = 0 for |r| >= N, and g = 0 for |r| >= M.
 #
 # [WHY] In L^2 of the line with U(t) x = x(r + t) this v is f times the integral of x. So on any space it behaves like f, and no Gauss function and no double integral is needed.
 use "moved_calculus.obt" ;
@@ -49,9 +49,9 @@ Schema good_moved (N t : Scalar) (f : RealMap) (g : IsLineGood K N f) : IsLineGo
     (fn (r : Scalar) => fle_trans K (|f (r + t)|) N (N + |t|) ((fst (snd (snd g))) (r + t)) (fle_add_nonneg K N (|t|) (fabs_nonneg K t)))
     (fn (r : Scalar) (l : N + |t| <= |r|) => (snd (snd (snd g))) (r + t) (moved_support K N r t l))) ;
 # f(r) g(r + t) = 0 for large |t|
-Schema far_product_zero (N M : Scalar) (f g : RealMap) (hf : IsLineGood K N f) (hg : IsLineGood K M g) (t : Scalar) (h : N + M <= |t|) (r : Scalar) : f r * g (r + t) = 0 :=
+Schema far_product_zero (N M : Scalar) (f g : RealMap) (zf : (Forall (r : Scalar) (l : N <= |r|) -> f r = 0)) (hg : IsLineGood K M g) (t : Scalar) (h : N + M <= |t|) (r : Scalar) : f r * g (r + t) = 0 :=
   (or_elim (N <= |r|) (|r| <= N) (f r * g (r + t) = 0)
-    (l. calc f r * g (r + t) = 0 * g (r + t) by (snd (snd (snd hf))) r l = 0 by algebra)
+    (l. calc f r * g (r + t) = 0 * g (r + t) by zf r l = 0 by algebra)
     (l. calc f r * g (r + t) = f r * 0 by (snd (snd (snd hg))) (r + t) (far_moved K N M r t h l) = 0 by algebra) (fle_total K N (|r|))) ;
 End ;
 
@@ -104,12 +104,12 @@ let x := ((Phi g) z) ;
 let Av f y v := (IsWindowAverage E U Phi n nq f y v) ;
 let up := (fn (f : RealFun) (N : Real) (hf : IsLineGood Reals N f) => good_is_borel em E sl N f hf) ;
 # f(Q) U(t) g(Q) z = 0 for large |t|
-Schema window_far_zero (f : RealFun) (N : Real) (hf : IsLineGood Reals N f) (t : Real) (l : N +_R M <=_R fabs Reals t) : (Phi f) ((U t) x) = 0 :=
+Schema window_far_zero (f : RealFun) (N : Real) (hf : IsLineGood Reals N f) (R' : Real) (zf : (Forall (r : Real) (l : R' <=_R fabs Reals r) -> f r =_R 0_R)) (t : Real) (l : R' +_R M <=_R fabs Reals t) : (Phi f) ((U t) x) = 0 :=
   proof
     let g' := (fn (r : Real) => g (r +_R t))
     let h := (fn (r : Real) => f r *_R g' r)
     have hg' : IsBoundedBorel E g' (M +_R fabs Reals t) by up g' (M +_R fabs Reals t) (good_moved Reals M t g hg)
-    have z0 : (Forall (r : Real) -> h r =_R 0_R) by (fn (r : Real) => far_product_zero Reals N M f g hf hg t l r)
+    have z0 : (Forall (r : Real) -> h r =_R 0_R) by (fn (r : Real) => far_product_zero Reals R' M f g zf hg t l r)
     have hh : IsBoundedBorel E h 0_R by both (IsBorelFunction E h) (Forall (r : Real) -> fabs Reals (h r) <=_R 0_R) (borel_product E f g' (fst (up f N hf)) (fst hg'))
       (fn (r : Real) => fle_of_eq Reals (fabs Reals (h r)) 0_R (eq_trans Real (fabs Reals (h r)) (fabs Reals 0_R) 0_R (eq_map Real Real (y. fabs Reals y) (h r) 0_R (z0 r)) (fabs_zero Reals)))
     show (Phi f) ((U t) x) = 0 by eq_trans Vec ((Phi f) ((U t) x)) ((Phi f) ((Phi g') ((U t) z))) 0 (eq_map Vec Vec (y. (Phi f) y) ((U t) x) ((Phi g') ((U t) z)) (mv t g (good_is_continuous em E sl M g hg) z))
@@ -118,7 +118,7 @@ Schema window_far_zero (f : RealFun) (N : Real) (hf : IsLineGood Reals N f) (t :
   qed ;
 Schema window_average_exists (f : RealFun) (N : Real) (hf : IsLineGood Reals N f) : (Exists (v : Vec) * Av f x v) :=
   (full_exists em Reals sl Nm (hilbert_is_banach E n nq hs) cp us (fn (t : Real) => (Phi f) ((U t) x)) (fn (p q : Real) => window_curve_continuous em E hs n nq U gU Phi a mv f N (up f N hf) x p q)
-    (N +_R M) (fadd_nonneg Reals N M (fst hf) (fst hg)) (fn (t : Real) (l : N +_R M <=_R fabs Reals t) => window_far_zero em E hs n nq U gU Phi a mv us cp g M hg z f N hf t l)) ;
+    (N +_R M) (fadd_nonneg Reals N M (fst hf) (fst hg)) (fn (t : Real) (l : N +_R M <=_R fabs Reals t) => window_far_zero em E hs n nq U gU Phi a mv us cp g M hg z f N hf N (snd (snd (snd hf))) t l)) ;
 Schema window_average_unique (f : RealFun) (v w : Vec) (h : Av f x v) (k : Av f x w) : v = w := (full_unique em Reals sl Nm (fn (t : Real) => (Phi f) ((U t) x)) v w h k) ;
 Schema window_average_sum (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (v w : Vec) (i : Av f x v) (j : Av h x w) : Av (fn (r : Real) => f r +_R h r) x (v + w) :=
   (full_same em Reals sl Nm (fn (t : Real) => (Phi f) ((U t) x) + (Phi h) ((U t) x)) (fn (t : Real) => (Phi (fn (r : Real) => f r +_R h r)) ((U t) x)) (v + w)
@@ -146,11 +146,11 @@ Schema window_average_moved (s : Real) (f : RealFun) (c : IsBoundedContinuous E 
       (full_shifted em Reals sl Nm cw ((U s) v) s h1)
   qed ;
 # See the head of the file.
-Schema window_average_size (f : RealFun) (N m : Real) (hf : IsLineGood Reals N f) (b : (Forall (r : Real) -> fabs Reals (f r) <=_R m)) (v : Vec) (i : Av f x v) : n v <=_R (N +_R M +_R (N +_R M)) *_R (m *_R n x) :=
+Schema window_average_size (f : RealFun) (N R' m : Real) (hf : IsLineGood Reals N f) (r0 : 0_R <=_R R') (zf : (Forall (r : Real) (l : R' <=_R fabs Reals r) -> f r =_R 0_R)) (b : (Forall (r : Real) -> fabs Reals (f r) <=_R m)) (v : Vec) (i : Av f x v) : n v <=_R (R' +_R M +_R (R' +_R M)) *_R (m *_R n x) :=
   proof
     have hm : IsBoundedBorel E f m by both (IsBorelFunction E f) (Forall (r : Real) -> fabs Reals (f r) <=_R m) (fst (up f N hf)) b
-    show n v <=_R (N +_R M +_R (N +_R M)) *_R (m *_R n x) by full_bound em Reals sl Nm (fn (t : Real) => (Phi f) ((U t) x)) v (N +_R M) (m *_R n x) (fadd_nonneg Reals N M (fst hf) (fst hg))
-      (fn (t : Real) (l : N +_R M <=_R fabs Reals t) => window_far_zero em E hs n nq U gU Phi a mv us cp g M hg z f N hf t l)
+    show n v <=_R (R' +_R M +_R (R' +_R M)) *_R (m *_R n x) by full_bound em Reals sl Nm (fn (t : Real) => (Phi f) ((U t) x)) v (R' +_R M) (m *_R n x) (fadd_nonneg Reals R' M r0 (fst hg))
+      (fn (t : Real) (l : R' +_R M <=_R fabs Reals t) => window_far_zero em E hs n nq U gU Phi a mv us cp g M hg z f N hf R' zf t l)
       (fn (t : Real) => transport Real (y. n ((Phi f) ((U t) x)) <=_R m *_R y) (n ((U t) x)) (n x) (flow_keeps_norm E n nq U gU t x) (assignment_norm em E hs n nq U gU Phi a mv f m hm ((U t) x))) i
   qed ;
 End ;
