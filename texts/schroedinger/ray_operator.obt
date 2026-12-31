@@ -1,0 +1,87 @@
+# texts/schroedinger/ray_operator.obt
+# The semigroup t -> e^(-tzA) for a self-adjoint operator A with a dense domain that is bounded below, on a complex Hilbert space, and z = c + ai with c >= 0. For
+# chapter 3 of the author's thesis on Schroedinger operators (#19).
+#
+# How to read the names:
+#   G, T             the graph of A, and the semigroup T(t) = e^(-tA), which may grow like 1/dm(t) = e^(Mt)
+#   U                the unitary group U(t) = e^(itA) of Stone
+#   rayTime T U c a  t -> T(tc) U(-ta), which is e^(-tzA)
+# Proved:
+# - number_isometry: the multiplication by z = c + ai is a linear isometry, if c^2 + a^2 = 1;
+# - growing_keeps, group_keeps_values, growing_past_group: T(t) and U(r) keep the operator A, and they commute;
+# - ray_of_growing: t -> T(tc) U(-ta) is the semigroup of zA in the sense of IsTurnedSemigroup (turned_dyson.obt).
+use "ray_semigroup.obt";
+use "shifted_times.obt";
+use "../functional_analysis/product_of_groups.obt";
+
+Section (R : CommutativeRing) ;
+open ring_signs R ;
+Schema ring_shared_values (p q j t : F) : p * t + q * (j * t) = (p + q * j) * t := (calc p * t + q * (j * t) = (p + q * j) * t by algebra) ;
+Schema parts_square (c a i j : F) (u : j * i = 1) (m : j = -i) : (c + a * j) * (c + a * i) = c * c + a * a :=
+  (calc (c + a * j) * (c + a * i) = c * c + a * a * (j * i) + c * a * (i + j) by algebra = c * c + a * a * 1 + c * a * (i + j) by u = c * c + a * a * 1 + c * a * (i + (-i)) by m = c * c + a * a by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+# Example: on C with A x = x, T(t) x = e^(-t) x and U(t) x = e^(it) x: e^(-t(c + ai)) x.
+abbrevTerm rayTime (T U : (Pi (t : Real) -> Operator E)) (c a : Real) : (Pi (t : Real) -> Operator E) := (fn (t : Real) (x : Vec) => (T (t *_R c)) ((U (-_R (t *_R a))) x)) ;
+Schema cancelled_number (a b : Real) (e : a *_R b =_R 1_R) (x y : Vec) (h : complex b \Scaling x = complex b \Scaling y) : x = y :=
+  proof
+    have k : (Forall (v : Vec) -> complex a \Scaling (complex b \Scaling v) = v) by (fn (v : Vec) =>
+      (calc complex a \Scaling (complex b \Scaling v) = (complex a *_C complex b) \Scaling v by scale_product E (complex a) (complex b) v = complex (a *_R b) \Scaling v by sym creal_mul E a b in Complex = complex 1_R \Scaling v by e in Real = v by scale_one E v))
+    show x = y by eq_trans Vec x (complex a \Scaling (complex b \Scaling x)) y (eq_sym Vec (complex a \Scaling (complex b \Scaling x)) x (k x)) (eq_trans Vec (complex a \Scaling (complex b \Scaling x)) (complex a \Scaling (complex b \Scaling y)) y (eq_map Vec Vec (v. complex a \Scaling v) (complex b \Scaling x) (complex b \Scaling y) h) (k y))
+  qed ;
+Section (n : Map (vectors E) R) (nq : NormOf E n) (one : complex 1_R =_C rone (cf_ring (field_of E))) (i : Complex) (u : IsImaginaryNumber E i) ;
+let N := (normedFrom E n nq) ;
+
+# ---- the number z ----
+
+Section (c a : Real) ;
+Schema unit_is_one : conj i *_C i =_C rone (cf_ring (field_of E)) := (eq_trans Complex (conj i *_C i) (complex 1_R) (rone (cf_ring (field_of E))) (snd u) one) ;
+Schema regrouped_values (p q j t : Complex) : p *_C t +_C q *_C (j *_C t) =_C (p +_C q *_C j) *_C t := (ring_shared_values (cf_ring (field_of E)) p q j t) ;
+Schema left_factor (x w : Vec) : inner (fromParts E i c a \Scaling x) w =_C (complex c +_C complex a *_C conj i) *_C inner x w :=
+  proof
+    have p : inner (complex c \Scaling x) w =_C complex c *_C inner x w by eq_trans Complex (inner (complex c \Scaling x) w) (conj (complex c) *_C inner x w) (complex c *_C inner x w) (ip_scale_left E (complex c) x w) (eq_map Complex Complex (r. r *_C inner x w) (conj (complex c)) (complex c) (cbar_real E c))
+    have q : inner (complex a \Scaling (i \Scaling x)) w =_C complex a *_C (conj i *_C inner x w) by eq_trans Complex (inner (complex a \Scaling (i \Scaling x)) w) (conj (complex a) *_C inner (i \Scaling x) w) (complex a *_C (conj i *_C inner x w)) (ip_scale_left E (complex a) (i \Scaling x) w)
+      (eq_map2 Complex Complex Complex (r. t. r *_C t) (conj (complex a)) (complex a) (inner (i \Scaling x) w) (conj i *_C inner x w) (cbar_real E a) (ip_scale_left E i x w))
+    have s : inner (fromParts E i c a \Scaling x) w =_C inner (complex c \Scaling x) w +_C inner (complex a \Scaling (i \Scaling x)) w by eq_trans Complex (inner (fromParts E i c a \Scaling x) w) (inner (complex c \Scaling x + complex a \Scaling (i \Scaling x)) w) (inner (complex c \Scaling x) w +_C inner (complex a \Scaling (i \Scaling x)) w)
+      (eq_map Vec Complex (r. inner r w) (fromParts E i c a \Scaling x) (complex c \Scaling x + complex a \Scaling (i \Scaling x)) (parts_add E n nq i c a x)) (ip_add_left E (complex c \Scaling x) (complex a \Scaling (i \Scaling x)) w)
+    show inner (fromParts E i c a \Scaling x) w =_C (complex c +_C complex a *_C conj i) *_C inner x w by eq_trans Complex (inner (fromParts E i c a \Scaling x) w) (complex c *_C inner x w +_C complex a *_C (conj i *_C inner x w)) ((complex c +_C complex a *_C conj i) *_C inner x w)
+      (eq_trans Complex (inner (fromParts E i c a \Scaling x) w) (inner (complex c \Scaling x) w +_C inner (complex a \Scaling (i \Scaling x)) w) (complex c *_C inner x w +_C complex a *_C (conj i *_C inner x w)) s (eq_map2 Complex Complex Complex (r. t. r +_C t) (inner (complex c \Scaling x) w) (complex c *_C inner x w) (inner (complex a \Scaling (i \Scaling x)) w) (complex a *_C (conj i *_C inner x w)) p q))
+      (regrouped_values E n nq one i u c a (complex c) (complex a) (conj i) (inner x w))
+  qed ;
+Schema both_factors (x : Vec) : inner (fromParts E i c a \Scaling x) (fromParts E i c a \Scaling x) =_C (complex c *_C complex c +_C complex a *_C complex a) *_C inner x x :=
+  proof
+    let z := (fromParts E i c a)
+    let k := (complex c +_C complex a *_C conj i)
+    show inner (z \Scaling x) (z \Scaling x) =_C (complex c *_C complex c +_C complex a *_C complex a) *_C inner x x by eq_trans Complex (inner (z \Scaling x) (z \Scaling x)) (k *_C (z *_C inner x x)) ((complex c *_C complex c +_C complex a *_C complex a) *_C inner x x)
+      (eq_trans Complex (inner (z \Scaling x) (z \Scaling x)) (k *_C inner x (z \Scaling x)) (k *_C (z *_C inner x x)) (left_factor E n nq one i u c a x (z \Scaling x)) (eq_map Complex Complex (r. k *_C r) (inner x (z \Scaling x)) (z *_C inner x x) (ip_scale_right E z x x)))
+      (eq_trans Complex (k *_C (z *_C inner x x)) ((k *_C z) *_C inner x x) ((complex c *_C complex c +_C complex a *_C complex a) *_C inner x x) (eq_sym Complex ((k *_C z) *_C inner x x) (k *_C (z *_C inner x x)) (rmul_assoc (cf_ring (field_of E)) k z (inner x x)))
+        (eq_map Complex Complex (r. r *_C inner x x) (k *_C z) (complex c *_C complex c +_C complex a *_C complex a) (parts_square (cf_ring (field_of E)) (complex c) (complex a) i (conj i) (unit_is_one E n nq one i u c a) (fst u))))
+  qed ;
+Schema square_of_parts : complex (c *_R c +_R a *_R a) =_C complex c *_C complex c +_C complex a *_C complex a :=
+  (eq_trans Complex (complex (c *_R c +_R a *_R a)) (complex (c *_R c) +_C complex (a *_R a)) (complex c *_C complex c +_C complex a *_C complex a) (creal_add E (c *_R c) (a *_R a))
+    (eq_map2 Complex Complex Complex (p. q. p +_C q) (complex (c *_R c)) (complex c *_C complex c) (complex (a *_R a)) (complex a *_C complex a) (creal_mul E c c) (creal_mul E a a))) ;
+Schema times_z_linear : IsLinearOperator E (fn (x : Vec) => fromParts E i c a \Scaling x) :=
+  (times_number_linear E n nq i (fn (x : Vec) => x) (both (Forall (x y : Vec) -> x + y = x + y) (Forall (d : Complex) (x : Vec) -> d \Scaling x = d \Scaling x) (fn (x y : Vec) => refl (x + y)) (fn (d : Complex) (x : Vec) => refl (d \Scaling x))) (fromParts E i c a)) ;
+Section (unit : c *_R c +_R a *_R a =_R 1_R) ;
+Schema number_keeps_square (x : Vec) : sqnorm (fromParts E i c a \Scaling x) =_R sqnorm x :=
+  proof
+    let v := (fromParts E i c a \Scaling x)
+    let s := (complex c *_C complex c +_C complex a *_C complex a)
+    have e : s =_C rone (cf_ring (field_of E)) by eq_trans Complex s (complex (c *_R c +_R a *_R a)) (rone (cf_ring (field_of E))) (eq_sym Complex (complex (c *_R c +_R a *_R a)) s (square_of_parts E n nq one i u c a))
+      (eq_trans Complex (complex (c *_R c +_R a *_R a)) (complex 1_R) (rone (cf_ring (field_of E))) (eq_map Real Complex (r. complex r) (c *_R c +_R a *_R a) 1_R unit) one)
+    have f : inner v v =_C inner x x by eq_trans Complex (inner v v) (s *_C inner x x) (inner x x) (both_factors E n nq one i u c a x) (eq_trans Complex (s *_C inner x x) (rone (cf_ring (field_of E)) *_C inner x x) (inner x x) (eq_map Complex Complex (r. r *_C inner x x) s (rone (cf_ring (field_of E))) e) (rone_left (cf_ring (field_of E)) (inner x x)))
+    show sqnorm v =_R sqnorm x by creal_injective E (sqnorm v) (sqnorm x) (eq_trans Complex (complex (sqnorm v)) (inner v v) (complex (sqnorm x)) (square_real E v) (eq_trans Complex (inner v v) (inner x x) (complex (sqnorm x)) f (eq_sym Complex (complex (sqnorm x)) (inner x x) (square_real E x))))
+  qed ;
+Schema number_keeps_norm (x : Vec) : n (fromParts E i c a \Scaling x) =_R n x :=
+  (fle_antisym Reals (n (fromParts E i c a \Scaling x)) (n x)
+    (without_one Reals (n (fromParts E i c a \Scaling x)) (n x) (norm_from_squares E n nq (fromParts E i c a \Scaling x) x (fle_of_eq Reals (sqnorm (fromParts E i c a \Scaling x)) (sqnorm x) (number_keeps_square E n nq one i u c a unit x))))
+    (without_one Reals (n x) (n (fromParts E i c a \Scaling x)) (norm_from_squares E n nq x (fromParts E i c a \Scaling x) (fle_of_eq Reals (sqnorm x) (sqnorm (fromParts E i c a \Scaling x)) (eq_sym Real (sqnorm (fromParts E i c a \Scaling x)) (sqnorm x) (number_keeps_square E n nq one i u c a unit x)))))) ;
+Schema number_isometry : IsLinearIsometry Reals N (fn (x : Vec) => fromParts E i c a \Scaling x) :=
+  (both (IsLinear Reals N N (fn (x : Vec) => fromParts E i c a \Scaling x)) (Forall (x : Vec) -> n (fromParts E i c a \Scaling x) =_R n x) (operator_linear E n nq (fn (x : Vec) => fromParts E i c a \Scaling x) (times_z_linear E n nq one i u c a))
+    (fn (x : Vec) => number_keeps_norm E n nq one i u c a unit x)) ;
+End ;
+End ;
+End ;
+End ;

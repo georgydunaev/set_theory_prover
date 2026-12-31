@@ -80,7 +80,7 @@ End ;
 Section (Y Z : Fun K E E) (G(x : Vec E)(y : Vec E) : prop) (T V : TimeFamily K E) (c a C : Scalar) (c0 : 0 <= c) (C0 : 0 <= C) (sum : (Forall (y : Vec E) -> a \Scaling_E (Y y) +_E c \Scaling_E y =_E Z y))
   (tT : IsTurnedSemigroup K E (fn (x : Vec E) => x) (x. y. G x y) T) (v : IsContractionGroup K E V) (near0 : (Forall (h : Scalar) (h0 : 0 <= h) (h1 : h <= 1) -> BoundedBy K E E (T (h * c)) C))
   (slopeV : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E V x (Y y))) (keptV : (Forall (t : Scalar) (x y : Vec E) (g : G x y) -> G ((V t) x) ((V t) y)))
-  (m : (Forall (t r : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) ((V r) x) =_E (V r) ((T t) x))) (zT : (Forall (t : Scalar) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))) (zV : (Forall (t : Scalar) (x : Vec E) -> (V t) (Z x) =_E Z ((V t) x))) ;
+  (m : (Forall (t r : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) ((V r) x) =_E (V r) ((T t) x))) (zT : (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))) (zV : (Forall (t : Scalar) (x : Vec E) -> (V t) (Z x) =_E Z ((V t) x))) ;
 let Q := (fn (t : Scalar) => T (t * c)) ;
 let moved := (fn (t : Scalar) => V (t * a)) ;
 let ray := (fn (t : Scalar) (x : Vec E) => (T (t * c)) ((V (t * a)) x)) ;
@@ -98,20 +98,20 @@ Schema ray_slope (x y : Vec E) (g : G x y) : HasSlope0 K E ray x (Z y) :=
       x (a \Scaling_E (Y y)) (c \Scaling_E y) (moving_slope K E V v a x (Y y) (slopeV x y g)) (slope_rescaled K E T x y ((fst (snd (snd (snd tT)))) x y g) c c0))) ;
 Schema ray_keeps (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) : G ((ray t) x) ((ray t) y) :=
   ((fst (snd (snd (snd (snd tT))))) (t * c) (fmul_nonneg K t c t0 c0) ((V (t * a)) x) ((V (t * a)) y) (keptV (t * a) x y g)) ;
-Schema ray_commutes (t : Scalar) (x : Vec E) : (ray t) (Z x) =_E Z ((ray t) x) :=
-  (eq_trans (Vec E) ((T (t * c)) ((V (t * a)) (Z x))) ((T (t * c)) (Z ((V (t * a)) x))) (Z ((T (t * c)) ((V (t * a)) x))) (eq_map (Vec E) (Vec E) (w. (T (t * c)) w) ((V (t * a)) (Z x)) (Z ((V (t * a)) x)) (zV (t * a) x)) (zT (t * c) ((V (t * a)) x))) ;
+Schema ray_commutes (t : Scalar) (t0 : 0 <= t) (x : Vec E) : (ray t) (Z x) =_E Z ((ray t) x) :=
+  (eq_trans (Vec E) ((T (t * c)) ((V (t * a)) (Z x))) ((T (t * c)) (Z ((V (t * a)) x))) (Z ((T (t * c)) ((V (t * a)) x))) (eq_map (Vec E) (Vec E) (w. (T (t * c)) w) ((V (t * a)) (Z x)) (Z ((V (t * a)) x)) (zV (t * a) x)) (zT (t * c) (fmul_nonneg K t c t0 c0) ((V (t * a)) x))) ;
 End ;
 # the parts of IsTurnedSemigroup put together
 Schema turned_parts (Z : Fun K E E) (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T) (k : StronglyContinuous K E T) (d : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x (Z y)))
-  (h : (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((T t) x) ((T t) y))) (c : (Forall (t : Scalar) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))) : IsTurnedSemigroup K E Z (x. y. G x y) T :=
+  (h : (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((T t) x) ((T t) y))) (c : (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))) : IsTurnedSemigroup K E Z (x. y. G x y) T :=
   proof show (Both (FamilyLinear K E T) (Both (IsSemigroup K E T) (Both (StronglyContinuous K E T)
-    (Both (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x (Z y)) (Both (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((T t) x) ((T t) y)) (Forall (t : Scalar) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x)))))))
+    (Both (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x (Z y)) (Both (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((T t) x) ((T t) y)) (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x)))))))
     by l and s and k and d and h and c qed ;
 Section (Y Z : Fun K E E) (G(x : Vec E)(y : Vec E) : prop) (T V : TimeFamily K E) (c a C : Scalar) (c0 : 0 <= c) (C0 : 0 <= C) (sum : (Forall (y : Vec E) -> a \Scaling_E (Y y) +_E c \Scaling_E y =_E Z y))
   (tT : IsTurnedSemigroup K E (fn (x : Vec E) => x) (x. y. G x y) T) (v : IsContractionGroup K E V) (near0 : (Forall (h : Scalar) (h0 : 0 <= h) (h1 : h <= 1) -> BoundedBy K E E (T (h * c)) C))
   (slopeV : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E V x (Y y))) (keptV : (Forall (t : Scalar) (x y : Vec E) (g : G x y) -> G ((V t) x) ((V t) y)))
-  (m : (Forall (t r : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) ((V r) x) =_E (V r) ((T t) x))) (zT : (Forall (t : Scalar) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))) (zV : (Forall (t : Scalar) (x : Vec E) -> (V t) (Z x) =_E Z ((V t) x))) ;
+  (m : (Forall (t r : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) ((V r) x) =_E (V r) ((T t) x))) (zT : (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))) (zV : (Forall (t : Scalar) (x : Vec E) -> (V t) (Z x) =_E Z ((V t) x))) ;
 Schema ray_is_turned : IsTurnedSemigroup K E Z (x. y. G x y) (fn (t : Scalar) (x : Vec E) => (T (t * c)) ((V (t * a)) x)) :=
-  (turned_parts K E Z (x. y. G x y) (fn (t : Scalar) (x : Vec E) => (T (t * c)) ((V (t * a)) x)) (ray_linear K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV) (ray_semigroup K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV) (ray_continuous K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV) (fn (x y : Vec E) (g : G x y) => ray_slope K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV x y g) (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) => ray_keeps K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV t t0 x y g) (fn (t : Scalar) (x : Vec E) => ray_commutes K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV t x)) ;
+  (turned_parts K E Z (x. y. G x y) (fn (t : Scalar) (x : Vec E) => (T (t * c)) ((V (t * a)) x)) (ray_linear K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV) (ray_semigroup K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV) (ray_continuous K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV) (fn (x y : Vec E) (g : G x y) => ray_slope K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV x y g) (fn (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) => ray_keeps K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV t t0 x y g) (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => ray_commutes K E Y Z (x. y. G x y) T V c a C c0 C0 sum tT v near0 slopeV keptV m zT zV t t0 x)) ;
 End ;
 End ;

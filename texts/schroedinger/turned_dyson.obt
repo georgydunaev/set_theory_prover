@@ -7,7 +7,7 @@
 #   G                the graph of A; J is its resolvent (1 + A)^(-1), and w - J w = A J w
 #   turnedRest       w -> Z(A J w), the operator ZA on its domain, which is given as E itself through J (resolvent_domain.obt)
 #   turned V         w -> Z(V w)
-#   IsTurnedSemigroup T G    each T(t) is linear and commutes with Z and with the operator A of G, and -ZA x is the derivative of T(t) x at t = 0 for x in the domain of A
+#   IsTurnedSemigroup T G    each T(t) is linear, and for t >= 0 it commutes with Z and with the operator A of G, and -ZA x is the derivative of T(t) x at t = 0 for x in the domain of A
 # Proved: turned_duhamel, turned_dyson_bound, turned_dyson_series, turned_term_bound (|A(n)(t) x| <= |x| (Mt)^n/n!).
 # [WHY] Z has to be an isometry, because the norm |J w| + |ZA J w| has to be equivalent to |w| with the constants of IsGraphNorm. So a complex number z is written as t Z
 # with t = |z|.
@@ -28,7 +28,7 @@ abbrevFm IsTurnedSemigroup (Z : Fun K E E) (G(x : Vec E)(y : Vec E) : prop) (T :
   (Both (FamilyLinear K E T) (Both (IsSemigroup K E T) (Both (StronglyContinuous K E T)
     (Both (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E T x (Z y))
       (Both (Forall (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (g : G x y) -> G ((T t) x) ((T t) y))
-        (Forall (t : Scalar) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))))))) ;
+        (Forall (t : Scalar) (t0 : 0 <= t) (x : Vec E) -> (T t) (Z x) =_E Z ((T t) x))))))) ;
 
 Schema composed_is_linear (Z V : Fun K E E) (z : IsLinear K E E Z) (l : IsLinear K E E V) : IsLinear K E E (fn (w : Vec E) => Z (V w)) :=
   (both (Forall (x y : Vec E) -> Z (V (x +_E y)) =_E Z (V x) +_E Z (V y)) (Forall (c : Scalar) (x : Vec E) -> Z (V (c x)) =_E c \Scaling_E Z (V x))
@@ -71,7 +71,7 @@ Schema kept_turned : Z ((kv t) w -_E J ((kv t) w)) +_E Z (V (J ((kv t) w))) =_E 
       (eq_sym (Vec E) (Z ((kv t) w -_E J ((kv t) w) +_E V (J ((kv t) w)))) (Z ((kv t) w -_E J ((kv t) w)) +_E Z (V (J ((kv t) w)))) (turned_apart K E Z iz (x. y. G x y) J u V T tT ((kv t) w)))
       (eq_map (Vec E) (Vec E) (v. Z v) ((kv t) w -_E J ((kv t) w) +_E V (J ((kv t) w))) ((T t) (w -_E J w +_E V (J w))) (kept_second K E Z iz (x. y. G x y) J u V T tT t t0 w)))
     (eq_trans (Vec E) (Z ((T t) (w -_E J w +_E V (J w)))) ((T t) (Z (w -_E J w +_E V (J w)))) ((T t) (Z (w -_E J w) +_E Z (V (J w))))
-      (eq_sym (Vec E) ((T t) (Z (w -_E J w +_E V (J w)))) (Z ((T t) (w -_E J w +_E V (J w)))) (commutes t (w -_E J w +_E V (J w))))
+      (eq_sym (Vec E) ((T t) (Z (w -_E J w +_E V (J w)))) (Z ((T t) (w -_E J w +_E V (J w)))) (commutes t t0 (w -_E J w +_E V (J w))))
       (eq_map (Vec E) (Vec E) (v. (T t) v) (Z (w -_E J w +_E V (J w))) (Z (w -_E J w) +_E Z (V (J w))) (turned_apart K E Z iz (x. y. G x y) J u V T tT w)))) ;
 End ;
 Schema turned_keeps_domain : KeepsDomain K E E J (perturbed K E E J (turnedRest K E Z J) (turned K E Z V)) T kv :=
