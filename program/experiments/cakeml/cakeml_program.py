@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, REPO_DIR)
 from tools import theory_files  # noqa: E402
-from tools.file_commands import native_program  # noqa: E402
+from tools.file_commands import linker_version, native_program  # noqa: E402
 from tools.polyml import PROGRAM_DIR, run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
@@ -90,6 +90,11 @@ def program_text(source, target="cakeml", universal=False):
 def find_compiler():
     if not os.access(os.path.join(CAKEML, "cake"), os.X_OK):
         raise FileNotFoundError(f"no CakeML compiler in {CAKEML}: bash tools/install_cakeml.sh installs it (another place: CAKEML_DIR)")
+
+
+def compiler():
+    """What decides an executable of `compile_cakeml` besides its text: this file has the options."""
+    return [theory_files.content(path) for path in (os.path.join(CAKEML, "cake"), os.path.join(CAKEML, "basis_ffi.c"), __file__)] + [linker_version("gcc")]
 
 
 def compile_cakeml(text, destination, options=()):
