@@ -4,8 +4,9 @@
 # How to read the names:
 #   A, c, h                the charts c(a) of M, and the proof that they are a smooth atlas
 #   TangentBundle          Definition 1.5.1: the pairs of a point m of M and a tangent vector at m
-#   vectorsAbove a          the pairs with m in the domain of the chart c(a): U_x of the notes
-#   bundleValue a z j      the coordinates (x(m), v(a)) of z = (m, v): X_x of the notes. v(a) is the vector v in the chart c(a), j a proof that z lies vectorsAbove(a)
+#   vectorsAbove a         the pairs with m in the domain of the chart c(a): U_x of the notes
+#   bundleValue a z j      the coordinates (x(m), v(a)) of z = (m, v): X_x of the notes. v(a) is the vector v in the chart c(a), j a proof
+#                          that z lies in vectorsAbove(a)
 #   IsBundleChart a C      C is a chart of the tangent bundle with these coordinates
 #
 # Main statements:
