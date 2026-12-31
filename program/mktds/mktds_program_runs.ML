@@ -296,7 +296,7 @@ struct
         val law = allSetE (impE (allE (listed_axioms vp) (allE A.pa AA.deduction_theorem)) A.arithmetic_is_theory) sc
         val law = move (fn w => iff (proves w vc) (case concl law of Node (_, _, [_, q]) => q | _ => wrong ())) (sym (unfold [] T)) law
         val (_, q) = case concl law of Node (_, _, [p, q]) => (p, q) | _ => wrong ()
-        val w = fresh ()
+        val w = V "w"
         val some = ex w (listed_proof (Var w) vp vc)
         val h = assume some
         val out = impI q (members (assume q, fn (hk, th) => MKTDSProofCodes.with_proof th (fn (u, hu) =>

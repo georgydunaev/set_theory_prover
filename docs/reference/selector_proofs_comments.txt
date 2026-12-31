@@ -585,7 +585,6 @@ code_set_proof_of | the code of the formula "n is a proof in set_theory of the f
 code_set_provable | the code of the formula "the formula with the number c is provable in set_theory"
 code_set_provable_at | the code of the formula "the formula with the number r is provable in set_theory, with the numeral of n put for the variable n"
 isSetProvableAtNumeral | in the complete extension h, the formula with the number a is provable in set_theory with the numeral of n put for the variable '00'b
-isListedProvableIn | in the complete extension h, the formula with the number a is provable in theory_listed_by(p), where p is given by its number
 code_listed_proof_of | the code of the formula "n is a proof in theory_listed_by(p) of the formula with the number r", where s is the number of p
 code_listed_provable | the code of the formula "the formula with the number c is provable in theory_listed_by(p)", where s is the number of p
 code_listed_provable_at | the code of the formula "the formula with the number r is provable in theory_listed_by(p), with the numeral of n put for the variable n"
