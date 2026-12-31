@@ -157,3 +157,148 @@ Schema average_step : IsAverageOf K E (x. y. g x y) Pt Bump2 I2 (fn (p : Pt) => 
 End ;
 End ;
 End ;
+
+# ---- all directions ----
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# D(0) D(1) ... D(k - 1)
+# Example: k = 0: the identity; k = 2: x -> D(0)(D(1)(x)).
+abbrevTerm severalOperators (D : (Pi (i : Nat) -> Fun K E E)) (k : Nat) : Fun K E E := (nat_rec (i. Fun K E E) (fn (x : Vec E) => x) (i. Before. (fn (x : Vec E) => Before ((D i) x))) k) ;
+Schema first_factor_last (D : (Pi (i : Nat) -> Fun K E E)) (com : (Forall (i j : Nat) (x : Vec E) -> (D i) ((D j) x) =_E (D j) ((D i) x))) (k : Nat)
+    : (Forall (x : Vec E) -> (severalOperators K E D (succ k)) x =_E (severalOperators K E (fn (j : Nat) => D (succ j)) k) ((D zero) x)) :=
+  (nat_rec (k. (Forall (x : Vec E) -> (severalOperators K E D (succ k)) x =_E (severalOperators K E (fn (j : Nat) => D (succ j)) k) ((D zero) x))) (fn (x : Vec E) => (refl ((D zero) x)))
+    (k. h. (fn (x : Vec E) => (eq_trans (Vec E) ((severalOperators K E D (succ k)) ((D (succ k)) x)) ((severalOperators K E (fn (j : Nat) => D (succ j)) k) ((D zero) ((D (succ k)) x))) ((severalOperators K E (fn (j : Nat) => D (succ j)) k) ((D (succ k)) ((D zero) x)))
+      (h ((D (succ k)) x)) (eq_map (Vec E) (Vec E) (z. (severalOperators K E (fn (j : Nat) => D (succ j)) k) z) ((D zero) ((D (succ k)) x)) ((D (succ k)) ((D zero) x)) (com zero (succ k) x))))) k) ;
+End ;
+
+Section (K : OrderedField) (F : NormedSpace K) (u : Family K F) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let Both2 := (normedProduct K F Line) ;
+let Pt := (XYPairs (Vec F) Scalar) ;
+Schema first_axis_scaled (t : Scalar) : (Id Pt (scaled Both2 t (nextAxis K F u zero)) (vpair K F Line 0_F t)) :=
+  (eq_trans Pt (vpair K F Line (scaled F t 0_F) (t * 1)) (vpair K F Line 0_F (t * 1)) (vpair K F Line 0_F t) (eq_map (Vec F) Pt (z. (vpair K F Line z (t * 1))) (scaled F t 0_F) 0_F (scaled_zero K F t))
+    (eq_map Scalar Pt (z. (vpair K F Line 0_F z)) (t * 1) t (ring_one_right (ring K) t))) ;
+Schema next_axis_scaled (j : Nat) (t : Scalar) : (Id Pt (scaled Both2 t (nextAxis K F u (succ j))) (vpair K F Line (scaled F t (u j)) 0)) :=
+  (eq_map Scalar Pt (z. (vpair K F Line (scaled F t (u j)) z)) (t * 0) 0 (calc t * 0 = 0 by algebra)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (X : (LargeType 0)) (L : (Pi (f : (NumFun K X)) -> prop)) (H : (Pi (f : (NumFun K X)) -> (rel (ring K)))) (w : IsSimpleIntegral K X L H) (q : (NumFun K X)) ;
+open normed_signs K ;
+Schema average_moved (V V' : (Pi (x : X) -> Fun K E E)) (e : (Forall (x : X) (f : Vec E) -> (V x) f =_E (V' x) f)) (P : Fun K E E) (a : IsAverageOf K E (x. y. g x y) X L H q V P) : IsAverageOf K E (x. y. g x y) X L H q V' P :=
+  (fn (f k : Vec E) => (integral_is_same em K complete X L H w (fn (x : X) => q x * g ((V x) f) k) (g (P f) k) (a f k) (fn (x : X) => q x * g ((V' x) f) k) (fn (x : X) => (eq_map (Vec E) Scalar (z. q x * g z k) ((V x) f) ((V' x) f) (e x f))))) ;
+Schema average_same_operator (V : (Pi (x : X) -> Fun K E E)) (P P' : Fun K E E) (e : (Forall (f : Vec E) -> P' f =_E P f)) (a : IsAverageOf K E (x. y. g x y) X L H q V P) : IsAverageOf K E (x. y. g x y) X L H q V P' :=
+  (fn (f k : Vec E) => (transport (Vec E) (z. IntegralIs K X L H (fn (x : X) => q x * g ((V x) f) k) (g z k)) (P f) (P' f) (eq_sym (Vec E) (P' f) (P f) (e f)) (a f k))) ;
+Section (F : NormedSpace K) (u : Family K F) (V : (Pi (x : (XYPairs (el (vecs F)) (rel (ring K)))) -> Fun K E E)) (D : Fun K E E) (r : (Pi (x : X) -> (rel (ring K)))) ;
+let Both2 := (normedProduct K F (fieldNormed K)) ;
+let Pt := (XYPairs (Vec F) Scalar) ;
+Schema last_direction (a : IsAverageOf K E (x. y. g x y) X L H q (fn (x : X) => V (scaled Both2 (r x) (nextAxis K F u zero))) D) : IsAverageOf K E (x. y. g x y) X L H q (fn (x : X) => V (vpair K F (fieldNormed K) 0_F (r x))) D :=
+  (average_moved em K complete E (x. y. g x y) X L H w q (fn (x : X) => V (scaled Both2 (r x) (nextAxis K F u zero))) (fn (x : X) => V (vpair K F (fieldNormed K) 0_F (r x)))
+    (fn (x : X) (f : Vec E) => (eq_map Pt (Vec E) (z. (V z) f) (scaled Both2 (r x) (nextAxis K F u zero)) (vpair K F (fieldNormed K) 0_F (r x)) (first_axis_scaled K F u (r x)))) D a) ;
+Schema other_direction (j : Nat) (a : IsAverageOf K E (x. y. g x y) X L H q (fn (x : X) => V (scaled Both2 (r x) (nextAxis K F u (succ j)))) D) : IsAverageOf K E (x. y. g x y) X L H q (fn (x : X) => V (vpair K F (fieldNormed K) (scaled F (r x) (u j)) 0)) D :=
+  (average_moved em K complete E (x. y. g x y) X L H w q (fn (x : X) => V (scaled Both2 (r x) (nextAxis K F u (succ j)))) (fn (x : X) => V (vpair K F (fieldNormed K) (scaled F (r x) (u j)) 0))
+    (fn (x : X) (f : Vec E) => (eq_map Pt (Vec E) (z. (V z) f) (scaled Both2 (r x) (nextAxis K F u (succ j))) (vpair K F (fieldNormed K) (scaled F (r x) (u j)) 0) (next_axis_scaled K F u j (r x)))) D a) ;
+End ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+let Z0 := (zeroNormed K) ;
+# every function on a space with one point is a bump
+Schema point_bump (f : NumFun K OnePoint) : IsBump K (zeroNormed K) f :=
+  (make_bump K (zeroNormed K) f 0 1 (fle_refl K 0) (fst (fzero_lt_one K))
+    (fn (x y : OnePoint) => (fle_eq K 0 (|f x - f y|) 0 (0 * |x -_Z0 y|_Z0) (eq_sym Scalar (|f x - f y|) 0 (eq_trans Scalar (|f x - f y|) (|f y - f y|) 0 (eq_map OnePoint Scalar (z. |f z - f y|) x y (one_point_eq x y)) (self_distance K (fieldNormed K) (f y)))) (calc 0 = 0 * |x -_Z0 y|_Z0 by algebra) (fle_refl K 0)))
+    (fn (x : OnePoint) (h : 1 <= 0) => (false_elim (f x = 0) (flt_not_le K 0 1 (fzero_lt_one K) h)))) ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (q : NumFun K (rel (ring K))) (n : Nat) ;
+open normed_signs K ;
+# D(j) is the average of the V(t e(j)) over t on the line with the weight q.
+# Example: V(x) f = f(. + x) on L^2(R^2), n = 2: D(0) takes averages in the last variable, D(1) in the first one, and D(j) = 1 for the other j.
+# Counterexample: D(j) = 1 for all j.
+abbrevFm AreAxisAverages (V : (Pi (x : Vec (normedPower K n)) -> Fun K E E)) (D : (Pi (i : Nat) -> Fun K E E)) :=
+  (Forall (j : Nat) -> IsAverageOf K E (x. y. g x y) Scalar (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) I q (fn (t : Scalar) => V (scaled (normedPower K n) t (axis K n j))) (D j)) ;
+Schema axis_average (V : (Pi (x : Vec (normedPower K n)) -> Fun K E E)) (D : (Pi (i : Nat) -> Fun K E E)) (dir : (AreAxisAverages K E (x. y. g x y) I q n V D)) (j : Nat)
+    : IsAverageOf K E (x. y. g x y) Scalar (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) I q (fn (t : Scalar) => V (scaled (normedPower K n) t (axis K n j))) (D j) := (dir j) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (SI : BumpIntegral K (fieldNormed K) I) (q : NumFun K (rel (ring K))) (q0 : (Forall (t : (rel (ring K))) -> (fle K (rzero (ring K)) (q t))))
+    (Cq : (rel (ring K))) (qb : (Forall (t : (rel (ring K))) -> (fle K (fabs K (q t)) Cq))) (qc : IsContinuousMap K (fieldNormed K) (fieldNormed K) q) (q1 : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I q (rone (ring K))))
+    (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (un : UniqueChoice Nat (rel (ring K))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K)))) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K Line f)) ;
+let Simple := (fn (n : Nat) (f : NumFun K (Vec (normedPower K n))) => (IsBump K (normedPower K n) f)) ;
+Schema next_total (n : Nat) (h : (IntegralIs K (Vec (normedPower K n)) (Simple n) (powerIntegral K I n) (powerWeight K q n) 1)) (A : Scalar) (a : (Forall (x : Vec (normedPower K n)) -> |(powerWeight K q n) x| <= A))
+    : (IntegralIs K (Vec (normedPower K (succ n))) (Simple (succ n)) (powerIntegral K I (succ n)) (powerWeight K q (succ n)) 1) :=
+  (transport Scalar (z. (IntegralIs K (Vec (normedPower K (succ n))) (Simple (succ n)) (powerIntegral K I (succ n)) (powerWeight K q (succ n)) z)) (1 * 1) 1 (rone_left (ring K) 1)
+    (weight_on_pairs em K complete (normedPower K n) Line (powerIntegral K I n) (power_integral K I SI n) I SI (cn (succ n)) un (ux n) (ux (succ n)) (powerWeight K q n) q (power_weight_nonneg K q q0 n) q0 1 1 h q1
+      (continuous_first_measurable em K complete (normedPower K n) Line (powerIntegral K I n) (power_integral K I SI n) I SI (cn (succ n)) un (ux n) (ux (succ n)) (powerWeight K q n) (power_weight_continuous K q qc n) A a)
+      (continuous_second_measurable em K complete (normedPower K n) Line (powerIntegral K I n) (power_integral K I SI n) I SI (cn (succ n)) un (ux n) (ux (succ n)) q qc Cq qb))) ;
+Schema power_weight_total (n : Nat) : (IntegralIs K (Vec (normedPower K n)) (Simple n) (powerIntegral K I n) (powerWeight K q n) 1) :=
+  (nat_rec (n. (IntegralIs K (Vec (normedPower K n)) (Simple n) (powerIntegral K I n) (powerWeight K q n) 1))
+    (integral_is_simple em K complete (Vec (normedPower K zero)) (Simple zero) (powerIntegral K I zero) (power_integral K I SI zero) (fn (x : Vec (normedPower K zero)) => 1) (point_bump K (fn (x : Vec (normedPower K zero)) => 1)))
+    (n. h. (exists_elim (A. a. (next_total em K complete I SI q q0 Cq qb qc q1 cn un ux n h A (snd a))) (power_weight_bounded K q Cq qb n))) n) ;
+Section (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) ;
+let AverageOver := (fn (n : Nat) (V : (Pi (x : Vec (normedPower K n)) -> Fun K E E)) (P : Fun K E E) => IsAverageOf K E (x. y. g x y) (Vec (normedPower K n)) (Simple n) (powerIntegral K I n) (powerWeight K q n) V P) ;
+let AllCommute := (fn (D : (Pi (i : Nat) -> Fun K E E)) => (Forall (i j : Nat) (x : Vec E) -> (D i) ((D j) x) =_E (D j) ((D i) x))) ;
+Schema average_over_point (V : (Pi (x : Vec (normedPower K zero)) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedPower K zero) V) : AverageOver zero V (fn (f : Vec E) => f) :=
+  (fn (f k : Vec E) => (transport Scalar (z. IntegralIs K (Vec (normedPower K zero)) (Simple zero) (powerIntegral K I zero) (fn (x : (Vec (normedPower K zero))) => 1 * g ((V x) f) k) z) (1 * g ((V (nil False)) f) k) (g f k)
+    (eq_trans Scalar (1 * g ((V (nil False)) f) k) (g ((V (nil False)) f) k) (g f k) (rone_left (ring K) (g ((V (nil False)) f) k)) (eq_map (Vec E) Scalar (z. g z k) ((V (nil False)) f) f ((fst (fst a)) f)))
+    (integral_is_simple em K complete (Vec (normedPower K zero)) (Simple zero) (powerIntegral K I zero) (power_integral K I SI zero) (fn (x : Vec (normedPower K zero)) => 1 * g ((V x) f) k) (point_bump K (fn (x : Vec (normedPower K zero)) => 1 * g ((V x) f) k))))) ;
+Section (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (SJ : BumpIntegral K F J) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (el (vecs F)) (rel (ring K)))))
+    (uf : UniqueChoice (el (vecs F)) (rel (ring K))) (uq : UniqueChoice (XYPairs (el (vecs F)) (rel (ring K))) (rel (ring K))) (W : NumFun K (el (vecs F))) (W0 : (Forall (x : (el (vecs F))) -> 0 <= W x)) (Cw : (rel (ring K))) (Wb : (Forall (x : (el (vecs F))) -> |W x| <= Cw))
+    (Wc : IsContinuousMap K F (fieldNormed K) W) (W1 : (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J W 1)) ;
+let Both2 := (normedProduct K F Line) ;
+let Pt := (XYPairs (Vec F) Scalar) ;
+Schema average_next (V : (Pi (x : Pt) -> Fun K E E)) (a : IsAction K E (x. y. g x y) Both2 V) (u : Family K F) (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (n : Nat)
+    (h : IsAverageOf K E (x. y. g x y) (Vec F) (fn (f : NumFun K (Vec F)) => (IsBump K F f)) J W (fn (x : Vec F) => V (vpair K F Line x 0)) (severalOperators K E (fn (j : Nat) => D (succ j)) n))
+    (l : IsAverageOf K E (x. y. g x y) Scalar Bump I q (fn (t : Scalar) => V (scaled Both2 t (nextAxis K F u zero))) (D zero))
+    : IsAverageOf K E (x. y. g x y) Pt (fn (f : NumFun K Pt) => (IsBump K Both2 f)) (fn (f : NumFun K Pt) => (iterated K (Vec F) Scalar J I f)) (fn (p : Pt) => W (fst p) * q (snd p)) V (severalOperators K E D (succ n)) :=
+  (average_same_operator em K complete E (x. y. g x y) Pt (fn (f : NumFun K Pt) => (IsBump K Both2 f)) (fn (f : NumFun K Pt) => (iterated K (Vec F) Scalar J I f)) (bump_product K F Line J SJ I SI) (fn (p : Pt) => W (fst p) * q (snd p)) V
+    (fn (f : Vec E) => (severalOperators K E (fn (j : Nat) => D (succ j)) n) ((D zero) f)) (severalOperators K E D (succ n)) (first_factor_last K E D com n)
+    (average_step em K complete I SI q q0 Cq qb qc q1 E (x. y. g x y) ig F J SJ cc un uf uq W W0 Cw Wb Wc W1 V a (severalOperators K E (fn (j : Nat) => D (succ j)) n) (D zero) h
+      (last_direction em K complete E (x. y. g x y) Scalar Bump I SI q F u V (D zero) (fn (t : Scalar) => t) l))) ;
+End ;
+Section (n : Nat) (V : (Pi (x : (XYPairs (el (vecs (normedPower K n))) (rel (ring K)))) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedProduct K (normedPower K n) (fieldNormed K)) V) (D : (Pi (i : Nat) -> Fun K E E))
+    (dir : (Forall (j : Nat) -> IsAverageOf K E (x. y. g x y) (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I q (fn (t : (rel (ring K))) => V (scaled (normedProduct K (normedPower K n) (fieldNormed K)) t (nextAxis K (normedPower K n) (axes K n) j))) (D j))) ;
+let V' := (fn (x : Vec (normedPower K n)) => V (vpair K (normedPower K n) Line x 0)) ;
+Schema other_axes : (AreAxisAverages K E (x. y. g x y) I q n V' (fn (j : Nat) => D (succ j))) :=
+  (fn (j : Nat) => (other_direction em K complete E (x. y. g x y) Scalar Bump I SI q (normedPower K n) (axes K n) V (D (succ j)) (fn (t : Scalar) => t) j (dir (succ j)))) ;
+Schema average_next_power (com : (AllCommute D)) (h : (AverageOver n V' (severalOperators K E (fn (j : Nat) => D (succ j)) n))) (A : Scalar) (b : (Forall (x : Vec (normedPower K n)) -> |(powerWeight K q n) x| <= A))
+    : IsAverageOf K E (x. y. g x y) (XYPairs (Vec (normedPower K n)) Scalar) (fn (f : NumFun K (XYPairs (Vec (normedPower K n)) Scalar)) => (IsBump K (normedProduct K (normedPower K n) Line) f)) (fn (f : NumFun K (XYPairs (Vec (normedPower K n)) Scalar)) => (iterated K (Vec (normedPower K n)) Scalar (powerIntegral K I n) I f))
+        (fn (p : (XYPairs (Vec (normedPower K n)) Scalar)) => (powerWeight K q n) (fst p) * q (snd p)) V (severalOperators K E D (succ n)) :=
+  (average_next em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig (normedPower K n) (powerIntegral K I n) (power_integral K I SI n) (cn (succ n)) (ux n) (ux (succ n)) (powerWeight K q n) (power_weight_nonneg K q q0 n) A b (power_weight_continuous K q qc n) (power_weight_total em K complete I SI q q0 Cq qb qc q1 cn un ux n) V a (axes K n) D com n h (dir zero)) ;
+End ;
+let Holds := (fn (n : Nat) => (Forall (V : (Pi (x : Vec (normedPower K n)) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedPower K n) V) (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (dir : (AreAxisAverages K E (x. y. g x y) I q n V D)) -> (AverageOver n V (severalOperators K E D n)))) ;
+Section (n : Nat) (h : (Holds n)) (V : (Pi (x : (XYPairs (el (vecs (normedPower K n))) (rel (ring K)))) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedProduct K (normedPower K n) (fieldNormed K)) V) (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D))
+    (dir : (Forall (j : Nat) -> IsAverageOf K E (x. y. g x y) (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I q (fn (t : (rel (ring K))) => V (scaled (normedProduct K (normedPower K n) (fieldNormed K)) t (nextAxis K (normedPower K n) (axes K n) j))) (D j))) ;
+let V' := (fn (x : Vec (normedPower K n)) => V (vpair K (normedPower K n) Line x 0)) ;
+Schema first_powers_action : IsAction K E (x. y. g x y) (normedPower K n) V' := (action_on_first K E (x. y. g x y) (normedPower K n) V a) ;
+Schema later_commute : (AllCommute (fn (j : Nat) => D (succ j))) := (fn (i j : Nat) (x : Vec E) => (com (succ i) (succ j) x)) ;
+Schema later_directions : (AreAxisAverages K E (x. y. g x y) I q n V' (fn (j : Nat) => D (succ j))) := (other_axes em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n V a D dir) ;
+Schema later_average_from (k : (Forall (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (dir : (AreAxisAverages K E (x. y. g x y) I q n V' D)) -> (AverageOver n V' (severalOperators K E D n)))) : (AverageOver n V' (severalOperators K E (fn (j : Nat) => D (succ j)) n)) := (k (fn (j : Nat) => D (succ j)) (later_commute em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir) (later_directions em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir)) ;
+Schema average_for_first : (Forall (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (dir : (AreAxisAverages K E (x. y. g x y) I q n V' D)) -> (AverageOver n V' (severalOperators K E D n))) := (h V' (first_powers_action em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir)) ;
+Schema power_average_before : (AverageOver n V' (severalOperators K E (fn (j : Nat) => D (succ j)) n)) := (later_average_from em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir (average_for_first em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir)) ;
+Schema power_average_step : IsAverageOf K E (x. y. g x y) (XYPairs (Vec (normedPower K n)) Scalar) (fn (f : NumFun K (XYPairs (Vec (normedPower K n)) Scalar)) => (IsBump K (normedProduct K (normedPower K n) Line) f)) (fn (f : NumFun K (XYPairs (Vec (normedPower K n)) Scalar)) => (iterated K (Vec (normedPower K n)) Scalar (powerIntegral K I n) I f))
+        (fn (p : (XYPairs (Vec (normedPower K n)) Scalar)) => (powerWeight K q n) (fst p) * q (snd p)) V (severalOperators K E D (succ n)) :=
+  (exists_elim (A. b. (average_next_power em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n V a D dir com (power_average_before em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir) A (snd b))) (power_weight_bounded K q Cq qb n)) ;
+End ;
+Schema power_average_start : (Holds zero) :=
+  (fn (V : (Pi (x : Vec (normedPower K zero)) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedPower K zero) V) (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (dir : (AreAxisAverages K E (x. y. g x y) I q zero V D)) => (average_over_point em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig V a)) ;
+Schema action_as_product (n : Nat) (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedPower K (succ n)) V) : IsAction K E (x. y. g x y) (normedProduct K (normedPower K n) Line) V := a ;
+Schema next_step_same (n j : Nat) (t : Scalar) : (Id (XYPairs (Vec (normedPower K n)) Scalar) (scaled (normedPower K (succ n)) t (axis K (succ n) j)) (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j))) :=
+  (refl (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j))) ;
+Schema directions_as_product_at (n j : Nat) (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (t : Scalar) (f : Vec E) : (V (scaled (normedPower K (succ n)) t (axis K (succ n) j))) f =_E (V (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j))) f :=
+  (eq_map (Vec (normedPower K (succ n))) (Vec E) (z. (V z) f) (scaled (normedPower K (succ n)) t (axis K (succ n) j)) (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j)) (next_step_same em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n j t)) ;
+Schema one_direction_as_product (n j : Nat) (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (P : Fun K E E) (a : IsAverageOf K E (x. y. g x y) Scalar Bump I q (fn (t : Scalar) => V (scaled (normedPower K (succ n)) t (axis K (succ n) j))) P) : IsAverageOf K E (x. y. g x y) Scalar Bump I q (fn (t : Scalar) => V (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j))) P :=
+  (average_moved em K complete E (x. y. g x y) Scalar Bump I SI q (fn (t : Scalar) => V (scaled (normedPower K (succ n)) t (axis K (succ n) j))) (fn (t : Scalar) => V (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j)))
+    (fn (t : Scalar) (f : Vec E) => (directions_as_product_at em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n j V t f)) P a) ;
+Schema directions_as_product (n : Nat) (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (D : (Pi (i : Nat) -> Fun K E E)) (dir : (AreAxisAverages K E (x. y. g x y) I q (succ n) V D)) : (Forall (j : Nat) -> IsAverageOf K E (x. y. g x y) Scalar Bump I q (fn (t : Scalar) => V (scaled (normedProduct K (normedPower K n) Line) t (nextAxis K (normedPower K n) (axes K n) j))) (D j)) :=
+  (fn (j : Nat) => (one_direction_as_product em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n j V (D j) (axis_average K E (x. y. g x y) I q (succ n) V D dir j))) ;
+Schema average_as_power (n : Nat) (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (P : Fun K E E) (r : IsAverageOf K E (x. y. g x y) (XYPairs (Vec (normedPower K n)) Scalar) (fn (f : NumFun K (XYPairs (Vec (normedPower K n)) Scalar)) => (IsBump K (normedProduct K (normedPower K n) Line) f)) (fn (f : NumFun K (XYPairs (Vec (normedPower K n)) Scalar)) => (iterated K (Vec (normedPower K n)) Scalar (powerIntegral K I n) I f)) (fn (p : (XYPairs (Vec (normedPower K n)) Scalar)) => (powerWeight K q n) (fst p) * q (snd p)) V P) : (AverageOver (succ n) V P) := r ;
+Schema power_average_next (n : Nat) (h : (Holds n)) (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedPower K (succ n)) V) (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (dir : (AreAxisAverages K E (x. y. g x y) I q (succ n) V D)) : (AverageOver (succ n) V (severalOperators K E D (succ n))) :=
+  (average_as_power em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n V (severalOperators K E D (succ n)) (power_average_step em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V (action_as_product em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n V a) D com (directions_as_product em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n V D dir))) ;
+Schema power_average (n : Nat) : (Holds n) := (nat_rec (n. (Holds n)) (power_average_start em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig) (n. h. (fn (V : (Pi (x : Vec (normedPower K (succ n))) -> Fun K E E)) (a : IsAction K E (x. y. g x y) (normedPower K (succ n)) V) (D : (Pi (i : Nat) -> Fun K E E)) (com : (AllCommute D)) (dir : (AreAxisAverages K E (x. y. g x y) I q (succ n) V D)) => (power_average_next em K complete I SI q q0 Cq qb qc q1 cn un ux E (x. y. g x y) ig n h V a D com dir))) n) ;
+End ;
+End ;
