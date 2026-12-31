@@ -136,6 +136,7 @@ analysis/product_velocity | The product rule for a time-dependent bilinear map
 analysis/cosine_laws | The number pi and the signs, from the addition formulas
 analysis/cosine_sine | Cosine, sine and the number pi exist
 analysis/integral | The integral of a Lipschitz function
+analysis/zero_by_estimates | A number below all small numbers is 0
 analysis/integral_schwarz | The Cauchy-Schwarz inequality for integrals
 analysis/chain_distance | The distance defined by lengths of chains
 analysis/flow_smooth | The flow is smooth for short times
@@ -201,6 +202,7 @@ integration/l2_power_space | L^2(K^n) for complex and real functions
 integration/l2_unbounded_multiplier | Multiplication by an unbounded function on L^2
 integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
 integration/power_multiplier | Multiplication operators on L^2(K^n)
+integration/null_slices | A closed set with null slices is a null set
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -639,6 +641,10 @@ differential_geometry/sard_small_dimension | Images in a space of larger dimensi
 differential_geometry/sard_between_manifolds | Images in a manifold of larger dimension are null sets
 differential_geometry/flat_points | Values at points where many derivatives vanish
 differential_geometry/sard_for_functions | The critical values of a smooth function are a null set
+differential_geometry/functionals_by_vectors | Linear functionals on K^n are dot products
+differential_geometry/critical_image | The image of the critical points in a ball is closed
+differential_geometry/sard_general | Sard's theorem for maps from K^m to K^n
+differential_geometry/sard_on_manifolds | Sard's theorem for maps between manifolds
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
