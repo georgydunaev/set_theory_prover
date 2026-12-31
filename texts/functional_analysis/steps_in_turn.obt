@@ -10,6 +10,7 @@
 #   IsWaveStep k W W'        the laws of the Fourier transform in one variable: it changes the derivative D k into the product T k and back, and keeps each other one
 # Proved for a chain P, Q of n steps:
 # - in_turn_induction: a property that each step passes on holds for P and Q; in_turn_exists: P and Q exist if each step exists;
+# - in_turn_weaker: if St k W W' gives St' k W W', then a chain for St is one for St';
 # - in_turn_linear, in_turn_steady: P and Q are linear and steady;
 # - in_turn_undone: Q(P s) = c^n s = P(Q s);
 # - in_turn_exchanged: D j (P s) = P(J (T j s)) and T j (P s) = P(J (D j s)) for each j < n, where J is the product with -i;
@@ -75,6 +76,14 @@ Schema in_turn_exists (n : Nat) : (Forall (ex : HasEachStep X St n) -> (Exists (
         (i (fn (j : Nat) (h : IsOneOfFirst k j) => (ex j) (or_left h))))) n) ;
 End ;
 
+Section (X : (LargeType 0)) (St St' : (Pi (k : Nat) (W W' : (Pi (s : X) -> X)) -> prop))
+  (h : (Forall (k : Nat) (W W' : (Pi (s : X) -> X)) (s : ((St k) W) W') -> ((St' k) W) W')) ;
+let Self := (Pi (s : X) -> X) ;
+Schema in_turn_weaker (n : Nat) (P Q : Self) (c : IsInTurn X St n P Q) : IsInTurn X St' n P Q :=
+  ((((in_turn_induction X St (fn (n : Nat) (P Q : Self) => IsInTurn X St' n P Q) in_turn_none
+    (fn (k : Nat) (P Q W W' : Self) (i : IsInTurn X St' k P Q) (s : ((St k) W) W') => in_turn_next i ((((h k) W) W') s)) n) P) Q) c) ;
+End ;
+
 # ---- the laws of the steps ----
 Section (K : OrderedField) (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (q : (Pi (n : Nat) -> SizeOn K V m)) ;
 open normed_signs K ;
@@ -125,6 +134,10 @@ Schema undone_then_undone (b : Scalar) (P Q W W' : Self) (lW : IsLinearOn K V m 
     (eq_trans (eq_map (z. W z) (snd (p (W' s)))) (eq_trans (((snd lW) b) (W' s))
       (eq_trans (eq_map (z. m b z) (snd (w s))) (eq_trans (eq_sym ((((fst (snd vl)) b) c) s)) (eq_map (z. m z s) (calc b * c = c * b by algebra))))))) ;
 let Chain n P Q := (IsInTurn (el V) (fn (k : Nat) (W W' : Self) => IsWaveStep K V m q c J D T k W W') n P Q) ;
+Schema waves_in_turn (A : (Pi (k : Nat) (W W' : (Pi (s : el V) -> el V)) -> prop))
+  (h : (Forall (k : Nat) (W W' : Self) (s : ((A k) W) W') -> IsWaveStep K V m q c J D T k W W')) (n : Nat) (P Q : Self) (i : IsInTurn (el V) A n P Q)
+    : Chain n P Q :=
+  (in_turn_weaker h i) ;
 Schema in_turn_linear (n : Nat) (P Q : Self) (h : Chain n P Q) : Both (IsLinearOn K V m P) (IsLinearOn K V m Q) :=
   ((((in_turn_induction (el V) St (fn (n : Nat) (P Q : Self) => Both (IsLinearOn K V m P) (IsLinearOn K V m Q)) (both (same_map_linear q) (same_map_linear q))
     (fn (k : Nat) (P Q W W' : Self) (h : Both (IsLinearOn K V m P) (IsLinearOn K V m Q)) (s : IsWaveStep K V m q c J D T k W W') =>
