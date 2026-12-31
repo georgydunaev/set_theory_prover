@@ -37,7 +37,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
 | 2.51, 2.54, 2.55 | first properties | `growth_bound.obt`: 2.51; `general_semigroup_laws.obt`: 2.55 and 2.54 ii); `semigroup_integrals.obt`: 2.54 i), iv) |
 | 2.57 | the generator determines the semigroup | `general_unique` (`general_semigroup_laws.obt`), for two semigroups with the same bound; `generated_unique` for contraction semigroups |
-| 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
+| 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 with the integral formula: `resolvent_by_integral` for real numbers, `right_half_plane.obt` for complex numbers |
 | 2.62, 2.63 | the same for general semigroups | `general_semigroups.obt` (with `largest_value_norm.obt`, `power_bounded_steps.obt`), for M e^(wt) with w >= 0; `growing_semigroup.obt` has M = 1; `semigroup_integrals.obt`: 2.62 ii) for real numbers |
 | 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
