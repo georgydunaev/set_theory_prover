@@ -172,33 +172,6 @@ Const recursorWord (k : Recursor) |- (recursorWord k) : String ;
     (recursorWord listRecR) =COMP= "list_rec" : String ;
 End ;
 
-# the word of the type to which the elements made by c belong, and of that which k takes apart
-Const typeMade (c : Intro) |- (typeMade c) : String ;
-  Computation
-    (typeMade pairI) =COMP= "sigma" : String ;
-    (typeMade reflI) =COMP= "id" : String ;
-    (typeMade succI) =COMP= "Nat" : String ;
-    (typeMade inlI) =COMP= "sum" : String ;
-    (typeMade inrI) =COMP= "sum" : String ;
-    (typeMade leafI) =COMP= "tree" : String ;
-    (typeMade branchI) =COMP= "tree" : String ;
-    (typeMade supI) =COMP= "w" : String ;
-    (typeMade nilI) =COMP= "list" : String ;
-    (typeMade consI) =COMP= "list" : String ;
-End ;
-
-Const typeTaken (k : Recursor) |- (typeTaken k) : String ;
-  Computation
-    (typeTaken fstR) =COMP= "sigma" : String ;
-    (typeTaken sndR) =COMP= "sigma" : String ;
-    (typeTaken transportR) =COMP= "id" : String ;
-    (typeTaken natRecR) =COMP= "Nat" : String ;
-    (typeTaken sumRecR) =COMP= "sum" : String ;
-    (typeTaken treeRecR) =COMP= "tree" : String ;
-    (typeTaken wRecR) =COMP= "w" : String ;
-    (typeTaken listRecR) =COMP= "list" : String ;
-End ;
-
 # ==== a term and its parts ====
 
 abbrevTerm written (n : Nat) : String := (fromCodes (decimal n)) ;
@@ -418,6 +391,33 @@ Const onSucc (A : type) (t : Tm) (yes (x : Tm) : A) (no : A) |- (onSucc A t (x. 
     (A : type) (k : Recursor) (ts : (List Tm)) (x : Tm) (yes (x : Tm) : A) (no : A) |- (onSucc A (elim k ts x) (x. (yes x)) no) =COMP= no : A ;
 End ;
 
+# (onNone A ts y n): y if ts is empty; (onFirst A ts (x. xs. y) n): y for the first element x of ts and the others xs.
+# (given3 A ts (x. y. z. v) n): v, if ts has three elements, x, y and z; for other numbers in the same way
+Const onNone (A : type) (ts : (List Tm)) (yes : A) (no : A) |- (onNone A ts yes no) : A ;
+  Computation
+    (A : type) (yes : A) (no : A) |- (onNone A (nil Tm) yes no) =COMP= yes : A ;
+    (A : type) (t : Tm) (ts : (List Tm)) (yes : A) (no : A) |- (onNone A (cons Tm t ts) yes no) =COMP= no : A ;
+End ;
+
+Const onFirst (A : type) (ts : (List Tm)) (yes (x : Tm) (xs : (List Tm)) : A) (no : A) |- (onFirst A ts (x. xs. (yes x xs)) no) : A ;
+  Computation
+    (A : type) (yes (x : Tm) (xs : (List Tm)) : A) (no : A) |- (onFirst A (nil Tm) (x. xs. (yes x xs)) no) =COMP= no : A ;
+    (A : type) (t : Tm) (ts : (List Tm)) (yes (x : Tm) (xs : (List Tm)) : A) (no : A)
+      |- (onFirst A (cons Tm t ts) (x. xs. (yes x xs)) no) =COMP= (yes t ts) : A ;
+End ;
+
+abbrevTerm given0 (A : type) (ts : (List Tm)) (yes : A) (no : A) : A := (onNone A ts yes no) ;
+abbrevTerm given1 (A : type) (ts : (List Tm)) (yes (x1 : Tm) : A) (no : A) : A
+  := (onFirst A ts (x1. xs. (given0 A xs (yes x1) no)) no) ;
+abbrevTerm given2 (A : type) (ts : (List Tm)) (yes (x1 : Tm) (x2 : Tm) : A) (no : A) : A
+  := (onFirst A ts (x1. xs. (given1 A xs (x2. (yes x1 x2)) no)) no) ;
+abbrevTerm given3 (A : type) (ts : (List Tm)) (yes (x1 : Tm) (x2 : Tm) (x3 : Tm) : A) (no : A) : A
+  := (onFirst A ts (x1. xs. (given2 A xs (x2. x3. (yes x1 x2 x3)) no)) no) ;
+abbrevTerm given4 (A : type) (ts : (List Tm)) (yes (x1 : Tm) (x2 : Tm) (x3 : Tm) (x4 : Tm) : A) (no : A) : A
+  := (onFirst A ts (x1. xs. (given3 A xs (x2. x3. x4. (yes x1 x2 x3 x4)) no)) no) ;
+abbrevTerm given5 (A : type) (ts : (List Tm)) (yes (x1 : Tm) (x2 : Tm) (x3 : Tm) (x4 : Tm) (x5 : Tm) : A) (no : A) : A
+  := (onFirst A ts (x1. xs. (given4 A xs (x2. x3. x4. x5. (yes x1 x2 x3 x4 x5)) no)) no) ;
+
 # (onId A t (x. y. p) n): t is the type of the equations between x and y
 Const onId (A : type) (t : Tm) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onId A t (a. x. y. (yes a x y)) no) : A ;
   and onThree (A : type) (ts : (List Tm)) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onThree A ts (a. x. y. (yes a x y)) no) : A ;
@@ -531,9 +531,9 @@ Const whnf (left : Nat) (t : Tm) |- (whnf left t) : Tm ;
       |- (refuted left p t)
          =COMP= (onApp Tm t (c. f. (ite Tm (isConst "false_intro" c) (whnf left (app f p)) (app (app (const "false_elim") p) t))) (app (app (const "false_elim") p) t)) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (n : Nat)
-      |- (taken left k ts (lit n)) =COMP= (ite Tm (eqString (typeTaken k) "Nat") (counted left ts n) (elim k ts (lit n))) : Tm ;
+      |- (taken left k ts (lit n)) =COMP= (ite Tm (eqString (recursorWord k) "nat_rec") (counted left ts n) (elim k ts (lit n))) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (c : Intro) (us : (List Tm))
-      |- (taken left k ts (intro c us)) =COMP= (ite Tm (eqString (typeTaken k) (typeMade c)) (computed left k ts c us) (elim k ts (intro c us))) : Tm ;
+      |- (taken left k ts (intro c us)) =COMP= (computed left k ts c us) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (n : Nat) |- (taken left k ts (bound n)) =COMP= (elim k ts (bound n)) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (c : String) |- (taken left k ts (const c)) =COMP= (elim k ts (const c)) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (r : Sort) |- (taken left k ts (sort r)) =COMP= (elim k ts (sort r)) : Tm ;
@@ -543,37 +543,56 @@ Const whnf (left : Nat) (t : Tm) |- (whnf left t) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (k1 : Former) (ts1 : (List Tm)) |- (taken left k ts (former k1 ts1)) =COMP= (elim k ts (former k1 ts1)) : Tm ;
     (left : Nat) (k : Recursor) (ts : (List Tm)) (k1 : Recursor) (ts1 : (List Tm)) (x : Tm)
       |- (taken left k ts (elim k1 ts1 x)) =COMP= (elim k ts (elim k1 ts1 x)) : Tm ;
-    (left : Nat) (p : Tm) (b : Tm) (s : Tm) |- (counted left (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) 0) =COMP= (whnf left b) : Tm ;
-    (left : Nat) (p : Tm) (b : Tm) (s : Tm) (n : Nat)
-      |- (counted left (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) (succ n))
-         =COMP= (whnf left (app (app s (lit n)) (elim natRecR (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) (lit n)))) : Tm ;
-    (left : Nat) (x : Tm) (y : Tm) |- (computed left fstR (nil Tm) pairI (cons Tm x (cons Tm y (nil Tm)))) =COMP= (whnf left x) : Tm ;
-    (left : Nat) (x : Tm) (y : Tm) |- (computed left sndR (nil Tm) pairI (cons Tm x (cons Tm y (nil Tm)))) =COMP= (whnf left y) : Tm ;
-    (left : Nat) (a : Tm) (p : Tm) (x : Tm) (y : Tm) (q : Tm) (z : Tm)
-      |- (computed left transportR (cons Tm a (cons Tm p (cons Tm x (cons Tm y (cons Tm q (nil Tm)))))) reflI (cons Tm z (nil Tm))) =COMP= (whnf left q) : Tm ;
-    (left : Nat) (p : Tm) (b : Tm) (s : Tm) (n : Tm)
-      |- (computed left natRecR (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) succI (cons Tm n (nil Tm)))
-         =COMP= (whnf left (app (app s n) (elim natRecR (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) n))) : Tm ;
-    (left : Nat) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (b1 : Tm) (x : Tm)
-      |- (computed left sumRecR (cons Tm a (cons Tm b (cons Tm p (cons Tm f (cons Tm h (nil Tm)))))) inlI (cons Tm a1 (cons Tm b1 (cons Tm x (nil Tm)))))
-         =COMP= (whnf left (app f x)) : Tm ;
-    (left : Nat) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (b1 : Tm) (x : Tm)
-      |- (computed left sumRecR (cons Tm a (cons Tm b (cons Tm p (cons Tm f (cons Tm h (nil Tm)))))) inrI (cons Tm a1 (cons Tm b1 (cons Tm x (nil Tm)))))
-         =COMP= (whnf left (app h x)) : Tm ;
-    (left : Nat) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (x : Tm)
-      |- (computed left treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) leafI (cons Tm a1 (cons Tm x (nil Tm))))
-         =COMP= (whnf left (app f x)) : Tm ;
-    (left : Nat) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (x : Tm) (y : Tm)
-      |- (computed left treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) branchI (cons Tm a1 (cons Tm x (cons Tm y (nil Tm)))))
-         =COMP= (whnf left (app (app (app (app h x) y) (elim treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) x)) (elim treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) y))) : Tm ;
-    (left : Nat) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (a1 : Tm) (b1 : Tm) (x : Tm) (s : Tm)
-      |- (computed left wRecR (cons Tm a (cons Tm b (cons Tm p (cons Tm f (nil Tm))))) supI (cons Tm a1 (cons Tm b1 (cons Tm x (cons Tm s (nil Tm))))))
-         =COMP= (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (cons Tm a (cons Tm b (cons Tm p (cons Tm f (nil Tm)))))) (app (shift 1 s) (bound 0)))))) : Tm ;
-    (left : Nat) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (a1 : Tm)
-      |- (computed left listRecR (cons Tm a (cons Tm p (cons Tm b (cons Tm s (nil Tm))))) nilI (cons Tm a1 (nil Tm))) =COMP= (whnf left b) : Tm ;
-    (left : Nat) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (a1 : Tm) (x : Tm) (y : Tm)
-      |- (computed left listRecR (cons Tm a (cons Tm p (cons Tm b (cons Tm s (nil Tm))))) consI (cons Tm a1 (cons Tm x (cons Tm y (nil Tm)))))
-         =COMP= (whnf left (app (app (app s x) y) (elim listRecR (cons Tm a (cons Tm p (cons Tm b (cons Tm s (nil Tm))))) y))) : Tm ;
+    (left : Nat) (ts : (List Tm)) |- (counted left ts 0) =COMP= (given3 Tm ts (p. b. s. (whnf left b)) (elim natRecR ts (lit 0))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (n : Nat)
+      |- (counted left ts (succ n))
+         =COMP= (given3 Tm ts (p. b. s. (whnf left (app (app s (lit n)) (elim natRecR (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) (lit n))))) (elim natRecR ts (lit (succ n)))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left fstR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "pair")
+             (given0 Tm ts (given2 Tm us (x. y. (whnf left x)) (elim fstR ts (intro c us))) (elim fstR ts (intro c us)))
+             (elim fstR ts (intro c us))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left sndR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "pair")
+             (given0 Tm ts (given2 Tm us (x. y. (whnf left y)) (elim sndR ts (intro c us))) (elim sndR ts (intro c us)))
+             (elim sndR ts (intro c us))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left transportR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "refl")
+             (given5 Tm ts (a. p. x. y. q. (given1 Tm us (z. (whnf left q)) (elim transportR ts (intro c us)))) (elim transportR ts (intro c us)))
+             (elim transportR ts (intro c us))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left natRecR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "succ")
+             (given3 Tm ts (p. b. s. (given1 Tm us (n. (whnf left (app (app s n) (elim natRecR (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) n)))) (elim natRecR ts (intro c us)))) (elim natRecR ts (intro c us)))
+             (elim natRecR ts (intro c us))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left sumRecR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "inl")
+             (given5 Tm ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app f x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us)))
+             (ite Tm (eqString (introWord c) "inr")
+             (given5 Tm ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app h x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us)))
+             (elim sumRecR ts (intro c us)))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left treeRecR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "leaf")
+             (given4 Tm ts (a. p. f. h. (given2 Tm us (a1. x. (whnf left (app f x))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us)))
+             (ite Tm (eqString (introWord c) "branch")
+             (given4 Tm ts (a. p. f. h. (given3 Tm us (a1. x. y. (whnf left (app (app (app (app h x) y) (elim treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) x)) (elim treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) y)))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us)))
+             (elim treeRecR ts (intro c us)))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left wRecR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "sup")
+             (given4 Tm ts (a. b. p. f. (given4 Tm us (a1. b1. x. s. (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (cons Tm a (cons Tm b (cons Tm p (cons Tm f (nil Tm)))))) (app (shift 1 s) (bound 0))))))) (elim wRecR ts (intro c us)))) (elim wRecR ts (intro c us)))
+             (elim wRecR ts (intro c us))) : Tm ;
+    (left : Nat) (ts : (List Tm)) (c : Intro) (us : (List Tm))
+      |- (computed left listRecR ts c us)
+         =COMP= (ite Tm (eqString (introWord c) "nil")
+             (given4 Tm ts (a. p. b. s. (given1 Tm us (a1. (whnf left b)) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us)))
+             (ite Tm (eqString (introWord c) "cons")
+             (given4 Tm ts (a. p. b. s. (given3 Tm us (a1. x. y. (whnf left (app (app (app s x) y) (elim listRecR (cons Tm a (cons Tm p (cons Tm b (cons Tm s (nil Tm))))) y)))) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us)))
+             (elim listRecR ts (intro c us)))) : Tm ;
 End ;
 
 
@@ -908,77 +927,87 @@ Const infer (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (infer
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c : Intro) (ts : (List Tm)) |- (infer (succ left) g hs (intro c ts)) =COMP= (inferIntro left g hs c ts) : (Answer Tm) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Recursor) (ts : (List Tm)) (u : Tm)
       |- (infer (succ left) g hs (elim k ts u)) =COMP= (inferElim left g hs k ts u) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (inferFormer left g hs natF (nil Tm)) =COMP= (done Sort (large 0)) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (inferFormer left g hs setF (nil Tm)) =COMP= (done Sort (large 0)) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (inferFormer left g hs classF (nil Tm)) =COMP= (done Sort (large 1)) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm)
-      |- (inferFormer left g hs idF (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))
-         =COMP= (andThen Sort Sort (sortOf left g hs a) (r. (andThen Tm Sort (check left g hs x a) (v. (andThen Tm Sort (check left g hs y a) (w. (done Sort prop))))))) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (inferFormer left g hs sumF (cons Tm a (cons Tm b (nil Tm))))
-         =COMP= (andThen Sort Sort (sortOf left g hs a) (r. (andThen Sort Sort (sortOf left g hs b) (s. (done Sort (large (maximum (levelOf r) (levelOf s)))))))) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm)
-      |- (inferFormer left g hs treeF (cons Tm a (nil Tm))) =COMP= (andThen Sort Sort (sortOf left g hs a) (r. (done Sort (dataSort r)))) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm)
-      |- (inferFormer left g hs listF (cons Tm a (nil Tm))) =COMP= (andThen Sort Sort (sortOf left g hs a) (r. (done Sort (dataSort r)))) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (inferFormer left g hs wF (cons Tm a (cons Tm b (nil Tm))))
-         =COMP= (andThen Sort Sort (sortOf left g hs a) (r. (andThen Sort Sort (family left g hs b a) (s. (done Sort (large (maximum (levelOf r) (levelOf s)))))))) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs natF ts)
+         =COMP= (given0 (Answer Sort) ts (done Sort (large 0)) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs setF ts)
+         =COMP= (given0 (Answer Sort) ts (done Sort (large 0)) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs classF ts)
+         =COMP= (given0 (Answer Sort) ts (done Sort (large 1)) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs idF ts)
+         =COMP= (given3 (Answer Sort) ts (a. x. y. (andThen Sort Sort (sortOf left g hs a) (r. (andThen Tm Sort (check left g hs x a) (v. (andThen Tm Sort (check left g hs y a) (w. (done Sort prop)))))))) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs sumF ts)
+         =COMP= (given2 (Answer Sort) ts (a. b. (andThen Sort Sort (sortOf left g hs a) (r. (andThen Sort Sort (sortOf left g hs b) (s. (done Sort (large (maximum (levelOf r) (levelOf s))))))))) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs treeF ts)
+         =COMP= (given1 (Answer Sort) ts (a. (andThen Sort Sort (sortOf left g hs a) (r. (done Sort (dataSort r))))) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs listF ts)
+         =COMP= (given1 (Answer Sort) ts (a. (andThen Sort Sort (sortOf left g hs a) (r. (done Sort (dataSort r))))) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferFormer left g hs wF ts)
+         =COMP= (given2 (Answer Sort) ts (a. b. (andThen Sort Sort (sortOf left g hs a) (r. (andThen Sort Sort (family left g hs b a) (s. (done Sort (large (maximum (levelOf r) (levelOf s))))))))) (wrong Sort "a term with another number of parts")) : (Answer Sort) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (p : Tm) (a : Tm)
       |- (family left g hs p a)
          =COMP= (andThen Tm Sort (infer left g hs p) (c. (onBind (Answer Sort) piB (whnf left c) (b. s. (demand Sort (equal left g b a) "a family over another type" (onSort (Answer Sort) (whnf left s) (r. (done Sort r)) (wrong Sort "a family without a sort")))) (wrong Sort "no family of types")))) : (Answer Sort) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x : Tm) (y : Tm)
-      |- (inferIntro left g hs pairI (cons Tm x (cons Tm y (nil Tm))))
-         =COMP= (andThen Tm Tm (infer left g hs x) (a. (andThen Tm Tm (infer left g hs y) (b. (done Tm (bind sigmaB a (shift 1 b))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x : Tm)
-      |- (inferIntro left g hs reflI (cons Tm x (nil Tm)))
-         =COMP= (andThen Tm Tm (infer left g hs x) (a. (done Tm (former idF (cons Tm a (cons Tm x (cons Tm x (nil Tm)))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x : Tm)
-      |- (inferIntro left g hs succI (cons Tm x (nil Tm))) =COMP= (andThen Tm Tm (check left g hs x nat) (v. (done Tm nat))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm)
-      |- (inferIntro left g hs inlI (cons Tm a (cons Tm b (cons Tm x (nil Tm)))))
-         =COMP= (andThen Sort Tm (sortOf left g hs (sumOf a b)) (r. (andThen Tm Tm (check left g hs x a) (v. (done Tm (sumOf a b)))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm)
-      |- (inferIntro left g hs inrI (cons Tm a (cons Tm b (cons Tm x (nil Tm)))))
-         =COMP= (andThen Sort Tm (sortOf left g hs (sumOf a b)) (r. (andThen Tm Tm (check left g hs x b) (v. (done Tm (sumOf a b)))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm)
-      |- (inferIntro left g hs leafI (cons Tm a (cons Tm x (nil Tm))))
-         =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs x a) (v. (done Tm (treeOf a)))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm)
-      |- (inferIntro left g hs branchI (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))
-         =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs x (treeOf a)) (v. (andThen Tm Tm (check left g hs y (treeOf a)) (w. (done Tm (treeOf a)))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (s : Tm)
-      |- (inferIntro left g hs supI (cons Tm a (cons Tm b (cons Tm x (cons Tm s (nil Tm))))))
-         =COMP= (andThen Sort Tm (sortOf left g hs (wOf a b)) (r. (andThen Tm Tm (check left g hs x a) (v. (andThen Tm Tm (check left g hs s (pi (app b x) (shift 1 (wOf a b)))) (w. (done Tm (wOf a b)))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm)
-      |- (inferIntro left g hs nilI (cons Tm a (nil Tm))) =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (done Tm (listOf a)))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm)
-      |- (inferIntro left g hs consI (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))
-         =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs x a) (v. (andThen Tm Tm (check left g hs y (listOf a)) (w. (done Tm (listOf a)))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (u : Tm)
-      |- (inferElim left g hs fstR (nil Tm) u)
-         =COMP= (andThen Tm Tm (infer left g hs u) (c. (onBind (Answer Tm) sigmaB (exposed left limit g c) (a. b. (done Tm a)) (wrong Tm "fst of what is no pair")))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (u : Tm)
-      |- (inferElim left g hs sndR (nil Tm) u)
-         =COMP= (andThen Tm Tm (infer left g hs u) (c. (onBind (Answer Tm) sigmaB (exposed left limit g c) (a. b. (done Tm (put (elim fstR (nil Tm) u) b))) (wrong Tm "snd of what is no pair")))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (x : Tm) (y : Tm) (q : Tm) (u : Tm)
-      |- (inferElim left g hs transportR (cons Tm a (cons Tm p (cons Tm x (cons Tm y (cons Tm q (nil Tm)))))) u)
-         =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs p (pi a proposition)) (z1. (andThen Tm Tm (check left g hs x a) (z2. (andThen Tm Tm (check left g hs y a) (z3. (andThen Tm Tm (check left g hs u (former idF (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))) (z4. (andThen Tm Tm (check left g hs q (app p x)) (z5. (done Tm (app p y)))))))))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (p : Tm) (b : Tm) (s : Tm) (u : Tm)
-      |- (inferElim left g hs natRecR (cons Tm p (cons Tm b (cons Tm s (nil Tm)))) u)
-         =COMP= (motive left g hs p nat u (andThen Tm Tm (check left g hs b (app p (lit 0))) (v. (check left g hs s (pi nat (pi (over 1 p (bound 0)) (over 2 p (intro succI (cons Tm (bound 1) (nil Tm)))))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (u : Tm)
-      |- (inferElim left g hs sumRecR (cons Tm a (cons Tm b (cons Tm p (cons Tm f (cons Tm h (nil Tm)))))) u)
-         =COMP= (andThen Sort Tm (sortOf left g hs (sumOf a b)) (r. (motive left g hs p (sumOf a b) u (andThen Tm Tm (check left g hs f (pi a (over 1 p (intro inlI (cons Tm (shift 1 a) (cons Tm (shift 1 b) (cons Tm (bound 0) (nil Tm)))))))) (v. (check left g hs h (pi b (over 1 p (intro inrI (cons Tm (shift 1 a) (cons Tm (shift 1 b) (cons Tm (bound 0) (nil Tm))))))))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (u : Tm)
-      |- (inferElim left g hs treeRecR (cons Tm a (cons Tm p (cons Tm f (cons Tm h (nil Tm))))) u)
-         =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (motive left g hs p (treeOf a) u (andThen Tm Tm (check left g hs f (pi a (over 1 p (intro leafI (cons Tm (shift 1 a) (cons Tm (bound 0) (nil Tm))))))) (v. (check left g hs h (pi (treeOf a) (pi (shift 1 (treeOf a)) (pi (over 2 p (bound 1)) (pi (over 3 p (bound 1)) (over 4 p (intro branchI (cons Tm (shift 4 a) (cons Tm (bound 3) (cons Tm (bound 2) (nil Tm)))))))))))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (u : Tm)
-      |- (inferElim left g hs wRecR (cons Tm a (cons Tm b (cons Tm p (cons Tm f (nil Tm))))) u)
-         =COMP= (andThen Sort Tm (sortOf left g hs (wOf a b)) (r. (motive left g hs p (wOf a b) u (check left g hs f (pi a (pi (pi (app (shift 1 b) (bound 0)) (shift 2 (wOf a b))) (pi (pi (app (shift 2 b) (bound 1)) (over 3 p (app (bound 1) (bound 0)))) (over 3 p (intro supI (cons Tm (shift 3 a) (cons Tm (shift 3 b) (cons Tm (bound 2) (cons Tm (bound 1) (nil Tm)))))))))))))) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (u : Tm)
-      |- (inferElim left g hs listRecR (cons Tm a (cons Tm p (cons Tm b (cons Tm s (nil Tm))))) u)
-         =COMP= (andThen Sort Tm (sortOf left g hs a) (r. (motive left g hs p (listOf a) u (andThen Tm Tm (check left g hs b (app p (intro nilI (cons Tm a (nil Tm))))) (v. (check left g hs s (pi a (pi (shift 1 (listOf a)) (pi (over 2 p (bound 0)) (over 3 p (intro consI (cons Tm (shift 3 a) (cons Tm (bound 2) (cons Tm (bound 1) (nil Tm))))))))))))))) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs pairI ts)
+         =COMP= (given2 (Answer Tm) ts (x. y. (andThen Tm Tm (infer left g hs x) (a. (andThen Tm Tm (infer left g hs y) (b. (done Tm (bind sigmaB a (shift 1 b)))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs reflI ts)
+         =COMP= (given1 (Answer Tm) ts (x. (andThen Tm Tm (infer left g hs x) (a. (done Tm (former idF (cons Tm a (cons Tm x (cons Tm x (nil Tm))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs succI ts)
+         =COMP= (given1 (Answer Tm) ts (x. (andThen Tm Tm (check left g hs x nat) (v. (done Tm nat)))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs inlI ts)
+         =COMP= (given3 (Answer Tm) ts (a. b. x. (andThen Sort Tm (sortOf left g hs (sumOf a b)) (r. (andThen Tm Tm (check left g hs x a) (v. (done Tm (sumOf a b))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs inrI ts)
+         =COMP= (given3 (Answer Tm) ts (a. b. x. (andThen Sort Tm (sortOf left g hs (sumOf a b)) (r. (andThen Tm Tm (check left g hs x b) (v. (done Tm (sumOf a b))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs leafI ts)
+         =COMP= (given2 (Answer Tm) ts (a. x. (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs x a) (v. (done Tm (treeOf a))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs branchI ts)
+         =COMP= (given3 (Answer Tm) ts (a. x. y. (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs x (treeOf a)) (v. (andThen Tm Tm (check left g hs y (treeOf a)) (w. (done Tm (treeOf a))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs supI ts)
+         =COMP= (given4 (Answer Tm) ts (a. b. x. s. (andThen Sort Tm (sortOf left g hs (wOf a b)) (r. (andThen Tm Tm (check left g hs x a) (v. (andThen Tm Tm (check left g hs s (pi (app b x) (shift 1 (wOf a b)))) (w. (done Tm (wOf a b))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs nilI ts)
+         =COMP= (given1 (Answer Tm) ts (a. (andThen Sort Tm (sortOf left g hs a) (r. (done Tm (listOf a))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (inferIntro left g hs consI ts)
+         =COMP= (given3 (Answer Tm) ts (a. x. y. (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs x a) (v. (andThen Tm Tm (check left g hs y (listOf a)) (w. (done Tm (listOf a))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs fstR ts u)
+         =COMP= (given0 (Answer Tm) ts (andThen Tm Tm (infer left g hs u) (c. (onBind (Answer Tm) sigmaB (exposed left limit g c) (a. b. (done Tm a)) (wrong Tm "fst of what is no pair")))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs sndR ts u)
+         =COMP= (given0 (Answer Tm) ts (andThen Tm Tm (infer left g hs u) (c. (onBind (Answer Tm) sigmaB (exposed left limit g c) (a. b. (done Tm (put (elim fstR (nil Tm) u) b))) (wrong Tm "snd of what is no pair")))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs transportR ts u)
+         =COMP= (given5 (Answer Tm) ts (a. p. x. y. q. (andThen Sort Tm (sortOf left g hs a) (r. (andThen Tm Tm (check left g hs p (pi a proposition)) (z1. (andThen Tm Tm (check left g hs x a) (z2. (andThen Tm Tm (check left g hs y a) (z3. (andThen Tm Tm (check left g hs u (former idF (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))) (z4. (andThen Tm Tm (check left g hs q (app p x)) (z5. (done Tm (app p y))))))))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs natRecR ts u)
+         =COMP= (given3 (Answer Tm) ts (p. b. s. (motive left g hs p nat u (andThen Tm Tm (check left g hs b (app p (lit 0))) (v. (check left g hs s (pi nat (pi (over 1 p (bound 0)) (over 2 p (intro succI (cons Tm (bound 1) (nil Tm))))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs sumRecR ts u)
+         =COMP= (given5 (Answer Tm) ts (a. b. p. f. h. (andThen Sort Tm (sortOf left g hs (sumOf a b)) (r. (motive left g hs p (sumOf a b) u (andThen Tm Tm (check left g hs f (pi a (over 1 p (intro inlI (cons Tm (shift 1 a) (cons Tm (shift 1 b) (cons Tm (bound 0) (nil Tm)))))))) (v. (check left g hs h (pi b (over 1 p (intro inrI (cons Tm (shift 1 a) (cons Tm (shift 1 b) (cons Tm (bound 0) (nil Tm)))))))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs treeRecR ts u)
+         =COMP= (given4 (Answer Tm) ts (a. p. f. h. (andThen Sort Tm (sortOf left g hs a) (r. (motive left g hs p (treeOf a) u (andThen Tm Tm (check left g hs f (pi a (over 1 p (intro leafI (cons Tm (shift 1 a) (cons Tm (bound 0) (nil Tm))))))) (v. (check left g hs h (pi (treeOf a) (pi (shift 1 (treeOf a)) (pi (over 2 p (bound 1)) (pi (over 3 p (bound 1)) (over 4 p (intro branchI (cons Tm (shift 4 a) (cons Tm (bound 3) (cons Tm (bound 2) (nil Tm))))))))))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs wRecR ts u)
+         =COMP= (given4 (Answer Tm) ts (a. b. p. f. (andThen Sort Tm (sortOf left g hs (wOf a b)) (r. (motive left g hs p (wOf a b) u (check left g hs f (pi a (pi (pi (app (shift 1 b) (bound 0)) (shift 2 (wOf a b))) (pi (pi (app (shift 2 b) (bound 1)) (over 3 p (app (bound 1) (bound 0)))) (over 3 p (intro supI (cons Tm (shift 3 a) (cons Tm (shift 3 b) (cons Tm (bound 2) (cons Tm (bound 1) (nil Tm))))))))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm)
+      |- (inferElim left g hs listRecR ts u)
+         =COMP= (given4 (Answer Tm) ts (a. p. b. s. (andThen Sort Tm (sortOf left g hs a) (r. (motive left g hs p (listOf a) u (andThen Tm Tm (check left g hs b (app p (intro nilI (cons Tm a (nil Tm))))) (v. (check left g hs s (pi a (pi (shift 1 (listOf a)) (pi (over 2 p (bound 0)) (over 3 p (intro consI (cons Tm (shift 3 a) (cons Tm (bound 2) (cons Tm (bound 1) (nil Tm)))))))))))))))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (p : Tm) (a : Tm) (u : Tm) (s : (Answer Tm))
       |- (motive left g hs p a u s)
          =COMP= (andThen Tm Tm (check left g hs u a) (v. (andThen Sort Tm (family left g hs p a) (r. (andThen Tm Tm s (w. (done Tm (app p u)))))))) : (Answer Tm) ;
@@ -1010,12 +1039,12 @@ Const infer (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (infer
       |- (checkForm left g hs (former k ts) a) =COMP= (checkInferred left g hs (former k ts) a) : (Answer Tm) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Recursor) (ts : (List Tm)) (x : Tm) (a : Tm)
       |- (checkForm left g hs (elim k ts x) a) =COMP= (checkInferred left g hs (elim k ts x) a) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x : Tm) (y : Tm) (a : Tm)
-      |- (checkIntro left g hs pairI (cons Tm x (cons Tm y (nil Tm))) a)
-         =COMP= (onBind (Answer Tm) sigmaB a (b. d. (andThen Tm Tm (check left g hs x b) (v. (check left g hs y (put x d))))) (checkInferred left g hs (intro pairI (cons Tm x (cons Tm y (nil Tm)))) a)) : (Answer Tm) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (z : Tm) (a : Tm)
-      |- (checkIntro left g hs reflI (cons Tm z (nil Tm)) a)
-         =COMP= (onId (Answer Tm) a (b. x. y. (andThen Tm Tm (check left g hs z b) (v. (demand Tm (andb (equal left g x z) (equal left g y z)) "refl of two terms that are not equal" (done Tm v))))) (checkInferred left g hs (intro reflI (cons Tm z (nil Tm))) a)) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (a : Tm)
+      |- (checkIntro left g hs pairI ts a)
+         =COMP= (given2 (Answer Tm) ts (x. y. (onBind (Answer Tm) sigmaB a (b. d. (andThen Tm Tm (check left g hs x b) (v. (check left g hs y (put x d))))) (checkInferred left g hs (intro pairI (cons Tm x (cons Tm y (nil Tm)))) a))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (a : Tm)
+      |- (checkIntro left g hs reflI ts a)
+         =COMP= (given1 (Answer Tm) ts (z. (onId (Answer Tm) a (b. x. y. (andThen Tm Tm (check left g hs z b) (v. (demand Tm (andb (equal left g x z) (equal left g y z)) "refl of two terms that are not equal" (done Tm v))))) (checkInferred left g hs (intro reflI (cons Tm z (nil Tm))) a))) (wrong Tm "a term with another number of parts")) : (Answer Tm) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (a : Tm)
       |- (checkIntro left g hs succI ts a) =COMP= (checkInferred left g hs (intro succI ts) a) : (Answer Tm) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (a : Tm)
@@ -1077,20 +1106,30 @@ Const infer (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (infer
       |- (levelOfBinder left g hs a b (wrong Nat m)) =COMP= (bothLevels (smallLevel left g hs a) (smallLevel left g (cons Tm a hs) b)) : (Answer Nat) ;
     (s : (Answer Nat)) (r : (Answer Nat))
       |- (bothLevels s r) =COMP= (andThen Nat Nat s (m. (andThen Nat Nat r (n. (done Nat (maximum m n)))))) : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (levelOfFormer left g hs natF (nil Tm)) =COMP= (done Nat 0) : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (levelOfFormer left g hs setF (nil Tm)) =COMP= (wrong Nat "the type of all sets is not small") : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm))
-      |- (levelOfFormer left g hs classF (nil Tm)) =COMP= (wrong Nat "the type of all classes is not small") : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm)
-      |- (levelOfFormer left g hs idF (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))
-         =COMP= (levelByType left g hs (former idF (cons Tm a (cons Tm x (cons Tm y (nil Tm)))))) : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (levelOfFormer left g hs sumF (cons Tm a (cons Tm b (nil Tm)))) =COMP= (bothLevels (smallLevel left g hs a) (smallLevel left g hs b)) : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (levelOfFormer left g hs treeF (cons Tm a (nil Tm))) =COMP= (smallLevel left g hs a) : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (levelOfFormer left g hs listF (cons Tm a (nil Tm))) =COMP= (smallLevel left g hs a) : (Answer Nat) ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (levelOfFormer left g hs wF (cons Tm a (cons Tm b (nil Tm))))
-         =COMP= (bothLevels (smallLevel left g hs a) (levelOfFamily left g hs (whnf left b))) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs natF ts)
+         =COMP= (given0 (Answer Nat) ts (done Nat 0) (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs setF ts)
+         =COMP= (given0 (Answer Nat) ts (wrong Nat "the type of all sets is not small") (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs classF ts)
+         =COMP= (given0 (Answer Nat) ts (wrong Nat "the type of all classes is not small") (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs idF ts)
+         =COMP= (given3 (Answer Nat) ts (a. x. y. (levelByType left g hs (former idF (cons Tm a (cons Tm x (cons Tm y (nil Tm))))))) (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs sumF ts)
+         =COMP= (given2 (Answer Nat) ts (a. b. (bothLevels (smallLevel left g hs a) (smallLevel left g hs b))) (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs treeF ts)
+         =COMP= (given1 (Answer Nat) ts (a. (smallLevel left g hs a)) (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs listF ts)
+         =COMP= (given1 (Answer Nat) ts (a. (smallLevel left g hs a)) (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (levelOfFormer left g hs wF ts)
+         =COMP= (given2 (Answer Nat) ts (a. b. (bothLevels (smallLevel left g hs a) (levelOfFamily left g hs (whnf left b)))) (wrong Nat "a term with another number of parts")) : (Answer Nat) ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (b : Tm)
       |- (levelOfFamily left g hs b)
          =COMP= (onBind (Answer Nat) lamB b (a. t. (bothLevels (smallLevel left g hs a) (smallLevel left g (cons Tm a hs) t))) (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (a. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types"))))) : (Answer Nat) ;
