@@ -1,4 +1,5 @@
-(* program/mktds/mktds_code_recursion_beginnings.ML: one program says of a code of a tree if the tree is a formula "for some y, a", or "for all y, a", and proves in PA
+(* program/mktds/mktds_code_recursion_beginnings.ML: one program says of a code of a tree if the tree is a formula "for some y, a", or "for all y, a",
+    and proves in PA
    that its quotation is not the number of such a formula if it is none. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_code_recursion.ML.dev.md. *)
 use "mktds/mktds_code_recursion_values.ML";
@@ -6,7 +7,8 @@ use "mktds/mktds_evaluation_levels.ML";
 structure MKTDSCodeBeginnings =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms
+        MKTDSNumeralPrograms
          MKTDSClosedInstances MKTDSBoundedQuantifiers MKTDSLayerPrograms MKTDSStepPrograms MKTDSTableContexts MKTDSCodeValues
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeEncodings
@@ -71,7 +73,8 @@ struct
           val goal = conj (is_tree va) (is_tree vb)
           fun claim x = all_sets [a, b] (imp (eq x (pair va vb)) goal)
           fun with_ x use = let val e = assume (eq x (pair va vb)) in allSetIs [a, b] (impI (concl e) (use e)) end
-          fun leaf l = let val x = case concl l of Node (_, _, [x]) => x | _ => wrong "leaf" in with_ x (fn e => raa goal (MKTDSTreePrograms.leaf_is_no_pair [sa, sb] l e)) end
+          fun leaf l = let val x = case concl l of Node (_, _, [x]) => x | _ => wrong "leaf" in with_ x (fn e => raa goal (MKTDSTreePrograms.leaf_is_no_pair
+              [sa, sb] l e)) end
           val hx = assume (is_tree vx)
       in allInI x trees (MKTDSTreePrograms.by_tree_cases claim hx leaf (fn (hs, ht) => with_ (pair (element hs) (element ht)) (fn e =>
            let val (e1, e2) = pair_parts (sa :: sb :: List.map member_set [hs, ht]) e in andI2 (move is_tree e1 hs) (move is_tree e2 ht) end))) end
@@ -92,7 +95,8 @@ struct
     val [hc, hy, hd_] = List.map (assume o is_tree o Var o V) ["c", "y", "d"]
     fun at_quotation begins hc sign fact =          (* |- PA proves sign (begins at the quotation of c), from fact: |- sign (the number of c begins so) *)
       let val c = sign (Ev.code_begins begins r) val short = valOf (Option.map #3 (List.find (fn (s, _, _) => s = begins) Ev.beginnings))
-          val (_, th) = Y.by_points c (fn goal => X.renamed_to goal (move (fn w => (if sign vx = vx then fn p => p else neg) (MKTDSEvaluationSteps.begins short w))
+          val (_, th) = Y.by_points c (fn goal => X.renamed_to goal (move (fn w => (if sign vx = vx then fn p => p
+              else neg) (MKTDSEvaluationSteps.begins short w))
                 (sym (OP.point_of_quotation (r, hc))) fact))
       in OP.at_quotations (OP.for_closed [hr] (impI (concl (assume (OP.own (r, element hc)))) th)) [hc] end
     fun other_form begins form kept =     (* all c in trees. if c has not the form, PA refutes that its quotation begins so *)
@@ -105,7 +109,8 @@ struct
         val p = MKTDSEvaluationSteps.begins short (Tr.tree_point c)
         val ys = body_variables p
         fun some_points [] q th = th
-          | some_points (h :: hs) q th = (case q of Node ("ExIn", [x], [_, q]) => let val q' = put [] (element h) x q in exInI x q h (some_points hs q' th) end | _ => wrong "own_form")
+          | some_points (h :: hs) q th = (case q of Node ("ExIn", [x], [_, q]) => let val q' = put [] (element h) x q in exInI x q h (some_points hs q' th)
+              end | _ => wrong "own_form")
         val th = some_points (List.map Tr.tree_point_in [hy, hd_]) (definiens (unfold ys p)) (Tr.point_of_tree_term [hy, hd_] c)
       in allInI (V "y") trees (allInI (V "d") trees (at_quotation begins tc (fn c => c) (close_def_with ys p th))) end
 
@@ -163,7 +168,9 @@ struct
                           let val h = named_ (proof (result_of rp) no A.pa) (nothing_out h0 t_no' h)
                               val (r2, is) = answer_no hi parts_ (E.given [member_set cq] (has_no_form (proves_intro h))) (rp, h)
                           in done (choose hi flag (constant hi h0, r2) side, is) end)) end))) end))) end
-    val some_is_recognised = without_closed_variables (recognised (("code_exists", "some", "beginsWithSome"), L.some_formula, MKTDSExtensionTruth.exists, MKTDSEvaluationLevels.some_form_is_kept))
-    val all_is_recognised = without_closed_variables (recognised (("code_forall", "all", "beginsWithAll"), L.all_formula, A.forall, MKTDSEvaluationLevels.all_form_is_kept))
+    val some_is_recognised = without_closed_variables (recognised (("code_exists", "some", "beginsWithSome"), L.some_formula, MKTDSExtensionTruth.exists,
+        MKTDSEvaluationLevels.some_form_is_kept))
+    val all_is_recognised = without_closed_variables (recognised (("code_forall", "all", "beginsWithAll"), L.all_formula, A.forall,
+        MKTDSEvaluationLevels.all_form_is_kept))
   end
 end;

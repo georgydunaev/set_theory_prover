@@ -7,7 +7,8 @@ use "mktds/mktds_equation_programs.ML";
 structure MKTDSCodeValues =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms
+        MKTDSNumeralPrograms
          MKTDSComparisonPrograms MKTDSTableContexts MKTDSClosedInstances
     structure A = MKTDSArithmetic
     structure C = MKTDSTreeEncodings
@@ -29,7 +30,8 @@ struct
     val closed_tree_ = allInE MKTDSJudgements.terms_are_trees o E.term_of                    (* |- t in trees, from |- t in closed_terms *)
   in
     (* ---- rules ----
-       from a theorem of PA "for all ys: if p1, ..., then q": |- some k in programs. for all closed terms and numerals hs and u1, ..., un in trees, if ui proves pi,
+       from a theorem of PA "for all ys: if p1, ..., then q": |- some k in programs. for all closed terms and numerals hs and u1, ..., un
+           in trees, if ui proves pi,
        k gives for (hs, u1, ..., un) a proof of q. ts: the terms for ys *)
     val closed_terms_are_trees =
       close_def_with [x] (sub closed_terms trees) (allInI x closed_terms (closed_tree_ (assume (mem vx closed_terms))))
@@ -72,7 +74,8 @@ struct
     val [xw, xt, xu, xy, xx] = List.map A.variable (first_names 5)
     val pair_values = NS.by_values 5 (oimp (equal xw xu) (oimp (equal xt xy) (oimp (FP.value_is [xu, xy] NS.pair_term xx) (equal (pa_pair xw xt) xx))))
           (fn (hs, [e1, e2, e3]) => (fn q => MKTDSExtensionArithmetic.renamed_to q
-               (trans (cong (fn z => MKTDSExtensionTruth.point_pair z (element (List.nth (hs, 1)))) e1) (trans (cong (MKTDSExtensionTruth.point_pair (right_side e1)) e2) e3)))
+               (trans (cong (fn z => MKTDSExtensionTruth.point_pair z (element (List.nth (hs, 1)))) e1) (trans (cong (MKTDSExtensionTruth.point_pair
+                   (right_side e1)) e2) e3)))
             | _ => wrong "pair_values")
     val [hs_, ht_] = List.map (fn x => assume (mem (Var (V x)) closed_terms)) ["s", "t"]
     val [k1, k2, k3] = List.map (fn x => assume (mem (Var (V x)) numerals)) ["k1", "k2", "k3"]
@@ -87,7 +90,8 @@ struct
               val hc = M.tree [closed_tree_ (quotation_closed ht), tree_of hn] c
           in with_sentence opened (hc, h) (fn (s, _) => derive_in (place_of h0 (input h0) [] [] opened) s (fn j =>
                let val (hu, holds) = (#result (#proof j), #holds j)
-               in use (M.tree [closed_tree_ (quotation_closed ht), tree_of hn, hu] (pair (quotation (element ht)) (pair (element hn) (element hu))), value_intro ht (hn, hu, holds)) end)) end))
+               in use (M.tree [closed_tree_ (quotation_closed ht), tree_of hn, hu] (pair (quotation (element ht)) (pair (element hn) (element hu))),
+                   value_intro ht (hn, hu, holds)) end)) end))
         val [r1, q1, r2, q2] = List.map V ["@r1", "@q1", "@r2", "@q2"]
         val [hr1, hq1, hr2, hq2] = List.map (assume o is_tree o Var) [r1, q1, r2, q2]
         val hx = two (hr1, hr2)
@@ -99,7 +103,8 @@ struct
              C.along_trees is_value_of c0 c1
                (let
                   val (s1, s2) = case leaves hx [hr1, hr2] (input hx) of [s1, s2] => (s1, s2) | _ => wrong "leaves"
-                  val th = with_value_of hx hq1 s1 p1 (fn {q = qa, n = na, u = ua, holds = a} => with_value_of hx hq2 s2 p2 (fn {q = qb, n = nb, u = ub, holds = b} =>
+                  val th = with_value_of hx hq1 s1 p1 (fn {q = qa, n = na, u = ua, holds = a} => with_value_of hx hq2 s2 p2 (fn {q = qb, n = nb, u = ub,
+                      holds = b} =>
                     SP.with_function_proof hx pair_program NS.pair_term [na, nb] (fn (nc, (ru, c)) =>
                     use_rule_for hx rule_ [qa, qb, na, nb, nc, ua, ub, (ru, #result ru)] [a, b, c] (fn (rp, h) =>
                       let
@@ -134,7 +139,8 @@ struct
       in [rule_for Q.equal_values two_ cs (given_ @ [at_most_form (n1, n2) A.pa_zero]) (equal s0 t0),
           rule_ Q.less_values (at_most_form (n1, n2) (A.succ n3)), rule_ Q.more_values (more_form (n1, n2) n3)] end
     val names_are_compared =
-      members (quotation_values, fn values_ => members (given_context context0 comparison_program, fn compare_ => members (equal_rule, fn r1 => members (less_rule, fn r2 => members (more_rule, fn r3 =>
+      members (quotation_values, fn values_ => members (given_context context0 comparison_program, fn compare_ => members (equal_rule, fn r1 =>
+          members (less_rule, fn r2 => members (more_rule, fn r3 =>
         let
           val hs as [hx, hy, ha, hb] = List.map (assume o is_tree) [vx, vy, va, vb]
           val [dx, dy] = [assume (C.decodes vx va), assume (C.decodes vy vb)]
@@ -151,12 +157,14 @@ struct
         in exists_program hs [concl dx, concl dy] (pair vx vy) (fn w => T.answer w (#1 parts_) (#2 parts_) no) (fn (hi, rs) => fn done =>
              case rs of
                [rx, ry] =>
-                 with_quotation hi values_ rx (ha, dx) (fn {q = q1, n = m1, u = u1, holds = h1} => with_quotation hi values_ ry (hb, dy) (fn {q = q2, n = m2, u = u2, holds = h2} =>
+                 with_quotation hi values_ rx (ha, dx) (fn {q = q1, n = m1, u = u1, holds = h1} => with_quotation hi values_ ry (hb, dy) (fn {q = q2,
+                     n = m2, u = u2, holds = h2} =>
                  run_program hi compare_ (both hi (both hi (constant hi h0) (#1 m2)) (#1 m1)) [h0, #2 m2, #2 m1] [] (fn (r, h) =>
                    let
                      val known = [q1, q2, m1, m2]
                      val equal_ : comparison_outcome = {other = fn _ => fn _ => constant hi h0, real = fn _ => fn (ru, h3) => fn use =>
-                           use_rule_for hi r1 (known @ [u1, u2, (ru, #result ru)]) [h1, h2, h3] (fn (_, k) => use (answer_yes hi parts_ (same_ (shown_by t_yes k))))}
+                           use_rule_for hi r1 (known @ [u1, u2, (ru, #result ru)]) [h1, h2, h3] (fn (_, k) => use (answer_yes hi parts_ (same_
+                               (shown_by t_yes k))))}
                      fun different (r as (hk, _)) : comparison_outcome =
                        {other = fn rd => fn ru => no_answer hi (guessed hi (tuple_run hi (List.map #1 (known @ [(rd, #2 m1), u1, u2]) @ [ru])) hk),
                         real = fn d => fn (ru, h3) => fn use => use_rule_for hi r (known @ [d, u1, u2, (ru, #result ru)]) [h1, h2, h3] (fn (rp, k) =>

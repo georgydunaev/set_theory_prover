@@ -23,7 +23,8 @@ struct
     val codes_over_have_parts =    (* all n. all c in codes_over(n): if c is a variable, an application or a binder, its parts are of the same kind *)
       let
         fun over u = mem u (Fr.codes_over vn)
-        val forms = [([y'], variable vy', mem vy' vn), ([a', b'], code_app va' vb', conj (over va') (over vb')), ([y', a'], code_bind vy' va', conj (mem vy' vn) (over va'))]
+        val forms = [([y'], variable vy', mem vy' vn), ([a', b'], code_app va' vb', conj (over va') (over vb')), ([y', a'], code_bind vy' va',
+            conj (mem vy' vn) (over va'))]
         fun claim c = conjs (List.map (fn (xs, u, q) => all_sets xs (imp (eq c u) q)) forms)
         (* facts: about the parts of c, in the same order as the conclusion of its own form *)
         fun case_ i c facts =
@@ -31,12 +32,14 @@ struct
               fun part (k, (xs, u, q)) =
                 let val e = assume (eq c u) val own = List.map (assume o set o Var) xs
                     val th = let val es = L.equal_parts (own @ sets) e
-                             in if i = k then andIs (ListPair.map (fn (e, h) => move (fn w => case concl h of Node (_, _, [_, t]) => mem w t | _ => wrong "case_") e h) (es, facts))
+                             in if i = k then andIs (ListPair.map (fn (e, h) => move (fn w => case concl h of Node (_, _, [_, t]) => mem w t | _ =>
+                                 wrong "case_") e h) (es, facts))
                                 else wrong "case_" end handle L.Different no => raa q no
                 in allSetIs xs (impI (concl e) th) end
           in andIs (List.map part (numbered forms)) end
         val th = Fr.induction_over vn claim
-          [fn [(h, _)] => case_ 1 (variable (element h)) [h] | _ => wrong "variable", fn [(h, _)] => case_ 0 (code_const (element h)) [h] | _ => wrong "constant",
+          [fn [(h, _)] => case_ 1 (variable (element h)) [h] | _ => wrong "variable", fn [(h, _)] => case_ 0 (code_const (element h)) [h] | _ =>
+              wrong "constant",
            fn [(h1, _), (h2, _)] => case_ 2 (code_app (element h1) (element h2)) [h1, h2] | _ => wrong "application",
            fn [(h1, _), (h2, _)] => case_ 3 (code_bind (element h1) (element h2)) [h1, h2] | _ => wrong "binder"]
       in allI n th end
@@ -68,9 +71,11 @@ struct
             (case List.find (fn (_, g) => g = f) (numbered symbols) of
               SOME (i, _) =>
                 let val facts = List.map (fn (k, v) => if f = "code_var" orelse (f = "code_forall" andalso k = 1)
-                                            then (case List.find (fn h => concl h = mem v T.object_names) hs of SOME h => h | NONE => wrong "a name") else expression hs v) (numbered us)
+                                            then (case List.find (fn h => concl h = mem v T.object_names) hs of SOME h => h | NONE => wrong "a name")
+                                                else expression hs v) (numbered us)
                 in A.in_least (u, expressions) (is_set (List.map member_set facts) u) (fn (cs, lift) =>
-                     List.foldl (fn (h, c) => allInE c (case concl h of Node (_, _, [_, t]) => if t = expressions then lift h else h | _ => h)) (List.nth (cs, i - 1)) facts) end
+                     List.foldl (fn (h, c) => allInE c (case concl h of Node (_, _, [_, t]) => if t = expressions then lift h else h | _ =>
+                         h)) (List.nth (cs, i - 1)) facts) end
             | NONE => let val e = unfold (body_variables u) u in move (fn w => mem w expressions) (sym e) (expression hs (definiens e)) end)
         | _ => wrong "expression")
     fun claim u = imp (mem u T.object_codes) (mem u expressions)
@@ -95,7 +100,8 @@ struct
        fn [(ha, _), (hb, _)] => by_parts (A.equal (element ha) (element hb)) [ha, hb, term_claim ha, term_claim hb] | _ => wrong "equation",
        fn [(ha, SOME p), (hb, SOME q)] => by_parts (oimp (element ha) (element hb)) [ha, hb, p, q] | _ => wrong "implication",
        fn [(hy, _), (hz, _), (ht, _), (hc, SOME p)] =>
-            by_parts (sy MKTDSArithmeticFormulas.bounded_all (List.map element [hy, hz, ht, hc])) [hy, hz, ht, hc, p, term_claim (hd (parts 4 (A.out_of ht)))] | _ => wrong "bounded"]
+            by_parts (sy MKTDSArithmeticFormulas.bounded_all (List.map element [hy, hz, ht, hc])) [hy, hz, ht, hc, p, term_claim (hd (parts 4
+                (A.out_of ht)))] | _ => wrong "bounded"]
     val formulas_are_expressions =
       let
         val c' = V "c'" val vc' = Var c'
