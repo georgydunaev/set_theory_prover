@@ -40,13 +40,23 @@ End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) ;
 open normed_signs K ;
+# W <= N on D
+# Example: N x = 2 x and W x = x on R with D the numbers >= 0. Counterexample: N x = x and W x = 2 x there.
+abbrevFm LiesBelowSize (W N : Fun K E E) := (Forall (x : Vec E) (h : D x) -> D (N x -_E W x)) ;
+# -N <= W on D
+# Example: N x = 2 x and W x = -x on R with D the numbers >= 0. Counterexample: N x = x and W x = -2 x there.
+abbrevFm LiesAboveSize (W N : Fun K E E) := (Forall (x : Vec E) (h : D x) -> D (N x +_E W x)) ;
+# N maps D to D
+# Example: N x = 2 x on R with D the numbers >= 0. Counterexample: N x = -x there.
+abbrevFm KeepsRows (N : Fun K E E) := (Forall (x : Vec E) (h : D x) -> D (N x)) ;
+# <N x, y> = <x, N y>
+# Example: N x = 2 x on R. Counterexample: the rotation of R^2 by a right angle.
+abbrevFm MovesAcross (N : Fun K E E) := (Forall (x y : Vec E) -> g (N x) y = g x (N y)) ;
 # N keeps the cone D, is symmetric, and -N <= W <= N on D
 # Example: N x = 2 x and W x = -x on R with D the numbers >= 0. Counterexample: N x = x and W x = 2 x there.
-abbrevFm IsSizeOf (W N : Fun K E E) := (Both (Forall (x : Vec E) (h : D x) -> D (N x -_E W x)) (Both (Forall (x : Vec E) (h : D x) -> D (N x +_E W x)) (Both (Forall (x : Vec E) (h : D x) -> D (N x)) (Forall (x y : Vec E) -> g (N x) y = g x (N y))))) ;
-Schema size_of_intro (W N : Fun K E E) (up : (Forall (x : Vec E) (h : D x) -> D (N x -_E W x))) (lo : (Forall (x : Vec E) (h : D x) -> D (N x +_E W x))) (kN : (Forall (x : Vec E) (h : D x) -> D (N x))) (yN : (Forall (x y : Vec E) -> g (N x) y = g x (N y))) : IsSizeOf K E (x. y. g x y) D W N :=
-  (both (Forall (x : Vec E) (h : D x) -> D (N x -_E W x)) (Both (Forall (x : Vec E) (h : D x) -> D (N x +_E W x)) (Both (Forall (x : Vec E) (h : D x) -> D (N x)) (Forall (x y : Vec E) -> g (N x) y = g x (N y)))) up
-    (both (Forall (x : Vec E) (h : D x) -> D (N x +_E W x)) (Both (Forall (x : Vec E) (h : D x) -> D (N x)) (Forall (x y : Vec E) -> g (N x) y = g x (N y))) lo
-      (both (Forall (x : Vec E) (h : D x) -> D (N x)) (Forall (x y : Vec E) -> g (N x) y = g x (N y)) kN yN))) ;
+abbrevFm IsSizeOf (W N : Fun K E E) := (Both (LiesBelowSize K E (x. y. g x y) D W N) (Both (LiesAboveSize K E (x. y. g x y) D W N) (Both (KeepsRows K E (x. y. g x y) D N) (MovesAcross K E (x. y. g x y) D N)))) ;
+Schema size_of_intro (W N : Fun K E E) (up : LiesBelowSize K E (x. y. g x y) D W N) (lo : LiesAboveSize K E (x. y. g x y) D W N) (kN : KeepsRows K E (x. y. g x y) D N) (yN : MovesAcross K E (x. y. g x y) D N) : IsSizeOf K E (x. y. g x y) D W N :=
+  (both (LiesBelowSize K E (x. y. g x y) D W N) (Both (LiesAboveSize K E (x. y. g x y) D W N) (Both (KeepsRows K E (x. y. g x y) D N) (MovesAcross K E (x. y. g x y) D N))) up (both (LiesAboveSize K E (x. y. g x y) D W N) (Both (KeepsRows K E (x. y. g x y) D N) (MovesAcross K E (x. y. g x y) D N)) lo (both (KeepsRows K E (x. y. g x y) D N) (MovesAcross K E (x. y. g x y) D N) kN yN))) ;
 # S(t) is symmetric for t >= 0
 # Example: S(t) = e^(-t) on R. Counterexample: the rotations of R^2 by the angle t.
 abbrevFm IsSymmetricFamily (S : TimeFamily K E) := (Forall (h : Scalar) (h0 : 0 <= h) (x y : Vec E) -> g ((S h) x) y = g x ((S h) y)) ;
