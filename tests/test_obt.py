@@ -166,20 +166,20 @@ class TestChecker(unittest.TestCase):
         self.assertEqual({b["kind"] for b in blocks}, {"rule", "theorem"})
 
     def test_the_standard_library(self):
-        """Each file of the library is accepted, and none has an axiom or, but for what uses `app`, a function that may not end."""
+        """Each file of the library is accepted, and none has an axiom or, but for what uses `app` or `apply`, a function that may not end."""
         for name in sorted(os.listdir(STD)):
             with self.subTest(name):
                 rc, blocks = check(theory_files.Files().whole(os.path.join(STD, name)))
                 self.assertEqual((rc, [b for b in blocks if b["problem"] or b["part"] == "Axiom"]), (0, []))
                 ends = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "termination", os.path.join(STD, name), "--json"],
                                       text=True, capture_output=True, timeout=time_limit.SECONDS)
-                # [WHY] applying a function that is kept in data is what the termination checker never answers. Only `app`, of Pi, does
-                # that by itself; a function that uses `app` inherits the answer.
+                # [WHY] applying a function that is kept in data is what the termination checker never answers. Only `app`, of Pi, and
+                # `apply`, of Fun, do that by themselves; a function that uses them inherits the answer.
                 functions = json.loads(ends.stdout)["functions"]
                 unknown = {f["function"]: f["reason"] for f in functions if f["answer"] != "terminates"}
-                inherited = {"it uses " + g for g in (*unknown, "app")}
+                inherited = {"it uses " + g for g in (*unknown, "app", "apply")}
                 self.assertEqual([f["function"] for f in functions if f["missing_case"]], [])
-                self.assertEqual({f for f, reason in unknown.items() if reason not in inherited}, {"app"} & unknown.keys())
+                self.assertEqual({f for f, reason in unknown.items() if reason not in inherited}, {"app", "apply"} & unknown.keys())
 
     def test_cases(self):
         _, basic = check(BASIC)

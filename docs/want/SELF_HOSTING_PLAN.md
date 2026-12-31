@@ -42,7 +42,13 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    - Stage 3, the readers and printers of statements. Done for NBGT: `nbgt/nbgt_reader.ML` and `nbgt/nbgt_print.ML` are translated without a change.
      The translation prints what the original prints, character by character: for all theorems of `nbgt/theorems.nbgt` with their proof steps, and for
      280 texts with one word changed, most of them refused with the same message. Not translated: the signs of the pages, and reading a file by its
-     name. The other systems are not begun.
+     name.
+     Done for the terms of MKTD3, the form in which its kernel prints statements and proofs: `mktd3/theories/theory_reader.ML` (changed in two places:
+     it gives back no function that uses its position, and reads the characters from a vector) and `DependentSyntax.termToString`. Its 870 theorems come
+     back character by character, 1.36 MB in 11 seconds; the test takes every ninth and 300 changed texts.
+     Not done, and why: the readers of `.mktd3`, `.base` and `.mktd1` files also run proof searches, which keep references inside data and in lists of
+     functions; the translator refuses this, and searches stay in Standard ML. To translate only the statements, such a reader has to be split in two
+     first. The reader of `.mktds` files is being rewritten (pull request 672), and gets searches too.
    - Not begun: reading extracted programs back, and the program that writes out notation.
    The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
 
