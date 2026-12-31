@@ -462,6 +462,13 @@ functional_analysis/coordinate_products | Products with coordinates in several v
 functional_analysis/line_restrictions | Functions of several variables along lines
 functional_analysis/transform_slopes | Partial derivatives of a transform in one of several variables
 functional_analysis/directional_transform | The Fourier transform in one of several variables
+functional_analysis/directional_inversion | The inversion of the Fourier transform in one of several variables
+functional_analysis/steps_in_turn | Maps composed of one step for each number below n, with their inverse
+functional_analysis/transform_step | The cosine and the sine transform in one variable as one step on pairs of functions
+functional_analysis/transforms_in_turn | The Fourier transform in one variable after the other
+functional_analysis/coordinate_bounds | The coordinates and the unit vectors of K^d
+functional_analysis/fourier_on_space | The Fourier transform on K^n is one to one and onto
+functional_analysis/tempered_on_space | The Fourier transform of tempered distributions on K^n
 functional_analysis/one_seminorm | Growing seminorms: a finite sum is below a multiple of one of them
 functional_analysis/derivative_map | The derivative as a linear map on a space of smooth functions
 functional_analysis/tempered_distributions | Tempered distributions and the adjoint of a linear map
