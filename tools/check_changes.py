@@ -98,7 +98,7 @@ def seen_change(path, now, before):
     """Whether a file that uses the theory file `path` sees a change in it: more than a proof or a comment.
     [WHY] Its signs are compared too, because the file that opens a notation writes them out. A file that cannot be read counts as changed."""
     def seen(files):
-        return files.closure(path), files.seen_by_users(path), files.notations[path]
+        return files.closure(path), files.seen_by_users(path), files.plain_notations(path)
     try:
         return seen(now) != seen(before)
     except theory_files.UseError:

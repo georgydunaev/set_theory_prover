@@ -22,6 +22,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | Check a list of theorems, loading only what they use (development aid, no reports) | `bash tools/check_selected.sh --mktd3 NAME...` (records, definitions `In_X`/`X`) or `--mktd1 NAME...` (library theorems, `Def...` certificates, index entries) |
 | The smallest checks that fit the files changed since a commit, without the gate's memory; GitHub runs them for every pull request (`CHECKS_AND_RUNS.md`, "What runs again") | `python3 tools/changed_checks.py origin/main [--list]` |
 | Wait for the checks of a pull request on GitHub and see how they ended, before the merge (usually one to three minutes) | `python3 tools/wait_for_checks.py NUMBER` |
+| Check a theory file and all that it uses anew, with nothing that earlier checks have saved (`tools/theory_states.py`); normally not needed | `./obelisk compile --fresh FILE.obt` |
 | Which names of a theory file another text declares too, so that no file can use both (`tools/check_texts.py FILE.obt` says it as well) | `python3 tools/theory_names.py FILE.obt ...` |
 | Check before the merge of pedestal or library changes: only the steps that read a changed file (`CHECKS_AND_RUNS.md`, "What runs again") | `bash tools/verify_pedestals.sh --changed` |
 | Every step of the standard gate | `bash tools/verify_pedestals.sh` |

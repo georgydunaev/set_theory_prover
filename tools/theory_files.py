@@ -10,6 +10,7 @@ only what `without_proofs` leaves, so a new proof or comment there forgets no ve
 checker and the texts are read once and passed on as read: a file that changes meanwhile does not get the verdict of
 its old text. The hash is no signature (decision systems/signed-verdicts): it finds changes, not forgeries.
 """
+import contextlib
 import functools
 import hashlib
 import json
@@ -23,6 +24,8 @@ from tools import theory_notation  # noqa: E402
 from tools.polyml import poly_version  # noqa: E402
 
 STORE = os.path.join(REPO, "build", "obt_verdicts")
+WRITTEN = os.path.join(REPO, "build", "obt_written")
+WRITTEN_KEPT = 5000    # files, 50 kB each; texts/ has about 1,000
 CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_files.ML")]
 DRIVER = os.path.join(REPO, "tools", "theory_check.py")
 CONST = re.compile(r"(?<!\S)Const(?!\S)(.*?)(?<!\S)End(?!\S)", re.S)
@@ -100,17 +103,33 @@ def without_proofs(text):
     return "".join(kept)
 
 
-class Files:
-    """Theory files, each read once."""
+def plain(value, numbers):
+    """The Notation blocks of a file as lists that are equal whenever the blocks mean the same.
+    [WHY] theory_notation.py numbers the binders anew in each run and collects names in sets, so neither the numbers nor the order in
+    which a table of binders was filled says anything. The order of the signs does, and stays."""
+    if isinstance(value, dict):
+        rows = value.items()
+        if all(v is None or isinstance(v, int) for v in value.values()):
+            rows = [(k, v if v is None else numbers.setdefault(v, len(numbers))) for k, v in sorted(rows)]
+        return [[k, plain(v, numbers)] for k, v in rows]
+    return [plain(v, numbers) for v in value] if isinstance(value, (list, tuple)) else value
 
-    def __init__(self):
+
+class Files:
+    """Theory files, each read once.
+    stored: whether the texts that an earlier process has written out may be used, and the saved states of the type checker."""
+
+    def __init__(self, stored=True):
+        self.stored = stored
         self.texts = {}       # path -> what the type checker reads: without `use` lines, local notation written out
         self.seen = {}        # path -> what the type checker reads of it when another file uses it
         self.notations = {}   # path -> its Notation blocks
+        self.signs = {}       # path -> a hash of its signs and symbols
         self.symbols = {}     # path -> the names that its blocks declare
         self.direct = {}
         self.closures = {}    # path -> its closure. [WHY] Without it each way through the `use` lines is walked: minutes for texts/.
         self.keys = {}
+        self.digests = {}
         self.checked = {}     # path -> its verdicts, or None if the check did not end: the checks made with this object
         self.seconds = {}     # path -> the time of that check
         self.alone = set()    # files whose check did not end in a process with others
@@ -148,13 +167,37 @@ class Files:
         if text is not None:
             known = {name: value for p in order for name, value in self.notations[p].items()}
             self.symbols[path] = theory_notation.declared_symbols(text)
-            try:
-                self.texts[path], self.notations[path] = theory_notation.written_out(
-                    text, known, path, frozenset().union(*(self.symbols[p] for p in order)))
-            except theory_notation.NotationError as e:
-                raise UseError(str(e)) from e
+            key = self.written_key(path, text, order) if self.stored else None
+            self.texts[path], self.notations[path] = read_written(key), {}
+            if self.texts[path] is None:
+                try:
+                    self.texts[path], self.notations[path] = theory_notation.written_out(
+                        text, known, path, frozenset().union(*(self.symbols[p] for p in order)))
+                except theory_notation.NotationError as e:
+                    del self.texts[path]
+                    raise UseError(str(e)) from e
+                if not self.notations[path]:    # [WHY] The few files with a Notation are written out each time.
+                    write_written(key, self.texts[path])
         self.closures[path] = order + [path]
         return order + [path]
+
+    @functools.cached_property
+    def writer(self):
+        """What decides the written-out text besides the texts."""
+        return "".join([hashlib.sha256(content(module.__file__)).hexdigest() for module in (theory_notation, theory_notation.theory_algebra)] + [sys.version])
+
+    def written_key(self, path, text, order):
+        """A hash of all that `written_out` gets: the text, and the signs and symbols of the used files.
+        [WHY] It gets nothing else of them, so a new proof there changes nothing."""
+        def digest(value):
+            return hashlib.sha256(value.encode()).hexdigest()
+        for p in order:
+            if p not in self.signs:
+                self.signs[p] = digest(json.dumps([sorted(self.symbols[p]), self.plain_notations(p)]))
+        return digest("\n".join([self.writer, digest(text), *(self.signs[p] for p in order)]))
+
+    def plain_notations(self, path):
+        return plain(self.notations[path], {})
 
     def whole(self, path):
         """One text without `use` lines: the files that `path` uses, then `path`."""
@@ -165,11 +208,16 @@ class Files:
             self.seen[path] = without_proofs(self.texts[path])
         return self.seen[path]
 
+    def seen_digest(self, path):
+        if path not in self.digests:
+            self.digests[path] = hashlib.sha256(self.seen_by_users(path).encode()).hexdigest()
+        return self.digests[path]
+
     def key(self, path):
         path = os.path.realpath(path)
         if path not in self.keys:
             digest = hashlib.sha256()
-            for part in self.system + [text.encode() for text in [*map(self.seen_by_users, self.closure(path)[:-1]), self.texts[path]]]:
+            for part in self.system + [text.encode() for text in [*map(self.seen_digest, self.closure(path)[:-1]), self.texts[path]]]:
                 digest.update(len(part).to_bytes(8, "big") + part)
             self.keys[path] = digest.hexdigest()
         return self.keys[path]
@@ -187,6 +235,32 @@ class Files:
             found.append({"file": used, "rules": len(rules), "axioms": [b["block"] for b in rules if b["part"] == "Axiom"],
                           "constants": assumed_constants(self.texts[used])})
         return found
+
+
+def read_written(key):
+    """The written-out text that is stored under this key, or None. It begins with its own hash."""
+    try:
+        data = content(os.path.join(WRITTEN, key)) if key else b""
+    except OSError:
+        return None
+    checksum, _, text = data.partition(b"\n")
+    return text.decode() if checksum == hashlib.sha256(text).hexdigest().encode() else None
+
+
+def write_written(key, text):
+    if not key:
+        return
+    os.makedirs(WRITTEN, exist_ok=True)
+    data, part = text.encode(), os.path.join(WRITTEN, f"{key}.{os.getpid()}")
+    with open(part, "wb") as f:
+        f.write(hashlib.sha256(data).hexdigest().encode() + b"\n" + data)
+    os.replace(part, os.path.join(WRITTEN, key))
+    names = os.listdir(WRITTEN) if key.startswith("00") else []    # now and then
+    if len(names) > WRITTEN_KEPT:
+        paths = sorted((os.path.join(WRITTEN, name) for name in names), key=lambda p: os.path.getmtime(p) if os.path.exists(p) else 0)
+        for old in paths[:len(names) - WRITTEN_KEPT // 2]:
+            with contextlib.suppress(OSError):
+                os.unlink(old)
 
 
 def remembered(key):
