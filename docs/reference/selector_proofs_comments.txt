@@ -646,7 +646,7 @@ definition_of_isSingleValued | the code of the sentence that defines isSingleVal
 quoted_isIndClass | the code of the formula isIndClass(s), if a is the code of s
 definition_of_isIndClass | the code of the sentence that defines isIndClass(a): ∅ ∈ a, and successor(b) ∈ a for each b ∈ a
 quoted_omega | the code of the constant omega; it names the class of the natural numbers
-definition_of_omega | the code of the sentence that defines omega: omega = {a | a belongs to each b with isIndClass(b)}
+definition_of_omega | the code of the sentence that defines omega: ω = {a | a belongs to each b with isIndClass(b)}
 quoted_isOneToOne | the code of the formula isOneToOne(s), if a is the code of s
 definition_of_isOneToOne | the code of the sentence that defines isOneToOne(a): for all sets b, c, d, if ⟨b, d⟩ ∈ a and ⟨c, d⟩ ∈ a, then b = c
 quoted_Injects | the code of the formula Injects(s, t), if a, b are the codes of s, t
@@ -661,7 +661,7 @@ quoted_isPairful | the code of the formula isPairful(s), if a is the code of s
 definition_of_isPairful | the code of the sentence that defines isPairful(a): upair(b, c) ∈ a for all b, c ∈ a
 quoted_isTight | the code of the formula isTight(s), if a is the code of s
 definition_of_isTight | the code of the sentence that defines isTight(a): for each b ⊆ a, b ∈ a if and only if not Injects(a, b)
-definition_of_isClassUniverse | the code of the sentence that defines isClassUniverse(a): omega ∈ a, and a is transitive, hereditary, powerful, tight and pairful
+definition_of_isClassUniverse | the code of the sentence that defines isClassUniverse(a): ω ∈ a, and a is transitive, hereditary, powerful, tight and pairful
 mktds_signature | the class of the pairs ⟨kind, code_const(s)⟩ for the primitive symbols s (In, Eq, choice) and the defined symbols s that the axioms of MKTDS need
 mktds_definitions | the class of the codes of the sentences that define the symbols needed by the axioms of MKTDS, from isSet to isClassUniverse
 coded_mktds | MKTDS as a coded theory: the class of the codes of its axioms, with signature mktds_signature and definitions mktds_definitions

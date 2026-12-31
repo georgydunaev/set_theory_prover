@@ -33,6 +33,8 @@ ROLES = {
     "obt/obt_labels.ML": ("tool", "the labels 'discouraged' of a theory file, and the names that its proofs cite"),
     "obt/obt_extract.ML": ("tool", "writes a theory file as an SML program"),
     "obt/obt_runtime.ML": ("tool", "the values of the programs that obt_extract.ML writes"),
+    "obt/obt_extract_typed.ML": ("tool", "writes the program of a theory file with SML types, the usual translation"),
+    "obt/obt_typed_runtime.ML": ("tool", "the values of the programs that obt_extract_typed.ML writes, and the terminal"),
     "obt/obt_console.ML": ("tool", "runs the program of a theory file in a terminal"),
     "obt/obt_left_sides.ML": ("tool", "refuses the rules of a theory file that its extracted program would compute differently"),
     "obt/obt_termination.ML": ("tool", "termination checker: which functions of a theory file certainly end"),

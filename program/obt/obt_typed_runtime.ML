@@ -1,7 +1,8 @@
 (**
-  set_theory_prover/program/experiments/cakeml/obt_typed_runtime_shared.ML
-  experiments/obt_typed_runtime.ML in the words that Poly/ML and CakeML both accept (obt_runtime_shared.ML says which).
-  What a function does and why is said in obt_typed_runtime.ML.
+  set_theory_prover/program/obt/obt_typed_runtime.ML
+  The values of the programs that obt_extract_typed.ML writes, and the terminal. The types are declared in
+  experiments/cakeml/obt_platform_sml.ML for Poly/ML and in obt_platform_cakeml.cml for CakeML; this file is one source
+  for both compilers, in the words that obt_runtime_shared.ML lists.
 **)
 structure ObtTypedRuntime =
 struct
@@ -10,23 +11,29 @@ struct
   val stringOfBytes = ObtPlatform.stringOfBytes
   val byteAt = ObtPlatform.byteAt
 
+  (* the truth values. [WHY] CakeML has no expression `true`. *)
+  val yes = 0 = 0
+  val no = 0 = 1
+
+  (* An argument of type 'a Th is a value (Now), or computed when it is looked at (Later): Todo, and Once if it is looked at
+     once, by a tail call (ObtRuntime.forceTail says why). [WHY] Now is no reference: most arguments are values already, and
+     a value that never changes costs the garbage collector less than a reference. *)
   fun delay f = Later (ObtPlatform.newRef (Todo f))
   fun once f = Later (ObtPlatform.newRef (Once f))
 
+  (* [WHY] as in ObtRuntime.force: while it is computed, the cell does not hold what computes it *)
   fun busy () = raise Stuck "a value that needs itself"
   fun compute (r, f) = (r := Todo busy; let val v = f () in r := Done v; v end)
-  fun convert (r, th, f) = let val v = f (ObtRuntime.force th) in r := Converted (th, v); v end
   fun force th =
     case th of
         Now v => v
-      | Later r =>
-          (case !r of Done v => v | Todo f => compute (r, f) | Once f => compute (r, f) | Converted (_, v) => v | Foreign (t, f) => convert (r, t, f))
+      | Later r => (case !r of Done v => v | Todo f => compute (r, f) | Once f => compute (r, f))
   fun forceTail th =
     case th of
         Now v => v
-      | Later r =>
-          (case !r of Done v => v | Once f => f () | Todo f => compute (r, f) | Converted (_, v) => v | Foreign (t, f) => convert (r, t, f))
+      | Later r => (case !r of Done v => v | Once f => f () | Todo f => compute (r, f))
 
+  (* ---- bytes and strings. B k: the byte with the code k. S s: the string s. ---- *)
   fun bits u =
     case u of
         Bits bs => bs
@@ -45,10 +52,12 @@ struct
           let fun add (x, n) = case force x of B1 => 2 * n + 1 | B0 => 2 * n
           in add (h, add (g, add (f, add (e, add (d, add (c, add (b, add (a, 0)))))))) end
 
+  (* put a value in the place of an argument that is computed *)
   fun keep (th, v) = case th of Later r => r := Done v | Now _ => ()
 
   fun codeOf (u : UChar8 Th) = case force u of B k => k | v => let val k = code v in keep (u, B k); k end
 
+  (* ---- the functions that ObtExtract.recognized finds; the reasons are at ObtRuntime.native ---- *)
   fun minusNat (m : Nat, n : Nat) : Nat = if m > n then m - n else 0
   fun timesNat (a : Nat Th, b : Nat Th) : Nat = let val m = force a in if m = 0 then 0 else m * force b end
   fun ord8 u : Nat = IntInf.fromInt (codeOf u)
@@ -64,8 +73,8 @@ struct
       fun go (x, y) =
         let val nx = next x val ny = next y in
           case (nx, ny) of
-              (_, NONE) => 0 = 1
-            | (NONE, SOME _) => 0 = 0
+              (_, NONE) => no
+            | (NONE, SOME _) => yes
             | (SOME (u, x'), SOME (v, y')) => let val j = codeOf u val k = codeOf v in j < k orelse (j = k andalso go (x', y')) end
         end
       val v = force a
@@ -76,10 +85,10 @@ struct
       fun go (x, y, seen) =
         let val nx = next x val ny = next y in
           case (nx, ny) of
-              (NONE, NONE) => let val u = S (stringOfBytes (List.rev seen)) in keep (a, u); keep (b, u); 0 = 0 end
+              (NONE, NONE) => let val u = S (stringOfBytes (List.rev seen)) in keep (a, u); keep (b, u); yes end
             | (SOME (u, x'), SOME (v, y')) =>
                 let val j = codeOf u val k = codeOf v in j = k andalso go (x', y', j :: seen) end
-            | _ => 0 = 1
+            | _ => no
         end
       val v = force a
       val w = force b
@@ -92,8 +101,7 @@ struct
   fun known th =
     case th of
         Now v => SOME v
-      | Later r => (case !r of Done v => SOME v | Converted (_, v) => SOME v | _ => NONE)
-
+      | Later r => (case !r of Done v => SOME v | _ => NONE)
   fun fromCodes (codes : Nat List Th) =
     let
       fun go (l, seen) =
@@ -106,58 +114,36 @@ struct
   fun charString (n : Nat Th) =
     case known n of SOME k => if k < 256 then SOME (S (stringOfBytes [IntInf.toInt k])) else NONE | NONE => NONE
 
-  fun argumentTo f th =
-    case th of
-        Now _ => ObtRuntime.delay (fn () => f (force th))
-      | Later r => (case !r of Foreign (t, _) => t | Converted (t, _) => t | _ => ObtRuntime.delay (fn () => f (force th)))
-  fun argumentFrom f th =
-    case !th of
-        ObtRuntime.Done (ObtRuntime.N k) => Now (f (ObtRuntime.N k))
-      | ObtRuntime.Done (ObtRuntime.B k) => Now (f (ObtRuntime.B k))
-      | ObtRuntime.Done (ObtRuntime.C (c, [])) => Now (f (ObtRuntime.C (c, [])))
-      | _ => Later (ObtPlatform.newRef (Foreign (th, f)))
-  fun no name = raise Stuck ("no value of the type " ^ name)
+  (* ---- equality, for a rule with one premise twice. f compares two values of the type; ObtExtractTyped.sameFunction
+     writes such a function for each type of the file. [WHY] Two parts that are one cell are equal without a look at them:
+     terms share parts, and a comparison of every part would take exponentially many steps. ---- *)
+  fun sameTh f (a, b) =
+    let
+      fun values () = let val v = force a val w = force b in f (v, w) end
+    in
+      case (a, b) of
+          (Later r, Later q) => r = q orelse values ()
+        | _ => values ()
+    end
+  fun noFunctions (_, _) = raise Stuck "functions are not compared"
+  fun same_Bool () (x : bool, y : bool) = x = y
+  fun same_Nat () (x : Nat, y : Nat) = x = y
+  fun same_Bit () (x, y) = case (x, y) of (B0, B0) => yes | (B1, B1) => yes | _ => no
+  fun same_UChar8 () (x, y) = code x = code y
+  fun same_List e (x, y) =
+    case (x, y) of
+        (Nil, Nil) => yes
+      | (Cons (h, t), Cons (k, u)) => sameTh e (h, k) andalso sameTh (same_List e) (t, u)
+      | _ => no
+  fun same_String () (x, y) = eqString (Now x, Now y)
 
-  fun to_Bool () b = ObtRuntime.C (if b then "true" else "false", [])
-  fun from_Bool () v = case v of ObtRuntime.C ("true", []) => 0 = 0 | ObtRuntime.C ("false", []) => 0 = 1 | _ => no "Bool"
-  fun to_Nat () (n : Nat) = ObtRuntime.N n
-  fun from_Nat () v : Nat = case ObtRuntime.number (ObtRuntime.now v) of SOME n => n | NONE => no "Nat"
-  fun to_Bit () b = ObtRuntime.C (case b of B1 => "b1" | B0 => "b0", [])
-  fun from_Bit () v = case v of ObtRuntime.C ("b1", []) => B1 | ObtRuntime.C ("b0", []) => B0 | _ => no "Bit"
-  fun to_UChar8 () u =
-    case u of
-        B k => ObtRuntime.B k
-      | Bits (a, b, c, d, e, f, g, h) => ObtRuntime.C ("uchar8", List.map (argumentTo (to_Bit ())) [a, b, c, d, e, f, g, h])
-  fun from_UChar8 () v =
-    case v of
-        ObtRuntime.B k => B k
-      | ObtRuntime.C ("uchar8", bs) =>
-          (case List.map (argumentFrom (from_Bit ())) bs of [a, b, c, d, e, f, g, h] => Bits (a, b, c, d, e, f, g, h) | _ => no "UChar8")
-      | _ => no "UChar8"
-  fun to_List (t0, to0, from0) l =
-    case l of
-        Nil => ObtRuntime.C ("nil", [t0])
-      | Cons (h, t) => ObtRuntime.C ("cons", [t0, argumentTo to0 h, argumentTo (to_List (t0, to0, from0)) t])
-  fun from_List (t0, to0, from0) v =
-    case v of
-        ObtRuntime.C ("nil", [_]) => Nil
-      | ObtRuntime.C ("cons", [_, h, t]) => Cons (argumentFrom from0 h, argumentFrom (from_List (t0, to0, from0)) t)
-      | _ => no "List"
-  val byte = (ObtRuntime.byteType, to_UChar8 (), from_UChar8 ())
-  fun to_String () t =
-    case t of S s => ObtRuntime.S s | Implode l => ObtRuntime.C ("implode", [argumentTo (to_List byte) l])
-  fun from_String () v =
-    case v of
-        ObtRuntime.S s => S s
-      | ObtRuntime.C ("implode", [l]) => Implode (argumentFrom (from_List byte) l)
-      | _ => no "String"
-
+  (* ---- the terminal, as obt_console.ML ---- *)
   fun typed () =
     delay (fn () => (ObtPlatform.flush ();
                      case ObtPlatform.readByte () of NONE => Nil | SOME k => Cons (Now (B k), typed ())))
   fun printed t =
     case t of
-        S s => ObtPlatform.write s
+        S s => (ObtPlatform.write s; ObtPlatform.flush ())
       | Implode l =>
           (case force l of
                Nil => ObtPlatform.flush ()
