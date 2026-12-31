@@ -26,7 +26,7 @@ here may stand in a file beside the one given.
 | 5.1.7 with its best constant, 5.1.10 to 5.1.12, in a chart | `ray_lands.obt`, `root_growth.obt`, `smoothed_radius.obt`, `short_geodesics.obt` |
 | 5.1.8, in a chart in K^n | `metric_lower_bound.obt`, `riemannian_distance.obt`, without the exponential map |
 | 5.1.8, on a manifold with several charts in K^n | `chart_ball.obt`, `curve_in_chart.obt`, `manifold_distance.obt`: a curve of M is a chain of curves in charts (`ManifoldPiece`) |
-| for 5.3.2 on a manifold | `local_distance.obt`: near a point the distance on M is the distance in a chart (`DistancesAgree`) |
+| for 5.3.2 on a manifold | `local_distance.obt`: near a point the distance on M is the distance in a chart (`DistancesAgree`); `first_step_on_manifold.obt`: the first step towards a point in another chart |
 | 2.6.5 to 2.6.10 | `energy_variation.obt`, `critical_curves.obt` |
 | 5.1.13, 5.1.14, 5.1.15 | `distance_topology.obt`, `isometry_distance.obt` |
 | 5.3.2, (3) => (4) => (5), and 5.3.6 | `complete_distance.obt` |
