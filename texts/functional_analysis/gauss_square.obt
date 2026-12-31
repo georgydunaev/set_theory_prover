@@ -103,12 +103,12 @@ Schema limit_factor_size (N s I : Scalar) (N0 : 0 <= N) (s0 : 0 <= s) : 0 <= (N 
   ((fn (n : 0 <= N + N) (o : 0 <= s + s) => fadd_nonneg K ((N + N) * (|I| + (N + N))) (s + s + (s + s) + (s + s))
     (fmul_nonneg K (N + N) (|I| + (N + N)) n (fadd_nonneg K (|I|) (N + N) (fabs_nonneg K I) n))
       (fadd_nonneg K (s + s + (s + s)) (s + s) (fadd_nonneg K (s + s) (s + s) o o) o)) (fadd_nonneg K N N N0 N0) (fadd_nonneg K s s s0 s0)) ;
-Schema square_below_square (x B : Scalar) (B0 : 0 <= B) (h : |x| <= B) : x * x <= B * B :=
+Schema square_of_size_below (x B : Scalar) (B0 : 0 <= B) (h : |x| <= B) : x * x <= B * B :=
   (calc x * x = |x| * |x| by sym fabs_square K x <= B * B by fmul_le_both K (|x|) B (|x|) B (fabs_nonneg K x) h (fabs_nonneg K x) h) ;
 Schema scaled_error_square (N p q k M : Scalar) (N0 : 0 <= N) (M0 : 0 <= M) (h : |k| <= M) : N * ((q * k - p * k) * (q * k - p * k)) <= N * (M * M) *
   ((q - p) * (q - p)) :=
   (calc N * ((q * k - p * k) * (q * k - p * k)) = N * ((q - p) * (q - p)) * (k * k) by algebra <= N * ((q - p) * (q - p)) * (M * M) by
-    fmul_le K (k * k) (M * M) (N * ((q - p) * (q - p))) (fmul_nonneg K N ((q - p) * (q - p)) N0 (fsquare_nonneg K (q - p))) (square_below_square K k M M0 h) = N *
+    fmul_le K (k * k) (M * M) (N * ((q - p) * (q - p))) (fmul_nonneg K N ((q - p) * (q - p)) N0 (fsquare_nonneg K (q - p))) (square_of_size_below K k M M0 h) = N *
       (M * M) * ((q - p) * (q - p)) by algebra) ;
 End ;
 
@@ -188,7 +188,7 @@ Schema angle_square (x p q : Scalar) (w : IsBetweenEnds K 0 a p) (w' : IsBetween
   ((|x| * M) * (|x| * M)) * ((q - p) * (q - p)) :=
   (calc N * ((x * m q - x * m p) * (x * m q - x * m p)) <= N * (|x| * M * |q - p| * (|x| * M * |q - p|)) by fmul_le K
     ((x * m q - x * m p) * (x * m q - x * m p)) (|x| * M * |q - p| * (|x| * M * |q - p|)) N N0
-      (square_below_square K (x * m q - x * m p) (|x| * M * |q - p|) (fmul_nonneg K (|x| * M) (|q - p|)
+      (square_of_size_below K (x * m q - x * m p) (|x| * M * |q - p|) (fmul_nonneg K (|x| * M) (|q - p|)
         (fmul_nonneg K (|x|) M (fabs_nonneg K x) (tangent_size em K complete a M a0 m tp G E N N0 gn gt gm ge en eml ee)) (fabs_nonneg K (q - p)))
         (angle_step em K complete a M a0 m tp G E N N0 gn gt gm ge en eml ee x p q w w'))
     = N * ((|x| * M) * (|x| * M)) * (|q - p| * |q - p|) by algebra = N * ((|x| * M) * (|x| * M)) * ((q - p) * (q - p)) by fabs_square K (q - p)) ;
