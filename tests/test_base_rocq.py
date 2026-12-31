@@ -28,7 +28,7 @@ class TestFiles(unittest.TestCase):
         self.assertEqual({p for p in pages if "base/" + p not in base.FILES}, set())
 
 
-@unittest.skipUnless(shutil.which("coqc"), "Rocq is not installed")
+@unittest.skipUnless(shutil.which("coqc"), "Rocq is not installed: apt-get install -y --no-install-recommends coq")
 class TestBaseRocq(unittest.TestCase):
     def refused(self, folder, name, text, what):
         with open(os.path.join(folder, name + ".v"), "w") as f:
