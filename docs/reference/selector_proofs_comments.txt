@@ -614,6 +614,9 @@ consistency_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ iterate
 iterated_consistency | for n ∈ ω, the code of the formula A(n): A(0) is ⊥ ⟶ ⊥, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent
 consistency_axioms | the function that takes n to the code of the formula "PA with the axiom iterated_consistency(n) is consistent"
 consistency_tower | the tower of theories PA, PA + Con(PA), ...: the theory n has the axioms consistency_axioms of all k < n besides those of PA
+tree_decoder | the program that decodes trees: a leaf or a pair of two leaves is a code of ∅, a pair of a leaf and a pair is one of {∅}, any other pair is a code of the pair of what its parts are codes of
+isEncodingOf | x is a pair of trees, and the program tree_decoder gives the tree t for it
+isListingOf | the program p lists the axioms of d: Peano arithmetic with the results of p as axioms has the same elements as d
 quoted_Class | the code of the class term of all sets y such that a, where a is the code of a formula
 isExpressionClosed | r contains the signs of g and is closed under the formation of terms and formulas; its members are pairs of a kind and a code
 expressions | the class of the pairs ⟨kind, code⟩ of the expressions over the signature g; the kind of terms is ∅, that of formulas is {∅}
@@ -779,3 +782,87 @@ extended_mktds | the coded theory with signature extended_signature and definiti
 isTreeNameClosed | r contains ⟨code of ∅, ∅⟩ and ⟨code of {∅}, {∅}⟩, and with ⟨s, a⟩ and ⟨t, b⟩ also ⟨quoted_pair(s, t), ⟨a, b⟩⟩
 tree_names | the least class r with isTreeNameClosed(r): the pairs ⟨q, u⟩ where the coded term q, built from ∅, {∅} and pairs, names the tree u
 own_consistency_instances | the class of the codes of the formulas "q is no proof of falsity in coded_mktds", for the names q of all trees u
+both_of | the disjoint union of two classes: the pairs ⟨∅, x⟩ with x ∈ a and ⟨{∅}, x⟩ with x ∈ b
+half_of | the class of all x with ⟨q, x⟩ ∈ c: for c = both_of(a, b) it is a if q = ∅, and b if q = {∅}
+plain_terms | the terms of Peano arithmetic whose variables have names in plain_names
+bounds_for | the terms over plain_names in which neither y nor z is free, for two different names y and z: the bounds t of the quantifier ∀y ≤ t, which is written with z
+isBoundedClosed | r contains ⊥ and all equations of terms over plain_names, and is closed under implication and under bounded quantifiers ∀y ≤ t
+isSomeClosed | r contains l, and with each formula c also ∃y. c for each y ∈ plain_names
+isAllClosed | r contains l, and with each formula c also ∀y. c for each y ∈ plain_names
+bounded_formulas | the least class that is closed in the sense of isBoundedClosed: the formulas of Peano arithmetic whose quantifiers are all bounded
+formulas_by_some | the formulas ∃y₁. … ∃yₖ. c with c ∈ l and k ≥ 0
+formulas_by_all | the formulas ∀y₁. … ∀yₖ. c with c ∈ l and k ≥ 0
+formula_levels_step | the recursion step for formula_levels: both_of(bounded_formulas, bounded_formulas) for c = 0, and both_of(formulas_by_some(Πⱼ), formulas_by_all(Σⱼ)) for c = j + 1
+isFormulaLevelsAttempt | t is a partial solution of the recursion for formula_levels: k is transitive, and on k the values of t satisfy the equation of formula_levels_step
+formula_levels_value | the value at c and s of the recursion with formula_levels_step, defined as the union of the values of all isFormulaLevelsAttempt solutions at c
+formula_levels_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ formula_levels_value(c, s): the function formula_levels_value as one class
+formula_levels | Σₙ and Πₙ in one class: both_of(sigma_formulas(n), pi_formulas(n))
+sigma_formulas | the Σₙ formulas of Peano arithmetic: bounded formulas for n = 0, and for n + 1 the formulas ∃y₁. … ∃yₖ. c with c in Πₙ
+pi_formulas | the Πₙ formulas of Peano arithmetic: bounded formulas for n = 0, and for n + 1 the formulas ∀y₁. … ∀yₖ. c with c in Σₙ
+isSomeFormula | c is ∃y. d for some sets y and d: it begins with ∃
+isAllFormula | c is ∀y. d for some sets y and d: it begins with ∀
+without_some | the members of l that do not begin with ∃
+without_all | the members of l that do not begin with ∀
+move_name_step | the recursion step for move_name: the name '11110'b for c = 0, and bit0 of the value of t at j and s for c = j + 1
+isMoveNameAttempt | t is a partial solution of the recursion for move_name: k is transitive, and on k the values of t satisfy the equation of move_name_step
+move_name_value | the value at c and s of the recursion with move_name_step, defined as the union of the values of all isMoveNameAttempt solutions at c
+move_name_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ move_name_value(c, s): the function move_name_value as one class
+move_name | the name mₙ of the variable for a move: bit0 applied n times to '11110'b. No formula of the library uses it, and it is no parameter
+earlier_moves | the names m₀, …, mₙ₋₁
+both_moves_step | the recursion step for both_moves: two copies of the term 0 for c = 0, and the two lists of j + 1 moves from those of j moves for c = j + 1
+isBothMovesAttempt | t is a partial solution of the recursion for both_moves: k is transitive, and on k the values of t satisfy the equation of both_moves_step
+both_moves_value | the value at c and s of the recursion with both_moves_step, defined as the union of the values of all isBothMovesAttempt solutions at c
+both_moves_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ both_moves_value(c, s): the function both_moves_value as one class
+both_moves | the terms some_moves(n) and all_moves(n) in one class, made with both_of
+some_moves | the term ((0, mₙ₋₁), ((1, mₙ₋₂), ((0, mₙ₋₃), …))) of Peano arithmetic: the list of n moves, by turns of ∃ (sign 0) and of ∀ (sign 1); ∃ begins, and 0 is the end
+all_moves | the term ((1, mₙ₋₁), ((0, mₙ₋₂), …)): the list of n moves in which ∀ begins, and 0 is the end
+both_prefixes_step | the recursion step for both_prefixes: two copies of the formula s for c = 0, and ∃mⱼ before the second formula and ∀mⱼ before the first for c = j + 1
+isBothPrefixesAttempt | t is a partial solution of the recursion for both_prefixes: k is transitive, and on k the values of t satisfy the equation of both_prefixes_step
+both_prefixes_value | the value at c and s of the recursion with both_prefixes_step, defined as the union of the values of all isBothPrefixesAttempt solutions at c
+both_prefixes_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ both_prefixes_value(c, s): the function both_prefixes_value as one class
+both_prefixes | the formulas some_prefix(f, n) and all_prefix(f, n) in one class, made with both_of
+some_prefix | the formula ∃mₙ₋₁. ∀mₙ₋₂. ∃mₙ₋₃. … f with n quantifiers before f, by turns ∃ and ∀
+all_prefix | the formula ∀mₙ₋₁. ∃mₙ₋₂. ∀mₙ₋₃. … f with n quantifiers before f, by turns ∀ and ∃
+after_move | what is left of x after the move ⟨q, m⟩: the points l such that the point of the pair ((q, m), l) is in x
+first_wins | the sets x with the point 0 in x: the wins when no move is left
+wins_by_some | the sets x of which some move m of ∃ leaves a member of w
+wins_by_all | the sets x of which each move m of ∀ leaves a member of w
+both_wins_step | the recursion step for both_wins: two copies of first_wins(s) for c = 0, and wins_by_some of the second class and wins_by_all of the first for c = j + 1
+isBothWinsAttempt | t is a partial solution of the recursion for both_wins: k is transitive, and on k the values of t satisfy the equation of both_wins_step
+both_wins_value | the value at c and s of the recursion with both_wins_step, defined as the union of the values of all isBothWinsAttempt solutions at c
+both_wins_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ both_wins_value(c, s): the function both_wins_value as one class
+both_wins | the classes some_wins(h, n) and all_wins(h, n) in one class, made with both_of
+some_wins | the sets x of points that are won in n moves by turns, when ∃ begins: for some m₁, for all m₂, …, the list of the moves is in x
+all_wins | the sets x of points that are won in n moves by turns, when ∀ begins: for all m₁, for some m₂, …, the list of the moves is in x
+agreesExcept | the assignments r and s give the same value to each name outside l
+movesDecide | for each assignment r of points of h that agrees with s outside l, f is true at r exactly if the value of the term t at r is in x
+function_zero | the program of the function with the value 0 for all arguments
+function_successor | the program of the successor: it has the value S(n) for the arguments (n)
+function_first | the program of the first projection: it has the value n1 for the arguments (n1, ..., nk)
+function_next | the program that leaves out the first argument and then does what a does; with function_first it gives all projections
+function_composition | the program that does a with the list of values that b gives
+function_none | the program for the empty list of functions: its value is the empty list
+function_and | the program for a list of functions, a and then those of b: its value is the list of their values
+function_recursion | the primitive recursion f(0, l) = a(l), f(S(n), l) = b(n, f(n, l), l)
+isNumberProgramClosed | r contains function_zero, function_successor, function_first and function_none, and is closed under the other four kinds of programs
+number_programs | the programs of the usual primitive recursive functions of numbers, and of lists of such functions
+isNumberListClosed | r contains the empty list ∅, and with a list l the list ⟨n, l⟩ for each numeral n
+number_lists | the finite lists ⟨n1, ⟨n2, ... ∅⟩⟩ of numerals
+isZeroFunctionClosed | r says that function_zero has the value 0 for each list of numbers
+isSuccessorFunctionClosed | r says that function_successor has the value S(n) for the list with the one number n
+isFirstArgumentClosed | r says that function_first has the value n for a list that begins with n
+isNextArgumentClosed | if r says that j has the value y for l, then also that function_next(j) has the value y for ⟨n, l⟩
+isFunctionCompositionClosed | if r says that k has the value z for l, and j the value y for z, then also that function_composition(j, k) has the value y for l
+isNoFunctionClosed | r says that function_none has the value ∅, the empty list, for each list of numbers
+isFunctionListClosed | if r says that j has the value y and k the list of values z for l, then also that function_and(j, k) has the value ⟨y, z⟩ for l
+isRecursionAtZeroClosed | if r says that j has the value y for l, then also that function_recursion(j, k) has the value y for ⟨0, l⟩
+isRecursionAtNextClosed | if r says that function_recursion(j, k) has the value z at ⟨n, l⟩, and k the value y at ⟨n, ⟨z, l⟩⟩, then also that the recursion has the value y at ⟨S(n), l⟩
+isNumberComputationClosed | r is closed under the nine rules that say which value each program of number_programs has
+number_computations | the class of all ⟨j, ⟨l, y⟩⟩ where the program j of number_programs has the value y for the list of arguments l
+isNumberLookup | p finds entries of tables: entry 0 of the number of a pair is the first part, and entry d + 1 is entry d of the second part
+agreesOnTreeNumbers | if the tree program j has the result y for the tree x, the function p has the number of y as its value for the number of x
+isNumeralFunction | g(n) is a numeral for each numeral n
+isNumberRecursive | one program of number_programs has the value g(n) for each numeral n: g is primitive recursive in the usual sense
+isNumeralValueClosed | r contains ⟨0, ∅⟩ for the numeral 0, and with ⟨m, n⟩ also ⟨S(m), n + 1⟩ for a numeral m and a number n of ω
+numeral_values | the class of all ⟨m, n⟩ where the numeral m stands for the number n of ω
+program_of_code_for_term | a program on trees that takes ⟨a, b⟩ to code_for_term(a, b)

@@ -113,6 +113,19 @@ class LibraryOutlines(unittest.TestCase):
                      '\n  ∀a. '):     # the outline of MKTDS in this test has no row for this sign
             self.assertIn(text, page)
 
+    def test_a_mktds_file_has_a_page_with_its_proofs(self):
+        file = "mktds/mktds_element_induction"
+        text = (library_outlines.REPO / "program" / (file + ".mktds")).read_text(encoding="utf-8").split("\n")
+        shown = ["" for _ in text]
+        shown[-1] = '<a class="type" href="@complement">complement</a> <a class="type" href="@nothing">x</a> <a class="keyword" href="../../words/mktds/by.html">by</a>'
+        rows = [f"Def\t{file}.mktds\tcomplement\tcomplement", "Thm\telement_induction\tinduction\t⊢ x", f"File\t{file}.mktds\t\t" + "\f".join(shown)]
+        with tempfile.TemporaryDirectory() as folder:
+            made = library_outlines.MktdsOutline("@ Lib | Lib | program/mktds\nAbout.\n", folder, rows)
+            page, (name, source), = made.page(made.libraries[0]), *made.source_pages(made.libraries[0]).items()
+        first, last = map(int, re.search(rf'"{name}#L(\d+)" data-last="L(\d+)"', page).groups())
+        self.assertEqual((text[first - 2], text[last]), ("proof", "qed;"))
+        self.assertIn('<a class="type" href="outline.html#complement">complement</a> <span class="type">x</span> <a class="keyword" href="../words/mktds/by.html">by</a></span>', source)
+
     def test_the_list_of_the_libraries_can_be_read(self):
         found = library_outlines.libraries(library_outlines.SPEC.read_text(encoding="utf-8"), library_outlines.TEXTS)
         self.assertEqual([library.folder for library in found], ["Analysis", "FunctionalAnalysis", "DifferentialGeometry", "SelectorProofs"])

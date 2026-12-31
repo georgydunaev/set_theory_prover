@@ -288,6 +288,12 @@ A numeral stands for a natural number, 0, 1, 2 and so on; 3 is the third success
 
 # ==== .mktds ====
 
+@ mktds/theory | theory
+The first word of a file: `theory MKTDS;` says that its declarations are of the theory MKTDS.
+
+@ mktds/use | use
+Names another library, whose theorems and symbols this file may cite. It is loaded first, and only once.
+
 @ mktds/scheme | scheme
 Declares a theorem scheme: a theorem with metavariables, such as P for any formula. Each choice of formulas, terms and variables that satisfies the conditions behind [[if]] gives a theorem. In a step, `scheme n [P := ...]` is the instance of the scheme n that was proved before.
 
