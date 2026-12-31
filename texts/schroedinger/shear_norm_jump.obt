@@ -7,6 +7,7 @@
 #   half_semigroup     S_(0,1/2)(t) = e^t P(t), as V_(0,1/2) = -1
 #   shear_norm_jump    if |(S_(e,0)(t) - S_(0,0)(t)) f| <= N |f| for all f and all e in (0, D), then (e^t - e^(-t)) |P(t) f| <= N |f| for all f
 #   shear_norm_exact   so N >= e^t - e^(-t), as the norm of P(t) is 1 (free_norm.obt)
+#   shear_norm_above   and |(S_(e,0)(t) - S_(0,0)(t)) f| <= (e^t - e^(-t)) |f| for all e and f (semigroup_distance.obt)
 #
 #   shear_size         the factor on the left side is > 0 for f ≠ 0: P(t) f ≠ 0 by semigroup_injective.obt; that dm(t) = e^(-t) < 1 is a premise
 #   last_coordinate_direction   the last coordinate of K^(j+1) is such an l
@@ -18,6 +19,7 @@ use "shear_action.obt";
 use "constant_potential.obt";
 use "semigroup_injective.obt";
 use "free_norm.obt";
+use "semigroup_distance.obt";
 
 Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (w9 : (rel (ring K))) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -120,6 +122,9 @@ Schema shear_free_norm (t : Scalar) (t0 : 0 < t) : (Forall (b : Scalar) (b0 : 0 
 # So the norm of S_(e,0)(t) - S_(0,0)(t) has no bound below e^t - e^(-t) for small e.
 Schema shear_norm_exact (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (D9 : Scalar) (D0 : 0 < D9) (o : (Forall (e : Scalar) (e0 : 0 < e) (e1 : e < D9) (v : (el G)) -> gapOf (spot e 0) (spot 0 0) t v <= N * n v)) : inv (dm t) - dm t <= N :=
   (factor_below_bound K (normedFrom Space n nq) (P t) (inv (dm t) - dm t) N N0 (fn (f : (el G)) => (shear_norm_jump em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0 N N0 D9 D0 o f)) (shear_free_norm em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0)) ;
+# The bound e^t - e^(-t) holds for all e and all f. With shear_norm_exact: the norm of S_(e,0)(t) - S_(0,0)(t) has the limes superior e^t - e^(-t) for e -> 0.
+Schema shear_norm_above (t : Scalar) (t0 : 0 < t) (e : Scalar) (f : (el G)) : gapOf (spot e 0) (spot 0 0) t f <= (inv (dm t) - dm t) * n f :=
+  (semigroup_distance em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv 1 dm im ck ukk uf cn cv uvc (Sz (spot 0 0)) (Sz (spot e 0)) (kz (spot 0 0)) (kz (spot e 0)) (pz (spot 0 0)) (pz (spot e 0)) t t0 (fst (fzero_lt_one K)) f) ;
 End ;
 End ;
 End ;
