@@ -139,7 +139,10 @@ struct
       | steps n th =
           case step th of
             (s, NONE) => (#1 s, words (MKTDSProofWords.step MKTDSProofWords.proof s) ^ "\terror\n") :: steps (n - 1) th
-          | (s, SOME th) => (#1 s, words (MKTDSProofWords.proof (closed th)) ^ "\t" ^ MKTDSProofWords.theorem_line ("case", closed th)) :: steps (n - 1) th
+          | (s, SOME th) =>
+              (* [WHY] a substitution can double a formula; without this limit a few cases had 6 million characters *)
+              let val line = MKTDSProofWords.theorem_line ("case", closed th)
+              in if size line > 5000 then [] else (#1 s, words (MKTDSProofWords.proof (closed th)) ^ "\t" ^ line) :: steps (n - 1) th end
   in
     (* the name of the rule stands before each case *)
     fun write file n =
