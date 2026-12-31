@@ -71,10 +71,10 @@ open normed_signs K ;
 # Example: a continuous action on a compact metric space. Counterexample: T(u, z) = e^u z on the line.
 abbrevFm MovesAllLittle := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (u : Vec F) (z : Om) (h : |u|_F <= r) -> Both (0 <= dist ((act u) z) z) (dist ((act u) z) z <= e)))) ;
 Schema slope_is_steady (k : NumFun K Om) (C : Scalar) (l : HasDistanceSlope K Om (z. w. dist z w) C k) (m : MovesAllLittle K Om F act (z. w. dist z w)) : IsSteadyAlong K Om F act k :=
-  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (q. a. (exists_elim (r. b. (exists_intro (r. Both (0 < r) (Forall (u : Vec F) (z : Om) (h : |u|_F <= r) -> |k ((act u) z) - k z| <= e)) r (both _ _ (fst b)
-    (fn (u : Vec F) (z : Om) (h : |u|_F <= r) => (fle_trans K (|k ((act u) z) - k z|) (C * dist ((act u) z) z) e (l ((act u) z) z) (fle_trans K (C * dist ((act u) z) z) (|C| * dist ((act u) z) z) e
-      (fmul_le_right K C (|C|) (dist ((act u) z) z) (fst ((snd b) u z h)) (fle_abs K C)) (fle_trans K (|C| * dist ((act u) z) z) (|C| * q) e (fmul_le K (dist ((act u) z) z) q (|C|) (fabs_nonneg K C) (snd ((snd b) u z h))) (snd a)))))))) 
-    (m q (fst a)))) (short_enough K (|C|) (fabs_nonneg K C) e e0))) ;
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (q. a. (exists_elim (r. b. (exists_intro r (both (fst b)
+    (fn (u : Vec F) (z : Om) (h : |u|_F <= r) => (fle_trans (l ((act u) z) z) (fle_trans
+      (fmul_le_right (fst ((snd b) u z h)) fle_abs) (fle_trans (fmul_le (fabs_nonneg C) (snd ((snd b) u z h))) (snd a)))))))) 
+    (m q (fst a)))) (short_enough (fabs_nonneg C) e0))) ;
 End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
   (cj : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (uj : UniqueChoice (el (vecs F)) (rel (ring K)))
@@ -82,12 +82,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F :
   (k : NumFun K Om) (D : (rel (ring K))) (kb : (Forall (z : Om) -> (fle K (fabs K (k z)) D))) (ks : IsSteadyAlong K Om F act k) ;
 open normed_signs K ;
 Schema steady_step_along (x : Om) (g g' : Vec F) (e r : Scalar) (o : (Forall (u : Vec F) (z : Om) (h : |u|_F <= r) -> |k ((act u) z) - k z| <= e)) (h : |g -_F g'|_F <= r) : |k ((act g) x) - k ((act g') x)| <= e :=
-  (transport Om (y. |k y - k ((act g') x)| <= e) ((act (g -_F g')) ((act g') x)) ((act g) x)
-    (eq_trans Om ((act (g -_F g')) ((act g') x)) ((act ((g -_F g') +_F g')) x) ((act g) x) (eq_sym Om ((act ((g -_F g') +_F g')) x) ((act (g -_F g')) ((act g') x)) (law (g -_F g') g' x)) (eq_map (Vec F) Om (u. (act u) x) ((g -_F g') +_F g') g (group_sub_add (vecs F) g g')))
+  (transport (y. |k y - k ((act g') x)| <= e)
+    (eq_trans (eq_sym (law (g -_F g') g' x)) (eq_map (u. (act u) x) (group_sub_add g g')))
     (o (g -_F g') ((act g') x) h)) ;
 Schema steady_continuous (x : Om) : IsContinuousMap K F (fieldNormed K) (fn (g : Vec F) => k ((act g) x)) :=
-  (fn (a : Vec F) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. o. (norm_within_intro K F (fieldNormed K) (fn (g : Vec F) => k ((act g) x)) a e r (fst o)
-    (fn (g : Vec F) (h : |g -_F a|_F < r) => (fle_lt_trans K (|k ((act g) x) - k ((act a) x)|) (half * e) e (steady_step_along em K complete F J S cj un uj Om act law k D kb ks x g a (half * e) r (snd o) (fst h)) (fhalf_less K e e0))))) (ks (half * e) (fhalf_of_pos K e e0)))) ;
+  (fn (a : Vec F) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. o. (norm_within_intro (fst o)
+    (fn (g : Vec F) (h : |g -_F a|_F < r) => (fle_lt_trans (steady_step_along em complete S cj un uj law kb ks x (snd o) (fst h)) (fhalf_less e0))))) (ks (half * e) (fhalf_of_pos e0)))) ;
 Schema steady_measurable (x : Om) : IsMeasurable K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (g : Vec F) => k ((act g) x)) :=
-  (continuous_measurable em K complete F (fn (g : Vec F) => k ((act g) x)) D (fn (g : Vec F) => kb ((act g) x)) J S cj un uj (steady_continuous em K complete F J S cj un uj Om act law k D kb ks x)) ;
+  (continuous_measurable em K complete F (fn (g : Vec F) => k ((act g) x)) D (fn (g : Vec F) => kb ((act g) x)) J S cj un uj (steady_continuous em complete S cj un uj law kb ks)) ;
 End ;
