@@ -729,6 +729,14 @@ functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solu
 functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
 functional_analysis/exponential_series | The exponential series of a bounded generator
 functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
+functional_analysis/interval_derivative | The operators i d/dt on [0, 1] and their adjoints
+functional_analysis/bounded_extension | A bounded map on a dense set has a bounded linear extension
+functional_analysis/interval_integral | The integral over [0, 1] of continuous real functions
+functional_analysis/interval_primitives | Primitives of continuous real functions on [0, 1]
+functional_analysis/volterra_estimate | Estimates for the integration from one end of [0, 1]
+functional_analysis/start_end_operators | Two operators that behave like the integrations from both ends
+functional_analysis/interval_space | The integration on a space over [0, 1], from laws
+functional_analysis/interval_l2 | The integration on L^2 of [0, 1]
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
