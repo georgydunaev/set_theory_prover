@@ -33,3 +33,52 @@ Schema heat_moment_at_start (e : Scalar) (e0 : 0 < e) : HoldsAtStart K (fn (t : 
       (small_factor K (inv h * fnat K n) (half * e) (fmul_nonneg K (inv h) (fnat K n) (fst (finv_pos K h (fst hh))) (fnat_nonneg K n)) (fhalf_of_pos K e e0))))
     (small_factor K (fnat K n) (half * e) (fnat_nonneg K n) (fhalf_of_pos K e e0))) ;
 End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
+  (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
+  (cp : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice (el (vecs (normedPower (cf_reals Z) r))) (rel (ring (cf_reals Z)))))
+  (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r))))) (v : (el G)) -> prop))
+  (s : (IsL2Space Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
+  (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
+  (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (i : IsDecay (cf_reals Z) (rone (ring (cf_reals Z))) d)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (XYPairs (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z))))))
+  (cl : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) (ux : UniqueChoice (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))) (uq : UniqueChoice (XYPairs (rel (ring (cf_reals Z))) (rel (ring (cf_reals Z)))) (rel (ring (cf_reals Z))))
+  (up : UniqueChoice (rel (ring (cf_reals Z))) (PairOf (cf_reals Z) (normedProduct (cf_reals Z) (fieldNormed (cf_reals Z)) (fieldNormed (cf_reals Z))) (fieldNormed (cf_reals Z))))
+  (V : (Pi (c : (el (vecs (normedPower (cf_reals Z) r)))) -> (Map G G))) (jV : (AreTranslations Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G R V))
+  (cns : (Forall (n : Nat) -> (CountableChoice (Pi (i : Nat) -> (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) n)))))))) (uxs : (Forall (n : Nat) -> (UniqueChoice (el (vecs (normedPower (cf_reals Z) n))) (rel (ring (cf_reals Z))))))
+  (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ja : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IntegralIs (cf_reals Z) (rel (ring (cf_reals Z))) (fn (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) J (bell (cf_reals Z) d (heatRate (cf_reals Z) t)) (a t))))
+  (P : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (rows : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IsHeatRow Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq V (P t) (powerWeight (cf_reals Z) (gaussWeight (cf_reals Z) d (a t) (heatRate (cf_reals Z) t)) r) (rho t))))
+  (uv : (UniqueChoice (el G) (el G))) (M : (rel (ring (cf_reals Z)))) (dm : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (im : (IsDecay (cf_reals Z) M dm))
+  (ck : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))))) (ukk : (UniqueChoice (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))) (rel (ring (cf_reals Z))))) (uf : (UniqueChoice (XYPairs (rel (ring (cf_reals Z))) (el (vecs (normedPower (cf_reals Z) r)))) (rel (ring (cf_reals Z)))))
+  (cn : (CountableChoice Nat)) (cv : (CountableChoice (el G))) (uvc : UniqueChoice (el G) (rel (cf_ring Z))) ;
+open normed_signs (cf_reals Z) ;
+let K := (cf_reals Z) ;
+let F := (normedPower (cf_reals Z) r) ;
+let Whole := (powerIntegral (cf_reals Z) J r) ;
+let simple := (power_simple_integral em Z complete rpart ipart join p J v r) ;
+let moves := (power_translated em (cf_reals Z) complete J v r) ;
+let laws := (power_l2_laws em Z complete rpart ipart join p J v r cp un uc) ;
+let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
+let less x y := (gadd (vecs F) x (gneg (vecs F) y)) ;
+let orders := (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) (o : (rel (ring (cf_reals Z)))) (j : (IntegralIs K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))) (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) => (IsBump K (normedProduct K F F) f)) (fn (f : (NumFun K (XYPairs (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r)))))) => (iterated K (el (vecs (normedPower (cf_reals Z) r))) (el (vecs (normedPower (cf_reals Z) r))) Whole Whole f)) f o)) => (snd (fubini_powers em K complete J v r r up uf f o j))) ;
+let X := (el (vecs (normedPower (cf_reals Z) r))) ;
+
+
+let heat := (fn (t : Scalar) => powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
+Section (S : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (kk : (Pi (t : (rel (ring (cf_reals Z)))) (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (el G))) (pk : IsPerturbedKernel Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq V rho dm S kk) (M0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) M)) ;
+let entry := (fn (t : Scalar) (x y : (el (vecs (normedPower (cf_reals Z) r)))) => rpart (kernelOf Z (el (vecs (normedPower (cf_reals Z) r))) G B kk t x y)) ;
+Schema entries_symmetric (t : Scalar) (t0 : 0 < t) (x y : X) : entry t y x = entry t x y := (eq_map (z. rpart z) ((fst (snd (snd (snd (snd pk))))) t t0 y x)) ;
+Schema entries_between (t : Scalar) (t0 : 0 < t) (x y : X) : Both (dm t * (heat t) (y -_F x) <= entry t x y) (entry t x y <= inv (dm t) * (heat t) (y -_F x)) :=
+  (transport (z. Both (dm t * (heat t) (y -_F x) <= z) (z <= inv (dm t) * (heat t) (y -_F x))) (entries_symmetric em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk M0 t t0 x y)
+    (gaussian_bounds Z F rpart G B V rho dm kk (fn (t : Scalar) => gauss t) (snd (snd (snd (snd (snd pk))))) (fn (t : Scalar) (t0 : 0 < t) (x y : X) => (heat_kernel_value em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows t t0 x y)) t t0 y x)) ;
+Schema entries_jointly_continuous (t : Scalar) (t0 : 0 < t) : IsJointlyContinuous K F (fn (x y : X) => entry t x y) :=
+  (rows_give_joint_continuity K F (powerHilbert Z rpart ipart join r J G m B Q R q n nq) (x. y. rpart (ip (mkInnerProductSpace Z G m B Q q) x y)) (real_part_form (mkInnerProductSpace Z G m B Q q) rpart ipart join p n nq) (kk (half * t)) ((fst (snd (snd pk))) (half * t) (fhalf_of_pos K t t0))) ;
+Schema entries_compose (o t : Scalar) (o0 : 0 < o) (t0 : 0 < t) (x z : X) : IntegralIs K X (fn (f : NumFun K X) => IsBump K F f) Whole (fn (u : X) => entry o x u * entry t u z) (entry (o + t) x z) :=
+  (real_chapman_kolmogorov Z rpart ipart join p em complete F Whole simple G B kk (fst (snd pk)) (fst (snd (snd (snd pk)))) (fst (snd (snd (snd (snd pk))))) o t o0 t0 x z) ;
+Schema heat_weight_above (t : Scalar) (t0 : 0 < t) (z : X) : 0 <= (heat t) z := ((fst (heat_is_unit em K complete d i J v cl un ux cns uxs a ja r t t0)) z) ;
+Schema heat_weight_whole (t : Scalar) (t0 : 0 < t) : IntegralIs K X (fn (f : NumFun K X) => IsBump K F f) Whole (heat t) 1 := (snd (snd (snd (heat_is_unit em K complete d i J v cl un ux cns uxs a ja r t t0)))) ;
+Schema heat_weight_below (t : Scalar) (t0 : 0 < t) : (Exists (D : Scalar) * (Forall (z : X) -> (heat t) z <= D)) :=
+  (exists_elim (D. hD. (exists_intro D (fn (z : X) => (fle_trans (fle_abs K ((heat t) z)) (hD z))))) (fst (snd (heat_is_unit em K complete d i J v cl un ux cns uxs a ja r t t0)))) ;
+Schema heat_weight_smooth (t : Scalar) (t0 : 0 < t) : IsContinuousMap K F (fieldNormed K) (heat t) := (fst (snd (snd (heat_is_unit em K complete d i J v cl un ux cns uxs a ja r t t0)))) ;
+End ;
+End ;

@@ -57,6 +57,7 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (F : NormedSpace K) ;
 open normed_signs K ;
 # a function that is near to uniformly continuous functions within each e > 0 is uniformly continuous
+Schema continuous_of_uniform (f : NumFun K (Vec F)) (u : UniformlyContinuous K F (fieldNormed K) f) : IsContinuousMap K F (fieldNormed K) f := (fn (a : Vec F) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. hd. (exists_intro d (both (fst hd) ((snd hd) a)))) (u e e0))) ;
 Schema uniform_of_same (f g : NumFun K (Vec F)) (u : UniformlyContinuous K F (fieldNormed K) f) (h : (Forall (x : Vec F) -> g x = f x)) : UniformlyContinuous K F (fieldNormed K) g :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. hd. (exists_intro d (both (fst hd) (fn (x y : Vec F) (l : |y -_F x|_F < d) => (flt_eq (eq_trans (eq_map (a. |a - f x|) (eq_sym (h y))) (eq_map (a. |g y - a|) (eq_sym (h x)))) refl ((snd hd) x y l)))))) (u e e0))) ;
 Schema uniform_from_near (f : NumFun K (Vec F)) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (v : NumFun K (Vec F)) * Both (UniformlyContinuous K F (fieldNormed K) v) (Forall (x : Vec F) -> |f x - v x| <= e)))) : UniformlyContinuous K F (fieldNormed K) f :=
