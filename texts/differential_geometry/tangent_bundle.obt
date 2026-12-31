@@ -4,8 +4,8 @@
 # How to read the names:
 #   A, c, h                the charts c(a) of M, and the proof that they are a smooth atlas
 #   TangentBundle          Definition 1.5.1: the pairs of a point m of M and a tangent vector at m
-#   above a                the pairs with m in the domain of the chart c(a): U_x of the notes
-#   bundleValue a z j      the coordinates (x(m), v(a)) of z = (m, v): X_x of the notes. v(a) is the vector v in the chart c(a), j a proof that z lies above(a)
+#   vectorsAbove a          the pairs with m in the domain of the chart c(a): U_x of the notes
+#   bundleValue a z j      the coordinates (x(m), v(a)) of z = (m, v): X_x of the notes. v(a) is the vector v in the chart c(a), j a proof that z lies vectorsAbove(a)
 #   IsBundleChart a C      C is a chart of the tangent bundle with these coordinates
 #
 # Main statements:
@@ -47,12 +47,12 @@ abbrevTerm TangentBundle : Large := (Sigma (m : M) * TangentAt K M E A c m) ;
 
 # The pairs (m, v) of the tangent bundle for which m lies in the domain of the chart c(a).
 # Example: For the circle and the angle on the circle without (1, 0): all arrows, but those at the point (1, 0).
-abbrevTerm above (a : A) : (Sets (TangentBundle K M E A c)) := (fn (z : (TangentBundle K M E A c)) => (domainOf (c a)) (fst z)) ;
+abbrevTerm vectorsAbove (a : A) : (Sets (TangentBundle K M E A c)) := (fn (z : (TangentBundle K M E A c)) => (domainOf (c a)) (fst z)) ;
 
 
 # The coordinates (x(m), v(a)) of the pair (m, v): the coordinates of the foot point in the chart c(a), and those of the vector in this chart.
 # Example: The positive numbers with the charts t and log t, m = 2 and v = (1, 1/2): (2, 1) in the first chart and (log 2, 1/2) in the second.
-abbrevTerm bundleValue (a : A) (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) : Vec (normedProduct K E E) := vpair K E E
+abbrevTerm bundleValue (a : A) (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) : Vec (normedProduct K E E) := vpair K E E
   (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))) ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a j)) ;
 End ;
 
@@ -86,19 +86,19 @@ End ;
 Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (A : (LargeType 0)) (c(a : A) : (Chart M (normSpace K E))) (a : A)
   (C : (Chart (TangentBundle K M E A c) (normSpace K (normedProduct K E E)))) ;
 open normed_signs K ;
-# The domain of the chart C of the tangent bundle is above(a).
+# The domain of the chart C of the tangent bundle is vectorsAbove(a).
 # Example: The circle with the angle on the circle without (1, 0): all arrows but those at the point (1, 0).
-abbrevFm HasDomainAbove := (Forall (z : (TangentBundle K M E A c)) -> Both (Forall (k : (domainOf C) z) -> (above K M E A c a) z)
-  (Forall (j : (above K M E A c a) z) -> (domainOf C) z)) ;
+abbrevFm HasDomainAbove := (Forall (z : (TangentBundle K M E A c)) -> Both (Forall (k : (domainOf C) z) -> (vectorsAbove K M E A c a) z)
+  (Forall (j : (vectorsAbove K M E A c a) z) -> (domainOf C) z)) ;
 
 # The chart C sends (m, v) to a pair with the first part x(m), for the chart x = c(a).
 # Example: The angle of the foot point of an arrow on the circle.
-abbrevFm HasFootPart := (Forall (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (above K M E A c a) z) -> fst
+abbrevFm HasFootPart := (Forall (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (vectorsAbove K M E A c a) z) -> fst
   (fst ((mapOf C) (part (TangentBundle K M E A c) (domainOf C) z k))) =_E (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j)))) ;
 
 # The chart C sends (m, v) to a pair with the second part v(a), the coordinates of v in the chart c(a).
 # Example: The length of an arrow on the circle, with a sign for its direction.
-abbrevFm HasVectorPart := (Forall (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (above K M E A c a) z) -> snd
+abbrevFm HasVectorPart := (Forall (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (vectorsAbove K M E A c a) z) -> snd
   (fst ((mapOf C) (part (TangentBundle K M E A c) (domainOf C) z k))) =_E ((fst (snd z)) (pair (a. (domainOf (c a)) (fst z)) a j))) ;
 
 # The image of the chart C consists of the pairs (e, u) with e in the image of the chart c(a) and any vector u.
@@ -121,7 +121,7 @@ Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField
     (d : IsDerivativeField K E E W hh D) ;
 open normed_signs K ;
 # the change of the charts of M has the derivative D at each point, and D sends the coordinates of v in one chart to those in the other
-Schema change_in_direction (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) (k : (above K M E A c b) z)
+Schema change_in_direction (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) (k : (vectorsAbove K M E A c b) z)
   (w : W (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j)))) : (D (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))))
   ((fst (snd z)) (pair (a. (domainOf (c a)) (fst z)) a j)) =_E ((fst (snd z)) (pair (a. (domainOf (c a)) (fst z)) b k)) :=
   ((((snd (snd z)) (pair (a. (domainOf (c a)) (fst z)) a j)) (pair (a. (domainOf (c a)) (fst z)) b k))
@@ -146,14 +146,15 @@ Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField
   (c(a : A) : (Chart M (normSpace K E)))
   (h : SmoothChartAtlas K M E A c) (a : A) (C : (Chart (TangentBundle K M E A c) (normSpace K (normedProduct K E E)))) (iC : IsBundleChart K M E A c a C) ;
 open normed_signs K ;
-Schema lies_over (s : Part (TangentBundle K M E A c) (domainOf C)) : (above K M E A c a) (fst s) := ((fst ((fst (fst iC)) (fst s))) (snd s)) ;
-Schema foot_part (s : Part (TangentBundle K M E A c) (domainOf C)) (j : (above K M E A c a) (fst s)) : fst (fst ((mapOf C) s)) =_E
+Schema lies_over (s : Part (TangentBundle K M E A c) (domainOf C)) : (vectorsAbove K M E A c a) (fst s) := ((fst ((fst (fst iC)) (fst s))) (snd s)) ;
+Schema foot_part (s : Part (TangentBundle K M E A c) (domainOf C)) (j : (vectorsAbove K M E A c a) (fst s)) : fst (fst ((mapOf C) s)) =_E
   (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j))) := ((((fst (snd iC)) (fst s)) (snd s)) j) ;
-Schema foot_inside (W : Sets (Vec E)) (s : Part (TangentBundle K M E A c) (domainOf C)) (j : (above K M E A c a) (fst s))
+Schema foot_inside (W : Sets (Vec E)) (s : Part (TangentBundle K M E A c) (domainOf C)) (j : (vectorsAbove K M E A c a) (fst s))
   (w : W (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j)))) : W (fst (fst ((mapOf C) s))) :=
   (transport (Vec E) (z. W z) (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j))) (fst (fst ((mapOf C) s)))
     (eq_sym (Vec E) (fst (fst ((mapOf C) s))) (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j))) (foot_part irr fe K M E A c h a C iC s j)) w) ;
-Schema foot_outside (W : Sets (Vec E)) (s : Part (TangentBundle K M E A c) (domainOf C)) (j : (above K M E A c a) (fst s)) (w : W (fst (fst ((mapOf C) s))))
+Schema foot_outside (W : Sets (Vec E)) (s : Part (TangentBundle K M E A c) (domainOf C)) (j : (vectorsAbove K M E A c a) (fst s))
+  (w : W (fst (fst ((mapOf C) s))))
   : W (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j))) :=
   (transport (Vec E) (z. W z) (fst (fst ((mapOf C) s))) (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j)))
     (foot_part irr fe K M E A c h a C iC s j) w) ;
@@ -172,7 +173,8 @@ Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField
     (r : (ReadsAs K M E (domainOf (c a)) (reading K M E (c a)) M E (domainOf (c b)) (reading K M E (c b)) (m. m) W hh)) (D : MapField K E E E)
     (d : IsDerivativeField K E E W hh D) ;
 open normed_signs K ;
-Schema bundle_reads_at (z : (TangentBundle K M E A c)) (s : (domainOf C) z) (t : (domainOf C') z) (j : (above K M E A c a) z) (k : (above K M E A c b) z)
+Schema bundle_reads_at (z : (TangentBundle K M E A c)) (s : (domainOf C) z) (t : (domainOf C') z) (j : (vectorsAbove K M E A c a) z)
+  (k : (vectorsAbove K M E A c b) z)
   (w : W (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j)))) (e : hh (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))) =_E
   (fst ((mapOf (c b)) (part M (domainOf (c b)) (fst z) k)))) :
   Id (Vec (normedProduct K E E)) ((tangentMap K E E hh D) (fst ((mapOf C) (part (TangentBundle K M E A c) (domainOf C) z s))))
@@ -183,7 +185,7 @@ Schema bundle_reads_at (z : (TangentBundle K M E A c)) (s : (domainOf C) z) (t :
     ((fst (snd z)) (pair (a. (domainOf (c a)) (fst z)) b k))
     ((((fst (snd iC)) z) s) j) ((((snd (snd iC)) z) s) j) ((((fst (snd iC')) z) t) k) ((((snd (snd iC')) z) t) k) e
       (change_in_direction irr fe K M E A c h a b W o hh sm r D d z j k w)) ;
-Schema bundle_reads_from (z : (TangentBundle K M E A c)) (s : (domainOf C) z) (j : (above K M E A c a) z)
+Schema bundle_reads_from (z : (TangentBundle K M E A c)) (s : (domainOf C) z) (j : (vectorsAbove K M E A c a) z)
   (w : W (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j)))) :
   (Exists (t : (domainOf C') z) * Id (Vec (normedProduct K E E)) ((tangentMap K E E hh D) (fst ((mapOf C) (part (TangentBundle K M E A c) (domainOf C) z s))))
     (fst ((mapOf C') (part (TangentBundle K M E A c) (domainOf C') z t)))) :=
@@ -214,7 +216,8 @@ Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField
   (h : SmoothChartAtlas K M E A c)
   (C(a : A) : (Chart (TangentBundle K M E A c) (normSpace K (normedProduct K E E)))) (iC(a : A) : IsBundleChart K M E A c a (C a)) (hE : AlwaysApplies K E) ;
 open normed_signs K ;
-Schema bundle_form_at (a b : A) (s : Part (TangentBundle K M E A c) (domainOf (C a))) (j : (above K M E A c a) (fst s)) (k : (above K M E A c b) (fst s))
+Schema bundle_form_at (a b : A) (s : Part (TangentBundle K M E A c) (domainOf (C a))) (j : (vectorsAbove K M E A c a) (fst s))
+  (k : (vectorsAbove K M E A c b) (fst s))
   : HasLocalForm K (TangentBundle K M E A c) (normedProduct K E E) (domainOf (C a)) (reading K (TangentBundle K M E A c) (normedProduct K E E) (C a))
   (TangentBundle K M E A c) (normedProduct K E E) (domainOf (C b)) (reading K (TangentBundle K M E A c) (normedProduct K E E) (C b)) (z. z) s :=
   (exists_elim (W. l. (exists_elim (hh. i. (exists_elim (D. d.
@@ -244,7 +247,7 @@ Schema bundle_atlas : SmoothChartAtlas K (TangentBundle K M E A c) (normedProduc
 
 Schema foot_reads_at (a b : A) (W : Sets (Vec E)) (hh : Fun K E E) (r :
   (ReadsAs K M E (domainOf (c a)) (reading K M E (c a)) M E (domainOf (c b)) (reading K M E (c b)) (m. m) W hh))
-  (s : Part (TangentBundle K M E A c) (domainOf (C a))) (j : (above K M E A c a) (fst s)) (w : W (fst (fst ((mapOf (C a)) s)))) :
+  (s : Part (TangentBundle K M E A c) (domainOf (C a))) (j : (vectorsAbove K M E A c a) (fst s)) (w : W (fst (fst ((mapOf (C a)) s)))) :
   (Exists (k : (domainOf (c b)) (fst (fst s))) * hh (fst (fst ((mapOf (C a)) s))) =_E (fst ((mapOf (c b)) (part M (domainOf (c b)) (fst (fst s)) k)))) :=
   (exists_elim (k. e. (exists_intro (k. hh (fst (fst ((mapOf (C a)) s))) =_E (fst ((mapOf (c b)) (part M (domainOf (c b)) (fst (fst s)) k)))) k
       (eq_trans (Vec E) (hh (fst (fst ((mapOf (C a)) s)))) (hh (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst (fst s)) j))))
@@ -266,7 +269,8 @@ Schema foot_form (a b : A) (s : Part (TangentBundle K M E A c) (domainOf (C a)))
     (domainOf (c b)) (reading K M E (c b)) (z. fst z) s (cylinder K E E W) (mapAfter K (normedProduct K E E) E E hh (firstMap K E E))
     (cylinder_open K E E W o) w
     (fn (n : Nat) => (first_after_class K E hE W o hh n (sm n))) (foot_reads irr fe K M E A c h C iC hE a b W hh r)) ;
-Schema foot_form_at (a b : A) (s : Part (TangentBundle K M E A c) (domainOf (C a))) (j : (above K M E A c a) (fst s)) (k : (domainOf (c b)) (fst (fst s)))
+Schema foot_form_at (a b : A) (s : Part (TangentBundle K M E A c) (domainOf (C a))) (j : (vectorsAbove K M E A c a) (fst s))
+  (k : (domainOf (c b)) (fst (fst s)))
   : HasLocalForm K (TangentBundle K M E A c) (normedProduct K E E) (domainOf (C a)) (reading K (TangentBundle K M E A c) (normedProduct K E E) (C a)) M E
   (domainOf (c b)) (reading K M E (c b)) (z. fst z) s :=
   (exists_elim (W. l. (exists_elim (hh. i. (foot_form irr fe K M E A c h C iC hE a b s W (fst (fst i)) hh (fst (snd i)) (snd (snd i))
@@ -282,14 +286,14 @@ Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField
   (c(a : A) : (Chart M (normSpace K E)))
   (h : SmoothChartAtlas K M E A c) ;
 open normed_signs K ;
-Schema bundle_equal (a : A) (z y : (TangentBundle K M E A c)) (i : (above K M E A c a) z) (j : (above K M E A c a) y)
+Schema bundle_equal (a : A) (z y : (TangentBundle K M E A c)) (i : (vectorsAbove K M E A c a) z) (j : (vectorsAbove K M E A c a) y)
   (e : (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) i))) =_E (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst y) j))))
   (d : ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a i)) =_E ((fst (snd y)) (pair (x0. (domainOf (c x0)) (fst y)) a j))) : Id
   (TangentBundle K M E A c) z y :=
   (bundle_equal_over irr fe K M E A c h a (fst z) (fst y)
     (eq_map (Part M (domainOf (c a))) M (z. fst z) (part M (domainOf (c a)) (fst z) i) (part M (domainOf (c a)) (fst y) j)
       (chart_injective irr M (normSpace K E) (c a) (part M (domainOf (c a)) (fst z) i) (part M (domainOf (c a)) (fst y) j) e)) (snd z) i (snd y) j d) ;
-Schema bundle_value_once (a : A) (z y : (TangentBundle K M E A c)) (i : (above K M E A c a) z) (j : (above K M E A c a) y)
+Schema bundle_value_once (a : A) (z y : (TangentBundle K M E A c)) (i : (vectorsAbove K M E A c a) z) (j : (vectorsAbove K M E A c a) y)
   (e : Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z i) (bundleValue K M E A c a y j)) : Id (TangentBundle K M E A c) z y :=
   (bundle_equal irr fe K M E A c h a z y i j (eq_map (PairOf K E E) (Vec E) (q. fst q) (bundleValue K M E A c a z i) (bundleValue K M E A c a y j) e)
     (eq_map (PairOf K E E) (Vec E) (q. snd q) (bundleValue K M E A c a z i) (bundleValue K M E A c a y j) e)) ;
@@ -297,8 +301,8 @@ Schema pair_equals (x u : Vec E) (p : PairOf K E E) (e : x =_E fst p) (d : u =_E
   (pair_from_parts K E x (fst p) u (snd p) e d) ;
 Schema bundle_value_from (a : A) (m : M) (j : (domainOf (c a)) m) (w : TangentAt K M E A c m) (p : PairOf K E E)
   (e : fst ((mapOf (c a)) (part M (domainOf (c a)) m j)) =_E fst p) (d : (fst w) (pair (x0. (domainOf (c x0)) m) a j) =_E snd p) :
-  (Exists (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p) :=
-  (exists_intro (z. (Exists (j : (above K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p))
+  (Exists (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p) :=
+  (exists_intro (z. (Exists (j : (vectorsAbove K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p))
     (pair (m. TangentAt K M E A c m) m w)
     (exists_intro (j. Id (pt (normSpace K (normedProduct K E E))) (vpair K E E (fst ((mapOf (c a)) (part M (domainOf (c a)) m j)))
       ((fst w) (pair (x0. (domainOf (c x0)) m) a j))) p) j
@@ -306,39 +310,42 @@ Schema bundle_value_from (a : A) (m : M) (j : (domainOf (c a)) m) (w : TangentAt
 Schema bundle_value_at (reach : (Forall (m : M) (p : ChartAt K M E A c m) (u : (el (vecs E))) ->
   (Exists (v : TangentFamily K M E A c m) * TangentWith K M E A c m p u v))) (a : A) (m : M) (j : (domainOf (c a)) m) (p : PairOf K E E)
   (e : fst ((mapOf (c a)) (part M (domainOf (c a)) m j)) =_E fst p) :
-  (Exists (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p) :=
+  (Exists (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p) :=
   (exists_elim (v. i. (bundle_value_from irr fe K M E A c h a m j (pair (v. IsTangent K M E A c m v) v (fst i)) p e (snd i)))
     (((reach m) (pair (a. (domainOf (c a)) m) a j)) (snd p))) ;
 Schema bundle_value_over (reach : (Forall (m : M) (p : ChartAt K M E A c m) (u : (el (vecs E))) ->
   (Exists (v : TangentFamily K M E A c m) * TangentWith K M E A c m p u v))) (a : A) (s : Part M (domainOf (c a))) (p : PairOf K E E)
-  (e : fst ((mapOf (c a)) s) =_E fst p) : (Exists (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E)))
+  (e : fst ((mapOf (c a)) s) =_E fst p) : (Exists (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) * Id
+    (pt (normSpace K (normedProduct K E E)))
   (bundleValue K M E A c a z j) p) := (bundle_value_at irr fe K M E A c h reach a (fst s) (snd s) p e) ;
 Schema bundle_value_reached (reach : (Forall (m : M) (p : ChartAt K M E A c m) (u : (el (vecs E))) ->
   (Exists (v : TangentFamily K M E A c m) * TangentWith K M E A c m p u v))) (a : A) (p : PairOf K E E) (w : (codomainOf (c a)) (fst p)) :
-  (Exists (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p) :=
+  (Exists (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p) :=
   (bundle_value_over irr fe K M E A c h reach a ((inverseOf (c a)) (point (normSpace K E) (codomainOf (c a)) (fst p) w)) p
     (chart_inverse_value M (normSpace K E) (c a) (point (normSpace K E) (codomainOf (c a)) (fst p) w))) ;
-Schema bundle_values_inside : (Forall (a : A) (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) -> (cylinder K E E (codomainOf (c a)))
+Schema bundle_values_inside : (Forall (a : A) (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) -> (cylinder K E E (codomainOf (c a)))
   (bundleValue K M E A c a z j)) :=
-  (fn (a : A) (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) =>
+  (fn (a : A) (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) =>
     (cylinder_point K E (codomainOf (c a)) (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))) (snd ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j)))
     ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a j)))) ;
-Schema bundle_values_once : (Forall (a : A) (z y : (TangentBundle K M E A c)) (i : (above K M E A c a) z) (j : (above K M E A c a) y)
+Schema bundle_values_once : (Forall (a : A) (z y : (TangentBundle K M E A c)) (i : (vectorsAbove K M E A c a) z) (j : (vectorsAbove K M E A c a) y)
   (e : Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z i) (bundleValue K M E A c a y j)) -> Id (TangentBundle K M E A c) z y) :=
-  (fn (a : A) (z y : (TangentBundle K M E A c)) (i : (above K M E A c a) z) (j : (above K M E A c a) y)
+  (fn (a : A) (z y : (TangentBundle K M E A c)) (i : (vectorsAbove K M E A c a) z) (j : (vectorsAbove K M E A c a) y)
     (e : Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z i) (bundleValue K M E A c a y j)) =>
     (bundle_value_once irr fe K M E A c h a z y i j e)) ;
 Schema bundle_values_onto (reach : (Forall (m : M) (p : ChartAt K M E A c m) (u : (el (vecs E))) ->
   (Exists (v : TangentFamily K M E A c m) * TangentWith K M E A c m p u v))) :
   (Forall (a : A) (p : pt (normSpace K (normedProduct K E E))) (w : (cylinder K E E (codomainOf (c a))) p) ->
-  (Exists (z : (TangentBundle K M E A c)) (j : (above K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p)) :=
+  (Exists (z : (TangentBundle K M E A c)) (j : (vectorsAbove K M E A c a) z) * Id (pt (normSpace K (normedProduct K E E))) (bundleValue K M E A c a z j) p)) :=
   (fn (a : A) (p : PairOf K E E) (w : (codomainOf (c a)) (fst p)) => (bundle_value_reached irr fe K M E A c h reach a p w)) ;
 Schema bundle_charts (reach : (Forall (m : M) (p : ChartAt K M E A c m) (u : (el (vecs E))) ->
   (Exists (v : TangentFamily K M E A c m) * TangentWith K M E A c m p u v))) (uc : (Forall (X Y : Large) -> UniqueChoice X Y)) :
   (Exists (C : (Pi (a : A) -> (Chart (TangentBundle K M E A c) (normSpace K (normedProduct K E E))))) *
-  (Forall (a : A) -> (ChartHasValues (TangentBundle K M E A c) (normSpace K (normedProduct K E E)) (above K M E A c a) (cylinder K E E (codomainOf (c a)))
+  (Forall (a : A) -> (ChartHasValues (TangentBundle K M E A c) (normSpace K (normedProduct K E E)) (vectorsAbove K M E A c a)
+    (cylinder K E E (codomainOf (c a)))
   (z. j. (bundleValue K M E A c a z j)) (C a)))) :=
-  (charts_from_values irr (TangentBundle K M E A c) (normSpace K (normedProduct K E E)) A (a. (above K M E A c a)) (a. (cylinder K E E (codomainOf (c a))))
+  (charts_from_values irr (TangentBundle K M E A c) (normSpace K (normedProduct K E E)) A (a. (vectorsAbove K M E A c a))
+    (a. (cylinder K E E (codomainOf (c a))))
     (a. z. j. (bundleValue K M E A c a z j)) (bundle_values_inside irr fe K M E A c h) (bundle_values_once irr fe K M E A c h)
     (bundle_values_onto irr fe K M E A c h reach)
     ((uc (Sigma (a : A) * (Sigma (p : pt (normSpace K (normedProduct K E E))) * (cylinder K E E (codomainOf (c a))) p))) (TangentBundle K M E A c))) ;
@@ -347,7 +354,7 @@ End ;
 Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (A : (LargeType 0))
   (c(a : A) : (Chart M (normSpace K E)))
   (h : SmoothChartAtlas K M E A c) (a : A) (C : (Chart (TangentBundle K M E A c) (normSpace K (normedProduct K E E))))
-    (iC : (ChartHasValues (TangentBundle K M E A c) (normSpace K (normedProduct K E E)) (above K M E A c a) (cylinder K E E (codomainOf (c a)))
+    (iC : (ChartHasValues (TangentBundle K M E A c) (normSpace K (normedProduct K E E)) (vectorsAbove K M E A c a) (cylinder K E E (codomainOf (c a)))
     (z. j. (bundleValue K M E A c a z j)) C)) ;
 open normed_signs K ;
 Schema first_of_value (q : Vec (normedProduct K E E)) (x u : Vec E) (e : Id (pt (normSpace K (normedProduct K E E))) q (vpair K E E x u)) : fst q =_E x :=
@@ -355,11 +362,11 @@ Schema first_of_value (q : Vec (normedProduct K E E)) (x u : Vec E) (e : Id (pt 
 Schema second_of_value (q : Vec (normedProduct K E E)) (x u : Vec E) (e : Id (pt (normSpace K (normedProduct K E E))) q (vpair K E E x u)) : snd q =_E u :=
   (eq_map (PairOf K E E) (Vec E) (q. snd q) q (vpair K E E x u) e) ;
 Schema foot_from_value : HasFootPart K M E A c a C :=
-  (fn (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (above K M E A c a) z) =>
+  (fn (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (vectorsAbove K M E A c a) z) =>
     (first_of_value irr fe K M E A c h a C iC (fst ((mapOf C) (part (TangentBundle K M E A c) (domainOf C) z k)))
     (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))) ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a j)) ((((snd iC) z) k) j))) ;
 Schema vector_from_value : HasVectorPart K M E A c a C :=
-  (fn (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (above K M E A c a) z) =>
+  (fn (z : (TangentBundle K M E A c)) (k : (domainOf C) z) (j : (vectorsAbove K M E A c a) z) =>
     (second_of_value irr fe K M E A c h a C iC (fst ((mapOf C) (part (TangentBundle K M E A c) (domainOf C) z k)))
     (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))) ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a j)) ((((snd iC) z) k) j))) ;
 Schema bundle_chart_from_values : IsBundleChart K M E A c a C :=
