@@ -37,8 +37,8 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (Om 
   (unit : IntegralIs K Om LO E (fn (x : Om) => (rone (ring K))) (rone (ring K))) ;
 open normed_signs K ;
 Schema mean_near_functions (k k' : NumFun K Om) (C : Scalar) (n : (Forall (z : Om) -> |k z - k' z| <= C)) (L L' : Scalar) (i : IntegralIs K Om LO E k L) (i' : IntegralIs K Om LO E k' L') : |L - L'| <= C :=
-  (transport Scalar (z. |L - L'| <= z) (C * 1) C (calc C * 1 = C by algebra) (integral_size_below em K complete Om LO E SO (fn (x : Om) => k x - k' x) (fn (x : Om) => C * 1) (L - L') (C * 1) (integral_is_difference em K complete Om LO E SO k L i k' L' i')
-    (integral_is_multiple em K complete Om LO E SO C (fn (x : Om) => 1) 1 unit) (fn (x : Om) => (transport Scalar (z. |k x - k' x| <= z) C (C * 1) (calc C = C * 1 by algebra) (n x))))) ;
+  (transport (z. |L - L'| <= z) (calc C * 1 = C by algebra) (integral_size_below em complete SO (integral_is_difference em complete SO i i')
+    (integral_is_multiple em complete SO C unit) (fn (x : Om) => (transport (z. |k x - k' x| <= z) (calc C = C * 1 by algebra) (n x))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
@@ -51,13 +51,13 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F :
 open normed_signs K ;
 let Bump := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
 Schema steady_everywhere (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= r) -> |k ((act g) x) - k ((act g') x)| <= e)) :=
-  (exists_elim (r. o. (exists_intro (r. Both (0 < r) (Forall (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= r) -> |k ((act g) x) - k ((act g') x)| <= e)) r (both _ _ (fst o)
-    (fn (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= r) => (transport Om (y. |k y - k ((act g') x)| <= e) ((act (g -_F g')) ((act g') x)) ((act g) x)
-      (eq_trans Om ((act (g -_F g')) ((act g') x)) ((act ((g -_F g') +_F g')) x) ((act g) x) (eq_sym Om ((act ((g -_F g') +_F g')) x) ((act (g -_F g')) ((act g') x)) (law (g -_F g') g' x)) (eq_map (Vec F) Om (u. (act u) x) ((g -_F g') +_F g') g (group_sub_add (vecs F) g g')))
+  (exists_elim (r. o. (exists_intro r (both (fst o)
+    (fn (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= r) => (transport (y. |k y - k ((act g') x)| <= e)
+      (eq_trans (eq_sym (law (g -_F g') g' x)) (eq_map (u. (act u) x) (group_sub_add g g')))
       ((snd o) (g -_F g') ((act g') x) h)))))) (ks e e0)) ;
 Schema box_trace_mean (Q : (Pi (x : Om) (g : Vec F) -> Scalar)) (reduced : (Forall (x : Om) (g : Vec F) -> Q x g = k ((act g) x))) (w : NumFun K (Vec F)) (T : Scalar) (j : IntegralIs K (Vec F) Bump J w T)
     (A : NumFun K Om) (av : (Forall (x : Om) -> IntegralIs K (Vec F) Bump J (fn (g : Vec F) => w g * Q x g) (A x))) : IntegralIs K Om LO E A (T * L) :=
   (mean_of_average em K complete F J S Om LO E SO (fn (g : Vec F) (x : Om) => k ((act g) x)) L (fn (g : Vec F) => keeps k L ik g) cj un uj D (fn (g : Vec F) (x : Om) => kb ((act g) x)) mk cov
-    (fn (e : Scalar) (e0 : 0 < e) => steady_everywhere em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk e e0) ce ch uo 1 unit D0 w T j A
-    (fn (x : Om) => (integral_is_same em K complete (Vec F) Bump J S (fn (g : Vec F) => w g * Q x g) (A x) (av x) (fn (g : Vec F) => w g * k ((act g) x)) (fn (g : Vec F) => (eq_map Scalar Scalar (z. w g * z) (Q x g) (k ((act g) x)) (reduced x g)))))) ;
+    (fn (e : Scalar) (e0 : 0 < e) => steady_everywhere em complete S SO unit law keeps cj un uj ce ch uo cov ik D0 kb ks mk e0) ce ch uo 1 unit D0 w T j A
+    (fn (x : Om) => (integral_is_same em complete S (av x) (fn (g : Vec F) => (eq_map (z. w g * z) (reduced x g)))))) ;
 End ;

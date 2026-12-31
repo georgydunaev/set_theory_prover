@@ -13,26 +13,26 @@ open normed_signs K ;
 let sumW W N := (fn (x : X) => psum K (fn (n : Nat) => (W n) x) N) ;
 Schema later_series (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X)) (a : MajorSeries K X L I f W P) (N : Nat) (e : Scalar) (t : TailBelow K (fn (n : Nat) => I (P n)) N e) :
     MajorSeries K X L I (fn (x : X) => f x - (sumW W N) x) (fn (n : Nat) => W (nadd N n)) (fn (n : Nat) => P (nadd N n)) :=
-  (both _ _ (both _ _ (fn (n : Nat) => (fst (fst a)) (nadd N n)) (fn (n : Nat) => (snd (fst a)) (nadd N n)))
-    (both _ _ (exists_intro (C. PartialSumsBelow K (fn (n : Nat) => I (P (nadd N n))) C) e t)
-      (both _ _ (fn (n : Nat) (x : X) => (fst (snd (snd a))) (nadd N n) x)
+  (both (both (fn (n : Nat) => (fst (fst a)) (nadd N n)) (fn (n : Nat) => (snd (fst a)) (nadd N n)))
+    (both (exists_intro e t)
+      (both (fn (n : Nat) (x : X) => (fst (snd (snd a))) (nadd N n) x)
         (fn (x : X) (b : SumsBounded K (fn (n : Nat) => (P (nadd N n)) x)) => (exists_elim (B. l.
-          (sums_tail K (fn (n : Nat) => (W n) x) (f x) ((snd (snd (snd a))) x (bounded_from_tail K (fn (n : Nat) => (P n) x) (fn (n : Nat) => fle_trans K 0 (|(W n) x|) ((P n) x) (fabs_nonneg K ((W n) x)) ((fst (snd (snd a))) n x)) N B l)) N)) b))))) ;
+          (sums_tail ((snd (snd (snd a))) x (bounded_from_tail K (fn (n : Nat) => (P n) x) (fn (n : Nat) => fle_trans fabs_nonneg ((fst (snd (snd a))) n x)) N B l)) N)) b))))) ;
 Schema mean_below_values (f : NumFun K X) (W P : (Pi (n : Nat) -> NumFun K X)) (a : MajorSeries K X L I f W P) (H : Scalar) (h : IntegralIs K X L I (fn (x : X) => |f x|) H) (e : Scalar) (t : PartialSumsBelow K (fn (n : Nat) => I (P n)) e) : H <= e :=
-  (tends_le K (fn (n : Nat) => I (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) n|)) (fn (n : Nat) => e) H e (abs_values_tend em K complete X L I w f W P a H h) (tends_constant K e)
-    (fn (n : Nat) => (fle_trans K (I (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) n|)) (psum K (fn (n : Nat) => I (P n)) n) e
-      (transport Scalar (z. I (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) n|) <= z) (I (sumW P n)) (psum K (fn (n : Nat) => I (P n)) n) (snd (simple_psum K X L I w P (snd (fst a)) n))
-        (simple_below K X L I w (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) n|) (simple_abs K X L I w (sumW W n) (fst (simple_psum K X L I w W (fst (fst a)) n))) (sumW P n) (fst (simple_psum K X L I w P (snd (fst a)) n))
-          (fn (x : X) => (psum_major K (fn (n : Nat) => (W n) x) (fn (n : Nat) => (P n) x) (fn (n : Nat) => (fst (snd (snd a))) n x) n)))) (t n)))) ;
+  (tends_le (abs_values_tend em complete w a h) (tends_constant e)
+    (fn (n : Nat) => (fle_trans
+      (transport (z. I (fn (x : X) => |psum K (fn (n : Nat) => (W n) x) n|) <= z) (snd (simple_psum w (snd (fst a)) n))
+        (simple_below w (simple_abs w (fst (simple_psum w (fst (fst a)) n))) (fst (simple_psum w (snd (fst a)) n))
+          (fn (x : X) => (psum_major (fn (n : Nat) => (fst (snd (snd a))) n x))))) (t n)))) ;
 Schema simple_mean_near (f : NumFun K X) (J : Scalar) (j : IntegralIs K X L I f J) (e : Scalar) (e0 : 0 < e) : (Exists (r : NumFun K X) * Both (L r) (MeanNear K X L I f r e)) :=
   proof
-    obtain W where o : (Exists (P : (Pi (n : Nat) -> NumFun K X)) * Both (MajorSeries K X L I f W P) (SumsTo K (fn (n : Nat) => I (W n)) J)) by major_of_integral K X L I w f J j
+    obtain W where o : (Exists (P : (Pi (n : Nat) -> NumFun K X)) * Both (MajorSeries K X L I f W P) (SumsTo K (fn (n : Nat) => I (W n)) J)) by major_of_integral w j
     obtain P where a : MajorSeries K X L I f W P and s : SumsTo K (fn (n : Nat) => I (W n)) J by o
-    obtain (N : Nat) where t' : (Forall (k : Nat) -> TailBelow K (fn (n : Nat) => I (P n)) (nadd N k) e) by small_tail em K complete (fn (n : Nat) => I (P n)) (fn (n : Nat) => simple_nonneg K X L I w (P n) ((snd (fst a)) n) (fn (x : X) => fle_trans K 0 (|(W n) x|) ((P n) x) (fabs_nonneg K ((W n) x)) ((fst (snd (snd a))) n x))) (fst (snd a)) e e0
+    obtain (N : Nat) where t' : (Forall (k : Nat) -> TailBelow K (fn (n : Nat) => I (P n)) (nadd N k) e) by small_tail em complete (fn (n : Nat) => simple_nonneg K X L I w (P n) ((snd (fst a)) n) (fn (x : X) => fle_trans fabs_nonneg ((fst (snd (snd a))) n x))) (fst (snd a)) e0
     obtain (H : Scalar) where h : IntegralIs K X L I (fn (x : X) => |f x - (sumW W N) x|) H and l : |J - I (sumW W N)| <= H
-      by integral_is_abs em K complete X L I w (fn (x : X) => f x - (sumW W N) x) (J - I (sumW W N)) (integral_is_difference em K complete X L I w f J j (sumW W N) (I (sumW W N)) (integral_is_simple em K complete X L I w (sumW W N) (fst (simple_psum K X L I w W (fst (fst a)) N))))
-    show (Exists (r : NumFun K X) * Both (L r) (MeanNear K X L I f r e)) with (sumW W N) by (fst (simple_psum K X L I w W (fst (fst a)) N)) and
-      (exists_intro (d. Both (IntegralIs K X L I (fn (x : X) => |f x - (sumW W N) x|) d) (d <= e)) H (both _ _ h
-        (mean_below_values em K complete X L I w (fn (x : X) => f x - (sumW W N) x) (fn (n : Nat) => W (nadd N n)) (fn (n : Nat) => P (nadd N n)) (later_series em K complete X L I w f W P a N e (t' zero)) H h e (t' zero))))
+      by integral_is_abs em complete w (integral_is_difference em complete w j (integral_is_simple em complete w (fst (simple_psum w (fst (fst a)) N))))
+    show (Exists (r : NumFun K X) * Both (L r) (MeanNear K X L I f r e)) with (sumW W N) by (fst (simple_psum w (fst (fst a)) N)) and
+      (exists_intro H (both h
+        (mean_below_values em complete w (later_series em complete w a (t' zero)) h (t' zero))))
   qed ;
 End ;
