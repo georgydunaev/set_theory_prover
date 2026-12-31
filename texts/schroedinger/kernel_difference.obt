@@ -4,10 +4,23 @@
 #
 #   difference_row       the values of chi (S' v - S v) are the integrals of chi(x) (p'(y, x) - p(y, x)) f(y), for the real and the imaginary part of f
 #   young_for_kernels    the bound, by young_inequality (young_kernel.obt)
-#   young_for_adjoint    the same bound for S' (chi v) - S (chi v), if S and S' are symmetric
+#   cut_before_bounded   the same bound for S' (chi v) - S (chi v), if S and S' are symmetric: it is the adjoint
 #
 # Letters: W is the multiplication by chi, and ra(x) is the row of S at x: S v is the class of x -> <ra(x), v>. |v|^2 is written Q v.
 use "young_kernel.obt";
+
+Section (E : InnerProductSpace) (S S' W : Operator E) (sS : (SymmetricOperator E S)) (sS' : (SymmetricOperator E S')) (sW : (SymmetricOperator E W)) ;
+open inner_signs E ;
+let after := (fn (x : Vec) => W (vsub E (S' x) (S x))) ;
+let before := (fn (x : Vec) => vsub E (S' (W x)) (S (W x))) ;
+Schema cut_moved (x y : Vec) : inner (vsub E (S' (W x)) (S (W x))) y =_C inner x (W (vsub E (S' y) (S y))) :=
+  (eq_trans Complex (inner (vsub E (S' (W x)) (S (W x))) y) (inner (S' (W x)) y -_C inner (S (W x)) y) (inner x (W (vsub E (S' y) (S y)))) (inner_sub_left E (S' (W x)) (S (W x)) y)
+    (eq_trans Complex (inner (S' (W x)) y -_C inner (S (W x)) y) (inner (W x) (S' y) -_C inner (W x) (S y)) (inner x (W (vsub E (S' y) (S y))))
+      (eq_map2 Complex Complex Complex (r. s. r -_C s) (inner (S' (W x)) y) (inner (W x) (S' y)) (inner (S (W x)) y) (inner (W x) (S y)) (sS' (W x) y) (sS (W x) y))
+      (eq_trans Complex (inner (W x) (S' y) -_C inner (W x) (S y)) (inner (W x) (vsub E (S' y) (S y))) (inner x (W (vsub E (S' y) (S y)))) (eq_sym Complex (inner (W x) (vsub E (S' y) (S y))) (inner (W x) (S' y) -_C inner (W x) (S y)) (inner_sub_right E (W x) (S' y) (S y))) (sW x (vsub E (S' y) (S y)))))) ;
+Schema cut_before_bounded (c : Real) (c0 : 0_R <=_R c) (b : (Forall (x : Vec) -> sqnorm (W (vsub E (S' x) (S x))) <=_R c *_R sqnorm x)) (x : Vec) : sqnorm (vsub E (S' (W x)) (S (W x))) <=_R c *_R sqnorm x :=
+  ((snd (adjoint_bound E after c (both (0_R <=_R c) (Forall (x : Vec) -> sqnorm (W (vsub E (S' x) (S x))) <=_R c *_R sqnorm x) c0 b) before (fn (x y : Vec) => (cut_moved E S S' W sS sS' sW x y)))) x) ;
+End ;
 
 Section (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
   (G : AbelianGroup) (B : (Form G (additive (cf_ring Z)))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (S : (Map G G)) (ra : (Pi (x : X) -> (el G))) (ker : (Pi (y x : X) -> (rel (cf_ring Z)))) ;
