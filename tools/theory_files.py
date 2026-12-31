@@ -26,7 +26,7 @@ from tools.polyml import poly_version  # noqa: E402
 STORE = os.path.join(REPO, "build", "obt_verdicts")
 WRITTEN = os.path.join(REPO, "build", "obt_written")
 WRITTEN_KEPT = 5000    # files, 50 kB each; texts/ has about 1,000
-CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_files.ML")]
+CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_fill.ML", "obt_files.ML")]
 DRIVER = os.path.join(REPO, "tools", "theory_check.py")
 CONST = re.compile(r"(?<!\S)Const(?!\S)(.*?)(?<!\S)End(?!\S)", re.S)
 USE = re.compile(r'\s*use\s+"([^"\n]+\.obt)"\s*;\s*(#.*)?$')

@@ -72,7 +72,7 @@ def obt_check(files: theory_files.Files, paths: List[str], timeout: int, heap: i
            TextIO.output (output, "DONE=" ^ Int.toString number ^ "|" ^ Time.toString (Time.now () - !started) ^ "\\n");
            TextIO.flushOut output; started := Time.now ());
         fun keep (number, kept) = {keep};
-        val _ = ObtFiles.checkEach {{ saved = !obtKept, keep = keep, report = report }} (List.map (fn (i, used, own) => (i, List.map text used, text own)) [{", ".join(jobs)}]);
+        val _ = ObtFiles.checkEach {{ fill = ObtFill.fill, saved = !obtKept, keep = keep, report = report }} (List.map (fn (i, used, own) => (i, List.map text used, text own)) [{", ".join(jobs)}]);
         """, timeout=timeout, heap=heap)
         with open(verdicts, encoding="utf-8") as f:
             lines = f.read().split("\n")[:-1]    # what stands after the last line end was not written completely
