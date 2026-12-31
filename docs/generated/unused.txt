@@ -107,18 +107,17 @@ texts/numbers/real_numbers.obt
 texts/integration/l2_classes.obt
   Def: l2Space
 
-== Programs written as theory files: 17
-program/obt/std/pairs.obt
-  Type: Sum (only in examples)
-  Symbol of Sum: inl, inr, sum_rec
+== Programs written as theory files: 13
 program/obt/categories/arrow.obt
   Const: f
 program/obt/std/string.obt
-  Symbol of Bit: bit_rec
-  Symbol of UChar8: uchar8_rec
   Const: charString
 program/obt/std/decimal.obt
   Const: numbers (only in examples)
+program/obt/checkers/proof_words.obt
+  Symbol of Store: branches_rec
+program/obt/checkers/base_checker.obt
+  Symbol of Form: terms_rec
 program/obt/obt_type_checker.obt
   Type: Id
   Symbol of Id: refl
