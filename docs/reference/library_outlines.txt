@@ -481,6 +481,10 @@ functional_analysis/strict_limit_complete | Strict inductive limits of complete 
 functional_analysis/waves_determine | The operators sin(s A) determine f(A)
 functional_analysis/group_calculus | The functional calculus of a unitary group
 functional_analysis/moved_calculus | Functions of Q moved by the Weyl relation
+functional_analysis/model_maps | Averages of f(Q) U(t) x over t
+functional_analysis/good_primitive | Lipschitz functions with compact support and their primitives
+functional_analysis/model_map_laws | Maps from functions on the line to vectors
+functional_analysis/model_products | Inner products of two such maps
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
