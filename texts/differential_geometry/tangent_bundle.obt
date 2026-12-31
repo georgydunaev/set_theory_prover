@@ -28,9 +28,6 @@ use "../analysis/norm_basis.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema norm_open_same (F : NormedSpace K) (V V' : Sets (Vec F)) (to : (Forall (q : Vec F) (i : V q) -> V' q)) (back : (Forall (q : Vec F) (i : V' q) -> V q))
-  (o : IsNormOpen K F V) : IsNormOpen K F V' :=
-  (fn (p : Vec F) (w : V' p) => (norm_ball_within K F V V' p to ((o p) ((back p) w)))) ;
 Schema pair_from_parts (E : NormedSpace K) (x y v w : Vec E) (e : x =_E y) (f : v =_E w) : Id (PairOf K E E) (vpair K E E x v) (vpair K E E y w) :=
   (eq_trans (PairOf K E E) (vpair K E E x v) (vpair K E E y v) (vpair K E E y w) (eq_map (Vec E) (PairOf K E E) (z. vpair K E E z v) x y e)
     (eq_map (Vec E) (PairOf K E E) (z. vpair K E E y z) v w f)) ;
@@ -285,12 +282,6 @@ Section (irr : ProofIrrelevance) (fe : FunctionExtensionality) (K : OrderedField
   (c(a : A) : (Chart M (normSpace K E)))
   (h : SmoothChartAtlas K M E A c) ;
 open normed_signs K ;
-Schema chart_value_any (a : A) (z : (TangentBundle K M E A c)) (i j : (above K M E A c a) z) : (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) i))) =_E
-  (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) j))) := (eq_map ((domainOf (c a)) (fst z)) (Vec E)
-  (k. (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) k)))) i j (((irr ((domainOf (c a)) (fst z))) i) j)) ;
-Schema vector_value_any (a : A) (z : (TangentBundle K M E A c)) (i j : (above K M E A c a) z) : ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a i)) =_E
-  ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a j)) := (eq_map ((domainOf (c a)) (fst z)) (Vec E)
-  (k. ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a k))) i j (((irr ((domainOf (c a)) (fst z))) i) j)) ;
 Schema bundle_equal (a : A) (z y : (TangentBundle K M E A c)) (i : (above K M E A c a) z) (j : (above K M E A c a) y)
   (e : (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst z) i))) =_E (fst ((mapOf (c a)) (part M (domainOf (c a)) (fst y) j))))
   (d : ((fst (snd z)) (pair (x0. (domainOf (c x0)) (fst z)) a i)) =_E ((fst (snd y)) (pair (x0. (domainOf (c x0)) (fst y)) a j))) : Id
