@@ -8,9 +8,9 @@ fun refused part name f =
   (ignore (f ()); fail (name ^ ": accepted"))
   handle e => if String.isSubstring part (exnMessage e) then ok (name ^ ": refused") else fail (name ^ ": other error " ^ exnMessage e)
 val c0 = Ctx_EQuote (XCtx [])
-val cert = PedestalDefinitions.new_general_definition {name = "axm_meta_conecessitation", bound_vars = [], body = fn _ => Impl Top Top}
+val of_F = Omnis (A13 c0)
 val good = name_theorem "thm_test_released" (A13 c0)
-val bad = name_theorem "thm_test_of_F" (PedestalDef cert [])
+val bad = name_theorem "thm_test_of_F" of_F
 
 val _ = accepted "release" (fn () => release_proof "thm_test_released")
 val _ = accepted "release again" (fn () => release_proof "thm_test_released")
@@ -19,10 +19,10 @@ val _ = accepted "a citation is checked" (fn () => check (prf (AndR good good)))
 val released = "was checked and released"
 val _ = refused released "the proof" (fn () => named_theorem "thm_test_released")
 val _ = refused released "the axioms used" (fn () => axioms_used (prf good))
-val _ = refused released "the unchecked assumptions" (fn () => unchecked_assumptions (prf good))
+val _ = refused released "the principles used" (fn () => principles_used (prf good))
 val _ = refused "already names another statement" "another statement with this name"
-          (fn () => name_theorem "thm_test_released" (PedestalDef cert []))
-val _ = refused "cites unchecked postulate" "release of a proof that is not in T" (fn () => release_proof "thm_test_of_F")
+          (fn () => name_theorem "thm_test_released" of_F)
+val _ = refused "uses Omnis" "release of a proof that is not in T" (fn () => release_proof "thm_test_of_F")
 val _ = accepted "its proof is still there" (fn () => named_theorem "thm_test_of_F")
 val _ = refused "no theorem is named" "release of an unknown name" (fn () => release_proof "thm_test_unknown")
 end;

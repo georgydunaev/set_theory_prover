@@ -97,7 +97,7 @@ WORDS = {
     r"concatenated": "context-operations", r"premises?": "glossary:mktd1/inference-rule",
     r"pedestal": "glossary:mktd1/pedestal", r"object-level|reflective": "glossary:mktd1/object-level",
     r"quotations?|antiquotations?|antiquoted?": "glossary:mktd1/quotation",
-    r"unchecked postulate": "glossary:mktd1/postulate", r"definitions?": "glossary:math/definition",
+    r"definitions?": "glossary:math/definition",
     r"occurs? free|free variables?": "glossary:math/bound-occurrence",
     r"predicate symbol|class symbol": "glossary:mktd1/symbol", r"binders?": "binders",
 }

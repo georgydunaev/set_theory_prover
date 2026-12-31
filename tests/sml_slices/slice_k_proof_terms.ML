@@ -10,9 +10,7 @@
     3. checks def_is_proper_class in particular: its proof is PPedestalDef_prf ("def_is_proper_class", [K]) and it
        proves (F, [] |- forall K ((K proper) <-> ~(K set)));
     4. checks every definition registered in the pedestal: PedestalDefByName name (lookup_vars name)
-       proves exactly lookup_formula name (this is how the generator obtains definition proofs);
-    5. checks the pedestal flag Thm.unchecked_assumptions: it marks every theorem that depends on an
-       unchecked statement, directly or through other theorems.
+       proves exactly lookup_formula name (this is how the generator obtains definition proofs).
   The full index (every entry) is checked by mktd1/library/entry_proofs.ML when the library loads;
   tools/verify_pedestals.sh also checks that "val _ : Prf = <formula>" is a compile error.
 
@@ -79,19 +77,6 @@ struct
   fun is_proper_def_node (Prf_id (PPedestalDef_prf ("def_is_proper_class", [_]))) = true
     | is_proper_def_node _ = false
 
-  (* 5. The unchecked flag: a theorem derived from an unchecked (allowlisted) statement carries it,
-        and nothing outside the pedestal can remove it; a fully checked proof has none. *)
-  val _ = PedestalDefinitions.new_general_definition
-            {name = "axm_meta_conecessitation", bound_vars = [], body = fn _ => top}
-  val th_unchecked = Thm.PedestalDefByName "axm_meta_conecessitation" []
-  val th_derived = Thm.MP th_unchecked (A1 c0 top top)
-  val flag_cases = [
-    ("unchecked statement flags itself", Thm.unchecked_assumptions (Thm.prf th_unchecked) = ["axm_meta_conecessitation"]),
-    ("a theorem derived from it carries the flag", Thm.unchecked_assumptions (Thm.prf th_derived) = ["axm_meta_conecessitation"]),
-    ("a fully checked proof has no flag", Thm.unchecked_assumptions p_mp = []),
-    ("a conservative definition is not flagged", Thm.unchecked_assumptions p_3_03 = [])
-  ]
-
   (* 4. Every registered pedestal definition *)
   fun registered_ok n =
     let val th = Thm.PedestalDefByName n (PedestalDefinitions.lookup_vars n)
@@ -108,7 +93,6 @@ struct
         @ [check ("def_is_proper_class: proof term is PPedestalDef_prf (\"def_is_proper_class\", [K])", is_proper_def_node p_3_03),
            check ("def_is_proper_class: it proves (F, [] |- forall K ((K proper) <-> ~(K set)))",
                   derives (p_3_03, fm_stmt proper_def_formula))]
-        @ List.map (fn (n, ok) => check ("unchecked flag: " ^ n, ok)) flag_cases
         @ List.map (fn n => check ("registered definition " ^ n, registered_ok n))
             (PedestalDefinitions.list_registered_names ())
       val passed = List.length (List.filter (fn b => b) rs)
