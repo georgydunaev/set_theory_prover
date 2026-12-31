@@ -48,6 +48,11 @@ Schema family_of_opposite (h : Scalar) (x : Vec E) : (T h) (-_E x) =_E -_E (T h)
 Schema opposites_equal (x y z : Vec E) (e : z =_E -_E x) (e' : z =_E -_E y) : x =_E y :=
   (eq_trans (calc x =_E -_E (-_E x) by algebra) (eq_trans (eq_map (z. -_E z) (eq_trans (eq_sym e) e')) (calc -_E (-_E y) =_E y by algebra))) ;
 
+Section (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) (sm : HasSlopeMaps K E T Q c) ;
+Schema slope_map_bound (r : Scalar) (r0 : 0 < r) (x : Vec E) : |(Q r) x|_E <= inv r * c r * |x|_E :=
+  (fle_trans (fle_of_eq (eq_sym (calc inv r * (r * |(Q r) x|_E) = inv r * r * |(Q r) x|_E by algebra = 1 * |(Q r) x|_E by finv_left K r (fpos_ne_zero K r r0) = |(Q r) x|_E by algebra)))
+    (fle_trans (fmul_le (fst (finv_pos r0)) (snd ((snd (sm r r0)) x))) (fle_of_eq (calc inv r * (c r * |x|_E) = inv r * c r * |x|_E by algebra)))) ;
+End ;
 Section (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) (sm : HasSlopeMaps K E T Q c) (X : Path K E) (o : IsOrbit K E T X) ;
 let slopeHere := (orbitSlope K E Q X) ;
 Schema slope_on_orbit (t : Scalar) (t0 : 0 < t) : HasSlope0 K E T (X t) (-_E slopeHere t) :=
@@ -116,8 +121,7 @@ Schema later_slope_value (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : slopeHere (r
     (one_slope K E T (X (r + s)) (-_E slopeHere (r + s)) (-_E (Q r) (X s)) (slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o (r + s) (later_time_positive em K E T lT sT cT M d i M0 bT r s (fst r0) s0))
       (slope_at_same_point em K E T lT sT cT M d i M0 bT ((T r) (X s)) (X (r + s)) (-_E (Q r) (X s)) (o r s (fst r0) s0) (fst ((snd (sm r r0)) (X s)))))) ;
 Schema later_slope_bound (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : |slopeHere (r + s)|_E <= inv r * c r * |X s|_E :=
-  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|_E) (later_slope_value em K E T lT sT cT M d i M0 bT Q c sm X o r s r0 s0)) (eq_sym (calc inv r * (r * |(Q r) (X s)|_E) = inv r * r * |(Q r) (X s)|_E by algebra = 1 * |(Q r) (X s)|_E by finv_left K r (fpos_ne_zero K r r0) = |(Q r) (X s)|_E by algebra))))
-    (fle_trans (fmul_le (fst (finv_pos r0)) (snd ((snd (sm r r0)) (X s)))) (fle_of_eq (calc inv r * (c r * |X s|_E) = inv r * c r * |X s|_E by algebra)))) ;
+  (fle_trans (fle_of_eq (eq_map (z. |z|_E) (later_slope_value em K E T lT sT cT M d i M0 bT Q c sm X o r s r0 s0))) (slope_map_bound em K E T lT sT cT M d i M0 bT Q c sm r r0 (X s))) ;
 End ;
 
 Section (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) (sm : HasSlopeMaps K E T Q c) (X : Path K E) (o : IsOrbit K E T X) ;
@@ -133,5 +137,20 @@ Schema orbit_derivative_bound (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) (n : Nat)
     (n. h. (fle_trans (fle_of_eq (eq_map (z. |(Dn (succ n)) z|_E) (calc (fnat K n + 1) * r + s = r + (fnat K n * r + s) by algebra)))
       (fle_trans (later_slope_bound em K E T lT sT cT M d i M0 bT Q c sm (Dn n) (derivative_is_orbit em K E T lT sT cT M d i M0 bT Q c sm X o n) r (fnat K n * r + s) r0 (derivative_times_positive em K E T lT sT cT M d i M0 bT Q c sm X o n r s r0 s0))
         (fmul_le (fmul_nonneg (fst (finv_pos r0)) (fst (sm r r0))) h)))) n) ;
+End ;
+
+# ---- the slopes of two orbits ----
+Section (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) (sm : HasSlopeMaps K E T Q c) ;
+Schema slope_map_of_difference (r : Scalar) (r0 : 0 < r) (x y : Vec E) : (Q r) (x -_E y) =_E (Q r) x -_E (Q r) y :=
+  (opposites_equal em K E T lT sT cT M d i M0 bT ((Q r) (x -_E y)) ((Q r) x -_E (Q r) y) (-_E (Q r) (x -_E y)) (refl (-_E (Q r) (x -_E y)))
+    (one_slope K E T ((T r) (x -_E y)) (-_E (Q r) (x -_E y)) (-_E ((Q r) x -_E (Q r) y)) (fst ((snd (sm r r0)) (x -_E y)))
+      (slope_at_same_point em K E T lT sT cT M d i M0 bT ((T r) x +_E (-1) \Scaling_E (T r) y) ((T r) (x -_E y)) (-_E ((Q r) x -_E (Q r) y))
+        (eq_trans (eq_map (z. (T r) x +_E z) (scaled_minus_one K E ((T r) y))) (eq_sym (linear_sub K E E (T r) (lT r) x y)))
+        (transport (Vec E) (z. HasSlope0 K E T ((T r) x +_E (-1) \Scaling_E (T r) y) z) (-_E (Q r) x +_E (-1) \Scaling_E (-_E (Q r) y)) (-_E ((Q r) x -_E (Q r) y))
+          (eq_trans (eq_map (z. -_E (Q r) x +_E z) (scaled_minus_one K E (-_E (Q r) y))) (calc -_E (Q r) x +_E (-_E (-_E (Q r) y)) =_E -_E ((Q r) x -_E (Q r) y) by algebra))
+          (slope0_sum K E T lT ((T r) x) (-_E (Q r) x) ((-1) \Scaling_E (T r) y) ((-1) \Scaling_E (-_E (Q r) y)) (fst ((snd (sm r r0)) x)) (slope0_scaled K E T lT (-1) ((T r) y) (-_E (Q r) y) (fst ((snd (sm r r0)) y)))))))) ;
+Schema later_slopes_near (X X' : Path K E) (o : IsOrbit K E T X) (o' : IsOrbit K E T X') (r s s' e : Scalar) (r0 : 0 < r) (s0 : 0 < s) (s0' : 0 < s') (n : IsNear K E e (X s) (X' s')) : IsNear K E (inv r * c r * e) ((orbitSlope K E Q X) (r + s)) ((orbitSlope K E Q X') (r + s')) :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_E) (eq_trans (group_sub_eq (vecs E) ((orbitSlope K E Q X) (r + s)) ((Q r) (X s)) ((orbitSlope K E Q X') (r + s')) ((Q r) (X' s')) (later_slope_value em K E T lT sT cT M d i M0 bT Q c sm X o r s r0 s0) (later_slope_value em K E T lT sT cT M d i M0 bT Q c sm X' o' r s' r0 s0')) (eq_sym (slope_map_of_difference em K E T lT sT cT M d i M0 bT Q c sm r r0 (X s) (X' s'))))))
+    (fle_trans (slope_map_bound em K E T lT sT cT M d i M0 bT Q c sm r r0 (X s -_E X' s')) (fmul_le (fmul_nonneg (fst (finv_pos r0)) (fst (sm r r0))) n))) ;
 End ;
 End ;
