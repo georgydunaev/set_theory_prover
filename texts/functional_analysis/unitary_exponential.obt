@@ -1,0 +1,161 @@
+# texts/functional_analysis/unitary_exponential.obt
+# e^(i t A) for a bounded self-adjoint operator A on a complex Hilbert space: the operators cos(t A) + i sin(t A) of the functional calculus are the unitary group
+# of A. So the group that the theorem of Stone gives is the exponential.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Proposition 2.75, here for bounded operators.
+#
+# How to read the names (Co and Si are functions with the laws of cosine and sine, see cosine_laws.obt; P is the spectral family of A):
+#   IsExponentialOf t T     T is f(A) for f(r) = Co(t r) + i Si(t r)
+#   IsGroupOf U             U is a unitary group with U(t) x = x + t i A x + o(t) (stone_converse.obt)
+# Proved:
+# - exponential_exists: there is a family V such that V(t) is e^(i t A) for each t;
+# - exponential_sum, exponential_start, exponential_keeps_length: V(s + t) = V(s) V(t), V(0) = 1 and |V(t) x| = |x|;
+# - exponential_slope: V(t) x = x + t i A x + o(t);
+# - exponential_is_group: V is the unitary group of A;
+# - stone_group_is_exponential: so each unitary group U of A has U(t) x = T x for the operator T = e^(i t A).
+#
+# [WHY] The error V(h) x - x - h i A x is the operator of the function (Co(h r) - 1) + i (Si(h r) - h r), which is at most a constant times h^2 on the spectrum.
+# So the length of the function on the spectrum gives the derivative, and no series is used.
+# Premises: those of complex_functions.obt and stone_converse.obt, and functions Co and Si, which exist by cosine_sine_exist (cosine_sine.obt).
+use "complex_spectral_mapping.obt";
+use "stone_converse.obt";
+use "../analysis/cosine_laws.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- estimates for cosine and sine ----
+
+# |F(x + h) - F(x)| <= e for all x, if h is small
+# Example: F(r) = 2 r.
+# Counterexample: F(r) = r^2.
+abbrevFm MovesLittle (F : (Pi (x : Scalar) -> Scalar)) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |F (x + h) - F x| <= e))) ;
+Schema moved_time (t r s : Scalar) : t * r + t * (s - r) = t * s := (calc t * r + t * (s - r) = t * s by algebra) ;
+Schema scaled_time_continuous (F : (Pi (x : Scalar) -> Scalar)) (m : MovesLittle K F) (t a b : Scalar) : CurveContinuous K (fieldNormed K) (fn (r : Scalar) => F (t * r)) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) =>
+    proof
+      obtain q where hq by m e e0
+      obtain d where hd by small_factor K (|t|) q (fabs_nonneg K t) (fst hq)
+      show (Exists (d : Scalar) * Both (0 < d) (CurveNear K (fieldNormed K) (fn (r : Scalar) => F (t * r)) a b r e d)) by
+        exists_intro (d. Both (0 < d) (CurveNear K (fieldNormed K) (fn (r : Scalar) => F (t * r)) a b r e d)) d
+          (both (0 < d) (CurveNear K (fieldNormed K) (fn (r : Scalar) => F (t * r)) a b r e d) (fst hd)
+            (fn (s : Scalar) (as : a <= s) (sb : s <= b) (n : |s - r| < d) =>
+              proof
+                have l : |t * (s - r)| <= q by fle_trans K (|t * (s - r)|) (d * |t|) q
+                  (fle_eq K (|t| * |s - r|) (|t * (s - r)|) (|t| * d) (d * |t|) (eq_sym Scalar (|t * (s - r)|) (|t| * |s - r|) (fabs_mul K t (s - r))) (rmul_comm Ring (|t|) d) (fmul_le K (|s - r|) d (|t|) (fabs_nonneg K t) (fst n))) (snd (snd hd))
+                show |F (t * s) - F (t * r)| <= e by transport Scalar (z. |F z - F (t * r)| <= e) (t * r + t * (s - r)) (t * s) (moved_time K t r s) ((snd hq) (t * r) (t * (s - r)) l)
+              qed))
+    qed) ;
+Schema same_moved (x h : Scalar) : h = x + h - x := (calc h = x + h - x by algebra) ;
+Schema identity_moves_little : MovesLittle K (fn (x : Scalar) => x) :=
+  (fn (e : Scalar) (e0 : 0 < e) => exists_intro (d. Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |x + h - x| <= e)) e
+    (both (0 < e) (Forall (x h : Scalar) (l : |h| <= e) -> |x + h - x| <= e) e0 (fn (x h : Scalar) (l : |h| <= e) => transport Scalar (z. |z| <= e) h (x + h - x) (same_moved K x h) l))) ;
+
+Section (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) ;
+Schema angle_close (e r : Scalar) (k : CloseToStart K Co Si e r) (t : Scalar) (h : |t| <= r) : Both (|Si t| <= e) (|Co t - 1| <= e) :=
+  (or_elim (0 <= t) (t <= 0) (Both (|Si t| <= e) (|Co t - 1| <= e))
+    (t0. k t t0 (fle_trans K t (|t|) r (fle_abs K t) h))
+    (t0. proof
+      have a : Both (|Si (-t)| <= e) (|Co (-t) - 1| <= e) by k (-t) (fneg_nonneg K t t0) (fle_trans K (-t) (|t|) r (fneg_le_abs K t) h)
+      have s : |Si (-t)| = |Si t| by eq_trans Scalar (|Si (-t)|) (| -Si t|) (|Si t|) (eq_map Scalar Scalar (z. |z|) (Si (-t)) (-Si t) (sine_odd K Co Si cs t)) (fabs_neg K (Si t))
+      show Both (|Si t| <= e) (|Co t - 1| <= e) by both (|Si t| <= e) (|Co t - 1| <= e) (transport Scalar (z. z <= e) (|Si (-t)|) (|Si t|) s (fst a))
+        (transport Scalar (z. |z - 1| <= e) (Co (-t)) (Co t) (cosine_even K Co Si cs t) (snd a))
+    qed)
+    (fle_total K 0 t)) ;
+Schema square_of_opposite_time (t : Scalar) : (-t) * (-t) = t * t := (calc (-t) * (-t) = t * t by algebra) ;
+Schema opposite_distance (s t : Scalar) : -s - (-t) = -(s - t) := (calc -s - (-t) = -(s - t) by algebra) ;
+Schema start_close (M b : Scalar) (k : NearStart K Co Si M b) (t : Scalar) (h : |t| <= b) : Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) :=
+  (or_elim (0 <= t) (t <= 0) (Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)))
+    (t0. k t t0 (fle_trans K t (|t|) b (fle_abs K t) h))
+    (t0. proof
+      have a : Both (|Si (-t) - (-t)| <= M * ((-t) * (-t))) (|Co (-t) - 1| <= M * ((-t) * (-t))) by k (-t) (fneg_nonneg K t t0) (fle_trans K (-t) (|t|) b (fneg_le_abs K t) h)
+      have a' : Both (|Si (-t) - (-t)| <= M * (t * t)) (|Co (-t) - 1| <= M * (t * t)) by transport Scalar (z. Both (|Si (-t) - (-t)| <= M * z) (|Co (-t) - 1| <= M * z)) ((-t) * (-t)) (t * t) (square_of_opposite_time K Co Si cs t) a
+      have s : |Si (-t) - (-t)| = |Si t - t| by eq_trans Scalar (|Si (-t) - (-t)|) (| -(Si t - t)|) (|Si t - t|)
+        (eq_map Scalar Scalar (z. |z|) (Si (-t) - (-t)) (-(Si t - t)) (eq_trans Scalar (Si (-t) - (-t)) (-Si t - (-t)) (-(Si t - t)) (eq_map Scalar Scalar (z. z - (-t)) (Si (-t)) (-Si t) (sine_odd K Co Si cs t)) (opposite_distance K Co Si cs (Si t) t))) (fabs_neg K (Si t - t))
+      show Both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) by both (|Si t - t| <= M * (t * t)) (|Co t - 1| <= M * (t * t)) (transport Scalar (z. z <= M * (t * t)) (|Si (-t) - (-t)|) (|Si t - t|) s (fst a'))
+        (transport Scalar (z. |z - 1| <= M * (t * t)) (Co (-t)) (Co t) (cosine_even K Co Si cs t) (snd a'))
+    qed)
+    (fle_total K 0 t)) ;
+Schema two_small_parts (x y u v e : Scalar) (hx : |x| <= 1) (hy : |y| <= 1) (hu : |u| <= half * e) (hv : |v| <= half * e) : |x * u + y * v| <= e :=
+  (transport Scalar (z. |x * u + y * v| <= z) (half * e + half * e) e (fhalf_sum K e)
+    (fle_trans K (|x * u + y * v|) (|x * u| + |y * v|) (half * e + half * e) (fabs_triangle K (x * u) (y * v)) (fle_add_both K (|x * u|) (half * e) (|y * v|) (half * e) (unit_times K x hx u (half * e) hu) (unit_times K y hy v (half * e) hv)))) ;
+Schema swapped_circle (x : Scalar) : Co x * Co x + Si x * Si x = 1 := (eq_trans Scalar (Co x * Co x + Si x * Si x) (Si x * Si x + Co x * Co x) 1 (calc Co x * Co x + Si x * Si x = Si x * Si x + Co x * Co x by algebra) (unit_circle K Co Si cs x)) ;
+Schema cosine_step (a b u v : Scalar) : a * (u - 1) + (-b) * v = a * u - b * v - a := (calc a * (u - 1) + (-b) * v = a * u - b * v - a by algebra) ;
+Schema sine_step (a b u v : Scalar) : b * (u - 1) + a * v = b * u + a * v - b := (calc b * (u - 1) + a * v = b * u + a * v - b by algebra) ;
+Schema cosine_moves_little : MovesLittle K Co :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    proof
+      obtain r where hr by close_to_start K Co Si cs (half * e) (fhalf_of_pos K e e0)
+      show (Exists (d : Scalar) * Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |Co (x + h) - Co x| <= e)) by
+        exists_intro (d. Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |Co (x + h) - Co x| <= e)) r
+          (both (0 < r) (Forall (x h : Scalar) (l : |h| <= r) -> |Co (x + h) - Co x| <= e) (fst hr)
+            (fn (x h : Scalar) (l : |h| <= r) =>
+              proof
+                have a : Both (|Si h| <= half * e) (|Co h - 1| <= half * e) by angle_close K Co Si cs (half * e) r (snd hr) h l
+                have c : |Co x| <= 1 by unit_above K (Co x) (Si x) (swapped_circle K Co Si cs x)
+                have s : | -Si x| <= 1 by transport Scalar (z. z <= 1) (|Si x|) (| -Si x|) (eq_sym Scalar (| -Si x|) (|Si x|) (fabs_neg K (Si x))) (unit_above K (Si x) (Co x) (unit_circle K Co Si cs x))
+                have q : Co x * (Co h - 1) + (-Si x) * Si h = Co (x + h) - Co x by eq_trans Scalar (Co x * (Co h - 1) + (-Si x) * Si h) (Co x * Co h - Si x * Si h - Co x) (Co (x + h) - Co x) (cosine_step K Co Si cs (Co x) (Si x) (Co h) (Si h))
+                  (eq_map Scalar Scalar (z. z - Co x) (Co x * Co h - Si x * Si h) (Co (x + h)) (eq_sym Scalar (Co (x + h)) (Co x * Co h - Si x * Si h) (cosine_sum K Co Si cs x h)))
+                show |Co (x + h) - Co x| <= e by transport Scalar (z. |z| <= e) (Co x * (Co h - 1) + (-Si x) * Si h) (Co (x + h) - Co x) q (two_small_parts K Co Si cs (Co x) (-Si x) (Co h - 1) (Si h) e c s (snd a) (fst a))
+              qed))
+    qed) ;
+Schema sine_moves_little : MovesLittle K Si :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    proof
+      obtain r where hr by close_to_start K Co Si cs (half * e) (fhalf_of_pos K e e0)
+      show (Exists (d : Scalar) * Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |Si (x + h) - Si x| <= e)) by
+        exists_intro (d. Both (0 < d) (Forall (x h : Scalar) (l : |h| <= d) -> |Si (x + h) - Si x| <= e)) r
+          (both (0 < r) (Forall (x h : Scalar) (l : |h| <= r) -> |Si (x + h) - Si x| <= e) (fst hr)
+            (fn (x h : Scalar) (l : |h| <= r) =>
+              proof
+                have a : Both (|Si h| <= half * e) (|Co h - 1| <= half * e) by angle_close K Co Si cs (half * e) r (snd hr) h l
+                have c : |Co x| <= 1 by unit_above K (Co x) (Si x) (swapped_circle K Co Si cs x)
+                have s : |Si x| <= 1 by unit_above K (Si x) (Co x) (unit_circle K Co Si cs x)
+                have q : Si x * (Co h - 1) + Co x * Si h = Si (x + h) - Si x by eq_trans Scalar (Si x * (Co h - 1) + Co x * Si h) (Si x * Co h + Co x * Si h - Si x) (Si (x + h) - Si x) (sine_step K Co Si cs (Co x) (Si x) (Co h) (Si h))
+                  (eq_map Scalar Scalar (z. z - Si x) (Si x * Co h + Co x * Si h) (Si (x + h)) (eq_sym Scalar (Si (x + h)) (Si x * Co h + Co x * Si h) (sine_sum K Co Si cs x h)))
+                show |Si (x + h) - Si x| <= e by transport Scalar (z. |z| <= e) (Si x * (Co h - 1) + Co x * Si h) (Si (x + h) - Si x) q (two_small_parts K Co Si cs (Si x) (Co x) (Co h - 1) (Si h) e s c (snd a) (fst a))
+              qed))
+    qed) ;
+
+# |Si(h a) - h a| and |Co(h a) - 1| are at most h q for 0 <= h <= d and |a| <= p
+# Example: the cosine and the sine with p = 1 and d = q.
+# Counterexample: the same with q = 0 and d = 1.
+abbrevFm FlatWithin (p q d : Scalar) := (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) (a : Scalar) (k : |a| <= p) -> Both (|Si (h * a) - h * a| <= h * q) (|Co (h * a) - 1| <= h * q)) ;
+Schema time_square_moved (M h a : Scalar) : M * (h * a * (h * a)) = h * (h * (M * (a * a))) := (calc M * (h * a * (h * a)) = h * (h * (M * (a * a))) by algebra) ;
+Schema flat_within (p q : Scalar) (p0 : 0 <= p) (q0 : 0 < q) : (Exists (d : Scalar) * Both (0 < d) (FlatWithin K Co Si cs p q d)) :=
+  proof
+    obtain (M : Scalar) where n1 by near_start K Co Si cs
+    obtain (b : Scalar) where n2 by n1
+    let C := (M * (p * p) + p)
+    have M0 : 0 <= M by fst n2
+    have m0 : 0 <= M * (p * p) by fmul_nonneg K M (p * p) M0 (fsquare_nonneg K p)
+    obtain m where hm by smaller_above K q b 0 q0 (fst (snd n2))
+    obtain d where hd by small_factor K C m (fadd_nonneg K (M * (p * p)) p m0 p0) (fst hm)
+    have all : FlatWithin K Co Si cs p q d by (fn (h : Scalar) (h0 : 0 <= h) (l : h <= d) (a : Scalar) (k : |a| <= p) =>
+      proof
+        have hC : h * C <= m by fle_trans K (h * C) (d * C) m (factor_le K h d C (fadd_nonneg K (M * (p * p)) p m0 p0) l) (snd (snd hd))
+        have near : |h * a| <= b by fle_trans K (|h * a|) (h * p) b
+          (transport Scalar (z. z <= h * p) (h * |a|) (|h * a|) (eq_trans Scalar (h * |a|) (|h| * |a|) (|h * a|) (eq_map Scalar Scalar (z. z * |a|) h (|h|) (eq_sym Scalar (|h|) h (fabs_of_nonneg K h h0))) (eq_sym Scalar (|h * a|) (|h| * |a|) (fabs_mul K h a))) (fmul_le K (|a|) p h h0 k))
+          (fle_trans K (h * p) (h * C) b (fmul_le K p C h h0 (fle_eq K (0 + p) p C C (gzero_left Group p) (refl C) (fle_add K 0 (M * (p * p)) p m0))) (fle_trans K (h * C) m b hC (snd (snd hm))))
+        have w : h * (M * (a * a)) <= q by fle_trans K (h * (M * (a * a))) (h * C) q
+          (fmul_le K (M * (a * a)) C h h0 (fle_trans K (M * (a * a)) (M * (p * p)) C (fmul_le K (a * a) (p * p) M M0 (square_from_absolute K a p k)) (fle_add_nonneg K (M * (p * p)) p p0))) (fle_trans K (h * C) m q hC (fst (snd hm)))
+        have v : M * (h * a * (h * a)) <= h * q by transport Scalar (z. z <= h * q) (h * (h * (M * (a * a)))) (M * (h * a * (h * a))) (eq_sym Scalar (M * (h * a * (h * a))) (h * (h * (M * (a * a)))) (time_square_moved K Co Si cs M h a)) (fmul_le K (h * (M * (a * a))) q h h0 w)
+        have s : Both (|Si (h * a) - h * a| <= M * (h * a * (h * a))) (|Co (h * a) - 1| <= M * (h * a * (h * a))) by start_close K Co Si cs M b (snd (snd n2)) (h * a) near
+        show Both (|Si (h * a) - h * a| <= h * q) (|Co (h * a) - 1| <= h * q) by both (|Si (h * a) - h * a| <= h * q) (|Co (h * a) - 1| <= h * q) (fle_trans K (|Si (h * a) - h * a|) (M * (h * a * (h * a))) (h * q) (fst s) v) (fle_trans K (|Co (h * a) - 1|) (M * (h * a * (h * a))) (h * q) (snd s) v)
+      qed)
+    show (Exists (d : Scalar) * Both (0 < d) (FlatWithin K Co Si cs p q d)) by exists_intro (d. Both (0 < d) (FlatWithin K Co Si cs p q d)) d (both (0 < d) (FlatWithin K Co Si cs p q d) (fst hd) all)
+  qed ;
+End ;
+Schema two_squares_below (a b q : Scalar) (q0 : 0 <= q) (h : |a| <= q) (k : |b| <= q) : a * a + b * b <= (q + q) * (q + q) :=
+  proof
+    have s : 0 <= q * q by fsquare_nonneg K q
+    have l : a * a + b * b <= q * q + q * q by fle_add_both K (a * a) (q * q) (b * b) (q * q) (square_from_absolute K a q h) (square_from_absolute K b q k)
+    show a * a + b * b <= (q + q) * (q + q) by transport Scalar (z. a * a + b * b <= z) (q * q + q * q + (q * q + q * q)) ((q + q) * (q + q)) (calc q * q + q * q + (q * q + q * q) = (q + q) * (q + q) by algebra)
+      (fle_trans K (a * a + b * b) (q * q + q * q) (q * q + q * q + (q * q + q * q)) l (fle_add_nonneg K (q * q + q * q) (q * q + q * q) (fadd_nonneg K (q * q) (q * q) s s)))
+  qed ;
+Schema times_of_sum (s t r : Scalar) : (s + t) * r = s * r + t * r := (calc (s + t) * r = s * r + t * r by algebra) ;
+Schema difference_by_one (a b : Scalar) : a - b = a + (-1) * b := (calc a - b = a + (-1) * b by algebra) ;
+Schema other_sum (a b : Scalar) : a + b = b + a := (calc a + b = b + a by algebra) ;
+Schema within_absolute (c a : Scalar) (h : IsWithinOne K c a) : |a| <= |c + 1| :=
+  (fle_trans K (|a|) (c + 1) (|c + 1|) (fabs_le K a (c + 1) (snd h) (fle_eq K (-a) (-a) (-(-(c + 1))) (c + 1) (refl (-a)) (calc -(-(c + 1)) = c + 1 by algebra) (fle_neg K (-(c + 1)) a (fst h)))) (fle_abs K (c + 1))) ;
+Schema length_moved (h q N : Scalar) : (h * q + h * q) * N = h * (q * (N + N)) := (calc (h * q + h * q) * N = h * (q * (N + N)) by algebra) ;
+End ;
