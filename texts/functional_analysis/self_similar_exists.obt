@@ -1,0 +1,37 @@
+# texts/functional_analysis/self_similar_exists.obt
+# There is a hump that is its own average. So F'(x) = 2 (F(2x + 1) - F(2x - 1)), and F is smooth with F(x) = 0 outside of ]-1, 1[.
+#
+# How to read the names (IsHump, Averages: self_similar_bump.obt):
+#   IsReached n F      F is a hump that comes from a hump by averaging n times
+# Proved:
+# - reached_close: two functions that are reached in n steps differ by at most 1/2^n;
+# - self_similar_exists: there is a hump F that averages itself.
+#
+# [WHY] IsReached n F does not name the start. So a function that is reached in n + 1 steps is also reached in n steps, and one estimate gives both the Cauchy sequence
+# and the fixed point.
+use "self_similar_bump.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+let Four := (1 + 1 + (1 + 1)) ;
+# See the head of the file.
+# Example: n = 0 and each hump.
+# Counterexample: n = 1 and F(x) = max(0, 1 - |x|), since an average has no corner.
+abbrevFm IsReached (n : Nat) : (Pi (F : RealMap) -> prop) := nat_rec (n. (Pi (F : RealMap) -> prop)) (fn (F : RealMap) => IsHump K F) (n. before. (fn (G : RealMap) => (Exists (F : RealMap) * Both (before F) (Averages K F G)))) n ;
+# Each function near F as well as one likes is a hump.
+# Example: F a hump.
+# Counterexample: F = 1.
+abbrevFm IsNearHumps (F : RealMap) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (G : RealMap) * Both (IsHump K G) (Forall (x : Scalar) -> |F x - G x| <= e))) ;
+Schema above_near (x y e : Scalar) (h : |x - y| <= e) : y <= x + e := (order_from_gap K (y - x) e y (x + e) (fle_trans K (y - x) (|x - y|) e (transport Scalar (z. y - x <= z) (|y - x|) (|x - y|) (distance_flipped K y x) (fle_abs K (y - x))) h) (calc e - (y - x) = x + e - y by algebra)) ;
+Schema below_near (x y e : Scalar) (h : |x - y| <= e) : x <= y + e := (order_from_gap K (x - y) e x (y + e) (fle_trans K (x - y) (|x - y|) e (fle_abs K (x - y)) h) (calc e - (x - y) = y + e - x by algebra)) ;
+Schema unit_distance (x y : Scalar) (h : Both (0 <= x) (x <= 1)) (k : Both (0 <= y) (y <= 1)) : |x - y| <= 1 :=
+  (fabs_le K (x - y) 1 (order_from_gap K (x + 0) (1 + y) (x - y) 1 (fle_add_both K x 1 0 y (snd h) (fst k)) (calc 1 + y - (x + 0) = 1 - (x - y) by algebra))
+    (order_from_gap K (y + 0) (1 + x) (-(x - y)) 1 (fle_add_both K y 1 0 x (snd k) (fst h)) (calc 1 + x - (y + 0) = 1 - (-(x - y)) by algebra))) ;
+Schema no_gap_left (e : Scalar) (x : Scalar) (h : |x - 0| <= e) : |x| <= 0 + e := (transport Scalar (z. z <= 0 + e) (|x - 0|) (|x|) (calc |x - 0| = |x| by algebra) (transport Scalar (z. |x - 0| <= z) e (0 + e) (calc e = 0 + e by algebra) h)) ;
+Schema equal_with_room (x y : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |x - y| <= 0 + e)) : x = y := (equal_from_no_gap K x y 0 (transport Scalar (z. |x - y| <= z) 0 (0 * 0) (calc 0 = 0 * 0 by algebra) (fle_with_room K (|x - y|) 0 h))) ;
+# two equal numbers near x and y
+Schema near_through (x y a b e : Scalar) (h : |x - a| <= half * e) (k : |y - b| <= half * e) (i : a = b) : |x - y| <= 0 + e :=
+  (calc |x - y| = |x - a + (-(y - a))| by algebra <= |x - a| + | -(y - a)| by fabs_triangle K (x - a) (-(y - a)) = |x - a| + |y - a| by fabs_neg K (y - a) at | -(y - a)| = |x - a| + |y - b| by i at a
+    <= half * e + half * e by fle_add_both K (|x - a|) (half * e) (|y - b|) (half * e) h k = 0 + e by fhalf_sum K e) ;
+End ;
