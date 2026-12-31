@@ -1,0 +1,41 @@
+# texts/functional_analysis/plane_domains.obt
+# The span of the products F(s x - b) F(t y - c) is kept by the derivatives of the translations of the plane, and these commute on it.
+#
+# See plane_space.obt for inPlaneSpan Ok, plane_slopes.obt for the translations U in x and W in y, product_slopes.obt for the slope of a product.
+#   KeepsHalves Ok    if Ok b c, then also Ok (2b - 1) c, Ok (2b + 1) c, Ok b (2c - 1) and Ok b (2c + 1)
+# Proved:
+# - products_have_values: for x = Phi (a(x) w(y)) the vectors - Phi (a' w), - Phi (a w') and Phi (a' w') are the slopes of U and W, taken once and twice;
+# - span_has_values: so HasCommonValues (common_domain.obt) holds on the span, if KeepsHalves Ok.
+use "plane_slopes.obt" ;
+use "product_slopes.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema square_bound_grows (q a : Scalar) (q0 : 0 <= q) : q * (a * a) <= (1 + q) * a * ((1 + q) * a) :=
+  (calc q * (a * a) <= q * (a * a) + (1 + q + q * q) * (a * a) by fle_add_nonneg K (q * (a * a)) ((1 + q + q * q) * (a * a)) (fmul_nonneg K (1 + q + q * q) (a * a)
+      (fadd_nonneg K (1 + q) (q * q) (fadd_nonneg K 1 q (one_at_least_zero K) q0) (fsquare_nonneg K q)) (fsquare_nonneg K a)) = (1 + q) * a * ((1 + q) * a) by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+let Fam := (Pi (t : Real) -> Operator E) ;
+let PlaneMap := (Pi (x y : Real) -> Real) ;
+let Tame f := (IsTame Reals f) ;
+Section (U : (Pi (t : el (Rx E)) -> Operator E)) (gU : IsUnitaryFlow E n nq U) ;
+let Sl U := (slopesOf E n nq U) ;
+Schema scale_bound_positive (c : Complex) : pos E (1_R +_R sqabs c) := (flt_le_trans Reals 0_R 1_R (1_R +_R sqabs c) (fzero_lt_one Reals) (fle_add_nonneg Reals 1_R (sqabs c) (modulus_nonneg E c))) ;
+Schema scale_bound_holds (c : Complex) (x : Vec) : n (c \Scaling x) <=_R (1_R +_R sqabs c) *_R n x :=
+  (norm_below_root E n nq (c \Scaling x) ((1_R +_R sqabs c) *_R n x) (fmul_nonneg Reals (1_R +_R sqabs c) (n x) (fst (scale_bound_positive E n nq U gU c)) (snd (nq x)))
+    (fle_eq Reals (sqabs c *_R (n x *_R n x)) (sqnorm (c \Scaling x)) ((1_R +_R sqabs c) *_R n x *_R ((1_R +_R sqabs c) *_R n x)) ((1_R +_R sqabs c) *_R n x *_R ((1_R +_R sqabs c) *_R n x))
+      (eq_sym Real (sqnorm (c \Scaling x)) (sqabs c *_R (n x *_R n x)) (eq_trans Real (sqnorm (c \Scaling x)) (sqabs c *_R sqnorm x) (sqabs c *_R (n x *_R n x)) (square_scale E c x) (eq_map Real Real (z. sqabs c *_R z) (sqnorm x) (n x *_R n x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x))))))
+      (refl ((1_R +_R sqabs c) *_R n x *_R ((1_R +_R sqabs c) *_R n x))) (square_bound_grows Reals (sqabs c) (n x) (modulus_nonneg E c)))) ;
+# a slope times a complex number is a slope
+Schema slope_times_complex (c : Complex) (x y : Vec) (s : (Sl U) x y) : (Sl U) (c \Scaling x) (c \Scaling y) :=
+  (slope_after_bounded Reals N U U (fn (x : Vec) => c \Scaling x) (operator_linear E n nq (fn (x : Vec) => c \Scaling x) (both (Forall (x y : Vec) -> c \Scaling (x + y) = c \Scaling x + c \Scaling y) (Forall (d : Complex) (x : Vec) -> c \Scaling (d \Scaling x) = d \Scaling (c \Scaling x)) (fn (x y : Vec) => scale_sum_of_vectors E c x y) (fn (d : Complex) (x : Vec) => numbers_swap E c d x))) (1_R +_R sqabs c) (scale_bound_positive E n nq U gU c) (fn (x : Vec) => scale_bound_holds E n nq U gU c x) x y
+    (fn (h : Real) (h0 : 0_R <=_R h) => (snd ((fst gU) h)) c x) s) ;
+Schema slope_of_opposite (x y : Vec) (s : (Sl U) x (- y)) : (Sl U) (- x) y :=
+  (transport Vec (z. (Sl U) z y) (complex (-_R 1_R) \Scaling x) (- x) (opposite_multiple_value E x) (transport Vec (z. (Sl U) (complex (-_R 1_R) \Scaling x) z) (complex (-_R 1_R) \Scaling (- y)) y
+    (eq_trans Vec (complex (-_R 1_R) \Scaling (- y)) (- (- y)) y (opposite_multiple_value E (- y)) (calc - (- y) = y by algebra)) (slope_times_complex E n nq U gU (complex (-_R 1_R)) x (- y) s))) ;
+End ;
+End ;

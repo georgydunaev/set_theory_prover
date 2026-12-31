@@ -45,6 +45,16 @@ Schema strip_weight (N A w : Scalar) : N * N * (A * (N * w)) = N * N * (A * N) *
 Schema error_product (N i A r : Scalar) : (N * i + N * i) * (N * i + N * i) * (A * (r * r)) = i * (i * ((N + N) * (N + N) * (A * (r * r)))) := (calc (N * i + N * i) * (N * i + N * i) * (A * (r * r)) = i * (i * ((N + N) * (N + N) * (A * (r * r)))) by algebra) ;
 End ;
 
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema opposite_multiple_value (x : Vec) : complex (-_R 1_R) \Scaling x = - x :=
+  (eq_trans Vec (complex (-_R 1_R) \Scaling x) (- (complex 1_R \Scaling x)) (- x) (group_hom_neg R (vectors E) (r. complex r \Scaling x) (a. b. eq_trans Vec (complex (a +_R b) \Scaling x) ((complex a +_C complex b) \Scaling x) (complex a \Scaling x + complex b \Scaling x)
+    (eq_map Complex Vec (z. z \Scaling x) (complex (a +_R b)) (complex a +_C complex b) (creal_add E a b)) (scale_sum_of_scalars E (complex a) (complex b) x)) 1_R) (eq_map Vec Vec (z. - z) (complex 1_R \Scaling x) x (scale_one E x))) ;
+Schema numbers_swap (a b : Complex) (x : Vec) : a \Scaling (b \Scaling x) = b \Scaling (a \Scaling x) :=
+  (eq_trans Vec (a \Scaling (b \Scaling x)) ((a *_C b) \Scaling x) (b \Scaling (a \Scaling x)) (scale_product E a b x) (eq_trans Vec ((a *_C b) \Scaling x) ((b *_C a) \Scaling x) (b \Scaling (a \Scaling x))
+    (eq_map Complex Vec (z. z \Scaling x) (a *_C b) (b *_C a) (rmul_comm (cf_ring (field_of E)) a b)) (eq_sym Vec (b \Scaling (a \Scaling x)) ((b *_C a) \Scaling x) (scale_product E b a x)))) ;
+End ;
+
 Section (E : InnerProductSpace) (Phi : (Pi (f : (Pi (x y : el (Rx E)) -> el (Rx E))) -> el (vectors E))) (Ar : el (Rx E)) ;
 open inner_signs E ;
 let PlaneMap := (Pi (x y : Real) -> Real) ;
@@ -56,15 +66,12 @@ abbrevFm IsPlaneMap := (Both (0_R <=_R Ar) (Both (Both (Forall (f g : PlaneMap) 
   (Forall (H r r' : Real) (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H)) (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R 0_R)) (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R 0_R))
     -> sqnorm (Phi f) <=_R H *_R H *_R (Ar *_R (r *_R r'))))) ;
 Section (m : IsPlaneMap E Phi Ar) ;
-Schema opposite_from_multiple (x : Vec) : complex (-_R 1_R) \Scaling x = - x :=
-  (eq_trans Vec (complex (-_R 1_R) \Scaling x) (- (complex 1_R \Scaling x)) (- x) (group_hom_neg R (vectors E) (r. complex r \Scaling x) (a. b. eq_trans Vec (complex (a +_R b) \Scaling x) ((complex a +_C complex b) \Scaling x) (complex a \Scaling x + complex b \Scaling x)
-    (eq_map Complex Vec (z. z \Scaling x) (complex (a +_R b)) (complex a +_C complex b) (creal_add E a b)) (scale_sum_of_scalars E (complex a) (complex b) x)) 1_R) (eq_map Vec Vec (z. - z) (complex 1_R \Scaling x) x (scale_one E x))) ;
 Schema tame_opposite (f : PlaneMap) (t : Tame f) : Tame (fn (x y : Real) => (-_R 1_R) *_R f x y) := (tame_multiple Reals (-_R 1_R) f t) ;
 let Diff f g := (fn (x y : Real) => f x y +_R (-_R 1_R) *_R g x y) ;
 Schema tame_diff (f g : PlaneMap) (t : Tame f) (t' : Tame g) : Tame (Diff f g) := (tame_sum Reals f (fn (x y : Real) => (-_R 1_R) *_R g x y) t (tame_opposite E Phi Ar m g t')) ;
 Schema phi_diff (f g : PlaneMap) (t : Tame f) (t' : Tame g) : Phi (Diff f g) = Phi f - Phi g :=
   (eq_trans Vec (Phi (Diff f g)) (Phi f + Phi (fn (x y : Real) => (-_R 1_R) *_R g x y)) (Phi f - Phi g) ((fst (fst (snd m))) f (fn (x y : Real) => (-_R 1_R) *_R g x y) t (tame_opposite E Phi Ar m g t'))
-    (eq_map Vec Vec (z. Phi f + z) (Phi (fn (x y : Real) => (-_R 1_R) *_R g x y)) (- Phi g) (eq_trans Vec (Phi (fn (x y : Real) => (-_R 1_R) *_R g x y)) (complex (-_R 1_R) \Scaling Phi g) (- Phi g) ((snd (fst (snd m))) (-_R 1_R) g t') (opposite_from_multiple E Phi Ar m (Phi g))))) ;
+    (eq_map Vec Vec (z. Phi f + z) (Phi (fn (x y : Real) => (-_R 1_R) *_R g x y)) (- Phi g) (eq_trans Vec (Phi (fn (x y : Real) => (-_R 1_R) *_R g x y)) (complex (-_R 1_R) \Scaling Phi g) (- Phi g) ((snd (fst (snd m))) (-_R 1_R) g t') (opposite_multiple_value E (Phi g))))) ;
 # See the head of the file.
 Schema phi_near (f g : PlaneMap) (t : Tame f) (t' : Tame g) (H r r' : Real) (b : (Forall (x y : Real) -> fabs Reals (f x y -_R g x y) <=_R H))
   (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R g x y)) (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R g x y)) : dsq E (Phi f) (Phi g) <=_R H *_R H *_R (Ar *_R (r *_R r')) :=
