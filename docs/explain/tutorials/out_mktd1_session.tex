@@ -1,7 +1,16 @@
 \begin{lstlisting}[style=output]
-  File "/home/user/set_theory_prover/tools/file_commands.py", line 31
-    <<<<<<< HEAD
-    ^^
-SyntaxError: invalid syntax
+  to show: all z A B. z in A & z in B -> z in B & z in A
+  to show: z in A & z in B -> z in B & z in A
+  h : z in A & z in B
+  to show: z in B & z in A
+  refused: `show by andI (andE1 h) (andE2 h)`
+  The step `show` states one formula, but its justification proves another.
+    expected  z in B & z in A
+    found     z in A & z in B
+  Try: a justification for the expected formula, or state the formula that was found.
+  The step is not kept; write another one. `state` shows what is known.
+  shown; `qed;` closes the proof
+  checked: and_is_symmetric : all z A B. z in A & z in B -> z in B & z in A
+  The pedestal of MKTD1A accepts the proof; `and_is_symmetric` can be used from now on.
 (exit code 1)
 \end{lstlisting}

@@ -27,7 +27,7 @@ Without a semicolon, on a line of their own:
   undo    take the last step back            state   what is known and what is left to show
   text    the declaration as it stands       save [FILE.mktd1]   write everything to a file
   drop    give the open proof up             help, quit
-All reasons are in docs/explain/tutorials/mktd1_proofs_tutorial.pdf, section 6; the theorems of the library are at
+All reasons are in docs/explain/tutorials/mktd1_proofs_tutorial.pdf, section 7; the theorems of the library are at
 https://obeliskproofassistant.github.io/MKTD1A/entries.html"""
 
 

@@ -220,7 +220,7 @@ def explain_mktd1_step(message: str, path: str, source: str, facts: list) -> Ref
             return Refusal("A rule is used with a fact of another form than it needs.", line, inside,
                            used + (("needs a fact", needs), ("write", MKTD1_FORMS[first_word.group(1)])))
         return Refusal("A rule is used with a fact of another form than it needs.", line, inside, used + (("needs a fact", needs),),
-                       "the table of the rules is in the MKTD1A tutorial, docs/explain/tutorials/mktd1_proofs_tutorial.pdf, section 6.")
+                       "the table of the rules is in the MKTD1A tutorial, docs/explain/tutorials/mktd1_proofs_tutorial.pdf, section 7.")
     m = re.search(r"unknown justification (\S+)", rest)
     if m:
         name = m.group(1)
