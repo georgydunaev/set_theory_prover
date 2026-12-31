@@ -119,11 +119,15 @@ that only a computed argument of a premise shows. `leftProblems` of `obt_type_ch
   strings) and `ltString` (their order, byte by byte) are recognized by their rules as well, in the form they have in `obt_type_checker.obt` (there
   `eqString` is `eqName` and `ltString` is `nameLt`). Their rules use other functions, so the patterns are a list: `'plus` in a
   pattern is a symbol recognized as `plus` by a pattern before it. `andb`, `orb`, `ite`, `bitValue`,
-  `shiftIn`, `bitOf`, `below`, `eqBytes` and `ltBytes` are recognized only for that and compute by their rules.
+  `shiftIn`, `bitOf`, `below`, `eqBytes`, `ltBytes` and `append` are recognized only for that and compute by their rules.
 - `eqString` and `ltString` look at the bytes in the order of the rules and stop at the first difference: [WHY] a
   string may be typed, or not end. Two strings found equal are kept as `S`.
   `tests/test_obt_extract.py` compares `ord8`, `chr8`, `eqString` and `ltString` with functions that are not
   recognized.
+- `join` (two strings after one another) and `pack` (the string of a list of codes) of `std/sml.obt` give an `S` at once. Their rules look at both
+  strings, and at all codes, before they give a value, so nothing is computed that the rules leave for later; `cat` and `fromCodes` may leave it.
+  [WHY] A text that is made from many parts as lists of bytes is copied cell by cell for each part: the translated printer of NBGT took 38 seconds
+  for all proof steps of its 8 theorems, and 3 seconds with this and with constants computed once.
 - `fromCodes` (the string of a list of codes) and `charString` (that of one code) give an `S` if the codes are
   computed already, to the end of the list (`ObtRuntime.knownString`), and compute by their rules otherwise.
   [WHY] As a list of bytes a name takes many cells for every character, and the type checker keeps the names of the

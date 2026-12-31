@@ -72,6 +72,12 @@ Const listRec (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l
     (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (x : A) (l : (List A))
       |- (listRec A P y z (cons A x l)) =COMP= (z x l (listRec A P y z l)) : (P (cons A x l)) ; End ;
 """
+# join and pack of std/sml.obt
+STRINGS = """Const join (s : String) (t : String) |- (join s t) : String ;
+Computation (l : (List UChar8)) (m : (List UChar8)) |- (join (implode l) (implode m)) =COMP= (implode (append UChar8 l m)) : String ; End ;
+Const pack (l : (List Nat)) |- (pack l) : String ; Computation (pack (nil Nat)) =COMP= (implode (nil UChar8)) : String ;
+(n : Nat) (l : (List Nat)) |- (pack (cons Nat n l)) =COMP= (ite String (lt n 256) (join (charString n) (pack l)) (pack l)) : String ; End ;
+"""
 LOOP = "Const loop (n : Nat) |- (loop n) : Nat ; Computation (n : Nat) |- (loop n) =COMP= (loop n) : Nat ; End ;\n"
 CODE = "Const code (A : type) |- (code A) : Nat ; Computation (code Nat) =COMP= 1 : Nat ; (code Bool) =COMP= 2 : Nat ; End ;\n"
 TREE = """
@@ -111,6 +117,11 @@ CASES = [
     ("a condition that the other side does not look at", LOOP, YES % "(andb (eqNat 1 2) (eqNat (loop 0) 0))", "no", None),
     ("functions as arguments", "Const twice (A : type) (f(x : A) : A) (n : A) |- (twice A (x. (f x)) n) : A ;\n"
      "Computation (A : type) (f(x : A) : A) (n : A) |- (twice A (x. (f x)) n) =COMP= (f (f n)) : A ; End ;", "(twice String (x. (cat x x)) input)", "abc" * 4, None),
+    ("strings are joined, and codes above 255 left out", STRINGS, "(join (pack (cons Nat (plus 90 7) (cons Nat 300 (cons Nat 98 (nil Nat))))) (join (implode (explode input)) (join input \"!\")))", "ababcabc!", None),
+    ("a constant that is used twice, and one that uses itself", STRINGS + "Const table table : (List Nat) ; Computation table =COMP= (cons Nat 65 (cons Nat 66 (nil Nat))) : (List Nat) ; End ;\n"
+     + "Const ones ones : (List Nat) ; Computation ones =COMP= (cons Nat 67 ones) : (List Nat) ; End ;\nConst first (l : (List Nat)) |- (first l) : Nat ;\n"
+     "Computation (first (nil Nat)) =COMP= 0 : Nat ; (n : Nat) (l : (List Nat)) |- (first (cons Nat n l)) =COMP= n : Nat ; End ;",
+     "(pack (append Nat table (append Nat table (cons Nat (first ones) (nil Nat)))))", "ABABC", None),
     ("numbers below 0 are 0, and every byte is written", "", "(cat (number (minus 3 5)) (cat \"\\n\\\"\" (fromCodes (cons Nat 255 (cons Nat 1 (nil Nat))))))", '0\n"\xff\x01', None),
 ]
 

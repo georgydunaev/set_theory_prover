@@ -144,6 +144,13 @@ struct
         | _ => other ()
     end
 
+  (* the string of the codes below 256 in a list, all computed now, as its rules do; NONE: something is no list or no number *)
+  fun pack (l : Th, seen) =
+    case force l of
+        C ("nil", [_]) => SOME (S (stringOfBytes (List.rev seen)))
+      | C ("cons", [_, n, rest]) => (case number n of SOME k => pack (rest, if k < 256 then IntInf.toInt k :: seen else seen) | NONE => NONE)
+      | _ => NONE
+
   fun native kind (args : Th list) =
     let
       fun truth b = C (if b then "true" else "false", [])
@@ -157,6 +164,8 @@ struct
     in
       case (kind, args) of
           ("eqString", [a, b]) => Option.map truth (eqString (a, b))
+        | ("join", [a, b]) => let val v = force a val w = force b in case (v, w) of (S s, S t) => SOME (S (s ^ t)) | _ => NONE end
+        | ("pack", [l]) => pack (l, [])
         | ("ltString", [a, b]) => Option.map truth (ltString (a, b))
         | ("ord8", [a]) => Option.map (fn k => N (IntInf.fromInt k)) (byteCode a)
         | ("chr8", [a]) =>
