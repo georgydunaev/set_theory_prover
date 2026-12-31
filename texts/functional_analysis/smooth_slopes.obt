@@ -5,7 +5,7 @@
 # How to read the names (IsDerivativeChain: smooth_function_space.obt; ZeroAround: compact_curves.obt; IsHump, Averages: self_similar_bump.obt; copyOf F s b = F(s x - b), gridSum: bump_copies.obt, hump_sums.obt):
 #   IsSmoothSlopePair a b f f'    f and f' are the first two of a chain of derivatives, all 0 for t <= a and for t >= b
 # Proved:
-# - smooth_near: a continuous f that is 0 outside of [a1, b1], a < a1 and b1 < b, is uniformly near a smooth function that is 0 outside of [a, b];
+# - smooth_function_near: a continuous f that is 0 outside of [a1, b1], a < a1 and b1 < b, is uniformly near a smooth function that is 0 outside of [a, b];
 # - smooth_pair_near: if also f = F' and F is 0 outside of [a1, b1], then one smooth pair (p, p') is near (F, f), uniformly in both parts.
 #
 # [WHY] The notes take the convolution with an approximate identity. A sum of copies of one smooth hump over a grid needs no integral with a parameter.
@@ -31,6 +31,24 @@ Schema room_on_left (a a1 s u c : Scalar) (s0 : 0 < s) (l : inv s <= a1 - a) (o 
   (order_from_gap (unit_below_gap s0 (fle_trans l (fle_add o))) (calc s * u - s * a - 1 = c - s * a - 1 by e at s * u = c - 1 - s * a by algebra)) ;
 Schema room_on_right (b b1 s u c : Scalar) (s0 : 0 < s) (l : inv s <= b - b1) (o : u <= b1) (e : s * u = c) : c + 1 <= s * b :=
   (order_from_gap (unit_below_gap s0 (fle_trans l (below_smaller b o))) (calc s * b - s * u - 1 = s * b - c - 1 by e at s * u = s * b - (c + 1) by algebra)) ;
+Schema two_zeros_near (x y e : Scalar) (e0 : 0 <= e) (h : x = 0) (k : y = 0) : |x - y| <= e :=
+  proof
+    have d : x - y = 0 by eq_trans (eq_map2 Scalar Scalar Scalar (r. s. r - s) x 0 y 0 h k) (calc 0 - 0 = 0 by algebra)
+    show |x - y| <= e by (calc |x - y| = |0| by d = 0 by fabs_zero <= e by e0)
+  qed ;
+Schema near_stays_left (p q d a a1 : Scalar) (l : p <= a) (n : |p - q| < d) (m : d <= a1 - a) : q <= a1 :=
+  (calc q = p + (-(p - q)) by algebra <= a + (a1 - a) by fle_add_both l (fle_trans fneg_le_abs (fle_trans (fst n) m)) = a1 by algebra) ;
+Schema near_stays_right (p q d b b1 : Scalar) (l : b <= p) (n : |p - q| < d) (m : d <= b - b1) : b1 <= q :=
+  proof
+    have k : p - q <= p - b1 by (calc p - q <= |p - q| by fle_abs <= d by fst n <= b - b1 by m <= p - b1 by fle_add l)
+    show b1 <= q by order_from_gap k (calc p - b1 - (p - q) = q - b1 by algebra)
+  qed ;
+Schema inverse_taken_back (x : Scalar) (x0 : 0 < x) : inv (inv x) = x :=
+  (calc inv (inv x) = inv (inv x) * (inv x * x) by (calc inv (inv x) = inv (inv x) * 1 by algebra = inv (inv x) * (inv x * x) by sym finv_left (fpos_ne_zero x0))
+    = inv (inv x) * inv x * x by algebra = 1 * x by finv_left (fpos_ne_zero (finv_pos x0)) = x by algebra) ;
+Schema minus_size_below (a : Scalar) : -|a| <= a := (order_from_gap (fneg_le_abs a) (calc |a| - (-a) = a - (-|a|) by algebra)) ;
+Schema grid_room_left (a b : Scalar) : -(|a| + |b|) <= a := (calc -(|a| + |b|) = -|a| + (-|b|) by algebra <= a + 0 by fle_add_both (minus_size_below a) (fneg_nonpos fabs_nonneg) = a by algebra) ;
+Schema grid_room_right (a b : Scalar) : b <= |a| + |b| := (calc b = 0 + b by algebra <= |a| + |b| by fle_add_both fabs_nonneg fle_abs) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (O : (Pi (a : (rel (ring K))) -> prop)) (F : (Pi (t : rel (ring K)) -> rel (ring K)))
@@ -95,5 +113,51 @@ Schema smooth_grid_within (f : RealMap) (a1 b1 s R : Scalar) (s0 : 0 < s) (l : i
   (nat_rec (n. Smooth a b (fn (t : Scalar) => gridSum K F f s R n t)) (smooth_nothing_within em K complete O F h av a b (fn (t : Scalar) => 0) (fn (t : Scalar) => refl 0))
     (n. i. smooth_sum_within em K complete O F h av a b (fn (t : Scalar) => gridSum K F f s R n t) (fn (t : Scalar) => (copyOf K F s (gridShift K s R n)) t * f (gridNode K s R n)) i
       (smooth_grid_term_within em K complete O F h av a b f a1 b1 s s0 l m z (gridShift K s R n))) n) ;
+Section (f : (Pi (t : rel (ring K)) -> rel (ring K))) (fc : (Forall (u v : rel (ring K)) -> CurveContinuous K (fieldNormed K) f u v)) (a1 b1 : rel (ring K)) (ab : fle K a b)
+  (la : flt K a a1) (lb : flt K b1 b) (z : ZeroAround K O f a1 b1) ;
+Schema evenly_steady (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Both (Both (d <= a1 - a) (d <= b - b1)) (Forall (p q : Scalar) (n : |p - q| < d) -> |f p - f q| <= e))) :=
+  proof
+    obtain (c : Scalar) where cc : Both (0 < c) (Forall (p q : Scalar) (ap : a <= p) (pb : p <= b) (aq : a <= q) (qb : q <= b) (h : |q - p| < c) -> IsNear K Line e (f q) (f p)) by
+      evenly_continuous em K Line complete f a b ab (fc a b) e e0
+    obtain (d1 : Scalar) where p1 by smaller_above K c (a1 - a) 0 (fst cc) (fsub_pos la)
+    obtain (d : Scalar) where p2 by smaller_above K d1 (b - b1) 0 (fst p1) (fsub_pos lb)
+    have da : d <= a1 - a by fle_trans (fst (snd p2)) (snd (snd p1))
+    have db : d <= b - b1 by snd (snd p2)
+    have dc : d <= c by fle_trans (fst (snd p2)) (fst (snd p1))
+    let Goal p q := (|f p - f q| <= e)
+    let turn p q n := (transport Scalar (r. r < d) (|p - q|) (|q - p|) (distance_flipped K p q) n)
+    have w : (Forall (p q : Scalar) (n : |p - q| < d) -> |f p - f q| <= e) by (fn (p q : Scalar) (n : |p - q| < d) =>
+      or_elim (p <= a) (a <= p) (Goal p q) (o. two_zeros_near K (f p) (f q) e (fst e0) ((fst z) p (fle_trans o (fst la))) ((fst z) q (near_stays_left K p q d a a1 o n da)))
+      (ap. or_elim (b <= p) (p <= b) (Goal p q) (o. two_zeros_near K (f p) (f q) e (fst e0) ((snd z) p (fle_trans (fst lb) o)) ((snd z) q (near_stays_right K p q d b b1 o n db)))
+      (pb. or_elim (q <= a) (a <= q) (Goal p q) (o. two_zeros_near K (f p) (f q) e (fst e0) ((fst z) p (near_stays_left K q p d a a1 o (turn p q n) da)) ((fst z) q (fle_trans o (fst la))))
+      (aq. or_elim (b <= q) (q <= b) (Goal p q) (o. two_zeros_near K (f p) (f q) e (fst e0) ((snd z) p (near_stays_right K q p d b b1 o (turn p q n) db)) ((snd z) q (fle_trans (fst lb) o)))
+      (qb. (snd cc) q p aq qb ap pb (flt_le_trans n dc)) (fle_total K b q)) (fle_total K q a)) (fle_total K b p)) (fle_total K p a))
+    show (Exists (d : Scalar) * Both (0 < d) (Both (Both (d <= a1 - a) (d <= b - b1)) (Forall (p q : Scalar) (n : |p - q| < d) -> |f p - f q| <= e))) by
+      exists_intro d (both (fst p2) (both (both da db) w))
+  qed ;
+# See the head of the file.
+Schema smooth_function_near (e : Scalar) (e0 : 0 < e) : (Exists (g : RealMap) * Both (Smooth a b g) (Forall (t : Scalar) -> |g t - f t| <= e)) :=
+  proof
+    obtain (d : Scalar) where p by evenly_steady em K complete O F h av a b f fc a1 b1 ab la lb z e e0
+    let d' := (half * d)
+    have d0 : 0 < d' by fhalf_of_pos (fst p)
+    have dd : d' < d by fhalf_less K d (fst p)
+    let s := (inv d')
+    have s0 : 0 < s by finv_pos d0
+    have is : inv s = d' by inverse_taken_back K d' d0
+    let R := (|a1| + |b1|)
+    obtain (N : Nat) where big by naturals_reach em complete (s * R + s * R) (fzero_lt_one K)
+    let M := (nadd N zero)
+    have big' : s * R + s * R <= fnat K M by (calc s * R + s * R <= fnat K M * 1 by big zero = fnat K M by algebra)
+    have near : (Forall (p1 q1 : Scalar) (m : |p1 - q1| <= inv s) -> |f p1 - f q1| <= e) by
+      (fn (p1 q1 : Scalar) (m : |p1 - q1| <= inv s) => (snd (snd p)) p1 q1 (fle_lt_trans m (transport Scalar (r. r < d) d' (inv s) (eq_sym is) dd)))
+    have la' : inv s <= a1 - a by fle_trans (fle_of_eq is) (fle_trans (fst dd) (fst (fst (snd p))))
+    have lb' : inv s <= b - b1 by fle_trans (fle_of_eq is) (fle_trans (fst dd) (snd (fst (snd p))))
+    show (Exists (g : RealMap) * Both (Smooth a b g) (Forall (t : Scalar) -> |g t - f t| <= e)) by exists_intro (fn (t : Scalar) => gridSum K F f s R (succ M) t)
+      (both (smooth_grid_within em K complete O F h av a b f a1 b1 s R s0 la' lb' z (succ M))
+        (fn (t : Scalar) => grid_sum_near_evenly K F f h e s R (fst e0) near s0 M big'
+          (fn (x : Scalar) (k : x <= -R) => (fst z) x (fle_trans k (grid_room_left K a1 b1))) (fn (x : Scalar) (k : R <= x) => (snd z) x (fle_trans (grid_room_right K a1 b1) k)) t))
+  qed ;
+End ;
 End ;
 End ;
