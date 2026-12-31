@@ -93,8 +93,8 @@ class TestSmlToObt(unittest.TestCase):
                 changed = [words[:i] + words[i + 1:], words[:i] + [words[j]] + words[i + 1:], words[:i] + [words[j], " "] + words[i:]][chance.randrange(3)]
                 texts.append(header + "\n" + "".join(changed))
         files = [f"program/nbgt/nbgt_{f}.ML" for f in ("pedestal", "deduction", "print", "reader")] + ["tests/nbgt_reader_main.ML"]
-        expected, = self.original(files, "NBGTReaderMain.main", ["\f".join(texts)], NOTATION)
-        got = self.run_checked(self.program(*files), input="\f".join(texts))
+        expected, = self.original(files, "NBGTReaderMain.main", ["|".join(texts)], NOTATION)
+        got = self.run_checked(self.program(*files), input="|".join(texts))
         parts, found = expected.split("----\n"), got.split("----\n")
         self.assertEqual(len(parts), len(texts))
         for message in ("expected ", "is taken", "the premise is", "the reason proves", "no hypothesis", "free names"):
