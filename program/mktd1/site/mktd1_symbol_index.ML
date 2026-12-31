@@ -64,7 +64,8 @@ fun write_symbol_references () =
         val index =
           if null entries then []
           else [htH2 "Index uses", list_block (map entry_item entries)]
-        val body = String.concatWith "\n" ([summary] @ explanation @ definition @ index)
+        val question = case name of SOME n => [htP (EntryQuestion.cell nameMKTD1A n)] | NONE => []
+        val body = String.concatWith "\n" ([summary] @ explanation @ definition @ index @ question)
       in
         write_both path (header ^ body ^ "\n" ^ html_footer_sub)
       end

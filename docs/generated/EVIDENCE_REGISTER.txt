@@ -1027,7 +1027,7 @@ EncAx  [principle: Coding of syntax by classes]
   Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Lean:    none yet
-  Recheck: none yet
+  Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
   Library: entries.ML, entry_proofs.ML, syntax_encoding.ML
@@ -1086,7 +1086,7 @@ ReflDec  [principle: Syntactic predicates inside formulas]
   Tests:   none yet
   Library: none
 
-Rows: 63; with Lean 23, Recheck 47, Self 0, Tests 55, Library 40.
+Rows: 63; with Lean 23, Recheck 48, Self 0, Tests 55, Library 40.
 
 MKTD3 term formers and their typing rules (DependentSyntax.Term)
 ================================================================
