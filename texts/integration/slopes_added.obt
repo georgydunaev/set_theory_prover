@@ -40,7 +40,7 @@ Schema square_near_slope (f : Fn) (c B : Scalar) (B0 : 0 <= B) (h : IsSquareNear
 Schema square_near_at (f : Fn) (c B : Scalar) (B0 : 0 <= B) (s : HasSlopeAtZero K f c) (h : (Exists (c' : Scalar) * IsSquareNear K f c' B)) : IsSquareNear K f c B :=
   (exists_elim (c'. k. (transport (z. IsSquareNear K f z B) (zero_slope_unique (square_near_slope B0 k) s) k)) h) ;
 Schema same_is_tangent (f : Fn) : IsTangentTo K f f :=
-  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro 1 (both (fzero_lt_one K) (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= 1) =>
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro 1 (both fzero_lt_one (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= 1) =>
     (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc f x - f x = 0 by algebra)) (fabs_zero K))) (fmul_nonneg (fabs_nonneg x) (fst e0))))))) ;
 Schema series_near_line (R c : (Pi (n : Nat) -> Scalar)) (f : Fn) (x : IsExpansion K R c f) (R0 : 0 <= R (succ (succ zero))) : IsSquareNear K f (c (succ zero)) (R (succ (succ zero))) :=
   (fn (t : Scalar) (t1 : |t| <= 1) => (expansion_slope x (same_is_tangent f) R0 t1)) ;
@@ -79,7 +79,7 @@ End ;
 
 Section (f : Fn) (a r : Scalar) (s : HasSlopeAtZero K f a) ;
 Schema multiple_bounded_by (x b e : Scalar) (k : b * |r| <= e) : |x * r| * b <= |x| * e :=
-  (fle_eq (eq_trans (calc |x| * (b * |r|) = (|x| * |r|) * b by algebra) (eq_map (z. z * b) (eq_sym (fabs_mul K x r)))) refl (fmul_le (fabs_nonneg x) k)) ;
+  (fle_eq (eq_trans (calc |x| * (b * |r|) = (|x| * |r|) * b by algebra) (eq_map (z. z * b) (eq_sym (fabs_mul x r)))) refl (fmul_le (fabs_nonneg x) k)) ;
 Schema scaled_step_below (e x : Scalar) (e0 : 0 < e) (l : |f (x * r) - f 0 - (x * r) * a| <= |x * r| * (inv (|r| + 1) * e)) (k : inv (|r| + 1) * e * |r| <= e) : |(f (x * r) - f (0 * r)) - x * (r * a)| <= |x| * e :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (eq_trans (eq_map (z. (f (x * r) - f z) - x * (r * a)) (calc 0 * r = 0 by algebra)) (calc (f (x * r) - f 0) - x * (r * a) = (f (x * r) - f 0) - (x * r) * a by algebra))))
     (fle_trans l (multiple_bounded_by s x k))) ;

@@ -4,8 +4,8 @@
 #
 #   P(s, e)                       the kernel for (V + s w1) + e w2, at the time t and the points x, y
 #   series_near_lines             numbers P(s, e) that are power series in e, with one bound for all s, are near lines (IsSquareNear of slopes_added.obt)
-#   derivative_of_sum             if e -> P(e, 0) has the slope a at 0 and e -> P(0, e) has the slope c, then e -> P(e, e), so the direction w1 + w2, has the slope a + c
-#   derivative_of_multiple        if e -> p(V + e w1) has the slope a, then e -> p(V + (e z) w1), so the direction z w1, has the slope z a
+#   sum_direction_slope             if e -> P(e, 0) has the slope a at 0 and e -> P(0, e) has the slope c, then e -> P(e, e), so the direction w1 + w2, has the slope a + c
+#   multiple_direction_slope        if e -> p(V + e w1) has the slope a, then e -> p(V + (e z) w1), so the direction z w1, has the slope z a
 # That the slopes exist, for each curve V + e w + o(e), is in kernel_derivative.obt.
 # Not proved: that the higher coefficients c(m) of the power series are forms of degree m in w.
 use "kernel_derivative.obt";
@@ -22,7 +22,7 @@ Schema line_bound_nonneg : 0 <= expTerm K (h * t) two * (q * v) :=
   ((fn (o1 : |0| <= 1) => (exists_elim (c. k. (fle_trans (second_rest_nonneg h t q (v0 0) (P 0) (snd k)) (fmul_le (exp_term_nonneg z0) (fmul_le q0 (l 0 o1))))) (x 0 o1))) (zero_size_small (fst (fzero_lt_one K)))) ;
 Section (C a c : Scalar) (C0 : 0 <= C) (near : (Forall (s : Scalar) (s1 : |s| <= 1) (e : Scalar) (e1 : |e| <= 1) -> |(P s) e - (P 0) e| <= |s| * C)) (first : HasSlopeAtZero K (fn (s : Scalar) => (P s) 0) a) (second : HasSlopeAtZero K (P 0) c) ;
 Schema diagonal_of_series : HasSlopeAtZero K (fn (e : Scalar) => (P e) e) (a + c) :=
-  (diagonal_slope (line_bound_nonneg v0 P z0 q0 x l) C0 near (series_near_lines v0 P z0 q0 x l) first second) ;
+  (diagonal_slope (line_bound_nonneg z0 q0 x l) C0 near (series_near_lines z0 q0 x l) first second) ;
 End ;
 End ;
 End ;
@@ -31,7 +31,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema one_term_gap (o e w k : Scalar) (e1 : |e| <= 1) (l : |w| <= k) : |(o + e * w) - o| <= k := (fle_trans (fle_of_eq (eq_map (z. |z|) (calc (o + e * w) - o = e * w by algebra))) (coupling_small e1 l)) ;
 Schema two_term_gap (o s e w w' k : Scalar) (l : |w| <= k) : |((o + s * w) + e * w') - ((o + 0 * w) + e * w')| <= |s| * k :=
-  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc ((o + s * w) + e * w') - ((o + 0 * w) + e * w') = s * w by algebra)) (fabs_mul K s w))) (fmul_le fabs_nonneg l)) ;
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc ((o + s * w) + e * w') - ((o + 0 * w) + e * w') = s * w by algebra)) (fabs_mul s w))) (fmul_le fabs_nonneg l)) ;
 Schema kernel_below_sum (p p0 b : Scalar) (l : |p - p0| <= b) : p <= b + p0 := (fle_trans (fle_of_eq (calc p = (p - p0) + p0 by algebra)) (fle_add_both (fle_trans fle_abs l) (fle_refl p0))) ;
 End ;
 
@@ -113,7 +113,7 @@ Section
 let heat := (t * inv (dm t) * (gauss t) (gadd (vecs F) x (gneg (vecs F) y))) ;
 let ker k0 := (rpart (kernelOf Z X G B k0 t x y)) ;
 let pots z1 e := (fn (x : (el (vecs (normedPower (cf_reals Z) r)))) => (pot x + z1 * w1 x) + e * w2 x) ;
-Schema pots_measurable (z1 e : Scalar) : (IsMeasurable K X Bump Whole (pots z1 e)) := (measurable_sum em K complete X Bump Whole simple cp un uc (pote z1) (mVe z1) (fn (x : X) => e * w2 x) (measurable_multiple em K complete X Bump Whole simple cp un uc e w2 mw2)) ;
+Schema pots_measurable (z1 e : Scalar) : (IsMeasurable K X Bump Whole (pots z1 e)) := (measurable_sum em complete simple cp un uc (mVe z1) (measurable_multiple em complete simple cp un uc e mw2)) ;
 Schema pots_apart (z1 e : Scalar) : (Forall (u : X) (o : (Not (T u))) -> |(pots z1 e) u - (pots 0 e) u| <= |z1| * hh) := (fn (u : X) (o : (Not (T u))) => (two_term_gap (pot u) z1 e (w2 u) (bw u o))) ;
 Schema second_series (z1 : Scalar) (k1 : |z1| <= 1) : IsBoundedSeries K h2 t (inv (dk2 t)) (ker (kke z1)) (fn (e : Scalar) => ker (kk2 z1 e)) :=
   (schroedinger_kernel_series em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null (mVe z1) (be z1 k1) (jWe z1 k1) M0 im cq ut uv (gSe z1 k1) ur mw2 h20 bw2 jU2 (b2 z1 k1) (jW2 z1 k1) (gS2 z1 k1) jk2 ja rows (fame z1 k1) (fam2 z1 k1) uj t0 x y) ;
@@ -125,7 +125,7 @@ Schema near_with_rows (o o' : (NumFun K X)) (Wo Wo' : (Map G G)) (So So' : (Pi (
   (near_kernel_bound em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null m0 (packed_bound a0) (packed_map a0) M0 im cq ut uv (packed_growing a0) null m1 (packed_bound a1) (packed_map a1) (packed_growing a1) ur ja rows (packed_family a0) (packed_family a1) gap0 null ap t0 x y) ;
 Schema rows_for_both (z1 : Scalar) (k1 : |z1| <= 1) (e : Scalar) (e1 : |e| <= 1) : (HasRowsFor Z rpart ipart r J G m B Q R q n nq V D T M dm rho (pots z1 e) (W2 z1 e) (S2 z1 e) (kk2 z1 e)) :=
   (rows_packed (b2 z1 k1 e e1) (jW2 z1 k1 e e1) (gS2 z1 k1 e e1) (fam2 z1 k1 e e1)) ;
-Schema both_near (z1 : Scalar) (k1 : |z1| <= 1) (e : Scalar) (e1 : |e| <= 1) : |ker (kk2 z1 e) - ker (kk2 0 e)| <= t * inv (dm t) * (|z1| * hh) * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) :=
+Schema two_kernels_near (z1 : Scalar) (k1 : |z1| <= 1) (e : Scalar) (e1 : |e| <= 1) : |ker (kk2 z1 e) - ker (kk2 0 e)| <= t * inv (dm t) * (|z1| * hh) * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) :=
   (near_with_rows em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y (fmul_nonneg (fabs_nonneg z1) hh0) (pots_measurable em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y 0 e) (pots_measurable em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y z1 e)
     (rows_for_both em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y (zero_size_small (fst (fzero_lt_one K))) e1) (rows_for_both em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1 e1) (pots_apart em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y z1 e)) ;
 Schema heat_nonneg_here : 0 <= heat :=
@@ -134,14 +134,15 @@ Schema heat_nonneg_here : 0 <= heat :=
 Schema step_constant_nonneg : 0 <= t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) :=
   (fle_eq refl (calc heat * hh = t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) by algebra) (fmul_nonneg (heat_nonneg_here em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y) hh0)) ;
 Schema both_steady (z1 : Scalar) (k1 : |z1| <= 1) (e : Scalar) (e1 : |e| <= 1) : |ker (kk2 z1 e) - ker (kk2 0 e)| <= |z1| * (t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y))) :=
-  (fle_eq refl (calc t * inv (dm t) * (|z1| * hh) * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) = |z1| * (t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y))) by algebra) (both_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1 e1)) ;
+  (fle_eq refl (calc t * inv (dm t) * (|z1| * hh) * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) = |z1| * (t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y))) by algebra) (two_kernels_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1 e1)) ;
 # See the head of the file.
-Schema derivative_of_sum (a1 c1 : Scalar) (first : HasSlopeAtZero K (fn (e : Scalar) => ker (kk2 e 0)) a1) (second : HasSlopeAtZero K (fn (e : Scalar) => ker (kk2 0 e)) c1) :
+Schema sum_direction_slope (a1 c1 : Scalar) (first : HasSlopeAtZero K (fn (e : Scalar) => ker (kk2 e 0)) a1) (second : HasSlopeAtZero K (fn (e : Scalar) => ker (kk2 0 e)) c1) :
     HasSlopeAtZero K (fn (e : Scalar) => ker (kk2 e e)) (a1 + c1) :=
-  (diagonal_of_series (fn (z1 : Scalar) => ker (kke z1)) (fn (z1 e : Scalar) => ker (kk2 z1 e)) (fmul_nonneg h20 (fst t0)) (fst (finv_pos (fst ((fst (snd jk2)) t (fst t0)))))
+  (diagonal_of_series K h2 t (inv (dk2 t)) (t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) + ker kk) (fn (z1 : Scalar) => ker (kke z1)) (fn (z1 e : Scalar) => ker (kk2 z1 e)) (fmul_nonneg h20 (fst t0)) (fst (finv_pos (fst ((fst (snd jk2)) t (fst t0)))))
     (fn (z1 : Scalar) (k1 : |z1| <= 1) => second_series em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1)
     (fn (z1 : Scalar) (k1 : |z1| <= 1) => kernel_below_sum (first_kernel_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1))
-    (step_constant_nonneg em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y) (fn (z1 : Scalar) (k1 : |z1| <= 1) (e : Scalar) (e1 : |e| <= 1) => both_steady em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1 e1) first second) ;
+    (t * inv (dm t) * hh * (gauss t) (gadd (vecs F) x (gneg (vecs F) y))) a1 c1 (step_constant_nonneg em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y) (fn (z1 : Scalar) (k1 : |z1| <= 1) (e : Scalar) (e1 : |e| <= 1) => both_steady em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mw2 h20 bw2 jU2 b2 jW2 gS2 jk2 fam2 t0 x y k1 e1) first second) ;
+Schema multiple_direction_slope (a1 z1 : Scalar) (first : HasSlopeAtZero K (fn (e : Scalar) => ker (kke e)) a1) : HasSlopeAtZero K (fn (e : Scalar) => ker (kke (e * z1))) (z1 * a1) := (slope_of_scaled z1 first) ;
 End ;
 End ;
 End ;
