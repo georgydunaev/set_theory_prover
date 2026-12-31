@@ -2,6 +2,8 @@
   program/mktd1/pedestal/07_theorems.ML
 **)
 
+val _ = PolyML.use "mktd1/pedestal/axiom_table.ML";
+
 (* ":>" is needed here to avoid the fatal direct access to the type "Thm" *)
 
 (* [WHY] LCF trust boundary (GitLab #8080).  `Thm` is ABSTRACT outside
@@ -42,6 +44,8 @@ sig
      that the last rule of a proof belongs to, NONE for a core rule; and the extensions a whole
      proof uses.  Empty means the proof uses only core axioms, core rules and definitions. *)
   val rule_principle : Prf -> string option
+  (* the name of the last rule of a proof, in the form of a constructor: that of its row for an axiom (PTarskiAx_prf) *)
+  val rule_name : Prf -> string
   val principles_used : Prf -> string list
   val prev_proofs : Prf -> Prf list
   (* the hash for a NodeMemo table over proof nodes; NONE for a small subproof *)
@@ -98,47 +102,18 @@ sig
   val ExisL : Truth.Expression.Expression -> Variable -> Variable -> Huge.Col.Expression -> Thm -> Thm
   val ExisR : Truth.Expression expression -> Large.Obj.Expression -> Variable -> Thm -> Thm
 
-  (* Hilbert-style propositional axioms in the Henkin theory, closed: forall (alpha : Fm) ... .
-     Instances: A1 c f g, ... in 08_tactics.ML (PLAN_9 section 2.5, #8239) *)
-  val A0_closed : Thm
-  val A1_closed : Thm
-  val A2_closed : Thm
-  val A3_closed : Thm
-  val A4_closed : Thm
-  val A5_closed : Thm
-  val A6_closed : Thm
-  val A7_closed : Thm
-  val A8_closed : Thm
-  val A9_closed : Thm
-  val A10_closed : Thm
-  val A11_closed : Thm
-  val A12_closed : Thm
-  val A13_closed : Thm
-
-  (* MK/NBG axioms *)
-  val ComprElimAx_closed : Variable -> Thm
-  val ComprIntroAx_closed : Variable -> Thm
-  val EpsChoiceAx_closed : Variable -> Thm
-  val EpsClassAx_closed : Variable -> Thm
+  (* Axiom name bound: an axiom of the table AxiomTable (axiom_table.ML), closed, with these names for its bound
+     variables. The handles A1_closed, TarskiAx, ... are below, in structure Thm. *)
+  val Axiom : string -> Variable list -> Thm
   (* PLAN 10 step 1 (#8262): axm_enc_<former>, for a former of enc_formers, the name it takes ("" if none) and
      its variable (06_definitions.ML) *)
   val EncAx : string -> string -> Variable list -> Thm
-  val EpsIndAx_closed : Thm
-  val PowSetAx_closed : Thm
-  val HeredityAx_closed : Thm
-  val EqElemAx_closed : Thm
-  val PairSetAx_closed : Thm
-  val SizeLimElimAx_closed : Thm
-  val SizeLimIntroAx_closed : Thm
-  val OmegaSetAx : unit -> Thm
   (* the judgement IFV, FFI or CtxIFV on literal codes, or its negation (PLAN_9 section 2.6) *)
   val ReflDec : Truth.Expression -> Thm
   (* D12: IfDef phi A B z = (F, [] |- (CIF phi THEN A ELSE B FI) = {z | (phi /\ z in A) \/ (~phi /\ z in B)}) *)
   val IfDef : Truth.Expression -> Class.Expression -> Class.Expression -> Variable -> Thm
-  val TarskiAx : unit -> Thm
   val SigmaAx : Truth.Expression -> Class.Expression -> Variable -> Thm
   val SigmaClassAx : Class.Expression -> Class.Expression -> Variable -> Thm
-  val ZetaAx_closed : Variable -> Variable -> Thm
   val ZetaClassAx : Class.Expression -> Class.Expression -> Variable -> Variable -> Thm
   (* D11 option 2: BinderDef name x phi aux = (F, [] |- B x.phi <-> delta[phi/P])  (or = for a class binder) *)
   val BinderDef : string -> Variable -> Truth.Expression -> Variable list -> Thm
@@ -146,9 +121,6 @@ sig
   (* conservative definitions *)
   val PedestalDef : PedestalDefinitions.def_cert -> Variable list -> Thm
   val PedestalDefByName : string -> Variable list -> Thm
-  val IffFwd_closed : Thm
-  val IffBwd_closed : Thm
-  val IffIntro_closed : Thm
   val EqDef : Variable -> Variable -> Thm
   val SubDef : Variable -> Variable -> Variable -> Thm
   val SetDef : Variable -> Variable -> Thm
@@ -379,30 +351,10 @@ struct
   fun SubDef A' B' x' : Thm = (PedestalDefinitions.lookup_stmt "def_subclass" [A', B', x'], SubDef_prf A' B' x');
   fun SetDef B' x' : Thm = (PedestalDefinitions.lookup_stmt "def_is_set" [B', x'], SetDef_prf B' x');
 
-  val A0_closed : Thm = (A0_Stmt_Expression, A0_prf);
-  val A1_closed : Thm = (A1_Stmt_Expression, A1_prf);
-  val A2_closed : Thm = (A2_Stmt_Expression, A2_prf);
-  val A3_closed : Thm = (A3_Stmt_Expression, A3_prf);
-  val A4_closed : Thm = (A4_Stmt_Expression, A4_prf);
-  val A5_closed : Thm = (A5_Stmt_Expression, A5_prf);
-  val A6_closed : Thm = (A6_Stmt_Expression, A6_prf);
-  val A7_closed : Thm = (A7_Stmt_Expression, A7_prf);
-  val A8_closed : Thm = (A8_Stmt_Expression, A8_prf);
-  val A9_closed : Thm = (A9_Stmt_Expression, A9_prf);
-  val A10_closed : Thm = (A10_Stmt_Expression, A10_prf);
-  val A11_closed : Thm = (A11_Stmt_Expression, A11_prf);
-  val A12_closed : Thm = (A12_Stmt_Expression, A12_prf);
-  val A13_closed : Thm = (A13_Stmt_Expression, A13_prf);
   val MP = app o app (MP_Stmt_Expression,MP_prf);
-  val IffFwd_closed : Thm = (IffFwd_Stmt_Expression, IffFwd_prf);
-  val IffBwd_closed : Thm = (IffBwd_Stmt_Expression, IffBwd_prf);
-  val IffIntro_closed : Thm = (IffIntro_Stmt_Expression, IffIntro_prf);
+  fun Axiom (name : string) (vars : Variable list) : Thm = (AxiomTable.statement name vars, Axiom_prf name vars);
   fun EqDef (A':Variable) (B':Variable) : Thm = (PedestalDefinitions.lookup_stmt "def_class_eq" [A', B'], EqDef_prf A' B');
-  fun ComprElimAx_closed (x : Variable) : Thm = (ComprElimAx_Stmt_Expression x, ComprElimAx_prf x);
-  fun ComprIntroAx_closed (x : Variable) : Thm = (ComprIntroAx_Stmt_Expression x, ComprIntroAx_prf x);
 
-  val EpsIndAx_closed : Thm = (EpsIndAx_Stmt_Expression, EpsIndAx_prf);
-  val PowSetAx_closed : Thm = (PowSetAx_Stmt_Expression, PowSetAx_prf);
   fun PowClassDef (K': Variable) (x': Variable) : Thm = (PedestalDefinitions.lookup_stmt "def_power_class" [K', x'], PowClassDef_prf K' x');
   (** HOL4-Inspired Conservative Pedestal Definition Rules **)
   fun PedestalDef (cert: PedestalDefinitions.def_cert) (vars: Variable list) : Thm =
@@ -410,17 +362,11 @@ struct
   fun PedestalDefByName (nm: string) (vars: Variable list) : Thm =
     (PedestalDefinitions.lookup_stmt nm vars, PedestalDef_prf nm vars);
   fun UnivClassDef (x': Variable) : Thm = PedestalDefByName "def_universal_class" [x'];
-  val EqElemAx_closed : Thm = (EqElemAx_Stmt_Expression, EqElemAx_prf);
-  val HeredityAx_closed : Thm = (HeredityAx_Stmt_Expression, HeredityAx_prf);
   fun TransDef (A': Variable) (B': Variable) : Thm = PedestalDefByName "def_transitive_class" [A', B'];
-  val SizeLimElimAx_closed : Thm = (SizeLimElimAx_Stmt_Expression, SizeLimElimAx_prf);
-  val SizeLimIntroAx_closed : Thm = (SizeLimIntroAx_Stmt_Expression, SizeLimIntroAx_prf);
   fun HereditaryDef (A': Variable) (B': Variable) (X': Variable) : Thm = PedestalDefByName "def_hereditary_class" [A', B', X'];
   fun PowerfulDef (U': Variable) (B': Variable) : Thm = PedestalDefByName "def_powerful_class" [U', B'];
   fun PairfulDef (U': Variable) (A': Variable) (B': Variable) : Thm = PedestalDefByName "def_pairful_class" [U', A', B'];
-  val PairSetAx_closed : Thm = (PairSetAx_Stmt_Expression, PairSetAx_prf);
   fun TightDef (U': Variable) (B': Variable) : Thm = PedestalDefByName "def_tight_class" [U', B'];
-  fun OmegaSetAx () : Thm = (OmegaSetAx_Stmt_Expression (), OmegaSetAx_prf ());
   fun ReflDec (p: Truth.Expression) : Thm = lr_thm (ReflDec_Stmt_Expression p, ReflDec_prf p);
   fun IfDef (phi: Truth.Expression) (A: Class.Expression) (B: Class.Expression) (z: Variable) : Thm =
     lr_thm (IfDef_Stmt_Expression phi A B z, IfDef_prf phi A B z);
@@ -448,10 +394,8 @@ struct
   fun SemiSingletonDef (s': Variable) (x': Variable) (y': Variable) : Thm = PedestalDefByName "def_semi_singleton" [s', x', y'];
   fun SemiSingletonSubclassDef (s': Variable) (A': Variable) : Thm = PedestalDefByName "def_semi_singleton_subclass" [s', A'];
   fun NatModelDef (M': Variable) (n': Variable) : Thm = PedestalDefByName "def_natural_number_models" [M', n'];
-  fun TarskiAx () : Thm = (TarskiAx_Stmt_Expression (), TarskiAx_prf ());
   fun SigmaAx phi t x : Thm = lr_thm (SigmaAx_Stmt_Expression phi t x, SigmaAx_prf phi t x);
   fun SigmaClassAx a t x : Thm = lr_thm (SigmaClassAx_Stmt_Expression a t x, SigmaClassAx_prf a t x);
-  fun ZetaAx_closed x t : Thm = (ZetaAx_Stmt_Expression x t, ZetaAx_prf x t);
   fun ZetaClassAx a t x z : Thm = lr_thm (ZetaClassAx_Stmt_Expression a t x z, ZetaClassAx_prf a t x z);
 
 
@@ -507,6 +451,7 @@ struct
           | PThm_prf nm => 0w200 + name_hash nm
           | PAlias_prf (nm, _, _) => 0w300 + name_hash nm
           | PSlot_prf i => 0w400 + Word.fromInt i
+          | PAxiom_prf (nm, _) => 0w500 + name_hash nm
           | _ => Word.fromInt (ProofPasses.ctor_index q)
       fun go (_, [], _) = NONE
         | go (0, _, h) = SOME (Word.toInt (Word.andb (h, 0wx3FFFFFFF)))
@@ -567,22 +512,9 @@ struct
      (* [WHY] no catch-all: every rule is listed, so a new rule must be classified here.  The
         logical and structural rules, the axioms and the checked definitions belong to T (D7). *)
      | PWeakening_prf _ => ()
+     | PAxiom_prf _ => ()   (* every row of the table belongs to T *)
      | PWeak_prf _ => ()
      | PInCtx_prf _ => ()
-     | PA0_prf => ()
-     | PA1_prf => ()
-     | PA2_prf => ()
-     | PA3_prf => ()
-     | PA4_prf => ()
-     | PA5_prf => ()
-     | PA6_prf => ()
-     | PA7_prf => ()
-     | PA8_prf => ()
-     | PA9_prf => ()
-     | PA10_prf => ()
-     | PA11_prf => ()
-     | PA12_prf => ()
-     | PA13_prf => ()
      | PInT_prf _ => ()
      | PMP_prf _ => ()
      | PIdent_prf _ => ()
@@ -599,34 +531,17 @@ struct
      | PExisR_prf _ => ()
      | PForaR_prf _ => ()
      | PExisL_prf _ => ()
-     | PComprElimAx_prf _ => ()
-     | PComprIntroAx_prf _ => ()
-     | PEpsIndAx_prf => ()
-     | PPowSetAx_prf => ()
-     | PIffFwd_prf => ()
-     | PIffBwd_prf => ()
-     | PIffIntro_prf => ()
-     | PEqElemAx_prf => ()
-     | PHeredityAx_prf => ()
-     | PSizeLimElimAx_prf => ()
-     | PSizeLimIntroAx_prf => ()
-     | PPairSetAx_prf => ()
      | PIfDef_prf _ => ()
      | PSigmaAx_prf _ => ()
      | PSigmaClassAx_prf _ => ()
-     | PZetaAx_prf _ => ()
      | PZetaClassAx_prf _ => ()
      | PBinderDef_prf _ => ()
-     | PEpsChoiceAx_prf _ => ()
-     | PEpsClassAx_prf _ => ()
-     | POmegaSetAx_prf => ()
      | PThm_prf nm =>
          let val e = named_entry nm
          in if !(#in_t e) then () else (InT_guard (stored_proof nm e); #in_t e := true) end
      | PAlias_prf _ => ()  (* premises and body are guarded through distinct_nodes *)
      | PSlot_prf _ => ()   (* bound by an alias inside the proof: closed_proof *)
      | PReflDec_prf _ => ()
-     | PTarskiAx_prf => ()
      (* Enc is reflective: its axioms are statements of F, never of T (#8262) *)
      | PEncAx_prf _ => raise (excErr "InT: this proof uses an axiom about Enc, a statement of F only (#8262)"));
 
@@ -643,27 +558,13 @@ struct
      | PInT_prf _ => SOME "Theories as part of the language, and Holds"
      | PSigmaAx_prf _ => NONE
      | PSigmaClassAx_prf _ => NONE
-     | PZetaAx_prf _ => NONE
      | PZetaClassAx_prf _ => NONE
      | PPedestalDef_prf (nm, _) =>
          if not (PedestalDefinitions.is_registered nm) then SOME ("Unregistered definition " ^ nm) else NONE
+     | PAxiom_prf (nm, _) => AxiomTable.extension nm
      | PWeakening_prf _ => NONE
      | PWeak_prf _ => NONE
      | PInCtx_prf _ => NONE
-     | PA0_prf => NONE
-     | PA1_prf => NONE
-     | PA2_prf => NONE
-     | PA3_prf => NONE
-     | PA4_prf => NONE
-     | PA5_prf => NONE
-     | PA6_prf => NONE
-     | PA7_prf => NONE
-     | PA8_prf => NONE
-     | PA9_prf => NONE
-     | PA10_prf => NONE
-     | PA11_prf => NONE
-     | PA12_prf => NONE
-     | PA13_prf => NONE
      | PMP_prf _ => NONE
      | PIdent_prf _ => NONE
      | PCut_prf _ => NONE
@@ -679,29 +580,18 @@ struct
      | PExisR_prf _ => NONE
      | PForaR_prf _ => NONE
      | PExisL_prf _ => NONE
-     | PComprElimAx_prf _ => NONE
-     | PComprIntroAx_prf _ => NONE
-     | PEpsIndAx_prf => NONE
-     | PPowSetAx_prf => NONE
-     | PEqElemAx_prf => NONE
-     | PHeredityAx_prf => NONE
-     | PSizeLimElimAx_prf => NONE
-     | PSizeLimIntroAx_prf => NONE
-     | PPairSetAx_prf => NONE
-     | PEpsChoiceAx_prf _ => NONE
-     | PEpsClassAx_prf _ => SOME "Class epsilon"
      | PEncAx_prf _ => SOME "Coding of syntax by classes"
-     | PIffFwd_prf => NONE
-     | PIffBwd_prf => NONE
-     | PIffIntro_prf => NONE
      | PBinderDef_prf _ => NONE
      | PIfDef_prf _ => NONE
-     | POmegaSetAx_prf => NONE
      | PThm_prf _ => NONE  (* principles_used reads the stored proof *)
      | PAlias_prf _ => NONE
      | PSlot_prf _ => NONE
      | PReflDec_prf _ => SOME "Syntactic predicates inside formulas"
-     | PTarskiAx_prf => NONE
+
+  fun rule_name (Prf_id p : Prf) : string =
+    case p of
+        PAxiom_prf (nm, _) => "P" ^ AxiomTable.rule nm ^ "_prf"
+      | _ => ProofPasses.ctor_name p
 
   fun principles_used (pp : Prf) : string list =
     let
@@ -726,9 +616,7 @@ struct
   fun BinderDef name x phi aux : Thm =
     lr_thm (BinderDef_Stmt_Expression name x phi aux, BinderDef_prf name x phi aux);
 
-  fun EpsChoiceAx_closed (x : Variable) : Thm = (EpsChoiceAx_Stmt_Expression x, EpsChoiceAx_prf x);
 
-  fun EpsClassAx_closed (x : Variable) : Thm = (EpsClassAx_Stmt_Expression x, EpsClassAx_prf x);
 
   fun EncAx (former : string) (name : string) (vars : Variable list) : Thm =
     (EncAx_Stmt_Expression former name vars, EncAx_prf former name vars);
@@ -740,20 +628,7 @@ struct
       PWeakening_prf (A,p1) => Weakening_Stmt_Expression A (premise p1)
     | PWeak_prf      (l,p1) => Weak_Stmt_Expression      l (premise p1)
     | PInCtx_prf     (l,p1) => InCtx_Stmt_Expression     l (premise p1)
-    | PA0_prf => A0_Stmt_Expression
-    | PA1_prf => A1_Stmt_Expression
-    | PA2_prf => A2_Stmt_Expression
-    | PA3_prf => A3_Stmt_Expression
-    | PA4_prf => A4_Stmt_Expression
-    | PA5_prf => A5_Stmt_Expression
-    | PA6_prf => A6_Stmt_Expression
-    | PA7_prf => A7_Stmt_Expression
-    | PA8_prf => A8_Stmt_Expression
-    | PA9_prf => A9_Stmt_Expression
-    | PA10_prf => A10_Stmt_Expression
-    | PA11_prf => A11_Stmt_Expression
-    | PA12_prf => A12_Stmt_Expression
-    | PA13_prf => A13_Stmt_Expression
+    | PAxiom_prf     (nm,vars) => AxiomTable.statement nm vars
     | _ => case p of
       PCredo_prf     (p1) => Credo_guard (premise p1)
     | POmnis_prf     (p1) => Omnis_guard (premise p1)
@@ -778,34 +653,17 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR_Stmt_Expression A y x ty (premise p)
     | PExisL_prf (A,y,x,ty,p) => ExisL_Stmt_Expression A y x ty (premise p)
     
-    | _ => case p of  PComprElimAx_prf x => ComprElimAx_Stmt_Expression x
-    | _ => case p of PComprIntroAx_prf x => ComprIntroAx_Stmt_Expression x
-    | _ => case p of PEpsIndAx_prf        => EpsIndAx_Stmt_Expression
-    | _ => case p of PPowSetAx_prf        => PowSetAx_Stmt_Expression
 
     
-    | _ => case p of PIffFwd_prf => IffFwd_Stmt_Expression
-    | _ => case p of PIffBwd_prf => IffBwd_Stmt_Expression
-    | _ => case p of PIffIntro_prf => IffIntro_Stmt_Expression
     | PPedestalDef_prf (nm, vars) => PedestalDefinitions.lookup_stmt nm vars
-    | PEqElemAx_prf => EqElemAx_Stmt_Expression
-    | PHeredityAx_prf => HeredityAx_Stmt_Expression
-    | PSizeLimElimAx_prf => SizeLimElimAx_Stmt_Expression
-    | PSizeLimIntroAx_prf => SizeLimIntroAx_Stmt_Expression
-    | PPairSetAx_prf => PairSetAx_Stmt_Expression
-    | POmegaSetAx_prf => OmegaSetAx_Stmt_Expression ()
     | PThm_prf nm => #stmt (named_entry nm)
     | PAlias_prf _ => raise (excErr "inference_conclusion: PAlias_prf is derived by derive")
     | PSlot_prf _ => raise (excErr "inference_conclusion: PSlot_prf outside a proof alias")
     | PReflDec_prf p => ReflDec_Stmt_Expression p
     | PIfDef_prf (phi, A, B, z) => IfDef_Stmt_Expression phi A B z
-    | PTarskiAx_prf => TarskiAx_Stmt_Expression ()
-    | PEpsChoiceAx_prf x => EpsChoiceAx_Stmt_Expression x
-    | PEpsClassAx_prf x => EpsClassAx_Stmt_Expression x
     | PEncAx_prf (former, name, vars) => EncAx_Stmt_Expression former name vars
     | PSigmaAx_prf (phi, t, x) => SigmaAx_Stmt_Expression phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx_Stmt_Expression a t x
-    | PZetaAx_prf (x, t) => ZetaAx_Stmt_Expression x t
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx_Stmt_Expression a t x z
     | PBinderDef_prf (n, x, phi, aux) => #1 (BinderDef n x phi aux))
   ;
@@ -851,25 +709,12 @@ struct
       PWeakening_prf (A,p1) => Weakening A (check p1)
     | PWeak_prf      (l,p1) => Weak      l (check p1)
     | PInCtx_prf     (l,p1) => InCtx     l (check p1)
-    | PA0_prf => A0_closed
+    | PAxiom_prf     (nm,vars) => Axiom nm vars
 
     | POmnis_prf p1 => Omnis (check p1)
     | PInT_prf p1 => InT (check p1)
     | PCredo_prf p1 => Credo (check p1)
 
-    | PA1_prf => A1_closed
-    | PA2_prf => A2_closed
-    | PA3_prf => A3_closed
-    | PA4_prf => A4_closed
-    | PA5_prf => A5_closed
-    | PA6_prf => A6_closed
-    | PA7_prf => A7_closed
-    | PA8_prf => A8_closed
-    | PA9_prf => A9_closed
-    | PA10_prf => A10_closed
-    | PA11_prf => A11_closed
-    | PA12_prf => A12_closed
-    | PA13_prf => A13_closed
     | PMP_prf (p1,p2) => MP (check p1) (check p2)
     | PIdent_prf (th,a) => Ident th a
     | PCut_prf (p1, p2) => Cut (check p1) (check p2)
@@ -889,34 +734,17 @@ struct
     | PForaR_prf (A,y,x,ty,p) => ForaR A y x ty (check p)
     | PExisL_prf (A,y,x,ty,p) => ExisL A y x ty (check p)
     
-    |  PComprElimAx_prf x => ComprElimAx_closed x
-    | PComprIntroAx_prf x => ComprIntroAx_closed x
-    | PEpsIndAx_prf => EpsIndAx_closed
-    | PPowSetAx_prf => PowSetAx_closed
 
     
-    | PIffFwd_prf => IffFwd_closed
-    | PIffBwd_prf => IffBwd_closed
-    | PIffIntro_prf => IffIntro_closed
     | PPedestalDef_prf (nm, vars) => PedestalDefByName nm vars
-    | PEqElemAx_prf => EqElemAx_closed
-    | PHeredityAx_prf => HeredityAx_closed
-    | PSizeLimElimAx_prf => SizeLimElimAx_closed
-    | PSizeLimIntroAx_prf => SizeLimIntroAx_closed
-    | PPairSetAx_prf => PairSetAx_closed
-    | POmegaSetAx_prf => OmegaSetAx ()
     | PThm_prf nm => (#stmt (named_entry nm), Prf_id (PThm_prf nm))
     | PAlias_prf _ => (derive (Prf_id p), Prf_id p)
     | PSlot_prf _ => raise (excErr "slow_check: PSlot_prf outside a proof alias")
     | PReflDec_prf p => ReflDec p
     | PIfDef_prf (phi, A, B, z) => IfDef phi A B z
-    | PTarskiAx_prf => TarskiAx ()
-    | PEpsChoiceAx_prf x => EpsChoiceAx_closed x
-    | PEpsClassAx_prf x => EpsClassAx_closed x
     | PEncAx_prf (former, name, vars) => EncAx former name vars
     | PSigmaAx_prf (phi, t, x) => SigmaAx phi t x
     | PSigmaClassAx_prf (a, t, x) => SigmaClassAx a t x
-    | PZetaAx_prf (x, t) => ZetaAx_closed x t
     | PZetaClassAx_prf (a, t, x, z) => ZetaClassAx a t x z
     | PBinderDef_prf (n, x, phi, aux) => BinderDef n x phi aux
   ;
@@ -935,20 +763,7 @@ struct
 
   fun syntacticVerifyRule (Prf_id p : Prf) : bool =
     case p of
-        PA0_prf => true
-      | PA1_prf => true
-      | PA2_prf => true
-      | PA3_prf => true
-      | PA4_prf => true
-      | PA5_prf => true
-      | PA6_prf => true
-      | PA7_prf => true
-      | PA8_prf => true
-      | PA9_prf => true
-      | PA10_prf => true
-      | PA11_prf => true
-      | PA12_prf => true
-      | PA13_prf => true
+        PAxiom_prf (nm, vars) => (ignore (AxiomTable.statement nm vars); true)
       | PIdent_prf _ => true
       | PImplR_prf _ => true
       | PConjL_prf _ => true
@@ -970,22 +785,9 @@ struct
       | PMP_prf _ => true
       | PCut_prf _ => true
       | PImplL_prf _ => true
-      | PComprElimAx_prf x => x <> GlobVar.vphi
-      | PComprIntroAx_prf x => x <> GlobVar.vphi
-      | PEpsIndAx_prf => true
-      | PPowSetAx_prf => true
-      | PIffFwd_prf => true
-      | PIffBwd_prf => true
-      | PIffIntro_prf => true
       | PPedestalDef_prf (nm, _) =>
           if PedestalDefinitions.is_registered nm then true
           else raise (excErr ("syntacticVerifyPass: unregistered pedestal definition " ^ nm))
-      | PEqElemAx_prf => true
-      | PHeredityAx_prf => true
-      | PSizeLimElimAx_prf => true
-      | PSizeLimIntroAx_prf => true
-      | PPairSetAx_prf => true
-      | POmegaSetAx_prf => true
       | PThm_prf nm => (named_entry nm; true)
       | PAlias_prf _ => true
       | PSlot_prf _ => true
@@ -993,15 +795,11 @@ struct
       | PIfDef_prf (phi, A, B, _) =>
           PedestalDefinitions.is_object_level_fm0 phi andalso PedestalDefinitions.is_object_level_class0 A
           andalso PedestalDefinitions.is_object_level_class0 B
-      | PTarskiAx_prf => true
-      | PEpsChoiceAx_prf x => x <> GlobVar.vphi
-      | PEpsClassAx_prf x => x <> GlobVar.vphi
       | PEncAx_prf (former, name, vars) => (ignore (EncAx_Stmt_Expression former name vars); true)
       | PSigmaAx_prf (phi, t, _) =>
           PedestalDefinitions.is_object_level_fm0 phi andalso PedestalDefinitions.is_object_level_class0 t
       | PSigmaClassAx_prf (a, t, _) =>
           PedestalDefinitions.is_object_level_class0 a andalso PedestalDefinitions.is_object_level_class0 t
-      | PZetaAx_prf (x, t) => x <> t andalso x <> GlobVar.vphi andalso t <> GlobVar.vphi
       | PZetaClassAx_prf (a, t, _, _) =>
           PedestalDefinitions.is_object_level_class0 a andalso PedestalDefinitions.is_object_level_class0 t
       | PBinderDef_prf (n, _, phi, _) => PedestalDefinitions.is_binder_definition n andalso PedestalDefinitions.is_object_level_fm0 phi
@@ -1031,40 +829,10 @@ struct
         PPedestalDef_prf (nm, _) => UsesDefinition (PedestalDefinitions.canonical_name nm)
       | PBinderDef_prf (nm, _, _, _) => UsesDefinition nm
       | PIfDef_prf _ => UsesDefinition "def_class_conditional"
-      | PA0_prf => UsesAxiom "axm_discourse_non_empty"
-      | PA1_prf => UsesAxiom "axm_prop_weakening"
-      | PA2_prf => UsesAxiom "axm_prop_frege"
-      | PA3_prf => UsesAxiom "axm_prop_conj_left"
-      | PA4_prf => UsesAxiom "axm_prop_conj_right"
-      | PA5_prf => UsesAxiom "axm_prop_conj_intro"
-      | PA6_prf => UsesAxiom "axm_prop_disj_left"
-      | PA7_prf => UsesAxiom "axm_prop_disj_right"
-      | PA8_prf => UsesAxiom "axm_prop_disj_elim"
-      | PA9_prf => UsesAxiom "axm_prop_neg_elim"
-      | PA10_prf => UsesAxiom "axm_prop_neg_intro"
-      | PA11_prf => UsesAxiom "axm_prop_ex_falso"
-      | PA12_prf => UsesAxiom "axm_prop_excluded_middle"
-      | PA13_prf => UsesAxiom "axm_prop_verum"
-      | PIffFwd_prf => UsesAxiom "axm_prop_iff_forward"
-      | PIffBwd_prf => UsesAxiom "axm_prop_iff_backward"
-      | PIffIntro_prf => UsesAxiom "axm_prop_iff_intro"
-      | PComprElimAx_prf _ => UsesAxiom "axm_comprehension_elim"
-      | PComprIntroAx_prf _ => UsesAxiom "axm_comprehension_intro"
-      | PEpsIndAx_prf => UsesAxiom "axm_regularity"
-      | PPowSetAx_prf => UsesAxiom "axm_exponent"
-      | PEqElemAx_prf => UsesAxiom "axm_equal_elements"
-      | PHeredityAx_prf => UsesAxiom "axm_heredity"
-      | PSizeLimElimAx_prf => UsesAxiom "axm_size_limitation_elim"
-      | PSizeLimIntroAx_prf => UsesAxiom "axm_size_limitation_intro"
-      | PPairSetAx_prf => UsesAxiom "axm_pair_set"
-      | POmegaSetAx_prf => UsesAxiom "axm_omega_is_set"
-      | PTarskiAx_prf => UsesAxiom "axm_tarski_universes"
-      | PEpsChoiceAx_prf _ => UsesAxiom "axm_global_choice"
-      | PEpsClassAx_prf _ => UsesAxiom "axm_class_epsilon"
+      | PAxiom_prf (nm, _) => UsesAxiom nm
       | PEncAx_prf (former, _, _) => UsesAxiom ("axm_enc_" ^ former)
       | PSigmaAx_prf _ => UsesAxiom "axm_sigma"
       | PSigmaClassAx_prf _ => UsesAxiom "axm_sigma_class"
-      | PZetaAx_prf _ => UsesAxiom "axm_zeta"
       | PZetaClassAx_prf _ => UsesAxiom "axm_zeta_class"
       | PThm_prf _ => UsesNothing  (* uses_of reads the stored proof *)
       | PAlias_prf _ => UsesNothing  (* premises and body are visited through distinct_nodes *)
@@ -1137,6 +905,7 @@ struct
         in
           case p of
               PPedestalDef_prf (nm, _) => node (named nm) []
+            | PAxiom_prf (nm, _) => node (named nm) []
             | PThm_prf nm => node (named nm) []
             | PAlias_prf (nm, _, b) => node (named nm) [b]
             | PSlot_prf i => node ("PSlot_prf " ^ Int.toString i) []
@@ -1151,6 +920,39 @@ end;
 
 structure Thm = struct
   open ThmWithPrf;
+  (* [WHY] Short handles for the rows of the axiom table, outside the seal: they are uses of Axiom and need no trust.
+     The instances A1 c f g, ... are in 08_tactics.ML. *)
+  val A0_closed = Axiom "axm_discourse_non_empty" []
+  val A1_closed = Axiom "axm_prop_weakening" []
+  val A2_closed = Axiom "axm_prop_frege" []
+  val A3_closed = Axiom "axm_prop_conj_left" []
+  val A4_closed = Axiom "axm_prop_conj_right" []
+  val A5_closed = Axiom "axm_prop_conj_intro" []
+  val A6_closed = Axiom "axm_prop_disj_left" []
+  val A7_closed = Axiom "axm_prop_disj_right" []
+  val A8_closed = Axiom "axm_prop_disj_elim" []
+  val A9_closed = Axiom "axm_prop_neg_elim" []
+  val A10_closed = Axiom "axm_prop_neg_intro" []
+  val A11_closed = Axiom "axm_prop_ex_falso" []
+  val A12_closed = Axiom "axm_prop_excluded_middle" []
+  val A13_closed = Axiom "axm_prop_verum" []
+  val IffFwd_closed = Axiom "axm_prop_iff_forward" []
+  val IffBwd_closed = Axiom "axm_prop_iff_backward" []
+  val IffIntro_closed = Axiom "axm_prop_iff_intro" []
+  fun ComprElimAx_closed x = Axiom "axm_comprehension_elim" [x]
+  fun ComprIntroAx_closed x = Axiom "axm_comprehension_intro" [x]
+  val EpsIndAx_closed = Axiom "axm_regularity" []
+  val PowSetAx_closed = Axiom "axm_exponent" []
+  val EqElemAx_closed = Axiom "axm_equal_elements" []
+  val HeredityAx_closed = Axiom "axm_heredity" []
+  val SizeLimElimAx_closed = Axiom "axm_size_limitation_elim" []
+  val SizeLimIntroAx_closed = Axiom "axm_size_limitation_intro" []
+  val PairSetAx_closed = Axiom "axm_pair_set" []
+  fun OmegaSetAx () = Axiom "axm_omega_is_set" []
+  fun TarskiAx () = Axiom "axm_tarski_universes" []
+  fun ZetaAx_closed x t = Axiom "axm_zeta" [x, t]
+  fun EpsChoiceAx_closed x = Axiom "axm_global_choice" [x]
+  fun EpsClassAx_closed x = Axiom "axm_class_epsilon" [x]
 end;
 
 open Thm;

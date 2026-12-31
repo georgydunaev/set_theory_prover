@@ -154,8 +154,8 @@ struct
 
   val axiomaticWitnessNames : string list = List.map #1 mktdAxiomTable
 
-  (* [WHY] #8114: every primitive axiom rule of the MKTD1A pedestal (a row of Thm.rule_principle in
-     mktd1/pedestal/07_theorems.ML whose constructor ends in Ax_prf) with its MKTD3 counterpart: an
+  (* [WHY] #8114: every primitive axiom rule of the MKTD1A pedestal (a row of mktd1/pedestal/axiom_table.ML whose rule
+     ends in Ax, or a constructor of Thm.rule_principle in 07_theorems.ML that ends in Ax_prf) with its MKTD3 counterpart: an
      class-theory axiom of mktdAxiomTable, a definition, or "none" and the reason. Both directions are
      checked by tests/test_mktd_axiom_table.py (gate step 5e). *)
   val mktd1AxiomRules : (string * string) list = [

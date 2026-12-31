@@ -40,7 +40,7 @@ local
   val seen = NodeMemo.new Thm.node_hash : (Prf, unit) NodeMemo.table
   val rules = ref ([] : string list)
   fun steps (q as Prf_id p) = NodeMemo.lookup seen q (fn () =>
-    let val rule = ProofPasses.ctor_name p
+    let val rule = Thm.rule_name q
     in if List.exists (fn r => r = rule) (!rules) then () else rules := rule :: !rules; List.app steps (Thm.prev_proofs q) end)
   fun proved (name, th) =
     (steps (Thm.prf th);

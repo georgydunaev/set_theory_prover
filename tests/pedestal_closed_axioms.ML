@@ -120,7 +120,7 @@ val _ = raises "ComprIff_closed at the name phi" (fn () => ComprIff_closed vphi)
 val _ = raises "EpsChoiceAx_closed at the name phi" (fn () => Thm.EpsChoiceAx_closed vphi)
 val _ = raises "EpsClassAx_closed at the name phi" (fn () => Thm.EpsClassAx_closed vphi)
 val _ = List.app (fn (n, p) => raises ("checking a proof term " ^ n ^ " at the name phi") (fn () => Thm.check (p vphi)))
-          [("ComprElimAx", ComprElimAx_prf), ("ComprIntroAx", ComprIntroAx_prf)]
+          [("ComprElimAx", fn x => Axiom_prf "axm_comprehension_elim" [x]), ("ComprIntroAx", fn x => Axiom_prf "axm_comprehension_intro" [x])]
 
 (* ---- ZetaAx: forall (phi : Fm) (t : Class), (let x = t in [[phi]]) <-> exists x, ((x = t) /\ [[phi]]) ---- *)
 val (vt, empty) = (GlobVar.vt, EInject (HC (CpSymbol ("EmptySet", false, []))))
