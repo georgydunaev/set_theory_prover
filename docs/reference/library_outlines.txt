@@ -447,6 +447,9 @@ functional_analysis/regular_distributions | Continuous functions as distribution
 functional_analysis/seminorm_from_bounds | When a function is a seminorm: two inequalities are enough
 functional_analysis/convergent_in_a_part | A convergent sequence of test functions stays in one part
 functional_analysis/test_function_sequences | Convergent sequences of test functions; distributions keep limits of sequences
+functional_analysis/partial_function_space | Schwartz space and spaces of smooth functions in several variables
+functional_analysis/partial_distributions | Distributions in several variables and their partial derivatives
+functional_analysis/partial_test_sequences | Convergent sequences of test functions in several variables
 functional_analysis/one_seminorm | Growing seminorms: a finite sum is below a multiple of one of them
 functional_analysis/derivative_map | The derivative as a linear map on a space of smooth functions
 functional_analysis/tempered_distributions | Tempered distributions and the adjoint of a linear map
