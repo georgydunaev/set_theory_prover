@@ -13,7 +13,8 @@
 # The notes write U(t) f(x) = f(x - t), which fits to U(t) V(s) = e^(-ist) V(s) U(t); with the relation of Definition 2.94 it is f(x + t).
 use "line_part.obt" ;
 
-Section (E : InnerProductSpace) (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs)))) (dc : HasDenseClasses E Fs T)
+Section (E : InnerProductSpace) (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs))))
+  (dc : HasDenseClasses E Fs T)
   (Rm : (Pi (x : (el (vectorsOver Fs))) -> (el (vectors E)))) (l : LinearInto (asSpace (field_of E) Fs) (overOwn E) Rm)
   (pr : (Forall (x z : (el (vectorsOver Fs))) -> Id (el (Cx E)) (((form_of (asSpace (field_of E) Fs)) x) z) (((form_of E) (Rm x)) (Rm z)))) ;
 open inner_signs E ;
@@ -24,46 +25,48 @@ let VecA := (el (vectorsOver Fs)) ;
 let innerA y z := (((form_of A) y) z) ;
 let sumA y z := (gadd (vectors A) y z) ;
 Schema copy_keeps_length (x : VecA) : sqnorm (Rm x) =_R (square_of A) x :=
-  (creal_injective E (sqnorm (Rm x)) ((square_of A) x) (eq_trans Complex (complex (sqnorm (Rm x))) (inner (Rm x) (Rm x)) (complex ((square_of A) x)) (square_real E (Rm x))
-    (eq_trans Complex (inner (Rm x) (Rm x)) (innerA x x) (complex ((square_of A) x)) (eq_sym Complex (innerA x x) (inner (Rm x) (Rm x)) (pr x x))
-      (eq_sym Complex (complex ((square_of A) x)) (innerA x x) (square_real A x))))) ;
+  (creal_injective (eq_trans square_real
+    (eq_trans (eq_sym Complex (innerA x x) (inner (Rm x) (Rm x)) (pr x x))
+      (eq_sym (square_real A x))))) ;
 Section (y : Vec) (o : (Forall (f : RealFun) (g : Good f) -> inner (Rm (T f)) y =_C 0_C)) ;
 let None := (fn (x : VecA) => inner (Rm x) y =_C 0_C) ;
 Schema none_linear : IsLinearDomain A (x. None x) :=
-  (both (fn (x z : VecA) (p : None x) (q : None z) => eq_trans Complex (inner (Rm (sumA x z)) y) (inner (Rm x + Rm z) y) 0_C
-      (eq_map Vec Complex (w. inner w y) (Rm (sumA x z)) (Rm x + Rm z) (((fst l) x) z))
-      (eq_trans Complex (inner (Rm x + Rm z) y) (inner (Rm x) y +_C inner (Rm z) y) 0_C (ip_add_left E (Rm x) (Rm z) y) (both_zero_sum E (inner (Rm x) y) (inner (Rm z) y) p q)))
-    (fn (c : Complex) (x : VecA) (p : None x) => eq_trans Complex (inner (Rm (((scale_of A) c) x)) y) (inner (c \Scaling Rm x) y) 0_C
-      (eq_map Vec Complex (w. inner w y) (Rm (((scale_of A) c) x)) (c \Scaling Rm x) (((snd l) c) x))
-      (eq_trans Complex (inner (c \Scaling Rm x) y) (conj c *_C inner (Rm x) y) 0_C (ip_scale_left E c (Rm x) y)
-        (eq_trans Complex (conj c *_C inner (Rm x) y) (conj c *_C 0_C) 0_C (eq_map Complex Complex (w. conj c *_C w) (inner (Rm x) y) 0_C p)
+  (both (fn (x z : VecA) (p : None x) (q : None z) => eq_trans
+      (eq_map (w. inner w y) (((fst l) x) z))
+      (eq_trans ip_add_left (both_zero_sum p q)))
+    (fn (c : Complex) (x : VecA) (p : None x) => eq_trans
+      (eq_map (w. inner w y) (((snd l) c) x))
+      (eq_trans (ip_scale_left c (Rm x) y)
+        (eq_trans (eq_map (w. conj c *_C w) p)
           (ring_mul_zero (cf_ring (field_of E)) (conj c)))))) ;
 Schema none_zero : None (gzero (vectors A)) :=
-  (eq_trans Complex (inner (Rm (gzero (vectors A))) y) (inner 0 y) 0_C (eq_map Vec Complex (w. inner w y) (Rm (gzero (vectors A))) 0
-    (group_hom_zero (vectors A) (vectors E) (z. Rm z) (z. w. ((fst l) z) w))) (inner_zero_left E y)) ;
+  (eq_trans (eq_map (w. inner w y)
+    (group_hom_zero (vectors A) (z. w. ((fst l) z) w))) inner_zero_left) ;
 Schema copy_difference (x v : VecA) (p : None v) : inner (Rm (vsub A x v)) y =_C inner (Rm x) y :=
-  (eq_trans Complex (inner (Rm (vsub A x v)) y) (inner (vsub E (Rm x) (Rm v)) y) (inner (Rm x) y)
-    (eq_map Vec Complex (w. inner w y) (Rm (vsub A x v)) (vsub E (Rm x) (Rm v)) (group_hom_sub (vectors A) (vectors E) (z. Rm z) (z. w. ((fst l) z) w) x v))
-    (calc inner (vsub E (Rm x) (Rm v)) y =_C inner (Rm x) y -_C inner (Rm v) y by inner_sub_left E (Rm x) (Rm v) y =_C inner (Rm x) y -_C 0_C by p at inner (Rm v) y
+  (eq_trans
+    (eq_map (w. inner w y) (group_hom_sub (z. w. ((fst l) z) w) x v))
+    (calc inner (vsub E (Rm x) (Rm v)) y =_C inner (Rm x) y -_C inner (Rm v) y by inner_sub_left =_C inner (Rm x) y -_C 0_C by p at inner (Rm v) y
       =_C inner (Rm x) y by algebra)) ;
 Schema none_near (x v : VecA) (p : None v) (r q : Real) (h : sqnorm y *_R r <=_R q) (k : dsq A v x <=_R r) : sqabs (inner (Rm x) y) <=_R q :=
-  (transport Complex (z. sqabs z <=_R q) (inner (Rm (vsub A x v)) y) (inner (Rm x) y) (copy_difference E Fs T dc Rm l pr y o x v p)
-    (fle_trans Reals (sqabs (inner (Rm (vsub A x v)) y)) (sqnorm (Rm (vsub A x v)) *_R sqnorm y) q (cauchy_schwarz E (Rm (vsub A x v)) y)
-      (fle_eq Reals (sqnorm y *_R dsq A v x) (sqnorm (Rm (vsub A x v)) *_R sqnorm y) q q
-        (eq_trans Real (sqnorm y *_R dsq A v x) (dsq A v x *_R sqnorm y) (sqnorm (Rm (vsub A x v)) *_R sqnorm y) (rmul_comm (ring Reals) (sqnorm y) (dsq A v x))
-          (eq_map Real Real (z. z *_R sqnorm y) (dsq A v x) (sqnorm (Rm (vsub A x v))) (eq_trans Real (dsq A v x) (dsq A x v) (sqnorm (Rm (vsub A x v))) (dsq_sym A v x)
-            (eq_sym Real (sqnorm (Rm (vsub A x v))) (dsq A x v) (copy_keeps_length E Fs T dc Rm l pr (vsub A x v)))))) (refl q)
-        (fle_trans Reals (sqnorm y *_R dsq A v x) (sqnorm y *_R r) q (fmul_le Reals (dsq A v x) r (sqnorm y) (square_nonneg E y) k) h)))) ;
+  (transport (z. sqabs z <=_R q) (copy_difference dc l pr o x p)
+    (fle_trans (cauchy_schwarz (Rm (vsub A x v)) y)
+      (fle_eq
+        (eq_trans rmul_comm
+          (eq_map (z. z *_R sqnorm y) (eq_trans (dsq_sym A v x)
+            (eq_sym (copy_keeps_length dc l pr (vsub A x v)))))) refl
+        (fle_trans (fmul_le Reals (dsq A v x) r (sqnorm y) (square_nonneg y) k) h)))) ;
 # A vector orthogonal to all R(T f) is orthogonal to the range of R.
 Schema none_everywhere (x : VecA) : inner (Rm x) y =_C 0_C :=
-  (product_zero E (Rm x) y (fzero_of_small Reals (sqabs (inner (Rm x) y)) (modulus_nonneg E (inner (Rm x) y)) (q. q0. exists_elim (r. h. exists_elim (v. k.
-    none_near E Fs T dc Rm l pr y o x v ((fst k) (fn (z : VecA) => None z) (none_linear E Fs T dc Rm l pr y o) (none_zero E Fs T dc Rm l pr y o)
-      (fn (z : VecA) (g : (Exists (f : RealFun) * Both (Good f) (Id VecA z (T f)))) => exists_elim (f. j. transport VecA (w. None w) (T f) z (eq_sym VecA z (T f) (snd j)) (o f (fst j))) g))
-      r q (snd h) (snd k)) (dc x r (fst h))) (short_enough Reals (sqnorm y) (square_nonneg E y) q q0)))) ;
+  (product_zero (fzero_of_small Reals (sqabs (inner (Rm x) y)) (modulus_nonneg (inner (Rm x) y)) (q. q0. exists_elim (r. h. exists_elim (v. k.
+    none_near E Fs T dc Rm l pr y o x v ((fst k) (fn (z : VecA) => None z) (none_linear dc l pr o) (none_zero dc l pr o)
+      (fn (z : VecA) (g : (Exists (f : RealFun) * Both (Good f) (Id VecA z (T f)))) => exists_elim
+        (f. j. transport (w. None w) (eq_sym (snd j)) (o f (fst j))) g))
+      r q (snd h) (snd k)) (dc x r (fst h))) (short_enough Reals (sqnorm y) (square_nonneg y) q q0)))) ;
 End ;
 End ;
 
-Section (E : InnerProductSpace) (Fs : SpaceOver (field_of E)) (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs))) (U V : (Pi (t : (el (Rx E))) -> Operator E))
+Section (E : InnerProductSpace) (Fs : SpaceOver (field_of E)) (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs)))
+  (U V : (Pi (t : (el (Rx E))) -> Operator E))
   (i : (el (additive (cf_ring (field_of E))))) ;
 open inner_signs E ;
 let A := (asSpace (field_of E) Fs) ;
@@ -90,8 +93,10 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n :
   (f0 : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (g0 : (Exists (N : (el (Rx E))) * IsLineGood (cf_reals (field_of E)) N f0))
   (v0 : IsFullIntegral (cf_reals (field_of E)) (fieldNormed (cf_reals (field_of E))) (fn (r : (el (Rx E))) => rmul (ring (cf_reals (field_of E))) (f0 r) (f0 r))
     (rone (ring (cf_reals (field_of E)))))
-  (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs)))) (lp : HasLineProducts E Fs T) (dc : HasDenseClasses E Fs T)
-  (nA : Map (vectors (asSpace (field_of E) Fs)) (Rx E)) (nqA : NormOf (asSpace (field_of E) Fs) nA) (B : Subset (vectors E)) (bb : IsBasisIn E (modelValues E U Phi f0) B) ;
+  (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs)))) (lp : HasLineProducts E Fs T)
+    (dc : HasDenseClasses E Fs T)
+  (nA : Map (vectors (asSpace (field_of E) Fs)) (Rx E)) (nqA : NormOf (asSpace (field_of E) Fs) nA) (B : Subset (vectors E))
+    (bb : IsBasisIn E (modelValues E U Phi f0) B) ;
 open inner_signs E ;
 let RealFun := (Pi (r : Real) -> Real) ;
 let Good f := (Exists (N : Real) * IsLineGood Reals N f) ;
@@ -102,65 +107,70 @@ let innerA y z := (((form_of A) y) z) ;
 let MapA := (Pi (x : VecA) -> Vec) ;
 let sl := (fst hs) ;
 # R is the copy that belongs to the vector b of the basis: R T f = S f for a model map S with S(f0) = b.
-let J := (fn (b : Vec) (Rm : MapA) => Both (B b) (Both (Exists (S : (Pi (f : RealFun) -> Vec)) * Both (Both (IsModelMap E U Phi S) (S f0 = b)) (IsLinePart E Fs T S Rm))
+let J := (fn (b : Vec) (Rm : MapA) => Both (B b) (Both (Exists (S : (Pi (f : RealFun) -> Vec)) * Both (Both (IsModelMap E U Phi S) (S f0 = b))
+  (IsLinePart E Fs T S Rm))
   (CarriesLine E Fs nA nqA T U Phi Rm))) ;
 Schema basis_length (b : Vec) (k : B b) (S : (Pi (f : RealFun) -> Vec)) (e : S f0 = b) : sqnorm (S f0) =_R 1_R :=
-  (eq_trans Real (sqnorm (S f0)) (sqnorm b) 1_R (eq_map Vec Real (z. sqnorm z) (S f0) b e) ((fst (fst bb)) b k)) ;
+  (eq_trans (eq_map (z. sqnorm z) e) ((fst (fst bb)) b k)) ;
 Schema copy_of_model_map (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E))) (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S) (k : B (S f0)) :
   (Exists (Rm : MapA) * Both (J (S f0) Rm) (IsLinePart E Fs T S Rm)) :=
-  (exists_elim (Rm. h. exists_intro (Rm. Both (J (S f0) Rm) (IsLinePart E Fs T S Rm)) Rm
-    (both (both k (both (exists_intro (S'. Both (Both (IsModelMap E U Phi S') (S' f0 = S f0)) (IsLinePart E Fs T S' Rm)) S (both (both mm (refl (S f0))) (fst h)))
+  (exists_elim (Rm. h. exists_intro Rm
+    (both (both k (both (exists_intro S (both (both mm refl) (fst h)))
       ((snd h) nA nqA))) (fst h)))
-    (line_part_exists em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc S mm
-      (basis_length em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb (S f0) k S (refl (S f0))) ua)) ;
+    (line_part_exists em hs gU a cc cu g0 v0 lp dc mm
+      (basis_length em hs gU a cc cu g0 v0 lp dc nqA bb k (refl (S f0))) ua)) ;
 Section (S S' : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S) (mm' : IsModelMap E U Phi S') (o : inner (S f0) (S' f0) =_C 0_C) (Rm Rm' : MapA)
   (lR : IsLinePart E Fs T S Rm) (lR' : IsLinePart E Fs T S' Rm') ;
 Schema model_values_apart (f h : RealFun) (gf : Good f) (gh : Good h) : inner (S f) (S' h) =_C 0_C :=
-  (exists_elim (I. v. eq_trans Complex (inner (S f) (S' h)) (complex I *_C inner (S f0) (S' f0)) 0_C
-    (model_products_unit em E hs n nq U gU Phi a cc cu f0 g0 v0 S S' mm mm' f h I gf gh v)
-    (eq_trans Complex (complex I *_C inner (S f0) (S' f0)) (complex I *_C 0_C) 0_C (eq_map Complex Complex (w. complex I *_C w) (inner (S f0) (S' f0)) 0_C o)
+  (exists_elim (I. v. eq_trans
+    (model_products_unit em hs gU a cc cu g0 v0 mm mm' gf gh v)
+    (eq_trans (eq_map (w. complex I *_C w) o)
       (ring_mul_zero (cf_ring (field_of E)) (complex I))))
-    (good_integral_exists em Reals sl cc cu (fn (r : Real) => f r *_R h r) (good_times Reals f h gf gh))) ;
+    (good_integral_exists em sl cc cu (good_times Reals f h gf gh))) ;
 Schema range_misses_value (h : RealFun) (gh : Good h) (x : VecA) : inner (Rm x) (S' h) =_C 0_C :=
-  (none_everywhere E Fs T dc Rm (fst lR) (fst (snd lR)) (S' h) (fn (f : RealFun) (gf : Good f) => transport Vec (z. inner z (S' h) =_C 0_C) (S f) (Rm (T f))
-    (eq_sym Vec (Rm (T f)) (S f) ((snd (snd lR)) f gf)) (model_values_apart em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb S S' mm mm' o Rm Rm' lR lR' f h gf gh)) x) ;
+  (none_everywhere dc (fst lR) (fst (snd lR)) (fn (f : RealFun) (gf : Good f) => transport (z. inner z (S' h) =_C 0_C)
+    (eq_sym ((snd (snd lR)) f gf)) (model_values_apart em hs gU a cc cu g0 v0 lp dc nqA bb mm mm' o lR lR' gf gh))) ;
 Schema ranges_apart (x z : VecA) : inner (Rm x) (Rm' z) =_C 0_C :=
-  (product_turned E (Rm' z) (Rm x) (none_everywhere E Fs T dc Rm' (fst lR') (fst (snd lR')) (Rm x) (fn (h : RealFun) (gh : Good h) =>
-    transport Vec (w. inner w (Rm x) =_C 0_C) (S' h) (Rm' (T h)) (eq_sym Vec (Rm' (T h)) (S' h) ((snd (snd lR')) h gh))
-      (product_turned E (Rm x) (S' h) (range_misses_value em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb S S' mm mm' o Rm Rm' lR lR' h gh x))) z)) ;
+  (product_turned (none_everywhere dc (fst lR') (fst (snd lR')) (fn (h : RealFun) (gh : Good h) =>
+    transport (w. inner w (Rm x) =_C 0_C) (eq_sym ((snd (snd lR')) h gh))
+      (product_turned (range_misses_value em hs gU a cc cu g0 v0 lp dc nqA bb mm mm' o lR lR' gh))))) ;
 End ;
 Schema copies_apart (b b' : Vec) (Rm Rm' : MapA) (j : J b Rm) (j' : J b' Rm') (d : Not (b = b')) (x z : VecA) : inner (Rm x) (Rm' z) =_C 0_C :=
-  (exists_elim (S. k. exists_elim (S'. k'. ranges_apart em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb S S' (fst (fst k)) (fst (fst k'))
-    (eq_trans Complex (inner (S f0) (S' f0)) (inner b b') 0_C (eq_map2 Vec Vec Complex (v. w. inner v w) (S f0) b (S' f0) b' (snd (fst k)) (snd (fst k')))
-      ((snd (fst bb)) b b' (fst j) (fst j') d)) Rm Rm' (snd k) (snd k') x z) (fst (snd j'))) (fst (snd j))) ;
+  (exists_elim (S. k. exists_elim (S'. k'. ranges_apart em hs gU a cc cu g0 v0 lp dc nqA bb (fst (fst k)) (fst (fst k'))
+    (eq_trans (eq_map2 (v. w. inner v w) (snd (fst k)) (snd (fst k')))
+      ((snd (fst bb)) b b' (fst j) (fst j') d)) (snd k) (snd k')) (fst (snd j'))) (fst (snd j))) ;
 Schema misses_copies_and_ranges (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E))) (y : Vec)
   (o : (Forall (b : Vec) (Rm : MapA) (j : J b Rm) (x : VecA) -> inner (Rm x) y =_C 0_C)) : (PerpOf E (rangesOver E U Phi f0 B)) y :=
-  (fn (w : Vec) (m : (rangesOver E U Phi f0 B) w) => exists_elim (S. k'. exists_elim (f. k. exists_elim (Rm. h. product_turned E w y
-    (transport Vec (z. inner z y =_C 0_C) (Rm (T f)) w (eq_trans Vec (Rm (T f)) (S f) w ((snd (snd (snd h))) f (fst (snd k))) (snd (snd k))) (o (S f0) Rm (fst h) (T f))))
-    (copy_of_model_map em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb ua S (fst (fst k)) (snd (fst k)))) k') m) ;
+  (fn (w : Vec) (m : (rangesOver E U Phi f0 B) w) => exists_elim (S. k'. exists_elim (f. k. exists_elim (Rm. h. product_turned
+    (transport (z. inner z y =_C 0_C) (eq_trans ((snd (snd (snd h))) f (fst (snd k))) (snd (snd k))) (o (S f0) Rm (fst h) (T f))))
+    (copy_of_model_map em hs gU a cc cu g0 v0 lp dc nqA bb ua (fst (fst k)) (snd (fst k)))) k') m) ;
 Section (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs))) (V : (Pi (t : (el (Rx E))) -> Operator E))
   (i : (el (additive (cf_ring (field_of E))))) (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (w : HasWaves E i Co Si Phi V) (kM : IsLineShift E Fs nA nqA T M)
   (kC : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Co (rmul (ring (cf_reals (field_of E))) s r)) (C' s)))
   (kD : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Si (rmul (ring (cf_reals (field_of E))) s r)) (D s))) ;
 let wave s x := (gadd (vectors A) ((C' s) x) (((scale_of A) i) ((D s) x))) ;
-Schema carries_wave (Rm : MapA) (l : LinearInto A (overOwn E) Rm) (c : CarriesLine E Fs nA nqA T U Phi Rm) (s : Real) (x : VecA) : Rm (wave s x) = (V s) (Rm x) :=
-  (eq_trans Vec (Rm (wave s x)) (Rm ((C' s) x) + Rm (((scale_of A) i) ((D s) x))) ((V s) (Rm x)) (((fst l) ((C' s) x)) (((scale_of A) i) ((D s) x)))
-    (eq_trans Vec (Rm ((C' s) x) + Rm (((scale_of A) i) ((D s) x))) ((Phi (fn (r : Real) => Co (s *_R r))) (Rm x) + i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x))) ((V s) (Rm x))
-      (eq_map2 Vec Vec Vec (y. z. y + z) (Rm ((C' s) x)) ((Phi (fn (r : Real) => Co (s *_R r))) (Rm x)) (Rm (((scale_of A) i) ((D s) x))) (i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x)))
+Schema carries_wave (Rm : MapA) (l : LinearInto A (overOwn E) Rm) (c : CarriesLine E Fs nA nqA T U Phi Rm) (s : Real) (x : VecA) : Rm (wave s x) = (V s) (Rm x)
+  :=
+  (eq_trans (((fst l) ((C' s) x)) (((scale_of A) i) ((D s) x)))
+    (eq_trans
+      (eq_map2 (y. z. y + z)
         ((snd c) (fn (r : Real) => Co (s *_R r)) (C' s) (kC s) x)
-        (eq_trans Vec (Rm (((scale_of A) i) ((D s) x))) (i \Scaling Rm ((D s) x)) (i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x))) (((snd l) i) ((D s) x))
-          (eq_map Vec Vec (z. i \Scaling z) (Rm ((D s) x)) ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x)) ((snd c) (fn (r : Real) => Si (s *_R r)) (D s) (kD s) x))))
-      (eq_sym Vec ((V s) (Rm x)) ((Phi (fn (r : Real) => Co (s *_R r))) (Rm x) + i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x))) (w s (Rm x))))) ;
+        (eq_trans (((snd l) i) ((D s) x))
+          (eq_map (z. i \Scaling z) ((snd c) (fn (r : Real) => Si (s *_R r)) (D s) (kD s) x))))
+      (eq_sym (w s (Rm x))))) ;
 Schema member_is_copy (b : Vec) (Rm : MapA) (j : J b Rm) : IsLineCopy E Fs M C' D U V i Rm :=
   (exists_elim (S. k. both (both (fst (snd k)) (fst (snd (snd k)))) (both
     (fn (t : Real) (x : VecA) => (fst (snd (snd j))) M kM t x)
-    (fn (s : Real) (x : VecA) => carries_wave em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb M C' D V i Co Si w kM kC kD Rm (fst (snd k)) (snd (snd j)) s x))) (fst (snd j))) ;
-Schema basis_gives_decomposition (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E))) (un : (Forall (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) -> y = 0)) :
+    (fn (s : Real) (x : VecA) => carries_wave em hs gU a cc cu g0 v0 lp dc bb w kM kC kD (fst (snd k)) (snd (snd j))))) (fst (snd j))) ;
+Schema basis_gives_decomposition (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E)))
+  (un : (Forall (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) -> y = 0)) :
   (Exists (J : (Pi (b : Vec) (Rm : MapA) -> prop)) * IsLineDecomposition E Fs M C' D U V i J) :=
-  (exists_intro (J. IsLineDecomposition E Fs M C' D U V i J) J
-    (both (fn (b : Vec) (Rm : MapA) (j : J b Rm) => member_is_copy em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb M C' D V i Co Si w kM kC kD b Rm j)
-      (both (fn (b b' : Vec) (Rm Rm' : MapA) (j : J b Rm) (j' : J b' Rm') (d : Not (b = b')) (x z : VecA) => copies_apart em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb b b' Rm Rm' j j' d x z)
-        (fn (y : Vec) (o : (Forall (b : Vec) (Rm : MapA) (j : J b Rm) (x : VecA) -> inner (Rm x) y =_C 0_C)) => un y (misses_copies_and_ranges em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb ua y o))))) ;
+  (exists_intro J
+    (both (fn (b : Vec) (Rm : MapA) (j : J b Rm) => member_is_copy em hs gU a cc cu g0 v0 lp dc bb w kM kC kD j)
+      (both (fn (b b' : Vec) (Rm Rm' : MapA) (j : J b Rm) (j' : J b' Rm') (d : Not (b = b'))
+        (x z : VecA) => copies_apart em hs gU a cc cu g0 v0 lp dc bb j j' d)
+        (fn (y : Vec) (o : (Forall (b : Vec) (Rm : MapA) (j : J b Rm) (x : VecA) -> inner (Rm x) y =_C 0_C)) => un y
+          (misses_copies_and_ranges em hs gU a cc cu g0 v0 lp dc bb ua o))))) ;
 End ;
 End ;
 
@@ -172,10 +182,12 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (i :
   (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si)
   (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U V : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
   (wr : HasWeylRelation (cf_reals (field_of E)) (normedFrom E n nq) (fn (x : (el (vectors E))) => ((scale_of E) i) x) Co Si U V)
-  (us : UniqueChoice (el (Rx E)) (el (vectors E))) (uv : UniqueChoice (el (vectors E)) (el (vectors E))) (cp : CountableChoice (Path (cf_reals (field_of E)) (normedFrom E n nq)))
+  (us : UniqueChoice (el (Rx E)) (el (vectors E))) (uv : UniqueChoice (el (vectors E)) (el (vectors E)))
+    (cp : CountableChoice (Path (cf_reals (field_of E)) (normedFrom E n nq)))
   (cl : CountableChoice (Path (cf_reals (field_of E)) (fieldNormed (cf_reals (field_of E)))))
   (zorn : ZornLaw (Subset (vectors E)))
-  (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs)))) (lp : HasLineProducts E Fs T) (dc : HasDenseClasses E Fs T)
+  (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs)))) (lp : HasLineProducts E Fs T)
+    (dc : HasDenseClasses E Fs T)
   (nA : Map (vectors (asSpace (field_of E) Fs)) (Rx E)) (nqA : NormOf (asSpace (field_of E) Fs) nA)
   (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs))) (kM : IsLineShift E Fs nA nqA T M)
   (kC : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Co (rmul (ring (cf_reals (field_of E))) s r)) (C' s)))
@@ -192,14 +204,14 @@ let Result := (Exists (J : (Pi (b : Vec) (Rm : MapA) -> prop)) * IsLineDecomposi
 Schema decomposition_by_calculus (Phi : Assign) (c : IsGroupCalculus E i Co Si Phi V) : Result :=
   proof
     have mv : MovesWith E U Phi by (fn (t : Real) (f : RealFun) (k : IsBoundedContinuous E f) (x : Vec) =>
-      calculus_moved em E hs i u uc un ur cc uf ug Co Si cs V n nq U gU wr Phi c t f k x)
-    obtain (f0 : RealFun) where h by unit_function_exists em Reals sl cl ur
+      calculus_moved em hs u uc un ur cc uf ug cs gU wr c k)
+    obtain (f0 : RealFun) where h by unit_function_exists em sl cl ur
     obtain (B : Subset (vectors E)) where bb by model_basis_exists em E hs n nq U gU Phi (fst c) cl ur f0 (fst h) (snd h) mv us cp ug uv zorn
-    show Result by basis_gives_decomposition em E hs n nq U gU Phi (fst c) cl ur f0 (fst h) (snd h) Fs T lp dc nA nqA B bb M C' D V i Co Si (snd c) kM kC kD ua
-      (fn (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) => only_nothing_beside em E hs n nq U gU Phi (fst c) cl ur f0 (fst h) (snd h) mv us cp ug uv B bb y m)
+    show Result by basis_gives_decomposition em hs gU (fst c) cl ur (fst h) (snd h) lp dc bb (snd c) kM kC kD ua
+      (fn (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) => only_nothing_beside em hs gU (fst c) cl ur (fst h) (snd h) mv us cp ug uv bb m)
   qed ;
 # See the head of the file.
 Schema von_neumann (one : complex 1_R =_C (rone (cf_ring (field_of E)))) (gV : IsUnitaryFlow E n nq V) : Result :=
-  (exists_elim (Phi. c. decomposition_by_calculus em E hs i u uc un ur cc uf ug Co Si cs n nq U V gU wr us uv cp cl zorn Fs T lp dc nA nqA M C' D kM kC kD ua Phi c)
-    (group_calculus_exists em E hs i u uc un ur cc uf ug Co Si cs n nq one us uv cp V gV)) ;
+  (exists_elim (Phi. c. decomposition_by_calculus em hs u uc un ur cc uf ug cs gU wr us uv cp cl zorn lp dc kM kC kD ua c)
+    (group_calculus_exists em hs u uc un ur cc uf ug cs one us uv cp gV)) ;
 End ;
