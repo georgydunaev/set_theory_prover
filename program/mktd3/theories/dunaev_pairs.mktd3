@@ -19,7 +19,7 @@ term theorem thm_binary_union_set :
 
 # ---- Tags, marks and small facts about singletons ----
 # A Dunaev pair (A, B) is the union of the marks of A with tag {0} and of B with tag {0, {0}}; a mark has
-# a header {0, tag} and payloads {{{{a}}}, tag} for a in the class. dp_f1 .. dp_f8 tell the pieces apart.
+# a header {0, tag} and payloads {{{{a}}}, tag} for a in the class. dp_f1 .. dp_f6 tell the pieces apart.
 # Other proofs use the pair through these theorems and do not unfold its definition.
 discouraged DOPair : model-specific use thm_dunaev_pair_set thm_dunaev_pair_components_set
     thm_dunaev_pr1_derived thm_dunaev_pr2_derived thm_dunaev_pair_injectivity
@@ -73,18 +73,8 @@ abbrevPrf dp_f3 (e : (Id Class dp_tag1 EmptySet)) : False :=
 abbrevPrf dp_f4 (e : (Id Class dp_tag1 dp_tag2)) : False :=
   (dp_f3 (thm_singleton_elem_eq EmptySet dp_tag1
     (transport Class (dp_in dp_tag1) dp_tag2 dp_tag1 (eq_sym dp_tag1 dp_tag2 e) (thm_upair_right_in EmptySet dp_tag1 thm_one_set))));
-# 0 notin {{{a}}}
-abbrevPrf dp_empty_not_in_sss (a : Class) (ha : (isSet a)) (h0 : (In EmptySet (dp_sss a))) : False :=
-  (dp_not_empty (Singleton a) (Singleton (Singleton a)) (thm_singleton_self_in (Singleton a) (thm_singleton_is_set a ha))
-    (eq_sym EmptySet (Singleton (Singleton a)) (thm_singleton_elem_eq (Singleton (Singleton a)) EmptySet h0)));
-# {0} <> {{{a}}}
-abbrevPrf dp_f5 (a : Class) (ha : (isSet a)) (e : (Id Class dp_tag1 (dp_sss a))) : False :=
-  (dp_empty_not_in_sss a ha (transport Class (dp_in EmptySet) dp_tag1 (dp_sss a) e (thm_singleton_self_in EmptySet thm_emptyset_is_set)));
-# {0, {0}} <> {{{a}}}
-abbrevPrf dp_f6 (a : Class) (ha : (isSet a)) (e : (Id Class dp_tag2 (dp_sss a))) : False :=
-  (dp_empty_not_in_sss a ha (transport Class (dp_in EmptySet) dp_tag2 (dp_sss a) e (thm_upair_left_in EmptySet dp_tag1 thm_emptyset_is_set)));
 # {{{z}}} <> {0, {0}}
-abbrevPrf dp_f7 (z : Class) (hz : (isSet z)) (e : (Id Class (dp_sss z) dp_tag2)) : False :=
+abbrevPrf dp_f5 (z : Class) (hz : (isSet z)) (e : (Id Class (dp_sss z) dp_tag2)) : False :=
   (dp_not_empty z (Singleton z) (thm_singleton_self_in z hz)
     (eq_sym EmptySet (Singleton z)
       (dp_sng_inj EmptySet (Singleton z) thm_emptyset_is_set
@@ -92,7 +82,7 @@ abbrevPrf dp_f7 (z : Class) (hz : (isSet z)) (e : (Id Class (dp_sss z) dp_tag2))
           (transport Class (dp_in dp_tag1) dp_tag2 (dp_sss z) (eq_sym (dp_sss z) dp_tag2 e)
             (thm_upair_right_in EmptySet dp_tag1 thm_one_set))))));
 # {0, {0}} <> 0
-abbrevPrf dp_f8 (e : (Id Class dp_tag2 EmptySet)) : False :=
+abbrevPrf dp_f6 (e : (Id Class dp_tag2 EmptySet)) : False :=
   (dp_not_empty EmptySet dp_tag2 (thm_upair_left_in EmptySet dp_tag1 thm_emptyset_is_set) e);
 
 # ---- Marked elements are sets ----
@@ -262,11 +252,11 @@ definition pr (t p : Class) : Class := (Kappa (fn (a : Class) => (In (TaggedElem
 definition DunaevPr1 (p : Class) : Class := (pr set1 p);
 definition DunaevPr2 (p : Class) : Class := (pr set2 p);
 
+# s is not {{{z}}} for a set z.
+abbrevFm dp_no_sss (s : Class) := (Pi (z : Class) (_ : (isSet z)) -> (Not (Id Class (dp_sss z) s)));
 # pr_s((A, B)) = C. to_parts and from_part relate a member of (A, B) to the marks of C and D.
 abbrevPrf dp_projection (A B s other C D : Class) (own_set : (isSet s))
-    (ne_own : (Pi (z : Class) (_ : (isSet z)) -> (Not (Id Class (dp_sss z) s))))
-    (own_ne_0 : (Not (Id Class s EmptySet))) (own_ne_other : (Not (Id Class s other)))
-    (own_ne_sss : (Pi (a : Class) (_ : (isSet a)) -> (Not (Id Class s (dp_sss a)))))
+    (ne_own : (dp_no_sss s)) (own_ne_0 : (Not (Id Class s EmptySet))) (own_ne_other : (Not (Id Class s other)))
     (to_parts : (Pi (m : Class) (_ : (dp_member A B m)) -> (Or (dp_mark m C s) (dp_mark m D other))))
     (from_part : (Pi (m : Class) (_ : (dp_mark m C s)) -> (dp_member A B m))) : (Id Class (pr s (DOPair A B)) C) :=
   (axm_extensionality (pr s (DOPair A B)) C
@@ -282,7 +272,8 @@ abbrevPrf dp_projection (A B s other C D : Class) (own_set : (isSet s))
                (ne_own z (fst (typed (And (isSet z) (In (TaggedElement z s) (DOPair A B))) hP))) component))
            (fn (component : (dp_mark (TaggedElement z s) D other)) =>
              (dp_other_component z s other C D (fst (typed (And (isSet z) (In (TaggedElement z s) (DOPair A B))) hP))
-               own_set own_ne_0 own_ne_other own_ne_sss component)))),
+               own_set own_ne_0 own_ne_other
+               (fn (a : Class) (ha : (isSet a)) (e : (Id Class s (dp_sss a))) => (ne_own a ha (eq_sym s (dp_sss a) e))) component)))),
        (fn (hzA : (In z C)) =>
          ((thm_member_is_set z C hzA), (from_part (TaggedElement z s) (dp_in_mark z s C hzA own_set)))))));
 
@@ -292,7 +283,6 @@ term theorem thm_dunaev_pr1_derived : Pi (A B : Class) -> (Id Class (DunaevPr1 (
          (fn (z : Class) (hz : (isSet z)) (e : (Id Class (dp_sss z) dp_tag1)) => (dp_f2 z hz e))
          (fn (e : (Id Class dp_tag1 EmptySet)) => (dp_f3 e))
          (fn (e : (Id Class dp_tag1 dp_tag2)) => (dp_f4 e))
-         (fn (a : Class) (ha : (isSet a)) (e : (Id Class dp_tag1 (dp_sss a))) => (dp_f5 a ha e))
          (fn (m : Class) (h : (dp_member A B m)) => h)
          (fn (m : Class) (p : (dp_mark m A dp_tag1)) =>
            (or_inl (dp_mark m A dp_tag1) (dp_mark m B dp_tag2) p)));
@@ -300,10 +290,9 @@ term theorem thm_dunaev_pr1_derived : Pi (A B : Class) -> (Id Class (DunaevPr1 (
 term theorem thm_dunaev_pr2_derived : Pi (A B : Class) -> (Id Class (DunaevPr2 (DOPair A B)) B)
   := fn (A B : Class) =>
        (dp_projection A B dp_tag2 dp_tag1 B A thm_two_set
-         (fn (z : Class) (hz : (isSet z)) (e : (Id Class (dp_sss z) dp_tag2)) => (dp_f7 z hz e))
-         (fn (e : (Id Class dp_tag2 EmptySet)) => (dp_f8 e))
+         (fn (z : Class) (hz : (isSet z)) (e : (Id Class (dp_sss z) dp_tag2)) => (dp_f5 z hz e))
+         (fn (e : (Id Class dp_tag2 EmptySet)) => (dp_f6 e))
          (fn (e : (Id Class dp_tag2 dp_tag1)) => (dp_f4 (eq_sym dp_tag2 dp_tag1 e)))
-         (fn (a : Class) (ha : (isSet a)) (e : (Id Class dp_tag2 (dp_sss a))) => (dp_f6 a ha e))
          (fn (m : Class) (h : (dp_member A B m)) =>
            (or_elim (dp_mark m A dp_tag1) (dp_mark m B dp_tag2) h (Or (dp_mark m B dp_tag2) (dp_mark m A dp_tag1))
              (fn (x : (dp_mark m A dp_tag1)) => (or_inr (dp_mark m B dp_tag2) (dp_mark m A dp_tag1) x))

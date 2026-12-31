@@ -206,14 +206,14 @@ in
      The entries that a label "checked" names (obt_labels.ML) show the system that checked them and the axioms that their proofs use.
      headings: the entries stand in the order of the file under its headings, and what comes before the first heading is in the sections of
      title; otherwise the sections are the Type blocks, the definitions, the axioms and the theorems. The abbreviations under the headings
-     belong to the statements near them: each entry shows the definitions of those it uses, directly or through others, in lines "where ..."
+     belong to the statements near them, and so do those that abbreviations names, wherever they stand: each entry shows the definitions of those it uses, directly or through others, in lines "where ..."
      (decision mktd3/shown-statements).
      The other fields are those of publish_theory.
      articles: see MinimalSystemPages.publish; title: the heading of the section of a Type or Axm block; axioms: the Axm blocks that are axioms of the
      system, the others are rules of its type theory that the file states with parameters; operations: the Const blocks that are rules of the
      system and no definitions, each with a title *)
   fun publish_file {system, source, path, source_text, generator, subtitle, about = about_html, articles, title, axioms, operations,
-                    notation = N : notation, headings, kind_of, entries} =
+                    notation = N : notation, headings, abbreviations, kind_of, entries} =
     let
       val (rule_text, shown_term) = (rule_text N, #term N [])
       fun statement_text (premises, t) = under N premises (fn scope => #term N scope t)
@@ -252,7 +252,7 @@ in
             val names : unit HashArray.hash = HashArray.hash 4096
             val () = List.app (fn BlockLine n => HashArray.update (names, n, ()) | _ => ()) (after (lines_of whole))
           in List.app (fn AbbrevBlock (word, name, premises, _, body) =>
-                          if word <> "abbrevPrf" andalso isSome (HashArray.sub (names, name))
+                          if word <> "abbrevPrf" andalso (isSome (HashArray.sub (names, name)) orelse abbreviations name)
                           then HashArray.update (under_headings, name, (name, premises, body)) else ()
                         | _ => ()) blocks end
       fun used found [] = List.rev found
@@ -459,6 +459,6 @@ in
   fun publish_theory {system, file, generator, subtitle, about, articles, title, axioms, operations} =
     publish_file {system = system, source = "program/obt/" ^ file, path = "obt/" ^ file, source_text = NONE, generator = generator,
                   subtitle = subtitle, about = about, articles = articles, title = title, axioms = axioms, operations = operations,
-                  notation = standard, headings = false, kind_of = fn _ => NONE, entries = #entries no_extras}
+                  notation = standard, headings = false, abbreviations = fn _ => false, kind_of = fn _ => NONE, entries = #entries no_extras}
 end
 end;

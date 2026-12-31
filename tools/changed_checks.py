@@ -30,7 +30,7 @@ MINUTES = 25    # no check starts later, and none runs longer
 
 QUICK = ["test_unicode_in_source", "test_prose_quotation", "test_html_in_source", "test_one_kind_marker",
          "test_mktd_axiom_table", "test_shared_names", "test_primitive_symbols", "test_program_layout", "test_type_sections",
-         "test_pedestals_decoupled"]
+         "test_pedestals_decoupled", "test_library_chapters"]
 QUICK_TOOLS = [["check_gate_coverage.py"], ["check_document_paths.py"], ["check_symbol_ctors.py"],
                ["evidence_register.py", "--check"], ["program_inventory.py", "--check"]]
 BY_FOLDER = {
@@ -122,6 +122,11 @@ def main():
     if not (REPO.parent / "foundations/.git").exists():    # it reads the repositories beside this one
         checks = [c for c in checks if c[0] != "tools/check_document_paths.py"]
         left.append("the paths named in the documents (tools/check_document_paths.py needs the other repositories)")
+    # [WHY] It reads generated/ of the website. Without that it failed for every pull request that chose it.
+    if not (REPO.parent / "obeliskproofassistant.github.io/generated").exists():
+        if "test_cakeml_compatibility" in tests:
+            tests.remove("test_cakeml_compatibility")
+            left.append("tests/test_cakeml_compatibility.py, which needs the website beside this repository")
     # [WHY] One command for all theory files: it checks what they share once.
     if theories:
         checks.append((f"{len(theories)} theory files", [*python, "tools/check_texts.py", *theories]))

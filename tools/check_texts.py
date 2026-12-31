@@ -30,9 +30,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 from tools import theory_files, theory_names  # noqa: E402
 from tools.theory_check import check_together, obt_verdicts, unchecked  # noqa: E402
+from tools.workspace_paths import run_workspace  # noqa: E402
 
 SECONDS, HEAP_MB = 300, 1500
-TESTING = os.path.join(os.environ.get("OBELISK_WS", "/botworkspace"), "testing")
+os.environ["OBELISK_WS"] = run_workspace()    # the detached check runs in a snapshot, which has no clones beside it
+TESTING = os.path.join(os.environ["OBELISK_WS"], "testing")
 LANE = os.path.join(TESTING, "texts")
 
 

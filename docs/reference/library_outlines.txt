@@ -1,8 +1,8 @@
 The outlines of the libraries: theories that are built on MKTD3 in texts/, or on MKTDS in program/mktds/, and that are no systems of their own. Read by tools/library_outlines.py.
 "@ FOLDER | Title | folders of texts/" starts a library: FOLDER is its folder on the site. The lines up to the first heading are the comment at the
 beginning of its outline; an address in them becomes a link. Below it the page shows the lines "use" for the files of other libraries, taken from the theory files. "# Title" is a chapter, and "FOLDER/FILE | Title" the section of one theory file.
-A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A file that is not listed stands in
-a last chapter of its library under its own name, so a new file needs no line here to be on the page.
+A chapter has the files in an order in which each stands after those it uses, as far as the subject allows. A new theory file needs a line here
+(tests/test_library_chapters.py); until it has one, it stands in a last chapter of its library under its own name.
 Lines below the line of a file, without "|", are the comment of its section. (A theory file of texts/ has its own comment, and needs none.)
 The third field program/mktds stands for the libraries that program/mktds/mktds_all.ML loads after the system itself: FOLDER/FILE is then a file of program/.
 
@@ -33,6 +33,7 @@ common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
 common/later_numbers | The order of the natural numbers
+common/next_index | The indices with a property, listed in their order
 common/natural_successor | The successor of a natural number
 common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
@@ -149,9 +150,12 @@ analysis/slower_run | Integral curves at another speed
 analysis/endless_run | Integral curves that last forever
 analysis/cluster_points | Bounded sets in K^n have cluster points
 analysis/cluster_sequence | Bounded sequences have cluster points
+analysis/uniform_on_balls | Continuity that is uniform on balls
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers
+integration/limit_of_power_series | Limits of power series
+integration/double_series | Double series of numbers
 integration/boxes | Double series by squares
 integration/simple | Laws of simple functions
 integration/major | Integrable functions with a majorant
@@ -162,13 +166,17 @@ integration/null_sets | Null sets
 integration/economical | Series with a small sum of absolute integrals
 integration/beppo_levi | The theorem of Beppo Levi
 integration/monotone_convergence | Monotone convergence
+integration/sums_of_integrals | Series of integrals
 integration/supremum_integral | The integral of a supremum
 integration/dominated_convergence | Dominated convergence and the lemma of Fatou
+integration/uniform_mean_limit | Uniform limits of integrable functions
 integration/l1_complete | The integrable functions are complete
+integration/simple_mean_dense | Simple functions are dense in the integrable ones
 integration/bump | Lipschitz functions with bounded support
 integration/bump_laws | Laws of these functions
 integration/line_integral | The integral on the line
 integration/line_translation | Translations and reflection of the line
+integration/tent_integral | The integral of a tent
 integration/product_integral | Integrals on a product
 integration/bump_product | Lipschitz functions on a product of normed spaces
 integration/power_space | The integral on K^n
@@ -180,6 +188,7 @@ integration/line_orders | Both orders for the integral on the line
 integration/fubini_major | Slices of integrable functions
 integration/fubini | The theorem of Fubini
 integration/power_translation | Translations and reflection of K^n
+integration/line_scaling | The substitution y = c x on the line
 integration/power_orders | Both orders of integration on K^m x K^l
 integration/measurable | Measurable functions
 integration/refined_cover | Sets covered by finer and finer cells
@@ -189,12 +198,20 @@ integration/measurable_products | Products of measurable functions
 integration/square_integrable | Square-integrable functions
 integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
 integration/l2_dense | Simple functions are dense in the square-integrable ones
+integration/tested_functions | Functions that are equal when tested with simple functions
 integration/bounded_multiplier | Products with a bounded function
+integration/integrable_growth | Integrability from cut-offs with bounded integrals
+integration/tested_by_bumps | Functions that are 0 when tested with bumps
+integration/continuous_measurable | Bounded continuous functions are measurable
+integration/test_sequences | Bounded continuous functions as limits of bumps
+integration/dense_sequences | Vectors as limits of sequences from a dense set
 integration/pulled_functions | Square-integrable functions after translations and reflections
 integration/complex_integral | The integral of complex functions
 integration/l2_space | Square-integrable complex functions and their inner product
 integration/l2_limits | The theorem of Riesz and Fischer for complex functions
 integration/l2_classes | The space L^2 of classes
+integration/l2_simple_dense | Functions with simple parts are dense in L^2
+integration/l2_point_limits | Limits in L^2 and limits at each point
 integration/l2_hilbert | L^2 is a Hilbert space
 integration/l2_multiplier | Multiplication by a bounded function on L^2
 integration/l2_pulled | Unitary operators from maps that keep integrals
@@ -203,6 +220,34 @@ integration/l2_unbounded_multiplier | Multiplication by an unbounded function on
 integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
 integration/power_multiplier | Multiplication operators on L^2(K^n)
 integration/null_slices | A closed set with null slices is a null set
+# Approximation by smooth functions
+integration/bump_shift | Small shifts of a bump
+integration/bump_second_difference | The second derivative of a bump in the square mean
+integration/tent_exchange | The exchange of two steps in an average with tents
+integration/tent_average | Averages with tents
+integration/tent_smoothing | Functions with second derivatives near a bump
+integration/second_derivative_laws | Laws of second derivatives
+integration/smooth_dense | Smooth functions are dense
+# Gaussian weights
+integration/decay_on_line | The integral of e^(-|x|)
+integration/gaussian_line | The integral of e^(-k x^2)
+integration/bell_product | A product of two such functions on the plane
+integration/derivative_integral | The integral of a derivative over the whole line is 0
+integration/heat_law | The Chapman-Kolmogorov law of the heat kernel
+integration/gaussian_mass | The weight far from 0
+integration/bell_moment | The second moment
+integration/decay_far | Small values of e^(-t) far out
+integration/iterated_weight | Integrals with a weight on a product
+integration/averaged_translates | Averages of the translates of a function
+integration/averaged_bumps | Averages of the translates of a bump
+# Integrals over time
+integration/integral_over_times | The integral of e^(-ct) q(t) over all times t > 0
+integration/curve_is_line_integral | The integral by a primitive and the Lebesgue integral agree
+integration/point_null | A point is a null set
+integration/exchange_with_time | The integral over time and an integral over a space change places
+integration/later_measurable | Measurable functions of time and place
+integration/kernel_over_times | The integral over time of a family of kernels
+# Laplace transforms
 integration/binomial_mean | Binomial means
 integration/binomial_limit | Limits of binomial means
 integration/crossed_mean | Means of a function and an alternating function
@@ -212,6 +257,11 @@ integration/transform_value | The value that a Laplace transform gives to a func
 integration/transform_of_bumps | This value for bumps
 integration/measure_of_transform | The theorem of Bernstein: a measure from its Laplace transform
 integration/transform_continuity | Uniqueness and continuity of this measure
+integration/alternating_continuous | Alternating functions are continuous
+integration/theorem_of_bernstein | The theorem of Bernstein in one place
+integration/slope_of_power_series | The slope at 0 of a function near a power series
+integration/uniform_slopes | Slopes of a family of functions and their continuity
+integration/slopes_added | The slope of a function of two numbers along the diagonal
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -250,12 +300,15 @@ functional_analysis/complex_normed_space | Complex normed spaces
 # Inner product spaces
 functional_analysis/inner_product_space_laws | Laws of an inner product space
 functional_analysis/complex_numbers | The complex numbers as pairs
+functional_analysis/complex_parts | Real and imaginary parts
+functional_analysis/real_multiples | Products of a real and a complex number
 functional_analysis/inner_product_space | Inner product spaces
 functional_analysis/cauchy_schwarz | The inequality of Cauchy and Schwarz
 functional_analysis/norm | The norm of an inner product space
 functional_analysis/parallelogram_norm | The theorem of Jordan and von Neumann
 functional_analysis/vector_space_laws | Laws of the vectors
 functional_analysis/inner_product_normed | An inner product space is a normed space
+functional_analysis/real_form | The real inner product of a norm
 functional_analysis/space_over | Two spaces over the same scalars
 # Hilbert spaces
 functional_analysis/limits | Limits and closed sets
@@ -263,6 +316,7 @@ functional_analysis/hilbert_space | Hilbert spaces
 functional_analysis/hilbert_is_banach | A Hilbert space is a Banach space
 functional_analysis/complete_product | Completeness of products
 functional_analysis/coordinate_space | The spaces R^n and C^n
+functional_analysis/real_parts | Real numbers have real and imaginary parts
 functional_analysis/real_hilbert_examples | R^n and C^n over the constructed real numbers
 functional_analysis/hilbert_coordinates | The norms of R^n are equivalent
 # Orthogonality and projections
@@ -336,8 +390,13 @@ functional_analysis/growing_products | Lie's product formula for bounded operato
 functional_analysis/supremum_space | Spaces with the largest value as norm, the maximum principle and the Laplace operator
 functional_analysis/endpoint_space | The boundary value problem on [0, 1]
 functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
+functional_analysis/function_space | Sets of bounded functions as normed spaces
+functional_analysis/vanishing_functions | Continuous functions that are small far from 0
+functional_analysis/function_space_complete | Complete spaces of functions
+functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
+functional_analysis/orthonormal_sequences | Orthonormal sequences and adjoint pairs
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
 functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
 functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
@@ -355,6 +414,7 @@ functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficien
 functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
+functional_analysis/commuting_borel_projections | Commuting spectral projections of all Borel sets
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
 functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
 functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
@@ -468,6 +528,9 @@ functional_analysis/schwartz_embedding | Schwartz functions as tempered distribu
 functional_analysis/smooth_test_functions | Test functions near each bump
 functional_analysis/distribution_determines | A function or a measure is determined by its distribution
 functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
+functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
+functional_analysis/complex_resolvents | The resolvent of A + iv
+functional_analysis/right_half_plane | The resolvent on the right half plane
 functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/seminorm_extension | A seminorm on a subspace extends below a larger one
 functional_analysis/strict_limit | Strict inductive limits of locally convex spaces
@@ -481,6 +544,20 @@ functional_analysis/strict_limit_complete | Strict inductive limits of complete 
 functional_analysis/waves_determine | The operators sin(s A) determine f(A)
 functional_analysis/group_calculus | The functional calculus of a unitary group
 functional_analysis/moved_calculus | Functions of Q moved by the Weyl relation
+functional_analysis/model_maps | Averages of f(Q) U(t) x over t
+functional_analysis/good_primitive | Lipschitz functions with compact support and their primitives
+functional_analysis/model_map_laws | Maps from functions on the line to vectors
+functional_analysis/model_products | Inner products of two such maps
+functional_analysis/peak_weights | Weights that gather at a point
+functional_analysis/curve_moments | Curves whose moments lie in a subspace
+functional_analysis/orthogonal_to_averages | Only 0 is orthogonal to all averages of f(Q) U(t) g(Q) z
+functional_analysis/unit_function | A Lipschitz function f with compact support and the integral 1 of f^2
+functional_analysis/model_map_space | Sums and multiples of model maps
+functional_analysis/model_basis | Orthogonal ranges of model maps, with only 0 orthogonal to all
+functional_analysis/matched_extension | Isometry from matched pairs of vectors, that carries operators over
+functional_analysis/line_part | Isometry of L^2 of the line into a Hilbert space for each model map
+functional_analysis/von_neumann | Theorem of von Neumann on the Weyl relation
+functional_analysis/von_neumann_l2 | Theorem of von Neumann with L^2 of the line
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
@@ -571,6 +648,10 @@ functional_analysis/calculus_of_operator | The calculus of a self-adjoint operat
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/cyclic_eigenvectors | Separated eigenvectors and a cyclic vector
 functional_analysis/weighted_eigenvectors | Weighted sums of eigenvectors
+functional_analysis/parseval | The equation of Parseval
+functional_analysis/gram_schmidt | The method of Gram and Schmidt
+functional_analysis/whole_sequence | Complete orthonormal sequences from total ones
+functional_analysis/square_trace | The trace over an orthonormal basis
 functional_analysis/simple_spectrum | The spectral measure for eigenvalues without repetition
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
@@ -585,6 +666,7 @@ functional_analysis/complex_functions | The functional calculus for complex func
 functional_analysis/complex_spectral_mapping | The spectral mapping theorem for complex functions
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
+functional_analysis/decay_unique | The numbers e^(-Mt) are determined by their laws
 functional_analysis/growing_semigroup | Semigroups that may grow
 functional_analysis/largest_value_norm | A second norm from a family of operators with a common bound
 functional_analysis/power_bounded_steps | Inverses whose powers have a common bound are contractions for a second norm
@@ -917,6 +999,7 @@ mktds/mktds_fresh_names | Names that a code does not use
 mktds/mktds_complete_extensions | Complete extensions of Peano arithmetic
 A completeness theorem: what is in each complete extension is provable. So a proof in Peano arithmetic can be found by reasoning about such an extension.
 mktds/mktds_extension_truth | What a formula says in such an extension
+mktds/mktds_extension_truths | The true numbers of a complete extension
 mktds/mktds_extension_arithmetic | Arithmetic in such an extension
 mktds/mktds_extension_provability | The second condition of Hilbert, Bernays and Löb
 mktds/mktds_extension_reflection | A formula said of a term
@@ -934,11 +1017,14 @@ mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
 mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotation
 mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
+mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after another
+mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
 mktds/mktds_iteration | An operation repeated n times
 mktds/mktds_extension_assignments | A number that gives values to variables
 mktds/mktds_extension_term_values | The value of a term
+mktds/mktds_extension_sentences | Formulas without free variables
 mktds/mktds_truth_definitions | Truth definitions for the levels of formulas
 truth_definition(n) is a formula of Peano arithmetic: "the formula of level n with the number f is true at the assignment e". The level is a bound for the depth of a formula.
 mktds/mktds_extension_truth_clauses | Tarski's conditions

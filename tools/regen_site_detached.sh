@@ -23,13 +23,14 @@
 #   3. runs tools/export_site.sh for the systems whose inputs changed (all with --full; tools/render_inputs.py;
 #      program/<system>/site/export_<SYSTEM>.ML), which commits and pushes the pages
 #      of each system as soon as they are rendered (publish_system), and program/site/export_certificates_and_bundles.ML;
-#   4. runs tools/check_references.py, tools/check_statement_sizes.py, tests/test_generated_latex_identifiers.py and the site's link checker (a failure is reported);
+#   4. runs tools/check_references.py, tools/check_statement_sizes.py, tests/test_generated_latex_identifiers.py (a failure is reported);
 #   5. commits the remaining generated outputs (site generated/, foundations generated/) as "Regenerate
-#      site from set_theory_prover <sha>" and pushes them to gitlab (rebasing over newer
+#      site from set_theory_prover <sha>" and pushes them to gitlab (on top of newer
 #      pushes); the working repositories in /botworkspace receive them with the usual pull;
 #   6. runs tools/verify_pedestals.sh --changed, or --full (with >= 8 GiB of memory: alongside steps 3-5);
 #      after a PASS of --full it publishes generated/PEDESTAL_PASS.json in a second commit; after --full it
 #      publishes the page costs/index.html (tools/cost_page.py);
+#   7. waits for the PDF lane, takes the newest gitlab/main, which has the pages of both, and runs the site's link checker on it;
 #      and ends with "PASS" or "PUBLISHED ..., gate FAIL: <steps>" (fix at once).
 # At most one run waits. The --full run is started by a schedule in the cloud (tools/full_run_cloud.sh).
 # Each launch also starts tools/publish_pdfs_detached.sh (the PDF lane: model articles and the
@@ -39,8 +40,9 @@
 # Check them at the start of the next step and report failures to the operator then.
 
 set -u
-# [WHY] #8169: the workspace root can be overridden (OBELISK_WS) on hosts without /botworkspace.
-WS="${OBELISK_WS:-/botworkspace}"
+# [WHY] The copy that a worker runs (worker.sh) and the programs that it starts get the folder from here.
+export OBELISK_WS="${OBELISK_WS:-$(python3 "$(dirname "$0")/workspace_paths.py")}"
+WS="${OBELISK_WS}"
 T="${WS}/testing"
 RUNS="${T}/runs"
 REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
@@ -72,7 +74,7 @@ sweep_dead() {
 
 # [WHY] #8169: --status creates nothing; it only marks dead runs (sweep_dead).
 if [ "${1:-}" = "--status" ]; then
-  [ -f "${RUNS}/LATEST" ] || { echo "no runs yet"; exit 0; }
+  [ -f "${RUNS}/LATEST" ] || { echo "no runs yet in ${RUNS} (OBELISK_WS names another folder that holds testing/)"; exit 0; }
   sweep_dead
   run="$(cat "${RUNS}/LATEST")"
   echo "run: ${run}"; cat "${run}/status.txt"
@@ -90,7 +92,7 @@ fi
 # waiter's own command line.
 if [ "${1:-}" = "--wait" ]; then
   run="${2:-$(cat "${RUNS}/LATEST" 2>/dev/null)}"
-  [ -d "${run}" ] || { echo "no such run: ${run}"; exit 1; }
+  [ -d "${run}" ] || { echo "no such run: ${run:-none} in ${RUNS} (OBELISK_WS names another folder that holds testing/)"; exit 1; }
   while grep -qE "^(QUEUED|WAITING|RUNNING)" "${run}/status.txt" 2>/dev/null \
         && pgrep -f "worker.sh --worker ${run}( |\$)" >/dev/null; do
     sleep 15
@@ -189,7 +191,15 @@ if [ -f "${RUN}/run_progress.py" ]; then
     done ) &
   PROGRESS_PID=$!
 fi
-git_() { git -c commit.gpgsign=false "$@"; }
+# [WHY] gc.auto=0: a garbage collection in the background would keep the locks that it inherits.
+git_() { git -c commit.gpgsign=false -c gc.auto=0 "$@"; }
+
+reset_to_main() {   # <clone>: as gitlab/main, without anything of its own
+  # [WHY] -f: a failed gate step may leave a regenerated report modified in the clone, and a
+  # plain checkout then refuses (2026-12-05: "FAIL reset set_theory_prover").
+  git -C "$1" checkout -q -f -B main gitlab/main && git -C "$1" reset -q --hard gitlab/main \
+    && git -C "$1" clean -q -fd && git -C "$1" update-ref refs/site-run/published HEAD
+}
 
 exec 7>"${T}/run.lock"
 status "WAITING for the previous run"
@@ -211,15 +221,8 @@ for r in "${REPOS[@]}"; do
       git -C "${d}" config "${k}" "$(git -C "${WS}/${r}" config --get "${k}")"
     done
   fi
-  # [WHY] Our commit carries the freshly generated outputs: when it is rebased over a
-  # newer push, files marked merge=generated in .gitattributes take our version.
-  git -C "${d}" config merge.generated.name "generated output: take the new version"
-  git -C "${d}" config merge.generated.driver "cp %B %A"
   timeout 120 git -C "${d}" fetch -q gitlab main || finish "FAIL fetch ${r}" 1
-  # [WHY] -f: a failed gate step may leave a regenerated report modified in the clone, and a
-  # plain checkout then refuses (2026-12-05: "FAIL reset set_theory_prover").
-  git -C "${d}" checkout -q -f -B main gitlab/main && git -C "${d}" reset -q --hard gitlab/main \
-    && git -C "${d}" clean -q -fd || finish "FAIL reset ${r}" 1
+  reset_to_main "${d}" || finish "FAIL reset ${r}" 1
 done
 # check_references.py also reads this sibling; it is only read, never changed here.
 [ -e "${T}/georgydunaev.github.io" ] || ln -s "${WS}/georgydunaev.github.io" "${T}/georgydunaev.github.io"
@@ -270,23 +273,64 @@ fail_publish() {   # a failure before publishing: still report the gate when it 
   finish "FAIL $1" 1
 }
 
-commit_push() {   # <repo> <paths...>
-  local d="${T}/$1"; shift
-  git -C "${d}" add -A -- "$@" || return 1
-  git -C "${d}" diff --cached --quiet -- "$@" && return 0
-  git_ -C "${d}" commit -q -m "${MSG}" -- "$@" || return 1
-  local i
-  for i in 1 2 3; do
-    timeout 120 git -C "${d}" push -q gitlab HEAD:main && break
-    # [WHY] Someone pushed meanwhile; our commit touches only generated files.
-    timeout 120 git -c commit.gpgsign=false -C "${d}" pull -q --rebase gitlab main \
-      || { git -C "${d}" rebase --abort >/dev/null 2>&1; return 1; }
-    [ "${i}" = 3 ] && return 1
+# [WHY] Others push to main while a run publishes: the PDF lane, and agents. `git pull --rebase` refuses then, because a
+# clone is rarely clean during the export, and it would change files that a render writes or the gate reads. So a clone
+# keeps its own line of commits, and what is pushed is made from them without the working tree and the index of the clone
+# (complete run of 2026-12-31: MKTD1A and MKTDS came out only at the end). refs/site-run/published is the last commit of
+# that line whose changes are on gitlab/main.
+on_main() {   # <clone>: prints the commit to push: gitlab/main with the commits that are not yet published on top
+  local d="$1" tip commit tree folder change path
+  tip="$(git -C "${d}" rev-parse gitlab/main)" || return 1
+  folder="$(mktemp -d)" || return 1
+  for commit in $(git -C "${d}" rev-list --reverse refs/site-run/published..HEAD); do
+    if [ "$(git -C "${d}" rev-parse "${commit}^")" = "${tip}" ]; then tip="${commit}"; continue; fi
+    # The changed files are generated ones, so the new version counts (as the merge driver "generated" says).
+    rm -f "${folder}/index"
+    git -C "${d}" diff-tree -r -z --no-renames "${commit}^" "${commit}" > "${folder}/changes" \
+      && while IFS= read -r -d '' change && IFS= read -r -d '' path; do
+           change=(${change})   # :mode mode blob blob letter; the old ones come first
+           printf '%s %s\t%s\0' "${change[1]}" "${change[3]}" "${path}"
+         done < "${folder}/changes" > "${folder}/entries" \
+      && GIT_INDEX_FILE="${folder}/index" git -C "${d}" read-tree "${tip}" \
+      && GIT_INDEX_FILE="${folder}/index" git -C "${d}" update-index -z --replace --index-info < "${folder}/entries" \
+      && tree="$(GIT_INDEX_FILE="${folder}/index" git -C "${d}" write-tree)" \
+      || { rm -rf "${folder}"; return 1; }
+    [ "${tree}" != "$(git -C "${d}" rev-parse "${tip}^{tree}")" ] || continue
+    tip="$(git -C "${d}" log -1 --format=%B "${commit}" | git_ -C "${d}" commit-tree "${tree}" -p "${tip}" -F -)" \
+      || { rm -rf "${folder}"; return 1; }
   done
-  echo "$(basename "${d}")@$(git -C "${d}" rev-parse --short HEAD)" >> "${RUN}/committed.txt"
+  rm -rf "${folder}"
+  echo "${tip}"
 }
-committed() {   # what this run has pushed so far
-  [ -s "${RUN}/committed.txt" ] && printf ' %s' $(cat "${RUN}/committed.txt") || printf ' nothing to commit'
+push_commits() {   # <clone>: pushes every commit that is not yet published, also one whose push failed before
+  local d="$1" tip i
+  [ -n "$(git -C "${d}" rev-list -n 1 refs/site-run/published..HEAD)" ] || return 0
+  for i in 1 2 3 4 5; do
+    tip="$(on_main "${d}")" || return 1
+    if timeout 120 git -C "${d}" -c advice.pushUpdateRejected=false push -q gitlab "${tip}:refs/heads/main"; then
+      git -C "${d}" update-ref refs/site-run/published HEAD
+      echo "$(basename "${d}")@$(git -C "${d}" rev-parse --short "${tip}")" >> "${RUN}/committed.txt"
+      return 0
+    fi
+    echo "push ${i} of $(basename "${d}") did not succeed; trying again on the newest main"
+    timeout 120 git -c gc.auto=0 -C "${d}" fetch -q gitlab main || return 1   # the next commit takes this one along
+  done
+  return 1
+}
+commit_push() {   # <repo> <paths...>
+  local d="${T}/$1" lock="${T}/publish-$1.lock"; shift
+  # [WHY] The index of the clone is one for all systems, so they publish one after the other.
+  (
+    flock 9
+    git -C "${d}" add -A -- "$@" || exit 1
+    git -C "${d}" diff --cached --quiet -- "$@" || git_ -C "${d}" commit -q -m "${MSG}" -- "$@" || exit 1
+    push_commits "${d}"
+  ) 9> "${lock}"
+}
+committed() {   # what this run has pushed so far: the last commit of each repository
+  [ -s "${RUN}/committed.txt" ] || { printf ' nothing to commit'; return; }
+  awk -F@ '{ if (!($1 in last)) order[++n] = $1; last[$1] = $0 } END { for (i = 1; i <= n; i++) printf " %s", last[order[i]] }' \
+    "${RUN}/committed.txt"
 }
 # [WHY] The system pages are published at the site root (ZFCT/, NBGT/, MKTDS/, MKTD1A/,
 # MKTD2/, MKTD3/, BASE/, ROCQ/, LEAN3/, LEAN4/, HoTT/, DIHoTT/, AnTT/, HiObTT/, CuAgda/, SimplexTT/, ISABELLE/, Metamath/; tools/publish_pages.py), the data files stay in generated/.
@@ -301,8 +345,9 @@ site_trees() {   # SYSTEM...: sets SITE_TREES, the paths to commit
   # the system trees; tools/publish_pages.py lists them.
   # [WHY] git add refuses all paths when one does not exist: the glossary page of a new system is written by MKTD1A,
   # the last to be rendered, and until then no system was published.
+  # [WHY] MKTD1A and MKTD2 write symbol pages of MKTD3 too (tools/publish_pages.py).
   # shellcheck disable=SC2046
-  for t in "$@" $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths); do
+  for t in "$@" MKTD3/symbols $(python3 "${T}/set_theory_prover/tools/publish_pages.py" --shared-paths); do
     if [ -e "${T}/obeliskproofassistant.github.io/${t}" ] \
        || git -C "${T}/obeliskproofassistant.github.io" ls-files --error-unmatch "${t}" >/dev/null 2>&1; then
       SITE_TREES="${SITE_TREES} ${t}"
@@ -319,7 +364,7 @@ publish_system() {   # SYSTEM
   commit_push obeliskproofassistant.github.io ${SITE_TREES} || return 1
   echo "[$(date +%H:%M:%S)] PUBLISHED $1"
 }
-export -f publish_system site_trees commit_push git_
+export -f publish_system site_trees commit_push push_commits on_main git_
 export T RUN SHORT SUBJECT OBELISK_ON_PUBLISHED=publish_system
 
 # [WHY] Publish first: the exporter refuses to run without a pedestal pass for HEAD, which only
@@ -359,12 +404,55 @@ check() {  # check <name> <command...>
   timeout 900 "$@" || rc=$?
   case "${rc}" in 0) ;; 124) flag "${name}: stopped after 900 s, not checked" ;; *) flag "${name} flagged" ;; esac
 }
+# [WHY] (2026-12-31) The outlines of the libraries link rows of MKTD3 and MKTDS, and the PDF lane makes them again after the pages of
+# these systems are published. Checked before that, 25384 links were broken that were whole minutes later. So this is the last step of a
+# run, on what both have published: nothing is left out, and what is broken then is broken on the site.
+LANE_LIMIT=10800
+lane_runs() {   # the runs of the PDF lane that have not ended
+  local st run
+  for st in $(grep -lE "^(QUEUED|WAITING|RUNNING)" "${RUNS}"/*-pdf/status.txt 2>/dev/null); do
+    run="$(dirname "${st}")"
+    # as in sweep_dead: a worker needs a moment to start
+    if pgrep -f "worker.sh --worker ${run}( |\$)" >/dev/null || [ $(( $(date +%s) - $(stat -c %Y "${st}") )) -lt 60 ]; then
+      echo "${run}"
+    fi
+  done
+}
+check_links() {
+  local site="${T}/obeliskproofassistant.github.io" lanes run end=$((SECONDS + LANE_LIMIT))
+  status "RUNNING links: waiting for the PDF lane, whose pages are checked too"
+  lanes="$(lane_runs)"
+  while [ -n "${lanes}" ]; do
+    [ "${SECONDS}" -lt "${end}" ] || { flag "links: the PDF lane did not end in ${LANE_LIMIT} s, its last pages are not checked"; break; }
+    sleep 2
+    # those that ran when the wait began: a later one belongs to a later site run, which checks its pages
+    lanes="$(comm -12 <(sort <<< "${lanes}") <(lane_runs | sort))"
+  done
+  timeout 120 git -C "${site}" fetch -q gitlab main && reset_to_main "${site}" \
+    || { flag "links: the published site could not be fetched, not checked"; return; }
+  status "RUNNING links of the published site ($(git -C "${site}" rev-parse --short HEAD))"
+  check links python3 "${site}/tools/check_html_links.py"
+  [ -z "${FULL}" ] || check_site_tests "${site}"
+}
+# [WHY] (2026-12-31) No run executed the tests of the website, and five of its files had become old unnoticed. They take 10
+# minutes one after the other, so three run at a time. A message can have 100 KB, so the log keeps the beginning of a line.
+check_site_tests() {   # SITE
+  local folder="${RUN}/site-tests" t
+  mkdir -p "${folder}"
+  status "RUNNING tests of the website"
+  printf '%s\n' "$1"/tests/test_*.py | xargs -P 3 -I '{}' bash -c 't="$(basename "$1" .py)"
+    timeout 900 python3 -B -m unittest discover -v -s "$(dirname "$1")" -p "${t}.py" > "$2/${t}.log" 2>&1 && touch "$2/${t}.ok"' _ '{}' "${folder}"
+  for t in "$1"/tests/test_*.py; do
+    t="$(basename "${t}" .py)"
+    [ -f "${folder}/${t}.ok" ] || { flag "website ${t} flagged"; tail -20 "${folder}/${t}.log" | cut -c1-500; }
+  done
+  python3 "${S}/tools/skipped_tests.py" "${folder}"/*.log | cut -c1-500
+}
 check references python3 "${S}/tools/check_references.py" --quiet
 check statement-sizes python3 "${S}/tools/check_statement_sizes.py" "${T}/obeliskproofassistant.github.io/generated"
 # [WHY] It reads the statements that the export has just written to foundations; in the gate, which runs beside the
 # export, it read those of the previous commit (#8529).
 check latex-identifiers python3 -B -m unittest discover -s "${S}/tests" -p test_generated_latex_identifiers.py
-check links python3 "${T}/obeliskproofassistant.github.io/tools/check_html_links.py"
 # The pictures of the outlines in the book. If one cannot be taken, the book keeps its last picture.
 check book-pictures python3 "${S}/tools/book_pictures.py" "${T}/obeliskproofassistant.github.io" "${T}/foundations/generated/pictures"
 OTHER="$(git -C "${S}" status --porcelain)"
@@ -372,8 +460,6 @@ OTHER="$(git -C "${S}" status --porcelain)"
 # [WHY] Successful tests are not a requirement for generating, committing
 # or publishing; they are a source of new tasks. The checks still run and are reported in the
 # final status ("checks: ..."), but the generated files are published regardless.
-FINDINGS=""
-[ -z "${CHECKS}" ] || FINDINGS=", checks: ${CHECKS}"
 
 status "RUNNING commit"
 MSG="Regenerate site from set_theory_prover ${SHORT} (${SUBJECT})"
@@ -402,7 +488,9 @@ NOT_RUN="$(grep -c "^not run: " "${RUN}/gate.log")"
 python3 "${S}/tools/write_reports.py" --detach --if-older 6
 # [WHY] The certificate certifies the gate that just ran; it is a separate commit because the
 # pages were published before the gate.
-if [ -n "${GATE_OK}" ] && [ -n "${FULL}" ] && [ -n "${EXPORT_ENV}" ]; then
+if [ -n "${GATE_OK}" ] && [ -n "${FULL}" ] && [ "${EXPORT_RC}" != 0 ]; then
+  EXTRA="${EXTRA} (the export was flagged; PEDESTAL_PASS.json not published)"
+elif [ -n "${GATE_OK}" ] && [ -n "${FULL}" ] && [ -n "${EXPORT_ENV}" ]; then
   KP="${T}/obeliskproofassistant.github.io/generated/PEDESTAL_PASS.json"
   MSG="Pedestal pass certificate for set_theory_prover ${SHORT}"
   if (cd "${S}/program" && python3 ../tools/pedestal_pass.py publish-reports "${KP}"); then
@@ -417,6 +505,9 @@ if [ -n "${FULL}" ]; then
   python3 "${S}/tools/cost_page.py" "${T}/obeliskproofassistant.github.io" \
     && commit_push obeliskproofassistant.github.io costs || EXTRA="${EXTRA} (cost page not published)"
 fi
+check_links
+FINDINGS=""
+[ -z "${CHECKS}" ] || FINDINGS=", checks: ${CHECKS}"
 [ -n "${GATE_OK}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate FAIL: ${GATE_NOTE}" 1
 [ -z "${FINDINGS}" ] || finish "PUBLISHED ${SHORT}:$(committed)${FINDINGS}, gate PASS${EXTRA}" 1
 finish "PASS ${SHORT}:$(committed)${EXTRA}" 0
