@@ -3,6 +3,7 @@ programs: each part of the language once, and the pedestal of NBGT on its axioms
 import os
 from pathlib import Path
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,10 @@ import check_nbgt_in_obt as nbgt  # noqa: E402
 import time_limit  # noqa: E402
 from tools.sml_syntax import Refused  # noqa: E402
 from tools.sml_to_obt import translate  # noqa: E402
+
+
+# the signs of the pages, which only the parts of nbgt_print.ML use that are not translated
+NOTATION = [f"program/shared/libs/{f}.ML" for f in ("000_use_all_libs", "display_name", "marked_names")]
 
 
 class TestSmlToObt(unittest.TestCase):
@@ -37,11 +42,11 @@ class TestSmlToObt(unittest.TestCase):
         self.run_checked(ROOT / "obelisk", "compile", theory, "-o", self.folder / "translated")
         return self.folder / "translated"
 
-    def original(self, files, main, inputs):
+    def original(self, files, main, inputs, before=()):
         """What the original prints for each input"""
         for i, text in enumerate(inputs):
             (self.folder / f"in{i}").write_text(text)
-        script = "".join(f'val _ = PolyML.use "{ROOT / f}";\n' for f in files) + f"""
+        script = "".join(f'val _ = PolyML.use "{ROOT / f}";\n' for f in [*before, *files]) + f"""
           fun one i = let val h = TextIO.openIn ("{self.folder}/in" ^ Int.toString i) val s = TextIO.inputAll h val out = TextIO.openOut ("{self.folder}/out" ^ Int.toString i)
             in TextIO.output (out, {main} s); TextIO.closeIn h; TextIO.closeOut out end;
           val _ = List.app one (List.tabulate ({len(inputs)}, fn i => i));"""
@@ -74,6 +79,28 @@ class TestSmlToObt(unittest.TestCase):
         got = self.run_checked(program, input=inputs[1]).splitlines()
         self.assertEqual([(s, a, b) for s, a, b in zip(steps + broken, lines, got) if a != b][:1], [])
         self.assertEqual(len(got), len(lines))
+
+    def test_reader_and_printer_of_nbgt(self):
+        """The translated reader and printer print what the originals print: for the theorems of nbgt/theorems.nbgt, and for each theorem with one word changed"""
+        whole = (ROOT / "program/nbgt/theorems.nbgt").read_text()
+        header, *theorems = re.split(r"\n(?=theorem )", re.sub(r" *#.*", "", whole))
+        chance, texts = random.Random(2), [whole, "", "theory NBG;", header + "\ntheorem"]
+        for theorem in theorems[:-1]:    # the last one has the longest proof, and is in the whole file
+            words = re.findall(r"\w+|[^\w\s]+|\s+", theorem)
+            places = [i for i, w in enumerate(words) if w.strip()]
+            for _ in range(40):
+                i, j = chance.sample(places, 2)
+                changed = [words[:i] + words[i + 1:], words[:i] + [words[j]] + words[i + 1:], words[:i] + [words[j], " "] + words[i:]][chance.randrange(3)]
+                texts.append(header + "\n" + "".join(changed))
+        files = [f"program/nbgt/nbgt_{f}.ML" for f in ("pedestal", "deduction", "print", "reader")] + ["tests/nbgt_reader_main.ML"]
+        expected, = self.original(files, "NBGTReaderMain.main", ["\f".join(texts)], NOTATION)
+        got = self.run_checked(self.program(*files), input="\f".join(texts))
+        parts, found = expected.split("----\n"), got.split("----\n")
+        self.assertEqual(len(parts), len(texts))
+        for message in ("expected ", "is taken", "does not", "no hypothesis", "free names"):
+            self.assertTrue(any(message in part for part in parts), message)
+        self.assertEqual([(t[-600:], a, b) for t, a, b in zip(texts, parts, found) if a != b][:1], [])
+        self.assertEqual(got, expected)
 
     def test_refused(self):
         for text, reason in [("val r = ref 0\nfun f x = !x\nval a = f r", "something else than a variable"), ("val r = [ref 0]", "a reference that is passed on"),

@@ -42,8 +42,17 @@ struct
   fun sub (s, i) = List.nth (String.explode s, i)
   fun prefix (l, m) = case (l, m) of ([], _) => true | (_ :: _, []) => false | (c :: cs, d :: ds) => c = d andalso prefix (cs, ds)
   fun isPrefix s t = prefix (String.explode s, String.explode t)
-  fun concat l = case l of [] => "" | s :: ss => s ^ concat ss
-  fun concatWith t l = case l of [] => "" | [s] => s | s :: ss => s ^ t ^ concatWith t ss
+  (* two neighbours are joined at a time, so that a text of many parts is not copied once for each part *)
+  fun joined t (a :: b :: l) = (a ^ t ^ b) :: joined t l
+    | joined _ l = l
+  fun concatWith t l = case l of [] => "" | [s] => s | _ => concatWith t (joined t l)
+  fun concat l = concatWith "" l
+  (* the parts of s between the characters for which f holds; `part` and `parts` hold what is already read, in reverse *)
+  fun fields f s =
+    let
+      fun go part parts [] = List.rev (String.implode (List.rev part) :: parts)
+        | go part parts (c :: cs) = if f c then go [] (String.implode (List.rev part) :: parts) cs else go (c :: part) parts cs
+    in go [] [] (String.explode s) end
 end
 structure Char =
 struct

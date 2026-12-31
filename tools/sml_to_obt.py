@@ -38,15 +38,15 @@ PRIMITIVES = {
     "<": ("'a * 'a -> bool", "(lt {0} {1})"), ">": ("'a * 'a -> bool", "(lt {1} {0})"),
     "<=": ("'a * 'a -> bool", "(notb (lt {1} {0}))"), ">=": ("'a * 'a -> bool", "(notb (lt {0} {1}))"),
     "+": ("int * int -> int", "(plus {0} {1})"), "-": ("int * int -> int", "(minus {0} {1})"), "*": ("int * int -> int", "(times {0} {1})"),
-    "^": ("string * string -> string", "(cat {0} {1})"), "@": ("'a list * 'a list -> 'a list", "(append {A} {0} {1})"),
+    "^": ("string * string -> string", "(join {0} {1})"), "@": ("'a list * 'a list -> 'a list", "(append {A} {0} {1})"),
     "not": ("bool -> bool", "(notb {0})"), "List.length": ("'a list -> int", "(length {A} {0})"), "length": ("'a list -> int", "(length {A} {0})"),
     "size": ("string -> int", "(size {0})"), "String.size": ("string -> int", "(size {0})"), "str": ("char -> string", "(charString {0})"),
     "String.str": ("char -> string", "(charString {0})"), "ord": ("char -> int", "{0}"), "Char.ord": ("char -> int", "{0}"),
     "String.explode": ("string -> char list", "(codes {0})"), "explode": ("string -> char list", "(codes {0})"),
-    "String.implode": ("char list -> string", "(fromCodes {0})"), "implode": ("char list -> string", "(fromCodes {0})"),
+    "String.implode": ("char list -> string", "(pack {0})"), "implode": ("char list -> string", "(pack {0})"),
     # references are not values: tools/sml_types.py allows them in `val x = ref e`, `!x` and `x := e` only
     "ref": ("'a -> 'a ref", None), "!": ("'a ref -> 'a", None), ":=": ("'a ref * 'a -> unit", None),
-    "Int.toString": ("int -> string", "(fromCodes (decimal {0}))"),
+    "Int.toString": ("int -> string", "(pack (decimal {0}))"),
 }
 USES = ["sml.obt", "decimal.obt"]
 KEYWORDS = set("""Type Const Axm Thm Schema Example Counterexample abbrevTerm abbrevPrf End Computation Formation Introduction Elimination Uniqueness
@@ -196,10 +196,10 @@ class Translator:
         self.inference = S.Inference(basis, PRIMITIVES)
         self.program = self.inference.run(texts)
         self.uses = uses
-        self.shorten, self.short_types = True, {}    # the type of a record, written out -> its short name
+        self.own_types = {}    # the type of a record with its fields -> the type that is declared for it (own)
         self.constants, self.of_var, self.records, self.equalities, self.data_names, self.data = [], {}, {}, {}, {}, []
-        self.warnings, self.tyscope, self.owner, self.copies, self.checks, self.blocks, self.globals = [], {}, "", {}, [], [], {}
-        self.taken = set(KEYWORDS) | {"Exn", "app"} | {*DUMMIES, "refs"}
+        self.warnings, self.tyscope, self.owner, self.copies, self.checks, self.globals = [], {}, "", {}, [], {}
+        self.taken = set(KEYWORDS) | {"Exn", "app"} | {*DUMMIES}
         files = theory_files.Files()
         for name in USES:
             for path in files.closure(str(ROOT / "program/obt/std" / name)):
@@ -262,28 +262,34 @@ class Translator:
         if isinstance(t, S.Arrow):
             eff, refs = self.effect(t.eff)
             result = self.result(self.type(t.b), eff)
-            return f"(Pi (this : {self.type(t.a)}) -> {f'(Pi (refs : {self.state_type(refs)}) -> {result})' if refs else result})"
+            return f"(Fun {self.type(t.a)} {f'(Fun {self.state_type(refs)} {result})' if refs else result})"
         args = [self.type(a) for a in t.args]
-        if any(a.startswith("(Pi ") for a in args):
-            self.warnings.append(f"functions as parts of a value, {S.shown(t)}: the compiled program stops where it compares their types")
         if t.name == "*":
             return self.product(args)
-        if t.name[0] == "{":
+        if self.own(t):
+            head, args = self.data_names[self.own(t).name], []
+        elif t.name[0] == "{":
             head = self.record(t.name)
         else:
             head = {"int": "Nat", "char": "Nat", "string": "String", "bool": "Bool", "unit": "Unit", "exn": "Exn", "list": "List",
                     "option": "Option"}.get(t.name) or self.data_names[t.name]
-        whole = f"({' '.join([head, *args])})" if args else head
-        return self.short_type(t, whole) if t.name[0] == "{" and self.shorten else whole
+        return f"({' '.join([head, *args])})" if args else head
 
-    def short_type(self, t, whole):
-        """A name for the type of a record without type variables, since it lists the types of all its fields"""
-        if S.variables(t, []) or len(t.args) < 3:
-            return whole
-        if whole not in self.short_types:
+    def own(self, t):
+        """A record type without type variables has a declaration of its own: with a type argument for each field, (Record String (Fun ...) ...),
+        it would be written out wherever the record is named. The new type, or None."""
+        t = S.prune(t)
+        if not isinstance(t, S.Con) or t.name[0] != "{" or S.variables(t, []) or len(t.args) < 3:
+            return None
+        key = " ".join(["own", t.name, *map(self.type, t.args)])
+        if key not in self.own_types:
             name = self.inference.record_names.get(t.name, "Fields")
-            self.short_types[whole] = self.global_name(name + "_type" if name in self.locals else name)
-        return self.short_types[whole]
+            data = S.Data(key, [])
+            S.Constructor(f"{name}_of", data, t.args, True)
+            self.own_types[key] = S.Con(key)
+            self.data_names[key] = self.global_name(name + "_type" if name in self.locals else name)
+            self.data.append(data)
+        return self.own_types[key]
 
     @staticmethod
     def product(args):
@@ -356,6 +362,9 @@ class Translator:
             name = c.name
         else:
             self.type(ty)
+            if self.own(ty):
+                ty = self.own(ty)
+                c = next(d for d in self.data if d.name == ty.name).constructors[0]
             name = self.constructor(c)
         parts = [name, *map(self.type, ty.args), *texts]
         return f"({' '.join(parts)})" if len(parts) > 1 else name
@@ -516,13 +525,16 @@ class Translator:
         ty, inner, (eff, refs) = S.prune(ty), scope.copy(), self.effect(S.prune(ty).eff)
         x = self.fresh(hint, inner)
         a = inner.types[x] = self.type(ty.a)
-        inner.state, start = {}, f"(fn ({x} : {a}) => "
+        inner.state, b, end = {}, self.type(ty.b), "))"
+        start = f"(function {a} {self.result(b, eff)} ({x}. "
         if refs:
+            state = self.state_type(refs)
             s = self.fresh("s", inner)
-            inner.types[s] = self.state_type(refs)
+            inner.types[s] = state
             inner.state = self.contents(refs, s)
-            start += f"(fn ({s} : {inner.types[s]}) => "
-        return start + self.lift(body(x, inner), self.type(ty.b), eff, inner) + ("))" if refs else ")")
+            start = f"(function {a} (Fun {state} {self.result(b, eff)}) ({x}. (function {state} {self.result(b, eff)} ({s}. "
+            end = "))))"
+        return start + self.lift(body(x, inner), b, eff, inner) + end
 
     def t_fn(self, e, scope):
         ty, first = S.prune(e.ty), S.bare(e.rows[0][0][0])
@@ -712,10 +724,15 @@ class Translator:
         seq = Sequence(self, scope)
         for app in apps:
             f = seq.add(found, self.type(ty), "f")
-            f = f"({f})" if re.fullmatch("\x01\\d+\x02", f) else f    # `(c x)` would be the constant c with one argument
             x = seq.add(self.tr(app.x, seq.scope), self.type(app.x.ty))
             eff, refs = self.effect(S.prune(ty).eff)
-            found, ty = (f"(({f} {x}) {self.state(refs, seq.scope.state)})" if refs else f"({f} {x})", eff), app.ty
+            a, b = self.type(app.x.ty), self.result(self.type(app.ty), eff)
+            if refs:
+                state = self.state_type(refs)
+                found = f"(apply {state} {b} (apply {a} (Fun {state} {b}) {f} {x}) {self.state(refs, seq.scope.state)})", eff
+            else:
+                found = f"(apply {a} {b} {f} {x})", eff
+            ty = app.ty
         return seq.done(found, self.type(ty))
 
     def primitive(self, e, x, scope):
@@ -757,24 +774,19 @@ class Translator:
         record = S.prune(record)
         if record.name == "*":
             return self.part([self.type(a) for a in record.args], text, int(label) - 1)
-        self.type(record)
-        name, c, labels = self.records[record.name]
-        key = (record.name, label)
+        labels, own = record.name.strip("{}").split(","), self.own(record)
+        letters = [] if own else [chr(65 + i) for i in range(len(labels))]
+        ty = own or S.Con(record.name, S.record_constructor(labels).data.params)
+        key = (ty.name, label)
         if key not in self.copies:
-            types = [f"A{i + 1}" for i in range(len(labels))]
-            ty, result = f"({' '.join([name, *types])})", types[labels.index(label)]
-            const = self.copies[key] = self.new(self.global_name(f"get_{label}_of_{name}"), types, [("r", ty)], result, Scope())
+            old, self.tyscope = self.tyscope, {} if own else dict(zip(ty.args, letters))
+            types = [self.type(t) for t in (record.args if own else ty.args)]
+            const = self.copies[key] = self.new(self.global_name(f"{label}_of_{self.type(ty).strip('(').split()[0]}"), letters, [("r", self.type(ty))],
+                                                types[labels.index(label)], Scope())
             fields = [(self.fresh(n, Scope()), t) for n, t in zip(labels, types)]
-            const.rules = [(fields, [f"({' '.join([c, *types, *(n for n, _ in fields)])})"], fields[labels.index(label)][0])]
-        getter, args = self.copies[key], [self.type(a) for a in record.args]
-        short = self.type(record)
-        if short in self.short_types.values():
-            key = (short, label)
-            if key not in self.copies:
-                const = self.copies[key] = self.new(self.global_name(f"{label}_of_{short}"), [], [("r", short)], args[labels.index(label)], Scope())
-                const.rules = [([("r", short)], ["r"], self.call(getter, args + ["r"]))]
-            return self.call(self.copies[key], [text])
-        return self.call(getter, args + [text])
+            const.rules = [(fields, [self.built(S.record_constructor(labels), record if own else ty, [n for n, _ in fields])], fields[labels.index(label)][0])]
+            self.tyscope = old
+        return self.call(self.copies[key], [self.type(a) for a in ([] if own else record.args)] + [text])
 
     # ---- equality ----
     def equality(self, ty, line):
@@ -789,6 +801,7 @@ class Translator:
             return lambda a, b: f"({simple} {a} {b})"
         if ty.name == "unit":
             return lambda a, b: "true"
+        ty = self.own(ty) or ty
         types = [self.type(a) for a in ty.args]
         inner = [f"(this. that. {self.equality(a, line)('this', 'that')})" for a in ty.args]
         if ty.name == "*":
@@ -1184,7 +1197,6 @@ class Translator:
                 for data in d.data:
                     self.data_names[data.name] = self.global_name(data.name)
                     self.data.append(data)
-                self.blocks.append(d.data)
             elif d.k == "structure":
                 self.types_of(d.decls or [])
             elif d.k == "local":
@@ -1220,12 +1232,6 @@ class Translator:
         for c in self.constants:
             c.extra = [(a, "type") for a in sorted(c.free - set(c.near))] + [(n, t) for n, t in c.near.items() if n in c.free]
 
-    def written_out(self, text):
-        """the text without short names of types: the programs that compile theory files refuse them on the left side of a rule"""
-        for whole, name in reversed(self.short_types.items()):    # a type comes after those that it mentions
-            text = re.sub(rf"(?<![\w']){name}(?![\w'])", lambda _: whole, text)
-        return text
-
     def linked(self, text):
         def one(m):
             c = self.constants[int(m[2])]
@@ -1236,27 +1242,7 @@ class Translator:
 
     def components(self):
         """The constants in an order where each comes after those that it calls; those that call each other together."""
-        index, low, stack, found, sys_limit = {}, {}, [], [], sys.getrecursionlimit()
-        sys.setrecursionlimit(max(sys_limit, 100000))
-
-        def visit(n):
-            index[n] = low[n] = len(index)
-            stack.append(n)
-            for m in sorted(self.constants[n].calls):
-                if m not in index:
-                    visit(m)
-                    low[n] = min(low[n], low[m])
-                elif m in stack:
-                    low[n] = min(low[n], index[m])
-            if low[n] == index[n]:
-                group = []
-                while not group or group[-1] != n:
-                    group.append(stack.pop())
-                found.append([self.constants[m] for m in sorted(group)])
-        for c in self.constants:
-            if c.id not in index:
-                visit(c.id)
-        return found
+        return [[self.constants[n] for n in group] for group in in_order({c.id: c.calls for c in self.constants})]
 
     def run(self, header=""):
         self.types_of(self.program)
@@ -1285,23 +1271,19 @@ class Translator:
             needed.add(const.id)
             self.close()
         body = [self.group_block(g) for g in self.components() if g[0].id in needed]
-        self.shorten = False    # the short names come after all types
-        blocks = [self.data_block([(self.data_names[d.name], d.params, d.constructors) for d in block], block[0].comment) for block in self.blocks]
-        blocks.append(self.data_block([("Exn", [], self.exceptions)], "the exceptions of the program"))
-        blocks = [f"Type {name} {' '.join(f'(A{i + 1} : type)' for i in range(len(ls)))}\n  Formation\n    ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) : type ;\n"
-                  f"  Introduction\n    {' '.join(f'({self.fresh(n, Scope())} : A{i + 1})' for i, n in enumerate(ls))}\n"
-                  f"      |- ({c} {' '.join(f'A{i + 1}' for i in range(len(ls)))} {' '.join(self.fresh(n, Scope()) for n in ls)}) : ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) ;{NO_RULES}"
-                  for name, c, ls in self.records.values()] + blocks
-        blocks += [f"abbrevType {name} := {whole} ;\n" for whole, name in self.short_types.items()]
-        used, kept = words("\n".join(re.sub("#.*", "", b) for b in body)), []
-        for block in reversed(blocks):    # a type is written if something after it needs it
-            code = re.sub("#.*", "", block)
-            if set(re.findall(r"^(?:Type|abbrevType) ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)[0]) & used or \
-                    any({a or b} & used for a, b in re.findall(r"^(?:Type|abbrevType) ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)):
-                kept.insert(0, block)
-                used |= words(code)
+        exn = S.Data("exn", [], "the exceptions of the program")
+        exn.constructors = self.exceptions
+        types = {self.data_names[d.name]: d for d in self.data} | {"Exn": exn} | {name: S.record_constructor(labels).data for name, _, labels in self.records.values()}
+        calls = {name: words(re.sub("#.*", "", self.data_block([(name, d)]))) & set(types) for name, d in types.items()}
+        todo, needed = list(words("\n".join(re.sub("#.*", "", b) for b in body)) & set(types)), set()
+        while todo:
+            n = todo.pop()
+            if n not in needed:
+                needed.add(n)
+                todo += calls[n]
+        blocks = [self.data_block([(n, types[n]) for n in group]) for group in in_order(calls) if group[0] in needed]
         uses = "".join(f'use "{u}";\n' for u in dict.fromkeys(self.uses))
-        return "\n".join([header + uses] + kept + body)
+        return "\n".join([header + uses] + blocks + body)
 
     def starting(self, main):
         """The constant that ./obelisk compile starts: a function from String to String, with the references as they are after loading"""
@@ -1326,8 +1308,9 @@ class Translator:
             self._used = set(self.inference.raised)
         return self._used
 
-    def data_block(self, types, comment):
-        """types: (name, parameters, constructors); several if they use each other"""
+    def data_block(self, types):
+        """types: (name, data); several if they use each other"""
+        types, comment = [(name, d.params, d.constructors) for name, d in types], types[0][1].comment
         letters = [chr(65 + i) for i in range(len(types[0][1]))]
         wholes = [f"({' '.join([name, *letters])})" if letters else name for name, _, _ in types]
         lines = [f"Type {types[0][0]}{''.join(f' ({a} : type)' for a in letters)}", "  Formation", *(f"    {w} : type ;" for w in wholes), "  Introduction"]
@@ -1366,7 +1349,7 @@ class Translator:
             lines.append(f"{'Const' if i == 0 else '  and'} {c.name}{premises(shared(c) + c.params)}{' |-' if shared(c) + c.params else ''} {head(c, [n for n, _ in c.params])} : {c.result} ;")
             for bound, left, right in c.rules:
                 before = premises(shared(c) + bound).strip()
-                equation = f"{head(c, map(self.written_out, left))} =COMP= {self.linked(right)} : {c.result} ;"
+                equation = f"{head(c, left)} =COMP= {self.linked(right)} : {c.result} ;"
                 rules.append(f"    {before}{' |- ' if before else ''}{equation}" if not before or len(before) + len(equation) < 130 else f"    {before}\n      |- {equation}")
         return comment + "\n".join(lines) + "\n  Computation\n" + "\n".join(rules) + "\nEnd ;\n"
 
@@ -1386,6 +1369,31 @@ BASIS_EXCEPTIONS = ("Match", "Bind", "Empty", "Option", "Subscript")
 
 def comment_lines(text):
     return "".join(f"# {line}\n" for line in text.splitlines()) if text else ""
+
+
+def in_order(calls):
+    """calls: name -> the names that it uses. The names in groups, each after those that it uses; names that use each other are one group."""
+    index, low, stack, found, limit = {}, {}, [], [], sys.getrecursionlimit()
+    sys.setrecursionlimit(max(limit, 100000))
+
+    def visit(n):
+        index[n] = low[n] = len(index)
+        stack.append(n)
+        for m in sorted(calls[n]):
+            if m not in index:
+                visit(m)
+                low[n] = min(low[n], low[m])
+            elif m in stack:
+                low[n] = min(low[n], index[m])
+        if low[n] == index[n]:
+            group = []
+            while not group or group[-1] != n:
+                group.append(stack.pop())
+            found.append(sorted(group))
+    for n in calls:
+        if n not in index:
+            visit(n)
+    return found
 
 
 def declared(text):

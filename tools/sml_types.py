@@ -92,6 +92,12 @@ def variables(t, found):
     return found
 
 
+def alike(t, u):
+    """the same type; types of functions do not count, because their effects may differ"""
+    t, u = prune(t), prune(u)
+    return t is u or isinstance(t, Con) and isinstance(u, Con) and t.name == u.name and len(t.args) == len(u.args) and all(map(alike, t.args, u.args))
+
+
 def shown(t):
     t = prune(t)
     if isinstance(t, TV):
@@ -226,6 +232,7 @@ def exhaustive(rows, width):
 class Inference:
     def __init__(self, basis, primitives):
         """basis: SML text of functions of the Basis; primitives: name -> (type, what the translation writes)"""
+        self.local_uses = {}    # a function inside another one, for any type -> the places that use it
         self.record_names = {}    # the labels of a record type -> the name of its `type` declaration
         self.level, self.eff, self.current, self.copies, self.unresolved = 0, Effect(), None, [], []
         self.exn = Data("exn", [])
@@ -361,6 +368,8 @@ class Inference:
             var = self.copy_of(var)
             node.var = var
         node.inst = [TV(self.level) for _ in var.vars]
+        if var.kind == "fun" and var.owner and var.vars:
+            self.local_uses.setdefault(var, []).append(node)
         effects = None
         if var.kind == "fun":
             effects = [Effect() for _ in range(var.arity)]
@@ -626,6 +635,17 @@ class Inference:
         for f in functions:
             f.var.vars = self.generalised(f.var.ty)
 
+    def for_one_type(self):
+        """A local function that could take any type, but is used for one type only, becomes a function for this type.
+        [WHY] Standard ML gives a function one type inside its own group `fun ... and ...`, so the compiled program could not call it there for a type."""
+        for var, nodes in self.local_uses.items():
+            for i in reversed(range(len(var.vars))):
+                found = [prune(n.inst[i]) for n in nodes]
+                if isinstance(found[0], Con) and all(alike(t, found[0]) for t in found):
+                    var.vars.pop(i).ref = found[0]
+                    for n in nodes:
+                        n.inst.pop(i)
+
     records, ordered = [], []
 
     def declarations(self, decls, env, shown_env):
@@ -775,6 +795,7 @@ class Inference:
         for t in self.ordered:
             if isinstance(prune(t), TV):
                 prune(t).ref = INT
+        self.for_one_type()
         for t, line in self.unresolved:
             if isinstance(prune(t), TV):
                 raise Refused(f"line {line}: the type of the record is not known; write it")

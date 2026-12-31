@@ -169,6 +169,12 @@ struct
      and the string of given codes
      (obt_extract.ML recognizes them) compute here on unbounded integers, bytes and SML strings; their rules would take a step
      for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
+  fun pack (l : Th, seen) =
+    case force l of
+        C ("nil", [_]) => SOME (S (String.implode (List.rev seen)))
+      | C ("cons", [_, n, rest]) => (case number n of SOME k => pack (rest, if k < 256 then Char.chr (IntInf.toInt k) :: seen else seen) | NONE => NONE)
+      | _ => NONE
+
   fun native (kind : string) (args : Th list) : V option =
     let
       fun truth b = C (if b then "true" else "false", [])
@@ -182,6 +188,8 @@ struct
     in
       case (kind, args) of
           ("eqString", [a, b]) => Option.map truth (eqString (a, b))
+        | ("join", [a, b]) => let val v = force a val w = force b in case (v, w) of (S s, S t) => SOME (S (s ^ t)) | _ => NONE end
+        | ("pack", [l]) => pack (l, [])
         | ("ltString", [a, b]) => Option.map truth (ltString (a, b))
         | ("ord8", [a]) => Option.map (N o IntInf.fromInt) (byteCode a)
         | ("chr8", [a]) =>

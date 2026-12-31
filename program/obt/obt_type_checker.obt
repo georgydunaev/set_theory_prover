@@ -4502,13 +4502,16 @@ abbrevTerm patterns : (List (Prod String (List Rule))) :=
   (cons (Prod String (List Rule)) (pattern "codesBytes" "(f (nil Nat)) =COMP= (nil UChar8) : A ; (n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= (cons UChar8 ('chr8 n) (f l)) : A ;")
   (cons (Prod String (List Rule)) (pattern "fromCodes" "(l : (List Nat)) |- (f l) =COMP= (implode ('codesBytes l)) : A ;")
   (cons (Prod String (List Rule)) (pattern "charString" "(n : Nat) |- (f n) =COMP= (implode (cons UChar8 ('chr8 n) (nil UChar8))) : A ;")
-  (nil (Prod String (List Rule)))))))))))))))))))))))) ;
+  (cons (Prod String (List Rule)) (pattern "append" "(A : type) (m : (List A)) |- (f A (nil A) m) =COMP= m : (List A) ; (A : type) (h : A) (t : (List A)) (m : (List A)) |- (f A (cons A h t) m) =COMP= (cons A h (f A t m)) : (List A) ;")
+  (cons (Prod String (List Rule)) (pattern "join" "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= (implode ('append UChar8 l m)) : A ;")
+  (cons (Prod String (List Rule)) (pattern "pack" "(f (nil Nat)) =COMP= (implode (nil UChar8)) : A ; (n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= ('ite String ('lt n 256) ('join ('charString n) (f l)) (f l)) : A ;")
+  (nil (Prod String (List Rule))))))))))))))))))))))))))) ;
 
 # the symbols that ObtRuntime.native takes for introduction forms: nothing is recognized if the file gives one of them rules
 abbrevTerm nativeForms : (List String) := (cons String "0" (cons String "succ" (cons String "true" (cons String "false" (cons String "b0" (cons String "b1" (cons String "uchar8" (cons String "nil" (cons String "cons" (cons String "implode" (nil String))))))))))) ;
 
 # the patterns that ObtRuntime.native computes; the others are only part of them
-abbrevTerm nativeKinds : (List String) := (cons String "eq" (cons String "lt" (cons String "minus" (cons String "plus" (cons String "times" (cons String "ord8" (cons String "chr8" (cons String "eqString" (cons String "ltString" (cons String "fromCodes" (cons String "charString" (nil String)))))))))))) ;
+abbrevTerm nativeKinds : (List String) := (cons String "eq" (cons String "lt" (cons String "minus" (cons String "plus" (cons String "times" (cons String "ord8" (cons String "chr8" (cons String "eqString" (cons String "ltString" (cons String "fromCodes" (cons String "charString" (cons String "join" (cons String "pack" (nil String)))))))))))))) ;
 
 # computation rules, in the order of the file; or parameters and body
 Type Def
