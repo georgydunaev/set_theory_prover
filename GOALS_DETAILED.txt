@@ -321,8 +321,7 @@ Generators read the libraries and never define mathematics. There is one impleme
 thing, one gate, and everything runs within the 4 GiB memory limit.
 
 Where we are. tools/program_inventory.py writes docs/generated/PROGRAM_FILES.md, the role and the
-loader of every program file. The foundations library
-loads mktd1/library/incompleteness.ML through CheckSelection.useIfNeeded.
+loader of every program file.
 The symbol tables of the generators are already shared.
 
 How to tell it is achieved.
