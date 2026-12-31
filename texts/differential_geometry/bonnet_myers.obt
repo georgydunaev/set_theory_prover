@@ -87,45 +87,23 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema index_exists (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
+Schema index_has_integral (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
     (oW : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
     (lc : LeviCivitaIn K E W g G) (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG)
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
-    (uk : UniqueChoice Scalar Scalar) (T : Sets Scalar) (ins : TimesInside K T 0 1) (c c1 : Path K E)
-    (sm : SmoothIn K E W T c c1) (hc : HasVelocityOn K E T c c1)
-    (geo : FollowsMaps K E T (alongCurve K E G c c1) c1) (r : Scalar) (r0 : 0 < r)
-    (sp : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> (fn (t : Scalar) => ((g (c t)) (c1 t)) (c1 t)) t = r * r))
-    (no : NoShorter K E W g (c 0) (c 1) r) (xi P : Path K E) (sx : IsSmooth K (fieldNormed K) E T xi)
-    (rx : HasRate K E T (alongCurve K E G c c1) xi P) (x0 : xi 0 =_E 0_E) (x1 : xi 1 =_E 0_E)
-    (sP : IsSmooth K (fieldNormed K) E T P)
+    (T : Sets Scalar) (ins : TimesInside K T 0 1) (c c1 : Path K E) (sm : SmoothIn K E W T c c1) (xi P : Path K E)
+    (sx : IsSmooth K (fieldNormed K) E T xi) (sP : IsSmooth K (fieldNormed K) E T P)
     :
-      (Exists (I : Scalar) * Both (0 <= I)
+      (Exists (I : Scalar) *
          (IsIntegral K
             (fn (t : Scalar) =>
                ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I))
       :=
   (exists_elim
-    (I. i.
-       ((fn
-           (j : IsIntegral K
-              (fn (t : Scalar) =>
-                 ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1
-              I) =>
-           exists_intro
-             (I.
-                Both (0 <= I)
-                  (IsIntegral K
-                     (fn (t : Scalar) =>
-                        ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t)))
-                          (xi t)) 0 1 I)) I
-             (both (0 <= I)
-                (IsIntegral K
-                   (fn (t : Scalar) =>
-                      ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t))
-                   0 1 I)
-                (index_not_negative em K complete E hE W oW g G lc GG hG dG uc uk T (snd (fst sm)) ins c c1
-                   (fst (fst (snd sm))) hc (snd (snd sm)) geo r r0 sp no xi P sx rx x0 x1 I j) j))
+    (I. i. (exists_intro (I. (IsIntegral K
+            (fn (t : Scalar) =>
+               ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I)) I
         (integral_same K
           (fn (t : Scalar) =>
             ((g (c t)) (P t)) (P t) + ((g (c t)) (((tidalMaps K E G GG c c1) t) (xi t))) (xi t))
@@ -157,6 +135,35 @@ Schema index_exists (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteL
             xi
             sx)
           sx)))) ;
+
+Schema index_exists (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLike K E) (W : Sets (Vec E))
+    (oW : IsNormOpen K E W) (g : (Pi (x v w : Vec E) -> Scalar)) (G : ConnectionMap K E)
+    (lc : LeviCivitaIn K E W g G) (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
+    (dG : IsSymbolDerivative K E W G GG)
+    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (uk : UniqueChoice Scalar Scalar) (T : Sets Scalar) (ins : TimesInside K T 0 1) (c c1 : Path K E)
+    (sm : SmoothIn K E W T c c1) (hc : HasVelocityOn K E T c c1)
+    (geo : FollowsMaps K E T (alongCurve K E G c c1) c1) (r : Scalar) (r0 : 0 < r)
+    (sp : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> (fn (t : Scalar) => ((g (c t)) (c1 t)) (c1 t)) t = r * r))
+    (no : NoShorter K E W g (c 0) (c 1) r) (xi P : Path K E) (sx : IsSmooth K (fieldNormed K) E T xi)
+    (rx : HasRate K E T (alongCurve K E G c c1) xi P) (x0 : xi 0 =_E 0_E) (x1 : xi 1 =_E 0_E)
+    (sP : IsSmooth K (fieldNormed K) E T P)
+    :
+      (Exists (I : Scalar) * Both (0 <= I)
+         (IsIntegral K
+            (fn (t : Scalar) =>
+               ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I))
+      :=
+  (exists_elim
+    (I. j. (exists_intro (I. Both (0 <= I) (IsIntegral K
+            (fn (t : Scalar) =>
+               ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I)) I
+        (both (0 <= I) (IsIntegral K
+            (fn (t : Scalar) =>
+               ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I)
+          (index_not_negative em K complete E hE W oW g G lc GG hG dG uc uk T (snd (fst sm)) ins c c1
+            (fst (fst (snd sm))) hc (snd (snd sm)) geo r r0 sp no xi P sx rx x0 x1 I j) j)))
+    (index_has_integral em K complete E hE W oW g G lc GG hG dG uc T ins c c1 sm xi P sx sP)) ;
 
 End ;
 
@@ -732,7 +739,7 @@ Schema sum_at_time (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLi
     (hc : HasVelocityOn K E (interval K a b) c c1)
     (geo : FollowsMaps K E (interval K a b) (alongCurve K E G c c1) c1) (r : Scalar) (r0 : 0 < r)
     (sp : (Forall (t : Scalar) (i : 0 <= t) (j : t <= 1) -> (fn (t : Scalar) => ((g (c t)) (c1 t)) (c1 t)) t = r * r))
-    (no : NoShorter K E W g (c 0) (c 1) r) (f f1 : Path K (fieldNormed K)) (m : Nat)
+    (f f1 : Path K (fieldNormed K)) (m : Nat)
     (e : (Pi (i : Nat) -> Path K E)) (pb : IsParallelBasis K E G g c c1 a b m e) (t : Scalar) (l : 0 <= t)
     (l' : t <= 1)
     : sumOver Group m
@@ -807,7 +814,6 @@ Schema index_total (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteLi
       f1 t * f1 t * (frameSize K E m0 e0 w0 - 1) - f t * f t * ricciAt K E m0 e0 w0 G GG (c t) (c1 t) (c1 t))
     (fn (t : Scalar) (l : 0 <= t) (l' : t <= 1) =>
       (sum_at_time em K complete E hE W oW g G lc GG hG dG pos m0 e0 w0 fr a b a0 b1 c c1 sm hc geo r r0 sp
-        no
         f
         f1
         m
