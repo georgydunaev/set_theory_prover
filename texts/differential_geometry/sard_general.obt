@@ -9,6 +9,13 @@
 use "critical_image.obt";
 use "sard_for_functions.obt";
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+# Countable choice for the functions on each normed space over K.
+# Example: with the axiom of choice it holds for each K.
+abbrevFm EachCountableChoice := (Forall (E : NormedSpace K) -> CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) ;
+End ;
+
 Section (K : OrderedField) (E F : NormedSpace K) ;
 open normed_signs K ;
 Schema point_with_value (Q G : Sets (Vec E)) (h : Fun K E F) (b : Vec E) (r : Vec F) (q : Q b) (g : G b) (e : h b =_F r) : (Exists (b : Vec E) * Both (Both (Q b) (G b)) (h b =_F r)) :=
@@ -180,4 +187,81 @@ Schema level_null_near (m : Nat) (lower : (Forall (Q : Sets (Vec (normedPower K 
       (both (Both (IsNormOpen K (normedPower K (succ m)) U) (U x)) (IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K (succ m))) * Both (Both (U y) (OnRegularLevel K (normedPower K (succ m)) F W f t y)) (fst (f y) =_F r)))) (fst h) (level_patch_null em K (normedPower K m) (normedPower K (succ m)) F W oW f sf t (finite_like_power K (succ m)) U Q s pat J lower)))) q)) (snd h)))
     (patch_near_zero_power em K complete uc m W oW x (fst (fst g)) (fn (y : Vec (normedPower K (succ m))) => snd (f y) + (-t)) P (level_function_smooth em K (normedPower K (succ m)) F W oW f sf t x g) (fst d) (level_rate_not_zero em K (normedPower K (succ m)) F W oW f sf t x g P (fst d)))))
     ((level_function_smooth em K (normedPower K (succ m)) F W oW f sf t x g) (succ zero))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (a : (el (vecs E))) (r : (rel (ring K))) ;
+open normed_signs K ;
+Schema distance_covers (x s : Scalar) : x - s + s <= x := (fle_of_eq K (x - s + s) x (calc x - s + s = x by algebra)) ;
+Schema outside_ball_has_room (x : Vec E) (l : r < |x -_E a|_E) (y : Vec E) (h : |y -_E x|_E < |x -_E a|_E - r) (k : |y -_E a|_E <= r) : False :=
+  (flt_not_le K (|x -_E y|_E + |y -_E a|_E) (|x -_E a|_E) (flt_le_trans K (|x -_E y|_E + |y -_E a|_E) (|x -_E a|_E - r + r) (|x -_E a|_E)
+      (flt_le_trans K (|x -_E y|_E + |y -_E a|_E) (|x -_E a|_E - r + |y -_E a|_E) (|x -_E a|_E - r + r) (flt_add K (|x -_E y|_E) (|x -_E a|_E - r) (|y -_E a|_E) (transport Scalar (z. z < |x -_E a|_E - r) (|y -_E x|_E) (|x -_E y|_E) (places_swapped K E y x) h)) (fle_add_both K (|x -_E a|_E - r) (|x -_E a|_E - r) (|y -_E a|_E) r (fle_refl K (|x -_E a|_E - r)) k)) (distance_covers em K E a r (|x -_E a|_E) r))
+    (norm_through K E x y a (|x -_E y|_E) (|y -_E a|_E) (|x -_E y|_E + |y -_E a|_E) (fle_refl K (|x -_E y|_E)) (fle_refl K (|y -_E a|_E)) (fle_refl K (|x -_E y|_E + |y -_E a|_E)))) ;
+Schema closed_ball_has_room : HasRoomOutside K E (closedBall K E a r) :=
+  (fn (x : Vec E) (n : Not (|x -_E a|_E <= r)) => (or_elim (|x -_E a|_E <= r) (r < |x -_E a|_E) (Exists (s : Scalar) * Both (0 < s) (Forall (y : Vec E) (l : |y -_E x|_E < s) -> Not (|y -_E a|_E <= r)))
+    (h. (false_elim (Exists (s : Scalar) * Both (0 < s) (Forall (y : Vec E) (l : |y -_E x|_E < s) -> Not (|y -_E a|_E <= r))) (n h)))
+    (h. (exists_intro (s. Both (0 < s) (Forall (y : Vec E) (l : |y -_E x|_E < s) -> Not (|y -_E a|_E <= r))) (|x -_E a|_E - r) (both (0 < |x -_E a|_E - r) (Forall (y : Vec E) (l : |y -_E x|_E < |x -_E a|_E - r) -> Not (|y -_E a|_E <= r))
+      (fsub_pos K r (|x -_E a|_E) h) (fn (y : Vec E) (l : |y -_E x|_E < |x -_E a|_E - r) => (fn (k : |y -_E a|_E <= r) => (outside_ball_has_room em K E a r x h y l k))))))
+    (fle_or_lt K (|x -_E a|_E) r))) ;
+Schema closed_ball_bounded (x : Vec E) (h : (closedBall K E a r) x) : |x|_E <= r + |a|_E :=
+  (fle_trans K (|x|_E) (|x -_E a|_E + |a|_E) (r + |a|_E) (norm_by_step K E x a) (fle_add_both K (|x -_E a|_E) r (|a|_E) (|a|_E) h (fle_refl K (|a|_E)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (uc : AllUniqueChoice K) (F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (basis : CountableBasis (orderSpace K)) ;
+open normed_signs K ;
+# If the critical values in F are null sets for all smooth maps to F, then on each level q = t the values p(y) at the critical points y of f = (p, q) that are not critical for q are a null set.
+# Example: f(x, y) = (x^2 + y, y) on R^2: the only such value is t.
+Schema no_regular_image (W : Sets (Vec (zeroNormed K))) (oW : IsNormOpen K (zeroNormed K) W) (f : Fun K (zeroNormed K) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (zeroNormed K) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) (r : Vec F) (h : (Exists (y : Vec (zeroNormed K)) * Both (OnRegularLevel K (zeroNormed K) F W f t y) (fst (f y) =_F r))) : False :=
+  (exists_elim (y. g. (no_regular_level em K F W oW f sf t y (fst g))) h) ;
+Schema regular_null_at_point : (Forall (W : Sets (Vec (zeroNormed K))) (oW : IsNormOpen K (zeroNormed K) W) (f : Fun K (zeroNormed K) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (zeroNormed K) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (zeroNormed K)) * Both (OnRegularLevel K (zeroNormed K) F W f t y) (fst (f y) =_F r)))) :=
+    (fn (W : Sets (Vec (zeroNormed K))) (oW : IsNormOpen K (zeroNormed K) W) (f : Fun K (zeroNormed K) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (zeroNormed K) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) =>
+      (null_subset K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => False) (null_empty K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J T) (fn (r : Vec F) => (Exists (y : Vec (zeroNormed K)) * Both (OnRegularLevel K (zeroNormed K) F W f t y) (fst (f y) =_F r))) (fn (r : Vec F) (h : (Exists (y : Vec (zeroNormed K)) * Both (OnRegularLevel K (zeroNormed K) F W f t y) (fst (f y) =_F r))) =>
+        (no_regular_image em K complete uc F J T cc basis W oW f sf t r h)))) ;
+Schema regular_null_on_power (lower : (Forall (k : Nat) -> (Forall (Q : Sets (Vec (normedPower K k))) (h : Fun K (normedPower K k) F) (o : IsNormOpen K (normedPower K k) Q) (s : IsSmooth K (normedPower K k) F Q h) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec (normedPower K k)) * Both (Both (Q b) (IsCriticalFor K (normedPower K k) F h b)) (h b =_F r)))))) (m : Nat) : (Forall (W : Sets (Vec (normedPower K (succ m)))) (oW : IsNormOpen K (normedPower K (succ m)) W) (f : Fun K (normedPower K (succ m)) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (normedPower K (succ m)) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K (succ m))) * Both (OnRegularLevel K (normedPower K (succ m)) F W f t y) (fst (f y) =_F r)))) :=
+  (fn (W : Sets (Vec (normedPower K (succ m)))) (oW : IsNormOpen K (normedPower K (succ m)) W) (f : Fun K (normedPower K (succ m)) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (normedPower K (succ m)) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) =>
+      (locally_null_into em K complete (normedPower K (succ m)) F J T cc (normed_power_basis K basis (succ m)) (fn (y : Vec (normedPower K (succ m))) => fst (f y)) (fn (y : Vec (normedPower K (succ m))) => OnRegularLevel K (normedPower K (succ m)) F W f t y)
+        (fn (x : Vec (normedPower K (succ m))) (g : OnRegularLevel K (normedPower K (succ m)) F W f t x) => (level_null_near em K complete uc F J m (lower m) W oW f sf t x g)))) ;
+Schema regular_image_null (lower : (Forall (k : Nat) -> (Forall (Q : Sets (Vec (normedPower K k))) (h : Fun K (normedPower K k) F) (o : IsNormOpen K (normedPower K k) Q) (s : IsSmooth K (normedPower K k) F Q h) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec (normedPower K k)) * Both (Both (Q b) (IsCriticalFor K (normedPower K k) F h b)) (h b =_F r)))))) (m : Nat) : (Forall (W : Sets (Vec (normedPower K m))) (oW : IsNormOpen K (normedPower K m) W) (f : Fun K (normedPower K m) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (normedPower K m) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K m)) * Both (OnRegularLevel K (normedPower K m) F W f t y) (fst (f y) =_F r)))) :=
+  (nat_rec (m. (Forall (W : Sets (Vec (normedPower K m))) (oW : IsNormOpen K (normedPower K m) W) (f : Fun K (normedPower K m) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (normedPower K m) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K m)) * Both (OnRegularLevel K (normedPower K m) F W f t y) (fst (f y) =_F r))))) (regular_null_at_point em K complete uc F J T cc basis) (m. ih. (regular_null_on_power em K complete uc F J T cc basis lower m)) m) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) (f : Fun K E (normedProduct K F (fieldNormed K))) (a : (el (vecs E))) (r : (rel (ring K))) ;
+open normed_signs K ;
+# q is the value of f at a critical point x with |x - a| <= r.
+# Example: f(x, y) = (x^2, y) on R^2, a = 0, r = 1: the q = (0, y) with |y| <= 1.
+abbrevFm IsImageFromBall (q : (PairOf K F (fieldNormed K))) := (Exists (x : Vec E) * Both (Both ((closedBall K E a r) x) (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f x)) (Id (PairOf K F (fieldNormed K)) (f x) q)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E F : NormedSpace K) (W : Sets (el (vecs E))) (oW : IsNormOpen K E W) (f : Fun K E (normedProduct K F (fieldNormed K))) (sf : IsSmooth K E (normedProduct K F (fieldNormed K)) W f) (hE : FiniteLike K E) (cE : AlwaysClusters K E) (cF : AlwaysClusters K (normedProduct K F (fieldNormed K))) (D : (Pi (a : (el (vecs (normedProduct K F (fieldNormed K))))) -> Fun K (normedProduct K F (fieldNormed K)) (fieldNormed K))) (h : IsDotProduct K (normedProduct K F (fieldNormed K)) D)
+  (a : (el (vecs E))) (r : (rel (ring K))) (inside : Within (el (vecs E)) (closedBall K E a r) W) ;
+open normed_signs K ;
+Schema ball_images_closed : HasRoomOutside K (normedProduct K F (fieldNormed K)) (fn (q : (PairOf K F (fieldNormed K))) => IsImageFromBall K E F f a r q) :=
+  (exists_elim (P. d. (critical_images_closed em K E (normedProduct K F (fieldNormed K)) cE cF D h f P (closedBall K E a r) (fn (x : Vec E) (c : (closedBall K E a r) x) => (fst (((fst d) x) ((inside x) c))))
+    (fn (v x : Vec E) (c : (closedBall K E a r) x) => ((((smooth_field K E (normedProduct K F (fieldNormed K)) W oW f sf P (fst d) zero) v) x) ((inside x) c)))
+    (fn (x : Vec E) (c : (closedBall K E a r) x) => (((sf zero) x) ((inside x) c))) (closed_ball_has_room em K E a r) (r + |a|_E) (fn (x : Vec E) (c : (closedBall K E a r) x) => (closed_ball_bounded em K E a r x c)))) (sf (succ zero))) ;
+Schema slice_is_regular (t : Scalar) (n : Not (Exists (b : Vec E) * Both (Both (W b) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) b)) (snd (f b) = t))) (y : Vec F) (x : Vec E) (c : (closedBall K E a r) x) (k : (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f x)) (e : Id (PairOf K F (fieldNormed K)) (f x) (vpair K F (fieldNormed K) y t))
+  : Both (OnRegularLevel K E F W f t x) (fst (f x) =_F y) :=
+  (both (OnRegularLevel K E F W f t x) (fst (f x) =_F y) (both (Both (W x) (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f x)) (Both (snd (f x) = t) (Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) x))) (both (W x) (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f x) ((inside x) c) k)
+      (both (snd (f x) = t) (Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) x)) (eq_map (PairOf K F (fieldNormed K)) Scalar (z. snd z) (f x) (vpair K F (fieldNormed K) y t) e)
+        (fn (z : IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) x) => (n (exists_intro (b. Both (Both (W b) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) b)) (snd (f b) = t)) x (both (Both (W x) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) x)) (snd (f x) = t) (both (W x) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) x) ((inside x) c) z)
+          (eq_map (PairOf K F (fieldNormed K)) Scalar (z. snd z) (f x) (vpair K F (fieldNormed K) y t) e)))))))
+    (eq_map (PairOf K F (fieldNormed K)) (Vec F) (z. fst z) (f x) (vpair K F (fieldNormed K) y t) e)) ;
+Schema slice_in_regular (t : Scalar) (n : Not (Exists (b : Vec E) * Both (Both (W b) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) b)) (snd (f b) = t))) (y : Vec F) (m : (fn (q : (PairOf K F (fieldNormed K))) => IsImageFromBall K E F f a r q) (vpair K F (fieldNormed K) y t))
+  : (Exists (x : Vec E) * Both (OnRegularLevel K E F W f t x) (fst (f x) =_F y)) :=
+  (exists_elim (x. g. (exists_intro (x. Both (OnRegularLevel K E F W f t x) (fst (f x) =_F y)) x (slice_is_regular em K E F W oW f sf hE cE cF D h a r inside t n y x (fst (fst g)) (snd (fst g)) (snd g)))) m) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (uc : AllUniqueChoice K) (un : UniqueChoice Nat (rel (ring K))) (ccs : EachCountableChoice K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+  (E F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (W : Sets (el (vecs E))) (oW : IsNormOpen K E W) (f : Fun K E (normedProduct K F (fieldNormed K))) (sf : IsSmooth K E (normedProduct K F (fieldNormed K)) W f) (hE : FiniteLike K E) (cE : AlwaysClusters K E) (cF : AlwaysClusters K (normedProduct K F (fieldNormed K))) (D : (Pi (a : (el (vecs (normedProduct K F (fieldNormed K))))) -> Fun K (normedProduct K F (fieldNormed K)) (fieldNormed K))) (h : IsDotProduct K (normedProduct K F (fieldNormed K)) D)
+  (nN : IsNull K (rel (ring K)) (fn (g : NumFun K (rel (ring K))) => IsBump K (fieldNormed K) g) I (fn (t : (rel (ring K))) => (Exists (b : (el (vecs E))) * Both (Both (W b) (IsCriticalPoint K E (fn (y : (el (vecs E))) => snd (f y)) b)) (Id (rel (ring K)) (snd (f b)) t))))
+  (reg : (Forall (t : (rel (ring K))) -> IsNull K (el (vecs F)) (fn (g : NumFun K (el (vecs F))) => IsBump K F g) J (fn (r : (el (vecs F))) => (Exists (y : (el (vecs E))) * Both (OnRegularLevel K E F W f t y) (Id (el (vecs F)) (fst (f y)) r))))) ;
+open normed_signs K ;
+Schema ball_slice_null (a : Vec E) (r : Scalar) (inside : Within (Vec E) (closedBall K E a r) W) (t : Scalar) (n : Not (Exists (b : Vec E) * Both (Both (W b) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) b)) (snd (f b) = t))) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => IsImageFromBall K E F f a r (vpair K F (fieldNormed K) y t)) :=
+  (null_subset K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec E) * Both (OnRegularLevel K E F W f t y) (fst (f y) =_F r))) (reg t) (fn (y : Vec F) => IsImageFromBall K E F f a r (vpair K F (fieldNormed K) y t))
+      (fn (y : Vec F) (m : IsImageFromBall K E F f a r (vpair K F (fieldNormed K) y t)) => (slice_in_regular em K E F W oW f sf hE cE cF D h a r inside t n y m))) ;
+Schema ball_image_null (a : Vec E) (r : Scalar) (inside : Within (Vec E) (closedBall K E a r) W) : IsNull K (PairOf K F (fieldNormed K)) (fn (g : NumFun K (PairOf K F (fieldNormed K))) => IsBump K (normedProduct K F (fieldNormed K)) g) (fn (g : NumFun K (PairOf K F (fieldNormed K))) => iterated K (Vec F) Scalar J I g) (fn (q : (PairOf K F (fieldNormed K))) => IsImageFromBall K E F f a r q) :=
+  (null_by_slices em K complete uc F I v J T (ccs (normedProduct K (fieldNormed K) F)) un (ccs (normedProduct K F (fieldNormed K))) (fn (q : (PairOf K F (fieldNormed K))) => IsImageFromBall K E F f a r q) (ball_images_closed em K E F W oW f sf hE cE cF D h a r inside)
+    (fn (t : Scalar) => (Exists (b : Vec E) * Both (Both (W b) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) b)) (snd (f b) = t))) nN
+    (fn (t : Scalar) (n : Not (Exists (b : Vec E) * Both (Both (W b) (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) b)) (snd (f b) = t))) => (ball_slice_null em K complete uc un ccs I v E F J T W oW f sf hE cE cF D h nN reg a r inside t n))) ;
 End ;
