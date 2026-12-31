@@ -11,7 +11,7 @@
 # - clipped_on_window: Q(r) x = P(r) x for each r, if x is in the range of the window;
 # - one_value_on_window: for x in the range of the window there is at most one z there that is near f(a) x on each short step that contains a;
 # - pieces_agree: so two operators that are f(A) up to the interval of c agree on the window;
-# - piece_exists: for each continuous f and each c there is a bounded operator that is f(A) up to the interval of c.
+# - function_piece_exists: for each continuous f and each c there is a bounded operator that is f(A) up to the interval of c.
 #
 # [WHY] No spectral family of an unbounded operator lives within a number, so function_exists cannot be used for it. But on a vector of the window the
 # family P and the family Q give the same vectors, so every theorem on f(A) for bounded A can be used there.
@@ -185,7 +185,7 @@ Section (Q : Fam) (q : IsClipped E P c Q) (x : Vec) (w : D x = x) ;
 Schema clipped_error (z : Vec) (wz : D z = z) (e : Real) (r s b : Real) (h : sqnorm (stepError E P r s b x z) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)) : sqnorm (stepError E Q r s b x z) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x) :=
   (transport Vec (v. dsq E v (complex b \Scaling (stepOf E Q r s) x) <=_R e *_R e *_R sqnorm ((stepOf E Q r s) x)) ((stepOf E P r s) z) ((stepOf E Q r s) z) (eq_sym Vec ((stepOf E Q r s) z) ((stepOf E P r s) z) (clipped_step E P p c c0 Q q r s z wz))
     (transport Vec (v. dsq E ((stepOf E P r s) z) (complex b \Scaling v) <=_R e *_R e *_R sqnorm v) ((stepOf E P r s) x) ((stepOf E Q r s) x) (eq_sym Vec ((stepOf E Q r s) x) ((stepOf E P r s) x) (clipped_step E P p c c0 Q q r s x w)) h)) ;
-Schema values_near (sup : SupremumLaw Reals) (z z' : Vec) (wz : D z = z) (wz' : D z' = z') (h : HasValueWithin em E P p c c0 f x z) (h' : HasValueWithin em E P p c c0 f x z') (e : Real) (e0 : pos E e) : dsq E z z' <=_R e *_R e *_R sqnorm x :=
+Schema window_values_near (sup : SupremumLaw Reals) (z z' : Vec) (wz : D z = z) (wz' : D z' = z') (h : HasValueWithin em E P p c c0 f x z) (h' : HasValueWithin em E P p c c0 f x z') (e : Real) (e0 : pos E e) : dsq E z z' <=_R e *_R e *_R sqnorm x :=
   proof
     let e' := (fhalf Reals *_R e)
     have qf : IsProjectionFamily E Q by clipped_projections E P p c c0 Q q
@@ -212,7 +212,7 @@ End ;
 Schema one_value_on_window (sup : SupremumLaw Reals) (uc : UniqueChoice (Sigma (r : Real) * Vec) Vec) (x z z' : Vec) (w : D x = x) (wz : D z = z) (wz' : D z' = z') (h : HasValueWithin em E P p c c0 f x z) (h' : HasValueWithin em E P p c c0 f x z') : z = z' :=
   proof
     obtain (Q : Fam) where q by clipped_exists em E P p c c0 uc
-    show z = z' by dsq_definite E z z' (zero_of_small_squares Reals (dsq E z z') (sqnorm x) (square_nonneg E (vsub E z z')) (square_nonneg E x) (fn (e : Real) (e0 : pos E e) => values_near em E P p c c0 f Q q x w sup z z' wz wz' h h' e e0))
+    show z = z' by dsq_definite E z z' (zero_of_small_squares Reals (dsq E z z') (sqnorm x) (square_nonneg E (vsub E z z')) (square_nonneg E x) (fn (e : Real) (e0 : pos E e) => window_values_near em E P p c c0 f Q q x w sup z z' wz wz' h h' e e0))
   qed ;
 # an operator that is f(A) up to the interval of c keeps the window
 Schema piece_keeps_window (S : Op) (h : IsFunctionOf E P f c S) (x : Vec) : D (S x) = S (D x) := (eq_sym Vec (S (D x)) (D (S x)) ((step_commutes E S (fst (fst h)) P (snd (fst h)) l0 c) x)) ;
@@ -242,7 +242,7 @@ let Op := (Operator E) ;
 let Fam := (Pi (r : Real) -> Operator E) ;
 
 # f(A) up to the interval of b: f of the family that is clipped two further out, after the window of that family
-Schema piece_exists (b : Real) (b0 : 0_R <=_R b) : (Exists (T : Op) * IsFunctionOf E P f b T) :=
+Schema function_piece_exists (b : Real) (b0 : 0_R <=_R b) : (Exists (T : Op) * IsFunctionOf E P f b T) :=
   proof
     let c := (b +_R 1_R +_R 1_R)
     have bc : b <=_R c by fle_trans Reals b (b +_R 1_R) c (one_more Reals b) (one_more Reals (b +_R 1_R))
