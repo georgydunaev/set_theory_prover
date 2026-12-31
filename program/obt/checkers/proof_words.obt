@@ -19,6 +19,13 @@ Type Answer (A : type)
     # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
+# what k makes of the element, if there is one
+Const andThen (A : type) (B : type) (s : (Answer A)) (k (x : A) : (Answer B)) |- (andThen A B s (x. (k x))) : (Answer B) ;
+  Computation
+    (A : type) (B : type) (x : A) (k (x : A) : (Answer B)) |- (andThen A B (done A x) (x. (k x))) =COMP= (k x) : (Answer B) ;
+    (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
+End ;
+
 # ==== tables ====
 
 # elements of A with their names

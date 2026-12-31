@@ -308,12 +308,6 @@ abbrevTerm noCondition : (Answer (List Cond)) := (done (List Cond) (nil Cond)) ;
 abbrevTerm itself (c : Cond) : (Answer (List Cond)) := (done (List Cond) (list1 Cond c)) ;
 abbrevTerm leave (c : Cond) : (Answer (List Cond)) := (ite (Answer (List Cond)) (groundCond c) refused (itself c)) ;
 
-Const andThen (A : type) (B : type) (o : (Answer A)) (k (x : A) : (Answer B)) |- (andThen A B o (x. (k x))) : (Answer B) ;
-  Computation
-    (A : type) (B : type) (x : A) (k (x : A) : (Answer B)) |- (andThen A B (done A x) (x. (k x))) =COMP= (k x) : (Answer B) ;
-    (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
-End ;
-
 Const isDoneEmpty (o : (Answer (List Cond))) |- (isDoneEmpty o) : Bool ;
   Computation
     (isDoneEmpty (done (List Cond) (nil Cond))) =COMP= true : Bool ;

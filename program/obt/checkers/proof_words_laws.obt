@@ -63,6 +63,24 @@ Type IfDone (A : type) (P(a : A) : type)
     # No rule of its own: (IfDone A P a) stands for what the Computation rules give, and what is unique there is unique here.
 End ;
 
+Section ;
+
+# what holds for every value x of s, given that s is the value x, holds for andThen
+Schema and_then (A B : type) (P(b : B) : type) (s : (Answer A)) (k(x : A) : (Answer B)) (h(x : A) (e : (Id (Answer A) s (done A x))) : (IfDone B (b. (P b)) (k x)))
+    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
+  := ((answer_rec (s. (Pi (h : (Pi (x : A) (e : (Id (Answer A) s (done A x))) -> (IfDone B (b. (P b)) (k x)))) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
+        (y. (fn (h : (Pi (x : A) (e : (Id (Answer A) (done A y) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => (h y (refl (done A y)))))
+        (m. (fn (h : (Pi (x : A) (e : (Id (Answer A) (wrong A m) (done A x))) -> (IfDone B (b. (P b)) (k x)))) => star)) s)
+      (fn (x : A) (e : (Id (Answer A) s (done A x))) => (h x e))) ;
+
+# the same, where P is known of the value of s
+Schema then_ok (A B : type) (Q(a : A) : type) (P(b : B) : type) (s : (Answer A)) (q : (IfDone A (a. (Q a)) s)) (k(x : A) : (Answer B)) (h(x : A) (d : (Q x)) : (IfDone B (b. (P b)) (k x)))
+    : (IfDone B (b. (P b)) (andThen A B s (x. (k x))))
+  := ((answer_rec (s. (Pi (q : (IfDone A (a. (Q a)) s)) -> (IfDone B (b. (P b)) (andThen A B s (x. (k x))))))
+        (y. (fn (q : (Q y)) => (h y q))) (m. (fn (q : Unit) => star)) s) q) ;
+
+End ;
+
 # P holds for all that is kept in a store
 Type AllKept (A : type) (P(a : A) : type)
   Formation

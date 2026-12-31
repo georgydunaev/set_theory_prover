@@ -6,9 +6,6 @@ use "../std/bool_laws.obt";
 
 Section ;
 
-Schema map_eq2 (A B C : type) (g(a : A) (b : B) : C) (a c : A) (b d : B) (e : (Id A a c)) (k : (Id B b d)) : (Id C (g a b) (g c d))
-  := (trans C (g a b) (g c b) (g c d) (map_eq A C (z. (g z b)) a c e) (map_eq B C (z. (g c z)) b d k)) ;
-
 # ==== case distinctions, without the hypotheses of an induction ====
 
 Schema form_cases (P(p : Form) : type) (c1 : (P bot)) (c2(s : Term) (t : Term) : (P (isin s t))) (c3(s : Term) (t : Term) : (P (equals s t)))

@@ -622,12 +622,6 @@ Const typeOf (e : Entry) |- (typeOf e) : Tm ;
 End ;
 
 # k of what is there, or the reason why nothing is there
-Const andThen (A : type) (B : type) (s : (Answer A)) (k (x : A) : (Answer B)) |- (andThen A B s (x. (k x))) : (Answer B) ;
-  Computation
-    (A : type) (B : type) (x : A) (k (x : A) : (Answer B)) |- (andThen A B (done A x) (x. (k x))) =COMP= (k x) : (Answer B) ;
-    (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
-End ;
-
 abbrevTerm entryOf (g : (Store Entry)) (c : String) : (Answer Entry) := (recallFrom Entry (codes c) g) ;
 abbrevTerm noUnfolding : (Answer Tm) := (wrong Tm "nothing to unfold") ;
 
