@@ -33,6 +33,7 @@ common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
 common/later_numbers | The order of the natural numbers
+common/next_index | The indices with a property, listed in their order
 common/natural_successor | The successor of a natural number
 common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
@@ -344,6 +345,10 @@ functional_analysis/growing_products | Lie's product formula for bounded operato
 functional_analysis/supremum_space | Spaces with the largest value as norm, the maximum principle and the Laplace operator
 functional_analysis/endpoint_space | The boundary value problem on [0, 1]
 functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
+functional_analysis/function_space | Sets of bounded functions as normed spaces
+functional_analysis/vanishing_functions | Continuous functions that are small far from 0
+functional_analysis/function_space_complete | Complete spaces of functions
+functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/orthonormal_sequences | Orthonormal sequences and adjoint pairs
@@ -364,6 +369,7 @@ functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficien
 functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
+functional_analysis/commuting_borel_projections | Commuting spectral projections of all Borel sets
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
 functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
 functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
@@ -478,6 +484,8 @@ functional_analysis/smooth_test_functions | Test functions near each bump
 functional_analysis/distribution_determines | A function or a measure is determined by its distribution
 functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
+functional_analysis/complex_resolvents | The resolvent of A + iv
+functional_analysis/right_half_plane | The resolvent on the right half plane
 functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/seminorm_extension | A seminorm on a subspace extends below a larger one
 functional_analysis/strict_limit | Strict inductive limits of locally convex spaces
@@ -596,6 +604,8 @@ functional_analysis/multiplication_form | Each self-adjoint operator is a multip
 functional_analysis/cyclic_eigenvectors | Separated eigenvectors and a cyclic vector
 functional_analysis/weighted_eigenvectors | Weighted sums of eigenvectors
 functional_analysis/parseval | The equation of Parseval
+functional_analysis/gram_schmidt | The method of Gram and Schmidt
+functional_analysis/whole_sequence | Complete orthonormal sequences from total ones
 functional_analysis/square_trace | The trace over an orthonormal basis
 functional_analysis/simple_spectrum | The spectral measure for eigenvalues without repetition
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
