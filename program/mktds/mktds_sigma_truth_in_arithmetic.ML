@@ -29,6 +29,12 @@ struct
     val hm = point_of vm
     val sz = assume (set vz)
     val pair_ = R.point_pair
+    (* a closed theorem with the names of its bound variables without primes. [WHY] in the proofs the names must differ from those of older theorems *)
+    fun unprimed th =
+      let
+        fun name (V x) = V (String.translate (fn #"'" => "" | c => String.str c) x)
+        fun go (Node (f, bs, es)) = Node (f, List.map name bs, List.map go es) | go (Var x) = Var (name x) | go e = e
+      in renamed_to (go (concl th)) th end
   in
     (* ---- the formula "c is true, with the values of the variables in the list t" ---- *)
     fun with_list c t = F.pa_pair (Pr.quotation c) t
@@ -154,7 +160,7 @@ struct
                                is_said k (hn, hc, h_list, h_covers) hr h_valued] (R.holds (sy "code_and" [p, q]) vr)
               in move (fn w => R.holds w vr) (sym (R.definition (code_iff a b))) th end
           in allInI c (level vn) (allInI t lists (impI (concl h_covers) (proved h_list (plain_ (code_iff a b)) at_r))) end
-      in Fr.given_consistency (allInI n omega (andI2 (one sigma_) (one pi_))) end
+      in unprimed (Fr.given_consistency (allInI n omega (andI2 (one sigma_) (one pi_)))) end
     val bot_has_each_level =
       let fun at_ e = move (mem code_bot) (sym e) L.bot_is_bounded
           fun step hn h = let val both = allInE L.levels_grow hn in andI2 (allInE (open_def (andE1 both)) (andE1 h))
@@ -172,7 +178,7 @@ struct
             val no = impE (allE vr R.holds_falsity) hr
             fun at_r h_valued = by [meaning R.holds_negation [ha], is_said k (hn, hc, h_list, h_covers) hr h_valued, no] (R.holds (oneg (element ha)) vr)
           in allInI t lists (proved h_list (R.over [ha] (oneg (element ha))) at_r) end
-      in Fr.given_consistency (allInI n omega (andI2 (one sigma_) (one pi_))) end
+      in unprimed (Fr.given_consistency (allInI n omega (andI2 (one sigma_) (one pi_)))) end
 
     (* ---- each formula has a list ----
        [WHY] without it the condition on t in truth_is_correct could be one that no t satisfies. *)
@@ -227,6 +233,6 @@ struct
           let val h = assume (not_free vz (element h1))
               val th = two_cases (eq vz n_) (fn e => move (fn w => not_free w vc) (sym e) h_no) (fn no => impEs (allSetE th sz) [no, h])
           in some_member (ex_in t lists (covers vt vc)) h1 (close_def_with [z] (covers (element h1) vc) (allSetI z (impI (concl h) th))) end)
-      in allInI c R.plain_codes (impI (concl h_no) th) end
+      in unprimed (allInI c R.plain_codes (impI (concl h_no) th)) end
   end
 end;
