@@ -35,6 +35,11 @@ abbrevFm IsSemigroup (T : TimeFamily K E) :=
 # Counterexample: on R, T(t) x = x + t.
 abbrevFm FamilyLinear (T : TimeFamily K E) := (Forall (h : Scalar) -> IsLinear K E E (T h)) ;
 
+# Each T(t) with t >= 0 has a bound, which may depend on t.
+# Example: T(t) x = (1 + t) x on R.
+# Counterexample: T(t) x = an unbounded operator for t = 1.
+abbrevFm EachBounded (T : TimeFamily K E) := (Forall (t : Scalar) (t0 : 0 <= t) -> Bounded K E E (T t)) ;
+
 # |T(t) x| <= |x| for all t >= 0 and all x.
 # Example: on R, T(t) x = e^(-t) x.
 # Counterexample: on R, T(t) x = e^t x.
@@ -95,5 +100,8 @@ Schema near_difference (d e : Scalar) (x x' y y' : Vec E) (h : IsNear K E d x x'
     <= |x -_E x'|_E + | -_E (y -_E y')|_E  by norm_triangle K E (x -_E x') (-_E (y -_E y'))
     = |x -_E x'|_E + |y -_E y'|_E          by norm_neg K E (y -_E y') at | -_E (y -_E y')|_E
     <= d + e                               by fle_add_both K (|x -_E x'|_E) d (|y -_E y'|_E) e h g ;
+
+Schema contraction_bounded (T : TimeFamily K E) (c : IsContraction K E T) : EachBounded K E T :=
+  (fn (t : Scalar) (t0 : 0 <= t) => exists_intro (C. Both (0 < C) (BoundedBy K E E (T t) C)) 1 (both (0 < 1) (BoundedBy K E E (T t) 1) (fzero_lt_one K) (c t t0))) ;
 
 End ;

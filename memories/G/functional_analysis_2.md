@@ -35,23 +35,26 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.45 | spectral projections of Borel sets | `borel_projections.obt`: i) to iv); `half_line_projections.obt`: the projection of ]-oo, a] is P(a) |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`, `family_operator.obt`; `measure_operator.obt`: each self-adjoint operator has a projection valued measure, and each such measure belongs to exactly one operator; they belong together if the functional calculus takes the indicator of W to the projection of W; `function_calculus.obt`: g(A) for each real Borel function g, bounded or not, exactly one, with h(g(A)) = (h after g)(A) and the projections of the preimages; `function_domain.obt`: its domain, the x with a finite integral of g^2 (a common bound for the integrals over the sets g^2 <= n); 2.55 as a limit in `unbounded_borel.obt` |
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
-| 2.51, 2.54, 2.55 | first properties | `growth_bound.obt`: 2.51; `general_semigroup_laws.obt`: 2.55 and 2.54 ii); for contraction semigroups also the integrals of 2.54 (`generator_resolvents.obt`, `hille_yosida_converse.obt`), which are open for general ones |
+| 2.51, 2.54, 2.55 | first properties | `growth_bound.obt`: 2.51; `general_semigroup_laws.obt`: 2.55 and 2.54 ii); `semigroup_integrals.obt`: 2.54 i), iv) |
 | 2.57 | the generator determines the semigroup | `general_unique` (`general_semigroup_laws.obt`), for two semigroups with the same bound; `generated_unique` for contraction semigroups |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
-| 2.62, 2.63 | the same for general semigroups | `general_semigroups.obt` (with `largest_value_norm.obt`, `power_bounded_steps.obt`), for M e^(wt) with w >= 0; `growing_semigroup.obt` has M = 1; open: the integral 2.62 ii) for them |
+| 2.62, 2.63 | the same for general semigroups | `general_semigroups.obt` (with `largest_value_norm.obt`, `power_bounded_steps.obt`), for M e^(wt) with w >= 0; `growing_semigroup.obt` has M = 1; `semigroup_integrals.obt`: 2.62 ii) for real numbers |
 | 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
 | 2.71 | a generator from the adjoint operator | `dissipative_adjoint.obt` |
-| 2.66, 2.70 | Laplace operator, a boundary value problem | open |
+| 2.66 | the Laplace operator is dissipative | `supremum_space.obt`: for real functions, on each space with the four laws of C_oo(R^n); that C_oo(R^n) itself has them is not proved |
+| 2.70 | a boundary value problem | `endpoint_space.obt`, `boundary_value_problem.obt`: x -> x'' generates a contraction semigroup, for real functions; premise: a complete space with the laws of the continuous functions on [0, 1] that are 0 at both ends |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint |
 | 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; `unitary_exponential.obt` (bounded A), `unbounded_exponential.obt` (every self-adjoint A): it is e^(itA) of the functional calculus |
 | 2.79 | weakly continuous unitary groups | `weak_unitary_group.obt` |
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
 | 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |
-| 2.90 to 2.96 | residual theorem, Fourier transform, Weyl relation and the theorem of von Neumann | open |
+| 2.90 to 2.93 | residual theorem, Fourier transform, example of Nelson | open |
+| 2.94, 2.96, 2.98 | commutation relation, Weyl relation | `weyl_relation.obt`: P Q x = Q P x - i x if P x, Q x and Q P x exist; open: a dense domain kept by P and Q on which both are essentially self-adjoint; `bounded_commutator.obt`: 2.98 |
+| 2.95, 2.97 | theorem of von Neumann (no proof in the notes), an example | open |
 | 2.102 | product formula | `product_of_groups.obt`; `texts/schroedinger/lie_trotter.obt` has the formula for a bounded perturbation |
-| 2.101, 2.103, 2.104 | other product formulas | `product_of_semigroups.obt`: 2.104 if A + B itself is the generator; open: 2.103 and 2.104 if only the closure of A + B is (the notes give no proof), and 2.101 for matrices whose exponentials are no contractions |
+| 2.101, 2.103, 2.104 | other product formulas | `growing_products.obt`: 2.101 for bounded operators on a Banach space, for each vector; `product_of_semigroups.obt`: 2.104 if A + B itself is the generator; open: 2.103 and 2.104 if only the closure of A + B is (the notes give no proof) |
 
 ## Chapter 3: locally convex spaces
 
