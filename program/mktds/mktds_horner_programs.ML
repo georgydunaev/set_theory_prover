@@ -74,7 +74,7 @@ struct
           val parts_ = List.map (member_set o #result) (#known p)          (* a term of args may be a sum of known terms *)
           fun argument_ h : argument = let val {term, absent, sets} = term_argument h in {term = term, absent = absent, sets = sets @ parts_} end
       in derive_in p (detached (instantiated law (List.map argument_ args)) (List.map judge proofs)) (fn j => use (#proof j, #holds j)) end
-    fun with_laws laws use = open_context h_context (fn opened =>
+    fun with_laws laws use = open_context any_context (fn opened =>
       let fun go [] ps = use opened (List.rev ps) | go (l :: ls) ps = with_sentence opened l (fn p => go ls (p :: ps)) in go laws [] end)
 
     (* ---- recursion on a Horner form ----
@@ -134,7 +134,7 @@ struct
     val scale_law = law 6 [(equal (times xw xt) xu, variable_of 5), (equal (times xw xy) xx, one__)]
       (equal (times xw (plus (times xt xc) xy)) (plus (times xu xc) xx))
     val scale_program =          (* c * t *)
-      with_laws [scale_law] (fn opened => fn [next_] => members (given_context product_program, fn products =>
+      with_laws [scale_law] (fn opened => fn [next_] => members (given_context any_context product_program, fn products =>
         horner_program [hx, hc] [] (fn t => horner_value vm vx (times vc t))
           (fn hi => fn [rx, rc] => (fn (ra, ha) => fn done =>
              operate (place_of hi rx [rc, ra] [] opened) products ((rc, hc), (ra, ha)) (fn (n, proof) =>

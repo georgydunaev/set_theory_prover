@@ -50,8 +50,8 @@ struct
     val true_is_assumption = use_rule "assumption_true" [] [] (is_assumption p_true)
     val provable_is_set_provable = all_points [a] (            (* what PA proves is provable from the axioms for sets *)
       let val h = assume (provable_point va)
-          val tt = true_tree [ha] [ta] p_true
-      in impIs (List.map concl [ta, h]) (from_assumption [ha] [ta, tt] (p_true, va) true_is_assumption (use_law weakened [ha] [p_true, va] [tt, ta, h])) end)
+          val (ta, tt) = (provable_tree [ha] h, true_tree [ha] [] p_true)
+      in impI (concl h) (from_assumption [ha] [ta, tt] (p_true, va) true_is_assumption (use_law weakened [ha] [p_true, va] [tt, h])) end)
     val falsity_gives_all = all_points [w, a] (                 (* from a proof w of falsity, each a *)
       let val h = assume (proves_set (vw, p_bot))
           val goal = set_provable va
@@ -68,10 +68,12 @@ struct
         val (h1, h2) = (assume (set_provable i), assume (set_provable va))
         val goal = set_provable vb
         fun both k k' = symbol "code_neg" [symbol "code_imp" [k, symbol "code_neg" [k']]]
-      in impIs (List.map concl [ta, tb, h1, h2]) (with_set_proof h1 (fn (hw1, p1) => with_set_proof h2 (fn (hw2, p2) =>
+      in impIs (List.map concl [h1, h2]) (with_set_proof h1 (fn (hw1, p1) => with_set_proof h2 (fn (hw2, p2) =>
            set_proof_parts (hw1 :: hw2 :: hs) goal p1 (fn hs => fn (hk1, hu1, k1, u1, facts1) => set_proof_parts hs goal p2 (fn hs => fn (hk2, hu2, k2, u2, facts2) =>
              let
-               val ts = ta :: tb :: facts1 @ facts2
+               val i_tree = andE2 (impE (at_points set_proof_is_tree [hw1, point hs i]) p1)
+               val tb = andE2 (impE (at_points implication_trees [ha, hb]) i_tree)
+               val ts = tb :: facts1 @ facts2
                val (t1, t2) = (true_tree hs ts k1, true_tree hs ts k2)
                val ts = t1 :: t2 :: ts
                val k = both k1 k2

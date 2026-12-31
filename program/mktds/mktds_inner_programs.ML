@@ -54,7 +54,7 @@ struct
     fun gives p x y = has_run (tree_point p, x, y)
     fun program_tree hp = allInE PR.programs_are_trees hp                                   (* |- p in trees, from |- p in tree_programs *)
     (* |- in each complete extension h: p, from |- p in the complete extension h; and back *)
-    fun in_extensions th = P.shown (let val h = V "h" in allI h (impI (X.complete (Var h)) th) end)
+    fun in_extensions th = let val h = V "h" in allI h (impI (X.complete (Var h)) th) end
     fun in_this_extension th = impE (allE vh_ th) P.hh
     fun tree_is_true ht = truth [ht] ("says_tree", [element ht]) []                           (* |- the point of t is a tree of h, for |- t in trees *)
 

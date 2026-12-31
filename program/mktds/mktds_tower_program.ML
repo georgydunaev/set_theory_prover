@@ -97,10 +97,8 @@ struct
           fun claim x = ex_in n omega (has_code p x vn)
           fun node (hs, ih1) (ht, ih2) = members (ih1, fn (_, g1) => members (g1, fn (r1, h1) => members (ih2, fn (hm, g2) => members (g2, fn (r2, h2) =>
               exInI n (has_code p (pair (element hs) (element ht)) vn) (W.next_natural hm) (next (hs, ht) hm (r1, andE1 h1) (r2, andE1 h2, andE2 h2))))))
-          val each_tree = E.induction ("isTreeClosed", trees, x, claim)
-                [(0, fn _ => h0, fn _ => exInI n (has_code p zero vn) W.zero_natural (base h0 T.zero_leaf)),
-                 (0, fn _ => h1, fn _ => exInI n (has_code p (one zero) vn) W.zero_natural (base h1 T.one_leaf)),
-                 (2, fn hs => two (hd hs, List.last hs), fn ps => node (hd ps) (List.last ps))]
+          val each_tree = M.tree_induction (x, claim) (exInI n (has_code p zero vn) W.zero_natural (base h0 T.zero_leaf))
+                (exInI n (has_code p (one zero) vn) W.zero_natural (base h1 T.one_leaf)) (fn (p1, p2) => node p1 p2)
           fun some n = ex_in x trees (has_code p vx n)
           val each_number = allInI n omega (W.natural_induction (n, some vn) (exInI x (has_code p vx zero) h0 (base h0 T.zero_leaf))
                 (fn hm => fn ih => members (ih, fn (ht, g) => members (g, fn (r2, h2) =>

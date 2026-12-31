@@ -32,6 +32,13 @@ struct
     fun with_value h use = members (#3 (number_parts h), fn (hk, th) => use (hk, andE1 th, andE2 th))
     (* a numeral that is the number of a tree *)
     fun numeral_number (hk, h, ht) = let val hc = E.closed_numeral hk in number_by (ht, hc, hk, h, L.reflexive [hc] (A.element hk)) end
+    val equal_terms_number =          (* a closed term d that PA proves equal to a number c of t is a number of t *)
+      let val (h, hd_) = (assume (is_number vc vt), assume (mem vd closed_terms))
+          val e = assume (is vd vc)
+      in allIs [c, d, t] (impIs [concl h, concl hd_, concl e] (with_value h (fn (hk, h1, e1) =>
+           number_by (#1 (number_parts h), hd_, hk, h1, L.chain [hd_, #2 (number_parts h), E.closed_numeral hk] [e, e1])))) end
+    fun moved_number hd_ e h = case concl h of
+        Node (_, _, [c, t]) => impEs (at_with [] [c, A.element hd_, t] equal_terms_number) [h, hd_, e] | _ => raise MKTDS "moved_number"
     val number_zero = numeral_number O.number_0
     val number_one = numeral_number O.number_1
     val number_pair =

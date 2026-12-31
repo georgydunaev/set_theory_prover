@@ -30,6 +30,21 @@ struct
            in most_intro (first vm, vp) (point hs w) (combine hs [(one_, e1), (one_, e2)] (sum (first vm) w, vp)) end))) end)
     val most_most = transitive (fn u => u)
     val less_most = transitive next
+    val next_most = all_points [m, n] (                                            (* S(m) at most S(n) <-> m at most n *)
+      let val (h, h') = (assume (at_most (next vm) (next vn)), assume (at_most vm vn))
+      in iffI (impI (concl h) (with_most h (fn (hk, e) => most_intro (vm, vn) hk (combine [hm, hn, hk] [(one_, e)] (sum vm (element hk), vn)))))
+           (impI (concl h') (with_most h' (fn (hk, e) => most_intro (next vm, next vn) hk (combine [hm, hn, hk] [(one_, e)] (sum (next vm) (element hk), next vn))))) end)
+    val most_zero = all_points [m] (                                                               (* m at most 0 <-> m = 0 *)
+      let val (h, e) = (assume (at_most vm zero_), assume (eq vm zero_))
+      in iffI (impI (concl h) (with_most h (fn (hk, e) => with_cases hm (fn z => z) (fn (hj, z) =>
+             absurd (eq vm zero_) [hm, hk, hj] [(one_, e), (one_, sym z)] (sum (element hj) (element hk))))))
+           (impI (concl e) (move (fn w => at_most w zero_) (sym e) (at_points most_itself [zero_point]))) end)
+    val not_less_zero = all_points [m] (
+      let val h = assume (less vm zero_) in notI (concl h) (next_is_not_zero hm (impE (iffE1 (at_points most_zero [point [] (next vm)])) h)) end)
+    val most_next = all_points [m, n] (                                     (* m at most S(n) <-> m at most n or m = S(n) *)
+      let val h_next = point [] (next vn)
+      in by [at_points less_next [hm, h_next], at_points next_most [hm, h_next], at_points next_most [hm, hn]]
+           (iff (at_most vm (next vn)) (disj (at_most vm vn) (eq vm (next vn)))) end)
     (* (m + i, n + j) for (m, n): with k = i + j the number grows by 2 (m + n) k + k * k + i *)
     fun growth (m, n, i, j) = let val k = sum i j in sum (sum (product two (product (sum m n) k)) (square k)) i end
     val pair_grows =

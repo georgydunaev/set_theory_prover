@@ -90,7 +90,7 @@ struct
                 val e = assume (eq (Var z) t)
                 val same_ = impI (concl e) (renamed_to goal (move (fn w => put [] w (V "@z") (put [] (Var (V "@z")) x p)) (sym e) (renamed_to (put [] t x p) no)))
                 val other = assume (neg (eq (Var z) t))
-                val less_ = impI (concl other) (renamed_to goal (impE (allInE none hz) (impEs (andE1 (at_points X.less_next [hz, ht])) [h, other])))
+                val less_ = impI (concl other) (renamed_to goal (impE (allInE none hz) (by [impE (iffE1 (at_points X.less_next [hz, ht])) h, other] (less (Var z) t))))
             in renamed_to q (allInI z points (impI (concl h) (by [same_, less_] goal))) end
         | _ => wrong ()) | _ => wrong)
     val some_below = by_values 2 (oimp (none_below xw (succ xt)) (oimp (proof_up_to xw xt) code_bot)) (fn (hs as [_, ht], [none, some_]) => (fn _ =>
@@ -159,6 +159,8 @@ struct
     fun flagged w p q = disj (conj (eq w yes) p) (conj (eq w no) q)
     val statement_parts = (statement_term, function_program [hq, ht] statement_term)
     fun proof_answer n t w = flagged w (shows (proof_is same n t)) (shows (proof_is oneg n t))
+    (* |- flagged w p q, for w the first or the second flag *)
+    fun is_flagged p q = (fn h => orI1 (conj (eq yes no) q) (andI2 (refl yes) h), fn h => orI2 (conj (eq no yes) p) (andI2 (refl no) h))
     val proofs_are_decided =
       members (numeral_numbers, fn p0 => members (#2 statement_parts, fn p1 => members (numbers_are_decided, fn p2 =>
         exists_program [hn, ht] [] (pair vn vt) (proof_answer vn vt) (fn (hi, [rn, rt]) => (fn done =>
@@ -167,17 +169,19 @@ struct
               run_program hi p2 ry [hy] [] (fn (rw, w) =>
                 let val hq = andE1 h
                     fun case_ law f into = fn (flag, _, _, k) =>
-                      done (flag, into (andI2 (refl (result_of flag)) (shown_instance law (List.map closed [hq, hn, ht, hy]) [andE2 h, e, shown_at_nothing [hy] (answer f (element hy)) k])))
-                in by_choice hi rw w (case_ proof_yes same (orI1 (conj (eq yes no) (shows (proof_is oneg vn vt)))))
-                                     (case_ proof_no oneg (orI2 (conj (eq no yes) (shows (proof_is same vn vt))))) end)))) | _ => wrong))))
+                      done (flag, into (shown_instance law (List.map closed [hq, hn, ht, hy]) [andE2 h, e, shown_at_nothing [hy] (answer f (element hy)) k]))
+                    val (into_yes, into_no) = is_flagged (shows (proof_is same vn vt)) (shows (proof_is oneg vn vt))
+                in by_choice hi rw w (case_ proof_yes same into_yes) (case_ proof_no oneg into_no) end)))) | _ => wrong))))
 
     (* ---- the search ----
        The state after m steps is (flag, d): d is the least proof at n, or no number below m is a proof at n *)
-    fun state_ n m v = ex_in d' numerals (disj (conj (eq v (pair yes vd)) (shows (least_is n vd))) (conj (eq v (pair no vd)) (shows (none_below n m))))
-    fun found_state n m d h = exInI d' (disj (conj (eq (pair yes (element d)) (pair yes vd)) (shows (least_is n vd))) (conj (eq (pair yes (element d)) (pair no vd)) (shows (none_below n m)))) d
-          (orI1 (conj (eq (pair yes (element d)) (pair no (element d))) (shows (none_below n m))) (andI2 (refl (pair yes (element d))) h))
-    fun open_state n m d h = exInI d' (disj (conj (eq (pair no (element d)) (pair yes vd)) (shows (least_is n vd))) (conj (eq (pair no (element d)) (pair no vd)) (shows (none_below n m)))) d
-          (orI2 (conj (eq (pair no (element d)) (pair yes (element d))) (shows (least_is n (element d)))) (andI2 (refl (pair no (element d))) h))
+    fun state_at n m v d = disj (conj (eq v (pair yes d)) (shows (least_is n d))) (conj (eq v (pair no d)) (shows (none_below n m)))
+    fun state_ n m v = ex_in d' numerals (state_at n m v vd)
+    fun in_state flag side n m d h =
+      let val v = pair flag (element d)
+          val (p, q) = case state_at n m v (element d) of Node (_, _, [p, q]) => (p, q) | _ => wrong ()
+      in exInI d' (state_at n m v vd) d (side (p, q) (andI2 (refl v) h)) end
+    val (found_state, open_state) = (in_state yes (fn (_, q) => orI1 q), in_state no (fn (p, _) => orI2 p))
     val search =                    (* one program gives for (n, m) the state after m steps *)
       let
         val (hm, hv) = (assume (mem (Var (V "m'")) numerals), assume (is_tree (Var (V "v'"))))

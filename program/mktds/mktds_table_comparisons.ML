@@ -28,10 +28,9 @@ struct
           let val s = at_numerals_ ns s args
           in members (rule_with opened ns (MKTDSClosedInstances.derivation_parts (q :: ps, s)) ps q (detached s), use) end))
     val rule_from = rule_from_in context3
-    val at_input = (whole, given_input, checked vk, oneg (checked vk))
     (* the proof u of c, with the numerals ns, in the context; the first run is that of the input of the program p *)
     type numeral_run = run * thm
-    fun lift_input_ hi ((rn, _) : numeral_run, rv : run) (ns : numeral_run list) c ru = pair_run hi [rn, rv, run_for hi (List.map #1 ns) constants c, ru]
+    fun lift_input_ hi ((rn, _) : numeral_run, rv : run) (ns : numeral_run list) c ru = tuple_run hi [rn, rv, run_for hi (List.map #1 ns) constants c, ru]
     fun lifted_proof hi p (n as (_, hn), rv) ns c (ru : run, h) use =
       run_program hi p (lift_input_ hi (n, rv) ns c ru) [hn, #result rv, formula_tree (List.map (tree_of o #2) ns) c, #result ru] (absent_outer (List.map #2 ns) c @ [h]) use
     fun input_of hi (rn, rv) = input_run hi (rn, rv)
@@ -40,13 +39,14 @@ struct
       let val c = equal (plus vn t) vk
           val h = assume (under base zero c vu)
           val all_ = [hn, hk] @ more
+          val (flag, is_no) = #2 (answers (whole, given_input, checked vk))
       in rule_from larger_is_unchecked all_ [hk, ht, hn] [c, given_ vn] (oneg (checked vk)) (fn r =>
            with_opened [given_is_proved, proofs_are_lifted] (fn [g_, p] =>
              exists_program ([hn, hv, hk] @ more @ [hu]) [concl h] (tuple (List.map element ([hn, hv, hk] @ more @ [hu]))) (decided given_input vk) (fn (hi, rn :: rv :: rk :: rest) => (fn done =>
                let val ru = List.last rest
                    val ns = [(rn, hn), (rk, hk)] @ ListPair.zip (rest, more)
                in run_program hi g_ (both hi rn rv) [hn, hv] [] (fn (rg, hg) => lifted_proof hi p ((rn, hn), rv) ns c (ru, h) (fn (re, he) =>
-                    use_rule_with hi r (input_of hi (rn, rv)) ns [re, rg] [he, hg] (fn (r, holds) => done (choice_run hi hno r, second_of at_input (r, holds))))) end) | _ => wrong) | _ => wrong ())) end
+                    use_rule_with hi r (input_of hi (rn, rv)) ns [re, rg] [he, hg] (fn (r, holds) => done (choice_run hi flag r, is_no (r, holds))))) end) | _ => wrong) | _ => wrong ())) end
     val equal_is_decided = larger [] zero_ E.zero_numeral
     val larger_is_decided = larger [hd_] (succ vd') (E.succ_numeral hd_)
   end

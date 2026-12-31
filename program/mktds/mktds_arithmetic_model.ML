@@ -6,12 +6,14 @@
    modus ponens keeps this, and code_bot is not true. *)
 use "mktds/mktds_set_induction.ML";
 use "mktds/mktds_theory_towers.ML";
+use "mktds/mktds_arithmetic_equations.ML";
 use "mktds/mktds_substitution_values.ML";
 structure MKTDSArithmeticModel =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
+    structure E = MKTDSArithmeticEquations
     structure I = MKTDSSetInduction
     structure S = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
@@ -625,29 +627,20 @@ struct
     fun natural e h = move (fn u => mem u omega) (sym e) h
     val term_value_is_natural =                                    (* all t in pa_terms. at each assignment t means a number *)
       let
-        fun p c = all s (imp (assignment vs) (mem (meaning c vs) omega))
-        val good = class c (p vc)
         val ha = assume (assignment vs)
         val (ss, values) = (andE1 (open_def ha), andE2 (open_def ha))
-        fun enter t st th = into (t, good) st (fn _ => allI s (impI (concl ha) th))
-        fun value_of h = impE (allE vs (out h)) ha
-        val [h1, h2] = List.map assume [mem va good, mem vb good]
-        val [sa, sb] = List.map set_of [h1, h2]
-        val sets = [sa, sb, ss]
-        val hy = assume (mem vy A.names)
-        val sy_ = set_of hy
-        val (na, nb) = (value_of h1, value_of h2)
-        fun part na = natural (whole_number na) na                                              (* number_part(n) in omega *)
-        fun is_set_ t = is_set sets t
-        val on_variable = enter (A.variable vy) (is_set [sy_] (A.variable vy)) (natural (meaning_of_variable [sy_, ss] (vy, vs)) (allSetE values sy_))
-        val on_zero = enter A.pa_zero (is_set [] A.pa_zero) (natural (zero_value [ss] vs) W.zero_natural)
-        val on_succ = enter (A.succ va) (is_set_ (A.succ va)) (natural (succ_value sets (va, vs)) (W.next_natural (part na)))
-        fun both th = allInE (allInE th (part na)) (part nb)
-        val on_plus = enter (A.plus va vb) (is_set_ (A.plus va vb)) (natural (plus_value sets (va, vb, vs)) (both sum_is_natural))
-        val on_times = enter (A.times va vb) (is_set_ (A.times va vb)) (natural (times_value sets (va, vb, vs)) (both product_is_natural))
-        val closed_ = close_def_with [y, a, b] (sy "isTermClosed" [good]) (andIs
-          [allInI y A.names on_variable, on_zero, allInI a good on_succ, allInI a good (allInI b good on_plus), allInI a good (allInI b good on_times)])
-      in allInI t A.terms (out (A.least_in (assume (mem vt A.terms)) closed_)) end
+        fun p c = all s (imp (assignment vs) (mem (meaning c vs) omega))
+        fun at_each th = allI s (impI (concl ha) th)
+        fun value_of p_c = impE (allE vs p_c) ha
+        fun number_part_of h = natural (whole_number (value_of h)) (value_of h)                 (* number_part of the value, in omega *)
+        fun on_variable [(hy, _)] = at_each (natural (meaning_of_variable [set_of hy, ss] (A.element hy, vs)) (allSetE values (set_of hy)))
+          | on_variable _ = raise MKTDS "on_variable"
+        fun on_succ (h, k) = at_each (natural (succ_value [set_of h, ss] (A.element h, vs)) (W.next_natural (number_part_of k)))
+        fun on_two value is_natural ((h1, k1), (h2, k2)) =
+          at_each (natural (value [set_of h1, set_of h2, ss] (A.element h1, A.element h2, vs)) (allInE (allInE is_natural (number_part_of k1)) (number_part_of k2)))
+      in A.least_induction t (fn r => sy "isTermClosed" [r], A.terms) p
+           [on_variable, E.case_0 (at_each (natural (zero_value [ss] vs) W.zero_natural)), E.case_1 on_succ,
+            E.case_2 (on_two plus_value sum_is_natural), E.case_2 (on_two times_value product_is_natural)] end
 
     (* ---- names that are not free, and substitution ---- *)
     (* all sets x. if x is not free in c, the number of x does not matter: meaning(c, update(s, x, n)) = meaning(c, s) *)
@@ -958,10 +951,11 @@ struct
           (assume h)
         val at_s = close_def_with [] (true_at va vs) (open_def (impE (allE vs (out th)) ha))
       in allI a (impI h (allI s (impI (assignment vs) at_s))) end
-    val arithmetic_is_consistent =
+    val falsity_is_not_proved =
       let
         val h = proves A.pa code_bot
         val true_bot = impE (allE zero (impE (allE code_bot arithmetic_is_sound) (assume h))) empty_assignment
-      in close_def_with [] (consistent A.pa) (notI h (notE (allSetE falsity_is_not_true (is_set [] zero)) true_bot)) end
+      in notI h (notE (allSetE falsity_is_not_true (is_set [] zero)) true_bot) end
+    val arithmetic_is_consistent = close_def_with [] (consistent A.pa) falsity_is_not_proved
   end
 end;

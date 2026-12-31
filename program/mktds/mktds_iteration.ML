@@ -38,7 +38,7 @@ struct
         val () = define_term (name, ["n"], sy value [vn, zero])
         fun iterated n = sy name [n]
         val s0 = is_set [] zero
-        fun value_at sn = let val n = (case concl sn of Node (_, _, [n]) => n | _ => raise MKTDS "value_at")
+        fun value_at sn = let val n = set_name sn
           in trans (unfold [] (iterated n)) (at_with [sn, s0] [n, zero] equation) end                    (* |- A(n) = step(rows, n, 0) *)
         val rows = sy rows_name []
         val begins =

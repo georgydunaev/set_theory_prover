@@ -143,10 +143,9 @@ struct
     fun proof_template z a = sy "isProofTemplate" [z, s, a]
     val h_complete = assume (MKTDSCompleteExtensions.complete vh_)
     val _ = List.app (fn u => ignore (MKTDSTreeCodes.tree_code (fn u => u) u)) [by_axiom va, by_mp va vb]
-    val shown = MKTDSFreshNames.given_consistency
     fun is_proof_template z a th =
       let val x = V "x0"          (* |- z with x in the hole proves the image of a, under what is fixed *)
-      in close_def_with [h', m'] (proof_template z a) (allI h' (allI m' (allE (Var m') (allI x (impIs [concl h_complete, concl h_letter] (shown th)))))) end
+      in close_def_with [h', m'] (proof_template z a) (allI h' (allI m' (allE (Var m') (allI x (impIs [concl h_complete, concl h_letter] th))))) end
     fun used_template h = impEs (alls [vh_, m] (open_def h)) [h_complete, h_letter]
     fun some_template a = ex_in z templates (proof_template vz a)
     val axioms_have_templates =
@@ -199,6 +198,6 @@ struct
         val (tu, bu) = (assume (mem vu trees), assume (below_q vu))
         val (su, sa) = proof_sets h
         val th = impEs (leave [su, sa] (vu, va) (proof_member h closed_)) [tu, bu]
-      in shown (allInI (V "q0") names (allInI (V "p0") names (allInI u trees (allI a (impIs [concl bu, concl h] th))))) end
+      in allInI (V "q0") names (allInI (V "p0") names (allInI u trees (allI a (impIs [concl bu, concl h] th)))) end
   end
 end;

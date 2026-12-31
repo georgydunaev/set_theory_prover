@@ -37,7 +37,7 @@ struct
     (* |- s = t iff m = n, from |- s has the number m and |- t has the number n *)
     fun compared sets (h, h') =
       let val ((s, m), (t, n)) = (ends h, ends h')
-      in impE (at_with (List.map (is_set sets) [t, n]) [t, n] (impE (at_with (List.map (is_set sets) [s, m]) [s, m] (impE M.number_is_unique hc)) h)) h' end
+      in impE (at_with (List.map (is_set sets) [t, n]) [t, n] (impE (at_with (List.map (is_set sets) [s, m]) [s, m] M.number_is_unique) h)) h' end
     fun same_number sets (h, h') = impE (iffE1 (compared sets (h, h'))) (refl (#1 (ends h)))          (* |- m = n, for two numbers of a tree *)
     fun same_tree sets (h, h') = impE (iffE2 (compared sets (h, h'))) (refl (#2 (ends h)))            (* |- s = t, for two trees with a number *)
     (* |- (s, t) has the number k, for |- PA proves code(m, n) = k *)
@@ -278,7 +278,7 @@ struct
     (* ---- each program on trees ---- *)
     val () = define_form ("agreesOnTreeNumbers", ["j", "p"], all_sets [x1, y1] (all_in i1 numerals (all_in d1 numerals
           (imps [computes vj vx1 vy1, has vx1 vi1, has vy1 vd1] (ncomputes vp (pair vi1 zero) vd1)))))
-    val simulations = MKTDSFreshNames.given_consistency
+    val simulations = 
       let fun two f [(h1, SOME p1), (h2, SOME p2)] = f ((h1, p1), (h2, p2)) | two _ _ = wrong ()
       in K.least_induction ("isProgramClosed", programs) simulation
            [fn hs => at_constant (#1 (hd hs)), fn _ => at_identity, fn _ => at_part 2 #1 left_exists, fn _ => at_part 3 #2 right_exists,
@@ -294,6 +294,6 @@ struct
                       in move (ncomputes p' (pair vi1 zero)) (same_number sets (use_simulated sets fact (c, h), h')) c' end)
             in exInI p (sy "agreesOnTreeNumbers" [vj, vp]) (#program f)
                  (close_def_with [x1, y1, i1, d1] (sy "agreesOnTreeNumbers" [vj, p']) (allSetIs [x1, y1] (all_numbers [i1, d1] (impIs hs body)))) end)
-      in MKTDSFreshNames.given_consistency (allInI j programs th) end
+      in (allInI j programs th) end
   end
 end;
