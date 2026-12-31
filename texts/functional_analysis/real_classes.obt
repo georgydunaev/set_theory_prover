@@ -6,7 +6,9 @@
 # Proved, for the space L^2 of an integral (IsL2Space, ../integration/l2_classes.obt):
 #   real_class_map_exists     there is such a T (by unique choice)
 #   class_of_sum, class_of_real_multiple, real_class_square     T(f + g) = T f + T g, T(c f) = c T f, and |T f|^2 is the integral of f^2
+#   real_class_product     <T f, T g> is the integral of f g
 #   multiplied_class, pulled_class     the operator of f -> V f takes T f to T(V f), and that of f -> f(chi(x)) takes T f to T(f(chi(x)))
+#   imaginary_is_unit_part     a number i with conj(i) = -i and conj(i) i = 1 has the real part 0, and the square of its imaginary part is 1
 #   classes_dense        the vectors T f + i T g are dense, for a number i with i^2 = -1 that is not real
 use "../integration/l2_multiplier.obt" ;
 use "../integration/l2_pulled.obt" ;
@@ -53,6 +55,21 @@ Schema number_by_parts (i : Complex) (u : IsUnitPart Z rpart ipart join p i) (z 
     (real_after_sum Z rpart ipart join p z i (ipart i * ipart z) (fst u)) (imag_after_sum Z rpart ipart join p z i (snd u))) ;
 Schema double_zero_cancelled (a : Scalar) (h : a = -a) : a = 0 := (calc a = half * a + half * a by sym fhalf_sum (cf_reals Z) a = half *
   (a + a) by algebra = half * (a + (-a)) by h at a = 0 by algebra) ;
+Schema square_beside_zero (r j : Scalar) (e : r = 0) : j * j = r * r + j * j :=
+  (eq_trans Scalar (j * j) (0 * 0 + j * j) (r * r + j * j) (calc j * j = 0 * 0 + j * j by algebra)
+  (eq_map Scalar Scalar (z. z * z + j * j) 0 r (eq_sym Scalar r 0 e))) ;
+Schema imaginary_is_unit_part (i : Complex) (a : Id Complex (conj i) (-_Z i)) (b : Id Complex (conj i *_Z i) (complex 1)) : IsUnitPart Z rpart ipart join p i :=
+  proof
+    have r : rpart i = 0 by double_zero_cancelled Z rpart ipart join p (rpart i)
+      (calc rpart i = rpart (conj i) by sym conj_real_part Z rpart ipart join p i at rpart i = rpart (-_Z i) by
+      (eq_map Complex Scalar (z. rpart z) (conj i) (-_Z i) a) at rpart (conj i) = -(rpart i) by neg_real_part Z rpart ipart join p i at rpart (-_Z i))
+    have c : ipart i * ipart i = 1 by (calc ipart i * ipart i = rpart i * rpart i + ipart i * ipart i by square_beside_zero Z rpart ipart join p (rpart i)
+      (ipart i) r
+      = rpart (conj i *_Z i) by sym product_real_part Z rpart ipart join p i i = rpart (complex 1) by
+        (eq_map Complex Scalar (z. rpart z) (conj i *_Z i) (complex 1) b) at rpart (conj i *_Z i) = 1 by real_real_part Z rpart ipart join p 1 at rpart
+        (complex 1))
+    show IsUnitPart Z rpart ipart join p i by both (rpart i = 0) (ipart i * ipart i = 1) r c
+  qed ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0))
@@ -148,6 +165,32 @@ Schema real_class_square (f : RFun) (Lf : L f) : Q (T f) = I (fn (x : X) => f x 
         (fn (x : X) => eq_sym Scalar (ipart (conj (complex (f x)) *_Z complex (f x))) 0 (square_imag_part Z rpart ipart join p (complex (f x))))
           (simple_zero_value K X L I w)
         (eq_sym Scalar (ipart (complex (I (fn (x : X) => f x * f x)))) 0 (real_imag_part Z rpart ipart join p (I (fn (x : X) => f x * f x))))))) ;
+Schema given_parts_product (u v a b c d : Scalar) (e : u = a) (h : v = b) (e' : c = 0) (h' : d = 0) : u * v + c * d = a * b :=
+  (eq_trans Scalar (u * v + c * d) (a * b + 0 * 0) (a * b) (eq_map2 (x. y. x + y) (eq_map2 (x. y. x * y) e h) (eq_map2 (x. y. x * y) e' h')) (calc a * b + 0 * 0 = a * b by algebra)) ;
+Schema given_parts_crossed (u v c d : Scalar) (e' : c = 0) (h' : d = 0) : u * d - c * v = 0 :=
+  (eq_trans Scalar (u * d - c * v) (u * 0 - 0 * v) 0 (eq_map2 (x. y. u * x - y * v) h' e') (calc u * 0 - 0 * v = 0 by algebra)) ;
+Schema real_class_product (f g : RFun) (Lf : L f) (Lg : L g) : Id Number ((B (T f)) (T g)) (complex (I (fn (x : X) => f x * g x))) :=
+  proof
+    let c := (I (fn (x : X) => f x * g x))
+    let q := (fn (x : X) => conj (complex (f x)) *_Z complex (g x))
+    let ra := (fn (a : Scalar) => real_real_part Z rpart ipart join p a)
+    let ia := (fn (a : Scalar) => real_imag_part Z rpart ipart join p a)
+    have r : IntegralIs K X L I (fn (x : X) => rpart (q x)) (rpart (complex c)) by simple_known em Z complete X L I w rpart ipart join p (fn (x : X) => f x * g x)
+      (fn (x : X) => rpart (q x)) (rpart (complex c)) c (pr f Lf g Lg)
+      (fn (x : X) => eq_sym Scalar (rpart (q x)) (f x * g x) (eq_trans Scalar (rpart (q x)) (rpart (complex (f x)) * rpart (complex (g x)) + ipart (complex (f x)) * ipart (complex (g x)))
+        (f x * g x) (product_real_part Z rpart ipart join p (complex (f x)) (complex (g x)))
+        (given_parts_product em Z complete X L I w rpart ipart join p pr l G m B Q R s T t (rpart (complex (f x))) (rpart (complex (g x))) (f x) (g x) (ipart (complex (f x))) (ipart (complex (g x)))
+          (ra (f x)) (ra (g x)) (ia (f x)) (ia (g x))))) (refl c) (eq_sym Scalar (rpart (complex c)) c (ra c))
+    have i : IntegralIs K X L I (fn (x : X) => ipart (q x)) (ipart (complex c)) by simple_known em Z complete X L I w rpart ipart join p (fn (x : X) => 0)
+      (fn (x : X) => ipart (q x)) (ipart (complex c)) 0 (simple_zero K X L I w)
+      (fn (x : X) => eq_sym Scalar (ipart (q x)) 0 (eq_trans Scalar (ipart (q x)) (rpart (complex (f x)) * ipart (complex (g x)) - ipart (complex (f x)) * rpart (complex (g x)))
+        0 (product_imag_part Z rpart ipart join p (complex (f x)) (complex (g x)))
+        (given_parts_crossed em Z complete X L I w rpart ipart join p pr l G m B Q R s T t (rpart (complex (f x))) (rpart (complex (g x))) (ipart (complex (f x))) (ipart (complex (g x)))
+          (ia (f x)) (ia (g x))))) (simple_zero_value K X L I w) (eq_sym Scalar (ipart (complex c)) 0 (ia c))
+    show Id Number ((B (T f)) (T g)) (complex c) by l2_inner Z X L I rpart ipart l G m B Q R s (Of f) (real_function_in em Z complete X L I w rpart ipart join p pr l G m B Q R s f Lf) (T f) (t f Lf)
+      (Of g) (real_function_in em Z complete X L I w rpart ipart join p pr l G m B Q R s g Lg) (T g) (t g Lg) (complex c)
+      (both (IntegralIs K X L I (fn (x : X) => rpart (q x)) (rpart (complex c))) (IntegralIs K X L I (fn (x : X) => ipart (q x)) (ipart (complex c))) r i)
+  qed ;
 Schema multiplied_class (V : RFun) (H : Map G G) (j : MapsVectors Fun InL2 G R (mulReal Z X V) H) (f g : RFun) (Lf : L f) (Lg : L g)
   (e : (Forall (x : X) -> V x * f x = g x)) (a : InL2 ((mulReal Z X V) (Of f))) : Id Vct (H (T f)) (T g) :=
   (equal_values_one_class em Z complete X L I w rpart ipart join p pr l G m B Q R s ((mulReal Z X V) (Of f)) (Of g) a
