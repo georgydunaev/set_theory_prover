@@ -65,7 +65,7 @@ Schema forward_from_slope0 (t h e : Scalar) (t0 : 0 < t) (h0 : 0 <= h) (n : IsNe
   (near_replaced K E (h * e) ((T h) (X t)) (X (h + t)) (X t -_E h \Scaling_E (-_E slopeHere t)) (X t +_E h \Scaling_E slopeHere t) (o h t h0 t0)
     (eq_trans (eq_map (z. X t -_E z) (scaled_neg K E h (slopeHere t))) (calc X t -_E (-_E (h \Scaling_E slopeHere t)) =_E X t +_E h \Scaling_E slopeHere t by algebra)) n) ;
 # X(a) is near X(a + k) - k W(a + k)
-Schema start_from_later (a k q : Scalar) (a0 : 0 < a) (k0 : 0 <= k) (n : IsNear K E (k * (half * q)) ((T k) (X a)) (X a -_E k \Scaling_E (-_E slopeHere a))) (m : IsNear K E (half * q) ((T k) (slopeHere a)) (slopeHere a))
+Schema point_from_later (a k q : Scalar) (a0 : 0 < a) (k0 : 0 <= k) (n : IsNear K E (k * (half * q)) ((T k) (X a)) (X a -_E k \Scaling_E (-_E slopeHere a))) (m : IsNear K E (half * q) ((T k) (slopeHere a)) (slopeHere a))
     : IsNear K E (k * q) (X a) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) :=
   (near_flip K E (k * q) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X a)
     (near_replaced K E (k * q) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X a +_E k \Scaling_E slopeHere a -_E k \Scaling_E slopeHere a) (X a) (refl (X (k + a) -_E k \Scaling_E slopeHere (k + a)))
@@ -97,7 +97,7 @@ Schema slope_left_case (t h e q : Scalar) (t0 : 0 < t) (h0 : h <= 0) (l : -h <= 
       (eq_map (z. X z) (eq_trans (calc half * t + half * t - (-h) = half * t + half * t + h by algebra) (eq_map (z. z + h) (fhalf_sum K t))))
       (eq_trans (eq_map (z. X z -_E (-h) \Scaling_E slopeHere z) (fhalf_sum K t)) (eq_trans (eq_map (z. X t -_E z) (neg_scaled K E h (slopeHere t))) (calc X t -_E (-_E (h \Scaling_E slopeHere t)) =_E X t +_E h \Scaling_E slopeHere t by algebra)))
       (backward_moved em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (-h) q (half_time_positive K t t0) (fneg_nonneg h0) l
-        (start_from_later em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (-h) q (half_time_positive K t t0) (fneg_nonneg h0) n m)))) ;
+        (point_from_later em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (-h) q (half_time_positive K t t0) (fneg_nonneg h0) n m)))) ;
 Schema orbit_has_slope : IsSlopeCurve K E X slopeHere :=
   (fn (t : Scalar) (t0 : 0 < t) (e : Scalar) (e0 : 0 < e) =>
     (exists_elim (q. hq. (exists_elim (c1. h1. (exists_elim (c2. h2. (exists_elim (c3. h3. (exists_elim (b. hc. (exists_intro b (both (fst hc) (fn (h : Scalar) (l : |h| <= b) =>
