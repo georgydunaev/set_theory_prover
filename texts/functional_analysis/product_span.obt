@@ -144,6 +144,8 @@ Schema twisted_domain : IsLinearDomain E (x. Twisted P x) :=
     (fn (x x' : Vec) (a : Twisted P x) (b : Twisted P x') => exists_elim (y. h1. exists_elim (z. h2. exists_elim (r. k. exists_elim
       (y'. h3. exists_elim (z'. h4. exists_elim (r'. k'. twist_added E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU P l z0 x y z r x' y' z' r' k k') h4) h3) b) h2) h1) a)
     (fn (d : Complex) (x : Vec) (a : Twisted P x) => exists_elim (y. h1. exists_elim (z. h2. exists_elim (r. k. twist_scaled E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU P l z0 d x y z r k) h2) h1) a)) ;
+Schema twist_of_zero (x : Vec) (a : Twisted P x) : Twisted P 0 :=
+  (transport Vec (v. Twisted P v) (0_C \Scaling x) 0 (group_hom_zero C (vectors E) (r. r \Scaling x) (r. s. scale_sum_of_scalars E r s x)) ((snd (twisted_domain E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU P l z0)) 0_C x a)) ;
 End ;
 Section (Lt Rt : (Pi (a : (Pi (t : el (Rx E)) -> el (Rx E))) -> prop)) ;
 let S := (productSpan E Phi Ar m Lt Rt) ;
@@ -154,10 +156,10 @@ Schema product_twisted (a w : LineMap) (h : Lt a) (k : Rt w) : Twisted S (Phi (p
     (product_span_opposite E Phi Ar m Lt Rt (Phi (prod a' w)) (product_in_span E Phi Ar m Lt Rt a' w (fst p) k))
     (product_span_opposite E Phi Ar m Lt Rt (i \Scaling Phi (prod (xt a) w) + Phi (prod a w')) (product_span_sum E Phi Ar m Lt Rt (i \Scaling Phi (prod (xt a) w)) (Phi (prod a w'))
       (product_span_multiple E Phi Ar m Lt Rt i (Phi (prod (xt a) w)) (product_in_span E Phi Ar m Lt Rt (xt a) w (place_in E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU Lt Rt sL sR fL a h) k)) (product_in_span E Phi Ar m Lt Rt a w' h (fst q))))) (sR w k)) (sL a h)) ;
-Section (z0 : Twisted S 0) ;
+Section (a0 w0 : (Pi (t : el (Rx E)) -> el (Rx E))) (h0 : Lt a0) (k0 : Rt w0) ;
 # See the head of the file.
 Schema span_twisted : HasTwistedValues E i (Sl U) (Sl Z) (x. S x) :=
-  (fn (x : Vec) (p : S x) => p (fn (x : Vec) => Twisted S x) (twisted_domain E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU S (product_span_linear E Phi Ar m Lt Rt) (product_span_zero E Phi Ar m Lt Rt)) z0
+  (fn (x : Vec) (p : S x) => p (fn (x : Vec) => Twisted S x) (twisted_domain E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU S (product_span_linear E Phi Ar m Lt Rt) (product_span_zero E Phi Ar m Lt Rt)) (twist_of_zero E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU S (product_span_linear E Phi Ar m Lt Rt) (product_span_zero E Phi Ar m Lt Rt) (Phi (prod a0 w0)) (product_twisted E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU Lt Rt sL sR fL a0 w0 h0 k0))
     (fn (a w : LineMap) (h : Lt a) (k : Rt w) => product_twisted E n nq Phi Ar m i u Co Si cs M W U gM gW gU c mM mW mU Lt Rt sL sR fL a w h k)) ;
 End ;
 End ;
