@@ -43,10 +43,10 @@ let s u := (highCut K u) ;
 Schema share_fits (u : Scalar) : (share u) * (1 + part u * part u) = 1 := (finv_left K (1 + part u * part u) (fpos_ne_zero K (1 + part u * part u) (square_above_zero K (part u)))) ;
 Schema cuts_circle (u : Scalar) : c u * c u + s u * s u = 1 := (circle_point K (part u) (share u) (share_fits K u)) ;
 Schema share_nonneg (u : Scalar) : 0 <= share u := (fst (finv_pos K (1 + part u * part u) (square_above_zero K (part u)))) ;
-Schema share_below_one (u : Scalar) : share u <= 1 :=
+Schema cut_share_below_one (u : Scalar) : share u <= 1 :=
   (fle_eq K (share u * 1) (share u) (share u * (1 + part u * part u)) 1 (ring_one_right (ring K) (share u)) (share_fits K u) (fmul_le K 1 (1 + part u * part u) (share u) (share_nonneg K u) (one_above_square K (part u)))) ;
 Schema shares_below_one (u v : Scalar) : share u * share v <= 1 :=
-  (fle_eq K (share u * share v) (share u * share v) (1 * 1) 1 (refl (share u * share v)) (rone_left (ring K) 1) (fmul_le_both K (share u) 1 (share v) 1 (share_nonneg K u) (share_below_one K u) (share_nonneg K v) (share_below_one K v))) ;
+  (fle_eq K (share u * share v) (share u * share v) (1 * 1) 1 (refl (share u * share v)) (rone_left (ring K) 1) (fmul_le_both K (share u) 1 (share v) 1 (share_nonneg K u) (cut_share_below_one K u) (share_nonneg K v) (cut_share_below_one K v))) ;
 Schema doubled_square_nonneg (z : Scalar) : 0 <= z * z + z * z := (fadd_nonneg K (z * z) (z * z) (fsquare_nonneg K z) (fsquare_nonneg K z)) ;
 Schema square_of_size (z : Scalar) : |z| * |z| = z * z := (eq_trans Scalar (|z| * |z|) (|z * z|) (z * z) (eq_sym Scalar (|z * z|) (|z| * |z|) (fabs_mul K z z)) (fabs_of_nonneg K (z * z) (fsquare_nonneg K z))) ;
 Schema square_below_size (z y : Scalar) (l : |z| <= y) : z * z <= y * y :=
