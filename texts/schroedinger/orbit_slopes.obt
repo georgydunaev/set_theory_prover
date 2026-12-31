@@ -6,7 +6,7 @@
 #   HasSlopeMaps Q c      -Q(r) x is the value of the generator at T(r) x, and r |Q(r) x| <= c(r) |x|, for r > 0
 #   IsSlopeCurve X W      X(t + h) = X(t) + h W(t) + o(h) for each t > 0, for h > 0 and h < 0
 #   orbit_has_slope       if X is an orbit, then W(t) = Q(t/2) X(t/2) is an orbit and the slope of X
-#   slopes_of_orbit       the slope of the slope and so on: a sequence W(k) of orbits with r^k |W(k)(s + k r)| <= c(r)^k |X(s)|
+#   orbitDerivatives      the slope of the slope and so on: a sequence X(n) of orbits; orbit_derivative_bound: |X(n)(n r + s)| <= (c(r) / r)^n |X(s)|
 #
 # Proof for h < 0: X(t + h) and X(t) are the images of X(t/2) and X(t/2 - h) under T(t/2 + h), so the slope on the right at the time t/2 is enough.
 use "pair_difference.obt" ;
@@ -15,7 +15,7 @@ use "../functional_analysis/hille_yosida_converse.obt" ;
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 # Example: T(t) = e^(-t) on R, Q(r) x = -e^(-r) x and c = 1. Counterexample: the same T with Q = 0.
-abbrevFm HasSlopeMaps (T Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) := (Forall (r : Scalar) (r0 : 0 < r) (x : Vec E) -> Both (HasSlope0 K E T ((T r) x) (-_E (Q r) x)) (r * |(Q r) x|_E <= c r * |x|_E)) ;
+abbrevFm HasSlopeMaps (T Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) := (Forall (r : Scalar) (r0 : 0 < r) -> Both (0 <= c r) (Forall (x : Vec E) -> Both (HasSlope0 K E T ((T r) x) (-_E (Q r) x)) (r * |(Q r) x|_E <= c r * |x|_E))) ;
 # Example: X(t) = t^2 and W(t) = 2 t on R. Counterexample: X(t) = t^2 and W(t) = t.
 abbrevFm IsSlopeCurve (X W : Path K E) := (Forall (t : Scalar) (t0 : 0 < t) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (h : Scalar) (l : |h| <= c) -> IsNear K E (|h| * e) (X (t + h)) (X t +_E h \Scaling_E W t)))) ;
 # The slope of X at the time t, from the point at half the time.
@@ -24,6 +24,9 @@ abbrevTerm orbitSlope (Q : TimeFamily K E) (X : Path K E) : Path K E := (fn (t :
 Schema below_all_four (p q r s : Scalar) (p0 : 0 < p) (q0 : 0 < q) (r0 : 0 < r) (s0 : 0 < s) : (Exists (c : Scalar) * Both (0 < c) (Both (Both (c <= p) (c <= q)) (Both (c <= r) (c <= s)))) :=
   (exists_elim (u. hu. (exists_elim (v. hv. (exists_elim (c. hc. (exists_intro c (both (fst hc) (both (both (fle_trans (fst (snd hc)) (fst (snd hu))) (fle_trans (fst (snd hc)) (snd (snd hu)))) (both (fle_trans (snd (snd hc)) (fst (snd hv))) (fle_trans (snd (snd hc)) (snd (snd hv))))))))
     (smaller_above K u v 0 (fst hu) (fst hv)))) (smaller_above K r s 0 r0 s0))) (smaller_above K p q 0 p0 q0)) ;
+# The slope of the slope and so on, n times: the n-th derivative.
+# Example: Q(r) = -e^(-r) and X(t) = e^(-t) on R give the path t -> (-1)^n e^(-t).
+abbrevTerm orbitDerivatives (Q : TimeFamily K E) (X : Path K E) (n : Nat) : Path K E := nat_rec (j. Path K E) X (j. Y. orbitSlope K E Q Y) n ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M)) (bT : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (T r) (finv K (d r)))) ;
@@ -50,7 +53,7 @@ let slopeHere := (orbitSlope K E Q X) ;
 Schema slope_on_orbit (t : Scalar) (t0 : 0 < t) : HasSlope0 K E T (X t) (-_E slopeHere t) :=
   (slope_at_same_point em K E T lT sT cT M d i M0 bT ((T (half * t)) (X (half * t))) (X t) (-_E slopeHere t)
     (orbit_point_split em K E T lT sT cT M d i M0 bT X o (half * t) (half * t) t (fst (half_time_positive K t t0)) (half_time_positive K t t0) (fhalf_sum K t))
-    (fst (sm (half * t) (half_time_positive K t t0) (X (half * t))))) ;
+    (fst ((snd (sm (half * t) (half_time_positive K t t0))) (X (half * t))))) ;
 Schema slope_is_orbit : IsOrbit K E T slopeHere :=
   (fn (h s : Scalar) (h0 : 0 <= h) (s0 : 0 < s) =>
     (opposites_equal em K E T lT sT cT M d i M0 bT ((T h) (slopeHere s)) (slopeHere (h + s)) ((T h) (-_E slopeHere s)) (family_of_opposite em K E T lT sT cT M d i M0 bT h (slopeHere s))
@@ -108,5 +111,27 @@ Schema orbit_has_slope : IsSlopeCurve K E X slopeHere :=
       ((slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o (half * t) (half_time_positive K t t0)) (half * q) (half_time_positive K q (fst hq)))))
       ((slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o t t0) e e0)))
       (short_enough (bound_above_zero em K E T lT sT cT M d i M0 bT (half * t) (fst (half_time_positive K t t0))) e0))) ;
+Schema later_slope_value (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : slopeHere (r + s) =_E (Q r) (X s) :=
+  (opposites_equal em K E T lT sT cT M d i M0 bT (slopeHere (r + s)) ((Q r) (X s)) (-_E slopeHere (r + s)) (refl (-_E slopeHere (r + s)))
+    (one_slope K E T (X (r + s)) (-_E slopeHere (r + s)) (-_E (Q r) (X s)) (slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o (r + s) (later_time_positive em K E T lT sT cT M d i M0 bT r s (fst r0) s0))
+      (slope_at_same_point em K E T lT sT cT M d i M0 bT ((T r) (X s)) (X (r + s)) (-_E (Q r) (X s)) (o r s (fst r0) s0) (fst ((snd (sm r r0)) (X s)))))) ;
+Schema later_slope_bound (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : |slopeHere (r + s)|_E <= inv r * c r * |X s|_E :=
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|_E) (later_slope_value em K E T lT sT cT M d i M0 bT Q c sm X o r s r0 s0)) (eq_sym (calc inv r * (r * |(Q r) (X s)|_E) = inv r * r * |(Q r) (X s)|_E by algebra = 1 * |(Q r) (X s)|_E by finv_left K r (fpos_ne_zero K r r0) = |(Q r) (X s)|_E by algebra))))
+    (fle_trans (fmul_le (fst (finv_pos r0)) (snd ((snd (sm r r0)) (X s)))) (fle_of_eq (calc inv r * (c r * |X s|_E) = inv r * c r * |X s|_E by algebra)))) ;
+End ;
+
+Section (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) (sm : HasSlopeMaps K E T Q c) (X : Path K E) (o : IsOrbit K E T X) ;
+let Dn := (fn (n : Nat) => orbitDerivatives K E Q X n) ;
+Schema derivative_is_orbit (n : Nat) : IsOrbit K E T (Dn n) :=
+  (nat_rec (n. IsOrbit K E T (Dn n)) o (n. h. (slope_is_orbit em K E T lT sT cT M d i M0 bT Q c sm (Dn n) h)) n) ;
+Schema derivative_has_slope (n : Nat) : IsSlopeCurve K E (Dn n) (Dn (succ n)) :=
+  (orbit_has_slope em K E T lT sT cT M d i M0 bT Q c sm (Dn n) (derivative_is_orbit em K E T lT sT cT M d i M0 bT Q c sm X o n)) ;
+Schema derivative_times_positive (n : Nat) (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : 0 < fnat K n * r + s := (later_time_positive em K E T lT sT cT M d i M0 bT (fnat K n * r) s (fmul_nonneg (fnat_nonneg K n) (fst r0)) s0) ;
+Schema orbit_derivative_bound (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) (n : Nat) : |(Dn n) (fnat K n * r + s)|_E <= powered K (inv r * c r) (|X s|_E) n :=
+  (nat_rec (n. |(Dn n) (fnat K n * r + s)|_E <= powered K (inv r * c r) (|X s|_E) n)
+    (fle_of_eq (eq_map (z. |X z|_E) (calc 0 * r + s = s by algebra)))
+    (n. h. (fle_trans (fle_of_eq (eq_map (z. |(Dn (succ n)) z|_E) (calc (fnat K n + 1) * r + s = r + (fnat K n * r + s) by algebra)))
+      (fle_trans (later_slope_bound em K E T lT sT cT M d i M0 bT Q c sm (Dn n) (derivative_is_orbit em K E T lT sT cT M d i M0 bT Q c sm X o n) r (fnat K n * r + s) r0 (derivative_times_positive em K E T lT sT cT M d i M0 bT Q c sm X o n r s r0 s0))
+        (fmul_le (fmul_nonneg (fst (finv_pos r0)) (fst (sm r r0))) h)))) n) ;
 End ;
 End ;
