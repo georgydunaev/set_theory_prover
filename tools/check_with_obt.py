@@ -5,7 +5,7 @@ those of the Standard ML one.
   ./obelisk compile program/obt/programs/check_after.obt -o PROGRAM
   python3 tools/check_with_obt.py PROGRAM FILE.obt ...
 
-The program gets the used files without their proofs, the byte 28 and the file. What it does not do and what is outside of the
+The program gets the used files without their proofs and without the theorems that the file does not need, the byte 28 and the file. What it does not do and what is outside of the
 self-hosted part: following `use` lines and writing out notation (tools/theory_files.py), and completing the arguments that proofs
 leave out (program/obt/obt_fill.ML). A mistake there can make it refuse a proof or check another statement than the reader sees; the
 Standard ML checker depends on the first two in the same way."""
@@ -30,8 +30,8 @@ def lines(verdicts):
 
 def given(files, path):
     """What the program reads for the file."""
-    *used, own = files.closure(os.path.abspath(path))
-    return "\n".join(files.seen_by_users(p) for p in used) + SEPARATOR + theory_arguments.completed(files, own)[0]
+    own = files.closure(os.path.abspath(path))[-1]
+    return "\n".join(files.given(own)) + SEPARATOR + theory_arguments.completed(files, own)[0]
 
 
 def printed(program, text, timeout=110):
