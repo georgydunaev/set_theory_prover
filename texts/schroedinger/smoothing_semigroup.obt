@@ -12,7 +12,7 @@
 # [WHY] The books use the spectral theorem: l e^(-s l) <= 1/s for l >= 0. Here the convex function a is enough: N (T(s) - T(s + h)) is a symmetric operator
 # with values between 0 and |x|^2.
 use "../functional_analysis/selfadjoint_semigroup.obt";
-use "../functional_analysis/operator_root.obt";
+use "../functional_analysis/operator_cone.obt";
 use "../functional_analysis/closed_generator.obt";
 use "../functional_analysis/decay_unique.obt";
 use "product_formula.obt";
@@ -23,9 +23,9 @@ Schema convex_step_numbers (N X Y Z : Scalar) : N * (X - Y) + X = (N + 1) * (Y -
 Schema two_ones (a : Scalar) : 1 * 1 * a = a := (calc 1 * 1 * a = a by algebra) ;
 Schema one_halved_positive (n : Nat) : 0 < powered K half 1 n := (nat_rec (n. 0 < powered K half 1 n) (fzero_lt_one K) (n. i. fhalf_of_pos K (powered K half 1 n) i) n) ;
 Schema one_factor_first (a b : Scalar) : 1 * a + b = a + b := (calc 1 * a + b = a + b by algebra) ;
-Schema factor_moved (m h a : Scalar) : m * (h * a) = (m * h) * a := (calc m * (h * a) = (m * h) * a by algebra) ;
+Schema times_regrouped (m h a : Scalar) : m * (h * a) = (m * h) * a := (calc m * (h * a) = (m * h) * a by algebra) ;
 Schema factor_in_sum (m h e a : Scalar) : m * (h * e + a) = (m * h) * e + m * a := (calc m * (h * e + a) = (m * h) * e + m * a by algebra) ;
-Schema quarters_of_sum (r h : Scalar) : (half * r + half * h) + (half * r + half * h) = r + h :=
+Schema halves_doubled_sum (r h : Scalar) : (half * r + half * h) + (half * r + half * h) = r + h :=
   (eq_trans Scalar ((half * r + half * h) + (half * r + half * h)) ((half * r + half * r) + (half * h + half * h)) (r + h) (calc (half * r + half * h) + (half * r + half * h) = (half * r + half * r) + (half * h + half * h) by algebra) (eq_map2 Scalar Scalar Scalar (p. q. p + q) (half * r + half * r) r (half * h + half * h) h (fhalf_sum K r) (fhalf_sum K h))) ;
 Schema factor_shared (c p q r s : Scalar) : c * (p - q - (r - s)) = c * p - c * q - (c * r - c * s) := (calc c * (p - q - (r - s)) = c * p - c * q - (c * r - c * s) by algebra) ;
 Section (a : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h))
@@ -72,7 +72,7 @@ Schema second_cross (x : Vec) : fhalf Reals *_R Cross E (P x) (S x) =_R formValu
   (eq_map Real Real (p. fhalf Reals *_R p) (Cross E (P x) (S x)) (Cross E x (SP x)) (eq_trans Real (Cross E (P x) (S x)) (Cross E x (P (S x))) (Cross E x (SP x)) (cross_moved E P yP x (S x)) (eq_map Vec Real (v. Cross E x v) (P (S x)) (SP x) (other x)))) ;
 Schema third_cross (x : Vec) : formValue E S (P x) =_R formValue E SPP x :=
   (eq_map Real Real (p. fhalf Reals *_R p) (Cross E (P x) (S (P x))) (Cross E x (SPP x)) (eq_trans Real (Cross E (P x) (S (P x))) (Cross E x (P (S (P x)))) (Cross E x (SPP x)) (cross_moved E P yP x (S (P x))) (eq_map Vec Real (v. Cross E x v) (P (S (P x))) (SPP x) (two_steps x)))) ;
-Schema value_twice (x : Vec) : formValue E S (vsub E x (P x)) =_R formValue E S x -_R formValue E SP x -_R (formValue E SP x -_R formValue E SPP x) :=
+Schema product_value_twice (x : Vec) : formValue E S (vsub E x (P x)) =_R formValue E S x -_R formValue E SP x -_R (formValue E SP x -_R formValue E SPP x) :=
   (eq_trans Real (formValue E S (vsub E x (P x))) (formValue E S x -_R fhalf Reals *_R Cross E x (S (P x)) -_R (fhalf Reals *_R Cross E (P x) (S x) -_R formValue E S (P x))) (formValue E S x -_R formValue E SP x -_R (formValue E SP x -_R formValue E SPP x)) (value_at_difference E S yS x (P x))
     (eq_map2 Real Real Real (p. q. p -_R q) (formValue E S x -_R fhalf Reals *_R Cross E x (S (P x))) (formValue E S x -_R formValue E SP x) (fhalf Reals *_R Cross E (P x) (S x) -_R formValue E S (P x)) (formValue E SP x -_R formValue E SPP x)
       (eq_map Real Real (p. formValue E S x -_R p) (fhalf Reals *_R Cross E x (S (P x))) (formValue E SP x) (first_cross E S P SP SPP yS yP one_step two_steps other x))
@@ -90,7 +90,7 @@ Schema semigroup_sum_twice (r h : Real) (r0 : 0_R <=_R r) (h0 : 0_R <=_R h) (x :
   (eq_trans Vec ((T h) ((T r) ((T h) x))) ((T h) ((T (r +_R h)) x)) ((T (r +_R h +_R h)) x) (eq_map Vec Vec (v. (T h) v) ((T r) ((T h) x)) ((T (r +_R h)) x) (semigroup_sum E n nq G T s r h r0 h0 x)) (semigroup_sum_other E n nq G T s (r +_R h) h (fadd_nonneg Reals r h r0 h0) h0 x)) ;
 Schema orbit_value_convex (h : Real) (h0 : 0_R <=_R h) (x : Vec) (r : Real) (r0 : 0_R <=_R r) : 0_R <=_R formValue E (T r) x -_R formValue E (T (r +_R h)) x -_R (formValue E (T (r +_R h)) x -_R formValue E (T (r +_R h +_R h)) x) :=
   (transport Real (z. 0_R <=_R z) (formValue E (T r) (vsub E x ((T h) x))) (formValue E (T r) x -_R formValue E (T (r +_R h)) x -_R (formValue E (T (r +_R h)) x -_R formValue E (T (r +_R h +_R h)) x))
-    (value_twice E (T r) (T h) (T (r +_R h)) (T (r +_R h +_R h)) ((snd s) r r0) ((snd s) h h0) (fn (x : Vec) => semigroup_sum E n nq G T s r h r0 h0 x) (fn (x : Vec) => semigroup_sum_twice E n nq G T s r h r0 h0 x) (fn (x : Vec) => semigroup_sum_other E n nq G T s r h r0 h0 x) x)
+    (product_value_twice E (T r) (T h) (T (r +_R h)) (T (r +_R h +_R h)) ((snd s) r r0) ((snd s) h h0) (fn (x : Vec) => semigroup_sum E n nq G T s r h r0 h0 x) (fn (x : Vec) => semigroup_sum_twice E n nq G T s r h r0 h0 x) (fn (x : Vec) => semigroup_sum_other E n nq G T s r h r0 h0 x) x)
     (form_value_nonneg E (T r) (symmetric_semigroup_positive E n nq G T s r r0) (vsub E x ((T h) x)))) ;
 Schema value_at_start (x : Vec) : formValue E (T 0_R) x =_R sqnorm x := (eq_trans Real (formValue E (T 0_R) x) (formValue E (fn (x : Vec) => x) x) (sqnorm x) (eq_map Vec Real (v. fhalf Reals *_R Cross E x v) ((T 0_R) x) x ((fst (fst (snd (fst s)))) x)) (form_value_identity E x)) ;
 Schema orbit_value_falls (h : Real) (h0 : 0_R <=_R h) (x : Vec) (k : Nat) : fnat Reals k *_R (formValue E (T (fnat Reals k *_R h)) x -_R formValue E (T (fnat Reals k *_R h +_R h)) x) +_R formValue E (T (fnat Reals k *_R h)) x <=_R sqnorm x :=
@@ -110,7 +110,7 @@ Schema value_falls (r h : Real) (r0 : 0_R <=_R r) (h0 : 0_R <=_R h) (x : Vec) : 
     have p0 : 0_R <=_R p by half_time Reals N r r0
     have q0 : 0_R <=_R q by half_time Reals N h h0
     have ep : p +_R p =_R r by fhalf_sum Reals r
-    have eq : (p +_R q) +_R (p +_R q) =_R r +_R h by quarters_of_sum Reals r h
+    have eq : (p +_R q) +_R (p +_R q) =_R r +_R h by halves_doubled_sum Reals r h
     have a : formValue E (T (r +_R h)) x =_R sqnorm ((T (p +_R q)) x) by eq_trans Real (formValue E (T (r +_R h)) x) (formValue E (T ((p +_R q) +_R (p +_R q))) x) (sqnorm ((T (p +_R q)) x)) (eq_map Real Real (z. formValue E (T z) x) (r +_R h) ((p +_R q) +_R (p +_R q)) (eq_sym Real ((p +_R q) +_R (p +_R q)) (r +_R h) eq)) (value_is_square E n nq G T s (p +_R q) (fadd_nonneg Reals p q p0 q0) x)
     have b : formValue E (T r) x =_R sqnorm ((T p) x) by eq_trans Real (formValue E (T r) x) (formValue E (T (p +_R p)) x) (sqnorm ((T p) x)) (eq_map Real Real (z. formValue E (T z) x) r (p +_R p) (eq_sym Real (p +_R p) r ep)) (value_is_square E n nq G T s p p0 x)
     show formValue E (T (r +_R h)) x <=_R formValue E (T r) x by fle_eq Reals (sqnorm ((T (p +_R q)) x)) (formValue E (T (r +_R h)) x) (sqnorm ((T p) x)) (formValue E (T r) x) (eq_sym Real (formValue E (T (r +_R h)) x) (sqnorm ((T (p +_R q)) x)) a) (eq_sym Real (formValue E (T r) x) (sqnorm ((T p) x)) b) (squares_fall E n nq G T s p q p0 q0 x)
@@ -120,11 +120,11 @@ let r := (fnat Reals k *_R h) ;
 let D := (fn (x : Vec) => vsub E ((T (fnat Reals k *_R h)) x) ((T (fnat Reals k *_R h +_R h)) x)) ;
 let B := (fn (x : Vec) => complex (fnat Reals k) \Scaling (vsub E ((T (fnat Reals k *_R h)) x) ((T (fnat Reals k *_R h +_R h)) x))) ;
 Schema fall_time_nonneg : 0_R <=_R r := (fmul_nonneg Reals (fnat Reals k) h (fnat_nonneg Reals k) h0) ;
-Schema fall_positive : IsPositive E D :=
+Schema step_fall_positive : IsPositive E D :=
   (difference_positive E (T (r +_R h)) (T r) ((snd s) (r +_R h) (fadd_nonneg Reals r h (fall_time_nonneg E n nq G T s k h h0) h0)) ((snd s) r (fall_time_nonneg E n nq G T s k h h0)) (fn (x : Vec) => value_falls E n nq G T s r h (fall_time_nonneg E n nq G T s k h h0) h0 x)) ;
-Schema fall_multiple_positive : IsPositive E B := (positive_multiple E (fnat Reals k) (fnat_nonneg Reals k) D (fall_positive E n nq G T s k h h0)) ;
+Schema fall_multiple_positive : IsPositive E B := (positive_multiple E (fnat Reals k) (fnat_nonneg Reals k) D (step_fall_positive E n nq G T s k h h0)) ;
 Schema fall_value (x : Vec) : formValue E B x =_R fnat Reals k *_R (formValue E (T r) x -_R formValue E (T (r +_R h)) x) :=
-  (eq_trans Real (formValue E B x) (fnat Reals k *_R formValue E D x) (fnat Reals k *_R (formValue E (T r) x -_R formValue E (T (r +_R h)) x)) (form_value_multiple E (fnat Reals k) D (fst (fall_positive E n nq G T s k h h0)) x)
+  (eq_trans Real (formValue E B x) (fnat Reals k *_R formValue E D x) (fnat Reals k *_R (formValue E (T r) x -_R formValue E (T (r +_R h)) x)) (form_value_multiple E (fnat Reals k) D (fst (step_fall_positive E n nq G T s k h h0)) x)
     (eq_map Real Real (z. fnat Reals k *_R z) (formValue E D x) (formValue E (T r) x -_R formValue E (T (r +_R h)) x) (form_value_minus E (T r) (T (r +_R h)) ((snd s) r (fall_time_nonneg E n nq G T s k h h0)) ((snd s) (r +_R h) (fadd_nonneg Reals r h (fall_time_nonneg E n nq G T s k h h0) h0)) x))) ;
 Schema fall_value_small (x : Vec) : formValue E B x <=_R sqnorm x :=
   (transport Real (z. z <=_R sqnorm x) (fnat Reals k *_R (formValue E (T r) x -_R formValue E (T (r +_R h)) x)) (formValue E B x) (eq_sym Real (formValue E B x) (fnat Reals k *_R (formValue E (T r) x -_R formValue E (T (r +_R h)) x)) (fall_value E n nq G T s k h h0 x))
@@ -174,7 +174,7 @@ Schema smoothing_with_error (e : Scalar) (k : Nat) (nr : IsNear K E (stepOf K s 
     have b : m * |(T s) x -_E (T (s + h)) x|_E <= |x|_E by transport Scalar (z. m * |(T z) x -_E (T (z + h)) x|_E <= |x|_E) (m * h) s e1 (st (succ k) h h0 x)
     have d : m * (h * |(T s) y|_E) <= m * (h * e + |(T s) x -_E (T (s + h)) x|_E) by fmul_le K (h * |(T s) y|_E) (h * e + |(T s) x -_E (T (s + h)) x|_E) m (fnat_nonneg K (succ k)) a
     have f : m * (h * e + |(T s) x -_E (T (s + h)) x|_E) = s * e + m * |(T s) x -_E (T (s + h)) x|_E by eq_trans Scalar (m * (h * e + |(T s) x -_E (T (s + h)) x|_E)) ((m * h) * e + m * |(T s) x -_E (T (s + h)) x|_E) (s * e + m * |(T s) x -_E (T (s + h)) x|_E) (factor_in_sum K m h e (|(T s) x -_E (T (s + h)) x|_E)) (eq_map Scalar Scalar (z. z * e + m * |(T s) x -_E (T (s + h)) x|_E) (m * h) s e1)
-    have u : m * (h * |(T s) y|_E) = s * |(T s) y|_E by eq_trans Scalar (m * (h * |(T s) y|_E)) ((m * h) * |(T s) y|_E) (s * |(T s) y|_E) (factor_moved K m h (|(T s) y|_E)) (eq_map Scalar Scalar (z. z * |(T s) y|_E) (m * h) s e1)
+    have u : m * (h * |(T s) y|_E) = s * |(T s) y|_E by eq_trans Scalar (m * (h * |(T s) y|_E)) ((m * h) * |(T s) y|_E) (s * |(T s) y|_E) (times_regrouped K m h (|(T s) y|_E)) (eq_map Scalar Scalar (z. z * |(T s) y|_E) (m * h) s e1)
     show s * |(T s) y|_E <= s * e + |x|_E by fle_trans K (s * |(T s) y|_E) (s * e + m * |(T s) x -_E (T (s + h)) x|_E) (s * e + |x|_E) (fle_eq K (m * (h * |(T s) y|_E)) (s * |(T s) y|_E) (m * (h * e + |(T s) x -_E (T (s + h)) x|_E)) (s * e + m * |(T s) x -_E (T (s + h)) x|_E) u f d)
       (fle_add_both K (s * e) (s * e) (m * |(T s) x -_E (T (s + h)) x|_E) (|x|_E) (fle_refl K (s * e)) b)
   qed ;
@@ -217,7 +217,7 @@ Schema limit_estimate_near (z : Vec E) (e : Scalar) (n : Nat) (a : IsNear K E e 
       (fle_eq K (s * e + s * |L (v n)|_E) (s * (e + |L (v n)|_E)) (s * e + (e + |x|_E)) (s * e + (e + |x|_E)) (calc s * e + s * |L (v n)|_E = s * (e + |L (v n)|_E) by algebra) (refl (s * e + (e + |x|_E)))
         (fle_add_both K (s * e) (s * e) (s * |L (v n)|_E) (e + |x|_E) (fle_refl K (s * e)) (fle_trans K (s * |L (v n)|_E) (|u n|_E) (e + |x|_E) (es (u n) (v n) (g n)) (near_norm K E e (u n) x a))))
       (fle_of_eq K (s * e + (e + |x|_E)) (|x|_E + (s + 1) * e) (calc s * e + (e + |x|_E) = |x|_E + (s + 1) * e by algebra)))) ;
-Schema limit_estimate (z : Vec E) (k : HasLimit K E (fn (n : Nat) => L (v n)) z) : s * |z|_E <= |x|_E :=
+Schema image_limit_estimate (z : Vec E) (k : HasLimit K E (fn (n : Nat) => L (v n)) z) : s * |z|_E <= |x|_E :=
   (fle_with_room K (s * |z|_E) (|x|_E) (fn (d : Scalar) (d0 : 0 < d) =>
     (exists_elim (e. i. (exists_elim (N. a. (fle_trans K (s * |z|_E) (|x|_E + (s + 1) * e) (|x|_E + d)
           (limit_estimate_near em K complete E B cv (x. y. G x y) co cl de L l b1 s s0 ke es x u v h g z e (nadd N zero) (fst (a zero)) (snd (a zero)))
@@ -225,7 +225,7 @@ Schema limit_estimate (z : Vec E) (k : HasLimit K E (fn (n : Nat) => L (v n)) z)
         (eventually_both (n. IsNear K E e (u n) x) (n. IsNear K E e (L (v n)) z) (h e (fst i)) (k e (fst i)))))
       (short_enough K (s + 1) (fadd_nonneg K s 1 (fst s0) (fst (fzero_lt_one K))) d d0)))) ;
 Schema image_in_graph : (Exists (z : Vec E) * Both (G (L x) z) (s * |z|_E <= |x|_E)) :=
-  (exists_elim (z. k. (exists_intro (z. Both (G (L x) z) (s * |z|_E <= |x|_E)) z (both (G (L x) z) (s * |z|_E <= |x|_E) (image_limit_in_graph em K complete E B cv (x. y. G x y) co cl de L l b1 s s0 ke es x u v h g z k) (limit_estimate em K complete E B cv (x. y. G x y) co cl de L l b1 s s0 ke es x u v h g z k))))
+  (exists_elim (z. k. (exists_intro (z. Both (G (L x) z) (s * |z|_E <= |x|_E)) z (both (G (L x) z) (s * |z|_E <= |x|_E) (image_limit_in_graph em K complete E B cv (x. y. G x y) co cl de L l b1 s s0 ke es x u v h g z k) (image_limit_estimate em K complete E B cv (x. y. G x y) co cl de L l b1 s s0 ke es x u v h g z k))))
     (B (fn (n : Nat) => L (v n)) (image_values_cauchy em K complete E B cv (x. y. G x y) co cl de L l b1 s s0 ke es x u v h g))) ;
 End ;
 Schema near_domain_sequence (x : Vec E) : (Exists (u : NormSequence K E) * Both (HasLimit K E u x) (Forall (n : Nat) -> (domainOf K E (x. y. G x y)) (u n))) :=

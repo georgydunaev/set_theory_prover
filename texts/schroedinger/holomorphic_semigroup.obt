@@ -171,11 +171,11 @@ Section (s : Real) (s0 : pos E s) (t : Real) ;
 let q := (fhalf Reals *_R (fhalf Reals *_R s)) ;
 let q2 := (q +_R q) ;
 let four := (1_R +_R 1_R +_R (1_R +_R 1_R)) ;
-Schema quarter_positive : pos E q := (fhalf_of_pos Reals (fhalf Reals *_R s) (fhalf_of_pos Reals s s0)) ;
+Schema time_quarter_positive : pos E q := (fhalf_of_pos Reals (fhalf Reals *_R s) (fhalf_of_pos Reals s s0)) ;
 Schema two_quarters : q2 =_R fhalf Reals *_R s := (fhalf_sum Reals (fhalf Reals *_R s)) ;
 Schema four_quarters_whole : q2 +_R q2 =_R s := (eq_trans Real (q2 +_R q2) (fhalf Reals *_R s +_R fhalf Reals *_R s) s (eq_map Real Real (p. p +_R p) q2 (fhalf Reals *_R s) (two_quarters E n nq one G sG i u T U sT g em hs cc uc d s s0 t)) (fhalf_sum Reals s)) ;
 # e^(-zA) w is in the domain of A for Re z > 0
-Schema complex_time_in_domain (w : Vec) : (Exists (y : Vec) * G (P s t w) y) := (transport Real (p. (Exists (y : Vec) * G (P p t w) y)) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t) (quarters_in_domain E n nq one G sG i u T U sT g em hs cc uc d q (quarter_positive E n nq one G sG i u T U sT g em hs cc uc d s s0 t) t w)) ;
+Schema complex_time_in_domain (w : Vec) : (Exists (y : Vec) * G (P s t w) y) := (transport Real (p. (Exists (y : Vec) * G (P p t w) y)) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t) (quarters_in_domain E n nq one G sG i u T U sT g em hs cc uc d q (time_quarter_positive E n nq one G sG i u T U sT g em hs cc uc d s s0 t) t w)) ;
 Schema complex_time_value_small (w y : Vec) (h : G (P s t w) y) : n y <=_R finv Reals s *_R n w :=
   (exists_elim (z. a. (transport Vec (p. n p <=_R finv Reals s *_R n w) z y (generated_value_single em Reals N (fst hs) (hilbert_is_banach E n nq hs) cc uc (x. y. G x y) T (fst sT) (P s t w) z y (fst a) h)
       (divide_bound Reals s (n z) (n w) s0 (fle_trans Reals (s *_R n z) (n ((U (-_R t)) w)) (n w) (snd a) (without_one Reals (n ((U (-_R t)) w)) (n w) ((fst (snd (snd (snd (snd (fst g)))))) (-_R t) w))))))
@@ -192,7 +192,7 @@ Schema complex_time_derivative (w y : Vec) (h : G (P s t w) y) (R0 a b : Real) (
     have e1 : q2 +_R a +_R q2 =_R s +_R a by eq_trans Real (q2 +_R a +_R q2) ((q2 +_R q2) +_R a) (s +_R a) (middle_last Reals q2 a) (eq_map Real Real (p. p +_R a) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t))
     have h' : G (P (q2 +_R q2) t w) y by transport Real (p. G (P p t w) y) s (q2 +_R q2) (eq_sym Real (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t)) h
     have a1 : 0_R <=_R q2 +_R a by transport Real (p. 0_R <=_R p +_R a) (fhalf Reals *_R s) q2 (eq_sym Real q2 (fhalf Reals *_R s) (two_quarters E n nq one G sG i u T U sT g em hs cc uc d s s0 t)) a0
-    have c : IsNear Reals N bound (P (q2 +_R a +_R q2) (b +_R t) w) (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) by quarters_derivative E n nq one G sG i u T U sT g em hs cc uc d q (quarter_positive E n nq one G sG i u T U sT g em hs cc uc d s s0 t) t w y h' R0 a b aR bR a1
+    have c : IsNear Reals N bound (P (q2 +_R a +_R q2) (b +_R t) w) (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) by quarters_derivative E n nq one G sG i u T U sT g em hs cc uc d q (time_quarter_positive E n nq one G sG i u T U sT g em hs cc uc d s s0 t) t w y h' R0 a b aR bR a1
     have left : P (q2 +_R a +_R q2) (b +_R t) w = P (s +_R a) (t +_R b) w by eq_map2 Real Real Vec (p. r. P p r w) (q2 +_R a +_R q2) (s +_R a) (b +_R t) (t +_R b) e1 (gcomm R b t)
     have right : P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y) = P s t w - fromParts E i a b \Scaling y by eq_trans Vec (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) (P (q2 +_R q2) t w - fromParts E i a b \Scaling y) (P s t w - fromParts E i a b \Scaling y) (scaling_by_parts E n nq one G sG i u T U sT g em hs cc uc d s s0 t a b (P (q2 +_R q2) t w) y) (eq_map Real Vec (p. P p t w - fromParts E i a b \Scaling y) (q2 +_R q2) s (four_quarters_whole E n nq one G sG i u T U sT g em hs cc uc d s s0 t))
     show IsNear Reals N bound (P (s +_R a) (t +_R b) w) (P s t w - fromParts E i a b \Scaling y) by near_replaced Reals N bound (P (q2 +_R a +_R q2) (b +_R t) w) (P (s +_R a) (t +_R b) w) (P (q2 +_R q2) t w - complex a \Scaling y - complex b \Scaling (i \Scaling y)) (P s t w - fromParts E i a b \Scaling y) left right c
