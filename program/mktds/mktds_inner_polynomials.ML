@@ -48,7 +48,8 @@ struct
        {variables = 3, made = fn l => (fn [w, a, _] => part_in l (w, times_in l (a, w)) | _ => wrong "rule"),
         needed = fn l => fn ws => [power_in l (hd ws)], numerals = fn ws => [(List.nth (ws, 1), List.nth (ws, 2))]},
        {variables = 4, made = fn l => (fn [w, s, b, _] => part_in l (w, plus_in l (s, times_in l (b, w))) | _ => wrong "rule"),
-        needed = fn l => (fn ws => [power_in l (hd ws), part_in l (next_in l (hd ws), List.nth (ws, 1))]), numerals = fn ws => [(List.nth (ws, 2), List.nth (ws, 3))]}]
+        needed = fn l => (fn ws => [power_in l (hd ws), part_in l (next_in l (hd ws), List.nth (ws, 1))]), numerals = fn ws =>
+             [(List.nth (ws, 2), List.nth (ws, 3))]}]
 
     (* ---- the formulas ---- *)
     fun code_rule (r : rule) =
@@ -165,7 +166,8 @@ struct
           val both = open_def_with [] h
           val at_0 = move (fn w => member_of w (one_, one_)) (impE (at_points only_zero [hx]) (andE1 both)) (andE2 both)
           val h_one = point [] one_
-      in ([h_one, h_one, zero_point], folded_ (formation set_) (allInI (name_of hx) points (impI (concl h) (raa (step (element hx) set_) (notE zero_is_out at_0))))) end
+      in ([h_one, h_one, zero_point],
+           folded_ (formation set_) (allInI (name_of hx) points (impI (concl h) (raa (step (element hx) set_) (notE zero_is_out at_0))))) end
     (* for the variables of the rule: the entry made is formed, if the entries needed are, and the numerals are numerals *)
     val formed_by_rules = List.map (fn (i, r : rule) =>
       let
@@ -185,7 +187,8 @@ struct
         fun opened_ h use = with_formation h (fn hs => fn (c, e) => use ((hs, c), [e]))
         val none = (no_entries, [])
         val th = case given_ of
-            [] => build none none | [h] => opened_ h (fn s => build s none) | [h, h'] => opened_ h (fn s => opened_ h' (fn s' => build s s')) | _ => wrong "formed_by_rules"
+            [] => build none none | [h] => opened_ h (fn s => build s none) | [h, h'] => opened_ h (fn s => opened_ h' (fn s' => build s s')) | _ =>
+                 wrong "formed_by_rules"
       in all_points vs (impIs (List.map concl (given_ @ others)) th) end) (numbered rules)
     (* goal, from |- n is formed: use gets the rule, the points for its variables, |- n = the entry made, and |- what it needs, where the entries are formed *)
     fun by_formation goal h use = with_formation h (fn hs => fn (c, e) =>

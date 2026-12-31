@@ -11,8 +11,9 @@ struct
     structure R = MKTDSExtensionTruth
     structure O = MKTDSExtensionOrder
     structure Pr = MKTDSProvability
-    open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations MKTDSExtensionTrees
-         MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable MKTDSExtensionNumerals MKTDSExtensionNumeralSums
+    open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionQuotations
+         MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionSubstitution MKTDSExtensionReflection MKTDSExtensionRulesProvable
+         MKTDSExtensionNumerals MKTDSExtensionNumeralSums
          MKTDSExtensionSets MKTDSExtensionAssignments MKTDSInnerPolynomials
     val v = A.variable
     val (n_, y_, x_, z_, u_) = (F.n_, F.y_, F.x_, F.z_, F.u_)
@@ -37,13 +38,15 @@ struct
     val name_of_x = C.tree_code (fn u => u) n_
     val _ = C.tree_code (fn u => u) (sy "code_var" [va])
     val xo = v own_
-    val () = define_predicate ("code_inner_term", "code_only_x_free", "isInnerTermIn", code_and_ [code_truth (number "says_tree" [xo]), code_truth (number "says_term" [xo]),
-          A.forall u_ (oimp (code_truth (number "says_tree" [xu])) (oimp (code_truth (number "says_different" [xu, name_of_x])) (code_truth (number "says_absent" [xu, xo]))))])
+    val () = define_predicate ("code_inner_term", "code_only_x_free", "isInnerTermIn", code_and_
+          [code_truth (number "says_tree" [xo]), code_truth (number "says_term" [xo]), A.forall u_ (oimp (code_truth (number "says_tree" [xu]))
+             (oimp (code_truth (number "says_different" [xu, name_of_x])) (code_truth (number "says_absent" [xu, xo]))))])
     val () = define_predicate ("code_is_polynomial", "code_polynomial_number", "isPolynomialIn", sy "code_or" [R.exists v0 (code_numeral xo (v v0)),
           some_ [v0, v1, v2] (code_and_ [A.equal xo (plus_in in_terms (v v0, v v1)), code_part code_x (v v0), code_numeral (v v1) (v v2)])])
     (* [WHY] The formula for "PA proves" binds F.v0 itself, so u_ is taken. *)
     val () = define_said ("code_equals_part", "equalsPartIn", ["w'", "t'"], R.exists u_ (sy "code_and" [code_part vw' (v u_), code_equation vt' (v u_)]))
-    val () = define_said ("code_equals_polynomial", "equalsPolynomialIn", ["t'"], R.exists u_ (sy "code_and" [sy "code_is_polynomial" [v u_], code_equation vt' (v u_)]))
+    val () = define_said ("code_equals_polynomial", "equalsPolynomialIn", ["t'"],
+          R.exists u_ (sy "code_and" [sy "code_is_polynomial" [v u_], code_equation vt' (v u_)]))
     fun inner t = sy "isInnerTermIn" [vh_, t]
     fun polynomial t = sy "isPolynomialIn" [vh_, t]
     fun equals_part w t = sy "equalsPartIn" [vh_, w, t]
@@ -104,7 +107,8 @@ struct
     fun known_ p = valOf (known name_facts p) handle Option => wrong "names"
     type term_ = {point : thm, is_tree : thm, is_term : thm, absent : thm}
     fun term_of hs h : term_ = case concl h of
-        Node (_, _, [_, q]) => let val [t1, t2, a] = parts 3 (opened_fresh h) in {point = point hs q, is_tree = t1, is_term = t2, absent = a} end | _ => wrong "term_of"
+        Node (_, _, [_, q]) => let val [t1, t2, a] = parts 3 (opened_fresh h) in {point = point hs q, is_tree = t1, is_term = t2, absent = a} end | _ =>
+             wrong "term_of"
     fun without x ({point = hq, absent = a, ...} : term_) =
       let val y = name_point x in impEs (allInE a (point [] y)) [true_tree [] name_facts y, known_ (judgement ("says_different", [y, bound_point]))] end
     fun put_term x q u = if u = var_point x then q else case u of
@@ -159,9 +163,11 @@ struct
                               val less_ = move (less w) (sym e) (O.less_by [] (w, next_in in_points w))
                           in inner_by hs [impE (before_ (point hs w, less_)) p, x_is_inner] (next_in in_points w) end
             | _ => wrong "powers_are_inner")) | _ => wrong "powers_are_inner")
-    fun power_is_inner hs p = case concl p of Node (_, _, [_, Node (_, _, [_, _, w])]) => impE (allInE powers_are_inner (point hs w)) p | _ => wrong "power_is_inner"
+    fun power_is_inner hs p = case concl p of Node (_, _, [_, Node (_, _, [_, _, w])]) => impE (allInE powers_are_inner (point hs w)) p | _ =>
+         wrong "power_is_inner"
     fun part_sides p = case concl p of Node (_, _, [_, Node (_, _, [_, _, Node (_, _, [_, w, s])])]) => (w, s) | _ => wrong "part_sides"
-    val parts_are_inner = by_induction [y_] (oimp (code_part xy xn) (sy "code_and" [sy "code_inner_term" [xn], code_power xy])) (fn (hs, before_) => fn [h] => (fn goal =>
+    val parts_are_inner = by_induction [y_] (oimp (code_part xy xn) (sy "code_and" [sy "code_inner_term" [xn], code_power xy]))
+      (fn (hs, before_) => fn [h] => (fn goal =>
           by_cases hs goal h (fn i => fn hs => fn es => fn facts => fn q => case (i, facts, q) of
               (2, [p, k], Node (_, _, [Node (_, _, [_, t]), _])) => andI2 (inner_by hs [power_is_inner hs p, numeral_is_inner hs k] t) p
             | (3, [p, p', k], Node (_, _, [Node (_, _, [_, t]), _])) =>

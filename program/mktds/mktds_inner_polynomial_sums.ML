@@ -22,7 +22,8 @@ struct
     fun law premises_ (l, r) =
       let val c = List.foldr (fn ((_, (l, r)), q) => oimp (equal l r) q) (equal l r) premises_
       in provable_theorem (by_points (code_all_ names7 c) (fn q => walk 7 q (fn hs => fn p => given_premises p (fn es => fn q => case q of
-           Node (_, _, [l, r]) => combine hs (ListPair.map (fn ((factor, _), e) => (factor (List.map element hs), e)) (premises_, es)) (l, r) | _ => raise MKTDS "law")))) end
+           Node (_, _, [l, r]) => combine hs (ListPair.map (fn ((factor, _), e) => (factor (List.map element hs), e)) (premises_, es)) (l, r) | _ =>
+                raise MKTDS "law")))) end
     fun once _ = one_
     val [by_s, by_t, by_b, by_c, by_w, by_z, by_x] = List.tabulate (7, fn i => fn us => List.nth (us, i))
     (* ---- what is known of the parts ---- *)
@@ -60,7 +61,8 @@ struct
     (* s, t, b, c, w, z, x; [WHY] a law has all seven names, so a term that it does not need is given as 0 *)
     val zero_term = numeral_is_inner [] zero_is_numeral
     fun apply hs law qs ths =
-      let fun at y = case List.find (fn (y', _) => y' = y) qs of SOME (_, h) => (case concl h of Node ("isInnerTermIn", _, _) => h | _ => inner_of hs h) | NONE => zero_term
+      let fun at y = case List.find (fn (y', _) => y' = y) qs of SOME (_, h) => (case concl h of Node ("isInnerTermIn", _, _) => h | _ => inner_of hs h)
+           | NONE => zero_term
       in by_law hs law (List.map at [s, t, b, c, w, z, x]) ths end
     val sums_of_parts = by_induction [F.y_, F.z_] (oimp (code_part xy xn) (oimp (code_part xy xz) (code_equals_part xy (plus_in in_terms (xn, xz)))))
       (fn (hs, before_) => fn [h1, h2] => (fn goal => by_cases hs goal h1 (fn i => fn hs => fn es => fn facts => fn q =>
@@ -77,11 +79,13 @@ struct
                          val (w', s1) = part_sides p1
                          val th = impEs (at_points (before_ (smaller hs es s1)) [point hs w', point hs (#2 (part_sides p2))]) [p1, p2]
                      in with_part hs th (fn (hs, f, e') => part_intro q hs (next_part hs p f k)
-                          (apply hs (List.nth (laws_for_sums, 3)) [(s, p1), (t, p2), (b, k1), (c, k2), (w, p), (z, f), (x, k)] [e', e])) end) end))) | _ => wrong "sums_of_parts")
+                          (apply hs (List.nth (laws_for_sums, 3)) [(s, p1), (t, p2), (b, k1), (c, k2), (w, p), (z, f), (x, k)] [e', e])) end) end))) | _ =>
+                               wrong "sums_of_parts")
     val laws_for_multiples =
       [law [(by_w, (times b c, x))] (times (times b w) c, times x w),
        law [(once, (times s c, z)), (by_w, (times b c, x))] (times (plus s (times b w)) c, plus z (times x w))]
-    val multiples_of_parts = by_induction [F.y_, F.z_, F.x_] (oimp (code_part xy xn) (oimp (code_numeral xz xx) (code_equals_part xy (times_in in_terms (xn, xz)))))
+    val multiples_of_parts = by_induction [F.y_, F.z_, F.x_] (oimp (code_part xy xn) (oimp (code_numeral xz xx)
+         (code_equals_part xy (times_in in_terms (xn, xz)))))
       (fn (hs, before_) => fn [h, k2] => (fn goal => by_cases hs goal h (fn i => fn hs => fn es => fn facts => fn q =>
          let val p = hd facts val k1 = List.last facts
          in numeral_product hs k1 k2 (fn (hs, k, e) =>
@@ -89,6 +93,7 @@ struct
               let val p' = List.nth (facts, 1) val (w', s1) = part_sides p' val (r, m) = numeral_sides k2
                   val th = impEs (at_points (before_ (smaller hs es s1)) (List.map (point hs) [w', r, m])) [p', k2]
               in with_part hs th (fn (hs, f, e') => part_intro q hs (next_part hs p f k)
-                   (apply hs (List.last laws_for_multiples) [(s, p'), (b, k1), (c, k2), (w, p), (z, f), (x, k)] [e', e])) end) end)) | _ => wrong "multiples_of_parts")
+                   (apply hs (List.last laws_for_multiples) [(s, p'), (b, k1), (c, k2), (w, p), (z, f), (x, k)] [e', e])) end) end)) | _ =>
+                        wrong "multiples_of_parts")
   end
 end;

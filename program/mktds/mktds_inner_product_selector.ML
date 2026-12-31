@@ -1,6 +1,6 @@
-(* program/mktds/mktds_inner_product_selector.ML: Example 2 of S. Artemov, arXiv:2403.12272, verified in Peano arithmetic: for all numbers x and y of polynomials
-   exactly one number is selected, the least pair of the number z of a polynomial and a proof of the equation x * y = z. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_inner_polynomials.ML.dev.md. *)
+(* program/mktds/mktds_inner_product_selector.ML: Example 2 of S. Artemov, arXiv:2403.12272, verified in Peano arithmetic: for all numbers x and y of
+   polynomials exactly one number is selected, the least pair of the number z of a polynomial and a proof of the equation x * y = z. Untrusted: every theorem
+   is a value of MKTDSPedestal.thm. Choices: mktds_inner_polynomials.ML.dev.md. *)
 use "mktds/mktds_inner_products.ML";
 structure MKTDSInnerProductSelector =
 struct
@@ -14,8 +14,9 @@ struct
     structure Pr = MKTDSProvability
     structure Q = MKTDSPolynomials
     structure R = MKTDSExtensionTruth
-    open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionReflection
-         MKTDSExtensionNumerals MKTDSExtensionNumeralSums MKTDSExtensionOpenFormulas MKTDSExtensionAssignments MKTDSOpenProvability MKTDSExtensionSets MKTDSInnerPolynomials
+    open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionProvability
+         MKTDSExtensionReflection MKTDSExtensionNumerals MKTDSExtensionNumeralSums MKTDSExtensionOpenFormulas MKTDSExtensionAssignments
+         MKTDSOpenProvability MKTDSExtensionSets MKTDSInnerPolynomials
          MKTDSInnerPolynomialLaws MKTDSInnerPolynomialSums MKTDSInnerProducts
     val v = A.variable
     val (n_, y_, z_, x_, u_, t_, w_) = (F.n_, F.y_, F.z_, F.x_, F.u_, F.t_, F.w_)
@@ -28,7 +29,8 @@ struct
        [WHY] The names of the variables are none that the formula for "PA proves" binds. *)
     fun for_polynomials c = code_all_ [y_, z_] (oimp (code_polynomial (v y_)) (oimp (code_polynomial (v z_)) c))
     (* |- PA proves this for c, where prove gets the points, |- they are numbers of polynomials, and what is to be shown *)
-    fun about_polynomials c prove = #2 (by_points (for_polynomials c) (fn q => walk 2 q (fn hs => fn p => given_premises p (fn hs' => fn goal => prove (hs, hs', goal)))))
+    fun about_polynomials c prove = #2 (by_points (for_polynomials c) (fn q => walk 2 q (fn hs => fn p => given_premises p (fn hs' => fn goal =>
+         prove (hs, hs', goal)))))
     val polynomial_products_in_arithmetic =
       about_polynomials (code_equals_polynomial (code_product (v y_) (v z_))) (fn (hs, hs', _) => impEs (at_points products_of_polynomials hs) hs')
 
@@ -42,7 +44,8 @@ struct
     fun code_selects f g k = sy "code_selects_product" [f, g, k]
     fun product_proof f g k = sy "isProductProofIn" [vh_, f, g, k]
     fun selects f g k = sy "selectsProductIn" [vh_, f, g, k]
-    val exactly_one_selected = R.exists x_ (sy "code_and" [code_selects (v y_) (v z_) (v x_), A.forall n_ (oimp (code_selects (v y_) (v z_) (v n_)) (A.equal (v n_) (v x_)))])
+    val exactly_one_selected = R.exists x_ (sy "code_and" [code_selects (v y_) (v z_) (v x_),
+         A.forall n_ (oimp (code_selects (v y_) (v z_) (v n_)) (A.equal (v n_) (v x_)))])
     val product_selector_verified_in_arithmetic =
       about_polynomials exactly_one_selected (fn (hs, hs', goal) =>
         let
@@ -56,7 +59,8 @@ struct
                val (z, u) = (element (hd hz), element hu)
                val all_ = hu :: hz @ hs
                val k = R.point_pair z u
-               val first = let val p = product_proof f g k in folded_ p (intro_ (body_of p) [hd hz, hu] (fn q => renamed_to q (andIs [refl k, andE1 th, proof_]))) end
+               val first = let val p = product_proof f g k in folded_ p (intro_ (body_of p) [hd hz, hu] (fn q =>
+                    renamed_to q (andIs [refl k, andE1 th, proof_]))) end
              in with_least env (x_, c) goal (point all_ k, renamed_to (R.says env x_ c (point all_ k)) first) (fn (hm, own, minimal) =>
                   let
                     val m = element hm
@@ -98,7 +102,8 @@ struct
       [fn _ => andI2 x_tree (with_x power first_power),
        fn hs => let val h = valOf (#2 (hd hs)) val (t, p) = (andE1 h, andE2 h) val w = (case concl t of Node (_, _, [w, _]) => w | _ => wrong "powers")
                     val u = A.times w Q.variable_
-                in andI2 (M.tree [t, x_tree] u) (at_tree [t] u power (move (fn w' => power (times_ (tree_point w, w'))) (sym x_there) (next_power [tree_point_in t] p))) end]
+                in andI2 (M.tree [t, x_tree] u) (at_tree [t] u power (move (fn w' =>
+                     power (times_ (tree_point w, w'))) (sym x_there) (next_power [tree_point_in t] p))) end]
     val parts_have_points =             (* all w s. (w, s) in higher_parts: s is a tree, and (w, s) is a part *)
       let
         val (w, s) = (V "w1", V "s1")
@@ -118,7 +123,8 @@ struct
                     val e = trans (point_of_tree_term [tw, x_tree] w1) (cong (fn x' => times_ (tree_point w, x')) x_there)
                     val p' = move (fn w1 => part_of w1 (tree_point s)) e p'
                     val u = A.plus s (A.times b w)
-                in andI2 (M.tree [ts, tb, tw] u) (at_tree [ts, tb, tw] u (part_of (tree_point w)) (next_part (hm :: List.map tree_point_in [ts, tb, tw]) pw p' k)) end)
+                in andI2 (M.tree [ts, tb, tw] u) (at_tree [ts, tb, tw] u (part_of (tree_point w)) 
+                     (next_part (hm :: List.map tree_point_in [ts, tb, tw]) pw p' k)) end)
              | _ => wrong "parts"] h
       in allSetI w (allSetI s (impI (concl h) th)) end
     (* p of f, for f in polynomials: numeral gets |- f is in numerals, sum_ gets |- (x, s) is in higher_parts and |- b is in numerals, with f = s + b *)
@@ -132,7 +138,8 @@ struct
            (members (assume c2, fn (hs, h) => members (h, fn (hb, h) => move p (sym (andE2 h)) (sum_ (hs, andE1 h, hb)))))) end
     val polynomials_are_trees =         (* [WHY] by itself, because it does not depend on the extension h *)
       for_all_polynomials (fn u => mem u M.trees) (fn ha => allInE numerals_are_trees ha)
-        (fn (hs, h, hb) => MKTDSNumeralPrograms.term_tree (Q.inner_plus (andE1 (Q.at_pair Q.higher_facts [A.member_set hs, A.member_set x_tree] h), Q.inner_numeral hb)))
+        (fn (hs, h, hb) => MKTDSNumeralPrograms.term_tree (Q.inner_plus (andE1 (Q.at_pair Q.higher_facts [A.member_set hs, A.member_set x_tree] h),
+             Q.inner_numeral hb)))
     val polynomials_have_points =       (* all f in polynomials. the point of f is the number of a polynomial *)
       let fun with_numeral hb use = cut_members (allInE numerals_have_points hb, fn (hm, k) => use (element hb, allInE numerals_are_trees hb, k, hm))
       in for_all_polynomials (polynomial o tree_point) (fn ha => with_numeral ha (fn (_, ta, k, hm) => numeral_polynomial [hm, tree_point_in ta] k))
