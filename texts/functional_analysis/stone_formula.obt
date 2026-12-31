@@ -69,6 +69,22 @@ Schema slope_at_opposite (s a r : Scalar) : slopeAt K (-s) a r = slopeAt K s a r
 Schema bell_at_opposite (s a r : Scalar) : bellAt K (-s) a r = (-1) * bellAt K s a r :=
   (eq_trans Scalar ((-s) * bellCurve K ((-s) * (a - r))) ((-s) * bellCurve K (-(s * (a - r)))) ((-1) * (s * bellCurve K (s * (a - r))))
     (eq_map Scalar Scalar (z. (-s) * bellCurve K z) ((-s) * (a - r)) (-(s * (a - r))) (calc (-s) * (a - r) = -(s * (a - r)) by algebra)) (opposite_bell_scaled K s (s * (a - r)))) ;
+Schema halves_of_error (e : Scalar) : 1 * (half * e) + 1 * (half * e) = e := (calc 1 * (half * e) + 1 * (half * e) = half * e + half * e by algebra = e by fhalf_sum K e) ;
+# the values v and w of the indicators of [a, b] and of ]a, b[ from the sum v + w, which is 0, 1 or 2
+Schema open_value_two (v w : Scalar) (e : v = 1) (d : w = 1) : half * ((v + w) * (v + w) + (-1) * (v + w)) = w :=
+  (calc half * ((v + w) * (v + w) + (-1) * (v + w)) = half * ((1 + w) * (1 + w) + (-1) * (1 + w)) by eq_map Scalar Scalar (z. half * ((z + w) * (z + w) + (-1) * (z + w))) v 1 e at half * ((v + w) * (v + w) + (-1) * (v + w))
+    = half * ((1 + 1) * (1 + 1) + (-1) * (1 + 1)) by eq_map Scalar Scalar (z. half * ((1 + z) * (1 + z) + (-1) * (1 + z))) w 1 d at half * ((1 + w) * (1 + w) + (-1) * (1 + w))
+    = half * 1 + half * 1 by algebra = 1 by fhalf_sum K 1 = w by sym d) ;
+Schema open_value_none (v w : Scalar) (e : v * v = v) (d : w = 0) : half * ((v + w) * (v + w) + (-1) * (v + w)) = w :=
+  (calc half * ((v + w) * (v + w) + (-1) * (v + w)) = half * ((v + 0) * (v + 0) + (-1) * (v + 0)) by eq_map Scalar Scalar (z. half * ((v + z) * (v + z) + (-1) * (v + z))) w 0 d at half * ((v + w) * (v + w) + (-1) * (v + w))
+    = half * (v * v + (-1) * v) by algebra = half * (v + (-1) * v) by e at v * v = 0 by algebra = w by sym d) ;
+Schema square_of_one (v : Scalar) (e : v = 1) : v * v = v := (calc v * v = 1 * v by eq_map Scalar Scalar (z. z * v) v 1 e at v * v = v by algebra) ;
+Schema square_of_none (v : Scalar) (e : v = 0) : v * v = v := (calc v * v = 0 * v by eq_map Scalar Scalar (z. z * v) v 0 e at v * v = 0 by algebra = v by sym e) ;
+Schema closed_value (v w : Scalar) : v + w + (-1) * w = v := (calc v + w + (-1) * w = v by algebra) ;
+Schema factor_divided (h x : Scalar) (h0 : 0 < h) : inv h * (h * x) = x := (calc inv h * (h * x) = inv h * h * x by algebra = 1 * x by finv_left K h (fpos_ne_zero K h h0) = x by algebra) ;
+Schema size_of_unit_value (v : Scalar) (e : Or (v = 1) (v = 0)) : |v| <= 1 :=
+  (or_elim (v = 1) (v = 0) (|v| <= 1) (k. transport Scalar (z. |z| <= 1) 1 v (eq_sym Scalar v 1 k) (fle_of_eq K (|1|) 1 (fabs_of_nonneg K 1 (fst (fzero_lt_one K)))))
+    (k. transport Scalar (z. |z| <= 1) 0 v (eq_sym Scalar v 0 k) (fle_trans K (|0|) 0 1 (fle_of_eq K (|0|) 0 (fabs_zero K)) (fst (fzero_lt_one K)))) e) ;
 Schema opposite_factors (e s : Scalar) (n : e * s = 1) : (-e) * (-s) = 1 := (calc (-e) * (-s) = e * s by algebra = 1 by n) ;
 # numbers with inverses that tend to 0 grow without bound
 Schema inverse_above (b e : Scalar) (e0 : 0 < e) (h : e <= inv (|b| + 1)) : b <= inv e :=
@@ -118,5 +134,135 @@ Schema resolvent_difference (a : Real) (x : Vec) : vsub E ((S' a) x) ((S a) x) =
     (eq_map2 Vec Vec Vec (v. w. vsub E v w) ((S' a) x) ((P a) x - (- (j \Scaling (B a) x))) ((S a) x) ((P a) x - j \Scaling (B a) x) (second_resolvent em E sup A sa Phi c j u e s n S S' h a x)
       (resolvent_is_function em E sup A sa Phi c s a e n j u (S a) (fst (h a)) x))
     (parts_apart_twice em E sup A sa Phi c j u ((P a) x) (j \Scaling (B a) x))) ;
+End ;
+End ;
+
+# ---- the integral of the difference, and its limit ----
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (A : Relation E) (sa : SelfAdjointGraph E A) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsCalculusOf E A Phi)
+  (j : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E j) (n : Map (vectors E) (Rx E)) (nq : NormOf E n)
+  (H : (Pi (t : (el (Rx E))) -> (el (Rx E)))) (i : IsArctangent (cf_reals (field_of E)) H) (Co Si : (Pi (t : (el (Rx E))) -> (el (Rx E)))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si) (h : (el (Rx E))) (qt : IsQuarterTurn (cf_reals (field_of E)) Co h)
+  (a b : (el (Rx E))) (ab : flt (cf_reals (field_of E)) a b) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Resolvents := (Pi (a : Real) -> Operator E) ;
+let minus := (gneg R 1_R) ;
+let M := (h +_R 1_R) ;
+let hM := (fn (t : Real) => arctangent_bounded em Reals sup H i Co Si cs h qt t) ;
+let J v := (j \Scaling v) ;
+Schema quarter_turned_norm (x : Vec) : n (J x) =_R 1_R *_R n x :=
+  (inner_scaled_norm E n nq j 1_R (fst (fzero_lt_one Reals)) (eq_trans Real (1_R *_R 1_R) 1_R (sqabs j) (rone_left (ring Reals) 1_R) (eq_sym Real (sqabs j) 1_R (square_of_imaginary E j u))) x) ;
+Schema quarter_turned_bounded : BoundedBy Reals N N (fn (v : Vec) => J v) 1_R := (fn (x : Vec) => fle_of_eq Reals (n (J x)) (1_R *_R n x) (quarter_turned_norm em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab x)) ;
+Schema quarter_turned_linear : IsLinear Reals N N (fn (v : Vec) => J v) :=
+  (both (Forall (x y : Vec) -> J (x + y) = J x + J y) (Forall (r : Real) (x : Vec) -> J (complex r \Scaling x) = complex r \Scaling J x) (fn (x y : Vec) => scale_sum_of_vectors E j x y)
+    (fn (r : Real) (x : Vec) => eq_sym Vec (complex r \Scaling J x) (J (complex r \Scaling x)) (real_times_imaginary E j u r x))) ;
+Schema quarter_turned_near (e : Real) (x y : Vec) (l : IsNear Reals N e x y) : IsNear Reals N (1_R *_R e +_R 1_R *_R e) (J x + J x) (J y + J y) :=
+  (near_sum Reals N (1_R *_R e) (1_R *_R e) (J x) (J y) (J x) (J y) (near_through Reals N (fn (v : Vec) => J v) (quarter_turned_linear em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab) 1_R (fst (fzero_lt_one Reals)) (quarter_turned_bounded em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab) e x y l)
+    (near_through Reals N (fn (v : Vec) => J v) (quarter_turned_linear em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab) 1_R (fst (fzero_lt_one Reals)) (quarter_turned_bounded em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab) e x y l)) ;
+Schema difference_of_doubles (p q : Vec) : vsub E (p + p) (q + q) = vsub E p q + vsub E p q := (eq_trans Vec (vsub E (p + p) (q + q)) (p + p - (q + q)) (vsub E p q + vsub E p q) (refl (vsub E (p + p) (q + q))) (calc p + p - (q + q) = p - q + (p - q) by algebra)) ;
+Schema quarter_turned_difference (p q : Vec) : vsub E (J p + J p) (J q + J q) = J (vsub E p q) + J (vsub E p q) :=
+  (eq_trans Vec (vsub E (J p + J p) (J q + J q)) (vsub E (J p) (J q) + vsub E (J p) (J q)) (J (vsub E p q) + J (vsub E p q)) (difference_of_doubles em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab (J p) (J q))
+    (eq_map Vec Vec (v. v + v) (vsub E (J p) (J q)) (J (vsub E p q)) (eq_sym Vec (J (vsub E p q)) (vsub E (J p) (J q)) (scale_difference_of_vectors E j p q)))) ;
+Section (e s : (el (Rx E))) (o : Id (el (Rx E)) (rmul (ring (cf_reals (field_of E))) e s) (rone (ring (cf_reals (field_of E))))) (S S' : (Pi (a : (el (Rx E))) -> Operator E)) (hS : AreResolventsBeside em E sup A sa Phi c j u e S S') (x : el (vectors E)) ;
+let U := (fn (t : Real) => (Phi (fn (r : Real) => bellAt Reals s t r)) x) ;
+let V := (fn (t : Real) => (Phi (fn (r : Real) => pointValue Reals H s t r)) x) ;
+let D := (fn (r : Real) => pointValue Reals H s b r +_R minus *_R pointValue Reals H s a r) ;
+let Dif := (fn (t : Real) => vsub E ((S' t) x) ((S t) x)) ;
+Schema quarter_turned_primitive : IsCurvePrimitive Reals N (fn (t : Real) => J (U t)) (fn (t : Real) => J (V t)) a b :=
+  (primitive_through Reals N (fn (v : Vec) => J v) (quarter_turned_linear em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab) 1_R (fst (fzero_lt_one Reals)) (quarter_turned_bounded em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab) U V a b (bell_curve_integral em E sup A sa Phi c n nq H i M hM s x a b)) ;
+Schema difference_primitive : IsCurvePrimitive Reals N Dif (fn (t : Real) => J (V t) + J (V t)) a b :=
+  (fn (r : Real) (ar : a <=_R r) (rb : r <=_R b) (d : Real) (d0 : pos E d) => transport Vec (w. (Exists (m : Real) * Both (pos E m) (SlopeNear Reals N (fn (t : Real) => J (V t) + J (V t)) a b w d r m))) (J (U r) + J (U r)) (Dif r)
+    (eq_sym Vec (Dif r) (J (U r) + J (U r)) (resolvent_difference em E sup A sa Phi c j u e s o S S' hS r x))
+    ((primitive_sum Reals N (fn (t : Real) => J (U t)) (fn (t : Real) => J (U t)) (fn (t : Real) => J (V t)) (fn (t : Real) => J (V t)) a b (quarter_turned_primitive em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e s o S S' hS x) (quarter_turned_primitive em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e s o S S' hS x)) r ar rb d d0)) ;
+Schema difference_integral : IsCurveIntegral Reals N Dif a b (vsub E (J (V b) + J (V b)) (J (V a) + J (V a))) :=
+  (exists_intro (F. Both (IsCurvePrimitive Reals N Dif F a b) (vsub E (J (V b) + J (V b)) (J (V a) + J (V a)) = vsub E (F b) (F a))) (fn (t : Real) => J (V t) + J (V t))
+    (both (IsCurvePrimitive Reals N Dif (fn (t : Real) => J (V t) + J (V t)) a b) (vsub E (J (V b) + J (V b)) (J (V a) + J (V a)) = vsub E (J (V b) + J (V b)) (J (V a) + J (V a))) (difference_primitive em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e s o S S' hS x)
+      (refl (vsub E (J (V b) + J (V b)) (J (V a) + J (V a)))))) ;
+Schema integral_value (w : Vec) (k : IsCurveIntegral Reals N Dif a b w) : w = J ((Phi D) x) + J ((Phi D) x) :=
+  (eq_trans Vec w (vsub E (J (V b) + J (V b)) (J (V a) + J (V a))) (J ((Phi D) x) + J ((Phi D) x))
+    (curve_integral_unique em Reals N sup Dif Dif a b (fst ab) w (vsub E (J (V b) + J (V b)) (J (V a) + J (V a))) k (difference_integral em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e s o S S' hS x) (fn (r : Real) (ar : a <=_R r) (rb : r <=_R b) => refl (Dif r)))
+    (eq_trans Vec (vsub E (J (V b) + J (V b)) (J (V a) + J (V a))) (J (vsub E (V b) (V a)) + J (vsub E (V b) (V a))) (J ((Phi D) x) + J ((Phi D) x)) (quarter_turned_difference em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab (V b) (V a))
+      (eq_map Vec Vec (v. J v + J v) (vsub E (V b) (V a)) ((Phi D) x) (eq_sym Vec ((Phi D) x) (vsub E (V b) (V a)) (point_value_difference em E sup A sa Phi c n nq H i M hM s x a b))))) ;
+End ;
+
+# ---- e(n) tends to 0 ----
+Section (e : (Pi (k : Nat) -> (el (Rx E)))) (e0 : (Forall (k : Nat) -> pos E (e k))) (z : (Forall (d : (el (Rx E))) (d0 : pos E d) -> Eventually (k. fle (cf_reals (field_of E)) (e k) d)))
+  (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E))))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E)))
+  (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (If : IsIndicator em E sup cc un ur (fn (r : (el (Rx E))) => Both (fle (cf_reals (field_of E)) a r) (fle (cf_reals (field_of E)) r b)) f)
+  (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (Ig : IsIndicator em E sup cc un ur (fn (r : (el (Rx E))) => Both (flt (cf_reals (field_of E)) a r) (flt (cf_reals (field_of E)) r b)) g) ;
+let s := (fn (k : Nat) => finv Reals (e k)) ;
+let hf := (fhalf Reals) ;
+let D k := (fn (r : Real) => pointValue Reals H (s k) b r +_R minus *_R pointValue Reals H (s k) a r) ;
+let L := (fn (r : Real) => h *_R (f r +_R g r)) ;
+let W1 r := (Both (a <=_R r) (r <=_R b)) ;
+let W2 r := (Both (flt Reals a r) (flt Reals r b)) ;
+let bound := (M +_R fabs Reals minus *_R M) ;
+Schema ends_grow (d : Real) : Eventually (k. d <=_R s k) := (inverses_grow Reals e e0 z d) ;
+Schema interval_steps_tend (r : Real) : TendsTo Reals (fn (k : Nat) => (D k) r) (L r) :=
+  (interval_values_tend em Reals sup H i Co Si cs h qt s (fn (d : Real) => ends_grow em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig d) a b r ab (f r) (g r) (fn (k : W1 r) => (fst If) r k) (fn (k : Not (W1 r)) => (snd If) r k)
+    (fn (k : W2 r) => (fst Ig) r k) (fn (k : Not (W2 r)) => (snd Ig) r k)) ;
+Schema step_is_borel (k : Nat) : IsBoundedBorel E (D k) bound := (value_difference_borel em E sup A sa Phi c n nq H i M hM (s k) a b) ;
+Schema equal_borel (q q' : RealFun) (m : Real) (hq : IsBoundedBorel E q m) (l : (Forall (r : Real) -> q r =_R q' r)) (m' : Real) (l' : (Forall (r : Real) -> fabs Reals (q' r) <=_R m')) : IsBoundedBorel E q' m' :=
+  (both (IsBorelFunction E q') (Forall (r : Real) -> fabs Reals (q' r) <=_R m') (limit_is_borel E (fn (k : Nat) => q) q' (fn (k : Nat) => fst hq)
+    (fn (r : Real) => transport Real (y. TendsTo Reals (fn (k : Nat) => q r) y) (q r) (q' r) (l r) (tends_constant Reals (q r)))) l') ;
+Schema limit_function_borel : IsBoundedBorel E L bound := (both (IsBorelFunction E L) (Forall (r : Real) -> fabs Reals (L r) <=_R bound) (limit_is_borel E (fn (k : Nat) => D k) L (fn (k : Nat) => fst (step_is_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig k)) (fn (r : Real) => interval_steps_tend em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r))
+  (fn (r : Real) => limit_within_bound Reals (fn (k : Nat) => (D k) r) (L r) bound (fn (k : Nat) => (snd (step_is_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig k)) r) (interval_steps_tend em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r))) ;
+let Q := (fn (r : Real) => finv Reals h *_R L r) ;
+let mQ := (fabs Reals (finv Reals h) *_R bound) ;
+let Sq := (fn (r : Real) => hf *_R (Q r *_R Q r +_R minus *_R Q r)) ;
+Schema quotient_borel : IsBoundedBorel E Q mQ := (borel_multiple em E sup A sa Phi c L bound (finv Reals h) (limit_function_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig)) ;
+Schema polynomial_borel : IsBoundedBorel E Sq (fabs Reals hf *_R (mQ *_R mQ +_R fabs Reals minus *_R mQ)) :=
+  (borel_multiple em E sup A sa Phi c (fn (r : Real) => Q r *_R Q r +_R minus *_R Q r) (mQ *_R mQ +_R fabs Reals minus *_R mQ) hf
+    (bounded_borel_sum E (fn (r : Real) => Q r *_R Q r) (fn (r : Real) => minus *_R Q r) (mQ *_R mQ) (fabs Reals minus *_R mQ) (bounded_borel_product E Q Q mQ mQ (quotient_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig) (quotient_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig)) (borel_multiple em E sup A sa Phi c Q mQ minus (quotient_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig)))) ;
+Schema sum_from_limit (r : Real) : Q r =_R f r +_R g r := (factor_divided Reals h (f r +_R g r) (fst qt)) ;
+Schema closed_zero_or_one (r : Real) : f r *_R f r =_R f r := (or_elim (W1 r) (Not (W1 r)) (f r *_R f r =_R f r) (k. square_of_one Reals (f r) ((fst If) r k)) (k. square_of_none Reals (f r) ((snd If) r k)) (em (W1 r))) ;
+Schema polynomial_value (r : Real) : Sq r =_R g r :=
+  (eq_trans Real (Sq r) (hf *_R ((f r +_R g r) *_R (f r +_R g r) +_R minus *_R (f r +_R g r))) (g r) (eq_map Real Real (y. hf *_R (y *_R y +_R minus *_R y)) (Q r) (f r +_R g r) (sum_from_limit em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r))
+    (or_elim (W2 r) (Not (W2 r)) (hf *_R ((f r +_R g r) *_R (f r +_R g r) +_R minus *_R (f r +_R g r)) =_R g r)
+      (k. open_value_two Reals (f r) (g r) ((fst If) r (both (a <=_R r) (r <=_R b) (fst (fst k)) (fst (snd k)))) ((fst Ig) r k)) (k. open_value_none Reals (f r) (g r) (closed_zero_or_one em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r) ((snd Ig) r k)) (em (W2 r)))) ;
+# the indicators of ]a, b[ and of [a, b] are Borel functions
+Schema open_interval_borel : IsBoundedBorel E g 1_R :=
+  (equal_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig Sq g (fabs Reals hf *_R (mQ *_R mQ +_R fabs Reals minus *_R mQ)) (polynomial_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig) (fn (r : Real) => polynomial_value em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r) 1_R
+    (fn (r : Real) => size_of_unit_value Reals (g r) (or_elim (W2 r) (Not (W2 r)) (Or (g r =_R 1_R) (g r =_R 0_R)) (k. or_left (g r =_R 1_R) (g r =_R 0_R) ((fst Ig) r k)) (k. or_right (g r =_R 1_R) (g r =_R 0_R) ((snd Ig) r k)) (em (W2 r))))) ;
+Schema closed_from_sum (r : Real) : Q r +_R minus *_R g r =_R f r :=
+  (eq_trans Real (Q r +_R minus *_R g r) (f r +_R g r +_R minus *_R g r) (f r) (eq_map Real Real (y. y +_R minus *_R g r) (Q r) (f r +_R g r) (sum_from_limit em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r)) (closed_value Reals (f r) (g r))) ;
+Schema closed_interval_borel : IsBoundedBorel E f 1_R :=
+  (equal_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig (fn (r : Real) => Q r +_R minus *_R g r) f (mQ +_R fabs Reals minus *_R 1_R)
+    (bounded_borel_sum E Q (fn (r : Real) => minus *_R g r) mQ (fabs Reals minus *_R 1_R) (quotient_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig) (borel_multiple em E sup A sa Phi c g 1_R minus (open_interval_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig))) (fn (r : Real) => closed_from_sum em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r) 1_R
+    (fn (r : Real) => size_of_unit_value Reals (f r) (or_elim (W1 r) (Not (W1 r)) (Or (f r =_R 1_R) (f r =_R 0_R)) (k. or_left (f r =_R 1_R) (f r =_R 0_R) ((fst If) r k)) (k. or_right (f r =_R 1_R) (f r =_R 0_R) ((snd If) r k)) (em (W1 r))))) ;
+Schema sum_operator (x : Vec) : (Phi L) x = complex h \Scaling ((Phi f) x + (Phi g) x) :=
+  (eq_trans Vec ((Phi L) x) (complex h \Scaling (Phi (fn (r : Real) => f r +_R g r)) x) (complex h \Scaling ((Phi f) x + (Phi g) x))
+    ((snd (fst (fst (fst c)))) (fn (r : Real) => f r +_R g r) (1_R +_R 1_R) h (bounded_borel_sum E f g 1_R 1_R (closed_interval_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig) (open_interval_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig)) x)
+    (eq_map Vec Vec (v. complex h \Scaling v) ((Phi (fn (r : Real) => f r +_R g r)) x) ((Phi f) x + (Phi g) x) ((fst (fst (fst (fst c)))) f g 1_R 1_R (closed_interval_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig) (open_interval_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig) x))) ;
+Schema doubled_limit (y v : Vec) (l : v = complex h \Scaling y) : J v + J v = complex (h +_R h) \Scaling J y :=
+  (eq_trans Vec (J v + J v) (complex h \Scaling J y + complex h \Scaling J y) (complex (h +_R h) \Scaling J y)
+    (eq_map Vec Vec (w. w + w) (J v) (complex h \Scaling J y) (eq_trans Vec (J v) (J (complex h \Scaling y)) (complex h \Scaling J y) (eq_map Vec Vec (w. J w) v (complex h \Scaling y) l) (eq_sym Vec (complex h \Scaling J y) (J (complex h \Scaling y)) (real_times_imaginary E j u h y))))
+    (eq_sym Vec (complex (h +_R h) \Scaling J y) (complex h \Scaling J y + complex h \Scaling J y) (sum_of_real_multiples E h h (J y)))) ;
+Section (S S' : (Pi (k : Nat) -> (Pi (t : (el (Rx E))) -> Operator E))) (hS : (Forall (k : Nat) -> AreResolventsBeside em E sup A sa Phi c j u (e k) (S k) (S' k))) (x : el (vectors E)) ;
+let Dif k := (fn (t : Real) => vsub E ((S' k t) x) ((S k t) x)) ;
+let Limit := (complex (h +_R h) \Scaling J ((Phi f) x + (Phi g) x)) ;
+Schema product_is_one (k : Nat) : e k *_R s k =_R 1_R := (finv_right Reals (e k) (fpos_ne_zero Reals (e k) (e0 k))) ;
+# See the head of the file.
+Schema stone_integral_exists (k : Nat) : (Exists (w : Vec) * IsCurveIntegral Reals N (Dif k) a b w) :=
+  (exists_intro (w. IsCurveIntegral Reals N (Dif k) a b w) (vsub E (J ((Phi (fn (r : Real) => pointValue Reals H (s k) b r)) x) + J ((Phi (fn (r : Real) => pointValue Reals H (s k) b r)) x)) (J ((Phi (fn (r : Real) => pointValue Reals H (s k) a r)) x) + J ((Phi (fn (r : Real) => pointValue Reals H (s k) a r)) x)))
+    (difference_integral em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab (e k) (s k) (product_is_one em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x k) (S k) (S' k) (hS k) x)) ;
+Schema near_after_turning (d : Real) (k : Nat) (l : IsNear Reals N (hf *_R d) ((Phi (D k)) x) ((Phi L) x)) (w : Vec) (q : IsCurveIntegral Reals N (Dif k) a b w) : IsNear Reals N d w Limit :=
+  (transport Vec (v. IsNear Reals N d v Limit) (J ((Phi (D k)) x) + J ((Phi (D k)) x)) w (eq_sym Vec w (J ((Phi (D k)) x) + J ((Phi (D k)) x)) (integral_value em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab (e k) (s k) (product_is_one em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x k) (S k) (S' k) (hS k) x w q))
+    (transport Vec (v. IsNear Reals N d (J ((Phi (D k)) x) + J ((Phi (D k)) x)) v) (J ((Phi L) x) + J ((Phi L) x)) Limit (doubled_limit em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig ((Phi f) x + (Phi g) x) ((Phi L) x) (sum_operator em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig x))
+      (transport Real (m. IsNear Reals N m (J ((Phi (D k)) x) + J ((Phi (D k)) x)) (J ((Phi L) x) + J ((Phi L) x))) (1_R *_R (hf *_R d) +_R 1_R *_R (hf *_R d)) d (halves_of_error Reals d)
+        (quarter_turned_near em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab (hf *_R d) ((Phi (D k)) x) ((Phi L) x) l)))) ;
+Schema operators_tend (d : Real) (d0 : pos E d) : Eventually (k. dsq E ((Phi (D k)) x) ((Phi L) x) <=_R d) := ((snd (snd c)) (fn (k : Nat) => D k) L bound (fn (k : Nat) => step_is_borel em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig k) (fn (r : Real) => interval_steps_tend em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig r) x d d0) ;
+Schema operators_near (m : Real) (m0 : pos E m) : Eventually (k. IsNear Reals N m ((Phi (D k)) x) ((Phi L) x)) :=
+  (eventually_map (k. dsq E ((Phi (D k)) x) ((Phi L) x) <=_R m *_R m) (k. IsNear Reals N m ((Phi (D k)) x) ((Phi L) x)) (k. l. norm_below_root E n nq (vsub E ((Phi (D k)) x) ((Phi L) x)) m (fst m0) l)
+    (operators_tend em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x (m *_R m) (fmul_pos Reals m m m0 m0))) ;
+# w is within d of the limit for each integral w of the difference with e(k).
+# Example: E = C, A = 0, a = -1, b = 1, x = 1 and e(k) small: the only w is 4 i arctan(1/e(k)), near 2 pi i.
+# Counterexample: the same with e(k) = 1, where w = pi i, and d = 1.
+abbrevFm IntegralsNear (k : Nat) (d : Real) := (Forall (w : Vec) (q : IsCurveIntegral Reals N (Dif k) a b w) -> IsNear Reals N d w Limit) ;
+Schema integrals_near_intro (d : Real) (k : Nat) (l : IsNear Reals N (hf *_R d) ((Phi (D k)) x) ((Phi L) x)) : IntegralsNear em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x k d := (fn (w : Vec) (q : IsCurveIntegral Reals N (Dif k) a b w) => near_after_turning em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x d k l w q) ;
+# See the head of the file.
+Schema stone_formula (d : Real) (d0 : pos E d) : Eventually (k. IntegralsNear em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x k d) :=
+  (eventually_map (k. IsNear Reals N (hf *_R d) ((Phi (D k)) x) ((Phi L) x)) (k. IntegralsNear em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x k d) (k. l. integrals_near_intro em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x d k l) (operators_near em E sup A sa Phi c j u n nq H i Co Si cs h qt a b ab e e0 z cc un ur f If g Ig S S' hS x (hf *_R d) (fhalf_of_pos Reals d d0))) ;
+End ;
 End ;
 End ;
