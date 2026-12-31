@@ -5,11 +5,12 @@
 # IsBorelFunctionOf f T (borel_operators.obt) says that T is f(A).
 # Proved, for bounded measurable f and h, so for bounded Borel functions:
 # - borel_operator_bounded: |f| <= m gives |f(A) x| <= m |x|;
-# - borel_operator_sum, borel_operator_multiple: f(A) + h(A) = (f + h)(A) and b f(A) = (b f)(A);
+# - borel_operator_sum, borel_operator_multiple: f(A) + h(A) = (f + h)(A) and b f(A) = (f b)(A);
 # - borel_operator_commutes: f(A) commutes with each bounded linear operator that commutes with g(A) for all continuous g;
 # - borel_operator_product: f(A) h(A) = (f h)(A);
-# - borel_operator_positive: f >= 0 gives f(A) >= 0;
-# - borel_operator_at_point: A x = a x gives f(A) x = f(a) x.
+# - borel_operator_positive: f >= 0 gives f(A) >= 0; a bound M' + M' for f, with M' > 0, is a premise;
+# - integral_at_point: if the integral of each simple function g is q g(a), then so is that of each integrable function;
+# - borel_operator_at_point: A x = a x gives f(A) x = f(a) x. The premise is IsAtPoint P a x, which follows by eigenvector_at_point.
 #
 # [WHY] For the product, h is first replaced by a continuous function h' near h. Then f(A) h'(A) x = h'(A) f(A) x by the commuting law, and this is near
 # the value of f h', because g h' is near f h' if the continuous g is near f.
@@ -36,6 +37,42 @@ Schema cut_off_nearer (m x y : Scalar) (m0 : 0 <= m) (h : |x| <= m) : (x - clip 
 End ;
 
 # ---- near functions ----
+
+# ---- the integral at a point ----
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema below_after_division (q y C : Scalar) (q0 : 0 < q) (h : q * y <= C) : y <= inv q * C :=
+  proof
+    have a : inv q * (q * y) = y by (calc inv q * (q * y) = inv q * q * y by algebra
+      = 1 * y by finv_left K q (fpos_ne_zero K q q0)
+      = y by algebra)
+    show y <= inv q * C by fle_eq K (inv q * (q * y)) y (inv q * C) (inv q * C) a (refl (inv q * C)) (fmul_le K (q * y) C (inv q) (fst (finv_pos K q q0)) h)
+  qed ;
+Schema flipped_square (a b q : Scalar) : q * ((a - b) * (a - b)) = (b - a) * (b - a) * q := (calc q * ((a - b) * (a - b)) = (b - a) * (b - a) * q by algebra) ;
+Schema factor_first (h t c : Scalar) : h * (t * c) = h * c * t := (calc h * (t * c) = h * c * t by algebra) ;
+Schema square_added_negative (a b : Scalar) : (a + (-b)) * (a + (-b)) = (a - b) * (a - b) := (calc (a + (-b)) * (a + (-b)) = (a - b) * (a - b) by algebra) ;
+Schema bound_from_positive (em : ExcludedMiddle) (a b q t : Scalar) (n : 0 <= q) (t0 : 0 <= t) (h : (Forall (q0 : 0 < q) -> t = q * ((a - b) * (a - b)))) : (b - a) * (b - a) * q <= t :=
+  (or_elim (q = 0) (Not (q = 0)) ((b - a) * (b - a) * q <= t)
+    (o. fle_eq K 0 ((b - a) * (b - a) * q) t t (eq_sym Scalar ((b - a) * (b - a) * q) 0 (eq_trans Scalar ((b - a) * (b - a) * q) ((b - a) * (b - a) * 0) 0 (eq_map Scalar Scalar (y. (b - a) * (b - a) * y) q 0 o) (ring_mul_zero (ring K) ((b - a) * (b - a))))) (refl t) t0)
+    (o. fle_eq K t ((b - a) * (b - a) * q) t t (eq_trans Scalar t (q * ((a - b) * (a - b))) ((b - a) * (b - a) * q) (h (both (0 <= q) (Not (0 = q)) n (fn (y : 0 = q) => o (eq_sym Scalar 0 q y)))) (flipped_square K a b q)) (refl t) (fle_refl K t))
+    (em (q = 0))) ;
+Section (complete : SupremumLaw K) (X : Large) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> Scalar)) (w : IsSimpleIntegral K X L I) (a : X) (q : Scalar) (q0 : 0 < q) (v : (Forall (g : NumFun K X) (h : L g) -> I g = q * g a)) ;
+# If the integral of each simple function g is q g(a), then so is that of each integrable function.
+Schema integral_at_point (f : NumFun K X) (J : Scalar) (j : IntegralIs K X L I f J) : J = q * f a :=
+  proof
+    obtain s where hs by j
+    obtain C where hC by snd (fst (fst hs))
+    let u := (fn (n : Nat) => |(s n) a|)
+    let l := (fst (fst (fst hs)))
+    have b : (Forall (n : Nat) -> I (fn (x : X) => |(s n) x|) = q * u n) by (fn (n : Nat) => v (fn (x : X) => |(s n) x|) (simple_abs K X L I w (s n) (l n)))
+    have c : (Forall (n : Nat) -> psum K u n <= inv q * C) by (fn (n : Nat) => below_after_division K q (psum K u n) C q0
+      (fle_eq K (psum K (fn (n : Nat) => I (fn (x : X) => |(s n) x|)) n) (q * psum K u n) C C (eq_trans Scalar (psum K (fn (n : Nat) => I (fn (x : X) => |(s n) x|)) n) (psum K (fn (n : Nat) => q * u n) n) (q * psum K u n) (psum_same K (fn (n : Nat) => I (fn (x : X) => |(s n) x|)) (fn (n : Nat) => q * u n) b n) (psum_multiple K q u n)) (refl C) (hC n)))
+    have t : SumsTo K (fn (n : Nat) => (s n) a) (f a) by (snd (fst hs)) a (exists_intro (C. PartialSumsBelow K u C) (inv q * C) c)
+    show J = q * f a by tends_unique K (fn (n : Nat) => psum K (fn (n : Nat) => q * (s n) a) n) J (q * f a) (series_same K (fn (n : Nat) => I (s n)) (fn (n : Nat) => q * (s n) a) (fn (n : Nat) => v (s n) (l n)) J (snd hs)) (sums_of_multiple K q (fn (n : Nat) => (s n) a) (f a) t)
+  qed ;
+End ;
+End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E))))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E)))
   (I : (Pi (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (Rx E)))) (w : IsSimpleIntegral (cf_reals (field_of E)) (el (Rx E)) (fn (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) => IsBoundedContinuous E f) I) ;
@@ -88,6 +125,15 @@ Schema sums_near (a b c d : Vec) (e : Real) (h : dsq E a c <=_R quarterReal E e)
 Schema bounded_moves_near (S : Operator E) (sS : SymmetricOperator E S) (c : Real) (c0 : 0_R <=_R c) (bS : (Forall (x : Vec) -> sqnorm (S x) <=_R c *_R sqnorm x)) (y z : Vec) (d e : Real) (h : dsq E y z <=_R d) (k : d *_R c <=_R e) : dsq E (S y) (S z) <=_R e :=
   (transport Vec (u. sqnorm u <=_R e) (S (vsub E y z)) (vsub E (S y) (S z)) (symmetric_sub E S sS y z)
     (fle_trans Reals (sqnorm (S (vsub E y z))) (c *_R dsq E y z) e (bS (vsub E y z)) (fle_trans Reals (c *_R dsq E y z) (c *_R d) e (fmul_le Reals (dsq E y z) d c c0 h) (fle_eq Reals (d *_R c) (c *_R d) e e (rmul_comm (ring Reals) d c) (refl e) k)))) ;
+Schema form_value_of_multiple (T : Operator E) (x : Vec) (t : Real) (h : T x = complex t \Scaling x) : formValue E T x =_R sqnorm x *_R t :=
+  (calc formValue E T x =_R fhalf Reals *_R Cross E x (complex t \Scaling x) by eq_map Vec Real (w. fhalf Reals *_R Cross E x w) (T x) (complex t \Scaling x) h
+      =_R fhalf Reals *_R (t *_R Cross E x x) by cross_scale E x x t
+      =_R fhalf Reals *_R Cross E x x *_R t by factor_first Reals (fhalf Reals) t (Cross E x x)
+      =_R sqnorm x *_R t by form_value_identity E x) ;
+Schema multiples_apart (a b : Real) (x : Vec) : dsq E (complex a \Scaling x) (complex b \Scaling x) =_R (a -_R b) *_R (a -_R b) *_R sqnorm x :=
+  (calc dsq E (complex a \Scaling x) (complex b \Scaling x) =_R sqnorm (complex (a -_R b) \Scaling x) by eq_map Vec Real (z. sqnorm z) (vsub E (complex a \Scaling x) (complex b \Scaling x)) (complex (a -_R b) \Scaling x) (multiple_of_difference E a b x)
+      =_R (a -_R b) *_R (a -_R b) *_R sqnorm x by square_real_multiple E (a -_R b) x) ;
+Schema near_in_two_steps (z u y : Vec) (e : Real) (h : dsq E z u <=_R quarterReal E e) (k : dsq E u y <=_R quarterReal E e) : dsq E z y <=_R e := (near_common E z u y e (dsq_near_flip E z u (quarterReal E e) h) k) ;
 Schema length_as_distance (x : Vec) : dsq E 0 x =_R sqnorm x := (eq_trans Real (dsq E 0 x) (dsq E x 0) (sqnorm x) (dsq_sym E 0 x) (eq_map Vec Real (z. sqnorm z) (vsub E x 0) x (less_nothing E x))) ;
 # a limit of vectors with |y|^2 <= b has this property too
 Schema length_of_limit (z : Vec) (b : Real) (b0 : 0_R <=_R b) (h : (Forall (s : Real) (s0 : pos E s) -> (Exists (y : Vec) * Both (sqnorm y <=_R b) (dsq E z y <=_R s)))) : sqnorm z <=_R b :=
@@ -263,6 +309,59 @@ Schema borel_operator_product : IsBorelFunctionOf em E sup P p uc v nc cc un ur 
       have a : z = T (S x) by dsq_definite E z (T (S x)) (fzero_of_small Reals (dsq E z (T (S x))) (square_nonneg E (vsub E z (T (S x)))) (e. e0. product_value_near em E sup P p uc v nc cc un ur M mi f m hf T hT h n hh S hS x z hz e e0))
       show IsBorelValue em E sup P p uc v nc cc un ur M mi fh x (T (S x)) by transport Vec (y. IsBorelValue em E sup P p uc v nc cc un ur M mi fh x y) z (T (S x)) a hz
     qed) ;
+End ;
+End ;
+Section (f : RealFun) (m : Real) (hf : IsBoundedMeasurable E f m) (T : Op) (hT : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi f T) ;
+# See the head of the file.
+Schema borel_operator_multiple (b : Real) : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi (fn (r : Real) => f r *_R b) (fn (x : Vec) => complex b \Scaling (T x)) :=
+  (fn (x : Vec) => continuous_product_value em E sup P p uc v nc cc un ur M mi f m hf T hT (fn (r : Real) => b) (bounded_continuous_constant E b) (fn (x : Vec) => complex b \Scaling x) (fn (c : Real) => function_of_constant E P c p b) x) ;
+Schema borel_operator_lowered (t : Real) : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi (fn (r : Real) => f r +_R t) (fn (x : Vec) => T x + complex t \Scaling x) :=
+  (borel_operator_sum em E sup P p uc v nc cc un ur M mi f (fn (r : Real) => t) m (fabs Reals t) hf (continuous_bounded_measurable em E sup cc un ur (fn (r : Real) => t) (bounded_continuous_constant E t) (fabs Reals t) (fn (r : Real) => fle_refl Reals (fabs Reals t))) T (fn (x : Vec) => complex t \Scaling x) hT
+    (continuous_borel_operator em E sup P p uc v nc cc un ur M mi (fn (r : Real) => t) (bounded_continuous_constant E t) (fn (x : Vec) => complex t \Scaling x) (fn (c : Real) => function_of_constant E P c p t))) ;
+Section (M' : Real) (m0 : pos E M') (f0 : (Forall (r : Real) -> Both (0_R <=_R f r) (f r <=_R M' +_R M'))) ;
+Schema borel_values_positive (x : Vec) : 0_R <=_R Cross E x (T x) :=
+  proof
+    let t := (-_R M')
+    let g := (fn (r : Real) => f r +_R t)
+    have mt : IsBoundedMeasurable E (fn (r : Real) => t) (fabs Reals t) by continuous_bounded_measurable em E sup cc un ur (fn (r : Real) => t) (bounded_continuous_constant E t) (fabs Reals t) (fn (r : Real) => fle_refl Reals (fabs Reals t))
+    have mg : IsBoundedMeasurable E g M' by both (IsMeasurableForAll E g) (Forall (r : Real) -> fabs Reals (g r) <=_R M') (fst (bounded_measurable_sum em E sup cc un ur f (fn (r : Real) => t) m (fabs Reals t) hf mt)) (fn (r : Real) => middle_distance Reals (f r) M' (fst (f0 r)) (snd (f0 r)))
+    show 0_R <=_R Cross E x (T x) by value_from_vectors E x (T x) M' m0 (borel_operator_bounded em E sup P p uc v nc cc un ur M mi g M' mg (fn (x : Vec) => T x + complex t \Scaling x) (borel_operator_lowered em E sup P p uc v nc cc un ur M mi f m hf T hT t) x)
+  qed ;
+# See the head of the file.
+Schema borel_operator_positive : IsPositive E T :=
+  (positive_from_values E T (borel_operator_symmetric em E sup P p uc v nc cc un ur M mi f m hf T hT) (fn (x : Vec) => fmul_nonneg Reals (fhalf Reals) (Cross E x (T x)) (fst (fhalf_pos Reals)) (borel_values_positive em E sup P p uc v nc cc un ur M mi f m hf T hT M' m0 f0 x))) ;
+End ;
+Section (a : Real) (x : Vec) (i : IsAtPoint E P a x) ;
+Schema vector_integral_at_point (g : RealFun) (k : IsBoundedContinuous E g) : (M x) g =_R sqnorm x *_R g a :=
+  proof
+    obtain G where hG by continuous_function_exists em E sup P p uc v nc g k
+    show (M x) g =_R sqnorm x *_R g a by eq_trans Real ((M x) g) (formValue E G x) (sqnorm x *_R g a) ((mi x) g k G hG) (form_value_of_multiple E G x (g a) (whole_function_at_point em E sup P p uc v g G hG a x i))
+  qed ;
+Schema near_functions_at_point (g : RealFun) (n : Real) (hg : IsBoundedMeasurable E g n) (d : Real) (h : SquareNear Reals Real L (M x) f g d) : dsq E (complex (g a) \Scaling x) (complex (f a) \Scaling x) <=_R d :=
+  proof
+    let z := (dsq E (complex (g a) \Scaling x) (complex (f a) \Scaling x))
+    let s := (fn (r : Real) => (f r -_R g r) *_R (f r -_R g r))
+    obtain t where ht by h
+    have t0 : 0_R <=_R t by integral_is_nonneg em Reals sup Real L (M x) (vector_integral_simple em E sup P p uc v nc cc un ur M mi x) s t (fst ht) (fn (r : Real) => fsquare_nonneg Reals (f r -_R g r))
+    have k : (g a -_R f a) *_R (g a -_R f a) *_R sqnorm x <=_R t by bound_from_positive Reals em (f a) (g a) (sqnorm x) t (square_nonneg E x) t0
+      (fn (q0 : pos E (sqnorm x)) => integral_at_point Reals sup Real L (M x) (vector_integral_simple em E sup P p uc v nc cc un ur M mi x) a (sqnorm x) q0 (fn (g : RealFun) (k : IsBoundedContinuous E g) => vector_integral_at_point em E sup P p uc v nc cc un ur M mi f m hf T hT a x i g k) s t (fst ht))
+    have l : z <=_R t by fle_eq Reals ((g a -_R f a) *_R (g a -_R f a) *_R sqnorm x) z t t (eq_sym Real z ((g a -_R f a) *_R (g a -_R f a) *_R sqnorm x) (multiples_apart E (g a) (f a) x)) (refl t) k
+    show dsq E (complex (g a) \Scaling x) (complex (f a) \Scaling x) <=_R d by fle_trans Reals z t d l (snd ht)
+  qed ;
+Schema continuous_near_at_point (d : Real) (g : RealFun) (G : Op) (h : IsContinuousNear em E sup P p uc v nc cc un ur M mi f x d g G) (z : Vec) (k : dsq E z (G x) <=_R d) : dsq E z (complex (g a) \Scaling x) <=_R d :=
+  (transport Vec (y. dsq E z y <=_R d) (G x) (complex (g a) \Scaling x) (whole_function_at_point em E sup P p uc v g G (snd (fst h)) a x i) k) ;
+Schema near_value_at_point (e : Real) (e0 : pos E e) : dsq E (T x) (complex (f a) \Scaling x) <=_R e :=
+  proof
+    obtain (g : RealFun) where a1 by hT x (quarterReal E e) (fquarter_pos Reals e e0)
+    obtain (G : Op) where a2 by a1
+    obtain n where hn by continuous_near_bounded em E sup P p uc v nc cc un ur M mi f x (quarterReal E e) g G (fst a2)
+    have b : dsq E (T x) (complex (g a) \Scaling x) <=_R quarterReal E e by continuous_near_at_point em E sup P p uc v nc cc un ur M mi f m hf T hT a x i (quarterReal E e) g G (fst a2) (T x) (snd a2)
+    have c : dsq E (complex (g a) \Scaling x) (complex (f a) \Scaling x) <=_R quarterReal E e by near_functions_at_point em E sup P p uc v nc cc un ur M mi f m hf T hT a x i g n hn (quarterReal E e) (snd (fst a2))
+    show dsq E (T x) (complex (f a) \Scaling x) <=_R e by near_in_two_steps E (T x) (complex (g a) \Scaling x) (complex (f a) \Scaling x) e b c
+  qed ;
+# See the head of the file.
+Schema borel_operator_at_point : T x = complex (f a) \Scaling x :=
+  (dsq_definite E (T x) (complex (f a) \Scaling x) (fzero_of_small Reals (dsq E (T x) (complex (f a) \Scaling x)) (square_nonneg E (vsub E (T x) (complex (f a) \Scaling x))) (e. e0. near_value_at_point em E sup P p uc v nc cc un ur M mi f m hf T hT a x i e e0))) ;
 End ;
 End ;
 End ;
