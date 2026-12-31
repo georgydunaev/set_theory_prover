@@ -4,7 +4,8 @@ use "mktds/mktds_list_programs_recursion.ML";
 structure MKTDSListTerms =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSListMembers MKTDSListRecursion
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSListMembers
+         MKTDSListRecursion
     structure A = MKTDSArithmetic
     structure D = MKTDSDecisionPrograms
     structure F = MKTDSArithmeticFormulas
@@ -40,7 +41,8 @@ struct
     fun variable_quotation_run hi (runs as {name, quoted} : name_runs) = run_by_definition hi [quoted] (allInE quotation_of_variable (#result name))
 
     (* ---- the term ---- *)
-    fun longer_run hi (runs : name_runs) rt = run_by_definition hi [#name runs, #quoted runs, rt] (unfold [] (MKTDSVariableLists.longer_list (result_of (#name runs)) (result_of rt)))
+    fun longer_run hi (runs : name_runs) rt =
+      run_by_definition hi [#name runs, #quoted runs, rt] (unfold [] (MKTDSVariableLists.longer_list (result_of (#name runs)) (result_of rt)))
     val term_is_given =
       let fun phi l w = S.is_term_of (l, w)
       in with_quotations (fn quotations => members (list_program ([], []) [] phi
@@ -54,7 +56,8 @@ struct
     fun truth_term_tree hs = let val (h, _, _) = terms_parts hs in M.code_tree (MKTDSExtensionPoints.term_code h) end        (* |- s in trees *)
     val entry_tree = M.code_tree (R.plain_is_code entry_code)
     (* the run of value_of (x, e, v), from the runs of the three terms *)
-    fun value_run hi (rx, re, rv) = run_by_definition hi [constant hi entry_tree, rx, re, rv] (unfold [] (S.value_of (result_of rx, result_of re, result_of rv)))
+    fun value_run hi (rx, re, rv) =
+      run_by_definition hi [constant hi entry_tree, rx, re, rv] (unfold [] (S.value_of (result_of rx, result_of re, result_of rv)))
     fun known_values_run hi runs rs rg =
       let val r = value_run hi (variable_quotation_run hi runs, rs, variable_run hi runs)
       in run_for hi [r, rg] [] (sy "code_and" [result_of r, result_of rg]) end

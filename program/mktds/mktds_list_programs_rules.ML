@@ -5,8 +5,8 @@ use "mktds/mktds_quantifier_rules.ML";
 structure MKTDSListRules =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSListMembers MKTDSListRecursion
-         MKTDSListTerms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSListMembers
+         MKTDSListRecursion MKTDSListTerms
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure F = MKTDSArithmeticFormulas
@@ -85,7 +85,8 @@ struct
       let val goal = oimp before_ after_
           fun rule premises b rest = RP.proof_rule rule_inputs [] (premises @ [oimp vg vf]) goal (Lam (before_, QR.and_intro (vb, vf) b (App (rest, second))))
       in {goal = fn (_ : expr, g, f) => oimp g f, start = RP.proof_rule [h_name] [] [] (oimp truth truth) (Lam (truth, Assumed truth)),
-          same = rule [vb] (Premise 1) (Premise 2), other = rule [vn, by_other] (App (App (Premise 2, Premise 1), first)) (Premise 3), side = fn _ => [], side_facts = fn _ => fn _ => fn _ => []} end
+          same = rule [vb] (Premise 1) (Premise 2), other = rule [vn, by_other] (App (App (Premise 2, Premise 1), first)) (Premise 3),
+          side = fn _ => [], side_facts = fn _ => fn _ => fn _ => []} end
     val ts = List.map RP.as_tree rule_inputs
     fun distribution (a, b) = Axiom (distribution_member h_name ts (a, b))
     val general_kind : kind =
@@ -94,7 +95,7 @@ struct
         val goal = oimp before_ (every after_)
         val joined = oimp vf after_
         (* all_b k: a derivation of "for all y, b" from the premise k that a rule makes first *)
-        fun rule side premises make all_b = QR.composed [] rule_inputs side (premises @ [oimp vg (every vf)]) goal (fn {made, general} => fn us => fn done =>
+        fun rule side premises make all_b = QR.composed [] rule_inputs side (premises @ [oimp vg (every vf)]) goal (fn {made, general, ...} => fn us => fn done =>
           make made us (fn p1 => general h_name p1 (fn p1 =>
           made [] (Lam (vb, Lam (vf, QR.and_intro (vb, vf) (Assumed vb) (Assumed vf)))) (oimp vb joined) (fn p2 => general h_name p2 (fn p2 =>
             let val n = length us
@@ -103,7 +104,7 @@ struct
         val no = assume (not_free vy va)
         val vacuous = Axiom (E.given [set_of (List.nth (rule_inputs, 1))] (vacuous_member h_name (set_ va) no))
       in {goal = fn (y, g, f) => oimp g (A.forall y f),
-          start = QR.composed [] [h_name] [] [] (oimp truth (every truth)) (fn {made, general} => fn _ => fn done =>
+          start = QR.composed [] [h_name] [] [] (oimp truth (every truth)) (fn {made, general, ...} => fn _ => fn done =>
             made [] truth_proof truth (fn p => general h_name p (fn p => made [p] (Lam (truth, Premise 1)) (oimp truth (every truth)) done))),
           same = rule [] [vb] (fn _ => fn us => fn use => use (hd us)) (fn s => s),
           other = rule [concl no] [vn, by_other] (fn made => fn us => fn use => made us (App (Premise 2, Premise 1)) (oimp va vb) use)

@@ -98,7 +98,8 @@ struct
     fun member_base (rel : relation) = let val u = pair zero (#base rel) in A.in_least (u, #class_ rel) (is_set [] u) (fn (cs, _) => hd cs) end
     fun member_more (rel : relation) hy (sl, sv) h =
       let val u = pair (pair (element hy) (set_name sl)) (#more rel (element hy, set_name sv))
-      in A.in_least (u, #class_ rel) (is_set [list_set hy sl, #set_more rel (hy, sv)] u) (fn (cs, lift) => impE (at_all (List.last cs) [hy, sl, sv]) (lift h)) end
+      in A.in_least (u, #class_ rel) (is_set [list_set hy sl, #set_more rel (hy, sv)] u)
+           (fn (cs, lift) => impE (at_all (List.last cs) [hy, sl, sv]) (lift h)) end
     (* |- all sets l, v. if (l, v) is in k, then p(l, v), for a least class k of pairs. clauses gets the class of the pairs in k with p, and says that it is
        closed; into makes a member of it from |- (l, v) in k and |- p(l, v), and out gives the two *)
     fun pairs_induction (k, closed_name) p clauses =
@@ -225,7 +226,8 @@ struct
             let val (ey, el) = pair_parts [set_of hy, sl, sm, set_of hy1] e
                 val th = move (fn w => disj (eq z w) (occurs (z, set_name sm))) (sym ey) th
                 val th = move (fn w => disj (eq z (element hy)) (occurs (z, w))) (sym el) th
-            in orE2 th (orI1 (mem z (T.names_in l)) (assume (eq z (element hy)))) (orI2 (eq z (element hy)) (into_names (set_of h, l) (assume (occurs (z, l))))) end
+            in orE2 th (orI1 (mem z (T.names_in l)) (assume (eq z (element hy))))
+                 (orI2 (eq z (element hy)) (into_names (set_of h, l) (assume (occurs (z, l))))) end
         | _ => wrong "name_in_longer")) end
 
     (* ---- the term of a list ---- *)
@@ -289,7 +291,8 @@ struct
         val (r_list, r_s) = (known_relation s_list, known_relation ss)
         fun case_ l body = let val (h, h') = (assume (T.knows T.list_ (l, vg)), assume (T.knows vs (l, vf)))
           in allSetIs [g, f] (impIs [concl h, concl h'] (body ((sg, h), (sf, h')))) end
-        fun moved (eg, ef) th = move (fn w => A.substitution w vg list_name_ vs) (sym ef) (move (fn w => A.substitution (definiens ef) w list_name_ vs) (sym eg) th)
+        fun moved (eg, ef) th = move (fn w => A.substitution w vg list_name_ vs) (sym ef)
+              (move (fn w => A.substitution (definiens ef) w list_name_ vs) (sym eg) th)
         val truth_ = oimp code_bot code_bot
         val base = case_ zero (fn ((sg, h), (sf, h')) => moved (value_at_empty r_list sg h, value_at_empty r_s sf h')
               (given [ss] (A.substituted_with ([], []) [ss] truth_ truth_ list_name_ vs)))

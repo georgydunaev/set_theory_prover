@@ -1,11 +1,12 @@
 (* program/mktds/mktds_list_programs_changes.ML: a longer list still gives the names of a list their values, and a program gives the proofs. Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md. *)
 use "mktds/mktds_list_programs_rules.ML";
+use "mktds/mktds_code_recursion_values.ML";
 structure MKTDSListChanges =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSListMembers MKTDSListRecursion
-         MKTDSListTerms MKTDSListRules
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSListMembers
+         MKTDSListRecursion MKTDSListTerms MKTDSListRules
     structure A = MKTDSArithmetic
     structure D = MKTDSDecisionPrograms
     structure M = MKTDSArithmeticNumbers
@@ -20,7 +21,8 @@ struct
     fun of_program (th : thm) use = members (th, use)
   in
     (* ---- the theorems of the other parts, with the formulas as they stand here ---- *)
-    val [entry_of_first, entry_of_other, names_are_compared] = List.map assume [S.entry_of_first, S.entry_of_other, S.names_are_compared]
+    val [entry_of_first, entry_of_other] = List.map assume [S.entry_of_first, S.entry_of_other]
+    val names_are_compared = MKTDSCodeValues.names_are_compared
     fun number_equation ty =             (* |- the number of the variable y = the quotation of the variable y *)
       trans (unfold [] (S.variable_number (quotation (element ty)))) (sym (allInE quotation_of_variable ty))
     (* |- the formula (x, e, v) with x = the number of the variable h and the longer list as entry_of_first writes them, as value_formula: ty: |- h in trees *)
@@ -36,8 +38,8 @@ struct
       in (left hi r (h1, h23), left hi rest (h2, h3), right hi rest (h2, h3)) end
 
     (* ---- the longer list ----
-       For the list l of names, let g say that s gives them their values, and f that the longer list (y, y)s does. The program gives (g, (f, u)) with a proof u of
-       "g --> f", or of "g --> for all y, f". It takes s and a code of y, and goes along l. *)
+       For the list l of names, let g say that s gives them their values, and f that the longer list (y, y)s does. The program gives (g, (f, u)) with a
+       proof u of "g --> f", or of "g --> for all y, f". It takes s and a code of y, and goes along l. *)
     val [g1, f1, u1] = List.map V ["g1", "f1", "u1"]
     val [vg1, vf1, vu1] = List.map Var [g1, f1, u1]
     fun result_form P w = ex_in g1 trees (ex_in f1 trees (ex_in u1 trees (conj (eq w (tuple [vg1, vf1, vu1])) (P (vg1, vf1, vu1)))))
@@ -66,7 +68,8 @@ struct
           quotations hi (List.nth (rqs, 1), ty, dz) (fn runs : name_runs =>
             RP.use_rule hi start [#name runs] [y_name] [] (fn (ru, h) =>
               let val rt = constant hi (M.tree [] truth)
-              in done (both hi rt (both hi rt ru), result_intro (says zero) (#result rt, #result rt, #result ru) (andIs [member_base own, member_base longer, h])) end)))
+              in done (both hi rt (both hi rt ru), result_intro (says zero) (#result rt, #result rt, #result ru)
+                  (andIs [member_base own, member_base longer, h])) end)))
         fun step quotations (first, other, compare, same_rule, other_rule) = step_program inputs premises phi (fn (hi, rqs, (rh, _, rv)) => fn done =>
           quotations hi (rh, name_tree hy2, decoded_z) (fn h_runs : name_runs => quotations hi (List.nth (rqs, 1), ty, dz) (fn y_runs : name_runs =>
           with_result (assume (phi vl2 vv2)) (fn (trees3 as (tg, tf, _), e, facts) =>
@@ -85,7 +88,6 @@ struct
               val rn = run_for hi [#quoted h_runs, #quoted y_runs] [] apart_
               val (qh_term, qy_term) = (quotation_is_truth_term (name_tree hy2), quotation_is_truth_term ty)
               val (h_term, y_term) = (variable_is_truth_term hy2, variable_is_truth_term hy)
-              fun at_long f = restated f
             in RP.use_rule hi first [#quoted y_runs, rs, ry] [qy_term, hs, y_term] [] (fn (r1, first_) =>
                RP.use_rule hi other [#quoted h_runs, #quoted y_runs, rs, rh', ry] [qh_term, qy_term, hs, h_term, y_term] [] (fn (r2, other_) =>
                D.run_program hi compare (both hi rh (List.nth (rqs, 1))) [hz2, hz, name_tree hy2, ty] [decoded_z, dz] (fn (rw, answer_) =>

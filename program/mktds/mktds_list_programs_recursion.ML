@@ -37,7 +37,8 @@ struct
     val [hx, hs, ht, ha, hb] = List.map (assume o is_tree) [vx, vs, vt, va, vb]
     val hl = assume (mem (Var (V "l")) lists)
     val vl = element hl
-    fun same_tree hx hd (d, h) = unique (List.map member_set [TE.decoder_is_program, two (h0, hx), hd, hl]) (TE.decoded d, h)          (* |- d = l, for two results for x *)
+    fun same_tree hx hd (d, h) =          (* |- d = l, for two results for x *)
+      unique (List.map member_set [TE.decoder_is_program, two (h0, hx), hd, hl]) (TE.decoded d, h)
     val leaf_is_empty_list =      (* x a leaf that decodes to the list l: l = ∅ *)
       let val (l_, h) = (assume (T.leaf vx), assume (decodes vx vl))
       in allInI x trees (allInI (V "l") lists (impIs [concl l_, concl h] (sym (same_tree hx h0 (TE.leaf_decoded hx l_, h))))) end
@@ -51,10 +52,12 @@ struct
         fun claim t = imp (decodes (pair vs t) vl) (eq vl zero)
         val th = result_for hs (fn (hd1, c1) => T.by_tree_cases claim ht
           (fn l' => result_for ht (fn (hd2, c2) => let val h = assume (decodes (pair vs vt) vl)
-              in impI (concl h) (sym (same_tree (two (hs, ht)) h0 (#computes (pair_decoded (hs, ht) ((hd1, TE.raw c1), (hd2, TE.raw c2)) (Leaf l_, Leaf l')), h))) end))
+              in impI (concl h) (sym (same_tree (two (hs, ht)) h0
+                    (#computes (pair_decoded (hs, ht) ((hd1, TE.raw c1), (hd2, TE.raw c2)) (Leaf l_, Leaf l')), h))) end))
           (fn (ha, hb) => let val hp = two (ha, hb) in result_for hp (fn (hd2, c2) =>
               let val h = assume (decodes (pair vs (element hp)) vl)
-                  val e = same_tree (two (hs, hp)) (M.tree [] (one zero)) (#computes (pair_decoded (hs, hp) ((hd1, TE.raw c1), (hd2, TE.raw c2)) (Leaf l_, Pair (ha, hb))), h)
+                  val e = same_tree (two (hs, hp)) (M.tree [] (one zero))
+                        (#computes (pair_decoded (hs, hp) ((hd1, TE.raw c1), (hd2, TE.raw c2)) (Leaf l_, Pair (ha, hb))), h)
               in impI (concl h) (raa (eq vl zero) (notE (allInE one_is_no_list hl) (sym e))) end) end))
       in allInI s trees (allInI t trees (allInI (V "l") lists (impI (concl l_) th))) end
     val (y1, l1) = (V "y1", V "l1")
@@ -165,6 +168,7 @@ struct
         val typed_ = typed @ [hx2, hl2]
         val premises_ = premises @ [concl decoded_x]
       in exInI (V "k") (D.typed_all typed_ (imps premises_ (gives_w (Var (V "k")) (pair q vx2) (phi vl2)))) hp (all_trees typed_ (impIs premises_ th)) end))
-    fun list_program inputs premises phi base step = along_lists inputs premises phi (base_program inputs premises phi base) (step_program inputs premises phi step)
+    fun list_program inputs premises phi base step =
+      along_lists inputs premises phi (base_program inputs premises phi base) (step_program inputs premises phi step)
   end
 end;
