@@ -67,3 +67,8 @@ Section (K : OrderedField) (M : (rel (ring K))) (dm : (Pi (t : (rel (ring K))) -
 open normed_signs K ;
 Schema growth_nonneg_at (t : Scalar) (t0 : 0 < t) : 0 <= inv (dm t) := (fst (finv_pos K (dm t) (fst ((fst (snd im)) t (fst t0))))) ;
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema width_errors_joined (B Y b g : Scalar) (l : g <= Y * b) : B * b + g <= (B + Y) * b := (transport Scalar (z. B * b + g <= z) (B * b + Y * b) ((B + Y) * b) (calc B * b + Y * b = (B + Y) * b by algebra) (fle_add_both K (B * b) (B * b) g (Y * b) (fle_refl K (B * b)) l)) ;
+End ;
