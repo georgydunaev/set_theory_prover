@@ -364,6 +364,8 @@ functional_analysis/spectral_integral | The integral that belongs to an operator
 functional_analysis/compared_integrals | Two integrals on the same simple functions
 functional_analysis/borel_functions | Borel functions of a real number
 functional_analysis/borel_values | The vector f(A) x for a Borel function f
+functional_analysis/borel_operators | The operator f(A) for a bounded Borel function f
+functional_analysis/borel_calculus | The laws of f(A) for bounded Borel functions
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
