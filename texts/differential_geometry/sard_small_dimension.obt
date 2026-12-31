@@ -1,0 +1,89 @@
+# The image of a space under a map into a space of larger dimension is a null set: Bär, Differential Geometry, Theorem 4.1.8 (Sard), the case dim M < dim R.
+#
+use "sard_on_line.obt";
+use "../integration/cubes.obt";
+use "../integration/product_tents.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema powered_product (x y : Scalar) (n : Nat) : powered K (x * y) 1 n = powered K x 1 n * powered K y 1 n :=
+  (nat_rec (n. powered K (x * y) 1 n = powered K x 1 n * powered K y 1 n) (calc 1 = 1 * 1 by algebra)
+    (n. h. (eq_trans Scalar (x * y * powered K (x * y) 1 n) (x * y * (powered K x 1 n * powered K y 1 n)) (x * powered K x 1 n * (y * powered K y 1 n)) (eq_map Scalar Scalar (z. x * y * z) (powered K (x * y) 1 n) (powered K x 1 n * powered K y 1 n) h)
+      (calc x * y * (powered K x 1 n * powered K y 1 n) = x * powered K x 1 n * (y * powered K y 1 n) by algebra))) n) ;
+Schema powered_nonneg_one (x : Scalar) (h : 0 <= x) (n : Nat) : 0 <= powered K x 1 n :=
+  (nat_rec (n. 0 <= powered K x 1 n) (fst (fzero_lt_one K)) (n. k. fmul_nonneg K x (powered K x 1 n) h k) n) ;
+Schema smaller_powers (B h : Scalar) (n : Nat) : powered K ((B + B) * (half * h) + (B + B) * (half * h)) 1 n = powered K ((B + B) * h + (B + B) * h) 1 n * powered K half 1 n :=
+  (eq_trans Scalar (powered K ((B + B) * (half * h) + (B + B) * (half * h)) 1 n) (powered K (((B + B) * h + (B + B) * h) * half) 1 n) (powered K ((B + B) * h + (B + B) * h) 1 n * powered K half 1 n)
+    (eq_map Scalar Scalar (z. powered K z 1 n) ((B + B) * (half * h) + (B + B) * (half * h)) (((B + B) * h + (B + B) * h) * half) (calc (B + B) * (half * h) + (B + B) * (half * h) = ((B + B) * h + (B + B) * h) * half by algebra))
+    (powered_product K ((B + B) * h + (B + B) * h) half n)) ;
+Schema costs_of_parts (c q : Scalar) (c0 : 0 <= c) (k : Nat) (few : psum K (fn (i : Nat) => q) k <= half) (u : (Pi (i : Nat) -> Scalar)) (e : (Forall (i : Nat) -> u i = c * q)) : psum K u k <= half * c :=
+  (fle_trans K (psum K u k) (c * psum K (fn (i : Nat) => q) k) (half * c)
+    (fle_of_eq K (psum K u k) (c * psum K (fn (i : Nat) => q) k) (eq_trans Scalar (psum K u k) (psum K (fn (i : Nat) => c * q) k) (c * psum K (fn (i : Nat) => q) k) (psum_same K u (fn (i : Nat) => c * q) e k) (psum_multiple K c (fn (i : Nat) => q) k)))
+    (fle_trans K (c * psum K (fn (i : Nat) => q) k) (c * half) (half * c) (fmul_le K (psum K (fn (i : Nat) => q) k) half c c0 few) (fle_of_eq K (c * half) (half * c) (calc c * half = half * c by algebra)))) ;
+Schema half_of_width (B h : Scalar) : half * ((B + B) * h) = B * h := (half_of_double K B h) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) ;
+open normed_signs K ;
+# The part number i of the cube c = (a, h) with the corner a and the side h: the cube with the corner s(i, h, a) and the side h / 2.
+# Example: E = R, s(0, h, a) = a and c = (0, 1): the part 0 is (0, 1/2).
+abbrevTerm cubePart (s : (Pi (n : Nat) (h : Scalar) (a : Vec E) -> Vec E)) (i : Nat) (c : (XYPairs (Vec E) Scalar)) : (XYPairs (Vec E) Scalar) := (xyPair (Vec E) Scalar (((s i) (snd c)) (fst c)) (half * snd c)) ;
+# The side of the cube c = (a, h) is positive and at most d.
+# Example: d = 1 and c = (0, 1/2).
+# Counterexample: d = 1 and c = (0, 2).
+abbrevFm IsSmallCube (d : Scalar) (c : (XYPairs (Vec E) Scalar)) := (Both (0 < snd c) (snd c <= d)) ;
+# y is the value f(x) at a point x of the cube c with R(x). P(a, h) are the cubes.
+# Example: E = F = R, P(a, h) the interval from a to a + h, R(x) for all x, f(x) = x^2, c = (0, 1) and y = 1/4.
+# Counterexample: the same with y = 2.
+abbrevFm IsValueInCube (P : (Pi (a : Vec E) (h : Scalar) (x : Vec E) -> prop)) (f : Fun K E F) (R : Sets (Vec E)) (c : (XYPairs (Vec E) Scalar)) (y : Vec F) := (Exists (x : Vec E) * (Both (((P (fst c)) (snd c)) x) (Both (R x) (f x =_F y)))) ;
+
+Schema part_is_small (d : Scalar) (s : (Pi (n : Nat) (h : Scalar) (a : Vec E) -> Vec E)) (i : Nat) (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) : IsSmallCube K E F d (cubePart K E F s i c) :=
+  (both (0 < half * snd c) (half * snd c <= d) (fhalf_of_pos K (snd c) (fst o)) (fle_trans K (half * snd c) (snd c) d (fst (fhalf_less K (snd c) (fst o))) (snd o))) ;
+Schema parts_cover (k : Nat) (P : (Pi (a : Vec E) (h : Scalar) (x : Vec E) -> prop)) (D : Scalar) (s : (Pi (n : Nat) (h : Scalar) (a : Vec E) -> Vec E)) (e : (Pi (N : Scalar) -> Vec E)) (g : IsCubeFamily K E k P D s e) (f : Fun K E F) (R : Sets (Vec E)) (c : (XYPairs (Vec E) Scalar)) (y : Vec F) (v : IsValueInCube K E F P f R c y)
+  : (Exists (i j : Nat) * Both (Id Nat (nadd (succ i) j) k) (IsValueInCube K E F P f R (cubePart K E F s i c) y)) :=
+  (exists_elim (x. p. (exists_elim (i. t. (exists_elim (j. q.
+      (exists_intro (i. (Exists (j : Nat) * Both (Id Nat (nadd (succ i) j) k) (IsValueInCube K E F P f R (cubePart K E F s i c) y))) i
+        (exists_intro (j. Both (Id Nat (nadd (succ i) j) k) (IsValueInCube K E F P f R (cubePart K E F s i c) y)) j
+          (both (Id Nat (nadd (succ i) j) k) (IsValueInCube K E F P f R (cubePart K E F s i c) y) (fst q)
+            (exists_intro (x. (Both (((P (((s i) (snd c)) (fst c))) (half * snd c)) x) (Both (R x) (f x =_F y)))) x
+              (both (((P (((s i) (snd c)) (fst c))) (half * snd c)) x) (Both (R x) (f x =_F y)) (snd q) (snd p))))))) t))
+    ((((((fst (snd g)) (fst c)) (snd c)) x) (fst p))))) v) ;
+Schema turned_below (x a : Vec E) (m : Scalar) (n : |x -_E a|_E <= m) : |a -_E x|_E <= m := (fle_trans K (|a -_E x|_E) (|x -_E a|_E) m (fle_of_eq K (|a -_E x|_E) (|x -_E a|_E) (norm_swap_change K E x a)) n) ;
+# The value at a point x of the cube with the corner a and the side h is near f(a).
+Schema value_near_corner (f : Fun K E F) (R : Sets (Vec E)) (r C : Scalar) (C0 : 0 <= C) (loc : (Forall (x u : Vec E) (l : |u -_E x|_E <= r) (i : R x) -> |f x -_F f u|_F <= C * |u -_E x|_E)) (D : Scalar) (D0 : 0 <= D) (h : Scalar) (h0 : 0 < h) (a x : Vec E) (n : |x -_E a|_E <= D * h) (l : D * h <= r) (i : R x)
+  : |f x -_F f a|_F <= half * ((C * D + 1 + (C * D + 1)) * h) :=
+  (fle_trans K (|f x -_F f a|_F) (C * |a -_E x|_E) (half * ((C * D + 1 + (C * D + 1)) * h)) ((((loc x) a) (fle_trans K (|a -_E x|_E) (D * h) r (turned_below K E F x a (D * h) n) l)) i)
+    (fle_trans K (C * |a -_E x|_E) ((C * D + 1) * h) (half * ((C * D + 1 + (C * D + 1)) * h))
+      (fle_trans K (C * |a -_E x|_E) (C * (D * h)) ((C * D + 1) * h) (fmul_le K (|a -_E x|_E) (D * h) C C0 (turned_below K E F x a (D * h) n))
+        (le_from K (C * (D * h)) ((C * D + 1) * h) 0 h (fst h0) (calc (C * D + 1) * h + (-(C * (D * h))) = h + (-0) by algebra)))
+      (fle_of_eq K ((C * D + 1) * h) (half * ((C * D + 1 + (C * D + 1)) * h)) (eq_sym Scalar (half * ((C * D + 1 + (C * D + 1)) * h)) ((C * D + 1) * h) (half_of_width K (C * D + 1) h))))) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) (P : (Pi (a : (el (vecs E))) (h : (rel (ring K))) (x : (el (vecs E))) -> prop)) (s : (Pi (n : Nat) (h : (rel (ring K))) (a : (el (vecs E))) -> (el (vecs E))))
+    (e : (Pi (N : (rel (ring K))) -> (el (vecs E)))) (k : Nat) ;
+open normed_signs K ;
+Schema width_is_positive (C D h : Scalar) (C0 : 0 <= C) (D0 : 0 <= D) (h0 : 0 < h) : 0 < (C * D + 1 + (C * D + 1)) * h :=
+  (fmul_pos K (C * D + 1 + (C * D + 1)) h (fadd_pos_right K (C * D + 1) (C * D + 1) (fst (fsuccessor_pos K (C * D) (fmul_nonneg K C D C0 D0))) (fsuccessor_pos K (C * D) (fmul_nonneg K C D C0 D0))) h0) ;
+Schema value_near (D : Scalar) (g : IsCubeFamily K E k P D s e) (f : Fun K E F) (R : Sets (Vec E)) (r C : Scalar) (C0 : 0 <= C) (loc : (Forall (x u : Vec E) (l : |u -_E x|_E <= r) (i : R x) -> |f x -_F f u|_F <= C * |u -_E x|_E)) (d : Scalar) (l : D * d <= r) (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) (y : Vec F) (v : IsValueInCube K E F P f R c y)
+  : |y -_F f (fst c)|_F <= half * ((C * D + 1 + (C * D + 1)) * snd c) :=
+  (exists_elim (x. p. (transport (Vec F) (y. |y -_F f (fst c)|_F <= half * ((C * D + 1 + (C * D + 1)) * snd c)) (f x) y (snd (snd p))
+    (value_near_corner K E F f R r C C0 loc D (fst (fst g)) (snd c) (fst o) (fst c) x (((((snd (fst g)) (fst c)) (snd c)) x) (fst p)) (fle_trans K (D * snd c) (D * d) r (fmul_le K (snd c) d D (fst (fst g)) (snd o)) l) (fst (snd p))))) v) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+    (P : (Pi (a : (el (vecs E))) (h : (rel (ring K))) (x : (el (vecs E))) -> prop)) (s : (Pi (n : Nat) (h : (rel (ring K))) (a : (el (vecs E))) -> (el (vecs E)))) (e : (Pi (N : (rel (ring K))) -> (el (vecs E)))) (n k : Nat) ;
+open normed_signs K ;
+
+Schema small_cubes_null (D : Scalar) (g : IsCubeFamily K E k P D s e) (few : psum K (fn (i : Nat) => powered K half 1 n) k <= half) (A : (Pi (d : Scalar) (z : Vec F) -> NumFun K (Vec F))) (a : IsTentFamily K F J n A) (f : Fun K E F) (R : Sets (Vec E)) (r C : Scalar) (C0 : 0 <= C) (loc : (Forall (x u : Vec E) (l : |u -_E x|_E <= r) (i : R x) -> |f x -_F f u|_F <= C * |u -_E x|_E)) (d : Scalar) (l : D * d <= r) (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => IsValueInCube K E F P f R c y) :=
+  (refined_null em K complete (Vec F) (XYPairs (Vec E) Scalar) (fn (g : NumFun K (Vec F)) => IsBump K F g) J S (fn (i : Nat) (c : (XYPairs (Vec E) Scalar)) => cubePart K E F s i c) k (fn (c : (XYPairs (Vec E) Scalar)) => ((A ((C * D + 1 + (C * D + 1)) * snd c)) (f (fst c)))) (fn (c : (XYPairs (Vec E) Scalar)) => IsSmallCube K E F d c) (fn (i : Nat) (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) => part_is_small K E F d s i c o)
+    (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) => (fst (fst (((a ((C * D + 1 + (C * D + 1)) * snd c)) (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o))) (f (fst c))))))
+    (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) => (snd (fst (((a ((C * D + 1 + (C * D + 1)) * snd c)) (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o))) (f (fst c))))))
+    (fn (c : (XYPairs (Vec E) Scalar)) => (powered K (((C * D + 1 + (C * D + 1)) * snd c) + ((C * D + 1 + (C * D + 1)) * snd c)) 1 n))
+    (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) => fle_of_eq K (J ((A ((C * D + 1 + (C * D + 1)) * snd c)) (f (fst c)))) (powered K (((C * D + 1 + (C * D + 1)) * snd c) + ((C * D + 1 + (C * D + 1)) * snd c)) 1 n) (snd (snd (((a ((C * D + 1 + (C * D + 1)) * snd c)) (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o))) (f (fst c))))))
+    (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) => costs_of_parts K (powered K (((C * D + 1 + (C * D + 1)) * snd c) + ((C * D + 1 + (C * D + 1)) * snd c)) 1 n) (powered K half 1 n)
+      (powered_nonneg_one K (((C * D + 1 + (C * D + 1)) * snd c) + ((C * D + 1 + (C * D + 1)) * snd c)) (fadd_nonneg K ((C * D + 1 + (C * D + 1)) * snd c) ((C * D + 1 + (C * D + 1)) * snd c) (fst (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o))) (fst (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o)))) n) k few
+      (fn (i : Nat) => powered K ((C * D + 1 + (C * D + 1)) * (half * snd c) + (C * D + 1 + (C * D + 1)) * (half * snd c)) 1 n) (fn (i : Nat) => smaller_powers K (C * D + 1) (snd c) n))
+    (fn (c : (XYPairs (Vec E) Scalar)) (y : Vec F) => IsValueInCube K E F P f R c y)
+    (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) (y : Vec F) (v : IsValueInCube K E F P f R c y) => (((fst (snd (((a ((C * D + 1 + (C * D + 1)) * snd c)) (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o))) (f (fst c))))) y) (value_near K E F P s e k D g f R r C C0 loc d l c o y v)))
+    (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) (y : Vec F) (v : IsValueInCube K E F P f R c y) => parts_cover K E F k P D s e g f R c y v) c o) ;
+End ;
