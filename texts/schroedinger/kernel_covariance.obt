@@ -2,13 +2,34 @@
 # If S'(t) V(c) = V(c) S(t) for the translation V(c), then the rows of S' at x are V(c) k(x + c) for the rows k of S, so p'(t, x, y) = p(t, x + c, y + c).
 # From chapter 4 of the author's thesis on Schroedinger operators (#19).
 #
+#   rows_determined     rows are determined by the semigroup, without a premise about an order (rows_unique in kernel_rows.obt has one)
 #   rows_translated     x -> V(c) k(x + c) are rows of S' (AreRows, kernel_rows.obt)
+#   family_translated   kk'(t, x) = V(c) kk(t, x + c) for the families of rows of S and S'
 #
 # In chapter 4 the potential of S' is that of S, moved by c (laplace_covariant in laplace_schroedinger.obt).
 use "row_premises.obt";
 
+Section (K : OrderedField) (E F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) ;
+# V(0) f = f, V(x + y) f = V(x) V(y) f, and V(x) f is not longer than f
+# Example: the translations of L^2. Counterexample: V(x) f = 2^x f on the line, which is longer than f for x > 0.
+abbrevFm IsShortAction := (Both (Both (Forall (f : (el (vecs E))) -> (Id (el (vecs E)) ((V (gzero (vecs F))) f) f)) (Forall (x y : (el (vecs F))) (f : (el (vecs E))) -> (Id (el (vecs E)) ((V (gadd (vecs F) x y)) f) ((V x) ((V y) f))))) (Forall (x : (el (vecs F))) (f : (el (vecs E))) -> (fle K (norm E ((V x) f)) (norm E f)))) ;
+Schema action_is_short (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (act : (IsAction K E (x. y. g x y) F V)) : (IsShortAction K E F V) :=
+  (both (Both (Forall (f : (el (vecs E))) -> (Id (el (vecs E)) ((V (gzero (vecs F))) f) f)) (Forall (x y : (el (vecs F))) (f : (el (vecs E))) -> (Id (el (vecs E)) ((V (gadd (vecs F) x y)) f) ((V x) ((V y) f))))) (Forall (x : (el (vecs F))) (f : (el (vecs E))) -> (fle K (norm E ((V x) f)) (norm E f))) (fst act) (snd (fst (snd act)))) ;
+End ;
+Section (K : OrderedField) (E F : NormedSpace K) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (T : TimeFamily K E) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (M0 : (fle K (rzero (ring K)) M)) (i : (IsDecay K M d)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
+  (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (k k' : (Pi (x : (el (vecs F))) -> (el (vecs E)))) (r : (AreRows K E F M d T V rho t k)) (r' : (AreRows K E F M d T V rho t k')) ;
+open normed_signs K ;
+let d0 := (fst (finv_pos K (d t) (fst ((fst (snd i)) t (fst t0))))) ;
+let near x := (M * (inv (d t) * (inv (d t) * |(V (-_F x)) (rho t)|_E))) ;
+Schema near_rate_nonneg (x : Vec F) : 0 <= near x := (fmul_nonneg K M (inv (d t) * (inv (d t) * |(V (-_F x)) (rho t)|_E)) M0 (fmul_nonneg K (inv (d t)) (inv (d t) * |(V (-_F x)) (rho t)|_E) d0 (fmul_nonneg K (inv (d t)) (|(V (-_F x)) (rho t)|_E) d0 (norm_nonneg K E ((V (-_F x)) (rho t)))))) ;
+Schema rows_determined (x : Vec F) : k x =_E k' x :=
+  (near_equal K E (k x) (k' x) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (s. a.
+      (fle_trans K (|k x -_E k' x|_E) (s * near x + s * near x) e (near_trans K E (s * near x) (s * near x) (k x) ((T (t - s)) ((V (-_F x)) (rho s))) (k' x) (near_flip K E (s * near x) ((T (t - s)) ((V (-_F x)) (rho s))) (k x) (r x s (fst a) (fst (snd a)))) (r' x s (fst a) (fst (snd a))))
+        (fle_eq K (s * (near x + near x)) (s * near x + s * near x) e e (calc s * (near x + near x) = s * near x + s * near x by algebra) (refl e) (snd (snd a)))))
+    (short_time K t (near x + near x) e t0 (fadd_nonneg K (near x) (near x) (near_rate_nonneg K E F M d T V M0 i rho t t0 k k' r r' x) (near_rate_nonneg K E F M d T V M0 i rho t t0 k k' r r' x)) e0)))) ;
+End ;
 Section (K : OrderedField) (E F : NormedSpace K) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (S S' : TimeFamily K E) (V : (Pi (x : (el (vecs F))) -> Fun K E E))
-  (act : (Both (Both (Forall (f : (el (vecs E))) -> (Id (el (vecs E)) ((V (gzero (vecs F))) f) f)) (Forall (x y : (el (vecs F))) (f : (el (vecs E))) -> (Id (el (vecs E)) ((V (gadd (vecs F) x y)) f) ((V x) ((V y) f))))) (Forall (x : (el (vecs F))) (f : (el (vecs E))) -> (fle K (norm E ((V x) f)) (norm E f)))))
+  (act : (IsShortAction K E F V))
   (linV : (MovesDifferences K E F V)) (M0 : (fle K (rzero (ring K)) M)) (i : (IsDecay K M d)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (c : (el (vecs F)))
   (eq : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (f : (el (vecs E))) -> (Id (el (vecs E)) ((S' t) ((V c) f)) ((V c) ((S t) f))))) ;
 open normed_signs K ;
@@ -35,4 +56,6 @@ Schema rows_translated (t : Scalar) (t0 : 0 < t) (k : (Pi (x : X) -> Vec E)) (r 
           (refl (|(S (t - s)) ((V (-_F (x +_F c))) (rho s)) -_E k (x +_F c)|_E)) ((snd act) c ((S (t - s)) ((V (-_F (x +_F c))) (rho s)) -_E k (x +_F c)))) (r (x +_F c) s s0 l))
       (fmul_le K (M * (inv (d t) * (inv (d t) * |(V (-_F (x +_F c))) (rho t)|_E))) (M * (inv (d t) * (inv (d t) * |(V (-_F x)) (rho t)|_E))) s (fst s0) (fmul_le K (inv (d t) * (inv (d t) * |(V (-_F (x +_F c))) (rho t)|_E)) (inv (d t) * (inv (d t) * |(V (-_F x)) (rho t)|_E)) M M0
         (fmul_le K (inv (d t) * |(V (-_F (x +_F c))) (rho t)|_E) (inv (d t) * |(V (-_F x)) (rho t)|_E) (inv (d t)) (D0 t t0) (fmul_le K (|(V (-_F (x +_F c))) (rho t)|_E) (|(V (-_F x)) (rho t)|_E) (inv (d t)) (D0 t t0) (moved_row_size K E F M d S S' V act linV M0 i rho c eq x (rho t)))))))) ;
+Schema family_translated (kk kk' : (Pi (t : Scalar) (x : X) -> Vec E)) (fam : (IsRowFamily K E F M d S V rho kk)) (fam' : (IsRowFamily K E F M d S' V rho kk')) (t : Scalar) (t0 : 0 < t) (x : X) : (kk' t) x =_E (V c) ((kk t) (x +_F c)) :=
+  (rows_determined K E F M d S' V M0 i rho t t0 (kk' t) (fn (x : X) => (V c) ((kk t) (x +_F c))) (fam' t t0) (rows_translated K E F M d S S' V act linV M0 i rho c eq t t0 (kk t) (fam t t0)) x) ;
 End ;

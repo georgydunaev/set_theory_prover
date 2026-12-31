@@ -9,7 +9,6 @@
 #   perturbed_kernel_real                      p(t, x, y) is a real number >= 0
 #   perturbed_kernel_above, _below             e^(-Mt) q(t, x, y) <= p(t, x, y) <= e^(Mt) q(t, x, y), where q is the same function for the rows of P
 #   perturbed_kernel_exists                    all of this together, IsPerturbedKernel
-#   perturbed_rows_unique                      kk(t, x) is determined by S, d, M and rho
 #
 # Letters and premises: as in heat_rows.obt and kernel_operator.obt. x >= 0 means IsPositiveVector (laplace_order.obt).
 use "kernel_operator.obt";
@@ -254,5 +253,4 @@ Schema perturbed_kernel_holds : (IsPerturbedKernel Z E J rpart ipart G m B Q R q
 End ;
 Schema perturbed_kernel_exists (hE : (HilbertSpace Space)) (uv : (UniqueChoice X (el G))) (uw : (UniqueChoice (Sigma (x : X) * Scalar) (el G))) (cn : (CountableChoice Nat)) : (Exists (kk : (Pi (t : Scalar) (x : X) -> (el G))) * (Both (IsRowFamily K H E M d S V rho kk) (IsPerturbedKernel Z E J rpart ipart G m B Q R q n nq V rho d S kk))) :=
   (exists_elim (kk. h. (exists_intro (kk. (Both (IsRowFamily K H E M d S V rho kk) (IsPerturbedKernel Z E J rpart ipart G m B Q R q n nq V rho d S kk))) kk (both (IsRowFamily K H E M d S V rho kk) (IsPerturbedKernel Z E J rpart ipart G m B Q R q n nq V rho d S kk) h (perturbed_kernel_holds em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up kk h cn)))) (perturbed_family_exists em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up hE uv uw)) ;
-Schema perturbed_rows_unique (t : Scalar) (t0 : 0 < t) (k k' : (Pi (x : X) -> (el G))) (r : (AreRows K H E M d S V rho t k)) (r' : (AreRows K H E M d S V rho t k')) (x : X) : (Id (el G) (k x) (k' x)) := (cone_rows_unique em K complete H (x. y. (rpart (ip Space x y))) Cone M d P S E V rho (real_cone_fits em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (semigroup_fits em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (order_fits em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (translations_fit em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) (heat_rows_fit em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV P hP wts rho rows M M0 d i S lS sS bS cS yS kP kS lo up) t t0 k r k' r' x) ;
 End ;
