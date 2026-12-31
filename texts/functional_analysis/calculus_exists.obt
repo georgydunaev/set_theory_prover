@@ -161,4 +161,9 @@ Schema functional_calculus_of_selfadjoint (uf : UniqueChoice (Sigma (x : Vec) * 
     show (Exists (Phi : (Pi (g : RealFun) -> Op)) * Both (IsCalculusOf E A Phi) (Forall (Psi : (Pi (g : RealFun) -> Op)) (c : IsCalculusOf E A Psi) (g : RealFun) (m : Real) (hg : IsBoundedBorel E g m) (x : Vec) -> (Psi g) x = (Phi g) x)) by
       one_calculus em E (fst hs) P uc A sa o f v (snd hs) cc un ur M mi i u ug
   qed ;
+# two functional calculi of a symmetric operator agree
+Schema two_calculi_agree (uf : UniqueChoice (Sigma (x : Vec) * RealFun) Real) (ug : UniqueChoice (Sigma (g : RealFun) * Vec) Vec) (X : Op) (sx : SymmetricOperator E X) (P P' : (Pi (g : RealFun) -> Op)) (p : IsCalculusOf E (GraphOf E X) P) (p' : IsCalculusOf E (GraphOf E X) P')
+    (q : RealFun) (m : Real) (hq : IsBoundedBorel E q m) (x : Vec) : (P q) x = (P' q) x :=
+  (exists_elim (F. a. eq_trans Vec ((P q) x) ((F q) x) ((P' q) x) ((snd a) P p q m hq x) (eq_sym Vec ((P' q) x) ((F q) x) ((snd a) P' p' q m hq x)))
+    (functional_calculus_of_selfadjoint em E hs i u uc un ur cc uf ug (GraphOf E X) (operator_selfadjoint E X sx) (operator_dense E X))) ;
 End ;

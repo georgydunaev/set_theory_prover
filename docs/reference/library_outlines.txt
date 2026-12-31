@@ -402,6 +402,10 @@ functional_analysis/pulled_calculus | Functions of a function of an operator
 functional_analysis/plane_measure | Projection valued measures on the plane
 functional_analysis/plane_projections | The projections of plane sets for two functions of one operator
 functional_analysis/normal_projections | The projection valued measure of a normal operator
+functional_analysis/plane_calculus | Borel functions of the plane and operators for them
+functional_analysis/plane_calculus_unique | Only one calculus of the plane for given coordinates
+functional_analysis/plane_complex | Complex Borel functions of the plane
+functional_analysis/normal_calculus | The bounded Borel functions of a normal operator
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
