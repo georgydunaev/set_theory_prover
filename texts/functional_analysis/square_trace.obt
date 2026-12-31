@@ -1,0 +1,55 @@
+# texts/functional_analysis/square_trace.obt
+# The sum of all |A e(n)|^2 over a complete orthonormal sequence e does not depend on e, and it is the same for A and its adjoint A'. So it is the trace of A A'.
+#
+# How to read the names (e is a sequence of vectors, s a real number):
+#   HasSquareTrace A e s   the sum of all |A e(n)|^2 is s. Then A is called a Hilbert-Schmidt operator, and s is the square of its Hilbert-Schmidt norm
+#   HasTrace T e s         the sum of all <e(n), T e(n)> is s
+# Proved, for a Hilbert space with complete orthonormal sequences e and f:
+# - square_trace_of_adjoint: HasSquareTrace A e s gives HasSquareTrace A' f s;
+# - square_trace_unique: HasSquareTrace A e s gives HasSquareTrace A f s;
+# - trace_of_square: HasSquareTrace A e s gives HasTrace (A A') f s.
+#
+# [WHY] By the equation of Parseval |A e(n)|^2 is the sum of the numbers |<f(m), A e(n)>|^2 = |<A' f(m), e(n)>|^2 over m, and the double series may be summed by columns.
+use "parseval.obt";
+use "../integration/double_series.obt";
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+# See the head of the file.
+# Example: A(x, y) = (2 x, 3 y) on R^2, continued by 0 to l^2, the unit vectors and s = 13.
+# Counterexample: A = 1 on l^2, for each s.
+abbrevFm HasSquareTrace (A : Op) (e : Sequence E) (s : Real) := SumsTo Reals (fn (n : Nat) => sqnorm (A (e n))) s ;
+# See the head of the file. The products are real for the operators T in question, so the sum is one of real numbers t(n).
+# Example: T(x, y) = (2 x, 3 y) on R^2, continued by 0 to l^2, the unit vectors and s = 5.
+# Counterexample: T = 1 on l^2, for each s.
+abbrevFm HasTrace (T : Op) (e : Sequence E) (s : Real) :=
+  (Exists (t : (Pi (n : Nat) -> Real)) * Both (Forall (n : Nat) -> inner (e n) (T (e n)) =_C complex (t n)) (SumsTo Reals t s)) ;
+
+Section (em : ExcludedMiddle) (hil : HilbertSpace E) (A A' : Op) (adj : IsAdjointPair E A A') ;
+Schema entry_turned (x y : Vec) : sqabs (inner y (A x)) =_R sqabs (inner x (A' y)) :=
+  (eq_trans Real (sqabs (inner y (A x))) (sqabs (inner (A x) y)) (sqabs (inner x (A' y))) (modulus_flip E y (A x))
+    (eq_map Complex Real (z. sqabs z) (inner (A x) y) (inner x (A' y)) ((adj x) y))) ;
+# See the head of the file.
+Schema square_trace_of_adjoint (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f) (s : Real) (h : HasSquareTrace E A e s) : HasSquareTrace E A' f s :=
+  (double_series Reals em (fst hil) (fn (n m : Nat) => sqabs (inner (f m) (A (e n)))) (fn (n m : Nat) => modulus_nonneg E (inner (f m) (A (e n))))
+    (fn (n : Nat) => sqnorm (A (e n))) (fn (m : Nat) => sqnorm (A' (f m)))
+    (fn (n : Nat) => parseval E f (fst wf) (A (e n)) em (fst hil) (snd hil) (snd wf))
+    (fn (m : Nat) => series_same Reals (fn (n : Nat) => sqabs (inner (e n) (A' (f m)))) (fn (n : Nat) => sqabs (inner (f m) (A (e n))))
+      (fn (n : Nat) => eq_sym Real (sqabs (inner (f m) (A (e n)))) (sqabs (inner (e n) (A' (f m)))) (entry_turned E em hil A A' adj (e n) (f m))) (sqnorm (A' (f m)))
+      (parseval E e (fst we) (A' (f m)) em (fst hil) (snd hil) (snd we))) s h) ;
+Schema square_as_product (x : Vec) : inner x (A (A' x)) =_C complex (sqnorm (A' x)) :=
+  (eq_trans Complex (inner x (A (A' x))) (inner (A' x) (A' x)) (complex (sqnorm (A' x)))
+    (eq_sym Complex (inner (A' x) (A' x)) (inner x (A (A' x))) (((adjoint_pair_turned E A A' adj) x) (A' x)))
+    (eq_sym Complex (complex (sqnorm (A' x))) (inner (A' x) (A' x)) (square_real E (A' x)))) ;
+# See the head of the file.
+Schema trace_of_square (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f) (s : Real) (h : HasSquareTrace E A e s) : HasTrace E (fn (x : Vec) => A (A' x)) f s :=
+  (exists_intro (t. Both (Forall (n : Nat) -> inner (f n) (A (A' (f n))) =_C complex (t n)) (SumsTo Reals t s)) (fn (n : Nat) => sqnorm (A' (f n)))
+    (both (Forall (n : Nat) -> inner (f n) (A (A' (f n))) =_C complex (sqnorm (A' (f n)))) (SumsTo Reals (fn (n : Nat) => sqnorm (A' (f n))) s)
+      (fn (n : Nat) => square_as_product E em hil A A' adj (f n)) (square_trace_of_adjoint E em hil A A' adj e f we wf s h))) ;
+End ;
+# See the head of the file.
+Schema square_trace_unique (em : ExcludedMiddle) (hil : HilbertSpace E) (A A' : Op) (adj : IsAdjointPair E A A') (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f)
+  (s : Real) (h : HasSquareTrace E A e s) : HasSquareTrace E A f s :=
+  (square_trace_of_adjoint E em hil A' A (adjoint_pair_turned E A A' adj) f f wf wf s (square_trace_of_adjoint E em hil A A' adj e f we wf s h)) ;
+End ;
