@@ -37,7 +37,7 @@ THEOREMS = """(List.map (fn s : MKTDSTheorems.scheme => (#name s, #theorem s)) M
 
 def poly(code, on_line=lambda line: None):
     """Run the SML code and give each line that it prints to on_line."""
-    # [WHY] A limit for the memory, because the loaded library takes what it may have (it is known to need no more than this), and the checkers run beside it.
+    # [WHY] A limit for the memory, because the loaded library takes what it may have (it needs no more than this), and the checkers run beside it.
     with subprocess.Popen(["poly", "-q", "--error-exit", "--minheap", "2000", "--maxheap", "5500"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           cwd=os.path.join(obt_checkers.ROOT, "program"), text=True) as process:
         process.stdin.write(code)
