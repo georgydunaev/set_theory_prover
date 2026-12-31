@@ -1,0 +1,125 @@
+# texts/functional_analysis/wave_generator.obt
+# The group M(t) = C(t) + i S(t) and its slopes, from the laws of cosine and sine (HasCircleLaws: wave_example.obt).
+#
+# How to read the names (wavesOf: wave_multiplier.obt; HasSlope0: time_family.obt; HasWeylRelation: weyl_law.obt; IsCanonicalDomain: weyl_corollary.obt):
+#   HasWaveErrors C S p q     C(h) p is near p and S(h) p is near h q, with errors of at most c h^2
+# Proved:
+# - wave_group_slope: then M has the slope - i q at p. For L^2(R), p = f and q = x f this says that the group e^(itx) has the generator x;
+# - wave_group_flow: M is a unitary flow, if the vectors with a slope are dense;
+# - wave_group_weyl: M has the Weyl relation with a flow U that turns C and S;
+# - wave_group_canonical_pair: then the generators of U and M are a canonical pair on a dense domain (Corollary 2.96 of the notes).
+use "wave_example.obt" ;
+use "weyl_corollary.obt" ;
+
+Section (E : InnerProductSpace) (Cq Sq : (Pi (t : el (Rx E)) -> Operator E)) ;
+open inner_signs E ;
+let WaveBound c B h x y := (dsq E x y <=_R c *_R (h *_R h) *_R (c *_R (h *_R h)) *_R B) ;
+let Errors p q c B := (Both (0_R <=_R c *_R c *_R B) (Forall (h : Real) (h0 : 0_R <=_R h) -> Both (WaveBound c B h ((Cq h) p) p) (WaveBound c B h ((Sq h) p) (complex h \Scaling q)))) ;
+# Example: L^2(R), p = f and q = x f for a function f that is 0 outside of [-1, 1].
+# Counterexample: the same p and q = 0, if f is not 0.
+abbrevFm HasWaveErrors (p q : Vec) := (Exists (c B : Real) * Errors p q c B) ;
+Schema wave_errors_intro (p q : Vec) (c B : Real) (B0 : 0_R <=_R c *_R c *_R B)
+  (k : (Forall (h : Real) (h0 : 0_R <=_R h) -> Both (WaveBound c B h ((Cq h) p) p) (WaveBound c B h ((Sq h) p) (complex h \Scaling q)))) : HasWaveErrors E Cq Sq p q :=
+  (exists_intro (c. (Exists (B : Real) * Errors p q c B)) c (exists_intro (B. Errors p q c B) B
+    (both (0_R <=_R c *_R c *_R B) (Forall (h : Real) (h0 : 0_R <=_R h) -> Both (WaveBound c B h ((Cq h) p) p) (WaveBound c B h ((Sq h) p) (complex h \Scaling q))) B0 k))) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (i : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E i)
+  (Cq Sq : (Pi (t : el (Rx E)) -> Operator E)) (o : HasCircleLaws E Cq Sq) (U : (Pi (t : el (Rx E)) -> Operator E)) (gU : IsUnitaryFlow E n nq U) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+let M := (wavesOf E i u Cq Sq) ;
+let lC := (fst o) ;
+let lS := (fst (snd o)) ;
+let yC := (fst (snd (snd o))) ;
+let yS := (fst (snd (snd (snd o)))) ;
+let cc := (fst (snd (snd (snd (snd o))))) ;
+let sq := (fst (snd (snd (snd (snd (snd o)))))) ;
+let zC := (fst (snd (snd (snd (snd (snd (snd o))))))) ;
+let zS := (fst (snd (snd (snd (snd (snd (snd (snd o)))))))) ;
+let aC := (fst (snd (snd (snd (snd (snd (snd (snd (snd o))))))))) ;
+let aS := (snd (snd (snd (snd (snd (snd (snd (snd (snd o))))))))) ;
+let Sm x y := (HasSlope0 Reals N M x y) ;
+Schema wave_group_linear (t : Real) : IsLinearOperator E (M t) := (waves_linear E i u Cq Sq lC lS t) ;
+Schema wave_group_keeps_square (t : Real) (x : Vec) : sqnorm ((M t) x) =_R sqnorm x := (waves_keep_square E i u Cq Sq lC lS yC yS cc sq t x) ;
+Schema wave_group_family_linear : FamilyLinear Reals N M := (fn (t : Real) => operator_linear E n nq (M t) (wave_group_linear E n nq i u Cq Sq o U gU t)) ;
+Schema wave_group_keeps_norm (t : Real) (x : Vec) : n ((M t) x) =_R n x :=
+  (fsquare_cancel Reals (n ((M t) x)) (n x) (snd (nq ((M t) x))) (snd (nq x))
+    (eq_trans Real (n ((M t) x) *_R n ((M t) x)) (sqnorm ((M t) x)) (n x *_R n x) (fst (nq ((M t) x)))
+      (eq_trans Real (sqnorm ((M t) x)) (sqnorm x) (n x *_R n x) (wave_group_keeps_square E n nq i u Cq Sq o U gU t x) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))))) ;
+Schema wave_group_bounded (t : Real) : BoundedBy Reals N N (M t) 1_R :=
+  (fn (x : Vec) => fle_of_eq Reals (n ((M t) x)) (1_R *_R n x) (eq_trans Real (n ((M t) x)) (n x) (1_R *_R n x) (wave_group_keeps_norm E n nq i u Cq Sq o U gU t x)
+    (eq_sym Real (1_R *_R n x) (n x) (rone_left (ring Reals) (n x))))) ;
+Schema wave_group_slope_multiple (d : Complex) (x y : Vec) (s : Sm x y) : Sm (d \Scaling x) (d \Scaling y) :=
+  (slope_after_bounded Reals N M M (fn (x : Vec) => d \Scaling x) (multiplying_map_linear E n nq U gU d) (1_R +_R sqabs d) (scale_bound_positive E n nq U gU d)
+    (fn (x : Vec) => scale_bound_holds E n nq U gU d x) x y (fn (h : Real) (h0 : 0_R <=_R h) => (snd (wave_group_linear E n nq i u Cq Sq o U gU h)) d x) s) ;
+Schema wave_group_slope_sum (x y z v : Vec) (k : Sm x z) (l : Sm y v) : Sm (x + y) (z + v) :=
+  (slope0_sum Reals N M (wave_group_family_linear E n nq i u Cq Sq o U gU) x z y v k l) ;
+Schema wave_group_start (x : Vec) : (M 0_R) x = x := (waves_start E i u Cq Sq lC lS zC zS x) ;
+Schema wave_group_add (s t : Real) (x : Vec) : (M (s +_R t)) x = (M s) ((M t) x) := (waves_add E i u Cq Sq lC lS aC aS s t x) ;
+Schema wave_group_shrinks (t : Real) (x : Vec) : n ((M t) x) <=_R 1_R *_R n x := ((wave_group_bounded E n nq i u Cq Sq o U gU t) x) ;
+let Bound c B h := (c *_R (h *_R h) *_R (c *_R (h *_R h)) *_R B) ;
+Schema wave_group_cosine_slope (p : Vec) (c B : Real) (B0 : 0_R <=_R c *_R c *_R B)
+  (k : (Forall (h : Real) (h0 : 0_R <=_R h) -> dsq E ((Cq h) p) p <=_R Bound c B h)) : HasSlope0 Reals N (fn (h : Real) (v : Vec) => (Cq h) p) p 0 :=
+  (slope_from_square E n nq (fn (h : Real) => (Cq h) p) p 0 c B B0
+    (fn (h : Real) (h0 : 0_R <=_R h) => transport Vec (v. dsq E ((Cq h) p) v <=_R Bound c B h) p (p - complex h \Scaling 0)
+      (eq_sym Vec (p - complex h \Scaling 0) p (calc p - complex h \Scaling 0 = p - 0 by multiple_of_none E (complex h) = p by algebra)) (k h h0))) ;
+Schema wave_group_sine_target (h : Real) (q : Vec) : i \Scaling (complex h \Scaling q) = 0 - complex h \Scaling (- (i \Scaling q)) :=
+  (eq_trans Vec (i \Scaling (complex h \Scaling q)) (complex h \Scaling (i \Scaling q)) (0 - complex h \Scaling (- (i \Scaling q)))
+    (numbers_swap E i (complex h) q)
+    (step_from_opposite Reals N (complex h \Scaling (i \Scaling q)) (complex h \Scaling (- (i \Scaling q)))
+      (group_hom_neg (vectors E) (vectors E) (v. complex h \Scaling v) (v. z. scale_sum_of_vectors E (complex h) v z) (i \Scaling q)))) ;
+Schema wave_group_sine_slope (p q : Vec) (c B : Real) (B0 : 0_R <=_R c *_R c *_R B)
+  (k : (Forall (h : Real) (h0 : 0_R <=_R h) -> dsq E ((Sq h) p) (complex h \Scaling q) <=_R Bound c B h))
+  : HasSlope0 Reals N (fn (h : Real) (v : Vec) => i \Scaling (Sq h) p) 0 (- (i \Scaling q)) :=
+  (slope_from_square E n nq (fn (h : Real) => i \Scaling (Sq h) p) 0 (- (i \Scaling q)) c B B0
+    (fn (h : Real) (h0 : 0_R <=_R h) => transport Vec (v. dsq E (i \Scaling (Sq h) p) v <=_R Bound c B h) (i \Scaling (complex h \Scaling q))
+      (0 - complex h \Scaling (- (i \Scaling q))) (wave_group_sine_target E n nq i u Cq Sq o U gU h q)
+      (transport Real (r. r <=_R Bound c B h) (dsq E ((Sq h) p) (complex h \Scaling q)) (dsq E (i \Scaling (Sq h) p) (i \Scaling (complex h \Scaling q)))
+        (eq_sym Real (dsq E (i \Scaling (Sq h) p) (i \Scaling (complex h \Scaling q))) (dsq E ((Sq h) p) (complex h \Scaling q))
+          (imaginary_keeps_distance E i u ((Sq h) p) (complex h \Scaling q))) (k h h0)))) ;
+Schema wave_group_slope_by (p q : Vec) (a : HasSlope0 Reals N (fn (h : Real) (v : Vec) => (Cq h) p) p 0)
+  (b : HasSlope0 Reals N (fn (h : Real) (v : Vec) => i \Scaling (Sq h) p) 0 (- (i \Scaling q))) : Sm p (- (i \Scaling q)) :=
+  (transport Vec (v. Sm p v) (0 + (- (i \Scaling q))) (- (i \Scaling q)) (calc 0 + (- (i \Scaling q)) = - (i \Scaling q) by algebra)
+    (slope_of_same_values Reals N (fn (h : Real) (z : Vec) => (Cq h) p + i \Scaling (Sq h) p) M p (0 + (- (i \Scaling q)))
+      (fn (h : Real) => refl ((Cq h) p + i \Scaling (Sq h) p))
+      (transport Vec (v. HasSlope0 Reals N (fn (h : Real) (z : Vec) => (Cq h) p + i \Scaling (Sq h) p) v (0 + (- (i \Scaling q)))) (p + 0) p
+        (calc p + 0 = p by algebra)
+        (slope_of_two_families Reals N (fn (h : Real) (v : Vec) => (Cq h) p) (fn (h : Real) (v : Vec) => i \Scaling (Sq h) p) p 0 0 (- (i \Scaling q)) a b)))) ;
+# See the head of the file.
+Schema wave_group_slope (p q : Vec) (e : HasWaveErrors E Cq Sq p q) : Sm p (- (i \Scaling q)) :=
+  (exists_elim (c. e1. exists_elim (B. k. wave_group_slope_by E n nq i u Cq Sq o U gU p q
+    (wave_group_cosine_slope E n nq i u Cq Sq o U gU p c B (fst k) (fn (h : Real) (h0 : 0_R <=_R h) => fst ((snd k) h h0)))
+    (wave_group_sine_slope E n nq i u Cq Sq o U gU p q c B (fst k) (fn (h : Real) (h0 : 0_R <=_R h) => snd ((snd k) h h0)))) e1) e) ;
+Schema wave_group_slope_of_parts (p q p' q' : Vec) (e : HasWaveErrors E Cq Sq p q) (e' : HasWaveErrors E Cq Sq p' q')
+  : Sm (p + i \Scaling p') (- (i \Scaling q) + i \Scaling (- (i \Scaling q'))) :=
+  (wave_group_slope_sum E n nq i u Cq Sq o U gU p (i \Scaling p') (- (i \Scaling q)) (i \Scaling (- (i \Scaling q'))) (wave_group_slope E n nq i u Cq Sq o U gU p q e)
+    (wave_group_slope_multiple E n nq i u Cq Sq o U gU i p' (- (i \Scaling q')) (wave_group_slope E n nq i u Cq Sq o U gU p' q' e'))) ;
+Section (dense : MeetsEachBall (cf_reals (field_of E)) (normedFrom E n nq) (fn (x : el (vectors E)) => (Exists (y : el (vectors E)) *
+  HasSlope0 (cf_reals (field_of E)) (normedFrom E n nq) (wavesOf E i u Cq Sq) x y))) ;
+# See the head of the file.
+Schema wave_group_continuous : StronglyContinuous Reals N M :=
+  (continuous_from_dense Reals N M (wave_group_family_linear E n nq i u Cq Sq o U gU) (fn (t : Real) (t0 : 0_R <=_R t) => wave_group_bounded E n nq i u Cq Sq o U gU t) dense) ;
+Schema wave_group_flow : IsUnitaryFlow E n nq M :=
+  (flow_intro E n nq M (fn (t : Real) => wave_group_linear E n nq i u Cq Sq o U gU t) (fn (x : Vec) => wave_group_start E n nq i u Cq Sq o U gU x)
+    (fn (s t : Real) (x : Vec) => wave_group_add E n nq i u Cq Sq o U gU s t x) (fn (t : Real) (x : Vec) => wave_group_shrinks E n nq i u Cq Sq o U gU t x)
+    (wave_group_continuous E n nq i u Cq Sq o U gU dense)) ;
+Section (Co Si : (Pi (x : el (Rx E)) -> el (Rx E)))
+  (tC : (Forall (s t : el (Rx E)) (x : el (vectors E)) -> Id (el (vectors E)) ((U t) ((Cq s) x))
+    (gadd (vectors E) (smul E ((cf_real (field_of E)) (Co (rmul (ring (cf_reals (field_of E))) t s))) ((Cq s) ((U t) x)))
+    (smul E ((cf_real (field_of E)) (rneg (ring (cf_reals (field_of E))) (Si (rmul (ring (cf_reals (field_of E))) t s)))) ((Sq s) ((U t) x))))))
+  (tS : (Forall (s t : el (Rx E)) (x : el (vectors E)) -> Id (el (vectors E)) ((U t) ((Sq s) x))
+    (gadd (vectors E) (smul E ((cf_real (field_of E)) (Si (rmul (ring (cf_reals (field_of E))) t s))) ((Cq s) ((U t) x)))
+    (smul E ((cf_real (field_of E)) (Co (rmul (ring (cf_reals (field_of E))) t s))) ((Sq s) ((U t) x)))))) ;
+# See the head of the file.
+Schema wave_group_weyl : HasWeylRelation Reals N (fn (v : Vec) => i \Scaling v) Co Si U M :=
+  (fn (t s : Real) (x : Vec) => waves_turned E i u Cq Sq (U t) ((fst gU) t) s (Co (t *_R s)) (Si (t *_R s)) x (tC s t x) (tS s t x)) ;
+# See the head of the file.
+Schema wave_group_canonical_pair (em : ExcludedMiddle) (hs : HilbertSpace E) (one : complex 1_R =_C rone (cf_ring (field_of E))) (cp : CountableChoice (Path Reals N))
+  (us : UniqueChoice Real Vec) (uc : UniqueChoice (Sigma (t : Real) * el (vectors E)) (el (vectors E))) (cs : IsCosineSine Reals Co Si) (uv : UniqueChoice Vec Vec)
+  (cl : CountableChoice (Path Reals (fieldNormed Reals))) (ul : UniqueChoice Real (el (vecs (fieldNormed Reals))))
+  : (Exists (D : (Pi (x : Vec) -> prop)) * IsCanonicalDomain E n nq i (generatorGraph E n nq U gU i u one) (generatorGraph E n nq M (wave_group_flow E n nq i u Cq Sq o U gU dense) i u one) D) :=
+  (canonical_domain_exists em E hs n nq i u one cp us uc Co Si cs U M gU (wave_group_flow E n nq i u Cq Sq o U gU dense) (wave_group_weyl E n nq i u Cq Sq o U gU dense Co Si tC tS) uv cl ul) ;
+End ;
+End ;
+End ;
