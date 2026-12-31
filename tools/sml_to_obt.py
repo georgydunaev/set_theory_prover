@@ -9,8 +9,12 @@ The files are read in this order, as one program. What is written:
 - a function that may raise an exception gives an (Outcome Exn A), see program/obt/std/sml.obt. tools/sml_types.py finds which do.
 - a top-level value that is computed with such functions gets some value if an exception is raised; `noExceptions` says that none is.
   A program that uses the translation has to look at it, since Standard ML would stop there.
+- a function gets the content of the references that it uses (`val x = ref e`) as arguments after its own, and gives back a pair: the new content of
+  those that it writes, and its result. A function value takes and gives the contents of all of them as one tuple.
+- if a file defines `main`, a function from string to string, only what it needs is written, and declarations that cannot be translated are left
+  out and reported.
 - int and char become Nat. So `a - b` is 0 where Standard ML gives a negative number; each `-` is reported, and a negative literal refused.
-Refused, with the line: references, `while`, functors, a function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
+Refused, with the line: a reference that is passed on as a value, `while`, functors, a function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
 
 Translated, but not run: a list of functions or a pair with one, reported too. The programs that `./obelisk compile` makes stop at a rule
 that names a type twice if that type is one of functions.
@@ -40,6 +44,8 @@ PRIMITIVES = {
     "String.str": ("char -> string", "(charString {0})"), "ord": ("char -> int", "{0}"), "Char.ord": ("char -> int", "{0}"),
     "String.explode": ("string -> char list", "(codes {0})"), "explode": ("string -> char list", "(codes {0})"),
     "String.implode": ("char list -> string", "(fromCodes {0})"), "implode": ("char list -> string", "(fromCodes {0})"),
+    # references are not values: tools/sml_types.py allows them in `val x = ref e`, `!x` and `x := e` only
+    "ref": ("'a -> 'a ref", None), "!": ("'a ref -> 'a", None), ":=": ("'a ref * 'a -> unit", None),
     "Int.toString": ("int -> string", "(fromCodes (decimal {0}))"),
 }
 USES = ["sml.obt", "decimal.obt"]
@@ -58,24 +64,104 @@ def atomic(text):
     return " " not in text or text[0] == '"' and text.count('"') == 2
 
 
-class Steps(str):
-    """The text of a computation that may raise, with its steps (name, type, text) and its value, which does not: an expression
-    around it can take over the steps."""
+# [WHY] An effect is a set: "raise", and the references that are written. What is only read needs no place in a result.
+PURE, RAISE = frozenset(), frozenset(["raise"])
 
-    def __new__(cls, text, binders, value):
-        self = super().__new__(cls, text)
-        self.binders, self.value = binders, value
-        return self
+
+def written(eff):
+    return sorted((v for v in eff if v != "raise"), key=lambda v: v.serial)
 
 
 class Scope:
-    """types: the variables that may occur, with their types; values: the text that stands for a variable of the program"""
+    """types: the variables that may occur, with their types; values: the text that stands for a variable of the program; state: the text
+    that stands for the content of a reference now"""
 
-    def __init__(self, types=None, values=None):
-        self.types, self.values = dict(types or {}), dict(values or {})
+    def __init__(self, types=None, values=None, state=None):
+        self.types, self.values, self.state = dict(types or {}), dict(values or {}), dict(state or {})
 
     def copy(self):
-        return Scope(self.types, self.values)
+        return Scope(self.types, self.values, self.state)
+
+
+class Step:
+    """kind let: x = text; split: (x, y) = text; run: x is the value of text, which has the effect eff, and y the references that it wrote.
+    state: the references after the step"""
+
+    def __init__(self, kind, x, a, text, state, y=None, b=None, eff=PURE):
+        self.kind, self.x, self.a, self.text, self.state, self.y, self.b, self.eff = kind, x, a, text, dict(state), y, b, eff
+
+
+class Steps(str):
+    """The text of an expression that is computed in steps: an expression around it can take them over instead of nesting them."""
+
+    def __new__(cls, text, steps, final, scope, changed, made):
+        self = super().__new__(cls, text)
+        self.steps, self.final, self.scope, self.changed, self.made = steps, final, scope, changed, made
+        return self
+
+
+class Sequence:
+    """Steps one after the other. changed: references that were assigned; made: those that nobody outside knows"""
+
+    def __init__(self, translator, scope):
+        self.t, self.scope, self.steps, self.changed, self.made = translator, scope.copy(), [], set(), set()
+
+    def absorb(self, found):
+        text, eff = found
+        if not isinstance(text, Steps):
+            return found
+        self.steps += text.steps
+        self.scope.types.update(text.scope.types)
+        self.scope.state = {k: text.scope.state[k] for k in self.scope.state}
+        self.changed |= text.changed
+        self.made |= text.made
+        return text.final
+
+    def add(self, found, a, hint="r"):
+        """The value of the expression, of the type a, after a step for what it does"""
+        text, eff = self.absorb(found)
+        return self.run(text, eff, a, hint) if eff else text
+
+    def run(self, text, eff, a, hint="r"):
+        x, y, b, refs = self.new(hint, a), None, None, written(eff)
+        if refs:
+            b = self.t.state_type(refs)
+            y = self.new("s", b)
+            self.scope.state.update(self.t.contents(refs, y))
+        self.steps.append(Step("run", x, a, text, self.scope.state, y, b, eff))
+        return x
+
+    def new(self, hint, a):
+        x = self.t.fresh(hint, self.scope)
+        self.scope.types[x] = a
+        return x
+
+    def name(self, text, a, hint):
+        """A short text for the value, which may be used more than once"""
+        if atomic(text):
+            return text
+        x = self.new(hint, a)
+        self.steps.append(Step("let", x, a, text, self.scope.state))
+        return x
+
+    def split(self, text, a, b, hint_a, hint_b):
+        x = self.new(hint_a, a)
+        y = self.new(hint_b, b)
+        self.steps.append(Step("split", x, a, text, self.scope.state, y, b))
+        return x, y
+
+    def done(self, found, ty):
+        """The whole sequence as an expression of the type ty"""
+        text, eff = self.absorb(found)
+        if self.steps and not eff:
+            last = self.steps[-1]
+            if last.kind == "run" and last.x == text and last.state == self.scope.state and not last.eff & self.made:
+                self.steps.pop()    # the value of the last step is the result
+                text, eff = last.text, last.eff
+        if not self.steps and not self.changed:
+            return text, eff
+        target = PURE.union(eff, self.changed, *(s.eff for s in self.steps)) - self.made
+        return Steps(self.t.render(self.steps, (text, eff), self.scope, ty, target), self.steps, (text, eff), self.scope, self.changed, self.made), target
 
 
 class Pos:
@@ -109,7 +195,7 @@ class Translator:
         self.program = self.inference.run(texts)
         self.uses = uses
         self.constants, self.of_var, self.records, self.equalities, self.data_names, self.data = [], {}, {}, {}, {}, []
-        self.warnings, self.tyscope, self.owner, self.copies, self.checks, self.blocks = [], {}, "", {}, [], []
+        self.warnings, self.tyscope, self.owner, self.copies, self.checks, self.blocks, self.globals = [], {}, "", {}, [], [], {}
         self.taken = set(KEYWORDS) | {"Exn"}
         files = theory_files.Files()
         for name in USES:
@@ -126,7 +212,7 @@ class Translator:
         if isinstance(x, S.Var):
             if x.kind == "local":
                 self.locals.add(x.name)
-        elif isinstance(x, Node):
+        elif isinstance(x, Node) and x.k != "left":
             for k, v in x.__dict__.items():
                 if k in ("var", "ty"):
                     continue
@@ -171,7 +257,9 @@ class Translator:
         if isinstance(t, S.TV):
             return self.tyscope.get(t, "Unit")    # a type that the program leaves open: any will do
         if isinstance(t, S.Arrow):
-            return f"(Pi (x : {self.type(t.a)}) -> {self.outcome(self.type(t.b), t.eff.raises())})"
+            eff, refs = self.effect(t.eff)
+            result = self.result(self.type(t.b), eff)
+            return f"(Pi (x : {self.type(t.a)}) -> {f'(Pi (s : {self.state_type(refs)}) -> {result})' if refs else result})"
         args = [self.type(a) for a in t.args]
         if any(a.startswith("(Pi ") for a in args):
             self.warnings.append(f"functions as parts of a value, {S.shown(t)}: the compiled program stops where it compares their types")
@@ -189,8 +277,30 @@ class Translator:
         return args[0] if len(args) == 1 else f"(Prod {args[0]} {Translator.product(args[1:])})"
 
     @staticmethod
-    def outcome(ty, raises):
-        return f"(Outcome Exn {ty})" if raises else ty
+    def effect(e):
+        """(effect, the references that are read or written), from what tools/sml_types.py found"""
+        found = e.solve()
+        return (RAISE if "raise" in found else PURE) | {x[1] for x in found if x[0] == "w"}, sorted({x[1] for x in found if x != "raise"}, key=lambda v: v.serial)
+
+    def result(self, ty, eff):
+        """The type of a computation with the effect eff that gives a ty"""
+        inner = f"(Outcome Exn {ty})" if "raise" in eff else ty
+        return f"(Prod {self.state_type(written(eff))} {inner})" if written(eff) else inner
+
+    def state_type(self, refs):
+        return self.product([self.type(S.prune(v.ty).args[0]) for v in refs])
+
+    def contents(self, refs, text):
+        """the content of each reference, from the text of all of them together"""
+        types = [self.type(S.prune(v.ty).args[0]) for v in refs]
+        return {v: self.part(types, text, i) for i, v in enumerate(refs)}
+
+    def state(self, refs, state):
+        """all of them together, from the content of each"""
+        for v in refs:
+            if v not in state:
+                raise Refused(f"the reference {v.name} is used where it is not known")
+        return self.tuple([self.type(S.prune(v.ty).args[0]) for v in refs], [state[v] for v in refs])
 
     def record(self, name):
         if name not in self.records:
@@ -249,49 +359,72 @@ class Translator:
         head = f"\x01{c.id}\x02"
         return f"({' '.join([head, *args])})" if args else head
 
-    # ---- expressions: each gives (text, whether it may raise); a text that may raise has the type (Outcome Exn A) ----
-    def wrapped(self, found, ty, raises=True):
-        text, raised = found
-        assert raises or not raised, text
-        return f"(returned Exn {ty} {text})" if raises and not raised else text
+    # ---- expressions: each gives (text, effect); the text has the type `result` of the effect ----
+    def ending(self, found, scope, ty, target):
+        """The end of a computation, for one with the effect target"""
+        text, eff = found
+        assert "raise" not in eff - target, text    # it may write references of its own, which target lacks
+        if eff == target:
+            return text
+        refs = written(target)
+        if written(eff):
+            seq = Sequence(self, scope)
+            x = seq.run(text, eff, ty)
+            return self.render(seq.steps, (x, PURE), seq.scope, ty, target)
+        if "raise" in target and "raise" not in eff:
+            text = f"(returned Exn {ty} {text})"
+        return f"(pair {self.state_type(refs)} {self.result(ty, target & RAISE)} {self.state(refs, scope.state)} {text})" if refs else text
+
+    def lift(self, found, ty, target, scope):
+        """The text of a computation as one with the larger effect target"""
+        text, eff = found
+        if eff == target:
+            return text
+        if isinstance(text, Steps):
+            return self.render(text.steps, text.final, text.scope, ty, target)
+        return self.ending(found, scope, ty, target)
+
+    def render(self, steps, final, scope, ty, target):
+        text, whole, refs = self.ending(final, scope, ty, target), self.result(ty, target), written(target)
+        for step in reversed(steps):
+            if step.kind == "let":
+                text = f"(letIn {step.a} {whole} {step.text} ({step.x}. {text}))"
+            elif step.kind == "split":
+                text = f"(caseP {step.a} {step.b} {whole} {step.text} ({step.x}. {step.y}. {text}))"
+            else:
+                def one(value, text, step=step):    # without the references that the step wrote
+                    if "raise" not in step.eff:
+                        return text
+                    if not refs:
+                        return f"(bindR Exn {step.a} {ty} {value} ({step.x}. {text}))"
+                    e = self.fresh("e", scope)
+                    failed = self.ending((f"(raised Exn {ty} {e})", RAISE), Scope(scope.types, None, step.state), ty, target)
+                    return f"(caseR Exn {step.a} {whole} {value} ({step.x}. {text}) ({e}. {failed}))"
+                if not step.y:
+                    text = one(step.text, text)
+                elif "raise" in step.eff:
+                    o = self.fresh("o", scope)
+                    text = f"(caseP {step.b} (Outcome Exn {step.a}) {whole} {step.text} ({step.y}. {o}. {one(o, text)}))"
+                else:
+                    text = f"(caseP {step.b} {step.a} {whole} {step.text} ({step.y}. {step.x}. {text}))"
+        return text
 
     def values(self, exprs, scope, ty, then):
         """then(texts, scope) with the values of the expressions, computed from left to right; ty: the type of the result"""
-        done, binders, inner = [], [], scope.copy()
-        for e in exprs:
-            text, raises = self.tr(e, inner)
-            if raises and isinstance(text, Steps):
-                binders += text.binders
-                inner.types.update({x: a for x, a, _ in text.binders})
-                text = text.value
-            elif raises:
-                x, a = self.fresh("r", inner), self.type(e.ty)
-                inner.types[x] = a
-                binders.append((x, a, text))
-                text = x
-            done.append(text)
-        text, raises = then(done, inner)
-        value, steps = None if raises else text, list(binders)
-        if binders and text == binders[-1][0]:    # the value of the last step is the result
-            text, raises = binders.pop()[2], True
-        for x, a, r in reversed(binders):
-            text, raises = f"(bindR Exn {a} {ty} {r} ({x}. {self.wrapped((text, raises), ty)}))", True
-        return Steps(text, steps, value) if steps and value is not None else text, raises
+        seq = Sequence(self, scope)
+        texts = [seq.add(self.tr(e, seq.scope), self.type(e.ty)) for e in exprs]
+        return seq.done(then(texts, seq.scope), ty)
 
     def let(self, hint, a, text, b, scope, then):
         """then(name) where the name stands for the text of type a; b: the type of the result. A short text is put in directly."""
-        if atomic(text):
-            return then(text, scope)
-        inner, x = scope.copy(), self.fresh(hint, scope)
-        inner.types[x] = a
-        body, raises = then(x, inner)
-        return f"(letIn {a} {self.outcome(b, raises)} {text} ({x}. {body}))", raises
+        seq = Sequence(self, scope)
+        return seq.done(then(seq.name(text, a, hint), seq.scope), b)
 
     def tr(self, e, scope):
         return getattr(self, "t_" + e.k)(e, scope)
 
     def t_lit(self, e, _):
-        return self.literal(e.value, e.kind, e.line), False
+        return self.literal(e.value, e.kind, e.line), PURE
 
     @staticmethod
     def literal(value, kind, line=0):
@@ -313,7 +446,7 @@ class Translator:
 
     def t_tuple(self, e, scope):
         types = [self.type(p.ty) for p in e.parts]
-        return self.values(e.parts, scope, self.type(e.ty), lambda texts, _: (self.tuple(types, texts), False))
+        return self.values(e.parts, scope, self.type(e.ty), lambda texts, _: (self.tuple(types, texts), PURE))
 
     def t_record(self, e, scope):
         self.type(e.ty)
@@ -321,49 +454,67 @@ class Translator:
         # the fields are computed in the order of the program
         names = list(e.fields)
         return self.values([e.fields[n] for n in names], scope, self.type(e.ty),
-                           lambda texts, _: (self.built(c, e.ty, [texts[names.index(n)] for n in sorted(names)]), False))
+                           lambda texts, _: (self.built(c, e.ty, [texts[names.index(n)] for n in sorted(names)]), PURE))
 
     def t_if(self, e, scope):
         ty = self.type(e.ty)
-        return self.values([e.c], scope, ty, lambda c, inner: self.choice(c[0], self.tr(e.a, inner), self.tr(e.b, inner), ty))
+        return self.values([e.c], scope, ty, lambda c, inner: self.choice(c[0], self.tr(e.a, inner), self.tr(e.b, inner), ty, inner))
 
-    def choice(self, c, a, b, ty):
-        raises = a[1] or b[1]
-        return f"(ite {self.outcome(ty, raises)} {c} {self.wrapped(a, ty, raises)} {self.wrapped(b, ty, raises)})", raises
+    def choice(self, c, a, b, ty, scope):
+        eff = a[1] | b[1]
+        return f"(ite {self.result(ty, eff)} {c} {self.lift(a, ty, eff, scope)} {self.lift(b, ty, eff, scope)})", eff
 
     def t_andalso(self, e, scope):
         def then(c, inner):
             b = self.tr(e.b, inner)
-            return self.choice(c[0], b, ("false", False), "Bool") if b[1] else (f"(andb {c[0]} {b[0]})", False)
+            return self.choice(c[0], b, ("false", PURE), "Bool", inner) if b[1] else (f"(andb {c[0]} {b[0]})", PURE)
         return self.values([e.a], scope, "Bool", then)
 
     def t_orelse(self, e, scope):
         def then(c, inner):
             b = self.tr(e.b, inner)
-            return self.choice(c[0], ("true", False), b, "Bool") if b[1] else (f"(orb {c[0]} {b[0]})", False)
+            return self.choice(c[0], ("true", PURE), b, "Bool", inner) if b[1] else (f"(orb {c[0]} {b[0]})", PURE)
         return self.values([e.a], scope, "Bool", then)
 
     def t_raise(self, e, scope):
         ty = self.type(e.ty)
-        return self.values([e.e], scope, ty, lambda x, _: (f"(raised Exn {ty} {x[0]})", True))
+        return self.values([e.e], scope, ty, lambda x, _: (f"(raised Exn {ty} {x[0]})", RAISE))
 
     def t_handle(self, e, scope):
-        text, raises = self.tr(e.e, scope)
-        if not raises:
-            return text, False
-        ty, inner = self.type(e.ty), scope.copy()
-        x = self.fresh("x", scope)
-        inner.types[x] = "Exn"
-        handler, raises = self.match([(x, S.EXN)], e.rows, e.ty, inner, lambda t: (f"(raised Exn {ty} {t[0]})", True))
-        return f"({'catchR' if raises else 'catchV'} Exn {ty} {text} ({x}. {handler}))", raises
+        text, eff = self.tr(e.e, scope)
+        if "raise" not in eff:
+            return text, eff
+        ty, seq, refs = self.type(e.ty), Sequence(self, scope), written(eff)
+        if refs:
+            s, o = seq.new("s", self.state_type(refs)), seq.new("o", self.result(ty, RAISE))
+            seq.scope.state.update(self.contents(refs, s))
+        x = seq.new("x", "Exn")
+        handler = self.match([(x, S.EXN)], e.rows, e.ty, seq.scope, lambda t: (f"(raised Exn {ty} {t[0]})", RAISE))
+        target = handler[1].union(refs)
+        if not written(target):
+            return f"({'catchR' if target else 'catchV'} Exn {ty} {text} ({x}. {handler[0]}))", target
+        v, whole = seq.new("v", ty), self.result(ty, target)
+        answer = (f"(caseR Exn {ty} {whole} {o if refs else text} ({v}. {self.ending((v, PURE), seq.scope, ty, target)}) "
+                f"({x}. {self.lift(handler, ty, target, seq.scope)}))")
+        return f"(caseP {self.state_type(refs)} {self.result(ty, RAISE)} {whole} {text} ({s}. {o}. {answer}))" if refs else answer, target
+
+    def function_text(self, ty, hint, scope, body):
+        """The function of the type ty with the value body(argument, scope); a function that uses references takes their contents too"""
+        ty, inner, (eff, refs) = S.prune(ty), scope.copy(), self.effect(S.prune(ty).eff)
+        x = self.fresh(hint, inner)
+        a = inner.types[x] = self.type(ty.a)
+        inner.state, start = {}, f"(fn ({x} : {a}) => "
+        if refs:
+            s = self.fresh("s", inner)
+            inner.types[s] = self.state_type(refs)
+            inner.state = self.contents(refs, s)
+            start += f"(fn ({s} : {inner.types[s]}) => "
+        return start + self.lift(body(x, inner), self.type(ty.b), eff, inner) + ("))" if refs else ")")
 
     def t_fn(self, e, scope):
-        ty, inner = S.prune(e.ty), scope.copy()
-        first = S.bare(e.rows[0][0][0])
-        x = self.fresh(first.var.name if isinstance(first, S.Any) and first.var else "x", scope)
-        a = inner.types[x] = self.type(ty.a)
-        body = self.match([(x, ty.a)], e.rows, ty.b, inner)
-        return f"(fn ({x} : {a}) => {self.wrapped(body, self.type(ty.b), ty.eff.raises())})", False
+        ty, first = S.prune(e.ty), S.bare(e.rows[0][0][0])
+        return self.function_text(ty, first.var.name if isinstance(first, S.Any) and first.var else "x", scope,
+                                  lambda x, inner: self.match([(x, ty.a)], e.rows, ty.b, inner)), PURE
 
     def t_case(self, e, scope):
         whole = e.e
@@ -391,43 +542,62 @@ class Translator:
         return after(e.decls, scope)
 
     def local_value(self, d, result, scope, then):
-        ty = self.type(result)
-        e, fits = d.e, d.fits
+        """then(scope) after the declaration `val`"""
+        ty, e, fits, seq = self.type(result), d.e, d.fits, Sequence(self, scope)
+        if d.made:
+            var, a = fits.var, self.type(d.e.x.ty)
+            seq.scope.state[var] = seq.name(seq.add(self.tr(d.e.x, seq.scope), a), a, var.name)
+            seq.made.add(var)
+            return seq.done(then(seq.scope), ty)
         while e.k == "typed":
             e = e.e
-        if e.k == "tuple" and isinstance(fits, S.Fits) and len(e.parts) > 1:
-            pairs = list(zip(fits.subs, e.parts))
-        else:
-            pairs = [(fits, d.e)]
+        pairs = list(zip(fits.subs, e.parts)) if e.k == "tuple" and isinstance(fits, S.Fits) and len(e.parts) > 1 else [(fits, d.e)]
+        texts, new, left = [seq.add(self.tr(part, seq.scope), self.type(part.ty)) for _, part in pairs], {}, []
+        for (p, part), text in zip(pairs, texts):
+            if plain(p):
+                self.bind(seq, p, text, part.ty, new)
+            else:
+                left.append((p, text, part.ty))
+        seq.scope.values.update(new)
 
-        def bind(texts, inner):
-            def step(i, inner, new):
-                if i == len(pairs):
-                    inner = inner.copy()
-                    inner.values.update(new)
-                    return then(inner)
-                p, part = pairs[i]
-                if isinstance(p, S.Any):
-                    if not p.var:
-                        return step(i + 1, inner, new)
-                    return self.let(p.var.name, self.type(part.ty), texts[i], ty, inner,
-                                    lambda x, there: step(i + 1, there, {**new, p.var: x}))
-                def rest(there):
-                    return step(i + 1, there, {**new, **there.values})
-                return self.match([(texts[i], part.ty)], [([p], rest)], result, inner)
-            return step(0, inner, {})
-        return self.values([part for _, part in pairs], scope, ty, bind)
+        def rest(i, inner):
+            if i == len(left):
+                return then(inner)
+            p, text, t = left[i]
+            return self.match([(text, t)], [([p], lambda there: rest(i + 1, there))], result, inner)
+        return seq.done(rest(0, seq.scope), ty)
+
+    def bind(self, seq, p, text, ty, new):
+        """Steps that take the value apart by a pattern of names and tuples; new: the names of the program with their texts"""
+        if isinstance(p, S.As):
+            text = new[p.var] = seq.name(text, self.type(ty), p.var.name)
+            self.bind(seq, p.p, text, ty, new)
+        elif isinstance(p, S.Any):
+            if p.var:
+                new[p.var] = seq.name(text, self.type(ty), p.var.name)
+        else:
+            types, subs = [self.type(t) for t in S.prune(ty).args], p.subs
+            for i, q in enumerate(subs[:-1]):
+                last = i == len(subs) - 2
+                x, text = seq.split(text, types[i], self.product(types[i + 1:]), hint(q), hint(subs[-1]) if last else "p")
+                self.bind(seq, q, x, S.prune(ty).args[i], new)
+            self.bind(seq, subs[-1], text, S.prune(ty).args[-1], new)
 
     # ---- application ----
     def t_name(self, e, scope):
         v = e.var
         if v in scope.values:
-            return scope.values[v], False
+            return scope.values[v], PURE
         if isinstance(v, S.Var) and v.kind in ("local", "val"):
-            return self.call(self.of_var[v], self.type_arguments(e)), False
+            return self.call(self.constant(v), self.type_arguments(e)), PURE
         if isinstance(v, S.Constructor) and not v.carries:
-            return self.built(v, e.ty, []), False
-        return self.function_value(e, e.ty, [], scope), False
+            return self.built(v, e.ty, []), PURE
+        return self.function_value(e, e.ty, [], scope), PURE
+
+    def constant(self, v):
+        if v not in self.of_var:
+            raise Refused(f"{v.name} is left out")
+        return self.of_var[v]
 
     def type_arguments(self, e):
         return [self.type(t) for t in (e.inst if len(e.inst) == len(e.var.vars) else e.var.vars)]
@@ -437,21 +607,26 @@ class Translator:
         v = e.var
         if e.k == "select":
             record = S.prune(e.ty).a
-            return [None], lambda x, scope: self.selected(record, e.label, x[0]), False
+            return [None], lambda x, scope: self.selected(record, e.label, x[0]), PURE
         if isinstance(v, S.Constructor):
             n = len(v.fields)
             ty = S.prune(e.ty).b
-            return [n if n > 1 else None], lambda x, scope: self.built(v, ty, x), False
+            return [n if n > 1 else None], lambda x, scope: self.built(v, ty, x), PURE
         ty, groups = v.ty, []
         for _ in range(v.arity if v.kind == "fun" else 1):
             ty = S.prune(ty)
             groups.append(parts_of(ty.a))
             ty = ty.b
         if v.kind == "prim":
-            return groups, lambda x, scope: self.primitive(e, x, scope), False
+            return groups, lambda x, scope: self.primitive(e, x, scope), PURE
         types = self.type_arguments(e)
-        constant = self.of_var.get(v) or self.basis_function(v)
-        return groups, lambda x, scope: self.call(constant, types + x), v.eff.raises()
+        constant = self.basis_function(v) if v.basis else self.constant(v)
+        eff, refs = self.effect(v.eff)
+
+        def give(x, scope):
+            self.state(refs, scope.state)
+            return self.call(constant, types + x + [scope.state[r] for r in refs])
+        return groups, give, eff
 
     def split(self, text, ty, n):
         """the texts of the parts of an argument that is given as separate arguments"""
@@ -462,16 +637,13 @@ class Translator:
 
     def function_value(self, e, ty, done, scope):
         """The function e as a value of the type ty, after the argument texts `done`"""
-        groups, give, raises = self.signature(e)
+        groups, give, eff = self.signature(e)
 
         def more(ty, i, done, scope):
             if i == len(groups):
-                return give(done, scope), raises
-            ty, inner = S.prune(ty), scope.copy()
-            x = self.fresh("x", scope)
-            a = inner.types[x] = self.type(ty.a)
-            body = more(ty.b, i + 1, done + self.split(x, ty.a, groups[i]), inner)
-            return f"(fn ({x} : {a}) => {self.wrapped(body, self.type(ty.b), ty.eff.raises())})", False
+                return give(done, scope), eff
+            ty = S.prune(ty)
+            return self.function_text(ty, "x", scope, lambda x, inner: more(ty.b, i + 1, done + self.split(x, ty.a, groups[i]), inner)), PURE
         n = 0
         while n < len(groups) and done and sum(1 if g is None else g for g in groups[:n]) < len(done):
             n += 1
@@ -479,61 +651,58 @@ class Translator:
 
     def t_select(self, e, scope):
         e.var = None
-        return self.function_value(e, e.ty, [], scope), False
+        return self.function_value(e, e.ty, [], scope), PURE
 
     def t_app(self, e, scope):
         head, args = e, []
         while head.k == "app":
             args.insert(0, head)
             head = head.f
-        result = self.type(e.ty)
+        result, seq = self.type(e.ty), Sequence(self, scope)
+        if head.k == "name" and head.name in ("!", ":=") and not hasattr(head, "var"):    # sml_types.py gives them no variable
+            ref = args[0].x if head.name == "!" else args[0].x.parts[0]
+            self.state([ref.var], scope.state)
+            if head.name == "!":
+                return scope.state[ref.var], PURE
+            new = args[0].x.parts[1]
+            seq.scope.state[ref.var] = seq.name(seq.add(self.tr(new, seq.scope), self.type(new.ty)), self.type(new.ty), ref.var.name)
+            seq.changed.add(ref.var)
+            return seq.done(("star", PURE), result)
         if head.k == "fn":    # (fn p => e) x is a `case`
-            first, rest = args[0], args[1:]
-            return self.values([first.x], scope, result, lambda t, inner: self.applied(
-                self.match([(t[0], first.x.ty)], head.rows, first.ty, inner), first.ty, rest, inner))
+            first = args[0]
+            text = seq.add(self.tr(first.x, seq.scope), self.type(first.x.ty))
+            found = self.match([(text, first.x.ty)], head.rows, first.ty, seq.scope)
+            return seq.done(self.applied(found, first.ty, args[1:], seq.scope), result)
         if head.k == "select":
             head.var = None
         elif head.k != "name" or head.var in scope.values or isinstance(head.var, S.Var) and head.var.kind in ("local", "val"):
-            return self.values([head], scope, result, lambda t, inner: self.applied((t[0], False), head.ty, args, inner))
-        groups, give, raises = self.signature(head)
-        now = args[:len(groups)]
-        exprs, shape = [], []
+            return self.applied(self.tr(head, scope), head.ty, args, scope)
+        groups, give, eff = self.signature(head)
+        now, done, whole = args[:len(groups)], [], len(args) >= len(groups)
         for app, n in zip(now, groups):
             x = app.x
             while x.k == "typed":
                 x = x.e
-            if n is not None and x.k == "tuple":
-                exprs += x.parts
-                shape += [(None, None)] * n
-            else:
-                exprs.append(app.x)
-                shape.append((n, app.x.ty))
-
-        def then(texts, inner):
-            def ready(i, done, inner):
-                if i == len(texts):
-                    if len(now) < len(groups):
-                        return self.function_value(head, now[-1].ty, done, inner), False
-                    return self.applied((give(done, inner), raises), now[-1].ty, args[len(groups):], inner)
-                n, ty = shape[i]
-                if n is None and len(now) == len(groups):
-                    return ready(i + 1, done + [texts[i]], inner)
-                a = self.type(ty if ty else exprs[i].ty)
-                return self.let("p", a, texts[i], result, inner, lambda x, there: ready(i + 1, done + (self.split(x, ty, n) if ty else [x]), there))
-            return ready(0, [], inner)
-        return self.values(exprs, scope, result, then)
+            for part in x.parts if n is not None and x.k == "tuple" else [app.x]:
+                a = self.type(part.ty)
+                text = seq.add(self.tr(part, seq.scope), a)
+                # an argument that is taken apart, or that waits in a function for the next one, is computed once
+                done += self.split(seq.name(text, a, "p"), part.ty, n) if part is app.x and n is not None else [text if whole else seq.name(text, a, "x")]
+        if whole:
+            return seq.done(self.applied((give(done, seq.scope), eff), now[-1].ty, args[len(groups):], seq.scope), result)
+        return seq.done((self.function_value(head, now[-1].ty, done, seq.scope), PURE), result)
 
     def applied(self, found, ty, apps, scope):
         """a function value applied to the arguments of the applications `apps`, one after the other"""
         if not apps:
             return found
-        ty, app, result = S.prune(ty), apps[0], self.type(apps[-1].ty)
-        text, raises = found
-        if raises:
-            x, inner = self.fresh("f", scope), scope.copy()
-            a = inner.types[x] = self.type(ty)
-            return f"(bindR Exn {a} {result} {text} ({x}. {self.wrapped(self.applied((x, False), ty, apps, inner), result)}))", True
-        return self.values([app.x], scope, result, lambda t, inner: self.applied((f"({text} {t[0]})", ty.eff.raises()), app.ty, apps[1:], inner))
+        seq = Sequence(self, scope)
+        for app in apps:
+            f = seq.add(found, self.type(ty), "f")
+            x = seq.add(self.tr(app.x, seq.scope), self.type(app.x.ty))
+            eff, refs = self.effect(S.prune(ty).eff)
+            found, ty = (f"(({f} {x}) {self.state(refs, seq.scope.state)})" if refs else f"({f} {x})", eff), app.ty
+        return seq.done(found, self.type(ty))
 
     def primitive(self, e, x, scope):
         given = PRIMITIVES[e.var.name][1]
@@ -556,11 +725,11 @@ class Translator:
         def flags(t):
             t = S.prune(t)
             if isinstance(t, S.Arrow):
-                raised.append(t.eff.raises())
+                raised.append(t.eff.solve())
             for p in S.parts(t):
                 flags(p)
         flags(v.ty)
-        key = (v.basis.name, tuple(raised), v.eff.raises())
+        key = (v.basis.name, tuple(raised), v.eff.solve())
         if key not in self.copies:
             structure, _, name = v.basis.name.rpartition(".")
             old, self.tyscope, self.owner, owner = self.tyscope, {}, name, self.owner
@@ -733,19 +902,19 @@ class Translator:
         inner.types.update(scope.types)
         if row.count[0] > 1 and not small(row.e):
             if row.count[1] is None:    # a constant for the right side that several rules share
-                there, names = Scope(scope.outer.types, scope.outer.values) if hasattr(scope, "outer") else scope.copy(), []
+                there, names = (scope.outer if hasattr(scope, "outer") else scope).copy(), []
                 for v in texts:
                     name = self.fresh(v.name, there)
                     there.types[name] = self.type(v.ty)
                     there.values[v] = name
                     names.append((name, self.type(v.ty)))
                 const = self.new(self.global_name(self.owner + "_else"), [], names, None, there)
-                body, raises = self.do(row.e, there)
-                const.result = self.outcome(self.type(ty), raises)
+                body, eff = self.do(row.e, there)
+                const.result = self.result(self.type(ty), eff)
                 const.rules = [(names, [n for n, _ in names], body)]
-                row.count[1] = (const, raises, list(texts))
-            const, raises, order = row.count[1]
-            found = self.call(const, [texts[v] for v in order]), raises
+                row.count[1] = (const, eff, list(texts))
+            const, eff, order = row.count[1]
+            found = self.call(const, [texts[v] for v in order]), eff
         else:
             inner.values.update(texts)
             found = self.do(row.e, inner)
@@ -755,7 +924,7 @@ class Translator:
             test = tests[-1]
             for t in reversed(tests[:-1]):
                 test = f"(andb {t} {test})"
-            found = self.choice(test, found, self.rest(leaf, scope, bound, ty, fail), self.type(ty))
+            found = self.choice(test, found, self.rest(leaf, scope, bound, ty, fail), self.type(ty), scope)
         return found
 
     def do(self, e, scope):
@@ -792,6 +961,12 @@ class Translator:
     def match(self, args, rows, ty, scope, fail=None):
         """`case` of the arguments (text, type) with rows (patterns, expression); fail: from the texts the result without a fitting row"""
         fail = fail or (lambda _: self.no_match(ty))
+        if all(plain(p) for p in rows[0][0]):    # the first row fits
+            seq, new = Sequence(self, scope), {}
+            for (text, t), p in zip(args, rows[0][0]):
+                self.bind(seq, p, text, t, new)
+            seq.scope.values.update(new)
+            return seq.done(self.do(rows[0][1], seq.scope), self.type(ty))
         roots = [Pos(t) for _, t in args]
         made = [Row(list(zip(roots, patterns)), e) for patterns, e in rows]
         leaves = self.leaves({}, made, False)
@@ -816,26 +991,27 @@ class Translator:
             outer.types[name] = self.type(pos.ty)
             params.append((name, self.type(pos.ty)))
         const = self.new(self.global_name(self.owner + "_case"), [], params, None, scope)
-        raises = self.rules(const, roots, leaves, ty, scope, fail)
-        return self.call(const, [t for t, _ in args]), raises
+        eff = self.rules(const, roots, leaves, ty, scope, fail)
+        return self.call(const, [t for t, _ in args]), eff
 
     def no_match(self, ty):
-        return f"(raised Exn {self.type(ty)} {self.constructor(self.inference.match)})", True
+        return f"(raised Exn {self.type(ty)} {self.constructor(self.inference.match)})", RAISE
 
-    def rules(self, const, roots, leaves, ty, scope, fail, raises=None):
-        """The rules of a constant, one for each leaf. raises: known for a function, else found here"""
+    def rules(self, const, roots, leaves, ty, scope, fail, eff=None, refs=()):
+        """The rules of a constant, one for each leaf. eff: known for a function, else found here; refs: the arguments for references"""
         found = []
         for leaf in leaves:
             inner, bound = scope.copy(), {}
             inner.outer = scope
             left = [self.shown(p, leaf.state, inner, bound) for p in roots]
             failed = fail(left) if leaf.row is None or leaf.literals else None
-            found.append((bound, left, self.right_side(leaf, inner, bound, ty, failed)))
-        raises = any(r[1] for _, _, r in found) if raises is None else raises
-        for bound, left, right in found:
-            const.rules.append(([(n, self.type(p.ty)) for p, n in bound.items()], left, self.wrapped(right, self.type(ty), raises)))
-        const.result = self.outcome(self.type(ty), raises)
-        return raises
+            found.append((bound, left, self.right_side(leaf, inner, bound, ty, failed), inner))
+        eff = PURE.union(*(right[1] for _, _, right, _ in found)) if eff is None else eff
+        for bound, left, right, inner in found:
+            const.rules.append(([(n, self.type(p.ty)) for p, n in bound.items()] + list(refs), left + [n for n, _ in refs],
+                                self.lift(right, self.type(ty), eff, inner)))
+        const.result = self.result(self.type(ty), eff)
+        return eff
 
     # ---- declarations ----
     def function(self, f, scope, name, comment=""):
@@ -860,15 +1036,20 @@ class Translator:
                 roots += state[root][1]
         rows = [Row([(p, q) for p, q in zip(places, patterns) if p not in state or state[p][0]], e) for patterns, e in f.rows]
         leaves = self.leaves(state, rows, True)
+        scope, (eff, used), refs = scope.copy(), self.effect(f.eff), []
+        scope.state = {}
+        for v in used:
+            name = scope.state[v] = self.fresh(v.name, scope)
+            scope.types[name] = self.type(S.prune(v.ty).args[0])
+            refs.append((name, scope.types[name]))
         names = scope.copy()
         const.params = []
         for pos in roots:
             name = self.fresh(pos.hint or default_name(pos.ty), names)
             names.types[name] = self.type(pos.ty)
             const.params.append((name, self.type(pos.ty)))
-        self.rules(const, roots, leaves, f.result, scope, lambda _: self.no_match(f.result), f.eff.raises())
-        for i, (bound, left, right) in enumerate(const.rules):
-            const.rules[i] = (bound, left, right)
+        const.params += refs
+        self.rules(const, roots, leaves, f.result, scope, lambda _: self.no_match(f.result), eff, refs)
 
     def functions(self, d, scope):
         outer = self.owner
@@ -885,15 +1066,26 @@ class Translator:
         elif d.k == "local":
             for e in d.hidden + d.shown:
                 self.declaration(e)
-        elif d.k == "fun":
+        elif d.k in ("fun", "val"):
             self.tyscope = {}
-            self.functions(d, Scope())
-        elif d.k == "val":
-            self.tyscope = {}
-            self.value(d)
+            tables = ("of_var", "copies", "equalities", "globals", "checks", "constants")
+            before = {name: getattr(self, name).copy() for name in tables}
+            try:
+                self.functions(d, Scope()) if d.k == "fun" else self.value(d)
+            except Refused as refused:
+                if not self.inference.partial:
+                    raise
+                self.__dict__.update(before)
+                self.owner = ""
+                self.inference.left.append(f"line {d.line}: {', '.join(f.name for f in d.functions) if d.k == 'fun' else 'val'}: {refused}")
 
     def value(self, d):
         e, p = d.e, d.fits
+        if d.made:
+            const = self.new(self.global_name(p.var.name + "_start"), [], [], None, Scope(), d.comment)
+            self.computed(const, self.tr(e.x, Scope(None, None, self.globals)), e.x.ty, d.line)
+            self.globals[p.var] = self.call(const, [])
+            return
         while e.k == "typed":
             e = e.e
         if e.k == "tuple" and isinstance(p, S.Fits):
@@ -910,7 +1102,7 @@ class Translator:
                 types.append(self.tyscope[v])
             const = self.new(self.global_name(name, True), types, [], None, Scope(), d.comment if i == 0 else "")
             self.owner = const.name
-            self.computed(const, self.tr(part, Scope()), part.ty, d.line)
+            self.computed(const, self.tr(part, Scope(None, None, self.globals)), part.ty, d.line)
             if isinstance(p, S.Any):
                 self.of_var[p.var] = const
                 continue
@@ -919,18 +1111,24 @@ class Translator:
             for v in found:
                 there = self.of_var[v] = self.new(self.global_name(v.name, True), [], [], None, Scope())
                 self.owner = there.name
-                self.computed(there, self.match([(self.call(const, []), part.ty)], [([p], lambda s, v=v: (s.values[v], False))], v.ty, Scope()),
+                self.computed(there, self.match([(self.call(const, []), part.ty)], [([p], lambda s, v=v: (s.values[v], PURE))], v.ty, Scope()),
                               v.ty, d.line)
         self.owner = ""
 
     def computed(self, const, found, ty, line):
         """Gives the constant of a top-level value its value; if that may raise, also a constant for the outcome."""
-        (text, raises), shown = found, self.type(ty)
-        if raises:
-            outcome = self.new(self.global_name(const.name + "_outcome"), [], [], self.outcome(shown, True), Scope())
+        (text, eff), shown = found, self.type(ty)
+        if eff:
+            outcome = self.new(self.global_name(const.name + "_outcome"), [], [], self.result(shown, eff), Scope())
             outcome.rules = [([], [], text)]
-            self.checks.append(f"(isReturned Exn {shown} {self.call(outcome, [])})")
-            text = f"(okOr Exn {shown} {self.call(outcome, [])} {self.default(ty, line)})"
+            text, refs = self.call(outcome, []), written(eff)
+            if refs:
+                parts = f"{self.state_type(refs)} {self.result(shown, eff & RAISE)} {text}"
+                self.globals.update(self.contents(refs, f"(fst {parts})"))
+                text = f"(snd {parts})"
+            if "raise" in eff:
+                self.checks.append((outcome, f"(isReturned Exn {shown} {text})"))
+                text = f"(okOr Exn {shown} {text} {self.default(ty, line)})"
         const.result, const.rules = shown, [([], [], text)]
 
     def bound_in(self, p, found):
@@ -1037,25 +1235,60 @@ class Translator:
         self.exceptions = [c for c in self.inference.exn.constructors if c.name not in BASIS_EXCEPTIONS or c in self.used_exceptions()]
         for d in self.program:
             self.declaration(d)
-        for c in self.constants:
-            if c.name == "main" and c.result != "String":
-                raise Refused(f"`main` gives {c.result}, not a string: handle every exception (`handle ... | _ => ...`)")
-        blocks = [self.data_block([(self.data_names[d.name], d.params, d.constructors) for d in block], block[0].comment) for block in self.blocks]
-        exn = self.data_block([("Exn", [], self.exceptions)], "the exceptions of the program") if any(re.search(r"\bExn\b", t) for c in self.constants for t in [c.result, *(r[2] for r in c.rules)]) else ""
-        if self.checks:
+        main = next((c for c in self.constants if c.name == "main"), None)
+        if self.inference.partial:
+            if not main:
+                raise Refused(next(x for x in reversed(self.inference.left) if re.search(r"\bmain\b", x)))
+            main = self.starting(main)
+        self.close()
+        needed, todo = set(), [main.id] if main else [c.id for c in self.constants]
+        while todo:
+            n = todo.pop()
+            if n not in needed:
+                needed.add(n)
+                todo += self.constants[n].calls
+        checks = [text for outcome, text in self.checks if outcome.id in needed]
+        if checks:
             const = self.new(self.global_name("noExceptions"), [], [], "Bool", Scope(), "whether every value above was computed without an exception")
-            text = self.checks[-1]
-            for c in reversed(self.checks[:-1]):
+            text = checks[-1]
+            for c in reversed(checks[:-1]):
                 text = f"(andb {c} {text})"
             const.rules = [([], [], text)]
-        self.close()
-        body = [self.group_block(g) for g in self.components()]
-        records = [f"Type {name} {' '.join(f'(A{i + 1} : type)' for i in range(len(ls)))}\n  Formation\n    ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) : type ;\n"
-                   f"  Introduction\n    {' '.join(f'({self.fresh(n, Scope())} : A{i + 1})' for i, n in enumerate(ls))}\n"
-                   f"      |- ({c} {' '.join(f'A{i + 1}' for i in range(len(ls)))} {' '.join(self.fresh(n, Scope()) for n in ls)}) : ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) ;{NO_RULES}"
-                   for name, c, ls in self.records.values()]
+            needed.add(const.id)
+            self.close()
+        body = [self.group_block(g) for g in self.components() if g[0].id in needed]
+        blocks = [self.data_block([(self.data_names[d.name], d.params, d.constructors) for d in block], block[0].comment) for block in self.blocks]
+        blocks.append(self.data_block([("Exn", [], self.exceptions)], "the exceptions of the program"))
+        blocks = [f"Type {name} {' '.join(f'(A{i + 1} : type)' for i in range(len(ls)))}\n  Formation\n    ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) : type ;\n"
+                  f"  Introduction\n    {' '.join(f'({self.fresh(n, Scope())} : A{i + 1})' for i, n in enumerate(ls))}\n"
+                  f"      |- ({c} {' '.join(f'A{i + 1}' for i in range(len(ls)))} {' '.join(self.fresh(n, Scope()) for n in ls)}) : ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) ;{NO_RULES}"
+                  for name, c, ls in self.records.values()] + blocks
+        used, kept = words("\n".join(re.sub("#.*", "", b) for b in body)), []
+        for block in reversed(blocks):    # a type is written if something after it needs it
+            code = re.sub("#.*", "", block)
+            if set(re.findall(r"^Type ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)[0]) & used or \
+                    any({a or b} & used for a, b in re.findall(r"^Type ([\w']+)|^    \(?([\w']+)[^|:]*: type ;", code, re.M)):
+                kept.insert(0, block)
+                used |= words(code)
         uses = "".join(f'use "{u}";\n' for u in dict.fromkeys(self.uses))
-        return "\n".join([header + uses] + records + [b for b in blocks + [exn] if b] + body)
+        return "\n".join([header + uses] + kept + body)
+
+    def starting(self, main):
+        """The constant that ./obelisk compile starts: a function from String to String, with the references as they are after loading"""
+        ty = main.result
+        if len(main.params) > 1:
+            var = next(v for v, c in self.of_var.items() if c is main)
+            eff, refs = self.effect(var.eff)
+            main.name = self.global_name("main_with_references")
+            text = self.call(main, ["input", *(self.globals[v] for v in refs)])
+            if written(eff):
+                ty = self.result("String", eff & RAISE)
+                text = f"(snd {self.state_type(written(eff))} {ty} {text})"
+            old, main = main, self.new("main", [], [("input", "String")], ty, Scope())
+            main.rules = [([("input", "String")], ["input"], text)]
+        if ty != "String":
+            raise Refused(f"`main` gives {ty}, not a string: handle every exception (`handle ... | _ => ...`)")
+        return main
 
     def used_exceptions(self):
         # [WHY] An exception of the Basis that nothing raises would add a case to every handler.
@@ -1129,7 +1362,8 @@ def declared(text):
     text = re.sub(r"#.*", "", text)
     found = set(re.findall(r"^\s*(?:Type|Const|and|Axm|Thm|Schema|abbrev\w+)\s+([\w']+)", text, re.M))
     for block in re.findall(r"^(?:Type|Const)\s.*?^\s*End\s*;", text, re.M | re.S):
-        found |= set(re.findall(r"(?:\|-|;|Formation|Introduction)\s*\(*([\w']+)\b(?!\s*:\s|\()", block))
+        for a, b in re.findall(r"(?:\|-|;|Formation|Introduction)\s*(?:([\w']+)|\(+([\w']+)\b(?!\s*:\s|\())", block):    # not a premise (x : A)
+            found.add(a or b)
     return found
 
 
@@ -1153,6 +1387,16 @@ def default_name(ty):
     return {"int": "n", "string": "s", "char": "c", "bool": "b", "list": "l", "*": "p", "option": "o"}.get(getattr(ty, "name", ""), "x")
 
 
+def plain(p):
+    """Whether the pattern consists of names and tuples only, so that it fits every value"""
+    p = S.bare(p)
+    return isinstance(p, S.Any) or isinstance(p, S.Fits) and p.c.data.name == "*" and all(plain(q) for q in p.subs)
+
+
+def hint(p):
+    return p.var.name if isinstance(p, S.As) or isinstance(p, S.Any) and p.var else "x" if isinstance(p, S.Any) else "p"
+
+
 def small(e):
     """Whether a right side is written again in each rule: a few names, without `case`, `let` or `fn`."""
     if callable(e):
@@ -1174,7 +1418,8 @@ def translate(texts, folder, header=""):
     std = os.path.relpath(ROOT / "program/obt/std", folder)
     t = Translator(texts, ["sml.obt"])
     text = t.run(header)
-    return re.sub(r'^use "', lambda _: f'use "{std}/', text, flags=re.M), t.warnings
+    left = [f"left out: {x}" for x in t.inference.left]
+    return re.sub(r'^use "', lambda _: f'use "{std}/', text, flags=re.M), t.warnings + left
 
 
 def main():

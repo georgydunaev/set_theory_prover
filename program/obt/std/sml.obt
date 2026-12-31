@@ -84,6 +84,19 @@ Const catchV (E : type) (A : type) (r : (Outcome E A)) (h(x : E) : A) |- (catchV
     (E : type) (A : type) (e : E) (h(x : E) : A) |- (catchV E A (raised E A e) h) =COMP= (h e) : A ;
 End ;
 
+# case p of (a, b) => c a b; also for a function that writes references: it gives their new values and its result
+Const caseP (A : type) (B : type) (C : type) (p : (Prod A B)) (c(a : A) (b : B) : C) |- (caseP A B C p c) : C ;
+  Computation
+    (A : type) (B : type) (C : type) (a : A) (b : B) (c(a : A) (b : B) : C) |- (caseP A B C (pair A B a b) c) =COMP= (c a b) : C ;
+End ;
+
+# c with the value of r, or d with its exception
+Const caseR (E : type) (A : type) (C : type) (r : (Outcome E A)) (c(a : A) : C) (d(e : E) : C) |- (caseR E A C r c d) : C ;
+  Computation
+    (E : type) (A : type) (C : type) (a : A) (c(a : A) : C) (d(e : E) : C) |- (caseR E A C (returned E A a) c d) =COMP= (c a) : C ;
+    (E : type) (A : type) (C : type) (e : E) (c(a : A) : C) (d(e : E) : C) |- (caseR E A C (raised E A e) c d) =COMP= (d e) : C ;
+End ;
+
 # the value of r, or d for an exception
 Const okOr (E : type) (A : type) (r : (Outcome E A)) (d : A) |- (okOr E A r d) : A ;
   Computation

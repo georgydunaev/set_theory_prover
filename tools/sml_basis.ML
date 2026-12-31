@@ -27,6 +27,7 @@ struct
   fun zip (l, m) = case (l, m) of (x :: xs, y :: ys) => (x, y) :: zip (xs, ys) | _ => []
   fun map f (l, m) = case (l, m) of (x :: xs, y :: ys) => f (x, y) :: map f (xs, ys) | _ => []
   fun all p (l, m) = case (l, m) of (x :: xs, y :: ys) => p (x, y) andalso all p (xs, ys) | _ => true
+  fun foldl f a (l, m) = case (l, m) of (x :: xs, y :: ys) => foldl f (f (x, y, a)) (xs, ys) | _ => a
   fun exists p (l, m) = case (l, m) of (x :: xs, y :: ys) => p (x, y) orelse exists p (xs, ys) | _ => false
 end
 structure Option =
@@ -38,11 +39,15 @@ struct
 end
 structure String =
 struct
+  fun sub (s, i) = List.nth (String.explode s, i)
+  fun prefix (l, m) = case (l, m) of ([], _) => true | (_ :: _, []) => false | (c :: cs, d :: ds) => c = d andalso prefix (cs, ds)
+  fun isPrefix s t = prefix (String.explode s, String.explode t)
   fun concat l = case l of [] => "" | s :: ss => s ^ concat ss
   fun concatWith t l = case l of [] => "" | [s] => s | s :: ss => s ^ t ^ concatWith t ss
 end
 structure Char =
 struct
+  fun contains s c = List.exists (fn d => d = c) (String.explode s)
   fun isDigit c = #"0" <= c andalso c <= #"9"
   fun isUpper c = #"A" <= c andalso c <= #"Z"
   fun isLower c = #"a" <= c andalso c <= #"z"

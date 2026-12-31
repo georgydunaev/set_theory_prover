@@ -76,7 +76,8 @@ class TestSmlToObt(unittest.TestCase):
         self.assertEqual(len(got), len(lines))
 
     def test_refused(self):
-        for text, reason in [("val r = ref 0", "ref is not translated"), ("fun f x = while x do ()", "while"), ("val n = ~1", "a negative number"),
+        for text, reason in [("val r = ref 0\nfun f x = !x\nval a = f r", "something else than a variable"), ("val r = [ref 0]", "a reference that is passed on"),
+                             ("fun f x = while x do ()", "while"), ("val n = ~1", "a negative number"),
                              ("fun f x = x + \"a\"", "string is not int"), ("fun f x = x x", "a type that contains itself"),
                              ("fun member x l = List.exists (fn y => x = y) l\nval a = (member 1 [2], member \"a\" [])", "is not"),
                              ("datatype t = C of int -> int\nfun f (x : t) y = x = y", "= at the type"),
