@@ -21,7 +21,7 @@ struct
     val [vk, vm, vn, vq, vu, vw] = List.map Var [k, m, n, q, u, w]
     val [hn, hq, hu, hp] = List.map point_of [vn, vq, vu, va]
     val [tu, ta] = List.map (fn x => assume (mem x M.trees)) [vu, va]                (* the proof and the formula *)
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']                                         (* their quotations: r' that of u, r that of a *)
     val (numerals, shows) = (A.numerals, E.shows)
     val name = A.variable bound_name
