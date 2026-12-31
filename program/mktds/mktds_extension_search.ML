@@ -210,7 +210,7 @@ struct
            in cases no_steps (impE (at_points some_rule [hx]) h_true) end)) | _ => raise MKTDS "untrue_after_search")
     fun close_refuted_below n th =        (* |- refuted_below n, from the same with one implication after the other *)
       let val h1 = assume (less vx n) val h2 = assume (neg (is_true vx))
-      in renamed_to (refuted_below n) (all_points [x] (impIs [concl h1, concl h2] (impEs (at_points th [hx]) [h1, h2]))) end
+      in folded_ (refuted_below n) (all_points [x] (impIs [concl h1, concl h2] (impEs (at_points th [hx]) [h1, h2]))) end
     val untrue_is_refuted =           (* all numbers n. n is not true --> PA proves so for each numeral of n *)
       with_numbers (truth_, truth_) (fn es =>
         let

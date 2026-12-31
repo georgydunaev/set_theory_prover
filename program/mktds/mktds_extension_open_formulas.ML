@@ -36,10 +36,11 @@ struct
     val provable_everywhere = all_points [a, q] (                     (* if a is provable, it is provable at q *)
       let val h = assume (provable_point va) val hs = [ha, hq]
           val (e, y, p) = opened_for va vq
+          val ta = provable_tree hs h
           val tp = true_tree hs (ta :: tq :: names_known) p
-          val th = use_law weakened hs [p, va] [tp, ta, h]
+          val th = use_law weakened hs [p, va] [tp, h]
           val th = use_law generalised hs [y, p_imp p va] [valOf (known names_known (judgement ("says_name", [y]))), th]
-      in impIs (List.map concl [ta, tq, h]) (move provable_point (sym e) th) end)
+      in impIs (List.map concl [tq, h]) (move provable_point (sym e) th) end)
     val detachment_at = all_points [a, c, q] (                        (* modus ponens at q *)
       let val hs = [ha, hc, hq] val i = p_imp va vc
           val (h1, h2) = (assume (provable_point (p_for i vq)), assume (provable_point (p_for va vq)))

@@ -15,6 +15,7 @@ struct
     structure S = MKTDSArithmeticSearch
     structure SP = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
+    structure TP = MKTDSTreeProofs
     structure V' = MKTDSMetalemmaVerifier
     structure Fr = MKTDSFreshNames
     structure Model = MKTDSArithmeticModel
@@ -188,49 +189,55 @@ struct
                 in go [] us first end)
         | _ => refl (with_values u s) end
 
-    (* ---- the values are codes ---- *)
+    (* ---- assignments ----
+       isAssignmentInto(k, s): what s gives to a name is ∅ or in the class k. Here k = codes; with k = points(h) s gives numbers of h. *)
+    val vk' = Var (V "k'")
     val () = List.app define_form
-      [("isCodeAssignment", ["s"], conj (set vs) (all_set y (disj (eq (row vs vy) zero) (mem (row vs vy) codes))))]
-    fun assignment s = sy "isCodeAssignment" [s]
-    val h_s = assume (assignment vs)
+      [("isValue", ["k'", "n"], disj (eq vn zero) (mem vn vk')),
+       ("isAssignmentInto", ["k'", "s"], conj (set vs) (all_set y (sy "isValue" [vk', row vs vy])))]
+    fun is_value k n = sy "isValue" [k, n]
+    fun assignment_into k s = sy "isAssignmentInto" [k, s]
     fun parts_of_assignment h = let val th = open_def h in (andE1 th, andE2 th) end
-    (* update(s, y, n) at z, for |- n is ∅ or a code *)
+    fun none_is_value k = close_def_with [] (is_value k zero) (orI1 (mem zero k) (refl zero))
+    fun member_is_value hm = case concl hm of Node (_, _, [m, k]) => close_def_with [] (is_value k m) (orI2 (eq m zero) hm) | _ => raise MKTDS "member_is_value"
+    fun value_cases h = open_def_with [] h
+    (* update(s, y, n) at z *)
     fun row_cases sets (s, y, n) z yes no =
       let val e = eq z y
           val at_y = at_with sets [s, y, n] Model.update_same
           val other = at_with sets [s, y, n, z] Model.update_other
       in two_cases e (fn e => yes (trans (cong (row (update s y n)) e) at_y)) (fn no' => no (no', impE other no')) end
-    val () = define_form ("isValue", ["n"], disj (eq vn zero) (mem vn codes))
-    fun is_value n = sy "isValue" [n]
-    val update_is_assignment =            (* all s y n. from an assignment s, y a set and n ∅ or a code: update(s, y, n) is an assignment *)
+    val update_is_assignment =            (* all k s y n. from an assignment s into k, y a set and n a value: update(s, y, n) is an assignment into k *)
       let
-        val hn = assume (is_value vn)
-        val sn = orE2 (open_def hn) (move set (sym (assume (eq vn zero))) zero_set) (set_of (assume (mem vn codes)))
-        val (ss, rows_) = parts_of_assignment h_s
+        val [s, y, n] = List.map V ["@s", "@y", "@n"]                              (* [WHY] what is put for s and k may have the usual names free *)
+        val [vs, vy, vn] = List.map Var [s, y, n]
+        val sy_ = set_ vy
+        val (h, hn) = (assume (assignment_into vk' vs), assume (is_value vk' vn))
+        val sn = orE2 (value_cases hn) (move set (sym (assume (eq vn zero))) zero_set) (set_of (assume (mem vn vk')))
+        val (ss, rows_) = parts_of_assignment h
         val sz = set_ vz
         val sets = [ss, sy_, sn, sz]
-        val s' = update vs vy vn
-        fun p u = disj (eq u zero) (mem u codes)
-        val th = row_cases sets (vs, vy, vn) vz (fn e => move p (sym e) (open_def hn)) (fn (_, e) => move p (sym e) (allSetE rows_ sz))
-      in allI s (allSetI y (allI n (impIs [concl h_s, concl hn] (close_def_with [z] (assignment s')
+        val th = row_cases sets (vs, vy, vn) vz (fn e => move (is_value vk') (sym e) hn) (fn (_, e) => move (is_value vk') (sym e) (allSetE rows_ sz))
+      in allIs [V "k'", s] (allSetI y (allI n (impIs [concl h, concl hn] (close_def_with [z] (assignment_into vk' (update vs vy vn))
            (andI2 (at_with sets [vs, vy, vn] Model.update_is_set) (allSetI z th)))))) end
-    val none_is_value = close_def_with [] (is_value zero) (orI1 (mem zero codes) (refl zero))
-    fun code_is_value hc = close_def_with [] (is_value (element hc)) (orI2 (eq (element hc) zero) hc)
-    fun updated hs sy_ hv = case (concl hs, concl sy_, concl hv) of
-        (Node (_, _, [s]), Node (_, _, [y]), Node (_, _, [n])) => impEs (allE n (allSetE (allE s update_is_assignment) sy_)) [hs, hv] | _ => raise MKTDS "updated"
+    fun updated hs sy_ hv = case (concl hs, concl hv) of
+        (Node (_, _, [k, s]), Node (_, _, [_, n])) => impEs (allE n (allSetE (alls [k, s] update_is_assignment) sy_)) [hs, hv] | _ => raise MKTDS "updated"
+    fun row_value hs sy_ = allSetE (#2 (parts_of_assignment hs)) sy_
+
+    (* ---- the values are codes ---- *)
+    fun assignment s = assignment_into codes s
+    val h_s = assume (assignment vs)
     fun value_or_code hy hv =                              (* y a name, |- isValue(t): value_or_variable(y, t) is a code *)
-      let val (y, t) = (element hy, case concl hv of Node (_, _, [t]) => t | _ => raise MKTDS "value_or_code")
+      let val (y, t) = (element hy, case concl hv of Node (_, _, [_, t]) => t | _ => raise MKTDS "value_or_code")
           fun at u = mem (value_or y u) codes
       in two_cases (eq t zero) (fn e => move at (sym e) (move (fn w => mem w codes) (sym (allE y value_of_none)) (S.code [hy] (variable y))))
-           (fn no => move (fn w => mem w codes) (sym (impE (allE t (allE y value_of_some)) no)) (by [open_def hv, no] (mem t codes))) end
-    val row_is_value = allI s (impI (concl h_s) (allSetI y (close_def_with [] (is_value (row vs vy)) (allSetE (#2 (parts_of_assignment h_s)) sy_))))
-    fun row_value hs sy_ = case concl hs of Node (_, _, [s]) => allSetE (impE (allE s row_is_value) hs) sy_ | _ => raise MKTDS "row_value"
+           (fn no => move (fn w => mem w codes) (sym (impE (allE t (allE y value_of_some)) no)) (by [value_cases hv, no] (mem t codes))) end
     val values_are_codes =                                          (* all c in codes. for each assignment s: with_values(c, s) in codes *)
       let
         fun claim c = all s (imp (assignment vs) (mem (with_values c vs) codes))
         val ss = #1 (parts_of_assignment h_s)
         fun enter e th = allI s (impI (concl h_s) (move (fn w => mem w codes) (sym e) th))
-        fun use i h = case concl h of Node (_, _, [s]) => impE (allE s i) h | _ => raise MKTDS "values_are_codes"
+        fun use i h = case concl h of Node (_, _, [_, s]) => impE (allE s i) h | _ => raise MKTDS "values_are_codes"
       in K.code_induction claim
         [Fr.leaf (fn hy => enter (at_with [set_of hy, ss] [element hy, vs] values_of_variable) (value_or_code hy (row_value h_s (set_of hy)))),
          Fr.leaf (fn hy => enter (at_with [set_of hy, ss] [element hy, vs] values_of_constant) (S.code [hy] (code_const (element hy)))),
@@ -238,47 +245,56 @@ struct
            let val (h1, h2) = (use i1 h_s, use i2 h_s)
            in enter (at_with [set_of ha, set_of hb, ss] [element ha, element hb, vs] values_of_application) (S.code [h1, h2] (code_app (element h1) (element h2))) end),
          K.binder (fn hy => fn (ha, i) =>
-           let val h1 = use i (updated h_s (set_of hy) none_is_value)
+           let val h1 = use i (updated h_s (set_of hy) (none_is_value codes))
            in enter (at_with [set_of hy, set_of ha, ss] [element hy, element ha, vs] values_of_binder) (S.code [hy, h1] (code_bind (element hy) (element h1))) end)] end
-    val codes_keep =         (* all c in codes. for each set s that gives no variable a value: with_values(c, s) = c *)
+    val codes_without_values =       (* all c in codes. for each set s that gives a value only to names not free in c: with_values(c, s) = c *)
       let
-        fun none s = all_set y (eq (row s vy) zero)
-        fun claim c = all s (imps [set vs, none vs] (eq (with_values c vs) c))
-        val h0 = assume (none vs)
-        fun enter th = allI s (impIs [set vs, none vs] th)
-        fun use i (hs, h) = case concl hs of Node (_, _, [s]) => impEs (allE s i) [hs, h] | _ => raise MKTDS "codes_keep"
-        fun kept_none sy_ =          (* also update(s, y, ∅) gives none *)
-          let val z = V "z" val sz = set_ (Var z) val y = element_of sy_ val sets = [ss, sy_, sz]
-              val same = move (fn w => eq (row (kept vs y) w) zero) (sym (assume (eq (Var z) y))) (at_with (is_set [] zero :: sets) [vs, y, zero] Model.update_same)
-              val other = fn no => trans (impE (at_with (is_set [] zero :: sets) [vs, y, zero, Var z] Model.update_other) no) (allSetE h0 sz)
-              val th = allSetI z (two_cases (eq (Var z) y) (fn _ => same) other)
-          in allSetI (V "y") (allSetE th (set_ vy)) end
-        and element_of sy_ = case concl sy_ of Node (_, _, [y]) => y | _ => raise MKTDS "codes_keep"
+        fun needs s c = all_set z (disj (eq (row s vz) zero) (not_free vz c))
+        fun claim c = all s (imps [set vs, needs vs c] (eq (with_values c vs) c))
+        val ss = assume (set vs)
+        fun enter c th = allI s (impIs [set vs, needs vs c] th)
+        fun given_ c = assume (needs vs c)
+        fun use i (hs, h) = impEs (allE (set_name hs) i) [hs, h]
+        val sz = assume (set vz)
+        fun parts_ i built sets vs h = V'.part_of V'.not_free_parts [vz] i built sets vs h
+        fun part (c, sets) (f, goal) = allSetI z (orE2 (allSetE (given_ c) sz) (orI1 goal (assume (eq (row vs vz) zero)))
+              (orI2 (eq (row vs vz) zero) (f (assume (not_free vz c)))))
       in K.code_induction claim
-        [Fr.leaf (fn hy => enter (trans (at_with [set_of hy, ss] [element hy, vs] values_of_variable)
-            (trans (cong (value_or (element hy)) (allSetE h0 (set_of hy))) (allE (element hy) value_of_none)))),
-         Fr.leaf (fn hy => enter (at_with [set_of hy, ss] [element hy, vs] values_of_constant)),
+        [Fr.leaf (fn hy =>
+           let val yy = element hy val c = A.variable yy val sy_ = set_of hy
+               val e = trans (at_with [sy_, ss] [yy, vs] values_of_variable)
+               val none = orE2 (allSetE (given_ c) sy_) (assume (eq (row vs yy) zero))
+                     (raa (eq (row vs yy) zero) (notE (V'.part_of V'.not_free_parts [yy] 0 V'.built_var [sy_] [yy] (assume (not_free yy c))) (refl yy)))
+           in enter c (e (trans (cong (value_or yy) none) (allE yy value_of_none))) end),
+         Fr.leaf (fn hy => enter (code_const (element hy)) (at_with [set_of hy, ss] [element hy, vs] values_of_constant)),
          K.binary (fn (ha, i1) => fn (hb, i2) =>
-           let val (e1, e2) = (use i1 (ss, h0), use i2 (ss, h0)) val (a, b) = (element ha, element hb)
-           in enter (trans (at_with [set_of ha, set_of hb, ss] [a, b, vs] values_of_application)
+           let val (a, b) = (element ha, element hb) val c = code_app a b val sets = [set_of ha, set_of hb]
+               fun both h = parts_ 1 V'.built_app (sz :: sets) [a, b] h
+               val e1 = use i1 (ss, part (c, sets) (andE1 o both, not_free vz a))
+               val e2 = use i2 (ss, part (c, sets) (andE2 o both, not_free vz b))
+           in enter c (trans (at_with (sets @ [ss]) [a, b, vs] values_of_application)
                 (trans (cong (fn w => code_app w (with_values b vs)) e1) (cong (code_app a) e2))) end),
          K.binder (fn hy => fn (ha, i) =>
-           let val e = use i (kept_set ss (set_of hy), kept_none (set_of hy))
-           in enter (trans (at_with [set_of hy, set_of ha, ss] [element hy, element ha, vs] values_of_binder) (cong (code_bind (element hy)) e)) end)] end
-    val closed_terms_keep =                                          (* all t in closed_terms. all sets s. with_values(t, s) = t *)
-      let
-        fun p t = all_set s (eq (with_values t vs) t)
-        fun composed f hs =
-          let val us = List.map (element o #1) hs
-              val u = f us
-              val sets = ss :: List.map (set_of o #1) hs
-              fun go done [] th = th
-                | go done ((h, i) :: more) th = go (done @ [element h]) more
-                    (trans th (cong (fn w => f (done @ w :: List.map (fn (h, _) => with_values (element h) vs) more)) (allSetE i ss)))
-              val th = values_of us sets vs u
-          in allSetI s (go [] hs th) end
-      in E.closed_term_induction (t, p) (composed (fn _ => A.pa_zero) []) (fn h => composed (A.succ o hd) [h])
-           (fn (h, k) => composed (fn ts => A.plus (hd ts) (List.last ts)) [h, k]) (fn (h, k) => composed (fn ts => A.times (hd ts) (List.last ts)) [h, k]) end
+           let val (yy, a) = (element hy, element ha) val c = code_bind yy a val sets = [set_of hy, set_of ha]
+               val old = allSetE (given_ c) sz
+               val s' = kept vs yy
+               val sets3 = [zero_set, ss, set_of hy]
+               val p = disj (eq (row s' vz) zero) (not_free vz a)
+               val th = two_cases (eq vz yy)
+                 (fn e => orI1 (not_free vz a) (trans (cong (row s') e) (at_with sets3 [vs, yy, zero] Model.update_same)))
+                 (fn no => let val e = impE (at_with (sz :: sets3) [vs, yy, zero, vz] Model.update_other) no
+                   in orE2 old (orI1 (not_free vz a) (trans e (assume (eq (row vs vz) zero))))
+                        (let val h = parts_ 2 V'.built_bind (sz :: sets) [yy, a] (assume (not_free vz c)) in by [h, no] p end) end)
+               val e = use i (kept_set ss (set_of hy), allSetI z th)
+           in enter c (trans (at_with (sets @ [ss]) [yy, a, vs] values_of_binder) (cong (code_bind yy) e)) end)] end
+    fun no_values s = all_set y (eq (row s vy) zero)
+    val codes_keep = allInI c codes (allI s (impIs [set vs, no_values vs] (            (* a set s that gives no variable a value: with_values(c, s) = c *)
+      let val needs = allSetI z (orI1 (not_free vz vc) (allSetE (assume (no_values vs)) (set_ vz)))
+      in impEs (allE vs (allInE codes_without_values (assume (mem vc codes)))) [ss, needs] end)))
+    val closed_terms_keep = allInI t E.closed_terms (allSetI s (                              (* for each set s: with_values(t, s) = t *)
+      let val ht = assume (mem vt E.closed_terms)
+          val needs = allSetI z (orI2 (eq (row vs vz) zero) (allSetE (allInE E.closed_terms_have_no_variables ht) (set_ vz)))
+      in impEs (allE vs (allInE codes_without_values (allInE S.closed_terms_are_codes ht))) [ss, needs] end))
 
     (* ---- substitution ----
        with_values(c, s) for two values t0 and t1 of y, where t1 is t0 with the code r put for y. No name of c but y is free in r, and y is free
@@ -288,26 +304,6 @@ struct
     val () = List.app define_form
       [("isAbsentElsewhere", ["y", "s"], all_set z (disj (eq vz vy) (disj (eq (row vs vz) zero) (not_free vy (row vs vz))))),
        ("usesNoOther", ["n", "y", "t"], all_in w vn (disj (eq vw vy) (not_free vw vt)))]
-    (* the clauses of substitution as theorems. [WHY] substitution_theorem_with goes through codes of variables only, so that a code such as
-       with_values(c, s) is put into these. *)
-    val (put_apart, put_application, put_binder, put_own) =
-      let
-        val sr = set_ vr'
-        val base = [sy_, sr]
-        fun put facts subs sets c = E.given (base @ sets) (SP.substitution_theorem_with (facts, subs) (base @ sets) vy vr' c)
-        val [e1, e2, c1, c2] = List.map V ["e1", "e2", "c1", "c2"]
-        val vs4 = List.map Var [e1, e2, c1, c2]
-        val [ve1, ve2, vc1, vc2] = vs4
-        val sets = List.map set_ vs4
-        val (h1, h2) = (assume (sub_ ve1 vc1 vy vr'), assume (sub_ ve2 vc2 vy vr'))
-        val no = assume (not_free vy vc1)
-        val (no_u, u_absent) = (assume (neg (eq vu' vy)), assume (not_free vu' vr'))
-        val no_u' = notI (eq vy vu') (notE no_u (sym (assume (eq vy vu'))))
-        val su = set_ vu'
-      in (allSetIs [y, r', c1] (impI (concl no) (put [no] [] [List.nth (sets, 2)] vc1)),
-          allSetIs [y, r', e1, e2, c1, c2] (impIs [concl h1, concl h2] (put [] [h1, h2] sets (code_app vc1 vc2))),
-          allSetIs [y, r', u', e1, c1] (impIs [concl no_u, concl u_absent, concl h1] (put [no_u, no_u', u_absent] [h1] [su, hd sets, List.nth (sets, 2)] (code_bind vu' vc1))),
-          allSetIs [y, r', c1] (put [] [] [List.nth (sets, 2)] (code_bind vy vc1))) end
     fun absent_elsewhere y s = sy "isAbsentElsewhere" [y, s]
     fun uses_no_other n y t = sy "usesNoOther" [n, y, t]
     val value_substitution =
@@ -325,6 +321,8 @@ struct
         fun use i (h_a, h_s) = impEs (allE (set_name (#1 (parts_of_assignment h_a))) i) [h_a, h_s]
         fun enter th = allI s (impIs hs th)
         fun put facts subs sets c = E.given (base @ sets) (SP.substitution_theorem_with (facts, subs) (base @ sets) vy vr' c)
+        (* below its own binder y is not free, so nothing is put there *)
+        fun own_binder sc c = TP.use (sc :: base) TP.put_absent [vy, vr', code_bind vy c] [TP.use (sc :: base) TP.absent_own_binder [vy, c] []]
         fun sets_of h = List.take (parts 3 (open_def h), 2)
         fun code_ h = case concl h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "code_"
         fun left_ h = case concl h of Node (_, _, [_, c, _, _]) => c | _ => raise MKTDS "left_"
@@ -358,8 +356,8 @@ struct
                      (fn some =>
                        let val absent = by [allSetE (open_def h_s) su, no, some] (not_free vy value)
                            val e' = impE (allE value (allE u value_of_some)) some
-                           val sv = set_of (by [open_def (row_value h_a su), some] (mem value codes))
-                       in moved (e', e') (impE (at_with (sv :: base) [vy, vr', value] put_apart) absent) end)
+                           val sv = set_of (by [value_cases (row_value h_a su), some] (mem value codes))
+                       in moved (e', e') (impE (at_with (sv :: base) [vy, vr', value] TP.put_absent) absent) end)
                  in moved (trans (at_u vt1) (other vt1 no), trans (at_u vt0) (other vt0 no)) kept_ end)) end)
         val on_constant = Fr.leaf (fn hu =>
           let val c = code_const (element hu)
@@ -370,14 +368,14 @@ struct
             val (h1, h2) = (use i1 (h_a, h_s), use i2 (h_a, h_s))
             val (u, v) = (element ha, element hb)
             fun e_ t s1 = at_with [set_of ha, set_of hb, s1] [u, v, s' t] values_of_application
-          in enter (moved (e_ vt1 (hd ss'), e_ vt0 (List.last ss')) (impEs (at_with (sets_of h1 @ sets_of h2 @ base) [vy, vr', code_ h1, code_ h2, left_ h1, left_ h2] put_application) [h1, h2])) end)
+          in enter (moved (e_ vt1 (hd ss'), e_ vt0 (List.last ss')) (TP.use (sets_of h1 @ sets_of h2 @ base) TP.put_application [vy, vr', left_ h1, left_ h2, code_ h1, code_ h2] [h1, h2])) end)
         val on_binder = K.binder (fn hu => fn (ha, i) =>
           let
             val (u, c) = (element hu, element ha)
             val (su, sc) = (set_of hu, set_of ha)
             fun e_ t s1 = at_with [su, sc, s1] [u, c, s' t] values_of_binder
             val sets = [ss, su, sc, zero_set] @ base
-            val h_a1 = updated h_a su none_is_value
+            val h_a1 = updated h_a su (none_is_value codes)
             val s1 = kept vs u
             val ss1 = #1 (parts_of_assignment h_a1)
           in enter (by_name hu
@@ -387,8 +385,8 @@ struct
                                          (refl (code_bind u (with_values c (kept (s' t) u)))))
                                   (cong (fn w => code_bind vy (with_values c w)) (at_with sets [vs, vy, t, zero] Model.update_twice))
                    val c_code = allInE (impE (allE vn Fr.codes_over_are_codes) h_n) ha
-                   val sx = set_of (impE (allE (kept vs vy) (allInE values_are_codes c_code)) (updated h_a sy_ none_is_value))
-                 in moved (trans (e_ vt1 (hd ss')) (same vt1), trans (e_ vt0 (List.last ss')) (same vt0)) (at_with (sx :: base) [vy, vr', with_values c (kept vs vy)] put_own) end)
+                   val sx = set_of (impE (allE (kept vs vy) (allInE values_are_codes c_code)) (updated h_a sy_ (none_is_value codes)))
+                 in moved (trans (e_ vt1 (hd ss')) (same vt1), trans (e_ vt0 (List.last ss')) (same vt0)) (own_binder sx (with_values c (kept vs vy))) end)
                (fn no =>
                  let
                    val sz = set_ vz
@@ -399,7 +397,7 @@ struct
                    fun other t = cong (fn w => code_bind u (with_values c w)) (impE (at_with sets [vs, vy, t, u, zero] Model.updates_commute) no)
                    val u_absent = by [allInE (open_def h_r) hu, no] (not_free u vr')
                  in moved (trans (e_ vt1 (hd ss')) (other vt1), trans (e_ vt0 (List.last ss')) (other vt0))
-                      (impEs (at_with (su :: sets_of h1 @ base) [vy, vr', u, code_ h1, left_ h1] put_binder) [no, u_absent, h1]) end)) end)
+                      (TP.use (su :: sets_of h1 @ base) TP.put_binder [vy, vr', u, left_ h1, code_ h1] [no, u_absent, h1]) end)) end)
         val th = Fr.induction_over vn claim [on_variable, on_constant, on_application, on_binder]
       in allIs [n] (allSetIs [y, r', t0, t1] (impIs given_ th)) end
   end

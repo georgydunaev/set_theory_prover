@@ -527,11 +527,11 @@ stage_step | the recursion step for the stages: s if c is the numeral 0, and nex
 isStageAttempt | t is a partial solution of the recursion for the stages: k is transitive, and on k the values of t satisfy the equation of stage_step
 stage_value | the stage c of the construction that begins with the code s, defined as the union of the values of all isStageAttempt solutions at c
 stage_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ stage_value(c, s): the function stage_value as one class
-isClosedFrom | r contains n and with each a also the code of its successor S(a)
-numerals_from | the least class that contains n and is closed under the successor of PA
 refutesAnInstance | for some parameter p, h contains the negation of d with the variable p for y
 isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h
 limit_of_stages | the class of the codes c such that for some numeral n PA proves stage_value(n, g) ⟶ c
+isValue | n is ∅, for "no value", or a member of the class k | Example: isValue(codes, code_bot).
+isAssignmentInto | s is a set that gives to each name nothing or a member of the class k, such as a code or a number of a complete extension | Example: ∅, which gives nothing to each name, is an assignment into each class.
 plain_names | the class of the names that are not parameters
 code_exists | the code of the formula ∃y. c, written as ¬∀y. ¬c
 code_truth | the code of the formula "t is the number of a true judgement": t ≤ c is in a set coded by a, b with code_is_correct, for some a, b, c
@@ -544,6 +544,7 @@ arithmetic_provability | the function that takes each set a to provability_of(a)
 code_numeral_rule | the code of the formula "n is (number of the numeral 0, 0), or (number of S(q), x + 1) for a smaller member (q, x) of the coded set"
 code_numeral_set | the code of the formula "each n up to c in the set coded by a and b satisfies code_numeral_rule"
 code_numeral_number | the code of the formula "t is a pair (q, x), where q is the number of the numeral of x"
+refutesUntrueBelow | PA refutes "p is a true number", at each numeral of p, for each number p < n of the extension h that is not true: the hypothesis of the induction for untrue_is_refuted | Example: n = 0, because no number is less than 0.
 code_provable_at_numeral | the code of the formula "the formula with the number r is provable in PA, with the numeral of n put for the variable n = '00'b"
 code_is_proof_of | the code of the formula "t is the number of a proof in PA of the formula with the number s"
 number_number_code_for_term | a term of PA for number_code_for_term on numbers: if a and b have the numbers of t and u, it has the number of number_code_for_term(t, u)

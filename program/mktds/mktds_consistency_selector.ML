@@ -67,7 +67,7 @@ struct
     fun everywhere ht th hn =           (* |- a is provable at the numeral of n, from |- a is provable *)
       let val pa = tree_point_in ht
       in cut_members (at_points numerals_exist [hn], fn (hq, kq) => at_intro (element pa) (element hn) hq kq
-           (use_law provable_everywhere [hq, pa] [element pa, element hq] [is_tree ht, #is_tree (numeral_term [hq, hn] kq), th])) end
+           (use_law provable_everywhere [hq, pa] [element pa, element hq] [#is_tree (numeral_term [hq, hn] kq), th])) end
     val proofs_give_provability =       (* a in trees, r its quotation: PA proves "n_ is a proof of a" --> "a is provable at the numeral of n_" *)
       let val e = point_of_quotation (r, ha)
           val (_, th) = open_theorem (oimp proof_ (provable_formula r)) (fn hn => fn q =>

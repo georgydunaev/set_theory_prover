@@ -62,81 +62,84 @@ struct
            in impEs (allE (R.assignment_name (#hs env)) (at_points general [h])) [#hs env, e] end) :: !R.atoms end
     val () = one_variable_atom ("code_proof_predicate", F.x_, predicate) proof_number
     (* for points f and g: the pair (f, g) is such a number <-> the judgement "f is a proof of g" is true *)
-    val proof_number_meaning =
-      let
-        val n = R.point_pair vf vg
-        val hn = point [hf, hg] n
-        val j = number_says ("says_proof", [vf, vg])
-        val goal = is_true j
-        val pn = proof_number n
-        val ys = body_variables pn
-        val def = unfold ys pn
-        val body = right_side def                       (* (all y. certificate y --> least y --> not answer y) --> False *)
-        val all_ = (case body of Node (_, _, [p, _]) => p | _ => raise MKTDS "proof_number_meaning")
-        val (y, (cert, least, answer)) = (case all_ of
-            Node (_, [y], [_, Node (_, _, [cert, Node (_, _, [least, Node (_, _, [answer, _])])])]) => (y, (cert, least, answer)) | _ => raise MKTDS "proof_number_meaning")
-        fun at m q = put [] m y q
-        (* a certificate y for the pair (f, g): use gets a, b, c, |- y = (a, (b, c)), |- c = j and |- the set of a and b is correct up to c *)
-        fun with_certificate h use = opened_bounded h (fn [hc, ha, hb] => (fn th =>
-              let val [e, named, own] = parts 3 th
-              in opened_bounded named (fn [h1, h2] => (fn th =>
-                   let val both = impE (at_points pair_is_injective [hf, hg, h1, h2]) (andE1 th)
-                       val e' = trans (andE2 th) (sym (trans (cong (fn w => number_says ("says_proof", [w, vg])) (andE1 both)) (cong (fn w => number_says ("says_proof", [element h1, w])) (andE2 both))))
-                   in use (ha, hb, hc) (e, e', own) end) | _ => raise MKTDS "with_certificate") end) | _ => raise MKTDS "with_certificate")
-        val out =
-          let
-            val h = assume body
-            val no = assume (neg goal)
-            val hy = point_of (Var y)
-            val (hc, hl, ha) = (assume cert, assume least, assume answer)
-            val th = with_certificate hc (fn hs => fn (e, ec, own) => opened_bounded ha (fn [hc', ha', hb'] => (fn th =>
+    local
+      val n = R.point_pair vf vg
+      val hn = point [hf, hg] n
+      val j = number_says ("says_proof", [vf, vg])
+      val goal = is_true j
+      val pn = proof_number n
+      val ys = body_variables pn
+      val def = unfold ys pn
+      val body = right_side def                       (* (all y. certificate y --> least y --> not answer y) --> False *)
+      val all_ = (case body of Node (_, _, [p, _]) => p | _ => raise MKTDS "proof_number_meaning")
+      val (y, (cert, least, answer)) = (case all_ of
+          Node (_, [y], [_, Node (_, _, [cert, Node (_, _, [least, Node (_, _, [answer, _])])])]) => (y, (cert, least, answer)) | _ => raise MKTDS "proof_number_meaning")
+      fun at m q = put [] m y q
+      (* a certificate y for the pair (f, g): use gets a, b, c, |- y = (a, (b, c)), |- c = j and |- the set of a and b is correct up to c *)
+      fun with_certificate h use = opened_bounded h (fn [hc, ha, hb] => (fn th =>
+            let val [e, named, own] = parts 3 th
+            in opened_bounded named (fn [h1, h2] => (fn th =>
+                 let val both = impE (at_points pair_is_injective [hf, hg, h1, h2]) (andE1 th)
+                     val e' = trans (andE2 th) (sym (trans (cong (fn w => number_says ("says_proof", [w, vg])) (andE1 both)) (cong (fn w => number_says ("says_proof", [element h1, w])) (andE2 both))))
+                 in use (ha, hb, hc) (e, e', own) end) | _ => raise MKTDS "with_certificate") end) | _ => raise MKTDS "with_certificate")
+    in
+      (* the least certificate for (f, g) has the number j of the judgement as a member *)
+      val number_is_right =
+        let
+          val h = assume body
+          val no = assume (neg goal)
+          val hy = point_of (Var y)
+          val (hc, hl, ha) = (assume cert, assume least, assume answer)
+          val th = with_certificate hc (fn hs => fn (e, ec, own) => opened_bounded ha (fn [hc', ha', hb'] => (fn th =>
+               let
+                 val (ha, hb, hc) = hs
+                 val e' = trans (sym e) (andE1 th)
+                 val both = impE (at_points pair_is_injective [ha, point [hb, hc] (R.point_pair (element hb) (element hc)), ha', point [hb', hc'] (R.point_pair (element hb') (element hc'))]) e'
+                 val inner = impE (at_points pair_is_injective [hb, hc, hb', hc']) (andE2 both)
+                 val m = andE2 th
+                 val m = move (fn w => member_of (element hc') (w, element hb')) (sym (andE1 both)) m
+                 val m = move (fn w => member_of (element hc') (element ha, w)) (sym (andE1 inner)) m
+                 val m = move (fn w => member_of w (element ha, element hb)) (sym (andE2 inner)) m
+                 val true_ = true_intro (element hc) (ha, hb, hc) (andIs [own, at_points O.most_itself [hc], m])
+               in move is_true ec true_ end) | _ => raise MKTDS "proof_number_meaning"))
+          val none = allInI y points (impIs [cert, least, answer] (notE no th))
+        in impI pn (raa_not goal (impE (impE def (assume pn)) none)) end
+      (* there is a certificate, so there is a least one; each certificate for (f, g) has j as a member *)
+      val proof_has_number =
+        let
+          val h = assume goal
+          val hj = point [hf, hg] j
+          val every = assume all_
+          val env = R.environment_of [(F.x_, hn)]
+          val th = cut_members (allInE Q.correct_sets_exist hj, fn (ha0, th) => cut_members (th, fn (hb0, own) =>
+            let
+              val y0 = R.point_pair (element ha0) (R.point_pair (element hb0) j)
+              val hy0 = point [ha0, hb0, hf, hg] y0
+              val first = closed_bounded (at y0 cert) [hj, ha0, hb0] (fn _ => andIs [refl y0, closed_bounded (named_part (at y0 cert) [j, element ha0, element hb0]) [hf, hg]
+                            (fn _ => andI2 (refl n) (refl j)), own])
+              val c = MKTDSProofFormula.certificate F.y_
+            in with_least env (F.y_, c) (bot ()) (hy0, renamed_to (R.says env F.y_ c hy0) first) (fn (hm, cm, minimal) =>
                  let
-                   val (ha, hb, hc) = hs
-                   val e' = trans (sym e) (andE1 th)
-                   val both = impE (at_points pair_is_injective [ha, point [hb, hc] (R.point_pair (element hb) (element hc)), ha', point [hb', hc'] (R.point_pair (element hb') (element hc'))]) e'
-                   val inner = impE (at_points pair_is_injective [hb, hc, hb', hc']) (andE2 both)
-                   val m = andE2 th
-                   val m = move (fn w => member_of (element hc') (w, element hb')) (sym (andE1 both)) m
-                   val m = move (fn w => member_of (element hc') (element ha, w)) (sym (andE1 inner)) m
-                   val m = move (fn w => member_of w (element ha, element hb)) (sym (andE2 inner)) m
-                   val true_ = true_intro (element hc) (ha, hb, hc) (andIs [own, at_points O.most_itself [hc], m])
-                 in move is_true ec true_ end) | _ => raise MKTDS "proof_number_meaning"))
-            val none = allInI y points (impIs [cert, least, answer] (notE no th))
-          in impI pn (raa_not goal (impE (impE def (assume pn)) none)) end
-        val back =
-          let
-            val h = assume goal
-            val hj = point [hf, hg] j
-            val every = assume all_
-            val env = R.environment_of [(F.x_, hn)]
-            val th = cut_members (allInE Q.correct_sets_exist hj, fn (ha0, th) => cut_members (th, fn (hb0, own) =>
-              let
-                val y0 = R.point_pair (element ha0) (R.point_pair (element hb0) j)
-                val hy0 = point [ha0, hb0, hf, hg] y0
-                val first = closed_bounded (at y0 cert) [hj, ha0, hb0] (fn _ => andIs [refl y0, closed_bounded (named_part (at y0 cert) [j, element ha0, element hb0]) [hf, hg]
-                              (fn _ => andI2 (refl n) (refl j)), own])
-                val c = MKTDSProofFormula.certificate F.y_
-              in with_least env (F.y_, c) (bot ()) (hy0, renamed_to (R.says env F.y_ c hy0) first) (fn (hm, cm, minimal) =>
-                   let
-                     val m = element hm
-                     val cm = renamed_to (at m cert) cm
-                     val none_less =
-                       let val [z1, z2] = [fresh (), fresh ()]
-                           val (h1, h2) = (point_of (Var z1), point_of (Var z2))
-                           val e = assume (eq (sum (Var z1) (next (Var z2))) m)
-                           val less_ = most_intro (next (Var z1), m) h2 (trans (ring [h1, h2] (sum (next (Var z1)) (Var z2)) (sum (Var z1) (next (Var z2)))) e)
-                           val no = impE (allInE minimal h1) less_
-                           val said = (case concl no of Node (_, _, [p]) => assume p | _ => raise MKTDS "proof_number_meaning")
-                           val th = allInI z1 points (allInI z2 points (impI (concl e) (impI (concl said) (notE no said))))
-                       in renamed_to (at m least) th end
-                     val answer_ = with_certificate cm (fn (ha, hb, hc) => fn (e, ec, own) =>
-                       let val (a, b, c) = (element ha, element hb, element hc)
-                           val inside = impE (iffE2 (impEs (at_points members_are_true [ha, hb, hc, hc]) [own, at_points O.most_itself [hc]])) (move is_true (sym ec) h)
-                           val y = R.point_pair a (R.point_pair b c)
-                       in move (fn w => at w answer) (sym e) (closed_bounded (at y answer) [hc, ha, hb] (fn _ => andI2 (refl y) inside)) end)
-                   in impEs (allInE every hm) [cm, none_less, answer_] end) end))
-          in impI goal (impE (fold ys pn) (impI all_ th)) end
-      in all_points [f, g] (iffI out back) end
+                   val m = element hm
+                   val cm = renamed_to (at m cert) cm
+                   val none_less =
+                     let val [z1, z2] = [fresh (), fresh ()]
+                         val (h1, h2) = (point_of (Var z1), point_of (Var z2))
+                         val e = assume (eq (sum (Var z1) (next (Var z2))) m)
+                         val less_ = most_intro (next (Var z1), m) h2 (trans (ring [h1, h2] (sum (next (Var z1)) (Var z2)) (sum (Var z1) (next (Var z2)))) e)
+                         val no = impE (allInE minimal h1) less_
+                         val said = (case concl no of Node (_, _, [p]) => assume p | _ => raise MKTDS "proof_number_meaning")
+                         val th = allInI z1 points (allInI z2 points (impI (concl e) (impI (concl said) (notE no said))))
+                     in renamed_to (at m least) th end
+                   val answer_ = with_certificate cm (fn (ha, hb, hc) => fn (e, ec, own) =>
+                     let val (a, b, c) = (element ha, element hb, element hc)
+                         val inside = impE (iffE2 (impEs (at_points members_are_true [ha, hb, hc, hc]) [own, at_points O.most_itself [hc]])) (move is_true (sym ec) h)
+                         val y = R.point_pair a (R.point_pair b c)
+                     in move (fn w => at w answer) (sym e) (closed_bounded (at y answer) [hc, ha, hb] (fn _ => andI2 (refl y) inside)) end)
+                 in impEs (allInE every hm) [cm, none_less, answer_] end) end))
+        in impI goal (impE (fold ys pn) (impI all_ th)) end
+      val proof_number_meaning = all_points [f, g] (iffI number_is_right proof_has_number)
+    end
 
     (* ---- the formula code_provable ---- *)
     val () = define_form ("isProvableIn", ["h", "t"], ex_in f points (proves_point (vf, vt)))
@@ -222,6 +225,8 @@ struct
           val (h1, h2) = pair_trees hs (#2 (pair_trees hs h))
           val (_, h3) = pair_trees hs (#2 (pair_trees hs h1))
       in all_points [a, c] (impI (concl h) (andI2 h3 h2)) end
+    val provable_is_tree = all_points [a] (let val h = assume (provable_point va)
+          in impI (concl h) (with_proof h (fn (hf, p) => #2 (trees_of_proof hf ha p))) end)
     val point_detachment =          (* for points a and c: if (a --> c) and a are provable, c is *)
       let
         val hc = point_of vc
@@ -247,7 +252,6 @@ struct
     (* PA proves a, if a is in each complete extension h *)
     fun by_completeness hc th = impE (allInE MKTDSCompleteExtensions.in_complete_extensions_is_provable hc) (allI (V "h") (impI (MKTDSCompleteExtensions.complete vh_) th))
     val box = Pr.box
-    val no_values = R.none_for_all
     fun holds c = R.holds c zero
     fun symmetric i = iffI (iffE2 i) (iffE1 i)
     (* for a set a: |- box(a) is a code without parameters, and |- box(a) holds in h <-> the tree part of a is provable *)
@@ -262,7 +266,7 @@ struct
           val i = move (fn w => iff (mem w vh_) (provable_point (tree_point (part a)))) (sym (box_def a)) i
       in F.iff_trans (R.holds_is_member (R.plain_is_code (box_is_plain sa))) i end
     (* (a --> b) holds <-> if a holds, b holds; for plain codes a and b *)
-    fun implication_holds (ha, hb) = impE (allE zero (allInE (allInE R.holds_implication (R.plain_is_code ha)) (R.plain_is_code hb))) no_values
+    fun implication_holds (ha, hb) = impE (allE zero (allInE (allInE R.holds_implication (R.plain_is_code ha)) (R.plain_is_code hb))) R.none_for_all
     fun holds_by_implication (ha, hb) f =       (* f proves |- b holds, from |- a holds *)
       let val h = assume (holds (element ha)) in impE (iffE2 (implication_holds (ha, hb))) (impI (concl h) (f h)) end
     fun plain_implication (ha, hb) = R.over [ha, hb] (oimp (element ha) (element hb))

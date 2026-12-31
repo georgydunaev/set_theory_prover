@@ -75,7 +75,7 @@ struct
             fun yes h = use_law falsity_gives_all hs [n, instance_] [ti, move (fn w => proves_set (n, w)) e h]
             fun no h =
               let val th = follow [at_c, number_r, truth_] hs said_ [name_n] [use_law untrue_is_refuted_at hs [u, t] [h, name_by hs [name_n, name_r] (t, u)]]
-              in use_law provable_is_set_provable hs [instance_] [ti, th] end
+              in use_law provable_is_set_provable hs [instance_] [th] end
             val th = two_cases (proves_set (n, P.point r)) yes no
             val goal = set_provable_at (#point at_c) n
             val th = folded_ goal (exInI k (conj (numeral vk n) (set_provable (symbol "code_for_term" [#point at_c, vk]))) hk (andI2 kk th))
