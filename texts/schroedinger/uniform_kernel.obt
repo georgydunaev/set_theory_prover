@@ -63,7 +63,7 @@ Schema kernel_step (g : NumFun K (Vec F)) (C : Scalar) (C0 : 0 <= C) (bg : (Fora
     (integral_is_difference em K complete (Vec F) Bump J S (fn (z : Vec F) => (p x) z * g z) (u x) (h x) (fn (z : Vec F) => (p y) z * g z) (u y) (h y))
     (step_weight_total em K complete F J S moves w w0 w1 p c x y H C j)
     (fn (z : Vec F) => (fle_trans (fle_eq (eq_map (z. |z|) (calc ((p x) z - (p y) z) * g z = (p x) z * g z - (p y) z * g z by algebra)) refl (product_size_below K F ((p x) z - (p y) z) (g z) C (bg z))) (fmul_le C0 (three_part_gap K ((p x) z) ((p y) z) (w (z -_F x)) (w (z -_F y)) c (near x z) (near y z)))))) ;
-Schema kernel_step_small (g : NumFun K (Vec F)) (C : Scalar) (C0 : 0 <= C) (bg : (Forall (x : Vec F) -> |g x| <= C)) (u : NumFun K (Vec F)) (h : IsKernelValue em K complete F J S moves p g u) (a d : Scalar) (m : MovesLittle em K complete F J S moves w a d) (x y : Vec F) (l : |x -_F y|_F < d) : |u x - u y| <= C * ((c + c) + a) :=
+Schema kernel_step_small (g : NumFun K (Vec F)) (C : Scalar) (C0 : 0 <= C) (bg : (Forall (x : Vec F) -> |g x| <= C)) (u : NumFun K (Vec F)) (h : IsKernelValue em K complete F J S moves p g u) (a d : Scalar) (m : MovesLittleInMean em K complete F J S moves w a d) (x y : Vec F) (l : |x -_F y|_F < d) : |u x - u y| <= C * ((c + c) + a) :=
   (exists_elim (H. j. (fle_trans (kernel_step em K complete F J S moves w w0 w1 p c near g C C0 bg u h x y H j) (fmul_le C0 (fle_add_both (fle_refl (c + c)) ((snd m) (x -_F y) l H j))))) (shift_has_gap em K complete F J S moves w w0 w1 p c (x -_F y))) ;
 Schema near_at_shift (x z : Vec F) : |(p x) (z +_F x) - w z| <= c * w z :=
   (transport (Vec F) (a. |(p x) (z +_F x) - w a| <= c * w a) ((z +_F x) -_F x) z (calc (z +_F x) -_F x =_F z by algebra) (near x (z +_F x))) ;

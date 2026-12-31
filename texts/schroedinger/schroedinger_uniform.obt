@@ -1,0 +1,35 @@
+# texts/schroedinger/schroedinger_uniform.obt
+# The semigroup e^(-t(-L + V)) on the bounded uniformly continuous functions on K^r with the largest value as norm, V bounded: the first part of the proposition on
+# continuous functions in chapter 3 of the author's thesis on Schroedinger operators (#19).
+#
+# U(t)(x) is the integral of p(t, x, y) f(y) over y for t > 0, with the kernel p of schroedinger_kernel.obt, and U(0) = f.
+use "uniform_on_powers.obt" ;
+use "real_kernel.obt" ;
+use "semigroup_cut.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K)))
+  (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K))))
+  (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ja : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (heatRate K t)) (a t)))) (n : Nat) ;
+open normed_signs K ;
+let F := (normedPower K n) ;
+let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) ;
+Schema twice_rate_inverse (t : Scalar) (t0 : 0 < t) : inv (heatRate K t + heatRate K t) = t + t :=
+  (eq_trans (calc inv (heatRate K t + heatRate K t) = inv (heatRate K t + heatRate K t) * 1 by algebra)
+    (eq_trans (eq_map (z. inv (heatRate K t + heatRate K t) * z) (eq_sym (eq_trans (calc (heatRate K t + heatRate K t) * (t + t) = heatRate K t * ((1 + 1) * (1 + 1) * t) by algebra) (heat_rate_inverse K t t0))))
+      (eq_trans (calc inv (heatRate K t + heatRate K t) * ((heatRate K t + heatRate K t) * (t + t)) = (inv (heatRate K t + heatRate K t) * (heatRate K t + heatRate K t)) * (t + t) by algebra)
+        (eq_trans (eq_map (z. z * (t + t)) (finv_left K (heatRate K t + heatRate K t) (fpos_ne_zero K (heatRate K t + heatRate K t) (fadd_pos_right K (heatRate K t) (heatRate K t) (fst (heat_rate_positive K t t0)) (heat_rate_positive K t t0))))) (calc 1 * (t + t) = t + t by algebra))))) ;
+Schema moment_bound_small (N h e t c : Scalar) (N0 : 0 <= N) (h0 : 0 < h) (l : h * N <= half * e) (c1 : c * (inv h * N) <= half * e) (tc : t <= c) : ((half * h + half * (inv h * (t + t))) * N) * 1 <= e :=
+  (fle_eq K (half * (h * N) + (half * (t * (inv h * N)) + half * (t * (inv h * N)))) (((half * h + half * (inv h * (t + t))) * N) * 1) (half * e + half * e) e (calc half * (h * N) + (half * (t * (inv h * N)) + half * (t * (inv h * N))) = ((half * h + half * (inv h * (t + t))) * N) * 1 by algebra) (fhalf_sum K e)
+    (fle_add_both K (half * (h * N)) (half * e) (half * (t * (inv h * N)) + half * (t * (inv h * N))) (half * e)
+      (fle_trans K (half * (h * N)) (h * N) (half * e) (half_time_below K (h * N) (fmul_nonneg K h N (fst h0) N0)) l)
+      (fle_eq K (t * (inv h * N)) (half * (t * (inv h * N)) + half * (t * (inv h * N))) (half * e) (half * e) (eq_sym (fhalf_sum K (t * (inv h * N)))) refl
+        (fle_trans K (t * (inv h * N)) (c * (inv h * N)) (half * e) (fmul_le_right K t c (inv h * N) (fmul_nonneg K (inv h) N (fst (finv_pos K h h0)) N0) tc) c1)))) ;
+Schema heat_moment_at_start (e : Scalar) (e0 : 0 < e) : HoldsAtStart K (fn (t : Scalar) => (Exists (m : Scalar) * Both (IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) (powerIntegral K I n) (fn (z : Vec F) => |z|_F * (gauss t) z) m) (m <= e))) :=
+  (exists_elim (h. hh. (exists_elim (c. hc. (exists_intro c (both (fst hc) (fn (t : Scalar) (t0 : 0 < t) (l : t < c) =>
+      (exists_elim (m. hm. (exists_intro m (both (fst hm) (fle_trans (snd hm) (fle_eq K (((half * h + half * (inv h * (t + t))) * fnat K n) * 1) (((half * h + half * (inv h * inv (heatRate K t + heatRate K t))) * fnat K n) * 1) e e (eq_map (z. ((half * h + half * (inv h * z)) * fnat K n) * 1) (eq_sym (twice_rate_inverse em K complete d i I v cc un uc cn ux a ja n t t0))) refl
+          (moment_bound_small em K complete d i I v cc un uc cn ux a ja n (fnat K n) h e t c (fnat_nonneg K n) (fst hh) (snd (snd hh)) (snd (snd hc)) (fst l)))))))
+        (snd (snd (gauss_power_moment em K complete d i I v cc un uc cn ux (heatRate K t) (a t) (heat_rate_positive K t t0) (ja t t0) h (fst hh) n))))))))
+      (small_factor K (inv h * fnat K n) (half * e) (fmul_nonneg K (inv h) (fnat K n) (fst (finv_pos K h (fst hh))) (fnat_nonneg K n)) (fhalf_of_pos K e e0))))
+    (small_factor K (fnat K n) (half * e) (fnat_nonneg K n) (fhalf_of_pos K e e0))) ;
+End ;

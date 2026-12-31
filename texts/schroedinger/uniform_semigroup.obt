@@ -23,7 +23,7 @@ Schema both_at_start (P Q R : (Pi (t : Scalar) -> prop)) (h : HoldsAtStart K P) 
       (l. (exists_intro a (both (fst ha) (fn (t : Scalar) (t0 : 0 < t) (m : t < a) => (o t t0 ((snd ha) t t0 m) ((snd hb) t t0 (flt_le_trans m l)))))))
       (l. (exists_intro b (both (fst hb) (fn (t : Scalar) (t0 : 0 < t) (m : t < b) => (o t t0 ((snd ha) t t0 (flt_le_trans m l)) ((snd hb) t t0 m))))))
       (fle_total a b))) k)) h) ;
-Schema three_quarters_below (e a b : Scalar) (e0 : 0 < e) (l : a <= half * (half * e)) (k : b <= half * (half * e)) : (a + half * (half * e)) + b <= e :=
+Schema quarter_parts_below (e a b : Scalar) (e0 : 0 < e) (l : a <= half * (half * e)) (k : b <= half * (half * e)) : (a + half * (half * e)) + b <= e :=
   (fle_trans K ((a + half * (half * e)) + b) ((half * (half * e) + half * (half * e)) + half * e) e
     (fle_add_both K (a + half * (half * e)) (half * (half * e) + half * (half * e)) b (half * e) (fle_add K a (half * (half * e)) (half * (half * e)) l) (fle_trans K b (half * (half * e)) (half * e) k (fst (fhalf_less K (half * e) (fhalf_of_pos K e e0)))))
     (fle_of_eq (eq_trans (eq_map (z. z + half * e) (fhalf_sum K (half * e))) (fhalf_sum K e)))) ;
@@ -35,7 +35,7 @@ Schema point_at_start (P : (Pi (t : Scalar) -> prop)) (h : HoldsAtStart K P) (t 
       (l. (exists_intro (half * t) (both (fhalf_of_pos K t t0) (both (fhalf_less K t t0) ((snd hc) (half * t) (fhalf_of_pos K t t0) (flt_le_trans (fhalf_less K t t0) l))))))
       (fle_total c t))) h) ;
 Schema ends_and_middle (a b r s e : Scalar) (h1 : |a - r| <= half * (half * e)) (h2 : |b - s| <= half * (half * e)) (h3 : |r - s| <= half * (half * e)) (e0 : 0 < e) : |a - b| <= e :=
-  (fle_trans (three_gaps K a b r s (half * (half * e)) (half * (half * e)) (half * (half * e)) h1 h2 h3) (three_quarters_below K e (half * (half * e)) (half * (half * e)) e0 (fle_refl (half * (half * e))) (fle_refl (half * (half * e))))) ;
+  (fle_trans (three_gaps_added K a b r s (half * (half * e)) (half * (half * e)) (half * (half * e)) h1 h2 h3) (quarter_parts_below K e (half * (half * e)) (half * (half * e)) e0 (fle_refl (half * (half * e))) (fle_refl (half * (half * e))))) ;
 Schema gap_through_middle (a b h u v : Scalar) (i : |a - b| <= u) (j : |b - h| <= v) : |a - h| <= u + v :=
   (fle_trans (fle_eq (eq_map (z. |z|) (calc (a - b) + (b - h) = a - h by algebra)) refl (fabs_triangle K (a - b) (b - h))) (fle_add_both i j)) ;
 Schema step_parts_below (D g a e : Scalar) (l : D * g <= half * (half * e)) (k : a * D <= half * e) : D * ((g + g) + a) <= e :=
@@ -137,7 +137,7 @@ Section (f : NumFun K (el (vecs F))) (C : (rel (ring K))) (bf : (Forall (x : (el
 Schema evolution_near_at (e d : Scalar) (e0 : 0 < e) (d0 : 0 < d) (u1 : UniformlyWithin K F (fieldNormed K) f (half * (half * e)) d) (t : Scalar) (t0 : 0 < t) (g : C * (inv (dm t) - 1) <= half * (half * e))
     (h : (Exists (m : Scalar) * Both (Has (fn (z : Vec F) => |z|_F * (w t) z) m) ((C + C) * inv d * m <= half * (half * e)))) (u : NumFun K (Vec F)) (v : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd t f u) (x : Vec F) : |u x - f x| <= e :=
   (exists_elim (m. hm. (fle_trans (kernel_near_function em K complete F J S moves (w t) (w0 t t0) (w1 t t0) (fn (x y : Vec F) => p t x y) (inv (dm t) - 1) (fn (x y : Vec F) => evolution_row_near em K complete F J S moves M M0 dm i w w0 w1 p bd t t0 x y) f C bf C0 (half * e) d (fhalf_of_pos K e e0) d0 u1 m (fst hm) u v x)
-      (three_quarters_below K e (C * (inv (dm t) - 1)) ((C + C) * inv d * m) e0 g (snd hm)))) h) ;
+      (quarter_parts_below K e (C * (inv (dm t) - 1)) ((C + C) * inv d * m) e0 g (snd hm)))) h) ;
 Schema evolution_near_start (u1 : UniformlyContinuous K F (fieldNormed K) f) (e : Scalar) (e0 : 0 < e) : HoldsAtStart K (fn (t : Scalar) => (Forall (u : NumFun K (Vec F)) (v : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd t f u) (x : Vec F) -> |u x - f x| <= e)) :=
   (exists_elim (d. hd. (both_at_start K (fn (t : Scalar) => C * (inv (dm t) - 1) <= half * (half * e)) (fn (t : Scalar) => (Exists (m : Scalar) * Both (Has (fn (z : Vec F) => |z|_F * (w t) z) m) ((C + C) * inv d * m <= half * (half * e))))
       (fn (t : Scalar) => (Forall (u : NumFun K (Vec F)) (v : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd t f u) (x : Vec F) -> |u x - f x| <= e))
