@@ -23,3 +23,6 @@ docs/explain/tutorials/*.log
 /Functional_Analysis_*.pdf
 # articles of other authors: kept locally, linked and cited, never committed
 /docs/*.pdf
+
+# written by program/obt/site/rule_names_tex.ML when tools/build_models.sh runs
+docs/reference/rules/rule_names/

@@ -1,0 +1,13 @@
+% set_theory_prover/docs/reference/rules/rule_names.tex: the section "Names of the rules" of the articles on systems with a theory file.
+% Used as \rulenames{FILE}{SYSTEM}: the lines of rule_names/FILE.tex, which program/obt/site/rule_names_tex.ML writes from the theory file
+% (tools/build_models.sh runs it; the files are not committed), and the folder of the pages of SYSTEM.
+\newcommand{\rulename}[2]{\par\noindent\hangindent=4.4cm\hangafter=1\makebox[4.4cm][l]{\texttt{#1}}\texttt{#2}}
+\newcommand{\rulenames}[2]{%
+\section{Names of the rules}\label{sec:rulenames}
+The \sitelink{#2/outline.html}{outline of #2} names each rule of a type by its place in the theory file: the type, the section (\code{form},
+\code{intro}, \code{elim}, \code{comp} or \code{uniq}) and a number if the section has several rules. A rule about a
+single constant \code{c}, if the system has such rules, is \code{c.typing} or \code{c.comp} and is not in this list. The list shows what each rule
+proves, in the notation of the file and without the premises; \code{=COMP=} is definitional equality.
+\par\medskip
+{\footnotesize\raggedright\input{rule_names/#1.tex}\par}
+}
