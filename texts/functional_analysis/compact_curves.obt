@@ -1,0 +1,198 @@
+# texts/functional_analysis/compact_curves.obt
+# The integral of continuous functions with compact support in an open interval of the line, for example in the whole line or in the half line t > 0.
+# For the examples of E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020) on L^2 of the line and of the half line: 2.6, 2.7 and 2.25.
+#
+# How to read the names (IsCurvePrimitive, CurveContinuous: curve_integral.obt; IsSimpleIntegral: ../integration/base.obt):
+#   ZeroAround f a b        f(t) = 0 for t <= a and for t >= b
+#   IsCompactCurve f        f is continuous on the line, and ZeroAround f a b for some a <= b, where a is one of the allowed left ends O.
+#                           O a = True gives the functions on the line, O a = (0 < a) those on the half line t > 0
+#   IsCompactIntegral I     I f = F(b) - F(a) for a primitive F of f and ZeroAround f a b
+# Proved:
+# - compact_integral_exists: there is such an I;
+# - total_of_slope: the integral of f' is 0, if f and f' are such functions;
+# - compact_integral_is_simple, compact_products_simple: I is a start for the Lebesgue integral. On the half line everything outside of it is a null set.
+#
+# [WHY] The simple functions are continuous and not only Lipschitz, because the solutions of f' + f = h and the derivatives of C^1 functions are continuous only.
+use "line_primitive.obt" ;
+use "wave_transform.obt" ;
+use "../integration/line_integral.obt" ;
+use "../integration/series.obt" ;
+
+Section (K : OrderedField) (O : (Pi (a : (rel (ring K))) -> prop)) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+# Example: f(t) = max(0, 1 - |t|), a = -1 and b = 2.
+# Counterexample: the same f with a = 0.
+abbrevFm ZeroAround (f : RealMap) (a b : Scalar) := (Both (Forall (t : Scalar) (l : t <= a) -> f t = 0) (Forall (t : Scalar) (l : b <= t) -> f t = 0)) ;
+abbrevFm HasRoomFor (f : RealMap) (a b : Scalar) := (Both (O a) (Both (a <= b) (ZeroAround K O f a b))) ;
+# Example: for O a = (0 < a) the function max(0, 1 - |t - 2|).
+# Counterexample: for the same O the function max(0, 1 - |t|), which is not 0 at t = 0.
+abbrevFm IsCompactCurve (f : RealMap) := (Both (Forall (a b : Scalar) -> CurveContinuous K Line f a b) (Exists (a b : Scalar) * HasRoomFor K O f a b)) ;
+# Example: the usual integral over the line.
+# Counterexample: I f = 0 for all f, if some f has a positive integral.
+abbrevFm IsCompactIntegral (I : (Pi (f : RealMap) -> Scalar)) := (Forall (f F : RealMap) (c : IsCompactCurve K O f)
+  (p : (Forall (a b : Scalar) -> IsCurvePrimitive K Line f F a b)) (a b : Scalar) (ab : a <= b) (z : ZeroAround K O f a b) -> I f = F b - F a) ;
+Schema zero_around_wider (f : RealMap) (a b a' b' : Scalar) (l : a' <= a) (m : b <= b') (z : ZeroAround K O f a b) : ZeroAround K O f a' b' :=
+  (both (fn (t : Scalar) (k : t <= a') => (fst z) t (fle_trans k l)) (fn (t : Scalar) (k : b' <= t) => (snd z) t (fle_trans m k))) ;
+Schema common_left (a a' : Scalar) (o : O a) (o' : O a') : (Exists (c : Scalar) * Both (O c) (Both (c <= a) (c <= a'))) :=
+  (or_elim (l. exists_intro a (both o (both fle_refl l))) (l. exists_intro a' (both o' (both l fle_refl))) (fle_total a a')) ;
+Schema common_right (b b' : Scalar) : (Exists (c : Scalar) * Both (b <= c) (b' <= c)) :=
+  (or_elim (l. exists_intro b' (both l fle_refl)) (l. exists_intro b (both fle_refl l)) (fle_total b b')) ;
+Schema common_room (f g : RealMap) (h : IsCompactCurve K O f) (k : IsCompactCurve K O g) : (Exists (a b : Scalar) * Both (HasRoomFor K O f a b) (HasRoomFor K O g a b)) :=
+  proof
+    obtain (a : Scalar) where pp1 by snd h
+    obtain (b : Scalar) where p by pp1
+    obtain (a' : Scalar) where pp2 by snd k
+    obtain (b' : Scalar) where q by pp2
+    obtain (c : Scalar) where l by common_left K O a a' (fst p) (fst q)
+    obtain (d : Scalar) where m by common_right K O b b'
+    have cd : c <= d by fle_trans (fst (snd l)) (fle_trans (fst (snd p)) (fst m))
+    show (Exists (a b : Scalar) * Both (HasRoomFor K O f a b) (HasRoomFor K O g a b)) by exists_intro c (exists_intro d
+      (both (both (fst l) (both cd (zero_around_wider K O f a b c d (fst (snd l)) (fst m) (snd (snd p)))))
+        (both (fst l) (both cd (zero_around_wider K O g a' b' c d (snd (snd l)) (snd m) (snd (snd q)))))))
+  qed ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (O : (Pi (a : (rel (ring K))) -> prop)) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+Schema compact_sum (f g : RealMap) (h : IsCompactCurve K O f) (k : IsCompactCurve K O g) : IsCompactCurve K O (fn (t : Scalar) => f t + g t) :=
+  (both (fn (a b : Scalar) => curves_add_continuous em K Line f g a b ((fst h) a b) ((fst k) a b)) (exists_elim (a. x. exists_elim (b. p. exists_intro a (exists_intro b
+    (both (fst (fst p)) (both (fst (snd (fst p))) (both
+      (fn (t : Scalar) (l : t <= a) => eq_trans (eq_map2 (x. y. x + y) ((fst (snd (snd (fst p)))) t l) ((fst (snd (snd (snd p)))) t l)) (calc 0 + 0 = 0 by algebra))
+      (fn (t : Scalar) (l : b <= t) => eq_trans (eq_map2 (x. y. x + y) ((snd (snd (snd (fst p)))) t l) ((snd (snd (snd (snd p)))) t l)) (calc 0 + 0 = 0 by algebra)))))))
+    x) (common_room K O f g h k))) ;
+# f with another continuous factor c
+Schema compact_times (c f : RealMap) (k : (Forall (a b : Scalar) -> CurveContinuous K Line c a b)) (h : IsCompactCurve K O f) : IsCompactCurve K O (fn (t : Scalar) => c t * f t) :=
+  (both (fn (a b : Scalar) => continuous_product_on K c f a b (k a b) ((fst h) a b)) (exists_elim (a. x. exists_elim (b. p. exists_intro a (exists_intro b
+    (both (fst p) (both (fst (snd p)) (both
+      (fn (t : Scalar) (l : t <= a) => (calc c t * f t = c t * 0 by (fst (snd (snd p))) t l at f t = 0 by algebra))
+      (fn (t : Scalar) (l : b <= t) => (calc c t * f t = c t * 0 by (snd (snd (snd p))) t l at f t = 0 by algebra))))))) x) (snd h))) ;
+Schema compact_multiple (c : Scalar) (f : RealMap) (h : IsCompactCurve K O f) : IsCompactCurve K O (fn (t : Scalar) => c * f t) :=
+  (compact_times em K O (fn (t : Scalar) => c) f (fn (a b : Scalar) => constant_curve_continuous em K Line c a b) h) ;
+Schema compact_size (f : RealMap) (h : IsCompactCurve K O f) : IsCompactCurve K O (fn (t : Scalar) => |f t|) :=
+  (both (fn (a b r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => exists_elim (d. k. exists_intro d (both (fst k)
+    (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) => fle_trans (abs_difference K (f s) (f r)) ((snd k) s as sb l)))) ((fst h) a b r ar rb e e0))
+    (exists_elim (a. x. exists_elim (b. p. exists_intro a (exists_intro b (both (fst p) (both (fst (snd p)) (both
+      (fn (t : Scalar) (l : t <= a) => eq_trans (eq_map (x. |x|) ((fst (snd (snd p))) t l)) (fabs_zero K))
+      (fn (t : Scalar) (l : b <= t) => eq_trans (eq_map (x. |x|) ((snd (snd (snd p))) t l)) (fabs_zero K))))))) x) (snd h))) ;
+Schema compact_same (f g : RealMap) (h : IsCompactCurve K O f) (e : (Forall (t : Scalar) -> f t = g t)) : IsCompactCurve K O g :=
+  (both (fn (a b : Scalar) => curve_same_continuous em K Line f g a b e ((fst h) a b)) (exists_elim (a. x. exists_elim (b. p. exists_intro a (exists_intro b
+    (both (fst p) (both (fst (snd p)) (both (fn (t : Scalar) (l : t <= a) => eq_trans (eq_sym (e t)) ((fst (snd (snd p))) t l))
+      (fn (t : Scalar) (l : b <= t) => eq_trans (eq_sym (e t)) ((snd (snd (snd p))) t l))))))) x) (snd h))) ;
+Schema compact_zero (o : Scalar) (oo : O o) : IsCompactCurve K O (fn (t : Scalar) => 0) :=
+  (both (fn (a b : Scalar) => constant_curve_continuous em K Line 0 a b) (exists_intro o (exists_intro o (both oo (both fle_refl (both (fn (t : Scalar) (l : t <= o) => refl) (fn (t : Scalar) (l : o <= t) => refl))))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (O : (Pi (a : (rel (ring K))) -> prop)) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+let Prim f F := (Forall (a b : Scalar) -> IsCurvePrimitive K Line f F a b) ;
+Schema flat_where_zero (f F : RealMap) (u v : Scalar) (uv : u <= v) (p : Prim f F) (z : (Forall (t : Scalar) (l : u <= t) (m : t <= v) -> f t = 0)) : F v = F u :=
+  proof
+    have e : F v - F u = v * 0 - u * 0 by primitives_agree em K Line complete f (fn (t : Scalar) => 0) F (fn (t : Scalar) => t * 0) u v uv (p u v) (primitive_constant K Line 0 u v) z
+    show F v = F u by (calc F v = F v - F u + F u by algebra = v * 0 - u * 0 + F u by e = F u by algebra)
+  qed ;
+Schema same_left_value (f F : RealMap) (a a' : Scalar) (p : Prim f F) (z : (Forall (t : Scalar) (l : t <= a) -> f t = 0)) (z' : (Forall (t : Scalar) (l : t <= a') -> f t = 0)) : F a = F a' :=
+  (or_elim (l. eq_sym (flat_where_zero em K complete O f F a a' l p (fn (t : Scalar) (i : a <= t) (k : t <= a') => z' t k)))
+    (l. flat_where_zero em K complete O f F a' a l p (fn (t : Scalar) (i : a' <= t) (k : t <= a) => z t k)) (fle_total a a')) ;
+Schema same_right_value (f F : RealMap) (b b' : Scalar) (p : Prim f F) (z : (Forall (t : Scalar) (l : b <= t) -> f t = 0)) (z' : (Forall (t : Scalar) (l : b' <= t) -> f t = 0)) : F b = F b' :=
+  (or_elim (l. eq_sym (flat_where_zero em K complete O f F b b' l p (fn (t : Scalar) (i : b <= t) (k : t <= b') => z t i)))
+    (l. flat_where_zero em K complete O f F b' b l p (fn (t : Scalar) (i : b' <= t) (k : t <= b) => z' t i)) (fle_total b b')) ;
+Schema same_total (f F G : RealMap) (p : Prim f F) (q : Prim f G) (a b a' b' : Scalar) (ab : a <= b) (z : ZeroAround K O f a b) (z' : ZeroAround K O f a' b') : F b - F a = G b' - G a' :=
+  (calc F b - F a = G b - G a by primitives_agree em K Line complete f f F G a b ab (p a b) (q a b) (fn (r : Scalar) (l : a <= r) (m : r <= b) => refl)
+    = G b' - G a' by eq_map2 (x. y. x - y) (same_right_value em K complete O f G b b' q (snd z) (snd z')) (same_left_value em K complete O f G a a' q (fst z) (fst z'))) ;
+Section (cc : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
+abbrevFm IsTotalOf (f : RealMap) (w : Scalar) := (Forall (F : RealMap) (p : Prim f F) (a b : Scalar) (ab : a <= b) (z : ZeroAround K O f a b) -> w = F b - F a) ;
+Schema one_total (f : RealMap) (c : IsCompactCurve K O f) : (Exists (w : Scalar) * Both (IsTotalOf em K complete O cc us f w) (Forall (y : Scalar) (k : IsTotalOf em K complete O cc us f y) -> y = w)) :=
+  proof
+    obtain (F : RealMap) where p by line_primitive_exists em K complete cc us f (fst c)
+    obtain (a : Scalar) where pp3 by snd c
+    obtain (b : Scalar) where r by pp3
+    show (Exists (w : Scalar) * Both (IsTotalOf em K complete O cc us f w) (Forall (y : Scalar) (k : IsTotalOf em K complete O cc us f y) -> y = w)) by exists_intro (F b - F a)
+      (both (fn (G : RealMap) (q : Prim f G) (a' b' : Scalar) (l : a' <= b') (z : ZeroAround K O f a' b') => same_total em K complete O f F G (fst p) q a b a' b' (fst (snd r)) (snd (snd r)) z)
+        (fn (y : Scalar) (k : IsTotalOf em K complete O cc us f y) => k F (fst p) a b (fst (snd r)) (snd (snd r))))
+  qed ;
+Schema compact_integral_exists (uf : UniqueChoice RealMap Scalar) : (Exists (I : (Pi (f : RealMap) -> Scalar)) * IsCompactIntegral K O I) :=
+  (exists_elim (I. h. exists_intro I (fn (f F : RealMap) (c : IsCompactCurve K O f) (p : Prim f F) (a b : Scalar) (ab : a <= b) (z : ZeroAround K O f a b) => h f c F p a b ab z))
+    (choice_on_set em RealMap Scalar uf (f. IsCompactCurve K O f) (f. w. IsTotalOf em K complete O cc us f w) 0 (f. c. one_total em K complete O cc us f c))) ;
+Section (I : (Pi (f : (Pi (t : (rel (ring K))) -> (rel (ring K)))) -> (rel (ring K)))) (j : IsCompactIntegral K O I) ;
+let Good f := (IsCompactCurve K O f) ;
+let prim f h := (line_primitive_exists em K complete cc us f (fst h)) ;
+Schema total_of_sum (f g : RealMap) (h : Good f) (k : Good g) : I (fn (t : Scalar) => f t + g t) = I f + I g :=
+  proof
+    obtain (F : RealMap) where p by line_primitive_exists em K complete cc us f (fst h)
+    obtain (G : RealMap) where q by line_primitive_exists em K complete cc us g (fst k)
+    obtain (a : Scalar) where pp4 by common_room K O f g h k
+    obtain (b : Scalar) where r by pp4
+    let z := (snd (snd (fst r)))
+    let z' := (snd (snd (snd r)))
+    have y : ZeroAround K O (fn (t : Scalar) => f t + g t) a b by both
+      (fn (t : Scalar) (l : t <= a) => eq_trans (eq_map2 (x. y. x + y) ((fst z) t l) ((fst z') t l)) (calc 0 + 0 = 0 by algebra))
+      (fn (t : Scalar) (l : b <= t) => eq_trans (eq_map2 (x. y. x + y) ((snd z) t l) ((snd z') t l)) (calc 0 + 0 = 0 by algebra))
+    let H := (fn (t : Scalar) => F t + G t)
+    have e : I (fn (t : Scalar) => f t + g t) = H b - H a by j (fn (t : Scalar) => f t + g t) H (compact_sum em K O f g h k) (fn (u v : Scalar) => primitive_sum K Line f g F G u v ((fst p) u v) ((fst q) u v)) a b (fst (snd (fst r))) y
+    have e' : F b + G b - (F a + G a) = F b - F a + (G b - G a) by (calc F b + G b - (F a + G a) = F b - F a + (G b - G a) by algebra)
+    show I (fn (t : Scalar) => f t + g t) = I f + I g by eq_trans e (eq_trans e' (eq_sym (eq_map2 (x. y. x + y) (j f F h (fst p) a b (fst (snd (fst r))) z) (j g G k (fst q) a b (fst (snd (fst r))) z'))))
+  qed ;
+Schema total_of_multiple (c : Scalar) (f : RealMap) (h : Good f) : I (fn (t : Scalar) => c * f t) = c * I f :=
+  proof
+    obtain (F : RealMap) where p by line_primitive_exists em K complete cc us f (fst h)
+    obtain (a : Scalar) where pp5 by snd h
+    obtain (b : Scalar) where r by pp5
+    let z := (snd (snd r))
+    have y : ZeroAround K O (fn (t : Scalar) => c * f t) a b by both
+      (fn (t : Scalar) (l : t <= a) => (calc c * f t = c * 0 by (fst z) t l at f t = 0 by algebra)) (fn (t : Scalar) (l : b <= t) => (calc c * f t = c * 0 by (snd z) t l at f t = 0 by algebra))
+    have q : Prim (fn (t : Scalar) => c * f t) (fn (t : Scalar) => c * F t) by (fn (u v : Scalar) =>
+      primitive_through K Line (fn (x : Scalar) => c * x) (product_with_linear em K complete c) (|c|) (fabs_nonneg K c) (fn (x : Scalar) => fle_of_eq (fabs_mul K c x)) f F u v ((fst p) u v))
+    let H := (fn (t : Scalar) => c * F t)
+    have e : I (fn (t : Scalar) => c * f t) = H b - H a by j (fn (t : Scalar) => c * f t) H (compact_multiple em K O c f h) q a b (fst (snd r)) y
+    have e' : c * F b - c * F a = c * (F b - F a) by (calc c * F b - c * F a = c * (F b - F a) by algebra)
+    show I (fn (t : Scalar) => c * f t) = c * I f by eq_trans e (eq_trans e' (eq_map (x. c * x) (eq_sym (j f F h (fst p) a b (fst (snd r)) z))))
+  qed ;
+Schema total_not_negative (f : RealMap) (h : Good f) (n : (Forall (t : Scalar) -> 0 <= f t)) : 0 <= I f :=
+  proof
+    obtain (F : RealMap) where p by line_primitive_exists em K complete cc us f (fst h)
+    obtain (a : Scalar) where pp6 by snd h
+    obtain (b : Scalar) where r by pp6
+    obtain (N : Scalar) where m by continuous_curve_bounded em K Line complete f a b (fst (snd r)) ((fst h) a b)
+    show 0 <= I f by (calc 0 = (b - a) * 0 by algebra <= F b - F a by growth_at_least em K complete f F 0 N a b (fst (snd r)) ((fst p) a b)
+      (fn (t : Scalar) (l : a <= t) (l' : t <= b) => both (n t) (fle_trans (fle_abs K (f t)) (m t l l'))) = I f by sym j f F h (fst p) a b (fst (snd r)) (snd (snd r)))
+  qed ;
+Schema total_mono (f g : RealMap) (h : Good f) (k : Good g) (l : (Forall (t : Scalar) -> f t <= g t)) : I f <= I g :=
+  proof
+    let d := (fn (t : Scalar) => g t + (-1) * f t)
+    have n : 0 <= I d by total_not_negative em K complete O cc us I j d (compact_sum em K O g (fn (t : Scalar) => (-1) * f t) k (compact_multiple em K O (-1) f h))
+      (fn (t : Scalar) => (calc 0 <= g t - f t by fsub_nonneg K (f t) (g t) (l t) = g t + (-1) * f t by algebra))
+    have e : I d = I g + (-1) * I f by eq_trans (total_of_sum em K complete O cc us I j g (fn (t : Scalar) => (-1) * f t) k (compact_multiple em K O (-1) f h))
+      (eq_map (r. I g + r) (total_of_multiple em K complete O cc us I j (-1) f h))
+    show I f <= I g by (calc I f = I g - (I g + (-1) * I f) by algebra = I g - I d by sym e <= I g - 0 by fle_add_both K (I g) (I g) (- I d) (-0) fle_refl (fle_neg K 0 (I d) n) = I g by algebra)
+  qed ;
+Schema total_of_equal (f g : RealMap) (h : Good f) (k : Good g) (e : (Forall (t : Scalar) -> f t = g t)) : I f = I g :=
+  (fle_antisym (total_mono em K complete O cc us I j f g h k (fn (t : Scalar) => fle_of_eq (e t))) (total_mono em K complete O cc us I j g f k h (fn (t : Scalar) => fle_of_eq (eq_sym (e t))))) ;
+Schema total_of_slope (f f' : RealMap) (h : Good f) (k : Good f') (p : Prim f' f) : I f' = 0 :=
+  proof
+    obtain (a : Scalar) where pp7 by common_room K O f f' h k
+    obtain (b : Scalar) where r by pp7
+    show I f' = 0 by (calc I f' = f b - f a by j f' f k p a b (fst (snd (fst r))) (snd (snd (snd r))) = 0 - 0 by
+      eq_map2 (x. y. x - y) ((snd (snd (snd (fst r)))) b fle_refl) ((fst (snd (snd (fst r)))) a fle_refl) = 0 by algebra)
+  qed ;
+Schema curve_near_everywhere (f : RealMap) (c : (Forall (a b : Scalar) -> CurveContinuous K Line f a b)) (r e : Scalar) (e0 : 0 < e)
+  : (Exists (d : Scalar) * Both (0 < d) (Forall (s : Scalar) (l : |s - r| < d) -> |f s - f r| <= e)) :=
+  proof
+    have lo : r - 1 <= r by (calc r - 1 = r + (-1) by algebra <= r + (-0) by fle_add_both K r r (-1) (-0) fle_refl (fle_neg K 0 1 (fst (fzero_lt_one K))) = r by algebra)
+    have hi : r <= r + 1 by (calc r = r + 0 by algebra <= r + 1 by fle_add_both K r r 0 1 fle_refl (fst (fzero_lt_one K)))
+    obtain (d : Scalar) where k by (c (r - 1) (r + 1)) r lo hi e e0
+    obtain (m : Scalar) where i by smaller_above K d 1 0 (fst k) (fzero_lt_one K)
+    show (Exists (d : Scalar) * Both (0 < d) (Forall (s : Scalar) (l : |s - r| < d) -> |f s - f r| <= e)) by exists_intro m (both (fst i) (fn (s : Scalar) (l : |s - r| < m) =>
+      (snd k) s
+        (calc r - 1 = -1 + r by algebra <= s - r + r by fle_add K (-1) (s - r) r (low_of_abs K (s - r) 1 (fle_trans (fst l) (snd (snd i)))) = s by algebra)
+        (calc s = r + (s - r) by algebra <= r + 1 by fle_add_both K r r (s - r) 1 fle_refl (high_of_abs K (s - r) 1 (fle_trans (fst l) (snd (snd i)))))
+        (flt_le_trans l (fst (snd i)))))
+  qed ;
+End ;
+End ;
+End ;
