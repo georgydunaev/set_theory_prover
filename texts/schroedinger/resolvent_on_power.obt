@@ -4,12 +4,48 @@
 # If f >= 0 is bounded and continuous, and v solves H v + M v + c v = f in L^2(K^r), then v(x) = the integral of g(x, u) f(u) over u for almost all x.
 # So g is the kernel of (H + M + c)^(-1). That g decays, and depends on V in a Lipschitz way, is in resolvent_kernel.obt and resolvent_lipschitz.obt.
 #
-#   resolvent_kernel_exists           there is exactly one number g(x, u) for u not x, so there is a function g
+#   resolvent_kernel_exists           there is such a function g
 #   resolvent_kernel_gives_resolvent  the statement
 # Letters and premises: as in resolvent_kernel.obt. near and joint, that the rows and the kernel are continuous in time and place together, are schroedinger_rows_near and
 # schroedinger_kernel_continuous (kernel_continuous.obt). point: one point is a null set, which is true for r >= 1 (power_point_null, texts/integration/point_null.obt).
 use "resolvent_function.obt";
 use "heat_square.obt";
+
+Section (K : OrderedField) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
+open normed_signs K ;
+Schema squared_length_definite (n : Nat) : (Forall (x : Vec (normedPower K n)) (e : (squaredLength K n) x = 0) -> (Id (Vec (normedPower K n)) x (gzero (vecs (normedPower K n))))) :=
+  (nat_rec (n. (Forall (x : Vec (normedPower K n)) (e : (squaredLength K n) x = 0) -> (Id (Vec (normedPower K n)) x (gzero (vecs (normedPower K n)))))) (fn (x : Vec (normedPower K zero)) (e : 0 = 0) => (one_point_eq x (gzero (vecs (normedPower K zero)))))
+    (n. h. (fn (x : (XYPairs (Vec (normedPower K n)) Scalar)) (e : (squaredLength K n) (fst x) + snd x * snd x = 0) =>
+      (sum_pair_eq (vecs (normedPower K n)) (additive (ring K)) x (gzero (vecs (normedPower K (succ n))))
+        (h (fst x) (fsum_zero K ((squaredLength K n) (fst x)) (snd x * snd x) ((squared_length_nonneg K d i n) (fst x)) (fsquare_nonneg K (snd x)) e))
+        (fsquare_zero K (snd x) (fsum_zero K (snd x * snd x) ((squaredLength K n) (fst x)) (fsquare_nonneg K (snd x)) ((squared_length_nonneg K d i n) (fst x)) (eq_trans Scalar (snd x * snd x + (squaredLength K n) (fst x)) ((squaredLength K n) (fst x) + snd x * snd x) 0 (calc snd x * snd x + (squaredLength K n) (fst x) = (squaredLength K n) (fst x) + snd x * snd x by algebra) e)))))) n) ;
+End ;
+
+# If one number z with T x u z exists for all u not x, then it is a function of x and u. At u = x the function is 0.
+Section (em : ExcludedMiddle) (K : OrderedField) (X : (LargeType 0)) (ch : UniqueChoice (XYPairs X X) (rel (ring K))) (T : (Pi (x u : X) (z : (rel (ring K))) -> prop)) ;
+open normed_signs K ;
+let IsNumber := (fn (p : XYPairs X X) (z : Scalar) => Both (Forall (e : (Id X (snd p) (fst p))) -> z = 0) (Forall (k : Not (Id X (snd p) (fst p))) -> T (fst p) (snd p) z)) ;
+Schema function_off_diagonal (ex : (Forall (x u : X) (k : Not (Id X u x)) -> (Exists (z : Scalar) * T x u z))) (one : (Forall (x u : X) (y z : Scalar) (j : T x u y) (l : T x u z) -> y = z)) : (Exists (g : (Pi (x : X) -> NumFun K X)) * (Forall (x u : X) (k : Not (Id X u x)) -> T x u ((g x) u))) :=
+  (exists_elim (g. h. (exists_intro (g. (Forall (x u : X) (k : Not (Id X u x)) -> T x u ((g x) u))) (fn (x u : X) => g (xyPair X X x u)) (fn (x u : X) (k : Not (Id X u x)) => (snd (h (xyPair X X x u))) k)))
+    (ch (fn (p : XYPairs X X) (z : Scalar) => IsNumber p z) (fn (p : XYPairs X X) => (or_elim (Id X (snd p) (fst p)) (Not (Id X (snd p) (fst p))) (Exists (z : Scalar) * Both (IsNumber p z) (Forall (y : Scalar) (l : IsNumber p y) -> y = z))
+      (e. (exists_intro (z. Both (IsNumber p z) (Forall (y : Scalar) (l : IsNumber p y) -> y = z)) 0
+        (both (IsNumber p 0) (Forall (y : Scalar) (l : IsNumber p y) -> y = 0)
+          (both (Forall (e : (Id X (snd p) (fst p))) -> 0 = 0) (Forall (k : Not (Id X (snd p) (fst p))) -> T (fst p) (snd p) 0) (fn (e : (Id X (snd p) (fst p))) => refl 0) (fn (k : Not (Id X (snd p) (fst p))) => (false_elim (T (fst p) (snd p) 0) (k e)))) (fn (y : Scalar) (l : IsNumber p y) => (fst l) e))))
+      (k. (exists_elim (g. j. (exists_intro (z. Both (IsNumber p z) (Forall (y : Scalar) (l : IsNumber p y) -> y = z)) g
+        (both (IsNumber p g) (Forall (y : Scalar) (l : IsNumber p y) -> y = g)
+          (both (Forall (e : (Id X (snd p) (fst p))) -> g = 0) (Forall (k : Not (Id X (snd p) (fst p))) -> T (fst p) (snd p) g) (fn (e : (Id X (snd p) (fst p))) => (false_elim (g = 0) (k e))) (fn (k : Not (Id X (snd p) (fst p))) => j))
+          (fn (y : Scalar) (l : IsNumber p y) => (one (fst p) (snd p) y g ((snd l) k) j)))))
+        (ex (fst p) (snd p) k)))
+      (em (Id X (snd p) (fst p))))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (X : (LargeType 0)) (ch : UniqueChoice (XYPairs X X) (rel (ring K))) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K)))
+  (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (c : (rel (ring K))) (c0 : (flt K (rzero (ring K)) c)) ;
+open normed_signs K ;
+Schema time_integrals_off_diagonal (h : (Pi (x u : X) (t : Scalar) -> Scalar)) (ex : (Forall (x u : X) (k : Not (Id X u x)) -> (Exists (z : Scalar) * IsTimeIntegral K I d c (h x u) z))) : (Exists (g : (Pi (x : X) -> NumFun K X)) * (Forall (x u : X) (k : Not (Id X u x)) -> IsTimeIntegral K I d c (h x u) ((g x) u))) :=
+  (function_off_diagonal em K X ch (fn (x u : X) (z : Scalar) => IsTimeIntegral K I d c (h x u) z) ex (fn (x u : X) (y z : Scalar) (j : IsTimeIntegral K I d c (h x u) y) (l : IsTimeIntegral K I d c (h x u) z) => time_integral_unique em K complete I v cc un uc d i c c0 (h x u) y z j l)) ;
+End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
@@ -71,7 +107,21 @@ Schema kern_bounded_after (y : X) : BoundedAfter K F (fn (t : Scalar) => kern t 
 Section (joint : (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 y1 : (Vec F)) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x y : (Vec F)) (h1 : |t - t1| < c) (h2 : |x -_F x1|_F < c) (h3 : |y -_F y1|_F < c) -> |rpart (kernelOf Z (el (vecs F)) G B kk t x y) - rpart (kernelOf Z (el (vecs F)) G B kk t1 x1 y1)| <= e)))) ;
 Schema kern_after_start (y : X) : ContinuousAfterStart K F (fn (t : Scalar) => kern t y) :=
   (damped_after_start K M dm im F (fn (t : Scalar) (u : X) => rpart (kernelOf Z X G B kk t u y)) (kernel_after_start K M dm im F (fn (t : Scalar) (u y : X) => rpart (kernelOf Z X G B kk t u y)) joint y)) ;
-Section (c : (rel (ring (cf_reals Z)))) (c0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) c)) (M0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) M)) (cpt : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (XYPairs (rel (ring (cf_reals Z))) (el (vecs (normedPower (cf_reals Z) r))))))
+Schema kernel_continuous_later (x z : X) : ContinuousLater K (fn (t : Scalar) => rpart (kernelOf Z X G B kk t (x +_F z) x)) :=
+  (fn (t1 : Scalar) (p0 : 0 < t1) (e : Scalar) (e0 : 0 < e) => (exists_elim (q. o. (norm_within_intro K (fieldNormed K) (fieldNormed K) (fn (t : Scalar) => rpart (kernelOf Z X G B kk t (x +_F z) x)) t1 e q (fst o)
+      (fn (t : Scalar) (l : |t - t1| < q) => (fle_lt_trans K (|rpart (kernelOf Z X G B kk t (x +_F z) x) - rpart (kernelOf Z X G B kk t1 (x +_F z) x)|) (half * e) e
+        ((snd o) t (x +_F z) x l (fle_lt_trans K (|(x +_F z) -_F (x +_F z)|_F) 0 q (fle_of_eq K (|(x +_F z) -_F (x +_F z)|_F) 0 (self_distance K F (x +_F z))) (fst o)) (fle_lt_trans K (|x -_F x|_F) 0 q (fle_of_eq K (|x -_F x|_F) 0 (self_distance K F x)) (fst o)))
+        (fhalf_less K e e0)))))
+    (joint t1 p0 (x +_F z) x (half * e) (fhalf_of_pos K e e0)))) ;
+Section (c : (rel (ring (cf_reals Z)))) (c0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) c)) ;
+Schema apart_length_positive (x u : X) (k : Not (u =_F x)) : 0 < Len (u -_F x) :=
+  (both (0 <= Len (u -_F x)) (Not (0 = Len (u -_F x))) ((squared_length_nonneg K d i r) (u -_F x)) (fn (e : 0 = Len (u -_F x)) => k (group_sub_zero (vecs F) u x ((squared_length_definite K d i r) (u -_F x) (eq_sym Scalar 0 (Len (u -_F x)) e))))) ;
+Schema resolvent_kernel_value (x u : X) (k : Not (u =_F x)) : (Exists (z : Scalar) * IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) u) z) :=
+  (transport X (y. (Exists (z : Scalar) * IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) y) z)) (x +_F (u -_F x)) u (calc x +_F (u -_F x) =_F u by algebra)
+    (resolvent_value_exists em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 (fn (x z : X) => kernel_continuous_later em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint x z) x (u -_F x) (apart_length_positive em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint c c0 x u k))) ;
+Schema resolvent_kernel_exists : (Exists (g : (Pi (x : X) -> NumFun K X)) * (Forall (x u : X) (k : Not (u =_F x)) -> IsTimeIntegral K J d c (fn (t : Scalar) => (kern t x) u) ((g x) u))) :=
+  (time_integrals_off_diagonal em K X ukk complete J v cl un ux d i c c0 (fn (x u : X) (t : Scalar) => (kern t x) u) (fn (x u : X) (k : Not (u =_F x)) => resolvent_kernel_value em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint c c0 x u k)) ;
+Section (M0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) M)) (cpt : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (XYPairs (rel (ring (cf_reals Z))) (el (vecs (normedPower (cf_reals Z) r))))))
   (near : (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 : (Vec F)) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x : (Vec F)) (h : |t - t1| < c) (k : |x -_F x1|_F < c) -> IsNear (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) e ((kk t) x) ((kk t1) x1)))))
   (point : (Forall (x : X) -> IsNull K X Bump Whole (fn (u : X) => u =_F x))) ;
 # Example: r = 1, V = 0, M = 0 and c = 1: g(x, u) = e^(-|x - u|)/2.
@@ -83,6 +133,7 @@ Schema resolvent_kernel_gives_resolvent (g : (Pi (x : X) -> NumFun K X)) (b : (F
   (kernel_gives_resolvent em Z complete rpart ipart join p F J v Whole simple up uf cpt cl un ux uc d i c c0 G m B Q R s q n nq M M0 dm im S kk (fst pk) cf f fr fi phi af rf D fc f0 fD (fn (t : Scalar) (y u : X) => (gauss t) (u -_F y))
     (fn (t : Scalar) (t0 : 0 < t) (u y : X) => value_nonneg_at em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 u y) (fn (t : Scalar) (t0 : 0 < t) (y u : X) => kern_below_gauss em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 y u) (fn (t : Scalar) (t0 : 0 < t) (y : X) => moved_gauss_total em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 y) near cp
     (x. y. Gr x y) gS y z h o W aW rW (fn (y : X) => kern_after_start em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk joint y) (fn (y : X) => kern_bounded_after em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk y) g (fn (x u : X) => u =_F x) point b) ;
+End ;
 End ;
 End ;
 End ;
