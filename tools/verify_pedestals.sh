@@ -475,6 +475,7 @@ SLOW_TESTS="
   test_mktd1a_checker
   test_nbgt_checker
   test_mktds_checker
+  test_mktds_library_checker
   test_hol_definitions
   test_file_commands
   test_examples_compile

@@ -1172,8 +1172,16 @@ mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
+mktds/mktds_true_number_formula | Peano arithmetic is right about true numbers
+If PA proves of a numeral that it is the number of a true judgement, it is one, and if PA proves that it is none, it is none. So a program can ask PA.
+mktds/mktds_tree_encodings | Codes of trees
+A program cannot tell ∅ from {∅}, since both are leaves. In the codes of trees the two have different shapes, so programs can go along each tree.
+mktds/mktds_theory_listings | Every theory whose axioms a program lists
+Section 4.1 of the paper for each class d of axioms that a program lists besides those of PA: d proves its own consistency scheme, and not its consistency as one formula, if it is consistent.
 mktds/mktds_tower_program | The union of these theories proves its own consistency scheme
 One program lists the axioms of the union, so section 4.1 of the paper holds for it. The union proves for each number n that "n is no proof of falsity in the union" is provable in the union, and it does not prove its consistency as one formula.
+mktds/mktds_set_theory_program | ZF and its extensions
+One program lists the axioms of set_theory. For each program p another one lists these and the results of p, so section 4.1 of the paper holds for each such extension of ZF.
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
 mktds/mktds_element_induction | Induction on the elements of sets
