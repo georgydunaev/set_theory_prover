@@ -37,6 +37,7 @@ here may stand in a file beside the one given.
 | 5.1.18, 5.1.19 in a chart | `shortest_is_geodesic.obt` (constant speed), `arc_length.obt`, `even_time.obt`, `constant_speed.obt` (each shortest curve with a velocity that is never 0) |
 | Examples 5.1.20, 5.4.2 | `sphere_diameter.obt`, for the sphere; `nonneg_if_rising` there: a function whose slope is >= 0 wherever it is negative stays >= 0 |
 | Examples 2.2.12, 2.3.12, 2.4.8 | `polar_coordinates.obt`; general: the Levi-Civita connection of A + q(x) B on E x F (`warped_levi_civita`) |
+| 1.3.17 | `inverse_on_manifold.obt`, for smooth maps, with the derivative read in two charts |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. The compactness needs a manifold with several charts: in one chart a complete metric with ric >= (n - 1) s^2 g does not exist |
 
 - `gauss_formula.obt` and `second_fundamental_form.obt` have only the algebra.
@@ -50,8 +51,7 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December; older files may prove some without a number):
-1.1.9 (classification of 1-manifolds), 1.1.11 and 1.1.15 (projective spaces), 1.3.17 (inverse function theorem on manifolds; for
-spaces it is `texts/analysis/inverse_function.obt`), 2.5.3, 2.6.18, 2.6.29, 3.1.6, 4.1.8 (Sard), 5.4.4 (the compactness), 5.4.5 (2).
+1.1.9 (classification of 1-manifolds), 1.1.11 and 1.1.15 (projective spaces), 2.5.3, 2.6.18, 2.6.29, 3.1.6, 4.1.8 (Sard), 5.4.4 (the compactness), 5.4.5 (2).
 Slow conversions of `fst x` for x in a concrete product such as R x R: write a function of the pair as a named term
 (`squaredRadius`), let functions take the whole pair (`q x`, not `q (fst x)`), and use the type `PairOf K E F` for the variables.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
