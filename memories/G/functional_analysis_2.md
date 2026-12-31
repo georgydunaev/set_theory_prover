@@ -51,7 +51,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |
 | 2.90 to 2.96 | residual theorem, Fourier transform, Weyl relation and the theorem of von Neumann | open |
 | 2.102 | product formula | `product_of_groups.obt`; `texts/schroedinger/lie_trotter.obt` has the formula for a bounded perturbation |
-| 2.101, 2.103, 2.104 | other product formulas | `product_of_semigroups.obt`: 2.104 if A + B itself is the generator; open: 2.103 and 2.104 if only the closure of A + B is (the notes give no proof), and 2.101 for matrices whose exponentials are no contractions |
+| 2.101, 2.103, 2.104 | other product formulas | `growing_products.obt`: 2.101 for bounded operators on a Banach space, for each vector; `product_of_semigroups.obt`: 2.104 if A + B itself is the generator; open: 2.103 and 2.104 if only the closure of A + B is (the notes give no proof) |
 
 ## Chapter 3: locally convex spaces
 

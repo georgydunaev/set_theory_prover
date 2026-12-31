@@ -21,6 +21,10 @@ open normed_signs K ;
 abbrevTerm sumOfGraphs (G(x : Vec E)(y : Vec E) : prop) (H(x : Vec E)(y : Vec E) : prop) : (Pi (x y : Vec E) -> prop) :=
   (fn (x y : Vec E) => (Exists (a : Vec E) * (Exists (c : Vec E) * Both (Both (G x a) (H x c)) (y =_E a +_E c)))) ;
 
+# a semigroup and its operator, with the graph written in another way
+Schema same_graph_generated (G(x : Vec E)(y : Vec E) : prop) (H(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (back : (Forall (x y : Vec E) (h : H x y) -> G x y)) (to : (Forall (x y : Vec E) (h : G x y) -> H x y))
+    : IsGeneratedBy K E (x. y. H x y) T :=
+  (generated_parts K E (x. y. H x y) T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) (fn (x y : Vec E) (h : H x y) => (fst (snd (snd (snd (snd g))))) x y (back x y h)) (fn (x y : Vec E) (h : HasSlope0 K E T x y) => to x y ((snd (snd (snd (snd (snd g))))) x y h))) ;
 # the graph of A is closed, if 1 + A has the bounded inverse L
 Schema step_graph_closed (G(x : Vec E)(y : Vec E) : prop) (L : Fun K E E) (l : IsLinear K E E L) (o : IsStep K E (x. y. G x y) 1 L) : KeepsLimits K E E (x. y. G x y) :=
   (fn (u v : NormSequence K E) (g : (Forall (n : Nat) -> G (u n) (v n))) (x y : Vec E) (h : HasLimit K E u x) (k : HasLimit K E v y) =>

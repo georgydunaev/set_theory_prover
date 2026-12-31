@@ -50,7 +50,7 @@ End ;
 Section (K : OrderedField) ;
 open scalar_signs K ;
 
-Schema inverse_of_product (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) : inv (a * b) = inv a * inv b :=
+Schema inverse_of_positive_product (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) : inv (a * b) = inv a * inv b :=
   (fmul_cancel K (a * b) (inv (a * b)) (inv a * inv b) (fpos_ne_zero K (a * b) (fmul_pos K a b a0 b0))
     (calc a * b * inv (a * b)
       = 1                          by finv_right K (a * b) (fpos_ne_zero K (a * b) (fmul_pos K a b a0 b0))
@@ -105,7 +105,7 @@ Schema scaled_multiple (c s : Scalar) (s0 : 0 < s) (h : (Forall (u : el V) (i : 
       (eq_trans (el V) (m (c * inv s) (m (inv t) x)) (m (c * inv s * inv t) x) (m (inv (s * t)) (m c x))
         (multiple_of_multiple K V m vl U cv ab (c * inv s) (inv t) (c * inv s * inv t) (refl (c * inv s * inv t)) x)
         (eq_sym (el V) (m (inv (s * t)) (m c x)) (m (c * inv s * inv t) x) (multiple_of_multiple K V m vl U cv ab (inv (s * t)) c (c * inv s * inv t)
-          (calc inv (s * t) * c = inv s * inv t * c by inverse_of_product K s t s0 (fst i) = c * inv s * inv t by algebra) x)))
+          (calc inv (s * t) * c = inv s * inv t * c by inverse_of_positive_product K s t s0 (fst i) = c * inv s * inv t by algebra) x)))
       ((h (m (inv t) x)) (snd i)))) ;
 
 End ;
