@@ -5,6 +5,7 @@
    some k in programs. for all hs, for all u1 ... un in trees, if the side conditions hold and each ui is a proof of ai in PA, then k gives for the input
    (x1, (..., (u1, ..., un))) a proof of c. The formulas are inputs, so the program puts the axioms of PA together from them. *)
 use "mktds/mktds_decision_programs.ML";
+use "mktds/mktds_symbol_programs.ML";
 use "mktds/mktds_extension_arithmetic.ML";
 use "mktds/mktds_judgements.ML";
 structure MKTDSRulePrograms =
@@ -55,7 +56,7 @@ struct
     (* the closed theorems of a derivation get constant proofs, before the program is made: use gets their trees and the derivation without Theorem *)
     fun with_theorems s use = case s of
         Theorem th => let val c = case concl th of Node (_, _, [_, c]) => c | _ => raise MKTDS "Theorem"
-                      in members (impE (allInE (MKTDSArithmeticLaws.renamed MKTDSTreeProofs.trees_have_tree_proofs) (M.tree [] c)) th, fn (hu, h) =>
+                      in members (impE (allInE (MKTDSArithmeticLaws.renamed MKTDSTreeProofs.trees_have_tree_proofs) (MKTDSSymbolPrograms.tree [] c)) th, fn (hu, h) =>
                            use ([hu], MKTDSProofCodes.Known (opened_proof h))) end
       | Lam (a, s) => with_theorems s (fn (ts, d) => use (ts, MKTDSProofCodes.Lam (in_connectives a, d)))
       | App (s, t) => with_theorems s (fn (ts, d) => with_theorems t (fn (ts', d') => use (ts @ ts', MKTDSProofCodes.App (d, d'))))
@@ -85,7 +86,7 @@ struct
             val all_hs = hs @ silent @ hus
         in exists_program all_hs (side @ facts) (input_of (hs @ hus)) (gives_proof c) (fn (hi, rs) => fn done =>
              let val th = built (constants @ List.map #result rs @ List.map as_tree all_hs) d (List.map assume facts) c
-             in done (run_for hi rs constants (#1 (proof_facts th)), th) end) end)
+             in done (MKTDSSymbolPrograms.run_for hi rs constants (#1 (proof_facts th)), th) end) end)
     fun proof_rule hs = proof_rule_with [] hs
     (* the use of a rule |- k in programs, law (from members), for the runs rs of its inputs with the theorems hs of their classes; facts: the side conditions
        and |- the proofs are proofs. use gets the run of the new proof and |- it is one *)
