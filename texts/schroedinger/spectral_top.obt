@@ -1,0 +1,62 @@
+# texts/schroedinger/spectral_top.obt
+# The largest numbers s1 and s2 of the closures of two sets of numbers differ by at most g, if each number of the closure of one set has distance at most g from the other set.
+# With subsystem_hausdorff.obt this holds for the spectra of e^(-t(-L + V_z)) over two invariant sets of points. For the exponents, s = e^(-tE), it gives |E1 - E2| t s <= g for each s <= s1, s2.
+# This is the last statement of Theorem dynamic_subsystem_spectra in chapter 5 of the author's thesis on Schroedinger operators (#19), on the bottom E of the spectra of the operators -L + V_z.
+# That e^(-tE) is the largest number of the spectrum of the semigroup, if E is the smallest one of the spectrum of -L + V_z, is not proved here.
+#
+#   tops_near           |s1 - s2| <= g
+#   exponents_near      |E1 - E2| t s <= g; written with E + M >= 0, because e^(-x) is given for x >= 0 only: e^(-Mt) s1 = e^(-t(E1 + M))
+#   subsystem_bottoms   both for two invariant sets of points
+use "subsystem_hausdorff.obt";
+
+Section (K : OrderedField) (P : (Pi (l : (rel (ring K))) -> prop)) ;
+open normed_signs K ;
+# s is the largest number of the closure of P.
+# Example: P the numbers x < 1, and s = 1. Counterexample: the same P and s = 2, which is an upper bound but is not near to P.
+abbrevFm IsTopOf (s : Scalar) := (Both (Forall (l : Scalar) (o : P l) -> l <= s) (InClosureOf K P s)) ;
+End ;
+
+Section (K : OrderedField) (P Q1 : (Pi (l : (rel (ring K))) -> prop)) (g : (rel (ring K))) ;
+open normed_signs K ;
+# Each number of the closure of P has distance at most g from Q1.
+# Example: P = Q1 and g = 0. Counterexample: Q1 empty and P not empty.
+abbrevFm IsWithinNumbers := (Forall (l : Scalar) (o : InClosureOf K P l) (e : Scalar) (e0 : 0 < e) -> (Exists (l2 : Scalar) * Both (Q1 l2) (|l - l2| <= g + e))) ;
+Schema top_below (s1 s2 : Scalar) (a : IsTopOf K P s1) (b : IsTopOf K Q1 s2) (h : IsWithinNumbers K P Q1 g) : s1 <= s2 + g :=
+  (fle_of_all_above K s1 (s2 + g) (e. e0. (exists_elim (l2. o. (fle_eq K ((s1 - l2) + l2) s1 ((g + e) + s2) ((s2 + g) + e) (calc (s1 - l2) + l2 = s1 by algebra) (calc (g + e) + s2 = (s2 + g) + e by algebra)
+    (fle_add_both K (s1 - l2) (g + e) l2 s2 (fle_trans K (s1 - l2) (|s1 - l2|) (g + e) (fle_abs K (s1 - l2)) (snd o)) ((fst b) l2 (fst o))))) (h s1 (snd a) e e0)))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema gap_from_both (x y g : Scalar) (a : x <= y + g) (b : y <= x + g) : |x - y| <= g :=
+  (fmax_le K (x - y) (-(x - y)) g (fsub_le_of_le_add K x y g a) (transport Scalar (z. z <= g) (y - x) (-(x - y)) (calc y - x = -(x - y) by algebra) (fsub_le_of_le_add K y x g b))) ;
+Schema tops_near (P Q1 : (Pi (l : Scalar) -> prop)) (g s1 s2 : Scalar) (a : IsTopOf K P s1) (b : IsTopOf K Q1 s2) (h : IsWithinNumbers K P Q1 g) (k : IsWithinNumbers K Q1 P g) : |s1 - s2| <= g :=
+  (gap_from_both K s1 s2 g (top_below K P Q1 g s1 s2 a b h) (top_below K Q1 P g s2 s1 b a k)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (N : NormedSpace K) ;
+open normed_signs K ;
+Schema decay_steep (x y : Scalar) (x0 : 0 <= x) (l : x <= y) : (y - x) * d y <= d x - d y :=
+  (fle_eq K (d x * ((y - x) * d (y - x))) ((y - x) * d y) (d x * (1 - d (y - x))) (d x - d y)
+    (eq_trans Scalar (d x * ((y - x) * d (y - x))) ((y - x) * (d x * d (y - x))) ((y - x) * d y) (calc d x * ((y - x) * d (y - x)) = (y - x) * (d x * d (y - x)) by algebra) (eq_map Scalar Scalar (z. (y - x) * z) (d x * d (y - x)) (d y) (eq_sym Scalar (d y) (d x * d (y - x)) (decay_step K d i x y x0 l))))
+    (eq_trans Scalar (d x * (1 - d (y - x))) (d x - d x * d (y - x)) (d x - d y) (calc d x * (1 - d (y - x)) = d x - d x * d (y - x) by algebra) (eq_map Scalar Scalar (z. d x - z) (d x * d (y - x)) (d y) (eq_sym Scalar (d y) (d x * d (y - x)) (decay_step K d i x y x0 l))))
+    (fmul_le K ((y - x) * d (y - x)) (1 - d (y - x)) (d x) (decay_nonneg K d i x x0) (decay_drop em K complete d i (y - x) (fsub_nonneg K x y l)))) ;
+Section (t c M s : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (c0 : (flt K (rzero (ring K)) c)) ;
+Schema exponent_step (E1 E2 s1 s2 g : Scalar) (m1 : 0 <= E1 + M) (a : c * s1 = d (t * (E1 + M))) (b : c * s2 = d (t * (E2 + M))) (o : s <= s2) (h : s1 - s2 <= g) (l : E1 <= E2) : ((E2 - E1) * t) * s <= g :=
+  (fle_trans K (((E2 - E1) * t) * s) (((E2 - E1) * t) * s2) g (fmul_le K s s2 ((E2 - E1) * t) (fmul_nonneg K (E2 - E1) t (fsub_nonneg K E1 E2 l) (fst t0)) o)
+    (fle_trans K (((E2 - E1) * t) * s2) (s1 - s2) g
+      (multiple_cancels K N c (((E2 - E1) * t) * s2) (s1 - s2) c0
+        (fle_eq K ((t * (E2 + M) - t * (E1 + M)) * d (t * (E2 + M))) (c * (((E2 - E1) * t) * s2)) (d (t * (E1 + M)) - d (t * (E2 + M))) (c * (s1 - s2))
+          (eq_trans Scalar ((t * (E2 + M) - t * (E1 + M)) * d (t * (E2 + M))) ((t * (E2 + M) - t * (E1 + M)) * (c * s2)) (c * (((E2 - E1) * t) * s2)) (eq_map Scalar Scalar (z. (t * (E2 + M) - t * (E1 + M)) * z) (d (t * (E2 + M))) (c * s2) (eq_sym Scalar (c * s2) (d (t * (E2 + M))) b)) (calc (t * (E2 + M) - t * (E1 + M)) * (c * s2) = c * (((E2 - E1) * t) * s2) by algebra))
+          (eq_trans Scalar (d (t * (E1 + M)) - d (t * (E2 + M))) (c * s1 - c * s2) (c * (s1 - s2)) (eq_map2 Scalar Scalar Scalar (y. z. y - z) (d (t * (E1 + M))) (c * s1) (d (t * (E2 + M))) (c * s2) (eq_sym Scalar (c * s1) (d (t * (E1 + M))) a) (eq_sym Scalar (c * s2) (d (t * (E2 + M))) b)) (calc c * s1 - c * s2 = c * (s1 - s2) by algebra))
+          (decay_steep em K complete d i N (t * (E1 + M)) (t * (E2 + M)) (fmul_nonneg K t (E1 + M) (fst t0) m1) (fmul_le K (E1 + M) (E2 + M) t (fst t0) (fle_add K E1 E2 M l)))))
+      h)) ;
+Schema exponents_near (E1 E2 s1 s2 g : Scalar) (m1 : 0 <= E1 + M) (m2 : 0 <= E2 + M) (a : c * s1 = d (t * (E1 + M))) (b : c * s2 = d (t * (E2 + M))) (o1 : s <= s1) (o2 : s <= s2) (h : |s1 - s2| <= g) : (|E1 - E2| * t) * s <= g :=
+  (or_elim (E1 <= E2) (E2 <= E1) ((|E1 - E2| * t) * s <= g)
+    (l. (transport Scalar (z. (z * t) * s <= g) (E2 - E1) (|E1 - E2|) (eq_sym Scalar (|E1 - E2|) (E2 - E1) (eq_trans Scalar (|E1 - E2|) (|E2 - E1|) (E2 - E1) (norm_sub_flip K (fieldNormed K) E1 E2) (fabs_of_nonneg K (E2 - E1) (fsub_nonneg K E1 E2 l))))
+      (exponent_step em K complete d i N t c M s t0 c0 E1 E2 s1 s2 g m1 a b o2 (fle_trans K (s1 - s2) (|s1 - s2|) g (fle_abs K (s1 - s2)) h) l)))
+    (l. (transport Scalar (z. (z * t) * s <= g) (E1 - E2) (|E1 - E2|) (eq_sym Scalar (|E1 - E2|) (E1 - E2) (fabs_of_nonneg K (E1 - E2) (fsub_nonneg K E2 E1 l)))
+      (exponent_step em K complete d i N t c M s t0 c0 E2 E1 s2 s1 g m2 b a o1 (fle_trans K (s2 - s1) (|s2 - s1|) g (fle_abs K (s2 - s1)) (transport Scalar (z. z <= g) (|s1 - s2|) (|s2 - s1|) (norm_sub_flip K (fieldNormed K) s1 s2) h)) l)))
+    (fle_total K E1 E2)) ;
+End ;
+End ;
