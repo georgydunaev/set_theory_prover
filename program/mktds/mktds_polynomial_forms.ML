@@ -4,7 +4,8 @@ use "mktds/mktds_horner_sums.ML";
 structure MKTDSPolynomialForms =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms
+        MKTDSNumeralPrograms
          MKTDSChainRecursion MKTDSPolynomials MKTDSHornerPrograms
     structure A = MKTDSArithmetic
     structure M = MKTDSArithmeticNumbers
@@ -37,7 +38,8 @@ struct
         val q = tuple (List.map element qs)
         val tq = M.tree (List.map as_tree qs) q
         val facts = List.map assume premises
-      in members (base, fn (hj, j_law) => members (step, fn (hk, k_law) => members (allInE (allInE (MKTDSArithmeticLaws.renamed left_recursion) hj) hk, fn (hp, law) =>
+      in members (base, fn (hj, j_law) =>
+          members (step, fn (hk, k_law) => members (allInE (allInE (MKTDSArithmeticLaws.renamed left_recursion) hj) hk, fn (hp, law) =>
         let
           val law = MKTDSArithmeticLaws.renamed (open_def_with (List.map (fn _ => fresh ()) [1, 2, 3, 4, 5, 6, 7]) law)
           val (at_base, at_next) = (andE1 law, andE2 law)
@@ -48,11 +50,13 @@ struct
             let val c = move (fn v => computes p (pair q v) (element hw)) (sym e) (use_ (move (fn v => c v) e))
             in gives_result p (pair q u) (phi w u) (hw, c, h) end
           val th = higher_induction (w1, s1, goal (vw1, vs1))
-            [fn (_, _, [(hw, _), (ha, _)]) => members (all_law j_law (qs @ [ha, term_tree (inner_power hw)]) (facts @ [hw]), fn (hy, h) => numeral_leaf ha (fn (hl, leaf_, flag_) =>
+            [fn (_, _, [(hw, _), (ha, _)]) => members (all_law j_law (qs @ [ha, term_tree (inner_power hw)]) (facts @ [hw]), fn (hy, h) =>
+                numeral_leaf ha (fn (hl, leaf_, flag_) =>
                let val u = times (element ha) (element hw) val e = opened_term u val tw = term_tree (inner_power hw)
                    val c = move (fn v => computes (element hj) (pair q v) (element hy)) e (andE1 h)
                    val c = law_at at_base [tq, M.tree [] (sy "times_sign" []), tree_of ha, tw, hl, hy] [leaf_, flag_, c]
-               in gives_result p (pair q u) (phi (element hw) u) (hy, move (fn v => computes p (pair q v) (element hy)) (sym e) c, andE2 h) end)) | _ => wrong (),
+               in gives_result p (pair q u) (phi (element hw) u) (hy, move (fn v => computes p (pair q v) (element hy)) (sym e) c, andE2 h) end)) | _ =>
+                   wrong (),
              fn (_, sets, [(hw, _), (hs, SOME ih), (hb, _)]) => members (ih, fn (hz, h) =>
                let val (w, s) = (element hw, #2 (parts_of_pair hs))
                    val (i, flag_, _) = higher_fact (member_set (#term (term_argument (next_part_power hw))) :: sets) hs
@@ -62,7 +66,8 @@ struct
                in members (all_law k_law (qs @ [hb, tw, ts, hz]) (facts @ [hw, hs, andE2 h]), fn (hy, h') =>
                     let val c = move (fn v => computes (element hk) (pair (pair q v) (element hz)) (element hy)) e (andE1 h')
                         val c = law_at at_next [tq, M.tree [] (sy "plus_sign" []), ts, M.tree [tree_of hb, tw] bw, hz, hy] [flag_, andE1 h, c]
-                    in gives_result p (pair q u) (phi w u) (hy, move (fn v => computes p (pair q v) (element hy)) (sym e) c, andE2 h') end) end) | _ => wrong ()]
+                    in gives_result p (pair q u) (phi w u) (hy, move (fn v => computes p (pair q v) (element hy)) (sym e) c, andE2 h') end) end) | _ =>
+                        wrong ()]
             h_part
           val th = List.foldl (fn (h, th) => impE (impI (set (element h)) th) (member_set h)) th [hw1, hs1]
           val hs_ = qs @ [hw1, hs1] val premises = premises @ [concl h_part]
@@ -84,7 +89,8 @@ struct
       in higher_loop qs premises phi
            (exists_program (qs @ [ha, hw1]) (premises @ [concl h_power]) (pair q at_a) (phi vw1 at_a) (fn (hi, rs) => fn done =>
               let val (ra, rw) = operands [tree_of ha, hw1] hi (List.last rs) in base hi (List.take (rs, n)) ((ra, ha), rw, h_power) done end))
-           (exists_program (qs @ [hb, hw1, hs1, hz1]) (premises @ [concl h_power, concl h_inner, concl ih]) (pair (pair q at_b) vz1) (phi vw1 at_b) (fn (hi, rs) => fn done =>
+           (exists_program (qs @ [hb, hw1, hs1, hz1]) (premises @ [concl h_power, concl h_inner, concl ih]) (pair (pair q at_b) vz1) (phi vw1 at_b)
+               (fn (hi, rs) => fn done =>
               case List.drop (rs, n) of [r, rz] =>
                 let val hs = [hs1, M.tree [tree_of hb, hw1] (times vb vw1)]
                     val (rs1, rbw) = operands hs hi r
@@ -107,7 +113,8 @@ struct
       let val rv = both hi rs ru val v = result_of rv val (s0, u0) = (result_of rs, result_of ru)
           val (s, u) = (fresh (), fresh ())
           fun body s u = part_body member_ (vm, vx, t, v) (s, u)
-      in (rv, close_def_with [s, u] (value_ t v) (exInI s (ex_in u trees (body (Var s) (Var u))) (#result rs) (exInI u (body s0 (Var u)) (#result ru) (andIs [refl v, hs, holds])))) end
+      in (rv, close_def_with [s, u] (value_ t v) (exInI s (ex_in
+          u trees (body (Var s) (Var u))) (#result rs) (exInI u (body s0 (Var u)) (#result ru) (andIs [refl v, hs, holds])))) end
     fun part_result p = pair_result (in_higher p) (part_value p)
     val polynomial_result = pair_result in_polynomials polynomial_value
     fun with_part hi (r : run) h use = members (open_def h, fn (hs, h) => members (h, fn (hu, h) => case parts 3 h of
@@ -126,7 +133,8 @@ struct
           (fn hi => fn [rx] => (fn ((ra, ha), rw, hw) => fn done =>
              infer (place_of hi rx [ra, rw] [] opened) [] first_ [inner_numeral ha, inner_power hw, inner_variable] [] (fn proof =>
                let val hw' = next_power hw val (a, w) = (element ha, element hw)
-               in done (part_result (element hw') (times (times a w) X_) hi (known_run hi [ra, rw] (times a (element hw')), part_base hw' ha) proof) end)) | _ => wrong)
+               in done (part_result (element hw') (times (times a w) X_) hi (known_run hi [ra, rw] (times a (element hw')), part_base hw' ha) proof) end))
+                   | _ => wrong)
           (fn hi => fn [rx] => (fn (rs, (rb, hb), rw, hw, hs) => fn (rz, ih) => fn done =>
              with_part hi rz ih (fn ((rs', hs'), proof) =>
                let val sets = [member_set (#result rs), member_set (#result rs')]
@@ -134,9 +142,11 @@ struct
                    val (i, _, _) = higher_fact (member_set hw' :: sets) hs val (i', _, _) = higher_fact (sw :: sets) hs'
                    val (s, s', b) = (result_of rs, result_of rs', element hb)
                in infer (place_of hi rx [rs, rs', rb, rw] [] opened) [] next_ [i, i', inner_numeral hb, inner_power hw, inner_variable] [proof] (fn proof =>
-                    done (part_result w' (times (plus s (times b (element hw))) X_) hi (known_run hi [rs', rb, rw] (plus s' (times b w')), part_next sets hw' hs' hb) proof)) end)) | _ => wrong)
+                    done (part_result w' (times (plus s (times b (element hw))) X_) hi (known_run hi [rs', rb, rw] (plus s' (times b w')),
+                        part_next sets hw' hs' hb) proof)) end)) | _ => wrong)
         | _ => wrong ())
-    val part_law = law 5 [(equal (times xw xx) xt, variable_of 4), (equal (times xt xx) xu, one__)] (equal (times (plus (times xw xx) xy) xx) (plus xu (times xy xx)))
+    val part_law = law 5 [(equal (times xw xx) xt, variable_of 4),
+        (equal (times xt xx) xu, one__)] (equal (times (plus (times xw xx) xy) xx) (plus xu (times xy xx)))
     val hX = term_tree inner_variable
     val part_program =           (* for x and a Horner form t: some s with (x, s) in higher_parts, and a proof of t * x = s *)
       with_laws [same_law, part_law] (fn opened => fn [same_, next_] => members (shift_program, fn shift_ =>
@@ -145,12 +155,15 @@ struct
              infer (place_of hi rx [ra] [] opened) [] same_ [inner_times (inner_numeral ha, inner_variable)] [] (fn proof =>
                let val u = times (element ha) X_ in done (part_result X_ u hi (known_run hi [ra] u, part_base first_power ha) proof) end)) | _ => wrong)
           (fn hi => fn [rx] => (fn (f, (rb, hb)) => fn (rz, ih) => fn done =>
-             with_part hi rz ih (fn ((rs, hs), proof) => use_higher hi shift_ [(rx, hx)] [] (rs, hX, hs) (fn (rv, h) => with_part hi rv h (fn ((rs', hs'), proof') =>
+             with_part hi rz ih (fn ((rs, hs), proof) => use_higher hi shift_ [(rx, hx)] [] (rs, hX, hs) (fn (rv, h) =>
+                 with_part hi rv h (fn ((rs', hs'), proof') =>
                let val sets = [member_set (#result rs), member_set (#result rs')] val sw = member_set (next_power first_power)
                    val (i, _, _) = higher_fact sets hs val (i', _, _) = higher_fact (sw :: sets) hs'
                    val (s', b) = (result_of rs', element hb)
-               in infer (place_of hi rx ([rs, rs', rb] @ form_runs f) [] opened) [] next_ [form_inner f, i, i', inner_numeral hb, inner_variable] [proof, proof'] (fn proof =>
-                    done (part_result X_ (times (next_form (form_term f) b) X_) hi (known_run hi [rs', rb] (plus s' (times b X_)), part_next sets first_power hs' hb) proof)) end)))) | _ => wrong))
+               in infer (place_of hi rx ([rs, rs', rb] @ form_runs f) [] opened) [] next_ [form_inner f, i, i', inner_numeral hb, inner_variable] [proof,
+                   proof'] (fn proof =>
+                    done (part_result X_ (times (next_form (form_term f) b) X_) hi (known_run hi [rs', rb] (plus s' (times b X_)),
+                        part_next sets first_power hs' hb) proof)) end)))) | _ => wrong))
         | _ => wrong ())
     fun numeral_polynomial ha = let val a = element ha
       in in_class (unfold [fresh (), fresh (), fresh ()] polynomials) a [member_set ha] (fn (p, q) => orI1 q ha) end
@@ -169,12 +182,14 @@ struct
       with_laws [same_law, top_law] (fn opened => fn [same_, top_] => members (part_program, fn part_ =>
         horner_program [hx] [] polynomial_value
           (fn hi => fn [rx] => (fn (ra, ha) => fn done =>
-             infer (place_of hi rx [ra] [] opened) [] same_ [inner_numeral ha] [] (fn proof => done (polynomial_result (element ha) hi (ra, numeral_polynomial ha) proof))) | _ => wrong)
+             infer (place_of hi rx [ra] [] opened) [] same_ [inner_numeral ha] [] (fn proof =>
+                 done (polynomial_result (element ha) hi (ra, numeral_polynomial ha) proof))) | _ => wrong)
           (fn hi => fn [rx] => (fn (f, (rb, hb)) => fn _ => fn done =>
              use_horner hi part_ [(rx, hx)] [] f (fn (rv, h) => with_part hi rv h (fn ((rs, hs), proof) =>
                let val sets = [member_set (#result rs)] val (i, _, _) = higher_fact (member_set (next_power first_power) :: sets) hs
                in infer (place_of hi rx ([rs, rb] @ form_runs f) [] opened) [] top_ [form_inner f, i, inner_numeral hb, inner_variable] [proof] (fn proof =>
-                    done (polynomial_result (next_form (form_term f) (element hb)) hi (known_run hi [rs, rb] (plus (result_of rs) (element hb)), sum_polynomial sets hs hb) proof)) end)))
+                    done (polynomial_result (next_form (form_term f) (element hb)) hi (known_run hi [rs, rb] (plus (result_of rs) (element hb)),
+                        sum_polynomial sets hs hb) proof)) end)))
              | _ => wrong)) | _ => wrong ())
 
     (* ---- from the polynomial to the Horner form ----
@@ -195,14 +210,16 @@ struct
              with_horner hi rz ih (fn (f, proof) =>
                let val (i, _, _) = higher_fact [member_set (next_power hw), member_set (#result rs)] hs
                    val (w, u) = (element hw, plus (result_of rs) (times (element hb) (element hw)))
-               in infer (place_of hi rx ([rs, rb, rw] @ form_runs f) [] opened) [] collect_ [i, form_inner f, inner_power hw, inner_variable, inner_numeral hb] [proof] (fn proof =>
+               in infer (place_of hi rx ([rs, rb, rw] @ form_runs f) [] opened) [] collect_ [i, form_inner f, inner_power hw, inner_variable,
+                   inner_numeral hb] [proof] (fn proof =>
                     done (form_result (multiple w u, multiple_body (w, u)) hi (next_form_of hi f (rb, hb)) proof)) end)) | _ => wrong)
         | _ => wrong ())
     val add_law = law 4 [(equal xw (times xt xy), one__)] (equal (plus xw xu) (plus (times xt xy) xu))
     val hs = assume (is_tree vs)
     val form_of_numeral =        (* for x and a numeral a: a Horner form of a *)
       with_laws [same_law] (fn opened => fn [same_] => exists_program [hx, ha] [] (pair vx va) (horner_value vm vx va) (fn (hi, [rx, ra]) => (fn done =>
-        infer (place_of hi rx [ra] [] opened) [] same_ [inner_numeral ha] [] (fn proof => done (horner_result hi (vm, vx, va) (number_form hi (ra, ha)) proof))) | _ => wrong)
+        infer (place_of hi rx [ra] [] opened) [] same_ [inner_numeral ha] [] (fn proof =>
+            done (horner_result hi (vm, vx, va) (number_form hi (ra, ha)) proof))) | _ => wrong)
         | _ => wrong ())
     val form_of_sum =            (* for x and s + b with (x, s) in higher_parts: a Horner form of s + b *)
       let val h = assume (mem (pair X_ vs) higher)
@@ -236,7 +253,8 @@ struct
                       val law_ = all_law (#2 sum_) [hx, ts, hb] [hs']
                       val law_ = move (fn w => gives_w (element (#1 sum_)) (pair vx w) (horner_value vm vx w)) (sym e) law_
                   in members (law_, fn (hw, h) =>
-                       done (choose hi (flagged (h_tag, flag_f)) (guessed hi rin (#1 numeral_), after hi rin (#1 sum_, hw, andE1 h)) (Pair (h0, h0)), andE2 h)) end))
+                       done (choose hi (flagged (h_tag, flag_f)) (guessed hi rin (#1 numeral_), after hi rin (#1 sum_, hw, andE1 h)) (Pair (h0, h0)),
+                           andE2 h)) end))
           in orE2 cases_ at_numeral at_sum end) | _ => wrong)))
   end
 end;

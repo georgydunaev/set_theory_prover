@@ -4,6 +4,7 @@
    run_for of mktds_program_steps.ML writes the whole program in each step. Here a program is only known to exist, for each part of the term by
    itself, so that a step does not grow with the programs of the parts, and equal parts are used once. *)
 use "mktds/mktds_explicit_proofs.ML";
+use "mktds/mktds_program_steps.ML";
 structure MKTDSSharedPrograms =
 struct
   local
