@@ -86,12 +86,15 @@ open normed_signs K ;
 
 Schema first_places_near (p q : Vec (normedProduct K F E)) (e : Scalar) (h : norm (normedProduct K F E) (nsub K (normedProduct K F E) p q) < e) : |fst p -_F fst q|_F < e := (fle_lt_trans K (|fst p -_F fst q|_F) (norm (normedProduct K F E) (nsub K (normedProduct K F E) p q)) e (first_norm_le K F E (nsub K (normedProduct K F E) p q)) h) ;
 Schema second_places_near (p q : Vec (normedProduct K F E)) (e : Scalar) (h : norm (normedProduct K F E) (nsub K (normedProduct K F E) p q) < e) : |snd p -_E snd q|_E < e := (fle_lt_trans K (|snd p -_E snd q|_E) (norm (normedProduct K F E) (nsub K (normedProduct K F E) p q)) e (second_norm_le K F E (nsub K (normedProduct K F E) p q)) h) ;
-Schema pair_first_keeps (S : (Pi (t : Vec F) (v : Vec E) -> prop)) (t : Vec F) (v : Vec E) (s : (S t) v) : (S (fst (vpair K F E t v))) (snd (vpair K F E t v)) := s ;
+# The pair q has the property S of two arguments.
+# Example: S(t)(v) says |v| = t: then the pairs (1, v) with |v| = 1 have it.
+# Counterexample: the pair (2, 0) and the same S.
+abbrevFm OfPair (S : (Pi (t : Vec F) (v : Vec E) -> prop)) (q : Vec (normedProduct K F E)) := (S (fst q)) (snd q) ;
+Schema one_member (P : NormedSpace K) (Q : (Pi (v : Vec P) -> prop)) (q : Vec P) (r : Scalar) (h : Q q) (l : |q|_P <= r) : (Exists (q : Vec P) * Both (Q q) (|q|_P <= r)) := (exists_intro (q. Both (Q q) (|q|_P <= r)) q (both (Q q) (|q|_P <= r) h l)) ;
+Schema pair_first_keeps (S : (Pi (t : Vec F) (v : Vec E) -> prop)) (t : Vec F) (v : Vec E) (s : (S t) v) : OfPair K F E S (vpair K F E t v) := s ;
 Schema pair_norm_small (t : Vec F) (v : Vec E) (r R : Scalar) (h : |t|_F <= r) (h' : |v|_E <= R) : norm (normedProduct K F E) (vpair K F E t v) <= r + R :=
   (transport Scalar (z. z <= r + R) (pairNorm K F E (vpair K F E t v)) (norm (normedProduct K F E) (vpair K F E t v)) (eq_sym Scalar (norm (normedProduct K F E) (vpair K F E t v)) (pairNorm K F E (vpair K F E t v)) (product_norm_is K F E (vpair K F E t v))) (fle_add_both K (|t|_F) r (|v|_E) R h h')) ;
-Schema pair_from_parts (S : (Pi (t : Vec F) (v : Vec E) -> prop)) (t : Vec F) (v : Vec E) (r R : Scalar) (s : (S t) v) (h : |t|_F <= r) (h' : |v|_E <= R) : (Exists (q : Vec (normedProduct K F E)) * Both ((S (fst q)) (snd q)) (norm (normedProduct K F E) q <= r + R)) :=
-  (exists_intro (q. Both ((S (fst q)) (snd q)) (norm (normedProduct K F E) q <= r + R)) (vpair K F E t v) (both ((S (fst (vpair K F E t v))) (snd (vpair K F E t v))) (norm (normedProduct K F E) (vpair K F E t v) <= r + R) (pair_first_keeps K F E S t v s) (pair_norm_small K F E t v r R h h'))) ;
-Schema sample_of_pair (S : (Pi (t : Vec F) (v : Vec E) -> prop)) (q q' : Vec (normedProduct K F E)) (e : Scalar) (h : (S (fst q')) (snd q')) (l : norm (normedProduct K F E) (nsub K (normedProduct K F E) q' q) < e) : (Exists (t' : Vec F) (v' : Vec E) * Both ((S t') v') (Both (|t' -_F fst q|_F < e) (|v' -_E snd q|_E < e))) :=
+Schema sample_of_pair (S : (Pi (t : Vec F) (v : Vec E) -> prop)) (q q' : Vec (normedProduct K F E)) (e : Scalar) (h : OfPair K F E S q') (l : norm (normedProduct K F E) (nsub K (normedProduct K F E) q' q) < e) : (Exists (t' : Vec F) (v' : Vec E) * Both ((S t') v') (Both (|t' -_F fst q|_F < e) (|v' -_E snd q|_E < e))) :=
   (exists_intro (t'. (Exists (v' : Vec E) * Both ((S t') v') (Both (|t' -_F fst q|_F < e) (|v' -_E snd q|_E < e)))) (fst q') (exists_intro (v'. Both ((S (fst q')) v') (Both (|fst q' -_F fst q|_F < e) (|v' -_E snd q|_E < e))) (snd q')
     (both ((S (fst q')) (snd q')) (Both (|fst q' -_F fst q|_F < e) (|snd q' -_E snd q|_E < e)) h (both (|fst q' -_F fst q|_F < e) (|snd q' -_E snd q|_E < e) (first_places_near K F E q' q e l) (second_places_near K F E q' q e l))))) ;
 
@@ -102,9 +105,10 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F E
 open normed_signs K ;
 
 # ---- pairs ----
-Schema pairs_each (n : Nat) : (Exists (q : Vec (normedProduct K F E)) * Both (((T n) (fst q)) (snd q)) (norm (normedProduct K F E) q <= r + R)) :=
-  (exists_elim (t. y1. (exists_elim (v. y. (pair_from_parts K F E (T n) t v r R (fst y) (fst (snd y)) (snd (snd y)))) y1)) (each n)) ;
-Schema pairs_cluster : (Exists (q : Vec (normedProduct K F E)) * ClustersAlong K (normedProduct K F E) (fn (n : Nat) (q : Vec (normedProduct K F E)) => ((T n) (fst q)) (snd q)) q) := (sequence_clusters em K complete (normedProduct K F E) (clusters_product em K F E cF cE) (fn (n : Nat) (q : Vec (normedProduct K F E)) => ((T n) (fst q)) (snd q)) (r + R) (fn (n : Nat) => (pairs_each em K complete F E cF cE T r R each n))) ;
+Schema pair_space_clusters : AlwaysClusters K (normedProduct K F E) := (clusters_product em K F E cF cE) ;
+Schema pairs_each (n : Nat) : (Exists (q : Vec (normedProduct K F E)) * Both (OfPair K F E (T n) q) (norm (normedProduct K F E) q <= r + R)) :=
+  (exists_elim (t. y1. (exists_elim (v. y. (one_member K F E (normedProduct K F E) (fn (q : Vec (normedProduct K F E)) => OfPair K F E (T n) q) (vpair K F E t v) (r + R) (pair_first_keeps K F E (T n) t v (fst y)) (pair_norm_small K F E t v r R (fst (snd y)) (snd (snd y))))) y1)) (each n)) ;
+Schema pairs_cluster : (Exists (q : Vec (normedProduct K F E)) * ClustersAlong K (normedProduct K F E) (fn (n : Nat) (q : Vec (normedProduct K F E)) => OfPair K F E (T n) q) q) := (sequence_clusters em K complete (normedProduct K F E) (pair_space_clusters em K complete F E cF cE T r R each) (fn (n : Nat) (q : Vec (normedProduct K F E)) => OfPair K F E (T n) q) (r + R) (fn (n : Nat) => (pairs_each em K complete F E cF cE T r R each n))) ;
 Schema pair_sequence_clusters : (Exists (t : Vec F) (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (t' : Vec F) (v' : Vec E) * Both (((T (nadd N k)) t') v') (Both (|t' -_F t|_F < e) (|v' -_E v|_E < e))))) :=
   (exists_elim (q. h. (exists_intro (t. (Exists (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (t' : Vec F) (v' : Vec E) * Both (((T (nadd N k)) t') v') (Both (|t' -_F t|_F < e) (|v' -_E v|_E < e)))))) (fst q) (exists_intro (v. (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (t' : Vec F) (v' : Vec E) * Both (((T (nadd N k)) t') v') (Both (|t' -_F fst q|_F < e) (|v' -_E v|_E < e))))) (snd q)
       (fn (e : Scalar) (e0 : 0 < e) (N : Nat) => (exists_elim (k. y1. (exists_elim (q'. y. (exists_intro (k. (Exists (t' : Vec F) (v' : Vec E) * Both (((T (nadd N k)) t') v') (Both (|t' -_F fst q|_F < e) (|v' -_E snd q|_E < e)))) k
