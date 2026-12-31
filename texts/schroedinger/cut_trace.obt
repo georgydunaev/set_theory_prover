@@ -5,7 +5,8 @@
 # How to read the names (kk(t, x) are the rows of S(t), so p(t, x, y) = <kk(t/2, x), kk(t/2, y)>; C is the operator of f -> b f):
 #   weightedRow b kk h x    the vector b(x) kk(h, x)
 # Proved, for each complete orthonormal sequence e:
-# - cut_trace: if b(x)^2 p(t, x, x) has the integral T over x, then T is the sum of the <e(n), C S(t) C e(n)>.
+# - cut_trace: if b(x)^2 p(t, x, x) has the integral T over x, then T is the sum of the <e(n), C S(t) C e(n)>;
+# - cut_trace_integral: the converse.
 #
 # [WHY] C S(t) C = A A' with A = C S(t/2). The sum of all |A e(n)|^2 is the integral of |b(x) kk(t/2, x)|^2 (trace_of_rows.obt), and it is the trace of A A' (square_trace.obt).
 use "trace_of_rows.obt";
@@ -68,6 +69,16 @@ Schema cut_trace (T : Scalar) (i : (IntegralIs K X L I (fn (x : X) => b x * b x 
       (both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S t) (C (e n))))) ((cf_real Z) (c n)))) (SumsTo K c T)
         (fn (n : Nat) => (transport (el G) (z. (Id (rel (cf_ring Z)) (B (e n) (C z)) ((cf_real Z) (c n)))) ((S h) ((S h) (C (e n)))) ((S t) (C (e n))) (split (C (e n))) ((fst o) n))) (snd o))))
     (trace_of_square Space em hil A (fn (v : (el G)) => ((S h) (C v))) (factors_adjoint em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 cs sh split) e e we we T (cut_square_trace em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 cs sh split e we T i))) ;
+# See the head of the file.
+Schema cut_trace_integral (T : Scalar) (o : (HasTrace Space (fn (v : (el G)) => (C ((S t) (C v)))) e T)) : (IntegralIs K X L I (fn (x : X) => b x * b x * rpart (Pt x)) T) :=
+  (exists_elim (c. o. (integral_is_same em K complete X L I w (fn (x : X) => (Q (row x))) T
+      (rows_from_square_trace em Z complete X L I w rpart ipart join p G m B Q R s q hil cc row A (weighted_rows_give em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2) e we T
+        (square_trace_from_trace Space em hil A (fn (v : (el G)) => ((S h) (C v))) (factors_adjoint em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 cs sh split) e e we we T
+          (exists_intro (c. (Both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S h) ((S h) (C (e n)))))) ((cf_real Z) (c n)))) (SumsTo K c T))) c
+            (both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S h) ((S h) (C (e n)))))) ((cf_real Z) (c n)))) (SumsTo K c T)
+              (fn (n : Nat) => (transport (el G) (z. (Id (rel (cf_ring Z)) (B (e n) (C z)) ((cf_real Z) (c n)))) ((S t) (C (e n))) ((S h) ((S h) (C (e n))))
+                (eq_sym (el G) ((S h) ((S h) (C (e n)))) ((S t) (C (e n))) (split (C (e n)))) ((fst o) n))) (snd o)))))
+      (fn (x : X) => b x * b x * rpart (Pt x)) (fn (x : X) => row_square em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 x))) o) ;
 End ;
 End ;
 End ;

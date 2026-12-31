@@ -7,7 +7,8 @@
 # Proved, for a Hilbert space with complete orthonormal sequences e and f:
 # - square_trace_of_adjoint: HasSquareTrace A e s gives HasSquareTrace A' f s;
 # - square_trace_unique: HasSquareTrace A e s gives HasSquareTrace A f s;
-# - trace_of_square: HasSquareTrace A e s gives HasTrace (A A') f s.
+# - trace_of_square: HasSquareTrace A e s gives HasTrace (A A') f s;
+# - square_trace_from_trace: the converse.
 #
 # [WHY] By the equation of Parseval |A e(n)|^2 is the sum of the numbers |<f(m), A e(n)>|^2 = |<A' f(m), e(n)>|^2 over m, and the double series may be summed by columns.
 use "parseval.obt";
@@ -47,6 +48,11 @@ Schema trace_of_square (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWho
   (exists_intro (t. Both (Forall (n : Nat) -> inner (f n) (A (A' (f n))) =_C complex (t n)) (SumsTo Reals t s)) (fn (n : Nat) => sqnorm (A' (f n)))
     (both (Forall (n : Nat) -> inner (f n) (A (A' (f n))) =_C complex (sqnorm (A' (f n)))) (SumsTo Reals (fn (n : Nat) => sqnorm (A' (f n))) s)
       (fn (n : Nat) => square_as_product E em hil A A' adj (f n)) (square_trace_of_adjoint E em hil A A' adj e f we wf s h))) ;
+# See the head of the file.
+Schema square_trace_from_trace (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f) (s : Real) (h : HasTrace E (fn (x : Vec) => A (A' x)) f s) : HasSquareTrace E A e s :=
+  (exists_elim (t. k. square_trace_of_adjoint E em hil A' A (adjoint_pair_turned E A A' adj) f e wf we s
+      (series_same Reals t (fn (n : Nat) => sqnorm (A' (f n))) (fn (n : Nat) => creal_injective E (t n) (sqnorm (A' (f n)))
+        (eq_trans Complex (complex (t n)) (inner (f n) (A (A' (f n)))) (complex (sqnorm (A' (f n)))) (eq_sym Complex (inner (f n) (A (A' (f n)))) (complex (t n)) ((fst k) n)) (square_as_product E em hil A A' adj (f n)))) s (snd k))) h) ;
 End ;
 # See the head of the file.
 Schema square_trace_unique (em : ExcludedMiddle) (hil : HilbertSpace E) (A A' : Op) (adj : IsAdjointPair E A A') (e f : Sequence E) (we : IsWholeSequence E e) (wf : IsWholeSequence E f)
