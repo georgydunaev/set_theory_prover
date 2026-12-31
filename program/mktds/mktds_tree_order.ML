@@ -23,29 +23,40 @@ struct
     fun square u = times u u
     fun sum us = List.foldr (fn (u, v) => plus u v) (List.last us) (List.take (us, length us - 1))
   in
-    (* ---- sums ---- *)
-    (* a + S(l) = c and b + r = d: the number of (a, b) is less than that of (c, d), and left_by is the difference, less 1. In the same way
-       with a + r = c and b + S(l) = d *)
-    (* s = a + b, and c + d = s + S(x) for c = a + d. [WHY] a law of its own with four variables: with the six of the theorems below, the ring
-       procedure takes over ten seconds. *)
-    val square_by = sum [times vc (succ vd), times vc (succ vd), times vd (succ vd), vd, vb]
+    (* ---- sums ----
+       The number of a pair (a, b) is s * s + a + 2 for the sum s = a + b. A larger sum gives a larger number, whatever happens to a:
+       s * s + a + 2 is less than (s + S(x)) * (s + S(x)) + (a + more) + 2, and square_by(more, s, x) is the difference, less 1. *)
+    fun square_by (more, s, x) = sum [times s (succ x), times s (succ x), times x (succ x), x, more]
     val square_grows =
       let val hs = List.map closed_ [a, b, c, d]
           fun f (s, a) = succ (succ (plus (square s) a))
-      in L.law [a, b, c, d] [] (L.calculate hs (plus (f (vc, va)) (succ square_by)) (f (plus vc (succ vd), plus va vb))) end
-    fun pair_below (first, second) =
+      in L.law [a, b, c, d] [] (L.calculate hs (plus (f (vc, va)) (succ (square_by (vb, vc, vd)))) (f (plus vc (succ vd), plus va vb))) end
+    (* the number of (a, b) is less than that of (a', b'), from PA |- (a + b) + S(x) = a' + b' and PA |- a + more = a' *)
+    fun larger_sum hs (a, b, more, x) (sums, firsts) =
+      let val s = plus a b
+      in L.chain hs [L.law_at square_grows hs [a, more, s, x] [],
+                     L.rewritten hs [sums, firsts] (succ (succ (plus (square (plus s (succ x))) (plus a more))))] end
+    (* a larger first part, or a larger second part: a + S(l) = c, or b + S(l) = c *)
+    fun first_grows_by (a, b, l) = square_by (succ l, plus a b, l)
+    fun second_grows_by (a, b, l) = square_by (p0, plus a b, l)
+    val [first_grows, second_grows] =
       let
-        val hs = List.map closed_ [a, b, c, d, l, r]
-        val (e1, e2) = (assume (is (plus va first) vc), assume (is (plus vb second) vd))
-        val (s, x) = (plus va vb, plus vl vr)
-        val w = put [] x d (put [] first (V "@b") (put [] s c (put [] (Var (V "@b")) b square_by)))
-        val sums = L.calculate hs (plus s (succ x)) (plus (plus va first) (plus vb second))
-        val u = code_pair (plus va first) (plus vb second)
-        val mixed = succ (succ (plus (square (plus s (succ x))) (plus va first)))
-      in (w, L.law [a, b, c, d, l, r] [concl e1, concl e2]
-            (L.chain hs [L.law_at square_grows hs [va, first, s, x] [], L.rewritten hs [sums] mixed, L.rewritten hs [e1, e2] u])) end
-    val (left_by, left_below) = pair_below (succ vl, vr)
-    val (right_by, right_below) = pair_below (vr, succ vl)
+        val hs = List.map closed_ [a, b, c, l]
+        fun law e whole more firsts = L.law [a, b, c, l] [concl e] (larger_sum hs (va, vb, more, vl)
+              (L.chain hs [L.calculate hs (plus (plus va vb) (succ vl)) whole, L.rewritten hs [e] whole], firsts))
+        val (e1, e2) = (assume (is (plus va (succ vl)) vc), assume (is (plus vb (succ vl)) vc))
+      in [law e1 (plus (plus va (succ vl)) vb) (succ vl) e1, law e2 (plus va (plus vb (succ vl))) p0 (L.calculate hs (plus va p0) va)] end
+    (* a + a + S(l) = c: the number of (a, a) is less than that of (c, d) *)
+    fun doubled_by (a, d, l) = square_by (plus a (succ l), plus a a, plus l d)
+    val doubled_grows =
+      let
+        val hs = List.map closed_ [a, c, d, l]
+        val twice = plus (plus va va) (succ vl)
+        val e = assume (is twice vc)
+        val (x, more) = (plus vl vd, plus va (succ vl))
+      in L.law [a, c, d, l] [concl e] (larger_sum hs (va, va, more, x)
+           (L.chain hs [L.calculate hs (plus (plus va va) (succ x)) (plus twice vd), L.rewritten hs [e] (plus twice vd)],
+            L.chain hs [L.calculate hs (plus va more) twice, e])) end
     (* the number of a pair is greater than those of its parts *)
     val first_by = succ (square (plus va vb))
     val first_below = let val hs = [closed_ a, closed_ b] in L.law [a, b] [] (L.calculate hs (plus va (succ first_by)) (code_pair va vb)) end
@@ -118,26 +129,6 @@ struct
     val second_part_is_below = allInI s trees (allInI t trees (with_number hs_ (fn p => with_number ht (fn q => with_pair (p, q) (fn (r1, e) =>
       let val hs = closed_numbers [p, q] val (m, n) = (A.element (#1 p), A.element (#1 q))
       in below_by hs (q, self hs n) (r1, e) (allInE (L.law_at second_below hs [m] []) (#1 q)) end)))))
-    (* trees below others: s < u and t < v, and the same with one equation *)
-    val pairs_grow =
-      let
-        val (h1, h2) = (assume (below_ vs vu), assume (below_ vt vv))
-        fun whole hyps (w, law) (p, q) (p', q') (e1, e2) (l', r') =
-          with_pair (p, q) (fn (r1, e) => with_pair (p', q') (fn (r2, e') =>
-            let
-              val hs = E.zero_closed :: hyps @ closed_numbers [p, q, p', q']
-              val us = List.map (A.element o #1) [p, q, p', q'] @ [l', r']
-              val [m, n, m', n'] = List.take (us, 4)
-              val w' = List.foldl (fn ((x, t), w) => put [] t x w) w (ListPair.zip ([a, b, l, r], [m, n, l', r']))
-            in below_by hs (r1, e) (r2, e') (difference hs (code_pair m n, code_pair m' n') w' (apply law hs us [e1, e2])) end))
-        val both = with_below h1 (fn (p, p', (hl, e1)) => with_below h2 (fn (q, q', (hr, e2)) =>
-          whole [hl, hr, E.succ_closed hr] (left_by, left_below) (p, q) (p', q') (e1, e2) (A.element hl, succ (A.element hr))))
-        val first = with_below h1 (fn (p, p', (hl, e1)) => with_number ht (fn q =>
-          let val hs = closed_numbers [q] in whole [hl] (left_by, left_below) (p, q) (p', q) (e1, L.law_at L.plus_zero hs [A.element (#1 q)] []) (A.element hl, p0) end))
-        val second = with_below h2 (fn (q, q', (hl, e2)) => with_number hs_ (fn p =>
-          let val hs = closed_numbers [p] in whole [hl] (right_by, right_below) (p, q) (p, q') (L.law_at L.plus_zero hs [A.element (#1 p)] [], e2) (A.element hl, p0) end))
-      in {both = allIs [s, t, u, v] (impIs [concl h1, concl h2] both), first = allIs [s, u] (allInI t trees (impI (concl h1) first)),
-          second = allIs [t, v] (allInI s trees (impI (concl h2) second))} end
     val below_is_transitive =
       let val (h1, h2) = (assume (below_ vs vt), assume (below_ vt vu))
       in allIs [s, t, u] (impIs [concl h1, concl h2] (with_below h1 (fn (p, q, (hl, e1)) => with_below h2 (fn (q', r', (hr, e2)) =>
@@ -148,52 +139,54 @@ struct
              val w = succ (plus l1 l2)
              val th = L.chain hs [L.calculate hs (plus m (succ w)) (plus (plus m (succ l1)) (succ l2)), L.rewritten hs [e1'] (plus (plus m (succ l1)) (succ l2)), e2]
            in below_by hs (p, self hs m) (r', self hs k) (difference hs (m, k) w th) end)))) end
+    (* a pair grows with its first part (s < u), with its second part (t < v), and so with both *)
+    val pairs_grow =
+      let
+        val (h1, h2) = (assume (below_ vs vu), assume (below_ vt vv))
+        (* the changed part is the second one, or the first one; fixed: |- the other part is a tree *)
+        fun grow second h fixed = with_below h (fn (p, p', (hl, e)) => with_number fixed (fn q =>
+          let
+            fun ordered p = if second then (q, p) else (p, q)
+            val number = A.element o #1
+            fun code p = let val (p1, p2) = ordered p in code_pair (number p1) (number p2) end
+          in with_pair (ordered p) (fn (r1, e1) => with_pair (ordered p') (fn (r2, e2) =>
+               let
+                 val hs = hl :: closed_numbers [p, p', q]
+                 val (m, n) = (number (#1 (ordered p)), number (#2 (ordered p)))
+                 val l' = A.element hl
+                 val (law, by_) = if second then (second_grows, second_grows_by) else (first_grows, first_grows_by)
+               in below_by hs (r1, e1) (r2, e2) (difference hs (code p, code p') (by_ (m, n, l')) (apply law hs [m, n, number p', l'] [e])) end)) end))
+        val (first, second) = (grow false h1, grow true h2)
+        val both = with_below h1 (fn (_, (_, _, hu), _) => with_below h2 (fn ((_, _, ht), _, _) =>
+          impEs (at_with [] [pair vs vt, pair vu vt, pair vu vv] below_is_transitive) [first ht, second hu]))
+      in {both = allIs [s, t, u, v] (impIs [concl h1, concl h2] both), first = allIs [s, u] (allInI t trees (impI (concl h1) (first ht))),
+          second = allIs [t, v] (allInI s trees (impI (concl h2) (second hs_)))} end
 
     (* ---- a pair below another whose first part has room for two ----
-       x + r = v and v + v + S(l) = c: the number of (v, x) is less than that of (c, d) *)
-    val (doubled_by, doubled_below) =
-      let
-        val [p, q] = List.map V ["p", "q"]
-        val (v_, x_) = (Var p, Var q)
-        val hs = List.map closed_ [p, q, c, d, l, r]
-        val (e1, e2) = (assume (is (plus x_ vr) v_), assume (is (plus (plus v_ v_) (succ vl)) vc))
-        val x = plus (plus vl vr) vd
-        val s = plus v_ x_
-        val more = plus v_ (succ vl)
-        val w = put [] x d (put [] more b (put [] s c square_by))
-        val whole = plus (plus (plus v_ (plus x_ vr)) (succ vl)) vd
-        val sums = L.chain hs [L.calculate hs (plus s (succ x)) whole, L.rewritten hs [e1] whole, L.rewritten hs [e2] (plus (plus (plus v_ v_) (succ vl)) vd)]
-        val firsts = L.chain hs [L.calculate hs (plus v_ more) (plus (plus v_ v_) (succ vl)), e2]
-        val mixed = succ (succ (plus (square (plus s (succ x))) (plus v_ more)))
-      in (fn (v, x, l', r', d') => List.foldl (fn ((x, t), w) => put [] t x w) w [(p, v), (q, x), (l, l'), (r, r'), (d, d')],
-          L.law [p, q, c, d, l, r] [concl e1, concl e2]
-            (L.chain hs [L.law_at square_grows hs [v_, more, s, x] [], L.rewritten hs [sums, firsts] mixed])) end
-    (* for trees v, w, a and x, where x = v or x is below v: (v, x) is below ((v, w), a). In the same way for w in place of v *)
+       For trees v, w, a and x, where x = v or x is below v: (v, x) is below ((v, w), a). In the same way for w in place of v.
+       (v, v) is below ((v, w), a), because v + v is less than the number of (v, w); and if x is below v, (v, x) is below (v, v). *)
     val doubled_pairs =
       let
         val [hv, hw, ha] = List.map (fn v => assume (mem v trees)) [vv, Var (V "w"), va]
-        fun make second same =
+        fun make second =
           let
             val (one_, other) = if second then (hw, hv) else (hv, hw)
             val u = A.element one_
-            val h = assume (below_ vx u)
-            fun with_part k = if same then with_number one_ (fn p => k (p, p, E.zero_closed, let val hs = closed_numbers [p] in L.law_at L.plus_zero hs [A.element (#1 p)] [] end))
-                              else with_below h (fn (p, q, (hl, e)) => k (p, q, E.succ_closed hl, e))
-            val th = with_part (fn (px, pu, hr, e1) => with_number other (fn po => with_number ha (fn pa => with_pair (pu, px) (fn (r1, e) =>
+            val m = A.element o #1
+            val same = with_number one_ (fn pu => with_number other (fn po => with_number ha (fn pa => with_pair (pu, pu) (fn (r1, e) =>
               with_pair (if second then (po, pu) else (pu, po)) (fn (r2, e') => with_pair (r2, pa) (fn (r3, e'') =>
-                let
-                  val hs0 = closed_numbers [px, pu, po, pa, r2]
-                  val m = A.element o #1
-                in members (allInE (L.law_at (if second then double_second else double_first) hs0 [m po] []) (#1 pu), fn (hl, d) =>
-                     let
-                       val hs = hl :: hr :: hs0
-                       val e2 = L.chain hs [d, e']
-                       val (l', r') = (A.element hl, A.element hr)
-                       val th = apply doubled_below hs [m pu, m px, m r2, m pa, l', r'] [e1, e2]
-                     in below_by hs (r1, e) (r3, e'') (difference hs (code_pair (m pu) (m px), code_pair (m r2) (m pa)) (doubled_by (m pu, m px, l', r', m pa)) th) end)
-                end))))))
-          in allInI v trees (allInI (V "w") trees (allInI a trees (if same then th else allI x (impI (concl h) th)))) end
-      in {first = (make false true, make false false), second = (make true true, make true false)} end
+                let val hs = closed_numbers [pu, po, pa, r2]
+                in members (allInE (L.law_at (if second then double_second else double_first) hs [m po] []) (#1 pu), fn (hl, d) =>
+                     let val hs = hl :: hs val l' = A.element hl
+                     in below_by hs (r1, e) (r3, e'') (difference hs (code_pair (m pu) (m pu), code_pair (m r2) (m pa)) (doubled_by (m pu, m pa, l'))
+                          (apply doubled_grows hs [m pu, m r2, m pa, l'] [L.chain hs [d, e']])) end) end))))))
+            val h = assume (below_ vx u)
+            val whole = (case concl same of Node (_, _, [_, whole]) => whole | _ => raise MKTDS "doubled_pairs")
+            val smaller = impEs (at_with [] [pair u vx, pair u u, whole] below_is_transitive)
+                            [impE (allInE (at_with [] [vx, u] (#second pairs_grow)) one_) h, same]
+            fun for_trees th = allInI v trees (allInI (V "w") trees (allInI a trees th))
+          in (for_trees same, for_trees (allI x (impI (concl h) smaller))) end
+      in {first = make false, second = make true} end
 
     (* ---- 0 and {0} ---- *)
     val sign_one = one zero
