@@ -769,3 +769,4 @@ extended_mktds | the coded theory with signature extended_signature and definiti
 isTreeNameClosed | r contains ⟨code of ∅, ∅⟩ and ⟨code of {∅}, {∅}⟩, and with ⟨s, a⟩ and ⟨t, b⟩ also ⟨quoted_pair(s, t), ⟨a, b⟩⟩
 tree_names | the least class r with isTreeNameClosed(r): the pairs ⟨q, u⟩ where the coded term q, built from ∅, {∅} and pairs, names the tree u
 own_consistency_instances | the class of the codes of the formulas "q is no proof of falsity in coded_mktds", for the names q of all trees u
+program_of_code_for_term | a program on trees that takes ⟨a, b⟩ to code_for_term(a, b)

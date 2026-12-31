@@ -370,12 +370,16 @@ class MktdsOutline(Outlines):
         core = outline_parts.published(self.site, "MKTDS") if (self.site / "MKTDS/MKTDS_outline.html").exists() else ""
         self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
         self.rows, self.own = {}, set()
+        self.sources_shown = {}     # .mktds file -> its lines as HTML
         library, = self.libraries
         explained = dict(line.split(" | ", 1) for line in DEFINITION_COMMENTS.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#"))
         for path in sorted((REPO / SML).glob("mktds_*.mktds")):     # a .mktds file says itself what its definitions mean
             explained.update(re.findall(r'^definition (\w+)[^"\n]*"([^"]*)"', path.read_text(encoding="utf-8"), re.M))
         for line in rows:
             kind, first, second, statement = line.split("\t")
+            if kind == "File":
+                self.sources_shown[first.rpartition(".")[0]] = statement.split("<br>")
+                continue
             if kind == "Def":
                 name, file, notes = second, first.rpartition(".")[0], [explained[second]] if second in explained else []
             else:
@@ -463,14 +467,45 @@ class MktdsOutline(Outlines):
         line = f"#L{text.count(chr(10), 0, place.start()) + 1}" if place else ""
         return f"{SOURCE}/{self.commit}/program/{file}{ending}{line}"
 
+    def source_pages(self, folder):
+        """{file name: HTML} for each .mktds file: its text, coloured, each word and sign a link. The rows show the proofs from these pages."""
+        def link(m):
+            entry = html.unescape(m[2])
+            address = self.row_of(entry)
+            address = f"outline.html{address}" if address and address.startswith("#") else address
+            return f'<a{m[1]} href="{html.escape(address)}">{m[3]}</a>' if address else f"<span{m[1]}>{m[3]}</span>"
+        pages = {}
+        for file, lines in self.sources_shown.items():
+            name = file.split("/")[1]
+            # mktds_source_page.ML writes its addresses for the pages of entries, one folder deeper
+            rows = [f'<span id="L{n}"><a class="line" href="#L{n}" data-n="{n}"></a>{re.sub(r'<a([^>]*) href="@([^"]*)">(.*?)</a>', link, line).replace("../../", "../")}</span>'
+                    for n, line in enumerate(lines, 1)]
+            pages[name + ".html"] = view_obt.document(name + ".mktds", name + ".mktds", rows, len(rows), "../css/site.css",
+                                                      f'<p><a href="outline.html">Outline of {html.escape(folder.title)}</a></p>\n')
+        return pages
+
+    def proof_address(self, file, name):
+        """(address, last line) of the proof of a theorem on the page of its .mktds file: the lines between `proof` and `qed`."""
+        lines = (REPO / "program" / (file + ".mktds")).read_text(encoding="utf-8").split("\n")
+        start = next(i for i, line in enumerate(lines) if re.match(rf"theorem {name}\b", line))
+        first = next(i for i in range(start, len(lines)) if lines[i].rstrip() == "proof")
+        last = next(i for i in range(first, len(lines)) if re.match(r"qed\b", lines[i]))
+        return f"{file.split('/')[1]}.html#L{first + 2}", f"L{last}"
+
     def section(self, library, number, name, title):
         out = [self.said(line) for line in library.comments.get(name, [])]
         for i, (kind, row, notes, statement) in enumerate(self.rows[name], 1):
             source = self.address_of_source(name, row, kind)
+            dots = f'data-page="yes" href="{source}" title="The program that makes the proof"'
+            if name in self.sources_shown:
+                source = f"{name.split('/')[1]}.html" + source[source.rfind("#"):]
+                if kind == "Thm":
+                    address, last = self.proof_address(name, row)
+                    dots = f'href="{address}" data-last="{last}" title="Show the proof"'
             out.append(f'<span id="{row}"><span class="ol-num">{number}.{i} </span><span class="ol-kind ol-{kind}">{kind} </span>'
                        f'<a class="ol-name" href="{source}">{row}</a>\n' + "".join("  " + self.said(n) for n in notes) +
                        f"  {statement_lines.lines(self.statement(statement))}\n" +
-                       (f'<span class="ol-proof">Proof. <a class="ol-dots" data-page="yes" href="{source}" title="The program that makes the proof">(...)</a> QED.</span>\n'
+                       (f'<span class="ol-proof">Proof. <a class="ol-dots" {dots}>(...)</a> QED.</span>\n'
                         if kind == "Thm" else "") + "</span>")
         return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +
                 "".join(out) + "</details>")
@@ -505,6 +540,8 @@ def main():
             if library.folder in wanted:
                 pages = outline_parts.checked_split(made.page(library), library.folder)
                 outline_parts.write(site, library.folder, pages)
+                for file, page in made.source_pages(library).items() if known[library.folder] else ():
+                    (site / library.folder / file).write_text(page, encoding="utf-8")
                 print(f"{library.folder}: {sum(len(made.rows[made.paths[n]]) for n in library.files())} rows, {len(pages)} pages")
     return 0
 
