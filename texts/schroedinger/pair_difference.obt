@@ -89,3 +89,39 @@ Schema pair_near_end (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |g (u s) (w
 Schema rate_here_nonneg : 0 <= rate_here := ((fn (i0 : 0 <= inv (a t)) => (fmul_nonneg K (e * inv (a t)) (inv (a t) * end_value) (fmul_nonneg K e (inv (a t)) e0 i0) (fmul_nonneg K (inv (a t)) end_value i0 (end_value_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0)))) (fst (finv_pos K (a t) (fst ((fst (snd j)) t (fst t0)))))) ;
 End ;
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema three_gaps (p x y q s t C A B : Scalar) (s0 : 0 <= s) (C0 : 0 <= C) (h1 : |x - p| <= s * A) (h2 : |x - y| <= (t - s - s) * C) (h3 : |y - q| <= s * B) : |p - q| <= t * C + s * (A + B) :=
+  (fle_trans K (|p - q|) (s * A + ((t - s - s) * C + s * B)) (t * C + s * (A + B))
+    (fle_eq K (|(-(x - p)) + ((x - y) + (y - q))|) (|p - q|) (s * A + ((t - s - s) * C + s * B)) (s * A + ((t - s - s) * C + s * B)) (eq_map Scalar Scalar (z. |z|) ((-(x - p)) + ((x - y) + (y - q))) (p - q) (calc (-(x - p)) + ((x - y) + (y - q)) = p - q by algebra)) (refl (s * A + ((t - s - s) * C + s * B)))
+      (fle_trans K (|(-(x - p)) + ((x - y) + (y - q))|) (| -(x - p)| + |(x - y) + (y - q)|) (s * A + ((t - s - s) * C + s * B)) (fabs_triangle K (-(x - p)) ((x - y) + (y - q)))
+        (fle_add_both K (| -(x - p)|) (s * A) (|(x - y) + (y - q)|) ((t - s - s) * C + s * B) (fle_eq K (|x - p|) (| -(x - p)|) (s * A) (s * A) (eq_sym Scalar (| -(x - p)|) (|x - p|) (fabs_neg K (x - p))) (refl (s * A)) h1)
+          (fle_trans K (|(x - y) + (y - q)|) (|x - y| + |y - q|) ((t - s - s) * C + s * B) (fabs_triangle K (x - y) (y - q)) (fle_add_both K (|x - y|) ((t - s - s) * C) (|y - q|) (s * B) h2 h3)))))
+    (fle_eq K (s * A + ((t - s - s) * C + s * B) + 0) (s * A + ((t - s - s) * C + s * B)) (s * A + ((t - s - s) * C + s * B) + (s * C + s * C)) (t * C + s * (A + B)) (calc s * A + ((t - s - s) * C + s * B) + 0 = s * A + ((t - s - s) * C + s * B) by algebra)
+      (calc s * A + ((t - s - s) * C + s * B) + (s * C + s * C) = t * C + s * (A + B) by algebra) (fle_add_both K (s * A + ((t - s - s) * C + s * B)) (s * A + ((t - s - s) * C + s * B)) 0 (s * C + s * C) (fle_refl K (s * A + ((t - s - s) * C + s * B))) (fadd_nonneg K (s * C) (s * C) (fmul_nonneg K s C s0 C0) (fmul_nonneg K s C s0 C0))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (D : (Pi (x : (el (vecs E))) -> prop)) (pos : (Forall (x y : (el (vecs E))) (a : D x) (b : D y) -> (fle K (rzero (ring K)) (g x y))))
+  (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a)) (S S' : TimeFamily K E) (sy : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S h) x) y) (g x ((S h) y))))) (sy' : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S' h) x) y) (g x ((S' h) y)))))
+  (u u' v v' : Path K E) (ou : (IsOrbit K E S u)) (ou' : (IsOrbit K E S' u')) (ov : (IsOrbit K E S v)) (ov' : (IsOrbit K E S' v')) (ku : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u s))) (ku' : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u' s))) (kv : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (v s))) (kv' : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (v' s)))
+  (l1 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u s)) (gneg (vecs E) (u' s))))) (l2 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u' s)) (gneg (vecs E) (u s))))) (l3 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (v s)) (gneg (vecs E) (v' s))))) (l4 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (v' s)) (gneg (vecs E) (v s)))))
+  (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (C : (rel (ring K))) (middle : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) (l : (fle K s (rmul (ring K) (fhalf K) t))) -> (fle K (fabs K (rsub (ring K) (g (u (rsub (ring K) t s)) (v' (rsub (ring K) t (rsub (ring K) t s)))) (g (u s) (v' (rsub (ring K) t s))))) (rmul (ring K) (rsub (ring K) (rsub (ring K) t s) s) C)))) (C0 : (fle K (rzero (ring K)) C)) ;
+open normed_signs K ;
+let first_end := (g (u' (half * t)) (v' (half * t))) ;
+let last_end := (g (v (half * t)) (u (half * t))) ;
+let rate_of w := (e * inv (a t) * (inv (a t) * w)) ;
+Schema first_end_near (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |g (u s) (v' (t - s)) - first_end| <= s * rate_of first_end := (pair_near_end em K complete E (x. y. g x y) ig D pos e e0 a j S' sy' u u' v' ou' ov' kv' ku' l1 l2 t t0 s s0 l) ;
+Schema last_end_near (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |g (v' s) (u (t - s)) - last_end| <= s * rate_of last_end := (pair_near_end em K complete E (x. y. g x y) ig D pos e e0 a j S sy v' v u ov ou ku kv l4 l3 t t0 s s0 l) ;
+Schema last_pair_turned (s : Scalar) : g (v' s) (u (t - s)) = g (u (t - s)) (v' (t - (t - s))) :=
+  (eq_trans Scalar (g (v' s) (u (t - s))) (g (u (t - s)) (v' s)) (g (u (t - s)) (v' (t - (t - s)))) ((fst ig) (v' s) (u (t - s))) (eq_map Scalar Scalar (z. g (u (t - s)) (v' z)) s (t - (t - s)) (calc s = t - (t - s) by algebra))) ;
+Schema first_end_rate_nonneg : 0 <= rate_of first_end := (rate_here_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S' sy' u u' v' ou' ov' kv' ku' l1 l2 t t0) ;
+Schema last_end_rate_nonneg : 0 <= rate_of last_end := (rate_here_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S sy v' v u ov ou ku kv l4 l3 t t0) ;
+Schema ends_near_for (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |last_end - first_end| <= t * C + s * (rate_of last_end + rate_of first_end) :=
+  (three_gaps K last_end (g (v' s) (u (t - s))) (g (u s) (v' (t - s))) first_end s t C (rate_of last_end) (rate_of first_end) (fst s0) C0 (last_end_near em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0 s s0 l)
+    (transport Scalar (z. |z - g (u s) (v' (t - s))| <= (t - s - s) * C) (g (u (t - s)) (v' (t - (t - s)))) (g (v' s) (u (t - s))) (eq_sym Scalar (g (v' s) (u (t - s))) (g (u (t - s)) (v' (t - (t - s)))) (last_pair_turned em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0 s)) (middle s s0 l)) (first_end_near em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0 s s0 l)) ;
+Schema ends_near : |last_end - first_end| <= t * C :=
+  (fle_with_room K (|last_end - first_end|) (t * C) (fn (o : Scalar) (o0 : 0 < o) => (exists_elim (s. m. (fle_trans K (|last_end - first_end|) (t * C + s * (rate_of last_end + rate_of first_end)) (t * C + o) (ends_near_for em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0 s (fst m) (fst (snd m)))
+      (fle_add_both K (t * C) (t * C) (s * (rate_of last_end + rate_of first_end)) o (fle_refl K (t * C)) (snd (snd m)))))
+    (short_time K (half * t) (rate_of last_end + rate_of first_end) o (half_time_positive K t t0) (fadd_nonneg K (rate_of last_end) (rate_of first_end) (last_end_rate_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0) (first_end_rate_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0)) o0)))) ;
+End ;
