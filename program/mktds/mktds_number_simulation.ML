@@ -7,7 +7,8 @@ use "mktds/mktds_number_tables.ML";
 structure MKTDSNumberSimulation =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSNumberPrograms MKTDSNumberCalculus MKTDSNumberParts MKTDSNumberTables
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
+    open MKTDSNumberPrograms MKTDSNumberCalculus MKTDSNumberParts MKTDSNumberTables
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure D = MKTDSArithmeticDivisibility
