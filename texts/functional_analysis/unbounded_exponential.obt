@@ -17,6 +17,16 @@
 use "bounded_functions.obt";
 use "unitary_exponential.obt";
 
+Section (K : OrderedField) ;
+open scalar_signs K ;
+Schema halves_of_time (h q : Scalar) : h * (half * q) + h * (half * (half * q)) + h * (half * (half * q)) = h * q :=
+  proof
+    let g := (half * q)
+    let k := (half * g)
+    show h * g + h * k + h * k = h * q by (calc h * g + h * k + h * k = h * (g + (k + k)) by algebra = h * (g + g) by fhalf_sum K g = h * q by fhalf_sum K q)
+  qed ;
+End ;
+
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 open inner_signs E ;
 let N := (normedFrom E n nq) ;
@@ -29,6 +39,15 @@ Schema slope_same_family (U V : (Pi (t : Real) -> Operator E)) (x y : Vec) (e : 
           (both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling y))) (fst hd)
             (fn (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) => transport Vec (z. IsNear Reals N (h *_R q) z (vsub E x (complex h \Scaling y))) ((U h) x) ((V h) x) (e h) ((snd hd) h h0 k)))
     qed) ;
+Schema three_errors (a b c w : Vec) (h q : Real) (h0 : 0_R <=_R h) (e : w = a + b + c) (ha : n a <=_R h *_R (fhalf Reals *_R q)) (hb : n b <=_R h *_R (fhalf Reals *_R (fhalf Reals *_R q))) (hc : n c <=_R h *_R (fhalf Reals *_R (fhalf Reals *_R q))) : n w <=_R h *_R q :=
+  proof
+    let g := (fhalf Reals *_R q)
+    let g' := (fhalf Reals *_R g)
+    have t : n (a + b + c) <=_R h *_R g +_R h *_R g' +_R h *_R g' by fle_trans Reals (n (a + b + c)) (n (a + b) +_R n c) (h *_R g +_R h *_R g' +_R h *_R g') (norm_triangle Reals N (a + b) c)
+      (fle_add_both Reals (n (a + b)) (h *_R g +_R h *_R g') (n c) (h *_R g') (fle_trans Reals (n (a + b)) (n a +_R n b) (h *_R g +_R h *_R g') (norm_triangle Reals N a b) (fle_add_both Reals (n a) (h *_R g) (n b) (h *_R g') ha hb)) hc)
+    show n w <=_R h *_R q by transport Vec (z. n z <=_R h *_R q) (a + b + c) w (eq_sym Vec w (a + b + c) e) (transport Real (r. n (a + b + c) <=_R r) (h *_R g +_R h *_R g' +_R h *_R g') (h *_R q) (halves_of_time Reals h q) t)
+  qed ;
+Schema split_in_three (p x r y y1 x1 : Vec) : p + r - (x - y) = (p - (x1 - y1)) + (r - (x - x1)) + (y - y1) := (calc p + r - (x - y) = (p - (x1 - y1)) + (r - (x - x1)) + (y - y1) by algebra) ;
 Schema start_same_family (em : ExcludedMiddle) (sup : SupremumLaw Reals) (U V : (Pi (t : Real) -> Operator E)) (g : IsContractionGroup Reals N U) (x y : Vec) (e : (Forall (t : Real) -> (U t) x = (V t) x)) (s : HasSlope0 Reals N U x y) (h : Real) (h0 : 0_R <=_R h) : IsNear Reals N (h *_R n y) ((V h) x) x :=
   (transport Vec (z. IsNear Reals N (h *_R n y) z x) ((U h) x) ((V h) x) (e h) (semigroup_start em Reals N sup U (fst g) (group_semigroup Reals N U g) (group_contraction Reals N U g) x y s h h0)) ;
 End ;
@@ -264,5 +283,57 @@ Schema whole_exponential_start_near (x z : Vec) (g : G x z) (h : Real) (h0 : 0_R
     show n w <=_R a by bound_of_square em E sup P p uc v nc i u Co Si cs n nq V k w a a0
       (length_from_windows em E sup P p uc v nc (fn (r : Real) => Co (h *_R r)) (fn (c : Real) => cosine_time_even em E sup P p uc v nc i u Co Si cs h c) 1_R (cosine_time_bounded em E sup P p uc v nc i u Co Si cs h) w (a *_R a) m)
   qed ;
+Schema split_slope_bound (h q : Real) (h0 : 0_R <=_R h) (x x1 z z1 : Vec) (a : n (vsub E ((V h) x1) (vsub E x1 (complex h \Scaling (j \Scaling z1)))) <=_R h *_R (fhalf Reals *_R q))
+    (b : n (vsub E ((V h) (vsub E x x1)) (vsub E x x1)) <=_R h *_R (fhalf Reals *_R (fhalf Reals *_R q))) (m : n (vsub E z z1) <=_R fhalf Reals *_R (fhalf Reals *_R q)) : n (vsub E ((V h) x) (vsub E x (complex h \Scaling (j \Scaling z)))) <=_R h *_R q :=
+  proof
+    let r := (fhalf Reals *_R (fhalf Reals *_R q))
+    let y := (complex h \Scaling (j \Scaling z))
+    let y1 := (complex h \Scaling (j \Scaling z1))
+    let w := (vsub E y y1)
+    have lV : IsLinearOperator E (V h) by whole_exponential_linear em E sup P p uc v nc i u Co Si cs h (V h) (k h)
+    have e : (V h) x = (V h) x1 + (V h) (vsub E x x1) by eq_trans Vec ((V h) x) ((V h) (x1 + vsub E x x1)) ((V h) x1 + (V h) (vsub E x x1)) (eq_map Vec Vec (o. (V h) o) x (x1 + vsub E x x1) (calc x = x1 + (x - x1) by algebra)) ((fst lV) x1 (vsub E x x1))
+    have ew : complex h \Scaling (j \Scaling (vsub E z z1)) = w by eq_trans Vec (complex h \Scaling (j \Scaling (vsub E z z1))) (complex h \Scaling (vsub E (j \Scaling z) (j \Scaling z1))) w
+      (eq_map Vec Vec (o. complex h \Scaling o) (j \Scaling (vsub E z z1)) (vsub E (j \Scaling z) (j \Scaling z1)) (scale_difference_of_vectors E j z z1)) (scale_difference_of_vectors E (complex h) (j \Scaling z) (j \Scaling z1))
+    have hw : n w <=_R h *_R r by transport Vec (o. n o <=_R h *_R r) (complex h \Scaling (j \Scaling (vsub E z z1))) w ew
+      (transport Real (t. t <=_R h *_R r) (h *_R n (j \Scaling (vsub E z z1))) (n (complex h \Scaling (j \Scaling (vsub E z z1)))) (eq_sym Real (n (complex h \Scaling (j \Scaling (vsub E z z1)))) (h *_R n (j \Scaling (vsub E z z1))) (norm_scaled_nonneg Reals N h (j \Scaling (vsub E z z1)) h0))
+        (fmul_le Reals (n (j \Scaling (vsub E z z1))) r h h0 (fle_trans Reals (n (j \Scaling (vsub E z z1))) (n (vsub E z z1)) r (turned_not_longer em E sup P p uc v nc i u Co Si cs n nq V k (vsub E z z1)) m)))
+    show n (vsub E ((V h) x) (vsub E x y)) <=_R h *_R q by three_errors E n nq (vsub E ((V h) x1) (vsub E x1 y1)) (vsub E ((V h) (vsub E x x1)) (vsub E x x1)) w (vsub E ((V h) x) (vsub E x y)) h q h0
+      (eq_trans Vec (vsub E ((V h) x) (vsub E x y)) (vsub E ((V h) x1 + (V h) (vsub E x x1)) (vsub E x y)) (vsub E ((V h) x1) (vsub E x1 y1) + vsub E ((V h) (vsub E x x1)) (vsub E x x1) + w) (eq_map Vec Vec (o. vsub E o (vsub E x y)) ((V h) x) ((V h) x1 + (V h) (vsub E x x1)) e)
+        (split_in_three E n nq ((V h) x1) x ((V h) (vsub E x x1)) y y1 x1)) a b hw
+  qed ;
+Section (sa : SelfAdjointGraph E G) ;
+abbrevFm SlopeWithin (x y : Vec) (q : Real) := (Exists (d : Real) * Both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (l : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling y)))) ;
+Section (c : Real) (c0 : 0_R <=_R c) (S : Op) (hS : IsFunctionOf E P id c S) (x z : Vec) (g : G x z) ;
+let D := (windowOf E P c) ;
+Schema window_pair : G (D x) (D z) :=
+  (relation_same_value E G (D x) (S (D x)) (D z) (eq_sym Vec (D z) (S (D x)) (g c c0 S hS)) (function_graph_piece em E sup P p id uc c c0 S hS x)) ;
+Schema rest_pair : G (vsub E x (D x)) (vsub E z (D z)) := ((fst (snd (selfadjoint_graph_linear E G sa))) x (D x) z (D z) g (window_pair em E sup P p uc v nc i u Co Si cs n nq V k sa c c0 S hS x z g)) ;
+Schema window_pair_slope : HasSlope0 Reals N V (D x) (j \Scaling (D z)) :=
+  (transport Vec (w. HasSlope0 Reals N V (D x) (j \Scaling w)) (S (D x)) (D z) (eq_sym Vec (D z) (S (D x)) (g c c0 S hS)) (fst (window_slope_and_start em E sup P p uc v nc i u Co Si cs n nq V k c c0 S hS (D x) (window_twice E P p c c0 x)))) ;
+Schema split_slope (q : Real) (q0 : pos E q) (m : n (vsub E z (D z)) <=_R fhalf Reals *_R (fhalf Reals *_R q)) : SlopeWithin em E sup P p uc v nc i u Co Si cs n nq V k sa x (j \Scaling z) q :=
+  proof
+    obtain b where hb by (window_pair_slope em E sup P p uc v nc i u Co Si cs n nq V k sa c c0 S hS x z g) (fhalf Reals *_R q) (fhalf_of_pos Reals q q0)
+    show SlopeWithin em E sup P p uc v nc i u Co Si cs n nq V k sa x (j \Scaling z) q by
+      exists_intro (d. Both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (l : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling (j \Scaling z))))) b
+        (both (pos E b) (Forall (h : Real) (h0 : 0_R <=_R h) (l : h <=_R b) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling (j \Scaling z)))) (fst hb)
+          (fn (h : Real) (h0 : 0_R <=_R h) (l : h <=_R b) =>
+            split_slope_bound em E sup P p uc v nc i u Co Si cs n nq V k h q h0 x (D x) z (D z) ((snd hb) h h0 l)
+              (fle_trans Reals (n (vsub E ((V h) (vsub E x (D x))) (vsub E x (D x)))) (h *_R n (vsub E z (D z))) (h *_R (fhalf Reals *_R (fhalf Reals *_R q)))
+                (whole_exponential_start_near em E sup P p uc v nc i u Co Si cs n nq V k (vsub E x (D x)) (vsub E z (D z)) (rest_pair em E sup P p uc v nc i u Co Si cs n nq V k sa c c0 S hS x z g) h h0)
+                (fmul_le Reals (n (vsub E z (D z))) (fhalf Reals *_R (fhalf Reals *_R q)) h h0 m)) m))
+  qed ;
+End ;
+# the derivative of V(t) x at t = 0 is i A x: the slope is minus the derivative
+Schema whole_exponential_slope (x z : Vec) (g : G x z) : HasSlope0 Reals N V x (j \Scaling z) :=
+  (fn (q : Real) (q0 : pos E q) =>
+    proof
+      let r := (fhalf Reals *_R (fhalf Reals *_R q))
+      have r0 : pos E r by fhalf_of_pos Reals (fhalf Reals *_R q) (fhalf_of_pos Reals q q0)
+      obtain c where hc by window_near E P v z (r *_R r) (fmul_pos Reals r r r0 r0)
+      obtain (S : Op) where hS by function_piece_exists em E sup P p id ev uc nc c (fst hc)
+      show SlopeWithin em E sup P p uc v nc i u Co Si cs n nq V k sa x (j \Scaling z) q by split_slope em E sup P p uc v nc i u Co Si cs n nq V k sa c (fst hc) S hS x z g q q0
+        (bound_of_square em E sup P p uc v nc i u Co Si cs n nq V k (vsub E z ((windowOf E P c) z)) r (fst r0) ((snd hc) c (fle_refl Reals c)))
+    qed) ;
+End ;
 End ;
 End ;
