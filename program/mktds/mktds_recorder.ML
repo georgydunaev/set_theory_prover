@@ -10,23 +10,36 @@ sig
       Theorem of thm | Expr of MKTDSLanguage.expr | Variable of MKTDSLanguage.var | Number of int | Name of string
     | Condition of MKTDSLanguage.cond | Assignment of MKTDSLanguage.assignment
   val step : thm -> string * argument list                                       (* the name of the rule in MKTDS_PEDESTAL *)
-  val number : thm -> int                                                        (* another one for each application of a rule *)
+  val number : thm -> int                                                        (* 1 for the first application of a rule, 2 for the next one ... *)
   val steps : unit -> int
+  (* What is done with each step when it is made. At first it is kept for `step`; mktds_proof_parts.ML puts a function here that keeps less. *)
+  val record : (thm * (string * argument list) -> unit) ref
 end =
 struct
   open MKTDSLanguage
   structure K = MKTDSPedestal
-  datatype thm = Thm of int * (string * argument list) * K.thm
-  and argument =
+  datatype thm = Thm of int * K.thm
+  datatype argument =
       Theorem of thm | Expr of expr | Variable of var | Number of int | Name of string
     | Condition of cond | Assignment of assignment
   val count = ref 0
   fun steps () = !count
-  fun step (Thm (_, s, _)) = s
-  fun number (Thm (i, _, _)) = i
-  fun inner (Thm (_, _, th)) = th
-  fun made rule arguments th = (count := !count + 1; Thm (!count, (rule, arguments), th))
-  val (definitions, axioms, sort_of, define, statement) = (K.definitions, K.axioms, K.sort_of, K.define, K.statement)
+  fun number (Thm (i, _)) = i
+  fun inner (Thm (_, th)) = th
+  (* [WHY] The steps are not in the theorems: a library keeps its theorems, and with them every step would stay in memory. *)
+  val kept : (string * argument list) array ref = ref (Array.array (1024, ("", [])))
+  fun step th = Array.sub (!kept, number th)
+  fun keep (th, s) =
+    let
+      val i = number th
+      val () = if i < Array.length (!kept) then ()
+               else let val more = Array.array (2 * i, ("", [])) in Array.copy {src = !kept, dst = more, di = 0}; kept := more end
+    in Array.update (!kept, i, s) end
+  val record = ref keep
+  fun made rule arguments th =
+    let val () = count := !count + 1; val new = Thm (!count, th) in !record (new, (rule, arguments)); new end
+  val (definitions, definition_of, axioms) = (K.definitions, K.definition_of, K.axioms)
+  val (sort_of, define, statement) = (K.sort_of, K.define, K.statement)
   val (conds, hyps, concl, is_theorem) = (K.conds o inner, K.hyps o inner, K.concl o inner, K.is_theorem o inner)
 
   fun axiom n a = made "axiom" [Name n, Assignment a] (K.axiom n a)

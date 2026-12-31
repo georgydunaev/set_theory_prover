@@ -16,7 +16,7 @@
 # loads everything from source.
 #
 # [WHY] The fingerprint covers every .ML file under program/ except the generator files that are
-# loaded after mktd1/main/all.ML (GENERATORS below), the entry order files program/mktd1/library/*.txt,
+# loaded after mktd1/main/all.ML, and the session (GENERATORS below), the entry order files program/mktd1/library/*.txt,
 # the .mktd1 files, and
 # the environment variables that change the load: mktd1/main/all.ML loads the pedestal and library with
 # PolyML.use, so the exact file list is not observable; any change outside the generators makes
@@ -26,7 +26,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 P="${REPO}/program"
 H="${REPO}/build/heap"
 mkdir -p "${H}"
-GENERATORS='^program/(nbgt|base|mktd1|mktd1b|mktd2|mktd3|zfct|rocq|lean|hott|dihott|antt|hiobtt|cuagda|simplextt|isabelle|metamath|obt)/site/[A-Za-z][A-Za-z0-9_]*\.ML$'
+GENERATORS='^program/((nbgt|base|mktd1|mktd1b|mktd2|mktd3|zfct|rocq|lean|hott|dihott|antt|hiobtt|cuagda|simplextt|isabelle|metamath|obt)/site/[A-Za-z][A-Za-z0-9_]*|mktd1/theories/mktd1_session)\.ML$'
 
 # [WHY] 2026-12-08: the site export also loads from this heap, so everything the library load
 # reads is fingerprinted: the .ML sources, the entry order files program/mktd1/library/*.txt

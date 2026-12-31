@@ -34,14 +34,9 @@ struct
       in allInI a M.trees (impEs (at_with [A.member_set ha, A.member_set pe] [va, proof_of_falsity] th) [proofs, others]) end
     (* [WHY] arithmetic_provability here, since only this operator is known to have fixed points *)
     val closed_operator = operator_with PC.operator
-    val sa = assume (set va)
-    val given_ = [A.arithmetic_is_theory, PC.provability_is_operator]
-    val extension_is_operator = allSetI a (at_with [sa] [va] (impEs (at_with [] [PC.operator, pa] OW.operator_with_axiom) given_))
-    val extension_has_fixed_points = allSetI a (at_with [sa] [va] (impEs (at_with [] [PC.operator, pa] OW.fixed_points_with_axiom) (given_ @ [PC.operator_has_fixed_points])))
+    val extension_is_provability = impE (at_with [] [PC.operator, pa] OW.provability_with_axiom_is_provability) PC.provability_of_arithmetic
     val extension_does_not_prove_consistency =    (* sets a. if PA with a is consistent, it does not prove: falsity is not provable from a *)
-      let
-        val h = assume (consistent extension)
-        val facts = [impE (at_with [] [pa, va] theory_with_axiom_is_theory) A.arithmetic_is_theory, allSetE extension_is_operator sa, allSetE extension_has_fixed_points sa, h]
-      in allSetI a (impI (concl h) (impEs (at_with [] [closed_operator, extension] consistency_unprovable) facts)) end
+      let val h = assume (consistent extension)
+      in allSetI a (impI (concl h) (impEs (at_with [] [closed_operator, extension] consistency_unprovable) [allSetE extension_is_provability (assume (set va)), h])) end
   end
 end;

@@ -50,7 +50,8 @@ proof, a rejected proof, and the commands.
 - `docs/explain/tutorials/nbgt_tutorial.pdf`, `docs/explain/tutorials/base_tutorial.pdf`: proofs as Standard ML
   programs that call a minimal pedestal, run with `poly`.
 - `docs/explain/tutorials/mktd1_proofs_tutorial.pdf`: the first proofs in MKTD1A, written in steps in a `.mktd1` file and
-  checked with `./obelisk check FILE.mktd1`; no programming is needed.
+  checked with `./obelisk check FILE.mktd1`, or typed step by step into `./obelisk session`, which answers each step;
+  no programming is needed. `mktd1_reader_sheet.pdf` in the same folder has the language on one page, with an exercise.
 - `docs/explain/tutorials/mktd1_tutorial.pdf`: proofs as pedestal-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
 - `docs/explain/tutorials/mktd2_tutorial.pdf`: `.mktd3` files under the strict rules, checked with
@@ -113,7 +114,7 @@ also shows how to export the standalone Standard ML source.
 
 `./obelisk check` without a file runs the checks that the changes since `main` need.
 
-`./obelisk` works on one source file: `check`, `compile`, `run`, `extract`, `termination`, `view`, `obt`, and for ODL
+`./obelisk` works on one source file: `check`, `session`, `compile`, `run`, `extract`, `termination`, `view`, `obt`, and for ODL
 `inspect` and `interpret` (`./obelisk --help`).
 
 ```bash
