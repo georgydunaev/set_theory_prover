@@ -82,6 +82,12 @@ struct
     (* isDiagonal(w, c): w is the pair of e and q, where q is the quotation of c, and e is c with q put for the variable with the empty name *)
     val () = define_form ("isDiagonal", ["w", "c"], ex e (ex q (conjs [eq (Var (V "w")) (pair ve vq), set vq, quotes vq vc, sub_ ve vc zero vq])))
 
+    (* |- isDiagonal((e, q), c), from |- isSet q, |- quotes q c and |- e is c with q for the variable with the empty name *)
+    fun diagonal_intro (e', q', c') hs =
+      let
+        fun body (e, q) = conjs [eq (pair e' q') (pair e q), set q, quotes q c', sub_ e c' zero q]
+      in close_def_with [e, q] (sy "isDiagonal" [pair e' q', c']) (exI e (ex q (body (ve, vq))) e' (exI q (body (e', vq)) q' (andIs (refl (pair e' q') :: hs)))) end
+
     (* ---- judgements ----
        [WHY] The arguments stand in an order, and some of them several times, for which the premises of each rule have smaller numbers than its
        conclusion: a premise fits into the conclusion part by part. 0 and S(variable u) are there since "0 is put for y" and "S(y) is put for y"
@@ -306,10 +312,7 @@ struct
     val diagonal_rules =
       [rule "diagonal" 3 (fn [e, q, c] => ("says_diagonal", [pair e q, c]) | _ => bad ()) (fn [e, q, c] => [Q q c, put_ (e, c, zero, q)] | _ => bad ())
          (fn ([e, q, c], ts, hs) =>
-              let val goal = sy "isDiagonal" [pair e q, c] val ys = body_variables goal
-                  val p = case definiens (unfold ys goal) of Node (_, [e'], [Node (_, [q'], [p])]) => (e', q', p) | _ => raise MKTDS "diagonal"
-                  val (e', q', p) = p
-              in [close_def_with ys goal (exI e' (ex q' p) e (exI q' (put [] e e' p) q (andIs (refl (pair e q) :: is_set (sets_of ts) q :: hs))))] end | _ => bad ())]
+              [diagonal_intro (e, q, c) (is_set (sets_of ts) q :: hs)] | _ => bad ())]
     (* ---- the axioms for sets, and their conjunctions (mktds_set_theory.ML) ---- *)
     fun sx u = ("says_set_axiom", [u])
     fun as_ u = ("says_assumption", [u])
