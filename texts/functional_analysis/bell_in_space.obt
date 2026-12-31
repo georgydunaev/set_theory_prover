@@ -21,15 +21,6 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
-# ---- slopes from errors on an interval ----
-Schema slope_from_errors_on (F u : RealMap) (D a b : Scalar) (D0 : 0 <= D)
-  (h1 : (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) -> |F q - F p - (q - p) * u p| <= D * ((q - p) * (q - p))))
-  (h2 : (Forall (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) -> |u p - u r| <= D * |p - r|)) : IsCurvePrimitive K Line u F a b :=
-  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => exists_elim
-    (d. n. exists_intro (d. Both (0 < d) (SlopeNear K Line F a b (u r) e r d)) d (both (0 < d) (SlopeNear K Line F a b (u r) e r d) (fst n)
-    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) => slope_error_parts K F u D p q r d e D0 (h1 p q ap pq qb)
-      (h2 p r ap (fle_trans K p q b pq qb) ar rb) pq i j (snd n))))
-    (short_enough K (D + D + D) (fadd_nonneg K (D + D) D (fadd_nonneg K D D D0 D0) D0) e e0)) ;
 Schema size_in_interval (a b p : Scalar) (ap : a <= p) (pb : p <= b) : |p| <= |a| + |b| :=
   (fabs_le K p (|a| + |b|) (calc p <= b by pb <= |b| by fle_abs K b <= |b| + |a| by fle_add_nonneg K (|b|) (|a|) (fabs_nonneg K a) = |a| + |b| by algebra)
     (calc -p <= -a by fle_neg K a p ap <= |a| by fneg_le_abs K a <= |a| + |b| by fle_add_nonneg K (|a|) (|b|) (fabs_nonneg K b))) ;

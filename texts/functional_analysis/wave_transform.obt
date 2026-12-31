@@ -42,13 +42,18 @@ Schema slope_error_parts (F u : RealMap) (D p q r d e : Scalar) (D0 : 0 <= D) (h
         (fle_trans K (q - r) (|q - r|) d (fle_abs K (q - r)) (fst j)) (fle_trans K (-(p - r)) (|p - r|) d (fneg_le_abs K (p - r)) (fst i))) (fst i)))
     = (q - p) * ((D + D + D) * d) by algebra <= (q - p) * e by fmul_le K ((D + D + D) * d) e (q - p) l n)) (fsub_nonneg K p q pq)) ;
 # a function with an error D (q - p)^2 has the slope u
-Schema slope_from_squares (F u : RealMap) (D : Scalar) (D0 : 0 <= D) (h1 : (Forall (p q : Scalar) -> |F q - F p - (q - p) * u p| <= D * ((q - p) * (q - p))))
-  (h2 : (Forall (p q : Scalar) -> |u p - u q| <= D * |p - q|)) (a b : Scalar) : IsCurvePrimitive K Line u F a b :=
+Schema slope_from_errors_on (F u : RealMap) (D a b : Scalar) (D0 : 0 <= D)
+  (h1 : (Forall (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) -> |F q - F p - (q - p) * u p| <= D * ((q - p) * (q - p))))
+  (h2 : (Forall (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) -> |u p - u r| <= D * |p - r|)) : IsCurvePrimitive K Line u F a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => exists_elim
     (d. n. exists_intro (d. Both (0 < d) (SlopeNear K Line F a b (u r) e r d)) d (both (0 < d) (SlopeNear K Line F a b (u r) e r d) (fst n)
-    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) => slope_error_parts K F u D p q r d e D0 (h1 p q)
-      (h2 p r) pq i j (snd n))))
+    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) => slope_error_parts K F u D p q r d e D0 (h1 p q ap pq qb)
+      (h2 p r ap (fle_trans K p q b pq qb) ar rb) pq i j (snd n))))
     (short_enough K (D + D + D) (fadd_nonneg K (D + D) D (fadd_nonneg K D D D0 D0) D0) e e0)) ;
+Schema slope_from_squares (F u : RealMap) (D : Scalar) (D0 : 0 <= D) (h1 : (Forall (p q : Scalar) -> |F q - F p - (q - p) * u p| <= D * ((q - p) * (q - p))))
+  (h2 : (Forall (p q : Scalar) -> |u p - u q| <= D * |p - q|)) (a b : Scalar) : IsCurvePrimitive K Line u F a b :=
+  (slope_from_errors_on K F u D a b D0 (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) => h1 p q)
+    (fn (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) => h2 p r)) ;
 Schema products_stay_near (fs fr gs gr t e : Scalar) (t1 : t <= 1) (h : |fs - fr| <= t) (k : |gs - gr| <= t) (n : (|gr| + 1 + |fr|) * t <= e)
   : |fs * gs - fr * gr| <= e :=
   (calc |fs * gs - fr * gr| = |(fs - fr) * gs + fr * (gs - gr)| by algebra <= |(fs - fr) * gs| + |fr * (gs - gr)| by fabs_triangle K ((fs - fr) * gs)
