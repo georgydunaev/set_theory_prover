@@ -84,6 +84,14 @@ Schema number_isometry : IsLinearIsometry Reals N (fn (x : Vec) => fromParts E i
 End ;
 End ;
 
+# [WHY] ray_is_turned with variables for all premises: with the premises themselves the checker gives up.
+Schema ray_from_premises (G : Relation E) (T V : (Pi (t : Real) -> Operator E)) (z : Complex) (c a C : Real) (c0 : 0_R <=_R c) (C0 : 0_R <=_R C) (sum : (Forall (y : Vec) -> complex a \Scaling (i \Scaling y) + complex c \Scaling y = z \Scaling y))
+  (tT : IsTurnedSemigroup Reals N (fn (x : Vec) => x) (x. y. G x y) T) (v : IsContractionGroup Reals N V) (short : (Forall (h : Real) (h0 : 0_R <=_R h) (h1 : h <=_R 1_R) -> BoundedBy Reals N N (T (h *_R c)) C))
+  (slope : (Forall (x y : Vec) (g : G x y) -> HasSlope0 Reals N V x (i \Scaling y))) (kept : (Forall (r : Real) (x y : Vec) (g : G x y) -> G ((V r) x) ((V r) y)))
+  (past : (Forall (t r : Real) (t0 : 0_R <=_R t) (x : Vec) -> (T t) ((V r) x) = (V r) ((T t) x))) (zT : (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) -> (T t) (z \Scaling x) = z \Scaling ((T t) x))) (zV : (Forall (r : Real) (x : Vec) -> (V r) (z \Scaling x) = z \Scaling ((V r) x)))
+  : IsTurnedSemigroup Reals N (fn (x : Vec) => z \Scaling x) (x. y. G x y) (fn (t : Real) (x : Vec) => (T (t *_R c)) ((V (t *_R a)) x)) :=
+  (ray_is_turned Reals N (fn (x : Vec) => i \Scaling x) (fn (x : Vec) => z \Scaling x) (x. y. G x y) T V c a C c0 C0 sum tT v short slope kept past zT zV) ;
+
 # ---- T(t) and U(r) keep the operator, and they commute ----
 
 Section (em : ExcludedMiddle) (hs : HilbertSpace E) (cc : CountableChoice (Path Reals N)) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec)
@@ -155,7 +163,7 @@ Schema past_all : (Forall (t r : Real) (t0 : 0_R <=_R t) (x : Vec) -> (T t) ((V 
 Schema scales_all (k : Complex) : (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) -> (T t) (k \Scaling x) = k \Scaling ((T t) x)) := (fn (t : Real) (t0 : 0_R <=_R t) (x : Vec) => (snd (growing_operator E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU t t0)) k x) ;
 Schema group_scales_all (k : Complex) : (Forall (r : Real) (x : Vec) -> (V r) (k \Scaling x) = k \Scaling ((V r) x)) := (fn (r : Real) (x : Vec) => group_scales E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU (-_R r) k x) ;
 Schema ray_of_growing : IsTurnedSemigroup Reals N (fn (x : Vec) => z \Scaling x) (x. y. G x y) (fn (t : Real) (x : Vec) => (T (t *_R c)) ((V (t *_R a)) x)) :=
-  (ray_is_turned Reals N (fn (x : Vec) => i \Scaling x) (fn (x : Vec) => z \Scaling x) (x. y. G x y) T V c a (finv Reals (dm (1_R *_R c))) c0 (growth_here_nonneg E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (sum_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0)
+  (ray_from_premises E n nq one i u G T V z c a (finv Reals (dm (1_R *_R c))) c0 (growth_here_nonneg E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (sum_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0)
     (growing_is_turned E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU) (reversed_is_group E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (short_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (slope_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (kept_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (past_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0) (scales_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0 z) (group_scales_all E n nq one i u em hs cc uc G sG dG M M0 dm im T gT U gU c a c0 z)) ;
 End ;
 End ;
