@@ -1,6 +1,7 @@
 # Conjugate points on spaces of constant curvature: Bär, Differential Geometry, Examples 3.4.17 and 3.4.19, in a chart.
 #
 #   NotPositiveAlong K E G GG g c c' a b   the curvature of the planes that contain c'(u) is not positive: g(R(c', w) c', w) >= 0 for a <= u <= b
+#   IsTimedPiece, IsRiemannianIn, HasCurvatureAndSpeed, HasHalfTurn   the premises on the piece of the curve, the metric, the curvature and the sine
 #
 # Main statements:
 #   no_conjugate_points          if the curvature along the geodesic is not positive, a and b are not conjugate (Case 1, without constant curvature)

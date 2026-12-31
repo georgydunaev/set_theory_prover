@@ -4,6 +4,7 @@
 #   later_longer    s(m + k) extends s(m)
 #   union_map       the map F that is on each interval the map of the arc s(n)
 #   union_ends      the infimum A and the supremum B of the ends
+#   IsUnionOfArcs   F is the map of each s(n), and A and B are the ends of the union
 #   union_is_arc    F is an arc from A to B
 use "arc_sequences.obt";
 

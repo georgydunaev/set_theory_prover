@@ -6,6 +6,7 @@
 #   t0, t1      g(t) is on f for t0 < t < q and for q1 < t < t1
 #   u, v        a change of the parameter with u(b) = q, so g(u(x)) goes on from b
 #   h           the closed curve: g(q1) for x <= a, f(x) for a < x < b, and g(u(x)) from b on
+#   LeavesAndReturns, IsClosingMap   the premises on g and on h
 #   closed_by_curve   h is a closed curve that visits no point twice, on the interval from a to v(q1)
 #   closed_values_open  its points form an open set
 #

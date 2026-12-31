@@ -1,6 +1,7 @@
 # Linear systems of first order for a pair of paths, for jacobi_fields.obt: Bär, Differential Geometry, section 3.4.
 #
 #   IsPairSolution K E A B J P a b        J' = P + A J and P' = B J + A P, for any families A, B of linear maps
+#   IsCurveInChart K E W T c c' G GG      the premises on a curve c in W and on the symbols G, for all files on Jacobi fields
 #
 # Idea: the coefficients are smooth in the time, so linear_transport.obt solves the system.
 use "flat_metric.obt";

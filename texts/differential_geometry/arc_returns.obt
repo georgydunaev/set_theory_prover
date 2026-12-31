@@ -1,6 +1,7 @@
 # texts/differential_geometry/arc_returns.obt
 # A curve g leaves the arc f at its end b, at the parameter q, and is on f again later. Then it comes back at the other end a, and it is not on f in between.
 #
+#   LeavesArc, ComesBack   the premises: g leaves f at q, and is on f again after q1
 #   first_return       the parameter q1 where g comes back
 #   caught_twice       one end of f can't run along two different pieces of curves
 #   returns_at_start   g comes back at the end a of f

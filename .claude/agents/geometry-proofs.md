@@ -44,8 +44,26 @@ line in the head of the file and in `docs/reference/formalised.tsv`. The rules o
   functions, and `have` steps.
 - A definition or statement takes all arguments, in the exact order, and only the parameters of the section that it uses.
   A definition that needs fewer parameters gets a section of its own.
+- A call with arguments left out does not accept a bare `(both ...)` for a named group ("expected the form IsCurveInChart").
+  Give each group an introduction theorem, such as `curve_in_chart` in `linear_pair.obt`.
+- A premise of the form `gu(t : A) (l : B) : P` can't be a part of a group. Write it as a `Forall` there, and `((gu t) l)` in the
+  proofs, as in `arc_closes.obt`.
+- A name from `let` may not be the name of a theorem or symbol. For the premises of a single theorem use `where`.
 - A small lemma in a section with many premises needs all premises that it mentions as arguments. Put it in a section
   with K only.
+
+## What remains worth doing (31 December 2026)
+
+- Sections with many premises: `angle_sum` (40), `shortest_is_geodesic` (39), `moving_ends` (37), `great_subspheres` (35),
+  `broken_critical` (33), `shortest_on_manifold` and `radial_length` (32), `frame_on_piece` and `critical_curves` (31),
+  `manifold_distance`, `gauss_lemma` and `frames_on_manifold` (29), and the section on the exponential map in
+  `conjugate_curvature` (28). `IsCurveInChart` and `IsRiemannianIn` probably fit several of them.
+- `theory_arguments.py shorten` has not run on about 110 older geometry files, nor on `order_of_integration`.
+- The longest proofs: `normal_is_multiple` in `riemannian_isometry.obt` and `sphere_exponential_derivative` in `sphere_exponential.obt`.
+- Small lemmas proved more than once in `functional_analysis`, `integration` and `schroedinger`: a number below four or two others,
+  the inverse is decreasing, four quarters.
+
+Correct this list after each run.
 
 ## Report
 

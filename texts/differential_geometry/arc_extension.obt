@@ -1,6 +1,7 @@
 # texts/differential_geometry/arc_extension.obt
 # Two arcs f and g are joined to one arc h: if f runs at its end b along g to the point g(b), then h goes on along g.
 #
+#   IsJoinedAtEnd       the premises on h: it is f before b, and g from b on
 #   joined_continuous   h is continuous, also at b
 #   joined_arc          h is an arc if g does not come back to f
 #
