@@ -27,7 +27,7 @@ Schema growth_after (x y sg q e h g : Scalar) (qq : q + q = e) (h0 : 0 <= h) (gg
   (fle_eq K ((sg - q) * h + (q + q) * h) (q * h + h * sg) (y - x + (q + q) * h) g (calc (sg - q) * h + (q + q) * h = q * h + h * sg by algebra)
     (eq_trans Scalar (y - x + (q + q) * h) (y - x + e * h) g (eq_map Scalar Scalar (z. y - x + z * h) (q + q) e qq) (eq_sym Scalar g (y - x + e * h) gg))
     (fle_add K ((sg - q) * h) (y - x) ((q + q) * h) (slope_low_after K x y sg q h h0 l))) ;
-Schema step_bound (A q h sg n g : Scalar) (h0 : 0 <= h) (a : A <= q * h + h * n) (l : n <= sg) (k : q * h + h * sg <= g) : A <= |g| :=
+Schema movement_bound (A q h sg n g : Scalar) (h0 : 0 <= h) (a : A <= q * h + h * n) (l : n <= sg) (k : q * h + h * sg <= g) : A <= |g| :=
   (fle_trans K A (q * h + h * n) (|g|) a (fle_trans K (q * h + h * n) (q * h + h * sg) (|g|)
     (fle_eq K (h * n + q * h) (q * h + h * n) (h * sg + q * h) (q * h + h * sg) (calc h * n + q * h = q * h + h * n by algebra)
       (calc h * sg + q * h = q * h + h * sg by algebra)
@@ -36,7 +36,7 @@ Schema step_bound (A q h sg n g : Scalar) (h0 : 0 <= h) (a : A <= q * h + h * n)
 # w(t) = lam(t) + e t
 Schema moves_later (x y v : Vec E) (l0 l1 sg q e s t : Scalar) (qq : q + q = e) (o : s <= t) (a : |x -_E y -_E (t - s) \Scaling_E v|_E <= q * |t - s|)
     (b : |l1 - l0 - (t - s) * sg| <= q * |t - s|) (l : |v|_E <= sg) : |x -_E y|_E <= |l1 + e * t - (l0 + e * s)| :=
-  (step_bound K E (|x -_E y|_E) q (t - s) sg (|v|_E) (l1 + e * t - (l0 + e * s)) (fsub_nonneg K s t o)
+  (movement_bound K E (|x -_E y|_E) q (t - s) sg (|v|_E) (l1 + e * t - (l0 + e * s)) (fsub_nonneg K s t o)
     (transport Scalar (z. |x -_E y|_E <= q * z + z * |v|_E) (|t - s|) (t - s) (fabs_of_nonneg K (t - s) (fsub_nonneg K s t o))
       (moved_at_most K E x y v (t - s) (q * |t - s|) a)) l
     (growth_after K E l0 l1 sg q e (t - s) (l1 + e * t - (l0 + e * s)) qq (fsub_nonneg K s t o)
@@ -44,7 +44,7 @@ Schema moves_later (x y v : Vec E) (l0 l1 sg q e s t : Scalar) (qq : q + q = e) 
 Schema moves_earlier (x y v : Vec E) (l0 l1 sg q e s t : Scalar) (qq : q + q = e) (o : t <= s) (a : |x -_E y -_E (t - s) \Scaling_E v|_E <= q * |t - s|)
     (b : |l1 - l0 - (t - s) * sg| <= q * |t - s|) (l : |v|_E <= sg) : |x -_E y|_E <= |l1 + e * t - (l0 + e * s)| :=
   (fle_eq K (|x -_E y|_E) (|x -_E y|_E) (|l0 + e * s - (l1 + e * t)|) (|l1 + e * t - (l0 + e * s)|) (refl (|x -_E y|_E)) (abs_swap K (l0 + e * s) (l1 + e * t))
-    (step_bound K E (|x -_E y|_E) q (s - t) sg (|v|_E) (l0 + e * s - (l1 + e * t)) (fsub_nonneg K t s o)
+    (movement_bound K E (|x -_E y|_E) q (s - t) sg (|v|_E) (l0 + e * s - (l1 + e * t)) (fsub_nonneg K t s o)
       (transport Scalar (z. |x -_E y|_E <= q * z + z * |v|_E) (|t - s|) (s - t)
         (eq_trans Scalar (|t - s|) (|s - t|) (s - t) (abs_swap K t s) (fabs_of_nonneg K (s - t) (fsub_nonneg K t s o)))
         (moved_at_most K E x y v (t - s) (q * |t - s|) a)) l
