@@ -13,6 +13,15 @@ End ;
 
 abbrevTerm isFine (m : String) : Bool := (eqString m "") ;
 abbrevTerm reasonIf (c : Bool) (m : String) : String := (ite String c m "") ;
+abbrevTerm reasonUnless (c : Bool) (m : String) : String := (ite String c "" m) ;
+abbrevTerm otherParts : String := "a term with another number of parts" ;
+
+# the reason that k gives for the type that is found
+Const ofType (s : (Answer Tm)) (k (c : Tm) : String) |- (ofType s (c. (k c))) : String ;
+  Computation
+    (c : Tm) (k (c : Tm) : String) |- (ofType (done Tm c) (c. (k c))) =COMP= (k c) : String ;
+    (m : String) (k (c : Tm) : String) |- (ofType (wrong Tm m) (c. (k c))) =COMP= "a part has no type" : String ;
+End ;
 
 Const isDone (A : type) (s : (Answer A)) |- (isDone A s) : Bool ;
   Computation
@@ -27,20 +36,28 @@ Const isLarge (r : Sort) |- (isLarge r) : Bool ;
     (n : Nat) |- (isLarge (small n)) =COMP= false : Bool ;
 End ;
 
+# c, computed, is the type of the large types of a level. [WHY] With depth and not with the number left of who asks, so that the answer
+# depends on c alone: a rule of mktd2_rules.obt names it.
+abbrevTerm isLargeSort (c : Tm) : Bool := (onSort Bool (whnf depth c) (r. (isLarge r)) false) ;
+
 # the sort that is found is Prop
 Const isProp (s : (Answer Sort)) |- (isProp s) : Bool ;
   Computation
-    (r : Sort) |- (isProp (done Sort r)) =COMP= (eqString (sortWord r) "Prop") : Bool ;
+    (r : Sort) |- (isProp (done Sort r)) =COMP= (eqSort r prop) : Bool ;
     (m : String) |- (isProp (wrong Sort m)) =COMP= false : Bool ;
 End ;
 
 # ==== normal forms ====
 
+# [WHY] Here and below the number left goes down where a function asks again about a computed term, so that every computation ends:
+# mktd3_checker.obt.dev.md, "Every computation ends".
+
 # (normal left t): t computed everywhere. Definitions are not unfolded. (normalParts left t): the same for a t that whnf gives.
 Const normal (left : Nat) (t : Tm) |- (normal left t) : Tm ;
   and normalParts (left : Nat) (t : Tm) |- (normalParts left t) : Tm ;
   Computation
-    (left : Nat) (t : Tm) |- (normal left t) =COMP= (normalParts left (whnf left t)) : Tm ;
+    (t : Tm) |- (normal 0 t) =COMP= t : Tm ;
+    (left : Nat) (t : Tm) |- (normal (succ left) t) =COMP= (normalParts left (whnf left t)) : Tm ;
     (left : Nat) (n0 : Nat) |- (normalParts left (bound n0)) =COMP= (bound n0) : Tm ;
     (left : Nat) (c0 : String) |- (normalParts left (const c0)) =COMP= (const c0) : Tm ;
     (left : Nat) (r0 : Sort) |- (normalParts left (sort r0)) =COMP= (sort r0) : Tm ;
@@ -71,7 +88,8 @@ Const setElements (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- 
   and setForm (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (setForm left g hs a) : Bool ;
   and setFormer (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Former) (ts : (List Tm)) |- (setFormer left g hs k ts) : Bool ;
   Computation
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (setElements left g hs a) =COMP= (ite Bool (isSmall left g hs a) true (setForm left g hs (exposed left limit g a))) : Bool ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (setElements 0 g hs a) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (setElements (succ left) g hs a) =COMP= (ite Bool (isSmall left g hs a) true (setForm left g hs (exposed left limit g a))) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (setForm left g hs (bound n0)) =COMP= false : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (setForm left g hs (const c0)) =COMP= false : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (setForm left g hs (lit n0)) =COMP= false : Bool ;
@@ -88,15 +106,15 @@ Const setElements (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- 
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs setF ts) =COMP= true : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs classF ts) =COMP= false : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs idF ts) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (setFormer left g hs sumF (cons Tm a (cons Tm b (nil Tm)))) =COMP= (andb (setElements left g hs a) (setElements left g hs b)) : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (setFormer left g hs treeF (cons Tm a (nil Tm))) =COMP= (setElements left g hs a) : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (setFormer left g hs listF (cons Tm a (nil Tm))) =COMP= (setElements left g hs a) : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (setFormer left g hs wF (cons Tm a (cons Tm b (nil Tm)))) =COMP= (andb (setElements left g hs a) (smallArities left g hs b)) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs sumF ts) =COMP= (given2 Bool ts (a. b. (andb (setElements left g hs a) (setElements left g hs b))) false) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs treeF ts) =COMP= (given1 Bool ts (a. (setElements left g hs a)) false) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs listF ts) =COMP= (given1 Bool ts (a. (setElements left g hs a)) false) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs wF ts) =COMP= (given2 Bool ts (a. b. (andb (setElements left g hs a) (smallArities left g hs b))) false) : Bool ;
 End ;
 
 # ==== the strict rules ====
 
-abbrevTerm overSets (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (m : String) : String := (ite String (setElements left g hs a) "" m) ;
+abbrevTerm overSets (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (m : String) : String := (reasonUnless (setElements left g hs a) m) ;
 
 # R1 for the function type over a with the values b: only propositions may be over a type with other elements than sets
 abbrevTerm piReason (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) : String
@@ -104,11 +122,11 @@ abbrevTerm piReason (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (
 
 # R1 and R5 for the function over a with the values b
 abbrevTerm lamReason (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) : String
-  := (recalled Tm (infer left g (cons Tm a hs) b) (c. (ite String (isProp (sortOf left g (cons Tm a hs) c)) ""
-       (ite String (onSort Bool (whnf left c) (r. (isLarge r)) false) "R5: a function into the large types"
+  := (ofType (infer left g (cons Tm a hs) b) (c. (ite String (isProp (sortOf left g (cons Tm a hs) c)) ""
+       (ite String (isLargeSort c) "R5: a function into the large types"
          (overSets left g hs a "R1: a function over a type whose elements are not all sets"))))) ;
 
-abbrevTerm arityReason (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (b : Tm) : String := (ite String (smallArities left g hs b) "" "R4: an arity is not a set") ;
+abbrevTerm arityReason (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (b : Tm) : String := (reasonUnless (smallArities left g hs b) "R4: an arity is not a set") ;
 
 # (broken left g hs t): the strict rule that t breaks, for a t with a type in the context hs. (allBroken left g hs ts): the same for several terms.
 # (familyReason left g hs f): for the family f of a recursor or of w, where a symbol may stand. (symbolArgument left g hs x): for an argument x that
@@ -140,19 +158,20 @@ Const broken (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (brok
   and isSymbolType (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (isSymbolType left g hs t) : Bool ;
   and isTypeFamily (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (isTypeFamily left g hs t) : Bool ;
   Computation
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (broken left g hs (bound n0)) =COMP= (asValue left g hs (infer left g hs (bound n0))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (broken left g hs (const c0)) =COMP= (asValue left g hs (infer left g hs (const c0))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r : Sort) |- (broken left g hs (sort r)) =COMP= (reasonIf (isLarge r) "R5: the type of all large types occurs in a term") : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (broken left g hs (lit n)) =COMP= "" : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (broken left g hs (bind piB a b)) =COMP= (either (piReason left g hs a b) (either (broken left g hs a) (broken left g (cons Tm a hs) b))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (broken left g hs (bind lamB a b)) =COMP= (either (lamReason left g hs a b) (either (broken left g hs a) (broken left g (cons Tm a hs) b))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (broken left g hs (bind sigmaB a b)) =COMP= (either (broken left g hs a) (broken left g (cons Tm a hs) b)) : String ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (broken 0 g hs t) =COMP= "the term is too deep" : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (broken (succ left) g hs (bound n0)) =COMP= (asValue left g hs (infer left g hs (bound n0))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (broken (succ left) g hs (const c0)) =COMP= (asValue left g hs (infer left g hs (const c0))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r : Sort) |- (broken (succ left) g hs (sort r)) =COMP= (reasonIf (isLarge r) "R5: the type of all large types occurs in a term") : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (broken (succ left) g hs (lit n)) =COMP= "" : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (broken (succ left) g hs (bind piB a b)) =COMP= (either (piReason left g hs a b) (either (broken left g hs a) (broken left g (cons Tm a hs) b))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (broken (succ left) g hs (bind lamB a b)) =COMP= (either (lamReason left g hs a b) (either (broken left g hs a) (broken left g (cons Tm a hs) b))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (broken (succ left) g hs (bind sigmaB a b)) =COMP= (either (broken left g hs a) (broken left g (cons Tm a hs) b)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (t : Tm) (u : Tm)
-      |- (broken left g hs (letIn a t u)) =COMP= (either (broken left g hs a) (either (broken left g hs t) (broken left g (cons Tm a hs) u))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) |- (broken left g hs (app f x)) =COMP= (either (spine left g hs (app f x) (nil Tm)) (asValue left g hs (infer left g hs (app f x)))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Former) (ts : (List Tm)) |- (broken left g hs (former k ts)) =COMP= (brokenFormer left g hs k ts) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c : Intro) (ts : (List Tm)) |- (broken left g hs (intro c ts)) =COMP= (brokenIntro left g hs c ts) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Recursor) (ts : (List Tm)) (u : Tm) |- (broken left g hs (elim k ts u)) =COMP= (either (brokenElim left g hs k ts) (broken left g hs u)) : String ;
+      |- (broken (succ left) g hs (letIn a t u)) =COMP= (either (broken left g hs a) (either (broken left g hs t) (broken left g (cons Tm a hs) u))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) |- (broken (succ left) g hs (app f x)) =COMP= (either (spine left g hs (app f x) (nil Tm)) (asValue left g hs (infer left g hs (app f x)))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Former) (ts : (List Tm)) |- (broken (succ left) g hs (former k ts)) =COMP= (brokenFormer left g hs k ts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c : Intro) (ts : (List Tm)) |- (broken (succ left) g hs (intro c ts)) =COMP= (brokenIntro left g hs c ts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Recursor) (ts : (List Tm)) (u : Tm) |- (broken (succ left) g hs (elim k ts u)) =COMP= (either (brokenElim left g hs k ts) (broken left g hs u)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (allBroken left g hs (nil Tm)) =COMP= "" : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) |- (allBroken left g hs (cons Tm t ts)) =COMP= (either (broken left g hs t) (allBroken left g hs ts)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenFormer left g hs natF ts) =COMP= (allBroken left g hs ts) : String ;
@@ -162,8 +181,7 @@ Const broken (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (brok
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenFormer left g hs sumF ts) =COMP= (allBroken left g hs ts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenFormer left g hs treeF ts) =COMP= (allBroken left g hs ts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenFormer left g hs listF ts) =COMP= (allBroken left g hs ts) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (brokenFormer left g hs wF (cons Tm a (cons Tm b (nil Tm)))) =COMP= (either (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenFormer left g hs wF ts) =COMP= (given2 String ts (a. b. (either (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b)))) otherParts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs pairI ts) =COMP= (either (allData left g hs ts) (allBroken left g hs ts)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs reflI ts) =COMP= (either (allData left g hs ts) (allBroken left g hs ts)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs succI ts) =COMP= (allBroken left g hs ts) : String ;
@@ -173,21 +191,21 @@ Const broken (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (brok
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs branchI ts) =COMP= (allBroken left g hs ts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs nilI ts) =COMP= (allBroken left g hs ts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs consI ts) =COMP= (allBroken left g hs ts) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (ts : (List Tm))
-      |- (brokenIntro left g hs supI (cons Tm a (cons Tm b ts)))
-         =COMP= (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (allBroken left g hs ts)))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenIntro left g hs supI ts) =COMP= (given4 String ts (a. b. x. s. (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))))) otherParts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenElim left g hs fstR ts) =COMP= (allBroken left g hs ts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (brokenElim left g hs sndR ts) =COMP= (allBroken left g hs ts) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (p : Tm) (ts : (List Tm)) |- (brokenElim left g hs natRecR (cons Tm p ts)) =COMP= (either (familyReason left g hs p) (allBroken left g hs ts)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (ts : (List Tm)) |- (brokenElim left g hs treeRecR (cons Tm a (cons Tm p ts))) =COMP= (either (broken left g hs a) (either (familyReason left g hs p) (allBroken left g hs ts))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (ts : (List Tm)) |- (brokenElim left g hs listRecR (cons Tm a (cons Tm p ts))) =COMP= (either (broken left g hs a) (either (familyReason left g hs p) (allBroken left g hs ts))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (ts : (List Tm)) |- (brokenElim left g hs transportR (cons Tm a (cons Tm p ts))) =COMP= (either (broken left g hs a) (either (familyReason left g hs p) (allBroken left g hs ts))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (ts : (List Tm))
-      |- (brokenElim left g hs sumRecR (cons Tm a (cons Tm b (cons Tm p ts))))
-         =COMP= (either (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (allBroken left g hs ts)))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (ts : (List Tm))
-      |- (brokenElim left g hs wRecR (cons Tm a (cons Tm b (cons Tm p ts))))
-         =COMP= (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (allBroken left g hs ts))))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (brokenElim left g hs natRecR ts) =COMP= (given3 String ts (p. b. s. (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)))) otherParts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (brokenElim left g hs treeRecR ts) =COMP= (given4 String ts (a. p. f. h. (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs h))))) otherParts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (brokenElim left g hs listRecR ts) =COMP= (given4 String ts (a. p. b. s. (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))))) otherParts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (brokenElim left g hs transportR ts) =COMP= (given5 String ts (a. p. x. y. q. (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))))) otherParts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (brokenElim left g hs sumRecR ts) =COMP= (given5 String ts (a. b. p. f. h. (either (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs h)))))) otherParts) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm))
+      |- (brokenElim left g hs wRecR ts) =COMP= (given4 String ts (a. b. p. f. (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))))) otherParts) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (familyReason left g hs (bind lamB a b)) =COMP= (either (broken left g hs a) (broken left g (cons Tm a hs) b)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (familyReason left g hs (bound n0)) =COMP= (symbolArgument left g hs (bound n0)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (familyReason left g hs (const c0)) =COMP= (symbolArgument left g hs (const c0)) : String ;
@@ -200,18 +218,19 @@ Const broken (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (brok
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (familyReason left g hs (former k0 ts0)) =COMP= (symbolArgument left g hs (former k0 ts0)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (familyReason left g hs (intro c0 ts0)) =COMP= (symbolArgument left g hs (intro c0 ts0)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (familyReason left g hs (elim k0 ts0 u0)) =COMP= (symbolArgument left g hs (elim k0 ts0 u0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (symbolArgument left g hs (bound n0)) =COMP= "" : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (symbolArgument left g hs (const c0)) =COMP= "" : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (symbolArgument left g hs (bind lamB a b)) =COMP= (either (broken left g hs a) (symbolArgument left g (cons Tm a hs) b)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) |- (symbolArgument left g hs (app f x)) =COMP= (spine left g hs (app f x) (nil Tm)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r0 : Sort) |- (symbolArgument left g hs (sort r0)) =COMP= (broken left g hs (sort r0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (symbolArgument left g hs (lit n0)) =COMP= (broken left g hs (lit n0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (symbolArgument left g hs (bind piB x0 y0)) =COMP= (broken left g hs (bind piB x0 y0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (symbolArgument left g hs (bind sigmaB x0 y0)) =COMP= (broken left g hs (bind sigmaB x0 y0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) (z0 : Tm) |- (symbolArgument left g hs (letIn x0 y0 z0)) =COMP= (broken left g hs (letIn x0 y0 z0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (symbolArgument left g hs (former k0 ts0)) =COMP= (broken left g hs (former k0 ts0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (symbolArgument left g hs (intro c0 ts0)) =COMP= (broken left g hs (intro c0 ts0)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (symbolArgument left g hs (elim k0 ts0 u0)) =COMP= (broken left g hs (elim k0 ts0 u0)) : String ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (symbolArgument 0 g hs t) =COMP= "the term is too deep" : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (symbolArgument (succ left) g hs (bound n0)) =COMP= "" : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (symbolArgument (succ left) g hs (const c0)) =COMP= "" : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (symbolArgument (succ left) g hs (bind lamB a b)) =COMP= (either (broken left g hs a) (symbolArgument left g (cons Tm a hs) b)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) |- (symbolArgument (succ left) g hs (app f x)) =COMP= (spine left g hs (app f x) (nil Tm)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r0 : Sort) |- (symbolArgument (succ left) g hs (sort r0)) =COMP= (broken left g hs (sort r0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (symbolArgument (succ left) g hs (lit n0)) =COMP= (broken left g hs (lit n0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (symbolArgument (succ left) g hs (bind piB x0 y0)) =COMP= (broken left g hs (bind piB x0 y0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (symbolArgument (succ left) g hs (bind sigmaB x0 y0)) =COMP= (broken left g hs (bind sigmaB x0 y0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) (z0 : Tm) |- (symbolArgument (succ left) g hs (letIn x0 y0 z0)) =COMP= (broken left g hs (letIn x0 y0 z0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (symbolArgument (succ left) g hs (former k0 ts0)) =COMP= (broken left g hs (former k0 ts0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (symbolArgument (succ left) g hs (intro c0 ts0)) =COMP= (broken left g hs (intro c0 ts0)) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (symbolArgument (succ left) g hs (elim k0 ts0 u0)) =COMP= (broken left g hs (elim k0 ts0 u0)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) (ts : (List Tm)) |- (spine left g hs (app f x) ts) =COMP= (spine left g hs f (cons Tm x ts)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (n0 : Nat) |- (spine left g hs (bound n0) ts) =COMP= (either (headReason left g hs (bound n0) ts) (arguments left g hs (infer left g hs (bound n0)) ts)) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (c0 : String) |- (spine left g hs (const c0) ts) =COMP= (either (headReason left g hs (const c0) ts) (arguments left g hs (infer left g hs (const c0)) ts)) : String ;
@@ -247,46 +266,45 @@ Const broken (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (brok
          =COMP= (onBind String piB (exposed left limit g c)
                   (a. b. (either (ite String (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x)) (argumentsOf left g hs (put x b) ts)))
                   (allBroken left g hs (cons Tm x ts))) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (m : String) |- (asValue left g hs (wrong Tm m)) =COMP= m : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c : Tm) |- (asValue left g hs (done Tm c)) =COMP= (ofValueType left g hs (normal left c)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c : Tm) |- (ofValueType left g hs c) =COMP= (onSort String c (r. "") (ite String (isStrict left g hs c) "" "R7: a symbol is used as a value")) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (s : (Answer Tm)) |- (asValue left g hs s) =COMP= (ofType s (c. (ofValueType left g hs (normal left c)))) : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c : Tm) |- (ofValueType left g hs c) =COMP= (onSort String c (r. "") (reasonUnless (isStrict left g hs c) "R7: a symbol is used as a value")) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) |- (allData left g hs (nil Tm)) =COMP= "" : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) |- (allData left g hs (cons Tm t ts)) =COMP= (either (asData left g hs t (infer left g hs t)) (allData left g hs ts)) : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (u : Tm) (m : String) |- (asData left g hs u (wrong Tm m)) =COMP= m : String ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (u : Tm) (c : Tm)
-      |- (asData left g hs u (done Tm c))
-         =COMP= (onSort String (whnf left c) (r. (reasonIf (andb (isLarge r) (notb (isSmall left g hs u))) "R5: a large type is used as a value")) "") : String ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (u : Tm) (s : (Answer Tm))
+      |- (asData left g hs u s) =COMP= (ofType s (c. (reasonIf (andb (isLargeSort c) (notb (isSmall left g hs u))) "R5: a large type is used as a value"))) : String ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (isStrict left g hs a) =COMP= (isFine (broken left g hs a)) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (isParameter left g hs a) =COMP= (isParameterType left g hs (shown left g a)) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (isParameterType left g hs t) =COMP= (orb (isSymbolType left g hs t) (isTypeFamily left g hs t)) : Bool ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (isSymbolType 0 g hs t) =COMP= false : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (isSymbolType left g hs (bind piB a b))
+      |- (isSymbolType (succ left) g hs (bind piB a b))
          =COMP= (andb (orb (isStrict left g hs a) (isSymbolType left g hs (shown left g a)))
                   (orb (isSymbolType left g (cons Tm a hs) (shown left g b)) (isStrict left g (cons Tm a hs) b))) : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isSymbolType left g hs (bound n0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (isSymbolType left g hs (const c0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r0 : Sort) |- (isSymbolType left g hs (sort r0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isSymbolType left g hs (lit n0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isSymbolType left g hs (bind sigmaB x0 y0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isSymbolType left g hs (bind lamB x0 y0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) (z0 : Tm) |- (isSymbolType left g hs (letIn x0 y0 z0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isSymbolType left g hs (app x0 y0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (isSymbolType left g hs (former k0 ts0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (isSymbolType left g hs (intro c0 ts0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (isSymbolType left g hs (elim k0 ts0 u0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r : Sort) |- (isTypeFamily left g hs (sort r)) =COMP= (notb (isProp (done Sort r))) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isSymbolType (succ left) g hs (bound n0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (isSymbolType (succ left) g hs (const c0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r0 : Sort) |- (isSymbolType (succ left) g hs (sort r0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isSymbolType (succ left) g hs (lit n0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isSymbolType (succ left) g hs (bind sigmaB x0 y0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isSymbolType (succ left) g hs (bind lamB x0 y0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) (z0 : Tm) |- (isSymbolType (succ left) g hs (letIn x0 y0 z0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isSymbolType (succ left) g hs (app x0 y0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (isSymbolType (succ left) g hs (former k0 ts0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (isSymbolType (succ left) g hs (intro c0 ts0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (isSymbolType (succ left) g hs (elim k0 ts0 u0)) =COMP= false : Bool ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (isTypeFamily 0 g hs t) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (r : Sort) |- (isTypeFamily (succ left) g hs (sort r)) =COMP= (notb (isProp (done Sort r))) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm)
-      |- (isTypeFamily left g hs (bind piB a b)) =COMP= (andb (isStrict left g hs a) (isTypeFamily left g (cons Tm a hs) (shown left g b))) : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isTypeFamily left g hs (bound n0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (isTypeFamily left g hs (const c0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isTypeFamily left g hs (lit n0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isTypeFamily left g hs (bind sigmaB x0 y0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isTypeFamily left g hs (bind lamB x0 y0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) (z0 : Tm) |- (isTypeFamily left g hs (letIn x0 y0 z0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isTypeFamily left g hs (app x0 y0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (isTypeFamily left g hs (former k0 ts0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (isTypeFamily left g hs (intro c0 ts0)) =COMP= false : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (isTypeFamily left g hs (elim k0 ts0 u0)) =COMP= false : Bool ;
+      |- (isTypeFamily (succ left) g hs (bind piB a b)) =COMP= (andb (isStrict left g hs a) (isTypeFamily left g (cons Tm a hs) (shown left g b))) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isTypeFamily (succ left) g hs (bound n0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : String) |- (isTypeFamily (succ left) g hs (const c0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (n0 : Nat) |- (isTypeFamily (succ left) g hs (lit n0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isTypeFamily (succ left) g hs (bind sigmaB x0 y0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isTypeFamily (succ left) g hs (bind lamB x0 y0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) (z0 : Tm) |- (isTypeFamily (succ left) g hs (letIn x0 y0 z0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (x0 : Tm) (y0 : Tm) |- (isTypeFamily (succ left) g hs (app x0 y0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Former) (ts0 : (List Tm)) |- (isTypeFamily (succ left) g hs (former k0 ts0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (c0 : Intro) (ts0 : (List Tm)) |- (isTypeFamily (succ left) g hs (intro c0 ts0)) =COMP= false : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k0 : Recursor) (ts0 : (List Tm)) (u0 : Tm) |- (isTypeFamily (succ left) g hs (elim k0 ts0 u0)) =COMP= false : Bool ;
 End ;
 
 # ==== schemes ====
