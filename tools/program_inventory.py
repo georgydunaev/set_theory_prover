@@ -259,6 +259,7 @@ ROLES = {
     "nbgt/site/export_NBGT.ML": ("generator", "NBGT site export entry point (tools/export_site.sh)"),
     "mktds/site/export_MKTDS.ML": ("generator", "MKTDS site export entry point (tools/export_site.sh)"),
     "mktds/site/library_rows.ML": ("generator", "the rows of the library Selector proofs over MKTDS, for tools/library_outlines.py"),
+    "mktds/site/mktds_signs.ML": ("generator", "where the signs, letters and words of a statement of MKTDS lead"),
     "mktds/site/MKTDS_html_generator.ML": ("generator", "the MKTDS pages and data files"),
     "mktd1/site/export_MKTD1A.ML": ("generator", "MKTD1A site export entry point (tools/export_site.sh)"),
     "mktd2/site/export_MKTD2.ML": ("generator", "MKTD2 site export entry point (tools/export_site.sh)"),

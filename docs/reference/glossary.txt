@@ -202,6 +202,15 @@ A statement without metavariables whose proof is complete. If the proof uses a [
 @ mktds/side-condition | Side condition
 A condition on the syntax of what is put for the metavariables. There are three: two variables are different, a variable is not free in an expression, and a term is free for a variable in an expression, that is, none of its variables gets bound when it is put there.
 
+@ mktds/metavariable | Metavariable
+A letter of a [[theorem-scheme]], an axiom scheme or a rule, for which something is put in an instance. P, Q and R stand for formulas; x and y for variables; the other capital letters for class terms, such as S and T; H, in a rule, for a list of assumptions. A metavariable is not a variable of the theory: a formula put for P may contain x, unless a [[side-condition]] forbids it.
+
+@ mktds/substitution | Substitution P[T/x]
+The formula that P becomes when the class term T is put for each free occurrence of the variable x. The [[side-condition]] "T is free for x in P" says that no variable of T gets bound by it.
+
+@ mktds/code-of-a-name | "Bot" and '01'b, lists of bits
+A list of bits is a set: bit0(A) and bit1(A) put a bit in front of the list A, and ∅ is the empty list. '01'b is the list of the bits 0, 1. A name in quotation marks, such as "Bot", is the list of the bits of its characters, eight for each. So a name of a variable or of a sign is a set of the theory, and codes of formulas are built from such sets. Reasons: [[decisions:mktds/name-codes]].
+
 @ mktds/metalemma | Metalemma
 A [[theorem]] of MKTDS that says that a side condition holds. It speaks about codes, sets that stand for variables, terms and formulas. The pedestal writes the formula; the proof is an ordinary proof.
 
