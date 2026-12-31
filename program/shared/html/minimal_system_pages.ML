@@ -21,6 +21,8 @@ struct
   type record = {kind : string, folder : string, badge : string * string, num : string,
                  name : string, fields : (string * string) list, text : string}
   val formula_cell = MarkedSigns.formula
+  (* the labels of the fields that say what an entry is *)
+  val statement_labels = ["Meaning", "Parameters", "Statement", "Axiom", "Rule", "Schema", "Form", "Type", "Abbreviation", "Stands for"]
   (* [WHY] The repository of the prover is not public: a page names a file of it without a link. The theory file of a
      system is on the site, beside the index page; a record page, <system>/<folder>/<name>.html, is two folders down. *)
   fun theory_file_link up system source = htAA [htAttr "href" (up ^ outline_theory_file system)] (shown source)
@@ -213,16 +215,18 @@ struct
             | part_field (EmptyPart (n, said)) = (htSpanA [htAttr "class" "rule-name"] (html_escape n), html_escape (String.concatWith " " said))
             | part_field (RemarkPart said) = ("", html_escape said)
           fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html signs (address root) value))
+          (* [WHY] What the entry says stands before its number and class: a reader comes for it (Morty, 2026-12-30). *)
+          val (statement, others) = List.partition (fn (label, _) => List.exists (fn l => l = label) statement_labels) (#fields rc)
           val inner =
             htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n" (List.map field
-              ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
-                ("Identifier", shown (#name rc)),
-                ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc @
+              ([("Identifier", shown (#name rc))] @ statement @
+               [("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
+                ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ others @
                (if is_declaration rc then List.map part_field (parts (#name rc)) else []) @
                DiscouragedFields.fields labels root (record_link root) (#name rc) @
                (case proof_of rc of
                     SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => []) @
-               used_by root rc))))
+               used_by root rc @ [(EntryQuestion.label, EntryQuestion.cell system (#name rc))]))))
         in
           htDivA (htClass "table-container")
             (htTableA (htClass "section-external-table")

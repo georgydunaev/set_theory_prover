@@ -59,6 +59,9 @@ val plain_words_table : (string * string) list =
 (* from a page to the top of the generated pages *)
 fun page_root base_href = if String.isPrefix "../" base_href then "../" else "";
 
+(* the sentence alone, for theory_db.json, which the search of the website reads; "" without one *)
+fun plain_words ename = case List.find (fn (n, _) => n = ename) plain_words_table of NONE => "" | SOME (_, t) => t;
+
 fun plain_words_row base_href (ename : string) : string =
   case List.find (fn (n, _) => n = ename) plain_words_table of
       NONE => ""
@@ -131,6 +134,9 @@ fun verification_row base_href proof_status =
 
 (* The label "usage discouraged" of an entry (shared/libs/discouraged_usage.ML), and on the page of an entry to use instead the
    links back. *)
+fun question_row system name =
+  "            " ^ htTr (htThA [htAttr "class" "field-name"] EntryQuestion.label ^
+                         htTdA [htAttr "class" "field-value"] (EntryQuestion.cell system name)) ^ "\n";
 fun discouraged_row base_href (ename : string) : string =
   let
     val root = page_root base_href
@@ -307,8 +313,8 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
       if clean_comment = "" then ""
       else
         "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Pedestal Note") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (LinkedComment.link_names (page_root base_href) ename html_comment) ^ "\n            ") ^ "\n"
-    (* [WHY] Row order (2026-12-09): the statement (formula, judgements, side condition, formula
-       with sorts), then the proof (proof term, derivation, proof in the model, pedestal note), then what
+    (* [WHY] Row order (2026-12-09, 2026-12-30): title and sentence, the statement (formula, judgements, side condition), what kind
+       of entry it is (number, class, systems, label "usage discouraged"), the formula with sorts, then the proof (proof term, derivation, proof in the model, pedestal note), then what
        the proof uses, then where it is and how it was checked. *)
     val proof_term_row = render_proof_term_row base_href ename
     val axioms_used_row = render_axioms_used_html_row base_href ename ^ Mktd1UsedBy.row rel_root ename
@@ -322,7 +328,7 @@ fun render_entry_row base_href ((num, title, status, formula, side_cond, comment
     val source_row =
       "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Source Line") ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] (htCode ("program/mktd1/library/entries.ML:" ^ src_line_str)) ^ "\n            ") ^ "\n"
   in
-    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ in_systems_row ^ plain_words_row base_href ename ^ discouraged_row base_href ename ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ verification_row base_href proof_status ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
+    "      " ^ htTrA [htAttr "id" ename, htAttr "class" "external-row"] ("\n        " ^ htTdA [htAttr "class" "external-entity"] ("\n          " ^ htTableA [htAttr "class" "internal-entity-table"] ("\n            " ^ htTbody ("\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Title" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-title-cell"] (clean_title ^ " " ^ htAA [htAttr "href" name_href, htAttr "class" "sym-link", htAttr "style" "font-size:0.78rem; margin-left:0.5rem;"] (htCode ("#" ^ ename))) ^ "\n            ") ^ "\n" ^ plain_words_row base_href ename ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (Unicode)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-unicode"] (badge0 ^ html_formula) ^ "\n              ") ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] ("Formula (ASCII)") ^ "\n              " ^ htTdA [htAttr "class" "field-value formula-cell"] ("\n                " ^ htDivA [htAttr "class" "formula-ansii"] (badge0 ^ ansii_formula) ^ "\n              ") ^ "\n            ") ^ "\n" ^ judg_row ^ side_row ^ "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Num" ^ "\n              " ^ htTdA [htAttr "class" "field-value entry-num-cell"] (htSpanA [htAttr "id" ml_label] "" ^ htAA [htAttr "href" name_href, htAttr "class" "num-anchor", htAttr "title" ename] displayNum) ^ "\n            ") ^ "\n            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] "Classification" ^ "\n              " ^ htTdA [htAttr "class" "field-value"] (htSpanA [htAttr "class" ("badge " ^ b_class)] clean_status) ^ "\n            ") ^ "\n" ^ in_systems_row ^ discouraged_row base_href ename ^ schema_rows ^ proof_term_row ^ comment_row ^ axioms_used_row ^ source_row ^ verification_row base_href proof_status ^ question_row "MKTD1A" ename ^ "            ") ^ "\n          ") ^ "\n        ") ^ "\n      ") ^ "\n"
   end;
 
 fun render_sections grouped =

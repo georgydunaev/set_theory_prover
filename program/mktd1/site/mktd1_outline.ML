@@ -601,12 +601,13 @@ fun write_outline () : int =
         fun formula label form cls = field label (htDivA [htAttr "class" cls] form)
         val reading = if name = "lem_omega_pigeonhole" then
           field "In plain words" "For every natural number n, there is no injection from omega into n." else ""
-        val fields = field "Classification" "Library lemma" ^ reading ^ discouraged_row "../" name ^
+        val fields = reading ^
           formula "Formula (Unicode)" unicode "formula-unicode" ^
           formula "Formula (ASCII)" ascii "formula-ansii" ^
+          field "Classification" "Library lemma" ^ discouraged_row "../" name ^
           field "Proof Term" (htAA [htAttr "href" ("../" ^ entry_proof_page name)] "Outline of the proof tree") ^
           field "Derivation" (htAA [htAttr "href" ("../" ^ Derivations.address (Derivations.the name))] "Every pedestal inference step") ^
-          Mktd1UsedBy.row "../" name
+          Mktd1UsedBy.row "../" name ^ question_row "MKTD1A" name
         val row = htTrA [htAttr "class" "external-row"] (htTdA [htAttr "class" "external-entity"]
           (htTableA [htAttr "class" "internal-entity-table"] (htTbody fields)))
       in
