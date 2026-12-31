@@ -46,7 +46,7 @@ here may stand in a file beside the one given.
 | Example 2.6.29 | `sphere_exponential.obt`; also the slopes of the root and of 1 / t |
 | Examples 2.6.18, 2.5.3 | `flat_cone.obt`: the metric of the cone; its geodesics are not stated |
 | Theorem 4.1.8 (Sard), one variable | `texts/integration/refined_cover.obt`, `sard_on_line.obt`: functions of the class C^2 on an open set of numbers |
-| Theorem 4.1.8 (Sard), m < n | `sard_small_dimension.obt`, with `cubes.obt`, `high_tent.obt`, `product_tents.obt` in `texts/integration/`: C^1 maps from an open set of K^m to K^n have null images |
+| Theorem 4.1.8 (Sard), m < n | `sard_small_dimension.obt`, with `cubes.obt`, `high_tent.obt`, `product_tents.obt` in `texts/integration/`: C^1 maps from an open set of K^m to K^n have null images; `sard_between_manifolds.obt`: the same between manifolds |
 | Examples 1.1.11, 1.1.15, 1.2.3 (3) | `scalar_actions.obt`, `scalar_spaces.obt`, `projective_charts.obt`, `projective_frames.obt`, `projective_space.obt`, `complex_projective_space.obt`: one proof for a field F of scalars, with the real and the complex projective spaces as cases; the complex plane is given by its two parts, and the pairs over K satisfy its premises |
 | 3.1.6 | the formula is the definition of `curvatureAt` in `chart_curvature.obt` |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. On a manifold with several charts, with the compactness: `moving_ends.obt`, `frame_pieces.obt`, `frame_on_piece.obt`, `frames_on_manifold.obt`, `bonnet_myers_on_manifold.obt`; for a complete metric: `hopf_rinow_on_manifold.obt` |
