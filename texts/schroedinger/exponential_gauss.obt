@@ -4,6 +4,7 @@
 #
 #   line_tilted        HasTiltedBound for two Gaussians on the line
 #   side_weight_total  the integral of H is 1
+#   tilted_integral    the integral of U(z) W(z - x) W'(z - y) is at most c e^(b m) C W2(x - y), if U(z) <= c e^(b |z|) and |x|, |y| <= m
 #   heat_tilted        HasTiltedBound for g_p and g_r on K^n, with the constant (2 e^(b^2 (p + r)/4))^n
 use "exponential_bridge.obt";
 use "heat_bridge.obt";
@@ -42,6 +43,8 @@ let rest := (J9 * ((half * b9) * (half * b9))) ;
 let side := (J9 * (half * b9)) ;
 let sides y := ((bell K d k) (y + (-(side))) + (bell K d k) (y + side)) ;
 let D0 := (bell_total_positive em K complete d i I v cc un uc (a + b) D (rates_sum_positive em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0) jD) ;
+# half the sum of the Gaussians around -s and s, divided by their integral D: (e^(-k (y - s)^2) + e^(-k (y + s)^2))/(2 D), s = b/(2k)
+# Example: b = 0 gives the Gaussian density e^(-k y^2)/D.
 abbrevTerm sideWeight : NumFun K Scalar := (fn (y : Scalar) => inv (D + D) * sides y) ;
 Schema twice_mass_positive : 0 < D + D := (fadd_pos_right K D D (fst D0) D0) ;
 Schema tilt_loss_positive : 0 < d rest := (fst ((fst (snd i)) rest (rest_nonneg K d i k J9 J0 (fst (rates_sum_positive em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0)) e9 b9 b90))) ;
