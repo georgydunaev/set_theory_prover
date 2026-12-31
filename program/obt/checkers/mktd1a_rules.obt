@@ -1,0 +1,226 @@
+# program/obt/checkers/mktd1a_rules.obt
+# What follows by the rules of MKTD1A, as types: well-formed formulas and classes (Formed), theorems (Theorem). Nothing here is a program;
+# mktd1a_checker_correct.obt proves that the checker prints only what these rules give.
+# The language and the functions on it (put, abstract, outer, closedAt, occurs, layout) are those of mktd1a_checker.obt. What is proved and what is not:
+# mktd1a_checker.obt.dev.md, "What is proved".
+use "mktd1a_checker.obt";
+use "proof_words_laws.obt";
+
+# ==== the language ====
+
+abbrevTerm list1 (p : Tm) : (List Tm) := (cons Tm p (nil Tm)) ;
+abbrevTerm list2 (p : Tm) (q : Tm) : (List Tm) := (cons Tm p (list1 q)) ;
+abbrevTerm bot : Tm := (op0 botO) ;
+abbrevTerm top : Tm := (op0 topO) ;
+abbrevTerm neg (p : Tm) : Tm := (op1 notO p) ;
+abbrevTerm imp (p : Tm) (q : Tm) : Tm := (op2 impO p q) ;
+abbrevTerm iff (p : Tm) (q : Tm) : Tm := (op2 iffO p q) ;
+abbrevTerm conj (ps : (List Tm)) : Tm := (op andO ps) ;
+abbrevTerm disj (ps : (List Tm)) : Tm := (op orO ps) ;
+abbrevTerm isin (s : Tm) (t : Tm) : Tm := (op2 inO s t) ;
+abbrevTerm choice (p : Tm) (s : Tm) (t : Tm) : Tm := (op ifO (cons Tm p (list2 s t))) ;
+abbrevTerm all (p : Tm) : Tm := (bind allB p) ;
+abbrevTerm some (p : Tm) : Tm := (bind someB p) ;
+
+Type Sort
+  Formation
+    Sort : type ;
+  Introduction
+    formS : Sort ;
+    classS : Sort ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# what a binder makes of a formula
+Const binderSort (k : Binder) |- (binderSort k) : Sort ;
+  Computation
+    (binderSort allB) =COMP= formS : Sort ;
+    (binderSort someB) =COMP= formS : Sort ;
+    (binderSort classB) =COMP= classS : Sort ;
+    (binderSort epsB) =COMP= classS : Sort ;
+    (binderSort epsClassB) =COMP= classS : Sort ;
+    (binderSort atMostOneB) =COMP= formS : Sort ;
+    (binderSort exactlyOneB) =COMP= formS : Sort ;
+    (binderSort theB) =COMP= classS : Sort ;
+End ;
+
+# (Formed so e): e is a formula or a class, as the sort so says. (FormedAll so es): so is each member of es.
+# [WHY] No signature: a symbol without a definition is one about which nothing is known. What is defined or assumed may use only
+# known symbols (Reported, mktd1a_checker_correct.obt).
+Type Formed
+  Formation
+    (so : Sort) (e : Tm) |- (Formed so e) : type ;
+    (so : Sort) (es : (List Tm)) |- (FormedAll so es) : type ;
+  Introduction
+    (n : Nat)
+      |- (formed_bound n) : (Formed classS (bound n)) ;
+    (n : Nat)
+      |- (formed_param n) : (Formed classS (param n)) ;
+    formed_bot : (Formed formS bot) ;
+    formed_top : (Formed formS top) ;
+    (p : Tm) (d1 : (Formed formS p))
+      |- (formed_not p d1) : (Formed formS (neg p)) ;
+    (p : Tm) (q : Tm) (d1 : (Formed formS p)) (d2 : (Formed formS q))
+      |- (formed_implies p q d1 d2) : (Formed formS (imp p q)) ;
+    (p : Tm) (q : Tm) (d1 : (Formed formS p)) (d2 : (Formed formS q))
+      |- (formed_iff p q d1 d2) : (Formed formS (iff p q)) ;
+    (ps : (List Tm)) (d1 : (FormedAll formS ps))
+      |- (formed_and ps d1) : (Formed formS (conj ps)) ;
+    (ps : (List Tm)) (d1 : (FormedAll formS ps))
+      |- (formed_or ps d1) : (Formed formS (disj ps)) ;
+    (s : Tm) (t : Tm) (d1 : (Formed classS s)) (d2 : (Formed classS t))
+      |- (formed_in s t d1 d2) : (Formed formS (isin s t)) ;
+    (p : Tm) (s : Tm) (t : Tm) (d1 : (Formed formS p)) (d2 : (Formed classS s)) (d3 : (Formed classS t))
+      |- (formed_if p s t d1 d2 d3) : (Formed classS (choice p s t)) ;
+    (c : String) (ts : (List Tm)) (d1 : (FormedAll classS ts))
+      |- (formed_predicate c ts d1) : (Formed formS (symbol predK c ts)) ;
+    (c : String) (ts : (List Tm)) (d1 : (FormedAll classS ts))
+      |- (formed_letter c ts d1) : (Formed formS (symbol letterK c ts)) ;
+    (c : String) (ts : (List Tm)) (d1 : (FormedAll classS ts))
+      |- (formed_operator c ts d1) : (Formed classS (symbol operK c ts)) ;
+    (c : String) (ts : (List Tm)) (d1 : (FormedAll classS ts))
+      |- (formed_tree c ts d1) : (Formed classS (symbol codeK c ts)) ;
+    (c : String)
+      |- (formed_name c) : (Formed classS (symbol nameK c (nil Tm))) ;
+    (k : Binder) (p : Tm) (d1 : (Formed formS p))
+      |- (formed_bind k p d1) : (Formed (binderSort k) (bind k p)) ;
+    (l : Local) (t : Tm) (p : Tm) (d1 : (Formed classS t)) (d2 : (Formed formS p))
+      |- (formed_local l t p d1 d2) : (Formed formS (bindAt l t p)) ;
+    (so : Sort)
+      |- (formed_nil so) : (FormedAll so (nil Tm)) ;
+    (so : Sort) (t : Tm) (ts : (List Tm)) (d1 : (Formed so t)) (d2 : (FormedAll so ts))
+      |- (formed_cons so t ts d1 d2) : (FormedAll so (cons Tm t ts)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# ==== the rules ====
+
+# (Among p ps): p is a member of ps; (MemberAt n p ps): it is the member with the number n, counted from 0
+Type Among
+  Formation
+    (p : Tm) (ps : (List Tm)) |- (Among p ps) : type ;
+    (n : Nat) (p : Tm) (ps : (List Tm)) |- (MemberAt n p ps) : type ;
+  Introduction
+    (p : Tm) (ps : (List Tm)) |- (among_first p ps) : (Among p (cons Tm p ps)) ;
+    (p : Tm) (q : Tm) (ps : (List Tm)) (d : (Among p ps)) |- (among_later p q ps d) : (Among p (cons Tm q ps)) ;
+    (p : Tm) (ps : (List Tm)) |- (member_first p ps) : (MemberAt 0 p (cons Tm p ps)) ;
+    (n : Nat) (p : Tm) (q : Tm) (ps : (List Tm)) (d : (MemberAt n p ps)) |- (member_later n p q ps d) : (MemberAt (succ n) p (cons Tm q ps)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+abbrevType Included (hs : (List Tm)) (ks : (List Tm)) := (AllIn Tm (h. (Among h ks)) hs) ;
+abbrevType NewFor (n : Nat) (ps : (List Tm)) := (Holds (notb (occursIn n ps))) ;
+
+# An element of (Theorem g hs p) is a proof of the formula p from the hypotheses hs, over the signature g with the statements that are proved, assumed or
+# made by definition. (AllProved g hs ps): a proof of each member of ps. (Cases g hs r ps): a proof of r from hs and p, for each member p of ps.
+Type Theorem
+  Formation
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) |- (Theorem g hs p) : type ;
+    (g : (Store Tm)) (hs : (List Tm)) (ps : (List Tm)) |- (AllProved g hs ps) : type ;
+    (g : (Store Tm)) (hs : (List Tm)) (r : Tm) (ps : (List Tm)) |- (Cases g hs r ps) : type ;
+  Introduction
+    (g : (Store Tm)) (p : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 0 p)))
+      |- (by_assumption g p d1 d2) : (Theorem g (list1 p) p) ;
+    # more hypotheses, in any order, each as often as one likes
+    (g : (Store Tm)) (hs : (List Tm)) (ks : (List Tm)) (p : Tm) (d1 : (Theorem g hs p)) (d2 : (Included hs ks))
+      |- (by_weakening g hs ks p d1 d2) : (Theorem g ks p) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 0 p))) (d3 : (Theorem g (cons Tm p hs) q))
+      |- (by_impI g hs p q d1 d2 d3) : (Theorem g hs (imp p q)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g hs (imp p q))) (d2 : (Theorem g hs p))
+      |- (by_impE g hs p q d1 d2) : (Theorem g hs q) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 0 p))) (d3 : (Theorem g (cons Tm p hs) bot))
+      |- (by_notI g hs p d1 d2 d3) : (Theorem g hs (neg p)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (d1 : (Theorem g hs (neg p))) (d2 : (Theorem g hs p))
+      |- (by_notE g hs p d1 d2) : (Theorem g hs bot) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (d1 : (Theorem g hs bot)) (d2 : (Formed formS p)) (d3 : (Holds (closedAt 0 p)))
+      |- (by_botE g hs p d1 d2 d3) : (Theorem g hs p) ;
+    (g : (Store Tm))
+      |- (by_topI g) : (Theorem g (nil Tm) top) ;
+    (g : (Store Tm)) (p : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 0 p)))
+      |- (by_excludedMiddle g p d1 d2) : (Theorem g (nil Tm) (disj (list2 p (neg p)))) ;
+    (g : (Store Tm)) (hs : (List Tm)) (ps : (List Tm)) (d1 : (AllProved g hs ps))
+      |- (by_andI g hs ps d1) : (Theorem g hs (conj ps)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (n : Nat) (p : Tm) (ps : (List Tm)) (d1 : (Theorem g hs (conj ps))) (d2 : (MemberAt n p ps))
+      |- (by_andE g hs n p ps d1 d2) : (Theorem g hs p) ;
+    (g : (Store Tm)) (hs : (List Tm)) (n : Nat) (p : Tm) (ps : (List Tm)) (d1 : (Theorem g hs p)) (d2 : (Formed formS (disj ps))) (d3 : (Holds (closedAllAt 0 ps))) (d4 : (MemberAt n p ps))
+      |- (by_orI g hs n p ps d1 d2 d3 d4) : (Theorem g hs (disj ps)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (ps : (List Tm)) (r : Tm) (d1 : (Theorem g hs (disj (cons Tm p ps)))) (d2 : (Cases g hs r (cons Tm p ps)))
+      |- (by_orE g hs p ps r d1 d2) : (Theorem g hs r) ;
+    # the empty disjunction is false
+    (g : (Store Tm)) (hs : (List Tm)) (r : Tm) (d1 : (Theorem g hs (disj (nil Tm)))) (d2 : (Formed formS r)) (d3 : (Holds (closedAt 0 r)))
+      |- (by_orE_none g hs r d1 d2 d3) : (Theorem g hs r) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g hs (imp p q))) (d2 : (Theorem g hs (imp q p)))
+      |- (by_iffI g hs p q d1 d2) : (Theorem g hs (iff p q)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g hs (iff p q)))
+      |- (by_iffE1 g hs p q d1) : (Theorem g hs (imp p q)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g hs (iff p q)))
+      |- (by_iffE2 g hs p q d1) : (Theorem g hs (imp q p)) ;
+    # param n is in no hypothesis, so p holds for every class in its place
+    (g : (Store Tm)) (hs : (List Tm)) (n : Nat) (p : Tm) (d1 : (Theorem g hs p)) (d2 : (NewFor n hs))
+      |- (by_allI g hs n p d1 d2) : (Theorem g hs (all (abstract n 0 p))) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (t : Tm) (d1 : (Theorem g hs (all p))) (d2 : (Formed classS t)) (d3 : (Holds (closedAt 0 t)))
+      |- (by_allE g hs p t d1 d2 d3) : (Theorem g hs (put t 0 p)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (t : Tm) (d1 : (Theorem g hs (put t 0 p))) (d2 : (Formed formS p)) (d3 : (Holds (closedAt 1 p))) (d4 : (Formed classS t)) (d5 : (Holds (closedAt 0 t)))
+      |- (by_someI g hs p t d1 d2 d3 d4 d5) : (Theorem g hs (some p)) ;
+    # param n is not in p, not in q and in no other hypothesis from which q is proved
+    (g : (Store Tm)) (hs : (List Tm)) (ks : (List Tm)) (n : Nat) (p : Tm) (q : Tm) (d1 : (Theorem g hs (some p))) (d2 : (Theorem g (cons Tm (put (param n) 0 p) ks) q)) (d3 : (NewFor n (cons Tm p (cons Tm q ks))))
+      |- (by_someE g hs ks n p q d1 d2 d3) : (Theorem g (append Tm hs ks) q) ;
+    # only a set is an element
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (t : Tm) (d1 : (Theorem g hs (isSet t))) (d2 : (Theorem g hs (put t 0 p))) (d3 : (Formed formS p)) (d4 : (Holds (closedAt 1 p)))
+      |- (by_classI g hs p t d1 d2 d3 d4) : (Theorem g hs (isin t (bind classB p))) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (t : Tm) (d1 : (Theorem g hs (isin t (bind classB p))))
+      |- (by_classE g hs p t d1) : (Theorem g hs (put t 0 p)) ;
+    # the choice of a set with the property p, and of a class with it
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (d1 : (Theorem g hs (some (conj (list2 (isSet (bound 0)) p)))))
+      |- (by_epsI g hs p d1) : (Theorem g hs (isin (bind epsB p) (bind classB p))) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (d1 : (Theorem g hs (some p)))
+      |- (by_epsClassI g hs p d1) : (Theorem g hs (bindAt substL (bind epsClassB p) p)) ;
+    # what the other forms with a binder mean
+    (g : (Store Tm)) (p : Tm) (t : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 1 p))) (d3 : (Formed classS t)) (d4 : (Holds (closedAt 0 t)))
+      |- (by_letDef g p t d1 d2 d3 d4) : (Theorem g (nil Tm) (iff (bindAt letL t p) (some (conj (list2 (equal (bound 0) t) p))))) ;
+    (g : (Store Tm)) (p : Tm) (t : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 1 p))) (d3 : (Formed classS t)) (d4 : (Holds (closedAt 0 t)))
+      |- (by_substDef g p t d1 d2 d3 d4) : (Theorem g (nil Tm) (iff (bindAt substL t p) (put t 0 p))) ;
+    (g : (Store Tm)) (p : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 1 p)))
+      |- (by_atMostOneDef g p d1 d2) : (Theorem g (nil Tm) (iff (bind atMostOneB p) (all (all (imp (conj (list2 (outer 0 p) p)) (equal (bound 1) (bound 0))))))) ;
+    (g : (Store Tm)) (p : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 1 p)))
+      |- (by_exactlyOneDef g p d1 d2) : (Theorem g (nil Tm) (iff (bind exactlyOneB p) (conj (list2 (some p) (bind atMostOneB p))))) ;
+    (g : (Store Tm)) (p : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 1 p)))
+      |- (by_theDef g p d1 d2) : (Theorem g (nil Tm) (equal (bind theB p) (bind classB (conj (list2 (bind exactlyOneB p) (some (conj (list2 p (isin (bound 1) (bound 0)))))))))) ;
+    (g : (Store Tm)) (p : Tm) (s : Tm) (t : Tm) (d1 : (Formed formS p)) (d2 : (Holds (closedAt 0 p))) (d3 : (Formed classS s)) (d4 : (Holds (closedAt 0 s))) (d5 : (Formed classS t)) (d6 : (Holds (closedAt 0 t)))
+      |- (by_ifDef g p s t d1 d2 d3 d4 d5 d6) : (Theorem g (nil Tm) (equal (choice p s t) (bind classB (disj (list2 (conj (list2 p (isin (bound 0) s))) (conj (list2 (neg p) (isin (bound 0) t)))))))) ;
+    # a tree is equal to its code
+    (g : (Store Tm)) (c : String) (ts : (List Tm)) (t : Tm) (d1 : (Formed classS (symbol codeK c ts))) (d2 : (Holds (closedAllAt 0 ts))) (d3 : (Id (Answer Tm) (layout c (formerNamed c) ts) (done Tm t)))
+      |- (by_codeDef g c ts t d1 d2 d3) : (Theorem g (nil Tm) (equal (symbol codeK c ts) t)) ;
+    # the theorem, axiom or definition c
+    (g : (Store Tm)) (c : String) (p : Tm) (d1 : (Id (Answer Tm) (recallFrom Tm (statementKey c) g) (done Tm p)))
+      |- (by_entry g c p d1) : (Theorem g (nil Tm) p) ;
+    (g : (Store Tm)) (hs : (List Tm))
+      |- (all_proved_nil g hs) : (AllProved g hs (nil Tm)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (p : Tm) (ps : (List Tm)) (d1 : (Theorem g hs p)) (d2 : (AllProved g hs ps))
+      |- (all_proved_cons g hs p ps d1 d2) : (AllProved g hs (cons Tm p ps)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (r : Tm)
+      |- (cases_nil g hs r) : (Cases g hs r (nil Tm)) ;
+    (g : (Store Tm)) (hs : (List Tm)) (r : Tm) (p : Tm) (ps : (List Tm)) (d1 : (Theorem g (cons Tm p hs) r)) (d2 : (Cases g hs r ps))
+      |- (cases_cons g hs r p ps d1 d2) : (Cases g hs r (cons Tm p ps)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;

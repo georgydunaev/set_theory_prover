@@ -41,11 +41,14 @@ Type Op
     letL : Local ;
     substL : Local ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(k : Op) : type) (c1 : (P botO)) (c2 : (P topO)) (c3 : (P notO)) (c4 : (P impO)) (c5 : (P iffO)) (c6 : (P andO)) (c7 : (P orO)) (c8 : (P inO)) (c9 : (P ifO)) (k : Op) |- (op_rec P c1 c2 c3 c4 c5 c6 c7 c8 c9 k) : (P k) ;
+    (P(k : Kind) : type) (c1 : (P predK)) (c2 : (P operK)) (c3 : (P letterK)) (c4 : (P codeK)) (c5 : (P nameK)) (k : Kind) |- (kind_rec P c1 c2 c3 c4 c5 k) : (P k) ;
+    (P(k : Binder) : type) (c1 : (P allB)) (c2 : (P someB)) (c3 : (P classB)) (c4 : (P epsB)) (c5 : (P epsClassB)) (c6 : (P atMostOneB)) (c7 : (P exactlyOneB)) (c8 : (P theB)) (k : Binder) |- (binder_rec P c1 c2 c3 c4 c5 c6 c7 c8 k) : (P k) ;
+    (P(k : Local) : type) (c1 : (P letL)) (c2 : (P substL)) (k : Local) |- (local_rec P c1 c2 k) : (P k) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: an Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 # Formulas and classes. (bound n): the variable of the binder that is the n-th around it, counted from 0; (param n): a class about which
@@ -63,11 +66,33 @@ Type Tm
     (k : Binder) (b : Tm) |- (bind k b) : Tm ;
     (k : Local) (t : Tm) (b : Tm) |- (bindAt k t b) : Tm ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    # Induction on terms and lists of terms at once
+    (P(t : Tm) : type) (Q(ts : (List Tm)) : type)
+    (c1(n : Nat) : (P (bound n)))
+    (c2(n : Nat) : (P (param n)))
+    (c3(k : Op) (ts : (List Tm)) (i : (Q ts)) : (P (op k ts)))
+    (c4(k : Kind) (c : String) (ts : (List Tm)) (i : (Q ts)) : (P (symbol k c ts)))
+    (c5(k : Binder) (b : Tm) (i : (P b)) : (P (bind k b)))
+    (c6(k : Local) (t : Tm) (b : Tm) (i : (P t)) (j : (P b)) : (P (bindAt k t b)))
+    (c7 : (Q (nil Tm)))
+    (c8(t : Tm) (ts : (List Tm)) (i : (P t)) (j : (Q ts)) : (Q (cons Tm t ts)))
+    (t : Tm)
+      |- (tm_rec P Q c1 c2 c3 c4 c5 c6 c7 c8 t) : (P t) ;
+    (P(t : Tm) : type) (Q(ts : (List Tm)) : type)
+    (c1(n : Nat) : (P (bound n)))
+    (c2(n : Nat) : (P (param n)))
+    (c3(k : Op) (ts : (List Tm)) (i : (Q ts)) : (P (op k ts)))
+    (c4(k : Kind) (c : String) (ts : (List Tm)) (i : (Q ts)) : (P (symbol k c ts)))
+    (c5(k : Binder) (b : Tm) (i : (P b)) : (P (bind k b)))
+    (c6(k : Local) (t : Tm) (b : Tm) (i : (P t)) (j : (P b)) : (P (bindAt k t b)))
+    (c7 : (Q (nil Tm)))
+    (c8(t : Tm) (ts : (List Tm)) (i : (P t)) (j : (Q ts)) : (Q (cons Tm t ts)))
+    (ts : (List Tm))
+      |- (tms_rec P Q c1 c2 c3 c4 c5 c6 c7 c8 ts) : (Q ts) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: an Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 abbrevTerm op0 (k : Op) : Tm := (op k (nil Tm)) ;
@@ -117,6 +142,47 @@ Const localWord (k : Local) |- (localWord k) : String ;
     (localWord substL) =COMP= "subst" : String ;
 End ;
 
+# the constructors of Op, Kind, Binder and Local have different numbers. [WHY] For the tests of equality: numbers are compared faster than words.
+Const opNumber (k : Op) |- (opNumber k) : Nat ;
+  Computation
+    (opNumber botO) =COMP= 0 : Nat ;
+    (opNumber topO) =COMP= 1 : Nat ;
+    (opNumber notO) =COMP= 2 : Nat ;
+    (opNumber impO) =COMP= 3 : Nat ;
+    (opNumber iffO) =COMP= 4 : Nat ;
+    (opNumber andO) =COMP= 5 : Nat ;
+    (opNumber orO) =COMP= 6 : Nat ;
+    (opNumber inO) =COMP= 7 : Nat ;
+    (opNumber ifO) =COMP= 8 : Nat ;
+End ;
+
+Const kindNumber (k : Kind) |- (kindNumber k) : Nat ;
+  Computation
+    (kindNumber predK) =COMP= 0 : Nat ;
+    (kindNumber operK) =COMP= 1 : Nat ;
+    (kindNumber letterK) =COMP= 2 : Nat ;
+    (kindNumber codeK) =COMP= 3 : Nat ;
+    (kindNumber nameK) =COMP= 4 : Nat ;
+End ;
+
+Const binderNumber (k : Binder) |- (binderNumber k) : Nat ;
+  Computation
+    (binderNumber allB) =COMP= 0 : Nat ;
+    (binderNumber someB) =COMP= 1 : Nat ;
+    (binderNumber classB) =COMP= 2 : Nat ;
+    (binderNumber epsB) =COMP= 3 : Nat ;
+    (binderNumber epsClassB) =COMP= 4 : Nat ;
+    (binderNumber atMostOneB) =COMP= 5 : Nat ;
+    (binderNumber exactlyOneB) =COMP= 6 : Nat ;
+    (binderNumber theB) =COMP= 7 : Nat ;
+End ;
+
+Const localNumber (k : Local) |- (localNumber k) : Nat ;
+  Computation
+    (localNumber letL) =COMP= 0 : Nat ;
+    (localNumber substL) =COMP= 1 : Nat ;
+End ;
+
 abbrevTerm written (n : Nat) : String := (fromCodes (decimal n)) ;
 
 # the text of t, with the text r after it
@@ -129,9 +195,9 @@ Const show (t : Tm) (r : String) |- (show t r) : String ;
     (k : Op) (ts : (List Tm)) (r : String) |- (show (op k ts) r) =COMP= (showParts (opWord k) ts r) : String ;
     (k : Kind) (c : String) (ts : (List Tm)) (r : String)
       |- (show (symbol k c ts) r) =COMP= (cat "(" (cat (kindWord k) (cat " '" (cat c (showRest ts r))))) : String ;
-    (k : Binder) (b : Tm) (r : String) |- (show (bind k b) r) =COMP= (showParts (binderWord k) (cons Tm b (nil Tm)) r) : String ;
+    (k : Binder) (b : Tm) (r : String) |- (show (bind k b) r) =COMP= (cat "(" (cat (binderWord k) (cat " " (show b (cat ")" r))))) : String ;
     (k : Local) (t : Tm) (b : Tm) (r : String)
-      |- (show (bindAt k t b) r) =COMP= (showParts (localWord k) (cons Tm t (cons Tm b (nil Tm))) r) : String ;
+      |- (show (bindAt k t b) r) =COMP= (cat "(" (cat (localWord k) (cat " " (show t (cat " " (show b (cat ")" r))))))) : String ;
     (w : String) (ts : (List Tm)) (r : String) |- (showParts w ts r) =COMP= (cat "(" (cat w (showRest ts r))) : String ;
     (r : String) |- (showRest (nil Tm) r) =COMP= (cat ")" r) : String ;
     (t : Tm) (ts : (List Tm)) (r : String) |- (showRest (cons Tm t ts) r) =COMP= (cat " " (show t (showRest ts r))) : String ;
@@ -145,28 +211,39 @@ Const eqTm (s : Tm) (t : Tm) |- (eqTm s t) : Bool ;
     (m : Nat) (n : Nat) |- (eqTm (bound m) (bound n)) =COMP= (eqNat m n) : Bool ;
     (m : Nat) (n : Nat) |- (eqTm (bound m) (param n)) =COMP= false : Bool ;
     (m : Nat) (k : Op) (ts : (List Tm)) |- (eqTm (bound m) (op k ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Kind) (c : String) (ts : (List Tm)) |- (eqTm (bound m) (symbol k c ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Binder) (x : Tm) |- (eqTm (bound m) (bind k x)) =COMP= false : Bool ;
-    (m : Nat) (k : Local) (x : Tm) (y : Tm) |- (eqTm (bound m) (bindAt k x y)) =COMP= false : Bool ;
+    (m : Nat) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (bound m) (symbol k d ts)) =COMP= false : Bool ;
+    (m : Nat) (k : Binder) (b : Tm) |- (eqTm (bound m) (bind k b)) =COMP= false : Bool ;
+    (m : Nat) (k : Local) (t : Tm) (b : Tm) |- (eqTm (bound m) (bindAt k t b)) =COMP= false : Bool ;
+    (m : Nat) (n : Nat) |- (eqTm (param m) (bound n)) =COMP= false : Bool ;
     (m : Nat) (n : Nat) |- (eqTm (param m) (param n)) =COMP= (eqNat m n) : Bool ;
     (m : Nat) (k : Op) (ts : (List Tm)) |- (eqTm (param m) (op k ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Kind) (c : String) (ts : (List Tm)) |- (eqTm (param m) (symbol k c ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Binder) (x : Tm) |- (eqTm (param m) (bind k x)) =COMP= false : Bool ;
-    (m : Nat) (k : Local) (x : Tm) (y : Tm) |- (eqTm (param m) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Op) (ts : (List Tm))
-      |- (eqTm (op j ss) (op k ts)) =COMP= (andb (eqString (opWord j) (opWord k)) (eqTms ss ts)) : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Kind) (c : String) (ts : (List Tm)) |- (eqTm (op j ss) (symbol k c ts)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Binder) (x : Tm) |- (eqTm (op j ss) (bind k x)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Local) (x : Tm) (y : Tm) |- (eqTm (op j ss) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Kind) (c : String) (ss : (List Tm)) (k : Kind) (d : String) (ts : (List Tm))
-      |- (eqTm (symbol j c ss) (symbol k d ts)) =COMP= (andb (eqString c d) (andb (eqString (kindWord j) (kindWord k)) (eqTms ss ts))) : Bool ;
-    (j : Kind) (c : String) (ss : (List Tm)) (k : Binder) (x : Tm) |- (eqTm (symbol j c ss) (bind k x)) =COMP= false : Bool ;
-    (j : Kind) (c : String) (ss : (List Tm)) (k : Local) (x : Tm) (y : Tm) |- (eqTm (symbol j c ss) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Binder) (a : Tm) (k : Binder) (b : Tm)
-      |- (eqTm (bind j a) (bind k b)) =COMP= (andb (eqString (binderWord j) (binderWord k)) (sameTm a b)) : Bool ;
-    (j : Binder) (a : Tm) (k : Local) (x : Tm) (y : Tm) |- (eqTm (bind j a) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Local) (s : Tm) (a : Tm) (k : Local) (t : Tm) (b : Tm)
-      |- (eqTm (bindAt j s a) (bindAt k t b)) =COMP= (andb (eqString (localWord j) (localWord k)) (andb (sameTm s t) (sameTm a b))) : Bool ;
+    (m : Nat) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (param m) (symbol k d ts)) =COMP= false : Bool ;
+    (m : Nat) (k : Binder) (b : Tm) |- (eqTm (param m) (bind k b)) =COMP= false : Bool ;
+    (m : Nat) (k : Local) (t : Tm) (b : Tm) |- (eqTm (param m) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (n : Nat) |- (eqTm (op j ss) (bound n)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (n : Nat) |- (eqTm (op j ss) (param n)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Op) (ts : (List Tm)) |- (eqTm (op j ss) (op k ts)) =COMP= (andb (eqNat (opNumber j) (opNumber k)) (eqTms ss ts)) : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (op j ss) (symbol k d ts)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Binder) (b : Tm) |- (eqTm (op j ss) (bind k b)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Local) (t : Tm) (b : Tm) |- (eqTm (op j ss) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (n : Nat) |- (eqTm (symbol j c ss) (bound n)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (n : Nat) |- (eqTm (symbol j c ss) (param n)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Op) (ts : (List Tm)) |- (eqTm (symbol j c ss) (op k ts)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (symbol j c ss) (symbol k d ts)) =COMP= (andb (eqString c d) (andb (eqNat (kindNumber j) (kindNumber k)) (eqTms ss ts))) : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Binder) (b : Tm) |- (eqTm (symbol j c ss) (bind k b)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Local) (t : Tm) (b : Tm) |- (eqTm (symbol j c ss) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (n : Nat) |- (eqTm (bind j a) (bound n)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (n : Nat) |- (eqTm (bind j a) (param n)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (k : Op) (ts : (List Tm)) |- (eqTm (bind j a) (op k ts)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (bind j a) (symbol k d ts)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (k : Binder) (b : Tm) |- (eqTm (bind j a) (bind k b)) =COMP= (andb (eqNat (binderNumber j) (binderNumber k)) (sameTm a b)) : Bool ;
+    (j : Binder) (a : Tm) (k : Local) (t : Tm) (b : Tm) |- (eqTm (bind j a) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (n : Nat) |- (eqTm (bindAt j s a) (bound n)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (n : Nat) |- (eqTm (bindAt j s a) (param n)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Op) (ts : (List Tm)) |- (eqTm (bindAt j s a) (op k ts)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (bindAt j s a) (symbol k d ts)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Binder) (b : Tm) |- (eqTm (bindAt j s a) (bind k b)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Local) (t : Tm) (b : Tm) |- (eqTm (bindAt j s a) (bindAt k t b)) =COMP= (andb (eqNat (localNumber j) (localNumber k)) (andb (sameTm s t) (sameTm a b))) : Bool ;
     (eqTms (nil Tm) (nil Tm)) =COMP= true : Bool ;
     (t : Tm) (ts : (List Tm)) |- (eqTms (nil Tm) (cons Tm t ts)) =COMP= false : Bool ;
     (s : Tm) (ss : (List Tm)) |- (eqTms (cons Tm s ss) (nil Tm)) =COMP= false : Bool ;
@@ -176,6 +253,53 @@ Const eqTm (s : Tm) (t : Tm) |- (eqTm s t) : Bool ;
 End ;
 
 # [WHY] as sameForm in base_checker.obt: the runtime sees at once that two parts are one object in memory
+
+# t by its form: yes for the parts, if t has the form of the name; else no. [WHY] One rule for each constructor, and none for "all the
+# rest": as an equation such a rule contradicts the others (base_checker.obt.dev.md, "What is proved").
+Const onOp (A : type) (t : Tm) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A t (k. ts. (yes k ts)) no) : A ;
+  Computation
+    (A : type) (n : Nat) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (bound n) (k. ts. (yes k ts)) no) =COMP= no : A ;
+    (A : type) (n : Nat) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (param n) (k. ts. (yes k ts)) no) =COMP= no : A ;
+    (A : type) (k : Op) (ts : (List Tm)) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (op k ts) (k. ts. (yes k ts)) no) =COMP= (yes k ts) : A ;
+    (A : type) (k : Kind) (c : String) (ts : (List Tm)) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (symbol k c ts) (k. ts. (yes k ts)) no) =COMP= no : A ;
+    (A : type) (k : Binder) (b : Tm) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (bind k b) (k. ts. (yes k ts)) no) =COMP= no : A ;
+    (A : type) (k : Local) (s : Tm) (b : Tm) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (bindAt k s b) (k. ts. (yes k ts)) no) =COMP= no : A ;
+End ;
+Const onSymbol (A : type) (t : Tm) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A t (k. c. ts. (yes k c ts)) no) : A ;
+  Computation
+    (A : type) (n : Nat) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A (bound n) (k. c. ts. (yes k c ts)) no) =COMP= no : A ;
+    (A : type) (n : Nat) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A (param n) (k. c. ts. (yes k c ts)) no) =COMP= no : A ;
+    (A : type) (k : Op) (ts : (List Tm)) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A (op k ts) (k. c. ts. (yes k c ts)) no) =COMP= no : A ;
+    (A : type) (k : Kind) (c : String) (ts : (List Tm)) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A (symbol k c ts) (k. c. ts. (yes k c ts)) no) =COMP= (yes k c ts) : A ;
+    (A : type) (k : Binder) (b : Tm) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A (bind k b) (k. c. ts. (yes k c ts)) no) =COMP= no : A ;
+    (A : type) (k : Local) (s : Tm) (b : Tm) (yes (k : Kind) (c : String) (ts : (List Tm)) : A) (no : A) |- (onSymbol A (bindAt k s b) (k. c. ts. (yes k c ts)) no) =COMP= no : A ;
+End ;
+Const onBind (A : type) (t : Tm) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A t (k. b. (yes k b)) no) : A ;
+  Computation
+    (A : type) (n : Nat) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A (bound n) (k. b. (yes k b)) no) =COMP= no : A ;
+    (A : type) (n : Nat) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A (param n) (k. b. (yes k b)) no) =COMP= no : A ;
+    (A : type) (k : Op) (ts : (List Tm)) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A (op k ts) (k. b. (yes k b)) no) =COMP= no : A ;
+    (A : type) (k : Kind) (c : String) (ts : (List Tm)) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A (symbol k c ts) (k. b. (yes k b)) no) =COMP= no : A ;
+    (A : type) (k : Binder) (b : Tm) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A (bind k b) (k. b. (yes k b)) no) =COMP= (yes k b) : A ;
+    (A : type) (k : Local) (s : Tm) (b : Tm) (yes (k : Binder) (b : Tm) : A) (no : A) |- (onBind A (bindAt k s b) (k. b. (yes k b)) no) =COMP= no : A ;
+End ;
+
+# the one member of a list, its two members, its member number n, counted from 0
+abbrevTerm onOne (A : type) (ts : (List Tm)) (yes (a : Tm) : A) (no : A) : A := (onCons Tm A ts (a. us. (onNil Tm A us (yes a) no)) no) ;
+abbrevTerm onTwo (A : type) (ts : (List Tm)) (yes (a : Tm) (b : Tm) : A) (no : A) : A := (onCons Tm A ts (a. us. (onOne A us (b. (yes a b)) no)) no) ;
+Const onMember (A : type) (n : Nat) (ts : (List Tm)) (yes (a : Tm) : A) (no : A) |- (onMember A n ts (a. (yes a)) no) : A ;
+  Computation
+    (A : type) (n : Nat) (yes (a : Tm) : A) (no : A) |- (onMember A n (nil Tm) (a. (yes a)) no) =COMP= no : A ;
+    (A : type) (t : Tm) (ts : (List Tm)) (yes (a : Tm) : A) (no : A) |- (onMember A 0 (cons Tm t ts) (a. (yes a)) no) =COMP= (yes t) : A ;
+    (A : type) (n : Nat) (t : Tm) (ts : (List Tm)) (yes (a : Tm) : A) (no : A) |- (onMember A (succ n) (cons Tm t ts) (a. (yes a)) no) =COMP= (onMember A n ts (a. (yes a)) no) : A ;
+End ;
+
+# t is k with parts, with one part, with two; the binder k with a body; isSet of a class
+abbrevTerm isOp (A : type) (k : Op) (t : Tm) (yes (ts : (List Tm)) : A) (no : A) : A := (onOp A t (j. ts. (ite A (eqNat (opNumber j) (opNumber k)) (yes ts) no)) no) ;
+abbrevTerm isOp1 (A : type) (k : Op) (t : Tm) (yes (a : Tm) : A) (no : A) : A := (isOp A k t (ts. (onOne A ts (a. (yes a)) no)) no) ;
+abbrevTerm isOp2 (A : type) (k : Op) (t : Tm) (yes (a : Tm) (b : Tm) : A) (no : A) : A := (isOp A k t (ts. (onTwo A ts (a. b. (yes a b)) no)) no) ;
+abbrevTerm isBind (A : type) (k : Binder) (t : Tm) (yes (b : Tm) : A) (no : A) : A := (onBind A t (j. b. (ite A (eqNat (binderNumber j) (binderNumber k)) (yes b) no)) no) ;
+abbrevTerm isSetOf (A : type) (t : Tm) (yes (a : Tm) : A) (no : A) : A := (onSymbol A t (k. c. ts. (onOne A ts (a. (ite A (sameTm t (isSet a)) (yes a) no)) no)) no) ;
 
 # (put s d t): the closed term s in place of the variable bound d in t
 Const put (s : Tm) (d : Nat) (t : Tm) |- (put s d t) : Tm ;
@@ -281,14 +405,42 @@ Type Hyp
     (t : Tm) |- (aClass t) : Item ;
     (p : Seq) |- (aProof p) : Item ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(i : Hyp) : type) (c(n : Nat) (a : Tm) (l : Nat) : (P (hyp n a l))) (i : Hyp) |- (hyp_rec P c i) : (P i) ;
+    (P(p : Seq) : type) (c(hs : (List Hyp)) (a : Tm) : (P (seq hs a))) (p : Seq) |- (seq_rec P c p) : (P p) ;
+    (P(i : Item) : type) (c1(t : Tm) : (P (aForm t))) (c2(t : Tm) : (P (aClass t))) (c3(p : Seq) : (P (aProof p))) (i : Item) |- (item_rec P c1 c2 c3 i) : (P i) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: an Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 abbrevTerm demand (A : type) (b : Bool) (m : String) (a : (Answer A)) : (Answer A) := (ite (Answer A) b a (wrong A m)) ;
+
+Const onHyp (A : type) (i : Hyp) (k (n : Nat) (a : Tm) (l : Nat) : A) |- (onHyp A i (n. a. l. (k n a l))) : A ;
+  Computation
+    (A : type) (m : Nat) (b : Tm) (j : Nat) (k (n : Nat) (a : Tm) (l : Nat) : A) |- (onHyp A (hyp m b j) (n. a. l. (k n a l))) =COMP= (k m b j) : A ;
+End ;
+Const onSeq (A : type) (p : Seq) (k (hs : (List Hyp)) (a : Tm) : A) |- (onSeq A p (hs. a. (k hs a))) : A ;
+  Computation
+    (A : type) (ks : (List Hyp)) (b : Tm) (k (hs : (List Hyp)) (a : Tm) : A) |- (onSeq A (seq ks b) (hs. a. (k hs a))) =COMP= (k ks b) : A ;
+End ;
+Const onItem (A : type) (i : Item) (f (t : Tm) : A) (c (t : Tm) : A) (p (q : Seq) : A) |- (onItem A i (t. (f t)) (t. (c t)) (q. (p q))) : A ;
+  Computation
+    (A : type) (s : Tm) (f (t : Tm) : A) (c (t : Tm) : A) (p (q : Seq) : A) |- (onItem A (aForm s) (t. (f t)) (t. (c t)) (q. (p q))) =COMP= (f s) : A ;
+    (A : type) (s : Tm) (f (t : Tm) : A) (c (t : Tm) : A) (p (q : Seq) : A) |- (onItem A (aClass s) (t. (f t)) (t. (c t)) (q. (p q))) =COMP= (c s) : A ;
+    (A : type) (r : Seq) (f (t : Tm) : A) (c (t : Tm) : A) (p (q : Seq) : A) |- (onItem A (aProof r) (t. (f t)) (t. (c t)) (q. (p q))) =COMP= (p r) : A ;
+End ;
+
+# the one hypothesis of hs
+abbrevTerm onlyHyp (A : type) (hs : (List Hyp)) (yes (n : Nat) (a : Tm) (l : Nat) : A) (no : A) : A
+  := (onCons Hyp A hs (i. ks. (onHyp A i (n. a. l. (onNil Hyp A ks (yes n a l) no)))) no) ;
+# The formula, class or proof on top of the stack st, and the rest of st; no, if something else is on top
+abbrevTerm popForm (A : type) (st : (List Item)) (yes (t : Tm) (rest : (List Item)) : A) (no : A) : A
+  := (onCons Item A st (i. rest. (onItem A i (t. (yes t rest)) (t. no) (p. no))) no) ;
+abbrevTerm popClass (A : type) (st : (List Item)) (yes (t : Tm) (rest : (List Item)) : A) (no : A) : A
+  := (onCons Item A st (i. rest. (onItem A i (t. no) (t. (yes t rest)) (p. no))) no) ;
+abbrevTerm popProof (A : type) (st : (List Item)) (yes (hs : (List Hyp)) (a : Tm) (rest : (List Item)) : A) (no : A) : A
+  := (onCons Item A st (i. rest. (onItem A i (t. no) (t. no) (p. (onSeq A p (hs. a. (yes hs a rest)))))) no) ;
 
 Const joined (hs : (List Hyp)) (ks : (List Hyp)) |- (joined hs ks) : (List Hyp) ;
   Computation
@@ -314,279 +466,199 @@ Const isNewFor (n : Nat) (hs : (List Hyp)) |- (isNewFor n hs) : Bool ;
       |- (isNewFor n (cons Hyp (hyp m a l) hs)) =COMP= (andb (ite Bool (lt n l) (notb (occurs n a)) true) (isNewFor n hs)) : Bool ;
 End ;
 
-# the member number n of ts is a
-Const hasAt (n : Nat) (a : Tm) (ts : (List Tm)) |- (hasAt n a ts) : Bool ;
+# ---- the rules; each takes its parts from the top of the stack st, the last one first, and leaves the rest of it below what it gives ----
+
+abbrevTerm fault (m : String) : (Answer (List Item)) := (wrong (List Item) m) ;
+abbrevTerm proved (hs : (List Hyp)) (a : Tm) (rest : (List Item)) : (Answer (List Item)) := (done (List Item) (cons Item (aProof (seq hs a)) rest)) ;
+
+Const impI (st : (List Item)) |- (impI st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (a : Tm) |- (hasAt n a (nil Tm)) =COMP= false : Bool ;
-    (a : Tm) (t : Tm) (ts : (List Tm)) |- (hasAt 0 a (cons Tm t ts)) =COMP= (sameTm a t) : Bool ;
-    (n : Nat) (a : Tm) (t : Tm) (ts : (List Tm)) |- (hasAt (succ n) a (cons Tm t ts)) =COMP= (hasAt n a ts) : Bool ;
+    (st : (List Item)) |- (impI st)
+      =COMP= (popProof (Answer (List Item)) st (ks. c. s1. (onlyHyp (Answer (List Item)) ks (n. a. l. (popProof (Answer (List Item)) s1 (hs. b. s2. (proved (drop n hs) (op2 impO a b) s2)) (fault "impI: a proof and a hypothesis are needed"))) (fault "impI: a proof and a hypothesis are needed"))) (fault "impI: a proof and a hypothesis are needed")) : (Answer (List Item)) ;
 End ;
 
-Const memberAt (n : Nat) (hs : (List Hyp)) (ts : (List Tm)) |- (memberAt n hs ts) : (Answer Seq) ;
+Const notI (st : (List Item)) |- (notI st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (hs : (List Hyp)) |- (memberAt n hs (nil Tm)) =COMP= (wrong Seq "andE: there is no such member") : (Answer Seq) ;
-    (hs : (List Hyp)) (t : Tm) (ts : (List Tm)) |- (memberAt 0 hs (cons Tm t ts)) =COMP= (done Seq (seq hs t)) : (Answer Seq) ;
-    (n : Nat) (hs : (List Hyp)) (t : Tm) (ts : (List Tm)) |- (memberAt (succ n) hs (cons Tm t ts)) =COMP= (memberAt n hs ts) : (Answer Seq) ;
+    (st : (List Item)) |- (notI st)
+      =COMP= (popProof (Answer (List Item)) st (ks. c. s1. (onlyHyp (Answer (List Item)) ks (n. a. l. (popProof (Answer (List Item)) s1 (hs. b. s2. (demand (List Item) (sameTm b (op0 botO)) "notI: a proof of bot and a hypothesis are needed" (proved (drop n hs) (op1 notO a) s2))) (fault "notI: a proof of bot and a hypothesis are needed"))) (fault "notI: a proof of bot and a hypothesis are needed"))) (fault "notI: a proof of bot and a hypothesis are needed")) : (Answer (List Item)) ;
 End ;
 
-# ---- the rules; each takes its parts from the top of the stack st, the last one first; xs: its arguments, the last one first ----
-
-Const impI (st : (List Item)) |- (impI st) : (Answer Seq) ;
+Const impE (st : (List Item)) |- (impE st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (a : Tm) (l : Nat) (c : Tm) (hs : (List Hyp)) (b : Tm) (st : (List Item))
-      |- (impI (cons Item (aProof (seq (cons Hyp (hyp n a l) (nil Hyp)) c)) (cons Item (aProof (seq hs b)) st)))
-         =COMP= (done Seq (seq (drop n hs) (op2 impO a b))) : (Answer Seq) ;
-    (st : (List Item)) |- (impI st) =COMP= (wrong Seq "impI: a proof and a hypothesis are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (impE st)
+      =COMP= (popProof (Answer (List Item)) st (ks. c. s1. (popProof (Answer (List Item)) s1 (hs. f. s2. (isOp2 (Answer (List Item)) impO f (a. b. (demand (List Item) (sameTm a c) "impE: the formula is not the premise of the implication" (proved (joined hs ks) b s2))) (fault "impE: a proof of an implication and one of its premise are needed"))) (fault "impE: a proof of an implication and one of its premise are needed"))) (fault "impE: a proof of an implication and one of its premise are needed")) : (Answer (List Item)) ;
 End ;
 
-Const notI (st : (List Item)) |- (notI st) : (Answer Seq) ;
+Const notE (st : (List Item)) |- (notE st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (a : Tm) (l : Nat) (c : Tm) (hs : (List Hyp)) (st : (List Item))
-      |- (notI (cons Item (aProof (seq (cons Hyp (hyp n a l) (nil Hyp)) c)) (cons Item (aProof (seq hs (op botO (nil Tm)))) st)))
-         =COMP= (done Seq (seq (drop n hs) (op1 notO a))) : (Answer Seq) ;
-    (st : (List Item)) |- (notI st) =COMP= (wrong Seq "notI: a proof of bot and a hypothesis are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (notE st)
+      =COMP= (popProof (Answer (List Item)) st (ks. c. s1. (popProof (Answer (List Item)) s1 (hs. f. s2. (isOp1 (Answer (List Item)) notO f (a. (demand (List Item) (sameTm a c) "notE: the formula is not the negated one" (proved (joined hs ks) (op0 botO) s2))) (fault "notE: a proof of a negation and one of the negated formula are needed"))) (fault "notE: a proof of a negation and one of the negated formula are needed"))) (fault "notE: a proof of a negation and one of the negated formula are needed")) : (Answer (List Item)) ;
 End ;
 
-Const impE (st : (List Item)) |- (impE st) : (Answer Seq) ;
+Const botE (st : (List Item)) |- (botE st) : (Answer (List Item)) ;
   Computation
-    (ks : (List Hyp)) (c : Tm) (hs : (List Hyp)) (a : Tm) (b : Tm) (st : (List Item))
-      |- (impE (cons Item (aProof (seq ks c)) (cons Item (aProof (seq hs (op impO (cons Tm a (cons Tm b (nil Tm)))))) st)))
-         =COMP= (demand Seq (sameTm a c) "impE: the formula is not the premise of the implication" (done Seq (seq (joined hs ks) b))) : (Answer Seq) ;
-    (st : (List Item)) |- (impE st) =COMP= (wrong Seq "impE: a proof of an implication and one of its premise are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (botE st)
+      =COMP= (popForm (Answer (List Item)) st (a. s1. (popProof (Answer (List Item)) s1 (hs. f. s2. (demand (List Item) (sameTm f (op0 botO)) "botE: a proof of bot and a formula are needed" (demand (List Item) (closedAt 0 a) "botE: a variable without a binder" (proved hs a s2)))) (fault "botE: a proof of bot and a formula are needed"))) (fault "botE: a proof of bot and a formula are needed")) : (Answer (List Item)) ;
 End ;
 
-Const notE (st : (List Item)) |- (notE st) : (Answer Seq) ;
+Const allI (n : Nat) (st : (List Item)) |- (allI n st) : (Answer (List Item)) ;
   Computation
-    (ks : (List Hyp)) (c : Tm) (hs : (List Hyp)) (a : Tm) (st : (List Item))
-      |- (notE (cons Item (aProof (seq ks c)) (cons Item (aProof (seq hs (op notO (cons Tm a (nil Tm))))) st)))
-         =COMP= (demand Seq (sameTm a c) "notE: the formula is not the negated one" (done Seq (seq (joined hs ks) (op0 botO)))) : (Answer Seq) ;
-    (st : (List Item)) |- (notE st) =COMP= (wrong Seq "notE: a proof of a negation and one of the negated formula are needed") : (Answer Seq) ;
+    (n : Nat) (st : (List Item)) |- (allI n st)
+      =COMP= (popProof (Answer (List Item)) st (hs. b. s1. (demand (List Item) (isNewFor n hs) "allI: the parameter is in a hypothesis" (proved hs (bind allB (abstract n 0 b)) s1))) (fault "allI: a proof is needed")) : (Answer (List Item)) ;
 End ;
 
-Const botE (st : (List Item)) |- (botE st) : (Answer Seq) ;
+Const allE (st : (List Item)) |- (allE st) : (Answer (List Item)) ;
   Computation
-    (a : Tm) (hs : (List Hyp)) (st : (List Item))
-      |- (botE (cons Item (aForm a) (cons Item (aProof (seq hs (op botO (nil Tm)))) st)))
-         =COMP= (demand Seq (closedAt 0 a) "botE: a variable without a binder" (done Seq (seq hs a))) : (Answer Seq) ;
-    (st : (List Item)) |- (botE st) =COMP= (wrong Seq "botE: a proof of bot and a formula are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (allE st)
+      =COMP= (popClass (Answer (List Item)) st (t. s1. (popProof (Answer (List Item)) s1 (hs. f. s2. (isBind (Answer (List Item)) allB f (b. (demand (List Item) (closedAt 0 t) "allE: a variable without a binder" (proved hs (put t 0 b) s2))) (fault "allE: a proof of a formula with all and a class are needed"))) (fault "allE: a proof of a formula with all and a class are needed"))) (fault "allE: a proof of a formula with all and a class are needed")) : (Answer (List Item)) ;
 End ;
 
-Const allI (n : Nat) (st : (List Item)) |- (allI n st) : (Answer Seq) ;
+Const someI (st : (List Item)) |- (someI st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (hs : (List Hyp)) (b : Tm) (st : (List Item))
-      |- (allI n (cons Item (aProof (seq hs b)) st))
-         =COMP= (demand Seq (isNewFor n hs) "allI: the parameter is in a hypothesis" (done Seq (seq hs (bind allB (abstract n 0 b))))) : (Answer Seq) ;
-    (n : Nat) (st : (List Item)) |- (allI n st) =COMP= (wrong Seq "allI: a proof is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (someI st)
+      =COMP= (popClass (Answer (List Item)) st (t. s1. (popForm (Answer (List Item)) s1 (b. s2. (popProof (Answer (List Item)) s2 (hs. a. s3. (demand (List Item) (closedAt 0 t) "someI: a variable without a binder" (demand (List Item) (closedAt 1 b) "someI: a variable without a binder" (demand (List Item) (sameTm (put t 0 b) a) "someI: the formula is not the instance" (proved hs (bind someB b) s3))))) (fault "someI: a proof, a formula and a class are needed"))) (fault "someI: a proof, a formula and a class are needed"))) (fault "someI: a proof, a formula and a class are needed")) : (Answer (List Item)) ;
 End ;
 
-Const allE (st : (List Item)) |- (allE st) : (Answer Seq) ;
+Const someE (m : Nat) (st : (List Item)) |- (someE m st) : (Answer (List Item)) ;
   Computation
-    (t : Tm) (hs : (List Hyp)) (b : Tm) (st : (List Item))
-      |- (allE (cons Item (aClass t) (cons Item (aProof (seq hs (bind allB b))) st)))
-         =COMP= (demand Seq (closedAt 0 t) "allE: a variable without a binder" (done Seq (seq hs (put t 0 b)))) : (Answer Seq) ;
-    (st : (List Item)) |- (allE st) =COMP= (wrong Seq "allE: a proof of a formula with all and a class are needed") : (Answer Seq) ;
-End ;
-
-Const someI (st : (List Item)) |- (someI st) : (Answer Seq) ;
-  Computation
-    (t : Tm) (b : Tm) (hs : (List Hyp)) (a : Tm) (st : (List Item))
-      |- (someI (cons Item (aClass t) (cons Item (aForm b) (cons Item (aProof (seq hs a)) st))))
-         =COMP= (demand Seq (andb (closedAt 0 t) (closedAt 1 b)) "someI: a variable without a binder" (demand Seq (sameTm (put t 0 b) a) "someI: the formula is not the instance" (done Seq (seq hs (bind someB b))))) : (Answer Seq) ;
-    (st : (List Item)) |- (someI st) =COMP= (wrong Seq "someI: a proof, a formula and a class are needed") : (Answer Seq) ;
-End ;
-
-Const someE (m : Nat) (st : (List Item)) |- (someE m st) : (Answer Seq) ;
-  and someEFrom (m : Nat) (b : Tm) (c : Tm) (ks : (List Hyp)) (hs : (List Hyp)) |- (someEFrom m b c ks hs) : (Answer Seq) ;
-  Computation
-    (m : Nat) (ks : (List Hyp)) (b : Tm) (n : Nat) (a : Tm) (l : Nat) (d : Tm) (hs : (List Hyp)) (c : Tm) (st : (List Item))
-      |- (someE m (cons Item (aProof (seq ks (bind someB b))) (cons Item (aProof (seq (cons Hyp (hyp n a l) (nil Hyp)) d)) (cons Item (aProof (seq hs c)) st))))
-         =COMP= (demand Seq (sameTm (put (param m) 0 b) a) "someE: the hypothesis is not the instance at the parameter" (demand Seq (notb (orb (occurs m b) (occurs m c))) "someE: the parameter is in the formula" (someEFrom m b c ks (drop n hs)))) : (Answer Seq) ;
-    (m : Nat) (st : (List Item))
-      |- (someE m st) =COMP= (wrong Seq "someE: a proof, a hypothesis and a proof of a formula with some are needed") : (Answer Seq) ;
-    (m : Nat) (b : Tm) (c : Tm) (ks : (List Hyp)) (hs : (List Hyp))
-      |- (someEFrom m b c ks hs)
-         =COMP= (demand Seq (isNewFor m hs) "someE: the parameter is in a hypothesis" (done Seq (seq (joined ks hs) c))) : (Answer Seq) ;
+    (m : Nat) (st : (List Item)) |- (someE m st)
+      =COMP= (popProof (Answer (List Item)) st (ks. f. s1. (isBind (Answer (List Item)) someB f (b. (popProof (Answer (List Item)) s1 (ds. d. s2. (onlyHyp (Answer (List Item)) ds (n. a. l. (popProof (Answer (List Item)) s2 (hs. c. s3. (demand (List Item) (sameTm (put (param m) 0 b) a) "someE: the hypothesis is not the instance at the parameter" (demand (List Item) (notb (occurs m b)) "someE: the parameter is in the formula" (demand (List Item) (notb (occurs m c)) "someE: the parameter is in the formula" (demand (List Item) (isNewFor m (drop n hs)) "someE: the parameter is in a hypothesis" (proved (joined ks (drop n hs)) c s3)))))) (fault "someE: a proof, a hypothesis and a proof of a formula with some are needed"))) (fault "someE: a proof, a hypothesis and a proof of a formula with some are needed"))) (fault "someE: a proof, a hypothesis and a proof of a formula with some are needed"))) (fault "someE: a proof, a hypothesis and a proof of a formula with some are needed"))) (fault "someE: a proof, a hypothesis and a proof of a formula with some are needed")) : (Answer (List Item)) ;
 End ;
 
 # the last n proofs of st: their formulas before cs, and their hypotheses with hs
-Const andI (n : Nat) (hs : (List Hyp)) (cs : (List Tm)) (st : (List Item)) (k (p : Seq) (st : (List Item)) : (Answer (List Item))) |- (andI n hs cs st (p. st. (k p st))) : (Answer (List Item)) ;
+Const andI (n : Nat) (hs : (List Hyp)) (cs : (List Tm)) (st : (List Item)) |- (andI n hs cs st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (cs : (List Tm)) (st : (List Item)) (k (p : Seq) (st : (List Item)) : (Answer (List Item)))
-      |- (andI 0 hs cs st (p. st. (k p st))) =COMP= (k (seq hs (op andO cs)) st) : (Answer (List Item)) ;
-    (n : Nat) (hs : (List Hyp)) (cs : (List Tm)) (ks : (List Hyp)) (c : Tm) (st : (List Item)) (k (p : Seq) (st : (List Item)) : (Answer (List Item)))
-      |- (andI (succ n) hs cs (cons Item (aProof (seq ks c)) st) (p. st. (k p st)))
-         =COMP= (andI n (joined ks hs) (cons Tm c cs) st (p. st. (k p st))) : (Answer (List Item)) ;
-    (n : Nat) (hs : (List Hyp)) (cs : (List Tm)) (st : (List Item)) (k (p : Seq) (st : (List Item)) : (Answer (List Item)))
-      |- (andI (succ n) hs cs st (p. st. (k p st))) =COMP= (wrong (List Item) "andI: a proof is missing") : (Answer (List Item)) ;
+    (hs : (List Hyp)) (cs : (List Tm)) (st : (List Item)) |- (andI 0 hs cs st) =COMP= (proved hs (op andO cs) st) : (Answer (List Item)) ;
+    (n : Nat) (hs : (List Hyp)) (cs : (List Tm)) (st : (List Item))
+      |- (andI (succ n) hs cs st) =COMP= (popProof (Answer (List Item)) st (ks. c. s1. (andI n (joined ks hs) (cons Tm c cs) s1)) (fault "andI: a proof is missing")) : (Answer (List Item)) ;
 End ;
 
-Const andE (n : Nat) (st : (List Item)) |- (andE n st) : (Answer Seq) ;
+Const andE (n : Nat) (st : (List Item)) |- (andE n st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (hs : (List Hyp)) (ts : (List Tm)) (st : (List Item))
-      |- (andE n (cons Item (aProof (seq hs (op andO ts))) st)) =COMP= (memberAt n hs ts) : (Answer Seq) ;
-    (n : Nat) (st : (List Item)) |- (andE n st) =COMP= (wrong Seq "andE: a proof of a conjunction is needed") : (Answer Seq) ;
+    (n : Nat) (st : (List Item)) |- (andE n st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isOp (Answer (List Item)) andO f (ts. (onMember (Answer (List Item)) n ts (a. (proved hs a s1)) (fault "andE: there is no such member"))) (fault "andE: a proof of a conjunction is needed"))) (fault "andE: a proof of a conjunction is needed")) : (Answer (List Item)) ;
 End ;
 
-Const orI (n : Nat) (st : (List Item)) |- (orI n st) : (Answer Seq) ;
+Const orI (n : Nat) (st : (List Item)) |- (orI n st) : (Answer (List Item)) ;
   Computation
-    (n : Nat) (ts : (List Tm)) (hs : (List Hyp)) (a : Tm) (st : (List Item))
-      |- (orI n (cons Item (aForm (op orO ts)) (cons Item (aProof (seq hs a)) st)))
-         =COMP= (demand Seq (closedAllAt 0 ts) "orI: a variable without a binder" (demand Seq (hasAt n a ts) "orI: the formula is not that member" (done Seq (seq hs (op orO ts))))) : (Answer Seq) ;
-    (n : Nat) (st : (List Item)) |- (orI n st) =COMP= (wrong Seq "orI: a proof and a disjunction are needed") : (Answer Seq) ;
+    (n : Nat) (st : (List Item)) |- (orI n st)
+      =COMP= (popForm (Answer (List Item)) st (f. s1. (popProof (Answer (List Item)) s1 (hs. a. s2. (isOp (Answer (List Item)) orO f (ts. (demand (List Item) (closedAllAt 0 ts) "orI: a variable without a binder" (onMember (Answer (List Item)) n ts (b. (demand (List Item) (sameTm a b) "orI: the formula is not that member" (proved hs (op orO ts) s2))) (fault "orI: the formula is not that member")))) (fault "orI: a proof and a disjunction are needed"))) (fault "orI: a proof and a disjunction are needed"))) (fault "orI: a proof and a disjunction are needed")) : (Answer (List Item)) ;
 End ;
 
 # The disjunction is on top, below it for each member, the last one first, the hypothesis and the proof from it; below an empty
-# disjunction any formula.
-Const orE (st : (List Item)) |- (orE st) : (Answer (List Item)) ;
-  and firstCase (gs : (List Hyp)) (ts : (List Tm)) (st : (List Item)) |- (firstCase gs ts st) : (Answer (List Item)) ;
-  and nextCase (gs : (List Hyp)) (c : Tm) (ts : (List Tm)) (st : (List Item)) |- (nextCase gs c ts st) : (Answer (List Item)) ;
-  and reversedOn (us : (List Tm)) (ts : (List Tm)) |- (reversedOn us ts) : (List Tm) ;
+# disjunction any formula. (cases gs c ts st): c is proved from gs and each of ts, whose proofs are on st.
+Const cases (gs : (List Hyp)) (c : Tm) (ts : (List Tm)) (st : (List Item)) |- (cases gs c ts st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (ts : (List Tm)) (st : (List Item))
-      |- (orE (cons Item (aProof (seq hs (op orO ts))) st)) =COMP= (firstCase hs (reversedOn (nil Tm) ts) st) : (Answer (List Item)) ;
-    (st : (List Item)) |- (orE st) =COMP= (wrong (List Item) "orE: a proof of a disjunction is needed") : (Answer (List Item)) ;
-    (gs : (List Hyp)) (c : Tm) (st : (List Item))
-      |- (firstCase gs (nil Tm) (cons Item (aForm c) st))
-         =COMP= (demand (List Item) (closedAt 0 c) "orE: a variable without a binder" (done (List Item) (cons Item (aProof (seq gs c)) st))) : (Answer (List Item)) ;
-    (gs : (List Hyp)) (t : Tm) (ts : (List Tm)) (n : Nat) (a : Tm) (l : Nat) (d : Tm) (hs : (List Hyp)) (c : Tm) (st : (List Item))
-      |- (firstCase gs (cons Tm t ts) (cons Item (aProof (seq (cons Hyp (hyp n a l) (nil Hyp)) d)) (cons Item (aProof (seq hs c)) st)))
-         =COMP= (demand (List Item) (sameTm a t) "orE: a hypothesis is not a member of the disjunction" (nextCase (joined gs (drop n hs)) c ts st)) : (Answer (List Item)) ;
-    (gs : (List Hyp)) (ts : (List Tm)) (st : (List Item))
-      |- (firstCase gs ts st) =COMP= (wrong (List Item) "orE: a case is missing") : (Answer (List Item)) ;
-    (gs : (List Hyp)) (c : Tm) (st : (List Item))
-      |- (nextCase gs c (nil Tm) st) =COMP= (done (List Item) (cons Item (aProof (seq gs c)) st)) : (Answer (List Item)) ;
-    (gs : (List Hyp)) (c : Tm) (t : Tm) (ts : (List Tm)) (n : Nat) (a : Tm) (l : Nat) (d : Tm) (hs : (List Hyp)) (b : Tm) (st : (List Item))
-      |- (nextCase gs c (cons Tm t ts) (cons Item (aProof (seq (cons Hyp (hyp n a l) (nil Hyp)) d)) (cons Item (aProof (seq hs b)) st)))
-         =COMP= (demand (List Item) (andb (sameTm a t) (sameTm b c)) "orE: a hypothesis is not a member of the disjunction, or the cases prove two formulas" (nextCase (joined gs (drop n hs)) c ts st)) : (Answer (List Item)) ;
-    (gs : (List Hyp)) (c : Tm) (t : Tm) (ts : (List Tm)) (st : (List Item))
-      |- (nextCase gs c (cons Tm t ts) st) =COMP= (wrong (List Item) "orE: a case is missing") : (Answer (List Item)) ;
+    (gs : (List Hyp)) (c : Tm) (st : (List Item)) |- (cases gs c (nil Tm) st) =COMP= (proved gs c st) : (Answer (List Item)) ;
+    (gs : (List Hyp)) (c : Tm) (t : Tm) (ts : (List Tm)) (st : (List Item)) |- (cases gs c (cons Tm t ts) st)
+      =COMP= (popProof (Answer (List Item)) st (ks. d. s1. (onlyHyp (Answer (List Item)) ks (n. a. l. (popProof (Answer (List Item)) s1 (hs. b. s2. (demand (List Item) (andb (sameTm a t) (sameTm b c)) "orE: a hypothesis is not a member of the disjunction, or the cases prove two formulas" (cases (joined gs (drop n hs)) c ts s2))) (fault "orE: a case is missing"))) (fault "orE: a case is missing"))) (fault "orE: a case is missing")) : (Answer (List Item)) ;
+End ;
+Const reversedOn (us : (List Tm)) (ts : (List Tm)) |- (reversedOn us ts) : (List Tm) ;
+  Computation
     (us : (List Tm)) |- (reversedOn us (nil Tm)) =COMP= us : (List Tm) ;
     (us : (List Tm)) (t : Tm) (ts : (List Tm)) |- (reversedOn us (cons Tm t ts)) =COMP= (reversedOn (cons Tm t us) ts) : (List Tm) ;
 End ;
 
-Const iffI (st : (List Item)) |- (iffI st) : (Answer Seq) ;
+Const orE (st : (List Item)) |- (orE st) : (Answer (List Item)) ;
   Computation
-    (ks : (List Hyp)) (c : Tm) (d : Tm) (hs : (List Hyp)) (a : Tm) (b : Tm) (st : (List Item))
-      |- (iffI (cons Item (aProof (seq ks (op impO (cons Tm c (cons Tm d (nil Tm)))))) (cons Item (aProof (seq hs (op impO (cons Tm a (cons Tm b (nil Tm)))))) st)))
-         =COMP= (demand Seq (andb (sameTm a d) (sameTm b c)) "iffI: the implications are not each other's converse" (done Seq (seq (joined hs ks) (op2 iffO a b)))) : (Answer Seq) ;
-    (st : (List Item)) |- (iffI st) =COMP= (wrong Seq "iffI: two proofs of implications are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (orE st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isOp (Answer (List Item)) orO f (ts. (onNil Tm (Answer (List Item)) ts (popForm (Answer (List Item)) s1 (c. s2. (demand (List Item) (closedAt 0 c) "orE: a variable without a binder" (proved hs c s2))) (fault "orE: a case is missing")) (popProof (Answer (List Item)) s1 (ks. d. s2. (popProof (Answer (List Item)) s2 (js. c. s3. (cases hs c (reversedOn (nil Tm) ts) s1)) (fault "orE: a case is missing"))) (fault "orE: a case is missing")))) (fault "orE: a proof of a disjunction is needed"))) (fault "orE: a proof of a disjunction is needed")) : (Answer (List Item)) ;
 End ;
 
-Const iffE1 (st : (List Item)) |- (iffE1 st) : (Answer Seq) ;
+Const iffI (st : (List Item)) |- (iffI st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (a : Tm) (b : Tm) (st : (List Item))
-      |- (iffE1 (cons Item (aProof (seq hs (op iffO (cons Tm a (cons Tm b (nil Tm)))))) st))
-         =COMP= (done Seq (seq hs (op2 impO a b))) : (Answer Seq) ;
-    (st : (List Item)) |- (iffE1 st) =COMP= (wrong Seq "iffE1: a proof of an equivalence is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (iffI st)
+      =COMP= (popProof (Answer (List Item)) st (ks. f. s1. (popProof (Answer (List Item)) s1 (hs. e. s2. (isOp2 (Answer (List Item)) impO f (c. d. (isOp2 (Answer (List Item)) impO e (a. b. (demand (List Item) (sameTm a d) "iffI: the implications are not each other's converse" (demand (List Item) (sameTm b c) "iffI: the implications are not each other's converse" (proved (joined hs ks) (op2 iffO a b) s2)))) (fault "iffI: two proofs of implications are needed"))) (fault "iffI: two proofs of implications are needed"))) (fault "iffI: two proofs of implications are needed"))) (fault "iffI: two proofs of implications are needed")) : (Answer (List Item)) ;
 End ;
 
-Const iffE2 (st : (List Item)) |- (iffE2 st) : (Answer Seq) ;
+Const iffE1 (st : (List Item)) |- (iffE1 st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (a : Tm) (b : Tm) (st : (List Item))
-      |- (iffE2 (cons Item (aProof (seq hs (op iffO (cons Tm a (cons Tm b (nil Tm)))))) st))
-         =COMP= (done Seq (seq hs (op2 impO b a))) : (Answer Seq) ;
-    (st : (List Item)) |- (iffE2 st) =COMP= (wrong Seq "iffE2: a proof of an equivalence is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (iffE1 st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isOp2 (Answer (List Item)) iffO f (a. b. (proved hs (op2 impO a b) s1)) (fault "iffE1: a proof of an equivalence is needed"))) (fault "iffE1: a proof of an equivalence is needed")) : (Answer (List Item)) ;
 End ;
 
-Const excludedMiddle (st : (List Item)) |- (excludedMiddle st) : (Answer Seq) ;
+Const iffE2 (st : (List Item)) |- (iffE2 st) : (Answer (List Item)) ;
   Computation
-    (a : Tm) (st : (List Item))
-      |- (excludedMiddle (cons Item (aForm a) st))
-         =COMP= (demand Seq (closedAt 0 a) "excludedMiddle: a variable without a binder" (done Seq (seq (nil Hyp) (op2 orO a (op1 notO a))))) : (Answer Seq) ;
-    (st : (List Item)) |- (excludedMiddle st) =COMP= (wrong Seq "excludedMiddle: a formula is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (iffE2 st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isOp2 (Answer (List Item)) iffO f (a. b. (proved hs (op2 impO b a) s1)) (fault "iffE2: a proof of an equivalence is needed"))) (fault "iffE2: a proof of an equivalence is needed")) : (Answer (List Item)) ;
+End ;
+
+Const excludedMiddle (st : (List Item)) |- (excludedMiddle st) : (Answer (List Item)) ;
+  Computation
+    (st : (List Item)) |- (excludedMiddle st)
+      =COMP= (popForm (Answer (List Item)) st (a. s1. (demand (List Item) (closedAt 0 a) "excludedMiddle: a variable without a binder" (proved (nil Hyp) (op2 orO a (op1 notO a)) s1))) (fault "excludedMiddle: a formula is needed")) : (Answer (List Item)) ;
 End ;
 
 # t in {x | b} gives b at t
-Const classE (st : (List Item)) |- (classE st) : (Answer Seq) ;
+Const classE (st : (List Item)) |- (classE st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (t : Tm) (b : Tm) (st : (List Item))
-      |- (classE (cons Item (aProof (seq hs (op inO (cons Tm t (cons Tm (bind classB b) (nil Tm)))))) st))
-         =COMP= (done Seq (seq hs (put t 0 b))) : (Answer Seq) ;
-    (st : (List Item)) |- (classE st) =COMP= (wrong Seq "classE: a proof of a membership in a class {x | p} is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (classE st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isOp2 (Answer (List Item)) inO f (t. c. (isBind (Answer (List Item)) classB c (b. (proved hs (put t 0 b) s1)) (fault "classE: a proof of a membership in a class {x | p} is needed"))) (fault "classE: a proof of a membership in a class {x | p} is needed"))) (fault "classE: a proof of a membership in a class {x | p} is needed")) : (Answer (List Item)) ;
 End ;
 
 # a set t with b at t is in {x | b}
-Const classI (st : (List Item)) |- (classI st) : (Answer Seq) ;
+Const classI (st : (List Item)) |- (classI st) : (Answer (List Item)) ;
   Computation
-    (b : Tm) (ks : (List Hyp)) (a : Tm) (hs : (List Hyp)) (c : String) (t : Tm) (st : (List Item))
-      |- (classI (cons Item (aForm b) (cons Item (aProof (seq ks a)) (cons Item (aProof (seq hs (symbol predK c (cons Tm t (nil Tm))))) st))))
-         =COMP= (demand Seq (eqString c "isSet") "classI: the first proof is not about isSet" (demand Seq (closedAt 1 b) "classI: a variable without a binder" (demand Seq (sameTm (put t 0 b) a) "classI: the formula is not the instance" (done Seq (seq (joined hs ks) (op2 inO t (bind classB b))))))) : (Answer Seq) ;
-    (st : (List Item)) |- (classI st) =COMP= (wrong Seq "classI: a proof that a class is a set, a proof and a formula are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (classI st)
+      =COMP= (popForm (Answer (List Item)) st (b. s1. (popProof (Answer (List Item)) s1 (ks. a. s2. (popProof (Answer (List Item)) s2 (hs. f. s3. (isSetOf (Answer (List Item)) f (t. (demand (List Item) (closedAt 1 b) "classI: a variable without a binder" (demand (List Item) (sameTm (put t 0 b) a) "classI: the formula is not the instance" (proved (joined hs ks) (op2 inO t (bind classB b)) s3)))) (fault "classI: the first proof is not about isSet"))) (fault "classI: a proof that a class is a set, a proof and a formula are needed"))) (fault "classI: a proof that a class is a set, a proof and a formula are needed"))) (fault "classI: a proof that a class is a set, a proof and a formula are needed")) : (Answer (List Item)) ;
 End ;
 
 # a set x with b gives eps x. b in {x | b}
-Const epsI (st : (List Item)) |- (epsI st) : (Answer Seq) ;
+Const epsI (st : (List Item)) |- (epsI st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (s : Tm) (b : Tm) (st : (List Item))
-      |- (epsI (cons Item (aProof (seq hs (bind someB (op andO (cons Tm s (cons Tm b (nil Tm))))))) st))
-         =COMP= (demand Seq (sameTm s (isSet (bound 0))) "epsI: the first member is not about isSet" (done Seq (seq hs (op2 inO (bind epsB b) (bind classB b))))) : (Answer Seq) ;
-    (st : (List Item)) |- (epsI st) =COMP= (wrong Seq "epsI: a proof that there is a set with a property is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (epsI st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isBind (Answer (List Item)) someB f (a. (isOp2 (Answer (List Item)) andO a (s. b. (demand (List Item) (sameTm s (isSet (bound 0))) "epsI: the first member is not about isSet" (proved hs (op2 inO (bind epsB b) (bind classB b)) s1))) (fault "epsI: a proof that there is a set with a property is needed"))) (fault "epsI: a proof that there is a set with a property is needed"))) (fault "epsI: a proof that there is a set with a property is needed")) : (Answer (List Item)) ;
 End ;
 
 # a class x with b gives b(|epsClass x. b / x|)
-Const epsClassI (st : (List Item)) |- (epsClassI st) : (Answer Seq) ;
+Const epsClassI (st : (List Item)) |- (epsClassI st) : (Answer (List Item)) ;
   Computation
-    (hs : (List Hyp)) (b : Tm) (st : (List Item))
-      |- (epsClassI (cons Item (aProof (seq hs (bind someB b))) st)) =COMP= (done Seq (seq hs (bindAt substL (bind epsClassB b) b))) : (Answer Seq) ;
-    (st : (List Item)) |- (epsClassI st) =COMP= (wrong Seq "epsClassI: a proof that there is a class with a property is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (epsClassI st)
+      =COMP= (popProof (Answer (List Item)) st (hs. f. s1. (isBind (Answer (List Item)) someB f (b. (proved hs (bindAt substL (bind epsClassB b) b) s1)) (fault "epsClassI: a proof that there is a class with a property is needed"))) (fault "epsClassI: a proof that there is a class with a property is needed")) : (Answer (List Item)) ;
 End ;
 
 # ---- what the forms with a binder mean ----
 
-abbrevTerm meaning (d : Nat) (b : Tm) (a : Tm) : (Answer Seq) := (demand Seq (closedAt d b) "a variable without a binder" (done Seq (seq (nil Hyp) a))) ;
-
 # (let x = t in b) <-> some x. x = t and b
-Const letDef (st : (List Item)) |- (letDef st) : (Answer Seq) ;
+Const letDef (st : (List Item)) |- (letDef st) : (Answer (List Item)) ;
   Computation
-    (t : Tm) (b : Tm) (st : (List Item))
-      |- (letDef (cons Item (aClass t) (cons Item (aForm b) st)))
-         =COMP= (demand Seq (closedAt 0 t) "letDef: a variable without a binder" (meaning 1 b (op2 iffO (bindAt letL t b) (bind someB (op2 andO (equal (bound 0) t) b))))) : (Answer Seq) ;
-    (st : (List Item)) |- (letDef st) =COMP= (wrong Seq "letDef: a formula and a class are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (letDef st)
+      =COMP= (popClass (Answer (List Item)) st (t. s1. (popForm (Answer (List Item)) s1 (b. s2. (demand (List Item) (closedAt 0 t) "letDef: a variable without a binder" (demand (List Item) (closedAt 1 b) "letDef: a variable without a binder" (proved (nil Hyp) (op2 iffO (bindAt letL t b) (bind someB (op2 andO (equal (bound 0) t) b))) s2)))) (fault "letDef: a formula and a class are needed"))) (fault "letDef: a formula and a class are needed")) : (Answer (List Item)) ;
 End ;
 
 # b(|t/x|) <-> b at t
-Const substDef (st : (List Item)) |- (substDef st) : (Answer Seq) ;
+Const substDef (st : (List Item)) |- (substDef st) : (Answer (List Item)) ;
   Computation
-    (t : Tm) (b : Tm) (st : (List Item))
-      |- (substDef (cons Item (aClass t) (cons Item (aForm b) st)))
-         =COMP= (demand Seq (closedAt 0 t) "substDef: a variable without a binder" (meaning 1 b (op2 iffO (bindAt substL t b) (put t 0 b)))) : (Answer Seq) ;
-    (st : (List Item)) |- (substDef st) =COMP= (wrong Seq "substDef: a formula and a class are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (substDef st)
+      =COMP= (popClass (Answer (List Item)) st (t. s1. (popForm (Answer (List Item)) s1 (b. s2. (demand (List Item) (closedAt 0 t) "substDef: a variable without a binder" (demand (List Item) (closedAt 1 b) "substDef: a variable without a binder" (proved (nil Hyp) (op2 iffO (bindAt substL t b) (put t 0 b)) s2)))) (fault "substDef: a formula and a class are needed"))) (fault "substDef: a formula and a class are needed")) : (Answer (List Item)) ;
 End ;
 
 # (at most one x. b) <-> all x. all y. b at x and b at y --> x = y
-Const atMostOneDef (st : (List Item)) |- (atMostOneDef st) : (Answer Seq) ;
+Const atMostOneDef (st : (List Item)) |- (atMostOneDef st) : (Answer (List Item)) ;
   Computation
-    (b : Tm) (st : (List Item))
-      |- (atMostOneDef (cons Item (aForm b) st))
-         =COMP= (meaning 1 b (op2 iffO (bind atMostOneB b) (bind allB (bind allB (op2 impO (op2 andO (outer 0 b) b) (equal (bound 1) (bound 0))))))) : (Answer Seq) ;
-    (st : (List Item)) |- (atMostOneDef st) =COMP= (wrong Seq "atMostOneDef: a formula is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (atMostOneDef st)
+      =COMP= (popForm (Answer (List Item)) st (b. s1. (demand (List Item) (closedAt 1 b) "atMostOneDef: a variable without a binder" (proved (nil Hyp) (op2 iffO (bind atMostOneB b) (bind allB (bind allB (op2 impO (op2 andO (outer 0 b) b) (equal (bound 1) (bound 0)))))) s1))) (fault "atMostOneDef: a formula is needed")) : (Answer (List Item)) ;
 End ;
 
 # (exactly one x. b) <-> (some x. b) and (at most one x. b)
-Const exactlyOneDef (st : (List Item)) |- (exactlyOneDef st) : (Answer Seq) ;
+Const exactlyOneDef (st : (List Item)) |- (exactlyOneDef st) : (Answer (List Item)) ;
   Computation
-    (b : Tm) (st : (List Item))
-      |- (exactlyOneDef (cons Item (aForm b) st))
-         =COMP= (meaning 1 b (op2 iffO (bind exactlyOneB b) (op2 andO (bind someB b) (bind atMostOneB b)))) : (Answer Seq) ;
-    (st : (List Item)) |- (exactlyOneDef st) =COMP= (wrong Seq "exactlyOneDef: a formula is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (exactlyOneDef st)
+      =COMP= (popForm (Answer (List Item)) st (b. s1. (demand (List Item) (closedAt 1 b) "exactlyOneDef: a variable without a binder" (proved (nil Hyp) (op2 iffO (bind exactlyOneB b) (op2 andO (bind someB b) (bind atMostOneB b))) s1))) (fault "exactlyOneDef: a formula is needed")) : (Answer (List Item)) ;
 End ;
 
 # (the x. b) = {z | (exactly one x. b) and some x. b and z in x}
-Const theDef (st : (List Item)) |- (theDef st) : (Answer Seq) ;
+Const theDef (st : (List Item)) |- (theDef st) : (Answer (List Item)) ;
   Computation
-    (b : Tm) (st : (List Item))
-      |- (theDef (cons Item (aForm b) st))
-         =COMP= (meaning 1 b (equal (bind theB b) (bind classB (op2 andO (bind exactlyOneB b) (bind someB (op2 andO b (op2 inO (bound 1) (bound 0)))))))) : (Answer Seq) ;
-    (st : (List Item)) |- (theDef st) =COMP= (wrong Seq "theDef: a formula is needed") : (Answer Seq) ;
+    (st : (List Item)) |- (theDef st)
+      =COMP= (popForm (Answer (List Item)) st (b. s1. (demand (List Item) (closedAt 1 b) "theDef: a variable without a binder" (proved (nil Hyp) (equal (bind theB b) (bind classB (op2 andO (bind exactlyOneB b) (bind someB (op2 andO b (op2 inO (bound 1) (bound 0))))))) s1))) (fault "theDef: a formula is needed")) : (Answer (List Item)) ;
 End ;
 
 # (if p then s else t) = {z | p and z in s, or not p and z in t}
-Const ifDef (st : (List Item)) |- (ifDef st) : (Answer Seq) ;
+Const ifDef (st : (List Item)) |- (ifDef st) : (Answer (List Item)) ;
   Computation
-    (t : Tm) (s : Tm) (p : Tm) (st : (List Item))
-      |- (ifDef (cons Item (aClass t) (cons Item (aClass s) (cons Item (aForm p) st))))
-         =COMP= (demand Seq (andb (closedAt 0 s) (closedAt 0 t)) "ifDef: a variable without a binder" (meaning 0 p (equal (op ifO (cons Tm p (cons Tm s (cons Tm t (nil Tm))))) (bind classB (op2 orO (op2 andO p (op2 inO (bound 0) s)) (op2 andO (op1 notO p) (op2 inO (bound 0) t))))))) : (Answer Seq) ;
-    (st : (List Item)) |- (ifDef st) =COMP= (wrong Seq "ifDef: a formula and two classes are needed") : (Answer Seq) ;
+    (st : (List Item)) |- (ifDef st)
+      =COMP= (popClass (Answer (List Item)) st (t. s1. (popClass (Answer (List Item)) s1 (s. s2. (popForm (Answer (List Item)) s2 (p. s3. (demand (List Item) (closedAt 0 s) "ifDef: a variable without a binder" (demand (List Item) (closedAt 0 t) "ifDef: a variable without a binder" (demand (List Item) (closedAt 0 p) "ifDef: a variable without a binder" (proved (nil Hyp) (equal (op ifO (cons Tm p (cons Tm s (cons Tm t (nil Tm))))) (bind classB (op2 orO (op2 andO p (op2 inO (bound 0) s)) (op2 andO (op1 notO p) (op2 inO (bound 0) t))))) s3))))) (fault "ifDef: a formula and two classes are needed"))) (fault "ifDef: a formula and two classes are needed"))) (fault "ifDef: a formula and two classes are needed")) : (Answer (List Item)) ;
 End ;
 
 # ==== codes of formulas ====
@@ -730,33 +802,10 @@ Const layout (w : String) (f : (Answer Former)) (ts : (List Tm)) |- (layout w f 
 End ;
 
 # a tree t = its code
-abbrevTerm noTree : (Answer Seq) := (wrong Seq "codeDef: a tree is needed") ;
-Const codeDef (st : (List Item)) |- (codeDef st) : (Answer Seq) ;
-  and codeOf (i : Item) |- (codeOf i) : (Answer Seq) ;
-  and codeOfClass (t : Tm) |- (codeOfClass t) : (Answer Seq) ;
-  and codeOfSymbol (k : Kind) (c : String) (ts : (List Tm)) |- (codeOfSymbol k c ts) : (Answer Seq) ;
-  and equation (t : Tm) (a : (Answer Tm)) |- (equation t a) : (Answer Seq) ;
+Const codeDef (st : (List Item)) |- (codeDef st) : (Answer (List Item)) ;
   Computation
-    (codeDef (nil Item)) =COMP= noTree : (Answer Seq) ;
-    (i : Item) (st : (List Item)) |- (codeDef (cons Item i st)) =COMP= (codeOf i) : (Answer Seq) ;
-    (a : Tm) |- (codeOf (aForm a)) =COMP= noTree : (Answer Seq) ;
-    (p : Seq) |- (codeOf (aProof p)) =COMP= noTree : (Answer Seq) ;
-    (t : Tm) |- (codeOf (aClass t)) =COMP= (codeOfClass t) : (Answer Seq) ;
-    (n : Nat) |- (codeOfClass (bound n)) =COMP= noTree : (Answer Seq) ;
-    (n : Nat) |- (codeOfClass (param n)) =COMP= noTree : (Answer Seq) ;
-    (k : Op) (ts : (List Tm)) |- (codeOfClass (op k ts)) =COMP= noTree : (Answer Seq) ;
-    (k : Binder) (b : Tm) |- (codeOfClass (bind k b)) =COMP= noTree : (Answer Seq) ;
-    (k : Local) (t : Tm) (b : Tm) |- (codeOfClass (bindAt k t b)) =COMP= noTree : (Answer Seq) ;
-    (k : Kind) (c : String) (ts : (List Tm)) |- (codeOfClass (symbol k c ts)) =COMP= (codeOfSymbol k c ts) : (Answer Seq) ;
-    (c : String) (ts : (List Tm)) |- (codeOfSymbol predK c ts) =COMP= noTree : (Answer Seq) ;
-    (c : String) (ts : (List Tm)) |- (codeOfSymbol operK c ts) =COMP= noTree : (Answer Seq) ;
-    (c : String) (ts : (List Tm)) |- (codeOfSymbol letterK c ts) =COMP= noTree : (Answer Seq) ;
-    (c : String) (ts : (List Tm)) |- (codeOfSymbol nameK c ts) =COMP= noTree : (Answer Seq) ;
-    (c : String) (ts : (List Tm))
-      |- (codeOfSymbol codeK c ts)
-         =COMP= (demand Seq (closedAllAt 0 ts) "codeDef: a variable without a binder" (equation (symbol codeK c ts) (layout c (formerNamed c) ts))) : (Answer Seq) ;
-    (t : Tm) (s : Tm) |- (equation t (done Tm s)) =COMP= (done Seq (seq (nil Hyp) (equal t s))) : (Answer Seq) ;
-    (t : Tm) (m : String) |- (equation t (wrong Tm m)) =COMP= (wrong Seq m) : (Answer Seq) ;
+    (st : (List Item)) |- (codeDef st)
+      =COMP= (popClass (Answer (List Item)) st (t. s1. (onSymbol (Answer (List Item)) t (k. c. ts. (ite (Answer (List Item)) (eqNat (kindNumber k) (kindNumber codeK)) (demand (List Item) (closedAllAt 0 ts) "codeDef: a variable without a binder" (andThen Tm (List Item) (layout c (formerNamed c) ts) (s. (proved (nil Hyp) (equal t s) s1)))) (fault "codeDef: a tree is needed"))) (fault "codeDef: a tree is needed"))) (fault "codeDef: a tree is needed")) : (Answer (List Item)) ;
 End ;
 
 # ==== the signature ====
@@ -773,12 +822,6 @@ Const symbolKey (k : Kind) (c : String) |- (symbolKey k c) : (List Nat) ;
     (c : String) |- (symbolKey nameK c) =COMP= (cons Nat 5 (codes c)) : (List Nat) ;
 End ;
 
-Const isThere (a : (Answer Tm)) |- (isThere a) : Bool ;
-  Computation
-    (t : Tm) |- (isThere (done Tm t)) =COMP= true : Bool ;
-    (m : String) |- (isThere (wrong Tm m)) =COMP= false : Bool ;
-End ;
-
 # each symbol of t is in the signature, and t has no parameter. No letter is in it.
 Const known (g : (Store Tm)) (t : Tm) |- (known g t) : Bool ;
   and allKnown (g : (Store Tm)) (ts : (List Tm)) |- (allKnown g ts) : Bool ;
@@ -787,7 +830,7 @@ Const known (g : (Store Tm)) (t : Tm) |- (known g t) : Bool ;
     (g : (Store Tm)) (n : Nat) |- (known g (param n)) =COMP= false : Bool ;
     (g : (Store Tm)) (k : Op) (ts : (List Tm)) |- (known g (op k ts)) =COMP= (allKnown g ts) : Bool ;
     (g : (Store Tm)) (k : Kind) (c : String) (ts : (List Tm))
-      |- (known g (symbol k c ts)) =COMP= (andb (isThere (recallFrom Tm (symbolKey k c) g)) (allKnown g ts)) : Bool ;
+      |- (known g (symbol k c ts)) =COMP= (andb (isKept Tm (recallFrom Tm (symbolKey k c) g)) (allKnown g ts)) : Bool ;
     (g : (Store Tm)) (k : Binder) (b : Tm) |- (known g (bind k b)) =COMP= (known g b) : Bool ;
     (g : (Store Tm)) (k : Local) (t : Tm) (b : Tm) |- (known g (bindAt k t b)) =COMP= (andb (known g t) (known g b)) : Bool ;
     (g : (Store Tm)) |- (allKnown g (nil Tm)) =COMP= true : Bool ;
@@ -814,216 +857,178 @@ Const hasSetGuard (ts : (List Tm)) |- (hasSetGuard ts) : Bool ;
     (t : Tm) (ts : (List Tm)) |- (hasSetGuard (cons Tm t ts)) =COMP= (orb (sameTm t (isSet (bound 0))) (hasSetGuard ts)) : Bool ;
 End ;
 
-abbrevTerm newName (A : type) (g : (Store Tm)) (key : (List Nat)) (a : (Answer A)) : (Answer A)
-  := (demand A (notb (isThere (recallFrom Tm key g))) "the name is used already" a) ;
-
-# The definition named c of the symbol f, which has n arguments, by the formula or class on the stack: its statement
-Const defined (g : (Store Tm)) (n : Nat) (f : String) (w : String) (st : (List Item)) |- (defined g n f w st) : (Answer Tm) ;
-  and memberDefinition (g : (Store Tm)) (n : Nat) (f : String) (b : Tm) |- (memberDefinition g n f b) : (Answer Tm) ;
-  and newSymbol (g : (Store Tm)) (k : Kind) (f : String) (d : Nat) (b : Tm) (a : Tm) |- (newSymbol g k f d b a) : (Answer Tm) ;
-  Computation
-    (g : (Store Tm)) (n : Nat) (f : String) (w : String) (b : Tm)
-      |- (defined g n f w (cons Item (aForm b) (nil Item)))
-         =COMP= (ite (Answer Tm) (eqString w "definePred") (newSymbol g predK f n b (allOver n (op2 iffO (symbol predK f (variables 0 n)) b))) (ite (Answer Tm) (eqString w "defineMember") (memberDefinition g n f b) (wrong Tm "a formula where a class is needed"))) : (Answer Tm) ;
-    (g : (Store Tm)) (n : Nat) (f : String) (w : String) (b : Tm)
-      |- (defined g n f w (cons Item (aClass b) (nil Item)))
-         =COMP= (ite (Answer Tm) (eqString w "defineClass") (newSymbol g operK f n b (allOver n (equal (symbol operK f (variables 0 n)) b))) (wrong Tm "a class where a formula is needed")) : (Answer Tm) ;
-    (g : (Store Tm)) (n : Nat) (f : String) (w : String) (st : (List Item))
-      |- (defined g n f w st) =COMP= (wrong Tm "a definition needs one formula or class") : (Answer Tm) ;
-    (g : (Store Tm)) (n : Nat) (f : String) (ts : (List Tm))
-      |- (memberDefinition g n f (op andO ts))
-         =COMP= (demand Tm (hasSetGuard ts) "a proper class may be an element" (newSymbol g operK f (succ n) (op andO ts) (allOver (succ n) (op2 iffO (op2 inO (bound 0) (symbol operK f (variables 1 n))) (op andO ts))))) : (Answer Tm) ;
-    (g : (Store Tm)) (n : Nat) (f : String) (b : Tm)
-      |- (memberDefinition g n f b) =COMP= (wrong Tm "a proper class may be an element") : (Answer Tm) ;
-    (g : (Store Tm)) (k : Kind) (f : String) (d : Nat) (b : Tm) (a : Tm)
-      |- (newSymbol g k f d b a)
-         =COMP= (newName Tm g (symbolKey k f) (demand Tm (closedAt d b) "a variable without a binder" (demand Tm (known g b) "a symbol without a definition, or a parameter" (done Tm a)))) : (Answer Tm) ;
-End ;
-
 # [WHY] The guard: some class has exactly the elements that the formula names only if they are sets.
+
+abbrevTerm isNew (g : (Store Tm)) (key : (List Nat)) : Bool := (notb (isKept Tm (recallFrom Tm key g))) ;
 
 # ==== the machine that reads a proof ====
 
-Const pushedOn (a : (Answer Seq)) (st : (List Item)) |- (pushedOn a st) : (Answer (List Item)) ;
-  Computation
-    (p : Seq) (st : (List Item)) |- (pushedOn (done Seq p) st) =COMP= (done (List Item) (cons Item (aProof p) st)) : (Answer (List Item)) ;
-    (m : String) (st : (List Item)) |- (pushedOn (wrong Seq m) st) =COMP= (wrong (List Item) m) : (Answer (List Item)) ;
-End ;
-
-Const rest (n : Nat) (st : (List Item)) |- (rest n st) : (List Item) ;
-  Computation
-    (st : (List Item)) |- (rest 0 st) =COMP= st : (List Item) ;
-    (n : Nat) |- (rest (succ n) (nil Item)) =COMP= (nil Item) : (List Item) ;
-    (n : Nat) (i : Item) (st : (List Item)) |- (rest (succ n) (cons Item i st)) =COMP= (rest n st) : (List Item) ;
-End ;
-
-abbrevTerm given (n : Nat) (a : (Answer Seq)) (st : (List Item)) : (Answer (List Item)) := (pushedOn a (rest n st)) ;
 abbrevTerm number (x : String) : Nat := (numberOf 0 (codes x)) ;
+abbrevTerm needParts : (Answer (List Item)) := (fault "a part is missing, or a formula stands for a class") ;
+abbrevTerm pushForm (t : Tm) (st : (List Item)) : (Answer (List Item)) := (done (List Item) (cons Item (aForm t) st)) ;
+abbrevTerm pushClass (t : Tm) (st : (List Item)) : (Answer (List Item)) := (done (List Item) (cons Item (aClass t) st)) ;
 
-# The last n formulas (isForm) or classes of st are given to k, before ts.
-Const parts (isForm : Bool) (n : Nat) (ts : (List Tm)) (st : (List Item)) (k (ts : (List Tm)) : Item) |- (parts isForm n ts st (ts. (k ts))) : (Answer (List Item)) ;
+# The last n formulas, or classes, of st are given to yes, before ts, with the rest of st.
+Const forms (n : Nat) (ts : (List Tm)) (st : (List Item)) (yes (ts : (List Tm)) (rest : (List Item)) : (Answer (List Item))) |- (forms n ts st (ts. rest. (yes ts rest))) : (Answer (List Item)) ;
   Computation
-    (isForm : Bool) (ts : (List Tm)) (st : (List Item)) (k (ts : (List Tm)) : Item)
-      |- (parts isForm 0 ts st (ts. (k ts))) =COMP= (done (List Item) (cons Item (k ts) st)) : (Answer (List Item)) ;
-    (n : Nat) (ts : (List Tm)) (t : Tm) (st : (List Item)) (k (ts : (List Tm)) : Item)
-      |- (parts true (succ n) ts (cons Item (aForm t) st) (ts. (k ts))) =COMP= (parts true n (cons Tm t ts) st (ts. (k ts))) : (Answer (List Item)) ;
-    (n : Nat) (ts : (List Tm)) (t : Tm) (st : (List Item)) (k (ts : (List Tm)) : Item)
-      |- (parts false (succ n) ts (cons Item (aClass t) st) (ts. (k ts)))
-         =COMP= (parts false n (cons Tm t ts) st (ts. (k ts))) : (Answer (List Item)) ;
-    (isForm : Bool) (n : Nat) (ts : (List Tm)) (st : (List Item)) (k (ts : (List Tm)) : Item)
-      |- (parts isForm (succ n) ts st (ts. (k ts)))
-         =COMP= (wrong (List Item) "a part is missing, or a formula stands for a class") : (Answer (List Item)) ;
+    (ts : (List Tm)) (st : (List Item)) (yes (ts : (List Tm)) (rest : (List Item)) : (Answer (List Item))) |- (forms 0 ts st (ts. rest. (yes ts rest))) =COMP= (yes ts st) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (st : (List Item)) (yes (ts : (List Tm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (forms (succ n) ts st (ts. rest. (yes ts rest))) =COMP= (popForm (Answer (List Item)) st (t. s1. (forms n (cons Tm t ts) s1 (ts. rest. (yes ts rest)))) needParts) : (Answer (List Item)) ;
+End ;
+Const classes (n : Nat) (ts : (List Tm)) (st : (List Item)) (yes (ts : (List Tm)) (rest : (List Item)) : (Answer (List Item))) |- (classes n ts st (ts. rest. (yes ts rest))) : (Answer (List Item)) ;
+  Computation
+    (ts : (List Tm)) (st : (List Item)) (yes (ts : (List Tm)) (rest : (List Item)) : (Answer (List Item))) |- (classes 0 ts st (ts. rest. (yes ts rest))) =COMP= (yes ts st) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (st : (List Item)) (yes (ts : (List Tm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (classes (succ n) ts st (ts. rest. (yes ts rest))) =COMP= (popClass (Answer (List Item)) st (t. s1. (classes n (cons Tm t ts) s1 (ts. rest. (yes ts rest)))) needParts) : (Answer (List Item)) ;
 End ;
 
-abbrevTerm forms (n : Nat) (st : (List Item)) (k (ts : (List Tm)) : Item) : (Answer (List Item)) := (parts true n (nil Tm) st (ts. (k ts))) ;
-abbrevTerm classes (n : Nat) (st : (List Item)) (k (ts : (List Tm)) : Item) : (Answer (List Item)) := (parts false n (nil Tm) st (ts. (k ts))) ;
-
-Const bodyOf (k : Binder) (st : (List Item)) (f (t : Tm) : Item) |- (bodyOf k st (t. (f t))) : (Answer (List Item)) ;
-  Computation
-    (k : Binder) (b : Tm) (st : (List Item)) (f (t : Tm) : Item)
-      |- (bodyOf k (cons Item (aForm b) st) (t. (f t))) =COMP= (done (List Item) (cons Item (f (bind k b)) st)) : (Answer (List Item)) ;
-    (k : Binder) (st : (List Item)) (f (t : Tm) : Item)
-      |- (bodyOf k st (t. (f t))) =COMP= (wrong (List Item) "a formula is needed below a binder") : (Answer (List Item)) ;
-End ;
-
-Const localOf (k : Local) (st : (List Item)) |- (localOf k st) : (Answer (List Item)) ;
-  Computation
-    (k : Local) (b : Tm) (t : Tm) (st : (List Item))
-      |- (localOf k (cons Item (aForm b) (cons Item (aClass t) st)))
-         =COMP= (done (List Item) (cons Item (aForm (bindAt k t b)) st)) : (Answer (List Item)) ;
-    (k : Local) (st : (List Item)) |- (localOf k st) =COMP= (wrong (List Item) "a class and a formula are needed") : (Answer (List Item)) ;
-End ;
-
-Const chosen (st : (List Item)) |- (chosen st) : (Answer (List Item)) ;
-  Computation
-    (t : Tm) (s : Tm) (p : Tm) (st : (List Item))
-      |- (chosen (cons Item (aClass t) (cons Item (aClass s) (cons Item (aForm p) st))))
-         =COMP= (done (List Item) (cons Item (aClass (op ifO (cons Tm p (cons Tm s (cons Tm t (nil Tm)))))) st)) : (Answer (List Item)) ;
-    (st : (List Item)) |- (chosen st) =COMP= (wrong (List Item) "a formula and two classes are needed") : (Answer (List Item)) ;
-End ;
+abbrevTerm twoForms (k : Op) (st : (List Item)) : (Answer (List Item))
+  := (popForm (Answer (List Item)) st (b. s1. (popForm (Answer (List Item)) s1 (a. s2. (pushForm (op2 k a b) s2)) needParts)) needParts) ;
+abbrevTerm twoClasses (st : (List Item)) : (Answer (List Item))
+  := (popClass (Answer (List Item)) st (b. s1. (popClass (Answer (List Item)) s1 (a. s2. (pushForm (op2 inO a b) s2)) needParts)) needParts) ;
+abbrevTerm negated (st : (List Item)) : (Answer (List Item)) := (popForm (Answer (List Item)) st (a. s1. (pushForm (op1 notO a) s1)) needParts) ;
+abbrevTerm formOf (k : Binder) (st : (List Item)) : (Answer (List Item)) := (popForm (Answer (List Item)) st (b. s1. (pushForm (bind k b) s1)) (fault "a formula is needed below a binder")) ;
+abbrevTerm classOf (k : Binder) (st : (List Item)) : (Answer (List Item)) := (popForm (Answer (List Item)) st (b. s1. (pushClass (bind k b) s1)) (fault "a formula is needed below a binder")) ;
+abbrevTerm localOf (k : Local) (st : (List Item)) : (Answer (List Item))
+  := (popForm (Answer (List Item)) st (b. s1. (popClass (Answer (List Item)) s1 (t. s2. (pushForm (bindAt k t b) s2)) (fault "a class and a formula are needed"))) (fault "a class and a formula are needed")) ;
+abbrevTerm chosen (st : (List Item)) : (Answer (List Item))
+  := (popClass (Answer (List Item)) st (t. s1. (popClass (Answer (List Item)) s1 (s. s2. (popForm (Answer (List Item)) s2 (p. s3. (pushClass (op ifO (cons Tm p (cons Tm s (cons Tm t (nil Tm))))) s3))
+       (fault "a formula and two classes are needed"))) (fault "a formula and two classes are needed"))) (fault "a formula and two classes are needed")) ;
 
 # What the instruction w without arguments makes of the stack
 abbrevTerm withNone (w : String) (st : (List Item)) : (Answer (List Item))
-  := (ite (Answer (List Item)) (eqString w "impE") (given 2 (impE st) st)
-     (ite (Answer (List Item)) (eqString w "impI") (given 2 (impI st) st)
-     (ite (Answer (List Item)) (eqString w "allE") (given 2 (allE st) st)
-     (ite (Answer (List Item)) (eqString w "all") (bodyOf allB st (t. (aForm t)))
-     (ite (Answer (List Item)) (eqString w "implies") (forms 2 st (ts. (aForm (op impO ts))))
-     (ite (Answer (List Item)) (eqString w "in") (classes 2 st (ts. (aForm (op inO ts))))
-     (ite (Answer (List Item)) (eqString w "iffE1") (given 1 (iffE1 st) st)
-     (ite (Answer (List Item)) (eqString w "iffE2") (given 1 (iffE2 st) st)
-     (ite (Answer (List Item)) (eqString w "iff") (forms 2 st (ts. (aForm (op iffO ts))))
-     (ite (Answer (List Item)) (eqString w "iffI") (given 2 (iffI st) st)
-     (ite (Answer (List Item)) (eqString w "some") (bodyOf someB st (t. (aForm t)))
-     (ite (Answer (List Item)) (eqString w "someI") (given 3 (someI st) st)
+  := (ite (Answer (List Item)) (eqString w "impE") (impE st)
+     (ite (Answer (List Item)) (eqString w "impI") (impI st)
+     (ite (Answer (List Item)) (eqString w "allE") (allE st)
+     (ite (Answer (List Item)) (eqString w "all") (formOf allB st)
+     (ite (Answer (List Item)) (eqString w "implies") (twoForms impO st)
+     (ite (Answer (List Item)) (eqString w "in") (twoClasses st)
+     (ite (Answer (List Item)) (eqString w "iffE1") (iffE1 st)
+     (ite (Answer (List Item)) (eqString w "iffE2") (iffE2 st)
+     (ite (Answer (List Item)) (eqString w "iff") (twoForms iffO st)
+     (ite (Answer (List Item)) (eqString w "iffI") (iffI st)
+     (ite (Answer (List Item)) (eqString w "some") (formOf someB st)
+     (ite (Answer (List Item)) (eqString w "someI") (someI st)
      (ite (Answer (List Item)) (eqString w "orE") (orE st)
-     (ite (Answer (List Item)) (eqString w "class") (bodyOf classB st (t. (aClass t)))
-     (ite (Answer (List Item)) (eqString w "classI") (given 3 (classI st) st)
-     (ite (Answer (List Item)) (eqString w "classE") (given 1 (classE st) st)
-     (ite (Answer (List Item)) (eqString w "not") (forms 1 st (ts. (aForm (op notO ts))))
-     (ite (Answer (List Item)) (eqString w "eps") (bodyOf epsB st (t. (aClass t)))
-     (ite (Answer (List Item)) (eqString w "notE") (given 2 (notE st) st)
-     (ite (Answer (List Item)) (eqString w "botE") (given 2 (botE st) st)
-     (ite (Answer (List Item)) (eqString w "notI") (given 2 (notI st) st)
+     (ite (Answer (List Item)) (eqString w "class") (classOf classB st)
+     (ite (Answer (List Item)) (eqString w "classI") (classI st)
+     (ite (Answer (List Item)) (eqString w "classE") (classE st)
+     (ite (Answer (List Item)) (eqString w "not") (negated st)
+     (ite (Answer (List Item)) (eqString w "eps") (classOf epsB st)
+     (ite (Answer (List Item)) (eqString w "notE") (notE st)
+     (ite (Answer (List Item)) (eqString w "botE") (botE st)
+     (ite (Answer (List Item)) (eqString w "notI") (notI st)
      (ite (Answer (List Item)) (eqString w "if") (chosen st)
-     (ite (Answer (List Item)) (eqString w "epsI") (given 1 (epsI st) st)
-     (ite (Answer (List Item)) (eqString w "excludedMiddle") (given 1 (excludedMiddle st) st)
-     (ite (Answer (List Item)) (eqString w "bot") (forms 0 st (ts. (aForm (op botO ts))))
-     (ite (Answer (List Item)) (eqString w "top") (forms 0 st (ts. (aForm (op topO ts))))
-     (ite (Answer (List Item)) (eqString w "topI") (given 0 (done Seq (seq (nil Hyp) (op0 topO))) st)
-     (ite (Answer (List Item)) (eqString w "ifDef") (given 3 (ifDef st) st)
-     (ite (Answer (List Item)) (eqString w "codeDef") (given 1 (codeDef st) st)
-     (ite (Answer (List Item)) (eqString w "exactlyOne") (bodyOf exactlyOneB st (t. (aForm t)))
-     (ite (Answer (List Item)) (eqString w "atMostOne") (bodyOf atMostOneB st (t. (aForm t)))
-     (ite (Answer (List Item)) (eqString w "the") (bodyOf theB st (t. (aClass t)))
-     (ite (Answer (List Item)) (eqString w "epsClass") (bodyOf epsClassB st (t. (aClass t)))
-     (ite (Answer (List Item)) (eqString w "exactlyOneDef") (given 1 (exactlyOneDef st) st)
-     (ite (Answer (List Item)) (eqString w "atMostOneDef") (given 1 (atMostOneDef st) st)
-     (ite (Answer (List Item)) (eqString w "theDef") (given 1 (theDef st) st)
+     (ite (Answer (List Item)) (eqString w "epsI") (epsI st)
+     (ite (Answer (List Item)) (eqString w "excludedMiddle") (excludedMiddle st)
+     (ite (Answer (List Item)) (eqString w "bot") (pushForm (op0 botO) st)
+     (ite (Answer (List Item)) (eqString w "top") (pushForm (op0 topO) st)
+     (ite (Answer (List Item)) (eqString w "topI") (proved (nil Hyp) (op0 topO) st)
+     (ite (Answer (List Item)) (eqString w "ifDef") (ifDef st)
+     (ite (Answer (List Item)) (eqString w "codeDef") (codeDef st)
+     (ite (Answer (List Item)) (eqString w "exactlyOne") (formOf exactlyOneB st)
+     (ite (Answer (List Item)) (eqString w "atMostOne") (formOf atMostOneB st)
+     (ite (Answer (List Item)) (eqString w "the") (classOf theB st)
+     (ite (Answer (List Item)) (eqString w "epsClass") (classOf epsClassB st)
+     (ite (Answer (List Item)) (eqString w "exactlyOneDef") (exactlyOneDef st)
+     (ite (Answer (List Item)) (eqString w "atMostOneDef") (atMostOneDef st)
+     (ite (Answer (List Item)) (eqString w "theDef") (theDef st)
      (ite (Answer (List Item)) (eqString w "let") (localOf letL st)
      (ite (Answer (List Item)) (eqString w "subst") (localOf substL st)
-     (ite (Answer (List Item)) (eqString w "letDef") (given 2 (letDef st) st)
-     (ite (Answer (List Item)) (eqString w "substDef") (given 2 (substDef st) st)
-     (ite (Answer (List Item)) (eqString w "epsClassI") (given 1 (epsClassI st) st)
-     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w))))))))))))))))))))))))))))))))))))))))))) ;
+     (ite (Answer (List Item)) (eqString w "letDef") (letDef st)
+     (ite (Answer (List Item)) (eqString w "substDef") (substDef st)
+     (ite (Answer (List Item)) (eqString w "epsClassI") (epsClassI st)
+     (fault (cat "an unknown instruction, or a wrong number of arguments: " w))))))))))))))))))))))))))))))))))))))))))) ;
 # The same with one argument x, and with the two arguments x and y
 abbrevTerm withOne (w : String) (x : String) (st : (List Item)) : (Answer (List Item))
-  := (ite (Answer (List Item)) (eqString w "allI") (given 1 (allI (number x) st) st)
-     (ite (Answer (List Item)) (eqString w "andE") (given 1 (andE (number x) st) st)
-     (ite (Answer (List Item)) (eqString w "and") (forms (number x) st (ts. (aForm (op andO ts))))
-     (ite (Answer (List Item)) (eqString w "andI") (andI (number x) (nil Hyp) (nil Tm) st (p. st1. (done (List Item) (cons Item (aProof p) st1))))
-     (ite (Answer (List Item)) (eqString w "orI") (given 2 (orI (number x) st) st)
-     (ite (Answer (List Item)) (eqString w "or") (forms (number x) st (ts. (aForm (op orO ts))))
-     (ite (Answer (List Item)) (eqString w "someE") (given 3 (someE (number x) st) st)
-     (ite (Answer (List Item)) (eqString w "bound") (classes 0 st (ts. (aClass (bound (number x)))))
-     (ite (Answer (List Item)) (eqString w "param") (classes 0 st (ts. (aClass (param (number x)))))
-     (ite (Answer (List Item)) (eqString w "name") (classes 0 st (ts. (aClass (symbol nameK x ts))))
-     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)))))))))))) ;
+  := (ite (Answer (List Item)) (eqString w "allI") (allI (number x) st)
+     (ite (Answer (List Item)) (eqString w "andE") (andE (number x) st)
+     (ite (Answer (List Item)) (eqString w "and") (forms (number x) (nil Tm) st (ts. rest. (pushForm (op andO ts) rest)))
+     (ite (Answer (List Item)) (eqString w "andI") (andI (number x) (nil Hyp) (nil Tm) st)
+     (ite (Answer (List Item)) (eqString w "orI") (orI (number x) st)
+     (ite (Answer (List Item)) (eqString w "or") (forms (number x) (nil Tm) st (ts. rest. (pushForm (op orO ts) rest)))
+     (ite (Answer (List Item)) (eqString w "someE") (someE (number x) st)
+     (ite (Answer (List Item)) (eqString w "bound") (pushClass (bound (number x)) st)
+     (ite (Answer (List Item)) (eqString w "param") (pushClass (param (number x)) st)
+     (ite (Answer (List Item)) (eqString w "name") (pushClass (symbol nameK x (nil Tm)) st)
+     (fault (cat "an unknown instruction, or a wrong number of arguments: " w)))))))))))) ;
 abbrevTerm withTwo (w : String) (x : String) (y : String) (st : (List Item)) : (Answer (List Item))
-  := (ite (Answer (List Item)) (eqString w "pred") (classes (number x) st (ts. (aForm (symbol predK y ts))))
-     (ite (Answer (List Item)) (eqString w "op") (classes (number x) st (ts. (aClass (symbol operK y ts))))
-     (ite (Answer (List Item)) (eqString w "letter") (classes (number x) st (ts. (aForm (symbol letterK y ts))))
-     (ite (Answer (List Item)) (eqString w "code") (classes (number x) st (ts. (aClass (symbol codeK y ts))))
-     (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)))))) ;
-# ws: the words to come; xs: the arguments read since the last instruction, the last one first; st: the formulas, classes and proofs,
+  := (ite (Answer (List Item)) (eqString w "pred") (classes (number x) (nil Tm) st (ts. rest. (pushForm (symbol predK y ts) rest)))
+     (ite (Answer (List Item)) (eqString w "op") (classes (number x) (nil Tm) st (ts. rest. (pushClass (symbol operK y ts) rest)))
+     (ite (Answer (List Item)) (eqString w "letter") (classes (number x) (nil Tm) st (ts. rest. (pushForm (symbol letterK y ts) rest)))
+     (ite (Answer (List Item)) (eqString w "code") (classes (number x) (nil Tm) st (ts. rest. (pushClass (symbol codeK y ts) rest)))
+     (fault (cat "an unknown instruction, or a wrong number of arguments: " w)))))) ;
+
+# the line of an entry, and the lines l after it
+abbrevTerm line (w : String) (c : String) (a : Tm) (l : String) : String := (cat w (cat " " (cat c (cat " : " (show a (cat "\n" l)))))) ;
+
+# ws: the words to come; args: the arguments read since the last instruction, the last one first; st: the formulas, classes and proofs,
 # the last one first; kept: those that are kept; g: the signature; h: the number for the next hypothesis
-Const run (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (run ws xs st kept g h) : String ;
-  and went (ws : (List Word)) (a : (Answer (List Item))) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (went ws a kept g h) : String ;
-  and assumed (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (assumed ws st kept g h) : String ;
-  and keptTop (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (keptTop x ws st kept g h) : String ;
+# (stated w c a ...): the entry c with the formula a. (defined w c k f n b a ...): the symbol f with n arguments has the definition c, the formula a with the right side b.
+Const run (ws : (List Word)) (args : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (run ws args st kept g h) : String ;
+  and obey (w : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (obey w args ws st kept g h) : String ;
+  and went (o : (Answer (List Item))) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (went o ws kept g h) : String ;
+  and doAssume (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doAssume ws st kept g h) : String ;
+  and doKeep (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doKeep x ws st kept g h) : String ;
   and doTheorem (c : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doTheorem c ws st kept g h) : String ;
   and doAxiom (c : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doAxiom c ws st kept g h) : String ;
-  and stated (w : String) (c : String) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (stated w c a ws kept g h) : String ;
+  and doPrimitive (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doPrimitive f ws st kept g h) : String ;
   and doDefine (w : String) (c : String) (f : String) (n : Nat) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doDefine w c f n ws st kept g h) : String ;
+  and stated (w : String) (c : String) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (stated w c a ws kept g h) : String ;
+  and defined (w : String) (c : String) (k : Kind) (f : String) (n : Nat) (b : Tm) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (defined w c k f n b a ws kept g h) : String ;
   Computation
-    (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (nil Word) xs st kept g h) =COMP= "end\n" : String ;
-    (x : String) (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (cons Word (argument x) ws) xs st kept g h) =COMP= (run ws (cons String x xs) st kept g h) : String ;
-    (w : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (cons Word (instruction w) ws) (nil String) st kept g h)
-         =COMP= (ite String (eqString w "assume") (assumed ws st kept g h) (ite String (eqString w "forget") (run ws (nil String) st (emptyStore Item) g h) (went ws (withNone w st) kept g h))) : String ;
-    (w : String) (ws : (List Word)) (x : String) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (cons Word (instruction w) ws) (cons String x (nil String)) st kept g h)
-         =COMP= (ite String (eqString w "ref") (recalled Item (recallFrom Item (codes x) kept) (i. (run ws (nil String) (cons Item i st) kept g h))) (ite String (eqString w "keep") (keptTop x ws st kept g h) (ite String (eqString w "theorem") (doTheorem x ws st kept g h) (ite String (eqString w "cite") (recalled Tm (recallFrom Tm (statementKey x) g) (a. (run ws (nil String) (cons Item (aProof (seq (nil Hyp) a)) st) kept g h))) (ite String (eqString w "axiom") (doAxiom x ws st kept g h) (ite String (eqString w "primitive") (cat "primitive " (cat x (cat "\n" (recalled Tm (newName Tm g (symbolKey operK x) (done Tm (op0 topO))) (u. (run ws (nil String) st kept (keepIn Tm (symbolKey operK x) (op0 topO) g) h)))))) (went ws (withOne w x st) kept g h))))))) : String ;
-    (w : String) (ws : (List Word)) (y : String) (x : String) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (cons Word (instruction w) ws) (cons String y (cons String x (nil String))) st kept g h)
-         =COMP= (went ws (withTwo w x y st) kept g h) : String ;
-    (w : String) (ws : (List Word)) (z : String) (y : String) (x : String) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (cons Word (instruction w) ws) (cons String z (cons String y (cons String x (nil String)))) st kept g h)
-         =COMP= (doDefine w x y (number z) ws st kept g h) : String ;
-    (w : String) (ws : (List Word)) (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (run (cons Word (instruction w) ws) xs st kept g h) =COMP= "error: an instruction has too many arguments\n" : String ;
-    (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (went ws (done (List Item) st) kept g h) =COMP= (run ws (nil String) st kept g h) : String ;
-    (ws : (List Word)) (m : String) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (went ws (wrong (List Item) m) kept g h) =COMP= (cat "error: " (cat m "\n")) : String ;
-    (ws : (List Word)) (a : Tm) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (assumed ws (cons Item (aForm a) st) kept g h)
-         =COMP= (ite String (closedAt 0 a) (run ws (nil String) (cons Item (aProof (seq (cons Hyp (hyp h a (limit 0 a)) (nil Hyp)) a)) st) kept g (succ h)) "error: assume: a variable without a binder\n") : String ;
-    (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (assumed ws st kept g h) =COMP= "error: assume: a formula is needed\n" : String ;
-    (x : String) (ws : (List Word)) (i : Item) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (keptTop x ws (cons Item i st) kept g h) =COMP= (run ws (nil String) (cons Item i st) (keepIn Item (codes x) i kept) g h) : String ;
-    (x : String) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (keptTop x ws (nil Item) kept g h) =COMP= "error: keep: the stack is empty\n" : String ;
-    (c : String) (ws : (List Word)) (a : Tm) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (doTheorem c ws (cons Item (aProof (seq (nil Hyp) a)) (nil Item)) kept g h) =COMP= (stated "theorem" c a ws kept g h) : String ;
-    (c : String) (ws : (List Word)) (i : Hyp) (hs : (List Hyp)) (a : Tm) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (doTheorem c ws (cons Item (aProof (seq (cons Hyp i hs) a)) (nil Item)) kept g h) =COMP= "error: theorem: a hypothesis is left\n" : String ;
-    (c : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (doTheorem c ws st kept g h) =COMP= "error: theorem: one proof is needed\n" : String ;
-    (c : String) (ws : (List Word)) (a : Tm) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (doAxiom c ws (cons Item (aForm a) (nil Item)) kept g h)
-         =COMP= (ite String (andb (closedAt 0 a) (known g a)) (stated "axiom" c a ws kept g h) "error: axiom: a variable without a binder or a symbol without a definition\n") : String ;
-    (c : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (doAxiom c ws st kept g h) =COMP= "error: axiom: one formula is needed\n" : String ;
-    (w : String) (c : String) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (stated w c a ws kept g h)
-         =COMP= (recalled Tm (newName Tm g (statementKey c) (done Tm (op0 topO))) (u. (cat w (cat " " (cat c (cat " : " (show a (cat "\n" (run ws (nil String) (nil Item) kept (keepIn Tm (statementKey c) a g) h))))))))) : String ;
-    (w : String) (c : String) (f : String) (n : Nat) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat)
-      |- (doDefine w c f n ws st kept g h)
-         =COMP= (recalled Tm (defined g n f w st) (a. (stated w c a ws kept (keepIn Tm (symbolKey (ite Kind (eqString w "definePred") predK operK) f) (op0 topO) g) h))) : String ;
+    (args : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (run (nil Word) args st kept g h)
+      =COMP= "end\n" : String ;
+    (x : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (run (cons Word (argument x) ws) args st kept g h)
+      =COMP= (run ws (cons String x args) st kept g h) : String ;
+    (w : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (run (cons Word (instruction w) ws) args st kept g h)
+      =COMP= (obey w args ws st kept g h) : String ;
+    (w : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (obey w (nil String) ws st kept g h)
+      =COMP= (ite String (eqString w "assume") (doAssume ws st kept g h)
+        (ite String (eqString w "forget") (run ws (nil String) st (emptyStore Item) g h) (went (withNone w st) ws kept g h))) : String ;
+    (w : String) (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (obey w (cons String x (nil String)) ws st kept g h)
+      =COMP= (ite String (eqString w "ref") (recalled Item (recallFrom Item (codes x) kept) (i. (run ws (nil String) (cons Item i st) kept g h)))
+        (ite String (eqString w "keep") (doKeep x ws st kept g h)
+        (ite String (eqString w "theorem") (doTheorem x ws st kept g h)
+        (ite String (eqString w "cite") (recalled Tm (recallFrom Tm (statementKey x) g) (a. (run ws (nil String) (cons Item (aProof (seq (nil Hyp) a)) st) kept g h)))
+        (ite String (eqString w "axiom") (doAxiom x ws st kept g h)
+        (ite String (eqString w "primitive") (doPrimitive x ws st kept g h)
+        (went (withOne w x st) ws kept g h))))))) : String ;
+    (w : String) (y : String) (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (obey w (cons String y (cons String x (nil String))) ws st kept g h)
+      =COMP= (went (withTwo w x y st) ws kept g h) : String ;
+    (w : String) (z : String) (y : String) (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (obey w (cons String z (cons String y (cons String x (nil String)))) ws st kept g h)
+      =COMP= (doDefine w x y (number z) ws st kept g h) : String ;
+    (w : String) (z : String) (y : String) (x : String) (v : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (obey w (cons String z (cons String y (cons String x (cons String v args)))) ws st kept g h)
+      =COMP= "error: an instruction has too many arguments\n" : String ;
+    (st : (List Item)) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (went (done (List Item) st) ws kept g h)
+      =COMP= (run ws (nil String) st kept g h) : String ;
+    (m : String) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (went (wrong (List Item) m) ws kept g h)
+      =COMP= (cat "error: " (cat m "\n")) : String ;
+    (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doAssume ws st kept g h)
+      =COMP= (popForm String st (a. s1. (ite String (closedAt 0 a) (run ws (nil String) (cons Item (aProof (seq (cons Hyp (hyp h a (limit 0 a)) (nil Hyp)) a)) s1) kept g (succ h)) "error: assume: a variable without a binder\n")) "error: assume: a formula is needed\n") : String ;
+    (x : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doKeep x ws st kept g h)
+      =COMP= (onCons Item String st (i. s1. (run ws (nil String) (cons Item i s1) (keepIn Item (codes x) i kept) g h)) "error: keep: the stack is empty\n") : String ;
+    (c : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doTheorem c ws st kept g h)
+      =COMP= (popProof String st (hs. a. s1. (onNil Item String s1 (onNil Hyp String hs (stated "theorem" c a ws kept g h) "error: theorem: a hypothesis is left\n") "error: theorem: one proof is needed\n")) "error: theorem: one proof is needed\n") : String ;
+    (c : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doAxiom c ws st kept g h)
+      =COMP= (popForm String st (a. s1. (onNil Item String s1 (ite String (andb (closedAt 0 a) (known g a)) (stated "axiom" c a ws kept g h) "error: axiom: a variable without a binder or a symbol without a definition\n") "error: axiom: one formula is needed\n")) "error: axiom: one formula is needed\n") : String ;
+    (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doPrimitive f ws st kept g h)
+      =COMP= (ite String (isNew g (symbolKey operK f)) (cat "primitive " (cat f (cat "\n" (run ws (nil String) st kept (keepIn Tm (symbolKey operK f) (op0 topO) g) h)))) "error: the name is used already\n") : String ;
+    (w : String) (c : String) (f : String) (n : Nat) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (doDefine w c f n ws st kept g h)
+      =COMP= (ite String (eqString w "definePred")
+        (popForm String st (b. s1. (onNil Item String s1 (defined "definePred" c predK f n b (allOver n (op2 iffO (symbol predK f (variables 0 n)) b)) ws kept g h) "error: a formula is needed\n")) "error: a formula is needed\n")
+        (ite String (eqString w "defineClass")
+        (popClass String st (b. s1. (onNil Item String s1 (defined "defineClass" c operK f n b (allOver n (equal (symbol operK f (variables 0 n)) b)) ws kept g h) "error: a class is needed\n")) "error: a class is needed\n")
+        (ite String (eqString w "defineMember")
+        (popForm String st (b. s1. (onNil Item String s1 (isOp String andO b (ts. (ite String (hasSetGuard ts) (defined "defineMember" c operK f (succ n) (op andO ts) (allOver (succ n) (op2 iffO (op2 inO (bound 0) (symbol operK f (variables 1 n))) (op andO ts))) ws kept g h) "error: a proper class may be an element\n")) "error: a proper class may be an element\n") "error: a formula is needed\n")) "error: a formula is needed\n")
+        "error: an unknown instruction, or a wrong number of arguments\n"))) : String ;
+    (w : String) (c : String) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (stated w c a ws kept g h)
+      =COMP= (ite String (isNew g (statementKey c)) (line w c a (run ws (nil String) (nil Item) kept (keepIn Tm (statementKey c) a g) h)) "error: the name is used already\n") : String ;
+    (w : String) (c : String) (k : Kind) (f : String) (n : Nat) (b : Tm) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (defined w c k f n b a ws kept g h)
+      =COMP= (ite String (isNew g (symbolKey k f))
+        (ite String (closedAt n b)
+        (ite String (known g b) (stated w c a ws kept (keepIn Tm (symbolKey k f) (op0 topO) g) h)
+        "error: a symbol without a definition, or a parameter\n") "error: a variable without a binder\n") "error: the name is used already\n") : String ;
 End ;
 
 # ==== what every proof begins with ====
