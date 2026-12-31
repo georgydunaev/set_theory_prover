@@ -37,39 +37,39 @@ Section (f : (ComplexFun Z X)) (a : (InL2 f)) (a' : (InL2 (Mul f))) (x z : (el G
 let c := ((B z) x) ;
 Schema product_as_integral : (((Inner (Mul f)) f) c) := ((fst (snd s)) (Mul f) f a' a z x i' i) ;
 Schema weighted_square_integral : (Integral (fn (t : X) => ((V t) * (sqabs (f t)))) (rpart c)) :=
-  (integral_is_same em K complete X L I w (fn (t : X) => (rpart ((conj ((Mul f) t)) *_Z (f t)))) (rpart c)
-    (fst (product_as_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f a a' x z i i'))
-    (fn (t : X) => ((V t) * (sqabs (f t)))) (fn (t : X) => (real_form_real_part Z rpart ipart join p (V t) (f t)))) ;
+  (integral_is_same em complete w
+    (fst (product_as_integral em complete w p cc un uc pr l s q above a a' i i')) (fn (t : X) => (real_form_real_part p))) ;
 Schema product_is_real : (Id Number c (complex (rpart c))) :=
   proof
     have im : (Integral (fn (t : X) => (ipart ((conj ((Mul f) t)) *_Z (f t)))) (ipart (complex (rpart c)))) by
-      (transport Real (r. (Integral (fn (t : X) => (ipart ((conj ((Mul f) t)) *_Z (f t)))) r)) 0 (ipart (complex (rpart c)))
-         (eq_sym Real (ipart (complex (rpart c))) 0 (real_imag_part Z rpart ipart join p (rpart c)))
-        (integral_is_same em K complete X L I w (fn (t : X) => 0) 0 (integral_of_zero_function em K complete X L I w)
-           (fn (t : X) => (ipart ((conj ((Mul f) t)) *_Z (f t))))
-          (fn (t : X) => (eq_sym Real (ipart ((conj ((Mul f) t)) *_Z (f t))) 0 (real_form_imag_part Z rpart ipart join p (V t) (f t))))))
+      (transport (r. (Integral (fn (t : X) => (ipart ((conj ((Mul f) t)) *_Z (f t)))) r))
+         (eq_sym (real_imag_part p (rpart c)))
+        (integral_is_same em complete w (integral_of_zero_function em complete w)
+          (fn (t : X) => (eq_sym (real_form_imag_part p)))))
     have re : (Integral (fn (t : X) => (rpart ((conj ((Mul f) t)) *_Z (f t)))) (rpart (complex (rpart c)))) by
-      (transport Real (r. (Integral (fn (t : X) => (rpart ((conj ((Mul f) t)) *_Z (f t)))) r)) (rpart c) (rpart (complex (rpart c)))
-         (eq_sym Real (rpart (complex (rpart c))) (rpart c) (real_real_part Z rpart ipart join p (rpart c)))
-        (fst (product_as_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f a a' x z i i')))
-    show (Id Number c (complex (rpart c))) by (l2_inner Z X L I rpart ipart l G m B Q R s (Mul f) a' z i' f a x i (complex (rpart c)) (both re im))
+      (transport (r. (Integral (fn (t : X) => (rpart ((conj ((Mul f) t)) *_Z (f t)))) r))
+         (eq_sym (real_real_part p (rpart c)))
+        (fst (product_as_integral em complete w p cc un uc pr l s q above a a' i i')))
+    show (Id Number c (complex (rpart c))) by (l2_inner l s a' i' a i (both re im))
   qed ;
 Schema weighted_square_above : (-M) * (Q x) <= rpart c :=
   proof
-    have u : (((Inner f) f) (complex (Q x))) by (transport Number (r. (((Inner f) f) r)) ((B x) x) (complex (Q x)) (eq_sym Number (complex (Q x)) ((B x) x) (square_real Space x)) ((fst (snd s)) f f a a x x i i))
-    show (-M) * (Q x) <= rpart c by (integral_is_monotone em K complete X L I w (fn (t : X) => ((-M) * (sqabs (f t)))) ((-M) * (Q x))
-        (integral_is_multiple em K complete X L I w (-M) (fn (t : X) => (sqabs (f t))) (Q x) (l2_square_integral em Z complete X L I w rpart ipart join p f (Q x) u))
-        (fn (t : X) => ((V t) * (sqabs (f t)))) (rpart c) (weighted_square_integral em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f a a' x z i i')
-        (fn (t : X) => (fmul_le_right K (-M) (V t) (sqabs (f t)) (square_nonneg_parts Z rpart ipart join p (f t)) (above t))))
+    have u : (((Inner f) f) (complex (Q x))) by (transport (r. (((Inner f) f) r)) (eq_sym (square_real Space x)) ((fst (snd s)) f f a a x x i i))
+    show (-M) * (Q x) <= rpart c by (integral_is_monotone em complete w
+        (integral_is_multiple em complete w (-M) (l2_square_integral em complete w p u))
+          (weighted_square_integral em complete w p cc un uc pr l s q above a a' i i')
+        (fn (t : X) => (fmul_le_right (square_nonneg_parts p) (above t))))
   qed ;
 Schema product_swapped : (Id Number c ((B x) z)) :=
-  (multiplied_products em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V f f a a a' a' x z x z i i' i i') ;
+  (multiplied_products em complete w p cc un uc pr l s a a a' a' i i' i i') ;
 Schema multiplier_value_above : (Exists (r : Real) * (Both (0 <= r + M * (Q x)) (Id Number (complex r) ((B x) z)))) :=
-  (exists_intro (rpart c) (both (bound_moved_over K M (Q x) (rpart c) (weighted_square_above em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f a a' x z i i'))
-    (eq_trans (eq_sym (product_is_real em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f a a' x z i i')) (product_swapped em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f a a' x z i i')))) ;
+  (exists_intro (rpart c) (both (bound_moved_over (weighted_square_above em complete w p cc un uc pr l s q above a a' i i'))
+    (eq_trans (eq_sym (product_is_real em complete w p cc un uc pr l s q above a a' i i'))
+      (product_swapped em complete w p cc un uc pr l s q above a a' i i')))) ;
 End ;
 # See the head of the file.
 Schema multiplier_graph_bounded_below : (BoundedBelowGraph Space Graph M) :=
-  (both (multiplier_graph_symmetric em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q)
-    (fn (x z : (el G)) (g : ((Graph x) z)) => (exists_elim (f. h. (multiplier_value_above em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s V q M above f (fst (fst h)) (snd (fst h)) x z (fst (snd h)) (snd (snd h)))) g))) ;
+  (both multiplier_graph_symmetric
+    (fn (x z : (el G)) (g : ((Graph x) z)) => (exists_elim (f. h. (multiplier_value_above em complete w p cc un uc pr l s q above (fst (fst h)) (snd (fst h))
+      (fst (snd h)) (snd (snd h)))) g))) ;
 End ;

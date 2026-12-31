@@ -221,6 +221,7 @@ integration/l2_multiplier | Multiplication by a bounded function on L^2
 integration/l2_pulled | Unitary operators from maps that keep integrals
 integration/l2_power_space | L^2(K^n) for complex and real functions
 integration/l2_unbounded_multiplier | Multiplication by an unbounded function on L^2
+integration/l2_multiplier_bound | Multiplication by a function that is bounded below
 integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
 integration/power_multiplier | Multiplication operators on L^2(K^n)
 integration/null_slices | A closed set with null slices is a null set
@@ -742,6 +743,12 @@ functional_analysis/function_vectors | Real functions as vectors, and the operat
 functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
 functional_analysis/smooth_slopes | Smooth functions near a C^1 function and near its derivative
 functional_analysis/compact_slopes | The operator i d/dt on the line and on the half line
+functional_analysis/line_exponential | The function e^(-t) on the whole line
+functional_analysis/slope_defects | The functions f' - r f, for C^1 functions f with compact support
+functional_analysis/weighted_defects | The solutions of T* w = conj(s) w for i d/dt, from the integral of a weight
+functional_analysis/decay_weights | The integrals of e^t h(t) and e^(-t) h(t) over the half line
+functional_analysis/half_line_derivative | The operator i d/dt on the half line has no self-adjoint extension
+functional_analysis/semibounded_examples | The Laplacian with a potential that is bounded below
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator

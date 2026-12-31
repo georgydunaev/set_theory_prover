@@ -189,7 +189,7 @@ Schema unit_hump_with_bound (s : Scalar) (s0 : 0 < s) (w : s * b - s * a = 1 + 1
   qed ;
 Schema unit_hump_of_scale (s : Scalar) (s0 : 0 < s) (w : s * b - s * a = 1 + 1) :
   (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
-  (exists_elim (g. q. exists_elim (G. q. exists_intro g (exists_intro G (exists_intro s q))) q) (unit_hump_with_bound em K complete O F h av a b s s0 w)) ;
+  (exists_elim (g. q. exists_elim (G. q. exists_intro g (exists_intro G (exists_intro s q))) q) (unit_hump_with_bound em complete O h av s0 w)) ;
 Schema unit_hump (l : a < b) : (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
   (unit_hump_of_scale (fmul_pos (finv_pos (fsub_pos l)) (fadd_pos_right (fst (fzero_lt_one K)) fzero_lt_one)) (two_over_length l)) ;
 Schema smooth_is_curve (g : RealMap) (p : Smooth a b g) (u v : Scalar) : CurveContinuous K Line g u v :=
