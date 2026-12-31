@@ -6,7 +6,7 @@
 #   gramCut one w n         the operator x -> x minus its parts along v(0), ..., v(n - 1)
 #   gramVector one w n      v(n) = one(w(n) minus its parts along v(0), ..., v(n - 1))
 #   IsUnitSystem v          each v(n) has length 1 or is 0, and v(n) is orthogonal to each later v(k)
-#   IsTotal w               only 0 is orthogonal to all w(n)
+#   IsTotalSequence w               only 0 is orthogonal to all w(n)
 # Proved:
 # - normalizer_from_norm: one(y) = y/|y| is such a function (with 1/0 any number);
 # - gram_system: the v(n) are such a system;
@@ -38,7 +38,7 @@ abbrevTerm gramVector (one : Operator E) (w : Sequence E) : Sequence E := (fn (n
 abbrevFm IsUnitSystem (v : Sequence E) := Both (Forall (n : Nat) -> Or (sqnorm (v n) =_R 1_R) (v n = 0)) (Forall (n k : Nat) -> inner (v n) (v (nadd (succ n) k)) =_C 0_C) ;
 # See the head of the file.
 # Example: (1, 0), (1, 1), (0, 0), (0, 0), ... in R^2. Counterexample: (1, 0), (2, 0), (3, 0), ... in R^2.
-abbrevFm IsTotal (w : Sequence E) := (Forall (x : Vec) (o : (Forall (n : Nat) -> inner (w n) x =_C 0_C)) -> x = 0) ;
+abbrevFm IsTotalSequence (w : Sequence E) := (Forall (x : Vec) (o : (Forall (n : Nat) -> inner (w n) x =_C 0_C)) -> x = 0) ;
 
 Schema less_multiple (u y z : Vec) (c : Complex) : inner u (y - c \Scaling z) =_C inner u y -_C c *_C inner u z :=
   (eq_trans (group_hom_sub (t. s. ip_add_right u t s) y (c \Scaling z)) (eq_map (t. inner u y -_C t) (ip_scale_right E c u z))) ;
@@ -68,7 +68,7 @@ Schema cut_keeps_products (n : Nat) : (Forall (y : Vec) -> inner x ((Cut n) y) =
       (eq_trans (calc inner x ((Cut n) y) -_C inner (v n) ((Cut n) y) *_C inner x (v n) =_C inner x ((Cut n) y) -_C inner (v n) ((Cut n) y) *_C 0_C by turned_orthogonal (o n)
         =_C inner x ((Cut n) y) -_C 0_C by ring_mul_zero (cf_ring (field_of E)) (inner (v n) ((Cut n) y)) =_C inner x ((Cut n) y) by algebra) (h y))))) n) ;
 End ;
-Schema gram_total (t : IsTotal E w) : IsTotal E v :=
+Schema gram_total (t : IsTotalSequence E w) : IsTotalSequence E v :=
   (fn (x : Vec) (o : (Forall (n : Nat) -> inner (v n) x =_C 0_C)) => (t x (fn (n : Nat) =>
     (turned_orthogonal (eq_trans (eq_sym ((cut_keeps_products E one nz w x o (succ n)) (w n))) (eq_trans (eq_map (z. inner x z) (own_cut_nothing nz w n)) right_nothing)))))) ;
 End ;
@@ -99,13 +99,13 @@ Schema nothing_beside_unit (y u : Vec) (c : Complex) (a : sqnorm u =_R 1_R) (e :
     show z = 0 by ip_definite (both_beside E z y u (inner u y) q p)
   qed ;
 Schema nothing_from_nothing (y : Vec) (e : y = 0) : one y = 0 := (eq_trans (eq_map (z. complex (finv Reals (n y)) \Scaling z) e) (group_hom_zero (vectors E) (vectors E) (r. complex (finv Reals (n y)) \Scaling r) (r. s. scale_sum_of_vectors E (complex (finv Reals (n y))) r s))) ;
-Schema nothing_less (y u : Vec) (e : y = 0) (g : u = 0) : y - inner u y \Scaling u = 0 :=
+Schema nothing_less_part (y u : Vec) (e : y = 0) (g : u = 0) : y - inner u y \Scaling u = 0 :=
   (eq_trans (eq_map (z. y - inner u y \Scaling z) g) (eq_trans (eq_map (z. z - inner u y \Scaling 0) e)
     (eq_trans (eq_map (z. 0 - z) (group_hom_zero (vectors E) (vectors E) (r. inner u y \Scaling r) (r. s. scale_sum_of_vectors E (inner u y) r s))) (group_neg_right 0)))) ;
 # See the head of the file.
 Schema normalizer_from_norm (em : ExcludedMiddle) : IsNormalizer E one :=
   (fn (y : Vec) => (or_elim
-    (e. (both (or_right (nothing_from_nothing nq e)) (both (nothing_less nq e (nothing_from_nothing nq e)) (exists_intro (complex (finv Reals (n y))) refl))))
+    (e. (both (or_right (nothing_from_nothing nq e)) (both (nothing_less_part nq e (nothing_from_nothing nq e)) (exists_intro (complex (finv Reals (n y))) refl))))
     (d. (both (or_left (norm_makes_unit nq d)) (both (nothing_beside_unit nq (norm_makes_unit nq d) (unit_times_length nq d)) (exists_intro (complex (finv Reals (n y))) refl))))
     (em (y = 0)))) ;
 End ;
