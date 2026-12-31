@@ -41,6 +41,13 @@ Schema means_tend_everywhere (small : (Forall (e : Scalar) (e0 : 0 < e) -> (Exis
         (fn (a : Scalar) (a0 : 0 < a) => (exists_elim (n. o. (exists_intro n (exists_elim (G. j. (fle_trans (integral_is_monotone em complete w (jh n) (fst j) (fn (x : X) => (fle_refl (h n x)))) (snd j))) o))) ((small a) a0)))) (fn (x : X) (n : Not (TendsTo K (fn (k : Nat) => (M k f) x) c)) (g : HasSmallMeans em K complete X L I w unit cc un uc pr T keeps (C + |c|) (mean_gap_bound_nonneg unit cc un uc pr keeps com d C0 lf fb) d h x) => (n (means_tend_at g)))))
     (integrals_exist em complete w un (fn (j : Nat) => (gap_integrable unit cc un uc pr keeps com d C0 lf fb c j)))) ;
 End ;
+Schema gap_of_total (H : Scalar) (jf : Has f H) (c : Scalar) (n : Nat) (G : Scalar) (j : Has (fn (x : X) => |(M n f) x - c|) G) : |H - c| <= G :=
+  (fabs_le K (H - c) G (integral_is_monotone em complete w (integral_is_difference em complete w (cube_mean_total em K complete X L I w T keeps d f H jf n) (total_of_constant em K complete X L I w unit c)) j (fn (x : X) => (fle_abs K ((M n f) x - c))))
+    (fle_eq (calc c - H = -(H - c) by algebra) (refl G) (integral_is_monotone em complete w (integral_is_difference em complete w (total_of_constant em K complete X L I w unit c) (cube_mean_total em K complete X L I w T keeps d f H jf n)) j
+      (fn (x : X) => (fle_eq (calc -((M n f) x - c) = c - (M n f) x by algebra) (refl (|(M n f) x - c|)) (fneg_le_abs K ((M n f) x - c))))))) ;
+Schema mean_value_only (H : Scalar) (jf : Has f H) (c : Scalar) (small : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (n : Nat) * (Exists (G : Scalar) * Both (Has (fn (x : X) => |(M n f) x - c|) G) (G <= e))))) : c = H :=
+  (eq_trans (calc c = H - (H - c) by algebra) (eq_trans (eq_map (z. H - z) (fabs_definite K (H - c) (fle_antisym (fle_with_room K (|H - c|) 0 (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (n. o. (exists_elim (G. j. (fle_trans (gap_of_total em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb H jf c n G (fst j)) (fle_trans (snd j) (fle_of_eq (calc e = 0 + e by algebra))))) o)) ((small e) e0)))) (fabs_nonneg K (H - c)))))
+    (calc H - 0 = H by algebra))) ;
 Section (cn : CountableChoice Nat) (P : (Pi (S : (Pi (x : X) -> X)) -> prop)) (keepsAll : (Forall (S : (Pi (x : X) -> X)) (p : P S) -> KeepsIntegral em K complete X L I w S)) ;
 # See the head of the file.
 Schema birkhoff (steady : (Forall (S : (Pi (x : X) -> X)) (p : P S) (e : Scalar) (e0 : 0 < e) -> Eventually (k. (Forall (x : X) -> |(M k f) (S x) - (M k f) x| <= e)))) (erg : IsErgodicFor em K complete X L I w P) :
@@ -48,6 +55,12 @@ Schema birkhoff (steady : (Forall (S : (Pi (x : X) -> X)) (p : P S) (e : Scalar)
   (exists_elim (c. o. (exists_intro c (means_tend_everywhere unit cc un uc pr keeps com C0 lf fb o)))
     (ergodic_mean_limit unit cc keepsAll C0 (fn (k : Nat) (x : X) => (cube_mean_bounded fb)) steady cn un uc pr (fn (k : Nat) => (cube_mean_limited em K complete X L I w T keeps d k f lf)) erg
       (cube_means_cauchy keeps d unit cc un uc pr com C0 lf fb))) ;
+# The number is the integral H of f.
+Schema birkhoff_value (steady : (Forall (S : (Pi (x : X) -> X)) (p : P S) (e : Scalar) (e0 : 0 < e) -> Eventually (k. (Forall (x : X) -> |(M k f) (S x) - (M k f) x| <= e)))) (erg : IsErgodicFor em K complete X L I w P) (H : Scalar) (jf : Has f H) :
+    IsNull K X L I (fn (x : X) => Not (TendsTo K (fn (k : Nat) => (M k f) x) H)) :=
+  (exists_elim (c. o. (transport (z. IsNull K X L I (fn (x : X) => Not (TendsTo K (fn (k : Nat) => (M k f) x) z))) (mean_value_only em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb H jf c o) (means_tend_everywhere em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb c o)))
+    (ergodic_mean_limit em K complete X L I w unit cc P keepsAll (fn (k : Nat) => M k f) C C0 (fn (k : Nat) (x : X) => (cube_mean_bounded K X T d k f C fb x)) steady cn un uc pr (fn (k : Nat) => (cube_mean_limited em K complete X L I w T keeps d k f lf)) erg
+      (cube_means_cauchy em K complete X L I w T keeps d unit cc un uc pr com C C0 f lf fb))) ;
 End ;
 
 # ---- the maps themselves ----

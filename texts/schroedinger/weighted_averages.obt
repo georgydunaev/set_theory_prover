@@ -1,0 +1,101 @@
+# texts/schroedinger/weighted_averages.obt
+# Averages A(x) of k(T(g, x)) over g with a weight w, for an action T of a normed space F that keeps a probability measure E. How they change with x, and sums of them over cubes.
+# For the limit of the heat trace per unit volume at one point (Theorem of Pastur and Shubin, section 6.4 of the author's thesis on Schroedinger operators, #19).
+#
+# How to read the names:
+#   IsAverage w A     A(x) is the integral of w(g) k(T(g, x)) over g, for each x
+#   moves             the integral J on F does not change under a shift of the function
+# Proved:
+# - average_exists, average_unique, average_limited: A exists for each integrable w, is bounded and integrable for E;
+# - average_moved: x -> A(T(u, x)) is the average with the weight w(g - u);
+# - average_of_sum, average_of_difference;
+# - cube_average: the sum of A over the points of a cube (cubeSum for the maps T(e(j), x)) is the average with the sum of the shifted weights.
+#   For w = 1 on the unit cube and 0 elsewhere this sum of weights is 1 on the cube with side n.
+use "density_of_states.obt" ;
+use "../integration/theorem_of_birkhoff.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+  (Om : (LargeType 0)) (LO : (Pi (f : NumFun K Om) -> prop)) (E : (Pi (f : NumFun K Om) -> (rel (ring K)))) (SO : IsSimpleIntegral K Om LO E) (unit : IntegralIs K Om LO E (fn (x : Om) => (rone (ring K))) (rone (ring K)))
+  (act : (Pi (u : (el (vecs F))) (z : Om) -> Om)) (law : (Forall (u u' : (el (vecs F))) (z : Om) -> (Id Om ((act (gadd (vecs F) u u')) z) ((act u) ((act u') z))))) (keeps : KeepsMean K Om F act LO E)
+  (cj : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (uj : UniqueChoice (el (vecs F)) (rel (ring K))) (ce : CountableChoice (Pi (n : Nat) -> NumFun K Om)) (ch : CountableChoice (NumFun K Om)) (uo : UniqueChoice Om (rel (ring K)))
+  (cov : (Forall (e : (rel (ring K))) (e0 : (flt K (rzero (ring K)) e)) (R : (rel (ring K))) (R0 : (fle K (rzero (ring K)) R)) -> CoveredBy K F e (ballSet K F R)))
+  (k : NumFun K Om) (L : (rel (ring K))) (ik : IntegralIs K Om LO E k L) (D : (rel (ring K))) (D0 : (fle K (rzero (ring K)) D)) (kb : (Forall (z : Om) -> (fle K (fabs K (k z)) D))) (ks : IsSteadyAlong K Om F act k)
+  (mk : (Forall (x : Om) -> IsMeasurable K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J (fn (g : (el (vecs F))) => k ((act g) x))))
+  (moves : (Forall (f : NumFun K (el (vecs F))) (R : (rel (ring K))) (j : (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J f R)) (c : (el (vecs F))) -> (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (fn (x : (el (vecs F))) => f (gadd (vecs F) x c)) R))) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let Has := (fn (f : NumFun K (Vec F)) (t : Scalar) => IntegralIs K (Vec F) Bump J f t) ;
+# See the head of the file.
+# Example: k = 1, w the bump with integral 1, A = 1. Counterexample: the same k and w, A = 2.
+abbrevFm IsAverage (w : NumFun K (Vec F)) (A : NumFun K Om) := (Forall (x : Om) -> Has (fn (g : Vec F) => w g * k ((act g) x)) (A x)) ;
+Schema average_unique (w : NumFun K (Vec F)) (A B : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (b : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w B) (x : Om) : A x = B x :=
+  (integral_determined em K complete (Vec F) Bump J S (fn (g : Vec F) => w g * k ((act g) x)) (A x) (B x) (a x) (b x)) ;
+Schema average_integrable (w : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) Bump J w) (x : Om) : IsIntegrable K (Vec F) Bump J (fn (g : Vec F) => w g * k ((act g) x)) :=
+  (exists_elim (T. j. (exists_elim (B. b. (times_bounded_integrable em K complete (Vec F) Bump J S cj un uj (bump_products K F) F w (integrable_is_measurable em K complete (Vec F) Bump J S w i) B b
+    (fn (g : Vec F) => k ((act g) x)) (mk x) D (fn (g : Vec F) => kb ((act g) x)))) (integral_has_abs em K complete (Vec F) Bump J S w T j))) i) ;
+Schema average_exists (w : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) Bump J w) : (Exists (A : NumFun K Om) * IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) :=
+  ((uo (fn (x : Om) (y : Scalar) => Has (fn (g : Vec F) => w g * k ((act g) x)) y)) (fn (x : Om) => (exists_elim (y. o. (exists_intro y (both o (fn (z : Scalar) (l : Has (fn (g : Vec F) => w g * k ((act g) x)) z) => (integral_determined em K complete (Vec F) Bump J S (fn (g : Vec F) => w g * k ((act g) x)) z y l o))))) (average_integrable em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w i x)))) ;
+Schema average_mean (w : NumFun K (Vec F)) (T : Scalar) (j : Has w T) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) : IntegralIs K Om LO E A (T * L) :=
+  (box_trace_mean em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk (fn (x : Om) (g : Vec F) => k ((act g) x)) (fn (x : Om) (g : Vec F) => refl (k ((act g) x))) w T j A a) ;
+Schema weighted_value_bound (a b : Scalar) (l : |b| <= D) : Both (a * b <= D * |a|) ((-1) * (a * b) <= D * |a|) :=
+  (both (fle_trans (fle_abs K (a * b)) (product_below_multiple K F a b D l)) (fle_trans (fle_eq (calc -(a * b) = (-1) * (a * b) by algebra) (refl (|a * b|)) (fneg_le_abs K (a * b))) (product_below_multiple K F a b D l))) ;
+Schema average_bounded (w : NumFun K (Vec F)) (B : Scalar) (j : Has (fn (g : Vec F) => |w g|) B) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (x : Om) : |A x| <= D * B :=
+  (fabs_le K (A x) (D * B) (integral_is_monotone em complete S (a x) (integral_is_multiple em complete S D j) (fn (g : Vec F) => (fst (weighted_value_bound em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (w g) (k ((act g) x)) (kb ((act g) x))))))
+    (fle_eq (calc (-1) * A x = -(A x) by algebra) (refl (D * B)) (integral_is_monotone em complete S (integral_is_multiple em complete S (-1) (a x)) (integral_is_multiple em complete S D j) (fn (g : Vec F) => (snd (weighted_value_bound em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (w g) (k ((act g) x)) (kb ((act g) x)))))))) ;
+Schema average_limited (w : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) Bump J w) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) : IsLimitedFunction em K complete Om LO E SO A :=
+  (exists_elim (T. j. (exists_elim (B. b. (limited_intro em K complete Om LO E SO A (T * L) (D * B) (average_mean em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w T j A a) (fmul_nonneg D0 (integral_is_nonneg em K complete (Vec F) Bump J S (fn (g : Vec F) => |w g|) B b (fn (g : Vec F) => fabs_nonneg K (w g)))) (fn (x : Om) => (average_bounded em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w B b A a x))))
+    (integral_has_abs em K complete (Vec F) Bump J S w T j))) i) ;
+Schema average_moved (w : NumFun K (Vec F)) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (u : Vec F) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => w (g -_F u)) (fn (x : Om) => A ((act u) x)) :=
+  (fn (x : Om) => (integral_is_same em complete S ((((moves (fn (g : Vec F) => w g * k ((act g) ((act u) x)))) (A ((act u) x))) (a ((act u) x))) (-_F u))
+    (fn (g : Vec F) => (eq_map (y. w (g -_F u) * k y) (eq_trans (eq_sym (law (g -_F u) u x)) (eq_map (v. (act v) x) (group_sub_add (vecs F) g u))))))) ;
+Schema average_of_sum (w v : NumFun K (Vec F)) (A B : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (b : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves v B) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => w g + v g) (fn (x : Om) => A x + B x) :=
+  (fn (x : Om) => (integral_is_same em complete S (integral_is_sum em complete S (a x) (b x)) (fn (g : Vec F) => (calc w g * k ((act g) x) + v g * k ((act g) x) = (w g + v g) * k ((act g) x) by algebra)))) ;
+Schema average_of_difference (w v : NumFun K (Vec F)) (A B : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (b : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves v B) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => w g - v g) (fn (x : Om) => A x - B x) :=
+  (fn (x : Om) => (integral_is_same em complete S (integral_is_difference em complete S (a x) (b x)) (fn (g : Vec F) => (calc w g * k ((act g) x) - v g * k ((act g) x) = (w g - v g) * k ((act g) x) by algebra)))) ;
+Schema average_same (w v : NumFun K (Vec F)) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (e : (Forall (g : Vec F) -> w g = v g)) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves v A :=
+  (fn (x : Om) => (integral_is_same em complete S (a x) (fn (g : Vec F) => (eq_map (z. z * k ((act g) x)) (e g))))) ;
+
+# ---- sums over cubes ----
+Section (e : (Pi (j : Nat) -> (el (vecs F)))) ;
+let Sh := (fn (j : Nat) (g : Vec F) => g -_F (e j)) ;
+let Tm := (fn (j : Nat) (x : Om) => (act (e j)) x) ;
+Schema average_of_zero (w : NumFun K (Vec F)) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => 0) (fn (x : Om) => 0) :=
+  (fn (x : Om) => (transport Scalar (r. Has (fn (g : Vec F) => 0 * k ((act g) x)) r) (0 * A x) 0 (calc 0 * A x = 0 by algebra) (integral_is_same em complete S (integral_is_multiple em complete S 0 (a x)) (fn (g : Vec F) => (calc 0 * (w g * k ((act g) x)) = 0 * k ((act g) x) by algebra))))) ;
+Schema orbit_average (j : Nat) (w : NumFun K (Vec F)) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (n : Nat) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (orbitSum K (Vec F) (Sh j) w n) (orbitSum K Om (Tm j) A n) :=
+  (nat_rec (n. IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (orbitSum K (Vec F) (Sh j) w n) (orbitSum K Om (Tm j) A n)) (average_of_zero em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w A a)
+    (n. o. (average_of_sum em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w (fn (g : Vec F) => (orbitSum K (Vec F) (Sh j) w n) (Sh j g)) A (fn (x : Om) => (orbitSum K Om (Tm j) A n) (Tm j x)) a
+      (average_moved em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (orbitSum K (Vec F) (Sh j) w n) (orbitSum K Om (Tm j) A n) o (e j)))) n) ;
+Schema cube_average (w : NumFun K (Vec F)) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (n d : Nat) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (cubeSum K (Vec F) Sh d n w) (cubeSum K Om Tm d n A) :=
+  (nat_rec (d. IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (cubeSum K (Vec F) Sh d n w) (cubeSum K Om Tm d n A)) a (d. o. (orbit_average em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e d (cubeSum K (Vec F) Sh d n w) (cubeSum K Om Tm d n A) o n)) d) ;
+Schema shifts_commute (i j : Nat) (x : Om) : (Id Om (Tm i (Tm j x)) (Tm j (Tm i x))) :=
+  (eq_trans (eq_sym (law (e i) (e j) x)) (eq_trans (eq_map (u. (act u) x) (gcomm (vecs F) (e i) (e j))) (law (e j) (e i) x))) ;
+
+# ---- averages do not see the action ----
+Section (w : NumFun K (el (vecs F))) (iw : IsIntegrable K (Vec F) Bump J w) (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A) (d : Nat) ;
+# The means of A over large cubes do not see the map x -> T(u, x).
+# Example: u = e(0), if d is not 0. Counterexample: d = 0 and an A with A(T(u, x)) different from A(x) for some x.
+abbrevFm IsUnseen (u : Vec F) := (IsNegligible K Om Tm d (fn (x : Om) => A x - A ((act u) x))) ;
+Schema opposite_differences (s t p q : Scalar) (h : s - t = p - q) : q - p = t - s := (eq_trans (calc q - p = -(p - q) by algebra) (eq_trans (eq_map (z. -z) (eq_sym h)) (calc -(s - t) = t - s by algebra))) ;
+Schema negligible_after_map (h : NumFun K Om) (v : Vec F) (n : IsNegligible K Om Tm d h) : IsNegligible K Om Tm d (fn (x : Om) => h ((act v) x)) :=
+  (fn (t : Scalar) (t0 : 0 < t) => (eventually_map (i. (Forall (x : Om) -> |(cubeSum K Om Tm d (succ i) h) x| <= cubeSize K d (succ i) * t)) (i. (Forall (x : Om) -> |(cubeSum K Om Tm d (succ i) (fn (x : Om) => h ((act v) x))) x| <= cubeSize K d (succ i) * t))
+    (i. o. (fn (x : Om) => (transport (z. |z| <= cubeSize K d (succ i) * t) (eq_sym ((cube_sum_commutes K Om Tm (succ i) (act v) (fn (j : Nat) (x : Om) => (eq_trans (eq_sym (law (e j) v x)) (eq_trans (eq_map (u. (act u) x) (gcomm (vecs F) (e j) v)) (law v (e j) x)))) h d) x)) (o ((act v) x))))) ((n t) t0))) ;
+Schema unseen_sum (u v : Vec F) (n : IsUnseen em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d u) (m : IsUnseen em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d v) : IsUnseen em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d (u +_F v) :=
+  (negligible_same K Om Tm d (fn (x : Om) => A x - A ((act v) x) + (A ((act v) x) - A ((act u) ((act v) x)))) (fn (x : Om) => A x - A ((act (u +_F v)) x))
+    (negligible_sum K Om Tm d (fn (x : Om) => A x - A ((act v) x)) (fn (x : Om) => A ((act v) x) - A ((act u) ((act v) x))) m (negligible_after_map em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d (fn (x : Om) => A x - A ((act u) x)) v n))
+    (fn (x : Om) => (eq_trans (calc A x - A ((act v) x) + (A ((act v) x) - A ((act u) ((act v) x))) = A x - A ((act u) ((act v) x)) by algebra) (eq_map (y. A x - A y) (eq_sym (law u v x)))))) ;
+Schema shifted_difference (u : Vec F) (q : NumFun K (Vec F)) (Q : NumFun K Om) (b : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves q Q) (j : Nat) (s : (Forall (g : Vec F) -> w (g -_F u) - w g = q (g -_F (e j)) - q g)) (x : Om) : A ((act u) x) - A x = Q (Tm j x) - Q x :=
+  (average_unique em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => w (g -_F u) - w g) (fn (x : Om) => A ((act u) x) - A x) (fn (x : Om) => Q (Tm j x) - Q x)
+    (average_of_difference em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => w (g -_F u)) w (fn (x : Om) => A ((act u) x)) A (average_moved em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w A a u) a)
+    (average_same em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => q (g -_F (e j)) - q g) (fn (g : Vec F) => w (g -_F u) - w g) (fn (x : Om) => Q (Tm j x) - Q x)
+      (average_of_difference em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (fn (g : Vec F) => q (g -_F (e j))) q (fn (x : Om) => Q (Tm j x)) Q (average_moved em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves q Q b (e j)) b) (fn (g : Vec F) => (eq_sym (s g)))) x) ;
+# If the shift of the weight by u changes it only by q(g - e(j)) - q(g) for some j < d, then u is unseen.
+Schema unseen_from_weight (u : Vec F) (q : NumFun K (Vec F)) (iq : IsIntegrable K (Vec F) Bump J q) (j m : Nat) (h : (Id Nat (succ (nadd j m)) d)) (s : (Forall (g : Vec F) -> w (g -_F u) - w g = q (g -_F (e j)) - q g)) : IsUnseen em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d u :=
+  (exists_elim (Q. b. (exists_elim (B. c.
+      (negligible_same K Om Tm d (fn (x : Om) => Q x - Q (Tm j x)) (fn (x : Om) => A x - A ((act u) x))
+        (transport Nat (n. IsNegligible K Om Tm n (fn (x : Om) => Q x - Q (Tm j x))) (succ (nadd j m)) d h (direction_forgotten em K complete Om Tm (fn (i j : Nat) (x : Om) => (shifts_commute em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e i j x)) Q B (snd c) j m))
+        (fn (x : Om) => (opposite_differences em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d (A ((act u) x)) (A x) (Q (Tm j x)) (Q x) (shifted_difference em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d u q Q b j s x)))))
+      (snd (average_limited em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves q iq Q b))))
+    (average_exists em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves q iq)) ;
+End ;
+End ;
+End ;
