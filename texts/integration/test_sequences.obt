@@ -7,6 +7,7 @@
 # Proved:
 # - test_sequence_exists: each bounded continuous f has a test sequence;
 # - test_integrals_tend: for a finite measure f has an integral, and the integrals of the g(n) tend to it;
+# - finite_integral_exists: so each bounded continuous f has an integral for a finite measure;
 # - test_sum, test_multiple, test_constant: sums, multiples, and the constant sequence of a bump;
 # - point_measure_finite, zero_measure_finite: f -> f(a) and f -> 0 are finite measures.
 #
@@ -116,6 +117,9 @@ Schema test_integrals_tend (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : IsFi
       (fn (x : Vec E) (n : Not False) (k : Nat) => transport (z. |(g k) x| <= z) (calc B = B * 1 by algebra) (b k x)) f
         (fn (x : Vec E) (n : Not False) => (snd (snd s)) x))
     (fst (snd s))) (snd w)) ;
+Schema finite_integral_exists (M : (Pi (f : NumFun K (Vec E)) -> Scalar)) (m : IsFiniteMeasure K E M) (f : NumFun K (Vec E)) (c : IsBoundedContinuousMap K E f) :
+  (Exists (a : Scalar) * IntegralIs K (Vec E) Bump M f a) :=
+  (exists_elim (g. s. exists_elim (A. h. exists_intro A (fst h)) (test_integrals_tend em complete cc un uc m s)) (test_sequence_exists em complete cc uc c)) ;
 End ;
 
 # ---- the measure 0 and the measure of one point ----
