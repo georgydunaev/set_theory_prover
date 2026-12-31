@@ -1,0 +1,95 @@
+# texts/schroedinger/wide_weights.obt
+# The rows rho(s) of a semigroup P(s) = the average of the translations V with the weight Q(s), where Q(s) <= N Q(t) for s <= t <= 4 s (the heat semigroup on L^2(K^n)).
+# For the kernel G_(s + s')(x - y) = <V(-x) rho(s), V(-y) rho(s')> of P this gives
+#   wide_weight_holds   <V(-x) rho(2 s), V(-y) rho(t - s)> <= N <V(-x) rho(t), V(-y) rho(t)>  for 0 < s <= t/2, that is G_(t + s) <= N G_2t (IsWideWeight, row_gradient.obt),
+#   wide_pair_bounded   <V(-x) rho(t), V(-y) rho(t)> <= |rho(t)|^2,
+#   wide_pair_near      its change along a vector a of F, |<V(-(x + h a)) f, k> - <V(-x) f, k>| <= |V(-h a) f - f| |k|.
+# And duhamel_bound: the bound of P(h) - S(h) from Duhamel's equation.
+# For the first derivatives in x of the kernel of a Schroedinger operator, chapter 3 of the author's thesis (#19).
+use "row_steps.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (P S : TimeFamily K E) (W : Fun K E E) (cP : IsContraction K E P) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (bW : BoundedBy K E E W M) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d))
+  (bS : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (S r) (finv K (d r)))) (t : (rel (ring K))) ;
+open normed_signs K ;
+Schema duhamel_curve_small (h : Scalar) (l : h <= t) (x : Vec E) (s : Scalar) (s0 : 0 <= s) (sh : s <= h) : IsNear K E (M * (inv (d t) * |x|_E)) ((duhamelCurve K E P W S h x) s) 0_E :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_E) (calc (P (h - s)) (W ((S s) x)) -_E 0_E =_E (P (h - s)) (W ((S s) x)) by algebra)))
+    (fle_trans (cP (h - s) (fsub_nonneg K s h sh) (W ((S s) x))) (fle_trans (fle_of_eq (calc 1 * |W ((S s) x)|_E = |W ((S s) x)|_E by algebra))
+      (fle_trans (bW ((S s) x)) (fmul_le M0 (fle_trans (bS s s0 x) (fmul_le_right K (inv (d s)) (inv (d t)) (|x|_E) (norm_nonneg K E x)
+        (transport Scalar (z. inv (d z) <= inv (d t)) (t - (t - s)) s (calc t - (t - s) = s by algebra) (growth_of_rest K M d i t (t - s) (fsub_nonneg K s t (fle_trans sh l)) (fle_trans s0 (fle_of_eq (calc s = t - (t - s) by algebra)))))))))))) ;
+Schema duhamel_bound (duh : (Forall (h : Scalar) (h0 : 0 <= h) (h1 : h <= t) (x : Vec E) -> IsCurveIntegral K E (duhamelCurve K E P W S h x) 0 h ((P h) x -_E (S h) x))) (h : Scalar) (h0 : 0 <= h) (l : h <= t) (x : Vec E) : |(P h) x -_E (S h) x|_E <= h * (inv (d t) * M * |x|_E) :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_E) (eq_trans (calc (P h) x -_E (S h) x =_E ((P h) x -_E (S h) x) -_E 0_E by algebra) (eq_map (z. ((P h) x -_E (S h) x) -_E z) (eq_sym (scaled_zero K E h))))))
+    (fle_trans (integral_difference_bound em K E complete (duhamelCurve K E P W S h x) (fn (s : Scalar) => 0_E) (M * (inv (d t) * |x|_E)) 0 h h0 ((P h) x -_E (S h) x) (h \Scaling_E 0_E) (duh h h0 l x) (constant_integral em K complete E 0_E h)
+        (fn (s : Scalar) (s0 : 0 <= s) (sh : s <= h) => (duhamel_curve_small em K complete E P S W cP M M0 bW d i bS t h l x s s0 sh)))
+      (fle_of_eq (calc (h - 0) * (M * (inv (d t) * |x|_E)) = h * (inv (d t) * M * |x|_E) by algebra)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (act : IsAction K E (x. y. g x y) F V)
+  (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I)
+  (D : (Pi (x : (el (vecs E))) -> prop)) (pos : (Forall (x y : (el (vecs E))) (a : D x) (b : D y) -> (fle K (rzero (ring K)) (g x y)))) (kV : ActionKeepsCone K E D F V) (P : TimeFamily K E) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (kh : (AreHeatRows K E D P F V rho)) ;
+open normed_signs K ;
+let X := (el (vecs F)) ;
+let row x s := ((V (-_F x)) (rho s)) ;
+Schema row_in_cone_here (x : X) (s : Scalar) (s0 : 0 < s) : D (row x s) := (kV (-_F x) (rho s) ((fst (snd kh)) s s0)) ;
+Schema row_later (x : X) (m s : Scalar) (m0 : 0 <= m) (s0 : 0 < s) : (P m) (row x s) =_E row x (m + s) :=
+  (eq_trans ((fst kh) m m0 (-_F x) (rho s)) (eq_map (z. (V (-_F x)) z) ((snd (snd kh)) m s m0 s0))) ;
+Schema average_ordered (q q' : NumFun K X) (N : Scalar) (A A' : Fun K E E) (av : IsAverageOf K E (x. y. g x y) X (fn (f : NumFun K X) => (IsBump K F f)) I q V A) (av' : IsAverageOf K E (x. y. g x y) X (fn (f : NumFun K X) => (IsBump K F f)) I q' V A') (l : (Forall (z : X) -> q z <= N * q' z)) (f k : Vec E) (df : D f) (dk : D k) : g (A f) k <= N * g (A' f) k :=
+  (integral_is_monotone em K complete X (fn (f : NumFun K X) => (IsBump K F f)) I w (fn (z : X) => q z * g ((V z) f) k) (g (A f) k) (av f k) (fn (z : X) => N * (q' z * g ((V z) f) k)) (N * g (A' f) k) (integral_is_multiple em K complete X (fn (f : NumFun K X) => (IsBump K F f)) I w N (fn (z : X) => q' z * g ((V z) f) k) (g (A' f) k) (av' f k))
+    (fn (z : X) => (fle_trans (fmul_le_right K (q z) (N * q' z) (g ((V z) f) k) (pos ((V z) f) k (kV z f df) dk) (l z)) (fle_of_eq (calc (N * q' z) * g ((V z) f) k = N * (q' z * g ((V z) f) k) by algebra))))) ;
+Schema pair_shifted (syP : (Forall (h : Scalar) (h0 : 0 <= h) (x y : Vec E) -> g ((P h) x) y = g x ((P h) y))) (x y : X) (s k e : Scalar) (s0 : 0 < s) (k0 : 0 <= k) (e0 : 0 < e) : g (row x s) (row y (k + e)) = g (row x (k + s)) (row y e) :=
+  (eq_trans (eq_map (z. g (row x s) z) (eq_sym (row_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh y k e k0 e0))) (eq_trans (eq_sym (syP k k0 (row x s) (row y e))) (eq_map (z. g z (row y e)) (row_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh x k s k0 s0)))) ;
+Schema wide_pair_bounded (x y : X) (t : Scalar) : g (row x t) (row y t) <= |rho t|_E * |rho t|_E :=
+  (fle_trans (fle_abs K (g (row x t) (row y t))) (fle_trans (form_abs_below K E (x. y. g x y) ig (row x t) (row y t)) (fmul_le_both (norm_nonneg K E (row x t)) ((snd (fst (snd act))) (-_F x) (rho t)) (norm_nonneg K E (row y t)) ((snd (fst (snd act))) (-_F y) (rho t))))) ;
+Section (Q : (Pi (s : (rel (ring K))) -> NumFun K (el (vecs F)))) (N : (rel (ring K))) (av : (Forall (s : (rel (ring K))) (s0 : 0 < s) -> IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I (Q s) V (P s)))
+  (bt : (Forall (s t : (rel (ring K))) (s0 : 0 < s) (st : s <= t) (ts : t <= (s + s) + (s + s)) (z : (el (vecs F))) -> (Q s) z <= N * (Q t) z)) (syP : (Forall (h : (rel (ring K))) (h0 : 0 <= h) (x y : (el (vecs E))) -> g ((P h) x) y = g x ((P h) y))) ;
+# s = e + e and t = s + (e + m), so that the rows are taken at the time e and moved by P
+let time_ e m := (e + e + (e + m)) ;
+let later_ e m := (e + e + m + (e + e + m)) ;
+Schema time_positive (e m : Scalar) (e0 : 0 < e) (m0 : 0 <= m) : 0 < time_ e m := (fadd_pos_right K (e + e) (e + m) (fadd_nonneg (fst e0) (fst e0)) (transport Scalar (z. 0 < z) (m + e) (e + m) (calc m + e = e + m by algebra) (fadd_pos_right K m e m0 e0))) ;
+Schema time_before_later (e m : Scalar) (e0 : 0 < e) (m0 : 0 <= m) : time_ e m <= later_ e m :=
+  (fle_trans (fle_of_eq (calc time_ e m = time_ e m + 0 by algebra)) (fle_trans (fle_add_both (fle_refl K (time_ e m)) (fadd_nonneg (fst e0) m0)) (fle_of_eq (calc time_ e m + (e + m) = later_ e m by algebra)))) ;
+Schema later_below_four (e m : Scalar) (e0 : 0 < e) (m0 : 0 <= m) : later_ e m <= (time_ e m + time_ e m) + (time_ e m + time_ e m) :=
+  (fle_trans (fle_of_eq (calc later_ e m = later_ e m + 0 by algebra)) (fle_trans (fle_add_both (fle_refl K (later_ e m)) (fadd_nonneg (fadd_nonneg (fst e0) (fst e0)) (fadd_nonneg (fst (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0)) (fst (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0))))) (fle_of_eq (calc later_ e m + (e + e + (time_ e m + time_ e m)) = (time_ e m + time_ e m) + (time_ e m + time_ e m) by algebra)))) ;
+Schema short_pair (e m : Scalar) (e0 : 0 < e) (m0 : 0 <= m) (x y : X) : g (row x (e + e + (e + e))) (row y (m + e)) = g ((P (time_ e m)) (row x e)) (row y e) :=
+  (eq_trans (pair_shifted em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh syP x y (e + e + (e + e)) m e (fadd_pos_right K (e + e) (e + e) (fadd_nonneg (fst e0) (fst e0)) (fadd_pos_right K e e (fst e0) e0)) m0 e0)
+    (eq_map (z. g z (row y e)) (eq_trans (eq_map (z. row x z) (calc m + (e + e + (e + e)) = time_ e m + e by algebra)) (eq_sym (row_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh x (time_ e m) e (fst (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0)) e0))))) ;
+Schema long_pair (e m : Scalar) (e0 : 0 < e) (m0 : 0 <= m) (x y : X) : g (row x (time_ e m)) (row y (time_ e m)) = g ((P (later_ e m)) (row x e)) (row y e) :=
+  (eq_trans (eq_map (z. g (row x (time_ e m)) (row y z)) (calc time_ e m = e + e + m + e by algebra)) (eq_trans (pair_shifted em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh syP x y (time_ e m) (e + e + m) e (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0) (fadd_nonneg (fadd_nonneg (fst e0) (fst e0)) m0) e0)
+    (eq_map (z. g z (row y e)) (eq_trans (eq_map (z. row x z) (calc e + e + m + time_ e m = later_ e m + e by algebra)) (eq_sym (row_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh x (later_ e m) e (fle_trans (fst (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0)) (time_before_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0)) e0)))))) ;
+Schema wide_in_parts (e m : Scalar) (e0 : 0 < e) (m0 : 0 <= m) (x y : X) : g (row x (e + e + (e + e))) (row y (m + e)) <= N * g (row x (time_ e m)) (row y (time_ e m)) :=
+  (fle_trans (fle_of_eq (short_pair em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0 x y)) (fle_trans (average_ordered em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh (Q (time_ e m)) (Q (later_ e m)) N (P (time_ e m)) (P (later_ e m)) (av (time_ e m) (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0)) (av (later_ e m) (flt_le_trans (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0) (time_before_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0)))
+      (fn (z : X) => (bt (time_ e m) (later_ e m) (time_positive em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0) (time_before_later em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0) (later_below_four em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0) z)) (row x e) (row y e) (row_in_cone_here em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh x e e0) (row_in_cone_here em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh y e e0))
+    (fle_of_eq (eq_map (z. N * z) (eq_sym (long_pair em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP e m e0 m0 x y)))))) ;
+Schema first_time_split (s : Scalar) : half * s + half * s + (half * s + half * s) = s + s := (eq_map (z. z + z) (fhalf_sum K s)) ;
+Schema rest_time_split (t s : Scalar) : (t - s - half * s) + half * s = t - s := (calc (t - s - half * s) + half * s = t - s by algebra) ;
+Schema whole_time_split (t s : Scalar) : time_ (half * s) (t - s - half * s) = t := (eq_trans (calc time_ (half * s) (t - s - half * s) = (half * s + half * s) + (t - s) by algebra) (eq_trans (eq_map (z. z + (t - s)) (fhalf_sum K s)) (calc s + (t - s) = t by algebra))) ;
+Schema rest_time_nonneg (t s : Scalar) (s0 : 0 < s) (l : s <= half * t) : 0 <= t - s - half * s :=
+  (fsub_nonneg K (half * s) (t - s) (fle_trans (fle_trans (fle_of_eq (calc half * s = half * s + 0 by algebra)) (fle_trans (fle_add_both (fle_refl K (half * s)) (fst (fhalf_of_pos K s s0))) (fle_of_eq (fhalf_sum K s))))
+    (fle_trans l (fle_trans (fle_of_eq (eq_trans (calc half * t = half * t + half * t - half * t by algebra) (eq_map (z. z - half * t) (fhalf_sum K t)))) (sub_falls K E t s (half * t) l))))) ;
+Schema wide_weight_holds : IsWideWeight K E (x. y. g x y) D F V rho (fn (t : Scalar) (x y : X) => N * g (row x t) (row y t)) :=
+  (fn (t s : Scalar) (s0 : 0 < s) (l : s <= half * t) (x y : X) =>
+    (transport Scalar (z. g (row x z) (row y (t - s)) <= N * g (row x t) (row y t)) (half * s + half * s + (half * s + half * s)) (s + s) (first_time_split em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP s)
+      (transport Scalar (z. g (row x (half * s + half * s + (half * s + half * s))) (row y z) <= N * g (row x t) (row y t)) ((t - s - half * s) + half * s) (t - s) (rest_time_split em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP t s)
+        (transport Scalar (z. g (row x (half * s + half * s + (half * s + half * s))) (row y ((t - s - half * s) + half * s)) <= N * g (row x z) (row y z)) (time_ (half * s) (t - s - half * s)) t (whole_time_split em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP t s)
+          (wide_in_parts em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP (half * s) (t - s - half * s) (fhalf_of_pos K s s0) (rest_time_nonneg em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh Q N av bt syP t s s0 l) x y))))) ;
+End ;
+Section (near : MovesLittle K E F V) (a : (el (vecs F))) ;
+let step h := (-_F (scaled F h a)) ;
+Schema small_steps (f : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> |(V (step h)) f -_E f|_E <= e)) :=
+  (exists_elim (r. hr. (exists_elim (n. hn. (exists_intro n (both (fst hn) (fn (h : Scalar) (l : |h| <= n) =>
+    (fst ((snd hr) (step h) (fle_lt_trans (fle_trans (fle_of_eq (eq_trans (norm_neg K F (scaled F h a)) (norm_scaled K F h a))) (fle_trans (fmul_le_right K (|h|) n (|a|_F) (norm_nonneg K F a) l) (snd (snd hn)))) (fhalf_less K r (fst hr)))))))))
+    (small_factor K (|a|_F) (half * r) (norm_nonneg K F a) (fhalf_of_pos K r (fst hr))))) (near f e e0)) ;
+Schema step_apart (x : X) (h : Scalar) (f k : Vec E) : g ((V (-_F (x +_F scaled F h a))) f) k = g ((V (step h)) f) ((V (-_F (-_F x))) k) :=
+  (eq_trans (eq_map (z. g z k) (eq_trans (eq_map (z. (V z) f) (calc -_F (x +_F scaled F h a) =_F -_F x +_F step h by algebra)) ((snd (fst act)) (-_F x) (step h) f))) ((fst (fst (snd act))) (-_F x) ((V (step h)) f) k)) ;
+Schema pair_step_small (x : X) (h : Scalar) (f k : Vec E) (n : Scalar) (l : |(V (step h)) f -_E f|_E <= n) : |g ((V (-_F (x +_F scaled F h a))) f) k - g f ((V (-_F (-_F x))) k)| <= n * |k|_E :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (eq_trans (eq_map (z. z - g f ((V (-_F (-_F x))) k)) (step_apart em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh near a x h f k)) (eq_sym (form_left_gap K E (x. y. g x y) ig ((V (step h)) f) f ((V (-_F (-_F x))) k))))))
+    (fle_trans (form_abs_below K E (x. y. g x y) ig ((V (step h)) f -_E f) ((V (-_F (-_F x))) k)) (fmul_le_both (norm_nonneg K E ((V (step h)) f -_E f)) l (norm_nonneg K E ((V (-_F (-_F x))) k)) ((snd (fst (snd act))) (-_F (-_F x)) k)))) ;
+Schema below_by_two_gaps (p q c n : Scalar) (l : |p - c| <= n) (l' : |q - c| <= n) : p <= q + (n + n) :=
+  (fle_trans (fle_of_eq (calc p = q + ((p - c) + (-(q - c))) by algebra)) (fle_add_both (fle_refl K q) (fle_add_both (fle_trans (fle_abs K (p - c)) l) (fle_trans (fneg_le_abs K (q - c)) l')))) ;
+Schema wide_pair_near (f k : Vec E) (x : X) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> g ((V (-_F (x +_F scaled F h a))) f) k <= g ((V (-_F (x +_F scaled F 0 a))) f) k + e)) :=
+  (exists_elim (n. hn. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (l : |h| <= r) =>
+    (fle_trans (below_by_two_gaps em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh near a (g ((V (-_F (x +_F scaled F h a))) f) k) (g ((V (-_F (x +_F scaled F 0 a))) f) k) (g f ((V (-_F (-_F x))) k)) (half * e) (fle_trans (pair_step_small em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh near a x h f k n ((snd hr) h l)) (snd (snd hn)))
+        (fle_trans (pair_step_small em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh near a x 0 f k n ((snd hr) 0 (fle_trans (fle_of_eq fabs_zero) (fst (fst hr))))) (snd (snd hn))))
+      (fle_of_eq (eq_map (z. g ((V (-_F (x +_F scaled F 0 a))) f) k + z) (fhalf_sum K e))))))))
+    (small_steps em K complete E (x. y. g x y) ig F V act I w D pos kV P rho kh near a f n (fst hn)))) (small_factor K (|k|_E) (half * e) (norm_nonneg K E k) (fhalf_of_pos K e e0))) ;
+End ;
+End ;

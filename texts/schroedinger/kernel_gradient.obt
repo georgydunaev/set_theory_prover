@@ -1,0 +1,74 @@
+# texts/schroedinger/kernel_gradient.obt
+# The kernel p(t, x, y) of a perturbed semigroup T has a derivative along a vector a of F at each x, with a bound by a wider weight w(t, x, y): for each q > 0 with q^2 <= t/2
+#   |the derivative| <= b (1/q + 4 q M) (w(t, x, y) + w(t, x, y)).
+# With q = (t/2)^(1/2) this is a multiple of t^(-1/2) (1 + 2 M t) w(t, x, y).
+# Chapter 3 of the author's thesis on Schroedinger operators (#19): the first derivatives in x. The steps are in row_gradient.obt, row_steps.obt and wide_weights.obt.
+#
+#   kernel_changes_little   the change of p(t, x, y) from x to x + h a, for all h (ChangesBelowAlong)
+#   kernel_has_slopes       the derivative with its bound (HasSlopesBelowAlong), from the premises of row_gradient.obt
+#   average_kernel_slopes   the same for a semigroup P of averages with weights Q(s), from the premises of row_steps.obt
+use "wide_weights.obt" ;
+
+Section (K : OrderedField) (F : NormedSpace K) (a : (el (vecs F))) (p w : (Pi (t : (rel (ring K))) (x y : (el (vecs F))) -> (rel (ring K)))) (b M : (rel (ring K))) ;
+open normed_signs K ;
+let four := (1 + 1 + (1 + 1)) ;
+# |p(t, x + h a, y) - p(t, x, y)| <= |h| b (1/q + 4 q M) (w(t, x + h a, y) + w(t, x, y))
+# Example: F = R, a = 1, M = 0, p(t, x, y) = e^(-(x - y)^2/(4 t))/(4 pi t)^(1/2), w(t, x, y) = p(2 t, x, y) and b = 8. Counterexample: the same p with w = 0.
+abbrevFm ChangesBelowAlong := (Forall (t : Scalar) (t0 : 0 < t) (x y : Vec F) (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) (h : Scalar) -> |p t (x +_F scaled F h a) y - p t x y| <= |h| * (b * (inv q + four * q * M) * (w t (x +_F scaled F h a) y + w t x y))) ;
+# h -> p(t, x + h a, y) has a slope c at 0 with |c| <= b (1/q + 4 q M) (w(t, x, y) + w(t, x, y))
+# Example: as before. Counterexample: p(t, x, y) = |x - y| for all t, at x = y.
+abbrevFm HasSlopesBelowAlong := (Forall (t : Scalar) (t0 : 0 < t) (x y : Vec F) -> (Exists (c : Scalar) * Both (HasSlopeAtZero K (fn (h : Scalar) => p t (x +_F scaled F h a) y) c)
+  (Forall (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) -> |c| <= b * (inv q + four * q * M) * (w t x y + w t x y)))) ;
+End ;
+
+Section (K : OrderedField) (em : ExcludedMiddle) ;
+open normed_signs K ;
+Schema small_root_exists (t : Scalar) (t0 : 0 < t) : (Exists (q : Scalar) * Both (0 < q) (q * q <= half * t)) :=
+  (exists_elim (q. hq. (exists_intro q (both (fst hq) (fle_trans (fmul_le (fst (fst hq)) (fst (snd hq))) (fle_trans (fle_of_eq (calc q * 1 = q by algebra)) (snd (snd hq))))))) (smaller_above K 1 (half * t) 0 (fzero_lt_one K) (fhalf_of_pos K t t0))) ;
+Schema slope_below_continuous (f G : NumFun K Scalar) (c A : Scalar) (A0 : 0 <= A) (s : HasSlopeAtZero K f c) (h : (Forall (x : Scalar) -> |f x - f 0| <= |x| * (A * (G x + G 0)))) (near : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (x : Scalar) (l : |x| <= r) -> G x <= G 0 + e)))) : |c| <= A * (G 0 + G 0) :=
+  (fle_with_room K (|c|) (A * (G 0 + G 0)) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (n. hn. (exists_elim (r. hr. (slope_below K f c (A * (G 0 + G 0) + e) r (fst hr) s (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= r) =>
+      (fle_trans (h x) (fmul_le (fabs_nonneg K x) (fle_trans (fmul_le A0 (fle_add_both ((snd hr) x l) (fle_refl K (G 0)))) (fle_trans (fle_of_eq (calc A * (G 0 + n + G 0) = A * (G 0 + G 0) + n * A by algebra)) (fle_add_both (fle_refl K (A * (G 0 + G 0))) (snd (snd hn))))))))))
+    (near n (fst hn)))) (small_factor K A e A0 e0)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P T : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
+  (kc : (IsRowCone K E (x. y. g x y) D)) (ks : (IsRowSemigroup K E D M d T)) (ko : (IsRowOrder K E D d P T)) (kv : (IsRowAction K E (x. y. g x y) D F V)) (kh : (AreHeatRows K E D P F V rho)) (kk : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fam : (IsRowFamily K E F M d T V rho kk))
+  (a : (el (vecs F))) (b : (rel (ring K))) (steps : HasOrderedSteps K E (x. y. g x y) D F V rho a b) (wide : (Pi (t : (rel (ring K))) (x y : (el (vecs F))) -> (rel (ring K)))) (wd : IsWideWeight K E (x. y. g x y) D F V rho wide) 
+  (gU : IsContractionGroup K E (familyAlong K F E V a)) (slopes : (Forall (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) -> (Exists (z : (el (vecs E))) * HasSlope0 K E (familyAlong K F E V a) (rho (rmul (ring K) r r)) z))) ;
+open normed_signs K ;
+let X := (el (vecs F)) ;
+Section (bound : (Forall (t : Scalar) -> (Exists (N : Scalar) * (Forall (x y : X) -> wide t x y <= N))))
+  (close : (Forall (t : Scalar) (x y : X) (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> wide t (x +_F scaled F h a) y <= wide t (x +_F scaled F 0 a) y + e))))
+  (sy : (Forall (h : (rel (ring K))) (h0 : 0 <= h) (x y : (el (vecs E))) -> g ((T h) x) y = g x ((T h) y))) (W : Fun K E E) (lP : FamilyLinear K E P) (gP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (cT : StronglyContinuous K E T) (kP : IsContraction K E P)
+  (nearP : (Forall (t : Scalar) (t0 : 0 < t) -> (AreNear em K complete E (x. y. g x y) (fst kc) P T W lP (fst (snd (snd ks))) (inv (d t) * M) t))) (slopeP : (HasDifferenceSlope em K complete E (x. y. g x y) (fst kc) P T W lP (fst (snd (snd ks))))) (sW : (Forall (x y : (el (vecs E))) -> g (W x) y = g x (W y))) (bW : IsBetweenMultiples K E (x. y. g x y) (fst kc) D W M) (b0 : 0 <= b) ;
+let there x h := (x +_F scaled F h a) ;
+let w t x y := (inv (d t) * wide t x y) ;
+let p t x y := (g ((kk (half * t)) x) ((kk (half * t)) y)) ;
+let four := (1 + 1 + (1 + 1)) ;
+let i := (fst (snd ks)) ;
+Schema heat_growth_bound (r : Scalar) (r0 : 0 <= r) : BoundedBy K E E (P r) (inv (d r)) :=
+  (fn (x : Vec E) => (fle_trans (kP r r0 x) (fmul_le_right K 1 (inv (d r)) (|x|_E) (norm_nonneg K E x) (growth_from_one K M d i r r0)))) ;
+Schema growth_nonneg_here (t : Scalar) (t0 : 0 < t) : 0 <= inv (d t) := (fst (finv_pos K (d t) (fst ((fst (snd i)) t (fst t0))))) ;
+Schema back_at_start (x : X) : there x 0 =_F x := (eq_trans (eq_map (z. x +_F z) (zero_scaled K F a)) (calc x +_F 0_F =_F x by algebra)) ;
+Schema kernel_changes_little : ChangesBelowAlong K F a (fn (t : Scalar) (x y : X) => p t x y) (fn (t : Scalar) (x y : X) => w t x y) b M :=
+  (fn (t : Scalar) (t0 : 0 < t) (x y : X) (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) (h : Scalar) =>
+    (transport X (z. |p t (there x h) y - p t z y| <= |h| * (b * (inv q + four * q * M) * (w t (there x h) y + w t z y))) (there x 0) x (back_at_start em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 x)
+      (kernel_row_change em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd sy t t0 x y W lP gP cP cT (fn (r : Scalar) (r0 : 0 <= r) => (heat_growth_bound em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 r r0)) (inv (d t) * M) (fmul_nonneg (growth_nonneg_here em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0) (fst ks)) (nearP t t0) slopeP sW bW b0 q q0 ql h))) ;
+Schema weight_bounded (t : Scalar) (t0 : 0 < t) (x y : X) : (Exists (N : Scalar) * (Forall (h : Scalar) (h1 : |h| <= 1) -> w t (there x h) y <= N)) :=
+  (exists_elim (N. hN. (exists_intro (inv (d t) * N) (fn (h : Scalar) (h1 : |h| <= 1) => (fmul_le (growth_nonneg_here em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0) (hN (there x h) y))))) (bound t)) ;
+Schema weight_close (t : Scalar) (t0 : 0 < t) (x y : X) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> w t (there x h) y <= w t (there x 0) y + e)) :=
+  (exists_elim (n. hn. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (l : |h| <= r) => (fle_trans (fmul_le (growth_nonneg_here em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0) ((snd hr) h l)) (fle_trans (fle_of_eq (calc inv (d t) * (wide t (there x 0) y + n) = w t (there x 0) y + n * inv (d t) by algebra)) (fle_add_both (fle_refl K (w t (there x 0) y)) (snd (snd hn)))))))))
+    (close t x y n (fst hn)))) (small_factor K (inv (d t)) e (growth_nonneg_here em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0) e0)) ;
+Schema factor_is_nonneg (q : Scalar) (q0 : 0 < q) : 0 <= b * (inv q + four * q * M) := (fmul_nonneg b0 (fadd_nonneg (fst (finv_pos K q q0)) (fmul_nonneg (fmul_nonneg (fadd_nonneg (one_and_one_nonneg K) (one_and_one_nonneg K)) (fst q0)) (fst ks)))) ;
+Schema some_slope (t : Scalar) (t0 : 0 < t) (x y : X) : (Exists (c : Scalar) * HasSlopeAtZero K (fn (h : Scalar) => p t (there x h) y) c) :=
+  (exists_elim (q. hq. (exists_elim (N. hN. (kernel_row_has_slope em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd sy t t0 x y W lP gP cP cT (fn (r : Scalar) (r0 : 0 <= r) => (heat_growth_bound em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 r r0)) (inv (d t) * M) (fmul_nonneg (growth_nonneg_here em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0) (fst ks)) (nearP t t0) slopeP sW bW b0 q (fst hq) (snd hq) N hN slopes gU))
+    (weight_bounded em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y))) (small_root_exists K em t t0)) ;
+Schema slope_bound (t : Scalar) (t0 : 0 < t) (x y : X) (c : Scalar) (s : HasSlopeAtZero K (fn (h : Scalar) => p t (there x h) y) c) (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) : |c| <= b * (inv q + four * q * M) * (w t x y + w t x y) :=
+  (transport X (z. |c| <= b * (inv q + four * q * M) * (w t z y + w t z y)) (there x 0) x (back_at_start em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 x)
+    (slope_below_continuous K em (fn (h : Scalar) => p t (there x h) y) (fn (h : Scalar) => w t (there x h) y) c (b * (inv q + four * q * M)) (factor_is_nonneg em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 q q0) s
+      (fn (h : Scalar) => (kernel_row_change em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd sy t t0 x y W lP gP cP cT (fn (r : Scalar) (r0 : 0 <= r) => (heat_growth_bound em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 r r0)) (inv (d t) * M) (fmul_nonneg (growth_nonneg_here em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0) (fst ks)) (nearP t t0) slopeP sW bW b0 q q0 ql h))
+      (fn (e : Scalar) (e0 : 0 < e) => (weight_close em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y e e0)))) ;
+Schema kernel_has_slopes : HasSlopesBelowAlong K F a (fn (t : Scalar) (x y : X) => p t x y) (fn (t : Scalar) (x y : X) => w t x y) b M :=
+  (fn (t : Scalar) (t0 : 0 < t) (x y : X) => (exists_elim (c. hc. (exists_intro c (both hc (fn (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) => (slope_bound em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y c hc q q0 ql))))) (some_slope em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y))) ;
+End ;
+End ;
