@@ -3,6 +3,7 @@
 # Z-Lipschitz regularity" in chapter 6 of the author's thesis on Schroedinger operators (#19). Letters and premises: as in dynamical_kernel.obt and resolvent_kernel.obt.
 #
 #   growth_absorbed          t (A + B t) e^(-ct) <= C e^(-ct/2) for all t > 0
+#   gap_constant_exists      the constant C1 of time_integrals_near for the Gaussian weights at a point that is not 0
 #   time_integrals_near      the time integrals of e^(-Mt) p' and e^(-Mt) p differ by at most c2 C1, if |p'(t) - p(t)| <= c2 t e^(Mt) (A + B t) w(t) with a bounded w; C1 does not depend on p, p', c2
 #   resolvent_kernel_lipschitz   |g(w, y) - g(z, y)| <= L C dist(w, z) C1 for y not 0, where g(z, y) is the value at (0, y) of the kernel of (H_z + M + c)^(-1), and C1 depends on y, c, M and r only
 #
@@ -85,6 +86,11 @@ abbrevTerm gapStart (Y N : Scalar) : Scalar := (1 + (Y + (half * 1) * N)) ;
 abbrevTerm gapGrowth (N : Scalar) : Scalar := ((half * (inv 1 * half)) * N) ;
 Schema gap_rewritten (t s c2 Y N x : Scalar) : t * s * c2 * (1 + (Y + (half * 1 + half * (inv 1 * (half * t))) * N)) * x = s * (c2 * ((t * (gapStart K Y N + gapGrowth K N * t)) * x)) :=
   (calc t * s * c2 * (1 + (Y + (half * 1 + half * (inv 1 * (half * t))) * N)) * x = s * (c2 * ((t * ((1 + (Y + (half * 1) * N)) + ((half * (inv 1 * half)) * N) * t)) * x)) by algebra) ;
+Schema gap_numbers_nonneg (Y N : Scalar) (Y0 : 0 <= Y) (N0 : 0 <= N) : Both (0 <= gapStart K Y N) (0 <= gapGrowth K N) :=
+  ((fn (h0 : 0 <= half) (o0 : 0 <= 1) => (both (0 <= gapStart K Y N) (0 <= gapGrowth K N)
+      (fadd_nonneg K 1 (Y + (half * 1) * N) o0 (fadd_nonneg K Y ((half * 1) * N) Y0 (fmul_nonneg K (half * 1) N (fmul_nonneg K half 1 h0 o0) N0)))
+      (fmul_nonneg K (half * (inv 1 * half)) N (fmul_nonneg K half (inv 1 * half) h0 (fmul_nonneg K (inv 1) half (fst (finv_pos K 1 (fzero_lt_one K))) h0)) N0)))
+    (fst (fhalf_pos K)) (fst (fzero_lt_one K))) ;
 Schema gap_through (I : (Pi (f : NumFun K Scalar) -> Scalar)) (d : (Pi (t : Scalar) -> Scalar)) (c : Scalar) (dm : (Pi (t : Scalar) -> Scalar)) (Y N : Scalar) (w : (Pi (t : Scalar) -> Scalar)) (C1 : Scalar) (con : IsGapConstant K I d c dm (gapStart K Y N) (gapGrowth K N) w C1)
     (p q : (Pi (t : Scalar) -> Scalar)) (g g' : Scalar) (j : IsTimeIntegral K I d c (fn (t : Scalar) => dm (|t|) * p t) g) (o : IsTimeIntegral K I d c (fn (t : Scalar) => dm (|t|) * q t) g') (c2 : Scalar) (c3 : 0 <= c2)
     (l : (Forall (t : Scalar) (t0 : 0 < t) -> |p t - q t| <= t * inv (dm t) * c2 * (1 + (Y + (half * 1 + half * (inv 1 * (half * t))) * N)) * w t)) : |g - g'| <= c2 * C1 :=
@@ -152,7 +158,7 @@ let X := (el (vecs F)) ;
 let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
 let less x y := (gadd (vecs F) x (gneg (vecs F) y)) ;
 let gap := (L1 * (C1 * dist z2 z1)) ;
-# at the points z1 and z2; C2 is the constant of gap_constant_exists for the point 0 - y, which does not depend on z1 and z2
+# at the points z1 and z2; C2 is the constant of gap_constant_exists for the point 0 - y (with gap_numbers_nonneg), which does not depend on z1 and z2
 Schema resolvent_kernel_lipschitz (l0 : 0 <= gap) (c : Scalar) (y : (Vec F)) (C2 : Scalar) (con : IsGapConstant K J d c dm (gapStart K (|y|_F) (fnat K r)) (gapGrowth K (fnat K r)) (fn (t : Scalar) => (gauss t) (less (gzero (vecs F)) y)) C2) (g g' : Scalar)
     (j : IsTimeIntegral K J d c (fn (t : Scalar) => dm (|t|) * rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) g) (o : IsTimeIntegral K J d c (fn (t : Scalar) => dm (|t|) * rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y)) g') : |g' - g| <= gap * C2 :=
   (gap_through K J d c dm (|y|_F) (fnat K r) (fn (t : Scalar) => (gauss t) (less (gzero (vecs F)) y)) C2 con (fn (t : Scalar) => rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y)) (fn (t : Scalar) => rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)) g' g o j gap l0
