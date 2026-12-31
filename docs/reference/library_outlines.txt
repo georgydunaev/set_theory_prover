@@ -218,6 +218,7 @@ integration/alternating_continuous | Alternating functions are continuous
 integration/theorem_of_bernstein | The theorem of Bernstein in one place
 integration/slope_of_power_series | The slope at 0 of a function near a power series
 integration/uniform_slopes | Slopes of a family of functions and their continuity
+integration/slopes_added | The slope of a function of two numbers along the diagonal
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -362,6 +363,7 @@ functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficien
 functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
+functional_analysis/commuting_borel_projections | Commuting spectral projections of all Borel sets
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
 functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
 functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
@@ -476,6 +478,8 @@ functional_analysis/smooth_test_functions | Test functions near each bump
 functional_analysis/distribution_determines | A function or a measure is determined by its distribution
 functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
+functional_analysis/complex_resolvents | The resolvent of A + iv
+functional_analysis/right_half_plane | The resolvent on the right half plane
 functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/seminorm_extension | A seminorm on a subspace extends below a larger one
 functional_analysis/strict_limit | Strict inductive limits of locally convex spaces
