@@ -12,6 +12,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 - the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
 - primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`;
 - the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`, `program/mktds/mktds_recursive_selector.ML`;
+- the scheme {¬ x:□⊥} of PA: `program/mktds/mktds_inconsistency_scheme.ML`;
 - towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`;
 - MKTDS seen from inside: `program/mktds/mktds_own_consistency.ML`;
 - PA with one more axiom: `program/mktds/mktds_arithmetic_extensions.ML`;
@@ -104,6 +105,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Section 4 and Proposition 3, {¬ x:□⊥} is not provable (Kurahashi, Sinclaire) | `unprovability_of_inconsistency_not_provable` | hypothesis: d does not prove □⊥ |
 | {¬ x:□⊥} is instance provable | `unprovable_is_instance_provable` | for any proof predicate p |
 | Proposition 3(i), both halves | `inconsistency_scheme_only_instances` | one formula p for the scheme and its instances; hypothesis: d does not prove □⊥ |
+| the same for PA | `inconsistency_scheme_only_instances_in_arithmetic`, `falsity_is_not_provable` | no hypotheses |
 | Gadsby, Proposition 4.1 | `boxed_only_if`, `boxed_if` | one formula at a time |
 
 Each set of hypotheses about an arbitrary d can be satisfied (for the theory `extended_mktds` of the row "seen from inside" this is open): `selector_proof_example`, `consistency_example`, `inconsistency_example`,
@@ -139,8 +141,7 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 
 ## 6. What is not formalised
 
-The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, and with them
-{¬ x:□⊥} for PA.
+The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, which no result here needs.
 
 ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
 Other extensions of PA with infinitely many axioms, such as the union of the tower, are not shown to prove

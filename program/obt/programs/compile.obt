@@ -1,10 +1,11 @@
 # program/obt/programs/compile.obt
-# The translation of theory files to Standard ML as a program: it reads a theory file and prints the structure
-# Extracted, as `./obelisk extract FILE.obt -o FILE.sml` writes it. It does not check the file: check.obt does.
+# The translation of theory files to Standard ML as a program: it reads a theory file and prints the structure Extracted: of a file
+# with a function main the program that `./obelisk compile FILE.obt -o PROGRAM` makes, with SML types; of any other file, or if the
+# program has no types, that of `./obelisk extract FILE.obt -o FILE.sml`. It does not check the file: check.obt does.
 # It refuses the rules that obt_left_sides.ML refuses, with a line `error: FUNCTION: PROBLEM` for each.
 #   ./obelisk compile program/obt/programs/compile.obt -o compile
 #   ./compile < FILE.obt
-use "../obt_type_checker.obt";
+use "../obt_extract_typed.obt";
 
 abbrevTerm outName : String := "Extracted" ;
 abbrevTerm outError : String := "error: " ;
@@ -35,9 +36,16 @@ Const outProgram (bs : (List Block)) (r : (Result String)) |- (outProgram bs r) 
     (bs : (List Block)) (m : String) |- (outProgram bs (err String m)) =COMP= (outMessage m) : String ;
 End ;
 
+# the program with types, or else the whole file on one type
+Const outTyped (bs : (List Block)) (r : (Result String)) |- (outTyped bs r) : String ;
+  Computation
+    (bs : (List Block)) (text : String) |- (outTyped bs (ok String text)) =COMP= (outProgram bs (ok String text)) : String ;
+    (bs : (List Block)) (m : String) |- (outTyped bs (err String m)) =COMP= (outProgram bs (extract outName (ok (List Block) bs) (nil (Prod String Tm)))) : String ;
+End ;
+
 Const outBlocks (r : (Result (List Block))) |- (outBlocks r) : String ;
   Computation
-    (bs : (List Block)) |- (outBlocks (ok (List Block) bs)) =COMP= (outProgram bs (extract outName (ok (List Block) bs) (nil (Prod String Tm)))) : String ;
+    (bs : (List Block)) |- (outBlocks (ok (List Block) bs)) =COMP= (outTyped bs (extractTyped outName bs)) : String ;
     (m : String) |- (outBlocks (err (List Block) m)) =COMP= (outMessage m) : String ;
 End ;
 

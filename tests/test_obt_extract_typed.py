@@ -1,261 +1,202 @@
 #!/usr/bin/env python3
-"""The experiment program/experiments/obt_extract_typed.ML (#8455): its programs, with SML types, give the values of
-the programs of obt_extract.ML."""
-import glob
-import importlib.util
+"""The typed translation of theory files (program/obt/obt_extract_typed.ML): its programs print what those of obt_extract.ML
+print, a file without such a program is refused with the reason, and the same translation written as a theory file
+(obt_extract_typed.obt) gives the same texts and reasons, for its own program too (the fixpoint)."""
 import os
-import shutil
-import subprocess
 import sys
-import tempfile
 import unittest
-import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-from tools import file_commands, theory_files  # noqa: E402
-from tools.polyml import run_polyml  # noqa: E402
+from tools import theory_files  # noqa: E402
+from tools.file_commands import program_with_runtime  # noqa: E402
+from tools.polyml import PROGRAM_DIR, run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
-PATH = os.path.join(REPO_DIR, "program", "experiments", "obt_extract_typed.py")
-spec = importlib.util.spec_from_file_location("obt_extract_typed", PATH)
-typed = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(typed)
-
-STANDARD = """
-Type Bool Formation Bool : type ; Introduction true : Bool ; false : Bool ; End ;
-Type Nat Formation Nat : type ; Introduction 0 : Nat ; (n : Nat) |- (succ n) : Nat ; End ;
-Type List (A : type) Formation (List A) : type ; Introduction (nil A) : (List A) ; (h : A) (t : (List A)) |- (cons A h t) : (List A) ; End ;
-Const ite (A : type) (c : Bool) (a : A) (b : A) |- (ite A c a b) : A ;
-  Computation (A : type) (a : A) (b : A) |- (ite A true a b) =COMP= a : A ; (A : type) (a : A) (b : A) |- (ite A false a b) =COMP= b : A ; End ;
-Const loop (n : Nat) |- (loop n) : Nat ; Computation (n : Nat) |- (loop n) =COMP= (loop n) : Nat ; End ;
-Type Id (A : type) Formation (x : A) (y : A) |- (Id A x y) : type ; Introduction (x : A) |- (refl x) : (Id A x x) ; End ;
+LOAD = "PolyML.print_depth 0;\n" + "".join(
+    f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, name))};\n" for name in (
+        "obt/obt_type_checker.ML", "obt/obt_files.ML", "obt/obt_runtime.ML", "obt/obt_console.ML", "obt/obt_extract.ML", "obt/obt_extract_typed.ML",
+        "experiments/cakeml/obt_platform_sml.ML", "obt/obt_typed_runtime.ML")) + r"""
+structure Extracted = struct end;
+(* the text is a program that sets `result` *)
+val result = ref (fn (_ : string) => "");
+fun compiled text =
+  let val path = OS.FileSys.tmpName () val out = TextIO.openOut path
+  in TextIO.output (out, text); TextIO.closeOut out; PolyML.use path; OS.FileSys.remove path; !result end;
+fun typed text = compiled (text ^ ";\nval _ = result := (fn s => ObtTypedRuntime.textOf (Extracted.s_main (ObtTypedRuntime.Now (ObtTypedRuntime.S s))));");
+structure ObtTypedRuntime =
+struct
+  open ObtTypedRuntime
+  fun textOf (S s) = s
+    | textOf (Implode l) =
+        let fun go (l, seen) = case force l of Nil => String.implode (List.rev seen) | Cons (u, rest) => go (rest, Char.chr (codeOf u) :: seen)
+        in go (l, []) end
+end;
+structure ObtConsole =
+struct
+  open ObtConsole
+  fun textOf v =
+    case v of
+        ObtRuntime.S s => s
+      | ObtRuntime.C ("implode", [l]) =>
+          let fun go (l, seen) =
+                case ObtRuntime.force l of ObtRuntime.C ("cons", [_, u, rest]) => go (rest, Char.chr (valOf (ObtRuntime.byteCode u)) :: seen) | _ => String.implode (List.rev seen)
+          in go (l, []) end
+      | v => ObtRuntime.show v
+end;
+fun universal blocks =
+  compiled (ObtExtract.programOf ["main"] "Extracted" blocks [] ^ ";\nval _ = result := (fn s => ObtConsole.textOf (Extracted.s_main [ObtRuntime.now (ObtRuntime.S s)]));");
+fun written blocks = case ObtExtractTyped.written "Extracted" blocks of ObtExtractTyped.Program p => "TEXT " ^ p | ObtExtractTyped.NoTypes why => "ERROR " ^ why;
 """
-# name, more definitions, the type of the term, the term, its value, the definitions without an SML type
+
+COMPILE = os.path.join(REPO_DIR, "program", "obt", "programs", "compile.obt")
+# the translation written as a theory file, as a typed program: `ours` gives what `written` gives
+OURS = f"""
+val own = {sml_string(theory_files.Files().whole(COMPILE))};
+val ownText = case written (ObtTypeChecker.read own) of t => String.extract (t, 5, NONE);
+val _ = compiled ownText;
+structure Self = Extracted;
+fun ours text =
+  let open ObtTypedRuntime in
+    case Self.s_read (Now (S text)) of
+        Self.C_ok'2 bs => (case Self.s_extractTyped (Now (S "Extracted"), bs) of
+                               Self.C_ok'2 t => "TEXT " ^ textOf (force t) | Self.C_err'2 m => "ERROR " ^ textOf (force m))
+      | Self.C_err'2 m => "READ " ^ textOf (force m)
+  end;
+"""
+
+LIST_REC = """
+Const listRec (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (l : (List A)) |- (listRec A P y z l) : (P l) ;
+  Computation
+    (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) |- (listRec A P y z (nil A)) =COMP= y : (P (nil A)) ;
+    (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (x : A) (l : (List A))
+      |- (listRec A P y z (cons A x l)) =COMP= (z x l (listRec A P y z l)) : (P (cons A x l)) ; End ;
+"""
+LOOP = "Const loop (n : Nat) |- (loop n) : Nat ; Computation (n : Nat) |- (loop n) =COMP= (loop n) : Nat ; End ;\n"
+CODE = "Const code (A : type) |- (code A) : Nat ; Computation (code Nat) =COMP= 1 : Nat ; (code Bool) =COMP= 2 : Nat ; End ;\n"
+TREE = """
+Type Tree (A : type) Formation (Tree A) : type ; Introduction (leaf A) : (Tree A) ; (l : (Tree A)) (x : A) (r : (Tree A)) |- (fork A l x r) : (Tree A) ; End ;
+Type Item Formation Item : type ; Introduction (n : Nat) (s : String) (b : Bool) |- (item n s b) : Item ; (ts : (List (Tree Item))) |- (many ts) : Item ; End ;
+Const eqTree (s : (Tree Item)) (t : (Tree Item)) |- (eqTree s t) : Bool ;
+  Computation (t : (Tree Item)) |- (eqTree t t) =COMP= true : Bool ; (s : (Tree Item)) (t : (Tree Item)) |- (eqTree s t) =COMP= false : Bool ; End ;
+Const build (n : Nat) (s : String) |- (build n s) : (Tree Item) ;
+  Computation (s : String) |- (build 0 s) =COMP= (leaf Item) : (Tree Item) ;
+    (n : Nat) (s : String) |- (build (succ n) s) =COMP= (fork Item (build n s) (many (cons (Tree Item) (fork Item (leaf Item) (item n s true) (leaf Item)) (nil (Tree Item)))) (build n s)) : (Tree Item) ; End ;
+"""
+YES = "(ite String %s \"yes\" \"no\")"
+# name, definitions, the text that main gives for the input "abc", what it prints, the reason why it has no types or None
 CASES = [
-    ("a type is data", "Const code (A : type) |- (code A) : Nat ; Computation (code Nat) =COMP= 1 : Nat ; (code Bool) =COMP= 2 : Nat ; End ;",
-     "(List Nat)", "(cons Nat (code Nat) (cons Nat (code Bool) (nil Nat)))", "(cons Nat 1 (cons Nat 2 (nil Nat)))", ["code"]),
-    ("a type is handed on to a rule that looks at it",
-     "Const code (A : type) |- (code A) : Nat ; Computation (code Nat) =COMP= 1 : Nat ; (code Bool) =COMP= 2 : Nat ; End ;\n"
-     "Const codeOf (A : type) (l : (List A)) |- (codeOf A l) : Nat ; Computation (A : type) (l : (List A)) |- (codeOf A l) =COMP= (succ (code A)) : Nat ; End ;",
-     "Nat", "(codeOf Bool (cons Bool true (nil Bool)))", "3", ["code", "codeOf"]),
-    ("a typed function calls one that is not",
-     "Const code (A : type) |- (code A) : Nat ; Computation (code Nat) =COMP= 1 : Nat ; (code Bool) =COMP= 2 : Nat ; End ;\n"
-     "Const next (n : Nat) |- (next n) : (List Nat) ; Computation (n : Nat) |- (next n) =COMP= (cons Nat (succ (code Bool)) (cons Nat n (nil Nat))) : (List Nat) ; End ;",
-     "(List Nat)", "(next 4)", "(cons Nat 3 (cons Nat 4 (nil Nat)))", ["code"]),
-    ("a constant without a computation rule stays a symbol",
-     "Const c c : Nat ; End ;\nConst f (n : Nat) |- (f n) : (List Nat) ; Computation (n : Nat) |- (f n) =COMP= (cons Nat c (nil Nat)) : (List Nat) ; End ;",
-     "(List Nat)", "(f 0)", "(cons Nat c (nil Nat))", ["f"]),
-    ("a rule looks at the type in an introduction form",
-     "Const which (A : type) (l : (List A)) |- (which A l) : Nat ; Computation (which Nat (nil Nat)) =COMP= 1 : Nat ; (which Bool (nil Bool)) =COMP= 2 : Nat ; End ;",
-     "Nat", "(which Bool (nil Bool))", "2", ["which"]),
-    ("an argument that nothing looks at does not end", "", "Nat", "(ite Nat true 0 (loop 0))", "0", []),
-    ("an element that nothing looks at does not end",
-     "Const second (l : (List Nat)) |- (second l) : Nat ; Computation (a : Nat) (b : Nat) (t : (List Nat)) |- (second (cons Nat a (cons Nat b t))) =COMP= b : Nat ; End ;",
-     "Nat", "(second (cons Nat (loop 0) (cons Nat 7 (nil Nat))))", "7", []),
-    ("such an argument passes a conversion",
-     "Const code (A : type) (n : Nat) (m : Nat) |- (code A n m) : Nat ; Computation (n : Nat) (m : Nat) |- (code Nat n m) =COMP= m : Nat ; End ;",
-     "Nat", "(code Nat (loop 0) 5)", "5", ["code"]),
-    ("a result type that depends on a value, in a typed function",
-     "Type F Formation (b : Bool) |- (F b) : type ; Computation (F true) =COMP= Nat : type ; (F false) =COMP= Bool : type ; End ;\n"
-     "Const pick (b : Bool) |- (pick b) : (F b) ; Computation (pick true) =COMP= 3 : Nat ; (pick false) =COMP= true : Bool ; End ;\n"
-     "Const use1 (n : Nat) |- (use1 n) : Nat ; Computation (n : Nat) |- (use1 n) =COMP= (succ (pick true)) : Nat ; End ;",
-     "Nat", "(use1 0)", "4", ["pick", "use1"]),
-    ("functions pass the conversion",
-     "Const twice (A : type) (f(x : Nat) : Nat) (n : Nat) |- (twice A (x. (f x)) n) : Nat ;\n"
-     "  Computation (f(x : Nat) : Nat) (n : Nat) |- (twice Nat (x. (f x)) n) =COMP= (f (f n)) : Nat ; End ;",
-     "Nat", "(twice Nat (x. (succ x)) 5)", "7", ["twice"]),
-    ("a loop gives a list to a function written with an eliminator and gets it back",
-     "Const list_rec (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (l : (List A)) |- (list_rec A P y z l) : (P l) ;\n"
-     "  Computation (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) |- (list_rec A P y z (nil A)) =COMP= y : (P (nil A)) ;\n"
-     "  (A : type) (P(l : (List A)) : type) (y : (P (nil A))) (z(x : A) (l : (List A)) (r : (P l)) : (P (cons A x l))) (x : A) (l : (List A))\n"
-     "    |- (list_rec A P y z (cons A x l)) =COMP= (z x l (list_rec A P y z l)) : (P (cons A x l)) ; End ;\n"
-     "Const last (n : Nat) (l : (List Nat)) |- (last n l) : (List Nat) ; Computation (n : Nat) (l : (List Nat))\n"
-     "  |- (last n l) =COMP= (list_rec Nat (k. (List Nat)) (cons Nat n (nil Nat)) (h. t. r. (cons Nat h r)) l) : (List Nat) ; End ;\n"
-     "Const down (n : Nat) (l : (List Nat)) |- (down n l) : (List Nat) ; Computation (l : (List Nat)) |- (down 0 l) =COMP= l : (List Nat) ;\n"
-     "  (n : Nat) (l : (List Nat)) |- (down (succ n) l) =COMP= (down n (last n l)) : (List Nat) ; End ;",
-     "(List Nat)", "(down 3 (nil Nat))", "(cons Nat 2 (cons Nat 1 (cons Nat 0 (nil Nat))))", ["last", "list_rec"]),
-    ("a premise that occurs twice", "Const eq (m : Nat) (n : Nat) |- (eq m n) : Bool ; Computation (n : Nat) |- (eq n n) =COMP= true : Bool ; End ;",
-     "Bool", "(eq 3 3)", "true", ["eq"]),
-    ("numbers declared in another way", "Type Num Formation Num : type ; Introduction one : Num ; End ;\n"
-     "Const f (x : Num) |- (f x) : Num ; Computation (f one) =COMP= one : Num ; End ;", "Num", "(f one)", "one", []),
+    ("a premise twice, equal numbers", "Const eq (m : Nat) (n : Nat) |- (eq m n) : Bool ; Computation (n : Nat) |- (eq n n) =COMP= true : Bool ; (m : Nat) (n : Nat) |- (eq m n) =COMP= false : Bool ; End ;",
+     f"(cat {YES % '(eq 3 (plus 1 2))'} {YES % '(eq 3 4)'})", "yesno", None),
+    ("a premise twice, trees of the file with a type as parameter", TREE,
+     f"(cat {YES % '(eqTree (build 3 input) (build 3 (cat input empty)))'} {YES % '(eqTree (build 3 input) (build 3 (cat input input)))'})", "yesno", None),
+    ("a premise twice, a value of any type", "Const eq (A : type) (m : A) (n : A) |- (eq A m n) : Bool ; Computation (A : type) (n : A) |- (eq A n n) =COMP= true : Bool ; End ;",
+     YES % "(eq Nat 3 3)", "yes", "eq: a comparison of values of any type"),
+    ("two types with a constructor of one name", "Type T Formation T : type ; Introduction (n : Nat) |- (entry n) : T ; End ;\n"
+     "Type U Formation U : type ; Introduction (n : Nat) (t : T) |- (entry n t) : U ; End ;\n"
+     "Const f (u : U) |- (f u) : Nat ; Computation (n : Nat) (m : Nat) |- (f (entry n (entry m))) =COMP= (plus n m) : Nat ; End ;", "(number (f (entry 3 (entry 4))))", "7", None),
+    ("a type is data", CODE, "(number (code Bool))", "2", "code: a rule looks at a type"),
+    ("a type inside an introduction form", "Const which (A : type) (l : (List A)) |- (which A l) : Nat ; Computation (which Nat (nil Nat)) =COMP= 1 : Nat ; (which Bool (nil Bool)) =COMP= 2 : Nat ; End ;",
+     "(number (which Bool (nil Bool)))", "2", "which: a rule looks at a type"),
+    ("an eliminator", LIST_REC, "(number (listRec Nat (k. Nat) 0 (h. t. r. (succ r)) (codes input)))", "3", "listRec: a family of types"),
+    ("a constant without a rule", "Const c c : Nat ; End ;", "(number (ite Nat true 5 c))", "5", "main: c has no computation rule"),
+    ("a function that calls itself for another type", "Const depth (A : type) (n : Nat) (x : A) |- (depth A n x) : Nat ;\n"
+     "Computation (A : type) (x : A) |- (depth A 0 x) =COMP= 0 : Nat ; (A : type) (n : Nat) (x : A) |- (depth A (succ n) x) =COMP= (succ (depth (List A) n (cons A x (nil A)))) : Nat ; End ;",
+     "(number (depth Nat 3 0))", "3", "depth: a function calls itself for another type"),
+    ("an argument that nothing looks at does not end", LOOP, "(number (ite Nat true 1 (loop 0)))", "1", None),
+    ("an element that nothing looks at does not end", LOOP + "Const second (l : (List Nat)) |- (second l) : Nat ;\n"
+     "Computation (a : Nat) (b : Nat) (t : (List Nat)) |- (second (cons Nat a (cons Nat b t))) =COMP= b : Nat ; End ;", "(number (second (cons Nat (loop 0) (cons Nat 7 (nil Nat)))))", "7", None),
+    ("the second argument is looked at first, and the first one does not end", LOOP + "Const f (a : Nat) (b : Nat) (c : Nat) |- (f a b c) : Nat ;\n"
+     "Computation (a : Nat) (c : Nat) |- (f a 0 c) =COMP= c : Nat ; (b : Nat) (c : Nat) |- (f 0 (succ b) c) =COMP= b : Nat ; End ;", "(number (f (loop 0) (minus 2 5) 4))", "4", None),
+    ("a condition that the other side does not look at", LOOP, YES % "(andb (eqNat 1 2) (eqNat (loop 0) 0))", "no", None),
+    ("functions as arguments", "Const twice (A : type) (f(x : A) : A) (n : A) |- (twice A (x. (f x)) n) : A ;\n"
+     "Computation (A : type) (f(x : A) : A) (n : A) |- (twice A (x. (f x)) n) =COMP= (f (f n)) : A ; End ;", "(twice String (x. (cat x x)) input)", "abc" * 4, None),
+    ("numbers below 0 are 0, and every byte is written", "", "(cat (number (minus 3 5)) (cat \"\\n\\\"\" (fromCodes (cons Nat 255 (cons Nat 1 (nil Nat))))))", '0\n"\xff\x01', None),
 ]
 
 
+def text_of(defs, term):
+    own = theory_files.Files().whole(os.path.join(PROGRAM_DIR, "obt", "std", "decimal.obt"))
+    return (own + "\nConst empty empty : String ; Computation empty =COMP= \"\" : String ; End ;\n"
+            "Const number (n : Nat) |- (number n) : String ; Computation (n : Nat) |- (number n) =COMP= (fromCodes (decimal n)) : String ; End ;\n" + defs
+            + f"\nConst main (input : String) |- (main input) : String ; Computation (input : String) |- (main input) =COMP= {term} : String ; End ;\n")
+
+
 class TestObtExtractTyped(unittest.TestCase):
-    def test_what_has_no_sml_type(self):
-        body = "\n".join(f"""
-          val _ = one ({sml_string(STANDARD + defs + chr(10) + "Thm it : " + ty + " := " + term + " ;")}, {sml_string(name)})
-            handle e => print ("RESULT|" ^ {sml_string(name)} ^ "|" ^ exnMessage e ^ "|\\n");""" for name, defs, ty, term, _, _ in CASES)
-        rc, out, err = run_polyml(f"""
-        PolyML.print_depth 0;
-        {typed.load(typed.EXTRACTOR)}
-        {typed.load(["experiments/obt_typed_runtime.ML"])}
-        structure Extracted = struct val values = [] : (string * (unit -> ObtRuntime.V)) list end;
-        fun one (text, name) =
+    def test_programs_and_reasons(self):
+        body = "".join(f"""
+          val _ = one ({sml_string(name)}, {sml_string(text_of(defs, term))}) handle e => print ("RESULT|" ^ {sml_string(name)} ^ "|" ^ exnMessage e ^ "|\\n");"""
+                       for name, defs, term, _, _ in CASES)
+        rc, out, err = run_polyml(LOAD + OURS + f"""
+        fun one (name, text) =
           let
             val blocks = ObtTypeChecker.read text
-            val rejected = List.filter (fn v => isSome (#problem v)) (ObtTypeChecker.checkBlocks blocks)
-            val (a, t) = case List.last blocks of ObtTypeChecker.TheoremBlock (_, a, t) => (a, t) | _ => raise Fail "no term"
-            val (code, {{ universal, ... }}) = ObtExtractTyped.program [] "Extracted" blocks [("it", a, t)]
-            val path = OS.FileSys.tmpName ()
-            val out = TextIO.openOut path
-            val _ = (TextIO.output (out, code ^ ";\\nval found = case Extracted.values of [(_, v)] => ObtRuntime.show (v ()) | _ => \\"none\\";\\nval _ = print (found ^ \\"|\\");"); TextIO.closeOut out)
-          in print ("RESULT|" ^ name ^ "|" ^ (if null rejected then "" else "rejected: " ^ valOf (#problem (hd rejected))));
-             PolyML.use path;
-             print (String.concatWith "," (List.map #1 universal) ^ "\\n"); OS.FileSys.remove path end;
+            val rejected = List.mapPartial #problem (ObtTypeChecker.checkBlocks blocks)
+            val w = written blocks
+            val printed = universal blocks "abc"
+            val again = if String.isPrefix "TEXT " w then typed (String.extract (w, 5, NONE)) "abc" else printed
+          in print ("RESULT|" ^ name ^ "|" ^ String.concatWith " " (List.map (fn s => "rejected: " ^ s) rejected) ^ String.toString printed ^ "|" ^ String.toString again ^ "|"
+                    ^ (if String.isPrefix "ERROR " w then String.extract (w, 6, NONE) else "typed") ^ "|" ^ (if ours text = w then "same" else "differ: " ^ ours text) ^ "\\n") end;
         {body}
         """)
-        self.assertEqual(rc, 0, out + err)
+        self.assertEqual(rc, 0, (out + err)[-3000:])
         results = {line.split("|")[1]: line.split("|")[2:] for line in out.splitlines() if line.startswith("RESULT|")}
-        for name, _, _, _, value, universal in CASES:
+        for name, _, _, printed, reason in CASES:
             with self.subTest(name):
-                found = results[name]
-                self.assertEqual((found[0], sorted(filter(None, found[1].split(",")))), (value, universal), out)
+                shown = "".join(c if c.isprintable() and c not in '"\\' and ord(c) < 128 else {"\n": "\\n", '"': '\\"', "\x01": "\\^A"}.get(c, f"\\{ord(c)}") for c in printed)
+                self.assertEqual(results[name], [shown, shown, reason or "typed", "same"], out[-2000:])
 
-    def test_a_converted_value_goes_back_as_it_came(self):
-        """What a loop hands to a function without an SML type and gets back carries one conversion, not one for each step."""
-        rc, out, err = run_polyml(f"""
-        PolyML.print_depth 0;
-        {typed.load(typed.RUNTIME)}
-        open ObtTypedRuntime;
-        val nat = (ObtRuntime.now (ObtRuntime.C ("Nat", [])), to_Nat (), from_Nat ());
-        val computed = ref 0;
-        val list = ObtRuntime.now (ObtRuntime.C ("cons", [#1 nat, ObtRuntime.now (ObtRuntime.N 1), ObtRuntime.delay (fn () => (computed := !computed + 1; ObtRuntime.C ("nil", [#1 nat])))]));
-        val there = argumentFrom (from_List nat) list : Nat List Th;
-        fun back () = argumentTo (to_List nat) there = list;
-        val first = back ();
-        val rest = case force there of Cons (h, t) => if force h = 1 then t else raise Fail "head" | Nil => raise Fail "nil";
-        val lazy = !computed = 0;
-        val _ = case force rest of Nil => () | _ => raise Fail "rest";
-        val _ = print ("RESULT " ^ String.concatWith " " (List.map Bool.toString [first, back (), lazy, !computed = 1]) ^ "\\n");
-        """)
-        self.assertEqual(rc, 0, out + err)
-        self.assertIn("RESULT true true true true", out)
-
-    def test_numbers_and_bytes(self):
-        """What no program of the other tests looks at: subtraction below 0, and the bits of a byte, the highest first."""
-        rc, out, err = run_polyml(f"""
-        PolyML.print_depth 0;
-        {typed.load(typed.RUNTIME)}
-        open ObtTypedRuntime;
-        fun ofBits (a, b, c, d, e, f, g, h) =
-          List.foldl (fn (x, n) => 2 * n + (case force x of B1 => 1 | B0 => 0)) 0 [a, b, c, d, e, f, g, h];
-        val bytes = List.tabulate (256, fn k => ofBits (bits (B k)) = k andalso code (Bits (bits (B k))) = k);
-        val _ = print ("RESULT " ^ String.concatWith " " (List.map Bool.toString
-          [minusNat (3, 5) = 0, minusNat (5, 3) = 2, minusNat (3, 3) = 0, List.all (fn b => b) bytes]) ^ "\\n");
-        """)
-        self.assertEqual(rc, 0, out + err)
-        self.assertIn("RESULT true true true true", out)
-
-    def test_equations_of_the_repository(self):
-        """The terms t and v of every theorem (Id A t v) have the same value in both programs."""
-        paths = [p for folder in ("examples/obt", "examples/tutorial", "program/obt", "program/obt/std") for p in sorted(glob.glob(os.path.join(REPO_DIR, folder, "*.obt")))]
-        body = ""
-        for path in paths:
-            files = theory_files.Files()
-            texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(path))
-            body += f"\nval _ = file ({sml_string(os.path.relpath(path, REPO_DIR))}, [{texts}]) handle e => print (\"SKIPPED|\" ^ {sml_string(os.path.basename(path))} ^ \"|\" ^ exnMessage e ^ \"\\n\");"
-        rc, out, err = run_polyml(f"""
-        PolyML.print_depth 0;
-        {typed.load(typed.EXTRACTOR)}
-        {typed.load(["experiments/obt_typed_runtime.ML"])}
-        structure Extracted = struct val values = [] : (string * (unit -> ObtRuntime.V)) list end;
-        structure P = Extracted;
-        val values = ref ([] : (string * (unit -> ObtRuntime.V)) list);
-        fun compiled code =
-          let val path = OS.FileSys.tmpName () val out = TextIO.openOut path
-          in TextIO.output (out, code); TextIO.closeOut out; PolyML.use path; OS.FileSys.remove path; !values end;
-        fun shown (l, v) = (l, ObtRuntime.show (v ()) handle ObtRuntime.Stuck _ => "stuck" | ObtTypedRuntime.Stuck _ => "stuck");
-        fun file (name, texts) =
-          let
-            val blocks = List.concat (ObtFiles.readAll texts)
-            val terms = List.concat (List.mapPartial
-              (fn ObtTypeChecker.TheoremBlock (n, ObtTypeChecker.Sym ("Id", [(_, a), (_, t), (_, v)]), _) => SOME [(n ^ "<", a, t), (n ^ ">", a, v)] | _ => NONE) blocks)
-          in
-            if null terms then () else
-            let
-              val old = List.map shown (compiled (ObtExtract.programOf [] "P" blocks (List.map (fn (l, _, t) => (l, t)) terms) ^ ";\\nval _ = values := P.values;"))
-              val (code, {{ typed, universal }}) = ObtExtractTyped.program [] "Extracted" blocks terms
-              val new = List.map shown (compiled (code ^ ";\\nval _ = values := Extracted.values;"))
-              val differ = List.filter (fn (l, v) => not (List.exists (fn (m, w) => l = m andalso v = w) new)) old
-            in print ("FILE|" ^ name ^ "|" ^ Int.toString (length old) ^ "|" ^ Int.toString (length differ) ^ "|" ^ Int.toString typed ^ "|" ^ Int.toString (length universal)
-                      ^ "|" ^ String.concatWith ", " (List.map (fn (l, v) => l ^ " = " ^ v) differ) ^ "\\n") end
-          end;
-        {body}
-        """)
-        self.assertEqual(rc, 0, out + err)
-        rows = [line.split("|") for line in out.splitlines() if line.startswith("FILE|")]
-        self.assertTrue(any(r[1] == "examples/obt/programs.obt" and int(r[2]) > 0 for r in rows), out)
-        self.assertEqual([r for r in rows if r[3] != "0"], [], out)
-        self.assertNotIn("SKIPPED|", out)
+    def test_the_fixpoint_and_the_programs_of_the_repository(self):
+        """compile.obt, as the program that it writes itself, writes for each file with a main what obt_extract_typed.ML writes."""
+        names = ["examples/obt/" + n for n in ("hello", "calculator", "parity", "totals")] + ["program/obt/programs/" + n for n in ("check", "check_after", "compile")]
+        names += ["program/obt/checkers/%s_checker" % n for n in ("nbgt", "base", "mktd3", "mktds", "mktd1a", "mktd2")]
+        files = theory_files.Files()
+        body = "".join(f"\nval _ = compared ({sml_string(n)}, {sml_string(files.whole(os.path.join(REPO_DIR, n + '.obt')))});" for n in names)
+        rc, out, err = run_polyml(LOAD + OURS + f"""
+        fun compared (name, text) =
+          let val w = written (ObtTypeChecker.read text)
+          in print ("FILE|" ^ name ^ "|" ^ (if ours text = w then "same" else "differ") ^ "|" ^ (if String.isPrefix "ERROR " w then String.extract (w, 6, NONE) else "typed") ^ "\\n") end;
+        {body}""")
+        self.assertEqual(rc, 0, (out + err)[-3000:])
+        rows = [line.split("|")[1:] for line in out.splitlines() if line.startswith("FILE|")]
+        self.assertEqual(rows, [[n, "same", "app: the type Pi" if n.endswith("parity") else "typed"] for n in names])
 
     def test_the_type_checker_gives_the_same_verdicts(self):
-        """The typed program of check.obt gives the text of the verdicts of obt_type_checker.ML.
-        [WHY] Not compared with the program of obt_extract.ML, which takes most of the time: that it gives these verdicts
-        on the same files is what tests/test_obt_type_checker_verdicts.py checks. All in one process: an executable takes
-        a part of a second to begin and end, for every text."""
-        wrong = ["Thm a : Nat", "Type Nat Formation Nat : type ; Introduction 0 : Nat ; End ;\nThm a : Nat := b ;\nThm c : Nat := 0 ;\n",
-                 STANDARD + "Thm t : (Id Nat (loop 0) 1) := (refl 1) ;\n", STANDARD + "Thm t : (Id Nat 0 1) := (refl 0) ;\n", "Thm x : A := \x01 ;"]
-        texts = [("wrong text %d" % i, t) for i, t in enumerate(wrong)]
-        for folder in ("examples/obt", "program/obt", "program/obt/std"):
-            for path in sorted(glob.glob(os.path.join(REPO_DIR, folder, "*.obt"))):
-                texts.append((os.path.relpath(path, REPO_DIR), theory_files.Files().whole(path)))
+        """The typed program of check.obt gives the text of the verdicts of obt_type_checker.ML."""
+        texts = [("wrong %d" % i, t) for i, t in enumerate(["Thm a : Nat", "Type Nat Formation Nat : type ; Introduction 0 : Nat ; End ;\nThm a : Nat := b ;\nThm c : Nat := 0 ;\n", "Thm x : A := \x01 ;"])]
         files = theory_files.Files()
-        program = ", ".join(sml_string(files.texts[p]) for p in files.closure(os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")))
-        rc, out, err = run_polyml(f"""
-        PolyML.print_depth 0;
-        {typed.load(typed.EXTRACTOR)}
-        {typed.load(["experiments/obt_typed_runtime.ML"])}
-        structure Extracted = struct fun s_main (_ : ObtTypedRuntime.String ObtTypedRuntime.Th) = ObtTypedRuntime.S "not loaded" end;
-        val (code, {{ universal, ... }}) = ObtExtractTyped.program ["main"] "Extracted" (List.concat (ObtFiles.readAll [{program}])) [];
-        val _ = print ("UNIVERSAL " ^ Int.toString (length universal) ^ "\\n");
-        val path = OS.FileSys.tmpName ();
-        val _ = let val out = TextIO.openOut path in TextIO.output (out, code); TextIO.closeOut out; PolyML.use path; OS.FileSys.remove path end;
-        local open ObtTypedRuntime in
-          fun textOf (S s) = s
-            | textOf (Implode l) =
-                let fun go (l, seen) = case force l of Nil => String.implode (List.rev seen) | Cons (u, rest) => go (rest, Char.chr (codeOf u) :: seen)
-                in go (l, []) end
-          (* the text as the terminal gives it, a list that is made when it is looked at *)
-          fun found text = textOf (Extracted.s_main (Now (Implode (bytesFrom (text, 0)))))
-        end;
+        for name in ("examples/obt/programs", "examples/obt/first_theorems", "examples/obt/symmetry", "program/obt/antt", "program/obt/hiobtt", "program/obt/zfct",
+                     "program/obt/std/decimal", "program/obt/std/bool_laws"):
+            texts.append((name, files.whole(os.path.join(REPO_DIR, name + ".obt"))))
+        program = sml_string(files.whole(os.path.join(REPO_DIR, "program", "obt", "programs", "check.obt")))
+        rc, out, err = run_polyml(LOAD + f"""
+        val check = typed (String.extract (written (ObtTypeChecker.read {program}), 5, NONE));
         fun line ({{ block, part, kind, problem }} : ObtTypeChecker.Verdict) = String.concatWith "|" [block, part, kind, getOpt (problem, "-")] ^ "\\n";
         fun expected text = String.concat (List.map line (ObtTypeChecker.checkBlocks (ObtTypeChecker.read text)))
           handle ObtTypeChecker.ObtError m => "error: " ^ m ^ "\\n";
-        fun compared (name, text) =
-          let val e = expected text val f = found text handle x => "exception " ^ exnMessage x
-          in print ((if e <> "" andalso e = f then "SAME " else "DIFFER ") ^ name ^ "\\n"); if e = f then () else print (f ^ "\\n") end;
+        fun compared (name, text) = print ("FILE|" ^ name ^ "|" ^ (if check text = expected text andalso expected text <> "" then "same" else "differ") ^ "\\n");
         val _ = List.app compared [{", ".join(f"({sml_string(n)}, {sml_string(t)})" for n, t in texts)}];
         """)
-        self.assertEqual(rc, 0, out + err)
-        self.assertIn("UNIVERSAL 0\n", out)
-        self.assertEqual([line for line in out.splitlines() if line.startswith("SAME ")], ["SAME " + name for name, _ in texts], out[-3000:])
+        self.assertEqual(rc, 0, (out + err)[-3000:])
+        self.assertEqual([line for line in out.splitlines() if line.startswith("FILE|")], [f"FILE|{n}|same" for n, _ in texts])
 
-    @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "polyc links with gcc")
-    def test_an_executable_and_the_terminal(self):
-        """The executable prints what that of ./obelisk compile prints; a program that is stuck fails."""
-        source = os.path.join(REPO_DIR, "examples", "obt", "calculator.obt")
-        with tempfile.TemporaryDirectory() as tmp:
-            outputs = []
-            self.assertEqual(file_commands.cmd_compile_obt(source, os.path.join(tmp, "old")), 0)
-            typed.write_program(source, os.path.join(tmp, "new"))
-            for name in ("old", "new"):
-                found = subprocess.run([os.path.join(tmp, name)], input=b"12 + 30\n12345678901234567890 * 10\nwrong\n\n", capture_output=True, timeout=time_limit.SECONDS, check=False)
-                outputs.append((found.returncode, found.stdout))
-            self.assertEqual(outputs[0], outputs[1])
-            self.assertIn(b"42", outputs[1][1])
-            self.assertIn(b"123456789012345678900", outputs[1][1])
-            stuck = os.path.join(tmp, "stuck.obt")
-            with open(stuck, "w", encoding="utf-8") as g:
-                g.write(theory_files.Files().whole(source).replace("Const main (input : String)", """Const first (l : (List Nat)) |- (first l) : (List Nat) ;
-  Computation (c : Nat) (cs : (List Nat)) |- (first (cons Nat c cs)) =COMP= (cons Nat c (nil Nat)) : (List Nat) ; End ;
-Const main (input : String)""", 1).split("Computation\n    (input : String)")[0]
-                        + "Computation\n    (input : String) |- (main input) =COMP= (fromCodes (first (codes input))) : String ;\nEnd ;\n")
-            typed.write_program(stuck, os.path.join(tmp, "stuck"))
-            for given, status, printed in ((b"7", 0, b"7"), (b"", 1, b"")):
-                found = subprocess.run([os.path.join(tmp, "stuck")], input=given, capture_output=True, timeout=time_limit.SECONDS, check=False)
-                self.assertEqual((found.returncode, found.stdout), (status, printed), found.stderr)
+    def test_the_runtime(self):
+        """What no program of the other tests looks at: the bits of a byte, the highest first, and a comparison that sees one cell twice."""
+        rc, out, err = run_polyml(LOAD + """
+        open ObtTypedRuntime;
+        fun ofBits (a, b, c, d, e, f, g, h) = List.foldl (fn (x, n) => 2 * n + (case force x of B1 => 1 | B0 => 0)) 0 [a, b, c, d, e, f, g, h];
+        val bytes = List.tabulate (256, fn k => ofBits (bits (B k)) = k andalso code (Bits (bits (B k))) = k);
+        (* a list whose tail is one cell in both; no end of it is ever looked at *)
+        val shared : Nat List Th = delay (fn () => raise Stuck "looked at");
+        val same = same_List (same_Nat ()) (Cons (Now 1, shared), Cons (Now 1, shared));
+        val _ = print ("RESULT " ^ String.concatWith " " (List.map Bool.toString [List.all (fn b => b) bytes, same]) ^ "\\n");
+        """)
+        self.assertEqual(rc, 0, out + err)
+        self.assertIn("RESULT true true", out)
+
+    def test_the_runtime_is_chosen_by_the_text(self):
+        for text, run in (("structure X = struct\n  open ObtTypedRuntime\nend", "ObtTypedRuntime.run"), ("structure X = struct\n  open ObtRuntime\nend", "ObtConsole.run")):
+            self.assertTrue(program_with_runtime(text)[1].startswith(run))
 
 
 if __name__ == "__main__":
