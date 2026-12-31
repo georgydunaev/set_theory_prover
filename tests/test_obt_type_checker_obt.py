@@ -218,7 +218,7 @@ fun check (label, text) =
     val theirTokens = Value (T.tokenize text) handle e => Raised e
     val ourTokens = result tokens toks
     val theirBlocks = Value (T.read text) handle e => Raised e
-    val ourBlocks = result (List.map block o items) (Self.s_readTokens [now toks])
+    val ourBlocks = result (List.map block o items) (Self.s_readTokens [now (list (ty "String") []), now toks])
   in
     if not (same (ourTokens, theirTokens)) then print ("DIFFER tokens " ^ label ^ message ourTokens ^ message theirTokens ^ "\n")
     else if not (same (ourBlocks, theirBlocks)) then print ("DIFFER blocks " ^ label ^ message ourBlocks ^ message theirBlocks ^ "\n")

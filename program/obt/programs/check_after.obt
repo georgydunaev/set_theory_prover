@@ -1,0 +1,100 @@
+# program/obt/programs/check_after.obt
+# The type checker of theory files as a program, for a file that uses others: it reads the used files, in an order in which each
+# stands after those that it uses, then the byte 28 (file separator), then the file, all without `use` lines and with complete
+# arguments. It prints the verdicts on the file only, as check.obt does. This is useFile and check of program/obt/obt_files.ML.
+#   ./obelisk compile program/obt/programs/check_after.obt -o check_after
+#   python3 tools/check_with_obt.py ./check_after FILE.obt ...
+# [WHY] The proofs of the used files are not checked here, only their statements and rules: each used file has its own check.
+# This program and not check.obt has the two parts, so a file cannot give a part of itself for used files by the byte 28.
+use "verdict_lines.obt";
+
+abbrevTerm noSeparator : String := "error: the byte 28 must stand between the used files and the file\n" ;
+abbrevTerm clashBegin : String := "the used files do not fit together: " ;
+
+Const isFileSeparator (u : UChar8) |- (isFileSeparator u) : Bool ;
+  Computation
+    (u : UChar8) |- (isFileSeparator u) =COMP= (eqNat (ord8 u) 28) : Bool ;
+End ;
+
+# the bytes before the first separator
+Const before (l : (List UChar8)) |- (before l) : (List UChar8) ;
+  Computation
+    (before (nil UChar8)) =COMP= (nil UChar8) : (List UChar8) ;
+    (u : UChar8) (l : (List UChar8))
+      |- (before (cons UChar8 u l)) =COMP= (ite (List UChar8) (isFileSeparator u) (nil UChar8) (cons UChar8 u (before l))) : (List UChar8) ;
+End ;
+
+# the text after the first separator, or none
+Const after (l : (List UChar8)) |- (after l) : (Option String) ;
+  Computation
+    (after (nil UChar8)) =COMP= (none String) : (Option String) ;
+    (u : UChar8) (l : (List UChar8))
+      |- (after (cons UChar8 u l)) =COMP= (ite (Option String) (isFileSeparator u) (some String (implode l)) (after l)) : (Option String) ;
+End ;
+
+# cited in obt_files.ML: the theorems and axioms without arguments, in front of ths; the blocks are those of withoutProofs
+Const citedIn (bs : (List Block)) (ths : (List String)) |- (citedIn bs ths) : (List String) ;
+  Computation
+    (ths : (List String)) |- (citedIn (nil Block) ths) =COMP= ths : (List String) ;
+    (n : String) (secs : (List (Prod String (List Rule)))) (bs : (List Block)) (ths : (List String))
+      |- (citedIn (cons Block (typeBlock n secs) bs) ths) =COMP= (citedIn bs ths) : (List String) ;
+    (tys : (List (Prod String Rule))) (rs : (List Rule)) (bs : (List Block)) (ths : (List String))
+      |- (citedIn (cons Block (constBlock tys rs) bs) ths) =COMP= (citedIn bs ths) : (List String) ;
+    (n : String) (ps : (List Premise)) (t : Tm) (bs : (List Block)) (ths : (List String))
+      |- (citedIn (cons Block (axiomBlock n ps t) bs) ths) =COMP= (citedIn bs (ite (List String) (isNoPremise ps) (cons String n ths) ths)) : (List String) ;
+    (n : String) (t : Tm) (u : Tm) (bs : (List Block)) (ths : (List String))
+      |- (citedIn (cons Block (theoremBlock n t u) bs) ths) =COMP= (citedIn bs (cons String n ths)) : (List String) ;
+    (n : String) (ps : (List Premise)) (t : Tm) (u : Tm) (bs : (List Block)) (ths : (List String))
+      |- (citedIn (cons Block (schemaBlock n ps t u) bs) ths) =COMP= (citedIn bs ths) : (List String) ;
+    (w : String) (n : String) (ps : (List Premise)) (o : (Option Tm)) (t : Tm) (bs : (List Block)) (ths : (List String))
+      |- (citedIn (cons Block (abbrevBlock w n ps o t) bs) ths) =COMP= (citedIn bs ths) : (List String) ;
+End ;
+
+# the message about the first verdict with a problem, if there is one
+Const clash (vs : (List Verdict)) |- (clash vs) : (Option String) ;
+  Computation
+    (clash (nil Verdict)) =COMP= (none String) : (Option String) ;
+    (n : String) (p : String) (k : String) (vs : (List Verdict))
+      |- (clash (cons Verdict (verdict n p k (none String)) vs)) =COMP= (clash vs) : (Option String) ;
+    (n : String) (p : String) (k : String) (m : String) (vs : (List Verdict))
+      |- (clash (cons Verdict (verdict n p k (some String m)) vs)) =COMP= (some String (cat clashBegin (cat n (cat ": " m)))) : (Option String) ;
+End ;
+
+# the verdicts on bs after the theory th of the used files, unless these have the problem o
+Const judge (o : (Option String)) (th : Theory) (bs : (List Block)) (s : State) |- (judge o th bs s) : Ans ;
+  Computation
+    (m : String) (th : Theory) (bs : (List Block)) (s : State) |- (judge (some String m) th bs s) =COMP= (ansErr (obtError m) s) : Ans ;
+    (th : Theory) (bs : (List Block)) (s : State)
+      |- (judge (none String) th bs s)
+         =COMP= (blocks th (nil Verdict) bs s (th1. out. s1. (ansVerdicts (reverse Verdict (nil Verdict) out))) (e. s1. (ansErr e s1))) : Ans ;
+End ;
+
+# us: the used files without their proofs
+Const outJudged (us : (List Block)) (r : (Result (List Block))) |- (outJudged us r) : String ;
+  Computation
+    (us : (List Block)) (m : String) |- (outJudged us (err (List Block) m)) =COMP= (outMessage m) : String ;
+    (us : (List Block)) (bs : (List Block))
+      |- (outJudged us (ok (List Block) bs))
+         =COMP= (outAnswer (blocks emptyTheory (nil Verdict) us (st 0 stepLimit (nil Inferred))
+                  (th. vs. s. (judge (clash (reverse Verdict (nil Verdict) vs)) th bs s)) (e. s. (ansErr e s)))) : String ;
+End ;
+
+Const outUsed (r : (Result (List Block))) (own : String) |- (outUsed r own) : String ;
+  Computation
+    (m : String) (own : String) |- (outUsed (err (List Block) m) own) =COMP= (outMessage m) : String ;
+    (us : (List Block)) (own : String)
+      |- (outUsed (ok (List Block) us) own)
+         =COMP= (outJudged (withoutProofs us) (readAfter (citedIn (withoutProofs us) (nil String)) own)) : String ;
+End ;
+
+Const outParts (used : String) (o : (Option String)) |- (outParts used o) : String ;
+  Computation
+    (used : String) |- (outParts used (none String)) =COMP= noSeparator : String ;
+    (used : String) (own : String) |- (outParts used (some String own)) =COMP= (outUsed (read used) own) : String ;
+End ;
+
+# the text that is typed and the text that is printed are strings (program/obt/obt_console.ML)
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (l : (List UChar8)) |- (main (implode l)) =COMP= (outParts (implode (before l)) (after l)) : String ;
+End ;

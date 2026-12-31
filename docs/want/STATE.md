@@ -20,7 +20,7 @@ One place to see what is being done and what is open. It holds links, not copies
 | [8: how a mathematician states a lemma](plans/PLAN_8_LEMMA_INPUT.md) | points 3 and 4 and the experiment |
 | [11: theory files as the source](plans/PLAN_11_THEORY_FILES.md) | steps 1 to 7 are done, the SML proofs of steps 5 and 7 are deleted; step 8 |
 | [Self-hosting](SELF_HOSTING_PLAN.md) | see its last sections |
-| [19: programs written as theory files run faster](plans/PLAN_19_FASTER_PROGRAMS.md) | measured; no step is built, step 4 waits for a decision |
+| [19: programs written as theory files run faster](plans/PLAN_19_FASTER_PROGRAMS.md) | step 1 is built; steps 3 and 4 wait for a decision |
 
 **Finished plans** are in `plans/archive/`: 5, 7, 9, 10, 12, 13, 14, 15, 16, 17 and 18, and the handover of December 2026. They stay because code and decisions cite them;
 where a text still names `docs/want/plans/PLAN_N...` for one of them, look there. A plan that is finished moves there, and its row here goes.

@@ -170,9 +170,8 @@ def with_proofs(text, proofs):
     return "".join(kept)
 
 
-def complete(path):
-    files = theory_files.Files()
-    own = files.closure(path)[-1]
+def completed(files, own):
+    """The text of the file `own` with complete proofs, as the type checker reads them, and (name, problem) of each proof that cannot be completed."""
     with tempfile.TemporaryDirectory() as folder:
         prover = Prover(files, own, folder)
         try:
@@ -180,9 +179,15 @@ def complete(path):
         finally:
             prover.close()
     refused = [answer[1:] for answer in answers if answer[0] == "NO"]
+    return with_proofs(files.texts[own], {name: proof for word, name, proof in answers if word == "PROOF"}), refused
+
+
+def complete(path):
+    files = theory_files.Files()
+    own = files.closure(path)[-1]
+    text, refused = completed(files, own)
     for name, problem in refused:
         print(f"{name}: {problem}", file=sys.stderr)
-    text = with_proofs(files.texts[own], {name: proof for word, name, proof in answers if word == "PROOF"})
     # the lines of `use`, which the type checker does not read, stand where they stood
     lines = zip(files.read(own).split("\n"), text.split("\n"))
     print("\n".join(before if theory_files.USE.match(before) and not line else line for before, line in lines))

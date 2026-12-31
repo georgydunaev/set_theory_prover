@@ -23,7 +23,10 @@ def compile_checker(name, folder):
 
 def check(program, proofs):
     """What the checker prints for the text of the proofs."""
-    r = subprocess.run([program], input=proofs, capture_output=True, text=True, timeout=300)
+    # [WHY] Poly/ML goes through all cells at each small collection, and a program of a theory file has one for every argument: with a large heap
+    # from the start (MB) it collects less often (docs/want/plans/PLAN_19_FASTER_PROGRAMS.md). Not for short proofs: `each` runs 16 at once.
+    heap = ["--minheap", "500"] if len(proofs) > 100000 else []
+    r = subprocess.run([program, *heap], input=proofs, capture_output=True, text=True, timeout=300)
     return r.stdout if r.returncode == 0 else r.stdout + "error: " + r.stderr
 
 
