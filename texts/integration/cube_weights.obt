@@ -139,7 +139,7 @@ Schema rest_integrable (j : Nat) (g : NumFun K (Vec F)) (r : IsRest em K complet
         (fle_trans (strip_support em K complete F J S cj un uj d c ax H iH dif cont one up down t (c j x) (snd (factors_not_zero em K complete F J S cj un uj d c ax H iH dif cont one up down (g x) (st t (c j x)) n))) (calc |t| <= |t| + 1 by fle_add_nonneg (fst (fzero_lt_one K)) = 1 + |t| by algebra)) i k h))))))
     (inside (1 + |t|))) ;
 Schema box_step (j k : Nat) (h : (Id Nat (succ (nadd j k)) d)) (t : Scalar) : (Exists (q : NumFun K (Vec F)) * Both (IsIntegrable K (Vec F) Bump J q) (Forall (x : Vec F) -> (bw d) (x -_F (ax j t)) - (bw d) x = q (x -_F (ax j 1)) - q x)) :=
-  (exists_elim (g. r. (exists_intro (fn (x : Vec F) => g x * st t (c j x)) (both (rest_integrable em K complete F J S cj un uj d c ax H iH dif cont one up down inside j g r t) (fn (x : Vec F) => (rest_step em K complete F J S cj un uj d c ax H iH dif cont one up down inside j k h g r t x))))) (rest_exists em K complete F J S cj un uj d c ax H iH dif cont one up down d j k h)) ;
+  (exists_elim (g. r. (exists_intro (fn (x : Vec F) => g x * st t (c j x)) (both (rest_integrable em K complete F J S cj un uj d c ax H iH dif cont one up down inside j g r t) (fn (x : Vec F) => (rest_step em K complete F J S cj un uj d c ax H iH dif cont one up down inside j k h g r t x))))) ((rest_exists em K complete F J S cj un uj d c ax H iH dif cont one up down d) j k h)) ;
 End ;
 End ;
 End ;
