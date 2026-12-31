@@ -452,6 +452,9 @@ functional_analysis/complex_spectral_mapping | The spectral mapping theorem for 
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
+functional_analysis/largest_value_norm | A second norm from a family of operators with a common bound
+functional_analysis/power_bounded_steps | Inverses whose powers have a common bound are contractions for a second norm
+functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
 functional_analysis/curve_integral | The integral of a curve
