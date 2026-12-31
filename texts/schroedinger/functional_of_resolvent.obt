@@ -81,7 +81,7 @@ Schema damped_not_larger (t : Scalar) (t0 : 0 <= t) (x : Vec E) : |(Damped t) x|
 Schema damped_growth (t : Scalar) (t0 : 0 <= t) : BoundedBy K E E (Damped t) (1 * inv (dm t)) :=
   (fn (x : Vec E) => (fle_trans K (|(Damped t) x|_E) (|x|_E) ((1 * inv (dm t)) * |x|_E) (damped_not_larger em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b t t0 x)
     (fle_eq K (1 * |x|_E) (|x|_E) (inv (dm t) * |x|_E) ((1 * inv (dm t)) * |x|_E) (calc 1 * |x|_E = |x|_E by algebra) (calc inv (dm t) * |x|_E = (1 * inv (dm t)) * |x|_E by algebra)
-      (fmul_le_right K 1 (inv (dm t)) (|x|_E) (norm_nonneg K E x) (at_most_inverse_of em K complete 1 (dm t) (damp_pos em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b t t0) (fle_eq K (dm t) (1 * dm t) 1 1 (calc dm t = 1 * dm t by algebra) (refl 1) (snd ((fst (snd im)) t t0)))))))) ;
+      (fmul_le_right K 1 (inv (dm t)) (|x|_E) (norm_nonneg K E x) (at_most_inverse_of em K complete (dm t) 1 (damp_pos em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b t t0) (fle_eq K (dm t) (1 * dm t) 1 1 (calc dm t = 1 * dm t by algebra) (refl 1) (snd ((fst (snd im)) t t0)))))))) ;
 Schema damped_orbit_continuous (x : Vec E) (u : Scalar) (u0 : 0 <= u) : CurveContinuous K E (fn (t : Scalar) => (Damped t) x) 0 u :=
   (orbit_is_continuous em K complete E Damped (times_numbers_linear K E dm T (fst gT)) (times_numbers_semigroup K E dm (fst (fst im)) (snd (fst im)) T (fst gT) (fst (snd gT))) (continuous_multiplied K E M M0 dm im T (fst (snd (snd (snd gT)))))
     1 M (fzero_lt_one K) dm im (fn (t : Scalar) (t0 : 0 <= t) => damped_growth em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b t t0) x u u0) ;
@@ -89,17 +89,17 @@ Schema damped_value_bounded (x : Vec E) (t : Scalar) (t0 : 0 <= t) : |L ((Damped
   (fle_trans K (|L ((Damped t) x)|) (C * |(Damped t) x|_E) (C * |x|_E) (b ((Damped t) x)) (fmul_le K (|(Damped t) x|_E) (|x|_E) C C0 (damped_not_larger em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b t t0 x))) ;
 Schema damped_value_continuous (x : Vec E) : IsContinuousMap K Line Line (fn (s : Scalar) => L ((Damped (|s|)) x)) :=
   (curve_of_size K Line (fn (t : Scalar) => L ((Damped t) x)) (fn (u : Scalar) (u0 : 0 <= u) => (curve_into K E Line L l C C0 b (fn (t : Scalar) => (Damped t) x) 0 u (damped_orbit_continuous em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b x u u0)))) ;
-Schema weighted_value (x : Vec E) (t : Scalar) : L ((weightedFamily K E e dm T t) x) = d (c * t) * L ((Damped t) x) :=
+Schema weighted_value (x : Vec E) (t : Scalar) : L (((weightedFamily K E e dm T) t) x) = d (c * t) * L ((Damped t) x) :=
   (eq_trans Scalar (L (d (t * c) \Scaling_E ((Damped t) x))) (d (t * c) * L ((Damped t) x)) (d (c * t) * L ((Damped t) x)) ((snd l) (d (t * c)) ((Damped t) x)) (eq_map Scalar Scalar (z. d z * L ((Damped t) x)) (t * c) (c * t) (calc t * c = c * t by algebra))) ;
 Schema damped_value_split (x : Vec E) (s : Scalar) : L ((Damped (|s|)) x) = dm (| |s| |) * L ((T (|s|)) x) :=
   (eq_trans Scalar (L (dm (|s|) \Scaling_E ((T (|s|)) x))) (dm (|s|) * L ((T (|s|)) x)) (dm (| |s| |) * L ((T (|s|)) x)) ((snd l) (dm (|s|)) ((T (|s|)) x))
     (eq_map Scalar Scalar (z. dm z * L ((T (|s|)) x)) (|s|) (| |s| |) (eq_sym Scalar (| |s| |) (|s|) (fabs_of_nonneg K (|s|) (fabs_nonneg K s))))) ;
 Section (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K))) ;
 Schema damped_time_integral (y z : Vec E) (h : G y z) : IsTimeIntegral K I d c (fn (t : Scalar) => L ((Damped t) (z +_E M y +_E c y))) (L y) :=
-  ((fn (x : Vec E) (o : IsLongIntegral K E (fn (t : Scalar) => (weightedFamily K E e dm T t) x) y) => (long_is_time_integral em K complete I v cc un uc d i c c0 (fn (t : Scalar) => L ((Damped t) x)) (damped_value_continuous em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b x)
+  ((fn (x : Vec E) (o : IsLongIntegral K E (fn (t : Scalar) => ((weightedFamily K E e dm T) t) x) y) => (long_is_time_integral em K complete I v cc un uc d i c c0 (fn (t : Scalar) => L ((Damped t) x)) (damped_value_continuous em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b x)
       (C * |x|_E) (fmul_nonneg K C (|x|_E) C0 (norm_nonneg K E x)) (fn (t : Scalar) (t0 : 0 <= t) => damped_value_bounded em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b x t t0) (L y)
-      (long_integral_same K Line (fn (t : Scalar) => L ((weightedFamily K E e dm T t) x)) (fn (t : Scalar) => d (c * t) * L ((Damped t) x)) (fn (t : Scalar) (t0 : 0 <= t) => weighted_value em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b x t) (L y)
-        (long_integral_into K E Line L l C C0 b (fn (t : Scalar) => (weightedFamily K E e dm T t) x) y o))))
+      (long_integral_same K Line (fn (t : Scalar) => L (((weightedFamily K E e dm T) t) x)) (fn (t : Scalar) => d (c * t) * L ((Damped t) x)) (fn (t : Scalar) (t0 : 0 <= t) => weighted_value em K complete E (x. y. G x y) M M0 dm im T gT d i c c0 L l C C0 b x t) (L y)
+        (long_integral_into K E Line L l C C0 b (fn (t : Scalar) => ((weightedFamily K E e dm T) t) x) y o))))
     (z +_E M y +_E c y) (resolvent_integral em K complete E (x. y. G x y) 1 (fzero_lt_one K) M M0 dm im T gen c c0 e (rescaled_decay K d i c (fst c0)) y z h)) ;
 # L y is the integral of e^(-ct) e^(-Mt) L(T(t) x) over all times, for the solution y of A y + M y + c y = x; z = A y
 Schema functional_of_resolvent (x y z : Vec E) (h : G y z) (o : z +_E M y +_E c y =_E x) : IsTimeIntegral K I d c (fn (t : Scalar) => dm (|t|) * L ((T t) x)) (L y) :=
