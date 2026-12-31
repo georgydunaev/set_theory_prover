@@ -614,6 +614,10 @@ consistency_tower | the tower of theories PA, PA + Con(PA), ...: the theory n ha
 tree_decoder | the program that decodes trees: a leaf or a pair of two leaves is a code of ∅, a pair of a leaf and a pair is one of {∅}, any other pair is a code of the pair of what its parts are codes of
 isEncodingOf | x is a pair of trees, and the program tree_decoder gives the tree t for it
 isListingOf | the program p lists the axioms of d: Peano arithmetic with the results of p as axioms has the same elements as d
+code_names_number | the code of the formula "c is x", where c has the variable '0000'b and x the empty name
+code_number_certificate | the code of the formula "y is a certificate for the number x": a triple (a, (b, c)) with code_names_number and code_is_correct
+code_number_is_true | the code of the formula "x is the number of a true judgement": the least certificate for x satisfies code_answer
+isSearchedTrueIn | what code_number_is_true says of the number a in the complete extension h of PA
 quoted_Class | the code of the class term of all sets y such that a, where a is the code of a formula
 isExpressionClosed | r contains the signs of g and is closed under the formation of terms and formulas; its members are pairs of a kind and a code
 expressions | the class of the pairs ⟨kind, code⟩ of the expressions over the signature g; the kind of terms is ∅, that of formulas is {∅}

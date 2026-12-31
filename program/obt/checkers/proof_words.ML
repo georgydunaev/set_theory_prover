@@ -38,6 +38,9 @@ struct
       else number ("'" ^ x) []
     fun digits n = number (IntInf.toString n) []
 
+    (* forget all nodes: for proofs that are written in parts *)
+    fun reset () = (count := 0; nodes := Array.array (1024, Node {word = "", parts = []}); Array.modify (fn _ => []) table)
+
     (* the instruction of a node and the nodes that stand before it *)
     fun wordOf i = case Array.sub (!nodes, i) of Node {word, ...} => word
     fun partsOf i = case Array.sub (!nodes, i) of Node {parts, ...} => parts
