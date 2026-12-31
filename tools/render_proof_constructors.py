@@ -13,6 +13,8 @@ import constructor_notation as notation
 
 ROOT = Path(__file__).resolve().parents[1]
 DATATYPE = Path("program/mktd1/pedestal/typetheory.ML")
+AXIOM_TABLE = Path("program/mktd1/pedestal/axiom_table.ML")
+AXIOM_ROW = re.compile(r'^ +(row\d [^\n]*\("axm_\w+", "(\w+)",[^\n]*?),?$', re.M)
 TOKEN = re.compile(r"\bP[A-Za-z0-9]+_prf\b")
 INDEX = "constructors.html"
 
@@ -22,6 +24,9 @@ def filename(name):
 
 
 def declarations():
+    """name -> (what declares it, file and line, number of proof premises, text of the declaration)
+
+    The constructors of Prf_p; for PAxiom_prf the rows of the axiom table, which have the names P..._prf on the pages."""
     source = (ROOT / DATATYPE).read_text()
     block = re.search(r"^  \) Prf_p\s*=\s*(.*?)^;", source, re.M | re.S)
     # Keep offsets intact so the source links point at the declaration.
@@ -29,10 +34,15 @@ def declarations():
     result = {}
     for branch in re.finditer(r"(P\w+_prf)\b([^|]*)", body):
         name, args = branch.groups()
+        if name == "PAxiom_prf":
+            table = (ROOT / AXIOM_TABLE).read_text(encoding="utf-8")
+            for row in AXIOM_ROW.finditer(table):
+                result[f"P{row[2]}_prf"] = ("AxiomTable.rows", f"{AXIOM_TABLE}:{1 + table.count(chr(10), 0, row.start(1))}", 0, row[1])
+            continue
         line = 1 + source.count("\n", 0, block.start(1) + branch.start())
         # a rule with a list of proofs has any number of premises
         arity = None if re.search(r"'Prf_EXPRESSION\s+list", args) else args.count("'Prf_EXPRESSION")
-        result[name] = (line, arity, " ".join(args.split()))
+        result[name] = ("Prf_p", f"{DATATYPE}:{line}", arity, " ".join([name, *args.split()]))
     return result
 
 
@@ -154,7 +164,7 @@ def render(directory):
     }
     rules, notes = declarations(), {f"P{stem}_prf": rule for stem, rule in notation.RULE.items()}
     if rules.keys() != notes.keys():
-        raise ValueError(f"Constructor descriptions and Prf_p disagree: {rules.keys() ^ notes.keys()}")
+        raise ValueError(f"Constructor descriptions and the pedestal disagree: {rules.keys() ^ notes.keys()}")
     for role, (title, reading, sample) in notation.NOTES.items():
         body = (f"<p>{notation.inline(reading, 'InCtx')}</p><h2>Example</h2>"
                 f"<p>{notation.inline(sample, 'InCtx')}</p>")
@@ -162,7 +172,7 @@ def render(directory):
     link_context_examples(proofs / filename("PInCtx_prf"))
     examples, statements = library_examples(directory)
     links = []
-    for name, (line, arity, args) in rules.items():
+    for name, (datatype, place, arity, text) in rules.items():
         rule = notes[name]
         title = rule.title
         page = filename(name)
@@ -186,8 +196,8 @@ def render(directory):
         count = ("any number of proof premises" if arity is None else
                  "1 proof premise" if arity == 1 else f"{arity} proof premises")
         body += (f'<h2>Pedestal declaration</h2><p>{count} · '
-                 f'<code>Prf_p</code> in <code>program/mktd1/pedestal/typetheory.ML:{line}</code></p>'
-                 f'<pre>{escape((name + " " + args).rstrip())}</pre>')
+                 f'<code>{datatype}</code> in <code>{place}</code></p>'
+                 f'<pre>{escape(text)}</pre>')
         (proofs / page).write_text(document(title, body))
     head = ('<nav><a href="../MKTD1A_outline.html">MKTD1A outline</a> · <a href="index.html">Proof pages</a></nav>'
             "<h1>MKTD1A proof constructors</h1>")

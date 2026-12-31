@@ -46,6 +46,8 @@ structure Mktd1Reader =
 struct
   exception Mktd1Error of string
   fun fail (where_ : string) (m : string) = raise Mktd1Error (where_ ^ ": " ^ m)
+  (* [WHY] The two formulas of a refusal stand on lines of their own, in this form: tools/mktd1_errors.py finds them. *)
+  fun expectedFound (expected : string) (found : string) : string = "\n  expected: " ^ expected ^ "\n  found: " ^ found
 
   datatype Entry =
       Section of int * string
@@ -441,8 +443,8 @@ struct
       fun applied step rule fact = step rule fact
         handle Mktd1Error m => raise Mktd1Error m
              | _ => (case SeqKitBase.dest_impl (concl rule) of (premise, _) => step rule (rebind premise fact)) handle _ =>
-               fail where_ (w ^ ": the rule " ^ AnsiiParser.printAnsiiTruth (concl rule)
-                                 ^ " does not apply to " ^ AnsiiParser.printAnsiiTruth (concl fact))
+               fail where_ (w ^ ": the rule does not apply to this fact\n  rule: " ^ AnsiiParser.printAnsiiTruth (concl rule)
+                                 ^ "\n  fact: " ^ AnsiiParser.printAnsiiTruth (concl fact))
       (* a theorem or fact and its arguments, from left to right: [t1, ..., tn] instantiates it, J discharges its next premise *)
       fun apply th [] = th
         | apply th (AClasses ts :: more) = apply (allE th ts) more
@@ -554,7 +556,8 @@ struct
         if concl th = fm then th
         (* [WHY] The fact gets the bound names that were written, because bwd and rewrite compare them. *)
         else if sameFormula (concl th, fm) then rebind fm th
-        else fail where_ (what ^ ": the justification proves another formula, " ^ AnsiiParser.printAnsiiTruth (concl th))
+        else fail where_ (what ^ ": the justification proves another formula"
+                          ^ expectedFound (AnsiiParser.printAnsiiTruth fm) (AnsiiParser.printAnsiiTruth (concl th)))
       (* the proof by J; an error of the pedestal or of a procedure is reported with the step and J *)
       fun proved gl facts goal what j =
         proof where_ (env gl facts goal) j
@@ -723,7 +726,8 @@ struct
       val closed = List.foldr (fn (v, th) => SeqKitBase.allI (variable where_ v) th) discharged vars
     in
       if sameFormula (concl closed, head) then (closed, after)
-      else fail where_ "the steps prove another statement"
+      else fail where_ ("the steps prove another statement"
+                        ^ expectedFound (AnsiiParser.printAnsiiTruth head) (AnsiiParser.printAnsiiTruth (concl closed)))
     end
 
   (* Apply a user-declared derived rule (Thm.alias) to class arguments and premise proofs. *)

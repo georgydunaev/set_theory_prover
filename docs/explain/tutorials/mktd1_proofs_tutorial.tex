@@ -1,0 +1,140 @@
+% docs/explain/tutorials/mktd1_proofs_tutorial.tex -- a first tutorial for the language of MKTD1A (.mktd1 files).
+% Build: bash tools/build_tutorials.sh   (PDF next to this file)
+% The examples are examples/tutorial/mktd1_first_proofs.mktd1 and mktd1_wrong_step.mktd1; the outputs are captured by the build.
+\documentclass[10pt,a4paper]{article}
+\input{tutorial_preamble}
+\title{Your first proofs in MKTD1A\\\large For readers who know sets, and need not know programming}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section*{What you get}
+MKTD1A is a system of Obelisk for \emph{Morse--Kelley class theory}: sets and classes, the usual foundation of
+mathematics. You write a proof in steps, as on paper: take a variable, assume a premise, show the conclusion.
+Obelisk checks each step. This tutorial proves three facts:
+\begin{enumerate}[nosep]
+\item if $z\in A$ and $z\in B$, then $z\in B$ and $z\in A$;
+\item if $A\subseteq B$ and $B\subseteq C$, then $A\subseteq C$;
+\item Russell's class $\{x \mid x\notin x\}$ is not a set.
+\end{enumerate}
+
+\section{Install}
+You need Linux or macOS, \texttt{git}, Python~3 and Poly/ML~5.7.1 or later, the program that runs Obelisk.
+\begin{lstlisting}[style=shell]
+sudo apt install polyml        # Debian/Ubuntu;  macOS: brew install polyml
+git clone https://github.com/georgydunaev/set_theory_prover.git
+cd set_theory_prover
+./obelisk check examples/tutorial/mktd1_first_proofs.mktd1
+\end{lstlisting}
+The first check loads the whole library of MKTD1A, checks it and keeps the result. This takes a few minutes and up to
+3.3\,GB of memory. Each later check takes about a second. The last command prints:
+\input{out_mktd1_proofs_pass}
+
+\section{The first proof}
+Write this into a file \texttt{first.mktd1} and check it with \texttt{./obelisk check first.mktd1}:
+\begin{lstlisting}[style=nbg]
+theory MKTD1A;
+
+lemma and_is_symmetric : forall z A B. z in A /\ z in B --> z in B /\ z in A
+proof
+  take z A B;
+  assume h : z in A /\ z in B;
+  show z in B /\ z in A by andI (andE2 h) (andE1 h);
+qed;
+\end{lstlisting}
+\begin{itemize}[nosep]
+\item The first line names the system. A line that begins with \texttt{\#} is a comment.
+\item \texttt{lemma NAME : FORMULA} states what is proved. Letters such as \texttt{z} and \texttt{A} stand for classes; a set is a class too.
+\item \texttt{take z A B;} fixes the variables of \texttt{forall}.
+\item \texttt{assume h : ...;} assumes the premise, the part before \texttt{-->}, and gives it the name \texttt{h}.
+\item \texttt{show ... by ...;} is the last step: what is left to show, and why it holds.
+\item \texttt{andE1 h} is the first half of \texttt{h}, \texttt{andE2 h} the second, and \texttt{andI} puts two facts together.
+\end{itemize}
+Every step ends with a semicolon.
+
+\section{A proof inside a proof}
+\begin{lstlisting}[style=nbg]
+lemma inclusion_is_transitive : forall A B C. A c= B --> B c= C --> A c= C
+proof
+  take A B C;
+  assume p q;
+  have r : forall x. x in A --> x in C proof
+    take x;
+    assume m : x in A;
+    show x in C by subE q (subE p m);
+  qed;
+  show A c= C by subI r;
+qed;
+\end{lstlisting}
+\begin{itemize}[nosep]
+\item \texttt{assume p q;} assumes the two premises in their order: \texttt{p} is $A\subseteq B$ and \texttt{q} is $B\subseteq C$.
+\item \texttt{have r : FORMULA proof ... qed;} proves a fact on the way, with steps of its own. It may use \texttt{p} and \texttt{q}.
+\item \texttt{subE p m} uses an inclusion: from $A\subseteq B$ and $x\in A$ it proves $x\in B$. \texttt{subI} proves an inclusion.
+\end{itemize}
+
+\section{When a step is wrong}
+\texttt{examples/tutorial/mktd1\_wrong\_step.mktd1} claims that $A\subseteq B$ and $x\in B$ give $x\in A$, and
+justifies it with the assumption \texttt{m}, which says $x\in B$:
+\input{out_mktd1_proofs_fail}
+The answer names the line and the step, the formula that was needed and the formula that the justification proves. Nothing
+false can be proved by accident: a file counts as checked only when every step is accepted.
+
+\section{A proof by contradiction}
+\begin{lstlisting}[style=nbg]
+abbrevTerm Russell := {x | ~ x in x};
+
+lemma russell_is_no_set : ~ Russell set
+proof
+  have t : Russell set --> Bot proof
+    assume s : Russell set;
+    have k : Russell in Russell --> Bot proof
+      assume r : Russell in Russell;
+      show Bot by negE (andE2 (fwd (compr [Russell] [Russell]) r)) r;
+    qed;
+    note n = negI k;
+    show Bot by negE n (bwd (compr [Russell] [Russell]) (andI s n));
+  qed;
+  show ~ Russell set by negI t;
+qed;
+\end{lstlisting}
+\begin{itemize}[nosep]
+\item \texttt{abbrevTerm} gives a class a short name. \texttt{A set} says that $A$ is a set, and \texttt{Bot} is the contradiction.
+\item \texttt{compr [K] [t]} says what it means to be a member of $K=\{x\mid\varphi(x)\}$: $t\in K$ if and only if $t$ is a
+set and $\varphi(t)$. \texttt{fwd} reads this from left to right, \texttt{bwd} from right to left.
+\item \texttt{negI} proves $\neg P$ from a proof of $P\to\bot$; \texttt{negE} gives $\bot$ from $\neg P$ and $P$.
+\item \texttt{note n = ...;} keeps a fact without writing its formula.
+\end{itemize}
+
+\section{The language on one page}
+{\small\begin{tabular}{@{}lll@{}}
+\toprule
+formula & prove it with & use a fact \texttt{h} of it\\
+\midrule
+\texttt{P /\textbackslash{} Q} & \texttt{andI J1 J2} & \texttt{andE1 h}, \texttt{andE2 h}\\
+\texttt{P \textbackslash{}/ Q} & \texttt{orI1 J}, \texttt{orI2 J} & \texttt{cases h;} and a branch for each part\\
+\texttt{P --> Q} & \texttt{assume h;} and \texttt{show} & \texttt{h J}, where \texttt{J} proves \texttt{P}\\
+\texttt{P <--> Q} & \texttt{iff J1 J2} & \texttt{fwd h J}, \texttt{bwd h J}\\
+\texttt{\textasciitilde{} P} & \texttt{negI J} & \texttt{negE h J} proves \texttt{Bot}\\
+\texttt{forall x. P} & \texttt{take x;} and \texttt{show} & \texttt{h [t]}\\
+\texttt{exists x. P} & \texttt{exI [t] J} & \texttt{obtain x where k : P by h;}\\
+\texttt{A c= B} & \texttt{subI J} & \texttt{subE h J}\\
+\texttt{A = B} & \texttt{eqI J1 J2}, from both inclusions & \texttt{rewrite [h] J}\\
+anything & & \texttt{botE h}, where \texttt{h} proves \texttt{Bot}\\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+A theorem of the library is used by its name, like a fact: \texttt{NAME [a, b] J}. The names, the statements and the
+axioms that they rest on are at \url{https://obeliskproofassistant.github.io/MKTD1A/entries.html}. All signs are in
+\texttt{NOTATION.txt}, and all steps at the beginning of \texttt{program/mktd1/theories/mktd1\_reader.ML}.
+
+\section*{Where to go next}
+Longer proofs in the same language are the files \texttt{program/mktd1/theories/*.mktd1}, the library itself.
+\texttt{mktd1\_tutorial.pdf} shows the rules under this language, as Standard ML programs. Do you have a question, or is something wrong
+here? Open an issue at \url{https://github.com/georgydunaev/set_theory_prover/issues}.
+\paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

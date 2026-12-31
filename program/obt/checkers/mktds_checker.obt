@@ -1,0 +1,1445 @@
+# program/obt/checkers/mktds_checker.obt
+# The proof checker of MKTDS as a program in a theory file: it reads proofs and prints the theorems and theorem schemes that they
+# prove. The language, the side conditions and the rules are those of program/mktds/mktds_pedestal.ML; what differs, the format of
+# the proofs and how to run it: mktds_checker.obt.dev.md.
+use "proof_words.obt";
+
+# ==== the language ====
+
+# (named x): the variable x; (variable x): a metavariable that stands for a variable. (node s xs es): the symbol s applied to es; it
+# binds each of xs in all of es. (meta m so): a metavariable for a class term or a formula. (sub e t x): e with t put for x,
+# literally, where e is not yet known. Conditions: x and y are different variables; x is not free in e; t is free for x in e.
+Type Tm
+  Formation
+    Var : type ;
+    Sort : type ;
+    Tm : type ;
+    Cond : type ;
+  Introduction
+    (x : String) |- (named x) : Var ;
+    (x : String) |- (variable x) : Var ;
+    termS : Sort ;
+    formS : Sort ;
+    (x : Var) |- (var x) : Tm ;
+    (s : String) (xs : (List Var)) (es : (List Tm)) |- (node s xs es) : Tm ;
+    (m : String) (so : Sort) |- (meta m so) : Tm ;
+    (e : Tm) (t : Tm) (x : Var) |- (sub e t x) : Tm ;
+    (x : Var) (y : Var) |- (distinct x y) : Cond ;
+    (x : Var) (e : Tm) |- (notFree x e) : Cond ;
+    (t : Tm) (x : Var) (e : Tm) |- (freeFor t x e) : Cond ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+abbrevTerm list1 (A : type) (a : A) : (List A) := (cons A a (nil A)) ;
+abbrevTerm list2 (A : type) (a : A) (b : A) : (List A) := (cons A a (list1 A b)) ;
+abbrevTerm node0 (s : String) : Tm := (node s (nil Var) (nil Tm)) ;
+abbrevTerm node1 (s : String) (a : Tm) : Tm := (node s (nil Var) (list1 Tm a)) ;
+abbrevTerm node2 (s : String) (a : Tm) (b : Tm) : Tm := (node s (nil Var) (list2 Tm a b)) ;
+abbrevTerm bind (s : String) (x : Var) (p : Tm) : Tm := (node s (list1 Var x) (list1 Tm p)) ;
+abbrevTerm bindIn (s : String) (x : Var) (a : Tm) (p : Tm) : Tm := (node s (list1 Var x) (list2 Tm a p)) ;
+
+Const eqVar (x : Var) (y : Var) |- (eqVar x y) : Bool ;
+  Computation
+    (f : String) (w : String) |- (eqVar (named f) (named w)) =COMP= (eqString f w) : Bool ;
+    (f : String) (w : String) |- (eqVar (variable f) (variable w)) =COMP= (eqString f w) : Bool ;
+    (x : Var) (y : Var) |- (eqVar x y) =COMP= false : Bool ;
+End ;
+
+Const eqVars (xs : (List Var)) (ys : (List Var)) |- (eqVars xs ys) : Bool ;
+  Computation
+    (eqVars (nil Var) (nil Var)) =COMP= true : Bool ;
+    (x : Var) (xs : (List Var)) (y : Var) (ys : (List Var))
+      |- (eqVars (cons Var x xs) (cons Var y ys)) =COMP= (andb (eqVar x y) (eqVars xs ys)) : Bool ;
+    (xs : (List Var)) (ys : (List Var)) |- (eqVars xs ys) =COMP= false : Bool ;
+End ;
+
+Const eqSort (so : Sort) (so1 : Sort) |- (eqSort so so1) : Bool ;
+  Computation
+    (eqSort termS termS) =COMP= true : Bool ;
+    (eqSort formS formS) =COMP= true : Bool ;
+    (so : Sort) (so1 : Sort) |- (eqSort so so1) =COMP= false : Bool ;
+End ;
+
+# [WHY] sameTm: as sameForm in base_checker.obt, the runtime sees at once that two parts are one object in memory
+Const eqTm (s : Tm) (t : Tm) |- (eqTm s t) : Bool ;
+  and eqTms (ts : (List Tm)) (es : (List Tm)) |- (eqTms ts es) : Bool ;
+  and sameTm (s : Tm) (t : Tm) |- (sameTm s t) : Bool ;
+  Computation
+    (x : Var) (y : Var) |- (eqTm (var x) (var y)) =COMP= (eqVar x y) : Bool ;
+    (f : String) (xs : (List Var)) (ts : (List Tm)) (w : String) (ys : (List Var)) (es : (List Tm))
+      |- (eqTm (node f xs ts) (node w ys es)) =COMP= (andb (eqString f w) (andb (eqVars xs ys) (eqTms ts es))) : Bool ;
+    (f : String) (so : Sort) (w : String) (so1 : Sort) |- (eqTm (meta f so) (meta w so1)) =COMP= (andb (eqString f w) (eqSort so so1)) : Bool ;
+    (e : Tm) (t : Tm) (x : Var) (a : Tm) (b : Tm) (y : Var)
+      |- (eqTm (sub e t x) (sub a b y)) =COMP= (andb (sameTm e a) (andb (sameTm t b) (eqVar x y))) : Bool ;
+    (s : Tm) (t : Tm) |- (eqTm s t) =COMP= false : Bool ;
+    (eqTms (nil Tm) (nil Tm)) =COMP= true : Bool ;
+    (t : Tm) (ts : (List Tm)) (e : Tm) (es : (List Tm)) |- (eqTms (cons Tm t ts) (cons Tm e es)) =COMP= (andb (sameTm t e) (eqTms ts es)) : Bool ;
+    (ts : (List Tm)) (es : (List Tm)) |- (eqTms ts es) =COMP= false : Bool ;
+    (t : Tm) |- (sameTm t t) =COMP= true : Bool ;
+    (s : Tm) (t : Tm) |- (sameTm s t) =COMP= (eqTm s t) : Bool ;
+End ;
+
+Const eqCond (c : Cond) (c' : Cond) |- (eqCond c c') : Bool ;
+  Computation
+    (x : Var) (y : Var) (z : Var) (y1 : Var) |- (eqCond (distinct x y) (distinct z y1)) =COMP= (andb (eqVar x z) (eqVar y y1)) : Bool ;
+    (x : Var) (e : Tm) (y : Var) (t : Tm) |- (eqCond (notFree x e) (notFree y t)) =COMP= (andb (eqVar x y) (sameTm e t)) : Bool ;
+    (t : Tm) (x : Var) (e : Tm) (s : Tm) (y : Var) (p : Tm)
+      |- (eqCond (freeFor t x e) (freeFor s y p)) =COMP= (andb (sameTm t s) (andb (eqVar x y) (sameTm e p))) : Bool ;
+    (c : Cond) (c' : Cond) |- (eqCond c c') =COMP= false : Bool ;
+End ;
+
+Const inVars (x : Var) (xs : (List Var)) |- (inVars x xs) : Bool ;
+  Computation
+    (x : Var) |- (inVars x (nil Var)) =COMP= false : Bool ;
+    (x : Var) (y : Var) (ys : (List Var)) |- (inVars x (cons Var y ys)) =COMP= (orb (eqVar x y) (inVars x ys)) : Bool ;
+End ;
+
+Const distinctVars (xs : (List Var)) |- (distinctVars xs) : Bool ;
+  Computation
+    (distinctVars (nil Var)) =COMP= true : Bool ;
+    (x : Var) (xs : (List Var)) |- (distinctVars (cons Var x xs)) =COMP= (andb (notb (inVars x xs)) (distinctVars xs)) : Bool ;
+End ;
+
+Const inConds (c : Cond) (cs : (List Cond)) |- (inConds c cs) : Bool ;
+  Computation
+    (c : Cond) |- (inConds c (nil Cond)) =COMP= false : Bool ;
+    (c : Cond) (c' : Cond) (cs : (List Cond)) |- (inConds c (cons Cond c' cs)) =COMP= (orb (eqCond c c') (inConds c cs)) : Bool ;
+End ;
+
+Const inTms (t : Tm) (ts : (List Tm)) |- (inTms t ts) : Bool ;
+  Computation
+    (t : Tm) |- (inTms t (nil Tm)) =COMP= false : Bool ;
+    (t : Tm) (e : Tm) (es : (List Tm)) |- (inTms t (cons Tm e es)) =COMP= (orb (sameTm t e) (inTms t es)) : Bool ;
+End ;
+
+# cs, then those of ds that are not in cs; the same for hypotheses
+Const conditionsNotIn (cs : (List Cond)) (ds : (List Cond)) |- (conditionsNotIn cs ds) : (List Cond) ;
+  Computation
+    (cs : (List Cond)) |- (conditionsNotIn cs (nil Cond)) =COMP= (nil Cond) : (List Cond) ;
+    (cs : (List Cond)) (c : Cond) (ds : (List Cond))
+      |- (conditionsNotIn cs (cons Cond c ds))
+         =COMP= (ite (List Cond) (inConds c cs) (conditionsNotIn cs ds) (cons Cond c (conditionsNotIn cs ds))) : (List Cond) ;
+End ;
+abbrevTerm joinConds (cs : (List Cond)) (ds : (List Cond)) : (List Cond) := (append Cond cs (conditionsNotIn cs ds)) ;
+
+Const formulasNotIn (hs : (List Tm)) (ks : (List Tm)) |- (formulasNotIn hs ks) : (List Tm) ;
+  Computation
+    (hs : (List Tm)) |- (formulasNotIn hs (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (hs : (List Tm)) (p : Tm) (ks : (List Tm))
+      |- (formulasNotIn hs (cons Tm p ks)) =COMP= (ite (List Tm) (inTms p hs) (formulasNotIn hs ks) (cons Tm p (formulasNotIn hs ks))) : (List Tm) ;
+End ;
+abbrevTerm join (hs : (List Tm)) (ks : (List Tm)) : (List Tm) := (append Tm hs (formulasNotIn hs ks)) ;
+
+# hs without p
+Const without (p : Tm) (hs : (List Tm)) |- (without p hs) : (List Tm) ;
+  Computation
+    (p : Tm) |- (without p (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (p : Tm) (q : Tm) (hs : (List Tm))
+      |- (without p (cons Tm q hs)) =COMP= (ite (List Tm) (sameTm p q) (without p hs) (cons Tm q (without p hs))) : (List Tm) ;
+End ;
+
+# no metavariable is in it
+Const groundVar (x : Var) |- (groundVar x) : Bool ;
+  Computation
+    (f : String) |- (groundVar (named f)) =COMP= true : Bool ;
+    (f : String) |- (groundVar (variable f)) =COMP= false : Bool ;
+End ;
+Const groundVars (xs : (List Var)) |- (groundVars xs) : Bool ;
+  Computation
+    (groundVars (nil Var)) =COMP= true : Bool ;
+    (x : Var) (xs : (List Var)) |- (groundVars (cons Var x xs)) =COMP= (andb (groundVar x) (groundVars xs)) : Bool ;
+End ;
+Const ground (e : Tm) |- (ground e) : Bool ;
+  and allGround (es : (List Tm)) |- (allGround es) : Bool ;
+  Computation
+    (x : Var) |- (ground (var x)) =COMP= (groundVar x) : Bool ;
+    (f : String) (xs : (List Var)) (es : (List Tm)) |- (ground (node f xs es)) =COMP= (andb (groundVars xs) (allGround es)) : Bool ;
+    (f : String) (so : Sort) |- (ground (meta f so)) =COMP= false : Bool ;
+    (e : Tm) (t : Tm) (x : Var) |- (ground (sub e t x)) =COMP= false : Bool ;
+    (allGround (nil Tm)) =COMP= true : Bool ;
+    (e : Tm) (es : (List Tm)) |- (allGround (cons Tm e es)) =COMP= (andb (ground e) (allGround es)) : Bool ;
+End ;
+Const groundCond (c : Cond) |- (groundCond c) : Bool ;
+  Computation
+    (x : Var) (y : Var) |- (groundCond (distinct x y)) =COMP= (andb (groundVar x) (groundVar y)) : Bool ;
+    (x : Var) (e : Tm) |- (groundCond (notFree x e)) =COMP= (andb (groundVar x) (ground e)) : Bool ;
+    (t : Tm) (x : Var) (e : Tm) |- (groundCond (freeFor t x e)) =COMP= (andb (ground t) (andb (groundVar x) (ground e))) : Bool ;
+End ;
+
+# ==== the side conditions ====
+
+Type Truth
+  Formation
+    Truth : type ;
+  Introduction
+    yes : Truth ;
+    no : Truth ;
+    open : Truth ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# x and y are the same variable: yes; in no instance that satisfies the conditions known: no; else open
+abbrevTerm same (known : (List Cond)) (x : Var) (y : Var) : Truth
+  := (ite Truth (eqVar x y) yes
+     (ite Truth (andb (groundVar x) (groundVar y)) no
+     (ite Truth (orb (inConds (distinct x y) known) (inConds (distinct y x) known)) no open))) ;
+
+Const isNo (tr : Truth) |- (isNo tr) : Bool ;
+  Computation
+    (isNo no) =COMP= true : Bool ;
+    (isNo yes) =COMP= false : Bool ;
+    (isNo open) =COMP= false : Bool ;
+End ;
+Const differFrom (known : (List Cond)) (x : Var) (ys : (List Var)) |- (differFrom known x ys) : Bool ;
+  Computation
+    (known : (List Cond)) (x : Var) |- (differFrom known x (nil Var)) =COMP= true : Bool ;
+    (known : (List Cond)) (x : Var) (y : Var) (ys : (List Var))
+      |- (differFrom known x (cons Var y ys)) =COMP= (andb (isNo (same known x y)) (differFrom known x ys)) : Bool ;
+End ;
+
+# a condition that is not reduced: refused if it has no metavariables
+abbrevTerm refused : (Answer (List Cond)) := (wrong (List Cond) "a side condition is false") ;
+abbrevTerm noCondition : (Answer (List Cond)) := (done (List Cond) (nil Cond)) ;
+abbrevTerm itself (c : Cond) : (Answer (List Cond)) := (done (List Cond) (list1 Cond c)) ;
+abbrevTerm leave (c : Cond) : (Answer (List Cond)) := (ite (Answer (List Cond)) (groundCond c) refused (itself c)) ;
+
+Const andThen (A : type) (B : type) (o : (Answer A)) (k (x : A) : (Answer B)) |- (andThen A B o (x. (k x))) : (Answer B) ;
+  Computation
+    (A : type) (B : type) (x : A) (k (x : A) : (Answer B)) |- (andThen A B (done A x) (x. (k x))) =COMP= (k x) : (Answer B) ;
+    (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
+End ;
+
+Const isDoneEmpty (o : (Answer (List Cond))) |- (isDoneEmpty o) : Bool ;
+  Computation
+    (isDoneEmpty (done (List Cond) (nil Cond))) =COMP= true : Bool ;
+    (c : Cond) (cs : (List Cond)) |- (isDoneEmpty (done (List Cond) (cons Cond c cs))) =COMP= false : Bool ;
+    (f : String) |- (isDoneEmpty (wrong (List Cond) f)) =COMP= false : Bool ;
+End ;
+
+Const ofTruth (tr : Truth) (c : Cond) |- (ofTruth tr c) : (Answer (List Cond)) ;
+  Computation
+    (c : Cond) |- (ofTruth yes c) =COMP= refused : (Answer (List Cond)) ;
+    (c : Cond) |- (ofTruth no c) =COMP= noCondition : (Answer (List Cond)) ;
+    (c : Cond) |- (ofTruth open c) =COMP= (itself c) : (Answer (List Cond)) ;
+End ;
+
+# (rest known c): conditions that together imply c, if those known hold: none if c holds then in every instance. A condition without
+# metavariables is decided: it holds, or it is refused.
+# [WHY] "Eq" stands for the symbol f in the rule for freeFor, as in the pedestal, which looks only at the variables and parts there.
+# A known condition with the symbol f is then not used, and the printed conditions are those of the pedestal.
+Const rest (known : (List Cond)) (c : Cond) |- (rest known c) : (Answer (List Cond)) ;
+  and reduced (known : (List Cond)) (c : Cond) |- (reduced known c) : (Answer (List Cond)) ;
+  and notFreeAll (known : (List Cond)) (x : Var) (es : (List Tm)) |- (notFreeAll known x es) : (Answer (List Cond)) ;
+  and freeForAll (known : (List Cond)) (t : Tm) (x : Var) (es : (List Tm)) |- (freeForAll known t x es) : (Answer (List Cond)) ;
+  and noneFree (known : (List Cond)) (ys : (List Var)) (t : Tm) |- (noneFree known ys t) : Bool ;
+  Computation
+    (known : (List Cond)) (c : Cond)
+      |- (rest known c) =COMP= (ite (Answer (List Cond)) (inConds c known) noCondition (reduced known c)) : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) (y : Var)
+      |- (reduced known (distinct x y)) =COMP= (ofTruth (same known x y) (distinct x y)) : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) (y : Var) |- (reduced known (notFree x (var y))) =COMP= (rest known (distinct x y)) : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) (f : String) (ys : (List Var)) (es : (List Tm))
+      |- (reduced known (notFree x (node f ys es))) =COMP= (ite (Answer (List Cond)) (inVars x ys) noCondition
+           (ite (Answer (List Cond)) (differFrom known x ys) (notFreeAll known x es) (leave (notFree x (node f ys es))))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) (f : String) (so : Sort)
+      |- (reduced known (notFree x (meta f so))) =COMP= (itself (notFree x (meta f so))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) (e : Tm) (t : Tm) (y : Var)
+      |- (reduced known (notFree x (sub e t y))) =COMP= (itself (notFree x (sub e t y))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) (x : Var) (y : Var) |- (reduced known (freeFor t x (var y))) =COMP= noCondition : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) (x : Var) (f : String) (ys : (List Var)) (es : (List Tm))
+      |- (reduced known (freeFor t x (node f ys es)))
+         =COMP= (ite (Answer (List Cond)) (orb (sameTm t (var x)) (orb (inVars x ys) (isDoneEmpty (rest known (notFree x (node "Eq" ys es)))))) noCondition
+           (ite (Answer (List Cond)) (noneFree known ys t) (freeForAll known t x es) (leave (freeFor t x (node f ys es))))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) (x : Var) (f : String) (so : Sort)
+      |- (reduced known (freeFor t x (meta f so)))
+         =COMP= (ite (Answer (List Cond)) (orb (sameTm t (var x)) (isDoneEmpty (rest known (notFree x (meta f so))))) noCondition (itself (freeFor t x (meta f so)))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) (s : Tm) (y : Var)
+      |- (reduced known (freeFor t x (sub e s y)))
+         =COMP= (ite (Answer (List Cond)) (orb (sameTm t (var x)) (isDoneEmpty (rest known (notFree x (sub e s y))))) noCondition (itself (freeFor t x (sub e s y)))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) |- (notFreeAll known x (nil Tm)) =COMP= noCondition : (Answer (List Cond)) ;
+    (known : (List Cond)) (x : Var) (e : Tm) (es : (List Tm))
+      |- (notFreeAll known x (cons Tm e es))
+         =COMP= (andThen (List Cond) (List Cond) (rest known (notFree x e)) (cs. (andThen (List Cond) (List Cond) (notFreeAll known x es) (ds. (done (List Cond) (append Cond cs ds)))))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) (x : Var) |- (freeForAll known t x (nil Tm)) =COMP= noCondition : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) (es : (List Tm))
+      |- (freeForAll known t x (cons Tm e es))
+         =COMP= (andThen (List Cond) (List Cond) (rest known (freeFor t x e)) (cs. (andThen (List Cond) (List Cond) (freeForAll known t x es) (ds. (done (List Cond) (append Cond cs ds)))))) : (Answer (List Cond)) ;
+    (known : (List Cond)) (t : Tm) |- (noneFree known (nil Var) t) =COMP= true : Bool ;
+    (known : (List Cond)) (y : Var) (ys : (List Var)) (t : Tm)
+      |- (noneFree known (cons Var y ys) t) =COMP= (andb (isDoneEmpty (rest known (notFree y t))) (noneFree known ys t)) : Bool ;
+End ;
+abbrevTerm holds (known : (List Cond)) (c : Cond) : Bool := (isDoneEmpty (rest known c)) ;
+
+# what is left of the conditions cs, after ds
+Const leftOf (known : (List Cond)) (ds : (List Cond)) (cs : (List Cond)) |- (leftOf known ds cs) : (Answer (List Cond)) ;
+  Computation
+    (known : (List Cond)) (ds : (List Cond)) |- (leftOf known ds (nil Cond)) =COMP= (done (List Cond) ds) : (Answer (List Cond)) ;
+    (known : (List Cond)) (ds : (List Cond)) (c : Cond) (cs : (List Cond))
+      |- (leftOf known ds (cons Cond c cs))
+         =COMP= (andThen (List Cond) (List Cond) (rest known c) (hs'. (leftOf known (joinConds ds hs') cs))) : (Answer (List Cond)) ;
+End ;
+
+# ==== substitution ====
+
+Const byTruth (tr : Truth) (e : Tm) (t : Tm) (x : Var) |- (byTruth tr e t x) : Tm ;
+  Computation
+    (e : Tm) (t : Tm) (x : Var) |- (byTruth yes e t x) =COMP= t : Tm ;
+    (e : Tm) (t : Tm) (x : Var) |- (byTruth no e t x) =COMP= e : Tm ;
+    (e : Tm) (t : Tm) (x : Var) |- (byTruth open e t x) =COMP= (sub e t x) : Tm ;
+End ;
+
+# (put known t x e): t for x in e, literally: a bound variable may catch a variable of t. That it does not is the condition freeFor.
+# Where it is open whether two variables are the same, sub stays.
+Const put (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) |- (put known t x e) : Tm ;
+  and putIn (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) |- (putIn known t x e) : Tm ;
+  and putAll (known : (List Cond)) (t : Tm) (x : Var) (es : (List Tm)) |- (putAll known t x es) : (List Tm) ;
+  Computation
+    (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) |- (put known t x e) =COMP= (ite Tm (sameTm t (var x)) e (putIn known t x e)) : Tm ;
+    (known : (List Cond)) (t : Tm) (x : Var) (y : Var) |- (putIn known t x (var y)) =COMP= (byTruth (same known x y) (var y) t x) : Tm ;
+    (known : (List Cond)) (t : Tm) (x : Var) (f : String) (ys : (List Var)) (es : (List Tm))
+      |- (putIn known t x (node f ys es)) =COMP= (ite Tm (inVars x ys) (node f ys es)
+           (ite Tm (differFrom known x ys) (node f ys (putAll known t x es)) (sub (node f ys es) t x))) : Tm ;
+    (known : (List Cond)) (t : Tm) (x : Var) (f : String) (so : Sort)
+      |- (putIn known t x (meta f so)) =COMP= (ite Tm (holds known (notFree x (meta f so))) (meta f so) (sub (meta f so) t x)) : Tm ;
+    (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) (s : Tm) (y : Var)
+      |- (putIn known t x (sub e s y)) =COMP= (ite Tm (holds known (notFree x (sub e s y))) (sub e s y) (sub (sub e s y) t x)) : Tm ;
+    (known : (List Cond)) (t : Tm) (x : Var) |- (putAll known t x (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (known : (List Cond)) (t : Tm) (x : Var) (e : Tm) (es : (List Tm))
+      |- (putAll known t x (cons Tm e es)) =COMP= (cons Tm (putIn known t x e) (putAll known t x es)) : (List Tm) ;
+End ;
+
+Const evaluate (known : (List Cond)) (e : Tm) |- (evaluate known e) : Tm ;
+  and evaluateAll (known : (List Cond)) (es : (List Tm)) |- (evaluateAll known es) : (List Tm) ;
+  Computation
+    (known : (List Cond)) (x : Var) |- (evaluate known (var x)) =COMP= (var x) : Tm ;
+    (known : (List Cond)) (f : String) (xs : (List Var)) (es : (List Tm))
+      |- (evaluate known (node f xs es)) =COMP= (node f xs (evaluateAll known es)) : Tm ;
+    (known : (List Cond)) (f : String) (so : Sort) |- (evaluate known (meta f so)) =COMP= (meta f so) : Tm ;
+    (known : (List Cond)) (e : Tm) (t : Tm) (x : Var)
+      |- (evaluate known (sub e t x)) =COMP= (put known (evaluate known t) x (evaluate known e)) : Tm ;
+    (known : (List Cond)) |- (evaluateAll known (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (known : (List Cond)) (e : Tm) (es : (List Tm))
+      |- (evaluateAll known (cons Tm e es)) =COMP= (cons Tm (evaluate known e) (evaluateAll known es)) : (List Tm) ;
+End ;
+
+# What is put for a metavariable: y for the variable m; the term or formula e, of the sort so, for the metavariable m of that sort
+Type Put
+  Formation
+    Put : type ;
+  Introduction
+    (m : String) (y : Var) |- (putVar m y) : Put ;
+    (m : String) (so : Sort) (e : Tm) |- (putTm m so e) : Put ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+Const varFor (f : String) (pus : (List Put)) |- (varFor f pus) : Var ;
+  Computation
+    (f : String) |- (varFor f (nil Put)) =COMP= (variable f) : Var ;
+    (f : String) (w : String) (y : Var) (pus : (List Put))
+      |- (varFor f (cons Put (putVar w y) pus)) =COMP= (ite Var (eqString w f) y (varFor f pus)) : Var ;
+    (f : String) (w : String) (so : Sort) (e : Tm) (pus : (List Put)) |- (varFor f (cons Put (putTm w so e) pus)) =COMP= (varFor f pus) : Var ;
+End ;
+Const tmFor (f : String) (so : Sort) (pus : (List Put)) |- (tmFor f so pus) : Tm ;
+  Computation
+    (f : String) (so : Sort) |- (tmFor f so (nil Put)) =COMP= (meta f so) : Tm ;
+    (f : String) (so : Sort) (w : String) (y : Var) (pus : (List Put)) |- (tmFor f so (cons Put (putVar w y) pus)) =COMP= (tmFor f so pus) : Tm ;
+    (f : String) (so : Sort) (w : String) (so1 : Sort) (e : Tm) (pus : (List Put))
+      |- (tmFor f so (cons Put (putTm w so1 e) pus)) =COMP= (ite Tm (andb (eqString w f) (eqSort so1 so)) e (tmFor f so pus)) : Tm ;
+End ;
+Const assignVar (pus : (List Put)) (x : Var) |- (assignVar pus x) : Var ;
+  Computation
+    (pus : (List Put)) (f : String) |- (assignVar pus (named f)) =COMP= (named f) : Var ;
+    (pus : (List Put)) (f : String) |- (assignVar pus (variable f)) =COMP= (varFor f pus) : Var ;
+End ;
+Const assignVars (pus : (List Put)) (xs : (List Var)) |- (assignVars pus xs) : (List Var) ;
+  Computation
+    (pus : (List Put)) |- (assignVars pus (nil Var)) =COMP= (nil Var) : (List Var) ;
+    (pus : (List Put)) (x : Var) (xs : (List Var))
+      |- (assignVars pus (cons Var x xs)) =COMP= (cons Var (assignVar pus x) (assignVars pus xs)) : (List Var) ;
+End ;
+# all at once
+Const assign (pus : (List Put)) (e : Tm) |- (assign pus e) : Tm ;
+  and assignAll (pus : (List Put)) (es : (List Tm)) |- (assignAll pus es) : (List Tm) ;
+  Computation
+    (pus : (List Put)) (x : Var) |- (assign pus (var x)) =COMP= (var (assignVar pus x)) : Tm ;
+    (pus : (List Put)) (f : String) (xs : (List Var)) (es : (List Tm))
+      |- (assign pus (node f xs es)) =COMP= (node f (assignVars pus xs) (assignAll pus es)) : Tm ;
+    (pus : (List Put)) (f : String) (so : Sort) |- (assign pus (meta f so)) =COMP= (tmFor f so pus) : Tm ;
+    (pus : (List Put)) (e : Tm) (t : Tm) (x : Var) |- (assign pus (sub e t x)) =COMP= (sub (assign pus e) (assign pus t) (assignVar pus x)) : Tm ;
+    (pus : (List Put)) |- (assignAll pus (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (pus : (List Put)) (e : Tm) (es : (List Tm)) |- (assignAll pus (cons Tm e es)) =COMP= (cons Tm (assign pus e) (assignAll pus es)) : (List Tm) ;
+End ;
+abbrevTerm instance (pus : (List Put)) (e : Tm) : Tm := (evaluate (nil Cond) (assign pus e)) ;
+Const instanceCond (pus : (List Put)) (c : Cond) |- (instanceCond pus c) : Cond ;
+  Computation
+    (pus : (List Put)) (x : Var) (y : Var) |- (instanceCond pus (distinct x y)) =COMP= (distinct (assignVar pus x) (assignVar pus y)) : Cond ;
+    (pus : (List Put)) (x : Var) (e : Tm) |- (instanceCond pus (notFree x e)) =COMP= (notFree (assignVar pus x) (instance pus e)) : Cond ;
+    (pus : (List Put)) (t : Tm) (x : Var) (e : Tm)
+      |- (instanceCond pus (freeFor t x e)) =COMP= (freeFor (instance pus t) (assignVar pus x) (instance pus e)) : Cond ;
+End ;
+# ds, then the instances of cs, each once
+Const instanceConds (pus : (List Put)) (ds : (List Cond)) (cs : (List Cond)) |- (instanceConds pus ds cs) : (List Cond) ;
+  Computation
+    (pus : (List Put)) (ds : (List Cond)) |- (instanceConds pus ds (nil Cond)) =COMP= ds : (List Cond) ;
+    (pus : (List Put)) (ds : (List Cond)) (c : Cond) (cs : (List Cond))
+      |- (instanceConds pus ds (cons Cond c cs)) =COMP= (instanceConds pus (joinConds ds (list1 Cond (instanceCond pus c))) cs) : (List Cond) ;
+End ;
+Const instances (pus : (List Put)) (es : (List Tm)) |- (instances pus es) : (List Tm) ;
+  Computation
+    (pus : (List Put)) |- (instances pus (nil Tm)) =COMP= (nil Tm) : (List Tm) ;
+    (pus : (List Put)) (e : Tm) (es : (List Tm)) |- (instances pus (cons Tm e es)) =COMP= (cons Tm (instance pus e) (instances pus es)) : (List Tm) ;
+End ;
+
+# ==== side conditions as formulas ====
+
+# The code of a name is the list of the bits of its characters. A code is a variable, a constant, an application or a binder. bs: the
+# values of the bits of a character that are still to be read; n: what is left of the character
+Const bitsOf (bs : (List Nat)) (n : Nat) (t : Tm) |- (bitsOf bs n t) : Tm ;
+  Computation
+    (n : Nat) (t : Tm) |- (bitsOf (nil Nat) n t) =COMP= t : Tm ;
+    (m : Nat) (bs : (List Nat)) (n : Nat) (t : Tm)
+      |- (bitsOf (cons Nat m bs) n t) =COMP= (ite Tm (lt n m) (node1 "bit0" (bitsOf bs n t)) (node1 "bit1" (bitsOf bs (minus n m) t))) : Tm ;
+End ;
+abbrevTerm bitValues : (List Nat)
+  := (cons Nat 128 (cons Nat 64 (cons Nat 32 (cons Nat 16 (cons Nat 8 (cons Nat 4 (cons Nat 2 (cons Nat 1 (nil Nat))))))))) ;
+Const nameOf (ks1 : (List Nat)) |- (nameOf ks1) : Tm ;
+  Computation
+    (nameOf (nil Nat)) =COMP= (node0 "empty_class") : Tm ;
+    (n : Nat) (ks1 : (List Nat)) |- (nameOf (cons Nat n ks1)) =COMP= (bitsOf bitValues n (nameOf ks1)) : Tm ;
+End ;
+# [WHY] Only conditions without metavariables are asked for (discharge); the names given here to others play no role.
+Const varName (x : Var) |- (varName x) : Tm ;
+  Computation
+    (f : String) |- (varName (named f)) =COMP= (nameOf (codes f)) : Tm ;
+    (f : String) |- (varName (variable f)) =COMP= (meta f termS) : Tm ;
+End ;
+Const codeOf (e : Tm) |- (codeOf e) : Tm ;
+  and applied (t : Tm) (es : (List Tm)) |- (applied t es) : Tm ;
+  and bound (xs : (List Var)) (t : Tm) |- (bound xs t) : Tm ;
+  Computation
+    (x : Var) |- (codeOf (var x)) =COMP= (node1 "code_var" (varName x)) : Tm ;
+    (f : String) (xs : (List Var)) (es : (List Tm))
+      |- (codeOf (node f xs es)) =COMP= (bound xs (applied (node1 "code_const" (nameOf (codes f))) es)) : Tm ;
+    (f : String) (so : Sort) |- (codeOf (meta f so)) =COMP= (meta f termS) : Tm ;
+    (e : Tm) (t : Tm) (x : Var) |- (codeOf (sub e t x)) =COMP= (sub e t x) : Tm ;
+    (t : Tm) |- (applied t (nil Tm)) =COMP= t : Tm ;
+    (t : Tm) (e : Tm) (es : (List Tm)) |- (applied t (cons Tm e es)) =COMP= (applied (node2 "code_app" t (codeOf e)) es) : Tm ;
+    (t : Tm) |- (bound (nil Var) t) =COMP= t : Tm ;
+    (x : Var) (xs : (List Var)) (t : Tm) |- (bound (cons Var x xs) t) =COMP= (node2 "code_bind" (varName x) (bound xs t)) : Tm ;
+End ;
+Const statement (c : Cond) |- (statement c) : Tm ;
+  Computation
+    (x : Var) (y : Var) |- (statement (distinct x y)) =COMP= (node1 "Not" (node2 "Eq" (varName x) (varName y))) : Tm ;
+    (x : Var) (e : Tm) |- (statement (notFree x e)) =COMP= (node2 "NotFreeIn" (varName x) (codeOf e)) : Tm ;
+    (t : Tm) (x : Var) (e : Tm)
+      |- (statement (freeFor t x e)) =COMP= (node "FreeForIn" (nil Var) (cons Tm (codeOf t) (list2 Tm (varName x) (codeOf e)))) : Tm ;
+End ;
+
+# ==== the rules ====
+
+# (thm cs hs p): p follows from the hypotheses hs, in each instance that satisfies the conditions cs. The machine keeps terms and formulas
+# apart: aTerm, aForm.
+Type Item
+  Formation
+    Thm : type ;
+    Item : type ;
+  Introduction
+    (cs : (List Cond)) (hs : (List Tm)) (p : Tm) |- (thm cs hs p) : Thm ;
+    (t : Tm) |- (aTerm t) : Item ;
+    (p : Tm) |- (aForm p) : Item ;
+    (c : Cond) |- (aCond c) : Item ;
+    (u : Put) |- (aPut u) : Item ;
+    (th : Thm) |- (aProof th) : Item ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# what an instruction makes of the stack
+abbrevTerm fault (m : String) : (Answer (List Item)) := (wrong (List Item) m) ;
+abbrevTerm push (it : Item) (st : (List Item)) : (Answer (List Item)) := (done (List Item) (cons Item it st)) ;
+abbrevTerm proved (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (st : (List Item)) : (Answer (List Item)) := (push (aProof (thm cs hs p)) st) ;
+abbrevTerm demand (b : Bool) (m : String) (o : (Answer (List Item))) : (Answer (List Item)) := (ite (Answer (List Item)) b o (fault m)) ;
+# the conditions known, with what is left of cs under them, are given to k
+abbrevTerm under (known : (List Cond)) (cs : (List Cond)) (k (ds : (List Cond)) : (Answer (List Item))) : (Answer (List Item))
+  := (andThen (List Cond) (List Item) (leftOf known (nil Cond) cs) (ds. (k (joinConds known ds)))) ;
+# the conditions known, with t free for x in p, and p with t for x, are given to k
+abbrevTerm putUnder (known : (List Cond)) (t : Tm) (x : Var) (p : Tm) (k (ds : (List Cond)) (q : Tm) : (Answer (List Item))) : (Answer (List Item))
+  := (under known (list1 Cond (freeFor t x p)) (cs. (k cs (put cs t x p)))) ;
+abbrevTerm isInstance (cs : (List Cond)) (q : Tm) (r : Tm) : Bool := (sameTm (evaluate cs r) (evaluate cs q)) ;
+
+Const notFreeIn (x : Var) (es : (List Tm)) |- (notFreeIn x es) : (List Cond) ;
+  Computation
+    (x : Var) |- (notFreeIn x (nil Tm)) =COMP= (nil Cond) : (List Cond) ;
+    (x : Var) (e : Tm) (es : (List Tm)) |- (notFreeIn x (cons Tm e es)) =COMP= (cons Cond (notFree x e) (notFreeIn x es)) : (List Cond) ;
+End ;
+
+# Each rule takes what it needs from the stack, the latest first.
+Const assume (st : (List Item)) |- (assume st) : (Answer (List Item)) ;
+  Computation
+    (p : Tm) (st : (List Item)) |- (assume (cons Item (aForm p) st)) =COMP= (proved (nil Cond) (list1 Tm p) p st) : (Answer (List Item)) ;
+    (st : (List Item)) |- (assume st) =COMP= (fault "assume: a formula is needed") : (Answer (List Item)) ;
+End ;
+
+# H, p |- q   gives   H |- p --> q
+Const impI (st : (List Item)) |- (impI st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (q : Tm) (p : Tm) (st : (List Item))
+      |- (impI (cons Item (aProof (thm cs hs q)) (cons Item (aForm p) st)))
+         =COMP= (proved cs (without p hs) (node2 "Imp" p q) st) : (Answer (List Item)) ;
+    (st : (List Item)) |- (impI st) =COMP= (fault "impI: a formula and a proof are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- p --> q   and   K |- p   give   H, K |- q
+Const impE (st : (List Item)) |- (impE st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (r : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (p : Tm) (q : Tm) (st : (List Item))
+      |- (impE (cons Item (aProof (thm ds ks r)) (cons Item (aProof (thm cs hs (node f xs (cons Tm p (cons Tm q (nil Tm)))))) st)))
+         =COMP= (demand (andb (eqString f "Imp") (sameTm p r)) "impE: not the premise" (proved (joinConds cs ds) (join hs ks) q st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (impE st) =COMP= (fault "impE: a proof of an implication and one of its premise are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- p   gives   H |- all x. p,   x not free in H
+Const allI (x : Var) (st : (List Item)) |- (allI x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (st : (List Item))
+      |- (allI x (cons Item (aProof (thm cs hs p)) st))
+         =COMP= (under cs (notFreeIn x hs) (ds. (proved ds hs (bind "All" x p) st))) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (allI x st) =COMP= (fault "allI: a proof is needed") : (Answer (List Item)) ;
+End ;
+
+# H |- all x. p   gives   H |- p[t/x],   t free for x in p
+Const allE (st : (List Item)) |- (allE st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (f : String) (x : Var) (p : Tm) (t : Tm) (st : (List Item))
+      |- (allE (cons Item (aProof (thm cs hs (node f (cons Var x (nil Var)) (cons Tm p (nil Tm))))) (cons Item (aTerm t) st)))
+         =COMP= (demand (eqString f "All") "allE: not a universal formula" (putUnder cs t x p (ds. q. (proved ds hs q st)))) : (Answer (List Item)) ;
+    (st : (List Item)) |- (allE st) =COMP= (fault "allE: a term and a proof of a universal formula are needed") : (Answer (List Item)) ;
+End ;
+
+# H, p |- Bot   gives   H |- not p
+Const notI (st : (List Item)) |- (notI st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (es : (List Tm)) (p : Tm) (st : (List Item))
+      |- (notI (cons Item (aProof (thm cs hs (node f xs es))) (cons Item (aForm p) st)))
+         =COMP= (demand (eqString f "Bot") "notI: not falsity" (proved cs (without p hs) (node1 "Not" p) st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (notI st) =COMP= (fault "notI: a formula and a proof of falsity are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- not p   and   K |- p   give   H, K |- Bot
+Const notE (st : (List Item)) |- (notE st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (p : Tm) (st : (List Item))
+      |- (notE (cons Item (aProof (thm ds ks q)) (cons Item (aProof (thm cs hs (node f xs (cons Tm p (nil Tm))))) st)))
+         =COMP= (demand (andb (eqString f "Not") (sameTm p q)) "notE: another formula" (proved (joinConds cs ds) (join hs ks) (node0 "Bot") st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (notE st) =COMP= (fault "notE: a proof of a negation and one of the formula are needed") : (Answer (List Item)) ;
+End ;
+
+# The last n proofs on the stack are given to k, in their order, before ths.
+Const proofs (n : Nat) (ths : (List Thm)) (st : (List Item)) (k (us : (List Thm)) (rest : (List Item)) : (Answer (List Item))) |- (proofs n ths st (us. rest. (k us rest))) : (Answer (List Item)) ;
+  Computation
+    (ths : (List Thm)) (st : (List Item)) (k (us : (List Thm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (proofs 0 ths st (us. rest. (k us rest))) =COMP= (k ths st) : (Answer (List Item)) ;
+    (n : Nat) (ths : (List Thm)) (th : Thm) (st : (List Item)) (k (us : (List Thm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (proofs (succ n) ths (cons Item (aProof th) st) (us. rest. (k us rest)))
+         =COMP= (proofs n (cons Thm th ths) st (us. rest. (k us rest))) : (Answer (List Item)) ;
+    (n : Nat) (ths : (List Thm)) (st : (List Item)) (k (us : (List Thm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (proofs (succ n) ths st (us. rest. (k us rest))) =COMP= (fault "a proof is missing") : (Answer (List Item)) ;
+End ;
+# the same for formulas
+Const forms (n : Nat) (ts : (List Tm)) (st : (List Item)) (k (us : (List Tm)) (rest : (List Item)) : (Answer (List Item))) |- (forms n ts st (us. rest. (k us rest))) : (Answer (List Item)) ;
+  Computation
+    (ts : (List Tm)) (st : (List Item)) (k (us : (List Tm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (forms 0 ts st (us. rest. (k us rest))) =COMP= (k ts st) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (t : Tm) (st : (List Item)) (k (us : (List Tm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (forms (succ n) ts (cons Item (aForm t) st) (us. rest. (k us rest)))
+         =COMP= (forms n (cons Tm t ts) st (us. rest. (k us rest))) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (st : (List Item)) (k (us : (List Tm)) (rest : (List Item)) : (Answer (List Item)))
+      |- (forms (succ n) ts st (us. rest. (k us rest))) =COMP= (fault "a formula is missing") : (Answer (List Item)) ;
+End ;
+
+Const allConds (ths : (List Thm)) |- (allConds ths) : (List Cond) ;
+  Computation
+    (allConds (nil Thm)) =COMP= (nil Cond) : (List Cond) ;
+    (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (ths : (List Thm))
+      |- (allConds (cons Thm (thm cs hs p) ths)) =COMP= (joinConds cs (allConds ths)) : (List Cond) ;
+End ;
+Const allHyps (ths : (List Thm)) |- (allHyps ths) : (List Tm) ;
+  Computation
+    (allHyps (nil Thm)) =COMP= (nil Tm) : (List Tm) ;
+    (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (ths : (List Thm))
+      |- (allHyps (cons Thm (thm cs hs p) ths)) =COMP= (join hs (allHyps ths)) : (List Tm) ;
+End ;
+Const conclusions (ths : (List Thm)) |- (conclusions ths) : (List Tm) ;
+  Computation
+    (conclusions (nil Thm)) =COMP= (nil Tm) : (List Tm) ;
+    (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (ths : (List Thm))
+      |- (conclusions (cons Thm (thm cs hs p) ths)) =COMP= (cons Tm p (conclusions ths)) : (List Tm) ;
+End ;
+
+# H1 |- p1, ..., Hn |- pn   give   H1, ..., Hn |- And [p1, ..., pn]
+abbrevTerm andI (n : Nat) (st : (List Item)) : (Answer (List Item))
+  := (proofs n (nil Thm) st (ths. st1. (proved (allConds ths) (allHyps ths) (node "And" (nil Var) (conclusions ths)) st1))) ;
+
+Const member (n : Nat) (es : (List Tm)) (k (e : Tm) : (Answer (List Item))) |- (member n es (e. (k e))) : (Answer (List Item)) ;
+  Computation
+    (n : Nat) (k (e : Tm) : (Answer (List Item))) |- (member n (nil Tm) (e. (k e))) =COMP= (fault "no such member") : (Answer (List Item)) ;
+    (t : Tm) (ts : (List Tm)) (k (e : Tm) : (Answer (List Item))) |- (member 0 (cons Tm t ts) (e. (k e))) =COMP= (k t) : (Answer (List Item)) ;
+    (n : Nat) (t : Tm) (ts : (List Tm)) (k (e : Tm) : (Answer (List Item)))
+      |- (member (succ n) (cons Tm t ts) (e. (k e))) =COMP= (member n ts (e. (k e))) : (Answer (List Item)) ;
+End ;
+
+# H |- And [p0, ..., pn]   gives   H |- pi
+Const andE (i : Nat) (st : (List Item)) |- (andE i st) : (Answer (List Item)) ;
+  Computation
+    (i : Nat) (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (ps : (List Tm)) (st : (List Item))
+      |- (andE i (cons Item (aProof (thm cs hs (node f xs ps))) st))
+         =COMP= (demand (eqString f "And") "andE: not a conjunction" (member i ps (p. (proved cs hs p st)))) : (Answer (List Item)) ;
+    (i : Nat) (st : (List Item)) |- (andE i st) =COMP= (fault "andE: a proof of a conjunction is needed") : (Answer (List Item)) ;
+End ;
+
+# p before the member i of es
+Const inserted (i : Nat) (p : Tm) (es : (List Tm)) (k (es' : (List Tm)) : (Answer (List Item))) |- (inserted i p es (es'. (k es'))) : (Answer (List Item)) ;
+  Computation
+    (p : Tm) (es : (List Tm)) (k (es' : (List Tm)) : (Answer (List Item)))
+      |- (inserted 0 p es (es'. (k es'))) =COMP= (k (cons Tm p es)) : (Answer (List Item)) ;
+    (i : Nat) (p : Tm) (k (es' : (List Tm)) : (Answer (List Item)))
+      |- (inserted (succ i) p (nil Tm) (es'. (k es'))) =COMP= (fault "orI: no such member") : (Answer (List Item)) ;
+    (i : Nat) (p : Tm) (e : Tm) (es : (List Tm)) (k (es' : (List Tm)) : (Answer (List Item)))
+      |- (inserted (succ i) p (cons Tm e es) (es'. (k es'))) =COMP= (inserted i p es (ts'. (k (cons Tm e ts')))) : (Answer (List Item)) ;
+End ;
+
+# H |- pi and the n other formulas, in their order, give H |- Or [p0, ..., pn]
+Const orI (i : Nat) (n : Nat) (st : (List Item)) |- (orI i n st) : (Answer (List Item)) ;
+  Computation
+    (i : Nat) (n : Nat) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (st : (List Item))
+      |- (orI i n (cons Item (aProof (thm cs hs p)) st))
+         =COMP= (forms n (nil Tm) st (ts. st1. (inserted i p ts (ps'. (proved cs hs (node "Or" (nil Var) ps') st1))))) : (Answer (List Item)) ;
+    (i : Nat) (n : Nat) (st : (List Item)) |- (orI i n st) =COMP= (fault "orI: a proof is needed") : (Answer (List Item)) ;
+End ;
+
+# each of the proofs, one for each formula of ps, has the conclusion r; the hypotheses that are left after hs are given to k
+Const cases (r : Tm) (ps : (List Tm)) (ths : (List Thm)) (hs : (List Tm)) (k (hs' : (List Tm)) : (Answer (List Item))) |- (cases r ps ths hs (hs'. (k hs'))) : (Answer (List Item)) ;
+  Computation
+    (r : Tm) (hs : (List Tm)) (k (hs' : (List Tm)) : (Answer (List Item)))
+      |- (cases r (nil Tm) (nil Thm) hs (hs'. (k hs'))) =COMP= (k (nil Tm)) : (Answer (List Item)) ;
+    (r : Tm) (p : Tm) (ps : (List Tm)) (cs : (List Cond)) (ks : (List Tm)) (q : Tm) (ths : (List Thm)) (hs : (List Tm)) (k (hs' : (List Tm)) : (Answer (List Item)))
+      |- (cases r (cons Tm p ps) (cons Thm (thm cs ks q) ths) hs (hs'. (k hs')))
+         =COMP= (demand (sameTm q r) "orE: another conclusion" (cases r ps ths hs (ls'. (k (join (without p ks) ls'))))) : (Answer (List Item)) ;
+    (r : Tm) (ps : (List Tm)) (ths : (List Thm)) (hs : (List Tm)) (k (hs' : (List Tm)) : (Answer (List Item)))
+      |- (cases r ps ths hs (hs'. (k hs'))) =COMP= (fault "orE: not one case for each member") : (Answer (List Item)) ;
+End ;
+
+# r;  H |- Or [p1, ..., pn];  K1, p1 |- r, ..., Kn, pn |- r   give   H, K1, ..., Kn |- r
+Const orE (n : Nat) (st : (List Item)) |- (orE n st) : (Answer (List Item)) ;
+  and orCases (ths : (List Thm)) (st : (List Item)) |- (orCases ths st) : (Answer (List Item)) ;
+  Computation
+    (n : Nat) (st : (List Item)) |- (orE n st) =COMP= (proofs n (nil Thm) st (ths. st1. (orCases ths st1))) : (Answer (List Item)) ;
+    (ths : (List Thm)) (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (ps : (List Tm)) (r : Tm) (st : (List Item))
+      |- (orCases ths (cons Item (aProof (thm cs hs (node f xs ps))) (cons Item (aForm r) st)))
+         =COMP= (demand (eqString f "Or") "orE: not a disjunction" (cases r ps ths hs (ks'. (proved (joinConds cs (allConds ths)) (join hs ks') r st)))) : (Answer (List Item)) ;
+    (ths : (List Thm)) (st : (List Item))
+      |- (orCases ths st) =COMP= (fault "orE: a formula and a proof of a disjunction are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- p --> q   and   K |- q --> p   give   H, K |- p <-> q
+Const iffI (st : (List Item)) |- (iffI st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (w : String) (ys : (List Var)) (r : Tm) (s : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (p : Tm) (q : Tm) (st : (List Item))
+      |- (iffI (cons Item (aProof (thm ds ks (node w ys (cons Tm r (cons Tm s (nil Tm)))))) (cons Item (aProof (thm cs hs (node f xs (cons Tm p (cons Tm q (nil Tm)))))) st)))
+         =COMP= (demand (andb (andb (eqString f "Imp") (eqString w "Imp")) (andb (sameTm p s) (sameTm q r))) "iffI: not the converse" (proved (joinConds cs ds) (join hs ks) (node2 "Iff" p q) st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (iffI st) =COMP= (fault "iffI: proofs of two implications are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- p <-> q   gives   H |- p --> q;   iffE2: H |- q --> p
+Const iffE1 (st : (List Item)) |- (iffE1 st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (p : Tm) (q : Tm) (st : (List Item))
+      |- (iffE1 (cons Item (aProof (thm cs hs (node f xs (cons Tm p (cons Tm q (nil Tm)))))) st))
+         =COMP= (demand (eqString f "Iff") "iffE1: not an equivalence" (proved cs hs (node2 "Imp" p q) st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (iffE1 st) =COMP= (fault "iffE1: a proof of an equivalence is needed") : (Answer (List Item)) ;
+End ;
+Const iffE2 (st : (List Item)) |- (iffE2 st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (p : Tm) (q : Tm) (st : (List Item))
+      |- (iffE2 (cons Item (aProof (thm cs hs (node f xs (cons Tm p (cons Tm q (nil Tm)))))) st))
+         =COMP= (demand (eqString f "Iff") "iffE2: not an equivalence" (proved cs hs (node2 "Imp" q p) st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (iffE2 st) =COMP= (fault "iffE2: a proof of an equivalence is needed") : (Answer (List Item)) ;
+End ;
+
+# p, t:  H |- p[t/x]   gives   H |- ex x. p,   t free for x in p
+Const exI (x : Var) (st : (List Item)) |- (exI x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (cs : (List Cond)) (hs : (List Tm)) (q : Tm) (t : Tm) (p : Tm) (st : (List Item))
+      |- (exI x (cons Item (aProof (thm cs hs q)) (cons Item (aTerm t) (cons Item (aForm p) st))))
+         =COMP= (putUnder cs t x p (ds. r. (demand (isInstance ds r q) "exI: not the instance of the formula" (proved ds hs (bind "Ex" x p) st)))) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (exI x st) =COMP= (fault "exI: a formula, a term and a proof are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- ex x. p   and   K, p |- q   give   H, K |- q,   x not free in q and K
+Const exE (st : (List Item)) |- (exE st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (x : Var) (p : Tm) (st : (List Item))
+      |- (exE (cons Item (aProof (thm ds ks q)) (cons Item (aProof (thm cs hs (node f (cons Var x (nil Var)) (cons Tm p (nil Tm))))) st)))
+         =COMP= (demand (eqString f "Ex") "exE: not an existential formula" (under (joinConds cs ds) (notFreeIn x (cons Tm q (without p ks))) (cs'. (proved cs' (join hs (without p ks)) q st)))) : (Answer (List Item)) ;
+    (st : (List Item))
+      |- (exE st) =COMP= (fault "exE: a proof of an existential formula and one from its instance are needed") : (Answer (List Item)) ;
+End ;
+
+# p, t:  H |- p[t/x]   and   K, p |- x = t   give   H, K |- ex! x. p,   t free for x in p, x not free in t and K
+Const exUniqueI (x : Var) (st : (List Item)) |- (exUniqueI x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (ds : (List Cond)) (ks : (List Tm)) (r : Tm) (cs : (List Cond)) (hs : (List Tm)) (q : Tm) (t : Tm) (p : Tm) (st : (List Item))
+      |- (exUniqueI x (cons Item (aProof (thm ds ks r)) (cons Item (aProof (thm cs hs q)) (cons Item (aTerm t) (cons Item (aForm p) st)))))
+         =COMP= (demand (sameTm r (node2 "Eq" (var x) t)) "exUniqueI: not the equation"
+           (putUnder (joinConds cs ds) t x p (cs'. e. (demand (isInstance cs' e q) "exUniqueI: not the instance of the formula"
+             (under cs' (notFreeIn x (cons Tm t (without p ks))) (ds'. (proved ds' (join hs (without p ks)) (bind "ExUnique" x p) st))))))) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (exUniqueI x st) =COMP= (fault "exUniqueI: a formula, a term and two proofs are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- ex! x. p   gives   H |- ex x. p
+Const exUniqueE1 (st : (List Item)) |- (exUniqueE1 st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (es : (List Tm)) (st : (List Item))
+      |- (exUniqueE1 (cons Item (aProof (thm cs hs (node f xs es))) st))
+         =COMP= (demand (eqString f "ExUnique") "exUniqueE1: not unique existence" (proved cs hs (node "Ex" xs es) st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (exUniqueE1 st) =COMP= (fault "exUniqueE1: a proof of unique existence is needed") : (Answer (List Item)) ;
+End ;
+
+# s, t:  H |- ex! x. p   and   K |- p[s/x]   and   L |- p[t/x]   give   H, K, L |- s = t,   s and t free for x in p
+Const exUniqueE2 (st : (List Item)) |- (exUniqueE2 st) : (Answer (List Item)) ;
+  Computation
+    (known : (List Cond)) (ls : (List Tm)) (r : Tm) (ds : (List Cond)) (ks : (List Tm)) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (x : Var) (p : Tm) (t : Tm) (s : Tm) (st : (List Item))
+      |- (exUniqueE2 (cons Item (aProof (thm known ls r)) (cons Item (aProof (thm ds ks q)) (cons Item (aProof (thm cs hs (node f (cons Var x (nil Var)) (cons Tm p (nil Tm))))) (cons Item (aTerm t) (cons Item (aTerm s) st))))))
+         =COMP= (demand (eqString f "ExUnique") "exUniqueE2: not unique existence"
+           (putUnder (joinConds cs (joinConds ds known)) s x p (cs'. a. (putUnder cs' t x p (ds'. b.
+             (demand (andb (isInstance cs' a q) (isInstance ds' b r)) "exUniqueE2: not the instance of the formula" (proved ds' (join hs (join ks ls)) (node2 "Eq" s t) st))))))) : (Answer (List Item)) ;
+    (st : (List Item)) |- (exUniqueE2 st) =COMP= (fault "exUniqueE2: two terms and three proofs are needed") : (Answer (List Item)) ;
+End ;
+
+# H, isSet x |- p   gives   H |- all x set. p,   x not free in H
+Const allSetI (x : Var) (st : (List Item)) |- (allSetI x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (st : (List Item))
+      |- (allSetI x (cons Item (aProof (thm cs hs p)) st))
+         =COMP= (under cs (notFreeIn x (without (node1 "isSet" (var x)) hs)) (ds. (proved ds (without (node1 "isSet" (var x)) hs) (bind "AllSet" x p) st))) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (allSetI x st) =COMP= (fault "allSetI: a proof is needed") : (Answer (List Item)) ;
+End ;
+
+# H |- all x set. p   and   K |- isSet t   give   H, K |- p[t/x],   t free for x in p
+Const allSetE (st : (List Item)) |- (allSetE st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (w : String) (ys : (List Var)) (t : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (x : Var) (p : Tm) (st : (List Item))
+      |- (allSetE (cons Item (aProof (thm ds ks (node w ys (cons Tm t (nil Tm))))) (cons Item (aProof (thm cs hs (node f (cons Var x (nil Var)) (cons Tm p (nil Tm))))) st)))
+         =COMP= (demand (andb (eqString f "AllSet") (eqString w "isSet")) "allSetE: other formulas" (putUnder (joinConds cs ds) t x p (cs'. q. (proved cs' (join hs ks) q st)))) : (Answer (List Item)) ;
+    (st : (List Item)) |- (allSetE st) =COMP= (fault "allSetE: a proof for all sets and one of isSet are needed") : (Answer (List Item)) ;
+End ;
+
+# [WHY] AllIn and ExIn bind x in a too, as node binds in every argument. So their rules demand that x is not free in a.
+# a:  H, x in a |- p   gives   H |- all x in a. p,   x not free in a and H
+Const allInI (x : Var) (st : (List Item)) |- (allInI x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (a : Tm) (st : (List Item))
+      |- (allInI x (cons Item (aProof (thm cs hs p)) (cons Item (aTerm a) st)))
+         =COMP= (under cs (notFreeIn x (cons Tm a (without (node2 "In" (var x) a) hs))) (ds. (proved ds (without (node2 "In" (var x) a) hs) (bindIn "AllIn" x a p) st))) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (allInI x st) =COMP= (fault "allInI: a term and a proof are needed") : (Answer (List Item)) ;
+End ;
+
+# H |- all x in a. p   and   K |- t in a   give   H, K |- p[t/x],   t free for x in p, x not free in a
+Const allInE (st : (List Item)) |- (allInE st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (w : String) (ys : (List Var)) (t : Tm) (b : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (x : Var) (a : Tm) (p : Tm) (st : (List Item))
+      |- (allInE (cons Item (aProof (thm ds ks (node w ys (cons Tm t (cons Tm b (nil Tm)))))) (cons Item (aProof (thm cs hs (node f (cons Var x (nil Var)) (cons Tm a (cons Tm p (nil Tm)))))) st)))
+         =COMP= (demand (andb (andb (eqString f "AllIn") (eqString w "In")) (sameTm a b)) "allInE: other formulas, or another class"
+           (putUnder (joinConds cs ds) t x p (cs'. q. (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) q st)))))) : (Answer (List Item)) ;
+    (st : (List Item)) |- (allInE st) =COMP= (fault "allInE: a proof for all elements and one of a membership are needed") : (Answer (List Item)) ;
+End ;
+
+# p:  H |- t in a   and   K |- p[t/x]   give   H, K |- ex x in a. p,   t free for x in p, x not free in a
+Const exInI (x : Var) (st : (List Item)) |- (exInI x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (ds : (List Cond)) (ks : (List Tm)) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (xs : (List Var)) (t : Tm) (a : Tm) (p : Tm) (st : (List Item))
+      |- (exInI x (cons Item (aProof (thm ds ks q)) (cons Item (aProof (thm cs hs (node f xs (cons Tm t (cons Tm a (nil Tm)))))) (cons Item (aForm p) st))))
+         =COMP= (demand (eqString f "In") "exInI: not a membership"
+           (putUnder (joinConds cs ds) t x p (cs'. r. (demand (isInstance cs' r q) "exInI: not the instance of the formula"
+             (under cs' (notFreeIn x (list1 Tm a)) (ds'. (proved ds' (join hs ks) (bindIn "ExIn" x a p) st))))))) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (exInI x st) =COMP= (fault "exInI: a formula and two proofs are needed") : (Answer (List Item)) ;
+End ;
+
+Const exInLeft (x : Var) (a : Tm) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (ks : (List Tm)) (st : (List Item)) |- (exInLeft x a q cs hs ks st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (a : Tm) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (ks : (List Tm)) (st : (List Item))
+      |- (exInLeft x a q cs hs ks st)
+         =COMP= (under cs (notFreeIn x (cons Tm a (cons Tm q ks))) (ds. (proved ds (join hs ks) q st))) : (Answer (List Item)) ;
+End ;
+
+# H |- ex x in a. p   and   K, x in a, p |- q   give   H, K |- q,   x not free in a, q and K
+Const exInE (st : (List Item)) |- (exInE st) : (Answer (List Item)) ;
+  Computation
+    (ds : (List Cond)) (ks : (List Tm)) (q : Tm) (cs : (List Cond)) (hs : (List Tm)) (f : String) (x : Var) (a : Tm) (p : Tm) (st : (List Item))
+      |- (exInE (cons Item (aProof (thm ds ks q)) (cons Item (aProof (thm cs hs (node f (cons Var x (nil Var)) (cons Tm a (cons Tm p (nil Tm)))))) st)))
+         =COMP= (demand (eqString f "ExIn") "exInE: not an existential formula" (exInLeft x a q (joinConds cs ds) hs (without p (without (node2 "In" (var x) a) ks)) st)) : (Answer (List Item)) ;
+    (st : (List Item)) |- (exInE st) =COMP= (fault "exInE: a proof that an element exists and one from it are needed") : (Answer (List Item)) ;
+End ;
+
+# ---- schemes ----
+
+# The last n conditions, or what is put for n metavariables, are given to k, in their order, before cs or pus.
+Const conditions (n : Nat) (cs : (List Cond)) (st : (List Item)) (k (us : (List Cond)) (rest : (List Item)) : (Answer (List Item))) |- (conditions n cs st (us. rest. (k us rest))) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (st : (List Item)) (k (us : (List Cond)) (rest : (List Item)) : (Answer (List Item)))
+      |- (conditions 0 cs st (us. rest. (k us rest))) =COMP= (k cs st) : (Answer (List Item)) ;
+    (n : Nat) (cs : (List Cond)) (c : Cond) (st : (List Item)) (k (us : (List Cond)) (rest : (List Item)) : (Answer (List Item)))
+      |- (conditions (succ n) cs (cons Item (aCond c) st) (us. rest. (k us rest)))
+         =COMP= (conditions n (cons Cond c cs) st (us. rest. (k us rest))) : (Answer (List Item)) ;
+    (n : Nat) (cs : (List Cond)) (st : (List Item)) (k (us : (List Cond)) (rest : (List Item)) : (Answer (List Item)))
+      |- (conditions (succ n) cs st (us. rest. (k us rest))) =COMP= (fault "a condition is missing") : (Answer (List Item)) ;
+End ;
+Const putsOf (n : Nat) (pus : (List Put)) (st : (List Item)) (k (us : (List Put)) (rest : (List Item)) : (Answer (List Item))) |- (putsOf n pus st (us. rest. (k us rest))) : (Answer (List Item)) ;
+  Computation
+    (pus : (List Put)) (st : (List Item)) (k (us : (List Put)) (rest : (List Item)) : (Answer (List Item)))
+      |- (putsOf 0 pus st (us. rest. (k us rest))) =COMP= (k pus st) : (Answer (List Item)) ;
+    (n : Nat) (pus : (List Put)) (pu : Put) (st : (List Item)) (k (us : (List Put)) (rest : (List Item)) : (Answer (List Item)))
+      |- (putsOf (succ n) pus (cons Item (aPut pu) st) (us. rest. (k us rest)))
+         =COMP= (putsOf n (cons Put pu pus) st (us. rest. (k us rest))) : (Answer (List Item)) ;
+    (n : Nat) (pus : (List Put)) (st : (List Item)) (k (us : (List Put)) (rest : (List Item)) : (Answer (List Item)))
+      |- (putsOf (succ n) pus st (us. rest. (k us rest))) =COMP= (fault "an assignment is missing") : (Answer (List Item)) ;
+End ;
+
+# n conditions and a proof: the proof with these conditions too, evaluated under them
+Const withConditions (n : Nat) (st : (List Item)) |- (withConditions n st) : (Answer (List Item)) ;
+  Computation
+    (n : Nat) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (st : (List Item))
+      |- (withConditions n (cons Item (aProof (thm cs hs p)) st))
+         =COMP= (conditions n (nil Cond) st (ds. st1. (proved (joinConds cs ds) (evaluateAll (joinConds cs ds) hs) (evaluate (joinConds cs ds) p) st1))) : (Answer (List Item)) ;
+    (n : Nat) (st : (List Item)) |- (withConditions n st) =COMP= (fault "with_conditions: a proof is needed") : (Answer (List Item)) ;
+End ;
+
+# n assignments and a proof: the instance. Its conditions stay, also those that hold.
+Const instantiate (n : Nat) (st : (List Item)) |- (instantiate n st) : (Answer (List Item)) ;
+  Computation
+    (n : Nat) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (st : (List Item))
+      |- (instantiate n (cons Item (aProof (thm cs hs p)) st))
+         =COMP= (putsOf n (nil Put) st (pus. st1. (proved (instanceConds pus (nil Cond) cs) (instances pus hs) (instance pus p) st1))) : (Answer (List Item)) ;
+    (n : Nat) (st : (List Item)) |- (instantiate n st) =COMP= (fault "instantiate: a proof is needed") : (Answer (List Item)) ;
+End ;
+
+# cs without the conditions that p states; found: one was there
+Const discharged (p : Tm) (bo : Bool) (cs : (List Cond)) (ds : (List Cond)) (k (us : (List Cond)) : (Answer (List Item))) |- (discharged p bo cs ds (us. (k us))) : (Answer (List Item)) ;
+  Computation
+    (p : Tm) (ds : (List Cond)) (k (us : (List Cond)) : (Answer (List Item)))
+      |- (discharged p false (nil Cond) ds (us. (k us))) =COMP= (fault "discharge: no condition has this statement") : (Answer (List Item)) ;
+    (p : Tm) (ds : (List Cond)) (k (us : (List Cond)) : (Answer (List Item)))
+      |- (discharged p true (nil Cond) ds (us. (k us))) =COMP= (k ds) : (Answer (List Item)) ;
+    (p : Tm) (bo : Bool) (c : Cond) (cs : (List Cond)) (ds : (List Cond)) (k (us : (List Cond)) : (Answer (List Item)))
+      |- (discharged p bo (cons Cond c cs) ds (us. (k us)))
+         =COMP= (ite (Answer (List Item)) (andb (groundCond c) (sameTm (statement c) p)) (discharged p true cs ds (us. (k us))) (discharged p bo cs (append Cond ds (list1 Cond c)) (us. (k us)))) : (Answer (List Item)) ;
+End ;
+
+# |- statement c, a theorem without metavariables, removes the condition c
+Const discharge (st : (List Item)) |- (discharge st) : (Answer (List Item)) ;
+  Computation
+    (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (q : Tm) (st : (List Item))
+      |- (discharge (cons Item (aProof (thm cs hs p)) (cons Item (aProof (thm (nil Cond) (nil Tm) q)) st)))
+         =COMP= (demand (ground q) "discharge: not a theorem" (discharged q false cs (nil Cond) (ds. (proved ds hs p st)))) : (Answer (List Item)) ;
+    (st : (List Item)) |- (discharge st) =COMP= (fault "discharge: a theorem and a proof are needed") : (Answer (List Item)) ;
+End ;
+
+# ==== the signature ====
+
+# (fixed sos): arguments of these sorts; (anyNumber so): any finite number of arguments of the sort so. (symbolOf n ar so): a symbol that binds n
+# variables and has the arguments ar and the sort so; (definedAs ns so b): the symbol with the arguments ns that stands for b;
+# (axiomOf cs p): an axiom with its conditions; used: another name that is taken
+Type Entry
+  Formation
+    Arity : type ;
+    Entry : type ;
+  Introduction
+    (sos : (List Sort)) |- (fixed sos) : Arity ;
+    (so : Sort) |- (anyNumber so) : Arity ;
+    (n : Nat) (ar : Arity) (so : Sort) |- (symbolOf n ar so) : Entry ;
+    (ns : (List String)) (so : Sort) (b : Tm) |- (definedAs ns so b) : Entry ;
+    (cs : (List Cond)) (p : Tm) |- (axiomOf cs p) : Entry ;
+    used : Entry ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# The key of a symbol is 1 and its name, that of an axiom or theorem 0 and its name.
+abbrevTerm symbolKey (f : String) : (List Nat) := (cons Nat 1 (codes f)) ;
+abbrevTerm statementKey (f : String) : (List Nat) := (cons Nat 0 (codes f)) ;
+Const isThere (o : (Answer Entry)) |- (isThere o) : Bool ;
+  Computation
+    (en : Entry) |- (isThere (done Entry en)) =COMP= true : Bool ;
+    (f : String) |- (isThere (wrong Entry f)) =COMP= false : Bool ;
+End ;
+abbrevTerm isNew (g : (Store Entry)) (key : (List Nat)) : Bool := (notb (isThere (recallFrom Entry key g))) ;
+
+Const eqSorts (sos : (List Sort)) (sos1 : (List Sort)) |- (eqSorts sos sos1) : Bool ;
+  Computation
+    (eqSorts (nil Sort) (nil Sort)) =COMP= true : Bool ;
+    (so : Sort) (sos : (List Sort)) (so1 : Sort) (sos1 : (List Sort))
+      |- (eqSorts (cons Sort so sos) (cons Sort so1 sos1)) =COMP= (andb (eqSort so so1) (eqSorts sos sos1)) : Bool ;
+    (sos : (List Sort)) (sos1 : (List Sort)) |- (eqSorts sos sos1) =COMP= false : Bool ;
+End ;
+Const allOfSort (so : Sort) (sos : (List Sort)) |- (allOfSort so sos) : Bool ;
+  Computation
+    (so : Sort) |- (allOfSort so (nil Sort)) =COMP= true : Bool ;
+    (so : Sort) (so1 : Sort) (sos : (List Sort)) |- (allOfSort so (cons Sort so1 sos)) =COMP= (andb (eqSort so so1) (allOfSort so sos)) : Bool ;
+End ;
+Const takes (ar : Arity) (sos : (List Sort)) |- (takes ar sos) : Bool ;
+  Computation
+    (sos1 : (List Sort)) (sos : (List Sort)) |- (takes (fixed sos1) sos) =COMP= (eqSorts sos1 sos) : Bool ;
+    (so : Sort) (sos : (List Sort)) |- (takes (anyNumber so) sos) =COMP= (allOfSort so sos) : Bool ;
+End ;
+Const termSorts (ns : (List String)) |- (termSorts ns) : (List Sort) ;
+  Computation
+    (termSorts (nil String)) =COMP= (nil Sort) : (List Sort) ;
+    (f : String) (ns : (List String)) |- (termSorts (cons String f ns)) =COMP= (cons Sort termS (termSorts ns)) : (List Sort) ;
+End ;
+Const itemOf (so : Sort) (e : Tm) |- (itemOf so e) : Item ;
+  Computation
+    (e : Tm) |- (itemOf termS e) =COMP= (aTerm e) : Item ;
+    (e : Tm) |- (itemOf formS e) =COMP= (aForm e) : Item ;
+End ;
+
+# The last n terms and formulas are given to k with their sorts, in their order, before ts and sos.
+Const parts (n : Nat) (ts : (List Tm)) (sos : (List Sort)) (st : (List Item)) (k (us : (List Tm)) (ss : (List Sort)) (rest : (List Item)) : (Answer (List Item))) |- (parts n ts sos st (us. ss. rest. (k us ss rest))) : (Answer (List Item)) ;
+  Computation
+    (ts : (List Tm)) (sos : (List Sort)) (st : (List Item)) (k (us : (List Tm)) (ss : (List Sort)) (rest : (List Item)) : (Answer (List Item)))
+      |- (parts 0 ts sos st (us. ss. rest. (k us ss rest))) =COMP= (k ts sos st) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (sos : (List Sort)) (t : Tm) (st : (List Item)) (k (us : (List Tm)) (ss : (List Sort)) (rest : (List Item)) : (Answer (List Item)))
+      |- (parts (succ n) ts sos (cons Item (aForm t) st) (us. ss. rest. (k us ss rest)))
+         =COMP= (parts n (cons Tm t ts) (cons Sort formS sos) st (us. ss. rest. (k us ss rest))) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (sos : (List Sort)) (t : Tm) (st : (List Item)) (k (us : (List Tm)) (ss : (List Sort)) (rest : (List Item)) : (Answer (List Item)))
+      |- (parts (succ n) ts sos (cons Item (aTerm t) st) (us. ss. rest. (k us ss rest)))
+         =COMP= (parts n (cons Tm t ts) (cons Sort termS sos) st (us. ss. rest. (k us ss rest))) : (Answer (List Item)) ;
+    (n : Nat) (ts : (List Tm)) (sos : (List Sort)) (st : (List Item)) (k (us : (List Tm)) (ss : (List Sort)) (rest : (List Item)) : (Answer (List Item)))
+      |- (parts (succ n) ts sos st (us. ss. rest. (k us ss rest)))
+         =COMP= (fault "a term or formula is missing") : (Answer (List Item)) ;
+End ;
+
+# the symbol f applied to the last n terms and formulas, with the bound variables xs
+Const applySymbol (f : String) (xs : (List Var)) (n : Nat) (en : Entry) (st : (List Item)) |- (applySymbol f xs n en st) : (Answer (List Item)) ;
+  Computation
+    (f : String) (xs : (List Var)) (n : Nat) (m : Nat) (ar : Arity) (so : Sort) (st : (List Item))
+      |- (applySymbol f xs n (symbolOf m ar so) st)
+         =COMP= (demand (andb (eqNat (length Var xs) m) (distinctVars xs)) "the bound variables of a symbol" (parts n (nil Tm) (nil Sort) st (es. sos. st1. (demand (takes ar sos) "the arguments of a symbol" (push (itemOf so (node f xs es)) st1))))) : (Answer (List Item)) ;
+    (f : String) (xs : (List Var)) (n : Nat) (ns : (List String)) (so : Sort) (b : Tm) (st : (List Item))
+      |- (applySymbol f xs n (definedAs ns so b) st)
+         =COMP= (demand (eqNat (length Var xs) 0) "a defined symbol binds nothing" (parts n (nil Tm) (nil Sort) st (es. sos. st1. (demand (eqSorts (termSorts ns) sos) "the arguments of a symbol" (push (itemOf so (node f xs es)) st1))))) : (Answer (List Item)) ;
+    (f : String) (xs : (List Var)) (n : Nat) (cs : (List Cond)) (p : Tm) (st : (List Item))
+      |- (applySymbol f xs n (axiomOf cs p) st) =COMP= (fault "no symbol") : (Answer (List Item)) ;
+    (f : String) (xs : (List Var)) (n : Nat) (st : (List Item)) |- (applySymbol f xs n used st) =COMP= (fault "no symbol") : (Answer (List Item)) ;
+End ;
+
+# ---- axioms ----
+
+# n assignments: the instance of the axiom. Its conditions are decided, or stay if metavariables are left.
+Const axiomInstance (n : Nat) (en : Entry) (st : (List Item)) |- (axiomInstance n en st) : (Answer (List Item)) ;
+  Computation
+    (n : Nat) (cs : (List Cond)) (p : Tm) (st : (List Item))
+      |- (axiomInstance n (axiomOf cs p) st)
+         =COMP= (putsOf n (nil Put) st (pus. st1. (under (nil Cond) (instanceConds pus (nil Cond) cs) (ds. (proved ds (nil Tm) (instance pus p) st1))))) : (Answer (List Item)) ;
+    (n : Nat) (en : Entry) (st : (List Item)) |- (axiomInstance n en st) =COMP= (fault "no such axiom") : (Answer (List Item)) ;
+End ;
+
+# ---- definitions ----
+
+Const inNames (f : String) (ns : (List String)) |- (inNames f ns) : Bool ;
+  Computation
+    (f : String) |- (inNames f (nil String)) =COMP= false : Bool ;
+    (f : String) (w : String) (ns : (List String)) |- (inNames f (cons String w ns)) =COMP= (orb (eqString f w) (inNames f ns)) : Bool ;
+End ;
+Const distinctNames (ns : (List String)) |- (distinctNames ns) : Bool ;
+  Computation
+    (distinctNames (nil String)) =COMP= true : Bool ;
+    (f : String) (ns : (List String)) |- (distinctNames (cons String f ns)) =COMP= (andb (notb (inNames f ns)) (distinctNames ns)) : Bool ;
+End ;
+Const isTermSort (so : Sort) |- (isTermSort so) : Bool ;
+  Computation
+    (isTermSort termS) =COMP= true : Bool ;
+    (isTermSort formS) =COMP= false : Bool ;
+End ;
+Const noNamed (xs : (List Var)) |- (noNamed xs) : Bool ;
+  Computation
+    (noNamed (nil Var)) =COMP= true : Bool ;
+    (x : Var) (xs : (List Var)) |- (noNamed (cons Var x xs)) =COMP= (andb (notb (groundVar x)) (noNamed xs)) : Bool ;
+End ;
+# What the body e of a definition may have, below the bound variables xs: these, and the arguments ns. [WHY] What is free in the body is an
+# argument, so the new symbol can be eliminated.
+Const isBody (ns : (List String)) (xs : (List Var)) (e : Tm) |- (isBody ns xs e) : Bool ;
+  and areBodies (ns : (List String)) (xs : (List Var)) (es : (List Tm)) |- (areBodies ns xs es) : Bool ;
+  Computation
+    (ns : (List String)) (xs : (List Var)) (x : Var) |- (isBody ns xs (var x)) =COMP= (andb (notb (groundVar x)) (inVars x xs)) : Bool ;
+    (ns : (List String)) (xs : (List Var)) (f : String) (so : Sort)
+      |- (isBody ns xs (meta f so)) =COMP= (andb (isTermSort so) (inNames f ns)) : Bool ;
+    (ns : (List String)) (xs : (List Var)) (f : String) (ys : (List Var)) (es : (List Tm))
+      |- (isBody ns xs (node f ys es)) =COMP= (andb (noNamed ys) (areBodies ns (append Var ys xs) es)) : Bool ;
+    (ns : (List String)) (xs : (List Var)) (e : Tm) (t : Tm) (x : Var) |- (isBody ns xs (sub e t x)) =COMP= false : Bool ;
+    (ns : (List String)) (xs : (List Var)) |- (areBodies ns xs (nil Tm)) =COMP= true : Bool ;
+    (ns : (List String)) (xs : (List Var)) (e : Tm) (es : (List Tm))
+      |- (areBodies ns xs (cons Tm e es)) =COMP= (andb (isBody ns xs e) (areBodies ns xs es)) : Bool ;
+End ;
+
+# the variables that e binds, in the order of e, each once, after xs
+Const auxiliary (xs : (List Var)) (e : Tm) |- (auxiliary xs e) : (List Var) ;
+  and auxiliaries (xs : (List Var)) (es : (List Tm)) |- (auxiliaries xs es) : (List Var) ;
+  and addVars (xs : (List Var)) (ys : (List Var)) |- (addVars xs ys) : (List Var) ;
+  Computation
+    (xs : (List Var)) (x : Var) |- (auxiliary xs (var x)) =COMP= xs : (List Var) ;
+    (xs : (List Var)) (f : String) (so : Sort) |- (auxiliary xs (meta f so)) =COMP= xs : (List Var) ;
+    (xs : (List Var)) (e : Tm) (t : Tm) (x : Var) |- (auxiliary xs (sub e t x)) =COMP= xs : (List Var) ;
+    (xs : (List Var)) (f : String) (ys : (List Var)) (es : (List Tm))
+      |- (auxiliary xs (node f ys es)) =COMP= (auxiliaries (addVars xs ys) es) : (List Var) ;
+    (xs : (List Var)) |- (auxiliaries xs (nil Tm)) =COMP= xs : (List Var) ;
+    (xs : (List Var)) (e : Tm) (es : (List Tm)) |- (auxiliaries xs (cons Tm e es)) =COMP= (auxiliaries (auxiliary xs e) es) : (List Var) ;
+    (xs : (List Var)) |- (addVars xs (nil Var)) =COMP= xs : (List Var) ;
+    (xs : (List Var)) (y : Var) (ys : (List Var))
+      |- (addVars xs (cons Var y ys)) =COMP= (addVars (ite (List Var) (inVars y xs) xs (append Var xs (list1 Var y))) ys) : (List Var) ;
+End ;
+
+Const distinctFrom (x : Var) (ys : (List Var)) |- (distinctFrom x ys) : (List Cond) ;
+  Computation
+    (x : Var) |- (distinctFrom x (nil Var)) =COMP= (nil Cond) : (List Cond) ;
+    (x : Var) (y : Var) (ys : (List Var)) |- (distinctFrom x (cons Var y ys)) =COMP= (cons Cond (distinct x y) (distinctFrom x ys)) : (List Cond) ;
+End ;
+Const allDistinct (xs : (List Var)) |- (allDistinct xs) : (List Cond) ;
+  Computation
+    (allDistinct (nil Var)) =COMP= (nil Cond) : (List Cond) ;
+    (x : Var) (xs : (List Var)) |- (allDistinct (cons Var x xs)) =COMP= (append Cond (distinctFrom x xs) (allDistinct xs)) : (List Cond) ;
+End ;
+Const variablesOf (xs : (List Var)) |- (variablesOf xs) : (List Tm) ;
+  Computation
+    (variablesOf (nil Var)) =COMP= (nil Tm) : (List Tm) ;
+    (x : Var) (xs : (List Var)) |- (variablesOf (cons Var x xs)) =COMP= (cons Tm (var x) (variablesOf xs)) : (List Tm) ;
+End ;
+Const allOver (xs : (List Var)) (p : Tm) |- (allOver xs p) : Tm ;
+  Computation
+    (p : Tm) |- (allOver (nil Var) p) =COMP= p : Tm ;
+    (x : Var) (xs : (List Var)) (p : Tm) |- (allOver (cons Var x xs) p) =COMP= (bind "All" x (allOver xs p)) : Tm ;
+End ;
+Const definingFormula (so : Sort) (s : Tm) (t : Tm) |- (definingFormula so s t) : Tm ;
+  Computation
+    (s : Tm) (t : Tm) |- (definingFormula termS s t) =COMP= (node2 "Eq" s t) : Tm ;
+    (s : Tm) (t : Tm) |- (definingFormula formS s t) =COMP= (node2 "Iff" s t) : Tm ;
+End ;
+# the first variables of xs for the arguments ns, those after them for the auxiliary variables zs; all are given to k
+Const matched (ns : (List String)) (xs : (List Var)) (ys : (List Var)) (zs : (List Var)) (pus : (List Put)) (k (as : (List Var)) (us : (List Put)) : (Answer (List Item))) |- (matched ns xs ys zs pus (as. us. (k as us))) : (Answer (List Item)) ;
+  Computation
+    (ys : (List Var)) (pus : (List Put)) (k (as : (List Var)) (us : (List Put)) : (Answer (List Item)))
+      |- (matched (nil String) (nil Var) ys (nil Var) pus (as. us. (k as us))) =COMP= (k ys pus) : (Answer (List Item)) ;
+    (f : String) (ns : (List String)) (x : Var) (xs : (List Var)) (ys : (List Var)) (zs : (List Var)) (pus : (List Put)) (k (as : (List Var)) (us : (List Put)) : (Answer (List Item)))
+      |- (matched (cons String f ns) (cons Var x xs) ys zs pus (as. us. (k as us)))
+         =COMP= (matched ns xs (append Var ys (list1 Var x)) zs (cons Put (putTm f termS (var x)) pus) (as. us. (k as us))) : (Answer (List Item)) ;
+    (x : Var) (xs : (List Var)) (ys : (List Var)) (f : String) (zs : (List Var)) (pus : (List Put)) (k (as : (List Var)) (us : (List Put)) : (Answer (List Item)))
+      |- (matched (nil String) (cons Var x xs) ys (cons Var (variable f) zs) pus (as. us. (k as us)))
+         =COMP= (matched (nil String) xs ys zs (cons Put (putVar f x) pus) (as. us. (k as us))) : (Answer (List Item)) ;
+    (ns : (List String)) (xs : (List Var)) (ys : (List Var)) (zs : (List Var)) (pus : (List Put)) (k (as : (List Var)) (us : (List Put)) : (Answer (List Item)))
+      |- (matched ns xs ys zs pus (as. us. (k as us)))
+         =COMP= (fault "the bound variables of a definition") : (Answer (List Item)) ;
+End ;
+
+# The sentence that defines f: for all a, b: f(a, b) = body, or <-> body. xs: its bound variables, the arguments, then the auxiliary ones; they are
+# different. [WHY] The arguments are variables and differ from all variables that the body binds, so nothing is captured.
+Const definition (f : String) (xs : (List Var)) (en : Entry) (st : (List Item)) |- (definition f xs en st) : (Answer (List Item)) ;
+  Computation
+    (f : String) (xs : (List Var)) (ns : (List String)) (so : Sort) (b : Tm) (st : (List Item))
+      |- (definition f xs (definedAs ns so b) st)
+         =COMP= (matched ns xs (nil Var) (auxiliary (nil Var) b) (nil Put) (ys. pus.
+             (under (nil Cond) (allDistinct xs) (ds. (proved ds (nil Tm) (allOver ys (definingFormula so (node f (nil Var) (variablesOf ys)) (assign pus b))) st))))) : (Answer (List Item)) ;
+    (f : String) (xs : (List Var)) (en : Entry) (st : (List Item)) |- (definition f xs en st) =COMP= (fault "not defined") : (Answer (List Item)) ;
+End ;
+
+# ==== the text that is printed ====
+
+Const showVar (x : Var) (l : String) |- (showVar x l) : String ;
+  Computation
+    (f : String) (l : String) |- (showVar (named f) l) =COMP= (cat " '" (cat f l)) : String ;
+    (f : String) (l : String) |- (showVar (variable f) l) =COMP= (cat " ?" (cat f l)) : String ;
+End ;
+Const showVars (xs : (List Var)) (l : String) |- (showVars xs l) : String ;
+  Computation
+    (l : String) |- (showVars (nil Var) l) =COMP= l : String ;
+    (x : Var) (xs : (List Var)) (l : String) |- (showVars (cons Var x xs) l) =COMP= (showVar x (showVars xs l)) : String ;
+End ;
+Const showMeta (f : String) (so : Sort) (l : String) |- (showMeta f so l) : String ;
+  Computation
+    (f : String) (l : String) |- (showMeta f termS l) =COMP= (cat " $" (cat f l)) : String ;
+    (f : String) (l : String) |- (showMeta f formS l) =COMP= (cat " %" (cat f l)) : String ;
+End ;
+# the text of e, with the text l after it
+Const show (e : Tm) (l : String) |- (show e l) : String ;
+  and showAll (es : (List Tm)) (l : String) |- (showAll es l) : String ;
+  Computation
+    (x : Var) (l : String) |- (show (var x) l) =COMP= (showVar x l) : String ;
+    (f : String) (xs : (List Var)) (es : (List Tm)) (l : String)
+      |- (show (node f xs es) l) =COMP= (cat " (" (cat f (showVars xs (showAll es (cat ")" l))))) : String ;
+    (f : String) (so : Sort) (l : String) |- (show (meta f so) l) =COMP= (showMeta f so l) : String ;
+    (e : Tm) (t : Tm) (x : Var) (l : String) |- (show (sub e t x) l) =COMP= (cat " [" (show e (show t (showVar x (cat "]" l))))) : String ;
+    (l : String) |- (showAll (nil Tm) l) =COMP= l : String ;
+    (e : Tm) (es : (List Tm)) (l : String) |- (showAll (cons Tm e es) l) =COMP= (show e (showAll es l)) : String ;
+End ;
+Const showCond (c : Cond) (l : String) |- (showCond c l) : String ;
+  Computation
+    (x : Var) (y : Var) (l : String) |- (showCond (distinct x y) l) =COMP= (cat " distinct" (showVar x (showVar y l))) : String ;
+    (x : Var) (e : Tm) (l : String) |- (showCond (notFree x e) l) =COMP= (cat " notFree" (showVar x (show e l))) : String ;
+    (t : Tm) (x : Var) (e : Tm) (l : String) |- (showCond (freeFor t x e) l) =COMP= (cat " freeFor" (show t (showVar x (show e l)))) : String ;
+End ;
+Const showConds (cs : (List Cond)) (l : String) |- (showConds cs l) : String ;
+  Computation
+    (l : String) |- (showConds (nil Cond) l) =COMP= l : String ;
+    (c : Cond) (cs : (List Cond)) (l : String) |- (showConds (cons Cond c cs) l) =COMP= (cat " if" (showCond c (showConds cs l))) : String ;
+End ;
+Const showNames (ns : (List String)) (l : String) |- (showNames ns l) : String ;
+  Computation
+    (l : String) |- (showNames (nil String) l) =COMP= l : String ;
+    (f : String) (ns : (List String)) (l : String) |- (showNames (cons String f ns) l) =COMP= (cat " $" (cat f (showNames ns l))) : String ;
+End ;
+abbrevTerm line (w : String) (f : String) (cs : (List Cond)) (p : Tm) (l : String) : String
+  := (cat w (cat " " (cat f (cat " :" (show p (showConds cs (cat "\n" l))))))) ;
+
+# ==== the definitions that the rules and the codes use ====
+
+# (symbolDecl f n ar so): a primitive symbol; (define f ns so b): the symbol f with the arguments ns stands for b.
+Type Decl
+  Formation
+    Decl : type ;
+  Introduction
+    (f : String) (n : Nat) (ar : Arity) (so : Sort) |- (symbolDecl f n ar so) : Decl ;
+    (f : String) (ns : (List String)) (so : Sort) (b : Tm) |- (define f ns so b) : Decl ;
+  Elimination
+    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+abbrevTerm mA : Tm := (meta "A" termS) ;
+abbrevTerm mB : Tm := (meta "B" termS) ;
+abbrevTerm mC : Tm := (meta "C" termS) ;
+abbrevTerm mF : Tm := (meta "F" termS) ;
+abbrevTerm mT : Tm := (meta "T" termS) ;
+abbrevTerm mU : Tm := (meta "U" termS) ;
+abbrevTerm mX : Tm := (meta "X" termS) ;
+abbrevTerm x0 : Var := (variable "x") ;
+abbrevTerm y0 : Var := (variable "y") ;
+abbrevTerm z0 : Var := (variable "z") ;
+abbrevTerm u0 : Var := (variable "u") ;
+abbrevTerm r0 : Var := (variable "r") ;
+abbrevTerm vx : Tm := (var x0) ;
+abbrevTerm vy : Tm := (var y0) ;
+abbrevTerm vz : Tm := (var z0) ;
+abbrevTerm vr : Tm := (var r0) ;
+abbrevTerm isin (s : Tm) (t : Tm) : Tm := (node2 "In" s t) ;
+abbrevTerm equals (s : Tm) (t : Tm) : Tm := (node2 "Eq" s t) ;
+abbrevTerm imp (p : Tm) (q : Tm) : Tm := (node2 "Imp" p q) ;
+abbrevTerm conj (p : Tm) (q : Tm) : Tm := (node2 "And" p q) ;
+abbrevTerm disj (p : Tm) (q : Tm) : Tm := (node2 "Or" p q) ;
+abbrevTerm neg (p : Tm) : Tm := (node1 "Not" p) ;
+abbrevTerm class (x : Var) (p : Tm) : Tm := (bind "Class" x p) ;
+abbrevTerm all (x : Var) (p : Tm) : Tm := (bind "All" x p) ;
+abbrevTerm allSet (x : Var) (p : Tm) : Tm := (bind "AllSet" x p) ;
+abbrevTerm allIn (x : Var) (a : Tm) (p : Tm) : Tm := (bindIn "AllIn" x a p) ;
+abbrevTerm existsIn (x : Var) (a : Tm) (p : Tm) : Tm := (bindIn "ExIn" x a p) ;
+abbrevTerm pair (s : Tm) (t : Tm) : Tm := (node2 "pair" s t) ;
+abbrevTerm tag0 : Tm := (node0 "empty_class") ;
+abbrevTerm tag1 : Tm := (node1 "singleton" tag0) ;
+abbrevTerm tag2 : Tm := (node1 "singleton" tag1) ;
+abbrevTerm tag3 : Tm := (node1 "singleton" tag2) ;
+abbrevTerm inR (t : Tm) : Tm := (isin t vr) ;
+abbrevTerm names1 (f : String) : (List String) := (list1 String f) ;
+abbrevTerm names2 (f : String) (w : String) : (List String) := (list2 String f w) ;
+abbrevTerm oneSort (so : Sort) : Arity := (fixed (list1 Sort so)) ;
+abbrevTerm twoSorts (so : Sort) (so1 : Sort) : Arity := (fixed (list2 Sort so so1)) ;
+
+abbrevTerm firstDeclarations : (List Decl)
+  := (cons Decl (symbolDecl "Class" 1 (oneSort formS) termS)
+     (cons Decl (symbolDecl "choice" 0 (oneSort termS) termS)
+     (cons Decl (symbolDecl "In" 0 (twoSorts termS termS) formS)
+     (cons Decl (symbolDecl "Eq" 0 (twoSorts termS termS) formS)
+     (cons Decl (symbolDecl "Bot" 0 (fixed (nil Sort)) formS)
+     (cons Decl (symbolDecl "Not" 0 (oneSort formS) formS)
+     (cons Decl (symbolDecl "And" 0 (anyNumber formS) formS)
+     (cons Decl (symbolDecl "Or" 0 (anyNumber formS) formS)
+     (cons Decl (symbolDecl "Imp" 0 (twoSorts formS formS) formS)
+     (cons Decl (symbolDecl "Iff" 0 (twoSorts formS formS) formS)
+     (cons Decl (symbolDecl "All" 1 (oneSort formS) formS)
+     (cons Decl (symbolDecl "Ex" 1 (oneSort formS) formS)
+     (cons Decl (symbolDecl "ExUnique" 1 (oneSort formS) formS)
+     (cons Decl (symbolDecl "AllSet" 1 (oneSort formS) formS)
+     (cons Decl (symbolDecl "AllIn" 1 (twoSorts termS formS) formS)
+     (cons Decl (symbolDecl "ExIn" 1 (twoSorts termS formS) formS)
+     (cons Decl (define "isSet" (names1 "A") formS (bind "Ex" y0 (isin mA vy)))
+     (cons Decl (define "Subclass" (names2 "A" "B") formS (allIn x0 mA (isin vx mB)))
+     (cons Decl (define "empty_class" (nil String) termS (class x0 (node0 "Bot")))
+     (cons Decl (define "upair" (names2 "A" "B") termS (class x0 (disj (equals vx mA) (equals vx mB))))
+     (cons Decl (define "singleton" (names1 "A") termS (node2 "upair" mA mA))
+     (cons Decl (define "pair" (names2 "A" "B") termS (node2 "upair" (node1 "singleton" mA) (node2 "upair" mA mB)))
+     (cons Decl (define "bit0" (names1 "A") termS (pair tag0 mA))
+     (cons Decl (define "bit1" (names1 "A") termS (pair tag1 mA))
+     (cons Decl (define "code_var" (names1 "A") termS (pair tag0 mA))
+     (cons Decl (define "code_const" (names1 "A") termS (pair tag1 mA))
+     (cons Decl (define "code_app" (names2 "A" "B") termS (pair tag2 (pair mA mB)))
+     (cons Decl (define "code_bind" (names2 "A" "B") termS (pair tag3 (pair mA mB)))
+     (cons Decl (define "NotFreeIn" (names2 "X" "C") formS (all r0 (imp
+    (conj (allSet y0 (imp (neg (equals mX vy)) (inR (node1 "code_var" vy))))
+    (conj (allSet y0 (inR (node1 "code_const" vy)))
+    (conj (all y0 (all z0 (imp (inR vy) (imp (inR vz) (inR (node2 "code_app" vy vz))))))
+    (conj (allSet y0 (inR (node2 "code_bind" mX vy)))
+          (allSet y0 (all z0 (imp (inR vz) (inR (node2 "code_bind" vy vz)))))))))
+    (inR mC))))
+     (cons Decl (define "FreeForIn" (cons String "T" (names2 "X" "C")) formS (all r0 (imp
+    (conj (allSet y0 (imp (node2 "NotFreeIn" mX vy) (inR vy)))
+    (conj (allSet y0 (inR (node1 "code_var" vy)))
+    (conj (all y0 (all z0 (imp (inR vy) (imp (inR vz) (inR (node2 "code_app" vy vz))))))
+          (allSet y0 (all z0 (imp (node2 "NotFreeIn" vy mT) (imp (inR vz) (inR (node2 "code_bind" vy vz)))))))))
+    (inR mC))))
+     (nil Decl))))))))))))))))))))))))))))))) ;
+
+# ==== the machine that reads a proof ====
+
+abbrevTerm number (l : String) : Nat := (numberOf 0 (codes l)) ;
+
+# a variable in the text: 'x is the variable x, '?x the metavariable x for a variable
+Const varOf (ks1 : (List Nat)) |- (varOf ks1) : Var ;
+  Computation
+    (varOf (nil Nat)) =COMP= (named "") : Var ;
+    (n : Nat) (ks1 : (List Nat))
+      |- (varOf (cons Nat n ks1)) =COMP= (ite Var (eqNat n 63) (variable (fromCodes ks1)) (named (fromCodes (cons Nat n ks1)))) : Var ;
+End ;
+abbrevTerm theVar (f : String) : Var := (varOf (codes f)) ;
+# from the arguments, the last one first
+Const varsOf (args : (List String)) (xs : (List Var)) |- (varsOf args xs) : (List Var) ;
+  Computation
+    (xs : (List Var)) |- (varsOf (nil String) xs) =COMP= xs : (List Var) ;
+    (f : String) (args : (List String)) (xs : (List Var))
+      |- (varsOf (cons String f args) xs) =COMP= (varsOf args (cons Var (theVar f) xs)) : (List Var) ;
+End ;
+
+Const doSub (x : Var) (st : (List Item)) |- (doSub x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (t : Tm) (e : Tm) (st : (List Item))
+      |- (doSub x (cons Item (aTerm t) (cons Item (aTerm e) st))) =COMP= (push (aTerm (sub e t x)) st) : (Answer (List Item)) ;
+    (x : Var) (t : Tm) (e : Tm) (st : (List Item))
+      |- (doSub x (cons Item (aTerm t) (cons Item (aForm e) st))) =COMP= (push (aForm (sub e t x)) st) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (doSub x st) =COMP= (fault "sub: a term or formula and a term are needed") : (Answer (List Item)) ;
+End ;
+Const doNotFree (x : Var) (st : (List Item)) |- (doNotFree x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (e : Tm) (st : (List Item)) |- (doNotFree x (cons Item (aTerm e) st)) =COMP= (push (aCond (notFree x e)) st) : (Answer (List Item)) ;
+    (x : Var) (e : Tm) (st : (List Item)) |- (doNotFree x (cons Item (aForm e) st)) =COMP= (push (aCond (notFree x e)) st) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (doNotFree x st) =COMP= (fault "notFree: a term or formula is needed") : (Answer (List Item)) ;
+End ;
+Const doFreeFor (x : Var) (st : (List Item)) |- (doFreeFor x st) : (Answer (List Item)) ;
+  Computation
+    (x : Var) (e : Tm) (t : Tm) (st : (List Item))
+      |- (doFreeFor x (cons Item (aTerm e) (cons Item (aTerm t) st))) =COMP= (push (aCond (freeFor t x e)) st) : (Answer (List Item)) ;
+    (x : Var) (e : Tm) (t : Tm) (st : (List Item))
+      |- (doFreeFor x (cons Item (aForm e) (cons Item (aTerm t) st))) =COMP= (push (aCond (freeFor t x e)) st) : (Answer (List Item)) ;
+    (x : Var) (st : (List Item)) |- (doFreeFor x st) =COMP= (fault "freeFor: a term, and a term or formula are needed") : (Answer (List Item)) ;
+End ;
+Const doPut (f : String) (st : (List Item)) |- (doPut f st) : (Answer (List Item)) ;
+  Computation
+    (f : String) (e : Tm) (st : (List Item)) |- (doPut f (cons Item (aTerm e) st)) =COMP= (push (aPut (putTm f termS e)) st) : (Answer (List Item)) ;
+    (f : String) (e : Tm) (st : (List Item)) |- (doPut f (cons Item (aForm e) st)) =COMP= (push (aPut (putTm f formS e)) st) : (Answer (List Item)) ;
+    (f : String) (st : (List Item)) |- (doPut f st) =COMP= (fault "put: a term or formula is needed") : (Answer (List Item)) ;
+End ;
+
+# What the instruction w makes of the stack: without arguments, with one, with two
+abbrevTerm withNone (w : String) (st : (List Item)) : (Answer (List Item))
+  := (ite (Answer (List Item)) (eqString w "impE") (impE st)
+     (ite (Answer (List Item)) (eqString w "impI") (impI st)
+     (ite (Answer (List Item)) (eqString w "allE") (allE st)
+     (ite (Answer (List Item)) (eqString w "assume") (assume st)
+     (ite (Answer (List Item)) (eqString w "allSetE") (allSetE st)
+     (ite (Answer (List Item)) (eqString w "allInE") (allInE st)
+     (ite (Answer (List Item)) (eqString w "iffE1") (iffE1 st)
+     (ite (Answer (List Item)) (eqString w "iffE2") (iffE2 st)
+     (ite (Answer (List Item)) (eqString w "iffI") (iffI st)
+     (ite (Answer (List Item)) (eqString w "exE") (exE st)
+     (ite (Answer (List Item)) (eqString w "exInE") (exInE st)
+     (ite (Answer (List Item)) (eqString w "notI") (notI st)
+     (ite (Answer (List Item)) (eqString w "notE") (notE st)
+     (ite (Answer (List Item)) (eqString w "exUniqueE1") (exUniqueE1 st)
+     (ite (Answer (List Item)) (eqString w "exUniqueE2") (exUniqueE2 st)
+     (ite (Answer (List Item)) (eqString w "discharge") (discharge st)
+     (fault (cat "an unknown instruction, or a wrong number of arguments: " w)))))))))))))))))) ;
+abbrevTerm withOne (w : String) (f : String) (st : (List Item)) : (Answer (List Item))
+  := (ite (Answer (List Item)) (eqString w "var") (push (aTerm (var (theVar f))) st)
+     (ite (Answer (List Item)) (eqString w "allI") (allI (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "andE") (andE (number f) st)
+     (ite (Answer (List Item)) (eqString w "andI") (andI (number f) st)
+     (ite (Answer (List Item)) (eqString w "orE") (orE (number f) st)
+     (ite (Answer (List Item)) (eqString w "exI") (exI (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "allSetI") (allSetI (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "allInI") (allInI (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "exInI") (exInI (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "exUniqueI") (exUniqueI (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "instantiate") (instantiate (number f) st)
+     (ite (Answer (List Item)) (eqString w "with_conditions") (withConditions (number f) st)
+     (ite (Answer (List Item)) (eqString w "sub") (doSub (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "notFree") (doNotFree (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "freeFor") (doFreeFor (theVar f) st)
+     (ite (Answer (List Item)) (eqString w "metaTerm") (push (aTerm (meta f termS)) st)
+     (ite (Answer (List Item)) (eqString w "metaForm") (push (aForm (meta f formS)) st)
+     (ite (Answer (List Item)) (eqString w "put") (doPut f st)
+     (fault (cat "an unknown instruction, or a wrong number of arguments: " w)))))))))))))))))))) ;
+abbrevTerm withTwo (w : String) (f : String) (l : String) (st : (List Item)) : (Answer (List Item))
+  := (ite (Answer (List Item)) (eqString w "orI") (orI (number f) (number l) st)
+     (ite (Answer (List Item)) (eqString w "distinct") (push (aCond (distinct (theVar f) (theVar l))) st)
+     (ite (Answer (List Item)) (eqString w "putVar") (push (aPut (putVar f (theVar l))) st)
+     (fault (cat "an unknown instruction, or a wrong number of arguments: " w))))) ;
+
+Const oneTheorem (st : (List Item)) (k (cs : (List Cond)) (p : Tm) : String) |- (oneTheorem st (cs. p. (k cs p))) : String ;
+  Computation
+    (ds : (List Cond)) (q : Tm) (k (cs : (List Cond)) (p : Tm) : String)
+      |- (oneTheorem (cons Item (aProof (thm ds (nil Tm) q)) (nil Item)) (cs. p. (k cs p))) =COMP= (k ds q) : String ;
+    (st : (List Item)) (k (cs : (List Cond)) (p : Tm) : String)
+      |- (oneTheorem st (cs. p. (k cs p))) =COMP= "error: theorem: one proof without hypotheses is needed\n" : String ;
+End ;
+Const oneBody (st : (List Item)) (k (so : Sort) (b : Tm) : String) |- (oneBody st (so. b. (k so b))) : String ;
+  Computation
+    (p : Tm) (k (so : Sort) (b : Tm) : String) |- (oneBody (cons Item (aForm p) (nil Item)) (so. b. (k so b))) =COMP= (k formS p) : String ;
+    (p : Tm) (k (so : Sort) (b : Tm) : String) |- (oneBody (cons Item (aTerm p) (nil Item)) (so. b. (k so b))) =COMP= (k termS p) : String ;
+    (st : (List Item)) (k (so : Sort) (b : Tm) : String) |- (oneBody st (so. b. (k so b))) =COMP= "error: one term or formula is needed\n" : String ;
+End ;
+# the formula of an axiom, then its conditions
+Const oneAxiom (ds : (List Cond)) (st : (List Item)) (k (cs : (List Cond)) (p : Tm) : String) |- (oneAxiom ds st (cs. p. (k cs p))) : String ;
+  Computation
+    (ds : (List Cond)) (p1 : Tm) (k (cs : (List Cond)) (p : Tm) : String)
+      |- (oneAxiom ds (cons Item (aForm p1) (nil Item)) (cs. p. (k cs p))) =COMP= (k ds p1) : String ;
+    (ds : (List Cond)) (c : Cond) (st : (List Item)) (k (cs : (List Cond)) (p : Tm) : String)
+      |- (oneAxiom ds (cons Item (aCond c) st) (cs. p. (k cs p))) =COMP= (oneAxiom (cons Cond c ds) st (cs. p. (k cs p))) : String ;
+    (ds : (List Cond)) (st : (List Item)) (k (cs : (List Cond)) (p : Tm) : String)
+      |- (oneAxiom ds st (cs. p. (k cs p))) =COMP= "error: axiom: a formula and its conditions are needed\n" : String ;
+End ;
+Const isNil (cs : (List Cond)) |- (isNil cs) : Bool ;
+  Computation
+    (isNil (nil Cond)) =COMP= true : Bool ;
+    (c : Cond) (cs : (List Cond)) |- (isNil (cons Cond c cs)) =COMP= false : Bool ;
+End ;
+
+# ws: the words to come; args: the arguments read since the last instruction, the last one first; st: the stack, the last one first; kept: what is
+# kept under a number; g: the signature
+Const run (ws : (List Word)) (args : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (run ws args st kept g) : String ;
+  and obey (w : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (obey w args ws st kept g) : String ;
+  and went (o : (Answer (List Item))) (ws : (List Word)) (kept : (Store Item)) (g : (Store Entry)) |- (went o ws kept g) : String ;
+  and doKeep (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doKeep f ws st kept g) : String ;
+  and doNode (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doNode args ws st kept g) : String ;
+  and doTheorem (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doTheorem f ws st kept g) : String ;
+  and doAxiom (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doAxiom f ws st kept g) : String ;
+  and doInstance (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doInstance args ws st kept g) : String ;
+  and doDefine (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doDefine args ws st kept g) : String ;
+  and doDefinition (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (doDefinition args ws st kept g) : String ;
+  and defined (f : String) (ns : (List String)) (so : Sort) (b : Tm) (l : String) |- (defined f ns so b l) : String ;
+  Computation
+    (args : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry)) |- (run (nil Word) args st kept g) =COMP= "end\n" : String ;
+    (f : String) (ws : (List Word)) (args : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (run (cons Word (argument f) ws) args st kept g) =COMP= (run ws (cons String f args) st kept g) : String ;
+    (w : String) (ws : (List Word)) (args : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (run (cons Word (instruction w) ws) args st kept g) =COMP= (ite String (eqString w "node") (doNode args ws st kept g)
+           (ite String (eqString w "definition") (doDefinition args ws st kept g)
+           (ite String (eqString w "define") (doDefine args ws st kept g)
+           (obey w args ws st kept g)))) : String ;
+    (w : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (obey w (nil String) ws st kept g) =COMP= (went (withNone w st) ws kept g) : String ;
+    (w : String) (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (obey w (cons String f (nil String)) ws st kept g)
+         =COMP= (ite String (eqString w "ref") (recalled Item (recallFrom Item (codes f) kept) (i. (run ws (nil String) (cons Item i st) kept g)))
+           (ite String (eqString w "keep") (doKeep f ws st kept g)
+           (ite String (eqString w "theorem") (doTheorem f ws st kept g)
+           (ite String (eqString w "axiom") (doAxiom f ws st kept g)
+           (went (withOne w f st) ws kept g))))) : String ;
+    (w : String) (l : String) (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (obey w (cons String l (cons String f (nil String))) ws st kept g)
+         =COMP= (ite String (eqString w "instance") (doInstance (cons String l (cons String f (nil String))) ws st kept g) (went (withTwo w f l st) ws kept g)) : String ;
+    (w : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (obey w args ws st kept g) =COMP= "error: an instruction has too many arguments\n" : String ;
+    (st : (List Item)) (ws : (List Word)) (kept : (Store Item)) (g : (Store Entry))
+      |- (went (done (List Item) st) ws kept g) =COMP= (run ws (nil String) st kept g) : String ;
+    (f : String) (ws : (List Word)) (kept : (Store Item)) (g : (Store Entry))
+      |- (went (wrong (List Item) f) ws kept g) =COMP= (cat "error: " (cat f "\n")) : String ;
+    (f : String) (ws : (List Word)) (it : Item) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doKeep f ws (cons Item it st) kept g) =COMP= (run ws (nil String) (cons Item it st) (keepIn Item (codes f) it kept) g) : String ;
+    (f : String) (ws : (List Word)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doKeep f ws (nil Item) kept g) =COMP= "error: keep: the stack is empty\n" : String ;
+    (f : String) (l : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doNode (cons String f (cons String l args)) ws st kept g)
+         =COMP= (recalled Entry (recallFrom Entry (symbolKey f) g) (en. (went (applySymbol f (varsOf args (nil Var)) (number l) en st) ws kept g))) : String ;
+    (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doNode args ws st kept g) =COMP= "error: node: a number and a symbol are needed\n" : String ;
+    (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doTheorem f ws st kept g)
+         =COMP= (oneTheorem st (cs. p. (ite String (isNew g (statementKey f))
+           (line (ite String (andb (isNil cs) (ground p)) "theorem" "scheme") f cs p (run ws (nil String) (nil Item) kept (keepIn Entry (statementKey f) used g)))
+           "error: theorem: the name is used already\n"))) : String ;
+    (f : String) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doAxiom f ws st kept g) =COMP= (oneAxiom (nil Cond) st (cs. p. (ite String (isNew g (statementKey f))
+           (line "axiom" f cs p (run ws (nil String) (nil Item) kept (keepIn Entry (statementKey f) (axiomOf cs p) g)))
+           "error: axiom: the name is used already\n"))) : String ;
+    (f : String) (l : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doInstance (cons String f (cons String l args)) ws st kept g)
+         =COMP= (recalled Entry (recallFrom Entry (statementKey f) g) (en. (went (axiomInstance (number l) en st) ws kept g))) : String ;
+    (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doInstance args ws st kept g) =COMP= "error: instance: a number and an axiom are needed\n" : String ;
+    (f : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doDefinition (cons String f args) ws st kept g)
+         =COMP= (recalled Entry (recallFrom Entry (symbolKey f) g) (en. (went (definition f (varsOf args (nil Var)) en st) ws kept g))) : String ;
+    (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doDefinition (nil String) ws st kept g) =COMP= "error: definition: a symbol is needed\n" : String ;
+    (f : String) (args : (List String)) (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doDefine (cons String f args) ws st kept g)
+         =COMP= (oneBody st (so. b. (ite String (isNew g (symbolKey f))
+           (defined f (reversedNames (nil String) args) so b (run ws (nil String) (nil Item) kept (keepIn Entry (symbolKey f) (definedAs (reversedNames (nil String) args) so b) g)))
+           "error: define: the name is used already\n"))) : String ;
+    (ws : (List Word)) (st : (List Item)) (kept : (Store Item)) (g : (Store Entry))
+      |- (doDefine (nil String) ws st kept g) =COMP= "error: define: a symbol is needed\n" : String ;
+    (f : String) (ns : (List String)) (so : Sort) (b : Tm) (l : String)
+      |- (defined f ns so b l)
+         =COMP= (ite String (andb (distinctNames ns) (isBody ns (nil Var) b)) (cat "define " (cat f (showNames ns (cat " :" (show b (cat "\n" l)))))) "error: define: not a definition\n") : String ;
+End ;
+
+# The declarations, then the text with the codes ks1. [WHY] By the form of ks1, as before in mktd3_proofs.obt: else the type checker would compute
+# all this in the rule of main.
+Const begin (ks1 : (List Nat)) (des : (List Decl)) (g : (Store Entry)) |- (begin ks1 des g) : String ;
+  Computation
+    (ks1 : (List Nat)) (g : (Store Entry))
+      |- (begin ks1 (nil Decl) g) =COMP= (run (wordsOf false false (nil Nat) ks1) (nil String) (nil Item) (emptyStore Item) g) : String ;
+    (de : Decl) (des : (List Decl)) (g : (Store Entry)) |- (begin (nil Nat) (cons Decl de des) g) =COMP= "error: no proof\n" : String ;
+    (n : Nat) (ks1 : (List Nat)) (f : String) (m : Nat) (ar : Arity) (so : Sort) (des : (List Decl)) (g : (Store Entry))
+      |- (begin (cons Nat n ks1) (cons Decl (symbolDecl f m ar so) des) g)
+         =COMP= (begin (cons Nat n ks1) des (keepIn Entry (symbolKey f) (symbolOf m ar so) g)) : String ;
+    (n : Nat) (ks1 : (List Nat)) (f : String) (ns : (List String)) (so : Sort) (b : Tm) (des : (List Decl)) (g : (Store Entry))
+      |- (begin (cons Nat n ks1) (cons Decl (define f ns so b) des) g)
+         =COMP= (defined f ns so b (begin (cons Nat n ks1) des (keepIn Entry (symbolKey f) (definedAs ns so b) g))) : String ;
+End ;
+
+# the text that is typed and the text that is printed (program/obt/obt_console.ML)
+Const main (input : String) |- (main input) : String ;
+  Computation
+    (input : String) |- (main input) =COMP= (begin (codes input) firstDeclarations (emptyStore Entry)) : String ;
+End ;

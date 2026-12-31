@@ -1,8 +1,8 @@
 \begin{lstlisting}[style=output]
-[COMPILE ERROR] Failed to compile 'examples/tutorial/mktd3_wrong_proof.mktd3':
-Exception-
-   TypeError
-     "TypeError: Theorem 't_wrong' proof type mismatch:\n  Claimed: (forall z:Class. (forall A:C
-   raised
+[FAIL] 'examples/tutorial/mktd3_wrong_proof.mktd3', line 7, in the theorem t_wrong:
+  The proof is correct, but it proves another formula than the theorem states.
+    expected  (forall z:Class. (forall A:Class. (forall B:Class. ((z in A) -> (z in B)))))
+    found     (forall z:Class. (forall A:Class. (forall B:Class. ((z in A) -> (z in A)))))
+  Try: compare the two formulas from left to right; the first difference shows the part of the p
 (exit code 1)
 \end{lstlisting}
