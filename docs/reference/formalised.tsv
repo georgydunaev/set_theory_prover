@@ -344,6 +344,18 @@ textbooks/functional_analysis_2	mktd3	texts/functional_analysis/reflected_group.
 textbooks/functional_analysis_2	mktd3	texts/functional_analysis/self_similar_bump.html	The averaging that has a smooth function as its fixed point; Example 2.93
 textbooks/functional_analysis_2	mktd3	texts/functional_analysis/self_similar_exists.html	A smooth function that is 0 outside of [-1, 1], with F'(x) = 2 (F(2x + 1) - F(2x - 1)); Example 2.93
 textbooks/functional_analysis_2	mktd3	texts/functional_analysis/bump_copies.html	The derivative of F(s x - b) is made of two copies of F; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/hump_sums.html	A Lipschitz function is near a sum of narrow copies of F; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_sums.html	The same for functions of two variables; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/tame_functions.html	Lipschitz functions with bounded support; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_space.html	A map from functions on the plane to vectors, given by laws; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/axis_cut.html	A Lipschitz factor that is 0 near an axis and 1 far from it; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_density.html	Products of copies of F that are 0 near an axis have a dense span; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_slopes.html	The derivatives of the translations at time 0; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/product_slopes.html	The slope of the first factor of a(x) w(y); Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_domains.html	The two translations have commuting derivatives on products; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_span.html	The derivatives in x and in y keep the span of the products; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/quadrant_sign.html	A sign on a quadrant can be exchanged with small translations on a dense span; Example 2.93
+textbooks/functional_analysis_2	mktd3	texts/functional_analysis/plane_example.html	Essentially self-adjoint operators that commute on a common domain, and whose groups do not commute, if a space of functions on the plane is given; Example 2.93
 textbooks/functional_analysis_2	mktd3	texts/functional_analysis/normal_multiplication.html	Proposition 2.42, in part: each bounded normal operator, on a Hilbert space with a dense sequence, is unitarily equivalent to the multiplication by the bounded continuous function f0(r) + i g0(r) on L^2 of the pairs (n, r) with a finite measure; choice principles and the complex numbers as scalars are premises
 textbooks/functional_analysis_2	mktd3	texts/functional_analysis/normal_projections.html	Proposition 2.42, in part: a bounded normal operator T = A + i B on a Hilbert space has exactly one projection valued measure on the Borel sets of the plane whose strips have the spectral projections of A and B; choice principles are premises
 textbooks/functional_analysis_2	mktd3	texts/functional_analysis/normal_calculus.html	Proposition 2.42, second statement: a bounded normal operator T = A + i B on a Hilbert space has exactly one functional calculus for the bounded Borel functions of the plane whose coordinates are the calculi of A and B; it respects sums, products, conjugates, bounds and limits, and gives T as a limit; choice principles are premises

@@ -403,6 +403,18 @@ functional_analysis/reflected_group | A reflected unitary group
 functional_analysis/self_similar_bump | Averages of functions that vanish outside of an interval
 functional_analysis/self_similar_exists | A self-similar smooth function
 functional_analysis/bump_copies | Slopes of the copies of the self-similar function
+functional_analysis/hump_sums | Sums of narrow copies of a function
+functional_analysis/plane_sums | Sums of products of narrow copies
+functional_analysis/tame_functions | Lipschitz functions of two variables with bounded support
+functional_analysis/plane_space | A space of functions on the plane, given by laws
+functional_analysis/axis_cut | A cut that removes the values near an axis
+functional_analysis/plane_density | Density of the products that are 0 near an axis
+functional_analysis/plane_slopes | Translations of functions on the plane
+functional_analysis/product_slopes | Slopes of products of functions on the line
+functional_analysis/plane_domains | Slopes of the two translations on products
+functional_analysis/plane_span | The span of the products as a common domain
+functional_analysis/quadrant_sign | The sign on a quadrant of the plane
+functional_analysis/plane_example | The example of Nelson in a space of functions on the plane
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
