@@ -3,7 +3,7 @@
 and the size of the SML library file it translates (program/mktd1/library/<same stem>.ML), PLAN 12.
 
 [WHY] The budget of PLAN 12: a .mktd1 text is not longer than the SML file it replaces; a file over it is a
-sign of unfolding (docs/want/plans/PLAN_12_MKTD1A_SOURCE.md). Sizes come only from this generator.
+sign of unfolding (docs/want/plans/archive/PLAN_12_MKTD1A_SOURCE.md). Sizes come only from this generator.
 [WHY] A translated SML file is deleted once its .mktd1 file is loaded in its place; its size at the
 deletion, in DELETED_SML, stays the budget of the .mktd1 file. A shared file of general lemmas has no SML
 file and no budget of its own (decision mktd1/shared-lemmas): it is counted in the total, with the files

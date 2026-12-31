@@ -1,9 +1,9 @@
 # PLAN 12: the MKTD1A library as source text (.mktd1)
 
-Design note; GitLab #8480 tracks it. The operator chose a source-level format (2026-12-20): the
+Finished on 2026-12-30 (GitHub #21); what stays in Standard ML, and why, is in the last section. Design note, GitLab #8480. The operator chose a source-level format (2026-12-20): the
 outline of MKTD1A links `MKTD1A.mktd1` as MKTD3's links `MKTD3.mktd3`, and that file is the source
 of the library, written as proofs are written, not printed from the pedestal's proof objects.
-Builds on `PLAN_8_LEMMA_INPUT.md` (notation and proof steps) and `PLAN_11_THEORY_FILES.md`
+Builds on `../PLAN_8_LEMMA_INPUT.md` (notation and proof steps) and `../PLAN_11_THEORY_FILES.md`
 (a text file is the source of a theory; SML is the prover).
 
 ## Why not a printer
