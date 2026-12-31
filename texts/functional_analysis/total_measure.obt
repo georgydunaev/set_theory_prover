@@ -28,6 +28,7 @@ Schema half_power_rest (N : Nat) : psum K later N + halfPower K N = 1 :=
   (nat_rec (N. psum K later N + halfPower K N = 1) (gzero_left (additive Ring) 1) (N. h. eq_trans Scalar (psum K later N + half * halfPower K N + half * halfPower K N) (psum K later N + halfPower K N) 1 (two_halves_added K (psum K later N) (halfPower K N)) h) N) ;
 Schema half_power_sums (N : Nat) : psum K later N <= 1 :=
   (fle_eq K (psum K later N) (psum K later N) (psum K later N + halfPower K N) 1 (refl (psum K later N)) (half_power_rest K N) (fle_add_nonneg K (psum K later N) (halfPower K N) (fst (half_power_positive K N)))) ;
+Schema below_half_powers (u : (Pi (n : Nat) -> Scalar)) (h : (Forall (n : Nat) -> u n <= halfPower K (succ n))) (N : Nat) : psum K u N <= 1 := (fle_trans K (psum K u N) (psum K later N) 1 (psum_below K u later h N) (half_power_sums K N)) ;
 Schema times_below_one (a x : Scalar) (a0 : 0 <= a) (h : x <= 1) : a * x <= a := (fle_eq K (a * x) (a * x) (a * 1) a (refl (a * x)) (calc a * 1 = a by algebra) (fmul_le K x 1 a a0 h)) ;
 Section (q : Scalar) (q0 : 0 <= q) ;
 let r := (inv (q + 1)) ;

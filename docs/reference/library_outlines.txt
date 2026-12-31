@@ -385,6 +385,7 @@ functional_analysis/line_space | The unitary operator to the space L^2 of the fu
 functional_analysis/generating_sequence | Countably many generating vectors with orthogonal parts
 functional_analysis/level_measurable | A function of r is measurable on the pairs (n, r)
 functional_analysis/multiplication_model | A self-adjoint operator becomes the multiplication by r
+functional_analysis/total_measure | When the measure of all pairs (n, r) is finite
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
