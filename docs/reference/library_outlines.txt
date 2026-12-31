@@ -207,6 +207,8 @@ integration/integrable_growth | Integrability from cut-offs with bounded integra
 integration/tested_by_bumps | Functions that are 0 when tested with bumps
 integration/continuous_measurable | Bounded continuous functions are measurable
 integration/test_sequences | Bounded continuous functions as limits of bumps
+integration/point_sums | A finite measure is a limit of finite sums of point measures
+integration/separate_orders | The order of integration for a kernel that is continuous in each variable
 integration/dense_sequences | Vectors as limits of sequences from a dense set
 integration/pulled_functions | Square-integrable functions after translations and reflections
 integration/complex_integral | The integral of complex functions
@@ -583,6 +585,11 @@ functional_analysis/schwartz_embedding | Schwartz functions as tempered distribu
 functional_analysis/smooth_test_functions | Test functions near each bump
 functional_analysis/distribution_determines | A function or a measure is determined by its distribution
 functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
+functional_analysis/separate_kernel | Two signed measures and a kernel that is continuous in each variable
+functional_analysis/kernel_criterion | Weakly continuous maps from measures to functions are given by kernels
+functional_analysis/density_measures | The signed measure with an integrable density
+functional_analysis/full_support | Kernels and measures with full support
+functional_analysis/simon_criterion | Simon's criterion for kernels
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane

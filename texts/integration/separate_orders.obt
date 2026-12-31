@@ -19,13 +19,13 @@ open normed_signs K ;
 # ---- continuity by sequences ----
 Schema stubborn_point (f : NumFun K (Vec E)) (a : Vec E) (e d : Scalar) (d0 : 0 < d) (n : Not (Exists (d : Scalar) * Both (0 < d) (NormWithin K E (fieldNormed K) f a e d)))
   : (Exists (y : Vec E) * Both (|y -_E a|_E <= d) (e <= |f y - f a|)) :=
-  (by_contradiction em (Exists (y : Vec E) * Both (|y -_E a|_E <= d) (e <= |f y - f a|)) (m. n (exists_intro d (both d0 (fn (y : Vec E) (l : |y -_E a|_E < d) =>
-    or_elim (e <= |f y - f a|) (|f y - f a| < e) (|f y - f a| < e) (h. false_elim (m (exists_intro y (both (fst l) h)))) (h. h) (fle_or_lt K e (|f y - f a|))))))) ;
+  (by_contradiction em (m. n (exists_intro d (both d0 (fn (y : Vec E) (l : |y -_E a|_E < d) =>
+    or_elim (h. false_elim (m (exists_intro y (both (fst l) h)))) (h. h) (fle_or_lt e (|f y - f a|))))))) ;
 Schema continuous_from_sequences (f : NumFun K (Vec E))
   (h : (Forall (u : (Pi (n : Nat) -> Vec E)) (a : Vec E) (l : HasLimit K E u a) -> TendsTo K (fn (n : Nat) => f (u n)) (f a))) : IsContinuousMap K E (fieldNormed K) f :=
-  (fn (a : Vec E) (e : Scalar) (e0 : 0 < e) => by_contradiction em (Exists (d : Scalar) * Both (0 < d) (NormWithin K E (fieldNormed K) f a e d))
-    (n. exists_elim (u. q. exists_elim (N. s. flt_not_le K (half * e) e (fhalf_less K e e0) (fle_trans (snd (q (nadd N zero))) (s zero)))
-        (h u a (fn (r : Scalar) (r0 : 0 < r) => eventually_map (n. freciprocal K n <= r) (n. |u n -_E a|_E <= r) (n. l. fle_trans (fst (q n)) l) (freciprocals_vanish em K complete r r0))
+  (fn (a : Vec E) (e : Scalar) (e0 : 0 < e) => by_contradiction em
+    (n. exists_elim (u. q. exists_elim (N. s. flt_not_le (fhalf_less e0) (fle_trans (snd (q (nadd N zero))) (s zero)))
+        (h u a (fn (r : Scalar) (r0 : 0 < r) => eventually_map (n. freciprocal K n <= r) (n. |u n -_E a|_E <= r) (n. l. fle_trans (fst (q n)) l) (freciprocals_vanish em complete r0))
           (half * e) (fhalf_of_pos e0)))
       (cv (fn (n : Nat) (y : Vec E) => Both (|y -_E a|_E <= freciprocal K n) (e <= |f y - f a|)) (fn (m : Nat) => stubborn_point em complete cv (freciprocal_pos K m) n)))) ;
 End ;
@@ -33,8 +33,8 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema values_along_sequence (f : NumFun K (Vec E)) (c : IsContinuousMap K E (fieldNormed K) f) (u : (Pi (n : Nat) -> Vec E)) (a : Vec E) (l : HasLimit K E u a) : TendsTo K (fn (n : Nat) => f (u n)) (f a) :=
-  (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. h. eventually_map (n. |u n -_E a|_E <= half * d) (n. |f (u n) - f a| <= e)
-    (n. r. fst ((snd h) (u n) (fle_lt_trans r (fhalf_less K d (fst h))))) (l (half * d) (fhalf_of_pos (fst h)))) (c a e e0)) ;
+  (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. h. eventually_map
+    (n. r. fst ((snd h) (u n) (fle_lt_trans r (fhalf_less (fst h))))) (l (half * d) (fhalf_of_pos (fst h)))) (c a e e0)) ;
 End ;
 
 Section (K : OrderedField) (E F : NormedSpace K) (k : (Pi (x : el (vecs E)) (y : el (vecs F)) -> rel (ring K))) (B : (rel (ring K))) ;
@@ -54,7 +54,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F
 open normed_signs K ;
 let Bump := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
 Schema column_averages_continuous (cv : CountableChoice (el (vecs F))) : IsContinuousMap K F (fieldNormed K) g :=
-  (continuous_from_sequences em K complete F cv g (fn (u : (Pi (n : Nat) -> Vec F)) (a : Vec F) (l : HasLimit K F u a) =>
+  (continuous_from_sequences em complete cv (fn (u : (Pi (n : Nat) -> Vec F)) (a : Vec F) (l : HasLimit K F u a) =>
     exists_elim (T. t. exists_elim (G. h. transport (z. TendsTo K (fn (n : Nat) => g (u n)) z) (integral_determined em complete (fst w) (fst h) (i a)) (snd h))
       (dominated_convergence em K complete (Vec E) Bump M (fst w) cc un uc (fn (n : Nat) (x : Vec E) => (k x) (u n)) (fn (n : Nat) => g (u n)) (fn (n : Nat) => i (u n))
         (fn (x : Vec E) => False) (null_empty (fst w)) (fn (x : Vec E) => B * 1) (B * T) (integral_is_multiple em complete (fst w) B t)
@@ -84,13 +84,13 @@ Schema weighted_columns (v : (Pi (j : Nat) -> Scalar)) (b : (Pi (j : Nat) -> Vec
     (n. a. integral_is_sum em complete (fst w') a (integral_is_same em K complete (Vec F) BumpF N (fst w') (fn (y : Vec F) => v n * (k (b n)) y) (h (b n) * v n) (transport (z. IntegralIs K (Vec F) BumpF N (fn (y : Vec F) => v n * (k (b n)) y) z) (calc v n * h (b n) = h (b n) * v n by algebra) (integral_is_multiple em complete (fst w') (v n) (i' (b n)))) (fn (y : Vec F) => (k (b n)) y * v n)
       (fn (y : Vec F) => (calc v n * (k (b n)) y = (k (b n)) y * v n by algebra)))) n) ;
 Schema weighted_columns_bound (v : (Pi (j : Nat) -> Scalar)) (v0 : (Forall (j : Nat) -> 0 <= v j)) (b : (Pi (j : Nat) -> Vec E)) (n : Nat) (y : Vec F) : |psum K (fn (j : Nat) => (k (b j)) y * v j) n| <= B * psum K v n :=
-  (nat_rec (n. |psum K (fn (j : Nat) => (k (b j)) y * v j) n| <= B * psum K v n) (fle_of_eq (calc |0| = 0 by fabs_zero K = B * 0 by algebra))
+  (nat_rec (n. |psum K (fn (j : Nat) => (k (b j)) y * v j) n| <= B * psum K v n) (fle_of_eq (calc |0| = 0 by fabs_zero = B * 0 by algebra))
     (n. a. (calc |psum K (fn (j : Nat) => (k (b j)) y * v j) n + (k (b n)) y * v n| <= |psum K (fn (j : Nat) => (k (b j)) y * v j) n| + |(k (b n)) y * v n| by fabs_triangle
       <= B * psum K v n + v n * B by fle_add_both a (calc |(k (b n)) y * v n| = |v n * (k (b n)) y| by algebra = |v n| * |(k (b n)) y| by fabs_mul = v n * |(k (b n)) y| by fabs_of_nonneg (v0 n) <= v n * B by fmul_le (v0 n) ((snd q) (b n) y))
       = B * (psum K v n + v n) by algebra)) n) ;
 Schema row_averages_test : IsBoundedContinuousMap K E h :=
-  (both (column_averages_continuous em K complete F E cc' un uc' (fn (y : Vec F) (x : Vec E) => (k x) y) B (turned_kernel em complete cc un uc cn cv cc' uc' q w i w' i') N w' h i' cv)
-    (exists_elim (T. t. exists_intro (B * T) (fn (x : Vec E) => column_averages_bounded em K complete F E cc' un uc' (fn (y : Vec F) (x : Vec E) => (k x) y) B (turned_kernel em complete cc un uc cn cv cc' uc' q w i w' i') N w' h i' T t x)) (snd w'))) ;
+  (both (column_averages_continuous em complete cc' un uc' (turned_kernel em complete cc un uc cn cv cc' uc' q w i w' i') w' i' cv)
+    (exists_elim (T. t. exists_intro (B * T) (fn (x : Vec E) => column_averages_bounded em complete cc' un uc' (turned_kernel em complete cc un uc cn cv cc' uc' q w i w' i') w' i' t)) (snd w'))) ;
 Schema column_test (y : Vec F) : IsBoundedContinuousMap K E (fn (x : Vec E) => (k x) y) := (both ((snd (fst q)) y) (exists_intro B (fn (x : Vec E) => (snd q) x y))) ;
 Schema sums_under_integral (G : (Pi (n : Nat) -> NumFun K (Vec F))) (J : (Pi (n : Nat) -> Scalar)) (j : (Forall (n : Nat) -> IntegralIs K (Vec F) BumpF N (G n) (J n))) (D : Scalar)
   (l : (Forall (n : Nat) (y : Vec F) -> |(G n) y| <= D)) (c : (Forall (y : Vec F) -> TendsTo K (fn (n : Nat) => (G n) y) (g y))) (P : Scalar) (p : IntegralIs K (Vec F) BumpF N g P) : TendsTo K J P :=
@@ -109,5 +109,5 @@ Schema orders_with_limit (p : IntegralIs K (Vec F) BumpF N g P) (r : IntegralIs 
   (exists_elim (C. c. tends_unique (sums_tend_first em complete cc un uc cn cv cc' uc' q w i w' i' l Q c p) (sums_tend_last em complete cc un uc cn cv cc' uc' q w i w' i' l P r)) (snd (fst l))) ;
 End ;
 Schema orders_for_measures (b : (Pi (j : Nat) -> Vec E)) (d : IsDenseSequence K E b) (P Q : Scalar) (p : IntegralIs K (Vec F) BumpF N g P) (r : IntegralIs K (Vec E) BumpE M h Q) : P = Q :=
-  (exists_elim (v. a. exists_elim (m. l. orders_with_limit em complete cc un uc cn cv cc' uc' q w i w' i' l p r) a) (point_sums_exist em K complete E cc un uc cn M w b d)) ;
+  (exists_elim (v. a. exists_elim (m. l. orders_with_limit em complete cc un uc cn cv cc' uc' q w i w' i' l p r) a) (point_sums_exist em complete cc un uc cn w d)) ;
 End ;
