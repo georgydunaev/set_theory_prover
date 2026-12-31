@@ -17,6 +17,7 @@ use "line_primitive.obt" ;
 use "wave_transform.obt" ;
 use "../integration/line_integral.obt" ;
 use "../integration/series.obt" ;
+use "../integration/measurable_products.obt" ;
 
 Section (K : OrderedField) (O : (Pi (a : (rel (ring K))) -> prop)) ;
 open normed_signs K ;
@@ -193,6 +194,57 @@ Schema curve_near_everywhere (f : RealMap) (c : (Forall (a b : Scalar) -> CurveC
         (calc s = r + (s - r) by algebra <= r + 1 by fle_add_both K r r (s - r) 1 fle_refl (high_of_abs K (s - r) 1 (fle_trans (fst l) (snd (snd i)))))
         (flt_le_trans l (fst (snd i)))))
   qed ;
+# ---- a sequence of such functions that falls to 0 ----
+Section (g : (Pi (n : Nat) -> (Pi (t : (rel (ring K))) -> (rel (ring K))))) (c : (Forall (n : Nat) -> IsCompactCurve K O (g n))) (z : FallsToZero K (rel (ring K)) g) ;
+Schema zero_after_falling (u : Scalar) (e : g zero u = 0) (n : Nat) : g n u = 0 :=
+  (fle_antisym (fle_eq K (g (nadd zero n) u) (g n u) (g zero u) 0 (eq_map (m. g m u) (nadd_zero_left n)) e (falls_later K g z zero n u)) (fst ((fst z) n u))) ;
+Schema falling_low_near (e : Scalar) (e0 : 0 < e) (r : Scalar) : LocallyRelated K (s. t. LowOn K g e s t) r :=
+  proof
+    obtain (n : Nat) where l by (snd z) r (half * e) (fhalf_of_pos K e e0)
+    obtain (d : Scalar) where k by curve_near_everywhere em K complete O cc us I j (g n) (fst (c n)) r (half * e) (fhalf_of_pos K e e0)
+    have low : (Forall (u : Scalar) (m : |u - r| < d) -> g n u <= e) by (fn (u : Scalar) (m : |u - r| < d) =>
+      (calc g n u = g n r + (g n u - g n r) by algebra <= half * e + half * e by fle_add_both K (g n r) (half * e) (g n u - g n r) (half * e) l
+        (fle_trans (fle_abs K (g n u - g n r)) ((snd k) u m)) = e by fhalf_sum K e))
+    show LocallyRelated K (s. t. LowOn K g e s t) r by exists_intro d (both (fst k) (fn (t : Scalar) (m : |t - r| < d) => both
+      (fn (o : r <= t) => exists_intro n (fn (u : Scalar) (i : r <= u) (i' : u <= t) => low u (fle_lt_trans (between_near_up K r u t i i') m)))
+      (fn (o : t <= r) => exists_intro n (fn (u : Scalar) (i : t <= u) (i' : u <= r) => low u (fle_lt_trans (between_near_down K r u t i i') m)))))
+  qed ;
+Schema falling_low_on (e : Scalar) (e0 : 0 < e) (a b : Scalar) (ab : a <= b) : LowOn K g e a b :=
+  (interval_chain em K complete (s. t. LowOn K g e s t) a b ab (low_transitive K g z e) (fn (r : Scalar) (i : a <= r) (k : r <= b) => falling_low_near em K complete O cc us I j g c z e e0 r)) ;
+Schema totals_fall (e : Scalar) (e0 : 0 < e) : (Exists (n : Nat) * I (g n) <= e) :=
+  proof
+    obtain (a : Scalar) where q by snd (c zero)
+    obtain (b : Scalar) where r by q
+    let ab := (fst (snd r))
+    let C := (b - a)
+    have C0 : 0 <= C by fsub_nonneg K a b ab
+    let d := (inv (C + 1) * e)
+    have d0 : 0 < d by fmul_pos (finv_pos K (C + 1) (fadd_pos_right K C 1 C0 (fzero_lt_one K))) e0
+    obtain (n : Nat) where l by falling_low_on em K complete O cc us I j g c z d d0 a b ab
+    obtain (F : RealMap) where p by line_primitive_exists em K complete cc us (g n) (fst (c n))
+    have y : ZeroAround K O (g n) a b by both (fn (t : Scalar) (i : t <= a) => zero_after_falling em K complete O cc us I j g c z t ((fst (snd (snd r))) t i) n)
+      (fn (t : Scalar) (i : b <= t) => zero_after_falling em K complete O cc us I j g c z t ((snd (snd (snd r))) t i) n)
+    have h : |F b - F a| <= C * d by flat_bound em K Line complete (g n) F d a b ab ((fst p) a b) (fn (t : Scalar) (i : a <= t) (k : t <= b) =>
+      fle_eq (eq_sym (fabs_of_nonneg K (g n t) (fst ((fst z) n t)))) refl (l t i k))
+    show (Exists (n : Nat) * I (g n) <= e) by exists_intro n (fle_eq (eq_sym (j (g n) F (c n) (fst p) a b ab y)) refl
+      (fle_trans (fle_abs K (F b - F a)) (fle_trans h (share_total K C C0 e e0))))
+  qed ;
+End ;
+# See the head of the file.
+Schema compact_integral_is_simple (o : Scalar) (oo : O o) : IsSimpleIntegral K Scalar (fn (f : RealMap) => IsCompactCurve K O f) I :=
+  proof
+    let L := (fn (f : RealMap) => IsCompactCurve K O f)
+    have b : SimpleSame K Scalar L I by (fn (f g : RealMap) (h : Good f) (e : (Forall (x : Scalar) -> f x = g x)) => both (compact_same em K O f g h e)
+      (total_of_equal em K complete O cc us I j f g h (compact_same em K O f g h e) e))
+    have s : SimpleSum K Scalar L I by (fn (f g : RealMap) (h : Good f) (k : Good g) => both (compact_sum em K O f g h k) (total_of_sum em K complete O cc us I j f g h k))
+    have m : SimpleMultiple K Scalar L I by (fn (c : Scalar) (f : RealMap) (h : Good f) => both (compact_multiple em K O c f h) (total_of_multiple em K complete O cc us I j c f h))
+    have a : SimpleAbs K Scalar L by (fn (f : RealMap) (h : Good f) => compact_size em K O f h)
+    have p : SimplePositive K Scalar L I by (fn (f : RealMap) (h : Good f) (q : (Forall (x : Scalar) -> 0 <= f x)) => total_not_negative em K complete O cc us I j f h q)
+    have f : SimpleFalls K Scalar L I by (fn (g : (Pi (n : Nat) -> RealMap)) (c : (Forall (n : Nat) -> Good (g n))) (z : FallsToZero K Scalar g) (e : Scalar) (e0 : 0 < e) =>
+      totals_fall em K complete O cc us I j g c z e e0)
+    show IsSimpleIntegral K Scalar L I by both (both (both (compact_zero em K O o oo) b) (both s m)) (both a (both p f))
+  qed ;
+Schema compact_products_simple : SimpleProducts K Scalar (fn (f : RealMap) => IsCompactCurve K O f) := (fn (f : RealMap) (h : Good f) (g : RealMap) (k : Good g) => compact_times em K O f g (fst h) k) ;
 End ;
 End ;
 End ;
