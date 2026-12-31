@@ -1,7 +1,7 @@
 # texts/functional_analysis/strict_limit_topology.obt
 # The topology of the strict inductive limit V of the spaces A n (strict_limit.obt).
-# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definition 3.39, for real scalars. The notes state
-# the properties below without a proof.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definition 3.39, for real scalars. The notes give
+# the definition and say that V is a locally convex space; the rest is standard.
 #
 # How to read the names (V, m, I, P, A as in strict_limit.obt):
 #   HasPartBall n U c   U contains all x of A n with s (x - c) < e, for a finite sum s of the P n i and a number e > 0
