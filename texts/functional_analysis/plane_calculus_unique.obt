@@ -165,8 +165,8 @@ Schema agrees_by_cut (h : PlaneFun) (m : Real) (hh : IsBoundedPlane E h m) (k : 
   (agrees_same em E hs i u uc un ur cc uf ug PA PB PA' PB' Psi Psi' c c' ea eb h (fn (s t : Real) => k ((h s) t)) m hh e ((snd (all_plane_functions em E hs i u uc un ur cc uf ug PA PB PA' PB' Psi Psi' c c' ea eb h (fst hh))) k kk)) ;
 # See the head of the file.
 Schema plane_calculus_unique (h : PlaneFun) (m : Real) (hh : IsBoundedPlane E h m) (x : Vec) : (Psi h) x = (Psi' h) x :=
-  (agrees_by_cut em E hs i u uc un ur cc uf ug PA PB PA' PB' Psi Psi' c c' ea eb h m hh (fn (r : Real) => clip Reals m r) (cut_identity_continuous E m (fle_trans Reals 0_R (fabs Reals ((h 0_R) 0_R)) m (fabs_nonneg Reals ((h 0_R) 0_R)) ((snd hh) 0_R 0_R)))
-    (fn (s t : Real) => eq_sym Real (clip Reals m ((h s) t)) ((h s) t) (clip_inside Reals m ((h s) t) ((snd hh) s t))) x) ;
+  ((agrees_by_cut em E hs i u uc un ur cc uf ug PA PB PA' PB' Psi Psi' c c' ea eb h m hh (fn (r : Real) => clip Reals m r) (cut_identity_continuous E m (fle_trans Reals 0_R (fabs Reals ((h 0_R) 0_R)) m (fabs_nonneg Reals ((h 0_R) 0_R)) ((snd hh) 0_R 0_R)))
+    (fn (s t : Real) => eq_sym Real (clip Reals m ((h s) t)) ((h s) t) (clip_inside Reals m ((h s) t) ((snd hh) s t)))) x) ;
 End ;
 End ;
 End ;
