@@ -40,28 +40,28 @@ Schema row_total_scaled (x : Vec E) (c r g h : Scalar) (p : IsF (fn (y : Vec F) 
 # the function h(x) - chi(x) A(x) has the integral 0 with each bump r
 Schema row_gap_tested (n : Nat) (h : NumFun K (Vec E)) (Q : Scalar) (o : AreRowTotals em K complete E F I S J T cc un uc k f A t (fn (x : Vec E) => chi n x) h Q) (r : NumFun K (Vec E)) (br : IsBump K E r) : IsE (fn (x : Vec E) => (h x - chi n x * A x) * r x) 0 :=
   proof
-    obtain (s : Scalar) where a : Both (IntegralIs K Pt BumpP Double (fn (p : Pt) => k p * ((chi n (fst p) * r (fst p)) * f (snd p))) s) (IsE (fn (x : Vec E) => (chi n x * r x) * A x) s) by (t (fn (x : Vec E) => chi n x * r x) (bump_product_is_bump (test_cut_is_bump em K complete E F I S J T cc un uc k f A t n) br))
+    obtain (s : Scalar) where a : Both (IntegralIs K Pt BumpP Double (fn (p : Pt) => k p * ((chi n (fst p) * r (fst p)) * f (snd p))) s) (IsE (fn (x : Vec E) => (chi n x * r x) * A x) s) by (t (fn (x : Vec E) => chi n x * r x) (bump_product_is_bump (test_cut_is_bump t n) br))
     obtain (g : NumFun K (Vec E)) where b : AreRowTotals em K complete E F I S J T cc un uc k f A t (fn (x : Vec E) => chi n x * r x) g s by (row_totals_exist em K complete E F I S J T cc un uc k f A t (fn (x : Vec E) => chi n x * r x) s (fst a))
     have e : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => g x = h x * r x) by (almost_two em complete S cc (snd b) (snd o)
-      (fn (x : Vec E) (p : IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * ((chi n x * r x) * f y)) (g x)) (q : IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (h x)) => row_total_scaled em K complete E F I S J T cc un uc k f A t x (chi n x) (r x) (g x) (h x) p q))
+      (fn (x : Vec E) (p : IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * ((chi n x * r x) * f y)) (g x)) (q : IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (h x)) => row_total_scaled t p q))
     have c : IsE (fn (x : Vec E) => h x * r x) s by (integral_is_same_outside em complete S e (fst b) (fn (x : Vec E) (z : Not (Not (g x = h x * r x))) => by_contradiction em (m. z m)))
     show IsE (fn (x : Vec E) => (h x - chi n x * A x) * r x) 0 by (transport (z. IsE (fn (x : Vec E) => (h x - chi n x * A x) * r x) z) (calc s - s = 0 by algebra)
       (integral_is_same em complete S (integral_is_difference em complete S c (snd a)) (fn (x : Vec E) => (calc h x * r x - (chi n x * r x) * A x = (h x - chi n x * A x) * r x by algebra))))
   qed ;
 Schema cut_row_equal (n : Nat) (h : NumFun K (Vec E)) (Q : Scalar) (o : AreRowTotals em K complete E F I S J T cc un uc k f A t (fn (x : Vec E) => chi n x) h Q) (i : IsE (fn (x : Vec E) => chi n x * A x) Q) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => h x = chi n x * A x) :=
-  (null_subset (null_from_tests em K complete E I S cc un uc (fn (x : Vec E) => h x - chi n x * A x) (fn (r : NumFun K (Vec E)) (br : IsBump K E r) => row_gap_tested em K complete E F I S J T cc un uc k f A t n h Q o r br) (Q - Q) (integral_is_difference em complete S (fst o) i))
+  (null_subset (null_from_tests em complete S cc un uc (fn (r : NumFun K (Vec E)) (br : IsBump K E r) => row_gap_tested o br) (integral_is_difference em complete S (fst o) i))
     (fn (x : Vec E) (z : Not (h x = chi n x * A x)) (e : h x - chi n x * A x = 0) => z (group_sub_zero e))) ;
 Schema cut_row_value (n : Nat) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (chi n x * A x)) :=
-  (exists_elim (Q. q. exists_elim (h. o. almost_two em complete S cc (snd o) (cut_row_equal em K complete E F I S J T cc un uc k f A t n h Q o (snd q))
+  (exists_elim (Q. q. exists_elim (h. o. almost_two em complete S cc (snd o) (cut_row_equal o (snd q))
       (fn (x : Vec E) (j : IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (h x)) (e : h x = chi n x * A x) => transport (z. IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) z) e j))
-    (row_totals_exist em K complete E F I S J T cc un uc k f A t (fn (x : Vec E) => chi n x) Q (fst q))) (t (fn (x : Vec E) => chi n x) (test_cut_is_bump em K complete E F I S J T cc un uc k f A t n))) ;
+    (row_totals_exist t (fst q))) (t (fn (x : Vec E) => chi n x) (test_cut_is_bump t))) ;
 Schema rows_from_tests : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (A x)) :=
   (null_subset
-    (almost_each em K complete (Vec E) BumpE I S cc (fn (n : Nat) (x : Vec E) => IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (chi n x * A x)) (fn (n : Nat) => cut_row_value em K complete E F I S J T cc un uc k f A t n))
+    (almost_each em K complete (Vec E) BumpE I S cc (fn (n : Nat) (x : Vec E) => IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (chi n x * A x)) (fn (n : Nat) => cut_row_value t))
     (fn (x : Vec E) (z : Not (IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) (A x))) (h : (Forall (n : Nat) -> IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * (chi n x * f y)) (chi n x * A x))) =>
       exists_elim (n. e. z (transport (s. IsF (fn (y : Vec F) => k (xyPair (Vec E) (Vec F) x y) * f y) s) (eq_trans (eq_map (s. s * A x) e) (calc 1 * A x = A x by algebra))
         (integral_is_same em complete T (h n)
           (fn (y : Vec F) => eq_trans (eq_map (s. k (xyPair (Vec E) (Vec F) x y) * (s * f y)) e) (calc k (xyPair (Vec E) (Vec F) x y) * (1 * f y) = k (xyPair (Vec E) (Vec F) x y) * f y by algebra)))))
-      (test_cuts_reach em K complete E F I S J T cc un uc k f A t x))) ;
+      (test_cuts_reach t x))) ;
 End ;
 End ;
