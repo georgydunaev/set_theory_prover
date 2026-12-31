@@ -114,7 +114,7 @@ let Range := (StepRange K E (x. y. G x y)) ;
 Schema solutions_cauchy (x y : NormSequence K E) (g : (Forall (n : Nat) -> G (x n) (y n))) (c : IsNormCauchy K E (fn (n : Nat) => x n +_E 1 \Scaling_E y n)) : IsNormCauchy K E x :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (N. i. (exists_intro (N. (Forall (k l : Nat) -> IsNear K E e (x (nadd N k)) (x (nadd N l)))) N
     (fn (m l : Nat) => fle_trans K (|x (nadd N m) -_E x (nadd N l)|_E) (|x (nadd N m) +_E 1 \Scaling_E y (nadd N m) -_E (x (nadd N l) +_E 1 \Scaling_E y (nadd N l))|_E) e
-      (solutions_near em K E (x. y. G x y) k a1 1 (fzero_lt_one K) (x (nadd N m)) (x (nadd N l)) (y (nadd N m)) (y (nadd N l)) (x (nadd N m) +_E 1 \Scaling_E y (nadd N m)) (x (nadd N l) +_E 1 \Scaling_E y (nadd N l)) (g (nadd N m)) (g (nadd N l)) (refl (x (nadd N m) +_E 1 \Scaling_E y (nadd N m))) (refl (x (nadd N l) +_E 1 \Scaling_E y (nadd N l))))
+      (resolved_points_near em K E (x. y. G x y) k a1 1 (fzero_lt_one K) (x (nadd N m)) (x (nadd N l)) (y (nadd N m)) (y (nadd N l)) (x (nadd N m) +_E 1 \Scaling_E y (nadd N m)) (x (nadd N l) +_E 1 \Scaling_E y (nadd N l)) (g (nadd N m)) (g (nadd N l)) (refl (x (nadd N m) +_E 1 \Scaling_E y (nadd N m))) (refl (x (nadd N l) +_E 1 \Scaling_E y (nadd N l))))
       (i m l)))) (c e e0))) ;
 Schema solution_value (x y : Vec E) : x +_E 1 \Scaling_E y -_E x =_E y := (calc x +_E 1 \Scaling_E y -_E x =_E 1 \Scaling_E y by algebra =_E y by one_scaled K E y) ;
 Schema limit_solved (x y : NormSequence K E) (w z : Vec E) (g : (Forall (n : Nat) -> G (x n) (y n))) (l : HasLimit K E (fn (n : Nat) => x n +_E 1 \Scaling_E y n) w) (m : HasLimit K E x z) : Range w :=

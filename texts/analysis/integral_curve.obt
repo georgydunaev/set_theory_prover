@@ -99,7 +99,7 @@ Schema class_tame (E : NormedSpace K) (complete : SupremumLaw K) (u : AlwaysUnif
           (r. i. (exists_elim
               (L. g. (locally_tame K E W F a (half * r) (L * (half * r) + |F a|_E) L
                   (lipschitz_tame K E W F a r (fst (fst g)) L (fst (snd (fst g)))
-                    (ball_within K E E W F D a r L g)
+                    (smaller_ball_within K E E W F D a r L g)
                     (ball_lipschitz K E E W F D a r L g))))
               i))
           (lipschitz_near em K E E complete u W o F D (fst d) (snd d) a w)))

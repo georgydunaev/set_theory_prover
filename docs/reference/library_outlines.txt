@@ -388,6 +388,9 @@ functional_analysis/linear_factor | Division of a Schwartz function by t - u at 
 functional_analysis/transform_pair | The inversion of the Fourier transform without the exchange of integrals
 functional_analysis/circle_waves | Cosine and sine as waves with derivatives of all orders
 functional_analysis/fourier_inversion | The Fourier transform of the Schwartz space is one to one and onto
+functional_analysis/circle_continuous | Continuous functions on the circle
+functional_analysis/circle_kernel | The kernel of Fejér
+functional_analysis/circle_approximation | Uniform approximation by trigonometric polynomials
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
@@ -476,6 +479,9 @@ functional_analysis/spectrum_kinds | The point, the continuous and the residual 
 functional_analysis/selfadjoint_kinds | A self-adjoint operator has no residual spectrum
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
+functional_analysis/cyclic_eigenvectors | Separated eigenvectors and a cyclic vector
+functional_analysis/weighted_eigenvectors | Weighted sums of eigenvectors
+functional_analysis/simple_spectrum | The spectral measure for eigenvalues without repetition
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
