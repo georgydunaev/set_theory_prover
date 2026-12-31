@@ -202,3 +202,70 @@ Schema agrees_on_window (x : Vec) (w : D x = x) : S x = F x :=
 End ;
 End ;
 End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (h : (Forall (c : (el (Rx E))) -> IsEvenlyContinuous E f c)) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (nc : NestedComplete E) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let Fam := (Pi (r : Real) -> Operator E) ;
+
+# f(A) up to the interval of b: f of the family that is clipped two further out, after the window of that family
+Schema piece_exists (b : Real) (b0 : 0_R <=_R b) : (Exists (T : Op) * IsFunctionOf E P f b T) :=
+  proof
+    let c := (b +_R 1_R +_R 1_R)
+    have bc : b <=_R c by fle_trans Reals b (b +_R 1_R) c (one_more Reals b) (one_more Reals (b +_R 1_R))
+    have c0 : 0_R <=_R c by fle_trans Reals 0_R b c b0 bc
+    let l0 := (gneg R c)
+    let D := (windowOf E P c)
+    obtain (Q : Fam) where q by clipped_exists em E P p c c0 uc
+    have qf : IsProjectionFamily E Q by clipped_projections E P p c c0 Q q
+    obtain (F : Op) where k by function_exists em E sup Q qf c (clipped_lives E P p c c0 Q q) f (h c) (unique_choice_for_vectors em E uc) nc
+    let sF := (fst (fst k))
+    let T := (fn (x : Vec) => F (D x))
+    have co : (Forall (x : Vec) -> F (D x) = D (F x)) by (fn (x : Vec) => eq_trans Vec (F (D x)) (F ((stepOf E Q l0 c) x)) (D (F x)) (eq_map Vec Vec (v. F v) (D x) ((stepOf E Q l0 c) x) (eq_sym Vec ((stepOf E Q l0 c) x) (D x) (clipped_window E P p c c0 Q q x)))
+      (eq_trans Vec (F ((stepOf E Q l0 c) x)) ((stepOf E Q l0 c) (F x)) (D (F x)) ((step_commutes E F sF Q (snd (fst k)) l0 c) x) (clipped_window E P p c c0 Q q (F x))))
+    have cp : (Forall (r : Real) -> Commute (vectors E) T (P r)) by (fn (r : Real) (x : Vec) =>
+      proof
+        let y := (D x)
+        have wy : D y = y by window_twice E P p c c0 x
+        have wF : D (F y) = F y by eq_trans Vec (D (F y)) (F (D y)) (F y) (eq_sym Vec (F (D y)) (D (F y)) (co y)) (eq_map Vec Vec (v. F v) (D y) y wy)
+        show F (D ((P r) x)) = (P r) (F y) by eq_trans Vec (F (D ((P r) x))) (F ((P r) y)) ((P r) (F y)) (eq_map Vec Vec (v. F v) (D ((P r) x)) ((P r) y) (window_commutes E P p c c0 r x))
+          (eq_trans Vec (F ((P r) y)) (F ((Q r) y)) ((P r) (F y)) (eq_map Vec Vec (v. F v) ((P r) y) ((Q r) y) (eq_sym Vec ((Q r) y) ((P r) y) (clipped_on_window E P p c c0 Q q r y wy)))
+            (eq_trans Vec (F ((Q r) y)) ((Q r) (F y)) ((P r) (F y)) ((snd (fst k)) r y) (clipped_on_window E P p c c0 Q q r (F y) wF)))
+      qed)
+    show (Exists (T : Op) * IsFunctionOf E P f b T) by exists_intro (T. IsFunctionOf E P f b T) T
+      (function_intro E P b f T (symmetric_product E F D sF (window_symmetric E P p c c0) co) cp
+        (fn (e : Real) (e0 : pos E e) =>
+          proof
+            obtain d where hd by near_together E Q c f f F F k k e e0
+            show (Exists (d : Real) * Both (pos E d) (NearOnSteps E P f b d e T)) by near_intro E P b f T d e (fst (fst hd))
+              (fn (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals b a) (x : Vec) =>
+                proof
+                  let y := ((stepOf E P r s) x)
+                  have rs : r <=_R s by fle_trans Reals r a s i j
+                  have i1 : l0 <=_R r by step_starts_later Reals b r s a d (snd (fst hd)) j m o
+                  have j1 : s <=_R c by step_ends_before Reals b r s a d (snd (fst hd)) i m o
+                  have w : D y = y by step_in_window E P p c c0 r s i1 rs j1 x
+                  have n : dsq E (F y) (complex (f a) \Scaling y) <=_R e *_R e *_R sqnorm y by transport Vec (v. dsq E (F v) (complex (f a) \Scaling v) <=_R e *_R e *_R sqnorm v) ((stepOf E Q r s) x) y (clipped_step_inside E P p c c0 Q q r s i1 rs j1 x)
+                    ((fst (snd hd)) r s a i j m (within_longer Reals b c a bc o) x)
+                  show dsq E (F (D y)) (complex (f a) \Scaling y) <=_R e *_R e *_R sqnorm y by transport Vec (v. dsq E (F v) (complex (f a) \Scaling y) <=_R e *_R e *_R sqnorm y) y (D y) (eq_sym Vec (D y) y w) n
+                qed)
+          qed))
+  qed ;
+
+# f(A) up to the interval of c is also f(A) up to each shorter one
+Schema shorter_interval (b c : Real) (l : b <=_R c) (T : Op) (k : IsFunctionOf E P f c T) : IsFunctionOf E P f b T :=
+  (function_intro E P b f T (fst (fst k)) (snd (fst k)) (fn (e : Real) (e0 : pos E e) =>
+    proof
+      obtain d where hd by (snd k) e e0
+      show (Exists (d : Real) * Both (pos E d) (NearOnSteps E P f b d e T)) by near_intro E P b f T d e (fst hd)
+        (fn (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals b a) (x : Vec) => (snd hd) r s a i j m (within_longer Reals b c a l o) x)
+    qed)) ;
+
+# two of them agree on the vectors of the window
+Schema pieces_agree (c : Real) (c0 : 0_R <=_R c) (S T : Op) (i : IsFunctionOf E P f c S) (j : IsFunctionOf E P f c T) (x : Vec) (w : (windowOf E P c) x = x) : S x = T x :=
+  proof
+    obtain (Q : Fam) where q by clipped_exists em E P p c c0 uc
+    obtain (F : Op) where k by function_exists em E sup Q (clipped_projections E P p c c0 Q q) c (clipped_lives E P p c c0 Q q) f (h c) (unique_choice_for_vectors em E uc) nc
+    show S x = T x by eq_trans Vec (S x) (F x) (T x) (agrees_on_window em E P p c c0 sup f Q q S F i k x w) (eq_sym Vec (T x) (F x) (agrees_on_window em E P p c c0 sup f Q q T F j k x w))
+  qed ;
+End ;
