@@ -5,6 +5,7 @@
 # How to read the names (Pr is a projection valued measure, IsLineMeasure of line_measure.obt):
 #   IsLineMeasureOf A Pr    A is self-adjoint with a dense domain, and Phi(1_W) is the projection of W for each functional calculus Phi of A, each Borel set W and its indicator 1_W
 # Proved:
+# - half_lines_are_spectral: if IsLineMeasureOf A Pr, then the projections of the half lines ]-oo, r] are the spectral family of A;
 # - operator_has_measure: each self-adjoint A with a dense domain has a projection valued measure Pr with IsLineMeasureOf A Pr;
 # - measure_has_operator: for each projection valued measure Pr there is exactly one A with IsLineMeasureOf A Pr.
 #
@@ -77,7 +78,7 @@ Schema measure_values : Values A Pr :=
         exists_elim (g. k. eq_trans Vec (Q x) ((Phi g) x) (S x) (eq_sym Vec ((Phi g) x) (Q x) ((snd k) x))
           (eq_trans Vec ((Phi g) x) ((P a) x) (S x) (calculus_at_half_line em E hs i u uc un ur cc co uf ug A sa o P f v Phi c a g (fst (fst k)) x) (hP a S s x))) q)
       co W w (Phi h) Q (line_set_projection_intro em E (fst hs) cc un ur A sa Phi c W (Phi h) h j b (fn (x : Vec) => refl ((Phi h) x))) q x) ;
-Schema same_operator (A' : Relation E) (k : IsLineMeasureOf em E hs i u uc un ur cc co uf ug A' Pr) (x z : Vec) : Both (Forall (a : A' x z) -> A x z) (Forall (a : A x z) -> A' x z) :=
+Schema half_lines_are_spectral (A' : Relation E) (k : IsLineMeasureOf em E hs i u uc un ur cc co uf ug A' Pr) : IsSpectralFamilyOf E A' P :=
   proof
     let sa' := (fst (fst k))
     let o' := (snd (fst k))
@@ -87,8 +88,10 @@ Schema same_operator (A' : Relation E) (k : IsLineMeasureOf em E hs i u uc un ur
         (eq_sym Vec ((F g) x) ((P' r) x) (calculus_at_half_line em E hs i u uc un ur cc co uf ug A' sa' o' P' (fst (fst hP')) (fst (snd hP')) F (fst a) r g j x))
         (eq_trans Vec ((F g) x) (Q x) ((P r) x) ((snd k) F (fst a) (half r) (half_line_is_borel em E (fst hs) cc un ur r) Q q g j (half_line_borel em E (fst hs) cc un ur r g j) x) (eq_sym Vec ((P r) x) (Q x) (hP r Q q x))))
       ((fst m) (half r) (half_line_is_borel em E (fst hs) cc un ur r))) (indicator_exists em E (fst hs) cc un ur (half r)))
-    show Both (Forall (a : A' x z) -> A x z) (Forall (a : A x z) -> A' x z) by operator_of_unique em E (fst hs) P uc v (snd hs) A' sa' o' (same_spectral_family E A' P P' e p rc (fst (fst hP'))) x z
+    show IsSpectralFamilyOf E A' P by same_spectral_family E A' P P' e p rc (fst (fst hP'))
   qed ;
+Schema same_operator (A' : Relation E) (k : IsLineMeasureOf em E hs i u uc un ur cc co uf ug A' Pr) (x z : Vec) : Both (Forall (a : A' x z) -> A x z) (Forall (a : A x z) -> A' x z) :=
+  (operator_of_unique em E (fst hs) P uc v (snd hs) A' (fst (fst k)) (snd (fst k)) (half_lines_are_spectral em E hs i u uc un ur cc co uf ug Pr m P hP A' k) x z) ;
 End ;
 # See the head of the file.
 Schema measure_has_operator (Pr : Relates) (m : IsLineMeasure em E (fst hs) cc un ur Pr) : (Exists (A : Relation E) * Both (IsLineMeasureOf em E hs i u uc un ur cc co uf ug A Pr)
