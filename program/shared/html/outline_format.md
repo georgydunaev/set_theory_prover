@@ -36,8 +36,8 @@ Layout:
   does not place (MKTD3: the pedestal type formers LargeType, SmallType, Prop, Class, Nat, SetSort, Pi, Sigma, Id, Sum,
   List, Tree, W come first, from `pedestalFormers` in `mktd3_symbol_references.ML`;
   pedestal declarations whose type is a sort or a type family (`ListW : Type_0 -> Type_0`) are Typ,
-  the other constants Symb; MKTD1A: the sorts (kind Sort; a family of sorts such as Expression is
-  Sort Schema), membership, class comprehension, and the primitive logical and syntactic notation,
+  the other constants Symb; MKTD1A: the sorts (kind Sort; Expression, which takes a sort and gives a
+  sort, is a Sort Constructor), membership, class comprehension, and the primitive logical and syntactic notation,
   `mktd1_outline.ML`, `write_outline`);
 - a symbol (kind Symb, formerly Con) is declared with its type at the metalevel
   (`Symb In : Class × Class → Fm`; MKTD3 `Symb In : Class → Class → Prop`); its notation, if
