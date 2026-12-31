@@ -110,7 +110,7 @@ Schema difference_of_densities (M M1 M2 : OnBumps) (g : NumFun K (Vec E)) (d : H
 End ;
 Section (uf : UniqueChoice (NumFun K (el (vecs E))) (rel (ring K))) ;
 Schema signed_from_larger (f g : NumFun K (Vec E)) (A P : Scalar) (a : Has f A) (p : Has g P) (g0 : (Forall (x : Vec E) -> 0 <= g x)) (l : (Forall (x : Vec E) -> f x <= g x)) (M : OnBumps) (d : HasDensity K E J M f) : IsSignedMeasure K E M :=
-  (exists_elim (M1. h. exists_elim (M2. k. exists_intro M1 (exists_intro M2 (both (both (fst h) (fst k)) (difference_of_densities em complete cc un uc w a d (snd h) (snd k)))))
+  (exists_elim (M1. h. exists_elim (M2. k. exists_intro M1 (exists_intro M2 (both (both (fst h) (fst k)) (fn (u : NumFun K (Vec E)) (b : IsBump K E u) => difference_of_densities em K complete E cc un uc J w f A a M M1 M2 g d (snd h) (snd k) u b))))
     (finite_density_exists em K complete E cc un uc J w (fn (x : Vec E) => g x - f x) (P - A) (integral_is_difference em complete w p a) uf (fn (x : Vec E) => fsub_nonneg (l x))))
     (finite_density_exists em K complete E cc un uc J w g P p uf g0)) ;
 Schema signed_density (f : NumFun K (Vec E)) (A : Scalar) (a : Has f A) (M : OnBumps) (d : HasDensity K E J M f) : IsSignedMeasure K E M :=
