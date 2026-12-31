@@ -218,6 +218,7 @@ integration/alternating_continuous | Alternating functions are continuous
 integration/theorem_of_bernstein | The theorem of Bernstein in one place
 integration/slope_of_power_series | The slope at 0 of a function near a power series
 integration/uniform_slopes | Slopes of a family of functions and their continuity
+integration/slopes_added | The slope of a function of two numbers along the diagonal
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
