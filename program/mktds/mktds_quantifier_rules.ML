@@ -201,9 +201,12 @@ struct
        A made proof is a run and |- its result is a proof of a formula in PA. body gets the made proofs of the premises, and the functions
          made ps s q use: the proof of q by the derivation s from the made proofs ps, its Premise i;
          general hy p use: from a made proof of a, that of "for all y, a";
+         apply rule xs facts ps use: the conclusion of a rule, opened before by with_rules, for its inputs xs, side conditions facts and proofs ps;
        and the function done for the last one. *)
     type made = run * thm
     fun formula_of (p : made) = #2 (R.proof_facts (#2 p))
+    fun with_rules [] use = use []
+      | with_rules (th :: ths) use = members (th, fn r => with_rules ths (fn rs => use (r :: rs)))
     fun composed silent hs side premises c body = members (generalised, fn general_rule =>
       let
         val hus = R.proof_inputs premises
@@ -218,7 +221,11 @@ struct
              fun general hy (p as (r, th) : made) use =
                let val a = formula_of p
                in R.use_rule hi general_rule [run_for hi rs [] (element hy), run_for hi rs [] a, r] [hy, M.tree ts a, #result r] [th] use end
-           in body {made = made, general = general} (ListPair.zip (List.drop (rs, length hs), List.map assume facts)) done end) end)
+             fun apply rule xs facts ps use =
+               let fun input_ x = case List.find (fn h => element h = x) hs of SOME h => h | NONE => M.tree ts x
+                   val proofs = List.map (fn (r, _) => #result r) ps
+               in R.use_rule hi rule (List.map (run_for hi rs []) xs @ List.map #1 ps) (List.map input_ xs @ proofs) (facts @ List.map #2 ps) use end
+           in body {made = made, general = general, apply = apply} (ListPair.zip (List.drop (rs, length hs), List.map assume facts)) done end) end)
 
     (* ---- conjunction and equivalence in derivations ---- *)
     datatype step = datatype R.step
@@ -243,7 +250,7 @@ struct
             fun moved k (c, d) = App (distribution h_name ts (c, d),
                   App (App (distribution h_name ts (equivalent, oimp c d), Premise k), App (Premise 1, Assumed vg')))
             fun inner (c, d) = oimp equivalent (oimp c d)
-          in composed [] rule_inputs [] [oimp vg' (A.forall vy equivalent)] (oimp vg' p) (fn {made, general} => fn us => fn done =>
+          in composed [] rule_inputs [] [oimp vg' (A.forall vy equivalent)] (oimp vg' p) (fn {made, general, ...} => fn us => fn done =>
                made [] (Lam (equivalent, s1)) (inner (c1, d1)) (fn p1 => general h_name p1 (fn p1 =>
                made [] (Lam (equivalent, s2)) (inner (c2, d2)) (fn p2 => general h_name p2 (fn p2 =>
                  made (us @ [p1, p2]) (Lam (vg', final (moved 2 (c1, d1)) (moved 3 (c2, d2)))) (oimp vg' p) done))))) end
@@ -275,7 +282,7 @@ struct
         val put_ = A.substituted_with ([], [s1, s2]) sets (oimp g' a') (oimp vg' va) e_ vt
         val at_term = Axiom (A.instantiation_member he ht put_)
         val (inner, result) = (oimp g' a', oimp vg' (A.forall vy a'))
-      in composed [ht] hs [concl s1, concl s2] [oimp vg' va, oimp vg' (A.forall vy g')] result (fn {made, general} => fn us => fn done =>
+      in composed [ht] hs [concl s1, concl s2] [oimp vg' va, oimp vg' (A.forall vy g')] result (fn {made, general, ...} => fn us => fn done =>
            general he (hd us) (fn p1 => made [p1] (App (at_term, Premise 1)) inner (fn p2 => general h_name p2 (fn p3 =>
              made (us @ [p3]) (Lam (vg', App (App (distribution h_name ts (g', a'), Premise 3), App (Premise 2, Assumed vg')))) result done)))) end
   end
