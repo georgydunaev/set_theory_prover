@@ -151,7 +151,12 @@ Schema vanishing_functions_are_set (em : ExcludedMiddle) (cl : AlwaysClusters K 
     (both (fn (f g : Func) (l : IsVanishingFunction K F Z f) (k : IsVanishingFunction K F Z g) => vanishing_sum K F Z f g l k) (fn (c : Scalar) (f : Func) (l : IsVanishingFunction K F Z f) => vanishing_multiple K F Z c f l))) ;
 Schema quarters_around (e : Scalar) : half * (half * e) + (half * (half * e) + half * (half * e)) + half * (half * e) = e :=
   (calc half * (half * e) + (half * (half * e) + half * (half * e)) + half * (half * e) = half * (half * e) + half * (half * e) + (half * (half * e) + half * (half * e)) by algebra
-    = half * e + half * e by fhalf_sum K (half * e) = e by fhalf_sum K e) ;
+    = half * e + half * e by eq_map Scalar Scalar (z. z + z) (half * (half * e) + half * (half * e)) (half * e) (fhalf_sum K (half * e)) at half * (half * e) + half * (half * e) + (half * (half * e) + half * (half * e)) = e by fhalf_sum K e) ;
+Schema three_steps (x y a b e : Scalar) (e0 : 0 < e) (h : |x - y| <= half * (half * e)) (k : |y - a| <= half * (half * e)) (l : |b - a| <= half * (half * e)) : |x - b| <= e :=
+  (fle_trans K (|x - b|) (half * (half * e) + (half * (half * e) + half * (half * e))) e
+    (near_trans K Line (half * (half * e)) (half * (half * e) + half * (half * e)) x y b h (near_trans K Line (half * (half * e)) (half * (half * e)) y a b k (near_flip K Line (half * (half * e)) b a l)))
+    (fle_trans K (half * (half * e) + (half * (half * e) + half * (half * e))) (half * (half * e) + (half * (half * e) + half * (half * e)) + half * (half * e)) e
+      (fle_add_nonneg K (half * (half * e) + (half * (half * e) + half * (half * e))) (half * (half * e)) (fst (fhalf_of_pos K (half * e) (fhalf_of_pos K e e0)))) (fle_of_eq K (half * (half * e) + (half * (half * e) + half * (half * e)) + half * (half * e)) e (quarters_around K F Z e)))) ;
 Section (f : Func) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (g : Func) * Both (IsVanishingFunction K F Z g) (Forall (x : Vec F) -> |f x - g x| <= e)))) ;
 Schema limit_function_continuous : IsContinuousMap K F Line f :=
   (continuous_from_near K F f (fn (a : Vec F) (e : Scalar) (e0 : 0 < e) =>
@@ -161,8 +166,7 @@ Schema limit_function_continuous : IsContinuousMap K F Line f :=
       obtain (g : Func) where hg by h q q0
       obtain (d : Scalar) where hd by near_from_continuous K F g (fst (fst hg)) a q q0
       show (Exists (d : Scalar) * Both (0 < d) (Forall (y : Vec F) (l : |y -_F a|_F < d) -> |f y - f a| <= e)) by exists_intro (d. Both (0 < d) (Forall (y : Vec F) (l : |y -_F a|_F < d) -> |f y - f a| <= e)) d (both (fst hd)
-        (fn (y : Vec F) (l : |y -_F a|_F < d) => fle_trans K (|f y - f a|) (q + (q + q)) e (near_trans K Line q (q + q) (f y) (g y) (f a) ((snd hg) y) (near_trans K Line q q (g y) (g a) (f a) ((snd hd) y l) (near_flip K Line q (f a) (g a) ((snd hg) a))))
-          (calc q + (q + q) <= q + (q + q) + q by fle_add_nonneg K (q + (q + q)) q (fst q0) = e by quarters_around K F Z e)))
+        (fn (y : Vec F) (l : |y -_F a|_F < d) => three_steps K F Z (f y) (g y) (g a) (f a) e e0 ((snd hg) y) ((snd hd) y l) ((snd hg) a)))
     qed)) ;
 Schema limit_function_small : IsSmallFar K F f :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (g. hg. exists_elim (r. i. exists_intro (r. (Forall (x : Vec F) (l : r <= |x|_F) -> |f x| <= e)) r (fn (x : Vec F) (l : r <= |x|_F) =>
