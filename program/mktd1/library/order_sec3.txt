@@ -416,6 +416,7 @@ def_extension_closed
 def_extension
 def_extension_data
 def_uniquely_related
+def_stable_relation
 thm_image_of_box
 thm_free_universal
 def_chosen_filler
@@ -946,6 +947,8 @@ def_derives_substitution_term_binding_steps
 def_derives_substitution_argument_steps
 def_derives_scope_steps
 def_derives_substitution_steps
+def_substitution_setting
+def_scope_code_terms
 thm_derives_substitution_pairs
 def_context_members
 def_context_codes_code

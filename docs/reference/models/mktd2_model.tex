@@ -46,7 +46,7 @@ This document presents the semantic model of MKTD2 inside MKTD1A: every strict M
 interpreted as a unary predicate on the classes of a model of MKTD1A (an MKTD1A formula with one free
 class variable), every term as a class term, every data function as a class of ordered pairs, and every typing judgement or schema as a statement or schema of MKTD1A.
 Unlike MKTD3, modelling MKTD2 requires no external cardinals above a model of MKTD1A. Nine arguments show that the rules hold, for
-typed conversion; they are given on paper. The syntax of
+typed conversion; they are given on paper. For the terms that the checker accepts, soundness follows from the model of MKTD3. The syntax of
 MKTD2 is specified in \sitelink{syntaxes/mktd2_syntax.pdf}{\emph{Syntax of MKTD2}} and its
 derivation rules R1--R7 in \sitelink{rules/mktd2_rules.pdf}{\emph{Derivation Rules of MKTD2}}.
 \end{abstract}
@@ -278,7 +278,10 @@ also holds when a proposition is put for a variable $X{:}\Small 0$.
 
 \emph{Conversion}: let \emph{typed conversion} be as in \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}, for strict terms: every term on the way is typed, and $\eta$ removes only a $\lambda$ with the domain of the function. Its generating rules hold as equations of values: $\beta$ and $\zeta$ by substitution and argument~1, $\eta$ by argument~1,
 projections and uniqueness of pairs by argument~4, the recursors by arguments 4 and~5, transport and \code{false\_elim} by argument~2, and the unfolding of definitions by argument~9. The values are compositional, so the congruence rules hold, and convertible types have equivalent predicates. This is the rule of type conversion.
-The checker is the one of MKTD3 and converts without types. That it accepts no more is hypothesis (E) of \emph{Models of MKTD3}, which is not proved. Theorem~\ref{thm:mktd2} is about the terms that the checker accepts only under (E).
+
+\emph{The checker} is the one of MKTD3 and converts without types. A strict term is a term that it accepts, with further conditions, so the soundness theorem of \emph{Models of MKTD3} applies to it, without any hypothesis about conversion: a closed proposition with an accepted proof is
+true in the model of MKTD3, whose classes are those of $M_\kappa$, and no closed term of type \code{False} is accepted. That theorem uses the universes above the classes. Theorem~\ref{thm:mktd2} needs no such universes and holds in every admissible $M$, but only for derivations whose conversions are typed; that the
+checker accepts no others is not proved.
 
 \subsection*{8. Soundness of schemata and symbols (R5, R7)}
 A parameter $X\type$ stands for a predicate, a type family for a predicate with parameters, and a symbol parameter $P:S$ for an operator: a formula or class term with free variables for the arguments. Fix formulas and class terms for the parameters, which may themselves have classes as parameters. Then the schema is an ordinary statement, and arguments 1 to~7 apply to it, because
@@ -295,7 +298,7 @@ are equivalent for each class $z$ if $\delta(z,\vec a)$ implies that $z$ is a se
 
 The ten axioms of class theory in $\Sigma_2$ become the axioms and theorems of MKTD1A with which \code{docs/generated/MKTD3\_AXIOM\_FOOTPRINT.txt} pairs them; extensionality and the axiom of union are theorems there. In the model $M_\kappa$ their truth is verified in \emph{Models of MKTD3}, Section~3.
 
-\paragraph{What this gives.} In $M_\kappa$ the arguments show that MKTD2 with typed conversion does not derive \code{False}, if ZFC with the cardinal $\kappa$ of \emph{Models of MKTD1A} is consistent. Universes above the classes, as for MKTD3, are not needed.
+\paragraph{What this gives.} In $M_\kappa$ the arguments show that MKTD2 with typed conversion does not derive \code{False}, if ZFC with the cardinal $\kappa$ of \emph{Models of MKTD1A} is consistent. Universes above the classes, as for MKTD3, are not needed. With them, the soundness theorem of MKTD3 gives the same for everything that the checker accepts (argument~7).
 The translation of whole MKTD2 proofs into MKTD1A derivations is not written, neither on paper nor as a program.
 
 \paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}. Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.

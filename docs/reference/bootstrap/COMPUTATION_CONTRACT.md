@@ -13,8 +13,8 @@ algorithms for enumerating their inhabitants or deciding membership.
   its default budget. This execution mode is retained for existing clients.
 - `normalizeFuel` computes full computational normal forms, including beneath
   binders, proof constructors, neutral eliminators and type annotations. It
-  uses normal-order head reduction followed by recursive normalization and
-  function eta contraction. It handles beta, let, pair projections, NatRec,
+  uses normal-order head reduction followed by recursive normalization, without
+  function eta. It handles beta, let, pair projections, NatRec,
   ListRec, SumRec, TreeRec, WRec (on `sup`) and reflexivity transport. Each phase shares its caller's budget.
 - Mathematical `definitionTable` constants are not automatically expanded by
   computational normalization. `convFuel` compares computational normal forms,
@@ -23,9 +23,9 @@ algorithms for enumerating their inhabitants or deciding membership.
   exposure makes membership rules visible after an argument such as V unfolds.
   Structural `unfoldDefs` is also bounded. Conversion remains a bounded
   decision procedure: an exhausted search is distinct from inequality.
-- Function eta is included in normalization and conversion. Sigma eta (uniqueness of
-  pairs) is part of conversion only: `convFuel` accepts `p = (fst p, snd p)` for a neutral
-  `p`, and `normalizeFuel` does not contract such a pair. Arbitrary extensional equality
+- Function eta and Sigma eta (uniqueness of pairs) are part of conversion only: `convFuel`
+  accepts `f = fn (x : A) => f x` and `p = (fst p, snd p)` for neutral `f` and `p`, and
+  `normalizeFuel` contracts neither (why: `docs/reference/models/mktd3_model.tex`). Arbitrary extensional equality
   is not assumed. Numerals have no largest value (`IntInf.int`), so a
   successor of a literal is a literal.
 - `EvalFuelExhausted` is an explicit failure, never an accepted proof, a returned

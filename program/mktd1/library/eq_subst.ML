@@ -380,15 +380,39 @@ struct
        is linear in the term.  Trust is unchanged: the lemma is an ordinary ThmWithPrf value
        built from existing rules, and every result is still re-checked by checkPipeline and
        slow_check.  A lemma that cannot be built (Kuratowski head, budget) is cached
-       as NONE and the old unfolding route is used. *)
+       as NONE and the old unfolding route is used.
+       A definition with more than six arguments has a lemma for each block of them instead (argument_blocks). *)
     val lemma_cache : (string * Thm option) list ref = ref []
     val lemma_in_progress : string list ref = ref []
-    val lemma_builder : (PedestalDefinitions.def_cert -> Thm) ref =
-      ref (fn _ => raise EqSubstError "lemma_builder not initialised")
+    val lemma_builder : (PedestalDefinitions.def_cert -> int list -> Thm) ref =
+      ref (fn _ => fn _ => raise EqSubstError "lemma_builder not initialised")
 
-    fun cong_lemma (cert: PedestalDefinitions.def_cert) : Thm option =
-      let val nm = PedestalDefinitions.def_name cert in
-        case List.find (fn (n, _) => n = nm) (!lemma_cache) of
+    (* The places of the n arguments, counted from 0, in blocks: a congruence lemma changes the arguments of one block, and the
+       others stay. Up to six arguments are one block.
+       [WHY] A lemma for all arguments at once has 24 n + 9 symbols, which is more than the 160 of a statement for n > 6
+       (tools/check_statement_sizes.py); with k equations it has 10 n + 14 k + 9. *)
+    fun argument_blocks (n: int) : int list list =
+      let
+        fun fits k = 10 * n + 14 * k + 9 <= 160
+        fun largest parts = (n + parts - 1) div parts
+        fun fewest parts = if largest parts <= 1 orelse fits (largest parts) then parts else fewest (parts + 1)
+        fun cut from = if from >= n then []
+                       else let val k = Int.min (largest (fewest 1), n - from)
+                            in List.tabulate (k, fn i => from + i) :: cut (from + k) end
+      in cut 0 end
+    (* the places of an argument list, with the values of ys there *)
+    fun at_places (places: int list) (ys: ''a list) (xs: ''a list) : ''a list =
+      List.tabulate (List.length xs, fn i => List.nth (if List.exists (fn j => j = i) places then ys else xs, i))
+    fun values_at (places: int list) (xs: 'a list) : 'a list = List.map (fn i => List.nth (xs, i)) places
+
+    (* the lemma of the given block: lem_<def>_congruence, or lem_<def>_1_congruence, ... if there are several blocks *)
+    fun cong_lemma (cert: PedestalDefinitions.def_cert) (block: int) : Thm option =
+      let
+        val nm = PedestalDefinitions.def_name cert
+        val blocks = argument_blocks (PedestalDefinitions.def_arity cert)
+        val label = DefGen.lemma_name nm (case blocks of [_] => "congruence" | _ => Int.toString (block + 1) ^ "_congruence")
+      in
+        case List.find (fn (l, _) => l = label) (!lemma_cache) of
             SOME (_, r) => r
           | NONE =>
               if List.exists (fn n => n = nm) (!lemma_in_progress) then NONE
@@ -396,13 +420,12 @@ struct
                 let
                   val saved = !congruence_fuel
                   val _ = lemma_in_progress := nm :: !lemma_in_progress
-                  val built = (SOME (!lemma_builder cert))
+                  val built = (SOME (!lemma_builder cert (List.nth (blocks, block))))
                               handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt | _ => NONE
                   (* [WHY] A congruence lemma exists in the library only if a
                      proof needs it. It is registered (DefGen.verify: checkPipeline + slow_check)
                      when it is first built here, not for every definition in advance; the
                      exhaustive pass (def_generators_apply.ML) runs only in the gate. *)
-                  val label = DefGen.lemma_name nm "congruence"
                   (* [WHY] #8448: the cache holds the named lemma (its proof a citation), so every
                      use cites lem_<def>_congruence; caching the built theorem copied its whole
                      derivation into each use (lem_mark_congruence 35 times, MKTD1A_PROOF_REPETITIONS). *)
@@ -414,7 +437,7 @@ struct
                   val r = named
                   val _ = lemma_in_progress := List.filter (fn n => n <> nm) (!lemma_in_progress)
                   val _ = congruence_fuel := saved
-                  val _ = lemma_cache := (nm, r) :: !lemma_cache
+                  val _ = lemma_cache := (label, r) :: !lemma_cache
                 in r end
       end
 
@@ -422,21 +445,33 @@ struct
       | strip_impls n (EInject (HP (TpImpl (_, b)))) = strip_impls (n - 1) b
       | strip_impls _ _ = NONE
 
-    (* |- (a1 = b1) --> ... --> (an = bn) --> goal  for the head tag, if a cached lemma fits *)
-    fun lemma_instance (tag: string) (a1: Class.Expression list, a2: Class.Expression list)
-                       (goal: Truth.Expression) : Thm option =
+    (* The instances of the cached lemmas that lead from T(a1..an) to T(b1..bn), one for each block with an argument that
+       changes, each with the two sides of its equations:
+         |- (ai = bi) --> ... --> T(b1..bh, ai.., aj..an) = T(b1..bh, bi.., aj..an)   (or <->), for the block i..j-1.
+       goal: what the whole chain says; a definition with one block has to give it at once. *)
+    fun lemma_instances (tag: string) (a1: Class.Expression list, a2: Class.Expression list)
+                        (goal: Truth.Expression) : (Thm * Class.Expression list * Class.Expression list) list option =
       let
         val n = List.length a1
+        val blocks = argument_blocks n
+        fun instance c (block, places) from =
+          Option.map (fn lem => (DefGen.inst_all lem (from @ values_at places a2), values_at places a1, values_at places a2)) (cong_lemma c block)
+        fun chain _ [] _ = SOME []
+          | chain c ((block, places) :: rest) from =
+              if values_at places a1 = values_at places a2 then chain c rest from
+              else case instance c (block, places) from of
+                       NONE => NONE
+                     | SOME th => Option.map (fn ths => th :: ths) (chain c rest (at_places places a2 from))
+        fun fits [(th, xs, _)] = List.length blocks > 1 orelse strip_impls (List.length xs) (concl th) = SOME goal
+          | fits ths = not (null ths)
         fun try [] = NONE
           | try (c :: cs) =
               if PedestalDefinitions.def_arity c <> n orelse List.length a2 <> n then try cs
               else
-                case cong_lemma c of
-                    NONE => try cs
-                  | SOME lem =>
-                      (let val th = DefGen.inst_all lem (a1 @ a2) in
-                         if strip_impls n (concl th) = SOME goal then SOME th else try cs
-                       end handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt | _ => try cs)
+                (case chain c (ListPair.zip (List.tabulate (List.length blocks, fn i => i), blocks)) a1 of
+                     SOME ths => if fits ths then SOME ths else try cs
+                   | NONE => try cs)
+                handle Thread.Thread.Interrupt => raise Thread.Thread.Interrupt | _ => try cs
       in
         try (certs_for tag)
       end
@@ -570,16 +605,18 @@ struct
       else ListPair.unzip (ListPair.map (fn (p, q) => fcong env p q) (ps, qs))
 
     (* p <-> Dp,  q <-> Dq  (definitional),  Dp ~ Dq  (recursive) *)
-    (* G |- lemma-instance with its n argument equations discharged *)
-    and discharge_args (env: env) (lem: Thm) (a1: Class.Expression list) (a2: Class.Expression list) : Thm =
+    (* G |- lemma-instance with its argument equations discharged *)
+    and discharge_args (env: env) (lem: Thm, a1: Class.Expression list, a2: Class.Expression list) : Thm =
       ListPair.foldl (fn (x, y, th) => MP (tcong env x y) th) (weak_g env lem) (a1, a2)
 
     and lemma_route_tm (env: env) (s: Class.Expression) (t: Class.Expression) : Thm option =
       case (class_head s, class_head t) of
           (SOME (tag, a1), SOME (tag', a2)) =>
             if tag = tag' then
-              Option.map (fn lem => discharge_args env lem a1 a2)
-                         (lemma_instance tag (a1, a2) (Eq s t))
+              Option.map (fn lems => let val ths = List.map (discharge_args env) lems
+                                       val th = List.foldl (fn (th, so_far) => eq_trans env so_far th) (hd ths) (tl ths)
+                                     in if concl th = Eq s t then th else raise EqSubstError "congruence lemmas with another conclusion" end)
+                         (lemma_instances tag (a1, a2) (Eq s t))
             else NONE
         | _ => NONE
 
@@ -590,8 +627,15 @@ struct
       case (pred_head p, pred_head q) of
           (SOME (tag, a1), SOME (tag', a2)) =>
             if tag = tag' then
-              Option.map (fn lem => split_iff (discharge_args env lem a1 a2))
-                         (lemma_instance tag (a1, a2) (EInject (HP (TpIff (p, q)))))
+              Option.map (fn lems =>
+                           let
+                             val ths = List.map (discharge_args env) lems
+                             val _ = (#1 (lhs_rhs_iff (hd ths)) = p andalso #2 (lhs_rhs_iff (List.last ths)) = q)
+                                     orelse raise EqSubstError "congruence lemmas with another conclusion"
+                             fun join ((f, r), (so_far, back)) = (DefGen.impl_trans so_far f, DefGen.impl_trans r back)
+                             val both = List.map split_iff ths
+                           in List.foldl join (hd both) (tl both) end)
+                         (lemma_instances tag (a1, a2) (EInject (HP (TpIff (p, q)))))
             else NONE
         | _ => NONE
 
@@ -809,8 +853,9 @@ struct
 
     (* Closed congruence of a plain class-operator or predicate definition:
          |- forall X1..Xn Y1..Yn. (X1 = Y1) --> ... --> (Xn = Yn) --> (F(X) = F(Y))
-         |- forall X1..Xn Y1..Yn. (X1 = Y1) --> ... --> (Xn = Yn) --> (P(X) <-> P(Y))  *)
-    fun congruence_closed (cert: PedestalDefinitions.def_cert) (xs: Variable list) (ys: Variable list) : Thm =
+         |- forall X1..Xn Y1..Yn. (X1 = Y1) --> ... --> (Xn = Yn) --> (P(X) <-> P(Y))
+       places: the arguments that change; ys has a variable for each of them, and the others are the same on both sides. *)
+    fun congruence_closed (cert: PedestalDefinitions.def_cert) (places: int list) (xs: Variable list) (ys: Variable list) : Thm =
       let
         val name = PedestalDefinitions.def_name cert
         val n = PedestalDefinitions.def_arity cert
@@ -818,19 +863,23 @@ struct
         val _ =
           if not (is_plain cert) orelse def_lhs_tag cert = NONE then raise EqSubstError ("congruence " ^ name ^ ": not a plain definition")
           else if n = 0 then raise EqSubstError ("congruence " ^ name ^ ": nullary")
-          else if List.length xs <> n orelse List.length ys <> n then
+          else if List.length xs <> n orelse List.length ys <> List.length places then
             raise EqSubstError ("congruence " ^ name ^ ": wrong number of variables")
           else ()
-        val eq_fms = ListPair.map (fn (x, y) => Eq (EVar x) (EVar y)) (xs, ys)
+        val eq_fms = ListPair.map (fn (x, y) => Eq (EVar x) (EVar y)) (values_at places xs, ys)
+        (* the arguments of the right side *)
+        val zs = List.tabulate (n, fn i => case List.find (fn (place, _) => place = i) (ListPair.zip (places, ys)) of
+                                               SOME (_, y) => y
+                                             | NONE => List.nth (xs, i))
         val gl = List.rev eq_fms
         fun hyp_at i =
           let val e = List.nth (gl, i)
           in Thm.alias "hypothesis" (fn _ => Weak (ctx_l (List.take (gl, i))) (InCtx (ctx_l (List.drop (gl, i + 1))) (Ident Fau e))) [] end
-        val env = mk_env (List.tabulate (n, hyp_at))
+        val env = mk_env (List.tabulate (List.length places, hyp_at))
         (* [WHY] the head being proved must be unfolded, not answered from its own lemma *)
         val _ = lemma_in_progress := name :: !lemma_in_progress
         val ux = DefGen.unfold cert (List.map EVar xs)
-        val uy = DefGen.unfold cert (List.map EVar ys)
+        val uy = DefGen.unfold cert (List.map EVar zs)
         fun pop () = lemma_in_progress := List.filter (fn m => m <> name) (!lemma_in_progress)
         val body =
           (if PedestalDefinitions.def_is_predicate cert
@@ -849,19 +898,23 @@ struct
     fun is_congruence_candidate (cert: PedestalDefinitions.def_cert) : bool =
       is_plain cert andalso PedestalDefinitions.def_arity cert > 0 andalso def_lhs_tag cert <> NONE
 
-    fun congruence_thm (cert: PedestalDefinitions.def_cert) : Thm =
+    fun congruence_at (cert: PedestalDefinitions.def_cert) (places: int list) : Thm =
       let
         val n = PedestalDefinitions.def_arity cert
+        val k = List.length places
         val xs = List.map (fn v => v) (List.take (PedestalDefinitions.def_vars cert, n))
         val pool = List.map zero_name ["P", "Q", "R", "S", "T", "U", "W", "Y", "Z", "M", "N"]
         val avail = List.filter (fn v => not (List.exists (fn x => x = v) xs)) pool
       in
-        congruence_closed cert xs (List.take (avail, n))
+        congruence_closed cert places xs (List.take (avail, k))
         handle EqSubstError m => raise EqSubstError m
-             | _ => congruence_closed cert xs (List.tabulate (n, fn _ => DefGen.fresh_var ()))
+             | _ => congruence_closed cert places xs (List.tabulate (k, fn _ => DefGen.fresh_var ()))
       end
+    (* the congruence in all arguments at once, also of a definition with several blocks *)
+    fun congruence_thm (cert: PedestalDefinitions.def_cert) : Thm =
+      congruence_at cert (List.tabulate (PedestalDefinitions.def_arity cert, fn i => i))
 
-    val _ = lemma_builder := congruence_thm
+    val _ = lemma_builder := congruence_at
 
     (* Rewrite class subterms of a definiens: hook t = SOME t' replaces t by t' (then t' is
        traversed); NONE descends. The syntax of PedestalDefinitions.rename_class / rename_truth. *)

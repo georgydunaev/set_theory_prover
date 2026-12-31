@@ -452,6 +452,7 @@ struct
                    | SOME "times" => "timesNat (a0, a1)"
                    | SOME "ord8" => "ord8 a0"
                    | SOME "eqString" => "eqString (a0, a1)"
+                   | SOME "ltString" => "ltString (a0, a1)"
                    | SOME partial => "(case " ^ partial ^ " a0 of SOME v => v | NONE => " ^ rules () ^ ")"
                    | NONE => rules ()
               end

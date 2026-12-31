@@ -30,30 +30,31 @@ in
         in {gl = gl,steps = steps,xName = xName,xTerm = xTerm,sTerm = sTerm,notFreeSteps = notFreeSteps,syntax = syntax,r = r,
             scopeFact = scopeFact,ownVariableFact = ownVariableFact,stepAt = stepAt,names = names,unequal = unequal} end
   fun codeTerms (x,s,t,u) = conjAll [In x nameCodes,isCodeTerm (x,t),isCodeTerm (s,u)]
-  (* what is known of the image q of the part p in the scope of y, where T derives that (p,q) is a pair of the substitution *)
-  fun scopePremise (D,x,s,r) (y,p,q) =
-    Or (And (Eq y x) (Eq q p))
-       (And (Neg (Eq y x)) (And (derivesMember (D,pr (p,q),r)) (Or (In p (notFreeCodes x)) (In s (notFreeCodes y)))))
-  (* scopePremise from the premise of a rule, by out : (p,q) in W  ==>  DerivesMember(D,(p,q),r) *)
-  fun carryScope out goal either =
-    let val (l,m) = dest_or (concl either) val (left,right) = dest_or goal
-        val h = hyp (l :: gl_of either) l and h' = hyp (m :: gl_of either) m
-    in orE either (orI1 right h) (orI2 left (andI (andE1 h') (andI (out (andE1 (andE2 h'))) (andE2 (andE2 h'))))) end
-  (* The scope of a bound variable y, for p and its image q of this sort: T derives ScopeSubstitution at their code terms, the
-     premise of the rules for binders.
+  (* The premises of the lemmas about a scope: T derives the formulas for substitution, and t and u are the code terms of the
+     name x and of s;  a, b, c are the code terms of y, p, q.
+     [WHY] Defined: with its premises written out, each lemma had 252 symbols, and the limit is 160
+     (tools/check_statement_sizes.py). *)
+  val substitutionSettingDef = CodeDefinitions.condition "def_substitution_setting" "SubstitutionSetting" [vD,vx,vs,vt,vu] []
+    (fn [D,x,s,t,u] => (fn _ => And (derivesSubstitutionSteps D) (codeTerms (x,s,t,u))) | _ => err "SubstitutionSetting")
+  val scopeCodeTermsDef = CodeDefinitions.condition "def_scope_code_terms" "ScopeCodeTerms" (map vari ["y","p","q","a","b","c"]) []
+    (fn [y,p,q,a,b,c] => (fn _ => conjAll [isCodeTerm (y,a),isCodeTerm (p,b),isCodeTerm (q,c)]) | _ => err "ScopeCodeTerms")
+  val relation = CodeDefinitions.relation
+  (* The scope of a bound variable y, for p and its image q of this sort, where T derives that (p,q) is a pair of the
+     substitution: T derives ScopeSubstitution at their code terms, the premise of the rules for binders.
      [WHY] A lemma for each sort of the part: thm_derives_substitution_pairs needs it at each of the 14 rules with a binder. *)
   val scopeLemmas = map (fn (name,sort) => (sort,
     law name ([vD,vx,vs,vt,vu] @ map vari ["y","p","q","a","b","c"]) (fn [D,x,s,t,u,y,p,q,a',b',c'] =>
-      suppose [] (derivesSubstitutionSteps D) (fn steps =>
-      suppose (gl_of steps) (codeTerms (x,s,t,u)) (fn given =>
-      suppose (gl_of given) (conjAll [In y nameCodes,In p (sortOf sort),In q (sortOf sort)]) (fn sorts =>
-      suppose (gl_of sorts) (conjAll [isCodeTerm (y,a'),isCodeTerm (p,b'),isCodeTerm (q,c')]) (fn terms =>
-      suppose (gl_of terms) (scopePremise (D,x,s,substitutionPairsCode (t,u)) (y,p,q)) (fn either =>
+      suppose [] (relation "SubstitutionSetting" [D,x,s,t,u]) (fn both =>
+      suppose (gl_of both) (relation "ScopeCodeTerms" [y,p,q,a',b',c']) (fn terms =>
+      suppose (gl_of terms) (inScope x s y (sortOf sort) p q (derivedClass (D,substitutionPairsCode (t,u)))) (fn scope =>
         let
+          val both = fwd (unf substitutionSettingDef [D,x,s,t,u]) both
+          val (steps,given) = (andE1 both,andE2 both)
           val {xName,xTerm,sTerm,notFreeSteps,syntax,r,scopeFact,names,unequal,...} = setting (D,x,t,u) steps given
-          val gl = gl_of either
-          val [yIn,pIn,qIn] = ClosureKit.splitAnd 3 (lift gl sorts)
-          val [yT,pT,qT] = ClosureKit.splitAnd 3 (lift gl terms)
+          val gl = gl_of scope
+          val [yIn,pIn,qIn,either] = ClosureKit.splitAnd 4
+            (fwd (unf def_scope_substitution_cert [x,s,y,sortOf sort,p,q,derivedClass (D,r)]) scope)
+          val [yT,pT,qT] = ClosureKit.splitAnd 3 (lift gl (fwd (unf scopeCodeTermsDef [y,p,q,a',b',c']) terms))
         in
             let
               val a = classCode sort val (tY,tP,tQ) = (codeTermOf yT,codeTermOf pT,codeTermOf qT)
@@ -77,7 +78,7 @@ in
                 in rw (eqSym sameQ) goal (rw (eqSym sameY) (provable (D,scopeCode [t,u,tY,a,tP,tP,r])) th) end
               val free =
                 let
-                  val different = andE1 h' val related = andE1 (andE2 h') and reason = andE2 (andE2 h')
+                  val different = andE1 h' val related = outOfClass (D,r) (andE1 (andE2 h')) and reason = andE2 (andE2 h')
                   val (pFree,sFree) = dest_or (concl reason)
                   fun conclude which fact lastFact =
                     let
@@ -93,7 +94,7 @@ in
                          (andI (at nIn fact) (at nT fact))) fact) (at cT fact) end
                   val f = hyp (pFree :: gl_of h') pFree and g = hyp (sFree :: gl_of h') sFree
                 in orE reason (conclude NotFreeInPart f (freeAt xName xT pT f)) (conclude NotFreeInValue g (freeAt yIn yT sT g)) end
-            in orE either bound free end end)))))
+            in orE either bound free end end)))
       | _ => err name)))
     [("lem_derives_scope_in_formula",Formula),("lem_derives_scope_in_term",Term)]
   val thm_derives_substitution_pairs = law "thm_derives_substitution_pairs" [vD,vx,vs,vt,vu,vz] (fn [D,x,s,t,u,z] =>
@@ -102,15 +103,17 @@ in
         let
           val {gl,steps,xName,xTerm,sTerm,syntax,r,ownVariableFact,stepAt,names,unequal,...} = setting (D,x,t,u) steps given
           val W = derivedClass (D,r)
+          val setFact = bwd (unf substitutionSettingDef [D,x,s,t,u]) (andI steps (lift gl given))
           (* the same for the parts of a rule: either says that (p,q) is in W *)
           fun scopeAt sort yIn pIn qIn either (yT,pT,qT) =
             let
               val gl = gl_of yT
               val lemma = #2 (valOf (List.find (fn (k,_) => k = sort) scopeLemmas))
-              val derived = carryScope (outOfClass (D,r)) (scopePremise (D,x,s,r) (subject yIn,subject pIn,subject qIn)) either
-              val th = allE lemma [D,x,s,t,u,subject yIn,subject pIn,subject qIn,codeTermOf yT,codeTermOf pT,codeTermOf qT]
-              fun all facts = ClosureKit.joinAnd (map (lift gl) facts)
-            in List.foldl (fn (f,th) => use th f) (lift gl th) [lift gl steps,lift gl given,all [yIn,pIn,qIn],all [yT,pT,qT],derived] end
+              val (y,p,q) = (subject yIn,subject pIn,subject qIn)
+              val (a',b',c') = (codeTermOf yT,codeTermOf pT,codeTermOf qT)
+              val terms = bwd (unf scopeCodeTermsDef [y,p,q,a',b',c']) (ClosureKit.joinAnd (map (lift gl) [yT,pT,qT]))
+              val scope = bwd (unf def_scope_substitution_cert [x,s,y,sortOf sort,p,q,W]) (ClosureKit.joinAnd (map (lift gl) [yIn,pIn,qIn,either]))
+            in List.foldl (fn (f,th) => use th f) (lift gl (allE lemma [D,x,s,t,u,y,p,q,a',b',c'])) [lift gl setFact,terms,scope] end
           val closed = closedI letterNames (substitutionRules (x,s)) (substitutionClosure (x,s)) gl W (fn place => fn ts => fn facts =>
             let
               val (i,st as {domain,shape,result},kind) = List.nth (ruleSteps,place)

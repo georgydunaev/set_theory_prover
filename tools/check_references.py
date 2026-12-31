@@ -62,7 +62,7 @@ def code_identifiers():
     root = os.path.join(REPO_DIR, "program")
     for dirpath, dirs, files in os.walk(root):
         for f in files:
-            if f.endswith((".ML", ".mktd3")):
+            if f.endswith((".ML", ".mktd1", ".mktd3")):
                 ids.update(BARE.findall(open(os.path.join(dirpath, f), encoding="utf-8", errors="replace").read()))
     # [WHY] Theorems declared in .mktd3 programs are code too.
     for dirpath, dirs, files in os.walk(os.path.join(REPO_DIR, "program/mktd3/examples")):
@@ -101,6 +101,12 @@ def book_files():
     return [os.path.join(root, f) for f in files]
 
 
+def library_folders():
+    """The folders of the outlines of the libraries, which tools/library_outlines.py writes."""
+    with open(os.path.join(REPO_DIR, "docs/reference/library_outlines.txt"), encoding="utf-8") as spec:
+        return re.findall(r"^@ (\w+)", spec.read(), re.M)
+
+
 def site_files(repo):
     root = os.path.join(WS, repo)
     out = []
@@ -110,7 +116,7 @@ def site_files(repo):
         # MKTD2/, MKTD3/); like generated/ they are not hand-written and were flagged by the hundred. outlines/ holds copies of their outlines,
         # glossary/ and decisions/ pages written from docs/, which are checked there.
         if dirpath == root:
-            dirs[:] = [d for d in dirs if d not in ("outlines", "glossary", "decisions", "NBGT", "BASE", "MKTDS", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
+            dirs[:] = [d for d in dirs if d not in (*library_folders(), "outlines", "glossary", "decisions", "NBGT", "BASE", "MKTDS", "MKTD1A", "MKTD1B", "MKTD2", "MKTD3", "ZFCT", "ROCQ", "LEAN3", "LEAN4", "HoTT", "DIHoTT", "AnTT", "HiObTT", "CuAgda", "SimplexTT",
                                                    "ISABELLE",
                                                  "Metamath")]
         for f in files:

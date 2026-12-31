@@ -16,9 +16,9 @@ Axioms (15)
   axm_union_set
   axm_tarski_universes
   pst_proof_irrelevance
+  axm_size_limitation
   pst_funext
   pst_funext_small
-  axm_size_limitation
 
 Not written as a theory file (0)
 
@@ -26,14 +26,11 @@ Not written as a theory file (0)
 Written, not accepted (0)
 
 
-Abbreviations, accepted (387)
+Abbreviations, accepted (418)
 
   abbrevFm Iff
   abbrevFm Or
   abbrevFm True
-  abbrevFm ConjList
-  abbrevFm DisjList
-  abbrevFm InPropList
   abbrevFm isSet
   abbrevFm isProper
   abbrevTerm EmptySet
@@ -51,9 +48,12 @@ Abbreviations, accepted (387)
   abbrevTerm Pair
   abbrevFm isFunc
   abbrevFm AtMostOne
+  abbrevFm has_value_in
   abbrevFm ClassMap
   abbrevFm isInjective
   abbrevFm CardLessEq
+  abbrevFm card_bound
+  abbrevTerm card_bounds
   abbrevTerm Cardinality
   abbrevFm isCard
   abbrevFm isHereditary
@@ -71,19 +71,127 @@ Abbreviations, accepted (387)
   abbrevFm isClassFunction
   abbrevFm isIndexedUnionClosed
   abbrevFm isLimitOrd
+  abbrevFm same_values
   abbrevFm FamEqOver
   abbrevFm FamEq
+  abbrevTerm IdentityClassFunction
+  abbrevFm FamInOver
+  abbrevFm FamIn
+  abbrevFm isNonemptyLimitOrd
+  abbrevFm isClassInjection
+  abbrevTerm Complement
+  abbrevTerm Difference
+  abbrevTerm RelConverse
+  abbrevTerm sum_step
+  abbrevTerm OrdSum
+  abbrevTerm product_step
+  abbrevTerm OrdProduct
+  abbrevTerm power_step
+  abbrevTerm OrdPower
+  abbrevTerm left_copy
+  abbrevTerm right_copy
+  abbrevTerm DisjointUnion
+  abbrevTerm CardSum
+  abbrevTerm CardProduct
+  abbrevTerm CardPower
+  abbrevTerm aleph_step
+  abbrevTerm Aleph
+  abbrevFm relation_on
+  abbrevFm reflexive_on
+  abbrevFm symmetric
+  abbrevFm transitive
+  abbrevFm Equivalence
+  abbrevFm antisymmetric
+  abbrevFm PartialOrder
+  abbrevFm irreflexive
+  abbrevFm StrictOrder
+  abbrevFm trichotomous_on
+  abbrevFm first_in
+  abbrevFm well_founded_on
+  abbrevFm WellOrder
+  abbrevFm total_on
+  abbrevFm LinearOrder
+  abbrevPrf def_iff
+  abbrevPrf eq_subst
+  abbrevPrf eq_sym
+  abbrevPrf eq_trans
+  abbrevPrf or_inl
+  abbrevPrf or_inr
+  abbrevPrf or_elim
+  abbrevFm ConjList
+  abbrevFm DisjList
+  abbrevFm InPropList
+  abbrevTerm append_props
+  abbrevTerm chosen_set
+  abbrevTerm counterexample
+  abbrevPrf successor_cases
+  abbrevFm in_diagonal
+  abbrevTerm cantor_diagonal
+  abbrevFm below_card_bounds
+  abbrevTerm omega_below
+  abbrevTerm one_pair
+  abbrevTerm one_pair_pair
+  abbrevFm is_russell_class
+  abbrevFm has_value
+  abbrevFm in_some_value
+  abbrevFm all_members_equal
+  abbrevTerm dp_tag1
+  abbrevTerm dp_tag2
+  abbrevTerm dp_sss
+  abbrevFm dp_tagged
+  abbrevFm dp_header
+  abbrevFm dp_payload
+  abbrevFm dp_mark
+  abbrevFm dp_member
+  abbrevTerm dp_in
+  abbrevPrf dp_set_ss
+  abbrevPrf dp_set_sss
+  abbrevPrf dp_not_empty
+  abbrevPrf dp_sng_inj
+  abbrevPrf dp_sss_inj
+  abbrevPrf dp_f1
+  abbrevPrf dp_f2
+  abbrevPrf dp_f3
+  abbrevPrf dp_f4
+  abbrevPrf dp_f5
+  abbrevPrf dp_f6
+  abbrevTerm ms_p3
+  abbrevTerm ms_base
+  abbrevPrf ms_restrict
+  abbrevPrf ms_member_from_eq
+  abbrevPrf ms_lift
+  abbrevPrf ms_in_base
+  abbrevPrf ms_n_in_base
+  abbrevPrf ms_below
+  abbrevPrf ms_place
+  abbrevPrf dp_own_component
+  abbrevPrf dp_other_component
+  abbrevPrf dp_in_mark
+  abbrevPrf ms_up
+  abbrevPrf dp_component_set
+  abbrevFm dp_no_sss
+  abbrevPrf dp_projection
+  abbrevPrf eq_cong_pr1
+  abbrevPrf eq_cong_pr2
+  abbrevFm takes_to
+  abbrevFm comp_step
+  abbrevFm rel_comp
+  abbrevFm follows_step
+  abbrevFm agree_below
+  abbrevFm family_entry
+  abbrevFm some_family_entry
+  abbrevFm pigraph_unfolded
   abbrevTerm Unit
   abbrevTerm Tt
-  abbrevTerm Bool
   abbrevTerm Empty
+  abbrevTerm EmptyElim
+  abbrevTerm Bool
   abbrevTerm NatArity
   abbrevTerm NatW
   abbrevTerm SuccW
   abbrevTerm ZeroW
   abbrevFm IsZeroW
   abbrevTerm PredW
-  abbrevTerm EmptyElim
   abbrevTerm ListArity
   abbrevTerm ListW
   abbrevTerm ConsW
@@ -117,115 +225,40 @@ Abbreviations, accepted (387)
   abbrevTerm TreeWS
   abbrevTerm LeafWS
   abbrevTerm BranchWS
-  abbrevTerm IdentityClassFunction
-  abbrevFm FamInOver
-  abbrevFm FamIn
-  abbrevFm isNonemptyLimitOrd
-  abbrevFm isClassInjection
-  abbrevTerm Complement
-  abbrevTerm Difference
-  abbrevTerm RelConverse
-  abbrevTerm OrdSum
-  abbrevTerm OrdProduct
-  abbrevTerm OrdPower
-  abbrevTerm DisjointUnion
-  abbrevTerm CardSum
-  abbrevTerm CardProduct
-  abbrevTerm CardPower
-  abbrevTerm Aleph
-  abbrevFm Equivalence
-  abbrevFm PartialOrder
-  abbrevFm StrictOrder
-  abbrevFm WellOrder
-  abbrevFm LinearOrder
-  abbrevPrf def_iff
-  abbrevPrf eq_subst
-  abbrevPrf eq_sym
-  abbrevPrf eq_trans
-  abbrevPrf or_inl
-  abbrevPrf or_inr
-  abbrevPrf or_elim
-  abbrevTerm append_props
-  abbrevTerm chosen_set
-  abbrevTerm counterexample
-  abbrevPrf successor_cases
-  abbrevFm card_bound
-  abbrevTerm card_bounds
-  abbrevFm in_diagonal
-  abbrevTerm cantor_diagonal
-  abbrevTerm omega_below
-  abbrevTerm one_pair
-  abbrevTerm one_pair_pair
-  abbrevFm has_value
-  abbrevFm in_some_value
-  abbrevFm all_members_equal
-  abbrevTerm dp_tag1
-  abbrevTerm dp_tag2
-  abbrevTerm dp_sss
-  abbrevFm dp_tagged
-  abbrevFm dp_header
-  abbrevFm dp_payload
-  abbrevFm dp_mark
-  abbrevFm dp_member
-  abbrevTerm dp_in
-  abbrevPrf dp_set_ss
-  abbrevPrf dp_set_sss
-  abbrevPrf dp_not_empty
-  abbrevPrf dp_sng_inj
-  abbrevPrf dp_sss_inj
-  abbrevPrf dp_f1
-  abbrevPrf dp_f2
-  abbrevPrf dp_f3
-  abbrevPrf dp_f4
-  abbrevPrf dp_empty_not_in_sss
-  abbrevPrf dp_f5
-  abbrevPrf dp_f6
-  abbrevPrf dp_f7
-  abbrevPrf dp_f8
-  abbrevTerm ms_p3
-  abbrevTerm ms_base
-  abbrevPrf ms_restrict
-  abbrevPrf ms_member_from_eq
-  abbrevPrf ms_lift
-  abbrevPrf ms_in_base
-  abbrevPrf ms_n_in_base
-  abbrevPrf ms_below
-  abbrevPrf ms_place
-  abbrevPrf dp_own_component
-  abbrevPrf dp_other_component
-  abbrevPrf dp_in_mark
-  abbrevPrf ms_up
-  abbrevPrf dp_component_set
-  abbrevPrf dp_projection
-  abbrevPrf eq_cong_pr1
-  abbrevPrf eq_cong_pr2
-  abbrevFm comp_step
-  abbrevFm rel_comp
-  abbrevFm follows_step
-  abbrevFm agree_below
-  abbrevFm family_entry
-  abbrevFm some_family_entry
-  abbrevFm pigraph_unfolded
+  abbrevFm IsZeroWS
+  abbrevTerm PredWS
+  abbrevFm isNilWS
+  abbrevTerm HeadOrWS
+  abbrevTerm TailWS
+  abbrevFm isLeafWS
+  abbrevTerm LabelOrWS
+  abbrevTerm LeftWS
+  abbrevTerm RightWS
   abbrevFm pair_from
   abbrevFm pair_in
   abbrevFm class_map_unfolded
   abbrevFm func_unfolded
   abbrevFm injective_unfolded
   abbrevFm preuniverse_unfolded
-  abbrevFm no_common_member
+  abbrevFm disjoint
+  abbrevFm comparable
+  abbrevFm least_by_inclusion
   abbrevFm ordered_by_membership
+  abbrevFm predecessor_in
   abbrevFm edge_at
   abbrevFm edge_from
   abbrevTerm relation_graph
   abbrevFm shrink_kept
   abbrevFm shrink_moved
-  abbrevFm shrink_case
   abbrevFm shrink_relation
   abbrevFm converse_edge
+  abbrevFm some_converse_edge
+  abbrevFm least_by_cardinality
   abbrevFm below_omega
   abbrevFm covers
   abbrevFm single_valued
   abbrevTerm fiber
+  abbrevFm chosen_for
   abbrevTerm kpair
   abbrevFm kuratowski_function
   abbrevFm reached
@@ -233,7 +266,9 @@ Abbreviations, accepted (387)
   abbrevFm unreached
   abbrevTerm diagonal_value
   abbrevTerm diagonal_graph
+  abbrevTerm tagged_members
   abbrevFm pair_of_at
+  abbrevFm universe_with
   abbrevFm recursion_closed
   abbrevFm derived_from
   abbrevFm derived_at
@@ -245,7 +280,6 @@ Abbreviations, accepted (387)
   abbrevFm pairs_only
   abbrevFm pair_at
   abbrevFm step_bound
-  abbrevFm has_value_in
   abbrevFm recursion_at
   abbrevFm recursion_equation
   abbrevPrf on_below
@@ -263,10 +297,13 @@ Abbreviations, accepted (387)
   abbrevFm pair_gives
   abbrevFm below_iterated
   abbrevFm iterated_member
+  abbrevFm iterated_value
   abbrevFm in_applied_value
   abbrevFm in_earlier_value
+  abbrevFm equal_over
+  abbrevFm nearly_carries_iteration
   abbrevFm carries_iteration
-  abbrevTerm sum_step
+  abbrevTerm naturals_with
   abbrevFm is_sum
   abbrevFm sum_tail
   abbrevFm sum_member
@@ -274,7 +311,6 @@ Abbreviations, accepted (387)
   abbrevPrf sum_high
   abbrevFm is_difference
   abbrevFm has_difference
-  abbrevTerm product_step
   abbrevFm is_product
   abbrevFm product_at
   abbrevFm product_member
@@ -282,7 +318,6 @@ Abbreviations, accepted (387)
   abbrevFm is_quotient
   abbrevFm quotient_at
   abbrevFm has_quotient
-  abbrevTerm power_step
   abbrevFm power_tail
   abbrevFm ordinal_valued
   abbrevFm strictly_increasing
@@ -297,22 +332,21 @@ Abbreviations, accepted (387)
   abbrevTerm collapse_graph
   abbrevTerm collapse
   abbrevFm collapse_at
+  abbrevFm collapse_of
   abbrevTerm value_image
   abbrevFm time_second
   abbrevFm time_first
   abbrevFm splits
+  abbrevFm jointly_injective
   abbrevFm is_row
   abbrevTerm rows
-  abbrevFm disjoint
   abbrevFm glued_first
   abbrevFm glued_second
   abbrevFm glued
-  abbrevTerm left_copy
-  abbrevTerm right_copy
   abbrevFm op_pair
   abbrevTerm map_of
   abbrevFm op_into
-  abbrevFm same_values
+  abbrevFm values_tell_apart
   abbrevFm has_source
   abbrevFm is_source
   abbrevTerm source
@@ -341,6 +375,8 @@ Abbreviations, accepted (387)
   abbrevPrf power_size
   abbrevTerm shifted
   abbrevFm block_rule
+  abbrevTerm place_in_product
+  abbrevFm placed_by
   abbrevTerm square
   abbrevTerm block_step
   abbrevTerm block_start
@@ -349,6 +385,7 @@ Abbreviations, accepted (387)
   abbrevFm in_some_block
   abbrevTerm place
   abbrevTerm place_of
+  abbrevFm place_of_triple
   abbrevTerm upper
   abbrevTerm pair_place
   abbrevFm ordinal_pair
@@ -358,9 +395,9 @@ Abbreviations, accepted (387)
   abbrevPrf own_cardinality
   abbrevFm infinite_cardinal
   abbrevTerm infinite_cardinals
-  abbrevTerm aleph_step
   abbrevPrf infinite_member
   abbrevTerm reaching
+  abbrevFm aleph_at
   abbrevTerm cardinals
   abbrevTerm step_on_cardinals
   abbrevTerm cardinal_recursor
@@ -376,12 +413,10 @@ Abbreviations, accepted (387)
   abbrevTerm position
   abbrevTerm collapsed
   abbrevFm composite_edge
+  abbrevFm related_from
+  abbrevTerm related_to
   abbrevFm onto
   abbrevTerm identity_on
-  abbrevFm reflexive_on
-  abbrevFm symmetric
-  abbrevFm transitive
-  abbrevFm relation_on
   abbrevFm equivalence_unfolded
   abbrevPrf eq_relation
   abbrevPrf eq_reflexive
@@ -390,12 +425,6 @@ Abbreviations, accepted (387)
   abbrevTerm quotient_map
   abbrevFm respects
   abbrevTerm induced_map
-  abbrevFm antisymmetric
-  abbrevFm irreflexive
-  abbrevFm total_on
-  abbrevFm trichotomous_on
-  abbrevFm first_in
-  abbrevFm well_founded_on
   abbrevFm partial_order_unfolded
   abbrevPrf po_relation
   abbrevPrf po_reflexive
@@ -412,11 +441,13 @@ Abbreviations, accepted (387)
   abbrevTerm upper_bounds
   abbrevFm supremum
   abbrevTerm strict_part
+  abbrevFm at_or_below_all
+  abbrevTerm members_without
   abbrevTerm initial_segment
   abbrevFm member_pair
   abbrevTerm membership_on
 
-Proved (836)
+Proved (860)
 
   thm_a01
   thm_a02
@@ -541,6 +572,7 @@ Proved (836)
   thm_if_dep_false_branch
   thm_model_stratification_trans
   thm_singleton_elem_eq
+  thm_choice_of_singleton
   thm_singleton_subset_upair_left
   thm_singleton_subset_upair_right
   thm_inter_subset_union
@@ -670,6 +702,9 @@ Proved (836)
   thm_pigraph_subset_of_equal_family
   thm_pigraph_ext
   thm_unit_eta
+  thm_empty_function_values
+  thm_unit_function_values
+  thm_bool_function_values
   thm_natw_zero_not_succ
   thm_natw_succ_inj
   thm_natw_induction
@@ -730,6 +765,7 @@ Proved (836)
   def_class_map
   thm_class_map_func
   thm_class_map_total
+  thm_pigraph_domain
   thm_pigraph_characterization
   def_at_most_one
   def_injective
@@ -819,7 +855,7 @@ Proved (836)
   thm_union_of_successor
   thm_ordinal_successor_or_limit
   thm_relation_graph_edge
-  thm_rel_converse_edge
+  thm_rel_converse_pair
   thm_dunaev_rel_inverse_involutive
   thm_card_less_eq_by_relation
   thm_subclass_implies_card_less_eq
@@ -838,6 +874,7 @@ Proved (836)
   thm_universe_not_card_less_eq_member
   thm_universe_inter_on_is_ordinal
   thm_universe_inter_on_not_member
+  thm_universe_smaller_subclass_is_member
   thm_universe_card_less_eq_its_ordinals
   thm_ordinals_not_card_less_eq_ordinal
   thm_set_card_less_eq_some_ordinal
@@ -866,6 +903,7 @@ Proved (836)
   thm_cardinal_induction
   thm_least_cardinality_among_ordinals
   thm_cardinality_of_universe
+  thm_at_most_one_of_two_cases
   thm_omega_injection_shrinks
   thm_omega_not_card_less_eq_member
   thm_cardinality_of_omega
@@ -935,13 +973,16 @@ Proved (836)
   thm_iteration_graph_pair
   thm_iteration_pair_in_graph
   thm_iteration_equation
+  thm_iteration_applied_value
   thm_iteration_member
   thm_iteration_start_subset
   thm_iteration_below_subset
   thm_iteration_zero
   thm_iteration_monotone
+  thm_iteration_successor_subset
   thm_iteration_successor
   thm_iteration_limit
+  thm_iteration_general_transfer
   thm_iteration_transfer
   thm_ordinals_closed_under_unions
   thm_one_is_successor_of_zero
@@ -1030,7 +1071,9 @@ Proved (836)
   thm_sets_comparable
   thm_times_pair
   thm_times_member
+  thm_times_pair_members
   thm_pairs_with_equal_parts
+  thm_card_less_eq_into_times
   thm_times_monotone
   thm_times_commutes
   thm_times_associates
@@ -1051,6 +1094,7 @@ Proved (836)
   thm_disjoint_union_commutes
   thm_disjoint_union_associates
   thm_times_subset
+  thm_times_of_union
   thm_times_distributes
   thm_disjoint_union_set
   thm_operation_map_pair
@@ -1064,6 +1108,7 @@ Proved (836)
   thm_maps_value
   thm_maps_equal
   thm_operation_in_maps
+  thm_card_less_eq_into_maps
   thm_maps_set
   thm_maps_monotone
   thm_source_chosen
@@ -1082,6 +1127,8 @@ Proved (836)
   thm_side_left
   thm_side_right
   thm_joined_value
+  thm_joined_values
+  thm_joined_into
   thm_times_of_maps_from
   thm_maps_from_one
   thm_one_member_card
@@ -1204,8 +1251,10 @@ Proved (836)
   thm_universal_class_tight
   thm_rel_compose_edge
   thm_rel_compose_pairs_only
-  thm_rel_converse_pair
   thm_rel_converse_pairs_only
+  thm_restriction_pair
+  thm_related_to_member
+  thm_related_to_monotone
   thm_rel_converse_involutive
   thm_rel_compose_associative
   thm_converse_of_composition
@@ -1220,6 +1269,7 @@ Proved (836)
   thm_inverse_of_bijection
   thm_identity_is_class_map
   thm_identity_pair
+  thm_identity_is_bijection
   thm_compose_identity_left
   thm_compose_identity_right
   thm_function_then_inverse
@@ -1241,16 +1291,21 @@ Proved (836)
   thm_induced_map_unique
   thm_converse_of_partial_order
   thm_converse_of_linear_order
+  thm_subclass_of_linear_order_is_chain
   thm_least_member_unique
   thm_least_member_is_minimal
   thm_minimal_member_of_linear_order_is_least
   thm_greatest_member_is_supremum
+  thm_supremum_unique
   thm_strict_order_asymmetric
   thm_strict_part_pair
   thm_strict_part_of_partial_order
   thm_well_order_has_least
   thm_well_order_induction
   thm_initial_segment_monotone
+  thm_initial_segment_subset
+  thm_initial_segment_downward_closed
+  thm_not_in_own_initial_segment
   thm_initial_segment_determines_member
   thm_membership_on_pair
   thm_membership_well_orders_ordinals

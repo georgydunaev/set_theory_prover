@@ -4,7 +4,7 @@ Every command of this repository, by purpose. The few that one really needs are 
 A new command gets a row here, not in `PROJECT.dev.md`.
 
 All commands run from the root of this repository unless stated otherwise. Its neighbours `foundations` and `obeliskproofassistant.github.io` are expected in the same folder.
-`testing/` is a folder beside them, written by the detached runs (`OBELISK_WS` names the folder that holds all of these; without it, `/botworkspace`). Do not run two large Poly/ML jobs at once (4 GiB container limit).
+`testing/` is a folder beside them, written by the detached runs (`OBELISK_WS` names the folder that holds all of these; without it, `/botworkspace` if this repository is there, else the folder beside this repository: `tools/workspace_paths.py`). Do not run two large Poly/ML jobs at once (4 GiB container limit).
 
 ## Set up a container
 - `apt-get install -y polyml libpolyml-dev strace`; for the articles also

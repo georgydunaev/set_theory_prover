@@ -52,13 +52,17 @@ term theorem thm_pairs_with_equal_parts :
              (snd (snd (thm_times_member A B p hp)))))
          (eq_sym q (DOPair (DunaevPr1 q) (DunaevPr2 q)) (snd (snd (thm_times_member C D q hq))))));
 
+# The operations h and k together tell the members of X apart.
+abbrevFm jointly_injective (X : Class) (h k : (Pi (_ : Class) -> Class)) :=
+  (Pi (x y : Class) (_ : (In x X)) (_ : (In y X)) (_ : (Id Class (h x) (h y))) (_ : (Id Class (k x) (k y))) -> (Id Class x y));
+
 # Two operations that together tell the members of X apart give an injection into B x C.
 term theorem thm_card_less_eq_into_times :
   (Pi (X B C : Class) (h k : (Pi (_ : Class) -> Class)) (_ : (Pi (x : Class) (_ : (In x X)) -> (In (h x) B))) (_ : (Pi (x : Class) (_ : (In x X)) -> (In (k x) C)))
-      (_ : (Pi (x y : Class) (_ : (In x X)) (_ : (In y X)) (_ : (Id Class (h x) (h y))) (_ : (Id Class (k x) (k y))) -> (Id Class x y))) ->
+      (_ : (jointly_injective X h k)) ->
     (CardLessEq X (Times B C)))
   := (fn (X B C : Class) (h k : (Pi (_ : Class) -> Class)) (inh : (Pi (x : Class) (_ : (In x X)) -> (In (h x) B))) (ink : (Pi (x : Class) (_ : (In x X)) -> (In (k x) C)))
-         (inj : (Pi (x y : Class) (_ : (In x X)) (_ : (In y X)) (_ : (Id Class (h x) (h y))) (_ : (Id Class (k x) (k y))) -> (Id Class x y))) =>
+         (inj : (jointly_injective X h k)) =>
        (thm_card_less_eq_by_operation X (Times B C) (fn (x : Class) => (DOPair (h x) (k x)))
          (fn (x : Class) (hx : (In x X)) => (thm_times_pair B C (h x) (k x) (inh x hx) (ink x hx)))
          (fn (x y : Class) (hx : (In x X)) (hy : (In y X)) (e : (Id Class (DOPair (h x) (k x)) (DOPair (h y) (k y)))) =>
@@ -453,13 +457,17 @@ term theorem thm_operation_in_maps :
        (typed (In (map_of A h) (Maps A B))
          ((thm_map_between_sets_is_set (map_of A h) A B sa sb (thm_operation_map A B h into)), (thm_operation_map A B h into))));
 
+# The values h f x for x in D tell the members f of X apart.
+abbrevFm values_tell_apart (X D : Class) (h : (Pi (_ _ : Class) -> Class)) :=
+  (Pi (f k : Class) (_ : (In f X)) (_ : (In k X)) (_ : (Pi (x : Class) (_ : (In x D)) -> (Id Class (h f x) (h k x)))) -> (Id Class f k));
+
 # An operation h of two arguments gives an injection of X into the functions from D to E, if the values h f x for x in D tell the members f of X apart.
 term theorem thm_card_less_eq_into_maps :
   (Pi (X D E : Class) (h : (Pi (_ _ : Class) -> Class)) (_ : (isSet D)) (_ : (isSet E)) (_ : (Pi (f : Class) (_ : (In f X)) -> (op_into D E (fn (x : Class) => (h f x)))))
-      (_ : (Pi (f k : Class) (_ : (In f X)) (_ : (In k X)) (_ : (Pi (x : Class) (_ : (In x D)) -> (Id Class (h f x) (h k x)))) -> (Id Class f k))) ->
+      (_ : (values_tell_apart X D h)) ->
     (CardLessEq X (Maps D E)))
   := (fn (X D E : Class) (h : (Pi (_ _ : Class) -> Class)) (sd : (isSet D)) (se : (isSet E)) (into : (Pi (f : Class) (_ : (In f X)) -> (op_into D E (fn (x : Class) => (h f x)))))
-         (inj : (Pi (f k : Class) (_ : (In f X)) (_ : (In k X)) (_ : (Pi (x : Class) (_ : (In x D)) -> (Id Class (h f x) (h k x)))) -> (Id Class f k))) =>
+         (inj : (values_tell_apart X D h)) =>
        (thm_card_less_eq_by_operation X (Maps D E) (fn (f : Class) => (map_of D (fn (x : Class) => (h f x))))
          (fn (f : Class) (hf : (In f X)) => (thm_operation_in_maps D E (fn (x : Class) => (h f x)) sd se (into f hf)))
          (fn (f k : Class) (hf : (In f X)) (hk : (In k X)) (e : (Id Class (map_of D (fn (x : Class) => (h f x))) (map_of D (fn (x : Class) => (h k x))))) =>

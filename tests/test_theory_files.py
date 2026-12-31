@@ -318,6 +318,16 @@ class TestTheoryFiles(unittest.TestCase):
                     f.write(b" ")
             self.assertEqual(text(), kept)
 
+    def test_signatures(self):
+        """The declarations of a text for a reader: ./obelisk signatures."""
+        self.assertEqual(theory_files.signatures(
+            '# the file\n\n# two values\nType B\n  Formation B : type ;  # here\n  Introduction t : B ; f : B ;\n  Elimination\n    e : B ;\nEnd ;\n'
+            'Const n (b : B) |- (n b) : B ;\n  and m (b : B) |- (m b) : B ;\n  Computation (n t) =COMP= f : B ;\nEnd ;\n'
+            'abbrevTerm two : S := "a ; b" ;\nThm p : (Id B t t) := (refl B t) ;\nAxm q : (Id B t f) ;\n'),
+            '# two values\nType B Formation B : type ; Introduction t : B ; f : B ;\n'
+            'Const n (b : B) |- (n b) : B ; and m (b : B) |- (m b) : B ;\n'
+            'abbrevTerm two : S ;\nThm p : (Id B t t) ;\nAxm q : (Id B t f) ;\n')
+
     def test_a_text_without_proofs(self):
         self.assertEqual(theory_files.without_proofs(
             'Thm a:(S) := (f # ; no\n (x)) ;\nabbrevTerm b : S := "; # := " ; # end\nSchema c (x : S) : (P x) := (q "a;\\"b" x);\nchecked c : M ;'),
