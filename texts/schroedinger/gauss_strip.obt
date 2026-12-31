@@ -79,7 +79,7 @@ Schema motion_falls_on : FallsOnPart K P DP DS (fn (z : Vec P) (b : DP z) => (pa
 Schema weighted_parts (o : IsUpperContinuous K P DS vp) : IsUpperContinuous K P DP (fn (z : Vec P) => plus (vp z) * d (gp z)) :=
   (weighted_upper K P DP DS (fn (z : Vec P) (b : DP z) => (part_moved K E a r D D' n d i v g g0 fall z b)) d i vp gp (motion_falls_on K E a r D D' n d i v g g0 fall) o) ;
 Schema weighted_value (z : Vec P) : plus (vp z) * d (gp z) = (onPairs K E a r D (fn (x : Vec E) (t : Scalar) => plus ((v x) t) * d ((g x) t))) z := (refl (plus (vp z) * d (gp z))) ;
-Schema weighted_on_pairs (o : IsUpperContinuous K P DS vp) : IsUpperContinuous K P DP (onPairs K E a r D (fn (x : Vec E) (t : Scalar) => plus ((v x) t) * d ((g x) t))) :=
+Schema weighted_upper_on_pairs (o : IsUpperContinuous K P DS vp) : IsUpperContinuous K P DP (onPairs K E a r D (fn (x : Vec E) (t : Scalar) => plus ((v x) t) * d ((g x) t))) :=
   (same_upper K P DP (fn (z : Vec P) => plus (vp z) * d (gp z)) (onPairs K E a r D (fn (x : Vec E) (t : Scalar) => plus ((v x) t) * d ((g x) t))) (fn (z : Vec P) => (weighted_value K E a r D D' n d i v g g0 fall z)) (weighted_parts K E a r D D' n d i v g g0 fall o)) ;
 End ;
 End ;
@@ -104,7 +104,7 @@ Schema phase_falls_here (x : Vec E) (t : Scalar) (e : (strip x) t) : (Exists (L 
 abbrevTerm weightedMotion : (Pi (x : Vec E) (t : Scalar) -> Scalar) := (fn (x : Vec E) (t : Scalar) => plus ((v x) t) * d ((p x) t)) ;
 let wv := (weightedMotion K E a r Q N bar d i m k C m0 k0 C0 T v) ;
 Schema weighted_pairs_upper (Rad : Scalar) (o : IsUpperContinuous K P DS (onPairs K E a r strip v)) : IsUpperContinuous K P (pairPart K E a r (ballCylinder K E a r Rad T)) (onPairs K E a r (ballCylinder K E a r Rad T) wv) :=
-  (weighted_on_pairs K E a r (ballCylinder K E a r Rad T) strip (fn (x : Vec E) (t : Scalar) (b : ((ballCylinder K E a r Rad T) x) t) => (snd b)) d i v p
+  (weighted_upper_on_pairs K E a r (ballCylinder K E a r Rad T) strip (fn (x : Vec E) (t : Scalar) (b : ((ballCylinder K E a r Rad T) x) t) => (snd b)) d i v p
     (fn (x : Vec E) (t : Scalar) (b : (strip x) t) => (phase_nonneg_here K E a r Q N bar d i m k C m0 k0 C0 T v x t (fst b))) (fn (x : Vec E) (t : Scalar) (b : (strip x) t) => (phase_falls_here K E a r Q N bar d i m k C m0 k0 C0 T v x t b)) o) ;
 Section (x : Vec E) (t : Scalar) (t0 : 0 < t) (u0 : 0 <= (v x) t) ;
 Schema below_from_weighted (y : Vec E) (s : Scalar) (s0 : 0 <= s) (l : (wv y) s <= (wv x) t) : (v y) s * d ((p y) s) <= (v x) t * d ((p x) t) :=

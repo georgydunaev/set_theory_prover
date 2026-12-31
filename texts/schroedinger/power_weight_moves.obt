@@ -53,10 +53,10 @@ let Goal n j := (IsMovedBy K (normedPower K n) (powerWeight K q n) (powerWeight 
 Section (E : NormedSpace K) (W W' : NumFun K (el (vecs E))) (C : (rel (ring K))) (p0 : (Forall (x : (el (vecs E))) -> 0 <= W x)) (p1 : (Forall (x : (el (vecs E))) -> 0 <= W' x)) (C0 : 0 <= C) (below : (Forall (x : (el (vecs E))) -> W x <= C * W' x)) (u : Family K E) ;
 let P := (normedProduct K E (fieldNormed K)) ;
 Schema part_moved_first (z v : Vec P) (h : Scalar) : fst (z +_P scaled P h v) =_E fst z +_E scaled E h (fst v) := (refl (fst z +_E scaled E h (fst v))) ;
-Schema part_of_sum (z w : Vec P) : snd (z +_P w) = snd z + snd w := (refl (snd z + snd w)) ;
+Schema last_part_of_sum (z w : Vec P) : snd (z +_P w) = snd z + snd w := (refl (snd z + snd w)) ;
 Schema part_of_multiple (v : Vec P) (h : Scalar) : snd (scaled P h v) = h * snd v := (refl (h * snd v)) ;
 Schema part_moved_last (z v : Vec P) (h : Scalar) : snd (z +_P scaled P h v) = snd z + h * snd v :=
-  (eq_trans (part_of_sum K q q' q0 w0 l b b0 k E W W' C p0 p1 C0 below u z (scaled P h v)) (eq_map (a. snd z + a) (part_of_multiple K q q' q0 w0 l b b0 k E W W' C p0 p1 C0 below u v h))) ;
+  (eq_trans (last_part_of_sum K q q' q0 w0 l b b0 k E W W' C p0 p1 C0 below u z (scaled P h v)) (eq_map (a. snd z + a) (part_of_multiple K q q' q0 w0 l b b0 k E W W' C p0 p1 C0 below u v h))) ;
 let StepOn h z' z := (|(Next E W q) z' - (Next E W q) z| <= |h| * (b * (two * C)) * ((Next E W' q') z' + (Next E W' q') z)) ;
 Schema step_from_parts (h : Scalar) (z z' : Vec P) (x : Vec E) (y : Scalar) (e1 : fst z' =_E x) (e2 : snd z' = y) (o : |W x * q y - W (fst z) * q (snd z)| <= |h| * (b * (two * C)) * (W' x * q' y + W' (fst z) * q' (snd z))) : StepOn h z' z :=
   (transport (Vec E) (x. |W x * q (snd z') - W (fst z) * q (snd z)| <= |h| * (b * (two * C)) * (W' x * q' (snd z') + W' (fst z) * q' (snd z))) x (fst z') (eq_sym e1)
