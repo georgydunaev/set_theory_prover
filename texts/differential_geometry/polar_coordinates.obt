@@ -1,6 +1,7 @@
 # Polar coordinates of the plane: Bär, Differential Geometry, Examples 2.2.12, 2.3.12 and 2.4.8, and metrics A + q(x) B on E x F, which have the same form.
 #
-#   warpedSymbols x u v   for A + q(x) B: (-B(u_2, v_2) g, (A(u_1, g) v_2 + A(v_1, g) u_2) / q), where A and B are constant forms and g is half of the gradient of q
+#   warpedSymbols x u v   for A + q(x) B: (-B(u_2, v_2) g, (A(u_1, g) v_2 + A(v_1, g) u_2) / q)
+#                         A and B are constant forms, and g is half of the gradient of q
 #   polarForm x v w       the metric dr^2 + r^2 dphi^2 at the point x = (r, phi)
 #   polarSymbols x u v    its Christoffel symbols
 #
