@@ -7,8 +7,7 @@
 #   inPlaneSpan Ok v      v is a combination of vectors Phi (copyProduct s b t c) with Ok b c
 # Proved:
 # - phi_near, phi_same: Phi f is near Phi g if f is near g on a bounded set, and depends only on the values of f;
-# - plane_sum_in_span: Phi of a grid sum of f is in the span, if f is 0 at the points of the grid that are not Ok;
-# - span_near: so Phi f has elements of the span as near as one likes.
+# - plane_sum_in_span: Phi of a grid sum of f is in the span, if f is 0 at the points of the grid that are not Ok.
 #
 # [WHY] The laws do not mention an integral. L^2 of the plane fulfils them, and the example of Nelson needs nothing else.
 use "tame_functions.obt" ;
@@ -41,6 +40,8 @@ Schema fine_scale (B e m : Scalar) (B0 : 0 <= B) (e0 : 0 < e) (m0 : 0 <= m) : (E
     have d : inv s * (inv s * B) <= e by (calc inv s * (inv s * B) <= 1 * (inv s * B) by fmul_le_right K (inv s) 1 (inv s * B) (fmul_nonneg K (inv s) B i0 B0) i1 = inv s * B by algebra <= e by c)
     show (Exists (s : Scalar) * Both (Both (1 <= s) (m <= s)) (inv s * (inv s * B) <= e)) by exists_intro (s. Both (Both (1 <= s) (m <= s)) (inv s * (inv s * B) <= e)) s (both (Both (1 <= s) (m <= s)) (inv s * (inv s * B) <= e) (both (1 <= s) (m <= s) s1 sm) d)
   qed ;
+Schema times_one_value (x : Scalar) : x * 1 = x := (calc x * 1 = x by algebra) ;
+Schema strip_weight (N A w : Scalar) : N * N * (A * (N * w)) = N * N * (A * N) * w := (calc N * N * (A * (N * w)) = N * N * (A * N) * w by algebra) ;
 Schema error_product (N i A r : Scalar) : (N * i + N * i) * (N * i + N * i) * (A * (r * r)) = i * (i * ((N + N) * (N + N) * (A * (r * r)))) := (calc (N * i + N * i) * (N * i + N * i) * (A * (r * r)) = i * (i * ((N + N) * (N + N) * (A * (r * r)))) by algebra) ;
 End ;
 
