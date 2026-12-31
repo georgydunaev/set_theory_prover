@@ -3,39 +3,7 @@
 # NAME|PART|KIND|PROBLEM, with - for no problem. The file uses no other file: the program opens none.
 #   ./obelisk compile program/obt/programs/check.obt -o check
 #   ./check < FILE.obt
-use "../obt_type_checker.obt";
-
-abbrevTerm outBar : String := "|" ;
-abbrevTerm outFine : String := "|-" ;
-abbrevTerm outError : String := "error: " ;
-
-# a text, then the text r
-Const outProblem (o : (Option String)) (r : String) |- (outProblem o r) : String ;
-  Computation
-    (r : String) |- (outProblem (none String) r) =COMP= (cat outFine (cat "\n" r)) : String ;
-    (m : String) (r : String)
-      |- (outProblem (some String m) r) =COMP= (cat outBar (cat m (cat "\n" r))) : String ;
-End ;
-
-Const outVerdicts (vs : (List Verdict)) |- (outVerdicts vs) : String ;
-  Computation
-    (outVerdicts (nil Verdict)) =COMP= "" : String ;
-    (block : String) (part : String) (kind : String) (problem : (Option String)) (vs : (List Verdict))
-      |- (outVerdicts (cons Verdict (verdict block part kind problem) vs))
-         =COMP= (cat block (cat outBar (cat part (cat outBar (cat kind
-                  (outProblem problem (outVerdicts vs))))))) : String ;
-End ;
-
-Const outMessage (m : String) |- (outMessage m) : String ;
-  Computation
-    (m : String) |- (outMessage m) =COMP= (cat outError (cat m "\n")) : String ;
-End ;
-
-Const outAnswer (a : Ans) |- (outAnswer a) : String ;
-  Computation
-    (vs : (List Verdict)) |- (outAnswer (ansVerdicts vs)) =COMP= (outVerdicts vs) : String ;
-    (e : Err) (s : State) |- (outAnswer (ansErr e s)) =COMP= (outMessage (errMessage e)) : String ;
-End ;
+use "verdict_lines.obt";
 
 Const outCheck (r : (Result (List Block))) |- (outCheck r) : String ;
   Computation

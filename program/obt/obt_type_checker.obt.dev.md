@@ -27,7 +27,10 @@ about the blocks `bs`, of all their definitions (`ObtLeftSides.problems []`).
 executables that read a theory file from their input (`./obelisk compile program/obt/programs/check.obt -o check`).
 `compile.obt` refuses the rules that `leftProblems` finds. For this it checks the file without its proofs, and it leaves out the blocks that the
 type checker rejects: it does not report these, but it may refuse a rule in them or one that needs them.
-They read one text and open no file, so a file with `use` lines is checked by `./obelisk compile` only.
+They read one text and open no file. `programs/check_after.obt` checks a file with `use` lines: it reads the used files, whose
+statements it takes without their proofs as `obt_files.ML` does, then the byte 28 and the file. `python3 tools/check_with_obt.py` writes
+this input and compares the verdicts with those of the Standard ML checker. Outside of the self-hosted part are following `use` lines, writing
+out notation and completing left-out arguments; that file says what a mistake there can do.
 `tests/test_obt_programs.py` compares them with `obt_type_checker.ML`, `obt_extract.ML` and `obt_left_sides.ML`, on this file too.
 
 ## Choices
@@ -49,7 +52,8 @@ They read one text and open no file, so a file with `use` lines is checked by `.
   to terms with variables, which later become equal, and the rules would contradict each other. Each
   pair of different forms has its own rule.
 - The rules of a symbol are found through an index (`Index`, `rulesOf`), as in `obt_type_checker.ML`, but in a plain search
-  tree: [WHY] the rules that balance a red-black tree overlap, so as equations they would contradict each other.
+  tree: [WHY] the rules that balance a red-black tree overlap, so as equations they would contradict each other. `Theory` has only
+  the indexes, and no list of all rules and theorems besides, for the reason that stands there.
 - `State` counts the steps that are left, not those done: [WHY] a program that is extracted computes an abbreviation such as
   `stepLimit` at every use, so a comparison with it at every step cost a tenth of all calls.
 - `tokenize` is one chain of `ite` over the first character, in the order of the cases of
