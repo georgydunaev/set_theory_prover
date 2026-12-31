@@ -1,0 +1,45 @@
+# texts/schroedinger/gauss_average_slope.obt
+# The average P P f of a strongly continuous group U of isometries with a Gaussian weight, taken twice, has a slope at 0 under U: U(h) P P f = P P f - h y + o(h).
+# For the translations of L^2 this is a derivative of the heat semigroup in x. For the first derivatives of the kernel in x, chapter 3 of the author's thesis on
+# Schroedinger operators (#19). Letters and premises: as in gauss_average.obt.
+#
+#   isometric_group_generated   U, taken for times >= 0, is a contraction semigroup, with the vectors that have a slope as the domain of its generator
+#   average_moved_twice         |(U(h) - 1)^2 P P f| <= (B h)^2 |f|, because P commutes with U(h) and |(U(h) - 1) P f| <= B h |f| (gauss_average_moves.obt)
+#   gauss_average_slope         the slope, by twice_moved_slope.obt
+use "gauss_average_moves.obt" ;
+use "../functional_analysis/twice_moved_slope.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
+open normed_signs K ;
+Schema group_slowly_moved (x : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= r) -> IsNear K E e ((U h) x) x)) :=
+  (exists_elim (r. hr. (exists_intro (half * r) (both (fhalf_of_pos K r (fst hr)) (fn (h : Scalar) (h0 : 0 <= h) (l : h <= half * r) =>
+    (fst ((snd hr) h (fle_lt_trans (fle_trans (fle_of_eq (fabs_of_nonneg h0)) l) (fhalf_less K r (fst hr))))))))) ((snd (snd (snd (snd gr)))) x e e0)) ;
+Schema isometric_group_generated : IsGeneratedBy K E (x. y. HasSlope0 K E U x y) U :=
+  (both (fst gr) (both (both (fst (snd gr)) (fn (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (x : Vec E) => ((fst (snd (snd gr))) s t x)))
+    (both (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => (fle_of_eq (eq_trans ((fst (snd (snd (snd gr)))) t x) (eq_sym (rone_left (ring K) (|x|_E))))))
+      (both (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (group_slowly_moved K E U gr x e e0))
+        (both (fn (x y : Vec E) (h : HasSlope0 K E U x y) => h) (fn (x y : Vec E) (h : HasSlope0 K E U x y) => h)))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+    (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K)))))
+    (cl : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (rel (ring K)) (rel (ring K))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K)))
+    (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
+let w1 := (line_integral_laws em K complete I v) ;
+Section (k A : (rel (ring K))) (k0 : 0 < k) (j : IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d k) A) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U k P) ;
+Schema gauss_commutes (y : Scalar) (f : Vec E) : P ((U y) f) =_E (U y) (P f) :=
+  (average_commutes em K complete E (x. y. g x y) ig Scalar Bump I w1 (fn (y : Scalar) => inv A * (bell K d k) y) U P (a A j) (U y) (U (-y)) (fn (f h : Vec E) => (moved_adjoint K E (x. y. g x y) ig U gr y f h))
+    (fn (w : Scalar) (f : Vec E) => (eq_trans (eq_sym ((fst (snd (snd gr))) w y f)) (eq_trans (eq_map (z. (U z) f) (calc w + y = y + w by algebra)) ((fst (snd (snd gr))) y w f)))) f) ;
+Section (B : Scalar) (b : (Forall (f : Vec E) (y : Scalar) -> |(U y) (P f) -_E P f|_E <= B * |y| * |f|_E)) (B0 : 0 <= B) ;
+Schema average_moved_twice (f : Vec E) (y : Scalar) : |(U y) ((U y) (P (P f)) -_E P (P f)) -_E ((U y) (P (P f)) -_E P (P f))|_E <= B * B * |f|_E * (y * y) :=
+  (fle_trans (fle_of_eq (eq_map (z. |(U y) z -_E z|_E) (eq_trans (group_sub_eq (vecs E) ((U y) (P (P f))) (P ((U y) (P f))) (P (P f)) (P (P f)) (eq_sym (gauss_commutes em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 j P a y (P f))) (refl (P (P f)))) (eq_sym (linear_sub K E E P (gauss_linear em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 j P a) ((U y) (P f)) (P f))))))
+    (fle_trans (b ((U y) (P f) -_E P f) y) (fle_trans (fmul_le (fmul_nonneg B0 (fabs_nonneg K y)) (b f y)) (fle_of_eq (eq_trans (calc B * |y| * (B * |y| * |f|_E) = B * B * |f|_E * (|y| * |y|) by algebra) (eq_map (z. B * B * |f|_E * z) (fabs_square K y))))))) ;
+Schema average_slope_with (ba : IsBanach K E) (cp : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E)) (f : Vec E) : (Exists (y : Vec E) * HasSlope0 K E U (P (P f)) y) :=
+  (twice_moved_slope em K E complete ba cp uc U (isometric_group_generated K E U gr) (P (P f)) (B * B * |f|_E) (fmul_nonneg (fmul_nonneg B0 B0) (norm_nonneg K E f))
+    (fn (h : Scalar) (h0 : 0 <= h) (h1 : h <= 1) => (average_moved_twice em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 j P a B b B0 f h))) ;
+End ;
+End ;
+End ;
