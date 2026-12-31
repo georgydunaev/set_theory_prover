@@ -398,6 +398,10 @@ functional_analysis/one_operator | Two commuting operators are continuous functi
 functional_analysis/normal_parts | The symmetric parts of a normal operator
 functional_analysis/normal_function | A bounded normal operator is a continuous function of one symmetric operator
 functional_analysis/normal_multiplication | Each bounded normal operator is a multiplication operator
+functional_analysis/pulled_calculus | Functions of a function of an operator
+functional_analysis/plane_measure | Projection valued measures on the plane
+functional_analysis/plane_projections | The projections of plane sets for two functions of one operator
+functional_analysis/normal_projections | The projection valued measure of a normal operator
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
@@ -603,6 +607,8 @@ differential_geometry/rays_together | Two overlapping geodesics put together int
 differential_geometry/rays_go_on | Geodesics of a complete manifold go on
 differential_geometry/rays_last_forever | Geodesics of a complete manifold last forever
 differential_geometry/hopf_rinow_on_manifold | The theorem of Hopf and Rinow on a manifold
+differential_geometry/projective_diameter | The diameter of the projective space
+differential_geometry/sphere_exponential | The exponential map of the sphere
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
