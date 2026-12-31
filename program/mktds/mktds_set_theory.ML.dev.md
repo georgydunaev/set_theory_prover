@@ -36,5 +36,5 @@ the numeral of n_". The proof is one of PA, found in a complete extension of PA 
 ## Not as one formula
 
 `set_theory_does_not_prove_consistency`. `[WHY]` No fixed points and no conditions of Löb for "provable in `set_theory`": a proof in `set_theory` that falsity is not provable there uses one
-conjunction k of axioms. PA proves that falsity is provable in `set_theory` if it is provable from k (`consistency_of_assumption`). So PA with the one axiom k proves its own
-consistency, and `extension_does_not_prove_consistency` applies.
+conjunction k of axioms. PA proves that falsity is provable in `set_theory` if k is refutable in PA (`passes_on`). So the argument is Löb's theorem for `k --> falsity` in PA:
+`generated_consistency_unprovable` in `mktds_provability_logic.mktds`, which serves the theories with listed axioms too.

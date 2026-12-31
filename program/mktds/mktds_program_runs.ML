@@ -289,12 +289,13 @@ struct
           val ys = body_variables goal
           fun intro (Node ("Ex", [x], [p])) (w :: ws) th = exI x p w (intro (put [] w x p) ws th) | intro _ _ th = th
       in close_def_with ys goal (intro (definiens (unfold ys goal)) [v, u, k] (andIs (refl (held_proof (v, p, u, k)) :: facts))) end
+    val proved_from_listed_axioms =        (* all sets c. theory_listed_by p proves c <-> for some conjunction k of the axioms that p lists, PA proves k --> c *)
+      AA.deduction_theorem_for (A.pa, listed_axioms vp) (unfold [] (listed_theory vp)) A.arithmetic_is_theory
     val proofs_of_listed_theory =          (* all p in programs. all sets c. theory_listed_by p proves c <-> some w is a proof of c from the axioms that p lists *)
       let
         val sc = assume (set vc)
         val T = listed_theory vp
-        val law = allSetE (impE (allE (listed_axioms vp) (allE A.pa AA.deduction_theorem)) A.arithmetic_is_theory) sc
-        val law = move (fn w => iff (proves w vc) (case concl law of Node (_, _, [_, q]) => q | _ => wrong ())) (sym (unfold [] T)) law
+        val law = allSetE proved_from_listed_axioms sc
         val (_, q) = case concl law of Node (_, _, [p, q]) => (p, q) | _ => wrong ()
         val w = V "w"
         val some = ex w (listed_proof (Var w) vp vc)
