@@ -422,6 +422,8 @@ functional_analysis/pair_graph | A self-adjoint operator from the bounded operat
 functional_analysis/unbounded_borel | The operator g(A) for a Borel function g that may be unbounded
 functional_analysis/function_domain | The domain of g(A): the integral of g^2 is finite
 functional_analysis/function_calculus | There is exactly one g(A) for each Borel function g, and h(g(A)) = (h after g)(A)
+functional_analysis/spectrum_kinds | The point, the continuous and the residual spectrum
+functional_analysis/selfadjoint_kinds | A self-adjoint operator has no residual spectrum
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
