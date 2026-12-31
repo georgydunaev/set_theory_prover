@@ -90,7 +90,7 @@ Schema cut_near (f : PlaneMap) (t : Tame f) (e : Real) (e0 : pos E e) :
     obtain N where i : IsTameBy Reals N f by t
     let B := (N *_R N *_R (Ar *_R N))
     have B0 : 0_R <=_R B by fmul_nonneg Reals (N *_R N) (Ar *_R N) (fsquare_nonneg Reals N) (fmul_nonneg Reals Ar N (fst m) (fst i))
-    obtain d where a : Both (pos E d) (B *_R (d +_R d) <=_R e) by strip_width Reals F h B e B0 e0
+    obtain d where a : Both (pos E d) (B *_R (d +_R d) <=_R e) by strip_width Reals B e B0 e0
     let d0 := (fst a)
     show (Exists (d : Real) * (Exists (d0 : pos E d) * dsq E (Phi f) (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) <=_R e)) by exists_intro
       (d. (Exists (d0 : pos E d) * dsq E (Phi f) (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) <=_R e)) d
