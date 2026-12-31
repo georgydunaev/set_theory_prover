@@ -29,7 +29,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
 | 2.43 | multiplication form | `multiplication_form.obt`, with `calculus_of_operator.obt`; open: a finite measure |
-| 2.42, 2.46 | normal operators, functional calculus form | open |
+| 2.42, 2.46 | normal operators, transformation formula | open |
 | 2.44, 2.49 to 2.55 | functional calculus for unbounded A | `clipped_family.obt`, `bounded_functions.obt`: f(A) for bounded continuous real f, i) and ii); `positive_functions.obt`: v) and vi) for them; `spectral_integral.obt`: f -> <x, f(A) x> is an integral as in `texts/integration` `borel_functions.obt`, `borel_values.obt`: f(A) x for bounded Borel f, as the limit of the g(A) x with continuous g near f in the mean square ; `borel_operators.obt`, `borel_calculus.obt`: the operator f(A), i), ii), iv), v), vi) for real f; `function_graph.obt`: g(A) for each continuous real g is self-adjoint, and it is A for g(r) = r; `domain_limit.obt`: iii); `complex_borel.obt`: i), ii), iv) for complex f, and existence of the integrals; `calculus_unique.obt` (with `half_line_steps.obt`): i) to iv) determine the map; `calculus_exists.obt`: the theorem without a spectral family among its premises. Done |
 | 2.45 | spectral projections of Borel sets | `borel_projections.obt`: i) to iv); `half_line_projections.obt`: the projection of ]-oo, a] is P(a) |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18 |
