@@ -456,6 +456,10 @@ functional_analysis/point_projection | The spectral projection at one point as a
 functional_analysis/measure_distributions | Measures and locally integrable functions as distributions
 functional_analysis/line_tails | The tail of the usual integral on the line
 functional_analysis/schwartz_embedding | Schwartz functions as tempered distributions
+functional_analysis/smooth_test_functions | Test functions near each bump
+functional_analysis/distribution_determines | A function or a measure is determined by its distribution
+functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
+functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
