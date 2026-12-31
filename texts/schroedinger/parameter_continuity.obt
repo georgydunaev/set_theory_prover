@@ -11,21 +11,25 @@ use "../integration/l2_multiplier_spectrum.obt";
 use "exponential_gauss.obt";
 use "cut_off_near.obt";
 
-Section (K : OrderedField) (Om : (LargeType 0)) (gap : (Pi (z : Om) (t : (rel (ring K))) -> (rel (ring K)))) (far : (Pi (z : Om) -> (rel (ring K)))) (IsTail : (Pi (r e : (rel (ring K))) -> prop)) (Near : (Pi (z : Om) (c r : (rel (ring K))) -> prop))
-  (N : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (A M b : (rel (ring K))) (A0 : (fle K (rzero (ring K)) A)) (N0 : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> (fle K (rzero (ring K)) (N r)))) ;
+Section (K : OrderedField) ;
 open normed_signs K ;
-let In t := (Both (0 < t) (t <= b)) ;
 Schema small_multiple (B e : Scalar) (B0 : 0 <= B) (e0 : 0 < e) : Both (0 < smallEnough K B * e) (B * (smallEnough K B * e) <= e) :=
   (both (0 < smallEnough K B * e) (B * (smallEnough K B * e) <= e) (fmul_pos K (smallEnough K B) e (small_enough_pos K B B0) e0)
     (fle_eq K (B * (smallEnough K B * e)) (B * (smallEnough K B * e)) (B * (smallEnough K B * e) + smallEnough K B * e) e (refl (B * (smallEnough K B * e)))
       (eq_trans Scalar (B * (smallEnough K B * e) + smallEnough K B * e) ((B * smallEnough K B + smallEnough K B) * e) e (calc B * (smallEnough K B * e) + smallEnough K B * e = (B * smallEnough K B + smallEnough K B) * e by algebra)
         (eq_trans Scalar ((B * smallEnough K B + smallEnough K B) * e) (1 * e) e (eq_map Scalar Scalar (z. z * e) (B * smallEnough K B + smallEnough K B) 1 (small_enough_sum K B B0)) (rone_left (ring K) e)))
       (fle_add_nonneg K (B * (smallEnough K B * e)) (smallEnough K B * e) (fst (fmul_pos K (smallEnough K B) e (small_enough_pos K B B0) e0))))) ;
-Schema radius_wide (c : Scalar) (c0 : 0 < c) : M + M <= c * ((M + M) * inv c) :=
+Schema radius_wide (M c : Scalar) (c0 : 0 < c) : M + M <= c * ((M + M) * inv c) :=
   (fle_of_eq K (M + M) (c * ((M + M) * inv c)) (eq_sym Scalar (c * ((M + M) * inv c)) (M + M) (eq_trans Scalar (c * ((M + M) * inv c)) ((c * inv c) * (M + M)) (M + M) (calc c * ((M + M) * inv c) = (c * inv c) * (M + M) by algebra)
     (eq_trans Scalar ((c * inv c) * (M + M)) (1 * (M + M)) (M + M) (eq_map Scalar Scalar (z. z * (M + M)) (c * inv c) 1 (finv_right K c (fpos_ne_zero K c c0))) (rone_left (ring K) (M + M)))))) ;
 Schema halves_below (x y g e : Scalar) (l : g <= x + y) (h : x <= half * e) (k : y <= half * e) : g <= e :=
   (fle_trans K g (x + y) e l (fle_eq K (x + y) (x + y) (half * e + half * e) e (refl (x + y)) (fhalf_sum K e) (fle_add_both K x (half * e) y (half * e) h k))) ;
+End ;
+
+Section (K : OrderedField) (Om : (LargeType 0)) (gap : (Pi (z : Om) (t : (rel (ring K))) -> (rel (ring K)))) (far : (Pi (z : Om) -> (rel (ring K)))) (IsTail : (Pi (r e : (rel (ring K))) -> prop)) (Near : (Pi (z : Om) (c r : (rel (ring K))) -> prop))
+  (N : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (A M b : (rel (ring K))) (A0 : (fle K (rzero (ring K)) A)) (N0 : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> (fle K (rzero (ring K)) (N r)))) ;
+open normed_signs K ;
+let In t := (Both (0 < t) (t <= b)) ;
 # The bound of the difference has two parts: one is small with the potentials on a ball, the other with the tail of the vector.
 # Example: gap z t = 0 and IsTail r e for all r and e.
 # Counterexample: the shear action on the torus and the norm of the operators in place of |S_z(t) v0 - S_z0(t) v0|: there is no such bound with a tail that gets small.
@@ -36,12 +40,12 @@ Schema continuity_from_three (bound : TwoPartBound K Om gap far IsTail Near N A 
   (exists_elim (r. a. (exists_elim (d. k. (exists_intro (d. Both (0 < d) (Forall (z : Om) (g : far z < d) (t : Scalar) (h : In t) -> (gap z) t <= e)) d
       (both (0 < d) (Forall (z : Om) (g : far z < d) (t : Scalar) (h : In t) -> (gap z) t <= e) (fst k)
         (fn (z : Om) (g : far z < d) (t : Scalar) (h : In t) =>
-          (halves_below K Om gap far IsTail Near N A M b A0 N0 ((N r) * (smallEnough K (N r) * (half * e))) (A * (smallEnough K A * (half * e))) ((gap z) t) e
-            ((((((((((((bound r) (fst a)) (smallEnough K A * (half * e))) (snd a)) (smallEnough K (N r) * (half * e))) (fst (small_multiple K Om gap far IsTail Near N A M b A0 N0 (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0)))) ((M + M) * inv (smallEnough K (N r) * (half * e))))
-              (radius_wide K Om gap far IsTail Near N A M b A0 N0 (smallEnough K (N r) * (half * e)) (fst (small_multiple K Om gap far IsTail Near N A M b A0 N0 (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))))) z) (((snd k) z) g)) t) h)
-            (snd (small_multiple K Om gap far IsTail Near N A M b A0 N0 (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))) (snd (small_multiple K Om gap far IsTail Near N A M b A0 N0 A (half * e) A0 (fhalf_of_pos K e e0))))))))
-      (((balls ((M + M) * inv (smallEnough K (N r) * (half * e)))) (smallEnough K (N r) * (half * e))) (fst (small_multiple K Om gap far IsTail Near N A M b A0 N0 (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))))))
-    ((tails (smallEnough K A * (half * e))) (fst (small_multiple K Om gap far IsTail Near N A M b A0 N0 A (half * e) A0 (fhalf_of_pos K e e0))))) ;
+          (halves_below K ((N r) * (smallEnough K (N r) * (half * e))) (A * (smallEnough K A * (half * e))) ((gap z) t) e
+            ((((((((((((bound r) (fst a)) (smallEnough K A * (half * e))) (snd a)) (smallEnough K (N r) * (half * e))) (fst (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0)))) ((M + M) * inv (smallEnough K (N r) * (half * e))))
+              (radius_wide K M (smallEnough K (N r) * (half * e)) (fst (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))))) z) (((snd k) z) g)) t) h)
+            (snd (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))) (snd (small_multiple K A (half * e) A0 (fhalf_of_pos K e e0))))))))
+      (((balls ((M + M) * inv (smallEnough K (N r) * (half * e)))) (smallEnough K (N r) * (half * e))) (fst (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))))))
+    ((tails (smallEnough K A * (half * e))) (fst (small_multiple K A (half * e) A0 (fhalf_of_pos K e e0))))) ;
 End ;
 
 # ---- the numbers grow with the time ----
