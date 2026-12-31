@@ -58,7 +58,18 @@ struct
     fun derived {known = _, opening} given goal =
       let
         val (d, p) = case goal of Node ("Proves", _, [d, p]) => (d, p) | _ => raise MKTDS "derived by: to prove must be a formula Proves(d, p)"
-        fun by_facts q = MKTDSReasons.by {known = [], opening = []} given q
+        (* |- isSet t from the facts: the parts of t first, then a code is a set if its parts are. sets: what is known already *)
+        fun set_of t sets =
+          if List.exists (fn th => concl th = set t) sets then sets
+          else
+            let
+              val sets = case t of Node (_, [], ts) => List.foldl (fn (s, sets) => set_of s sets handle MKTDS _ => sets) sets ts | _ => sets
+              val th = is_set sets t
+            in (if List.exists (fn h => h = set t) (hyps th) then MKTDSReasons.by {known = [], opening = []} (sets @ given) (set t)
+                else List.foldl (fn (h, th) => if List.exists (member h o hyps) (sets @ given) then th else raise MKTDS "set_of") th (hyps th)) :: sets end
+        fun by_facts q = case q of
+            Node ("isSet", _, [t]) => hd (set_of t [])
+          | _ => MKTDSReasons.by {known = [], opening = []} given q
         (* the facts that say something about d or give a set; the premises of a fact come from the others *)
         fun members th = case concl th of
             Node ("And", _, ps) => List.concat (List.map members (List.tabulate (length ps, fn i => andE (i + 1) th)))
