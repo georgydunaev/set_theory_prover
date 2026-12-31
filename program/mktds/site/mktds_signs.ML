@@ -23,7 +23,7 @@ struct
        ("is free for", M.Entry "FreeFor", "side condition"), ("are free for", M.Entry "FreeFor", "side condition"),
        ("are different variables", M.Entry "Distinct", "side condition"),
        ("side condition C", condition, ""), ("side conditions", condition, ""), ("C holds", condition, ""), ("without C", condition, ""),
-       ("theorem scheme", glossary "theorem-scheme", ""), ("set", M.Entry "isSet", "that is a set")]
+       ("tarski", M.Entry "tarski", ""), ("theorem scheme", glossary "theorem-scheme", ""), ("set", M.Entry "isSet", "that is a set")]
     val words = SignLinks.words {phrases = phrases, letters = letter, quoted = (glossary "code-of-a-name", "a list of bits"),
                                  substitution = (glossary "substitution", "substitution")}
     (* names: the entry of a function symbol or predicate symbol; constants: the names that stand without arguments *)

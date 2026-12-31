@@ -23,6 +23,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO), str(REPO / "tools")]
 import definition_examples  # noqa: E402
 import outline_parts  # noqa: E402
+import statement_lines  # noqa: E402
 import theory_files  # noqa: E402
 import view_obt  # noqa: E402
 from tools.polyml import run_polyml  # noqa: E402
@@ -349,12 +350,13 @@ class Outlines:
                 f'&middot; [{links}]</nav></header><main><div class="outline" style="--numbers: {width}ch">{"".join(body)}</div></main></body></html>\n')
 
 
+DEFINITION_COMMENTS = REPO / "docs/reference/selector_proofs_comments.txt"
 SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob"
 
 
 def source_commit():
     """The last commit that changed the library over MKTDS. A link to it keeps the numbers of the lines right."""
-    run = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H", "--", SML], capture_output=True, text=True)
+    run = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H", "--", f":(glob){SML}/*.ML"], capture_output=True, text=True)
     return run.stdout.strip() or "main"
 
 
@@ -369,16 +371,23 @@ class MktdsOutline(Outlines):
         self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
         self.rows, self.own = {}, set()
         library, = self.libraries
+        explained = dict(line.split(" | ", 1) for line in DEFINITION_COMMENTS.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#"))
         for line in rows:
             kind, first, second, statement = line.split("\t")
             if kind == "Def":
-                name, file, notes = second, first.removesuffix(".ML"), []
+                name, file, notes = second, first.removesuffix(".ML"), [explained[second]] if second in explained else []
             else:
                 name, file, notes = first, self.file_of(first), [second]
             if name in self.own:
                 raise SystemExit(f"library_outlines: two rows have the name {name}")
             self.own.add(name)
             self.rows.setdefault(file, []).append((kind, name, notes, statement))
+        silent = [name for found in self.rows.values() for kind, name, notes, _ in found if kind == "Def" and not notes]
+        if silent:
+            print(f"library_outlines: {library.folder}: without a comment in {DEFINITION_COMMENTS.name}: {', '.join(silent)}")
+        gone = sorted(set(explained) - self.own)
+        if gone:
+            print(f"library_outlines: {library.folder}: {DEFINITION_COMMENTS.name} explains what the outline does not have: {len(gone)} definitions, {', '.join(gone[:10])}")
         listed = library.files()
         for name in sorted(set(listed) - set(self.rows)):
             print(f"library_outlines: {library.folder}: no rows from {name}")
@@ -446,7 +455,7 @@ class MktdsOutline(Outlines):
             source = self.address_of_source(name, row, kind)
             out.append(f'<span id="{row}"><span class="ol-num">{number}.{i} </span><span class="ol-kind ol-{kind}">{kind} </span>'
                        f'<a class="ol-name" href="{source}">{row}</a>\n' + "".join("  " + self.said(n) for n in notes) +
-                       f"  {self.statement(statement)}\n" +
+                       f"  {statement_lines.lines(self.statement(statement))}\n" +
                        (f'<span class="ol-proof">Proof. <a class="ol-dots" data-page="yes" href="{source}" title="The program that makes the proof">(...)</a> QED.</span>\n'
                         if kind == "Thm" else "") + "</span>")
         return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +

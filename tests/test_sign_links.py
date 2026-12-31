@@ -63,7 +63,7 @@ class SignLinks(unittest.TestCase):
         self.assertEqual([sign for sign, _ in self.links(1, self.schemes)], ["H", "x", "∈", "A", "⊢", "⋀", "P₁", "P"])
         self.assertEqual(self.links(2, self.schemes), [(A, "forall_sets"), ("x", "binder 0"), ("set", "isSet"), ("x", "to 0"), ("=", "equality"),
                                                        ("'01'b", page("code-of-a-name"))])
-        self.assertIn(('"Bot"', page("code-of-a-name")), self.links(3, self.schemes))
+        self.assertIn(('&quot;Bot&quot;', page("code-of-a-name")), self.links(3, self.schemes))
         self.assertEqual(self.links(4, self.schemes), [("side condition C", page("side-condition")), ("C holds", page("side-condition"))])
 
     def test_names_and_binders(self):
