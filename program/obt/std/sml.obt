@@ -1,0 +1,110 @@
+# program/obt/std/sml.obt
+# What tools/sml_to_obt.py uses for Standard ML: pairs, optional values, and the outcome of a computation that may raise an
+# exception. The functions of the Basis are translated from their text in tools/sml_basis.ML.
+use "string.obt";
+use "functions.obt";
+use "unit.obt";
+
+Type Prod (A : type) (B : type)
+  Formation
+    (Prod A B) : type ;
+  Introduction
+    (a : A) (b : B) |- (pair A B a b) : (Prod A B) ;
+End ;
+
+Const fst (A : type) (B : type) (p : (Prod A B)) |- (fst A B p) : A ;
+  Computation
+    (A : type) (B : type) (a : A) (b : B) |- (fst A B (pair A B a b)) =COMP= a : A ;
+End ;
+
+Const snd (A : type) (B : type) (p : (Prod A B)) |- (snd A B p) : B ;
+  Computation
+    (A : type) (B : type) (a : A) (b : B) |- (snd A B (pair A B a b)) =COMP= b : B ;
+End ;
+
+Type Option (A : type)
+  Formation
+    (Option A) : type ;
+  Introduction
+    (none A) : (Option A) ;
+    (a : A) |- (some A a) : (Option A) ;
+End ;
+
+# let val x = a in b end; a is computed once
+Const letIn (A : type) (B : type) (a : A) (b(x : A) : B) |- (letIn A B a b) : B ;
+  Computation
+    (A : type) (B : type) (a : A) (b(x : A) : B) |- (letIn A B a b) =COMP= (b a) : B ;
+End ;
+
+# what a computation gives: a value of A, or an exception from E
+Type Outcome (E : type) (A : type)
+  Formation
+    (Outcome E A) : type ;
+  Introduction
+    (a : A) |- (returned E A a) : (Outcome E A) ;
+    (e : E) |- (raised E A e) : (Outcome E A) ;
+End ;
+
+# first r, then b with its value; an exception of r is passed on
+Const bindR (E : type) (A : type) (B : type) (r : (Outcome E A)) (b(x : A) : (Outcome E B)) |- (bindR E A B r b) : (Outcome E B) ;
+  Computation
+    (E : type) (A : type) (B : type) (a : A) (b(x : A) : (Outcome E B)) |- (bindR E A B (returned E A a) b) =COMP= (b a) : (Outcome E B) ;
+    (E : type) (A : type) (B : type) (e : E) (b(x : A) : (Outcome E B)) |- (bindR E A B (raised E A e) b) =COMP= (raised E B e) : (Outcome E B) ;
+End ;
+
+# r handle x => h x, where h may raise
+Const catchR (E : type) (A : type) (r : (Outcome E A)) (h(x : E) : (Outcome E A)) |- (catchR E A r h) : (Outcome E A) ;
+  Computation
+    (E : type) (A : type) (a : A) (h(x : E) : (Outcome E A)) |- (catchR E A (returned E A a) h) =COMP= (returned E A a) : (Outcome E A) ;
+    (E : type) (A : type) (e : E) (h(x : E) : (Outcome E A)) |- (catchR E A (raised E A e) h) =COMP= (h e) : (Outcome E A) ;
+End ;
+
+# r handle x => h x, where h does not raise
+Const catchV (E : type) (A : type) (r : (Outcome E A)) (h(x : E) : A) |- (catchV E A r h) : A ;
+  Computation
+    (E : type) (A : type) (a : A) (h(x : E) : A) |- (catchV E A (returned E A a) h) =COMP= a : A ;
+    (E : type) (A : type) (e : E) (h(x : E) : A) |- (catchV E A (raised E A e) h) =COMP= (h e) : A ;
+End ;
+
+# the value of r, or d for an exception
+Const okOr (E : type) (A : type) (r : (Outcome E A)) (d : A) |- (okOr E A r d) : A ;
+  Computation
+    (E : type) (A : type) (a : A) (d : A) |- (okOr E A (returned E A a) d) =COMP= a : A ;
+    (E : type) (A : type) (e : E) (d : A) |- (okOr E A (raised E A e) d) =COMP= d : A ;
+End ;
+
+Const isReturned (E : type) (A : type) (r : (Outcome E A)) |- (isReturned E A r) : Bool ;
+  Computation
+    (E : type) (A : type) (a : A) |- (isReturned E A (returned E A a)) =COMP= true : Bool ;
+    (E : type) (A : type) (e : E) |- (isReturned E A (raised E A e)) =COMP= false : Bool ;
+End ;
+
+# equality of lists, pairs and optional values, from the equality of their parts
+Const eqList (A : type) (eq(x : A) (y : A) : Bool) (l : (List A)) (m : (List A)) |- (eqList A eq l m) : Bool ;
+  Computation
+    (A : type) (eq(x : A) (y : A) : Bool) |- (eqList A eq (nil A) (nil A)) =COMP= true : Bool ;
+    (A : type) (eq(x : A) (y : A) : Bool) (b : A) (m : (List A)) |- (eqList A eq (nil A) (cons A b m)) =COMP= false : Bool ;
+    (A : type) (eq(x : A) (y : A) : Bool) (a : A) (l : (List A)) |- (eqList A eq (cons A a l) (nil A)) =COMP= false : Bool ;
+    (A : type) (eq(x : A) (y : A) : Bool) (a : A) (l : (List A)) (b : A) (m : (List A))
+      |- (eqList A eq (cons A a l) (cons A b m)) =COMP= (andb (eq a b) (eqList A eq l m)) : Bool ;
+End ;
+
+Const eqProd (A : type) (B : type) (eq1(x : A) (y : A) : Bool) (eq2(x : B) (y : B) : Bool) (p : (Prod A B)) (q : (Prod A B)) |- (eqProd A B eq1 eq2 p q) : Bool ;
+  Computation
+    (A : type) (B : type) (eq1(x : A) (y : A) : Bool) (eq2(x : B) (y : B) : Bool) (a : A) (b : B) (c : A) (d : B)
+      |- (eqProd A B eq1 eq2 (pair A B a b) (pair A B c d)) =COMP= (andb (eq1 a c) (eq2 b d)) : Bool ;
+End ;
+
+Const eqOption (A : type) (eq(x : A) (y : A) : Bool) (l : (Option A)) (m : (Option A)) |- (eqOption A eq l m) : Bool ;
+  Computation
+    (A : type) (eq(x : A) (y : A) : Bool) |- (eqOption A eq (none A) (none A)) =COMP= true : Bool ;
+    (A : type) (eq(x : A) (y : A) : Bool) (b : A) |- (eqOption A eq (none A) (some A b)) =COMP= false : Bool ;
+    (A : type) (eq(x : A) (y : A) : Bool) (a : A) |- (eqOption A eq (some A a) (none A)) =COMP= false : Bool ;
+    (A : type) (eq(x : A) (y : A) : Bool) (a : A) (b : A) |- (eqOption A eq (some A a) (some A b)) =COMP= (eq a b) : Bool ;
+End ;
+
+Const eqBool (a : Bool) (b : Bool) |- (eqBool a b) : Bool ;
+  Computation
+    (b : Bool) |- (eqBool true b) =COMP= b : Bool ;
+    (b : Bool) |- (eqBool false b) =COMP= (notb b) : Bool ;
+End ;
