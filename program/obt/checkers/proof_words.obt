@@ -155,10 +155,10 @@ End ;
 # ==== stacks ====
 
 # The first element and the rest of a stack are given to k.
-Const take (A : type) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A xs (x. rest. (k x rest))) : String ;
+Const pop (A : type) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (pop A xs (x. rest. (k x rest))) : String ;
   Computation
-    (A : type) (k (x : A) (rest : (List A)) : String) |- (take A (nil A) (x. rest. (k x rest))) =COMP= "error: something is missing before an instruction\n" : String ;
-    (A : type) (x : A) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A (cons A x xs) (x. rest. (k x rest))) =COMP= (k x xs) : String ;
+    (A : type) (k (x : A) (rest : (List A)) : String) |- (pop A (nil A) (x. rest. (k x rest))) =COMP= "error: something is missing before an instruction\n" : String ;
+    (A : type) (x : A) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (pop A (cons A x xs) (x. rest. (k x rest))) =COMP= (k x xs) : String ;
 End ;
 
 # the text r, if no argument is left

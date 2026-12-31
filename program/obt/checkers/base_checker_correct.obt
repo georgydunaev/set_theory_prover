@@ -53,7 +53,7 @@ Schema axiom_ok (x : String) (a : (Answer Form)) : (Pi (e : (Id (Answer Form) (a
        (p. (fn (e : (Id (Answer Form) (axiomNamed x) (done Form p))) => (theorem_proved p (by_axiom x p e))))
        (m. (fn (e : (Id (Answer Form) (axiomNamed x) (wrong Form m))) => star)) a) ;
 
-Schema assume_ok (p : Form) : (Right (assume p))
+Schema assume_ok (p : Form) : (Right (assumption p))
   := (OrWrong (closedForm 0 p) (sequent (cons Form p None) p) "assume: not a well-formed formula"
        (h. (proved (cons Form p None) p
          (fn (r : Form) (m : (Holds (inForms r (cons Form p None)))) =>
@@ -177,7 +177,7 @@ Schema metaOf_ok (m : String) (k(p : Form) (rest : (List Term)) : String) (h(p :
   := (nat_rec (n. (Pi (us ts : (List Term)) -> (Reported (metaOf m n us ts (p. rest. (k p rest))))))
        (fn (us ts : (List Term)) => (h (meta m us) ts))
        (n. i. (fn (us ts : (List Term)) =>
-         (take_any (s. (Reported s)) (m. (reported_error m)) Term (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest)))) ts (t. ts1. (i (cons Term t us) ts1))))) n) ;
+         (pop_any (s. (Reported s)) (m. (reported_error m)) Term (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest)))) ts (t. ts1. (i (cons Term t us) ts1))))) n) ;
 
 End ;
 
@@ -191,102 +191,102 @@ abbrevType Correct (ws : (List Word)) := (Pi (xs : (List String)) -> (Pi (ts : (
 Section (ws : (List Word)) (ih : (Correct ws)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form))
   (ks : (Store Sequent)) (p_ss : (AllProved ss)) (p_ks : (KeptProved ks)) ;
 let finishedOk a r h := (finished_ok (s. (Reported s)) (m. (reported_error m)) a r h) ;
-let takeAny A k a h := (take_any (s. (Reported s)) (m. (reported_error m)) A k a h) ;
+let popAny A k a h := (pop_any (s. (Reported s)) (m. (reported_error m)) A k a h) ;
 let recalledAny A k a h := (recalled_any (s. (Reported s)) (m. (reported_error m)) A k a h) ;
-let takeProofs k a p h := (take_all (s. (Reported s)) (m. (reported_error m)) Sequent (s. (Proved s)) k a p h) ;
+let popProofs k a p h := (pop_all (s. (Reported s)) (m. (reported_error m)) Sequent (s. (Proved s)) k a p h) ;
 let recalledProof k a p h := (recalled_all (s. (Reported s)) (m. (reported_error m)) Sequent (s. (Proved s)) k a p h) ;
 let more l p q := (pair (h. (AllProved l)) p q) ;
 
 Schema doProof_ok : (Reported (doProof ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks))))) xs
+  := (popAny String (n. r1. (finished r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks))))) xs
          (n. r1. (finishedOk r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)))
          (recalledProof (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)) (recallFrom Sequent (codes n) ks) ((recall_kept Sequent (s. (Proved s)) ks) (codes n) p_ks)
          (a. p_a1. (ih (nil String) ts ps (cons Sequent a ss) kt kp ks (more ss p_a1 p_ss) p_ks)))))) ;
 
 Schema doForm_ok : (Reported (doForm ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks))))) xs
+  := (popAny String (n. r1. (finished r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks))))) xs
          (n. r1. (finishedOk r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)))
          (recalledAny Form (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)) (recallFrom Form (codes n) kp)
          (a. (ih (nil String) ts (cons Form a ps) ss kt kp ks p_ss p_ks)))))) ;
 
 Schema doImpE_ok : (Reported (doImpE ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Sequent ss (t. ss1. (take Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))))
-         (takeProofs (t. ss1. (take Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))) ss p_ss
-         (t. ss1. p_t. q_ss1. (takeProofs (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))) ss1 q_ss1
+  := (finishedOk xs (pop Sequent ss (t. ss1. (pop Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))))
+         (popProofs (t. ss1. (pop Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))) ss p_ss
+         (t. ss1. p_t. q_ss1. (popProofs (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))) ss1 q_ss1
          (s. ss2. p_s. q_ss2. (recalledProof (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)) (impE s t) (impE_ok s t p_s p_t)
          (s. p_s1. (ih (nil String) ts ps (cons Sequent s ss2) kt kp ks (more ss2 p_s1 q_ss2) p_ks)))))))) ;
 
 Schema doInstTerm_ok : (Reported (doInstTerm ws xs ts ps ss kt kp ks))
-  := (takeAny String (x. r1. (finished r1 (take Term ts (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks))))))))) xs
-         (x. r1. (finishedOk r1 (take Term ts (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))))
-         (takeAny Term (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))) ts
-         (u. ts1. (takeProofs (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))) ss p_ss
+  := (popAny String (x. r1. (finished r1 (pop Term ts (u. ts1. (pop Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks))))))))) xs
+         (x. r1. (finishedOk r1 (pop Term ts (u. ts1. (pop Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))))
+         (popAny Term (u. ts1. (pop Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))) ts
+         (u. ts1. (popProofs (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))) ss p_ss
          (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)) (instTerm x u t) (instTerm_ok x u t p_t)
          (s. p_s1. (ih (nil String) ts1 ps (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks)))))))))) ;
 
 Schema doInstMeta_ok : (Reported (doInstMeta ws xs ts ps ss kt kp ks))
-  := (takeAny String (m. ys. (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))) (reversedNames (nil String) xs)
-         (m. ys. (takeAny Form (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))) ps
-         (q. ps1. (takeProofs (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))) ss p_ss
+  := (popAny String (m. ys. (pop Form ps (q. ps1. (pop Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))) (reversedNames (nil String) xs)
+         (m. ys. (popAny Form (q. ps1. (pop Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))) ps
+         (q. ps1. (popProofs (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))) ss p_ss
          (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)) (instMeta m ys q t) (instMeta_ok m ys q t p_t)
          (s. p_s1. (ih (nil String) ts ps1 (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks))))))))) ;
 
 Schema doAxiom_ok : (Reported (doAxiom ws xs ts ps ss kt kp ks))
-  := (takeAny String (x. r1. (finished r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks))))) xs
+  := (popAny String (x. r1. (finished r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks))))) xs
          (x. r1. (finishedOk r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)))
          (recalledProof (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)) (axiomProof (axiomNamed x)) ((axiom_ok x (axiomNamed x)) (refl (axiomNamed x)))
          (s. p_s1. (ih (nil String) ts ps (cons Sequent s ss) kt kp ks (more ss p_s1 p_ss) p_ks)))))) ;
 
 Schema doImpI_ok : (Reported (doImpI ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))
-         (takeAny Form (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))) ps
-         (q. ps1. (takeProofs (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))) ss p_ss
+  := (finishedOk xs (pop Form ps (q. ps1. (pop Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))
+         (popAny Form (q. ps1. (pop Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))) ps
+         (q. ps1. (popProofs (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))) ss p_ss
          (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)) (impI q t) (impI_ok q t p_t)
          (s. p_s1. (ih (nil String) ts ps1 (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks)))))))) ;
 
 Schema doTerm_ok : (Reported (doTerm ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks))))) xs
+  := (popAny String (n. r1. (finished r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks))))) xs
          (n. r1. (finishedOk r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)))
          (recalledAny Term (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)) (recallFrom Term (codes n) kt)
          (a. (ih (nil String) (cons Term a ts) ps ss kt kp ks p_ss p_ks)))))) ;
 
 Schema doAssume_ok : (Reported (doAssume ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Form ps (q. ps1. (recalled Sequent (assume q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))))
-         (takeAny Form (q. ps1. (recalled Sequent (assume q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))) ps
-         (q. ps1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)) (assume q) (assume_ok q)
+  := (finishedOk xs (pop Form ps (q. ps1. (recalled Sequent (assumption q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))))
+         (popAny Form (q. ps1. (recalled Sequent (assumption q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))) ps
+         (q. ps1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)) (assumption q) (assume_ok q)
          (s. p_s1. (ih (nil String) ts ps1 (cons Sequent s ss) kt kp ks (more ss p_s1 p_ss) p_ks)))))) ;
 
 Schema doFree_ok : (Reported (doFree ws xs ts ps ss kt kp ks))
-  := (takeAny String (x. r1. (finished r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks))) xs
+  := (popAny String (x. r1. (finished r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks))) xs
          (x. r1. (finishedOk r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks)
          (ih (nil String) (cons Term (free x) ts) ps ss kt kp ks p_ss p_ks)))) ;
 
 Schema doBound_ok : (Reported (doBound ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks))) xs
+  := (popAny String (n. r1. (finished r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks))) xs
          (n. r1. (finishedOk r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks)
          (ih (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks p_ss p_ks)))) ;
 
 Schema doImp_ok : (Reported (doImp ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Form ps (q. ps1. (take Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))))
-         (takeAny Form (q. ps1. (take Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))) ps
-         (q. ps1. (takeAny Form (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)) ps1
+  := (finishedOk xs (pop Form ps (q. ps1. (pop Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))))
+         (popAny Form (q. ps1. (pop Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))) ps
+         (q. ps1. (popAny Form (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)) ps1
          (p. ps2. (ih (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks p_ss p_ks)))))) ;
 
 Schema doIn_ok : (Reported (doIn ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))))
-         (takeAny Term (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))) ts
-         (t. ts1. (takeAny Term (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)) ts1
+  := (finishedOk xs (pop Term ts (t. ts1. (pop Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))))
+         (popAny Term (t. ts1. (pop Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))) ts
+         (t. ts1. (popAny Term (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)) ts1
          (s. ts2. (ih (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks p_ss p_ks)))))) ;
 
 Schema doAll_ok : (Reported (doAll ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Form ps (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)))
-         (takeAny Form (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)) ps
+  := (finishedOk xs (pop Form ps (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)))
+         (popAny Form (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)) ps
          (q. ps1. (ih (nil String) ts (cons Form (all q) ps1) ss kt kp ks p_ss p_ks)))) ;
 
 Schema doEq_ok : (Reported (doEq ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))))
-         (takeAny Term (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))) ts
-         (t. ts1. (takeAny Term (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)) ts1
+  := (finishedOk xs (pop Term ts (t. ts1. (pop Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))))
+         (popAny Term (t. ts1. (pop Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))) ts
+         (t. ts1. (popAny Term (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)) ts1
          (s. ts2. (ih (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks p_ss p_ks)))))) ;
 
 Schema doBot_ok : (Reported (doBot ws xs ts ps ss kt kp ks))
@@ -294,51 +294,51 @@ Schema doBot_ok : (Reported (doBot ws xs ts ps ss kt kp ks))
          (ih (nil String) ts (cons Form bot ps) ss kt kp ks p_ss p_ks)) ;
 
 Schema doClass_ok : (Reported (doClass ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Form ps (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)))
-         (takeAny Form (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)) ps
+  := (finishedOk xs (pop Form ps (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)))
+         (popAny Form (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)) ps
          (q. ps1. (ih (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks p_ss p_ks)))) ;
 
 Schema doMeta_ok : (Reported (doMeta ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (take String r1 (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks))))))) xs
-         (n. r1. (takeAny String (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks))))) r1
+  := (popAny String (n. r1. (pop String r1 (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks))))))) xs
+         (n. r1. (popAny String (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks))))) r1
          (m. r2. (finishedOk r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)))
          ((metaOf_ok m (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)) (p. ts1. (ih (nil String) ts1 (cons Form p ps) ss kt kp ks p_ss p_ks)) (numberOf 0 (codes n))) (nil Term) ts)))))) ;
 
 Schema doAllI_ok : (Reported (doAllI ws xs ts ps ss kt kp ks))
-  := (takeAny String (x. r1. (finished r1 (take Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks))))))) xs
-         (x. r1. (finishedOk r1 (take Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))))
-         (takeProofs (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))) ss p_ss
+  := (popAny String (x. r1. (finished r1 (pop Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks))))))) xs
+         (x. r1. (finishedOk r1 (pop Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))))
+         (popProofs (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))) ss p_ss
          (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)) (allI x t) (allI_ok x t p_t)
          (s. p_s1. (ih (nil String) ts ps (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks)))))))) ;
 
 Schema doKeepProof_ok : (Reported (doKeepProof ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (take Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks)))))) xs
-         (n. r1. (finishedOk r1 (take Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))))
-         (takeProofs (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))) ss p_ss
+  := (popAny String (n. r1. (finished r1 (pop Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks)))))) xs
+         (n. r1. (finishedOk r1 (pop Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))))
+         (popProofs (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))) ss p_ss
          (t. ss1. p_t. q_ss1. (ih (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks) p_ss ((keep_kept Sequent (s. (Proved s)) t p_t (codes n)) ks p_ks))))))) ;
 
 Schema doKeepForm_ok : (Reported (doKeepForm ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (take Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks))))) xs
-         (n. r1. (finishedOk r1 (take Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)))
-         (takeAny Form (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)) ps
+  := (popAny String (n. r1. (finished r1 (pop Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks))))) xs
+         (n. r1. (finishedOk r1 (pop Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)))
+         (popAny Form (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)) ps
          (q. ps1. (ih (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks p_ss p_ks)))))) ;
 
 Schema doKeepTerm_ok : (Reported (doKeepTerm ws xs ts ps ss kt kp ks))
-  := (takeAny String (n. r1. (finished r1 (take Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks))))) xs
-         (n. r1. (finishedOk r1 (take Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)))
-         (takeAny Term (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)) ts
+  := (popAny String (n. r1. (finished r1 (pop Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks))))) xs
+         (n. r1. (finishedOk r1 (pop Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)))
+         (popAny Term (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)) ts
          (t. ts1. (ih (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks p_ss p_ks)))))) ;
 
 Schema doTheorem_ok : (Reported (doTheorem ws xs ts ps ss kt kp ks))
-  := (takeAny String (x. r1. (finished r1 (take Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks)))))) xs
-         (x. r1. (finishedOk r1 (take Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))))
-         (takeProofs (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))) ss p_ss
+  := (popAny String (x. r1. (finished r1 (pop Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks)))))) xs
+         (x. r1. (finishedOk r1 (pop Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))))
+         (popProofs (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))) ss p_ss
          (t. ss1. p_t. q_ss1. (theoremText_ok x t (run ws (nil String) ts ps ss1 kt kp ks) p_t
          (ih (nil String) ts ps ss1 kt kp ks q_ss1 p_ks))))))) ;
 
 Schema doChoice_ok : (Reported (doChoice ws xs ts ps ss kt kp ks))
-  := (finishedOk xs (take Term ts (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)))
-         (takeAny Term (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)) ts
+  := (finishedOk xs (pop Term ts (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)))
+         (popAny Term (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)) ts
          (t. ts1. (ih (nil String) (cons Term (choice t) ts1) ps ss kt kp ks p_ss p_ks)))) ;
 
 Section (w : String) ;

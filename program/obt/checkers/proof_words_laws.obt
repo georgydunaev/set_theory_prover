@@ -119,16 +119,16 @@ Section (R(s : String) : type) (bad(m : String) : (R (cat "error: " m))) ;
 Schema finished_ok (xs : (List String)) (r : String) (h : (R r)) : (R (finished xs r))
   := (list_rec String (xs. (R (finished xs r))) h (x. xs. i. (bad "an instruction has too many arguments\n")) xs) ;
 
-Schema take_any (A : type) (k(x : A) (rest : (List A)) : String) (xs : (List A)) (h(x : A) (rest : (List A)) : (R (k x rest)))
-  : (R (take A xs (x. rest. (k x rest))))
-  := (list_rec A (xs. (R (take A xs (x. rest. (k x rest))))) (bad "something is missing before an instruction\n") (x. xs. i. (h x xs)) xs) ;
+Schema pop_any (A : type) (k(x : A) (rest : (List A)) : String) (xs : (List A)) (h(x : A) (rest : (List A)) : (R (k x rest)))
+  : (R (pop A xs (x. rest. (k x rest))))
+  := (list_rec A (xs. (R (pop A xs (x. rest. (k x rest))))) (bad "something is missing before an instruction\n") (x. xs. i. (h x xs)) xs) ;
 
 Schema recalled_any (A : type) (k(x : A) : String) (a : (Answer A)) (h(x : A) : (R (k x))) : (R (recalled A a (x. (k x))))
   := (answer_rec (a. (R (recalled A a (x. (k x))))) (x. (h x)) (m. (bad (cat m "\n"))) a) ;
 
-Schema take_all (A : type) (P(a : A) : type) (k(x : A) (rest : (List A)) : String) (xs : (List A)) (p : (AllIn A (a. (P a)) xs))
-    (h(x : A) (rest : (List A)) (p : (P x)) (q : (AllIn A (a. (P a)) rest)) : (R (k x rest))) : (R (take A xs (x. rest. (k x rest))))
-  := ((list_rec A (xs. (Pi (p : (AllIn A (a. (P a)) xs)) -> (R (take A xs (x. rest. (k x rest))))))
+Schema pop_all (A : type) (P(a : A) : type) (k(x : A) (rest : (List A)) : String) (xs : (List A)) (p : (AllIn A (a. (P a)) xs))
+    (h(x : A) (rest : (List A)) (p : (P x)) (q : (AllIn A (a. (P a)) rest)) : (R (k x rest))) : (R (pop A xs (x. rest. (k x rest))))
+  := ((list_rec A (xs. (Pi (p : (AllIn A (a. (P a)) xs)) -> (R (pop A xs (x. rest. (k x rest))))))
         (fn (p : Unit) => (bad "something is missing before an instruction\n"))
         (x. xs. i. (fn (p : (AllIn A (a. (P a)) (cons A x xs))) => (h x xs (fst p) (snd p)))) xs) p) ;
 

@@ -456,7 +456,7 @@ Const axiomProof (a : (Answer Form)) |- (axiomProof a) : (Answer Sequent) ;
 End ;
 
 # p |- p
-abbrevTerm assume (p : Form) : (Answer Sequent)
+abbrevTerm assumption (p : Form) : (Answer Sequent)
   := (ite (Answer Sequent) (closedForm 0 p) (done Sequent (sequent (cons Form p (nil Form)) p)) (wrong Sequent "assume: not a well-formed formula")) ;
 
 # H |- q   gives   H without p |- p --> q
@@ -539,7 +539,7 @@ Const metaOf (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p 
     (m : String) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String)
       |- (metaOf m 0 us ts (p. rest. (k p rest))) =COMP= (k (meta m us) ts) : String ;
     (m : String) (n : Nat) (us : (List Term)) (ts : (List Term)) (k (p : Form) (rest : (List Term)) : String)
-      |- (metaOf m (succ n) us ts (p. rest. (k p rest))) =COMP= (take Term ts (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest))))) : String ;
+      |- (metaOf m (succ n) us ts (p. rest. (k p rest))) =COMP= (pop Term ts (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest))))) : String ;
 End ;
 
 # the line of a theorem, then the text r. Only a sequent without hypotheses is a theorem.
@@ -613,76 +613,76 @@ Const run (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List
                 (cat "error: no instruction " (cat w "\n")))))))))))))))))))))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doProof ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)))))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doForm ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)))))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doImpE ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Sequent ss (t. ss1. (take Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))))) : String ;
+         =COMP= (finished xs (pop Sequent ss (t. ss1. (pop Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doInstTerm ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (x. r1. (finished r1 (take Term ts (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))))))) : String ;
+         =COMP= (pop String xs (x. r1. (finished r1 (pop Term ts (u. ts1. (pop Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doInstMeta ws xs ts ps ss kt kp ks)
-         =COMP= (take String (reversedNames (nil String) xs) (m. ys. (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks))))))))) : String ;
+         =COMP= (pop String (reversedNames (nil String) xs) (m. ys. (pop Form ps (q. ps1. (pop Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks))))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doAxiom ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (x. r1. (finished r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)))))) : String ;
+         =COMP= (pop String xs (x. r1. (finished r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doImpI ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))) : String ;
+         =COMP= (finished xs (pop Form ps (q. ps1. (pop Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doTerm ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)))))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doAssume ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Form ps (q. ps1. (recalled Sequent (assume q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))))) : String ;
+         =COMP= (finished xs (pop Form ps (q. ps1. (recalled Sequent (assumption q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doFree ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (x. r1. (finished r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks)))) : String ;
+         =COMP= (pop String xs (x. r1. (finished r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks)))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doBound ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks)))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks)))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doImp ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Form ps (q. ps1. (take Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))))) : String ;
+         =COMP= (finished xs (pop Form ps (q. ps1. (pop Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doIn ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))))) : String ;
+         =COMP= (finished xs (pop Term ts (t. ts1. (pop Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doAll ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Form ps (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)))) : String ;
+         =COMP= (finished xs (pop Form ps (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doEq ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))))) : String ;
+         =COMP= (finished xs (pop Term ts (t. ts1. (pop Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doBot ws xs ts ps ss kt kp ks)
          =COMP= (finished xs (run ws (nil String) ts (cons Form bot ps) ss kt kp ks)) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doClass ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Form ps (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)))) : String ;
+         =COMP= (finished xs (pop Form ps (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doMeta ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (take String r1 (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)))))))) : String ;
+         =COMP= (pop String xs (n. r1. (pop String r1 (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doAllI ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (x. r1. (finished r1 (take Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))))))) : String ;
+         =COMP= (pop String xs (x. r1. (finished r1 (pop Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doKeepProof ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (take Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))))))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (pop Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doKeepForm ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (take Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)))))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (pop Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doKeepTerm ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (n. r1. (finished r1 (take Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)))))) : String ;
+         =COMP= (pop String xs (n. r1. (finished r1 (pop Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doTheorem ws xs ts ps ss kt kp ks)
-         =COMP= (take String xs (x. r1. (finished r1 (take Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))))))) : String ;
+         =COMP= (pop String xs (x. r1. (finished r1 (pop Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))))))) : String ;
     (ws : (List Word)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
       |- (doChoice ws xs ts ps ss kt kp ks)
-         =COMP= (finished xs (take Term ts (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)))) : String ;
+         =COMP= (finished xs (pop Term ts (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)))) : String ;
 End ;
 
 # the text that is typed and the text that is printed (program/obt/obt_console.ML)
