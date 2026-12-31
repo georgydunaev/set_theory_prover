@@ -81,13 +81,17 @@ Schema crossed_of_power (g : Fn) (p : Scalar) (i : (Forall (a : Scalar) (a0 : 0 
         = g a * (binomialMean K (1 - p) h l n) (y + h) + (p * g a) * ((binomialMean K (1 - p) h l n) y - (binomialMean K (1 - p) h l n) (y + h)) by mean_of_first_difference K h d d0 h0 (1 - p) l n y
         = g a * ((1 - (1 - p)) * (binomialMean K (1 - p) h l n) y + (1 - p) * (binomialMean K (1 - p) h l n) (y + h)) by power_step K p (g a) ((binomialMean K (1 - p) h l n) y) ((binomialMean K (1 - p) h l n) (y + h))))) n) ;
 End ;
-Schema crossed_of_sum (f g k : Fn) (e : (Forall (x : Scalar) -> k x = f x + g x)) (n : Nat) : (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y) :=
-  (nat_rec (n. (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y))
-    (fn (l : Fn) (a y : Scalar) => (calc k a * l y = (f a + g a) * l y by e a = f a * l y + g a * l y by algebra))
-    (n. r. (fn (l : Fn) (a y : Scalar) =>
-      (calc (((crossed k n) l) a) (y + h) + (((crossed k n) (first l)) (a + d)) y = ((((crossed f n) l) a) (y + h) + (((crossed g n) l) a) (y + h)) + (((crossed k n) (first l)) (a + d)) y by r l a (y + h)
-        = ((((crossed f n) l) a) (y + h) + (((crossed g n) l) a) (y + h)) + ((((crossed f n) (first l)) (a + d)) y + (((crossed g n) (first l)) (a + d)) y) by r (first l) (a + d) y
-        = ((((crossed f n) l) a) (y + h) + (((crossed f n) (first l)) (a + d)) y) + ((((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y) by sum_step K ((((crossed f n) l) a) (y + h)) ((((crossed g n) l) a) (y + h)) ((((crossed f n) (first l)) (a + d)) y) ((((crossed g n) (first l)) (a + d)) y)))) n) ;
+Schema crossed_next (g : Fn) (n : Nat) (l : Fn) (a y : Scalar) : (((crossed g (succ n)) l) a) y = (((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y := (refl ((((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y)) ;
+Section (f g k : Fn) ;
+Schema crossed_sum_next (n : Nat) (r : (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y)) (l : Fn) (a y : Scalar) : (((crossed k (succ n)) l) a) y = (((crossed f (succ n)) l) a) y + (((crossed g (succ n)) l) a) y :=
+  (eq_trans Scalar ((((crossed k (succ n)) l) a) y) ((((crossed k n) l) a) (y + h) + (((crossed k n) (first l)) (a + d)) y) ((((crossed f (succ n)) l) a) y + (((crossed g (succ n)) l) a) y) (crossed_next K h d k n l a y)
+  (eq_trans Scalar ((((crossed k n) l) a) (y + h) + (((crossed k n) (first l)) (a + d)) y) (((((crossed f n) l) a) (y + h) + (((crossed f n) (first l)) (a + d)) y) + ((((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y)) ((((crossed f (succ n)) l) a) y + (((crossed g (succ n)) l) a) y)
+  (eq_trans (eq_map2 Scalar Scalar Scalar (u. v. u + v) ((((crossed k n) l) a) (y + h)) ((((crossed f n) l) a) (y + h) + (((crossed g n) l) a) (y + h)) ((((crossed k n) (first l)) (a + d)) y) ((((crossed f n) (first l)) (a + d)) y + (((crossed g n) (first l)) (a + d)) y) (r l a (y + h)) (r (first l) (a + d) y)) (sum_step K ((((crossed f n) l) a) (y + h)) ((((crossed g n) l) a) (y + h)) ((((crossed f n) (first l)) (a + d)) y) ((((crossed g n) (first l)) (a + d)) y)))
+  (eq_map2 Scalar Scalar Scalar (u. v. u + v) ((((crossed f n) l) a) (y + h) + (((crossed f n) (first l)) (a + d)) y) ((((crossed f (succ n)) l) a) y) ((((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y) ((((crossed g (succ n)) l) a) y) (eq_sym (crossed_next K h d f n l a y)) (eq_sym (crossed_next K h d g n l a y))))) ;
+Schema crossed_sum_first (e : (Forall (x : Scalar) -> k x = f x + g x)) : (Forall (l : Fn) (a y : Scalar) -> (((crossed k zero) l) a) y = (((crossed f zero) l) a) y + (((crossed g zero) l) a) y) := (fn (l : Fn) (a y : Scalar) => (calc k a * l y = (f a + g a) * l y by e a = f a * l y + g a * l y by algebra)) ;
+Schema crossed_of_sum (e : (Forall (x : Scalar) -> k x = f x + g x)) (n : Nat) : (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y) :=
+  (nat_rec (n. (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y)) (crossed_sum_first K h d f g k e) (n. r. (fn (l : Fn) (a y : Scalar) => (crossed_sum_next K h d f g k n r l a y))) n) ;
+End ;
 Schema crossed_of_multiple (b : Scalar) (g : Fn) (n : Nat) : (Forall (l : Fn) (a y : Scalar) -> (((crossed (fn (x : Scalar) => b * g x) n) l) a) y = b * (((crossed g n) l) a) y) :=
   (nat_rec (n. (Forall (l : Fn) (a y : Scalar) -> (((crossed (fn (x : Scalar) => b * g x) n) l) a) y = b * (((crossed g n) l) a) y))
     (fn (l : Fn) (a y : Scalar) => (calc (b * g a) * l y = b * (g a * l y) by algebra))
