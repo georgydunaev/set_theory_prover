@@ -150,5 +150,54 @@ in
                 | NONE => String.str c :: go (i + 1) ends scope (c = #")")
           end
     in String.concat (go 0 [] [] false) end
+
+  (* The words and letters that link has left as text, for a system whose statements are schemes (MKTDS): a second pass over its result.
+     phrases: (words, meaning, title), found only between two places that are no letters; the first that fits counts, so a longer one stands
+     before its beginning. letters: what a name that no binder declares stands for, a metavariable; an index such as the one of P1 belongs to it.
+     quoted: what "Bot" and '01'b are. substitution: what the signs of p[t/x] are. *)
+  type wording = {phrases : (string * M.meaning * string) list, letters : string -> (M.meaning * string) option,
+                  quoted : M.meaning * string, substitution : M.meaning * string}
+  val indices = [s_sub_1, g_latin_subscript_small_k, g_latin_subscript_small_n]
+  fun words ({phrases, letters, quoted, substitution} : wording) =
+    let
+      fun sign_of (meaning, title) shown = M.sign {unicode = shown, ascii = shown, meaning = meaning, title = title}
+      fun outside text =
+        let
+          val n = size text
+          fun char i = String.sub (text, i)
+          fun starts i s = i + size s <= n andalso String.substring (text, i, size s) = s
+          fun letter i = i >= 0 andalso i < n andalso is_letter (char i)
+          fun word_end i = if letter i then word_end (i + 1) else i
+          fun with_index i = case List.find (starts i) indices of SOME s => i + size s | NONE => i
+          fun find_char c i = if i >= n then NONE else if char i = c then SOME i else find_char c (i + 1)
+          fun part i j = String.substring (text, i, j - i)
+          fun fits i (s, _, _) = starts i s andalso not (letter (i - 1) andalso is_letter (String.sub (s, 0)))
+                                 andalso not (letter (i + size s) andalso is_letter (String.sub (s, size s - 1)))
+          (* inside: between the brackets of a substitution *)
+          fun go i inside =
+            if i >= n then []
+            else
+              case List.find (fits i) phrases of
+                  SOME (s, meaning, title) => sign_of (meaning, title) s :: go (i + size s) inside
+                | NONE =>
+              if letter i then
+                let val j = word_end i
+                in case letters (part i j) of
+                       SOME m => let val k = with_index j in sign_of m (part i k) :: go k inside end
+                     | NONE => part i j :: go j inside end
+              else
+                case char i of
+                    #"\"" => (case find_char #"\"" (i + 1) of
+                                 SOME j => sign_of quoted (part i (j + 1)) :: go (j + 1) inside | NONE => part i n :: [])
+                  | #"'" => (case find_char #"'" (i + 1) of
+                                 SOME j => if starts j "'b" then sign_of quoted (part i (j + 2)) :: go (j + 2) inside else "'" :: go (i + 1) inside
+                               | NONE => "'" :: go (i + 1) inside)
+                  | #"[" => (case (find_char #"/" i, find_char #"]" i) of
+                                 (SOME j, SOME k) => if j < k then sign_of substitution "[" :: go (i + 1) true else "[" :: go (i + 1) inside
+                               | _ => "[" :: go (i + 1) inside)
+                  | c => (if inside andalso (c = #"/" orelse c = #"]") then sign_of substitution (String.str c) else String.str c) ::
+                         go (i + 1) (inside andalso c <> #"]")
+        in String.concat (go 0 false) end
+    in M.replaced outside M.sign end
 end
 end;

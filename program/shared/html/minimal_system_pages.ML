@@ -53,7 +53,7 @@ struct
      entry_of: the entry that a sign for a symbol leads to, where no entry has the name of the symbol: the rule that introduces it.
      entries: the name of the page that lists the entries.
      signs: marks the signs of a formula that the printer of the system has left as plain text (sign_links.ML).
-     remarks: the lines of the comment that stands before the statement of an entry in the outline.
+     remarks: the lines of the comment that stands before the statement of an entry in the outline; they may have marked signs.
      parts: the lines with the rules that belong to a record, a type or a connective, each with a name and an address of its own. They
      stand under the statement; a TypeDeclaration has no statement, its text is the line of its name. *)
   datatype part = RulePart of string * string          (* name, rule *)
@@ -61,6 +61,9 @@ struct
                 | RemarkPart of string
   val type_declaration = "TypeDeclaration"
   fun is_declaration ({kind, ...} : record) = kind = type_declaration
+  (* A line of a comment; it may have marked signs, and an empty one is no comment. *)
+  fun comment_html address said = if said = "" then "" else outline_comment_span (MarkedSigns.html address said)
+  val comment_text = outline_comment_text o MarkedSigns.plain
   (* The parts of a record as lines of an outline, html and text: each rule with its name in a column. href: the page of a rule. *)
   fun declaration_lines {href, address} parts =
     let
@@ -74,7 +77,7 @@ struct
         | part (EmptyPart (n, first :: more)) =
             let fun line start said = (start ^ outline_comment_html said, start ^ outline_comment_text said)
             in line ("  " ^ column n) first :: List.map (line ("  " ^ column "")) more end
-        | part (RemarkPart said) = [("  " ^ outline_comment_html said, "  " ^ outline_comment_text said)]
+        | part (RemarkPart said) = [("  " ^ comment_html address said, "  " ^ comment_text said)]
     in List.concat (List.map part parts) end
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
                  below : string -> string list, json : record -> (string * string) list,
@@ -217,7 +220,7 @@ struct
         let
           fun part_field (RulePart (n, rule)) = (htSpanA [htAttr "id" n, htAttr "class" "rule-name"] (html_escape n), formula_cell rule)
             | part_field (EmptyPart (n, said)) = (htSpanA [htAttr "class" "rule-name"] (html_escape n), html_escape (String.concatWith " " said))
-            | part_field (RemarkPart said) = ("", html_escape said)
+            | part_field (RemarkPart said) = ("", html_escape (MarkedSigns.plain said))
           fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html signs (address root) value))
           (* [WHY] What the entry says stands before its number and class: a reader comes for it (Morty, 2026-12-30). *)
           val (statement, others) = List.partition (fn (label, _) => List.exists (fn l => l = label) statement_labels) (#fields rc)
@@ -246,6 +249,10 @@ struct
       val kind_width = List.foldl Int.max 4 (List.map (fn k => if size k > 4 then size k + 1 else 4) (List.filter (fn k => k <> type_declaration) kinds))
       fun kind_cell (rc : record) = if is_declaration rc then type_declaration ^ " " else pad kind_width (#kind rc)
       fun part_lines rc = declaration_lines {href = fn n => record_href rc ^ "#" ^ n, address = row_address} (parts_of rc)
+      (* the proof stands on the page of the record: from the theory file, or a field that the generator has given the id of a proof *)
+      fun shows_proof rc =
+        isSome (proof_of rc) orelse
+        List.exists (fn (label, value) => label = "Proof" andalso String.isSubstring ("id=\"" ^ proof_id ^ "\"") value) (#fields rc)
       (* a TypeDeclaration has no statement, and its parameters stand behind its name *)
       fun statement_lines rc = if is_declaration rc then "" else "  " ^ MarkedSigns.html row_address (#text rc) ^ "\n"
       fun plain_lines rc = if is_declaration rc then "" else "  " ^ MarkedSigns.plain (#text rc) ^ "\n"
@@ -255,13 +262,13 @@ struct
         {name = #name rc, kind = #kind rc, number = {shown = #num rc, href = NONE},
          html = htSpanA (htClass ("ol-kind ol-" ^ #kind rc)) (kind_cell rc) ^
                 htAA [htAttr "class" "ol-name", htAttr "href" (record_href rc)] (html_escape (#name rc)) ^ behind_name (MarkedSigns.html row_address) rc ^ "\n" ^
-                String.concat (List.map (fn line => "  " ^ outline_comment_html line ^ "\n") (remarks (#name rc))) ^
+                String.concat (List.map (fn line => "  " ^ comment_html row_address line ^ "\n") (remarks (#name rc))) ^
                 statement_lines rc ^ String.concat (List.map (fn (html, _) => html ^ "\n") (part_lines rc)) ^
                 String.concat (List.map (fn line => "  " ^ MarkedSigns.html row_address line ^ "\n") (below (#name rc))) ^
                 (case DiscouragedFields.outline_html labels (record_link "") (#name rc) of "" => "" | c => "  " ^ c ^ "\n") ^
-                (if isSome (proof_of rc) then outline_proof_line (record_href rc) else ""),
+                (if shows_proof rc then outline_proof_line (record_href rc) else ""),
          text = kind_cell rc ^ #name rc ^ behind_name MarkedSigns.plain rc ^ "\n" ^
-                String.concat (List.map (fn line => "  " ^ outline_comment_text line ^ "\n") (remarks (#name rc))) ^
+                String.concat (List.map (fn line => "  " ^ comment_text line ^ "\n") (remarks (#name rc))) ^
                 plain_lines rc ^ String.concat (List.map (fn (_, text) => text ^ "\n") (part_lines rc)) ^
                 String.concat (List.map (fn line => "  " ^ MarkedSigns.plain line ^ "\n") (below (#name rc))) ^
                 (case DiscouragedFields.outline_text labels (#name rc) of "" => "" | c => "  " ^ c ^ "\n")}

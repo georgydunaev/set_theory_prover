@@ -14,6 +14,7 @@ The library over MKTDS has its proofs in Standard ML; its rows come from program
 import html
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -225,6 +226,10 @@ class Outlines:
             found.update(self.symbols.get(used, {}))
         return found
 
+    def said(self, text):
+        """A line of the comment at the beginning of a library."""
+        return comment("# " + text)
+
     def uses(self, name):
         """[(the address as the theory file has it, the name of that file)] for its lines "use" that name a file of a library."""
         named = {path: other for other, path in self.paths.items()}
@@ -322,7 +327,7 @@ class Outlines:
                 "".join(comment(n) for n in head) + "".join(use_line(*used) for used in self.uses(name)) + "".join(out) + "</details>")
 
     def page(self, library):
-        body, number, width = [comment("# " + line) for line in library.about], 0, 0
+        body, number, width = [self.said(line) for line in library.about], 0, 0
         # [WHY] (operator, 2026-12-30) The files of other libraries stand here as the theory files name them, instead of a sentence that says it.
         own = set(library.files())
         body += [use_line(shown, other) for other, shown in sorted({other: shown for name in library.files() for shown, other in self.uses(name) if other not in own}.items())]
@@ -344,12 +349,13 @@ class Outlines:
                 f'&middot; [{links}]</nav></header><main><div class="outline" style="--numbers: {width}ch">{"".join(body)}</div></main></body></html>\n')
 
 
-# The sign of a formula of MKTDS -> its row in the outline of MKTDS. A quantifier over sets or over the elements of a class has a row of its own.
-SIGNS = {"∈": "membership", "∉": "membership", "=": "equality", "≠": "equality", "⊥": "falsity", "¬": "negation", "∧": "conjunction",
-         "∨": "disjunction", "⟶": "implication", "⟷": "equivalence", "⊆": "def_Subclass", "∅": "def_empty_class", "⋃": "def_union",
-         "ω": "def_omega", "⟨": "def_pair", "⟩": "def_pair", "∃!": "exists_unique"}
-# [WHY] "Bot" and '01'b are lists of bits (mktds_print.ML), so "=" is no equality and gets no link.
-TOKEN = re.compile(r'"[^"]*"|' r"'[01]+'b|∃!|[∀∃]|[^\W\d]\w*|[" + "".join(k for k in SIGNS if len(k) == 1 and not k.isalpha()) + "]")
+SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob"
+
+
+def source_commit():
+    """The last commit that changed the library over MKTDS. A link to it keeps the numbers of the lines right."""
+    run = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H", "--", SML], capture_output=True, text=True)
+    return run.stdout.strip() or "main"
 
 
 class MktdsOutline(Outlines):
@@ -382,6 +388,7 @@ class MktdsOutline(Outlines):
             library.chapters.append((REST, [(name, name.split("/")[1].replace("_", " ").capitalize()) for name in rest]))
         library.chapters = [(t, [f for f in files if f[0] in self.rows]) for t, files in library.chapters]
         self.paths = {name: name for name in self.rows}
+        self.commit = source_commit()
 
     def uses(self, name):
         return []       # its files are Standard ML, without lines "use"
@@ -402,28 +409,46 @@ class MktdsOutline(Outlines):
             raise SystemExit(f"library_outlines: the proof of {theorem} is in {found or 'no file'}")
         return found[0]
 
-    def statement(self, text):
-        """A formula with links. A name with @, which a program has chosen, is shown with a prime."""
-        text = re.sub(r"@(\w+)", r"\1′", text)
+    def row_of(self, entry):
+        """The address of the row of an entry: here, or in the outline of MKTDS, there of the definition if it has one."""
+        if entry in self.own:
+            return "#" + entry
+        found = next((row for row in (f"def_{entry}", entry) if row in self.core), None)
+        return found and f"../MKTDS/outline.html#{found}"
 
+    def statement(self, text):
+        """A statement whose signs have the addresses of their rows; text: HTML with links to "@" and an entry, from library_rows.ML."""
         def link(m):
-            word, after = m[0], text[m.end():]
-            if word in ("∀", "∃"):
-                bounded = "in" if re.match(r"[\w′]+ ∈", after) else "sets" if re.match(r"[\w′]+ set\.", after) else ""
-                row = ("forall" if word == "∀" else "exists") + (f"_{bounded}" if bounded else "")
-            elif word in self.own and after[:1] != "′":
-                return f'<a href="#{word}" class="sym-link">{word}</a>'
-            else:
-                row = SIGNS.get(word, f"def_{word}")
-            return f'<a href="../MKTDS/outline.html#{row}" class="sym-link">{word}</a>' if row in self.core else word
-        return TOKEN.sub(link, html.escape(text, quote=False))
+            entry = html.unescape(m[1])
+            address = "../" + entry[5:] if entry.startswith("site:") else self.row_of(entry)
+            return f'<a href="{html.escape(address)}"{m[2]}>{m[3]}</a>' if address else m[3]
+        return ADDRESS.sub(link, text)
+
+    def said(self, text):
+        """A comment in which the names of definitions and theorems, such as Proves or axiom_lemma, are links."""
+        def link(m):
+            address = self.row_of(m[0]) if "_" in m[0] or re.search(r"[a-z][A-Z]", m[0]) or m.string[m.end():][:1] == "(" else None
+            return f'<a href="{address}" class="sym-link">{m[0]}</a>' if address else m[0]
+        # [WHY] An address of the web is a link already, and names stand only outside of tags.
+        parts = re.split(r"(<a .*?</a>|<[^>]*>|&[^;]*;)", comment("# " + text))
+        return "".join(part if i % 2 else re.sub(r"[A-Za-z]\w*", link, part) for i, part in enumerate(parts))
+
+    def address_of_source(self, file, name, kind):
+        """The place in the repository of the program that makes a definition or proves a theorem."""
+        text = (REPO / "program" / (file + ".ML")).read_text(encoding="utf-8") if (REPO / "program" / (file + ".ML")).exists() else ""
+        place = re.search(rf'"{name}"' if kind == "Def" else rf"\bval (?:\([^)=]*\b{name}\b[^)=]*\)|{name}) *=", text)
+        line = f"#L{text.count(chr(10), 0, place.start()) + 1}" if place else ""
+        return f"{SOURCE}/{self.commit}/program/{file}.ML{line}"
 
     def section(self, library, number, name, title):
-        out = [comment("# " + line) for line in library.comments.get(name, [])]
+        out = [self.said(line) for line in library.comments.get(name, [])]
         for i, (kind, row, notes, statement) in enumerate(self.rows[name], 1):
+            source = self.address_of_source(name, row, kind)
             out.append(f'<span id="{row}"><span class="ol-num">{number}.{i} </span><span class="ol-kind ol-{kind}">{kind} </span>'
-                       f'<a class="ol-name" href="#{row}">{row}</a>\n' + "".join("  " + comment("# " + n) for n in notes) +
-                       f"  {self.statement(statement)}\n</span>")
+                       f'<a class="ol-name" href="{source}">{row}</a>\n' + "".join("  " + self.said(n) for n in notes) +
+                       f"  {self.statement(statement)}\n" +
+                       (f'<span class="ol-proof">Proof. <a class="ol-dots" data-page="yes" href="{source}" title="The program that makes the proof">(...)</a> QED.</span>\n'
+                        if kind == "Thm" else "") + "</span>")
         return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +
                 "".join(out) + "</details>")
 
