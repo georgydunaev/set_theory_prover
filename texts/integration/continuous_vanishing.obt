@@ -75,7 +75,8 @@ Schema still_beyond (n : Nat) (t : Vec E) (l : r + |a|_E < |t|_E) : r < |t +_E (
         <= r + |a|_E by fle_add_both h (step_not_longer em complete cl w cc un uc ti r0 cg cf zg zf sl n))))) (h. h)
     (fle_or_lt (|t +_E (halvings K n) \Scaling_E a|_E) r)) ;
 Schema step_quotient_below (C : Scalar) (b : (Forall (t : Vec E) -> |g t| <= C)) (n : Nat) (t : Vec E) : |(quot n) t| <= C * plateau K E (r + |a|_E) t :=
-  (or_elim (l. (calc |inv (halvings K n) * (f (t +_E (halvings K n) \Scaling_E a) - f t)| <= C by step_quotient_size em complete w cc un uc ti sl n (fn (r : Scalar) (l : 0 <= r) (m : r <= 1) => b (t +_E r \Scaling_E a))
+  (or_elim (l. (calc |inv (halvings K n) * (f (t +_E (halvings K n) \Scaling_E a) - f t)| <= C by
+      step_quotient_size em complete w cc un uc ti sl n (fn (r : Scalar) (l : 0 <= r) (m : r <= 1) => b (t +_E r \Scaling_E a))
       = C * 1 by algebra
       = C * plateau K E (r + |a|_E) t by sym plateau_one l at 1))
     (l. (calc |inv (halvings K n) * (f (t +_E (halvings K n) \Scaling_E a) - f t)| = |inv (halvings K n) * (0 - f t)| by zf (t +_E (halvings K n) \Scaling_E a)
