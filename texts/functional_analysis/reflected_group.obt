@@ -90,6 +90,25 @@ Schema flow_value_zero (U : Fam) (g : IsUnitaryFlow E n nq U) (t : Real) (x : Ve
   (eq_trans Vec x ((U (gneg R t)) ((U t) x)) 0 (eq_sym Vec ((U (gneg R t)) ((U t) x)) x (back_and_forth Reals N U (snd g) t x))
     (eq_trans Vec ((U (gneg R t)) ((U t) x)) ((U (gneg R t)) 0) 0 (eq_map Vec Vec (z. (U (gneg R t)) z) ((U t) x) 0 h)
     (group_hom_zero (vectors E) (vectors E) (z. (U (gneg R t)) z) (y. z. (fst ((fst g) (gneg R t))) y z)))) ;
+Schema kept_is_invariant (T : Fam) (H(x : Vec) : prop) (k : IsKeptPart E n nq T (x. H x))
+  (s : (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))) : IsInvariantDomain Reals N T (x. H x) :=
+  (both (Both (Forall (x y : Vec) (a : H x) (b : H y) -> H (x + y)) (Forall (c : Real) (x : Vec) (a : H x) -> H (complex c \Scaling x)))
+    (Both (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))
+    (Both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : H x) -> H ((T t) x)) (MeetsEachBall Reals N (fn (x : Vec) => H x))))
+    (both (Forall (x y : Vec) (a : H x) (b : H y) -> H (x + y)) (Forall (c : Real) (x : Vec) (a : H x) -> H (complex c \Scaling x)) (fst (fst k))
+      (fn (c : Real) (x : Vec) (a : H x) => (snd (fst k)) (complex c) x a))
+    (both (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))
+      (Both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : H x) -> H ((T t) x)) (MeetsEachBall Reals N (fn (x : Vec) => H x))) s (snd k))) ;
+Schema zero_in_kept (T : Fam) (H(x : Vec) : prop) (k : IsKeptPart E n nq T (x. H x)) : H 0 :=
+  (exists_elim (y. h. transport Vec (z. H z) (0_C \Scaling y) 0 (group_hom_zero C (vectors E) (r. r \Scaling y) (r. s. scale_sum_of_scalars E r s y))
+    ((snd (fst k)) 0_C y (fst h))) ((snd (snd k)) 0 1_R (fzero_lt_one Reals))) ;
+# the generator of T is essentially self-adjoint on each D that contains a part that T keeps
+Schema kept_part_essential (T : Fam) (gT : IsUnitaryFlow E n nq T) (H(x : Vec) : prop) (D(x : Vec) : prop) (k : IsKeptPart E n nq T (x. H x))
+  (s : (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))) (l : (Forall (x : Vec) (a : H x) -> D x))
+  (i : Complex) (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) (em : ExcludedMiddle) (hs : HilbertSpace E)
+  (cc : CountableChoice (Path Reals N)) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec)
+  : IsEssentiallySelfAdjoint E (restrictedGraph E (generatorGraph E n nq T gT i u one) (x. D x)) :=
+  (larger_domain E n nq T gT i u one em hs cc us uv (x. H x) (x. D x) (kept_is_invariant E n nq T (x. H x) k s) l) ;
 Section (W : Fam) (g : IsUnitaryFlow E n nq W) (G : Operator E) (r : IsReflection E n nq G) ;
 let V := (reflectedGroup E n nq W G) ;
 Schema reflection_linear : IsLinear Reals N N G := (operator_linear E n nq G (fst r)) ;
@@ -131,6 +150,30 @@ Schema exchanged_slope (U : Fam) (x y : Vec) (c : ExchangesNear E n nq U G x) (s
 Schema slope_of_reflected (x y : Vec) (s : (Sl W) x y) : (Sl V) (G x) (G y) :=
   (slope_after_map Reals N G (reflection_linear E n nq W g G r) (snd (snd r)) W V x y 1_R (fzero_lt_one Reals)
     (fn (h : Real) (h0 : 0_R <=_R h) (k : h <=_R 1_R) => eq_map Vec Vec (z. G ((W h) z)) (G (G x)) x ((fst (snd r)) x)) s) ;
+Section (Q(x : Vec) : prop) ;
+Schema turned_member (y : Vec) (a : Q y) : Q (G (G y)) := (transport Vec (z. Q z) y (G (G y)) (eq_sym Vec (G (G y)) y ((fst (snd r)) y)) a) ;
+Section (kQ : IsKeptPart E n nq W (x. Q x)) ;
+Schema turned_domain : IsLinearDomain E (x. Q (G x)) :=
+  (both (Forall (x y : Vec) (a : Q (G x)) (b : Q (G y)) -> Q (G (x + y))) (Forall (c : Complex) (x : Vec) (a : Q (G x)) -> Q (G (c \Scaling x)))
+    (fn (x y : Vec) (a : Q (G x)) (b : Q (G y)) => transport Vec (z. Q z) (G x + G y) (G (x + y)) (eq_sym Vec (G (x + y)) (G x + G y) ((fst (fst r)) x y))
+      ((fst (fst kQ)) (G x) (G y) a b))
+    (fn (c : Complex) (x : Vec) (a : Q (G x)) => transport Vec (z. Q z) (c \Scaling G x) (G (c \Scaling x))
+      (eq_sym Vec (G (c \Scaling x)) (c \Scaling G x) ((snd (fst r)) c x)) ((snd (fst kQ)) c (G x) a))) ;
+Schema turned_kept (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) : Q (G ((V t) x)) :=
+  (turned_member E n nq W g G r (x. Q x) ((W t) (G x)) ((fst (snd kQ)) t t0 (G x) a)) ;
+Schema second_part_dense : MeetsEachBall Reals N (fn (x : Vec) => Q (G x)) :=
+  (fn (w : Vec) (e : Real) (e0 : pos E e) => exists_elim (y. h. exists_intro (y. Both (Q (G y)) (IsNear Reals N e y w)) (G y)
+    (both (Q (G (G y))) (IsNear Reals N e (G y) w) (turned_member E n nq W g G r (x. Q x) y (fst h))
+    (near_replaced Reals N e (G y) (G y) (G (G w)) w (refl (G y)) ((fst (snd r)) w)
+      (near_after_map Reals N G (reflection_linear E n nq W g G r) (snd (snd r)) e y (G w) (snd h))))) ((snd (snd kQ)) (G w) e e0)) ;
+Schema turned_part : IsKeptPart E n nq V (x. Q (G x)) :=
+  (both (IsLinearDomain E (x. Q (G x))) (Both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) -> Q (G ((V t) x)))
+    (MeetsEachBall Reals N (fn (x : Vec) => Q (G x)))) (turned_domain E n nq W g G r (x. Q x) kQ)
+    (both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) -> Q (G ((V t) x))) (MeetsEachBall Reals N (fn (x : Vec) => Q (G x)))
+      (fn (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) => turned_kept E n nq W g G r (x. Q x) kQ t t0 x a)
+      (second_part_dense E n nq W g G r (x. Q x) kQ))) ;
+End ;
+End ;
 Section (U : Fam) (gU : IsUnitaryFlow E n nq U) (P(x : Vec) : prop) (Q(x : Vec) : prop) (cP : HasCommonValues E (Sl U) (Sl W) (x. P x))
   (cQ : HasCommonValues E (Sl U) (Sl W) (x. Q x))
   (eP : (Forall (x : Vec) (a : P x) -> ExchangesNear E n nq W G x)) (eQ : (Forall (x : Vec) (a : Q x) -> ExchangesNear E n nq U G x)) ;
@@ -140,74 +183,40 @@ Schema first_part_slopes : HasCommonValues E (Sl U) (Sl V) (x. P x) :=
     (t. k. common_values_intro E (Sl U) (Sl V) (x. P x) x y z t (fst (fst k)) (snd (fst k)) (fst (fst (snd k)))
     (reflected_same_near E n nq W g G r x z (eP x a) (snd (fst (snd k)))) (fst (snd (snd k)))
     (reflected_same_near E n nq W g G r y t (eP y (fst (fst k))) (snd (snd (snd k))))) h2) h1) (cP x a)) ;
-Schema turned_member (y : Vec) (a : Q y) : Q (G (G y)) := (transport Vec (z. Q z) y (G (G y)) (eq_sym Vec (G (G y)) y ((fst (snd r)) y)) a) ;
 Schema second_part_slopes : HasCommonValues E (Sl U) (Sl V) (x. Q (G x)) :=
   (fn (x : Vec) (a : Q (G x)) => exists_elim (y. h1. exists_elim (z. h2. exists_elim
     (t. k. common_values_intro E (Sl U) (Sl V) (x. Q (G x)) x (G y) (G z) (G t)
-    (turned_member E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ y (fst (fst k)))
-    (turned_member E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ z (snd (fst k)))
+    (turned_member E n nq W g G r (x. Q x) y (fst (fst k)))
+    (turned_member E n nq W g G r (x. Q x) z (snd (fst k)))
     (transport Vec (w. (Sl U) w (G y)) (G (G x)) x ((fst (snd r)) x) (exchanged_slope E n nq W g G r U (G x) y (eQ (G x) a) (fst (fst (snd k)))))
     (transport Vec (w. (Sl V) w (G z)) (G (G x)) x ((fst (snd r)) x) (slope_of_reflected E n nq W g G r (G x) z (snd (fst (snd k)))))
     (exchanged_slope E n nq W g G r U z t (eQ z (snd (fst k))) (fst (snd (snd k)))) (slope_of_reflected E n nq W g G r y t (snd (snd (snd k))))) h2) h1)
       (cQ (G x) a)) ;
 Section (kP : IsKeptPart E n nq U (x. P x)) (kQ : IsKeptPart E n nq W (x. Q x)) ;
-Schema turned_domain : IsLinearDomain E (x. Q (G x)) :=
-  (both (Forall (x y : Vec) (a : Q (G x)) (b : Q (G y)) -> Q (G (x + y))) (Forall (c : Complex) (x : Vec) (a : Q (G x)) -> Q (G (c \Scaling x)))
-    (fn (x y : Vec) (a : Q (G x)) (b : Q (G y)) => transport Vec (z. Q z) (G x + G y) (G (x + y)) (eq_sym Vec (G (x + y)) (G x + G y) ((fst (fst r)) x y))
-      ((fst (fst kQ)) (G x) (G y) a b))
-    (fn (c : Complex) (x : Vec) (a : Q (G x)) => transport Vec (z. Q z) (c \Scaling G x) (G (c \Scaling x))
-      (eq_sym Vec (G (c \Scaling x)) (c \Scaling G x) ((snd (fst r)) c x)) ((snd (fst kQ)) c (G x) a))) ;
-Schema turned_kept (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) : Q (G ((V t) x)) :=
-  (turned_member E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ ((W t) (G x)) ((fst (snd kQ)) t t0 (G x) a)) ;
-Schema second_part_dense : MeetsEachBall Reals N (fn (x : Vec) => Q (G x)) :=
-  (fn (w : Vec) (e : Real) (e0 : pos E e) => exists_elim (y. h. exists_intro (y. Both (Q (G y)) (IsNear Reals N e y w)) (G y)
-    (both (Q (G (G y))) (IsNear Reals N e (G y) w) (turned_member E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ y (fst h))
-    (near_replaced Reals N e (G y) (G y) (G (G w)) w (refl (G y)) ((fst (snd r)) w)
-      (near_after_map Reals N G (reflection_linear E n nq W g G r) (snd (snd r)) e y (G w) (snd h))))) ((snd (snd kQ)) (G w) e e0)) ;
-Schema kept_is_invariant (T : Fam) (H(x : Vec) : prop) (k : IsKeptPart E n nq T (x. H x))
-  (s : (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))) : IsInvariantDomain Reals N T (x. H x) :=
-  (both (Both (Forall (x y : Vec) (a : H x) (b : H y) -> H (x + y)) (Forall (c : Real) (x : Vec) (a : H x) -> H (complex c \Scaling x)))
-    (Both (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))
-    (Both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : H x) -> H ((T t) x)) (MeetsEachBall Reals N (fn (x : Vec) => H x))))
-    (both (Forall (x y : Vec) (a : H x) (b : H y) -> H (x + y)) (Forall (c : Real) (x : Vec) (a : H x) -> H (complex c \Scaling x)) (fst (fst k))
-      (fn (c : Real) (x : Vec) (a : H x) => (snd (fst k)) (complex c) x a))
-    (both (Forall (x : Vec) (a : H x) -> (Exists (y : Vec) * HasSlope0 Reals N T x y))
-      (Both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : H x) -> H ((T t) x)) (MeetsEachBall Reals N (fn (x : Vec) => H x))) s (snd k))) ;
 Section (i : Complex) (u : IsImaginaryNumber E i) (one : complex 1_R =_C rone (cf_ring (field_of E))) (em : ExcludedMiddle) (hs : HilbertSpace E)
   (cc : CountableChoice (Path Reals N)) (us : UniqueChoice Real Vec) (uv : UniqueChoice Vec Vec) ;
 let hV := (reflected_flow E n nq W g G r) ;
 let A := (generatorGraph E n nq U gU i u one) ;
 let B := (generatorGraph E n nq V hV i u one) ;
 let Dom := (sumOfSpaces E (x. P x) (x. Q (G x))) ;
-Schema zero_in_kept (T : Fam) (H(x : Vec) : prop) (k : IsKeptPart E n nq T (x. H x)) : H 0 :=
-  (exists_elim (y. h. transport Vec (z. H z) (0_C \Scaling y) 0 (group_hom_zero C (vectors E) (r. r \Scaling y) (r. s. scale_sum_of_scalars E r s y))
-    ((snd (fst k)) 0_C y (fst h))) ((snd (snd k)) 0 1_R (fzero_lt_one Reals))) ;
-Schema turned_part : IsKeptPart E n nq V (x. Q (G x)) :=
-  (both (IsLinearDomain E (x. Q (G x))) (Both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) -> Q (G ((V t) x)))
-    (MeetsEachBall Reals N (fn (x : Vec) => Q (G x)))) (turned_domain E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ)
-    (both (Forall (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) -> Q (G ((V t) x))) (MeetsEachBall Reals N (fn (x : Vec) => Q (G x)))
-      (fn (t : Real) (t0 : 0_R <=_R t) (x : Vec) (a : Q (G x)) => turned_kept E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ t t0 x a)
-      (second_part_dense E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ))) ;
 Schema first_generator_essential : IsEssentiallySelfAdjoint E (restrictedGraph E A (x. Dom x)) :=
   (larger_domain E n nq U gU i u one em hs cc us uv (x. P x) (x. Dom x)
-    (kept_is_invariant E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ U (x. P x) kP
+    (kept_is_invariant E n nq U (x. P x) kP
     (fn (x : Vec) (a : P x) => exists_elim (y. h1. exists_elim (z. h2. exists_elim
     (t. k. exists_intro (y. HasSlope0 Reals N U x y) y (fst (fst (snd k)))) h2) h1) (cP x a)))
-    (fn (x : Vec) (a : P x) => first_in_sum E (x. P x) (x. Q (G x)) (zero_in_kept E n nq W g G r U gU (x. P x)
-      (x. Q x) cP cQ eP eQ kP kQ i u one em hs cc us uv V (x. Q (G x)) (turned_part E n nq W g G r U gU (x. P x)
-      (x. Q x) cP cQ eP eQ kP kQ i u one em hs cc us uv)) x a)) ;
+    (fn (x : Vec) (a : P x) => first_in_sum E (x. P x) (x. Q (G x)) (zero_in_kept E n nq V (x. Q (G x)) (turned_part E n nq W g G r (x. Q x) kQ)) x a)) ;
 Schema second_generator_essential : IsEssentiallySelfAdjoint E (restrictedGraph E B (x. Dom x)) :=
   (larger_domain E n nq V hV i u one em hs cc us uv (x. Q (G x)) (x. Dom x)
-    (kept_is_invariant E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ V (x. Q (G x))
-    (turned_part E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ i u one em hs cc us uv)
+    (kept_is_invariant E n nq V (x. Q (G x))
+    (turned_part E n nq W g G r (x. Q x) kQ)
     (fn (x : Vec) (a : Q (G x)) => exists_elim (y. h1. exists_elim (z. h2. exists_elim
     (t. k. exists_intro (y. HasSlope0 Reals N V x y) z (snd (fst (snd k)))) h2) h1)
     ((second_part_slopes E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ) x a)))
     (fn (x : Vec) (a : Q (G x)) => second_in_sum E (x. P x) (x. Q (G x))
-      (zero_in_kept E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ i u one em hs cc us uv U (x. P x) kP) x a)) ;
+      (zero_in_kept E n nq U (x. P x) kP) x a)) ;
 Schema reflected_generators_commute : CommuteOn E A B (x. Dom x) :=
   (generators_commute_on E n nq U V gU hV i u one (x. Dom x) (sum_of_subspaces E (x. P x) (x. Q (G x)) (fst kP)
-    (turned_domain E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ kP kQ))
+    (turned_domain E n nq W g G r (x. Q x) kQ))
     (common_slopes_of_sum E n nq U V gU hV (x. P x) (x. Q (G x)) (first_part_slopes E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ)
     (second_part_slopes E n nq W g G r U gU (x. P x) (x. Q x) cP cQ eP eQ))) ;
 # See the head of the file.

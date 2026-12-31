@@ -164,10 +164,10 @@ End ;
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 # ---- a slope at each vector ----
-Schema continuous_from_slopes (T : TimeFamily K E) (all : (Forall (x : Vec E) -> (Exists (y : Vec E) * HasSlope0 K E T x y))) : StronglyContinuous K E T :=
-  (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) =>
+let StillNear T x := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= d) -> IsNear K E e ((T h) x) x))) ;
+Schema continuous_at_slope (T : TimeFamily K E) (x y : Vec E) (hy : HasSlope0 K E T x y) : StillNear T x :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
     proof
-      obtain (y : Vec E) where hy by all x
       obtain d1 where h1 by hy 1 (fzero_lt_one K)
       let N := (|y|_E)
       let C := (1 + N)
@@ -188,6 +188,8 @@ Schema continuous_from_slopes (T : TimeFamily K E) (all : (Forall (x : Vec E) ->
                 show |(T h) x -_E x|_E <= e by fle_trans K (|(T h) x -_E x|_E) (h * 1 + h * N) e t m
               qed))
     qed) ;
+Schema continuous_from_slopes (T : TimeFamily K E) (all : (Forall (x : Vec E) -> (Exists (y : Vec E) * HasSlope0 K E T x y))) : StronglyContinuous K E T :=
+  (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => exists_elim (y. h. (continuous_at_slope K E T x y h) e e0) (all x)) ;
 End ;
 
 Section (K : OrderedField) ;

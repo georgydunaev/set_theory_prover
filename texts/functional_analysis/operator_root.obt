@@ -90,7 +90,7 @@ Schema rest_identity (x y b : Vec) : vsub E (vsub E x y) (vsub E y (y + y + (- b
   (calc x - y - (y - (y + y + (- b))) = x - b by algebra) ;
 Schema round_trip (a b : Vec) : vsub E a b + vsub E b a = 0 := (calc a - b + (b - a) = 0 by algebra) ;
 Schema twice_complement (x a : Vec) : vsub E x (vsub E x a) = a := (calc x - (x - a) = a by algebra) ;
-Schema three_factors (r s q : Real) (x : Vec) : complex r \Scaling (complex s \Scaling (complex q \Scaling x)) = complex (r *_R s *_R q) \Scaling x :=
+Schema three_root_factors (r s q : Real) (x : Vec) : complex r \Scaling (complex s \Scaling (complex q \Scaling x)) = complex (r *_R s *_R q) \Scaling x :=
   calc complex r \Scaling (complex s \Scaling (complex q \Scaling x))
     = (complex r *_C complex s) \Scaling (complex q \Scaling x)  by scale_product E (complex r) (complex s) (complex q \Scaling x)
     = (complex r *_C complex s *_C complex q) \Scaling x         by scale_product E (complex r *_C complex s) (complex q) x
@@ -138,7 +138,7 @@ Schema steps_in_cone (B : Op) (n : Nat) : InCone E B (rootSteps E B n) :=
     n) ;
 
 # (Y + Z)(Y - Z) = Y^2 - Z^2, if Y Z = Z Y
-Schema difference_of_squares (Y Z : Op) (y : SymmetricOperator E Y) (z : SymmetricOperator E Z) (c : Commute (vectors E) Y Z) (b x : Vec)
+Schema product_of_squares_gap (Y Z : Op) (y : SymmetricOperator E Y) (z : SymmetricOperator E Z) (c : Commute (vectors E) Y Z) (b x : Vec)
     : halve (Y (vsub E (Y x) (Z x)) + Z (vsub E (Y x) (Z x))) = vsub E (halve (b + Y (Y x))) (halve (b + Z (Z x))) :=
   calc halve (Y (vsub E (Y x) (Z x)) + Z (vsub E (Y x) (Z x)))
     = halve (vsub E (Y (Y x)) (Y (Z x)) + Z (vsub E (Y x) (Z x)))               by symmetric_sub E Y y (Y x) (Z x)
@@ -158,7 +158,7 @@ Schema steps_growing (B : Op) (b : IsPositive E B) (n : Nat) : InCone E B (fn (x
           + (rootSteps E B n) (vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x))))
         (fn (x : Vec) => vsub E ((rootSteps E B (succ (succ n))) x) ((rootSteps E B (succ n)) x))
         (fn (x : Vec) =>
-          (difference_of_squares E (rootSteps E B (succ n)) (rootSteps E B n)
+          (product_of_squares_gap E (rootSteps E B (succ n)) (rootSteps E B n)
             (fst (cone_positive E B b (rootSteps E B (succ n)) (steps_in_cone E B (succ n))))
             (fst (cone_positive E B b (rootSteps E B n) (steps_in_cone E B n)))
             (members_commute E B b (rootSteps E B (succ n)) (rootSteps E B n) (steps_in_cone E B (succ n)) (steps_in_cone E B n))
@@ -349,7 +349,7 @@ Schema root_scaled (A W : Op) (r q : Real) (r0 : 0_R <=_R r) (i : r *_R r *_R q 
         (calc complex r \Scaling W (complex r \Scaling W x)
           = complex r \Scaling (complex r \Scaling W (W x))        by symmetric_multiples E W (fst (fst (fst h))) (complex r) (W x)
           = complex r \Scaling (complex r \Scaling (complex q \Scaling A x))  by (snd (fst h)) x
-          = complex (r *_R r *_R q) \Scaling A x             by three_factors E r r q (A x)
+          = complex (r *_R r *_R q) \Scaling A x             by three_root_factors E r r q (A x)
           = complex 1_R \Scaling A x                         by i in Real
           = A x                                              by scale_one E (A x))))
     (fn (S : Op) (s : SymmetricOperator E S) (c : Commute (vectors E) S A) =>

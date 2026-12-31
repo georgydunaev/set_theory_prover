@@ -141,7 +141,7 @@ Schema projection_with_resolvent (h : Commute (vectors E) S T) (t : Real) : Comm
     have w : Commute (vectors E) B T by commute_flipped E T B (commutes_with_product E S S1 T a b)
     show Commute (vectors E) (P' t) S by pair_commutes_with_first E A (fst s) z S S1 p2 (P' t) ((fst f') t)
       (symmetric_with_projections em E hs uc A A' s s' d d' P P' p p' z z' c c1 c' c1' S S1 T T1 r r' V (value_symmetric E A (fst s) z S S1 p2) v t)
-      (symmetric_with_projections em E hs uc A A' s s' d d' P P' p p' z z' c c1 c' c1' S S1 T T1 r r' B (product_symmetric E A (fst s) z S S1 p2) w t)
+      (symmetric_with_projections em E hs uc A A' s s' d d' P P' p p' z z' c c1 c' c1' S S1 T T1 r r' B (resolvent_product_symmetric E A (fst s) z S S1 p2) w t)
   qed ;
 Schema spectral_projections_commute (h : Commute (vectors E) S T) : CommutingOperators E P P' :=
   (fn (t t' : Real) => commute_flipped E (P' t') (P t) (keeping_commutes_with_projections em E hs uc A s d z c c1 S S1 r P (fst p) (P' t') ((fst f') t')

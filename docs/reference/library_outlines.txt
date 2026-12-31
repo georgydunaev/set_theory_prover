@@ -421,6 +421,15 @@ functional_analysis/sign_operator | The sign of an open set as an operator on L^
 functional_analysis/plane_l2 | L^2 of the plane as a space of functions on the plane
 functional_analysis/quadrant_l2 | The signs of half planes and of a quadrant on L^2
 functional_analysis/nelson_l2 | The example of Nelson on L^2 of the plane
+functional_analysis/weyl_law | The Weyl relation of two families of operators
+functional_analysis/canonical_pair | Generators with the canonical commutator but without the Weyl relation
+functional_analysis/line_factors | Products with factors such as x, cos(sx) and sin(sx)
+functional_analysis/wave_class | Functions closed under products with x, cos(sx) and sin(sx)
+functional_analysis/copy_class | The class of the copies of a smooth function
+functional_analysis/wave_slopes | The multiplications by e^(itx) and their slope
+functional_analysis/product_span | The span of the products a(x) w(y) and three groups on it
+functional_analysis/wave_plane | Position and momentum without the Weyl relation, on functions on the plane
+functional_analysis/wave_multiplier | The unitary group of the multiplications by e^(itx)
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
