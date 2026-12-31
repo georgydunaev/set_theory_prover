@@ -97,6 +97,10 @@ open inner_signs E ;
 let Op := (Operator E) ;
 let RealFun := (Pi (r : Real) -> Real) ;
 let Assign := (Pi (f : RealFun) -> Op) ;
+Schema one_limit (u : (Pi (n : Nat) -> Vec)) (x y : Vec) (h : (Forall (e : Real) (e0 : pos E e) -> Eventually (n. dsq E (u n) x <=_R e))) (k : (Forall (e : Real) (e0 : pos E e) -> Eventually (n. dsq E (u n) y <=_R e))) : x = y :=
+  (dsq_definite E x y (fzero_of_small Reals (dsq E x y) (square_nonneg E (vsub E x y)) (e. e0. eventually_true (dsq E x y <=_R e)
+    (eventually_map (n. Both (dsq E (u n) x <=_R quarterReal E e) (dsq E (u n) y <=_R quarterReal E e)) (n. dsq E x y <=_R e) (n. i. near_common E x (u n) y e (fst i) (snd i))
+      (eventually_both (n. dsq E (u n) x <=_R quarterReal E e) (n. dsq E (u n) y <=_R quarterReal E e) (h (quarterReal E e) (fquarter_pos Reals e e0)) (k (quarterReal E e) (fquarter_pos Reals e e0))))))) ;
 Schema difference_at (a c d : Vec) (h : vsub E a c = vsub E d c) : a = d := (eq_trans Vec a (a - c + c) d (calc a = a - c + c by algebra) (eq_trans Vec (a - c + c) (d - c + c) d (eq_map Vec Vec (t. t + c) (a - c) (d - c) h) (calc d - c + c = d by algebra))) ;
 # Property i), for real functions: sums, multiples, products and 1 are respected, and each Phi f is symmetric.
 # Example: E = C, A = 2 and (Phi f) x = f(2) x.
@@ -180,4 +184,103 @@ End ;
 Schema calculus_solves (x : Vec) : A ((Phi g) x) ((Phi q) x) :=
   ((snd sa) ((Phi g) x) ((Phi q) x) (fn (y z : Vec) (a : A y z) => products_equal_from_near E ((Phi g) x) z ((Phi q) x) y (fn (t : Real) (t0 : pos E t) => near_products em E sup A sa Phi c g q m hg e b x y z a t t0))) ;
 End ;
+End ;
+
+# ---- the spectral family and the calculus ----
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (A : Relation E) (sa : SelfAdjointGraph E A) (o : DenseDomain E A) (f : IsSpectralFamilyOf E A P) (v : FadesAway E P) (nc : NestedComplete E)
+  (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E))))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E)))
+  (M : (Pi (x : (el (vectors E))) -> (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (Rx E))))) (mi : (Forall (x : (el (vectors E))) -> IsVectorIntegral em E sup P (fst (fst f)) uc v nc x (M x)))
+  (Phi : (Pi (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsCalculusOf E A Phi) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let p := (fst (fst f)) ;
+let ops := (fst (fst c)) ;
+let b := (fn (r : Real) => bellCurve Reals r) ;
+let s := (fn (r : Real) => bellSlope Reals r) ;
+let q := (fn (r : Real) => 1_R +_R (gneg R 1_R) *_R bellCurve Reals r) ;
+Schema bell_borel : IsBoundedBorel E b 1_R := (continuous_bounded_borel E b (bell_continuous E) 1_R (fn (r : Real) => bell_size Reals r)) ;
+Schema bell_slope_borel : IsBoundedBorel E s 1_R := (continuous_bounded_borel E s (bell_slope_continuous E) 1_R (fn (r : Real) => slope_height Reals r)) ;
+Schema one_borel : IsBoundedBorel E (fn (r : Real) => 1_R) (fabs Reals 1_R) := (continuous_bounded_borel E (fn (r : Real) => 1_R) (bounded_continuous_constant E 1_R) (fabs Reals 1_R) (fn (r : Real) => fle_refl Reals (fabs Reals 1_R))) ;
+Schema constant_borel (k : Real) : IsBoundedBorel E (fn (r : Real) => k) (fabs Reals k) := (continuous_bounded_borel E (fn (r : Real) => k) (bounded_continuous_constant E k) (fabs Reals k) (fn (r : Real) => fle_refl Reals (fabs Reals k))) ;
+Schema bounded_borel_multiple (k : Real) (g : RealFun) (m : Real) (hg : IsBoundedBorel E g m) : IsBoundedBorel E (fn (r : Real) => k *_R g r) (fabs Reals k *_R m) := (bounded_borel_product E (fn (r : Real) => k) g (fabs Reals k) m (constant_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c k) hg) ;
+Section (x : Vec) ;
+let w := ((Phi b) x) ;
+let t := ((Phi s) x) ;
+Schema solved_by_bell : A w t := (calculus_solves em E sup A sa Phi c b s 1_R (bell_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) (fn (r : Real) => bell_times_number Reals r) (fn (r u : Real) (h : fabs Reals u <=_R fabs Reals r) => smaller_times_bell Reals r u h) x) ;
+Schema solved_by_slope : A t ((Phi q) x) := (calculus_solves em E sup A sa Phi c s q 1_R (bell_slope_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) (fn (r : Real) => slope_times_number Reals r) (fn (r u : Real) (h : fabs Reals u <=_R fabs Reals r) => smaller_times_slope Reals r u h) x) ;
+Schema rest_in_calculus : (Phi q) x = vsub E x w :=
+  proof
+    let d := (fn (r : Real) => (gneg R 1_R) *_R bellCurve Reals r)
+    show (Phi q) x = vsub E x w by eq_trans Vec ((Phi q) x) ((Phi (fn (r : Real) => 1_R)) x + (Phi d) x) (vsub E x w) ((fst (fst ops)) (fn (r : Real) => 1_R) d (fabs Reals 1_R) (fabs Reals (gneg R 1_R) *_R 1_R) (one_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) (bounded_borel_multiple em E sup P uc A sa o f v nc cc un ur M mi Phi c (gneg R 1_R) b 1_R (bell_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c)) x)
+      (eq_trans Vec ((Phi (fn (r : Real) => 1_R)) x + (Phi d) x) (x + complex (gneg R 1_R) \Scaling w) (vsub E x w) (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi (fn (r : Real) => 1_R)) x) x ((Phi d) x) (complex (gneg R 1_R) \Scaling w) ((fst (snd (snd ops))) x) ((snd (fst ops)) b 1_R (gneg R 1_R) (bell_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) x)) (added_opposite E x w))
+  qed ;
+Section (S B : Op) (hS : IsWholeFunctionOf em E sup P p uc v s S) (hB : IsWholeFunctionOf em E sup P p uc v b B) ;
+let K := (fn (x : Vec) => complex 1_R \Scaling x + complex (gneg R 1_R) \Scaling (B x)) ;
+Schema rest_whole : IsWholeFunctionOf em E sup P p uc v q K :=
+  (whole_function_of_sum em E sup P p uc v nc (fn (r : Real) => 1_R) (fn (r : Real) => (gneg R 1_R) *_R bellCurve Reals r) (fn (x : Vec) => complex 1_R \Scaling x) (fn (x : Vec) => complex (gneg R 1_R) \Scaling (B x)) (constant_whole em E sup P p uc v 1_R) (fn (k : Real) => function_of_multiple E P k (gneg R 1_R) b B (hB k) p)) ;
+Schema rest_whole_value (y : Vec) : K y = vsub E y (B y) :=
+  (eq_trans Vec (complex 1_R \Scaling y + complex (gneg R 1_R) \Scaling (B y)) (y + complex (gneg R 1_R) \Scaling (B y)) (vsub E y (B y)) (eq_map Vec Vec (k. k + complex (gneg R 1_R) \Scaling (B y)) (complex 1_R \Scaling y) y (scale_one E y)) (added_opposite E y (B y))) ;
+Schema bell_moves (y z : Vec) (a : A y z) : B z = S y := (domain_value_moved em E sup P uc A sa o f v nc y z a b s (bell_continuous E) (fn (r : Real) => bell_times_number Reals r) B S hB hS) ;
+Schema bell_slope_moves (y z : Vec) (a : A y z) : S z = vsub E y (B y) :=
+  (eq_trans Vec (S z) (K y) (vsub E y (B y)) (domain_value_moved em E sup P uc A sa o f v nc y z a s q (bell_slope_continuous E) (fn (r : Real) => slope_times_number Reals r) S K hS (rest_whole em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB)) (rest_whole_value em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB y)) ;
+Schema bell_value_agrees : B x = w :=
+  (difference_at E (B x) (B w) w (eq_trans Vec (vsub E (B x) (B w)) (B ((Phi q) x)) (vsub E w (B w))
+    (eq_trans Vec (vsub E (B x) (B w)) (B (vsub E x w)) (B ((Phi q) x)) (eq_sym Vec (B (vsub E x w)) (vsub E (B x) (B w)) (symmetric_sub E B (whole_symmetric em E sup P p uc v nc b B hB) x w)) (eq_map Vec Vec (k. B k) (vsub E x w) ((Phi q) x) (eq_sym Vec ((Phi q) x) (vsub E x w) (rest_in_calculus em E sup P uc A sa o f v nc cc un ur M mi Phi c x))))
+    (eq_trans Vec (B ((Phi q) x)) (S t) (vsub E w (B w)) (bell_moves em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB t ((Phi q) x) (solved_by_slope em E sup P uc A sa o f v nc cc un ur M mi Phi c x)) (bell_slope_moves em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB w t (solved_by_bell em E sup P uc A sa o f v nc cc un ur M mi Phi c x))))) ;
+Schema slope_value_agrees : S x = t :=
+  (difference_at E (S x) (S w) t (eq_trans Vec (vsub E (S x) (S w)) (S ((Phi q) x)) (vsub E t (S w))
+    (eq_trans Vec (vsub E (S x) (S w)) (S (vsub E x w)) (S ((Phi q) x)) (eq_sym Vec (S (vsub E x w)) (vsub E (S x) (S w)) (symmetric_sub E S (whole_symmetric em E sup P p uc v nc s S hS) x w)) (eq_map Vec Vec (k. S k) (vsub E x w) ((Phi q) x) (eq_sym Vec ((Phi q) x) (vsub E x w) (rest_in_calculus em E sup P uc A sa o f v nc cc un ur M mi Phi c x))))
+    (eq_trans Vec (S ((Phi q) x)) (vsub E t (B t)) (vsub E t (S w)) (bell_slope_moves em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB t ((Phi q) x) (solved_by_slope em E sup P uc A sa o f v nc cc un ur M mi Phi c x)) (eq_map Vec Vec (k. vsub E t k) (B t) (S w) (bell_moves em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB w t (solved_by_bell em E sup P uc A sa o f v nc cc un ur M mi Phi c x)))))) ;
+End ;
+End ;
+let Agrees g := (IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi g (Phi g)) ;
+Schema borel_as_measurable (g : RealFun) (m : Real) (hg : IsBoundedBorel E g m) : IsBoundedMeasurable E g m :=
+  (both (IsMeasurableForAll E g) (Forall (r : Real) -> fabs Reals (g r) <=_R m) (borel_measurable_for_all em E sup cc un ur g (fst hg)) (snd hg)) ;
+Schema agrees_by (g : RealFun) (m : Real) (hg : IsBoundedBorel E g m) (T : Op) (hT : IsBorelFunctionOf em E sup P p uc v nc cc un ur M mi g T) (e : (Forall (x : Vec) -> T x = (Phi g) x)) : Agrees g :=
+  (borel_operator_same em E sup P p uc v nc cc un ur M mi g g m m (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c g m hg) (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c g m hg) (fn (r : Real) => refl (g r)) T (Phi g) hT e) ;
+Schema bell_agrees : Agrees b :=
+  proof
+    obtain (S : Op) where hS by continuous_function_exists em E sup P p uc v nc s (bell_slope_continuous E)
+    obtain (B : Op) where hB by continuous_function_exists em E sup P p uc v nc b (bell_continuous E)
+    show Agrees b by agrees_by em E sup P uc A sa o f v nc cc un ur M mi Phi c b 1_R (bell_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) B (continuous_borel_operator em E sup P p uc v nc cc un ur M mi b (bell_continuous E) B hB) (fn (x : Vec) => bell_value_agrees em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB)
+  qed ;
+Schema bell_slope_agrees : Agrees s :=
+  proof
+    obtain (S : Op) where hS by continuous_function_exists em E sup P p uc v nc s (bell_slope_continuous E)
+    obtain (B : Op) where hB by continuous_function_exists em E sup P p uc v nc b (bell_continuous E)
+    show Agrees s by agrees_by em E sup P uc A sa o f v nc cc un ur M mi Phi c s 1_R (bell_slope_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) S (continuous_borel_operator em E sup P p uc v nc cc un ur M mi s (bell_slope_continuous E) S hS) (fn (x : Vec) => slope_value_agrees em E sup P uc A sa o f v nc cc un ur M mi Phi c x S B hS hB)
+  qed ;
+Schema constant_agrees (k : Real) : Agrees (fn (r : Real) => k) :=
+  proof
+    let one := (fn (r : Real) => 1_R)
+    let g := (fn (r : Real) => k *_R 1_R)
+    have h : IsBoundedBorel E g (fabs Reals k *_R fabs Reals 1_R) by bounded_borel_multiple em E sup P uc A sa o f v nc cc un ur M mi Phi c k one (fabs Reals 1_R) (one_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c)
+    show Agrees (fn (r : Real) => k) by agrees_by em E sup P uc A sa o f v nc cc un ur M mi Phi c (fn (r : Real) => k) (fabs Reals k) (constant_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c k) (fn (x : Vec) => complex k \Scaling x) (continuous_borel_operator em E sup P p uc v nc cc un ur M mi (fn (r : Real) => k) (bounded_continuous_constant E k) (fn (x : Vec) => complex k \Scaling x) (constant_whole em E sup P p uc v k))
+      (fn (x : Vec) => eq_trans Vec (complex k \Scaling x) ((Phi g) x) ((Phi (fn (r : Real) => k)) x)
+        (eq_sym Vec ((Phi g) x) (complex k \Scaling x) (eq_trans Vec ((Phi g) x) (complex k \Scaling (Phi one) x) (complex k \Scaling x) ((snd (fst ops)) one (fabs Reals 1_R) k (one_borel em E sup P uc A sa o f v nc cc un ur M mi Phi c) x) (eq_map Vec Vec (y. complex k \Scaling y) ((Phi one) x) x ((fst (snd (snd ops))) x))))
+        (calculus_same em E sup A sa Phi c g (fn (r : Real) => k) (fabs Reals k *_R fabs Reals 1_R) h (fn (r : Real) => ring_one_right (ring Reals) k) x))
+  qed ;
+Section (g h : RealFun) (m n : Real) (hg : IsBoundedBorel E g m) (hh : IsBoundedBorel E h n) (ag : Agrees g) (ah : Agrees h) ;
+Schema sum_agrees : Agrees (fn (r : Real) => g r +_R h r) :=
+  (agrees_by em E sup P uc A sa o f v nc cc un ur M mi Phi c (fn (r : Real) => g r +_R h r) (m +_R n) (bounded_borel_sum E g h m n hg hh) (fn (x : Vec) => (Phi g) x + (Phi h) x)
+    (borel_operator_sum em E sup P p uc v nc cc un ur M mi g h m n (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c g m hg) (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c h n hh) (Phi g) (Phi h) ag ah)
+    (fn (x : Vec) => eq_sym Vec ((Phi (fn (r : Real) => g r +_R h r)) x) ((Phi g) x + (Phi h) x) ((fst (fst ops)) g h m n hg hh x))) ;
+Schema product_agrees : Agrees (fn (r : Real) => g r *_R h r) :=
+  (agrees_by em E sup P uc A sa o f v nc cc un ur M mi Phi c (fn (r : Real) => g r *_R h r) (m *_R n) (bounded_borel_product E g h m n hg hh) (fn (x : Vec) => (Phi g) ((Phi h) x))
+    (borel_operator_product em E sup P p uc v nc cc un ur M mi g m (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c g m hg) (Phi g) ag h n (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c h n hh) (Phi h) ah)
+    (fn (x : Vec) => eq_sym Vec ((Phi (fn (r : Real) => g r *_R h r)) x) ((Phi g) ((Phi h) x)) ((fst (snd ops)) g h m n hg hh x))) ;
+End ;
+Schema bounded_borel_limit (F : (Pi (n : Nat) -> RealFun)) (g : RealFun) (m : Real) (h : (Forall (n : Nat) -> IsBoundedBorel E (F n) m)) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (g r))) : IsBoundedBorel E g m :=
+  (both (IsBorelFunction E g) (Forall (r : Real) -> fabs Reals (g r) <=_R m) (limit_is_borel E F g (fn (n : Nat) => fst (h n)) l) (fn (r : Real) => limit_within_bound Reals (fn (n : Nat) => (F n) r) (g r) m (fn (n : Nat) => (snd (h n)) r) (l r))) ;
+Schema limit_agrees (F : (Pi (n : Nat) -> RealFun)) (g : RealFun) (m : Real) (h : (Forall (n : Nat) -> IsBoundedBorel E (F n) m)) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (g r))) (a : (Forall (n : Nat) -> Agrees (F n))) : Agrees g :=
+  proof
+    have hg : IsBoundedBorel E g m by bounded_borel_limit em E sup P uc A sa o f v nc cc un ur M mi Phi c F g m h l
+    obtain (T : Op) where hT by borel_operator_exists em E sup P p uc v nc cc un ur M mi g m (borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c g m hg)
+    show Agrees g by agrees_by em E sup P uc A sa o f v nc cc un ur M mi Phi c g m hg T hT (fn (x : Vec) => one_limit E (fn (n : Nat) => (Phi (F n)) x) (T x) ((Phi g) x)
+      (fn (e : Real) (e0 : pos E e) => borel_operators_converge em E sup P p uc v nc cc un ur M mi F g m (fn (n : Nat) => borel_as_measurable em E sup P uc A sa o f v nc cc un ur M mi Phi c (F n) m (h n)) l (fn (n : Nat) => Phi (F n)) a T hT x e e0) (fn (e : Real) (e0 : pos E e) => (snd (snd c)) F g m h l x e e0))
+  qed ;
+Schema same_agrees (g h : RealFun) (m : Real) (hg : IsBoundedBorel E g m) (e : (Forall (r : Real) -> g r =_R h r)) (a : Agrees g) : Agrees h :=
+  (limit_agrees em E sup P uc A sa o f v nc cc un ur M mi Phi c (fn (n : Nat) => g) h m (fn (n : Nat) => hg) (fn (r : Real) => transport Real (z. TendsTo Reals (fn (n : Nat) => g r) z) (g r) (h r) (e r) (tends_constant Reals (g r))) (fn (n : Nat) => a)) ;
 End ;
