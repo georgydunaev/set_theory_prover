@@ -32,6 +32,10 @@ Schema spread_times (c : Scalar) (c0 : 0 <= c) (a t b : Scalar) (ta : a < t) (tc
         ((snd y) e (fst y) (fle_refl K e))))))
     (share_under K c c0 q (fst x)))) (smaller_above K (t - a) (b - (t + c)) 0 (fsub_pos K a t ta) (fsub_pos K (t + c) b tc))) ;
 
+Schema in_reach_more (V : type) (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (x y : V) (s t : Scalar) (l : s <= t) (h : ReachedIn K V Q x y s) : ReachedIn K V Q x y t :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (L. a. (exists_intro (L. Both (ChainLength K V Q x y L) (L <= t + e)) L
+      (both (ChainLength K V Q x y L) (L <= t + e) (fst a) (fle_trans K L (s + e) (t + e) (snd a) (fle_add K s t e l))))) (h e e0))) ;
+
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (X V : Path K E) (a b : (rel (ring K))) (h : IsGeodesic K E W (acceleration K E G) X V a b) ;
@@ -105,14 +109,11 @@ abbrevFm RayNear (a : I) (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (X V : Path
 # Example: the unit sphere and gam(u) = (cos u, sin u, 0).
 # Counterexample: gam(u) = (|u|, 0) in the plane, which has a corner at u = 0.
 abbrevFm IsUnitRay (gam : (Pi (t : Scalar) -> M)) := (Forall (t : Scalar) -> (Exists (a : I) (X V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a gam t X V d))) ;
-# A unit ray that starts at the point x, which has the place p in the chart a, with the velocity w there.
-# Example: the unit sphere, the chart from the north pole, x = (1, 0, 0) and the great circle through x with the direction w.
-# Counterexample: the same great circle that is passed in the other direction.
-abbrevFm RayFrom (a : I) (p w : Vec E) (gam : (Pi (t : Scalar) -> M)) := Both (IsUnitRay K M E I (i. c i) g G gam) (Exists (X V : Path K E) (d : Scalar) * Both (RayNear K M E I (i. c i) g G a gam 0 X V d) (Both (X 0 =_E p) (V 0 =_E w))) ;
-# M is geodesically complete: from each point a unit ray starts in each direction of the length 1. It lasts for all times.
+# M is geodesically complete: each geodesic X of a chart a with the speed 1, given on an open interval around 0, is a part of a unit ray gam for all times.
 # Example: the sphere, or R^n with the usual metric.
-# Counterexample: R^n without the point 0: the ray from (1, 0) with the direction (-1, 0) would meet 0.
-abbrevFm RaysExist := (Forall (a : I) (p w : Vec E) (i : (codomainOf (c a)) p) (u : ((g a p) w) w = 1) -> (Exists (gam : (Pi (t : Scalar) -> M)) * RayFrom K M E I (i. c i) g G a p w gam)) ;
+# Counterexample: R^n without the point 0: X(r) = (1 - r, 0, ..., 0) for |r| < 1 would meet 0 at r = 1.
+abbrevFm RaysExist := (Forall (a : I) (X V : Path K E) (s t : Scalar) (s0 : s < 0) (t0 : 0 < t) (h : IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) X V s t) (u : ((g a (X 0)) (V 0)) (V 0) = 1) ->
+  (Exists (gam : (Pi (t : Scalar) -> M)) * Both (IsUnitRay K M E I (i. c i) g G gam) (Forall (r : Scalar) (i : s < r) (j : r < t) -> (AtPlace K M E I (i. c i) a (gam r) (X r))))) ;
 
 End ;
 
@@ -327,5 +328,106 @@ Schema step_on_ray (t0 : 0 < t) : Both (Id M y (gam (t + m))) (ReachedIn K M (Ma
       (both (Id M y (gam (t + m))) (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam (t + m)) q (d - (t + m))) yy
         (transport Scalar (r. (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam (t + m)) q r)) (d - t - m) (d - (t + m)) (calc d - t - m = d - (t + m) by algebra) (transport M (x. (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) x q (d - t - m))) y (gam (t + m)) yy (snd (snd (snd ss))))))
   qed ;
+
+End ;
+
+Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) ;
+open normed_signs K ;
+
+# At the time t the curve gam has come nearer to q by t: from gam(t) the point q is reached by d - t.
+# Example: the unit sphere, gam(u) = (cos u, sin u, 0), q = (0, 1, 0) and d = pi / 2: each t from 0 to d.
+# Counterexample: the same gam with q = (0, -1, 0): only t = 0.
+abbrevFm NearerAt (gam : (Pi (t : Scalar) -> M)) (q : M) (d t : Scalar) := Both (Both (0 <= t) (t <= d)) (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i))) (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
+    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i))) (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p)) (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam)
+    (q : M) (d : (rel (ring K))) (lo : (Forall (L : (rel (ring K))) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam (rzero (ring K))) q L)) -> (fle K d L))) ;
+open normed_signs K ;
+
+# ---- the ray arrives ----
+Schema goes_on_with_step (t : Scalar) (t0 : 0 < t) (a : I) (X V : Path K E) (e : Scalar) (h : (RayNear K M E I (i. c i) g G a gam t X V e)) (m : Scalar) (u : Vec E) (y : M) (z : Vec E) (me : m < e) (ss : (SmallStep K M E I (i. c i) g G a (X 0) q (d - t) m u y z)) : (Exists (t' : Scalar) * Both (t < t') (NearerAt K M E I (i. c i) g gam q d t')) :=
+  (exists_elim (Y. x1. (exists_elim (Y'. x2. (exists_elim (Aa. x3. (exists_elim (Bb. sp. ((fn (later : t < t + m) => (exists_intro (t'. Both (t < t') (NearerAt K M E I (i. c i) g gam q d t')) (t + m) (both (t < t + m) (NearerAt K M E I (i. c i) g gam q d (t + m)) later
+        (both (Both (0 <= t + m) (t + m <= d)) (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam (t + m)) q (d - (t + m)))
+          (both (0 <= t + m) (t + m <= d) (fle_trans K 0 t (t + m) (fst t0) (fst later)) (le_by_shift K E m (d - t) (t + m) d (snd (fst ss)) (calc d - t - m = d - (t + m) by algebra)))
+          (snd (step_on_ray em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray q d lo t a X V e h m u y z ss me Y Y' Aa Bb sp t0))))))
+        (flt_eq K (t + 0) t (t + m) (t + m) (calc t + 0 = t by algebra) (refl (t + m)) (flt_add_left K 0 m t (fst (fst ss))))))
+      x3)) x2)) x1)) (step_path_exists K E (codomainOf (c a)) (G a) (k a) (X 0) u z m (fst (fst ss)) (snd (fst (snd ss))))) ;
+Schema goes_on_along (t : Scalar) (t0 : 0 < t) (td : t < d) (r : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t))) : (Exists (t' : Scalar) * Both (t < t') (NearerAt K M E I (i. c i) g gam q d t')) :=
+  (exists_elim (a. x1. (exists_elim (X. x2. (exists_elim (V. x3. (exists_elim (e. h. (exists_elim (m. y1. (exists_elim (u. y2. (exists_elim (y. y3. (exists_elim (z. s. (goes_on_with_step em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray q d lo t t0 a X V e h m u y z (fst s) (snd s))) y3)) y2)) y1))
+      (small_step em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low a (X 0) (fst ((snd (fst h)) 0 (below_zero K e (fst (fst h))) (fst (fst h)))) (gam t) q (transport Scalar (s. (AtPlace K M E I (i. c i) a (gam s) (X 0))) (t + 0) t (zero_plus K t) ((snd (snd h)) 0 (zero_within K e (fst (fst h)))))
+        (d - t) (fsub_pos K t d td) (left_on_ray em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray q d lo t (fst t0) r) e (fst (fst h))))) x3)) x2)) x1)) (ray t)) ;
+Schema nearer_times_close (t e : Scalar) (e0 : 0 < e) (s : Scalar) (st : s <= t) (n : t - half * e < s) (r : (NearerAt K M E I (i. c i) g gam q d s)) : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t + e)) :=
+  (in_reach_more K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (t - s + (d - s)) (d - t + e)
+    (le_by_shift K E (t - half * e + (t - half * e)) (s + s) (t - s + (d - s)) (d - t + e)
+      (fle_add_both K (t - half * e) s (t - half * e) s (fst n) (fst n))
+      (eq_trans Scalar (s + s - (t - half * e + (t - half * e))) (s + s - t - t + (half * e + half * e)) (d - t + e - (t - s + (d - s)))
+        (calc s + s - (t - half * e + (t - half * e)) = s + s - t - t + (half * e + half * e) by algebra)
+        (eq_trans Scalar (s + s - t - t + (half * e + half * e)) (s + s - t - t + e) (d - t + e - (t - s + (d - s)))
+          (eq_map Scalar Scalar (z. s + s - t - t + z) (half * e + half * e) e (fhalf_sum K e))
+          (calc s + s - t - t + e = d - t + e - (t - s + (d - s)) by algebra))))
+    (in_reach_through K M (ManifoldPiece K M E I (i. c i) g) (gam t) (gam s) q (t - s) (d - s)
+      (in_reach_by_chain K M (ManifoldPiece K M E I (i. c i) g) (gam t) (gam s) (t - s) (chain_reversed K M (ManifoldPiece K M E I (i. c i) g) (manifold_pieces_fair em K M E I (i. c i) g complete gm) (gam s) (gam t) (t - s) (chain_on_ray em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray s t st))) (snd r))) ;
+Schema ray_reaches_end (m : Scalar) (m0 : 0 < m) (r : (NearerAt K M E I (i. c i) g gam q d m)) : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam d) q (d - d)) :=
+  proof
+    let T := (fn (t : Scalar) => (NearerAt K M E I (i. c i) g gam q d t))
+    obtain (t : Scalar) where s by
+      ((complete T) (exists_intro (t. T t) m r))
+        (exists_intro (b. (Forall (t : Scalar) (i : T t) -> t <= b)) d (fn (t : Scalar) (i : T t) => snd (fst i)))
+    have mt : m <= t by ((fst s) m) r
+    have td : t <= d by ((snd s) d) (fn (t : Scalar) (i : T t) => snd (fst i))
+    have t0 : 0 < t by flt_le_trans K 0 m t m0 mt
+    have reached : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t)) by
+      (in_reach_closely K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t)
+        (fn (e : Scalar) (e0 : 0 < e) =>
+          (exists_elim
+            (s'. n. (nearer_times_close em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray q d lo t e e0 s' (((fst s) s') (fst n)) (snd n) (fst n)))
+            (above_near_supremum em K T t s (half * e) (fhalf_of_pos K e e0)))))
+    have arrived : t = d by
+      (or_elim (d <= t) (t < d) (t = d) (l. (fle_antisym K t d td l))
+        (l. (false_elim (t = d) (exists_elim (t'. x. (flt_not_le K t t' (fst x) (((fst s) t') (snd x)))) (goes_on_along em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray q d lo t t0 l reached))))
+        (fle_or_lt K d t))
+    show (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam d) q (d - d)) by transport Scalar (t. (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t))) t d arrived reached
+  qed ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i))) (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
+    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i))) (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p)) (cover : (Covers M I (i. domainOf (c i)))) ;
+open normed_signs K ;
+
+Schema nothing_left_on_manifold (x q : M) (t : Scalar) (z : t = 0) (h : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) x q t)) : Id M x q :=
+  (zero_distance_equal em irr K M E I (i. c i) g atl gm complete cl sep cover low x q 0
+    (both (Forall (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) x q L)) -> 0 <= L) (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) x q L) (L <= 0 + e)))
+      (fn (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) x q L)) => (chain_nonneg K M (ManifoldPiece K M E I (i. c i) g) (manifold_pieces_fair em K M E I (i. c i) g complete gm) x q L j))
+      (transport Scalar (t. (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) x q t)) t 0 z h)) (refl 0)) ;
+Schema ray_from_step_on_manifold (rays : RaysExist K M E I (i. c i) g G) (a : I) (p : Vec E) (x q : M) (hx : (AtPlace K M E I (i. c i) a x p)) (d : Scalar) (d0 : 0 < d) (di : (ManifoldDistance K M E I (i. c i) g x q d)) (m : Scalar) (u : Vec E) (y : M) (z : Vec E) (ss : (SmallStep K M E I (i. c i) g G a p q d m u y z))
+    (Y Y' : Path K E) (Aa Bb : Scalar) (w : (codomainOf (c a)) p) (sp : StepPath K E (codomainOf (c a)) (G a) p u z m Y Y' Aa Bb) : (Exists (gam : (Pi (t : Scalar) -> M)) * Both (Both (IsUnitRay K M E I (i. c i) g G gam) (Id M (gam 0) x)) (Id M (gam d) q)) :=
+  proof
+    have B0 : 0 < Bb by flt_le_trans K 0 m Bb (fst (fst ss)) (fst (snd (fst (fst sp))))
+    have unit : ((g a (Y 0)) (Y' 0)) (Y' 0) = 1 by
+      (eq_trans Scalar (((g a (Y 0)) (Y' 0)) (Y' 0)) (((g a p) (inv m \Scaling_E u)) (inv m \Scaling_E u)) 1
+        (eq_map2 (Vec E) (Vec E) Scalar (p. v. ((g a p) v) v) (Y 0) p (Y' 0) (inv m \Scaling_E u) (fst (fst (snd sp))) (snd (fst (snd sp))))
+        (shortened_to_unit K E (codomainOf (c a)) (g a) (fst (lc a)) p w u m (fst (fst ss)) (fst (fst (snd ss)))))
+    obtain (gam : (Pi (t : Scalar) -> M)) where r by rays a Y Y' Aa Bb (fst (fst (fst sp))) B0 (snd (fst sp)) unit
+    have start : Id M (gam 0) x by one_point_at irr K M E I (i. c i) g a (gam 0) x p (transport (Vec E) (v. (AtPlace K M E I (i. c i) a (gam 0) v)) (Y 0) p (fst (fst (snd sp))) ((snd r) 0 (fst (fst (fst sp))) B0)) hx
+    have first : Id M y (gam m) by one_point_at irr K M E I (i. c i) g a y (gam m) z (fst (snd (snd ss))) (transport (Vec E) (v. (AtPlace K M E I (i. c i) a (gam m) v)) (Y m) z (snd (snd sp)) ((snd r) m (flt_le_trans K Aa 0 m (fst (fst (fst sp))) (fst (fst (fst ss)))) (snd (fst (fst sp)))))
+    have lo : (Forall (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam 0) q L)) -> d <= L) by (fn (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam 0) q L)) => ((fst di) L (transport M (x. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) x q L)) (gam 0) x start j)))
+    have near : (NearerAt K M E I (i. c i) g gam q d m) by
+      (both (Both (0 <= m) (m <= d)) (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam m) q (d - m)) (both (0 <= m) (m <= d) (fst (fst (fst ss))) (snd (fst ss))) (transport M (x. (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) x q (d - m))) y (gam m) first (snd (snd (snd ss)))))
+    have there : Id M (gam d) q by
+      nothing_left_on_manifold em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low cover (gam d) q (d - d) (calc d - d = 0 by algebra) (ray_reaches_end em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam (fst r) q d lo m (fst (fst ss)) near)
+    show (Exists (gam : (Pi (t : Scalar) -> M)) * Both (Both (IsUnitRay K M E I (i. c i) g G gam) (Id M (gam 0) x)) (Id M (gam d) q)) by
+      (exists_intro (gam. Both (Both (IsUnitRay K M E I (i. c i) g G gam) (Id M (gam 0) x)) (Id M (gam d) q)) gam (both (Both (IsUnitRay K M E I (i. c i) g G gam) (Id M (gam 0) x)) (Id M (gam d) q) (both (IsUnitRay K M E I (i. c i) g G gam) (Id M (gam 0) x) (fst r) start) there))
+  qed ;
+Schema shortest_on_manifold (rays : RaysExist K M E I (i. c i) g G) (x q : M) (d : Scalar) (d0 : 0 < d) (di : (ManifoldDistance K M E I (i. c i) g x q d)) : (Exists (gam : (Pi (t : Scalar) -> M)) * Both (Both (IsUnitRay K M E I (i. c i) g G gam) (Id M (gam 0) x)) (Id M (gam d) q)) :=
+  (exists_elim (a. kk. ((fn (w : (codomainOf (c a)) (placeIn K M E I (i. c i) a x kk)) => ((fn (hx : (AtPlace K M E I (i. c i) a x (placeIn K M E I (i. c i) a x kk))) => (exists_elim (m. y1. (exists_elim (u. y2. (exists_elim (y. y3. (exists_elim (z. s.
+      (exists_elim (Y. x1. (exists_elim (Y'. x2. (exists_elim (Aa. x3. (exists_elim (Bb. sp. (ray_from_step_on_manifold em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low cover rays a (placeIn K M E I (i. c i) a x kk) x q hx d d0 di m u y z (snd s) Y Y' Aa Bb w sp)) x3)) x2)) x1))
+        (step_path_exists K E (codomainOf (c a)) (G a) (k a) (placeIn K M E I (i. c i) a x kk) u z m (fst (fst (snd s))) (snd (fst (snd (snd s)))))))
+      y3)) y2)) y1)) (small_step em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low a (placeIn K M E I (i. c i) a x kk) w x q hx d d0 di 1 (fzero_lt_one K))))
+      (exists_intro (k. (placeIn K M E I (i. c i) a x k) =_E (placeIn K M E I (i. c i) a x kk)) kk (refl (placeIn K M E I (i. c i) a x kk))))) (snd ((mapOf (c a)) (part M (domainOf (c a)) x kk))))) (cover x)) ;
 
 End ;
