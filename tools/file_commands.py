@@ -23,7 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Optional
+from typing import Optional, Tuple
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
@@ -210,11 +210,12 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
     return 1 if failed else 0
 
 
-def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None, load: bool = True) -> int:
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None, load: bool = True, note: bool = False) -> int:
     """Write a theory file that the type checker accepts as an SML program (program/obt/obt_extract.ML), to the file
     `output` or to standard output; with NAME, compute the closed term NAME with it and print the value, and the program
     only to `output`. With NAME or the function `entry`, the program holds only the definitions that it needs. load: Poly/ML
-    compiles the program once, which shows that it is one; needless when the caller compiles it, and it takes longer than the extraction."""
+    compiles the program once, which shows that it is one; needless when the caller compiles it, and it takes longer than the extraction.
+    The program of `entry`, which is main, has SML types if it can (program/obt/obt_extract_typed.ML); note: if not, say why."""
     abs_path = resolve_file_path(target)
     if not abs_path:
         print(f"obelisk extract: no such file: {target}", file=sys.stderr)
@@ -244,7 +245,9 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
         print(f"warning: {w['block']}: {w['problem']}", file=sys.stderr)
     terms = f'[({sml_string(name)}, ObtTypeChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
     entries = f"[{sml_string(name or entry)}]" if name or entry else "[]"
-    writer = f"programOf {entries}" if name or entry else "program"
+    universal = f"ObtExtract.{f'programOf {entries}' if name or entry else 'program'} \"Extracted\" blocks {terms}"
+    code = f"""case ObtExtractTyped.written "Extracted" blocks of ObtExtractTyped.Program p => p
+                     | ObtExtractTyped.NoTypes why => (print ("OBT_NO_TYPES=" ^ why ^ "\\n"); {universal})""" if entry else universal
     values = f"""
     PolyML.use {sml_string(out_path)};
     val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
@@ -255,11 +258,12 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
+    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract_typed.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_warnings.ML"))};
     PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_left_sides.ML"))};
     val _ =
       let val blocks = List.concat (ObtFiles.readAll [{texts}])
-          val code = ObtExtract.{writer} "Extracted" blocks {terms}
+          val code = {code}
       in case ObtLeftSides.problems {entries} blocks of
              [] => let val out = TextIO.openOut {sml_string(out_path)}
                    in TextIO.output (out, code); TextIO.closeOut out; print "OBT_EXTRACTED\\n" end
@@ -279,6 +283,9 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if rc != 0 or "OBT_EXTRACTED" not in lines:
         sys.stderr.write(f"obelisk extract: failed on '{abs_path}':\n{out}\n{err}\n")
         return 1
+    for line in lines:
+        if note and line.startswith("OBT_NO_TYPES=") and not line.endswith("there is no function main"):
+            print(f"note: the program is several times slower than one with SML types: {line.split('=', 1)[1]}", file=sys.stderr)
     if not quiet:
         print(f"[PASS] wrote {out_path}")
     for line in lines:
@@ -289,14 +296,30 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
 
 def extract_main(command: str, target: str, program: str) -> int:
     """Write the theory file as the SML program `program`; an error if it has no function main."""
-    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main", load=False)
+    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main", load=False, note=command == "compile")
     if rc != 0:
         return rc
     with open(program, encoding="utf-8") as f:
-        if " s_main (args" not in f.read():
+        if " s_main (a" not in f.read():
             print(f"obelisk {command}: '{target}' has no function main with computation rules", file=sys.stderr)
             return 1
     return 0
+
+
+def program_with_runtime(text: str) -> Tuple[str, str]:
+    """An extracted program after its runtime, for Poly/ML, and the expression that runs its `main`."""
+    if "open ObtTypedRuntime\n" in text:
+        # [WHY] The platform file is the half of the runtime that CakeML needs in other words; the rest is one file for both.
+        parts, console, stuck = ["experiments/cakeml/obt_platform_sml.ML", "obt/obt_typed_runtime.ML"], "ObtTypedRuntime", "ObtStuck"
+    else:
+        parts, console, stuck = ["obt/obt_runtime.ML", "obt/obt_console.ML"], "ObtConsole", "ObtRuntime"
+    runtime = ""
+    for part in parts:
+        with open(os.path.join(PROGRAM_DIR, part), encoding="utf-8") as f:
+            runtime += f.read() + ";\n"
+    return runtime + text + ";\n", f"""{console}.run Extracted.s_main
+  handle {stuck}.Stuck m =>
+    (TextIO.flushOut TextIO.stdOut; TextIO.output (TextIO.stdErr, "the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure)"""
 
 
 def cakeml_program():
@@ -327,15 +350,10 @@ def cmd_compile_obt(target: str, output: str, language: str = "sml") -> int:
                     cakeml.compile_cakeml(cakeml.with_runtime(f.read()), destination)
                 print(f"[PASS] wrote {destination}")
                 return 0
+            with open(program, encoding="utf-8") as f:
+                text, call = program_with_runtime(f.read())
             with open(os.path.join(work, "program.sml"), "w", encoding="utf-8") as out:
-                for part in (os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"), os.path.join(PROGRAM_DIR, "obt/obt_console.ML"), program):
-                    with open(part, encoding="utf-8") as f:
-                        out.write(f.read() + ";\n")
-                out.write("""
-fun main () = ObtConsole.run Extracted.s_main
-  handle ObtRuntime.Stuck m =>
-    (TextIO.output (TextIO.stdErr, "the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
-""")
+                out.write(f"{text}fun main () = {call};\n")
             os.replace(native_program(work, "program.sml"), destination)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"obelisk compile: {error}", file=sys.stderr)
@@ -352,16 +370,16 @@ def cmd_run_obt(target: str) -> int:
         rc = extract_main("run", target, program)
         if rc != 0:
             return rc
+        with open(program, encoding="utf-8") as f:
+            text, call = program_with_runtime(f.read())
+        with open(program, "w", encoding="utf-8") as f:
+            f.write(text)
         script = os.path.join(tmp, "run.ML")
         with open(script, "w", encoding="utf-8") as f:
             f.write(f"""
 PolyML.print_depth 0;
-PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
-PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_console.ML"))};
 PolyML.use {sml_string(program)};
-val _ = ObtConsole.run Extracted.s_main
-  handle ObtRuntime.Stuck m =>
-    (TextIO.output (TextIO.stdErr, "obelisk run: the computation is stuck: " ^ m ^ "\\n"); OS.Process.exit OS.Process.failure);
+val _ = {call};
 val _ = OS.Process.exit OS.Process.success;
 """)
         try:

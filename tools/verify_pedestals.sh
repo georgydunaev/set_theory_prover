@@ -458,6 +458,7 @@ test_write_reports
   test_outline_order
   test_notation_links
   test_library_outlines
+  test_statement_lines
   test_library_chapters
   test_type_sections
   test_statement_sizes

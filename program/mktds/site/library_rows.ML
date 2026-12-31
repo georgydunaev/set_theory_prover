@@ -5,22 +5,45 @@
    [WHY] A definition does not say which file made it, so the number of definitions is recorded after each file. *)
 
 use "shared/libs/000_use_all_libs.ML";
+use "shared/html/html_common.ML";
+use "shared/html/minimal_system_pages.ML";
+use "mktds/site/mktds_signs.ML";
 val use = Libraries.load;
 use "mktds/mktds_pedestal.ML";
 val definitions_after : (string * int) list ref = ref [];
 val () = Libraries.after := (fn file => definitions_after := (file, length (MKTDSPedestal.definitions ())) :: !definitions_after);
 use "mktds/mktds_all.ML";
 
-(* a row is a line of fields: Def, file, name, statement; or Thm, name, meaning, statement *)
+(* A row is a line of fields: Def, file, name, statement; or Thm, name, meaning, statement. A statement is HTML in which each sign is a link
+   to "@" and the name of its entry; tools/library_outlines.py knows in which outline that is. *)
 local
   structure P = MKTDSPrint
   val out = TextIO.openOut library_rows_output
   fun row fields = TextIO.output (out, String.concatWith "\t" fields ^ "\n")
   val made = List.rev (!definitions_after)
   fun file_of i = #1 (valOf (List.find (fn (_, n) => i < n) made))
+  val () = MarkedSigns.binders := 0
+  (* [WHY] The printer writes a variable that a program has made as @pair, and it is shown as pair with a prime. The table of the signs knows
+     names of letters only, so the variable is called pair_made_here while its links are made. *)
+  val made_here = "_made_here"
+  fun renamed s =
+    let
+      fun name (c :: cs, w) = if SignLinks.is_letter c then name (cs, c :: w) else (String.implode (List.rev w), c :: cs)
+        | name ([], w) = (String.implode (List.rev w), [])
+      fun go [] = []
+        | go (#"@" :: cs) = let val (w, rest) = name (cs, []) in w :: made_here :: go rest end
+        | go (c :: cs) = String.str c :: go cs
+    in String.concat (go (String.explode s)) end
+  fun primed html =
+    let val (before_, rest) = Substring.position made_here (Substring.full html)
+    in if Substring.isEmpty rest then html
+       else Substring.string before_ ^ g_prime ^ primed (Substring.string (Substring.triml (size made_here) rest)) end
+  val constants = List.mapPartial (fn {name, args = [], ...} => SOME name | _ => NONE) (MKTDSPedestal.definitions () : MKTDSLanguage.definition list)
+  val signs = MKTDSSigns.link {names = SOME, constants = constants}
+  fun linked statement = primed (MarkedSigns.html (fn e => SOME ("@" ^ e)) (signs (renamed statement)))
   fun definition (i, {name, ...} : MKTDSLanguage.definition) =
     let val d = valOf (List.find (fn d => #name d = name) (MKTDSPedestal.definitions ()))
-    in row ["Def", file_of i, name, P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d)))] end
+    in row ["Def", file_of i, name, linked (P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d))))] end
   val first = length MKTDSProofCodes.system_definitions
   val all = MKTDSPedestal.definitions ()
   (* [WHY] The proofs inside a complete extension and the programs of mktds_decision_programs.ML.dev.md define hundreds of abbreviations, many by a program. The outline shows those that a theorem of the
@@ -45,6 +68,6 @@ local
     (not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached))
 in
   val () = List.app definition (List.filter shown (List.drop (ListPair.zip (List.tabulate (length all, fn i => i), all), first)))
-  val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, P.theorem theorem]) MKTDSTheorems.library_entries
+  val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, linked (P.theorem theorem)]) MKTDSTheorems.library_entries
   val () = TextIO.closeOut out
 end;

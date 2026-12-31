@@ -19,15 +19,10 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    program from its own file is the same text. Done: the extractor is in the same theory file
    (`extract`), and `tests/test_obt_fixpoint.py` compares the texts. The runtime
    (`obt_runtime.ML`) and the SML compiler stay outside; step 6 replaces that compiler.
-5. Experiment: a partly typed translation, with datatypes instead of one universal value where a type of SML
-   exists. It stays lazy, since nothing guarantees that a term has a normal form, and it erases only the types that no
-   rule looks at (#8455). Written: `program/experiments/obt_extract_typed.ML`, beside `obt_extract.ML`, which stays the extractor.
-   What it showed (figures and how they were measured: #8455):
-   - Every value and every verdict that was compared is the same.
-   - The types make a program faster if its functions have rules of their own, and not if they use an eliminator such as
-     `list_rec`, whose result is a family of types and has no SML type.
-   - It stays an experiment (operator, 2026-12-23): clarity counts more here than speed. To become the extractor it would have
-     to be written in `program/obt/obt_type_checker.obt` too, or the fixpoint of step 4 is lost.
+5. A translation with SML types instead of one universal value. It stays lazy, since nothing guarantees that a term has a normal form. Done:
+   `program/obt/obt_extract_typed.ML` and `program/obt/obt_extract_typed.obt` (`obt_extract_typed.ML.dev.md`). It is the usual translation of programs (operator, 2026-12-31;
+   from 2026-12-23 until then it stayed an experiment, because clarity counted more than speed). `obt_extract.ML` writes the programs that have no SML types.
+   Times: `plans/PLAN_19_FASTER_PROGRAMS.md`.
 
 6. CakeML, whose compiler is proved correct, as the target (#8523). Done: the type checker and the extractor, compiled by CakeML,
    check their own files and write themselves again, the same text. How, and what is still trusted:

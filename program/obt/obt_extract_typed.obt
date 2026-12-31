@@ -1,0 +1,1356 @@
+# program/obt/obt_extract_typed.obt
+# The translation of theory files to SML programs with SML types, written as a theory file: the same as obt_extract_typed.ML,
+# character by character. What a function does and why is said there; here stand the names that differ.
+# A function that writes a text takes the text r that comes after it, as in obt_type_checker.obt.
+# Check:  ./obelisk compile program/obt/obt_extract_typed.obt     Test:  tests/test_obt_extract_typed.py
+use "obt_type_checker.obt";
+#
+# ==== tables ====
+#
+# a search tree of names, each with a value; of two values for one name the first one stays
+Type Dict (A : type)
+  Formation
+    (Dict A) : type ;
+  Introduction
+    (noDict A) : (Dict A) ;
+    (d1 : (Dict A)) (x : String) (a : A) (d2 : (Dict A)) |- (dictNode A d1 x a d2) : (Dict A) ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+Const dictFind (A : type) (d : (Dict A)) (y : String) |- (dictFind A d y) : (Option A) ;
+  Computation
+    (A : type) (y : String) |- (dictFind A (noDict A) y) =COMP= (none A) : (Option A) ;
+    (A : type) (d1 : (Dict A)) (x : String) (a : A) (d2 : (Dict A)) (y : String) |- (dictFind A (dictNode A d1 x a d2) y)
+      =COMP= (ite (Option A) (eqName x y) (some A a) (ite (Option A) (nameLt y x) (dictFind A d1 y) (dictFind A d2 y))) : (Option A) ;
+End ;
+
+Const dictPut (A : type) (d : (Dict A)) (y : String) (b : A) |- (dictPut A d y b) : (Dict A) ;
+  Computation
+    (A : type) (y : String) (b : A) |- (dictPut A (noDict A) y b) =COMP= (dictNode A (noDict A) y b (noDict A)) : (Dict A) ;
+    (A : type) (d1 : (Dict A)) (x : String) (a : A) (d2 : (Dict A)) (y : String) (b : A) |- (dictPut A (dictNode A d1 x a d2) y b)
+      =COMP= (ite (Dict A) (eqName x y) (dictNode A d1 x a d2) (ite (Dict A) (nameLt y x) (dictNode A (dictPut A d1 y b) x a d2) (dictNode A d1 x a (dictPut A d2 y b)))) : (Dict A) ;
+End ;
+
+Const hasSome (A : type) (o : (Option A)) |- (hasSome A o) : Bool ;
+  Computation
+    (A : type) |- (hasSome A (none A)) =COMP= false : Bool ;
+    (A : type) (a : A) |- (hasSome A (some A a)) =COMP= true : Bool ;
+End ;
+
+# the names that a name needs: ns is added to what the graph g has for y
+Const graphAdd (g : (Dict (List String))) (y : String) (ns : (List String)) |- (graphAdd g y ns) : (Dict (List String)) ;
+  Computation
+    (y : String) (ns : (List String)) |- (graphAdd (noDict (List String)) y ns)
+      =COMP= (dictNode (List String) (noDict (List String)) y ns (noDict (List String))) : (Dict (List String)) ;
+    (d1 : (Dict (List String))) (x : String) (a : (List String)) (d2 : (Dict (List String))) (y : String) (ns : (List String)) |- (graphAdd (dictNode (List String) d1 x a d2) y ns)
+      =COMP= (ite (Dict (List String)) (eqName x y) (dictNode (List String) d1 x (append String ns a) d2) (ite (Dict (List String)) (nameLt y x) (dictNode (List String) (graphAdd d1 y ns) x a d2) (dictNode (List String) d1 x a (graphAdd d2 y ns)))) : (Dict (List String)) ;
+End ;
+
+# the text of the name x in a list, or none
+Const findText (x : String) (l : (List (Prod String String))) |- (findText x l) : (Option String) ;
+  Computation
+    (x : String) |- (findText x (nil (Prod String String))) =COMP= (none String) : (Option String) ;
+    (x : String) (y : String) (s : String) (l : (List (Prod String String))) |- (findText x (cons (Prod String String) (pair String String y s) l))
+      =COMP= (ite (Option String) (eqName y x) (some String s) (findText x l)) : (Option String) ;
+End ;
+
+Const hasText (x : String) (l : (List (Prod String String))) |- (hasText x l) : Bool ;
+  Computation
+    (x : String) (l : (List (Prod String String))) |- (hasText x l) =COMP= (hasSome String (findText x l)) : Bool ;
+End ;
+
+Type Kind
+  Formation
+    Kind : type ;
+  Introduction
+    isTypeArg : Kind ;
+    isValueArg : Kind ;
+    isFunctionArg : Kind ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+Const isTypeKind (k : Kind) |- (isTypeKind k) : Bool ;
+  Computation
+    (isTypeKind isTypeArg) =COMP= true : Bool ;
+    (isTypeKind isValueArg) =COMP= false : Bool ;
+    (isTypeKind isFunctionArg) =COMP= false : Bool ;
+End ;
+
+# an introduction form: its type, how many forms this type has, its name in the program, its arguments
+Type TypedForm
+  Formation
+    TypedForm : type ;
+  Introduction
+    (dat : String) (count : Nat) (sml : String) (ks : (List Kind)) |- (typedForm dat count sml ks) : TypedForm ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+# a function: its arguments; the numbers of those that it looks at first; their uses; its pattern; its group
+Type TypedFunction
+  Formation
+    TypedFunction : type ;
+  Introduction
+    (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (native : String) (g : Nat) |- (typedFunction ks first us native g) : TypedFunction ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+# the typed types, their forms, the functions; what is written now, its group, and the types on the left side of its rule
+Type World
+  Formation
+    World : type ;
+  Introduction
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (world tys cs fs self g nms) : World ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+Const worldTypes (w : World) |- (worldTypes w) : Tree ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (worldTypes (world tys cs fs self g nms))
+      =COMP= tys : Tree ;
+End ;
+
+Const worldForms (w : World) |- (worldForms w) : (Dict TypedForm) ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (worldForms (world tys cs fs self g nms))
+      =COMP= cs : (Dict TypedForm) ;
+End ;
+
+Const worldFunctions (w : World) |- (worldFunctions w) : (Dict TypedFunction) ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (worldFunctions (world tys cs fs self g nms))
+      =COMP= fs : (Dict TypedFunction) ;
+End ;
+
+Const worldSelf (w : World) |- (worldSelf w) : String ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (worldSelf (world tys cs fs self g nms))
+      =COMP= self : String ;
+End ;
+
+Const worldGroup (w : World) |- (worldGroup w) : Nat ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (worldGroup (world tys cs fs self g nms))
+      =COMP= g : Nat ;
+End ;
+
+Const worldNames (w : World) |- (worldNames w) : (List String) ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (nms : (List String)) |- (worldNames (world tys cs fs self g nms))
+      =COMP= nms : (List String) ;
+End ;
+
+Const worldAt (w : World) (self : String) (g : Nat) |- (worldAt w self g) : World ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (s1 : String) (g1 : Nat) (nms : (List String)) (self : String) (g : Nat) |- (worldAt (world tys cs fs s1 g1 nms) self g)
+      =COMP= (world tys cs fs self g (nil String)) : World ;
+End ;
+
+Const worldWith (w : World) (nms : (List String)) |- (worldWith w nms) : World ;
+  Computation
+    (tys : Tree) (cs : (Dict TypedForm)) (fs : (Dict TypedFunction)) (self : String) (g : Nat) (l : (List String)) (nms : (List String)) |- (worldWith (world tys cs fs self g l) nms)
+      =COMP= (world tys cs fs self g nms) : World ;
+End ;
+
+Const isEmptyText (s : String) |- (isEmptyText s) : Bool ;
+  Computation
+    (s : String) |- (isEmptyText s) =COMP= (eqName s "") : Bool ;
+End ;
+
+# ==== what has no typed form ====
+#
+Const refusedBy (self : String) (why : String) (r : String) |- (refusedBy self why r) : String ;
+  Computation
+    (self : String) (why : String) (r : String) |- (refusedBy self why r)
+      =COMP= (cat (charString 1) (cat self (cat ": " (cat why (cat (charString 1) r))))) : String ;
+End ;
+
+Const refuse (w : World) (why : String) (r : String) |- (refuse w why r) : String ;
+  Computation
+    (w : World) (why : String) (r : String) |- (refuse w why r) =COMP= (refusedBy (worldSelf w) why r) : String ;
+End ;
+
+# what stands between the first two marks of the bytes l, or none
+Const whyMarked (l : (List UChar8)) |- (whyMarked l) : (Option String) ;
+  and untilMark (l : (List UChar8)) |- (untilMark l) : (List UChar8) ;
+  Computation
+    (whyMarked (nil UChar8)) =COMP= (none String) : (Option String) ;
+    (u : UChar8) (l : (List UChar8)) |- (whyMarked (cons UChar8 u l))
+      =COMP= (ite (Option String) (eqNat (ord8 u) 1) (some String (implode (untilMark l))) (whyMarked l)) : (Option String) ;
+    (untilMark (nil UChar8)) =COMP= (nil UChar8) : (List UChar8) ;
+    (u : UChar8) (l : (List UChar8)) |- (untilMark (cons UChar8 u l))
+      =COMP= (ite (List UChar8) (eqNat (ord8 u) 1) (nil UChar8) (cons UChar8 u (untilMark l))) : (List UChar8) ;
+End ;
+
+# ==== types ====
+#
+Const typedKey (c : String) (args : (List Arg)) |- (typedKey c args) : String ;
+  Computation
+    (c : String) (args : (List Arg)) |- (typedKey c args) =COMP= (cat c (cat "/" (decimal (length Arg args)))) : String ;
+End ;
+
+abbrevTerm standardTypes : (List (Prod String String)) := (cons (Prod String String) (pair String String "Bool" "bool = yes | no") (cons (Prod String String) (pair String String "Nat" "Nat = 0 | succ of (Nat Th)") (cons (Prod String String) (pair String String "Bit" "Bit = B0 | B1") (cons (Prod String String) (pair String String "UChar8" "UChar8 = Bits of (Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th)") (cons (Prod String String) (pair String String "List" "('a_p0) List = Nil | Cons of ('a_p0 Th * ('a_p0) List Th)") (cons (Prod String String) (pair String String "String" "String = Implode of ((UChar8) List Th)") (nil (Prod String String)))))))) ;
+abbrevTerm standardForms : (List (Prod String String)) := (cons (Prod String String) (pair String String "true/0" "yes") (cons (Prod String String) (pair String String "false/0" "no") (cons (Prod String String) (pair String String "0/0" "0") (cons (Prod String String) (pair String String "succ/1" "succ") (cons (Prod String String) (pair String String "b0/0" "B0") (cons (Prod String String) (pair String String "b1/0" "B1") (cons (Prod String String) (pair String String "uchar8/8" "Bits") (cons (Prod String String) (pair String String "nil/1" "Nil") (cons (Prod String String) (pair String String "cons/3" "Cons") (cons (Prod String String) (pair String String "implode/1" "Implode") (nil (Prod String String)))))))))))) ;
+
+Const typedTypeName (n : String) (r : String) |- (typedTypeName n r) : String ;
+  Computation
+    (n : String) (r : String) |- (typedTypeName n r)
+      =COMP= (ite String (eqName n "Bool") (cat "bool" r) (ite String (hasText n standardTypes) (cat n r) (cat "t_" (mangled n r)))) : String ;
+End ;
+
+Const textOr (o : (Option String)) (s : String) |- (textOr o s) : String ;
+  Computation
+    (s : String) |- (textOr (none String) s) =COMP= s : String ;
+    (t : String) (s : String) |- (textOr (some String t) s) =COMP= t : String ;
+End ;
+
+Const formName (c : String) (args : (List Arg)) |- (formName c args) : String ;
+  Computation
+    (c : String) (args : (List Arg)) |- (formName c args)
+      =COMP= (textOr (findText (typedKey c args) standardForms) (cat "C_" (mangled c (cat "'" (decimal (length Arg args)))))) : String ;
+End ;
+
+Const isTypeSort (t : Tm) |- (isTypeSort t) : Bool ;
+  Computation
+    (t : Tm) |- (isTypeSort t) =COMP= (isConstNamed wType0 t) : Bool ;
+End ;
+
+Const premiseType (w : World) (o : (Option String)) (r : String) |- (premiseType w o r) : String ;
+  Computation
+    (w : World) (r : String) |- (premiseType w (none String) r) =COMP= (refuse w "a type that is a premise" r) : String ;
+    (w : World) (s : String) (r : String) |- (premiseType w (some String s) r) =COMP= (cat s r) : String ;
+End ;
+
+# env: the names of types with their text
+Const tyText (w : World) (env : (List (Prod String String))) (t : Tm) (r : String) |- (tyText w env t r) : String ;
+  and tyParams (w : World) (env : (List (Prod String String))) (args : (List Arg)) (r : String) |- (tyParams w env args r) : String ;
+  and tyArg (w : World) (env : (List (Prod String String))) (a : Arg) (r : String) |- (tyArg w env a r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (x : String) (r : String) |- (tyText w env (var x) r)
+      =COMP= (premiseType w (none String) r) : String ;
+    (w : World) (env : (List (Prod String String))) (f : String) (args : (List Arg)) (r : String) |- (tyText w env (sym f args) r)
+      =COMP= (ite String (isDefined (worldTypes w) f) (tyParams w env args (typedTypeName f r)) (refuse w (cat "the type " (cat f "")) r)) : String ;
+    (w : World) (env : (List (Prod String String))) (m : String) (ts : (List Tm)) (r : String) |- (tyText w env (meta m ts) r)
+      =COMP= (premiseType w (ite (Option String) (isNoTm ts) (findText m env) (none String)) r) : String ;
+    (w : World) (env : (List (Prod String String))) (m : String) (ts : (List Tm)) (r : String) |- (tyText w env (par m ts) r)
+      =COMP= (premiseType w (ite (Option String) (isNoTm ts) (findText m env) (none String)) r) : String ;
+    (w : World) (env : (List (Prod String String))) (r : String) |- (tyParams w env (nil Arg) r) =COMP= r : String ;
+    (w : World) (env : (List (Prod String String))) (a : Arg) (args : (List Arg)) (r : String) |- (tyParams w env (cons Arg a args) r)
+      =COMP= (cat "(" (joined Arg ", " (y1. y2. (tyArg w env y1 y2)) (cons Arg a args) (cat ") " r))) : String ;
+    (w : World) (env : (List (Prod String String))) (xs : (List String)) (t : Tm) (r : String) |- (tyArg w env (arg xs t) r)
+      =COMP= (tyText w env t r) : String ;
+End ;
+
+Const metaHead (a : Arg) |- (metaHead a) : String ;
+  Computation
+    (xs : (List String)) (x : String) |- (metaHead (arg xs (var x))) =COMP= "" : String ;
+    (xs : (List String)) (f : String) (args : (List Arg)) |- (metaHead (arg xs (sym f args))) =COMP= "" : String ;
+    (xs : (List String)) (m : String) (ts : (List Tm)) |- (metaHead (arg xs (meta m ts))) =COMP= m : String ;
+    (xs : (List String)) (m : String) (ts : (List Tm)) |- (metaHead (arg xs (par m ts))) =COMP= m : String ;
+End ;
+
+Const premiseOf (ps : (List Premise)) (a : Arg) |- (premiseOf ps a) : (Option Premise) ;
+  Computation
+    (ps : (List Premise)) (a : Arg) |- (premiseOf ps a) =COMP= (findPremise (metaHead a) ps) : (Option Premise) ;
+End ;
+
+Const kindBy (o : (Option Premise)) |- (kindBy o) : Kind ;
+  Computation
+    (kindBy (none Premise)) =COMP= isValueArg : Kind ;
+    (n : String) (ty : Tm) |- (kindBy (some Premise (premise n (nil (Prod String Tm)) ty)))
+      =COMP= (ite Kind (isTypeSort ty) isTypeArg isValueArg) : Kind ;
+    (n : String) (q : (Prod String Tm)) (qs : (List (Prod String Tm))) (ty : Tm) |- (kindBy (some Premise (premise n (cons (Prod String Tm) q qs) ty)))
+      =COMP= isFunctionArg : Kind ;
+End ;
+
+Const kindOf (ps : (List Premise)) (a : Arg) |- (kindOf ps a) : Kind ;
+  Computation
+    (ps : (List Premise)) (a : Arg) |- (kindOf ps a) =COMP= (kindBy (premiseOf ps a)) : Kind ;
+End ;
+
+Const kindsOf (ps : (List Premise)) (args : (List Arg)) |- (kindsOf ps args) : (List Kind) ;
+  Computation
+    (ps : (List Premise)) |- (kindsOf ps (nil Arg)) =COMP= (nil Kind) : (List Kind) ;
+    (ps : (List Premise)) (a : Arg) (args : (List Arg)) |- (kindsOf ps (cons Arg a args))
+      =COMP= (cons Kind (kindOf ps a) (kindsOf ps args)) : (List Kind) ;
+End ;
+
+# the arguments that are no types
+Const keptArgs (ps : (List Premise)) (args : (List Arg)) |- (keptArgs ps args) : (List Arg) ;
+  Computation
+    (ps : (List Premise)) |- (keptArgs ps (nil Arg)) =COMP= (nil Arg) : (List Arg) ;
+    (ps : (List Premise)) (a : Arg) (args : (List Arg)) |- (keptArgs ps (cons Arg a args))
+      =COMP= (ite (List Arg) (isTypeKind (kindOf ps a)) (keptArgs ps args) (cons Arg a (keptArgs ps args))) : (List Arg) ;
+End ;
+
+Const paramType (w : World) (env : (List (Prod String String))) (q : (Prod String Tm)) (r : String) |- (paramType w env q r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (n : String) (t : Tm) (r : String) |- (paramType w env (pair String Tm n t) r)
+      =COMP= (tyText w env t (cat " Th" r)) : String ;
+End ;
+
+# the type of an argument that is no type
+Const argType (w : World) (env : (List (Prod String String))) (o : (Option Premise)) (r : String) |- (argType w env o r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (r : String) |- (argType w env (none Premise) r)
+      =COMP= (refuse w "an argument of the typing rule is no premise" r) : String ;
+    (w : World) (env : (List (Prod String String))) (n : String) (ty : Tm) (r : String) |- (argType w env (some Premise (premise n (nil (Prod String Tm)) ty)) r)
+      =COMP= (tyText w env ty (cat " Th" r)) : String ;
+    (w : World) (env : (List (Prod String String))) (n : String) (q : (Prod String Tm)) (qs : (List (Prod String Tm))) (ty : Tm) (r : String) |- (argType w env (some Premise (premise n (cons (Prod String Tm) q qs) ty)) r)
+      =COMP= (ite String (isTypeSort ty) (refuse w "a family of types" r) (cat "(" (joined (Prod String Tm) " * " (y1. y2. (paramType w env y1 y2)) (cons (Prod String Tm) q qs) (cat " -> " (tyText w env ty (cat ")" r)))))) : String ;
+End ;
+
+Const argTypeOf (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (a : Arg) (r : String) |- (argTypeOf w env ps a r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (a : Arg) (r : String) |- (argTypeOf w env ps a r)
+      =COMP= (argType w env (premiseOf ps a) r) : String ;
+End ;
+
+Const metaOf (a : Arg) |- (metaOf a) : String ;
+  Computation
+    (xs : (List String)) (x : String) |- (metaOf (arg xs (var x))) =COMP= "" : String ;
+    (xs : (List String)) (f : String) (args : (List Arg)) |- (metaOf (arg xs (sym f args))) =COMP= "" : String ;
+    (xs : (List String)) (m : String) (ts : (List Tm)) |- (metaOf (arg xs (meta m ts))) =COMP= (ite String (isNoTm ts) m "") : String ;
+    (xs : (List String)) (m : String) (ts : (List Tm)) |- (metaOf (arg xs (par m ts))) =COMP= (ite String (isNoTm ts) m "") : String ;
+End ;
+
+Const bareMetas (args : (List Arg)) |- (bareMetas args) : (List String) ;
+  Computation
+    (bareMetas (nil Arg)) =COMP= (nil String) : (List String) ;
+    (a : Arg) (args : (List Arg)) |- (bareMetas (cons Arg a args)) =COMP= (cons String (metaOf a) (bareMetas args)) : (List String) ;
+End ;
+
+Const repeatedName (xs : (List String)) |- (repeatedName xs) : Bool ;
+  Computation
+    (repeatedName (nil String)) =COMP= false : Bool ;
+    (x : String) (xs : (List String)) |- (repeatedName (cons String x xs)) =COMP= (orb (isEmptyText x) (orb (isIn x xs) (repeatedName xs))) : Bool ;
+End ;
+
+# the names of the arguments args with the texts pre0, pre1, ...
+Const envOf (pre : String) (i : Nat) (args : (List Arg)) |- (envOf pre i args) : (List (Prod String String)) ;
+  Computation
+    (pre : String) (i : Nat) |- (envOf pre i (nil Arg)) =COMP= (nil (Prod String String)) : (List (Prod String String)) ;
+    (pre : String) (i : Nat) (a : Arg) (args : (List Arg)) |- (envOf pre i (cons Arg a args))
+      =COMP= (cons (Prod String String) (pair String String (metaOf a) (cat pre (cat (decimal i) ""))) (envOf pre (succ i) args)) : (List (Prod String String)) ;
+End ;
+
+Const partNames (pre : String) (i : Nat) (n : Nat) |- (partNames pre i n) : (List String) ;
+  Computation
+    (pre : String) (i : Nat) |- (partNames pre i 0) =COMP= (nil String) : (List String) ;
+    (pre : String) (i : Nat) (n : Nat) |- (partNames pre i (succ n))
+      =COMP= (cons String (cat pre (cat (decimal i) "")) (partNames pre (succ i) n)) : (List String) ;
+End ;
+
+Const paren (xs : (List String)) (r : String) |- (paren xs r) : String ;
+  Computation
+    (xs : (List String)) (r : String) |- (paren xs r) =COMP= (cat "(" (joined String ", " (y1. y2. (cat y1 y2)) xs (cat ")" r))) : String ;
+End ;
+
+Const ruleArgs (q : Rule) |- (ruleArgs q) : (List Arg) ;
+  Computation
+    (q : Rule) |- (ruleArgs q) =COMP= (argsOf (ruleSubject q)) : (List Arg) ;
+End ;
+
+Const ruleType (q : Rule) |- (ruleType q) : Tm ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) |- (ruleType (rule ps t o ty)) =COMP= ty : Tm ;
+End ;
+
+# a type, the number of its parameters, its introduction rules
+Type TypedData
+  Formation
+    TypedData : type ;
+  Introduction
+    (n : String) (k : Nat) (is : (List Rule)) |- (typedData n k is) : TypedData ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+Const dataName (d : TypedData) |- (dataName d) : String ;
+  Computation
+    (n : String) (k : Nat) (is : (List Rule)) |- (dataName (typedData n k is)) =COMP= n : String ;
+End ;
+
+Const formData (o : (Option TypedForm)) (n : String) |- (formData o n) : String ;
+  Computation
+    (n : String) |- (formData (none TypedForm) n) =COMP= n : String ;
+    (dat : String) (count : Nat) (sml : String) (ks : (List Kind)) (n : String) |- (formData (some TypedForm (typedForm dat count sml ks)) n)
+      =COMP= dat : String ;
+End ;
+
+Const noteIf (b : Bool) (self : String) (why : String) (r : String) |- (noteIf b self why r) : String ;
+  Computation
+    (self : String) (why : String) (r : String) |- (noteIf true self why r) =COMP= (refusedBy self why r) : String ;
+    (self : String) (why : String) (r : String) |- (noteIf false self why r) =COMP= r : String ;
+End ;
+
+Const formArgs (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (args : (List Arg)) (r : String) |- (formArgs w env ps args r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (r : String) |- (formArgs w env ps (nil Arg) r) =COMP= r : String ;
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (a : Arg) (args : (List Arg)) (r : String) |- (formArgs w env ps (cons Arg a args) r)
+      =COMP= (cat " of (" (joined Arg " * " (y1. y2. (argTypeOf w env ps y1 y2)) (cons Arg a args) (cat ")" r))) : String ;
+End ;
+
+Const formText (w : World) (n : String) (q : Rule) (r : String) |- (formText w n q r) : String ;
+  Computation
+    (w : World) (n : String) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) (r : String) |- (formText w n (rule ps t o ty) r)
+      =COMP= (cat (formName (headName t) (argsOf t)) (noteIf (repeatedName (bareMetas (argsOf ty))) n "an introduction rule for some of its types only" (noteIf (hasSome TypedFunction (dictFind TypedFunction (worldFunctions w) (headName t))) n "an introduction form that computes" (noteIf (notb (eqName (formData (dictFind TypedForm (worldForms w) (typedKey (headName t) (argsOf t))) n) n)) n "a constructor of two types" (formArgs w (envOf "'a_p" 0 (argsOf ty)) ps (keptArgs ps (argsOf t)) r))))) : String ;
+End ;
+
+Const typeParams (k : Nat) (r : String) |- (typeParams k r) : String ;
+  Computation
+    (r : String) |- (typeParams 0 r) =COMP= r : String ;
+    (k : Nat) (r : String) |- (typeParams (succ k) r) =COMP= (paren (partNames "'a_p" 0 (succ k)) (cat " " r)) : String ;
+End ;
+
+Const formTexts (w : World) (n : String) (is : (List Rule)) (r : String) |- (formTexts w n is r) : String ;
+  Computation
+    (w : World) (n : String) (r : String) |- (formTexts w n (nil Rule) r) =COMP= (cat "None_" (mangled n r)) : String ;
+    (w : World) (n : String) (q : Rule) (is : (List Rule)) (r : String) |- (formTexts w n (cons Rule q is) r)
+      =COMP= (joined Rule " | " (y1. y2. (formText w n y1 y2)) (cons Rule q is) r) : String ;
+End ;
+
+Const declaration (w : World) (d : TypedData) |- (declaration w d) : String ;
+  Computation
+    (w : World) (n : String) (k : Nat) (is : (List Rule)) |- (declaration w (typedData n k is))
+      =COMP= (typeParams k (typedTypeName n (cat " = " (formTexts w n is "")))) : String ;
+End ;
+
+Const hasStandardForm (is : (List Rule)) |- (hasStandardForm is) : Bool ;
+  Computation
+    (hasStandardForm (nil Rule)) =COMP= false : Bool ;
+    (q : Rule) (is : (List Rule)) |- (hasStandardForm (cons Rule q is))
+      =COMP= (orb (hasText (typedKey (ruleHead q) (ruleArgs q)) standardForms) (hasStandardForm is)) : Bool ;
+End ;
+
+# the declaration s, or the empty text if the runtime has it
+Const declaredText (d : TypedData) (s : String) |- (declaredText d s) : String ;
+  Computation
+    (n : String) (k : Nat) (is : (List Rule)) (s : String) |- (declaredText (typedData n k is) s)
+      =COMP= (ite String (orb (hasText n standardTypes) (hasStandardForm is)) (ite String (eqName (textOr (findText n standardTypes) "") s) "" (refusedBy n "it declares truth values, numbers, lists or strings in another way" "")) s) : String ;
+End ;
+
+Const dataText (w : World) (d : TypedData) |- (dataText w d) : String ;
+  Computation
+    (w : World) (d : TypedData) |- (dataText w d) =COMP= (declaredText d (declaration (worldAt w (dataName d) 0) d)) : String ;
+End ;
+
+# ==== equality, for a rule with one premise twice ====
+#
+Const sameOfAny (w : World) (o : (Option String)) (r : String) |- (sameOfAny w o r) : String ;
+  Computation
+    (w : World) (r : String) |- (sameOfAny w (none String) r) =COMP= (refuse w "a comparison of values of any type" r) : String ;
+    (w : World) (s : String) (r : String) |- (sameOfAny w (some String s) r) =COMP= (cat s r) : String ;
+End ;
+
+Const sameText (w : World) (env : (List (Prod String String))) (t : Tm) (r : String) |- (sameText w env t r) : String ;
+  and sameArg (w : World) (env : (List (Prod String String))) (a : Arg) (r : String) |- (sameArg w env a r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (x : String) (r : String) |- (sameText w env (var x) r)
+      =COMP= (premiseType w (none String) r) : String ;
+    (w : World) (env : (List (Prod String String))) (f : String) (args : (List Arg)) (r : String) |- (sameText w env (sym f args) r)
+      =COMP= (ite String (isDefined (worldTypes w) f) (cat "(same_" (mangled f (cat " (" (joined Arg ", " (y1. y2. (sameArg w env y1 y2)) args (cat "))" r))))) (refuse w (cat "the type " (cat f "")) r)) : String ;
+    (w : World) (env : (List (Prod String String))) (m : String) (ts : (List Tm)) (r : String) |- (sameText w env (meta m ts) r)
+      =COMP= (ite String (isNoTm ts) (sameOfAny w (findText m env) r) (premiseType w (none String) r)) : String ;
+    (w : World) (env : (List (Prod String String))) (m : String) (ts : (List Tm)) (r : String) |- (sameText w env (par m ts) r)
+      =COMP= (ite String (isNoTm ts) (sameOfAny w (findText m env) r) (premiseType w (none String) r)) : String ;
+    (w : World) (env : (List (Prod String String))) (xs : (List String)) (t : Tm) (r : String) |- (sameArg w env (arg xs t) r)
+      =COMP= (sameText w env t r) : String ;
+End ;
+
+Const comparedBy (w : World) (env : (List (Prod String String))) (o : (Option Premise)) (r : String) |- (comparedBy w env o r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (r : String) |- (comparedBy w env (none Premise) r) =COMP= (cat "noFunctions" r) : String ;
+    (w : World) (env : (List (Prod String String))) (n : String) (ty : Tm) (r : String) |- (comparedBy w env (some Premise (premise n (nil (Prod String Tm)) ty)) r)
+      =COMP= (cat "sameTh " (sameText w env ty r)) : String ;
+    (w : World) (env : (List (Prod String String))) (n : String) (q : (Prod String Tm)) (qs : (List (Prod String Tm))) (ty : Tm) (r : String) |- (comparedBy w env (some Premise (premise n (cons (Prod String Tm) q qs) ty)) r)
+      =COMP= (cat "noFunctions" r) : String ;
+End ;
+
+Const compared (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (i : Nat) (args : (List Arg)) (r : String) |- (compared w env ps i args r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (i : Nat) (r : String) |- (compared w env ps i (nil Arg) r)
+      =COMP= (cat "yes" r) : String ;
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (i : Nat) (a : Arg) (r : String) |- (compared w env ps i (cons Arg a (nil Arg)) r)
+      =COMP= (comparedBy w env (premiseOf ps a) (cat " (x" (cat (decimal i) (cat ", y" (cat (decimal i) (cat ")" r)))))) : String ;
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (i : Nat) (a : Arg) (b : Arg) (args : (List Arg)) (r : String) |- (compared w env ps i (cons Arg a (cons Arg b args)) r)
+      =COMP= (comparedBy w env (premiseOf ps a) (cat " (x" (cat (decimal i) (cat ", y" (cat (decimal i) (cat ") andalso " (compared w env ps (succ i) (cons Arg b args) r))))))) : String ;
+End ;
+
+Const formApplied (f : String) (xs : (List String)) (r : String) |- (formApplied f xs r) : String ;
+  Computation
+    (f : String) (r : String) |- (formApplied f (nil String) r) =COMP= (cat f r) : String ;
+    (f : String) (x : String) (xs : (List String)) (r : String) |- (formApplied f (cons String x xs) r)
+      =COMP= (cat f (cat " " (paren (cons String x xs) r))) : String ;
+End ;
+
+Const sameForm (w : World) (single : Bool) (q : Rule) (r : String) |- (sameForm w single q r) : String ;
+  Computation
+    (w : World) (single : Bool) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) (r : String) |- (sameForm w single (rule ps t o ty) r)
+      =COMP= (formApplied (formName (headName t) (argsOf t)) (partNames "x" 0 (length Arg (keptArgs ps (argsOf t)))) (cat " => (case y of " (formApplied (formName (headName t) (argsOf t)) (partNames "y" 0 (length Arg (keptArgs ps (argsOf t)))) (cat " => " (compared w (envOf "e" 0 (argsOf ty)) ps 0 (keptArgs ps (argsOf t)) (cat (ite String single ")" " | _ => no)") r)))))) : String ;
+End ;
+
+Const sameForms (w : World) (is : (List Rule)) (r : String) |- (sameForms w is r) : String ;
+  Computation
+    (w : World) (r : String) |- (sameForms w (nil Rule) r) =COMP= (cat "yes" r) : String ;
+    (w : World) (q : Rule) (is : (List Rule)) (r : String) |- (sameForms w (cons Rule q is) r)
+      =COMP= (cat "(case x of " (joined Rule " | " (y1. y2. (sameForm w (isNoRule is) y1 y2)) (cons Rule q is) (cat ")" r))) : String ;
+End ;
+
+Const sameFunction (w : World) (d : TypedData) (r : String) |- (sameFunction w d r) : String ;
+  Computation
+    (w : World) (n : String) (k : Nat) (is : (List Rule)) (r : String) |- (sameFunction w (typedData n k is) r)
+      =COMP= (cat "same_" (mangled n (cat " " (paren (partNames "e" 0 k) (cat " (x, y) = " (sameForms (worldAt w n 0) is r)))))) : String ;
+End ;
+
+# ==== expressions ====
+#
+# the names of the types among the arguments args
+Const typeArgs (ks : (List Kind)) (args : (List Arg)) |- (typeArgs ks args) : (List String) ;
+  Computation
+    (args : (List Arg)) |- (typeArgs (nil Kind) args) =COMP= (nil String) : (List String) ;
+    (k : Kind) (ks : (List Kind)) |- (typeArgs (cons Kind k ks) (nil Arg)) =COMP= (nil String) : (List String) ;
+    (k : Kind) (ks : (List Kind)) (a : Arg) (args : (List Arg)) |- (typeArgs (cons Kind k ks) (cons Arg a args))
+      =COMP= (ite (List String) (isTypeKind k) (cons String (metaOf a) (typeArgs ks args)) (typeArgs ks args)) : (List String) ;
+End ;
+
+Const sameNames (xs : (List String)) (ys : (List String)) |- (sameNames xs ys) : Bool ;
+  Computation
+    (sameNames (nil String) (nil String)) =COMP= true : Bool ;
+    (y : String) (ys : (List String)) |- (sameNames (nil String) (cons String y ys)) =COMP= false : Bool ;
+    (x : String) (xs : (List String)) |- (sameNames (cons String x xs) (nil String)) =COMP= false : Bool ;
+    (x : String) (xs : (List String)) (y : String) (ys : (List String)) |- (sameNames (cons String x xs) (cons String y ys))
+      =COMP= (andb (eqName x y) (sameNames xs ys)) : Bool ;
+End ;
+
+# an argument of a call as it is written: a value, computed when it is looked at (w: delay or once) or before the call; or a function
+Type Passed
+  Formation
+    Passed : type ;
+  Introduction
+    (word : String) (t : Tm) |- (passedLater word t) : Passed ;
+    (t : Tm) |- (passedEarly t) : Passed ;
+    (a : Arg) |- (passedFunction a) : Passed ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+Const firstUse (us : (List Use)) |- (firstUse us) : Use ;
+  Computation
+    (firstUse (nil Use)) =COMP= kept : Use ;
+    (u : Use) (us : (List Use)) |- (firstUse (cons Use u us)) =COMP= u : Use ;
+End ;
+
+Const restUses (us : (List Use)) |- (restUses us) : (List Use) ;
+  Computation
+    (restUses (nil Use)) =COMP= (nil Use) : (List Use) ;
+    (u : Use) (us : (List Use)) |- (restUses (cons Use u us)) =COMP= us : (List Use) ;
+End ;
+
+Const passedArgs (i : Nat) (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (args : (List Arg)) |- (passedArgs i ks first us args) : (List Passed) ;
+  Computation
+    (i : Nat) (first : (List Nat)) (us : (List Use)) (args : (List Arg)) |- (passedArgs i (nil Kind) first us args)
+      =COMP= (nil Passed) : (List Passed) ;
+    (i : Nat) (k : Kind) (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) |- (passedArgs i (cons Kind k ks) first us (nil Arg))
+      =COMP= (nil Passed) : (List Passed) ;
+    (i : Nat) (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (a : Arg) (args : (List Arg)) |- (passedArgs i (cons Kind isTypeArg ks) first us (cons Arg a args))
+      =COMP= (passedArgs (succ i) ks first (restUses us) args) : (List Passed) ;
+    (i : Nat) (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (a : Arg) (args : (List Arg)) |- (passedArgs i (cons Kind isFunctionArg ks) first us (cons Arg a args))
+      =COMP= (cons Passed (passedFunction a) (passedArgs (succ i) ks first (restUses us) args)) : (List Passed) ;
+    (i : Nat) (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (xs : (List String)) (t : Tm) (args : (List Arg)) |- (passedArgs i (cons Kind isValueArg ks) first us (cons Arg (arg xs t) args))
+      =COMP= (cons Passed (ite Passed (isIn1 i first) (passedEarly t) (passedLater (laterWord (firstUse us)) t)) (passedArgs (succ i) ks first (restUses us) args)) : (List Passed) ;
+End ;
+
+# the argument i of a call, without the names that it binds
+Const nthTm (i : Nat) (args : (List Arg)) |- (nthTm i args) : Tm ;
+  Computation
+    (i : Nat) |- (nthTm i (nil Arg)) =COMP= (var "") : Tm ;
+    (xs : (List String)) (t : Tm) (args : (List Arg)) |- (nthTm 0 (cons Arg (arg xs t) args)) =COMP= t : Tm ;
+    (i : Nat) (a : Arg) (args : (List Arg)) |- (nthTm (succ i) (cons Arg a args)) =COMP= (nthTm i args) : Tm ;
+End ;
+
+Const hasForm (w : World) (f : String) (args : (List Arg)) |- (hasForm w f args) : Bool ;
+  Computation
+    (w : World) (f : String) (args : (List Arg)) |- (hasForm w f args)
+      =COMP= (hasSome TypedForm (dictFind TypedForm (worldForms w) (typedKey f args))) : Bool ;
+End ;
+
+Const isValueTm (w : World) (t : Tm) |- (isValueTm w t) : Bool ;
+  Computation
+    (w : World) (x : String) |- (isValueTm w (var x)) =COMP= false : Bool ;
+    (w : World) (f : String) (args : (List Arg)) |- (isValueTm w (sym f args))
+      =COMP= (ite Bool (isSuccTm f args) (isNumber (numeralSym f args)) (hasForm w f args)) : Bool ;
+    (w : World) (m : String) (ts : (List Tm)) |- (isValueTm w (meta m ts)) =COMP= false : Bool ;
+    (w : World) (m : String) (ts : (List Tm)) |- (isValueTm w (par m ts)) =COMP= false : Bool ;
+End ;
+
+Const forcing (tail : Bool) |- (forcing tail) : String ;
+  Computation
+    (forcing true) =COMP= "(forceTail " : String ;
+    (forcing false) =COMP= "(force " : String ;
+End ;
+
+# value: the SML expression of the value of a term; tail: it is the value of the whole rule
+Const value (w : World) (tail : Bool) (t : Tm) (r : String) |- (value w tail t r) : String ;
+  and valuePremise (w : World) (tail : Bool) (m : String) (ts : (List Tm)) (r : String) |- (valuePremise w tail m ts r) : String ;
+  and valueCall (w : World) (tail : Bool) (f : String) (args : (List Arg)) (o : (Option TypedFunction)) (r : String) |- (valueCall w tail f args o r) : String ;
+  and valueForm (w : World) (f : String) (args : (List Arg)) (o : (Option TypedForm)) (r : String) |- (valueForm w f args o r) : String ;
+  and valueSucc (w : World) (args : (List Arg)) (o : (Option Nat)) (r : String) |- (valueSucc w args o r) : String ;
+  and valueLiteral (w : World) (sml : String) (l : (List Passed)) (o : (Option (List UChar8))) (r : String) |- (valueLiteral w sml l o r) : String ;
+  and ownTypes (w : World) (g : Nat) (nms : (List String)) (r : String) |- (ownTypes w g nms r) : String ;
+  and passedText (w : World) (p : Passed) (r : String) |- (passedText w p r) : String ;
+  and early (w : World) (t : Tm) (r : String) |- (early w t r) : String ;
+  and later (w : World) (word : String) (t : Tm) (r : String) |- (later w word t r) : String ;
+  and laterPremise (w : World) (word : String) (m : String) (ts : (List Tm)) (r : String) |- (laterPremise w word m ts r) : String ;
+  Computation
+    (w : World) (tail : Bool) (x : String) (r : String) |- (value w tail (var x) r) =COMP= (cat (forcing tail) (sVarName x (cat ")" r))) : String ;
+    (w : World) (tail : Bool) (f : String) (args : (List Arg)) (r : String) |- (value w tail (sym f args) r)
+      =COMP= (valueCall w tail f args (dictFind TypedFunction (worldFunctions w) f) r) : String ;
+    (w : World) (tail : Bool) (m : String) (ts : (List Tm)) (r : String) |- (value w tail (meta m ts) r)
+      =COMP= (valuePremise w tail m ts r) : String ;
+    (w : World) (tail : Bool) (m : String) (ts : (List Tm)) (r : String) |- (value w tail (par m ts) r) =COMP= (valuePremise w tail m ts r) : String ;
+    (w : World) (tail : Bool) (m : String) (r : String) |- (valuePremise w tail m (nil Tm) r)
+      =COMP= (cat (forcing tail) (metaName m (cat ")" r))) : String ;
+    (w : World) (tail : Bool) (m : String) (t : Tm) (ts : (List Tm)) (r : String) |- (valuePremise w tail m (cons Tm t ts) r)
+      =COMP= (cat "(" (metaName m (cat " (" (joined Tm ", " (y1. y2. (later w xDelay y1 y2)) (cons Tm t ts) (cat "))" r))))) : String ;
+    (w : World) (tail : Bool) (f : String) (args : (List Arg)) (r : String) |- (valueCall w tail f args (none TypedFunction) r)
+      =COMP= (valueForm w f args (dictFind TypedForm (worldForms w) (typedKey f args)) r) : String ;
+    (w : World) (tail : Bool) (f : String) (args : (List Arg)) (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (native : String) (g : Nat) (r : String) |- (valueCall w tail f args (some TypedFunction (typedFunction ks first us native g)) r)
+      =COMP= (ite String (eqName native "ite") (cat "(if " (value w false (nthTm 1 args) (cat " then " (value w tail (nthTm 2 args) (cat " else " (value w tail (nthTm 3 args) (cat ")" r))))))) (ite String (eqName native "andb") (cat "(" (value w false (nthTm 0 args) (cat " andalso " (value w tail (nthTm 1 args) (cat ")" r))))) (ite String (eqName native "orb") (cat "(" (value w false (nthTm 0 args) (cat " orelse " (value w tail (nthTm 1 args) (cat ")" r))))) (cat "(" (symbolName f (cat " (" (joined Passed ", " (y1. y2. (passedText w y1 y2)) (passedArgs 0 ks first us args) (cat ")" (ownTypes w g (typeArgs ks args) (cat ")" r)))))))))) : String ;
+    (w : World) (f : String) (args : (List Arg)) (r : String) |- (valueForm w f args (none TypedForm) r)
+      =COMP= (refuse w (cat f " has no computation rule") r) : String ;
+    (w : World) (f : String) (args : (List Arg)) (dat : String) (count : Nat) (sml : String) (ks : (List Kind)) (r : String) |- (valueForm w f args (some TypedForm (typedForm dat count sml ks)) r)
+      =COMP= (ite String (eqName sml "0") (cat "(0 : Nat)" r) (ite String (eqName sml "succ") (valueSucc w args (numeralSym f args) r) (valueLiteral w sml (passedArgs 0 ks (nil Nat) (nil Use) args) (literalIn tip f args) r))) : String ;
+    (w : World) (args : (List Arg)) (r : String) |- (valueSucc w args (none Nat) r)
+      =COMP= (cat "(" (value w false (nthTm 0 args) (cat " + 1)" r))) : String ;
+    (w : World) (args : (List Arg)) (k : Nat) (r : String) |- (valueSucc w args (some Nat k) r)
+      =COMP= (cat "(" (cat (decimal k) (cat " : Nat)" r))) : String ;
+    (w : World) (sml : String) (l : (List Passed)) (bs : (List UChar8)) (r : String) |- (valueLiteral w sml l (some (List UChar8) bs) r)
+      =COMP= (cat "(S \"" (cat (implode (escapedBytes bs "")) (cat "\")" r))) : String ;
+    (w : World) (sml : String) (r : String) |- (valueLiteral w sml (nil Passed) (none (List UChar8)) r) =COMP= (cat sml r) : String ;
+    (w : World) (sml : String) (p : Passed) (l : (List Passed)) (r : String) |- (valueLiteral w sml (cons Passed p l) (none (List UChar8)) r)
+      =COMP= (cat "(" (cat sml (cat " (" (joined Passed ", " (y1. y2. (passedText w y1 y2)) (cons Passed p l) (cat "))" r))))) : String ;
+    (w : World) (g : Nat) (r : String) |- (ownTypes w g (nil String) r) =COMP= r : String ;
+    (w : World) (g : Nat) (n : String) (nms : (List String)) (r : String) |- (ownTypes w g (cons String n nms) r)
+      =COMP= (noteIf (andb (eqNat g (worldGroup w)) (notb (sameNames (cons String n nms) (worldNames w)))) (worldSelf w) "a function calls itself for another type" r) : String ;
+    (w : World) (word : String) (t : Tm) (r : String) |- (passedText w (passedLater word t) r) =COMP= (later w word t r) : String ;
+    (w : World) (t : Tm) (r : String) |- (passedText w (passedEarly t) r) =COMP= (early w t r) : String ;
+    (w : World) (xs : (List String)) (t : Tm) (r : String) |- (passedText w (passedFunction (arg xs t)) r)
+      =COMP= (ite String (andb (direct (arg xs t)) (notb (isEmptyText (metaHead (arg xs t))))) (metaName (metaHead (arg xs t)) r) (cat "(fn (" (binderNames 0 xs (cat ") => " (value w false t (cat ")" r)))))) : String ;
+    (w : World) (x : String) (r : String) |- (early w (var x) r) =COMP= (sVarName x r) : String ;
+    (w : World) (f : String) (args : (List Arg)) (r : String) |- (early w (sym f args) r)
+      =COMP= (cat "Now " (value w false (sym f args) r)) : String ;
+    (w : World) (m : String) (ts : (List Tm)) (r : String) |- (early w (meta m ts) r) =COMP= (later w xDelay (meta m ts) r) : String ;
+    (w : World) (m : String) (ts : (List Tm)) (r : String) |- (early w (par m ts) r) =COMP= (later w xDelay (par m ts) r) : String ;
+    (w : World) (word : String) (x : String) (r : String) |- (later w word (var x) r) =COMP= (sVarName x r) : String ;
+    (w : World) (word : String) (f : String) (args : (List Arg)) (r : String) |- (later w word (sym f args) r)
+      =COMP= (ite String (isValueTm w (sym f args)) (cat "Now " (value w false (sym f args) r)) (cat word (cat xLaterFn (value w false (sym f args) (cat ")" r))))) : String ;
+    (w : World) (word : String) (m : String) (ts : (List Tm)) (r : String) |- (later w word (meta m ts) r)
+      =COMP= (laterPremise w word m ts r) : String ;
+    (w : World) (word : String) (m : String) (ts : (List Tm)) (r : String) |- (later w word (par m ts) r)
+      =COMP= (laterPremise w word m ts r) : String ;
+    (w : World) (word : String) (m : String) (r : String) |- (laterPremise w word m (nil Tm) r) =COMP= (metaName m r) : String ;
+    (w : World) (word : String) (m : String) (t : Tm) (ts : (List Tm)) (r : String) |- (laterPremise w word m (cons Tm t ts) r)
+      =COMP= (cat word (cat xLaterFn (valuePremise w false m (cons Tm t ts) (cat ")" r)))) : String ;
+End ;
+
+# ==== rules ====
+#
+# a rule that may still apply, as Row in obt_extract_typed.ML: tests, bound premises, names of types, premises, right side
+Type Row
+  Formation
+    Row : type ;
+  Introduction
+    (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) |- (row ts bd nms ps t) : Row ;
+  Elimination
+    # No rule, for the reason given at Type Use in obt_type_checker.obt.
+  Computation
+    # No rule: there is no Elimination rule.
+  Uniqueness
+    # No rule: there is no Elimination rule.
+End ;
+
+# the arguments that are no types, with the names pre0, pre1, ...
+Const opened (pre : String) (i : Nat) (ks : (List Kind)) (args : (List Arg)) |- (opened pre i ks args) : (List (Prod String Arg)) ;
+  Computation
+    (pre : String) (i : Nat) (args : (List Arg)) |- (opened pre i (nil Kind) args) =COMP= (nil (Prod String Arg)) : (List (Prod String Arg)) ;
+    (pre : String) (i : Nat) (k : Kind) (ks : (List Kind)) |- (opened pre i (cons Kind k ks) (nil Arg))
+      =COMP= (nil (Prod String Arg)) : (List (Prod String Arg)) ;
+    (pre : String) (i : Nat) (k : Kind) (ks : (List Kind)) (a : Arg) (args : (List Arg)) |- (opened pre i (cons Kind k ks) (cons Arg a args))
+      =COMP= (ite (List (Prod String Arg)) (isTypeKind k) (opened pre (succ i) ks args) (cons (Prod String Arg) (pair String Arg (cat pre (cat (decimal i) "")) a) (opened pre (succ i) ks args))) : (List (Prod String Arg)) ;
+End ;
+
+Const openedNames (pre : String) (i : Nat) (ks : (List Kind)) |- (openedNames pre i ks) : (List String) ;
+  Computation
+    (pre : String) (i : Nat) |- (openedNames pre i (nil Kind)) =COMP= (nil String) : (List String) ;
+    (pre : String) (i : Nat) (k : Kind) (ks : (List Kind)) |- (openedNames pre i (cons Kind k ks))
+      =COMP= (ite (List String) (isTypeKind k) (openedNames pre (succ i) ks) (cons String (cat pre (cat (decimal i) "")) (openedNames pre (succ i) ks))) : (List String) ;
+End ;
+
+Const rightOf (o : (Option Tm)) (t : Tm) |- (rightOf o t) : Tm ;
+  Computation
+    (t : Tm) |- (rightOf (none Tm) t) =COMP= t : Tm ;
+    (u : Tm) (t : Tm) |- (rightOf (some Tm u) t) =COMP= u : Tm ;
+End ;
+
+Const rowsOf (ks : (List Kind)) (rs : (List Rule)) |- (rowsOf ks rs) : (List Row) ;
+  Computation
+    (ks : (List Kind)) |- (rowsOf ks (nil Rule)) =COMP= (nil Row) : (List Row) ;
+    (ks : (List Kind)) (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) (rs : (List Rule)) |- (rowsOf ks (cons Rule (rule ps t o ty) rs))
+      =COMP= (cons Row (row (opened "a" 0 ks (argsOf t)) (nil (Prod String String)) (typeArgs ks (argsOf t)) ps (rightOf o t)) (rowsOf ks rs)) : (List Row) ;
+End ;
+
+# the form that the tests look for at x, or none
+Const wanted (x : String) (ts : (List (Prod String Arg))) |- (wanted x ts) : (Option String) ;
+  and wantedForm (a : Arg) |- (wantedForm a) : (Option String) ;
+  Computation
+    (x : String) |- (wanted x (nil (Prod String Arg))) =COMP= (none String) : (Option String) ;
+    (x : String) (y : String) (a : Arg) (ts : (List (Prod String Arg))) |- (wanted x (cons (Prod String Arg) (pair String Arg y a) ts))
+      =COMP= (ite (Option String) (eqName y x) (wantedForm a) (wanted x ts)) : (Option String) ;
+    (xs : (List String)) (x : String) |- (wantedForm (arg xs (var x))) =COMP= (none String) : (Option String) ;
+    (xs : (List String)) (f : String) (args : (List Arg)) |- (wantedForm (arg xs (sym f args)))
+      =COMP= (some String (typedKey f args)) : (Option String) ;
+    (xs : (List String)) (m : String) (ts : (List Tm)) |- (wantedForm (arg xs (meta m ts))) =COMP= (none String) : (Option String) ;
+    (xs : (List String)) (m : String) (ts : (List Tm)) |- (wantedForm (arg xs (par m ts))) =COMP= (none String) : (Option String) ;
+End ;
+
+# the forms that the rows look for at x, each once: those that are not in seen
+Const formsAt (x : String) (rows : (List Row)) (seen : (List String)) |- (formsAt x rows seen) : (List String) ;
+  and formsWith (x : String) (o : (Option String)) (rows : (List Row)) (seen : (List String)) |- (formsWith x o rows seen) : (List String) ;
+  Computation
+    (x : String) (seen : (List String)) |- (formsAt x (nil Row) seen) =COMP= (nil String) : (List String) ;
+    (x : String) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (seen : (List String)) |- (formsAt x (cons Row (row ts bd nms ps t) rows) seen)
+      =COMP= (formsWith x (wanted x ts) rows seen) : (List String) ;
+    (x : String) (rows : (List Row)) (seen : (List String)) |- (formsWith x (none String) rows seen) =COMP= (formsAt x rows seen) : (List String) ;
+    (x : String) (c : String) (rows : (List Row)) (seen : (List String)) |- (formsWith x (some String c) rows seen)
+      =COMP= (ite (List String) (isIn c seen) (formsAt x rows seen) (cons String c (formsAt x rows (cons String c seen)))) : (List String) ;
+End ;
+
+Const restRows (x : String) (rows : (List Row)) |- (restRows x rows) : (List Row) ;
+  Computation
+    (x : String) |- (restRows x (nil Row)) =COMP= (nil Row) : (List Row) ;
+    (x : String) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) |- (restRows x (cons Row (row ts bd nms ps t) rows))
+      =COMP= (ite (List Row) (isSomeName (wanted x ts)) (restRows x rows) (cons Row (row ts bd nms ps t) (restRows x rows))) : (List Row) ;
+End ;
+
+# the tests that are left when x has the form with the arguments ks, whose names begin with pre
+Const testsUnder (x : String) (pre : String) (ks : (List Kind)) (ts : (List (Prod String Arg))) |- (testsUnder x pre ks ts) : (List (Prod String Arg)) ;
+  Computation
+    (x : String) (pre : String) (ks : (List Kind)) |- (testsUnder x pre ks (nil (Prod String Arg)))
+      =COMP= (nil (Prod String Arg)) : (List (Prod String Arg)) ;
+    (x : String) (pre : String) (ks : (List Kind)) (y : String) (xs : (List String)) (t : Tm) (ts : (List (Prod String Arg))) |- (testsUnder x pre ks (cons (Prod String Arg) (pair String Arg y (arg xs t)) ts))
+      =COMP= (ite (List (Prod String Arg)) (andb (eqName y x) (isSymTm t)) (append (Prod String Arg) (opened pre 0 ks (symArgs t)) ts) (cons (Prod String Arg) (pair String Arg y (arg xs t)) (testsUnder x pre ks ts))) : (List (Prod String Arg)) ;
+End ;
+
+Const rowsUnder (x : String) (c : String) (ks : (List Kind)) (rows : (List Row)) |- (rowsUnder x c ks rows) : (List Row) ;
+  Computation
+    (x : String) (c : String) (ks : (List Kind)) |- (rowsUnder x c ks (nil Row)) =COMP= (nil Row) : (List Row) ;
+    (x : String) (c : String) (ks : (List Kind)) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) |- (rowsUnder x c ks (cons Row (row ts bd nms ps t) rows))
+      =COMP= (ite (List Row) (eqName (textOr (wanted x ts) c) c) (cons Row (row (testsUnder x (cat x "_") ks ts) bd nms ps t) (rowsUnder x c ks rows)) (rowsUnder x c ks rows)) : (List Row) ;
+End ;
+
+Const formKinds (o : (Option TypedForm)) |- (formKinds o) : (List Kind) ;
+  Computation
+    (formKinds (none TypedForm)) =COMP= (nil Kind) : (List Kind) ;
+    (dat : String) (count : Nat) (sml : String) (ks : (List Kind)) |- (formKinds (some TypedForm (typedForm dat count sml ks)))
+      =COMP= ks : (List Kind) ;
+End ;
+
+Const formSml (o : (Option TypedForm)) |- (formSml o) : String ;
+  Computation
+    (formSml (none TypedForm)) =COMP= "" : String ;
+    (dat : String) (count : Nat) (sml : String) (ks : (List Kind)) |- (formSml (some TypedForm (typedForm dat count sml ks))) =COMP= sml : String ;
+End ;
+
+Const kindsAt (w : World) (c : String) |- (kindsAt w c) : (List Kind) ;
+  Computation
+    (w : World) (c : String) |- (kindsAt w c) =COMP= (formKinds (dictFind TypedForm (worldForms w) c)) : (List Kind) ;
+End ;
+
+# the premises bound that the right side uses, as declarations
+Const usedVals (used : (List String)) (bd : (List (Prod String String))) |- (usedVals used bd) : String ;
+  Computation
+    (used : (List String)) |- (usedVals used (nil (Prod String String))) =COMP= "" : String ;
+    (used : (List String)) (m : String) (x : String) (bd : (List (Prod String String))) |- (usedVals used (cons (Prod String String) (pair String String m x) bd))
+      =COMP= (ite String (isIn m used) (cat "val " (metaName m (cat " = " (cat x (cat " " (usedVals used bd)))))) (usedVals used bd)) : String ;
+End ;
+
+Const letText (s : String) (t : String) (r : String) |- (letText s t r) : String ;
+  Computation
+    (s : String) (t : String) (r : String) |- (letText s t r)
+      =COMP= (ite String (isEmptyText s) (cat t r) (cat "let " (cat s (cat "in " (cat t (cat " end" r)))))) : String ;
+End ;
+
+Const sameAt (w : World) (o : (Option Premise)) (r : String) |- (sameAt w o r) : String ;
+  Computation
+    (w : World) (r : String) |- (sameAt w (none Premise) r) =COMP= r : String ;
+    (w : World) (n : String) (qs : (List (Prod String Tm))) (ty : Tm) (r : String) |- (sameAt w (some Premise (premise n qs ty)) r)
+      =COMP= (sameText w (nil (Prod String String)) ty r) : String ;
+End ;
+
+Const tree (w : World) (rows : (List Row)) (r : String) |- (tree w rows r) : String ;
+  and treeBind (w : World) (x : String) (m : String) (plain : Bool) (o : (Option String)) (q : Row) (rows : (List Row)) (r : String) |- (treeBind w x m plain o q rows r) : String ;
+  and treeCase (w : World) (x : String) (c : String) (o : (Option TypedForm)) (rows : (List Row)) (r : String) |- (treeCase w x c o rows r) : String ;
+  and treeForms (w : World) (x : String) (count : Nat) (cs : (List String)) (rows : (List Row)) (r : String) |- (treeForms w x count cs rows r) : String ;
+  and treeForm (w : World) (x : String) (rows : (List Row)) (c : String) (r : String) |- (treeForm w x rows c r) : String ;
+  and treeRest (w : World) (x : String) (all : Bool) (rows : (List Row)) (r : String) |- (treeRest w x all rows r) : String ;
+  and treeUnder (w : World) (x : String) (c : String) (rows : (List Row)) (r : String) |- (treeUnder w x c rows r) : String ;
+  Computation
+    (w : World) (r : String) |- (tree w (nil Row) r) =COMP= (cat "(raise Stuck " (quoted (worldSelf w) (cat ")" r))) : String ;
+    (w : World) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (tree w (cons Row (row (nil (Prod String Arg)) bd nms ps t) rows) r)
+      =COMP= (letText (usedVals (metas t) bd) (value (worldWith w nms) true t "") r) : String ;
+    (w : World) (x : String) (xs : (List String)) (y : String) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (tree w (cons Row (row (cons (Prod String Arg) (pair String Arg x (arg xs (var y))) ts) bd nms ps t) rows) r)
+      =COMP= (refuse w xNotPattern r) : String ;
+    (w : World) (x : String) (xs : (List String)) (f : String) (args : (List Arg)) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (tree w (cons Row (row (cons (Prod String Arg) (pair String Arg x (arg xs (sym f args))) ts) bd nms ps t) rows) r)
+      =COMP= (treeCase w x (typedKey f args) (dictFind TypedForm (worldForms w) (typedKey f args)) (cons Row (row (cons (Prod String Arg) (pair String Arg x (arg xs (sym f args))) ts) bd nms ps t) rows) r) : String ;
+    (w : World) (x : String) (xs : (List String)) (m : String) (us : (List Tm)) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (tree w (cons Row (row (cons (Prod String Arg) (pair String Arg x (arg xs (meta m us))) ts) bd nms ps t) rows) r)
+      =COMP= (treeBind w x m (isNoName xs) (findText m bd) (row ts bd nms ps t) rows r) : String ;
+    (w : World) (x : String) (xs : (List String)) (m : String) (us : (List Tm)) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (tree w (cons Row (row (cons (Prod String Arg) (pair String Arg x (arg xs (par m us))) ts) bd nms ps t) rows) r)
+      =COMP= (treeBind w x m (isNoName xs) (findText m bd) (row ts bd nms ps t) rows r) : String ;
+    (w : World) (x : String) (m : String) (plain : Bool) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (treeBind w x m plain (none String) (row ts bd nms ps t) rows r)
+      =COMP= (tree w (cons Row (row ts (cons (Prod String String) (pair String String m x) bd) nms ps t) rows) r) : String ;
+    (w : World) (x : String) (m : String) (y : String) (q : Row) (rows : (List Row)) (r : String) |- (treeBind w x m false (some String y) q rows r)
+      =COMP= (refuse w "a comparison of functions" r) : String ;
+    (w : World) (x : String) (m : String) (y : String) (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) (r : String) |- (treeBind w x m true (some String y) (row ts bd nms ps t) rows r)
+      =COMP= (cat "(if sameTh " (sameAt w (findPremise m ps) (cat " (" (cat y (cat ", " (cat x (cat ") then " (tree w (cons Row (row ts bd nms ps t) rows) (cat " else " (tree w rows (cat ")" r))))))))))) : String ;
+    (w : World) (x : String) (c : String) (rows : (List Row)) (r : String) |- (treeCase w x c (none TypedForm) rows r)
+      =COMP= (refuse w (cat "a rule looks for " c) r) : String ;
+    (w : World) (x : String) (c : String) (dat : String) (count : Nat) (sml : String) (ks : (List Kind)) (rows : (List Row)) (r : String) |- (treeCase w x c (some TypedForm (typedForm dat count sml ks)) rows r)
+      =COMP= (ite String (eqName dat "Bool") (cat "(if force " (cat x (cat " then " (treeUnder w x "true/0" rows (cat " else " (treeUnder w x "false/0" rows (cat ")" r))))))) (ite String (eqName dat "Nat") (cat "(case (force " (cat x (cat " : Nat) of 0 => " (treeUnder w x "0/0" rows (cat " | " (cat x (cat "_n => let val " (cat x (cat "_0 = Now (" (cat x (cat "_n - 1) in " (treeUnder w x "succ/1" rows (cat " end)" r))))))))))))) (ite String (eqName dat "String") (cat "let val " (cat x (cat "_0 = bytes (force " (cat x (cat ") in " (treeUnder w x c rows (cat " end" r))))))) (ite String (eqName dat "UChar8") (cat "let val " (paren (openedNames (cat x "_") 0 ks) (cat " = bits (force " (cat x (cat ") in " (treeUnder w x c rows (cat " end" r))))))) (treeForms w x count (formsAt x rows (nil String)) rows r))))) : String ;
+    (w : World) (x : String) (count : Nat) (cs : (List String)) (rows : (List Row)) (r : String) |- (treeForms w x count cs rows r)
+      =COMP= (cat "(case force " (cat x (cat " of " (joined String " | " (y1. y2. (treeForm w x rows y1 y2)) cs (treeRest w x (eqNat (length String cs) count) rows (cat ")" r)))))) : String ;
+    (w : World) (x : String) (rows : (List Row)) (c : String) (r : String) |- (treeForm w x rows c r)
+      =COMP= (formApplied (formSml (dictFind TypedForm (worldForms w) c)) (openedNames (cat x "_") 0 (kindsAt w c)) (cat " => " (treeUnder w x c rows r))) : String ;
+    (w : World) (x : String) (rows : (List Row)) (r : String) |- (treeRest w x true rows r) =COMP= r : String ;
+    (w : World) (x : String) (rows : (List Row)) (r : String) |- (treeRest w x false rows r)
+      =COMP= (cat " | _ => " (tree w (restRows x rows) r)) : String ;
+    (w : World) (x : String) (c : String) (rows : (List Row)) (r : String) |- (treeUnder w x c rows r)
+      =COMP= (ite String (isIn c (formsAt x rows (nil String))) (tree w (rowsUnder x c (kindsAt w c) rows) r) (tree w (restRows x rows) r)) : String ;
+End ;
+
+abbrevTerm nativeTexts : (List (Prod String String)) := (cons (Prod String String) (pair String String "eq" "force a0 = (force a1 : Nat)") (cons (Prod String String) (pair String String "lt" "force a0 < (force a1 : Nat)") (cons (Prod String String) (pair String String "plus" "force a0 + (force a1 : Nat)") (cons (Prod String String) (pair String String "minus" "minusNat (force a0, force a1)") (cons (Prod String String) (pair String String "times" "timesNat (a0, a1)") (cons (Prod String String) (pair String String "ord8" "ord8 a0") (cons (Prod String String) (pair String String "eqString" "eqString (a0, a1)") (cons (Prod String String) (pair String String "ltString" "ltString (a0, a1)") (nil (Prod String String)))))))))) ;
+abbrevTerm nativeFirst : (List String) := (cons String "chr8" (cons String "fromCodes" (cons String "charString" (nil String)))) ;
+
+Const nativeBody (kind : String) (o : (Option String)) (w : World) (rows : (List Row)) (r : String) |- (nativeBody kind o w rows r) : String ;
+  Computation
+    (kind : String) (s : String) (w : World) (rows : (List Row)) (r : String) |- (nativeBody kind (some String s) w rows r)
+      =COMP= (cat s r) : String ;
+    (kind : String) (w : World) (rows : (List Row)) (r : String) |- (nativeBody kind (none String) w rows r)
+      =COMP= (ite String (isIn kind nativeFirst) (cat "(case " (cat kind (cat " a0 of SOME v => v | NONE => " (tree w rows (cat ")" r))))) (tree w rows r)) : String ;
+End ;
+
+Const testedFirst (i : Nat) (seen : (List String)) (args : (List Arg)) |- (testedFirst i seen args) : (List Nat) ;
+  Computation
+    (i : Nat) (seen : (List String)) |- (testedFirst i seen (nil Arg)) =COMP= (nil Nat) : (List Nat) ;
+    (i : Nat) (seen : (List String)) (xs : (List String)) (x : String) (args : (List Arg)) |- (testedFirst i seen (cons Arg (arg xs (var x)) args))
+      =COMP= (nil Nat) : (List Nat) ;
+    (i : Nat) (seen : (List String)) (xs : (List String)) (f : String) (as : (List Arg)) (args : (List Arg)) |- (testedFirst i seen (cons Arg (arg xs (sym f as)) args))
+      =COMP= (cons Nat i (nil Nat)) : (List Nat) ;
+    (i : Nat) (seen : (List String)) (xs : (List String)) (m : String) (ts : (List Tm)) (args : (List Arg)) |- (testedFirst i seen (cons Arg (arg xs (meta m ts)) args))
+      =COMP= (ite (List Nat) (isIn m seen) (nil Nat) (testedFirst (succ i) (cons String m seen) args)) : (List Nat) ;
+    (i : Nat) (seen : (List String)) (xs : (List String)) (m : String) (ts : (List Tm)) (args : (List Arg)) |- (testedFirst i seen (cons Arg (arg xs (par m ts)) args))
+      =COMP= (nil Nat) : (List Nat) ;
+End ;
+
+Const firstArgs (rs : (List Rule)) |- (firstArgs rs) : (List Nat) ;
+  Computation
+    (firstArgs (nil Rule)) =COMP= (nil Nat) : (List Nat) ;
+    (q : Rule) (rs : (List Rule)) |- (firstArgs (cons Rule q rs)) =COMP= (testedFirst 0 (nil String) (ruleArgs q)) : (List Nat) ;
+End ;
+
+Const firstOf (kind : String) (rs : (List Rule)) |- (firstOf kind rs) : (List Nat) ;
+  Computation
+    (kind : String) (rs : (List Rule)) |- (firstOf kind rs)
+      =COMP= (ite (List Nat) (isIn kind (cons String "eq" (cons String "lt" (cons String "plus" (cons String "minus" (cons String "eqString" (cons String "ltString" (nil String)))))))) (cons Nat 0 (cons Nat 1 (nil Nat))) (ite (List Nat) (isIn kind (cons String "times" (cons String "ord8" (cons String "chr8" (nil String))))) (cons Nat 0 (nil Nat)) (ite (List Nat) (isIn kind (cons String "fromCodes" (cons String "charString" (nil String)))) (nil Nat) (firstArgs rs)))) : (List Nat) ;
+End ;
+
+Const anyRepeated (rows : (List Row)) |- (anyRepeated rows) : Bool ;
+  Computation
+    (anyRepeated (nil Row)) =COMP= false : Bool ;
+    (ts : (List (Prod String Arg))) (bd : (List (Prod String String))) (nms : (List String)) (ps : (List Premise)) (t : Tm) (rows : (List Row)) |- (anyRepeated (cons Row (row ts bd nms ps t) rows))
+      =COMP= (orb (repeatedName nms) (anyRepeated rows)) : Bool ;
+End ;
+
+Const typeEnv (nms : (List String)) |- (typeEnv nms) : (List (Prod String String)) ;
+  Computation
+    (typeEnv (nil String)) =COMP= (nil (Prod String String)) : (List (Prod String String)) ;
+    (n : String) (nms : (List String)) |- (typeEnv (cons String n nms))
+      =COMP= (cons (Prod String String) (pair String String n "'a") (typeEnv nms)) : (List (Prod String String)) ;
+End ;
+
+# the arguments xs with their types, or without if the function is for many types: then only what is wrong with the types is written
+Const typedArgs (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (l : (List (Prod String Arg))) (r : String) |- (typedArgs w env ps l r) : String ;
+  and typedArg (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (q : (Prod String Arg)) (r : String) |- (typedArg w env ps q r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (l : (List (Prod String Arg))) (r : String) |- (typedArgs w env ps l r)
+      =COMP= (cat "(" (joined (Prod String Arg) ", " (y1. y2. (typedArg w env ps y1 y2)) l (cat ")" r))) : String ;
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (x : String) (a : Arg) (r : String) |- (typedArg w env ps (pair String Arg x a) r)
+      =COMP= (cat x (cat " : " (argTypeOf w env ps a r))) : String ;
+End ;
+
+Const ifMarked (s : String) (r : String) |- (ifMarked s r) : String ;
+  Computation
+    (s : String) (r : String) |- (ifMarked s r) =COMP= (ite String (isSomeName (whyMarked (explode s))) (cat s r) r) : String ;
+End ;
+
+Const markedArgs (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (args : (List Arg)) (r : String) |- (markedArgs w env ps args r) : String ;
+  Computation
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (r : String) |- (markedArgs w env ps (nil Arg) r) =COMP= r : String ;
+    (w : World) (env : (List (Prod String String))) (ps : (List Premise)) (a : Arg) (args : (List Arg)) (r : String) |- (markedArgs w env ps (cons Arg a args) r)
+      =COMP= (ifMarked (argTypeOf w env ps a "") (markedArgs w env ps args r)) : String ;
+End ;
+
+Const functionHead (w : World) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (ty : Tm) (r : String) |- (functionHead w nms ps args ty r) : String ;
+  Computation
+    (w : World) (ps : (List Premise)) (args : (List Arg)) (ty : Tm) (r : String) |- (functionHead w (nil String) ps args ty r)
+      =COMP= (typedArgs w (nil (Prod String String)) ps (opened "a" 0 (kindsOf ps args) args) (cat " : " (tyText w (nil (Prod String String)) ty r))) : String ;
+    (w : World) (n : String) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (ty : Tm) (r : String) |- (functionHead w (cons String n nms) ps args ty r)
+      =COMP= (paren (openedNames "a" 0 (kindsOf ps args)) (markedArgs w (typeEnv (cons String n nms)) ps (keptArgs ps args) (ifMarked (tyText w (typeEnv (cons String n nms)) ty "") r))) : String ;
+End ;
+
+Const functionNative (o : (Option TypedFunction)) |- (functionNative o) : String ;
+  Computation
+    (functionNative (none TypedFunction)) =COMP= "" : String ;
+    (ks : (List Kind)) (first : (List Nat)) (us : (List Use)) (native : String) (g : Nat) |- (functionNative (some TypedFunction (typedFunction ks first us native g)))
+      =COMP= native : String ;
+End ;
+
+Const functionBody (w : World) (f : String) (e : Def) (ks : (List Kind)) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (r : String) |- (functionBody w f e ks nms ps args r) : String ;
+  Computation
+    (w : World) (f : String) (rs : (List Rule)) (ks : (List Kind)) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (r : String) |- (functionBody w f (rulesDef rs) ks nms ps args r)
+      =COMP= (noteIf (anyRepeated (rowsOf ks rs)) f "a rule looks at a type" (nativeBody (functionNative (dictFind TypedFunction (worldFunctions w) f)) (findText (functionNative (dictFind TypedFunction (worldFunctions w) f)) nativeTexts) w (rowsOf ks rs) r)) : String ;
+    (w : World) (f : String) (qs : (List Premise)) (t : Tm) (ks : (List Kind)) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (r : String) |- (functionBody w f (bodyDef qs t) ks nms ps args r)
+      =COMP= (tree w (cons Row (row (opened "a" 0 ks args) (nil (Prod String String)) nms ps t) (nil Row)) r) : String ;
+End ;
+
+Const functionWith (w : World) (f : String) (e : Def) (ks : (List Kind)) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (hd : String) (r : String) |- (functionWith w f e ks nms ps args hd r) : String ;
+  Computation
+    (w : World) (f : String) (e : Def) (ks : (List Kind)) (nms : (List String)) (ps : (List Premise)) (args : (List Arg)) (hd : String) (r : String) |- (functionWith w f e ks nms ps args hd r)
+      =COMP= (noteIf (andb (eqName f "main") (notb (eqName hd "s_main (a0 : String Th) : String"))) f "it is no function from String to String" (cat hd (cat " =\n    " (functionBody w f e ks nms ps args r)))) : String ;
+End ;
+
+Const functionText (w : World) (f : String) (e : Def) (o : (Option Rule)) (r : String) |- (functionText w f e o r) : String ;
+  Computation
+    (w : World) (f : String) (e : Def) (r : String) |- (functionText w f e (none Rule) r) =COMP= (refusedBy f "no typing rule" r) : String ;
+    (w : World) (f : String) (e : Def) (ps : (List Premise)) (t : Tm) (o1 : (Option Tm)) (ty : Tm) (r : String) |- (functionText w f e (some Rule (rule ps t o1 ty)) r)
+      =COMP= (functionWith w f e (kindsOf ps (argsOf t)) (typeArgs (kindsOf ps (argsOf t)) (argsOf t)) ps (argsOf t) (symbolName f (cat " " (functionHead w (typeArgs (kindsOf ps (argsOf t)) (argsOf t)) ps (argsOf t) ty ""))) r) : String ;
+End ;
+
+# ==== the program ====
+#
+# the typing rule of a definition with a body
+Const bodyRule (n : String) (ps : (List Premise)) (ty : Tm) |- (bodyRule n ps ty) : Rule ;
+  Computation
+    (n : String) (ps : (List Premise)) (ty : Tm) |- (bodyRule n ps ty) =COMP= (rule ps (sym n (premiseArgs ps)) (none Tm) ty) : Rule ;
+End ;
+
+# the typing rules of a file, by name; the first one of a name stays
+Const typingsOf (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf bs d) : (Dict Rule) ;
+  and pairTypings (tys : (List (Prod String Rule))) (d : (Dict Rule)) |- (pairTypings tys d) : (Dict Rule) ;
+  and sectionTypings (secs : (List (Prod String (List Rule)))) (d : (Dict Rule)) |- (sectionTypings secs d) : (Dict Rule) ;
+  and ruleTypings (rs : (List Rule)) (d : (Dict Rule)) |- (ruleTypings rs d) : (Dict Rule) ;
+  Computation
+    (d : (Dict Rule)) |- (typingsOf (nil Block) d) =COMP= d : (Dict Rule) ;
+    (n : String) (secs : (List (Prod String (List Rule)))) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (typeBlock n secs) bs) d)
+      =COMP= (typingsOf bs (sectionTypings secs d)) : (Dict Rule) ;
+    (tys : (List (Prod String Rule))) (rs : (List Rule)) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (constBlock tys rs) bs) d)
+      =COMP= (typingsOf bs (pairTypings tys d)) : (Dict Rule) ;
+    (n : String) (ps : (List Premise)) (t : Tm) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (axiomBlock n ps t) bs) d)
+      =COMP= (typingsOf bs (dictPut Rule d n (bodyRule n ps t))) : (Dict Rule) ;
+    (n : String) (t : Tm) (u : Tm) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (theoremBlock n t u) bs) d)
+      =COMP= (typingsOf bs (dictPut Rule d n (bodyRule n (nil Premise) t))) : (Dict Rule) ;
+    (n : String) (ps : (List Premise)) (t : Tm) (u : Tm) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (schemaBlock n ps t u) bs) d)
+      =COMP= (typingsOf bs (dictPut Rule d n (bodyRule n ps t))) : (Dict Rule) ;
+    (w : String) (n : String) (ps : (List Premise)) (t : Tm) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (abbrevBlock w n ps (none Tm) t) bs) d)
+      =COMP= (typingsOf bs d) : (Dict Rule) ;
+    (w : String) (n : String) (ps : (List Premise)) (ty : Tm) (t : Tm) (bs : (List Block)) (d : (Dict Rule)) |- (typingsOf (cons Block (abbrevBlock w n ps (some Tm ty) t) bs) d)
+      =COMP= (typingsOf bs (dictPut Rule d n (bodyRule n ps ty))) : (Dict Rule) ;
+    (d : (Dict Rule)) |- (pairTypings (nil (Prod String Rule)) d) =COMP= d : (Dict Rule) ;
+    (n : String) (q : Rule) (tys : (List (Prod String Rule))) (d : (Dict Rule)) |- (pairTypings (cons (Prod String Rule) (pair String Rule n q) tys) d)
+      =COMP= (pairTypings tys (dictPut Rule d n q)) : (Dict Rule) ;
+    (d : (Dict Rule)) |- (sectionTypings (nil (Prod String (List Rule))) d) =COMP= d : (Dict Rule) ;
+    (s : String) (rs : (List Rule)) (secs : (List (Prod String (List Rule)))) (d : (Dict Rule)) |- (sectionTypings (cons (Prod String (List Rule)) (pair String (List Rule) s rs) secs) d)
+      =COMP= (sectionTypings secs (ite (Dict Rule) (eqName s wElimination) (ruleTypings rs d) d)) : (Dict Rule) ;
+    (d : (Dict Rule)) |- (ruleTypings (nil Rule) d) =COMP= d : (Dict Rule) ;
+    (q : Rule) (rs : (List Rule)) (d : (Dict Rule)) |- (ruleTypings (cons Rule q rs) d)
+      =COMP= (ruleTypings rs (dictPut Rule d (ruleHead q) q)) : (Dict Rule) ;
+End ;
+
+Const sectionRules (word : String) (bs : (List Block)) |- (sectionRules word bs) : (List Rule) ;
+  and rulesIn (word : String) (secs : (List (Prod String (List Rule)))) |- (rulesIn word secs) : (List Rule) ;
+  Computation
+    (word : String) |- (sectionRules word (nil Block)) =COMP= (nil Rule) : (List Rule) ;
+    (word : String) (n : String) (secs : (List (Prod String (List Rule)))) (bs : (List Block)) |- (sectionRules word (cons Block (typeBlock n secs) bs))
+      =COMP= (append Rule (rulesIn word secs) (sectionRules word bs)) : (List Rule) ;
+    (word : String) (tys : (List (Prod String Rule))) (rs : (List Rule)) (bs : (List Block)) |- (sectionRules word (cons Block (constBlock tys rs) bs))
+      =COMP= (sectionRules word bs) : (List Rule) ;
+    (word : String) (n : String) (ps : (List Premise)) (t : Tm) (bs : (List Block)) |- (sectionRules word (cons Block (axiomBlock n ps t) bs))
+      =COMP= (sectionRules word bs) : (List Rule) ;
+    (word : String) (n : String) (t : Tm) (u : Tm) (bs : (List Block)) |- (sectionRules word (cons Block (theoremBlock n t u) bs))
+      =COMP= (sectionRules word bs) : (List Rule) ;
+    (word : String) (n : String) (ps : (List Premise)) (t : Tm) (u : Tm) (bs : (List Block)) |- (sectionRules word (cons Block (schemaBlock n ps t u) bs))
+      =COMP= (sectionRules word bs) : (List Rule) ;
+    (word : String) (w : String) (n : String) (ps : (List Premise)) (o : (Option Tm)) (t : Tm) (bs : (List Block)) |- (sectionRules word (cons Block (abbrevBlock w n ps o t) bs))
+      =COMP= (sectionRules word bs) : (List Rule) ;
+    (word : String) |- (rulesIn word (nil (Prod String (List Rule)))) =COMP= (nil Rule) : (List Rule) ;
+    (word : String) (s : String) (rs : (List Rule)) (secs : (List (Prod String (List Rule)))) |- (rulesIn word (cons (Prod String (List Rule)) (pair String (List Rule) s rs) secs))
+      =COMP= (ite (List Rule) (eqName s word) (append Rule rs (rulesIn word secs)) (rulesIn word secs)) : (List Rule) ;
+End ;
+
+Const ruleSymbols (q : Rule) |- (ruleSymbols q) : (List String) ;
+  and premiseSymbols (ps : (List Premise)) |- (premiseSymbols ps) : (List String) ;
+  and paramSymbols (qs : (List (Prod String Tm))) |- (paramSymbols qs) : (List String) ;
+  Computation
+    (ps : (List Premise)) (t : Tm) (o : (Option Tm)) (ty : Tm) |- (ruleSymbols (rule ps t o ty))
+      =COMP= (append String (symbols t) (append String (symbols (rightOf o t)) (append String (symbols ty) (premiseSymbols ps)))) : (List String) ;
+    (premiseSymbols (nil Premise)) =COMP= (nil String) : (List String) ;
+    (n : String) (qs : (List (Prod String Tm))) (ty : Tm) (ps : (List Premise)) |- (premiseSymbols (cons Premise (premise n qs ty) ps))
+      =COMP= (append String (symbols ty) (append String (paramSymbols qs) (premiseSymbols ps))) : (List String) ;
+    (paramSymbols (nil (Prod String Tm))) =COMP= (nil String) : (List String) ;
+    (n : String) (t : Tm) (qs : (List (Prod String Tm))) |- (paramSymbols (cons (Prod String Tm) (pair String Tm n t) qs))
+      =COMP= (append String (symbols t) (paramSymbols qs)) : (List String) ;
+End ;
+
+Const rulesSymbols (rs : (List Rule)) |- (rulesSymbols rs) : (List String) ;
+  Computation
+    (rulesSymbols (nil Rule)) =COMP= (nil String) : (List String) ;
+    (q : Rule) (rs : (List Rule)) |- (rulesSymbols (cons Rule q rs)) =COMP= (append String (ruleSymbols q) (rulesSymbols rs)) : (List String) ;
+End ;
+
+# what each name needs: a function its rules and its typing rule, a type its introduction rules, an introduction form its type
+Const needDefs (ds : (List (Prod String Def))) (g : (Dict (List String))) |- (needDefs ds g) : (Dict (List String)) ;
+  Computation
+    (g : (Dict (List String))) |- (needDefs (nil (Prod String Def)) g) =COMP= g : (Dict (List String)) ;
+    (n : String) (rs : (List Rule)) (ds : (List (Prod String Def))) (g : (Dict (List String))) |- (needDefs (cons (Prod String Def) (pair String Def n (rulesDef rs)) ds) g)
+      =COMP= (needDefs ds (graphAdd g n (rulesSymbols rs))) : (Dict (List String)) ;
+    (n : String) (ps : (List Premise)) (t : Tm) (ds : (List (Prod String Def))) (g : (Dict (List String))) |- (needDefs (cons (Prod String Def) (pair String Def n (bodyDef ps t)) ds) g)
+      =COMP= (needDefs ds (graphAdd g n (symbols t))) : (Dict (List String)) ;
+End ;
+
+Const needTypings (d : (Dict Rule)) (g : (Dict (List String))) |- (needTypings d g) : (Dict (List String)) ;
+  Computation
+    (g : (Dict (List String))) |- (needTypings (noDict Rule) g) =COMP= g : (Dict (List String)) ;
+    (d1 : (Dict Rule)) (n : String) (q : Rule) (d2 : (Dict Rule)) (g : (Dict (List String))) |- (needTypings (dictNode Rule d1 n q d2) g)
+      =COMP= (needTypings d1 (needTypings d2 (graphAdd g n (ruleSymbols q)))) : (Dict (List String)) ;
+End ;
+
+Const needForms (is : (List Rule)) (g : (Dict (List String))) |- (needForms is g) : (Dict (List String)) ;
+  Computation
+    (g : (Dict (List String))) |- (needForms (nil Rule) g) =COMP= g : (Dict (List String)) ;
+    (q : Rule) (is : (List Rule)) (g : (Dict (List String))) |- (needForms (cons Rule q is) g)
+      =COMP= (needForms is (graphAdd (graphAdd g (headName (ruleType q)) (ruleSymbols q)) (ruleHead q) (cons String (headName (ruleType q)) (nil String)))) : (Dict (List String)) ;
+End ;
+
+Const namesOr (o : (Option (List String))) |- (namesOr o) : (List String) ;
+  Computation
+    (namesOr (none (List String))) =COMP= (nil String) : (List String) ;
+    (l : (List String)) |- (namesOr (some (List String) l)) =COMP= l : (List String) ;
+End ;
+
+Const reached (g : (Dict (List String))) (ns : (List String)) (d : Tree) |- (reached g ns d) : Tree ;
+  Computation
+    (g : (Dict (List String))) (d : Tree) |- (reached g (nil String) d) =COMP= d : Tree ;
+    (g : (Dict (List String))) (n : String) (ns : (List String)) (d : Tree) |- (reached g (cons String n ns) d)
+      =COMP= (ite Tree (isDefined d n) (reached g ns d) (reached g (append String (namesOr (dictFind (List String) g n)) ns) (insert d n (nil Use)))) : Tree ;
+End ;
+
+Const defsIn (d : Tree) (ds : (List (Prod String Def))) |- (defsIn d ds) : (List (Prod String Def)) ;
+  Computation
+    (d : Tree) |- (defsIn d (nil (Prod String Def))) =COMP= (nil (Prod String Def)) : (List (Prod String Def)) ;
+    (d : Tree) (n : String) (e : Def) (ds : (List (Prod String Def))) |- (defsIn d (cons (Prod String Def) (pair String Def n e) ds))
+      =COMP= (ite (List (Prod String Def)) (isDefined d n) (cons (Prod String Def) (pair String Def n e) (defsIn d ds)) (defsIn d ds)) : (List (Prod String Def)) ;
+End ;
+
+Const allTypes (ps : (List Premise)) (args : (List Arg)) |- (allTypes ps args) : Bool ;
+  Computation
+    (ps : (List Premise)) |- (allTypes ps (nil Arg)) =COMP= true : Bool ;
+    (ps : (List Premise)) (a : Arg) (args : (List Arg)) |- (allTypes ps (cons Arg a args))
+      =COMP= (andb (isTypeKind (kindOf ps a)) (allTypes ps args)) : Bool ;
+End ;
+
+Const countHead (n : String) (rs : (List Rule)) |- (countHead n rs) : Nat ;
+  Computation
+    (n : String) |- (countHead n (nil Rule)) =COMP= 0 : Nat ;
+    (n : String) (q : Rule) (rs : (List Rule)) |- (countHead n (cons Rule q rs))
+      =COMP= (ite Nat (eqName (ruleHead q) n) (succ (countHead n rs)) (countHead n rs)) : Nat ;
+End ;
+
+Const introsOf (n : String) (is : (List Rule)) |- (introsOf n is) : (List Rule) ;
+  Computation
+    (n : String) |- (introsOf n (nil Rule)) =COMP= (nil Rule) : (List Rule) ;
+    (n : String) (q : Rule) (is : (List Rule)) |- (introsOf n (cons Rule q is))
+      =COMP= (ite (List Rule) (eqName (headName (ruleType q)) n) (cons Rule q (introsOf n is)) (introsOf n is)) : (List Rule) ;
+End ;
+
+# the types formed from types alone that are needed; d: the names needed, e: the names that compute, fm: all formation rules
+Const typedDatas (d : Tree) (e : Tree) (fm : (List Rule)) (is : (List Rule)) (rs : (List Rule)) |- (typedDatas d e fm is rs) : (List TypedData) ;
+  Computation
+    (d : Tree) (e : Tree) (fm : (List Rule)) (is : (List Rule)) |- (typedDatas d e fm is (nil Rule)) =COMP= (nil TypedData) : (List TypedData) ;
+    (d : Tree) (e : Tree) (fm : (List Rule)) (is : (List Rule)) (q : Rule) (rs : (List Rule)) |- (typedDatas d e fm is (cons Rule q rs))
+      =COMP= (ite (List TypedData) (andb (isDefined d (ruleHead q)) (andb (allTypes (rulePremises q) (ruleArgs q)) (andb (eqNat (countHead (ruleHead q) fm) 1) (notb (isDefined e (ruleHead q)))))) (cons TypedData (typedData (ruleHead q) (length Arg (ruleArgs q)) (introsOf (ruleHead q) is)) (typedDatas d e fm is rs)) (typedDatas d e fm is rs)) : (List TypedData) ;
+End ;
+
+# The numbers of the groups `fun ... and ...`, as groups in obt_extract_typed.ML: calls are names with the names that they call;
+# d: all these names, seen: those before, ws: those that are called before and stand later, g: the last number
+Const groupNumbers (d : Tree) (seen : Tree) (ws : (List String)) (g : Nat) (l : (List (Prod String (List String)))) |- (groupNumbers d seen ws g l) : (List Nat) ;
+  and groupNumbersAt (d : Tree) (seen : Tree) (ws : (List String)) (g : Nat) (l : (List (Prod String (List String)))) |- (groupNumbersAt d seen ws g l) : (List Nat) ;
+  Computation
+    (d : Tree) (seen : Tree) (ws : (List String)) (g : Nat) |- (groupNumbers d seen ws g (nil (Prod String (List String))))
+      =COMP= (nil Nat) : (List Nat) ;
+    (d : Tree) (seen : Tree) (ws : (List String)) (g : Nat) (n : String) (cs : (List String)) (l : (List (Prod String (List String)))) |- (groupNumbers d seen ws g (cons (Prod String (List String)) (pair String (List String) n cs) l))
+      =COMP= (groupNumbersAt d (insert seen n (nil Use)) (append String cs ws) (ite Nat (isNoName ws) (succ g) g) l) : (List Nat) ;
+    (d : Tree) (seen : Tree) (ws : (List String)) (g : Nat) (l : (List (Prod String (List String)))) |- (groupNumbersAt d seen ws g l)
+      =COMP= (cons Nat g (groupNumbers d seen (waiting d seen ws) g l)) : (List Nat) ;
+End ;
+
+Const pairNames (l : (List (Prod String (List String)))) (d : Tree) |- (pairNames l d) : Tree ;
+  Computation
+    (d : Tree) |- (pairNames (nil (Prod String (List String))) d) =COMP= d : Tree ;
+    (n : String) (cs : (List String)) (l : (List (Prod String (List String)))) (d : Tree) |- (pairNames (cons (Prod String (List String)) (pair String (List String) n cs) l) d)
+      =COMP= (pairNames l (insert d n (nil Use))) : Tree ;
+End ;
+
+Const groupsOf (l : (List (Prod String (List String)))) |- (groupsOf l) : (List Nat) ;
+  Computation
+    (l : (List (Prod String (List String)))) |- (groupsOf l) =COMP= (groupNumbers (pairNames l tip) tip (nil String) 0 l) : (List Nat) ;
+End ;
+
+Const defCalls (ds : (List (Prod String Def))) |- (defCalls ds) : (List (Prod String (List String))) ;
+  Computation
+    (defCalls (nil (Prod String Def))) =COMP= (nil (Prod String (List String))) : (List (Prod String (List String))) ;
+    (n : String) (e : Def) (ds : (List (Prod String Def))) |- (defCalls (cons (Prod String Def) (pair String Def n e) ds))
+      =COMP= (cons (Prod String (List String)) (pair String (List String) n (called e)) (defCalls ds)) : (List (Prod String (List String))) ;
+End ;
+
+Const dataCalls (l : (List TypedData)) |- (dataCalls l) : (List (Prod String (List String))) ;
+  Computation
+    (dataCalls (nil TypedData)) =COMP= (nil (Prod String (List String))) : (List (Prod String (List String))) ;
+    (n : String) (k : Nat) (is : (List Rule)) (l : (List TypedData)) |- (dataCalls (cons TypedData (typedData n k is) l))
+      =COMP= (cons (Prod String (List String)) (pair String (List String) n (rulesSymbols is)) (dataCalls l)) : (List (Prod String (List String))) ;
+End ;
+
+Const typesOf (l : (List TypedData)) (d : Tree) |- (typesOf l d) : Tree ;
+  Computation
+    (d : Tree) |- (typesOf (nil TypedData) d) =COMP= d : Tree ;
+    (n : String) (k : Nat) (is : (List Rule)) (l : (List TypedData)) (d : Tree) |- (typesOf (cons TypedData (typedData n k is) l) d)
+      =COMP= (typesOf l (insert d n (nil Use))) : Tree ;
+End ;
+
+Const formsOf (l : (List TypedData)) (d : (Dict TypedForm)) |- (formsOf l d) : (Dict TypedForm) ;
+  and formsIn (n : String) (k : Nat) (is : (List Rule)) (d : (Dict TypedForm)) |- (formsIn n k is d) : (Dict TypedForm) ;
+  Computation
+    (d : (Dict TypedForm)) |- (formsOf (nil TypedData) d) =COMP= d : (Dict TypedForm) ;
+    (n : String) (k : Nat) (is : (List Rule)) (l : (List TypedData)) (d : (Dict TypedForm)) |- (formsOf (cons TypedData (typedData n k is) l) d)
+      =COMP= (formsOf l (formsIn n (length Rule is) is d)) : (Dict TypedForm) ;
+    (n : String) (k : Nat) (d : (Dict TypedForm)) |- (formsIn n k (nil Rule) d) =COMP= d : (Dict TypedForm) ;
+    (n : String) (k : Nat) (q : Rule) (is : (List Rule)) (d : (Dict TypedForm)) |- (formsIn n k (cons Rule q is) d)
+      =COMP= (formsIn n k is (dictPut TypedForm d (typedKey (ruleHead q) (ruleArgs q)) (typedForm n k (formName (ruleHead q) (ruleArgs q)) (kindsOf (rulePremises q) (ruleArgs q))))) : (Dict TypedForm) ;
+End ;
+
+Const typingKinds (o : (Option Rule)) |- (typingKinds o) : (List Kind) ;
+  Computation
+    (typingKinds (none Rule)) =COMP= (nil Kind) : (List Kind) ;
+    (q : Rule) |- (typingKinds (some Rule q)) =COMP= (kindsOf (rulePremises q) (ruleArgs q)) : (List Kind) ;
+End ;
+
+Const defRules (e : Def) |- (defRules e) : (List Rule) ;
+  Computation
+    (rs : (List Rule)) |- (defRules (rulesDef rs)) =COMP= rs : (List Rule) ;
+    (ps : (List Premise)) (t : Tm) |- (defRules (bodyDef ps t)) =COMP= (nil Rule) : (List Rule) ;
+End ;
+
+# kn: the symbols recognized, tys: the typing rules, gs: the numbers of the groups
+Const functionsOf (kn : (List (Prod String String))) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (d : (Dict TypedFunction)) |- (functionsOf kn tys ds gs d) : (Dict TypedFunction) ;
+  Computation
+    (kn : (List (Prod String String))) (tys : (Dict Rule)) (gs : (List Nat)) (d : (Dict TypedFunction)) |- (functionsOf kn tys (nil (Prod String Def)) gs d)
+      =COMP= d : (Dict TypedFunction) ;
+    (kn : (List (Prod String String))) (tys : (Dict Rule)) (q : (Prod String Def)) (ds : (List (Prod String Def))) (d : (Dict TypedFunction)) |- (functionsOf kn tys (cons (Prod String Def) q ds) (nil Nat) d)
+      =COMP= d : (Dict TypedFunction) ;
+    (kn : (List (Prod String String))) (tys : (Dict Rule)) (n : String) (e : Def) (ds : (List (Prod String Def))) (g : Nat) (gs : (List Nat)) (d : (Dict TypedFunction)) |- (functionsOf kn tys (cons (Prod String Def) (pair String Def n e) ds) (cons Nat g gs) d)
+      =COMP= (functionsOf kn tys ds gs (dictPut TypedFunction d n (typedFunction (typingKinds (dictFind Rule tys n)) (firstOf (textOr (findText n kn) "") (defRules e)) (usesOf (defRules e)) (textOr (findText n kn) "") g))) : (Dict TypedFunction) ;
+End ;
+
+# a rule has one premise twice on its left side, as compares in obt_extract_typed.ML
+Const termMetas (t : Tm) |- (termMetas t) : (List String) ;
+  and argsMetas (args : (List Arg)) |- (argsMetas args) : (List String) ;
+  Computation
+    (x : String) |- (termMetas (var x)) =COMP= (nil String) : (List String) ;
+    (f : String) (args : (List Arg)) |- (termMetas (sym f args)) =COMP= (argsMetas args) : (List String) ;
+    (m : String) (ts : (List Tm)) |- (termMetas (meta m ts)) =COMP= (cons String m (nil String)) : (List String) ;
+    (m : String) (ts : (List Tm)) |- (termMetas (par m ts)) =COMP= (cons String m (nil String)) : (List String) ;
+    (argsMetas (nil Arg)) =COMP= (nil String) : (List String) ;
+    (xs : (List String)) (t : Tm) (args : (List Arg)) |- (argsMetas (cons Arg (arg xs t) args))
+      =COMP= (append String (termMetas t) (argsMetas args)) : (List String) ;
+End ;
+
+Const isNoSortPremise (o : (Option Premise)) |- (isNoSortPremise o) : Bool ;
+  Computation
+    (isNoSortPremise (none Premise)) =COMP= false : Bool ;
+    (n : String) (qs : (List (Prod String Tm))) (ty : Tm) |- (isNoSortPremise (some Premise (premise n qs ty))) =COMP= (notb (isTypeSort ty)) : Bool ;
+End ;
+
+Const hasTwice (ps : (List Premise)) (ms : (List String)) |- (hasTwice ps ms) : Bool ;
+  Computation
+    (ps : (List Premise)) |- (hasTwice ps (nil String)) =COMP= false : Bool ;
+    (ps : (List Premise)) (m : String) (ms : (List String)) |- (hasTwice ps (cons String m ms))
+      =COMP= (orb (andb (isIn m ms) (isNoSortPremise (findPremise m ps))) (hasTwice ps ms)) : Bool ;
+End ;
+
+Const comparesRules (rs : (List Rule)) |- (comparesRules rs) : Bool ;
+  Computation
+    (comparesRules (nil Rule)) =COMP= false : Bool ;
+    (q : Rule) (rs : (List Rule)) |- (comparesRules (cons Rule q rs))
+      =COMP= (orb (hasTwice (rulePremises q) (argsMetas (keptArgs (rulePremises q) (ruleArgs q)))) (comparesRules rs)) : Bool ;
+End ;
+
+Const anyCompares (ds : (List (Prod String Def))) |- (anyCompares ds) : Bool ;
+  Computation
+    (anyCompares (nil (Prod String Def))) =COMP= false : Bool ;
+    (n : String) (e : Def) (ds : (List (Prod String Def))) |- (anyCompares (cons (Prod String Def) (pair String Def n e) ds))
+      =COMP= (orb (comparesRules (defRules e)) (anyCompares ds)) : Bool ;
+End ;
+
+# the declarations that the runtime has not, each with its text
+Const declared (w : World) (l : (List TypedData)) |- (declared w l) : (List (Prod TypedData String)) ;
+  and declaredWith (d : TypedData) (s : String) (l : (List (Prod TypedData String))) |- (declaredWith d s l) : (List (Prod TypedData String)) ;
+  Computation
+    (w : World) |- (declared w (nil TypedData)) =COMP= (nil (Prod TypedData String)) : (List (Prod TypedData String)) ;
+    (w : World) (d : TypedData) (l : (List TypedData)) |- (declared w (cons TypedData d l))
+      =COMP= (declaredWith d (dataText w d) (declared w l)) : (List (Prod TypedData String)) ;
+    (d : TypedData) (s : String) (l : (List (Prod TypedData String))) |- (declaredWith d s l)
+      =COMP= (ite (List (Prod TypedData String)) (isEmptyText s) l (cons (Prod TypedData String) (pair TypedData String d s) l)) : (List (Prod TypedData String)) ;
+End ;
+
+Const declaredDatas (l : (List (Prod TypedData String))) |- (declaredDatas l) : (List TypedData) ;
+  Computation
+    (declaredDatas (nil (Prod TypedData String))) =COMP= (nil TypedData) : (List TypedData) ;
+    (d : TypedData) (s : String) (l : (List (Prod TypedData String))) |- (declaredDatas (cons (Prod TypedData String) (pair TypedData String d s) l))
+      =COMP= (cons TypedData d (declaredDatas l)) : (List TypedData) ;
+End ;
+
+Const declaredItem (q : (Prod TypedData String)) (r : String) |- (declaredItem q r) : String ;
+  Computation
+    (d : TypedData) (s : String) (r : String) |- (declaredItem (pair TypedData String d s) r) =COMP= (cat s r) : String ;
+End ;
+
+Const declarations (l : (List (Prod TypedData String))) (r : String) |- (declarations l r) : String ;
+  Computation
+    (r : String) |- (declarations (nil (Prod TypedData String)) r) =COMP= r : String ;
+    (q : (Prod TypedData String)) (l : (List (Prod TypedData String))) (r : String) |- (declarations (cons (Prod TypedData String) q l) r)
+      =COMP= (cat "  datatype " (joined (Prod TypedData String) "\n  and " (y1. y2. (declaredItem y1 y2)) (cons (Prod TypedData String) q l) (cat "\n" r))) : String ;
+End ;
+
+Const groupStart (g : Nat) (h : Nat) |- (groupStart g h) : String ;
+  Computation
+    (g : Nat) (h : Nat) |- (groupStart g h) =COMP= (ite String (eqNat g h) xAndFun xFun) : String ;
+End ;
+
+# the functions same_T; g: the group before
+Const sameFunctions (w : World) (g : Nat) (gs : (List Nat)) (l : (List TypedData)) (r : String) |- (sameFunctions w g gs l r) : String ;
+  Computation
+    (w : World) (g : Nat) (l : (List TypedData)) (r : String) |- (sameFunctions w g (nil Nat) l r) =COMP= r : String ;
+    (w : World) (g : Nat) (h : Nat) (gs : (List Nat)) (r : String) |- (sameFunctions w g (cons Nat h gs) (nil TypedData) r) =COMP= r : String ;
+    (w : World) (g : Nat) (h : Nat) (gs : (List Nat)) (d : TypedData) (l : (List TypedData)) (r : String) |- (sameFunctions w g (cons Nat h gs) (cons TypedData d l) r)
+      =COMP= (cat (groupStart g h) (sameFunction w d (cat "\n" (sameFunctions w h gs l r)))) : String ;
+End ;
+
+Const typedFunctions (w : World) (tys : (Dict Rule)) (g : Nat) (gs : (List Nat)) (ds : (List (Prod String Def))) (r : String) |- (typedFunctions w tys g gs ds r) : String ;
+  Computation
+    (w : World) (tys : (Dict Rule)) (g : Nat) (ds : (List (Prod String Def))) (r : String) |- (typedFunctions w tys g (nil Nat) ds r)
+      =COMP= r : String ;
+    (w : World) (tys : (Dict Rule)) (g : Nat) (h : Nat) (gs : (List Nat)) (r : String) |- (typedFunctions w tys g (cons Nat h gs) (nil (Prod String Def)) r)
+      =COMP= r : String ;
+    (w : World) (tys : (Dict Rule)) (g : Nat) (h : Nat) (gs : (List Nat)) (n : String) (e : Def) (ds : (List (Prod String Def))) (r : String) |- (typedFunctions w tys g (cons Nat h gs) (cons (Prod String Def) (pair String Def n e) ds) r)
+      =COMP= (cat (groupStart g h) (functionText (worldAt w n h) n e (dictFind Rule tys n) (cat "\n" (typedFunctions w tys h gs ds r)))) : String ;
+End ;
+
+Const typedText (n : String) (w : World) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List (Prod TypedData String))) |- (typedText n w tys ds gs l) : String ;
+  Computation
+    (n : String) (w : World) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List (Prod TypedData String))) |- (typedText n w tys ds gs l)
+      =COMP= (cat "(* Written by obt_extract_typed.ML from a theory file; runs on obt_typed_runtime.ML. *)\nstructure " (cat n (cat " =\nstruct\n  open ObtTypedRuntime\n" (declarations l (cat (ite String (anyCompares ds) (sameFunctions w 0 (groupsOf (dataCalls (declaredDatas l))) (declaredDatas l) "") "") (typedFunctions w tys 0 gs ds "end\n")))))) : String ;
+End ;
+
+Const typedWorld (n : String) (w : World) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List TypedData)) |- (typedWorld n w tys ds gs l) : String ;
+  Computation
+    (n : String) (w : World) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List TypedData)) |- (typedWorld n w tys ds gs l)
+      =COMP= (typedText n w tys ds gs (declared w l)) : String ;
+End ;
+
+Const typedNeeded (n : String) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List TypedData)) |- (typedNeeded n tys ds gs l) : String ;
+  Computation
+    (n : String) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List TypedData)) |- (typedNeeded n tys ds gs l)
+      =COMP= (typedWorld n (world (typesOf l tip) (formsOf l (noDict TypedForm)) (functionsOf (recognized (nil (Prod String String)) patterns ds) tys ds gs (noDict TypedFunction)) "" 0 (nil String)) tys ds gs l) : String ;
+End ;
+
+# all: all definitions; d: the names that main needs
+Const typedProgram (n : String) (bs : (List Block)) (all : (List (Prod String Def))) (tys : (Dict Rule)) (d : Tree) |- (typedProgram n bs all tys d) : String ;
+  Computation
+    (n : String) (bs : (List Block)) (all : (List (Prod String Def))) (tys : (Dict Rule)) (d : Tree) |- (typedProgram n bs all tys d)
+      =COMP= (typedNeeded n tys (defsIn d all) (groupsOf (defCalls (defsIn d all))) (typedDatas d (treeOf all tip) (sectionRules wFormation bs) (sectionRules wIntroduction bs) (sectionRules wFormation bs))) : String ;
+End ;
+
+Const typedProgramWith (n : String) (bs : (List Block)) (all : (List (Prod String Def))) (tys : (Dict Rule)) |- (typedProgramWith n bs all tys) : String ;
+  Computation
+    (n : String) (bs : (List Block)) (all : (List (Prod String Def))) (tys : (Dict Rule)) |- (typedProgramWith n bs all tys)
+      =COMP= (typedProgram n bs all tys (reached (needForms (sectionRules wIntroduction bs) (needTypings tys (needDefs all (noDict (List String))))) (cons String "main" (nil String)) tip)) : String ;
+End ;
+
+# the program, or the first reason why it has no types
+Const unlessMarked (s : String) (o : (Option String)) |- (unlessMarked s o) : (Result String) ;
+  Computation
+    (s : String) |- (unlessMarked s (none String)) =COMP= (ok String s) : (Result String) ;
+    (s : String) (why : String) |- (unlessMarked s (some String why)) =COMP= (err String why) : (Result String) ;
+End ;
+
+Const typedResult (s : String) |- (typedResult s) : (Result String) ;
+  Computation
+    (s : String) |- (typedResult s) =COMP= (unlessMarked s (whyMarked (explode s))) : (Result String) ;
+End ;
+
+Const hasDef (o : (Option Def)) |- (hasDef o) : Bool ;
+  Computation
+    (hasDef (none Def)) =COMP= false : Bool ;
+    (e : Def) |- (hasDef (some Def e)) =COMP= true : Bool ;
+End ;
+
+# the typed program n of what main needs in the blocks bs, as ObtExtractTyped.written
+Const extractTyped (n : String) (bs : (List Block)) |- (extractTyped n bs) : (Result String) ;
+  and extractTypedOf (n : String) (bs : (List Block)) (o : (Result (List (Prod String Def)))) |- (extractTypedOf n bs o) : (Result String) ;
+  Computation
+    (n : String) (bs : (List Block)) |- (extractTyped n bs) =COMP= (extractTypedOf n bs (definitions bs (nil (Prod String Def)))) : (Result String) ;
+    (n : String) (bs : (List Block)) (w : String) |- (extractTypedOf n bs (err (List (Prod String Def)) w)) =COMP= (err String w) : (Result String) ;
+    (n : String) (bs : (List Block)) (ds : (List (Prod String Def))) |- (extractTypedOf n bs (ok (List (Prod String Def)) ds))
+      =COMP= (ite (Result String) (hasDef (findDef "main" ds)) (typedResult (typedProgramWith n bs ds (typingsOf bs (noDict Rule)))) (err String "there is no function main")) : (Result String) ;
+End ;
