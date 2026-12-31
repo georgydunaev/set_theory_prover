@@ -71,6 +71,10 @@ an isolated build snapshot. To wait for a detached job, record its PID (`echo $!
 use `pgrep -f "<its command line>"`, because the pattern also matches the waiting loop itself and
 the loop never ends.
 
+The PDFs are published by a run of their own, `tools/publish_pdfs_detached.sh`. A file over 100 MB, which GitHub refuses, is left out
+there: its last published version stays, the others are published, and the status is FAIL with the name of the file. The status
+also names each file over 50 MB.
+
 ## The remotes
 
 GitHub is the remote of every cloud session, and there `tools/full_run_cloud.sh` gives GitHub also the name `gitlab`, which the

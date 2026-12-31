@@ -18,7 +18,8 @@
 #   site <SYSTEM>/<SYSTEM>_outline.html, css/         -> site outlines/<SYSTEM>.pdf (tools/outline_pdfs.py)
 #   site <SYSTEM>/<SYSTEM>_outline.html, css/, js/    -> site outlines/<SYSTEM>.html (tools/outline_standalone.py, every run)
 # only when its sources changed since the last published build (testing/pdf/stamps), then
-# commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab.
+# commits and pushes the PDFs to obeliskproofassistant.github.io on gitlab. A file over GitHub's limit of 100 MB is left
+# out, its last published version stays, and the run ends with FAIL and its name. The status also names each file over 50 MB.
 # Runs: testing/runs/<time>-pdf/{status.txt,log.txt}; progress page testing/progress_pdf.html.
 # Started by tools/regen_site_detached.sh on every launch and after it published the pages, so PDFs follow each push.
 #
@@ -112,15 +113,44 @@ S_SHA="$(git -C "${P}/set_theory_prover" rev-parse --short HEAD)"
 F_SHA="$(git -C "${P}/foundations" rev-parse --short HEAD)"
 SITE="${P}/${SITE_NAME}"
 BUILT=""; NEW_STAMPS=(); FAILED=""
+FOLDERS="foundations.pdf syntaxes rules models catmodels papers mathematics texts tutorials outlines compiler about.html
+  $(python3 "${P}/set_theory_prover/tools/library_outlines.py" --folders)"
+
+# The files of this lane with more than <MB> megabytes, as GitHub counts them: a line "<MB> <path>" for each.
+files_over() {
+  # shellcheck disable=SC2086
+  (cd "${SITE}" && find ${FOLDERS} -type f -size +"$(($1 * 1024 * 1024))c" -printf '%s %p\n' 2>/dev/null) \
+    | sort -k2 | awk '{ size = $1; sub(/^[0-9]+ /, ""); printf "%d %s\n", size / 1048576, $0 }'
+}
+
+# The end of the last status: the large files of the site, for which GitHub only warns.
+large_note() {
+  files_over 50 | awk '{ size = $1; sub(/^[0-9]+ /, ""); printf "%s%s (%d MB)", (NR > 1 ? ", " : "; over 50 MB: "), $0, size }'
+}
+
+# Puts the last published version back in place of each file that GitHub refuses.
+# [WHY] (2026-12-31) GitHub refuses the whole push for one file over 100 MB, so FunctionalAnalysis.pdf with 136 MB held back all PDFs.
+leave_out_too_large() {
+  local size file
+  while read -r size file; do
+    if git -C "${SITE}" cat-file -e "HEAD:${file}" 2>/dev/null; then
+      git -C "${SITE}" checkout -q HEAD -- "${file}" || finish "FAIL commit PDFs" 1
+    else
+      rm -f "${SITE:?}/${file}"
+    fi
+    FAILED="${FAILED} ${file}(${size}MB,over-the-limit-of-GitHub)"
+    NEW_STAMPS=()      # the next run tries again
+  done < <(files_over 100)
+}
 
 # Commits and pushes the PDFs built so far and records their stamps.
 push_site() {
   status "RUNNING commit PDFs"
   local msg="PDFs rebuilt:${BUILT} (PDF lane)" ok d s k
+  leave_out_too_large
   # [WHY] catmodels/ was missing here: build_models.sh copied the categorical semantics notes but
   # they were never committed (mktd2_categorical_semantics.pdf, linked from catmodels/index.html).
-  for d in foundations.pdf syntaxes rules models catmodels papers mathematics texts tutorials outlines compiler about.html \
-      $(python3 "${P}/set_theory_prover/tools/library_outlines.py" --folders); do
+  for d in ${FOLDERS}; do
     [ ! -e "${SITE}/${d}" ] || git -C "${SITE}" add -A -- "${d}" || finish "FAIL commit PDFs" 1
   done
   git -C "${SITE}" rm -rf --ignore-unmatch --quiet articles >/dev/null 2>&1 || true
@@ -133,7 +163,7 @@ push_site() {
       timeout 120 git -c commit.gpgsign=false -C "${SITE}" pull -q --rebase gitlab main \
         || { git -C "${SITE}" rebase --abort >/dev/null 2>&1; break; }
     done
-    [ -n "${ok}" ] || finish "FAIL push PDFs" 1
+    [ -n "${ok}" ] || finish "FAIL push PDFs${FAILED:+; also failed:${FAILED}}" 1
   fi
   for s in ${NEW_STAMPS[@]+"${NEW_STAMPS[@]}"}; do
     k="${s%% *}"; grep -v "^${k} " "${STAMPS}" > "${STAMPS}.tmp"; echo "${s}" >> "${STAMPS}.tmp"; mv "${STAMPS}.tmp" "${STAMPS}"
@@ -222,7 +252,8 @@ O_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
 if [ -n "${OUTLINES}" ] && { changed outlines "${SITE_NAME}" '*_outline*.html' 'generated/*.obt' css \
     || changed outlinetool set_theory_prover tools/outline_pdfs.py tools/outline_parts.py tools/view_obt.py; }; then
   status "RUNNING build outline PDFs (${SITE_NAME} ${O_SHA})"
-  if timeout 600 python3 "${P}/set_theory_prover/tools/outline_pdfs.py" "${SITE}"; then
+  # [WHY] (2026-12-31) with a limit of 600 s the systems from MKTD3 on were not built. FunctionalAnalysis alone takes some minutes.
+  if timeout 3000 python3 "${P}/set_theory_prover/tools/outline_pdfs.py" "${SITE}"; then
     NEW_STAMPS+=("outlines ${O_SHA}" "outlinetool ${S_SHA}")
   else
     FAILED="${FAILED} outlines"
@@ -257,5 +288,5 @@ fi
 [ -n "${BUILT}" ] || finish "SKIP PDFs: sources unchanged (set_theory_prover ${S_SHA}, foundations ${F_SHA})" 0
 
 push_site
-[ -z "${FAILED}" ] || finish "FAIL${FAILED} (the others are published), PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)" 1
-finish "PASS PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)" 0
+[ -z "${FAILED}" ] || finish "FAIL${FAILED} (the others are published), PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)$(large_note)" 1
+finish "PASS PDFs:${BUILT} -> ${SITE_NAME}@$(git -C "${SITE}" rev-parse --short HEAD)$(large_note)" 0
