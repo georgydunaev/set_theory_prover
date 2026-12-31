@@ -144,5 +144,20 @@ Schema moments_on_succ (n : Nat) (P P' P2 : NumFun K (Vec (normedPower K (succ n
 Schema next_moments (n : Nat) (h : (MomentsAt n)) : (MomentsAt (succ n)) :=
   (moments_on_succ em K complete I SI un q q' q2 a b c line q20 cn ux n (powerWeight K q (succ n)) (powerWeight K q' (succ n)) (powerWeight K q2 (succ n)) (c * (fnat K n + 1)) (moments_at_pairs em K complete I SI un q q' q2 a b c line q20 cn ux n h (powerWeight K q (succ n)) (powerWeight K q' (succ n)) (powerWeight K q2 (succ n))
     (product_weight em K complete I SI un q q' q2 a b c line q20 cn ux q n) (product_weight em K complete I SI un q q' q2 a b c line q20 cn ux q' n) (product_weight em K complete I SI un q q' q2 a b c line q20 cn ux q2 n))) ;
+let Zero := (normedPower K zero) ;
+let one_at := (fn (z : (Vec Zero)) => 1 * 1) ;
+let size_at := (fn (z : (Vec Zero)) => |z|_Zero * (1 * 1)) ;
+Schema point_tame : IsTameWeight K Zero one_at :=
+  (tame_weight_intro K Zero one_at (fn (x : (Vec Zero)) => (fmul_nonneg K 1 1 (fst (fzero_lt_one K)) (fst (fzero_lt_one K)))) (constant_continuous K Zero (fieldNormed K) (1 * 1)) 1
+    (fn (x : (Vec Zero)) => (both (|1 * 1| <= 1) (|0 * (1 * 1)| <= 1) (transport Scalar (z. |z| <= 1) 1 (1 * 1) (calc 1 = 1 * 1 by algebra) (one_bounded K))
+      (transport Scalar (z. |z| <= 1) 0 (0 * (1 * 1)) (calc 0 = 0 * (1 * 1) by algebra) (transport Scalar (z. z <= 1) 0 (|0|) (eq_sym Scalar (|0|) 0 (fabs_of_nonneg K 0 (fle_refl K 0))) (fst (fzero_lt_one K))))))) ;
+Schema one_point_integral (f : NumFun K (Vec Zero)) : (IntegralIs K (Vec Zero) (fn (f : NumFun K (Vec Zero)) => (IsBump K Zero f)) (powerIntegral K I zero) f (f (nil False))) :=
+  (integral_is_simple em K complete (Vec Zero) (fn (f : NumFun K (Vec Zero)) => (IsBump K Zero f)) (powerIntegral K I zero) (power_integral K I SI zero) f (point_bump K f)) ;
+Schema point_moment (r : Scalar) (e : r = 0) : (HasMomentBelow K Zero (powerIntegral K I zero) one_at 1 r) :=
+  (moment_below_intro K Zero (powerIntegral K I zero) one_at 1 r (0 * (1 * 1)) (transport Scalar (z. (IntegralIs K (Vec Zero) (fn (f : NumFun K (Vec Zero)) => (IsBump K Zero f)) (powerIntegral K I zero) one_at z)) (1 * 1) 1 (calc 1 * 1 = 1 by algebra) (one_point_integral em K complete I SI un q q' q2 a b c line q20 cn ux one_at)) (one_point_integral em K complete I SI un q q' q2 a b c line q20 cn ux size_at)
+    (fle_of_eq K (0 * (1 * 1)) (r * 1) (eq_trans Scalar (0 * (1 * 1)) (0 * 1) (r * 1) (calc 0 * (1 * 1) = 0 * 1 by algebra) (eq_map Scalar Scalar (z. z * 1) 0 r (eq_sym Scalar r 0 e))))) ;
+Schema first_moments : (MomentsAt zero) :=
+  (fn (x y : (Vec Zero)) => (both (IsTameWeight K Zero one_at) (HasMomentBelow K Zero (powerIntegral K I zero) one_at 1 (a * 0 + b * 0 + c * 0)) (point_tame em K complete I SI un q q' q2 a b c line q20 cn ux) (point_moment em K complete I SI un q q' q2 a b c line q20 cn ux (a * 0 + b * 0 + c * 0) (calc a * 0 + b * 0 + c * 0 = 0 by algebra)))) ;
+Schema power_moment (n : Nat) : (MomentsAt n) := (nat_rec (n. (MomentsAt n)) (first_moments em K complete I SI un q q' q2 a b c line q20 cn ux) (n. h. (next_moments em K complete I SI un q q' q2 a b c line q20 cn ux n h)) n) ;
 End ;
 End ;
