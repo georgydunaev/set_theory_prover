@@ -388,8 +388,8 @@ struct
         case e of
           N.EVar h =>
             (* a postulate of initialNBGContext is cited as a variable of the surface context *)
-            (case (List.find (fn (n, _) => n = h) ctx, List.find (fn (n, _) => n = h) postulateProofs) of
-               (NONE, SOME (_, proof)) => proof
+            (case (List.find (fn (n, _) => n = h) ctx, List.find (fn (n, _) => n = h) N.initialNBGContext) of
+               (NONE, SOME postulate) => el (N.EAxiom postulate)
              | _ => Var h)
         | N.EAxiom ("axm_extensionality", _) =>
             (* NBG extensionality needs agreement only on sets; it follows from the MKTD3 axiom

@@ -26,7 +26,7 @@ simplextt/     SimplexTT: site/ (its rules and theorems: obt/simplextt.obt, whic
 isabelle/      ISABELLE: site/ (its rules and theorems: obt/isabelle.obt; no pedestal)
 metamath/      Metamath: site/ (its rules, axioms and theorems: obt/metamath.obt; no pedestal)
 mktd1/         MKTD1A: pedestal/ (trusted base) tactics/ library/ main/ site/ outline.txt
-mktd3/         MKTD3: pedestal/ (trusted base) theories/ (the library) library/ (its reader, nbg_*.ML) surface/ odl/
+mktd3/         MKTD3: pedestal/ (trusted base) theories/ (the library) library/ (its reader, nbg_*) surface/ odl/
                compiler/ site/ examples/
 mktd2/         MKTD2: the classification of MKTD3 records (no pedestal of its own), site/
 bridge/        the MKTD3 session, its proof programs and the translator of their statements to the notation of MKTD1A
