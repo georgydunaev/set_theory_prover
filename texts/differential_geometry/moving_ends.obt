@@ -165,3 +165,112 @@ Schema rows_are_short (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
     (energy_function em K complete H E hH hE uc uk Q W C D DD pa g G lc p ds dt gr 0 0 1 (fst (fzero_lt_one K)) sg)) ;
 
 End ;
+
+Section (K : OrderedField) (H E : NormedSpace K) ;
+open normed_signs K ;
+
+# ---- a variation with given end curves ----
+# The map x to c(t) + s xi(t) + P(s) + t R(s) with s = sigma(x) and t = tau(x). For t = 0 it is c(0) + s xi(0) + P(s), for t = 1 there is R(s) more.
+# Example: H = the pairs (s, t), c(t) = (t, 0), xi = 0, P = 0 and R(s) = (0, s^2): the end point for t = 1 moves on the parabola (1, s^2).
+abbrevTerm carriedBy (sigma tau : Fun K H (fieldNormed K)) (c xi P R : Path K E) : Fun K H E :=
+  (mapSum K H E (variedBy K H E sigma tau c xi) (mapSum K H E (atTime K H E sigma P) (timesMap K H E tau (atTime K H E sigma R)))) ;
+# The points x with tau(x) in T and sigma(x) in S.
+# Example: H = the pairs (s, t), T = ]-1, 2[ and S = ]-1, 1[: an open rectangle.
+abbrevTerm inTimes (sigma tau : Fun K H (fieldNormed K)) (T S : Sets Scalar) : Sets (Vec H) := (fn (x : Vec H) => Both (T (tau x)) (S (sigma x))) ;
+# Those of them whose image lies in W.
+# Example: W = E: all of them.
+abbrevTerm carriedSet (sigma tau : Fun K H (fieldNormed K)) (T S : Sets Scalar) (W : Sets (Vec E)) (c xi P R : Path K E) : Sets (Vec H) :=
+  (fn (x : Vec H) => Both ((inTimes K H E sigma tau T S) x) (W ((carriedBy K H E sigma tau c xi P R) x))) ;
+Schema in_times_open (sigma tau : Fun K H (fieldNormed K)) (ls : BoundedLinear K H (fieldNormed K) sigma) (lt : BoundedLinear K H (fieldNormed K) tau) (T S : Sets Scalar) (oT : IsNormOpen K (fieldNormed K) T) (oS : IsNormOpen K (fieldNormed K) S)
+    : IsNormOpen K H (inTimes K H E sigma tau T S) :=
+  (open_where K H (fieldNormed K) (fn (x : Vec H) => T (tau x)) (times_open K H tau lt T oT) sigma
+    (smooth_continuous_on K H (fieldNormed K) (fn (x : Vec H) => T (tau x)) sigma (smooth_linear K H (fieldNormed K) (fn (x : Vec H) => T (tau x)) sigma ls)) S oS) ;
+Schema ended_smooth (sigma tau : Fun K H (fieldNormed K)) (ls : BoundedLinear K H (fieldNormed K) sigma) (lt : BoundedLinear K H (fieldNormed K) tau) (T S : Sets Scalar) (oT : IsNormOpen K (fieldNormed K) T) (oS : IsNormOpen K (fieldNormed K) S)
+    (c xi P R : Path K E) (sc : IsSmooth K (fieldNormed K) E T c) (sx : IsSmooth K (fieldNormed K) E T xi) (sP : IsSmooth K (fieldNormed K) E S P) (sR : IsSmooth K (fieldNormed K) E S R) : IsSmooth K H E (inTimes K H E sigma tau T S) (carriedBy K H E sigma tau c xi P R) :=
+  (smooth_sum K H E (inTimes K H E sigma tau T S) (variedBy K H E sigma tau c xi) (mapSum K H E (atTime K H E sigma P) (timesMap K H E tau (atTime K H E sigma R)))
+    (smooth_restrict K H E (inTimes K H E sigma tau T S) (fn (x : Vec H) => T (tau x)) (fn (x : Vec H) (i : (inTimes K H E sigma tau T S) x) => fst i) (variedBy K H E sigma tau c xi) (varied_smooth K H E sigma tau ls lt T oT c xi sc sx))
+    (smooth_sum K H E (inTimes K H E sigma tau T S) (atTime K H E sigma P) (timesMap K H E tau (atTime K H E sigma R))
+      (smooth_restrict K H E (inTimes K H E sigma tau T S) (fn (x : Vec H) => S (sigma x)) (fn (x : Vec H) (i : (inTimes K H E sigma tau T S) x) => snd i) (atTime K H E sigma P) (at_time_smooth K H E sigma ls S (times_open K H sigma ls S oS) P sP))
+      (smooth_times K H E (inTimes K H E sigma tau T S) tau (atTime K H E sigma R) (smooth_linear K H (fieldNormed K) (inTimes K H E sigma tau T S) tau lt)
+        (smooth_restrict K H E (inTimes K H E sigma tau T S) (fn (x : Vec H) => S (sigma x)) (fn (x : Vec H) (i : (inTimes K H E sigma tau T S) x) => snd i) (atTime K H E sigma R) (at_time_smooth K H E sigma ls S (times_open K H sigma ls S oS) R sR))))) ;
+Schema ended_patch (hH : FiniteLike K H) (W : Sets (Vec E)) (oW : IsNormOpen K E W) (sigma tau : Fun K H (fieldNormed K)) (ls : BoundedLinear K H (fieldNormed K) sigma) (lt : BoundedLinear K H (fieldNormed K) tau) (T S : Sets Scalar) (oT : IsNormOpen K (fieldNormed K) T) (oS : IsNormOpen K (fieldNormed K) S)
+    (c xi P R : Path K E) (sc : IsSmooth K (fieldNormed K) E T c) (sx : IsSmooth K (fieldNormed K) E T xi) (sP : IsSmooth K (fieldNormed K) E S P) (sR : IsSmooth K (fieldNormed K) E S R)
+    : (Exists (D : MapField K H H E) (DD : (Pi (x u : Vec H) -> Fun K H E)) * IsPatch K H E (carriedSet K H E sigma tau T S W c xi P R) W (carriedBy K H E sigma tau c xi P R) D DD) :=
+  (patch_of_smooth K H E hH (carriedSet K H E sigma tau T S W c xi P R)
+    (open_where K H E (inTimes K H E sigma tau T S) (in_times_open K H E sigma tau ls lt T S oT oS) (carriedBy K H E sigma tau c xi P R)
+      (smooth_continuous_on K H E (inTimes K H E sigma tau T S) (carriedBy K H E sigma tau c xi P R) (ended_smooth K H E sigma tau ls lt T S oT oS c xi P R sc sx sP sR)) W oW)
+    W oW (carriedBy K H E sigma tau c xi P R)
+    (smooth_restrict K H E (carriedSet K H E sigma tau T S W c xi P R) (inTimes K H E sigma tau T S) (fn (x : Vec H) (i : (carriedSet K H E sigma tau T S W c xi P R) x) => fst i) (carriedBy K H E sigma tau c xi P R) (ended_smooth K H E sigma tau ls lt T S oT oS c xi P R sc sx sP sR))
+    (fn (x : Vec H) (i : (carriedSet K H E sigma tau T S W c xi P R) x) => snd i)) ;
+Schema ended_values (p : (Pi (r u : Scalar) -> Vec H)) (sigma tau : Fun K H (fieldNormed K)) (rd : ReadsGrid K H p sigma tau) (c xi P R : Path K E) (s t : Scalar) : (carriedBy K H E sigma tau c xi P R) ((p s) t) =_E c t +_E s \Scaling_E xi t +_E (P s +_E t \Scaling_E R s) :=
+  (eq_map2 Scalar Scalar (Vec E) (a. b. c b +_E a \Scaling_E xi b +_E (P a +_E b \Scaling_E R a)) (sigma ((p s) t)) s (tau ((p s) t)) t (fst (((snd rd) s) t)) (snd (((snd rd) s) t))) ;
+Schema no_ends_added (x y z a : Vec E) (t : Scalar) (hy : y =_E 0_E) (hz : z =_E 0_E) : x +_E 0 \Scaling_E a +_E (y +_E t \Scaling_E z) =_E x :=
+  calc x +_E 0 \Scaling_E a +_E (y +_E t \Scaling_E z)
+    =_E x +_E 0_E +_E (y +_E t \Scaling_E z) by zero_scaled K E a
+    =_E x +_E 0_E +_E (0_E +_E t \Scaling_E z) by hy
+    =_E x +_E 0_E +_E (0_E +_E t \Scaling_E 0_E) by hz
+    =_E x +_E 0_E +_E (0_E +_E 0_E) by scaled_zero K E t
+    =_E x by algebra ;
+Schema ended_start (p : (Pi (r u : Scalar) -> Vec H)) (sigma tau : Fun K H (fieldNormed K)) (rd : ReadsGrid K H p sigma tau) (c xi P R : Path K E) (P0 : P 0 =_E 0_E) (R0 : R 0 =_E 0_E) (t : Scalar) : (carriedBy K H E sigma tau c xi P R) ((p 0) t) =_E c t :=
+  (eq_trans (Vec E) ((carriedBy K H E sigma tau c xi P R) ((p 0) t)) (c t +_E 0 \Scaling_E xi t +_E (P 0 +_E t \Scaling_E R 0)) (c t) (ended_values K H E p sigma tau rd c xi P R 0 t)
+    (no_ends_added K H E (c t) (P 0) (R 0) (xi t) t P0 R0)) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (hE : FiniteLike K E) ;
+open normed_signs K ;
+
+Schema ended_slope (c xi P R : Path K E) (P1 : HasSlopeAt K E P 0 0_E) (R1 : HasSlopeAt K E R 0 0_E) (t : Scalar)
+    : HasSlopeAt K E (fn (s : Scalar) => c t +_E s \Scaling_E xi t +_E (P s +_E t \Scaling_E R s)) 0 (xi t) :=
+  (slope_value K E (fn (s : Scalar) => c t +_E s \Scaling_E xi t +_E (P s +_E t \Scaling_E R s)) 0 (0_E +_E xi t +_E (0_E +_E (0 \Scaling_E R 0 +_E t \Scaling_E 0_E))) (xi t)
+    (slope_plus K E hE (fn (s : Scalar) => c t +_E s \Scaling_E xi t) (fn (s : Scalar) => P s +_E t \Scaling_E R s) 0 (0_E +_E xi t) (0_E +_E (0 \Scaling_E R 0 +_E t \Scaling_E 0_E))
+      (slope_plus K E hE (fn (s : Scalar) => c t) (fn (s : Scalar) => s \Scaling_E xi t) 0 0_E (xi t) (constant_slope K E (c t) 0) (multiple_slope K E hE (xi t) 0))
+      (slope_plus K E hE P (fn (s : Scalar) => t \Scaling_E R s) 0 0_E (0 \Scaling_E R 0 +_E t \Scaling_E 0_E) P1
+        (slope_stretched K E hE (fn (s : Scalar) => t) R 0 0 0_E (constant_slope K (fieldNormed K) t 0) R1)))
+    (calc 0_E +_E xi t +_E (0_E +_E (0 \Scaling_E R 0 +_E t \Scaling_E 0_E))
+      =_E 0_E +_E xi t +_E (0_E +_E (0_E +_E t \Scaling_E 0_E)) by zero_scaled K E (R 0)
+      =_E 0_E +_E xi t +_E (0_E +_E (0_E +_E 0_E)) by scaled_zero K E t
+      =_E xi t by algebra)) ;
+Schema ended_starts_as (H : NormedSpace K) (p : (Pi (r u : Scalar) -> Vec H)) (sigma tau : Fun K H (fieldNormed K)) (rd : ReadsGrid K H p sigma tau) (c xi P R : Path K E) (P0 : P 0 =_E 0_E) (R0 : R 0 =_E 0_E) (P1 : HasSlopeAt K E P 0 0_E) (R1 : HasSlopeAt K E R 0 0_E)
+    : StartsAs K H E (carriedBy K H E sigma tau c xi P R) p c xi :=
+  (both (Forall (t : Scalar) -> (carriedBy K H E sigma tau c xi P R) ((p 0) t) =_E c t) (Forall (t : Scalar) -> HasSlopeAt K E (fn (s : Scalar) => (carriedBy K H E sigma tau c xi P R) ((p s) t)) 0 (xi t))
+    (fn (t : Scalar) => ended_start K H E p sigma tau rd c xi P R P0 R0 t)
+    (fn (t : Scalar) => (derivative_same K (fieldNormed K) E (allPoints K (fieldNormed K)) (all_points_open K (fieldNormed K))
+      (fn (s : Scalar) => c t +_E s \Scaling_E xi t +_E (P s +_E t \Scaling_E R s)) (fn (s : Scalar) => (carriedBy K H E sigma tau c xi P R) ((p s) t))
+      (fn (s : Vec (fieldNormed K)) (j : (allPoints K (fieldNormed K)) s) => eq_sym (Vec E) ((carriedBy K H E sigma tau c xi P R) ((p s) t)) (c t +_E s \Scaling_E xi t +_E (P s +_E t \Scaling_E R s)) (ended_values K H E p sigma tau rd c xi P R s t))
+      0 (refl 0) (multiples K E (xi t)) (ended_slope K E hE c xi P R P1 R1 t)))) ;
+
+End ;
+
+Section (K : OrderedField) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E) (Q : Sets (el (vecs H))) (W : Sets (el (vecs E)))
+    (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : (el (vecs H))) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD)
+    (Z : Path K H) (u0 : (el (vecs H))) (hZ : (Forall (r : (rel (ring K))) -> HasSlopeAt K H Z r u0)) (S : Sets (rel (ring K))) (oS : IsNormOpen K (fieldNormed K) S) (ins : (Forall (r : (rel (ring K))) (i : S r) -> Q (Z r)))
+    (X X1 : Path K E) (e : (Forall (r : (rel (ring K))) (i : S r) -> Id (el (vecs E)) (C (Z r)) (X r))) (hX : HasVelocityOn K E S X X1) ;
+open normed_signs K ;
+
+# ---- an end curve that is a geodesic ----
+Schema side_velocity (r : Scalar) (i : S r) : (D (Z r)) u0 =_E X1 r :=
+  (slope_unique K E X r ((D (Z r)) u0) (X1 r)
+    (derivative_same K (fieldNormed K) E S oS (fn (r : Scalar) => C (Z r)) X (fn (r : Vec (fieldNormed K)) (j : S r) => (e r) j) r i (multiples K E ((D (Z r)) u0))
+      (patch_slope K H E Q W C D DD pa Z r ((ins r) i) u0 (hZ r)))
+    ((hX r) i)) ;
+Schema side_second (r : Scalar) (i : S r) (y : Vec E) (h : HasSlopeAt K E X1 r y) : ((DD (Z r)) u0) u0 =_E y :=
+  (slope_unique K E X1 r (((DD (Z r)) u0) u0) y
+    (derivative_same K (fieldNormed K) E S oS (fn (r : Scalar) => (D (Z r)) u0) X1 (fn (r : Vec (fieldNormed K)) (j : S r) => side_velocity K H E hH hE Q W C D DD pa Z u0 hZ S oS ins X X1 e hX r j) r i (multiples K E (((DD (Z r)) u0) u0))
+      (patch_field_slope K H E Q W C D DD pa Z r ((ins r) i) u0 (hZ r) u0))
+    h) ;
+Schema side_is_straight (G : ConnectionMap K E) (geo : FollowsMaps K E S (alongCurve K E G X X1) X1) (r : Scalar) (i : S r) : ambientSecond K H E G C D DD (Z r) u0 u0 =_E 0_E :=
+  proof
+    have speed : (D (Z r)) u0 =_E X1 r by side_velocity K H E hH hE Q W C D DD pa Z u0 hZ S oS ins X X1 e hX r i
+    have first : ((DD (Z r)) u0) u0 =_E -_E ((G (X r)) (X1 r)) (X1 r) by side_second K H E hH hE Q W C D DD pa Z u0 hZ S oS ins X X1 e hX r i (((alongCurve K E G X X1) r) (X1 r)) ((geo r) i)
+    have second : ((G (C (Z r))) ((D (Z r)) u0)) ((D (Z r)) u0) =_E ((G (X r)) (X1 r)) (X1 r) by
+      (eq_trans (Vec E) (((G (C (Z r))) ((D (Z r)) u0)) ((D (Z r)) u0)) (((G (X r)) (X1 r)) ((D (Z r)) u0)) (((G (X r)) (X1 r)) (X1 r))
+        (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. ((G x) y) ((D (Z r)) u0)) (C (Z r)) (X r) ((D (Z r)) u0) (X1 r) ((e r) i) speed)
+        (eq_map (Vec E) (Vec E) (y. ((G (X r)) (X1 r)) y) ((D (Z r)) u0) (X1 r) speed))
+    show ambientSecond K H E G C D DD (Z r) u0 u0 =_E 0_E by
+      (eq_trans (Vec E) (ambientSecond K H E G C D DD (Z r) u0 u0) (-_E ((G (X r)) (X1 r)) (X1 r) +_E ((G (X r)) (X1 r)) (X1 r)) 0_E
+        (eq_map2 (Vec E) (Vec E) (Vec E) (x. y. x +_E y) (((DD (Z r)) u0) u0) (-_E ((G (X r)) (X1 r)) (X1 r)) (((G (C (Z r))) ((D (Z r)) u0)) ((D (Z r)) u0)) (((G (X r)) (X1 r)) (X1 r)) first second)
+        (calc (-_E ((G (X r)) (X1 r)) (X1 r)) +_E ((G (X r)) (X1 r)) (X1 r) =_E 0_E by algebra))
+  qed ;
+
+End ;
