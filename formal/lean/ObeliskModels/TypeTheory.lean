@@ -161,7 +161,7 @@ inductive Tm : Srt → Type where
   | PWeakening {n : Nat} (a : Tm (up n .SFm)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PWeak {n : Nat} (g : Tm (up n .SCtx)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PInCtx {n : Nat} (g : Tm (up n .SCtx)) (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
-  | PAxiom {n : Nat} (axiom : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)  -- a row of the axiom table, at the names xs of its bound variables
+  | PAxiom {n : Nat} (row : String) (xs : Tm (.SList (up n .SVar))) : Tm (up n .SPrf)  -- a row of the axiom table, at the names xs of its bound variables
   | PCredo {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | POmnis {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)
   | PInT {n : Nat} (p : Tm (up n .SPrf)) : Tm (up n .SPrf)

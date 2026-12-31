@@ -158,7 +158,7 @@ Inductive Tm : Srt -> Type :=
   | PWeakening {n : nat} (a : Tm (up n SFm)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PWeak {n : nat} (g : Tm (up n SCtx)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PInCtx {n : nat} (g : Tm (up n SCtx)) (p : Tm (up n SPrf)) : Tm (up n SPrf)
-  | PAxiom {n : nat} (axiom : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)  (* a row of the axiom table, at the names xs of its bound variables *)
+  | PAxiom {n : nat} (row : string) (xs : Tm (SList (up n SVar))) : Tm (up n SPrf)  (* a row of the axiom table, at the names xs of its bound variables *)
   | PCredo {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | POmnis {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
   | PInT {n : nat} (p : Tm (up n SPrf)) : Tm (up n SPrf)
