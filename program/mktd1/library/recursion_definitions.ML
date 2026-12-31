@@ -6,6 +6,7 @@
     included in the union (there too); the union satisfies F(A) = G(Restrict(F, A)) (there too); and
     it is unique (there too). theories/von_neumann_hierarchy.mktd1 applies it to the stages V(A). *)
 use "mktd1/library/eq_subst.ML";
+use "mktd1/library/class_definitions.ML";
 
 fun eRestrict (F_t: Class.Expression, A_t: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol (
