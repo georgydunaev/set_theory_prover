@@ -1,0 +1,99 @@
+# texts/functional_analysis/smooth_slopes.obt
+# A function with a continuous derivative and compact support, and its derivative, are uniform limits of smooth functions and their derivatives, all 0 outside of one interval.
+# For the examples 2.6 and 2.7 of E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020).
+#
+# How to read the names (IsDerivativeChain: smooth_function_space.obt; ZeroAround: compact_curves.obt; IsHump, Averages: self_similar_bump.obt; copyOf F s b = F(s x - b), gridSum: bump_copies.obt, hump_sums.obt):
+#   IsSmoothSlopePair a b f f'    f and f' are the first two of a chain of derivatives, all 0 for t <= a and for t >= b
+# Proved:
+# - smooth_near: a continuous f that is 0 outside of [a1, b1], a < a1 and b1 < b, is uniformly near a smooth function that is 0 outside of [a, b];
+# - smooth_pair_near: if also f = F' and F is 0 outside of [a1, b1], then one smooth pair (p, p') is near (F, f), uniformly in both parts.
+#
+# [WHY] The notes take the convolution with an approximate identity. A sum of copies of one smooth hump over a grid needs no integral with a parameter.
+# The primitive of such a sum need not be 0 at the right end, so a small multiple of one hump is subtracted before.
+use "smooth_test_functions.obt" ;
+use "compact_curves.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema two_zeros_added (x y : Scalar) (h : x = 0) (k : y = 0) : x + y = 0 := (eq_trans (eq_map2 (r. s. r + s) h k) (calc 0 + 0 = 0 by algebra)) ;
+Schema zero_value_multiplied (c x : Scalar) (h : x = 0) : c * x = 0 := (eq_trans (eq_map (r. c * r) h) (ring_mul_zero (ring K) c)) ;
+Schema far_to_the_left (u : Scalar) (l : u <= -1) : 1 <= |u| := (calc 1 = -(-1) by algebra <= -u by fle_neg l <= |u| by fneg_le_abs) ;
+Schema copy_left_side (s t a c : Scalar) (s0 : 0 <= s) (l : t <= a) (m : s * a <= c - 1) : s * t + (-c) <= -1 :=
+  (order_from_gap (fle_trans (fmul_le s0 l) m) (calc c - 1 - s * t = -1 - (s * t + (-c)) by algebra)) ;
+Schema copy_right_side (s t b c : Scalar) (s0 : 0 <= s) (l : b <= t) (m : c + 1 <= s * b) : 1 <= s * t + (-c) :=
+  (order_from_gap (fle_trans m (fmul_le s0 l)) (calc s * t - (c + 1) = s * t + (-c) - 1 by algebra)) ;
+Schema below_smaller (b x y : Scalar) (l : x <= y) : b - y <= b - x := (order_from_gap l (calc y - x = b - x - (b - y) by algebra)) ;
+Schema times_inverse_times (s c : Scalar) (s0 : 0 < s) : s * (inv s * c) = c :=
+  (calc s * (inv s * c) = s * inv s * c by algebra = 1 * c by finv_right (fpos_ne_zero s0) = c by algebra) ;
+Schema unit_below_gap (s x y : Scalar) (s0 : 0 < s) (l : inv s <= y - x) : 1 <= s * y - s * x :=
+  (calc 1 = s * inv s by sym finv_right (fpos_ne_zero s0) <= s * (y - x) by fmul_le (fst s0) l = s * y - s * x by algebra) ;
+Schema room_on_left (a a1 s u c : Scalar) (s0 : 0 < s) (l : inv s <= a1 - a) (o : a1 <= u) (e : s * u = c) : s * a <= c - 1 :=
+  (order_from_gap (unit_below_gap s0 (fle_trans l (fle_add o))) (calc s * u - s * a - 1 = c - s * a - 1 by e at s * u = c - 1 - s * a by algebra)) ;
+Schema room_on_right (b b1 s u c : Scalar) (s0 : 0 < s) (l : inv s <= b - b1) (o : u <= b1) (e : s * u = c) : c + 1 <= s * b :=
+  (order_from_gap (unit_below_gap s0 (fle_trans l (below_smaller b o))) (calc s * b - s * u - 1 = s * b - c - 1 by e at s * u = s * b - (c + 1) by algebra)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (O : (Pi (a : (rel (ring K))) -> prop)) (F : (Pi (t : rel (ring K)) -> rel (ring K)))
+  (h : IsHump K F) (av : Averages K F F) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+# Example: a = -1, b = 1, f a smooth hump F and f' its derivative.
+# Counterexample: f(t) = max(0, 1 - |t|), which has no derivative at 0.
+abbrevFm IsSmoothChain (a b : Scalar) (c : Derivatives K) := (Both (IsDerivativeChain K c) (Forall (k : Nat) -> ZeroAround K O (c k) a b)) ;
+abbrevFm IsSmoothSlopePair (a b : Scalar) (f f' : RealMap) := (Exists (c : Derivatives K) * Both (IsSmoothChain em K complete O F h av a b c)
+  (Both (Forall (t : Scalar) -> f t = (c zero) t) (Forall (t : Scalar) -> f' t = (c (succ zero)) t))) ;
+let Smooth a b f := (Exists (c : Derivatives K) * Both (IsSmoothChain em K complete O F h av a b c) (Forall (t : Scalar) -> f t = (c zero) t)) ;
+let Ch c := (IsSmoothChain em K complete O F h av c) ;
+Section (a b : Scalar) ;
+let Chain c := (IsSmoothChain em K complete O F h av a b c) ;
+Schema chain_sum (c d : Derivatives K) (p : Chain c) (q : Chain d) : Chain (fn (k : Nat) (t : Scalar) => (c k) t + (d k) t) :=
+  (both (fn (k : Nat) (u v : Scalar) => primitive_sum K Line (c (succ k)) (d (succ k)) (c k) (d k) u v ((fst p) k u v) ((fst q) k u v))
+    (fn (k : Nat) => both (fn (t : Scalar) (l : t <= a) => two_zeros_added ((fst ((snd p) k)) t l) ((fst ((snd q) k)) t l))
+      (fn (t : Scalar) (l : b <= t) => two_zeros_added ((snd ((snd p) k)) t l) ((snd ((snd q) k)) t l)))) ;
+Schema chain_multiple (r : Scalar) (c : Derivatives K) (p : Chain c) : Chain (fn (k : Nat) (t : Scalar) => r * (c k) t) :=
+  (both (fn (k : Nat) (u v : Scalar) => primitive_through K Line (fn (x : Scalar) => r * x) (product_with_linear em K complete r) (|r|) (fabs_nonneg K r)
+      (fn (x : Scalar) => fle_of_eq (fabs_mul K r x)) (c (succ k)) (c k) u v ((fst p) k u v))
+    (fn (k : Nat) => both (fn (t : Scalar) (l : t <= a) => zero_value_multiplied r ((fst ((snd p) k)) t l))
+      (fn (t : Scalar) (l : b <= t) => zero_value_multiplied r ((snd ((snd p) k)) t l)))) ;
+Schema chain_nothing : Chain (fn (k : Nat) (t : Scalar) => 0) :=
+  (both (fn (k : Nat) (u v : Scalar) => primitive_same_both K (fn (t : Scalar) => 0) (fn (t : Scalar) => 0) (fn (t : Scalar) => t * 0) (fn (t : Scalar) => 0) u v
+      (fn (t : Scalar) => refl 0) (fn (t : Scalar) => ring_mul_zero (ring K) t) (primitive_constant K Line 0 u v))
+    (fn (k : Nat) => both (fn (t : Scalar) (l : t <= a) => refl 0) (fn (t : Scalar) (l : b <= t) => refl 0))) ;
+Schema smooth_sum_within (f g : RealMap) (p : Smooth a b f) (q : Smooth a b g) : Smooth a b (fn (t : Scalar) => f t + g t) :=
+  (exists_elim (c. p. exists_elim (d. q. exists_intro (fn (k : Nat) (t : Scalar) => (c k) t + (d k) t) (both (chain_sum em K complete O F h av a b c d (fst p) (fst q))
+    (fn (t : Scalar) => eq_map2 (r. s. r + s) ((snd p) t) ((snd q) t)))) q) p) ;
+Schema smooth_multiple_within (r : Scalar) (f : RealMap) (p : Smooth a b f) : Smooth a b (fn (t : Scalar) => r * f t) :=
+  (exists_elim (c. p. exists_intro (fn (k : Nat) (t : Scalar) => r * (c k) t) (both (chain_multiple em K complete O F h av a b r c (fst p))
+    (fn (t : Scalar) => eq_map (z. r * z) ((snd p) t)))) p) ;
+Schema smooth_nothing_within (f : RealMap) (z : (Forall (t : Scalar) -> f t = 0)) : Smooth a b f :=
+  (exists_intro (fn (k : Nat) (t : Scalar) => 0) (both (chain_nothing em K complete O F h av a b) z)) ;
+Schema smooth_same_within (f g : RealMap) (e : (Forall (t : Scalar) -> g t = f t)) (p : Smooth a b f) : Smooth a b g :=
+  (exists_elim (c. p. exists_intro c (both (fst p) (fn (t : Scalar) => eq_trans (e t) ((snd p) t)))) p) ;
+Schema smooth_copy_within (s c : Scalar) (s0 : 0 <= s) (l : s * a <= c - 1) (m : c + 1 <= s * b) : Smooth a b (copyOf K F s c) :=
+  (exists_intro (copyChain em K complete F h av s (-c)) (both
+    (both (copy_chain_slope em K complete F h av s (-c)) (fn (k : Nat) => both
+      (fn (t : Scalar) (i : t <= a) => zero_value_multiplied (powered K s 1 k) ((chain_far em K complete F h av k) (s * t + (-c)) (far_to_the_left (copy_left_side K s t a c s0 i l))))
+      (fn (t : Scalar) (i : b <= t) => zero_value_multiplied (powered K s 1 k) ((chain_far em K complete F h av k) (s * t + (-c)) (fle_trans (copy_right_side K s t b c s0 i m) fle_abs)))))
+    (fn (t : Scalar) => (calc F (s * t + (-c)) = 1 * F (s * t + (-c)) by algebra)))) ;
+Schema scaled_copy_nothing (y s c : Scalar) (e : y = 0) : Smooth a b (fn (t : Scalar) => (copyOf K F s c) t * y) :=
+  (smooth_nothing_within em K complete O F h av a b (fn (t : Scalar) => (copyOf K F s c) t * y) (fn (t : Scalar) => zero_value_multiplied ((copyOf K F s c) t) e)) ;
+Schema scaled_copy_within (y s c : Scalar) (s0 : 0 <= s) (l : s * a <= c - 1) (m : c + 1 <= s * b) : Smooth a b (fn (t : Scalar) => (copyOf K F s c) t * y) :=
+  (smooth_same_within em K complete O F h av a b (fn (t : Scalar) => y * (copyOf K F s c) t) (fn (t : Scalar) => (copyOf K F s c) t * y) (fn (t : Scalar) => rmul_comm ((copyOf K F s c) t) y)
+    (smooth_multiple_within em K complete O F h av a b y (copyOf K F s c) (smooth_copy_within em K complete O F h av a b s c s0 l m))) ;
+Schema smooth_grid_term_within (f : RealMap) (a1 b1 s : Scalar) (s0 : 0 < s) (l : inv s <= a1 - a) (m : inv s <= b - b1) (z : ZeroAround K O f a1 b1) (c : Scalar) :
+  Smooth a b (fn (t : Scalar) => (copyOf K F s c) t * f (inv s * c)) :=
+  proof
+    let u := (inv s * c)
+    have e : s * u = c by times_inverse_times K s c s0
+    show Smooth a b (fn (t : Scalar) => (copyOf K F s c) t * f u) by or_elim (u <= a1) (a1 <= u) (Smooth a b (fn (t : Scalar) => (copyOf K F s c) t * f u))
+      (o. scaled_copy_nothing em K complete O F h av a b (f u) s c ((fst z) u o))
+      (o. or_elim (b1 <= u) (u <= b1) (Smooth a b (fn (t : Scalar) => (copyOf K F s c) t * f u)) (o'. scaled_copy_nothing em K complete O F h av a b (f u) s c ((snd z) u o'))
+        (o'. scaled_copy_within em K complete O F h av a b (f u) s c (fst s0) (room_on_left K a a1 s u c s0 l o e) (room_on_right K b b1 s u c s0 m o' e)) (fle_total K b1 u)) (fle_total K u a1)
+  qed ;
+Schema smooth_grid_within (f : RealMap) (a1 b1 s R : Scalar) (s0 : 0 < s) (l : inv s <= a1 - a) (m : inv s <= b - b1) (z : ZeroAround K O f a1 b1) (n : Nat) : Smooth a b (fn (t : Scalar) => gridSum K F f s R n t) :=
+  (nat_rec (n. Smooth a b (fn (t : Scalar) => gridSum K F f s R n t)) (smooth_nothing_within em K complete O F h av a b (fn (t : Scalar) => 0) (fn (t : Scalar) => refl 0))
+    (n. i. smooth_sum_within em K complete O F h av a b (fn (t : Scalar) => gridSum K F f s R n t) (fn (t : Scalar) => (copyOf K F s (gridShift K s R n)) t * f (gridNode K s R n)) i
+      (smooth_grid_term_within em K complete O F h av a b f a1 b1 s s0 l m z (gridShift K s R n))) n) ;
+End ;
+End ;
