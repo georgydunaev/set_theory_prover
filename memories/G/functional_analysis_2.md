@@ -41,7 +41,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.62, 2.63 | the same for general semigroups | part: `growing_semigroup.obt`, for the bound e^(Mt) with the constant 1 before it |
 | 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
-| 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
+| 2.71 | a generator from the adjoint operator | `dissipative_adjoint.obt` |
+| 2.66, 2.70 | Laplace operator, a boundary value problem | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint |
 | 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; `unitary_exponential.obt` (bounded A), `unbounded_exponential.obt` (every self-adjoint A): it is e^(itA) of the functional calculus |
@@ -49,7 +50,8 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
 | 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |
 | 2.90 to 2.96 | residual theorem, Fourier transform, Weyl relation and the theorem of von Neumann | open |
-| 2.102 | product formula | see `texts/schroedinger` for the formula of Lie and Trotter for semigroups |
+| 2.102 | product formula | `product_of_groups.obt`; `texts/schroedinger/lie_trotter.obt` has the formula for a bounded perturbation |
+| 2.101, 2.103, 2.104 | other product formulas | `product_of_semigroups.obt`: 2.104 if A + B itself is the generator; open: 2.103 and 2.104 if only the closure of A + B is (the notes give no proof), and 2.101 for matrices whose exponentials are no contractions |
 
 ## Chapter 3: locally convex spaces
 
