@@ -412,6 +412,10 @@ functional_analysis/line_measure | Projection valued measures on the line are de
 functional_analysis/line_projections | The projections of the Borel sets of the line for a self-adjoint operator
 functional_analysis/measure_family | The half lines of a projection valued measure
 functional_analysis/measure_operator | Self-adjoint operators and projection valued measures
+functional_analysis/bounded_measure | Bounded operators and measures with bounded support
+functional_analysis/null_sets | Countable unions of sets with the projection 0
+functional_analysis/spectrum_measure | The projection valued measure lives on the spectrum
+functional_analysis/bounded_operator_calculus | The functional calculus of a bounded operator on its spectrum
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
