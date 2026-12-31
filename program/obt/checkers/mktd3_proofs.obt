@@ -420,11 +420,10 @@ abbrevTerm given5 (A : type) (ts : (List Tm)) (yes (x1 : Tm) (x2 : Tm) (x3 : Tm)
 
 # (onId A t (x. y. p) n): t is the type of the equations between x and y
 Const onId (A : type) (t : Tm) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onId A t (a. x. y. (yes a x y)) no) : A ;
-  and onThree (A : type) (ts : (List Tm)) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onThree A ts (a. x. y. (yes a x y)) no) : A ;
   Computation
     (A : type) (k : Former) (ts : (List Tm)) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A)
       |- (onId A (former k ts) (a. x. y. (yes a x y)) no)
-         =COMP= (ite A (eqString (formerWord k) "id") (onThree A ts (a. x. y. (yes a x y)) no) no) : A ;
+         =COMP= (ite A (eqString (formerWord k) "id") (given3 A ts (a. x. y. (yes a x y)) no) no) : A ;
     (A : type) (n : Nat) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onId A (bound n) (a. x. y. (yes a x y)) no) =COMP= no : A ;
     (A : type) (c : String) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onId A (const c) (a. x. y. (yes a x y)) no) =COMP= no : A ;
     (A : type) (r : Sort) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onId A (sort r) (a. x. y. (yes a x y)) no) =COMP= no : A ;
@@ -438,9 +437,6 @@ Const onId (A : type) (t : Tm) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- 
       |- (onId A (intro c ts) (a. x. y. (yes a x y)) no) =COMP= no : A ;
     (A : type) (k : Recursor) (ts : (List Tm)) (x : Tm) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A)
       |- (onId A (elim k ts x) (a. x. y. (yes a x y)) no) =COMP= no : A ;
-    (A : type) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A) |- (onThree A (nil Tm) (a. x. y. (yes a x y)) no) =COMP= no : A ;
-    (A : type) (a : Tm) (ts : (List Tm)) (yes (a : Tm) (x : Tm) (y : Tm) : A) (no : A)
-      |- (onThree A (cons Tm a ts) (a. x. y. (yes a x y)) no) =COMP= (onTwo A ts (x. y. (yes a x y)) no) : A ;
 End ;
 
 abbrevTerm isConst (c : String) (t : Tm) : Bool := (caseOf Bool t (n. false) (e. (eqString e c)) (r. false) (n. false) (k. a. b. false) (a. t. u. false) (f. x. false) (k. ts. false) (c. ts. false) (k. ts. u. false)) ;
