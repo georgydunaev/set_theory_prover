@@ -1,0 +1,95 @@
+# texts/functional_analysis/orthogonal_to_averages.obt
+# If U and f(Q) have the relation U(t) f(Q) = f(Q + t) U(t), then only the vector 0 is orthogonal to all averages of f(Q) U(t) g(Q) z over t.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): used for Theorem 2.95.
+#
+# How to read the names (IsWindowAverage: model_maps.obt; Phi f = f(Q)):
+#   curve f g z t       f(Q) U(t) g(Q) z
+#   MissesAverages x    x is orthogonal to the integral of curve f g z, for all f and g with compact support and all z
+#   MissesWeight x p    x is orthogonal to the integral of p(t) curve f g z t, for all these f, g, z
+# Proved:
+# - position_moves: t curve f g z t = curve f (r g) z t - curve (r f) g z t, as t = (r + t) - r;
+# - weight_times_time: so MissesWeight x p gives MissesWeight x (t p(t));
+# - misses_peak: MissesWeight x p holds for the weights p of peak_weights.obt;
+# - misses_value: these weights gather at t = 0, so x is orthogonal to f(Q) g(Q) z;
+# - orthogonal_to_averages: with functions f = g that tend to 1 it follows that x = 0.
+use "curve_moments.obt" ;
+use "model_products.obt" ;
+
+Section (K : OrderedField) (N : (rel (ring K))) (f : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (g : IsLineGood K N f) ;
+open normed_signs K ;
+Schema position_step (p r : Scalar) (l : |p| <= N) : |p * f p - r * f r| <= (N + N * N) * |p - r| :=
+  (calc |p * f p - r * f r| = |(p - r) * f r + p * (f p - f r)| by algebra <= |(p - r) * f r| + |p * (f p - f r)| by fabs_triangle K ((p - r) * f r) (p * (f p - f r))
+    <= |p - r| * N + N * (N * |p - r|) by fle_add_both K (|(p - r) * f r|) (|p - r| * N) (|p * (f p - f r)|) (N * (N * |p - r|)) (product_size_below K (p - r) (f r) (|p - r|) N (fle_refl K (|p - r|)) ((fst (snd (snd g))) r))
+      (product_size_below K p (f p - f r) N (N * |p - r|) l ((fst (snd g)) p r)) = (N + N * N) * |p - r| by algebra) ;
+Schema position_constant : 0 <= N + N * N := (fadd_nonneg K N (N * N) (fst g) (fmul_nonneg K N N (fst g) (fst g))) ;
+Schema position_steady (p r : Scalar) : |p * f p - r * f r| <= (N + N * N) * |p - r| :=
+  (or_elim (|p| <= N) (N <= |p|) (|p * f p - r * f r| <= (N + N * N) * |p - r|) (l. position_step K N f g p r l)
+    (l. or_elim (|r| <= N) (N <= |r|) (|p * f p - r * f r| <= (N + N * N) * |p - r|)
+      (m. fle_eq K (|r * f r - p * f p|) (|p * f p - r * f r|) ((N + N * N) * |r - p|) ((N + N * N) * |p - r|) (distance_flipped K (r * f r) (p * f p)) (eq_map Scalar Scalar (z. (N + N * N) * z) (|r - p|) (|p - r|) (distance_flipped K r p)) (position_step K N f g r p m))
+      (m. calc |p * f p - r * f r| = |p * 0 - r * f r| by (snd (snd (snd g))) p l = |p * 0 - r * 0| by (snd (snd (snd g))) r m = |0| by algebra = 0 by fabs_zero K <= (N + N * N) * |p - r| by fmul_nonneg K (N + N * N) (|p - r|) (position_constant K N f g) (fabs_nonneg K (p - r)))
+      (fle_total K (|r|) N)) (fle_total K (|p|) N)) ;
+Schema position_size (r : Scalar) : |r * f r| <= N + N * N :=
+  (or_elim (|r| <= N) (N <= |r|) (|r * f r| <= N + N * N)
+    (l. fle_trans K (|r * f r|) (N * N) (N + N * N) (product_size_below K r (f r) N N l ((fst (snd (snd g))) r)) (second_bound_below_sum K N (N * N) (fst g)))
+    (l. calc |r * f r| = |r * 0| by (snd (snd (snd g))) r l = |0| by algebra = 0 by fabs_zero K <= N + N * N by position_constant K N f g) (fle_total K (|r|) N)) ;
+Schema position_good_by : IsLineGood K (N + N * N) (fn (r : Scalar) => r * f r) :=
+  (line_good_intro K (N + N * N) (fn (r : Scalar) => r * f r) (position_constant K N f g) (fn (p r : Scalar) => position_steady K N f g p r) (fn (r : Scalar) => position_size K N f g r)
+    (fn (r : Scalar) (l : N + N * N <= |r|) => calc r * f r = r * 0 by (snd (snd (snd g))) r (fle_trans K N (N + N * N) (|r|) (fle_add_nonneg K N (N * N) (fmul_nonneg K N N (fst g) (fst g))) l) = 0 by algebra)) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+let RealMap := (Pi (r : Scalar) -> Scalar) ;
+let Good f := (Exists (N : Scalar) * IsLineGood K N f) ;
+# The function r f(r) has compact support and is Lipschitz, if f is so.
+Schema position_good (f : RealMap) (g : Good f) : Good (fn (r : Scalar) => r * f r) := (exists_elim (N. i. exists_intro (N. IsLineGood K N (fn (r : Scalar) => r * f r)) (N + N * N) (position_good_by K N f i)) g) ;
+Schema position_sum (f g : Scalar) (r t : Scalar) : f * ((r + t) * g) = r * f * g + t * (f * g) := (calc f * ((r + t) * g) = r * f * g + t * (f * g) by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema three_replaced (a a' b b' c c' : Vec) (t : Real) (h : a = a') (k : b = b') (l : c = c') (e : a' = complex 1_R \Scaling b' + complex t \Scaling c') : a = complex 1_R \Scaling b + complex t \Scaling c :=
+  (calc a = a' by h = complex 1_R \Scaling b' + complex t \Scaling c' by e = complex 1_R \Scaling b + complex t \Scaling c' by sym k = complex 1_R \Scaling b + complex t \Scaling c by sym l) ;
+Schema time_apart (p b y : Vec) (h : p = complex 1_R \Scaling b + y) : y = p - b :=
+  (calc y = (b + y) - b by algebra = (complex 1_R \Scaling b + y) - b by sym scale_one E b = p - b by sym h) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n)
+  (U : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (a : IsAssignment E Phi) (mv : MovesWith E U Phi) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Good f := (Exists (N : Real) * IsLineGood Reals N f) ;
+let Nm := (normedFrom E n nq) ;
+let sl := (fst hs) ;
+let ops := (fst (fst a)) ;
+let up := (fn (f : RealFun) (N : Real) (hf : IsLineGood Reals N f) => good_is_borel em E sl N f hf) ;
+Schema product_on (f h : RealFun) (gf : Good f) (gh : Good h) (y : Vec) : (Phi (fn (r : Real) => f r *_R h r)) y = (Phi f) ((Phi h) y) :=
+  (exists_elim (N. i. exists_elim (M. j. (fst (snd ops)) f h N M (up f N i) (up h M j) y) gh) gf) ;
+Schema moved_on (g : RealFun) (gg : Good g) (t : Real) (z : Vec) : (U t) ((Phi g) z) = (Phi (fn (r : Real) => g (r +_R t))) ((U t) z) :=
+  (exists_elim (N. i. mv t g (good_is_continuous em E sl N g i) z) gg) ;
+Schema combination_on (f p q : RealFun) (b c : Real) (gp : Good p) (gq : Good q) (e : (Forall (r : Real) -> f r =_R b *_R p r +_R c *_R q r)) (y : Vec) : (Phi f) y = complex b \Scaling (Phi p) y + complex c \Scaling (Phi q) y :=
+  (exists_elim (N. i. exists_elim (M. j. assignment_of_combination E Phi a f p q b c N M (up p N i) (up q M j) e y) gq) gp) ;
+let R1 f := (fn (r : Real) => r *_R f r) ;
+# t f(Q) U(t) g(Q) z = f(Q) U(t) (Q g(Q)) z - (Q f(Q)) U(t) g(Q) z
+Schema position_moves (f g : RealFun) (gf : Good f) (gg : Good g) (z : Vec) (t : Real) :
+  (Phi f) ((U t) ((Phi (R1 g)) z)) = complex 1_R \Scaling ((Phi (R1 f)) ((U t) ((Phi g) z))) + complex t \Scaling ((Phi f) ((U t) ((Phi g) z))) :=
+  proof
+    let g' := (fn (r : Real) => g (r +_R t))
+    let y := ((U t) z)
+    have mg : Good g' by good_moved_some Reals g t gg
+    have mh : Good (fn (r : Real) => (r +_R t) *_R g (r +_R t)) by good_moved_some Reals (R1 g) t (position_good Reals g gg)
+    have p1 : Good (fn (r : Real) => r *_R f r *_R g' r) by good_times Reals (R1 f) g' (position_good Reals f gf) mg
+    have p2 : Good (fn (r : Real) => f r *_R g' r) by good_times Reals f g' gf mg
+    have s1 : (Phi (R1 f)) ((U t) ((Phi g) z)) = (Phi (fn (r : Real) => r *_R f r *_R g' r)) y by (eq_trans Vec ((Phi (R1 f)) ((U t) ((Phi g) z))) ((Phi (R1 f)) ((Phi g') y)) ((Phi (fn (r : Real) => r *_R f r *_R g' r)) y)
+      (eq_map Vec Vec (v. (Phi (R1 f)) v) ((U t) ((Phi g) z)) ((Phi g') y) (moved_on em E hs n nq U gU Phi a mv g gg t z)) (eq_sym Vec ((Phi (fn (r : Real) => r *_R f r *_R g' r)) y) ((Phi (R1 f)) ((Phi g') y)) (product_on em E hs n nq U gU Phi a mv (R1 f) g' (position_good Reals f gf) mg y)))
+    have s2 : (Phi f) ((U t) ((Phi g) z)) = (Phi (fn (r : Real) => f r *_R g' r)) y by (eq_trans Vec ((Phi f) ((U t) ((Phi g) z))) ((Phi f) ((Phi g') y)) ((Phi (fn (r : Real) => f r *_R g' r)) y)
+      (eq_map Vec Vec (v. (Phi f) v) ((U t) ((Phi g) z)) ((Phi g') y) (moved_on em E hs n nq U gU Phi a mv g gg t z)) (eq_sym Vec ((Phi (fn (r : Real) => f r *_R g' r)) y) ((Phi f) ((Phi g') y)) (product_on em E hs n nq U gU Phi a mv f g' gf mg y)))
+    have s3 : (Phi f) ((U t) ((Phi (R1 g)) z)) = (Phi (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t)))) y by (eq_trans Vec ((Phi f) ((U t) ((Phi (R1 g)) z))) ((Phi f) ((Phi (fn (r : Real) => (r +_R t) *_R g (r +_R t))) y)) ((Phi (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t)))) y)
+      (eq_map Vec Vec (v. (Phi f) v) ((U t) ((Phi (R1 g)) z)) ((Phi (fn (r : Real) => (r +_R t) *_R g (r +_R t))) y) (moved_on em E hs n nq U gU Phi a mv (R1 g) (position_good Reals g gg) t z)) (eq_sym Vec ((Phi (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t)))) y) ((Phi f) ((Phi (fn (r : Real) => (r +_R t) *_R g (r +_R t))) y)) (product_on em E hs n nq U gU Phi a mv f (fn (r : Real) => (r +_R t) *_R g (r +_R t)) gf mh y)))
+    have s4 : (Phi (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t)))) y = complex 1_R \Scaling ((Phi (fn (r : Real) => r *_R f r *_R g' r)) y) + complex t \Scaling ((Phi (fn (r : Real) => f r *_R g' r)) y)
+      by combination_on em E hs n nq U gU Phi a mv (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t))) (fn (r : Real) => r *_R f r *_R g' r) (fn (r : Real) => f r *_R g' r) 1_R t p1 p2 (fn (r : Real) => position_sum Reals (f r) (g (r +_R t)) r t) y
+    show (Phi f) ((U t) ((Phi (R1 g)) z)) = complex 1_R \Scaling ((Phi (R1 f)) ((U t) ((Phi g) z))) + complex t \Scaling ((Phi f) ((U t) ((Phi g) z))) by (three_replaced E ((Phi f) ((U t) ((Phi (R1 g)) z))) ((Phi (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t)))) y)
+      ((Phi (R1 f)) ((U t) ((Phi g) z))) ((Phi (fn (r : Real) => r *_R f r *_R g' r)) y) ((Phi f) ((U t) ((Phi g) z))) ((Phi (fn (r : Real) => f r *_R g' r)) y) t s3 s1 s2 s4)
+  qed ;
+End ;

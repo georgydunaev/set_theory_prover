@@ -1,0 +1,91 @@
+# texts/functional_analysis/curve_moments.obt
+# A closed set of curves whose integrals all lie in a subspace: then multiples of the values at 0 lie nearly in it.
+#
+# How to read the names (IsFullIntegral: full_integral.obt; the weights: peak_weights.obt):
+#   Fam u         u is one of the curves; they are continuous and 0 for large |t|
+#   Q v           v lies in the subspace
+#   KeepsInside p the curves p(t) u(t) are continuous and have their integrals in Q, for each u in Fam
+# Premises: for each u in Fam the curve t u(t) is a difference of two curves in Fam, and the integral of u lies in Q.
+# Proved:
+# - inside_combination, inside_times_time: KeepsInside holds for b p + d r and for t p(t), if it holds for p and r;
+# - inside_peak: so it holds for the weights c (T^2 - t^2)^n;
+# - value_nearly_inside: for each e > 0 there are I > 0 and v in Q with |v - I u(0)| <= I (e + e).
+#
+# [WHY] This takes the place of the uniqueness theorem of the Fourier transform: only polynomials in t are used (Theorem 2.95).
+use "peak_weights.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema combined_weights (b p d r : Scalar) (v : Vec E) : b \Scaling_E (p v) +_E d \Scaling_E (r v) =_E (b * p + d * r) v :=
+  (eq_trans (Vec E) (b \Scaling_E (p v) +_E d \Scaling_E (r v)) ((b * p) v +_E (d * r) v) ((b * p + d * r) v)
+    (calc b \Scaling_E (p v) +_E d \Scaling_E (r v) =_E (b * p) v +_E d \Scaling_E (r v) by sym mul_scaled K E b p v =_E (b * p) v +_E (d * r) v by sym mul_scaled K E d r v)
+    (eq_sym (Vec E) ((b * p + d * r) v) ((b * p) v +_E (d * r) v) (add_scaled K E (b * p) (d * r) v))) ;
+Schema curve_multiple_continuous (c : Scalar) (u : Path K E) (a b : Scalar) (h : CurveContinuous K E u a b) : CurveContinuous K E (fn (t : Scalar) => c \Scaling_E (u t)) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => exists_elim (q. i. exists_elim (d. j. exists_intro (d. Both (0 < d) (CurveNear K E (fn (t : Scalar) => c \Scaling_E (u t)) a b r e d)) d
+    (both (0 < d) (CurveNear K E (fn (t : Scalar) => c \Scaling_E (u t)) a b r e d) (fst j) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) =>
+      near_less K E (|c| * q) e (snd i) (c \Scaling_E (u s)) (c \Scaling_E (u r)) (near_scaled K E c q (u s) (u r) ((snd j) s as sb l))))) (h r ar rb q (fst i))) (short_enough K (|c|) (fabs_nonneg K c) e e0)) ;
+Schema scaled_twice_swapped (p t : Scalar) (v : Vec E) : p \Scaling_E (t v) =_E (t * p) v :=
+  (eq_trans (Vec E) (p \Scaling_E (t v)) ((p * t) v) ((t * p) v) (eq_sym (Vec E) ((p * t) v) (p \Scaling_E (t v)) (mul_scaled K E p t v)) (eq_map Scalar (Vec E) (x. x \Scaling_E v) (p * t) (t * p) (rmul_comm Ring p t))) ;
+Schema time_on_difference (p t : Scalar) (v v1 v2 : Vec E) (h : t v =_E v1 -_E v2) : 1 \Scaling_E (p v1) +_E (-1) \Scaling_E (p v2) =_E (t * p) v :=
+  (calc 1 \Scaling_E (p v1) +_E (-1) \Scaling_E (p v2) =_E p v1 +_E (-1) \Scaling_E (p v2) by one_scaled K E (p v1) =_E p v1 +_E (-_E (p v2)) by scaled_minus_one K E (p v2)
+    =_E p \Scaling_E (v1 -_E v2) by sym scaled_sub K E p v1 v2 =_E p \Scaling_E (t v) by eq_sym (Vec E) (t v) (v1 -_E v2) h =_E (t * p) v by scaled_twice_swapped K E p t v) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (B : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : UniqueChoice (rel (ring K)) (el (vecs E)))
+  (Q : (Pi (v : (el (vecs E))) -> prop)) (Fam : (Pi (u : Path K E) -> prop)) ;
+open normed_signs K ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+let Everywhere u := (Forall (a b : Scalar) -> CurveContinuous K E u a b) ;
+let Far u := (Exists (N : Scalar) * Both (0 <= N) (Forall (t : Scalar) (l : N <= |t|) -> u t =_E 0_E)) ;
+# See the head of the file.
+# Example: p(t) = 1, by the premises below.
+# Counterexample: E = R, Q v says v = 0, and Fam has only the curve u(t) = t max(0, 1 - |t|): then p(t) = t fails, as t u(t) has a positive integral.
+abbrevFm KeepsInside (p : RealMap) := (Forall (u : Path K E) (f : Fam u) -> Both (Everywhere (fn (t : Scalar) => p t \Scaling_E u t)) (Forall (v : Vec E) (i : IsFullIntegral K E (fn (t : Scalar) => p t \Scaling_E u t) v) -> Q v)) ;
+let In p := (KeepsInside em K complete E B cc uc Q Fam p) ;
+Section (qc : (Forall (b d : Scalar) (v w : Vec E) (i : Q v) (j : Q w) -> Q (b \Scaling_E v +_E d \Scaling_E w))) (far : (Forall (u : Path K E) (f : Fam u) -> Far u)) ;
+Schema curve_of_nothing (r : Scalar) (v : Vec E) (h : v =_E 0_E) : r \Scaling_E v =_E 0_E := (eq_trans (Vec E) (r \Scaling_E v) (r \Scaling_E 0_E) 0_E (eq_map (Vec E) (Vec E) (x. r \Scaling_E x) v 0_E h) (scaled_zero K E r)) ;
+Schema inside_integral (p : RealMap) (h : In p) (u : Path K E) (f : Fam u) : (Exists (v : Vec E) * Both (IsFullIntegral K E (fn (t : Scalar) => p t \Scaling_E u t) v) (Q v)) :=
+  (exists_elim (N. i. exists_elim (v. j. exists_intro (v. Both (IsFullIntegral K E (fn (t : Scalar) => p t \Scaling_E u t) v) (Q v)) v (both (IsFullIntegral K E (fn (t : Scalar) => p t \Scaling_E u t) v) (Q v) j ((snd (h u f)) v j)))
+    (full_exists em K complete E B cc uc (fn (t : Scalar) => p t \Scaling_E u t) (fst (h u f)) N (fst i) (fn (t : Scalar) (l : N <= |t|) => curve_of_nothing em K complete E B cc uc Q Fam qc far (p t) (u t) ((snd i) t l)))) (far u f)) ;
+# If the curve w is b p u + d r u', then it is continuous with its integral in Q.
+Schema inside_from_two (p r : RealMap) (h : In p) (k : In r) (u u' : Path K E) (f : Fam u) (f' : Fam u') (b d : Scalar) (w : Path K E)
+  (e : (Forall (t : Scalar) -> b \Scaling_E (p t \Scaling_E u t) +_E d \Scaling_E (r t \Scaling_E u' t) =_E w t)) : Both (Everywhere w) (Forall (v : Vec E) (i : IsFullIntegral K E w v) -> Q v) :=
+  proof
+    let c1 := (fn (t : Scalar) => p t \Scaling_E u t)
+    let c2 := (fn (t : Scalar) => r t \Scaling_E u' t)
+    let s := (fn (t : Scalar) => b \Scaling_E (c1 t) +_E d \Scaling_E (c2 t))
+    have co : Everywhere w by (fn (a' b' : Scalar) => curve_same_continuous em K E s w a' b' e (curves_add_continuous em K E (fn (t : Scalar) => b \Scaling_E (c1 t)) (fn (t : Scalar) => d \Scaling_E (c2 t)) a' b'
+      (curve_multiple_continuous K E b c1 a' b' ((fst (h u f)) a' b')) (curve_multiple_continuous K E d c2 a' b' ((fst (k u' f')) a' b'))))
+    have q : (Forall (v : Vec E) (i : IsFullIntegral K E w v) -> Q v) by (fn (v : Vec E) (i : IsFullIntegral K E w v) => exists_elim (v1. j1. exists_elim (v2. j2.
+      transport (Vec E) (z. Q z) (b \Scaling_E v1 +_E d \Scaling_E v2) v (full_unique em K complete E w (b \Scaling_E v1 +_E d \Scaling_E v2) v (full_same em K complete E s w (b \Scaling_E v1 +_E d \Scaling_E v2) e
+        (full_sum em K complete E (fn (t : Scalar) => b \Scaling_E (c1 t)) (fn (t : Scalar) => d \Scaling_E (c2 t)) (b \Scaling_E v1) (d \Scaling_E v2) (full_multiple em K complete E b c1 v1 (fst j1)) (full_multiple em K complete E d c2 v2 (fst j2)))) i)
+      (qc b d v1 v2 (snd j1) (snd j2))) (inside_integral em K complete E B cc uc Q Fam qc far r k u' f')) (inside_integral em K complete E B cc uc Q Fam qc far p h u f))
+    show Both (Everywhere w) (Forall (v : Vec E) (i : IsFullIntegral K E w v) -> Q v) by co and q
+  qed ;
+Schema inside_combination (p r s : RealMap) (h : In p) (k : In r) (b d : Scalar) (e : (Forall (t : Scalar) -> b * p t + d * r t = s t)) : In s :=
+  (fn (u : Path K E) (f : Fam u) => inside_from_two em K complete E B cc uc Q Fam qc far p r h k u u f f b d (fn (t : Scalar) => s t \Scaling_E u t)
+    (fn (t : Scalar) => eq_trans (Vec E) (b \Scaling_E (p t \Scaling_E u t) +_E d \Scaling_E (r t \Scaling_E u t)) ((b * p t + d * r t) \Scaling_E u t) (s t \Scaling_E u t) (combined_weights K E b (p t) d (r t) (u t))
+      (eq_map Scalar (Vec E) (x. x \Scaling_E u t) (b * p t + d * r t) (s t) (e t)))) ;
+Section (move : (Forall (u : Path K E) (f : Fam u) -> (Exists (u1 : Path K E) * (Exists (u2 : Path K E) * Both (Both (Fam u1) (Fam u2)) (Forall (t : Scalar) -> t \Scaling_E u t =_E u1 t -_E u2 t))))) ;
+Schema inside_times_time (p : RealMap) (h : In p) : In (fn (t : Scalar) => t * p t) :=
+  (fn (u : Path K E) (f : Fam u) => exists_elim (u1. i. exists_elim (u2. j. inside_from_two em K complete E B cc uc Q Fam qc far p p h h u1 u2 (fst (fst j)) (snd (fst j)) 1 (-1) (fn (t : Scalar) => (t * p t) \Scaling_E u t)
+    (fn (t : Scalar) => time_on_difference K E (p t) t (u t) (u1 t) (u2 t) ((snd j) t))) i) (move u f)) ;
+Section (start : In (fn (t : Scalar) => 1)) (T : Scalar) (T0 : 0 < T) ;
+Schema next_peak (c s t x : Scalar) : (c * s) * x + (-c) * (t * (t * x)) = c * ((s - t * t) * x) := (calc (c * s) * x + (-c) * (t * (t * x)) = c * ((s - t * t) * x) by algebra) ;
+Schema inside_peak (n : Nat) : In (fn (t : Scalar) => peakWeight em K T T0 n t) :=
+  (nat_rec (n. In (fn (t : Scalar) => peakWeight em K T T0 n t)) start (n. h. inside_combination em K complete E B cc uc Q Fam qc far (fn (t : Scalar) => peakWeight em K T T0 n t) (fn (t : Scalar) => t * (t * peakWeight em K T T0 n t)) (fn (t : Scalar) => peakWeight em K T T0 (succ n) t) h
+    (inside_times_time em K complete E B cc uc Q Fam qc far move (fn (t : Scalar) => t * peakWeight em K T T0 n t) (inside_times_time em K complete E B cc uc Q Fam qc far move (fn (t : Scalar) => peakWeight em K T T0 n t) h))
+    (peakFactor em K T T0 n * (T * T)) (-(peakFactor em K T T0 n)) (fn (t : Scalar) => next_peak em K complete E B cc uc Q Fam qc far move start T T0 (peakFactor em K T T0 n) (T * T) t (peakWeight em K T T0 n t))) n) ;
+End ;
+Schema nearly_inside_window (start : In (fn (t : Scalar) => 1)) (u : Path K E) (f : Fam u) (e : Scalar) (e0 : 0 < e) (T : Scalar) (T0 : 0 < T) (co : CurveContinuous K E u (-T) T) (z : (Forall (t : Scalar) (l : T <= |t|) -> u t =_E 0_E)) : (Exists (I : Scalar) * (Exists (v : Vec E) * Both (0 < I) (Both (Q v) (|v -_E I \Scaling_E u 0|_E <= I * (e + e))))) :=
+  (exists_elim (n. i. exists_elim (I. j. exists_elim (v. k. exists_intro (I. (Exists (v : Vec E) * Both (0 < I) (Both (Q v) (|v -_E I \Scaling_E u 0|_E <= I * (e + e))))) I
+    (exists_intro (v. Both (0 < I) (Both (Q v) (|v -_E I \Scaling_E u 0|_E <= I * (e + e)))) v (both (0 < I) (Both (Q v) (|v -_E I \Scaling_E u 0|_E <= I * (e + e))) (fst j) (both (Q v) (|v -_E I \Scaling_E u 0|_E <= I * (e + e)) (snd k) ((snd j) v (fst k))))))
+    (inside_integral em K complete E B cc uc Q Fam qc far (fn (t : Scalar) => peakWeight em K T T0 n t) (inside_peak em K complete E B cc uc Q Fam qc far move start T T0 n) u f)) i)
+    (peak_average em K complete E T T0 u co z e e0)) ;
+# See the head of the file.
+Schema value_nearly_inside (start : In (fn (t : Scalar) => 1)) (co : (Forall (u : Path K E) (f : Fam u) -> Everywhere u)) (u : Path K E) (f : Fam u) (e : Scalar) (e0 : 0 < e) : (Exists (I : Scalar) * (Exists (v : Vec E) * Both (0 < I) (Both (Q v) (|v -_E I \Scaling_E u 0|_E <= I * (e + e))))) :=
+  (exists_elim (N. i. nearly_inside_window em K complete E B cc uc Q Fam qc far move start u f e e0 (N + 1) (fadd_pos_right K N 1 (fst i) (fzero_lt_one K)) (co u f (-(N + 1)) (N + 1))
+    (fn (t : Scalar) (l : N + 1 <= |t|) => (snd i) t (fle_trans K N (N + 1) (|t|) (fle_add_nonneg K N 1 (fst (fzero_lt_one K))) l))) (far u f)) ;
+End ;
+End ;
+End ;
