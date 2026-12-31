@@ -38,7 +38,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.51, 2.54, 2.55 | first properties | part: for contraction semigroups (`hille_yosida.obt`, `generator_resolvents.obt`, `hille_yosida_converse.obt`) |
 | 2.57 | the generator determines the semigroup | `generated_unique`, for contraction semigroups; `growing_unique` for the bound e^(Mt) |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
-| 2.62, 2.63 | the same for general semigroups | part: `growing_semigroup.obt`, for the bound e^(Mt) with the constant 1 before it |
+| 2.62, 2.63 | the same for general semigroups | `general_semigroups.obt` (with `largest_value_norm.obt`, `power_bounded_steps.obt`), for M e^(wt) with w >= 0; `growing_semigroup.obt` has M = 1; open: the integral 2.62 ii) for them |
 | 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
 | 2.71 | a generator from the adjoint operator | `dissipative_adjoint.obt` |
