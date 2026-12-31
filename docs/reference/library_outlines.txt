@@ -430,6 +430,10 @@ functional_analysis/wave_slopes | The multiplications by e^(itx) and their slope
 functional_analysis/product_span | The span of the products a(x) w(y) and three groups on it
 functional_analysis/wave_plane | Position and momentum without the Weyl relation, on functions on the plane
 functional_analysis/wave_multiplier | The unitary group of the multiplications by e^(itx)
+functional_analysis/wave_example | Example 2.97 from multiplications by cos(tx) and sin(tx)
+functional_analysis/multiplier_rules | From pointwise laws of functions to laws of operators on L^2
+functional_analysis/wave_multiplier_l2 | The multiplications by cos(tx) and sin(tx) on L^2 of the plane
+functional_analysis/wave_example_l2 | Position and momentum without the Weyl relation, on L^2 of the plane
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
