@@ -15,9 +15,12 @@ use "../functional_analysis/hille_yosida_converse.obt" ;
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 # Example: T(t) = e^(-t) on R, Q(r) x = -e^(-r) x and c = 1. Counterexample: the same T with Q = 0.
-abbrevFm HasSlopeMaps (T Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) := (Forall (r : Scalar) (r0 : 0 < r) (x : Vec E) -> Both (HasSlope0 K E T ((T r) x) (-_E ((Q r) x))) (r * |(Q r) x|_E <= c r * |x|_E)) ;
+abbrevFm HasSlopeMaps (T Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) := (Forall (r : Scalar) (r0 : 0 < r) (x : Vec E) -> Both (HasSlope0 K E T ((T r) x) (-_E (Q r) x)) (r * |(Q r) x|_E <= c r * |x|_E)) ;
 # Example: X(t) = t^2 and W(t) = 2 t on R. Counterexample: X(t) = t^2 and W(t) = t.
 abbrevFm IsSlopeCurve (X W : Path K E) := (Forall (t : Scalar) (t0 : 0 < t) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (h : Scalar) (l : |h| <= c) -> IsNear K E (|h| * e) (X (t + h)) (X t +_E h \Scaling_E W t)))) ;
+# The slope of X at the time t, from the point at half the time.
+# Example: Q(r) = -e^(-r) and X(t) = e^(-t) on R give the path t -> -e^(-t).
+abbrevTerm orbitSlope (Q : TimeFamily K E) (X : Path K E) : Path K E := (fn (t : Scalar) => (Q (half * t)) (X (half * t))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M)) (bT : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (T r) (finv K (d r)))) ;
@@ -31,4 +34,51 @@ Schema slope_past_semigroup (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (s : HasSlo
             (eq_trans (linear_sub K E E (T t) (lT t) x (h \Scaling_E y)) (eq_map (z. (T t) x -_E z) ((snd (lT t)) h y)))
             (near_through K E (T t) (lT t) (inv (d t)) (bound_above_zero em K E T lT sT cT M d i M0 bT t t0) (bT t t0) (h * q) ((T h) x) (x -_E h \Scaling_E y) ((snd a) h h0 l)))))))) (s q (fst hq))))
     (short_enough (bound_above_zero em K E T lT sT cT M d i M0 bT t t0) e0))) ;
+Schema slope_at_same_point (x x' y : Vec E) (e : x =_E x') (s : HasSlope0 K E T x y) : HasSlope0 K E T x' y := (transport (Vec E) (z. HasSlope0 K E T z y) x x' e s) ;
+Schema orbit_point_split (X : Path K E) (o : IsOrbit K E T X) (a s t : Scalar) (a0 : 0 <= a) (s0 : 0 < s) (e : a + s = t) : (T a) (X s) =_E X t := (eq_trans (o a s a0 s0) (eq_map (z. X z) e)) ;
+
+Schema later_time_positive (h s : Scalar) (h0 : 0 <= h) (s0 : 0 < s) : 0 < h + s := (flt_le_trans s0 (fle_of_sub (transport Scalar (z. 0 <= z) h (h + s - s) (calc h = h + s - s by algebra) h0))) ;
+Schema family_of_opposite (h : Scalar) (x : Vec E) : (T h) (-_E x) =_E -_E (T h) x := (group_hom_neg (vecs E) (vecs E) (x. (T h) x) (x. y. ((fst (lT h)) x) y) x) ;
+Schema opposites_equal (x y z : Vec E) (e : z =_E -_E x) (e' : z =_E -_E y) : x =_E y :=
+  (eq_trans (calc x =_E -_E (-_E x) by algebra) (eq_trans (eq_map (z. -_E z) (eq_trans (eq_sym e) e')) (calc -_E (-_E y) =_E y by algebra))) ;
+
+Section (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) (sm : HasSlopeMaps K E T Q c) (X : Path K E) (o : IsOrbit K E T X) ;
+let slopeHere := (orbitSlope K E Q X) ;
+Schema slope_on_orbit (t : Scalar) (t0 : 0 < t) : HasSlope0 K E T (X t) (-_E slopeHere t) :=
+  (slope_at_same_point em K E T lT sT cT M d i M0 bT ((T (half * t)) (X (half * t))) (X t) (-_E slopeHere t)
+    (orbit_point_split em K E T lT sT cT M d i M0 bT X o (half * t) (half * t) t (fst (half_time_positive K t t0)) (half_time_positive K t t0) (fhalf_sum K t))
+    (fst (sm (half * t) (half_time_positive K t t0) (X (half * t))))) ;
+Schema slope_is_orbit : IsOrbit K E T slopeHere :=
+  (fn (h s : Scalar) (h0 : 0 <= h) (s0 : 0 < s) =>
+    (opposites_equal em K E T lT sT cT M d i M0 bT ((T h) (slopeHere s)) (slopeHere (h + s)) ((T h) (-_E slopeHere s)) (family_of_opposite em K E T lT sT cT M d i M0 bT h (slopeHere s))
+      (one_slope K E T (X (h + s)) ((T h) (-_E slopeHere s)) (-_E slopeHere (h + s))
+        (slope_at_same_point em K E T lT sT cT M d i M0 bT ((T h) (X s)) (X (h + s)) ((T h) (-_E slopeHere s)) (o h s h0 s0) (slope_past_semigroup em K E T lT sT cT M d i M0 bT h h0 (X s) (-_E slopeHere s) (slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o s s0)))
+        (slope_on_orbit em K E T lT sT cT M d i M0 bT Q c sm X o (h + s) (later_time_positive em K E T lT sT cT M d i M0 bT h s h0 s0))))) ;
+# ---- the slope on the right and on the left ----
+Schema forward_from_slope0 (t h e : Scalar) (t0 : 0 < t) (h0 : 0 <= h) (n : IsNear K E (h * e) ((T h) (X t)) (X t -_E h \Scaling_E (-_E slopeHere t))) : IsNear K E (h * e) (X (h + t)) (X t +_E h \Scaling_E slopeHere t) :=
+  (near_replaced K E (h * e) ((T h) (X t)) (X (h + t)) (X t -_E h \Scaling_E (-_E slopeHere t)) (X t +_E h \Scaling_E slopeHere t) (o h t h0 t0)
+    (eq_trans (eq_map (z. X t -_E z) (scaled_neg K E h (slopeHere t))) (calc X t -_E (-_E (h \Scaling_E slopeHere t)) =_E X t +_E h \Scaling_E slopeHere t by algebra)) n) ;
+# X(a) is near X(a + k) - k W(a + k)
+Schema start_from_later (a k q : Scalar) (a0 : 0 < a) (k0 : 0 <= k) (n : IsNear K E (k * (half * q)) ((T k) (X a)) (X a -_E k \Scaling_E (-_E slopeHere a))) (m : IsNear K E (half * q) ((T k) (slopeHere a)) (slopeHere a))
+    : IsNear K E (k * q) (X a) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) :=
+  (near_flip K E (k * q) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X a)
+    (near_replaced K E (k * q) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X a +_E k \Scaling_E slopeHere a -_E k \Scaling_E slopeHere a) (X a) (refl (X (k + a) -_E k \Scaling_E slopeHere (k + a)))
+      (calc X a +_E k \Scaling_E slopeHere a -_E k \Scaling_E slopeHere a =_E X a by algebra)
+      (transport Scalar (z. IsNear K E z (X (k + a) -_E k \Scaling_E slopeHere (k + a)) (X a +_E k \Scaling_E slopeHere a -_E k \Scaling_E slopeHere a)) (k * (half * q) + k * (half * q)) (k * q)
+        (eq_trans (calc k * (half * q) + k * (half * q) = k * (half * q + half * q) by algebra) (eq_map (z. k * z) (fhalf_sum K q)))
+        (near_difference K E (k * (half * q)) (k * (half * q)) (X (k + a)) (X a +_E k \Scaling_E slopeHere a) (k \Scaling_E slopeHere (k + a)) (k \Scaling_E slopeHere a)
+          (forward_from_slope0 em K E T lT sT cT M d i M0 bT Q c sm X o a k (half * q) a0 k0 n)
+          (near_scaled_number K E k k0 (half * q) (slopeHere (k + a)) (slopeHere a) (near_replaced K E (half * q) ((T k) (slopeHere a)) (slopeHere (k + a)) (slopeHere a) (slopeHere a) ((slope_is_orbit em K E T lT sT cT M d i M0 bT Q c sm X o) k a k0 a0) (refl (slopeHere a)) m)))))) ;
+Schema backward_moved (a k q : Scalar) (a0 : 0 < a) (k0 : 0 <= k) (l : k <= a) (n : IsNear K E (k * q) (X a) (X (k + a) -_E k \Scaling_E slopeHere (k + a)))
+    : IsNear K E (inv (d a) * (k * q)) (X (a + a - k)) (X (a + a) -_E k \Scaling_E slopeHere (a + a)) :=
+  (near_less K E (inv (d (a - k)) * (k * q)) (inv (d a) * (k * q)) (fmul_le_right (fle_trans (norm_nonneg K E (X a -_E (X (k + a) -_E k \Scaling_E slopeHere (k + a)))) n) (growth_below K M d i a (a - k) (fsub_nonneg l) (fle_of_sub (transport Scalar (z. 0 <= z) k (a - (a - k)) (calc k = a - (a - k) by algebra) k0))))
+    (X (a + a - k)) (X (a + a) -_E k \Scaling_E slopeHere (a + a))
+    (near_replaced K E (inv (d (a - k)) * (k * q)) ((T (a - k)) (X a)) (X (a + a - k)) ((T (a - k)) (X (k + a) -_E k \Scaling_E slopeHere (k + a))) (X (a + a) -_E k \Scaling_E slopeHere (a + a))
+      (orbit_point_split em K E T lT sT cT M d i M0 bT X o (a - k) a (a + a - k) (fsub_nonneg l) a0 (calc a - k + a = a + a - k by algebra))
+      (eq_trans (linear_sub K E E (T (a - k)) (lT (a - k)) (X (k + a)) (k \Scaling_E slopeHere (k + a)))
+        (group_sub_eq (vecs E) ((T (a - k)) (X (k + a))) (X (a + a)) ((T (a - k)) (k \Scaling_E slopeHere (k + a))) (k \Scaling_E slopeHere (a + a))
+          (orbit_point_split em K E T lT sT cT M d i M0 bT X o (a - k) (k + a) (a + a) (fsub_nonneg l) (later_time_positive em K E T lT sT cT M d i M0 bT k a k0 a0) (calc a - k + (k + a) = a + a by algebra))
+          (eq_trans ((snd (lT (a - k))) k (slopeHere (k + a))) (eq_map (z. k \Scaling_E z) (orbit_point_split em K E T lT sT cT M d i M0 bT slopeHere (slope_is_orbit em K E T lT sT cT M d i M0 bT Q c sm X o) (a - k) (k + a) (a + a) (fsub_nonneg l) (later_time_positive em K E T lT sT cT M d i M0 bT k a k0 a0) (calc a - k + (k + a) = a + a by algebra))))))
+      (near_through K E (T (a - k)) (lT (a - k)) (inv (d (a - k))) (bound_above_zero em K E T lT sT cT M d i M0 bT (a - k) (fsub_nonneg l)) (bT (a - k) (fsub_nonneg l)) (k * q) (X a) (X (k + a) -_E k \Scaling_E slopeHere (k + a)) n))) ;
+End ;
 End ;
