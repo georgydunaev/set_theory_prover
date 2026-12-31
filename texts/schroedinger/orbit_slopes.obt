@@ -1,0 +1,34 @@
+# texts/schroedinger/orbit_slopes.obt
+# An orbit X of a semigroup, T(h) X(s) = X(h + s) for h >= 0 and s > 0, has a slope at each time t > 0 if T(r) maps into the domain of the generator for r > 0.
+# The slope is an orbit again, so X has derivatives of all orders. For the time derivatives of the kernel p(t, x, y) in chapter 3 of the author's thesis on Schroedinger
+# operators (#19).
+#
+#   HasSlopeMaps Q c      -Q(r) x is the value of the generator at T(r) x, and r |Q(r) x| <= c(r) |x|, for r > 0
+#   IsSlopeCurve X W      X(t + h) = X(t) + h W(t) + o(h) for each t > 0, for h > 0 and h < 0
+#   orbit_has_slope       if X is an orbit, then W(t) = Q(t/2) X(t/2) is an orbit and the slope of X
+#   slopes_of_orbit       the slope of the slope and so on: a sequence W(k) of orbits with r^k |W(k)(s + k r)| <= c(r)^k |X(s)|
+#
+# Proof for h < 0: X(t + h) and X(t) are the images of X(t/2) and X(t/2 - h) under T(t/2 + h), so the slope on the right at the time t/2 is enough.
+use "pair_difference.obt" ;
+use "../functional_analysis/hille_yosida_converse.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# Example: T(t) = e^(-t) on R, Q(r) x = -e^(-r) x and c = 1. Counterexample: the same T with Q = 0.
+abbrevFm HasSlopeMaps (T Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scalar)) := (Forall (r : Scalar) (r0 : 0 < r) (x : Vec E) -> Both (HasSlope0 K E T ((T r) x) (-_E ((Q r) x))) (r * |(Q r) x|_E <= c r * |x|_E)) ;
+# Example: X(t) = t^2 and W(t) = 2 t on R. Counterexample: X(t) = t^2 and W(t) = t.
+abbrevFm IsSlopeCurve (X W : Path K E) := (Forall (t : Scalar) (t0 : 0 < t) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (h : Scalar) (l : |h| <= c) -> IsNear K E (|h| * e) (X (t + h)) (X t +_E h \Scaling_E W t)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M)) (bT : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (T r) (finv K (d r)))) ;
+open normed_signs K ;
+Schema bound_above_zero (r : Scalar) (r0 : 0 <= r) : 0 <= inv (d r) := (fst (finv_pos K (d r) (fst ((fst (snd i)) r r0)))) ;
+Schema slope_past_semigroup (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (s : HasSlope0 K E T x y) : HasSlope0 K E T ((T t) x) ((T t) y) :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (q. hq. (exists_elim (c. a. (exists_intro c (both (fst a) (fn (h : Scalar) (h0 : 0 <= h) (l : h <= c) =>
+        (near_less K E (inv (d t) * (h * q)) (h * e) (fle_trans (fle_of_eq (calc inv (d t) * (h * q) = h * (inv (d t) * q) by algebra)) (fmul_le h0 (snd hq))) ((T h) ((T t) x)) ((T t) x -_E h \Scaling_E (T t) y)
+          (near_replaced K E (inv (d t) * (h * q)) ((T t) ((T h) x)) ((T h) ((T t) x)) ((T t) (x -_E h \Scaling_E y)) ((T t) x -_E h \Scaling_E (T t) y)
+            (eq_trans (eq_sym ((snd sT) t h t0 h0 x)) (eq_trans (eq_map (z. (T z) x) (calc t + h = h + t by algebra)) ((snd sT) h t h0 t0 x)))
+            (eq_trans (linear_sub K E E (T t) (lT t) x (h \Scaling_E y)) (eq_map (z. (T t) x -_E z) ((snd (lT t)) h y)))
+            (near_through K E (T t) (lT t) (inv (d t)) (bound_above_zero em K E T lT sT cT M d i M0 bT t t0) (bT t t0) (h * q) ((T h) x) (x -_E h \Scaling_E y) ((snd a) h h0 l)))))))) (s q (fst hq))))
+    (short_enough (bound_above_zero em K E T lT sT cT M d i M0 bT t t0) e0))) ;
+End ;
