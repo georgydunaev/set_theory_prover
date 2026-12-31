@@ -1213,6 +1213,7 @@ mktds/mktds_polynomial_products | Example 2: products of polynomials
 One primitive recursive function gives the product p of two polynomials f and g, another a proof in Peano arithmetic of f · g = p.
 mktds/mktds_inner_polynomials | Polynomials in Peano arithmetic
 A formula of Peano arithmetic says "this is the number of a polynomial": some finite set shows how the polynomial is built from powers of the variable and numerals.
+mktds/mktds_inner_polynomial_laws | Formulas about the numbers of polynomials
 mktds/mktds_inner_polynomial_sums | Sums and multiples of polynomials in a complete extension
 mktds/mktds_inner_product_selector | Example 2 in Peano arithmetic
 Peano arithmetic proves for all numbers y and z of polynomials: y · z = u has a proof for the number u of some polynomial. The selector takes the least pair of such a number and its proof.
