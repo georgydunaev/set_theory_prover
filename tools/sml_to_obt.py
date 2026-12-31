@@ -15,9 +15,8 @@ The files are read in this order, as one program. What is written:
   out and reported.
 - int and char become Nat. So `a - b` is 0 where Standard ML gives a negative number; each `-` is reported, and a negative literal refused.
 Refused, with the line: a reference that is passed on as a value, `while`, functors, a function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
-
-Translated, but not run: a list of functions or a pair with one, reported too. The programs that `./obelisk compile` makes stop at a rule
-that names a type twice if that type is one of functions.
+- a function value has the type (Fun A B) of std/sml.obt, so a list or a record can hold it. The type of a record gets a declaration of its own.
+- a local function that is used for one type only gets this type.
 
 Not trusted: `./obelisk check` checks the types of the result, and a test must compare its answers with those of the original
 (tests/test_sml_to_obt.py). The method: docs/want/SELF_HOSTING_PLAN.md, item 8."""
@@ -190,8 +189,13 @@ class Constant:
         self.rules, self.free = [], None
 
 
+class ForAnyType(Exception):
+    """A function takes the record type with these labels for any types of its fields"""
+
+
 class Translator:
-    def __init__(self, texts, uses=()):
+    def __init__(self, texts, uses=(), general=()):
+        self.general = general    # record types that get no declaration of their own (own)
         basis = (ROOT / "tools/sml_basis.ML").read_text()
         self.inference = S.Inference(basis, PRIMITIVES)
         self.program = self.inference.run(texts)
@@ -277,10 +281,13 @@ class Translator:
 
     def own(self, t):
         """A record type without type variables has a declaration of its own: with a type argument for each field, (Record String (Fun ...) ...),
-        it would be written out wherever the record is named. The new type, or None."""
+        it would be written out wherever the record is named. The new type, or None. If a function takes such records for any types of the fields, there
+        must be one type for all of them, so `translate` begins again."""
         t = S.prune(t)
-        if not isinstance(t, S.Con) or t.name[0] != "{" or S.variables(t, []) or len(t.args) < 3:
+        if not isinstance(t, S.Con) or t.name[0] != "{" or t.name in self.general or len(t.args) < 3:
             return None
+        if S.variables(t, []):
+            raise ForAnyType(t.name)
         key = " ".join(["own", t.name, *map(self.type, t.args)])
         if key not in self.own_types:
             name = self.inference.record_names.get(t.name, "Fields")
@@ -1454,8 +1461,14 @@ def translate(texts, folder, header=""):
     """(theory file for the program, warnings); folder: where the file is put, for its `use` lines"""
     import os
     std = os.path.relpath(ROOT / "program/obt/std", folder)
-    t = Translator(texts, ["sml.obt"])
-    text = t.run(header)
+    general = set()
+    while True:
+        try:
+            t = Translator(texts, ["sml.obt"], general)
+            text = t.run(header)
+            break
+        except ForAnyType as found:
+            general.add(found.args[0])
     left = [f"left out: {x}" for x in t.inference.left]
     return re.sub(r'^use "', lambda _: f'use "{std}/', text, flags=re.M), t.warnings + left
 

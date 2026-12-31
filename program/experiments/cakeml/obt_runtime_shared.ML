@@ -144,6 +144,7 @@ struct
         | _ => other ()
     end
 
+  (* the string of the codes below 256 in a list, all computed now, as its rules do; NONE: something is no list or no number *)
   fun pack (l : Th, seen) =
     case force l of
         C ("nil", [_]) => SOME (S (stringOfBytes (List.rev seen)))

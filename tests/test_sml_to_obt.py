@@ -84,7 +84,7 @@ class TestSmlToObt(unittest.TestCase):
         """The translated reader and printer print what the originals print: for the theorems of nbgt/theorems.nbgt, and for each theorem with one word changed"""
         whole = (ROOT / "program/nbgt/theorems.nbgt").read_text()
         header, *theorems = re.split(r"\n(?=theorem )", re.sub(r" *#.*", "", whole))
-        chance, texts = random.Random(2), [whole, "", "theory NBG;", header + "\ntheorem"]
+        chance, texts = random.Random(2), [whole, "", "theory NBG;", header + "\ntheorem", "\n".join([header, theorems[0], theorems[0]])]
         for theorem in theorems[:-1]:    # the last one has the longest proof, and is in the whole file
             words = re.findall(r"\w+|[^\w\s]+|\s+", theorem)
             places = [i for i, w in enumerate(words) if w.strip()]
@@ -97,7 +97,7 @@ class TestSmlToObt(unittest.TestCase):
         got = self.run_checked(self.program(*files), input="\f".join(texts))
         parts, found = expected.split("----\n"), got.split("----\n")
         self.assertEqual(len(parts), len(texts))
-        for message in ("expected ", "is taken", "does not", "no hypothesis", "free names"):
+        for message in ("expected ", "is taken", "the premise is", "the reason proves", "no hypothesis", "free names"):
             self.assertTrue(any(message in part for part in parts), message)
         self.assertEqual([(t[-600:], a, b) for t, a, b in zip(texts, parts, found) if a != b][:1], [])
         self.assertEqual(got, expected)

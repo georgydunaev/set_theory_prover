@@ -164,17 +164,18 @@ struct
         | (v, w) => (SOME (go (rest v, rest w)) handle Other => NONE)
     end
 
-  (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
-     addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality and order of strings
-     and the string of given codes
-     (obt_extract.ML recognizes them) compute here on unbounded integers, bytes and SML strings; their rules would take a step
-     for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
+  (* the string of the codes below 256 in a list, all computed now, as its rules do; NONE: something is no list or no number *)
   fun pack (l : Th, seen) =
     case force l of
         C ("nil", [_]) => SOME (S (String.implode (List.rev seen)))
       | C ("cons", [_, n, rest]) => (case number n of SOME k => pack (rest, if k < 256 then Char.chr (IntInf.toInt k) :: seen else seen) | NONE => NONE)
       | _ => NONE
 
+  (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
+     addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality and order of strings
+     the string of given codes, and two strings joined
+     (obt_extract.ML recognizes them) compute here on unbounded integers, bytes and SML strings; their rules would take a step
+     for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
     let
       fun truth b = C (if b then "true" else "false", [])
