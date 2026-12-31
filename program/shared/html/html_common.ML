@@ -295,8 +295,8 @@ val outline_mktd2_stem = system_file nameMKTD2 "outline";
 val mktd3_library_stem = system_file nameMKTD3 "library";
 val mktd2_library_stem = system_file nameMKTD2 "library";
 val mktd2_entries_page = system_file nameMKTD2 "entries.html";
-(* [WHY] A row that stands for a family (type or symbol parameters, or a
-   sort indexed by a sort) is labelled with its kind and this word: "Thm Schema", "Typ Schema". *)
+(* [WHY] A row that stands for a family (type or symbol parameters)
+   is labelled with its kind and this word: "Thm Schema", "Typ Schema". *)
 val schemaWord = "Schema";
 (* [WHY] In the outlines a constant or other symbol is declared with the kind
    "Symb" (formerly "Con") and its type at the metalevel; its notation follows as a separate

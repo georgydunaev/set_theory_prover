@@ -9,8 +9,8 @@ datatype symbol_role =
   | RoleMeta         (* a reflective symbol: speaks about syntax or derivability *)
   | RoleNotation     (* punctuation or part of a binder; carries no meaning of its own *)
   | RoleSort         (* the name of a sort or type *)
-  | RoleSortFamily   (* a family of sorts indexed by a sort (A to A.Expression); not itself a
-                        sort, shown as "Typ Schema" *)
+  | RoleSortConstructor   (* takes a sort and gives a sort (A to A.Expression); not itself a
+                             sort, shown as "Sort Constructor" *)
   | RoleVariable     (* letters used as variables *)
   | RoleAnnotation   (* printer annotation, only in displayed formulas with sorts *)
   | RoleMetatheory   (* notation of the metatheory (semantic values); in neither language *)
@@ -136,7 +136,7 @@ val symbol_roles : (string * symbol_role list * symbol_system) list = [
   ("nfv-pred.html", [RoleMeta], InMKTD1A),
   ("fresh-pred.html", [RoleMeta], InMKTD1A),
   ("variable-sort.html", [RoleSort], InMKTD1A),
-  ("expression-sort.html", [RoleSortFamily], InMKTD1A),
+  ("expression-sort.html", [RoleSortConstructor], InMKTD1A),
   ("name-sort.html", [RoleSort], InMKTD1A),
   ("bool-sort.html", [RoleMetatheory], InNeither),
   ("prop-sort.html", [RoleSort], InMKTD3),
