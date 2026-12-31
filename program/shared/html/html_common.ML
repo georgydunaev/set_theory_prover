@@ -1730,4 +1730,5 @@ fun outline_text {system, source, generator, sections, kinds, tree} =
   outline_tree_text tree;
 
 use "shared/html/used_by.ML";
+use "shared/html/entry_question.ML";
 use "shared/html/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

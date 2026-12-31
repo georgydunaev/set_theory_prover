@@ -17,6 +17,35 @@ and stops.
 Not the SML of MKTD3 and not `mktd3_proof_words.ML`. The tool compares the printed text with the records. The axioms of the library are entries like
 any other: the checker prints them, and whoever reads the output decides about them.
 
+## What is proved
+
+`mktd3_checker_correct.obt`, theorem `checker_correct`: for every text `input`, each line of `(main input)` before `end` or an error is right by the
+rules of MKTD3, after the lines before it (`Reported` in `mktd3_machine_correct.obt`):
+
+- `axiom`: the name is new and the type is a type;
+- `theorem`: also, the proof has the type that is printed;
+- `define` and `dataTerm`: also, the definition has this type;
+- `member` and `pairMember`: the same for the function that says what the elements are, and the guard holds.
+
+What "has the type" means is written down in `mktd3_rules.obt`: `Same` is equality by computation, `HasType` the types, `Small` the small types.
+Check: `./obelisk check program/obt/checkers/mktd3_checker_correct.obt`, 3 seconds. `tests/test_mktd3_checker_correct.py` also makes mistakes in the
+checker, one at a time, and sees that the proof then fails.
+
+The same theorem holds for MKTD2 (`mktd2_checker_correct.obt`), because its checker only refuses more. That it refuses everything that the strict
+rules forbid is not proved.
+
+What the theorem does not say:
+
+- That the program does what the theory file says, as for BASE: `base_checker.obt.dev.md`, "What is proved".
+- That MKTD3 is consistent, or that the rules in `mktd3_rules.obt` are those of the pedestal. They are written so that the two can be read side by side, but
+  differ in this: `Same` compares terms without asking for their types, and a term gets every type that is equal to one of its types, without
+  the demand that this is a type. So `HasType` allows more than the pedestal. The checker keeps the stronger condition, but nothing is proved about it.
+- That the guard is right: `Reported` repeats the tests `failsForClass` and `isLeastInductive` and does not say what they mean.
+- That every right proof is accepted.
+
+The proof goes by induction on the number `left` (see "Rules"): `mktd3_equality_correct.obt` for `whnf`, `unfold` and `conv`,
+`mktd3_typing_correct.obt` for `infer`, `check` and `smallLevel` at once, `mktd3_machine_correct.obt` for the instructions.
+
 ## Rules
 
 Those of `program/mktd3/pedestal/dependent_typechecker.ML`, the liberal ones. The strict rules of MKTD2: `mktd2_checker.obt.dev.md`. Differences:
@@ -30,6 +59,8 @@ Those of `program/mktd3/pedestal/dependent_typechecker.ML`, the liberal ones. Th
   `false_intro`, functions and pairs by their parts, `succ` of a number.
 - **The limit** is 400 unfoldings on one path, not a number of steps. Without one, `c in c` for `c = {z | z in z}` would be unfolded for ever.
   Reaching it means that two terms are not found equal, so it only refuses.
+- **Every computation ends.** The functions that compute take a number `left`, which goes down with each step inward, from `depth`, a million. At 0 a
+  term is refused. [WHY] A function that never ends for some term has no value in the theory file, and nothing could be proved about it.
 - A `plain` definition is a closed term and may be unfolded without its arguments.
 - `fst` and `snd` always have their argument.
 - The guard compares the definition of omega and the two sides of `isSet a and m = a` as they are written.
@@ -64,12 +95,13 @@ Words as in `base_checker.obt.dev.md`. There is one stack, of terms and types, b
 
 - A term has ten constructors: types, their elements and recursors have a name and a list of parts. [WHY] With a constructor for each of the 31
   forms, comparing two terms alone needs hundreds of rules. `arity` makes sure that no term has other parts than its rules
-  expect; so the warnings of `./obelisk compile` that no rule fits for some lists are expected.
+  expect. The rules refuse such a term anyway (`given3` and the like). Only `made` has no value for some lists, so the warnings of `./obelisk compile`
+  about it are expected.
 - `conv` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices".
 - `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_proofs.obt`.
 
 ## Evidence
 
 The whole library, 1,009 entries with the first definitions. The verdicts of the prover and the checker are the same for about 500 random changes in
-proofs, statements and definitions, and for about 170 judgments that the tests of the pedestal ask for (`tests/mktd3_checker_cases.ML`). Nothing is
-proved about the checker in the theory file yet.
+proofs, statements and definitions, and for about 170 judgments that the tests of the pedestal ask for (`tests/mktd3_checker_cases.ML`). A
+proof: see "What is proved".
