@@ -1,0 +1,211 @@
+theory MKTD3;
+# Relations between classes, as classes of pairs: single-valued, injective, surjective; products, converses and domains.
+use "nbg_set_algebra.mktd3";
+
+# Single-valued relation (functional property).
+formula isSingleValued(F) = forall (x y1 y2 : Class). [x, y1] in F /\ [x, y2] in F -> y1 = y2;
+
+# Injective relation.
+formula isInjectiveRel(F) = forall (x1 x2 y : Class). [x1, y] in F /\ [x2, y] in F -> x1 = x2;
+
+# Surjective relation onto class B.
+formula isSurjectiveRel(F, B) = forall (y : Class). y in B -> exists (x : Class). [x, y] in F;
+
+# Bijective relation between classes.
+formula isBijectiveRel(F, B) = isSingleValued(F) /\ isInjectiveRel(F) /\ isSurjectiveRel(F, B);
+
+# Shared right endpoint equality.
+theorem proofSharedRightEndpointEq (y1 y2 t : Class) (h : y1 = t /\ y2 = t) : y1 = y2 = trans(fst(h), sym(snd(h)));
+
+# Shared left endpoint equality.
+theorem proofSharedLeftEndpointEq (x1 x2 s : Class) (h : s = x1 /\ s = x2) : x1 = x2 = trans(sym(fst(h)), snd(h));
+
+# Subclass transitivity.
+theorem proofSubclassTrans (A B C : Class) (h : A c= B /\ B c= C) : A c= C = proofSubTrans[A, B, C] fst(h) snd(h);
+
+# Single-valuedness curried elimination.
+theorem proofSingleValuedElim (f : Class) (hSV : isSingleValued(f)) (x y1 y2 : Class) (h1 : [x, y1] in f) (h2 : [x, y2] in f) :
+  y1 = y2 = hSV[x, y1, y2] pair(h1, h2);
+
+# Injective relation curried elimination.
+theorem proofInjectiveRelElim (f : Class) (hInj : isInjectiveRel(f)) (x1 x2 y : Class) (h1 : [x1, y] in f) (h2 : [x2, y] in f) :
+  x1 = x2 = hInj[x1, x2, y] pair(h1, h2);
+
+# Composition of single-valued relations preserves single-valuedness.
+theorem proofSingleValuedComp (R S : Class) (hR : isSingleValued(R)) (hS : isSingleValued(S)) (x y1 y2 z1 z2 : Class)
+    (hR1 : [x, y1] in R) (hS1 : [y1, z1] in S) (hR2 : [x, y2] in R) (hS2 : [y2, z2] in S) : z1 = z2 =
+  hS[y2, z1, z2] pair(rewrite(hR[x, y1, y2] pair(hR1, hR2), u. [u, z1] in S, hS1), hS2);
+
+# Composition of injective relations preserves injectivity.
+theorem proofInjectiveComp (R S : Class) (hR : isInjectiveRel(R)) (hS : isInjectiveRel(S)) (x1 x2 y1 y2 z : Class)
+    (hR1 : [x1, y1] in R) (hS1 : [y1, z] in S) (hR2 : [x2, y2] in R) (hS2 : [y2, z] in S) : x1 = x2 =
+  hR[x1, x2, y2] pair(rewrite(hS[y1, y2, z] pair(hS1, hS2), u. [x1, u] in R, hR1), hR2);
+
+# Bijective relation single-valued projection.
+theorem proofBijectiveElimSV (f b : Class) (hBij : isBijectiveRel(f, b)) : isSingleValued(f) = fst(hBij);
+
+# Bijective relation injectivity projection.
+theorem proofBijectiveElimInj (f b : Class) (hBij : isBijectiveRel(f, b)) : isInjectiveRel(f) = fst(snd(hBij));
+
+# Bijective relation surjectivity projection.
+theorem proofBijectiveElimSurj (f b : Class) (hBij : isBijectiveRel(f, b)) : isSurjectiveRel(f, b) = snd(snd(hBij));
+
+# Domain class Dom(R) over Dunaev pairs.
+class Domain(R) = { x | exists (y : Class). [x, y] in R };
+
+# Cartesian product introduction (prod_intro).
+theorem proofCartesianProdIntro (A B x y : Class) (hAB : x in A /\ y in B) : [x, y] in (A * B) =
+  let
+    val exWitness : exists (u v : Class). (u in A /\ v in B) /\ [x, y] = [u, v] =
+      pack(
+        x,
+        pack(y, pair(hAB, refl([x, y])), exists (v : Class). (x in A /\ v in B) /\ [x, y] = [x, v]),
+        exists (u v : Class). (u in A /\ v in B) /\ [x, y] = [u, v])
+    val hpSet : isSet([x, y]) = pst_dunaev_pair_set[x, y] pair(heredity(x, A) fst(hAB), heredity(y, B) snd(hAB))
+  in
+    intro_in([x, y] in (A * B), hpSet, exWitness)
+  end;
+
+# Cartesian product left elimination (prod_elim_left).
+theorem proofCartesianProdElimLeft (A B x y : Class) (hInProd : [x, y] in (A * B)) : x in A =
+  unpack snd(elim_in(hInProd)) as (u0, hu) in_let
+  unpack hu as (v0, hv) in_let
+  let
+    val u_eq_x : u0 = x = trans(sym(fst(dunaev_proj(u0, v0))), rewrite(snd(hv), q. pr1(q) = x, fst(dunaev_proj(x, y))))
+  in
+    rewrite(u_eq_x, z. z in A, fst(fst(hv)))
+  end;
+
+# Cartesian product right elimination (prod_elim_right).
+theorem proofCartesianProdElimRight (A B x y : Class) (hInProd : [x, y] in (A * B)) : y in B =
+  unpack snd(elim_in(hInProd)) as (u0, hu) in_let
+  unpack hu as (v0, hv) in_let
+  let
+    val v_eq_y : v0 = y = trans(sym(snd(dunaev_proj(u0, v0))), rewrite(snd(hv), q. pr2(q) = y, snd(dunaev_proj(x, y))))
+  in
+    rewrite(v_eq_y, z. z in B, snd(fst(hv)))
+  end;
+
+# Relational inverse involution (proofInverseInvolutive).
+theorem proofInverseInvolutive (R x y : Class) :
+  ([x, y] in R -> [x, y] in Converse(Converse(R))) /\ ([x, y] in Converse(Converse(R)) -> [x, y] in R) =
+  let
+    val compr1 : ([x, y] in Converse(Converse(R)) -> isSet([x, y]) /\
+      exists (u v : Class). [v, u] in Converse(R) /\ [x, y] = [u, v]) /\
+        (isSet([x, y]) /\ (exists (u v : Class). [v, u] in Converse(R) /\ [x, y] = [u, v]) -> [x, y] in Converse(Converse(R))) =
+      compr(p. exists (u v : Class). [v, u] in Converse(R) /\ p = [u, v], [x, y])
+    val compr2 : ([y, x] in Converse(R) -> isSet([y, x]) /\ exists (u v : Class). [v, u] in R /\ [y, x] = [u, v]) /\
+        (isSet([y, x]) /\ (exists (u v : Class). [v, u] in R /\ [y, x] = [u, v]) -> [y, x] in Converse(R)) =
+      compr(p. exists (u v : Class). [v, u] in R /\ p = [u, v], [y, x])
+    val bwd : [x, y] in Converse(Converse(R)) -> [x, y] in R =
+      fn (hInInv2 : [x, y] in Converse(Converse(R))) =>
+        unpack snd(
+                 fst(compr2)
+                   (unpack snd(fst(compr1) hInInv2) as (a, ha) in_let
+                    unpack ha as (b, hb) in_let
+                    rewrite(
+                      trans(sym(snd(dunaev_proj(a, b))), rewrite(snd(hb), q. pr2(q) = y, snd(dunaev_proj(x, y)))),
+                      z. [z, x] in Converse(R),
+                      rewrite(
+                        trans(sym(fst(dunaev_proj(a, b))), rewrite(snd(hb), q. pr1(q) = x, fst(dunaev_proj(x, y)))),
+                        z. [b, z] in Converse(R),
+                        fst(hb))))) as (a, ha) in_let
+        unpack ha as (b, hb) in_let
+        rewrite(
+          trans(sym(snd(dunaev_proj(a, b))), rewrite(snd(hb), q. pr2(q) = x, snd(dunaev_proj(y, x)))),
+          z. [z, y] in R,
+          rewrite(
+            trans(sym(fst(dunaev_proj(a, b))), rewrite(snd(hb), q. pr1(q) = y, fst(dunaev_proj(y, x)))),
+            z. [b, z] in R,
+            fst(hb)))
+    val h1 : isSet([y, x]) /\ (exists (u v : Class). [v, u] in R /\ [y, x] = [u, v]) -> [y, x] in Converse(R) = snd(compr2)
+    val fwd : [x, y] in R -> [x, y] in Converse(Converse(R)) =
+      fn (hInR : [x, y] in R) =>
+        let
+          val exWitness : exists (u v : Class). [v, u] in R /\ [y, x] = [u, v] =
+            pack(
+              y,
+              pack(x, pair(hInR, refl([y, x])), exists (v : Class). [v, y] in R /\ [y, x] = [y, v]),
+              exists (u v : Class). [v, u] in R /\ [y, x] = [u, v])
+          val h2 : [y, x] in Converse(R) = h1 pair(pst_dunaev_pair_swap_set[x, y] (heredity([x, y], R) hInR), exWitness)
+        in
+          snd(compr1)
+            pair(
+              pst_dunaev_pair_swap_set[y, x] (heredity([y, x], Converse(R)) h2),
+              pack(
+                x,
+                pack(y, pair(h2, refl([x, y])), exists (v : Class). [v, x] in Converse(R) /\ [x, y] = [x, v]),
+                exists (u v : Class). [v, u] in Converse(R) /\ [x, y] = [u, v]))
+        end
+  in
+    pair(fwd, bwd)
+  end;
+
+# Bijection inverse preservation (proofBijectiveInverse).
+theorem proofBijectiveInverse (f B : Class) (hBij : isBijectiveRel(f, B)) : isBijectiveRel(Converse(f), Domain(f)) =
+  let
+    val surjInv : isSurjectiveRel(Converse(f), Domain(f)) =
+      Lam (y : Class) =>
+        fn (hyDom : y in Domain(f)) =>
+          unpack snd(elim_in(hyDom)) as (x0, hyx0) in_let
+          let
+            val exWitness : exists (u v : Class). [v, u] in f /\ [x0, y] = [u, v] =
+              pack(
+                x0,
+                pack(y, pair(hyx0, refl([x0, y])), exists (v : Class). [v, x0] in f /\ [x0, y] = [x0, v]),
+                exists (u v : Class). [v, u] in f /\ [x0, y] = [u, v])
+          in
+            pack(
+              x0,
+              intro_in([x0, y] in Converse(f), pst_dunaev_pair_swap_set[y, x0] (heredity([y, x0], f) hyx0), exWitness),
+              exists (x : Class). [x, y] in Converse(f))
+          end
+  in
+    pair(
+      Lam (y x1 x2 : Class) =>
+        fn (hPair : [y, x1] in Converse(f) /\ [y, x2] in Converse(f)) =>
+          fst(snd(hBij))[x1, x2, y]
+            pair(
+              unpack snd(elim_in(fst(hPair))) as (a, ha) in_let
+              unpack ha as (b, hb) in_let
+              rewrite(
+                trans(sym(snd(dunaev_proj(a, b))), rewrite(snd(hb), q. pr2(q) = x1, snd(dunaev_proj(y, x1)))),
+                z. [z, y] in f,
+                rewrite(
+                  trans(sym(fst(dunaev_proj(a, b))), rewrite(snd(hb), q. pr1(q) = y, fst(dunaev_proj(y, x1)))),
+                  z. [b, z] in f,
+                  fst(hb))),
+              unpack snd(elim_in(snd(hPair))) as (a, ha) in_let
+              unpack ha as (b, hb) in_let
+              rewrite(
+                trans(sym(snd(dunaev_proj(a, b))), rewrite(snd(hb), q. pr2(q) = x2, snd(dunaev_proj(y, x2)))),
+                z. [z, y] in f,
+                rewrite(
+                  trans(sym(fst(dunaev_proj(a, b))), rewrite(snd(hb), q. pr1(q) = y, fst(dunaev_proj(y, x2)))),
+                  z. [b, z] in f,
+                  fst(hb)))),
+      pair(
+        Lam (y1 y2 x : Class) =>
+          fn (hPair : [y1, x] in Converse(f) /\ [y2, x] in Converse(f)) =>
+            fst(hBij)[x, y1, y2]
+              pair(
+                unpack snd(elim_in(fst(hPair))) as (a, ha) in_let
+                unpack ha as (b, hb) in_let
+                rewrite(
+                  trans(sym(snd(dunaev_proj(a, b))), rewrite(snd(hb), q. pr2(q) = x, snd(dunaev_proj(y1, x)))),
+                  z. [z, y1] in f,
+                  rewrite(
+                    trans(sym(fst(dunaev_proj(a, b))), rewrite(snd(hb), q. pr1(q) = y1, fst(dunaev_proj(y1, x)))),
+                    z. [b, z] in f,
+                    fst(hb))),
+                unpack snd(elim_in(snd(hPair))) as (a, ha) in_let
+                unpack ha as (b, hb) in_let
+                rewrite(
+                  trans(sym(snd(dunaev_proj(a, b))), rewrite(snd(hb), q. pr2(q) = x, snd(dunaev_proj(y2, x)))),
+                  z. [z, y2] in f,
+                  rewrite(
+                    trans(sym(fst(dunaev_proj(a, b))), rewrite(snd(hb), q. pr1(q) = y2, fst(dunaev_proj(y2, x)))),
+                    z. [b, z] in f,
+                    fst(hb)))),
+        surjInv))
+  end;

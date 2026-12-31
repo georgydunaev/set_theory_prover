@@ -3,7 +3,7 @@
 
 A symbol is a name, a number or one sign, as the outline shows it; parentheses and commas count, spaces and
 comments (# ...) do not. Every entry counts: definition, axiom, rule, theorem, lemma, type. The size of an entry is that
-of its largest statement: each equation under "where" is a statement of its own; each rule of a type is an entry, such as Sum.intro.1. Read are the generated files SYSTEM_outline.txt, and
+of its largest statement: each equation under "where" is a statement of its own; each rule of a type or a connective is an entry, such as Sum.intro.1. Read are the generated files SYSTEM_outline.txt, and
 SYSTEM_library.json for a system without one.
 
 tests/oversized_statements.txt names the entries that were too large when the limit was set. [WHY] So a new one is
@@ -17,8 +17,9 @@ import sys
 
 REPO = Path(__file__).resolve().parents[1]
 LIMIT = 160
-# a line of a TypeDeclaration: a rule with its name (program/obt/site/type_declarations.ML), or the comment of a section without one
-RULE = re.compile(r"  ([^\s.]+\.(?:form|intro|elim|comp|uniq)(?:\.\d+)?)  +(.*)")
+# a line below an entry with a rule that belongs to it: Sum.intro.1 of a type (program/obt/site/type_declarations.ML), or the comment of a
+# section without a rule; impI of a connective of MKTDS
+RULE = re.compile(r"  ([^\s.]+\.(?:form|intro|elim|comp|uniq)(?:\.\d+)?|[a-z]\w*[IE]\d?)  +(.*)")
 KNOWN = REPO / "tests/oversized_statements.txt"
 COMMENT = re.compile(r"(^|\s)#\s.*")
 SYMBOL = re.compile(r"[^\W\d][\w']*|\d+|[^\s\w]")

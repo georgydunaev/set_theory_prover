@@ -52,13 +52,14 @@ struct
      entries: the name of the page that lists the entries.
      signs: marks the signs of a formula that the printer of the system has left as plain text (sign_links.ML).
      remarks: the lines of the comment that stands before the statement of an entry in the outline.
-     parts: the lines of a TypeDeclaration, whose text is the line of its name: its rules, each with a name and an address of its own. *)
+     parts: the lines with the rules that belong to a record, a type or a connective, each with a name and an address of its own. They
+     stand under the statement; a TypeDeclaration has no statement, its text is the line of its name. *)
   datatype part = RulePart of string * string          (* name, rule *)
                 | EmptyPart of string * string list    (* the name of a section without a rule, and the comment that says why *)
                 | RemarkPart of string
   val type_declaration = "TypeDeclaration"
   fun is_declaration ({kind, ...} : record) = kind = type_declaration
-  (* The lines of a TypeDeclaration in an outline, as html and as text: each rule with its name in a column. href: the page of a rule. *)
+  (* The parts of a record as lines of an outline, html and text: each rule with its name in a column. href: the page of a rule. *)
   fun declaration_lines {href, address} parts =
     let
       val width = List.foldl Int.max 0 (List.map (fn RulePart (n, _) => size n | EmptyPart (n, _) => size n | RemarkPart _ => 0) parts) + 2
@@ -80,10 +81,10 @@ struct
   val no_extras : extras = {labels = [], levels = fn _ => 1, theory_file = NONE, below = fn _ => [], json = fn _ => [],
                            also_in = fn _ => [], entry_of = fn _ => NONE, entries = "entries.html", signs = fn s => s,
                            remarks = fn _ => [], parts = fn _ => []}
-  fun with_signs signs labels : extras =
+  fun with_signs signs labels parts : extras =
     {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, below = #below no_extras, json = #json no_extras,
      also_in = #also_in no_extras, entry_of = #entry_of no_extras, entries = #entries no_extras, signs = signs,
-     remarks = #remarks no_extras, parts = #parts no_extras}
+     remarks = #remarks no_extras, parts = parts}
 
   (* generator and source: paths in the repository; source_text: optional system source download
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;
@@ -98,6 +99,9 @@ struct
         {kind = kind, folder = folder, badge = badge, num = num, name = name, fields = fields,
          text = if MarkedSigns.is_marked text then text else signs text}
       val sections = List.map (fn (title, rs) => (title, List.map marked rs)) sections
+      fun marked_part (RulePart (n, rule)) = RulePart (n, if MarkedSigns.is_marked rule then rule else signs rule)
+        | marked_part other = other
+      fun parts_of (rc : record) = List.map marked_part (parts (#name rc))
       val page_of = system_file system
       val (index_page, outline_stem, entries, library) =
         (system_index_page system, page_of "outline", page_of entries_name, page_of "library.json")
@@ -119,9 +123,8 @@ struct
       fun proof_of (rc : record) = fragment ("Thm_" ^ #name rc)
       val pages : string HashArray.hash = HashArray.hash 4096
       val () = List.app (fn rc => HashArray.update (pages, #name rc, record_href rc)) all_records
-      (* the rules of the declarations: an address on the page of the type *)
-      fun rules_of (rc : record) =
-        if is_declaration rc then List.mapPartial (fn RulePart (n, _) => SOME n | _ => NONE) (parts (#name rc)) else []
+      (* the rules that belong to a record: an address on its page *)
+      fun rules_of (rc : record) = List.mapPartial (fn RulePart (n, _) => SOME n | _ => NONE) (parts (#name rc))
       val () = List.app (fn rc => List.app (fn n => HashArray.update (pages, n, record_href rc ^ "#" ^ n)) (rules_of rc)) all_records
       (* decision systems/rule-and-symbol-names *)
       val () =
@@ -129,8 +132,9 @@ struct
             fun is_symbol (r : record) = #kind r = "Symb" orelse #kind r = "Def" orelse is_declaration r
             fun is_rule (r : record) = #kind r = "Rul"
             fun others p = names (fn r => not (p r))
-        in EntryNames.check system {statements = others is_symbol, symbols = names is_symbol};
-           EntryNames.check system {statements = names is_rule, symbols = others is_rule};
+            val inner_rules = List.concat (List.map rules_of all_records)
+        in EntryNames.check system {statements = others is_symbol @ inner_rules, symbols = names is_symbol};
+           EntryNames.check system {statements = names is_rule @ inner_rules, symbols = others is_rule};
            case List.filter (isSome o entry_of) (others is_symbol) of
                [] => () | shared => raise EntryNames.SharedName (system ^ ": also a symbol: " ^ String.concatWith ", " shared)
         end
@@ -218,7 +222,7 @@ struct
               ([("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
                 ("Identifier", shown (#name rc)),
                 ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ #fields rc @
-               (if is_declaration rc then List.map part_field (parts (#name rc)) else []) @
+               List.map part_field (parts_of rc) @
                DiscouragedFields.fields labels root (record_link root) (#name rc) @
                (case proof_of rc of
                     SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => []) @
@@ -238,9 +242,8 @@ struct
       (* the width of the column of kinds; a kind of more than four letters is followed by a space *)
       val kind_width = List.foldl Int.max 4 (List.map (fn k => if size k > 4 then size k + 1 else 4) (List.filter (fn k => k <> type_declaration) kinds))
       fun kind_cell (rc : record) = if is_declaration rc then type_declaration ^ " " else pad kind_width (#kind rc)
-      (* a TypeDeclaration has its parameters behind its name and each rule on a line *)
-      fun part_lines (rc : record) =
-        if is_declaration rc then declaration_lines {href = fn n => record_href rc ^ "#" ^ n, address = row_address} (parts (#name rc)) else []
+      fun part_lines rc = declaration_lines {href = fn n => record_href rc ^ "#" ^ n, address = row_address} (parts_of rc)
+      (* a TypeDeclaration has no statement, and its parameters stand behind its name *)
       fun statement_lines rc = if is_declaration rc then "" else "  " ^ MarkedSigns.html row_address (#text rc) ^ "\n"
       fun plain_lines rc = if is_declaration rc then "" else "  " ^ MarkedSigns.plain (#text rc) ^ "\n"
       fun behind_name shown rc = if is_declaration rc andalso #text rc <> "" then " " ^ shown (#text rc) else ""
@@ -303,7 +306,7 @@ struct
             SOME ("{\"name\": \"" ^ json_escape name ^ "\", \"statement\": \"" ^ json_escape (MarkedSigns.plain rule) ^ "\"}")
         | json_rule _ = NONE
       fun json_rules rc =
-        case if is_declaration rc then List.mapPartial json_rule (parts (#name rc)) else [] of
+        case List.mapPartial json_rule (parts_of rc) of
             [] => [] | rules => [("rules", "[" ^ String.concatWith ", " rules ^ "]")]
       fun json_record (rc : record) =
         "    {\"num\": \"" ^ #num rc ^ "\", \"kind\": \"" ^ #kind rc ^ "\", \"name\": \"" ^ json_escape (#name rc) ^
@@ -337,6 +340,6 @@ struct
       val _ = print ("Successfully generated the " ^ system ^ " pages (" ^ Int.toString (List.length all_records) ^ " records)\n")
       val _ = publish_pages system stage
     in () end
-  fun publish_labelled signs labels = publish_with (with_signs signs labels)
+  fun publish_labelled signs labels = publish_with (with_signs signs labels (#parts no_extras))
   fun publish what = publish_with no_extras what
 end;

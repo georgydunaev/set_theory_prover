@@ -1,0 +1,29 @@
+theory MKTD3;
+# Limitation of size: a class is proper exactly when V injects into it.
+use "nbg_choice_theorems.mktd3";
+
+# Von Neumann's Theorem for Russell Class.
+theorem proofRussellInjectsUniv : exists (F : Class). Injective(F, V, Russell) =
+  let
+    val fwdR : isProper(Russell) -> exists (F : Class). Injective(F, V, Russell) =
+      fst(
+        unfold(
+          limitation_of_size(Russell),
+          (isProper(Russell) -> exists (F : Class). Injective(F, V, Russell)) /\
+            ((exists (F : Class). Injective(F, V, Russell)) -> isProper(Russell))))
+  in
+    fwdR fold(proofRussellClassNotSet, isProper(Russell))
+  end;
+
+# Converse Limitation of Size: Any class into which V injects cannot be a set.
+theorem proofUnivInjectionImpliesNotSet (X : Class) (hInj : exists (F : Class). Injective(F, V, X)) : ~isSet(X) =
+  let
+    val prfProperX : isProper(X) =
+      snd(
+        unfold(
+          limitation_of_size(X),
+          (isProper(X) -> exists (F : Class). Injective(F, V, X)) /\ ((exists (F : Class). Injective(F, V, X)) -> isProper(X))))
+        hInj
+  in
+    unfold(prfProperX, ~isSet(X))
+  end;
