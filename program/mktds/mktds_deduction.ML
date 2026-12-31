@@ -19,7 +19,7 @@ struct
     fun fresh () = (count := !count + 1; V ("@" ^ Int.toString (!count)))
     fun body_variables e =
       case e of
-        Node (s, _, _) => (case List.find (fn d => #name d = s) (definitions ()) of
+        Node (s, _, _) => (case definition_of s of
                              SOME d => List.map (fn _ => fresh ()) (auxiliary d) | NONE => [])
       | _ => raise MKTDS "no defined symbol"
     fun definiens th = case concl th of Node ("Imp", _, [_, q]) => q | Node ("Eq", _, [_, t]) => t | _ => raise MKTDS "definiens"
@@ -170,7 +170,7 @@ struct
     fun binder n = V ("#" ^ Int.toString n)
     fun same_form p = let val th = impI p (assume p) in (p, th, th) end
     fun chain ab bc = case concl ab of Node (_, _, [a, _]) => impI a (impE bc (impE ab (assume a))) | _ => raise MKTDS "chain"
-    fun defined s = List.exists (fn d => #name d = s) (definitions ())
+    fun defined s = isSome (definition_of s)
     fun normal_form p =
       case p of
         Node ("Bot", _, _) => same_form p

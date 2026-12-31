@@ -19,8 +19,12 @@ use "mktds/mktds_proof_codes.ML";
   what each library takes from the others and finds a missing `use`; run it after a split.
 - A theorem that is a Standard ML value gets the name under which `.mktd1` files cite it in its own library: `DefGen.cite_as`.
 - Formulas for the index are in `definition_formulas.ML`, which no other library uses.
-- A `.mktd1` file names its libraries after `theory MKTD1A;`. The files that use it are checked again only if one of its
+- A `.mktd1` file names its libraries after `theory MKTD1A;`, a `.mktds` file after `theory MKTDS;`. The files that use it are checked again only if one of its
   statements or definitions has changed, not for a new proof.
+- `.mktds` files (`program/mktds/mktds_element_induction.mktds` is an example) and Standard ML: `MKTDSTheoryFiles.theorem "name"` is a theorem of a `.mktds` file, `scheme "name"` a scheme,
+  and `give ("name", theorem)` offers one of Standard ML to the `.mktds` files that use the library. `scheme_proof "name"`, for `MKTDSSchemes.instance`, and `file_with_proofs` give proofs:
+  a library that names one of them is checked again after each new proof, and so is a `.mktds` file with a scheme that uses a scheme.
+- While you work on one library: `python3 tools/libraries.py try mktds FILE` checks it and what it uses, and not its users. Before the merge: `check`.
 - `tools/libraries.py` checks a changed library and all that use it, and nothing else; how it knows is in its first
   comment. A changed comment is no change. The loader is `program/shared/libs/libraries.ML`.
 - The first change of a library that few others use may load all others once (MKTDS: a minute, MKTD1A: three), because a saved state

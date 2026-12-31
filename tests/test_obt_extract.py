@@ -90,14 +90,14 @@ class TestObtExtract(unittest.TestCase):
 
     def test_the_functions_of_the_library_are_recognized(self):
         """program/obt/std/: a program computes these functions on unbounded integers and machine bytes."""
-        text = theory_files.Files().whole(os.path.join(OBT_DIR, "std", "string.obt"))
+        text = theory_files.Files().whole(os.path.join(OBT_DIR, "std", "sml.obt"))
         out = run_sml(f"""
         val known = ObtExtract.recognized (ObtExtract.definitions (ObtTypeChecker.read {sml_string(text)}));
         val _ = List.app (fn (name, kind) => print ("KNOWN " ^ name ^ " " ^ kind ^ "\\n")) known;
         """)
         known = dict(line.split()[1:] for line in out.splitlines() if line.startswith("KNOWN "))
         expected = {"eqNat": "eq", "lt": "lt", "minus": "minus", "plus": "plus", "times": "times", "ord8": "ord8", "chr8": "chr8",
-                    "eqString": "eqString", "fromCodes": "fromCodes", "charString": "charString"}
+                    "eqString": "eqString", "fromCodes": "fromCodes", "charString": "charString", "join": "join", "pack": "pack"}
         self.assertEqual({name: known.get(name) for name in expected}, expected, out)
 
     def test_a_repeated_premise_tests_equality(self):
@@ -373,7 +373,7 @@ class TestObtExtract(unittest.TestCase):
         self.assertIn("LITERAL=true", out, out[-3000:])
         kinds = re.search(r"KINDS=(.*)", out).group(1).split(",")
         self.assertEqual(sorted(kinds), sorted(["eqNat", "lt", "minus", "plus", "andb", "ite", "bitValue", "shiftIn", "ord8",
-                                                "bitOf", "below", "chr8", "eqBytes", "eqName", "orb", "bytesLt", "nameLt"]))
+                                                "bitOf", "below", "chr8", "eqBytes", "eqName", "orb", "bytesLt", "nameLt", "append"]))
         values = [line.split("|")[1:] for line in out.splitlines() if line.startswith("VALUE|")]
         self.assertEqual(len(values), 256 + 258 + 2 * 4 * 49 + 5, out[-3000:])
         for label, ours, rules in values:

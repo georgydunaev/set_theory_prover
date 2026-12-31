@@ -5,7 +5,7 @@
    rules add no condition that follows from those already there. So the instance is not made from the finished theorem:
    the proof of the used scheme is run again, for the instance, with the conditions of the using scheme given from the start. *)
 use "mktds/mktds_print.ML";
-use "mktds/mktds_deduction.ML";
+use "mktds/mktds_reasons.ML";
 structure MKTDSSchemes =
 struct
   local
@@ -83,6 +83,14 @@ struct
       fun impEs p qs = List.foldl (fn (q, p) => impE p q) p qs
       (* a theorem of the pedestal without a proof here; the conditions of its instances stay *)
       fun known_theorem t = step (fn r => case r of NONE => t | SOME (_, a) => given r (K.instantiate a t))
+      (* what MKTDSReasons finds; a new run searches again, for the instance. known: the conditions of the proof itself *)
+      fun conditions_of known r = case r of NONE => known | SOME (now, _) => now
+      (* the goal from the facts ps, by a search such as MKTDSReasons.by; it gets the conditions too *)
+      fun searched search known opening ps goal =
+        step (fn r => search {known = conditions_of known r, opening = opening} (List.map (th r) ps) (ex r goal))
+      val reason = searched MKTDSReasons.by
+      fun specialize known ts p =
+        step (fn r => MKTDSReasons.specialize (K.with_conditions (conditions_of known r)) (List.map (Option.map (ex r)) ts) (th r p))
       (* a condition of the proof itself; in a new run it must follow from those given *)
       fun with_conditions cs p = step (fn r => case r of
           NONE => K.with_conditions cs (th r p)
