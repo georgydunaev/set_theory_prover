@@ -26,6 +26,14 @@ Schema dual_cone_below (N : (Pi (k : (el (vecs E))) -> prop)) (V V' : Fun K E E)
     (dual_cone_kept K E (x. y. g x y) ig N (fn (x : Vec E) => V' x -_E V x) (fn (x : Vec E) => V' x -_E V x) (fn (x k : Vec E) => (gap_self_dual K E (x. y. g x y) ig V V' s s' x k)) o x q)) ;
 End ;
 
+Section (E : InnerProductSpace) (rpart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E)))))) (N : (Pi (k : (el (vectors E))) -> prop)) ;
+open inner_signs E ;
+# Re <x, k> >= 0 for all k in N
+# Example: E = L^2 of the line and N the functions with values >= 0: x(y) = 1 for 0 <= y <= 1 and 0 elsewhere.
+# Counterexample: the same E and N, and -x.
+abbrevFm IsDualTo (x : Vec) := (Forall (k : Vec) (a : N k) -> 0_R <=_R rpart (inner x k)) ;
+End ;
+
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E))))))
   (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join)) (h : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 open inner_signs E ;
@@ -50,7 +58,7 @@ Schema hilbert_cone_two_sided (above : IsBelowOn Reals H D down V) : Both (D ((T
 End ;
 # for the dual cone of N
 Section (N : (Pi (k : Vec) -> prop)) ;
-let Dual := (fn (x : Vec) => (DualCone Reals H (x. y. rpart (inner x y)) ig N x)) ;
+let Dual := (fn (x : Vec) => (IsDualTo E rpart N x)) ;
 Schema symmetric_self_dual (x k : Vec) : rpart (inner (V x) k) =_R rpart (inner x (V k)) := (eq_map Complex Real (z. rpart z) (inner (V x) k) (inner x (V k)) (sV x k)) ;
 let own := (fn (x k : Vec) => (symmetric_self_dual em E rpart ipart join p h n nq uc G s dense q V sV M M0 v d i P T gP gT N x k)) ;
 let multiple c := (fn (x k : Vec) => ((multiple_self_dual Reals H (x. y. rpart (inner x y)) ig c) x k)) ;
@@ -69,4 +77,17 @@ Schema hilbert_two_sided (o' : (Forall (k : Vec) (a : N k) -> N (V k -_H (-_R M)
 End ;
 End ;
 End ;
+End ;
+
+# ---- averages of isometries that keep N ----
+Section (E : InnerProductSpace) (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E))))))
+  (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join)) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (em : ExcludedMiddle) ;
+open inner_signs E ;
+let H := (normedFrom E n nq) ;
+Schema hilbert_heat_keeps (complete : SupremumLaw Reals) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals 1_R d) (J : (Pi (f : NumFun Reals Real) -> Real)) (v : GivesLineValues Reals J)
+    (cc : CountableChoice (Pi (n : Nat) -> NumFun Reals (XYPairs Real Real))) (cl : CountableChoice (Pi (n : Nat) -> NumFun Reals Real)) (un : UniqueChoice Nat Real) (ux : UniqueChoice Real Real) (uq : UniqueChoice (XYPairs Real Real) Real)
+    (up : UniqueChoice Real (PairOf Reals (normedProduct Reals (fieldNormed Reals) (fieldNormed Reals)) (fieldNormed Reals)))
+    (U : (Pi (y : Real) -> Operator E)) (gr : IsIsometricGroup Reals H U) (T : (Pi (y : Real) -> Operator E)) (h : IsHeatFamily Reals H (x. y. rpart (inner x y)) d J U T)
+    (N : (Pi (k : Vec) -> prop)) (o : (Forall (y : Real) (k : Vec) (a : N k) -> N ((U y) k))) (t : Real) (x : Vec) (c : IsDualTo E rpart N x) : IsDualTo E rpart N ((T t) x) :=
+  ((heat_keeps_cone em Reals complete d i J v cc cl un ux uq up H (x. y. rpart (inner x y)) (real_part_form E rpart ipart join p n nq) U gr T h N o t) x c) ;
 End ;
