@@ -167,12 +167,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : (SupremumLaw K)) (V
   (Q : (Pi (x : V) -> (Pi (y : V) -> (Pi (l : (rel (ring K))) -> prop)))) (f : (PiecesAreFair K V Q)) ;
 open normed_signs K ;
 
-Schema within_piece (x y : V) (l e : Scalar) (p : ((Q x) y) l) (n : l < e) : IsWithin K V Q x y e :=
+Schema within_chain (x y : V) (l e : Scalar) (p : ChainLength K V Q x y l) (n : l < e) : IsWithin K V Q x y e :=
   (exists_elim
     (d. h. (exists_intro (d. Both (IsDistance K V Q x y d) (d < e)) d
         (both (IsDistance K V Q x y d) (d < e) h
-          (fle_lt_trans K d l e (distance_below_chain K V Q x y d h l (chain_of_piece K V Q x y l p)) n))))
-    (distance_exists em K V Q complete f x y l (chain_of_piece K V Q x y l p))) ;
+          (fle_lt_trans K d l e (distance_below_chain K V Q x y d h l p) n))))
+    (distance_exists em K V Q complete f x y l p)) ;
 
 End ;
 
@@ -181,11 +181,11 @@ open normed_signs K ;
 
 # ---- a path of bounded speed on the times before T gives a Cauchy sequence ----
 
-# c is a path whose points at the times s <= t between 0 and T are joined by a piece of the length r (t - s).
+# c is a path whose points at the times s <= t between 0 and T are joined by a chain of pieces of the length r (t - s).
 # Example: c(t) = 3 t on the line with r = 3.
 # Counterexample: the same with r = 2.
 abbrevFm JoinedAtSpeed (c : (Pi (t : Scalar) -> V)) (r T : Scalar) :=
-  (Forall (a b : Scalar) (a0 : 0 < a) (ab : a <= b) (bT : b < T) -> ((Q (c a)) (c b)) (r * (b - a))) ;
+  (Forall (a b : Scalar) (a0 : 0 < a) (ab : a <= b) (bT : b < T) -> ChainLength K V Q (c a) (c b) (r * (b - a))) ;
 
 
 End ;
@@ -197,7 +197,7 @@ open normed_signs K ;
 Schema times_within (c : (Pi (t : Scalar) -> V)) (r T : Scalar) (r0 : 0 <= r) (h : JoinedAtSpeed K V Q c r T)
     (e : Scalar) (e0 : 0 < e) (x y : Scalar) (x0 : 0 <= x) (yT : 0 < T - y) (xT : T - x < T) (l : x <= y)
     (k : y <= shareOf K r (half * e)) : IsWithin K V Q (c (T - y)) (c (T - x)) e :=
-  (within_piece em K complete V Q f (c (T - y)) (c (T - x)) (r * ((T - x) - (T - y))) e
+  (within_chain em K complete V Q f (c (T - y)) (c (T - x)) (r * ((T - x) - (T - y))) e
     ((((h (T - y)) (T - x)) yT)
       (fle_add_both K T T (-y) (-x) (fle_refl K T) (fle_neg K x y l))
       xT)
@@ -331,7 +331,8 @@ Schema geodesic_pieces (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Set
   (fn (a b : Scalar) (a0 : 0 < a) (ab : a <= b) (bT : b < T) =>
     (exists_elim
       (C. h1. (exists_elim
-          (N. h2. (constant_speed_piece K E W g (firstTrack K E Z) (secondTrack K E Z) r r0 a b ab
+          (N. h2. (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E W g x y l) ((firstTrack K E Z) a) ((firstTrack K E Z) b) (r * (b - a))
+              (constant_speed_piece K E W g (firstTrack K E Z) (secondTrack K E Z) r r0 a b ab
               (curve_moves_part K E W (firstTrack K E Z) (secondTrack K E Z) b a b (fst a0) (fle_refl K b)
                 (run_curve_moves K E W (acceleration K E G) b (fle_trans K 0 a b (fst a0) ab) z (Z b) Z C N h2))
               (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
@@ -343,7 +344,7 @@ Schema geodesic_pieces (complete : SupremumLaw K) (hE : FiniteLike K E) (W : Set
                     (flt_le_trans K 0 a u a0 i)
                     (fle_lt_trans K u b T j bT)
                     s0
-                    sT)))))
+                    sT))))))
           h1))
       (((h b) (fle_trans K 0 a b (fst a0) ab)) bT))) ;
 

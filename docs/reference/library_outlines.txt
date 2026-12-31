@@ -597,6 +597,11 @@ differential_geometry/near_rays | Geodesics with near starts on a manifold
 differential_geometry/compact_balls | Closed balls of a complete manifold are compact
 differential_geometry/frames_on_manifold | Orthonormal frames along a geodesic on a manifold
 differential_geometry/bonnet_myers_on_manifold | The theorem of Bonnet and Myers on a manifold
+differential_geometry/rays_on_intervals | Geodesics on an interval of times on a manifold
+differential_geometry/rays_together | Two overlapping geodesics put together into one
+differential_geometry/rays_go_on | Geodesics of a complete manifold go on
+differential_geometry/rays_last_forever | Geodesics of a complete manifold last forever
+differential_geometry/hopf_rinow_on_manifold | The theorem of Hopf and Rinow on a manifold
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
