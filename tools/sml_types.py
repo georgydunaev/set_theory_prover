@@ -35,10 +35,12 @@ class Effect:
 
 
 class TV:
-    """A type variable; fields: those that a record type for it must have; name: one that the program writes, which stands for itself."""
+    """A type variable; fields: those that a record type for it must have; name: the letter of a parameter of a datatype.
+    compared: `=` or `<` is used at this type. [WHY] Such a variable is not generalised, because the theory file needs the function that
+    compares; so a function that compares elements of any type can be used at one type only."""
 
     def __init__(self, level, name=None):
-        self.ref, self.level, self.name, self.fields = None, level, name, None
+        self.ref, self.level, self.name, self.fields, self.compared = None, level, name, None, False
 
 
 class Con:
@@ -79,6 +81,9 @@ def shown(t):
 
 
 INT, STRING, CHAR, BOOL, UNIT, EXN = (Con(n) for n in ("int", "string", "char", "bool", "unit", "exn"))
+
+
+ORDER = ("<", ">", "<=", ">=")
 
 
 def tuple_type(items):
@@ -180,10 +185,10 @@ def exhaustive(rows, width):
         return True
     first = [bare(r[0]) for r in rows]
     fits = [p.c for p in first if isinstance(p, Fits)]
-    if not fits:
+    if not fits or fits[0].data.name == "exn":    # there may always be another exception
         return exhaustive([r[1:] for r, p in zip(rows, first) if isinstance(p, Any)], width - 1)
     data = fits[0].data
-    return data.name != "exn" and all(
+    return all(
         exhaustive([(p.subs if isinstance(p, Fits) else [Any()] * len(c.fields)) + r[1:] for r, p in zip(rows, first)
                     if isinstance(p, Any) or isinstance(p, Fits) and p.c is c], len(c.fields) + width - 1) for c in data.constructors)
 
@@ -261,6 +266,9 @@ class Inference:
                 raise Refused(f"line {line}: a type that contains itself")
             self.lower(t, s.level)
             fields, s.ref = s.fields, t
+            if s.compared:
+                for v in variables(t, []):
+                    v.compared = True
             if fields:
                 self.has(t, fields, line)
         elif isinstance(s, Arrow) and isinstance(t, Arrow):
@@ -297,7 +305,7 @@ class Inference:
             v.level = min(v.level, level)
 
     def generalised(self, t):
-        return [v for v in variables(t, []) if v.level > self.level and not v.fields]
+        return [v for v in variables(t, []) if v.level > self.level and not v.fields and not v.compared]
 
     def copied(self, t, new, effects=None):
         """effects: for the first arrows of t, one after the other, a new effect each"""
@@ -326,6 +334,10 @@ class Inference:
             effects[-1].sources.append(var.eff)
         elif var.kind == "prim":
             effects = [Effect(), Effect()]
+            if var.name in ("=", "<>", *ORDER):
+                node.inst[0].compared = True
+                if var.name in ORDER:
+                    self.ordered.append(node.inst[0])
         return self.copied(var.ty, dict(zip(var.vars, node.inst)), effects)
 
     def data_type(self, data):
@@ -565,7 +577,7 @@ class Inference:
         for f in functions:
             f.var.vars = self.generalised(f.var.ty)
 
-    records = []
+    records, ordered = [], []
 
     def declarations(self, decls, env, shown_env):
         """env: where the names are looked up; shown_env: where the new ones go, env itself or a part of it"""
@@ -669,6 +681,9 @@ class Inference:
         env = Env(self.top)
         decls = [d for text in texts for d in program(text)]
         self.declarations(decls, env, env)
+        for t in self.ordered:
+            if isinstance(prune(t), TV):
+                prune(t).ref = INT
         for t, line in self.unresolved:
             if isinstance(prune(t), TV):
                 raise Refused(f"line {line}: the type of the record is not known; write it")

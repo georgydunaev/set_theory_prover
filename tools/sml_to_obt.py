@@ -7,9 +7,13 @@ The files are read in this order, as one program. What is written:
 - a datatype becomes a type, a function becomes a constant with one rule for each case, and no two rules fit the same arguments. A
   function without cases becomes an abbreviation. An inner `case` and an inner function become constants of their own.
 - a function that may raise an exception gives an (Outcome Exn A), see program/obt/std/sml.obt. tools/sml_types.py finds which do.
-- a top-level value that is computed with such functions is followed by a theorem that no exception was raised.
+- a top-level value that is computed with such functions gets some value if an exception is raised; `noExceptions` says that none is.
+  A program that uses the translation has to look at it, since Standard ML would stop there.
 - int and char become Nat. So `a - b` is 0 where Standard ML gives a negative number; each `-` is reported, and a negative literal refused.
-Refused, with the line: references, `while`, functors, equality at a type variable, `val rec`, and what tools/sml_basis.ML lacks.
+Refused, with the line: references, `while`, functors, a function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
+
+Translated, but not run: a list of functions or a pair with one, reported too. The programs that `./obelisk compile` makes stop at a rule
+that names a type twice if that type is one of functions.
 
 Not trusted: `./obelisk check` checks the types of the result, and a test must compare its answers with those of the original
 (tests/test_sml_to_obt.py). The method: docs/want/SELF_HOSTING_PLAN.md, item 8."""
@@ -38,11 +42,11 @@ PRIMITIVES = {
     "String.implode": ("char list -> string", "(fromCodes {0})"), "implode": ("char list -> string", "(fromCodes {0})"),
     "Int.toString": ("int -> string", "(fromCodes (decimal {0}))"),
 }
-ONLY_NUMBERS = ("<", ">", "<=", ">=")
 USES = ["sml.obt", "decimal.obt"]
 KEYWORDS = set("""Type Const Axm Thm Schema Example Counterexample abbrevTerm abbrevPrf End Computation Formation Introduction Elimination Uniqueness
 and use type Section Variable let in where calc Notation by from have show assume take fn Pi Sigma discouraged checked axiom""".split())
 WORD = re.compile(r'"(?:[^"\\]|\\.)*"|[\w\']+')
+BINDER = re.compile(r"\((?:fn|Pi) \(([\w']+) :|\b([A-Za-z_][\w']*)\. ")
 CALL = re.compile(r"(\(?)\x01(\d+)\x02")
 
 
@@ -52,6 +56,16 @@ def words(text):
 
 def atomic(text):
     return " " not in text or text[0] == '"' and text.count('"') == 2
+
+
+class Steps(str):
+    """The text of a computation that may raise, with its steps (name, type, text) and its value, which does not: an expression
+    around it can take over the steps."""
+
+    def __new__(cls, text, binders, value):
+        self = super().__new__(cls, text)
+        self.binders, self.value = binders, value
+        return self
 
 
 class Scope:
@@ -85,7 +99,7 @@ class Constant:
     def __init__(self, name, types, params, result, scope, comment=""):
         """types: its type arguments; params: (name, type); rules: (variables with types, left arguments, right side)"""
         self.name, self.types, self.params, self.result, self.scope, self.comment = name, types, params, result, scope, comment
-        self.rules, self.free, self.after = [], None, ""
+        self.rules, self.free = [], None
 
 
 class Translator:
@@ -95,7 +109,7 @@ class Translator:
         self.program = self.inference.run(texts)
         self.uses = uses
         self.constants, self.of_var, self.records, self.equalities, self.data_names, self.data = [], {}, {}, {}, {}, []
-        self.warnings, self.tyscope, self.owner, self.copies = [], {}, "", {}
+        self.warnings, self.tyscope, self.owner, self.copies, self.checks, self.blocks = [], {}, "", {}, [], []
         self.taken = set(KEYWORDS) | {"Exn"}
         files = theory_files.Files()
         for name in USES:
@@ -159,6 +173,8 @@ class Translator:
         if isinstance(t, S.Arrow):
             return f"(Pi (x : {self.type(t.a)}) -> {self.outcome(self.type(t.b), t.eff.raises())})"
         args = [self.type(a) for a in t.args]
+        if any(a.startswith("(Pi ") for a in args):
+            self.warnings.append(f"functions as parts of a value, {S.shown(t)}: the compiled program stops where it compares their types")
         if t.name == "*":
             return self.product(args)
         if t.name[0] == "{":
@@ -243,17 +259,24 @@ class Translator:
         """then(texts, scope) with the values of the expressions, computed from left to right; ty: the type of the result"""
         done, binders, inner = [], [], scope.copy()
         for e in exprs:
-            text, raises = self.tr(e, scope)
-            if raises:
+            text, raises = self.tr(e, inner)
+            if raises and isinstance(text, Steps):
+                binders += text.binders
+                inner.types.update({x: a for x, a, _ in text.binders})
+                text = text.value
+            elif raises:
                 x, a = self.fresh("r", inner), self.type(e.ty)
                 inner.types[x] = a
                 binders.append((x, a, text))
                 text = x
             done.append(text)
         text, raises = then(done, inner)
+        value, steps = None if raises else text, list(binders)
+        if binders and text == binders[-1][0]:    # the value of the last step is the result
+            text, raises = binders.pop()[2], True
         for x, a, r in reversed(binders):
             text, raises = f"(bindR Exn {a} {ty} {r} ({x}. {self.wrapped((text, raises), ty)}))", True
-        return text, raises
+        return Steps(text, steps, value) if steps and value is not None else text, raises
 
     def let(self, hint, a, text, b, scope, then):
         """then(name) where the name stands for the text of type a; b: the type of the result. A short text is put in directly."""
@@ -518,7 +541,7 @@ class Translator:
         if given in ("equal", "unequal"):
             text = self.equality(types[0], e.line)(*x)
             return text if given == "equal" else f"(notb {text})"
-        if e.var.name in ONLY_NUMBERS and not (isinstance(types[0], S.Con) and types[0].name in ("int", "char")):
+        if e.var.name in S.ORDER and not (isinstance(types[0], S.Con) and types[0].name in ("int", "char")):
             raise Refused(f"line {e.line}: {e.var.name} at the type {S.shown(types[0])}")
         if e.var.name == "-":
             self.warnings.append(f"line {e.line}: a - b is 0 if b > a")
@@ -567,7 +590,7 @@ class Translator:
         """from two texts of the type ty the text that says whether they are equal"""
         ty = S.prune(ty)
         if isinstance(ty, S.Arrow) or isinstance(ty, S.TV) and ty not in getattr(self, "eq_scope", {}):
-            raise Refused(f"line {line}: = at the type {S.shown(ty)}; give the function the comparison as an argument")
+            raise Refused(f"line {line}: = at the type {S.shown(ty)}")
         if isinstance(ty, S.TV):
             return lambda a, b: f"({self.eq_scope[ty]} {a} {b})"
         simple = {"int": "eqNat", "char": "eqNat", "string": "eqString", "bool": "eqBool"}.get(ty.name)
@@ -887,26 +910,28 @@ class Translator:
                 types.append(self.tyscope[v])
             const = self.new(self.global_name(name, True), types, [], None, Scope(), d.comment if i == 0 else "")
             self.owner = const.name
-            text, raises = self.tr(part, Scope())
-            ty = const.result = self.type(part.ty)
-            if raises:
-                const.after = f"# no exception was raised\nThm {self.global_name(const.name + '_ok')} : (Id Bool (isReturned Exn {ty} {text}) true) := (refl true) ;\n"
-                text = f"(okOr Exn {ty} {text} {self.default(part.ty, d.line)})"
-            const.rules = [([], [], text)]
+            self.computed(const, self.tr(part, Scope()), part.ty, d.line)
             if isinstance(p, S.Any):
                 self.of_var[p.var] = const
                 continue
             found = []
             self.bound_in(p, found)
             for v in found:
-                there = self.new(self.global_name(v.name, True), [], [], self.type(v.ty), Scope())
+                there = self.of_var[v] = self.new(self.global_name(v.name, True), [], [], None, Scope())
                 self.owner = there.name
-                text, raises = self.match([(self.call(const, []), part.ty)], [([p], lambda s, v=v: (s.values[v], False))], v.ty, Scope())
-                if raises:
-                    raise Refused(f"line {d.line}: a pattern that need not fit")
-                there.rules = [([], [], text)]
-                self.of_var[v] = there
+                self.computed(there, self.match([(self.call(const, []), part.ty)], [([p], lambda s, v=v: (s.values[v], False))], v.ty, Scope()),
+                              v.ty, d.line)
         self.owner = ""
+
+    def computed(self, const, found, ty, line):
+        """Gives the constant of a top-level value its value; if that may raise, also a constant for the outcome."""
+        (text, raises), shown = found, self.type(ty)
+        if raises:
+            outcome = self.new(self.global_name(const.name + "_outcome"), [], [], self.outcome(shown, True), Scope())
+            outcome.rules = [([], [], text)]
+            self.checks.append(f"(isReturned Exn {shown} {self.call(outcome, [])})")
+            text = f"(okOr Exn {shown} {self.call(outcome, [])} {self.default(ty, line)})"
+        const.result, const.rules = shown, [([], [], text)]
 
     def bound_in(self, p, found):
         if getattr(p, "var", None):
@@ -918,7 +943,7 @@ class Translator:
 
     def default(self, ty, line, seen=()):
         """An element of the type. [WHY] A constant without a rule for exceptions would be an element of any type at all, so
-        of the empty one too; the value is never used, because the theorem after it says that there was no exception."""
+        of the empty one too. The value is used only if `noExceptions` is false."""
         ty = S.prune(ty)
         if isinstance(ty, S.Con):
             simple = {"int": "0", "char": "0", "string": '""', "unit": "star"}.get(ty.name)
@@ -934,9 +959,12 @@ class Translator:
     def types_of(self, decls):
         for d in decls:
             if d.k == "datatype":
+                if len({tuple(p.name for p in data.params) for data in d.data}) > 1:
+                    raise Refused(f"line {d.line}: types that use each other, with different parameters")
                 for data in d.data:
                     self.data_names[data.name] = self.global_name(data.name)
                     self.data.append(data)
+                self.blocks.append(d.data)
             elif d.k == "structure":
                 self.types_of(d.decls or [])
             elif d.k == "local":
@@ -948,10 +976,12 @@ class Translator:
     def close(self):
         """Gives each constant the variables of the places around it that its rules use, also through other constants."""
         for c in self.constants:
-            texts = [c.result, *(t for _, t in c.params)] + [x for bound, left, right in c.rules for x in [right, *left, *(t for _, t in bound)]] + [c.after]
+            texts = [c.result, *(t for _, t in c.params)] + [x for bound, left, right in c.rules for x in [right, *left, *(t for _, t in bound)]]
             c.calls = {int(n) for t in texts for _, n in CALL.findall(t)}
+            texts = [re.sub(r'"[^"]*"', '""', t) for t in texts]
             c.words = set().union(*map(words, texts))
-            c.bound = {n for n, _ in c.params} | {n for b, _, _ in c.rules for n, _ in b} | set(c.types)
+            c.bound = {n for n, _ in c.params} | {n for b, _, _ in c.rules for n, _ in b} | set(c.types) | \
+                {n for t in texts for m in BINDER.findall(t) for n in m if n}
             c.near = {n: t for n, t in c.scope.types.items()}
             c.free = set()
         letters = set("ABCDEFGHIJKLMNOPQRSTUVW") - self.taken
@@ -1007,8 +1037,17 @@ class Translator:
         self.exceptions = [c for c in self.inference.exn.constructors if c.name not in BASIS_EXCEPTIONS or c in self.used_exceptions()]
         for d in self.program:
             self.declaration(d)
-        blocks = [self.data_block(d.name, self.data_names[d.name], d) for d in self.data]
-        exn = self.data_block("exn", "Exn", None) if any(re.search(r"\bExn\b", t) for c in self.constants for t in [c.result, *(r[2] for r in c.rules)]) else ""
+        for c in self.constants:
+            if c.name == "main" and c.result != "String":
+                raise Refused(f"`main` gives {c.result}, not a string: handle every exception (`handle ... | _ => ...`)")
+        blocks = [self.data_block([(self.data_names[d.name], d.params, d.constructors) for d in block], block[0].comment) for block in self.blocks]
+        exn = self.data_block([("Exn", [], self.exceptions)], "the exceptions of the program") if any(re.search(r"\bExn\b", t) for c in self.constants for t in [c.result, *(r[2] for r in c.rules)]) else ""
+        if self.checks:
+            const = self.new(self.global_name("noExceptions"), [], [], "Bool", Scope(), "whether every value above was computed without an exception")
+            text = self.checks[-1]
+            for c in reversed(self.checks[:-1]):
+                text = f"(andb {c} {text})"
+            const.rules = [([], [], text)]
         self.close()
         body = [self.group_block(g) for g in self.components()]
         records = [f"Type {name} {' '.join(f'(A{i + 1} : type)' for i in range(len(ls)))}\n  Formation\n    ({name} {' '.join(f'A{i + 1}' for i in range(len(ls)))}) : type ;\n"
@@ -1024,24 +1063,22 @@ class Translator:
             self._used = set(self.inference.raised)
         return self._used
 
-    def data_block(self, name, shown, data):
-        params = data.params if data else []
-        letters = [chr(65 + i) for i in range(len(params))]
-        self.tyscope = dict(zip(params, letters))
-        whole = f"({' '.join([shown, *letters])})" if letters else shown
-        lines = [f"Type {shown}{''.join(f' ({a} : type)' for a in letters)}", "  Formation", f"    {whole} : type ;", "  Introduction"]
-        for c in data.constructors if data else self.exceptions:
-            names = Scope()
-            fields = []
-            for t in c.fields:
-                n = self.fresh(default_name(t), names)
-                names.types[n] = self.type(t)
-                fields.append(n)
-            premises = " ".join(f"({n} : {names.types[n]})" for n in fields)
-            text = " ".join([self.constructor(c), *letters, *fields])
-            lines.append(f"    {premises + ' |- ' if premises else ''}{f'({text})' if ' ' in text else text} : {whole} ;")
+    def data_block(self, types, comment):
+        """types: (name, parameters, constructors); several if they use each other"""
+        letters = [chr(65 + i) for i in range(len(types[0][1]))]
+        wholes = [f"({' '.join([name, *letters])})" if letters else name for name, _, _ in types]
+        lines = [f"Type {types[0][0]}{''.join(f' ({a} : type)' for a in letters)}", "  Formation", *(f"    {w} : type ;" for w in wholes), "  Introduction"]
+        for whole, (_, params, constructors) in zip(wholes, types):
+            self.tyscope = dict(zip(params, letters))
+            for c in constructors:
+                names = Scope()
+                for t in c.fields:
+                    names.types[self.fresh(default_name(t), names)] = self.type(t)
+                premises = " ".join(f"({n} : {t})" for n, t in names.types.items())
+                text = " ".join([self.constructor(c), *letters, *names.types])
+                lines.append(f"    {premises + ' |- ' if premises else ''}{f'({text})' if ' ' in text else text} : {whole} ;")
         self.tyscope = {}
-        return comment_lines(data.comment if data else "the exceptions of the program") + "\n".join(lines) + "\nEnd ;\n"
+        return comment_lines(comment) + "\n".join(lines) + "\nEnd ;\n"
 
     def group_block(self, group):
         def premises(items):
@@ -1055,11 +1092,12 @@ class Translator:
             return [(a, "type") for a in c.types] + c.extra
         first = group[0]
         comment = "".join(comment_lines(c.comment) for c in group if c.comment)
-        plain = len(group) == 1 and first.id not in first.calls and len(first.rules) == 1 and first.rules[0][1] == [n for n, _ in first.rules[0][0]]
+        # `./obelisk compile` starts the constant `main`, which must have a rule
+        plain = first.name != "main" and len(group) == 1 and first.id not in first.calls and len(first.rules) == 1 and first.rules[0][1] == [n for n, _ in first.rules[0][0]]
         if plain:
             bound, _, right = first.rules[0]
             line = f"abbrevTerm {first.name}{premises(shared(first) + bound)} : {self.linked(first.result)} := {self.linked(right)} ;\n"
-            return comment + line + self.linked(first.after)
+            return comment + line
         lines, rules = [], []
         for i, c in enumerate(group):
             lines.append(f"{'Const' if i == 0 else '  and'} {c.name}{premises(shared(c) + c.params)} |- {head(c, [n for n, _ in c.params])} : {c.result} ;")
@@ -1067,7 +1105,7 @@ class Translator:
                 before = premises(shared(c) + bound).strip()
                 equation = f"{head(c, left)} =COMP= {self.linked(right)} : {c.result} ;"
                 rules.append(f"    {before}{' |- ' if before else ''}{equation}" if len(before) + len(equation) < 130 else f"    {before}\n      |- {equation}")
-        return comment + "\n".join(lines) + "\n  Computation\n" + "\n".join(rules) + "\nEnd ;\n" + "".join(self.linked(c.after) for c in group)
+        return comment + "\n".join(lines) + "\n  Computation\n" + "\n".join(rules) + "\nEnd ;\n"
 
 
 BASIS_EXCEPTIONS = ("Match", "Bind", "Empty", "Option", "Subscript")
@@ -1081,7 +1119,7 @@ def declared(text):
     text = re.sub(r"#.*", "", text)
     found = set(re.findall(r"^\s*(?:Type|Const|and|Axm|Thm|Schema|abbrev\w+)\s+([\w']+)", text, re.M))
     for block in re.findall(r"^(?:Type|Const)\s.*?^\s*End\s*;", text, re.M | re.S):
-        found |= set(re.findall(r"(?:\|-|;|Formation|Introduction)\s*\(*([\w']+)", block))
+        found |= set(re.findall(r"(?:\|-|;|Formation|Introduction)\s*\(*([\w']+)\b(?!\s*:\s|\()", block))
     return found
 
 
@@ -1140,7 +1178,7 @@ def main():
     except Refused as refused:
         sys.exit(f"not translated: {refused}")
     options.output.write_text(text, encoding="utf-8")
-    for w in warnings:
+    for w in dict.fromkeys(warnings):
         print(w, file=sys.stderr)
 
 
