@@ -10,7 +10,7 @@ use "law_of_kernels.obt" ;
 
 Section (K : OrderedField) (E H : NormedSpace K) (g(x : (el (vecs H)))(y : (el (vecs H))) : (rel (ring K))) (ig : InnerProductOfNorm K H (x. y. g x y)) (k : (Pi (x : (el (vecs E))) -> (el (vecs H)))) (kc : IsContinuousMap K E H k) ;
 open normed_signs K ;
-Schema size_and_one_nonneg (x y : Vec H) : 0 <= |x|_H + |y|_H + 1 := (fadd_nonneg K (|x|_H + |y|_H) 1 (fadd_nonneg K (|x|_H) (|y|_H) (norm_nonneg K H x) (norm_nonneg K H y)) (fst (fzero_lt_one K))) ;
+Schema size_and_one_nonneg (x y : Vec H) : 0 <= |x|_H + |y|_H + 1 := (fadd_nonneg (fadd_nonneg norm_nonneg norm_nonneg) (fst (fzero_lt_one K))) ;
 Schema rows_give_joint_continuity : IsJointlyContinuous K E (fn (x y : Vec E) => g (k x) (k y)) :=
   (fn (u1 z1 : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (n. hn. (exists_elim (c1. h1. (exists_elim (c2. h2. (or_elim
       (l. (exists_intro c1 (both (fst h1) (fn (u z : Vec E) (h : |u -_E u1|_E < c1) (j : |z -_E z1|_E < c1) =>
@@ -19,13 +19,13 @@ Schema rows_give_joint_continuity : IsJointlyContinuous K E (fn (x y : Vec E) =>
         (fle_trans (form_values_close_by K H (x. y. g x y) ig (k u) (k z) (k u1) (k z1) n (fst (snd hn)) (fst ((snd h1) u (flt_le_trans h l))) (fst ((snd h2) z j))) (snd (snd hn)))))))
       (fle_total c1 c2)))
       (kc z1 n (fst hn)))) (kc u1 n (fst hn))))
-    (small_factor K (|k u1|_H + |k z1|_H + 1) e (size_and_one_nonneg K E H (x. y. g x y) ig k kc (k u1) (k z1)) e0))) ;
+    (small_factor K (|k u1|_H + |k z1|_H + 1) e (size_and_one_nonneg ig kc) e0))) ;
 End ;
 
 Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
 open normed_signs (cf_reals Z) ;
 Schema conj_times_real (z w : (rel (cf_ring Z))) (h : ipart w = 0) : rpart (rmul (cf_ring Z) ((cf_conj Z) z) w) = rpart z * rpart w :=
-  (eq_trans (times_real_part Z rpart ipart join p ((cf_conj Z) z) w) (eq_trans (eq_map (a. a * rpart w - ipart ((cf_conj Z) z) * ipart w) (conj_real_part Z rpart ipart join p z))
+  (eq_trans (times_real_part p) (eq_trans (eq_map (a. a * rpart w - ipart ((cf_conj Z) z) * ipart w) (conj_real_part p z))
     (eq_trans (eq_map (a. rpart z * rpart w - ipart ((cf_conj Z) z) * a) h) (calc rpart z * rpart w - ipart ((cf_conj Z) z) * 0 = rpart z * rpart w by algebra)))) ;
 Section (em : ExcludedMiddle) (complete : SupremumLaw (cf_reals Z)) (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (S : BumpIntegral (cf_reals Z) E J)
   (G : AbelianGroup) (B : (Form G (additive (cf_ring Z)))) (kk : (Pi (t : (rel (ring (cf_reals Z)))) (x : (el (vecs E))) -> (el G)))
@@ -34,7 +34,7 @@ let K := (cf_reals Z) ;
 let real t x y := (rpart (kernelOf Z (el (vecs E)) G B kk t x y)) ;
 let Bump := (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) ;
 Schema real_chapman_kolmogorov (s t : Scalar) (s0 : 0 < s) (t0 : 0 < t) (x z : Vec E) : IntegralIs K (Vec E) Bump J (fn (u : Vec E) => real s x u * real t u z) (real (s + t) x z) :=
-  (integral_is_same em K complete (Vec E) Bump J S (fn (u : Vec E) => rpart (rmul (cf_ring Z) ((cf_conj Z) (kernelOf Z (Vec E) G B kk s u x)) (kernelOf Z (Vec E) G B kk t u z))) (real (s + t) x z) (fst (co s t s0 t0 x z)) (fn (u : Vec E) => real s x u * real t u z)
-    (fn (u : Vec E) => (eq_trans (conj_times_real Z rpart ipart join p (kernelOf Z (Vec E) G B kk s u x) (kernelOf Z (Vec E) G B kk t u z) (snd (po t t0 u z))) (eq_map (a. rpart a * real t u z) (sy s s0 u x))))) ;
+  (integral_is_same em complete S (fst (co s t s0 t0 x z))
+    (fn (u : Vec E) => (eq_trans (conj_times_real p (snd (po t t0 u z))) (eq_map (a. rpart a * real t u z) (sy s s0 u x))))) ;
 End ;
 End ;
