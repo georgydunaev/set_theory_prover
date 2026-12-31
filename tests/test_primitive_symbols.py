@@ -33,7 +33,7 @@ CLAUSES = {
         "TpIn": r"t_1\in t_2", "TpSymbol": r"P(o_1,\dots,o_k)", "TpHolds": r"\Holds(S)", "TpFFI": r"\mathsf{FFI}(o_1,o_2,x)",
         "TpIFV": r"\mathsf{IFV}(x,o)", "TpCtxIFV": r"\mathsf{CtxIFV}(x,C)"}),
     "Huge_Col_p": (r"E_{\Ty}", {
-        "OpClass": r"\Class", "OpSet": r"\mathsf{Set}", "OpFamily": r"\mathsf{Family}", "OpSmall": r"\mathsf{small}(a)",
+        "OpClass": r"\Class", "OpSet": r"\mathsf{Set}", "OpFamily": r"\mathsf{Family}",
         "OpConstructor": r"\kappa(A_1,\dots,A_k)"}),
     "Stmt_p": (r"E_{\Stmt}", {"ApStmt": r"(T,\ C\vdash u)\qquad(u\in E_{\Fm})"}),
     "Theory_p": (r"E_{\Th}", {"IpTau": r"\T", "IpFau": r"\F\qquad(\text{and variables $\W$ of sort $\Th$})"}),

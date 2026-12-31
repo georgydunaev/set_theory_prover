@@ -209,7 +209,7 @@ in
     SDpUnit        _ => false
   | SDpBool        _ => false
   | SDpString      _ => false
-  | SDpSmall_Col   _ => false
+  | SDpSmall_Col  ty => Huge.Col.Expression.isFree ifz ty
   | SDpCtx         c => (   Ctx.Expression.isFree (ifz:isFree.state) c )
 
   | SDpPrf         p => Prf_Expre_isFree ifz p
@@ -219,8 +219,8 @@ in
   | SDpTruth        f => ( Truth.Expression.isFree (ifz:isFree.state) f  )
   *)
   | SDpExpression loe => (Large.Obj.Expression.isFree (ifz:isFree.state) loe)
-  | SDpDec    (t,ty) => (Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t)
-  (** andalso (Large_Type_isFree bovar x ((Nat.succ aqtcnt):Nat.t) ty) **)
+  | SDpDec    (t,ty) =>
+      Class.Expression.isFree (isFree_cons bovar x ((Nat.succ aqtcnt):Nat.t)) t orelse Huge.Col.Expression.isFree ifz ty
 end
 ;
 
@@ -262,9 +262,9 @@ fun Large_Obj_Expression_isFree (ifz:isFree.state) es =
 val _ = Large.Obj.Expression.setIsFree Large_Obj_Expression_isFree;
 
 fun Constructors_isFree
-(Col_isFree) (Huge_Col_isFree)
+(Huge_Col_isFree)
 (ifz:isFree.state)
-(py:('Col,'Huge_Col) Constructors)
+(py:'Huge_Col Constructors)
 : bool =
   case py of
  (** U_WIP is a temporary "work in progress"
@@ -286,9 +286,9 @@ fun Constructors_isFree
   | UTheory       => false
   | UUn (n:Nat.t) => false
 
-  | UList (co:'Col) => Col_isFree ifz co
-  | UBinaryProduct ((co1,co2):'Col * 'Col) =>
-    ((Col_isFree ifz co1) orelse (Col_isFree ifz co2))
+  | UList (co:'Huge_Col) => Huge_Col_isFree ifz co
+  | UBinaryProduct ((co1,co2):'Huge_Col * 'Huge_Col) =>
+    ((Huge_Col_isFree ifz co1) orelse (Huge_Col_isFree ifz co2))
   | UExpression (lco:'Huge_Col) =>
     (Huge_Col_isFree ifz lco)
   | UVariable => false
@@ -301,30 +301,13 @@ fun Constructors_isFree
   | UTerm => false
   | ULOE => false
 ;
-fun Small_Col_Expre_isFree (ifz:isFree.state) (HSI (SYpConstructor py):Small.Col.Expre) : bool =
-  Constructors_isFree
-    Small.Col.Expression.isFree
-    Huge.Col.Expression.isFree
-    ifz py
-;
-
-
-val _ = Small.Col.Expre.setIsFree Small_Col_Expre_isFree;
-
-fun Small_Col_Expression_isFree (ifz:isFree.state) es =
-  (sion_isFree Small.Col.Expre.isFree) ifz es;
-
-val _ = Small.Col.Expression.setIsFree Small_Col_Expression_isFree;
-
-
 fun Huge_Col_Expre_isFree (ifz:isFree.state) (HHI ty:Huge.Col.Expre) : bool =
   case ty of
     OpSet       => false
   | OpClass     => false
   | OpFamily    => false
-  | OpSmall sty => Small.Col.Expression.isFree (ifz:isFree.state) sty
   | OpConstructor c =>
-      Constructors_isFree Huge.Col.Expression.isFree Huge.Col.Expression.isFree ifz c
+      Constructors_isFree Huge.Col.Expression.isFree ifz c
   | OpWoInPr => false
   | OpLOST => false
 ;
@@ -888,11 +871,12 @@ fun
   |   SDpTruth       f => Option.map   SDpTruth     (  Truth.Expression.simSubst  (ssz:simSubst.state) f )
   *)
   | SDpExpression loe => Option.map    SDpExpression     (   Large.Obj.Expression.simSubst  (ssz:simSubst.state) loe )
+  | SDpSmall_Col ty => Option.map SDpSmall_Col (Huge.Col.Expression.simSubst ssz ty)
   | SDpDec    (t,sty) =>
     Option.map SDpDec (
     Option.mymap2 (fn e1 => fn e2 => (e1,e2))
      (Class.Expression.simSubst  (ssz:simSubst.state) t  ) (*sic!*)
-     (  Small.Col.Expression.simSubst  (ssz:simSubst.state) sty) (*not ".Term.si"!*)
+     (  Huge.Col.Expression.simSubst  (ssz:simSubst.state) sty)
     )
   )
   (* [WHY] #8095: non-EInject forms (EVar, EAnti, ELOS, ESubst, EIf) previously raised
@@ -933,25 +917,6 @@ fun
       then NONE
       else SOME va
 ;
-
-(* [WHY] Substitution into small types is not implemented.  Returning the type unchanged
-   (the earlier behaviour, marked "BUG!!! TODO!") silently ignored a substitution whose
-   variable occurs in the type (e.g. a Type-variable A used as a quantifier type).
-   Now such a substitution is refused (NONE), as in Huge_Col_Expression_simSubst (#8091);
-   a type without the variable is returned unchanged, which is exact. *)
-fun Small_Col_Expression_simSubst
-  (ssz:simSubst.state)
-  (sty:Small.Col.Expression)
-  : Small.Col.Expression option = (
-  if List.exists
-       (fn RSubst (v, va) =>
-          Small.Col.Expression.isFree
-            (isFree_cons (#field_acc ssz) (TyVariable_id (v, typeof va)) (#field_aqtcnt ssz))
-            sty)
-       (#field_rl ssz)
-  then NONE
-  else SOME sty
-);
 
 (* [WHY] An earlier stub of Huge_Col_Expression_simSubst (returning SOME ty unconditionally)
    stood here; nothing referenced it before the real definition below shadowed it, so it was
@@ -1171,7 +1136,7 @@ fun Huge_Col_Expression_simSubst
     (ssz:simSubst.state)
     (lce:Huge.Col.Expression)
     : Huge.Col.Expression option =
-  (* [WHY] #8091: Handle EVar, EAnti, and OpSmall cleanly without raising ERROR.
+  (* [WHY] #8091: Substitution into a type is not implemented. EVar and EAnti raise no ERROR.
      If any active substitution in #field_rl ssz targets a variable free in lce
      (including EAnti, where Huge.Col.Expression.isFree conservatively returns true),
      return NONE; otherwise preserve the type expression. *)
@@ -1182,11 +1147,7 @@ fun Huge_Col_Expression_simSubst
             lce)
        (#field_rl ssz)
   then NONE
-  else
-    case lce of
-        EInject (HHI (OpSmall sty)) =>
-          Option.map (EInject o HHI o OpSmall) (Small.Col.Expression.simSubst ssz sty)
-      | _ => SOME lce
+  else SOME lce
 ;
 
 (********)
@@ -1438,7 +1399,6 @@ val _ =      Theory.Expression.setSimSubst Theory_Expression_simSubst;
 val _ =       Stmt.Expression.setSimSubst Stmt_Expression_simSubst;
 val _ =  Large.Obj.Expression.setSimSubst Large_Obj_Expression_simSubst;
 val _ =  Small.Obj.Expression.setSimSubst Small_Obj_Expression_simSubst;
-val _ =  Small.Col.Expression.setSimSubst Small_Col_Expression_simSubst;
 val _ =  Huge.Col.Expression.setSimSubst Huge_Col_Expression_simSubst;
 val _ =      Restr.Expression.setSimSubst Restr_Expression_simSubst;
 val _ = Large.Term.Expression.setSimSubst Large_Term_Expression_simSubst;

@@ -17,7 +17,7 @@
 ## Mandatory Pre-Implementation SML Design Checklist (Anti-Sloppiness Gate)
 Before writing or modifying any SML datatype, function signature, or test in `program/`, verify all 5 invariants below:
 1. **Polymorphic `'Type` Constructors (Never Hardcode Specific Types into Constructor Names)**:
-   - Follow `('Col, 'Huge_Col_EXPRESSION) Constructors`, `'Type signa` and `('VALUE, 'Type) struc` in `typetheory.ML`.
+   - Follow `'Huge_Col_EXPRESSION Constructors`, `'Type signa` and `('VALUE, 'Type) struc` in `typetheory.ML`.
    - Never create separate hardcoded constructors per type (`VarSort_Class | VarSort_Formula`, `Essence_ClassConstant | Essence_LogicalConnective`, `Qual_Fm | Qual_Ctx`). Parameterize constructors by `'Type`.
 2. **A Binder of a Variable Is Not an Occurrence (`VarStatus` vs `IsBinder`, Fact 3)**:
    - Keep variable occurrences (`BoundVarOccurrence | FreeVarOccurrence`) strictly separate from a variable binder at a binding site (`VarPos_Binder`). A binder is not an occurrence; it introduces the scope and admits meaning-preserving capture-avoiding $\alpha$-renaming together with its bound occurrences.

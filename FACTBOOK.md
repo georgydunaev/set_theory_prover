@@ -476,7 +476,7 @@ Decided by the operator on 2026-12-09: the four meanings are named and kept apar
 
 | # | Name | What it is | Model |
 |---|---|---|---|
-| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1A the sort `SmallType` (`Small_Col`), entering type annotations through `small(a)` | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (`def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
+| 1 | **small type**; sorts `SmallType n` | a type whose carrier is a set; in MKTD1A no sort of its own but a condition on a type (`is_small`, D8) | `⟦SmallType n⟧ = U_n`, the n-th Tarski universe of M: `U_0` is the least universe, `U_{n+1}` the least universe containing `U_n`. A universe contains ω (`def_class_universe`), so `U_n = V_{μ_n}` with `μ_n` the n-th inaccessible |
 | 2 | **large type**; MKTD3 sorts `LargeType i` (SML `Universe i`) | a type over the domain of discourse: `Class`, `Set`, `Class → Class`, `Class → Prop`; in MKTD1A every type annotation (`Huge_Col`) | `⟦LargeType i⟧ = V_{λ_i}`, external universes above κ (`docs/reference/models/mktd3_model.tex`) |
 | 3 | **`Type`** | the sort of all types; not itself a type, so `Type : Type` never holds | none inside the calculi (metalevel 0, §6) |
 | 4 | **`Type.Expression`** | syntax of type expressions | none (metalevel 1); MKTD1A `Huge_Col_Expression` |
