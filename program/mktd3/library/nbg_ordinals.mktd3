@@ -1,0 +1,313 @@
+theory MKTD3;
+# Von Neumann ordinals: successors, elements, unions, trichotomy, the paradox of Burali-Forti, transfinite induction.
+# [WHY] SML definitions of a value (by description) and of recursion on the ordinals (../library/nbg_function_spaces.ML,
+# nbg_ordinals.ML) are not here: no theorem uses them, and MKTD3 has no rule for the description operator.
+use "nbg_ordinal_properties.mktd3";
+
+# Strict trichotomy of membership on class A.
+formula inTrichotomous(A) = forall (u v : Class). u in A -> v in A -> u in v \/ u = v \/ v in u;
+
+# Transitivity of membership on class A.
+formula inTransitive(A) = forall (u v w : Class). u in A -> v in A -> w in A -> u in v -> v in w -> u in w;
+
+# Well-ordering by membership on class A.
+formula inWellOrdered(A) = inTrichotomous(A) /\ inTransitive(A);
+
+# Von Neumann Ordinal Predicate.
+formula isOrdinal(A) = isTransClass(A) /\ inWellOrdered(A);
+
+# Set Ordinal.
+formula isSetOrdinal(A) = isSet(A) /\ isOrdinal(A);
+
+# Morse-Kelley Class of All Ordinals.
+class Ordinals = { ord | isOrdinal(ord) };
+
+# Successor Ordinal.
+formula isSuccessorOrdinal(A) = exists (beta : Class). isOrdinal(beta) /\ A = Succ(beta);
+
+# Limit Ordinal.
+formula isLimitOrdinal(A) = isOrdinal(A) /\ ~(A = 0) /\ ~isSuccessorOrdinal(A);
+
+# Empty Set is an Ordinal.
+theorem proofEmptyIsOrdinal : isOrdinal(0) =
+  let
+    val emptyTrans : inTransitive(0) =
+      Lam (x y z : Class) =>
+        fn (hXIn0 : x in 0) (hYIn0 : y in 0) (hZIn0 : z in 0) (hXY : x in y) (hYZ : y in z) =>
+          abort(proofEmptyClassNoElements[x] hXIn0, x in z)
+    val emptyTrich : inTrichotomous(0) =
+      Lam (x y : Class) =>
+        fn (hXIn0 : x in 0) (hYIn0 : y in 0) => abort(proofEmptyClassNoElements[x] hXIn0, x in y \/ x = y \/ y in x)
+  in
+    pair(proofEmptyIsTransitive, pair(emptyTrich, emptyTrans))
+  end;
+
+# Successor Preserves Ordinality.
+theorem proofSuccPreservesOrdinal (alpha : Class) (hOrdA : isOrdinal(alpha)) : isOrdinal(Succ(alpha)) =
+  let
+    val trichSucc : inTrichotomous(Succ(alpha)) =
+      Lam (x y : Class) =>
+        fn (hXInS : x in Succ(alpha)) (hYInS : y in Succ(alpha)) =>
+          case unfold(hXInS, x in alpha \/ x in {alpha}) of
+            inl hXinA =>
+              (case unfold(hYInS, y in alpha \/ y in {alpha}) of
+                 inl hYinA => fst(snd(hOrdA))[x, y] hXinA hYinA
+               | inr hYinSing =>
+                   let
+                     val xInY : x in y = rewrite(sym(snd(unfold(hYinSing, isSet(alpha) /\ y = alpha))), c. x in c, hXinA)
+                   in
+                     inl(xInY, x = y \/ y in x)
+                   end)
+          | inr hXinSing =>
+              let
+                val h1 : x = alpha = snd(unfold(hXinSing, isSet(alpha) /\ x = alpha))
+              in
+                case unfold(hYInS, y in alpha \/ y in {alpha}) of
+                  inl hYinA => inr(inr(rewrite(sym(h1), c. y in c, hYinA), x = y), x in y)
+                | inr hYinSing => inr(inl(trans(h1, sym(snd(unfold(hYinSing, isSet(alpha) /\ y = alpha)))), y in x), x in y)
+              end
+    val trUnfA : forall (y1 : Class). y1 in alpha -> forall (z1 : Class). z1 in y1 -> z1 in alpha =
+      unfold(fst(hOrdA), forall (y1 : Class). y1 in alpha -> forall (z1 : Class). z1 in y1 -> z1 in alpha)
+    val transSucc : inTransitive(Succ(alpha)) =
+      Lam (x y z : Class) =>
+        fn (hXInS : x in Succ(alpha)) (hYInS : y in Succ(alpha)) (hZInS : z in Succ(alpha)) (hXY : x in y) (hYZ : y in z) =>
+          case unfold(hZInS, z in alpha \/ z in {alpha}) of
+            inl hZinA =>
+              snd(snd(hOrdA))[x, y, z] ((trUnfA[y] ((trUnfA[z] hZinA)[y] hYZ))[x] hXY) ((trUnfA[z] hZinA)[y] hYZ) hZinA hXY hYZ
+          | inr hZinSing =>
+              let
+                val h1 : z = alpha = snd(unfold(hZinSing, isSet(alpha) /\ z = alpha))
+                val yInA : y in alpha = rewrite(h1, c. y in c, hYZ)
+              in
+                rewrite(sym(h1), c. x in c, (trUnfA[y] yInA)[x] hXY)
+              end
+    val trBody : forall (y : Class). y in Succ(alpha) -> forall (z : Class). z in y -> z in Succ(alpha) =
+      Lam (y : Class) =>
+        fn (hYInS : y in Succ(alpha)) =>
+          Lam (z : Class) =>
+            fn (hZInY : z in y) =>
+              case unfold(hYInS, y in alpha \/ y in {alpha}) of
+                inl hYInA => fold(inl((trUnfA[y] hYInA)[z] hZInY, z in {alpha}), z in Succ(alpha))
+              | inr hYInSing =>
+                  fold(
+                    inl(rewrite(snd(unfold(hYInSing, isSet(alpha) /\ y = alpha)), c. z in c, hZInY), z in {alpha}),
+                    z in Succ(alpha))
+  in
+    pair(fold(trBody, isTransClass(Succ(alpha))), pair(trichSucc, transSucc))
+  end;
+
+# Elements of an Ordinal are Ordinals (Heredity).
+theorem proofOrdinalElementIsOrdinal (alpha beta : Class) (hOrdA : isOrdinal(alpha)) (hBetaInA : beta in alpha) :
+  isOrdinal(beta) =
+  let
+    val trUnfA : forall (y1 : Class). y1 in alpha -> forall (z1 : Class). z1 in y1 -> z1 in alpha =
+      unfold(fst(hOrdA), forall (y1 : Class). y1 in alpha -> forall (z1 : Class). z1 in y1 -> z1 in alpha)
+    val h1 : forall (z1 : Class). z1 in beta -> z1 in alpha = trUnfA[beta] hBetaInA
+    val transB : inTransitive(beta) =
+      Lam (x y z : Class) =>
+        fn (hXinB : x in beta) (hYinB : y in beta) (hZinB : z in beta) (hXY : x in y) (hYZ : y in z) =>
+          snd(snd(hOrdA))[x, y, z] (h1[x] hXinB) (h1[y] hYinB) (h1[z] hZinB) hXY hYZ
+    val trB : isTransClass(beta) =
+      fold(
+        Lam (y : Class) =>
+          fn (hYinB : y in beta) =>
+            Lam (z : Class) =>
+              fn (hZinY : z in y) =>
+                snd(snd(hOrdA))[z, y, beta] ((trUnfA[y] (h1[y] hYinB))[z] hZinY) (h1[y] hYinB) hBetaInA hZinY hYinB,
+        isTransClass(beta))
+    val trichB : inTrichotomous(beta) =
+      Lam (x y : Class) => fn (hXinB : x in beta) (hYinB : y in beta) => fst(snd(hOrdA))[x, y] (h1[x] hXinB) (h1[y] hYinB)
+  in
+    pair(trB, pair(trichB, transB))
+  end;
+
+# Binary Intersection of Ordinals is an Ordinal.
+theorem proofOrdinalInterIsOrdinal (alpha beta : Class) (hOrdA : isOrdinal(alpha)) (hOrdB : isOrdinal(beta)) :
+  isOrdinal((alpha n beta)) =
+  let
+    val transInter : inTransitive((alpha n beta)) =
+      Lam (x y z : Class) =>
+        fn (hXinInter : x in (alpha n beta)) (hYinInter : y in (alpha n beta)) (hZinInter : z in (alpha n beta)) (hXY : x in y)
+            (hYZ : y in z) =>
+          snd(snd(hOrdA))[x, y, z]
+            fst(unfold(hXinInter, x in alpha /\ x in beta))
+            fst(unfold(hYinInter, y in alpha /\ y in beta))
+            fst(unfold(hZinInter, z in alpha /\ z in beta))
+            hXY
+            hYZ
+    val trichInter : inTrichotomous((alpha n beta)) =
+      Lam (x y : Class) =>
+        fn (hXinInter : x in (alpha n beta)) (hYinInter : y in (alpha n beta)) =>
+          fst(snd(hOrdA))[x, y] fst(unfold(hXinInter, x in alpha /\ x in beta)) fst(unfold(hYinInter, y in alpha /\ y in beta))
+    val trUnfA : forall (y1 : Class). y1 in alpha -> forall (z1 : Class). z1 in y1 -> z1 in alpha =
+      unfold(fst(hOrdA), forall (y1 : Class). y1 in alpha -> forall (z1 : Class). z1 in y1 -> z1 in alpha)
+    val trUnfB : forall (y1 : Class). y1 in beta -> forall (z1 : Class). z1 in y1 -> z1 in beta =
+      unfold(fst(hOrdB), forall (y1 : Class). y1 in beta -> forall (z1 : Class). z1 in y1 -> z1 in beta)
+    val trBody : forall (y : Class). y in (alpha n beta) -> forall (z : Class). z in y -> z in (alpha n beta) =
+      Lam (y : Class) =>
+        fn (hYinInter : y in (alpha n beta)) =>
+          Lam (z : Class) =>
+            fn (hZinY : z in y) =>
+              fold(
+                pair(
+                  (trUnfA[y] fst(unfold(hYinInter, y in alpha /\ y in beta)))[z] hZinY,
+                  (trUnfB[y] snd(unfold(hYinInter, y in alpha /\ y in beta)))[z] hZinY),
+                z in (alpha n beta))
+    val trInter : isTransClass((alpha n beta)) = fold(trBody, isTransClass((alpha n beta)))
+  in
+    pair(trInter, pair(trichInter, transInter))
+  end;
+
+# Cited from the MKTD3 library.
+library theorem thm_ordinal_classes_trichotomy :
+  forall (alpha beta : Class). isOrdClass(alpha) -> isOrdClass(beta) -> alpha in beta \/ alpha = beta \/ beta in alpha;
+
+# Cited from the MKTD3 library.
+library theorem thm_ordinal_iff_ordered_by_membership : forall (A : Class). isOrdClass(A) <-> isOrdinal(A);
+
+# Ordinal Strict Trichotomy Theorem.
+theorem proofOrdinalTrichotomy (alpha beta : Class) (hA : isOrdinal(alpha)) (hB : isOrdinal(beta)) :
+  alpha in beta \/ alpha = beta \/ beta in alpha =
+  thm_ordinal_classes_trichotomy[alpha, beta]
+    (snd(thm_ordinal_iff_ordered_by_membership[alpha]) hA)
+    (snd(thm_ordinal_iff_ordered_by_membership[beta]) hB);
+
+# Union of Set of Ordinals is an Ordinal.
+theorem proofOrdinalUnionSetIsOrdinal (S : Class) (hSetS : isSet(S)) (hAllOrd : forall (x : Class). x in S -> isOrdinal(x)) :
+  isOrdinal(U(S)) =
+  let
+    val trichUnion : inTrichotomous(U(S)) =
+      Lam (x y : Class) =>
+        fn (hXinU : x in U(S)) (hYinU : y in U(S)) =>
+          unpack unfold(hXinU, exists (y1 : Class). y1 in S /\ x in y1) as (A, hApack) in_let
+          let
+            val trUnfA : forall (y1 : Class). y1 in A -> forall (z : Class). z in y1 -> z in A =
+              unfold(fst(hAllOrd[A] fst(hApack)), forall (y1 : Class). y1 in A -> forall (z : Class). z in y1 -> z in A)
+          in
+            unpack unfold(hYinU, exists (y1 : Class). y1 in S /\ y in y1) as (B, hBpack) in_let
+            let
+              val trUnfB : forall (y1 : Class). y1 in B -> forall (z : Class). z in y1 -> z in B =
+                unfold(fst(hAllOrd[B] fst(hBpack)), forall (y1 : Class). y1 in B -> forall (z : Class). z in y1 -> z in B)
+              val trichAB : A in B \/ A = B \/ B in A =
+                proofOrdinalTrichotomy[A, B] (hAllOrd[A] fst(hApack)) (hAllOrd[B] fst(hBpack))
+            in
+              case trichAB of
+                inl hAinB => fst(snd(hAllOrd[B] fst(hBpack)))[x, y] ((trUnfB[A] hAinB)[x] snd(hApack)) snd(hBpack)
+              | inr hRest =>
+                  case hRest of
+                    inl hAeqB => fst(snd(hAllOrd[A] fst(hApack)))[x, y] snd(hApack) rewrite(sym(hAeqB), c. y in c, snd(hBpack))
+                  | inr hBinA => fst(snd(hAllOrd[A] fst(hApack)))[x, y] snd(hApack) ((trUnfA[B] hBinA)[y] snd(hBpack))
+            end
+          end
+    val transUnion : inTransitive(U(S)) =
+      Lam (x y z : Class) =>
+        fn (hXinU : x in U(S)) (hYinU : y in U(S)) (hZinU : z in U(S)) (hXY : x in y) (hYZ : y in z) =>
+          unpack unfold(hZinU, exists (y1 : Class). y1 in S /\ z in y1) as (C, hCpack) in_let
+          let
+            val trUnfC : forall (y1 : Class). y1 in C -> forall (z1 : Class). z1 in y1 -> z1 in C =
+              unfold(fst(hAllOrd[C] fst(hCpack)), forall (y1 : Class). y1 in C -> forall (z1 : Class). z1 in y1 -> z1 in C)
+            val yInC : y in C = (trUnfC[z] snd(hCpack))[y] hYZ
+            val xInC : x in C = (trUnfC[y] yInC)[x] hXY
+          in
+            snd(snd(hAllOrd[C] fst(hCpack)))[x, y, z] xInC yInC snd(hCpack) hXY hYZ
+          end
+    val trUnion : isTransClass(U(S)) =
+      fold(
+        Lam (y : Class) =>
+          fn (hYinU : y in U(S)) =>
+            Lam (z : Class) =>
+              fn (hZinY : z in y) =>
+                unpack unfold(hYinU, exists (y1 : Class). y1 in S /\ y in y1) as (A, hApack) in_let
+                let
+                  val trUnfA : forall (y1 : Class). y1 in A -> forall (z1 : Class). z1 in y1 -> z1 in A =
+                    unfold(fst(hAllOrd[A] fst(hApack)), forall (y1 : Class). y1 in A -> forall (z1 : Class). z1 in y1 -> z1 in A)
+                  val zInA : z in A = (trUnfA[y] snd(hApack))[z] hZinY
+                  val witness : exists (y1 : Class). y1 in S /\ z in y1 =
+                    pack(A, pair(fst(hApack), zInA), exists (y1 : Class). y1 in S /\ z in y1)
+                in
+                  fold(witness, z in U(S))
+                end,
+        isTransClass(U(S)))
+  in
+    pair(trUnion, pair(trichUnion, transUnion))
+  end;
+
+# The class of the ordinals is transitive.
+theorem proofOrdClassTransitive : isTransClass(Ordinals) =
+  fold(
+    Lam (y : Class) =>
+      fn (hYinOrd : y in Ordinals) =>
+        Lam (z : Class) =>
+          fn (hZinY : z in y) =>
+            let
+              val packedZ : isSetOrdinal(z) =
+                pair(heredity(z, y) hZinY, proofOrdinalElementIsOrdinal[y, z] snd(elim_in(hYinOrd)) hZinY)
+            in
+              snd(compr(ord. isOrdinal(ord), z)) packedZ
+            end,
+    isTransClass(Ordinals));
+
+# Elements of Ord are Ordinals.
+theorem proofOrdClassElementsAreOrdinals (alpha : Class) (hInOrd : alpha in Ordinals) : isOrdinal(alpha) = snd(elim_in(hInOrd));
+
+# Ord is Well-Ordered by Membership.
+theorem proofOrdClassInWellOrdered : inWellOrdered(Ordinals) =
+  let
+    val transOrd : inTransitive(Ordinals) =
+      Lam (x y z : Class) =>
+        fn (hXinOrd : x in Ordinals) (hYinOrd : y in Ordinals) (hZinOrd : z in Ordinals) (hXY : x in y) (hYZ : y in z) =>
+          let
+            val trUnfZ : forall (y1 : Class). y1 in z -> forall (z1 : Class). z1 in y1 -> z1 in z =
+              unfold(
+                fst(proofOrdClassElementsAreOrdinals[z] hZinOrd),
+                forall (y1 : Class). y1 in z -> forall (z1 : Class). z1 in y1 -> z1 in z)
+          in
+            (trUnfZ[y] hYZ)[x] hXY
+          end
+    val trichOrd : inTrichotomous(Ordinals) =
+      Lam (x y : Class) =>
+        fn (hXinOrd : x in Ordinals) (hYinOrd : y in Ordinals) =>
+          proofOrdinalTrichotomy[x, y] (proofOrdClassElementsAreOrdinals[x] hXinOrd) (proofOrdClassElementsAreOrdinals[y] hYinOrd)
+  in
+    pair(trichOrd, transOrd)
+  end;
+
+# Burali-Forti Non-Sethood Theorem
+# If the class of all ordinals Ord were a set, it would be an ordinal,
+# yielding Ord in Ord, contradicting irreflexivity of membership.
+theorem proofBuraliFortiNotSet (hSetOrd : isSet(Ordinals)) : Bot =
+  let
+    val packedOrdInOrd : isSetOrdinal(Ordinals) = pair(hSetOrd, pair(proofOrdClassTransitive, proofOrdClassInWellOrdered))
+    val ordInOrd : Ordinals in Ordinals = snd(compr(ord. isOrdinal(ord), Ordinals)) packedOrdInOrd
+  in
+    proofMembershipIrrefl[Ordinals] ordInOrd
+  end;
+
+# Burali-Forti Proper Class Theorem.
+theorem proofBuraliFortiProperClass : isProper(Ordinals) = fold(proofBuraliFortiNotSet, isProper(Ordinals));
+
+# Ordinal Trichotomy Cases.
+theorem proofOrdinalCases (alpha : Class) (hOrd : isOrdinal(alpha)) :
+  alpha = 0 \/ isSuccessorOrdinal(alpha) \/ isLimitOrdinal(alpha) =
+  case lem(alpha = 0) of
+    inl hZero => inl(hZero, isSuccessorOrdinal(alpha) \/ isLimitOrdinal(alpha))
+  | inr hNotZero =>
+      case lem(isSuccessorOrdinal(alpha)) of
+        inl hSucc => inr(inl(hSucc, isLimitOrdinal(alpha)), alpha = 0)
+      | inr hNotSucc => inr(inr(pair(hOrd, pair(hNotZero, hNotSucc)), isSuccessorOrdinal(alpha)), alpha = 0);
+
+# Cited from the MKTD3 library.
+library theorem thm_ordinal_classes_induction :
+  forall (Q : Class).
+    (forall (alpha : Class). isOrdClass(alpha) -> (forall (beta : Class). beta in alpha -> beta in Q) -> alpha in Q) ->
+      forall (alpha : Class). isOrdClass(alpha) -> alpha in Q;
+
+# Transfinite Induction on the ordinal classes.
+theorem proofTransfiniteInductionSchema (Q : Class)
+    (hStep : forall (alpha : Class). isOrdinal(alpha) -> (forall (beta : Class). beta in alpha -> beta in Q) -> alpha in Q)
+    (alpha : Class) (hA : isOrdinal(alpha)) : alpha in Q =
+  (thm_ordinal_classes_induction[Q]
+     (Lam (alpha1 : Class) =>
+        fn (hOrd : isOrdClass(alpha1)) (hBelow : forall (beta : Class). beta in alpha1 -> beta in Q) =>
+          hStep[alpha1] (fst(thm_ordinal_iff_ordered_by_membership[alpha1]) hOrd) hBelow))[alpha]
+    (snd(thm_ordinal_iff_ordered_by_membership[alpha]) hA);
