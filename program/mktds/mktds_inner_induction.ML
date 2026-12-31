@@ -129,7 +129,7 @@ struct
       let
         val [tu, tw] = List.map (fn x => assume (mem x M.trees)) [vu, vw]
         val proofs_ = [assume (proof vu CI.nothing_law A.pa), assume (proof vw CI.last_law A.pa)]
-        val [hr, hr', _] = R.closed_variables
+        val [hr, hr'] = List.take (R.closed_variables, 2)
         val [r, r'] = List.map element [hr, hr']
         val (e, e') = (point_of_quotation (r, tu), point_of_quotation (r', tw))
         val (_, th) = by_points (selected_for_all (r, r')) (fn q =>
@@ -180,7 +180,7 @@ struct
         val [ty, tp, te] = trees_
         val facts_ = List.map assume CI.conditions
         val [name_, y_x, y_d, y_p, s_] = facts_
-        val closed_ = R.closed_variables
+        val closed_ = List.take (R.closed_variables, 3)
         val rs = List.map element closed_
         val es = List.map point_of_quotation (ListPair.zip (rs, trees_))
         val given_at =          (* the conditions at the points of y, p and e *)

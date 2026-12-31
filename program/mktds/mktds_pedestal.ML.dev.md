@@ -93,10 +93,62 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_partial_truth.ML` | PA proves that truth definition n is right for the sentences of level n (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_extension_conclusions.ML` | a number there is a proof of one formula at most (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_contentual_proofs.ML` | PA proves that what a given proof proves is true, so it is not falsity (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_inner_examples.ML` | PA proves for all trees x at once that an explicit term is a proof of 'x implies not not x' (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_inner_schemes.ML` | a strong proof gives a selector that PA verifies, a primitive recursive function (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_statements.ML` | the four formulas by which PA verifies the selector for all proofs, for a formula letter (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_assignments.ML` | assignments there that give one value to each name, and their updates (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_terms.ML` | term points there have one value; absent variables and substitution in terms (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_steps.ML` | PA proves that the invariant starts, goes up and is kept (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_shapes.ML` | true judgements about absence and substitution there, taken apart by the shape of the formula (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_values.ML` | values there of numbers that need not be terms (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_formulas.ML` | truth there does not depend on absent variables, and agrees with substitution (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_axioms.ML` | each axiom of PA is true there by a formula that meets Tarski's conditions (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_invariant_conclusions.ML` | PA proves: if t meets Tarski's conditions up to n, n is no proof of falsity (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_templates.ML` | terms with one hole that show how a proof is built around a formula, and their values there (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_substitution.ML` | the template of a formula with its letter replaced, by recursion on codes (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_images.ML` | the image of a formula there, with a formula point put for the letter (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_symbols.ML` | the images of the symbols of PA, one lemma for each (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_absence.ML` | absent variables of images (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_puts.ML` | images agree with substitution (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_proofs.ML` | from a proof in PA with the letter, a template of proofs for each formula put for it (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_statements.ML` | templates of proofs for the four statements of the invariant (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_formulas.ML` | which formulas may be put for the letter (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_letter_inner_formulas.ML` | the same condition said inside PA (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_inner_runs.ML` | runs of programs there: one lemma for each step, and one result at most (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_inner_run_values.ML` | PA proves that each primitive recursive program has exactly one result for each tree (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_inner_programs.ML` | a program for each template and each explicit term about trees, there (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_inner_recursion.ML` | a program that goes along a numeral step by step, there (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_uniform_steps.ML` | the start, the step and the end of the selector's recursion, there (`mktds_invariant_statements.ML.dev.md`) | no |
+| `mktds_uniform_selector.ML` | one primitive recursive selector for the consistency of PA, verified in PA for all x (`mktds_invariant_statements.ML.dev.md`) | no |
 | `mktds_two_sequences.ML` | two sequences of classes, each defined from the other (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_formula_levels.ML` | the levels of the formulas of PA: the Sigma_n and the Pi_n formulas (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_quantifier_prefix.ML` | a formula with n quantifiers before it, by turns 'for some' and 'for all', and its level (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_prefix_truth.ML` | what a formula with n quantifiers before it says in a complete extension (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_formulas.ML` | the Sigma_1 formula 'the formula with this number has the value 1 at this list of values, after these moves' (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_steps.ML` | what the formulas for evaluations say in a complete extension (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_joins.ML` | evaluations of a complete extension joined to one, with one more entry (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_values.ML` | in a complete extension an entry is in some evaluation exactly if a rule makes it from such entries (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_conditions.ML` | for each kind of term and formula: when an evaluation of a complete extension gives it a value (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_values_agreement.ML` | only the values of its free variables matter for a code (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_truth.ML` | in a complete extension the evaluations give a bounded formula the value 1 if it is true and 0 if not (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_bounded.ML` | in a complete extension each bounded formula has one of the values 1 and 0 (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_levels.ML` | in a complete extension a Sigma_n or Pi_n formula is true exactly if its winning moves are a win (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_sigma_truth.ML` | the truth formulas for the levels Sigma_n and Pi_n (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_variable_lists.ML` | terms of PA that list variables with their names (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_variable_list_values.ML` | in a complete extension the value of a list of variables gives the values of the variables (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_sigma_truth_in_arithmetic.ML` | PA proves Tarski's condition for each Sigma_n and each Pi_n formula, with free variables (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_explicit_proofs.ML` | proofs in PA that are written out as terms, also below quantifiers, and their check (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_complete_induction.ML` | PA proves complete induction for each formula, with the proof written out as a term (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_shared_programs.ML` | one primitive recursive program for a large term (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_induction_selector.ML` | a primitive recursive selector for complete induction (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_inner_proofs.ML` | a check of proofs that are written out as terms, in a complete extension (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_inner_induction.ML` | PA proves for all formulas at once that a term of PA is a proof of complete induction (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_chain_recursion.ML` | two forms of recursion for programs on trees: on a chain, and on the left part of a sum (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_polynomials.ML` | polynomials as terms of PA, and their Horner form (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_horner_programs.ML` | programs for a number times a polynomial in Horner form, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_horner_sums.ML` | a program that adds two polynomials in Horner form, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_polynomial_forms.ML` | programs from a polynomial to its Horner form and back, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_polynomial_products.ML` | the product of two polynomials is a polynomial, with a primitive recursive selector (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
@@ -152,7 +204,11 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_inconsistency_scheme.ML` | PA proves each instance of 'n is no proof that falsity is provable', and not the scheme (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_iterated_consistency.ML` | the iterated consistency statements of PA are true (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_consistency_tower.ML` | the union of PA, PA + Con(PA), ... is consistent (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_true_number_formula.ML` | PA is right about true numbers: what it proves of a numeral holds (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_tree_encodings.ML` | codes of trees, and programs that work on them (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_theory_listings.ML` | section 4.1 of the paper for each class of axioms that a program lists (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_tower_program.ML` | a program lists the axioms of the union of PA, PA + Con(PA), ..., which proves its own consistency scheme (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_set_theory_program.ML` | a program lists the axioms of ZF with numbers, and one those of each extension by a program (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_quoted_language.ML` | the code of a formula of MKTDS, with a symbol for each symbol (`mktds_coded_mktds.ML.dev.md`) | no |
 | `mktds_coded_mktds.ML` | the axioms and rules of MKTDS as a coded theory, read off the pedestal (`mktds_coded_mktds.ML.dev.md`) | no |
 | `mktds_own_consistency.ML` | MKTDS seen from inside, and its own consistency scheme (`mktds_coded_mktds.ML.dev.md`) | no |

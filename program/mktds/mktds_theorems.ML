@@ -12,7 +12,20 @@ use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_contentual_proofs.ML";
+use "mktds/mktds_inner_examples.ML";
+use "mktds/mktds_inner_schemes.ML";
+use "mktds/mktds_invariant_steps.ML";
+use "mktds/mktds_invariant_conclusions.ML";
+use "mktds/mktds_inner_run_values.ML";
+use "mktds/mktds_uniform_selector.ML";
 use "mktds/mktds_quantifier_prefix.ML";
+use "mktds/mktds_evaluation_formulas.ML";
+use "mktds/mktds_sigma_truth.ML";
+use "mktds/mktds_sigma_truth_in_arithmetic.ML";
+use "mktds/mktds_complete_induction.ML";
+use "mktds/mktds_induction_selector.ML";
+use "mktds/mktds_inner_induction.ML";
+use "mktds/mktds_polynomial_products.ML";
 use "mktds/mktds_number_functions.ML";
 use "mktds/mktds_natural_numerals.ML";
 use "mktds/mktds_added_axioms.ML";
@@ -29,7 +42,10 @@ use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_true_number_formula.ML";
+use "mktds/mktds_theory_listings.ML";
 use "mktds/mktds_tower_program.ML";
+use "mktds/mktds_set_theory_program.ML";
 use "mktds/mktds_coded_mktds.ML";
 use "mktds/mktds_own_consistency.ML";
 structure MKTDSTheorems =
@@ -135,6 +151,38 @@ struct
             MKTDSFormulaLevels.levels_alternate),
            ("prefix_levels", "n quantifiers before a Sigma_1 formula, by turns 'for some' and 'for all', make a Sigma_(n + 1) formula",
             MKTDSQuantifierPrefix.prefix_levels),
+           ("true_after_is_sigma_one", "the formula 'the formula with this number has the value 1 at this list after these moves' is Sigma_1",
+            MKTDSEvaluationFormulas.true_after_is_sigma_one),
+           ("sigma_truth_has_level", "Proposition 1: for each n the truth formula for Sigma_n is a Sigma_(n + 1) formula", MKTDSSigmaTruth.sigma_truth_has_level),
+           ("truth_is_correct", "Proposition 1: PA proves for each Sigma_n formula c, also with free variables: sigma_truth(n) is true of c and the list of its variables exactly if c; the same for Pi_n",
+            MKTDSSigmaTruthInArithmetic.truth_is_correct),
+           ("falsity_is_not_true", "Proposition 1: PA proves for each n that falsity is not true, with any list of variables", MKTDSSigmaTruthInArithmetic.falsity_is_not_true),
+           ("lists_cover_formulas", "each formula without the variable of the truth formulas has a list with all its free variables, so truth_is_correct applies to it",
+            MKTDSSigmaTruthInArithmetic.lists_cover_formulas),
+           ("induction_is_proved", "Example 1: a term that is written out is a proof in PA of complete induction for the formula p", MKTDSCompleteInduction.induction_is_proved),
+           ("arithmetic_proves_complete_induction", "Example 1: PA proves complete induction for each formula p", MKTDSCompleteInduction.arithmetic_proves_complete_induction),
+           ("complete_induction_selector_is_right", "one primitive recursive function gives for each formula a proof in PA of its complete induction",
+            MKTDSInductionSelector.complete_induction_selector),
+           ("complete_induction_has_selector", "the series of all instances of complete induction has a primitive recursive selector in PA", MKTDSInductionSelector.some_selector),
+           ("each_formula_has_instance", "each formula has an instance of complete induction in this series", MKTDSInductionSelector.each_formula_has_instance),
+           ("double_negation_selected_in_arithmetic", "Example 3 in PA: PA proves for all trees x at once that the term s(x) is a proof of 'x implies not not x'",
+            MKTDSInnerExamples.double_negation_selected_in_arithmetic),
+           ("double_negation_selected_only_for_trees", "PA proves: if s(x) is a proof of 'x implies not not x', x is the number of a tree",
+            MKTDSInnerExamples.double_negation_selected_only_for_trees),
+           ("double_negation_term_is_right", "PA proves that the term s at the quotation of a is the quotation of the explicit proof for a",
+            MKTDSInnerExamples.double_negation_term_is_right),
+           ("double_negation_selector_is_primitive_recursive", "the selector of the double negation law is primitive recursive",
+            MKTDSInnerExamples.double_negation_selector_is_primitive_recursive),
+           ("induction_selected_in_arithmetic", "Example 1 in PA: PA proves for all formulas at once that a term of PA is a proof of complete induction",
+            MKTDSInnerInduction.induction_selected_in_arithmetic),
+           ("arithmetic_verifies_induction_selector", "there are proofs of the two theorems of PA that this term needs, and PA verifies the selector with them",
+            MKTDSInnerInduction.arithmetic_verifies_induction_selector),
+           ("instance_conditions_in_arithmetic", "PA proves the conditions of that theorem for the numbers of each instance", MKTDSInnerInduction.instance_conditions_in_arithmetic),
+           ("induction_term_is_right", "PA proves that at these numbers the term is the number of the proof that the selector gives", MKTDSInnerInduction.induction_term_is_right),
+           ("product_is_polynomial", "Example 2: PA proves for all polynomials f and g the equation f * g = k for some polynomial k",
+            MKTDSPolynomialProducts.product_is_polynomial),
+           ("product_selector_is_primitive_recursive", "Example 2: one primitive recursive function gives the product of two polynomials, another a proof in PA that it is the product",
+            MKTDSPolynomialProducts.product_selector_is_primitive_recursive),
            ("truth_definition_is_correct", "PA proves for each sentence c of level n that c is equivalent to: truth_definition(n) says that c is true",
             MKTDSPartialTruth.truth_definition_is_correct),
            ("falsity_is_never_true", "PA proves for each n that truth_definition(n) does not say that falsity is true", MKTDSPartialTruth.falsity_is_never_true),
@@ -142,6 +190,28 @@ struct
             MKTDSContentualProofs.what_a_proof_proves_is_true),
            ("truth_excludes_falsity", "if PA proves that each formula that u proves is true, it proves that u is no proof of falsity",
             MKTDSContentualProofs.truth_excludes_falsity),
+           ("invariant_starts_in_arithmetic", "PA proves: the first truth formula meets Tarski's conditions for each formula with the number 0",
+            hd MKTDSInvariantSteps.starts),
+           ("invariant_goes_up_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, next_truth(p, t) meets them up to z + 1",
+            hd MKTDSInvariantSteps.letter_goes_up),
+           ("invariant_is_kept_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, so does next_truth(p, t)",
+            hd MKTDSInvariantSteps.letter_is_kept),
+           ("invariant_ends_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, z is no proof of falsity",
+            MKTDSInvariantConclusions.letter_ends),
+           ("programs_are_total_in_arithmetic", "PA proves for each program on trees that it has exactly one result for each tree",
+            MKTDSInnerRunValues.programs_are_total_in_arithmetic),
+           ("uniform_selector_exists", "Section 3 of the paper: one primitive recursive selector s, for which PA proves for all x at once that s(x) is a proof of 'x is no proof of falsity', and s(n) is one for each numeral n",
+            MKTDSUniformSelector.uniform_selector_exists),
+           ("uniform_selector_is_primitive_recursive", "the same selector as a primitive recursive function on the numerals",
+            MKTDSUniformSelector.uniform_selector_is_primitive_recursive),
+           ("strong_proof_gives_selector_in_arithmetic", "Proposition 2(i) in PA: from a proof of 'for all n, a' PA proves that for each n exactly one number is s(n), and it is a proof of a at the numeral of n",
+            MKTDSInnerSchemes.strong_proof_gives_selector_in_arithmetic),
+           ("strongly_provable_scheme_has_selector", "if PA proves 'for all n, a', the scheme a(0), a(1), ... has a selector that PA verifies",
+            MKTDSInnerSchemes.strongly_provable_scheme_has_selector),
+           ("numerals_are_quoted", "PA proves that the quotation of a numeral n is the numeral of n", MKTDSInnerSchemes.numerals_are_quoted),
+           ("instance_term_is_right", "PA proves that its term for the selected proof gives the quotation of this proof", MKTDSInnerSchemes.instance_term_is_right),
+           ("strong_selector_is_primitive_recursive", "the selector of a strongly provable scheme is primitive recursive",
+            MKTDSInnerSchemes.strong_selector_is_primitive_recursive),
            ("deduction_theorem_for_classes", "a theory with a class z of axioms proves c exactly if the theory proves k --> c for a conjunction k of members of z",
             MKTDSAddedAxioms.deduction_theorem),
            ("proofs_of_set_theory", "set_theory, which is ZF with numbers, proves c exactly if some w is a proof of c from its axioms",
@@ -314,6 +384,20 @@ struct
             MKTDSTowerProgram.union_proves_consistency_scheme),
            ("union_does_not_prove_consistency", "the union does not prove its consistency as one formula",
             MKTDSTowerProgram.union_does_not_prove_consistency),
+           ("listing_proves_consistency_scheme", "each class d of axioms that a program lists, besides those of PA, proves its consistency scheme",
+            MKTDSTheoryListings.listing_proves_consistency_scheme),
+           ("listing_does_not_prove_consistency", "and it does not prove its consistency as one formula, if it is consistent",
+            MKTDSTheoryListings.listing_does_not_prove_consistency),
+           ("numbers_proved_true_are_true", "if PA proves of a numeral that it is the number of a true judgement, it is one",
+            MKTDSTrueNumberDecision.numbers_proved_true_are_true),
+           ("numbers_proved_untrue_are_untrue", "and if PA proves that it is none, it is none", MKTDSTrueNumberDecision.numbers_proved_untrue_are_untrue),
+           ("set_theory_has_listing", "some program lists the axioms of set_theory", MKTDSSetTheoryProgram.set_theory_has_listing),
+           ("set_theory_extensions_have_listings", "for each program p, some program lists the axioms of set_theory and the results of p",
+            MKTDSSetTheoryProgram.set_theory_extensions_have_listings),
+           ("set_theory_extensions_prove_consistency_scheme", "set_theory with the axioms that p lists proves its consistency scheme",
+            MKTDSSetTheoryProgram.set_theory_extensions_prove_consistency_scheme),
+           ("set_theory_extensions_do_not_prove_consistency", "and it does not prove its consistency as one formula, if it is consistent",
+            MKTDSSetTheoryProgram.set_theory_extensions_do_not_prove_consistency),
            ("coded_theory_is_theory", "MKTDS as a coded theory contains propositional logic",
             MKTDSCodedMKTDS.coded_theory_is_theory),
            ("coded_generalisation", "the coded theory has the rule of generalisation: with a it proves 'for all y, a'",

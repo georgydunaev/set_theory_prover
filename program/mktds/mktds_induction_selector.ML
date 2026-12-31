@@ -3,6 +3,7 @@
    MKTDSPedestal.thm. Choices: mktds_complete_induction.ML.dev.md. *)
 use "mktds/mktds_complete_induction.ML";
 use "mktds/mktds_shared_programs.ML";
+use "mktds/mktds_program_steps.ML";
 structure MKTDSInductionSelector =
 struct
   local

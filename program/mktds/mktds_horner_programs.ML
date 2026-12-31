@@ -4,7 +4,8 @@ use "mktds/mktds_polynomials.ML";
 structure MKTDSHornerPrograms =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms
+        MKTDSNumeralPrograms
          MKTDSChainRecursion MKTDSPolynomials
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
@@ -24,7 +25,8 @@ struct
     (* ---- values ----
        a value of a term s of PA is ((t, y), u), where (t, y) is a Horner form and u proves s = t *)
     fun value_body (m, x, s, w) (t, y, u) = conjs [eq w (pair (pair t y) u), mem (pair t y) horner, under m x (equal s t) u]
-    val () = define_form ("isHornerValue", ["m", "x", "s", "w"], ex_in t' trees (ex_in y' trees (ex_in u' trees (value_body (vm, vx, vs, vw) (Var t', Var y', Var u')))))
+    val () = define_form ("isHornerValue", ["m", "x", "s", "w"], ex_in
+        t' trees (ex_in y' trees (ex_in u' trees (value_body (vm, vx, vs, vw) (Var t', Var y', Var u')))))
     fun horner_value m x s w = sy "isHornerValue" [m, x, s, w]
     type form = {term : run, list : run, member : thm}
     fun form_term (f : form) = result_of (#term f)
@@ -106,7 +108,8 @@ struct
                    val e = next_form t (element hb)
                    val hc = M.tree [ht, hy] (pair t y)
                in members (ih, fn (hz, h) => members (all_law k_law (qs @ [hb, ht, hy, hz]) (facts @ [hf, andE2 h]), fn (hw, h') =>
-                    give (e, pair (element hb) (pair t y)) (hw, law_at at_next [tq, M.tree [ht, tree_of hb] e, tree_of hb, hc, hz, hw] [andE1 h, andE1 h'], andE2 h'))) end | _ => wrong ()]
+                    give (e, pair (element hb) (pair t y)) (hw, law_at at_next [tq, M.tree [ht, tree_of hb] e, tree_of hb, hc, hz, hw] [andE1 h, andE1 h'],
+                        andE2 h'))) end | _ => wrong ()]
             h_form
           val th = impE (impI (set vt1) (impE (impI (set vy1) th) (member_set hy1))) (member_set ht1)
         in exInI k (typed_all (qs @ [ht1, hy1]) (imps (premises @ [concl h_form]) (gives_w vk (pair q (pair vt1 vy1)) (phi vt1)))) hp
@@ -119,10 +122,12 @@ struct
            (exists_program (qs @ [ha1]) premises (pair q va1) (phi va1) (fn (hi, rs) => fn done => base hi (List.take (rs, n)) (List.last rs, ha1) done))
            (exists_program (qs @ [hb1, ht1, hy1, hz1]) (premises @ [concl h_form, concl ih])
               (pair (pair q (pair (next_form vt1 vb1) (pair vb1 (pair vt1 vy1)))) vz1) (phi (next_form vt1 vb1)) (fn (hi, rs) => fn done =>
-              case List.drop (rs, n) of [_, rb, rt, ry, rz] => step hi (List.take (rs, n)) ({term = rt, list = ry, member = h_form}, (rb, hb1)) (rz, ih) done | _ => wrong ())) end
+              case List.drop (rs, n) of [_, rb, rt, ry, rz] => step hi (List.take (rs, n)) ({term = rt, list = ry, member = h_form}, (rb, hb1)) (rz,
+                  ih) done | _ => wrong ())) end
     (* its use: |- premises, the runs of qs with the theorems about their types, and the form *)
     fun use_horner hi program_ (rqs : (run * thm) list) hs (f : form) use =
-      run_program hi program_ (both hi (tuple_run hi (List.map #1 rqs)) (both hi (#term f) (#list f))) (List.map #2 rqs @ [#result (#term f), #result (#list f)]) (hs @ [#member f]) use
+      run_program hi program_ (both hi (tuple_run hi (List.map #1 rqs)) (both hi (#term f) (#list f))) (List.map #2 rqs @ [#result (#term f),
+          #result (#list f)]) (hs @ [#member f]) use
 
     (* ---- a number times a polynomial ---- *)
     val hc = assume (mem vc numerals)
@@ -132,12 +137,15 @@ struct
       with_laws [scale_law] (fn opened => fn [next_] => members (given_context product_program, fn products =>
         horner_program [hx, hc] [] (fn t => horner_value vm vx (times vc t))
           (fn hi => fn [rx, rc] => (fn (ra, ha) => fn done =>
-             operate (place_of hi rx [rc, ra] [] opened) products ((rc, hc), (ra, ha)) (fn (n, proof) => done (horner_result hi (vm, vx, times vc (element ha)) (number_form hi n) proof))) | _ => wrong)
+             operate (place_of hi rx [rc, ra] [] opened) products ((rc, hc), (ra, ha)) (fn (n, proof) =>
+                 done (horner_result hi (vm, vx, times vc (element ha)) (number_form hi n) proof))) | _ => wrong)
           (fn hi => fn [rx, rc] => (fn (f, b as (rb, hb)) => fn (rz, ih) => fn done =>
              with_horner hi rz ih (fn (g, proof) => 
                let val p = place_of hi rx ([rc, rb] @ form_runs f @ form_runs g) [] opened
                in operate p products ((rc, hc), b) (fn (n, proof') =>
-                    infer p [#1 n] next_ [inner_numeral hc, form_inner f, form_inner g, inner_numeral hb, inner_numeral (#2 n), inner_variable] [proof, proof'] (fn proof =>
-                      done (horner_result hi (vm, vx, times vc (next_form (form_term f) (element hb))) (next_form_of hi g n) proof))) end)) | _ => wrong)) | _ => wrong ())
+                    infer p [#1 n] next_ [inner_numeral hc, form_inner f, form_inner g, inner_numeral hb, inner_numeral (#2 n), inner_variable] [proof,
+                        proof'] (fn proof =>
+                      done (horner_result hi (vm, vx, times vc (next_form (form_term f) (element hb))) (next_form_of hi g n) proof))) end)) | _ => wrong))
+                          | _ => wrong ())
   end
 end;

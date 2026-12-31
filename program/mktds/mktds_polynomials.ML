@@ -8,7 +8,8 @@ use "mktds/mktds_step_programs.ML";
 structure MKTDSPolynomials =
 struct
   local
-    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms MKTDSNumeralPrograms
+    open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSProgramSteps MKTDSProofContexts MKTDSDecisionPrograms
+        MKTDSNumeralPrograms
          MKTDSChainRecursion
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
@@ -105,7 +106,8 @@ struct
     val powers_are_inner = K.least_induction ("isPowersClosed", powers) inner_term
       [fn _ => inner_variable, fn hs => inner_times (valOf (#2 (hd hs)), inner_variable)]
     fun inner_power h = allInE powers_are_inner h
-    fun next_power h = A.in_least (times (element h) variable_, powers) (is_set (member_set (#term (term_argument inner_variable)) :: [member_set h]) (times (element h) variable_))
+    fun next_power h = A.in_least (times (element h) variable_,
+        powers) (is_set (member_set (#term (term_argument inner_variable)) :: [member_set h]) (times (element h) variable_))
       (fn (cs, lift) => allInE (List.last cs) (lift h))
     val first_power = A.in_least (variable_, powers) (member_set (#term (term_argument inner_variable))) (fn (cs, _) => hd cs)
     (* |- t is an inner term, and y is a tree, for |- (t, y) in horner_forms *)
@@ -115,7 +117,9 @@ struct
           val th = horner_induction (t', y', conj (inner_term (Var t')) (is_tree (Var y')))
             [fn (_, _, [(ha, _)]) => andI2 (inner_numeral ha) h0 | _ => wrong (),
              fn (_, _, [(_, SOME p), (hb, _)]) => andI2 (next_inner (andE1 p) hb)
-                 (M.tree [allInE MKTDSTreePrograms.numerals_are_trees hb, term_tree (andE1 p), andE2 p] (pair (element hb) (pair (case concl (andE1 p) of Node (_, _, [t]) => t | _ => wrong ()) (element (andE2 p))))) | _ => wrong ()] h
+                 (M.tree [allInE MKTDSTreePrograms.numerals_are_trees hb, term_tree (andE1 p),
+                     andE2 p] (pair (element hb) (pair (case concl (andE1 p) of Node (_, _, [t]) => t | _ => wrong ()) (element (andE2 p))))) | _ =>
+                         wrong ()] h
       in allSetI t' (allSetI y' (impI (concl h) th)) end
     fun parts_of_pair h = case element h of Node ("pair", _, [t, y]) => (t, y) | _ => wrong ()
     (* the facts for a pair of sets; sets: |- isSet of its parts *)
@@ -123,7 +127,8 @@ struct
     fun horner_fact sets h = let val th = at_pair horner_facts sets h in (andE1 th, andE2 th) end
     fun form_base ha = relation_clause horner 0 (pair (element ha) zero) [] [] [ha]
     fun form_next sets h hb = let val (t, y) = parts_of_pair h val (i, hy) = horner_fact sets h
-      in relation_clause horner 1 (pair (next_form t (element hb)) (pair (element hb) (pair t y))) [hd (#sets (term_argument i)), member_set hy, member_set (#term (term_argument inner_variable))]
+      in relation_clause horner 1 (pair (next_form t (element hb)) (pair (element hb) (pair t y))) [hd (#sets (term_argument i)), member_set hy,
+          member_set (#term (term_argument inner_variable))]
            [t, y, element hb] [h, hb] end
     (* for |- (w, s) in higher_parts: s is an inner term, its operand_flag is (∅, ∅), and w is a power *)
     val higher_facts =
@@ -134,9 +139,11 @@ struct
             in move (fn w => flag_is w tag) (sym (unfold (body_variables u) u))
                  (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed sum_flag) [M.tree [] (sy o' []), term_tree i, term_tree i']) end
           val th = higher_induction (w', s', conjs [inner_term (Var s'), flag_is (Var s') tag, mem (Var w') powers])
-            [fn (_, _, [(hw, _), (ha, _)]) => andIs [inner_times (inner_numeral ha, inner_power hw), flag_of ("times_sign", times, inner_numeral ha, inner_power hw), hw] | _ => wrong (),
+            [fn (_, _, [(hw, _), (ha, _)]) =>
+                andIs [inner_times (inner_numeral ha, inner_power hw), flag_of ("times_sign", times, inner_numeral ha, inner_power hw), hw] | _ => wrong (),
              fn (_, _, [(hw, _), (_, SOME p), (hb, _)]) =>
-               let val (i, i') = (andE1 p, inner_times (inner_numeral hb, inner_power hw)) in andIs [inner_plus (i, i'), flag_of ("plus_sign", plus, i, i'), hw] end | _ => wrong ()] h
+               let val (i, i') = (andE1 p, inner_times (inner_numeral hb, inner_power hw)) in
+                   andIs [inner_plus (i, i'), flag_of ("plus_sign", plus, i, i'), hw] end | _ => wrong ()] h
       in allSetI w' (allSetI s' (impI (concl h) th)) end
   end
 end;

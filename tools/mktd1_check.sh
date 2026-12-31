@@ -2,6 +2,8 @@
 # set_theory_prover/tools/mktd1_check.sh -- check your own MKTD1A proofs.
 #
 #   bash tools/mktd1_check.sh FILE.mktd1|FILE.ML...
+#   bash tools/mktd1_check.sh --state       only load and save the library if needed, and print the file of the saved state
+#                                           (tools/mktd1_session.py starts from it)
 #
 # A FILE.mktd1 is a proof in the language of the library (program/mktd1/theories/mktd1_reader.ML); every lemma in it may
 # cite the library. `./obelisk check FILE.mktd1` calls this script and explains a refusal (tools/error_messages.py).
@@ -18,6 +20,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 [ "$#" -ge 1 ] || { echo "Usage: $0 FILE.mktd1|FILE.ML..." >&2; exit 2; }
 files=()
+[ "$1" = --state ] && { only_state=1; shift; } || only_state=
 for f in "$@"; do
   [ -f "${f}" ] || { echo "No such file: ${f}" >&2; exit 2; }
   files+=("$(cd "$(dirname "${f}")" && pwd)/$(basename "${f}")")
@@ -32,6 +35,7 @@ case "${status}" in
      status="$(bash "${REPO}/tools/heap_debug.sh" status)" ;;
 esac
 state="${status#current: }"
+[ -n "${only_state}" ] && { echo "${state}"; exit 0; }
 uses=""
 for f in "${files[@]}"; do
   case "${f}" in
@@ -60,7 +64,7 @@ set +e
              (List.drop (DefGen.lemmas (), mktd1_before));
            OS.Process.exit OS.Process.success)
     handle Mktd1Reader.Mktd1Error m =>
-             (print ("[mktd1] FAIL: " ^ String.translate (fn #"\n" => "\n[mktd1] " | c => str c) m ^ "\n");
+             (print ("[mktd1] FAIL: " ^ String.translate (fn #"\n" => "\n[mktd1] " | c => str c) (m ^ Mktd1Reader.placeText ()) ^ "\n");
               OS.Process.exit OS.Process.failure)
          | e => (print ("[mktd1] FAIL: " ^ exnMessage e ^ "\n"); OS.Process.exit OS.Process.failure);') \
   > "${log}" 2>&1
