@@ -13,7 +13,8 @@ struct
     structure S = MKTDSTruthProgramStatements
     structure ST = MKTDSSigmaTruth
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionNumerals MKTDSExtensionSets
-         MKTDSExtensionAssignments MKTDSEvaluationSteps MKTDSEvaluationValues MKTDSEvaluationConditions MKTDSProgramInstances MKTDSTruthClauses MKTDSUniqueValues
+         MKTDSExtensionAssignments MKTDSEvaluationSteps MKTDSEvaluationValues MKTDSEvaluationConditions MKTDSProgramInstances MKTDSTruthClauses
+         MKTDSUniqueValues
     val [e, m, p, q, u, v, x, y] = List.map (V o str) (String.explode "empquvxy")
     fun wrong s = raise MKTDS ("truth_connectives: " ^ s)
     fun code f us = MKTDSExtensionProofs.number f us
@@ -32,7 +33,8 @@ struct
       (fn (hs as [hx, hy, he, hm, hp], hs' as [_, h2]) => (fn q => (case q of
           Node (_, _, [Node (_, _, [p1, same]), Node (_, _, [p0, no])]) =>
             let fun condition_ v = at_points value_of_equation [hx, hy, he, point [] v]
-            in andI2 (both_ways p1 same (by_values hs hs' same) (fn e => shown_by (condition_ one_) [hm] (move (fn w => evaluated (element hy, element he, zero_, w)) (sym e) h2 :: hs')))
+            in andI2 (both_ways p1 same (by_values hs hs' same) (fn e => shown_by (condition_ one_) [hm]
+                        (move (fn w => evaluated (element hy, element he, zero_, w)) (sym e) h2 :: hs')))
                      (both_ways p0 no (by_values hs hs' no) (fn no => shown_by (condition_ zero_) [hm, hp] (no :: hs'))) end
         | _ => wrong "=")) | _ => wrong "="))
     val entries_of_implication = exactly S.entries_of_implication (clause [x, y, e]
@@ -42,10 +44,12 @@ struct
              List.map (at_code value_of_implication hs) [one_, zero_]) q))
 
     (* ---- the variables in a list ---- *)
-    val entry_of_first = exactly S.entry_of_first (clause [q, e, m] (fn [q, e, m] => S.value_of (S.variable_number q, S.longer (q, m, e), m) | _ => wrong "first")
+    val entry_of_first = exactly S.entry_of_first (clause [q, e, m]
+      (fn [q, e, m] => S.value_of (S.variable_number q, S.longer (q, m, e), m) | _ => wrong "first")
       (fn ([hq, he, hm], _) => (fn _ => shown_by (at_points value_of_listed_variable [hq, hq, hm, he, hm]) [] []) | _ => wrong "first"))
     val entry_of_other = exactly S.entry_of_other (clause [q, p, e, m, v]
-      (fn [q, p, e, m, v] => oimp (oneg (A.equal q p)) (oimp (value0 (S.variable_number q, m) e) (value0 (S.variable_number q, m) (S.longer (p, v, e)))) | _ => wrong "other")
+      (fn [q, p, e, m, v] => oimp (oneg (A.equal q p)) (oimp (value0 (S.variable_number q, m) e)
+        (value0 (S.variable_number q, m) (S.longer (p, v, e)))) | _ => wrong "other")
       (fn ([hq, hp, he, hm, hv], hs) => (fn _ => shown_by (at_points value_of_listed_variable [hq, hp, hv, he, hm]) [] hs) | _ => wrong "other"))
 
     (* ---- no quantifiers for moves ----
@@ -56,7 +60,8 @@ struct
     val value_after_nothing =
       let val th = parameter_theorem 2 (fn [x, e] => S.iff_ (S.truth_at nothing_moved (x, e), S.value_of (x, e, S.one_)) | _ => wrong "no moves")
             (for_points (fn (hs as [hx, he], _) => (fn q => (case q of
-                Node (_, _, [p, _]) => MKTDSTruthPrefixFacts.all_entries hs ((element hx, element he), zero_) p | _ => wrong "no moves")) | _ => wrong "no moves"))
+                Node (_, _, [p, _]) => MKTDSTruthPrefixFacts.all_entries hs ((element hx, element he), zero_) p | _ => wrong "no moves"))
+                | _ => wrong "no moves"))
       in instances [cx] [] [] th [closed_argument cx, list_argument] (no_level_ nothing_moved) end
     fun at_level_zero goal (truth_, prefix_, moves, moves_begin, prefix_begins) =
       let val f = MKTDSEvaluationFormulas.code_true_after

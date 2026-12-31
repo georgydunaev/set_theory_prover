@@ -76,6 +76,7 @@ struct
     (* ---- the values 1 and 0 of a formula, of which the conditions on both values are known ---- *)
     val one_is_not_zero = allInE MKTDSExtensionPoints.next_not_zero zero_point
     val decided_falsity = exactly S.decided_falsity (clause [e] (fn [e] => S.decides (code "code_bot" [], e) code_bot | _ => wrong "falsity")
-          (fn ([he], _) => (fn q => by [at_code value_of_falsity [he] one_, at_code value_of_falsity [he] zero_, one_is_not_zero, refl zero_] q) | _ => wrong "falsity"))
+          (fn ([he], _) => (fn q => by [at_code value_of_falsity [he] one_, at_code value_of_falsity [he] zero_, one_is_not_zero,
+             refl zero_] q) | _ => wrong "falsity"))
   end
 end;
