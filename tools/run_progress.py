@@ -26,7 +26,11 @@ import re
 import sys
 import time
 
-WS = os.environ.get("OBELISK_WS", "/botworkspace")
+try:
+    from workspace_paths import run_workspace
+    WS = run_workspace()
+except ImportError:    # the copy in the folder of a run; its worker sets OBELISK_WS
+    WS = os.environ.get("OBELISK_WS", "/botworkspace")
 RUNS = os.path.join(WS, "testing", "runs")
 PHASES = ["sync", "export", "checks", "commit", "gate"]   # site run (publish first)
 PDF_PHASES = ["sync", "build", "commit"]                   # PDF lane (*-pdf runs)

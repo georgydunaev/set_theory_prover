@@ -39,8 +39,9 @@
 # Check them at the start of the next step and report failures to the operator then.
 
 set -u
-# [WHY] #8169: the workspace root can be overridden (OBELISK_WS) on hosts without /botworkspace.
-WS="${OBELISK_WS:-/botworkspace}"
+# [WHY] The copy that a worker runs (worker.sh) and the programs that it starts get the folder from here.
+export OBELISK_WS="${OBELISK_WS:-$(python3 "$(dirname "$0")/workspace_paths.py")}"
+WS="${OBELISK_WS}"
 T="${WS}/testing"
 RUNS="${T}/runs"
 REPOS=(set_theory_prover foundations obeliskproofassistant.github.io)
@@ -72,7 +73,7 @@ sweep_dead() {
 
 # [WHY] #8169: --status creates nothing; it only marks dead runs (sweep_dead).
 if [ "${1:-}" = "--status" ]; then
-  [ -f "${RUNS}/LATEST" ] || { echo "no runs yet"; exit 0; }
+  [ -f "${RUNS}/LATEST" ] || { echo "no runs yet in ${RUNS} (OBELISK_WS names another folder that holds testing/)"; exit 0; }
   sweep_dead
   run="$(cat "${RUNS}/LATEST")"
   echo "run: ${run}"; cat "${run}/status.txt"
@@ -90,7 +91,7 @@ fi
 # waiter's own command line.
 if [ "${1:-}" = "--wait" ]; then
   run="${2:-$(cat "${RUNS}/LATEST" 2>/dev/null)}"
-  [ -d "${run}" ] || { echo "no such run: ${run}"; exit 1; }
+  [ -d "${run}" ] || { echo "no such run: ${run:-none} in ${RUNS} (OBELISK_WS names another folder that holds testing/)"; exit 1; }
   while grep -qE "^(QUEUED|WAITING|RUNNING)" "${run}/status.txt" 2>/dev/null \
         && pgrep -f "worker.sh --worker ${run}( |\$)" >/dev/null; do
     sleep 15

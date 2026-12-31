@@ -26,7 +26,8 @@
 # regardless of the tests. LaTeX needs no Poly/ML, so this lane never takes testing/poly.lock
 # and runs alongside the site run; it has its own lock (testing/pdf.lock).
 set -u
-WS="${OBELISK_WS:-/botworkspace}"
+export OBELISK_WS="${OBELISK_WS:-$(python3 "$(dirname "$0")/workspace_paths.py")}"   # as in tools/regen_site_detached.sh
+WS="${OBELISK_WS}"
 T="${WS}/testing"
 P="${T}/pdf"
 RUNS="${T}/runs"
