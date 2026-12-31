@@ -70,7 +70,8 @@ Schema size_grows (n i : Nat) (x : el V) : (p n) x <= (p (nadd n i)) x :=
 Schema size_grows_left (n i : Nat) (x : el V) : (p n) x <= (p (nadd i n)) x :=
   (transport Nat (z. (p n) x <= (p z) x) (nadd n i) (nadd i n) (nadd_comm n i) (size_grows K V m vl ev p lin sz J S n i x)) ;
 Schema test_size_nonneg (n : Nat) (x : el V) : 0 <= (p n) x := weighted_nonneg K V m vl ev (evenWeight K) p lin sz n x ;
-# s x <= C p n x for some n and C
+# s x <= C p n x for some n and C.
+# Example: s x = p 0 x + p 1 x, with n = 1 and C = 2.
 abbrevFm IsBelowOne (s : SizeOn K V m) := (Exists (n : Nat) * (Exists (C : Scalar) * Both (0 <= C) (Forall (x : el V) -> s x <= C * (p n) x))) ;
 Schema below_one_by (s : SizeOn K V m) (n : Nat) (C : Scalar) (C0 : 0 <= C) (b : (Forall (x : el V) -> s x <= C * (p n) x))
   : IsBelowOne K V m vl ev p lin sz J S s :=

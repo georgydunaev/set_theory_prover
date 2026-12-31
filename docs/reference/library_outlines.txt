@@ -375,6 +375,9 @@ functional_analysis/union_of_spaces | The finest locally convex topology that ag
 functional_analysis/distributions | Distributions on the real line
 functional_analysis/curve_products | The product rule and integration by parts
 functional_analysis/regular_distributions | Continuous functions as distributions; the derivative of the Heaviside function
+functional_analysis/seminorm_from_bounds | When a function is a seminorm: two inequalities are enough
+functional_analysis/convergent_in_a_part | A convergent sequence of test functions stays in one part
+functional_analysis/test_function_sequences | Convergent sequences of test functions; distributions keep limits of sequences
 functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
