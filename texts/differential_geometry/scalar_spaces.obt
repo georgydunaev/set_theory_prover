@@ -21,6 +21,24 @@ Schema over_from_action (hE : FiniteLike K E) (M : Fun K E G) (add : (Forall (x 
   (both (BoundedLinear K E G M) (Forall (t : Vec F) (x : Vec E) -> M ((acE t) x) =_G (acG t) (M x))
     (both (IsLinear K E G M) (Bounded K E G M) (linear_from_action K F tm u1 iv sf E acE mE G acG mG M add mul) ((((fst (snd hE)) G) M) (linear_from_action K F tm u1 iv sf E acE mE G acG mG M add mul))) mul) ;
 
+Schema over_sum (hE : FiniteLike K E) (f g : Fun K E G) (l : IsLinearOver K F tm u1 iv E acE G acG f) (l' : IsLinearOver K F tm u1 iv E acE G acG g) : IsLinearOver K F tm u1 iv E acE G acG (fn (x : Vec E) => f x +_G g x) :=
+  (over_from_action K F tm u1 iv sf E acE mE G acG mG hE (fn (x : Vec E) => f x +_G g x)
+    (fn (x y : Vec E) => (eq_trans (Vec G) (f (x +_E y) +_G g (x +_E y)) ((f x +_G f y) +_G (g x +_G g y)) ((f x +_G g x) +_G (f y +_G g y))
+      (eq_map2 (Vec G) (Vec G) (Vec G) (u. w. u +_G w) (f (x +_E y)) (f x +_G f y) (g (x +_E y)) (g x +_G g y) (((fst (fst (fst l))) x) y) (((fst (fst (fst l'))) x) y))
+      (group_medial (vecs G) (f x) (f y) (g x) (g y))))
+    (fn (t : Vec F) (x : Vec E) => (eq_trans (Vec G) (f ((acE t) x) +_G g ((acE t) x)) ((acG t) (f x) +_G (acG t) (g x)) ((acG t) (f x +_G g x))
+      (eq_map2 (Vec G) (Vec G) (Vec G) (u. w. u +_G w) (f ((acE t) x)) ((acG t) (f x)) (g ((acE t) x)) ((acG t) (g x)) (((snd l) t) x) (((snd l') t) x))
+      (eq_sym (Vec G) ((acG t) (f x +_G g x)) ((acG t) (f x) +_G (acG t) (g x)) (action_add K F tm u1 iv sf G acG mG t (f x) (g x)))))) ;
+Schema over_multiple (hE : FiniteLike K E) (r : Scalar) (f : Fun K E G) (l : IsLinearOver K F tm u1 iv E acE G acG f) : IsLinearOver K F tm u1 iv E acE G acG (fn (x : Vec E) => scaled G r (f x)) :=
+  (over_from_action K F tm u1 iv sf E acE mE G acG mG hE (fn (x : Vec E) => scaled G r (f x))
+    (fn (x y : Vec E) => (eq_trans (Vec G) (scaled G r (f (x +_E y))) (scaled G r (f x +_G f y)) (scaled G r (f x) +_G scaled G r (f y))
+      (eq_map (Vec G) (Vec G) (z. scaled G r z) (f (x +_E y)) (f x +_G f y) (((fst (fst (fst l))) x) y)) (scaled_add K G r (f x) (f y))))
+    (fn (t : Vec F) (x : Vec E) => (eq_trans (Vec G) (scaled G r (f ((acE t) x))) (scaled G r ((acG t) (f x))) ((acG t) (scaled G r (f x)))
+      (eq_map (Vec G) (Vec G) (z. scaled G r z) (f ((acE t) x)) ((acG t) (f x)) (((snd l) t) x))
+      (eq_sym (Vec G) ((acG t) (scaled G r (f x))) (scaled G r ((acG t) (f x))) (((snd (action_linear K F tm u1 iv sf G acG mG t)) r) (f x)))))) ;
+Schema zero_over (hE : FiniteLike K E) : IsLinearOver K F tm u1 iv E acE G acG (zeroMap K E G) :=
+  (over_from_action K F tm u1 iv sf E acE mE G acG mG hE (zeroMap K E G) (fn (x y : Vec E) => (eq_sym (Vec G) (0_G +_G 0_G) 0_G (gzero_left (vecs G) 0_G)))
+    (fn (t : Vec F) (x : Vec E) => (eq_sym (Vec G) ((acG t) 0_G) 0_G (action_of_zero K F tm u1 iv sf G acG mG t)))) ;
 End ;
 
 Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F))) (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) (E : NormedSpace K) (acE : (Pi (t : (el (vecs F))) (x : (el (vecs E))) -> (el (vecs E)))) (G : NormedSpace K) (acG : (Pi (t : (el (vecs F))) (x : (el (vecs G))) -> (el (vecs G)))) ;
