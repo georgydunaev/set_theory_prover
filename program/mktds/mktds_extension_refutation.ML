@@ -1,9 +1,9 @@
 (* program/mktds/mktds_extension_refutation.ML: if a number of a complete extension is not true, PA proves so for its numeral. Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md.
 
-   A step to n is a rule with values u1, ..., u6 of its variables, whose conclusion is n and whose premises are true numbers below n. The number n is
+   A step to n is a rule with values u1, u2, ... of its variables, whose conclusion is n and whose premises are true numbers below n. The number n is
    true exactly if there is a step to it. For numbers below n the claim holds by induction, so PA refutes each step to n; and it suffices to look at
-   the steps up to a bound, where u1, ..., u6 are given by the one number of a tuple. *)
+   the steps up to a bound, where u1, u2, ... are given by the one number of a tuple. *)
 use "mktds/mktds_extension_smaller.ML";
 structure MKTDSExtensionRefutation =
 struct
@@ -37,8 +37,8 @@ struct
     fun no_step_of h (hn, hus) =
       let val hz = point (hn :: hus) (pair_ (element hn) (number_tuple (List.map element hus)))
       in impE (at_points (opened_fresh (said h hz)) (hn :: hus)) (refl (element hz)) end
-    val us = List.map (fn i => V ("u" ^ Int.toString i)) [1, 2, 3, 4, 5, 6]
-    val qs = List.map (fn i => V ("q" ^ Int.toString i)) [1, 2, 3, 4, 5, 6]
+    val us = List.map (fn i => V ("u" ^ Int.toString i)) (List.tabulate (length rule_names, fn i => i + 1))
+    val qs = List.map (fn i => V ("q" ^ Int.toString i)) (List.tabulate (length rule_names, fn i => i + 1))
     fun equal_parts hs (us, us') e =          (* |- u1 = u1', ... from |- the tuples us and us' are the same *)
       case (us, us') of
         ([_], [_]) => [e]
@@ -47,10 +47,10 @@ struct
       | _ => raise MKTDS "equal_parts"
     (* PA proves for all n and us: if the premises of the rule imply falsity, the pair of n and the tuple us is no step *)
     fun impossible_step (r, chain, p : predicate) =
-      theorem_about [p, smaller] ("aaaaaaaiai", code_all_ step_names (oimp chain (of_term p step_code)))
+      theorem_about [p, smaller] (all_ (length step_names) ^ "iai", code_all_ step_names (oimp chain (of_term p step_code)))
         (fn (hs as hn' :: hus, [h, e]) => (fn goal =>
            let
-             val hz = List.last hs val hus = List.take (hus, 6)
+             val hz = List.last hs val hus = List.take (hus, length rule_names)
              val u = no_step_at r (element hz)
              val zs = List.map (fn _ => fresh ()) (hn' :: hus)
              val hzs = List.map (point_of o Var) zs

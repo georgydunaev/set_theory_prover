@@ -22,6 +22,7 @@ struct
     val [vk, vm, vn, vs, vt, vx] = List.map Var [k, m, n, s, t, x]
     val [hk, hm, hn, hs_, ht, hx] = List.map point_of [vk, vm, vn, vs, vt, vx]
     val env0 = R.environment_of []
+    val all_parts = length rule_names            (* the parts of the tuple of a step *)
   in
     (* ---- no step by any rule ---- *)
     val by_rule_ = List.map (fn (_, p, _) => p : predicate) steps_are_refuted
@@ -38,7 +39,7 @@ struct
           val ths = List.map (fn (_, _, th) => impEs (at_points th hs) given_) steps_are_refuted
           val (q, u) = (term_tuple (List.map Var qs), number_tuple (List.map Var us))
       in all_points (n :: t :: us @ qs) (impIs (List.map concl given_) (follow (no_step :: by_rule_) hs no_step_joined [name_by hs given_ (p_pair vt q, pair_ vn u)] ths)) end
-    val refuted_at_others = theorem_about [no_tuple 6, no_step] ("aaiai", code_all_ [n1, n2] (oimp (of_term (no_tuple 6) xy) (of_term no_step (pa_pair xx xy))))
+    val refuted_at_others = theorem_about [no_tuple all_parts, no_step] ("aaiai", code_all_ [n1, n2] (oimp (of_term (no_tuple all_parts) xy) (of_term no_step (pa_pair xx xy))))
         (fn ([h1, h2, hz], [h, e]) => (fn _ =>
            let val none = said h h2
                fun one (r, _, _) =
@@ -58,7 +59,7 @@ struct
       let val hs = [hn, ht, hm, hs_] val [h1, _, _] = given_n val h = assume (named vs vm)
           val some = use_law tuples_are_decided hs [vm, vs] [h]
           val (p, q) = (case concl some of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "step_is_impossible")
-          val tuple_case = with_tuple 6 (assume p) (fn (hus, e) =>
+          val tuple_case = with_tuple all_parts (assume p) (fn (hus, e) =>
             let fun named_all (hu :: more) ks = numeral_of [hu] (element hu) (fn (_, k) => named_all more (k :: ks))
                   | named_all [] ks =
                       let val ks = List.rev ks
@@ -70,7 +71,7 @@ struct
                           val whole = pair_ vn vm
                       in use_law change_no_step hs [p_pair vt q, p_pair vt vs, whole] [name_by hs [h1, k] (p_pair vt q, whole), name_by hs [h1, h] (p_pair vt vs, whole), th] end
             in named_all hus [] end)
-      in all_points [n, t, m, s] (impIs (List.map concl (given_n @ [h])) (orE2 some tuple_case (follow [no_tuple 6, no_step] hs refuted_at_others [h1, h] [assume q]))) end
+      in all_points [n, t, m, s] (impIs (List.map concl (given_n @ [h])) (orE2 some tuple_case (follow [no_tuple all_parts, no_step] hs refuted_at_others [h1, h] [assume q]))) end
 
     (* ---- the search ----
        the predicate holds for the pair (x, y) if no number up to y gives a step to x *)
@@ -185,9 +186,9 @@ struct
                      let
                        val e_n :: facts = parts (length (conjuncts q)) th
                        val hs = List.rev hs
-                       val hus = hs @ List.tabulate (6 - length hs, fn _ => zero_point)
+                       val hus = hs @ List.tabulate (all_parts - length hs, fn _ => zero_point)
                        val u = number_tuple (List.map element hus)
-                       val small_ = tuples_grow (List.rev small @ List.tabulate (6 - length hs, fn _ => at_points O.zero_is_most [hx]))
+                       val small_ = tuples_grow (List.rev small @ List.tabulate (all_parts - length hs, fn _ => at_points O.zero_is_most [hx]))
                        val none = none_below_at h (hx, hy, point hus u) (move (at_most u) (sym e) small_)
                        val parts_ = parts (length no_steps) (opened_fresh none)
                        val own = valOf (List.find (fn th => case concl th of Node (f, _, _) => f = "isNoStepIn_" ^ #name r | _ => false) parts_)
