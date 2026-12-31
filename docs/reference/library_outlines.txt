@@ -397,6 +397,7 @@ functional_analysis/bounded_calculus | An operator between 0 and 1 is a bounded 
 functional_analysis/one_operator | Two commuting operators are continuous functions of one operator
 functional_analysis/normal_parts | The symmetric parts of a normal operator
 functional_analysis/normal_function | A bounded normal operator is a continuous function of one symmetric operator
+functional_analysis/normal_multiplication | Each bounded normal operator is a multiplication operator
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator

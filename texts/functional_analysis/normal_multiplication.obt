@@ -197,7 +197,7 @@ let FnN := (Pi (x : NR) -> Complex) ;
 # See the head of the file.
 Schema normal_multiplication : HasNormalForm E rpart ipart i N :=
   proof
-    obtain (C' : Op) where h1 by normal_is_function em E hE i u (uq (Sigma (r : Real) * (el (vectors E))) Vec) (uq Nat Real) (uq Real Real) (cq (Pi (n : Nat) -> RealFun)) (uq (Sigma (x : (el (vectors E))) * RealFun) Real) (uq (Sigma (g : RealFun) * (el (vectors E))) Vec) (uq Vec Vec) (uq (Sigma (X : Operator E) * (el (vectors E))) Vec) (uq (Sigma (n : Nat) * (el (vectors E))) Vec) N N' hl b bN h nn
+    obtain (C' : Op) where h1 by normal_is_function em E hE i u (uq (Sigma (r : Real) * (el (vectors E))) Vec) (uq Nat Real) (uq Real Real) (cq (Pi (n : Nat) -> RealFun)) (uq (Sigma (x : (el (vectors E))) * RealFun) Real) (uq (Sigma (g : RealFun) * (el (vectors E))) Vec) (uq Vec Vec) (uq (Sigma (X : (Pi (y : (el (vectors E))) -> (el (vectors E)))) * (el (vectors E))) Vec) (uq (Sigma (n : Nat) * (el (vectors E))) Vec) N N' hl b bN h nn
     obtain (M : (Pi (x : Vec) -> (Pi (f : RealFun) -> Real))) where h2 by h1
     obtain (Phi : (Pi (g : RealFun) -> Op)) where h3 by h2
     obtain (f0 : RealFun) where h4 by snd h3
