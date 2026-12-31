@@ -4,7 +4,7 @@
 #   form_values_close_by            <a, b> is within n (|a'| + |b'| + 1) of <a', b'>, if a is within n <= 1 of a' and b of b'
 #   rows_jointly_near    kk(s, x) is close to kk(s', x') for s close to s' > 0 and x close to x'
 #   kernel_jointly_near  the same for <kk(t/2, x), kk(t/2, y)>
-#   ordered_kernel_near  kernel_jointly_near from the premises HasOrderedRows of perturbed_order.obt
+#   ordered_rows_near, ordered_kernel_near  kernel_jointly_near from the premises HasOrderedRows of perturbed_order.obt
 #
 # How: kk(s, x) = T(s - a) kk(a, x) for s >= a = s'/2, and T(h) is bounded for bounded h, so the continuity of x -> kk(a, x) holds for all s near s' at once.
 use "weighted_rows.obt";
@@ -100,6 +100,9 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
   (hr : (HasOrderedRows K E (x. y. g x y) D M d P S F V rho)) (cS : StronglyContinuous K E S) (kk : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fam : (IsRowFamily K E F M d S V rho kk)) ;
 open normed_signs K ;
 Schema family_continuous (t : Scalar) (t0 : 0 < t) : IsContinuousMap K F E (kk t) := (cone_rows_continuous em K complete E (x. y. g x y) D M d P S F V rho (fst hr) (fst (snd hr)) (fst (snd (snd hr))) (fst (snd (snd (snd hr)))) (snd (snd (snd (snd hr)))) t t0 (kk t) (fam t t0)) ;
+Schema ordered_rows_near (t1 : Scalar) (p0 : 0 < t1) (x1 : Vec F) (e : Scalar) (e0 : 0 < e) : (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x : Vec F) (h : |t - t1| < c) (k : |x -_F x1|_F < c) -> IsNear K E e ((kk t) x) ((kk t1) x1))) :=
+  (rows_jointly_near em K complete E (x. y. g x y) (fst (fst hr)) S F kk (fn (x : Vec F) => (family_is_orbit em K complete E (x. y. g x y) D M d P S F V rho (fst hr) (fst (snd hr)) (fst (snd (snd hr))) (fst (snd (snd (snd hr)))) (snd (snd (snd (snd hr)))) kk fam x))
+    (fst (snd (snd (fst (snd hr))))) (fst (snd (snd (snd (fst (snd hr)))))) cS M d (fst (snd (fst (snd hr)))) (fst (fst (snd hr))) (fst (snd (snd (snd (snd (fst (snd hr))))))) (fn (t : Scalar) (t0 : 0 < t) => (family_continuous em K complete E (x. y. g x y) D M d P S F V rho hr cS kk fam t t0)) t1 p0 x1 e e0) ;
 Schema ordered_kernel_near (t1 : Scalar) (p0 : 0 < t1) (x1 y1 : Vec F) (e : Scalar) (e0 : 0 < e) : (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x y : Vec F) (h : |t - t1| < c) (k : |x -_F x1|_F < c) (l : |y -_F y1|_F < c) -> |g ((kk (half * t)) x) ((kk (half * t)) y) - g ((kk (half * t1)) x1) ((kk (half * t1)) y1)| <= e)) :=
   (kernel_jointly_near em K complete E (x. y. g x y) (fst (fst hr)) S F kk (fn (x : Vec F) => (family_is_orbit em K complete E (x. y. g x y) D M d P S F V rho (fst hr) (fst (snd hr)) (fst (snd (snd hr))) (fst (snd (snd (snd hr)))) (snd (snd (snd (snd hr)))) kk fam x))
     (fst (snd (snd (fst (snd hr))))) (fst (snd (snd (snd (fst (snd hr)))))) cS M d (fst (snd (fst (snd hr)))) (fst (fst (snd hr))) (fst (snd (snd (snd (snd (fst (snd hr))))))) (fn (t : Scalar) (t0 : 0 < t) => (family_continuous em K complete E (x. y. g x y) D M d P S F V rho hr cS kk fam t t0)) t1 p0 x1 y1 e e0) ;

@@ -3,6 +3,7 @@
 # From chapter 3 of the author's thesis on Schroedinger operators (#19). Letters as in schroedinger_order.obt; the proof is in kernel_time.obt.
 #
 #   schroedinger_kernel_continuous   for t1 > 0, x1, y1 and e > 0 there is a c > 0 with |p(t, x, y) - p(t1, x1, y1)| <= e for |t - t1|, |x - x1|, |y - y1| < c
+#   schroedinger_rows_near           for t1 > 0, x1 and e > 0 there is a c > 0 with |kk(t, x) - kk(t1, x1)| <= e for |t - t1|, |x - x1| < c: the rows are continuous too
 #
 # With V = 0 this is the heat kernel. The kernel has real values (schroedinger_kernel.obt), so its real part is the kernel itself.
 use "schroedinger_order.obt";
@@ -42,6 +43,8 @@ let ax j := (gadd (vecs (normedPower (cf_reals Z) r)) (axis (cf_reals Z) r j) (a
 let P := (familyProduct Space n nq D r) ;
 open normed_signs K ;
 let Cone := (fn (x : (el G)) => (NumberCone Space rpart n nq (fn (x : (el G)) => (IsNonnegClass Z (el (vecs F)) (fn (f : (NumFun (cf_reals Z) (el (vecs F)))) => (IsBump (cf_reals Z) F f)) Whole rpart ipart G R x)) (join (rzero (ring K)) (rone (ring K))) x)) ;
+Schema schroedinger_rows_near (t1 : Scalar) (p0 : 0 < t1) (x1 : (Vec F)) (e : Scalar) (e0 : 0 < e) : (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x : (Vec F)) (h : |t - t1| < c) (k : |x -_F x1|_F < c) -> IsNear K H e ((kk t) x) ((kk t1) x1))) :=
+  (ordered_rows_near em K complete H (x. y. val x y) Cone M dm P S F V rho (schroedinger_has_rows em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS wts rho rows) (perturbed_strongly_continuous em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS) kk fam t1 p0 x1 e e0) ;
 Schema schroedinger_kernel_continuous (t1 : Scalar) (p0 : 0 < t1) (x1 y1 : (Vec F)) (e : Scalar) (e0 : 0 < e) :
     (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x y : (Vec F)) (h1 : |t - t1| < c) (h2 : |x -_F x1|_F < c) (h3 : |y -_F y1|_F < c) -> |rpart (kernelOf Z (el (vecs F)) G B kk t x y) - rpart (kernelOf Z (el (vecs F)) G B kk t1 x1 y1)| <= e)) :=
   (ordered_kernel_near em K complete H (x. y. val x y) Cone M dm P S F V rho (schroedinger_has_rows em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS wts rho rows) (perturbed_strongly_continuous em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS) kk fam t1 p0 x1 y1 e e0) ;
