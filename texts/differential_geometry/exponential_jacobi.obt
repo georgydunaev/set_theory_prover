@@ -261,7 +261,7 @@ Schema field_is_varied (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0 1
          ((variedDerivative K E G (variationMap K E xp p j v w) D DD) 0 =_E w +_E ((G p) v) j)) =>
       fst
         (jacobi_unique em hE complete
-           (varied_curve_smooth em complete hE B uc o h i sx m f t) h d tf
+           (curve_in_chart (varied_curve_smooth em complete hE B uc o h i sx m f t) h d tf)
            (fn (u : Scalar) (l : 0 <= u) (l' : u <= 1) =>
               variation_inside (acceleration_spray h) m l l')
            fle_refl (fst (fzero_lt_one K))
@@ -656,12 +656,12 @@ Schema kernel_gives_conjugate (T : Sets Scalar) (s : SmoothIn K E W T c c') (ins
                       (calc z
                         =_E P 0  by sym snd (fst q)
                         =_E 0_E
-                            by (zero_field em hE complete s h d tf fzero_lt_one
+                            by (zero_field em hE complete (curve_in_chart s h d tf) fzero_lt_one
                               inside
                               (snd q)
                               a)))) qed))))
         l1))
-    (jacobi_exists em hE complete s h d tf B
+    (jacobi_exists em hE complete (curve_in_chart s h d tf) B
       ((uc (fieldNormed K)) (normedProduct K (normedProduct K E E) (fieldNormed K)))
       inside
       fle_refl
@@ -683,12 +683,12 @@ Schema start_values_zero (E : NormedSpace K) (complete : SupremumLaw K) (hE : Fi
   calc J u
     =_E (fn (t : Scalar) => 0 \Scaling_E J t) u
         by (fst
-          (jacobi_unique em hE complete s h d tf
+          (jacobi_unique em hE complete (curve_in_chart s h d tf)
             inside
             fle_refl
             (fst (fzero_lt_one K))
             y
-            (jacobi_multiple hE complete s h d tf inside y)
+            (jacobi_multiple hE complete (curve_in_chart s h d tf) inside y)
             (calc J 0
               =_E 0_E                                      by z0
               =_E (fn (t : Scalar) => 0 \Scaling_E J t) 0  by sym zero_scaled)

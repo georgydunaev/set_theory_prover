@@ -101,14 +101,28 @@ Schema four_terms_smooth (E : NormedSpace K) (T : Sets Scalar) (o : IsNormOpen K
 
 End ;
 
-Section (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E))))
-  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (s : (SmoothIn K E W T c c'))
-  (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) ;
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (T : Sets (rel (ring K))) (c c' : Path K E) (G : ConnectionMap K E)
+  (GG : (Pi (x t u v : (el (vecs E))) -> (el (vecs E)))) ;
 open normed_signs K ;
+
+# c is a smooth curve in W with the velocity c' for the times in T, and G are the symbols of a smooth connection on W without torsion, with the derivative GG.
+# Example: W = K^n, G = GG = 0 and the line c(t) = p + t v with c' = v.
+# Counterexample: the same with G(x)(v, w) = f(v) w for a linear form f other than 0 and n > 1: this connection has torsion.
+abbrevFm IsCurveInChart := (Both (Both (SmoothIn K E W T c c') (IsConnectionMap K E W G)) (Both (IsSymbolDerivative K E W G GG) (IsTorsionFree K E W G))) ;
+Schema curve_in_chart (s : SmoothIn K E W T c c') (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG) (tf : IsTorsionFree K E W G)
+  : IsCurveInChart K E W T c c' G GG := (both (both s h) (both d tf)) ;
+
+End ;
+
+Section (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
+  (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) ;
+open normed_signs K ;
+let s := (fst (fst cu)) ;
+let h := (snd (fst cu)) ;
+let d := (fst (snd cu)) ;
+let tf := (snd (snd cu)) ;
 
 Schema tidal_first (j : Vec E)
     : IsSmooth K (fieldNormed K) E T (fn (u : Scalar) => (((GG (c u)) (c' u)) j) (c' u)) :=
@@ -132,16 +146,16 @@ Schema tidal_fourth (j : Vec E)
 Schema tidal_value_smooth (j : Vec E)
     : IsSmooth K (fieldNormed K) E T (fn (u : Scalar) => ((tidalMaps K E G GG c c') u) j) :=
   (four_terms_smooth (snd (fst s))
-    (tidal_first hE s h d tf j)
-    (tidal_second hE s h d tf j)
-    (tidal_third hE s h d tf j)
-    (tidal_fourth hE s h d tf j)) ;
+    (tidal_first hE cu j)
+    (tidal_second hE cu j)
+    (tidal_third hE cu j)
+    (tidal_fourth hE cu j)) ;
 # smooth in the time, linear in w
 Schema tidal_family : SmoothFamily K E T (tidalMaps K E G GG c c') :=
   (both
     (fn (u : Vec (fieldNormed K)) (i : T u) =>
       curvature_linear_2 (fst (fst s)) h d tf (((snd (snd s)) u) i))
-    (fn (j : Vec E) => tidal_value_smooth hE s h d tf j)) ;
+    (fn (j : Vec E) => tidal_value_smooth hE cu j)) ;
 
 End ;
 

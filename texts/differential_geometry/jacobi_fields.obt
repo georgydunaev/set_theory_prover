@@ -258,14 +258,13 @@ abbrevFm IsJacobiField (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x 
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) ;
 open normed_signs K ;
+let s := (fst (fst cu)) ;
+let h := (snd (fst cu)) ;
 
 # Theorem 3.4.3
 Schema jacobi_exists (B' : IsBanach K E) (uc : UniqueChoice Scalar (PairOf K (normedProduct K E E) (fieldNormed K)))
@@ -273,7 +272,7 @@ Schema jacobi_exists (B' : IsBanach K E) (uc : UniqueChoice Scalar (PairOf K (no
     : (Exists (J P : Path K E) * Both (Both (J t0 =_E j) (P t0 =_E p)) (IsJacobiField K E G GG c c' J P a b)) :=
   (pair_solution_exists em hE complete (snd (fst s))
     (along_curve_family hE s h)
-    (tidal_family hE s h d tf)
+    (tidal_family hE cu)
     B'
     uc
     inside
@@ -286,7 +285,7 @@ Schema jacobi_unique (J P J' P' : Path K E) (a b : Scalar) (inside : TimesInside
   (pair_values
     (pair_solution_unique em hE complete (snd (fst s))
       (along_curve_family hE s h)
-      (tidal_family hE s h d tf)
+      (tidal_family hE cu)
       inside
       l
       l'
@@ -301,40 +300,36 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema christoffel_along_linear (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K)
-    (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b)
+Schema christoffel_along_linear (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b)
     : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> IsLinear K E E ((alongCurve K E G c c') u)) :=
   (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-    ((fst (along_curve_family hE s h)) u) (((inside u) i) j)) ;
-Schema tidal_linear (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b)
+    ((fst (along_curve_family hE s h)) u) (((inside u) i) j))
+  where s := (fst (fst cu)) and h := (snd (fst cu)) ;
+Schema tidal_linear (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b)
     : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> IsLinear K E E ((tidalMaps K E G GG c c') u)) :=
   (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-    ((fst (tidal_family hE s h d tf)) u) (((inside u) i) j)) ;
-Schema jacobi_sum (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b) (J P J' P' : Path K E)
+    ((fst (tidal_family hE cu)) u) (((inside u) i) j)) ;
+Schema jacobi_sum (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E) (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b) (J P J' P' : Path K E)
     (y : IsJacobiField K E G GG c c' J P a b) (y' : IsJacobiField K E G GG c c' J' P' a b)
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => J t +_E J' t) (fn (t : Scalar) => P t +_E P' t) a b :=
   (solution_sum hE
-    (christoffel_along_linear hE complete s h d tf inside)
-    (tidal_linear hE complete s h d tf inside)
+    (christoffel_along_linear hE complete cu inside)
+    (tidal_linear hE complete cu inside)
     y
     y') ;
-Schema jacobi_multiple (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b) (J P : Path K E) (m : Scalar)
-    (y : IsJacobiField K E G GG c c' J P a b)
+Schema jacobi_multiple (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b) (J P : Path K E)
+    (m : Scalar) (y : IsJacobiField K E G GG c c' J P a b)
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => m \Scaling_E J t) (fn (t : Scalar) => m \Scaling_E P t) a b :=
   (solution_multiple
-    (christoffel_along_linear hE complete s h d tf inside)
-    (tidal_linear hE complete s h d tf inside)
+    (christoffel_along_linear hE complete cu inside)
+    (tidal_linear hE complete cu inside)
     y) ;
 
 # The field X is parallel along the curve c at each time from a to b, with a and b: X' = -G(c)(c', X). For X = c' this says that c is a geodesic.
@@ -343,18 +338,16 @@ Schema jacobi_multiple (E : NormedSpace K) (hE : FiniteLike K E) (complete : Sup
 abbrevFm ParallelWithin (E : NormedSpace K) (G : ConnectionMap K E) (c c' X : Path K E) (a b : Scalar) :=
   (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> HasSlopeAt K E X u (((alongCurve K E G c c') u) (X u))) ;
 # f X is a Jacobi field for a parallel X, if f'' = m f and R(c', X) c' = m X
-Schema jacobi_stretched (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b) (f g m : Path K (fieldNormed K))
-    (X : Path K E) (hf : (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) f u (g u)))
-    (hg : (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) g u (m u * f u)))
-    (par : ParallelWithin K E G c c' X a b)
+Schema jacobi_stretched (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b)
+    (f g m : Path K (fieldNormed K)) (X : Path K E) (hf : (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) f u (g u)))
+    (hg : (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) g u (m u * f u))) (par : ParallelWithin K E G c c' X a b)
     (ev : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> ((tidalMaps K E G GG c c') u) (X u) =_E m u \Scaling_E X u))
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => f t \Scaling_E X t) (fn (t : Scalar) => g t \Scaling_E X t) a b :=
   (stretched_solution hE
-    (christoffel_along_linear hE complete s h d tf inside)
-    (tidal_linear hE complete s h d tf inside)
+    (christoffel_along_linear hE complete cu inside)
+    (tidal_linear hE complete cu inside)
     hf
     hg
     par
@@ -362,14 +355,13 @@ Schema jacobi_stretched (E : NormedSpace K) (hE : FiniteLike K E) (complete : Su
 Schema tidal_own_zero (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t u v : Vec E) -> Vec E))
     (c c' : Path K E) (u : Scalar) : ((tidalMaps K E G GG c c') u) (c' u) =_E 0_E :=
   group_neg_right ;
-Schema jacobi_straight (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b) (p q : Scalar) (X : Path K E)
-    (par : ParallelWithin K E G c c' X a b)
+Schema jacobi_straight (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b) (p q : Scalar)
+    (X : Path K E) (par : ParallelWithin K E G c c' X a b)
     (ze : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> ((tidalMaps K E G GG c c') u) (X u) =_E 0_E))
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => (fn (t : Scalar) => p + t * q) t \Scaling_E X t) (fn (t : Scalar) => q \Scaling_E X t) a b :=
-  (jacobi_stretched hE complete s h d tf inside
+  (jacobi_stretched hE complete cu inside
     (fn (u : Scalar) => line_slope)
     (fn (u : Scalar) =>
       (slope_value K (fieldNormed K) (fn (t : Scalar) => q) u (gzero (vecs (fieldNormed K)))
@@ -383,22 +375,20 @@ Schema jacobi_straight (E : NormedSpace K) (hE : FiniteLike K E) (complete : Sup
         =_E 0_E                                      by ((ze u) i) j
         =_E (fn (t : Scalar) => 0) u \Scaling_E X u  by sym zero_scaled))) ;
 # Example 3.4.5: J(t) = (p + t q) c'(t)
-Schema jacobi_tangential (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b) (p q : Scalar)
+Schema jacobi_tangential (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b) (p q : Scalar)
     (par : ParallelWithin K E G c c' c' a b)
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => (fn (t : Scalar) => p + t * q) t \Scaling_E c' t) (fn (t : Scalar) => q \Scaling_E c' t) a b :=
-  (jacobi_straight hE complete s h d tf inside par
+  (jacobi_straight hE complete cu inside par
     (fn (u : Scalar) (i : a <= u) (j : u <= b) => tidal_own_zero)) ;
 
 # Example 3.4.4: for a flat metric the Jacobi fields are X + t Y with parallel X and Y
-Schema flat_jacobi (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b)
-    (fl : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> FlatAt K E G GG (c u))) (X Y : Path K E)
-    (hX : ParallelWithin K E G c c' X a b) (hY : ParallelWithin K E G c c' Y a b)
+Schema flat_jacobi (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b)
+    (fl : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> FlatAt K E G GG (c u))) (X Y : Path K E) (hX : ParallelWithin K E G c c' X a b)
+    (hY : ParallelWithin K E G c c' Y a b)
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => X t +_E t \Scaling_E Y t) Y a b :=
   (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
     (both
@@ -420,7 +410,7 @@ Schema flat_jacobi (E : NormedSpace K) (hE : FiniteLike K E) (complete : Supremu
                         (z. ((alongCurve K E G c c') u) (X u) +_E z)
                         (eq_sym
                           (((snd
-                              ((((christoffel_along_linear hE complete s h d tf inside)
+                              ((((christoffel_along_linear hE complete cu inside)
                                   u)
                                  i)
                                 j))
@@ -429,7 +419,7 @@ Schema flat_jacobi (E : NormedSpace K) (hE : FiniteLike K E) (complete : Supremu
                       at ((alongCurve K E G c c') u) (X u) +_E (fn (t : Scalar) => t) u \Scaling_E ((alongCurve K E G c c') u) (Y u)
                   =_E ((alongCurve K E G c c') u) ((fn (t : Scalar) => X t +_E t \Scaling_E Y t) u)
                       by sym (((fst
-                          ((((christoffel_along_linear hE complete s h d tf inside) u)
+                          ((((christoffel_along_linear hE complete cu inside) u)
                              i)
                             j))
                          (X u))
@@ -445,12 +435,10 @@ Schema flat_jacobi (E : NormedSpace K) (hE : FiniteLike K E) (complete : Supremu
                 (eq_sym
                   ((((((fl u) i) j) (c' u)) (X u +_E u \Scaling_E Y u)) (c' u))))
               at 0_E +_E ((alongCurve K E G c c') u) (Y u))))) ;
-Schema flat_jacobi_only (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b)
-    (fl : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> FlatAt K E G GG (c u))) (J P : Path K E)
-    (y : IsJacobiField K E G GG c c' J P a b)
+Schema flat_jacobi_only (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b)
+    (fl : (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> FlatAt K E G GG (c u))) (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b)
     : Both (ParallelWithin K E G c c' (fn (t : Scalar) => J t -_E t \Scaling_E P t) a b) (ParallelWithin K E G c c' P a b) :=
   ((fn (par : ParallelWithin K E G c c' P a b) =>
       both
@@ -473,11 +461,11 @@ Schema flat_jacobi_only (E : NormedSpace K) (hE : FiniteLike K E) (complete : Su
                 =_E ((alongCurve K E G c c') u) (J u) -_E u \Scaling_E ((alongCurve K E G c c') u) (P u) by algebra
                 =_E ((alongCurve K E G c c') u) (J u) -_E ((alongCurve K E G c c') u) (u \Scaling_E P u) by eq_map (z. ((alongCurve K E G c c') u) (J u) -_E z)
                   (eq_sym
-                     (((snd ((((christoffel_along_linear hE complete s h d tf inside) u) i) j))
+                     (((snd ((((christoffel_along_linear hE complete cu inside) u) i) j))
                          u) (P u))) at ((alongCurve K E G c c') u) (J u) -_E u \Scaling_E ((alongCurve K E G c c') u)
                   (P u)
                 =_E ((alongCurve K E G c c') u) ((fn (t : Scalar) => J t -_E t \Scaling_E P t) u) by sym linear_sub
-                  ((((christoffel_along_linear hE complete s h d tf inside) u) i) j))) par)
+                  ((((christoffel_along_linear hE complete cu inside) u) i) j))) par)
     (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
       (slope_value
         (snd (((y u) i) j))
@@ -491,14 +479,14 @@ Schema flat_jacobi_only (E : NormedSpace K) (hE : FiniteLike K E) (complete : Su
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) ;
 open normed_signs K ;
+let s := (fst (fst cu)) ;
+let h := (snd (fst cu)) ;
+let d := (fst (snd cu)) ;
 
 # Remark 3.4.6: g(P, c') is constant and g(J, c') is a linear function of the time
 Schema tidal_no_part (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (u : Scalar) (i : W (c u))
@@ -524,7 +512,7 @@ Schema jacobi_change_part (a b : Scalar) (inside : TimesInside K T a b) (vel : H
         (0 + gzero (vecs (fieldNormed K)))
         ((fn (u : Scalar) => 0) u)
         (eq_map2 (x. y. x + y)
-          (tidal_no_part em hE complete s h d tf lc
+          (tidal_no_part em hE complete cu lc
             (((snd (snd s)) u) (((inside u) i) j))
             (J u))
           (linear_zero
@@ -558,7 +546,7 @@ Schema jacobi_change_part_same (a b : Scalar) (inside : TimesInside K T a b) (ve
     (u : Scalar) (i : a <= u) (j : u <= b)
     : (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) u = (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) t0 :=
   (standing_between em complete
-    (jacobi_change_part em hE complete s h d tf inside vel par lc y)
+    (jacobi_change_part em hE complete cu inside vel par lc y)
     l
     l'
     i
@@ -592,7 +580,7 @@ Schema jacobi_part_line (a b : Scalar) (inside : TimesInside K T a b) (vel : Has
                   r
                   ((fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) r)
                   ((fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) t0)
-                  ((((jacobi_part em hE complete s h d tf inside vel par lc y) r)
+                  ((((jacobi_part em hE complete cu inside vel par lc y) r)
                      i')
                     j')
                   line_slope)
@@ -604,7 +592,7 @@ Schema jacobi_part_line (a b : Scalar) (inside : TimesInside K T a b) (vel : Has
                   ((fn (u : Scalar) => 0) r)
                   (eq_map
                     (z. z - (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) t0)
-                    (jacobi_change_part_same em hE complete s h d tf inside vel par
+                    (jacobi_change_part_same em hE complete cu inside vel par
                       lc
                       y
                       l
@@ -636,7 +624,7 @@ Schema jacobi_stays_orthogonal (a b : Scalar) (inside : TimesInside K T a b) (ve
   (both
     (calc (fn (t : Scalar) => ((g (c t)) (J t)) (c' t)) u
       = (fn (t : Scalar) => ((g (c t)) (J t)) (c' t)) t0 + (u - t0) * (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) t0
-          by (jacobi_part_line em hE complete s h d tf inside vel par lc y l l'
+          by (jacobi_part_line em hE complete cu inside vel par lc y l l'
             i
             j)
       = 0 + (u - t0) * 0
@@ -646,7 +634,7 @@ Schema jacobi_stays_orthogonal (a b : Scalar) (inside : TimesInside K T a b) (ve
       = 0  by algebra)
     (calc (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) u
       = (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) t0
-          by (jacobi_change_part_same em hE complete s h d tf inside vel par lc y
+          by (jacobi_change_part_same em hE complete cu inside vel par lc y
             l
             l'
             i
@@ -704,12 +692,11 @@ abbrevFm ConstantCurvatureOn (E : NormedSpace K) (W : Sets (Vec E)) (G : Connect
     (GG : (Pi (x t u v : Vec E) -> Vec E)) (g : (Pi (x v w : Vec E) -> Scalar)) (n : Scalar) :=
   (Forall (x : Vec E) (i : W x) (u v w z : Vec E) ->
     ((g x) (curvatureAt K E G GG x u v w)) z = n * (((g x) u) z * ((g x) v) w - ((g x) u) w * ((g x) v) z)) ;
-Schema tidal_constant (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : Scalar)
-    (cc : ConstantCurvatureOn K E W G GG g n) (u : Scalar) (i : W (c u)) (w : Vec E) (e : Scalar)
-    (h1 : ((g (c u)) (c' u)) (c' u) = e) (h2 : ((g (c u)) w) (c' u) = 0)
+Schema tidal_constant (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G)
+    (n : Scalar) (cc : ConstantCurvatureOn K E W G GG g n) (u : Scalar) (i : W (c u)) (w : Vec E) (e : Scalar) (h1 : ((g (c u)) (c' u)) (c' u) = e)
+    (h2 : ((g (c u)) w) (c' u) = 0)
     : ((tidalMaps K E G GG c c') u) w =_E (-(n * e)) \Scaling_E w :=
   ((((metric_decides (fst lc) i) (((tidalMaps K E G GG c c') u) w)) ((-(n * e)) \Scaling_E w))
     (fn (z : Vec E) =>
@@ -727,14 +714,12 @@ Schema tidal_constant (E : NormedSpace K) (hE : FiniteLike K E) (complete : Supr
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G)) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) ;
 open normed_signs K ;
+let s := (fst (fst cu)) ;
 
 # Example 3.4.11
 Schema jacobi_constant_curvature (a b : Scalar) (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c')
@@ -745,16 +730,16 @@ Schema jacobi_constant_curvature (a b : Scalar) (inside : TimesInside K T a b) (
     (hf : (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) f u (f' u)))
     (hg : (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) f' u ((-(n * e)) * f u)))
     : IsJacobiField K E G GG c c' (fn (t : Scalar) => f t \Scaling_E X t) (fn (t : Scalar) => f' t \Scaling_E X t) a b :=
-  (jacobi_stretched K E hE complete W T c c' s G GG h d tf a b inside f f' (fn (t : Scalar) => -(n * e)) X
+  (jacobi_stretched K E hE complete W T c c' G GG cu a b inside f f' (fn (t : Scalar) => -(n * e)) X
     hf
     hg
     hX
     (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-      (tidal_constant hE complete s h d tf lc cc
+      (tidal_constant hE complete cu lc cc
         (((snd (snd s)) u) (((inside u) i) j))
         (calc ((g (c u)) (c' u)) (c' u)
           = ((g (c t0)) (c' t0)) (c' t0)
-              by (parallel_form_same em hE complete s h d tf inside vel lc par
+              by (parallel_form_same em hE complete cu inside vel lc par
                 par
                 l
                 l'
@@ -763,7 +748,7 @@ Schema jacobi_constant_curvature (a b : Scalar) (inside : TimesInside K T a b) (
           = e                             by h1)
         (calc ((g (c u)) (X u)) (c' u)
           = ((g (c t0)) (X t0)) (c' t0)
-              by (parallel_form_same em hE complete s h d tf inside vel lc hX par
+              by (parallel_form_same em hE complete cu inside vel lc hX par
                 l
                 l'
                 i
@@ -798,13 +783,12 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema interesting_part (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (a b : Scalar) (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c')
-    (par : ParallelWithin K E G c c' c' a b) (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G)
-    (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (t0 : Scalar) (l : a <= t0) (l' : t0 <= b)
-    (r : Scalar) (inv : r * ((g (c t0)) (c' t0)) (c' t0) = 1)
+Schema interesting_part (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (a b : Scalar) (inside : TimesInside K T a b)
+    (vel : HasVelocityOn K E T c c') (par : ParallelWithin K E G c c' c' a b) (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G)
+    (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (t0 : Scalar) (l : a <= t0) (l' : t0 <= b) (r : Scalar)
+    (inv : r * ((g (c t0)) (c' t0)) (c' t0) = 1)
     : Both
       (IsJacobiField K E G GG c c'
          (fn (t : Scalar) =>
@@ -829,17 +813,18 @@ Schema interesting_part (E : NormedSpace K) (hE : FiniteLike K E) (complete : Su
          (fn (t : Scalar) => P t +_E (-1) * (((g (c t0)) (P t0)) (c' t0) * r) \Scaling_E c' t) a b) =>
       both f
         (fn (u : Scalar) (i : a <= u) (j : u <= b) =>
-           jacobi_stays_orthogonal em hE complete s h d tf inside vel par lc f l l'
+           jacobi_stays_orthogonal em hE complete cu inside vel par lc f l l'
              (part_removed (fst lc) (((snd (snd s)) t0) (((inside t0) l) l')) inv
                 (calc (-1) * (((g (c t0)) (J t0)) (c' t0) * r) + (-(t0 * ((-1) * (((g (c t0)) (P t0)) (c' t0) * r))))
                    + t0 * ((-1) * (((g (c t0)) (P t0)) (c' t0) * r))
                    = (-1) * (((g (c t0)) (J t0)) (c' t0) * r) by algebra))
              (part_removed (fst lc) (((snd (snd s)) t0) (((inside t0) l) l')) inv refl) i j))
-    (jacobi_sum hE complete s h d tf inside
+    (jacobi_sum hE complete cu inside
       y
-      (jacobi_tangential hE complete s h d tf inside
+      (jacobi_tangential hE complete cu inside
         ((-1) * (((g (c t0)) (J t0)) (c' t0) * r) - t0 * ((-1) * (((g (c t0)) (P t0)) (c' t0) * r)))
         ((-1) * (((g (c t0)) (P t0)) (c' t0) * r))
-        par))) ;
+        par)))
+  where s := (fst (fst cu)) ;
 
 End ;

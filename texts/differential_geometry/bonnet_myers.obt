@@ -114,8 +114,8 @@ Schema index_has_integral (complete : SupremumLaw K) (E : NormedSpace K) (hE : F
           (fn (t : Scalar) => ((tidalMaps K E G GG c c1) t) (xi t))
           xi
           (applied_map_smooth hE (snd (fst sm))
-            (fst (tidal_family hE sm hG dG (fst (snd lc))))
-            (snd (tidal_family hE sm hG dG (fst (snd lc))))
+            (fst (tidal_family hE (curve_in_chart sm hG dG (fst (snd lc)))))
+            (snd (tidal_family hE (curve_in_chart sm hG dG (fst (snd lc)))))
             sx)
           sx)))) ;
 

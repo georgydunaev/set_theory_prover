@@ -127,10 +127,7 @@ Schema ray_field_product (J P : Path K E) (y : IsJacobiField K E G GG c c' J P 0
   calc ((g (c u)) (J u)) (c' u)
     = (fn (t : Scalar) => ((g (c t)) (J t)) (c' t)) 0 + (u - 0) * (fn (t : Scalar) => ((g (c t)) (P t)) (c' t)) 0
         by (jacobi_part_line em hE complete
-          (geodesic_smooth_in hE o h g0)
-          h
-          d
-          tf
+          (curve_in_chart (geodesic_smooth_in hE o h g0) h d tf)
           (unit_times_inside a0 b1)
           (fn (u : Scalar) (i : (interval K a b) u) => fst (snd (((g0 u) (fst i)) (snd i))))
           (geodesic_parallel_within g0 a0 b1)
@@ -189,10 +186,7 @@ Schema gauss_product (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E
             = ((g (c 0)) w) (c' 0)          by eq_map (z. ((g (c 0)) z) (c' 0)) (snd (fst q))))
         h1))
     (jacobi_exists em hE complete
-      (geodesic_smooth_in hE o h g0)
-      h
-      d
-      tf
+      (curve_in_chart (geodesic_smooth_in hE o h g0) h d tf)
       B
       ((uc (fieldNormed K)) (normedProduct K (normedProduct K E E) (fieldNormed K)))
       (unit_times_inside a0 b1)
@@ -218,10 +212,7 @@ Schema gauss_along : L (c' 0) =_E c' u :=
       =_E (fn (t : Scalar) => (0 + t * 1) \Scaling_E c' t) u
           by (gauss_slope em complete hE B uc o h d tf g0 a0 b1 ie sx u0 u1 dL
             (jacobi_tangential hE complete
-              (geodesic_smooth_in hE o h g0)
-              h
-              d
-              tf
+              (curve_in_chart (geodesic_smooth_in hE o h g0) h d tf)
               (unit_times_inside a0 b1)
               0
               1

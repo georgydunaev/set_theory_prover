@@ -30,29 +30,26 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 
-Schema tidal_symmetric (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E))
-    (T : Sets Scalar) (c c' : Path K E) (s : SmoothIn K E W T c c') (G : ConnectionMap K E)
-    (GG : (Pi (x t u v : Vec E) -> Vec E)) (h : IsConnectionMap K E W G) (d : IsSymbolDerivative K E W G GG)
-    (tf : IsTorsionFree K E W G) (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (u : Scalar)
-    (i : W (c u)) (x y : Vec E)
+Schema tidal_symmetric (E : NormedSpace K) (hE : FiniteLike K E) (complete : SupremumLaw K) (W : Sets (Vec E)) (T : Sets Scalar) (c c' : Path K E)
+    (G : ConnectionMap K E)
+    (GG : (Pi (x t u v : Vec E) -> Vec E)) (cu : IsCurveInChart K E W T c c' G GG) (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G)
+    (u : Scalar) (i : W (c u)) (x y : Vec E)
     : ((g (c u)) (((tidalMaps K E G GG c c') u) x)) y = ((g (c u)) x) (((tidalMaps K E G GG c c') u) y) :=
   calc ((g (c u)) (((tidalMaps K E G GG c c') u) x)) y
     = ((g (c u)) (curvatureAt K E G GG (c u) (c' u) y (c' u))) x
         by curvature_pairs em complete hE (fst (fst s)) h d lc i
     = ((g (c u)) x) (((tidalMaps K E G GG c c') u) y)
-        by ((snd (metric_rules (fst lc) i)) (((tidalMaps K E G GG c c') u) y)) x ;
+        by ((snd (metric_rules (fst lc) i)) (((tidalMaps K E G GG c c') u) y)) x
+  where s := (fst (fst cu)) and h := (snd (fst cu)) and d := (fst (snd cu)) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
-  (a : (rel (ring K))) (b : (rel (ring K))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) (a : (rel (ring K))) (b : (rel (ring K))) ;
 open normed_signs K ;
+let s := (fst (fst cu)) ;
 
 Schema cross_term_slope (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c')
     (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (J P Y Q : Path K E)
@@ -80,7 +77,7 @@ Schema cross_term_slope (inside : TimesInside K T a b) (vel : HasVelocityOn K E 
         ((fn (u : Scalar) => 0) u)
         (eq_map
           (z. z + ((g (c u)) (P u)) (Q u) - (((g (c u)) (P u)) (Q u) + ((g (c u)) (J u)) (((tidalMaps K E G GG c c') u) (Y u))))
-          (tidal_symmetric em hE complete s h d tf lc
+          (tidal_symmetric em hE complete cu lc
             (((snd (snd s)) u) (((inside u) i) j))
             (J u)
             (Y u)))
@@ -92,7 +89,7 @@ Schema cross_term_same (ab : a <= b) (inside : TimesInside K T a b) (vel : HasVe
     (y : IsJacobiField K E G GG c c' J P a b) (y' : IsJacobiField K E G GG c c' Y Q a b)
     : (crossTerm K E g c J P Y Q) b = (crossTerm K E g c J P Y Q) a :=
   (standing_number em complete ab
-    (cross_term_slope em hE complete s h d tf inside vel lc y y')) ;
+    (cross_term_slope em hE complete cu inside vel lc y y')) ;
 
 End ;
 
@@ -156,14 +153,10 @@ Schema slope_of_zero (E : NormedSpace K) (J : Path K E) (a b : Scalar)
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
-  (a : (rel (ring K))) (b : (rel (ring K))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) (a : (rel (ring K))) (b : (rel (ring K))) ;
 open normed_signs K ;
 
 Schema zero_field_inside (inside : TimesInside K T a b) (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b)
@@ -180,7 +173,7 @@ Schema zero_field_inside (inside : TimesInside K T a b) (J P : Path K E) (y : Is
                     (((z u) (fst (fst i))) (fst (snd i)))) at ((alongCurve K E G c c') u) (J u)
               =_E 0_E
                   by (linear_zero
-                    ((((christoffel_along_linear hE complete s h d tf inside) u)
+                    ((((christoffel_along_linear hE complete cu inside) u)
                        (fst (fst i)))
                       (fst (snd i))))))) at P u +_E 0_E
     =_E 0_E
@@ -193,13 +186,13 @@ Schema zero_field (ab : a < b) (inside : TimesInside K T a b) (J P : Path K E)
   ((fn (m : (interval K a b) (a + half * (b - a))) =>
       (calc P a
          =_E (fn (t : Scalar) => 0 \Scaling_E P t) a by snd
-           (jacobi_unique em hE complete s h d tf inside (fst (fst m)) (fst (snd m)) y
-              (jacobi_multiple hE complete s h d tf inside y)
+           (jacobi_unique em hE complete cu inside (fst (fst m)) (fst (snd m)) y
+              (jacobi_multiple hE complete cu inside y)
               (calc J (a + half * (b - a))
                  =_E 0_E by ((z (a + half * (b - a))) (fst (fst m))) (fst (snd m))
                  =_E (fn (t : Scalar) => 0 \Scaling_E J t) (a + half * (b - a)) by sym zero_scaled)
               (calc P (a + half * (b - a))
-                 =_E 0_E by zero_field_inside em hE complete s h d tf inside y z m
+                 =_E 0_E by zero_field_inside em hE complete cu inside y z m
                  =_E (fn (t : Scalar) => 0 \Scaling_E P t) (a + half * (b - a)) by sym zero_scaled) fle_refl (fst ab))
          =_E 0_E by zero_scaled))
     (middle_inside ab)) ;
@@ -223,20 +216,16 @@ abbrevFm AreConjugate (E : NormedSpace K) (G : ConnectionMap K E) (GG : (Pi (x t
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
-  (a : (rel (ring K))) (b : (rel (ring K))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) (a : (rel (ring K))) (b : (rel (ring K))) ;
 open normed_signs K ;
 
 Schema only_zero_field (ab : a < b) (inside : TimesInside K T a b) (n : Not (AreConjugate K E G GG c c' a b))
     (J P : Path K E) (y : IsJacobiField K E G GG c c' J P a b) (e : J a =_E 0_E) (e' : J b =_E 0_E) : P a =_E 0_E :=
   (or_elim
-    (z. zero_field em hE complete s h d tf ab inside y z)
+    (z. zero_field em hE complete cu ab inside y z)
     (z. (false_elim
         (n
           (exists_intro
@@ -283,21 +272,19 @@ Schema end_value_linear (E : NormedSpace K) (M : Fun K (normedProduct K E E) (no
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
-  (a : (rel (ring K))) (b : (rel (ring K))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) (a : (rel (ring K))) (b : (rel (ring K))) ;
 open normed_signs K ;
+let s := (fst (fst cu)) ;
+let h := (snd (fst cu)) ;
 
 Schema system_tame (ab : a <= b) (inside : TimesInside K T a b)
     : HasBounds K (normedProduct K E E) (systemMaps K E (alongCurve K E G c c') (tidalMaps K E G GG c c')) a b :=
   (system_bounds em hE complete (snd (fst s))
     (along_curve_family hE s h)
-    (tidal_family hE s h d tf)
+    (tidal_family hE cu)
     ab
     inside) ;
 Schema end_value_is (ab : a <= b) (inside : TimesInside K T a b)
@@ -320,13 +307,13 @@ Schema end_value_is (ab : a <= b) (inside : TimesInside K T a b)
                 e
                 (solution_moves em hE complete (snd (fst s))
                   (along_curve_family hE s h)
-                  (tidal_family hE s h d tf)
+                  (tidal_family hE cu)
                   ab
                   inside
                   y))
               (tm (vpair K E E 0_E (P a))))))
         e1))
-    (system_tame em hE complete s h d tf ab inside)) ;
+    (system_tame em hE complete cu ab inside)) ;
 # only 0 is orthogonal to all values J(b) of the Jacobi fields with J(a) = 0: the field Y with Y(b) = 0, Y'(b) = w has Y(a) = 0 too
 Schema orthogonal_to_values (ab : a < b) (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c')
     (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : Not (AreConjugate K E G GG c c' a b))
@@ -341,13 +328,13 @@ Schema orthogonal_to_values (ab : a < b) (inside : TimesInside K T a b) (vel : H
                (calc w
                   =_E Q b by sym snd (fst y)
                   =_E (fn (t : Scalar) => 0 \Scaling_E Q t) b by snd
-                    (jacobi_unique em hE complete s h d tf inside fle_refl (fst ab) (snd y)
-                       (jacobi_multiple hE complete s h d tf inside (snd y))
+                    (jacobi_unique em hE complete cu inside fle_refl (fst ab) (snd y)
+                       (jacobi_multiple hE complete cu inside (snd y))
                        (calc Y a
                           =_E 0_E by ya
                           =_E (fn (t : Scalar) => 0 \Scaling_E Y t) a by sym zero_scaled)
                        (calc Q a
-                          =_E 0_E by only_zero_field em hE complete s h d tf ab inside n
+                          =_E 0_E by only_zero_field em hE complete cu ab inside n
                             (snd y) ya (fst (fst y))
                           =_E (fn (t : Scalar) => 0 \Scaling_E Q t) a by sym zero_scaled) (fst ab)
                        fle_refl)
@@ -398,21 +385,21 @@ Schema orthogonal_to_values (ab : a < b) (inside : TimesInside K T a b) (vel : H
                                     (calc ((g (c b)) (J b)) (Q b)
                                        = ((g (c b)) ((endValue K E M) (P a))) w by eq_map2
                                          (x. y. ((g (c b)) x) y)
-                                         (end_value_is em hE complete s h d tf (fst ab) inside
+                                         (end_value_is em hE complete cu (fst ab) inside
                                             tm (snd x) (fst (fst x))) (snd (fst y))
                                        = 0 by z (P a))
                                   = 0 by (calc 0 + (-0) = 0  by algebra)))
-                          (cross_term_same em hE complete s h d tf (fst ab) inside vel
+                          (cross_term_same em hE complete cu (fst ab) inside vel
                             lc
                             (snd x)
                             (snd y))))
                       h2))
-                  (jacobi_exists em hE complete s h d tf B' uc inside fle_refl
+                  (jacobi_exists em hE complete cu B' uc inside fle_refl
                     (fst ab)
                     0_E
                     p))))))
         h1))
-    (jacobi_exists em hE complete s h d tf B' uc inside (fst ab) fle_refl 0_E
+    (jacobi_exists em hE complete cu B' uc inside (fst ab) fle_refl 0_E
       w)) ;
 Schema end_form_linear (ab : a < b) (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c')
     (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : Not (AreConjugate K E G GG c c' a b))
@@ -446,7 +433,7 @@ Schema every_end_value (ab : a < b) (inside : TimesInside K T a b) (vel : HasVel
            (fn (c : Scalar) (u v : Vec E) (p : (fn (w : Vec E) => w =_E w) u) (q : (fn (w : Vec E) => w =_E w) v) =>
              refl))
           (fn (p w : Vec E) => ((g (c b)) ((endValue K E M) p)) w))
-         (end_form_linear em hE complete s h d tf ab inside vel lc n B' uc tm l))
+         (end_form_linear em hE complete cu ab inside vel lc n B' uc tm l))
         (fn (w : Vec E) => ((g (c b)) y) w))
        ((snd (((fst (fst (fst lc))) (c b)) (((snd (snd s)) b) (((inside b) (fst ab)) fle_refl)))) y))
       (fn (w : Vec E) (p : (fn (w : Vec E) => w =_E w) w)
@@ -454,7 +441,7 @@ Schema every_end_value (ab : a < b) (inside : TimesInside K T a b) (vel : HasVel
         (calc (fn (w : Vec E) => ((g (c b)) y) w) w
           = ((g (c b)) y) 0_E
               by (eq_map (q. ((g (c b)) y) q)
-                (orthogonal_to_values em hE complete s h d tf ab inside vel lc n B'
+                (orthogonal_to_values em hE complete cu ab inside vel lc n B'
                   uc
                   tm
                   z))
@@ -492,7 +479,7 @@ Schema boundary_with_map (ab : a < b) (inside : TimesInside K T a b) (vel : HasV
                                     by (eq_map (z. J b +_E z)
                                       (calc Y b
                                         =_E (endValue K E M) (Q a)
-                                            by (end_value_is em hE complete s h d tf
+                                            by (end_value_is em hE complete cu
                                               (fst ab)
                                               inside
                                               tm
@@ -501,18 +488,18 @@ Schema boundary_with_map (ab : a < b) (inside : TimesInside K T a b) (vel : HasV
                                         =_E (endValue K E M) p      by snd (fst q)
                                         =_E y -_E J b               by sym e))
                                 =_E y  by algebra))
-                            (jacobi_sum hE complete s h d tf inside (snd j)
+                            (jacobi_sum hE complete cu inside (snd j)
                               (snd q))))))
                     h2))
-                (jacobi_exists em hE complete s h d tf B' uc inside fle_refl
+                (jacobi_exists em hE complete cu B' uc inside fle_refl
                   (fst ab)
                   0_E
                   p)))
-            (every_end_value em hE complete s h d tf ab inside vel lc n B' uc tm l
+            (every_end_value em hE complete cu ab inside vel lc n B' uc tm l
               fr
               (y -_E J b))))
         h1))
-    (jacobi_exists em hE complete s h d tf B' uc inside fle_refl (fst ab) x
+    (jacobi_exists em hE complete cu B' uc inside fle_refl (fst ab) x
       0_E)) ;
 Schema boundary_exists (ab : a < b) (inside : TimesInside K T a b) (vel : HasVelocityOn K E T c c')
     (g : (Pi (x v w : Vec E) -> Scalar)) (lc : LeviCivitaIn K E W g G) (n : Not (AreConjugate K E G GG c c' a b))
@@ -522,7 +509,7 @@ Schema boundary_exists (ab : a < b) (inside : TimesInside K T a b) (vel : HasVel
   (exists_elim
     (L. e1. (exists_elim
         (N. tame. (exists_elim
-            (M. tm. (boundary_with_map em hE complete s h d tf ab inside vel lc n B' uc
+            (M. tm. (boundary_with_map em hE complete cu ab inside vel lc n B' uc
                 tm
                 (transport_map_linear em complete
                   (fst ab)
@@ -533,7 +520,7 @@ Schema boundary_exists (ab : a < b) (inside : TimesInside K T a b) (vel : HasVel
               (fst ab)
               tame)))
         e1))
-    (system_tame em hE complete s h d tf (fst ab) inside)) ;
+    (system_tame em hE complete cu (fst ab) inside)) ;
 
 End ;
 
@@ -549,14 +536,10 @@ Schema minus_same (E : NormedSpace K) (x y : Vec E) (e : x =_E y) : x +_E (-1) \
 
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E))
-  (complete : (SupremumLaw K)) (W : (Sets (el (vecs E)))) (T : (Sets (rel (ring K)))) (c : (Path K E))
-  (c' : (Path K E)) (s : (SmoothIn K E W T c c')) (G : (ConnectionMap K E))
-  (GG :
-     (Pi (x : (el (vecs E))) ->
-        (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
-  (h : (IsConnectionMap K E W G)) (d : (IsSymbolDerivative K E W G GG)) (tf : (IsTorsionFree K E W G))
-  (a : (rel (ring K))) (b : (rel (ring K))) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (hE : (FiniteLike K E)) (complete : (SupremumLaw K)) (W : (Sets (el (vecs E))))
+  (T : (Sets (rel (ring K)))) (c : (Path K E)) (c' : (Path K E)) (G : (ConnectionMap K E))
+  (GG : (Pi (x : (el (vecs E))) -> (Pi (t : (el (vecs E))) -> (Pi (u : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (el (vecs E)))))))
+  (cu : IsCurveInChart K E W T c c' G GG) (a : (rel (ring K))) (b : (rel (ring K))) ;
 open normed_signs K ;
 
 Schema boundary_unique (ab : a < b) (inside : TimesInside K T a b) (n : Not (AreConjugate K E G GG c c' a b))
@@ -564,13 +547,13 @@ Schema boundary_unique (ab : a < b) (inside : TimesInside K T a b) (n : Not (Are
     (e : J a =_E J' a) (e' : J b =_E J' b) (u : Scalar) (i : a <= u) (j : u <= b)
     : Both (J u =_E J' u) (P u =_E P' u) :=
   ((fn (m : P a +_E (-1) \Scaling_E P' a =_E 0_E) =>
-      jacobi_unique em hE complete s h d tf inside fle_refl (fst ab) y y' e
+      jacobi_unique em hE complete cu inside fle_refl (fst ab) y y' e
         (group_sub_zero
            (calc P a +_E (-_E P' a) =_E P a +_E (-1) \Scaling_E P' a by sym scaled_minus_one =_E 0_E by m)) i j)
-    (only_zero_field em hE complete s h d tf ab inside n
-      (jacobi_sum hE complete s h d tf inside
+    (only_zero_field em hE complete cu ab inside n
+      (jacobi_sum hE complete cu inside
         y
-        (jacobi_multiple hE complete s h d tf inside (-1) y'))
+        (jacobi_multiple hE complete cu inside (-1) y'))
       (minus_same e)
       (minus_same e'))) ;
 
@@ -594,8 +577,7 @@ Schema jacobi_boundary_values (complete : SupremumLaw K) (n : Nat)
       (Exists (J P : Path K (normedPower K n)) * Both
          (Both (Id (Vec (normedPower K n)) (J a) x) (Id (Vec (normedPower K n)) (J b) y))
          (IsJacobiField K (normedPower K n) G GG c c' J P a b)) :=
-  (boundary_exists em finite_like_power complete s h d
-    (fst (snd lc))
+  (boundary_exists em finite_like_power complete (curve_in_chart s h d (fst (snd lc)))
     ab
     inside
     vel
