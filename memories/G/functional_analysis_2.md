@@ -25,7 +25,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.21 | criterion for self-adjointness | `selfadjoint_shift_onto`, `selfadjoint_from_shifts`, `selfadjoint_from_defects` |
 | 2.13, 2.20, 2.22 | essential self-adjointness and its criterion | `essential_selfadjoint.obt`, `shifted_values_closed` |
 | 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
-| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; `equal_bases.obt`: it exists exactly if some orthonormal bases of the two spaces have the same cardinality; that all bases of one space have the same cardinality is not proved |
+| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; `equal_bases.obt`: it exists exactly if some orthonormal bases of the two spaces have the same cardinality; `unit_vector_exchange.obt`, `countable_bases.obt`, `countable_partners.obt`, `basis_cardinality.obt`: any two orthonormal bases of one closed subspace have the same cardinality, by countable parts and Zorn's lemma |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
 | 2.43 | multiplication form | `multiplication_form.obt`, with `calculus_of_operator.obt` and `total_measure.obt`. Done |
