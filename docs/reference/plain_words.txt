@@ -3652,6 +3652,9 @@ An extension is made of a cubical map f from a cubical set K to a cubical set Y,
 @ def_uniquely_related
 UniquelyRelated(X, R) consists of the members of X that the relation R sends to exactly one value.
 
+@ def_stable_relation
+R relates every cube only to cubes of Y, and if R relates x to y, then for every substitution t, R relates x moved by t with D to y moved by t with B.
+
 @ thm_image_of_box
 If b gives contents of an open box in X and the cubical map k goes from X to Y, then ImageOfBox gives contents of the same open box in Y. Its value at a substitution r on the box is k(b(r)).
 

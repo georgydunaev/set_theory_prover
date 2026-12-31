@@ -606,6 +606,7 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Extension", "definitions/def_extension.html", "Extension(K, A, Y, B, f, c): the least relation closed under the steps of the extension", "\\mathrm{Extension}"),
   ("ExtensionData", "definitions/def_extension_data.html", "ExtensionData(K, A, Y, B, f, c): f is a cubical map from K to Y, and c chooses the fillers of the boxes of Y", "\\mathrm{ExtensionData}"),
   ("UniquelyRelated", "definitions/def_uniquely_related.html", "UniquelyRelated(X, R): the members of X that R relates to exactly one z", "\\mathrm{UniquelyRelated}"),
+  ("StableRelation", "definitions/def_stable_relation.html", "StableRelation(D, Y, B, R): R relates cubes to cubes of Y only, and moving two related cubes keeps them related", "\\mathrm{StableRelation}"),
   ("ChosenFiller", "definitions/def_chosen_filler.html", "ChosenFiller(Y, B, a): a filler of the box a = ((n, w), b), chosen by the choice operator", "\\mathrm{ChosenFiller}"),
   ("ChosenFillers", "definitions/def_chosen_fillers.html", "ChosenFillers(Y, B): the function that sends a box to its chosen filler", "\\mathrm{ChosenFillers}"),
   ("PointAction", "definitions/def_point_action.html", "PointAction: every substitution leaves the point set0 where it is", "\\mathrm{PointAction}"),

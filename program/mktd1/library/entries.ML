@@ -4225,6 +4225,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_extension", named_definition "The extension of a map" (PedestalDefinitions.lookup_cert "def_extension")),
   ("def_extension_data", named_definition "Data of an extension" (PedestalDefinitions.lookup_cert "def_extension_data")),
   ("def_uniquely_related", named_definition "Members with exactly one value" (PedestalDefinitions.lookup_cert "def_uniquely_related")),
+  ("def_stable_relation", named_definition "Relation that is stable under substitutions" (PedestalDefinitions.lookup_cert "def_stable_relation")),
   ("thm_free_universal", checked_class_law "Freeness: a map to a Kan complex with chosen fillers has exactly one extension" (Mktd1Reader.theorem "thm_free_universal")),
   ("def_chosen_filler", named_definition "Filler chosen by epsilon" (PedestalDefinitions.lookup_cert "def_chosen_filler")),
   ("def_chosen_fillers", named_definition "The fillers chosen by epsilon" (PedestalDefinitions.lookup_cert "def_chosen_fillers")),

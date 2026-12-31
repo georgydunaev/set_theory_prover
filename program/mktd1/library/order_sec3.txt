@@ -416,6 +416,7 @@ def_extension_closed
 def_extension
 def_extension_data
 def_uniquely_related
+def_stable_relation
 thm_image_of_box
 thm_free_universal
 def_chosen_filler
