@@ -120,4 +120,6 @@ Schema mean_vectors_same (f g : NumFun K X) (x y : Vec E) (h : R f x) (k : R g y
     have z : |x -_E y|_E = 0 by (integral_determined em complete w o (transport (z. IntegralIs K X L I (fn (x : X) => 0) z) (simple_zero_value w) (integral_is_simple em complete w (simple_zero w))))
     show x =_E y by (group_sub_zero (norm_definite z))
   qed ;
+Schema mean_vector_unique (f : NumFun K X) (x y : Vec E) (h : R f x) (k : R f y) : x =_E y :=
+  (mean_vectors_same em K complete X L I w E R m f f x y h k (null_subset K X L I (fn (z : X) => False) (null_empty K X L I w) (fn (z : X) => Not (f z = f z)) (fn (z : X) (n : Not (f z = f z)) => n refl))) ;
 End ;
