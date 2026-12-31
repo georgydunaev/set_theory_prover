@@ -22,6 +22,7 @@ struct
     (* |- p(t1, ..., tn), from |- for all x1 in A1, ..., xn in An: p(x1, ..., xn) and hs: |- ti in Ai *)
     fun at_typed th hs = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) hs
     fun tree_of h = allInE T.numerals_are_trees h             (* |- n in trees, from |- n in numerals *)
+    fun all_law th hs facts = impEs (at_typed th hs) facts
     (* the same for the terms ts of |- for all x1, ..., xn: if p1, ..., pk, then q, and hs: |- pi *)
     fun by_law th ts hs = impEs (at_with [] ts th) hs
     fun is_program u = mem u programs
@@ -193,11 +194,10 @@ struct
     (* the choice between the runs r1 and r2 by the result f of the run flag *)
     fun choose hx (flag : run) (r1 : run, r2 : run) side : run =
       let val hp = allInE (allInE choice_is_program (#program r1)) (#program r2)
-          fun law th hs facts = impEs (at_typed th hs) facts
           val both_ = [#program r1, #program r2, hx]
           val (hy, c) = case side of
-              Leaf l => (#result r1, law choice_at_leaf (both_ @ [#result flag, #result r1]) [l, #computes r1])
-            | Pair (ha, hb) => (#result r2, law choice_at_pair (both_ @ [ha, hb, #result r2]) [#computes r2])
+              Leaf l => (#result r1, all_law choice_at_leaf (both_ @ [#result flag, #result r1]) [l, #computes r1])
+            | Pair (ha, hb) => (#result r2, all_law choice_at_pair (both_ @ [ha, hb, #result r2]) [#computes r2])
       in after hx (both hx (input hx) flag) (hp, hy, c) end
     (* a run with another name for its result, from |- result = u *)
     fun renamed_result e (r : run) : run = let val x = case concl (#computes r) of Node (_, _, [Node (_, _, [_, Node (_, _, [x, _])]), _]) => x | _ => raise MKTDS "renamed_result"
@@ -220,90 +220,99 @@ struct
           val (tag2, inner) = case definiens e' of Node (_, _, [t, q]) => (t, q) | _ => raise MKTDS "succ_parts"
           val th = trans (trans e e') (cong (fn w => pair w inner) (sym (M.doubled zero)))
       in trans th (cong (fn w => pair (pair zero zero) (pair w u)) sign_parts) end
-    val numeral_recursion =      (* all j k in programs. some p in programs. isNumeralRecursion(j, k, p) *)
+    local
+    (* The step of the recursion on trees, at the input ((q, (a, b)), (z1, z2)), where z1 and z2 are the results at a and b: the pair (0, j(q)) if a is a
+       leaf, else (z2, k((q, n), v)), where n is the right part of b, and v the right part of the left part of z2. base and value make the runs of j and k *)
+    val (left_, right_) = (T.program 2 [], T.program 3 [])
+    val left_of = computes (T.form 2 []) val right_of = computes (T.form 3 [])
+    val [q, z, z1, z2, v, a1, a2] = List.map V ["q", "z", "z1", "z2", "v", "a1", "a2"]
+    val [vq, vz, vz1, vz2, vv, va1, va2] = List.map Var [q, z, z1, z2, v, a1, a2]
+    val [hq, hn, hz, h1, h2, hv, ha1, ha2] = List.map (assume o is_tree) [vq, vn, vz, vz1, vz2, vv, va1, va2]
+    fun step_input_tree (hq, ha, hb, h1, h2) =
+      M.tree [hq, ha, hb, h1, h2] (pair (pair (element hq) (pair (element ha) (element hb))) (pair (element h1) (element h2)))
+    fun step_run (parts as (hq, ha, hb, h1, h2)) side base value =
       let
-        val [q, p, z, z', v] = List.map V ["q", "p", "z", "z'", "v"]
-        val [vq, vp, vz, vz', vv] = List.map Var [q, p, z, z', v]
-        val hq = assume (is_tree vq)
-        val hn = assume (is_tree vn)
-        fun total_ hp hx use = with_total hp hx use
-        val (right_, left_) = (T.program 3 [], T.program 2 [])
-        fun second hs ht = T.compute 5 (T.form 3 [], pair (element hs) (element ht), element ht) (List.map member_set [hs, ht]) [element hs, element ht] [hs, ht]
-        fun first hs ht = T.compute 3 (T.form 2 [], pair (element hs) (element ht), element hs) (List.map member_set [hs, ht]) [element hs, element ht] [hs, ht]
-        (* the step at the input ((q, (a, b)), (z1, z2)): with |- the right part of b is n', |- the left part of z2 is z', |- its right part is v',
-           |- k(((q, n'), v')) = y and |- j(q) = y0 *)
-        fun step (hq, ha, hb, h1, h2) side (hn', cn) (hz', cz) (hv', cv) (hy, cy) (hy0, cy0) =
+        val hi = step_input_tree parts
+        val r = input hi
+        fun two h h' = M.tree [hq, ha, hb, h1, h2] (pair (element h) (element h'))
+        val (h_ab, h_12) = (two ha hb, two h1 h2)
+        val h_qab = M.tree [hq, h_ab] (pair (element hq) (element h_ab))
+        val r1 = left hi r (h_qab, h_12)
+        val (rq, r_ab, rz2) = (left hi r1 (hq, h_ab), right hi r1 (hq, h_ab), right hi (right hi r (h_qab, h_12)) (h1, h2))
+        val (ra, rb) = (left hi r_ab (ha, hb), right hi r_ab (ha, hb))
+      in choose hi ra (both hi (constant hi (M.tree [] zero)) (base hi rq), both hi rz2 (value hi (rq, rb, rz2))) side end
+    fun unknown_base hi rq = guessed hi rq hj
+    fun unknown_value hi (rq, rb, rz) = guessed hi (both hi (both hi rq (guessed hi rb right_)) (guessed hi (guessed hi rz left_) right_)) hk
+    val step_program = #program (step_run (hq, ha, hb, h1, h2) (Leaf (assume (T.leaf va))) unknown_base unknown_value)
+    val step_computes = computes (element step_program)
+    fun for_trees hs facts th = List.foldr (fn (h, th) => case concl h of Node (_, _, [Var x, _]) => allInI x trees th | _ => raise MKTDS "for_trees") (impIs (List.map concl facts) th) hs
+    val step_at_leaf =
+      let val (l, c) = (assume (T.leaf va), assume (computes vj vq vy))
+          val r = step_run (hq, ha, hb, h1, h2) (Leaf l) (fn hi => fn rq => after hi rq (hj, hy, c)) unknown_value
+      in for_trees [hq, ha, hb, h1, h2, hy] [l, c] (#computes r) end
+    val step_at_pair =         (* a = (a1, a2) *)
+      let val cs as [cn, cz, cv, cy] = List.map assume [right_of vb vn, left_of vz2 vz, right_of vz vv, computes vk (pair (pair vq vn) vv) vy]
+          val r = step_run (hq, M.tree [ha1, ha2] (pair va1 va2), hb, h1, h2) (Pair (ha1, ha2)) unknown_base (fn hi => fn (rq, rb, rz) =>
+                after hi (both hi (both hi rq (after hi rb (right_, hn, cn))) (after hi (after hi rz (left_, hz, cz)) (right_, hv, cv))) (hk, hy, cy))
+      in for_trees [hq, ha1, ha2, hb, h1, h2, hn, hz, hv, hy] cs (#computes r) end
+
+    (* the recursion with this step, and the program that takes the right part of its result *)
+    val recursion_program = T.program 6 [hj, step_program]
+    val value_program = T.program 5 [right_, recursion_program]
+    val (recursion_gives, value_gives) = (computes (element recursion_program), computes (element value_program))
+    val recursion_next =       (* the result at (a, b), from the result z at b, and from the step for each result at a *)
+      let val c = assume (recursion_gives (pair vq vb) vz)
+          val next = assume (all_in z1 trees (step_computes (pair (pair vq (pair va vb)) (pair vz1 vz)) vy))
+      in for_trees [hq, ha, hb, hz, hy] [c, next] (with_total recursion_program (M.tree [hq, ha] (pair vq va)) (fn (h1, c1) =>
+           recursion_at_pair (hj, step_program) (hq, ha, hb) (h1, c1) (hz, c) (hy, allInE next h1))) end
+    fun part_of k (hs, ht) = let val (s, t) = (element hs, element ht) val sets = List.map member_set [hs, ht]          (* the left or right part of (s, t) *)
+      in if k = 2 then T.compute 3 (T.form 2 [], pair s t, s) sets [s, t] [hs, ht] else T.compute 5 (T.form 3 [], pair s t, t) sets [s, t] [hs, ht] end
+    val value_of_result =      (* the result (z, y) at (q, a) gives the value y *)
+      let val c = assume (recursion_gives (pair vq va) (pair vz vy))
+          val hi = M.tree [hq, ha] (pair vq va)
+      in for_trees [hq, ha, hz, hy] [c] (#computes (after hi {program = recursion_program, result = M.tree [hz, hy] (pair vz vy), computes = c} (right_, hy, part_of 3 (hz, hy)))) end
+    fun halves u = case u of Node (_, _, [s, t]) => (s, t) | _ => raise MKTDS "halves"
+    val h0 = M.tree [] zero
+    val value_at_zero =        (* 0 = (a leaf, its name): j(q) = y gives the value y at 0 *)
+      let
+        val c = assume (computes vj vq vy)
+        val whole = definiens zero_parts
+        val (h_tag, h_name) = let val (s, t) = halves whole in (M.tree [] s, M.tree [] t) end
+        val th = with_total recursion_program (M.tree [hq, h_name] (pair vq (element h_name))) (fn (h2, c2) =>
+          let val next = allInI z1 trees (all_law step_at_leaf [hq, h_tag, h_name, h1, h2, hy] [T.one_leaf, c])
+              val at_zero = all_law recursion_next [hq, h_tag, h_name, h2, M.tree [hy] (pair zero vy)] [c2, next]
+          in all_law value_of_result [hq, M.tree [] whole, h0, hy] [at_zero] end)
+      in for_trees [hq, hy] [c] (move (fn w => value_gives (pair vq w) vy) (sym zero_parts) th) end
+    val value_at_succ =        (* S(n) = ((0, 0), (S, n)): the value x at n and k((q, n), x) = y give the value y at S(n) *)
+      let
+        val (c1, c2) = (assume (value_gives (pair vq vn) vx), assume (computes vk (pair (pair vq vn) vx) vy))
+        val whole = definiens (succ_parts vn)
+        val (_, inner) = halves whole
+        val h_sign = M.tree [] (#1 (halves inner))
+        val h_inner = M.tree [hn] inner
+        val (hs1, hs2) = let val (s, t) = halves (element h_sign) in (M.tree [] s, M.tree [] t) end
+        val th = with_total recursion_program (M.tree [hq, hn] (pair vq vn)) (fn (hz, at_n) => with_total right_ hz (fn (hv, cv) =>
           let
-            val hs = [hq, ha, hb, h1, h2]
-            val hi = M.tree hs (pair (pair vq (pair (element ha) (element hb))) (pair (element h1) (element h2)))
-            val r = input hi
-            val h_qab = M.tree hs (pair vq (pair (element ha) (element hb)))
-            val h_ab = M.tree hs (pair (element ha) (element hb))
-            val h_12 = M.tree hs (pair (element h1) (element h2))
-            val (r1, r2) = (left hi r (h_qab, h_12), right hi r (h_qab, h_12))
-            val (rq, rab) = (left hi r1 (hq, h_ab), right hi r1 (hq, h_ab))
-            val (ra, rb) = (left hi rab (ha, hb), right hi rab (ha, hb))
-            val rz = right hi r2 (h1, h2)
-            val rn = after hi rb (right_, hn', cn)
-            val rv = after hi (after hi rz (left_, hz', cz)) (right_, hv', cv)
-            val value_ = after hi (both hi (both hi rq rn) rv) (hk, hy, cy)
-            val base = after hi rq (hj, hy0, cy0)
-          in choose hi ra (both hi (constant hi (M.tree [] zero)) base, both hi rz value_) side end
-        (* any inputs: the results that exist *)
-        fun some_step (hq, ha, hb, h1, h2) side use =
-          total_ right_ hb (fn n_ => total_ left_ h2 (fn z_ => total_ right_ (#1 z_) (fn v_ =>
-            total_ hk (M.tree [hq, #1 n_, #1 v_] (pair (pair vq (element (#1 n_))) (element (#1 v_)))) (fn y_ =>
-            total_ hj hq (fn y0 => use (step (hq, ha, hb, h1, h2) side n_ z_ v_ y_ y0, #1 y_))))))
-        val step_program = let val th = ref NONE
-                               val [ha, hb, h1, h2] = List.map (assume o is_tree) [va, vb, vx, vy]
-              val _ = some_step (hq, ha, hb, h1, h2) (Leaf (assume (T.leaf va))) (fn (r, _) => (th := SOME (#program r); refl zero))
-            in valOf (!th) end
-        val rec_ = T.program 6 [hj, step_program]
-        val whole = T.program 5 [right_, rec_]
-        val (r_, w_) = (element rec_, element whole)
-        fun at_pair hq hs ht r1 r2 (r : run) = recursion_at_pair (hj, step_program) (hq, hs, ht) r1 r2 (#result r, #computes r)
-        (* the program itself at the input (q, t), from the results z = (z', v) of the recursion *)
-        fun outer ht (hz, cz) (hv, cv) =
-          let val hi = M.tree [hq, ht] (pair vq (element ht)) in after hi {program = rec_, result = hz, computes = cz} (right_, hv, cv) end
-        fun tree_ u hs = M.tree hs u
-        val [pz, ps] = [definiens zero_parts, definiens (succ_parts vn)]
-        fun halves (Node (_, _, [s, t])) = (s, t) | halves _ = raise MKTDS "halves"
-        val (tag0, name0) = halves pz
-        val (h_tag, h_name) = (tree_ tag0 [], tree_ name0 [])
-        val at_zero =
-          let val (hy, c) = (assume (is_tree vy), assume (computes vj vq vy))
-              fun at_input t = pair vq t
-              val th = total_ rec_ (M.tree [hq, h_tag] (at_input tag0)) (fn r1 => total_ rec_ (M.tree [hq, h_name] (at_input name0)) (fn r2 =>
-                total_ right_ h_name (fn n_ => total_ left_ (#1 r2) (fn z_ => total_ right_ (#1 z_) (fn v_ =>
-                total_ hk (M.tree [hq, #1 n_, #1 v_] (pair (pair vq (element (#1 n_))) (element (#1 v_)))) (fn y_ =>
-                  let val r = step (hq, h_tag, h_name, #1 r1, #1 r2) (Leaf T.one_leaf) n_ z_ v_ y_ (hy, c)
-                      val cz = at_pair hq h_tag h_name r1 r2 r
-                      val o_ = outer (tree_ pz []) (#result r, cz) (hy, second (M.tree [] zero) hy)
-                  in move (fn w => computes w_ (at_input w) vy) (sym zero_parts) (#computes o_) end))))))
-          in allInI y trees (impI (concl c) th) end
-        val at_succ =
-          let
-            val (hx, hy) = (assume (is_tree vx), assume (is_tree vy))
-            val (c1, c2) = (assume (computes w_ (pair vq vn) vx), assume (computes vk (pair (pair vq vn) vx) vy))
-            val (tag2, inner) = halves ps
-            val (sign, _) = halves inner
-            val (s1, s2) = halves sign
-            val [h_tag2, h_sign, h_inner, hs1, hs2] = List.map (M.tree [hn]) [tag2, sign, inner, s1, s2]
-            val h0 = M.tree [] zero
-            val th = total_ rec_ (M.tree [hq, hn] (pair vq vn)) (fn (hz, cz) => total_ right_ hz (fn (hv, cv) =>
-              let
-                val e = unique (List.map member_set [whole, hq, hn, hx, hv]) (#computes (outer hn (hz, cz) (hv, cv)), c1)      (* v = x *)
-                val cv = move (fn w => computes (T.form 3 []) (element hz) w) e cv
-              in total_ rec_ (M.tree [hq, h_sign] (pair vq sign)) (fn r1 => total_ rec_ (M.tree [hq, h_tag2] (pair vq tag2)) (fn r2 =>
-                 total_ hj hq (fn y0 => some_step (hq, h_sign, hn, #1 r1, hz) (Pair (hs1, hs2)) (fn (r, hy1) =>
-                 let
-                   val inner_ = at_pair hq h_sign hn r1 (hz, cz) r            (* the recursion at (the sign S, n) has the result (z, ...) *)
-                   val r' = step (hq, h_tag2, h_inner, #1 r2, #result r) (Pair (h0, h0)) (hn, second h_sign hn) (hz, first hz hy1) (hx, cv) (hy, c2) y0
-                   val o_ = outer (M.tree [h_tag2, h_inner] ps) (#result r', at_pair hq h_tag2 h_inner r2 (#result r, inner_) r') (hy, second (#result r) hy)
-                 in #computes o_ end)))) end))
-            val th = move (fn w => computes w_ (pair vq w) vy) (sym (succ_parts vn)) th
-          in List.foldr (fn ((x, h), th) => allInI x trees th) (impIs [concl c1, concl c2] th) [(n, hn), (x, hx), (y, hy)] end
-        val both_ = close_def_with [q, y, n, x] (recursion_of vj vk w_) (allInI q trees (andI2 at_zero at_succ))
-      in allInI j programs (allInI k programs (exInI p (recursion_of vj vk vp) whole both_)) end
+            val value_n = after (M.tree [hq, hn] (pair vq vn)) {program = recursion_program, result = hz, computes = at_n} (right_, hv, cv)
+            val e = unique (List.map member_set [value_program, hq, hn, hx, hv]) (#computes value_n, c1)                       (* v = x *)
+            val right_is_x = move (right_of (element hz)) e cv
+            (* the result at (S, n) is a pair (z, y1), where z is the result at n; y1 does not matter *)
+            fun at_inner use = with_total right_ hn (fn (hn', cn) => with_total left_ hz (fn (hz', cz) => with_total right_ hz' (fn (hv', cv') =>
+              with_total hk (M.tree [hq, hn', hv'] (pair (pair vq (element hn')) (element hv'))) (fn (hy1, cy1) =>
+                let val next = allInI z1 trees (all_law step_at_pair [hq, hs1, hs2, hn, h1, hz, hn', hz', hv', hy1] [cn, cz, cv', cy1])
+                in use (hy1, all_law recursion_next [hq, h_sign, hn, hz, M.tree [hz, hy1] (pair (element hz) (element hy1))] [at_n, next]) end))))
+          in at_inner (fn (hy1, inner_result) =>
+               let
+                 val h2 = M.tree [hz, hy1] (pair (element hz) (element hy1))
+                 val next = allInI z1 trees (all_law step_at_pair [hq, h0, h0, h_inner, h1, h2, hn, hz, hx, hy] [part_of 3 (h_sign, hn), part_of 2 (hz, hy1), right_is_x, c2])
+                 val at_succ = all_law recursion_next [hq, M.tree [] (pair zero zero), h_inner, h2, M.tree [h2, hy] (pair (element h2) vy)] [inner_result, next]
+               in all_law value_of_result [hq, M.tree [hn] whole, h2, hy] [at_succ] end) end))
+      in for_trees [hq, hn, hx, hy] [c1, c2] (move (fn w => value_gives (pair vq w) vy) (sym (succ_parts vn)) th) end
+    in
+    val numeral_recursion =      (* all j k in programs. some p in programs. isNumeralRecursion(j, k, p) *)
+      let val law = close_def_with [q, y, n, x] (recursion_of vj vk (element value_program))
+                (allInI q trees (andI2 (allInE value_at_zero hq) (allInE value_at_succ hq)))
+      in allInI j programs (allInI k programs (exInI V_p (recursion_of vj vk (Var V_p)) value_program law)) end
+    end
   end
 end;

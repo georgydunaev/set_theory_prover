@@ -110,7 +110,6 @@ struct
         val run = valOf (!run_)
         val text = typed_all hs (imps premises (gives_w vk input_ q))
       in exInI k text (#program run) (all_trees hs (impIs premises th)) end
-    fun all_law th hs premises = impEs (at_typed th hs) premises
     (* use gets the run of the program (|- k in programs, |- for all hs ...) for the run r of its input, and |- q of its result *)
     fun run_program hi (hk, law) r hs premises use = members (all_law law hs premises, fn (hw, h) => use (after hi r (hk, hw, andE1 h), andE2 h))
     (* recursion: qs: the typed theorems of the fixed inputs. base: |- some j in programs. for all qs, j gives for (qs) a result with phi 0; step: |- some k in
