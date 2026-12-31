@@ -52,54 +52,58 @@ local
   fun ands ps = s_conj ^ "[" ^ ps ^ "]"
   fun ors ps = s_disj ^ "[" ^ ps ^ "]"
   val a_member = ", if 1 " ^ g_less_than_or_equal_to ^ " k " ^ g_less_than_or_equal_to ^ " n"
+  (* the connective or quantifier to which the rule belongs, or ""; name; explanation; rule *)
   val rules =
-    [("assume", "a formula follows from itself", p ^ thus ^ p),
-     ("impI", "an assumption becomes a premise", rule [judgement p q] (judgement "" (P.operand (imp formula_p formula_q)))),
-     ("impE", "modus ponens; the assumptions of both theorems are kept",
+    [("", "assume", "a formula follows from itself", p ^ thus ^ p),
+     ("implication", "impI", "an assumption becomes a premise", rule [judgement p q] (judgement "" (P.operand (imp formula_p formula_q)))),
+     ("implication", "impE", "modus ponens; the assumptions of both theorems are kept",
       rule [judgement "" (P.operand (imp formula_p formula_q)), judgement "" p] (judgement "" q)),
-     ("allI", "generalisation", rule [judgement "" p] (judgement "" all_p) ^ ", if x is not free in H"),
-     ("allE", "what holds for all classes holds for the class T",
+     ("forall", "allI", "generalisation", rule [judgement "" p] (judgement "" all_p) ^ ", if x is not free in H"),
+     ("forall", "allE", "what holds for all classes holds for the class T",
       rule [judgement "" all_p] (judgement "" (P.operand (Sub (formula_p, t, x)))) ^ ", if T is free for x in P"),
-     ("notI", "if falsity follows from an assumption, the negation of the assumption is proved", rule [judgement p falsity] (derives (neg formula_p))),
-     ("notE", "a formula and its negation give falsity", rule [derives (neg formula_p), derives formula_p] (derives (bot ()))),
-     ("andI", "a conjunction is proved by its members; the conjunction of no formulas is proved without premises",
+     ("negation", "notI", "if falsity follows from an assumption, the negation of the assumption is proved", rule [judgement p falsity] (derives (neg formula_p))),
+     ("negation", "notE", "a formula and its negation give falsity", rule [derives (neg formula_p), derives formula_p] (derives (bot ()))),
+     ("conjunction", "andI", "a conjunction is proved by its members; the conjunction of no formulas is proved without premises",
       "from " ^ each (fn i => inside (judgement "" (at i))) ^ " infer " ^ inside (judgement "" (ands ps))),
-     ("andE", "a member of a conjunction", rule [judgement "" (ands ps)] (judgement "" (at "k")) ^ a_member),
-     ("orI", "a disjunction is proved by one of its members", rule [judgement "" (at "k")] (judgement "" (ors ps)) ^ a_member),
-     ("orE", "proof by cases, one for each member; from the disjunction of no formulas every formula follows",
+     ("conjunction", "andE", "a member of a conjunction", rule [judgement "" (ands ps)] (judgement "" (at "k")) ^ a_member),
+     ("disjunction", "orI", "a disjunction is proved by one of its members", rule [judgement "" (at "k")] (judgement "" (ors ps)) ^ a_member),
+     ("disjunction", "orE", "proof by cases, one for each member; from the disjunction of no formulas every formula follows",
       "from " ^ inside (judgement "" (ors ps)) ^ " and " ^ each (fn i => inside (judgement (at i) r)) ^ " infer " ^ inside (judgement "" r)),
-     ("iffI", "an equivalence is proved by two implications",
+     ("equivalence", "iffI", "an equivalence is proved by two implications",
       rule [derives (imp formula_p formula_q), derives (imp formula_q formula_p)] (derives (iff formula_p formula_q))),
-     ("iffE1", "the first implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_p formula_q))),
-     ("iffE2", "the second implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_q formula_p))),
-     ("exI", "an instance proves existence", rule [derives at_t] (derives (ex x formula_p)) ^ free),
-     ("exE", "what follows from an arbitrary instance follows from existence",
+     ("equivalence", "iffE1", "the first implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_p formula_q))),
+     ("equivalence", "iffE2", "the second implication of an equivalence", rule [derives (iff formula_p formula_q)] (derives (imp formula_q formula_p))),
+     ("exists", "exI", "an instance proves existence", rule [derives at_t] (derives (ex x formula_p)) ^ free),
+     ("exists", "exE", "what follows from an arbitrary instance follows from existence",
       rule [derives (ex x formula_p), judgement p q] (judgement "" q) ^ fresh "H and Q"),
-     ("exUniqueI", "unique existence: an instance, and every instance is equal to it",
+     ("exists_unique", "exUniqueI", "unique existence: an instance, and every instance is equal to it",
       rule [derives at_t, judgement p (P.operand (eq (Var x) t))] (derives one) ^ free ^ ", and x is not free in H and T"),
-     ("exUniqueE1", "from unique existence to existence", rule [derives one] (derives (ex x formula_p))),
-     ("exUniqueE2", "two instances are equal", rule [derives one, derives (Sub (formula_p, s, x)), derives at_t] (derives (eq s t)) ^
+     ("exists_unique", "exUniqueE1", "from unique existence to existence", rule [derives one] (derives (ex x formula_p))),
+     ("exists_unique", "exUniqueE2", "two instances are equal", rule [derives one, derives (Sub (formula_p, s, x)), derives at_t] (derives (eq s t)) ^
       ", if S and T are free for x in P"),
-     ("allSetI", "generalisation over sets", rule [judgement (P.operand (set (Var x))) p] (derives all_set) ^ fresh "H"),
-     ("allSetE", "what holds for all sets holds for the set T", rule [derives all_set, derives (set t)] (derives at_t) ^ free),
-     ("allInI", "generalisation over the elements of a class", rule [judgement (P.operand (mem (Var x) a)) p] (derives all_in) ^ fresh "H and A"),
-     ("allInE", "what holds for all elements of A holds for its element T",
+     ("forall_sets", "allSetI", "generalisation over sets", rule [judgement (P.operand (set (Var x))) p] (derives all_set) ^ fresh "H"),
+     ("forall_sets", "allSetE", "what holds for all sets holds for the set T", rule [derives all_set, derives (set t)] (derives at_t) ^ free),
+     ("forall_in", "allInI", "generalisation over the elements of a class", rule [judgement (P.operand (mem (Var x) a)) p] (derives all_in) ^ fresh "H and A"),
+     ("forall_in", "allInE", "what holds for all elements of A holds for its element T",
       rule [derives all_in, derives (mem t a)] (derives at_t) ^ free ^ ", and x is not free in A"),
-     ("exInI", "an instance in A proves existence in A",
+     ("exists_in", "exInI", "an instance in A proves existence in A",
       rule [derives (mem t a), derives at_t] (derives ex_in) ^ free ^ ", and x is not free in A"),
-     ("exInE", "what follows from an arbitrary instance in A follows from existence in A",
+     ("exists_in", "exInE", "what follows from an arbitrary instance in A follows from existence in A",
       rule [derives ex_in, judgement (P.operand (mem (Var x) a) ^ ", " ^ p) q] (judgement "" q) ^ fresh "H, A and Q"),
-     ("definition", "the sentence that defines a symbol is a theorem; its bound variables may be named freely",
+     ("", "definition", "the sentence that defines a symbol is a theorem; its bound variables may be named freely",
       s_derives ^ " the definition of a constant, function symbol or predicate symbol"),
-     ("instantiate", "an instance of a theorem scheme: variables, class terms and formulas are put for its metavariables",
+     ("", "instantiate", "an instance of a theorem scheme: variables, class terms and formulas are put for its metavariables",
       "from a theorem scheme infer its instance; the side conditions of the instance stay open, also those that hold"),
-     ("discharge", "a side condition that is proved is removed",
+     ("", "discharge", "a side condition that is proved is removed",
       "from a theorem with the open side condition C, and the theorem that says that C holds, infer the theorem without C")]
-  val rule_records = records_of 1 (List.map (fn (name, meaning, text) => fn num =>
+  (* The rules of a connective stand under it and have no pages of their own (decision systems/type-declarations). *)
+  fun rules_of owner = List.filter (fn (own, _, _, _) => own = owner) rules
+  fun parts_of name = List.concat (List.map (fn (_, rule, meaning, text) => [RemarkPart meaning, RulePart (rule, text)]) (rules_of name))
+  val rule_records = records_of 5 (List.map (fn (_, name, meaning, text) => fn num =>
     {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Rule", formula_cell text), ("Pedestal function", shown ("MKTDSPedestal." ^ name))],
-     text = text}) rules)
-  val condition_records = records_of 2 (List.map (fn (name, meaning, c, formula) => fn num =>
+     text = text}) (rules_of ""))
+  val condition_records = records_of 1 (List.map (fn (name, meaning, c, formula) => fn num =>
     {kind = "Symb", folder = "conditions", badge = ("badge-def", "Side condition"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Form", formula_cell (P.condition c)),
                ("As a formula", html_escape formula)],
@@ -111,8 +115,9 @@ local
      ("FreeFor", "no variable of the term gets bound when the term is put for x", FreeFor (t, x, formula_p),
       "FreeForIn, defined in the theory, of the codes of the term, of the variable and of the expression.")])
   fun def_name name = "def_" ^ name
-  (* the languages of terms and of formulas: the primitive symbols, then the defined ones *)
-  fun language sec sort primitive =
+  (* The languages of terms and of formulas: the primitive symbols, then the defined ones. restricted: primitive symbols whose rules use the
+     defined symbol needed, which stands before them. *)
+  fun language sec sort primitive (needed, restricted) =
     let
       fun symbol (name, e, classification, about) = fn num =>
         let val form = P.scope e in
@@ -122,24 +127,38 @@ local
       fun defined ({name, args, ...} : definition) =
         symbol (name, Node (name, [], List.map (fn a => Meta (a, Term)) args), "Defined symbol",
                 [("Defined by", htAA [htAttr "href" ("../definitions/" ^ def_name name ^ ".html")] (shown (def_name name)))])
-    in
-      records_of sec
-        (List.map (fn (name, e, meaning) => symbol (name, e, "Primitive symbol", [("Meaning", html_escape meaning)])) primitive @
-         List.map defined (List.filter (fn d => #result d = sort) MKTDSProofCodes.system_definitions))
-    end
-  val term_records = language 3 Term
+      fun given (name, e, meaning) =
+        symbol (name, e, "Primitive symbol", ("Meaning", html_escape meaning) ::
+          (case rules_of name of [] => [] | own =>
+             [("Pedestal functions", String.concatWith ", " (List.map (fn (_, rule, _, _) => shown ("MKTDSPedestal." ^ rule)) own))]))
+      val (first, others) = List.partition (fn d => #name d = needed) (List.filter (fn d => #result d = sort) MKTDSProofCodes.system_definitions)
+    in records_of sec (List.map given primitive @ List.map defined first @ List.map given restricted @ List.map defined others) end
+  val term_records = language 2 Term
     [("class_term", class x formula_p, "the class of the sets x that satisfy P"),
-     ("choice", choice t, "global choice: an element of T, for every nonempty set T")]
-  val formula_records = language 4 Form
+     ("choice", choice t, "global choice: an element of T, for every nonempty set T")] ("", [])
+  val formula_records = language 3 Form
     [("membership", mem s t, "membership"), ("equality", eq s t, "equality"), ("falsity", bot (), "falsity"),
      ("negation", neg formula_p, "not P"), ("conjunction", conj formula_p formula_q, "P and Q; a conjunction has any finite number of members, and " ^ s_conj ^ "[] holds"),
      ("disjunction", disj formula_p formula_q, "P or Q; a disjunction has any finite number of members, and " ^ s_disj ^ "[] does not hold"), ("implication", imp formula_p formula_q, "implication"),
      ("equivalence", iff formula_p formula_q, "P if and only if Q"),
      ("forall", all x formula_p, "for all classes"), ("exists", ex x formula_p, "for some class"),
-     ("exists_unique", one, "for exactly one class"), ("forall_sets", all_set, "for all sets"),
-     ("forall_in", all_in, "for all elements of A; x is not free in A"),
-     ("exists_in", ex_in, "for some element of A; x is not free in A")]
-  val definition_records = records_of 5 (List.map (fn d : definition => fn num =>
+     ("exists_unique", one, "for exactly one class")]
+    ("isSet",
+     [("forall_sets", all_set, "for all sets"),
+      ("forall_in", all_in, "for all elements of A; x is not free in A"),
+      ("exists_in", ex_in, "for some element of A; x is not free in A")])
+  val () =
+    let
+      val names = List.map (fn (_, name, _, _) => name) rules
+      val symbols = List.map #name formula_records
+      fun member xs x = List.exists (fn y => y = x) xs
+      fun twice [] = [] | twice (x :: xs) = if member xs x then x :: twice xs else twice xs
+    in case (List.filter (not o member ("" :: symbols)) (List.map #1 rules), twice names) of
+           ([], []) => ()
+         | (unknown, double) => raise Fail ("MKTDS generator: rules of unknown symbols: " ^ String.concatWith ", " unknown ^
+                                            "; rules given twice: " ^ String.concatWith ", " double)
+    end
+  val definition_records = records_of 4 (List.map (fn d : definition => fn num =>
     let val sentence = P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition (#name d) (P.bound_names d)))
     in {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = def_name (#name d),
         fields = [("Statement", formula_cell sentence)], text = sentence} end) MKTDSProofCodes.system_definitions)
@@ -196,7 +215,7 @@ local
          "It has no quotation and no antiquotation.") ^
     htP ("The languages of terms and formulas contain the usual constants, function and predicate symbols, connectives and quantifiers. " ^
          "Rules of inference give the meaning of the connectives and quantifiers, and one sentence defines each other symbol that is not " ^
-         "primitive. In the outline Sch marks a scheme: AxmSch, ThmSch.") ^
+         "primitive. In the outline the rules of a connective or quantifier stand under it, and Sch marks a scheme: AxmSch, ThmSch.") ^
     htP ("A " ^ htEm "theorem scheme" ^ " says that each of its instances is a theorem, if the side conditions of the instance hold. " ^
          "A " ^ htEm "theorem" ^ " has no metavariables. A proof of a theorem may use a theorem scheme; it counts when each side condition of " ^
          "the instance is proved. The pedestal turns a side condition into a formula of the same theory, about codes of variables, terms and formulas, " ^
@@ -213,10 +232,10 @@ local
           constants = [], brackets = {class = "class_term", pair = "upair", single = "singleton", image = "image"}}
     end
 in
-  val _ = publish_labelled signs labels {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
+  val _ = publish_with (with_signs signs labels parts_of) {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = ["syntax", "rules", "model"],
                    citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.system_entries,
-                   sections = [("Inference rules", rule_records), ("Side conditions", condition_records),
+                   sections = [("Side conditions", condition_records),
                                ("Language of terms", term_records), ("Language of formulas", formula_records), ("Definitions", definition_records),
-                               ("Axioms", axiom_records), ("Theorem schemes", scheme_records), ("Theorems", theorem_records)]}
+                               ("Other inference rules", rule_records), ("Axioms", axiom_records), ("Theorem schemes", scheme_records), ("Theorems", theorem_records)]}
 end;

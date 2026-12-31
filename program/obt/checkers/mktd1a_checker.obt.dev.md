@@ -87,7 +87,7 @@ A hypothesis is discharged by its own proof, `p from p`.
 - `sameTm` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices". The other warnings, that a
   rule and the last one of a function both fit, are expected too: the last rule is the one for errors, and the first one that fits is used.
 - A hypothesis has a `limit`, which is higher than the numbers of its parameters: `isNewFor` then rarely has to look into it.
-- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_checker.obt`.
+- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_proofs.obt`.
 
 ## Evidence
 
