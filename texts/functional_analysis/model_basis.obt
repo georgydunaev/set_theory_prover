@@ -1,0 +1,214 @@
+# texts/functional_analysis/model_basis.obt
+# The ranges of model maps S_b, for the vectors b of an orthonormal set, are orthogonal to each other, and only 0 is orthogonal to all of them.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): used for Theorem 2.95.
+#
+# How to read the names (IsModelMap S: model_map_laws.obt; f0 is Lipschitz with compact support and the integral 1 of f0^2: unit_function.obt):
+#   modelValues f0       the vectors S(f0), for all model maps S (model_map_space.obt)
+#   rangesOver f0 B      the vectors S(f), for all model maps S with S(f0) in B and all Lipschitz f with compact support
+# Proved:
+# - model_products_unit: <S(f), S'(h)> = I <S(f0), S'(f0)>, where I is the integral of f h;
+# - only_nothing_beside: if B is an orthonormal basis of modelValues f0 (IsBasisIn: hilbert_basis.obt), then only 0 is orthogonal to rangesOver f0 B;
+# - model_basis_exists: there is such a B, by the lemma of Zorn.
+#
+# [WHY] The vectors orthogonal to rangesOver f0 B form a subspace N that all operators keep. The averages of a vector of N are in N, so they give a model map with values
+# in N, and its value at f0 is orthogonal to B, so it is 0. So modelValues f0 need not be closed.
+use "model_map_space.obt" ;
+use "unit_function.obt" ;
+use "orthogonal_to_averages.obt" ;
+use "hilbert_basis.obt" ;
+use "operator_sign.obt" ;
+
+Section (E : InnerProductSpace) (M : Subset (vectors E)) (l : SubspaceOf E M) (P : Operator E) (g : GivesParts E M P) (T : Operator E) ;
+open inner_signs E ;
+# A linear T that maps M and the vectors orthogonal to M into themselves can be exchanged with the projection onto M.
+Schema projection_through (d : (Forall (x y : Vec) -> T (vsub E x y) = vsub E (T x) (T y))) (k : (Forall (x : Vec) (m : M x) -> M (T x)))
+  (k' : (Forall (x : Vec) (m : (PerpOf E M) x) -> (PerpOf E M) (T x))) (x : Vec) : T (P x) = P (T x) :=
+  (part_unique E M l (T x) (P (T x)) (T (P x)) (g (T x))
+    (both (M (T (P x))) ((PerpOf E M) (vsub E (T x) (T (P x)))) (k (P x) (fst (g x)))
+      (transport Vec (z. (PerpOf E M) z) (T (vsub E x (P x))) (vsub E (T x) (T (P x))) (d x (P x)) (k' (vsub E x (P x)) (snd (g x)))))) ;
+End ;
+Section (E : InnerProductSpace) (M : Subset (vectors E)) (T : Operator E) ;
+open inner_signs E ;
+Schema symmetric_keeps_perp (s : SymmetricOperator E T) (k : (Forall (x : Vec) (m : M x) -> M (T x))) (x : Vec) (m : (PerpOf E M) x) : (PerpOf E M) (T x) :=
+  (fn (r : Vec) (i : M r) => eq_trans Complex (inner (T x) r) (inner x (T r)) 0_C ((s x) r) (m (T r) (k r i))) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (A : Subset (vectors E)) (k : (Forall (t : (el (Rx E))) (x : (el (vectors E))) (m : A x) -> A ((U t) x))) ;
+open inner_signs E ;
+Schema flow_keeps_perp (em : ExcludedMiddle) (t : Real) (x : Vec) (m : (PerpOf E A) x) : (PerpOf E A) ((U t) x) :=
+  (fn (r : Vec) (i : A r) => product_turned E r ((U t) x) (eq_trans Complex (inner r ((U t) x)) (inner ((U (-_R t)) r) x) 0_C
+    (eq_sym Complex (inner ((U (-_R t)) r) x) (inner r ((U t) x)) (flow_moved_product E n nq U gU em t r x))
+    (product_turned E x ((U (-_R t)) r) (m ((U (-_R t)) r) (k (-_R t) r i))))) ;
+End ;
+
+Section (E : InnerProductSpace) (U : (Pi (t : (el (Rx E))) -> Operator E)) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E))
+  (f0 : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (B : Subset (vectors E)) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Good f := (Exists (N : Real) * IsLineGood Reals N f) ;
+# Example: L^2 of the line, U(t) x = x(r + t), Phi f the multiplication by f, and B the set of the class of f0: the classes of all Lipschitz functions with compact support.
+# Counterexample: there the class of a function that is not 0 far out.
+abbrevTerm rangesOver : Subset (vectors E) := (fn (y : Vec) => (Exists (S : (Pi (f : RealFun) -> Vec)) * (Exists (f : RealFun) *
+  Both (Both (IsModelMap E U Phi S) (B (S f0))) (Both (Good f) (S f = y))))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema one_one_times (x : Scalar) : x = 1 * 1 * x := (calc x = 1 * 1 * x by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) (P F G H : Operator E) ;
+open inner_signs E ;
+Schema three_exchanged (h : (Forall (x : Vec) -> F (P x) = P (F x))) (k : (Forall (x : Vec) -> G (P x) = P (G x))) (l : (Forall (x : Vec) -> H (P x) = P (H x)))
+  (z : Vec) : F (G (H (P z))) = P (F (G (H z))) :=
+  (calc F (G (H (P z))) = F (G (P (H z))) by l z = F (P (G (H z))) by k (H z) = P (F (G (H z))) by h (G (H z))) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n)
+  (U : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (a : IsAssignment E Phi)
+  (cc : CountableChoice (Path (cf_reals (field_of E)) (fieldNormed (cf_reals (field_of E)))))
+  (cu : UniqueChoice (el (Rx E)) (el (vecs (fieldNormed (cf_reals (field_of E))))))
+  (f0 : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (g0 : (Exists (N : (el (Rx E))) * IsLineGood (cf_reals (field_of E)) N f0))
+  (v0 : IsFullIntegral (cf_reals (field_of E)) (fieldNormed (cf_reals (field_of E))) (fn (r : (el (Rx E))) => rmul (ring (cf_reals (field_of E))) (f0 r) (f0 r))
+    (rone (ring (cf_reals (field_of E))))) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Good f := (Exists (N : Real) * IsLineGood Reals N f) ;
+let Line := (fieldNormed Reals) ;
+let sl := (fst hs) ;
+let ops := (fst (fst a)) ;
+let p0 := (fn (r : Real) => f0 r *_R f0 r) ;
+Schema unit_level_exists : (Exists (k : RealFun) * Both (Good k) (IsLevelFor Reals k p0)) :=
+  (exists_elim (N. i. exists_elim (k. h. exists_intro (k. Both (Good k) (IsLevelFor Reals k p0)) k (both (fst h)
+    (fn (r : Real) => level_of_product Reals (k r) (f0 r) (f0 r) ((far_out_level Reals N k f0 (snd h) (snd (snd (snd i)))) r))))
+    (level_function_exists Reals N (fst i))) g0) ;
+Section (S S' : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectors E)))) (mm : IsModelMap E U Phi S) (mm' : IsModelMap E U Phi S') ;
+# See the head of the file.
+Schema model_products_unit (f h : RealFun) (I : Real) (gf : Good f) (gh : Good h) (v : IsFullIntegral Reals Line (fn (r : Real) => f r *_R h r) I) :
+  inner (S f) (S' h) =_C complex I *_C inner (S f0) (S' f0) :=
+  proof
+    obtain (k : RealFun) where hk by unit_level_exists em E hs n nq U gU Phi a cc cu f0 g0 v0
+    let c0 := (inner (S k) (S' p0))
+    have e : inner (S f) (S' h) =_C complex I *_C c0 by model_products em E hs n nq U gU Phi a S S' mm mm' cc cu p0 k (good_times Reals f0 f0 g0 g0) v0 (fst hk) (snd hk) f h I gf gh v
+    have e1 : inner (S f0) (S' f0) =_C complex 1_R *_C c0 by model_products em E hs n nq U gU Phi a S S' mm mm' cc cu p0 k (good_times Reals f0 f0 g0 g0) v0 (fst hk) (snd hk) f0 f0 1_R g0 g0 v0
+    have e2 : inner (S f0) (S' f0) =_C c0 by eq_trans Complex (inner (S f0) (S' f0)) (complex 1_R *_C c0) c0 e1 (product_times_one E (S k) (S' p0))
+    show inner (S f) (S' h) =_C complex I *_C inner (S f0) (S' f0) by eq_trans Complex (inner (S f) (S' h)) (complex I *_C c0) (complex I *_C inner (S f0) (S' f0)) e
+      (eq_map Complex Complex (w. complex I *_C w) c0 (inner (S f0) (S' f0)) (eq_sym Complex (inner (S f0) (S' f0)) c0 e2))
+  qed ;
+End ;
+Schema nothing_from_unit (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S) (z : S f0 = 0) (f : RealFun) (gf : Good f) : S f = 0 :=
+  (exists_elim (I. v. ip_definite E (S f) (eq_trans Complex (inner (S f) (S f)) (complex I *_C inner (S f0) (S f0)) 0_C
+    (model_products_unit em E hs n nq U gU Phi a cc cu f0 g0 v0 S S mm mm f f I gf gf v)
+    (eq_trans Complex (complex I *_C inner (S f0) (S f0)) (complex I *_C 0_C) 0_C (eq_map Complex Complex (w. complex I *_C w) (inner (S f0) (S f0)) 0_C
+      (eq_trans Complex (inner (S f0) (S f0)) (inner 0 (S f0)) 0_C (eq_map Vec Complex (w. inner w (S f0)) (S f0) 0 z) (product_turned E (S f0) 0 (orthogonal_to_nothing E (S f0)))))
+      (ring_mul_zero (cf_ring (field_of E)) (complex I)))))
+    (good_integral_exists em Reals sl cc cu (fn (r : Real) => f r *_R f r) (good_times Reals f f gf gf))) ;
+
+Section (B : Subset (vectors E)) ;
+let Ra := (rangesOver E U Phi f0 B) ;
+let N := (PerpOf E Ra) ;
+Schema range_member (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S) (b : B (S f0)) (f : RealFun) (gf : Good f) : Ra (S f) :=
+  (exists_intro (S'. (Exists (h : RealFun) * Both (Both (IsModelMap E U Phi S') (B (S' f0))) (Both (Good h) (S' h = S f)))) S
+    (exists_intro (h. Both (Both (IsModelMap E U Phi S) (B (S f0))) (Both (Good h) (S h = S f))) f (both (both mm b) (both gf (refl (S f)))))) ;
+Schema range_moved (t : Real) (y : Vec) (m : Ra y) : Ra ((U t) y) :=
+  (exists_elim (S. i. exists_elim (f. j. transport Vec (z. Ra z) (S (fn (r : Real) => f (r +_R t))) ((U t) y)
+    (eq_trans Vec (S (fn (r : Real) => f (r +_R t))) ((U t) (S f)) ((U t) y) ((fst (snd (snd (fst (fst j))))) t f (fst (snd j))) (eq_map Vec Vec (z. (U t) z) (S f) y (snd (snd j))))
+    (range_member em E hs n nq U gU Phi a cc cu f0 g0 v0 B S (fst (fst j)) (snd (fst j)) (fn (r : Real) => f (r +_R t)) (good_moved_some Reals f t (fst (snd j))))) i) m) ;
+Schema range_times (h : RealFun) (gh : Good h) (y : Vec) (m : Ra y) : Ra ((Phi h) y) :=
+  (exists_elim (D. d. exists_elim (S. i. exists_elim (f. j. transport Vec (z. Ra z) (S (fn (r : Real) => h r *_R f r)) ((Phi h) y)
+    (eq_trans Vec (S (fn (r : Real) => h r *_R f r)) ((Phi h) (S f)) ((Phi h) y)
+      ((fst (snd (fst (fst j)))) h f (good_is_continuous em E sl D h d) (fst (snd j)) (good_times Reals h f gh (fst (snd j)))) (eq_map Vec Vec (z. (Phi h) z) (S f) y (snd (snd j))))
+    (range_member em E hs n nq U gU Phi a cc cu f0 g0 v0 B S (fst (fst j)) (snd (fst j)) (fn (r : Real) => h r *_R f r) (good_times Reals h f gh (fst (snd j))))) i) m) gh) ;
+Schema beside_subspace : SubspaceOf E N := (perp_subspace (vectors E) C (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) (form_of E) (fst (space_laws E)) Ra) ;
+Schema beside_moved (t : Real) (x : Vec) (m : N x) : N ((U t) x) :=
+  (flow_keeps_perp E n nq U gU Ra (fn (t : Real) (x : Vec) (m : Ra x) => range_moved em E hs n nq U gU Phi a cc cu f0 g0 v0 B t x m) em t x m) ;
+Schema good_assigned_symmetric (h : RealFun) (gh : Good h) : SymmetricOperator E (Phi h) :=
+  (exists_elim (D. d. (snd (snd (snd ops))) h D (good_is_borel em E sl D h d)) gh) ;
+Schema beside_times (h : RealFun) (gh : Good h) (x : Vec) (m : N x) : N ((Phi h) x) :=
+  (symmetric_keeps_perp E Ra (Phi h) (good_assigned_symmetric em E hs n nq U gU Phi a cc cu f0 g0 v0 B h gh)
+    (fn (x : Vec) (m : Ra x) => range_times em E hs n nq U gU Phi a cc cu f0 g0 v0 B h gh x m) x m) ;
+Section (P : Operator E) (pr : ProjectionOnto E (PerpOf E (rangesOver E U Phi f0 B)) P) ;
+Schema projection_and_flow (t : Real) (x : Vec) : (U t) (P x) = P ((U t) x) :=
+  (projection_through E N (beside_subspace em E hs n nq U gU Phi a cc cu f0 g0 v0 B) P (fst pr) (U t)
+    (fn (x y : Vec) => group_hom_sub (vectors E) (vectors E) (z. (U t) z) (z. w. ((fst ((fst gU) t)) z) w) x y)
+    (fn (x : Vec) (m : N x) => beside_moved em E hs n nq U gU Phi a cc cu f0 g0 v0 B t x m)
+    (fn (x : Vec) (m : (PerpOf E N) x) => flow_keeps_perp E n nq U gU N (fn (t : Real) (x : Vec) (m : N x) => beside_moved em E hs n nq U gU Phi a cc cu f0 g0 v0 B t x m) em t x m) x) ;
+Schema projection_and_times (h : RealFun) (gh : Good h) (x : Vec) : (Phi h) (P x) = P ((Phi h) x) :=
+  ((projection_commutes E N (beside_subspace em E hs n nq U gU Phi a cc cu f0 g0 v0 B) P (fst pr) (Phi h)
+    (good_assigned_symmetric em E hs n nq U gU Phi a cc cu f0 g0 v0 B h gh) (fn (x : Vec) (m : N x) => beside_times em E hs n nq U gU Phi a cc cu f0 g0 v0 B h gh x m)) x) ;
+Section (mv : MovesWith E U Phi) (us : UniqueChoice (el (Rx E)) (el (vectors E))) (cp : CountableChoice (Path (cf_reals (field_of E)) (normedFrom E n nq)))
+  (ug : UniqueChoice (Sigma (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) * (el (vectors E))) (el (vectors E))) ;
+let Nm := (normedFrom E n nq) ;
+let Av f y v := (IsWindowAverage E U Phi n nq f y v) ;
+Schema projection_norm_below (x : Vec) : n (P x) <=_R 1_R *_R n x :=
+  (norm_from_factor E n nq (P x) x 1_R (fst (fzero_lt_one Reals)) (transport Real (z. sqnorm (P x) <=_R z) (sqnorm x) (1_R *_R 1_R *_R sqnorm x)
+    (one_one_times Reals (sqnorm x)) (projection_contracts E P (snd (snd pr)) x))) ;
+# P v belongs to P z, if v belongs to z.
+Schema average_projected (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Vec) (i : Av f ((Phi g) z) v) : Av f ((Phi g) (P z)) (P v) :=
+  (full_same em Reals sl Nm (fn (t : Real) => P ((Phi f) ((U t) ((Phi g) z)))) (fn (t : Real) => (Phi f) ((U t) ((Phi g) (P z)))) (P v)
+    (fn (t : Real) => eq_sym Vec ((Phi f) ((U t) ((Phi g) (P z)))) (P ((Phi f) ((U t) ((Phi g) z))))
+      (three_exchanged E P (Phi f) (U t) (Phi g) (fn (x : Vec) => projection_and_times em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr f gf x)
+        (fn (x : Vec) => projection_and_flow em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr t x)
+        (fn (x : Vec) => projection_and_times em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr g gg x) z))
+    (full_through em Reals sl Nm P (operator_linear E n nq P (fst (snd pr))) 1_R (fst (fzero_lt_one Reals))
+      (fn (x : Vec) => projection_norm_below em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug x) (fn (t : Real) => (Phi f) ((U t) ((Phi g) z))) v i)) ;
+Schema projection_fixes (x : Vec) (m : N x) : P x = x :=
+  (split_fixes (vectors E) C (cf_conj (field_of E)) (scale_of E) (RingMul (cf_ring (field_of E))) (form_of E) (fst (space_laws E)) N
+    (beside_subspace em E hs n nq U gU Phi a cc cu f0 g0 v0 B) P (fst pr) x m) ;
+# The averages of a vector of N are in N.
+Schema average_beside (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Vec) (m : N z) (i : Av f ((Phi g) z) v) : N v :=
+  (exists_elim (D. d. exists_elim (D'. d'. transport Vec (w. N w) (P v) v
+    (window_average_unique em E hs n nq U gU Phi a mv us cp g D d z f (P v) v
+      (transport Vec (w. Av f ((Phi g) w) (P v)) (P z) z (projection_fixes em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug z m)
+        (average_projected em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug f g gf gg z v i)) i) (fst ((fst pr) v))) gf) gg) ;
+Section (b : IsBasisIn E (modelValues E U Phi f0) B) ;
+Schema basis_in_ranges (c : Vec) (m : B c) : Ra c :=
+  (exists_elim (S. i. transport Vec (z. Ra z) (S f0) c (snd i) (range_member em E hs n nq U gU Phi a cc cu f0 g0 v0 B S (fst i)
+    (transport Vec (z. B z) c (S f0) (eq_sym Vec (S f0) c (snd i)) m) f0 g0)) ((fst (snd b)) c m)) ;
+Schema model_map_beside (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S) (m : N (S f0)) (f : RealFun) (gf : Good f) : S f = 0 :=
+  (nothing_from_unit em E hs n nq U gU Phi a cc cu f0 g0 v0 S mm ((snd (snd b)) (S f0) (model_value_member em E n nq U gU Phi a f0 S mm)
+    (fn (c : Vec) (k : B c) => product_turned E (S f0) c (m c (basis_in_ranges em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug b c k)))) f gf) ;
+Schema average_map_beside (g : RealFun) (gg : Good g) (z : Vec) (m : N z) (S : (Pi (f : RealFun) -> Vec)) (mm : IsModelMap E U Phi S)
+  (k : (Forall (f : RealFun) (h : Good f) -> Av f ((Phi g) z) (S f))) (f : RealFun) (gf : Good f) : S f = 0 :=
+  (model_map_beside em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug b S mm
+    (average_beside em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug f0 g g0 gg z (S f0) m (k f0 g0)) f gf) ;
+Schema average_beside_zero (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Vec) (m : N z) (i : Av f ((Phi g) z) v) : v = 0 :=
+  (exists_elim (D. d. exists_elim (S. h. eq_trans Vec v (S f) 0
+      (window_average_unique em E hs n nq U gU Phi a mv us cp g D d z f v (S f) i ((snd h) f gf))
+      (average_map_beside em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug b g gg z m S (fst h) (snd h) f gf))
+    (model_map_exists em E hs n nq U gU Phi a mv us cp ug g D d z)) gg) ;
+Schema beside_misses_averages (x : Vec) (m : N x) (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Vec) (i : Av f ((Phi g) z) v) : inner x v =_C 0_C :=
+  (product_turned E v x ((split_kernel (vectors E) C (form_of E) N P (fst pr) v
+    (average_beside_zero em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug b f g gf gg (P z) (P v) (fst ((fst pr) z))
+      (average_projected em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug f g gf gg z v i))) x m)) ;
+Schema nothing_beside (x : Vec) (m : N x) : x = 0 :=
+  (orthogonal_to_averages em E hs n nq U gU Phi a mv us cp x
+    (fn (f g : RealFun) (gf : Good f) (gg : Good g) (z v : Vec) (i : Av f ((Phi g) z) v) =>
+      beside_misses_averages em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug b x m f g gf gg z v i)) ;
+End ;
+End ;
+End ;
+End ;
+Section (mv : MovesWith E U Phi) (us : UniqueChoice (el (Rx E)) (el (vectors E))) (cp : CountableChoice (Path (cf_reals (field_of E)) (normedFrom E n nq)))
+  (ug : UniqueChoice (Sigma (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) * (el (vectors E))) (el (vectors E))) (uv : UniqueChoice (el (vectors E)) (el (vectors E))) ;
+# See the head of the file.
+Schema only_nothing_beside (B : Subset (vectors E)) (b : IsBasisIn E (modelValues E U Phi f0) B) (x : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) x) : x = 0 :=
+  (exists_elim (P. pr. nothing_beside em E hs n nq U gU Phi a cc cu f0 g0 v0 B P pr mv us cp ug b x m)
+    (orthogonal_projection_exists em E uv hs (PerpOf E (rangesOver E U Phi f0 B)) (perp_closed E (rangesOver E U Phi f0 B))
+      (beside_subspace em E hs n nq U gU Phi a cc cu f0 g0 v0 B))) ;
+Schema some_model_value : (Exists (x : Vec) * (modelValues E U Phi f0) x) :=
+  (exists_elim (D. d. exists_elim (S. h. exists_intro (x. (modelValues E U Phi f0) x) (S f0) (model_value_member em E n nq U gU Phi a f0 S (fst h)))
+    (model_map_exists em E hs n nq U gU Phi a mv us cp ug f0 D d 0)) g0) ;
+Schema nothing_orthonormal : IsOrthonormalSet E (fn (x : Vec) => False) :=
+  (both (fn (x : Vec) (m : False) => false_elim (sqnorm x =_R 1_R) m)
+    (fn (x y : Vec) (m : False) (k : False) (d : Not (x = y)) => false_elim (inner x y =_C 0_C) m)) ;
+# See the head of the file.
+Schema model_basis_exists (zorn : ZornLaw (Subset (vectors E))) : (Exists (B : Subset (vectors E)) * IsBasisIn E (modelValues E U Phi f0) B) :=
+  (exists_elim (x. m. exists_elim (B. b. exists_intro (B. IsBasisIn E (modelValues E U Phi f0) B) B (fst b))
+    (basis_extends em E zorn sl (fn (x : Vec) => False) (modelValues E U Phi f0) (model_values_subspace em E n nq U gU Phi a f0 x m)
+      (nothing_orthonormal em E hs n nq U gU Phi a cc cu f0 g0 v0 mv us cp ug uv) (fn (x : Vec) (m : False) => false_elim ((modelValues E U Phi f0) x) m)))
+    (some_model_value em E hs n nq U gU Phi a cc cu f0 g0 v0 mv us cp ug uv)) ;
+End ;
+End ;
