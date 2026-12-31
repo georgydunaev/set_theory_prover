@@ -75,6 +75,9 @@ The PDFs are published by a run of their own, `tools/publish_pdfs_detached.sh`. 
 there: its last published version stays, the others are published, and the status is FAIL with the name of the file. The status
 also names each file over 50 MB.
 
+The links are checked once, as the last step of a site run: it waits until the PDF lane, which it starts after the pages of the systems, has published
+the outlines of the libraries and the other pages, and checks the site as it is on `main` then. A lane that you start by hand checks no links.
+
 ## The remotes
 
 GitHub is the remote of every cloud session, and there `tools/full_run_cloud.sh` gives GitHub also the name `gitlab`, which the

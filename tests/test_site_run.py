@@ -27,6 +27,27 @@ STAND_INS = {
     "tools/cost_page.py": "",
     "tests/test_generated_latex_identifiers.py": "import unittest\nclass T(unittest.TestCase):\n    def test(self):\n        pass\n",
 }
+# A PDF lane that publishes library/index.html some seconds after its second start, the one after the pages of the systems; {end} are its last commands.
+LANE = """[ "${{1:-}}" = --outlines ] || {{ echo 'PDF lane started'; exit 0; }}
+run="${{OBELISK_WS}}/testing/runs/20270101-000000-pdf"
+mkdir -p "$run"; echo 'QUEUED pdf' > "$run/status.txt"
+cat > "$run/worker.sh" <<'END'
+cd "$2" && echo 'RUNNING build' > status.txt && sleep 3
+git clone -q "$(git -C "${{OBELISK_WS}}/%s" remote get-url gitlab)" site && cd site
+echo whole > library/index.html
+git -c user.name=T -c user.email=t@example.invalid commit -qam lane && git push -q origin HEAD:main
+{end}
+END
+setsid nohup bash "$run/worker.sh" --worker "$run" "" > "$run/log.txt" 2>&1 < /dev/null &
+echo 'PDF lane started'
+""" % SITE
+# A link checker for which library/index.html is broken until the lane has written it.
+CHECKER = """from pathlib import Path
+site = Path(__file__).resolve().parents[1]
+found = [(site / name).read_text().strip() for name in ("library/index.html", "A/index.html")]
+print("checked:", *found)
+raise SystemExit(found[0] != "whole")
+"""
 
 
 class SiteRunTests(unittest.TestCase):
@@ -172,6 +193,30 @@ git -C "$site" remote set-url gitlab "%s"
         self.assertIn("UNPUBLISHED A", log)
         self.assertEqual(self.published("A/index.html"), "new")
         self.assertEqual([s.split(" from")[0] for s in self.subjects()], ["start", "Regenerate A"])
+
+    def with_a_lane(self, end):
+        self.write(self.ws / "set_theory_prover/tools/publish_pdfs_detached.sh", LANE.format(end=end))
+        self.write(self.ws / SITE / "library/index.html", "broken\n")
+        self.write(self.ws / SITE / "tools/check_html_links.py", CHECKER)
+        return self.run_with('echo new > "$site/A/index.html"; publish A')
+
+    def test_the_links_are_checked_when_the_lane_has_published(self):
+        status, log = self.with_a_lane("echo 'PASS PDFs' > ../status.txt")
+        self.assertEqual([line for line in log.splitlines() if line.startswith("checked:")], ["checked: whole new"])     # once, with the pages of both
+        self.assertTrue(status.startswith("PASS"), status + log)
+
+    def test_a_lane_whose_worker_is_gone_is_not_waited_for(self):
+        status, log = self.with_a_lane("touch -d '2 minutes ago' ../status.txt")     # it says RUNNING for ever
+        self.assertIn("checked: whole new", log)
+        self.assertTrue(status.startswith("PASS"), status + log)
+
+    def test_broken_links_of_the_published_site_are_in_the_status(self):
+        self.write(self.ws / SITE / "library/index.html", "broken\n")
+        self.write(self.ws / SITE / "tools/check_html_links.py", CHECKER)
+        status, log = self.run_with('echo new > "$site/A/index.html"; publish A')
+        self.assertIn("checked: broken new", log)
+        self.assertTrue(status.startswith("PUBLISHED"), status + log)
+        self.assertIn("checks: links flagged, gate PASS", status)
 
     def test_no_run_says_where_it_looked(self):
         for option in ("--status", "--wait"):
