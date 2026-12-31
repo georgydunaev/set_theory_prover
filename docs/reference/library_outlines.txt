@@ -276,6 +276,10 @@ integration/averages_cauchy | Averages are a Cauchy sequence in the mean square
 integration/cube_averages | The laws of the means over cubes
 integration/ergodic_mean_limit | The mean ergodic theorem
 integration/theorem_of_birkhoff | The theorem of Birkhoff
+integration/cube_weights | The unit cube as a weight
+integration/cube_tiles | A large cube as a sum of unit cubes
+integration/cube_volume | The volume of the unit cube
+integration/dense_times | Limits for all times at once
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
@@ -283,6 +287,7 @@ common/ordered_field_model | Ordered fields as records
 common/complete_ordered_field_model | Complete ordered fields as records
 topology/topological_space_model | Topological spaces as records
 analysis/normed_space_model | Normed spaces as records
+analysis/power_coordinates | Coordinates of the space K^r
 
 @ FunctionalAnalysis | Functional analysis | functional_analysis
 A library over MKTD3: normed spaces, Hilbert spaces and their bounded operators, after the lecture notes Functional Analysis 1 of S. Beckus and E. Rosenberger (University of Potsdam, Winter Term 2023/24).
