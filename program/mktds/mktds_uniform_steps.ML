@@ -268,7 +268,7 @@ struct
     (* ---- the same as theorems without hypotheses ---- *)
     fun name_of_ h = case concl h of Node (_, _, [Var x, _]) => x | _ => raise MKTDS "name_of_"
     fun closed_ hs given_ xs premises th =         (* for the members of the classes hs, from given_; then for each h, for the points xs, from the premises *)
-      let val th = allI h' (impI (concl h_complete) ((all_points xs (impIs (List.map concl premises) th))))
+      let val th = allI h' (impI (concl h_complete) (all_points xs (impIs (List.map concl premises) th)))
       in List.foldr (fn (h, th) => case concl h of Node (_, _, [_, a]) => allInI (name_of_ h) a th | _ => raise MKTDS "closed_") (impIs (List.map concl given_) th) hs end
     val hq_closed = assume (is_closed_term vq')
     val first_is_good = closed_ [hq0, hzs] [given_start] [] [] first_is_good

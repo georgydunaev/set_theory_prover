@@ -146,8 +146,7 @@ struct
           in two_cases (absent wrap it) with_absent (fn none =>
                let val k = by [none, d1] (case concl d1 of Node (_, _, [_, r]) => r | r => r)
                    val e' = cong (code_bind y') (andE1 k)
-                   val differ' = notI (eq vx y') (notE differ (sym (assume (eq vx y'))))
-                   val no = impEs (at_with (List.map set_of [hx, ty, ta]) [vx, y', a] TP.absent_binder) [differ', andE2 k]
+                   val no = impEs (at_with (List.map set_of [hx, ty, ta]) [vx, y', a] TP.absent_binder) [andE2 k]
                in same_result (e', tc, no) end) end)
         val [ve, vc] = List.map Var [V "e", c]
         val h = assume (A.substitution ve vc vx vt)
