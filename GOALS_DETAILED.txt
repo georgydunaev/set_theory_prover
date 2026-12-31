@@ -251,6 +251,8 @@ Specific targets, in order.
   d. Prove thm_loeb and thm_second_incompleteness in the pedestal. Done 2026-12-28 as theorems of 𝒯 about codes, from the premise
      DerivesLoebSteps(l, k) (mktd1/library/syntax_code_loeb.ML). The premise is proved for one
      list l since 2026-12-30 (GitHub #111; PLAN 10, the fifth measurement).
+  e. Formalise the article on selector proofs (S. Artemov, arXiv:2403.12272) completely, in MKTDS (operator, 2026-12-31).
+     What is proved for each numbered statement and example, and what is open: docs/explain/SELECTOR_PROOFS.md, section 4.
 
 How to tell it is achieved.
   - Each target has the status "Verified" in generated/theory_db.json, and its axioms-used list

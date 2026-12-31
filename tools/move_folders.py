@@ -33,7 +33,7 @@ MKTDS = [
     ("pedestal", r"pedestal"),
     ("", r"all|theorems"),
     ("basis", r"deduction|print|schemes|base_proofs|base_recorder|from_base|set_facts|side_conditions|reader|prover|axioms_used"),
-    ("provability", r"listed_(provability|selector)|arithmetic_extensions|(open_|true_|set_)?provability(_conditions)?|diagonal_.*|.*consistency.*|explicit_selectors|operator_with_axiom"),
+    ("provability", r"listed_(provability|selector)|tower_program|arithmetic_extensions|(open_|true_|set_)?provability(_conditions)?|diagonal_.*|.*consistency.*|explicit_selectors|operator_with_axiom"),
     ("arithmetic", r"arithmetic.*|named_sets"),
     ("extensions", r"(complete_)?extensions?(_.*)?|fresh_names|partial_truth|contentual_proofs|truth_definitions"),
     ("programs", r".*_programs|proof_contexts|bounded_quantifiers|table_.*|truth_tables|truth_sentences|numeral_sentences|quotation_sizes|proof_notions|least_proofs?(_search)?|listed_proof_notion"
