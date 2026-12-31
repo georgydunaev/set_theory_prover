@@ -87,7 +87,7 @@ Schema curve_potentials_near (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 :
   (fle_eq refl (calc t * inv (dm t) * gap * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) = gap * heat by algebra)
     (near_kernel_bound em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null (mVe e) (be e e1) (jWe e e1) M0 im cq ut uv (gSe e e1) null (mc e) (bc e e1) (jWc e e1) (gSc e e1) ur ja rows (fame e e1) (famc e e1) gap0 null l t0 x y)) ;
 Schema curve_within_gap : IsWithinGap K X (fn (u : X) => (Not (T u))) vc (fn (e : Scalar) (u : X) => (radd (ring K) (pot u) (rmul (ring K) e (w1 u)))) (fn (e : Scalar) => pc e) (fn (e : Scalar) => pl e) heat :=
-  (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS ur w1 mw hh hh0 bw U jU be We jWe Se gSe dk jk a ja rho rows kk fam kke fame uj vc mc bc Wc jWc Sc gSc kkc famc tan t t0 x y gap gap0 e e1 l) ;
+  (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mc bc jWc gSc famc tan t0 gap0 e1 l) ;
 Schema curve_heat_nonneg : 0 <= heat :=
   (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0))))))
     ((power_weight_nonneg (fn (y : Scalar) => (gauss_weight_nonneg em complete i v cl un ux (heat_rate_positive t0) (ja t t0) y)) r) (gadd (vecs F) x (gneg (vecs F) y)))) ;
