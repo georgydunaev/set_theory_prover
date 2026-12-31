@@ -15,7 +15,8 @@ struct
     structure PF = MKTDSPolynomialForms
     structure Q = MKTDSPolynomials
     structure R = MKTDSExtensionTruth
-    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionProvability MKTDSExtensionReflection
+    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionProvability
+         MKTDSExtensionReflection
          MKTDSExtensionNumerals MKTDSExtensionNumeralSums MKTDSExtensionOpenFormulas MKTDSExtensionMatching MKTDSExtensionAssignments MKTDSOpenProvability
          MKTDSInnerPolynomials MKTDSInnerPolynomialLaws MKTDSInnerPolynomialSums MKTDSInnerProducts MKTDSInnerProductSelector
     val [n, p1, p2, t1, t2, wn, wp, bn, mn, w0, b0, f] = List.map V ["n3", "p3", "p4", "t3", "t4", "w3", "w5", "b3", "m3", "w4", "b4", "f3"]
@@ -66,7 +67,8 @@ struct
         (* the claim for n, from |- h about n: the rule use gets has the equations for n in the goal, so that they hold for what the rule makes *)
         fun by_rule premises_ target hs h use =
           let val goal = imps (List.map concl premises_) target
-          in impEs (by_cases hs goal h (fn i => fn hs => fn _ => fn facts => fn q => given_premises q (fn given_ => fn _ => use (i, hs, facts, given_)))) premises_ end
+          in impEs (by_cases hs goal h (fn i => fn hs => fn _ => fn facts => fn q => given_premises q (fn given_ => fn _ =>
+               use (i, hs, facts, given_)))) premises_ end
         val power_ =
           let val goal = is_power t val h = assume (power vn)
           in impI (concl h) (by_rule [e, link] goal hs h (fn (i, hs, facts, [e, link]) =>
@@ -106,7 +108,8 @@ struct
                                   val wx = Q.next_power w
                                   val e' = trans (point_of_tree_term [tw, x_tree] u) (trans (cong (fn v => times_ (tree_point (element w), v)) x_there)
                                              (cong (fn v => times_ (v, X)) (sym ew)))
-                                  val same = same_tree (andE1 (allInE powers_have_points w'), andE1 (allInE powers_have_points wx)) (trans (sym (andE1 th)) (sym e'))
+                                  val same = same_tree (andE1 (allInE powers_have_points w'),
+                                       andE1 (allInE powers_have_points wx)) (trans (sym (andE1 th)) (sym e'))
                                   val h1 = move (fn v => mem (pair v (element (part_tree 0))) Q.higher) same (andE2 th)
                                   val h2 = PF.part_next [A.member_set wx, A.member_set (part_tree 0)] w h1 b
                               in part_intro w ew (move (fn v => mem (pair (element w) (A.plus (element (part_tree 0)) v)) Q.higher) (sym et) h2) end)) end) end
@@ -115,7 +118,8 @@ struct
           let val target = mem t Q.polynomials val h = assume (polynomial vn)
               val goal = imps [concl e, concl numeral_] target
           in impI (concl h) (impEs (by_polynomial goal h
-               (fn hs' => fn k => fn q => given_premises q (fn [_, claim] => (fn _ => PF.numeral_polynomial (impE (allInE claim (hd hs')) k)) | _ => wrong "polynomial_"))
+               (fn hs' => fn k => fn q => given_premises q (fn [_, claim] => (fn _ => PF.numeral_polynomial (impE (allInE claim (hd hs')) k)) | _ =>
+                    wrong "polynomial_"))
                (fn hs' => fn p => fn k => fn q => given_premises q (fn e :: _ => (fn _ => solved (hs' @ hs) target e (fn es =>
                   let val () = is_kind "plus"
                       val (_, m) = numeral_sides k
@@ -124,7 +128,8 @@ struct
                   in members (impE (allInE (given_at 0 4) (point [] X)) p, fn (w', th) =>
                        let val same = same_tree (andE1 (allInE powers_have_points w'), x_tree) (trans (sym (andE1 th)) (sym x_point))
                        in PF.sum_polynomial [A.member_set (part_tree 0), A.member_set x_tree]
-                            (move (fn v => mem (pair v (element (part_tree 0))) Q.higher) same (andE2 th)) b end) end)) | _ => wrong "polynomial_"))) [e, numeral_]) end
+                            (move (fn v => mem (pair v (element (part_tree 0))) Q.higher) same (andE2 th)) b end) end))
+                               | _ => wrong "polynomial_"))) [e, numeral_]) end
         val th = andIs [link, numeral_, power_, product_, part_, polynomial_]
         val th = all_points (n :: ps) (impIs (List.map concl (given_ @ [e, link])) th)
       in List.foldr (fn (h, th) => case concl h of Node (_, _, [Var x, k]) => allInI x k th | _ => wrong "claims_for") th hts end
@@ -145,7 +150,8 @@ struct
               val th = at_points th (tree_point_in tt :: List.map tree_point_in hts)
           in andI2 tt (impEs th (ths @ [point_of_tree_term hts t, refl (tree_point t)])) end
         fun step k (kind, made, make) =
-          let val law = law k (kind, made, make) in fn hs => let val hs = List.map (valOf o #2) hs in at law make (List.map andE1 hs) (List.map andE2 hs) end end
+          let val law = law k (kind, made, make) in fn hs =>
+               let val hs = List.map (valOf o #2) hs in at law make (List.map andE1 hs) (List.map andE2 hs) end end
         fun one f [t] = f t | one _ _ = wrong "one"
         fun two f [t, u] = f t u | two _ _ = wrong "two"
         val name_law = claims_for ("variable", symbol "code_var" [Var p1], A.variable (Var t1), [tree_of (Var t1)], [p1], [])

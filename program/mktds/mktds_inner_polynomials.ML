@@ -41,13 +41,18 @@ struct
     fun power_in ({pair, zero, ...} : language) w = pair zero w
     fun part_in ({pair, one, ...} : language) (w, s) = pair one (pair w s)
     fun next_in l w = times_in l (w, variable_in l)
-    type rule = {variables : int, made : language -> expr list -> expr, needed : language -> expr list -> expr list, numerals : expr list -> (expr * expr) list}
+    type rule = {names : string * string, variables : int, made : language -> expr list -> expr, needed : language -> expr list -> expr list,
+         numerals : expr list -> (expr * expr) list}
     val rules : rule list =
-      [{variables = 0, made = fn l => fn _ => power_in l (variable_in l), needed = fn _ => fn _ => [], numerals = fn _ => []},
-       {variables = 1, made = fn l => (fn [w] => power_in l (next_in l w) | _ => wrong "rule"), needed = fn l => List.map (power_in l), numerals = fn _ => []},
-       {variables = 3, made = fn l => (fn [w, a, _] => part_in l (w, times_in l (a, w)) | _ => wrong "rule"),
+      [{names = ("code_first_power_rule", "isFirstPowerIn"), variables = 0, made = fn l => fn _ => power_in l (variable_in l),
+        needed = fn _ => fn _ => [], numerals = fn _ => []},
+       {names = ("code_next_power_rule", "isNextPowerIn"), variables = 1, made = fn l => (fn [w] => power_in l (next_in l w) | _ => wrong "rule"),
+        needed = fn l => List.map (power_in l), numerals = fn _ => []},
+       {names = ("code_first_part_rule", "isFirstPartIn"), variables = 3,
+        made = fn l => (fn [w, a, _] => part_in l (w, times_in l (a, w)) | _ => wrong "rule"),
         needed = fn l => fn ws => [power_in l (hd ws)], numerals = fn ws => [(List.nth (ws, 1), List.nth (ws, 2))]},
-       {variables = 4, made = fn l => (fn [w, s, b, _] => part_in l (w, plus_in l (s, times_in l (b, w))) | _ => wrong "rule"),
+       {names = ("code_next_part_rule", "isNextPartIn"), variables = 4,
+        made = fn l => (fn [w, s, b, _] => part_in l (w, plus_in l (s, times_in l (b, w))) | _ => wrong "rule"),
         needed = fn l => (fn ws => [power_in l (hd ws), part_in l (next_in l (hd ws), List.nth (ws, 1))]), numerals = fn ws =>
              [(List.nth (ws, 2), List.nth (ws, 3))]}]
 
@@ -56,12 +61,15 @@ struct
       let val ys = List.take ([F.v0, F.v1, F.v2, F.v3], #variables r) val us = List.map v ys
       in some_ ys (code_and_ (A.equal xn (#made r in_terms us) :: List.map (fn t => code_entry t (xa, xb, xc)) (#needed r in_terms us)
            @ List.map (fn (q, m) => code_numeral q m) (#numerals r us))) end
+    val () = List.app (fn (r : rule) => define_term (#1 (#names r), [], code_rule r)) rules
     val () = List.app define_term
-      [("code_formation_rule", [], code_or_ (List.map code_rule rules)),
+      [("code_formation_rule", [], code_or_ (List.map (fn (r : rule) => sy (#1 (#names r)) []) rules)),
        ("code_formation", [], A.forall n_ (oimp (code_entry xn (xa, xb, xc)) (sy "code_formation_rule" [])))]
-    val () = constructors := !constructors @ ["code_formation_rule", "code_formation"]
+    val () = constructors := !constructors @ List.map (fn (r : rule) => #1 (#names r)) rules @ ["code_formation_rule", "code_formation"]
     fun name_atom f names_ symbol = name_reading f [] (symbol, names_) (fn env => List.map (fn (x, _) => element (#2 (R.value_in env x))) names_)
     val abc_ = ListPair.zip ([a_, b_, c_], points1)
+    (* the first rule speaks of no entry of the set *)
+    val () = List.app (fn (r : rule) => name_atom (#1 (#names r)) ((n_, hn) :: (if #variables r = 0 then [] else abc_)) (#2 (#names r))) rules
     val () = name_atom "code_formation_rule" ((n_, hn) :: abc_) "isFormationStepIn"
     val () = name_atom "code_formation" abc_ "isFormationIn"
     (* the formula name(t) for a formula c with the one free variable own_, and the symbol form of what it says: for all own_, if own_ = t then c.
@@ -98,13 +106,13 @@ struct
         fun go [r] th = case_ r th
           | go (r :: rs) th = (case concl th of Node (_, _, [p, q]) => orE2 th (case_ r (assume p)) (go rs (assume q)) | _ => wrong "by_step")
           | go [] _ = wrong "by_step"
-        and case_ (r : rule) th = cut_with th (fn th => with_points_ (#variables r) th (fn hs => fn th =>
+        and case_ (r : rule) th = cut_with th (fn th => with_points_ (#variables r) (opened_fresh th) (fn hs => fn th =>
               let val ths = parts (length (conjuncts (concl th))) th in use r hs (hd ths, tl ths) end))
       in go rules (opened_fresh h) end
     (* |- the rule i leads to n, from |- n = the entry made, |- what it needs *)
     fun step_by i hs (e, ths) set_ =
       let val goal = step (left_side e) set_
-          fun own q = intro_ q hs (fn q => renamed_to q (andIs (e :: ths)))
+          fun own q = folded_ q (intro_ (body_of q) hs (fn q => renamed_to q (andIs (e :: ths))))
           fun at 0 q = (case q of Node ("Or", _, [q1, q2]) => orI1 q2 (own q1) | _ => own q)
             | at i q = (case q of Node (_, _, [q1, q2]) => orI2 q1 (at (i - 1) q2) | _ => wrong "step_by")
       in folded_ goal (at i (body_of goal)) end
