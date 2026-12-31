@@ -2,7 +2,7 @@
 # Young's inequality for operators with a kernel: if h(x) is the integral of D(x, y) f(y) dy, D real with |D(x, x + z)| <= k w(z) for a weight w >= 0 with the integral 1,
 # then |h| <= k |f| in L^2. From chapter 5 of the author's thesis on Schroedinger operators (#19).
 #
-#   row_below       |the integral of D(x, y) g(y) dy| <= k Phi(x), where Phi(x) is the integral of w(z) |g(x + z)| dz
+#   integral_row_below     |the integral of D(x, y) g(y) dy| <= k Phi(x), where Phi(x) is the integral of w(z) |g(x + z)| dz
 #   young_bound     the theorem
 #
 # Proof: Phi is the class of P |g|, where P is the average of the translations with the weight w (averaged_class.obt), and |P| <= 1. This holds for the real and the imaginary
@@ -46,7 +46,7 @@ Schema row_point_below (g : (NumFun K X)) (x z : X) : |D x (z +_E x) * g (z +_E 
     (fle_eq K (|D x (x +_E z)| * |g (x +_E z)|) (|D x (x +_E z) * g (x +_E z)|) ((k * wt z) * |g (x +_E z)|) (k * (wt z * |g (x +_E z)|))
       (eq_sym Scalar (|D x (x +_E z) * g (x +_E z)|) (|D x (x +_E z)| * |g (x +_E z)|) (fabs_mul K (D x (x +_E z)) (g (x +_E z)))) (calc (k * wt z) * |g (x +_E z)| = k * (wt z * |g (x +_E z)|) by algebra)
       (fmul_le_right K (|D x (x +_E z)|) (k * wt z) (|g (x +_E z)|) (fabs_nonneg K (g (x +_E z))) (db x z)))) ;
-Schema row_below (g : (NumFun K X)) (sg : (IsSquareIntegrable K X Bump J g)) (a : (el G)) (ra : (R (fn (x : X) => ((cf_real Z) (|g x|))) a)) (x : X) (r : Scalar) (jd : (Integral (fn (y : X) => D x y * g y) r)) : |r| <= k * (rpart (B rho (V x a))) :=
+Schema integral_row_below (g : (NumFun K X)) (sg : (IsSquareIntegrable K X Bump J g)) (a : (el G)) (ra : (R (fn (x : X) => ((cf_real Z) (|g x|))) a)) (x : X) (r : Scalar) (jd : (Integral (fn (y : X) => D x y * g y) r)) : |r| <= k * (rpart (B rho (V x a))) :=
   (exists_elim (M. b. (fle_trans K (|r|) M (k * (rpart (B rho (V x a)))) (snd b)
       (integral_is_monotone em K complete X Bump J w (fn (z : X) => |D x (z +_E x) * g (z +_E x)|) M (fst b) (fn (z : X) => k * (wt z * |g (x +_E z)|)) (k * (rpart (B rho (V x a))))
         (integral_is_multiple em K complete X Bump J w k (fn (z : X) => wt z * |g (x +_E z)|) (rpart (B rho (V x a))) (size_average em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db g sg a ra x))
@@ -61,8 +61,8 @@ Section (f h : (ComplexFun Z (el (vecs E)))) (fin : ((IsL2 Z (el (vecs E)) (fn (
 Schema young_for_sizes (a b : (el G)) (ra : (R (fn (x : X) => ((cf_real Z) (|rpart (f x)|))) a)) (rb : (R (fn (x : X) => ((cf_real Z) (|ipart (f x)|))) b)) (e : (Q a) + (Q b) = (Q v)) : (Q u) <= (k * k) * (Q v) :=
   (fle_trans K (Q u) ((k * k) * ((Q (P a)) + (Q (P b)))) ((k * k) * (Q v))
     (below_two_classes em Z complete X Bump J w rpart ipart join p G m B Q R s q h (fn (x : X) => (B rho (V x a))) (fn (x : X) => (B rho (V x b))) hin (fst (averaged_class em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv a)) (fst (averaged_class em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv b)) u (P a) (P b) rh (snd (averaged_class em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv a)) (snd (averaged_class em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv b)) k
-      (fn (x : X) => (row_below em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db (fn (y : X) => (rpart (f y))) (fst fin) a ra x (rpart (h x)) (j1 x)))
-      (fn (x : X) => (row_below em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db (fn (y : X) => (ipart (f y))) (snd fin) b rb x (ipart (h x)) (j2 x))))
+      (fn (x : X) => (integral_row_below em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db (fn (y : X) => (rpart (f y))) (fst fin) a ra x (rpart (h x)) (j1 x)))
+      (fn (x : X) => (integral_row_below em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db (fn (y : X) => (ipart (f y))) (snd fin) b rb x (ipart (h x)) (j2 x))))
     (transport Scalar (z. (k * k) * ((Q (P a)) + (Q (P b))) <= (k * k) * z) ((Q a) + (Q b)) (Q v) e
       (fmul_le K ((Q (P a)) + (Q (P b))) ((Q a) + (Q b)) (k * k) (fsquare_nonneg K k) (fle_add_both K (Q (P a)) (Q a) (Q (P b)) (Q b) (average_square_below em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db a) (average_square_below em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP cn cv (x. y. D x y) k db b))))) ;
 Schema young_bound : (Q u) <= (k * k) * (Q v) :=
