@@ -43,7 +43,7 @@ struct
       | expect w [] = raise Syntax (w ^ " instead of the end")
     val reserved = ["forall", "exists", "in", "Bot"]
     fun name ((t, _) :: rest : token list) =
-          if is_word (String.sub (t, 0)) andalso not (List.exists (fn r => r = t) reserved) then (t, rest)
+          if Char.isAlpha (String.sub (t, 0)) andalso not (List.exists (fn r => r = t) reserved) then (t, rest)
           else raise Syntax ("a name instead of " ^ t)
       | name [] = raise Syntax "a name instead of the end"
     fun list item toks =          (* item (, item)* *)

@@ -20,7 +20,7 @@ One place to see what is being done and what is open. It holds links, not copies
 | [5: one table of axioms](plans/PLAN_5_AXIOM_TABLE.md) | a proposal, not decided |
 | [8: how a mathematician states a lemma](plans/PLAN_8_LEMMA_INPUT.md) | points 3 and 4 and the experiment |
 | [9: MKTD1A without metavariables](plans/PLAN_9_NO_METAVARIABLES.md) | parts of steps 3, 7, 8, 10 and 12; `axm_meta_conecessitation` and `def_class_conditional` are still postulates |
-| [11: theory files as the source](plans/PLAN_11_THEORY_FILES.md) | steps 5 to 8 |
+| [11: theory files as the source](plans/PLAN_11_THEORY_FILES.md) | steps 5 and 7: the texts are written, the SML proofs beside them wait for approval to go; step 8 |
 | [Self-hosting](SELF_HOSTING_PLAN.md) | see its last sections |
 
 **Finished plans** are in `plans/archive/`: 7, 10, 12, 13, 14, 15, 16, 17 and 18, and the handover of December 2026. They stay because code and decisions cite them;

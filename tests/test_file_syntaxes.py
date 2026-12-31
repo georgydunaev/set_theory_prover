@@ -155,6 +155,9 @@ class TestFiles(unittest.TestCase):
     def test_nbgt(self):
         self.derives(grammar("nbgt"), tracked("nbgt"))
 
+    def test_base(self):
+        self.derives(grammar("base"), tracked("base"))
+
     def test_generated(self):
         """The formats that only generators write."""
         for name in ("NBGT.nbgt", "MKTDS.mktds", "ZFCT.zfct", "MKTD2.mktd2"):
@@ -176,6 +179,7 @@ class TestFiles(unittest.TestCase):
                 ("mktds", 'theory MKTDS; theorem t : Bot proof qed s;'), ("mktds", 'theory MKTDS; scheme s "" : P /\\ Q \\/ P proof qed s;'),
                 ("mktds", 'theory MKTDS; scheme s "" : P proof s = impI P s; qed s;'),
                 ("zfct", "theory ZFCT;"), ("nbgt", 'theory NBGT; section "a"; section "b"; section "c"; theorem t : Bot;'),
+                ("base", "theory BASE; theorem t : Bot;"), ("base", "theory BASE; theorem t : a = b = c by search;"), ("base", "theory BASE; axiom a : exists x in. Bot;"),
                 ("nbgt", "theory NBGT; theorem t : Bot by left;"), ("nbgt", "theory NBGT; theorem t : Bot proof fix x; qed;")):
             with self.subTest(grammar=name, text=text):
                 self.assertNotEqual(refusal(grammar(name), text), "")
