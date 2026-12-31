@@ -413,6 +413,7 @@ differential_geometry/real_charts | Charts with values in R^n
 # Smooth manifolds
 differential_geometry/smooth_between | Smooth maps and smooth atlases
 differential_geometry/smooth_atlas | The topology of a smooth atlas
+differential_geometry/inverse_on_manifold | The inverse function theorem on manifolds
 differential_geometry/maximal_atlas | The maximal smooth atlas
 # Tangent vectors
 differential_geometry/derivative_in_charts | The derivative in charts
