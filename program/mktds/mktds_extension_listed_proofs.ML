@@ -28,14 +28,14 @@ struct
       | _ => raise MKTDS "listed_provable_by"
     fun listing_point (v, q, k) = pair_ v (pair_ q k)
     fun is_known kind (_, th) = case concl th of Node (_, _, [_, Node (f, _, _)]) => f = "point_" ^ kind | _ => false
-    (* goal, from |- w is a proof of a: use gets |- v lists k, |- u is a proof of k --> a in PA, the points v, k, u and |- that they and a are trees *)
-    fun listed_proof_parts hs goal h use = by_rules hs goal h (fn {points = ps, premises, ...} =>
+    (* goal, from |- w is a proof of a: use gets |- v lists k, |- u is a proof of k --> a in PA, the points v, k, u, |- that they and a are trees, and the equations for the parts of w *)
+    fun listed_proof_parts hs goal h use = by_rules hs goal h (fn {points = ps, premises, equations, ...} =>
       let
         val facts = List.map #2 premises
         fun one kind = #2 (valOf (List.find (is_known kind) premises))
         val (hl, hu) = (one "says_listed", one "says_proof")
         val (v, k) = (case arguments_of hl of [v, _, k] => (v, k) | _ => raise MKTDS "listed_proof_parts")
-      in use (hs @ ps) (hl, hu, (v, k, hd (arguments_of hu)), facts) end)
+      in use (hs @ ps) (hl, hu, (v, k, hd (arguments_of hu)), facts, equations) end)
     val listed_proof_is_tree = all_points [w, p, a] (let val h = assume (proves_listed (vw, vp, va)) in impI (concl h)
           (by_rules [hw, hp, ha] (conj (tree vw) (conj (tree vp) (tree va))) h (fn {points = ps, premises, equations, ...} =>
              let val e = equation_of equations vw val facts = List.map #2 premises val hs = [hw, hp, ha] @ ps
@@ -59,7 +59,7 @@ struct
     val falsity_gives_listed = all_points [w, p, a] (                 (* from a proof w of falsity, each a *)
       let val h = assume (proves_listed (vw, vp, p_bot))
           val goal = listed_provable (vp, va)
-          val th = listed_proof_parts [hw, hp, ha] goal h (fn hs => fn (hl, hu, (v, k, u), facts) =>
+          val th = listed_proof_parts [hw, hp, ha] goal h (fn hs => fn (hl, hu, (v, k, u), facts, _) =>
             let val ts = ta :: facts
                 val bot_ = true_tree hs ts p_bot
                 val tk = true_tree hs ts k
@@ -73,7 +73,7 @@ struct
         val goal = listed_provable (vp, vb)
         fun both k k' = symbol "code_neg" [symbol "code_imp" [k, symbol "code_neg" [k']]]
       in impIs (List.map concl [ta, tb, h1, h2]) (with_listed_proof h1 (fn (hw1, p1) => with_listed_proof h2 (fn (hw2, p2) =>
-           listed_proof_parts (hw1 :: hw2 :: hs) goal p1 (fn hs => fn (hl1, hu1, (v1, k1, u1), facts1) => listed_proof_parts hs goal p2 (fn hs => fn (hl2, hu2, (v2, k2, u2), facts2) =>
+           listed_proof_parts (hw1 :: hw2 :: hs) goal p1 (fn hs => fn (hl1, hu1, (v1, k1, u1), facts1, _) => listed_proof_parts hs goal p2 (fn hs => fn (hl2, hu2, (v2, k2, u2), facts2, _) =>
              let
                val ts = ta :: tb :: facts1 @ facts2
                val (t1, t2) = (true_tree hs ts k1, true_tree hs ts k2)
