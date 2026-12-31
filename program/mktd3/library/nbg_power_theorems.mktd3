@@ -1,0 +1,15 @@
+theory MKTD3;
+# Members of a power class and of a singleton.
+use "nbg_function_spaces.mktd3";
+
+theorem proofSingletonElimEq (x u : Class) (h : u in {x}) : u = x = snd(unfold(h, isSet(x) /\ u = x));
+
+theorem proofSelfInPower (A : Class) (hSet : isSet(A)) : A in P(A) =
+  fold(pair(hSet, fold(Lam (z : Class) => fn (hz : z in A) => hz, A c= A)), A in P(A));
+
+theorem proofPowerElimSub (A u : Class) (h : u in P(A)) : u c= A = snd(unfold(h, isSet(u) /\ u c= A));
+
+theorem proofPowerIntroSub (A u : Class) (h : isSet(u) /\ u c= A) : u in P(A) = fold(h, u in P(A));
+
+theorem proofEmptyInPower (A : Class) (hSet : isSet(0)) : 0 in P(A) =
+  fold(pair(hSet, fold(Lam (z : Class) => fn (hz : z in 0) => abort(proofEmptyClassNoElements[z] hz, z in A), 0 c= A)), 0 in P(A));

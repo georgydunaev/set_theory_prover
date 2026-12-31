@@ -35,7 +35,7 @@ finite list of axioms of the theory about terms built from them, without a schem
 (`program/nbgt/nbgt_pedestal.ML`: `NBGTLanguage.axioms`, `NBGTPedestal`). It is predicative: it has no
 class comprehension for formulas that quantify over classes, so it does not implement the core of
 the MKTD systems, and no equivalence with them is claimed. It shares no code with `program/mktd3/surface/`,
-the reader and translator of `.mktd3` proof expressions, or with the proof expressions of `program/mktd3/library/nbg_*.ML`.
+the reader and translator of `.mktd3` proof expressions, or with the proof expressions of `program/mktd3/library/nbg_*`.
 Axiom sources and choices: `program/nbgt/nbgt_pedestal.ML.dev.md`.
 
 **MKTDS** (operator, 2026-12-24; S for schematic) is the core of the MKTD systems, Morse–Kelley class theory with global choice
@@ -182,7 +182,6 @@ theorem against MKTD3 (decision `mktd3/two-stages`).
 | translator from `.mktd3` to `.obt` | writes a theory file from what the MKTD3 pedestal accepted, with the rules it uses (end of stage 1) | `program/mktd3/theories/mktd3_to_obt.ML`, `library_to_obt.ML` |
 | type checker of theory files | checks a `.obt` file by the rules that file declares or uses (stage 2); not a pedestal | `program/obt/obt_type_checker.ML` |
 | termination checker of theory files | says of a function of a `.obt` file that computing it certainly ends, or that this is not known; decides nothing about theorems | `program/obt/obt_termination.ML` |
-| translator from the SML libraries to `.mktd3` | PLAN 11 step 5; not written | none |
 
 A proof expression counts only when the MKTD3 pedestal accepts its translation (operator decision
 2026-11-26, as in Lean and Rocq). The translator has a rule for every form of proof expression; an
