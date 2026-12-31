@@ -165,3 +165,41 @@ Schema bundled_kernel_slopes : HasSlopesBelowAlong K F a (fn (t : Scalar) (x y :
 Schema bundled_kernel_changes : ChangesBelowAlong K F a (fn (t : Scalar) (x y : (el (vecs F))) => g ((kk (half * t)) x) ((kk (half * t)) y)) (fn (t : Scalar) (x y : (el (vecs F))) => inv (d t) * (wideWeight K E (x. y. g x y) F V rho N) t x y) ((1 + 1) * C * N) M :=
   (average_kernel_changes em K complete E (x. y. g x y) D M d P T F V rho (fst hr) (fst (snd hr)) (fst (snd (snd hr))) (fst (snd (snd (snd hr)))) (snd (snd (snd (snd hr)))) kk fam a lV I w moves Q C N C0 N0 av (fst hw) (fst (snd hw)) (snd (snd hw)) (snd (snd (snd (snd hP)))) ba cp uc sy W (fst hP) (fst (snd hP)) (fst (snd (snd hP))) cT (fst (snd (snd (snd hP)))) (fst hW) (fst (snd hW)) (fst (snd (snd hW))) (snd (snd (snd hW)))) ;
 End ;
+
+# ---- the same with the form <x, y> given by one function Gp of x and y ----
+# [WHY] An argument (x. y. g x y) in a name makes the type checker infer the types of all arguments again at every use (dynamic_kernel.obt). With a plain function Gp and a name for
+# each premise the theorem can be applied to L^2(K^r) within the limit of steps. Examples and counterexamples: at the names on the right.
+Section (K : OrderedField) (E : NormedSpace K) (Gp : (Pi (x y : (el (vecs E))) -> (rel (ring K)))) ;
+open normed_signs K ;
+abbrevFm AreOrderedRowsBy (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P T : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) := (HasOrderedRows K E (x. y. Gp x y) D M d P T F V rho) ;
+abbrevFm AreAveragesBy (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (Q : (Pi (s : (rel (ring K))) -> NumFun K (el (vecs F)))) (P : TimeFamily K E) :=
+  (Forall (s : (rel (ring K))) (s0 : 0 < s) -> IsAverageOf K E (x. y. Gp x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I (Q s) V (P s)) ;
+abbrevFm IsTameBy (P : TimeFamily K E) := (IsTameSemigroup K E (x. y. Gp x y) P) ;
+abbrevFm IsSymmetricBy (S : TimeFamily K E) := (IsSymmetricOnPairs K E (x. y. Gp x y) S) ;
+abbrevFm IsPerturbedInOrder (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P T : TimeFamily K E) (W : Fun K E E) := (IsPerturbedBy K E (x. y. Gp x y) D M d P T W) ;
+abbrevTerm weightBy (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (N : (rel (ring K))) : (Pi (t : Scalar) (x y : Vec F) -> Scalar) := (wideWeight K E (x. y. Gp x y) F V rho N) ;
+abbrevTerm kernelBy (F : NormedSpace K) (kk : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) : (Pi (t : Scalar) (x y : Vec F) -> Scalar) := (fn (t : Scalar) (x y : Vec F) => Gp ((kk (half * t)) x) ((kk (half * t)) y)) ;
+End ;
+Section (K : OrderedField) (E : NormedSpace K) (Gp : (Pi (x y : (el (vecs E))) -> (rel (ring K)))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P T : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
+  (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (Q : (Pi (s : (rel (ring K))) -> NumFun K (el (vecs F)))) (W : Fun K E E) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K (Vec F)) => (IsBump K F f)) ;
+let EachLinear := (Forall (x : Vec F) -> IsLinear K E E (V x)) ;
+let EachAverage := (AreAveragesBy K E Gp F V I Q P) ;
+let CurveChoices := (Both (CountableChoice (Path K E)) (UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E))) ;
+# All premises about the two semigroups P and T, the translations V, the rows rho and the weights Q together.
+# Example: P(t) = e^(tL) and T(t) = e^(-t(-L + W)) on L^2(K^r) with the Gaussian weights (schroedinger_gradient.obt). Counterexample: P(t) = 1, which is no average of translations with a weight.
+abbrevFm HasGradientPremises := (Both (AreOrderedRowsBy K E Gp D M d P T F V rho) (Both (Both EachLinear EachAverage) (Both (Both (IsSimpleIntegral K (Vec F) Bump I) (TranslationInvariant K F I)) (Both (Both (IsBanach K E) CurveChoices)
+  (Both (IsTameBy K E Gp P) (Both (Both (IsSymmetricBy K E Gp T) (StronglyContinuous K E T)) (IsPerturbedInOrder K E Gp D M d P T W))))))) ;
+Schema gradient_premises_intro (hr : AreOrderedRowsBy K E Gp D M d P T F V rho) (lV : EachLinear) (av : EachAverage) (w : IsSimpleIntegral K (Vec F) Bump I) (moves : TranslationInvariant K F I) (ba : IsBanach K E) (cp : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E))
+    (hP : IsTameBy K E Gp P) (sy : IsSymmetricBy K E Gp T) (cT : StronglyContinuous K E T) (hW : IsPerturbedInOrder K E Gp D M d P T W) : HasGradientPremises K E Gp D M d P T F V rho I Q W :=
+  (both hr (both (both lV av) (both (both w moves) (both (both ba (both cp uc)) (both hP (both (both sy cT) hW)))))) ;
+End ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (Gp : (Pi (x y : (el (vecs E))) -> (rel (ring K)))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P T : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
+  (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (Q : (Pi (s : (rel (ring K))) -> NumFun K (el (vecs F)))) (W : Fun K E E) (h : HasGradientPremises K E Gp D M d P T F V rho I Q W) (kk : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fam : (IsRowFamily K E F M d T V rho kk)) (a : (el (vecs F))) (C N : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (N0 : (fle K (rzero (ring K)) N)) (hw : IsWeightFamily K F I a Q C N) ;
+open normed_signs K ;
+Schema gradient_of_kernel : HasSlopesBelowAlong K F a (kernelBy K E Gp F kk) (fn (t : Scalar) (x y : (el (vecs F))) => inv (d t) * (weightBy K E Gp F V rho N) t x y) ((1 + 1) * C * N) M :=
+  (bundled_kernel_slopes em K complete E (x. y. Gp x y) D M d P T F V rho (fst h) kk fam a (fst (fst (snd h))) I (fst (fst (snd (snd h)))) (snd (fst (snd (snd h)))) Q C N C0 N0 hw (snd (fst (snd h))) (fst (fst (snd (snd (snd h))))) (fst (snd (fst (snd (snd (snd h)))))) (snd (snd (fst (snd (snd (snd h)))))) W (fst (snd (snd (snd (snd h))))) (fst (fst (snd (snd (snd (snd (snd h))))))) (snd (fst (snd (snd (snd (snd (snd h))))))) (snd (snd (snd (snd (snd (snd h))))))) ;
+Schema change_of_kernel : ChangesBelowAlong K F a (kernelBy K E Gp F kk) (fn (t : Scalar) (x y : (el (vecs F))) => inv (d t) * (weightBy K E Gp F V rho N) t x y) ((1 + 1) * C * N) M :=
+  (bundled_kernel_changes em K complete E (x. y. Gp x y) D M d P T F V rho (fst h) kk fam a (fst (fst (snd h))) I (fst (fst (snd (snd h)))) (snd (fst (snd (snd h)))) Q C N C0 N0 hw (snd (fst (snd h))) (fst (fst (snd (snd (snd h))))) (fst (snd (fst (snd (snd (snd h)))))) (snd (snd (fst (snd (snd (snd h)))))) W (fst (snd (snd (snd (snd h))))) (fst (fst (snd (snd (snd (snd (snd h))))))) (snd (fst (snd (snd (snd (snd (snd h))))))) (snd (snd (snd (snd (snd (snd h))))))) ;
+End ;
