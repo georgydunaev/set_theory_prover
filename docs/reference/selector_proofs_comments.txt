@@ -870,10 +870,12 @@ invariant_goes_up | the sentence "for all z, if t meets Tarski's conditions up t
 invariant_is_kept | the sentence "for all z, if t meets Tarski's conditions up to z, so does next_truth(p, t)"
 invariant_ends | the sentence "for all z, if t meets Tarski's conditions up to z, z is no proof of the formula with the quotation r"
 code_program_gives | the formula "the program p has the result y for the input x": some number is a run of p that shows it
-code_total | the formula "the program p has some result for each tree"
 code_program_selects | the formula "the program p has the result t for the numeral of n_"
 program_function | the function that takes a numeral n to the result of the program p for n, as a class of pairs
 instance_proof | the explicit proof of a at the term q, from a proof u of "for all n_, a"
 code_selects_instance | the formula "t is instance_proof(p, r, q) for the numeral q of n_"
 strong_selector | the function that takes a numeral n to instance_proof(u, a, n), as a class of pairs
+number_identity_proof | the term of PA for the number of the explicit proof of a ⟶ a, from the number of a
+number_double_negation_proof | the term of PA for the number of the explicit proof of a ⟶ ¬¬a, from the number of a
+number_instance_proof | the term of PA for the number of instance_proof(u, a, q), from the numbers of u, a and q
 double_negation_selector | the function that takes a tree a to the explicit proof of a ⟶ ¬¬a, as a class of pairs

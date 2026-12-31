@@ -155,6 +155,8 @@ struct
             hd MKTDSInvariantSteps.starts),
            ("invariant_goes_up_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, next_truth(p, t) meets them up to z + 1",
             hd MKTDSInvariantSteps.letter_goes_up),
+           ("invariant_is_kept_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, so does next_truth(p, t)",
+            hd MKTDSInvariantSteps.letter_is_kept),
            ("invariant_ends_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, z is no proof of falsity",
             MKTDSInvariantConclusions.letter_ends),
            ("programs_are_total_in_arithmetic", "PA proves for each program on trees that it has exactly one result for each tree",
