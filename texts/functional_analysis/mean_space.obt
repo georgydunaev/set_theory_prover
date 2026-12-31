@@ -34,7 +34,7 @@ abbrevFm IsMeanFunctional (F : (Pi (t : MeanTests K X L I) -> Scalar)) := (Exist
 abbrevFm IsMeanSpace (E : NormedSpace K) (R : (Pi (f : NumFun K X) (x : Vec E) -> prop)) :=
   (Both (Both (Forall (f : NumFun K X) (i : IsIntegrable K X L I f) -> (Exists (x : Vec E) * R f x)) (Forall (x : Vec E) -> (Exists (f : NumFun K X) * R f x)))
     (Both (Both (Forall (f g : NumFun K X) (x y : Vec E) (h : R f x) (k : R g y) -> R (fn (z : X) => f z + g z) (x +_E y)) (Forall (c : Scalar) (f : NumFun K X) (x : Vec E) (h : R f x) -> R (fn (z : X) => c * f z) (c \Scaling_E x)))
-      (Forall (f : NumFun K X) (x : Vec E) (h : R f x) -> IntegralIs K X L I (fn (z : X) => |f z|) (|x|_E)))) ;
+      (Forall (f : NumFun K X) (x : Vec E) (h : R f x) -> Both (IsIntegrable K X L I f) (IntegralIs K X L I (fn (z : X) => |f z|) (|x|_E))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
@@ -93,7 +93,7 @@ Schema mean_space_laws : IsMeanSpace K X L I E (fn (f : NumFun K X) (x : Vec E) 
           both (integrable_sum em K complete X L I w cc (all Nat) (all X) unit pr f g (fst h) (fst k)) (fn (t : Tests) => transport (z. IntegralIs K X L I (fn (x : X) => (fst t) x * (f x + g x)) z) (eq_sym ((fst (fst s)) x y t)) ((pairing_of_sum em K complete X L I w cc (all Nat) (all X) unit pr f g (v x) (v y) (snd h) (snd k)) t)))
         (fn (c : Scalar) (f : NumFun K X) (x : Vec E) (h : IsMeanVector em K complete X L I w cc unit pr all E v s f x) =>
           both (integrable_multiple em K complete X L I w cc (all Nat) (all X) unit pr c f (fst h)) (fn (t : Tests) => transport (z. IntegralIs K X L I (fn (x : X) => (fst t) x * (c * f x)) z) (eq_sym ((snd (fst s)) c x t)) ((pairing_of_multiple em K complete X L I w cc (all Nat) (all X) unit pr c f (v x) (snd h)) t))))
-      (fn (f : NumFun K X) (x : Vec E) (h : IsMeanVector em K complete X L I w cc unit pr all E v s f x) => pairing_size em K complete X L I w cc (all Nat) (all X) unit pr f (fst h) (v x) (snd h) (|x|_E) ((fst (snd s)) x)))) ;
+      (fn (f : NumFun K X) (x : Vec E) (h : IsMeanVector em K complete X L I w cc unit pr all E v s f x) => both (fst h) (pairing_size em K complete X L I w cc (all Nat) (all X) unit pr f (fst h) (v x) (snd h) (|x|_E) ((fst (snd s)) x))))) ;
 End ;
 Schema mean_functionals_space (T : prop) (h : EqualityPremises T) : (Exists (E : NormedSpace K) * (Exists (v : (Pi (x : Vec E) (t : Tests) -> Scalar)) * IsFunctionSpaceOf K Tests (fn (F : (Pi (t : Tests) -> Scalar)) => IsMeanFunctional K X L I F) E v)) :=
   (function_space_exists K Tests (fn (F : (Pi (t : Tests) -> Scalar)) => IsMeanFunctional K X L I F) T h em complete (functionals_are_set em K complete X L I w cc (all Nat) (all X) unit pr)
@@ -111,7 +111,7 @@ Schema mean_difference (f g : NumFun K X) (x y : Vec E) (h : R f x) (k : R g y) 
     have p : R (fn (z : X) => f z + (-1) * g z) (x +_E ((-1) \Scaling_E y)) by ((fst (fst (snd m))) f (fn (z : X) => (-1) * g z) x ((-1) \Scaling_E y) h ((snd (fst (snd m))) (-1) g y k))
     have q : x +_E ((-1) \Scaling_E y) =_E x -_E y by (eq_map (z. x +_E z) (scaled_minus_one K E y))
     show IntegralIs K X L I (fn (z : X) => |f z - g z|) (|x -_E y|_E) by (transport (u. IntegralIs K X L I (fn (z : X) => |f z - g z|) (|u|_E)) q
-      (integral_is_same em K complete X L I w (fn (z : X) => |f z + (-1) * g z|) (|x +_E ((-1) \Scaling_E y)|_E) ((snd (snd m)) (fn (z : X) => f z + (-1) * g z) (x +_E ((-1) \Scaling_E y)) p) (fn (z : X) => |f z - g z|) (fn (z : X) => eq_map (t. |t|) (calc f z + (-1) * g z = f z - g z by algebra))))
+      (integral_is_same em K complete X L I w (fn (z : X) => |f z + (-1) * g z|) (|x +_E ((-1) \Scaling_E y)|_E) (snd ((snd (snd m)) (fn (z : X) => f z + (-1) * g z) (x +_E ((-1) \Scaling_E y)) p)) (fn (z : X) => |f z - g z|) (fn (z : X) => eq_map (t. |t|) (calc f z + (-1) * g z = f z - g z by algebra))))
   qed ;
 Schema mean_vectors_same (f g : NumFun K X) (x y : Vec E) (h : R f x) (k : R g y) (n : HoldsAlmost K X L I (fn (z : X) => f z = g z)) : x =_E y :=
   proof
