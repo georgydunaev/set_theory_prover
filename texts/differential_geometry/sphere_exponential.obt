@@ -1,0 +1,129 @@
+use "level_normal.obt";
+use "polar_coordinates.obt";
+use "sphere_diameter.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- the slopes of the root and of the inverse ----
+Schema root_rest (s P j : Scalar) (e : (P + P) * j = 1) : s - P - (s * s - P * P) * j = -(j * ((s - P) * (s - P))) :=
+  (by_one K (s - P - (s * s - P * P) * j) (-(j * ((s - P) * (s - P)))) (s - P) 1 ((P + P) * j) (eq_sym Scalar ((P + P) * j) 1 e)
+    (calc s - P - (s * s - P * P) * j + (s - P) * ((P + P) * j) = -(j * ((s - P) * (s - P))) + (s - P) * 1 by algebra)) ;
+Schema root_gap (s P : Scalar) (s0 : 0 <= s) (P0 : 0 < P) : |s - P| <= inv P * |s * s - P * P| :=
+  proof
+    have pp : P * |s - P| <= |s * s - P * P| by
+      (fle_eq K (P * |s - P|) (P * |s - P|) (|s + P| * |s - P|) (|s * s - P * P|) (refl (P * |s - P|))
+        (eq_trans Scalar (|s + P| * |s - P|) (|(s + P) * (s - P)|) (|s * s - P * P|) (eq_sym Scalar (|(s + P) * (s - P)|) (|s + P| * |s - P|) (fabs_mul K (s + P) (s - P)))
+          (eq_map Scalar Scalar (z. |z|) ((s + P) * (s - P)) (s * s - P * P) (calc (s + P) * (s - P) = s * s - P * P by algebra)))
+        (fle_eq K (|s - P| * P) (P * |s - P|) (|s - P| * |s + P|) (|s + P| * |s - P|) (calc |s - P| * P = P * |s - P| by algebra)
+          (calc |s - P| * |s + P| = |s + P| * |s - P| by algebra) (fmul_le K P (|s + P|) (|s - P|) (fabs_nonneg K (s - P))
+          (fle_trans K P (s + P) (|s + P|) (fle_eq K (0 + P) P (s + P) (s + P) (calc 0 + P = P by algebra) (refl (s + P)) (fle_add K 0 s P s0)) (fle_abs K (s + P))))))
+    show (|s - P| <= inv P * |s * s - P * P|) by
+      (fle_eq K (inv P * (P * |s - P|)) (|s - P|) (inv P * |s * s - P * P|) (inv P * |s * s - P * P|)
+        (by_one K (inv P * (P * |s - P|)) (|s - P|) (|s - P|) (inv P * P) 1 (finv_left K P (fpos_ne_zero K P P0))
+          (calc inv P * (P * |s - P|) + |s - P| * 1 = |s - P| + |s - P| * (inv P * P) by algebra)) (refl (inv P * |s * s - P * P|))
+        (fmul_le K (P * |s - P|) (|s * s - P * P|) (inv P) (fst (finv_pos K P P0)) pp))
+  qed ;
+Schema root_error (rt : Path K (fieldNormed K)) (h : (Forall (t : Scalar) -> Both (0 <= rt t) (rt t * rt t = |t|))) (P : Scalar) (P0 : 0 < P) (e : rt (P * P) = P)
+  (y : Scalar) (l : |y - P * P| <= P * P) (jj : (P + P) * inv (P + P) = 1) (j0 : 0 <= inv (P + P)) (i0 : 0 <= inv P) :
+  |rt y - rt (P * P) - (y - P * P) * inv (P + P)| <= inv (P + P) * (inv P * inv P) * (|y - P * P| * |y - P * P|) :=
+  proof
+    have y0 : 0 <= y by fle_eq K (P * P - (P * P)) 0 (P * P - (P * P - y)) y (calc P * P - (P * P) = 0 by algebra) (calc P * P - (P * P - y) = y by algebra)
+      (fle_eq K (-(P * P) + P * P) (P * P - (P * P)) (-(P * P - y) + P * P) (P * P - (P * P - y)) (calc -(P * P) + P * P = P * P - (P * P) by algebra)
+        (calc -(P * P - y) + P * P = P * P - (P * P - y) by algebra) (fle_add K (-(P * P)) (-(P * P - y)) (P * P) (fle_neg K (P * P - y) (P * P)
+          (fle_trans K (P * P - y) (|y - P * P|) (P * P) (fle_eq K (P * P - y) (P * P - y) (| -(y - P * P)|) (|y - P * P|) (refl (P * P - y)) (fabs_neg K (y - P * P))
+            (fle_eq K (-(y - P * P)) (P * P - y) (| -(y - P * P)|) (| -(y - P * P)|) (calc -(y - P * P) = P * P - y by algebra) (refl (| -(y - P * P)|)) (fle_abs K (-(y - P * P))))) l))))
+    have sq : rt y * rt y = y by eq_trans Scalar (rt y * rt y) (|y|) y (snd (h y)) (fabs_of_nonneg K y y0)
+    let s := rt y
+    let d := (s * s - P * P)
+    have gap : |s - P| <= inv P * |d| by root_gap K s P (fst (h y)) P0
+    have two : |s - P| * |s - P| <= inv P * |d| * (inv P * |d|) by fmul_le_both K (|s - P|) (inv P * |d|) (|s - P|) (inv P * |d|) (fabs_nonneg K (s - P)) gap (fabs_nonneg K (s - P)) gap
+    have same : |s - P - d * inv (P + P)| = inv (P + P) * (|s - P| * |s - P|) by
+      eq_trans Scalar (|s - P - d * inv (P + P)|) (|inv (P + P) * ((s - P) * (s - P))|) (inv (P + P) * (|s - P| * |s - P|))
+        (eq_trans Scalar (|s - P - d * inv (P + P)|) (| -(inv (P + P) * ((s - P) * (s - P)))|) (|inv (P + P) * ((s - P) * (s - P))|)
+          (eq_map Scalar Scalar (z. |z|) (s - P - d * inv (P + P)) (-(inv (P + P) * ((s - P) * (s - P)))) (root_rest K s P (inv (P + P)) jj)) (fabs_neg K (inv (P + P) * ((s - P) * (s - P)))))
+        (eq_trans Scalar (|inv (P + P) * ((s - P) * (s - P))|) (inv (P + P) * ((s - P) * (s - P))) (inv (P + P) * (|s - P| * |s - P|))
+          (fabs_of_nonneg K (inv (P + P) * ((s - P) * (s - P))) (fmul_nonneg K (inv (P + P)) ((s - P) * (s - P)) j0 (fsquare_nonneg K (s - P))))
+          (eq_map Scalar Scalar (z. inv (P + P) * z) ((s - P) * (s - P)) (|s - P| * |s - P|) (eq_sym Scalar (|s - P| * |s - P|) ((s - P) * (s - P)) (fabs_square K (s - P)))))
+    have bound : |s - P - d * inv (P + P)| <= inv (P + P) * (inv P * inv P) * (|d| * |d|) by
+      (fle_eq K (inv (P + P) * (|s - P| * |s - P|)) (|s - P - d * inv (P + P)|) (inv (P + P) * (inv P * |d| * (inv P * |d|))) (inv (P + P) * (inv P * inv P) * (|d| * |d|))
+        (eq_sym Scalar (|s - P - d * inv (P + P)|) (inv (P + P) * (|s - P| * |s - P|)) same)
+        (calc inv (P + P) * (inv P * |d| * (inv P * |d|)) = inv (P + P) * (inv P * inv P) * (|d| * |d|) by algebra) (fmul_le K (|s - P| * |s - P|) (inv P * |d| * (inv P * |d|)) (inv (P + P)) j0 two))
+    show (|rt y - rt (P * P) - (y - P * P) * inv (P + P)| <= inv (P + P) * (inv P * inv P) * (|y - P * P| * |y - P * P|)) by
+      (fle_eq K (|s - P - d * inv (P + P)|) (|rt y - rt (P * P) - (y - P * P) * inv (P + P)|) (inv (P + P) * (inv P * inv P) * (|d| * |d|)) (inv (P + P) * (inv P * inv P) * (|y - P * P| * |y - P * P|))
+        (eq_map2 Scalar Scalar Scalar (u. v. |s - u - (v - P * P) * inv (P + P)|) P (rt (P * P)) (s * s) y (eq_sym Scalar (rt (P * P)) P e) sq)
+        (eq_map Scalar Scalar (v. inv (P + P) * (inv P * inv P) * (|v - P * P| * |v - P * P|)) (s * s) y sq) bound)
+  qed ;
+# If rt(t) is the root of |t|, the slope of rt at P^2 is 1 / (2 P), for P > 0.
+Schema root_slope (rt : Path K (fieldNormed K)) (h : (Forall (t : Scalar) -> Both (0 <= rt t) (rt t * rt t = |t|))) (P : Scalar) (P0 : 0 < P) (e : rt (P * P) = P) :
+  HasSlopeAt K (fieldNormed K) rt (P * P) (inv (P + P)) :=
+  proof
+    have pp : 0 < P * P by fmul_pos K P P P0 P0
+    have dd : 0 < P + P by flt_le_trans K 0 P (P + P) P0 (fle_eq K (0 + P) P (P + P) (P + P) (calc 0 + P = P by algebra) (refl (P + P)) (fle_add K 0 P P (fst P0)))
+    have i0 : 0 <= inv P by fst (finv_pos K P P0)
+    have j0 : 0 <= inv (P + P) by fst (finv_pos K (P + P) dd)
+    have jj : (P + P) * inv (P + P) = 1 by finv_right K (P + P) (fpos_ne_zero K (P + P) dd)
+    show (HasSlopeAt K (fieldNormed K) rt (P * P) (inv (P + P))) by
+      (slope_by_squares K rt (P * P) (inv (P + P)) (P * P) pp (inv (P + P) * (inv P * inv P)) (fmul_nonneg K (inv (P + P)) (inv P * inv P) j0 (fmul_nonneg K (inv P) (inv P) i0 i0))
+        (fn (y : Scalar) (l : |y - P * P| <= P * P) => (root_error K rt h P P0 e y l jj j0 i0)))
+  qed ;
+# The slope of 1 / t at P > 0 is -1 / P^2.
+Schema inverse_rest (t v P i : Scalar) (e : t * v = 1) (d : P * i = 1) : v - i - (t - P) * (-(i * i)) = v * (i * i) * ((t - P) * (t - P)) :=
+  (by_two K (v - i - (t - P) * (-(i * i))) (v * (i * i) * ((t - P) * (t - P))) (P * i * i + P * i * i - t * i * i) (t * v) 1 e (i - (v + v) - v * (P * i - 1)) (P * i) 1 d
+    (calc v - i - (t - P) * (-(i * i)) + (P * i * i + P * i * i - t * i * i) * 1 + (i - (v + v) - v * (P * i - 1)) * 1
+      = v * (i * i) * ((t - P) * (t - P)) + (P * i * i + P * i * i - t * i * i) * (t * v) + (i - (v + v) - v * (P * i - 1)) * (P * i) by algebra)) ;
+Schema above_half (t P : Scalar) (l : |t - P| <= half * P) : half * P <= t :=
+  (fle_eq K (-(half * P) + P) (half * P) (-(P - t) + P) t (eq_trans Scalar (-(half * P) + P) (-(half * P) + (half * P + half * P)) (half * P)
+      (eq_map Scalar Scalar (z. -(half * P) + z) P (half * P + half * P) (eq_sym Scalar (half * P + half * P) P (fhalf_sum K P)))
+      (calc -(half * P) + (half * P + half * P) = half * P by algebra))
+    (calc -(P - t) + P = t by algebra) (fle_add K (-(half * P)) (-(P - t)) P (fle_neg K (P - t) (half * P)
+      (fle_trans K (P - t) (|t - P|) (half * P) (fle_eq K (-(t - P)) (P - t) (| -(t - P)|) (|t - P|) (calc -(t - P) = P - t by algebra) (fabs_neg K (t - P)) (fle_abs K (-(t - P)))) l)))) ;
+Schema inverses_ordered (x y : Scalar) (x0 : 0 < x) (l : x <= y) : inv y <= inv x :=
+  proof
+    have y0 : 0 < y by flt_le_trans K 0 x y x0 l
+    have xx : inv x * x = 1 by finv_left K x (fpos_ne_zero K x x0)
+    have yy : inv y * y = 1 by finv_left K y (fpos_ne_zero K y y0)
+    show (inv y <= inv x) by
+      (fle_eq K (inv y * inv x * x) (inv y) (inv y * inv x * y) (inv x)
+        (by_one K (inv y * inv x * x) (inv y) (inv y) (inv x * x) 1 xx (calc inv y * inv x * x + inv y * 1 = inv y + inv y * (inv x * x) by algebra))
+        (by_one K (inv y * inv x * y) (inv x) (inv x) (inv y * y) 1 yy (calc inv y * inv x * y + inv x * 1 = inv x + inv x * (inv y * y) by algebra))
+        (fmul_le K x y (inv y * inv x) (fmul_nonneg K (inv y) (inv x) (fst (finv_pos K y y0)) (fst (finv_pos K x x0))) l))
+  qed ;
+Schema inverse_error (P t : Scalar) (l : |t - P| <= half * P) (hp : 0 < half * P) (ii : P * inv P = 1) (I0 : 0 <= inv P * inv P) :
+  |inv t - inv P - (t - P) * (-(inv P * inv P))| <= inv (half * P) * (inv P * inv P) * (|t - P| * |t - P|) :=
+  proof
+    have low : half * P <= t by above_half K t P l
+    have t0 : 0 < t by flt_le_trans K 0 (half * P) t hp low
+    have v0 : 0 <= inv t by fst (finv_pos K t t0)
+    have big : inv t <= inv (half * P) by inverses_ordered K (half * P) t hp low
+    let q := ((t - P) * (t - P))
+    let w := (|t - P| * |t - P|)
+    have q0 : 0 <= q by fsquare_nonneg K (t - P)
+    have qw : w = q by fabs_square K (t - P)
+    show (|inv t - inv P - (t - P) * (-(inv P * inv P))| <= inv (half * P) * (inv P * inv P) * w) by
+      (fle_eq K (inv P * inv P * q * inv t) (|inv t - inv P - (t - P) * (-(inv P * inv P))|) (inv P * inv P * q * inv (half * P)) (inv (half * P) * (inv P * inv P) * w)
+        (eq_trans Scalar (inv P * inv P * q * inv t) (|inv P * inv P * q * inv t|) (|inv t - inv P - (t - P) * (-(inv P * inv P))|)
+          (eq_sym Scalar (|inv P * inv P * q * inv t|) (inv P * inv P * q * inv t) (fabs_of_nonneg K (inv P * inv P * q * inv t)
+            (fmul_nonneg K (inv P * inv P * q) (inv t) (fmul_nonneg K (inv P * inv P) q I0 q0) v0)))
+          (eq_map Scalar Scalar (z. |z|) (inv P * inv P * q * inv t) (inv t - inv P - (t - P) * (-(inv P * inv P)))
+            (eq_trans Scalar (inv P * inv P * q * inv t) (inv t * (inv P * inv P) * q) (inv t - inv P - (t - P) * (-(inv P * inv P))) (calc inv P * inv P * q * inv t = inv t * (inv P * inv P) * q by algebra)
+              (eq_sym Scalar (inv t - inv P - (t - P) * (-(inv P * inv P))) (inv t * (inv P * inv P) * q)
+                (inverse_rest K t (inv t) P (inv P) (finv_right K t (fpos_ne_zero K t t0)) ii)))))
+        (eq_trans Scalar (inv P * inv P * q * inv (half * P)) (inv (half * P) * (inv P * inv P) * q) (inv (half * P) * (inv P * inv P) * w)
+          (calc inv P * inv P * q * inv (half * P) = inv (half * P) * (inv P * inv P) * q by algebra)
+          (eq_map Scalar Scalar (z. inv (half * P) * (inv P * inv P) * z) q w (eq_sym Scalar w q qw)))
+        (fmul_le K (inv t) (inv (half * P)) (inv P * inv P * q) (fmul_nonneg K (inv P * inv P) q I0 q0) big))
+  qed ;
+Schema inverse_slope (P : Scalar) (P0 : 0 < P) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => inv t) P (-(inv P * inv P)) :=
+  proof
+    have hp : 0 < half * P by fmul_pos K half P (fhalf_pos K) P0
+    have i0 : 0 <= inv P by fst (finv_pos K P P0)
+    have ii : P * inv P = 1 by finv_right K P (fpos_ne_zero K P P0)
+    have I0 : 0 <= inv P * inv P by fmul_nonneg K (inv P) (inv P) i0 i0
+    show (HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => inv t) P (-(inv P * inv P))) by
+      (slope_by_squares K (fn (t : Scalar) => inv t) P (-(inv P * inv P)) (half * P) hp (inv (half * P) * (inv P * inv P))
+        (fmul_nonneg K (inv (half * P)) (inv P * inv P) (fst (finv_pos K (half * P) hp)) I0)
+        (fn (t : Scalar) (l : |t - P| <= half * P) => (inverse_error K P t l hp ii I0)))
+  qed ;
+
+End ;
