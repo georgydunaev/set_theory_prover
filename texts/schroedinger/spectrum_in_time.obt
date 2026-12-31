@@ -19,6 +19,7 @@ Schema shared_bound_positive (k t : Scalar) (k0 : 0 < k) (t0 : 0 <= t) : 0 < inv
 End ;
 Section (G : AbelianGroup) ;
 open group_signs G ;
+Schema group_back (w a : el G) : w - a - (-a) = w := (calc w - a - (-a) = w by algebra) ;
 Schema difference_left (a w : el G) : a - w - a = -w := (calc a - w - a = -w by algebra) ;
 End ;
 Section (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : NormOf E n) ;
