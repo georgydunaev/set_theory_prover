@@ -4,6 +4,7 @@ use "../integration/refined_cover.obt";
 use "../integration/tent_integral.obt";
 use "../analysis/contraction.obt";
 use "critical_points.obt";
+use "../analysis/cluster_sequence.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -258,4 +259,87 @@ Schema flat_at_critical (W : Sets Scalar) (oW : IsNormOpen K Line W) (f : Fun K 
             (both (0 < half * r) (0 < aboveTwice K L) (fhalf_of_pos K r (fst (fst b))) (above_twice_pos K L (fst (snd (fst b)))))
             (flat_in_ball em K complete W f D (fst p) D' x r L b (critical_slope K f x (D x) (fst (((fst p) x) i)) c)))))) t))
       (lipschitz_near em K Line Line complete (fn (E G : NormedSpace K) (W : Sets (Vec E)) => uniform_field K E G W) W oW (fn (u : Scalar) => (D u) 1) D' (fst q) (snd q) x i))) ((snd p) 1))) s) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema low_from_abs (x N : Scalar) (h : |x| <= N) : -N <= x :=
+  (fle_eq K (-N) (-N) (-(-x)) x (refl (-N)) (calc -(-x) = x by algebra) (fle_neg K (-x) N (fle_trans K (-x) (|x|) N (fneg_le_abs K x) h))) ;
+Schema first_below_more (a b c m : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (c0 : 0 <= c) (h : a + (b + c) <= m) : a <= oneMore K m :=
+  (le_from K a (m + 1) ((a + (b + c)) + (0 + (0 + 0))) (m + (1 + (b + c)))
+    (fle_add_both K (a + (b + c)) m (0 + (0 + 0)) (1 + (b + c)) h (fle_add_both K 0 1 (0 + 0) (b + c) (fst (fzero_lt_one K)) (fle_add_both K 0 b 0 c b0 c0)))
+    (calc m + 1 + (-a) = m + (1 + (b + c)) + (-((a + (b + c)) + (0 + (0 + 0)))) by algebra)) ;
+Schema second_below_more (a b c m : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (c0 : 0 <= c) (h : a + (b + c) <= m) : b <= oneMore K m :=
+  (first_below_more K b a c m b0 a0 c0 (fle_trans K (b + (a + c)) (a + (b + c)) m (fle_of_eq K (b + (a + c)) (a + (b + c)) (calc b + (a + c) = a + (b + c) by algebra)) h)) ;
+Schema third_below_more (a b c m : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (c0 : 0 <= c) (h : a + (b + c) <= m) : c <= oneMore K m :=
+  (first_below_more K c a b m c0 a0 b0 (fle_trans K (c + (a + b)) (a + (b + c)) m (fle_of_eq K (c + (a + b)) (a + (b + c)) (calc c + (a + b) = a + (b + c) by algebra)) h)) ;
+Schema more_positive (a b c m : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (c0 : 0 <= c) (h : a + (b + c) <= m) : 0 < oneMore K m :=
+  (fsuccessor_pos K m (fle_trans K 0 (a + (b + c)) m (fadd_nonneg K a (b + c) a0 (fadd_nonneg K b c b0 c0)) h)) ;
+# 1 / d <= N gives 1 / N <= d
+Schema inverse_below (d N : Scalar) (d0 : 0 < d) (N0 : 0 < N) (h : inv d <= N) : inv N <= d :=
+  (fle_eq K (inv N * (inv d * d)) (inv N) (inv N * (N * d)) d
+    (eq_trans Scalar (inv N * (inv d * d)) (inv N * 1) (inv N) (eq_map Scalar Scalar (z. inv N * z) (inv d * d) 1 (finv_left K d (fpos_ne_zero K d d0))) (calc inv N * 1 = inv N by algebra))
+    (eq_trans Scalar (inv N * (N * d)) ((inv N * N) * d) d (calc inv N * (N * d) = (inv N * N) * d by algebra)
+      (eq_trans Scalar ((inv N * N) * d) (1 * d) d (eq_map Scalar Scalar (z. z * d) (inv N * N) 1 (finv_left K N (fpos_ne_zero K N N0))) (calc 1 * d = d by algebra)))
+    (fmul_le K (inv d * d) (N * d) (inv N) (fst (finv_pos K N N0)) (fmul_le_right K (inv d) N d (fst d0) h))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+Schema natural_more (n : Nat) : 0 < oneMore K (fnat K n) := (fsuccessor_pos K (fnat K n) (natural_nonneg em K complete n)) ;
+End ;
+
+Section (K : OrderedField) (W : Sets (rel (ring K))) (f : (Pi (x : (rel (ring K))) -> (rel (ring K)))) ;
+open normed_signs K ;
+# x is a critical point of f in W with |x| <= N, from which on f is flat up to the distance 1 / N with the constant N.
+# Example: f(x) = x^2 and W = R, with x = 0 and N = 1.
+# Counterexample: the same with x = 1, for each N: it is no critical point.
+abbrevFm LevelPoint (N x : Scalar) := (Both (Both (W x) (IsCriticalPoint K (fieldNormed K) f x)) (Both (|x| <= N) (FlatFrom K f (inv N) N x))) ;
+# q is the value of f at a critical point in W.
+# Example: f(x) = x^2, W = R and q = 0.
+# Counterexample: the same with q = 1.
+abbrevFm IsCriticalValueIn (q : Scalar) := (Exists (x : Scalar) * Both (Both (W x) (IsCriticalPoint K (fieldNormed K) f x)) (f x = q)) ;
+
+Schema level_flat (N : Scalar) : FlatUpTo K f (fn (x : Scalar) => LevelPoint K W f N x) (inv N) N :=
+  (fn (x u : Scalar) (j : x <= u) (k : u + (-x) <= inv N) (r : LevelPoint K W f N x) => ((((snd (snd r)) u) j) k)) ;
+Schema flat_weaker (x d C N : Scalar) (d0 : 0 < d) (N0 : 0 < N) (h : inv d <= N) (l : C <= N) (g : FlatFrom K f d C x) : FlatFrom K f (inv N) N x :=
+  (fn (u : Scalar) (j : x <= u) (k : u + (-x) <= inv N) =>
+    (fle_trans K (|f x + (-(f u))|) (C * ((u + (-x)) * (u + (-x)))) (N * ((u + (-x)) * (u + (-x))))
+      (((g u) j) (fle_trans K (u + (-x)) (inv N) d k (inverse_below K d N d0 N0 h)))
+      (fmul_le_right K C N ((u + (-x)) * (u + (-x))) (fsquare_nonneg K (u + (-x))) l))) ;
+Schema level_in_cell (N q x : Scalar) (l : LevelPoint K W f N x) (e : f x = q) : IsValueOn K f (fn (x : Scalar) => LevelPoint K W f N x) (vpair K (fieldNormed K) (fieldNormed K) (-N) (N + N)) q :=
+  (exists_intro (x. (Both (Both (-N <= x) (x <= -N + (N + N))) (Both (LevelPoint K W f N x) (f x = q)))) x
+    (both (Both (-N <= x) (x <= -N + (N + N))) (Both (LevelPoint K W f N x) (f x = q))
+      (both (-N <= x) (x <= -N + (N + N)) (low_from_abs K x N (fst (snd l)))
+        (fle_trans K x N (-N + (N + N)) (fle_trans K x (|x|) N (fle_abs K x) (fst (snd l))) (fle_of_eq K N (-N + (N + N)) (calc N = -N + (N + N) by algebra))))
+      (both (LevelPoint K W f N x) (f x = q) l e))) ;
+Schema level_found (n : Nat) (q x d C : Scalar) (p : Both (Both (W x) (IsCriticalPoint K (fieldNormed K) f x)) (f x = q)) (d0 : 0 < d) (C0 : 0 < C) (g : FlatFrom K f d C x) (b : |x| + (C + inv d) <= fnat K n) : IsValueOn K f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) q :=
+  (level_in_cell K W f (oneMore K (fnat K n)) q x
+    (both (Both (W x) (IsCriticalPoint K (fieldNormed K) f x)) (Both (|x| <= (oneMore K (fnat K n))) (FlatFrom K f (inv (oneMore K (fnat K n))) (oneMore K (fnat K n)) x)) (fst p)
+      (both (|x| <= (oneMore K (fnat K n))) (FlatFrom K f (inv (oneMore K (fnat K n))) (oneMore K (fnat K n)) x)
+        (first_below_more K (|x|) C (inv d) (fnat K n) (fabs_nonneg K x) (fst C0) (fst (finv_pos K d d0)) b)
+        (flat_weaker K W f x d C (oneMore K (fnat K n)) d0 (more_positive K (|x|) C (inv d) (fnat K n) (fabs_nonneg K x) (fst C0) (fst (finv_pos K d d0)) b)
+          (third_below_more K (|x|) C (inv d) (fnat K n) (fabs_nonneg K x) (fst C0) (fst (finv_pos K d d0)) b)
+          (second_below_more K (|x|) C (inv d) (fnat K n) (fabs_nonneg K x) (fst C0) (fst (finv_pos K d d0)) b) g)))
+    (snd p)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+    (W : Sets (rel (ring K))) (oW : IsNormOpen K (fieldNormed K) W) (f : (Pi (x : (rel (ring K))) -> (rel (ring K)))) ;
+open normed_signs K ;
+Schema level_null (n : Nat) : IsNull K Scalar (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (fn (y : Scalar) => IsValueOn K f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) y) :=
+  (flat_up_to_null em K complete I v f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (inv (oneMore K (fnat K n))) (oneMore K (fnat K n)) (finv_pos K (oneMore K (fnat K n)) (natural_more em K complete n)) (natural_more em K complete n) (level_flat K W f (oneMore K (fnat K n))) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n))))
+    (fadd_pos_right K (oneMore K (fnat K n)) (oneMore K (fnat K n)) (fst (natural_more em K complete n)) (natural_more em K complete n))) ;
+Schema critical_has_level (s : IsC K (fieldNormed K) (fieldNormed K) W (succ (succ zero)) f) (q : Scalar) (h : IsCriticalValueIn K W f q) : (Exists (n : Nat) * IsValueOn K f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) q) :=
+  (exists_elim (x. p. (exists_elim (d. t. (exists_elim (C. g. (exists_elim (n. l.
+      (exists_intro (n. IsValueOn K f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) q) n (level_found K W f n q x d C p (fst (fst g)) (snd (fst g)) (snd g) (fst l))))
+      (natural_above em K complete (|x| + (C + inv d))))) t))
+    (flat_at_critical em K complete W oW f s x (fst (fst p)) (snd (fst p))))) h) ;
+# Theorem 4.1.8 for functions of one variable: the values of a function f of the class C^2 on the open set W at its critical points are a null set.
+# Example: f(x) = cos(x) on R: the values 1 and -1.
+Schema sard_on_line (cc : CountableChoice (Pi (n : Nat) -> NumFun K Scalar)) (s : IsC K (fieldNormed K) (fieldNormed K) W (succ (succ zero)) f)
+  : IsNull K Scalar (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (fn (q : Scalar) => IsCriticalValueIn K W f q) :=
+  (null_subset K Scalar (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (fn (q : Scalar) => (Exists (n : Nat) * IsValueOn K f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) q))
+    (null_union em K complete Scalar (fn (f : NumFun K (Vec (fieldNormed K))) => IsBump K (fieldNormed K) f) I (line_integral_laws em K complete I v) cc (fn (n : Nat) (y : Scalar) => IsValueOn K f (fn (x : Scalar) => LevelPoint K W f (oneMore K (fnat K n)) x) (vpair K (fieldNormed K) (fieldNormed K) (-(oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) y) (fn (n : Nat) => level_null em K complete I v W oW f n))
+    (fn (q : Scalar) => IsCriticalValueIn K W f q) (fn (q : Scalar) (h : IsCriticalValueIn K W f q) => critical_has_level em K complete I v W oW f s q h)) ;
 End ;
