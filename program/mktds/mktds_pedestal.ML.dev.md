@@ -137,7 +137,10 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
 | `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
-| `mktds_theorems.ML` | the library: `library.mktds` and the theorems proved in Standard ML | no |
+| `mktds_system_theorems.ML` | the theorem schemes and theorems of the system: `library.mktds` and three proved in Standard ML | no |
+| `mktds_theorems.ML` | these, and the library of selector proofs | no |
+| `mktds_recorder.ML` | the pedestal with a record of the step that made each theorem | no |
+| `mktds_proof_words.ML` | the recorded proofs as text for the checker written as a theory file (`../obt/checkers/mktds_checker.obt.dev.md`) | no |
 | `site/` | the pages | no |
 
 Test: `python3 tests/test_mktds_pedestal.py`.

@@ -97,7 +97,18 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
    - `mkMapApply`, `isTransfiniteRecSolution` and `mkTransfiniteRecGraph` (`nbg_function_spaces.ML`, `nbg_ordinals.ML`):
      definitions that no theorem uses; the first needs the description operator, for which MKTD3 has no rule.
 6. **MKTD1A:** its library as source text is `archive/PLAN_12_MKTD1A_SOURCE.md`.
-7. **NBGT and BASE** in the same way.
+7. **NBGT and BASE.** Written, each in a proof language of its own (the systems share no code):
+   - NBGT: `program/nbgt/theorems.nbgt`, all 8 theorems, read by `nbgt_reader.ML`. The Hilbert proofs are the same as
+     those of `nbgt_theorems.ML`, step by step (`tests/test_nbgt_reader.py`).
+   - BASE: `program/base/theories/*.base`, the theorems of `base_theorems.ML`, `base_pairs.ML`, `base_sets.ML` and
+     `base_relations.ML` with the same names and statements, read by `base_reader.ML` (`tests/test_base_reader.py`).
+   - Left: the pages, the Rocq and `.obt` checks and MKTDS still load the SML theorems. When they load the text, the
+     SML proofs can go; that needs the operator's approval.
+   - What stays in SML: the readers, the derived rules and the proof search (`*_deduction.ML`, `base_trees.ML`,
+     `base_prover.ML`, `class_prover.ML`, `base_library.ML`, the first part of `nbgt_theorems.ML`), which are programs; the
+     theorem `BaseTheorems.comprehension`, on which the search is built; and `base_inference.ML`, whose theorems
+     are computed from two tables of clauses (formulas and derivability): one function makes the closure
+     theorem of each clause, another the induction over all of them.
 8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files
    in MKTD3 for the self-metatheory.
 

@@ -1,0 +1,13 @@
+# program/base/base_reader.ML: theories of BASE as text
+
+`theories/*.base` hold the definitions and theorems of BASE as text: `basic.base`, `pairs.base`, `sets.base`,
+`relations.base`, each using the one before it. The reader builds each proof with `BaseTrees` and with the two proof
+searches, so every theorem is a value of `BasePedestal.thm`. It is not trusted: a wrong reader can refuse a proof, or prove another
+formula than the text says, but no formula that is not derivable.
+
+The language: `docs/reference/syntaxes/base_file_syntax.tex`; its grammar: `docs/reference/syntaxes/grammars/base.peg`. [WHY] The language is BASE's own; NBGT has another one
+(`../nbgt/nbgt_reader.ML.dev.md`), because each system has its own proof language (operator, 2026-12-30).
+
+A definition is notation: the reader gives the expanded formula to the pedestal. A refusal names the file and the line on which the refused declaration or line of a proof begins.
+
+Test: `tests/test_base_reader.py`. It also compares the statements with those of the SML files of the same theorems.

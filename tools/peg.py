@@ -26,7 +26,9 @@ class Grammar:
             if line.strip():
                 kind, pattern = line.split(None, 1)
                 if kind == "equal":
-                    self.equal.update(pair.split() for pair in pattern.split(", "))
+                    # split first: the bytes \x85 and \xa0 count as blanks in Python
+                    self.equal.update([re.sub(r"\\x([0-9a-f]{2})", lambda m: chr(int(m[1], 16)), word) for word in pair.split()]
+                                      for pair in pattern.split(", "))
                 else:
                     self.lexemes.append((kind, re.compile(pattern)))
         self.classes = {kind for kind, _ in self.lexemes}

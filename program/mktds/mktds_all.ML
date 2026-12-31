@@ -136,4 +136,5 @@ use "mktds/mktds_extension_definable_truth.ML";
 use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_extension_conclusions.ML";
 use "mktds/mktds_contentual_proofs.ML";
+use "mktds/mktds_system_theorems.ML";
 use "mktds/mktds_theorems.ML";
