@@ -18,6 +18,7 @@
 # Premises: excluded middle, the supremum law, countable choice for sequences of functions, unique choice for numbers.
 use "bounded_real_functions.obt";
 use "../integration/l2_dense.obt";
+use "../integration/l2_limits.obt";
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
