@@ -90,6 +90,9 @@ Schema reversed_step : HasStep K E P' s t back :=
       (fn (R a b : Scalar) (l : R <= r) (aR : |a| <= R) (bR : |b| <= R) (x : Vec E) => reversed_step_near K E P u v L h P' s t g m m0 z w e d r (snd d1) (snd (snd c)) (step_shrunk K E P u v L d r1 r (fst (snd c)) (snd k)) R a b l aR bR x))))
       (smaller_above K r1 m 0 (fst k) m0))) (h d (fst d1)))) (short_enough K (|g|) (fabs_nonneg K g) e e0))) ;
 End ;
+Schema reversed_step_as (P : TwoTimes) (u v : Scalar) (L : TwoTimes) (h : HasStep K E P u v L) (P' : TwoTimes) (s t g : Scalar) (S : TwoTimes) (z : (Forall (x : Vec E) -> (P' s t) x =_E g \Scaling_E (P u v) x))
+  (w : (Exists (m : Scalar) * Both (0 < m) (Forall (a b : Scalar) (l : |a| <= m) (x : Vec E) -> (P' (s + a) (t + b)) x =_E g \Scaling_E (P (u + (-a)) (v + (-b))) x))) (q : (Forall (a b : Scalar) (x : Vec E) -> g \Scaling_E (L (-a) (-b)) x =_E (S a b) x)) : HasStep K E P' s t S :=
+  (exists_elim (m. k. (same_slope K E P' s t (fn (a b : Scalar) (x : Vec E) => g \Scaling_E (L (-a) (-b)) x) S (reversed_step K E P u v L h P' s t g m (fst k) z (snd k)) q)) w) ;
 Section (Q P : TwoTimes) (s t : Scalar) (L' L : TwoTimes) (p q cp cq : Scalar) (p0 : 0 <= p) (q0 : 0 <= q) (cp0 : 0 <= cp) (cq0 : 0 <= cq) (kQ : HasStep K E Q s t L') (kP : HasStep K E P s t L)
   (mQ : IsLinear K E E (Q s t)) (mM : (Forall (a b : Scalar) -> IsLinear K E E (L' a b))) (bQ : BoundedBy K E E (Q s t) q) (bP : BoundedBy K E E (P s t) p) (bM : StepBounded K E L' cq) (bL : StepBounded K E L cp) ;
 let size := ((p + (cp + 1)) + q + cq * (cp + 1)) ;
