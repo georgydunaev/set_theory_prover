@@ -97,6 +97,12 @@ End ;
 # Example: Full A says that A contains x0, and y = x0.
 # Counterexample: the same with d(y, x0) > 0.
 abbrevFm InSupport (d : (Pi (x y : X) -> Scalar)) (y : X) := (Forall (e : Scalar) (e0 : 0 < e) -> (Not (Full (fn (x : X) => (Not ((d y) x <= e)))))) ;
+# For almost all x: x is in the support, and the set Sp x is the union of the sets Sp y with y in the support.
+# Example: all Sp x are equal, and almost all x are in the support.
+# Counterexample: X has two points of measure 1/2 each, and Sp of these points are two different sets.
+abbrevFm IsUnionOverSupport (d : (Pi (x y : X) -> Scalar)) (P : Large) (Sp : (Pi (x : X) (z : P) -> prop)) :=
+  (Exists (A : (Pi (x : X) -> prop)) * Both (Full A) (Forall (x : X) (h : A x) -> Both (InSupport K E X Full d x)
+      (Forall (z : P) -> Both (Forall (j : Sp x z) -> (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) (Forall (j : (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) -> Sp x z)))) ;
 End ;
 Section (X : Large) (d : (Pi (x y : X) -> Scalar)) ;
 # The points a(k) come near to each point.
@@ -218,8 +224,7 @@ Schema good_reaches_support (x : X) (h : Good x) (y : X) (s : InSupport K E X Fu
     (listed_ball_inside em K complete E X d T m a b db y e e0))) ;
 # Sets Sp x of points of a type P that grow along orbit closures: for almost all x the set Sp x is the union of all Sp y with y in the support.
 Schema ergodic_constant (P : Large) (Sp : (Pi (x : X) (z : P) -> prop)) (l : (Forall (x y : X) (i : InOrbitClosure K E X d T x y) (z : P) (j : Sp y z) -> Sp x z)) :
-    (Exists (A : (Pi (x : X) -> prop)) * Both (Full A) (Forall (x : X) (h : A x) -> Both (InSupport K E X Full d x)
-      (Forall (z : P) -> Both (Forall (j : Sp x z) -> (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) (Forall (j : (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) -> Sp x z)))) :=
+    IsUnionOverSupport K E X Full d P Sp :=
   (exists_intro (A. Both (Full A) (Forall (x : X) (h : A x) -> Both (InSupport K E X Full d x)
       (Forall (z : P) -> Both (Forall (j : Sp x z) -> (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) (Forall (j : (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) -> Sp x z)))) (fn (x : X) => Good x)
     (both (Full (fn (x : X) => Good x)) (Forall (x : X) (h : Good x) -> Both (InSupport K E X Full d x)
