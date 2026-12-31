@@ -15,26 +15,8 @@
 # Premises: excluded middle, a Hilbert space with a number i such that conj(i) = -i and |i| = 1, unique choice for four types and countable choice for sequences of
 # functions. The notes assume that the space is separable; this is not needed.
 use "calculus_unique.obt";
+use "imaginary_number.obt";
 use "complex_borel.obt";
-
-Section (K : OrderedField) ;
-open normed_signs K ;
-Schema four_not_nothing (a b c d : Scalar) (e : c + d = a + a + (b + b)) (ha : a = 1) (hb : b = 1) (hc : c = 0) (hd : d = 0) : False :=
-  proof
-    have p : 0 < 1 + 1 + (1 + 1) by fadd_pos_right K (1 + 1) (1 + 1) (fst (ftwo_pos K)) (ftwo_pos K)
-    have q : 0 = 1 + 1 + (1 + 1) by eq_trans Scalar 0 (0 + 0) (1 + 1 + (1 + 1)) (calc 0 = 0 + 0 by algebra) (eq_trans Scalar (0 + 0) (c + d) (1 + 1 + (1 + 1)) (eq_map2 Scalar Scalar Scalar (y. t. y + t) 0 c 0 d (eq_sym Scalar c 0 hc) (eq_sym Scalar d 0 hd))
-      (eq_trans Scalar (c + d) (a + a + (b + b)) (1 + 1 + (1 + 1)) e (eq_map2 Scalar Scalar Scalar (y. t. y + y + (t + t)) a 1 b 1 ha hb)))
-    show False by (snd p) q
-  qed ;
-End ;
-
-Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) ;
-open inner_signs E ;
-Schema no_real_part : sqabs (i +_C conj i) =_R 0_R :=
-  (eq_trans Real (sqabs (i +_C conj i)) (sqabs 0_C) 0_R (eq_map Complex Real (y. sqabs y) (i +_C conj i) 0_C (eq_trans Complex (i +_C conj i) (i +_C (-_C i)) 0_C (eq_map Complex Complex (y. i +_C y) (conj i) (-_C i) (fst u)) (group_neg_right C i))) (modulus_zero E)) ;
-Schema imaginary_square_not_zero : imaginarySquare E i ≠_R 0_R :=
-  (fn (z : imaginarySquare E i =_R 0_R) => four_not_nothing Reals (sqabs i) (sqabs (conj i)) (sqabs (i -_C conj i)) (sqabs (i +_C conj i)) (modulus_parallelogram E i (conj i)) (square_of_imaginary E i u) (square_of_imaginary E (conj i) (conjugate_is_imaginary E i u)) z (no_real_part E i u)) ;
-End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (Q : prop) (R' : (Pi (y : (el (vectors E))) -> prop)) ;
 open inner_signs E ;
