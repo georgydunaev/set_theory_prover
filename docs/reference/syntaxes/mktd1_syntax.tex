@@ -264,6 +264,10 @@ Object-level predicates $\Fm_0,\Class_0$ & \code{PedestalDefinitions.is\_object\
 \bottomrule
 \end{tabular}
 \end{center}
+\code{Huge\_Col} has two type annotations without a clause in the grammar, \code{OpWoInPr} and \code{OpLOST}. They are placeholders of the printers and no rule
+mentions them; a model may read them as any predicate that holds for some class.
+The test \code{tests/test\_primitive\_symbols.py} compares the grammar and this table with the datatypes.
+
 Because Standard ML lacks polymorphic recursion over nested datatypes, functions traversing
 \code{'a expression} across quotation layers are unrolled up to a fixed finite metalevel depth.
 Two syntactic implementation conventions are maintained explicitly (D4 is fixed: every binder carries \code{Fm\_TyBound\_t}, and the parameters of registered definitions are plain variables):
