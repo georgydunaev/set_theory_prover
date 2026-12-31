@@ -1453,7 +1453,7 @@ fun read_nbg_outline_spec (fname: string) : outline_spec_line list =
 fun outline_kind_rank (k : string) : int =
   (* the first word: "Axm Schema" ranks as Axm *)
   case String.tokens Char.isSpace k of
-    "Typ" :: _ => 0 | "Sort" :: _ => 0 | "Symb" :: _ => 1 | "Axm" :: _ => 2 | "Pst" :: _ => 2 | _ => 3;
+    "TypeDeclaration" :: _ => 0 | "Typ" :: _ => 0 | "Sort" :: _ => 0 | "Symb" :: _ => 1 | "Axm" :: _ => 2 | "Pst" :: _ => 2 | _ => 3;
 
 (* A section's children: its own rows first, sorted stably by kind rank, then its subsections in
    spec order. *)
@@ -1714,26 +1714,7 @@ fun theory_file_fragments path : string -> string option =
                in if OS.FileSys.access (file, []) then SOME (read file) else NONE end
   end;
 
-(* The first section of an outline: the rules of the theory file path. notes: what the reader must know about them. *)
-fun outline_rules_html path notes rules =
-  htDetailsA [htAttr "class" "ol-sec", htFlag "open"]
-    (htSummaryA [htAttr "class" "ol-head"] ("Rules, as written in " ^ html_escape path) ^
-     htDivA [htAttr "class" "obt"]
-       (String.concat (List.map (fn n => outline_comment_html n ^ "\n") notes) ^
-        (if null notes then "" else "\n") ^ rules));
-
-(* The same section in the file that the outline gives for download. *)
-fun outline_rules_text path notes =
-  let
-    val i = TextIO.openIn path
-    val lines = String.fields (fn c => c = #"\n") (TextIO.inputAll i) before TextIO.closeIn i
-    (* the comment at the beginning is about the file *)
-    fun body ("" :: rest) = rest | body (_ :: rest) = body rest | body [] = []
-  in "\n# = Rules\n\n" ^ String.concat (List.map (fn n => "# " ^ n ^ "\n") notes) ^ "\n" ^
-     String.concatWith "\n" (body lines) end;
-
-(* rules: the text of the first section (outline_rules_text), or "" *)
-fun outline_text {system, source, generator, sections, kinds, rules, tree} =
+fun outline_text {system, source, generator, sections, kinds, tree} =
   String.concat (List.map (fn line => outline_comment_text line ^ "\n")
     ([outline_text_file system,
       "AUTO-GENERATED FILE -- DO NOT EDIT DIRECTLY BY AI OR HAND.",
@@ -1746,7 +1727,7 @@ fun outline_text {system, source, generator, sections, kinds, rules, tree} =
       then ["The theory file with the proofs, which ./obelisk compile checks: " ^ outline_theory_file system ^ "."]
       else []))) ^
   "\n" ^ outline_intro_text system ^
-  rules ^ outline_tree_text tree;
+  outline_tree_text tree;
 
 use "shared/html/used_by.ML";
 use "shared/html/shared_theorems.ML";  (* the field "In Systems"; uses the outline functions above *)

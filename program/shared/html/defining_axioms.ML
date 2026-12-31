@@ -41,10 +41,9 @@ struct
   fun distinct xs = List.rev (List.foldl (fn (x, seen) => if member seen x then seen else x :: seen) [] xs)
   fun first_word kind = case String.tokens Char.isSpace kind of w :: _ => w | [] => ""
   fun is_axiom (r : outline_row) = member ["Axm", "AxmSch", "Pst"] (first_word (#kind r))
-  (* A row that is a statement declares no symbol. The formation rule of a Type block does: it is the first row of the block,
-     and the sign of the type leads to it. *)
+  (* A row that is a statement declares no symbol. *)
   fun is_symbol (r : outline_row) =
-    String.isSuffix "_formation" (#name r) orelse not (is_axiom r) andalso not (member ["Thm", "Lem", "Rul", "Rule", "Stm", notationWord] (first_word (#kind r)))
+    not (is_axiom r) andalso not (member ["Thm", "Lem", "Rul", "Rule", "Stm", notationWord] (first_word (#kind r)))
 
   (* the rows with their anchors, in the order of the outline *)
   fun rows tree =
@@ -62,7 +61,7 @@ struct
             val all = rows tree
             val names = List.map (#name o #2) all
             val symbols = List.filter (is_symbol o #2) all
-            (* by hand a rule may be named too, such as wn_typing of Metamath, which gives the sign wn its type *)
+            (* by hand a rule may be named too, such as wn.typing of Metamath, which gives the sign wn its type *)
             val declared = List.map (#name o #2) (List.filter (not o is_axiom o #2) all)
             fun known what xs x = if member xs x then () else raise Fail (source ^ ": " ^ system ^ " has no " ^ what ^ " " ^ x)
             fun fits name pattern =
