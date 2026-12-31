@@ -318,11 +318,13 @@ mentions, and these two refuse the name of a definition. Let $C'$ be the extende
 \item \emph{Pair definitions}, $\code{DOPair}\,x\,y\in c\,\vec a\conv\delta$: the same semantic argument, with $c\,\vec a$ interpreted by
       the class of the pairs of sets with $\delta$. The definition says nothing about members that are no pairs.
 \end{itemize}
-The argument is about the declarative rules below; \code{conv} with its finite fuel accepts no more than they do.
+The argument is about the declarative rules below. That \code{conv} accepts no more than they do is hypothesis (E) of
+\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}, which is not proved.
 
 \paragraph{Declarative typing and local syntactic preservation.}
 Let $C\vdash_D t:A$ be the declarative counterpart of the bidirectional rules (omitting
-$\Rightarrow/\Leftarrow$ modes and admitting conversion between well-formed types). Every
+$\Rightarrow/\Leftarrow$ modes and admitting typed conversion between well-formed types: every term on the way has a type). Under
+hypothesis (E) of \sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}, every
 algorithmic derivation induces a declarative derivation by structural induction (principal inferred
 types themselves need not be preserved under reduction, e.g.\ projecting from a $\beta$-reduced
 dependent pair $(0,\refl\,0)$ originally checked at $\Sigma n{:}\Nat.\,\Id_{\Nat}(n,n)$). On the
