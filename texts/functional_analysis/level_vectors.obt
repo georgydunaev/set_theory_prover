@@ -8,7 +8,7 @@
 #   IsSumImage f v            each f(n, .) is bounded and continuous, f(n, r) = 0 from some n on, and v is the sum of all f(n, A) psi(n)
 #   GeneratesOrthogonal psi  S psi(m) is orthogonal to S' psi(n) for m ≠ n and all functions S, S' of A
 # Proved:
-# - image_difference, sum_sum_image_multiple: the images of f - g and z f;
+# - image_difference, sum_image_multiple: the images of f - g and z f;
 # - image_multiplied: the image of the function k(r) f(n, r) is k(A) v;
 # - image_length: |v|^2 is the integral of |f|^2, that is of (Re f)^2 + (Im f)^2, for the integral of stacked_integral.obt made of the M(psi(n)).
 use "continuous_calculus.obt";

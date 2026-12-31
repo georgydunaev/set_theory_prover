@@ -1,18 +1,15 @@
 # texts/functional_analysis/line_model.obt
-# A Hilbert space with vectors psi(0), psi(1), ... that generate orthogonal parts for an operator A is the space L^2 of functions f(n, r), by a unitary operator.
-# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Lemma 1.23 and the unitary operator of Corollary 1.26.
+# If vectors psi(0), psi(1), ... generate orthogonal parts for an operator A, and only 0 is orthogonal to all of them, the images of the functions f(n, r) are dense.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): used for Corollary 1.26.
 #
-# How to read the names (I is the integral of stacked_integral.obt made of the M(psi(n)), R f u says that the vector u of L^2 is the class of f):
-#   unitLevel n k               1 for k = n and 0 elsewhere
-#   ImageRelation v u        some function f has the image v in E (IsSumImage of level_vectors.obt) and the class u in L^2
-#   GeneratesAll psi           only the vector 0 is orthogonal to all S psi(n), with S a function of A
+# How to read the names (S is a function of A: IsOperatorOfFunction of continuous_calculus.obt):
+#   unitLevel n k            1 for k = n and 0 elsewhere
+#   GeneratesAll psi         only the vector 0 is orthogonal to all S psi(n), with S a function of A
 # Proved:
-# - relation_isometric: ImageRelation is an isometric relation (unitary_extension.obt);
-# - images_dense, classes_dense: the images are dense in E, and the classes are dense in L^2;
-# - line_model: there are a unitary U from E to L^2 and its inverse, and U v is the class of f if v is the image of f.
+# - one_line_image, function_vectors_reached: S psi(n) is the image (IsSumImage of level_vectors.obt) of a function that is 0 on all lines but the n-th;
+# - reached_subspace, images_dense: the images are a subspace, and it is dense.
+# The unitary operator to L^2 is in line_space.obt.
 use "level_vectors.obt";
-use "unitary_extension.obt";
-use "../integration/l2_hilbert.obt";
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
