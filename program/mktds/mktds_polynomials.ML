@@ -27,6 +27,7 @@ struct
     (* ---- the terms ----
        [WHY] The name of the variable x is none of the names that the laws of PA bind below, so that each term can be put into a law. *)
     val _ = define_term ("polynomial_variable", [], A.variable F.n_)
+    val () = constructors := !constructors @ ["polynomial_variable"]
     val variable_ = sy "polynomial_variable" []
     val powers = sy "variable_powers" []
     val higher = sy "higher_parts" []
@@ -46,6 +47,7 @@ struct
       (all_sets [t, y, b] (imps [inr (pair vt vy), mem vb numerals] (inr (pair (next_form vt vb) (pair vb (pair vt vy)))))))
     val _ = define_term ("horner_forms", [], least "isHornerClosed")
 
+    fun known_sets hs = List.mapPartial (fn h => case concl h of Node ("In", _, _) => SOME (member_set h) | _ => NONE) hs
     (* ---- induction on relations ----
        MKTDSMetalemmaVerifier.pair_induction for a class with parameters: closed_ k is "k is closed under the clauses" *)
     fun relation_induction (closed_, K) (u, v, p) cases hm =
@@ -62,7 +64,7 @@ struct
           | Node ("In", _, [z as Node ("pair", _, [a, b]), _]) =>
               let
                 val sets = List.map (fn v => assume (set v)) vs
-                val sets_ = List.map (A.member_set o #1) (List.filter (fn (h, _) => case concl h of Node ("In", _, _) => true | _ => false) hs) @ sets
+                val sets_ = known_sets (List.map #1 hs) @ sets
                 val member_ = A.in_least (z, K) (is_set sets_ z) (fn (cs, lift) =>
                   let fun apply th [] = th
                         | apply th ((h, p) :: hs) = apply (impE th (case p of SOME _ => lift h | NONE => h)) hs
@@ -81,12 +83,12 @@ struct
         val (a, b) = case element hm of Node (_, _, [a, b]) => (a, b) | _ => raise MKTDS "relation_induction"
       in andE2 (impE (#2 (in_pairs [] spec (a, b))) (A.least_in hm closed_)) end
     (* the clause i of such a class: hs: |- the premises of the clause, vs: its variables, if it is not about the members of one class *)
-    fun relation_clause K i z sets vs hs = A.in_least (z, K) (is_set (List.map member_set hs @ sets) z) (fn (cs, lift) =>
+    fun relation_clause K i z sets vs hs = A.in_least (z, K) (is_set (known_sets hs @ sets) z) (fn (cs, lift) =>
       let val c = List.nth (cs, i)
-          fun put_in h = case concl h of Node (_, _, [_, k]) => if k = K then lift h else h | _ => h
+          fun put_in h = case concl h of Node ("In", _, [_, k]) => if k = K then lift h else h | _ => h
       in case concl c of
           Node ("AllIn", _, _) => List.foldl (fn (h, c) => allInE c h) c hs
-        | _ => impEs (at_with (List.map (is_set (List.map member_set hs @ sets)) vs) vs c) (List.map put_in hs) end)
+        | _ => impEs (at_with (List.map (is_set (known_sets hs @ sets)) vs) vs c) (List.map put_in hs) end)
     val horner_induction = relation_induction (fn k => sy "isHornerClosed" [k], horner)
     val higher_induction = relation_induction (fn k => sy "isHigherPartsClosed" [k], higher)
 
