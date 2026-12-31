@@ -91,18 +91,13 @@ open normed_signs K ;
 abbrevFm IsWeightBelow (N : Fun K E E) (t : Scalar) (x y : Vec F) (B : Scalar) := (Forall (s : Scalar) (s0 : 0 < s) (l : s < t) -> g (N ((V (-_F x)) (rho s))) ((V (-_F y)) (rho (t - s))) <= B) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P : TimeFamily K E) (S S' : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) ;
-open normed_signs K ;
-let R1 := (HasOrderedRows K E (x. y. g x y) D M d P S F V rho) ;
-let R2 := (HasOrderedRows K E (x. y. g x y) D M d P S' F V rho) ;
-# the premises on the rows for S and for S' together
-# Example: S = S' = P. Counterexample: S(t) = 2 P(t), which is not a semigroup.
-abbrevFm HaveOrderedRows := (Both R1 R2) ;
-Schema have_ordered_rows (hr : R1) (hr' : R2) : HaveOrderedRows em K complete E (x. y. g x y) D M d P S S' F V rho := (both R1 R2 hr hr') ;
+Section (K : OrderedField) (E F : NormedSpace K) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (S S' : TimeFamily K E) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (kk kk' : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) ;
+let Q1 := (IsRowFamily K E F M d S V rho kk) ;
+let Q2 := (IsRowFamily K E F M d S' V rho kk') ;
 # kk(t, x) are the rows for S and kk'(t, x) those for S'
 # Example: S = S' = P and kk(t, x) = kk'(t, x) = V(-x) rho(t). Counterexample: S = S' = P and kk'(t, x) = 2 V(-x) rho(t).
-abbrevFm AreRowFamilies (kk kk' : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) := (Both (IsRowFamily K E F M d S V rho kk) (IsRowFamily K E F M d S' V rho kk')) ;
-Schema row_families (kk kk' : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fam : (IsRowFamily K E F M d S V rho kk)) (fam' : (IsRowFamily K E F M d S' V rho kk')) : (AreRowFamilies em K complete E (x. y. g x y) D M d P S S' F V rho kk kk') := (both (IsRowFamily K E F M d S V rho kk) (IsRowFamily K E F M d S' V rho kk') fam fam') ;
+abbrevFm AreRowFamilies := (Both Q1 Q2) ;
+Schema row_families (fam : Q1) (fam' : Q2) : (AreRowFamilies K E F M d S S' V rho kk kk') := (both Q1 Q2 fam fam') ;
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (S S' : TimeFamily K E) (W N : Fun K E E) ;
@@ -116,9 +111,9 @@ Schema measured_gap (c t : Scalar) (size : B1) (slope : B2) (near : (IsGapBelow 
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P : TimeFamily K E) (S S' : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
-  (hrs : (HaveOrderedRows em K complete E (x. y. g x y) D M d P S S' F V rho)) (kk kk' : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fams : (AreRowFamilies em K complete E (x. y. g x y) D M d P S S' F V rho kk kk')) (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a)) (com : (AreComparable K E (x. y. g x y) D a S S'))
+  (hr : (HasOrderedRows K E (x. y. g x y) D M d P S F V rho)) (hr' : (HasOrderedRows K E (x. y. g x y) D M d P S' F V rho)) (kk kk' : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fams : (AreRowFamilies K E F M d S S' V rho kk kk')) (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a)) (com : (AreComparable K E (x. y. g x y) D a S S'))
   (W N : Fun K E E) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (c : (rel (ring K))) (c0 : (fle K (rzero (ring K)) c)) (ms : (IsMeasuredGap K E (x. y. g x y) D S S' W N c t)) (x y : (el (vecs F))) (B : (rel (ring K))) ;
 open normed_signs K ;
 Schema comparable_rows_near (b : (IsWeightBelow K E (x. y. g x y) F V rho N t x y B)) : |g ((kk (half * t)) y) ((kk (half * t)) x) - g ((kk' (half * t)) x) ((kk' (half * t)) y)| <= t * (inv (d t) * B) :=
-  (bundled_rows_near em K complete E (x. y. g x y) D M d P S S' F V rho (fst hrs) (snd hrs) kk kk' (fst fams) (snd fams) (fst (fst com)) (snd (fst com)) (fst (fst (snd com))) (snd (fst (snd com))) e e0 a j (fst (snd (snd com))) (snd (snd (snd com))) W N (fst ms) (fst (snd ms)) t t0 c c0 (snd (snd ms)) x y B b) ;
+  (bundled_rows_near em K complete E (x. y. g x y) D M d P S S' F V rho hr hr' kk kk' (fst fams) (snd fams) (fst (fst com)) (snd (fst com)) (fst (fst (snd com))) (snd (fst (snd com))) e e0 a j (fst (snd (snd com))) (snd (snd (snd com))) W N (fst ms) (fst (snd ms)) t t0 c c0 (snd (snd ms)) x y B b) ;
 End ;
