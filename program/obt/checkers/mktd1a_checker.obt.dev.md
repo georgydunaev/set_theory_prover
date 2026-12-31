@@ -10,16 +10,17 @@ stops.
 
 ## What is checked
 
-All named theorems, from ten axioms: regularity, exponent, equal elements, heredity, the two halves of limitation of size,
+All named theorems (2,315 on 2026-12-31), from ten axioms: regularity, exponent, equal elements, heredity, the two halves of limitation of size,
 pair set, omega is a set, Tarski's universes, and the definition of omega (why it is an axiom here: next section).
 
 - **Codes of formulas** (`thm_code_of_variable_x`, `thm_code_of_no_self_member`, `thm_code_of_no_self_member_is_formula_code`): a formula in quotation
   marks is a tree, which stands for its code. `codeDef` is the rule `EncAx` of the pedestal, for a tree in place of code variables: a
   statement about all formulas is translated for each formula at which it is used.
-- **Not in the language**, and in no theorem of the library: theories other than F, contexts in a statement, and a letter for any tree.
+- **Not in the language**, and in no theorem of the library: theories other than F and contexts in a statement.
 - **Theorems about all formulas** (`thm_forall_at_class`, `thm_class_comprehension_at_class`, `thm_exists_via_epsilon`, `thm_forall_via_epsilon`) are
   proved for a `letter`, a symbol about which nothing is known, applied to the variables bound around it. Where the library uses such a
-  theorem, its proof is repeated for the formula in question.
+  theorem, its proof is repeated for the formula in question. In quotation marks the letter is the tree `(code 'letter (name 'phi))`: `letter` is no
+  former, so `codeDef` says nothing about it (`thm_code_of_written_conjunction`, `thm_code_of_written_disjunction`).
 
 ## What has to be trusted
 
@@ -97,7 +98,8 @@ A hypothesis is discharged by its own proof, `p from p`.
 
 ## Evidence
 
-The library, as above. For `codeDef` the test compares the equation of each of the 27 formers with the one that the pedestal states. The test has a proof for each rule, and a text for each condition that has to be refused. Of about 500 random and randomly changed
+The library, as above. For `codeDef` the test compares the equation of each of the 27 formers with the one that the pedestal states.
+The test has a proof for each rule, and a text for each condition that has to be refused. Of about 500 random and randomly changed
 proofs, what the checker accepts is looked up in a small model (`tests/mktd1a_model.py`): two sets, four classes, where all rules and definitions
 hold. Four wrong checkers were tried, each without one condition of `allI`, `someE` or `classI`: the model showed a false theorem of each. A comparison with the
 verdicts of the pedestal, as for BASE and MKTD3, is not made, because its proofs have another form. Nothing is proved about the checker in the theory file yet.

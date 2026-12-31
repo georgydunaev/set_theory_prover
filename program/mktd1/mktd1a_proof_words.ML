@@ -18,7 +18,7 @@ struct
 
   datatype scope = Scope of int * binding list
   and binding = Bound of string | Is of string * int | Code of string * Truth.Expression * scope | TermCode of string * Class.Expression * scope
-                   | Letter of string * string list
+                   | Letter of string * string list | TermLetter of string
 
   val freeNames = ref ([] : (string * int) list)
   fun parameter k = N "param" [num k]
@@ -41,11 +41,14 @@ struct
     fun code former parts = N "code" (parts @ [num (length parts), ProofWords.name former])
     fun name s = N "name" [ProofWords.name s]
     fun variable x = code "variable" [name (nameOf x)]
+    (* the tree of any formula or class term: the checker knows no former of this name, so nothing can be proved about its code *)
+    fun letter s = code "letter" [name s]
   in
   fun formulaTree l (f : Truth.Expression) : int =
     case f of
       EAnti (EVar v) =>
         let fun go (Code (t, g, Scope (_, l')) :: r) = if nameOf v = t then formulaTree l' g else go r
+              | go (Letter (t, _) :: r) = if nameOf v = t then letter t else go r
               | go (_ :: r) = go r
               | go [] = raise WORDS ("a free code variable " ^ nameOf v)
         in go l end
@@ -72,6 +75,7 @@ struct
     case t of
       EAnti (EVar v) =>
         let fun go (TermCode (s, g, Scope (_, l')) :: r) = if nameOf v = s then termTree l' g else go r
+              | go (TermLetter s :: r) = if nameOf v = s then letter s else go r
               | go (_ :: r) = go r
               | go [] = raise WORDS ("a free code variable " ^ nameOf v)
         in go l end
@@ -348,7 +352,7 @@ struct
 
   val schemas = ref ([] : (string * proof) list)
   fun closedFormula n = mk_anti (#2 (parts (ThmWithPrf.Stmt_Expression (ThmWithPrf.named_theorem n))))
-  fun isSchema n = case closedFormula n of EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (_, ty), _))))) => ty = TTruth_Expression | _ => false
+  fun isSchema n = case closedFormula n of EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (_, ty), _))))) => ty = TTruth_Expression orelse ty = TClass_Expression | _ => false
   fun named n =
     if isSchema n then
       case List.find (fn (m, _) => m = n) (!schemas) of
@@ -356,7 +360,7 @@ struct
       | NONE => let val v = proofOf named (ThmWithPrf.prf (ThmWithPrf.named_theorem n)) in schemas := (n, v) :: !schemas; v end
     else step "cite" [ProofWords.name n]
 
-  (* a theorem about all formulas: its proof for a letter that stands for any formula, with the variables bound below it as arguments *)
+  (* a theorem about all formulas, or all trees: its proof for letters that stand for any formula, with the variables bound below as arguments *)
   fun binders (f : Truth.Expression) = case f of
       EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), p))))) => nameOf x :: binders p
     | EInject (HP (TpExis (Fm_TyBound_id (TyBound_id (TyVariable_id (x, ty), p))))) => nameOf x :: binders p
@@ -371,10 +375,13 @@ struct
     let val f = closedFormula n
     in
       if isSchema n then
-        case (f, named n) of
-          (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), g))))), Schema k) =>
-            let val s = [Letter (nameOf x, distinct (binders g))] in (made (k (EAnti (EVar x), Scope (0, s))), formula s g) end
-        | _ => raise WORDS "schema"
+        let
+          fun atLetters s (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), g)))))) (Schema k) =
+                let val s = Letter (nameOf x, distinct (binders g)) :: s in atLetters s g (k (EAnti (EVar x), Scope (0, s))) end
+            | atLetters s (EInject (HP (TpFora (Fm_TyBound_id (TyBound_id (TyVariable_id (x, _), g)))))) (TermSchema k) =
+                let val s = TermLetter (nameOf x) :: s in atLetters s g (k (EAnti (EVar x), Scope (0, s))) end
+            | atLetters s g p = (made p, formula s g)
+        in atLetters [] f (named n) end
       else (made (proofOf named (ThmWithPrf.prf (ThmWithPrf.named_theorem n))), formula [] f)
     end
 

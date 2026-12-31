@@ -110,6 +110,7 @@ REFUSED = [
 VAR = "'x name 1 'variable code "      # the tree of the variable named x
 REFUSED += [
     ("an unknown former", "0 'both code codeDef", "unknown former"),
+    ("the code of any formula", "'phi name 1 'letter code codeDef", "unknown former"),
     ("a former with too few parts", f"{VAR} 1 'impl code codeDef", "another number of parts"),
     ("a former with too many parts", f"{VAR} {VAR} 2 'variable code codeDef", "another number of parts"),
     ("a symbol without a name", "0 'operator code codeDef", "another number of parts"),
