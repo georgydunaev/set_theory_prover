@@ -1,0 +1,83 @@
+# One piece of a unit geodesic in a chart, with orthonormal frames at both ends: for the distance bound pi / s in Theorem 5.4.4 (Bonnet-Myers), Bär, Differential
+# Geometry, with several charts.
+#
+# How to read the names:
+#   ph, ph1        a function on the times and its derivative; the end points of the piece move with the velocities ph(p) v(i) and ph(p + D) w(i)
+#   PieceBends     for geodesics X, X' from the two ends: curves from X(y) to X'(y) with a length at most D + (J + e) y^2 / 2, for small y >= 0
+#
+#   MAIN
+use "frame_pieces.obt";
+use "endless_geodesics.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- a function on [p, p + D] read on [0, 1] ----
+Schema run_smooth (f : Path K (fieldNormed K)) (s : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) f) (p D a b : Scalar) : IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) f p) D) :=
+  (smooth_same K (fieldNormed K) (fieldNormed K) (interval K a b) (interval_is_open K a b) (mapAfter K (fieldNormed K) (fieldNormed K) (fieldNormed K) f (lineFrom K (fieldNormed K) p D)) (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) f p) D)
+    (fn (t : Scalar) (w : (interval K a b) t) => eq_map Scalar Scalar (z. f z) (p + t * D) (p + D * t) (calc p + t * D = p + D * t by algebra))
+    (smooth_compose_field K (fieldNormed K) (fieldNormed K) (interval K a b) (interval_is_open K a b) (allPoints K (fieldNormed K)) f (lineFrom K (fieldNormed K) p D) (fn (t : Scalar) (w : (interval K a b) t) => refl (p + t * D)) s (line_smooth K (fieldNormed K) p D (interval K a b)))) ;
+Schema run_rate_smooth (f : Path K (fieldNormed K)) (s : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) f) (p D a b : Scalar) : IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) f p) D) :=
+  (smooth_times K (fieldNormed K) (fieldNormed K) (interval K a b) (constantMap K (fieldNormed K) (fieldNormed K) D) (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) f p) D) (smooth_constant K (fieldNormed K) (fieldNormed K) (interval K a b) D) (run_smooth K f s p D a b)) ;
+Schema run_slope (f f1 : Path K (fieldNormed K)) (df : (Forall (t : Scalar) -> HasSlopeAt K (fieldNormed K) f t (f1 t))) (p D t : Scalar) : HasSlopeAt K (fieldNormed K) (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) f p) D) t ((rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) f1 p) D) t) :=
+  (rescaled_slope K (fieldNormed K) (laterBy K (fieldNormed K) f p) D t (f1 (p + D * t)) (later_slope K (fieldNormed K) f p (D * t) (f1 (p + D * t)) (df (p + D * t)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t))) (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
+    (sf : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ph) (sf1 : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ph1) (sp : IsSmooth K (fieldNormed K) (fieldNormed K) (allPoints K (fieldNormed K)) ps) (l kap : (rel (ring K))) (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K) (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) l) (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) l kap))))) ;
+open normed_signs K ;
+
+Schema run_integral (p D : Scalar) : IsIntegral K (fn (t : Scalar) => (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ph1 p) D) t * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ph1 p) D) t * l - (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) ph p) D) t * (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) ph p) D) t * (l * kap * (D * D))) 0 1 (D * (Ps (p + D) - Ps p)) :=
+  (transport Scalar (z. IsIntegral K (fn (t : Scalar) => (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ph1 p) D) t * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ph1 p) D) t * l - (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) ph p) D) t * (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) ph p) D) t * (l * kap * (D * D))) 0 1 z) (D * Ps (p + D * 1) - D * Ps (p + D * 0)) (D * (Ps (p + D) - Ps p))
+    (calc D * Ps (p + D * 1) - D * Ps (p + D * 0)
+      = D * Ps (p + D) - D * Ps (p + D * 0) by ring_one_right Ring D
+      = D * Ps (p + D) - D * Ps p by (calc p + D * 0 = p by algebra)
+      = D * (Ps (p + D) - Ps p) by algebra)
+    (integral_same K (fn (t : Scalar) => D * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) t) (fn (t : Scalar) => (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ph1 p) D) t * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ph1 p) D) t * l - (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) ph p) D) t * (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) ph p) D) t * (l * kap * (D * D))) 0 1
+      (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (calc D * (D * ps (p + D * t))
+        = D * (D * (ph1 (p + D * t) * ph1 (p + D * t) * l - ph (p + D * t) * ph (p + D * t) * (l * kap))) by eps (p + D * t)
+        = D * ph1 (p + D * t) * (D * ph1 (p + D * t)) * l - ph (p + D * t) * ph (p + D * t) * (l * kap * (D * D)) by algebra))
+      (D * Ps (p + D * 1) - D * Ps (p + D * 0))
+      (integral_of_slope em K complete (fn (t : Scalar) => D * (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) Ps p) D) t) (fn (t : Scalar) => D * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) t) 0 1
+        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => scale_slope K D (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) Ps p) D) u ((rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) u) (run_slope K Ps ps dP p D u))
+        (smooth_is_tame em K complete (interval K (-1) (1 + 1)) (interval_is_open K (-1) (1 + 1)) (unit_times_within K (-1) (1 + 1) (flt_eq K (-1) (-1) (-0) 0 (refl (-1)) (group_neg_zero Group) (flt_neg K 0 1 (fzero_lt_one K)))
+          (flt_eq K (0 + 1) 1 (1 + 1) (1 + 1) (gzero_left Group 1) (refl (1 + 1)) (flt_add K 0 1 1 (fzero_lt_one K)))) (fn (t : Scalar) => D * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) t)
+          (smooth_times K (fieldNormed K) (fieldNormed K) (interval K (-1) (1 + 1)) (constantMap K (fieldNormed K) (fieldNormed K) D) (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) (smooth_constant K (fieldNormed K) (fieldNormed K) (interval K (-1) (1 + 1)) D) (run_rate_smooth K ps sp p D (-1) (1 + 1))))))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) ;
+open normed_signs K ;
+
+# X and Y are geodesics that start at x with the velocity w and at x' with the velocity w'. Then for each e > 0 and all small y >= 0 some curve from X(y) to Y(y) is
+# not longer than D + (J + e) y^2 / 2.
+# Example: the plane, x = (0, 0), w = (0, 0), x' = (1, 0) and w' = (0, 1): D = 1 and J = 1.
+# Counterexample: the same with J = 1/2.
+abbrevFm PieceBends (x w x' w' : Vec E) (D J : Scalar) := (Forall (d0 : Scalar) (dp : 0 < d0) (X X1 Y Y1 : Path K E) (gX : (GeodesicFrom K E W (acceleration K E G) x w d0 X X1)) (gY : (GeodesicFrom K E W (acceleration K E G) x' w' d0 Y Y1)) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (X y) (Y y) L) (L <= D + half * ((J + e) * (y * y))))))) ;
+Schema bends_from_same (x x1 w w1 y y1 v v1 : Vec E) (D J : Scalar) (ex : x =_E x1) (ew : w =_E w1) (ey : y =_E y1) (ev : v =_E v1) (h : (PieceBends K E W g G x w y v D J)) : (PieceBends K E W g G x1 w1 y1 v1 D J) :=
+  (transport (Vec E) (z. (PieceBends K E W g G x1 w1 y1 z D J)) v v1 ev (transport (Vec E) (z. (PieceBends K E W g G x1 w1 z v D J)) y y1 ey (transport (Vec E) (z. (PieceBends K E W g G x1 z y v D J)) w w1 ew (transport (Vec E) (z. (PieceBends K E W g G z w y v D J)) x x1 ex h)))) ;
+Schema bound_divided (D L I e z : Scalar) (D0 : 0 < D) (h : D * L <= D * D + half * ((I + D * e) * z)) : L <= D + half * ((inv D * I + e) * z) :=
+  (fcancel_le K D L (D + half * ((inv D * I + e) * z)) D0 (transport Scalar (w. D * L <= w) (D * D + half * ((I + D * e) * z)) (D * (D + half * ((inv D * I + e) * z)))
+    (calc D * D + half * ((I + D * e) * z) = D * D + half * ((1 * I + D * e) * z) by algebra = D * D + half * ((D * inv D * I + D * e) * z) by sym (finv_right K D (fpos_nonzero K D D0)) = D * (D + half * ((inv D * I + e) * z)) by algebra) h)) ;
+Schema bends_from_reaches (Z Z1 : Path K E) (D : Scalar) (D0 : 0 < D) (f : Path K (fieldNormed K)) (V : Path K E) (I : Scalar) (h : ReachesAlong K E W g G (rescaled K E Z D) (rescaledVelocity K E Z1 D) D f V I) :
+  (PieceBends K E W g G ((rescaled K E Z D) 0) (f 0 \Scaling_E acrossPart K E (g ((rescaled K E Z D) 0)) (inv (D * D)) (V 0) ((rescaledVelocity K E Z1 D) 0)) ((rescaled K E Z D) 1) (f 1 \Scaling_E acrossPart K E (g ((rescaled K E Z D) 1)) (inv (D * D)) (V 1) ((rescaledVelocity K E Z1 D) 1)) D (inv D * I)) :=
+  (fn (d0 : Scalar) (dp : 0 < d0) (X X1 Y Y1 : Path K E) (gX : (GeodesicFrom K E W (acceleration K E G) ((rescaled K E Z D) 0) (f 0 \Scaling_E acrossPart K E (g ((rescaled K E Z D) 0)) (inv (D * D)) (V 0) ((rescaledVelocity K E Z1 D) 0)) d0 X X1)) (gY : (GeodesicFrom K E W (acceleration K E G) ((rescaled K E Z D) 1) (f 1 \Scaling_E acrossPart K E (g ((rescaled K E Z D) 1)) (inv (D * D)) (V 1) ((rescaledVelocity K E Z1 D) 1)) d0 Y Y1)) (e : Scalar) (e0 : 0 < e) =>
+    (exists_elim (d. u. (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (X y) (Y y) L) (L <= D + half * (((inv D * I) + e) * (y * y)))))) d (both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (X y) (Y y) L) (L <= D + half * (((inv D * I) + e) * (y * y))))) (fst u) (fn (y : Scalar) (y0 : 0 <= y) (l : y < d) => (exists_elim (L. w. (exists_intro (L. Both (CurvePiece K E W g (X y) (Y y) L) (L <= D + half * ((inv D * I + e) * (y * y)))) L (both (CurvePiece K E W g (X y) (Y y) L) (L <= D + half * ((inv D * I + e) * (y * y))) (fst w) (bound_divided K E W g G D L I e (y * y) D0 (snd w))))) ((((snd u) y) y0) l)))))) (h d0 dp X X1 Y Y1 gX gY (D * e) (fmul_pos K D e D0 e0)))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (q : (Pi (u : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))) (s : SymmetricBilinear K E q) (D : (rel (ring K))) (D0 : flt K (rzero (ring K)) D) ;
+open normed_signs K ;
+
+Schema across_rescaled (b v : Vec E) : acrossPart K E q (inv (D * D)) b (D \Scaling_E v) =_E acrossPart K E q 1 b v :=
+  (eq_map (Vec E) (Vec E) (z. b +_E z) ((-((inv (D * D)) * (q b) (D \Scaling_E v))) \Scaling_E (D \Scaling_E v)) ((-(1 * (q b) v)) \Scaling_E v)
+    (eq_trans (Vec E) ((-((inv (D * D)) * (q b) (D \Scaling_E v))) \Scaling_E (D \Scaling_E v)) ((-((inv (D * D)) * (q b) (D \Scaling_E v)) * D) \Scaling_E v) ((-(1 * (q b) v)) \Scaling_E v)
+      (scale_assoc_sym K E (-((inv (D * D)) * (q b) (D \Scaling_E v))) D v)
+      (eq_map Scalar (Vec E) (t. t \Scaling_E v) (-((inv (D * D)) * (q b) (D \Scaling_E v)) * D) (-(1 * (q b) v))
+        (calc -((inv (D * D)) * (q b) (D \Scaling_E v)) * D
+          = -((inv (D * D)) * (D * (q b) v)) * D by second_scales K E q s D b v
+          = -(D * D * (inv (D * D)) * (q b) v) by algebra
+          = -(1 * (q b) v) by finv_right K (D * D) (fpos_nonzero K (D * D) (fmul_pos K D D D0 D0)))))) ;
+
+End ;
