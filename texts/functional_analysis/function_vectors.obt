@@ -28,6 +28,11 @@ Schema opposite_by_minus_one (x : Vec) : complex (-_R 1_R) \Scaling x = - x :=
   (calc complex (-_R 1_R) \Scaling x = - (complex 1_R \Scaling x) by scale_real_neg = - x by scale_one) ;
 Schema two_scales_swapped (a b : Complex) (x : Vec) : a \Scaling (b \Scaling x) = b \Scaling (a \Scaling x) :=
   (calc a \Scaling (b \Scaling x) = (a *_C b) \Scaling x by scale_product = (b *_C a) \Scaling x by rmul_comm (cf_ring (field_of E)) a b in Complex = b \Scaling (a \Scaling x) by sym scale_product) ;
+# G is contained in H, and H in the closure of G.
+Schema closure_not_smaller (G H : Relation E) (to : (Forall (x z : Vec) (b : G x z) -> H x z)) (x z : Vec) (a : (closureGraph E G) x z) : (closureGraph E H) x z :=
+  (closure_inside E G (closureGraph E H) (closure_is_closed E H) (fn (x z : Vec) (b : G x z) => graph_in_closure E H x z (to x z b)) x z a) ;
+Schema closure_not_larger (G H : Relation E) (back : (Forall (x z : Vec) (b : H x z) -> (closureGraph E G) x z)) (x z : Vec) (a : (closureGraph E H) x z) : (closureGraph E G) x z :=
+  (closure_inside E H (closureGraph E G) (closure_is_closed E G) back x z a) ;
 # x' and y' are the values of -T and T^* at x and y: the pairs (x, x') and (y, y') fulfil integration by parts without boundary values.
 # Example: x = V f, x' = V f', y = V g, y' = V g' for functions that are 0 far away.
 # Counterexample: x = x' = y = y' ≠ 0.
@@ -342,6 +347,10 @@ Schema defect_on_functions (f f' : RealFun) (b : D f f') : inner w (V (fn (t : X
       (model_combined E X L I i im cl pr V v f' f (snd (In f f' b)) (fst (In f f' b)) (-_R r)))
     (product_of_defect E i im w (V f) (V f') r (a (V f) (i \Scaling V f') (function_in_slope_graph E X L I i im cl pr V v D d f f' b)))) ;
 End ;
+Schema slope_graph_wider (D' : (Pi (f f' : RealFun) -> prop)) (d' : IsSlopeRelation E X L I i im D') (to : (Forall (f f' : RealFun) (a : D f f') -> D' f f')) (x z : Vec) (h : G x z) :
+  (derivativeGraph E X L I i im cl pr V v D' d') x z :=
+  (exists_elim (y. p. exists_elim (f. q. exists_elim (g. q. exists_elim (f'. q. exists_elim (g'. q. exists_intro y (both (exists_intro f (exists_intro g (exists_intro f' (exists_intro g' (both
+    (both (to f f' (fst (fst q))) (to g g' (snd (fst q)))) (snd q)))))) (snd p))) q) q) q) (fst p)) h) ;
 Section (D' : (Pi (f f' : (Pi (t : X) -> (el (Rx E)))) -> prop)) (d' : IsSlopeRelation E X L I i im D') (c : HasCloseSlopes E X L I i im D D') ;
 let G' := (derivativeGraph E X L I i im cl pr V v D' d') ;
 Schema close_functions_near (f g f' g' u u' w w' : RealFun) (a : D' f f') (b : D' g g') (h : D u u') (k : D w w') (e : Real)

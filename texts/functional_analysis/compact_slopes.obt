@@ -9,7 +9,7 @@
 # Proved:
 # - curve_slopes_relation, test_slopes_relation: both have the laws IsSlopeRelation, so i d/dt on each is linear and symmetric;
 # - test_slopes_close: IsTestSlope has close slopes for IsCurveSlope;
-# - same_closure_of_slopes: so i d/dt on the smooth functions and on the C^1 functions have the same closure.
+# - test_closure_in_curve_closure, curve_closure_in_test_closure: so i d/dt on the smooth functions and on the C^1 functions have the same closure.
 use "smooth_slopes.obt" ;
 use "function_vectors.obt" ;
 
@@ -204,6 +204,24 @@ Schema test_slopes_relation : IsSlopeRelation E Real L I i im Slopes :=
   (slope_relation_from_laws E Real L I i im Slopes (test_curves_law em E complete O cc us I j i im o oo F h av) (test_zero_law em E complete O cc us I j i im o oo F h av) (test_sum_law em E complete O cc us I j i im o oo F h av) (test_multiple_law em E complete O cc us I j i im o oo F h av) (test_parts_law em E complete O cc us I j i im o oo F h av)) ;
 Schema test_slopes_close (op : IsOpenBelow Reals O) : HasCloseSlopes E Real L I i im (fn (f f' : RealFun) => Test f f') (fn (f f' : RealFun) => IsCurveSlope Reals O f f') :=
   (fn (f f' : RealFun) (d : IsCurveSlope Reals O f f') (e : Real) (e0 : pos E e) => test_slopes_near em Reals complete O cc us I j F h av op f f' d e e0) ;
+Section (V : (Pi (f : (Pi (t : (el (Rx E))) -> (el (Rx E)))) -> (el (vectors E)))) (v : IsFunctionModel E Real L I i im V) ;
+let cl := (compact_integral_is_simple em Reals complete O cc us I j o oo) ;
+let pr := (compact_products_simple em Reals complete O cc us I j) ;
+# The operators T_0 and T_1 of Example 2.6.
+let G0 := (derivativeGraph E Real L I i im cl pr V v Slopes (test_slopes_relation em E complete O cc us I j i im o oo F h av)) ;
+let G1 := (derivativeGraph E Real L I i im cl pr V v (fn (f f' : RealFun) => IsCurveSlope Reals O f f') (curve_slopes_relation em E complete O cc us I j i im o oo)) ;
+Schema test_graph_smaller (x z : Vec) (g : G0 x z) : G1 x z :=
+  (slope_graph_wider E Real L I i im cl pr V v Slopes (test_slopes_relation em E complete O cc us I j i im o oo F h av) (fn (f f' : RealFun) => IsCurveSlope Reals O f f')
+    (curve_slopes_relation em E complete O cc us I j i im o oo) (fn (f f' : RealFun) (d : Test f f') => test_is_curve_slope em Reals complete O cc us I j F h av f f' d) x z g) ;
+Schema curve_graph_in_closure (op : IsOpenBelow Reals O) (x z : Vec) (g : G1 x z) : (closureGraph E G0) x z :=
+  (slope_graph_closure E Real L I i im cl pr V v Slopes (test_slopes_relation em E complete O cc us I j i im o oo F h av) (fn (f f' : RealFun) => IsCurveSlope Reals O f f')
+    (curve_slopes_relation em E complete O cc us I j i im o oo) (test_slopes_close em E complete O cc us I j i im o oo F h av op) x z g) ;
+# See the head of the file.
+Schema test_closure_in_curve_closure (x z : Vec) (a : (closureGraph E G0) x z) : (closureGraph E G1) x z :=
+  (closure_not_smaller E G0 G1 (fn (x z : Vec) (b : G0 x z) => test_graph_smaller em E complete O cc us I j i im o oo F h av V v x z b) x z a) ;
+Schema curve_closure_in_test_closure (op : IsOpenBelow Reals O) (x z : Vec) (a : (closureGraph E G1) x z) : (closureGraph E G0) x z :=
+  (closure_not_larger E G0 G1 (fn (x z : Vec) (b : G1 x z) => curve_graph_in_closure em E complete O cc us I j i im o oo F h av V v op x z b) x z a) ;
+End ;
 End ;
 End ;
 End ;
