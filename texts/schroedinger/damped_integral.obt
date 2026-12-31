@@ -4,9 +4,9 @@
 #
 #   primitive_below_primitive   |F(b) - F(a)| <= H(b) - H(a), if F has the slope u, H the slope g and |u| <= g on [a, b]
 #   damped_curve_below          |F(t) - F(0)| <= C/k, if F has the slope u on [0, t] and |u(r)| <= C e^(-kr)
-#   start_below                 the bound |u(r)| <= C e^(-kr) for r > 0 gives |u(0)| <= C, if u is continuous at 0
+#   start_value_below                 the bound |u(r)| <= C e^(-kr) for r > 0 gives |u(0)| <= C, if u is continuous at 0
 #   long_integral_through       |L v| <= C/k, if v is the integral of u over all times and |L u(r)| <= C e^(-kr) for r > 0, for a bounded linear map L
-use "shifted_times.obt";
+use "still_semigroup.obt";
 use "../functional_analysis/semigroup_integrals.obt";
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : (NormedSpace K)) ;
@@ -68,7 +68,7 @@ Schema damped_curve_below (u F : Path K E) (C t : Scalar) (C0 : 0 <= C) (t0 : 0 
     (primitive_below_primitive em K complete E u F (fn (r : Scalar) => (Damp r) (0 + k * (C * inv k))) (fn (r : Scalar) => (C * inv k) - (Damp r) (C * inv k)) 0 t t0 h (damp_primitive em K complete E k k0 d i (C * inv k) t t0)
       (fn (r : Scalar) (r0 : 0 <= r) (rt : r <= t) => (transport Scalar (z. |u r|_E <= z) (C * d r) ((Damp r) (0 + k * (C * inv k))) (eq_sym Scalar ((Damp r) (0 + k * (C * inv k))) (C * d r) (damp_value em K complete E k k0 d i C r)) (m r r0 rt))))
     (damp_total em K complete E k k0 d i (C * inv k) t (fmul_nonneg K C (inv k) C0 (fst (finv_pos K k k0))) t0)) ;
-Schema start_below (u : Path K E) (C : Scalar) (C0 : 0 <= C) (c : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (a : Scalar) * Both (0 < a) (IsNear K E e (u 0) (u a))))) (m : (Forall (r : Scalar) (r0 : 0 < r) -> |u r|_E <= C * d r)) : |u 0|_E <= C :=
+Schema start_value_below (u : Path K E) (C : Scalar) (C0 : 0 <= C) (c : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (a : Scalar) * Both (0 < a) (IsNear K E e (u 0) (u a))))) (m : (Forall (r : Scalar) (r0 : 0 < r) -> |u r|_E <= C * d r)) : |u 0|_E <= C :=
   (fle_with_room K (|u 0|_E) C (fn (e : Scalar) (e0 : 0 < e) => (exists_elim
     (a. n. (fle_trans K (|u 0|_E) (e + |u a|_E) (C + e) (near_norm K E e (u 0) (u a) (snd n))
       (fle_eq K (e + |u a|_E) (e + |u a|_E) (e + C) (C + e) (refl (e + |u a|_E)) (calc e + C = C + e by algebra) (fle_add_both K e e (|u a|_E) C (fle_refl K e) (fle_trans K (|u a|_E) (C * d a) C (m a (fst n))
