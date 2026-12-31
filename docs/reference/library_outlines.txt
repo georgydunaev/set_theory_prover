@@ -391,6 +391,10 @@ functional_analysis/fourier_inversion | The Fourier transform of the Schwartz sp
 functional_analysis/circle_continuous | Continuous functions on the circle
 functional_analysis/circle_kernel | The kernel of Fejér
 functional_analysis/circle_approximation | Uniform approximation by trigonometric polynomials
+functional_analysis/two_way_shift | Two-way shifts
+functional_analysis/circle_space | The space L^2 of the circle by its laws
+functional_analysis/circle_series | Completeness of the exponentials
+functional_analysis/circle_shift | The shift is a multiplication operator
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
