@@ -369,6 +369,8 @@ functional_analysis/metrizable_space | Metrizable locally convex spaces
 functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
 functional_analysis/nets_of_numbers | Nets of numbers: Cauchy nets converge
 functional_analysis/smooth_function_space | The Schwartz space on R is a Fréchet space
+functional_analysis/union_of_spaces | The finest locally convex topology that agrees with given seminorms on each part of a space
+functional_analysis/distributions | Distributions on the real line
 functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator

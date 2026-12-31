@@ -10,7 +10,7 @@
 # Proved:
 # - nets_agree_on_part: for nets in A j with a limit in A j, both topologies say the same (Lemma 3.37 (i));
 # - fine_separating: the new family separates points, if the p i do, so that the topology has the Hausdorff property (iii);
-# - zeros_closed: a part is closed, if it is the set of the common zeros of continuous functionals (ii);
+# - common_zeros_closed: a part is closed, if it is the set of the common zeros of continuous functionals (ii);
 # - fine_map_continuous, fine_map_below: a linear map is continuous on V exactly if it is so on each part (iv);
 # - fine_functional_continuous, fine_functional_below: a linear functional L is continuous exactly if on each part |L x| <= C s x (3.40).
 #
@@ -138,7 +138,7 @@ Schema functional_from_zero (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x
 # ---- closed parts ----
 # The complement of the set of common zeros of the functionals L t with Q t is open.
 # Here A j may be this set: for the test functions L t x = x(t), and Q t says that t is not in the compact set number j.
-Schema zeros_closed (em : ExcludedMiddle) (X : Large) (Q : Sets X) (L : (Pi (t : X) -> SizeOn K V m))
+Schema common_zeros_closed (em : ExcludedMiddle) (X : Large) (Q : Sets X) (L : (Pi (t : X) -> SizeOn K V m))
   (l : (Forall (t : X) -> IsLinearFunctional K V (c. x. m c x) (L t))) (b : (Forall (t : X) (j : J) -> IsBelowOnPart K V m I p J A j (L t)))
     : (familyOpens K V m (FineSize K V m I p J A) (fineFamily K V m I p J A)) (fn (x : el V) => Not (Forall (t : X) (q : Q t) -> (L t) x = 0)) :=
   (fn (c : el V) (n : Not (Forall (t : X) (q : Q t) -> (L t) c = 0)) => exists_elim (t. g.

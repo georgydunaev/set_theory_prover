@@ -69,7 +69,7 @@ Schema size_grows (n i : Nat) (x : el V) : (p n) x <= (p (nadd n i)) x :=
       (eq_trans Nat (nadd n i) (nadd (nadd k i') i) (nadd k (nadd i' i)) (eq_map Nat Nat (z. nadd z i) n (nadd k i') l) (nadd_assoc k i' i))) t)) ;
 Schema size_grows_left (n i : Nat) (x : el V) : (p n) x <= (p (nadd i n)) x :=
   (transport Nat (z. (p n) x <= (p z) x) (nadd n i) (nadd i n) (nadd_comm n i) (size_grows K V m vl ev p lin sz J S n i x)) ;
-Schema size_nonneg (n : Nat) (x : el V) : 0 <= (p n) x := weighted_nonneg K V m vl ev (evenWeight K) p lin sz n x ;
+Schema test_size_nonneg (n : Nat) (x : el V) : 0 <= (p n) x := weighted_nonneg K V m vl ev (evenWeight K) p lin sz n x ;
 # s x <= C p n x for some n and C
 abbrevFm IsBelowOne (s : SizeOn K V m) := (Exists (n : Nat) * (Exists (C : Scalar) * Both (0 <= C) (Forall (x : el V) -> s x <= C * (p n) x))) ;
 Schema below_one_by (s : SizeOn K V m) (n : Nat) (C : Scalar) (C0 : 0 <= C) (b : (Forall (x : el V) -> s x <= C * (p n) x))
@@ -178,13 +178,19 @@ Schema derivative_size (n : Nat) (x : el V) : (p n) (d x) <= (p (succ n)) x :=
     <= (p (succ n)) x by (((((size_is_bound K V m vl ev (evenWeight K) p lin sz (succ n) x) (succ k)) i)
       (eq_trans Nat (succ n) (succ (nadd k i)) (nadd (succ k) i) (eq_map Nat Nat (u. succ u) n (nadd k i) l)
       (eq_sym Nat (nadd (succ k) i) (succ (nadd k i)) (nadd_succ_left k i)))) t)))) ;
+Schema minus_of_sum (a b : Scalar) : -(a + b) = -a + (-b) := (calc -(a + b) = -a + (-b) by algebra) ;
+Schema minus_of_multiple (c a : Scalar) : -(c * a) = c * (-a) := (calc -(c * a) = c * (-a) by algebra) ;
 Schema derived_functional_linear (ts : IsTestSpace K V m ev J S) (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x. m c x) L) : IsLinearFunctional K V
   (c. x. m c x) (distributionDerivative K V m ev J S d L) :=
   (both (Forall (x y : el V) -> -(L (d (x +_V y))) = -(L (d x)) + (-(L (d y)))) (Forall (c : Scalar) (x : el V) -> -(L (d (m c x))) = c * (-(L (d x))))
-    (fn (x y : el V) => (calc -(L (d (x +_V y))) = -(L (d x +_V d y)) by derivative_of_sum K V m vl ev p lin sz J S d dd ts x y = -(L (d x) + L (d y)) by
-      ((fst l) (d x)) (d y) at L (d x +_V d y) = -(L (d x)) + (-(L (d y))) by algebra))
-    (fn (c : Scalar) (x : el V) => (calc -(L (d (m c x))) = -(L (m c (d x))) by derivative_of_multiple K V m vl ev p lin sz J S d dd ts c x = -(c * L (d x)) by
-      ((snd l) c) (d x) at L (m c (d x)) = c * (-(L (d x))) by algebra))) ;
+    (fn (x y : el V) => eq_trans Scalar (-(L (d (x +_V y)))) (-(L (d x) + L (d y))) (-(L (d x)) + (-(L (d y))))
+      (eq_map Scalar Scalar (z. -z) (L (d (x +_V y))) (L (d x) + L (d y)) (eq_trans Scalar (L (d (x +_V y))) (L (d x +_V d y)) (L (d x) + L (d y))
+      (eq_map (el V) Scalar (z. L z) (d (x +_V y)) (d x +_V d y) (derivative_of_sum K V m vl ev p lin sz J S d dd ts x y)) (((fst l) (d x)) (d y))))
+        (minus_of_sum K V m vl ev p lin sz J S d dd (L (d x)) (L (d y))))
+    (fn (c : Scalar) (x : el V) => eq_trans Scalar (-(L (d (m c x)))) (-(c * L (d x))) (c * (-(L (d x))))
+      (eq_map Scalar Scalar (z. -z) (L (d (m c x))) (c * L (d x)) (eq_trans Scalar (L (d (m c x))) (L (m c (d x))) (c * L (d x))
+      (eq_map (el V) Scalar (z. L z) (d (m c x)) (m c (d x)) (derivative_of_multiple K V m vl ev p lin sz J S d dd ts c x)) (((snd l) c) (d x))))
+        (minus_of_multiple K V m vl ev p lin sz J S d dd c (L (d x))))) ;
 # Lemma 3.44 of the notes
 Schema derivative_is_distribution (ts : IsTestSpace K V m ev J S) (L : SizeOn K V m) (h : IsDistribution K V m vl ev p lin sz J S L)
   : IsDistribution K V m vl ev p lin sz J S (distributionDerivative K V m ev J S d L) :=
@@ -206,6 +212,7 @@ Schema differentiation_continuous (j : J) (n : Nat) : IsBelowOnPart K V m Nat p 
   (below_on_part_by K V m vl Nat p (weighted_seminorms K V m vl ev (evenWeight K) p lin sz) J (testPart K V m ev J S) j (fn (x : el V) => (p n) (d x))
     (p (succ n)) (finite_sum_one K V m Nat p (succ n)) 1 (fst (fzero_lt_one K))
     (fn (x : el V) (a : ((testPart K V m ev J S) j) x) => (calc |(p n) (d x)| = (p n) (d x) by fabs_of_nonneg K ((p n) (d x))
-      (size_nonneg K V m vl ev p lin sz J S n (d x)) <= (p (succ n)) x by derivative_size K V m vl ev p lin sz J S d dd n x = 1 * (p (succ n)) x by algebra))) ;
+      (test_size_nonneg K V m vl ev p lin sz J S n (d x)) <= (p (succ n)) x by derivative_size K V m vl ev p lin sz J S d dd n x = 1 *
+        (p (succ n)) x by algebra))) ;
 End ;
 End ;
