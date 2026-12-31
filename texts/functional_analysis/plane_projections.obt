@@ -31,6 +31,9 @@ Schema indicator_bounded_borel (U : RealSet) (h : RealFun) (i : Ind U h) (b : Is
 Schema indicator_of_complement (U : RealSet) (h : RealFun) (i : Ind U h) : Ind (fn (r : Real) => Not (U r)) (fn (r : Real) => 1_R +_R (-_R 1_R) *_R h r) :=
   (both (Forall (r : Real) (k : Not (U r)) -> 1_R +_R (-_R 1_R) *_R h r =_R 1_R) (Forall (r : Real) (k : Not (Not (U r))) -> 1_R +_R (-_R 1_R) *_R h r =_R 0_R)
     (fn (r : Real) (k : Not (U r)) => one_less_nothing Reals (h r) ((snd i) r k)) (fn (r : Real) (k : Not (Not (U r))) => one_less_one Reals (h r) ((fst i) r (or_elim (U r) (Not (U r)) (U r) (o. o) (o. false_elim (U r) (k o)) (em (U r)))))) ;
+Schema indicator_square (U : RealSet) (h : RealFun) (i : Ind U h) (r : Real) : h r *_R h r =_R h r :=
+  (or_elim (h r =_R 0_R) (h r =_R 1_R) (h r *_R h r =_R h r) (o. eq_trans Real (h r *_R h r) (h r *_R 0_R) (h r) (eq_map Real Real (z. h r *_R z) (h r) 0_R o) (eq_trans Real (h r *_R 0_R) 0_R (h r) (ring_mul_zero (ring Reals) (h r)) (eq_sym Real (h r) 0_R o)))
+    (o. eq_trans Real (h r *_R h r) (h r *_R 1_R) (h r) (eq_map Real Real (z. h r *_R z) (h r) 1_R o) (ring_one_right (ring Reals) (h r))) (indicator_values em E sup cc un ur U h i r)) ;
 Schema complement_borel (h : RealFun) (b : IsBorelFunction E h) : IsBorelFunction E (fn (r : Real) => 1_R +_R (-_R 1_R) *_R h r) :=
   (borel_sum E (fn (r : Real) => 1_R) (fn (r : Real) => (-_R 1_R) *_R h r) (continuous_is_borel E (fn (r : Real) => 1_R) (bounded_continuous_constant E 1_R))
     (borel_product E (fn (r : Real) => -_R 1_R) h (continuous_is_borel E (fn (r : Real) => -_R 1_R) (bounded_continuous_constant E (-_R 1_R))) b)) ;
@@ -84,9 +87,6 @@ Schema projection_intro (W : PlaneSet) (Q : Op) (h : RealFun) (i : Ind (On W) h)
   (exists_intro (h. Both (Both (Ind (On W) h) (IsBorelFunction E h)) (Forall (x : Vec) -> (Phi h) x = Q x)) h (both (Both (Ind (On W) h) (IsBorelFunction E h)) (Forall (x : Vec) -> (Phi h) x = Q x) (both (Ind (On W) h) (IsBorelFunction E h) i b) e)) ;
 Schema curve_has_projection (W : PlaneSet) (w : Borel W) : (Exists (Q : Op) * (Pr W) Q) :=
   (exists_elim (h. i. exists_intro (Q. (Pr W) Q) (Phi h) (projection_intro em E sup cc un ur A0 sa Phi c f g kf kg W (Phi h) h (fst i) (snd i) (fn (x : Vec) => refl ((Phi h) x)))) (curve_indicator_exists em E sup cc un ur A0 sa Phi c f g kf kg W w)) ;
-Schema indicator_square (U : RealSet) (h : RealFun) (i : Ind U h) (r : Real) : h r *_R h r =_R h r :=
-  (or_elim (h r =_R 0_R) (h r =_R 1_R) (h r *_R h r =_R h r) (o. eq_trans Real (h r *_R h r) (h r *_R 0_R) (h r) (eq_map Real Real (z. h r *_R z) (h r) 0_R o) (eq_trans Real (h r *_R 0_R) 0_R (h r) (ring_mul_zero (ring Reals) (h r)) (eq_sym Real (h r) 0_R o)))
-    (o. eq_trans Real (h r *_R h r) (h r *_R 1_R) (h r) (eq_map Real Real (z. h r *_R z) (h r) 1_R o) (ring_one_right (ring Reals) (h r))) (indicator_values em E sup cc un ur U h i r)) ;
 Schema curve_projection_projects (W : PlaneSet) (Q : Op) (q : (Pr W) Q) : IsSymmetricProjection E Q :=
   (exists_elim (h. i.
     proof
@@ -96,7 +96,7 @@ Schema curve_projection_projects (W : PlaneSet) (Q : Op) (q : (Pr W) Q) : IsSymm
         (eq_trans Complex (inner ((Phi h) x) y) (inner x ((Phi h) y)) (inner x (Q y)) (((calculus_symmetric em E sup A0 sa Phi c h 1_R b) x) y) (eq_map Vec Complex (z. inner x z) ((Phi h) y) (Q y) (e y))))
       have t : (Forall (x : Vec) -> Q (Q x) = Q x) by (fn (x : Vec) => eq_trans Vec (Q (Q x)) ((Phi h) ((Phi h) x)) (Q x) (eq_trans Vec (Q (Q x)) ((Phi h) (Q x)) ((Phi h) ((Phi h) x)) (eq_sym Vec ((Phi h) (Q x)) (Q (Q x)) (e (Q x))) (eq_map Vec Vec (z. (Phi h) z) (Q x) ((Phi h) x) (eq_sym Vec ((Phi h) x) (Q x) (e x))))
         (eq_trans Vec ((Phi h) ((Phi h) x)) ((Phi (fn (r : Real) => h r *_R h r)) x) (Q x) (eq_sym Vec ((Phi (fn (r : Real) => h r *_R h r)) x) ((Phi h) ((Phi h) x)) ((fst (snd ops)) h h 1_R 1_R b b x))
-          (eq_trans Vec ((Phi (fn (r : Real) => h r *_R h r)) x) ((Phi h) x) (Q x) (calculus_same em E sup A0 sa Phi c (fn (r : Real) => h r *_R h r) h (1_R *_R 1_R) (bounded_borel_product E h h 1_R 1_R b b) (fn (r : Real) => indicator_square em E sup cc un ur A0 sa Phi c f g kf kg (On W) h (fst (fst i)) r) x) (e x))))
+          (eq_trans Vec ((Phi (fn (r : Real) => h r *_R h r)) x) ((Phi h) x) (Q x) (calculus_same em E sup A0 sa Phi c (fn (r : Real) => h r *_R h r) h (1_R *_R 1_R) (bounded_borel_product E h h 1_R 1_R b b) (fn (r : Real) => indicator_square em E sup cc un ur (On W) h (fst (fst i)) r) x) (e x))))
       show IsSymmetricProjection E Q by both (SymmetricOperator E Q) (Forall (x : Vec) -> Q (Q x) = Q x) s t
     qed) q) ;
 Schema curve_projection_of_common (W V : PlaneSet) (Q S : Op) (q : (Pr W) Q) (q' : (Pr V) S) : (Pr (fn (s t : Real) => Both ((W s) t) ((V s) t))) (fn (x : Vec) => Q (S x)) :=

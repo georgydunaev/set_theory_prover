@@ -365,6 +365,7 @@ functional_analysis/spectral_integral | The integral that belongs to an operator
 functional_analysis/compared_integrals | Two integrals on the same simple functions
 functional_analysis/borel_functions | Borel functions of a real number
 functional_analysis/borel_values | The vector f(A) x for a Borel function f
+functional_analysis/half_powers | The numbers 1, 1/2, 1/4, ...
 functional_analysis/borel_operators | The operator f(A) for a bounded Borel function f
 functional_analysis/borel_calculus | The laws of f(A) for bounded Borel functions
 functional_analysis/borel_projections | The spectral projections for Borel sets
@@ -406,6 +407,11 @@ functional_analysis/plane_calculus | Borel functions of the plane and operators 
 functional_analysis/plane_calculus_unique | Only one calculus of the plane for given coordinates
 functional_analysis/plane_complex | Complex Borel functions of the plane
 functional_analysis/normal_calculus | The bounded Borel functions of a normal operator
+functional_analysis/family_operator | The operator of a family of projections
+functional_analysis/line_measure | Projection valued measures on the line are determined by the half lines
+functional_analysis/line_projections | The projections of the Borel sets of the line for a self-adjoint operator
+functional_analysis/measure_family | The half lines of a projection valued measure
+functional_analysis/measure_operator | Self-adjoint operators and projection valued measures
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
