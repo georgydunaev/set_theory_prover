@@ -370,6 +370,9 @@ functional_analysis/borel_projections | The spectral projections for Borel sets
 functional_analysis/half_line_projections | The projection of a half line is P(a)
 functional_analysis/domain_limit | Bounded functions that tend to the identity
 functional_analysis/complex_borel | Bounded Borel functions with complex values
+functional_analysis/half_line_steps | The half line as a limit of polynomials in two functions
+functional_analysis/calculus_unique | The properties of f(A) determine the map
+functional_analysis/calculus_exists | The calculus of a self-adjoint operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
