@@ -195,5 +195,141 @@ struct
         val hl1 = assume (mem vl1 name_lists)
         fun text j = all_in l1 name_lists (all_in x1 trees (all_in x2 trees (all_in l2 name_lists (imps [decodes vx1 vl1, decodes vx2 vl2] (joins j (vx1, vx2, vl1, vl2))))))
       in exInI (V "j") (text vj) j_ (allInI l1 name_lists (allInE th hl1)) end
+
+    (* ---- the programs for the symbols ----
+       The recursion gives a program the readings (z, (a, q)) of the parts, where z is a code of a and q the quotation of a, and the results r for them. *)
+    val encoding_program =      (* some q in programs. for a tree e that decodes to t, q gives for (∅, e) a code of t that is a pair *)
+      let
+        val names_ = List.map V ["@r1", "@q1", "@r2", "@q2"]
+        val hs as [hr1, hq1, hr2, hq2] = List.map (assume o is_tree o Var) names_
+        val hx = two (hr1, hr2)
+        val [k1, k2] = [assume (C.encodes (element hr1) (element hq1)), assume (C.encodes (element hr2) (element hq2))]
+        val r = input hx
+        val th = gives_result (program_of r) (element hx) (fn w => C.encodes w (pair (element hq1) (element hq2))) (#result r, #computes r, C.pair_of k1 k2)
+      in C.along_trees C.encodes (C.code_tree C.zero_code, C.zero_code) (C.code_tree C.one_code, C.one_code)
+           (exInI (V "j") (C.pair_step C.encodes (Var (V "j"))) (#program r) (all_trees hs (impIs [concl k1, concl k2] th))) end
+    (* |- (w, r) decodes to (y, l), from |- w is a pair and a code of y, and |- r decodes to l *)
+    fun longer_code k (hr, tl, d) = case C.parts_of k of
+        [_, ty, some, dw] => members (some, fn (ha, h) => members (h, fn (hb, e) =>
+          let val (w, y, r, l) = (C.code_of k, C.value_of k, element hr, element tl)
+              val th = impEs (at_typed pair_decodes [ha, hb, hr, ty, tl]) [move (fn w => decodes w y) e dw, d]
+          in move (fn w => decodes (pair w r) (pair y l)) (sym e) th end))
+      | _ => wrong "longer_code"
+    val typed_ = List.map (fn x => assume (is_tree (Var (V x))))
+    val [u_, z1, a1, q1, r1, z2, a2, q2, r2] = typed_ ["u", "z", "a", "q", "r", "z'", "b", "q'", "s"]
+    val (hl1, hl2) = (assume (mem vl1 name_lists), assume (mem vl2 name_lists))
+    fun reading_of (z, a, q) = pair (element z) (pair (element a) (element q))
+    fun code_fact (z, t) = assume (decodes (element z) (element t))
+    fun with_encoding hi (hq, law) (r : run) (ha, d) use =          (* use gets the run of a code of a that is a pair, and |- it is one *)
+      members (impE (at_typed law [#result r, ha]) d, fn (hw, k) => use (after hi (both hi (constant hi h0) r) (hq, hw, andE1 k), andE2 k))
+    val name_program =          (* for (u, (z, (y, q))) with a code z of y a code of the list (y, ∅) *)
+      members (encoding_program, fn (hq, law) => let val law = renamed law val d = code_fact (z1, a1) in
+        exists_program [u_, z1, a1, q1] [concl d] (pair (element u_) (reading_of (z1, a1, q1))) (fn w => decodes w (pair (element a1) zero)) (fn (hi, rs) => fn done =>
+          with_encoding hi (hq, law) (List.nth (rs, 1)) (a1, d) (fn (rw, k) =>
+            done (both hi rw (constant hi h0), longer_code k (h0, h0, C.decoded (C.leaf_decoded h0 P.zero_leaf))))) end)
+    val same_program =          (* for (u, ((z, (a, q)), r)) the result r *)
+      exists_program [u_, z1, a1, q1, r1] [] (pair (element u_) (pair (reading_of (z1, a1, q1)) (element r1))) (fn w => eq w (element r1)) (fn (_, rs) => fn done =>
+        done (List.last rs, refl (element r1)))
+    val empty_program = exists_program [u_] [] (element u_) (fn w => decodes w zero) (fn (hi, _) => fn done => done (constant hi h0, C.decoded (C.leaf_decoded h0 P.zero_leaf)))
+    val two_program =           (* for (u, ((reading of a, r), (reading of b, s))) with codes r and s of lists a code of a list with the names of both *)
+      members (lists_are_joined, fn (hj, law) =>
+        let val law = renamed law val (d1, d2) = (code_fact (r1, hl1), code_fact (r2, hl2))
+            val input_ = pair (element u_) (pair (pair (reading_of (z1, a1, q1)) (element r1)) (pair (reading_of (z2, a2, q2)) (element r2)))
+        in exists_program [u_, z1, a1, q1, r1, z2, a2, q2, r2, hl1, hl2] [concl d1, concl d2] input_ (fn w => a_list w (joined (vl1, vl2))) (fn (hi, rs) => fn done =>
+             run_program hi (hj, law) (both hi (List.nth (rs, 8)) (List.nth (rs, 4))) [hl1, r1, r2, hl2] [d1, d2] done) end)
+    val binder_program =        (* for (u, (reading of b, (reading of a, r))) with codes z of b and r of a list l a code of the list (b, l) *)
+      members (encoding_program, fn (hq, law) =>
+        let val law = renamed law val (d1, d2) = (code_fact (z1, a1), code_fact (r1, hl1))
+            val input_ = pair (element u_) (pair (reading_of (z1, a1, q1)) (pair (reading_of (z2, a2, q2)) (element r1)))
+        in exists_program [u_, z1, a1, q1, z2, a2, q2, r1, hl1] [concl d1, concl d2] input_ (fn w => decodes w (pair (element a1) vl1)) (fn (hi, rs) => fn done =>
+             with_encoding hi (hq, law) (List.nth (rs, 1)) (a1, d1) (fn (rw, k) =>
+               done (both hi rw (List.nth (rs, 7)), longer_code k (r1, list_tree hl1, d2)))) end)
+
+    (* ---- the names of an expression ---- *)
+    val expressions_are_trees = K.least_induction ("isObjectExpressionClosed", expressions) is_tree
+      (let fun two_ f [(_, SOME h), (_, SOME k)] = M.tree [h, k] (sy f [element h, element k]) | two_ _ _ = wrong "expressions_are_trees"
+       in [fn [(hy, _)] => M.tree [name_tree hy] (A.variable (element hy)) | _ => wrong "variable", fn _ => M.tree [] A.pa_zero, fn _ => M.tree [] code_bot,
+           fn [(_, SOME h)] => M.tree [h] (A.succ (element h)) | _ => wrong "successor"] @ List.map (fn (_, f) => two_ f) T.two_symbols @
+          [fn [(hy, _), (_, SOME h)] => M.tree [name_tree hy, h] (A.forall (element hy) (element h)) | _ => wrong "for all"] end)
+    fun expression_tree h = allInE expressions_are_trees h
+    (* |- u in codes_over(names in l), from this for its parts and |- y in the names in l; other symbols are opened *)
+    fun over hs l u =
+      let val n = names_in l
+          fun name y = case List.find (fn h => concl h = mem y n) hs of SOME h => h | NONE => wrong "over"
+      in case List.find (fn h => concl h = mem u (codes_over n)) hs of
+          SOME h => h
+        | NONE => (case u of
+              Node ("code_var", _, [y]) => Fr.over_clause n 0 u [name y]
+            | Node ("code_const", _, [y]) => Fr.over_clause n 1 u [MKTDSArithmeticSearch.name [] y]
+            | Node ("code_app", _, [a, b]) => Fr.over_clause n 2 u [over hs l a, over hs l b]
+            | Node ("code_bind", _, [y, a]) => Fr.over_clause n 3 u [name y, over hs l a]
+            | Node _ => let val e = unfold (body_variables u) u in move (fn w => mem w (codes_over n)) (sym e) (over hs l (definiens e)) end
+            | _ => wrong "over") end
+    fun over_more s h = case (concl s, concl h) of          (* from |- the names in l are in l', and |- u in codes_over(names in l) *)
+        (Node (_, _, [m, n]), _) => allInE (impE (at_with [] [m, n] (renamed Fr.codes_over_more)) s) h | _ => wrong "over_more"
+    fun lists w c = sy "isNameListOf" [w, c]
+    fun lists_body w c l = conj (decodes w l) (T.uses_only (c, l))
+    fun lists_intro (w, c) (hl, d, h) = close_def_with [l] (lists w c) (exInI l (lists_body w c vl) hl (andI2 d h))
+    fun with_names h use = members (open_def h, fn (hl, h) => use (hl, andE1 h, andE2 h))
+    val names_are_listed =
+      members (name_program, fn (j0, law0) => members (empty_program, fn (j1, law1) => members (same_program, fn (j2, law2) =>
+      members (two_program, fn (j3, law3) => members (binder_program, fn (j8, law8) =>
+      members (at_typed MKTDSCodeRecursion.formula_recursion [j0, j1, j2, j3, j3, j3, j1, j3, j8], fn (hp, rec_) =>
+        let
+          val [law0, law1, law2, law3, law8] = List.map renamed [law0, law1, law2, law3, law8]
+          val p_ = element hp
+          val facts = List.map (renamed o open_def) (parts 9 (open_def rec_))
+          val hx = assume (is_tree vx)
+          fun gives c x = gives_w p_ (pair zero x) (fn w => lists w c)
+          fun claim c = all_in x trees (imp (decodes vx c) (gives c vx))
+          fun at_expression c prove = let val d = assume (decodes vx c) in allInI x trees (impI (concl d) (prove d)) end
+          fun done c (hw, cw) (hl, d, h) = gives_result p_ (pair zero vx) (fn w => lists w c) (hw, cw, lists_intro (element hw, c) (hl, d, h))
+          (* the results for a part: use gets |- r in trees, |- p gives r, |- l in name_lists, |- r decodes to l, |- the part is over l *)
+          fun with_part ih (hz, d) use = members (impE (at_typed ih [hz]) d, fn (hr, k) => with_names (andE2 k) (fn (hl, d, h) => use (hr, andE1 k, hl, d, h)))
+          fun quote h = C.quotation_tree h
+          fun of_variable [(hy, _)] = let val c = A.variable (element hy) val ty = name_tree hy in at_expression c (fn d =>
+                members (impE (at_typed (List.nth (facts, 0)) [h0, hx, ty]) d, fn (hz, k) =>
+                members (impE (at_typed law0 [h0, hz, ty, quote ty]) (andE1 k), fn (hw, kw) =>
+                  let val hl' = more_names (hy, no_names)
+                      val l' = element hl'
+                      val own = is_name_in (first_occurs (hy, no_names)) (member_set hy)
+                  in done c (hw, impE (at_typed (andE2 k) [hw]) (andE1 kw)) (hl', andE2 kw, over [own] l' c) end))) end
+            | of_variable _ = wrong "of_variable"
+          fun of_constant i c _ = at_expression c (fn d => members (at_typed law1 [h0], fn (hw, kw) =>
+                done c (hw, impE (at_typed (impE (at_typed (List.nth (facts, i)) [h0, hx]) d) [hw]) (andE1 kw)) (no_names, andE2 kw, over [] zero c)))
+          fun of_next [(ha, SOME ih)] = let val c = A.succ (element ha) val ta = expression_tree ha in at_expression c (fn d =>
+                members (impE (at_typed (List.nth (facts, 2)) [h0, hx, ta]) d, fn (hy, k) => with_part ih (hy, andE1 k) (fn (hr, cr, hl, dr, h) =>
+                members (at_typed law2 [h0, hy, ta, quote ta, hr], fn (hw, kw) =>
+                  let val cw = move (fn w => computes (element j2) (pair zero (pair (T.reading (element hy, element ha)) (element hr))) w) (andE2 kw) (andE1 kw)
+                  in done c (hr, impEs (at_typed (andE2 k) [hr, hr]) [cr, cw]) (hl, dr, over [h] (element hl) c) end)))) end
+            | of_next _ = wrong "of_next"
+          fun of_two i f [(ha, SOME iha), (hb, SOME ihb)] =
+                let val c = sy f [element ha, element hb] val (ta, tb) = (expression_tree ha, expression_tree hb)
+                in at_expression c (fn d => members (open_def (impE (at_typed (List.nth (facts, i)) [h0, hx, ta, tb]) d), fn (hy, k) => members (k, fn (hz, k) =>
+                  let val [dy, dz, law] = parts 3 k
+                  in with_part iha (hy, dy) (fn (hr, cr, hl1, dr, h1) => with_part ihb (hz, dz) (fn (hs, cs, hl2, ds, h2) =>
+                     members (impEs (at_typed law3 [h0, hy, ta, quote ta, hr, hz, tb, quote tb, hs, hl1, hl2]) [dr, ds], fn (hw, kw) =>
+                       with_list (andE2 kw) (fn (hl3, dw, both_) =>
+                         done c (hw, impEs (at_typed law [hr, hs, hw]) [cr, cs, andE1 kw])
+                           (hl3, dw, over [over_more (andE1 both_) h1, over_more (andE2 both_) h2] (element hl3) c))))) end))) end
+            | of_two _ _ _ = wrong "of_two"
+          fun of_all [(hb, _), (ha, SOME ih)] =
+                let val c = A.forall (element hb) (element ha) val (tb, ta) = (name_tree hb, expression_tree ha)
+                in at_expression c (fn d => members (impE (at_typed (List.nth (facts, 8)) [h0, hx, tb, ta]) d, fn (hz, k) => members (k, fn (hy, k) =>
+                  let val [dz, dy, law] = parts 3 k
+                  in with_part ih (hy, dy) (fn (hr, cr, hl, dr, h) =>
+                     members (impEs (at_typed law8 [h0, hz, tb, quote tb, hy, ta, quote ta, hr, hl]) [dz, dr], fn (hw, kw) =>
+                       let val hl' = more_names (hb, hl)
+                           val own = is_name_in (first_occurs (hb, hl)) (member_set hb)
+                       in done c (hw, impEs (at_typed law [hr, hw]) [cr, andE1 kw])
+                            (hl', andE2 kw, over [own, over_more (includes_more hb (member_set hl)) h] (element hl') c) end)) end))) end
+            | of_all _ = wrong "of_all"
+          val all_ = renamed (K.least_induction ("isObjectExpressionClosed", expressions) claim
+                ([of_variable, of_constant 1 A.pa_zero, of_constant 6 code_bot, of_next] @
+                 ListPair.map (fn (i, (_, f)) => of_two i f) ([3, 4, 5, 7], T.two_symbols) @ [of_all]))
+          val hc = assume (mem vc expressions)
+          val d = assume (decodes vx vc)
+        in exists_program [hx, hc] [concl d] vx (fn w => lists w vc) (fn (hi, _) => fn done_ =>
+             run_program hi (hp, impE (at_typed all_ [hc, hx]) d) (both hi (constant hi h0) (input hi)) [] [] done_) end))))))
   end
 end;
