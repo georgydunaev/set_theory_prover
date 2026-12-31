@@ -1,0 +1,37 @@
+# program/mktds/mktds_program_runs.ML, mktds_extension_listed_proofs.ML, mktds_listed_provability.ML, mktds_listed_consistency.ML, mktds_listed_proof_notion.ML, mktds_listed_selector.ML
+
+Section 4.1 of S. Artemov, arXiv:2403.12272, for PA with infinitely many axioms: PA with the axioms that a program lists proves its own consistency scheme, and, if it is
+consistent, not its consistency as one formula. For PA with one more axiom: `mktds_added_axiom.ML.dev.md`.
+
+## The theories
+
+- `axioms_listed_by(p)` has the results of the program p for all trees, and `theory_listed_by(p)` is PA with these axioms.
+- `[WHY]` A program and no formula of PA describes the axioms. A formula would be a hypothesis: PA must prove it for each axiom. A program has runs, and PA can check a run step by step.
+- The programs (`mktds_tree_programs.ML`) are the primitive recursive functions on trees. By the usual argument, on paper and not proved here, their classes of results are the recursively
+  enumerable classes of trees, besides the empty one. The theory for the empty class is PA.
+- An axiom is a tree here, as for `theory_with_axiom`: only trees have numbers. An axiom that is given as a tree has its number in PA.
+- Extensions of `set_theory` are covered as far as a program lists `set_axioms` that are trees; no such program is written here. `set_theory` itself has its own kind of judgement.
+
+## Runs, listings and proofs
+
+- `tree_runs` is a least class: a run w of p for x with the result y holds the runs of the steps that it needs, each with its program, input and result. The table `steps` has one row for
+  each step. `runs_compute` and `computations_have_runs`: a run exists exactly if p gives y for x. `[WHY]` Two rows for the leaves ∅ and {∅}, and four for the start of a
+  recursion: a rule must show its conclusion as a tree, so "x is a leaf" cannot be a premise.
+- `axiom_listings`: a listing v shows how a conjunction k is built from ⊤, axioms that p lists, each with its run, and "a and b". `[WHY]` Conjunctions and no lists: `mktds_set_theory.ML.dev.md`.
+- `isListedProof(w, p, c)`: w holds a listing of a conjunction k and a proof of k ⟶ c in PA. `proofs_of_listed_theory` says that this speaks of the right theory.
+- These are three more kinds of judgement (`says_run`, `says_listed`, `says_listed_proof`) with 19 rules, so all that is proved for all rules holds for them. The step of a recursion has 11 variables:
+  the formulas have 11 places and 11 names for them (`F.places`, `F.more_names`). `[WHY]` The theorems about refuted steps take only the names that their rule needs (`own_parts`), because
+  the time for all 11 was four times that for 6.
+
+## The scheme
+
+- `listed_theory_proves_consistency_scheme`: as for `set_theory` (`mktds_set_theory.ML.dev.md`), in two cases. If n is a proof of falsity, each formula is provable. If not, PA proves this at the numeral of n.
+- p stands in the formulas by its quotation. `[WHY]` A variable for a closed term, with the equation "it is the quotation of p", keeps the formulas small.
+- `listed_theory_does_not_prove_consistency`: a proof uses one conjunction k of axioms; then PA with the one axiom k proves its own consistency, against `extension_does_not_prove_consistency`.
+
+## The selector
+
+- `listed_selector_is_primitive_recursive` and `listed_selector_gives_least_proofs`: as for PA, by the same functors (`mktds_decision_programs.ML.dev.md`, "Notions of proof").
+- The search is for the least w with "w is a proof in `theory_listed_by(p)`". A proof u of c in PA gives such a w with the empty listing of ⊤. A proof w of ⊥, with the listing v of k and
+  the proof u of k ⟶ ⊥, gives a proof of each c from the same v.
+- `[WHY]` That PA itself, and not only the theory, proves which number is the least proof: the statement is about a judgement that PA decides.

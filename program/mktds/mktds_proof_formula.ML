@@ -50,12 +50,12 @@ struct
       let fun p u = mem u V'.codes
       in of_step (fn _ => fn (h1, h2) => allInE (allInE (F.in_codes "code_or") h1) h2, p) (fn r => rule_fact p r (F.form_code [] (rule_form r))) end
     val (w_, t_) = (F.w_, F.t_)
-    val absent_names = [x_, y_, z_, u_, w_, t_]
+    val absent_names = [x_, y_, z_, u_, w_, t_] @ F.more_names
     val checked_absences =         (* for these names x: with |- NotFreeIn(x, p), |- NotFreeIn(x, code_checked(p)) *)
       List.map (fn x =>
         let val (sp, no) = (assume (set vp), assume (not_free x vp))
             val th = F.form_absent [sp] [no] x (G.checked_form vp)
-        in (x, allSetI (V "p") (impI (concl no) (up_to ["code_checked"] (not_free x (G.code_checked vp)) th))) end) [x_, y_, u_, w_, t_]
+        in (x, allSetI (V "p") (impI (concl no) (up_to ["code_checked"] (not_free x (G.code_checked vp)) th))) end) ([x_, y_, u_, w_, t_] @ F.more_names)
     val step_absences =
       List.map (fn x =>
         let

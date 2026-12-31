@@ -145,7 +145,7 @@ struct
 
     (* ---- the formulas of the rules ---- *)
     fun tree_of u : judgement = ("says_tree", [u])
-    val leaves = List.tabulate (6, fn i => Var (V ("v" ^ Int.toString i)))
+    val leaves = List.tabulate (length F.places, fn i => Var (V ("v" ^ Int.toString i)))
     fun place_of u = let fun at (v :: vs, x :: xs) = if v = u then x else at (vs, xs) | at _ = raise MKTDS "place_of" in at (leaves, F.places) end
     fun leaf u = variable (place_of u)
     (* the atom "p is less than n, and in the set" for a term p; numbers: |- n, a, b in numerals *)
@@ -167,7 +167,7 @@ struct
     (* ---- shorter codes ----
        [WHY] A statement has at most 160 symbols, and the code of a rule had up to 668. code_place_i is a variable, code_some_i(p) is "for some
        v_i up to n, p", and code_some_trees_m(e, p) is "for some v_0, ..., v_(m-1) up to n: e, each v_i is the number of a tree, and p". *)
-    val numbered = ListPair.zip (List.tabulate (6, Int.toString), F.places)
+    val numbered = ListPair.zip (List.tabulate (length F.places, Int.toString), F.places)
     val () = List.app (fn (i, x) => define_term ("code_place_" ^ i, [], variable x)) (("n", F.n_) :: numbered)
     val () = List.app (fn (i, x) => define_term ("code_some_" ^ i, ["p"], sy F.bounded_ex [x, F.z_, variable F.n_, vp])) numbered
     fun short u =
@@ -184,7 +184,8 @@ struct
     fun some_trees m (e, p) =
       let val trees_ = List.map (fn u => code_checked (short (C.tree_code leaf (says (tree_of u))))) (List.take (leaves, m))
       in List.foldr (fn ((i, _), q) => sy ("code_some_" ^ i) [q]) (valOf (conjunction_code (e :: trees_ @ [p]))) (List.take (numbered, m)) end
-    val () = List.app (fn m => define_term ("code_some_trees_" ^ Int.toString m, ["p", "q"], some_trees m (vp, vq))) [1, 2, 3, 4, 5, 6]
+    val trees_counts = List.tabulate (length F.places, fn i => i + 1)
+    val () = List.app (fn m => define_term ("code_some_trees_" ^ Int.toString m, ["p", "q"], some_trees m (vp, vq))) trees_counts
     fun shorter m u =
       let
         val u = short u
@@ -193,7 +194,7 @@ struct
       in if m = 0 then u else case (inside m u, after (m + 1) (inside m u)) of
            (Node (_, _, [e, _]), SOME p) => sy ("code_some_trees_" ^ Int.toString m) [e, p] | _ => u end
     val short_symbols = List.concat (List.map (fn (i, _) => ["code_place_" ^ i, "code_some_" ^ i]) numbered) @ ["code_place_n"] @
-                        List.map (fn m => "code_some_trees_" ^ Int.toString m) [1, 2, 3, 4, 5, 6]
+                        List.map (fn m => "code_some_trees_" ^ Int.toString m) trees_counts
     val () = constructors := !constructors @ short_symbols
     fun rule_symbol ({name, ...} : rule) = "rule_" ^ name
     fun rule_code r = sy (rule_symbol r) []

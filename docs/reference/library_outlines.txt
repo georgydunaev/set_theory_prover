@@ -1045,10 +1045,12 @@ mktds/mktds_arithmetic_formulas | What a given formula says
 mktds/mktds_tree_order | The number of a part of a tree is smaller
 mktds/mktds_added_axioms | A theory with a class of axioms
 theory_with_axioms(d, z) is the coded theory d with the members of z as axioms. It proves c exactly if d proves k ⟶ c for a conjunction k of members of z.
+mktds/mktds_program_runs | The axioms that a program lists
+A run is a tree that shows each step of a program. theory_listed_by(p) is Peano arithmetic with the results of the program p as axioms. The programs list, besides the empty class, the recursively enumerable classes of trees; this last fact is not proved here.
 mktds/mktds_set_theory | ZF with numbers as a coded theory
 set_theory is Peano arithmetic with the axioms of ZF, a sign for membership and a quantifier for sets. The numbers are a set, and each is the set of the smaller ones.
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-70 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+89 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_proofs | Proofs that are trees
 If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
@@ -1087,7 +1089,7 @@ open_provability takes a formula a with the variable n to "a is provable at the 
 mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
 mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotation
-mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
+mktds/mktds_least_proof_search | A program searches for the least proof of "n is no proof of falsity"
 mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after another
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
@@ -1113,6 +1115,12 @@ mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
 mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
 If set_theory is consistent, it does not prove "falsity is not provable in set_theory", as Peano arithmetic does not for itself.
+mktds/mktds_listed_provability | Each such theory proves its own consistency scheme
+For each number n, theory_listed_by(p) proves that "n is no proof of falsity in this theory" is provable in it.
+mktds/mktds_listed_consistency | No such theory proves its consistency as one formula
+If theory_listed_by(p) is consistent, it does not prove "falsity is not provable in this theory".
+mktds/mktds_listed_selector | The selector of each such theory is primitive recursive
+least_listed_proof_selector(p) gives for each numeral n the least proof of "n is no proof of falsity in theory_listed_by(p)" in this theory, as a numeral. One program on trees computes it, as for Peano arithmetic.
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability

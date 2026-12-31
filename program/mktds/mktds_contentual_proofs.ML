@@ -38,7 +38,7 @@ struct
     (* |- c holds in h, from |- PA proves c *)
     fun held hc th = impE (iffE2 (R.holds_is_member (R.plain_is_code hc))) (P.theorem_in (R.plain_is_code hc) th)
     (* what a formula c says in h, if the numbers of the trees hs are put for its closed terms rs *)
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val r' = element hr'
     fun reading_at c rs hs =
       let val i = E.given (List.map A.member_set rs) (R.reading (R.environment_of []) c)

@@ -1,7 +1,7 @@
 (* program/mktds/mktds_consistency_selector.ML: PA proves of each number that it is no proof of falsity, or proves that this has a proof: the formula "n_ is
    a proof of a" satisfies isProofFormula for PA, and the least proof of "n_ is no proof of falsity" is a selector that PA verifies.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md. *)
-use "mktds/mktds_open_provability.ML";
+use "mktds/mktds_least_proofs.ML";
 structure MKTDSConsistencySelector =
 struct
   local
@@ -20,7 +20,7 @@ struct
          MKTDSExtensionNamed MKTDSExtensionTuples MKTDSExtensionSmaller MKTDSExtensionRefutation MKTDSExtensionInstances MKTDSExtensionOpenFormulas MKTDSOpenProvability
     open MKTDSExtensionTuples.Words
     val shows = E.shows
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
     val ha = assume (mem va M.trees)
     fun implication q = case q of Node ("Imp", _, [p, q]) => (p, q) | _ => raise MKTDS "implication"
@@ -189,52 +189,9 @@ struct
       in notI (concl h) (notE MKTDSProvabilityConditions.arithmetic_does_not_prove_consistency th) end
 
     (* ---- the selector ----
-       code_least_proof(r, t): t is the least number of a proof of the formula with the number r, at the numeral of n_. [WHY] For the formula "n_ is no
-       proof of falsity" this is a computable function of n_, written as a formula: the value is the least t for which a decidable formula holds. *)
-    val () = define_term ("code_proof_at_numeral", ["r", "t"], R.exists F.u_ (sy "code_and" [code_numeral (v F.u_) (v bound_name),
-          code_is_proof_of ((Var (V "t")), number "code_for_term" [(Var (V "r")), v F.u_])]))
-    val () = define_term ("code_least_proof", ["r", "t"], sy "code_and" [sy "code_proof_at_numeral" [(Var (V "r")), (Var (V "t"))],
-          A.forall F.z_ (oimp (code_less (v F.z_) (Var (V "t"))) (oneg (sy "code_proof_at_numeral" [(Var (V "r")), v F.z_])))])
-    val () = constructors := !constructors @ ["code_proof_at_numeral", "code_least_proof"]
-    fun code_proof_at (r, t) = sy "code_proof_at_numeral" [r, t]
-    fun code_least_proof (r, t) = sy "code_least_proof" [r, t]
-    (* for some y: y is the least proof, and each w that is the least proof is y *)
-    fun has_least_proof r = R.exists F.y_ (sy "code_and" [code_least_proof (r, v F.y_), A.forall F.w_ (oimp (code_least_proof (r, v F.w_)) (A.equal (v F.w_) (v F.y_)))])
-    val provable_has_least_proof =       (* a in trees: PA proves "a is provable at the numeral of n_" --> there is exactly one least proof *)
-      let
-        val (j, k, m, w) = (V "j", V "k", V "m", V "w")          (* [WHY] different names: least n u is used with u = m and u = w *)
-        val vk = Var k
-        val pr = P.point r
-        fun proves_at n u = ex_in k points (conj (numeral vk n) (proves_point (u, symbol "code_for_term" [pr, vk])))
-        fun least n u = conj (proves_at n u) (all_in j points (imp (less (Var j) u) (neg (proves_at n (Var j)))))
-        val (_, th) = open_theorem (oimp B (has_least_proof r)) (fn hn => fn q =>
-          let
-            val (p1, p2) = implication q
-            val n = element hn
-            val env = R.environment_of [(bound_name, hn)]
-            fun goal u = conj (least n u) (all_in w points (imp (least n (Var w)) (eq (Var w) u)))
-            val th = with_at (assume p1) (fn (hq, kq, p) => with_proof p (fn (hf, pf) =>
-              let val first = exInI k (conj (numeral vk n) (proves_point (element hf, symbol "code_for_term" [pr, vk]))) hq (andI2 kq pf)
-                  val c = code_proof_at (r, v F.y_)
-              in with_least env (F.y_, c) (ex_in m points (goal (Var m))) (hf, renamed_to (R.says env F.y_ c hf) first) (fn (hm, cm, minimal) =>
-                   let
-                     val u = element hm
-                     val own_ = renamed_to (least n u) (andI2 cm minimal)
-                     val hw = point_of (Var w)
-                     val hl = assume (least n (Var w))
-                     val e = by_three (hw, hm)
-                           (fn h => raa (eq (Var w) u) (notE (impE (allInE (andE2 own_) hw) h) (andE1 hl)))
-                           (fn e => e)
-                           (fn h => raa (eq (Var w) u) (notE (impE (allInE (andE2 hl) hm) h) (andE1 own_)))
-                   in exInI m (goal (Var m)) hm (andI2 own_ (allInI w points (impI (concl hl) e))) end) end))
-          in impI p1 (renamed_to p2 th) end)
-      in for_closed [hr] th end
-    val everywhere_exactly_one =         (* the same for all n_, if PA proves that a is provable at each numeral *)
-      let val h = assume (shows B)
-          val c = has_least_proof r
-          val sets = List.map (A.member_set o R.over []) [B, c]
-          val th = A.in_pa sets c (App (Known (allInE provable_has_least_proof hr), Known h))
-      in for_closed [hr] (impI (concl h) (A.generalised (F.name_of bound_name) th)) end
+       The least number of a proof of the formula, at the numeral of n_: MKTDSProofNotions.define_proof_codes. *)
+    structure Least = MKTDSLeastProofs (MKTDSArithmeticProofNotion)
+    val (provable_has_least_proof, everywhere_exactly_one) = (Least.provable_has_least_proof, Least.everywhere_exactly_one)
     val consistency_selector_is_total =  (* PA proves: each n_ has exactly one least proof of "n_ is no proof of falsity", at the numeral of n_ *)
       let val tn = plain_tree (R.over [plain_formula hbot] (oneg e_bot))
           val scheme = move shows (value_of_tree tn) consistency_scheme_provable_in_arithmetic
