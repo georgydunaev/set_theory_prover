@@ -106,7 +106,8 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
      theorem `BaseTheorems.comprehension`, on which the search is built; and `base_inference.ML`, whose theorems
      are computed from two tables of clauses (formulas and derivability): one function makes the closure
      theorem of each clause, another the induction over all of them.
-8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files
+8. **Later:** a REPL/session reading theory files (PLAN 8, point 4, is built for `.mktd1` files only; each language gets its
+   own session, if any); an encoding of theory files
    in MKTD3 for the self-metatheory.
 
 ## Checks of success

@@ -76,13 +76,13 @@ struct
                    done (polynomial_result (times vf vg) hi (rh, hh) proof))) end))))))))) | _ => wrong)))) | _ => wrong ())
 
     (* ---- the function of a program ----
-       program_function(j, i): the class of the pairs (n, y), where n is in i and the program j has the result y for n *)
+       function_of_program(j, i): the class of the pairs (n, y), where n is in i and the program j has the result y for n *)
     val [n0, w0] = [V "@n", V "@w"]                  (* [WHY] unusual names, so that no term put for a variable is caught *)
     fun function_rule j i = (n0, w0, conjs [mem (Var n0) i, is_tree (Var w0), computes j (Var n0) (Var w0)])
-    val _ = define_term ("program_function", ["j", "i"], let val (x, y, p) = function_rule vj vi in pairs_with x y p end)
+    val _ = define_term ("function_of_program", ["j", "i"], let val (x, y, p) = function_rule vj vi in pairs_with x y p end)
     fun own_unfolding u = unfold (MKTDSArithmeticModel.own_names u) u          (* with the names of the definition *)
-    fun function_of j i = sy "program_function" [j, i]
-    (* |- value(program_function(j, i), n) = y, for |- n in i and |- the program j has the result y for n *)
+    fun function_of j i = sy "function_of_program" [j, i]
+    (* |- value(function_of_program(j, i), n) = y, for |- n in i and |- the program j has the result y for n *)
     fun function_value hj (hn, hy, c) =
       let val i = case concl hn of Node (_, _, [_, i]) => i | _ => wrong ()
           val sets = List.map member_set [hj, hn, hy]

@@ -268,6 +268,7 @@ integration/alternating_continuous | Alternating functions are continuous
 integration/theorem_of_bernstein | The theorem of Bernstein in one place
 integration/slope_of_power_series | The slope at 0 of a function near a power series
 integration/uniform_slopes | Slopes of a family of functions and their continuity
+integration/slope_of_limits | The slope of a limit of functions with geometric steps
 integration/slopes_added | The slope of a function of two numbers along the diagonal
 integration/maximal_inequality | The maximal inequality of ergodic theory
 integration/limited_functions | Bounded integrable functions for a probability measure
@@ -394,6 +395,7 @@ functional_analysis/hille_yosida_converse | The converse of the theorem of Hille
 functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
 functional_analysis/dissipative_adjoint | Operators with an accretive adjoint operator generate contraction semigroups
 functional_analysis/isometric_flow | Groups of contractions
+functional_analysis/twice_moved_slope | A slope from the size of two steps
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
@@ -1122,6 +1124,22 @@ mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions a
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
 mktds/mktds_contentual_proofs | A given proof proves only what is true
 For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
+mktds/mktds_invariant_statements | One statement for all formulas of truth
+A formula t of truth meets Tarski's conditions up to the number z. The letter stands for any such formula: what Peano arithmetic proves for it, it proves for each.
+mktds/mktds_invariant_steps | The conditions go up by one
+If t meets the conditions up to z, next_truth(p, t) meets them up to z + 1. So there is a formula of truth for each number.
+mktds/mktds_invariant_conclusions | A number below z is no proof of falsity
+Each formula in a proof has a smaller number than the proof. So Peano arithmetic proves: if t meets the conditions up to z, z proves only what t calls true, and z is no proof of falsity.
+mktds/mktds_inner_runs | A program and its result, as a formula
+code_program_gives(p, x, y) says that some run shows: the program p has the result y for the input x.
+mktds/mktds_inner_run_values | Peano arithmetic follows primitive recursive programs
+It proves for each program on trees that it has exactly one result for each tree. A run lists the steps.
+mktds/mktds_uniform_selector | The selector of Section 3, verified for all numbers at once
+One primitive recursive program s: Peano arithmetic proves for all x that s(x) is a proof of "x is no proof of falsity". The program follows the numeral of x and builds a formula of truth and the proof that it meets the conditions up to x.
+mktds/mktds_inner_examples | Example 3 in Peano arithmetic
+Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
+mktds/mktds_inner_schemes | Proposition 2(i) in Peano arithmetic
+If Peano arithmetic proves "for all n, a", the scheme a(0), a(1), ... has a selector that it verifies.
 mktds/mktds_two_sequences | Two sequences, each defined from the other
 mktds/mktds_formula_levels | The levels of formulas
 The formulas Σₙ and Πₙ of Peano arithmetic. For n = 0 all quantifiers are bounded. A formula Σₙ₊₁ is a block of quantifiers "for some" before a formula Πₙ, and Πₙ₊₁ a block "for all" before a formula Σₙ.
@@ -1145,8 +1163,6 @@ mktds/mktds_complete_induction | Example 1: complete induction
 If p(x) follows from p(y) for all y < x, then p(x) for all x. The proof uses ordinary induction for "p(y) for all y < x".
 mktds/mktds_induction_selector | A selector for complete induction
 One primitive recursive function gives for each formula p a proof in Peano arithmetic of complete induction for p.
-mktds/mktds_inner_examples | Example 3 in Peano arithmetic
-Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
 mktds/mktds_inner_induction | Example 1 in Peano arithmetic
 Peano arithmetic proves for all formulas p at once: an explicit term is a proof of complete induction for p.
 mktds/mktds_chain_recursion | Recursion along a chain

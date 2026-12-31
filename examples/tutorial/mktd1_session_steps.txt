@@ -1,0 +1,6 @@
+lemma and_is_symmetric : forall z A B. z in A /\ z in B --> z in B /\ z in A;
+take z A B;
+assume h;
+show by andI (andE1 h) (andE2 h);
+show by andI (andE2 h) (andE1 h);
+qed;
