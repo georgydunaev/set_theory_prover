@@ -291,26 +291,11 @@ pre a:hover {{ text-decoration: underline; }}
 
 
 def fragments(text, directory):
-    """rules.html: the Type blocks with the comments above them; Thm_NAME.html: the proof of a theorem (Thm or Schema).
-    Both as written, with the symbols of SYMBOLS; the pages of the systems with a theory file show them."""
+    """Thm_NAME.html: the proof of a theorem (Thm or Schema) as written, with the symbols of SYMBOLS. The pages of the systems with
+    a theory file show it; the rules are entries of their own (program/obt/site/type_declarations.ML)."""
     os.makedirs(directory, exist_ok=True)
-    coloured = lines_of(text, False)
+    source, coloured = text.split("\n"), lines_of(text, False)
     symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else shown_name(t) if role == "bound" else t
-    shown = [[f'<span class="{role}">{html.escape(symbol(t, role))}</span>' if role else html.escape(symbol(t, role))
-              for t, role in line] for line in coloured]
-    source, rules, block = text.split("\n"), [], []
-    for line, parts in zip(source, shown):
-        if not line.strip():
-            block = [] if not any(not l.startswith("#") for l, _ in block) else block + [(line, "")]
-            continue
-        block.append((line, "".join(parts)))
-        if line == "End ;":
-            rules.append("\n".join(p for _, p in block))
-            block = []
-        elif line.rstrip().endswith(";") and any(l.startswith(("Schema ", "Thm ", "Example ", "Counterexample ", "Axm ", "discouraged ", "checked ")) for l, _ in block):
-            block = []
-    with open(os.path.join(directory, "rules.html"), "w", encoding="utf-8") as f:
-        f.write("\n\n".join(rules) + "\n")
     for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         start, end = m.span(2)
         first, last = text.count("\n", 0, start), text.count("\n", 0, end)
@@ -342,7 +327,7 @@ def main(argv=None):
     parser.add_argument("file")
     parser.add_argument("--html", metavar="PAGE", help="write an HTML page instead")
     parser.add_argument("--style", metavar="HREF", help="with --html: link this stylesheet (the pages of the site link css/site.css)")
-    parser.add_argument("--fragments", metavar="DIRECTORY", help="write the rules and the proofs as parts of HTML pages")
+    parser.add_argument("--fragments", metavar="DIRECTORY", help="write the proofs as parts of HTML pages")
     parser.add_argument("--ascii", action="store_true", help="show Pi, fn, -> as they are written")
     parser.add_argument("--word", metavar="NAME", action="append", default=[], help="show this name without its symbol: --word And")
     parser.add_argument("--no-numbers", action="store_true", help="no line numbers")

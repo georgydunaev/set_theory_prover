@@ -153,9 +153,14 @@ We check each axiom, under its name in the rules paper.
 \begin{itemize}[nosep]
 \item \code{extensionality}: every element of $M$ is a subset of $V_\kappa$, so two of them
 with the same elements are equal.
-\item The axioms of the first group (\code{upair\_members} to \code{power\_members}) hold by the
-definitions above. \code{mem\_rel\_members}, \code{circular\_permutation} and \code{transposition}
-also use that the Kuratowski pair is injective on sets.
+\item \code{upair\_members}, \code{intersection}, \code{complement}, \code{union\_members} and \code{power\_members} are
+the rows of the table, with ``is a set'' read as ``is in $V_\kappa$''. In \code{union\_members}, $x\in y\in a$ gives $x\in V_\kappa$, because
+$V_\kappa$ is transitive.
+\item \code{domain}, \code{product\_by\_v} and \code{image\_members} are rows of the table too. In the first two the second component $y$
+ranges over all of $M$, in the axiom and in the row alike, so a proper class $y$, for which $\langle x,y\rangle^M=\langle x,x\rangle$, makes no
+difference between them. In \code{image\_members} both components are sets: $x\in a$, and $y$ by the axiom.
+\item \code{mem\_rel\_members}, \code{circular\_permutation} and \code{transposition} hold by the table, because the Kuratowski pair is
+injective on sets.
 \item \code{pairing}, \code{union\_set}, \code{power\_set}, \code{infinity}: $V_\kappa$ is closed
 under pairs, unions and power sets and contains $\omega$, because $\kappa$ is an uncountable
 strong limit.

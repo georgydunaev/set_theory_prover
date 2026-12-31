@@ -500,7 +500,7 @@ Schema sup_is_positive (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine 
           (refl 0)
           n)
         (fst (fzero_lt_one K))))) ;
-Schema below_itself (a b : Scalar) (n : a < 0) (b0 : 0 < b) (h : |a - b| <= half * (-a)) : False :=
+Schema not_near_opposite (a b : Scalar) (n : a < 0) (b0 : 0 < b) (h : |a - b| <= half * (-a)) : False :=
   ((fn (p : 0 < -a) =>
       flt_not_le K (half * (-a)) (-a) (half_strict K (-a) p)
         (fle_trans K (-a) (-(a - b)) (half * (-a))
@@ -521,7 +521,7 @@ Schema sup_not_negative (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine
         (r. w.
            exists_elim
              (c. u.
-                below_itself K (Co h) (Co (h - c)) n
+                not_near_opposite K (Co h) (Co (h - c)) n
                   (positive_before_sup em K Co h s (h - c) (fsub_nonneg K c h (snd (snd u))) (fbelow K h c (fst u)))
                   (fle_eq K (|Co (h - c + c) - Co (h - c)|) (|Co h - Co (h - c)|) (half * (-Co h)) (half * (-Co h))
                      (eq_map Scalar Scalar (z. |Co z - Co (h - c)|) (h - c + c) h (calc h + (-c) + c = h  by algebra))

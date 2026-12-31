@@ -2,7 +2,7 @@
 
 `python3 tools/check_base_in_obt.py [DIR]` compiles the checker, writes all recorded proofs of BASE for it, and compares what it
 prints with the axioms and theorems of `BasePedestal`; about a minute, of it 15 seconds for the checker.
-Test: `tests/test_base_checker.py`. Plan for the other provers: `docs/want/SELF_HOSTING_PLAN.md`.
+Tests: `tests/test_base_checker.py`, `tests/test_base_checker_correct.py`. Plan for the other provers: `docs/want/SELF_HOSTING_PLAN.md`.
 
 The checker reads the text of proofs and prints a line for each theorem: its name and the formula that was proved,
 computed by the rules, never copied from the text. After the last proof it prints `end`. At the first
@@ -14,7 +14,40 @@ step that breaks a rule it prints `error: ...` and stops.
 - that the program computes what the rules of the file say: `obt_extract.ML` or `compile.obt`, `obt_runtime.ML`, the SML compiler.
 
 Not the SML of BASE, `base_recorder.ML`, `base_proof_words.ML`: they only find the proofs. That the axioms and the printed theorems are those
-of BASE is compared by the tool, as text. Nothing is proved about the checker in the theory file yet.
+of BASE is compared by the tool, as text.
+
+The part of the file that has to be read is smaller since the checker is proved correct, next section: the language, the axioms, how
+terms and formulas are put into one another, and `showForm`. The rules with hypotheses, the test of equality and the machine need no trust.
+
+## What is proved
+
+`base_checker_correct.obt`, theorem `checker_correct`: for every text `input`, `(main input)` consists of a line for each theorem, and then `end` or
+an error. Each line is a name and `(showForm p)`, and there is a proof of `p` by the five rules of `BasePedestal` alone, without hypotheses
+(`Theorem` in `base_rules.obt`). So the theorem contains the deduction theorem, which `base_rules.v` proves for the rules in Rocq.
+Check: `./obelisk check program/obt/checkers/base_checker_correct.obt`, 5 seconds. `tests/test_base_checker_correct.py` also makes mistakes in the checker, one at a
+time, and sees that the proof then fails.
+
+What it does not say:
+
+- that the compiled program computes what the rules of the file say;
+- that BASE is consistent, or that its axioms are those one wants;
+- that a text of an error is of a certain form: nothing after `error:` may be read as a theorem;
+- that a printed line can be read in one way only. A name may contain a parenthesis, and nothing is proved about such names;
+- that every correct proof is accepted. The recorded proofs are, as the tool shows.
+
+| File | Subject |
+|---|---|
+| `../std/bool_laws.obt` | what the tests `eqNat`, `lt`, `eqString` and the function `ite` say |
+| `proof_words_laws.obt` | tables, stacks, the store; for every checker |
+| `base_syntax_laws.obt` | equality of formulas; closed formulas stay closed |
+| `base_axioms_closed.obt` | the axioms are closed. A changed axiom has to be changed there too |
+| `base_rules.obt` | the claim: the five rules |
+| `base_deduction_laws.obt` | `weakening_law`, `frege_law`, `quantifier_law`: these schemas follow for all closed formulas by the rules, with new names for metavariables |
+| `base_deduction_theorem.obt` | hypotheses, and generalisation under them |
+| `base_checker_correct.obt` | each rule and each instruction |
+
+[WHY] The proofs use elimination rules of the types of the checker, such as `form_rec`, and no functions that call themselves: `./obelisk termination` does not see that
+`run` ends (each instruction hands on a shorter list of words), and the proof about `run` is by induction on this list, so it does not rest on it.
 
 ## Rules
 

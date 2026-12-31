@@ -30,7 +30,8 @@ from tools.sml_utils import sml_string  # noqa: E402
 TEXTS = REPO / "texts"
 SPEC = REPO / "docs/reference/library_outlines.txt"
 CORE = "mktd3_types.obt"           # the rules of MKTD3
-CORE_ROWS = {"prop": "Prop"}       # the rows of its outline that have another name than the symbol
+DECLARATION = "TypeDeclaration"
+PARTS = ("Rule", "Empty", "Remark")   # rows of library_rows.ML that are lines of the TypeDeclaration above them
 REST = "Further files"
 SML = "program/mktds"              # the "folder of texts" of the library over MKTDS
 URL = re.compile(r"https://[^\s<>]*[^\s<>.,;:)]")
@@ -180,19 +181,28 @@ class Outlines:
         order = list(dict.fromkeys(p for path in self.paths.values() for p in self.files.closure(path)))
         self.rows = rows_of(order, self.files)
         core = outline_parts.published(self.site, "MKTD3") if (self.site / "MKTD3/MKTD3_outline.html").exists() else ""
-        self.core = set(re.findall(r'<span id="([^"]+)"><span class="ol-num"', core))
+        self.core = set(re.findall(r'<span id="([^"]+)"><(?:span class="ol-num"|a class="ol-name")', core))
+        # symbol -> the row or the rule that gives it a type, in the rules of MKTD3
+        self.core_symbols = {}
+        for path in order:
+            if path.endswith("/" + CORE):
+                for _, row, _, symbol, _ in self.rows[path]:
+                    if symbol:
+                        self.core_symbols.setdefault(symbol, row)
         self.ids = {}       # path -> {name of a row: (folder of the library, id of its row)}
         self.symbols = {}   # path -> {symbol: the same of the row that gives it a type}
         # [WHY] A file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs: those are the symbols, no other theorems.
         separate_names("the libraries over MKTD3",
-                       {row for path in self.paths.values() if not path.endswith("_model.obt") for kind, row, *_ in self.rows[path] if kind != "Def"},
-                       {symbol for path in self.paths.values() for kind, _, _, symbol, _ in self.rows[path] if kind in ("Def", "Rul") and symbol})
+                       {row for path in self.paths.values() if not path.endswith("_model.obt") for kind, row, *_ in self.rows[path] if kind not in ("Def", DECLARATION, "Empty", "Remark")},
+                       {symbol for path in self.paths.values() for kind, _, _, symbol, _ in self.rows[path] if kind in ("Def", DECLARATION, "Rule") and symbol})
         for library in self.libraries:
             taken = set()
             for name in library.files():
                 here = self.ids[self.paths[name]] = {}
                 symbols = self.symbols[self.paths[name]] = {}
-                for _, row, _, symbol, _ in self.rows[self.paths[name]]:
+                for kind, row, _, symbol, _ in self.rows[self.paths[name]]:
+                    if kind in ("Empty", "Remark"):
+                        continue
                     free = row if row not in taken else f"{name.split('/')[1]}-{row}"
                     if free in taken:
                         raise SystemExit(f"library_outlines: two rows have the name {free}")
@@ -223,10 +233,28 @@ class Outlines:
         return [(shown, other) for shown, other in found if other]
 
     def core_row(self, symbol):
-        names = [symbol, CORE_ROWS.get(symbol, symbol)] + [f"{symbol}_{s}" for s in ("formation", "introduction", "elimination")]
-        row = next((name for name in names if name in self.core), symbol)
+        row = self.core_symbols.get(symbol, symbol)
         # [WHY] The outline of MKTD3 has no row for some of its rules; all of them stand at its beginning.
         return "../MKTD3/outline.html" + (f"#{html.escape(row)}" if row in self.core else "")
+
+    @staticmethod
+    def rules(parts, here, link, address):
+        """The lines of a TypeDeclaration, as part_lines of program/shared/html/minimal_system_pages.ML writes them."""
+        width, out, last = max((len(p[1]) for p in parts), default=0) + 2, [], None
+        for kind, row, _, _, text in parts:
+            if kind == "Rule":
+                out.append(f'  <span id="{html.escape(here[row][1])}"><a class="ol-name" href="{address}">{html.escape(row)}</a></span>'
+                           f'{" " * (width - len(row))}{ADDRESS.sub(link, text)}\n')
+            elif kind == "Empty":
+                out.append("  " + ("" if row == last else row).ljust(width) + comment_span(html.escape(text)))
+            else:
+                out.append("  " + comment_span(html.escape(text)))
+            last = row
+        return "".join(out)
+
+    def count(self, name):
+        """The number of the rows of a file."""
+        return sum(row[0] not in PARTS for row in self.rows[self.paths[name]])
 
     def section(self, library, number, name, title):
         path = self.paths[name]
@@ -257,16 +285,25 @@ class Outlines:
         wrong = sorted((set(laws) - set(self.symbols[path])) | {law for names in laws.values() for law in names if law not in here})
         if wrong:
             raise SystemExit(f"library_outlines: {name}: a line \"# Defining\" has a name without a row in this file: {', '.join(wrong)}")
-        for i, (kind, row, block, symbol, statement) in enumerate(self.rows[path], 1):
-            line = lines.get(symbol) or lines.get(re.sub(r"(_computation|_uniqueness)(_\d+)?$", "", row)) or lines[block]
+        entries, parts = [], {}     # the rows, and the lines of each TypeDeclaration
+        for found in self.rows[path]:
+            if found[0] in PARTS:
+                parts[found[2]].append(found)
+            else:
+                entries.append(found)
+                parts.setdefault(found[2], [])
+        for i, (kind, row, block, symbol, statement) in enumerate(entries, 1):
+            line = lines.get(symbol) or lines.get(row.partition(".")[0]) or lines[block]
             notes, examples = explained([] if block in said else above.get(block, []))
             said.add(block)
             word, of, definition = self.illustrated.get(here[row], (kind, "", None))
             shown = f'<a href="{address_of(definition)}" class="sym-link">{html.escape(of)}</a>' if definition else html.escape(of)
             out.append(f'<span id="{html.escape(here[row][1])}"><span class="ol-num">{number}.{i} </span>'
                        f'<span class="ol-kind ol-{kind}">{word} </span><a class="ol-name" href="{page}#L{line}">{html.escape(row)}</a>' +
-                       (f' <span class="ol-kind ol-{kind}">of</span> {shown}\n' if of else "\n") +
-                       "".join("  " + comment(n) for n in notes) + f"  {ADDRESS.sub(link, statement)}\n" +
+                       (f' <span class="ol-kind ol-{kind}">of</span> {shown}\n' if of else
+                        f" {ADDRESS.sub(link, statement)}\n" if kind == DECLARATION and statement else "\n") +
+                       "".join("  " + comment(n) for n in notes) +
+                       (self.rules(parts[block], here, link, f"{page}#L{line}") if kind == DECLARATION else f"  {ADDRESS.sub(link, statement)}\n") +
                        "".join("  " + comment(n) for n in examples))
             if symbol and self.symbols[path].get(symbol) == here[row]:
                 out += ["  " + comment_span(f'{word}, proved: <a href="{address_of(example)}">{html.escape(example[1])}</a>')
@@ -281,7 +318,7 @@ class Outlines:
             out.append("</span>")
         if unknown:
             print(f"library_outlines: {name}: no row for {', '.join(sorted(unknown))}")
-        return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[path])})</summary>' +
+        return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({self.count(name)})</summary>' +
                 "".join(comment(n) for n in head) + "".join(use_line(*used) for used in self.uses(name)) + "".join(out) + "</details>")
 
     def page(self, library):
@@ -293,9 +330,9 @@ class Outlines:
             sections = []
             for name, name_shown in files:
                 number += 1
-                width = max(width, len(f"{number}.{len(self.rows[self.paths[name]])} "))
+                width = max(width, len(f"{number}.{self.count(name)} "))
                 sections.append(self.section(library, number, name, name_shown))
-            count = sum(len(self.rows[self.paths[name]]) for name, _ in files)
+            count = sum(self.count(name) for name, _ in files)
             body.append(f'<details class="ol-sec" open><summary class="ol-head">{html.escape(title)} ({count})</summary>{"".join(sections)}</details>')
         title, downloads = html.escape(library.title), [("html", "html"), ("pdf", "pdf")]
         links = "|".join(f'<a href="../outlines/{library.folder}.{end}" download>{shown}</a>' for shown, end in downloads)

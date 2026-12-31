@@ -3,6 +3,8 @@ use "membership_lemmas.mktd3";
 
 section "Steps of transfinite recursion and the families of the ideal model";
 
+type Sigma;
+
 definition isLimitOrd (A : Class) : Prop := (And (isOrdClass A) (Pi (b : Class) (_ : (In b A)) -> (In (Succ b) A)));
 
 term theorem thm_limit_ordinal_successor_closure_proj :

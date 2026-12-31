@@ -107,7 +107,11 @@ How to tell it is achieved.
     (c), and "intended model" always means a fixed admissible structure (done in the text on
     2026-11-30; it stays a check for every later edit).
   - Each model article has a section with the soundness argument of (a), covering every rule
-    and axiom, read by a second reader (#8333, #8334).
+    and axiom, read by a second reader (#8333, #8334). (A session of Claude that had not written the
+    arguments read those of MKTD1A, MKTD2, MKTD3, NBGT and BASE on 2026-12-31 and repaired the gaps
+    that it found. Whether such a reading counts as the second reader is not decided. Open after it:
+    hypothesis (E) of mktd3_model.tex, that the conversion of the type checker, which ignores types,
+    accepts no more than typed conversion. The soundness of MKTD3 and of MKTD2 depends on it.)
   - The evidence register (#8125) has a row for every pedestal rule and every extension, naming
     its evidence or saying "none yet", and no page claims more than the register shows.
   - Every commit on main that changes a pedestal or a theorem passed the check of the changed
@@ -138,7 +142,7 @@ How to tell it is achieved.
     is gone (for example no PCheat_prf, PS1_prf or PHenkin_prf in Prf_p, no TEMPORARY block in
     mktd1/pedestal/typetheory.ML, no Ctx_t2Expre_tmp).
   - A check in the gate compares the primitive symbols of the datatypes with the signature of
-    the article (not yet written; tools/check_symbol_ctors.py is a starting point).
+    the article (done for MKTD1A and MKTD3 on 2026-12-31: tests/test_primitive_symbols.py).
   - Reader test: a logician who has not seen the code writes down the rules of each calculus
     from the article alone; every disagreement with the code becomes a ticket.
 
@@ -181,8 +185,8 @@ separately can be inconsistent together. Reflection with unrestricted comprehens
 liar paradox, and stratification exists to prevent exactly that.
 
 Where we are. The reflective principles have an argument on paper under restriction R (the soundness
-theorem of docs/reference/models/mktd1_model.tex, #8161), which the pedestal enforces for instances. No second
-reader has reviewed it, so docs/reference/extensions.txt calls none of them justified.
+theorem of docs/reference/models/mktd1_model.tex, #8161), which the pedestal enforces for instances. Claude read it a second
+time (goal 2); it is not decided whether that counts as the review, so docs/reference/extensions.txt calls none of them justified.
 
 Next steps. The reflective principles and class epsilon, all interpreted in one structure.
 

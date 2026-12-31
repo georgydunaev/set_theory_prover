@@ -1,0 +1,140 @@
+# program/obt/checkers/proof_words_laws.obt
+# Laws of what the proof checkers share (proof_words.obt): tables, the store, and the stacks.
+use "proof_words.obt";
+use "../std/bool_laws.obt";
+
+# ==== tables ====
+
+Const firstName (A : type) (t : (Table A)) |- (firstName A t) : String ;
+  Computation
+    (A : type) |- (firstName A (noEntry A)) =COMP= "" : String ;
+    (A : type) (x : String) (a : A) (t : (Table A)) |- (firstName A (entry A x a t)) =COMP= x : String ;
+End ;
+
+Const restOf (A : type) (t : (Table A)) |- (restOf A t) : (Table A) ;
+  Computation
+    (A : type) |- (restOf A (noEntry A)) =COMP= (noEntry A) : (Table A) ;
+    (A : type) (x : String) (a : A) (t : (Table A)) |- (restOf A (entry A x a t)) =COMP= t : (Table A) ;
+End ;
+
+Section (A : type) (x m : String) ;
+
+Schema found (a : A) (t : (Table A)) : (Id (Answer A) (lookUp A x (entry A x a t) m) (done A a))
+  := (ite_true (Answer A) (eqString x x) (done A a) (lookUp A x t m) (eqString_refl x)) ;
+
+Schema skip (a : (Answer A)) (t : (Table A))
+  : (Pi (h : (Fails (sameText x (firstName A t)))) (e : (Id (Answer A) (lookUp A x (restOf A t) m) a)) -> (Id (Answer A) (lookUp A x t m) a))
+  := (table_rec (t. (Pi (h : (Fails (sameText x (firstName A t)))) (e : (Id (Answer A) (lookUp A x (restOf A t) m) a)) -> (Id (Answer A) (lookUp A x t m) a)))
+       (fn (h : (Fails (sameText x ""))) (e : (Id (Answer A) (wrong A m) a)) => e)
+       (y. b. t. i. (fn (h : (Fails (sameText x y))) (e : (Id (Answer A) (lookUp A x t m) a)) =>
+         (trans (Answer A) (ite (Answer A) (eqString x y) (done A b) (lookUp A x t m)) (lookUp A x t m) a
+           (ite_false (Answer A) (eqString x y) (done A b) (lookUp A x t m) (different_strings x y h)) e))) t) ;
+
+End ;
+
+# ==== what holds for every element ====
+
+Type AllIn (A : type) (P(a : A) : type)
+  Formation
+    (l : (List A)) |- (AllIn A P l) : type ;
+  Introduction
+    # No rule of its own: (AllIn A P l) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (AllIn A P l) stands for what the Computation rules give, and is used as that is.
+  Computation
+    (AllIn A P (nil A)) =COMP= Unit : type ;
+    (a : A) (l : (List A)) |- (AllIn A P (cons A a l)) =COMP= (Sigma (h : (P a)) * (AllIn A P l)) : type ;
+  Uniqueness
+    # No rule of its own: (AllIn A P l) stands for what the Computation rules give, and what is unique there is unique here.
+End ;
+
+# if there is an answer, P holds for it
+Type IfDone (A : type) (P(a : A) : type)
+  Formation
+    (a : (Answer A)) |- (IfDone A P a) : type ;
+  Introduction
+    # No rule of its own: (IfDone A P a) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (IfDone A P a) stands for what the Computation rules give, and is used as that is.
+  Computation
+    (a : A) |- (IfDone A P (done A a)) =COMP= (P a) : type ;
+    (m : String) |- (IfDone A P (wrong A m)) =COMP= Unit : type ;
+  Uniqueness
+    # No rule of its own: (IfDone A P a) stands for what the Computation rules give, and what is unique there is unique here.
+End ;
+
+# P holds for all that is kept in a store
+Type AllKept (A : type) (P(a : A) : type)
+  Formation
+    (s : (Store A)) |- (AllKept A P s) : type ;
+    (bs : (Branches A)) |- (AllBranches A P bs) : type ;
+  Introduction
+    # No rule of its own: (AllKept A P s) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (AllKept A P s) stands for what the Computation rules give, and is used as that is.
+  Computation
+    (v : (Answer A)) (bs : (Branches A)) |- (AllKept A P (store A v bs)) =COMP= (Sigma (h : (IfDone A P v)) * (AllBranches A P bs)) : type ;
+    (AllBranches A P (noBranch A)) =COMP= Unit : type ;
+    (c : Nat) (s : (Store A)) (bs : (Branches A)) |- (AllBranches A P (branch A c s bs)) =COMP= (Sigma (h : (AllKept A P s)) * (AllBranches A P bs)) : type ;
+  Uniqueness
+    # No rule of its own: (AllKept A P s) stands for what the Computation rules give, and what is unique there is unique here.
+End ;
+
+Section (A : type) (P(a : A) : type) ;
+let Kept s := (AllKept A (a. (P a)) s) ;
+let KeptB bs := (AllBranches A (a. (P a)) bs) ;
+let Done a := (IfDone A (a. (P a)) a) ;
+
+Schema empty_kept : (Kept (emptyStore A)) := (pair (h. Unit) star star) ;
+
+# what is found in a store is what was kept there
+Schema recall_kept (s : (Store A)) : (Pi (cs : (List Nat)) (h : (Kept s)) -> (Done (recallFrom A cs s)))
+  := (store_rec (s. (Pi (cs : (List Nat)) (h : (Kept s)) -> (Done (recallFrom A cs s))))
+         (bs. (Pi (c : Nat) (cs : (List Nat)) (h : (KeptB bs)) -> (Done (recallBranch A c cs bs))))
+       (v. bs. i. (fn (cs : (List Nat)) => (list_rec Nat (cs. (Pi (h : (Kept (store A v bs))) -> (Done (recallFrom A cs (store A v bs)))))
+         (fn (h : (Kept (store A v bs))) => (fst h)) (c. cs. j. (fn (h : (Kept (store A v bs))) => (i c cs (snd h)))) cs)))
+       (fn (c : Nat) (cs : (List Nat)) (h : (KeptB (noBranch A))) => star)
+       (d. s. bs. i. j. (fn (c : Nat) (cs : (List Nat)) (h : (KeptB (branch A d s bs))) =>
+         (ite_cases (Answer A) (a. (Done a)) (eqNat c d) (recallFrom A cs s) (recallBranch A c cs bs) (v. (i cs (fst h))) (v. (j c cs (snd h)))))) s) ;
+
+Schema keep_kept (a : A) (p : (P a)) (cs : (List Nat)) : (Pi (s : (Store A)) (h : (Kept s)) -> (Kept (keepIn A cs a s)))
+  := (list_rec Nat (cs. (Pi (s : (Store A)) (h : (Kept s)) -> (Kept (keepIn A cs a s))))
+       (fn (s : (Store A)) => (store_rec (s. (Pi (h : (Kept s)) -> (Kept (keepIn A (nil Nat) a s)))) (bs. Unit)
+         (v. bs. i. (fn (h : (Kept (store A v bs))) => (pair (h. (KeptB bs)) p (snd h)))) star (d. s. bs. i. j. star) s))
+       (c. cs. i. (fn (s : (Store A)) => (store_rec (s. (Pi (h : (Kept s)) -> (Kept (keepIn A (cons Nat c cs) a s))))
+           (bs. (Pi (h : (KeptB bs)) -> (KeptB (keepBranch A c cs a bs))))
+         (v. bs. j. (fn (h : (Kept (store A v bs))) => (pair (h. (KeptB (keepBranch A c cs a bs))) (fst h) (j (snd h)))))
+         (fn (h : (KeptB (noBranch A))) => (pair (h. Unit) (i (emptyStore A) (empty_kept A (a. (P a)))) star))
+         (d. s. bs. j. k. (fn (h : (KeptB (branch A d s bs))) =>
+           (ite_cases (Branches A) (b. (KeptB b)) (eqNat c d) (branch A d (keepIn A cs a s) bs) (branch A d s (keepBranch A c cs a bs))
+             (v. (pair (h. (KeptB bs)) (i s (fst h)) (snd h))) (v. (pair (h. (KeptB (keepBranch A c cs a bs))) (fst h) (k (snd h))))))) s))) cs) ;
+
+End ;
+
+# ==== the output ====
+
+# R: what is claimed of the printed text; it has to hold for every message of an error
+Section (R(s : String) : type) (bad(m : String) : (R (cat "error: " m))) ;
+
+Schema finished_ok (xs : (List String)) (r : String) (h : (R r)) : (R (finished xs r))
+  := (list_rec String (xs. (R (finished xs r))) h (x. xs. i. (bad "an instruction has too many arguments\n")) xs) ;
+
+Schema pop_any (A : type) (k(x : A) (rest : (List A)) : String) (xs : (List A)) (h(x : A) (rest : (List A)) : (R (k x rest)))
+  : (R (pop A xs (x. rest. (k x rest))))
+  := (list_rec A (xs. (R (pop A xs (x. rest. (k x rest))))) (bad "something is missing before an instruction\n") (x. xs. i. (h x xs)) xs) ;
+
+Schema recalled_any (A : type) (k(x : A) : String) (a : (Answer A)) (h(x : A) : (R (k x))) : (R (recalled A a (x. (k x))))
+  := (answer_rec (a. (R (recalled A a (x. (k x))))) (x. (h x)) (m. (bad (cat m "\n"))) a) ;
+
+Schema pop_all (A : type) (P(a : A) : type) (k(x : A) (rest : (List A)) : String) (xs : (List A)) (p : (AllIn A (a. (P a)) xs))
+    (h(x : A) (rest : (List A)) (p : (P x)) (q : (AllIn A (a. (P a)) rest)) : (R (k x rest))) : (R (pop A xs (x. rest. (k x rest))))
+  := ((list_rec A (xs. (Pi (p : (AllIn A (a. (P a)) xs)) -> (R (pop A xs (x. rest. (k x rest))))))
+        (fn (p : Unit) => (bad "something is missing before an instruction\n"))
+        (x. xs. i. (fn (p : (AllIn A (a. (P a)) (cons A x xs))) => (h x xs (fst p) (snd p)))) xs) p) ;
+
+Schema recalled_all (A : type) (P(a : A) : type) (k(x : A) : String) (a : (Answer A)) (p : (IfDone A (a. (P a)) a)) (h(x : A) (p : (P x)) : (R (k x)))
+  : (R (recalled A a (x. (k x))))
+  := ((answer_rec (a. (Pi (p : (IfDone A (a. (P a)) a)) -> (R (recalled A a (x. (k x))))))
+        (x. (fn (p : (P x)) => (h x p))) (m. (fn (p : Unit) => (bad (cat m "\n")))) a) p) ;
+
+End ;

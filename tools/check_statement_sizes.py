@@ -3,7 +3,7 @@
 
 A symbol is a name, a number or one sign, as the outline shows it; parentheses and commas count, spaces and
 comments (# ...) do not. Every entry counts: definition, axiom, rule, theorem, lemma, type. The size of an entry is that
-of its largest statement: each rule of a type and each equation under "where" is a statement of its own. Read are the generated files SYSTEM_outline.txt, and
+of its largest statement: each equation under "where" is a statement of its own; each rule of a type is an entry, such as Sum.intro.1. Read are the generated files SYSTEM_outline.txt, and
 SYSTEM_library.json for a system without one.
 
 tests/oversized_statements.txt names the entries that were too large when the limit was set. [WHY] So a new one is
@@ -17,6 +17,8 @@ import sys
 
 REPO = Path(__file__).resolve().parents[1]
 LIMIT = 160
+# a line of a TypeDeclaration: a rule with its name (program/obt/site/type_declarations.ML), or the comment of a section without one
+RULE = re.compile(r"  ([^\s.]+\.(?:form|intro|elim|comp|uniq)(?:\.\d+)?)  +(.*)")
 KNOWN = REPO / "tests/oversized_statements.txt"
 COMMENT = re.compile(r"(^|\s)#\s.*")
 SYMBOL = re.compile(r"[^\W\d][\w']*|\d+|[^\s\w]")
@@ -56,6 +58,8 @@ def outline_statements(text):
         if line[0] != " ":
             words = line.split()
             entries.append([words[0], words[2 if words[1:2] == ["Schema"] else 1], ""])
+        elif RULE.match(line):
+            entries.append(["Rule", RULE.match(line)[1], RULE.match(line)[2] + "\n"])
         elif entries:
             entries[-1][2] += line + "\n"
     return [tuple(e) for e in entries]
@@ -68,7 +72,8 @@ def statements(generated):
         if outline.exists():
             found = outline_statements(outline.read_text(encoding="utf-8"))
         else:
-            found = [(e["kind"], e["name"], e["statement"]) for e in json.loads(path.read_text(encoding="utf-8"))["records"]]
+            found = [entry for e in json.loads(path.read_text(encoding="utf-8"))["records"]
+                     for entry in [(e["kind"], e["name"], e["statement"])] + [("Rule", r["name"], r["statement"]) for r in e.get("rules", ())]]
         for kind, name, statement in found:
             yield system, kind, name, size(statement)
 

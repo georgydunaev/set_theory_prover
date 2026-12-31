@@ -133,37 +133,39 @@ local
 
   (* ---- records ---- *)
 
-  (* (block, section, rule) for every rule of the file *)
-  val rules = List.concat (List.map
-    (fn TypeBlock (b, sections) => List.concat (List.map (fn (s, rs) => List.map (fn r => (b, s, r)) rs) sections)
-      | _ => []) blocks)
-  fun is_definition (_, _, { other, ... } : Rule) = Option.isSome other
-  fun defined f = List.exists (fn r => is_definition r andalso about (#3 r) = f) rules
-  (* (P : Prop) |- P : type; it has no symbol of its own *)
-  fun is_sort_rule (_, _, { subject = Meta _, ... } : Rule) = true
-    | is_sort_rule _ = false
-  fun is_symbol (r as (_, s, rule)) = s = "Formation" andalso not (is_sort_rule r) andalso not (defined (about rule))
-  fun is_logic (r as (_, s, _)) = is_sort_rule r orelse s = "Introduction" orelse s = "Elimination"
+  (* The blocks that declare a type are entries with their rules (obt/site/type_declarations.ML). [WHY] A block whose symbols stand for
+     something else is no type of its own: its symbols are abbreviations, each an entry with its definition. *)
+  fun is_definition ({ other, ... } : Rule) = Option.isSome other
+  fun defines (_, sections) = List.exists (fn (_, rs) => List.exists is_definition rs) (sections : (string * Rule list) list)
+  val type_blocks = List.mapPartial (fn TypeBlock b => SOME b | _ => NONE) blocks
+  val types = List.filter (not o defines) type_blocks
+  val definitions = List.concat (List.map (fn (_, sections) => List.filter is_definition (List.concat (List.map #2 sections))) type_blocks)
+  val notation : TypeTheoryPages.notation =
+    {term = shown_term_with unicode_signs, operand = shown_term_with unicode_signs, definition = fn (_, _, body) => shown_term body}
+  val written = TypeDeclarations.read ["Type"] (theory_file_text "obt/zfct.obt")
+  val declarations = List.map (fn (b, sections) =>
+    case List.find (fn (_, name, _) => name = b) written of
+        SOME (_, _, w) => (b, TypeTheoryPages.declaration notation (b, sections, w))
+      | NONE => raise Fail (source ^ ": the block " ^ b ^ " does not begin a line")) types
+  fun parts_of name = case List.find (fn (b, _) => b = name) declarations of SOME (_, (_, parts)) => parts | NONE => []
+  (* a symbol -> the type and the rule that introduce it *)
+  val introduced = List.concat (List.map (fn (b, sections) => List.concat (List.map (fn (s, rs) =>
+    List.mapPartial (fn (n, { subject = Sym (f, _), ... } : Rule) => SOME (f, (b, n)) | _ => NONE)
+      (ListPair.zip (TypeDeclarations.names (b, s, rs), rs))) sections)) types)
+  fun introduced_by f = Option.map #2 (List.find (fn (g, _) => g = f) introduced)
 
   val in_file = ("Source", theory_file_link from_record nameZFCT source)
   val assumed = ("Status", "Assumed. The type checker of theory files accepted it as well formed when this page was generated.")
 
-  fun symbol_record (_, _, rule as { subject, ... } : Rule) num =
-    {kind = "Symb", folder = "symbols", badge = ("badge-def", "Primitive"), num = num, name = about rule,
-     fields = [("Form", formula_cell (shown_term subject)), ("Formation rule", formula_cell (rule_text rule)), in_file],
-     text = rule_text rule}
-  fun definition_record (_, _, rule as { subject, other, ... } : Rule) num =
+  fun type_record (b, (parameters, _)) num =
+    {kind = type_declaration, folder = "types", badge = ("badge-def", "Type declaration"), num = num, name = b,
+     fields = (if parameters = "" then [] else [("Parameters", formula_cell parameters)]) @ [assumed, in_file], text = parameters}
+  fun definition_record (rule as { subject, other, ... } : Rule) num =
     let val (left, right) = (shown_term subject, shown_term (Option.valOf other)) in
       {kind = "Def", folder = "definitions", badge = ("badge-def", "Abbreviation"), num = num, name = about rule,
        fields = [("Abbreviation", formula_cell left), ("Stands for", formula_cell right), in_file],
        text = left ^ " " ^ M.sign {unicode = ":=", ascii = ":=", meaning = M.Page "glossary/math.html#definition", title = "stands for"} ^ " " ^ right}
     end
-  fun logic_record (r as (b, s, rule)) num =
-    {kind = "Rul", folder = "rules", badge = ("badge-def", "Rule of logic"), num = num,
-     name = if is_sort_rule r then "formula_is_type" else about rule,
-     fields = [("Rule", formula_cell (rule_text rule)), ("Section", html_escape (b ^ ", " ^ s)), assumed, in_file],
-     text = rule_text rule}
-
   (* an axiom with parameters is cited with all of them, as a rule whose subject is its name *)
   fun axiom_rule (name, premises, st) =
     { premises = premises, other = NONE, ty = st,
@@ -179,10 +181,7 @@ local
            fields = [("Rule", formula_cell (rule_text rule)), assumed, in_file], text = rule_text rule}
         end
     | logic_axiom_record _ _ = raise Fail "ZFCT generator: a rule of logic is an Axm block"
-  (* in the order of the file *)
-  val logic_records = List.concat (List.map
-    (fn TypeBlock (b, _) => List.map logic_record (List.filter (fn r as (b', _, _) => b' = b andalso is_logic r) rules)
-      | b => if is_logic_axiom b then [logic_axiom_record b] else []) blocks)
+  val logic_records = List.mapPartial (fn b => if is_logic_axiom b then SOME (logic_axiom_record b) else NONE) blocks
 
   fun meaning name =
     case name of
@@ -224,9 +223,9 @@ local
   val zfct_source =
     let
       val defs = List.map
-        (fn (_, _, { subject, other, ... } : Rule) =>
+        (fn ({ subject, other, ... } : Rule) =>
            "abbrev " ^ ascii_term subject ^ " := " ^ ascii_term (Option.valOf other) ^ ";")
-        (List.filter is_definition rules)
+        definitions
       val axms = List.concat (List.map
         (fn b as AxiomBlock (name, [], st) =>
               if is_logic_axiom b then [] else ["axiom " ^ name ^ " : " ^ ascii_term st ^ ";"]
@@ -260,14 +259,19 @@ local
     htP ("The entries are read from the theory file " ^ theory_file_link from_index nameZFCT source ^ ", which states the logic in natural deduction. " ^
          "A rule is written with its premises before " ^ s_derives ^ "; p : A says that p is a proof of the formula A.")
 in
-  val _ = publish
+  val _ = publish_with
+    {labels = #labels no_extras, levels = #levels no_extras, theory_file = #theory_file no_extras, below = #below no_extras,
+     json = #json no_extras, also_in = #also_in no_extras, entry_of = Option.map #2 o introduced_by, entries = #entries no_extras,
+     signs = #signs no_extras, remarks = #remarks no_extras, parts = parts_of}
     {system = nameZFCT, generator = "set_theory_prover/program/zfct/site/ZFCT_html_generator.ML",
      source = source, source_text = SOME zfct_source,
      subtitle = "ZFC set theory with the axiom of Tarski", about = about, articles = ["syntax", "axioms", "model"],
-     citations = ObtLabels.citations blocks,
-     sections = [("Language", records_of 1 (List.map symbol_record (List.filter is_symbol rules))),
-                 ("Abbreviations", records_of 2 (List.map definition_record (List.filter is_definition rules))),
-                 ("Rules of logic", records_of 3 logic_records),
+     (* a proof names the symbol of a rule; the page of its type lists the proof *)
+     citations = List.map (fn (user, cited) => (user, List.map (fn n => case introduced_by n of SOME (b, _) => b | NONE => n) cited))
+                   (ObtLabels.citations blocks),
+     sections = [("Types", records_of 1 (List.map type_record declarations)),
+                 ("Abbreviations", records_of 2 (List.map definition_record definitions)),
+                 ("Rule of classical logic", records_of 3 logic_records),
                  ("Axioms of ZFC with Tarski's axiom", records_of 4 axiom_records),
                  ("Theorems", records_of 5 theorem_records)]}
 end;

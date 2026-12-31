@@ -303,6 +303,7 @@ functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
 functional_analysis/stone_converse | The unitary group of a self-adjoint operator
+functional_analysis/unitary_exponential | The unitary group of a bounded self-adjoint operator as an exponential
 functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
 functional_analysis/invariant_core | Invariant domains are cores
@@ -363,6 +364,7 @@ functional_analysis/functions_on_spectrum | The functional calculus on the spect
 functional_analysis/spectral_mapping | The spectral mapping theorem
 functional_analysis/imaginary_number | The numbers i and -i among the scalars of an inner product space
 functional_analysis/complex_functions | The functional calculus for complex functions
+functional_analysis/complex_spectral_mapping | The spectral mapping theorem for complex functions
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
@@ -412,6 +414,7 @@ differential_geometry/real_charts | Charts with values in R^n
 # Smooth manifolds
 differential_geometry/smooth_between | Smooth maps and smooth atlases
 differential_geometry/smooth_atlas | The topology of a smooth atlas
+differential_geometry/inverse_on_manifold | The inverse function theorem on manifolds
 differential_geometry/maximal_atlas | The maximal smooth atlas
 # Tangent vectors
 differential_geometry/derivative_in_charts | The derivative in charts
@@ -530,6 +533,7 @@ differential_geometry/riemannian_isometry | A Riemannian isometry keeps the geod
 differential_geometry/mixed_isometries | Isometries of pseudospheres and pseudohyperbolic spaces
 differential_geometry/model_isometries | Rotations and Lorentz boosts
 differential_geometry/sphere_diameter | The diameter of the sphere
+differential_geometry/polar_coordinates | Polar coordinates and metrics A + q(x) B
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last

@@ -4,6 +4,7 @@
       theory MKTD3;   (theory MKTD2; in a .mktd2 file: the extension names the theory)
       use "file.mktd3";
       section "Name";   subsection "Name";
+      type NAME;   (the place of the declaration of the type NAME of theories/mktd3_types.obt in the theory file)
       abbrevType NAME (x y : TERM) (z : TERM) := TERM;   (a type)
       abbrevFm likewise (a formula); abbrevTerm, abbrevPrf NAME (params) : TYPE := TERM;
       definition NAME (params) : TYPE := TERM;   (a new symbol, equal to its body; TYPE is Prop or Class)
@@ -125,6 +126,13 @@ struct
       then String.substring (s, 1, n - 2)
       else fail file ("expected a name in quotes, got " ^ s)
     end
+
+  (* type NAME: the pedestal has the type already, so the declaration only says where the theory file and the outline show its rules
+     (decision systems/type-declarations). *)
+  fun typeName (file : string) (s : string) : string =
+    case String.tokens Char.isSpace s of
+        [n] => if CharVector.all (fn c => Char.isAlphaNum c orelse c = #"_") n then n else fail file ("type " ^ s ^ ": expected the name of a type")
+      | _ => fail file ("type " ^ s ^ ": expected one name")
 
   (* NAME : rest *)
   fun nameAndRest (file : string) (s : string) : string * string =
@@ -488,6 +496,7 @@ struct
         case firstWord d of
             ("section", q) => [Section (1, quoted p q)]
           | ("subsection", q) => [Section (2, quoted p q)]
+          | ("type", n) => (ignore (typeName p n); [])
           | ("constant", rest) => [Constant (declare p rest)]
           | ("axiom", rest) =>
               let val (n, st) = declare p rest
@@ -529,6 +538,7 @@ struct
     | SourceConstant of string * Term
     | SourceTheorem of { name: string, statement: Term, proof: Term option }
     | SourceSection of int * string           (* as Section *)
+    | SourceType of string
 
   fun sourceEntries (path : string) : (string * SourceEntry) list =
     let
@@ -539,6 +549,7 @@ struct
         case firstWord d of
             ("section", q) => [(p, SourceSection (1, quoted p q))]
           | ("subsection", q) => [(p, SourceSection (2, quoted p q))]
+          | ("type", n) => [(p, SourceType (typeName p n))]
           | ("constant", rest) =>
               let val (n, t) = nameAndRest p rest in [(p, SourceConstant (n, readTermTokens p n (tokens p n t)))] end
           | ("axiom", rest) =>
@@ -570,6 +581,7 @@ struct
         | (p, SourceDefinition { name, ty, term, ... }) => List.map (fn t => (p, name, t)) (getOpt (Option.map (fn u => [u]) ty, []) @ [term])
         | (p, SourceConstant (n, t)) => [(p, n, t)]
         | (_, SourceSection _) => []
+        | (_, SourceType _) => []
         | (p, SourceTheorem { name, statement, proof }) =>
             List.map (fn t => (p, name, t)) (statement :: getOpt (Option.map (fn u => [u]) proof, [])))
       (sourceEntries path))

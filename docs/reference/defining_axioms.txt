@@ -33,9 +33,9 @@ axm_size_limitation_intro: none | If |X| ≺ |V|, then X ∈ V.
 
 @ MKTD3
 # the row that declares membership; so is that of every symbol with a Type block
-axm_extensionality: In_formation
+axm_extensionality: In
 # equality of functions: equal values give equal functions
-pst_funext pst_funext_small: Id_formation
+pst_funext pst_funext_small: Id
 axm_heredity: none | A subclass of a set is a set.
 axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.
 axm_size_limitation: none | If |X| ∈ |V|, then X is a set.
@@ -112,48 +112,48 @@ replacement: none | If P relates each element of a to exactly one set, there is 
 choice: none | For a set of nonempty disjoint sets there is a set that has exactly one element in common with each.
 
 @ LEAN3
-propext: Eq_formation
-Quot_sound: Quot_formation
-choice_typing: Nonempty_formation
+propext: Eq
+Quot_sound: Quot
+choice.typing: Nonempty
 
 @ LEAN4
-propext: Eq_formation
-Quot_sound: Quot_formation
-choice_typing: Nonempty_formation
+propext: Eq
+Quot_sound: Quot
+choice.typing: Nonempty
 
 @ HoTT
 # which types are equal elements of a universe
-univalence: U_formation
+univalence: U
 
 @ DIHoTT
-univalence: U_formation
-leq_isProp leq_refl leq_trans leq_antisym leq_total: Leq_formation
-leq_first: i0_introduction
-leq_last ends_differ: i1_introduction
-nat_discrete: Nat_formation
+univalence: U
+leq_isProp leq_refl leq_trans leq_antisym leq_total: Leq
+leq_first: I
+leq_last ends_differ: I
+nat_discrete: Nat
 
 @ ISABELLE
-refl subst ext eq_reflection: eq_formation
-the_eq_trivial: The_formation
-impI mp: implies_formation
-mem_Collect_eq Collect_mem_eq: Collect_introduction
-someI: Eps_formation
-Suc_Rep_inject Suc_Rep_not_Zero_Rep: Suc_Rep_introduction
-typedef_nat: nat_formation
+refl subst ext eq_reflection: eq
+the_eq_trivial: The
+impI mp: implies
+mem_Collect_eq Collect_mem_eq: set
+someI: Eps
+Suc_Rep_inject Suc_Rep_not_Zero_Rep: ind
+typedef_nat: nat
 True_or_False: none | Each proposition is equal to True or to False: the logic is classical.
 
 @ Metamath
-ax_1 ax_2: wi_typing
-ax_3: wn_typing
-df_bi: wb_typing
-df_an: wa_typing
-df_or: wo_typing
-df_ex: wex_typing
-ax_4 ax_5 ax_10 ax_11: wal_typing
-ax_6 ax_7 ax_12 ax_13 df_cleq: wceq_typing
-ax_8 ax_9 df_clel ax_ext: wcel_typing
-df_sb: wsb_typing
-df_clab: cab_typing
+ax_1 ax_2: wi.typing
+ax_3: wn.typing
+df_bi: wb.typing
+df_an: wa.typing
+df_or: wo.typing
+df_ex: wex.typing
+ax_4 ax_5 ax_10 ax_11: wal.typing
+ax_6 ax_7 ax_12 ax_13 df_cleq: wceq.typing
+ax_8 ax_9 df_clel ax_ext: wcel.typing
+df_sb: wsb.typing
+df_clab: cab.typing
 ax_rep: none | Replacement: the images of the elements of a set under a functional relation are a set.
 ax_sep: none | Separation: the elements of a set with a property are a set.
 ax_nul: none | There is a set without elements.
