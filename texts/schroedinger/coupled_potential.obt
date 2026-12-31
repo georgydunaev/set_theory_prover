@@ -12,11 +12,11 @@ Section (Z : ComplexField) ;
 open scalar_signs (cf_reals Z) ;
 open complex_signs Z ;
 Schema real_sum_times (a b : Scalar) (z : Complex) : complex a *_Z z +_Z complex b *_Z z =_Z complex (a + b) *_Z z :=
-  (eq_trans Complex (complex a *_Z z +_Z complex b *_Z z) ((complex a +_Z complex b) *_Z z) (complex (a + b) *_Z z) (calc complex a *_Z z +_Z complex b *_Z z =_Z (complex a +_Z complex b) *_Z z by algebra)
-    (eq_map Complex Complex (y. y *_Z z) (complex a +_Z complex b) (complex (a + b)) (eq_sym Complex (complex (a + b)) (complex a +_Z complex b) (((fst (complex_laws Z)) a) b)))) ;
+  (eq_trans (calc complex a *_Z z +_Z complex b *_Z z =_Z (complex a +_Z complex b) *_Z z by algebra)
+    (eq_map (y. y *_Z z) (eq_sym (((fst (complex_laws Z)) a) b)))) ;
 Schema real_product_times (a b : Scalar) (z : Complex) : complex a *_Z (complex b *_Z z) =_Z complex (a * b) *_Z z :=
-  (eq_trans Complex (complex a *_Z (complex b *_Z z)) ((complex a *_Z complex b) *_Z z) (complex (a * b) *_Z z) (calc complex a *_Z (complex b *_Z z) =_Z (complex a *_Z complex b) *_Z z by algebra)
-    (eq_map Complex Complex (y. y *_Z z) (complex a *_Z complex b) (complex (a * b)) (eq_sym Complex (complex (a * b)) (complex a *_Z complex b) (((fst (snd (complex_laws Z))) a) b)))) ;
+  (eq_trans (calc complex a *_Z (complex b *_Z z) =_Z (complex a *_Z complex b) *_Z z by algebra)
+    (eq_map (y. y *_Z z) (eq_sym (((fst (snd (complex_laws Z))) a) b)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
@@ -36,42 +36,40 @@ Schema number_in (c : Scalar) (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X (fn
 Schema number_maps (c : Scalar) : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => c)) (fn (v : (el G)) => real c v)) :=
   (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) => ((snd (snd (snd (snd (snd (snd (fst s))))))) f a ((cf_real Z) c) v u)) ;
 Section (w1 : (NumFun (cf_reals Z) X)) (T : (Pi (x : X) -> prop)) (T0 : (IsNull (cf_reals Z) X L I T)) (mw : (IsMeasurable (cf_reals Z) X L I w1)) (h : (rel (ring (cf_reals Z)))) (bw : (BoundedOutside (cf_reals Z) X w1 h T)) (U : (Map G G)) (jU : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X w1) U)) ;
-Schema multiplied_once (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X w1) f)) := (l2_multiplied_in em Z complete X L I w rpart ipart join p w1 T T0 cc un uc pr mw h bw f a) ;
-Schema multiple_measurable (c : Scalar) : (IsMeasurable K X L I (fn (x : X) => c * w1 x)) := (measurable_multiple em K complete X L I w cc un uc c w1 mw) ;
+Schema multiplied_once (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X w1) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr mw bw a) ;
+Schema multiple_measurable (c : Scalar) : (IsMeasurable K X L I (fn (x : X) => c * w1 x)) := (measurable_multiple em complete w cc un uc mw) ;
 Schema multiple_function_bounded (c : Scalar) : (BoundedOutside K X (fn (x : X) => c * w1 x) (|c| * h) T) :=
-  (fn (x : X) (t : (Not (T x))) => (fle_eq K (|c| * |w1 x|) (|c * w1 x|) (|c| * h) (|c| * h) (eq_sym Scalar (|c * w1 x|) (|c| * |w1 x|) (fabs_mul K c (w1 x))) (refl (|c| * h)) (fmul_le K (|w1 x|) h (|c|) (fabs_nonneg K c) (bw x t)))) ;
+  (fn (x : X) (t : (Not (T x))) => (fle_eq (eq_sym fabs_mul) refl (fmul_le (fabs_nonneg c) (bw x t)))) ;
 Schema multiple_function_in (c : Scalar) (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X (fn (x : X) => c * w1 x)) f)) :=
-  (l2_multiplied_in em Z complete X L I w rpart ipart join p (fn (x : X) => c * w1 x) T T0 cc un uc pr (multiple_measurable em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c) (|c| * h) (multiple_function_bounded em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c) f a) ;
+  (l2_multiplied_in em complete w p T0 cc un uc pr (multiple_measurable em complete w p l s cc un uc pr q T0 mw bw jU) (multiple_function_bounded em complete w p l s cc un uc pr q T0 mw bw jU c) a) ;
 Schema multiple_maps (c : Scalar) : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => c * w1 x)) (fn (v : (el G)) => real c (U v))) :=
   (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) =>
-    (class_of_same em Z complete X L I w rpart ipart join p l G m B Q R s ((Scale ((cf_real Z) c)) ((mulReal Z X w1) f)) ((mulReal Z X (fn (x : X) => c * w1 x)) f)
-      (ScaleIn ((cf_real Z) c) ((mulReal Z X w1) f) (multiplied_once em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU f a)) (multiple_function_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c f a)
-      (same_everywhere Z X L I w ((Scale ((cf_real Z) c)) ((mulReal Z X w1) f)) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (fn (x : X) => (real_product_times Z c (w1 x) (f x))))
-      (real c (U v)) ((snd (snd (snd (snd (snd (snd (fst s))))))) ((mulReal Z X w1) f) (multiplied_once em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU f a) ((cf_real Z) c) (U v) (jU f a v u)))) ;
-Schema multiplier_symmetric : SymmetricOperator Space U := (multiplier_operator_symmetric em Z complete X L I w rpart ipart join p w1 T T0 cc un uc pr mw h bw l G m B Q R s q U jU) ;
+    (class_of_same em complete w p l s
+      (ScaleIn ((cf_real Z) c) ((mulReal Z X w1) f) (multiplied_once em complete w p l s cc un uc pr q T0 mw bw jU a)) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)
+      (same_everywhere w (fn (x : X) => real_product_times)) ((snd (snd (snd (snd (snd (snd (fst s))))))) ((mulReal Z X w1) f) (multiplied_once em complete w p l s cc un uc pr q T0 mw bw jU a) ((cf_real Z) c) (U v) (jU f a v u)))) ;
+Schema multiplier_symmetric : SymmetricOperator Space U := (multiplier_operator_symmetric em complete w p T0 cc un uc pr mw bw l s q jU) ;
 Schema class_above_multiple (c : Scalar) (o : (Forall (x : X) (t : (Not (T x))) -> c * w1 x <= h)) (k : (el G)) (z : (IsNonnegClass Z X L I rpart ipart G R k)) : (IsNonnegClass Z X L I rpart ipart G R (gadd G (real h k) (gneg G (real c (U k))))) :=
-  (nonneg_class_gap em Z complete X L I w rpart ipart join p l G m B Q R s (fn (x : X) => c * w1 x) (fn (x : X) => h) T T0 o (fn (f : Fun) (a : (InL2 f)) => (number_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q h f a)) (fn (f : Fun) (a : (InL2 f)) => (multiple_function_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c f a)) (fn (v : (el G)) => real h v) (fn (v : (el G)) => real c (U v)) (number_maps em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q h) (multiple_maps em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c) k z) ;
+  (nonneg_class_gap em Z complete X L I w rpart ipart join p l G m B Q R s (fn (x : X) => c * w1 x) (fn (x : X) => h) T T0 o (fn (f : Fun) (a : (InL2 f)) => (number_in em complete w p l s cc un uc pr q a)) (fn (f : Fun) (a : (InL2 f)) => (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)) (fn (v : (el G)) => real h v) (fn (v : (el G)) => real c (U v)) (number_maps em complete w p l s cc un uc pr q) (multiple_maps em complete w p l s cc un uc pr q T0 mw bw jU) k z) ;
 Schema above_multiple (c : Scalar) (o : (Forall (x : X) (t : (Not (T x))) -> c * w1 x <= h)) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (e : (rel (cf_ring Z))) (x : (el G)) (z : (NumberCone Space rpart n nq (fn (x : (el G)) => (IsNonnegClass Z X L I rpart ipart G R x)) e x)) :
     (NumberCone Space rpart n nq (fn (x : (el G)) => (IsNonnegClass Z X L I rpart ipart G R x)) e (gadd G (real h x) (gneg G (real c (U x))))) :=
-  (cone_gap_of_symmetric Space rpart ipart join p n nq (fn (x : (el G)) => (IsNonnegClass Z X L I rpart ipart G R x)) e (fn (v : (el G)) => real h v) (fn (v : (el G)) => real c (U v)) (symmetric_real_multiple Space h (fn (v : (el G)) => v) (fn (x y : (el G)) => (refl (ip Space x y)))) (symmetric_real_multiple Space c U (multiplier_symmetric em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU))
-    (fn (k : (el G)) (z : (IsNonnegClass Z X L I rpart ipart G R k)) => (class_above_multiple em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c o k z)) x z) ;
+  (cone_gap_of_symmetric Space rpart ipart join p n nq (fn (x : (el G)) => (IsNonnegClass Z X L I rpart ipart G R x)) e (fn (v : (el G)) => real h v) (fn (v : (el G)) => real c (U v)) (symmetric_real_multiple Space h (fn (v : (el G)) => v) (fn (x y : (el G)) => refl)) (symmetric_real_multiple c (multiplier_symmetric em complete w p l s cc un uc pr q T0 mw bw jU))
+    (fn (k : (el G)) (z : (IsNonnegClass Z X L I rpart ipart G R k)) => (class_above_multiple em complete w p l s cc un uc pr q T0 mw bw jU o z)) x z) ;
 Section (V : (NumFun (cf_reals Z) X)) (mV : (IsMeasurable (cf_reals Z) X L I V)) (M : (rel (ring (cf_reals Z)))) (bV : (BoundedOutside (cf_reals Z) X V M T)) (W : (Map G G)) (jW : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X V) W)) (c : (rel (ring (cf_reals Z)))) ;
 let sum_function := (fn (x : X) => V x + c * w1 x) ;
-Schema coupled_measurable : (IsMeasurable K X L I sum_function) := (measurable_sum em K complete X L I w cc un uc V mV (fn (x : X) => c * w1 x) (multiple_measurable em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c)) ;
-Schema coupled_bounded : (BoundedOutside K X sum_function (M + |c| * h) T) := (fn (x : X) (t : (Not (T x))) => (fle_trans K (|V x + c * w1 x|) (|V x| + |c * w1 x|) (M + |c| * h) (fabs_triangle K (V x) (c * w1 x)) (fle_add_both K (|V x|) M (|c * w1 x|) (|c| * h) (bV x t) ((multiple_function_bounded em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c) x t)))) ;
-Schema first_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X V) f)) := (l2_multiplied_in em Z complete X L I w rpart ipart join p V T T0 cc un uc pr mV M bV f a) ;
-Schema coupled_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X sum_function) f)) := (l2_multiplied_in em Z complete X L I w rpart ipart join p sum_function T T0 cc un uc pr (coupled_measurable em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c) (M + |c| * h) (coupled_bounded em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c) f a) ;
+Schema coupled_measurable : (IsMeasurable K X L I sum_function) := (measurable_sum em complete w cc un uc mV (multiple_measurable em complete w p l s cc un uc pr q T0 mw bw jU c)) ;
+Schema coupled_bounded : (BoundedOutside K X sum_function (M + |c| * h) T) := (fn (x : X) (t : (Not (T x))) => (fle_trans fabs_triangle (fle_add_both (bV x t) ((multiple_function_bounded em complete w p l s cc un uc pr q T0 mw bw jU c) x t)))) ;
+Schema first_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X V) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr mV bV a) ;
+Schema coupled_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X sum_function) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr (coupled_measurable em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW) (coupled_bounded em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c) a) ;
 Schema coupled_maps : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) (fn (v : (el G)) => (gadd G (W v) (real c (U v))))) :=
   (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) =>
-    (class_of_same em Z complete X L I w rpart ipart join p l G m B Q R s ((Sum ((mulReal Z X V) f)) ((mulReal Z X (fn (x : X) => c * w1 x)) f)) ((mulReal Z X sum_function) f)
-      ((fst (fst (fst Gr))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f a) (multiple_function_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c f a)) (coupled_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f a)
-      (same_everywhere Z X L I w ((Sum ((mulReal Z X V) f)) ((mulReal Z X (fn (x : X) => c * w1 x)) f)) ((mulReal Z X sum_function) f) (fn (x : X) => (real_sum_times Z (V x) (c * w1 x) (f x))))
-      (gadd G (W v) (real c (U v)))
-      ((fst (snd (snd (snd (snd (fst s)))))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f a) (multiple_function_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c f a) (W v) (real c (U v)) (jW f a v u) ((multiple_maps em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c) f a v u)))) ;
+    (class_of_same em complete w p l s
+      ((fst (fst (fst Gr))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c a) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW a)
+      (same_everywhere w (fn (x : X) => real_sum_times))
+      ((fst (snd (snd (snd (snd (fst s)))))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c a) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a) (W v) (real c (U v)) (jW f a v u) ((multiple_maps em complete w p l s cc un uc pr q T0 mw bw jU c) f a v u)))) ;
 # so W' = W + e U for each multiplication W' by V + e w
 Schema coupled_is (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) W')) (v : (el G)) : Id (el G) (W' v) (gadd G (W v) (real c (U v))) :=
-  (exists_elim (f. a. (related_same_vector Z Fun InL2 Same (fst l) Sum Zero Neg Scale Gr G m R (fst s) ((mulReal Z X sum_function) f) ((mulReal Z X sum_function) f) (coupled_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f (fst a)) (coupled_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f (fst a)) (W' v) (gadd G (W v) (real c (U v))) (jW' f (fst a) v (snd a)) ((coupled_maps em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c) f (fst a) v (snd a))
-      (same_everywhere Z X L I w ((mulReal Z X sum_function) f) ((mulReal Z X sum_function) f) (fn (x : X) => (refl (((mulReal Z X sum_function) f) x)))))) ((fst (fst s)) v)) ;
+  (exists_elim (f. a. (related_same_vector (fst l) Gr (fst s) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (jW' f (fst a) v (snd a)) ((coupled_maps em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c) f (fst a) v (snd a))
+      (same_everywhere w (fn (x : X) => refl)))) ((fst (fst s)) v)) ;
 End ;
 End ;
 End ;
