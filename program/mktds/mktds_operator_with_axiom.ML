@@ -93,6 +93,13 @@ struct
             val two = as_box sh (fn w => proves whole (oimp (oimp w vc) h)) two
           in exI g' (result g') h (andIs [sh, one, two]) end)
       in prove [b, d] [theory vd, operator vb vd, concl h_fixed] (allSetI a (close_def_with [c, g'] (sy "hasFixedPoints" [operator', whole]) (allSetI c th))) end
+    val provability_with_axiom_is_provability =       (* together: a notion of provability for d gives one for d with a *)
+      let val h = assume (sy "isProvabilityNotion" [vb, vd])
+          val [h1, h2, h3] = parts 3 (open_def h)
+          val theory' = impE (at [vd, va] (renamed theory_with_axiom_is_theory)) h1
+          val th = close_def_with [] (sy "isProvabilityNotion" [operator', whole])
+                     (andIs [theory', allSetE (impEs (at [vb, vd] operator_with_axiom) [h1, h2]) sa, allSetE (impEs (at [vb, vd] fixed_points_with_axiom) [h1, h2, h3]) sa])
+      in prove [b, d] [concl h] (allSetI a th) end
     (* e says that x is a proof of a --> falsity, x its free variable: such a proof is one of falsity from a. If d recognises these proofs and the other
        numbers, then d proves "it is provable from a that x is no such proof": the consistency scheme of d with a. [WHY] By cases: a number that is a
        proof makes "not a" provable, and then everything is provable from a. *)

@@ -43,7 +43,7 @@ struct
        ("hasSelectorTerms", ["w", "k", "q", "h", "d"], conjs [theory vd, proof_terms vw vk vd, refutation_terms vw vq vd, choice_terms vw vh vd]),
        (* t is a proof of "Bot --> x is no proof of Bot" *)
        ("isTermFromFalsity", ["t", "x", "w", "d"], conjs [set vt, set vx, proves vd (says vw (vt, oimp code_bot (oneg (says vw (vx, code_bot)))))]),
-       ("provesOnlyProvable", ["w", "b", "d"], all_sets [t, a] (proves vd (oimp (says vw (vt, va)) (value vb va))))]
+       ("provesOnlyProvable", ["w", "b", "d"], all_sets [t, a] (conj (set (value vb va)) (proves vd (oimp (says vw (vt, va)) (value vb va)))))]
     (* Section 5.2 of the paper: if x is a proof of Bot, apply t, a proof of "Bot --> x is no proof of Bot", to x; else x is refuted. *)
     val () = define_term ("consistency_selector", ["x", "t", "k", "q", "h"],
       chosen vh ((vx, code_bot), (value vk (pair vt vx), value vq (pair vx code_bot))))
@@ -101,49 +101,41 @@ struct
           in exI t body (Var t') (andI2 (andE1 th) here) end)
       in prove [x, w, k, q, h, d] (set vx :: system) th end
 
-    (* The same as a selector proof <s, u> in the sense of isSelectorProof: s(n) and f(n) are what the selector and the scheme name at n, which is
-       what isVerifier says of the formula "for all x, the selector proves that x is no proof of Bot". *)
+    (* The same as a selector proof <s, u> in the sense of isSelectorProof. The verifier is the formula v = "for all x, the selector proves that x
+       is no proof of Bot": isVerifier says that s(n) and f(n) are what the selector and the scheme name at n. *)
     val consistency_scheme_has_selector_proof =
       let
-        val whole = sy "code_all" [vc]
-        val rest = [eq vc selected, sy "isGeneralisedIn" [vc, vd], sy "isSeries" [vs, vi], sy "isSeries" [vf, vi], sy "isVerifier" [whole, vs, vf, vi, vp, vm]]
-        val [same, general, hs, hf, hv] = List.map assume rest
+        val whole = sy "code_all" [selected]
+        val (general, verifies) = (sy "isGeneralisedIn" [selected, vd], fn v => sy "isVerifier" [v, vs, vf, vi, vp, vm])
         val given = system @ [first_term vt]
         val vars = [x, t, w, k, q, h, d]
-        val z = fresh ()
-        val proved_ = impE (open_def general) (impE (replace z (proves vd (Var z)) (sym same)) (impEs (at (List.map Var vars) consistency_scheme_selected) (List.map assume given)))
-        val vv' = V "v"
-        val u = V "u"
-        fun goal u = sy "isSelectorProof" [u, vs, vf, vi, vp, vm, vd]
+        val proved_ = impE (open_def (assume general)) (impEs (at (List.map Var vars) consistency_scheme_selected) (List.map assume given))
+        val (u, v) = (V "u", V "v")
         fun claim u = sy "isSelectorProof" [vs, u, vf, vi, vp, vm, vd]
         val th = with_proof proved_ (fn (u', hu) =>
-          exI u (claim (Var u)) (Var u') (close_def_with [vv'] (claim (Var u')) (andIs [hs, hf,
-            exI vv' (conj (sy "isVerifier" [Var vv', vs, vf, vi, vp, vm]) (proof (Var u') (Var vv') vd)) whole (andI2 hv hu)])))
-      in prove (vars @ [c, s, f, i, p, m]) (given @ rest) th end
+          exI u (claim (Var u)) (Var u') (close_def_with [v] (claim (Var u'))
+            (exI v (conj (verifies (Var v)) (proof (Var u') (Var v) vd)) whole (andI2 (assume (verifies whole)) hu))))
+      in prove (vars @ [s, f, i, p, m]) (given @ [general, verifies whole]) th end
 
     (* ---- form (7) gives form (6): what has a selector is provable ---- *)
     val explicit_gives_provable =
       let
         val h = proves vd (says vw (vt, va))
         val link = only_provable vw vb vd
-        val (st, sa) = (assume (set vt), assume (set va))
-        val th = at_with [st, sa] [vt, va] (open_def (assume link))
-        val sets = [assume (set (says vw (vt, va))), assume (set (value vb va))]
-        val th = impEs (at_with sets [vd, says vw (vt, va), value vb va] proves_mp) [th, assume h]
-      in prove [t, a, w, b, d] [set vt, set va, set (says vw (vt, va)), set (value vb va), link, h] th end
+        val both = at_with [assume (set vt), assume (set va)] [vt, va] (open_def (assume link))
+        val th = impEs (at_with [proved_set (assume h), andE1 both] [vd, says vw (vt, va), value vb va] proves_mp) [andE2 both, assume h]
+      in prove [t, a, w, b, d] [set vt, set va, link, h] th end
     (* So no term is a selector for the scheme "x is no proof of b(Bot)", if d does not prove b(Bot). *)
     val inconsistency_scheme_has_no_selector =
       let
         val falsity_box = value vb code_bot
         val ne = oneg ve
-        val hs = [theory vd, sy "isProvabilityOperator" [vb, vd], sy "hasFixedPoints" [vb, vd],
-                  sy "isProofFormula" [ve, falsity_box, vb, vd], neg (proves vd falsity_box)]
+        val hs = [sy "isProvabilityNotion" [vb, vd], sy "isProofFormula" [ve, falsity_box, vb, vd], neg (proves vd falsity_box)]
         val link = only_provable vw vb vd
         val h = assume (proves vd (says vw (vt, ne)))
-        val se = andE1 (open_def (assume (List.nth (hs, 3))))
+        val se = andE1 (open_def (assume (List.nth (hs, 1))))
         val sn = is_set [se] ne
-        val s_box = at_with [sn] [ne] (andE1 (open_def (assume (List.nth (hs, 1)))))
-        val provable = impEs (at [vt, ne, vw, vb, vd] explicit_gives_provable) [assume (set vt), sn, proved_set h, s_box, assume link, h]
+        val provable = impEs (at [vt, ne, vw, vb, vd] explicit_gives_provable) [assume (set vt), sn, assume link, h]
         val no = impEs (at [ve, vb, vd] S.unprovability_of_inconsistency_not_provable) (List.map assume hs)
       in prove [e, w, b, d] (hs @ [link]) (allSetI t (notI (concl h) (notE no provable))) end
 
@@ -181,7 +173,7 @@ struct
                   fun one q = given [box_is_set [] u] (case q of Node (_, _, [_, g]) => shown g | _ => raise MKTDS "chooses")
               in close_def_with [r, b', t, s] (choice_terms b b d) (allSetIs [r, b', t, s] (andI2 (box_is_set [] u)
                    (close_def_with [a] (sy "isChosenTerm" [b, says' (vr, vb), vt, vs, y, d]) (allSetI a (andI2 (one yes) (one no)))))) end
-            val link = close_def_with [t, a] (only_provable b b d) (allSetIs [t, a] (shown (oimp (says' (vt, va)) (value b va))))
+            val link = close_def_with [t, a] (only_provable b b d) (allSetIs [t, a] (andI2 (box_is_set [] va) (shown (oimp (says' (vt, va)) (value b va)))))
             val same = sym (T.top_value (b, open_proof, is_set [] open_proof))
           in andIs [consistent_, close_def_with [] (sy "hasSelectorTerms" [b, b, b, b, d]) (andIs [theory_d, terms_, refutes, chooses]), link, same] end
       in T.example (zero, zero) T.top_values T.top_facts (fn _ => code_bot) (T.example_top, fn _ => []) more last_part end
@@ -202,6 +194,6 @@ struct
                val z = fresh ()
                val th = impE (impI (set (value b va)) (shown (oimp code_bot (value b va)))) (box_of (sa, va))
                val th = impE (replace z (proves d (oimp (Var z) (value b va))) (sym is_bot)) th
-             in andI2 no (exI c (only_provable (Var c) b d) never (close_def_with [t, a] (only_provable never b d) (allSetIs [t, a] th))) end) end
+             in andI2 no (exI c (only_provable (Var c) b d) never (close_def_with [t, a] (only_provable never b d) (allSetIs [t, a] (andI2 (box_of (sa, va)) th)))) end) end
   end
 end;

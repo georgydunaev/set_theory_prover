@@ -578,6 +578,22 @@ struct
         val th = impE (impI (concl h_name) (E.given (A.member_set i_numeral :: [is_set sets_ua (pair vu va)]) (impE (impI (concl hi) th) i_numeral))) number_of_pair
       in close_def_with [i, u, a, e_] (sy "isProofPredicate" [proof_predicate, M.proof_names, A.pa])
            (allSetIs [i, u, a, e_] (impIs [concl h_named, concl h_inst] th)) end
+    val pa = A.pa
+    (* what a selector proof needs PA to know about its own proofs. So the theorems on selector proofs hold for PA without premises. *)
+    val proofs_of_arithmetic = close_def_with [] (sy "isProofNotion" [proof_predicate, M.proof_names, A.numerals, pa])
+          (andIs [A.arithmetic_is_theory, A.arithmetic_has_instances, proof_predicate_of_arithmetic])
+    local
+      open MKTDSSelectorProofs
+      val (s, f) = (V "s", V "f")
+      val (vs, vf) = (Var s, Var f)
+      fun for_arithmetic th =
+        let val h = assume (sy "isSelectorProof" [vs, vu, vf, A.numerals, proof_predicate, M.proof_names, pa])
+        in allIs [s, u, f] (impI (concl h) (impEs (at_with [] [vs, vu, vf, A.numerals, proof_predicate, M.proof_names, pa] (MKTDSArithmeticLaws.renamed th))
+             [proofs_of_arithmetic, h, MKTDSArithmeticModel.arithmetic_is_consistent])) end
+    in
+      val arithmetic_selector_is_right = for_arithmetic consistent_selector_is_right
+      val no_arithmetic_selector_for_falsity = for_arithmetic no_selector_for_falsity
+    end
     (* the consistency scheme of PA, instance by instance: for each u with a number, PA proves "u is no proof of Bot" *)
     val consistency_instances_provable =
       impEs (at_with [] [code_bot, proof_predicate, M.proof_names, A.pa] MKTDSSelectorProofs.unprovable_is_instance_provable)

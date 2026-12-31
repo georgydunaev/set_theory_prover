@@ -1,7 +1,7 @@
 # What the definitions of the library Selector proofs (program/mktds/) say: NAME | comment, in the order of the outline when the line was written.
 # tools/library_outlines.py puts the comment under the name in the outline; a name of another row in it becomes a link.
 # A new definition gets a line here: what the thing is or what the predicate says, with the letters of the definition, one sentence, at most
-# about 25 words. The tool prints the definitions that have none.
+# about 25 words. " | Example: ..." and " | Counterexample: ..." may follow in the same line; each gets its own line in the outline. The tool prints the definitions that have none.
 code_bot | the code of falsity ⊥: the constant with the name "Bot"
 implication_sign | the code of the sign of implication: the constant with the name "Imp"
 code_imp | the code of the formula a ⟶ b, where a and b are the codes of its parts
@@ -33,11 +33,14 @@ isSubstitution | e is the result of the substitution of t for the variable x in 
 isInstance | e is the instance of the open formula c at t: t is substituted for the variable with the empty name ∅
 hasInstances | for each n in i, d proves the implication from ∀x. c to each instance e of c at n
 isProofPredicate | for each name t that m gives a pair ⟨u, a⟩, d proves the instance p(t) if u is a proof of a from d, and otherwise refutes it
-isVerifier | v is the formula ∀x. c(x), where for each n in i, c(n) is p(t) for some name t that m gives the pair ⟨s(n), f(n)⟩
-isSelectorProof | s and f are series over i, and u proves in d a formula v that says "for all n, s(n) is a proof of f(n)", see isVerifier
+isProofNotion | what d knows of its own proofs: it contains propositional logic, proves the instances at i of what it proves for all x, and p is its proof predicate | Example: proof_predicate and proof_names for peano_arithmetic, with the numerals as i, see proofs_of_arithmetic
+refutesEachProof | for each name t of a pair ⟨u, a⟩, d refutes p(t), so it proves of each named u that u is no proof of a | Example: peano_arithmetic with a = ⊥, see consistency_instances_provable | Counterexample: a formula a that has a proof with a name in m, for a consistent d
+isVerifier | s and f are series over i, and v is the formula ∀x. c(x), where for each n in i, c(n) is p(t) for some name t that m gives the pair ⟨s(n), f(n)⟩
+isSelectorProof | u proves in d a formula v that says "for all n, s(n) is a proof of f(n)", see isVerifier
 isDirected | for all indices j, k in i there is an n in i such that the theory of r at n contains those at j and at k
 isProvabilityOperator | the map b from a to the formula "a is provable" satisfies the derivability conditions of Hilbert, Bernays and Löb in the theory d
 hasFixedPoints | for each formula a there is a formula g such that d proves both directions of g ⟷ (b(g) ⟶ a)
+isProvabilityNotion | the map b says in the theory d what is provable: it satisfies the derivability conditions and has fixed points. Then the theorems of Löb and Gödel hold for d | Example: arithmetic_provability for peano_arithmetic, see provability_of_arithmetic | Counterexample: for a consistent d, the map b(a) = a satisfies the conditions, but has no fixed point for ⊥
 isProofFormula | d proves e ⟶ b(a), e ⟶ b(e), ¬e ⟶ b(¬e), and b(a) ⟶ c if it proves e ⟶ c, for c = ⊥ and c = b(⊥)
 isImplication | c is the code of an implication: c = code_imp(a, b) for some sets a, b
 isTruthClass | t is the class of formulas that are true when the atoms in w are true: ⊥ is not in t, and implications follow the truth table
@@ -49,7 +52,7 @@ hasChoiceTerms | the term h((r, b), (t, s)) acts in d as t if r is a proof of b,
 isGeneralisedIn | if d proves c, then d proves the universal formula ∀x. c, where x is the variable with the empty name
 hasSelectorTerms | d is a theory with the operations on proof terms that an explicit selector needs: application k, refutation q and choice h
 isTermFromFalsity | d proves that the term t is a proof of the formula "⊥ ⟶ x is no proof of ⊥"
-provesOnlyProvable | for each term t and formula a, d proves: if t is a proof of a, then a is provable, that is, b(a)
+provesOnlyProvable | for each term t and formula a, b(a) is a set and d proves: if t is a proof of a, then a is provable, that is, b(a)
 consistency_selector | the term h((x, ⊥), (k(t, x), q(x, ⊥))), which chooses k(t, x) if x is a proof of ⊥, and q(x, ⊥) if not
 selected_consistency | the formula "consistency_selector(x, t, k, q, h) is a proof of: x is no proof of ⊥"
 extension_tower | the family of the theories d, d + f(0), d + f(0) + f(1), ...: all pairs ⟨n, a⟩ where a is in d or is f(k) for some k < n

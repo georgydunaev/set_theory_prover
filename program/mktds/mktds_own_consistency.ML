@@ -184,12 +184,12 @@ struct
     val b = V "b" val vb = Var b
     val operator_ = sy "isProvabilityOperator" [vb, extended]
     val recognised = sy "isProofFormula" [proof_code, code_bot, vb, extended]
-    val fixed_ = sy "hasFixedPoints" [vb, extended]
+    val provability_ = sy "isProvabilityNotion" [vb, extended]
     val own_scheme_provable =          (* extended_mktds proves: for each x, "x is no proof of falsity in coded_mktds" is provable *)
       allI b (impIs [operator_, recognised] (impEs (at_with [] [proof_code, vb, extended] (MKTDSArithmeticLaws.renamed S.consistency_scheme_provable))
         [extended_mktds_is_theory, assume operator_, assume recognised]))
     val own_scheme_not_strongly_provable =       (* but not the one formula, if it is consistent *)
-      allI b (impIs [operator_, fixed_, recognised, consistent extended] (impEs (at_with [] [proof_code, vb, extended] (MKTDSArithmeticLaws.renamed S.consistency_scheme_not_strongly_provable))
-        [extended_mktds_is_theory, assume operator_, assume fixed_, assume recognised, assume (consistent extended)]))
+      allI b (impIs [provability_, recognised, consistent extended] (impEs (at_with [] [proof_code, vb, extended] (MKTDSArithmeticLaws.renamed S.consistency_scheme_not_strongly_provable))
+        [assume provability_, assume recognised, assume (consistent extended)]))
   end
 end;
