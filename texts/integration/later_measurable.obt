@@ -19,35 +19,35 @@ abbrevFm ContinuousAfterStart := (Forall (t1 : Scalar) (p0 : 0 < t1) (y1 : Vec F
 # Example: h(t, y) = 1/t, with C = 1/e. Counterexample: h(t, y) = t.
 abbrevFm BoundedAfter := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (C : Scalar) * (Forall (t : Scalar) (l : e <= t) (y : Vec F) -> |(h t) y| <= C))) ;
 Schema size_shift_near (s s1 b r : Scalar) (l : |s - s1| < r) : |(|s| + b) - (|s1| + b)| < r :=
-  (fle_lt_trans K (|(|s| + b) - (|s1| + b)|) (|s - s1|) r (fle_eq K (| |s| - |s1| |) (|(|s| + b) - (|s1| + b)|) (|s - s1|) (|s - s1|) (eq_map Scalar Scalar (z. |z|) (|s| - |s1|) ((|s| + b) - (|s1| + b)) (calc |s| - |s1| = (|s| + b) - (|s1| + b) by algebra))
-    (refl (|s - s1|)) (norm_moves_less K Line s s1)) l) ;
+  (fle_lt_trans (fle_eq (eq_map (z. |z|) (calc |s| - |s1| = (|s| + b) - (|s1| + b) by algebra))
+    refl (norm_moves_less K Line s s1)) l) ;
 # [WHY] The points (s, y) of K x F are given here by two maps a1 and a2 on a normed space A. With the product space itself the checker needs too many steps.
 Section (A : NormedSpace K) (a1 : (Pi (p : (el (vecs A))) -> (rel (ring K)))) (a2 : (Pi (p : (el (vecs A))) -> (el (vecs F)))) (m1 : (Forall (p q : (el (vecs A))) -> |a1 p - a1 q| <= |p -_A q|_A)) (m2 : (Forall (p q : (el (vecs A))) -> |a2 p -_F a2 q|_F <= |p -_A q|_A)) ;
 Schema shifted_along_near (b e r : Scalar) (e0 : 0 < e) (a p : Vec A) (k : (Forall (t : Scalar) (y : Vec F) (l : |t - (|a1 a| + b)| < r) (l' : |y -_F a2 a|_F < r) -> |(h t) y - (h (|a1 a| + b)) (a2 a)| <= half * e)) (l : |p -_A a|_A < r)
   : |(h (|a1 p| + b)) (a2 p) - (h (|a1 a| + b)) (a2 a)| < e :=
-  (fle_lt_trans K (|(h (|a1 p| + b)) (a2 p) - (h (|a1 a| + b)) (a2 a)|) (half * e) e
-    (k (|a1 p| + b) (a2 p) (size_shift_near K F h (a1 p) (a1 a) b r (fle_lt_trans K (|a1 p - a1 a|) (|p -_A a|_A) r (m1 p a) l)) (fle_lt_trans K (|a2 p -_F a2 a|_F) (|p -_A a|_A) r (m2 p a) l)) (fhalf_less K e e0)) ;
+  (fle_lt_trans
+    (k (|a1 p| + b) (a2 p) (size_shift_near h (fle_lt_trans (m1 p a) l)) (fle_lt_trans (m2 p a) l)) (fhalf_less e0)) ;
 Schema shifted_along_continuous (c : ContinuousAfterStart K F h) (b : Scalar) (b0 : 0 < b) : IsContinuousMap K A Line (fn (p : Vec A) => (h (|a1 p| + b)) (a2 p)) :=
-  (fn (a : Vec A) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. k. (norm_within_intro K A Line (fn (p : Vec A) => (h (|a1 p| + b)) (a2 p)) a e r (fst k)
-      (fn (p : Vec A) (l : |p -_A a|_A < r) => (shifted_along_near K F h A a1 a2 m1 m2 b e r e0 a p (snd k) l))))
-    (c (|a1 a| + b) (fadd_pos_right K (|a1 a|) b (fabs_nonneg K (a1 a)) b0) (a2 a) (half * e) (fhalf_of_pos K e e0)))) ;
+  (fn (a : Vec A) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. k. (norm_within_intro (fst k)
+      (fn (p : Vec A) (l : |p -_A a|_A < r) => (shifted_along_near m1 m2 e0 (snd k) l))))
+    (c (|a1 a| + b) (fadd_pos_right fabs_nonneg b0) (a2 a) (half * e) (fhalf_of_pos e0)))) ;
 Schema not_zero_near (p y : Vec A) (l : |y -_A p|_A < |a1 p|) (e : a1 y = 0) : False :=
-  (flt_not_le K (|a1 y - a1 p|) (|a1 p|) (fle_lt_trans K (|a1 y - a1 p|) (|y -_A p|_A) (|a1 p|) (m1 y p) l)
-    (fle_of_eq K (|a1 p|) (|a1 y - a1 p|) (eq_sym Scalar (|a1 y - a1 p|) (|a1 p|) (eq_trans Scalar (|a1 y - a1 p|) (| -(a1 p)|) (|a1 p|)
-      (eq_map Scalar Scalar (z. |z|) (a1 y - a1 p) (-(a1 p)) (eq_trans Scalar (a1 y - a1 p) (0 - a1 p) (-(a1 p)) (eq_map Scalar Scalar (z. z - a1 p) (a1 y) 0 e) (calc 0 - a1 p = -(a1 p) by algebra))) (fabs_neg K (a1 p)))))) ;
+  (flt_not_le (fle_lt_trans (m1 y p) l)
+    (fle_of_eq (eq_sym (eq_trans
+      (eq_map (z. |z|) (eq_trans (eq_map (z. z - a1 p) e) (calc 0 - a1 p = -(a1 p) by algebra))) fabs_neg)))) ;
 Schema zeros_closed : HasRoomOutside K A (fn (p : Vec A) => a1 p = 0) :=
-  (fn (p : Vec A) (n : Not (a1 p = 0)) => (exists_intro (r. Both (0 < r) (Forall (y : Vec A) (l : |y -_A p|_A < r) -> Not (a1 y = 0))) (|a1 p|)
-    (both (0 < |a1 p|) (Forall (y : Vec A) (l : |y -_A p|_A < |a1 p|) -> Not (a1 y = 0)) (both (0 <= |a1 p|) (Not (0 = |a1 p|)) (fabs_nonneg K (a1 p)) (fn (o : 0 = |a1 p|) => n (norm_definite K Line (a1 p) (eq_sym Scalar 0 (|a1 p|) o))))
-      (fn (y : Vec A) (l : |y -_A p|_A < |a1 p|) (e : a1 y = 0) => not_zero_near K F h A a1 a2 m1 m2 p y l e)))) ;
+  (fn (p : Vec A) (n : Not (a1 p = 0)) => (exists_intro (|a1 p|)
+    (both (both fabs_nonneg (fn (o : 0 = |a1 p|) => n (norm_definite K Line (a1 p) (eq_sym o))))
+      (fn (y : Vec A) (l : |y -_A p|_A < |a1 p|) (e : a1 y = 0) => not_zero_near h m1 m2 l e)))) ;
 End ;
 let Pair := (normedProduct K (fieldNormed K) F) ;
 let Pt := (XYPairs Scalar (Vec F)) ;
 Schema first_part_less (p q : Pt) : |fst p - fst q| <= |p -_Pair q|_Pair := (first_moves_less K Line F p q) ;
-Schema second_part_less (p q : Pt) : |snd p -_F snd q|_F <= |p -_Pair q|_Pair := (second_moves_less K Line F p q) ;
+Schema second_part_less (p q : Pt) : |snd p -_F snd q|_F <= |p -_Pair q|_Pair := second_moves_less ;
 Schema shifted_pairs_continuous (c : ContinuousAfterStart K F h) (b : Scalar) (b0 : 0 < b) : IsContinuousMap K Pair Line (fn (p : Pt) => (h (|fst p| + b)) (snd p)) :=
-  (shifted_along_continuous K F h Pair (fn (p : Pt) => fst p) (fn (p : Pt) => snd p) (fn (p q : Pt) => first_part_less K F h p q) (fn (p q : Pt) => second_part_less K F h p q) c b b0) ;
+  (shifted_along_continuous K F h Pair (fn (p : Pt) => fst p) (fn (p : Pt) => snd p) (fn (p q : Pt) => first_part_less h) (fn (p q : Pt) => second_part_less h) c b b0) ;
 Schema strip_closed : HasRoomOutside K Pair (fn (p : Pt) => fst p = 0) :=
-  (zeros_closed K F h Pair (fn (p : Pt) => fst p) (fn (p : Pt) => snd p) (fn (p q : Pt) => first_part_less K F h p q) (fn (p q : Pt) => second_part_less K F h p q)) ;
+  (zeros_closed K F h Pair (fn (p : Pt) => fst p) (fn (p : Pt) => snd p) (fn (p q : Pt) => first_part_less h) (fn (p q : Pt) => second_part_less h)) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
@@ -63,35 +63,33 @@ let laws := (line_integral_laws em K complete I v) ;
 let w2 := (bump_product K (fieldNormed K) F I (line_integral_laws em K complete I v) J T) ;
 let Strip := (fn (p : Pt) => fst p = 0) ;
 Schema strip_is_null (h : (Pi (t : Scalar) -> NumFun K (Vec F))) : IsNull K Pt Bump2 I2 Strip :=
-  (exists_elim (V. j. (null_subset K Pt Bump2 I2 (fn (p : Pt) => |V p| ≠ 0)
-      (nonneg_integral_zero em K complete Pt Bump2 I2 w2 cp (fn (p : Pt) => |V p|) (fn (p : Pt) => fabs_nonneg K (V p))
-        (closed_no_integral em K complete Line F I laws J T cp un ux uq Strip (strip_closed K F h) V j (fn (x : Scalar) => x = 0) (origin_is_null em K complete I v)
-          (fn (x : Scalar) (n : Not (x = 0)) => (null_subset K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (y : Vec F) => False) (null_empty K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J T) (fn (y : Vec F) => x = 0) (fn (y : Vec F) (o : x = 0) => n o)))))
-      Strip (fn (p : Pt) (o : fst p = 0) (e : |V p| = 0) => ((fpos_ne_zero K 1 (fzero_lt_one K)) (eq_trans Scalar 1 (V p) 0 (eq_sym Scalar (V p) 1 ((fst (j p)) o)) (norm_definite K Line (V p) e))))))
-    (indicator_exists em K Pt Strip uq)) ;
+  (exists_elim (V. j. (null_subset
+      (nonneg_integral_zero em complete w2 cp (fn (p : Pt) => fabs_nonneg)
+        (closed_no_integral em K complete Line F I laws J T cp un ux uq Strip (strip_closed h) V j (fn (x : Scalar) => x = 0) (origin_is_null em complete v)
+          (fn (x : Scalar) (n : Not (x = 0)) => (null_subset (null_empty T) (fn (y : Vec F) (o : x = 0) => n o))))) (fn (p : Pt) (o : fst p = 0) (e : |V p| = 0) => ((fpos_ne_zero (fzero_lt_one K)) (eq_trans (eq_sym ((fst (j p)) o)) (norm_definite K Line (V p) e))))))
+    (indicator_exists em Strip uq)) ;
 Section (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (c : (rel (ring K))) (c0 : flt K (rzero (ring K)) c)
   (h : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (hc : ContinuousAfterStart K F h) (hb : BoundedAfter K F h) ;
 Schema shifted_pairs_measurable (n : Nat) : IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => (h (|fst p| + freciprocal K n)) (snd p)) :=
   (exists_elim (C. b. (continuous_measurable em K complete (normedProduct K Line F) (fn (p : Pt) => (h (|fst p| + freciprocal K n)) (snd p)) C
-      (fn (p : Pt) => b (|fst p| + freciprocal K n) (calc freciprocal K n = 0 + freciprocal K n by algebra <= |fst p| + freciprocal K n by fle_add K 0 (|fst p|) (freciprocal K n) (fabs_nonneg K (fst p))) (snd p))
-      I2 w2 cp un uq (shifted_pairs_continuous K F h hc (freciprocal K n) (freciprocal_pos K n))))
+      (fn (p : Pt) => b (|fst p| + freciprocal K n) (calc freciprocal K n = 0 + freciprocal K n by algebra <= |fst p| + freciprocal K n by fle_add fabs_nonneg) (snd p))
+      I2 w2 cp un uq (shifted_pairs_continuous hc (freciprocal_pos K n))))
     (hb (freciprocal K n) (freciprocal_pos K n))) ;
 Schema shifted_pairs_tend (s : Scalar) (y : Vec F) (n : Not (s = 0)) : TendsTo K (fn (k : Nat) => (h (|s| + freciprocal K k)) y) ((h (|s|)) y) :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. o. (eventually_map (k. freciprocal K k <= half * r) (k. |(h (|s| + freciprocal K k)) y - (h (|s|)) y| <= e)
-      (k. l. ((snd o) (|s| + freciprocal K k) y (fle_lt_trans K (|(|s| + freciprocal K k) - |s| |) (half * r) r
-          (fle_eq K (freciprocal K k) (|(|s| + freciprocal K k) - |s| |) (half * r) (half * r)
-            (eq_trans Scalar (freciprocal K k) (|freciprocal K k|) (|(|s| + freciprocal K k) - |s| |) (eq_sym Scalar (|freciprocal K k|) (freciprocal K k) (fabs_of_nonneg K (freciprocal K k) (fst (freciprocal_pos K k))))
-              (eq_map Scalar Scalar (z. |z|) (freciprocal K k) ((|s| + freciprocal K k) - |s|) (calc freciprocal K k = (|s| + freciprocal K k) - |s| by algebra))) (refl (half * r)) l) (fhalf_less K r (fst o)))
-        (fle_lt_trans K (|y -_F y|_F) 0 r (fle_of_eq K (|y -_F y|_F) 0 (self_distance K F y)) (fst o))))
-      (freciprocals_vanish em K complete (half * r) (fhalf_of_pos K r (fst o)))))
-    (hc (|s|) (both (0 <= |s|) (Not (0 = |s|)) (fabs_nonneg K s) (fn (o : 0 = |s|) => n (norm_definite K Line s (eq_sym Scalar 0 (|s|) o)))) y e e0))) ;
+      (k. l. ((snd o) (|s| + freciprocal K k) y (fle_lt_trans
+          (fle_eq
+            (eq_trans (eq_sym (fabs_of_nonneg (fst (freciprocal_pos K k))))
+              (eq_map (z. |z|) (calc freciprocal K k = (|s| + freciprocal K k) - |s| by algebra))) refl l) (fhalf_less (fst o)))
+        (fle_lt_trans (fle_of_eq self_distance) (fst o))))
+      (freciprocals_vanish em complete (fhalf_of_pos (fst o)))))
+    (hc (|s|) (both fabs_nonneg (fn (o : 0 = |s|) => n (norm_definite K Line s (eq_sym o)))) y e e0))) ;
 Schema unshifted_measurable : IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => (h (|fst p|)) (snd p)) :=
-  (measurable_limit em K complete Pt Bump2 I2 w2 cp un uq (fn (n : Nat) (p : Pt) => (h (|fst p| + freciprocal K n)) (snd p)) (fn (n : Nat) => shifted_pairs_measurable em K complete F I v J T uq cp un ux d i c c0 h hc hb n)
-    Strip (strip_is_null em K complete F I v J T uq cp un ux h) (fn (p : Pt) => (h (|fst p|)) (snd p)) (fn (p : Pt) (n : Not (fst p = 0)) => shifted_pairs_tend em K complete F I v J T uq cp un ux d i c c0 h hc hb (fst p) (snd p) n)) ;
-Schema rate_continuous : IsContinuousMap K Line Line (fn (s : Scalar) => d (|c * s|)) := (slope_is_continuous K Line (fn (s : Scalar) => d (|c * s|)) c (fst c0) (rate_size_slope em K complete d i c (fst c0))) ;
+  (measurable_limit em K complete Pt Bump2 I2 w2 cp un uq (fn (n : Nat) (p : Pt) => (h (|fst p| + freciprocal K n)) (snd p)) (fn (n : Nat) => shifted_pairs_measurable em complete v T uq cp un ux i c0 hc hb)
+    Strip (strip_is_null em complete v T uq cp un ux h) (fn (p : Pt) => (h (|fst p|)) (snd p)) (fn (p : Pt) (n : Not (fst p = 0)) => shifted_pairs_tend em complete v T uq cp un ux i c0 hc hb n)) ;
+Schema rate_continuous : IsContinuousMap K Line Line (fn (s : Scalar) => d (|c * s|)) := (slope_is_continuous (fst c0) (rate_size_slope em complete i (fst c0))) ;
 Schema later_pairs_measurable : IsMeasurable K Pt Bump2 I2 (laterPairs K F d c h) :=
-  (measurable_product em K complete Pt Bump2 I2 w2 cp un uq (bump_products K (normedProduct K Line F)) (fn (p : Pt) => d (|c * fst p|))
-    (continuous_first_measurable em K complete Line F I laws J T cp un ux uq (fn (s : Scalar) => d (|c * s|)) (rate_continuous em K complete F I v J T uq cp un ux d i c c0 h hc hb) 1 (fn (s : Scalar) => decay_abs_bounded em K complete d i (c * s)))
-    (fn (p : Pt) => (h (|fst p|)) (snd p)) (unshifted_measurable em K complete F I v J T uq cp un ux d i c c0 h hc hb)) ;
+  (measurable_product em complete w2 cp un uq bump_products
+    (continuous_first_measurable em K complete Line F I laws J T cp un ux uq (fn (s : Scalar) => d (|c * s|)) (rate_continuous em complete v T uq cp un ux i c0 hc hb) 1 (fn (s : Scalar) => decay_abs_bounded em complete i)) (unshifted_measurable em complete v T uq cp un ux i c0 hc hb)) ;
 End ;
 End ;

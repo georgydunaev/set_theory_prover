@@ -39,36 +39,36 @@ Section (h : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (h0 : (Forall 
   (g : (rel (ring K))) (o : IsTimeIntegral K I d c a g) ;
 let w := (laterPairs K F d c h) ;
 let u := (overTimes K d c a) ;
-Schema time_rate_nonneg (s : Scalar) : 0 <= d (|c * s|) := (decay_nonneg K d i (|c * s|) (fabs_nonneg K (c * s))) ;
-Schema size_positive (s : Scalar) (n : Not (s = 0)) : 0 < |s| := (size_above_zero em K complete I v cl un ux d i c c0 s n) ;
+Schema time_rate_nonneg (s : Scalar) : 0 <= d (|c * s|) := (decay_nonneg i fabs_nonneg) ;
+Schema size_positive (s : Scalar) (n : Not (s = 0)) : 0 < |s| := (size_above_zero em complete v cl un ux i c0 n) ;
 Schema time_slice (s : Scalar) (n : Not (s = 0)) : IntegralIs K (Vec F) BumpF J (slice K Scalar (Vec F) w s) (u s) :=
-  (integral_is_multiple em K complete (Vec F) BumpF J T (d (|c * s|)) (h (|s|)) (a (|s|)) (j (|s|) (size_positive em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o s n))) ;
+  (integral_is_multiple em complete T (d (|c * s|)) (j (|s|) (size_positive em complete v T up uq cp cl un ux uf i c0 h0 mh j o n))) ;
 Schema time_slice_size (s : Scalar) (n : Not (s = 0)) : IntegralIs K (Vec F) BumpF J (slice K Scalar (Vec F) (fn (p : Pt) => |w p|) s) (u s) :=
-  (integral_is_same em K complete (Vec F) BumpF J T (slice K Scalar (Vec F) w s) (u s) (time_slice em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o s n) (slice K Scalar (Vec F) (fn (p : Pt) => |w p|) s)
-    (fn (y : Vec F) => (eq_sym Scalar (|d (|c * s|) * (h (|s|)) y|) (d (|c * s|) * (h (|s|)) y) (fabs_of_nonneg K (d (|c * s|) * (h (|s|)) y)
-      (fmul_nonneg K (d (|c * s|)) ((h (|s|)) y) (time_rate_nonneg em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o s) (h0 (|s|) (size_positive em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o s n) y)))))) ;
+  (integral_is_same em complete T (time_slice em complete v T up uq cp cl un ux uf i c0 h0 mh j o n)
+    (fn (y : Vec F) => (eq_sym (fabs_of_nonneg
+      (fmul_nonneg (time_rate_nonneg em complete v T up uq cp cl un ux uf i c0 h0 mh j o) (h0 (|s|) (size_positive em complete v T up uq cp cl un ux uf i c0 h0 mh j o n) y)))))) ;
 Schema time_finite : FiniteIteratedIntegral K Scalar (Vec F) Bump I BumpF J (fn (p : Pt) => |w p|) (g + g) :=
-  (exists_intro (G. (Both (IntegralIs K Scalar Bump I G (g + g)) (Exists (N : (Pi (x : Scalar) -> prop)) * (Both (IsNull K Scalar Bump I N) (Forall (x : Scalar) (n : (Not (N x))) -> (IntegralIs K (Vec F) BumpF J (slice K Scalar (Vec F) (fn (p : Pt) => |w p|) x) (G x)))))))
-    u (both (IntegralIs K Scalar Bump I u (g + g)) (Exists (N : (Pi (x : Scalar) -> prop)) * (Both (IsNull K Scalar Bump I N) (Forall (x : Scalar) (n : (Not (N x))) -> (IntegralIs K (Vec F) BumpF J (slice K Scalar (Vec F) (fn (p : Pt) => |w p|) x) (u x))))) o
-      (exists_intro (N. (Both (IsNull K Scalar Bump I N) (Forall (x : Scalar) (n : (Not (N x))) -> (IntegralIs K (Vec F) BumpF J (slice K Scalar (Vec F) (fn (p : Pt) => |w p|) x) (u x))))) Origin
-        (both (IsNull K Scalar Bump I Origin) (Forall (x : Scalar) (n : (Not (x = 0))) -> (IntegralIs K (Vec F) BumpF J (slice K Scalar (Vec F) (fn (p : Pt) => |w p|) x) (u x))) null0
-          (fn (x : Scalar) (n : (Not (x = 0))) => time_slice_size em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o x n))))) ;
+  (exists_intro
+    u (both o
+      (exists_intro Origin
+        (both null0
+          (fn (x : Scalar) (n : (Not (x = 0))) => time_slice_size em complete v T up uq cp cl un ux uf i c0 h0 mh j o n))))) ;
 Schema time_total (R : Scalar) (f : HasIteratedIntegral K Scalar (Vec F) Bump I BumpF J w R) : R = g + g :=
-  (exists_elim (G. k. (integral_determined em K complete Scalar Bump I laws u R (g + g)
-      (integral_is_same_outside em K complete Scalar Bump I laws Origin null0 G R ((snd f) G (fst k)) u (fn (s : Scalar) (n : Not (s = 0)) => ((fst k) s (u s) (time_slice em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o s n)))) o))
-    (slice_integral_function em K complete Scalar (Vec F) BumpF J T ux w)) ;
+  (exists_elim (G. k. (integral_determined em complete laws
+      (integral_is_same_outside em complete laws null0 ((snd f) G (fst k)) (fn (s : Scalar) (n : Not (s = 0)) => ((fst k) s (u s) (time_slice em complete v T up uq cp cl un ux uf i c0 h0 mh j o n)))) o))
+    (slice_integral_function em complete T ux w)) ;
 Schema exchanged_with_time : (Exists (A : NumFun K (Vec F)) * Both (IntegralIs K (Vec F) BumpF J A g) (Exists (N : (Pi (y : Vec F) -> prop)) * Both (IsNull K (Vec F) BumpF J N) (Forall (y : Vec F) (n : Not (N y)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (h t) y) (A y)))) :=
-  (exists_elim (R. q. (exists_elim (b. k. (exists_elim (N. m. (exists_intro (A. Both (IntegralIs K (Vec F) BumpF J A g) (Exists (N : (Pi (y : Vec F) -> prop)) * Both (IsNull K (Vec F) BumpF J N) (Forall (y : Vec F) (n : Not (N y)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (h t) y) (A y))))
-        (fn (y : Vec F) => half * b y) (both (IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => half * b y) g) (Exists (N : (Pi (y : Vec F) -> prop)) * Both (IsNull K (Vec F) BumpF J N) (Forall (y : Vec F) (n : Not (N y)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (h t) y) (half * b y)))
-          (transport Scalar (z. IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => half * b y) z) (half * R) g
-            (eq_trans Scalar (half * R) (half * (g + g)) g (eq_map Scalar Scalar (z. half * z) R (g + g) (time_total em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o R (fst (snd q)))) (fhalf_double K g))
-            (integral_is_multiple em K complete (Vec F) BumpF J T half b R ((snd (snd (snd q))) b (fst k))))
-          (exists_intro (N. Both (IsNull K (Vec F) BumpF J N) (Forall (y : Vec F) (n : Not (N y)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (h t) y) (half * b y))) N
-            (both (IsNull K (Vec F) BumpF J N) (Forall (y : Vec F) (n : Not (N y)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (h t) y) (half * b y)) (fst m)
-              (fn (y : Vec F) (n : Not (N y)) => (transport Scalar (z. IntegralIs K Scalar Bump I (overTimes K d c (fn (t : Scalar) => (h t) y)) z) (b y) (half * b y + half * b y) (eq_sym Scalar (half * b y + half * b y) (b y) (fhalf_sum K (b y)))
+  (exists_elim (R. q. (exists_elim (b. k. (exists_elim (N. m. (exists_intro
+        (fn (y : Vec F) => half * b y) (both
+          (transport (z. IntegralIs K (Vec F) BumpF J (fn (y : Vec F) => half * b y) z)
+            (eq_trans (eq_map (z. half * z) (time_total em complete v T up uq cp cl un ux uf i c0 h0 mh j o (fst (snd q)))) (fhalf_double g))
+            (integral_is_multiple em complete T ((snd (snd (snd q))) b (fst k))))
+          (exists_intro N
+            (both (fst m)
+              (fn (y : Vec F) (n : Not (N y)) => (transport (z. IntegralIs K Scalar Bump I (overTimes K d c (fn (t : Scalar) => (h t) y)) z) (eq_sym (fhalf_sum (b y)))
                 ((snd k) y ((snd m) y n)))))))))
         (fst (snd (snd q)))))
-      (slice_integral_function em K complete (Vec F) Scalar Bump I laws uf (swapped K Scalar (Vec F) w))))
-    (tonelli_line em K complete F up uq I laws (line_integrates K I v) J T cp un ux w mh (g + g) (time_finite em K complete F I v J T up uq cp cl un ux uf d i c c0 h h0 mh a j g o))) ;
+      (slice_integral_function em complete laws uf (swapped K Scalar (Vec F) w))))
+    (tonelli_line em complete up uq laws (line_integrates v) T cp un ux mh (time_finite em complete v T up uq cp cl un ux uf i c0 h0 mh j o))) ;
 End ;
 End ;
