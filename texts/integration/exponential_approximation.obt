@@ -68,3 +68,74 @@ Schema sampled_is_sum (n : Nat) : HasSumValue (sampled K d l y i g n) (sampledVa
       (fn (q q' : Fn) (w : Scalar) (e : (Forall (x : Scalar) -> q x = q' x)) (a : HasSumValue q w) => sum_replaced K d l y q q' w (fn (x : Scalar) (x0 : 0 <= x) => e x) a) (r_ n) (grid_step_nonneg K n) g (gridSteps K n)) (fn (u z : Scalar) => d (z * u)) (fn (z : Scalar) => l (z + y)) (fn (z : Scalar) (z0 : 0 <= z) => (sum_one K d l y z z0)) 0 0 (fle_refl K 0))) ;
 End ;
 End ;
+
+Section (K : OrderedField) (d : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) ;
+open normed_signs K ;
+Schema decay_doubled (t : Scalar) (t0 : 0 <= t) : d (t + t) = d t * d t := ((snd (fst i)) t t t0 t0) ;
+Schema decay_fourfold (t : Scalar) (t0 : 0 <= t) : d ((t + t) + (t + t)) = (d t * d t) * (d t * d t) :=
+  (eq_trans (decay_doubled K d i em complete (t + t) (fadd_nonneg t0 t0)) (eq_map (z. z * z) (decay_doubled K d i em complete t t0))) ;
+Schema place_damped (c u : Scalar) (c0 : 0 < c) (u0 : 0 <= u) : u * d (c * u) <= inv c :=
+  (fle_eq (calc inv c * ((c * u) * d (c * u)) = (inv c * c) * (u * d (c * u)) by algebra = 1 * (u * d (c * u)) by finv_left (fpos_ne_zero c0) = u * d (c * u) by algebra) (calc inv c * 1 = inv c by algebra)
+    (fmul_le (fst (finv_pos c0)) (decay_times em K complete d i (c * u) (fmul_nonneg (fst c0) u0)))) ;
+Schema below_factor (x r : Scalar) (x0 : 0 <= x) (r1 : r <= 1) : x * r <= x := (fle_eq (refl (x * r)) (calc x * 1 = x by algebra) (fmul_le x0 r1)) ;
+Schema squares_damped (x r k : Scalar) (x0 : 0 <= x) (h : x <= k) (r0 : 0 <= r) (r1 : r <= 1) : (x * x) * (x * x) + x * ((r * r) * r) <= (k * k) * (k * k) + k :=
+  (fle_add_both (fsquare_le (fsquare_nonneg x) (fsquare_le x0 h))
+    (fle_trans (below_factor K d i em complete x ((r * r) * r) x0 (fle_trans (below_factor K d i em complete (r * r) r (fsquare_nonneg r) r1) (fle_trans (below_factor K d i em complete r r r0 r1) r1))) h)) ;
+let growthBound c := ((inv c * inv c) * (inv c * inv c) + inv c) ;
+Schema fourth_power_regrouped (u r : Scalar) : ((u * u) * (u * u) + u) * ((r * r) * (r * r)) = ((u * r) * (u * r)) * ((u * r) * (u * r)) + (u * r) * ((r * r) * r) := (calc ((u * u) * (u * u) + u) * ((r * r) * (r * r)) = ((u * r) * (u * r)) * ((u * r) * (u * r)) + (u * r) * ((r * r) * r) by algebra) ;
+Schema growth_damped (c u : Scalar) (c0 : 0 < c) (u0 : 0 <= u) : ((u * u) * (u * u) + u) * d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= growthBound c :=
+  proof
+    have t0 : 0 <= c * u by fmul_nonneg (fst c0) u0
+    have b : Both (0 < d (c * u)) (d (c * u) <= 1) by (fst (snd i)) (c * u) t0
+    show ((u * u) * (u * u) + u) * d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= growthBound c by fle_trans
+      (fle_of_eq (eq_trans (eq_map (z. ((u * u) * (u * u) + u) * z) (decay_fourfold K d i em complete (c * u) t0)) (fourth_power_regrouped K d i em complete u (d (c * u)))))
+      (squares_damped K d i em complete (u * d (c * u)) (d (c * u)) (inv c) (fmul_nonneg u0 (fst (fst b))) (place_damped K d i em complete c u c0 u0) (fst (fst b)) (snd b))
+  qed ;
+Schema slope_below_parabola (t e : Scalar) (e0 : 0 < e) (t0 : 0 <= t) : t <= e + inv e * (t * t) :=
+  proof
+    have a : e * t <= e * e + t * t by fle_trans (fle_add_nonneg (e * t) (fadd_nonneg (fmul_nonneg (fst e0) t0) (fsquare_nonneg (e - t))))
+      (fle_of_eq (calc e * t + (e * t + (e - t) * (e - t)) = e * e + t * t by algebra))
+    show t <= e + inv e * (t * t) by fle_eq (calc inv e * (e * t) = (inv e * e) * t by algebra = 1 * t by finv_left (fpos_ne_zero e0) = t by algebra)
+      (calc inv e * (e * e + t * t) = (inv e * e) * e + inv e * (t * t) by algebra = 1 * e + inv e * (t * t) by finv_left (fpos_ne_zero e0) = e + inv e * (t * t) by algebra) (fmul_le (fst (finv_pos e0)) a)
+  qed ;
+Section (g : NumFun K Scalar) (S : Scalar) (S0 : 0 <= S) (slope : (Forall (a u : Scalar) (a0 : 0 <= a) (u0 : 0 <= u) -> |g a - g u| <= S * |a - u|)) ;
+Schema slope_parabola (e : Scalar) (e0 : 0 < e) (u : Scalar) (u0 : 0 <= u) (a : Scalar) (a0 : 0 <= a) : |g a - g u| <= e + inv e * (S * S) * ((a - u) * (a - u)) :=
+  (fle_trans (slope a u a0 u0) (fle_trans (slope_below_parabola K d i em complete (S * |a - u|) e e0 (fmul_nonneg S0 (fabs_nonneg (a - u))))
+    (fle_of_eq (calc e + inv e * ((S * |a - u|) * (S * |a - u|)) = e + inv e * (S * S) * (|a - u| * |a - u|) by algebra = e + inv e * (S * S) * ((a - u) * (a - u)) by fabs_square K (a - u))))) ;
+let sample n u := ((binomialMean K (1 - d (u * freciprocal K n)) (freciprocal K n) g (gridSteps K n)) 0) ;
+Schema weighted_total (x e c r w k y0 : Scalar) (w0 : 0 <= w) (w1 : w <= 1) (e0 : 0 <= e) (q0 : 0 <= c * r) (h : x <= e + c * (r * y0)) (b : y0 * w <= k) : x * w <= e + r * (c * k) :=
+  (fle_trans (fle_eq (calc w * x = x * w by algebra) (calc w * (e + c * (r * y0)) = e * w + (c * r) * (y0 * w) by algebra) (fmul_le w0 h))
+    (fle_eq (refl (e * w + (c * r) * (y0 * w))) (calc e + (c * r) * k = e + r * (c * k) by algebra) (fle_add_both (below_factor K d i em complete e w e0 w1) (fmul_le q0 b)))) ;
+Schema sample_near (c e : Scalar) (c0 : 0 < c) (e0 : 0 < e) (n : Nat) (u : Scalar) (u0 : 0 <= u) : |sample n u - g u| * d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= e + freciprocal K n * ((inv e * (S * S)) * growthBound c) :=
+  proof
+    have t0 : 0 <= ((c * u) + (c * u)) + ((c * u) + (c * u)) by fadd_nonneg (fadd_nonneg (fmul_nonneg (fst c0) u0) (fmul_nonneg (fst c0) u0)) (fadd_nonneg (fmul_nonneg (fst c0) u0) (fmul_nonneg (fst c0) u0))
+    have C0 : 0 <= inv e * (S * S) by fmul_nonneg (fst (finv_pos e0)) (fsquare_nonneg S)
+    have b : Both (0 < d (((c * u) + (c * u)) + ((c * u) + (c * u)))) (d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= 1) by (fst (snd i)) (((c * u) + (c * u)) + ((c * u) + (c * u))) t0
+    show |sample n u - g u| * d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= e + freciprocal K n * ((inv e * (S * S)) * growthBound c) by
+      weighted_total K d i em complete g S S0 slope (|sample n u - g u|) e (inv e * (S * S)) (freciprocal K n) (d (((c * u) + (c * u)) + ((c * u) + (c * u)))) (growthBound c) ((u * u) * (u * u) + u) (fst (fst b)) (snd b) (fst e0) (fmul_nonneg C0 (grid_step_nonneg K n))
+        (mean_rate K d i g u u0 (g u) e (inv e * (S * S)) C0 (fn (a : Scalar) (a0 : 0 <= a) => slope_parabola K d i em complete g S S0 slope e e0 u u0 a a0) n) (growth_damped K d i em complete c u c0 u0)
+  qed ;
+Schema quarter_place (s u : Scalar) : (((half * (half * s)) * u) + ((half * (half * s)) * u)) + (((half * (half * s)) * u) + ((half * (half * s)) * u)) = s * u :=
+  (calc (((half * (half * s)) * u) + ((half * (half * s)) * u)) + (((half * (half * s)) * u) + ((half * (half * s)) * u)) = half * (half * (s * u) + half * (s * u)) + half * (half * (s * u) + half * (s * u)) by algebra = half * (s * u) + half * (s * u) by eq_map (z. half * z + half * z) (fhalf_sum K (s * u)) = s * u by fhalf_sum K (s * u)) ;
+# p is a sum of functions c e^(-tu), t >= 0, with the value v, and |p(u) - g(u)| e^(-su) <= e for all u >= 0
+# Example: g(u) = e^(-u), p = g and v = l(y + 1).
+# Counterexample: p = 0 for the same g, if e < 1.
+abbrevFm IsNearSum (l : NumFun K Scalar) (y s e : Scalar) (p : NumFun K Scalar) (v : Scalar) := (Both (IsExpSum K d l y p v) (Forall (u : Scalar) (u0 : 0 <= u) -> |p u - g u| * d (s * u) <= e)) ;
+Schema approximation_exists (l : NumFun K Scalar) (y s e : Scalar) (s0 : 0 < s) (e0 : 0 < e) : (Exists (p : NumFun K Scalar) * (Exists (v : Scalar) * IsNearSum K d i em complete g S S0 slope l y s e p v)) :=
+  proof
+    let c := (half * (half * s))
+    have c0 : 0 < c by fhalf_of_pos K (half * s) (fhalf_of_pos K s s0)
+    have h0 : 0 < half * e by fhalf_of_pos K e e0
+    let M := ((inv (half * e) * (S * S)) * growthBound c)
+    have k0 : 0 <= inv c by fst (finv_pos c0)
+    have M0 : 0 <= M by fmul_nonneg (fmul_nonneg (fst (finv_pos h0)) (fsquare_nonneg S)) (fadd_nonneg (fsquare_nonneg (inv c * inv c)) k0)
+    obtain (n : Nat) where hn by small_multiples K em complete M (half * e) M0 h0
+    let j := (nadd n zero)
+    have b : (Forall (u : Scalar) (u0 : 0 <= u) -> |sample j u - g u| * d (s * u) <= e) by (fn (u : Scalar) (u0 : 0 <= u) =>
+      (fle_trans (fle_trans (fle_of_eq (eq_map (z. |sample j u - g u| * d z) (eq_sym (quarter_place K d i em complete g S S0 slope s u)))) (sample_near K d i em complete g S S0 slope c (half * e) c0 h0 j u u0))
+        (fle_eq (refl (half * e + freciprocal K j * M)) (fhalf_sum K e) (fle_add_both (fle_refl (half * e)) (hn zero)))))
+    show (Exists (p : NumFun K Scalar) * (Exists (v : Scalar) * IsNearSum K d i em complete g S S0 slope l y s e p v)) by exists_intro (p. (Exists (v : Scalar) * IsNearSum K d i em complete g S S0 slope l y s e p v)) (sampled K d l y i g j)
+      (exists_intro (v. IsNearSum K d i em complete g S S0 slope l y s e (sampled K d l y i g j) v) (sampledValue K d l y i g j) (both (IsExpSum K d l y (sampled K d l y i g j) (sampledValue K d l y i g j)) (Forall (u : Scalar) (u0 : 0 <= u) -> |(sampled K d l y i g j) u - g u| * d (s * u) <= e) (sampled_is_sum K d l y i g j) b))
+  qed ;
+End ;
+End ;
