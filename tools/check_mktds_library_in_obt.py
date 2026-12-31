@@ -37,7 +37,8 @@ THEOREMS = """(List.map (fn s : MKTDSTheorems.scheme => (#name s, #theorem s)) M
 
 def poly(code, on_line=lambda line: None):
     """Run the SML code and give each line that it prints to on_line."""
-    with subprocess.Popen(["poly", "-q", "--error-exit", "--minheap", "2000", "--maxheap", "9000"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    # [WHY] A limit for the memory, because the loaded library takes what it may have (it is known to need no more than this), and the checkers run beside it.
+    with subprocess.Popen(["poly", "-q", "--error-exit", "--minheap", "2000", "--maxheap", "5500"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           cwd=os.path.join(obt_checkers.ROOT, "program"), text=True) as process:
         process.stdin.write(code)
         process.stdin.close()
@@ -100,6 +101,7 @@ def main(arguments=None):
     parser.add_argument("--size", type=int, default=1000000)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--keep", metavar="DIR")
+    parser.add_argument("--planned", action="store_true", help="DIR has plan.bin and entries.txt of the same library from an earlier run")
     parser.add_argument("--checker", metavar="PROGRAM", help="a compiled checker")
     options = parser.parse_args(arguments)
     folder = os.path.abspath(options.keep or tempfile.mkdtemp(prefix="mktds_library_"))
@@ -112,8 +114,9 @@ def main(arguments=None):
     parts = Parts()
     try:
         program = options.checker or obt_checkers.compile_checker("mktds_checker", folder)
-        poly(LOAD + 'val finish = MKTDSProofParts.plan "%s";\nval _ = use "%s";\nval _ = finish %s %d;\n' % (folder, library, theorems, options.size),
-             lambda line: say(line.strip()) if line.startswith("steps ") else None)
+        if not options.planned:
+            poly(LOAD + 'val finish = MKTDSProofParts.plan "%s";\nval _ = use "%s";\nval _ = finish %s %d;\n' % (folder, library, theorems, options.size),
+                 lambda line: say(line.strip()) if line.startswith("steps ") else None)
         with open(os.path.join(folder, "plan.bin"), "rb") as f:
             count = len(re.findall(rb"[\x04-\x07]", f.read()))
         say("%d parts" % count)
@@ -123,9 +126,9 @@ def main(arguments=None):
         def run(number):
             here = os.path.join(folder, str(number))
             begin = time.time()
-            # [WHY] Only 1 GB is needed, but Poly/ML takes what it may have, and several checkers run at once beside the export. One thread for the
+            # [WHY] 1 GB is enough, but Poly/ML takes what it may have, and several checkers run at once beside the export. One thread for the
             # garbage collection each, because the processors have the other parts to do.
-            heap = ["--minheap", "500", "--maxheap", "1500", "--gcthreads", "1"]
+            heap = ["--minheap", "500", "--maxheap", "1300", "--gcthreads", "1"]
             with open(os.path.join(here, "proofs.txt")) as f, open(os.path.join(here, "printed.txt"), "w") as out:
                 r = subprocess.run([program, *heap], stdin=f, stdout=out, stderr=subprocess.PIPE, text=True)
                 if r.returncode != 0:
