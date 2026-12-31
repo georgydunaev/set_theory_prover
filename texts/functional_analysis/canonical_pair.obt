@@ -226,15 +226,16 @@ Schema first_turned_part (c s : Scalar) (v w : Vec E) : c \Scaling_E (c \Scaling
 Schema second_turned_part (c s : Scalar) (v w : Vec E) : s \Scaling_E (c \Scaling_E w +_E s \Scaling_E (-_E v)) =_E (c * s) \Scaling_E w -_E (s * s) \Scaling_E v :=
   (calc s \Scaling_E (c \Scaling_E w +_E s \Scaling_E (-_E v)) =_E s \Scaling_E (c \Scaling_E w) +_E s \Scaling_E (s \Scaling_E (-_E v)) by scaled_add K E s (c \Scaling_E w) (s \Scaling_E (-_E v))
     =_E (s * c) \Scaling_E w +_E s \Scaling_E (s \Scaling_E (-_E v)) by sym mul_scaled K E s c w at s \Scaling_E (c \Scaling_E w)
-    =_E (c * s) \Scaling_E w +_E s \Scaling_E (s \Scaling_E (-_E v)) by rmul_comm (ring K) s c at s * c
+    =_E (c * s) \Scaling_E w +_E s \Scaling_E (s \Scaling_E (-_E v)) by eq_map Scalar (Vec E) (r. r \Scaling_E w) (s * c) (c * s) (rmul_comm (ring K) s c) at (s * c) \Scaling_E w
     =_E (c * s) \Scaling_E w +_E (s * s) \Scaling_E (-_E v) by sym mul_scaled K E s s (-_E v) at s \Scaling_E (s \Scaling_E (-_E v))
-    =_E (c * s) \Scaling_E w -_E (s * s) \Scaling_E v by scaled_neg K E (s * s) v) ;
+    =_E (c * s) \Scaling_E w +_E (-_E ((s * s) \Scaling_E v)) by scaled_neg K E (s * s) v at (s * s) \Scaling_E (-_E v)
+    =_E (c * s) \Scaling_E w -_E (s * s) \Scaling_E v by algebra) ;
 Schema turned_back_value (c s : Scalar) (e : s * s + c * c = 1) (v : Vec E) : c \Scaling_E (turn c s v) -_E s \Scaling_E (J (turn c s v)) =_E v :=
   (calc c \Scaling_E (turn c s v) -_E s \Scaling_E (J (turn c s v)) =_E c \Scaling_E (turn c s v) -_E s \Scaling_E (c \Scaling_E (J v) +_E s \Scaling_E (-_E v)) by turned_after_turn K E J jl jj Co Si cs c s v at J (turn c s v)
     =_E c \Scaling_E (turn c s v) -_E ((c * s) \Scaling_E (J v) -_E (s * s) \Scaling_E v) by second_turned_part K E J jl jj Co Si cs c s v (J v) at s \Scaling_E (c \Scaling_E (J v) +_E s \Scaling_E (-_E v))
     =_E (c * c) \Scaling_E v +_E (c * s) \Scaling_E (J v) -_E ((c * s) \Scaling_E (J v) -_E (s * s) \Scaling_E v) by first_turned_part K E J jl jj Co Si cs c s v (J v) at c \Scaling_E (turn c s v)
     =_E (s * s) \Scaling_E v +_E (c * c) \Scaling_E v by algebra =_E (s * s + c * c) \Scaling_E v by sym add_scaled K E (s * s) (c * c) v
-    =_E 1 \Scaling_E v by e at s * s + c * c =_E v by one_scaled K E v) ;
+    =_E 1 \Scaling_E v by eq_map Scalar (Vec E) (r. r \Scaling_E v) (s * s + c * c) 1 e at (s * s + c * c) \Scaling_E v =_E v by one_scaled K E v) ;
 Schema turn_one_to_one (r : Scalar) (v w : Vec E) (h : turn (Co r) (Si r) v =_E turn (Co r) (Si r) w) : v =_E w :=
   (eq_trans (Vec E) v (Co r \Scaling_E (turn (Co r) (Si r) w) -_E Si r \Scaling_E (J (turn (Co r) (Si r) w))) w
     (eq_trans (Vec E) v (Co r \Scaling_E (turn (Co r) (Si r) v) -_E Si r \Scaling_E (J (turn (Co r) (Si r) v)))
