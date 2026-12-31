@@ -1,0 +1,179 @@
+# texts/functional_analysis/unbounded_exponential.obt
+# e^(i t A) for a self-adjoint operator A that need not be bounded, on a complex Hilbert space: the operators cos(t A) + i sin(t A) of the functional
+# calculus are the unitary group of A that the theorem of Stone gives.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Proposition 2.75.
+#
+# How to read the names (P is the spectral family of A, Co and Si have the laws of cosine and sine):
+#   IsWholeExponentialOf t T   T = G + i H, where G is Co(t A) and H is Si(t A) as in bounded_functions.obt
+# Proved:
+# - whole_exponential_exists: e^(i t A) exists for each t; whole_exponential_unique: there is only one;
+# - whole_exponential_agrees: on a window it is the exponential of the clipped family, so the theorems of unitary_exponential.obt can be used there;
+# - whole_exponential_sum, whole_exponential_start, whole_exponential_contracts: the laws of a group;
+# - whole_exponential_group: t -> e^(i t A) is a strongly continuous unitary group;
+# - whole_exponential_is_group_of: its generator is A; stone_group_is_whole_exponential: so it is each unitary group of A.
+#
+# [WHY] The generator B of the group is self-adjoint by the theorem of Stone, and it extends A on the windows. A symmetric operator that does so is a part of A
+# (adjoint_piece of function_graph.obt), and a self-adjoint one is all of A. So no estimate for e^(i h r) - 1 - i h r at large r is needed.
+use "bounded_functions.obt";
+use "unitary_exponential.obt";
+
+Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+Schema four_regrouped (a b c d : Vec) : a + b + (c + d) = a + c + (b + d) := (calc a + b + (c + d) = a + c + (b + d) by algebra) ;
+Schema linear_same (S T : Op) (l : IsLinearOperator E S) (e : (Forall (x : Vec) -> T x = S x)) : IsLinearOperator E T :=
+  (both (Forall (x y : Vec) -> T (x + y) = T x + T y) (Forall (b : Complex) (x : Vec) -> T (b \Scaling x) = b \Scaling (T x))
+    (fn (x y : Vec) => eq_trans Vec (T (x + y)) (S (x + y)) (T x + T y) (e (x + y)) (eq_trans Vec (S (x + y)) (S x + S y) (T x + T y) ((fst l) x y) (eq_map2 Vec Vec Vec (v. w. v + w) (S x) (T x) (S y) (T y) (eq_sym Vec (T x) (S x) (e x)) (eq_sym Vec (T y) (S y) (e y)))))
+    (fn (b : Complex) (x : Vec) => eq_trans Vec (T (b \Scaling x)) (S (b \Scaling x)) (b \Scaling (T x)) (e (b \Scaling x)) (eq_trans Vec (S (b \Scaling x)) (b \Scaling (S x)) (b \Scaling (T x)) ((snd l) b x) (eq_map Vec Vec (v. b \Scaling v) (S x) (T x) (eq_sym Vec (T x) (S x) (e x)))))) ;
+Section (G H : Op) (sG : SymmetricOperator E G) (sH : SymmetricOperator E H) ;
+let T := (sumWithImaginary E i G H) ;
+Schema imaginary_sum_linear : IsLinearOperator E T :=
+  (both (Forall (x y : Vec) -> T (x + y) = T x + T y) (Forall (b : Complex) (x : Vec) -> T (b \Scaling x) = b \Scaling (T x))
+    (fn (x y : Vec) => eq_trans Vec (T (x + y)) (G x + G y + (i \Scaling (H x) + i \Scaling (H y))) (T x + T y)
+      (eq_map2 Vec Vec Vec (v. w. v + w) (G (x + y)) (G x + G y) (i \Scaling (H (x + y))) (i \Scaling (H x) + i \Scaling (H y)) (symmetric_additive E G sG x y)
+        (eq_trans Vec (i \Scaling (H (x + y))) (i \Scaling (H x + H y)) (i \Scaling (H x) + i \Scaling (H y)) (eq_map Vec Vec (v. i \Scaling v) (H (x + y)) (H x + H y) (symmetric_additive E H sH x y)) (scale_sum_of_vectors E i (H x) (H y))))
+      (four_regrouped E i (G x) (G y) (i \Scaling (H x)) (i \Scaling (H y))))
+    (fn (b : Complex) (x : Vec) => eq_trans Vec (T (b \Scaling x)) (b \Scaling (G x) + b \Scaling (i \Scaling (H x))) (b \Scaling (T x))
+      (eq_map2 Vec Vec Vec (v. w. v + w) (G (b \Scaling x)) (b \Scaling (G x)) (i \Scaling (H (b \Scaling x))) (b \Scaling (i \Scaling (H x))) (symmetric_multiples E G sG b x)
+        (eq_trans Vec (i \Scaling (H (b \Scaling x))) (i \Scaling (b \Scaling (H x))) (b \Scaling (i \Scaling (H x))) (eq_map Vec Vec (v. i \Scaling v) (H (b \Scaling x)) (b \Scaling (H x)) (symmetric_multiples E H sH b x)) (scalars_swap E i b (H x))))
+      (eq_sym Vec (b \Scaling (T x)) (b \Scaling (G x) + b \Scaling (i \Scaling (H x))) (scale_sum_of_vectors E b (G x) (i \Scaling (H x)))))) ;
+# a linear operator that commutes with G and H commutes with G + i H
+Schema imaginary_sum_moved (D : Op) (l : IsLinearOperator E D) (x : Vec) (a : D (G x) = G (D x)) (b : D (H x) = H (D x)) : D (T x) = T (D x) :=
+  (eq_trans Vec (D (G x + i \Scaling (H x))) (D (G x) + D (i \Scaling (H x))) (T (D x)) ((fst l) (G x) (i \Scaling (H x)))
+    (eq_map2 Vec Vec Vec (v. w. v + w) (D (G x)) (G (D x)) (D (i \Scaling (H x))) (i \Scaling (H (D x))) a
+      (eq_trans Vec (D (i \Scaling (H x))) (i \Scaling (D (H x))) (i \Scaling (H (D x))) ((snd l) i (H x)) (eq_map Vec Vec (v. i \Scaling v) (D (H x)) (H (D x)) b)))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (v : FadesAway E P) (nc : NestedComplete E)
+  (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+Schema cosine_time_even (t c : Real) : IsEvenlyContinuous E (fn (r : Real) => Co (t *_R r)) c :=
+  (continuous_is_even em E sup c (fn (r : Real) => Co (t *_R r)) (scaled_time_continuous Reals Co (cosine_moves_little Reals Co Si cs) t (gneg R (c +_R 1_R)) (c +_R 1_R))) ;
+Schema sine_time_even (t c : Real) : IsEvenlyContinuous E (fn (r : Real) => Si (t *_R r)) c :=
+  (continuous_is_even em E sup c (fn (r : Real) => Si (t *_R r)) (scaled_time_continuous Reals Si (sine_moves_little Reals Co Si cs) t (gneg R (c +_R 1_R)) (c +_R 1_R))) ;
+Schema cosine_time_bounded (t : Real) : IsBoundedFunction em E sup P p uc v nc (fn (r : Real) => Co (t *_R r)) 1_R :=
+  (both (0_R <=_R 1_R) (Forall (r : Real) -> fabs Reals (Co (t *_R r)) <=_R 1_R) (fst (fzero_lt_one Reals)) (fn (r : Real) => unit_above Reals (Co (t *_R r)) (Si (t *_R r)) (swapped_circle Reals Co Si cs (t *_R r)))) ;
+Schema sine_time_bounded (t : Real) : IsBoundedFunction em E sup P p uc v nc (fn (r : Real) => Si (t *_R r)) 1_R :=
+  (both (0_R <=_R 1_R) (Forall (r : Real) -> fabs Reals (Si (t *_R r)) <=_R 1_R) (fst (fzero_lt_one Reals)) (fn (r : Real) => unit_above Reals (Si (t *_R r)) (Co (t *_R r)) (unit_circle Reals Co Si cs (t *_R r)))) ;
+
+# See the head of the file.
+# Example: A(x1, x2, ...) = (x1, 2 x2, 3 x3, ...) on the complex l^2 and T(x1, x2, ...) = (e^(i t) x1, e^(2 i t) x2, e^(3 i t) x3, ...).
+# Counterexample: the same A with T(x1, x2, ...) = (e^(i t) x1, e^(i t) x2, e^(i t) x3, ...) and t = 1.
+abbrevFm IsWholeExponentialOf (t : Real) (T : Op) :=
+  (Exists (G H : Op) * Both (Both (IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => Co (t *_R r)) G) (IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => Si (t *_R r)) H)) (Forall (x : Vec) -> T x = (sumWithImaginary E i G H) x)) ;
+Schema whole_exponential_intro (t : Real) (G H T : Op) (g : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => Co (t *_R r)) G) (h : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => Si (t *_R r)) H) (e : (Forall (x : Vec) -> T x = (sumWithImaginary E i G H) x)) : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T :=
+  proof
+    let co := (fn (r : Real) => Co (t *_R r))
+    let si := (fn (r : Real) => Si (t *_R r))
+    show IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T by
+      exists_intro (G. (Exists (H : Op) * Both (Both (IsWholeFunctionOf em E sup P p uc v co G) (IsWholeFunctionOf em E sup P p uc v si H)) (Forall (x : Vec) -> T x = (sumWithImaginary E i G H) x))) G
+        (exists_intro (H. Both (Both (IsWholeFunctionOf em E sup P p uc v co G) (IsWholeFunctionOf em E sup P p uc v si H)) (Forall (x : Vec) -> T x = (sumWithImaginary E i G H) x)) H
+          (both (Both (IsWholeFunctionOf em E sup P p uc v co G) (IsWholeFunctionOf em E sup P p uc v si H)) (Forall (x : Vec) -> T x = (sumWithImaginary E i G H) x) (both (IsWholeFunctionOf em E sup P p uc v co G) (IsWholeFunctionOf em E sup P p uc v si H) g h) e))
+  qed ;
+Schema whole_exponential_exists (t : Real) : (Exists (T : Op) * IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) :=
+  proof
+    let f := (fn (r : Real) => Co (t *_R r))
+    let g := (fn (r : Real) => Si (t *_R r))
+    obtain (G : Op) where hG by whole_function_exists em E sup P p uc v nc f (fn (c : Real) => cosine_time_even em E sup P p uc v nc i u Co Si cs t c) 1_R (cosine_time_bounded em E sup P p uc v nc i u Co Si cs t)
+    obtain (H : Op) where hH by whole_function_exists em E sup P p uc v nc g (fn (c : Real) => sine_time_even em E sup P p uc v nc i u Co Si cs t c) 1_R (sine_time_bounded em E sup P p uc v nc i u Co Si cs t)
+    show (Exists (T : Op) * IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) by exists_intro (T. IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) (sumWithImaginary E i G H)
+      (whole_exponential_intro em E sup P p uc v nc i u Co Si cs t G H (sumWithImaginary E i G H) hG hH (fn (x : Vec) => refl ((sumWithImaginary E i G H) x)))
+  qed ;
+Section (t : Real) (T : Op) (h : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) ;
+Schema whole_exponential_linear : IsLinearOperator E T :=
+  proof
+    obtain (G : Op) where h1 by h
+    obtain (H : Op) where h2 by h1
+    show IsLinearOperator E T by linear_same E i (sumWithImaginary E i G H) T (imaginary_sum_linear E i G H (fst (fst ((fst (fst h2)) 0_R))) (fst (fst ((snd (fst h2)) 0_R)))) (snd h2)
+  qed ;
+Section (c : Real) (c0 : 0_R <=_R c) ;
+let D := (windowOf E P c) ;
+Schema whole_exponential_keeps_window (x : Vec) : D (T x) = T (D x) :=
+  proof
+    obtain (G : Op) where h1 by h
+    obtain (H : Op) where h2 by h1
+    let S := (sumWithImaginary E i G H)
+    let e := (snd h2)
+    show D (T x) = T (D x) by eq_trans Vec (D (T x)) (D (S x)) (T (D x)) (eq_map Vec Vec (v. D v) (T x) (S x) (e x))
+      (eq_trans Vec (D (S x)) (S (D x)) (T (D x)) (imaginary_sum_moved E i G H (fst (fst ((fst (fst h2)) 0_R))) (fst (fst ((snd (fst h2)) 0_R))) D (symmetric_is_operator E D (window_symmetric E P p c c0)) x
+        (piece_keeps_window em E P p c c0 (fn (r : Real) => Co (t *_R r)) G ((fst (fst h2)) c) x) (piece_keeps_window em E P p c c0 (fn (r : Real) => Si (t *_R r)) H ((snd (fst h2)) c) x)) (eq_sym Vec (T (D x)) (S (D x)) (e (D x))))
+  qed ;
+Section (Q : (Pi (r : Real) -> Operator E)) (q : IsClipped E P c Q) ;
+let qf := (clipped_projections E P p c c0 Q q) ;
+let ql := (clipped_lives E P p c c0 Q q) ;
+Schema whole_exponential_agrees (S : Op) (k : IsExponentialOf em E sup Q qf c ql i u Co Si cs t S) (x : Vec) (w : D x = x) : T x = S x :=
+  proof
+    obtain (G : Op) where h1 by h
+    obtain (H : Op) where h2 by h1
+    obtain (G' : Op) where k1 by k
+    obtain (H' : Op) where k2 by k1
+    have a : G x = G' x by clipped_function_agrees em E P p c c0 (fn (r : Real) => Co (t *_R r)) sup uc Q q G' (fst (fst k2)) G ((fst (fst h2)) c) x w
+    have b : H x = H' x by clipped_function_agrees em E P p c c0 (fn (r : Real) => Si (t *_R r)) sup uc Q q H' (snd (fst k2)) H ((snd (fst h2)) c) x w
+    show T x = S x by eq_trans Vec (T x) (G x + i \Scaling (H x)) (S x) ((snd h2) x)
+      (eq_trans Vec (G x + i \Scaling (H x)) (G' x + i \Scaling (H' x)) (S x) (eq_map2 Vec Vec Vec (v. z. v + i \Scaling z) (G x) (G' x) (H x) (H' x) a b) (eq_sym Vec (S x) (G' x + i \Scaling (H' x)) ((snd k2) x)))
+  qed ;
+End ;
+End ;
+End ;
+
+# ---- the laws of a group ----
+
+Schema whole_exponential_sum (s t : Real) (S T U : Op) (hs : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs s S) (ht : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) (hu : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs (s +_R t) U) (x : Vec) : U x = S (T x) :=
+  (windows_separate em E sup P p uc v (U x) (S (T x)) (fn (c : Real) (c0 : 0_R <=_R c) =>
+    proof
+      let D := (windowOf E P c)
+      let y := (D x)
+      have w : D y = y by window_twice E P p c c0 x
+      obtain (Q : (Pi (r : Real) -> Operator E)) where q by clipped_exists em E P p c c0 uc
+      let qf := (clipped_projections E P p c c0 Q q)
+      let ql := (clipped_lives E P p c c0 Q q)
+      obtain (V : (Pi (t : Real) -> Operator E)) where k by unitary_exponential_exists em E sup Q qf c ql i u Co Si cs uc nc
+      have a : U y = (V (s +_R t)) y by whole_exponential_agrees em E sup P p uc v nc i u Co Si cs (s +_R t) U hu c c0 Q q (V (s +_R t)) (k (s +_R t)) y w
+      have b : T y = (V t) y by whole_exponential_agrees em E sup P p uc v nc i u Co Si cs t T ht c c0 Q q (V t) (k t) y w
+      have wT : D (T y) = T y by eq_trans Vec (D (T y)) (T (D y)) (T y) (whole_exponential_keeps_window em E sup P p uc v nc i u Co Si cs t T ht c c0 y) (eq_map Vec Vec (z. T z) (D y) y w)
+      have d : S (T y) = (V s) (T y) by whole_exponential_agrees em E sup P p uc v nc i u Co Si cs s S hs c c0 Q q (V s) (k s) (T y) wT
+      have m : U y = S (T y) by eq_trans Vec (U y) ((V (s +_R t)) y) (S (T y)) a (eq_trans Vec ((V (s +_R t)) y) ((V s) ((V t) y)) (S (T y)) (exponential_sum em E sup Q qf c ql i u Co Si cs s t (V s) (V t) (V (s +_R t)) (k s) (k t) (k (s +_R t)) y)
+        (eq_trans Vec ((V s) ((V t) y)) ((V s) (T y)) (S (T y)) (eq_map Vec Vec (z. (V s) z) ((V t) y) (T y) (eq_sym Vec (T y) ((V t) y) b)) (eq_sym Vec (S (T y)) ((V s) (T y)) d)))
+      have r : D (S (T x)) = S (T y) by eq_trans Vec (D (S (T x))) (S (D (T x))) (S (T y)) (whole_exponential_keeps_window em E sup P p uc v nc i u Co Si cs s S hs c c0 (T x)) (eq_map Vec Vec (z. S z) (D (T x)) (T y) (whole_exponential_keeps_window em E sup P p uc v nc i u Co Si cs t T ht c c0 x))
+      show D (U x) = D (S (T x)) by eq_trans Vec (D (U x)) (U y) (D (S (T x))) (whole_exponential_keeps_window em E sup P p uc v nc i u Co Si cs (s +_R t) U hu c c0 x) (eq_trans Vec (U y) (S (T y)) (D (S (T x))) m (eq_sym Vec (D (S (T x))) (S (T y)) r))
+    qed)) ;
+Schema whole_exponential_unique (t : Real) (T S : Op) (h : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) (k : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t S) (x : Vec) : T x = S x :=
+  proof
+    let co := (fn (r : Real) => Co (t *_R r))
+    let si := (fn (r : Real) => Si (t *_R r))
+    obtain (G : Op) where h1 by h
+    obtain (H : Op) where h2 by h1
+    obtain (G' : Op) where k1 by k
+    obtain (H' : Op) where k2 by k1
+    show T x = S x by eq_trans Vec (T x) (G x + i \Scaling (H x)) (S x) ((snd h2) x)
+      (eq_trans Vec (G x + i \Scaling (H x)) (G' x + i \Scaling (H' x)) (S x) (eq_map2 Vec Vec Vec (v. z. v + i \Scaling z) (G x) (G' x) (H x) (H' x) (whole_function_unique em E sup P p uc v co G G' (fst (fst h2)) (fst (fst k2)) x) (whole_function_unique em E sup P p uc v si H H' (snd (fst h2)) (snd (fst k2)) x))
+        (eq_sym Vec (S x) (G' x + i \Scaling (H' x)) ((snd k2) x)))
+  qed ;
+Schema whole_exponential_start (T : Op) (h : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs 0_R T) (x : Vec) : T x = x :=
+  (windows_separate em E sup P p uc v (T x) x (fn (c : Real) (c0 : 0_R <=_R c) =>
+    proof
+      let D := (windowOf E P c)
+      let y := (D x)
+      obtain (Q : (Pi (r : Real) -> Operator E)) where q by clipped_exists em E P p c c0 uc
+      let qf := (clipped_projections E P p c c0 Q q)
+      let ql := (clipped_lives E P p c c0 Q q)
+      obtain (V : (Pi (t : Real) -> Operator E)) where k by unitary_exponential_exists em E sup Q qf c ql i u Co Si cs uc nc
+      show D (T x) = y by eq_trans Vec (D (T x)) (T y) y (whole_exponential_keeps_window em E sup P p uc v nc i u Co Si cs 0_R T h c c0 x)
+        (eq_trans Vec (T y) ((V 0_R) y) y (whole_exponential_agrees em E sup P p uc v nc i u Co Si cs 0_R T h c c0 Q q (V 0_R) (k 0_R) y (window_twice E P p c c0 x)) (unitary_exponential_start em E sup Q qf c ql i u Co Si cs (V 0_R) (k 0_R) y))
+    qed)) ;
+Schema whole_exponential_contracts (t : Real) (T : Op) (h : IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t T) (x : Vec) : sqnorm (T x) <=_R sqnorm x :=
+  (length_from_windows em E sup P p uc v nc (fn (r : Real) => Co (t *_R r)) (fn (c : Real) => cosine_time_even em E sup P p uc v nc i u Co Si cs t c) 1_R (cosine_time_bounded em E sup P p uc v nc i u Co Si cs t) (T x) (sqnorm x) (fn (c : Real) (c0 : 0_R <=_R c) =>
+    proof
+      let D := (windowOf E P c)
+      let y := (D x)
+      obtain (Q : (Pi (r : Real) -> Operator E)) where q by clipped_exists em E P p c c0 uc
+      let qf := (clipped_projections E P p c c0 Q q)
+      let ql := (clipped_lives E P p c c0 Q q)
+      obtain (V : (Pi (t : Real) -> Operator E)) where k by unitary_exponential_exists em E sup Q qf c ql i u Co Si cs uc nc
+      have a : D (T x) = (V t) y by eq_trans Vec (D (T x)) (T y) ((V t) y) (whole_exponential_keeps_window em E sup P p uc v nc i u Co Si cs t T h c c0 x) (whole_exponential_agrees em E sup P p uc v nc i u Co Si cs t T h c c0 Q q (V t) (k t) y (window_twice E P p c c0 x))
+      show sqnorm (D (T x)) <=_R sqnorm x by transport Vec (z. sqnorm z <=_R sqnorm x) ((V t) y) (D (T x)) (eq_sym Vec (D (T x)) ((V t) y) a)
+        (transport Real (z. z <=_R sqnorm x) (sqnorm y) (sqnorm ((V t) y)) (eq_sym Real (sqnorm ((V t) y)) (sqnorm y) (exponential_keeps_length em E sup Q qf c ql i u Co Si cs t (V t) (k t) y)) (window_contracts E P p c c0 x))
+    qed)) ;
+End ;
