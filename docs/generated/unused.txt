@@ -107,7 +107,7 @@ texts/numbers/real_numbers.obt
 texts/integration/l2_classes.obt
   Def: l2Space
 
-== Programs written as theory files: 13
+== Programs written as theory files: 19
 program/obt/categories/arrow.obt
   Const: f
 program/obt/std/string.obt
@@ -118,6 +118,12 @@ program/obt/checkers/proof_words.obt
   Symbol of Store: branches_rec
 program/obt/checkers/base_checker.obt
   Symbol of Form: terms_rec
+program/obt/checkers/mktd3_proofs.obt
+  Symbol of Tm: tms_rec
+program/obt/checkers/mktds_checker.obt
+  Def: mF, mU, u0, existsIn
+program/obt/checkers/nbgt_checker.obt
+  Symbol of Tm: tms_rec
 program/obt/obt_type_checker.obt
   Type: Id
   Symbol of Id: refl
