@@ -19,6 +19,20 @@ Type Answer (A : type)
     # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
+# what k makes of the element, if there is one
+Const andThen (A : type) (B : type) (s : (Answer A)) (k (x : A) : (Answer B)) |- (andThen A B s (x. (k x))) : (Answer B) ;
+  Computation
+    (A : type) (B : type) (x : A) (k (x : A) : (Answer B)) |- (andThen A B (done A x) (x. (k x))) =COMP= (k x) : (Answer B) ;
+    (A : type) (B : type) (m : String) (k (x : A) : (Answer B)) |- (andThen A B (wrong A m) (x. (k x))) =COMP= (wrong B m) : (Answer B) ;
+End ;
+
+# whether there is an element
+Const isKept (A : type) (a : (Answer A)) |- (isKept A a) : Bool ;
+  Computation
+    (A : type) (x : A) |- (isKept A (done A x)) =COMP= true : Bool ;
+    (A : type) (m : String) |- (isKept A (wrong A m)) =COMP= false : Bool ;
+End ;
+
 # ==== tables ====
 
 # elements of A with their names
@@ -87,6 +101,14 @@ Const wordsOf (begun : Bool) (isArgument : Bool) (rs : (List Nat)) (cs : (List N
     (x : String) |- (wordOf false x) =COMP= (instruction x) : Word ;
     (ns : (List Nat)) |- (reversed ns (nil Nat)) =COMP= ns : (List Nat) ;
     (ns : (List Nat)) (r : Nat) (rs : (List Nat)) |- (reversed ns (cons Nat r rs)) =COMP= (reversed (cons Nat r ns) rs) : (List Nat) ;
+End ;
+
+# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: the type checker looks at the right side of
+# every rule, and without cs it would run the whole checker on the first definitions there.
+Const before (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before cs s rest) : (List Nat) ;
+  Computation
+    (s : String) (rest : (List Nat)) |- (before (nil Nat) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
+    (c : Nat) (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before (cons Nat c cs) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
 End ;
 
 # the number with the digits cs after the number n

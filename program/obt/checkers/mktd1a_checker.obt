@@ -1028,13 +1028,6 @@ End ;
 
 # ==== what every proof begins with ====
 
-# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: see before in mktd3_proofs.obt.
-Const before (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before cs s rest) : (List Nat) ;
-  Computation
-    (s : String) (rest : (List Nat)) |- (before (nil Nat) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-    (c : Nat) (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before (cons Nat c cs) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-End ;
-
 # isSet, Subclass and Eq, as in program/mktd1/pedestal/06_definitions.ML. [WHY] The rules above speak of isSet and Eq, so a text cannot
 # give these names another meaning.
 abbrevTerm firstDefinitions (cs : (List Nat)) : (List Nat)
