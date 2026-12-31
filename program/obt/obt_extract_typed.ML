@@ -71,11 +71,8 @@ struct
           else refused (#self w, "the type " ^ T)
       | _ => refused (#self w, "a type that is a premise")
 
-  fun premiseOf (premises : Premise list) (_ : string list, p) =
-    case p of
-        Meta (m, _) => List.find (fn q => #name q = m) premises
-      | Par (m, _) => List.find (fn q => #name q = m) premises
-      | _ => NONE
+  fun metaHead t = case t of Meta (m, _) => m | Par (m, _) => m | _ => ""
+  fun premiseOf (premises : Premise list) (_ : string list, p) = List.find (fn q => #name q = metaHead p) premises
 
   fun kindOf premises arg =
     case premiseOf premises arg of
@@ -233,10 +230,8 @@ struct
       | _ => if isValue w t then "Now " ^ value w Inside t else word ^ " (fn () => " ^ value w Inside t ^ ")"
 
   and function w (xs, t) =
-    case t of
-        Meta (m, []) => if null xs then metaName m else "(fn " ^ names (ObtExtract.binderNames xs) ^ " => " ^ value w Inside t ^ ")"
-      | Meta (m, _) => if direct (xs, t) then metaName m else "(fn " ^ names (ObtExtract.binderNames xs) ^ " => " ^ value w Inside t ^ ")"
-      | _ => "(fn " ^ names (ObtExtract.binderNames xs) ^ " => " ^ value w Inside t ^ ")"
+    if direct (xs, t) andalso metaHead t <> "" then metaName (metaHead t)
+    else "(fn " ^ names (ObtExtract.binderNames xs) ^ " => " ^ value w Inside t ^ ")"
 
   (* ==== rules ==== *)
 
