@@ -6,9 +6,11 @@
 #   row_bounds_decay    if P(h) r(o) = r(h + o), |r(t/2)|^2 = w(t) and w(4t) >= c w(t), then |P(t) x| <= e^(-tm) |x| gives e^(-tm) >= c
 #   free_part_above     A + W >= E gives A >= E - M
 #   bottom_at_most      the statement
+#   value_above_factor  so e^(-tE) >= e^(-Mt)
 use "bottom_and_top.obt";
 use "wider_gauss.obt";
 use "../functional_analysis/semigroup_integrals.obt";
+use "../functional_analysis/decay_unique.obt";
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (m : (rel (ring K))) (m0 : (flt K (rzero (ring K)) m)) (c : (rel (ring K))) (c0 : (flt K (rzero (ring K)) c)) ;
 open normed_signs K ;
 let Slow := (fn (t : Scalar) => d (t * m)) ;
@@ -89,4 +91,15 @@ Schema bottom_at_most (free : (Forall (m : Real) (m0 : pos E m) (f : BoundedBelo
   (or_elim (E1 <=_R M) (flt (RealField E) M E1) (E1 <=_R M) (o. o)
     (o. (false_elim (E1 <=_R M) (free (E1 -_R M) (fsub_pos (RealField E) M E1 o) (free_part_above em E h uc n nq ucp M M0 dm im d i A pA W sW bW sH dH bH S g v nz E1 e1 low))))
     (fle_or_lt (RealField E) E1 M)) ;
+End ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : IsDecay K M dm) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) ;
+open normed_signs K ;
+Schema factor_same : dm t = d (t * M) := (decay_unique em K complete M dm (fn (t : Scalar) => d (t * M)) im (rescaled_decay K d i M M0) t t0) ;
+Schema factor_squared : dm t * dm t = d (t * (M + M)) :=
+  (eq_trans Scalar (dm t * dm t) (d (t * M) * d (t * M)) (d (t * (M + M))) (eq_map Scalar Scalar (z. z * z) (dm t) (d (t * M)) (factor_same em K complete M M0 dm im d i t t0))
+    (eq_trans Scalar (d (t * M) * d (t * M)) (d (t * M + t * M)) (d (t * (M + M))) (eq_sym Scalar (d (t * M + t * M)) (d (t * M) * d (t * M)) ((snd (fst i)) (t * M) (t * M) (fmul_nonneg K t M t0 M0) (fmul_nonneg K t M t0 M0))) (eq_map Scalar Scalar (z. d z) (t * M + t * M) (t * (M + M)) (calc t * M + t * M = t * (M + M) by algebra)))) ;
+Schema value_above_factor (E1 : Scalar) (e1 : 0 <= E1 + M) (l : E1 <= M) : dm t <= inv (dm t) * d (t * (E1 + M)) :=
+  (divide_bound K (dm t) (dm t) (d (t * (E1 + M))) (fst ((fst (snd im)) t t0))
+    (fle_eq K (d (t * (M + M))) (dm t * dm t) (d (t * (E1 + M))) (d (t * (E1 + M))) (eq_sym Scalar (dm t * dm t) (d (t * (M + M))) (factor_squared em K complete M M0 dm im d i t t0)) (refl (d (t * (E1 + M))))
+      (decay_falls K d i (t * (E1 + M)) (t * (M + M)) (fmul_nonneg K t (E1 + M) t0 e1) (fmul_le K (E1 + M) (M + M) t t0 (fle_add K E1 M M l))))) ;
 End ;
