@@ -334,6 +334,7 @@ functional_analysis/graph_projection | The projection onto the graph of an opera
 functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
 functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
 functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
+functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
@@ -452,6 +453,11 @@ functional_analysis/complex_spectral_mapping | The spectral mapping theorem for 
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
+functional_analysis/largest_value_norm | A second norm from a family of operators with a common bound
+functional_analysis/power_bounded_steps | Inverses whose powers have a common bound are contractions for a second norm
+functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
+functional_analysis/growth_bound | Every strongly continuous semigroup has a bound M e^(wt)
+functional_analysis/general_semigroup_laws | The generator of a strongly continuous semigroup
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
 functional_analysis/curve_integral | The integral of a curve

@@ -25,7 +25,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.21 | criterion for self-adjointness | `selfadjoint_shift_onto`, `selfadjoint_from_shifts`, `selfadjoint_from_defects` |
 | 2.13, 2.20, 2.22 | essential self-adjointness and its criterion | `essential_selfadjoint.obt`, `shifted_values_closed` |
 | 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
-| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; that it exists exactly if the bases have the same cardinality is open |
+| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; `equal_bases.obt`: it exists exactly if some orthonormal bases of the two spaces have the same cardinality; that all bases of one space have the same cardinality is not proved |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
 | 2.43 | multiplication form | `multiplication_form.obt`, with `calculus_of_operator.obt` and `total_measure.obt`. Done |
@@ -35,10 +35,10 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.45 | spectral projections of Borel sets | `borel_projections.obt`: i) to iv); `half_line_projections.obt`: the projection of ]-oo, a] is P(a) |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`, `family_operator.obt`; `measure_operator.obt`: each self-adjoint operator has a projection valued measure, and each such measure belongs to exactly one operator; they belong together if the functional calculus takes the indicator of W to the projection of W; `function_calculus.obt`: g(A) for each real Borel function g, bounded or not, exactly one, with h(g(A)) = (h after g)(A) and the projections of the preimages; `function_domain.obt`: its domain, the x with a finite integral of g^2 (a common bound for the integrals over the sets g^2 <= n); 2.55 as a limit in `unbounded_borel.obt` |
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
-| 2.51, 2.54, 2.55 | first properties | part: for contraction semigroups (`hille_yosida.obt`, `generator_resolvents.obt`, `hille_yosida_converse.obt`) |
-| 2.57 | the generator determines the semigroup | `generated_unique`, for contraction semigroups; `growing_unique` for the bound e^(Mt) |
+| 2.51, 2.54, 2.55 | first properties | `growth_bound.obt`: 2.51; `general_semigroup_laws.obt`: 2.55 and 2.54 ii); for contraction semigroups also the integrals of 2.54 (`generator_resolvents.obt`, `hille_yosida_converse.obt`), which are open for general ones |
+| 2.57 | the generator determines the semigroup | `general_unique` (`general_semigroup_laws.obt`), for two semigroups with the same bound; `generated_unique` for contraction semigroups |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 for real numbers only, and without the integral formula |
-| 2.62, 2.63 | the same for general semigroups | part: `growing_semigroup.obt`, for the bound e^(Mt) with the constant 1 before it |
+| 2.62, 2.63 | the same for general semigroups | `general_semigroups.obt` (with `largest_value_norm.obt`, `power_bounded_steps.obt`), for M e^(wt) with w >= 0; `growing_semigroup.obt` has M = 1; open: the integral 2.62 ii) for them |
 | 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
 | 2.71 | a generator from the adjoint operator | `dissipative_adjoint.obt` |
