@@ -24,6 +24,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy
 \maketitle
@@ -32,7 +34,7 @@ This article states the rules of CuAgda, the cubical type theory of Cubical Agda
 M\"ortberg and Abel \cite{VezzosiMortbergAbel21}, in the version of
 \href{https://staff.math.su.se/anders.mortberg/papers/cubicalagda2.pdf}{the page of M\"ortberg}; a number in brackets, such as [3.2], is a section of it.
 The theory file \sitelink{generated/CuAgda.obt}{\code{program/obt/cuagda.obt}} states the rules with the names given here. The file covers a part of the theory:
-the last section says what is left out. The project has no pedestal for CuAgda, and the authors have not checked this article.
+the section \emph{What the file leaves out} says what is left out. The project has no pedestal for CuAgda, and the authors have not checked this article.
 \end{abstract}
 
 \section{Universes and the interval}
@@ -139,6 +141,8 @@ There is no axiom. Function extensionality is \code{funExt}. Paths are reversed 
 \item Pattern matching [4]: the file has eliminators.
 \end{itemize}
 \paragraph{Sources.} \sitelink{rules/antt_rules.pdf}{AnTT} is a cubical type theory with another interval, which has only the two ends; its composition goes between any two points \cite{Angiuli21}.
+
+\rulenames{cuagda}{CuAgda}
 
 \bibliographystyle{plain}
 \bibliography{references}

@@ -106,12 +106,12 @@ Schema element_continuous (x : el V) (k : Nat) (a b : Scalar) : CurveContinuous 
     flat_bound em K Line complete ((ev x) (succ k)) ((ev x) k) ((p (succ k)) x) u v uv ((((fst ((snd (fst ts)) x)) k) u) v)
       (fn (r : Scalar) (ur : u <= r) (rv : r <= v) => value_below_size K V m vl ev (evenWeight K) p lin sz (fn (n : Nat) (t : Scalar) => fle_refl K 1) x
       (succ k) r))) ;
-Schema derivative_outside (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev J S d) (x : el V) (a b : Scalar)
+Schema derivative_outside (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev d) (x : el V) (a b : Scalar)
   (h : IsZeroOutside K V m ev J S x a b) : IsZeroOutside K V m ev J S (d x) a b :=
   (both (Forall (k : Nat) (t : Scalar) (l : t <= a) -> ((ev (d x)) k) t = 0) (Forall (k : Nat) (t : Scalar) (l : b <= t) -> ((ev (d x)) k) t = 0)
     (fn (k : Nat) (t : Scalar) (l : t <= a) => eq_trans Scalar (((ev (d x)) k) t) (((ev x) (succ k)) t) 0 (((dd x) k) t) ((fst h) (succ k) t l))
       (fn (k : Nat) (t : Scalar) (l : b <= t) => eq_trans Scalar (((ev (d x)) k) t) (((ev x) (succ k)) t) 0 (((dd x) k) t) ((snd h) (succ k) t l))) ;
-Schema integral_of_derivative (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev J S d) (x : el V) (g : (Pi (t : Scalar) -> Scalar))
+Schema integral_of_derivative (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev d) (x : el V) (g : (Pi (t : Scalar) -> Scalar))
   (a b y : Scalar) (h : IsCurveIntegral K Line (fn (t : Scalar) => g t * ((ev (d x)) zero) t) a b y) : IsCurveIntegral K Line
   (fn (t : Scalar) => g t * ((ev x) (succ zero)) t) a b y :=
   (exists_elim (F. i. exists_intro (F. Both (IsCurvePrimitive K Line (fn (t : Scalar) => g t * ((ev x) (succ zero)) t) F a b) (y = F b - F a)) F
@@ -181,7 +181,7 @@ Schema given_is_distribution (gc : (Forall (a b : Scalar) -> CurveContinuous K L
           (part_within em K complete V m vl ev p lin sz J S ts bd j a b (snd i') x z)))))
       (continuous_curve_bounded em K Line complete g a b (fst i') (gc a b))) i) (bd j))) ;
 # Example 3.45 (i) of the notes, for derivatives of order 1
-Schema given_derivative (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev J S d) (gc : (Forall (a b : Scalar) -> CurveContinuous K Line g a b))
+Schema given_derivative (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev d) (gc : (Forall (a b : Scalar) -> CurveContinuous K Line g a b))
   (g1 : (Pi (t : Scalar) -> Scalar)) (gp : (Forall (a b : Scalar) -> IsCurvePrimitive K Line g1 g a b))
     (L1 : SizeOn K V m) (gv1 : IsGivenBy K V m ev J S g1 L1) (x : el V) : L1 x = -(L (d x)) :=
   (exists_elim (a. i. exists_elim (b. j. integral_by_parts em K complete g1 g (fn (t : Scalar) => ((ev x) (succ zero)) t)
@@ -196,7 +196,7 @@ End ;
 
 # ---- the Heaviside function ----
 # Example 3.45 (iii) of the notes
-Schema half_line_derivative (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev J S d) (L : SizeOn K V m) (hl : IsHalfLineIntegral K V m ev J S L)
+Schema half_line_derivative (d : (Pi (x : el V) -> el V)) (dd : IsDifferentiation K V m ev d) (L : SizeOn K V m) (hl : IsHalfLineIntegral K V m ev J S L)
   (x : el V) : -(L (d x)) = ((ev x) zero) 0 :=
   (exists_elim (a. i. exists_elim (b. j. minus_of_growth em K complete V m vl ev p lin sz J S ts bd (L (d x)) (((ev x) zero) (max b 0)) (((ev x) zero) 0)
       (curve_integral_unique em K Line complete (fn (t : Scalar) => ((ev (d x)) zero) t) (fn (t : Scalar) => ((ev x) (succ zero)) t) 0 (max b 0)
