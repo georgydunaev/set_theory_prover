@@ -54,6 +54,13 @@ struct
         | "instantiate" => number rule (stack @ counted 1)
         | _ => number rule (stack @ variables @ numbers @ names)
       end
+    (* What a theorem says, taken from the axiom n of the text, which has the hypotheses of the theorem as premises (lasting) *)
+    fun cited n th =
+      List.foldl (fn (h, p) => number "impE" [p, number "assume" [expr h]]) (number "instance" [digits 0, name n]) (K.hyps th)
+    (* the nodes of that axiom: its formula and its conditions *)
+    fun stated th = List.foldr (fn (h, p) => number "node" [expr h, p, digits 2, name "Imp"]) (expr (K.concl th)) (K.hyps th) :: List.map condition (K.conds th)
+    (* the proof p of th with the hypotheses as premises *)
+    fun lasting (th, p) = List.foldr (fn (h, p) => number "impI" [expr h, p]) p (K.hyps th)
     (* [WHY] The numbers of the theorems go on when a test makes new ones, so the table grows. *)
     val done : int option array ref = ref (Array.array (1024, NONE))
     fun proof th =
@@ -91,21 +98,24 @@ struct
     val first = ["isSet", "Subclass", "empty_class", "upair", "singleton", "pair", "bit0", "bit1", "code_var", "code_const", "code_app",
                  "code_bind", "NotFreeIn", "FreeForIn"]
 
-    (* the definitions, the axioms and these theorems *)
-    fun export folder theorems =
+    (* the definitions, the axioms, more axioms and theorems, given as the nodes that stand before their names, in proofs.txt; what the checker
+       has to print for them in theorems.txt, where lines are the lines of the theorems, and those of the other axioms if there are any *)
+    fun write folder (more_axioms, theorems) lines =
       let
         fun file name f = let val out = TextIO.openOut (folder ^ "/" ^ name) in f out; TextIO.closeOut out end
         val (known, others) = List.partition (fn d : definition => member (#name d) first) (K.definitions ())
         fun definition ({name, args, body, ...} : definition) =
           ([expr body], String.concat (List.map (fn a => "'" ^ a ^ " ") args) ^ "'" ^ name ^ " define")
         fun axiom (n, cs, p) = (expr p :: List.map condition cs, "'" ^ n ^ " axiom")
-        fun theorem (n, th) = ([proof th], "'" ^ n ^ " theorem")
+        fun ended word (n, nodes) = (nodes, "'" ^ n ^ " " ^ word)
       in
         file "proofs.txt" (fn out => ProofWords.write out (fn _ => ("keep", "ref"))
-          (List.map definition others @ List.map axiom K.axioms @ List.map theorem theorems));
+          (List.map definition others @ List.map axiom K.axioms
+           @ List.map (ended "axiom") more_axioms @ List.map (ended "theorem") theorems));
         file "theorems.txt" (fn out => List.app (fn s => TextIO.output (out, s))
           (List.map definition_line (known @ others) @ List.map (fn (n, cs, p) => line ("axiom", n, cs, p)) K.axioms
-           @ List.map theorem_line theorems @ ["end\n"]))
+           @ lines @ ["end\n"]))
       end
+    fun export folder theorems = write folder ([], List.map (fn (n, th) => (n, [proof th])) theorems) (List.map theorem_line theorems)
   end
 end;
