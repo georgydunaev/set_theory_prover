@@ -81,7 +81,7 @@ struct
           in print ("steps " ^ Int.toString count ^ ", needed " ^ Int.toString (!total) ^ "\n") end
       end
 
-    (* The second loading writes the part i into the folder i, which has to exist, and then prints "part i". *)
+    (* The second loading writes the part i into the folder i, which has to exist, and then prints "part i". Run the result at the end. *)
     fun write_parts folder =
       let
         val marks = let val f = BinIO.openIn (folder ^ "/plan.bin") val v = BinIO.inputAll f in BinIO.closeIn f; v end
@@ -100,14 +100,14 @@ struct
         val kept : (int * K.thm) list ref = ref []                      (* the theorems of this part that the text has to prove *)
         fun name i = "step_" ^ Int.toString i
 
-        fun write_part () =
+        fun write_part (part, first, last, definitions, steps, kept) =
           let
-            val nodes = Array.array (K.steps () + 1 - !first, 0)
+            val nodes = Array.array (last + 1 - first, 0)
             val taken = ref []                                          (* the theorems of other parts *)
             val seen = HashArray.hash 1000
             fun node th =
               let val i = K.number th in
-                if i >= !first then Array.sub (nodes, i - !first)
+                if i >= first then Array.sub (nodes, i - first)
                 else
                   case HashArray.sub (seen, name i) of
                     SOME n => n
@@ -115,32 +115,45 @@ struct
                       let val n = MKTDSProofWords.cited (name i) th
                       in HashArray.update (seen, name i, n); taken := (i, th) :: !taken; n end
               end
-            val () = List.app (fn (i, s) => Array.update (nodes, i - !first, MKTDSProofWords.step node s)) (List.rev (!steps))
-            val () = steps := []
+            val () = List.app (fn (i, s) => Array.update (nodes, i - first, MKTDSProofWords.step node s)) steps
             fun axiom (i, th) = (name i, MKTDSProofWords.stated th)
+            fun names i = if Word8Array.sub (named, i) = 0w0 then [] else List.mapPartial (fn (j, n) => if i = j then SOME n else NONE) entries
             fun theorems (i, th) =
-              let val p = Array.sub (nodes, i - !first) in
+              let val p = Array.sub (nodes, i - first) in
                 (if has (Word8Vector.sub (marks, i), cited) then [(name i, [MKTDSProofWords.lasting (th, p)])] else [])
-                @ List.mapPartial (fn (j, n) => if i = j then SOME (n, [p]) else NONE) (if Word8Array.sub (named, i) = 0w0 then [] else entries)
+                @ List.map (fn n => (n, [p])) (names i)
               end
-            fun line (i, th) =
-              if Word8Array.sub (named, i) = 0w0 then []
-              else List.mapPartial (fn (j, n) => if i = j then SOME (MKTDSProofWords.theorem_line (n, th)) else NONE) entries
-            val kept_here = List.rev (!kept)
+            fun lines (i, th) = List.map (fn n => MKTDSProofWords.theorem_line (n, th)) (names i)
           in
-            MKTDSProofWords.write (folder ^ "/" ^ Int.toString (!part))
-              (List.map axiom (List.rev (!taken)), List.concat (List.map theorems kept_here)) (List.concat (List.map line kept_here));
-            ProofWords.reset ();
-            print ("part " ^ Int.toString (!part) ^ "\n"); TextIO.flushOut TextIO.stdOut;
-            part := !part + 1; first := K.steps () + 1; kept := []
+            MKTDSProofWords.write (folder ^ "/" ^ Int.toString part) definitions
+              (List.map axiom (List.rev (!taken)), List.concat (List.map theorems kept)) (List.concat (List.map lines kept));
+            MKTDSProofWords.reset ();
+            print ("part " ^ Int.toString part ^ "\n"); TextIO.flushOut TextIO.stdOut
           end
+
+        (* [WHY] The library is loaded further while a part is written, by a thread of its own, so the two take the time of the longer one. Only
+           this thread uses the tables of ProofWords. The next part waits for it, so at most two parts are in memory. *)
+        val lock = Thread.Mutex.mutex ()
+        val ended = Thread.ConditionVar.conditionVar ()
+        val busy = ref false
+        val fault : exn option ref = ref NONE
+        fun locked f = (Thread.Mutex.lock lock; f () before Thread.Mutex.unlock lock)
+        fun wait () = (locked (fn () => while !busy do Thread.ConditionVar.wait (ended, lock)); case !fault of SOME e => raise e | NONE => ())
+        fun start work =
+          (wait (); busy := true;
+           ignore (Thread.Thread.fork (fn () =>
+             ((work () handle e => fault := SOME e); locked (fn () => (busy := false; Thread.ConditionVar.signal ended))), [])))
+        fun end_part () =
+          let val (p, f, l, d, s, k) = (!part, !first, K.steps (), K.definitions (), List.rev (!steps), List.rev (!kept))
+          in part := p + 1; first := l + 1; steps := []; kept := []; start (fn () => write_part (p, f, l, d, s, k)) end
       in
         K.record := (fn (th, s) =>
           let val i = K.number th val m = Word8Vector.sub (marks, i) in
             if has (m, needed) then steps := (i, s) :: !steps else ();
             if has (m, cited) orelse Word8Array.sub (named, i) <> 0w0 then kept := (i, th) :: !kept else ();
-            if has (m, ends) then write_part () else ()
-          end)
+            if has (m, ends) then end_part () else ()
+          end);
+        wait
       end
   end
 end;

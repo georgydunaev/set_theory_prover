@@ -37,7 +37,7 @@ THEOREMS = """(List.map (fn s : MKTDSTheorems.scheme => (#name s, #theorem s)) M
 
 def poly(code, on_line=lambda line: None):
     """Run the SML code and give each line that it prints to on_line."""
-    with subprocess.Popen(["poly", "-q", "--error-exit", "--maxheap", "9000"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    with subprocess.Popen(["poly", "-q", "--error-exit", "--minheap", "2000", "--maxheap", "9000"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           cwd=os.path.join(obt_checkers.ROOT, "program"), text=True) as process:
         process.stdin.write(code)
         process.stdin.close()
@@ -134,7 +134,7 @@ def main():
                 if line.startswith("part "):
                     say("written: " + line.strip())
                     running.append(pool.submit(run, int(line.split()[1])))
-            poly(LOAD + 'val _ = MKTDSProofParts.write_parts "%s";\nval _ = use "%s";\n' % (folder, library), on_line)
+            poly(LOAD + 'val finish = MKTDSProofParts.write_parts "%s";\nval _ = use "%s";\nval _ = finish ();\n' % (folder, library), on_line)
             if len(running) != count:
                 raise RuntimeError("%d parts were written, not %d" % (len(running), count))
             for number, job in enumerate(running, 1):

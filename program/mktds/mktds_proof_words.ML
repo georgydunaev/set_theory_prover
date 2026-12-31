@@ -14,8 +14,36 @@ struct
     fun var_name (MV x) = "?" ^ x
       | var_name (V x) = if String.isPrefix "?" x then raise MKTDS ("the checker would read this name as a metavariable: " ^ x) else x
     val variable = name o var_name
+    (* The nodes of expressions. [WHY] The steps of a proof share their formulas, so an expression that is the same object as before (pointerEq)
+       is not gone through again. The place in the table is a hash of the symbols and sizes near the top. *)
+    val places = 65536
+    val seen : (expr * int) list array = Array.array (places, [])
+    fun mix (a, h) = Word.fromInt a + h * 0w1000003
+    fun text (s, h) = if s = "" then h else mix (size s, mix (Char.ord (String.sub (s, size s - 1)), mix (Char.ord (String.sub (s, size s div 2)), h)))
+    fun hash depth (e, h) =
+      case e of
+        Var (V x) => text (x, h)
+      | Var (MV x) => text (x, h + 0w1)
+      | Meta (m, _) => text (m, h + 0w2)
+      | Sub (e, _, _) => if depth = 0 then h else hash (depth - 1) (e, h + 0w3)
+      | Node (s, _, es) => if depth = 0 then text (s, h) else List.foldl (hash (depth - 1)) (text (s, h)) es
+    fun shorter (n, l) = if n = 0 then [] else case l of [] => [] | x :: l => x :: shorter (n - 1, l)
   in
+    (* forget all nodes, for a text of its own *)
+    fun reset () = (Array.modify (fn _ => []) seen; ProofWords.reset ())
     fun expr e =
+      case e of
+        Var _ => new_expr e
+      | _ =>
+          let
+            val place = Word.toInt (Word.mod (hash 4 (e, 0w0), Word.fromInt places))
+            val l = Array.sub (seen, place)
+          in
+            case List.find (fn (e', _) => PolyML.pointerEq (e, e')) l of
+              SOME (_, n) => n
+            | NONE => let val n = new_expr e in Array.update (seen, place, (e, n) :: shorter (7, Array.sub (seen, place))); n end
+          end
+    and new_expr e =
       case e of
         Var x => number "var" [variable x]
       | Node (s, xs, es) => number "node" (List.map expr es @ List.map variable xs @ [digits (length es), name s])
@@ -98,12 +126,12 @@ struct
     val first = ["isSet", "Subclass", "empty_class", "upair", "singleton", "pair", "bit0", "bit1", "code_var", "code_const", "code_app",
                  "code_bind", "NotFreeIn", "FreeForIn"]
 
-    (* the definitions, the axioms, more axioms and theorems, given as the nodes that stand before their names, in proofs.txt; what the checker
+    (* these definitions, the axioms, more axioms and theorems, given as the nodes that stand before their names, in proofs.txt; what the checker
        has to print for them in theorems.txt, where lines are the lines of the theorems, and those of the other axioms if there are any *)
-    fun write folder (more_axioms, theorems) lines =
+    fun write folder definitions (more_axioms, theorems) lines =
       let
         fun file name f = let val out = TextIO.openOut (folder ^ "/" ^ name) in f out; TextIO.closeOut out end
-        val (known, others) = List.partition (fn d : definition => member (#name d) first) (K.definitions ())
+        val (known, others) = List.partition (fn d : definition => member (#name d) first) definitions
         fun definition ({name, args, body, ...} : definition) =
           ([expr body], String.concat (List.map (fn a => "'" ^ a ^ " ") args) ^ "'" ^ name ^ " define")
         fun axiom (n, cs, p) = (expr p :: List.map condition cs, "'" ^ n ^ " axiom")
@@ -116,6 +144,7 @@ struct
           (List.map definition_line (known @ others) @ List.map (fn (n, cs, p) => line ("axiom", n, cs, p)) K.axioms
            @ lines @ ["end\n"]))
       end
-    fun export folder theorems = write folder ([], List.map (fn (n, th) => (n, [proof th])) theorems) (List.map theorem_line theorems)
+    fun export folder theorems = 
+      write folder (K.definitions ()) ([], List.map (fn (n, th) => (n, [proof th])) theorems) (List.map theorem_line theorems)
   end
 end;
