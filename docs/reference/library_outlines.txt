@@ -426,6 +426,10 @@ functional_analysis/inverse_of_product | The inverse of J J* is self-adjoint
 functional_analysis/double_adjoint | T, T** and T* for a symmetric operator
 functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficiency spaces
 functional_analysis/equal_bases | Equal deficiency indices, by orthonormal bases
+functional_analysis/unit_vector_exchange | An isometry that takes one unit vector to another
+functional_analysis/countable_bases | Two countable orthonormal bases of one space have a matching
+functional_analysis/countable_partners | Each vector has countably many partners in an orthonormal basis
+functional_analysis/basis_cardinality | Any two orthonormal bases of a space have the same cardinality
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/commuting_borel_projections | Commuting spectral projections of all Borel sets
