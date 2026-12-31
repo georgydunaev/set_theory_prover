@@ -49,6 +49,14 @@ open normed_signs K ;
 abbrevTerm phasedGraph : (Pi (x y : Vec E) -> prop) := (fn (x y : Vec E) => (G x) (y -_E v \Scaling_E J x)) ;
 End ;
 
+Section (K : OrderedField) (E : NormedSpace K) (J : Fun K E E) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (T : TimeFamily K E) (G : (Pi (x y : el (vecs E)) -> prop)) (v a : rel (ring K)) (d : (Pi (t : rel (ring K)) -> rel (ring K))) ;
+open normed_signs K ;
+# Example: E = C, A = 0, T(t) = 1, a = 1, v = 0 and d(t) = e^(-t): x = w, as the integral of e^(-t) w is w.
+# Counterexample: the same with x = 2 w.
+abbrevFm IsHalfPlaneResolvent (w x : Vec E) := (Both (Exists (y : Vec E) * Both ((G x) y) (y +_E (a \Scaling_E x +_E v \Scaling_E J x) =_E w))
+  (IsLongIntegral K E (fn (t : Scalar) => d t \Scaling_E ((phasedFamily K E J Co Si T v) t) w) x)) ;
+End ;
+
 Section (K : OrderedField) (E : NormedSpace K) (J : Fun K E E) (lJ : IsLinear K E E J) (sq : (Forall (x : el (vecs E)) -> Id (el (vecs E)) (J (J x)) (gneg (vecs E) x))) ;
 open normed_signs K ;
 let turn c s := (rotatedBy K E J c s) ;
@@ -188,10 +196,6 @@ Schema phased_general : IsGeneralSemigroup K E (x. y. (H x) y) 1 one S :=
   (both (phased_linear K E J lJ sq nk Co Si cs T G g kJ v) (both (phased_semigroup K E J lJ sq nk Co Si cs T G g kJ v) (both
       (fn (t : Scalar) (t0 : 0 <= t) => transport Scalar (z. BoundedBy K E E (S t) z) 1 (1 * inv 1) (eq_sym Scalar (1 * inv 1) 1 (one_over_one K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd)) ((phased_contraction K E J lJ sq nk Co Si cs T G g kJ v) t t0))
     (both (phased_continuous K E J lJ sq nk Co Si cs T G g kJ v) (both (fn (x y : Vec E) (h : (H x) y) => phased_forward K E J lJ sq nk Co Si cs T G g kJ v x y h) (fn (x y : Vec E) (h : HasSlope0 K E S x y) => phased_backward K E J lJ sq nk Co Si cs T G g kJ v x y h)))))) ;
-# Example: E = C, A = 0, T(t) = 1, a = 1, v = 0 and d(t) = e^(-t): x = w, as the integral of e^(-t) w is w.
-# Counterexample: the same with x = 2 w.
-abbrevFm IsHalfPlaneResolvent (w x : Vec E) := (Both (Exists (y : Vec E) * Both ((G x) y) (y +_E (a \Scaling_E x +_E v \Scaling_E J x) =_E w))
-  (IsLongIntegral K E (fn (t : Scalar) => d t \Scaling_E (S t) w) x)) ;
 Schema equation_moved (x z w : Vec E) (h : z +_E 0 \Scaling_E x +_E a \Scaling_E x =_E w) : z -_E v \Scaling_E J x +_E (a \Scaling_E x +_E v \Scaling_E J x) =_E w :=
   (calc z -_E v \Scaling_E J x +_E (a \Scaling_E x +_E v \Scaling_E J x) =_E z +_E 0_E +_E a \Scaling_E x by algebra
     =_E z +_E 0 \Scaling_E x +_E a \Scaling_E x by sym zero_scaled K E x =_E w by h) ;
@@ -201,8 +205,8 @@ Schema phased_integral_same (u u' : Path K E) (e : (Forall (t : Scalar) (t0 : 0 
       (both (curve_integral_same em K E u u' 0 t y (fn (q : Scalar) (q0 : 0 <= q) (qt : q <= t) => e q q0) (fst j)) (snd j)))) ((snd o) t k)))))) (h r r0))) ;
 # See the head of the file.
 Schema half_plane_resolvent_exists (ba : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E)) (uf : UniqueChoice (Vec E) Scalar) (w : Vec E)
-  : (Exists (x : Vec E) * IsHalfPlaneResolvent K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x) :=
-  (exists_elim (x. h. exists_elim (z. k. exists_intro (x. IsHalfPlaneResolvent K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x) x
+  : (Exists (x : Vec E) * IsHalfPlaneResolvent K E J Co Si T G v a d w x) :=
+  (exists_elim (x. h. exists_elim (z. k. exists_intro (x. IsHalfPlaneResolvent K E J Co Si T G v a d w x) x
       (both (exists_intro (y. Both ((G x) y) (y +_E (a \Scaling_E x +_E v \Scaling_E J x) =_E w)) (z -_E v \Scaling_E J x) (both (fst k) (equation_moved K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x z w (snd k))))
         (phased_integral_same K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd (fn (t : Scalar) => ((weightedFamily K E d one S) t) w) (fn (t : Scalar) => d t \Scaling_E (S t) w)
           (fn (t : Scalar) (t0 : 0 <= t) => eq_map (Vec E) (Vec E) (z. d t \Scaling_E z) (1 \Scaling_E (S t) w) ((S t) w) (one_scaled K E ((S t) w))) x (snd h)))) (fst h))
@@ -220,7 +224,7 @@ Schema equation_back (x y w : Vec E) (h : y +_E (a \Scaling_E x +_E v \Scaling_E
 Schema graph_raised (x y : Vec E) (h : (G x) y) : (H x) (y +_E v \Scaling_E J x) :=
   (transport (Vec E) (z. (G x) z) y (y +_E v \Scaling_E J x -_E v \Scaling_E J x) (calc y =_E y +_E v \Scaling_E J x -_E v \Scaling_E J x by algebra) h) ;
 # See the head of the file.
-Schema half_plane_bound (w x : Vec E) (h : IsHalfPlaneResolvent K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x) : a * |x|_E <= |w|_E :=
+Schema half_plane_bound (w x : Vec E) (h : IsHalfPlaneResolvent K E J Co Si T G v a d w x) : a * |x|_E <= |w|_E :=
   (exists_elim (y. k. fle_eq K (a * |x|_E) (a * |x|_E) (|y +_E v \Scaling_E J x +_E a \Scaling_E x|_E) (|w|_E) (refl (a * |x|_E))
     (norm_eq K E (y +_E v \Scaling_E J x +_E a \Scaling_E x) w (equation_back K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x y w (snd k)))
     (phased_bound K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x (y +_E v \Scaling_E J x) (graph_raised K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x y (fst k)))) (fst h)) ;
@@ -238,7 +242,7 @@ Schema phased_solution_unique (w x x' z z' : Vec E) (g1 : (H x) z) (g2 : (H x') 
       (phased_backward K E J lJ sq nk Co Si cs T G g kJ v (x +_E (-1) \Scaling_E x') (z +_E (-1) \Scaling_E z') (slope0_sum K E S (phased_linear K E J lJ sq nk Co Si cs T G g kJ v) x z ((-1) \Scaling_E x') ((-1) \Scaling_E z') (phased_forward K E J lJ sq nk Co Si cs T G g kJ v x z g1) (slope0_scaled K E S (phased_linear K E J lJ sq nk Co Si cs T G g kJ v) (-1) x' z' (phased_forward K E J lJ sq nk Co Si cs T G g kJ v x' z' g2))))
       (difference_solved K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x x' z z' h h')))) ;
 # See the head of the file.
-Schema half_plane_unique (w x x' : Vec E) (h : IsHalfPlaneResolvent K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x) (h' : IsHalfPlaneResolvent K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x') : x =_E x' :=
+Schema half_plane_unique (w x x' : Vec E) (h : IsHalfPlaneResolvent K E J Co Si T G v a d w x) (h' : IsHalfPlaneResolvent K E J Co Si T G v a d w x') : x =_E x' :=
   (exists_elim (y. k. exists_elim (y'. k'. phased_solution_unique K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd w x x' (y +_E v \Scaling_E J x) (y' +_E v \Scaling_E J x') (graph_raised K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x y (fst k)) (graph_raised K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x' y' (fst k'))
     (equation_back K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x y w (snd k)) (equation_back K E J lJ sq nk Co Si cs T G g kJ v em complete a a0 d dd x' y' w (snd k'))) (fst h')) (fst h)) ;
 End ;
