@@ -80,10 +80,37 @@ def run_slice(path):
     return bool(good)
 
 
-def users(files):
-    """The theory files of texts/ that use a changed one, directly or not, and have not changed themselves."""
+class FilesOf(theory_files.Files):
+    """Theory files as they were at a commit."""
+
+    def __init__(self, commit):
+        super().__init__()
+        self.commit = commit
+
+    def read(self, path):
+        shown = git("show", f"{self.commit}:{os.path.relpath(path, REPO)}")
+        if shown.returncode:
+            raise OSError(2, f"not in {self.commit}")
+        return shown.stdout
+
+
+def seen_change(path, now, before):
+    """Whether a file that uses the theory file `path` sees a change in it: more than a proof or a comment.
+    [WHY] Its signs are compared too, because the file that opens a notation writes them out. A file that cannot be read counts as changed."""
+    def seen(files):
+        return files.closure(path), files.seen_by_users(path), files.notations[path]
+    try:
+        return seen(now) != seen(before)
+    except theory_files.UseError:
+        return True
+
+
+def users(files, base="HEAD"):
+    """The theory files of texts/ that must be checked again because they use a changed one, directly or not, and have not changed themselves.
+    A file in which only proofs and comments are new since the commit `base` makes none be checked again."""
     changed = {str(REPO / f) for f in files if f.endswith(".obt")}
-    uses = {}
+    now, before, uses = theory_files.Files(), FilesOf(base), {}
+    seen = {path for path in changed if seen_change(path, now, before)}
     # [WHY] theory_files.Files.closure would also write out the local notation of every file, which takes minutes.
     for path in (REPO / "texts").rglob("*.obt") if changed else []:
         try:
@@ -91,7 +118,7 @@ def users(files):
         except theory_files.UseError:    # its own check says so
             continue
         uses[str(path)] = {os.path.normpath(path.parent / name) for name in named}
-    found, size = set(changed), 0
+    found, size = set(seen), 0
     while len(found) > size:
         size = len(found)
         found |= {path for path, used in uses.items() if used & found}
@@ -132,7 +159,7 @@ def main(arguments=None):
         missing += ["the steps of the gate, which has no memory on this machine: bash tools/verify_pedestals.sh --changed", *gate_only]
     covered = [f"program/{p}/" for p in changed]
     missing += [f"{f}: only the gate checks it" for f in left if not f.startswith(tuple(covered))]
-    using = users(present)
+    using = users(present, base)
     if using:
         missing.append(f"{len(using)} theory files that use the changed ones: python3 tools/check_texts.py FILE...")
 
