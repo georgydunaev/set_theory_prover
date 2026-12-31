@@ -9,6 +9,8 @@ struct
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSExplicitProofs MKTDSCompleteInduction MKTDSProgramSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
+    structure K = MKTDSArithmeticBounds
+    structure N = MKTDSFreshNames
     structure M = MKTDSArithmeticNumbers
     structure S = MKTDSSelectorProofs
     structure U = MKTDSSubstitutionValues
@@ -52,7 +54,8 @@ struct
                   val (e_y, r) = pair_parts sets e_n
                   val (e_p, e_e) = pair_parts sets r
                   fun g a b c = put_three (a, b, c) f
-              in trans e_v (sym (trans (cong (fn w => g w vp1 ve1) e_y) (trans (cong (fn w => g (Var y2) w ve1) e_p) (cong (fn w => g (Var y2) (Var p2) w) e_e)))) end)))
+              in trans e_v (sym (trans (cong (fn w => g w vp1 ve1) e_y)
+                   (trans (cong (fn w => g (Var y2) w ve1) e_p) (cong (fn w => g (Var y2) (Var p2) w) e_e)))) end)))
         val sets = sets1 @ [su, sw]
         val th = S.value_of_pairs sets (x', z', rule) (n, value_) fact unique
       in move (fn w => eq (sy "value" [w, n]) value_) (sym (unfold (MKTDSArithmeticModel.own_names c) c)) th end
@@ -68,12 +71,15 @@ struct
         fun two built sets i us =            (* us: the parts of c *)
           let val hc = assume (tr (built (List.map #1 us)))
               val ts = MKTDSJudgements.tree_parts sets hc
-              val ts' = List.mapPartial (fn (_, i) => Option.map (fn i => impE i (M.tree ts (case concl i of Node (_, _, [Node (_, _, [q, _]), _]) => q | _ => vc))) i) us
+              fun part_of i = case concl i of Node (_, _, [Node (_, _, [q, _]), _]) => q | _ => raise MKTDS "result_is_tree"
+              val ts' = List.mapPartial (fn (_, i) => Option.map (fn i => impE i (M.tree ts (part_of i))) i) us
           in impI (concl hc) (M.tree (ts' @ ts) i) end
         val th = U.substitution_induction (fn e => fn c => imp (tr c) (tr e))
               (fn _ => impI (tr (A.variable vx)) ht, fn _ => fn (a, _) => impI (tr a) (assume (tr a)),
-               fn sets => fn ((a, a', _, i1), (b, b', _, i2)) => two (fn us => code_app (hd us) (List.last us)) sets (code_app a' b') [(a, SOME i1), (b, SOME i2)],
-               fn sets => fn (y, _, _) => fn (a, a', _, i1) => two (fn us => code_bind (hd us) (List.last us)) sets (code_bind y a') [(y, NONE), (a, SOME i1)]) h
+               fn sets => fn ((a, a', _, i1), (b, b', _, i2)) => two (fn us => code_app (hd us) (List.last us)) sets
+                      (code_app a' b') [(a, SOME i1), (b, SOME i2)],
+               fn sets => fn (y, _, _) => fn (a, a', _, i1) => two (fn us => code_bind (hd us) (List.last us)) sets
+                      (code_bind y a') [(y, NONE), (a, SOME i1)]) h
       in allSetIs [x, t] (allIs [e, c] (impIs [concl ht, concl h] th)) end
     val (hu, hw) = (assume (is_tree vu), assume (is_tree vw))
     val given_ = [is_tree vu, is_tree vw, proof vu nothing_law A.pa, proof vw last_law A.pa]
@@ -84,12 +90,14 @@ struct
           val (z, r) = case definiens e_i of Node (_, [z], [r]) => (z, r) | _ => raise MKTDS "instances"
           val th = impE (class_elim z r vn) (move (fn w => mem vn w) e_i h)
       in allInI n instances (obtain th (fn (_, h) => obtain h (fn (_, h) => obtain h (fn (_, h) =>
-           let val e_n :: hp :: hs = parts 7 h
+           let val ps = parts 7 h
+               val (e_n, hp, hs) = (hd ps, List.nth (ps, 1), List.drop (ps, 2))
                val (hy, sub_) = (hd hs, List.last hs)
                val ty = M.name_tree hy
                val (sets, s_e) = ([A.member_set ty], hd (parts 3 (open_def sub_)))
                val (e', t) = case concl sub_ of Node (_, _, [e', _, _, t]) => (e', t) | _ => raise MKTDS "instances"
-               val te = impEs (List.foldl (fn (t, th) => allE t th) (at_with [is_set [] F.x_, is_set (s_e :: sets) t] [F.x_, t] result_is_tree) [e', A.element hp])
+               val law = at_with [is_set [] F.x_, is_set (s_e :: sets) t] [F.x_, t] result_is_tree
+               val te = impEs (List.foldl (fn (t, th) => allE t th) law [e', A.element hp])
                      [M.tree [ty] t, sub_, hp]
            in move goal (sym e_n) (use (ty, hp, te) hs) end)))) end
     fun at_three f (ty, tp, te) = put_three (A.element ty, A.element tp, A.element te) f
@@ -126,5 +134,37 @@ struct
         fun goal s = conj (sy "isSelector" [s, series, instances, A.pa]) (sy "isPrimitiveRecursive" [s, instances])
       in tree_proof nothing_law nothing_is_proved (fn (u', t1, h1) => tree_proof last_law last_is_proved (fn (w', t2, h2) =>
            exI s (goal vs) (put [] w' (V "w") (put [] u' u selector)) (impEs (allE w' (allE u' complete_induction_selector)) [t1, t2, h1, h2]))) end
+
+    (* ---- each formula has an instance ----
+       for all p in codes, for some y, e: (y, (p, e)) is an instance. A name y that p does not use at all can be put for x. *)
+    val each_formula_has_instance =
+      let
+        fun apart q = conj (neg (eq q F.x_)) (neg (eq q F.d_))
+        val parameters_are_apart = K.least_induction ("isParameterClosed", N.parameters) apart
+              (let fun both h u = let val prover = MKTDSSideConditions.prover (List.map A.member_set h)
+                                 in andI2 (#different prover u F.x_) (#different prover u F.d_) end
+               in [fn _ => both [] N.first_parameter, fn hs => let val h = #1 (hd hs) in both [h] (sy "bit0" [A.element h]) end] end)
+        val hp = assume (mem vp MKTDSMetalemmaVerifier.codes)
+        val th = N.with_fresh [hp] (fn (hq, cs) =>
+          let val hc = hd cs
+              val hy = allInE N.parameters_are_names hq
+              val q = A.element hq
+              val s0 = is_set [] F.x_
+          in obtain (allInE (allInE (at_with [s0] [F.x_] N.unused_names_can_be_put) hy) hc) (fn (e', h) =>
+               let val no_q = allInE (at_with [A.member_set hy] [q] N.unused_is_absent) hc
+                   val different_ = allInE parameters_are_apart hq
+                   val sub_ = andE1 h
+                   val sets = [A.member_set hy, A.member_set hp, hd (parts 3 (open_def sub_))]
+                   val m = triple q vp (Var e')
+                   val e_i = unfold (body_variables instances) instances
+                   val (z, r) = case definiens e_i of Node (_, [z], [r]) => (z, r) | _ => raise MKTDS "instances"
+                   fun some q' (v :: vs) th = (case q' of Node (_, [x], [r]) => exI x r v (some (put [] v x r) vs th) | _ => raise MKTDS "instances")
+                     | some _ [] th = th
+                   val inside = some (put [] m z r) [q, vp, Var e']
+                         (andIs [refl m, M.code_tree hp, hy, andE1 different_, andE2 different_, no_q, sub_])
+                   val th = move (fn w => mem m w) (sym e_i) (impEs (class_intro z r m) [is_set sets m, inside])
+                   fun goal y' e' = mem (triple y' vp e') instances
+               in exI y (ex e (goal vy ve)) q (exI e (goal q ve) (Var e') th) end) end)
+      in allInI p MKTDSMetalemmaVerifier.codes th end
   end
 end;
