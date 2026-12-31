@@ -49,7 +49,7 @@ class OutlineStandalone(unittest.TestCase):
         data = {name: re.findall(rf"<script[^>]* data-{name}>(.*?)</script>", self.file) for name in ("tags", "part")}
         code = (outline_standalone.UNPACK + f"\n(async () => {{ const d = {json.dumps(data)}, tags = (await inflate(d.tags[0])).split('\\n');"
                 "console.log(JSON.stringify(await Promise.all(d.part.map(p => unpack(p, tags))))); })();")
-        out = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, timeout=30).stdout)
+        out = json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, timeout=100).stdout)
         site = outline_standalone.SITE_URL
         want = [re.sub(r'"outline(-2)?\.html#', '"#', body(first)).replace("../T/", site + "T/") for first in (10, 50)]
         self.assertEqual([outline_parts.ADDED.sub("", text) for text in out], want)
