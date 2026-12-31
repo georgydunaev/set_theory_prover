@@ -13,7 +13,7 @@
 # - plancherel: the real part of the integral of F(f) conj(F(g)) is j^2 times that of f conj(g), for f = x + i y and g = x' + i y'. The imaginary part is the real part for i g;
 # - plancherel_square: the integral of |F(f)|^2 is j^2 times the integral of |f|^2;
 # - plancherel_exists: such a j > 0 exists, and it is the factor of the inversion theorem.
-# Not proved: j^2 = 2 pi.
+# That j^2 = 2 pi is proved in two_pi_factor.obt.
 use "symmetric_transform.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;

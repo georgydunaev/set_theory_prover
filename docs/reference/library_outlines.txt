@@ -393,6 +393,9 @@ functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
 functional_analysis/symmetric_transform | The cosine and the sine transform are symmetric
 functional_analysis/plancherel | The formula of Plancherel
+functional_analysis/quarter_tangent | The tangent from 0 to pi/4
+functional_analysis/gauss_square | The square of the integral of e^(-t^2/2)
+functional_analysis/two_pi_factor | The factor of the Fourier inversion theorem is 2 pi
 functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
