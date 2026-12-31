@@ -548,6 +548,7 @@ differential_geometry/projective_space | Projective spaces are manifolds
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
+differential_geometry/local_distance | Near a point the distance is the distance in a chart
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
