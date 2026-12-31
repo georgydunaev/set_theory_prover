@@ -137,6 +137,37 @@ Schema resolvent_value_exists (x z : X) (z0 : 0 < Len z) : (Exists (g : Scalar) 
     (gauss_bounded_in_time em K complete d i J v cl un ux a ja r (Len z) z0)) ;
 Schema value_nonneg (x z : X) (t : Scalar) (t0 : 0 < t) : 0 <= dm (|t|) * (value x z) t :=
   (fmul_nonneg K (dm (|t|)) ((value x z) t) (fst (fst ((fst (snd im)) (|t|) (fabs_nonneg K t)))) (fst ((fst (snd (snd (snd pk)))) t t0 (x +_F z) x))) ;
+Schema resolvent_value_nonneg (x z : X) (g : Scalar) (j : IsResolventValue x z g) : 0 <= g :=
+  (transport Scalar (y. y <= g) (0 * g) 0 (calc 0 * g = 0 by algebra)
+    (time_integral_monotone em K complete J v cl un ux d i c c0 (fn (t : Scalar) => 0 * (dm (|t|) * (value x z) t)) (fn (t : Scalar) => dm (|t|) * (value x z) t) (0 * g) g (time_integral_multiple em K complete J v cl un ux d i c c0 0 (fn (t : Scalar) => dm (|t|) * (value x z) t) g j) j
+      (fn (t : Scalar) (t0 : 0 < t) => (transport Scalar (y. y <= dm (|t|) * (value x z) t) 0 (0 * (dm (|t|) * (value x z) t)) (calc 0 = 0 * (dm (|t|) * (value x z) t) by algebra) (value_nonneg em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 cont x z t t0))))) ;
+# for c = k + b^2
+Section (b k w e D1 : (rel (ring (cf_reals Z)))) (b0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) b)) (k0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) k)) (w0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) w)) (e0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) e)) (o : w * w + e = 1) (D0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) D1)) (split : c = k + b * b) ;
+let front t := (powered K (inv (a t)) 1 r) ;
+Schema value_point_decay (C : Scalar) (f : (Forall (t : Scalar) (t0 : 0 < t) (S1 : Scalar) (l : e * D1 <= S1) -> front t * d (heatRate K t * S1) <= C)) (x z : X) (D : Scalar) (D2 : 0 <= D) (h : D * D = Len z) (l : D1 <= Len z) (t : Scalar) (t0 : 0 < t)
+    : d (c * t) * (dm (|t|) * (value x z) t) <= d (k * t) * (C * d (b * (w * D))) :=
+  (transport Scalar (y. d (y * t) * (dm (|t|) * (value x z) t) <= d (k * t) * (C * d (b * (w * D)))) (k + b * b) c (eq_sym Scalar c (k + b * b) split)
+    (point_decay K d i t b w e D k (front t) (dm (|t|) * (value x z) t) C t0 b0 w0 (fst e0) D2 (fst k0) (power_nonneg K (inv (a t)) (fst (finv_pos K (a t) (mass_at_positive em K complete d i J v cl un ux a ja t t0))) r) o
+      (transport Scalar (y. dm (|t|) * (value x z) t <= front t * d (heatRate K t * y)) (Len z) (D * D) (eq_sym Scalar (D * D) (Len z) h)
+        (transport Scalar (y. dm (|t|) * (value x z) t <= y) ((gauss t) z) (front t * d (heatRate K t * Len z)) ((gauss_closed_form K d i (heatRate K t) (fst (heat_rate_positive K t t0)) (inv (a t)) r) z)
+          (fle_trans K (dm (|t|) * (value x z) t) (|dm (|t|) * (value x z) t|) ((gauss t) z) (fle_abs K (dm (|t|) * (value x z) t)) (damped_by_weight K M dm im ((value x z) t) ((gauss t) z) t t0 (value_below_gauss em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 cont x z t t0)))))
+      (f t t0 (e * (D * D)) (fmul_le K D1 (D * D) e (fst e0) (transport Scalar (y. D1 <= y) (Len z) (D * D) (eq_sym Scalar (D * D) (Len z) h) l))))) ;
+let one := (fn (t : Scalar) => 1) ;
+Schema value_integral_decays (C : Scalar) (f : (Forall (t : Scalar) (t0 : 0 < t) (S1 : Scalar) (l : e * D1 <= S1) -> front t * d (heatRate K t * S1) <= C)) (u : Scalar) (m1 : IsTimeIntegral K J d k one u)
+    (x z : X) (D : Scalar) (D2 : 0 <= D) (h : D * D = Len z) (l : D1 <= Len z) (g : Scalar) (j : IsResolventValue x z g) : g <= (C * u) * d (b * (w * D)) :=
+  (transport Scalar (y. g <= y) ((C * d (b * (w * D))) * u) ((C * u) * d (b * (w * D))) (calc (C * d (b * (w * D))) * u = (C * u) * d (b * (w * D)) by algebra)
+    (time_integrals_compared em K complete J v d c k (fst c0) (fst k0) (fn (t : Scalar) => dm (|t|) * (value x z) t) (fn (t : Scalar) => (C * d (b * (w * D))) * one t) g ((C * d (b * (w * D))) * u) j
+      (time_integral_multiple em K complete J v cl un ux d i k k0 (C * d (b * (w * D))) one u m1)
+      (fn (t : Scalar) (t0 : 0 < t) => (transport Scalar (y. d (c * t) * (dm (|t|) * (value x z) t) <= d (k * t) * y) (C * d (b * (w * D))) ((C * d (b * (w * D))) * 1) (calc C * d (b * (w * D)) = (C * d (b * (w * D))) * 1 by algebra)
+        (value_point_decay em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 cont b k w e D1 b0 k0 w0 e0 o D0 split C f x z D D2 h l t t0))))) ;
+Schema one_has_integral : (Exists (u : Scalar) * IsTimeIntegral K J d k one u) :=
+  (time_integral_exists em K complete J v cl un ux d i k k0 one (fn (t : Scalar) (t0 : 0 < t) => (constant_continuous K (fieldNormed K) (fieldNormed K) 1) t) 1 (fn (t : Scalar) (t0 : 0 < t) => fle_of_eq K (|1|) 1 (fabs_of_nonneg K 1 (fst (fzero_lt_one K))))) ;
+Schema resolvent_value_decays : (Exists (C : Scalar) * (Forall (x z : X) (D : Scalar) (D2 : 0 <= D) (h : D * D = Len z) (l : D1 <= Len z) (g : Scalar) (j : IsResolventValue x z g) -> g <= C * d (b * (w * D)))) :=
+  (exists_elim (C. f. (exists_elim (u. m1. (exists_intro (C. (Forall (x z : X) (D : Scalar) (D2 : 0 <= D) (h : D * D = Len z) (l : D1 <= Len z) (g : Scalar) (j : IsResolventValue x z g) -> g <= C * d (b * (w * D)))) (C * u)
+      (fn (x z : X) (D : Scalar) (D2 : 0 <= D) (h : D * D = Len z) (l : D1 <= Len z) (g : Scalar) (j : IsResolventValue x z g) => (value_integral_decays em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 cont b k w e D1 b0 k0 w0 e0 o D0 split C f u m1 x z D D2 h l g j))))
+    (one_has_integral em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk c c0 cont b k w e D1 b0 k0 w0 e0 o D0 split)))
+    (front_bounded_in_time em K complete d i J v cl un ux a ja r (e * D1) (fmul_pos K e D1 e0 D0))) ;
+End ;
 End ;
 End ;
 End ;
