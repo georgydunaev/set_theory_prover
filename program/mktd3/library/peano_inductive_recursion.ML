@@ -6,13 +6,13 @@
   Theorem 2: Successor Step of Addition: (succ n + m) = succ (n + m)
   Theorem 3: Right Identity of Addition: (n + 0) = n
   Theorem 4: Right Successor Step of Addition: (n + succ m) = succ (n + m)
-  Theorem 5: Commutativity of Addition on Omega: n + m = m + n
+  Theorem 5: Commutativity of Addition on Nat: n + m = m + n
   Theorem 6: Base Step of Multiplication: 0 * m = 0
   Theorem 7: Successor Step of Multiplication: (succ n * m) = (n * m) + m
   Theorem 8: Right Annihilator of Multiplication: n * 0 = 0
   Theorem 9: Successor Injectivity: succ n = succ m -> n = m
   Theorem 10: Zero is Not Successor: succ n = 0 -> False
-  Theorem 11: Well-Founded Induction Principle on Omega (Peano Axiom 5)
+  Theorem 11: Well-Founded Induction Principle on Nat (Peano Axiom 5)
 
   Checked as typed proof programs by DependentTypeChecker, without assumptions: the context
   declares only the proposition False.

@@ -4,7 +4,7 @@
 #   bash tools/build_tutorials.sh            # run the examples, then typeset the PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
 #
-# [WHY] Define, then generate (AGENTS.md principle 2): the command outputs printed in the
+# [WHY] Define, then generate: the command outputs printed in the
 # tutorials are not typed by hand. This script runs each example command and writes its output
 # (and exit code) to docs/explain/tutorials/out_*.tex, which the tutorials \input. A tutorial therefore
 # shows what the tools print at build time, and a wrong example shows up as a wrong output.

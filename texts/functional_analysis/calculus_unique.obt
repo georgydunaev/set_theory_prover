@@ -6,7 +6,7 @@
 #   IsBoundedBorel f m       f is a Borel function and |f| <= m
 #   IsCalculusOf A Phi       Phi has the properties i) to iv): RespectsOperations, KeepsBounds, TendsToOperator A and KeepsPointLimits
 # Proved:
-# - borel_sum, borel_product, borel_clip: sums, products and cut off functions of Borel functions are Borel functions;
+# - borel_sum, borel_product, cut_borel_agrees: sums, products and cut off functions of Borel functions are Borel functions;
 # - calculus_solves: if g(r) r = q(r) for the functions 1/(r^2 + 1) or r/(r^2 + 1) as g, then A (Phi g x) = Phi q x;
 # - calculus_of_half_line: Phi of the function that is 1 on ]-oo, a] and 0 elsewhere is the member P(a) of the spectral family of A;
 # - calculus_is_borel_operator: Phi f is the operator f(A) of borel_operators.obt, for each bounded Borel function f;

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_set_theory.ML: ZF with the numbers of Peano arithmetic, PA, as a coded theory: PA with the class set_axioms. Untrusted: every
-   theorem is a value of MKTDSPedestal.thm. Choices: docs/want/plans/PLAN_18_CODED_ZF.md.
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_set_theory.ML.dev.md.
 
    Two signs are new: membership, and a quantifier for sets. The quantifier of PA is for numbers. A free variable of a theorem stands for a number. *)
 use "mktds/mktds_added_axioms.ML";

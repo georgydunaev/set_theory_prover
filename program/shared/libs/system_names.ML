@@ -4,7 +4,7 @@
    [WHY] (by #8229) The dependent-type system called MKTD2 until then became
    MKTD3, and a new strict MKTD2 (every type a predicate on classes, modelled inside MKTD1A)
    follows. SML strings join these names instead of spelling a system, so a renaming is one
-   change in this file (AGENTS.md principle 7). Loaded right after shared/libs/unicodedefs.ML by every
+   change in this file. Loaded right after shared/libs/unicodedefs.ML by every
    loader. This file has no dependencies and may be loaded more than once. *)
 
 val nameNBGT = "NBGT";  (* finitely axiomatised NBG + Tarski, minimal (program/nbgt/) *)

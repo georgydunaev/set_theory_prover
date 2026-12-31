@@ -28,7 +28,7 @@
 
 (* [WHY] PLAN 11 step 4 (#8422, decision mktd3/two-stages): the records are read from the .mktd3 files of
    program/mktd3/theories (library.mktd3 and the files it uses), which are their only source. library_base.ML
-   stays SML: the constants, postulates and search procedures of the prover. The loader works from the
+   stays SML: the term constructors, the types of the symbols and the search procedures of the prover. The loader works from the
    repository root and from program/. *)
 fun mktd3Path (dir : string) (file : string) : string =
   case List.find (fn d => OS.FileSys.access (d ^ file, []))

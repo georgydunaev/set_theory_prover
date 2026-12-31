@@ -21,8 +21,8 @@ group   ::= "(" NAME { NAME } ":" term ")"   (one binder per name, nested from t
 
 A word is `[A-Za-z0-9_'%]+`; a word of digits only is a number. A variable may have a name like
 `\Gamma_1` or `A_{ij}` (`program/shared/libs/display_name.ML`); `pedestal_term_reader.ML` refuses it for a declared name. A line that starts with `#` is a
-comment. The names `Prop`, `Class`, `Nat`, `SetSort` are the sorts; `Set` is
-the constant `Set` (the predicate "is a set").
+comment. The names `Prop`, `Class`, `Nat`, `SetSort` are the sorts; `isSet` is
+the constant `isSet` (the predicate "is a set").
 
 ## Invariants
 
@@ -32,7 +32,7 @@ the constant `Set` (the predicate "is a set").
 - Scope first: a word bound by an enclosing `Pi`, `Sigma`, `fn` or `let` is `Var`, even when it
   spells a keyword or a sort (the library binds a variable `W`); an unbound word is a sort, a
   keyword or `Const`. The bound variable of `let` scopes over the body only, as in `termToString`.
-- The sort `TSet` is printed as `DependentSyntax.setSortWord`, the constant `Set` as `Set` (#8431).
+- The sort `TSet` is printed as `DependentSyntax.setSortWord`, the constant `isSet` as `isSet` (#8431).
   No library record uses `TSet`, so `check_theory_roundtrip.ML` also reads back one term of each.
 - The printer writes one name per group and two terms per application; the longer forms are
   abbreviations for written sources (the `.mktd3` term layer, PLAN 11 step 4), read as the nested

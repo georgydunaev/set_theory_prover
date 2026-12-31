@@ -2,7 +2,7 @@
 (* program/mktd1/library/ast_formatter.ML                                            *)
 (*                                                                           *)
 (* Pure Standard ML AST to Unicode & LaTeX Formatter                         *)
-(* (by AGENTS.md principle 2, define then generate; section 7, portable SML) *)
+(* (define, then generate; portable SML)                                     *)
 (*   - Zero emojis anywhere.                                                 *)
 (* ========================================================================= *)
 
