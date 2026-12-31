@@ -1,0 +1,161 @@
+# texts/integration/point_sums.obt
+# A finite measure on a normed space with a dense sequence b is a limit of finite sums of point measures:
+#   the integral of f = lim S_n(f) with S_n(f) = the sum of w(n, j) f(b j) for j < k(n), for each bounded continuous f, with w(n, j) >= 0.
+#
+# How to read the names (K is an ordered field, E a normed space, plateau is in bump_laws.obt):
+#   spotAt c a         the bump that is 1 for |x - a| <= 1/c and 0 for |x - a| >= 2/c
+#   restAfter s k      the product of the 1 - s(j) for j < k, where s is a sequence of functions with values from 0 to 1
+#   pieceOf s j         the function restAfter s j * s(j); the pieces j < k and restAfter s k have the sum 1
+#
+# Idea: for the spots s(j) around the points b(j) the pieces are a division of the function 1 into bumps with small supports, up to the rest. The rest tends to 0
+# at each point, so its integral does. Let w(n, j) be the integral of the piece j for c = n + 1. The function x -> (sum of f(b j) piece_j(x)) + rest(x) f(x) is
+# near f(x), because f(b j) is near f(x) where piece_j(x) is not 0. The rest changes the integral by less than B / (n + 1), if |f| <= B.
+use "test_sequences.obt" ;
+use "uniform_mean_limit.obt" ;
+use "line_translation.obt" ;
+use "averaged_translates.obt" ;
+use "sums_of_integrals.obt" ;
+use "../analysis/dense_points.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# ---- small bumps around a point ----
+Schema zoomed_change (c N : Scalar) (c0 : 0 <= c) (x y : Vec E) : N * |c \Scaling_E x -_E c \Scaling_E y|_E = (N * c) * |x -_E y|_E :=
+  (calc N * |c \Scaling_E x -_E c \Scaling_E y|_E = N * (c * |x -_E y|_E)
+      by eq_trans (norm_eq K E (c \Scaling_E x -_E c \Scaling_E y) (c \Scaling_E (x -_E y)) (eq_sym (el (vecs E)) (c \Scaling_E (x -_E y)) (c \Scaling_E x -_E c \Scaling_E y) (scaled_sub K E c x y))) (norm_scaled_nonneg K E c (x -_E y) c0)
+    = (N * c) * |x -_E y|_E by algebra) ;
+Schema cancel_inverse (c : Scalar) (c0 : 0 < c) (R : Scalar) : c * (inv c * R) = R :=
+  (calc c * (inv c * R) = (inv c * c) * R by algebra = 1 * R by finv_left (fpos_ne_zero c0) = R by algebra) ;
+Schema zoomed_far (c R : Scalar) (c0 : 0 < c) (x : Vec E) (h : inv c * R <= |x|_E) : R <= |c \Scaling_E x|_E :=
+  (calc R = c * (inv c * R) by eq_sym (cancel_inverse E c0 R) <= c * |x|_E by fmul_le (fst c0) h = |c \Scaling_E x|_E by eq_sym (norm_scaled_nonneg K E c x (fst c0))) ;
+Schema zoomed_bump (c : Scalar) (c0 : 0 < c) (f : NumFun K (Vec E)) (p : IsBump K E f) : IsBump K E (fn (x : Vec E) => f (c \Scaling_E x)) :=
+  (exists_elim (N. a. exists_elim (R. b. make_bump K E (fn (x : Vec E) => f (c \Scaling_E x)) (N * c) (inv c * R) (fmul_nonneg (fst (fst b)) (fst c0))
+      (fmul_nonneg (fst (finv_pos c0)) (snd (fst b)))
+      (fn (x y : Vec E) => transport (z. |f (c \Scaling_E x) - f (c \Scaling_E y)| <= z) (zoomed_change K E c N (fst c0) x y) (((fst (snd b)) (c \Scaling_E x)) (c \Scaling_E y)))
+      (fn (x : Vec E) (h : inv c * R <= |x|_E) => ((snd (snd b)) (c \Scaling_E x)) (zoomed_far c0 h))) a) p) ;
+# See the head of the file.
+# Example: E = R, c = 1 and a = 0: the function is 1 on [-1, 1], and 2 - |x| for 1 <= |x| <= 2.
+abbrevTerm spotAt (c : Scalar) (a : Vec E) : NumFun K (Vec E) := (fn (x : Vec E) => plateau K E 1 (c \Scaling_E (x +_E (-_E a)))) ;
+Schema spot_bump (c : Scalar) (c0 : 0 < c) (a : Vec E) : IsBump K E (spotAt K E c a) :=
+  (bump_translated K E (fn (x : Vec E) => plateau K E 1 (c \Scaling_E x)) (zoomed_bump K E c c0 (fn (x : Vec E) => plateau K E 1 x) (plateau_is_bump K E 1 (fst (fzero_lt_one K)))) (-_E a)) ;
+Schema spot_one (c : Scalar) (c0 : 0 < c) (a x : Vec E) (h : c * |x -_E a|_E <= 1) : (spotAt K E c a) x = 1 :=
+  (plateau_one K E 1 (c \Scaling_E (x +_E (-_E a))) (fle_trans (fle_of_eq (norm_scaled_nonneg K E c (x -_E a) (fst c0))) h)) ;
+Schema spot_far (c : Scalar) (c0 : 0 < c) (a x : Vec E) (h : 1 + 1 <= c * |x -_E a|_E) : (spotAt K E c a) x = 0 :=
+  ((plateau_vanishes K E 1) (c \Scaling_E (x +_E (-_E a))) (fle_trans h (fle_of_eq (eq_sym (norm_scaled_nonneg K E c (x -_E a) (fst c0)))))) ;
+
+Schema one_less_continuous (g : NumFun K (Vec E)) (b : IsBump K E g) : IsContinuousMap K E (fieldNormed K) (fn (x : Vec E) => 1 - g x) :=
+  (exists_elim (N. a. exists_elim (R. b. slope_is_continuous K E (fn (x : Vec E) => 1 - g x) N (fst (fst b))
+    (fn (x y : Vec E) => (calc |1 - g x - (1 - g y)| = |g y - g x| by algebra = | -(g x - g y)| by algebra = |g x - g y| by fabs_neg K (g x - g y) <= N * |x -_E y|_E by (fst (snd b)) x y))) a) b) ;
+
+# ---- a division of the function 1 ----
+Section (s : (Pi (j : Nat) -> NumFun K (el (vecs E)))) ;
+# See the head of the file.
+# Example: s(j) = 1/2 for all j: the product is 2^(-k).
+abbrevTerm restAfter (k : Nat) (x : Vec E) : Scalar := (nat_rec (k. Scalar) 1 (k. r. r * (1 - (s k) x)) k) ;
+# See the head of the file.
+# Example: s(j) = 1/2 for all j: the piece j is 2^(-j) / 2.
+abbrevTerm pieceOf (j : Nat) : NumFun K (Vec E) := (fn (x : Vec E) => restAfter K E s j x * (s j) x) ;
+Schema rest_and_parts (x : Vec E) (k : Nat) : restAfter K E s k x + psum K (fn (j : Nat) => (pieceOf K E s j) x) k = 1 :=
+  (nat_rec (k. restAfter K E s k x + psum K (fn (j : Nat) => (pieceOf K E s j) x) k = 1) (calc 1 + 0 = 1 by algebra)
+    (k. h. (eq_trans (calc restAfter K E s k x * (1 - (s k) x) + (psum K (fn (j : Nat) => (pieceOf K E s j) x) k + restAfter K E s k x * (s k) x)
+      = restAfter K E s k x + psum K (fn (j : Nat) => (pieceOf K E s j) x) k by algebra) h)) k) ;
+Section (between : (Forall (j : Nat) (x : el (vecs E)) -> Both (fle K (rzero (ring K)) ((s j) x)) (fle K ((s j) x) (rone (ring K))))) ;
+Schema remainder_nonneg (k : Nat) (x : Vec E) : 0 <= restAfter K E s k x :=
+  (nat_rec (k. 0 <= restAfter K E s k x) (fst (fzero_lt_one K)) (k. h. fmul_nonneg h (fsub_nonneg (snd (between k x)))) k) ;
+Schema piece_nonneg (j : Nat) (x : Vec E) : 0 <= (pieceOf K E s j) x := (fmul_nonneg (remainder_nonneg between j x) (fst (between j x))) ;
+Schema rest_at_most_one (k : Nat) (x : Vec E) : restAfter K E s k x <= 1 :=
+  (calc restAfter K E s k x <= restAfter K E s k x + psum K (fn (j : Nat) => (pieceOf K E s j) x) k by fle_add_nonneg (restAfter K E s k x) (psum_nonneg (fn (j : Nat) => piece_nonneg between j x) k)
+    = 1 by rest_and_parts K E s x k) ;
+Schema rest_falls (k m : Nat) (x : Vec E) (z : restAfter K E s k x = 0) : restAfter K E s (nadd k m) x = 0 :=
+  (nat_rec (m. restAfter K E s (nadd k m) x = 0) z (m. h. (calc restAfter K E s (nadd k m) x * (1 - (s (nadd k m)) x) = 0 * (1 - (s (nadd k m)) x) by h = 0 by algebra)) m) ;
+Schema remainder_vanishes (j : Nat) (x : Vec E) (h : (s j) x = 1) : TendsTo K (fn (k : Nat) => restAfter K E s k x) 0 :=
+  (tends_eventually (exists_intro (succ j) (fn (m : Nat) => rest_falls between m
+    (calc restAfter K E s j x * (1 - (s j) x) = restAfter K E s j x * (1 - 1) by h = 0 by algebra)))) ;
+# the values c(j) are near v where part j is not 0
+Schema parts_step (S r t c v e P : Scalar) (h : |S + r * v - v| <= e * P) (k : |c * (r * t) - v * (r * t)| <= e * (r * t)) : |S + c * (r * t) + r * (1 - t) * v - v| <= e * (P + r * t) :=
+  (calc |S + c * (r * t) + r * (1 - t) * v - v| = |S + r * v - v + (c * (r * t) - v * (r * t))| by algebra <= |S + r * v - v| + |c * (r * t) - v * (r * t)| by fabs_triangle
+    <= e * P + e * (r * t) by fle_add_both h k = e * (P + r * t) by algebra) ;
+Schema pieces_near (x : Vec E) (c : (Pi (j : Nat) -> Scalar)) (v e : Scalar)
+  (h : (Forall (j : Nat) -> |c j * (pieceOf K E s j) x - v * (pieceOf K E s j) x| <= e * (pieceOf K E s j) x)) (k : Nat)
+  : |psum K (fn (j : Nat) => c j * (pieceOf K E s j) x) k + restAfter K E s k x * v - v| <= e * psum K (fn (j : Nat) => (pieceOf K E s j) x) k :=
+  (nat_rec (k. |psum K (fn (j : Nat) => c j * (pieceOf K E s j) x) k + restAfter K E s k x * v - v| <= e * psum K (fn (j : Nat) => (pieceOf K E s j) x) k)
+    (fle_of_eq (calc |0 + 1 * v - v| = |0| by algebra = 0 by fabs_zero K = e * 0 by algebra)) (k. i. parts_step between i (h k)) k) ;
+Schema parts_within (x : Vec E) (c : (Pi (j : Nat) -> Scalar)) (v e : Scalar) (e0 : 0 <= e)
+  (h : (Forall (j : Nat) -> |c j * (pieceOf K E s j) x - v * (pieceOf K E s j) x| <= e * (pieceOf K E s j) x)) (k : Nat)
+  : |psum K (fn (j : Nat) => c j * (pieceOf K E s j) x) k + restAfter K E s k x * v - v| <= e :=
+  (calc |psum K (fn (j : Nat) => c j * (pieceOf K E s j) x) k + restAfter K E s k x * v - v| <= e * psum K (fn (j : Nat) => (pieceOf K E s j) x) k by pieces_near between h k
+    <= e * 1 by fmul_le e0 (calc psum K (fn (j : Nat) => (pieceOf K E s j) x) k <= psum K (fn (j : Nat) => (pieceOf K E s j) x) k + restAfter K E s k x by fle_add_nonneg (psum K (fn (j : Nat) => (pieceOf K E s j) x) k) (remainder_nonneg between k x)
+      = restAfter K E s k x + psum K (fn (j : Nat) => (pieceOf K E s j) x) k by algebra = 1 by rest_and_parts K E s x k) = e by algebra) ;
+Schema rest_times_bump (sb : (Forall (j : Nat) -> IsBump K E (s j))) (k : Nat) : (Forall (g : NumFun K (Vec E)) (b : IsBump K E g) -> IsBump K E (fn (x : Vec E) => restAfter K E s k x * g x)) :=
+  (nat_rec (k. (Forall (g : NumFun K (Vec E)) (b : IsBump K E g) -> IsBump K E (fn (x : Vec E) => restAfter K E s k x * g x)))
+    (fn (g : NumFun K (Vec E)) (b : IsBump K E g) => bump_same K E g (fn (x : Vec E) => 1 * g x) b (fn (x : Vec E) => (calc g x = 1 * g x by algebra)))
+    (k. i. (fn (g : NumFun K (Vec E)) (b : IsBump K E g) => bump_same K E (fn (x : Vec E) => restAfter K E s k x * (g x - (s k) x * g x)) (fn (x : Vec E) => restAfter K E s k x * (1 - (s k) x) * g x)
+      (i (fn (x : Vec E) => g x - (s k) x * g x) (bump_difference b (bump_product_is_bump (sb k) b)))
+      (fn (x : Vec E) => (calc restAfter K E s k x * (g x - (s k) x * g x) = restAfter K E s k x * (1 - (s k) x) * g x by algebra)))) k) ;
+Schema part_is_bump (sb : (Forall (j : Nat) -> IsBump K E (s j))) (j : Nat) : IsBump K E (pieceOf K E s j) := ((rest_times_bump between sb j) (s j) (sb j)) ;
+End ;
+End ;
+
+# ---- the spots around the points of a sequence ----
+Section (b : (Pi (j : Nat) -> el (vecs E))) ;
+# spotsFor n j is the spot around b(j) for c = n + 1.
+# Example: E = R and b(j) = j: spotsFor 0 j is 1 on [j - 1, j + 1].
+abbrevTerm spotsFor (n : Nat) (j : Nat) : NumFun K (Vec E) := (spotAt K E (fnat K (succ n)) (b j)) ;
+Schema spots_between (n j : Nat) (x : Vec E) : Both (0 <= (spotsFor K E b n j) x) ((spotsFor K E b n j) x <= 1) := (both plateau_nonneg plateau_le_one) ;
+Schema spots_are_bumps (n j : Nat) : IsBump K E (spotsFor K E b n j) := (spot_bump (fnat_succ_pos K n) (b j)) ;
+Schema spots_reach (d : IsDenseSequence K E b) (n : Nat) (x : Vec E) : (Exists (j : Nat) * (spotsFor K E b n j) x = 1) :=
+  (exists_elim (j. h. exists_intro j (spot_one (fnat_succ_pos K n) (calc fnat K (succ n) * |x -_E b j|_E <= fnat K (succ n) * freciprocal K n by fmul_le (fst (fnat_succ_pos K n)) h
+    = freciprocal K n * fnat K (succ n) by algebra = 1 by finv_left (fpos_ne_zero (fnat_succ_pos K n))))) (d x (freciprocal K n) (freciprocal_pos K n))) ;
+Schema two_steps_reach (c r e : Scalar) (c0 : 0 <= c) (h : r * c = 1) (k : r <= half * e) : 1 + 1 <= c * e :=
+  proof have u : 1 <= c * (half * e) by (calc 1 = r * c by eq_sym h = c * r by algebra <= c * (half * e) by fmul_le c0 k)
+    show 1 + 1 <= c * e by (calc 1 + 1 <= c * (half * e) + c * (half * e) by fle_add_both u u = c * (half * e + half * e) by algebra = c * e by fhalf_sum K e) qed ;
+Schema spots_end (n j : Nat) (x : Vec E) (e : Scalar) (k : freciprocal K n <= half * e) (h : e <= |x -_E b j|_E) : (spotsFor K E b n j) x = 0 :=
+  (spot_far (fnat_succ_pos K n) (calc 1 + 1 <= fnat K (succ n) * e by two_steps_reach E b (fst (fnat_succ_pos K n)) (finv_left (fpos_ne_zero (fnat_succ_pos K n))) k
+    <= fnat K (succ n) * |x -_E b j|_E by fmul_le (fst (fnat_succ_pos K n)) h)) ;
+Schema term_of_nothing (a v e p : Scalar) (z : p = 0) : |a * p - v * p| <= e * p :=
+  (transport (z. |a * z - v * z| <= e * z) (eq_sym z) (fle_of_eq (calc |a * 0 - v * 0| = |0| by algebra = 0 by fabs_zero K = e * 0 by algebra))) ;
+Schema term_of_near (a v e p : Scalar) (p0 : 0 <= p) (h : |a - v| <= e) : |a * p - v * p| <= e * p :=
+  (calc |a * p - v * p| = |p * (a - v)| by algebra = |p| * |a - v| by fabs_mul = p * |a - v| by fabs_of_nonneg p0 <= p * e by fmul_le p0 h = e * p by algebra) ;
+End ;
+End ;
+
+# ---- limits of numbers ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+Schema reciprocals_tend : TendsTo K (fn (n : Nat) => freciprocal K n) 0 :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (N. s. (exists_intro N (fn (k : Nat) => (calc |freciprocal K (nadd N k) - 0| = |freciprocal K (nadd N k)| by algebra
+    = freciprocal K (nadd N k) by fabs_of_nonneg (fst (freciprocal_pos K (nadd N k))) <= e by s k)))) (freciprocals_vanish em K complete e e0))) ;
+Schema smaller_tends (v r : (Pi (n : Nat) -> Scalar)) (h : (Forall (n : Nat) -> |v n| <= r n)) (t : TendsTo K r 0) : TendsTo K v 0 :=
+  (fn (e : Scalar) (e0 : 0 < e) => eventually_map (n. l. (calc |v n - 0| = |v n| by algebra <= r n by h n <= |r n| by fle_abs K (r n) = |r n - 0| by algebra <= e by l)) (t e e0)) ;
+Schema first_small (v : (Pi (n : Nat) -> Scalar)) (t : TendsTo K v 0) (e : Scalar) (e0 : 0 < e) : (Exists (k : Nat) * v k <= e) :=
+  (exists_elim (N. h. exists_intro (nadd N zero) (calc v (nadd N zero) <= |v (nadd N zero)| by fle_abs K (v (nadd N zero)) = |v (nadd N zero) - 0| by algebra <= e by h zero)) (t e e0)) ;
+End ;
+
+# ---- the rest of the function 1 has small integrals ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E))))
+  (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs E)) (rel (ring K)))
+  (I : (Pi (f : NumFun K (el (vecs E))) -> rel (ring K))) (w : IsFiniteMeasure K E I) (T : (rel (ring K)))
+  (t : IntegralIs K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => IsBump K E f) I (fn (x : el (vecs E)) => (rone (ring K))) T) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+Section (s : (Pi (j : Nat) -> NumFun K (el (vecs E)))) (sb : (Forall (j : Nat) -> IsBump K E (s j)))
+  (between : (Forall (j : Nat) (x : el (vecs E)) -> Both (fle K (rzero (ring K)) ((s j) x)) (fle K ((s j) x) (rone (ring K))))) ;
+let mass j := (I (pieceOf K E s j)) ;
+Schema rest_has_integral (k : Nat) : IntegralIs K (Vec E) Bump I (fn (x : Vec E) => restAfter K E s k x) (T - psum K (fn (j : Nat) => mass j) k) :=
+  (integral_is_same em complete (fst w) (transport (z. IntegralIs K (Vec E) Bump I (fn (x : Vec E) => 1 - psum K (fn (j : Nat) => (pieceOf K E s j) x) k) (T - z))
+      (snd (simple_psum K (Vec E) Bump I (fst w) (fn (j : Nat) => pieceOf K E s j) (fn (j : Nat) => part_is_bump between sb j) k))
+      (integral_is_difference em complete (fst w) t (integral_is_simple em complete (fst w) (fst (simple_psum K (Vec E) Bump I (fst w) (fn (j : Nat) => pieceOf K E s j) (fn (j : Nat) => part_is_bump between sb j) k)))))
+    (fn (x : Vec E) => (calc 1 - psum K (fn (j : Nat) => (pieceOf K E s j) x) k
+      = restAfter K E s k x + psum K (fn (j : Nat) => (pieceOf K E s j) x) k - psum K (fn (j : Nat) => (pieceOf K E s j) x) k by eq_sym (rest_and_parts K E s x k)
+      = restAfter K E s k x by algebra))) ;
+Schema remainders_tend (all : (Forall (x : Vec E) -> (Exists (j : Nat) * (s j) x = 1))) : TendsTo K (fn (k : Nat) => T - psum K (fn (j : Nat) => mass j) k) 0 :=
+  (exists_elim (G. g. transport (z. TendsTo K (fn (k : Nat) => T - psum K (fn (j : Nat) => mass j) k) z) (integral_determined em complete (fst w) (fst g) (integral_of_zero_function em complete (fst w))) (snd g))
+    (dominated_convergence em K complete (Vec E) Bump I (fst w) cc un uc (fn (k : Nat) (x : Vec E) => restAfter K E s k x) (fn (k : Nat) => T - psum K (fn (j : Nat) => mass j) k)
+      (fn (k : Nat) => rest_has_integral em complete cc un uc w t sb between k) (fn (x : Vec E) => False) (null_empty (fst w)) (fn (x : Vec E) => 1) T t
+      (fn (x : Vec E) (n : Not False) (k : Nat) => fle_trans (fle_of_eq (fabs_of_nonneg (remainder_nonneg between k x))) (rest_at_most_one between k x))
+      (fn (x : Vec E) => 0) (fn (x : Vec E) (n : Not False) => exists_elim (j. h. remainder_vanishes between h) (all x)))) ;
+Schema remainder_continuous (k : Nat) : IsContinuousMap K E (fieldNormed K) (fn (x : Vec E) => restAfter K E s k x) :=
+  (nat_rec (k. IsContinuousMap K E (fieldNormed K) (fn (x : Vec E) => restAfter K E s k x)) (constant_continuous K E (fieldNormed K) 1)
+    (k. h. (fn (a : Vec E) => times_continuous K E (fieldNormed K) (fn (x : Vec E) => restAfter K E s k x) (fn (x : Vec E) => 1 - (s k) x) a (h a) (one_less_continuous K E (s k) (sb k) a))) k) ;
+End ;
+End ;
