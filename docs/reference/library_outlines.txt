@@ -737,6 +737,11 @@ functional_analysis/volterra_estimate | Estimates for the integration from one e
 functional_analysis/start_end_operators | Two operators that behave like the integrations from both ends
 functional_analysis/interval_space | The integration on a space over [0, 1], from laws
 functional_analysis/interval_l2 | The integration on L^2 of [0, 1]
+functional_analysis/compact_curves | The integral of continuous functions with compact support in an open interval
+functional_analysis/function_vectors | Real functions as vectors, and the operator i d/dt of a relation of derivatives
+functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
+functional_analysis/smooth_slopes | Smooth functions near a C^1 function and near its derivative
+functional_analysis/compact_slopes | The operator i d/dt on the line and on the half line
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
