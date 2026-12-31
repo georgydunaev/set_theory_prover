@@ -65,6 +65,7 @@ the result, which has none of them. \code{python3 tools/theory\_notation.py FILE
  Outside of a section it stands directly behind \code{:=}. The steps before \code{show} are:
  \begin{itemize}
  \item \code{take (x y : A) (h : B)} and \code{assume h : B}: what follows is proved for all \code{x} and \code{y}, and under the assumption \code{h}. The two words mean the same.
+ \code{take x y} and \code{assume h} leave the types to the statement that is proved (Section~\ref{sec:leftout}).
  \item \code{have h : B by t}: the fact \code{B}, which later steps cite as \code{h}.
  \item \code{obtain x where h : B and k : C by t}, where \code{t} proves \code{(Exists (x : A) * (Both B C))}: such an \code{x}, with the facts about it. The last fact is all that is
  left of the conjunction. \code{(x : A)} says the type of \code{x}, which a scaling by a space needs; a fact may stand without its formula.
@@ -79,6 +80,20 @@ A definition that uses a name $x$ is refused where $x$ is bound anew, and bound 
 means the same everywhere. A variable with the name of a local name hides it. A name that the file or a file that it uses declares, such as
 \code{False}, is no local name: the printed statement would not be the proved one. Only a \code{Notation} block may take such a name, for the
 \code{0} and the \code{1} of a field.
+
+\section{Arguments that a proof leaves out}\label{sec:leftout}
+The statement \code{Schema fle\_trans (K : OrderedField) (x y z : F) (p : x <= y) (q : y <= z) : x <= z} is cited in full as \code{(fle\_trans K x y z p q)}. A proof may leave out what its other parts show:
+\begin{itemize}[leftmargin=*]
+\item \code{(fle\_trans p q)}: all arguments that the type of a later argument shows. Here the statements \code{p} and \code{q} prove show \code{K}, \code{x}, \code{y} and \code{z}.
+\item \code{gcomm}: besides these, all that the cited statement itself shows. Where \code{x + y = y + x} is to be proved, \code{(gcomm G x y)} needs no argument.
+\item \code{\_} for a single argument or for the type of a bound variable: \code{(exists\_intro \_ t p)}, \code{(fn (x : \_) => t)}. Under a variable with the name \code{\_} it means this variable.
+\end{itemize}
+Which arguments the first two forms leave out depends on the cited statement only, not on the proof: an argument is shown by a type in which its name stands alone, or applied to
+bound variables only. The number of arguments says which form is meant, and a message about a wrong number names them. The same holds for the symbols of the rules, such as \code{both} and \code{pair}.
+
+Statements, parameters, rules, axioms and definitions leave nothing out, so what a file claims is read off the text. The formulas that a proof states behind \code{have} and \code{show} are parts of the proof.
+The type checker gets the complete proof; \code{program/obt/obt\_fill.ML} finds the arguments before, and \code{python3 tools/theory\_arguments.py complete FILE.obt} prints it.
+An argument that is not found is written: the message names it. The abstract terms below are those of the complete proof.
 
 \section{Abstract terms}
 \begin{definition}

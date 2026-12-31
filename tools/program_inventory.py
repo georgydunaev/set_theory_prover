@@ -28,6 +28,7 @@ UNLISTED = ("program/mktd1/library/",)
 ROLES = {
     # theory files (program/obt/obt_type_checker.ML.dev.md)
     "obt/obt_type_checker.ML": ("tool", "checks a theory file (.obt) by the rules the file declares; loads nothing"),
+    "obt/obt_fill.ML": ("tool", "finds the arguments that a proof of a theory file leaves out; the type checker gets the complete proof"),
     "obt/obt_files.ML": ("tool", "checks a theory file after the rules, definitions and statements of the files it uses"),
     "obt/obt_labels.ML": ("tool", "the labels 'discouraged' of a theory file, and the names that its proofs cite"),
     "obt/obt_extract.ML": ("tool", "writes a theory file as an SML program"),
