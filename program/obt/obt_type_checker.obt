@@ -1486,16 +1486,22 @@ Const rdBlocks (ths : (List String)) (ts : (List (Prod Token Nat))) |- (rdBlocks
          =COMP= (rdName ts (n. ts1. (ite (Result (List Block)) (isIn n ths) (failWith (cat n mTwice)) (expectMark tColon ts1 (ts2. (rdTerm (names (nil String) (nil (Prod String Nat)) ths) ts2 (st. ts3. (rdProof (names (nil String) (nil (Prod String Nat)) ths) w n st ts3 (b. ts4. (expectMark tSemi ts4 (ts5. (consBlock b (rdBlocks (cons String n ths) ts5))))))))))))) : (Result (List Block)) ;
 End ;
 
-Const readTokens (r : (Result (List (Prod Token Nat)))) |- (readTokens r) : (Result (List Block)) ;
+# ths: the names that the text may cite
+Const readTokens (ths : (List String)) (r : (Result (List (Prod Token Nat)))) |- (readTokens ths r) : (Result (List Block)) ;
   Computation
-    (ts : (List (Prod Token Nat))) |- (readTokens (ok (List (Prod Token Nat)) ts)) =COMP= (rdBlocks (nil String) ts) : (Result (List Block)) ;
-    (m : String) |- (readTokens (err (List (Prod Token Nat)) m)) =COMP= (err (List Block) m) : (Result (List Block)) ;
+    (ths : (List String)) (ts : (List (Prod Token Nat))) |- (readTokens ths (ok (List (Prod Token Nat)) ts)) =COMP= (rdBlocks ths ts) : (Result (List Block)) ;
+    (ths : (List String)) (m : String) |- (readTokens ths (err (List (Prod Token Nat)) m)) =COMP= (err (List Block) m) : (Result (List Block)) ;
 End ;
 
-# The blocks of a text, as read in obt_type_checker.ML, or its error message.
+# The blocks of a text, as readAfter in obt_type_checker.ML, or its error message.
+Const readAfter (ths : (List String)) (text : String) |- (readAfter ths text) : (Result (List Block)) ;
+  Computation
+    (ths : (List String)) (text : String) |- (readAfter ths text) =COMP= (readTokens ths (tokenize text)) : (Result (List Block)) ;
+End ;
+
 Const read (text : String) |- (read text) : (Result (List Block)) ;
   Computation
-    (text : String) |- (read text) =COMP= (readTokens (tokenize text)) : (Result (List Block)) ;
+    (text : String) |- (read text) =COMP= (readAfter (nil String) text) : (Result (List Block)) ;
 End ;
 
 # ==== the rules at work ====
