@@ -1,0 +1,172 @@
+# program/obt/checkers/mktds_rules.obt
+# What follows by the rules of MKTDS, as types: well-formed terms and formulas (Formed), theorems and theorem schemes (Theorem). Nothing here
+# is a program; mktds_checker_correct.obt proves that the checker prints only what these rules give.
+# The language, the side conditions (leftOf), substitution (put, evaluate) and the instances of a scheme are those of mktds_checker.obt. The
+# rules are those of program/mktds/mktds_pedestal.ML; how they differ from the program: mktds_checker.obt.dev.md, "What is proved".
+use "mktds_checker.obt";
+use "proof_words_laws.obt";
+
+# ==== the language ====
+
+# the signature g has the symbol f, or the axiom or theorem f, with the entry en
+abbrevType Symbol (g : (Store Entry)) (f : String) (en : Entry) := (Id (Answer Entry) (recallFrom Entry (symbolKey f) g) (done Entry en)) ;
+abbrevType Axiom (g : (Store Entry)) (f : String) (cs : (List Cond)) (p : Tm)
+  := (Id (Answer Entry) (recallFrom Entry (statementKey f) g) (done Entry (axiomOf cs p))) ;
+
+# (Formed g so e): e is a term or a formula, as the sort so says, over the signature g. (FormedAll g sos es): the same for the list es.
+Type Formed
+  Formation
+    (g : (Store Entry)) (so : Sort) (e : Tm) |- (Formed g so e) : type ;
+    (g : (Store Entry)) (sos : (List Sort)) (es : (List Tm)) |- (FormedAll g sos es) : type ;
+  Introduction
+    (g : (Store Entry)) (x : Var) |- (formed_var g x) : (Formed g termS (var x)) ;
+    (g : (Store Entry)) (f : String) (so : Sort) |- (formed_meta g f so) : (Formed g so (meta f so)) ;
+    (g : (Store Entry)) (so : Sort) (e : Tm) (t : Tm) (x : Var) (a : (Formed g so e)) (b : (Formed g termS t)) |- (formed_sub g so e t x a b) : (Formed g so (sub e t x)) ;
+    # a primitive symbol binds as many different variables as it says
+    (g : (Store Entry)) (f : String) (xs : (List Var)) (es : (List Tm)) (n : Nat) (ar : Arity) (so : Sort) (sos : (List Sort)) (d : (Symbol g f (symbolOf n ar so)))
+      (v : (Holds (eqNat (length Var xs) n))) (w : (Holds (distinctVars xs))) (a : (FormedAll g sos es)) (b : (Holds (takes ar sos)))
+      |- (formed_symbol g f xs es n ar so sos d v w a b) : (Formed g so (node f xs es)) ;
+    # a defined symbol has terms for its arguments ns
+    (g : (Store Entry)) (f : String) (es : (List Tm)) (ns : (List String)) (so : Sort) (b : Tm) (d : (Symbol g f (definedAs ns so b))) (a : (FormedAll g (termSorts ns) es))
+      |- (formed_defined g f es ns so b d a) : (Formed g so (node f (nil Var) es)) ;
+    (g : (Store Entry)) |- (formed_nil g) : (FormedAll g (nil Sort) (nil Tm)) ;
+    (g : (Store Entry)) (so : Sort) (sos : (List Sort)) (e : Tm) (es : (List Tm)) (a : (Formed g so e)) (b : (FormedAll g sos es))
+      |- (formed_cons g so sos e es a b) : (FormedAll g (cons Sort so sos) (cons Tm e es)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# the parts of a side condition, and what is put for a metavariable, are well-formed
+Type FormedCond
+  Formation
+    (g : (Store Entry)) (c : Cond) |- (FormedCond g c) : type ;
+    (g : (Store Entry)) (pu : Put) |- (FormedPut g pu) : type ;
+  Introduction
+    (g : (Store Entry)) (x : Var) (y : Var) |- (formed_distinct g x y) : (FormedCond g (distinct x y)) ;
+    (g : (Store Entry)) (x : Var) (so : Sort) (e : Tm) (a : (Formed g so e)) |- (formed_notFree g x so e a) : (FormedCond g (notFree x e)) ;
+    (g : (Store Entry)) (t : Tm) (x : Var) (so : Sort) (e : Tm) (a : (Formed g termS t)) (b : (Formed g so e)) |- (formed_freeFor g t x so e a b) : (FormedCond g (freeFor t x e)) ;
+    (g : (Store Entry)) (f : String) (y : Var) |- (formed_putVar g f y) : (FormedPut g (putVar f y)) ;
+    (g : (Store Entry)) (f : String) (so : Sort) (e : Tm) (a : (Formed g so e)) |- (formed_putTm g f so e a) : (FormedPut g (putTm f so e)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# ==== the rules ====
+
+abbrevTerm imp (p : Tm) (q : Tm) : Tm := (node2 "Imp" p q) ;
+abbrevTerm bot : Tm := (node0 "Bot") ;
+abbrevTerm neg (p : Tm) : Tm := (node1 "Not" p) ;
+abbrevTerm conj (ps : (List Tm)) : Tm := (node "And" (nil Var) ps) ;
+abbrevTerm disj (ps : (List Tm)) : Tm := (node "Or" (nil Var) ps) ;
+abbrevTerm iff (p : Tm) (q : Tm) : Tm := (node2 "Iff" p q) ;
+abbrevTerm equals (s : Tm) (t : Tm) : Tm := (node2 "Eq" s t) ;
+abbrevTerm isin (s : Tm) (t : Tm) : Tm := (node2 "In" s t) ;
+abbrevTerm isSet (t : Tm) : Tm := (node1 "isSet" t) ;
+# the list ls, then p, then ms
+abbrevTerm around (ls : (List Tm)) (p : Tm) (ms : (List Tm)) : (List Tm) := (append Tm ls (cons Tm p ms)) ;
+# ds is what is left to prove of the side conditions cs, if those known hold; no condition is refused
+abbrevType Left (known : (List Cond)) (cs : (List Cond)) (ds : (List Cond)) := (Id (Answer (List Cond)) (leftOf known (nil Cond) cs) (done (List Cond) ds)) ;
+abbrevTerm free1 (t : Tm) (x : Var) (p : Tm) : (List Cond) := (list1 Cond (freeFor t x p)) ;
+# q is p with t for x, where both are evaluated under the conditions cs
+abbrevType Instance (cs : (List Cond)) (t : Tm) (x : Var) (p : Tm) (q : Tm) := (Id Tm (evaluate cs (put cs t x p)) (evaluate cs q)) ;
+
+# An element of (Theorem g cs hs p) is a proof of p from the hypotheses hs, in each instance that satisfies the conditions cs, over the signature g.
+# (AllProved g cs hs ps): a proof of each member of ps. (Cases g r cs hs ps): a proof of r from each member of ps. cs and hs: all conditions and
+# hypotheses of these proofs. (join hs ks), (joinConds cs ds): hs, then what is new in ks; (without p hs): hs without p.
+Type Theorem
+  Formation
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) |- (Theorem g cs hs p) : type ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ps : (List Tm)) |- (AllProved g cs hs ps) : type ;
+    (g : (Store Entry)) (r : Tm) (cs : (List Cond)) (hs : (List Tm)) (ps : (List Tm)) |- (Cases g r cs hs ps) : type ;
+  Introduction
+    (g : (Store Entry)) (p : Tm) (d1 : (Formed g formS p))
+      |- (by_assumption g p d1) : (Theorem g (nil Cond) (list1 Tm p) p) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Formed g formS p)) (d2 : (Theorem g cs hs q))
+      |- (by_impI g cs hs p q d1 d2) : (Theorem g cs (without p hs) (imp p q)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g cs hs (imp p q))) (d2 : (Theorem g ds ks p))
+      |- (by_impE g cs hs ds ks p q d1 d2) : (Theorem g (joinConds cs ds) (join hs ks) q) ;
+    # x is not free in the hypotheses
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (x : Var) (us : (List Cond)) (d1 : (Theorem g cs hs p)) (d2 : (Left cs (notFreeIn x hs) us))
+      |- (by_allI g cs hs p x us d1 d2) : (Theorem g (joinConds cs us) hs (bind "All" x p)) ;
+    # t is free for x in p, here and below where t is put for x
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (x : Var) (t : Tm) (us : (List Cond)) (d1 : (Theorem g cs hs (bind "All" x p))) (d2 : (Formed g termS t)) (d3 : (Left cs (free1 t x p) us))
+      |- (by_allE g cs hs p x t us d1 d2 d3) : (Theorem g (joinConds cs us) hs (put (joinConds cs us) t x p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (d1 : (Formed g formS p)) (d2 : (Theorem g cs hs bot))
+      |- (by_notI g cs hs p d1 d2) : (Theorem g cs (without p hs) (neg p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (d1 : (Theorem g cs hs (neg p))) (d2 : (Theorem g ds ks p))
+      |- (by_notE g cs hs ds ks p d1 d2) : (Theorem g (joinConds cs ds) (join hs ks) bot) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ps : (List Tm)) (d1 : (AllProved g cs hs ps))
+      |- (by_andI g cs hs ps d1) : (Theorem g cs hs (conj ps)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (d1 : (Theorem g cs hs (conj (around ls p ms))))
+      |- (by_andE g cs hs ls p ms d1) : (Theorem g cs hs p) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ls : (List Tm)) (p : Tm) (ms : (List Tm)) (d1 : (Theorem g cs hs p)) (d2 : (AllIn Tm (q. (Formed g formS q)) ls)) (d3 : (AllIn Tm (q. (Formed g formS q)) ms))
+      |- (by_orI g cs hs ls p ms d1 d2 d3) : (Theorem g cs hs (disj (around ls p ms))) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (ps : (List Tm)) (r : Tm) (d1 : (Formed g formS r)) (d2 : (Theorem g cs hs (disj ps))) (d3 : (Cases g r ds ks ps))
+      |- (by_orE g cs hs ds ks ps r d1 d2 d3) : (Theorem g (joinConds cs ds) (join hs ks) r) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g cs hs (imp p q))) (d2 : (Theorem g ds ks (imp q p)))
+      |- (by_iffI g cs hs ds ks p q d1 d2) : (Theorem g (joinConds cs ds) (join hs ks) (iff p q)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g cs hs (iff p q)))
+      |- (by_iffE1 g cs hs p q d1) : (Theorem g cs hs (imp p q)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (q : Tm) (d1 : (Theorem g cs hs (iff p q)))
+      |- (by_iffE2 g cs hs p q d1) : (Theorem g cs hs (imp q p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (x : Var) (t : Tm) (q : Tm) (us : (List Cond)) (d1 : (Formed g formS p)) (d2 : (Formed g termS t)) (d3 : (Theorem g cs hs q)) (d4 : (Left cs (free1 t x p) us)) (d5 : (Instance (joinConds cs us) t x p q))
+      |- (by_exI g cs hs p x t q us d1 d2 d3 d4 d5) : (Theorem g (joinConds cs us) hs (bind "Ex" x p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (x : Var) (q : Tm) (us : (List Cond)) (d1 : (Theorem g cs hs (bind "Ex" x p))) (d2 : (Theorem g ds ks q)) (d3 : (Left (joinConds cs ds) (notFreeIn x (cons Tm q (without p ks))) us))
+      |- (by_exE g cs hs ds ks p x q us d1 d2 d3) : (Theorem g (joinConds (joinConds cs ds) us) (join hs (without p ks)) q) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (x : Var) (t : Tm) (q : Tm) (us : (List Cond)) (vs : (List Cond)) (d1 : (Formed g formS p)) (d2 : (Formed g termS t)) (d3 : (Theorem g cs hs q)) (d4 : (Theorem g ds ks (equals (var x) t))) (d5 : (Left (joinConds cs ds) (free1 t x p) us)) (d6 : (Instance (joinConds (joinConds cs ds) us) t x p q)) (d7 : (Left (joinConds (joinConds cs ds) us) (notFreeIn x (cons Tm t (without p ks))) vs))
+      |- (by_exUniqueI g cs hs ds ks p x t q us vs d1 d2 d3 d4 d5 d6 d7) : (Theorem g (joinConds (joinConds (joinConds cs ds) us) vs) (join hs (without p ks)) (bind "ExUnique" x p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (x : Var) (d1 : (Theorem g cs hs (bind "ExUnique" x p)))
+      |- (by_exUniqueE1 g cs hs p x d1) : (Theorem g cs hs (bind "Ex" x p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (as : (List Cond)) (ls : (List Tm)) (p : Tm) (x : Var) (s : Tm) (t : Tm) (q : Tm) (r : Tm) (us : (List Cond)) (vs : (List Cond)) (d1 : (Formed g termS s)) (d2 : (Formed g termS t)) (d3 : (Theorem g cs hs (bind "ExUnique" x p))) (d4 : (Theorem g ds ks q)) (d5 : (Theorem g as ls r)) (d6 : (Left (joinConds cs (joinConds ds as)) (free1 s x p) us)) (d7 : (Left (joinConds (joinConds cs (joinConds ds as)) us) (free1 t x p) vs)) (d8 : (Instance (joinConds (joinConds cs (joinConds ds as)) us) s x p q)) (d9 : (Instance (joinConds (joinConds (joinConds cs (joinConds ds as)) us) vs) t x p r))
+      |- (by_exUniqueE2 g cs hs ds ks as ls p x s t q r us vs d1 d2 d3 d4 d5 d6 d7 d8 d9) : (Theorem g (joinConds (joinConds (joinConds cs (joinConds ds as)) us) vs) (join hs (join ks ls)) (equals s t)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (x : Var) (us : (List Cond)) (d1 : (Theorem g cs hs p)) (d2 : (Left cs (notFreeIn x (without (isSet (var x)) hs)) us))
+      |- (by_allSetI g cs hs p x us d1 d2) : (Theorem g (joinConds cs us) (without (isSet (var x)) hs) (bind "AllSet" x p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (x : Var) (t : Tm) (us : (List Cond)) (d1 : (Theorem g cs hs (bind "AllSet" x p))) (d2 : (Theorem g ds ks (isSet t))) (d3 : (Left (joinConds cs ds) (free1 t x p) us))
+      |- (by_allSetE g cs hs ds ks p x t us d1 d2 d3) : (Theorem g (joinConds (joinConds cs ds) us) (join hs ks) (put (joinConds (joinConds cs ds) us) t x p)) ;
+    # x is not free in the class a, here and in the three rules after this one
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (x : Var) (a : Tm) (us : (List Cond)) (d1 : (Formed g termS a)) (d2 : (Theorem g cs hs p)) (d3 : (Left cs (notFreeIn x (cons Tm a (without (isin (var x) a) hs))) us))
+      |- (by_allInI g cs hs p x a us d1 d2 d3) : (Theorem g (joinConds cs us) (without (isin (var x) a) hs) (bindIn "AllIn" x a p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (x : Var) (a : Tm) (t : Tm) (us : (List Cond)) (vs : (List Cond)) (d1 : (Theorem g cs hs (bindIn "AllIn" x a p))) (d2 : (Theorem g ds ks (isin t a))) (d3 : (Left (joinConds cs ds) (free1 t x p) us)) (d4 : (Left (joinConds (joinConds cs ds) us) (notFreeIn x (list1 Tm a)) vs))
+      |- (by_allInE g cs hs ds ks p x a t us vs d1 d2 d3 d4) : (Theorem g (joinConds (joinConds (joinConds cs ds) us) vs) (join hs ks) (put (joinConds (joinConds cs ds) us) t x p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (x : Var) (a : Tm) (t : Tm) (q : Tm) (us : (List Cond)) (vs : (List Cond)) (d1 : (Formed g formS p)) (d2 : (Theorem g cs hs (isin t a))) (d3 : (Theorem g ds ks q)) (d4 : (Left (joinConds cs ds) (free1 t x p) us)) (d5 : (Instance (joinConds (joinConds cs ds) us) t x p q)) (d6 : (Left (joinConds (joinConds cs ds) us) (notFreeIn x (list1 Tm a)) vs))
+      |- (by_exInI g cs hs ds ks p x a t q us vs d1 d2 d3 d4 d5 d6) : (Theorem g (joinConds (joinConds (joinConds cs ds) us) vs) (join hs ks) (bindIn "ExIn" x a p)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (ds : (List Cond)) (ks : (List Tm)) (p : Tm) (x : Var) (a : Tm) (q : Tm) (us : (List Cond)) (d1 : (Theorem g cs hs (bindIn "ExIn" x a p))) (d2 : (Theorem g ds ks q)) (d3 : (Left (joinConds cs ds) (notFreeIn x (cons Tm a (cons Tm q (without p (without (isin (var x) a) ks))))) us))
+      |- (by_exInE g cs hs ds ks p x a q us d1 d2 d3) : (Theorem g (joinConds (joinConds cs ds) us) (join hs (without p (without (isin (var x) a) ks))) q) ;
+    # more conditions; under them more substitutions can be carried out
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (ds : (List Cond)) (d1 : (Theorem g cs hs p)) (d2 : (AllIn Cond (c. (FormedCond g c)) ds))
+      |- (by_conditions g cs hs p ds d1 d2) : (Theorem g (joinConds cs ds) (evaluateAll (joinConds cs ds) hs) (evaluate (joinConds cs ds) p)) ;
+    # pus is put for metavariables, all at once
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (pus : (List Put)) (d1 : (Theorem g cs hs p)) (d2 : (AllIn Put (u. (FormedPut g u)) pus))
+      |- (by_instance g cs hs p pus d1 d2) : (Theorem g (instanceConds pus (nil Cond) cs) (instances pus hs) (instance pus p)) ;
+    # a condition without metavariables goes away, if its statement about codes is a theorem
+    (g : (Store Entry)) (cs : (List Cond)) (c : Cond) (ds : (List Cond)) (hs : (List Tm)) (p : Tm) (d1 : (Holds (groundCond c))) (d2 : (Holds (ground (statement c)))) (d3 : (Theorem g (nil Cond) (nil Tm) (statement c))) (d4 : (Theorem g (append Cond cs (cons Cond c ds)) hs p))
+      |- (by_discharge g cs c ds hs p d1 d2 d3 d4) : (Theorem g (append Cond cs ds) hs p) ;
+    # an instance of an axiom, with what is left of its conditions
+    (g : (Store Entry)) (f : String) (cs : (List Cond)) (p : Tm) (pus : (List Put)) (us : (List Cond)) (d1 : (Axiom g f cs p)) (d2 : (AllIn Put (u. (FormedPut g u)) pus)) (d3 : (Left (nil Cond) (instanceConds pus (nil Cond) cs) us))
+      |- (by_axiom g f cs p pus us d1 d2 d3) : (Theorem g (joinConds (nil Cond) us) (nil Tm) (instance pus p)) ;
+    # the sentence that defines f, with the different bound variables xs
+    (g : (Store Entry)) (f : String) (xs : (List Var)) (ns : (List String)) (so : Sort) (b : Tm) (ys : (List Var)) (pus : (List Put)) (us : (List Cond)) (d1 : (Symbol g f (definedAs ns so b))) (d2 : (Id (Answer Matching) (matched ns xs (auxiliary (nil Var) b) (nil Var) (nil Put)) (done Matching (matching ys pus)))) (d3 : (Left (nil Cond) (allDistinct xs) us))
+      |- (by_definition g f xs ns so b ys pus us d1 d2 d3) : (Theorem g (joinConds (nil Cond) us) (nil Tm) (definingSentence f ys so b pus)) ;
+    (g : (Store Entry))
+      |- (all_proved_nil g) : (AllProved g (nil Cond) (nil Tm) (nil Tm)) ;
+    (g : (Store Entry)) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (ds : (List Cond)) (ks : (List Tm)) (ps : (List Tm)) (d1 : (Theorem g cs hs p)) (d2 : (AllProved g ds ks ps))
+      |- (all_proved_cons g cs hs p ds ks ps d1 d2) : (AllProved g (joinConds cs ds) (join hs ks) (cons Tm p ps)) ;
+    (g : (Store Entry)) (r : Tm)
+      |- (cases_nil g r) : (Cases g r (nil Cond) (nil Tm) (nil Tm)) ;
+    (g : (Store Entry)) (r : Tm) (cs : (List Cond)) (hs : (List Tm)) (p : Tm) (ds : (List Cond)) (ks : (List Tm)) (ps : (List Tm)) (d1 : (Theorem g cs hs r)) (d2 : (Cases g r ds ks ps))
+      |- (cases_cons g r cs hs p ds ks ps d1 d2) : (Cases g r (joinConds cs ds) (join (without p hs) ks) (cons Tm p ps)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
