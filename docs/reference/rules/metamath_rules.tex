@@ -25,6 +25,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy\frenchspacing
 \maketitle
@@ -188,6 +190,8 @@ Schema id (ph : Wff)
 \paragraph{Left out.} Of the main part of \code{set.mm}, the file does not have: \code{ax-inf2}, \code{ax-cc}, \code{ax-dc} and \code{ax-ac2}, forms of infinity and choice; \code{ax-groth}, Tarski's axiom, which does not follow from ZFC if ZFC is
 consistent; the axioms for real and complex numbers, from \code{ax-cnex} to \code{ax-mulf}, which \code{set.mm} proves as theorems before it states them; \code{ax-flt}, Fermat's Last Theorem, in a part with guides and entertainment; the axioms of Hilbert space (\code{ax-hilex} and the following); and all definitions except the eight above.
 The axioms in the parts of single contributors (\emph{mathboxes}) are left out too.
+
+\rulenames{metamath}{Metamath}
 
 \bibliographystyle{plain}
 \bibliography{references}
