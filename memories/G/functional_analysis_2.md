@@ -25,7 +25,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.21 | criterion for self-adjointness | `selfadjoint_shift_onto`, `selfadjoint_from_shifts`, `selfadjoint_from_defects` |
 | 2.13, 2.20, 2.22 | essential self-adjointness and its criterion | `essential_selfadjoint.obt`, `shifted_values_closed` |
 | 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
-| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; `equal_bases.obt`: it exists exactly if some orthonormal bases of the two spaces have the same cardinality; that all bases of one space have the same cardinality is not proved |
+| 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; `equal_bases.obt`: it exists exactly if some orthonormal bases of the two spaces have the same cardinality; `unit_vector_exchange.obt`, `countable_bases.obt`, `countable_partners.obt`, `basis_cardinality.obt`: any two orthonormal bases of one closed subspace have the same cardinality, by countable parts and Zorn's lemma |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
 | 2.43 | multiplication form | `multiplication_form.obt`, with `calculus_of_operator.obt` and `total_measure.obt`. Done |
@@ -37,6 +37,13 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
 | 2.51, 2.54, 2.55 | first properties | `growth_bound.obt`: 2.51; `general_semigroup_laws.obt`: 2.55 and 2.54 ii); `semigroup_integrals.obt`: 2.54 i), iv) |
 | 2.57 | the generator determines the semigroup | `general_unique` (`general_semigroup_laws.obt`), for two semigroups with the same bound; `generated_unique` for contraction semigroups |
+| 1.6 to 1.8, 2.17, 2.18 | complex measures, theorem of Riesz and Markov, absolute continuity | recalled in the notes without a proof; our integrals are positive functionals, so they are not needed |
+| 1.12, 1.13 | bounded functions closed under limits | the definition of a Borel function in `borel_functions.obt` is this property |
+| 1.16, 1.17 | projection valued measures and their integral | `line_measure.obt`, `measure_operator.obt`, `bounded_measure.obt`: the integral of f is f(A) for the operator A of the measure |
+| 2.4, 2.5, 2.9, 2.10 | closable operators; operators whose adjoint has a small domain | `small_adjoint_domain.obt`; the examples for each inner product space with the property that the proof uses, not in L^2(R) |
+| 2.2, 2.6, 2.7, 2.19, 2.25, 2.28 | examples of unbounded operators | open (found on 2026-12-31): i d/dt on [0, 1], on the line and on the half line, position and momentum, the Laplace operator is semibounded |
+| 2.56 | Cauchy problem | `cauchy_problem.obt` |
+| 2.58 | norm-continuous semigroups | `norm_continuous_semigroup.obt`, `exponential_series.obt` (T(t) as the exponential series) |
 | 2.60, 2.61 | theorem of Hille and Yosida | `hille_yosida_both`; 2.60 with the integral formula: `resolvent_by_integral` for real numbers, `right_half_plane.obt` for complex numbers |
 | 2.62, 2.63 | the same for general semigroups | `general_semigroups.obt` (with `largest_value_norm.obt`, `power_bounded_steps.obt`), for M e^(wt) with w >= 0; `growing_semigroup.obt` has M = 1; `semigroup_integrals.obt`: 2.62 ii) for real numbers |
 | 2.64, 2.65, 2.67 | dissipative operators | `tangent_functionals.obt` (of 2.65 only that tangent functionals exist) |

@@ -6,6 +6,7 @@
 use "shared/libs/000_use_all_libs.ML";
 use "shared/html/html_common.ML";
 use "shared/html/minimal_system_pages.ML";
+use "mktds/site/mktds_signs.ML";
 (* [WHY] loaded as libraries, so that mktds_all.ML does not load the pedestal again without the record *)
 val use = Libraries.load;
 use "mktds/mktds_pedestal.ML";
@@ -98,22 +99,25 @@ local
       "from a theorem with the open side condition C, and the theorem that says that C holds, infer the theorem without C")]
   (* The rules of a connective stand under it and have no pages of their own (decision systems/type-declarations). *)
   fun rules_of owner = List.filter (fn (own, _, _, _) => own = owner) rules
-  fun parts_of name = List.concat (List.map (fn (_, rule, meaning, text) => [RemarkPart meaning, RulePart (rule, text)]) (rules_of name))
+  val statement_signs = MKTDSSigns.link {names = SOME, constants = []}
+  fun parts_of name = List.concat (List.map (fn (_, rule, meaning, text) => [RemarkPart (statement_signs meaning), RulePart (rule, text)]) (rules_of name))
   val rule_records = records_of 5 (List.map (fn (_, name, meaning, text) => fn num =>
     {kind = "Rul", folder = "rules", badge = ("badge-def", "Inference rule"), num = num, name = name,
      fields = [("Meaning", html_escape meaning), ("Rule", formula_cell text), ("Pedestal function", shown ("MKTDSPedestal." ^ name))],
      text = text}) (rules_of ""))
-  val condition_records = records_of 1 (List.map (fn (name, meaning, c, formula) => fn num =>
-    {kind = "Symb", folder = "conditions", badge = ("badge-def", "Side condition"), num = num, name = name,
-     fields = [("Meaning", html_escape meaning), ("Form", formula_cell (P.condition c)),
-               ("As a formula", html_escape formula)],
-     text = P.condition c})
+  val conditions_given =
     [("Distinct", "two variables of a scheme stand for different names", Distinct (x, y),
       "The codes of the two names are not equal."),
      ("NotFree", "a variable does not occur free in a term or formula", NotFree (x, formula_p),
       "NotFreeIn, defined in the theory, of the codes of the variable and of the expression."),
      ("FreeFor", "no variable of the term gets bound when the term is put for x", FreeFor (t, x, formula_p),
-      "FreeForIn, defined in the theory, of the codes of the term, of the variable and of the expression.")])
+      "FreeForIn, defined in the theory, of the codes of the term, of the variable and of the expression.")]
+  val condition_records = records_of 1 (List.map (fn (name, meaning, c, formula) => fn num =>
+    {kind = "Symb", folder = "conditions", badge = ("badge-def", "Side condition"), num = num, name = name,
+     fields = [("Meaning", html_escape meaning), ("Form", formula_cell (P.condition c)),
+               ("As a formula", html_escape formula)],
+     text = P.condition c})
+    conditions_given)
   fun def_name name = "def_" ^ name
   (* The languages of terms and of formulas: the primitive symbols, then the defined ones. restricted: primitive symbols whose rules use the
      defined symbol needed, which stands before them. *)
@@ -133,20 +137,23 @@ local
              [("Pedestal functions", String.concatWith ", " (List.map (fn (_, rule, _, _) => shown ("MKTDSPedestal." ^ rule)) own))]))
       val (first, others) = List.partition (fn d => #name d = needed) (List.filter (fn d => #result d = sort) MKTDSProofCodes.system_definitions)
     in records_of sec (List.map given primitive @ List.map defined first @ List.map given restricted @ List.map defined others) end
-  val term_records = language 2 Term
+  val term_primitives =
     [("class_term", class x formula_p, "the class of the sets x that satisfy P"),
-     ("choice", choice t, "global choice: an element of T, for every nonempty set T")] ("", [])
-  val formula_records = language 3 Form
+     ("choice", choice t, "global choice: an element of T, for every nonempty set T")]
+  val term_records = language 2 Term term_primitives ("", [])
+  val formula_primitives_first =
     [("membership", mem s t, "membership"), ("equality", eq s t, "equality"), ("falsity", bot (), "falsity"),
      ("negation", neg formula_p, "not P"), ("conjunction", conj formula_p formula_q, "P and Q; a conjunction has any finite number of members, and " ^ s_conj ^ "[] holds"),
      ("disjunction", disj formula_p formula_q, "P or Q; a disjunction has any finite number of members, and " ^ s_disj ^ "[] does not hold"), ("implication", imp formula_p formula_q, "implication"),
      ("equivalence", iff formula_p formula_q, "P if and only if Q"),
      ("forall", all x formula_p, "for all classes"), ("exists", ex x formula_p, "for some class"),
      ("exists_unique", one, "for exactly one class")]
-    ("isSet",
-     [("forall_sets", all_set, "for all sets"),
-      ("forall_in", all_in, "for all elements of A; x is not free in A"),
-      ("exists_in", ex_in, "for some element of A; x is not free in A")])
+  val formula_primitives_over_sets =
+    [("forall_sets", all_set, "for all sets"),
+     ("forall_in", all_in, "for all elements of A; x is not free in A"),
+     ("exists_in", ex_in, "for some element of A; x is not free in A")]
+  val formula_primitives = formula_primitives_first @ formula_primitives_over_sets
+  val formula_records = language 3 Form formula_primitives_first ("isSet", formula_primitives_over_sets)
   val () =
     let
       val names = List.map (fn (_, name, _, _) => name) rules
@@ -162,6 +169,39 @@ local
     let val sentence = P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition (#name d) (P.bound_names d)))
     in {kind = "Def", folder = "definitions", badge = ("badge-def", "Definition"), num = num, name = def_name (#name d),
         fields = [("Statement", formula_cell sentence)], text = sentence} end) MKTDSProofCodes.system_definitions)
+  (* what a definition says *)
+  fun definition_meaning name =
+    case name of
+      "isSet" => "a set is a class that is an element of some class"
+    | "Subclass" => "every element of A is an element of B"
+    | "empty_class" => "the class without elements"
+    | "upair" => "the unordered pair: its elements are the sets among A and B"
+    | "singleton" => "the class whose only element is the set A"
+    | "pair" => "the ordered pair of Kuratowski"
+    | "union" => "the elements of the elements of A"
+    | "power" => "the sets that are subclasses of A"
+    | "image" => "the sets to which F sends an element of A; F is a class of ordered pairs"
+    | "successor" => "the elements of A, and the set A itself"
+    | "isSingleValued" => "F sends each set to at most one set"
+    | "isIndClass" => "an inductive class: it has the empty class as an element, and with each x the successor of x"
+    | "omega" => "the natural numbers: the sets that are elements of every inductive class"
+    | "isOneToOne" => "F sends no two different sets to the same set"
+    | "Injects" => "some single-valued and one-to-one class sends every element of A to an element of B"
+    | "isTransClass" => "a transitive class: the elements of its elements are its elements"
+    | "isHereditary" => "every subclass of an element of U is an element of U"
+    | "isPowerful" => "U has with each x the power class of x"
+    | "isPairful" => "U has with x and y the unordered pair of x and y"
+    | "isTight" => "a subclass of U is an element of U exactly if it is smaller than U: U has no injection into it"
+    | "isClassUniverse" => "a universe: the closure conditions together, with the natural numbers as an element"
+    | "bit0" => "the list A of bits with the bit 0 in front; the empty class is the empty list"
+    | "bit1" => "the list A of bits with the bit 1 in front"
+    | "code_var" => "the code of the variable whose name has the code A"
+    | "code_const" => "the code of the constant or sign whose name has the code A"
+    | "code_app" => "the code of the expression with the code A applied to the one with the code B"
+    | "code_bind" => "the code of an expression that binds the variable A in the expression with the code B"
+    | "NotFreeIn" => "the variable X does not occur free in the expression with the code C: C is in each class that is closed under making such expressions"
+    | "FreeForIn" => "no variable of T gets bound when T is put for X in C: C is in each class that is closed under making such expressions"
+    | _ => raise Fail ("MKTDS generator: no meaning of the definition of " ^ name)
   fun meaning name =
     case name of
       "double_negation" => "classical logic: a formula that is not false is true"
@@ -185,8 +225,41 @@ local
        text = P.under cs (P.scope p)}
     end) MKTDSPedestal.axioms)
   val checked = ("Pedestal check", "A value of the abstract type " ^ shown "MKTDSPedestal.thm" ^ ", made when this page was generated.")
+  (* A declaration of library.mktds with the colours of a theory file (css/obelisk_pages.css). In a step, name = rule arguments, the rule and
+     what it cites are links; the page is in a folder beside those of the other entries. *)
+  fun source_html source =
+    let
+      fun member xs x = List.exists (fn y => y = x) xs
+      fun span kind = htSpanA [htAttr "class" kind] o html_escape
+      fun link folder name shown = htSpanA [htAttr "class" "type"] (htAA [htAttr "href" ("../" ^ folder ^ "/" ^ name ^ ".html")] (html_escape shown))
+      fun until_space s = let val (a, b) = Substring.splitl (fn c => Char.isAlphaNum c orelse c = #"_") (Substring.full s) in (Substring.string a, Substring.string b) end
+      fun cited folder prefix rest =      (* rest: a space, the name and its arguments *)
+        let val (name, more) = until_space (String.extract (rest, 1, NONE)) in " " ^ link folder (prefix ^ name) name ^ html_escape more end
+      fun step text =
+        case until_space text of
+            ("scheme", rest) => span "keyword" "scheme" ^ cited "theorem_schemes" "" rest
+          | ("theorem", rest) => span "keyword" "theorem" ^ cited "theorems" "" rest
+          | ("axiom", rest) => span "keyword" "axiom" ^ cited "axioms" "" rest
+          | ("definition", rest) => span "keyword" "definition" ^ cited "definitions" "def_" rest
+          | (rule, rest) =>
+              (case List.find (fn (_, name, _, _) => name = rule) rules of
+                   SOME ("", _, _, _) => link "rules" rule rule ^ html_escape rest
+                 | SOME (owner, _, _, _) => htSpanA [htAttr "class" "type"] (htAA [htAttr "href" ("../symbols/" ^ owner ^ ".html#" ^ rule)] rule) ^ html_escape rest
+                 | NONE => html_escape text)
+      fun line text =
+        let
+          val (indent, body) = Substring.splitl Char.isSpace (Substring.full text)
+          val (first, rest) = until_space (Substring.string body)
+          val shown =
+            if member ["scheme", "theorem"] first andalso rest <> "" then
+              let val (name, more) = until_space (String.extract (rest, 1, NONE)) in span "keyword" first ^ " " ^ span "name" name ^ html_escape more end
+            else if member ["proof", "qed", "if", "discouraged"] first then span "keyword" first ^ html_escape rest
+            else if String.isPrefix " = " rest then html_escape first ^ " = " ^ step (String.extract (rest, 3, NONE))
+            else html_escape (Substring.string body)
+        in Substring.string indent ^ shown end
+    in String.concatWith "\n" (List.map line (String.fields (fn c => c = #"\n") source)) end
   (* the declaration in the source file, with its proof in steps; else the proof is in Standard ML *)
-  fun proof (SOME source) = ("Proof", htPreA [htAttr "class" "obt"] (html_escape source))
+  fun proof (SOME source) = ("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] (source_html source))
     | proof NONE = ("Proof", shown "program/mktds/")
   fun used_axioms th = axioms_used (MKTDSPedestal.axioms_used th)
   val scheme_records = records_of 7 (List.map (fn {name, meaning, theorem, source} : MKTDSTheorems.scheme => fn num =>
@@ -223,16 +296,22 @@ local
     htP ("The formalisation of selector proofs, after S. Artemov, with coded Peano arithmetic, is a library over " ^ nameMKTDS ^ " with an outline of its own: " ^
          htAA [htAttr "href" "../SelectorProofs/outline.html"] "Selector proofs" ^ ".") ^
     htP ("Bound variables have names, as on paper. Pedestal: " ^ shown "program/mktds/mktds_pedestal.ML" ^ ".")
-  (* where the signs lead (shared/html/sign_links.ML) *)
-  val signs =
-    let val {signs, quantifiers, exists} = SignLinks.class_signs {connective = MarkedSigns.Entry, forall_in = "forall_in", forall_sets = "forall_sets", exists_in = "exists_in"}
-    in SignLinks.link
-         {signs = signs, quantifiers = quantifiers, exists = exists,
-          names = SOME,
-          constants = [], brackets = {class = "class_term", pair = "upair", single = "singleton", image = "image"}}
-    end
+  (* The comments of the rows: what an entry says; a defined symbol leads to its definition. The signs in them are links too. *)
+  val said = List.map (fn (name, text, _, _) => (name, text)) conditions_given @ List.map (fn (name, _, text) => (name, text)) (term_primitives @ formula_primitives) @
+             List.map (fn (_, name, text, _) => (name, text)) (rules_of "") @ List.map (fn (name, _, _) => (name, meaning name)) MKTDSPedestal.axioms @
+             List.map (fn {name, meaning, ...} : MKTDSTheorems.scheme => (name, meaning)) MKTDSTheorems.schemes @
+             List.map (fn {name, meaning, ...} : MKTDSTheorems.entry => (name, meaning)) MKTDSTheorems.system_entries @
+             List.map (fn {name, ...} : definition => (def_name name, definition_meaning name)) MKTDSProofCodes.system_definitions
+  fun remarks name =
+    if List.exists (fn d : definition => #name d = name) MKTDSProofCodes.system_definitions
+    then ["defined by " ^ MarkedSigns.sign {unicode = def_name name, ascii = def_name name, meaning = MarkedSigns.Entry (def_name name), title = ""}]
+    else case List.find (fn (n, _) => n = name) said of SOME (_, text) => if text = name then [] else [statement_signs text] | NONE => []
+  val extras : extras =
+    let val {labels, levels, theory_file, below, json, also_in, entry_of, entries, signs, parts, ...} = with_signs statement_signs labels parts_of
+    in {labels = labels, levels = levels, theory_file = theory_file, below = below, json = json, also_in = also_in, entry_of = entry_of,
+        entries = entries, signs = signs, parts = parts, remarks = remarks} end
 in
-  val _ = publish_with (with_signs signs labels parts_of) {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
+  val _ = publish_with extras {system = nameMKTDS, generator = generator, source = "program/mktds/", source_text = SOME MKTDSTheorems.library_source,
                    subtitle = "Morse-Kelley class theory with schemes, without quotation", about = about, articles = ["syntax", "rules", "model"],
                    citations = List.map (fn {name, uses, ...} : MKTDSTheorems.entry => (name, List.map #1 uses)) MKTDSTheorems.system_entries,
                    sections = [("Side conditions", condition_records),

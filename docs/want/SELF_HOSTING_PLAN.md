@@ -19,15 +19,10 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    program from its own file is the same text. Done: the extractor is in the same theory file
    (`extract`), and `tests/test_obt_fixpoint.py` compares the texts. The runtime
    (`obt_runtime.ML`) and the SML compiler stay outside; step 6 replaces that compiler.
-5. Experiment: a partly typed translation, with datatypes instead of one universal value where a type of SML
-   exists. It stays lazy, since nothing guarantees that a term has a normal form, and it erases only the types that no
-   rule looks at (#8455). Written: `program/experiments/obt_extract_typed.ML`, beside `obt_extract.ML`, which stays the extractor.
-   What it showed (figures and how they were measured: #8455):
-   - Every value and every verdict that was compared is the same.
-   - The types make a program faster if its functions have rules of their own, and not if they use an eliminator such as
-     `list_rec`, whose result is a family of types and has no SML type.
-   - It stays an experiment (operator, 2026-12-23): clarity counts more here than speed. To become the extractor it would have
-     to be written in `program/obt/obt_type_checker.obt` too, or the fixpoint of step 4 is lost.
+5. A translation with SML types instead of one universal value. It stays lazy, since nothing guarantees that a term has a normal form. Done:
+   `program/obt/obt_extract_typed.ML` and `program/obt/obt_extract_typed.obt` (`obt_extract_typed.ML.dev.md`). It is the usual translation of programs (operator, 2026-12-31;
+   from 2026-12-23 until then it stayed an experiment, because clarity counted more than speed). `obt_extract.ML` writes the programs that have no SML types.
+   Times: `plans/PLAN_19_FASTER_PROGRAMS.md`.
 
 6. CakeML, whose compiler is proved correct, as the target (#8523). Done: the type checker and the extractor, compiled by CakeML,
    check their own files and write themselves again, the same text. How, and what is still trusted:
@@ -35,13 +30,16 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 7. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
 
 8. Full self-hosting: what decides whether a proof is accepted, and what it states, is in theory files; the searches for proofs, the
-   page generators and the tools stay as they are. Stages, of which Morty approved 0 and 1 (2026-12-31):
+   page generators and the tools stay as they are. Stages, of which Morty approved 0 to 2 (2026-12-31):
    - Stage 0. The self-hosted type checker finds rules through an index, and `./obelisk signatures FILE.obt` prints only the declarations of a file. Done.
    - Stage 1. It checks texts that use others: `program/obt/programs/check_after.obt` reads the used files as statements. Done:
      12 files of `texts/`, taken at random over all sizes, got the verdicts of `obt_type_checker.ML`, in 1 to 18 seconds each with the typed
      translation of step 5; 5 of them were also run with CakeML, in 2 to 22 seconds. Not all files were compared (`tools/check_with_obt.py`).
-   - Stage 2. A translation of Standard ML programs to theory files. Not begun, nor what follows: the readers and printers of statements, reading
-     extracted programs back, and the program that writes out notation.
+   - Stage 2. `tools/sml_to_obt.py` translates Standard ML programs to theory files with all types; its first lines say what it writes and what it
+     refuses. Done, and tried on one checker, `nbgt/nbgt_pedestal.ML`: the type checker accepts the translation, which has 3 times the characters of
+     the original, and it gives the same axioms, abbreviations and answers on random steps, right and wrong ones (`tests/test_sml_to_obt.py`). The
+     translation is not kept as a file. Missing for the readers and printers: references, and some functions of the Basis.
+   - Not begun: the readers and printers of statements, reading extracted programs back, and the program that writes out notation.
    The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
 
    Separate: a termination checker as an external tool (#8524). A second checker in Rust is not needed (operator, 2026-12-30).
