@@ -8,8 +8,10 @@
 # Proved:
 # - cube_unseen: large means of A do not see any map x -> T(u, x);
 # - unit_cube_limit: the limit above, for the means of A over the points T(i(0) e(0) + ... , x) of a cube, which is the integral over the large cube divided by the number of unit cubes.
+# - large_cube_average, large_cube_volume: that sum is the integral over the cube with side N, whose volume is N^r times the volume of the unit cube;
+# - large_cube_limit: the integral of k(T(g, x)) over the cube with side i + 1, divided by (i + 1)^r, tends to (the volume of the unit cube) L for almost every x.
 use "weighted_averages.obt" ;
-use "../integration/cube_weights.obt" ;
+use "../integration/cube_tiles.obt" ;
 use "../analysis/power_coordinates.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
@@ -42,4 +44,23 @@ Schema unit_cube_limit (cn : CountableChoice Nat) (pr : SimpleProducts K Om LO) 
     (V : Scalar) (jV : IntegralIs K (Vec F) Bump J cube1 V) : IsNull K Om LO E (fn (x : Om) => Not (TendsTo K (fn (i : Nat) => (cubeMean K Om (fn (j : Nat) (x : Om) => (act (ax j 1)) x) (succ n) i A) x) (V * L))) :=
   (averages_at_a_point em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e cube1 (unit_cube_integrable em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH) A a (succ n) (fn (u : Vec F) => (cube_unseen em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH A a u)) cn pr erg V jV) ;
 End ;
+
+# ---- the large cube ----
+let side := (fn (N : Nat) => sideWeight K F co H (fnat K N) (succ n)) ;
+let Tm := (fn (j : Nat) (x : Om) => (act (ax j 1)) x) ;
+let Sh := (fn (j : Nat) (g : Vec F) => g -_F (ax j 1)) ;
+Schema tiles_here (N : Nat) (g : Vec F) : (cubeSum K (Vec F) Sh (succ n) N cube1) g = (side N) g := (cube_of_tiles K F co ax H N (succ n) (fst (fst h)) (fn (i l : Nat) (e : (Id Nat (succ (nadd i l)) (succ n))) (t : Scalar) => ((fst (fst (snd h))) t i l e)) (fn (i l : Nat) (t : Scalar) => ((fst (snd (fst (snd h)))) t i l)) (fn (i l : Nat) (t : Scalar) => ((snd (snd (fst (snd h)))) t i l)) g) ;
+Schema large_cube_average (A : NumFun K Om) (a : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves cube1 A) (N : Nat) : IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (side N) (cubeSum K Om Tm (succ n) N A) :=
+  (average_same em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (cubeSum K (Vec F) Sh (succ n) N cube1) (side N) (cubeSum K Om Tm (succ n) N A) (cube_average em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e cube1 A a N (succ n)) (fn (g : Vec F) => (tiles_here em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH N g))) ;
+Schema large_cube_volume (V : Scalar) (jV : IntegralIs K (Vec F) Bump J cube1 V) (N : Nat) : IntegralIs K (Vec F) Bump J (side N) (cubeSize K (succ n) N * V) :=
+  (integral_is_same em complete S (cube_total em K complete (Vec F) Bump J S Sh (fn (j : Nat) (f : NumFun K (Vec F)) (t : Scalar) (i : IntegralIs K (Vec F) Bump J f t) => (moves f t i (-_F (ax j 1)))) (succ n) cube1 V jV N) (fn (g : Vec F) => (tiles_here em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH N g))) ;
+Schema large_cube_limit (cn : CountableChoice Nat) (pr : SimpleProducts K Om LO) (erg : IsErgodicFor em K complete Om LO E SO (fn (S1 : (Pi (x : Om) -> Om)) => (Exists (u : Vec F) * (Forall (x : Om) -> (Id Om ((act u) x) (S1 x))))))
+    (V : Scalar) (jV : IntegralIs K (Vec F) Bump J cube1 V) (B : (Pi (i : Nat) -> NumFun K Om)) (b : (Forall (i : Nat) -> IsAverage em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (side (succ i)) (B i))) :
+    IsNull K Om LO E (fn (x : Om) => Not (TendsTo K (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L))) :=
+  (exists_elim (A. a. (null_subset K Om LO E (fn (x : Om) => Not (TendsTo K (fn (i : Nat) => (cubeMean K Om Tm (succ n) i A) x) (V * L))) (unit_cube_limit em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH A a cn pr erg V jV)
+      (fn (x : Om) => Not (TendsTo K (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L)))
+      (fn (x : Om) (m : Not (TendsTo K (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L))) (l : TendsTo K (fn (i : Nat) => (cubeMean K Om Tm (succ n) i A) x) (V * L)) =>
+        (m (tends_near K (fn (i : Nat) => (cubeMean K Om Tm (succ n) i A) x) (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L) l
+          (fn (i : Nat) => (eq_map (z. inv (cubeSize K (succ n) (succ i)) * z) (average_unique em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (side (succ i)) (cubeSum K Om Tm (succ n) (succ i) A) (B i) (large_cube_average em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH A a (succ i)) (b i) x))))))))
+    (average_exists em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves cube1 (unit_cube_integrable em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH))) ;
 End ;
