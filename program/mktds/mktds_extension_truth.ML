@@ -100,57 +100,45 @@ struct
 
     (* ---- assignments of points ---- *)
     val () = List.app define_form
-      [("isPointAssignment", ["h", "s"], conj (set vs) (all_set y (disj (eq (row vs vy) zero) (mem (row vs vy) points)))),
-       ("holdsIn", ["h", "c", "s"], mem (with_values vc vs) vh),
+      [("holdsIn", ["h", "c", "s"], mem (with_values vc vs) vh),
        ("hasValue", ["h", "t", "s", "m"], conj (mem (with_values vt vs) terms) (eq (P.point (with_values vt vs)) vm))]
-    fun assignment s = sy "isPointAssignment" [vh, s]
+    fun assignment s = W.assignment_into points s                                    (* s gives numbers of h *)
     fun holds c s = sy "holdsIn" [vh, c, s]
     fun has_value t s m = sy "hasValue" [vh, t, s, m]
     val hs = assume (assignment vs)
-    fun parts_of h = let val th = open_def h in (andE1 th, andE2 th) end
-    fun set_of_assignment h = #1 (parts_of h)
+    fun set_of_assignment h = #1 (W.parts_of_assignment h)
     fun assignment_name h = case concl h of Node (_, _, [_, s]) => s | _ => raise MKTDS "assignment_name"
     fun point_code h = P.term_code (P.term_of h)
-    val points_are_codes_too = allI s (impI (assignment vs) (let val (ss, rows) = parts_of hs val sy_ = set_ vy in
-      close_def_with [y] (W.assignment vs) (andI2 ss (allSetI y
-        (orE2 (allSetE rows sy_) (orI1 (mem (row vs vy) codes) (assume (eq (row vs vy) zero)))
-           (orI2 (eq (row vs vy) zero) (point_code (assume (mem (row vs vy) points)))))))  end))
+    val points_are_codes_too =
+      let val v = row vs vy val h = W.row_value hs (set_ vy)
+      in allI s (impI (assignment vs) (close_def_with [y] (W.assignment vs) (andI2 (set_of_assignment hs) (allSetI y
+           (orE2 (W.value_cases h) (move (W.is_value codes) (sym (assume (eq v zero))) (W.none_is_value codes)) (W.member_is_value (point_code (assume (mem v points)))))))))  end
     fun code_assignment h = impE (allE (assignment_name h) points_are_codes_too) h
-    (* update(s, y, m) for m = ∅ or a point *)
-    val update_is_point_assignment =
-      let
-        val v = disj (eq vm zero) (mem vm points)
-        val hm = assume v
-        val (ss, rows) = parts_of hs
-        val sy_ = set_ vy
-        val sm = orE2 hm (move set (sym (assume (eq vm zero))) (is_set [] zero)) (set_of (assume (mem vm points)))
-        val sz = set_ vz
-        val sets = [ss, sy_, sm, sz]
-        fun p u = disj (eq u zero) (mem u points)
-        val at_y = at_with sets [vs, vy, vm] Model.update_same
-        val other = at_with sets [vs, vy, vm, vz] Model.update_other
-        val u = update vs vy vm
-        val th = two_cases (eq vz vy) (fn e => move p (sym (trans (cong (row u) e) at_y)) hm) (fn no => move p (sym (impE other no)) (allSetE rows sz))
-      in allI s (allSetI y (allI m (impIs [assignment vs, v] (close_def_with [z] (assignment u) (andI2 (at_with sets [vs, vy, vm] Model.update_is_set) (allSetI z th)))))) end
-    fun updated h sy_ hm = case (concl sy_, element hm) of
-        (Node (_, _, [_]), m) => impEs (allE m (allSetE (allE (assignment_name h) update_is_point_assignment) sy_)) [h, orI2 (eq m zero) hm] | _ => raise MKTDS "updated"
-    fun kept h sy_ = impEs (allE zero (allSetE (allE (assignment_name h) update_is_point_assignment) sy_)) [h, orI1 (mem zero points) (refl zero)]
+    fun updated h sy_ hm = W.updated h sy_ (W.member_is_value hm)
+    fun kept h sy_ = W.updated h sy_ (W.none_is_value points)
     fun value_code hc h = impE (allE (assignment_name h) (allInE W.values_are_codes hc)) (code_assignment h)
 
     (* ---- terms ---- *)
     fun is_folded p th = close_def_with [] p th
-    val points_are_not_empty = allInI m points (members (andE1 (A.out_of (assume (mem vm points))), fn (hp, e) =>
-      let val e0 = eq vm zero
-          val u = variable (element hp)
-          val sp = set_of hp
-          val e1 = trans (sym e) (assume e0)
-          val raw = up_to ["code_var"] (eq (case #1 (opened ["code_var"] (eq u zero)) of Node (_, _, [v, _]) => v | _ => raise MKTDS "raw") zero) e1
-          val (a', b') = case concl raw of Node (_, _, [Node ("pair", _, [a, b]), _]) => (a, b) | _ => raise MKTDS "points_are_not_empty"
-      in notI e0 (notE (impE (at_with [is_set [sp] a', is_set [sp] b'] [a', b'] MKTDSSetFacts.pair_is_not_empty) (is_set [sp] a')) raw) end))
+    val terms_are_not_empty = K.least_induction ("isTermClosed", terms) (fn u => neg (eq u zero))
+      let
+        fun no hs u =
+          let
+            val sets = List.map set_of hs
+            val e0 = eq u zero
+            val symbols = "code_var" :: "code_app" :: "code_const" :: A.language
+            val e1 = assume e0
+            val raw = up_to symbols (eq (case #1 (opened symbols e0) of Node (_, _, [v, _]) => v | _ => raise MKTDS "raw") zero) e1
+            val (a', b') = case concl raw of Node (_, _, [Node ("pair", _, [a, b]), _]) => (a, b) | _ => raise MKTDS "terms_are_not_empty"
+          in notI e0 (notE (impE (at_with [is_set sets a', is_set sets b'] [a', b'] MKTDSSetFacts.pair_is_not_empty) (is_set sets a')) raw) end
+        fun one_ f [(h, _)] = no [h] (f (element h)) | one_ _ _ = raise MKTDS "terms_are_not_empty"
+        fun two f [(h, _), (h', _)] = no [h, h'] (f (element h) (element h')) | two _ _ = raise MKTDS "terms_are_not_empty"
+      in [one_ variable, fn _ => no [] A.pa_zero, one_ succ, two plus, two times] end
+    fun point_is_not_empty hm = allInE terms_are_not_empty (P.term_of hm)
     val value_of_variable =                     (* s an assignment, y a set, row(s, y) = m in points: the value of the variable y is m *)
       let val sy_ = set_ vy val hm = assume (mem vm points)
           val e = assume (eq (row vs vy) vm)
-          val some = impE (allE vm (allE vy W.value_of_some)) (allInE points_are_not_empty hm)
+          val some = impE (allE vm (allE vy W.value_of_some)) (point_is_not_empty hm)
           val e1 = trans (at_with [sy_, set_of_assignment hs] [vy, vs] W.values_of_variable) (trans (cong (W.value_or vy) e) some)
       in allIs [s] (allSetI y (allInI m points (impIs [assignment vs, concl e] (is_folded (has_value (variable vy) vs vm)
            (andI2 (move (fn w => mem w terms) (sym e1) (P.term_of hm)) (trans (cong P.point e1) (P.own_point hm))))))) end
@@ -197,22 +185,21 @@ struct
     val (wa, wb) = (value_code hca hs, value_code hcb hs)
     val s_set = set_of_assignment hs
     val given_ = fn th => allInI a codes (allInI b codes (allI s (impI (assignment vs) th)))
+    fun in_h c = mem c vh
+    val members_imply = allInI a codes (allInI b codes (                     (* a --> b is in h <-> if a is in h, b is *)
+      let val whole = S.code [hca, hcb] (oimp va vb)
+          val sets = [set_of hca, set_of hcb]
+          val (m, i) = (assume (in_h (oimp va vb)), assume (imp (in_h va) (in_h vb)))
+          val yes = P.follows [hca, hcb] (A.in_pa sets (oimp vb (oimp va vb)) (Lam (vb, Lam (va, Hyp vb)))) [impE i (assume (in_h va))]
+          val no = P.follows [hca, hcb] (A.in_pa sets (oimp (oneg va) (oimp va vb)) (Lam (oneg va, Lam (va, App (Classical vb, Lam (oimp vb code_bot, App (Hyp (oneg va), Hyp va)))))))
+                     [assume (in_h (oneg va))]
+      in iffI (impI (concl m) (impI (in_h va) (P.detach hcb m (assume (in_h va))))) (impI (concl i) (orE2 (allInE P.h_decides hca) yes no)) end))
     val holds_implication =
       let val u = holds (oimp va vb) vs
           val e = at_with [set_of hca, set_of hcb, s_set] [va, vb, vs] (symbol "code_imp")
-          val (a', b') = (with_values va vs, with_values vb vs)
-          fun within c = mem c vh
-          val h1 = move within e (open_def (assume u))
-          val out = impI (holds va vs) (is_folded (holds vb vs) (P.detach wb h1 (open_def (assume (holds va vs)))))
-          val i = assume (imp (holds va vs) (holds vb vs))
-          val whole = S.code [wa, wb] (oimp a' b')
-          val sets = [set_of wa, set_of wb]
-          val from_b = P.follows [wa, wb] (A.in_pa sets (oimp b' (oimp a' b')) (Lam (b', Lam (a', Hyp b')))) [open_def (impE i (assume (holds va vs)))]
-          val case1 = move within (sym e) from_b
-          val na = allInE P.h_decides wa
-          val from_not = P.follows [wa, wb] (A.in_pa sets (oimp (oneg a') (oimp a' b')) (Lam (oneg a', Lam (a', App (Classical b', Lam (oimp b' code_bot, App (Hyp (oneg a'), Hyp a'))))))) [assume (within (oneg a'))]
-          val back = orE2 na (impE (impI (holds va vs) case1) (is_folded (holds va vs) (assume (within a')))) (move within (sym e) from_not)
-      in given_ (iffI (impI u out) (impI (concl i) (is_folded u back))) end
+          fun meaning c = let val p = holds c vs in iffI (unfold [] p) (fold [] p) end                (* c holds <-> its value is in h *)
+          val i = allInE (allInE members_imply wa) wb
+      in given_ (by [move (fn w => iff u (in_h w)) e (meaning (oimp va vb)), meaning va, meaning vb, i] (iff u (imp (holds va vs) (holds vb vs)))) end
     val holds_falsity =
       let val u = holds code_bot vs
           val e = at_with [s_set] [vs] (symbol "code_bot")
@@ -225,22 +212,31 @@ struct
            let val p = element hp
                val no = notI (eq vy p) (notE (#2 (plain_name hy)) (move (fn w => mem w parameters) (sym (assume (eq vy p))) hp))
            in move (not_free vy) (sym e) (MKTDSArithmeticEquations.given [sy_, set_of hp] (#not_free (MKTDSSideConditions.prover [no, sy_, set_of hp]) vy (variable p))) end))) end
-    (* y of plain_names, c over them, m a point: with m for y, the value of c is a substitution in the value of c with y kept *)
-    val values_are_put =
+    val points_have_no_variables =          (* y of plain_names, s an assignment of points: y is not free in the value of another variable *)
+      let val hy = assume (mem vy plain) val sz = set_ vz val value = row vs vz
+      in allInI y plain (allI s (impI (assignment vs) (close_def_with [z] (W.absent_elsewhere vy vs) (allSetI z (orI2 (eq vz vy) (orE2 (W.value_cases (W.row_value hs sz))
+           (orI1 (not_free vy value) (assume (eq value zero))) (orI2 (eq value zero) (allInE (allInE absent_in_points hy) (assume (mem value points)))))))))) end
+    fun other_values hy = impE (allE vs (allInE points_have_no_variables hy)) hs
+    (* what may be put for y: a term t in which no variable of a formula but y is free *)
+    fun fits t = conj (mem t terms) (W.uses_no_other plain vy t)
+    fun value_with t = with_values vc (update vs vy t)
+    fun fits_by ht prove =                                       (* prove gets |- w in plain_names, and proves: w = y, or w is not free in t *)
+      andIs [ht, close_def_with [w] (W.uses_no_other plain vy (element ht)) (allInI w plain (prove (assume (mem vw plain))))]
+    fun point_fits hm = fits_by (P.term_of hm) (fn hw => orI2 (eq vw vy) (allInE (allInE absent_in_points hw) hm))
+    (* y of plain_names, c over them, t fits: with t for y, the value of c is a substitution in the value of c with y kept *)
+    val terms_are_put =
       let
-        val (hy, hc, hm) = (assume (mem vy plain), assume (mem vc plain_codes), assume (mem vm points))
-        val (sy_, sm, ss) = (set_of hy, set_of hm, s_set)
-        val some = impE (allE vm (allE vy W.value_of_some)) (allInE points_are_not_empty hm)
-        val own = K.put_with [] [] [sy_, sm] (vm, variable vy, vy, vm)
-        val t = move (fn w => sub_ w (W.value_or vy zero) vy vm) (sym some) (move (fn w => sub_ vm w vy vm) (sym (allE vy W.value_of_none)) own)
-        val hw = assume (mem vw plain)
-        val others = close_def_with [w] (W.uses_no_other plain vy vm) (allInI w plain (orI2 (eq vw vy) (allInE (allInE absent_in_points hw) hm)))
-        val sz = set_ vz
-        val value = row vs vz
-        val absent = close_def_with [z] (W.absent_elsewhere vy vs) (allSetI z (orI2 (eq vz vy) (orE2 (allSetE (#2 (parts_of hs)) sz)
-              (orI1 (not_free vy value) (assume (eq value zero))) (orI2 (eq value zero) (allInE (allInE absent_in_points hy) (assume (mem value points)))))))
-        val th = allInE (impEs (at_with [sy_, sm, is_set [] zero] [plain, vy, vm, zero, vm] W.value_substitution) [plain_are_names, t, others]) hc
-      in allInI y plain (allInI c plain_codes (allInI m points (allI s (impI (assignment vs) (impEs (allE vs th) [code_assignment hs, absent]))))) end
+        val (hy, hc, hf) = (assume (mem vy plain), assume (mem vc plain_codes), assume (fits vt))
+        val (ht, others) = (andE1 hf, andE2 hf)
+        val (sy_, st) = (set_of hy, set_of ht)
+        val own = K.put_with [] [] [sy_, st] (vt, variable vy, vy, vt)
+        val t' = move (fn w => sub_ w (W.value_or vy zero) vy vt) (sym (impE (allE vt (allE vy W.value_of_some)) (allInE terms_are_not_empty ht)))
+                   (move (fn w => sub_ vt w vy vt) (sym (allE vy W.value_of_none)) own)
+        val th = allInE (impEs (at_with [sy_, st, is_set [] zero] [plain, vy, vt, zero, vt] W.value_substitution) [plain_are_names, t', others]) hc
+      in allInI y plain (allInI c plain_codes (allIs [t, s] (impIs [fits vt, assignment vs] (impEs (allE vs th) [code_assignment hs, other_values hy])))) end
+    fun put_term (hy, hc) h = impEs (allE vs (allE (element (andE1 h)) (allInE (allInE terms_are_put hy) hc))) [h, hs]              (* h: |- t fits *)
+    fun value_with_code (hy, hc) h = impE (allE (update vs vy (element (andE1 h))) (allInE W.values_are_codes (plain_is_code hc)))
+          (W.updated (code_assignment hs) (set_of hy) (W.member_is_value (P.term_code (andE1 h))))
     val holds_universal =
       let
         val (hy, hc) = (assume (mem vy plain), assume (mem vc plain_codes))
@@ -253,7 +249,7 @@ struct
         val hm = assume (mem vm points)
         fun at_m hm = with_values vc (update vs vy (element hm))
         fun code_at hm = value_code hc' (updated hs sy_ hm)
-        fun put_at hm = impE (allE vs (allInE (allInE (allInE values_are_put hy) hc) hm)) hs
+        fun put_at hm = put_term (hy, hc) (point_fits hm)
         val h1 = move (fn w => mem w vh) e (open_def (assume u))
         val th = P.follows [hd_, hn, code_at hm] (A.proved (A.instantiation_member hn (P.term_of hm) (put_at hm))) [h1]
         val all_ = all_in m points (holds vc (update vs vy vm))
@@ -280,48 +276,13 @@ struct
       in allInI y plain (allInI c plain_codes (allI s (impI (assignment vs) (iffI out back)))) end
 
     (* ---- induction ---- *)
-    (* the same as values_are_put, for a term t with no variable of a formula but y *)
-    fun fits t = conjs [mem t terms, neg (eq t zero), W.uses_no_other plain vy t]
-    fun value_with t = with_values vc (update vs vy t)
-    val terms_are_put =
-      let
-        val (hy, hc, hf) = (assume (mem vy plain), assume (mem vc plain_codes), assume (fits vt))
-        val [ht, no, others] = parts 3 hf
-        val (sy_, st) = (set_of hy, set_of ht)
-        val some = impE (allE vt (allE vy W.value_of_some)) no
-        val own = K.put_with [] [] [sy_, st] (vt, variable vy, vy, vt)
-        val t' = move (fn w => sub_ w (W.value_or vy zero) vy vt) (sym some) (move (fn w => sub_ vt w vy vt) (sym (allE vy W.value_of_none)) own)
-        val sz = set_ vz
-        val value = row vs vz
-        val absent = close_def_with [z] (W.absent_elsewhere vy vs) (allSetI z (orI2 (eq vz vy) (orE2 (allSetE (#2 (parts_of hs)) sz)
-              (orI1 (not_free vy value) (assume (eq value zero))) (orI2 (eq value zero) (allInE (allInE absent_in_points hy) (assume (mem value points)))))))
-        val th = allInE (impEs (at_with [sy_, st, is_set [] zero] [plain, vy, vt, zero, vt] W.value_substitution) [plain_are_names, t', others]) hc
-      in allInI y plain (allInI c plain_codes (allIs [t, s] (impIs [fits vt, assignment vs] (impEs (allE vs th) [code_assignment hs, absent])))) end
-    fun in_h c = mem c vh
-    val terms_are_not_empty = K.least_induction ("isTermClosed", terms) (fn u => neg (eq u zero))
-      let
-        fun no hs u =
-          let
-            val sets = List.map set_of hs
-            val e0 = eq u zero
-            val symbols = "code_var" :: "code_app" :: "code_const" :: A.language
-            val e1 = assume e0
-            val raw = up_to symbols (eq (case #1 (opened symbols e0) of Node (_, _, [v, _]) => v | _ => raise MKTDS "raw") zero) e1
-            val (a', b') = case concl raw of Node (_, _, [Node ("pair", _, [a, b]), _]) => (a, b) | _ => raise MKTDS "terms_are_not_empty"
-          in notI e0 (notE (impE (at_with [is_set sets a', is_set sets b'] [a', b'] MKTDSSetFacts.pair_is_not_empty) (is_set sets a')) raw) end
-        fun one_ f [(h, _)] = no [h] (f (element h)) | one_ _ _ = raise MKTDS "terms_are_not_empty"
-        fun two f [(h, _), (h', _)] = no [h, h'] (f (element h) (element h')) | two _ _ = raise MKTDS "terms_are_not_empty"
-      in [one_ variable, fn _ => no [] A.pa_zero, one_ succ, two plus, two times] end
     val equal_terms_can_be_put =         (* t = u in h: if the value of c with t for y is in h, so is the value with u *)
       let
         val (hy, hc, h1, h2) = (assume (mem vy plain), assume (mem vc plain_codes), assume (fits vt), assume (fits vu))
         val e = assume (in_h (equal vt vu))
         val held = assume (in_h (value_with vt))
-        val hc' = plain_is_code hc
-        fun put_ t h = impEs (allE vs (allE t (allInE (allInE terms_are_put hy) hc))) [h, hs]
-        fun code_ t h = impE (allE (update vs vy t) (allInE W.values_are_codes hc')) (W.updated (code_assignment hs) (set_of hy) (W.code_is_value (P.term_code (andE1 h))))
-        val law = A.replacement (#1 (plain_name hy)) (andE1 h1) (andE1 h2) (put_ vt h1) (put_ vu h2)
-        val th = P.follows [code_ vt h1, code_ vu h2, P.term_code (andE1 h1), P.term_code (andE1 h2)] law [e, held]
+        val law = A.replacement (#1 (plain_name hy)) (andE1 h1) (andE1 h2) (put_term (hy, hc) h1) (put_term (hy, hc) h2)
+        val th = P.follows [value_with_code (hy, hc) h1, value_with_code (hy, hc) h2, P.term_code (andE1 h1), P.term_code (andE1 h2)] law [e, held]
       in allInI y plain (allInI c plain_codes (allIs [t, u, s] (impIs (List.map concl [h1, h2, hs, e, held]) th))) end
     (* [WHY] with variables: K.put_with would open the symbols inside values such as with_values(c, s) *)
     val implications_are_put =
@@ -330,96 +291,90 @@ struct
           val (h1, h2) = (assume (sub_ ve1 vc1 vy vr'), assume (sub_ ve2 vc2 vy vr'))
       in allSetIs [y, r, c1, c2, e1, e2] (impIs [concl h1, concl h2]
            (K.put_with [] [h1, h2] (List.map set_ [vy, vr', vc1, vc2, ve1, ve2]) (oimp ve1 ve2, oimp vc1 vc2, vy, vr'))) end
-    val point_induction =
-      let
-        val (hy, hc) = (assume (mem vy plain), assume (mem vc plain_codes))
-        val hc' = plain_is_code hc
-        val (hn, sy_) = (#1 (plain_name hy), set_of hy)
-        val hm = assume (mem vm points)
-        fun held m = holds vc (update vs vy m)
-        val base = assume (held P.zero_)
-        val step = assume (all_in m points (imp (held vm) (held (P.next vm))))
-        (* |- fits t, for these terms *)
-        val hw = assume (mem vw plain)
-        fun no_other ht prove = andIs [ht, allInE terms_are_not_empty ht, close_def_with [w] (W.uses_no_other plain vy (element ht)) (allInI w plain prove)]
-        fun absent facts sets u = MKTDSArithmeticEquations.given sets (#not_free (MKTDSSideConditions.prover (facts @ sets)) vw u)
-        fun raw_absent facts sets u =
-          let val raw = case #1 (opened A.language (not_free vw u)) of Node (_, _, [_, r]) => r | _ => raise MKTDS "raw"
-          in up_to A.language (not_free vw u) (absent facts sets raw) end
-        val fits_zero = no_other A.zero_term (orI2 (eq vw vy) (raw_absent [] [set_of hw] A.pa_zero))
-        val next_y = succ (variable vy)
-        val fits_next_y = no_other (A.succ_term (A.variable_term hn)) (two_cases (eq vw vy) (orI1 (not_free vw next_y))
-              (fn no => orI2 (eq vw vy) (raw_absent [no] [set_of hw, sy_] next_y)))
-        fun fits_point hm = no_other (P.term_of hm) (orI2 (eq vw vy) (allInE (allInE absent_in_points hw) hm))
-        fun put_ h = let val t = element (andE1 h) in impEs (allE vs (allE t (allInE (allInE terms_are_put hy) hc))) [h, hs] end
-        fun code_ h = let val t = element (andE1 h) in impE (allE (update vs vy t) (allInE W.values_are_codes hc')) (W.updated (code_assignment hs) sy_ (W.code_is_value (P.term_code (andE1 h)))) end
-        fun change (h1, h2) e held = impEs (alls [element (andE1 h1), element (andE1 h2), vs] (allInE (allInE equal_terms_can_be_put hy) hc)) [h1, h2, hs, e, held]
-        val d = with_values vc (update vs vy zero)
-        val hd_ = value_code hc' (kept hs sy_)
-        val e = value_with next_y
-        (* the premise for 0 *)
-        val zero_equal = move (fn w => in_h (equal w A.pa_zero)) (sym (P.is_def P.zero_)) (P.turned (A.zero_term, allInE P.point_is_term A.zero_term) (allInE P.point_is_equal A.zero_term))
-        val at_zero = change (fits_point P.zero_point, fits_zero) zero_equal (open_def base)
-        (* the premise for S(y) *)
-        val steps = forall vy (oimp d e)
-        val goal = in_h steps
-        val steps_code = S.code [hd_, code_ fits_next_y] (oimp d e)
-        val refuted = members (open_def (assume (sy "refutesAnInstance" [vh, vy, oimp d e])), fn (hp, th) => obtain th (fn (e', th) =>
-          let
-            val hp' = allInE Fr.parameters_are_names hp
-            val (p', sp) = (element hp, set_of hp')
-            val v = variable p'
-            val hv = A.variable_term hp'
-            val no_p = let val e = eq vw p' in notI e (notE (#2 (plain_name hw)) (move (fn w => mem w parameters) (sym (assume e)) hp)) end
-            val fits_p = no_other hv (orI2 (eq vw vy) (absent [no_p] [set_of hw, sp] v))
-            val next_p = succ v
-            val fits_next_p = no_other (A.succ_term hv) (orI2 (eq vw vy) (raw_absent [no_p] [set_of hw, sp] next_p))
-            val m = P.point v
-            val hm = allInE P.point_in hv
-            val same = allInE P.point_is_equal hv
-            (* the values of c for the variable p and for S(p) *)
-            val (c1, c2) = (value_with v, value_with next_p)
-            val (code1, code2) = (code_ fits_p, code_ fits_next_p)
-            val sz = set_ vz
-            val value = row vs vz
-            val absent_ = close_def_with [z] (W.absent_elsewhere vy vs) (allSetI z (orI2 (eq vz vy) (orE2 (allSetE (#2 (parts_of hs)) sz)
-                  (orI1 (not_free vy value) (assume (eq value zero))) (orI2 (eq value zero) (allInE (allInE absent_in_points hy) (assume (mem value points)))))))
-            val some = fn h => impE (allE (element (andE1 h)) (allE vy W.value_of_some)) (hd (parts 2 (andE2 h)))
-            val t = K.put_with [] [] [sy_, sp] (next_p, next_y, vy, v)
-            val t' = move (fn w => sub_ w (W.value_or vy next_y) vy v) (sym (some fits_next_p)) (move (fn w => sub_ next_p w vy v) (sym (some fits_next_y)) t)
-            val put2 = impEs (allE vs (allInE (impEs (at_with [sy_, sp, is_set [sp] v, is_set [sy_] next_y, is_set [sp] next_p] [plain, vy, v, next_y, next_p] W.value_substitution)
-                         [plain_are_names, t', andE2 (andE2 fits_p)]) hc)) [code_assignment hs, absent_]
-            val put1 = put_ fits_p
-            val whole = oimp c1 c2
-            val sets = [set_of code1, set_of code2, set_of hd_, set_of (code_ fits_next_y), sy_, sp]
-            val put_whole = impEs (at_with (is_set sets v :: sets) [vy, v, d, e, c1, c2] implications_are_put) [put1, put2]
-            val same_code = impEs (at_with (is_set sets v :: is_set sets whole :: is_set sets (oimp d e) :: sets) [vy, v, whole, oimp d e, Var e'] U.substitution_is_unique) [put_whole, andE1 th]
-            val no = move (fn w => in_h (oneg w)) same_code (andE2 th)
-            val next_same =                  (* next(m) = S(p) in h *)
-              let val h1 = P.term_of hm
-                  val a1 = P.follows [P.term_code hv, P.term_code h1] (allInE (allInE P.succ_law hv) h1) [same]
-                  val t2 = A.succ_term h1
-                  val b1 = P.joined (A.succ_term hv, t2, allInE P.point_is_term t2) a1 (allInE P.point_is_equal t2)
-                  val b2 = P.turned (A.succ_term hv, allInE P.point_is_term t2) b1
-              in move (fn w => in_h (equal w next_p)) (sym (P.is_def (P.next m))) b2 end
-            val yes = assume (in_h c1)
-            val k1 = is_folded (held m) (change (fits_p, fits_point hm) same yes)
-            val k2 = open_def (impE (allInE step hm) k1)
-            val k3 = change (fits_point (allInE P.next_point hm), fits_next_p) next_same k2
-            val sets' = [set_of code1, set_of code2]
-            val true1 = P.follows [code1, code2] (A.in_pa sets' (oimp c2 whole) (Lam (c2, Lam (c1, Hyp c2)))) [k3]
-            val true2 = P.follows [code1, code2] (A.in_pa sets' (oimp (oneg c1) whole) (Lam (oneg c1, Lam (c1, App (Classical c2, Lam (oimp c2 code_bot, App (Hyp (oneg c1), Hyp c1))))))) [assume (in_h (oneg c1))]
-            val true_ = orE2 (allInE P.h_decides code1) true1 true2
-          in P.contradiction goal true_ no end))
-        val at_steps = orE2 (allInE (allInE P.h_instances hn) steps_code) (assume goal) refuted
-        val whole = oimp (value_with A.pa_zero) (oimp steps (forall vy d))
-        val puts = [put_ fits_zero, put_ fits_next_y]
-        val sets = [sy_, set_of hd_, set_of (code_ fits_zero), set_of (code_ fits_next_y)]
-        val ax = A.axiom_proved "induction_axioms" whole sets [vy, d, value_with A.pa_zero, e] (hn :: puts)
-        val all_ = P.follows [hd_, hn, code_ fits_zero, code_ fits_next_y] ax [at_zero, at_steps]
-        val e_all = at_with [sy_, set_of hc, s_set] [vy, vc, vs] W.values_of_forall
-        val th = impE (iffE1 (impE (allE vs (allInE (allInE holds_universal hy) hc)) hs)) (is_folded (holds (forall vy vc) vs) (move in_h (sym e_all) all_))
-      in allInI y plain (allInI c plain_codes (allI s (impIs (List.map concl [hs, base, step]) th))) end
+    (* From c(0) and c(m) --> c(S(m)) for each point m: c(m) for each m. By an induction axiom of PA for the value of c with y kept. h has its
+       premise "for all y, c(y) --> c(S(y))", because else h refutes this for some parameter p, and p is equal to a point. *)
+    local
+      val hyc as (hy, hc) = (assume (mem vy plain), assume (mem vc plain_codes))
+      val hc' = plain_is_code hc
+      val (hn, sy_) = (#1 (plain_name hy), set_of hy)
+      val hw = assume (mem vw plain)
+      val sw = set_of hw
+      (* |- w is not free in the term u, from facts on the variables in u *)
+      fun absent facts sets u =
+        let val raw = case #1 (opened A.language (not_free vw u)) of Node (_, _, [_, r]) => r | _ => raise MKTDS "raw"
+        in up_to A.language (not_free vw u) (MKTDSArithmeticEquations.given (sw :: sets) (#not_free (MKTDSSideConditions.prover (facts @ sw :: sets)) vw raw)) end
+      val zero_fits = fits_by A.zero_term (fn _ => orI2 (eq vw vy) (absent [] [] A.pa_zero))
+      val next_y = succ (variable vy)
+      val next_y_fits = fits_by (A.succ_term (A.variable_term hn)) (fn _ => two_cases (eq vw vy) (orI1 (not_free vw next_y))
+            (fn no => orI2 (eq vw vy) (absent [no] [sy_] next_y)))
+      fun change (h1, h2) e held = impEs (alls [element (andE1 h1), element (andE1 h2), vs] (allInE (allInE equal_terms_can_be_put hy) hc)) [h1, h2, hs, e, held]
+      fun held m = holds vc (update vs vy m)
+      val base = assume (held P.zero_)
+      val step = assume (all_in m points (imp (held vm) (held (P.next vm))))
+      val (d, e) = (with_values vc (update vs vy zero), value_with next_y)
+      val hd_ = value_code hc' (kept hs sy_)
+      val he = value_with_code hyc next_y_fits
+      (* a parameter p: the instance of "c(y) --> c(S(y))" for p is c(p) --> c(S(p)), and h has it *)
+      val hp = assume (mem vp parameters)
+      val hp' = allInE Fr.parameters_are_names hp
+      val sp = set_of hp'
+      val (v, next_p) = (variable vp, succ (variable vp))
+      val hv = A.variable_term hp'
+      val no_p = let val e = eq vw vp in notI e (notE (#2 (plain_name hw)) (move (fn w => mem w parameters) (sym (assume e)) hp)) end
+      val p_fits = fits_by hv (fn _ => orI2 (eq vw vy) (absent [no_p] [sp] v))
+      val next_p_fits = fits_by (A.succ_term hv) (fn _ => orI2 (eq vw vy) (absent [no_p] [sp] next_p))
+      val instance_ = oimp (value_with v) (value_with next_p)
+      val (hc1, hc2) = (value_with_code hyc p_fits, value_with_code hyc next_p_fits)
+      val sets = [set_of hc1, set_of hc2, set_of hd_, set_of he, sy_, sp]
+    in
+      val step_at_parameter =
+        let
+          fun some h = impE (allE (element (andE1 h)) (allE vy W.value_of_some)) (allInE terms_are_not_empty (andE1 h))
+          val t = K.put_with [] [] [sy_, sp] (next_p, next_y, vy, v)
+          val t' = move (fn w => sub_ w (W.value_or vy next_y) vy v) (sym (some next_p_fits)) (move (fn w => sub_ next_p w vy v) (sym (some next_y_fits)) t)
+          val put2 = impEs (allE vs (allInE (impEs (at_with [sy_, sp, is_set [sp] v, is_set [sy_] next_y, is_set [sp] next_p] [plain, vy, v, next_y, next_p] W.value_substitution)
+                       [plain_are_names, t', andE2 p_fits]) hc)) [code_assignment hs, other_values hy]
+        in impEs (at_with (is_set sets v :: sets) [vy, v, d, e, value_with v, value_with next_p] implications_are_put) [put_term hyc p_fits, put2] end
+      val parameters_have_steps =
+        let
+          val m = P.point v
+          val hm = allInE P.point_in hv
+          val same = allInE P.point_is_equal hv
+          val next_same =                  (* next(m) = S(p) in h *)
+            let val h1 = P.term_of hm
+                val a1 = P.follows [P.term_code hv, P.term_code h1] (allInE (allInE P.succ_law hv) h1) [same]
+                val t2 = A.succ_term h1
+                val b1 = P.joined (A.succ_term hv, t2, allInE P.point_is_term t2) a1 (allInE P.point_is_equal t2)
+                val b2 = P.turned (A.succ_term hv, allInE P.point_is_term t2) b1
+            in move (fn w => in_h (equal w next_p)) (sym (P.is_def (P.next m))) b2 end
+          val held_p = assume (in_h (value_with v))
+          val held_m = is_folded (held m) (change (p_fits, point_fits hm) same held_p)
+          val held_next = change (point_fits (allInE P.next_point hm), next_p_fits) next_same (open_def (impE (allInE step hm) held_m))
+        in impE (iffE2 (allInE (allInE members_imply hc1) hc2)) (impI (concl held_p) held_next) end
+      val instances_are_members =
+        let val i = Var (V "i") val h = assume (sub_ i (oimp d e) vy v)
+            val same = impEs (at_with (List.map (is_set sets) [v, instance_, oimp d e] @ sets) [vy, v, instance_, oimp d e, i] U.substitution_is_unique) [step_at_parameter, h]
+        in allInI p parameters (allI (V "i") (impI (concl h) (move in_h (sym same) parameters_have_steps))) end
+      val point_induction =
+        let
+          (* the premise for 0 *)
+          val zero_equal = move (fn w => in_h (equal w A.pa_zero)) (sym (P.is_def P.zero_)) (P.turned (A.zero_term, allInE P.point_is_term A.zero_term) (allInE P.point_is_equal A.zero_term))
+          val at_zero = change (point_fits P.zero_point, zero_fits) zero_equal (open_def base)
+          (* the premise for S(y) *)
+          val steps = forall vy (oimp d e)
+          val steps_code = S.code [hd_, he] (oimp d e)
+          val refuted = members (open_def (assume (sy "refutesAnInstance" [vh, vy, oimp d e])), fn (hq, th) => obtain th (fn (e', th) =>
+            P.contradiction (in_h steps) (impE (allE (Var e') (allInE instances_are_members hq)) (andE1 th)) (andE2 th)))
+          val at_steps = orE2 (allInE (allInE P.h_instances hn) steps_code) (assume (in_h steps)) refuted
+          val whole = oimp (value_with A.pa_zero) (oimp steps (forall vy d))
+          val h0 = value_with_code hyc zero_fits
+          val ax = A.axiom_proved "induction_axioms" whole [sy_, set_of hd_, set_of h0, set_of he] [vy, d, value_with A.pa_zero, e]
+                (hn :: List.map (put_term hyc) [zero_fits, next_y_fits])
+          val all_ = P.follows [hd_, hn, h0, he] ax [at_zero, at_steps]
+          val e_all = at_with [sy_, set_of hc, s_set] [vy, vc, vs] W.values_of_forall
+          val th = impE (iffE1 (impE (allE vs (allInE (allInE holds_universal hy) hc)) hs)) (is_folded (holds (forall vy vc) vs) (move in_h (sym e_all) all_))
+        in allInI y plain (allInI c plain_codes (allI s (impIs (List.map concl [hs, base, step]) th))) end
+    end
 
     (* ---- the other connectives ---- *)
     fun iff_moved p e th = move p (sym e) th                                    (* |- p(u) from |- p(u') and |- u = u' *)
@@ -649,7 +604,7 @@ struct
           val empty = allI z' (impI (mem (Var z') u) (raa (mem (Var z') zero) (MKTDSTruthClasses.not_in_empty (A.out_of (assume (mem (Var z') u))))))
           val back = allI z' (impI (mem (Var z') zero) (raa (mem (Var z') u) (MKTDSTruthClasses.not_in_empty (assume (mem (Var z') zero)))))
       in allSetI y (impEs (at [u, zero] extensional) [empty, back]) end
-    val none_for_all = close_def_with [y] (assignment zero) (andI2 (is_set [] zero) (allSetI y (orI1 (mem (row zero vy) points) (allSetE no_rows (set_ vy)))))
+    val none_for_all = close_def_with [y] (assignment zero) (andI2 (is_set [] zero) (allSetI y (move (W.is_value points) (sym (allSetE no_rows (set_ vy))) (W.none_is_value points))))
     (* |- c holds without values <-> c in h, for |- c in codes *)
     fun holds_is_member hc =
       let val e = impEs (allE zero (allInE W.codes_keep hc)) [is_set [] zero, no_rows]

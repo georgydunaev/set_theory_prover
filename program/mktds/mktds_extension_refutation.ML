@@ -77,8 +77,8 @@ struct
         val hs_all = tree_point_in (#tree smaller) :: tree_point_in (#tree p) :: hs
         fun parts_of c = case c of Node ("point_code_imp", _, [_, a, b]) => (a, b) | _ => raise MKTDS "step_is_refuted"
         fun tree_ u = true_tree hs_all trees u
-        fun later (a, b) th = use_law weakened hs_all [a, b] [tree_ a, tree_ b, th]
-        fun false_ (a, b) th = use_law refuted_implies hs_all [a, b] [tree_ a, tree_ b, th]
+        fun later (a, b) th = use_law weakened hs_all [a, b] [tree_ a, th]
+        fun false_ (a, b) th = use_law refuted_implies hs_all [a, b] [tree_ b, th]
         fun by_cases p yes no = orE2 (by [] (disj p (neg p))) (yes (assume p)) (no (assume (neg p)))
         (* the premises one after the other; facts: those that hold *)
         fun go c [] facts e = raa (provable_point c) (notE no (move is_true (sym e) (impEs law (List.map andE2 (List.rev facts)))))

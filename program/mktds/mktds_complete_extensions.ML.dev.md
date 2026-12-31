@@ -23,6 +23,9 @@ section 7, step 8.
 - So for a symbol f of trees, `number_f` is its term in PA, `point_f` the point of this term, and `point_number_f` belongs to the code of the term. If q is a
   quotation of n, `point_number_f(q)` is a quotation of `point_f(n)`.
 - The variables r, r' and r'' (`closed_variables`) stand for closed terms in a formula, such as quotations of given trees. The theorem is instantiated afterwards.
+- `isAssignmentInto(k, s)`: s gives to names members of the class k, or nothing. The same theorems serve for codes and for points of h.
+- `codes_without_values`: values for names that are not free in c do not change c. Closed terms and sentences are cases of this.
+- A closed term may be put for a variable if it `fits`. For a point and for a parameter this is so, because no formula uses a parameter.
 - Lemmas about symbols (`value_lemmas`, `tree_lemmas`, `put_lemmas`, `quote_lemmas`) are made once for each symbol. `[WHY]` Without them the time for a
   nested term grows with the square of its size, or worse: put_absent took 27 s and takes 0.3 s.
 

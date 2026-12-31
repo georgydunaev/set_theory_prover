@@ -24,28 +24,35 @@ struct
     fun use_law th hs us ths = impEs (at_points th (List.map (point hs) us)) ths
     val c = V "c" val vc = Var c val hc = point_of vc
     val [ta, tb, tc] = List.map (assume o tree) [va, vb, vc]
-    val weakened = all_points [a, b] (let val h = assume (provable_point vb) in impIs (List.map concl [ta, tb, h])         (* from b: a --> b *)
-          (detached [ha, hb] (axiom_is_provable "axiom_first" [ha, hb] [ta, tb] (symbol "axiom_k" [vb, va])) [h]) end)
+    fun provable_tree hs h = impE (at_points provable_is_tree [point hs (provable_name h)]) h
+    and provable_name h = case concl h of Node (_, _, [_, u]) => u | _ => raise MKTDS "provable_tree"
+    (* |- a and b are trees, from |- a --> b is provable *)
+    fun implication_parts hs (a, b) h = let val th = impE (at_points implication_trees (List.map (point hs) [a, b])) (provable_tree hs h) in [andE1 th, andE2 th] end
+    val weakened = all_points [a, b] (let val h = assume (provable_point vb) in impIs (List.map concl [ta, h])             (* from b: a --> b, for a tree a *)
+          (detached [ha, hb] (axiom_is_provable "axiom_first" [ha, hb] [ta, provable_tree [hb] h] (symbol "axiom_k" [vb, va])) [h]) end)
     val composed = all_points [a, b, c] (                                      (* from a --> b and b --> c: a --> c *)
-      let val hs = [ha, hb, hc] val ts = [ta, tb, tc]
+      let val hs = [ha, hb, hc]
           val (h1, h2) = (assume (provable_point (p_imp va vb)), assume (provable_point (p_imp vb vc)))
-          val h2' = use_law weakened hs [va, p_imp vb vc] [ta, true_tree hs ts (p_imp vb vc), h2]
-      in impIs (List.map concl (ts @ [h1, h2])) (detached hs (axiom_is_provable "axiom_second" hs ts (symbol "axiom_s" [va, vb, vc])) [h2', h1]) end)
-    val refuted_implies = all_points [a, b] (                                  (* from not a: a --> b *)
-      let val hs = [ha, hb] val ts = [ta, tb]
+          val ts = implication_parts hs (va, vb) h1 @ implication_parts hs (vb, vc) h2
+          val h2' = use_law weakened hs [va, p_imp vb vc] [hd ts, h2]
+      in impIs (List.map concl [h1, h2]) (detached hs (axiom_is_provable "axiom_second" hs ts (symbol "axiom_s" [va, vb, vc])) [h2', h1]) end)
+    val refuted_implies = all_points [a, b] (                                  (* from not a: a --> b, for a tree b *)
+      let val hs = [ha, hb] val ts = [tb]
           val h = assume (provable_point (p_not va))
-          val bot_ = true_tree hs ts p_bot
+          val to_bot = move provable_point (R.definition (p_not va)) h
           val (no, nn) = (p_not vb, p_not (p_not vb))
           val first = axiom_is_provable "axiom_first" hs ts (symbol "axiom_k" [p_bot, no])
           val first = move (fn w => provable_point (p_imp p_bot w)) (sym (R.definition nn)) first
           val classical = axiom_is_provable "axiom_classical" hs ts (symbol "axiom_dn" [vb])
-          val th = use_law composed hs [p_bot, nn, vb] [bot_, true_tree hs ts nn, tb, first, classical]
-      in impIs (List.map concl (ts @ [h])) (use_law composed hs [va, p_bot, vb] [ta, bot_, tb, move provable_point (R.definition (p_not va)) h, th]) end)
+          val th = use_law composed hs [p_bot, nn, vb] [first, classical]
+      in impIs (List.map concl [tb, h]) (use_law composed hs [va, p_bot, vb] [to_bot, th]) end)
     fun tree_of hs ts u = true_tree hs ts u
 
     (* ---- numbers below n ---- *)
     fun refuted p = all_in k points (imp (numeral vk p) (provable_point (p_not (of_point truth_ vk))))
-    fun refuted_below n = all_in p points (imps [less vp n, neg (is_true vp)] (refuted vp))
+    (* the hypothesis of the induction for untrue_is_refuted: PA refutes "p is true" for each numeral of a number p < n that is not true *)
+    val () = define_form ("refutesUntrueBelow", ["h", "n"], all_in p points (imps [less vp vn, neg (is_true vp)] (refuted vp)))
+    fun refuted_below n = sy "refutesUntrueBelow" [vh_, n]
     fun true_below p n = conj (less p n) (is_true p)
     val seventh_absent = absent_in [] seventh_name T
     fun T_given x = [if x = seventh_name then seventh_absent else absent_in step_facts x T]
@@ -89,7 +96,7 @@ struct
             (fn h => cut_members (at_points numerals_exist [hp], fn (hq, kq) =>
                let val hs = hq :: hs val k = name_of_numeral hs kq
                    val not_t = notI (is_true vp) (notE no (andI2 h (assume (is_true vp))))
-                   val r = impE (allInE (impEs (allInE below hp) [h, not_t]) hq) kq
+                   val r = impE (allInE (impEs (allInE (opened_fresh below) hp) [h, not_t]) hq) kq
                in follow [smaller, truth_] hs not_true [h1, h2, k] [use_law same_value_is_proved hs [vt, element hq, vp] [h1, k], r] end))
       in impIs (List.map concl [h1, h2, below, no]) th end)
   end
