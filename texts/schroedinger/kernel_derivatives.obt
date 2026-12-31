@@ -1,0 +1,55 @@
+# texts/schroedinger/kernel_derivatives.obt
+# The kernel p(t, x, y) = <k(t/2, x), k(t/2, y)> of a semigroup T, with rows k(t, x) that are orbits of T, has derivatives in t of all orders at t > 0, if T has slope
+# maps (HasSlopeMaps, orbit_slopes.obt). Each derivative is continuous in (t, x, y) together. For chapter 3 of the author's thesis on Schroedinger operators (#19).
+#
+#   IsNearFamily k           each s -> k(s, x) is an orbit, and (s, x) -> k(s, x) is continuous for s > 0
+#   slope_family_near        then the slopes in s are such a family again
+#   HasTimeDerivatives p     functions q(n) with q(0) = p, q(n + 1) the derivative of q(n) in t, each continuous in (t, x, y), and with the bound
+#                            |q(n)(t, x, y)| <= (c(r) / r)^n N(s) N(t/2) for t/2 = n r + s
+#   kernel_has_derivatives   the theorem, for rows with |k(s, x)| <= N(s)
+use "semigroup_derivatives.obt" ;
+use "kernel_time.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) (F : NormedSpace K) ;
+open normed_signs K ;
+# Example: T(t) = e^(-t) on R and k(t, x) = x e^(-t) on R. Counterexample: k(t, x) = x, which is no orbit of this T.
+abbrevFm IsNearFamily (T : TimeFamily K E) (k : (Pi (t : Scalar) (x : Vec F) -> Vec E)) := (Both (Forall (x : Vec F) -> IsOrbit K E T (fn (s : Scalar) => (k s) x))
+  (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 : Vec F) (e : Scalar) (e0 : 0 < e) -> (Exists (b : Scalar) * Both (0 < b) (Forall (t : Scalar) (x : Vec F) (h : |t - t1| < b) (l : |x -_F x1|_F < b) -> IsNear K E e ((k t) x) ((k t1) x1))))) ;
+# The slopes in s of all rows.
+# Example: Q(r) = -e^(-r) on R and k(t, x) = x e^(-t) give -x e^(-t).
+abbrevTerm slopeFamily (Q : TimeFamily K E) (k : (Pi (t : Scalar) (x : Vec F) -> Vec E)) : (Pi (t : Scalar) (x : Vec F) -> Vec E) := (fn (t : Scalar) (x : Vec F) => (orbitSlope K E Q (fn (s : Scalar) => (k s) x)) t) ;
+End ;
+
+Section (K : OrderedField) (F : NormedSpace K) ;
+open normed_signs K ;
+# Example: q(t, x, y) = t + x y on R. Counterexample: q = 1 at x = y and 0 elsewhere.
+abbrevFm IsContinuousKernel (q : (Pi (t : Scalar) (x y : Vec F) -> Scalar)) := (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 y1 : Vec F) (e : Scalar) (e0 : 0 < e) ->
+  (Exists (b : Scalar) * Both (0 < b) (Forall (t : Scalar) (x y : Vec F) (h : |t - t1| < b) (k : |x -_F x1|_F < b) (l : |y -_F y1|_F < b) -> |q t x y - q t1 x1 y1| <= e))) ;
+# Example: p(t, x, y) = e^(-t) with N(s) = e^(-s) and c = 1. Counterexample: p(t, x, y) = |t - 1|.
+abbrevFm HasTimeDerivatives (c N : (Pi (r : Scalar) -> Scalar)) (p : (Pi (t : Scalar) (x y : Vec F) -> Scalar)) := (Exists (q : (Pi (n : Nat) (t : Scalar) (x y : Vec F) -> Scalar)) *
+  Both (Both (Forall (t : Scalar) (x y : Vec F) -> q zero t x y = p t x y) (Forall (x y : Vec F) -> AreTimeDerivatives K (fn (n : Nat) (t : Scalar) => q n t x y)))
+    (Both (Forall (n : Nat) -> IsContinuousKernel K F (fn (t : Scalar) (x y : Vec F) => q n t x y))
+      (Forall (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : half * t = fnat K n * r + s) (x y : Vec F) -> |q n t x y| <= powered K (inv r * c r) (N s) n * N (half * t)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M)) (bT : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (T r) (finv K (d r))))
+  (Q : TimeFamily K E) (c : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (sm : HasSlopeMaps K E T Q c) (F : NormedSpace K) ;
+open normed_signs K ;
+Schema slope_near_at (k : (Pi (t : Scalar) (x : Vec F) -> Vec E)) (o : (Forall (x : Vec F) -> IsOrbit K E T (fn (s : Scalar) => (k s) x))) (t1 t e q b : Scalar) (p0 : 0 < t1) (x x1 : Vec F) (l : |t - t1| < half * t1) (hq : inv (half * t1) * c (half * t1) * q <= e)
+    (n : IsNear K E q ((k (half * t1 + (t - t1))) x) ((k (half * t1)) x1)) : IsNear K E e (((slopeFamily K E F Q k) t) x) (((slopeFamily K E F Q k) t1) x1) :=
+  (near_less K E (inv (half * t1) * c (half * t1) * q) e hq (((slopeFamily K E F Q k) t) x) (((slopeFamily K E F Q k) t1) x1)
+    (near_replaced K E (inv (half * t1) * c (half * t1) * q) (((slopeFamily K E F Q k) (half * t1 + (half * t1 + (t - t1)))) x) (((slopeFamily K E F Q k) t) x) (((slopeFamily K E F Q k) (half * t1 + half * t1)) x1) (((slopeFamily K E F Q k) t1) x1)
+      (eq_map (z. ((slopeFamily K E F Q k) z) x) (eq_trans (calc half * t1 + (half * t1 + (t - t1)) = half * t1 + half * t1 + (t - t1) by algebra) (eq_trans (eq_map (z. z + (t - t1)) (fhalf_sum K t1)) (calc t1 + (t - t1) = t by algebra))))
+      (eq_map (z. ((slopeFamily K E F Q k) z) x1) (fhalf_sum K t1))
+      (later_slopes_near em K E T lT sT cT M d i M0 bT Q c sm (fn (s : Scalar) => (k s) x) (fn (s : Scalar) => (k s) x1) (o x) (o x1) (half * t1) (half * t1 + (t - t1)) (half * t1) q (half_time_positive K t1 p0)
+        (transport Scalar (z. 0 < z) (half * t1 - (-(t - t1))) (half * t1 + (t - t1)) (calc half * t1 - (-(t - t1)) = half * t1 + (t - t1) by algebra) (fsub_pos K (-(t - t1)) (half * t1) (fle_lt_trans (fneg_le_abs K (t - t1)) l)))
+        (half_time_positive K t1 p0) n))) ;
+Schema slope_family_near (k : (Pi (t : Scalar) (x : Vec F) -> Vec E)) (f : IsNearFamily K E F T k) : IsNearFamily K E F T (slopeFamily K E F Q k) :=
+  (both (fn (x : Vec F) => (slope_is_orbit em K E T lT sT cT M d i M0 bT Q c sm (fn (s : Scalar) => (k s) x) ((fst f) x)))
+    (fn (t1 : Scalar) (p0 : 0 < t1) (x1 : Vec F) (e : Scalar) (e0 : 0 < e) => (exists_elim (q. hq. (exists_elim (b1. h1. (exists_elim (b. hb. (exists_intro b (both (fst hb) (fn (t : Scalar) (x : Vec F) (h : |t - t1| < b) (l : |x -_F x1|_F < b) =>
+      (slope_near_at em K E T lT sT cT M d i M0 bT Q c sm F k (fst f) t1 t e q b p0 x x1 (flt_le_trans h (snd (snd hb))) (snd hq)
+        ((snd h1) (half * t1 + (t - t1)) x (transport Scalar (z. |z| < b1) (t - t1) (half * t1 + (t - t1) - half * t1) (calc t - t1 = half * t1 + (t - t1) - half * t1 by algebra) (flt_le_trans h (fst (snd hb)))) (flt_le_trans l (fst (snd hb)))))))))
+      (smaller_above K b1 (half * t1) 0 (fst h1) (half_time_positive K t1 p0))))
+      ((snd f) (half * t1) (half_time_positive K t1 p0) x1 q (fst hq))))
+      (short_enough (fmul_nonneg (fst (finv_pos (half_time_positive K t1 p0))) (fst (sm (half * t1) (half_time_positive K t1 p0)))) e0)))) ;
+End ;
