@@ -21,9 +21,10 @@ import os
 import subprocess
 import sys
 import time
+from workspace_paths import run_workspace
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TESTING = os.path.join(os.environ.get("OBELISK_WS", "/botworkspace"), "testing")
+TESTING = os.path.join(run_workspace(), "testing")
 LANE = os.path.join(TESTING, "reports")
 SECONDS = 1800
 # in this order: the repetitions of the theory file read what --theories writes
@@ -96,7 +97,8 @@ def push(tree, base):
         except subprocess.CalledProcessError:
             if attempt == 2:
                 raise
-            git(tree, "pull", "-q", "--rebase", "gitlab", "main")
+            # [WHY] theirs: in a rebase that is our commit. A report that somebody pushed meanwhile is replaced, not merged.
+            git(tree, "pull", "-q", "--rebase", "-X", "theirs", "gitlab", "main")
             if git(tree, "rev-parse", "HEAD") == git(tree, "rev-parse", "gitlab/main"):
                 return "the site run has pushed the same reports"
     return ""

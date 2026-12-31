@@ -48,6 +48,10 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - No rule is a catch-all: a rule `(f t u) = false` after the rules for equal forms would also apply
   to terms with variables, which later become equal, and the rules would contradict each other. Each
   pair of different forms has its own rule.
+- The rules of a symbol are found through an index (`Index`, `rulesOf`), as in `obt_type_checker.ML`, but in a plain search
+  tree: [WHY] the rules that balance a red-black tree overlap, so as equations they would contradict each other.
+- `State` counts the steps that are left, not those done: [WHY] a program that is extracted computes an abbreviation such as
+  `stepLimit` at every use, so a comparison with it at every step cost a tenth of all calls.
 - `tokenize` is one chain of `ite` over the first character, in the order of the cases of
   `tokenize` in `obt_type_checker.ML`; marks of several characters are tried before marks of one.
 - The reader passes on: each function of `read` in `obt_type_checker.ML` takes the tokens and a
@@ -58,8 +62,8 @@ They read one text and open no file, so a file with `use` lines is checked by `.
 - The words and messages of the reader are abbreviations (`abbrevTerm tColon ...`) with the text in
   a comment, so that the rules can be read.
 - `eqNat`, `lt`, `minus`, `plus`, `andb`, `ite`, `bitValue`, `shiftIn`, `ord8`, `bitOf`, `below`, `chr8`,
-  `eqBytes`, `eqName`, `codesBytes`, `fromCodes` and `charString` have exactly the rules that `obt_extract.ML` recognizes, so the extracted
-  program computes numbers on unbounded integers, and bytes, the equality of names and the string of a word on machine values (`obt_extract.ML.dev.md`).
+  `eqBytes`, `eqName`, `orb`, `bytesLt`, `nameLt`, `codesBytes`, `fromCodes` and `charString` have exactly the rules that `obt_extract.ML` recognizes, so the extracted
+  program computes numbers on unbounded integers, and bytes, the equality and order of names and the string of a word on machine values (`obt_extract.ML.dev.md`).
 - The checks pass on: every function that may fail or count steps takes the state `s` (the
   counter of new names, the steps and the memory, the references of `obt_type_checker.ML`), a function `k` for its
   value and the state after it, and a function `h` for an error (`obtError`, `unsolved`) and the

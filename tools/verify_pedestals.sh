@@ -417,8 +417,11 @@ FAST_TESTS="
   test_nbg_pedestal_soundness_bounds
   test_nbg_quat_ext
   test_publish_pages
+  test_publish_pdfs
+test_write_reports
   test_report_consistency
   test_run_progress
+  test_site_run
   test_run_ml_safe
   test_skipped_tests
   test_cost_page
@@ -452,7 +455,9 @@ FAST_TESTS="
   test_outline_parts
   test_outline_standalone
   test_outline_order
+  test_notation_links
   test_library_outlines
+  test_library_chapters
   test_type_sections
   test_statement_sizes
 "
@@ -562,8 +567,11 @@ SML
      && grep -q "^named theorems re-derived: " "${TMP}/all.log"; then ok; grep "^named theorems " "${TMP}/all.log" | sed 's/^/    /'; else bad "${TMP}/all.log"; fi
 fi
 if [ "${MODE}" = "--full" ]; then
-  # shellcheck disable=SC2086
+  # [WHY] (2026-12-31) The slow tests took 38 of the 61 minutes of the first complete run. They need up to 3300 MB each, and the
+  # export has ended by then, so a machine of the cloud has room for three.
+  if [ "${CLAUDE_CODE_REMOTE:-}" = true ] && [ "${MEMORY_LIMIT}" -ge 15032385536 ]; then TEST_LANES=3; fi
   step_always "7. formerly ungated slow tests (#8189)"
+  # shellcheck disable=SC2086
   if run_tests "${TMP}/slowtests.log" ${SLOW_TESTS}; then ok; else bad "${TMP}/slowtests.log"; fi
   cat "${TMP}/slowtests.log.times"
 fi

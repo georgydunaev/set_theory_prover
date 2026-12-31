@@ -3,6 +3,7 @@
 import argparse
 import csv
 from collections import Counter
+import functools
 from html.parser import HTMLParser
 import json
 import re
@@ -53,27 +54,51 @@ class Page(HTMLParser):
             self.anchor = None
 
 
+# [WHY] What no row of the outline declares has a page that explains it: the letters and signs of the rules
+# (tools/constructor_notation.py), a word of the glossary, and a symbol.
+EXPLAINED = re.compile(r"proofs/notation_[\w-]+\.html|(\.\./(glossary|MKTD3/symbols)|symbols)/[\w-]+\.html(#[\w.-]+)?")
+
+
 class Outline(HTMLParser):
-    def __init__(self, source):
+    """The links of the signs in an outline: each leads to a row of the outline or to a page that explains the sign.
+
+    folder is the folder of the outline, from which its links are resolved."""
+    def __init__(self, source, folder):
         super().__init__()
         self.seen = set()
         self.numbers = []
         self.in_number = False
-        self.uses = []
+        self.in_comment = 0   # open spans, counted from the span of a comment
+        self.uses = []        # (address, stands in a comment)
+        self.with_row = set()   # pages of symbols that have a row
         self.feed(source)
         # [WHY] 2026-12-11: explicit substitution phi(|t/x|) declares x after the body that uses it,
         # so a use need only resolve to a declaration somewhere on the page, not an earlier one.
-        for href in self.uses:
-            assert href.startswith("#") and href[1:] in self.seen, ("undeclared outline occurrence", href)
+        # [WHY] 2026-12-31: a sign without a row leads to a page: the arrow and the letters of a rule to their notation, the colon
+        # to the glossary (PRESENTATION_RULES.md, "Formulas"). A symbol with a row leads to it; only in a comment may it lead to its page.
+        for href, commented in dict.fromkeys(self.uses):
+            if href.startswith("#"):
+                assert href[1:] in self.seen, ("undeclared outline occurrence", href)
+                continue
+            assert commented or href not in self.with_row, ("outline occurrence leads to a page and not to its row", href)
+            assert commented or EXPLAINED.fullmatch(href), ("undeclared outline occurrence", href)
+            target, anchor = urldefrag(href)
+            assert (folder / target).is_file(), ("outline occurrence leads to a missing page", href)
+            assert not anchor or anchor in page_ids(folder / target), ("outline occurrence leads to a missing place", href)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             self.seen.add(attrs["id"])
-        if tag == "span" and attrs.get("class") == "ol-num":
-            self.in_number = True
+        if tag == "span":
+            if attrs.get("class") == "ol-num":
+                self.in_number = True
+            if self.in_comment or attrs.get("class") == "ol-comment":
+                self.in_comment += 1
         if tag == "a" and attrs.get("class") == "sym-link":
-            self.uses.append(attrs["href"])
+            self.uses.append((attrs["href"], bool(self.in_comment)))
+            if attrs["href"].startswith("#") and "data-symbol-page" in attrs:
+                self.with_row.add(attrs["data-symbol-page"])
 
     def handle_data(self, data):
         if self.in_number and data.strip():
@@ -82,6 +107,12 @@ class Outline(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "span":
             self.in_number = False
+            self.in_comment = max(0, self.in_comment - 1)
+
+
+@functools.cache
+def page_ids(path):
+    return set(Page(path.read_text()).ids)
 
 
 def check(root, inventory):
@@ -162,7 +193,7 @@ def check(root, inventory):
                 if path.name == "outline.html":
                     occurrences[path.parent.name, Path(target).name] += 1
         if path.name == "outline.html":
-            outline = Outline(source)
+            outline = Outline(source, path.parent)
             if path.parent.name == "MKTD3":   # section.row, as in the other systems that are printed from a theory file
                 assert outline.numbers and len(set(outline.numbers)) == len(outline.numbers), path
             else:
@@ -176,10 +207,12 @@ def check(root, inventory):
             for name, kind in (("Term", "Sort"), ("Expression", "Sort Constructor"),
                                ("formula-metavariables", "Metavar"), ("variables", "Var")):
                 assert re.search(rf"^{kind} +{name}(?: |$)", plain, re.M), (name, kind)
-            for name in ("def_at_most_one_binder", "def_exists_unique_binder",
-                         "def_description_binder", "def_class_conditional"):
+            for name in ("def_at_most_one_binder", "def_exists_unique_binder", "def_description_binder"):
                 assert rows[name]["kind"] == "Definition Schema", name
                 assert re.search(rf"^Def Schema +{name}$", plain, re.M), name
+            # [WHY] The conditional is one closed formula, with quantifiers for its formula and its classes, and no schema.
+            assert rows["def_class_conditional"]["kind"] == "Definition"
+            assert re.search(r"^Def +def_class_conditional$", plain, re.M)
             assert rows["def_value_at_arg"]["kind"] == "Definition"
             assert ["#def_pure_graph", "isPureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links

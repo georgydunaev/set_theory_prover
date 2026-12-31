@@ -208,9 +208,14 @@ in
       val path = stage1 ^ "/" ^ outline_theory_file nameMKTD3
       val file = TextIO.openIn (stage1 ^ "/" ^ outline_source_file nameMKTD3)
       val source_text = TextIO.inputAll file before TextIO.closeIn file
-      val lines = String.fields (fn c => c = #"\n") (theory_file_text path)
-      fun blocks_of word = List.mapPartial (fn line => case String.tokens Char.isSpace line of
+      fun lines_of text = String.fields (fn c => c = #"\n") text
+      val (lines, source_lines) = (lines_of (theory_file_text path), lines_of source_text)
+      fun named_in lines word = List.mapPartial (fn line => case String.tokens Char.isSpace line of
         w :: name :: _ => if w = word andalso String.isPrefix word line then SOME name else NONE | _ => NONE) lines
+      val blocks_of = named_in lines
+      (* [WHY] MKTD3.obt writes a definition as an abbreviation too (decision mktd3/definitions); the .mktd3 files say which is which.
+         An abbreviation that a definition uses stands before it, above the headings. *)
+      val abbreviations = List.concat (List.map (named_in source_lines) ["abbrevType", "abbrevFm", "abbrevTerm"])
       val type_blocks = blocks_of "Type"
       fun is_type block = List.exists (fn t => t = block) type_blocks
       val () = List.app remove_generated retired_outputs
@@ -220,7 +225,7 @@ in
          generator = "set_theory_prover/program/obt/site/mktd3_pages.ML", subtitle = "class theory as a dependent type theory",
          articles = ["syntax", "file_syntax", "rules", "model"],
          title = fn block => if is_type block then "Types" else "Symbols, abbreviations and axioms",
-         axioms = blocks_of "Axm", operations = [], notation = notation, headings = true, kind_of = kind_of, entries = "library.html",
+         axioms = blocks_of "Axm", operations = [], notation = notation, headings = true, abbreviations = fn n => List.exists (fn m => m = n) abbreviations, kind_of = kind_of, entries = "library.html",
          about = htP (nameMKTD3 ^ " is class theory with global choice, Tarski's axiom of universes and Dunaev pairs, written as a dependent type theory. " ^
                       "Its pedestal checks the library, which is written in .mktd3 files, and writes it as the theory file " ^ outline_theory_file nameMKTD3 ^
                       ". The type checker of theory files checks that file by its rules, without the pedestal, and these pages show what it accepted. " ^

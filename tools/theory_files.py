@@ -75,6 +75,7 @@ def assumed_constants(text):
 
 
 PIECE = re.compile(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*|[ \t\n\v\f\r]+|:=|;|[^"#\s:;]+|.', re.S)
+SECTIONS = ("Formation", "Introduction", "Elimination", "Computation", "Uniqueness")
 PROVED = ("Thm", "Schema", "abbrevPrf")
 
 
@@ -101,6 +102,37 @@ def without_proofs(text):
             kept.append(" 0")
             proof = gap = True
     return "".join(kept)
+
+
+def signatures(text):
+    """The declarations of a theory file for a reader: comments before a block, parameters and types of the constants, forms of
+    the types, statements; no computation or elimination rules, bodies of definitions or proofs.
+    [WHY] To use a program of another file one needs the types of its functions, about a quarter of the text; one line for each, so grep finds one."""
+    shown, comments, block, word, keep = [], [], [], None, True
+    # word: the first one of the block; keep: this part of the block is shown
+    for piece in PIECE.findall(text):
+        if word is None:
+            if piece[0] == "#":
+                comments.append(piece.rstrip("\n"))
+            elif piece.isspace():
+                if piece.count("\n") > 1:
+                    comments = []
+            elif piece != ";":    # the one after End
+                word, block, keep = piece, [piece], True
+            continue
+        if piece[0] == "#":
+            continue
+        if word in ("Const", "Type") and piece in SECTIONS:
+            keep = piece in ("Formation", "Introduction")
+        ended = piece == "End" if word in ("Const", "Type") else piece == ";"
+        if piece == ":=":
+            keep = False
+        if ended:
+            shown += comments + [" ".join("".join(block).split()) + ("" if word in ("Const", "Type") else " ;")]
+            comments, word = [], None
+        elif keep:
+            block.append(piece)
+    return "\n".join(shown) + "\n"
 
 
 def plain(value, numbers):
