@@ -50,10 +50,7 @@ struct
                   val body = conjs [eq (pair u1 u2) (pair v1 v2), eq va (tree_point v1), eq vb (tree_point v2)]
                   val th = andIs [refl (pair u1 u2), sym (andE1 es), sym (andE2 es)]
               in exInI t1 (ex_in t2 trees body) h1 (exInI t2 (put [] u1 t1 body) h2 th) end)
-      in E.induction ("isTreeClosed", trees, t, claim)
-           [(0, fn _ => M.tree [] zero, fn _ => constant zero), (0, fn _ => M.tree [] M.sign_one, fn _ => constant M.sign_one),
-            (2, fn hs => M.tree hs (pair (element (hd hs)) (element (List.last hs))),
-             fn [(h1, _), (h2, _)] => both (h1, h2) | _ => wrong "pairs_of_trees")] end
+      in M.tree_induction (t, claim) (constant zero) (constant M.sign_one) (fn ((h1, _), (h2, _)) => both (h1, h2)) end
     (* goal, from |- t in trees and |- the number of t = u, where u is the number that pattern has if its variables have certain points: use gets for these
        variables |- a tree, and |- t = pattern with these trees *)
     fun as_pattern pattern ht e use =

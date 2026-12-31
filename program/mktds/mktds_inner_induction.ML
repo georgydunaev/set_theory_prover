@@ -210,6 +210,6 @@ struct
         val own' = quotation_number (#1 (C.number_parts own))                (* [WHY] M.tree would open each symbol of s *)
         fun code h = case concl h of Node (_, _, [c, _]) => c | _ => raise MKTDS "induction_term_is_right"
         val th = impEs (at_with [] [code own, code own', s] MKTDSTrueNumbers.equal_numbers) [own, own']
-      in List.foldr (fn (x, th) => allInI x M.trees th) (MKTDSFreshNames.given_consistency th) [y', p, e', u', w] end
+      in List.foldr (fn (x, th) => allInI x M.trees th) th [y', p, e', u', w] end
   end
 end;
