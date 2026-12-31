@@ -945,7 +945,10 @@ struct
     (* A caller-supplied context is the signature for this invocation. Recursion
        below binders cannot promote local variables into constants. *)
     fun infer ctx t = withOneTable (fn () => (projectionSignature ctx; scoped ctx [t]; inferIn ctx ctx t))
-    fun check ctx t expectedTy = withOneTable (fn () => (projectionSignature ctx; scoped ctx [t, expectedTy]; checkIn ctx ctx t expectedTy))
+    (* [WHY] The expected type has to be a type: conversion is right only for two types, or for two terms of one type
+       (dependent_eval.ML). checkIn keeps that below, so it is tested only here. *)
+    fun check ctx t expectedTy = withOneTable (fn () =>
+      (projectionSignature ctx; scoped ctx [t, expectedTy]; ignore (sortOfIn ctx ctx expectedTy); checkIn ctx ctx t expectedTy))
     fun sortOf ctx a = withOneTable (fn () => (projectionSignature ctx; scoped ctx [a]; sortOfIn ctx ctx a))
     fun setElemented ctx a = withOneTable (fn () => (scoped ctx [a]; setElementedIn ctx ctx a))
     (* strict MKTD2 (#8231): violations of a term already accepted by check/infer in ctx *)
