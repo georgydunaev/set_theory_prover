@@ -1,3 +1,14 @@
+# texts/functional_analysis/unbounded_borel.obt
+# The operator g(A) for a real Borel function g that may be unbounded.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): (2.49) to (2.55), before Theorem 2.47.
+#
+# How to read the names (Phi is a functional calculus: it gives an operator Phi h for each bounded Borel function h):
+#   borelGraph Phi g    the pairs (x, z) with z = g(A) x, given by the bounded operators B = Phi (1/(1 + g^2)) and S = Phi (g/(1 + g^2)): B z = S x and S z = x - B x
+# Proved:
+# - bell_pair_of_function: B and S are a bell pair (pair_graph.obt);
+# - borel_graph_selfadjoint: borelGraph Phi g is self-adjoint;
+# - value_where_bounded: if h and g h are bounded, then Phi (g h) x is the value at Phi h x;
+# - values_reach_graph: if |h(n)| <= |g| and h(n) tends to g, then Phi h(n) x tends to z for each pair (x, z) of borelGraph Phi g. So <y, z> is the limit of <y, Phi h(n) x>, which is (2.55).
 use "pair_graph.obt";
 use "plane_calculus.obt";
 

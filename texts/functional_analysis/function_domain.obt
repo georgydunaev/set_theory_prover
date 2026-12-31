@@ -1,3 +1,17 @@
+# texts/functional_analysis/function_domain.obt
+# The domain of g(A) for a real Borel function g: the x for which the integral of g^2 for <x, P x> is finite.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): (2.49) and the domain in Theorem 2.47.
+#
+# How to read the names:
+#   AreCutsOf g F    F n is the Borel function that is 1 where g^2 <= n, and 0 elsewhere
+# Proved:
+# - borel_after_borel: f after g is a Borel function if f and g are;
+# - cuts_exist: there are such functions F;
+# - graph_dense_by_cuts: the domain of g(A) (borelGraph of unbounded_borel.obt) is dense;
+# - domain_by_parts: x is in the domain of g(A) if and only if the numbers |Phi (g F(n)) x|^2 have a common bound.
+#
+# [WHY] |Phi (g F(n)) x|^2 = <x, Phi (g^2 F(n)) x> is the integral of g^2 over the set where g^2 <= n. These sets grow to the whole line, so a common bound says that the integral of g^2 is finite,
+# and no integral of an unbounded function has to be named.
 use "unbounded_borel.obt";
 use "half_line_projections.obt";
 
