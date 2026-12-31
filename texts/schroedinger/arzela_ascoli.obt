@@ -1,5 +1,5 @@
 # texts/schroedinger/arzela_ascoli.obt
-# The theorem of Arzela and Ascoli on K^r, which chapter 4 of the author's thesis on Schroedinger operators (#8468) uses for the hull of a potential: a sequence
+# The theorem of Arzela and Ascoli on K^r, which chapter 4 of the author's thesis on Schroedinger operators (#19) uses for the hull of a potential: a sequence
 # f_0, f_1, ... of functions with a common bound and a common modulus of continuity has a cluster function g. That is, for each ball, e > 0 and N there is an
 # n >= N with |f_n - g| <= e on the ball.
 #

@@ -1,6 +1,6 @@
 # texts/schroedinger/laplace_order.obt
 # The two-sided bounds of e^(-tH), H = -Laplacian + V on L^2(K^r) with |V| <= M outside of a null set. From chapter 3 of the author's thesis on Schroedinger
-# operators (#8468).
+# operators (#19).
 #
 #   positive_laplace_exists   there is a semigroup e^(tL) of the Laplacian L (as in laplacian_core.obt) that keeps the order of functions
 #   laplace_two_sided         e^(-Mt) e^(tL) x <= e^(-tH) x <= e^(Mt) e^(tL) x for x >= 0

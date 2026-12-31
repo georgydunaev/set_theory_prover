@@ -1,6 +1,6 @@
 # texts/schroedinger/gauss_start.obt
 # The heat semigroup of a group of isometries is strongly continuous at t = 0 (gauss_average.obt has its other laws). From chapter 2 of the author's thesis on
-# Schroedinger operators (#8468).
+# Schroedinger operators (#19).
 #
 #   orbit_near      |U(y) f - f|^2 <= c^2 + C (1 - e^(-y^2)) for all y, if |U(y) f - f| < c for |y| < r
 #   gauss_near      so |P_k f - f|^2 <= c^2 + C N / (k + 1), where N does not depend on k (gaussian_mass.obt)

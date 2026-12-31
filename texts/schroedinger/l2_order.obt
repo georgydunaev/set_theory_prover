@@ -1,6 +1,6 @@
 # texts/schroedinger/l2_order.obt
 # The order of the functions with values >= 0 in L^2, for the two-sided bounds of semigroup_bounds.obt. From chapter 3 of the author's thesis on Schroedinger
-# operators (#8468).
+# operators (#19).
 #
 #   nonneg_class_moved    a translation keeps the classes of the functions with values >= 0
 #   nonneg_class_gap      if V <= V' outside of a null set, then (V' - V) f is such a class for f >= 0

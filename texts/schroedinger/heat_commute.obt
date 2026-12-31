@@ -1,6 +1,6 @@
 # texts/schroedinger/heat_commute.obt
 # The heat semigroups T and T' of two commuting groups of isometries U and U' (heat_semigroup.obt) commute: T(t) T'(s) = T'(s) T(t). From chapter 2 of the author's
-# thesis on Schroedinger operators (#8468), where the groups are the translations in two directions.
+# thesis on Schroedinger operators (#19), where the groups are the translations in two directions.
 #
 #   heat_commutes_with   T(t) C = C T(t), if C has an adjoint and commutes with each U(y)
 #   heats_commute        the statement above

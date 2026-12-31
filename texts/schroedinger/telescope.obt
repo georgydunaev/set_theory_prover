@@ -1,5 +1,5 @@
 # texts/schroedinger/telescope.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), the proof of the Lie-Trotter product formula:
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), the proof of the Lie-Trotter product formula:
 #   F^n f - T^n f = sum over j < n of F^(n-1-j) (F - T) T^j f
 # for an additive F and any T on an abelian group. F and T need not commute.
 #

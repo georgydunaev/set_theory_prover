@@ -1,5 +1,5 @@
 # texts/schroedinger/bounded_perturbation.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), Proposition "Self-adjointness and spectral semigroup for bounded real
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), Proposition "Self-adjointness and spectral semigroup for bounded real
 # perturbations", first part: (A + B)* = A* + B* for an unbounded operator A and an operator B that is defined everywhere and has an adjoint B*
 # (adjoint_of_perturbed). So A + B is self-adjoint on the domain of A, if A is self-adjoint and B is symmetric (perturbed_self_adjoint). And lower bounds add
 # up: if <A u, u> >= a |u|^2 and <B u, u> >= m |u|^2, then <(A + B) u, u> >= (a + m) |u|^2 (perturbed_lower_bound).

@@ -1,5 +1,5 @@
 # texts/schroedinger/schroedinger_semigroup.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468): the semigroups of a self-adjoint operator A >= 0 with a dense domain, of a bounded
+# From chapter 3 of the author's thesis on Schroedinger operators (#19): the semigroups of a self-adjoint operator A >= 0 with a dense domain, of a bounded
 # symmetric operator V, and of A + V on a Hilbert space, and what connects them:
 #   T(t) x = P(t) x - (the integral of P(t - s) V T(s) x over 0 <= s <= t)          schroedinger_duhamel
 #   T(t) = A(0)(t) + A(1)(t) + ..., the Dyson series, with a bound of the rest      schroedinger_dyson_bound, schroedinger_dyson_series

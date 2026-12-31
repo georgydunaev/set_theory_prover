@@ -1,7 +1,7 @@
 # texts/schroedinger/semigroup_generator.obt
 # The generator of a symmetric strongly continuous semigroup T(t) of contractions on a Hilbert space is -A with a self-adjoint operator A >= 0 with a dense domain:
 # the converse of selfadjoint_semigroup (../functional_analysis/selfadjoint_semigroup.obt). It is used for the heat semigroup in chapter 2 of the author's thesis on
-# Schroedinger operators (#8468).
+# Schroedinger operators (#19).
 #
 #   slope_graph           A x = z, if T(t) x = x - t z + o(t)
 #   slope_symmetric       <A w, x> = <w, A x>

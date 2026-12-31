@@ -1,6 +1,6 @@
 # texts/schroedinger/commuting_semigroups.obt
 # The product W(t) = S(t) T(t) of two commuting semigroups of symmetric contractions is one again, and its operator extends the sum of the two operators: if
-# S(t) x = x - t y + o(t) and T(t) x = x - t z + o(t), then W(t) x = x - t (y + z) + o(t). From chapter 2 of the author's thesis on Schroedinger operators (#8468),
+# S(t) x = x - t y + o(t) and T(t) x = x - t z + o(t), then W(t) x = x - t (y + z) + o(t). From chapter 2 of the author's thesis on Schroedinger operators (#19),
 # where the heat semigroup of R^d is the product of those of the directions.
 #
 #   IsHeatLike T          T(t) is linear, T(0) = 1, T(s + t) = T(s) T(t), |T(t) x| <= |x|, T(t) x -> x for t -> 0, and each T(t) with t >= 0 is symmetric

@@ -1,5 +1,5 @@
 # texts/schroedinger/first_step_formula.obt
-# The product formula with the simplest step for a bounded potential V, from chapter 3 of the author's thesis on Schroedinger operators (#8468):
+# The product formula with the simplest step for a bounded potential V, from chapter 3 of the author's thesis on Schroedinger operators (#19):
 #
 #   growth_above_line         1 + h M <= e^(hM), for h >= 0
 #   first_step_formula        (P(h) (1 - h V))^n x -> T(t) x for h = t/n, uniformly for 0 <= t <= b

@@ -1,6 +1,6 @@
 # texts/integration/tent_average.obt
 # Averages with tents on a normed space E: A f(x) = the integral over s of T(d)(s) f(x + s a), with T(d)(s) = |s + d| + |s - d| - 2 |s|. For chapter 2 of the
-# author's thesis on Schroedinger operators (#8468): smooth functions are dense.
+# author's thesis on Schroedinger operators (#19): smooth functions are dense.
 #
 #   mean_is_bump         A f is a bump if f is one
 #   mean_second          A f has the second derivative 2 (f(x + d a) + f(x - d a) - 2 f(x)) in the direction a, which is a bump too

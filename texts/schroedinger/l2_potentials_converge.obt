@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_potentials_converge.obt
-# From chapter 4 of the author's thesis on Schroedinger operators (#8468), the step from potentials to operators in the theorem on the spectrum along an orbit: if
+# From chapter 4 of the author's thesis on Schroedinger operators (#19), the step from potentials to operators in the theorem on the spectrum along an orbit: if
 # the bounded potentials V_k converge at each point, then the operators of multiplication converge strongly on L^2,
 #   V_k(x) -> V'(x) for all x outside of a null set   implies   V_k u -> V' u for each u in L^2.
 # This gives the premise V'_k u -> V' u of semigroups_converge (strong_potentials.obt) and orbit_spectrum (orbit_spectrum.obt).

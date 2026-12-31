@@ -1,6 +1,6 @@
 # texts/schroedinger/gauss_spread.obt
 # How the weight q(y) = e^(-k y^2) / A spreads, where A is the integral of e^(-k y^2): the integrals of q(y) y^2 and of q(y) y^2 (c + C (1 - e^(-y^2))).
-# A step to the generator of the heat semigroup (gauss_generator.obt), from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# A step to the generator of the heat semigroup (gauss_generator.obt), from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   spread_total    the integral of q(y) y^2 is 1/(2k)
 #   spread_error    the integral of q(y) y^2 (c + C (1 - e^(-y^2))) is at most 1/(2k) (c + C s N) with s = 1/(k + 1), where N does not depend on k

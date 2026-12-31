@@ -1,5 +1,5 @@
 # texts/integration/smooth_dense.obt
-# Each bump is near a function with second derivatives in the square mean. For chapter 2 of the author's thesis on Schroedinger operators (#8468): smooth
+# Each bump is near a function with second derivatives in the square mean. For chapter 2 of the author's thesis on Schroedinger operators (#19): smooth
 # functions are dense in L^2.
 #
 #   near_everywhere_near   bumps f and h with |f - h| <= e that are 0 for |x| >= R: the integral of (f - h)^2 is at most e^2 times that of the square of a

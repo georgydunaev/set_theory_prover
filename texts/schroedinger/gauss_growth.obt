@@ -1,6 +1,6 @@
 # texts/schroedinger/gauss_growth.obt
 # How much a function u can change near a maximum of u e^(-p): the numbers behind the maximum principle for functions with Gaussian growth, from chapter 2 of the
-# author's thesis on Schroedinger operators (#8468). Here d is a function with IsDecay K 1 d, so d(t) = e^(-t) for t >= 0.
+# author's thesis on Schroedinger operators (#19). Here d is a function with IsDecay K 1 d, so d(t) = e^(-t) for t >= 0.
 #
 #   decay_ratio        d(p) <= d(p + s) (1 + s + 4 s^2) for p, p + s >= 0 and 4 s <= 1
 #   value_near_top     v d(p + s) <= u d(p) and u >= 0 give v <= u (1 + s + 4 s^2)

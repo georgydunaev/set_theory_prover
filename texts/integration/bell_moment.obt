@@ -1,6 +1,6 @@
 # texts/integration/bell_moment.obt
 # The second moment of e^(-k y^2): the integral of y^2 e^(-k y^2) over the line is 1/(2k) times the integral of e^(-k y^2). From chapter 2 of the author's
-# thesis on Schroedinger operators (#8468), "Elementary Gaussian identities".
+# thesis on Schroedinger operators (#19), "Elementary Gaussian identities".
 #
 #   GaussBound m R        |R(h, y)| <= C e^(-m y^2) for all y and 0 < h <= 1, with one number C
 #   bell_first_moment     the integral of y e^(-k y^2) is 0

@@ -1,6 +1,6 @@
 # texts/schroedinger/pair_sums.obt
 # Pairs of vectors that are closed under sums, multiples and an operator: the vectors x + z for the pairs (x, z) are then a subspace that the operator maps into
-# itself. For the smooth functions f with minus their Laplacian, chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# itself. For the smooth functions f with minus their Laplacian, chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   opposite_sum_added, opposite_sum_mapped    -(y(0) + ... + y(r - 1)) of sums, and of the images under an additive map
 #   pair_sums_subspace    PairSums P (moved_core.obt) is a subspace

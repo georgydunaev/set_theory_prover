@@ -1,6 +1,6 @@
 # texts/integration/iterated_weight.obt
 # Integrals with a weight a(x) b(y) on a product E x F: for a bounded function phi(x, y) the integral over E x F may be found by integrating first over y and then
-# over x. Standard; prepared for the kernel of the heat semigroup in chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# over x. Standard; prepared for the kernel of the heat semigroup in chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   weight_on_pairs        a(x) b(y) has the integral B A, if a >= 0 and b >= 0 have the integrals A and B
 #   weighted_on_pairs      a(x) b(y) phi(x, y) is integrable, if phi is bounded and measurable

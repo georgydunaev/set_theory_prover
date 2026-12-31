@@ -1,6 +1,6 @@
 # texts/integration/l2_multiplier_spectrum.obt
 # The spectrum of the multiplication by a measurable real function V on L^2, bounded or not, is the essential range of V. From chapter 1 of the author's thesis on
-# Schroedinger operators (#8468), theorem "Spectrum of a multiplication operator", for real V (the thesis has complex functions).
+# Schroedinger operators (#19), theorem "Spectrum of a multiplication operator", for real V (the thesis has complex functions).
 #
 #   EssentialValue V t             t is in the essential range: for each e > 0 the set of all x with |t - V(x)| < e is not a null set
 #   SeenBySquares                  a set S is a null set, if each f in L^2 is 0 on S outside of a null set. This holds for a sigma-finite measure

@@ -1,5 +1,5 @@
 # texts/integration/derivative_integral.obt
-# The integral of a derivative over the whole line is 0. From chapter 2 of the author's thesis on Schroedinger operators (#8468), "Elementary Gaussian
+# The integral of a derivative over the whole line is 0. From chapter 2 of the author's thesis on Schroedinger operators (#19), "Elementary Gaussian
 # identities".
 #
 #   derivative_integral_zero    if f and B are integrable on the line and |f(y + h) - f(y) - h g(y)| <= h^2 B(y) for 0 < h <= 1, then g is integrable

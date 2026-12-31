@@ -1,7 +1,7 @@
 # texts/schroedinger/average_exists.obt
 # The average of contractions W(x) of a Hilbert space E with a weight q >= 0 of integral 1 exists: the operator P with
 #   <P f, k> = the integral of q(x) <W(x) f, k>        for all f and k in E.
-# From chapter 2 of the author's thesis on Schroedinger operators (#8468), where W is the group of the translations and P an operator of the heat semigroup.
+# From chapter 2 of the author's thesis on Schroedinger operators (#19), where W is the group of the translations and P an operator of the heat semigroup.
 #
 #   weighted_exists      the integral of q F exists for a bounded measurable function F with complex values
 #   average_vector       for each f there is exactly one vector P f (theorem of Frechet and Riesz)

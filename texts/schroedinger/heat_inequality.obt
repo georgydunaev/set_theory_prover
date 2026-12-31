@@ -1,6 +1,6 @@
 # texts/schroedinger/heat_inequality.obt
 # Functions with d/dt u <= (d/da_0)^2 u + ... + (d/da_(r-1))^2 u at a point, and what this says at a maximum. From chapter 2 of the author's thesis on
-# Schroedinger operators (#8468), section "Whole-Space Maximum Principle and Uniqueness".
+# Schroedinger operators (#19), section "Whole-Space Maximum Principle and Uniqueness".
 #
 #   HasRate w N c          N(h) = c w(h) + small, for h -> 0 with h > 0: small means at most e w(h) for each e > 0
 #   HasPastSlope           the derivative in t, from the past

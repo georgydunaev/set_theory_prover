@@ -1,5 +1,5 @@
 # texts/schroedinger/gauss_weight.obt
-# The function u+ e^(-p), where u+ is u where u >= 0 and 0 elsewhere: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The function u+ e^(-p), where u+ is u where u >= 0 and 0 elsewhere: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   weighted_upper       u+ e^(-p) is upper continuous if u is, and if p falls at most linearly below each point
 #   decay_far            M e^(-s) <= e for all s >= some s0

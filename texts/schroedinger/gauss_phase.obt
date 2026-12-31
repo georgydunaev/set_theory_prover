@@ -1,6 +1,6 @@
 # texts/schroedinger/gauss_phase.obt
 # The weight e^(-p) with p(x, t) = (m + k t) Q(x) + C t, where Q(x) = |x|^2, and the maximum of u e^(-p): from chapter 2 of the author's thesis on Schroedinger
-# operators (#8468).
+# operators (#19).
 #
 #   HasSquareSteps   Q(x + h a(j)) = Q(x) + h b(j) + h^2 q(j), and the same with -h: b(j) and 2 q(j) are the first and second derivative of Q along a(j)
 #   gaussPhase       p(x, t)

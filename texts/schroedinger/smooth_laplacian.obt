@@ -1,6 +1,6 @@
 # texts/schroedinger/smooth_laplacian.obt
 # The self-adjoint operator A of l2_laplacian.obt is minus the Laplacian on smooth functions, from chapter 2 of the author's thesis on Schroedinger operators
-# (#8468).
+# (#19).
 #
 #   laplacian_on_smooth     let D(j) be the heat semigroup of L^2 in the direction 2 a(j), and e^(-tA) the product of D(0), ..., D(r - 1). If g(j) is the
 #                           second derivative of the smooth function f in the direction a(j), then A f = -(g(0) + ... + g(r - 1))

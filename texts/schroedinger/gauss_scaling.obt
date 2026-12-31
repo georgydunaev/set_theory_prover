@@ -1,5 +1,5 @@
 # texts/schroedinger/gauss_scaling.obt
-# The average of the U(y) with a Gaussian weight, if y is replaced by c y. From chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The average of the U(y) with a Gaussian weight, if y is replaced by c y. From chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   gauss_average_scaled   if U(y) = U'(c y) and P is the average of the U(y) with the weight e^(-k y^2), then P is that of the U'(y) with e^(-(k/c^2) y^2)
 #

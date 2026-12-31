@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_perturbation.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), Proposition "Self-adjointness and spectral semigroup for bounded real perturbations",
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), Proposition "Self-adjointness and spectral semigroup for bounded real perturbations",
 # first part, on the space L^2 itself: if A is self-adjoint on L^2 and V is a bounded measurable real function, then A + V is self-adjoint on the domain of A, and
 # the lower bounds of A and V add up.
 #

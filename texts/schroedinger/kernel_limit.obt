@@ -1,6 +1,6 @@
 # texts/schroedinger/kernel_limit.obt
 # The limit k(t) of T(t - s) r(s) for s -> 0, which is the row of the kernel of T(t) = e^(-t(A + V)) at a point (kernel_vectors.obt, where the letters are
-# explained). From chapter 3 of the author's thesis on Schroedinger operators (#8468).
+# explained). From chapter 3 of the author's thesis on Schroedinger operators (#19).
 #
 #   kernel_vector_exists    k(t) exists for t > 0, if E is complete
 #   kernel_vector_unique    and there is only one

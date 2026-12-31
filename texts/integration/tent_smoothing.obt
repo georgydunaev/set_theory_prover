@@ -1,6 +1,6 @@
 # texts/integration/tent_smoothing.obt
 # Functions with second derivatives near a given bump: the mean with a tent, once for each direction. For chapter 2 of the author's thesis on Schroedinger
-# operators (#8468): smooth functions are dense.
+# operators (#19): smooth functions are dense.
 #
 #   mean_keeps_second    if f2 is the second derivative of f in the direction b, then the mean of f2 is that of the mean of f
 #   smooth_step          the mean, divided by 2 d^2, keeps the Lipschitz constant and the earlier second derivatives and adds one in a new direction
