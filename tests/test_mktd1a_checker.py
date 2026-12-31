@@ -107,6 +107,21 @@ REFUSED = [
     ("a formula as a proof", f"{P} 'a theorem", "one proof is needed"),
     ("something is left", "topI topI 'a theorem", "one proof is needed"),
 ]
+VAR = "'x name 1 'variable code "      # the tree of the variable named x
+REFUSED += [
+    ("an unknown former", "0 'both code codeDef", "unknown former"),
+    ("a former with too few parts", f"{VAR} 1 'impl code codeDef", "another number of parts"),
+    ("a former with too many parts", f"{VAR} {VAR} 2 'variable code codeDef", "another number of parts"),
+    ("a symbol without a name", "0 'operator code codeDef", "another number of parts"),
+    ("a code with a variable without a binder", "0 bound 1 'neg code codeDef", "without a binder"),
+    ("the code of a name", "'x name codeDef", "a tree is needed"),
+    ("the code of a class", f"{X} codeDef", "a tree is needed"),
+    ("a formula as a tree", "bot codeDef", "a tree is needed"),
+    ("a formula as a part of a tree", "bot 1 'neg code codeDef", "a formula stands for a class"),
+    ("a definition by a code, whose tag could be what is defined", "0 'bot code 'def_c 'c 0 defineClass", "without a definition"),
+    ("a definition by a name", "'x name 'def_c 'c 0 defineClass", "without a definition"),
+    ("an axiom about a code", "0 'bot code 1 'isSet pred 'a axiom", "without a definition"),
+]
 SEED = 20261231
 
 
@@ -168,7 +183,8 @@ class TestMktd1aChecker(unittest.TestCase):
         code = ('use "mktd1/main/all.ML"; use "obt/checkers/proof_words.ML"; use "mktd1/mktd1a_proof_words.ML";\n'
                 'val names = Mktd1aProofWords.library ();\n'
                 'val () = Mktd1aProofWords.export "%s" 0 names;\n'
-                'val () = List.app (fn i => Mktd1aProofWords.export "%s" (i + 1) [List.nth (names, i)]) (List.tabulate (length names, fn i => i));\n' % (cls.folder, cls.folder))
+                'val () = List.app (fn i => Mktd1aProofWords.export "%s" (i + 1) [List.nth (names, i)]) (List.tabulate (length names, fn i => i));\n'
+                'use "../tests/mktd1a_codes_cases.ML"; val () = Codes.write "%s/codes.txt";\n' % (cls.folder, cls.folder, cls.folder))
         with ThreadPoolExecutor(2) as pool:
             compiled = pool.submit(obt_checkers.compile_checker, mktd1a.NAME, cls.folder)
             r = subprocess.run(["poly", "-q", "--error-exit", "--maxheap", "3000"], input=code, capture_output=True, text=True, timeout=300,
@@ -191,6 +207,14 @@ class TestMktd1aChecker(unittest.TestCase):
             with self.subTest(what):
                 self.assertEqual(printed.splitlines()[-2:], ["theorem case : " + formula, "end"])
                 self.assertTrue(all(self.is_true(printed)))
+
+    def test_codes_of_formulas(self):
+        """The equation of each former of a formula or class is the one of the pedestal, with its tag and the bits of the names."""
+        cases = [line.split("\t") for line in self.text("codes.txt").splitlines()]
+        self.assertEqual(len({former for former, _, _ in cases}), 27)
+        for (former, words, formula), printed in zip(cases, obt_checkers.each(self.program, [words + " 'case theorem" for _, words, _ in cases])):
+            with self.subTest(former):
+                self.assertEqual(printed.splitlines()[-2:], ["theorem case : " + formula, "end"])
 
     def test_refused(self):
         for (what, _, message), printed in zip(REFUSED, obt_checkers.each(self.program, [words for _, words, _ in REFUSED])):
