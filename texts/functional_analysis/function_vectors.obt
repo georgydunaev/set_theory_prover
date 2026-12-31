@@ -113,6 +113,11 @@ abbrevFm IsSlopeRelation (D : (Pi (f f' : RealFun) -> prop)) := (Both
   (Both (Both (Forall (f f' g g' : RealFun) (d : D f f') (b : D g g') -> D (fn (t : X) => f t +_R g t) (fn (t : X) => f' t +_R g' t))
       (Forall (a : Real) (f f' : RealFun) (d : D f f') -> D (fn (t : X) => a *_R f t) (fn (t : X) => a *_R f' t)))
     (Forall (f f' g g' : RealFun) (d : D f f') (b : D g g') -> I (fn (t : X) => f t *_R g' t) +_R I (fn (t : X) => f' t *_R g t) =_R 0_R))) ;
+Schema slope_relation_from_laws (D : (Pi (f f' : RealFun) -> prop)) (a : (Forall (f f' : RealFun) (d : D f f') -> Both (L f) (L f'))) (z : D (fn (t : X) => 0_R) (fn (t : X) => 0_R))
+  (s : (Forall (f f' g g' : RealFun) (d : D f f') (b : D g g') -> D (fn (t : X) => f t +_R g t) (fn (t : X) => f' t +_R g' t)))
+  (m : (Forall (a : Real) (f f' : RealFun) (d : D f f') -> D (fn (t : X) => a *_R f t) (fn (t : X) => a *_R f' t)))
+  (p : (Forall (f f' g g' : RealFun) (d : D f f') (b : D g g') -> I (fn (t : X) => f t *_R g' t) +_R I (fn (t : X) => f' t *_R g t) =_R 0_R)) : IsSlopeRelation E X L I i im D :=
+  (both (both a z) (both (both s m) p)) ;
 let Gap p f := (fn (t : X) => (p t +_R mm *_R f t) *_R (p t +_R mm *_R f t)) ;
 # Example: D the pairs of smooth functions and D' those of continuous functions with a continuous derivative, all with compact support.
 # Counterexample: D has only the pair (0, 0), and D' has a pair with f ≠ 0.
