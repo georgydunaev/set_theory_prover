@@ -5,6 +5,21 @@
 # Proved: these values, and that axisCut d is Lipschitz (cut_lipschitz).
 use "tame_functions.obt" ;
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+# a width d for which the strip |y| <= 2 d has a small weight
+Schema strip_width (B e : Scalar) (B0 : 0 <= B) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (B * (d + d) <= e)) :=
+  proof
+    let q := (B + B + 1)
+    have q0 : 0 < q by flt_le_trans K 0 1 q (fzero_lt_one K) (second_bound_below_sum K (B + B) 1 (fadd_nonneg K B B B0 B0))
+    let d := (e * inv q)
+    have d0 : 0 < d by fmul_pos K e (inv q) e0 (finv_pos K q q0)
+    have a : B * (d + d) <= e by (calc B * (d + d) = (B + B) * d by algebra <= (B + B) * d + d by fle_add_nonneg K ((B + B) * d) d
+      (fst d0) = inv q * q * e by algebra = 1 * e by finv_left K q (fpos_ne_zero K q q0) at inv q * q = e by algebra)
+    show (Exists (d : Scalar) * Both (0 < d) (B * (d + d) <= e)) by exists_intro (d. Both (0 < d) (B * (d + d) <= e)) d (both (0 < d) (B * (d + d) <= e) d0 a)
+  qed ;
+End ;
+
 Section (K : OrderedField) (F : (Pi (t : rel (ring K)) -> rel (ring K))) (h : IsHump K F) ;
 open normed_signs K ;
 let Four := (1 + 1 + (1 + 1)) ;
@@ -129,15 +144,4 @@ Schema node_past_unit (s c : Scalar) (s0 : 0 < s) (m : inv d <= s) : Or (Cut (in
     (k. or_left (Cut (inv s * c) = 0) (1 < |c|) (axis_cut_zero K F h d d0 (inv s * c) k))
     (k. or_right (Cut (inv s * c) = 0) (1 < |c|) (node_far K F h d d0 s c s0 m k)) (fle_or_lt K (|inv s * c|) d)) ;
 End ;
-# a width d for which the strip |y| <= 2 d has a small weight
-Schema strip_width (B e : Scalar) (B0 : 0 <= B) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (B * (d + d) <= e)) :=
-  proof
-    let q := (B + B + 1)
-    have q0 : 0 < q by flt_le_trans K 0 1 q (fzero_lt_one K) (second_bound_below_sum K (B + B) 1 (fadd_nonneg K B B B0 B0))
-    let d := (e * inv q)
-    have d0 : 0 < d by fmul_pos K e (inv q) e0 (finv_pos K q q0)
-    have a : B * (d + d) <= e by (calc B * (d + d) = (B + B) * d by algebra <= (B + B) * d + d by fle_add_nonneg K ((B + B) * d) d
-      (fst d0) = inv q * q * e by algebra = 1 * e by finv_left K q (fpos_ne_zero K q q0) at inv q * q = e by algebra)
-    show (Exists (d : Scalar) * Both (0 < d) (B * (d + d) <= e)) by exists_intro (d. Both (0 < d) (B * (d + d) <= e)) d (both (0 < d) (B * (d + d) <= e) d0 a)
-  qed ;
 End ;

@@ -415,6 +415,12 @@ functional_analysis/plane_domains | Slopes of the two translations on products
 functional_analysis/plane_span | The span of the products as a common domain
 functional_analysis/quadrant_sign | The sign on a quadrant of the plane
 functional_analysis/plane_example | The example of Nelson in a space of functions on the plane
+functional_analysis/plane_bumps | Tame functions are the bumps on the plane
+functional_analysis/real_classes | Classes of real functions in L^2
+functional_analysis/sign_operator | The sign of an open set as an operator on L^2
+functional_analysis/plane_l2 | L^2 of the plane as a space of functions on the plane
+functional_analysis/quadrant_l2 | The signs of half planes and of a quadrant on L^2
+functional_analysis/nelson_l2 | The example of Nelson on L^2 of the plane
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
