@@ -10,6 +10,7 @@
 # Premises: excluded middle, the supremum law, that two proofs of a proposition are equal, and that E is like a space of finite dimension.
 use "shortest_on_manifold.obt";
 use "isometry_rigidity.obt";
+use "lie_bracket.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -288,5 +289,177 @@ Schema steady_state (s : Scalar) (i : al < s) (j' : s < be) : SteadyNear K (s. (
 Schema ray_keeps_state (a0 : al < 0) (r : Scalar) (r0 : 0 <= r) (rb : r < be) (h : (HasState K M E I (i. c i) g G a gam t (Z 0) (Z' 0))) : (HasState K M E I (i. c i) g G a gam (t + r) (Z r) (Z' r)) :=
   ((fst (steady_on_interval em K complete (s. (HasState K M E I (i. c i) g G a gam (t + s) (Z s) (Z' s))) 0 r r0 (fn (s : Scalar) (i : 0 <= s) (j : s <= r) => (steady_state em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep gam ray a t Z Z' al be geo s (flt_le_trans K al 0 s a0 i) (fle_lt_trans K s r be j rb)))))
     (transport Scalar (z. (HasState K M E I (i. c i) g G a gam z (Z 0) (Z' 0))) t (t + 0) (calc t = t + 0 by algebra) h)) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+Schema moved_ends (S : Sets (Vec E)) (F : Fun K E E) (p p' q q' : Vec E) (e : p =_E p') (f : q =_E q') (h : Runs K E S F 0 1 p q) : Runs K E S F 0 1 p' q' :=
+  (transport (Vec E) (z. Runs K E S F 0 1 p' z) q q' f (transport (Vec E) (z. Runs K E S F 0 1 z q) p p' e h)) ;
+Schema near_in_open_set (S : Sets (Vec E)) (oS : IsNormOpen K E S) (F : Fun K E E) (cF : ContinuousOn K E E S F) (p : Vec E) (ip : S p) (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Vec E) (l : |q -_E p|_E < d) -> Both (S q) (|F q -_E F p|_E < e))) :=
+  (exists_elim (d1. y. (exists_elim (d2. y2. (exists_elim (d. t. (exists_intro (d. Both (0 < d) (Forall (q : Vec E) (l : |q -_E p|_E < d) -> Both (S q) (|F q -_E F p|_E < e))) d
+      (both (0 < d) (Forall (q : Vec E) (l : |q -_E p|_E < d) -> Both (S q) (|F q -_E F p|_E < e)) (fst t) (fn (q : Vec E) (l : |q -_E p|_E < d) => (both (S q) (|F q -_E F p|_E < e)
+        ((snd y2) q (flt_le_trans K (|q -_E p|_E) d d2 l (snd (snd t)))) ((snd y) q (flt_le_trans K (|q -_E p|_E) d d1 l (fst (snd t)))))))))
+    (smaller_above K d1 d2 0 (fst y) (fst y2)))) (oS p ip))) ((cF p ip) e e0)) ;
+Schema both_gaps (P P' : PairOf K E E) (x y x' y' : Vec E) (e : Id (PairOf K E E) P (vpair K E E x y)) (e' : Id (PairOf K E E) P' (vpair K E E x' y')) (r : Scalar) (h : norm (normedProduct K E E) (nsub K (normedProduct K E E) P P') < r) : Both (|x -_E x'|_E < r) (|y -_E y'|_E < r) :=
+  proof
+    have s : |x -_E x'|_E + |y -_E y'|_E < r by
+      transport Scalar (z. z < r) (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E x y) (vpair K E E x' y'))) (|x -_E x'|_E + |y -_E y'|_E) (pair_apart K E E x y x' y')
+        (transport (PairOf K E E) (p. norm (normedProduct K E E) (nsub K (normedProduct K E E) p (vpair K E E x' y')) < r) P (vpair K E E x y) e (transport (PairOf K E E) (p. norm (normedProduct K E E) (nsub K (normedProduct K E E) P p) < r) P' (vpair K E E x' y') e' h))
+    show Both (|x -_E x'|_E < r) (|y -_E y'|_E < r) by
+      (both (|x -_E x'|_E < r) (|y -_E y'|_E < r)
+        (fle_lt_trans K (|x -_E x'|_E) (|x -_E x'|_E + |y -_E y'|_E) r (fle_eq K (|x -_E x'|_E + 0) (|x -_E x'|_E) (|x -_E x'|_E + |y -_E y'|_E) (|x -_E x'|_E + |y -_E y'|_E) (calc |x -_E x'|_E + 0 = |x -_E x'|_E by algebra) (refl (|x -_E x'|_E + |y -_E y'|_E))
+          (fle_add_both K (|x -_E x'|_E) (|x -_E x'|_E) 0 (|y -_E y'|_E) (fle_refl K (|x -_E x'|_E)) (norm_nonneg K E (y -_E y')))) s)
+        (fle_lt_trans K (|y -_E y'|_E) (|x -_E x'|_E + |y -_E y'|_E) r (fle_eq K (0 + |y -_E y'|_E) (|y -_E y'|_E) (|x -_E x'|_E + |y -_E y'|_E) (|x -_E x'|_E + |y -_E y'|_E) (calc 0 + |y -_E y'|_E = |y -_E y'|_E by algebra) (refl (|x -_E x'|_E + |y -_E y'|_E))
+          (fle_add_both K 0 (|x -_E x'|_E) (|y -_E y'|_E) (|y -_E y'|_E) (norm_nonneg K E (x -_E x')) (fle_refl K (|y -_E y'|_E)))) s))
+  qed ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : IsBanach K E) (uc : AllUniqueChoice K)
+    (W : Sets (el (vecs E))) (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) ;
+open normed_signs K ;
+
+# ---- geodesics of one chart with near starts ----
+Schema own_run (X V : Path K E) (a b : Scalar) (g : IsGeodesic K E W (acceleration K E G) X V a b) (a0 : a < 0) (b1 : 1 < b) : (Runs K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 1 (vpair K E E (X 0) (V 0)) (vpair K E E (X 1) (V 1))) :=
+  (exists_elim (C. l1. (exists_elim (N. l.
+        (exists_intro (Z. (Exists (C N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 1 (vpair K E E (X 0) (V 0)) (vpair K E E (X 1) (V 1)) Z C N)) (pathPair K E X V)
+          (exists_intro (C. (Exists (N : Scalar) * IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 1 (vpair K E E (X 0) (V 0)) (vpair K E E (X 1) (V 1)) (pathPair K E X V) C N)) C
+            (exists_intro (N. IsRun K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 1 (vpair K E E (X 0) (V 0)) (vpair K E E (X 1) (V 1)) (pathPair K E X V) C N) N l)))) l1))
+    (geodesic_lands em K E complete hE W (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) X V a b g a0 b1)) ;
+Schema run_of_ray (p u q : Vec E) (X V : Path K E) (a b : Scalar) (h : (RayTo K E W (acceleration K E G) p u q X V a b)) : (Runs K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 1 (vpair K E E p u) (vpair K E E q (V 1))) :=
+  (moved_ends K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) (vpair K E E (X 0) (V 0)) (vpair K E E p u) (vpair K E E (X 1) (V 1)) (vpair K E E q (V 1))
+    (eq_map2 (Vec E) (Vec E) (PairOf K E E) (x. y. (vpair K E E x y)) (X 0) p (V 0) u (fst (fst (snd h))) (snd (fst (snd h)))) (eq_map (Vec E) (PairOf K E E) (x. (vpair K E E x (V 1))) (X 1) q (snd (snd h)))
+    (own_run em K E complete hE B uc W o G k X V a b (snd (fst h)) (fst (fst (fst h))) (snd (fst (fst h))))) ;
+Schema ray_in_flow (p u q : Vec E) (X V : Path K E) (a b : Scalar) (h : (RayTo K E W (acceleration K E G) p u q X V a b)) : (FlowSet K E W (acceleration K E G)) (vpair K E E p u) :=
+  (exists_intro (q. (Runs K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) 0 1 (vpair K E E p u) q)) (vpair K E E q (V 1)) (run_of_ray em K E complete hE B uc W o G k p u q X V a b h)) ;
+Schema end_of_ray (F : Fun K (normedProduct K E E) (normedProduct K E E)) (ends : EndMap K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) (FlowSet K E W (acceleration K E G)) 1 F) (p u q : Vec E) (X V : Path K E) (a b : Scalar) (h : (RayTo K E W (acceleration K E G) p u q X V a b)) : Id (PairOf K E E) (F (vpair K E E p u)) (vpair K E E q (V 1)) :=
+  (runs_unique em K (normedProduct K E E) complete (cylinder K E E W) (sprayField K E (acceleration K E G)) (spray_tame em K E complete hE W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k)) 0 1 (fst (fzero_lt_one K)) (vpair K E E p u) (F (vpair K E E p u)) (vpair K E E q (V 1))
+    (ends (vpair K E E p u) (ray_in_flow em K E complete hE B uc W o G k p u q X V a b h)) (run_of_ray em K E complete hE B uc W o G k p u q X V a b h)) ;
+Schema flow_has_ray (p u : Vec E) (m : (FlowSet K E W (acceleration K E G)) (vpair K E E p u)) : (Exists (q : Vec E) (X V : Path K E) (a b : Scalar) * (RayTo K E W (acceleration K E G) p u q X V a b)) :=
+  (exists_elim (e. x. (exists_intro (q. (Exists (X V : Path K E) (a b : Scalar) * (RayTo K E W (acceleration K E G) p u q X V a b))) (e u)
+      (exponential_ray_to em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) (acceleration_spray K E W G k) p
+        (exists_elim (q. r. (runs_start K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) (vpair K E E p u) q r)) m) e (fst x) (snd x) u (flow_set_to K E W (acceleration K E G) p u m))))
+    (exponential_exists em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k) p)) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema lt_cancel (c x y : Scalar) (c0 : 0 < c) (h : c * x < c * y) : x < y :=
+  (or_elim (y <= x) (x < y) (x < y) (l. (false_elim (x < y) (flt_not_le K (c * x) (c * y) h (fmul_le K y x c (fst c0) l)))) (l. l) (fle_or_lt K y x)) ;
+Schema shares_below (c r : Scalar) (c0 : 0 < c) (r0 : 0 < r) : (Exists (p : Scalar) * Both (0 < p) (Forall (x y : Scalar) (l : x < p) (l' : y < p) -> x + c * y < r)) :=
+  (exists_elim (p. u. (exists_intro (p. Both (0 < p) (Forall (x y : Scalar) (l : x < p) (l' : y < p) -> x + c * y < r)) p (both (0 < p) (Forall (x y : Scalar) (l : x < p) (l' : y < p) -> x + c * y < r) (fst u)
+      (fn (x y : Scalar) (l : x < p) (l' : y < p) => (flt_eq K (x + c * y) (x + c * y) (half * r + half * r) r (refl (x + c * y)) (fhalf_sum K r)
+        (flt_add_both K x (half * r) (c * y) (half * r) (flt_le_trans K x p (half * r) l (fst (snd u))) (fmul_lt_of_quotient K c y (half * r) c0 (flt_le_trans K y p (inv c * (half * r)) l' (snd (snd u))))))))))
+    (smaller_above K (half * r) (inv c * (half * r)) 0 (fhalf_of_pos K r r0) (fmul_pos K (inv c) (half * r) (finv_pos K c c0) (fhalf_of_pos K r r0)))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (c : (rel (ring K))) (c0 : (flt K (rzero (ring K)) c)) ;
+open normed_signs K ;
+
+# ---- a longer velocity over a shorter time ----
+Schema undo_scale (w : Vec E) : inv c \Scaling_E (c \Scaling_E w) =_E w := (velocity_back K E (inv c) c (finv_left K c (fpos_ne_zero K c c0)) w) ;
+Schema scaled_gap (x y : Vec E) : |c \Scaling_E x -_E c \Scaling_E y|_E = c * |x -_E y|_E :=
+  (eq_trans Scalar (|c \Scaling_E x -_E c \Scaling_E y|_E) (|c \Scaling_E (x -_E y)|_E) (c * |x -_E y|_E)
+    (eq_map (Vec E) Scalar (z. |z|_E) (c \Scaling_E x -_E c \Scaling_E y) (c \Scaling_E (x -_E y)) (scaled_minus K E c x y))
+    (eq_trans Scalar (|c \Scaling_E (x -_E y)|_E) (|c| * |x -_E y|_E) (c * |x -_E y|_E) (norm_scaled K E c (x -_E y)) (eq_map Scalar Scalar (z. z * |x -_E y|_E) (|c|) c (fabs_of_nonneg K c (fst c0))))) ;
+Schema nearer_after_scale (v w y : Vec E) (h : y =_E inv c \Scaling_E v) (e : Scalar) (l : |v -_E c \Scaling_E w|_E < c * e) : |y -_E w|_E < e :=
+  (lt_cancel K c (|y -_E w|_E) e c0
+    (flt_eq K (|v -_E c \Scaling_E w|_E) (c * |y -_E w|_E) (c * e) (c * e)
+      (eq_trans Scalar (|v -_E c \Scaling_E w|_E) (|c \Scaling_E y -_E c \Scaling_E w|_E) (c * |y -_E w|_E)
+        (eq_map (Vec E) Scalar (z. |z -_E c \Scaling_E w|_E) v (c \Scaling_E y)
+          (eq_trans (Vec E) v (c \Scaling_E (inv c \Scaling_E v)) (c \Scaling_E y) (eq_sym (Vec E) (c \Scaling_E (inv c \Scaling_E v)) v (velocity_back K E c (inv c) (finv_right K c (fpos_ne_zero K c c0)) v))
+            (eq_map (Vec E) (Vec E) (z. c \Scaling_E z) (inv c \Scaling_E v) y (eq_sym (Vec E) y (inv c \Scaling_E v) h))))
+        (scaled_gap K E c c0 y w)) (refl (c * e)) l)) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (G : ConnectionMap K E) (Z Z' : Path K E) (c : (rel (ring K))) ;
+open normed_signs K ;
+
+# Some geodesic starts at z with the velocity w, lasts beyond the time c, and is there nearer than e to Z, with its velocity.
+# Example: E = R^2, W = E, G = 0: Y(t) = z + t w, for z and w near to Z(0) and Z'(0).
+# Counterexample: W = the points of R^2 without 0, Z(t) = (1, 0) + t (0, 1), z = (1, 0), w = (-1, 0) and c = 2: Y meets 0 at the time 1.
+abbrevFm LastsNear (e : Scalar) (z w : Vec E) := (Exists (Y U : Path K E) (A' B' : Scalar) * Both (Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) Y U A' B')) (Both (Both (Y 0 =_E z) (U 0 =_E w)) (Both (|Y c -_E Z c|_E < e) (|U c -_E Z' c|_E < e)))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (B : IsBanach K E) (uc : AllUniqueChoice K)
+    (W : Sets (el (vecs E))) (o : IsNormOpen K E W) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (Z Z' : Path K E) (al be : (rel (ring K))) (geo : IsGeodesic K E W (acceleration K E G) Z Z' al be) (al0 : (flt K al (rzero (ring K)))) (c : (rel (ring K))) (c0 : (flt K (rzero (ring K)) c)) (cb : (flt K c be)) ;
+open normed_signs K ;
+
+# ---- geodesics that start near Z are near Z at the time c ----
+Schema ray_of_part : (Exists (X V : Path K E) (a b : Scalar) * Both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b) (V 1 =_E c \Scaling_E Z' c)) :=
+  proof
+    let X := (rescaled K E Z c)
+    let V := (rescaledVelocity K E Z' c)
+    obtain (e : Scalar) where s by spread_times K c (fst c0) al 0 be al0 (flt_eq K c (0 + c) be be (calc c = 0 + c by algebra) (refl be) cb)
+    have g : IsGeodesic K E W (acceleration K E G) X V (0 - e) (1 + e) by
+      geodesic_rescaled K E W (acceleration K E G) (acceleration_spray K E W G k) Z Z' al be geo c (0 - e) (1 + e)
+        (fn (u : Scalar) (i : 0 - e < u) (j : u < 1 + e) => (both (al < c * u) (c * u < be) (flt_eq K (al - 0) al (c * u) (c * u) (calc al - 0 = al by algebra) (refl (c * u)) (fst ((snd s) u i j)))
+          (flt_eq K (c * u) (c * u) (be - 0) be (refl (c * u)) (calc be - 0 = be by algebra) (snd ((snd s) u i j)))))
+    have r : (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V (0 - e) (1 + e)) by
+      (both (Both (Both (0 - e < 0) (1 < 1 + e)) (IsGeodesic K E W (acceleration K E G) X V (0 - e) (1 + e))) (Both (Both (X 0 =_E Z 0) (V 0 =_E c \Scaling_E Z' 0)) (X 1 =_E Z c))
+        (both (Both (0 - e < 0) (1 < 1 + e)) (IsGeodesic K E W (acceleration K E G) X V (0 - e) (1 + e))
+          (both (0 - e < 0) (1 < 1 + e) (fbelow K 0 e (fst s)) (flt_eq K (0 + 1) 1 (e + 1) (1 + e) (calc 0 + 1 = 1 by algebra) (calc e + 1 = 1 + e by algebra) (flt_add K 0 e 1 (fst s)))) g)
+        (both (Both (X 0 =_E Z 0) (V 0 =_E c \Scaling_E Z' 0)) (X 1 =_E Z c)
+          (both (X 0 =_E Z 0) (V 0 =_E c \Scaling_E Z' 0) (eq_map Scalar (Vec E) (z. Z z) (c * 0) 0 (calc c * 0 = 0 by algebra)) (eq_map Scalar (Vec E) (z. c \Scaling_E Z' z) (c * 0) 0 (calc c * 0 = 0 by algebra)))
+          (eq_map Scalar (Vec E) (z. Z z) (c * 1) c (calc c * 1 = c by algebra))))
+    show (Exists (X V : Path K E) (a b : Scalar) * Both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b) (V 1 =_E c \Scaling_E Z' c)) by
+      (exists_intro (X. (Exists (V : Path K E) (a b : Scalar) * Both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b) (V 1 =_E c \Scaling_E Z' c))) X
+        (exists_intro (V. (Exists (a b : Scalar) * Both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b) (V 1 =_E c \Scaling_E Z' c))) V
+          (exists_intro (a. (Exists (b : Scalar) * Both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b) (V 1 =_E c \Scaling_E Z' c))) (0 - e)
+            (exists_intro (b. Both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V (0 - e) b) (V 1 =_E c \Scaling_E Z' c)) (1 + e)
+              (both (RayTo K E W (acceleration K E G) (Z 0) (c \Scaling_E Z' 0) (Z c) X V (0 - e) (1 + e)) (V 1 =_E c \Scaling_E Z' c) r (eq_map Scalar (Vec E) (z. c \Scaling_E Z' z) (c * 1) c (calc c * 1 = c by algebra)))))))
+  qed ;
+Schema part_in_flow : (FlowSet K E W (acceleration K E G)) (vpair K E E (Z 0) (c \Scaling_E Z' 0)) :=
+  (exists_elim (X. x1. (exists_elim (V. x2. (exists_elim (a. x3. (exists_elim (b. x. (ray_in_flow em K E complete hE B uc W o G k (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b (fst x))) x3)) x2)) x1)) (ray_of_part em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb)) ;
+Schema part_value (F : Fun K (normedProduct K E E) (normedProduct K E E)) (ends : EndMap K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) (FlowSet K E W (acceleration K E G)) 1 F) : Id (PairOf K E E) (F (vpair K E E (Z 0) (c \Scaling_E Z' 0))) (vpair K E E (Z c) (c \Scaling_E Z' c)) :=
+  (exists_elim (X. x1. (exists_elim (V. x2. (exists_elim (a. x3. (exists_elim (b. x. (eq_trans (PairOf K E E) (F (vpair K E E (Z 0) (c \Scaling_E Z' 0))) (vpair K E E (Z c) (V 1)) (vpair K E E (Z c) (c \Scaling_E Z' c))
+      (end_of_ray em K E complete hE B uc W o G k F ends (Z 0) (c \Scaling_E Z' 0) (Z c) X V a b (fst x)) (eq_map (Vec E) (PairOf K E E) (z. (vpair K E E (Z c) z)) (V 1) (c \Scaling_E Z' c) (snd x)))) x3)) x2)) x1)) (ray_of_part em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb)) ;
+Schema near_last_parts (e : Scalar) (z w : Vec E) (Y U : Path K E) (A' B' : Scalar) (h : Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) Y U A' B')) (h1 : Y 0 =_E z) (h2 : U 0 =_E w) (h3 : |Y c -_E Z c|_E < e) (h4 : |U c -_E Z' c|_E < e) : Both (Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) Y U A' B')) (Both (Both (Y 0 =_E z) (U 0 =_E w)) (Both (|Y c -_E Z c|_E < e) (|U c -_E Z' c|_E < e))) :=
+  (both (Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) Y U A' B')) (Both (Both (Y 0 =_E z) (U 0 =_E w)) (Both (|Y c -_E Z c|_E < e) (|U c -_E Z' c|_E < e))) h
+    (both (Both (Y 0 =_E z) (U 0 =_E w)) (Both (|Y c -_E Z c|_E < e) (|U c -_E Z' c|_E < e)) (both (Y 0 =_E z) (U 0 =_E w) h1 h2) (both (|Y c -_E Z c|_E < e) (|U c -_E Z' c|_E < e) h3 h4))) ;
+Schema near_from_ray (e : Scalar) (z w q : Vec E) (X V : Path K E) (a b : Scalar) (h : (RayTo K E W (acceleration K E G) z (c \Scaling_E w) q X V a b)) (l1 : |q -_E Z c|_E < e) (l2 : |V 1 -_E c \Scaling_E Z' c|_E < c * e) : (LastsNear K E W G Z Z' c e z w) :=
+  proof
+    have sp : StepPath K E W G z (c \Scaling_E w) q c (rescaled K E X (inv c)) (rescaledVelocity K E V (inv c)) (c * a) (c * b) by step_path_of K E W G k z (c \Scaling_E w) q c c0 X V a b h
+    have at0 : (rescaledVelocity K E V (inv c)) 0 =_E w by (eq_trans (Vec E) ((rescaledVelocity K E V (inv c)) 0) (inv c \Scaling_E (c \Scaling_E w)) w (snd (fst (snd sp))) (undo_scale K E c c0 w))
+    have near1 : |(rescaled K E X (inv c)) c -_E Z c|_E < e by transport (Vec E) (x. |x -_E Z c|_E < e) q ((rescaled K E X (inv c)) c) (eq_sym (Vec E) ((rescaled K E X (inv c)) c) q (snd (snd sp))) l1
+    have atc : (rescaledVelocity K E V (inv c)) c =_E inv c \Scaling_E V 1 by eq_map Scalar (Vec E) (r. inv c \Scaling_E V r) (inv c * c) 1 (finv_left K c (fpos_ne_zero K c c0))
+    have near2 : |(rescaledVelocity K E V (inv c)) c -_E Z' c|_E < e by nearer_after_scale K E c c0 (V 1) (Z' c) ((rescaledVelocity K E V (inv c)) c) atc e l2
+    show (LastsNear K E W G Z Z' c e z w) by
+      (exists_intro (Y. (Exists (U : Path K E) (A' B' : Scalar) * Both (Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) Y U A' B')) (Both (Both (Y 0 =_E z) (U 0 =_E w)) (Both (|Y c -_E Z c|_E < e) (|U c -_E Z' c|_E < e))))) (rescaled K E X (inv c)) (exists_intro (U. (Exists (A' B' : Scalar) * Both (Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) (rescaled K E X (inv c)) U A' B')) (Both (Both ((rescaled K E X (inv c)) 0 =_E z) (U 0 =_E w)) (Both (|(rescaled K E X (inv c)) c -_E Z c|_E < e) (|U c -_E Z' c|_E < e))))) (rescaledVelocity K E V (inv c))
+        (exists_intro (A'. (Exists (B' : Scalar) * Both (Both (Both (A' < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) (rescaled K E X (inv c)) (rescaledVelocity K E V (inv c)) A' B')) (Both (Both ((rescaled K E X (inv c)) 0 =_E z) ((rescaledVelocity K E V (inv c)) 0 =_E w)) (Both (|(rescaled K E X (inv c)) c -_E Z c|_E < e) (|(rescaledVelocity K E V (inv c)) c -_E Z' c|_E < e))))) (c * a) (exists_intro (B'. Both (Both (Both ((c * a) < 0) (c < B')) (IsGeodesic K E W (acceleration K E G) (rescaled K E X (inv c)) (rescaledVelocity K E V (inv c)) (c * a) B')) (Both (Both ((rescaled K E X (inv c)) 0 =_E z) ((rescaledVelocity K E V (inv c)) 0 =_E w)) (Both (|(rescaled K E X (inv c)) c -_E Z c|_E < e) (|(rescaledVelocity K E V (inv c)) c -_E Z' c|_E < e)))) (c * b)
+          (near_last_parts em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb e z w (rescaled K E X (inv c)) (rescaledVelocity K E V (inv c)) (c * a) (c * b) (fst sp) (fst (fst (snd sp))) at0 near1 near2)))))
+  qed ;
+Schema starts_are_near (r : Scalar) (z w : Vec E) (h : |z -_E Z 0|_E + c * |w -_E Z' 0|_E < r) : (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z (c \Scaling_E w)) (vpair K E E (Z 0) (c \Scaling_E Z' 0)))) < r :=
+  (transport Scalar (y. y < r) (|z -_E Z 0|_E + c * |w -_E Z' 0|_E) (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z (c \Scaling_E w)) (vpair K E E (Z 0) (c \Scaling_E Z' 0))))
+    (eq_trans Scalar (|z -_E Z 0|_E + c * |w -_E Z' 0|_E) (|z -_E Z 0|_E + |c \Scaling_E w -_E c \Scaling_E Z' 0|_E) (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z (c \Scaling_E w)) (vpair K E E (Z 0) (c \Scaling_E Z' 0))))
+      (eq_map Scalar Scalar (y. |z -_E Z 0|_E + y) (c * |w -_E Z' 0|_E) (|c \Scaling_E w -_E c \Scaling_E Z' 0|_E) (eq_sym Scalar (|c \Scaling_E w -_E c \Scaling_E Z' 0|_E) (c * |w -_E Z' 0|_E) (scaled_gap K E c c0 w (Z' 0))))
+      (eq_sym Scalar (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z (c \Scaling_E w)) (vpair K E E (Z 0) (c \Scaling_E Z' 0)))) (|z -_E Z 0|_E + |c \Scaling_E w -_E c \Scaling_E Z' 0|_E) (pair_apart K E E z (c \Scaling_E w) (Z 0) (c \Scaling_E Z' 0)))) h) ;
+Schema near_from_flow (e : Scalar) (F : Fun K (normedProduct K E E) (normedProduct K E E)) (ends : EndMap K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) (FlowSet K E W (acceleration K E G)) 1 F) (e2 : Scalar) (e21 : e2 <= e) (e22 : e2 <= c * e) (z w : Vec E) (m : (FlowSet K E W (acceleration K E G)) (vpair K E E z (c \Scaling_E w)))
+    (l : norm (normedProduct K E E) (nsub K (normedProduct K E E) (F (vpair K E E z (c \Scaling_E w))) (F (vpair K E E (Z 0) (c \Scaling_E Z' 0)))) < e2) : (LastsNear K E W G Z Z' c e z w) :=
+  (exists_elim (q. x0. (exists_elim (X. x1. (exists_elim (V. x2. (exists_elim (a. x3. (exists_elim (b. x. ((fn (g : Both (|q -_E Z c|_E < e2) (|V 1 -_E c \Scaling_E Z' c|_E < e2)) =>
+        (near_from_ray em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb e z w q X V a b x (flt_le_trans K (|q -_E Z c|_E) e2 e (fst g) e21) (flt_le_trans K (|V 1 -_E c \Scaling_E Z' c|_E) e2 (c * e) (snd g) e22)))
+      (both_gaps K E (F (vpair K E E z (c \Scaling_E w))) (F (vpair K E E (Z 0) (c \Scaling_E Z' 0))) q (V 1) (Z c) (c \Scaling_E Z' c) (end_of_ray em K E complete hE B uc W o G k F ends z (c \Scaling_E w) q X V a b x) (part_value em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb F ends) e2 l))) x3)) x2)) x1)) x0))
+    (flow_has_ray em K E complete hE B uc W o G k z (c \Scaling_E w) m)) ;
+Schema flow_near_start (F : Fun K (normedProduct K E E) (normedProduct K E E)) (sF : IsSmooth K (normedProduct K E E) (normedProduct K E E) (FlowSet K E W (acceleration K E G)) F) (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Forall (q : Vec (normedProduct K E E)) (l : norm (normedProduct K E E) (nsub K (normedProduct K E E) q (vpair K E E (Z 0) (c \Scaling_E Z' 0))) < d) -> Both ((FlowSet K E W (acceleration K E G)) q) (norm (normedProduct K E E) (nsub K (normedProduct K E E) (F q) (F (vpair K E E (Z 0) (c \Scaling_E Z' 0)))) < e))) :=
+  (near_in_open_set K (normedProduct K E E) (FlowSet K E W (acceleration K E G)) (flow_set_open em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k)) F (class_continuous K (normedProduct K E E) (normedProduct K E E) (FlowSet K E W (acceleration K E G)) zero F (sF zero)) (vpair K E E (Z 0) (c \Scaling_E Z' 0)) (part_in_flow em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb) e e0) ;
+Schema near_if_flow_near (e : Scalar) (F : Fun K (normedProduct K E E) (normedProduct K E E)) (ends : EndMap K (normedProduct K E E) (cylinder K E E W) (sprayField K E (acceleration K E G)) (FlowSet K E W (acceleration K E G)) 1 F) (e2 : Scalar) (e21 : e2 <= e) (e22 : e2 <= c * e) (d : Scalar) (d0 : 0 < d)
+    (y : (Forall (q : Vec (normedProduct K E E)) (l : norm (normedProduct K E E) (nsub K (normedProduct K E E) q (vpair K E E (Z 0) (c \Scaling_E Z' 0))) < d) -> Both ((FlowSet K E W (acceleration K E G)) q) (norm (normedProduct K E E) (nsub K (normedProduct K E E) (F q) (F (vpair K E E (Z 0) (c \Scaling_E Z' 0)))) < e2))) : (Exists (r : Scalar) * Both (0 < r) (Forall (z w : Vec E) (h : |z -_E Z 0|_E < r) (h' : |w -_E Z' 0|_E < r) -> (LastsNear K E W G Z Z' c e z w))) :=
+  (exists_elim (r. u. (exists_intro (r. Both (0 < r) (Forall (z w : Vec E) (h : |z -_E Z 0|_E < r) (h' : |w -_E Z' 0|_E < r) -> (LastsNear K E W G Z Z' c e z w))) r (both (0 < r) (Forall (z w : Vec E) (h : |z -_E Z 0|_E < r) (h' : |w -_E Z' 0|_E < r) -> (LastsNear K E W G Z Z' c e z w)) (fst u)
+      (fn (z w : Vec E) (h : |z -_E Z 0|_E < r) (h' : |w -_E Z' 0|_E < r) => ((fn (n : (norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E z (c \Scaling_E w)) (vpair K E E (Z 0) (c \Scaling_E Z' 0)))) < d) =>
+          (near_from_flow em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb e F ends e2 e21 e22 z w (fst (y (vpair K E E z (c \Scaling_E w)) n)) (snd (y (vpair K E E z (c \Scaling_E w)) n))))
+        (starts_are_near em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb d z w ((snd u) (|z -_E Z 0|_E) (|w -_E Z' 0|_E) h h')))))))
+    (shares_below K c d c0 d0)) ;
+Schema near_starts_last (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (z w : Vec E) (h : |z -_E Z 0|_E < r) (h' : |w -_E Z' 0|_E < r) -> (LastsNear K E W G Z Z' c e z w))) :=
+  (exists_elim (F. f. (exists_elim (e2. x. (exists_elim (d. y. (near_if_flow_near em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb e F (fst f) e2 (fst (snd x)) (snd (snd x)) d (fst y) (snd y)))
+      (flow_near_start em K E complete hE B uc W o G k Z Z' al be geo al0 c c0 cb F (snd f) e2 (fst x))))
+      (smaller_above K e (c * e) 0 e0 (fmul_pos K c e c0 e0))))
+    (end_map_smooth em K E complete hE B uc W o (acceleration K E G) (acceleration_smooth K E (snd (snd hE)) W o G k))) ;
 
 End ;
