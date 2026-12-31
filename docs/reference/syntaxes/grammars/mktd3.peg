@@ -12,6 +12,7 @@ WORD    [A-Za-z0-9_']+
 file        <- 'theory' 'MKTD3' ';' declaration* end
 declaration <- 'use' STRING ';'
              / ('section' / 'subsection') STRING ';'
+             / 'type' WORD ';'
              / ('abbrevType' / 'abbrevFm') name group* ':=' open ';'
              / ('abbrevTerm' / 'abbrevPrf') name group* ':' open ':=' open ';'
              / 'definition' name group* ':' ('Prop' / 'Class') ':=' open ';'

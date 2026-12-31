@@ -11,11 +11,38 @@ Type Answer (A : type)
     (a : A) |- (done A a) : (Answer A) ;
     (m : String) |- (wrong A m) : (Answer A) ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(a : (Answer A)) : type) (d(a : A) : (P (done A a))) (w(m : String) : (P (wrong A m))) (a : (Answer A))
+      |- (answer_rec P d w a) : (P a) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
+End ;
+
+# ==== tables ====
+
+# elements of A with their names
+Type Table (A : type)
+  Formation
+    (Table A) : type ;
+  Introduction
+    (noEntry A) : (Table A) ;
+    (x : String) (a : A) (rest : (Table A)) |- (entry A x a rest) : (Table A) ;
+  Elimination
+    (P(t : (Table A)) : type) (n : (P (noEntry A))) (e(x : String) (a : A) (rest : (Table A)) (i : (P rest)) : (P (entry A x a rest))) (t : (Table A))
+      |- (table_rec P n e t) : (P t) ;
+  Computation
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
+  Uniqueness
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
+End ;
+
+# the first element with the name x, or the message m
+Const lookUp (A : type) (x : String) (t : (Table A)) (m : String) |- (lookUp A x t m) : (Answer A) ;
+  Computation
+    (A : type) (x : String) (m : String) |- (lookUp A x (noEntry A) m) =COMP= (wrong A m) : (Answer A) ;
+    (A : type) (x : String) (y : String) (a : A) (rest : (Table A)) (m : String)
+      |- (lookUp A x (entry A y a rest) m) =COMP= (ite (Answer A) (eqString x y) (done A a) (lookUp A x rest m)) : (Answer A) ;
 End ;
 
 # ==== the words of a proof ====
@@ -28,11 +55,12 @@ Type Word
     (x : String) |- (argument x) : Word ;
     (w : String) |- (instruction w) : Word ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(w : Word) : type) (a(x : String) : (P (argument x))) (i(w : String) : (P (instruction w))) (w : Word)
+      |- (word_rec P a i w) : (P w) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 abbrevTerm isBlank (c : Nat) : Bool := (lt c 33) ;
@@ -80,11 +108,22 @@ Type Store (A : type)
     (noBranch A) : (Branches A) ;
     (c : Nat) (s : (Store A)) (bs : (Branches A)) |- (branch A c s bs) : (Branches A) ;
   Elimination
-    # No rule: a function takes an element apart by its own Computation rules, one for each constructor.
+    (P(s : (Store A)) : type) (Q(bs : (Branches A)) : type)
+    (c1(v : (Answer A)) (bs : (Branches A)) (i : (Q bs)) : (P (store A v bs)))
+    (c2 : (Q (noBranch A)))
+    (c3(c : Nat) (s : (Store A)) (bs : (Branches A)) (i : (P s)) (j : (Q bs)) : (Q (branch A c s bs)))
+    (s : (Store A))
+      |- (store_rec P Q c1 c2 c3 s) : (P s) ;
+    (P(s : (Store A)) : type) (Q(bs : (Branches A)) : type)
+    (c1(v : (Answer A)) (bs : (Branches A)) (i : (Q bs)) : (P (store A v bs)))
+    (c2 : (Q (noBranch A)))
+    (c3(c : Nat) (s : (Store A)) (bs : (Branches A)) (i : (P s)) (j : (Q bs)) : (Q (branch A c s bs)))
+    (bs : (Branches A))
+      |- (branches_rec P Q c1 c2 c3 bs) : (Q bs) ;
   Computation
-    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+    # No rule: the Elimination rule is used only in proofs about the checker, which are checked and never computed.
   Uniqueness
-    # No rule: without an Elimination rule there are no parts to put together.
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
 End ;
 
 abbrevTerm emptyStore (A : type) : (Store A) := (store A (wrong A "ref: nothing is kept under this number") (noBranch A)) ;
@@ -116,10 +155,10 @@ End ;
 # ==== stacks ====
 
 # The first element and the rest of a stack are given to k.
-Const take (A : type) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A xs (x. rest. (k x rest))) : String ;
+Const pop (A : type) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (pop A xs (x. rest. (k x rest))) : String ;
   Computation
-    (A : type) (k (x : A) (rest : (List A)) : String) |- (take A (nil A) (x. rest. (k x rest))) =COMP= "error: something is missing before an instruction\n" : String ;
-    (A : type) (x : A) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (take A (cons A x xs) (x. rest. (k x rest))) =COMP= (k x xs) : String ;
+    (A : type) (k (x : A) (rest : (List A)) : String) |- (pop A (nil A) (x. rest. (k x rest))) =COMP= "error: something is missing before an instruction\n" : String ;
+    (A : type) (x : A) (xs : (List A)) (k (x : A) (rest : (List A)) : String) |- (pop A (cons A x xs) (x. rest. (k x rest))) =COMP= (k x xs) : String ;
 End ;
 
 # the text r, if no argument is left

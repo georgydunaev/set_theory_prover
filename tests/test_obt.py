@@ -1027,7 +1027,7 @@ class TestViewer(unittest.TestCase):
         self.assertNotIn("\033", view_obt.terminal(lines, False, True))
 
     def test_fragments_are_the_text_of_the_file(self):
-        """Pages of systems with a theory file show the rules and the proofs as written, with symbols."""
+        """Pages of systems with a theory file show the proofs as written, with symbols."""
         for name in ("zfct", "mktd1b", "rocq", "lean3", "lean4", "hott", "dihott", "antt", "hiobtt", "cuagda", "simplextt",
                      "isabelle",
                      "metamath", "std/pairs"):
@@ -1041,11 +1041,6 @@ class TestViewer(unittest.TestCase):
                     with open(os.path.join(out, file), encoding="utf-8") as g:
                         text = html.unescape(re.sub(r"<[^>]+>", "", g.read()))
                         shown[file[:-5]] = re.sub("|".join(words), lambda m: words[m[0]], text)
-            rules = shown.pop("rules")
-            self.assertEqual(re.findall(r"^Type \S+", rules, re.M), re.findall(r"^Type \S+", source, re.M))
-            self.assertNotRegex(rules, r"(?m)^(Thm|Axm) ")
-            for block in rules.strip().split("\n\n"):
-                self.assertIn(block, source)
             self.assertEqual(sorted(shown), sorted("Thm_" + n for n in re.findall(r"^(?:Thm|Schema) (\S+)", source, re.M)))
             one_line = lambda s: " ".join(s.split())
             for proof in shown.values():

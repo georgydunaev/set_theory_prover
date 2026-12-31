@@ -276,6 +276,7 @@ ROLES = {
     "base/site/BASE_html_generator.ML": ("generator", "the BASE pages and data files"),
     "zfct/site/export_ZFCT.ML": ("generator", "ZFCT site export entry point (tools/export_site.sh)"),
     "zfct/site/ZFCT_html_generator.ML": ("generator", "the ZFCT pages and data files, from obt/zfct.obt"),
+    "obt/site/type_declarations.ML": ("generator", "the Type blocks of a theory file as entries of an outline, and the names of their rules, such as Sum.intro.1"),
     "obt/site/type_theory_pages.ML": ("generator", "the records of a type theory (ROCQ, LEAN3, LEAN4, HoTT, DIHoTT, AnTT, HiObTT, CuAgda, SimplexTT, ISABELLE) or of Metamath, from its theory file"),
     "rocq/site/export_ROCQ.ML": ("generator", "ROCQ site export entry point (tools/export_site.sh)"),
     "rocq/site/ROCQ_html_generator.ML": ("generator", "the ROCQ pages and data files, from obt/rocq.obt"),
