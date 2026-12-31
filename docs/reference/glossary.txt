@@ -359,7 +359,7 @@ Stated (No Pedestal Proof Linked): the statement is written down, and no pedesta
 @ mktd1/entry-page | Reading an entry page
 The rows of an [[entry]] page, from top to bottom:
 
-Num: the entry number. Title: a short name. Classification: definition, axiom, rule, theorem or statement.
+Title: a short name.
 
 In plain words: one sentence saying what the formula means.
 
@@ -368,6 +368,8 @@ Formula (Unicode), (ASCII): the same formula in two notations. The rows in ASCII
 Formula with Sorts: the same formula with every written variable and constant annotated as [x @ S], where S is its sort as written ([[symbol|printer annotation]]). It is hidden until the button Show sorts shows it, and left out when the formula has nothing to annotate.
 
 Judgements and Side Condition: what the letters of the formula stand for, for example (𝛂 : Fm), and the condition under which an instance is allowed (shown only when it is not trivial). A [[side-condition|side condition]] may be a reflective formula. A requirement on the supplied proof appears in words, as in <<rul_in_t|InT>>.
+
+Num: the entry number. Classification: definition, axiom, rule, theorem or statement.
 
 The small boxed number before a row is the [[metalevel]] of what the row shows: 1 for a formula (including a side condition written as a formula) and the formula with sorts, 2 for judgements, which speak about expressions.
 
