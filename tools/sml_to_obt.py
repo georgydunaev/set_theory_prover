@@ -45,7 +45,7 @@ PRIMITIVES = {
     "String.implode": ("char list -> string", "(pack {0})"), "implode": ("char list -> string", "(pack {0})"),
     # references are not values: tools/sml_types.py allows them in `val x = ref e`, `!x` and `x := e` only
     "ref": ("'a -> 'a ref", None), "!": ("'a ref -> 'a", None), ":=": ("'a ref * 'a -> unit", None),
-    "Int.toString": ("int -> string", "(pack (decimal {0}))"),
+    "Int.toString": ("int -> string", "(pack (decimal {0}))"), "IntInf.toString": ("int -> string", "(pack (decimal {0}))"),
 }
 USES = ["sml.obt", "decimal.obt"]
 KEYWORDS = set("""Type Const Axm Thm Schema Example Counterexample abbrevTerm abbrevPrf End Computation Formation Introduction Elimination Uniqueness
@@ -767,7 +767,7 @@ class Translator:
             for p in S.parts(t):
                 flags(p)
         flags(v.ty)
-        key = (v.basis.name, tuple(raised), v.eff.solve())
+        key = (v.basis if v.basis.home else v.basis.name, tuple(raised), v.eff.solve(), self.type(v.ty) if v.basis.home else "")
         if key not in self.copies:
             structure, _, name = v.basis.name.rpartition(".")
             old, self.tyscope, self.owner, owner = self.tyscope, {}, name, self.owner
@@ -1462,6 +1462,8 @@ def translate(texts, folder, header=""):
     import os
     std = os.path.relpath(ROOT / "program/obt/std", folder)
     general = set()
+    if any("Vector." in text for text in texts):
+        texts = [(ROOT / "tools/sml_vector.ML").read_text(), *texts]
     while True:
         try:
             t = Translator(texts, ["sml.obt"], general)
