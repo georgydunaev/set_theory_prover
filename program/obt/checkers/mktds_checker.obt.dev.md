@@ -70,6 +70,9 @@ variable x is written `'x`, a metavariable for a variable `'?x`.
 - A symbol is known by its name, also a primitive one, as in the pedestal. So there is one constructor for all formulas, and a rule asks for the symbol.
 - `rest`, `holds`, `put`, `evaluate`, `assign`, `statement` have the names that they have in the pedestal, so that the two can be read side by side.
 - The warnings of `./obelisk compile` are expected: `mktd1a_checker.obt.dev.md`, "Choices".
+- About 65 functions end with a rule for everything that the rules before it do not fit. A program takes the first rule that fits, so it does what is meant.
+  As equations of the theory file such rules contradict the ones before them. So before anything is proved about this
+  checker, each of them has to become one rule for each constructor, as in `mktd2_checker.obt`.
 
 ## Evidence
 

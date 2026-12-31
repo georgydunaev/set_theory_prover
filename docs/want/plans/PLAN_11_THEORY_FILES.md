@@ -89,9 +89,13 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_type_checker` (stage 2); a `.obt` file from stage 1 says which system
    checked each entry and which axioms its proof uses. Done (`program/obt/site/mktd3_pages.ML`).
-5. **NBG libraries, MKTD3.** Export the `ProofExpressions`-AST libraries (`program/mktd3/library/nbg_*.ML`)
-   through `ProofExpressionToPedestal` into theory files, or ticket what does not translate. Deleting the SML
-   files needs the operator's approval.
+5. **NBG libraries, MKTD3.** Written: `program/mktd3/library/nbg_basic.mktd3` to `nbg_ordinals.mktd3` state the
+   189 theorems of the SML proofs under the same names, and the MKTD3 pedestal accepts each proof
+   (`tests/test_nbg_theory_files.py`). Deleting the SML files needs the operator's approval. What stays in SML:
+   - `nbg_quat_ext.ML` and `nbg_quat_stage3.ML`: they are programs that compute with quoted formulas (schemas of
+     reflection, stratification), and hold no written-out proof.
+   - `mkMapApply`, `isTransfiniteRecSolution` and `mkTransfiniteRecGraph` (`nbg_function_spaces.ML`, `nbg_ordinals.ML`):
+     definitions that no theorem uses; the first needs the description operator, for which MKTD3 has no rule.
 6. **MKTD1A:** its library as source text is `archive/PLAN_12_MKTD1A_SOURCE.md`.
 7. **NBGT and BASE** in the same way.
 8. **Later:** a REPL/session reading theory files (PLAN 8, point 4); an encoding of theory files
