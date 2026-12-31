@@ -9,7 +9,7 @@
 #   rows_difference_step   the statement
 use "pair_difference.obt" ;
 use "cone_potential.obt" ;
-use "gauss_average_slope.obt" ;
+use "action_slopes.obt" ;
 use "exponential_gauss.obt" ;
 use "gauss_kernel.obt" ;
 use "power_weight_moves.obt" ;
