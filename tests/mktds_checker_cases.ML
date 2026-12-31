@@ -135,14 +135,16 @@ struct
           val text = TextIO.inputAll back
           val _ = TextIO.closeIn back
       in OS.FileSys.remove file; String.map (fn #"\n" => #" " | c => c) text end
+    (* [WHY] The limit: the proof of a condition by MKTDSSideConditions can have 6 million characters. A series ends there. *)
     fun steps 0 _ = []
       | steps n th =
-          case step th of
-            (s, NONE) => (#1 s, words (MKTDSProofWords.step MKTDSProofWords.proof s) ^ "\terror\n") :: steps (n - 1) th
-          | (s, SOME th) =>
-              (* [WHY] a substitution can double a formula; without this limit a few cases had 6 million characters *)
-              let val line = MKTDSProofWords.theorem_line ("case", closed th)
-              in if size line > 5000 then [] else (#1 s, words (MKTDSProofWords.proof (closed th)) ^ "\t" ^ line) :: steps (n - 1) th end
+          let
+            val (rule, result) = step th
+            val next = getOpt (result, th)
+            val (text, line) = case result of
+                                   NONE => (words (MKTDSProofWords.step MKTDSProofWords.proof rule), "error\n")
+                                 | SOME th => (words (MKTDSProofWords.proof (closed th)), MKTDSProofWords.theorem_line ("case", closed th))
+          in if size text > 50000 then [] else (#1 rule, text ^ "\t" ^ line) :: steps (n - 1) next end
   in
     (* the name of the rule stands before each case *)
     fun write file n =
