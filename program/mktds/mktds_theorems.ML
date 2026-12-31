@@ -20,6 +20,7 @@ use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
 use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
+use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
 use "mktds/mktds_coded_mktds.ML";
@@ -235,6 +236,15 @@ struct
             MKTDSProofPairPredicate.pairs_are_decided),
            ("true_provability_is_proved", "if 'a is provable' is true in the standard model, PA proves a",
             MKTDSTrueProvability.true_provability_is_proved),
+           ("proved_provability_is_right", "if PA proves 'a is provable', it proves a",
+            MKTDSInconsistencyScheme.proved_provability_is_right),
+           ("falsity_is_not_provable", "PA does not prove that falsity is provable",
+            MKTDSInconsistencyScheme.falsity_is_not_provable),
+           ("unprovable_is_instance_provable_in_arithmetic", "if PA does not prove the tree a, it proves of each number n that n is no proof of a",
+            MKTDSInconsistencyScheme.unprovable_is_instance_provable_in_arithmetic),
+           ("inconsistency_scheme_only_instances_in_arithmetic",
+            "Proposition 3(i) for PA: it does not prove the scheme 'n is no proof that Bot is provable', but each of its instances",
+            MKTDSInconsistencyScheme.inconsistency_scheme_only_instances_in_arithmetic),
            ("iteration_begins", "the first of the iterated consistency statements is a theorem of logic",
             MKTDSIteratedConsistency.iteration_begins),
            ("iteration_goes_on", "the next one says the one before, and that PA with this axiom is consistent",

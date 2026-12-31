@@ -121,6 +121,7 @@ use "mktds/mktds_arithmetic_extensions.ML";
 use "mktds/mktds_set_consistency.ML";
 use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
+use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iteration.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";

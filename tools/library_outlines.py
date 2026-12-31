@@ -440,14 +440,18 @@ class MktdsOutline(Outlines):
             return f'<a href="{html.escape(address)}"{m[2]}>{m[3]}</a>' if address else m[3]
         return ADDRESS.sub(link, text)
 
+    # the signs of a comment -> their entries; a sign with two meanings, such as a bracket, has none
+    SIGNS = {"∈": "membership", "∉": "membership", "=": "equality", "≠": "equality", "⊥": "falsity", "¬": "negation", "∧": "conjunction", "∨": "disjunction",
+             "⟶": "implication", "⟷": "equivalence", "∀": "forall", "∃": "exists", "⊆": "Subclass", "∅": "empty_class", "⋃": "union", "ω": "omega", "⟨": "pair", "⟩": "pair"}
+
     def said(self, text):
         """A comment in which the names of definitions and theorems, such as Proves or axiom_lemma, are links."""
         def link(m):
-            address = self.row_of(m[0]) if "_" in m[0] or re.search(r"[a-z][A-Z]", m[0]) or m.string[m.end():][:1] == "(" else None
+            address = self.row_of(self.SIGNS[m[0]]) if m[0] in self.SIGNS else self.row_of(m[0]) if "_" in m[0] or re.search(r"[a-z][A-Z]", m[0]) or m.string[m.end():][:1] == "(" else None
             return f'<a href="{address}" class="sym-link">{m[0]}</a>' if address else m[0]
         # [WHY] An address of the web is a link already, and names stand only outside of tags.
         parts = re.split(r"(<a .*?</a>|<[^>]*>|&[^;]*;)", comment("# " + text))
-        return "".join(part if i % 2 else re.sub(r"[A-Za-z]\w*", link, part) for i, part in enumerate(parts))
+        return "".join(part if i % 2 else re.sub(r"[A-Za-z]\w*|[" + "".join(self.SIGNS) + "]", link, part) for i, part in enumerate(parts))
 
     def address_of_source(self, file, name, kind):
         """The place in the repository of the program that makes a definition or proves a theorem."""
