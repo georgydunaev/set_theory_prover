@@ -319,7 +319,7 @@ struct
               fun right hm small =
                 let
                   val m = element hm
-                  val at_most_ = let val r = fresh () in close_def_with [r] (N.at_most m c)
+                  val at_most_ = let val r = fresh () in close_def_with [r] (MKTDSArithmeticDivisibility.at_most m c)
                                    (members (small, fn (hr, e) => exInI r (is (plus m (Var r)) c) hr e)) end
                 in by [same_set hm, impE (allInE (open_def_with [fresh ()] names) hm) at_most_] (iff (in_set m (a', b')) (true_number m)) end
               val correct_ = case correct of Node (_, [m'], [_, Node (_, _, [small, both])]) =>

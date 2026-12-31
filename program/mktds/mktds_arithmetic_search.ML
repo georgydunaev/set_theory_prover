@@ -248,7 +248,7 @@ struct
             val hs = [ck, cn]
             val last =         (* k = n *)
               let val e1 = L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), assume (sum p0)]
-                  val same = MKTDSArithmeticNumbers.same_numeral (hk, hn) e1
+                  val same = MKTDSArithmeticSets.same_numeral (hk, hn) e1
               in impI (sum p0) (at_k (move (fn w => sub_ va vr vy w) (sym same) put_r) (Known e1)) end
             fun earlier hl =   (* k < n: PA refutes r(k) *)
               let val l' = A.element hl

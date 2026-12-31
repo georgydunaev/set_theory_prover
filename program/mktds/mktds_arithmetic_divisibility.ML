@@ -41,21 +41,17 @@ struct
     val succ_not_zero = L.law [a] [is (succ va) zero]
       (contradiction [closed_ a] (A.arithmetic ("successor_axioms", 0) (E.term_of (closed_ a)) A.zero_term) (assume (is (succ va) zero)))
     fun numeral_cases x p use_zero use_succ = E.numeral_induction (x, p) use_zero (fn (h, _) => use_succ h)
-    fun sum_is k r n = ex_in r numerals (is (plus k (Var r)) n)
-    (* h: k + r = n for a numeral r.  |- k + r' = S(n) for a numeral r', from the theorems that k and n are closed terms *)
-    fun sum_grows y (ck, cn) h = members (h, fn (hr, e) =>
-      let
-        val (k, n, r, hs) = (A.element ck, A.element cn, A.element hr, [number_closed hr, ck, cn])
-      in exInI y (is (plus k (Var y)) (succ n)) (E.succ_numeral hr) (L.chain hs [L.law_at L.plus_succ hs [k, r] [], L.rewritten hs [e] (succ (plus k r))]) end)
+    val () = define_form ("isAtMost", ["u", "n"], ex_in y numerals (is (plus vu vy) vn))
+    fun at_most u n = sy "isAtMost" [u, n]
+    fun less u v = ex_in z numerals (is (plus u (succ vz)) v)
+    fun less_by (u, v) h e = exInI z (is (plus u (succ vz)) v) h e
     (* k <= n or n < k *)
     val numerals_compare =
       let
-        fun q u v = disj (sum_is u y v) (sum_is v z (Var (V "w")))
-        fun less u v = ex_in z numerals (is (plus u (succ vz)) v)
-        fun q u v = disj (sum_is u y v) (less v u)              (* u + y = v, or v + S(z) = u *)
+        fun q u v = disj (at_most u v) (less v u)
         val hk = number k
-        fun into_sum u v h th = orI1 (less v u) (exInI y (is (plus u vy) v) h th)
-        fun into_less u v h th = orI2 (sum_is u y v) (exInI z (is (plus v (succ vz)) u) h th)
+        fun into_sum u v h th = orI1 (less v u) (close_def_with [y] (at_most u v) (exInI y (is (plus u vy) v) h th))
+        fun into_less u v h th = orI2 (at_most u v) (less_by (v, u) h th)
         val use_zero = numeral_cases k (fn u => q u zero) (into_sum zero zero E.zero_numeral (L.law_at L.plus_zero [] [zero] []))
           (fn h => into_less (succ (A.element h)) zero h (L.law_at L.zero_plus [number_closed h] [succ (A.element h)] []))
         fun use_succ (hm, ih) =
@@ -63,7 +59,7 @@ struct
             val m = A.element hm
             val hs = [number_closed hm, number_closed hk]
             val here = allInE ih hk
-            val left = members (assume (sum_is vk y m), fn (hr, e1) =>
+            val left = members (open_def_with [y] (assume (at_most vk m)), fn (hr, e1) =>
               let val hs = number_closed hr :: hs val r = A.element hr
               in into_sum vk (succ m) (E.succ_numeral hr) (L.chain hs [L.law_at L.plus_succ hs [vk, r] [], L.rewritten hs [e1] (succ (plus vk r))]) end)
             val right = members (assume (less m vk), fn (hr, e1) =>
@@ -95,6 +91,13 @@ struct
       in close_def_with [x, y, z] (invertible a m) (exInI x (p1 vx) (L.closed hs r) (exInI y (p2 r vy) (L.closed hs s) (exInI z (p3 (r, s) vz) (L.closed hs t) e))) end
     fun with_inverse th k = members (open_def th, fn (h1, th) => members (th, fn (h2, th) => members (th, fn (h3, e) => k (h1, h2, h3, e))))
     val els = List.map A.element
+    val multiple_of_multiple =        (* m divides a, and a * c = b: m divides b *)
+      let val hs = [closed_ m, closed_ a, closed_ c, closed_ b]
+          val (h, e) = (assume (divides vm va), assume (is (times va vc) vb))
+          val th = members (open_def h, fn (hq, e0) =>
+            let val hs = hq :: hs val q = A.element hq
+            in divides_intro hs (vm, vb) (times q vc) (L.chain hs [L.calculate hs (times vm (times q vc)) (times (times vm q) vc), L.rewritten hs [e0] (times (times vm q) vc), e]) end)
+      in L.law [m, a, c, b] [concl h, concl e] th end
 
     val product_is_invertible =        (* a and b invertible modulo m: a * b is *)
       let
@@ -170,7 +173,7 @@ struct
                  fun cancel hs (r, s, t) e = L.law_at plus_cancels hs [r, s, t] [e]
                  val either = allInE (allInE numerals_compare hj) hi       (* i <= j or j < i *)
                  val (small, large) = case concl either of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "divisor"
-                 val c1 = members (assume small, fn (hr, er) =>             (* i + r = j *)
+                 val c1 = members (open_def_with [y] (assume small), fn (hr, er) =>             (* i + r = j *)
                    let val hs = number_closed hr :: hs val r = A.element hr
                        val mr = times m' r
                    in no hs mr (L.symmetric hs (cancel hs (times m' i, zero, succ mr) (L.chain hs [L.law_at L.plus_zero hs [times m' i] [], e3,

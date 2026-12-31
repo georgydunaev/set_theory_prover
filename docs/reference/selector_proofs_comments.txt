@@ -145,7 +145,9 @@ instancesDecided | for each numeral k, PA proves or refutes the code c with k pu
 divides | PA proves "m * q = a" for some closed term q
 isInvertible | a is invertible modulo m: PA proves "a * x + m * y = m * z + 1" for some closed terms x, y, z
 isAtMost | PA proves "u + y = n" for some numeral y
+isCommonMultiple | each of the numbers 1, ..., n divides m: for each numeral d for which PA proves "d < n", d + 1 divides m | Example: 12 is a common multiple of 1, ..., 4. | Counterexample: 12 is no common multiple of 1, ..., 5.
 namesSet | a and b name the class s up to n: a numeral "u ≤ n" is in s exactly if PA proves that "(u + 1) * b + 1" divides a
+separatesSet | for each numeral u ≤ n: "(u + 1) * b + 1" divides a if u is in s, and a is invertible modulo this number if not | Example: b = 2, n = 1: a = 3 · 5 separates {0, 1}, and a = 3 separates {0}.
 isTreeClosed | the class r contains ∅ and {∅}, and with a and b the pair ⟨a, b⟩
 trees | the class of trees: the sets built from ∅ and {∅} by ordered pairs, as the least class with isTreeClosed
 isPairNumbered | if r gives a and b the numbers m and n, it gives ⟨a, b⟩ each numeral equal in PA to "(m + n) * (m + n) + m + 2"
