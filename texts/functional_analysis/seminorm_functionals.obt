@@ -159,11 +159,11 @@ abbrevTerm lineGraph : GraphOn K V := (fn (x : el V) (r : Scalar) => (Exists (c 
 Schema on_line (c : Scalar) (x : el V) (r : Scalar) (e : m c w =_V x) (f : c * d = r) : ((lineGraph K V m vl w d) x) r :=
   (exists_intro (c. Both (m c w =_V x) (c * d = r)) c (both (m c w =_V x) (c * d = r) e f)) ;
 Schema line_zero : ((lineGraph K V m vl w d) (gzero V)) 0 := (on_line K V m vl w d 0 0_V 0 (zero_multiple K V (c. x. m c x) vl w) (calc 0 * d = 0 by algebra)) ;
-Schema line_sum (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) : ((lineGraph K V m vl w d) (gadd V x y)) (r + t) :=
+Schema point_line_sum (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) : ((lineGraph K V m vl w d) (gadd V x y)) (r + t) :=
   (exists_elim (a. i. (exists_elim (b. j. (on_line K V m vl w d (a + b) (gadd V x y) (r + t)
     (eq_trans (el V) (m (a + b) w) (m a w +_V m b w) (x +_V y) ((((snd (fst vl)) a) b) w) (group_add_eq V (m a w) x (m b w) y (fst i) (fst j)))
     (calc (a + b) * d = a * d + b * d by algebra = r + b * d by snd i = r + t by snd j))) h)) g) ;
-Schema line_multiple (a : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) : ((lineGraph K V m vl w d) (m a x)) (a * r) :=
+Schema point_line_multiple (a : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) : ((lineGraph K V m vl w d) (m a x)) (a * r) :=
   (exists_elim (c. i. (on_line K V m vl w d (a * c) (m a x) (a * r)
     (eq_trans (el V) (m (a * c) w) (m a (m c w)) (m a x) ((((fst (snd vl)) a) c) w) (eq_map (el V) (el V) (z. m a z) (m c w) x (fst i)))
     (eq_trans Scalar (a * c * d) (a * (c * d)) (a * r) (calc a * c * d = a * (c * d) by algebra) (eq_map Scalar Scalar (z. a * z) (c * d) r (snd i))))) g) ;
@@ -173,8 +173,8 @@ Schema line_functional (p : SizeOn K V m) (b : (Forall (c : Scalar) -> c * d <= 
         (Forall (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) -> ((lineGraph K V m vl w d) (gadd V x y)) (r + t))
         (Forall (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) -> ((lineGraph K V m vl w d) (m c x)) (c * r))))
      by (line_zero K V m vl w d)
-     and (fn (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) => line_sum K V m vl w d x y r t g h)
-     and (fn (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) => line_multiple K V m vl w d c x r g) qed)
+     and (fn (x y : el V) (r t : Scalar) (g : ((lineGraph K V m vl w d) x) r) (h : ((lineGraph K V m vl w d) y) t) => point_line_sum K V m vl w d x y r t g h)
+     and (fn (c : Scalar) (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) => point_line_multiple K V m vl w d c x r g) qed)
     (fn (x : el V) (r : Scalar) (g : ((lineGraph K V m vl w d) x) r) =>
       (exists_elim (c. i. (fle_eq K (c * d) r (p (m c w)) (p x) (snd i) (eq_map (el V) Scalar (z. p z) (m c w) x (fst i)) (b c))) g))) ;
 
