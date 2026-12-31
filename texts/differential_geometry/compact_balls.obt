@@ -16,16 +16,6 @@ use "near_rays.obt";
 use "complete_distance.obt";
 use "../analysis/cluster_sequence.obt";
 
-Section (K : OrderedField) (E : NormedSpace K) ;
-open normed_signs K ;
-
-Schema time_part_near (q' q : Vec (normedProduct K (fieldNormed K) E)) (e : Scalar) (h : (norm (normedProduct K (fieldNormed K) E) (nsub K (normedProduct K (fieldNormed K) E) q' q)) < e) : |fst q' - fst q| < e :=
-  (fle_lt_trans K (|fst q' - fst q|) (norm (normedProduct K (fieldNormed K) E) (nsub K (normedProduct K (fieldNormed K) E) q' q)) e (first_norm_le K (fieldNormed K) E (nsub K (normedProduct K (fieldNormed K) E) q' q)) h) ;
-Schema velocity_part_near (q' q : Vec (normedProduct K (fieldNormed K) E)) (e : Scalar) (h : (norm (normedProduct K (fieldNormed K) E) (nsub K (normedProduct K (fieldNormed K) E) q' q)) < e) : |snd q' -_E snd q|_E < e :=
-  (fle_lt_trans K (|snd q' -_E snd q|_E) (norm (normedProduct K (fieldNormed K) E) (nsub K (normedProduct K (fieldNormed K) E) q' q)) e (second_norm_le K (fieldNormed K) E (nsub K (normedProduct K (fieldNormed K) E) q' q)) h) ;
-
-End ;
-
 Section (K : OrderedField) ;
 open normed_signs K ;
 
@@ -66,10 +56,10 @@ End ;
 Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (G : (Pi (i : I) -> ConnectionMap K E)) (a : I) (z0 : (el (vecs E))) ;
 open normed_signs K ;
 
-# x is the point at the time t of a unit ray that has at the time 0 the place z0 and the velocity v in the chart a. Here q = (t, v) and 0 <= t <= r.
+# x is the point at the time t of a unit ray that has at the time 0 the place z0 and the velocity v in the chart a. Here 0 <= t <= r.
 # Example: the plane, z0 = 0, x = (3, 4), r = 6: t = 5 and v = (0.6, 0.8).
 # Counterexample: the same with r = 4: x is too far.
-abbrevFm EndsOfRays (x : M) (r : Scalar) (q : Vec (normedProduct K (fieldNormed K) E)) := (Exists (gam : (Pi (t : Scalar) -> M)) * Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 (snd q))) (Both (Id M (gam (fst q)) x) (Both (0 <= fst q) (fst q <= r)))) ;
+abbrevFm EndsOfRays (x : M) (r : Scalar) (t : Scalar) (v : Vec E) := (Exists (gam : (Pi (t : Scalar) -> M)) * Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v)) (Both (Id M (gam t) x) (Both (0 <= t) (t <= r)))) ;
 
 End ;
 
@@ -85,8 +75,8 @@ Schema start_velocity (gam : (Pi (t : Scalar) -> M)) (ray : IsUnitRay K M E I (i
     (ray_at_place em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep gam ray a 0 z0 (transport M (x. (AtPlace K M E I (i. c i) a x z0)) p (gam 0) (eq_sym M (gam 0) p e) at0))) ;
 Schema state_unit (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (z v : Vec E) (h : (HasState K M E I (i. c i) g G a gam t z v)) : ((g a z) v) v = 1 :=
   (exists_elim (X. y1. (exists_elim (V. y2. (exists_elim (d. y. (transport (Vec E) (z. ((g a z) v) v = 1) (X 0) z (fst (snd y)) (transport (Vec E) (v. ((g a (X 0)) v) v = 1) (V 0) v (snd (snd y)) (fst (snd (fst y)))))) y2)) y1)) h) ;
-Schema end_exists (x : M) (d r : Scalar) (d0 : 0 < d) (dr : d <= r) (di : (ManifoldDistance K M E I (i. c i) g p x d)) : (Exists (v : Vec E) * Both (EndsOfRays K M E I (i. c i) g G a z0 x r (vpair K (fieldNormed K) E d v)) (((g a z0) v) v = 1)) :=
-  (exists_elim (gam. h. (exists_elim (v. s. (exists_intro (v. Both (EndsOfRays K M E I (i. c i) g G a z0 x r (vpair K (fieldNormed K) E d v)) (((g a z0) v) v = 1)) v (both (EndsOfRays K M E I (i. c i) g G a z0 x r (vpair K (fieldNormed K) E d v)) (((g a z0) v) v = 1)
+Schema end_exists (x : M) (d r : Scalar) (d0 : 0 < d) (dr : d <= r) (di : (ManifoldDistance K M E I (i. c i) g p x d)) : (Exists (v : Vec E) * Both (EndsOfRays K M E I (i. c i) g G a z0 x r d v) (((g a z0) v) v = 1)) :=
+  (exists_elim (gam. h. (exists_elim (v. s. (exists_intro (v. Both (EndsOfRays K M E I (i. c i) g G a z0 x r d v) (((g a z0) v) v = 1)) v (both (EndsOfRays K M E I (i. c i) g G a z0 x r d v) (((g a z0) v) v = 1)
       (exists_intro (gam. Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v)) (Both (Id M (gam d) x) (Both (0 <= d) (d <= r)))) gam
         (both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v)) (Both (Id M (gam d) x) (Both (0 <= d) (d <= r))) (both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v) (fst (fst h)) s) (both (Id M (gam d) x) (Both (0 <= d) (d <= r)) (snd h) (both (0 <= d) (d <= r) (fst d0) dr))))
       (state_unit em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 gam 0 z0 v s))))
@@ -104,22 +94,22 @@ Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (
 open normed_signs K ;
 
 # ---- the cluster point of the first velocities and times ----
-Schema starts_cluster : (Exists (q : Vec (normedProduct K (fieldNormed K) E)) * ClustersAlong K (normedProduct K (fieldNormed K) E) (fn (n : Nat) (q : Vec (normedProduct K (fieldNormed K) E)) => EndsOfRays K M E I (i. c i) g G a z0 (s n) r q) q) :=
-  (exists_elim (R. b. (sequence_clusters em K complete (normedProduct K (fieldNormed K) E) (clusters_product em K (fieldNormed K) E (clusters_field em K complete) cl) (fn (n : Nat) (q : Vec (normedProduct K (fieldNormed K) E)) => EndsOfRays K M E I (i. c i) g G a z0 (s n) r q) (r + R)
-      (fn (n : Nat) => (exists_elim (d. h. (exists_elim (v. e. (exists_intro (q. Both (EndsOfRays K M E I (i. c i) g G a z0 (s n) r q) (norm (normedProduct K (fieldNormed K) E) q <= r + R)) (vpair K (fieldNormed K) E d v)
-          (both (EndsOfRays K M E I (i. c i) g G a z0 (s n) r (vpair K (fieldNormed K) E d v)) (norm (normedProduct K (fieldNormed K) E) (vpair K (fieldNormed K) E d v) <= r + R) (fst e)
-            (fle_add_both K (|d|) r (|v|_E) R (fle_eq K d (|d|) r r (eq_sym Scalar (|d|) d (fabs_of_nonneg K d (fst (fst (snd h))))) (refl r) (snd (snd h))) (b v (snd e))))))
-        (end_exists em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 (s n) d r (fst (snd h)) (snd (snd h)) (fst h)))) (far n)))))
+Schema start_bounded (R : Scalar) (b : (Forall (v : Vec E) (u : ((g a z0) v) v = 1) -> |v|_E <= R)) (n : Nat) : (Exists (t : Scalar) (v : Vec E) * Both (EndsOfRays K M E I (i. c i) g G a z0 (s n) r t v) (Both ((norm (fieldNormed K) t) <= r) (|v|_E <= R))) :=
+  (exists_elim (d. h. (exists_elim (v. e. (exists_intro (t. (Exists (v : Vec E) * Both (EndsOfRays K M E I (i. c i) g G a z0 (s n) r t v) (Both ((norm (fieldNormed K) t) <= r) (|v|_E <= R)))) d (exists_intro (v. Both (EndsOfRays K M E I (i. c i) g G a z0 (s n) r d v) (Both ((norm (fieldNormed K) d) <= r) (|v|_E <= R))) v
+          (both (EndsOfRays K M E I (i. c i) g G a z0 (s n) r d v) (Both ((norm (fieldNormed K) d) <= r) (|v|_E <= R)) (fst e)
+            (both ((norm (fieldNormed K) d) <= r) (|v|_E <= R) (fle_eq K d (|d|) r r (eq_sym Scalar (|d|) d (fabs_of_nonneg K d (fst (fst (snd h))))) (refl r) (snd (snd h))) (b v (snd e)))))))
+        (end_exists em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 (s n) d r (fst (snd h)) (snd (snd h)) (fst h)))) (far n)) ;
+Schema starts_cluster : (Exists (t : Scalar) (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (t' : Scalar) (v' : Vec E) * Both (EndsOfRays K M E I (i. c i) g G a z0 (s (nadd N k)) r t' v') (Both ((norm (fieldNormed K) (nsub K (fieldNormed K) t' t)) < e) (|v' -_E v|_E < e))))) :=
+  (exists_elim (R. b. (pair_sequence_clusters em K complete (fieldNormed K) E (clusters_field em K complete) cl (fn (n : Nat) (t : Scalar) (v : Vec E) => EndsOfRays K M E I (i. c i) g G a z0 (s n) r t v) r R (fn (n : Nat) => (start_bounded em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 s r far R b n))))
     (velocity_bounded em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0)) ;
-Schema sample_from_end (q : Vec (normedProduct K (fieldNormed K) E)) (e : Scalar) (n : Nat) (q' : Vec (normedProduct K (fieldNormed K) E)) (l : (norm (normedProduct K (fieldNormed K) E) (nsub K (normedProduct K (fieldNormed K) E) q' q)) < e) (h : EndsOfRays K M E I (i. c i) g G a z0 (s n) r q') : (Exists (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - (fst q)| < e) (|v' -_E (snd q)|_E < e))) :=
-  (exists_elim (gam. m. (exists_intro (gam. (Exists (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - (fst q)| < e) (|v' -_E (snd q)|_E < e)))) gam
-        (exists_intro (t'. (Exists (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - (fst q)| < e) (|v' -_E (snd q)|_E < e)))) (fst q') (exists_intro (v'. Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam (fst q')) (s n)) (0 <= (fst q')))) (Both (|(fst q') - (fst q)| < e) (|v' -_E (snd q)|_E < e))) (snd q')
-          (both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 (snd q'))) (Both (Id M (gam (fst q')) (s n)) (0 <= (fst q')))) (Both (|fst q' - fst q| < e) (|snd q' -_E snd q|_E < e))
-            (both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 (snd q'))) (Both (Id M (gam (fst q')) (s n)) (0 <= fst q')) (fst m) (both (Id M (gam (fst q')) (s n)) (0 <= fst q') (fst (snd m)) (fst (snd (snd m)))))
-            (both (|fst q' - fst q| < e) (|snd q' -_E snd q|_E < e) (time_part_near K E q' q e l) (velocity_part_near K E q' q e l))))))) h) ;
+Schema sample_from_end (t : Scalar) (v : Vec E) (e : Scalar) (n : Nat) (t' : Scalar) (v' : Vec E) (l : (Both ((norm (fieldNormed K) (nsub K (fieldNormed K) t' t)) < e) (|v' -_E v|_E < e))) (h : EndsOfRays K M E I (i. c i) g G a z0 (s n) r t' v') : (Exists (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e))) :=
+  (exists_elim (gam. m. (exists_intro (gam. (Exists (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e)))) gam (exists_intro (t'. (Exists (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e)))) t' (exists_intro (v'. Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e))) v'
+          (both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e))
+            (both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s n)) (0 <= t')) (fst m) (both (Id M (gam t') (s n)) (0 <= t') (fst (snd m)) (fst (snd (snd m)))))
+            l))))) h) ;
 Schema limit_approached : (Exists (t : Scalar) (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e))))) :=
-  (exists_elim (q. h. (exists_intro (t. (Exists (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e)))))) (fst q) (exists_intro (v. (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - (fst q)| < e) (|v' -_E v|_E < e))))) (snd q) (fn (e : Scalar) (e0 : 0 < e) (N : Nat) => (exists_elim (kn. y1. (exists_elim (q'. y.
-      (exists_intro (k. (Exists (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - (fst q)| < e) (|v' -_E (snd q)|_E < e)))) kn (sample_from_end em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 s r far q e (nadd N kn) q' (snd y) (fst y)))) y1)) (h e e0 N)))))) (starts_cluster em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 s r far)) ;
+  (exists_elim (t. h1. (exists_elim (v. h. (exists_intro (t. (Exists (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e)))))) t (exists_intro (v. (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) -> (Exists (k : Nat) (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e))))) v (fn (e : Scalar) (e0 : 0 < e) (N : Nat) => (exists_elim (kn. y1. (exists_elim (t1. y2. (exists_elim (v1. y.
+      (exists_intro (k. (Exists (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t'))) (Both (|t' - t| < e) (|v' -_E v|_E < e)))) kn (sample_from_end em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 s r far t v e (nadd N kn) t1 v1 (snd y) (fst y)))) y2)) y1)) (h e e0 N)))))) h1)) (starts_cluster em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a z0 at0 w0 s r far)) ;
 
 End ;
 
