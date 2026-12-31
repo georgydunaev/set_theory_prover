@@ -9,6 +9,7 @@
 #   constant_unique       T is the only semigroup of A + V, if V x = c x with |c| <= M
 #   multiples_apart       |b v - a v| = (b - a) |v|: so the semigroups for V = -M and V = M have the distance (1/d(t) - d(t)) |P(t) f| at f
 #   constant_multiplier   W u = c u for the operator W on L^2 of the multiplication by V, if V(x) = c for all x
+#   heat_not_zero         e^(-tA) x = 0 holds only for x = 0
 # [WHY] The two families on the right side are semigroups of A + V by semigroup_bounds.obt, and there is only one (bounded_below_unique). No series of powers of V is needed.
 use "semigroup_compare.obt";
 use "semigroup_bounds.obt";

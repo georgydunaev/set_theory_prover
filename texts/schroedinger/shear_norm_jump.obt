@@ -7,7 +7,7 @@
 #   half_semigroup     S_(0,1/2)(t) = e^t P(t), as V_(0,1/2) = -1
 #   shear_norm_jump    if |(S_(e,0)(t) - S_(0,0)(t)) f| <= N |f| for all f and all e in (0, D), then (e^t - e^(-t)) |P(t) f| <= N |f| for all f
 #
-#   shear_size         the factor on the left side is > 0 for f ≠ 0: P(t) f ≠ 0 by semigroup_injective.obt, and e^(-t) < 1 for t > 0
+#   shear_size         the factor on the left side is > 0 for f ≠ 0: P(t) f ≠ 0 by semigroup_injective.obt; that dm(t) = e^(-t) < 1 is a premise
 #   last_coordinate_direction   the last coordinate of K^(j+1) is such an l
 #
 # So |(S_(e,0)(t) - S_(0,0)(t))| is at least (e^t - e^(-t)) |P(t) f| / |f| > 0 for points e as near to 0 as one likes, and does not tend to 0.
