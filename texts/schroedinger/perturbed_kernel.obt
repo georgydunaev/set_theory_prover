@@ -58,15 +58,15 @@ Schema number_cone_gap (U W : Operator E) (lU : IsLinear Reals H H U) (lW : IsLi
     (kA : (Forall (x : Vec) (h : Dual x) -> Dual (gadd (vectors E) (U x) (gneg (vectors E) (W x))))) (x : Vec) (h : NumberCone E rpart n nq N c x) : NumberCone E rpart n nq N c (gadd (vectors E) (U x) (gneg (vectors E) (W x))) :=
   (number_cone_kept E rpart ipart join p n nq N c (fn (x : Vec) => (gadd (vectors E) (U x) (gneg (vectors E) (W x)))) kA (fn (x : Vec) => (gap_commutes Reals H L U W (scalar_multiple_linear E n nq c) lU lW cU cW x)) (fn (x : Vec) => (gap_opposite Reals H L U W (scalar_multiple_linear E n nq c) lU lW cU cW x)) x h) ;
 Section (S P : Operator E) (lS : IsLinear Reals H H S) (lP : IsLinear Reals H H P) (yS : SymmetricOperator E S) (yP : SymmetricOperator E P) (a : Real) ;
-let W := (fn (x : Vec) => (scaled H a (P x))) ;
+let Wa := (fn (x : Vec) => (scaled H a (P x))) ;
 let lW := (multiple_is_linear Reals H P lP a) ;
 let cS := (fn (x : Vec) => (symmetric_multiples E S yS c x)) ;
 let cP := (fn (x : Vec) => (symmetric_multiples E P yP c x)) ;
 let cW := (fn (x : Vec) => (multiple_commutes Reals H L P P (scalar_multiple_linear E n nq c) lP lP cP cP a x)) ;
 Schema number_cone_above (o : (Forall (x : Vec) (h : Dual x) -> Dual (gadd (vectors E) (S x) (gneg (vectors E) (scaled H a (P x)))))) (x : Vec) (h : NumberCone E rpart n nq N c x) : NumberCone E rpart n nq N c (gadd (vectors E) (S x) (gneg (vectors E) (scaled H a (P x)))) :=
-  (number_cone_gap E rpart ipart join p n nq N c S W lS lW cS cW o x h) ;
+  (number_cone_gap E rpart ipart join p n nq N c S Wa lS lW cS cW o x h) ;
 Schema number_cone_below (o : (Forall (x : Vec) (h : Dual x) -> Dual (gadd (vectors E) (scaled H a (P x)) (gneg (vectors E) (S x))))) (x : Vec) (h : NumberCone E rpart n nq N c x) : NumberCone E rpart n nq N c (gadd (vectors E) (scaled H a (P x)) (gneg (vectors E) (S x))) :=
-  (number_cone_gap E rpart ipart join p n nq N c W S lW lS cW cS o x h) ;
+  (number_cone_gap E rpart ipart join p n nq N c Wa S lW lS cW cS o x h) ;
 End ;
 End ;
 
