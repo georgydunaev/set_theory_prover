@@ -459,6 +459,7 @@ functional_analysis/schwartz_embedding | Schwartz functions as tempered distribu
 functional_analysis/smooth_test_functions | Test functions near each bump
 functional_analysis/distribution_determines | A function or a measure is determined by its distribution
 functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
+functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
