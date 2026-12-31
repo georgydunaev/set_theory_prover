@@ -2,7 +2,7 @@
 #
 # How to read the names:
 #   P, line        a set P with a map line from the vectors v of G other than 0 to P; IsProjective says that P is the set of the lines through 0 in G and line v is
-#                  the line through v. projective_exists.obt has such a set
+#                  the line through v. projective_space.obt has such a set
 #   b, q, l, c     for each index a the parts of a frame (IsLineFrame): the affine map x to b(x) + c from E into G is the embedding alpha of the notes, l is the linear
 #                  form that is 1 on its image, and q(v) is the coordinate of the vector v in E, so v = b(q(v)) + l(v) c
 #   frameDomain a  the lines on which l is not 0, that is, the lines that meet the image of alpha: U_alpha in the notes

@@ -39,6 +39,7 @@ here may stand in a file beside the one given.
 | Examples 2.2.12, 2.3.12, 2.4.8 | `polar_coordinates.obt`; general: the Levi-Civita connection of A + q(x) B on E x F (`warped_levi_civita`) |
 | 1.3.17 | `inverse_on_manifold.obt`, for smooth maps, with the derivative read in two charts |
 | Examples 2.6.18, 2.5.3 | `flat_cone.obt`: the metric of the cone; its geodesics are not stated |
+| Examples 1.1.11, 1.2.3 (3) | `projective_charts.obt`, `projective_frames.obt`, `projective_space.obt`: the real projective spaces, over any ordered field with a countable basis |
 | 3.1.6 | the formula is the definition of `curvatureAt` in `chart_curvature.obt` |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. The compactness needs a manifold with several charts: in one chart a complete metric with ric >= (n - 1) s^2 g does not exist |
 
@@ -53,7 +54,7 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December; older files may prove some without a number):
-1.1.9 (classification of 1-manifolds), 1.1.11 and 1.1.15 (projective spaces), 2.6.29, 4.1.8 (Sard), 5.4.4 (the compactness), 5.4.5 (2).
+1.1.9 (classification of 1-manifolds), 1.1.15 (complex projective spaces), 2.6.29, 4.1.8 (Sard), 5.4.4 (the compactness), 5.4.5 (2).
 Slow conversions of `fst x` for x in a concrete product such as R x R: write a function of the pair as a named term
 (`squaredRadius`), let functions take the whole pair (`q x`, not `q (fst x)`), and use the type `PairOf K E F` for the variables.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
