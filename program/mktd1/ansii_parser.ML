@@ -3,7 +3,7 @@
   Colorless ANSII Formula & Class Expression Lexer, Recursive-Descent Parser,
   Formatter, and Alpha-Equivalence Engine for MKTD1A-system (MKTD1A-framework, MKTD1A-theory).
 
-  (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
+  (PROJECT.dev.md: SML portable between Poly/ML and CakeML)
 
   DESIGN SPECIFICATION (GL-059):
     - Consumes colorless ANSII strings (and strips any optional ANSI escape codes

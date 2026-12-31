@@ -15,7 +15,7 @@ and that equality can be eliminated. We also show what \code{leibniz} really ass
 
 \BASE{} has no rule of definition: an abbreviation belongs to the meta-language, and the pedestal sees only the expanded formula, so there is nothing to prove about abbreviations. Equality is primitive, with the axioms \code{refl} and
 \code{leibniz}: $x=y\to(F(x)\to F(y))$, with a metavariable $F$. Comprehension is given by \code{comprehension\_elim} $\forall x\,(x\in\{y\mid F(y)\}\to F(x))$ and \code{comprehension\_intro} $\forall_S x\,(F(x)\to x\in\{y\mid F(y)\})$, where $\forall_S x$ means ``for all sets $x$''.
-We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \emph{have the same members}. The general theorems are in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} and \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}. They do not cover terms that bind variables; here we do.
+We write $a\doteq b$ for $\forall x\,(x\in a\leftrightarrow x\in b)$: $a$ and $b$ \emph{have the same members}. The general theorems are in \sitelink{papers/math/leibniz_equality.pdf}{\emph{Why Leibniz Equality May Be Added}} and \sitelink{papers/math/extension_by_definitions.pdf}{\emph{Extension by Definitions}}. The first paper does not cover terms that bind variables, and the second does not eliminate primitive class terms; here we do both.
 
 \section{Derivations without metavariables}\label{sec:schematic}
 
@@ -135,14 +135,13 @@ $s=t$ use \code{leibniz} on the equations for $s$ and $t$, and in the last case 
 
 (2) \emph{From left to right.} We show for each line $\chi$ of a derivation in $\BASE^s$ that
 $\BASE_0^s\proves\chi^\circ$. The translation commutes with $\to$, $\forall$ and substitution, so the
-instances of the axioms of pure logic and the rules \textsc{mp} and \textsc{gen} are translated into themselves. An instance $\alpha\theta$ of one of the six
-common axioms of class theory becomes the instance of $\alpha^\circ$ by the translated
+instances of the axioms of pure logic and the rules \textsc{mp} and \textsc{gen} are translated into themselves. An instance $\alpha\theta$ of one of the common axioms of class theory becomes the instance of $\alpha^\circ$ by the translated
 substitution. \code{refl} becomes $t^\circ\doteq t^\circ$, which is provable by logic.
 \code{leibniz} becomes $s^\circ\doteq t^\circ\to(\psi^\circ[s^\circ/x]\to\psi^\circ[t^\circ/x])$, an instance of
 Lemma~\ref{lem:leibniz}. \code{extensionality} becomes $\forall a\,\forall b\,(a\doteq b\to a\doteq b)$.
 
 \emph{From right to left.} \BASE{} proves each axiom of $\BASE_0^s$: (E) and (C) follow from
-\code{extensionality} and \code{leibniz}. For the other six axioms, an instance in the
+\code{extensionality} and \code{leibniz}. For the other axioms of class theory, an instance in the
 language without $=$ is the translation of an instance in \BASE{}, and these are equivalent by~(1). So $\BASE\proves\varphi^\circ$, and
 $\BASE\proves\varphi$ by~(1).
 

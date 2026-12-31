@@ -4,13 +4,13 @@
 \newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
 \newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
 \title{Classes without Replacement: MKTD3}
-\papersummary{The axioms about classes that MKTD3 postulates do not give replacement or limitation of size; a model, and what this means for ordinals and for the basic theorems.}
+\papersummary{The other class axioms of MKTD3 do not give replacement or limitation of size, as a model shows; so MKTD3 has limitation of size as an axiom.}
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-\MKTDthree{} postulates Tarski's axiom, but neither replacement nor limitation of size. We give a model which shows that replacement does not follow, and say which basic theorems the library has and what can be done about ordinals.
+\MKTDthree{} postulates limitation of size. We give a model which shows that without this axiom replacement does not follow from the others, and say which basic theorems the library has and what this means for ordinals.
 \end{abstract}
 
 \section{Basic theorems}
@@ -31,7 +31,7 @@ classes, and whose proof is the recursor of the type.
 The limitation of size in the theorem below is the axiom of von Neumann \cite{Neumann25}: a class is proper iff $V$ injects into it. Stages of the cumulative hierarchy as models were studied by Zermelo \cite{Zermelo30}.
 
 Let $A_3$ be the theory with classes whose axioms are comprehension for all formulas and the statements that \MKTDthree{}
-postulates about classes: extensionality, a subclass of a set is a set, power sets, regularity, $\omega$ is
+postulates about classes, except limitation of size: extensionality, a subclass of a set is a set, power sets, regularity, $\omega$ is
 a set, pairs, unions, Tarski's axiom, global choice. Replacement is not in the list.
 
 \begin{theorem}[Replacement is not derivable]\label{thm:norepl}
@@ -62,19 +62,19 @@ implies $\kappa_n<\beta$, and no $\beta<\lambda$ is greater than all $\kappa_n$.
 fails as well.
 \end{proof}
 
-In this model $\On$ is $\lambda$, and the class $\On$ is the union of $\omega$ many sets. This is one reason why the theorems on
-cardinals and transfinite recursion of Morse--Kelley theory cannot be copied to \MKTDthree{} without a new axiom.
+In this model $\On$ is $\lambda$, and the class $\On$ is the union of $\omega$ many sets. Therefore \MKTDthree{} has the axiom \code{axm\_size\_limitation}: a class $X$ with $|X|\in|V|$ is a set. With it
+replacement (\libthm{MKTD3}{thm_replacement}) and von Neumann's form (\libthm{MKTD3}{thm_limitation_of_size}) are theorems.
+
 The theorem has two restrictions. First, the theorem speaks about the nine axioms as sentences of a theory of classes
 in first-order logic. \MKTDthree{} also postulates some laws of logic and of its type theory; the report
-\sourcefile{docs/generated/MKTD3_AXIOM_FOOTPRINT.txt}{docs/generated/MKTD3\_AXIOM\_FOOTPRINT.txt} lists them. Every postulate about classes is one of the nine axioms or has a checked proof from the others (the report calls these eliminable). For example,
+\sourcefile{docs/generated/MKTD3_AXIOM_FOOTPRINT.txt}{docs/generated/MKTD3\_AXIOM\_FOOTPRINT.txt} lists them. Every postulate about classes is one of the nine axioms or \code{axm\_size\_limitation}. For example,
 $|\omega|=\omega$ and $|\On|=\On$ are theorems (\libthm{MKTD3}{thm_cardinality_of_omega}, \libthm{MKTD3}{thm_cardinality_of_ordinals}). \MKTDthree{} also has dependent types, and we do not prove here that its
 type theory adds nothing. Second, the model shows that replacement is not provable from the list, not that it is refutable: the universe $V$ satisfies the list and replacement together.
 
 \section{Ordinals}
 
-The proof of transfinite recursion on all ordinals in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} uses replacement, so it does not carry over. By Tarski's axiom any two ordinals lie in a universe that is a set; replacement is needed only for
-images of elements of this universe inside it, where tightness provides it. This is the natural way to
-the same operations here. Which of them the library contains is shown by the generated pages, not by this paper. Theorems about
-all ordinals and cardinals are not claimed.
+The proof of transfinite recursion on all ordinals in \sitelink{papers/math/ordinal_arithmetic.pdf}{\emph{Ordinal Arithmetic}} uses replacement, so in
+\MKTDthree{} it needs \code{axm\_size\_limitation}. The library has it as \libthm{MKTD3}{thm_transfinite_recursion}, for steps whose
+values lie in a given class. Which operations on ordinals the library contains is shown by the generated pages, not by this paper.
 \bibliography{references}
 \end{document}

@@ -38,7 +38,8 @@ Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseL
   power, omega and the rest are SML values that expand to class terms. A definition is an
   abbreviation, eliminated by expansion; the pedestal has no rule of definition. An earlier draft had
   one, with existence axioms, and it was dropped.
-- `[WHY]` No metatheorem about BASE is formalised. The theorem
+- `[WHY]` The pedestal contains no metatheorem about BASE. The deduction theorem and the correctness of a proof checker for BASE
+  are proved in theory files (`../obt/checkers/base_deduction_theorem.obt`, `base_checker_correct.obt`). The theorem
   `class_term_unique` says inside BASE that {y | F(y)} is the only class with its elements.
 - `[WHY]` `isSingleValued` and `isOneToOne` quantify over sets. {x, y} = {x} for a proper class y, so
   (x, y) = (x, x); over all classes no f with some (x, x) in it would be single-valued.

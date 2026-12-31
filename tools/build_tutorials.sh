@@ -4,7 +4,7 @@
 #   bash tools/build_tutorials.sh            # run the examples, then typeset the PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
 #
-# [WHY] Define, then generate (AGENTS.md principle 2): the command outputs printed in the
+# [WHY] Define, then generate: the command outputs printed in the
 # tutorials are not typed by hand. This script runs each example command and writes its output
 # (and exit code) to docs/explain/tutorials/out_*.tex, which the tutorials \input. A tutorial therefore
 # shows what the tools print at build time, and a wrong example shows up as a wrong output.
@@ -23,7 +23,7 @@ capture() {
     printf '%s\n' "${raw}" | sed 's/\x1b\[[0-9;]*m//g' | python3 -c '
 import sys, unicodedata
 rep = {"✓": "ok", "✗": "x", "→": "->", "—": "--", "–": "-", "⊢": "|-", "⟶": "->", "⟷": "<->", "∀": "all ",
-       "∃": "ex ", "∧": "&", "∨": "|", "¬": "~", "∈": "in", "⊥": "False", "↔": "<->",
+       "∃": "ex ", "∧": "&", "∨": "|", "¬": "~", "∈": "in", "∉": "notin", "⊥": "False", "↔": "<->",
        "ε": "eps", "ω": "omega", "∅": "empty", "∩": "^", "∁": "compl ", "⋃": "Union ",
        "×": "x", "⟨": "<", "⟩": ">"}
 for line in sys.stdin:
@@ -56,7 +56,7 @@ if [ "${1:-}" != --no-run ]; then
   capture mktd1_proofs_fail ./obelisk check examples/tutorial/mktd1_wrong_step.mktd1
   capture mktd1_fail bash tools/mktd1_check.sh examples/tutorial/mktd1_wrong_proof.ML
   for s in nbgt base; do
-    capture ${s}_session bash -c "cd program && timeout 100 poly -q --use ../examples/tutorial/${s}_first_steps.ML </dev/null | sed -n '/^=====BEGIN/,/^=====END/p' | sed '1d;\$d'"
+    capture ${s}_session bash -o pipefail -c "cd program && timeout 100 poly -q --use ../examples/tutorial/${s}_first_steps.ML </dev/null | sed -n '/^=====BEGIN/,/^=====END/p' | sed '1d;\$d'"
   done
 fi
 

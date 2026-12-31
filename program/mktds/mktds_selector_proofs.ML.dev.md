@@ -32,8 +32,8 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
   (`provability_is_operator`, `mktds_provability_conditions.ML`); for the coded class theory nothing proves them.
 - `[WHY]` The last part of `isProofFormula` is the rule for "for some x": from e ⟶ c follows b(a) ⟶ c. It is stated for the two
   sentences c that the proofs use. For each c it would be false: c = e contains the variable.
-- `[WHY]` `isProvabilityOperator` speaks of all sets a. A provability predicate of arithmetic is extended by reading every set that is no
-  formula of arithmetic as ⊥ (an argument on paper).
+- `[WHY]` `isProvabilityOperator` speaks of all sets a. For PA the operator speaks of `tree_part(a)`, which is a tree for
+  each set a (`provability_is_operator`).
 
 ## Explicit selectors
 
@@ -145,8 +145,8 @@ used: the model gives a truth value to every set.
 - `[WHY]` An argument is cut down to its natural numbers, `number_part`, before a function takes it. The meaning of a junk code can be a proper class, and
   a pair with a proper class is equal to another pair.
 - An equation is true if both sides have the same `number_part`. For terms this is equality of their values: `term_value_is_natural`.
-- `[WHY]` `recursion` proves one theorem on recursion along the elements of sets, with classes as values, for each step that is given. + and * on omega and
-  the meaning are its three uses. It takes the union of the partial solutions on transitive classes, which needs comprehension for formulas with quantifiers
+- `[WHY]` `recursion` proves one theorem on recursion along the elements of sets, with classes as values, for each step that is given. + and * on omega and the meaning use it here; in other
+  files the stages, the values put into codes, `iterate` and `tree_part` use it too. It takes the union of the partial solutions on transitive classes, which needs comprehension for formulas with quantifiers
   over classes. The end of the recursion comes from regularity.
 - `[WHY]` Regularity is needed: a set a with a = (a ⟶ ⊥) would be a formula that is true exactly if it is false, and the propositional axioms for
   a prove ⊥.

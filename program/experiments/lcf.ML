@@ -1,6 +1,6 @@
-(* Obelisk Sound LCF Architecture (Logic for Computable Functions) *)
-(* Implements Robin Milner's LCF kernel paradigm with sealed abstract theorem types *)
-(* Guaranteed termination: No infinite loops, total inference rules, sound deduction *)
+(* An experiment in the style of Robin Milner's LCF: theorems are an abstract type.
+   `axiom` accepts every formula, so a theorem is only as good as the axioms that were given.
+   The rules raise Fail on wrong premises. Soundness is not proved. *)
 
 structure LCFKernel :> sig
   type form
@@ -79,7 +79,7 @@ struct
   fun impl_intro p (Thm (h, q)) =
       Thm (List.filter (fn x => not (form_eq (x, p))) h, Impl (p, q))
 
-  (* Biconditional Introduction & Elimination (IffI from mktd1/main/all.ML:9071) *)
+  (* Biconditional Introduction & Elimination *)
   fun iff_intro (Thm (h1, Impl (p1, q1))) (Thm (h2, Impl (q2, p2))) =
       if form_eq (p1, p2) andalso form_eq (q1, q2) then
         Thm (h1 @ h2, Iff (p1, q1))

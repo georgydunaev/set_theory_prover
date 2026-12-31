@@ -6,7 +6,7 @@ The dependent-type system over MK with global choice and Tarski's axiom; defined
 - `pedestal/`: the trusted base; its files and their load order are in `../../FACTBOOK.md`, section 13 (invariants in `dependent_typechecker.ML.dev.md`).
 - `theories/`: the library, written in `.mktd3` files (`library.mktd3`, `pedestal_term_reader.ML.dev.md`; repeated patterns: `nbg_repetitions.ML`), and the
   writers of theory files (`.obt`).
-- `library/`: `library_base.ML` (constants, postulates, proof search) and `verified_theorems.ML`, which
+- `library/`: `library_base.ML` (term constructors, types of the symbols, proof search) and `verified_theorems.ML`, which
   reads the records from `theories/library.mktd3`; `nbg_*.mktd3`: proof expressions about classes, no entries of the
   library, each file using the one before it, from `nbg_basic.mktd3` to `nbg_ordinals.mktd3`; two programs on
   quotation, `nbg_quat_*.ML`.

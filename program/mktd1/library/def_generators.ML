@@ -7,8 +7,7 @@
   uniform certificate, so its unfolding equivalence and (for comprehension-shaped class
   operators F(X) = { w : Class | phi(w, X) }) its membership characterisation
   (z in F(X)) <-> ((z set) /\ phi(z, X)) follow one deterministic derivation.
-  Before this module every such lemma was assembled by hand (e.g. thm_in_power_iff in
-  power_and_union_members.ML), together with five local copies of
+  Before this module every such lemma was assembled by hand (e.g. the members of a power class), together with five local copies of
   close_forall_direct and three of iff_intro_ctx.
 
   Trust: this file adds NO rules and NO axioms.  Every function only composes existing

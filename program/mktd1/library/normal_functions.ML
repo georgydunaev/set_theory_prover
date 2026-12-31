@@ -1,4 +1,6 @@
-(* Normal functions, fixed points and the Veblen property. *)
+(* Normal functions, fixed points and the Veblen property.
+   As stated, no class is normal or has the Veblen property: the conditions speak about every ordinal class, also ON,
+   where a class has the value V. *)
 use "mktd1/library/checked_twice.ML";
 use "mktd1/library/limit_ordinals.ML";
 

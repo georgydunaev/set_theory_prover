@@ -28,7 +28,7 @@
 
 (* [WHY] PLAN 11 step 4 (#8422, decision mktd3/two-stages): the records are read from the .mktd3 files of
    program/mktd3/theories (library.mktd3 and the files it uses), which are their only source. library_base.ML
-   stays SML: the constants, postulates and search procedures of the prover. The loader works from the
+   stays SML: the term constructors, the types of the symbols and the search procedures of the prover. The loader works from the
    repository root and from program/. *)
 fun mktd3Path (dir : string) (file : string) : string =
   case List.find (fn d => OS.FileSys.access (d ^ file, []))
@@ -406,8 +406,8 @@ struct
   val mktd3PostulateTable : (string * string * string) list = [
     ("pst_dneg_elim", "logic", ("double negation elimination (" ^ nameMKTD1A ^ " axm_prop_excluded_middle)")),
     ("pst_peirce", "logic", "Peirce's law"),
-    ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is its graph"),
-    ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a family with a set domain"),
+    ("pst_funext", "type theory", "function extensionality (" ^ DependentSyntax.largeTypeWord ^ "_0); holds in the set model, where a function is determined by its values"),
+    ("pst_funext_small", "type theory", "function extensionality for a domain in " ^ DependentSyntax.smallTypeWord ^ "_0, the strict form of pst_funext used by " ^ nameMKTD2 ^ "; holds in the model of " ^ nameMKTD2 ^ ", where such a function is a class of pairs that is determined by its values"),
     ("pst_proof_irrelevance", "type theory", "any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}")
   ]
 

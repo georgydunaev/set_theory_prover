@@ -42,9 +42,10 @@ telescopes provided substitution preserves strictness.
 
 \textbf{Obligation (S).} If $A$ and $t$ are strict and $\sigma$ consists of strict terms,
 then $A[\sigma]$ and $t[\sigma]$ are strict. The rules are local, except R1, which asks a
-domain to be set-elemented. A set-elemented type stays set-elemented under substitution of
+domain to be set-elemented, and R4, which asks the arities to be small. A set-elemented type stays set-elemented under substitution of
 terms for data variables, because the formers that make a type set-elemented (small types,
-$\Set$, $\Nat$, $\Prop$, pairs, sums, lists and trees of such) are preserved by substitution.
+$\Set$, $\Nat$, $\Prop$, pairs, sums, lists and trees of such, functions
+from a small type to such, and W-types with such labels and small arities) are preserved by substitution.
 Instantiating a schema's type parameter is not a substitution of this category; it is a
 separate step, since the instance must satisfy R1 again.
 

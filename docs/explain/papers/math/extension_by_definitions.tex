@@ -171,15 +171,18 @@ $Q:(\ab{Class}\to\ab{Prop})\to\ab{Prop}$ be a predicate symbol whose argument is
 The checker accepts $Q\,(d\,c)$ and \emph{refuses} its unfolding $Q\,((\lambda x.\lambda y.\,R\,y\,x)\,c)$: in an application of a
 $\lambda$-term only the binders that receive an argument are parameters, and $\lambda y$ receives none. It accepts $Q\,(\lambda y.\,R\,y\,c)$, the result
 of the $\beta$-step.
-\item \emph{An arity of a $\ab{W}$-type is a small type.} This is preserved. If the family is $d$ itself, then $d:D\to\ab{SmallType}\,m$,
-and the body of $b$ was accepted at the type $\ab{SmallType}\,m$ by the same test of smallness. Otherwise the test looks at a type in which $d$ occurs, and it unfolds definitions itself.
-\item \emph{$\ab{LargeType}\,i$ does not occur in a term.} This is preserved, as it does not occur in $b$ outside the domains of
-parameters. A parameter of $b$ that receives an argument is not a subterm of the result in the sense of the checker.
+\item \emph{An arity of a $\ab{W}$-type is a small type.} This is preserved. If the family is $d$ itself, then $d:D\to\ab{SmallType}\,m$ or $d:D\to\ab{Prop}$. In the first case
+the body of $b$ was accepted at the type $\ab{SmallType}\,m$ by the same test of smallness; in the second it is a proposition, and propositions are small. Otherwise the test looks at a type in which $d$ occurs, and it unfolds definitions itself.
+\item \emph{$\ab{LargeType}\,i$ does not occur in a term, and no $\lambda$-term computes a large type.} The first part is preserved,
+as $\ab{LargeType}\,i$ does not occur in $b$ outside the domains of parameters, and a parameter of $b$ that receives an argument is not a
+subterm of the result in the sense of the checker. The second part is not preserved: for $d:\ab{SmallType}\,0:=b$ the checker accepts
+$\lambda n{:}\ab{Nat}.\,d$, but it can refuse $\lambda n{:}\ab{Nat}.\,b$, because it infers the type $\ab{LargeType}\,0$ for $b$. An example is
+\code{NatWS}.
 \item \emph{A symbol is not a value.} An occurrence of $d$ as a value is allowed only if $A$ is the type of values. The term $b$ has the same type, and the type of an application of $d$ does not change when $d$ is unfolded. So this is preserved.
 \end{enumerate}
 
 So unfolding alone does not respect the first restriction when a definition with several parameters is applied to some of them
-and the result is the argument of a symbol. The refused term and the accepted one are convertible, and the theorem above
-holds for both in \MKTDthree{}. We do not prove that contracting the new $\beta$-redexes is always enough.
+and the result is the argument of a symbol, and it does not respect the third one when a defined small type is the body of a $\lambda$-term. The refused term and the accepted one are convertible, and the theorem above
+holds for both in \MKTDthree{}. Contracting the new $\beta$-redexes is not always enough: in the example \code{NatWS} there is none.
 \bibliography{references}
 \end{document}

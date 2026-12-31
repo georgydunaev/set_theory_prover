@@ -6,8 +6,7 @@
   Dual CakeML & Poly/ML Compatibility Mandate (User Directive #16).
   Zero emojis, zero non-ASCII string literals.
 
-  Constructs systematic refutation trees for first-order and propositional
-  sequent calculus. Closes branches when dual signed formulas T(phi) and F(phi)
+  Constructs systematic refutation trees for propositional sequent calculus. Closes branches when dual signed formulas T(phi) and F(phi)
   collide, producing certified tableau closure proofs.
 **)
 

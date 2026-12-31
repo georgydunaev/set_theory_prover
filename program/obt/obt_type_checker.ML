@@ -6,7 +6,7 @@
   [WHY] The .obt format is independent of the MKTD3 pedestal, general and simple. So this file
   loads nothing. The rules of a file are assumptions: the type checker sees that they are well formed, not
   that they are consistent. A theorem is proved from the rules above it.
-  [WHY] Simplicity before speed: nothing is remembered between comparisons. Only the rules of a symbol are found through an index.
+  [WHY] Simplicity before speed: only the last answers of `infer` are remembered. Only the rules of a symbol are found through an index.
   Language and method: obt_type_checker.ML.dev.md.
 **)
 
@@ -17,7 +17,7 @@ struct
   (* ---- names of variables ---- *)
 
   (* [WHY] The names of program/shared/libs/display_name.ML, repeated because this file loads nothing;
-     tests/test_obt_type_checker_obt.py compares the two. The second list: letters that alone are signs of the notation. *)
+     tests/obt_labels.ML compares the two. The second list: letters that alone are signs of the notation. *)
   val greekLetters =
     ["alpha", "beta", "gamma", "delta", "zeta", "eta", "theta", "kappa", "mu", "nu", "xi", "pi", "rho", "sigma", "tau",
      "upsilon", "phi", "chi", "psi", "Gamma", "Delta", "Theta", "Lambda", "Xi", "Upsilon", "Phi", "Psi", "Omega"]

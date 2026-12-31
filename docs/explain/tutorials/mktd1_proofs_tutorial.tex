@@ -10,8 +10,8 @@
 \vspace{-2em}
 
 \section*{What you get}
-MKTD1A is a system of Obelisk for \emph{Morse--Kelley class theory}: sets and classes, the usual foundation of
-mathematics. You write a proof in steps, as on paper: take a variable, assume a premise, show the conclusion.
+MKTD1A is a system of Obelisk for \emph{Morse--Kelley class theory}: sets and classes. It is a stronger relative of ZFC,
+the usual foundation of mathematics. You write a proof in steps, as on paper: take a variable, assume a premise, show the conclusion.
 Obelisk checks each step. This tutorial proves three facts:
 \begin{enumerate}[nosep]
 \item if $z\in A$ and $z\in B$, then $z\in B$ and $z\in A$;
@@ -77,8 +77,8 @@ qed;
 \texttt{examples/tutorial/mktd1\_wrong\_step.mktd1} claims that $A\subseteq B$ and $x\in B$ give $x\in A$, and
 justifies it with the assumption \texttt{m}, which says $x\in B$:
 \input{out_mktd1_proofs_fail}
-The answer names the line and the step, the formula that was needed and the formula that the justification proves. Nothing
-false can be proved by accident: a file counts as checked only when every step is accepted.
+The answer names the line and the step, the formula that was needed and the formula that the justification proves. A wrong step
+is not passed over: a file counts as checked only when the pedestal accepts every step.
 
 \section{A proof by contradiction}
 \begin{lstlisting}[style=nbg]

@@ -1,7 +1,7 @@
 # Notes for the libraries of MKTD1A (`program/mktd1/library/`)
 
 What a library is and how it names those that it uses: `docs/reference/LIBRARIES.md`. `foundations.ML` lists all of them in
-an order in which they can be loaded. Which theorem or definition is where: `grep -rl NAME program/mktd1/library`; each
+an order in which they can be loaded. Which theorem or definition is where: `grep -rl NAME program/mktd1/library program/mktd1/theories`; each
 library says in its first comment what it is about.
 
 ## Rules for proofs in Standard ML (else `excErr`)

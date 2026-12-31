@@ -34,10 +34,11 @@ tokens, \code{\%syntax} says which sequences of tokens belong to the format.
 
 \begin{definition}[Tokens]\label{def:tokens}
 The first part is a list of pairs $(K_i,r_i)$ of a class and a regular expression: \code{[...]} is one byte of a set, \code{[\textasciicircum ...]}
-one byte outside it, \code{|} is a choice, \code{*}, \code{+}, \code{?} are repetitions, and \code{\textbackslash} takes the next
+one byte outside it, \code{|} is a choice, \code{*}, \code{+}, \code{?} are repetitions, \code{\{2,\}} is a repetition of at least
+two, \code{(...)} groups, \code{(?!$r$)} takes nothing and holds where no piece in the language of $r$ starts, and \code{\textbackslash} takes the next
 sign literally (\code{\textbackslash n}, \code{\textbackslash t}, \code{\textbackslash v}, \code{\textbackslash f}, \code{\textbackslash r} are the control characters).
-At a place of a text, let $\ell$ be the greatest length of a nonempty piece that starts there and is
-in the language of some $r_i$; let $i$ be the least index whose language has the piece $w$ of length $\ell$. Then the next
+At a place of a text, let $\ell$ be the greatest length of a nonempty piece that starts there and is matched
+there by some $r_i$; let $i$ be the least index whose $r_i$ matches the piece $w$ of length $\ell$ there. Then the next
 token is $(K_i,w)$, and the rest of the text is cut in the same way. Tokens of the class \code{skip} are left
 out. If no such piece exists, the text is not cut into tokens and is not in the format.
 \end{definition}

@@ -255,7 +255,7 @@ End ;
 # [WHY] as sameForm in base_checker.obt: the runtime sees at once that two parts are one object in memory
 
 # t by its form: yes for the parts, if t has the form of the name; else no. [WHY] One rule for each constructor, and none for "all the
-# rest": as an equation such a rule contradicts the others (base_checker.obt.dev.md, "What is proved").
+# rest": as an equation such a rule contradicts the others (mktds_checker.obt.dev.md, "Choices").
 Const onOp (A : type) (t : Tm) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A t (k. ts. (yes k ts)) no) : A ;
   Computation
     (A : type) (n : Nat) (yes (k : Op) (ts : (List Tm)) : A) (no : A) |- (onOp A (bound n) (k. ts. (yes k ts)) no) =COMP= no : A ;
