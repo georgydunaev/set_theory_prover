@@ -8,12 +8,13 @@
 #
 # [WHY] No approximation from above and below: with the tent q(s) = 2 - 2 |s| on [-1, 1], whose integral is known, and the strip w, w(s) (q(s) + q(s - 1)) = 2 w(s) and
 # (w(s) + w(s + 1)) q(s) = q(s). The left sides have the same integral, because the integral does not change under translations.
-use "cube_weights.obt" ;
+use "cube_tiles.obt" ;
 use "tent_integral.obt" ;
 use "bell_product.obt" ;
 use "iterated_weight.obt" ;
 use "averaged_translates.obt" ;
 use "../analysis/power_coordinates.obt" ;
+use "../functional_analysis/hilbert_space.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -46,6 +47,9 @@ Schema strip_nonneg (s : Scalar) : 0 <= w s :=
     (a. (fle_of_eq (eq_sym (eq_trans (eq_map2 (x. y. x - y) (zero_below_zero iH a) (zero_below_zero iH (negative_after_shift (flt_le_trans a (fst (fzero_lt_one K)))))) (calc 0 - 0 = 0 by algebra)))))
     (fle_or_lt 0 s)) ;
 Schema flt_of_sub_neg (s : Scalar) (l : s - 1 < 0) : s < 1 := (flt_eq K (s - 1 + 1) s (0 + 1) 1 (calc s - 1 + 1 = s by algebra) (calc 0 + 1 = 1 by algebra) (flt_add l)) ;
+Schema wide_strip_nonneg (t : Scalar) (t0 : 0 <= t) (s : Scalar) : 0 <= strip K H t s :=
+  (or_elim (a. (fle_of_eq (eq_sym (eq_trans (eq_map2 (x. y. x - y) (one_from_zero K H iH s (fle_eq (calc 0 + 0 = 0 by algebra) (calc s - t + t = s by algebra) (fle_add_both a t0))) (one_from_zero iH a)) (calc 1 - 1 = 0 by algebra)))))
+    (a. (fle_eq refl (eq_sym (eq_trans (eq_map (y. H s - y) (zero_below_zero iH a)) (calc H s - 0 = H s by algebra))) (fst (ray_step_values iH s)))) (fle_or_lt 0 (s - t))) ;
 Schema strip_at_most_one (s : Scalar) : w s <= 1 :=
   (fle_trans (fle_eq K (-(H (s - 1)) + H s) (H s - H (s - 1)) (0 + H s) (H s) (calc -(H (s - 1)) + H s = H s - H (s - 1) by algebra) (calc 0 + H s = H s by algebra) (fle_add (fneg_nonpos (fst (ray_step_values iH (s - 1)))))) (snd (ray_step_values iH s))) ;
 Schema where_strip_is_zero (s : Scalar) (e : w s = 0) : w s * (q s + q (s + (-1))) = w s + w s := (eq_trans (eq_map (z. z * (q s + q (s + (-1)))) e) (eq_trans (calc 0 * (q s + q (s + (-1))) = 0 + 0 by algebra) (eq_sym (eq_map (z. z + z) e)))) ;
@@ -206,4 +210,10 @@ Schema unit_cube_total (n : Nat) : IsUnitVolume em K complete J v cl un ul cns u
   (nat_rec (n. IsUnitVolume em K complete J v cl un ul cns uxs H iH n)
     (integral_is_simple em K complete (Vec (normedPower K zero)) (fn (f : NumFun K (Vec (normedPower K zero))) => IsBump K (normedPower K zero) f) (powerIntegral K J zero) (power_integral S zero) (fn (x : Vec (normedPower K zero)) => 1) (constant_on_point em complete v cl un ul cns uxs iH))
     (n. o. (next_cube_total em complete (power_integral S) S (cns (succ n)) un (uxs n) (uxs (succ n)) iH (power_has_coordinates K n) o (unit_strip_total em complete v cl un ul iH))) n) ;
+End ;
+
+Section (K : OrderedField) (F : NormedSpace K) (co : (Pi (i : Nat) (x : (el (vecs F))) -> (rel (ring K)))) (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (iH : IsIndicator K (rel (ring K)) (fn (s : (rel (ring K))) => (fle K (rzero (ring K)) s)) H) (N : Nat) ;
+open normed_signs K ;
+Schema large_box_nonneg (m : Nat) : (Forall (x : Vec F) -> 0 <= (largeBox K F co H (fnat K N) m) x) :=
+  (nat_rec (m. (Forall (x : Vec F) -> 0 <= (largeBox K F co H (fnat K N) m) x)) (fn (x : Vec F) => (fst (fzero_lt_one K))) (m. o. (fn (x : Vec F) => (fmul_nonneg (o x) (wide_strip_nonneg iH fnat_nonneg)))) m) ;
 End ;
