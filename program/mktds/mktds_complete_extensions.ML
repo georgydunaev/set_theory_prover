@@ -312,7 +312,7 @@ struct
           in from_stage [stage_set hn, set_of a, set_of b] hm (element c) (fn s => App (Known th, App (Known later_, s))) end
         val cases = allInE (allInE MKTDSArithmeticDivisibility.numerals_compare hn) hm
         val (p, q) = case concl cases of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "together"
-      in orE2 cases (members (assume p, fn (hk, e) => k (hn, up (hm, hn) (hk, e) (a, th1), th2)))
+      in orE2 cases (members (open_def (assume p), fn (hk, e) => k (hn, up (hm, hn) (hk, e) (a, th1), th2)))
            (members (assume q, fn (hk, e) => k (hm, th1, up (hn, hm) (E.succ_numeral hk, e) (b, th2)))) end
     val [ha, hb, hc] = List.map (fn v => assume (mem v codes)) [va, vb, vc]
     val limit_has_codes = close_def_with [x] (sub limit_ codes) (allInI x limit_ (andE1 (A.out_of (assume (mem vx limit_)))))
