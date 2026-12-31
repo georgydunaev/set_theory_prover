@@ -1,0 +1,153 @@
+# Shortest geodesics on a complete manifold: Bär, Differential Geometry, Theorem 5.3.2 (Hopf-Rinow), with several charts.
+#
+# How to read the names:
+#   RayNear        near the time t the curve gamma on M is, in the chart a, the geodesic X with the velocity V of the length 1
+#   IsUnitRay      gamma is such a geodesic near each time, so for all times
+#   RaysExist      M is geodesically complete: from each point in each direction of the length 1 there is a unit ray
+#
+# Main statements:
+#   MAIN
+#
+# The proof is that of the notes and of shortest_geodesic.obt: the first step gives a ray gamma. Let d be the distance of x and q. The set of the times t <= d with
+# distance of gamma(t) and q at most d - t is closed, and a second small step at gamma(t) has no corner, so it goes on along gamma. So t = d is reached.
+# [WHY] Only what happens near one time is computed in a chart, and there only one chart is used.
+# Premises: excluded middle, the supremum law, unique choice, that two proofs of a proposition are equal, and that E is complete, like a space of finite dimension,
+# and has cluster points.
+use "first_step_on_manifold.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+# ---- times ----
+Schema spread_times (c : Scalar) (c0 : 0 <= c) (a t b : Scalar) (ta : a < t) (tc : t + c < b) : (Exists (e : Scalar) * Both (0 < e) (TimesInto K c (0 - e) (1 + e) (a - t) (b - t))) :=
+  (exists_elim (q. x. (exists_elim (e. y. (exists_intro (e. Both (0 < e) (TimesInto K c (0 - e) (1 + e) (a - t) (b - t))) e (both (0 < e) (TimesInto K c (0 - e) (1 + e) (a - t) (b - t)) (fst y)
+      ((fn (s : c * e < q) => (fn (u : Scalar) (i : 0 - e < u) (j : u < 1 + e) => (both (a - t < c * u) (c * u < b - t)
+        (flt_le_trans K (a - t) (c * (0 - e)) (c * u)
+          (flt_eq K (c * e + (a - t - c * e)) (a - t) (t - a + (a - t - c * e)) (c * (0 - e)) (calc c * e + (a - t - c * e) = a - t by algebra) (calc t - a + (a - t - c * e) = c * (0 - e) by algebra)
+            (flt_add K (c * e) (t - a) (a - t - c * e) (flt_le_trans K (c * e) q (t - a) s (fst (snd x)))))
+          (fmul_le K (0 - e) u c c0 (fst i)))
+        (fle_lt_trans K (c * u) (c * (1 + e)) (b - t) (fmul_le K u (1 + e) c c0 (fst j))
+          (flt_eq K (c * e + c) (c * (1 + e)) (b - (t + c) + c) (b - t) (calc c * e + c = c * (1 + e) by algebra) (calc b - (t + c) + c = b - t by algebra)
+            (flt_add K (c * e) (b - (t + c)) c (flt_le_trans K (c * e) q (b - (t + c)) s (snd (snd x)))))))))
+        ((snd y) e (fst y) (fle_refl K e))))))
+    (share_under K c c0 q (fst x)))) (smaller_above K (t - a) (b - (t + c)) 0 (fsub_pos K a t ta) (fsub_pos K (t + c) b tc))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (X V : Path K E) (a b : (rel (ring K))) (h : IsGeodesic K E W (acceleration K E G) X V a b) ;
+open normed_signs K ;
+
+# ---- parts of a geodesic in one chart ----
+Schema geodesic_later (t : Scalar) : (IsGeodesic K E W (acceleration K E G) (laterBy K E X t) (laterBy K E V t) (a - t) (b - t)) :=
+  (fn (u : Scalar) (i : a - t < u) (j : u < b - t) => ((fn (at' : Both (W (X (t + u))) (Both (HasSlopeAt K E X (t + u) (V (t + u))) (HasSlopeAt K E V (t + u) ((acceleration K E G) (vpair K E E (X (t + u)) (V (t + u))))))) =>
+      (both (W (X (t + u))) (Both (HasSlopeAt K E (laterBy K E X t) u (V (t + u))) (HasSlopeAt K E (laterBy K E V t) u ((acceleration K E G) (vpair K E E (X (t + u)) (V (t + u)))))) (fst at')
+        (both (HasSlopeAt K E (laterBy K E X t) u (V (t + u))) (HasSlopeAt K E (laterBy K E V t) u ((acceleration K E G) (vpair K E E (X (t + u)) (V (t + u)))))
+          (later_slope K E X t u (V (t + u)) (fst (snd at'))) (later_slope K E V t u ((acceleration K E G) (vpair K E E (X (t + u)) (V (t + u)))) (snd (snd at'))))))
+    (h (t + u) (flt_eq K (a - t + t) a (u + t) (t + u) (calc a - t + t = a by algebra) (calc u + t = t + u by algebra) (flt_add K (a - t) u t i))
+      (flt_eq K (u + t) (t + u) (b - t + t) b (calc u + t = t + u by algebra) (calc b - t + t = b by algebra) (flt_add K u (b - t) t j))))) ;
+Schema landing_inside (t c : Scalar) (ta : a < t) (c0 : 0 <= c) (tc : t + c < b) : IsLandingAt K E W G (X t) (c \Scaling_E V t) (X (t + c)) :=
+  proof
+    obtain (e : Scalar) where s by spread_times K c c0 a t b ta tc
+    let Y := (rescaled K E (laterBy K E X t) c)
+    let U := (rescaledVelocity K E (laterBy K E V t) c)
+    have geo : (IsGeodesic K E W (acceleration K E G) (rescaled K E (laterBy K E X t) c) (rescaledVelocity K E (laterBy K E V t) c) (0 - e) (1 + e)) by
+      geodesic_rescaled K E W (acceleration K E G) (acceleration_spray K E W G k) (laterBy K E X t) (laterBy K E V t) (a - t) (b - t) (geodesic_later K E W G k X V a b h t) c (0 - e) (1 + e) (snd s)
+    have zero : t + c * 0 = t by algebra
+    have one' : t + c * 1 = t + c by algebra
+    have all : (RayTo K E W (acceleration K E G) (X t) (c \Scaling_E V t) (X (t + c))  Y U (0 - e) (1 + e)) by
+      (proof
+         show
+           (Both (Both (Both (0 - e < 0) (1 < 1 + e)) (IsGeodesic K E W (acceleration K E G) Y U (0 - e) (1 + e)))
+              (Both (Both (Y 0 =_E X t) (U 0 =_E c \Scaling_E V t)) (Y 1 =_E X (t + c))))
+ by (both (Both (0 - e < 0) (1 < 1 + e)) (IsGeodesic K E W (acceleration K E G) Y U (0 - e) (1 + e))
+          (both (0 - e < 0) (1 < 1 + e) (fbelow K 0 e (fst s)) (flt_eq K (0 + 1) 1 (e + 1) (1 + e) (calc 0 + 1 = 1 by algebra) (calc e + 1 = 1 + e by algebra) (flt_add K 0 e 1 (fst s))))
+          geo)
+ and (both (Y 0 =_E X t) (U 0 =_E c \Scaling_E V t) (eq_map Scalar (Vec E) (z. X z) (t + c * 0) t zero)
+            (eq_map Scalar (Vec E) (z. c \Scaling_E V z) (t + c * 0) t zero))
+ and (eq_map Scalar (Vec E) (z. X z) (t + c * 1) (t + c) one') qed)
+    show IsLandingAt K E W G (X t) (c \Scaling_E V t) (X (t + c)) by
+      (exists_intro (c'. (Exists (d : Path K E) (a b : Scalar) * (RayTo K E W (acceleration K E G) (X t) (c \Scaling_E V t) (X (t + c))  c' d a b))) Y
+        (exists_intro (d. (Exists (a b : Scalar) * (RayTo K E W (acceleration K E G) (X t) (c \Scaling_E V t) (X (t + c))  Y d a b))) U
+          (exists_intro (a. (Exists (b : Scalar) * (RayTo K E W (acceleration K E G) (X t) (c \Scaling_E V t) (X (t + c))  Y U a b))) (0 - e)
+            (exists_intro (b. (RayTo K E W (acceleration K E G) (X t) (c \Scaling_E V t) (X (t + c))  Y U (0 - e) b)) (1 + e) all))))
+  qed ;
+
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : (SupremumLaw K)) (hE : (FiniteLike K E)) (W : Sets (el (vecs E))) (G : ConnectionMap K E) (k : IsConnectionMap K E W G) (X V : Path K E) (a b : (rel (ring K))) (h : IsGeodesic K E W (acceleration K E G) X V a b)
+    (o : IsNormOpen K E W) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) (m : IsMetric K E W g) (n : IsMetricConnection K E W g G)
+    (a0 : (flt K a (rzero (ring K)))) (b0 : (flt K (rzero (ring K)) b)) (unit : (Id (rel (ring K)) ((speedSquare K E g X V) (rzero (ring K))) (rone (ring K)))) ;
+open normed_signs K ;
+
+Schema unit_speed_at (t : Scalar) (ta : a < t) (tb : t < b) : ((g (X t)) (V t)) (V t) = 1 :=
+  (eq_trans Scalar ((speedSquare K E g X V) t) ((speedSquare K E g X V) 0) 1 (geodesic_speed_same em K E complete hE W o G g m n X V a b h 0 t a0 b0 ta tb) unit) ;
+Schema unit_piece (s t : Scalar) (sa : a < s) (st : s <= t) (tb : t < b) : CurvePiece K E W g (X s) (X t) (t - s) :=
+  (transport Scalar (z. CurvePiece K E W g (X s) (X z) (t - s)) (s + (t - s)) t (calc s + (t - s) = t by algebra)
+    (radial_piece em K E complete hE W o G k g m n (X s) ((t - s) \Scaling_E V s) (X (s + (t - s)))
+      (landing_inside K E W G k X V a b h s (t - s) sa (fsub_nonneg K s t st) (transport Scalar (z. z < b) t (s + (t - s)) (calc t = s + (t - s) by algebra) tb)) (t - s) (fsub_nonneg K s t st)
+      (eq_sym Scalar (((g (X s)) ((t - s) \Scaling_E V s)) ((t - s) \Scaling_E V s)) ((t - s) * (t - s))
+        (eq_trans Scalar (((g (X s)) ((t - s) \Scaling_E V s)) ((t - s) \Scaling_E V s)) ((t - s) * ((t - s) * (((g (X s)) (V s)) (V s)))) ((t - s) * (t - s))
+          (scaled_square K E W g m (X s) (fst (h s sa (fle_lt_trans K s t b st tb))) (t - s) (V s))
+          (eq_trans Scalar ((t - s) * ((t - s) * (((g (X s)) (V s)) (V s)))) ((t - s) * ((t - s) * 1)) ((t - s) * (t - s))
+            (eq_map Scalar Scalar (z. (t - s) * ((t - s) * z)) (((g (X s)) (V s)) (V s)) 1 (unit_speed_at em K E complete hE W G k X V a b h o g m n a0 b0 unit s sa (fle_lt_trans K s t b st tb)))
+            (calc (t - s) * ((t - s) * 1) = (t - s) * (t - s) by algebra)))))) ;
+
+End ;
+
+Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (G : (Pi (i : I) -> ConnectionMap K E)) ;
+open normed_signs K ;
+
+# At the times t + r with |r| < d the curve gam on M has in the chart a the coordinates X(r), and X is a geodesic with the velocity V of the length 1.
+# Example: the unit sphere, gam(u) = (cos u, sin u, 0), and the chart from the north pole; each t and each d.
+# Counterexample: gam(u) = (cos 2 u, sin 2 u, 0), which has the speed 2.
+abbrevFm RayNear (a : I) (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (X V : Path K E) (d : Scalar) := Both (Both (0 < d) (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) X V (-d) d)) (Both (((g a (X 0)) (V 0)) (V 0) = 1) (Forall (r : Scalar) (l : |r| < d) -> (AtPlace K M E I (i. c i) a (gam (t + r)) (X r)))) ;
+# gam is near each time a geodesic with the speed 1, in some chart.
+# Example: the unit sphere and gam(u) = (cos u, sin u, 0).
+# Counterexample: gam(u) = (|u|, 0) in the plane, which has a corner at u = 0.
+abbrevFm IsUnitRay (gam : (Pi (t : Scalar) -> M)) := (Forall (t : Scalar) -> (Exists (a : I) (X V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a gam t X V d))) ;
+# A unit ray that starts at the point x, which has the place p in the chart a, with the velocity w there.
+# Example: the unit sphere, the chart from the north pole, x = (1, 0, 0) and the great circle through x with the direction w.
+# Counterexample: the same great circle that is passed in the other direction.
+abbrevFm RayFrom (a : I) (p w : Vec E) (gam : (Pi (t : Scalar) -> M)) := Both (IsUnitRay K M E I (i. c i) g G gam) (Exists (X V : Path K E) (d : Scalar) * Both (RayNear K M E I (i. c i) g G a gam 0 X V d) (Both (X 0 =_E p) (V 0 =_E w))) ;
+# M is geodesically complete: from each point a unit ray starts in each direction of the length 1. It lasts for all times.
+# Example: the sphere, or R^n with the usual metric.
+# Counterexample: R^n without the point 0: the ray from (1, 0) with the direction (-1, 0) would meet 0.
+abbrevFm RaysExist := (Forall (a : I) (p w : Vec E) (i : (codomainOf (c a)) p) (u : ((g a p) w) w = 1) -> (Exists (gam : (Pi (t : Scalar) -> M)) * RayFrom K M E I (i. c i) g G a p w gam)) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema zero_plus (t : Scalar) : t + 0 = t := calc t + 0 = t by algebra ;
+Schema time_apart (t s : Scalar) : s + (t - s) = t := calc s + (t - s) = t by algebra ;
+Schema zero_within (d : Scalar) (d0 : 0 < d) : |0| < d := (fabs_lt K 0 d d0 (flt_eq K 0 (-(0)) d d (calc 0 = -(0) by algebra) (refl d) d0)) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E) (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i))) (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
+    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i))) (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p)) (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+open normed_signs K ;
+
+# ---- the length of a part of a ray ----
+Schema ray_part_near (t : Scalar) (a : I) (X V : Path K E) (d : Scalar) (h : (RayNear K M E I (i. c i) g G a gam t X V d)) (u v : Scalar) (ul : |u| < d) (vl : |v| < d) (uv : u <= v) (s s' : Scalar) (e : t + u = s) (e' : t + v = s') : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam s') (s' - s)) :=
+  (transport Scalar (z. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam z) (gam s') (s' - z))) (t + u) s e (transport Scalar (z. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam (t + u)) (gam z) (z - (t + u)))) (t + v) s' e'
+    (chain_same K M (ManifoldPiece K M E I (i. c i) g) (gam (t + u)) (gam (t + v)) (v - u) (t + v - (t + u)) (calc v - u = t + v - (t + u) by algebra)
+      (chart_chain_between irr K M E I (i. c i) g a (gam (t + u)) (gam (t + v)) (X u) (X v) (v - u) (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) (X u) (X v) (v - u)
+          (unit_piece em K E complete hE (codomainOf (c a)) (G a) (k a) X V (-d) d (snd (fst h)) ((fst atl) a) (g a) (fst (lc a)) (snd (snd (lc a))) (below_zero K d (fst (fst h))) (fst (fst h)) (fst (snd h)) u v (fst (zero_ball_time K d u ul)) uv (snd (zero_ball_time K d v vl))))
+        ((snd (snd h)) u ul) ((snd (snd h)) v vl))))) ;
+Schema chain_on_ray (s t : Scalar) (st : s <= t) : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s)) :=
+  (interval_chain em K complete (s. t. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s))) s t st
+    (fn (x y z : Scalar) (h : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam x) (gam y) (y - x))) (h' : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam y) (gam z) (z - y))) => (chain_same K M (ManifoldPiece K M E I (i. c i) g) (gam x) (gam z) (y - x + (z - y)) (z - x) (calc y - x + (z - y) = z - x by algebra) (chain_joined K M (ManifoldPiece K M E I (i. c i) g) (gam x) (gam y) (gam z) (y - x) (z - y) h h')))
+    (fn (u : Scalar) (i : s <= u) (j : u <= t) => (exists_elim (a. x1. (exists_elim (X. x2. (exists_elim (V. x3. (exists_elim (d. h. (exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s))) u d)) d
+        (both (0 < d) (RelatedWithin K (s. t. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s))) u d) (fst (fst h)) (fn (v : Scalar) (l : |v - u| < d) =>
+          (both (Forall (o : u <= v) -> (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam u) (gam v) (v - u))) (Forall (o : v <= u) -> (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam v) (gam u) (u - v)))
+            (fn (o : u <= v) => (ray_part_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray u a X V d h 0 (v - u) (zero_within K d (fst (fst h))) l (fsub_nonneg K u v o) u v (zero_plus K u) (time_apart K v u)))
+            (fn (o : v <= u) => (ray_part_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray u a X V d h (v - u) 0 l (zero_within K d (fst (fst h))) (fle_eq K (v - u) (v - u) (u - u) 0 (refl (v - u)) (calc u - u = 0 by algebra) (fle_add K v u (-u) o)) v u (time_apart K v u) (zero_plus K u))))))))
+      x3)) x2)) x1)) (ray u)))) ;
+Schema left_on_ray (q : M) (d : Scalar) (lo : (Forall (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam 0) q L)) -> d <= L)) (t : Scalar) (t0 : 0 <= t) (r : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t))) : (ManifoldDistance K M E I (i. c i) g (gam t) q (d - t)) :=
+  (both (Forall (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam t) q L)) -> d - t <= L) (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam t) q L) (L <= d - t + e)))
+    (fn (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam t) q L)) => (le_by_shift K E d (t - 0 + L) (d - t) L (lo (t - 0 + L) (chain_joined K M (ManifoldPiece K M E I (i. c i) g) (gam 0) (gam t) q (t - 0) L (chain_on_ray em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray 0 t t0) j)) (calc t - 0 + L - d = L - (d - t) by algebra))) r) ;
+
+End ;
