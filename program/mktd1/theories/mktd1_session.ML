@@ -9,7 +9,8 @@
       OPEN BLOCK                  every step so far is accepted, and the proof goes on, in the block "session: t, have r"
       REFUSED MESSAGE             the last step is refused, with the message of the reader
       FACT NAME TAB FORMULA       after OPEN and REFUSED: what is known here
-      TOSHOW FORMULA, SHOWN       what is left to show in this block, or that its show is there and qed must follow
+      TOSHOW FORMULA              what is left to show in this block
+      SHOWN [FORMULA TAB WANTED]  its show is there and qed must follow; with formulas if it shows another one than is wanted
       BRANCH KEYWORD              "case" or "part": the block needs one more branch, and TOSHOW is what that branch shows
       WAIT                        a rule: its steps are checked when its qed is there
   and ends with the line END. Formulas are written as Mktd1Reader.readable writes them.
@@ -34,7 +35,12 @@ struct
       | SOME { facts, toShow, shown = done, branch, ... } =>
           (List.app (fn (n, fm) => say "FACT" [n, readable fm]) (knownFacts facts);
            (case branch of SOME kw => say "BRANCH" [kw] | NONE => ());
-           if done then say "SHOWN" [] else case toShow of SOME fm => say "TOSHOW" [readable fm] | NONE => ())
+           case (done, toShow) of
+               (NONE, SOME fm) => say "TOSHOW" [readable fm]
+             | (NONE, NONE) => ()
+             (* [WHY] The reader compares only at the qed, whose message can be far from the mistake. *)
+             | (SOME fm, SOME wanted) => if sameFormula (fm, wanted) then say "SHOWN" [] else say "SHOWN" [readable fm, readable wanted]
+             | (SOME _, NONE) => say "SHOWN" [])
 
   fun nothingAfter where_ ([] : string list) = ()
     | nothingAfter where_ (s :: _) = fail where_ ("a step after the last qed: " ^ s)
@@ -49,6 +55,10 @@ struct
                    val (name, more) = splitColon file rest
                    (* the statement alone is an open proof, too *)
                    val (head, first) = case splitProof more of SOME hf => hf | NONE => (more, "")
+                   (* [WHY] The pedestal would refuse the name only at the last qed. *)
+                   val _ = if List.exists (fn n => n = name) (Thm.named_theorems ())
+                              andalso not (sameFormula (concl (Thm.check (Prf_id (PThm_prf name))), formula (!abbrevs) file head))
+                           then fail (file ^ ": " ^ name) "already names another statement" else ()
                  in case lemma file (!abbrevs) name head (if first = "" then ds else first :: ds) of
                         (Lemma { statement, ... }, after) => (nothingAfter (file ^ ": " ^ name) after; say "CHECKED" [name, readable statement])
                       | _ => ()

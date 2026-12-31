@@ -11,6 +11,13 @@ The MKTD1A library as source text, as `.mktd3` is for MKTD3 (decision of 2026-12
 lines `expected:`, `found:`, `rule:`, `fact:`, so a changed message is changed there, too (`tests/test_error_messages.py`).
 Tutorial: `docs/explain/tutorials/mktd1_proofs_tutorial.tex`.
 
+After a refusal, `placeText` adds what is known at the step (`known NAME: FORMULA`) and what is left to show (`to show:`). `place` holds
+this for the step in work; `block` and `branches` set it. Formulas in messages are written by `readable`, which reads its text again.
+
+`./obelisk session [FILE.mktd1]` reads a proof step by step (`mktd1_session.ML` here, `tools/mktd1_session.py` for the
+dialogue). It runs the unfinished proof from its beginning at each step; `ended` in `place` tells a proof that goes on from a wrong one.
+`mktd1_session.ML` is loaded after the saved state, so a change of it does not make that state stale (`tools/heap_debug.sh`).
+
 ## Invariants
 
 - The reader is not trusted. Every theorem it returns is built by the forward kit

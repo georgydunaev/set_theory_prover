@@ -232,6 +232,7 @@ ROLES = {
     "mktd3/library/peano_inductive_recursion.ML": ("library", "MKTD3 checks of arithmetic over a primitive Nat"),
     # untrusted front ends: their output is checked by a pedestal
     "mktd1/theories/mktd1_reader.ML": ("front end", "reads .mktd1 files and checks each lemma through the MKTD1A pedestal (PLAN 12)"),
+    "mktd1/theories/mktd1_session.ML": ("front end", "./obelisk session: reads a .mktd1 proof step by step and answers what is known and left to show (PLAN 8)"),
     "mktd3/surface/proof_expressions.ML": ("front end", "proof expressions and their type inference (untrusted)"),
     "mktd3/surface/proof_expression_reader.ML": ("front end", "reader of the proof-expression notation of .mktd3 files"),
     "mktd3/surface/proof_expression_to_pedestal.ML": ("front end", "translator from proof expressions to pedestal terms"),

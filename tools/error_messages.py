@@ -116,7 +116,22 @@ def mktd1_mention(source: str, lemma: str, text: str) -> Optional[int]:
 # what a function of the pedestal or the library says when a fact has the wrong form -> the form that it needs
 MKTD1_NEEDS = {"and_elim": "P /\\ Q", "dest_and": "P /\\ Q", "dest_or": "P \\/ Q", "dest_sub": "A c= B", "dest_in": "x in A", "dest_neg": "~ P",
                "dest_ex": "exists x. P", "inst: alert": "forall x. P", "expected an equation": "A = B", "dest_iff": "P <--> Q",
-               "subI: expected": "forall v. v in X --> v in Y"}
+               "subI: expected": "forall v. v in X --> v in Y", "dest_eq": "A = B", "dest_impl": "P --> Q", "dest_fora": "forall x. P",
+               "kappa_iff": "a class {y | P} as first argument"}
+
+# a word of the language -> how it is written; J, K stand for facts
+MKTD1_FORMS = {
+    "andI": "andI J K", "andE1": "andE1 J, where J proves P /\\ Q", "andE2": "andE2 J, where J proves P /\\ Q",
+    "orI1": "orI1 J", "orI2": "orI2 J", "iff": "iff J K, where J proves P --> Q and K proves Q --> P",
+    "fwd": "fwd J K, where J proves P <--> Q and K proves P", "bwd": "bwd J K, where J proves P <--> Q and K proves Q",
+    "negI": "negI J, where J proves P --> Bot", "negE": "negE J K, where J proves ~ P and K proves P", "botE": "botE J, where J proves Bot",
+    "exI": "exI [t] J, where J proves the formula for t", "subE": "subE J K, where J proves A c= B and K proves x in A",
+    "subI": "subI J, where J proves forall v. v in X --> v in Y", "eqI": "eqI J K, where J proves A c= B and K proves B c= A",
+    "eqSym": "eqSym J, where J proves A = B", "eqTrans": "eqTrans J K, where J proves A = B and K proves B = C", "refl": "refl [t]",
+    "rewrite": "rewrite [h] J, where h proves A = B", "compr": "compr [{y | P}] [t]", "inst": "inst J [t], where J proves forall x. P",
+    "if_true": "if_true {P} [A, B]; it proves P --> (CIF P THEN A ELSE B FI) = A",
+    "if_false": "if_false {P} [A, B]; it proves ~ P --> (CIF P THEN A ELSE B FI) = B", "in_set": "in_set J, where J proves x in A",
+    "unfold": "unfold DEFINITION [t]", "elem": "elem DEFINITION [t] [z]", "top": "top"}
 
 
 def explain_mktd1(message: str, path: str, source: str) -> Refusal:
@@ -149,24 +164,69 @@ def explain_mktd1_step(message: str, path: str, source: str, facts: list) -> Ref
                        "a justification for the expected formula, or state the formula that was found.")
     if "the steps prove another statement" in rest:
         return Refusal("The steps are correct, but together they prove another statement than the lemma.", line, inside, formulas,
-                       "compare `take`, `assume` and the last `show` with the statement, from left to right.")
+                       "compare `take`, `assume` and the last `show` with the statement, from left to right. In one block every `take` "
+                       "stands before every `assume`; a `forall` after an implication gets a block of its own, `have k : FORMULA proof`.")
     m = re.search(r"MP: the antecedent (.*) is different from the formula ‹(.*)› of the first premise", rest)
     if m:
         needed, given = (re.sub(r"\[([^\]@]+)@[^\]]*\]", r"\1", formula) for formula in m.groups())
         return Refusal(f"In the justification of `{what}`, an implication or inclusion is used with a fact that is not its premise.", line, inside,
                        (("expected", needed), ("found", given)), "look which fact gives the expected formula; often two names are exchanged.")
+    rule = dict(formulas).get("the rule", "")
+    if "the rule does not apply to this fact" in rest and "-->" not in rule:
+        return Refusal("A fact is applied to another fact, but it is no implication.", line, inside, formulas,
+                       "`h k` needs an h that proves P --> Q, and `fwd h k` an h that proves P <--> Q.")
     if "the rule does not apply to this fact" in rest:
         return Refusal("A rule is used with a fact that is not its premise.", line, inside, formulas,
                        "give a fact that is the premise, the part to the left of the first `-->`. A name of a bound variable counts, too.")
+    if "ExisL: a free variable chosen" in rest:
+        return Refusal(f"The variable of `{what}` is not new: it stands in the formula to show or in an assumption.", line, inside, (),
+                       "take another letter after `obtain`; what is shown at the end must not contain it.")
+    if "ForaR: a free variable chosen" in rest:
+        return Refusal("A variable of `take` is not new: it stands in an assumption.", line, inside, (), "take another letter.")
+    if "without a formula: the statement does not give it" in rest:
+        return Refusal(f"`{what or rest.split(' without')[0]}` has no formula, and the statement does not say which one is meant.", line, inside, (),
+                       "write it, as in `assume h : FORMULA;` or `show FORMULA by J;`. An `assume` needs an implication that is left to show.")
+    m = re.search(r"without \{phi\}: the formula to show is no (existential|disjunction)", rest)
+    if m:
+        return Refusal(f"What is to be shown here is no {'`exists`' if m.group(1) == 'existential' else 'disjunction P \\/ Q'}, so this rule cannot prove it.",
+                       line, inside, (), "`have k : FORMULA by ...` states the formula that the rule shall prove.")
+    m = re.match(r"parts: no parts of (.*)$", rest)
+    if m:
+        return Refusal("`parts` cannot split what is left to show.", line, inside, (("found", m.group(1)),),
+                       "it splits P <--> Q, A = B, A c= B and P /\\ Q.")
+    m = re.match(r"no definition (\S+)", rest)
+    if m:
+        return Refusal(f"There is no definition `{m.group(1)}`.", line, inside, (), "`unfold` takes the name of the definition, not its sign.")
+    m = re.match(r"expected '(:|by)' in (.*)$", rest)
+    if m:
+        return Refusal(f"A `{m.group(1)}` is missing.", line, inside, (("found", m.group(2)),), "a step has the form `have k : FORMULA by J;`.")
+    if "already names another statement" in rest:
+        return Refusal("A theorem with this name exists already, and it says something else.", line, inside, (), "choose another name.")
+    m = re.match(r"Symbol/definition '(.*)' is already registered|.*[Ss]ymbol '(.*)' (?:of '.*' )?is already defined", rest)
+    if m:
+        return Refusal(f"`{m.group(1) or m.group(2)}` is defined already.", line, inside, (), "choose another name.")
+    if "RHS contains free variable" in rest:
+        return Refusal("The right side of the definition contains a variable that is no parameter.", line, inside, (),
+                       "name it in the parentheses after the name of the definition.")
+    word = rest.split()[0] if rest.split() else ""
+    if word in MKTD1_FORMS and (rest == word or rest[len(word):].lstrip()[:1] in ("[", "{", "D")):
+        return Refusal(f"`{word}` stands here with other arguments than it needs.", line, inside, (("write", MKTD1_FORMS[word]),))
     needs = next((form for sign, form in MKTD1_NEEDS.items() if sign in rest), "")
     if needs:
         justification = re.search(r"^show (?:.* )?by (.*?): ", rest)
         used = (("rule used", justification.group(1)),) if justification else ()
+        first_word = re.search(r" by \(?([\w']+)", rest)
+        if first_word and first_word.group(1) in MKTD1_FORMS:
+            return Refusal("A rule is used with a fact of another form than it needs.", line, inside,
+                           used + (("needs a fact", needs), ("write", MKTD1_FORMS[first_word.group(1)])))
         return Refusal("A rule is used with a fact of another form than it needs.", line, inside, used + (("needs a fact", needs),),
                        "the table of the rules is in the MKTD1A tutorial, docs/explain/tutorials/mktd1_proofs_tutorial.pdf, section 6.")
     m = re.search(r"unknown justification (\S+)", rest)
     if m:
         name = m.group(1)
+        if name in MKTD1_FORMS:
+            return Refusal(f"`{name}` stands here with other arguments than it needs.", mktd1_mention(source, lemma, name) or line, inside,
+                           (("write", MKTD1_FORMS[name]),), "facts that are made by a rule stand in parentheses: `negE h (andE1 k)`.")
         line = mktd1_mention(source, lemma, name) or line
         known = set(facts) | set(re.findall(r"\b(?:have|note|assume|lemma|where|case)\s+([\w']+)", source))
         near = difflib.get_close_matches(name, known, n=1)
@@ -179,6 +239,10 @@ def explain_mktd1_step(message: str, path: str, source: str, facts: list) -> Ref
         used = [f"{ASCII_OF_SIGN[c]} for {c}" for c in signs]
         m = re.search(r"cannot read the (formula|class) (.*?): (Unexpected .*|.*)$", rest)
         problem = f"The {m.group(1)} cannot be read: {m.group(3)}." if m else rest
+        extra = re.search(r"Unconsumed token after \S+: (?:IDENT\((.*)\)|(.*?))\.?$", problem)
+        if extra:
+            problem = (f"The {m.group(1)} cannot be read: it could end before `{extra.group(1) or extra.group(2)}`, "
+                       "and there is no sign between them.")
         quoted = re.search(re.escape(m.group(2)), source) if m else None
         line = line_of(source, quoted.start()) if quoted else line
         if signs and "Unexpected character" in rest:
@@ -187,8 +251,6 @@ def explain_mktd1_step(message: str, path: str, source: str, facts: list) -> Ref
     m = re.match(r"cases: no disjunction, (.*)", rest)
     if m:
         return Refusal("`cases` needs a fact P \\/ Q.", line, inside, (("found", m.group(1)),))
-    if "the formula to show is no disjunction" in rest:
-        return Refusal("`orI1` and `orI2` prove P \\/ Q, but the formula to show has another form.", line, inside)
     if "no premise is left" in rest:
         return Refusal(f"`{what}` has nothing to assume: what is left to show is no implication.", line, inside, (),
                        "remove the `assume`, or `take` the variables of `forall` first.")

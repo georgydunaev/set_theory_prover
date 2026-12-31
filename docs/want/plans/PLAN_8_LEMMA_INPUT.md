@@ -2,7 +2,13 @@
 
 Aim A and goal 8 of `GOALS.txt`. Points 1 and 2 are built for MKTD1A as the `.mktd1` format
 (`archive/PLAN_12_MKTD1A_SOURCE.md`, reader `program/mktd1/theories/mktd1_reader.ML`), which fixes the step
-words. Points 3 and 4 and the experiment are open.
+words. Points 3 and 4 are built since 2026-12-31, for MKTD1A only: `tools/error_messages.py` explains the refusals, and
+`./obelisk session` is the session (`tools/mktd1_session.py`, `program/mktd1/theories/mktd1_session.ML`). The experiment is open: it needs
+a reader from outside the project. Its sheet is `docs/explain/tutorials/mktd1_reader_sheet.pdf`.
+
+What differs from the proposal below: the table of sentences stands in one file and not next to each `ERROR` of the pedestal,
+because the pedestal is not changed for messages; the saved state takes about 2 minutes to build and a session starts in less than a second; the
+session accepts the signs of the website, a file only their ASCII forms.
 
 ## Proposal
 
@@ -35,8 +41,16 @@ words. Points 3 and 4 and the experiment are open.
 
 ## First experiment
 
-One reader from outside the project, who knows set theory but not SML, gets a one-page sheet of
-the notation and step words, and is asked to state and prove "if x is in X, then
-CIF T THEN x ELSE y FI is in CIF T THEN X ELSE Y FI" (3.24, first half). The operator types the
-steps into the session for them if needed. Record where they stop and what the failure report
-told them; that decides which step words and messages come first.
+One reader from outside the project, who knows set theory but not SML, gets the sheet `mktd1_reader_sheet.pdf` and is asked to
+state and prove "if x is in X, then CIF T THEN x ELSE y FI is in CIF T THEN X ELSE Y FI" (3.24, first half). It takes about half an hour.
+
+1. Before: run `./obelisk session` once on the machine, so that the library is loaded. Check that `quit` ends it.
+2. Give the sheet and an open session, nothing else. Type for the reader if they prefer that. `script -c "./obelisk session" record.txt` keeps
+   what is typed and answered.
+3. Do not explain. If nothing happens for five minutes, ask "what are you looking for?" and write the answer down; only then help, and
+   write down with what.
+4. Write down, for each stop: the step, the answer of the session, what the reader thought it said, and what helped. At the end, the
+   three questions of the sheet, and whether the proof was finished without help.
+
+A solution is `examples/tutorial/mktd1_conditional.mktd1`; it is not for the reader. One reader decides nothing about how many can use
+the system, but shows which step words and messages come first. Ask the reader before anything about them is published.

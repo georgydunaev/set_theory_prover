@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1_proofs,mktd1,mktd2,mktd3,obt,compiler}_tutorial.pdf.
+# set_theory_prover/tools/build_tutorials.sh -- build docs/explain/tutorials/{nbgt,base,mktd1_proofs,mktd1,mktd2,mktd3,obt,compiler}_tutorial.pdf
+# and mktd1_reader_sheet.pdf.
 #
 #   bash tools/build_tutorials.sh            # run the examples, then typeset the PDFs
 #   bash tools/build_tutorials.sh --no-run   # typeset only, with the outputs captured last time
@@ -24,7 +25,7 @@ capture() {
 import sys, unicodedata
 rep = {"✓": "ok", "✗": "x", "→": "->", "—": "--", "–": "-", "⊢": "|-", "⟶": "->", "⟷": "<->", "∀": "all ",
        "∃": "ex ", "∧": "&", "∨": "|", "¬": "~", "∈": "in", "∉": "notin", "⊥": "False", "↔": "<->",
-       "ε": "eps", "ω": "omega", "∅": "empty", "∩": "^", "∁": "compl ", "⋃": "Union ",
+       "ε": "eps", "ω": "omega", "∅": "empty", "⊆": "c=", "∩": "^", "∁": "compl ", "⋃": "Union ",
        "×": "x", "⟨": "<", "⟩": ">"}
 for line in sys.stdin:
     line = "".join(rep.get(c, c) for c in line)
@@ -54,6 +55,7 @@ if [ "${1:-}" != --no-run ]; then
   capture mktd1_pass bash tools/mktd1_check.sh examples/tutorial/mktd1_first_steps.ML
   capture mktd1_proofs_pass ./obelisk check examples/tutorial/mktd1_first_proofs.mktd1
   capture mktd1_proofs_fail ./obelisk check examples/tutorial/mktd1_wrong_step.mktd1
+  capture mktd1_session bash -c './obelisk session < examples/tutorial/mktd1_session_steps.txt'
   capture mktd1_fail bash tools/mktd1_check.sh examples/tutorial/mktd1_wrong_proof.ML
   for s in nbgt base; do
     capture ${s}_session bash -o pipefail -c "cd program && timeout 100 poly -q --use ../examples/tutorial/${s}_first_steps.ML </dev/null | sed -n '/^=====BEGIN/,/^=====END/p' | sed '1d;\$d'"
@@ -69,4 +71,9 @@ for m in nbgt_tutorial base_tutorial mktd1_proofs_tutorial mktd1_tutorial mktd2_
         || { echo "FAILED ${m}: see docs/explain/tutorials/${m}.build.log"; status=1; }
   rm -f "${T}/${m}.aux" "${T}/${m}.out" "${T}/${m}.toc" "${T}/${m}.bbl" "${T}/${m}.blg"
 done
+# the sheet cites nothing, so it needs no bibtex
+(cd "${T}" && timeout 100 pdflatex -interaction=nonstopmode -halt-on-error mktd1_reader_sheet.tex > mktd1_reader_sheet.build.log 2>&1) \
+  && echo "built docs/explain/tutorials/mktd1_reader_sheet.pdf ($(pdfinfo "${T}/mktd1_reader_sheet.pdf" 2>/dev/null | sed -n 's/^Pages: *//p') page)" \
+  || { echo "FAILED mktd1_reader_sheet: see docs/explain/tutorials/mktd1_reader_sheet.build.log"; status=1; }
+rm -f "${T}/mktd1_reader_sheet.aux" "${T}/mktd1_reader_sheet.out"
 exit "${status}"

@@ -293,12 +293,31 @@ struct
           | EInject (HP (TpDisj (a :: b :: more))) => (String.concatWith " \\/ " (List.map (within 4) (a :: b :: more)), 3)
           | EInject (HP (TpNeg a)) => ("~ " ^ within 4 a, 4)
           | EInject (HP TpBot) => ("Bot", 4)
-          | _ => (bare (AnsiiParser.printAnsiiTruth f), 4)
+          | _ =>
+              (* x in A, A c= B, A = B: the two sides without the parentheses around them *)
+              let fun sides sign (a, b) = side a ^ sign ^ side b
+                  fun attempt dest sign = (SOME (sides sign (dest f))) handle SeqKitBase.SeqKitError _ => NONE
+              in case (attempt SeqKitBase.dest_in " in ", attempt SeqKitBase.dest_sub " c= ", attempt SeqKitBase.dest_eq " = ") of
+                     (SOME s, _, _) => (s, 4)
+                   | (_, SOME s, _) => (s, 4)
+                   | (_, _, SOME s) => (s, 4)
+                   | _ => (bare (AnsiiParser.printAnsiiTruth f), 4)
+              end
+      and side c = bare (AnsiiParser.printAnsiiClass c)
       and within k f = let val (s, strength) = text f in if strength < k then "(" ^ s ^ ")" else s end
+      (* [WHY] The printer writes a conditional as [| CIF ... FI |], a file as (CIF ... FI). *)
+      fun round s =
+        String.concat (List.map (fn (#"[", #"|") => "(" | (#"|", #"]") => ")" | (c, _) => String.str c) (pairs (String.explode s)))
+      and pairs (#"[" :: #"|" :: more) = (#"[", #"|") :: pairs more
+        | pairs (#"|" :: #"]" :: more) = (#"|", #"]") :: pairs more
+        | pairs (c :: more) = (c, #" ") :: pairs more
+        | pairs [] = []
+      fun same s = sameFormula (formula [] "" s, fm) handle _ => false
       val plain = AnsiiParser.printAnsiiTruth fm
     in
       (let val short = #1 (text fm)
-       in if sameFormula (formula [] "" short, fm) then short else plain end) handle _ => plain
+           val rounded = trim (round short)
+       in if same rounded then rounded else if same short then short else plain end) handle _ => plain
     end
 
   (* ---- justifications ---- *)
@@ -348,9 +367,9 @@ struct
 
   (* Where the reader is in a proof: what is known there and what is left to show. A refusal prints it, and a session
      (mktd1/theories/mktd1_session.ML) answers with it.
-     block: "FILE: LEMMA, have h"; ended: the steps are used up, though no qed closes the block; shown: the block has its show;
+     block: "FILE: LEMMA, have h"; ended: the steps are used up, though no qed closes the block; shown: what the show of the block has proved;
      branch: "case" or "part" if such a branch must follow *)
-  type Place = { block : string, facts : (string * Thm) list, toShow : Truth.Expression option, ended : bool, shown : bool,
+  type Place = { block : string, facts : (string * Thm) list, toShow : Truth.Expression option, ended : bool, shown : Truth.Expression option,
                  branch : string option }
   val place : Place option ref = ref NONE
   (* the facts that a name still means, the earliest first *)
@@ -363,7 +382,7 @@ struct
         NONE => ""
       | SOME { facts, toShow, shown, ... } =>
           String.concat (List.map (fn (n, fm) => "\n  known " ^ n ^ ": " ^ readable fm) (knownFacts facts))
-          ^ (case (shown, toShow) of (false, SOME fm) => "\n  to show: " ^ readable fm | _ => "")
+          ^ (case (shown, toShow) of (NONE, SOME fm) => "\n  to show: " ^ readable fm | _ => "")
 
   (* A fact in the words of the premise: the same formula, with the names that the premise gives to the variables of its
      quantifiers. [WHY] A rule compares formulas literally, and some lemmas bind generated names, which a text cannot
@@ -662,10 +681,10 @@ struct
               in (fm, checked what fm (justified gl facts fm what j), rest) end
       fun note steps facts toShow shown branch =
         place := SOME { block = where_, facts = facts, toShow = toShow, ended = null steps, shown = shown, branch = branch }
-      fun go [] _ _ facts result = (note [] facts (!target) (isSome result) NONE; fail where_ "no qed")
+      fun go [] _ _ facts result = (note [] facts (!target) (Option.map concl result) NONE; fail where_ "no qed")
         | go (s :: rest) vars gl facts result =
             let val (w, more) = firstWord s
-                val _ = note (s :: rest) facts (!target) (isSome result) NONE
+                val _ = note (s :: rest) facts (!target) (Option.map concl result) NONE
             in case (w, result) of
                    ("qed", SOME th) => (vars, gl, th, rest)
                  | ("qed", NONE) => fail where_ "no show step"
@@ -727,11 +746,11 @@ struct
             end
       (* a branch: "case h; STEPS; qed", "part; STEPS; qed" or, with one step, "case h by J" and "part by J" *)
       and branches _ _ _ [] rest = ([], rest)
-        | branches kw _ facts (fm :: _) [] = (note [] facts (SOME fm) false (SOME kw); fail where_ ("too few branches: " ^ kw ^ " expected"))
+        | branches kw _ facts (fm :: _) [] = (note [] facts (SOME fm) NONE (SOME kw); fail where_ ("too few branches: " ^ kw ^ " expected"))
         | branches kw gl facts (fm :: fms) (s :: rest) =
             let
               val (w, more) = firstWord s
-              val _ = note (s :: rest) facts (SOME fm) false (SOME kw)
+              val _ = note (s :: rest) facts (SOME fm) NONE (SOME kw)
               val _ = if w = kw then () else fail where_ ("expected the branch " ^ kw ^ ", got " ^ s)
               val (h, own) =
                 if String.isPrefix "by " more then ("", ["show " ^ more, "qed"])

@@ -88,17 +88,18 @@ def in_ascii(text: str) -> str:
     """The signs of the website as a .mktd1 file writes them."""
     for sign, word in error_messages.ASCII_OF_SIGN.items():
         text = text.replace(sign, f" {word} ")
-    return text
+    return " ".join(text.split()).replace("( ", "(").replace(" )", ")")
 
 
 SIGN_OF_ASCII = {word: sign for sign, word in reversed(error_messages.ASCII_OF_SIGN.items()) if word != "0"}
+SIGN_OF_ASCII["EmptySet"] = "∅"         # the word of the printer; a person may write 0 or EmptySet
 
 
 def in_signs(formula: str) -> str:
     """A formula of the session with the signs of the website, for the reader. in_ascii gives the formula back."""
     words = "|".join(re.escape(w) for w in sorted(SIGN_OF_ASCII, key=len, reverse=True) if not w.isalpha())
-    text = re.sub(rf"{words}|(?<![\w'\\])(?:in|forall|exists|Bot)(?![\w'!])", lambda m: SIGN_OF_ASCII[m.group()], formula)
-    return re.sub(r"([∀∃¬]) ", r"\1", text)
+    text = re.sub(rf"{words}|(?<![\w'\\])(?:in|forall|exists|Bot|EmptySet)(?![\w'!])", lambda m: SIGN_OF_ASCII[m.group()], formula)
+    return re.sub(r"([∀∃¬]) ", r"\1", text).replace("( CIF ", "(CIF ").replace(" FI )", " FI)")
 
 
 def split_pieces(text: str) -> tuple:
@@ -184,8 +185,12 @@ class Session:
 
     def step(self, piece: str, quiet: bool = False) -> bool:
         """One more piece; False if it is refused, and then it is not kept."""
-        piece = " ".join(in_ascii(piece).split())
+        piece = in_ascii(piece)
         pieces = self.open + [piece]
+        if not self.open and re.match(r"(take|assume|have|note|obtain|cases|case|parts?|show|proof|qed)\b", piece):
+            self.refusals += 1
+            self.say("  No proof is open. Begin with `lemma NAME : FORMULA;`.")
+            return False
         if re.match(r"proof\b", piece) and len(self.open) == 1 and not re.search(r"\sproof\b", self.open[0]):
             pieces = [f"{self.open[0]} {piece}"]      # "lemma t : A;" and then "proof", as in a file
         answer = self.ask(pieces)
@@ -194,10 +199,10 @@ class Session:
             self.refusals += 1
             # [WHY] The session has no lines to name; the step that is refused is the one just written.
             refusal = error_messages.explain_mktd1(refused[0], "session", written(pieces))._replace(line=None, inside="")
-            formulas = tuple((label, in_signs(formula)) for label, formula in refusal.formulas)
+            formulas = tuple((label, formula if label == "write" else in_signs(formula)) for label, formula in refusal.formulas)
             text = error_messages.shown("", refusal._replace(formulas=formulas, known=(), to_show="")).split("\n", 1)[1]
             self.say(f"  refused: `{piece}`\n{text}")
-            if self.open:
+            if self.open and self.refusals == 1:
                 self.say("  The step is not kept; write another one. `state` shows what is known.")
             return False
         before, self.last = self.last, answer
@@ -228,7 +233,10 @@ class Session:
 
     def goal(self, answer: Answer):
         branch, to_show = answer.get("BRANCH"), answer.get("TOSHOW")
-        if answer.get("SHOWN") is not None:
+        shown = answer.get("SHOWN")
+        if shown and len(shown) == 2:
+            self.say(f"  shown: {in_signs(shown[0])}\n  but the statement asks here for: {in_signs(shown[1])}\n  `undo` takes the `show` back.")
+        elif shown is not None:
             self.say("  shown; `qed;` closes " + ("the block" if ", " in answer.get("OPEN")[0] else "the proof"))
         elif branch and to_show:
             word = "case h;" if branch[0] == "case" else "part;"
@@ -279,7 +287,8 @@ class Session:
             if not self.step(piece, quiet=True):
                 self.say(f"  The rest of {path} is not read.")
                 return False
-        self.say(f"  {path}: {len([d for d in self.finished if d[0].startswith('lemma')])} lemmas checked" + ("; one proof is open:" if self.open else ""))
+        lemmas = len([d for d in self.finished if d[0].startswith("lemma")])
+        self.say(f"  {path}: {lemmas} lemma{'' if lemmas == 1 else 's'} checked" + ("; one proof is open:" if self.open else ""))
         if rest.strip():
             self.say(f"  not read, because it has no semicolon: {' '.join(rest.split())}")
         if self.open:

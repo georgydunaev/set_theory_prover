@@ -487,6 +487,7 @@ SLOW_TESTS="
   test_sml_modules
   test_mktd1_reader
   test_error_messages
+  test_mktd1_session
   test_display_names
   test_proved_category
   test_theory_factory
