@@ -50,6 +50,28 @@ refuses broken proofs; a test with random proofs compares its verdicts with thos
 | MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems but the three about codes of formulas, 3 minutes |
 | NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second; proved correct: `nbgt_checker_correct.obt` |
 
+The proofs that the checkers are correct go on with MKTD3, then MKTD1A.
+
+### Not begun: that the program means what the theory file says
+
+`checker_correct` is about the rules of the theory file. That the extracted program computes what they say has tests only
+(`program/obt/obt_extract.ML.dev.md`). It is enough to prove: if the program gives a value for a closed term, then the term is equal to this value
+by the rules. A guess from reading the extractor and the runtime, on 2026-12-31: 5,000 to 8,000 lines of theory file, against 2,200 lines for the
+correctness proofs of BASE and NBGT together. The parts:
+
+- a formal meaning of the target language, with memory cells (an argument is computed once and kept), functions and exceptions;
+- the extractor split into one that builds the tree of the program and one that prints it;
+- laws of substitution for terms whose bound variables have names;
+- that each clause does what its rule says. The order of the clauses does not matter here, because each rule is an equation;
+- about ten functions on numbers, bytes and strings that the runtime computes directly (`nativeKinds` in `obt_extract.ML`);
+- that different names stay different in the text;
+- that a term with a type keeps it while it computes. This is the most uncertain part: a theory file may contain any computation rules, so it may hold only
+  for some files.
+
+Still trusted after that: that this meaning is the one CakeML has. The proof of CakeML is in HOL4.
+
+No short cut: the type checker does not compute a run of a checker itself. For a proof of one line by the checker of NBGT it gives up at its limit of 100,000 steps.
+
 ## The route through ODL (proposal of 2026-12-03)
 
 The intended first target is the **MKTD1A proof checker implemented in MKTD3's
