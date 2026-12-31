@@ -75,6 +75,8 @@ struct
     val preds : (string * (string list * fm)) list ref = ref []
     fun lookup table g = Option.map #2 (List.find (fn (h, _) => h = g) (!table))
     val predicate = lookup preds
+    (* those of the axioms: a statement with one holds for every formula in its place *)
+    fun metavariable a = List.exists (fn b => a = b) [("P", 0), ("Q", 0), ("R", 0), ("F", 1)]
     fun class_body g = case lookup terms g of SOME (ps, Cls p) => SOME (ps, p) | _ => NONE
     fun term_of t =
       case t of
@@ -103,7 +105,7 @@ struct
              SOME (ps, b) =>
                if List.length ps <> List.length ts then raise HILBERT ("arguments of " ^ g)
                else form_of (ClassSurface.put_names (ListPair.zip (ps, ts)) b)
-           | NONE => raise HILBERT ("no definition of " ^ g))
+           | NONE => if metavariable (g, List.length ts) then Meta (g, List.map term_of ts) else raise HILBERT ("no definition of " ^ g))
 
     (* comprehension at a class term, split into its two directions *)
     local
@@ -180,7 +182,7 @@ struct
     val new_preds : BaseLanguage.abbreviation list ref = ref []
     (* [WHY] The last definition of a name is the one that is read, so a second one would change what the statements before it say (#8570). *)
     fun new_name g =
-      if List.exists (fn (h, _) => h = g) (!BaseHilbert.terms) orelse List.exists (fn (h, _) => h = g) (!BaseHilbert.preds)
+      if List.exists (fn n => BaseHilbert.metavariable (g, n)) [0, 1] orelse List.exists (fn (h, _) => h = g) (!BaseHilbert.terms) orelse List.exists (fn (h, _) => h = g) (!BaseHilbert.preds)
       then raise BaseHilbert.HILBERT (g ^ ": the name is already used") else ()
     (* [WHY] A name of the pedestal is no name for a library: with singleton defined again as the union, the theorem that the
        union of the empty class is empty was shown as {0} = 0 (GitHub #352). The table below gives the abbreviations of the pedestal

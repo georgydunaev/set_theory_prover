@@ -1,0 +1,264 @@
+theory BASE;
+# Equality, subclasses, unordered and ordered pairs.
+# BASE has no axiom of separation or pairing. Both are theorems here: a subclass of a set x is in a universe that contains x
+# (tarski), and {a, b} is the image of {0, {0}} under a class of two pairs (replacement); {0, a} and {{0}, b} are sets
+# because a universe of a contains 0 and {0}.
+# A lemma is a step on the way and is not listed among the theorems of BASE.
+use "basic.base";
+
+theorem equal_classes_same_elements : forall a b. a = b --> forall x. x in a <--> x in b
+proof
+  fix a b;
+  assume h : a = b;
+  fix x;
+  show subst(m. x in a <--> x in m, h, tableau());
+qed;
+
+theorem element_is_set : forall x y. x in y --> isSet(x)
+by tableau();
+
+theorem universe_for_set : forall x : set. exists u. isSet(u) /\ x in u /\ isClassUniverse(u) /\ 0 in u
+proof
+  fix x;
+  assume hx : isSet(x);
+  obtain u with u_set : isSet(u) and x_in : x in u and universe : isClassUniverse(u) from tarski[x] hx;
+  have omega_in : omega in u and transitive : isTransClass(u) and hereditary : isHereditary(u) and powerful : isPowerful(u)
+    and tight : isTight(u) and pairful : isPairful(u) by universe;
+  have zero_in : 0 in u by (hereditary[omega] omega_in)[0] tableau();
+  show witness(u, (u_set, x_in, universe, zero_in));
+qed;
+
+lemma universe_facts : forall x : set. exists u. x in u /\ isHereditary(u) /\ isPowerful(u) /\ isPairful(u) /\ 0 in u
+proof
+  fix x;
+  assume hx : isSet(x);
+  obtain u with u_set : isSet(u) and x_in : x in u and universe : isClassUniverse(u) and zero_in : 0 in u
+    from universe_for_set[x] hx;
+  have omega_in : omega in u and transitive : isTransClass(u) and hereditary : isHereditary(u) and powerful : isPowerful(u)
+    and tight : isTight(u) and pairful : isPairful(u) by universe;
+  show witness(u, (x_in, hereditary, powerful, pairful, zero_in));
+qed;
+
+# Separation.
+theorem subclass_of_set_is_set : forall x : set. forall y. y c= x --> isSet(y)
+proof
+  fix x;
+  assume hx : isSet(x);
+  fix y;
+  obtain u with x_in : x in u and hereditary : isHereditary(u) and powerful : isPowerful(u) and pairful : isPairful(u)
+    and zero_in : 0 in u from universe_facts[x] hx;
+  show tableau(x_in, hereditary);
+qed;
+
+# Some set exists, and it has the subclass 0.
+theorem empty_is_set : isSet(0)
+proof
+  obtain x with hx : isSet(x) from set_exists;
+  show (subclass_of_set_is_set[x] hx)[0] tableau();
+qed;
+
+theorem omega_is_set : isSet(omega)
+proof
+  obtain u with u_set : isSet(u) and zero_in : 0 in u and universe : isClassUniverse(u) from tarski[0] empty_is_set;
+  show witness(u, fst(universe));
+qed;
+
+theorem power_of_set_is_set : forall x : set. isSet(power(x))
+proof
+  fix x;
+  assume hx : isSet(x);
+  obtain u with x_in : x in u and hereditary : isHereditary(u) and powerful : isPowerful(u) and pairful : isPairful(u)
+    and zero_in : 0 in u from universe_facts[x] hx;
+  show tableau(x_in, powerful; keeping power);
+qed;
+
+theorem singleton_of_set_is_set : forall x : set. isSet({x})
+proof
+  fix x;
+  assume hx : isSet(x);
+  obtain u with x_in : x in u and hereditary : isHereditary(u) and powerful : isPowerful(u) and pairful : isPairful(u)
+    and zero_in : 0 in u from universe_facts[x] hx;
+  show tableau(x_in, pairful; keeping upair);
+qed;
+
+# What a universe of a contains besides a.
+lemma pairs_with_zero : forall a : set.
+  isSet(0) /\ isSet({0}) /\ isSet({0, a}) /\ isSet({0, {0}}) /\ isSet({{0}, a}) /\ isSet(<0, a>) /\ isSet(<{0}, a>)
+proof
+  fix a;
+  assume ha : isSet(a);
+  obtain u with a_in : a in u and hereditary : isHereditary(u) and powerful : isPowerful(u) and pairful : isPairful(u)
+    and zero_in : 0 in u from universe_facts[a] ha;
+  have one_in : {0} in u by (pairful[0] zero_in)[0] zero_in;
+  have zero_a : {0, a} in u by (pairful[0] zero_in)[a] a_in;
+  have zero_one : {0, {0}} in u by (pairful[0] zero_in)[{0}] one_in;
+  have one_a : {{0}, a} in u by (pairful[{0}] one_in)[a] a_in;
+  have single_one : {{0}} in u by (pairful[{0}] one_in)[{0}] one_in;
+  have pair_zero : <0, a> in u by (pairful[{0}] one_in)[{0, a}] zero_a;
+  have pair_one : <{0}, a> in u by (pairful[{{0}}] single_one)[{{0}, a}] one_a;
+  show (witness(u, zero_in), witness(u, one_in), witness(u, zero_a), witness(u, zero_one), witness(u, one_a),
+        witness(u, pair_zero), witness(u, pair_one));
+qed;
+
+# What {a, b} = {c, d} says about the members.
+lemma equal_unordered_pairs : forall a b c d. {a, b} = {c, d} -->
+  (isSet(a) --> a = c \/ a = d) /\ (isSet(b) --> b = c \/ b = d) /\ (isSet(c) --> c = a \/ c = b) /\ (isSet(d) --> d = a \/ d = b)
+by tableau(equal_classes_same_elements);
+
+# Kuratowski's argument, with names p = {a}, q = {a, b}, r = {c} and t = {c, d} for the unordered pairs.
+lemma pair_parts : forall a b c d p q r t. isSet(a) --> isSet(b) --> isSet(c) --> isSet(d) -->
+  (forall x. x in p <--> isSet(x) /\ (x = a \/ x = a)) --> (forall x. x in q <--> isSet(x) /\ (x = a \/ x = b)) -->
+  (forall x. x in r <--> isSet(x) /\ (x = c \/ x = c)) --> (forall x. x in t <--> isSet(x) /\ (x = c \/ x = d)) -->
+  p = r \/ p = t --> q = r \/ q = t --> r = p \/ r = q --> t = p \/ t = q --> a = c /\ b = d
+proof
+  fix a b c d p q r t;
+  assume ha : isSet(a);
+  assume hb : isSet(b);
+  assume hc : isSet(c);
+  assume hd : isSet(d);
+  assume in_p : forall x. x in p <--> isSet(x) /\ (x = a \/ x = a);
+  assume in_q : forall x. x in q <--> isSet(x) /\ (x = a \/ x = b);
+  assume in_r : forall x. x in r <--> isSet(x) /\ (x = c \/ x = c);
+  assume in_t : forall x. x in t <--> isSet(x) /\ (x = c \/ x = d);
+  assume p_is : p = r \/ p = t;
+  assume q_is : q = r \/ q = t;
+  assume r_is : r = p \/ r = q;
+  assume t_is : t = p \/ t = q;
+  have a_is_c : a = c by tableau(ha, hc, in_p, in_r, in_t, p_is);
+  have if_q_is_t : q = t --> b = d by tableau(a_is_c, hb, hd, in_q, in_t);
+  have if_q_is_r : q = r --> b = a by tableau(a_is_c, hb, in_q, in_r);
+  have if_t_is_p : t = p --> d = a by tableau(a_is_c, hd, in_p, in_t);
+  have b_is_d : b = d by tableau(if_q_is_t, if_q_is_r, if_t_is_p, q_is, t_is);
+  show (a_is_c, b_is_d);
+qed;
+
+lemma pair_injective_if_sets : forall a b c d. isSet(a) --> isSet(b) --> isSet(c) --> isSet(d) -->
+  isSet({a}) --> isSet({a, b}) --> isSet({c}) --> isSet({c, d}) --> <a, b> = <c, d> --> a = c /\ b = d
+proof
+  fix a b c d;
+  assume ha : isSet(a);
+  assume hb : isSet(b);
+  assume hc : isSet(c);
+  assume hd : isSet(d);
+  assume hp : isSet({a});
+  assume hq : isSet({a, b});
+  assume hr : isSet({c});
+  assume ht : isSet({c, d});
+  assume h : <a, b> = <c, d>;
+  have p_is : isSet({a}) --> {a} = {c} \/ {a} = {c, d} and q_is : isSet({a, b}) --> {a, b} = {c} \/ {a, b} = {c, d}
+    and r_is : isSet({c}) --> {c} = {a} \/ {c} = {a, b} and t_is : isSet({c, d}) --> {c, d} = {a} \/ {c, d} = {a, b}
+    by equal_unordered_pairs[{a}, {a, b}, {c}, {c, d}] h;
+  show pair_parts[a, b, c, d, {a}, {a, b}, {c}, {c, d}] ha hb hc hd tableau() tableau() tableau() tableau()
+    (p_is hp) (q_is hq) (r_is hr) (t_is ht);
+qed;
+
+lemma zero_is_not_one : isSet(0) --> ~(0 = {0})
+proof
+  have zero_in_one : isSet(0) --> 0 in {0} by tableau();
+  show tableau(equal_classes_same_elements[0, {0}], zero_in_one);
+qed;
+
+# Equal pairs have equal first components, whatever the second ones are.
+lemma first_components : forall a b c d. isSet(a) --> isSet({c}) --> <a, b> = <c, d> --> a = c
+proof
+  fix a b c d;
+  assume ha : isSet(a);
+  assume hr : isSet({c});
+  assume h : <a, b> = <c, d>;
+  have r_is : {c} = {a} \/ {c} = {a, b} by fst(snd(snd(equal_unordered_pairs[{a}, {a, b}, {c}, {c, d}] h))) hr;
+  show tableau(r_is, ha, equal_classes_same_elements[{c}, {a}], equal_classes_same_elements[{c}, {a, b}]);
+qed;
+
+# If the unordered pairs of a pair <n, e> and {n, y} are sets, then <x, y> = <n, e> gives x = n and y = e.
+lemma pair_is : forall n e x y. isSet(n) --> isSet(e) --> isSet({n}) --> isSet({n, e}) --> isSet({n, y}) -->
+  isSet(x) --> isSet(y) --> <x, y> = <n, e> --> x = n /\ y = e
+proof
+  fix n e x y;
+  assume hn : isSet(n);
+  assume he : isSet(e);
+  assume single : isSet({n});
+  assume n_e : isSet({n, e});
+  assume n_y : isSet({n, y});
+  assume hx : isSet(x);
+  assume hy : isSet(y);
+  assume h : <x, y> = <n, e>;
+  have x_is_n : x = n by first_components[x, y, n, e] hx single h;
+  have moved : <n, y> = <n, e> by subst(m. <m, y> = <n, e>, x_is_n, h);
+  show (x_is_n, snd(pair_injective_if_sets[n, y, n, e] hn hy hn he single n_y single n_e moved));
+qed;
+
+# f = {<0, a>, <{0}, b>} maps {0, {0}} onto {a, b}.
+theorem pairing : forall a b. isSet(a) --> isSet(b) --> isSet({a, b})
+proof
+  fix a b;
+  assume ha : isSet(a);
+  assume hb : isSet(b);
+  let f := {z | z = <0, a> \/ z = <{0}, b>};
+  have zero_set : isSet(0) and one_set : isSet({0}) and zero_a : isSet({0, a}) and two_set : isSet({0, {0}})
+    and one_a : isSet({{0}, a}) and pair_a : isSet(<0, a>) and other_a : isSet(<{0}, a>) by pairs_with_zero[a] ha;
+  have zero_set_b : isSet(0) and one_set_b : isSet({0}) and zero_b : isSet({0, b}) and two_set_b : isSet({0, {0}})
+    and one_b : isSet({{0}, b}) and other_b : isSet(<0, b>) and pair_b : isSet(<{0}, b>) by pairs_with_zero[b] hb;
+  have value : forall x y : set. <x, y> in f --> (x = 0 /\ y = a) \/ (x = {0} /\ y = b)
+  proof
+    fix x;
+    assume hx : isSet(x);
+    fix y;
+    assume hy : isSet(y);
+    have zero_y : isSet({0, y}) by fst(snd(snd(pairs_with_zero[y] hy)));
+    have one_y : isSet({{0}, y}) by fst(snd(snd(snd(snd(pairs_with_zero[y] hy)))));
+    have at_zero : <x, y> = <0, a> --> x = 0 /\ y = a by pair_is[0, a, x, y] zero_set ha one_set zero_a zero_y hx hy;
+    have at_one : <x, y> = <{0}, b> --> x = {0} /\ y = b
+      by pair_is[{0}, b, x, y] one_set hb (singleton_of_set_is_set[{0}] one_set) one_b one_y hx hy;
+    show tableau(at_zero, at_one; keeping pair, empty_class, singleton);
+  qed;
+  have single_valued : isSingleValued(f)
+  proof
+    fix x;
+    assume hx : isSet(x);
+    fix y;
+    assume hy : isSet(y);
+    fix z;
+    assume hz : isSet(z);
+    show tableau((value[x] hx)[y] hy, (value[x] hx)[z] hz, zero_is_not_one zero_set; keeping pair, empty_class, singleton);
+  qed;
+  have image_set : isSet(f[{0, {0}}]) by (replacement[f] single_valued)[{0, {0}}] two_set;
+  have at_zero : <0, a> in f by tableau(pair_a; keeping pair);
+  have at_one : <{0}, b> in f by tableau(pair_b; keeping pair);
+  have zero_in : 0 in {0, {0}} by tableau(zero_set; keeping empty_class);
+  have one_in : {0} in {0, {0}} by tableau(one_set; keeping empty_class);
+  have from_zero : exists x. x in {0, {0}} /\ <x, a> in f by witness(0, (zero_in, at_zero));
+  have from_one : exists x. x in {0, {0}} /\ <x, b> in f by witness({0}, (one_in, at_one));
+  have a_in : a in f[{0, {0}}] by tableau(from_zero, ha; keeping pair, upair);
+  have b_in : b in f[{0, {0}}] by tableau(from_one, hb; keeping pair, upair);
+  have inside : {a, b} c= f[{0, {0}}] by tableau(a_in, b_in; keeping image, empty_class);
+  show (subclass_of_set_is_set[f[{0, {0}}]] image_set)[{a, b}] inside;
+qed;
+
+theorem pair_of_sets_is_set : forall a b. isSet(a) --> isSet(b) --> isSet(<a, b>)
+proof
+  fix a b;
+  assume ha : isSet(a);
+  assume hb : isSet(b);
+  show pairing[{a}, {a, b}] (pairing[a, a] ha ha) (pairing[a, b] ha hb);
+qed;
+
+theorem pair_injective : forall a b c d. isSet(a) --> isSet(b) --> isSet(c) --> isSet(d) --> <a, b> = <c, d> --> a = c /\ b = d
+proof
+  fix a b c d;
+  assume ha : isSet(a);
+  assume hb : isSet(b);
+  assume hc : isSet(c);
+  assume hd : isSet(d);
+  show pair_injective_if_sets[a, b, c, d] ha hb hc hd (pairing[a, a] ha ha) (pairing[a, b] ha hb) (pairing[c, c] hc hc) (pairing[c, d] hc hd);
+qed;
+
+# Regularity for the set {x}.
+theorem not_in_itself : forall x. ~(x in x)
+proof
+  fix x;
+  assume h : x in x;
+  have x_set : isSet(x) by witness(x, h);
+  have x_in : x in {x} by tableau(x_set);
+  have least : exists u in {x}. ~(exists y. y in u /\ y in {x}) by regularity[{x}] witness(x, x_in);
+  show tableau(least, x_set, h);
+qed;
