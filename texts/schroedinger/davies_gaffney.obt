@@ -19,7 +19,7 @@ use "cut_both_sides.obt";
 Section (em : ExcludedMiddle) (K : OrderedField) ;
 open normed_signs K ;
 # a product of three numbers, of which only the one in the middle is not between -1 and 1
-Schema cut_size (u o w c : Scalar) (u1 : |u| <= 1) (w1 : |w| <= 1) (c0 : 0 <= c) (h : (Forall (i : u ≠ 0) (j : w ≠ 0) -> |o| <= c)) : |(u * o) * w| <= c :=
+Schema middle_factor_size (u o w c : Scalar) (u1 : |u| <= 1) (w1 : |w| <= 1) (c0 : 0 <= c) (h : (Forall (i : u ≠ 0) (j : w ≠ 0) -> |o| <= c)) : |(u * o) * w| <= c :=
   (or_elim (u = 0) (u ≠ 0) (|(u * o) * w| <= c)
     (e. (transport Scalar (z. |z| <= c) (u * (o * w)) ((u * o) * w) (calc u * (o * w) = (u * o) * w by algebra) (product_below_zero K u (o * w) c e c0)))
     (e. (or_elim (w = 0) (w ≠ 0) (|(u * o) * w| <= c)
@@ -68,7 +68,7 @@ Schema growth_above_zero : 0 <= growth := (fst (finv_pos K (dm t) (fst ((fst (sn
 Section (wt : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) (unit : IsUnitWeight (cf_reals Z) (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) wt) (c : (rel (ring (cf_reals Z)))) (c0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) c))
   (far : (Forall (x z : (el (vecs (normedPower (cf_reals Z) r)))) (i1 : chi x ≠ 0) (j : psi (x +_F z) ≠ 0) -> gauss t z <= c * wt z)) ;
 Schema separated_kernel_below (x z : X) : |(chi x * (rpart (ker (x +_F z) x))) * psi (x +_F z)| <= (growth * c) * wt z :=
-  (cut_size em K (chi x) (rpart (ker (x +_F z) x)) (psi (x +_F z)) ((growth * c) * wt z) (cb x) (pb (x +_F z))
+  (middle_factor_size em K (chi x) (rpart (ker (x +_F z) x)) (psi (x +_F z)) ((growth * c) * wt z) (cb x) (pb (x +_F z))
     (fmul_nonneg K (growth * c) (wt z) (fmul_nonneg K growth c (growth_above_zero em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 W chi mc cb jW W1 psi mp pb jP) c0) ((fst unit) z))
     (fn (i1 : chi x ≠ 0) (j : psi (x +_F z) ≠ 0) =>
       (fle_trans K (|rpart (ker (x +_F z) x)|) (growth * gauss t z) ((growth * c) * wt z) (semigroup_kernel_below em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 x z)
