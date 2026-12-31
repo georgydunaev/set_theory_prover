@@ -60,8 +60,7 @@ the motive's type, compare its domain by conversion, and require a Type- or
 Prop-valued codomain. Each recursor still checks its own carrier, target,
 branches and fresh dependent step binders. This does not relax formation.
 `poly -q --use tests/sml_slices/slice_e_mktd3_formation_rules.ML </dev/null` (run from repo root):
-29 exact assertions (the original 22 formation/scope checks plus seven
-numeric syntax/model boundary regressions).
+31 exact assertions (formation, scope, contexts and numeric boundaries).
 `program/bridge/assistant.ML` (gate step 3b) cross-checks all bridged
 statements.
 
@@ -76,7 +75,7 @@ strings are legal in ASTs built by a program (a theory file cannot write them) a
 checks permutations, capture avoidance, membership candidates, and an arbitrary-subset
 proof that sequential substitution incorrectly accepted.
 
-Membership conversion for `UPair` and `Inter` requires `Set` of the candidate
+Membership conversion for `UPair` and `Inter` requires `isSet` of the candidate
 member. The former unguarded UPair rewrite admitted a proof of `forall A:Class. isSet(A)`
 without axioms. Library records `def_upair` and `def_unary_inter` now expose their guards;
 `thm_upair_left_in` / `thm_upair_right_in` require sethood of the introduced component.

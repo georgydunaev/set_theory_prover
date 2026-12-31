@@ -615,8 +615,8 @@ struct
               | NONE => let val (up0, uq0) = unfold_pred_pair p q in def_pair_cong env up0 uq0 end
 
     (* from closed  |- p <-> Dp  and  |- q <-> Dq,  the two directions of  G |- p <-> q
-       by recursion on  Dp ~ Dq  (defined predicates, and ! / exists! via UniqDef /
-       ExisUniqDef, ticket #8094) *)
+       by recursion on  Dp ~ Dq  (defined predicates, and ! / exists! via BinderDef,
+       ticket #8094) *)
     and def_pair_cong (env: env) (up0: Thm) (uq0: Thm) : Thm * Thm =
       let
         val (up_f, up_r) = split_iff (weak_g env up0)

@@ -37,7 +37,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_tree_order.ML` | the number of a part of a tree is smaller (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_added_axioms.ML` | a coded theory with a class of axioms, and the deduction theorem for it (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_theory.ML` | ZF with the numbers of PA as a coded theory (`mktds_set_theory.ML.dev.md`) | no |
-| `mktds_judgements.ML` | 70 rules for judgements about names, terms and proofs of PA (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_judgements.ML` | 70 rules for judgements: 50 about names, terms and proofs of PA, 20 about proofs in ZF with numbers (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_judgement_rules.ML` | each true judgement comes from smaller ones by a rule (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_proofs.ML` | a tree that PA proves has a proof that is a tree (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_codes.ML` | terms of PA for the numbers of trees (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -125,7 +125,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |
-| `mktds_arithmetic_extensions.ML` | PA with one more axiom proves its consistency scheme, and not its consistency (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_arithmetic_extensions.ML` | PA with one more axiom proves its consistency scheme and, if it is consistent, not its consistency (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_proof_number_pairs.ML` | PA decides its proof predicate at each pair of numerals (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_true_provability.ML` | if 'a is provable' is true in the standard model, PA proves a (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_iterated_consistency.ML` | the iterated consistency statements of PA are true (`mktds_added_axiom.ML.dev.md`) | no |

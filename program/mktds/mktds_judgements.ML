@@ -203,7 +203,7 @@ struct
       | _ => raise MKTDS "true_facts"
 
     (* ---- the rules ----
-       A rule has n variables, which stand for trees; a conclusion; premises; pairs of variables that must be different; and a proof of the
+       A rule has n variables, which stand for trees; a conclusion; premises; and a proof of the
        fact of the conclusion from the facts of the premises. rules_of us are the parts of a rule at the terms us. *)
     type judgement = string * expr list
     type rule = {name : string, n : int, conclusion : expr list -> judgement, premises : expr list -> judgement list, prove : expr list * thm list * thm list -> thm list}
@@ -352,7 +352,7 @@ struct
           rule "set_proof" 3 (fn [u, k, c] => ("says_set_proof", [pair u k, c]) | _ => bad ()) (fn [u, k, c] => [as_ k, pr_ (u, oimp k c)] | _ => bad ())
             (fn ([u, k, c], _, hs) => [ST.set_proof_intro (u, k, c) hs] | _ => bad ())] end
     val rules : rule list = tree_rules @ name_rules @ difference_rules @ quotation_rules @ term_rules @ absence_rules @ substitution_rules @ axiom_rules @ proof_rules @ diagonal_rules @ set_axiom_rules
-    (* |- the conclusion is true, from the variables as trees, the true premises, and the theorems not u = v *)
+    (* |- the conclusion is true, from the variables as trees, and the true premises *)
     fun rule_is_sound ({conclusion, premises, prove, ...} : rule) us (ts, hs) =
       let
         val sets = sets_of ts

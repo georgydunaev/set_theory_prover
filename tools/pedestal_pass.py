@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parent.parent
 SOURCE_DIRS = ("program", "tests", "tools", "examples")
 SOURCE_FILES = ("obelisk",)
 SOURCE_PATHS = SOURCE_DIRS + SOURCE_FILES
-# Written only by generators, from the sources (AGENTS.md, section 1); no source is in it.
+# Written only by generators, from the sources; no source is in it.
 GENERATED = "docs/generated/"
 SCHEMA = 1
 

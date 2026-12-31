@@ -211,7 +211,7 @@ val _ = CheckSelection.readTheoryIfNeeded "mktd1/theories/hoare_triples.mktd1";
 val _ = CheckSelection.useIfNeeded "mktd1/library/def_generators_apply.ML";
 val use = PolyML.use;
 
-(** All 52 conservative definitions in entries.ML are certified and registered
+(** The conservative definitions in entries.ML are certified and registered
     in program/mktd1/pedestal/06_definitions.ML and in the libraries
     via PedestalDefinitions :> PEDESTAL_DEFINITIONS. **)
 

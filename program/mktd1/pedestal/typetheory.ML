@@ -482,7 +482,7 @@ datatype
       classes. **)
   | CpEpsClass of 'Class_Truth_FUNEX
 (************)
-  (** Explicit typed term interpretation / valuation homomorphism \mu_A : A.Expression -> Class.Expression under a fixed model and variable valuation **)
+  (** The code of an expression: Enc(<e>) is a set, the code of the tree e (rules EncAx, 06_definitions.ML) **)
   | CpEnc   of 'Large_Obj_EXPRESSION(*no _Expression*) (* === 'SetTerm? NO *)
 (************)
   (** free variables of a large object expression **)

@@ -48,7 +48,8 @@ This document states the derivation rules of MKTD1A, whose judgement is the sequ
 They are structural and classical propositional rules, Hilbert-style logical axioms, typed quantifier rules
 whose instances are guarded by stratification and by restriction R, the core axioms of Morse--Kelley class theory and
 of Tarski universes, extension axioms, rules for definitions and binder definitions, citations of named
-theorems, and rules for theory transfer and reflection. Section~\ref{sec:conservativity} also proves that registered
+theorems, and rules for theory transfer and reflection. Section~\ref{sec:conservativity} also proves, for derivations without
+quotation and under conditions on $\varepsilon$ stated there, that registered
 definitions, the conditional, $\mathsf{let}$ and explicit substitution are conservative and can be eliminated. The expression grammar is defined in
 \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax of MKTD1A}} and semantic structures in
 \sitelink{models/mktd1_model.pdf}{\emph{Models of MKTD1A}}.
@@ -77,7 +78,8 @@ preserve arbitrary slots $u\in E_{\Fm}$, including bare formula variables $p{:}\
 
 \paragraph{Context equality and structural comparison.}
 Contexts $C_1,C_2$ are lists of formula slots compared as finite \emph{sets} up to order and
-multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6). All comparisons of formulas and
+multiplicity (\code{Ctx\_eq} via \code{ctx\_list\_same\_set}, decision~D6; the labels D1 to D12 are those of \code{docs/decided/decisions.txt}, entry
+\code{mktd1/model-differences}). All comparisons of formulas and
 slots in the side conditions of rules use structural equality of syntax trees. A derivation is a finite
 tree of proof constructors (\code{datatype Prf\_p}, checked by \code{ThmWithPrf :> THM\_PEDESTAL} in
 \sourcefile{program/mktd1/pedestal/07_theorems.ML}{program/mktd1/pedestal/07\_theorems.ML}).
@@ -169,7 +171,7 @@ $(\varphi\leftrightarrow\psi)\leftrightarrow((\varphi\to\psi)\wedge(\psi\to\varp
 
 Let $\varphi[o/x]$ denote the result of the partial capture-free substitution operation (defined
 only when no free variable of $o$ is captured and $x$ has no free occurrence inside a quotation in
-$\varphi$, with the exception of the splice below), and let $A_o$ be the syntactic type annotation computed for $o$ (\code{typeof}). The
+$\varphi$, with the exception of the splice below and of code variables in the argument of $\mathsf{Enc}$), and let $A_o$ be the syntactic type annotation computed for $o$ (\code{typeof}). The
 four typed quantifier rules hold in every theory $T$:
 \begin{mathpar}
 \inferrule{(T,\ C_1 @ [\varphi[o/x]] @ C_2 \vdash u) \\ \mathsf{inst\_ok}(\varphi,o)}
@@ -257,7 +259,7 @@ $\proofctor{ForaR}$ cannot bind $\alpha$ there yet.
 
 \section{Class-theory axioms and extension rules}\label{sec:axioms}
 
-The closed axioms of this section and of the section before are the rows of one table,
+The closed axioms of this section and of the section before, except the family $\proofctor{EncAx}$, are the rows of one table,
 \sourcefile{program/mktd1/pedestal/axiom_table.ML}{axiom\_table.ML}, which no library can extend.
 Every axiom schema below concludes $(\F, [\,] \vdash \psi)$ (with distinct formal variable
 parameters where universally closed). Predefined symbols ($\mathsf{set}$, $\subseteq$, $=$,
@@ -349,8 +351,8 @@ forms, all counted as core rules:
 \end{enumerate}
 For forms 1--4, \code{PedestalDefinitions} verifies at registration that the head identifier is
 fresh, formal parameters (and listed internal bound variables) are pairwise distinct, the definiens
-is object-level ($\Fm_0$ or $\Class_0$), $\mathrm{FV}(\text{RHS})\subseteq\text{params}$, and the
-new head does not occur in the RHS (acyclicity). Instantiations rename formal and internal bound
+is object-level ($\Fm_0$ or $\Class_0$), $\mathrm{FV}(\text{RHS})\subseteq\text{params}$, and every defined symbol
+of the RHS already has a definition, so the new head does not occur there (acyclicity). Instantiations rename formal and internal bound
 variables simultaneously without capture.
 
 \begin{lemma}[Eliminability of the class conditional in the core]
@@ -565,7 +567,8 @@ derivation in $\T$, while any $\T$-derivation followed by $\mathsf{Ext}$ is alre
 $\F$. No non-logical axiom is stated in a theory variable.
 
 \paragraph{No unchecked postulates.}
-Every premise-free rule of the pedestal is an axiom of Section~\ref{sec:axioms}, a logical axiom, a checked definition or a definition schema of
+Apart from $\proofctor{Ident}$, the instances of $\proofctor{ConjR}$ and $\proofctor{DisjL}$ without premises, citations and slots,
+every premise-free rule of the pedestal is an axiom of Section~\ref{sec:axioms}, a logical axiom, a checked definition or a definition schema of
 Section~\ref{sec:conservativity}. The definition of the conditional, \indexentry{def_class_conditional}, is the instance of $\proofctor{IfDef}$ for a Boolean
 variable $p$ and class variables $A$, $B$, closed by $\proofctor{ForaR}$. Co-necessitation, \indexentry{stm_meta_conecessitation}, is a true statement about $\F$ (models paper) that
 no rule gives.

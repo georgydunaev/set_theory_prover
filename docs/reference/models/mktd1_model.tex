@@ -104,8 +104,9 @@ the base theory $\T$:
       For example, with $p{:}\Fm$, $x,y{:}\Class$, and $\rho(p)=(x\in y)$, the bare slot $p$ and
       the quoted slot $\q{x\in y}$ supply the same formula tree; $\q{\neg\aq{p}}$ supplies the tree
       $\neg(x\in y)$ with $x,y$ still literal; and $\aq{p}=1$ iff $\rho(x)$ belongs to
-      $\rho(y)$ in $M$. This matches the syntactic rule: substituting a
-      code for a code variable also acts inside quotations, while a substitution for an object variable that is
+      $\rho(y)$ in $M$. This matches the calculus of Section~\ref{sec:soundness}, where a
+      code also replaces its code variable inside quotations. The pedestal does so for a bare slot of $\Holds$ and in the
+      argument of $\mathsf{Enc}$, and refuses the other cases. A substitution for an object variable that is
       free in a quotation is refused (\#8194, \#8238).
 \item \textbf{Semantics of $\Holds$.} Given $(T,C\vdash u)$, read the slots of $C$ and $u$ under
       $\rho$ to obtain formula trees $\gamma_1,\dots,\gamma_n$ and $\varphi$.
@@ -172,10 +173,12 @@ $\q{r}$ is not object-level code (the latter has three $\Holds$ nodes syntactica
 a tree with six). By contrast, $\mathsf{let}\ x=\q{\emptyset}\ \mathsf{in}\ \aq{x}\in\mathcal L_R$.
 
 \paragraph{Lexicographic valuation $V(e,\rho)$.}
-Expand acyclic defined symbols first, outside quotations (a tree is expanded when it is evaluated). Recall from \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
-of MKTD1A}} that $m(e)$ counts occurrences of the eight reflective nodes ($\Holds$,
+Expand acyclic defined symbols first, outside quotations (a tree is expanded when it is evaluated). For the measure
+only, let $\hat e$ be $e$ with all defined symbols expanded, also inside quotations. As in \sitelink{syntaxes/mktd1_syntax.pdf}{\emph{Syntax
+of MKTD1A}}, $m(e)$ counts the occurrences of the eight reflective nodes ($\Holds$,
 $\aq{\cdot}$, $\mathsf{FFI}$, $\mathsf{IFV}$, $\mathsf{CtxIFV}$, $\mathsf{FV}$, $\mathsf{CtxFV}$,
-$\mathsf{Enc}$), including those inside quotations, and $|e|$ counts all nodes of the syntax tree. For every
+$\mathsf{Enc}$) in $\hat e$, including those inside quotations, and $|e|$ counts all nodes of $\hat e$. So the expansion of a tree does not
+change $m$, although it can copy an argument, as $r=r$ becomes $r\subseteq r\wedge r\subseteq r$. For every
 syntax-valued $u\in\mathcal L_R$ denoting a tree $t$ under an R-assignment $\rho$, environment
 closure implies $m(t)\le m(u)$ because splices inject only object-level trees ($m=0$). Ordering
 expressions lexicographically by $(m(e),|e|)\in\mathbb N\times\mathbb N$ makes $V(e,\rho)$
@@ -375,6 +378,18 @@ set-theoretic injection on $\mathcal P(V_\kappa)$, and the defined cardinality
 $\mathrm{On}^{M_\kappa}=\kappa$ when $|K|=\kappa$; in both cases $|K|^{M_\kappa}$ is in bijection
 with $K$ because $|V_\kappa|=\kappa$.
 
+\begin{proof}
+(a)~If $y\in V_\kappa$ and $x\subseteq y$ or $x\in y$, then $x\in V_\kappa$. The ranks of $\{x,y\}$, $(x,y)$, $\bigcup x$ and
+$\mathcal P(x)$ are at most finitely many steps above those of $x$ and $y$, and $\kappa$ is a limit ordinal.
+(b)~By induction $|V_\alpha|<\kappa$ for $\alpha<\kappa$, since $\kappa$ is a regular strong limit; if $X\in V_\kappa$, then
+$X\subseteq V_\alpha$ for some $\alpha<\kappa$. Conversely, if $|X|<\kappa$, the ranks of the elements of $X$ are bounded below
+$\kappa$, because $\kappa$ is regular.
+(c)~$\kappa\subseteq V_\kappa=\bigcup_{\alpha<\kappa}V_\alpha$, so $|V_\kappa|=\kappa$ by~(b). By~(a) an injection between subsets of $V_\kappa$
+is itself a subset of $V_\kappa$, hence a class of $M_\kappa$. The value $|K|^{M_\kappa}$ is
+$\mathrm{On}\cap\bigcap\{a\in\mathrm{On}\mid K\preccurlyeq a\}$: the least such $a$ if $|K|<\kappa$. Otherwise there is no such $a$, the
+intersection of the empty class is $V$, and the value is $\mathrm{On}$.
+\end{proof}
+
 \begin{proposition}[Satisfaction of MKTD1A axioms in $M_\kappa$]
 Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
 \end{proposition}
@@ -425,14 +440,15 @@ Every axiom and checked definition rule of MKTD1A holds in $M_\kappa$:
       hold by the semantic substitution lemma ($\proofctor{ZetaAx}$ is closed by
       $\forall(\varphi{:}\Fm)\,\forall(t{:}\Class)$: with $a=\rho(t)$, both sides have the value
       $V(\rho(\varphi),\rho[x:=a])$, and the instances are sound by Lemma~\ref{lem:splice}); defined symbols and binders denote their object-level
-      definiens (whose $z\set$ guard matches $z\in V_\kappa$, with $q=V_\kappa$ covering $\omega$);
+      definiens (whose $z\set$ guard matches $z\in V_\kappa$; the definition $\omega=\{z\mid\forall q\,(\mathsf{isIndClass}(q)\to z\in q)\}$
+      has no guard, but $q=V_\kappa$ gives $z\in V_\kappa$);
       and the logical axioms hold in every admissible structure (Section~\ref{sec:soundness},
       case \emph{Logical axioms}); here $\emptyset\in\mathcal P(V_\kappa)$ witnesses $\proofctor{A0}$.
 \end{itemize}
 
 \section{Soundness and conditional relative consistency}\label{sec:soundness}
 
-Fix any admissible structure $M$. A statement $(W,C\vdash u)$ with $W\in\{\T,\F\}$ in $\mathcal L_R$
+Fix any admissible structure $M$. A statement $(W,C\vdash u)$ in $\mathcal L_R$, with $W$ equal to $\T$, $\F$ or a theory variable,
 is \emph{valid in $M$} if for every R-assignment $\rho$, whenever every formula tree denoted by $C$
 under $\rho$ evaluates to $1$ under $V(\cdot,\rho)$, the formula tree denoted by $u$ evaluates to
 $1$. By structural induction on $\mathcal L_R$-expressions, two auxiliary facts hold:
@@ -446,7 +462,7 @@ An instance of a formula variable may itself mention formula variables, for exam
 $\q{\aq{\alpha}\leftrightarrow\aq{\beta}}$. Let $\Fmp$ and $\Classp$ be generated by the same clauses
 as $\Fm_0$ and $\Class_0$, together with one more clause: $\aq{v}$ is in $\Fmp$ for $v$ of sort $\Fm$
 and in $\Classp$ for $v$ of sort $\Expr{\Class}$, provided that no binder around $\aq{v}$ in the
-expression ($\forall$, $\exists$, $\kappa$, $\varepsilon$, a defined binder, $\mathsf{let}$, explicit
+expression ($\forall$, $\exists$, $\{\cdot\mid\cdot\}$, $\varepsilon$, a defined binder, $\mathsf{let}$, explicit
 substitution) binds the name $v$, whatever the sort of that binder. The variables $v$ in question are
 the \emph{code variables} of the expression. The proviso is needed: $\forall(\psi{:}\Fm)\,\aq{\psi}$
 contains a reflective node whose variable has no outer value, so its quotation denotes no tree of

@@ -3,13 +3,13 @@
 \newcommand{\page}[3]{\sitelink{#1/theorems/#2.html}{#3}}
 \newcommand{\libthm}[2]{\page{#1}{#2}{\raw{#2}}}
 \title{What the Pedestal of BASE Has Checked}
-\papersummary{The theorems of BASE with a pedestal derivation: a proper class, pairs of sets, the algebra of classes, and facts about a coded first-order logic.}
+\papersummary{The theorems of BASE with a pedestal derivation: a proper class, pairs of sets, the algebra of classes, products, relations and functions, and facts about a coded first-order logic.}
 \begin{document}
 \sloppy
 \maketitle
 
 \begin{abstract}
-This paper lists what the pedestal of \BASE{} has checked: that Russell's class is proper, the basic facts about sets and pairs, the algebra of classes, and theorems about a small object theory coded in \BASE. It also says what is proved on paper only.
+This paper lists what the pedestal of \BASE{} has checked: that Russell's class is proper, the basic facts about sets and pairs, the algebra of classes, products, relations and functions, and theorems about a small object theory coded in \BASE. It also says what is proved on paper only.
 \end{abstract}
 
 \section{Basic theorems}
@@ -27,7 +27,9 @@ The elementary facts are in
 \item \pedestalthm{pairing}: unordered pairs of sets are sets, and \pedestalthm{pair_of_sets_is_set};
 \item \pedestalthm{pair_injective}, on which the uniqueness of codes rests, and \pedestalthm{not_in_itself}: $\forall x.\,x\notin x$.
 \end{itemize}
-The file \sourcefile{program/base/theories/sets.base}{program/base/theories/sets.base} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
+The file \sourcefile{program/base/theories/sets.base}{program/base/theories/sets.base} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. The file
+\sourcefile{program/base/theories/relations.base}{program/base/theories/relations.base} adds products, relations and functions, for example that the product of two sets is a
+set (\pedestalthm{product_is_set}). Sets of functions, induction on $\omega$ and least classes are not among these theorems.
 The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
 $\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
 

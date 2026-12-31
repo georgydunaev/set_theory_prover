@@ -91,7 +91,7 @@ struct
 
     (* ---- each true judgement is reached by a rule ----
        by_rules h goal use: h says that j is a true judgement, and goal makes a formula from a term for j. For each rule, use gets the
-       terms us for its variables, |- us are trees, |- the premises are true, the theorems for the variables that must differ, and find, which gives
+       terms us for its variables, |- us are trees, |- the premises are true, and smaller, which gives
        |- isBelow(u, j) for a variable or a premise u. It proves goal (the conclusion of the rule at us). *)
     type reached = {rule : rule, us : expr list, trees : thm list, premises : thm list, smaller : expr -> thm}
     fun find_rule name = valOf (List.find (fn r : rule => #name r = name) rules)

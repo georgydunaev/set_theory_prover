@@ -99,7 +99,7 @@ Const eqSort (so : Sort) (so1 : Sort) |- (eqSort so so1) : Bool ;
 End ;
 
 # e by its form: yes for the parts, if it has the form of the name; else no. [WHY] One rule for each constructor, and none for "all the
-# rest": as an equation such a rule contradicts the others (base_checker.obt.dev.md, "What is proved").
+# rest": as an equation such a rule contradicts the others (mktds_checker.obt.dev.md, "Choices").
 Const onVar (A : type) (e : Tm) (yes (x : Var) : A) (no : A) |- (onVar A e (x. (yes x)) no) : A ;
   Computation
     (A : type) (y : Var) (yes (x : Var) : A) (no : A) |- (onVar A (var y) (x. (yes x)) no) =COMP= (yes y) : A ;

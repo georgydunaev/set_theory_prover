@@ -127,10 +127,10 @@ One of its theorems says that an element of \texttt{A} $\cap$ \texttt{B} lies in
   := (fn (A : Class) =>
        (fn (B : Class) =>
          (fn (z : Class) =>
-           (fn (h : (In z (Kappa (fn (x : Class) => (Sigma (_ : (In x A)) * (In x B)))))) =>
+           (fn (h : (In z (Kappa (fn (x : Class) => (And (_ : (In x A)) * (In x B)))))) =>
              (fst (snd h)))))) ;
 \end{lstlisting}
-\texttt{(Kappa P)} is the class of the sets with \texttt{P}, and \texttt{(Sigma (\_ : P) * Q)} is
+\texttt{(Kappa P)} is the class of the sets with \texttt{P}, and \texttt{(And (\_ : P) * Q)} is
 the conjunction of \texttt{P} and \texttt{Q}. \texttt{examples/obt/} has the \texttt{.mktd3} examples in this form.
 
 \section*{Where to go next}

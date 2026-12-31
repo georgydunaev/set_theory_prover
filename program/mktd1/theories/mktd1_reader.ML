@@ -46,7 +46,7 @@ structure Mktd1Reader =
 struct
   exception Mktd1Error of string
   fun fail (where_ : string) (m : string) = raise Mktd1Error (where_ ^ ": " ^ m)
-  (* [WHY] The two formulas of a refusal stand on lines of their own, in this form: tools/mktd1_errors.py finds them. *)
+  (* [WHY] The two formulas of a refusal stand on lines of their own, in this form: tools/error_messages.py finds them. *)
   fun expectedFound (expected : string) (found : string) : string = "\n  expected: " ^ expected ^ "\n  found: " ^ found
 
   datatype Entry =

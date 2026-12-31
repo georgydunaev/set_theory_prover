@@ -8,7 +8,8 @@ The theorem `selector_is_primitive_recursive`: one program gives for each numera
 
 1. A program decides "t is a proof at n". For this it decides in PA if a number is a true number (`numbers_are_decided`).
 2. A program gives a bound below which there is a proof (`bounds`).
-3. A program searches below this bound (`search`). That the search ends well is the only use of the consistency of PA.
+3. A program searches below this bound (`search`). That the search ends well needs the consistency of PA, and so do the tables of step 1 (`contradiction` in
+   `mktds_truth_programs.ML`).
 
 ## Programs that prove
 
@@ -28,7 +29,8 @@ The theorem `selector_is_primitive_recursive`: one program gives for each numera
 - `[WHY]` The certificates for n of `mktds_true_numbers.ML` are not calculated. A table has the answers for all numbers below n, each with its proof
   (`isTruthTable`). The set in "a rule leads to n from the smaller numbers in the set" is a variable of a sentence of PA, with the assumption that it is correct up to n
   (`mktds_truth_sentences.ML`). That such a set exists is a theorem of PA.
-- `[WHY]` The table is made by recursion on numerals. A program can not compare two numbers, so the entry for k < n is found by the difference: n = k + S(d).
+- `[WHY]` The table is made by recursion on numerals. A table has no numbers beside its entries, so the entry for k < n is found by the difference d, with n = k + S(d),
+  which the comparison of k and n gives (`mktds_comparison_programs.ML`).
 - `[WHY]` `code_step` is never opened. Substitutions and side conditions treat it, and all symbols without a variable of the sentence, as one part
   (`mktds_closed_instances.ML`), and `shared_trees` has the fact that it is a tree. Steps took minutes or did not end without this.
 
