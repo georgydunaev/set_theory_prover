@@ -97,8 +97,13 @@ dependent type theory \cite{Hofmann97}: a type is a simplicial set, $\ab{y}(n)$ 
 presheaves (\code{holds\_natural}); arrows that act alike are equal (\code{holds\_faithful}). They follow
 from the laws of the category. The lemma of Yoneda is proved too (\code{yoneda}): every map of presheaves from $\ab{y}(c)$ is given by an element, its value at the identity.
 
-\emph{On paper}: the rules of the base hold in the presheaves on every category, and the rules of the types \code{Mono}, \code{Inhabited} and \code{Collapsed} are taken for granted. In this model the empty type has no
-element, so the theory is consistent. Excluded middle for all propositions fails in it, because the category has arrows without an inverse; the file does not contradict excluded middle.
+\emph{On paper}: the rules of the base hold in the presheaves on every category. The types \code{Mono}, \code{Inhabited} and
+\code{Collapsed} are read there as constant presheaves; their rules are not checked here. Excluded middle for all propositions fails
+in this model, because the category has arrows without an inverse. For consistency a model in sets is enough: types are sets, \code{Mono}
+is the inductively defined family of sets, \code{Inhabited} and \code{Collapsed} are families given by cases on a number, $\ab{y}(n)$ is
+the set $\{0,\dots,n\}$, and $\ab{act}(f,x)$ is $f(x)$. The laws of \code{act} are the laws of composition, and \code{point\_rec} holds because
+$\ab{y}(0)$ has one element. The empty type is the empty set, so the theory is consistent if set theory is; and excluded middle holds in this
+model, so the file does not contradict it.
 
 \emph{Not complete}: more holds in the simplicial sets than follows from the rules. For example, no rule says that of two points of the interval one is not after the other.
 

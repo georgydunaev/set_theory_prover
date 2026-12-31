@@ -30,8 +30,10 @@ What these need is one argument for each mechanism, not one per use: a checked d
 conservative, and the notation translates away with derivability preserved in both directions
 (#8335). For checked definitions, defined binders and the class conditional the argument is written
 (docs/reference/rules/mktd1_rules.tex, "Syntactic conservativity of checked definitions"), for formulas
-without quotation, epsilon and explicit substitution. For explicit substitution and let it is an open
-obligation of the core.
+without quotation, epsilon and explicit substitution. For let and explicit substitution
+it is written there too ("Explicit substitution and let are conservative"), for formulas without quotation;
+open is only explicit substitution for a variable that is free inside an epsilon-term, when the value is not
+known to be a set.
 Implementing the core correctly is the minimal programme of Obelisk.
 
 The pedestal decides in one place which rules are core: Thm.rule_principle

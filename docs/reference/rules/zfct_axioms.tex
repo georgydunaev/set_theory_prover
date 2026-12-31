@@ -61,7 +61,9 @@ generalisation & from $\vdash\varphi$ infer $\vdash\forall x.\,\varphi$ \\
 \end{tabular}
 \end{center}
 
-The theory file uses natural deduction instead, with a rule of double negation; it proves the same formulas.
+The theory file uses natural deduction instead, with double negation as the axiom \code{classical}. With the axioms below it proves the
+same closed formulas: this is the usual comparison by the deduction theorem, not written out here. Without them it proves less: it lists
+the free variables, so $\exists x.\,x=x$ needs a set, which the axiom of infinity gives.
 
 \section{Abbreviations}
 

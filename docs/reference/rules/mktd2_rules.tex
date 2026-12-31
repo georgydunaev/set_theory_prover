@@ -202,7 +202,8 @@ type (\code{smallArities}; propositions count as level~$0$ in $\Small 0$).
 
 \item[R5. Large types are not values; schematic type polymorphism.]
 No term of a strict derivation contains $\LargeType i$, and no $\lambda$-abstraction computes a
-large type ($\lambda x{:}A.\,B$ with $B$ a non-small type is rejected). A type without a smallness level is
+large type ($\lambda x{:}A.\,B$ is rejected when the inferred type of $B$ is some $\LargeType i$, also for a small $B$ such as
+$\Nat$; a constant declared in $\Small 0$, such as \code{NatWS}, is accepted). A type without a smallness level is
 no component of a pair $(t,u)$ and no subject of $\refl\,t$ (\code{dataValue}), also inside a proof: the type of
 $(\Class,\refl\,0)$ would contain $\LargeType 1$, so $\snd(\Class,\refl\,0)$ is rejected. Polymorphism over arbitrary
 types is purely schematic: a top-level schema may declare leading type parameters $X\type$ (or
@@ -278,8 +279,9 @@ eliminating into $\LargeType 0$, violating R4 and R5. MKTD2 instead provides str
 \code{NatWS}, \code{ListWS} and \code{TreeWS} (\code{DependentEval.strictWDefinitions}) whose arity
 eliminators carry motives into $\Small 0$; in particular $\code{NatWS} : \Small 0$.
 The classification below judges these data types, their constructors and their functions by their
-types alone, not by their definitions. So the records about \code{NatW}, \code{ListW} and
-\code{TreeW} count as MKTD2 records, although the definitions violate R4 and R5.
+types alone, not by their definitions. So most records about \code{NatW}, \code{ListW} and
+\code{TreeW} count as MKTD2 records, although the definitions violate R4 and R5. The three induction theorems contain the
+W-types themselves and violate R4, so they and the three round trips that use them are MKTD3 only.
 
 \section{Postulated signature and dependency-closed classification}
 
@@ -292,8 +294,8 @@ constant/schema, a type former, an R7 symbol, or non-strict:
 \item Classical logic and proof irrelevance: \code{pst\_dneg\_elim}, \code{pst\_peirce}, and
       \code{pst\_proof\_irrelevance} are strict schemata in MKTD2.
 \item Small function extensionality: MKTD3's unrestricted \code{pst\_funext} quantifies over
-      arbitrary large domains $A:\LargeType 0$ and violates R1 (a function space over $\Class$ is
-      not a strict type). MKTD2 excludes \code{pst\_funext} and instead includes the strict schema
+      arbitrary large domains $A:\LargeType 0$ and violates R1 (the elements of $A$ need not be sets,
+      for example for $A=\Set\to\Set$). MKTD2 excludes \code{pst\_funext} and instead includes the strict schema
       \code{pst\_funext\_small} (\#8233):
       \[
       \Pi A{:}\Small 0.\,\Pi B{:}(A\to\LargeType 0).\,\Pi f\,g{:}(\Pi x{:}A.\,B\,x).\,
@@ -303,8 +305,9 @@ constant/schema, a type former, an R7 symbol, or non-strict:
       and $A\setel$ holds by R6, so $\Pi x{:}A.\,B\,x$ satisfies R1.
 \item Class-theory axioms and symbols: $\code{In}:\Class\to\Class\to\Prop$,
       $\code{DOPair}:\Class\to\Class\to\Class$, $\code{DunaevPr1}$, $\code{DunaevPr2}$, etc.\ are
-      R7 symbols, and the Morse--Kelley, Tarski universe, global choice, ordinal, cardinal and
-      Dunaev-pair axioms in \code{globalTheoremContext} are strict propositions in $\Sigma_2$.
+      R7 symbols, and the ten class-theory axioms in \code{globalTheoremContext} (Morse--Kelley with limitation of
+      size, Tarski universes and global choice) are strict propositions in $\Sigma_2$. Ordinals, cardinals and the Dunaev pair are
+      defined, and their laws are proved.
 \end{itemize}
 
 \paragraph{Definitions.}

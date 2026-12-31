@@ -72,7 +72,7 @@ $\eta$ for structures (Section~\ref{sec:ind})}, and \emph{proof irrelevance}:
 Lean also unfolds definitions.
 
 The relation $\equiv$ is not what the program decides. \three{It is undecidable, because of $\ab{Acc}$ (Section~\ref{sec:ind}), and the program finds only a part of it
-\cite[3.1]{Carneiro19}.}{For LEAN4 it is decidable (Section~\ref{sec:compare}); that the program finds all of it is not proved.}
+\cite[3.1]{Carneiro19}.}{For LEAN4 it is proved decidable in Metalean, whose rules were not compared line by line with these (Section~\ref{sec:compare}); that the program finds all of it is not proved.}
 
 An equation of a theory file rewrites a symbol to its value, so it cannot state proof irrelevance. The file has instead, as an axiom with parameters,
 a proof $\ab{proof\_irrel}\,P\,h\,k$ of $h=_P k$; in Lean, $\ab{refl}\,h$ is such a proof. So what the file proves is true in Lean, but a Lean proof may need more steps in the file.

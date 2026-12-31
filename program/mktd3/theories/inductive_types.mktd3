@@ -63,7 +63,7 @@ term theorem thm_natw_succ_inj :
 
 # [WHY] #8226: Nat, List and Tree are definitions with W-types; their induction principles need function
 # extensionality (a node is sup a s for every family s) and the uniqueness of the proof of True (the unit label).
-# Both hold in the set model: a function is its graph, and Prop has two values.
+# Both hold in the set model: a function is determined by its values, and Prop has two values.
 constant pst_funext : (Pi (A : LargeType 0) (B : (Pi (_ : A) -> LargeType 0)) (f g : (Pi (x : A) -> (B x))) (_ : (Pi (x : A) -> (Id (B x) (f x) (g x)))) -> (Id (Pi (x : A) -> (B x)) f g));
 
 term theorem thm_natw_induction :
