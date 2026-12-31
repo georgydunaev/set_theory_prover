@@ -18,6 +18,15 @@
 use "lie_trotter.obt";
 use "../functional_analysis/curve_integral_exists.obt";
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema steps_small (r p q d d' : Scalar) (l : d <= half * d') (i : |p - r| < d) (j : |q - r| < d) : q - p <= d' :=
+  (fle_eq K (q - r + (-(p - r))) (q - p) (half * d' + half * d') d' (calc q - r + (-(p - r)) = q - p by algebra) (fhalf_sum K d')
+    (fle_add_both K (q - r) (half * d') (-(p - r)) (half * d')
+      (fle_trans K (q - r) (|q - r|) (half * d') (fle_abs K (q - r)) (fle_trans K (|q - r|) d (half * d') (fst j) l))
+      (fle_trans K (-(p - r)) (|p - r|) (half * d') (fneg_le_abs K (p - r)) (fle_trans K (|p - r|) d (half * d') (fst i) l)))) ;
+End ;
+
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
 
@@ -131,12 +140,6 @@ Schema meeting_growth (G : Path K E) (h e : Scalar) (p q : Scalar) (y : Vec E) (
     (norm_eq K E (G p -_E y -_E G q) (-_E (G q) -_E (-_E (G p)) -_E y)
        (calc G p -_E y -_E G q =_E -_E (G q) -_E (-_E (G p)) -_E y by algebra)) (refl e) n) ;
 
-Schema steps_small (r p q d d' : Scalar) (l : d <= half * d') (i : |p - r| < d) (j : |q - r| < d) : q - p <= d' :=
-  (fle_eq K (q - r + (-(p - r))) (q - p) (half * d' + half * d') d' (calc q - r + (-(p - r)) = q - p by algebra) (fhalf_sum K d')
-    (fle_add_both K (q - r) (half * d') (-(p - r)) (half * d')
-      (fle_trans K (q - r) (|q - r|) (half * d') (fle_abs K (q - r)) (fle_trans K (|q - r|) d (half * d') (fst j) l))
-      (fle_trans K (-(p - r)) (|p - r|) (half * d') (fneg_le_abs K (p - r)) (fle_trans K (|p - r|) d (half * d') (fst i) l)))) ;
-
 Schema duhamel_primitive (x : Vec E) (a : AgreesAlong K E (splitStep K E P (firstStep K E V)) T b x) (t : Scalar) (tb : t <= b)
     : IsCurvePrimitive K E (duhamelCurve K E P V T t x) (fn (s : Scalar) => -_E ((meetingCurve K E P T t x) s)) 0 t :=
   (fn (r : Scalar) (r0 : 0 <= r) (rt : r <= t) (e : Scalar) (e0 : 0 < e) =>
@@ -167,7 +170,7 @@ Schema duhamel_primitive (x : Vec E) (a : AgreesAlong K E (splitStep K E P (firs
                        (q - p) ((q - p) * (half * e)) p q ((q - p) \Scaling_E ((duhamelCurve K E P V T t x) p))
                       (meeting_step K E P lP sP cP c V lV M M0 v T lT sT cT b B B0 p' t p q (half * e) p0 pq qt x
                         ((snd i) (q - p) (fsub_nonneg K p q pq)
-                           (steps_small K E P lP sP cP c V lV M M0 v T lT sT cT b B B0 p' r p q d d1 (fst (snd m)) k
+                           (steps_small K r p q d d1 (fst (snd m)) k
                               l) p p0 (fle_trans K p t b (fle_trans K p q t pq qt) tb))))
                     (near_scaled_number K E (q - p) (fsub_nonneg K p q pq) (half * e) ((duhamelCurve K E P V T t x) p)
                        ((duhamelCurve K E P V T t x) r)
