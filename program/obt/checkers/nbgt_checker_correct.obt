@@ -1,0 +1,403 @@
+# program/obt/checkers/nbgt_checker_correct.obt
+# The proof checker of NBGT is correct: whatever text it is given, each line that it prints before the end, or before an error, is a name
+# and a formula that is proved by the rules of NBGT (nbgt_rules.obt). The theorem is checker_correct at the end.
+# What it says and what it does not say: nbgt_checker.obt.dev.md.
+use "nbgt_rules.obt";
+use "proof_words_laws.obt";
+
+# ==== the claim ====
+
+# An element of (Reported s) shows that the text s is right: a line for each theorem, with a proof of its formula, and then the end or an error.
+Type Reported
+  Formation
+    (s : String) |- (Reported s) : type ;
+  Introduction
+    reported_end : (Reported "end\n") ;
+    (m : String) |- (reported_error m) : (Reported (cat "error: " m)) ;
+    (x : String) (p : Tm) (t : (Theorem p)) (r : String) (i : (Reported r)) |- (reported_theorem x p t r i) : (Reported (cat x (cat " : " (show p (cat "\n" r))))) ;
+  Elimination
+    # No rule: this type states what is proved at the end, and no other proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# What the machine knows of an element of its stack or its store: what is there as a proof has a proof.
+Type Good
+  Formation
+    (i : Item) |- (Good i) : type ;
+  Introduction
+    # No rule of its own: (Good i) stands for what the Computation rules give, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Good i) stands for what the Computation rules give, and is used as that is.
+  Computation
+    (t : Tm) |- (Good (aTerm t)) =COMP= Unit : type ;
+    (p : Tm) |- (Good (aForm p)) =COMP= Unit : type ;
+    (p : Tm) |- (Good (aProof p)) =COMP= (Theorem p) : type ;
+  Uniqueness
+    # No rule of its own: (Good i) stands for what the Computation rules give, and what is unique there is unique here.
+End ;
+
+abbrevType AllGood (st : (List Item)) := (AllIn Item (i. (Good i)) st) ;
+abbrevType KeptGood (kept : (Store Item)) := (AllKept Item (i. (Good i)) kept) ;
+abbrevType Right (a : (Answer Tm)) := (IfDone Tm (p. (Theorem p)) a) ;
+abbrevType GoodStack (a : (Answer (List Item))) := (IfDone (List Item) (st. (AllGood st)) a) ;
+
+# ==== the test of equality ====
+
+Section ;
+
+Schema map_eq2 (A B C : type) (g(a : A) (b : B) : C) (a c : A) (b d : B) (e : (Id A a c)) (k : (Id B b d)) : (Id C (g a b) (g c d))
+  := (trans C (g a b) (g c b) (g c d) (map_eq A C (z. (g z b)) a c e) (map_eq B C (z. (g c z)) b d k)) ;
+
+# a case distinction, without the hypotheses of an induction
+Schema tm_cases (P(t : Tm) : type) (c1(n : Nat) : (P (bound n))) (c2(x : String) : (P (free x))) (c3(f : String) (ts : (List Tm)) : (P (app f ts)))
+    (c4(k : Op) (ts : (List Tm)) : (P (form k ts))) (c5(p : Tm) : (P (all p))) (t : Tm) : (P t)
+  := (tm_rec (t. (P t)) (ts. Unit) (n. (c1 n)) (x. (c2 x)) (f. ts. i. (c3 f ts)) (k. ts. i. (c4 k ts)) (p. i. (c5 p)) star (t. ts. i. j. star) t) ;
+
+# the four symbols have four words
+Schema same_op (j k : Op) : (Pi (h : (Holds (eqString (word j) (word k)))) -> (Id Op j k))
+  := (op_rec (j. (Pi (h : (Holds (eqString (word j) (word k)))) -> (Id Op j k)))
+       (op_rec (k. (Pi (h : (Holds (eqString (word botO) (word k)))) -> (Id Op botO k)))
+         (fn (h : (Holds (eqString (word botO) (word botO)))) => (refl botO))
+         (fn (h : (Holds (eqString (word botO) (word inO)))) => (fails_and_holds (Id Op botO inO) (eqString (word botO) (word inO)) (different_strings (word botO) (word inO) (refl false)) h))
+         (fn (h : (Holds (eqString (word botO) (word eqO)))) => (fails_and_holds (Id Op botO eqO) (eqString (word botO) (word eqO)) (different_strings (word botO) (word eqO) (refl false)) h))
+         (fn (h : (Holds (eqString (word botO) (word impO)))) => (fails_and_holds (Id Op botO impO) (eqString (word botO) (word impO)) (different_strings (word botO) (word impO) (refl false)) h)) k)
+       (op_rec (k. (Pi (h : (Holds (eqString (word inO) (word k)))) -> (Id Op inO k)))
+         (fn (h : (Holds (eqString (word inO) (word botO)))) => (fails_and_holds (Id Op inO botO) (eqString (word inO) (word botO)) (different_strings (word inO) (word botO) (refl false)) h))
+         (fn (h : (Holds (eqString (word inO) (word inO)))) => (refl inO))
+         (fn (h : (Holds (eqString (word inO) (word eqO)))) => (fails_and_holds (Id Op inO eqO) (eqString (word inO) (word eqO)) (different_strings (word inO) (word eqO) (refl false)) h))
+         (fn (h : (Holds (eqString (word inO) (word impO)))) => (fails_and_holds (Id Op inO impO) (eqString (word inO) (word impO)) (different_strings (word inO) (word impO) (refl false)) h)) k)
+       (op_rec (k. (Pi (h : (Holds (eqString (word eqO) (word k)))) -> (Id Op eqO k)))
+         (fn (h : (Holds (eqString (word eqO) (word botO)))) => (fails_and_holds (Id Op eqO botO) (eqString (word eqO) (word botO)) (different_strings (word eqO) (word botO) (refl false)) h))
+         (fn (h : (Holds (eqString (word eqO) (word inO)))) => (fails_and_holds (Id Op eqO inO) (eqString (word eqO) (word inO)) (different_strings (word eqO) (word inO) (refl false)) h))
+         (fn (h : (Holds (eqString (word eqO) (word eqO)))) => (refl eqO))
+         (fn (h : (Holds (eqString (word eqO) (word impO)))) => (fails_and_holds (Id Op eqO impO) (eqString (word eqO) (word impO)) (different_strings (word eqO) (word impO) (refl false)) h)) k)
+       (op_rec (k. (Pi (h : (Holds (eqString (word impO) (word k)))) -> (Id Op impO k)))
+         (fn (h : (Holds (eqString (word impO) (word botO)))) => (fails_and_holds (Id Op impO botO) (eqString (word impO) (word botO)) (different_strings (word impO) (word botO) (refl false)) h))
+         (fn (h : (Holds (eqString (word impO) (word inO)))) => (fails_and_holds (Id Op impO inO) (eqString (word impO) (word inO)) (different_strings (word impO) (word inO) (refl false)) h))
+         (fn (h : (Holds (eqString (word impO) (word eqO)))) => (fails_and_holds (Id Op impO eqO) (eqString (word impO) (word eqO)) (different_strings (word impO) (word eqO) (refl false)) h))
+         (fn (h : (Holds (eqString (word impO) (word impO)))) => (refl impO)) k) j) ;
+
+Schema same_tms (p : Tm) : (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))
+  := (tm_rec (p. (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q)))
+         (ts. (Pi (q : (List Tm)) (h : (Holds (eqTms ts q))) -> (Id (List Tm) ts q)))
+       (a1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (bound a1) q))) -> (Id Tm (bound a1) q)))
+           (b1. (fn (h : (Holds (eqNat a1 b1))) => (map_eq Nat Tm (z. (bound z)) a1 b1 ((same_numbers a1) b1 h))))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (bound a1) (free b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (bound a1) (app b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (bound a1) (form b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (bound a1) (all b1)) h))) q)))
+       (a1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (free a1) q))) -> (Id Tm (free a1) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (free a1) (bound b1)) h)))
+           (b1. (fn (h : (Holds (eqString a1 b1))) => (map_eq String Tm (z. (free z)) a1 b1 ((same_strings a1 b1) h))))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (free a1) (app b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (free a1) (form b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (free a1) (all b1)) h))) q)))
+       (a1. a2. i2. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (app a1 a2) q))) -> (Id Tm (app a1 a2) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (app a1 a2) (bound b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (app a1 a2) (free b1)) h)))
+           (b1. b2. (fn (h : (Holds (andb (eqString a1 b1) (eqTms a2 b2)))) =>
+             (map_eq2 String (List Tm) Tm (y. z. (app y z)) a1 b1 a2 b2 ((same_strings a1 b1) (and_left (eqString a1 b1) (eqTms a2 b2) h)) (i2 b2 (and_right (eqString a1 b1) (eqTms a2 b2) h)))))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (app a1 a2) (form b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (app a1 a2) (all b1)) h))) q)))
+       (a1. a2. i2. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (form a1 a2) q))) -> (Id Tm (form a1 a2) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (form a1 a2) (bound b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (form a1 a2) (free b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (form a1 a2) (app b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds (andb (eqString (word a1) (word b1)) (eqTms a2 b2)))) =>
+             (map_eq2 Op (List Tm) Tm (y. z. (form y z)) a1 b1 a2 b2 ((same_op a1 b1) (and_left (eqString (word a1) (word b1)) (eqTms a2 b2) h)) (i2 b2 (and_right (eqString (word a1) (word b1)) (eqTms a2 b2) h)))))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (form a1 a2) (all b1)) h))) q)))
+       (a1. i1. (fn (q : Tm) => (tm_cases (q. (Pi (h : (Holds (eqTm (all a1) q))) -> (Id Tm (all a1) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (all a1) (bound b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Tm (all a1) (free b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (all a1) (app b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Tm (all a1) (form b1 b2)) h)))
+           (b1. (fn (h : (Holds (eqTm a1 b1))) => (map_eq Tm Tm (z. (all z)) a1 b1 (i1 b1 h)))) q)))
+       (fn (q : (List Tm)) => (list_rec Tm (q. (Pi (h : (Holds (eqTms (nil Tm) q))) -> (Id (List Tm) (nil Tm) q)))
+           (fn (h : (Holds true)) => (refl (nil Tm)))
+           (t. ts. i. (fn (h : (Holds false)) => (never (Id (List Tm) (nil Tm) (cons Tm t ts)) h))) q))
+       (a1. a2. i1. i2. (fn (q : (List Tm)) => (list_rec Tm (q. (Pi (h : (Holds (eqTms (cons Tm a1 a2) q))) -> (Id (List Tm) (cons Tm a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id (List Tm) (cons Tm a1 a2) (nil Tm)) h))
+           (b1. b2. i. (fn (h : (Holds (andb (eqTm a1 b1) (eqTms a2 b2)))) =>
+             (map_eq2 Tm (List Tm) (List Tm) (y. z. (cons Tm y z)) a1 b1 a2 b2 (i1 b1 (and_left (eqTm a1 b1) (eqTms a2 b2) h)) (i2 b2 (and_right (eqTm a1 b1) (eqTms a2 b2) h))))) q))) p) ;
+
+Schema same_tm (p q : Tm) (h : (Holds (sameTm p q))) : (Id Tm p q) := ((same_tms p) q h) ;
+
+End ;
+
+# ==== what is taken from the stack ====
+
+# R: what is claimed of the answer; it has to hold for every message
+Section (A : type) (R(a : (Answer A)) : type) (bad(m : String) : (R (wrong A m))) ;
+
+Schema popTerm_ok (m : String) (k(t : Tm) (rest : (List Item)) : (Answer A)) (st : (List Item)) (g : (AllGood st))
+    (h(t : Tm) (rest : (List Item)) (q : (AllGood rest)) : (R (k t rest))) : (R (popTerm A m st (t. rest. (k t rest))))
+  := ((list_rec Item (st. (Pi (g : (AllGood st)) -> (R (popTerm A m st (t. rest. (k t rest)))))) (fn (g : Unit) => (bad m))
+       (i. st. j. (item_rec (i. (Pi (g : (AllGood (cons Item i st))) -> (R (popTerm A m (cons Item i st) (t. rest. (k t rest))))))
+         (t. (fn (g : (AllGood (cons Item (aTerm t) st))) => (h t st (snd g))))
+         (t. (fn (g : (AllGood (cons Item (aForm t) st))) => (bad m)))
+         (t. (fn (g : (AllGood (cons Item (aProof t) st))) => (bad m))) i)) st) g) ;
+
+Schema popForm_ok (m : String) (k(t : Tm) (rest : (List Item)) : (Answer A)) (st : (List Item)) (g : (AllGood st))
+    (h(t : Tm) (rest : (List Item)) (q : (AllGood rest)) : (R (k t rest))) : (R (popForm A m st (t. rest. (k t rest))))
+  := ((list_rec Item (st. (Pi (g : (AllGood st)) -> (R (popForm A m st (t. rest. (k t rest)))))) (fn (g : Unit) => (bad m))
+       (i. st. j. (item_rec (i. (Pi (g : (AllGood (cons Item i st))) -> (R (popForm A m (cons Item i st) (t. rest. (k t rest))))))
+         (t. (fn (g : (AllGood (cons Item (aTerm t) st))) => (bad m)))
+         (t. (fn (g : (AllGood (cons Item (aForm t) st))) => (h t st (snd g))))
+         (t. (fn (g : (AllGood (cons Item (aProof t) st))) => (bad m))) i)) st) g) ;
+
+Schema popProof_ok (m : String) (k(t : Tm) (rest : (List Item)) : (Answer A)) (st : (List Item)) (g : (AllGood st))
+    (h(t : Tm) (rest : (List Item)) (p : (Theorem t)) (q : (AllGood rest)) : (R (k t rest))) : (R (popProof A m st (t. rest. (k t rest))))
+  := ((list_rec Item (st. (Pi (g : (AllGood st)) -> (R (popProof A m st (t. rest. (k t rest)))))) (fn (g : Unit) => (bad m))
+       (i. st. j. (item_rec (i. (Pi (g : (AllGood (cons Item i st))) -> (R (popProof A m (cons Item i st) (t. rest. (k t rest))))))
+         (t. (fn (g : (AllGood (cons Item (aTerm t) st))) => (bad m)))
+         (t. (fn (g : (AllGood (cons Item (aForm t) st))) => (bad m)))
+         (t. (fn (g : (AllGood (cons Item (aProof t) st))) => (h t st (fst g) (snd g)))) i)) st) g) ;
+
+End ;
+
+Section ;
+let more l p q := (pair (h. (AllGood l)) p q) ;
+let term m k st g h := (popTerm_ok Tm (a. (Right a)) (m. star) m k st g h) ;
+let formula m k st g h := (popForm_ok Tm (a. (Right a)) (m. star) m k st g h) ;
+let theorem_of m k st g h := (popProof_ok Tm (a. (Right a)) (m. star) m k st g h) ;
+
+Schema not_holds (b : Bool) : (Pi (h : (Holds (notb b))) -> (Fails b))
+  := (bool_rec (b. (Pi (h : (Holds (notb b))) -> (Fails b))) (fn (h : (Holds false)) => (never (Fails true) h)) (fn (h : (Holds true)) => (refl false)) b) ;
+
+Schema demand_ok (b : Bool) (m : String) (a : (Answer Tm)) (h(v : (Holds b)) : (Right a)) : (Right (demand b m a))
+  := (ite_cases (Answer Tm) (a. (Right a)) b a (wrong Tm m) (v. (h v)) (v. star)) ;
+
+Schema checked_ok (p : Tm) (a : (Answer Tm)) (h(v : (Holds (wellFormed 0 p))) : (Right a)) : (Right (checked p a))
+  := (demand_ok (wellFormed 0 p) "a variable without a quantifier, or a symbol with another arity" a (v. (h v))) ;
+
+# only a theorem of the form p --> q is taken apart
+Schema whenImp_ok (m : String) (k(p : Tm) (q : Tm) : (Answer Tm)) (h(p : Tm) (q : Tm) (t : (Theorem (imp p q))) : (Right (k p q))) (s : Tm) (t : (Theorem s))
+  : (Right (whenImp s m (p. q. (k p q))))
+  := ((tm_cases (s. (Pi (t : (Theorem s)) -> (Right (whenImp s m (p. q. (k p q))))))
+       (n. (fn (t : (Theorem (bound n))) => star)) (x. (fn (t : (Theorem (free x))) => star)) (f. ts. (fn (t : (Theorem (app f ts))) => star))
+       (j. ts. (op_rec (j. (Pi (t : (Theorem (form j ts))) -> (Right (whenImp (form j ts) m (p. q. (k p q))))))
+         (fn (t : (Theorem (form botO ts))) => star) (fn (t : (Theorem (form inO ts))) => star) (fn (t : (Theorem (form eqO ts))) => star)
+         (list_rec Tm (ts. (Pi (t : (Theorem (form impO ts))) -> (Right (whenImp (form impO ts) m (p. q. (k p q)))))) (fn (t : (Theorem (form impO (nil Tm)))) => star)
+           (p. ts. i. (list_rec Tm (ts. (Pi (t : (Theorem (form impO (cons Tm p ts)))) -> (Right (whenImp (form impO (cons Tm p ts)) m (p. q. (k p q))))))
+             (fn (t : (Theorem (form impO (cons Tm p (nil Tm))))) => star)
+             (q. ts. i. (list_rec Tm (ts. (Pi (t : (Theorem (form impO (cons Tm p (cons Tm q ts))))) -> (Right (whenImp (form impO (cons Tm p (cons Tm q ts))) m (p. q. (k p q))))))
+               (fn (t : (Theorem (imp p q))) => (h p q t))
+               (r. ts. i. (fn (t : (Theorem (form impO (cons Tm p (cons Tm q (cons Tm r ts)))))) => star)) ts)) ts)) ts) j))
+       (p. (fn (t : (Theorem (all p))) => star)) s) t) ;
+
+# ==== the rules of the checker, one after the other ====
+
+Schema axiom_from (x : String) (a : (Answer Tm)) : (Pi (e : (Id (Answer Tm) (axiomNamed x) a)) -> (Right a))
+  := (answer_rec (a. (Pi (e : (Id (Answer Tm) (axiomNamed x) a)) -> (Right a)))
+       (p. (fn (e : (Id (Answer Tm) (axiomNamed x) (done Tm p))) => (by_axiom x p e)))
+       (m. (fn (e : (Id (Answer Tm) (axiomNamed x) (wrong Tm m))) => star)) a) ;
+
+Schema axiom_ok (x : String) : (Right (axiomNamed x)) := ((axiom_from x (axiomNamed x)) (refl (axiomNamed x))) ;
+
+Schema mp_ok (st : (List Item)) (g : (AllGood st)) : (Right (mp st))
+  := (theorem_of "mp: a proof of an implication and one of its premise are needed" (r. s1. (popProof Tm "mp: a proof of an implication and one of its premise are needed" s1 (s. s2. (whenImp s "mp: a proof of an implication and one of its premise are needed" (p. q. (demand (sameTm p r) "mp: the formula is not the premise of the implication" (done Tm q))))))) st g
+       (r. s1. d_r. g1. (theorem_of "mp: a proof of an implication and one of its premise are needed" (s. s2. (whenImp s "mp: a proof of an implication and one of its premise are needed" (p. q. (demand (sameTm p r) "mp: the formula is not the premise of the implication" (done Tm q))))) s1 g1
+       (s. s2. d_s. g2. (whenImp_ok "mp: a proof of an implication and one of its premise are needed" (p. q. (demand (sameTm p r) "mp: the formula is not the premise of the implication" (done Tm q))) (p. q. d. (demand_ok (sameTm p r) "mp: the formula is not the premise of the implication" (done Tm q) (c. (by_mp p q d (transport (z. (Theorem z)) (sym Tm p r (same_tm p r c)) d_r))))) s d_s))))) ;
+
+Schema weakening_ok (st : (List Item)) (g : (AllGood st)) : (Right (weakening st))
+  := (formula "weakening: two formulas are needed" (q. s1. (popForm Tm "weakening: two formulas are needed" s1 (p. s2. (checked p (checked q (done Tm (imp p (imp q p)))))))) st g
+       (q. s1. g1. (formula "weakening: two formulas are needed" (p. s2. (checked p (checked q (done Tm (imp p (imp q p)))))) s1 g1
+       (p. s2. g2. (checked_ok p (checked q (done Tm (imp p (imp q p)))) (w_p. (checked_ok q (done Tm (imp p (imp q p))) (w_q. (by_weakening p q w_p w_q))))))))) ;
+
+Schema frege_ok (st : (List Item)) (g : (AllGood st)) : (Right (frege st))
+  := (formula "frege: three formulas are needed" (r. s1. (popForm Tm "frege: three formulas are needed" s1 (q. s2. (popForm Tm "frege: three formulas are needed" s2 (p. s3. (checked p (checked q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))))))))))) st g
+       (r. s1. g1. (formula "frege: three formulas are needed" (q. s2. (popForm Tm "frege: three formulas are needed" s2 (p. s3. (checked p (checked q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))))))))) s1 g1
+       (q. s2. g2. (formula "frege: three formulas are needed" (p. s3. (checked p (checked q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))))))) s2 g2
+       (p. s3. g3. (checked_ok p (checked q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))))) (w_p. (checked_ok q (checked r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r))))) (w_q. (checked_ok r (done Tm (imp (imp p (imp q r)) (imp (imp p q) (imp p r)))) (w_r. (by_frege p q r w_p w_q w_r))))))))))))) ;
+
+Schema double_negation_ok (st : (List Item)) (g : (AllGood st)) : (Right (doubleNegation st))
+  := (formula "double_negation: a formula is needed" (p. s1. (checked p (done Tm (imp (imp (imp p bot) bot) p)))) st g
+       (p. s1. g1. (checked_ok p (done Tm (imp (imp (imp p bot) bot) p)) (w_p. (by_double_negation p w_p))))) ;
+
+Schema instantiation_ok (x : String) (st : (List Item)) (g : (AllGood st)) : (Right (instantiation x st))
+  := (term "instantiation: a formula and a term are needed" (t. s1. (popForm Tm "instantiation: a formula and a term are needed" s1 (p. s2. (checked p (checked t (done Tm (imp (forAll x p) (put x t p)))))))) st g
+       (t. s1. g1. (formula "instantiation: a formula and a term are needed" (p. s2. (checked p (checked t (done Tm (imp (forAll x p) (put x t p)))))) s1 g1
+       (p. s2. g2. (checked_ok p (checked t (done Tm (imp (forAll x p) (put x t p)))) (w_p. (checked_ok t (done Tm (imp (forAll x p) (put x t p))) (w_t. (by_instantiation x p t w_p w_t))))))))) ;
+
+Schema quantified_implication_ok (x : String) (st : (List Item)) (g : (AllGood st)) : (Right (quantifiedImplication x st))
+  := (formula "quantified_implication: two formulas are needed" (q. s1. (popForm Tm "quantified_implication: two formulas are needed" s1 (p. s2. (checked p (checked q (demand (notb (occurs x p)) "quantified_implication: the name is in the premise" (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q)))))))))) st g
+       (q. s1. g1. (formula "quantified_implication: two formulas are needed" (p. s2. (checked p (checked q (demand (notb (occurs x p)) "quantified_implication: the name is in the premise" (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q)))))))) s1 g1
+       (p. s2. g2. (checked_ok p (checked q (demand (notb (occurs x p)) "quantified_implication: the name is in the premise" (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q)))))) (w_p. (checked_ok q (demand (notb (occurs x p)) "quantified_implication: the name is in the premise" (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q))))) (w_q. (demand_ok (notb (occurs x p)) "quantified_implication: the name is in the premise" (done Tm (imp (forAll x (imp p q)) (imp p (forAll x q)))) (c. (by_quantified_implication x p q w_p w_q ((not_holds (occurs x p)) c)))))))))))) ;
+
+Schema reflexivity_ok (st : (List Item)) (g : (AllGood st)) : (Right (reflexivity st))
+  := (term "refl: a term is needed" (t. s1. (checked t (done Tm (equals t t)))) st g
+       (t. s1. g1. (checked_ok t (done Tm (equals t t)) (w_t. (by_refl t w_t))))) ;
+
+Schema leibniz_ok (x : String) (st : (List Item)) (g : (AllGood st)) : (Right (leibniz x st))
+  := (term "leibniz: a formula and two terms are needed" (t. s1. (popTerm Tm "leibniz: a formula and two terms are needed" s1 (s. s2. (popForm Tm "leibniz: a formula and two terms are needed" s2 (p. s3. (checked p (checked s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p)))))))))))) st g
+       (t. s1. g1. (term "leibniz: a formula and two terms are needed" (s. s2. (popForm Tm "leibniz: a formula and two terms are needed" s2 (p. s3. (checked p (checked s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p)))))))))) s1 g1
+       (s. s2. g2. (formula "leibniz: a formula and two terms are needed" (p. s3. (checked p (checked s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p)))))))) s2 g2
+       (p. s3. g3. (checked_ok p (checked s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p)))))) (w_p. (checked_ok s (checked t (done Tm (imp (equals s t) (imp (put x s p) (put x t p))))) (w_s. (checked_ok t (done Tm (imp (equals s t) (imp (put x s p) (put x t p)))) (w_t. (by_leibniz x p s t w_p w_s w_t))))))))))))) ;
+
+Schema gen_ok (x : String) (st : (List Item)) (g : (AllGood st)) : (Right (gen x st))
+  := (theorem_of "gen: a proof is needed" (p. s1. (done Tm (forAll x p))) st g
+       (p. s1. d_p. g1. (by_gen x p d_p))) ;
+
+
+# ==== the machine ====
+
+Schema rest_ok (n : Nat) : (Pi (st : (List Item)) (g : (AllGood st)) -> (AllGood (rest n st)))
+  := (nat_rec (n. (Pi (st : (List Item)) (g : (AllGood st)) -> (AllGood (rest n st)))) (fn (st : (List Item)) (g : (AllGood st)) => g)
+       (n. i. (fn (st : (List Item)) => (list_rec Item (st. (Pi (g : (AllGood st)) -> (AllGood (rest (succ n) st)))) (fn (g : Unit) => star)
+         (e. st. j. (fn (g : (AllGood (cons Item e st))) => (i st (snd g)))) st))) n) ;
+
+Schema proved_ok (n : Nat) (st : (List Item)) (a : (Answer Tm)) (g : (AllGood st)) (r : (Right a)) : (GoodStack (proved n st a))
+  := ((answer_rec (a. (Pi (r : (Right a)) -> (GoodStack (proved n st a))))
+       (p. (fn (r : (Theorem p)) => (more (rest n st) r ((rest_ok n) st g)))) (m. (fn (r : Unit) => star)) a) r) ;
+
+End ;
+
+Section ;
+let more l p q := (pair (h. (AllGood l)) p q) ;
+let term m k st g h := (popTerm_ok (List Item) (a. (GoodStack a)) (m. star) m k st g h) ;
+let formula m k st g h := (popForm_ok (List Item) (a. (GoodStack a)) (m. star) m k st g h) ;
+
+Schema atom_ok (k : Op) (st : (List Item)) (g : (AllGood st)) : (GoodStack (atom k st))
+  := (term "two terms are needed" (t. s1. (popTerm (List Item) "two terms are needed" s1 (s. s2. (done (List Item) (cons Item (aForm (form k (cons Tm s (cons Tm t (nil Tm))))) s2))))) st g
+       (t. s1. g1. (term "two terms are needed" (s. s2. (done (List Item) (cons Item (aForm (form k (cons Tm s (cons Tm t (nil Tm))))) s2))) s1 g1
+       (s. s2. g2. (more s2 star g2))))) ;
+
+Schema implication_ok (st : (List Item)) (g : (AllGood st)) : (GoodStack (implication st))
+  := (formula "two formulas are needed" (q. s1. (popForm (List Item) "two formulas are needed" s1 (p. s2. (done (List Item) (cons Item (aForm (imp p q)) s2))))) st g
+       (q. s1. g1. (formula "two formulas are needed" (p. s2. (done (List Item) (cons Item (aForm (imp p q)) s2))) s1 g1
+       (p. s2. g2. (more s2 star g2))))) ;
+
+Schema quantified_ok (st : (List Item)) (g : (AllGood st)) : (GoodStack (quantified st))
+  := (formula "a formula is needed" (p. s1. (done (List Item) (cons Item (aForm (all p)) s1))) st g (p. s1. g1. (more s1 star g1))) ;
+
+Schema applied_ok (f : String) (n : Nat) : (Pi (ts : (List Tm)) (st : (List Item)) (g : (AllGood st)) -> (GoodStack (applied f n ts st)))
+  := (nat_rec (n. (Pi (ts : (List Tm)) (st : (List Item)) (g : (AllGood st)) -> (GoodStack (applied f n ts st))))
+       (fn (ts : (List Tm)) (st : (List Item)) (g : (AllGood st)) => (more st star g))
+       (n. i. (fn (ts : (List Tm)) (st : (List Item)) (g : (AllGood st)) =>
+         (term "a term is missing" (t. s1. (applied f n (cons Tm t ts) s1)) st g (t. s1. g1. (i (cons Tm t ts) s1 g1))))) n) ;
+
+End ;
+
+# ==== the instructions: (withNone w st) without arguments, (withOne w x st) with one ====
+
+Section (w : String) (st : (List Item)) (g : (AllGood st)) ;
+let more l p q := (pair (h. (AllGood l)) p q) ;
+let r10 := (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)) ;
+let r9 := (ite (Answer (List Item)) (eqString w "refl") (proved 1 st (reflexivity st)) r10) ;
+let r8 := (ite (Answer (List Item)) (eqString w "double_negation") (proved 1 st (doubleNegation st)) r9) ;
+let r7 := (ite (Answer (List Item)) (eqString w "frege") (proved 3 st (frege st)) r8) ;
+let r6 := (ite (Answer (List Item)) (eqString w "weakening") (proved 2 st (weakening st)) r7) ;
+let r5 := (ite (Answer (List Item)) (eqString w "bot") (done (List Item) (cons Item (aForm bot) st)) r6) ;
+let r4 := (ite (Answer (List Item)) (eqString w "all") (quantified st) r5) ;
+let r3 := (ite (Answer (List Item)) (eqString w "eq") (atom eqO st) r4) ;
+let r2 := (ite (Answer (List Item)) (eqString w "in") (atom inO st) r3) ;
+let r1 := (ite (Answer (List Item)) (eqString w "imp") (implication st) r2) ;
+
+Schema withNone_ok : (GoodStack (withNone w st))
+  := (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "mp") (proved 2 st (mp st)) r1 (v. (proved_ok 2 st (mp st) g (mp_ok st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "imp") (implication st) r2 (v. (implication_ok st g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "in") (atom inO st) r3 (v. (atom_ok inO st g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "eq") (atom eqO st) r4 (v. (atom_ok eqO st g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "all") (quantified st) r5 (v. (quantified_ok st g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "bot") (done (List Item) (cons Item (aForm bot) st)) r6 (v. (more st star g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "weakening") (proved 2 st (weakening st)) r7 (v. (proved_ok 2 st (weakening st) g (weakening_ok st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "frege") (proved 3 st (frege st)) r8 (v. (proved_ok 3 st (frege st) g (frege_ok st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "double_negation") (proved 1 st (doubleNegation st)) r9 (v. (proved_ok 1 st (doubleNegation st) g (double_negation_ok st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "refl") (proved 1 st (reflexivity st)) r10 (v. (proved_ok 1 st (reflexivity st) g (reflexivity_ok st g))) (v.
+       star)))))))))))))))))))) ;
+
+End ;
+
+Section (w x : String) (st : (List Item)) (g : (AllGood st)) ;
+let more l p q := (pair (h. (AllGood l)) p q) ;
+let r7 := (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)) ;
+let r6 := (ite (Answer (List Item)) (eqString w "leibniz") (proved 3 st (leibniz x st)) r7) ;
+let r5 := (ite (Answer (List Item)) (eqString w "quantified_implication") (proved 2 st (quantifiedImplication x st)) r6) ;
+let r4 := (ite (Answer (List Item)) (eqString w "instantiation") (proved 2 st (instantiation x st)) r5) ;
+let r3 := (ite (Answer (List Item)) (eqString w "axiom") (proved 0 st (axiomNamed x)) r4) ;
+let r2 := (ite (Answer (List Item)) (eqString w "gen") (proved 1 st (gen x st)) r3) ;
+let r1 := (ite (Answer (List Item)) (eqString w "free") (done (List Item) (cons Item (aTerm (free x)) st)) r2) ;
+
+Schema withOne_ok : (GoodStack (withOne w x st))
+  := (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "bound") (done (List Item) (cons Item (aTerm (bound (number x))) st)) r1 (v. (more st star g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "free") (done (List Item) (cons Item (aTerm (free x)) st)) r2 (v. (more st star g)) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "gen") (proved 1 st (gen x st)) r3 (v. (proved_ok 1 st (gen x st) g (gen_ok x st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "axiom") (proved 0 st (axiomNamed x)) r4 (v. (proved_ok 0 st (axiomNamed x) g (axiom_ok x))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "instantiation") (proved 2 st (instantiation x st)) r5 (v. (proved_ok 2 st (instantiation x st) g (instantiation_ok x st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "quantified_implication") (proved 2 st (quantifiedImplication x st)) r6 (v. (proved_ok 2 st (quantifiedImplication x st) g (quantified_implication_ok x st g))) (v.
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "leibniz") (proved 3 st (leibniz x st)) r7 (v. (proved_ok 3 st (leibniz x st) g (leibniz_ok x st g))) (v.
+       star)))))))))))))) ;
+
+End ;
+
+# ==== the words of a proof ====
+
+abbrevType Correct (ws : (List Word)) := (Pi (xs : (List String)) -> (Pi (st : (List Item)) -> (Pi (kept : (Store Item)) ->
+  (Pi (g : (AllGood st)) -> (Pi (b : (KeptGood kept)) -> (Reported (run ws xs st kept))))))) ;
+
+# ih: the words after this instruction are handled correctly
+Section (ws : (List Word)) (ih : (Correct ws)) (kept : (Store Item)) (b : (KeptGood kept)) ;
+let More l p q := (pair (h. (AllGood l)) p q) ;
+let None := (nil String) ;
+
+Schema went_ok (a : (Answer (List Item))) (r : (GoodStack a)) : (Reported (went ws a kept))
+  := ((answer_rec (a. (Pi (r : (GoodStack a)) -> (Reported (went ws a kept))))
+       (st. (fn (r : (AllGood st)) => (ih None st kept r b))) (m. (fn (r : Unit) => (reported_error (cat m "\n")))) a) r) ;
+
+Schema keptTop_ok (x : String) (st : (List Item)) (g : (AllGood st)) : (Reported (keptTop x ws st kept))
+  := ((list_rec Item (st. (Pi (g : (AllGood st)) -> (Reported (keptTop x ws st kept)))) (fn (g : Unit) => (reported_error "keep: the stack is empty\n"))
+       (i. st. j. (fn (g : (AllGood (cons Item i st))) => (ih None (cons Item i st) (keepIn Item (codes x) i kept) g
+         ((keep_kept Item (i. (Good i)) i (fst g) (codes x)) kept b)))) st) g) ;
+
+Schema theorem_ok (x : String) (st : (List Item)) (g : (AllGood st)) : (Reported (theorem x ws st kept))
+  := ((list_rec Item (st. (Pi (g : (AllGood st)) -> (Reported (theorem x ws st kept)))) (fn (g : Unit) => (reported_error "theorem: one proof is needed\n"))
+       (i. st. j. (item_rec (i. (Pi (g : (AllGood (cons Item i st))) -> (Reported (theorem x ws (cons Item i st) kept))))
+         (t. (fn (g : (AllGood (cons Item (aTerm t) st))) => (reported_error "theorem: one proof is needed\n")))
+         (p. (fn (g : (AllGood (cons Item (aForm p) st))) => (reported_error "theorem: one proof is needed\n")))
+         (p. (list_rec Item (st. (Pi (g : (AllGood (cons Item (aProof p) st))) -> (Reported (theorem x ws (cons Item (aProof p) st) kept))))
+           (fn (g : (AllGood (cons Item (aProof p) (nil Item)))) => (reported_theorem x p (fst g) (run ws None (nil Item) kept) (ih None (nil Item) kept star b)))
+           (e. st. k. (fn (g : (AllGood (cons Item (aProof p) (cons Item e st)))) => (reported_error "theorem: one proof is needed\n"))) st)) i)) st) g) ;
+
+Section (w : String) (st : (List Item)) (g : (AllGood st)) ;
+
+Schema one_ok (x : String) : (Reported (run (cons Word (instruction w) ws) (cons String x None) st kept))
+  := (ite_cases String (s. (Reported s)) (eqString w "ref") (recalled Item (recallFrom Item (codes x) kept) (i. (run ws None (cons Item i st) kept)))
+         (ite String (eqString w "keep") (keptTop x ws st kept) (ite String (eqString w "theorem") (theorem x ws st kept) (went ws (withOne w x st) kept)))
+       (v. (recalled_all (s. (Reported s)) (m. (reported_error m)) Item (i. (Good i)) (i. (run ws None (cons Item i st) kept)) (recallFrom Item (codes x) kept)
+         ((recall_kept Item (i. (Good i)) kept) (codes x) b) (i. p. (ih None (cons Item i st) kept (More st p g) b))))
+       (v. (ite_cases String (s. (Reported s)) (eqString w "keep") (keptTop x ws st kept) (ite String (eqString w "theorem") (theorem x ws st kept) (went ws (withOne w x st) kept))
+         (v. (keptTop_ok ws ih kept b x st g))
+         (v. (ite_cases String (s. (Reported s)) (eqString w "theorem") (theorem x ws st kept) (went ws (withOne w x st) kept)
+           (v. (theorem_ok ws ih kept b x st g)) (v. (went_ok ws ih kept b (withOne w x st) (withOne_ok w x st g)))))))) ;
+
+Schema two_ok (y x : String) : (Reported (run (cons Word (instruction w) ws) (cons String y (cons String x None)) st kept))
+  := (went_ok ws ih kept b (ite (Answer (List Item)) (eqString w "app") (applied y (number x) (nil Tm) st) (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w)))
+       (ite_cases (Answer (List Item)) (a. (GoodStack a)) (eqString w "app") (applied y (number x) (nil Tm) st) (wrong (List Item) (cat "an unknown instruction, or a wrong number of arguments: " w))
+         (v. ((applied_ok y (number x)) (nil Tm) st g)) (v. star))) ;
+
+Schema instruction_ok (xs : (List String)) : (Reported (run (cons Word (instruction w) ws) xs st kept))
+  := (list_rec String (xs. (Reported (run (cons Word (instruction w) ws) xs st kept)))
+       (went_ok ws ih kept b (withNone w st) (withNone_ok w st g))
+       (z. xs. i. (list_rec String (xs. (Reported (run (cons Word (instruction w) ws) (cons String z xs) st kept))) (one_ok ws ih kept b w st g z)
+         (y. xs. j. (list_rec String (xs. (Reported (run (cons Word (instruction w) ws) (cons String z (cons String y xs)) st kept))) (two_ok ws ih kept b w st g z y)
+           (x. xs. k. (reported_error "an instruction has too many arguments\n")) xs)) xs)) xs) ;
+
+End ;
+End ;
+
+Section ;
+
+Schema run_ok (ws : (List Word)) : (Correct ws)
+  := (list_rec Word (ws. (Correct ws))
+       (fn (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (AllGood st)) (b : (KeptGood kept)) => reported_end)
+       (w. ws. ih. (fn (xs : (List String)) (st : (List Item)) (kept : (Store Item)) (g : (AllGood st)) (b : (KeptGood kept)) =>
+         (word_rec (w. (Reported (run (cons Word w ws) xs st kept))) (x. (ih (cons String x xs) st kept g b)) (v. (instruction_ok ws ih kept b v st g xs)) w))) ws) ;
+
+# The checker of NBGT prints only theorems of NBGT.
+Schema checker_correct (input : String) : (Reported (main input))
+  := ((run_ok (wordsOf false false (nil Nat) (codes input))) (nil String) (nil Item) (emptyStore Item) star (empty_kept Item (i. (Good i)))) ;
+
+End ;
