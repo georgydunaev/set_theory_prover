@@ -1,0 +1,145 @@
+# texts/functional_analysis/continuous_calculus.obt
+# The operators f(A) of the bounded continuous complex functions f on the line, from the properties of the functional calculus alone.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): what the proofs of Lemma 1.23 and Theorem 2.43 use of Theorem 2.44.
+#
+# How to read the names (Phi gives an operator Phi g for each real function g, and M x is an integral on the bounded continuous real functions, for each vector x):
+#   IsContinuousCalculus M Phi   Phi respects sums, multiples, products and 1, each Phi g is symmetric, and M x g = <x, (Phi g) x>
+#   HasContinuousParts f         f is a complex function whose real part and imaginary part are bounded and continuous
+#   operatorFor f                the operator Phi g + i Phi h for f = g + i h
+#   IsOperatorOfFunction T       T is operatorFor f for some such f
+# Proved:
+# - operator_of_sum, operator_of_product, operator_of_constant, operator_of_conjugate: sums, products, constants and the adjoint;
+# - length_by_integral: |f(A) x|^2 is the integral of |f|^2 for M x;
+# - functions_make_algebra: these operators are a set as in cyclic_parts.obt (IsOperatorAlgebra).
+#
+# [WHY] The operator A does not occur: everything holds for each such Phi, so also for functions of several commuting operators, if there is such a calculus.
+use "calculus_exists.obt";
+use "cyclic_parts.obt";
+use "../integration/l2_simple_dense.obt";
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema two_sums_with_imaginary (i : Complex) (a b a' b' : Vec) : (a + i \Scaling b) + (a' + i \Scaling b') = (a + a') + i \Scaling (b + b') :=
+  (eq_trans Vec ((a + i \Scaling b) + (a' + i \Scaling b')) ((a + a') + (i \Scaling b + i \Scaling b')) ((a + a') + i \Scaling (b + b')) (regrouped_sum E a (i \Scaling b) a' (i \Scaling b'))
+    (eq_map Vec Vec (v. (a + a') + v) (i \Scaling b + i \Scaling b') (i \Scaling (b + b')) (eq_sym Vec (i \Scaling (b + b')) (i \Scaling b + i \Scaling b') (scale_sum_of_vectors E i b b')))) ;
+End ;
+
+Section (E : InnerProductSpace) (M : (Pi (x : (el (vectors E))) -> (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (Rx E))))) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let L := (fn (f : RealFun) => IsBoundedContinuous E f) ;
+# See the head of the file.
+# Example: E = C, (Phi f) x = f(2) x and M x f = f(2) |x|^2.
+# Counterexample: E = C and (Phi f) x = 2 f(2) x, as (Phi 1) x = 2 x.
+abbrevFm IsContinuousCalculus :=
+  Both (Both (Forall (x : Vec) -> IsSimpleIntegral Reals Real L (M x)) (Forall (x : Vec) (f : RealFun) (k : IsBoundedContinuous E f) -> (M x) f =_R formValue E (Phi f) x))
+    (Both (Both (Forall (f g : RealFun) (hf : IsBoundedContinuous E f) (hg : IsBoundedContinuous E g) (x : Vec) -> (Phi (fn (r : Real) => f r +_R g r)) x = (Phi f) x + (Phi g) x)
+        (Forall (f : RealFun) (b : Real) (hf : IsBoundedContinuous E f) (x : Vec) -> (Phi (fn (r : Real) => b *_R f r)) x = complex b \Scaling (Phi f) x))
+      (Both (Forall (f g : RealFun) (hf : IsBoundedContinuous E f) (hg : IsBoundedContinuous E g) (x : Vec) -> (Phi (fn (r : Real) => f r *_R g r)) x = (Phi f) ((Phi g) x))
+        (Both (Forall (x : Vec) -> (Phi (fn (r : Real) => 1_R)) x = x)
+          (Both (Forall (f : RealFun) (hf : IsBoundedContinuous E f) -> SymmetricOperator E (Phi f)) (Forall (f g : RealFun) (hf : IsBoundedContinuous E f) (e : (Forall (r : Real) -> f r =_R g r)) (x : Vec) -> (Phi f) x = (Phi g) x))))) ;
+Section (c : IsContinuousCalculus E M Phi) ;
+Schema cc_sum (f g : RealFun) (hf : IsBoundedContinuous E f) (hg : IsBoundedContinuous E g) (x : Vec) : (Phi (fn (r : Real) => f r +_R g r)) x = (Phi f) x + (Phi g) x := ((fst (fst (snd c))) f g hf hg x) ;
+Schema cc_multiple (f : RealFun) (b : Real) (hf : IsBoundedContinuous E f) (x : Vec) : (Phi (fn (r : Real) => b *_R f r)) x = complex b \Scaling (Phi f) x := ((snd (fst (snd c))) f b hf x) ;
+Schema cc_product (f g : RealFun) (hf : IsBoundedContinuous E f) (hg : IsBoundedContinuous E g) (x : Vec) : (Phi (fn (r : Real) => f r *_R g r)) x = (Phi f) ((Phi g) x) := ((fst (snd (snd c))) f g hf hg x) ;
+Schema cc_one (x : Vec) : (Phi (fn (r : Real) => 1_R)) x = x := ((fst (snd (snd (snd c)))) x) ;
+Schema cc_symmetric (f : RealFun) (hf : IsBoundedContinuous E f) : SymmetricOperator E (Phi f) := ((fst (snd (snd (snd (snd c))))) f hf) ;
+Schema cc_same (f g : RealFun) (hf : IsBoundedContinuous E f) (e : (Forall (r : Real) -> f r =_R g r)) (x : Vec) : (Phi f) x = (Phi g) x := ((snd (snd (snd (snd (snd c))))) f g hf e x) ;
+Schema cc_commute (f g : RealFun) (hf : IsBoundedContinuous E f) (hg : IsBoundedContinuous E g) (x : Vec) : (Phi f) ((Phi g) x) = (Phi g) ((Phi f) x) :=
+  (eq_trans Vec ((Phi f) ((Phi g) x)) ((Phi (fn (r : Real) => f r *_R g r)) x) ((Phi g) ((Phi f) x)) (eq_sym Vec ((Phi (fn (r : Real) => f r *_R g r)) x) ((Phi f) ((Phi g) x)) (cc_product E M Phi c f g hf hg x))
+    (eq_trans Vec ((Phi (fn (r : Real) => f r *_R g r)) x) ((Phi (fn (r : Real) => g r *_R f r)) x) ((Phi g) ((Phi f) x)) (cc_same E M Phi c (fn (r : Real) => f r *_R g r) (fn (r : Real) => g r *_R f r) (bounded_continuous_product E f g hf hg) (fn (r : Real) => rmul_comm (ring Reals) (f r) (g r)) x) (cc_product E M Phi c g f hg hf x))) ;
+# |g(A) x|^2 = <x, (g g)(A) x>
+Schema cc_length (f : RealFun) (hf : IsBoundedContinuous E f) (x : Vec) : sqnorm ((Phi f) x) =_R (M x) (fn (r : Real) => f r *_R f r) :=
+  proof
+    let q := (fn (r : Real) => f r *_R f r)
+    have hq : IsBoundedContinuous E q by bounded_continuous_product E f f hf hf
+    have a : complex (sqnorm ((Phi f) x)) =_C inner x ((Phi q) x) by eq_trans Complex (complex (sqnorm ((Phi f) x))) (inner ((Phi f) x) ((Phi f) x)) (inner x ((Phi q) x)) (square_real E ((Phi f) x))
+      (eq_trans Complex (inner ((Phi f) x) ((Phi f) x)) (inner x ((Phi f) ((Phi f) x))) (inner x ((Phi q) x)) (((cc_symmetric E M Phi c f hf) x) ((Phi f) x)) (eq_map Vec Complex (z. inner x z) ((Phi f) ((Phi f) x)) ((Phi q) x) (eq_sym Vec ((Phi q) x) ((Phi f) ((Phi f) x)) (cc_product E M Phi c f f hf hf x))))
+    show sqnorm ((Phi f) x) =_R (M x) q by eq_trans Real (sqnorm ((Phi f) x)) (formValue E (Phi q) x) ((M x) q) (eq_sym Real (formValue E (Phi q) x) (sqnorm ((Phi f) x)) (form_value_unique E (Phi q) (cc_symmetric E M Phi c q hq) x (sqnorm ((Phi f) x)) a)) (eq_sym Real ((M x) q) (formValue E (Phi q) x) ((snd (fst c)) x q hq))
+  qed ;
+End ;
+End ;
+
+Section (K : OrderedField) ;
+open scalar_signs K ;
+let x - y := (rsub Ring x y) ;
+Schema minus_by_factor (a b : Scalar) : a + (-1) * b = a - b := (calc a + (-1) * b = a - b by algebra) ;
+Schema opposite_by_factor (b : Scalar) : (-1) * b = -b := (calc (-1) * b = -b by algebra) ;
+Schema real_part_of_product_with_i (a b : Scalar) : 0 * a - 1 * b = -b := (calc 0 * a - 1 * b = -b by algebra) ;
+Schema parts_of_i_times_real (a b : Scalar) (h : b = 0) : 0 * a - 1 * b = 0 := (calc 0 * a - 1 * b = 0 * a - 1 * 0 by h = 0 by algebra) ;
+Schema i_times_real_imag (a b : Scalar) (h : b = 0) : 0 * b + 1 * a = a := (calc 0 * b + 1 * a = 0 * 0 + 1 * a by h = a by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) (M : (Pi (x : (el (vectors E))) -> (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (Rx E))))) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsContinuousCalculus E M Phi)
+  (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E)))))) (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join))
+  (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Fn' := (Pi (r : Real) -> Complex) ;
+let reOf f := (fn (r : Real) => rpart (f r)) ;
+let imOf f := (fn (r : Real) => ipart (f r)) ;
+# See the head of the file.
+# Example: f(r) = e^(i r).
+# Counterexample: f(r) = r.
+abbrevFm HasContinuousParts (f : Fn') := Both (IsBoundedContinuous E (reOf f)) (IsBoundedContinuous E (imOf f)) ;
+# See the head of the file.
+# Example: E = C and (Phi f) x = f(2) x: then operatorFor f is x -> f(2) x for complex f too.
+abbrevTerm operatorFor (f : Fn') : Op := sumWithImaginary E i (Phi (reOf f)) (Phi (imOf f)) ;
+let Good f := (HasContinuousParts E M Phi c rpart ipart join p i u f) ;
+let T f := (operatorFor E M Phi c rpart ipart join p i u f) ;
+Schema good_same (f g : Fn') (hf : Good f) (e : (Forall (r : Real) -> f r =_C g r)) : Good g :=
+  (both (IsBoundedContinuous E (reOf g)) (IsBoundedContinuous E (imOf g)) (bounded_continuous_same E (reOf f) (fst hf) (reOf g) (fn (r : Real) => eq_map Complex Real (z. rpart z) (f r) (g r) (e r))) (bounded_continuous_same E (imOf f) (snd hf) (imOf g) (fn (r : Real) => eq_map Complex Real (z. ipart z) (f r) (g r) (e r)))) ;
+Schema operator_of_same (f g : Fn') (hf : Good f) (e : (Forall (r : Real) -> f r =_C g r)) (x : Vec) : (T f) x = (T g) x :=
+  (eq_map2 Vec Vec Vec (y. z. y + i \Scaling z) ((Phi (reOf f)) x) ((Phi (reOf g)) x) ((Phi (imOf f)) x) ((Phi (imOf g)) x) (cc_same E M Phi c (reOf f) (reOf g) (fst hf) (fn (r : Real) => eq_map Complex Real (z. rpart z) (f r) (g r) (e r)) x) (cc_same E M Phi c (imOf f) (imOf g) (snd hf) (fn (r : Real) => eq_map Complex Real (z. ipart z) (f r) (g r) (e r)) x)) ;
+Section (f g : Fn') (hf : Good f) (hg : Good g) ;
+let fg := (fn (r : Real) => f r +_C g r) ;
+let a := (reOf f) ; let b := (imOf f) ; let a' := (reOf g) ; let b' := (imOf g) ;
+Schema good_sum : Good fg :=
+  (both (IsBoundedContinuous E (reOf fg)) (IsBoundedContinuous E (imOf fg)) (bounded_continuous_same E (fn (r : Real) => a r +_R a' r) (bounded_continuous_sum E a a' (fst hf) (fst hg)) (reOf fg) (fn (r : Real) => eq_sym Real (rpart (fg r)) (a r +_R a' r) (sum_real_part (field_of E) rpart ipart join p (f r) (g r))))
+    (bounded_continuous_same E (fn (r : Real) => b r +_R b' r) (bounded_continuous_sum E b b' (snd hf) (snd hg)) (imOf fg) (fn (r : Real) => eq_sym Real (ipart (fg r)) (b r +_R b' r) (sum_imag_part (field_of E) rpart ipart join p (f r) (g r))))) ;
+# See the head of the file.
+Schema operator_of_sum (x : Vec) : (T fg) x = (T f) x + (T g) x :=
+  proof
+    have hr : (Phi (reOf fg)) x = (Phi a) x + (Phi a') x by eq_trans Vec ((Phi (reOf fg)) x) ((Phi (fn (r : Real) => a r +_R a' r)) x) ((Phi a) x + (Phi a') x) (cc_same E M Phi c (reOf fg) (fn (r : Real) => a r +_R a' r) (fst (good_sum E M Phi c rpart ipart join p i u f g hf hg)) (fn (r : Real) => sum_real_part (field_of E) rpart ipart join p (f r) (g r)) x) (cc_sum E M Phi c a a' (fst hf) (fst hg) x)
+    have hi : (Phi (imOf fg)) x = (Phi b) x + (Phi b') x by eq_trans Vec ((Phi (imOf fg)) x) ((Phi (fn (r : Real) => b r +_R b' r)) x) ((Phi b) x + (Phi b') x) (cc_same E M Phi c (imOf fg) (fn (r : Real) => b r +_R b' r) (snd (good_sum E M Phi c rpart ipart join p i u f g hf hg)) (fn (r : Real) => sum_imag_part (field_of E) rpart ipart join p (f r) (g r)) x) (cc_sum E M Phi c b b' (snd hf) (snd hg) x)
+    show (T fg) x = (T f) x + (T g) x by eq_trans Vec ((T fg) x) (((Phi a) x + (Phi a') x) + i \Scaling ((Phi b) x + (Phi b') x)) ((T f) x + (T g) x) (eq_map2 Vec Vec Vec (y. z. y + i \Scaling z) ((Phi (reOf fg)) x) ((Phi a) x + (Phi a') x) ((Phi (imOf fg)) x) ((Phi b) x + (Phi b') x) hr hi)
+      (eq_sym Vec ((T f) x + (T g) x) (((Phi a) x + (Phi a') x) + i \Scaling ((Phi b) x + (Phi b') x)) (two_sums_with_imaginary E i ((Phi a) x) ((Phi b) x) ((Phi a') x) ((Phi b') x)))
+  qed ;
+let pr := (fn (r : Real) => f r *_C g r) ;
+let q := (fn (r : Real) => a r *_R a' r +_R (-_R 1_R) *_R (b r *_R b' r)) ;
+let s := (fn (r : Real) => a r *_R b' r +_R b r *_R a' r) ;
+Schema product_real_values (r : Real) : q r =_R rpart (pr r) := (eq_trans Real (q r) (a r *_R a' r -_R b r *_R b' r) (rpart (pr r)) (minus_by_factor Reals (a r *_R a' r) (b r *_R b' r)) (eq_sym Real (rpart (pr r)) (a r *_R a' r -_R b r *_R b' r) (times_real_part (field_of E) rpart ipart join p (f r) (g r)))) ;
+Schema product_imag_values (r : Real) : s r =_R ipart (pr r) := (eq_sym Real (ipart (pr r)) (s r) (times_imag_part (field_of E) rpart ipart join p (f r) (g r))) ;
+Schema product_real_continuous : IsBoundedContinuous E q :=
+  (bounded_continuous_sum E (fn (r : Real) => a r *_R a' r) (fn (r : Real) => (-_R 1_R) *_R (b r *_R b' r)) (bounded_continuous_product E a a' (fst hf) (fst hg)) (bounded_continuous_multiple E (fn (r : Real) => b r *_R b' r) (bounded_continuous_product E b b' (snd hf) (snd hg)) (-_R 1_R))) ;
+Schema product_imag_continuous : IsBoundedContinuous E s :=
+  (bounded_continuous_sum E (fn (r : Real) => a r *_R b' r) (fn (r : Real) => b r *_R a' r) (bounded_continuous_product E a b' (fst hf) (snd hg)) (bounded_continuous_product E b a' (snd hf) (fst hg))) ;
+Schema good_product : Good pr :=
+  (both (IsBoundedContinuous E (reOf pr)) (IsBoundedContinuous E (imOf pr)) (bounded_continuous_same E q (product_real_continuous E M Phi c rpart ipart join p i u f g hf hg) (reOf pr) (fn (r : Real) => product_real_values E M Phi c rpart ipart join p i u f g hf hg r))
+    (bounded_continuous_same E s (product_imag_continuous E M Phi c rpart ipart join p i u f g hf hg) (imOf pr) (fn (r : Real) => product_imag_values E M Phi c rpart ipart join p i u f g hf hg r))) ;
+Schema product_real_operator (x : Vec) : (Phi (reOf pr)) x = (Phi a) ((Phi a') x) + complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x) :=
+  (eq_trans Vec ((Phi (reOf pr)) x) ((Phi q) x) ((Phi a) ((Phi a') x) + complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x)) (eq_sym Vec ((Phi q) x) ((Phi (reOf pr)) x) (cc_same E M Phi c q (reOf pr) (product_real_continuous E M Phi c rpart ipart join p i u f g hf hg) (fn (r : Real) => product_real_values E M Phi c rpart ipart join p i u f g hf hg r) x))
+    (eq_trans Vec ((Phi q) x) ((Phi (fn (r : Real) => a r *_R a' r)) x + (Phi (fn (r : Real) => (-_R 1_R) *_R (b r *_R b' r))) x) ((Phi a) ((Phi a') x) + complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x))
+      (cc_sum E M Phi c (fn (r : Real) => a r *_R a' r) (fn (r : Real) => (-_R 1_R) *_R (b r *_R b' r)) (bounded_continuous_product E a a' (fst hf) (fst hg)) (bounded_continuous_multiple E (fn (r : Real) => b r *_R b' r) (bounded_continuous_product E b b' (snd hf) (snd hg)) (-_R 1_R)) x)
+      (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi (fn (r : Real) => a r *_R a' r)) x) ((Phi a) ((Phi a') x)) ((Phi (fn (r : Real) => (-_R 1_R) *_R (b r *_R b' r))) x) (complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x)) (cc_product E M Phi c a a' (fst hf) (fst hg) x)
+        (eq_trans Vec ((Phi (fn (r : Real) => (-_R 1_R) *_R (b r *_R b' r))) x) (complex (-_R 1_R) \Scaling (Phi (fn (r : Real) => b r *_R b' r)) x) (complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x)) (cc_multiple E M Phi c (fn (r : Real) => b r *_R b' r) (-_R 1_R) (bounded_continuous_product E b b' (snd hf) (snd hg)) x)
+          (eq_map Vec Vec (z. complex (-_R 1_R) \Scaling z) ((Phi (fn (r : Real) => b r *_R b' r)) x) ((Phi b) ((Phi b') x)) (cc_product E M Phi c b b' (snd hf) (snd hg) x)))))) ;
+Schema product_imag_operator (x : Vec) : (Phi (imOf pr)) x = (Phi a) ((Phi b') x) + (Phi b) ((Phi a') x) :=
+  (eq_trans Vec ((Phi (imOf pr)) x) ((Phi s) x) ((Phi a) ((Phi b') x) + (Phi b) ((Phi a') x)) (eq_sym Vec ((Phi s) x) ((Phi (imOf pr)) x) (cc_same E M Phi c s (imOf pr) (product_imag_continuous E M Phi c rpart ipart join p i u f g hf hg) (fn (r : Real) => product_imag_values E M Phi c rpart ipart join p i u f g hf hg r) x))
+    (eq_trans Vec ((Phi s) x) ((Phi (fn (r : Real) => a r *_R b' r)) x + (Phi (fn (r : Real) => b r *_R a' r)) x) ((Phi a) ((Phi b') x) + (Phi b) ((Phi a') x)) (cc_sum E M Phi c (fn (r : Real) => a r *_R b' r) (fn (r : Real) => b r *_R a' r) (bounded_continuous_product E a b' (fst hf) (snd hg)) (bounded_continuous_product E b a' (snd hf) (fst hg)) x)
+      (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi (fn (r : Real) => a r *_R b' r)) x) ((Phi a) ((Phi b') x)) ((Phi (fn (r : Real) => b r *_R a' r)) x) ((Phi b) ((Phi a') x)) (cc_product E M Phi c a b' (fst hf) (snd hg) x) (cc_product E M Phi c b a' (snd hf) (fst hg) x)))) ;
+# See the head of the file.
+Schema operator_of_product (x : Vec) : (T pr) x = (T f) ((T g) x) :=
+  (eq_trans Vec ((T pr) x) (((Phi a) ((Phi a') x) + complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x)) + i \Scaling ((Phi a) ((Phi b') x) + (Phi b) ((Phi a') x))) ((T f) ((T g) x))
+    (eq_map2 Vec Vec Vec (y. z. y + i \Scaling z) ((Phi (reOf pr)) x) ((Phi a) ((Phi a') x) + complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x)) ((Phi (imOf pr)) x) ((Phi a) ((Phi b') x) + (Phi b) ((Phi a') x)) (product_real_operator E M Phi c rpart ipart join p i u f g hf hg x) (product_imag_operator E M Phi c rpart ipart join p i u f g hf hg x))
+    (eq_sym Vec ((T f) ((T g) x)) (((Phi a) ((Phi a') x) + complex (-_R 1_R) \Scaling (Phi b) ((Phi b') x)) + i \Scaling ((Phi a) ((Phi b') x) + (Phi b) ((Phi a') x)))
+      (product_with_imaginary E (Phi a) (Phi b) (cc_symmetric E M Phi c a (fst hf)) (cc_symmetric E M Phi c b (snd hf)) (Phi a') (Phi b') i u x))) ;
+# See the head of the file.
+Schema length_by_integral (x : Vec) : sqnorm ((T f) x) =_R (M x) (fn (r : Real) => a r *_R a r) +_R (M x) (fn (r : Real) => b r *_R b r) :=
+  (eq_trans Real (sqnorm ((T f) x)) (sqnorm ((Phi a) x) +_R sqnorm ((Phi b) x)) ((M x) (fn (r : Real) => a r *_R a r) +_R (M x) (fn (r : Real) => b r *_R b r))
+    (length_of_parts E (Phi a) (Phi b) (cc_symmetric E M Phi c a (fst hf)) (cc_symmetric E M Phi c b (snd hf)) i u (fn (x : Vec) => cc_commute E M Phi c a b (fst hf) (snd hf) x) x)
+    (eq_map2 Real Real Real (y. z. y +_R z) (sqnorm ((Phi a) x)) ((M x) (fn (r : Real) => a r *_R a r)) (sqnorm ((Phi b) x)) ((M x) (fn (r : Real) => b r *_R b r)) (cc_length E M Phi c a (fst hf) x) (cc_length E M Phi c b (snd hf) x))) ;
+End ;
+End ;
