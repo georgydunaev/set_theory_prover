@@ -69,7 +69,7 @@ Schema semigroup_spectrum_below (f : BoundedBelowGraph E G (gneg (Rx E) E0)) (l 
   (norm_bounds_spectrum em E h uc n nq (S t) ((snd g) t t0) (d t) (fst (fst ((fst (snd i)) t t0))) (fn (x : V) => (semigroup_decays em E h uc n nq ucp G sG pG dG S g E0 e0 d i t t0 f x)) l s) ;
 Schema spectrum_top_in_time (v : V) (nz : (Not (Id V v (gzero (vectors E))))) (z : InGraphSpectrum E G (creal E E0)) (low : (Forall (l : Scalar) (o : InGraphSpectrum E G (creal E l)) -> E0 <= l)) : Both (Forall (l : Scalar) (s : InSpectrumOf E (S t) (creal E l)) -> l <= d t) (InSpectrumOf E (S t) (creal E (d t))) :=
   (both (Forall (l : Scalar) (s : InSpectrumOf E (S t) (creal E l)) -> l <= d t) (InSpectrumOf E (S t) (creal E (d t)))
-    (semigroup_spectrum_below em E h uc n nq ucp G sG pG dG S g E0 e0 d i t t0 (bottom_is_bound em E h uc G sG pG dG v nz (fst h) E0 low))
+    (fn (l : Scalar) (s : InSpectrumOf E (S t) (creal E l)) => (semigroup_spectrum_below em E h uc n nq ucp G sG pG dG S g E0 e0 d i t t0 (bottom_is_bound em E h uc G sG pG dG v nz (fst h) E0 low) l s))
     (spectrum_in_time E n nq G E0 e0 d i S g (fst h) em t t0 h uc sG z)) ;
 End ;
 End ;
