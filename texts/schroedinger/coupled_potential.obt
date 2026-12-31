@@ -4,6 +4,7 @@
 #
 #   multiple_maps   c U is the multiplication by c w
 #   coupled_maps    W + e U is that by V + e w
+#   coupled_is      each multiplication by V + e w is W + e U
 #   above_multiple  h f - c U f is in the cone of the functions >= 0 for f in the cone, if c w <= h; so h f - U f and h f + U f are in it
 use "size_operator.obt";
 
@@ -67,6 +68,10 @@ Schema coupled_maps : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) (fn (
       (same_everywhere Z X L I w ((Sum ((mulReal Z X V) f)) ((mulReal Z X (fn (x : X) => c * w1 x)) f)) ((mulReal Z X sum_function) f) (fn (x : X) => (real_sum_times Z (V x) (c * w1 x) (f x))))
       (gadd G (W v) (real c (U v)))
       ((fst (snd (snd (snd (snd (fst s)))))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f a) (multiple_function_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c f a) (W v) (real c (U v)) (jW f a v u) ((multiple_maps em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU c) f a v u)))) ;
+# so W' = W + e U for each multiplication W' by V + e w
+Schema coupled_is (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) W')) (v : (el G)) : Id (el G) (W' v) (gadd G (W v) (real c (U v))) :=
+  (exists_elim (f. a. (related_same_vector Z Fun InL2 Same (fst l) Sum Zero Neg Scale Gr G m R (fst s) ((mulReal Z X sum_function) f) ((mulReal Z X sum_function) f) (coupled_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f (fst a)) (coupled_in em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c f (fst a)) (W' v) (gadd G (W v) (real c (U v))) (jW' f (fst a) v (snd a)) ((coupled_maps em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q w1 T T0 mw h bw U jU V mV M bV W jW c) f (fst a) v (snd a))
+      (same_everywhere Z X L I w ((mulReal Z X sum_function) f) ((mulReal Z X sum_function) f) (fn (x : X) => (refl (((mulReal Z X sum_function) f) x)))))) ((fst (fst s)) v)) ;
 End ;
 End ;
 End ;
