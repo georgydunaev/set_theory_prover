@@ -2,11 +2,13 @@
 #
 #   the setting is that of energy_variation.obt: a smooth map C from a space H with a grid p, ds, dt
 #   EndsStay               C (p y a) and C (p y b) do not depend on y, for y near s0: fixed endpoints
+#   EndsStraight           the end points have no acceleration at s0
 #   covariantThird ... x u v w     the covariant derivative of the field B v w in the direction u (B = ambientSecond)
 #
 # Main statements:
 #   derivatives_commute       covariantThird u v w - covariantThird v u w = R(D u, D v) D w
 #   second_variation_short    if E1(y) = integral of g(nabla xi_y, c_y') for y near s0, then E1'(s0) = the integral I below
+#   second_variation_straight  Theorem 5.2.2 below, if the end points move on geodesics (EndsStraight)
 #   second_variation          Theorem 5.2.2: E''(s0) = I = integral of g(nabla xi, nabla xi) - g(R(xi, c') c', xi), for a geodesic c
 #
 # Idea: as in the notes. The derivative of g(nabla xi, c') in the direction s differs from the integrand of I by the time derivative of g(B ds ds, c'),
@@ -314,6 +316,13 @@ abbrevFm EndsStay (H E : NormedSpace K) (C : Fun K H E) (p : (Pi (r u : Scalar) 
       (Forall (y : Scalar) (n : |y - s0| < d) ->
         Both (C ((p y) a) =_E C ((p s0) a)) (C ((p y) b) =_E C ((p s0) b))))) ;
 
+# At the times a and b the curves y to C(p(y, t)) have no acceleration at s0. So g(B ds ds, c') is 0 there. It is so if the end points stay, or move on geodesics.
+# Example: the plane, C(s, t) = (t, s t) on [0, 1]: the end point (1, s) moves on a line.
+# Counterexample: C(s, t) = (t, s^2 t) on [0, 1], with s0 = 0.
+abbrevFm EndsStraight (H E : NormedSpace K) (G : ConnectionMap K E) (C : Fun K H E) (D : MapField K H H E)
+    (DD : (Pi (x u : Vec H) -> Fun K H E)) (p : (Pi (r u : Scalar) -> Vec H)) (ds : Vec H) (s0 a b : Scalar) :=
+  (Both (ambientSecond K H E G C D DD ((p s0) a) ds ds =_E 0_E) (ambientSecond K H E G C D DD ((p s0) b) ds ds =_E 0_E)) ;
+
 # The points p(y, t) with |y - s0| < d lie in the set Q, for the one time t.
 # Example: Q = the pairs (s, t) with |s| < 1, s0 = 0 and d = 1.
 # Counterexample: The same with d = 2.
@@ -469,7 +478,7 @@ Schema second_at_ends (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : I
 Schema time_part_zero (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H)
     (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
-    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
+    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStraight K H E G C D DD p ds s0 a b)
     (T : (Pi (x u : Vec H) -> Fun K H E)) (t3 : SecondPart K H E Q (inDirection K H E DD ds) T)
     : IsIntegral K
       (fn (t : Scalar) =>
@@ -500,14 +509,12 @@ Schema time_part_zero (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
               (((fst (snd pa)) ((p s0) b)) (((sg b) ab) (fle_refl K b)))
               (ambientSecond K H E G C D DD ((p s0) b) ds ds)
               ((D ((p s0) b)) dt)
-              (snd
-                (second_at_ends em K complete H E hH hE Q W C D DD pa g G lc p ds dt gr s0 a b ab sg hG st)))
+              (snd st))
             (product_zero_left K E W g G lc (C ((p s0) a))
               (((fst (snd pa)) ((p s0) a)) (((sg a) (fle_refl K a)) ab))
               (ambientSecond K H E G C D DD ((p s0) a) ds ds)
               ((D ((p s0) a)) dt)
-              (fst
-                (second_at_ends em K complete H E hH hE Q W C D DD pa g G lc p ds dt gr s0 a b ab sg hG st))))
+              (fst st)))
       = 0  by algebra)
     (slope_integral em K complete H E hH hE Q W C D DD pa p ds dt gr s0 a b ab sg
       (secondProduct K H E C D DD g G ds ds dt)
@@ -528,7 +535,7 @@ Schema time_part_zero (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
 Schema whole_integral (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H)
     (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
-    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
+    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStraight K H E G C D DD p ds s0 a b)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (T : (Pi (x u : Vec H) -> Fun K H E))
     (t3 : SecondPart K H E Q (inDirection K H E DD ds) T)
     (t2 : TwiceOn K H E Q (along K H H E D ds) (inDirection K H E DD ds) T) (I : Scalar)
@@ -621,7 +628,7 @@ Schema whole_integral (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionM
 Schema second_variation_short (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG) (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H)
     (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
-    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
+    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStraight K H E G C D DD p ds s0 a b)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (E1 : Path K (fieldNormed K)) (d : Scalar) (d0 : 0 < d)
     (q :
        (Forall (y : Scalar) (n : |y - s0| < d) -> IsIntegral K
@@ -759,11 +766,11 @@ Schema energy_slope_at
       b
       ab
       tm)) ;
-Schema second_variation (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
+Schema second_variation_straight (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
     (dG : IsSymbolDerivative K E W G GG)
     (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
     (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
-    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
+    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStraight K H E G C D DD p ds s0 a b)
     (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (En : Path K (fieldNormed K))
     (e : EnergiesOf K H E C D g p dt s0 a b En) (E1 : Path K (fieldNormed K))
     (s1 : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (n : |y - s0| < d) -> HasSlopeAt K (fieldNormed K) En y (E1 y))))
@@ -843,5 +850,24 @@ Schema second_variation (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectio
               (second_product_smooth em K complete H E hH hE Q W C D DD pa g G lc hG dt ds dt))))
         s1))
     e) ;
+Schema second_variation (GG : (Pi (x t u v : Vec E) -> Vec E)) (hG : IsConnectionMap K E W G)
+    (dG : IsSymbolDerivative K E W G GG)
+    (uc : UniqueChoice Scalar (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (p : (Pi (r u : Scalar) -> Vec H)) (ds dt : Vec H) (gr : IsGrid K H p ds dt) (s0 a b : Scalar) (ab : a <= b)
+    (sg : SegmentIn K (fn (r u : Scalar) => Q ((p r) u)) s0 a b) (st : EndsStay K H E C p s0 a b)
+    (geo : IsGeodesicCurve K H E C D DD G p dt s0 a b) (En : Path K (fieldNormed K))
+    (e : EnergiesOf K H E C D g p dt s0 a b En) (E1 : Path K (fieldNormed K))
+    (s1 : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (n : |y - s0| < d) -> HasSlopeAt K (fieldNormed K) En y (E1 y))))
+    (I : Scalar)
+    (i0 : IsIntegral K
+       (fn (t : Scalar) =>
+          ((g (C ((p s0) t))) (ambientSecond K H E G C D DD ((p s0) t) dt ds))
+            (ambientSecond K H E G C D DD ((p s0) t) dt ds) -
+            ((g (C ((p s0) t)))
+               (curvatureAt K E G GG (C ((p s0) t)) ((D ((p s0) t)) ds) ((D ((p s0) t)) dt) ((D ((p s0) t)) dt)))
+            ((D ((p s0) t)) ds)) a b I)
+    : HasSlopeAt K (fieldNormed K) E1 s0 I :=
+  (second_variation_straight em K complete H E hH hE Q W C D DD pa g G lc GG hG dG uc p ds dt gr s0 a b ab sg
+    (second_at_ends em K complete H E hH hE Q W C D DD pa g G lc p ds dt gr s0 a b ab sg hG st) geo En e E1 s1 I i0) ;
 
 End ;
