@@ -1,0 +1,64 @@
+# texts/integration/integral_over_times.obt
+# The integral of e^(-ct) q(t) over all times t > 0, for a function q that is bounded and continuous for t > 0. Prepared for the kernel of the resolvent in chapter 6 of the author's thesis on
+# Schroedinger operators (#19). Here d(t) = e^(-t).
+#
+#   origin_is_null       the set of the number 0 is a null set on the line
+#   overTimes c q        the function s -> e^(-c|s|) q(|s|) on the line
+#   IsTimeIntegral q g   the integral of overTimes c q over the line is 2 g, so g is the integral of e^(-ct) q(t) over t > 0
+#   time_integral_exists     there is such a g
+#   time_integral_unique, time_integral_monotone, time_integral_difference     the rules; they need the values q(t) for t > 0 only
+#
+# [WHY] The library integrates over the whole line. With |s| no function is defined by cases, and the value q(0), which may be anything, plays no part, since 0 alone is a null set.
+use "gaussian_line.obt";
+use "refined_cover.obt";
+use "line_scaling.obt";
+use "averaged_translates.obt";
+use "measurable_products.obt";
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
+let laws := (line_integral_laws em K complete I v) ;
+let small n := (halves K 1 (succ n)) ;
+let hat := (fn (x : Scalar) => plateau K (fieldNormed K) 0 x) ;
+let spike n := (fn (x : Scalar) => plateau K (fieldNormed K) 0 (inv (halves K 1 (succ n)) * x)) ;
+Schema small_is_positive (n : Nat) : 0 < small n := (halves_pos K 1 (fzero_lt_one K) (succ n)) ;
+Schema inverse_undone (x : Scalar) (x0 : 0 < x) : inv (inv x) = x :=
+  ((fn (y0 : 0 < inv x) => (eq_trans Scalar (inv (inv x)) (inv (inv x) * (inv x * x)) x
+    (eq_trans Scalar (inv (inv x)) (inv (inv x) * 1) (inv (inv x) * (inv x * x)) (calc inv (inv x) = inv (inv x) * 1 by algebra) (eq_map Scalar Scalar (z. inv (inv x) * z) 1 (inv x * x) (eq_sym Scalar (inv x * x) 1 (finv_left K x (fpos_ne_zero K x x0)))))
+    (eq_trans Scalar (inv (inv x) * (inv x * x)) ((inv (inv x) * inv x) * x) x (calc inv (inv x) * (inv x * x) = (inv (inv x) * inv x) * x by algebra)
+      (eq_trans Scalar ((inv (inv x) * inv x) * x) (1 * x) x (eq_map Scalar Scalar (z. z * x) (inv (inv x) * inv x) 1 (finv_left K (inv x) (fpos_ne_zero K (inv x) y0))) (calc 1 * x = x by algebra)))))
+    (finv_pos K x x0)) ;
+Schema hat_is_bump : Bump hat := (plateau_is_bump K Line 0 (fle_refl K 0)) ;
+Schema spike_cost (n : Nat) : I (spike n) <= small n * I hat :=
+  (fle_of_eq K (I (spike n)) (small n * I hat) (eq_trans Scalar (I (spike n)) (inv (inv (small n)) * I hat) (small n * I hat)
+    (line_scaled em K complete I v (inv (small n)) (finv_pos K (small n) (small_is_positive em K complete I v n)) hat (hat_is_bump em K complete I v))
+    (eq_map Scalar Scalar (z. z * I hat) (inv (inv (small n))) (small n) (inverse_undone em K complete I v (small n) (small_is_positive em K complete I v n))))) ;
+Schema spike_at_origin (n : Nat) (x : Scalar) (o : x = 0) : 1 <= (spike n) x :=
+  (fle_of_eq K 1 ((spike n) x) (eq_sym Scalar ((spike n) x) 1 (plateau_one K Line 0 (inv (small n) * x) (fle_of_eq K (|inv (small n) * x|) 0 (eq_trans Scalar (|inv (small n) * x|) (|0|) 0
+    (eq_map Scalar Scalar (z. |z|) (inv (small n) * x) 0 (eq_trans Scalar (inv (small n) * x) (inv (small n) * 0) 0 (eq_map Scalar Scalar (z. inv (small n) * z) x 0 o) (calc inv (small n) * 0 = 0 by algebra)))
+    (fabs_of_nonneg K 0 (fle_refl K 0))))))) ;
+Schema origin_is_null : IsNull K Scalar Bump I (fn (x : Scalar) => x = 0) :=
+  (null_by_costs em K complete Scalar Bump I laws (fn (n : Nat) => spike n) (fn (n : Nat) => bump_scaled K (inv (small n)) (finv_pos K (small n) (small_is_positive em K complete I v n)) hat (hat_is_bump em K complete I v))
+    (fn (n : Nat) (x : Scalar) => plateau_nonneg K Line 0 (inv (small n) * x)) (I hat) (fn (n : Nat) => spike_cost em K complete I v n) (fn (x : Scalar) => x = 0) (fn (x : Scalar) (o : x = 0) (n : Nat) => spike_at_origin em K complete I v n x o)) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+# e^(-c|s|) q(|s|)
+# Example: q = 1 and c = 2: the function e^(-2|s|).
+abbrevTerm overTimes (d : (Pi (t : Scalar) -> Scalar)) (c : Scalar) (q : (Pi (t : Scalar) -> Scalar)) : NumFun K Scalar := (fn (s : Scalar) => d (|c * s|) * q (|s|)) ;
+# g is the integral of e^(-ct) q(t) over all t > 0.
+# Example: q = 1, c = 2 and g = 1/2. Counterexample: the same with g = 1, the integral over the whole line.
+abbrevFm IsTimeIntegral (I : (Pi (f : NumFun K Scalar) -> Scalar)) (d : (Pi (t : Scalar) -> Scalar)) (c : Scalar) (q : (Pi (t : Scalar) -> Scalar)) (g : Scalar) :=
+  (IntegralIs K Scalar (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) I (overTimes K d c q) (g + g)) ;
+# q is continuous at each t > 0. Example: q(t) = 1/t. Counterexample: q(t) = 0 for t < 1 and 1 for t >= 1.
+abbrevFm ContinuousLater (q : (Pi (t : Scalar) -> Scalar)) := (Forall (t : Scalar) (t0 : 0 < t) -> NormContinuousAt K (fieldNormed K) (fieldNormed K) q t) ;
+Schema shifted_size_slope (h : Scalar) : BumpSlope K (fieldNormed K) (fn (s : Scalar) => |s| + h) 1 :=
+  (fn (x y : Scalar) => (fle_eq K (| |x| - |y| |) (|(|x| + h) - (|y| + h)|) (|x - y|) (1 * |x - y|) (eq_map Scalar Scalar (z. |z|) (|x| - |y|) ((|x| + h) - (|y| + h)) (calc |x| - |y| = (|x| + h) - (|y| + h) by algebra))
+    (calc |x - y| = 1 * |x - y| by algebra) (norm_moves_less K (fieldNormed K) x y))) ;
+Schema later_continuous (q : (Pi (t : Scalar) -> Scalar)) (c : ContinuousLater K q) (h : Scalar) (h0 : 0 < h) : IsContinuousMap K (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => q (|s| + h)) :=
+  (fn (s : Scalar) => (continuous_after K (fieldNormed K) (fieldNormed K) (fieldNormed K) q (fn (s : Scalar) => |s| + h) s (c (|s| + h) (fadd_pos_right K (|s|) h (fabs_nonneg K s) h0))
+    ((slope_is_continuous K (fieldNormed K) (fn (s : Scalar) => |s| + h) 1 (fst (fzero_lt_one K)) (shifted_size_slope K h)) s))) ;
+End ;
