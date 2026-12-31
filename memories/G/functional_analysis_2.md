@@ -81,5 +81,5 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.28, 3.29 | metrizable spaces | `countable_seminorms.obt`, `metrizable_space.obt` (a supremum for the series (3.15)) |
 | 3.30, 3.31 | Fréchet spaces, uniform boundedness | `frechet_space.obt` |
 | 3.32 | open mapping theorem | `open_mapping_frechet.obt` |
-| 3.33 | examples of Fréchet spaces | open |
+| 3.33, 3.35 | examples of Fréchet spaces | `smooth_function_space.obt` (with `nets_of_numbers.obt`), for real functions of one variable; the space is given by its laws; open: several variables |
 | 3.36 to 3.47 | distributions, Fourier transform | open |
