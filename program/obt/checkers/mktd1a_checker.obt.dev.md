@@ -19,7 +19,6 @@ pair set, omega is a set, Tarski's universes, and the definition of omega (why i
 - **Theorems about all formulas** (`thm_forall_at_class`, `thm_class_comprehension_at_class`, `thm_exists_via_epsilon`, `thm_forall_via_epsilon`) are
   proved for a `letter`, a symbol about which nothing is known, applied to the variables bound around it. Where the library uses such a
   theorem, its proof is repeated for the formula in question.
-- No unchecked definition of the pedestal (`def_class_conditional`, `axm_meta_conecessitation`) is used: the text has none, and all is accepted.
 
 ## What has to be trusted
 

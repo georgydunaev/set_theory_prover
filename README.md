@@ -49,6 +49,8 @@ A short tutorial for each system but MKTDS, for readers with a programming backg
 proof, a rejected proof, and the commands.
 - `docs/explain/tutorials/nbgt_tutorial.pdf`, `docs/explain/tutorials/base_tutorial.pdf`: proofs as Standard ML
   programs that call a minimal pedestal, run with `poly`.
+- `docs/explain/tutorials/mktd1_proofs_tutorial.pdf`: the first proofs in MKTD1A, written in steps in a `.mktd1` file and
+  checked with `./obelisk check FILE.mktd1`; no programming is needed.
 - `docs/explain/tutorials/mktd1_tutorial.pdf`: proofs as pedestal-API programs in Standard ML, checked
   with `bash tools/mktd1_check.sh FILE.ML`.
 - `docs/explain/tutorials/mktd2_tutorial.pdf`: `.mktd3` files under the strict rules, checked with

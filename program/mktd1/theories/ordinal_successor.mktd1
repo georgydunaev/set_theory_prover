@@ -1,5 +1,6 @@
 theory MKTD1A;
 use "mktd1/library/members_are_sets.ML";
+use "mktd1/library/class_definitions.ML";
 # The successor of an ordinal is an ordinal.
 section "Ordinal successor";
 

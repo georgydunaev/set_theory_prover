@@ -361,7 +361,7 @@ struct
   fun signature_ () : entry list =
     let
       fun isDefinition n =
-        not (PedestalDefinitions.is_alias n) andalso not (isSome (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert n)))
+        not (PedestalDefinitions.is_alias n)
         andalso not (List.exists (fn m => m = n) first)
       fun entries n =
         case List.find (fn (m, _) => m = n) primitive of

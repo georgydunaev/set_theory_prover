@@ -565,7 +565,7 @@ fun class_if_then_else_def_entry () : Entry =
     ),
   field_yty         = YDef,
   field_data        = DFm (class_if_then_else_def_entry_fm),
-  field_opt_comment = NONE,
+  field_opt_comment = SOME ("The pedestal rule IfDef for a Boolean variable and two class variables. The rule also gives this equation for every object-level formula in the place of p and class terms in the places of A and B, if the bound variable is not free in them."),
   field_cmd         = Unit_id
 };
 
@@ -3482,7 +3482,7 @@ fun soundness_of_F_axm_entry () : Entry =
     ),
   field_yty         = YRul,
   field_data        = DRul (credo_rul),
-  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. rul_soundness_of_full_theory, stm_semantic_completeness_of_full_theory, stm_negation_completeness_of_full_theory and axm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
+  field_opt_comment = SOME (s_lw_square ^ g_greek_small_phi ^ s_rw_square ^ (" means that " ^ g_greek_small_phi ^ " is true in the fixed intended model M. rul_soundness_of_full_theory, stm_semantic_completeness_of_full_theory, stm_negation_completeness_of_full_theory and stm_meta_conecessitation are reflective formulas (they mention derivability), so they never occur inside a class comprehension or a definition, which take only object-level formulas (Fm" ^ g_subscript_zero ^ "). For this reason the diagonal lemma cannot produce a liar sentence or a L" ^ g_latin_small_o_with_diaeresis ^ "b fixed point " ^ g_greek_small_psi ^ " " ^ g_long_left_right_arrow ^ " ((") ^ s_fau ^ ", [] " ^ s_derives ^ (" " ^ g_greek_small_psi ^ ") " ^ g_long_rightwards_arrow ^ " " ^ g_greek_small_phi ^ ").")),
   field_cmd         = Unit_id
 };
 
@@ -3673,18 +3673,17 @@ fun unary_intersection_def_entry () : Entry =
 };
 
 
-fun conecessitation_def_entry () : Entry =
+fun conecessitation_stm_entry () : Entry =
 {
   field_title       = (
       "CoNecessitation"
     ),
-  field_yty         = YAxm,
-  (** field_data    = DShow (conecessitation_def_entry_show), **)
-  field_data        = DFm (conecessitation_def_entry_fm),
+  field_yty         = YEmp  (* it holds by the definition of F; no rule gives it (mktd1_model.tex, "Statements about F") *),
+  field_data        = DFm (conecessitation_stm_fm),
   field_opt_comment = SOME (
-      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (thm_loeb). For " ^ s_fau ^ " it is soundness (rul_soundness_of_full_theory) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_context_variable ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ "."
+      "As a rule (from " ^ s_derives ^ " Pr(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") infer " ^ s_derives ^ " " ^ sphi ^ ") it is admissible for every 1-consistent (" ^ s_sigma_1 ^ "-sound) theory " ^ s_wau ^ ". Only the internal axiom schema Pr_" ^ s_tau ^ "(" ^ s_l_angle ^ sphi ^ s_r_angle ^ ") " ^ s_impl ^ " " ^ sphi ^ " would make the r.e. base theory " ^ s_tau ^ " trivial, by L" ^ soe ^ "b's theorem (thm_loeb). For " ^ s_fau ^ " it holds in the intended model, as soundness (rul_soundness_of_full_theory) instantiated at " ^ spsi ^ " := " ^ s_l_math_angle ^ s_fau ^ ", " ^ s_context_variable ^ " " ^ s_derives ^ " " ^ sphi ^ s_r_math_angle ^ ". No rule of the pedestal gives this implication; the rule Credo gives its conclusion from a proof of its premise."
     ),
-  field_cmd         = conecessitation_def_entry_cmd
+  field_cmd         = Unit_id
 };
 
 
@@ -5041,7 +5040,7 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("thm_dependent_conditional_false", if_dep_false_entry),
 
   (* Section 4: Metalogical Laws *)
-  ("axm_meta_conecessitation",       conecessitation_def_entry),
+  ("stm_meta_conecessitation",       conecessitation_stm_entry),
   ("def_at_most_one_binder",           uniq_def_entry),
   ("def_exists_unique_binder",        exis_uniq_def_entry),
   ("def_reduced_var_subst",           reduced_var_subst_def_entry),
