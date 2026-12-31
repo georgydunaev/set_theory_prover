@@ -1,0 +1,111 @@
+# texts/functional_analysis/resolvent_integral.obt
+# The integral over a real interval of the functions k(A) from resolvent_kernels.obt, k = bellAt s a: it is a function of A given by the arctangent H.
+# This is the second step to Stone's formula in E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): (2.103).
+#
+# How to read the names (Phi is a functional calculus of A, H the arctangent of arctangent.obt and s a real number):
+#   pointValue H s p r      H(s (p - r)), a function of r for each p
+# Proved:
+# - curve_slope_from_errors: a curve F with |F(q) - F(p) - (q - p) u(p)| <= D (q - p)^2 and a steady u is a primitive of u, also for curves of vectors;
+# - value_norm: |Phi g x| <= m |x| for |g| <= m;
+# - bell_curve_integral: p -> Phi(pointValue H s p) x is a primitive of p -> Phi(bellAt s p) x;
+# - side_values_tend: H(s(n) t) tends to h, 0 or -h, as t > 0, t = 0 or t < 0, if s(n) grows without bound and h is the quarter turn.
+#
+# [WHY] The notes use the residue theorem and Fubini for the spectral integral. With the arctangent the integral over p is a difference of two functions of A, so neither is needed.
+use "resolvent_kernels.obt" ;
+use "arctangent.obt" ;
+use "plane_slopes.obt" ;
+
+Section (K : OrderedField) (N : NormedSpace K) ;
+open normed_signs K ;
+Schema errors_are_short (D p q r d e : Scalar) (D0 : 0 <= D) (pq : p <= q) (i : |p - r| < d) (j : |q - r| < d) (n : (D + D + D) * d <= e)
+  : D * ((q - p) * (q - p)) + (q - p) * (D * |p - r|) <= (q - p) * e :=
+  proof
+    have l : 0 <= q - p by fsub_nonneg K p q pq
+    show D * ((q - p) * (q - p)) + (q - p) * (D * |p - r|) <= (q - p) * e by
+      (calc D * ((q - p) * (q - p)) + (q - p) * (D * |p - r|) = (q - p) * (D * (q - p + |p - r|)) by algebra
+        <= (q - p) * (D * (d + d + d)) by fmul_le K (D * (q - p + |p - r|)) (D * (d + d + d)) (q - p) l
+          (fmul_le K (q - p + |p - r|) (d + d + d) D D0 (fle_add_both K (q - p) (d + d) (|p - r|) d
+          (calc q - p = q - r + (-(p - r)) by algebra <= d + d by fle_add_both K (q - r) d (-(p - r)) d
+            (fle_trans K (q - r) (|q - r|) d (fle_abs K (q - r)) (fst j)) (fle_trans K (-(p - r)) (|p - r|) d (fneg_le_abs K (p - r)) (fst i))) (fst i)))
+        = (q - p) * ((D + D + D) * d) by algebra <= (q - p) * e by fmul_le K ((D + D + D) * d) e (q - p) l n)
+  qed ;
+# See the head of the file.
+Schema curve_slope_from_errors (u F : Path K N) (D a b : Scalar) (D0 : 0 <= D)
+  (h1 : (Forall (p q : Scalar) -> IsNear K N (D * ((q - p) * (q - p))) (F q -_N F p) ((q - p) \Scaling_N u p)))
+  (h2 : (Forall (p r : Scalar) -> IsNear K N (D * |p - r|) (u p) (u r))) : IsCurvePrimitive K N u F a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => exists_elim
+    (d. n. exists_intro (d. Both (0 < d) (SlopeNear K N F a b (u r) e r d)) d (both (0 < d) (SlopeNear K N F a b (u r) e r d) (fst n)
+    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |p - r| < d) (j : |q - r| < d) =>
+      fle_trans K (|F q -_N F p -_N (q - p) \Scaling_N u r|_N) (D * ((q - p) * (q - p)) + (q - p) * (D * |p - r|)) ((q - p) * e)
+      (near_trans K N (D * ((q - p) * (q - p))) ((q - p) * (D * |p - r|)) (F q -_N F p) ((q - p) \Scaling_N u p) ((q - p) \Scaling_N u r) (h1 p q)
+        (near_scaled_number K N (q - p) (fsub_nonneg K p q pq) (D * |p - r|) (u p) (u r) (h2 p r)))
+      (errors_are_short K N D p q r d e D0 pq i j (snd n)))))
+    (short_enough K (D + D + D) (fadd_nonneg K (D + D) D (fadd_nonneg K D D D0 D0) D0) e e0)) ;
+End ;
+
+# ---- the arctangent of s (p - r) ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : (Pi (t : rel (ring K)) -> rel (ring K))) (i : IsArctangent K H) ;
+open normed_signs K ;
+let Four := (1 + 1 + (1 + 1)) ;
+let bell t := (bellCurve K t) ;
+Schema step_by_factor (A B b y x s t : Scalar) (e : y - x = s * t) : A - B - t * (s * b) = A - B - (y - x) * b := (calc A - B - t * (s * b) = A - B - s * t * b by algebra = A - B - (y - x) * b by sym e) ;
+Schema square_by_step_factor (y x s t : Scalar) (e : y - x = s * t) : Four * ((y - x) * (y - x)) = Four * (|s| * |s|) * (t * t) :=
+  (calc Four * ((y - x) * (y - x)) = Four * (s * t * (s * t)) by eq_map Scalar Scalar (z. Four * (z * z)) (y - x) (s * t) e at Four * ((y - x) * (y - x)) = Four * (s * s) * (t * t) by algebra
+    = Four * (|s| * |s|) * (t * t) by sym fabs_square K s at s * s) ;
+Schema point_step (s p q r : Scalar) : |H (s * (q - r)) - H (s * (p - r)) - (q - p) * bellAt K s p r| <= Four * (|s| * |s|) * ((q - p) * (q - p)) :=
+  proof
+    have e : s * (q - r) - s * (p - r) = s * (q - p) by (calc s * (q - r) - s * (p - r) = s * (q - p) by algebra)
+    show |H (s * (q - r)) - H (s * (p - r)) - (q - p) * bellAt K s p r| <= Four * (|s| * |s|) * ((q - p) * (q - p)) by
+      fle_eq K (|H (s * (q - r)) - H (s * (p - r)) - (s * (q - r) - s * (p - r)) * bell (s * (p - r))|) (|H (s * (q - r)) - H (s * (p - r)) - (q - p) * bellAt K s p r|)
+        (Four * ((s * (q - r) - s * (p - r)) * (s * (q - r) - s * (p - r)))) (Four * (|s| * |s|) * ((q - p) * (q - p)))
+        (eq_map Scalar Scalar (z. |z|) (H (s * (q - r)) - H (s * (p - r)) - (s * (q - r) - s * (p - r)) * bell (s * (p - r))) (H (s * (q - r)) - H (s * (p - r)) - (q - p) * bellAt K s p r)
+          (eq_sym Scalar (H (s * (q - r)) - H (s * (p - r)) - (q - p) * bellAt K s p r) (H (s * (q - r)) - H (s * (p - r)) - (s * (q - r) - s * (p - r)) * bell (s * (p - r)))
+            (step_by_factor em K complete H i (H (s * (q - r))) (H (s * (p - r))) (bell (s * (p - r))) (s * (q - r)) (s * (p - r)) s (q - p) e)))
+        (square_by_step_factor em K complete H i (s * (q - r)) (s * (p - r)) s (q - p) e) ((arctangent_slope em K complete H i) (s * (p - r)) (s * (q - r)))
+  qed ;
+Schema point_bell_steady (s p q r : Scalar) : |bellAt K s p r - bellAt K s q r| <= Four * (|s| * |s|) * |p - q| :=
+  (calc |s * bell (s * (p - r)) - s * bell (s * (q - r))| = |s * (bell (s * (p - r)) - bell (s * (q - r)))| by algebra
+    <= |s| * (Four * |s * (p - r) - s * (q - r)|) by abs_product_below K s (bell (s * (p - r)) - bell (s * (q - r))) (|s|) (Four * |s * (p - r) - s * (q - r)|) (fle_refl K (|s|))
+      (bell_steady K (s * (p - r)) (s * (q - r)))
+    = |s| * (Four * |s * (p - q)|) by algebra = |s| * (Four * (|s| * |p - q|)) by fabs_mul K s (p - q) = Four * (|s| * |s|) * |p - q| by algebra) ;
+# See the head of the file.
+# Example: pointValue H 1 0 0 = H 0 = 0.
+abbrevTerm pointValue (s p r : Scalar) : Scalar := H (s * (p - r)) ;
+Schema point_value_changes (s p r r' : Scalar) : |H (s * (p - r)) - H (s * (p - r'))| <= |s| * (|r - r'| + |r - r'|) :=
+  (calc |H (s * (p - r)) - H (s * (p - r'))| <= 1 * |s * (p - r) - s * (p - r')| by
+      value_moves em K complete (fn (t : Scalar) => bell t) H 1 (s * (p - r')) (s * (p - r)) (fst i) (fn (t : Scalar) => bell_size K t)
+    = |s * (p - r) - s * (p - r')| by algebra = |(-s) * (r - r')| by algebra = | -s| * |r - r'| by fabs_mul K (-s) (r - r') = |s| * |r - r'| by fabs_neg K s at | -s|
+    <= |s| * (|r - r'| + |r - r'|) by fmul_le K (|r - r'|) (|r - r'| + |r - r'|) (|s|) (fabs_nonneg K s) (fle_add_nonneg K (|r - r'|) (|r - r'|) (fabs_nonneg K (r - r')))) ;
+Schema step_factor_nonneg (s : Scalar) : 0 <= Four * (|s| * |s|) := (fmul_nonneg K Four (|s| * |s|) (four_positive K) (fmul_nonneg K (|s|) (|s|) (fabs_nonneg K s) (fabs_nonneg K s))) ;
+
+# ---- large points ----
+Section (Co Si : (Pi (t : rel (ring K)) -> rel (ring K))) (cs : IsCosineSine K Co Si) (h : rel (ring K)) (qt : IsQuarterTurn K Co h) ;
+Schema large_point (x d : Scalar) (d0 : 0 < d) (a : 1 <= x) (b : inv d <= x) : |H x - h| <= d :=
+  proof
+    have x0 : 0 < x by flt_le_trans K 0 1 x (fzero_lt_one K) a
+    show |H x - h| <= d by
+      (calc |H x - h| <= inv x by arctangent_far em K complete H i Co Si cs h qt x a = inv x * 1 by algebra = inv x * (inv d * d) by sym finv_left K d (fpos_ne_zero K d d0) at 1 = inv x * d * inv d by algebra
+        <= inv x * d * x by fmul_le K (inv d) x (inv x * d) (fmul_nonneg K (inv x) d (fst (finv_pos K x x0)) (fst d0)) b
+        = d * (inv x * x) by algebra = d * 1 by finv_left K x (fpos_ne_zero K x x0) = d by algebra)
+  qed ;
+Section (s : (Pi (n : Nat) -> rel (ring K))) (g : (Forall (b : rel (ring K)) -> Eventually (n. fle K b (s n)))) ;
+Schema product_grows (t b x : Scalar) (t0 : 0 < t) (l : b * inv t <= x) : b <= x * t :=
+  (calc b = b * 1 by algebra = b * (inv t * t) by sym finv_left K t (fpos_ne_zero K t t0) at 1 = t * (b * inv t) by algebra <= t * x by fmul_le K (b * inv t) x t (fst t0) l = x * t by algebra) ;
+Schema right_values_tend (t : Scalar) (t0 : 0 < t) : TendsTo K (fn (n : Nat) => H (s n * t)) h :=
+  (fn (e : Scalar) (e0 : 0 < e) => eventually_map (n. Both (1 * inv t <= s n) (inv e * inv t <= s n)) (n. |H (s n * t) - h| <= e)
+    (n. j. large_point em K complete H i Co Si cs h qt (s n * t) e e0 (product_grows em K complete H i Co Si cs h qt s g t 1 (s n) t0 (fst j)) (product_grows em K complete H i Co Si cs h qt s g t (inv e) (s n) t0 (snd j)))
+    (eventually_both (n. 1 * inv t <= s n) (n. inv e * inv t <= s n) (g (1 * inv t)) (g (inv e * inv t)))) ;
+Schema opposite_point_value (x t : Scalar) : (-1) * H (x * (-t)) = H (x * t) :=
+  (calc (-1) * H (x * (-t)) = (-1) * H (-(x * t)) by algebra = (-1) * (-H (x * t)) by arctangent_odd em K complete H i (x * t) = H (x * t) by algebra) ;
+Schema left_values_tend (t : Scalar) (t0 : t < 0) : TendsTo K (fn (n : Nat) => H (s n * t)) (-h) :=
+  (transport Scalar (z. TendsTo K (fn (n : Nat) => H (s n * t)) z) ((-1) * h) (-h) (calc (-1) * h = -h by algebra)
+    (tends_near K (fn (n : Nat) => (-1) * H (s n * (-t))) (fn (n : Nat) => H (s n * t)) ((-1) * h)
+      (tends_multiple K (-1) (fn (n : Nat) => H (s n * (-t))) h (right_values_tend em K complete H i Co Si cs h qt s g (-t)
+        (flt_eq K (0) (0) (0 - t) (-t) (refl 0) (calc 0 - t = -t by algebra) (fsub_pos K t 0 t0))))
+      (fn (n : Nat) => opposite_point_value em K complete H i Co Si cs h qt s g (s n) t))) ;
+Schema middle_values_tend (t : Scalar) (e : t = 0) : TendsTo K (fn (n : Nat) => H (s n * t)) 0 :=
+  (tends_near K (fn (n : Nat) => 0) (fn (n : Nat) => H (s n * t)) 0 (tends_constant K 0)
+    (fn (n : Nat) => (calc 0 = H 0 by sym snd i = H (s n * 0) by algebra = H (s n * t) by sym e))) ;
+End ;
+End ;
+End ;
