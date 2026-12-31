@@ -45,7 +45,7 @@ Schema row_operator_exists (up : UniqueChoice (XYPairs (Vec M) (Vec E)) Scalar)
     (one : (Forall (v : Vec M) -> HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => HasEqualVectorRows K E F J M R k v x))) : (Exists (A : (Pi (v : Vec M) -> NumFun K (Vec E))) * IsRowOperator K E F I J M R k A) :=
   (exists_elim (A. a. exists_intro A (fn (f : NumFun K (Vec F)) (v : Vec M) (h : R f v) => almost_two em complete S cc (rows f v h) (one v)
     (fn (x : Vec E) (e : (Exists (t : Scalar) * HasRowAt K E F J k f x t)) (u : HasEqualVectorRows K E F J M R k v x) => exists_elim (t. j. transport (s. HasRowAt K E F J k f x s)
-      (u t (A v x) (exists_intro f (both h j)) (a v x (both (exists_intro t (exists_intro f (both h j))) u))) j) e))) (vector_rows_chosen em K complete E F I S J T cc M R k up)) ;
+      (u t (A v x) (exists_intro f (both h j)) (a v x (both (exists_intro t (exists_intro f (both h j))) u))) j) e))) (vector_rows_chosen em complete S T cc R k up)) ;
 Section (A : (Pi (v : el (vecs M)) -> NumFun K (el (vecs E)))) (h : IsRowOperator K E F I J M R k A) (onto : (Forall (v : el (vecs M)) -> (Exists (f : NumFun K (el (vecs F))) * R f v))) ;
 Schema row_values_added (add : (Forall (f g : NumFun K (Vec F)) (u v : Vec M) (p : R f u) (q : R g v) -> R (fn (z : Vec F) => f z + g z) (u +_M v))) (v z : Vec M) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => A (v +_M z) x = A v x + A z x) :=
   (exists_elim (f. r. exists_elim (g. q. almost_two em complete S cc

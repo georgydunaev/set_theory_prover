@@ -47,7 +47,7 @@ Schema mean_near_through (f g h : NumFun K (Vec F)) (d e : Scalar) (n : MeanNear
         (integral_is_sum em complete T (fst a) (fst b)) (fn (y : Vec F) => fle_trans (gap_by_steps (g y) (f y) (h y)) (fle_add_both (fle_of_eq abs_swap) fle_refl))) (fle_add_both (snd a) (snd b)))))
       (integral_is_abs em complete T j)) i) l) n) ;
 Schema kernel_times_bump (u : NumFun K Pt) (bu : BumpP u) : IsIntegrable K Pt BumpP Double (fn (p : Pt) => k p * u p) :=
-  (simple_times_bounded em K complete Pt BumpP Double (bump_product S T) cp un up (bump_products (normedProduct K E F)) k mk C kb u bu) ;
+  (simple_times_bounded em complete (bump_product S T) cp un up (bump_products (normedProduct K E F)) mk kb bu) ;
 # ---- limits in the mean ----
 Section (f : NumFun K (el (vecs F))) (u : (Pi (n : Nat) -> NumFun K (el (vecs F)))) (n : (Forall (i : Nat) -> Both (IsBump K F (u i)) (MeanNear K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J f (u i) (freciprocal K i)))) ;
 Schema near_terms_close (i j : Nat) : MeanNear K (Vec F) BumpF J (u i) (u j) (freciprocal K i + freciprocal K j) :=
@@ -63,15 +63,15 @@ Schema row_from_terms (x : Vec E) (h : (Forall (i : Nat) -> (Exists (t : Scalar)
     (un (fn (i : Nat) (t : Scalar) => HasRowAt K E F J k (u i) x t) (fn (i : Nat) => exists_elim (t. j. exists_intro t (both j (fn (z : Scalar) (p : HasRowAt K E F J k (u i) x z) => integral_determined em complete T p j))) (h i)))) ;
 Schema limit_rows_almost : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Exists (t : Scalar) * HasRowAt K E F J k f x t)) :=
   (null_subset
-    (almost_each em K complete (Vec E) BumpE I S cc (fn (i : Nat) (x : Vec E) => (Exists (t : Scalar) * HasRowAt K E F J k (u i) x t)) (fn (i : Nat) => bump_rows_almost em K complete E F I S J T cc un uc k (fn (w : NumFun K Pt) (bw : BumpP w) => kernel_times_bump em K complete E F I S J T cc ccF un uc ucF cp up k mk C C0 kb w bw) (u i) (fst (n i)))) (fn (x : Vec E) (z : Not (Exists (t : Scalar) * HasRowAt K E F J k f x t)) (h : (Forall (i : Nat) -> (Exists (t : Scalar) * HasRowAt K E F J k (u i) x t))) => z (row_from_terms em complete S T cc ccF un uc ucF cp up mk C0 kb n h))) ;
+    (almost_each em K complete (Vec E) BumpE I S cc (fn (i : Nat) (x : Vec E) => (Exists (t : Scalar) * HasRowAt K E F J k (u i) x t)) (fn (i : Nat) => bump_rows_almost em complete S T cc un uc (fn (w : NumFun K Pt) (bw : BumpP w) => kernel_times_bump em complete S T cc ccF un uc ucF cp up mk C0 kb bw) (fst (n i)))) (fn (x : Vec E) (z : Not (Exists (t : Scalar) * HasRowAt K E F J k f x t)) (h : (Forall (i : Nat) -> (Exists (t : Scalar) * HasRowAt K E F J k (u i) x t))) => z (row_from_terms em complete S T cc ccF un uc ucF cp up mk C0 kb n h))) ;
 Schema row_image_exists (g : NumFun K (Vec F)) (h : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Exists (t : Scalar) * HasRowAt K E F J k g x t))) : (Exists (B : NumFun K (Vec E)) * IsRowImageOf K E F I J k g B) :=
   (exists_elim (B. b. exists_intro B (null_subset h (fn (x : Vec E) (z : Not (HasRowAt K E F J k g x (B x))) (a : (Exists (t : Scalar) * HasRowAt K E F J k g x t)) => z (b x a))))
     (choice_on_set em (Vec E) Scalar uc (x. (Exists (t : Scalar) * HasRowAt K E F J k g x t)) (x. t. HasRowAt K E F J k g x t) 0 (x. a. exists_elim (t. j. exists_intro t (both j (fn (z : Scalar) (q : HasRowAt K E F J k g x z) => integral_determined em complete T q j))) a))) ;
 Schema limit_image_measurable (B : NumFun K (Vec E)) (i : IsRowImageOf K E F I J k f B) : IsMeasurable K (Vec E) BumpE I B :=
-  (exists_elim (D. d. measurable_limit em complete S cc un uc (fn (j : Nat) => bump_image_measurable em K complete E F I S J T cc un uc k (fn (w : NumFun K Pt) (bw : BumpP w) => kernel_times_bump em K complete E F I S J T cc ccF un uc ucF cp up k mk C C0 kb w bw) (u j) (fst (n j)) (D j) (d j))
+  (exists_elim (D. d. measurable_limit em complete S cc un uc (fn (j : Nat) => bump_image_measurable em complete S T cc un uc (fn (w : NumFun K Pt) (bw : BumpP w) => kernel_times_bump em complete S T cc ccF un uc ucF cp up mk C0 kb bw) (fst (n j)) (d j))
       (almost_both em complete S cc i (almost_each em K complete (Vec E) BumpE I S cc (fn (j : Nat) (x : Vec E) => HasRowAt K E F J k (u j) x (D j x)) d))
       (fn (x : Vec E) (z : Not (Not (Both (HasRowAt K E F J k f x (B x)) (Forall (j : Nat) -> HasRowAt K E F J k (u j) x (D j x))))) => (fn (q : Both (HasRowAt K E F J k f x (B x)) (Forall (j : Nat) -> HasRowAt K E F J k (u j) x (D j x))) (e : Scalar) (e0 : 0 < e) =>
           eventually_map (j. l. fle_trans (fle_of_eq abs_swap) (fle_trans (rows_gap em complete S T cc ccF un uc ucF cp up mk C0 kb (fst q) ((snd q) j) (snd (n j))) l)) (share_vanishes em complete C0 e0)) (by_contradiction em (m. z m))))
-    (function_choice K (Vec E) cc (fn (j : Nat) (D : NumFun K (Vec E)) => IsRowImageOf K E F I J k (u j) D) (fn (j : Nat) => row_image_exists em complete S T cc ccF un uc ucF cp up mk C0 kb n (bump_rows_almost em K complete E F I S J T cc un uc k (fn (w : NumFun K Pt) (bw : BumpP w) => kernel_times_bump em K complete E F I S J T cc ccF un uc ucF cp up k mk C C0 kb w bw) (u j) (fst (n j)))))) ;
+    (function_choice K (Vec E) cc (fn (j : Nat) (D : NumFun K (Vec E)) => IsRowImageOf K E F I J k (u j) D) (fn (j : Nat) => row_image_exists em complete S T cc ccF un uc ucF cp up mk C0 kb n (bump_rows_almost em complete S T cc un uc (fn (w : NumFun K Pt) (bw : BumpP w) => kernel_times_bump em complete S T cc ccF un uc ucF cp up mk C0 kb bw) (fst (n j)))))) ;
 End ;
 End ;
