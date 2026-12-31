@@ -19,14 +19,14 @@ abbrevFm HasSlopeAtZero (f : NumFun K Scalar) (c : Scalar) := (Forall (e : Scala
 # g(e) = f(e) + o(e) for e -> 0
 # Example: f(e) = e and g(e) = e + e^2. Counterexample: f(e) = e and g(e) = 2 e.
 abbrevFm IsTangentTo (g f : NumFun K Scalar) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) -> |g x - f x| <= |x| * e))) ;
-Schema zero_size_small (b : Scalar) (b0 : 0 <= b) : |0| <= b := (fle_trans (fle_of_eq (fabs_zero K)) b0) ;
-Schema zero_from_size (x z : Scalar) (h : |x - z| <= 0) : x = z := (eq_trans (calc x = (x - z) + z by algebra) (eq_trans (eq_map (y. y + z) (fabs_definite K (x - z) (fle_antisym h fabs_nonneg))) (calc 0 + z = z by algebra))) ;
+Schema zero_size_small (b : Scalar) (b0 : 0 <= b) : |0| <= b := (fle_trans (fle_of_eq fabs_zero) b0) ;
+Schema zero_from_size (x z : Scalar) (h : |x - z| <= 0) : x = z := (eq_trans (calc x = (x - z) + z by algebra) (eq_trans (eq_map (y. y + z) (fabs_definite (fle_antisym h fabs_nonneg))) (calc 0 + z = z by algebra))) ;
 Schema tangent_same_start (g f : Fn) (t : IsTangentTo K g f) : g 0 = f 0 :=
-  (exists_elim (r. h. (zero_from_size K (g 0) (f 0) (fle_eq (refl (|g 0 - f 0|)) (calc 0 * 1 = 0 by algebra) (transport (z. |g 0 - f 0| <= z * 1) (fabs_zero K) ((snd h) 0 (zero_size_small K 1 (fst (fzero_lt_one K))) (zero_size_small K r (fst (fst h)))))))) (t 1 (fzero_lt_one K))) ;
+  (exists_elim (r. h. (zero_from_size (fle_eq refl (calc 0 * 1 = 0 by algebra) (transport (z. |g 0 - f 0| <= z * 1) (fabs_zero K) ((snd h) 0 (zero_size_small (fst (fzero_lt_one K))) (zero_size_small (fst (fst h)))))))) (t 1 fzero_lt_one)) ;
 Schema three_gaps_joined (g g0 f f0 y a b : Scalar) (e : g0 = f0) (h : |g - f| <= a) (k : |(f - f0) - y| <= b) : |(g - g0) - y| <= a + b :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (eq_trans (eq_map (z. (g - z) - y) e) (calc (g - f0) - y = (g - f) + ((f - f0) - y) by algebra)))) (fle_trans fabs_triangle (fle_add_both h k))) ;
 Schema common_radius (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) : (Exists (q : Scalar) * Both (0 < q) (Both (q <= a) (q <= b))) :=
-  (or_elim (h. (exists_intro (q. Both (0 < q) (Both (q <= a) (q <= b))) a (both a0 (both (fle_refl a) h)))) (h. (exists_intro (q. Both (0 < q) (Both (q <= a) (q <= b))) b (both b0 (both h (fle_refl b))))) (fle_total a b)) ;
+  (or_elim (h. (exists_intro a (both a0 (both (fle_refl a) h)))) (h. (exists_intro b (both b0 (both h (fle_refl b))))) (fle_total a b)) ;
 Schema halves_joined (x h a r : Scalar) (l : a <= x * (half * h)) (k : r <= x * (half * h)) : a + r <= x * h :=
   (fle_trans (fle_add_both l k) (fle_of_eq (eq_trans (calc x * (half * h) + x * (half * h) = x * (half * h + half * h) by algebra) (eq_map (z. x * z) (fhalf_sum h))))) ;
 Section (R c : (Pi (n : Nat) -> Scalar)) (f g : Fn) (x : IsExpansion K R c f) (t : IsTangentTo K g f) (R0 : 0 <= R (succ (succ zero))) ;
@@ -34,19 +34,19 @@ let c0 := (c zero) ;
 let c1 := (c (succ zero)) ;
 let R2 := (R (succ (succ zero))) ;
 Schema expansion_start : f 0 = c0 :=
-  (zero_from_size K (f 0) c0 (fle_eq (eq_map (z. |f 0 - z|) (calc 0 + c0 = c0 by algebra)) (eq_trans (eq_map (z. z * R (succ zero)) (fabs_zero K)) (calc 0 * R (succ zero) = 0 by algebra)) (x (succ zero) 0 (zero_size_small K 1 (fst (fzero_lt_one K)))))) ;
+  (zero_from_size (fle_eq (eq_map (z. |f 0 - z|) (calc 0 + c0 = c0 by algebra)) (eq_trans (eq_map (z. z * R (succ zero)) (fabs_zero K)) (calc 0 * R (succ zero) = 0 by algebra)) (x (succ zero) 0 (zero_size_small (fst (fzero_lt_one K)))))) ;
 Schema expansion_slope (y : Scalar) (y1 : |y| <= 1) : |(f y - f 0) - y * c1| <= |y| * (|y| * R2) :=
-  (fle_eq (eq_map (z. |z|) (eq_trans (calc f y - ((0 + c0) + y * c1) = (f y - c0) - y * c1 by algebra) (eq_map (z. (f y - z) - y * c1) (eq_sym (expansion_start K R c f g x t R0))))) (refl (|y| * (|y| * R2))) (x (succ (succ zero)) y y1)) ;
+  (fle_eq (eq_map (z. |z|) (eq_trans (calc f y - ((0 + c0) + y * c1) = (f y - c0) - y * c1 by algebra) (eq_map (z. (f y - z) - y * c1) (eq_sym (expansion_start x t R0))))) refl (x (succ (succ zero)) y y1)) ;
 Schema slope_with_room (e r r' : Scalar) (h' : r' * R2 <= half * e) (y : Scalar) (y1 : |y| <= 1) (l' : |y| <= r') (n : |g y - f y| <= |y| * (half * e)) : |(g y - g 0) - y * c1| <= |y| * e :=
-  (fle_trans (three_gaps_joined K (g y) (g 0) (f y) (f 0) (y * c1) (|y| * (half * e)) (|y| * (|y| * R2)) (tangent_same_start K g f t) n (expansion_slope K R c f g x t R0 y y1))
-    (halves_joined K (|y|) e (|y| * (half * e)) (|y| * (|y| * R2)) fle_refl (fmul_le fabs_nonneg (fle_trans (fmul_le_right R0 l') h')))) ;
+  (fle_trans (three_gaps_joined (tangent_same_start t) n (expansion_slope x t R0 y1))
+    (halves_joined fle_refl (fmul_le fabs_nonneg (fle_trans (fmul_le_right R0 l') h')))) ;
 Schema tangent_has_slope : HasSlopeAtZero K g c1 :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h. (
     (fn (s : Both (0 < inv (R2 + 1) * (half * e)) (inv (R2 + 1) * (half * e) * R2 <= half * e)) =>
-      (exists_elim (q. k. (exists_intro (r. Both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) -> |(g x - g 0) - x * c1| <= |x| * e)) q
-        (both (0 < q) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= q) -> |(g x - g 0) - x * c1| <= |x| * e) (fst k)
-          (fn (y : Scalar) (y1 : |y| <= 1) (l : |y| <= q) => slope_with_room K R c f g x t R0 e r (inv (R2 + 1) * (half * e)) (snd s) y y1 (fle_trans l (snd (snd k))) ((snd h) y y1 (fle_trans l (fst (snd k))))))))
-        (common_radius K r (inv (R2 + 1) * (half * e)) (fst h) (fst s)))) (share_above K (half * e) R2 (fhalf_of_pos K e e0) R0))) (t (half * e) (fhalf_of_pos K e e0)))) ;
+      (exists_elim (q. k. (exists_intro q
+        (both (fst k)
+          (fn (y : Scalar) (y1 : |y| <= 1) (l : |y| <= q) => slope_with_room x t R0 r (snd s) y1 (fle_trans l (snd (snd k))) ((snd h) y y1 (fle_trans l (fst (snd k))))))))
+        (common_radius (fst h) (fst s)))) (share_above (fhalf_of_pos e0) R0))) (t (half * e) (fhalf_of_pos e0)))) ;
 End ;
 End ;
 
@@ -57,9 +57,9 @@ open normed_signs K ;
 abbrevFm IsUniformTangent := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) (u : X) (o : P u) -> |(a x) u - (b x) u| <= |x| * e))) ;
 Section (g f : (NumFun K Scalar)) (A : Scalar) (A0 : 0 <= A) (near : (Forall (gap : Scalar) (gap0 : 0 <= gap) (x : Scalar) (x1 : |x| <= 1) (h : (Forall (u : X) (o : P u) -> |(a x) u - (b x) u| <= gap)) -> |g x - f x| <= gap * A)) (t : IsUniformTangent K X P a b) ;
 Schema tangent_from_bound : IsTangentTo K g f :=
-  (fn (e : Scalar) (e0 : 0 < e) => ((fn (s : Both (0 < inv (A + 1) * e) (inv (A + 1) * e * A <= e)) => (exists_elim (r. h. (exists_intro (r. Both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) -> |g x - f x| <= |x| * e)) r
-    (both (0 < r) (Forall (x : Scalar) (x1 : |x| <= 1) (h : |x| <= r) -> |g x - f x| <= |x| * e) (fst h) (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= r) =>
+  (fn (e : Scalar) (e0 : 0 < e) => ((fn (s : Both (0 < inv (A + 1) * e) (inv (A + 1) * e * A <= e)) => (exists_elim (r. h. (exists_intro r
+    (both (fst h) (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= r) =>
       (fle_trans (near (|x| * (inv (A + 1) * e)) (fmul_nonneg (fabs_nonneg x) (fst (fst s))) x x1 (fn (u : X) (o : P u) => (snd h) x x1 l u o))
-        (fle_eq (calc |x| * ((inv (A + 1) * e) * A) = (|x| * (inv (A + 1) * e)) * A by algebra) (refl (|x| * e)) (fmul_le (fabs_nonneg x) (snd s)))))))) (t (inv (A + 1) * e) (fst s)))) (share_above K e A e0 A0))) ;
+        (fle_eq (calc |x| * ((inv (A + 1) * e) * A) = (|x| * (inv (A + 1) * e)) * A by algebra) refl (fmul_le (fabs_nonneg x) (snd s)))))))) (t (inv (A + 1) * e) (fst s)))) (share_above e0 A0))) ;
 End ;
 End ;

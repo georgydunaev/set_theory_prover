@@ -11,13 +11,13 @@ use "../integration/slope_of_power_series.obt";
 
 Section (K : OrderedField) (h t q v0 : (rel (ring K))) (f g : (NumFun K (rel (ring K)))) ;
 open normed_signs K ;
-Schema first_term (z v : Scalar) : expTerm K z (succ zero) * v = z * v := (eq_trans (eq_map (y. (y * (z * 1)) * v) (eq_trans (eq_map (y. inv y) (calc 0 + 1 = 1 by algebra)) (inverse_of_one K))) (calc (1 * (z * 1)) * v = z * v by algebra)) ;
+Schema first_exponential_term (z v : Scalar) : expTerm K z (succ zero) * v = z * v := (eq_trans (eq_map (y. (y * (z * 1)) * v) (eq_trans (eq_map (y. inv y) (calc 0 + 1 = 1 by algebra)) (inverse_of_one K))) (calc (1 * (z * 1)) * v = z * v by algebra)) ;
 Schema second_rest_nonneg (R c : (Pi (n : Nat) -> Scalar)) (x : IsExpansion K R c f) : 0 <= R (succ (succ zero)) :=
-  (fle_eq (refl 0) (calc 1 * (1 * R (succ (succ zero))) = R (succ (succ zero)) by algebra) (transport (z. 0 <= z * (z * R (succ (succ zero)))) (fabs_of_nonneg (fst (fzero_lt_one K))) (fle_trans (fabs_nonneg (f 1 - powerSum K c (succ (succ zero)) 1)) (x (succ (succ zero)) 1 (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))))))) ;
+  (fle_eq refl (calc 1 * (1 * R (succ (succ zero))) = R (succ (succ zero)) by algebra) (transport (z. 0 <= z * (z * R (succ (succ zero)))) (fabs_of_nonneg (fst (fzero_lt_one K))) (fle_trans (fabs_nonneg (f 1 - powerSum K c (succ (succ zero)) 1)) (x (succ (succ zero)) 1 (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))))))) ;
 Schema series_tangent_slope (s : IsBoundedSeries K h t q v0 f) (tan : IsTangentTo K g f) : (Exists (c : Scalar) * Both (|c| <= h * t * v0) (HasSlopeAtZero K g c)) :=
-  (exists_elim (c. z. (exists_intro (c. Both (|c| <= h * t * v0) (HasSlopeAtZero K g c)) (c (succ zero)) (both (|c (succ zero)| <= h * t * v0) (HasSlopeAtZero K g (c (succ zero)))
-    (fle_eq (refl (|c (succ zero)|)) (first_term K h t q v0 f g (h * t) v0) ((fst z) (succ zero)))
-    (tangent_has_slope K (fn (n : Nat) => expTerm K (h * t) n * (q * v0)) c f g (snd z) tan (second_rest_nonneg K h t q v0 f g (fn (n : Nat) => expTerm K (h * t) n * (q * v0)) c (snd z)))))) s) ;
+  (exists_elim (c. z. (exists_intro (c (succ zero)) (both
+    (fle_eq refl (first_exponential_term h t q v0 f g) ((fst z) (succ zero)))
+    (tangent_has_slope (snd z) tan (second_rest_nonneg h t q v0 g (snd z)))))) s) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -77,16 +77,16 @@ let heat := (t * inv (dm t) * (gauss t) (gadd (vecs F) x (gneg (vecs F) y))) ;
 let pc e := (rpart (kernelOf Z X G B (kkc e) t x y)) ;
 let pl e := (rpart (kernelOf Z X G B (kke e) t x y)) ;
 Schema curve_potentials_near (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) : |pc e - pl e| <= gap * heat :=
-  (fle_eq (refl (|pc e - pl e|)) (calc t * inv (dm t) * gap * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) = gap * heat by algebra)
-    (near_kernel_bound em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs (pote e) T null (mVe e) M (be e e1) (We e) (jWe e e1) M0 dm im cq ut uv (Se e) (gSe e e1) (vc e) T null (mc e) (bc e e1) (Wc e) (jWc e e1) (Sc e) (gSc e e1) ur a ja rho rows (kke e) (kkc e) (fame e e1) (famc e e1) gap gap0 T null l t t0 x y)) ;
+  (fle_eq refl (calc t * inv (dm t) * gap * (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) = gap * heat by algebra)
+    (near_kernel_bound em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null (mVe e) (be e e1) (jWe e e1) M0 im cq ut uv (gSe e e1) null (mc e) (bc e e1) (jWc e e1) (gSc e e1) ur ja rows (fame e e1) (famc e e1) gap0 null l t0 x y)) ;
 Schema curve_heat_nonneg : 0 <= heat :=
   (fmul_nonneg (fmul_nonneg (fst t0) (fst (finv_pos (fst ((fst (snd im)) t (fst t0))))))
-    ((power_weight_nonneg K (gaussWeight K d (a t) (heatRate K t)) (fn (y : Scalar) => (gauss_weight_nonneg em K complete d i J v cl un ux (heatRate K t) (a t) (heat_rate_positive K t t0) (ja t t0) y)) r) (gadd (vecs F) x (gneg (vecs F) y)))) ;
+    ((power_weight_nonneg (fn (y : Scalar) => (gauss_weight_nonneg em complete i v cl un ux (heat_rate_positive t0) (ja t t0) y)) r) (gadd (vecs F) x (gneg (vecs F) y)))) ;
 Schema kernel_curve_tangent : IsTangentTo K (fn (e : Scalar) => pc e) (fn (e : Scalar) => pl e) :=
-  (tangent_from_bound K X (fn (u : X) => (Not (T u))) vc (fn (e : Scalar) (u : X) => (pote e) u) (fn (e : Scalar) => pc e) (fn (e : Scalar) => pl e) heat (curve_heat_nonneg em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS ur w1 mw hh hh0 bw U jU be We jWe Se gSe dk jk a ja rho rows kk fam kke fame uj vc mc bc Wc jWc Sc gSc kkc famc tan t t0 x y)
-    (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS ur w1 mw hh hh0 bw U jU be We jWe Se gSe dk jk a ja rho rows kk fam kke fame uj vc mc bc Wc jWc Sc gSc kkc famc tan t t0 x y gap gap0 e e1 l) tan) ;
+  (tangent_from_bound (curve_heat_nonneg em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mc bc jWc gSc famc tan t0 x y)
+    (fn (gap : Scalar) (gap0 : 0 <= gap) (e : Scalar) (e1 : |e| <= 1) (l : (Forall (u : X) (o : (Not (T u))) -> |(vc e) u - (pote e) u| <= gap)) => curve_potentials_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mc bc jWc gSc famc tan t0 gap0 e1 l) tan) ;
 Schema kernel_curve_derivative : (Exists (c : Scalar) * Both (|c| <= hh * t * rpart (kernelOf Z X G B kk t x y)) (HasSlopeAtZero K (fn (e : Scalar) => pc e) c)) :=
-  (series_tangent_slope K hh t (inv (dk t)) (rpart (kernelOf Z X G B kk t x y)) (fn (e : Scalar) => pl e) (fn (e : Scalar) => pc e) (schroedinger_kernel_series em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS ur w1 mw hh hh0 bw U jU be We jWe Se gSe dk jk a ja rho rows kk fam kke fame uj t t0 x y) (kernel_curve_tangent em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS ur w1 mw hh hh0 bw U jU be We jWe Se gSe dk jk a ja rho rows kk fam kke fame uj vc mc bc Wc jWc Sc gSc kkc famc tan t t0 x y)) ;
+  (series_tangent_slope (schroedinger_kernel_series em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj t0 x y) (kernel_curve_tangent em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur mw hh0 bw jU be jWe gSe jk ja rows fam fame uj mc bc jWc gSc famc tan t0)) ;
 End ;
 End ;
 End ;
