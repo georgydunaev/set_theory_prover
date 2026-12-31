@@ -471,12 +471,21 @@ class MktdsOutline(Outlines):
         line = f"#L{text.count(chr(10), 0, place.start()) + 1}" if place else ""
         return f"{SOURCE}/{self.commit}/program/{file}{ending}{line}"
 
+    def lemma_address(self, name):
+        """The program of a lemma that has no row, which a Standard ML file gives to the .mktds files (MKTDSTheoryFiles.give), or None."""
+        for declared in (rf"\bval {name} *=", rf'\("{name}",'):
+            for file, text in getattr(self, "sources", {}).items():
+                place = re.search(declared, text)
+                if place:
+                    return f"{SOURCE}/{self.commit}/program/{file}.ML#L{text.count(chr(10), 0, place.start()) + 1}"
+        return None
+
     def source_pages(self, folder):
         """{file name: HTML} for each .mktds file: its text, coloured, each word and sign a link. The rows show the proofs from these pages."""
         def link(m):
             entry = html.unescape(m[2])
             address = self.row_of(entry)
-            address = f"outline.html{address}" if address and address.startswith("#") else address
+            address = f"outline.html{address}" if address and address.startswith("#") else address or self.lemma_address(entry)
             return f'<a{m[1]} href="{html.escape(address)}">{m[3]}</a>' if address else f"<span{m[1]}>{m[3]}</span>"
         pages = {}
         for file, lines in self.sources_shown.items():

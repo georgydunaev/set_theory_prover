@@ -1,21 +1,18 @@
 (* program/mktds/mktds_set_consistency.ML: if ZF with the numbers of PA, set_theory, is consistent, it does not prove its own consistency as one formula.
-   The argument. Set_theory proves a formula only if PA proves it from one conjunction k of the axioms for sets. PA with k is consistent, since it proves only
-   theorems of set_theory. PA proves: if set_theory is consistent, so is PA with k. So PA with k does not prove that set_theory is consistent: it would
-   prove its own consistency, against the second incompleteness theorem.
+   The argument. Set_theory proves a formula only if PA proves it from one conjunction k of the axioms for sets. If set_theory proved its consistency, PA
+   would prove k --> "k is not refutable in PA", since PA proves that set_theory refutes what k refutes; so by the theorem of Loeb PA would refute k, and
+   set_theory would prove falsity (generated_consistency_unprovable in mktds_provability_logic.mktds).
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_set_theory.ML.dev.md. *)
 use "mktds/mktds_set_provability.ML";
-use "mktds/mktds_arithmetic_extensions.ML";
 structure MKTDSSetConsistency =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure AA = MKTDSAddedAxioms
-    structure AX = MKTDSAddedAxiom
     structure F = MKTDSArithmeticFormulas
     structure M = MKTDSArithmeticNumbers
     structure OP = MKTDSOpenProvability
-    structure OW = MKTDSOperatorWithAxiom
     structure PC = MKTDSProvabilityConditions
     structure Pr = MKTDSProvability
     structure R = MKTDSExtensionTruth
@@ -39,7 +36,7 @@ struct
     val sf = is_set [A.member_set hk] (oimp vk code_bot)
     val box = Pr.box
     (* k a conjunction of axioms for sets. PA proves: if k --> falsity is provable in PA, falsity is provable in set_theory *)
-    val consistency_of_assumption =
+    val passes_on =
       let
         val i = oimp vk code_bot
         val pi = box_is_plain sf
@@ -57,39 +54,11 @@ struct
           in impE (iffE2 reading_) (renamed_to (#2 (F.sides reading_)) (move SX.set_provable (sym e) th)) end)
         val th = proved_by_completeness (plain_implication (pi, ps)) th
       in OP.at_quotations (OP.for_closed [hr] (impI (OP.own (r, code_bot)) th)) [hbot] end
-    val consistency = oneg (SP.code_set_provable (Pr.quotation code_bot))                            (* "falsity is not provable in set_theory" *)
-    val [sk, s_bot] = [A.member_set hk, is_set [] code_bot]
-    val s_provable = A.member_set (allInE (OP.for_closed [hr] (R.over [] (SP.code_set_provable r))) (closed_number (quotation_number hbot)))
-    val si = is_set [sk] (oimp vk code_bot)
-    val extension = AX.with_axiom pa vk
-    (* for |- c is a set: |- PA with k proves c <-> PA proves k --> c *)
-    fun in_extension sc = case concl sc of
-        Node (_, _, [c]) => at_with [sk, sc] [vk, c] (impE (allE pa AX.deduction_theorem) A.arithmetic_is_theory) | _ => raise MKTDS "in_extension"
-    val h_consistent = assume (consistent ST.set_theory)
-    val assumptions_are_consistent =     (* if set_theory is consistent, PA with k is consistent *)
-      let
-        val bad = assume (proves extension code_bot)
-        val back = iffE2 (allSetE ST.proved_from_assumptions s_bot)                                  (* some k. PA proves k --> falsity, gives: set_theory proves falsity *)
-        val (x, q) = (case concl back of Node (_, _, [Node (_, [x], [_, q]), _]) => (x, q) | _ => raise MKTDS "assumptions_are_consistent")
-        val falsity = impE back (exInI x q hk (impE (iffE1 (in_extension s_bot)) bad))
-      in impI (concl h_consistent) (allInI k ST.assumptions
-           (close_def_with [] (consistent extension) (notI (concl bad) (notE (open_def h_consistent) falsity)))) end
-    val assumptions_do_not_prove_consistency =      (* if set_theory is consistent, PA does not prove k --> "falsity is not provable in set_theory" *)
-      let
-        val box_i = box (oimp vk code_bot)          (* "PA with k proves falsity" *)
-        val sb = A.member_set (box_is_plain si)
-        val given_ = assume (proves pa (oimp vk consistency))
-        val th = A.in_pa [sk, s_provable, sb] (oimp vk (oneg box_i)) (Lam (vk, Lam (box_i, App (App (Known given_, Hyp vk), App (Known consistency_of_assumption, Hyp box_i)))))
-        val own_consistency = impE (iffE2 (in_extension (is_set [sb] (oneg box_i)))) th
-        val no = impE (allSetE MKTDSArithmeticExtensions.extension_does_not_prove_consistency sk) (allInE (impE assumptions_are_consistent h_consistent) hk)
-        val formula = (case concl no of Node (_, _, [Node (_, _, [_, q])]) => q | _ => raise MKTDS "assumptions_do_not_prove_consistency")
-        val e = trans (unfold [] formula) (cong oneg (trans (OW.value_at PC.provability_is_operator (A.member_set hk) (is_set [] code_bot)) (allSetE PC.arithmetic_provability_value si)))
-      in impI (concl h_consistent) (allInI k ST.assumptions (notI (concl given_) (notE no (move (proves extension) (sym e) own_consistency)))) end
+    val inconsistency = SP.code_set_provable (Pr.quotation code_bot)                                (* "falsity is provable in set_theory" *)
+    val inconsistency_is_set = A.member_set (allInE (OP.for_closed [hr] (R.over [] (SP.code_set_provable r))) (closed_number (quotation_number hbot)))
     val set_theory_does_not_prove_consistency =     (* if set_theory is consistent *)
-      let
-        val said = assume (proves ST.set_theory consistency)
-        val th = members (impE (iffE1 (allSetE ST.proved_from_assumptions (is_set [s_provable] consistency))) said, fn (hk', th) =>
-          notE (allInE (impE assumptions_do_not_prove_consistency h_consistent) hk') th)
-      in impI (concl h_consistent) (notI (concl said) th) end
+      let val h = assume (consistent ST.set_theory)
+      in impI (concl h) (PC.second_incompleteness_over_arithmetic {theory = ST.set_theory, assumptions = ST.assumptions, inconsistency = inconsistency}
+           {consistent = h, inconsistency_is_set = inconsistency_is_set, proved_from = ST.proved_from_assumptions, k = k, h_k = hk, passes_on = passes_on}) end
   end
 end;

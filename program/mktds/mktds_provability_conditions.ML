@@ -207,5 +207,14 @@ struct
           val h' = up_to ["code_neg"] (shows (oimp (box code_bot) code_bot)) h
           val th = impE (allSetE loeb_for_arithmetic bot_) h'
       in notI (concl h) (notE MKTDSArithmeticModel.falsity_is_not_proved th) end
+    (* The second incompleteness theorem for a theory t that is PA with the axioms a. i: the formula "falsity is provable in t".
+       |- not (t proves not i), from |- t is consistent, |- i is a set,
+       |- for each set c: t proves c <-> for some k in a, PA proves k --> c,
+       and, for a variable k, h_k = |- k in a and |- PA proves: if k --> falsity is provable in PA, then i *)
+    fun second_incompleteness_over_arithmetic {theory = t, assumptions = a, inconsistency = i} {consistent, inconsistency_is_set, proved_from, k, h_k, passes_on} =
+      let val one = at_with [] [operator, pa] (MKTDSTheoryFiles.theorem "generated_consistency_unprovable")
+          val two = impE (at [t, a] (impE one provability_of_arithmetic)) (andI2 consistent proved_from)
+          val refuted = is_set [A.member_set h_k] (oimp (Var k) code_bot)
+      in impE (allSetE two inconsistency_is_set) (allInI k a (as_value refuted (fn w => shows (oimp w i)) passes_on)) end
   end
 end;

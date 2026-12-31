@@ -101,6 +101,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | its proof: s(n) is a proof of F(n) | `consistent_selector_is_right` | d consistent is a hypothesis; for PA `arithmetic_selector_is_right`, without hypotheses |
 | Corollary 1 | `no_selector_for_falsity` | d consistent is a hypothesis; for PA `no_arithmetic_selector_for_falsity`, without hypotheses |
 | second incompleteness theorem | `loeb`, `consistency_unprovable` | from the conditions of Hilbert, Bernays and Löb and fixed points, which are hypotheses about d: `isProvabilityNotion(b, d)` |
+| the same for a theory t over d | `generated_consistency_unprovable` | t proves c just if d proves k → c for some k in a class, as the conjunctions of its axioms; one proof by Löb's theorem, used for ZF and for listed axioms |
 | the same for PA | `provability_of_arithmetic`, `loeb_for_arithmetic`, `arithmetic_does_not_prove_consistency` | no hypotheses |
 | Section 5.2, the scheme {¬ x:⊥} | `consistency_scheme_provable` | in the form (6) |
 | the same in the form (7), s(x):(¬ x:⊥) | `consistency_scheme_selected`, `consistency_scheme_has_selector` | explicit selector; hypothesis: d has the terms of `hasSelectorTerms` |

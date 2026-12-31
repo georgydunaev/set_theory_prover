@@ -27,7 +27,7 @@ consistent, not its consistency as one formula. For PA with one more axiom: `mkt
 
 - `listed_theory_proves_consistency_scheme`: as for `set_theory` (`mktds_set_theory.ML.dev.md`), in two cases. If n is a proof of falsity, each formula is provable. If not, PA proves this at the numeral of n.
 - p stands in the formulas by its quotation. `[WHY]` A variable for a closed term, with the equation "it is the quotation of p", keeps the formulas small.
-- `listed_theory_does_not_prove_consistency`: a proof uses one conjunction k of axioms; then PA with the one axiom k proves its own consistency, against `extension_does_not_prove_consistency`.
+- `listed_theory_does_not_prove_consistency`: a proof uses one conjunction k of axioms; the rest is Löb's theorem for `k --> falsity` in PA (`generated_consistency_unprovable` in `mktds_provability_logic.mktds`).
 
 ## The selector
 
