@@ -390,11 +390,10 @@ struct
             [is_set [] e, shown [] [] (oimp e (box f)), shown [] [] (oimp e (box e)), shown [] [] (oimp (oneg e) (box (oneg e))), quantifier])
           val last_th = last_part {b = b, box = box, box_set = #1 (box_facts bot_set code_bot), known = known [], shown = shown [] [], theory_d = theory_both hts,
                                    box_of = fn (sf, f) => #1 (box_facts sf f)}
-          val parts_ = andIs [theory_both hts, operator_th, fixed, formula_th, last_th]
+          val parts_ = andIs [close_def_with [] (sy "isProvabilityNotion" [b, both]) (andIs [theory_both hts, operator_th, fixed]), formula_th, last_th]
           val (bb, dd, ee) = (V "b", V "d", V "e")
           fun statement (b, d, e) = conjs
-            [theory d, sy "isProvabilityOperator" [b, d], sy "hasFixedPoints" [b, d],
-             sy "isProofFormula" [e, goal_formula (value b), b, d], more (b, d, e)]
+            [sy "isProvabilityNotion" [b, d], sy "isProofFormula" [e, goal_formula (value b), b, d], more (b, d, e)]
           val (x1, x2, x3) = (Var bb, Var dd, Var ee)
           val th = exI bb (ex dd (ex ee (statement (x1, x2, x3)))) b
                      (exI dd (ex ee (statement (b, x2, x3))) both (exI ee (statement (b, both, x3)) e parts_))
@@ -476,11 +475,9 @@ struct
         fun open_all n th k = if n = 0 then k th else obtain th (fn (_, th) => open_all (n - 1) th k)
         val th = open_all 3 consistency_example (fn ex =>
           let
-            val consistent_ = List.last (parts 5 ex)
-            val included = open_def (andE1 ex)
-            val d = case concl included of Node (_, _, [_, d]) => d | _ => raise MKTDS "propositional_logic_consistent"
-            val larger = with_proof (assume h) (fn (u, hu) =>
-              proves_intro (impEs (at [Var u, code_bot, propositional, d] S.more_axioms) [included, hu]))
+            val consistent_ = List.last (parts 3 ex)
+            val included = open_def (hd (parts 3 (open_def (andE1 ex))))
+            val larger = S.larger_proves included (assume h)
           in notE consistent_ larger end)
       in close_def_with [] (consistent propositional) (notI h th) end
 
@@ -723,20 +720,20 @@ struct
             fun each c t e = conjs [set t, mem (pair t pair_n) m_class, sy "isInstance" [e, c, vn], sy "isInstance" [e, open_variable, t]]
             val th = exI t (ex e (each open_variable vt ve)) vn (exI e (each open_variable vn ve) vn (andIs [sn, names_n, itself, itself]))
             fun body c = conjs [set c, eq v (code_all c), all_in n d (ex t (ex e (each c vt ve)))]
-          in close_def_with [c, n, t, e] (sy "isVerifier" [v, s_class, f_class, d, open_variable, m_class])
-               (exI c (body vc) open_variable (andIs [is_set [] open_variable, refl v, allInI n d th])) end
+            fun series_of f is = close_def_with [n] (sy "isSeries" [f, d]) (allInI n d (moved set (sym is) (is_set [sn] (definiens is))))
+          in close_def_with [c, n, t, e] (sy "isVerifier" [v, s_class, f_class, d, open_variable, m_class]) (andIs
+               [series_of s_class s_is, series_of f_class f_is, exI c (body vc) open_variable (andIs [is_set [] open_variable, refl v, allInI n d th])]) end
         val proof_v = by_axiom v
-        fun series_of f is = close_def_with [n] (sy "isSeries" [f, d]) (allInI n d (moved set (sym is) (is_set [sn] (definiens is))))
         val vv' = V "v"
         val selector_ = close_def_with [vv'] (sy "isSelectorProof" [s_class, proof_v, f_class, d, open_variable, m_class, d])
-          (andIs [series_of s_class s_is, series_of f_class f_is,
-             exI vv' (conj (sy "isVerifier" [Var vv', s_class, f_class, d, open_variable, m_class]) (proof proof_v (Var vv') d)) v
-               (andI2 verifier_d (impE (at_with [sv] [d, v] axiom_lemma) v_in))])
+          (exI vv' (conj (sy "isVerifier" [Var vv', s_class, f_class, d, open_variable, m_class]) (proof proof_v (Var vv') d)) v
+             (andI2 verifier_d (impE (at_with [sv] [d, v] axiom_lemma) v_in)))
         val xs = List.map V ["s", "u", "f", "i", "p", "m", "d"]
         fun statement [s, u, f, i, p, m, d] = conjs
-              [theory d, consistent d, sy "hasInstances" [d, i], sy "isProofPredicate" [p, m, d], sy "isSelectorProof" [s, u, f, i, p, m, d]]
+              [sy "isProofNotion" [p, m, i, d], sy "isSelectorProof" [s, u, f, i, p, m, d], consistent d]
           | statement _ = raise MKTDS "statement"
-        val th = andIs [theory_d, consistent_d, instances_d, impE (impI (theory d) predicate_d) theory_d, selector_]
+        val notion_ = close_def_with [] (sy "isProofNotion" [open_variable, m_class, d, d]) (andIs [theory_d, instances_d, impE (impI (theory d) predicate_d) theory_d])
+        val th = andIs [notion_, selector_, consistent_d]
         fun some done [] th = th
           | some done ((x, t) :: rest) th =
               let val later = List.map #1 rest

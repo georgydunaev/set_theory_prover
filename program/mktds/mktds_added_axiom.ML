@@ -19,10 +19,7 @@ struct
     fun member_by su facts u = A.into_class (u, whole) su (by facts)
     val old_axioms_stay = close_def_with [x] (sub vd whole) (allInI x vd (let val h = assume (mem vx vd) in member_by (A.member_set h) [h] vx end))
     val new_axiom_is_there = member_by sa [refl va] va
-    val still_a_theory =
-      let val h = assume (mem vx propositional)
-          val m = allInE (open_def (open_def h_theory)) h
-      in close_def_with [] (theory whole) (close_def_with [x] (sub propositional whole) (allInI x propositional (member_by (A.member_set h) [m] vx))) end
+    val still_a_theory = MKTDSSelectorProofs.larger_is_theory old_axioms_stay h_theory
 
     val theory_with_axiom_is_theory = allIs [d, a] (impI (theory vd) still_a_theory)
 
@@ -53,7 +50,7 @@ struct
         val h = assume (proves whole vc)
         val forth = with_proof h (fn (w, hw) => let val (sw, _) = proof_sets hw in out [sw, sc] (Var w, vc) (proof_member hw closed_) end)
         val k = assume (shows vc)
-        val more = with_proof k (fn (w, hw) => proves_intro (impEs (at [Var w, oimp va vc, vd, whole] (renamed MKTDSSelectorProofs.more_axioms)) [old_axioms_stay, hw]))
+        val more = MKTDSSelectorProofs.larger_proves old_axioms_stay k
         val back = impEs (at_with [sa, sc] [whole, va, vc] (renamed use_of_axiom)) [still_a_theory, new_axiom_is_there, more]
       in allI d (impI (theory vd) (allSetIs [a, c] (iffI (impI (concl h) forth) (impI (concl k) back)))) end
   end

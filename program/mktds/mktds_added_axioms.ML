@@ -55,10 +55,7 @@ struct
     val h_theory = assume (theory vd)
     fun member_by su facts u = A.into_class (u, whole) su (by facts)
     val old_axioms_stay = close_def_with [x] (sub vd whole) (allInI x vd (let val h = assume (mem vx vd) in member_by (A.member_set h) [h] vx end))
-    val still_a_theory =
-      let val h = assume (mem vx propositional)
-          val m = allInE (open_def (open_def h_theory)) h
-      in close_def_with [] (theory whole) (close_def_with [x] (sub propositional whole) (allInI x propositional (member_by (A.member_set h) [m] vx))) end
+    val still_a_theory = MKTDSSelectorProofs.larger_is_theory old_axioms_stay h_theory
     val theory_with_axioms_is_theory = allIs [d, z] (impI (theory vd) still_a_theory)
     fun in_theory (t, h) sets q p = impE (impI (theory t) (derive sets t q p)) h
     val conjunctions_are_provable =          (* d with z proves each conjunction of members of z *)
@@ -95,7 +92,7 @@ struct
         val forth = MKTDSProofCodes.induction whole (x, provable vx) base step h
         val sc = assume (set vc)
         val back = members (assume (provable vc), fn (hk, th) =>
-          let val more = with_proof th (fn (w, hw) => proves_intro (impEs (at [Var w, oimp (element hk) vc, vd, whole] (MKTDSArithmeticLaws.renamed MKTDSSelectorProofs.more_axioms)) [old_axioms_stay, hw]))
+          let val more = MKTDSSelectorProofs.larger_proves old_axioms_stay th
           in in_theory (whole, still_a_theory) [sc, A.member_set hk] vc (App (Known more, Known (allInE conjunctions_are_provable hk))) end)
       in allIs [d, z] (impI (theory vd) (allSetI c (iffI (impI (concl h) forth) (impI (provable vc) back)))) end
   end

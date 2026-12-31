@@ -1026,11 +1026,17 @@ mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
 A name in quotation marks, such as "Bot", is the list of the bits of its characters, eight for each. A list of bits is a set: bit0(a) or bit1(a) puts a bit in front of the list a, and ∅ is the empty list. '01'b is the list of the bits 0, 1.
 mktds/mktds_selector_proofs | Serial properties and selector proofs
-Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
+Section 1.3 of the paper (selector proofs) and Example 4 (unions of theories), with the definitions for the chapters below.
+mktds/mktds_selector_instances | What a selector proof gives
+Proposition 2(ii) of the paper and its corollaries: a theory that proves a verifier proves each formula of the series.
+mktds/mktds_provability_logic | The theorems of Löb and Gödel
+Section 5.2 of the paper (the consistency scheme) and Proposition 3: what follows from the derivability conditions and the fixed points alone, for any theory d and any map b that takes a formula a to the formula "a is provable".
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses
 Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
-mktds/mktds_explicit_selectors | Consistency with explicit selectors
-Form (7) of the paper: d proves "s(x) is a proof of e(x)". Here value(w, (t, a)) is the formula "the term t is a proof of a" of the coded theory d.
+mktds/mktds_explicit_selectors | Operations on terms for proofs
+What a theory d needs to speak of its own proofs by terms: application, refutation and choice. Here value(w, (t, a)) is the formula "the term t is a proof of a" of d.
+mktds/mktds_explicit_consistency | Consistency with explicit selectors
+Form (7) of the paper: d proves "s(x) is a proof of e(x)" for one explicit term s(x).
 mktds/mktds_theory_towers | Towers of theories
 Example 4 of the paper, for any added axioms: d, d + f(0), d + f(0) + f(1), ...
 # Peano arithmetic
@@ -1188,7 +1194,9 @@ For each number n, set_theory proves that "n is no proof of falsity in set_theor
 mktds/mktds_added_axiom | A theory with one more axiom
 theory_with_axiom(d, a) is the coded theory d with the axiom a. It proves c exactly if d proves a ⟶ c.
 mktds/mktds_operator_with_axiom | Provability from one more axiom
-"c is provable from a" says that a ⟶ c is provable. If b is a provability operator of d with fixed points, this is one of d with the axiom a.
+"c is provable from a" says that a ⟶ c is provable.
+mktds/mktds_provability_with_axiom | Löb and Gödel with one more axiom
+If b is a notion of provability for d, "provable from a" is one for d with the axiom a. So the theorems of Löb and Gödel hold for d with a.
 mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
 mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
