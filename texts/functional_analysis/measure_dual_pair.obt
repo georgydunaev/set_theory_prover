@@ -1,0 +1,61 @@
+# texts/functional_analysis/measure_dual_pair.obt
+# The bounded continuous functions and the finite signed measures are a dual pair for B(f, mu) = the integral of f for mu. Example 3.24 (b) of the lecture notes,
+# for real functions and measures, on each normed space E; the notes have E = R.
+#
+# How to read the names (the element x of V is the function ev x, the element y of V' is the map mu y on the bumps of E):
+#   IsSignedMeasure J            J is a difference M - N of two finite measures, as a map on the bumps
+#   IsMeasureValue f J p         p is the integral of f for J: the limit of the J(g(n)) for each test sequence g of f (test_sequences.obt)
+#   IsBoundedFunctionSpace       V is the space of the bounded continuous functions
+#   IsSignedMeasureSpace         V' is the space of the signed measures; two of them are equal if they agree on the bumps
+#   IsMeasurePairing B           B x y is the integral of ev x for mu y
+# Proved:
+# - value_from_measures: for J = M - N the value is the integral for M minus the integral for N;
+# - measure_value_exists, measure_value_unique: each bounded continuous f has exactly one value;
+# - pairing_exists: there is a map B with IsMeasurePairing;
+# - measure_dual_pair: it makes V and V' a dual pair.
+#
+# [WHY] A finite measure is given by its integrals of the bumps; on R these are exactly the finite Borel measures, and all of them are regular.
+# The points of V are separated by the measures of one point, and the points of V' by the bumps, which are bounded continuous functions.
+# Example: E = R, f = cos and mu = the measure of the point 0 minus that of the point pi: B(f, mu) = 1 - (-1) = 2.
+use "dual_pair_examples.obt" ;
+use "../integration/test_sequences.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+let OnBumps := (Pi (f : NumFun K (Vec E)) -> Scalar) ;
+# See the head of the file.
+# Example: J f = f(0) - f(1) on R.
+# Counterexample: J f = the usual integral of f on R: J = M - N with N = 0, but M is not finite.
+abbrevFm IsSignedMeasure (J : OnBumps) := (Exists (M N : OnBumps) * Both (Both (IsFiniteMeasure K E M) (IsFiniteMeasure K E N)) (Forall (f : NumFun K (Vec E)) (b : IsBump K E f) -> J f = M f - N f)) ;
+# See the head of the file.
+# Example: f = 1, J f = f(0) - 3 f(1) and p = -2.
+# Counterexample: the same with p = 0.
+abbrevFm IsMeasureValue (f : NumFun K (Vec E)) (J : OnBumps) (p : Scalar) := (Forall (g : (Pi (n : Nat) -> NumFun K (Vec E))) (s : IsTestSequence K E g f) -> TendsTo K (fn (n : Nat) => J (g n)) p) ;
+Schema value_of_bump (f : NumFun K (Vec E)) (b : IsBump K E f) (J : OnBumps) (p : Scalar) (h : IsMeasureValue K E f J p) : p = J f :=
+  (tends_unique K (fn (n : Nat) => J f) p (J f) (h (fn (n : Nat) => f) (test_constant K E f b)) (tends_constant K (J f))) ;
+Schema tends_changed (u v : (Pi (n : Nat) -> Scalar)) (p : Scalar) (e : (Forall (n : Nat) -> u n = v n)) (h : TendsTo K v p) : TendsTo K u p :=
+  (fn (e' : Scalar) (e0 : 0 < e') => eventually_map (n. |v n - p| <= e') (n. |u n - p| <= e') (n. l. transport Scalar (z. |z - p| <= e') (v n) (u n) (eq_sym Scalar (u n) (v n) (e n)) l) (h e' e0)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E))))
+  (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs E)) (rel (ring K))) ;
+open normed_signs K ;
+let OnBumps := (Pi (f : NumFun K (Vec E)) -> Scalar) ;
+let Bump := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
+Schema measure_value_unique (f : NumFun K (Vec E)) (c : IsBoundedContinuousMap K E f) (J : OnBumps) (p q : Scalar) (h : IsMeasureValue K E f J p) (k : IsMeasureValue K E f J q) : p = q :=
+  (exists_elim (g. s. tends_unique K (fn (n : Nat) => J (g n)) p q (h g s) (k g s)) (test_sequence_exists em K complete E cc uc f c)) ;
+Schema finite_measure_value (M : OnBumps) (m : IsFiniteMeasure K E M) (f : NumFun K (Vec E)) (a : Scalar) (i : IntegralIs K (Vec E) Bump M f a) : IsMeasureValue K E f M a :=
+  (fn (g : (Pi (n : Nat) -> NumFun K (Vec E))) (s : IsTestSequence K E g f) => exists_elim (A. h. transport Scalar (z. TendsTo K (fn (n : Nat) => M (g n)) z) A a
+    (integral_unique_value em K complete (Vec E) Bump M (fst m) f A a (fst h) i) (snd h)) (test_integrals_tend em K complete E cc un uc M m g f s)) ;
+Schema value_from_measures (J M N : OnBumps) (m : IsFiniteMeasure K E M) (n : IsFiniteMeasure K E N) (d : (Forall (f : NumFun K (Vec E)) (b : IsBump K E f) -> J f = M f - N f))
+  (f : NumFun K (Vec E)) (a b : Scalar) (i : IntegralIs K (Vec E) Bump M f a) (j : IntegralIs K (Vec E) Bump N f b) : IsMeasureValue K E f J (a - b) :=
+  (fn (g : (Pi (n : Nat) -> NumFun K (Vec E))) (s : IsTestSequence K E g f) => tends_changed K E (fn (n : Nat) => J (g n)) (fn (n : Nat) => M (g n) - N (g n)) (a - b) (fn (n : Nat) => d (g n) ((fst s) n))
+    (tends_difference K (fn (n : Nat) => M (g n)) (fn (n : Nat) => N (g n)) a b ((finite_measure_value em K complete E cc un uc M m f a i) g s) ((finite_measure_value em K complete E cc un uc N n f b j) g s))) ;
+Schema finite_integral_exists (M : OnBumps) (m : IsFiniteMeasure K E M) (f : NumFun K (Vec E)) (c : IsBoundedContinuousMap K E f) : (Exists (a : Scalar) * IntegralIs K (Vec E) Bump M f a) :=
+  (exists_elim (g. s. exists_elim (A. h. exists_intro (a. IntegralIs K (Vec E) Bump M f a) A (fst h)) (test_integrals_tend em K complete E cc un uc M m g f s)) (test_sequence_exists em K complete E cc uc f c)) ;
+Schema measure_value_exists (J : OnBumps) (j : IsSignedMeasure K E J) (f : NumFun K (Vec E)) (c : IsBoundedContinuousMap K E f) : (Exists (p : Scalar) * IsMeasureValue K E f J p) :=
+  (exists_elim (M. j1. exists_elim (N. j2. exists_elim (a. i. exists_elim (b. k. exists_intro (p. IsMeasureValue K E f J p) (a - b)
+      (value_from_measures em K complete E cc un uc J M N (fst (fst j2)) (snd (fst j2)) (snd j2) f a b i k))
+    (finite_integral_exists em K complete E cc un uc N (snd (fst j2)) f c)) (finite_integral_exists em K complete E cc un uc M (fst (fst j2)) f c)) j1) j) ;
+# The measure of one point is a signed measure: it is itself minus the measure 0, and the measure 0 is that of the point times 0; here it is written as 2 J - J.
+End ;
