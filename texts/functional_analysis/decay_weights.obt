@@ -92,6 +92,16 @@ Schema weighted_hump_square : I (fn (t : Scalar) => k t * k t) <= (b - a) * (m *
   qed ;
 End ;
 End ;
+Schema weighted_unit_exists (r : Scalar) (e d : RealMap) (w : IsWeightPair K r e d) (a : Scalar) (oa : O a) (F : (Pi (t : Scalar) -> Scalar)) (h : IsHump K F) (av : Averages K F F) :
+  (Exists (k : RealMap) * Both (Good k) (I (fn (t : Scalar) => e t * k t) = 1)) :=
+  proof
+    let s := (1 + 1)
+    have ab : a <= a + 1 by fst (above_by_one K O a)
+    obtain (g : RealMap) where u1 by unit_hump_with_bound em K complete O F h av a (a + 1) s (fadd_pos_right K 1 1 (fst (fzero_lt_one K)) (fzero_lt_one K)) (two_from_unit_length K a)
+    obtain (G : RealMap) where u by u1
+    show (Exists (k : RealMap) * Both (Good k) (I (fn (t : Scalar) => e t * k t) = 1)) by exists_intro (fn (t : Scalar) => d t * g t)
+      (both (weighted_hump_good em K complete O cc us I j F h av r e d w a (a + 1) s oa ab g G u) (weighted_hump_total em K complete O cc us I j F h av r e d w a (a + 1) s oa ab g G u))
+  qed ;
 
 # ---- the weights e^(-t) and e^t ----
 Section (dd : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) dd) ;

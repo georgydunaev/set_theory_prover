@@ -5,8 +5,8 @@
 # How to read the names (IsFunctionModel: function_vectors.obt; IsTestSlope and the allowed left ends O: compact_slopes.obt; IsOpenAbove, StartsAtZero:
 # decay_weights.obt; IsSelfAdjointExtension: selfadjoint_extension.obt):
 #   halfLineOperator    the operator f -> i f' on the smooth functions with compact support
-#   IsHalfLine O        the laws of O a = (0 < a) that are used: a smaller left end exists, larger ones are allowed, and none is below 0
 # Proved:
+# - half_line_laws: O a = (0 < a) fulfils the three laws of left ends that are used;
 # - no_extension_from_one_side: if T* w = s w only for w = 0, and T* w = conj(s) w for some w ≠ 0, then the symmetric operator T has no self-adjoint extension;
 # - half_line_no_defect: T* w = i w only for w = 0, because e^t is not square integrable;
 # - half_line_defect: T* w = -i w for some w ≠ 0, namely for w = e^(-t);
@@ -17,6 +17,13 @@
 use "weighted_defects.obt" ;
 use "decay_weights.obt" ;
 use "selfadjoint_extension.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema half_line_laws : Both (IsOpenBelow K (fn (a : Scalar) => 0 < a)) (Both (IsOpenAbove K (fn (a : Scalar) => 0 < a)) (StartsAtZero K (fn (a : Scalar) => 0 < a))) :=
+  (both (fn (a : Scalar) (o : 0 < a) => exists_intro (half * a) (both (fhalf_of_pos K a o) (fhalf_less K a o)))
+    (both (fn (a b : Scalar) (o : 0 < a) (l : a <= b) => flt_le_trans K 0 a b o l) (fn (a : Scalar) (o : 0 < a) => fst o))) ;
+End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
@@ -87,5 +94,30 @@ Schema curve_no_defect (up : IsOpenAbove Reals O) : HasNoDefect E G1 u2 :=
   (no_defect_from_small_units E Real L I i im cl pr V v CS csl (-_R 1_R) (fn (f : RealFun) => I (fn (t : Real) => e (-_R t) *_R f t))
     (weight_total_of_pair em E complete O cc us I j i im (-_R 1_R) (fn (t : Real) => e (-_R t)) (fn (t : Real) => e t) (growth_weight_pair em Reals complete O cc us I j dd dc))
     (fn (q : Real) (q0 : pos E q) => growth_small_units em Reals complete O cc us I j dd dc up o oo F h av q q0)) ;
+let HasTwoParts := (Forall (z : Complex) -> (Exists (a b : Real) * z =_C complex a +_C complex b *_C i)) ;
+Schema curve_defect (hs : HilbertSpace E) (sp : HasTwoParts) (st : StartsAtZero Reals O) : (Exists (w : Vec) * Both ((AdjointGraph E G1) w (conj u1 \Scaling w)) (w ≠ 0)) :=
+  proof
+    let dp := (decay_weight_pair em Reals complete O cc us I j dd dc)
+    obtain (k : RealFun) where q by weighted_unit_exists em Reals complete O cc us I j 1_R (fn (t : Real) => e t) (fn (t : Real) => e (-_R t)) dp o oo F h av
+    show (Exists (w : Vec) * Both ((AdjointGraph E G1) w (conj u1 \Scaling w)) (w ≠ 0)) by defect_from_bounded_total E Real L I i im cl pr V v CS csl 1_R (fn (f : RealFun) => I (fn (t : Real) => e t *_R f t))
+      (weight_total_of_pair em E complete O cc us I j i im 1_R (fn (t : Real) => e t) (fn (t : Real) => e (-_R t)) dp) em hs sp (1_R +_R 1_R) (fst (ftwo_pos Reals))
+      (fn (g : RealFun) (l : L g) => decay_total_bounded em Reals complete O cc us I j dd dc st g l) k (fst q) (snd q)
+  qed ;
+
+# ---- the smooth functions ----
+Schema half_line_smaller (x z : Vec) (g : G0 x z) : G1 x z := (test_graph_smaller em E complete O cc us I j i im o oo F h av V v x z g) ;
+Schema half_line_adjoint (op : IsOpenBelow Reals O) (w w1 : Vec) (a : (AdjointGraph E G0) w w1) : (AdjointGraph E G1) w w1 :=
+  (close_slopes_adjoint E Real L I i im cl pr V v Slopes (test_slopes_relation em E complete O cc us I j i im o oo F h av) CS csl (test_slopes_close em E complete O cc us I j i im o oo F h av op) w w1 a) ;
+# See the head of the file.
+Schema half_line_symmetric : SymmetricGraph E G0 := (slope_graph_symmetric E Real L I i im cl pr V v Slopes (test_slopes_relation em E complete O cc us I j i im o oo F h av)) ;
+Schema half_line_no_defect (op : IsOpenBelow Reals O) (up : IsOpenAbove Reals O) (w : Vec) (a : (AdjointGraph E G0) w (i \Scaling w)) : w = 0 :=
+  ((curve_no_defect em E complete O cc us I j i im o oo V v F h av dd dc up) w (defect_with_minus E i im G1 w (half_line_adjoint em E complete O cc us I j i im o oo V v F h av dd dc op w (i \Scaling w) a))) ;
+Schema half_line_defect (hs : HilbertSpace E) (sp : HasTwoParts) (st : StartsAtZero Reals O) : (Exists (w : Vec) * Both ((AdjointGraph E G0) w (conj i \Scaling w)) (w ≠ 0)) :=
+  (exists_elim (w. q. exists_intro w (both (adjoint_reverses E G0 G1 (fn (x z : Vec) (g : G0 x z) => half_line_smaller em E complete O cc us I j i im o oo V v F h av dd dc x z g) w (conj i \Scaling w)
+    (defect_with_one E i im G1 w (fst q))) (snd q))) (curve_defect em E complete O cc us I j i im o oo V v F h av dd dc hs sp st)) ;
+# See the head of the file.
+Schema half_line_no_extension (hs : HilbertSpace E) (sp : HasTwoParts) (op : IsOpenBelow Reals O) (up : IsOpenAbove Reals O) (st : StartsAtZero Reals O) (S : Relation E) (x : IsSelfAdjointExtension E G0 S) : False :=
+  (exists_elim (w. q. no_extension_from_one_side E em hs G0 i (imaginary_square_not_zero E i im) (imaginary_square_not_zero E (conj i) (conjugate_is_imaginary E i im))
+    (fn (w : Vec) (a : (AdjointGraph E G0) w (i \Scaling w)) => half_line_no_defect em E complete O cc us I j i im o oo V v F h av dd dc op up w a) w (fst q) (snd q) S x) (half_line_defect em E complete O cc us I j i im o oo V v F h av dd dc hs sp st)) ;
 End ;
 End ;
