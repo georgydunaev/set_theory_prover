@@ -50,6 +50,16 @@ Schema upper_mean_above (h : NumFun K X) (l : (Forall (x : X) -> h x <= C)) (j k
 End ;
 End ;
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+# The number k^d.
+# Example: d = 2 and k = 3: 9.
+abbrevTerm cubeSize (d k : Nat) : Scalar := (nat_rec (d. Scalar) 1 (d. s. fnat K k * s) d) ;
+# The sum of h over the k^d points T(0)^i(0) ... T(d-1)^i(d-1) x, where each i(j) is one of 0, ..., k - 1.
+# Example: d = 2, T(0) x = x + 1, T(1) x = x + s, h = f: the sum of the f(x + i + j s) with i, j < k.
+abbrevTerm cubeSum (X : (LargeType 0)) (T : (Pi (j : Nat) (x : X) -> X)) (d k : Nat) (h : NumFun K X) : NumFun K X := (nat_rec (d. NumFun K X) h (d. s. orbitSum K X (T d) s k) d) ;
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
     (unit : (IntegralIs K X L I (fn (x : X) => (rone (ring K))) (rone (ring K)))) (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice X (rel (ring K))) (pr : SimpleProducts K X L) ;
 open normed_signs K ;
@@ -90,23 +100,17 @@ Section (e : (rel (ring K))) (M : (Pi (n : Nat) -> NumFun K X)) ;
 abbrevFm HaveSmallTotals := (Forall (n : Nat) -> (Exists (t : Scalar) * Both (Has (M n) t) (t <= e))) ;
 End ;
 Section (T : (Pi (j : Nat) (x : X) -> X)) (d : Nat) ;
-# The sum of h over the points T(0)^i(0) ... T(d-1)^i(d-1) x, where each i(j) is one of 0, ..., k - 1.
-# Example: d = 2, T(0) x = x + 1, T(1) x = x + s, h = f: the sum of the f(x + i + j s) with i, j < k.
-abbrevTerm cubeSum (k : Nat) (h : NumFun K X) : NumFun K X := (nat_rec (d. NumFun K X) h (d. s. orbitSum K X (T d) s k) d) ;
-# The number of these points, k^d.
-# Example: d = 2 and k = 3: 9.
-abbrevTerm cubeSize (k : Nat) : Scalar := (nat_rec (d. Scalar) 1 (d. s. fnat K k * s) d) ;
 Section (h : NumFun K X) (C : (rel (ring K))) (M : (Pi (n : Nat) -> NumFun K X)) ;
 # The functions M(n) are between 0 and C, they grow with n, and M(n) is above the means of h over the cubes with sides 1, ..., n.
 # Example: h = 1, C = 1, M(n) = 1. Counterexample: h = 1, C = 1, M(n) = 0.
 abbrevFm AreAboveMeans := (Both (Forall (n : Nat) (x : X) -> Both (0 <= (M n) x) ((M n) x <= C)) (Both (Forall (n : Nat) (x : X) -> (M n) x <= (M (succ n)) x)
-  (Forall (j k : Nat) (x : X) -> (cubeSum em K complete X L I w unit cc un uc pr T d (succ k) h) x <= cubeSize em K complete X L I w unit cc un uc pr T d (succ k) * (M (nadd j (succ k))) x))) ;
+  (Forall (j k : Nat) (x : X) -> (cubeSum K X T d (succ k) h) x <= cubeSize K d (succ k) * (M (nadd j (succ k))) x))) ;
 End ;
 End ;
 Section (T : (Pi (j : Nat) (x : X) -> X)) (d : Nat) (h : NumFun K X) (C r : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (r0 : (flt K (rzero (ring K)) r)) (M : (Pi (n : Nat) -> NumFun K X)) ;
 let N := (fn (n : Nat) (x : X) => lowPart K C ((upperMean K X (T d) (M n) r C n) x)) ;
-let sums := (fn (b k : Nat) => cubeSum em K complete X L I w unit cc un uc pr T b k h) ;
-let size := (fn (b k : Nat) => cubeSize em K complete X L I w unit cc un uc pr T b k) ;
+let sums := (fn (b k : Nat) => cubeSum K X T b k h) ;
+let size := (fn (b k : Nat) => cubeSize K b k) ;
 Schema cube_size_nonneg (k b : Nat) : 0 <= size b k := (nat_rec (b. 0 <= size b k) (fst (fzero_lt_one K)) (b. o. (fmul_nonneg (count_nonneg K X (T b) r C r0 C0 k) o)) b) ;
 Schema next_above_means (a : AreAboveMeans em K complete X L I w unit cc un uc pr T d h C M) : AreAboveMeans em K complete X L I w unit cc un uc pr T (succ d) h C N :=
   (both (fn (n : Nat) (x : X) => (both (low_part_nonneg K C ((upperMean K X (T d) (M n) r C n) x) C0 (upper_mean_nonneg K X (T d) r C r0 C0 (M n) n x)) (low_part_below K C ((upperMean K X (T d) (M n) r C n) x))))
