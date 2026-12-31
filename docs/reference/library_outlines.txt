@@ -152,6 +152,7 @@ analysis/endless_run | Integral curves that last forever
 analysis/cluster_points | Bounded sets in K^n have cluster points
 analysis/cluster_sequence | Bounded sequences have cluster points
 analysis/dense_points | A dense sequence of points of K^n
+analysis/listed_combinations | A dense sequence from sums of multiples of given vectors
 analysis/uniform_on_balls | Continuity that is uniform on balls
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
@@ -206,6 +207,7 @@ integration/almost_all | Statements that hold almost everywhere
 integration/square_functionals | A functional bounded in the mean square has a density
 integration/bounded_functionals | Local densities of a functional bounded in the mean
 integration/bounded_density | The dual of L^1
+integration/sign_function | The sign of a measurable function
 integration/bounded_multiplier | Products with a bounded function
 integration/integrable_growth | Integrability from cut-offs with bounded integrals
 integration/tested_by_bumps | Functions that are 0 when tested with bumps
@@ -596,6 +598,8 @@ functional_analysis/full_support | Kernels and measures with full support
 functional_analysis/simon_criterion | Simon's criterion for kernels
 functional_analysis/linear_samples | A functional from its values at a dense sequence
 functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
+functional_analysis/mean_space | L^1 as a normed space
+functional_analysis/mean_space_dense | L^1 has a dense sequence
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
