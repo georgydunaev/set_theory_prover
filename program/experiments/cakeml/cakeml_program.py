@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Experiment #8523: a theory file as a program for CakeML or for Poly/ML, from the same runtime source; ./obelisk does not use it.
+"""Experiment #8523: a theory file as a program for CakeML or for Poly/ML, from the same runtime source.
+`./obelisk compile FILE.obt -o PROGRAM --target cakeml` uses its universal translation, after it has checked the file.
 
   python3 program/experiments/cakeml/cakeml_program.py FILE.obt -o PROGRAM [--typed] [--target cakeml|sml] [--source-only]
 
@@ -106,12 +107,19 @@ def program_text(source, target="cakeml", typed=False):
     return with_runtime(extracted(source, target, typed), target, typed)
 
 
+def find_compiler():
+    if not os.access(os.path.join(CAKEML, "cake"), os.X_OK):
+        raise FileNotFoundError(f"no CakeML compiler in {CAKEML}: bash tools/install_cakeml.sh installs it (another place: CAKEML_DIR)")
+
+
 def compile_cakeml(text, destination, options=()):
-    """CakeML writes assembler text; gcc assembles it and links it with the C code of the basis library."""
+    """CakeML writes assembler text; gcc assembles it and links it with the C code of the basis library.
+    [WHY] --call=false leaves out one optimization of CakeML, which takes very long for functions inside functions, as the extractor writes them
+    for nested conditions: BASE's checker compiles in 10 seconds without it and in over 4 minutes with it."""
     with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
         assembler, program = os.path.join(work, "program.S"), os.path.join(work, "program")
         with open(assembler, "w", encoding="utf-8") as out:
-            done = subprocess.run([os.path.join(CAKEML, "cake"), *options], input=text, stdout=out, stderr=subprocess.PIPE, text=True,
+            done = subprocess.run([os.path.join(CAKEML, "cake"), "--call=false", *options], input=text, stdout=out, stderr=subprocess.PIPE, text=True,
                                   env={"CML_HEAP_SIZE": "2000", "CML_STACK_SIZE": "500", **os.environ})
         if done.returncode or done.stderr or not os.path.getsize(assembler):
             raise RuntimeError(f"cake, exit code {done.returncode}: {done.stderr[:3000]}")

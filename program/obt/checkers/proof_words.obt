@@ -33,6 +33,18 @@ Const isKept (A : type) (a : (Answer A)) |- (isKept A a) : Bool ;
     (A : type) (m : String) |- (isKept A (wrong A m)) =COMP= false : Bool ;
 End ;
 
+# the first element of a list and the others; nothing, if the list is empty
+Const onCons (A : type) (B : type) (l : (List A)) (yes (a : A) (rest : (List A)) : B) (no : B) |- (onCons A B l (a. rest. (yes a rest)) no) : B ;
+  Computation
+    (A : type) (B : type) (yes (a : A) (rest : (List A)) : B) (no : B) |- (onCons A B (nil A) (a. rest. (yes a rest)) no) =COMP= no : B ;
+    (A : type) (B : type) (b : A) (l : (List A)) (yes (a : A) (rest : (List A)) : B) (no : B) |- (onCons A B (cons A b l) (a. rest. (yes a rest)) no) =COMP= (yes b l) : B ;
+End ;
+Const onNil (A : type) (B : type) (l : (List A)) (yes : B) (no : B) |- (onNil A B l yes no) : B ;
+  Computation
+    (A : type) (B : type) (yes : B) (no : B) |- (onNil A B (nil A) yes no) =COMP= yes : B ;
+    (A : type) (B : type) (b : A) (l : (List A)) (yes : B) (no : B) |- (onNil A B (cons A b l) yes no) =COMP= no : B ;
+End ;
+
 # ==== tables ====
 
 # elements of A with their names

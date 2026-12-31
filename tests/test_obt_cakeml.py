@@ -83,12 +83,37 @@ class TestObtCakeML(unittest.TestCase):
             self.assertIn("Universal.s_", experiment.program_text(source, "cakeml", True))
             self.assertEqual(self.compare(source, [b"abc", b"", bytes(range(256)) * 4], True), b"cba!")
 
+    def test_the_command(self):
+        """./obelisk compile --target cakeml: a proof checker accepts a proof and refuses a wrong one, as when Poly/ML compiled it."""
+        command = [sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "compile"]
+        checker = os.path.join(REPO_DIR, "program", "obt", "checkers", "nbgt_checker.obt")
+        with tempfile.TemporaryDirectory() as work:
+            programs = [os.path.join(work, target) for target in ("cakeml", "sml")]
+            for program in programs:
+                subprocess.run(command + [checker, "-o", program, "--target", os.path.basename(program)], check=True, capture_output=True)
+            for text, last in ((b"'x free refl 'a theorem", b"end"), (b"bot 'a theorem", b"error: "), (b"", b"end")):
+                with self.subTest(text=text):
+                    cake, poly = (printed(program, text) for program in programs)
+                    self.assertEqual(cake, poly)
+                    self.assertTrue(cake[1].splitlines()[-1].startswith(last), cake)
+
     def test_type_checker(self):
         texts = []
         for name in ("program/obt/std/string.obt", "examples/obt/first_theorems.obt", "program/obt/zfct.obt", "examples/obt/programs.obt"):
             texts.append(theory_files.Files().whole(os.path.join(REPO_DIR, name)).encode())
         for typed in (False, True):
             self.assertIn(b"|rule|-\n", self.compare(CHECK, texts + FAULTY, typed))
+
+
+class TestWithoutTheCompiler(unittest.TestCase):
+    def test_the_command_names_the_installer(self):
+        with tempfile.TemporaryDirectory() as work:
+            program = os.path.join(work, "program")
+            done = subprocess.run([sys.executable, os.path.join(REPO_DIR, "tools", "file_commands.py"), "compile", CALCULATOR, "-o", program, "--target", "cakeml"],
+                                  capture_output=True, text=True, env={**os.environ, "CAKEML_DIR": work})
+            self.assertEqual(done.returncode, 1)
+            self.assertIn("tools/install_cakeml.sh", done.stderr)
+            self.assertFalse(os.path.exists(program))
 
 
 if __name__ == "__main__":

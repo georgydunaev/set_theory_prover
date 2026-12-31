@@ -69,6 +69,7 @@ REFUSED = [
      "in a hypothesis"),
     ("another instance in someI", f"{P} assume 0 bound {Y} in {Y} someI", "is not the instance"),
     ("another premise", f"{P} {Q} implies assume {Q} assume impE", "is not the premise"),
+    ("a premise with a bound variable for the parameter", f"{X} 0 bound in all {Q} implies assume 0 bound 0 bound in all assume impE", "is not the premise"),
     ("another negated formula", f"{P} not assume {Q} assume notE", "is not the negated one"),
     ("iffI of two other implications", f"{P} {Q} implies assume 1 keep 1 ref iffI", "converse"),
     ("another member in orI", f"{P} assume {P} {Q} 2 or 1 orI", "is not that member"),
