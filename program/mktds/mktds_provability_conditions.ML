@@ -100,7 +100,7 @@ struct
                  val yes = move provable_point e_i (impE (iffE1 k_says) h)
              in notI all_ (notE th yes) end)))
         val sets = A.member_set hr' :: A.member_set hr :: List.map A.member_set [hg, ha, tq]
-        fun proved (ha, hb, th) = E.given sets (shown (proved_by_completeness (plain_implication (ha, hb)) th))
+        fun proved (ha, hb, th) = E.given sets (proved_by_completeness (plain_implication (ha, hb)) th)
         val th = E.given [A.member_set hr', A.member_set hr] (impIs [concl e', concl hn] (andI2 (proved yes) (proved no)))
         val th = List.foldl (fn (h, th) => impE (impI (concl h) th) h) th (List.map A.member_set [hg, ha])
         val th = allInI (V "r") E.closed_terms (allInI (V "r'") E.closed_terms th)       (* [WHY] inside: the quotation put for r' may have a in it *)

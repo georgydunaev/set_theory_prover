@@ -12,8 +12,7 @@ section 7, step 8.
   for all theories.
 - `[WHY]` The witnesses are parameters: free variables with names from an infinite class that no formula of these files uses (`mktds_fresh_names.ML`). PA
   has no constants to spare, and a new constant would be a new language.
-- A theorem about an extension has the hypotheses `isCompleteExtension(h)` and `isConsistent(peano_arithmetic)`. `given_consistency` removes the second one,
-  by the standard model.
+- A theorem about an extension has the hypothesis `isCompleteExtension(h)`. That PA is consistent is a theorem, by the standard model.
 
 ## Points and what formulas say
 
