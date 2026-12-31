@@ -21,13 +21,13 @@ Cantor's theorem, Burali-Forti and induction on $\omega$ are not in the library.
 \section{Sets and pairs}
 
 The elementary facts are in
-\sourcefile{program/base/base_pairs.ML}{program/base/base\_pairs.ML}, with derivations for the pedestal of \BASE:
+\sourcefile{program/base/theories/pairs.base}{program/base/theories/pairs.base}, with derivations for the pedestal of \BASE:
 \begin{itemize}[nosep]
 \item \pedestalthm{universe_for_set}, \pedestalthm{subclass_of_set_is_set}, \pedestalthm{power_of_set_is_set};
 \item \pedestalthm{pairing}: unordered pairs of sets are sets, and \pedestalthm{pair_of_sets_is_set};
 \item \pedestalthm{pair_injective}, on which the uniqueness of codes rests, and \pedestalthm{not_in_itself}: $\forall x.\,x\notin x$.
 \end{itemize}
-The file \sourcefile{program/base/base_sets.ML}{program/base/base\_sets.ML} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
+The file \sourcefile{program/base/theories/sets.base}{program/base/theories/sets.base} adds the algebra of classes (intersection, union, complement, power class), found by a proof search whose results are replayed in the pedestal. Products, function sets, induction on $\omega$ and least classes are not among these theorems.
 The proof of \code{pairing} is not trivial, since \BASE{} has no axiom of pairing. For a set $a$ take a universe $u$ with $a\in u$. It contains $\emptyset$, $\{\emptyset\}$ and the pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}a$. So for sets $a,b$ the class $f$ of the two pairs $\pair\emptyset a$, $\pair{\{\emptyset\}}b$ has these as members, and it maps the set
 $\{\emptyset,\{\emptyset\}\}$ onto $\{a,b\}$, which is a set by \code{replacement}. Here the injectivity of pairs is needed before it is known that pairs are sets; therefore the file proves it first for components whose unordered pairs are sets.
 

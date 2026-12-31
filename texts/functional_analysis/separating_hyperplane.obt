@@ -221,7 +221,7 @@ Schema off_closure_from (M : Sets (el V)) (s : IsSubspaceOf K V (c. x. m c x) M)
      and (fn (u : el V) (h : M u) => (calc inv (L x) * L u = inv (L x) * 0 by vanishes_on_subspace K V m vl I p f L l M s x less u h = 0 by algebra))
      and (finv_left K (L x) n) qed)) ;
 Schema not_zero_below (L : SizeOn K V m) (l : IsLinearFunctional K V (c. x. m c x) L) (x : el V) (h : L x < L 0_V) : L x ≠ 0 :=
-  (fn (z : L x = 0) => (snd (flt_eq K (L x) 0 (L 0_V) 0 z (functional_zero K V m vl I p f L l) h)) (refl 0)) ;
+  (fn (z : L x = 0) => (snd (flt_eq K (L x) 0 (L 0_V) 0 z (functional_at_zero K V m vl I p f L l) h)) (refl 0)) ;
 Schema off_ball (em : ExcludedMiddle) (complete : SupremumLaw K) (zorn : ZornLaw (GraphOn K V)) (uc : UniqueChoice (el V) Scalar) (M : Sets (el V)) (s : IsSubspaceOf K V (c. x. m c x) M) (x : el V) (q : SizeOn K V m) (g : IsFiniteSum K V m I p q) (e : Scalar) (e0 : 0 < e) (h : Within (el V) (seminormBall K V m q x e) (fn (z : el V) => Not (M z)))
     : (Exists (L : SizeOn K V m) * Both (IsLinearFunctional K V (c. x. m c x) L) (Both (IsContinuousFunctional K V m I p L) (Forall (a b : el V) (h : (seminormBall K V m q x e) a) (k : M b) -> L a < L b))) :=
   (functional_between K V m vl I p f em complete zorn uc (seminormBall K V m q x e) M (seminorm_ball_open K V m vl I p f q g x e) (seminorm_ball_convex K V m vl q (finite_sum_seminorm K V m vl I p f q g) x e) (subspace_convex K V m vl I p f M s)

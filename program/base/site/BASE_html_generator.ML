@@ -14,18 +14,12 @@ use "base/base_theorems.ML";
 use "base/base_print.ML";
 use "base/base_trees.ML";
 use "base/base_prover.ML";
+use "base/class_prover.ML";
+use "base/base_library.ML";
+use "base/base_reader.ML";
 use "base/base_pairs.ML";
 use "base/base_inference.ML";
-use "base/class_prover.ML";
-(* the library grows one table; each file contributes what it adds *)
-use "base/base_library.ML";
-val BASE_library_theorems = ref [("base_library.ML", BaseLibrary.theorems ())];
-fun BASE_library_file file =
-  let
-    val known = List.length (BaseLibrary.theorems ())
-    val _ = use ("base/" ^ file)
-  in BASE_library_theorems := !BASE_library_theorems @ [(file, List.drop (BaseLibrary.theorems (), known))] end;
-val _ = List.app BASE_library_file ["base_sets.ML", "base_relations.ML"];
+use "base/base_files.ML";
 
 local
   open BaseLanguage MinimalSystemPages
@@ -121,10 +115,6 @@ local
                ("Checked", "The example was computed by the pedestal function " ^ shown ("BasePedestal." ^ name) ^
                            " when this page was generated.")],
      text = schema}) inference_rules)
-  (* a theorem that the library takes over from an earlier file is shown once, in the earlier file *)
-  val earlier_names = List.map #1 (BaseTheorems.theorems @ BasePairs.theorems)
-  val library_files = List.map (fn (file, theorems) => (file, library_theorem,
-    List.filter (fn (name, _) => not (List.exists (fn m => m = name) earlier_names)) theorems)) (!BASE_library_theorems)
   val theorem_records = records_of 6 (List.concat (List.map (fn (file, show, theorems) => List.map (fn (name, th) => fn num =>
     {kind = "Thm", folder = "theorems", badge = ("badge-theorem", "Theorem"), num = num, name = name,
      fields = [("Statement", formula_cell (show th)),
@@ -133,9 +123,8 @@ local
                axioms_used (List.filter (fn n => List.exists (fn (m, _) => m = n) axioms) (BasePedestal.axioms_used th)),
                ("Proof", shown ("program/base/" ^ file))],
      text = show th}) theorems)
-    ([("base_theorems.ML", BasePrint.theorem, BaseTheorems.theorems),
-      ("base_pairs.ML", BasePrint.theorem, BasePairs.theorems)] @ library_files @
-     [("base_inference.ML", inference_theorem, BaseInference.theorems)])))
+    (List.map (fn (file, theorems) => (file, library_theorem, theorems)) BaseFiles.written @
+     [(fn (file, theorems) => (file, inference_theorem, theorems)) BaseFiles.computed])))
 
   val about =
     htP (nameBASE ^ " is a minimal proof checker for Morse-Kelley class theory with global choice and the axiom of " ^

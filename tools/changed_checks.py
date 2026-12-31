@@ -36,8 +36,8 @@ QUICK_TOOLS = [["check_gate_coverage.py"], ["check_document_paths.py"], ["check_
 BY_FOLDER = {
     "program/obt/": ["test_obt_type_checker_verdicts", "test_obt_warnings", "test_obt_termination", "test_obt_extract",
                      "test_obt_labels", "test_theory_files", "test_open_references"],
-    "program/base/": ["test_base_pedestal", "test_open_references"],
-    "program/nbgt/": ["test_nbgt_pedestal", "test_open_references"],
+    "program/base/": ["test_base_pedestal", "test_base_reader", "test_open_references"],
+    "program/nbgt/": ["test_nbgt_pedestal", "test_nbgt_reader", "test_open_references"],
 }
 GATE = ("program/", "tests/sml_slices/", "tests/")    # not covered above: only the gate checks it
 # [WHY] It loads the whole pedestal of MKTDS, 5 to 8 minutes: the gate does that where its memory asks for it.
@@ -71,9 +71,9 @@ def choose(files, texts):
         elif path.suffix in (".py", ".sh") and path.parts[0] == "tools" or name.startswith("program/obt/"):
             found = [t for t, text in texts.items() if t in FAST and re.search(rf"\b{re.escape(path.stem)}\b", text)]
         for folder, named in BY_FOLDER.items():
-            if name.startswith(folder) and path.suffix == ".ML":
+            if name.startswith(folder) and path.suffix in (".ML", ".base", ".nbgt"):
                 found = found + named
-        if not found and name.startswith(GATE) and path.suffix in (".ML", ".py", ".mktds", ".mktd1", ".mktd3", ".peg"):
+        if not found and name.startswith(GATE) and path.suffix in (".ML", ".py", ".mktds", ".mktd1", ".mktd3", ".nbgt", ".base", ".peg"):
             left.append(name)
         tests += found
     return theories, [t for t in dict.fromkeys(tests) if t not in QUICK], left

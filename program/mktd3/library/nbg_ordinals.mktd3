@@ -1,7 +1,7 @@
 theory MKTD3;
 # Von Neumann ordinals: successors, elements, unions, trichotomy, the paradox of Burali-Forti, transfinite induction.
-# [WHY] SML definitions of a value (by description) and of recursion on the ordinals (nbg_function_spaces.ML,
-# nbg_ordinals.ML) are not here: no theorem uses them, and MKTD3 has no rule for the description operator.
+# [WHY] Recursion on the ordinals is not here: the value of a function would be defined by description, and MKTD3 has no
+# rule for the description operator.
 use "nbg_ordinal_properties.mktd3";
 
 # Strict trichotomy of membership on class A.

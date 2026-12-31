@@ -1,12 +1,12 @@
 (* program/nbgt/nbgt_reader.ML: the reader of the theorems of NBGT that are written as text (theorems.nbgt).
-   Load after nbgt_theorems.ML. Untrusted: every step is a rule of NBGTDeduction, so each theorem comes from NBGTPedestal.
+   Load after nbgt_deduction.ML and nbgt_print.ML. Untrusted: every step is a rule of NBGTDeduction, so each theorem comes from NBGTPedestal.
    Language: nbgt_reader.ML.dev.md; grammar: docs/reference/syntaxes/grammars/nbgt.peg. *)
 
 structure NBGTReader =
 struct
   local
     open NBGTLanguage NBGTDeduction
-    structure T = NBGTTheorems
+    structure T = NBGTRules
   in
     exception Syntax of string     (* what was expected; only the parser sees it, to try another reading *)
 
