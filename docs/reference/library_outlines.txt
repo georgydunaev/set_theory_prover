@@ -268,6 +268,7 @@ integration/alternating_continuous | Alternating functions are continuous
 integration/theorem_of_bernstein | The theorem of Bernstein in one place
 integration/slope_of_power_series | The slope at 0 of a function near a power series
 integration/uniform_slopes | Slopes of a family of functions and their continuity
+integration/slope_of_limits | The slope of a limit of functions with geometric steps
 integration/slopes_added | The slope of a function of two numbers along the diagonal
 integration/maximal_inequality | The maximal inequality of ergodic theory
 integration/limited_functions | Bounded integrable functions for a probability measure
@@ -394,6 +395,7 @@ functional_analysis/hille_yosida_converse | The converse of the theorem of Hille
 functional_analysis/lumer_phillips | The theorem of Lumer and Phillips
 functional_analysis/dissipative_adjoint | Operators with an accretive adjoint operator generate contraction semigroups
 functional_analysis/isometric_flow | Groups of contractions
+functional_analysis/twice_moved_slope | A slope from the size of two steps
 functional_analysis/stone | The theorem of Stone
 functional_analysis/group_from_semigroups | A group from two semigroups
 functional_analysis/commuting_steps | An operator that commutes with a semigroup or its steps
