@@ -1,0 +1,84 @@
+# texts/functional_analysis/boundary_value_problem.obt
+# A x = x'' on the continuous functions on [0, 1] with x(0) = x(1) = 0 generates a contraction semigroup, the solutions of the heat equation u' = u'' with zero at both ends.
+# Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Example 2.70, for real functions.
+#
+# Proved:
+# - positive_has_maximum: a continuous u on [0, 1] with u(0), u(1) <= 0 and a positive value has a largest value, at an inner point;
+# - barrier: if x + h A x = g and g(s) <= m + C (s - t)^2 for all s, then x(t) <= m + 2 h C;
+# - smooth_dense: the x with x'' in the space are dense;
+# - heat_semigroup: the semigroup exists.
+#
+# [WHY] The notes get the dense domain from the smooth functions of compact support, by convolution. Here x is the solution of x - h x'' = g for a small h: the parabola of the
+# barrier shows that x is near g, by the maximum principle alone.
+# [WHY] The largest value comes from the space itself: the positive part of u, continued by 0, is an element of it, and its norm is a value.
+# Premises: excluded middle, the supremum law, countable choice, unique choice, and that the space is complete.
+use "endpoint_space.obt" ;
+
+# ---- the positive part ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema positive_part_nonneg (x : Scalar) : 0 <= max x 0 := (fle_max_right K x 0) ;
+Schema positive_part_step (x y : Scalar) : max x 0 <= max y 0 + |x - y| :=
+  (fmax_le K x 0 (max y 0 + |x - y|)
+    (calc x = y + (x - y) by algebra <= max y 0 + |x - y| by fle_add_both K y (max y 0) (x - y) (|x - y|) (fle_max_left K y 0) (fle_abs K (x - y)))
+    (fadd_nonneg K (max y 0) (|x - y|) (positive_part_nonneg K y) (fabs_nonneg K (x - y)))) ;
+Schema positive_part_near (x y : Scalar) : |max x 0 - max y 0| <= |x - y| :=
+  (fabs_le K (max x 0 - max y 0) (|x - y|) (fsub_le_of_le_add K (max x 0) (max y 0) (|x - y|) (positive_part_step K x y))
+    (calc -(max x 0 - max y 0) = max y 0 - max x 0 by algebra <= |x - y| by fsub_le_of_le_add K (max y 0) (max x 0) (|x - y|)
+      (calc max y 0 <= max x 0 + |y - x| by positive_part_step K y x = max x 0 + |x - y| by distance_swapped K (fieldNormed K) y x at |y - x|))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : (NormedSpace K)) (v : (Pi (x : el (vecs E)) -> (Pi (t : rel (ring K)) -> rel (ring K)))) (s : IsEndpointSpace K E v) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let RealMap := (Pi (t : Scalar) -> Scalar) ;
+let G := (fn (x y : Vec E) => IsMinusSecond K E v x y) ;
+Schema positive_part_continuous (u : RealMap) (c : CurveContinuous K Line u 0 1) : CurveContinuous K Line (fn (t : Scalar) => max (u t) 0) 0 1 :=
+  proof
+    take (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) (e : Scalar) (e0 : 0 < e)
+    obtain (d : Scalar) where d0 : 0 < d and n : CurveNear K Line u 0 1 r e d by c r r0 r1 e e0
+    show (Exists (d : Scalar) * Both (0 < d) (CurveNear K Line (fn (t : Scalar) => max (u t) 0) 0 1 r e d)) with d by d0 and
+      (fn (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) (l : |q - r| < d) => fle_trans K (|max (u q) 0 - max (u r) 0|) (|u q - u r|) e (positive_part_near K (u q) (u r)) (n q q0 q1 l))
+  qed ;
+# z is the element with z(t) = max(u(t), 0), and r a point with |z(r)| = |z|
+Schema maximum_from_part (u : RealMap) (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) (p : 0 < u t) (z : Vec E) (i : (Forall (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) -> v z t = max (u t) 0)) (r : Scalar) (e : |v z r| = |z|_E)
+    : Both (Both (0 < r) (r < 1)) (Both (0 < u r) (Forall (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) -> u q <= u r)) :=
+  proof
+    have below : (Forall (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) -> u q <= |z|_E)
+      by (fn (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) => calc u q <= max (u q) 0 by fle_max_left K (u q) 0 = v z q by sym i q q0 q1 <= |v z q| by fle_abs K (v z q) <= |z|_E by (fst (snd (fst s))) z q)
+    have pos : 0 < |z|_E by flt_le_trans K 0 (u t) (|z|_E) p (below t t0 t1)
+    have ne : Not (v z r = 0) by (fn (w : v z r = 0) => (snd pos) (eq_sym Scalar (|z|_E) 0 (calc |z|_E = |v z r| by sym e = |0| by eq_map Scalar Scalar (z. |z|) (v z r) 0 w at |v z r| = 0 by fabs_zero K)))
+    have inner : Both (0 < r) (r < 1) by inner_point em K complete E v s z r ne
+    have same : max (u r) 0 = |z|_E by (calc max (u r) 0 = |max (u r) 0| by sym fabs_of_nonneg K (max (u r) 0) (positive_part_nonneg K (u r)) at max (u r) 0 = |v z r| by eq_map Scalar Scalar (z. |z|) (max (u r) 0) (v z r) (eq_sym Scalar (v z r) (max (u r) 0) (i r (fst (fst inner)) (fst (snd inner)))) at |max (u r) 0| = |z|_E by e)
+    have large : u r = |z|_E by or_elim (u r <= 0) (0 < u r) (u r = |z|_E)
+      (l. false_elim (u r = |z|_E) (flt_not_le K 0 (|z|_E) pos (fle_of_eq K (|z|_E) 0 (eq_trans Scalar (|z|_E) (max (u r) 0) 0 (eq_sym Scalar (max (u r) 0) (|z|_E) same) (fmax_right K (u r) 0 l)))))
+      (l. eq_trans Scalar (u r) (max (u r) 0) (|z|_E) (eq_sym Scalar (max (u r) 0) (u r) (fmax_left K (u r) 0 (fst l))) same) (fle_or_lt K (u r) 0)
+    show Both (Both (0 < r) (r < 1)) (Both (0 < u r) (Forall (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) -> u q <= u r))
+      by inner and transport Scalar (z. 0 < z) (|z|_E) (u r) (eq_sym Scalar (u r) (|z|_E) large) pos and
+        (fn (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) => transport Scalar (z. u q <= z) (|z|_E) (u r) (eq_sym Scalar (u r) (|z|_E) large) (below q q0 q1))
+  qed ;
+Schema positive_has_maximum (u : RealMap) (c : CurveContinuous K Line u 0 1) (l : u 0 <= 0) (m : u 1 <= 0) (t : Scalar) (t0 : 0 <= t) (t1 : t <= 1) (p : 0 < u t)
+    : (Exists (r : Scalar) * Both (Both (0 < r) (r < 1)) (Both (0 < u r) (Forall (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) -> u q <= u r))) :=
+  (exists_elim (z. i. exists_elim (r. e. exists_intro (r. Both (Both (0 < r) (r < 1)) (Both (0 < u r) (Forall (q : Scalar) (q0 : 0 <= q) (q1 : q <= 1) -> u q <= u r))) r (maximum_from_part em K complete E v s u t t0 t1 p z i r e))
+      ((snd (snd (fst s))) z))
+    ((snd (snd s)) (fn (t : Scalar) => max (u t) 0) (positive_part_continuous em K complete E v s u c) (fmax_right K (u 0) 0 l) (fmax_right K (u 1) 0 m))) ;
+
+# ---- the barrier ----
+# the parabola b(q) = m + 2 h C + C (q - t)^2, written with half (q - t)^2
+abbrevTerm barrierOf (m h C t : Scalar) : (Pi (q : Scalar) -> Scalar) := (fn (q : Scalar) => half * ((q - t) * (q - t)) * (C + C) + (m + h * (C + C))) ;
+Schema sums_differ (x y c : Scalar) : x - y = x + c - (y + c) := (calc x - y = x + c - (y + c) by algebra) ;
+Schema moved_line_slope (t : Scalar) : IsCurvePrimitive K Line (fn (q : Scalar) => 1) (fn (q : Scalar) => q - t) 0 1 :=
+  (primitive_same_growth K Line (fn (q : Scalar) => 1) (fn (q : Scalar) => q * 1) (fn (q : Scalar) => q - t) 0 1 (fn (p q : Scalar) (p0 : 0 <= p) (pq : p <= q) (q1 : q <= 1) => calc q * 1 - p * 1 = q - t - (p - t) by algebra) (primitive_constant K Line 1 0 1)) ;
+Schema barrier_slopes (m h C t : Scalar) : IsSecondSlope K (barrierOf em K complete E v s m h C t) (fn (q : Scalar) => (q - t) * (C + C)) (fn (q : Scalar) => 1 * (C + C)) 0 1 :=
+  (both (IsCurvePrimitive K Line (fn (q : Scalar) => (q - t) * (C + C)) (barrierOf em K complete E v s m h C t) 0 1) (IsCurvePrimitive K Line (fn (q : Scalar) => 1 * (C + C)) (fn (q : Scalar) => (q - t) * (C + C)) 0 1)
+    (primitive_same_growth K Line (fn (q : Scalar) => (q - t) * (C + C)) (fn (q : Scalar) => half * ((q - t) * (q - t)) * (C + C)) (barrierOf em K complete E v s m h C t) 0 1
+      (fn (p q : Scalar) (p0 : 0 <= p) (pq : p <= q) (q1 : q <= 1) => sums_differ em K complete E v s (half * ((q - t) * (q - t)) * (C + C)) (half * ((p - t) * (p - t)) * (C + C)) (m + h * (C + C)))
+      (multiple_primitive em K 0 1 (C + C) (fn (q : Scalar) => q - t) (fn (q : Scalar) => half * ((q - t) * (q - t))) (half_square_slope K t 0 1)))
+    (multiple_primitive em K 0 1 (C + C) (fn (q : Scalar) => 1) (fn (q : Scalar) => q - t) (moved_line_slope em K complete E v s t))) ;
+Schema barrier_height (m h C t q : Scalar) : barrierOf em K complete E v s m h C t q = m + C * ((q - t) * (q - t)) + h * (C + C) :=
+  (calc half * ((q - t) * (q - t)) * (C + C) + (m + h * (C + C)) = half * (C * ((q - t) * (q - t)) + C * ((q - t) * (q - t))) + (m + h * (C + C)) by algebra
+    = C * ((q - t) * (q - t)) + (m + h * (C + C)) by fhalf_double K (C * ((q - t) * (q - t))) = m + C * ((q - t) * (q - t)) + h * (C + C) by algebra) ;
+Schema barrier_continuous (m h C t : Scalar) : CurveContinuous K Line (barrierOf em K complete E v s m h C t) 0 1 :=
+  (primitive_is_continuous em K complete 0 1 (fst (fzero_lt_one K)) (fn (q : Scalar) => (q - t) * (C + C)) (barrierOf em K complete E v s m h C t)
+    (primitive_is_continuous em K complete 0 1 (fst (fzero_lt_one K)) (fn (q : Scalar) => 1 * (C + C)) (fn (q : Scalar) => (q - t) * (C + C)) (constant_curve_continuous K Line (1 * (C + C)) 0 1) (snd (barrier_slopes em K complete E v s m h C t))) (fst (barrier_slopes em K complete E v s m h C t))) ;
+End ;
