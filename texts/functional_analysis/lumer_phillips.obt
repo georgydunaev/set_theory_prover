@@ -35,7 +35,7 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (G(x : el (vecs E))(y : el (vecs E)) : prop) (k : KeepsCombinations K E (x. y. G x y)) (a1 : GrowsByAllSteps em K E (x. y. G x y) k) ;
 open normed_signs K ;
 # two solutions are at most as far from each other as the right sides
-Schema solutions_near (h : Scalar) (h0 : 0 < h) (z z' y y' v v' : Vec E) (g : G z y) (g' : G z' y') (e : z +_E h \Scaling_E y =_E v) (e' : z' +_E h \Scaling_E y' =_E v') : |z -_E z'|_E <= |v -_E v'|_E :=
+Schema resolved_points_near (h : Scalar) (h0 : 0 < h) (z z' y y' v v' : Vec E) (g : G z y) (g' : G z' y') (e : z +_E h \Scaling_E y =_E v) (e' : z' +_E h \Scaling_E y' =_E v') : |z -_E z'|_E <= |v -_E v'|_E :=
   (transport (Vec E) (u. |z -_E z'|_E <= |u|_E) (z -_E z' +_E h \Scaling_E (y -_E y')) (v -_E v')
     (calc z -_E z' +_E h \Scaling_E (y -_E y') =_E z -_E z' +_E (h \Scaling_E y -_E h \Scaling_E y') by scaled_sub K E h y y'
       =_E z +_E h \Scaling_E y -_E (z' +_E h \Scaling_E y') by algebra =_E v -_E (z' +_E h \Scaling_E y') by e =_E v -_E v' by e')
@@ -62,7 +62,7 @@ Schema right_sides_size (u : Vec E) (c q : Scalar) (b : |c| <= q) (x x' : Vec E)
     (fmul_le_right K (|c|) q (|x -_E x'|_E) (norm_nonneg K E (x -_E x')) b)) ;
 Schema moved_solutions_near (h a q : Scalar) (h0 : 0 < h) (b : |1 - a| <= q) (w x x' z z' : Vec E) (s : IsMovedSolution em K E (x. y. G x y) k h a w x z) (s' : IsMovedSolution em K E (x. y. G x y) k h a w x' z') : |z -_E z'|_E <= q * |x -_E x'|_E :=
   (exists_elim (y. i. (exists_elim (y'. i'. (fle_trans K (|z -_E z'|_E) (|a \Scaling_E w +_E (1 - a) \Scaling_E x -_E (a \Scaling_E w +_E (1 - a) \Scaling_E x')|_E) (q * |x -_E x'|_E)
-      (solutions_near em K E (x. y. G x y) k a1 h h0 z z' y y' (a \Scaling_E w +_E (1 - a) \Scaling_E x) (a \Scaling_E w +_E (1 - a) \Scaling_E x') (fst i) (fst i') (snd i) (snd i'))
+      (resolved_points_near em K E (x. y. G x y) k a1 h h0 z z' y y' (a \Scaling_E w +_E (1 - a) \Scaling_E x) (a \Scaling_E w +_E (1 - a) \Scaling_E x') (fst i) (fst i') (snd i) (snd i'))
       (right_sides_size em K E (x. y. G x y) k a1 (a \Scaling_E w) (1 - a) q b x x'))) s')) s) ;
 # from h y = a (w - x) - ... : a solution of the moved equation with z = x is a solution for h/a
 Schema fixed_is_solution (h a : Scalar) (a0 : 0 < a) (w x y : Vec E) (e : x +_E h \Scaling_E y =_E a \Scaling_E w +_E (1 - a) \Scaling_E x) : x +_E (h * inv a) \Scaling_E y =_E w :=
