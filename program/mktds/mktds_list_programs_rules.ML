@@ -95,7 +95,8 @@ struct
         val goal = oimp before_ (every after_)
         val joined = oimp vf after_
         (* all_b k: a derivation of "for all y, b" from the premise k that a rule makes first *)
-        fun rule side premises make all_b = QR.composed [] rule_inputs side (premises @ [oimp vg (every vf)]) goal (fn {made, general, ...} => fn us => fn done =>
+        fun rule side premises make all_b = QR.composed [] rule_inputs side (premises @ [oimp vg (every vf)]) goal
+              (fn {made, general, ...} => fn us => fn done =>
           make made us (fn p1 => general h_name p1 (fn p1 =>
           made [] (Lam (vb, Lam (vf, QR.and_intro (vb, vf) (Assumed vb) (Assumed vf)))) (oimp vb joined) (fn p2 => general h_name p2 (fn p2 =>
             let val n = length us
