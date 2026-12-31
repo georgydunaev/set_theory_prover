@@ -1,18 +1,15 @@
 (* program/mktds/mktds_listed_consistency.ML: if PA with the axioms that a program p lists is consistent, it does not prove its own consistency as one
    formula. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_program_runs.ML.dev.md. *)
 use "mktds/mktds_listed_provability.ML";
-use "mktds/mktds_arithmetic_extensions.ML";
 structure MKTDSListedConsistency =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure AA = MKTDSAddedAxioms
-    structure AX = MKTDSAddedAxiom
     structure F = MKTDSArithmeticFormulas
     structure M = MKTDSArithmeticNumbers
     structure OP = MKTDSOpenProvability
-    structure OW = MKTDSOperatorWithAxiom
     structure PC = MKTDSProvabilityConditions
     structure Pr = MKTDSProvability
     structure R = MKTDSExtensionTruth
@@ -38,7 +35,7 @@ struct
     val sf = is_set [A.member_set hk] (oimp vk code_bot)
     val box = Pr.box
     (* k a conjunction of axioms that p lists. PA proves: if k --> falsity is provable in PA, falsity is provable from the axioms that p lists *)
-    val consistency_of_assumption =
+    val passes_on =
       let
         val i = oimp vk code_bot
         val pi = box_is_plain sf
@@ -60,45 +57,13 @@ struct
           in impE (iffE2 reading_) (renamed_to (#2 (F.sides reading_)) th) end)
         val th = (proved_by_completeness (plain_implication (pi, ps)) th)
       in OP.at_quotations (OP.for_closed [hr, hs] (impIs [OP.own (r, code_bot), OP.own (s, vp)] th)) [hbot, tp] end
-    val inconsistency = LP.code_listed_provable (Pr.quotation vp, Pr.quotation code_bot)
-    val consistency = oneg inconsistency                     (* "falsity is not provable from the axioms that p lists" *)
+    val inconsistency = LP.code_listed_provable (Pr.quotation vp, Pr.quotation code_bot)              (* "falsity is provable from the axioms that p lists" *)
+    val inconsistency_is_set =
+      A.member_set (allInE (allInE (OP.for_closed [hs, hr] (R.over [] (LP.code_listed_provable (s, r)))) (closed_number (quotation_number tp))) (closed_number (quotation_number hbot)))
     val listed_theory_does_not_prove_consistency =     (* p in programs, if the theory is consistent *)
-      let
-        val T = PR.listed_theory vp
-        val (i, p) = (oimp vk code_bot, inconsistency)
-        val box_i = box i
-        val sk = A.member_set hk
-        val si = is_set [sk] i
-        val s_bot = is_set [] code_bot
-        val sp = A.member_set (allInE (allInE (OP.for_closed [hs, hr] (R.over [] (LP.code_listed_provable (s, r)))) (closed_number (quotation_number tp))) (closed_number (quotation_number hbot)))
-        val sb = A.member_set (box_is_plain si)
-        val law = impE (allE (PR.listed_axioms vp) (allE pa AA.deduction_theorem)) A.arithmetic_is_theory         (* for each set c: T proves c <-> some conjunction .. *)
-        fun of_set su = case concl su of Node (_, _, [u]) => u | _ => raise MKTDS "listed_consistency"
-        fun at_T u q = move (fn w => iff (proves w u) q) (sym (unfold [] T))
-        fun law_at su = let val th = allSetE law su in at_T (of_set su) (#2 (F.sides th)) th end
-        val extension = AX.with_axiom pa vk
-        val law_k = impE (allE pa AX.deduction_theorem) A.arithmetic_is_theory
-        fun in_extension su = at_with [sk, su] [vk, of_set su] law_k                                 (* PA with k proves c <-> PA proves k --> c *)
-        val h = assume (consistent T)
-        val no_falsity = open_def h
-        val from_k =                     (* PA does not prove k --> "falsity is not provable from the axioms" *)
-          let
-            val given_ = assume (proves pa (oimp vk consistency))
-            val th = A.in_pa [sk, sp, sb] (oimp vk (oneg box_i)) (Lam (vk, Lam (box_i, App (App (Known given_, Hyp vk), App (Known consistency_of_assumption, Hyp box_i)))))
-            val th = impE (iffE2 (in_extension (is_set [sb] (oneg box_i)))) th
-            val con = close_def_with [] (consistent extension)
-                  (let val bad = assume (proves extension code_bot)
-                       val th = impE (iffE1 (in_extension s_bot)) bad
-                       val back = iffE2 (law_at s_bot)
-                       val some = (case concl back of Node (_, _, [q, _]) => q | _ => raise MKTDS "listed_consistency")
-                       val falsity = impE back (case some of Node (_, [x], [_, q]) => exInI x q hk th | _ => raise MKTDS "listed_consistency")
-                   in notI (concl bad) (notE no_falsity falsity) end)
-            val no = impE (allSetE MKTDSArithmeticExtensions.extension_does_not_prove_consistency sk) con
-            val formula = (case concl no of Node (_, _, [Node (_, _, [_, q])]) => q | _ => raise MKTDS "listed_consistency")
-            val e = trans (unfold [] formula) (cong oneg (trans (OW.value_at PC.provability_is_operator (A.member_set hk) (is_set [] code_bot)) (allSetE PC.arithmetic_provability_value si)))
-          in allInI k assumptions (impI (concl given_) (notE no (move (proves extension) (sym e) th))) end
-        val said = assume (proves T consistency)
-        val th = members (impE (iffE1 (law_at (is_set [sp] consistency))) said, fn (hk', th) => impE (allInE from_k hk') th)
-      in allInI (V "p") MKTDSTreePrograms.programs (impI (concl h) (notI (concl said) th)) end
+      let val h = assume (consistent (PR.listed_theory vp))
+      in allInI (V "p") MKTDSTreePrograms.programs (impI (concl h)
+           (PC.second_incompleteness_over_arithmetic {theory = PR.listed_theory vp, assumptions = assumptions, inconsistency = inconsistency}
+              {consistent = h, inconsistency_is_set = inconsistency_is_set, proved_from = PR.proved_from_listed_axioms, k = k, h_k = hk, passes_on = passes_on})) end
   end
 end;
