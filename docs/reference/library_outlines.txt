@@ -221,6 +221,7 @@ integration/l2_multiplier | Multiplication by a bounded function on L^2
 integration/l2_pulled | Unitary operators from maps that keep integrals
 integration/l2_power_space | L^2(K^n) for complex and real functions
 integration/l2_unbounded_multiplier | Multiplication by an unbounded function on L^2
+integration/l2_multiplier_bound | Multiplication by a function that is bounded below
 integration/l2_multiplier_spectrum | The spectrum of a multiplication operator
 integration/power_multiplier | Multiplication operators on L^2(K^n)
 integration/null_slices | A closed set with null slices is a null set
@@ -742,6 +743,12 @@ functional_analysis/function_vectors | Real functions as vectors, and the operat
 functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
 functional_analysis/smooth_slopes | Smooth functions near a C^1 function and near its derivative
 functional_analysis/compact_slopes | The operator i d/dt on the line and on the half line
+functional_analysis/line_exponential | The function e^(-t) on the whole line
+functional_analysis/slope_defects | The functions f' - r f, for C^1 functions f with compact support
+functional_analysis/weighted_defects | The solutions of T* w = conj(s) w for i d/dt, from the integral of a weight
+functional_analysis/decay_weights | The integrals of e^t h(t) and e^(-t) h(t) over the half line
+functional_analysis/half_line_derivative | The operator i d/dt on the half line has no self-adjoint extension
+functional_analysis/semibounded_examples | The Laplacian with a potential that is bounded below
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
@@ -1088,12 +1095,22 @@ mktds/mktds_open_provability | Provable at each numeral
 open_provability takes a formula a with the variable n to "a is provable at the numeral of n". It is a provability operator too. The steps before it: if x is no proof of a formula, Peano arithmetic proves so for the numeral of x.
 mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
+mktds/mktds_proof_notions | The formula "t is the least proof"
+The search for the least proof needs this formula. It has it for Peano arithmetic here, and below for Peano arithmetic with the axioms that a program lists.
 mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotation
 mktds/mktds_least_proof_search | A program searches for the least proof of "n is no proof of falsity"
 mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after another
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+mktds/mktds_number_programs | The usual primitive recursive functions of numbers
+A program is made from 0, the successor, projections, composition and primitive recursion. (j, (l, y)) in number_computations means that the function j has the value y for the list l of arguments. The numbers are the numerals of Peano arithmetic.
+mktds/mktds_number_tree_programs | They are computed by programs on trees
+mktds/mktds_number_tables | Finding an entry of a table by its number
+mktds/mktds_number_simulation | Programs on trees are such functions on the numbers of the trees
+mktds/mktds_number_functions | Both notions of primitive recursion agree
+A function from numerals to numerals has a program on trees exactly if it is primitive recursive in the usual sense. So the selector for the consistency of Peano arithmetic is.
+mktds/mktds_natural_numerals | The numerals are a copy of the natural numbers
 mktds/mktds_iteration | An operation repeated n times
 mktds/mktds_extension_assignments | A number that gives values to variables
 mktds/mktds_extension_term_values | The value of a term
@@ -1119,6 +1136,13 @@ mktds/mktds_inner_examples | Example 3 in Peano arithmetic
 Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
 mktds/mktds_inner_schemes | Proposition 2(i) in Peano arithmetic
 If Peano arithmetic proves "for all n, a", the scheme a(0), a(1), ... has a selector that it verifies.
+mktds/mktds_two_sequences | Two sequences, each defined from the other
+mktds/mktds_formula_levels | The levels of formulas
+The formulas Σₙ and Πₙ of Peano arithmetic. For n = 0 all quantifiers are bounded. A formula Σₙ₊₁ is a block of quantifiers "for some" before a formula Πₙ, and Πₙ₊₁ a block "for all" before a formula Σₙ.
+mktds/mktds_quantifier_prefix | n quantifiers before a formula
+The quantifiers alternate between "for some" and "for all". Before a formula Σ₁ they make a formula Σₙ₊₁.
+mktds/mktds_prefix_truth | Such a formula as a game
+A formula with n quantifiers before it is true exactly if the player "for some" can win a game of n moves.
 mktds/mktds_set_provability | ZF proves its own consistency scheme
 For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom
@@ -1133,6 +1157,7 @@ mktds/mktds_listed_provability | Each such theory proves its own consistency sch
 For each number n, theory_listed_by(p) proves that "n is no proof of falsity in this theory" is provable in it.
 mktds/mktds_listed_consistency | No such theory proves its consistency as one formula
 If theory_listed_by(p) is consistent, it does not prove "falsity is not provable in this theory".
+mktds/mktds_listed_proof_notion | The formula "t is the least proof" for such a theory
 mktds/mktds_listed_selector | The selector of each such theory is primitive recursive
 least_listed_proof_selector(p) gives for each numeral n the least proof of "n is no proof of falsity in theory_listed_by(p)" in this theory, as a numeral. One program on trees computes it, as for Peano arithmetic.
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
@@ -1145,6 +1170,8 @@ mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
+mktds/mktds_tower_program | The union of these theories proves its own consistency scheme
+One program lists the axioms of the union, so section 4.1 of the paper holds for it. The union proves for each number n that "n is no proof of falsity in the union" is provable in the union, and it does not prove its consistency as one formula.
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
 mktds/mktds_element_induction | Induction on the elements of sets

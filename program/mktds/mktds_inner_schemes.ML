@@ -2,6 +2,8 @@
    and PA proves for all x that s(x) is a proof of a at the numeral of x. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_invariant_statements.ML.dev.md. *)
 use "mktds/mktds_inner_examples.ML";
+use "mktds/mktds_consistency_selector.ML";
+use "mktds/mktds_proof_notions.ML";
 structure MKTDSInnerSchemes =
 struct
   local
@@ -61,7 +63,7 @@ struct
     (* for some y: y is s(n_), y is a proof of the formula with the number r at the numeral of n_, and each w that is s(n_) is y *)
     fun has_selected_proof (p, r) =
       let val (y, w) = (A.variable F.y_, A.variable F.w_)
-      in R.exists F.y_ (sy "code_and" [sy "code_and" [selects_instance (p, r, y), code_proof_at (r, y)], A.forall F.w_ (oimp (selects_instance (p, r, w)) (A.equal w y))]) end
+      in R.exists F.y_ (sy "code_and" [sy "code_and" [selects_instance (p, r, y), MKTDSArithmeticProofNotion.proof_at (r, y)], A.forall F.w_ (oimp (selects_instance (p, r, w)) (A.equal w y))]) end
     val strong_proof_gives_selector_in_arithmetic =      (* u and a trees, u a proof of "for all n_, a": PA proves this for all n_ *)
       let
         val all_ = A.forall bound_name va

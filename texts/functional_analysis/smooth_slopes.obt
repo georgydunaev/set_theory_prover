@@ -177,16 +177,19 @@ Schema scaled_hump_is_unit (ea : s * a + (-c) = -1) (eb : s * b + (-c) = 1) : Is
       (scaled_hump_primitive em complete O h av a b p s0)) (both t1 (both (fst s0) (fn (t : Scalar) => scaled_hump_bounded em complete O h av a b p s0)))
   qed ;
 End ;
-# A smooth function with the integral 1.
-Schema unit_hump_of_scale (s : Scalar) (s0 : 0 < s) (w : s * b - s * a = 1 + 1) :
-  (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
+# A smooth function with the integral 1 and values between -s and s.
+Schema unit_hump_with_bound (s : Scalar) (s0 : 0 < s) (w : s * b - s * a = 1 + 1) :
+  (Exists (g G : RealMap) * IsUnitHump em K complete O F h av a b g G s) :=
   proof
     obtain (P : RealMap) where p by av
     let c := (s * a + 1)
-    show (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) by
-      exists_intro (fn (t : Scalar) => s * (copyOf K F s c) t) (exists_intro (fn (t : Scalar) => P (s * t + (-c))) (exists_intro s (scaled_hump_is_unit p s0
-        hump_left_end (hump_right_end w))))
+    show (Exists (g G : RealMap) * IsUnitHump em K complete O F h av a b g G s) by
+      exists_intro (fn (t : Scalar) => s * (copyOf K F s c) t) (exists_intro (fn (t : Scalar) => P (s * t + (-c))) (scaled_hump_is_unit p s0
+        hump_left_end (hump_right_end w)))
   qed ;
+Schema unit_hump_of_scale (s : Scalar) (s0 : 0 < s) (w : s * b - s * a = 1 + 1) :
+  (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
+  (exists_elim (g. q. exists_elim (G. q. exists_intro g (exists_intro G (exists_intro s q))) q) (unit_hump_with_bound em complete O h av s0 w)) ;
 Schema unit_hump (l : a < b) : (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
   (unit_hump_of_scale (fmul_pos (finv_pos (fsub_pos l)) (fadd_pos_right (fst (fzero_lt_one K)) fzero_lt_one)) (two_over_length l)) ;
 Schema smooth_is_curve (g : RealMap) (p : Smooth a b g) (u v : Scalar) : CurveContinuous K Line g u v :=

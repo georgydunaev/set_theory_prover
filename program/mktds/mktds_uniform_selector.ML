@@ -27,6 +27,7 @@ use "mktds/mktds_extension_open_formulas.ML";
 use "mktds/mktds_extension_assignments.ML";
 use "mktds/mktds_open_provability.ML";
 use "mktds/mktds_consistency_selector.ML";
+use "mktds/mktds_proof_notions.ML";
 use "mktds/mktds_inner_runs.ML";
 use "mktds/mktds_inner_examples.ML";
 use "mktds/mktds_truth_definitions.ML";
@@ -209,7 +210,7 @@ struct
     (* for some y: p gives y, y is a proof of the formula with the number r at the numeral of n_, and each w that p gives is y *)
     fun has_uniform_proof (p, r) =
       let val (y, w) = (variable F.y_, variable F.w_)
-      in R.exists F.y_ (sy "code_and" [sy "code_and" [program_selects (p, y), code_proof_at (r, y)], A.forall F.w_ (oimp (program_selects (p, w)) (A.equal w y))]) end
+      in R.exists F.y_ (sy "code_and" [sy "code_and" [program_selects (p, y), MKTDSArithmeticProofNotion.proof_at (r, y)], A.forall F.w_ (oimp (program_selects (p, w)) (A.equal w y))]) end
     val no_proof_ = oneg (code_proof_of falsity_quoted)                              (* the formula "n_ is no proof of falsity" *)
     fun at_term t = sy "code_for_term" [no_proof_, t]
     fun verified s = shows (A.forall F.n_ (has_uniform_proof (Pr.quotation s, Pr.quotation no_proof_)))

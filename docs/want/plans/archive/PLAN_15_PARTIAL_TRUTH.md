@@ -2,8 +2,7 @@
 
 Item 3 of issue #39: Section 3 of S. Artemov, arXiv:2403.12272, read on 2026-12-30.
 
-State, 2026-12-31: both stages are built. Stage A: `program/mktds/mktds_partial_truth.ML` and `mktds_contentual_proofs.ML` with the files that their notes name. Stage B, by a shorter way than the one below: `program/mktds/mktds_uniform_selector.ML`, notes in
-`mktds_invariant_statements.ML.dev.md`. The selector that was
+State, 2026-12-30: stage A is built, `program/mktds/mktds_partial_truth.ML` and `mktds_contentual_proofs.ML` with the files that their notes name. Open: stage B. The selector that was
 there before: `docs/explain/SELECTOR_PROOFS.md`.
 
 ## What the paper does

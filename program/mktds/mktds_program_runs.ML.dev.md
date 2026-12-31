@@ -1,4 +1,4 @@
-# program/mktds/mktds_program_runs.ML, mktds_extension_listed_proofs.ML, mktds_listed_provability.ML, mktds_listed_consistency.ML, mktds_listed_proof_notion.ML, mktds_listed_selector.ML
+# program/mktds/mktds_program_runs.ML, mktds_extension_listed_proofs.ML, mktds_listed_provability.ML, mktds_listed_consistency.ML, mktds_listed_proof_notion.ML, mktds_listed_selector.ML, mktds_tower_program.ML
 
 Section 4.1 of S. Artemov, arXiv:2403.12272, for PA with infinitely many axioms: PA with the axioms that a program lists proves its own consistency scheme, and, if it is
 consistent, not its consistency as one formula. For PA with one more axiom: `mktds_added_axiom.ML.dev.md`.
@@ -35,3 +35,13 @@ consistent, not its consistency as one formula. For PA with one more axiom: `mkt
 - The search is for the least w with "w is a proof in `theory_listed_by(p)`". A proof u of c in PA gives such a w with the empty listing of ⊤. A proof w of ⊥, with the listing v of k and
   the proof u of k ⟶ ⊥, gives a proof of each c from the same v.
 - `[WHY]` That PA itself, and not only the theory, proves which number is the least proof: the statement is about a judgement that PA decides.
+
+## Example 4
+
+- `mktds_tower_program.ML`: some program lists the axioms Con(A(0)), Con(A(1)), ... of the union of `consistency_tower` (`mktds_added_axiom.ML.dev.md`). So the union is a theory of the kind
+  above, and it is consistent. Its scheme and the non-provability of its consistency follow without hypotheses.
+- `[WHY]` The formula A(n + 1) holds a quotation of A(n). A program cannot tell ∅ from {∅}, but their quotations differ. So the programs work on codes (`isEncodingOf`), in which the two
+  differ in shape, and `tree_decoder` gives the tree at the end.
+- `[WHY]` `union_has_listing` says that a program exists and does not name it: the codes of the large closed parts of the formulas are only known to exist (`trees_have_codes`), and writing them
+  down would give a term of the size of the proof predicate of PA.
+- The program is given x and counts the steps to the right in the tree x. So each A(n) is reached, and nothing else.
