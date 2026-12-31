@@ -3,6 +3,7 @@
 # From the author's thesis on Schroedinger operators (#19), theorem on the stability of the density of states (section 6.6).
 #
 #   FollowsSum y p w     for each e > 0, from some n on, the sum p has a value for l(n) that differs from w by at most e
+#   HasFoldedTotal p v   the integral of e^(-|u|) p(|u|) for J is v
 # Proved:
 # - measure_determined: an integral J on the bumps with J f = 0 for f = 0 on the numbers >= 0, for which e^(-t|u|) has the integral l(t) for each t > 0, is the integral I of measure_of_transform.obt;
 # - measures_tend: if the functions l(n)(t) tend to l(t) for each t > 0, then I(n)(f) tends to I(f) for each bump f.
@@ -108,4 +109,74 @@ Schema values_tend (y : Scalar) (y0 : 0 < y) (f : Fn) (v : Scalar) (vn : (Pi (n 
     qed) ;
 Schema measures_tend (I : (Pi (f : NumFun K Scalar) -> Scalar)) (h : GivesTransform K d l I) (In : (Pi (n : Nat) (f : NumFun K Scalar) -> Scalar)) (hn : (Forall (n : Nat) -> GivesTransform K d (ln n) (In n))) (f : Fn) (b : IsBump K (fieldNormed K) f) : TendsTo K (fn (n : Nat) => (In n) f) (I f) :=
   (values_tend K d l i em complete m ln mn points 1 (fzero_lt_one K) f (I f) (fn (n : Nat) => (In n) f) (h f b) (fn (n : Nat) => (hn n) f b)) ;
+End ;
+
+# ---- uniqueness ----
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) (m : IsMonotoneFamily K l)
+  (J : (Pi (f : (NumFun K (rel (ring K)))) -> (rel (ring K)))) (w : BumpIntegral K (fieldNormed K) J)
+  (right : (Forall (f : (NumFun K (rel (ring K)))) (b : IsBump K (fieldNormed K) f) (z : (Forall (u : (rel (ring K))) (u0 : (fle K (rzero (ring K)) u)) -> (Id (rel (ring K)) (f u) (rzero (ring K))))) -> (Id (rel (ring K)) (J f) (rzero (ring K)))))
+  (late : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => IsBump K (fieldNormed K) f) J (lateDecay K d l t) (l t))) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+let Bump := (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) ;
+let Total f T := (IntegralIs K Scalar Bump J f T) ;
+let weighted p := (fn (u : Scalar) => d (1 * |u|) * p (|u|)) ;
+# The integral of e^(-|u|) p(|u|) is v.
+# Example: p(u) = e^(-2u) and v = l(3).
+# Counterexample: the same with v = l(3) + 1.
+abbrevFm HasFoldedTotal (p : NumFun K Scalar) (v : Scalar) := (IntegralIs K Scalar (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) J (fn (u : Scalar) => d (1 * |u|) * p (|u|)) v) ;
+let Folded p v := (HasFoldedTotal K d l i em complete m J w right late p v) ;
+Schema weighted_exponential (t : Scalar) (t0 : 0 <= t) : Folded (fn (a : Scalar) => d (t * a)) (l (t + 1)) :=
+  (integral_is_same em K complete Scalar Bump J w (lateDecay K d l (t + 1)) (l (t + 1)) (late (t + 1) (flt_le_trans (fzero_lt_one K) (fle_eq (refl 1) (calc 1 + t = t + 1 by algebra) (fle_add_nonneg 1 t0)))) (weighted (fn (a : Scalar) => d (t * a)))
+    (fn (u : Scalar) => (eq_trans (eq_map (z. d z) (calc (t + 1) * |u| = 1 * |u| + t * |u| by algebra)) ((snd (fst i)) (1 * |u|) (t * |u|) (fmul_nonneg (fst (fzero_lt_one K)) (fabs_nonneg u)) (fmul_nonneg t0 (fabs_nonneg u)))))) ;
+Schema folded_added (q q' : Fn) (a a' : Scalar) (h : Folded q a) (h' : Folded q' a') : Folded (fn (x : Scalar) => q x + q' x) (a + a') :=
+  (integral_is_same em K complete Scalar Bump J w (fn (u : Scalar) => (weighted q) u + (weighted q') u) (a + a') (integral_is_sum em K complete Scalar Bump J w (weighted q) a h (weighted q') a' h') (weighted (fn (x : Scalar) => q x + q' x))
+      (fn (u : Scalar) => (calc d (1 * |u|) * q (|u|) + d (1 * |u|) * q' (|u|) = d (1 * |u|) * (q (|u|) + q' (|u|)) by algebra))) ;
+Schema folded_scaled (c : Scalar) (q : Fn) (a : Scalar) (h : Folded q a) : Folded (fn (x : Scalar) => c * q x) (c * a) :=
+  (integral_is_same em K complete Scalar Bump J w (fn (u : Scalar) => c * (weighted q) u) (c * a) (integral_is_multiple em K complete Scalar Bump J w c (weighted q) a h) (weighted (fn (x : Scalar) => c * q x))
+      (fn (u : Scalar) => (calc c * (d (1 * |u|) * q (|u|)) = d (1 * |u|) * (c * q (|u|)) by algebra))) ;
+Schema folded_same (q q' : Fn) (a : Scalar) (e : (Forall (x : Scalar) (x0 : 0 <= x) -> q x = q' x)) (h : Folded q a) : Folded q' a :=
+  (integral_is_same em K complete Scalar Bump J w (weighted q) a h (weighted q') (fn (u : Scalar) => (eq_map (z. d (1 * |u|) * z) (e (|u|) (fabs_nonneg u))))) ;
+Schema folded_total (p : Fn) (v : Scalar) (s : IsExpSum K d l 1 p v) : Folded p v :=
+  (s (fn (q : Fn) (a : Scalar) => Folded q a) (fn (t : Scalar) (t0 : 0 <= t) => weighted_exponential K d l i em complete m J w right late t t0)
+    (fn (q q' : Fn) (a a' : Scalar) (h : Folded q a) (h' : Folded q' a') => folded_added K d l i em complete m J w right late q q' a a' h h')
+    (fn (c : Scalar) (q : Fn) (a : Scalar) (h : Folded q a) => folded_scaled K d l i em complete m J w right late c q a h)
+    (fn (q q' : Fn) (a : Scalar) (e : (Forall (x : Scalar) (x0 : 0 <= x) -> q x = q' x)) (h : Folded q a) => folded_same K d l i em complete m J w right late q q' a e h)) ;
+# f(|u|)
+Schema mirrored_bump (f : Fn) (b : Bump f) : Bump (fn (u : Scalar) => f (|u|)) :=
+  (exists_elim (N. a. (exists_elim (R. h. (make_bump K (fieldNormed K) (fn (u : Scalar) => f (|u|)) N R (fst (fst h)) (snd (fst h))
+    (fn (x y : Scalar) => (fle_trans ((fst (snd h)) (|x|) (|y|)) (fmul_le (fst (fst h)) (abs_moves_less K x y))))
+    (fn (x : Scalar) (o : R <= |x|) => ((snd (snd h)) (|x|) (fle_trans o (fle_abs K (|x|))))))) a)) b) ;
+Schema mirrored_integral (f : Fn) (b : Bump f) : J f = J (fn (u : Scalar) => f (|u|)) :=
+  proof
+    let g := (fn (u : Scalar) => f (|u|))
+    have h : Both (Bump (fn (u : Scalar) => f u - g u)) (J (fn (u : Scalar) => f u - g u) = J f - J g) by simple_difference K Scalar Bump J w f b g (mirrored_bump K d l i em complete m J w right late f b)
+    have z : J f - J g = 0 by eq_trans (eq_sym (snd h)) (right (fn (u : Scalar) => f u - g u) (fst h) (fn (u : Scalar) (u0 : 0 <= u) => (calc f u - f (|u|) = f u - f u by fabs_of_nonneg K u u0 = 0 by algebra)))
+    show J f = J g by calc J f = (J f - J g) + J g by algebra = 0 + J g by z = J g by algebra
+  qed ;
+Schema unit_weight : Total (fn (u : Scalar) => d (1 * |u|)) (l 1) := (late 1 (fzero_lt_one K)) ;
+Schema mirrored_total (f : Fn) (b : Bump f) : Total (fn (u : Scalar) => f (|u|)) (J f) :=
+  (transport (z. Total (fn (u : Scalar) => f (|u|)) z) (eq_sym (mirrored_integral K d l i em complete m J w right late f b)) (integral_is_simple em K complete Scalar Bump J w (fn (u : Scalar) => f (|u|)) (mirrored_bump K d l i em complete m J w right late f b))) ;
+Schema near_totals (P Q W : Fn) (a b c e : Scalar) (hP : Total P a) (hQ : Total Q b) (hW : Total W c) (h : (Forall (u : Scalar) -> |P u - Q u| <= e * W u)) : |a - b| <= e * c :=
+  (near_from_both K d l i em complete m 1 (fzero_lt_one K) a b (e * c)
+    (integral_is_monotone em K complete Scalar Bump J w P a hP (fn (u : Scalar) => Q u + e * W u) (b + e * c) (integral_is_sum em K complete Scalar Bump J w Q b hQ (fn (u : Scalar) => e * W u) (e * c) (integral_is_multiple em K complete Scalar Bump J w e W c hW))
+      (fn (u : Scalar) => below_from_near K d l i em complete m 1 (fzero_lt_one K) (P u) (Q u) e (W u) (h u)))
+    (integral_is_monotone em K complete Scalar Bump J w Q b hQ (fn (u : Scalar) => P u + e * W u) (a + e * c) (integral_is_sum em K complete Scalar Bump J w P a hP (fn (u : Scalar) => e * W u) (e * c) (integral_is_multiple em K complete Scalar Bump J w e W c hW))
+      (fn (u : Scalar) => above_from_near K d l i em complete m 1 (fzero_lt_one K) (P u) (Q u) e (W u) (h u)))) ;
+Schema close_total (f p : Fn) (b : Bump f) (e v : Scalar) (c : IsCloseSum K d l 1 f e p v) : |v - J f| <= e * l 1 :=
+  (near_totals K d l i em complete m J w right late (weighted p) (fn (u : Scalar) => f (|u|)) (fn (u : Scalar) => d (1 * |u|)) v (J f) (l 1) e (folded_total K d l i em complete m J w right late p v (fst c)) (mirrored_total K d l i em complete m J w right late f b) (unit_weight K d l i em complete m J w right late) (fn (u : Scalar) => (snd c) (|u|) (fabs_nonneg u))) ;
+Schema two_near (a b x r L : Scalar) (h : |x - a| <= r) (k : |x - b| <= r * L) : |a - b| <= r * (L + 1) :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (calc a - b = (-(x - a)) + (x - b) by algebra)))
+    (fle_trans fabs_triangle (fle_eq (refl (| -(x - a)| + |x - b|)) (calc r + r * L = r * (L + 1) by algebra) (fle_add_both (fle_trans (fle_of_eq (fabs_neg K (x - a))) h) k)))) ;
+Schema value_near_total (f : Fn) (b : Bump f) (v : Scalar) (a : IsTransformValue K d l 1 f v) (e r : Scalar) (e0 : 0 < e) (k : e * (l 1 + 1) <= r) : |v - J f| <= r :=
+  (exists_elim (p. h. (exists_elim (x. y. (fle_trans (two_near K d l i em complete m J w right late v (J f) x e (l 1) (snd y) (close_total K d l i em complete m J w right late f p b e x (fst y))) k)) h)) (a e e0)) ;
+Schema start_value_above : 0 <= l 1 + 1 := (fadd_nonneg (family_nonneg K l m 1 (fzero_lt_one K) 1 (fzero_lt_one K)) (fst (fzero_lt_one K))) ;
+Schema value_is_total (f : Fn) (b : Bump f) (v : Scalar) (a : IsTransformValue K d l 1 f v) (r : Scalar) (r0 : 0 < r) : |v - J f| <= r :=
+  ((fn (s : Both (0 < inv ((l 1 + 1) + 1) * r) (inv ((l 1 + 1) + 1) * r * (l 1 + 1) <= r)) => (value_near_total K d l i em complete m J w right late f b v a (inv ((l 1 + 1) + 1) * r) r (fst s) (snd s))) (share_above K r (l 1 + 1) r0 (start_value_above K d l i em complete m J w right late))) ;
+Schema total_is_value (f : Fn) (b : Bump f) (v : Scalar) (a : IsTransformValue K d l 1 f v) : v = J f :=
+  (fle_antisym (fle_with_room (fn (r : Scalar) (r0 : 0 < r) => (fle_eq (calc (v - J f) + J f = v by algebra) (calc r + J f = J f + r by algebra) (fle_add K (v - J f) r (J f) (fle_trans (fle_abs K (v - J f)) (value_is_total K d l i em complete m J w right late f b v a r r0))))))
+    (fle_with_room (fn (r : Scalar) (r0 : 0 < r) => (fle_eq (calc (-(v - J f)) + v = J f by algebra) (calc r + v = v + r by algebra) (fle_add K (-(v - J f)) r v (fle_trans (fneg_le_abs K (v - J f)) (value_is_total K d l i em complete m J w right late f b v a r r0))))))) ;
+Schema measure_gives_transform : GivesTransform K d l J :=
+  (fn (f : Fn) (b : Bump f) => (exists_elim (v. a. (transport (z. IsTransformValue K d l 1 f z) (total_is_value K d l i em complete m J w right late f b v a) a)) (bump_has_value K d l i em complete m 1 (fzero_lt_one K) f b))) ;
+Schema measure_determined (I : (Pi (f : NumFun K Scalar) -> Scalar)) (g : GivesTransform K d l I) (f : Fn) (b : Bump f) : J f = I f := (eq_sym (total_is_value K d l i em complete m J w right late f b (I f) (g f b))) ;
 End ;
