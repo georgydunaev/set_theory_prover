@@ -133,6 +133,14 @@ abbrevFm RayNear (a : I) (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (X V : Path
 # Counterexample: gam(u) = (|u|, 0) in the plane, which has a corner at u = 0.
 abbrevFm IsUnitRay (gam : (Pi (t : Scalar) -> M)) := (Forall (t : Scalar) ->
   (Exists (a : I) (X V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a gam t X V d))) ;
+# The same near the one time t.
+# Example: gam(u) = (|u|, 0) in the plane and t = 1.
+# Counterexample: the same gam and t = 0.
+abbrevFm RayAt (gam : (Pi (t : Scalar) -> M)) (t : Scalar) := (Exists (a : I) (X V : Path K E) (d : Scalar) * (RayNear K M E I (i. c i) g G a gam t X V d)) ;
+# The same near each time between A and B. What gam is at the other times does not matter.
+# Example: gam(u) = (|u|, 0) in the plane, A = 0 and B = 5.
+# Counterexample: the same gam with A = -1 and B = 1.
+abbrevFm IsRayOn (gam : (Pi (t : Scalar) -> M)) (A B : Scalar) := (Forall (t : Scalar) (i : A < t) (j : t < B) -> (RayAt K M E I (i. c i) g G gam t)) ;
 # M is geodesically complete: each geodesic X of a chart a with the speed 1, given on an open interval around 0, is a part of a unit ray gam for all times.
 # Example: the sphere, or R^n with the usual metric.
 # Counterexample: R^n without the point 0: X(r) = (1 - r, 0, ..., 0) for |r| < 1 would meet 0 at r = 1.
@@ -172,7 +180,7 @@ Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (
       (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
     (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
       (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+      (gam : (Pi (t : (rel (ring K))) -> M)) ;
 open normed_signs K ;
 
 # ---- the length of a part of a ray ----
@@ -187,7 +195,8 @@ Schema ray_part_near (t : Scalar) (a : I) (X V : Path K E) (d : Scalar) (h : (Ra
           (unit_piece em K E complete hE (codomainOf (c a)) (G a) (k a) X V (-d) d (snd (fst h)) ((fst atl) a) (g a) (fst (lc a)) (snd (snd (lc a)))
             (below_zero K d (fst (fst h))) (fst (fst h)) (fst (snd h)) u v (fst (zero_ball_time K d u ul)) uv (snd (zero_ball_time K d v vl))))
         ((snd (snd h)) u ul) ((snd (snd h)) v vl))))) ;
-Schema chain_on_ray (s t : Scalar) (st : s <= t) : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s)) :=
+# [WHY] Said for a ray on an interval, because in rays_go_on.obt the rays are not yet known for all times.
+Schema chain_on_part (A B' : Scalar) (on : (IsRayOn K M E I (i. c i) g G gam A B')) (s t : Scalar) (sA : A < s) (st : s <= t) (tB : t < B') : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s)) :=
   (interval_chain em K complete (s. t. (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s))) s t st
     (fn (x y z : Scalar) (h : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam x) (gam y) (y - x)))
       (h' : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam y) (gam z) (z - y))) =>
@@ -200,12 +209,29 @@ Schema chain_on_ray (s t : Scalar) (st : s <= t) : (ChainLength K M (ManifoldPie
           (fn (v : Scalar) (l : |v - u| < d) =>
           (both (Forall (o : u <= v) -> (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam u) (gam v) (v - u)))
             (Forall (o : v <= u) -> (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam v) (gam u) (u - v)))
-            (fn (o : u <= v) => (ray_part_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray u a X V d h 0 (v - u)
+            (fn (o : u <= v) => (ray_part_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam u a X V d h 0 (v - u)
               (zero_within K d (fst (fst h))) l (fsub_nonneg K u v o) u v (zero_plus K u) (time_apart K v u)))
-            (fn (o : v <= u) => (ray_part_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam ray u a X V d h (v - u) 0 l
+            (fn (o : v <= u) => (ray_part_near em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam u a X V d h (v - u) 0 l
               (zero_within K d (fst (fst h))) (fle_eq K (v - u) (v - u) (u - u) 0 (refl (v - u)) (calc u - u = 0 by algebra) (fle_add K v u (-u) o)) v u
               (time_apart K v u) (zero_plus K u))))))))
-      x3)) x2)) x1)) (ray u)))) ;
+      x3)) x2)) x1)) (on u (flt_le_trans K A s u sA i) (fle_lt_trans K u t B' j tB))))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
+  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
+  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
+      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
+      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
+    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
+      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
+      (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+open normed_signs K ;
+
+Schema chain_on_ray (s t : Scalar) (st : s <= t) : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) (t - s)) :=
+  (chain_on_part em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low gam (s - 1) (t + 1) (fn (u : Scalar) (i : s - 1 < u) (j : u < t + 1) => ray u) s t (fbelow K s 1 (fzero_lt_one K)) st
+    (flt_eq K (t + 0) t (t + 1) (t + 1) (calc t + 0 = t by algebra) (refl (t + 1)) (flt_add_left K 0 1 t (fzero_lt_one K)))) ;
 Schema left_on_ray (q : M) (d : Scalar) (lo : (Forall (L : Scalar) (j : (ChainLength K M (ManifoldPiece K M E I (i. c i) g) (gam 0) q L)) -> d <= L))
   (t : Scalar) (t0 : 0 <= t) (r : (ReachedIn K M (ManifoldPiece K M E I (i. c i) g) (gam t) q (d - t))) :
   (ManifoldDistance K M E I (i. c i) g (gam t) q (d - t)) :=

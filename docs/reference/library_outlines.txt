@@ -386,6 +386,18 @@ functional_analysis/generating_sequence | Countably many generating vectors with
 functional_analysis/level_measurable | A function of r is measurable on the pairs (n, r)
 functional_analysis/multiplication_model | A self-adjoint operator becomes the multiplication by r
 functional_analysis/total_measure | When the measure of all pairs (n, r) is finite
+functional_analysis/binary_digits | Binary digits of an operator between 0 and 1
+functional_analysis/digit_sums | Sums of projections with the weights 1/2, 1/4, 1/8, ...
+functional_analysis/digit_expansion | An operator between 0 and 1 is the sum of its binary digits
+functional_analysis/digit_reading | How a digit is read off an operator
+functional_analysis/digit_functions | The digits as continuous functions of one operator
+functional_analysis/digit_code | One operator that codes countably many commuting projections
+functional_analysis/digit_series | Sums of continuous functions with the weights 1/2, 1/4, 1/8, ...
+functional_analysis/bounded_calculus | An operator between 0 and 1 is a bounded continuous function of itself
+functional_analysis/one_operator | Two commuting operators are continuous functions of one operator
+functional_analysis/normal_parts | The symmetric parts of a normal operator
+functional_analysis/normal_function | A bounded normal operator is a continuous function of one symmetric operator
+functional_analysis/normal_multiplication | Each bounded normal operator is a multiplication operator
 functional_analysis/calculus_of_operator | The calculus of a self-adjoint operator has the laws used for the multiplication form
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
@@ -586,6 +598,11 @@ differential_geometry/near_rays | Geodesics with near starts on a manifold
 differential_geometry/compact_balls | Closed balls of a complete manifold are compact
 differential_geometry/frames_on_manifold | Orthonormal frames along a geodesic on a manifold
 differential_geometry/bonnet_myers_on_manifold | The theorem of Bonnet and Myers on a manifold
+differential_geometry/rays_on_intervals | Geodesics on an interval of times on a manifold
+differential_geometry/rays_together | Two overlapping geodesics put together into one
+differential_geometry/rays_go_on | Geodesics of a complete manifold go on
+differential_geometry/rays_last_forever | Geodesics of a complete manifold last forever
+differential_geometry/hopf_rinow_on_manifold | The theorem of Hopf and Rinow on a manifold
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
