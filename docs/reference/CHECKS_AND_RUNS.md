@@ -28,6 +28,8 @@ last line (`tools/skipped_tests.py`).
   own text in the gate, so a new step needs no list of files: write `step "ID. title" &&` before its `if`.
   `--changed` writes no `build/PEDESTAL_PASS.json`, because it did not run every step.
 - *Libraries.* Inside a step, `tools/libraries.py` loads only the libraries that a change can affect (`LIBRARIES.md`).
+- *Theory files.* A theory file is checked again after a change of itself, of the type checker, or of a statement or definition that it
+  uses; what the type checker knows after the used files is saved and taken over (`tools/theory_states.py`). Both notice changes by themselves.
 - *Pull requests.* GitHub runs `tools/changed_checks.py` for each one (`.github/workflows/changed.yml`): quick checks of the
   source text, the changed theory files, and the tests of the changed tools. It names what it leaves to `--changed`, above
   all the pedestals and libraries of MKTD1A, MKTD3 and MKTDS. A merge need not wait for it.
