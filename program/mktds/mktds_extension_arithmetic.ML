@@ -340,186 +340,20 @@ struct
                in divides_intro (vq, va) zero_point (trans (allInE P.product_zero hq) (sym a_zero)) end))) end)
     fun modulus m b = next (product (next m) b)
     fun member_of m (a, b) = divides (modulus m b) a
-    val coprime = all_points [m, a, b, c]                    (* c divides b: if modulus(m, b) divides a * (c * b), it divides a *)
-      (let
-         val hs = [ha, hb, hc, hm]
-         val (d1, d2) = (assume (divides vc vb), assume (member_of vm (product va (product vc vb), vb)))
-         val qm = modulus vm vb
-       in impIs [concl d1, concl d2] (with_quotient d1 (fn (ht, e1) => with_quotient d2 (fn (hx, e2) =>
-            let val (t', x') = (element ht, element hx)
-                val hs = ht :: hx :: hs
-                val s2 = product (next vm) (next vm)
-                val z = product s2 (product t' x')
-                val two = next one_
-                (* q * (z + 2 a) = q * (a * q) + a, where q * z = a * (S(m) * b) * (S(m) * b) *)
-                val (u, v) = (sum z (product two va), product va qm)
-                val e = combine hs [(product s2 t', e2), (product (product s2 va) vb, e1)] (product qm u, sum (product qm v) va)
-            in impE (at_points difference_is_divided [point hs qm, ha, point hs u, point hs v]) e end))) end)
-    val common_multiple = R.induction (in_env []) (n_, R.exists F.v0 (sy "code_and" [oneg (A.equal (A.variable F.v0) A.pa_zero),
-          A.forall F.v1 (oimp (code_most (A.variable F.v1) xn) (oimp (oneg (A.equal (A.variable F.v1) A.pa_zero)) (code_divides (A.variable F.v1) (A.variable F.v0))))]))
-      (let val x2 = R.number 2
-           fun body n b = conj (neg (eq b zero_)) (all_in x2 points (imp (at_most (Var x2) n) (imp (neg (eq (Var x2) zero_)) (divides (Var x2) b))))
-           val h2 = assume (mem (Var x2) points)
-           val small = assume (at_most (Var x2) zero_)
-           val no = assume (neg (eq (Var x2) zero_))
-           val none = with_most small (fn (hk, e) => with_cases h2 (fn z => raa (divides (Var x2) one_) (notE no z))
-                        (fn (hj, z) => absurd (divides (Var x2) one_) [hj, hk, h2] [(one_, e), (one_, sym z)] (sum (element hj) (element hk))))
-       in exInI x1 (body zero_ (Var x1)) (point [] one_) (andI2 (at_points P.next_not_zero [zero_point]) (allInI x2 points (impIs [concl small, concl no] none))) end)
-      (fn (hm, ih) =>
-        let
-          val x2 = R.number 2
-          val m' = element hm
-          fun body n b = conj (neg (eq b zero_)) (all_in x2 points (imp (at_most (Var x2) n) (imp (neg (eq (Var x2) zero_)) (divides (Var x2) b))))
-          val h2 = assume (mem (Var x2) points)
-          val small = assume (at_most (Var x2) (next m'))
-          val no = assume (neg (eq (Var x2) zero_))
-        in members (ih, fn (hb, th) =>
-             let
-               val b' = element hb
-               val b2 = product b' (next m')
-               val hs = [hb, hm, h2]
-               val th2 = with_most small (fn (hk, e) => with_cases hk
-                 (fn z => divides_intro (Var x2, b2) hb (combine (hk :: hs) [(b', e), (b', sym z)] (product (Var x2) b', b2)))
-                 (fn (hj, z) => with_quotient (impEs (allInE (andE2 th) h2)
-                    [most_intro (Var x2, m') hj (combine (hj :: hk :: hs) [(one_, e), (one_, sym z)] (sum (Var x2) (element hj), m')), no]) (fn (hx, e2) =>
-                      divides_intro (Var x2, b2) (point (hx :: hs) (product (element hx) (next m'))) (combine (hx :: hs) [(next m', e2)]
-                        (product (Var x2) (product (element hx) (next m')), b2)))))
-               val nz = impEs (at_points product_is_not_zero [hb, point hs (next m')]) [andE1 th, at_points P.next_not_zero [hm]]
-             in exInI x1 (body (next m') (Var x1)) (point hs b2) (andI2 nz (allInI x2 points (impIs [concl small, concl no] th2))) end) end)
-
-    (* ---- finite sets of points ----
-       a and b name the set of the points m whose modulus divides a. *)
-    val x2 = R.number 2
-    fun is_multiple c b = conj (neg (eq b zero_)) (all_in x2 points (imp (at_most (Var x2) c) (imp (neg (eq (Var x2) zero_)) (divides (Var x2) b))))
-    val factors_are_apart =          (* m and k different, up to c; b a multiple of the points up to c: if m is in the set of a * modulus(k, b), it is in that of a *)
-      let
-        val hk = assume (mem vk points)
-        val hs = [ha, hb, hc, hm, hk]
-        val given_ = [is_multiple vc vb, at_most vm vc, at_most vk vc, neg (eq vm vk), member_of vm (product va (modulus vk vb), vb)]
-        val [multiple, m_small, k_small, no, d] = List.map assume given_
-        val (q, r) = (modulus vm vb, modulus vk vb)
-        fun point_ hs u = point (hs @ [ha, hb, hc, hm, hk]) u
-        (* larger = smaller + S(j) and at most c *)
-        fun finish (hj, hi, e, small) use =
-          let val d = next (element hj)
-              val hs' = hj :: hi :: hs
-              val d_small = with_most small (fn (hl, e2) => most_intro (d, vc) (point_ [hl, hi] (sum (element hl) (element hi)))
-                              (combine (hl :: hs') [(one_, e2), (one_, e)] (sum d (sum (element hl) (element hi)), vc)))
-              val part = impEs (allInE (andE2 multiple) (point_ [hj] d)) [d_small, at_points P.next_not_zero [hj]]
-              val rest = product va (product d vb)
-              val inside = use (hj, d, rest)
-          in impEs (at_points coprime [hm, ha, hb, point_ [hj] d]) [part, inside] end
-        val th = with_quotient d (fn (hx, e1) =>
-          let val x' = element hx in
-            by_three (hm, hk)
-              (fn h => with_most h (fn (hj, e) => finish (hj, hm, combine (hj :: hs) [(one_, e)] (sum (next (element hj)) vm, vk), k_small) (fn (hj, d, rest) =>
-                 impE (at_points difference_is_divided [point_ [] q, point_ [hj] rest, hx, ha])
-                   (combine (hx :: hj :: hs) [(one_, e1), (product va vb, sym e)] (product q x', sum (product q va) rest)))))
-              (fn e => raa (member_of vm (va, vb)) (notE no e))
-              (fn h => with_most h (fn (hj, e) => finish (hj, hk, combine (hj :: hs) [(one_, e)] (sum (next (element hj)) vk, vm), m_small) (fn (hj, d, rest) =>
-                 impE (at_points difference_is_divided [point_ [] q, point_ [hj] rest, ha, hx])
-                   (combine (hx :: hj :: hs) [(one_, sym e1), (product va vb, sym e)] (product q va, sum (product q x') rest))))) end)
-      in all_points [m, k, a, b, c] (impIs given_ th) end
-    (* sets with one more point: up to c as before, and S(c) in the set exactly if e = 0 *)
-    fun extended_set (a, b, c, e) m = disj (conj (at_most m c) (member_of m (a, b))) (conj (eq m (next c)) (eq e zero_))
-    fun names_extension (a, b, c, e) (a', b') = all_in x2 points (imp (at_most (Var x2) (next c)) (iff (member_of (Var x2) (a', b')) (extended_set (a, b, c, e) (Var x2))))
-    val not_less_itself = all_points [m] (let val h = assume (less vm vm)
-      in notI (concl h) (with_most h (fn (hk, e) => absurd (bot ()) [hk, hm] [(one_, e)] (element hk))) end)
-    (* m < S(n), m not n: m < n; and m < n gives m < S(n) *)
-    val less_next = all_points [m, n] (
-      let val (h, no, h') = (assume (less vm (next vn)), assume (neg (eq vm vn)), assume (less vm vn))
-      in andI2 (impIs [concl h, concl no] (with_most h (fn (hk, e) => with_cases hk
-             (fn z => raa (less vm vn) (notE no (combine [hk, hm, hn] [(one_, e), (one_, sym z)] (vm, vn))))
-             (fn (hj, z) => most_intro (next vm, vn) hj (combine [hj, hk, hm, hn] [(one_, e), (one_, sym z)] (sum (next vm) (element hj), vn))))))
-           (impI (concl h') (with_most h' (fn (hk, e) => most_intro (next vm, next vn) (point [hk] (next (element hk)))
-             (combine [hk, hm, hn] [(one_, e)] (sum (next vm) (next (element hk)), next vn))))) end)
     fun code_modulus m b = A.succ (e_times (A.succ m) b)
     fun code_member m (a, b) = code_divides (code_modulus m b) a
-    val sets_can_be_extended =
-      let
-        val he = assume (mem (Var (V "e")) points)
-        val e = element he
-        val hu = assume (mem vu points)                    (* the new b *)
-        val [xv0, xv1, xq, xu] = List.map A.variable [F.v0, F.v1, F.q_, F.u_]
-        val rule = sy "code_or" [sy "code_and" [code_most xv1 xc, code_member xv1 (xa, xb)], sy "code_and" [A.equal xv1 (A.succ xc), A.equal xq A.pa_zero]]
-        val claim = R.exists F.v0 (A.forall F.v1 (oimp (code_most xv1 (A.succ xc)) (code_iff (code_member xv1 (xv0, xu)) (sy "code_and" [code_less xv1 xn, rule]))))
-        val multiple = assume (is_multiple (next vc) vu)
-        val h2 = assume (mem (Var x2) points)
-        val v2 = Var x2
-        val phi = extended_set (va, vb, vc, e)
-        fun inner n a' = all_in x2 points (imp (at_most v2 (next vc)) (iff (member_of v2 (a', vu)) (conj (less v2 n) (phi v2))))
-        val small = assume (at_most v2 (next vc))
-        val base =
-          let val h = assume (member_of v2 (one_, vu))
-              val s = product (next v2) vu
-              val none = with_quotient h (fn (hx, e1) => with_cases hx
-                (fn z => absurd (bot ()) [h2, hu, hx] [(one_, sym e1), (modulus v2 vu, z)] zero_)
-                (fn (hj, z) => with_cases hu (fn z => notE (andE1 multiple) z) (fn (hi, z') =>
-                  let val (j, i) = (element hj, element hi)
-                      (* S(x2 + ...) * S(j) = 1 *)
-                      val s' = product (next v2) i
-                  in absurd (bot ()) [hi, hj, h2, hu, hx] [(one_, e1), (modulus v2 vu, sym z), (product (next v2) (next j), sym z')]
-                       (sum (sum j j) (sum (sum (product s' j) s') (sum (product v2 j) v2))) end)))
-              val less_ = assume (less v2 zero_)
-              val no_less = with_most less_ (fn (hk, e1) => absurd (bot ()) [hk, h2] [(one_, e1)] (sum v2 (element hk)))
-              val p = member_of v2 (one_, vu) val q = conj (less v2 zero_) (phi v2)
-          in exInI x1 (inner zero_ (Var x1)) (point [] one_) (allInI x2 points (impI (concl small)
-               (by [notI p none, notI (less v2 zero_) no_less] (iff p q)))) end
-        fun step (hm, ih) = members (ih, fn (ha', th) =>
-          let
-            val (m', a') = (element hm, element ha')
-            val at_2 = impE (allInE th h2) small
-            val yes = conj (phi m') (at_most m' (next vc))
-            val now = less v2 (next m')
-            val shift = at_points less_next [h2, hm]                      (* x2 < S(m) and not x2 = m: x2 < m; and back *)
-            val rhs_ = conj now (phi v2)
-            fun result ha2 body = exInI x1 (inner (next m') (Var x1)) ha2 (allInI x2 points (impI (concl small) body))
-            val same = eq v2 m'
-            fun split yes no = orE2 (by [] (disj same (neg same))) (yes (assume same)) (no (assume (neg same)))
-            fun at_same e p th = move p (sym e) th                                          (* p(x2) from p(m) *)
-            val with_m =
-              let
-                val yes = assume yes
-                val r = modulus m' vu
-                val a2 = product a' r
-                val h_a2 = point [ha', hm] a2
-                val p = member_of v2 (a2, vu)
-                val same_ = fn e => at_same e (fn w => iff (member_of w (a2, vu)) (conj (less w (next m')) (phi w)))
-                    (let val here = divides_intro (r, a2) ha' (ring [ha', hm, hu] (product r a') a2)
-                         val less_ = most_intro (next m', next m') zero_point (allInE P.sum_zero (point [hm] (next m')))
-                     in by [here, less_, andE1 yes] (iff (member_of m' (a2, vu)) (conj (less m' (next m')) (phi m'))) end)
-                val other = fn no =>
-                  let val out = impI p (impEs (at_points factors_are_apart [h2, hm, ha', hu, point [] (next vc)]) [multiple, small, andE2 yes, no, assume p])
-                      val into = impI (member_of v2 (a', vu)) (with_quotient (assume (member_of v2 (a', vu))) (fn (hx, e1) =>
-                        divides_intro (modulus v2 vu, a2) (point [hx, hm] (product (element hx) r)) (combine [hx, hm, ha', h2, hu] [(r, e1)] (product (modulus v2 vu) (product (element hx) r), a2))))
-                  in by [out, into, at_2, no, andE1 shift, andE2 shift] (iff p rhs_) end
-              in result h_a2 (split same_ other) end
-            val without =
-              let
-                val no_yes = assume (neg yes)
-                val p = member_of v2 (a', vu)
-                val same_ = fn e =>
-                  let val e' = e
-                      val not_less = notI (less v2 m') (notE (at_points not_less_itself [hm]) (move (fn w => less w m') e (assume (less v2 m'))))
-                      val not_phi = by [move (fn w => neg (conj (phi w) (at_most w (next vc)))) (sym e) no_yes, small] (neg (phi v2))
-                  in by [at_2, not_less, not_phi] (iff p rhs_) end
-                val other = fn no => by [at_2, no, andE1 shift, andE2 shift] (iff p rhs_)
-              in result ha' (split same_ other) end
-          in orE2 (by [] (disj yes (neg yes))) with_m without end)
-        val th = R.induction (in_env [(a_, ha), (b_, hb), (c_, hc), (F.q_, he), (F.u_, hu)]) (n_, claim) base step
-        val y1 = V "y1"
-        val some = ex_in x1 points (ex_in y1 points (names_extension (va, vb, vc, e) (Var x1, Var y1)))
-        val all_ = members (allInE common_multiple (point [] (next vc)), fn (hu', multiple') =>
-          let val last = next (next vc)
-              val th = impE (allInE (allInI u points (impI (concl multiple) (allInE th (point [] last)))) hu') multiple'
-          in members (th, fn (ha', th) =>
-               let val u' = element hu'
-                   val at_2 = impE (allInE th h2) small
-                   val less_ = with_most small (fn (hk, e1) => most_intro (next v2, last) hk (combine [hk, h2, hc] [(one_, e1)] (sum (next v2) (element hk), last)))
-                   val body = by [at_2, less_] (iff (member_of v2 (element ha', u')) (phi v2))
-                   val goal2 = names_extension (va, vb, vc, e) (element ha', Var y1)
-               in exInI x1 (ex_in y1 points (names_extension (va, vb, vc, e) (Var x1, Var y1))) ha' (exInI y1 goal2 hu' (allInI x2 points (impI (concl small) body))) end) end)
-      in all_points [a, b, c, V "e"] all_ end
+
+    val not_less_itself = all_points [m] (let val h = assume (less vm vm)
+      in notI (concl h) (with_most h (fn (hk, e) => absurd (bot ()) [hk, hm] [(one_, e)] (element hk))) end)
+    val less_next = all_points [m, n] (                                                        (* m < S(n) <-> m < n or m = n *)
+      let val (h, h', e) = (assume (less vm (next vn)), assume (less vm vn), assume (eq vm vn))
+          val self = most_intro (next vn, next vn) zero_point (allInE P.sum_zero (point [] (next vn)))
+      in iffI (impI (concl h) (with_most h (fn (hk, e) => with_cases hk
+             (fn z => orI2 (less vm vn) (combine [hk, hm, hn] [(one_, e), (one_, sym z)] (vm, vn)))
+             (fn (hj, z) => orI1 (eq vm vn) (most_intro (next vm, vn) hj (combine [hj, hk, hm, hn] [(one_, e), (one_, sym z)] (sum (next vm) (element hj), vn)))))))
+           (impI (disj (concl h') (concl e)) (orE2 (assume (disj (concl h') (concl e)))
+             (with_most h' (fn (hk, e) => most_intro (next vm, next vn) (point [hk] (next (element hk))) (combine [hk, hm, hn] [(one_, e)] (sum (next vm) (next (element hk)), next vn))))
+             (move (fn w => less w (next vn)) (sym e) self))) end)
 
     (* ---- formulas that differ in the names of bound variables, and in parts that leaf proves equivalent: |- p <-> q ---- *)
     fun cut h th = impE (impI (concl h) th) h
@@ -578,7 +412,7 @@ struct
                       val general = p (assume (mem (Var z) points))
                   in impE (replace z general (sym e)) at_m end)
                  (let val no = assume (neg (eq (element hz) m'))
-                  in impE (allInE (plain m' ih) hz) (impEs (andE1 (at_points less_next [hz, hm])) [h, no]) end)) (at (allInE P.next_point hm)) end
+                  in impE (allInE (plain m' ih) hz) (by [impE (iffE1 (at_points less_next [hz, hm])) h, no] (less (element hz) m')) end)) (at (allInE P.next_point hm)) end
         val th = R.induction env (w_, claim) base step
         val hm = assume (mem vm points)
         val self = most_intro (next vm, next vm) zero_point (allInE P.sum_zero (point [] (next vm)))

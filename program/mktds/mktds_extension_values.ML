@@ -15,6 +15,7 @@ struct
     structure S = MKTDSArithmeticSearch
     structure SP = MKTDSSelectorProofs
     structure T = MKTDSTruthClasses
+    structure TP = MKTDSTreeProofs
     structure V' = MKTDSMetalemmaVerifier
     structure Fr = MKTDSFreshNames
     structure Model = MKTDSArithmeticModel
@@ -288,26 +289,6 @@ struct
     val () = List.app define_form
       [("isAbsentElsewhere", ["y", "s"], all_set z (disj (eq vz vy) (disj (eq (row vs vz) zero) (not_free vy (row vs vz))))),
        ("usesNoOther", ["n", "y", "t"], all_in w vn (disj (eq vw vy) (not_free vw vt)))]
-    (* the clauses of substitution as theorems. [WHY] substitution_theorem_with goes through codes of variables only, so that a code such as
-       with_values(c, s) is put into these. *)
-    val (put_apart, put_application, put_binder, put_own) =
-      let
-        val sr = set_ vr'
-        val base = [sy_, sr]
-        fun put facts subs sets c = E.given (base @ sets) (SP.substitution_theorem_with (facts, subs) (base @ sets) vy vr' c)
-        val [e1, e2, c1, c2] = List.map V ["e1", "e2", "c1", "c2"]
-        val vs4 = List.map Var [e1, e2, c1, c2]
-        val [ve1, ve2, vc1, vc2] = vs4
-        val sets = List.map set_ vs4
-        val (h1, h2) = (assume (sub_ ve1 vc1 vy vr'), assume (sub_ ve2 vc2 vy vr'))
-        val no = assume (not_free vy vc1)
-        val (no_u, u_absent) = (assume (neg (eq vu' vy)), assume (not_free vu' vr'))
-        val no_u' = notI (eq vy vu') (notE no_u (sym (assume (eq vy vu'))))
-        val su = set_ vu'
-      in (allSetIs [y, r', c1] (impI (concl no) (put [no] [] [List.nth (sets, 2)] vc1)),
-          allSetIs [y, r', e1, e2, c1, c2] (impIs [concl h1, concl h2] (put [] [h1, h2] sets (code_app vc1 vc2))),
-          allSetIs [y, r', u', e1, c1] (impIs [concl no_u, concl u_absent, concl h1] (put [no_u, no_u', u_absent] [h1] [su, hd sets, List.nth (sets, 2)] (code_bind vu' vc1))),
-          allSetIs [y, r', c1] (put [] [] [List.nth (sets, 2)] (code_bind vy vc1))) end
     fun absent_elsewhere y s = sy "isAbsentElsewhere" [y, s]
     fun uses_no_other n y t = sy "usesNoOther" [n, y, t]
     val value_substitution =
@@ -325,6 +306,8 @@ struct
         fun use i (h_a, h_s) = impEs (allE (set_name (#1 (parts_of_assignment h_a))) i) [h_a, h_s]
         fun enter th = allI s (impIs hs th)
         fun put facts subs sets c = E.given (base @ sets) (SP.substitution_theorem_with (facts, subs) (base @ sets) vy vr' c)
+        (* below its own binder y is not free, so nothing is put there *)
+        fun own_binder sc c = TP.use (sc :: base) TP.put_absent [vy, vr', code_bind vy c] [TP.use (sc :: base) TP.absent_own_binder [vy, c] []]
         fun sets_of h = List.take (parts 3 (open_def h), 2)
         fun code_ h = case concl h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "code_"
         fun left_ h = case concl h of Node (_, _, [_, c, _, _]) => c | _ => raise MKTDS "left_"
@@ -359,7 +342,7 @@ struct
                        let val absent = by [allSetE (open_def h_s) su, no, some] (not_free vy value)
                            val e' = impE (allE value (allE u value_of_some)) some
                            val sv = set_of (by [open_def (row_value h_a su), some] (mem value codes))
-                       in moved (e', e') (impE (at_with (sv :: base) [vy, vr', value] put_apart) absent) end)
+                       in moved (e', e') (impE (at_with (sv :: base) [vy, vr', value] TP.put_absent) absent) end)
                  in moved (trans (at_u vt1) (other vt1 no), trans (at_u vt0) (other vt0 no)) kept_ end)) end)
         val on_constant = Fr.leaf (fn hu =>
           let val c = code_const (element hu)
@@ -370,7 +353,7 @@ struct
             val (h1, h2) = (use i1 (h_a, h_s), use i2 (h_a, h_s))
             val (u, v) = (element ha, element hb)
             fun e_ t s1 = at_with [set_of ha, set_of hb, s1] [u, v, s' t] values_of_application
-          in enter (moved (e_ vt1 (hd ss'), e_ vt0 (List.last ss')) (impEs (at_with (sets_of h1 @ sets_of h2 @ base) [vy, vr', code_ h1, code_ h2, left_ h1, left_ h2] put_application) [h1, h2])) end)
+          in enter (moved (e_ vt1 (hd ss'), e_ vt0 (List.last ss')) (TP.use (sets_of h1 @ sets_of h2 @ base) TP.put_application [vy, vr', left_ h1, left_ h2, code_ h1, code_ h2] [h1, h2])) end)
         val on_binder = K.binder (fn hu => fn (ha, i) =>
           let
             val (u, c) = (element hu, element ha)
@@ -388,7 +371,7 @@ struct
                                   (cong (fn w => code_bind vy (with_values c w)) (at_with sets [vs, vy, t, zero] Model.update_twice))
                    val c_code = allInE (impE (allE vn Fr.codes_over_are_codes) h_n) ha
                    val sx = set_of (impE (allE (kept vs vy) (allInE values_are_codes c_code)) (updated h_a sy_ none_is_value))
-                 in moved (trans (e_ vt1 (hd ss')) (same vt1), trans (e_ vt0 (List.last ss')) (same vt0)) (at_with (sx :: base) [vy, vr', with_values c (kept vs vy)] put_own) end)
+                 in moved (trans (e_ vt1 (hd ss')) (same vt1), trans (e_ vt0 (List.last ss')) (same vt0)) (own_binder sx (with_values c (kept vs vy))) end)
                (fn no =>
                  let
                    val sz = set_ vz
@@ -399,7 +382,7 @@ struct
                    fun other t = cong (fn w => code_bind u (with_values c w)) (impE (at_with sets [vs, vy, t, u, zero] Model.updates_commute) no)
                    val u_absent = by [allInE (open_def h_r) hu, no] (not_free u vr')
                  in moved (trans (e_ vt1 (hd ss')) (other vt1), trans (e_ vt0 (List.last ss')) (other vt0))
-                      (impEs (at_with (su :: sets_of h1 @ base) [vy, vr', u, code_ h1, left_ h1] put_binder) [no, u_absent, h1]) end)) end)
+                      (TP.use (su :: sets_of h1 @ base) TP.put_binder [vy, vr', u, left_ h1, code_ h1] [no, u_absent, h1]) end)) end)
         val th = Fr.induction_over vn claim [on_variable, on_constant, on_application, on_binder]
       in allIs [n] (allSetIs [y, r', t0, t1] (impIs given_ th)) end
   end

@@ -26,6 +26,13 @@ section 7, step 8.
 - Lemmas about symbols (`value_lemmas`, `tree_lemmas`, `put_lemmas`, `quote_lemmas`) are made once for each symbol. `[WHY]` Without them the time for a
   nested term grows with the square of its size, or worse: put_absent took 27 s and takes 0.3 s.
 
+## Finite sets of points
+
+- `sets_by` is comprehension: for each formula c and point w some a and b name the set of the points up to w for which c holds. All other sets come from it:
+  certificates, the sets of numerals, assignments. `[WHY]` It is an induction inside h on the bound, so c must be a formula of PA and not any property of points.
+- `correct_sets_exist` (certificates): if a set is correct for the numbers less than n, the set of all numbers up to n to which a rule leads from it is
+  correct up to n (`next_correct`). `[WHY]` So no set is made by adding one number, and no case "n is in the set or not" is needed.
+
 ## True numbers
 
 - `isTrueIn(h, n)`: some certificate has n as a member. `rules_reach`, `rules_lead`: n is true exactly if a rule leads to it from smaller true

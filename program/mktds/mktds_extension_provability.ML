@@ -247,7 +247,6 @@ struct
     (* PA proves a, if a is in each complete extension h *)
     fun by_completeness hc th = impE (allInE MKTDSCompleteExtensions.in_complete_extensions_is_provable hc) (allI (V "h") (impI (MKTDSCompleteExtensions.complete vh_) th))
     val box = Pr.box
-    val no_values = R.none_for_all
     fun holds c = R.holds c zero
     fun symmetric i = iffI (iffE2 i) (iffE1 i)
     (* for a set a: |- box(a) is a code without parameters, and |- box(a) holds in h <-> the tree part of a is provable *)
@@ -262,7 +261,7 @@ struct
           val i = move (fn w => iff (mem w vh_) (provable_point (tree_point (part a)))) (sym (box_def a)) i
       in F.iff_trans (R.holds_is_member (R.plain_is_code (box_is_plain sa))) i end
     (* (a --> b) holds <-> if a holds, b holds; for plain codes a and b *)
-    fun implication_holds (ha, hb) = impE (allE zero (allInE (allInE R.holds_implication (R.plain_is_code ha)) (R.plain_is_code hb))) no_values
+    fun implication_holds (ha, hb) = impE (allE zero (allInE (allInE R.holds_implication (R.plain_is_code ha)) (R.plain_is_code hb))) R.none_for_all
     fun holds_by_implication (ha, hb) f =       (* f proves |- b holds, from |- a holds *)
       let val h = assume (holds (element ha)) in impE (iffE2 (implication_holds (ha, hb))) (impI (concl h) (f h)) end
     fun plain_implication (ha, hb) = R.over [ha, hb] (oimp (element ha) (element hb))

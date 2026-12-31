@@ -59,7 +59,7 @@ struct
         Node ("isCheckedIn", _, [_, p, n, _, _]) => reached p n
       | Node (s, xs, us) => if List.exists (fn s' => s = s') ["And", "Or", "ExIn"] then Node (s, xs, List.map swap_leaves us) else u | _ => u
     val h_correct = assume (correct (va, vb, vn))
-    val own = at_points most_reflexive [hn]
+    val own = at_points MKTDSExtensionOrder.most_itself [hn]
     fun known hz small = impEs (at_points members_are_true [ha, hb, hn, hz]) [h_correct, small]
     val rules_reach =
       let

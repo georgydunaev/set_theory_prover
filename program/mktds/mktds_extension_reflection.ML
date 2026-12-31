@@ -27,23 +27,16 @@ struct
     (* |- c is a tree, from |- c is a code over the plain names *)
     fun plain_tree hc = M.code_tree (R.plain_is_code hc)
     (* ---- given formulas and names ---- *)
-    val [absent_const, absent_app, absent_own, absent_bind] =
-      let val vs as [vx, vy, va, vb] = List.map (Var o V) ["x", "y", "a", "b"]
-          fun lemma xs facts c =
-            let val sets = List.map (assume o set o Var) xs val hs = List.map assume facts
-            in allSetIs xs (impIs facts (E.given sets (#not_free (MKTDSSideConditions.prover (hs @ sets)) vx c))) end
-          val [x, y, a, b] = List.map V ["x", "y", "a", "b"]
-      in [lemma [x, y] [] (sy "code_const" [vy]), lemma [x, a, b] [not_free vx va, not_free vx vb] (code_app va vb), lemma [x, a] [] (code_bind vx va),
-          lemma [x, y, a] [not_free vx va] (code_bind vy va)] end handle Bind => raise MKTDS "absent lemmas"
+    val absent_constant = TP.lemma [V "x", V "y"] [] (fn (sets, _) => #not_free (MKTDSSideConditions.prover sets) vx (code_const vy))
     (* |- the name x is not free in the code c, from facts for parts of it *)
     fun absent_in facts x c =
       case known facts (not_free x c) of
         SOME th => th
       | NONE =>
-          let fun use lemma us ths = impEs (at_with (List.map (is_set []) us) us lemma) ths in case c of
-              Node ("code_app", _, [a, b]) => use absent_app [x, a, b] [absent_in facts x a, absent_in facts x b]
-            | Node ("code_bind", _, [y, a]) => if x = y then use absent_own [x, a] [] else use absent_bind [x, y, a] [absent_in facts x a]
-            | Node ("code_const", _, [y]) => use absent_const [x, y] []
+          let fun use th = TP.use [] th in case c of
+              Node ("code_app", _, [a, b]) => use TP.absent_application [x, a, b] [absent_in facts x a, absent_in facts x b]
+            | Node ("code_bind", _, [y, a]) => if x = y then use TP.absent_own_binder [x, a] [] else use TP.absent_binder [x, y, a] [F.apart x y, absent_in facts x a]
+            | Node ("code_const", _, [y]) => use absent_constant [x, y] []
             | Node ("code_var", _, [y]) => E.given [] (#not_free (MKTDSSideConditions.prover [F.apart x y]) x c)
             | Node (f, _, us) =>
                 (case (SOME (#2 (F.lemma f)) handle MKTDS _ => NONE) of          (* [WHY] a pair names its parts more than once, so it is not opened *)

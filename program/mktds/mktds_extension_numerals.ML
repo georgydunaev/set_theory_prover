@@ -13,13 +13,13 @@ struct
     structure O = MKTDSExtensionOrder
     structure P = MKTDSExtensionPoints
     structure R = MKTDSExtensionTruth
-    open MKTDSExtensionArithmetic MKTDSExtensionSteps MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionProvability
+    open MKTDSExtensionArithmetic MKTDSExtensionSets MKTDSExtensionSteps MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionProvability
     val v = A.variable
     val [j, m, n, p, q] = List.map V ["j", "m", "n", "p", "q"]
     val [vj, vm, vn, vp, vq] = List.map Var [j, m, n, p, q]
     val vt = Var (V "t")
     val [ha, hb, hc, hj, hm, hn, hp, hq, hx] = List.map point_of [va, vb, vc, vj, vm, vn, vp, vq, vx]
-    val (n_, a_, b_, c_, z_, v0, v1, v2) = (F.n_, F.a_, F.b_, F.c_, F.z_, F.v0, F.v1, F.v2)
+    val (n_, a_, b_, c_, x_, z_, v0, v1) = (F.n_, F.a_, F.b_, F.c_, F.x_, F.z_, F.v0, F.v1)
     val pair_ = R.point_pair
   in
     (* ---- the formula ----
@@ -65,7 +65,6 @@ struct
     fun opened_fresh th = open_def_with (List.map (fn _ => fresh ()) (body_variables (concl th))) th
     (* |- the definition of p, with bound variables as in q *)
     fun folded_ p th = let val f = fold (body_variables p) p in case concl f of Node (_, _, [q, _]) => impE f (renamed_to q th) | _ => raise MKTDS "folded_" end
-    fun some_member q h th = case q of Node (_, [x], [_, p]) => exInI x p h th | _ => raise MKTDS "some_member"
     fun body_of p = case concl (unfold (body_variables p) p) of Node (_, _, [_, q]) => q | _ => raise MKTDS "body_of"
     (* the two ways to get into a set *)
     fun first_rule e = case concl e of Node (_, _, [n, _]) => fn ab =>
@@ -87,78 +86,9 @@ struct
           val (q1, q2) = (case concl th of Node (_, _, [q1, q2]) => (q1, q2) | _ => raise MKTDS "by_numeral_rule")
       in orE2 th (case1 (assume q1)) (cut_members (assume q2, fn (hq, th) => cut_members (andE2 th, fn (hx, th) => case2 (hq, hx) (andE1 (andE2 th)) (andE2 (andE2 th))))) end
     (* ---- sets with one more number ---- *)
-    val x2 = R.number 2
-    fun empty_beyond (a, b, c) w (a', b') x = imp (at_most x w) (iff (member_of x (a', b')) (conj (at_most x c) (member_of x (a, b))))
-    val sets_can_be_longer =        (* some a' and b' name the same numbers up to c, and no others up to c + n *)
-      let
-        val xs as [xa, xb, xc, xn] = List.map v [a_, b_, c_, n_]
-        val [y0, y1, y2] = List.map v [v0, v1, v2]
-        val claim = R.exists v0 (R.exists v1 (A.forall v2 (oimp (code_most y2 (A.plus xc xn))
-              (code_iff (code_member y2 (y0, y1)) (sy "code_and" [code_most y2 xc, code_member y2 (xa, xb)])))))
-        val env = in_env [(a_, ha), (b_, hb), (c_, hc)]
-        fun goal_at hm = R.says env n_ claim hm
-        fun shown_ hm (h1, h2) prove =      (* prove gets |- x in points and |- x at most c + m *)
-          let val g = goal_at hm
-              val Node (_, [y], [_, g1]) = g
-              val g1 = put [] (element h1) y g1
-              val hz = point_of (Var (fresh ()))
-              val z = element hz
-              val w = sum vc (element hm)
-              val h = assume (at_most z w)
-              val th = allInI (case z of Var z => z | _ => raise MKTDS "z") points (impI (concl h) (prove (hz, h)))
-              val g2 = (case g1 of Node (_, [y], [_, g2]) => put [] (element h2) y g2 | _ => raise MKTDS "sets_can_be_longer")
-          in some_member g h1 (some_member g1 h2 (renamed_to g2 th)) end
-        val base = shown_ zero_point (ha, hb) (fn (hz, h) =>
-          let val small = move (fn w => at_most (element hz) w) (allInE P.sum_zero hc) h
-          in by [small] (iff (member_of (element hz) (va, vb)) (conj (at_most (element hz) vc) (member_of (element hz) (va, vb)))) end)
-        fun step (hm, ih) = cut_members (ih, fn (h1, th) => cut_members (th, fn (h2, th) =>
-          let val (a1, b1, m') = (element h1, element h2, element hm)
-              val w = sum vc m'
-              val hw = point [hm] w
-              val e_w = at_points P.sum_next [hc, hm]
-          in cut_members (at_points sets_can_be_extended [h1, h2, hw, point [] one_], fn (h3, th') => cut_members (th', fn (h4, th') =>
-               shown_ (point [hm] (next m')) (h3, h4) (fn (hz, h) =>
-                 let val z = element hz
-                     val new = impE (allInE th' hz) (move (fn u => at_most z u) e_w h)
-                     val old = allInE th hz
-                     val never = at_points P.next_not_zero [zero_point]
-                     val beyond = (* z = S(c + m): not at most c *)
-                       let val e = assume (eq z (next w)) val s = assume (at_most z vc)
-                       in impIs [concl e] (notI (concl s) (with_most s (fn (hk, e2) => absurd (bot ()) [hk, hm, hc, hz] [(one_, e2), (one_, sym e)] (sum m' (element hk))))) end
-                     val within = let val s = assume (at_most z vc) in impI (concl s) (with_most s (fn (hk, e2) =>
-                           most_intro (z, w) (point [hk, hm] (sum (element hk) m')) (combine [hk, hm, hc, hz] [(one_, e2)] (sum z (sum (element hk) m'), w)))) end
-                     val upto =       (* z at most S w: at most w or S w *)
-                       with_most (move (fn u => at_most z u) e_w h) (fn (hk, e2) => with_cases hk
-                         (fn e0 => orI2 (at_most z w) (combine [hk, hm, hc, hz] [(one_, e2), (one_, sym e0)] (z, next w)))
-                         (fn (hi, e0) => orI1 (eq z (next w)) (most_intro (z, w) hi (combine [hi, hk, hm, hc, hz] [(one_, e2), (one_, sym e0)] (sum z (element hi), w)))))
-                 in by [new, old, never, beyond, within, upto] (iff (member_of z (element h3, element h4)) (conj (at_most z vc) (member_of z (va, vb)))) end))) end))
-      in all_points [a, b, c] (R.induction env (n_, claim) base step) end
-    fun set_with (a, b, p) n (a', b') x = imp (at_most x n) (iff (member_of x (a', b')) (disj (conj (at_most x p) (member_of x (a, b))) (eq x n)))
-    val x1 = R.number 1
-    val y1 = V "y1" val y2 = V "y2"
-    val sets_can_get_a_number =    (* p < n: some a' and b' name the numbers up to p that a and b name, and n, and no others up to n *)
-      let
-        val h = assume (less vp vn)
-        val some = ex_in y1 points (ex_in y2 points (all_in x2 points (set_with (va, vb, vp) vn (Var y1, Var y2) (Var x2))))
-        val th = with_most h (fn (hk, e) =>
-          let val k = element hk val w = sum vp k val hw = point [hk] w
-              val e_n = combine [hp, hk, hn] [(one_, e)] (next w, vn)
-          in cut_members (at_points sets_can_be_longer [ha, hb, hp, hk], fn (h1, th) => cut_members (th, fn (h2, old) =>
-               cut_members (at_points sets_can_be_extended [h1, h2, hw, zero_point], fn (h3, th') => cut_members (th', fn (h4, new) =>
-                 let val hz = point_of (Var x2) val z = Var x2
-                     val s = assume (at_most z vn)
-                     val s' = move (at_most z) (sym e_n) s
-                     val new = impE (allInE new hz) s'
-                     val old = allInE old hz
-                     val within = let val s = assume (at_most z vp) in impI (concl s) (with_most s (fn (hi, e2) =>
-                           most_intro (z, w) (point [hi, hk] (sum (element hi) k)) (combine [hi, hk, hp, hz] [(one_, e2)] (sum z (sum (element hi) k), w)))) end
-                     val same1 = impI (eq z (next w)) (trans (assume (eq z (next w))) e_n)
-                     val same2 = impI (eq z vn) (trans (assume (eq z vn)) (sym e_n))
-                     val body = by [new, old, within, same1, same2, refl zero_] (iff (member_of z (element h3, element h4)) (disj (conj (at_most z vp) (member_of z (va, vb))) (eq z vn)))
-                     val inner = all_in x2 points (set_with (va, vb, vp) vn (element h3, Var y2) (Var x2))
-                 in some_member some h3 (exInI y2 inner h4 (allInI x2 points (impI (concl s) body))) end)))) end)
-      in all_points [a, b, p, n] (impI (concl h) th) end
-    fun with_number (ha, hb, hp, hn) less_ use = cut_members (impE (at_points sets_can_get_a_number [ha, hb, hp, hn]) less_, fn (h1, th) => cut_members (th, fn (h2, th) => use (h1, h2, th)))
+    val one_more = sy "code_or" [sy "code_and" [code_most (v x_) (v c_), code_member (v x_) (v a_, v b_)], A.equal (v x_) (v n_)]
+    fun with_number (ha, hb, hp, hn) use =         (* use gets a and b for the set up to n of the numbers up to p in the old set, and n *)
+      with_set (in_env [(a_, ha), (b_, hb), (c_, hp), (n_, hn)]) (x_, one_more) hn use
 
     (* ---- the numerals ---- *)
     fun with_numeral h use =          (* use gets |- a, b in points, |- the set of a and b is right up to n and |- n is in it *)
@@ -181,22 +111,11 @@ struct
       let
         val n = pair_ n0 zero_
         val hn = point [] n
-        val two = next one_
-        val none =        (* 0 is not in the set of 1 and 1 *)
-          let val d = assume (member_of zero_ (one_, one_))
-          in notI (concl d) (with_quotient d (fn (hx, e) => with_cases hx (fn z => absurd (bot ()) [hx] [(one_, sym e), (two, z)] zero_)
-               (fn (hj, z) => absurd (bot ()) [hx, hj] [(one_, e), (two, sym z)] (product two (element hj))))) end
-        val only_zero = fn (hz, s) => with_most s (fn (hk, e) => with_cases hz (fn z => z) (fn (hj, z) =>
-              absurd (eq (element hz) zero_) [hz, hk, hj] [(one_, e), (one_, sym z)] (sum (element hj) (element hk))))
-      in with_number (point [] one_, point [] one_, zero_point, hn) (at_points O.zero_less [point [] n0, zero_point]) (fn (h1, h2, th) =>
+      in with_set (in_env [(n_, hn)]) (x_, A.equal (v x_) (v n_)) hn (fn (h1, h2, th) =>
            let
              val ab = (element h1, element h2)
              fun at_ hz s = impE (allInE th hz) s
-             val s = set_intro ab n (fn (hz, s, m) =>
-               let val z = element hz
-                   val old = conj (at_most z zero_) (member_of z (one_, one_))
-                   val no = notI old (notE none (move (fn w => member_of w (one_, one_)) (only_zero (hz, andE1 (assume old))) (andE2 (assume old))))
-               in first_rule (by [at_ hz s, m, no] (eq z n)) ab end)
+             val s = set_intro ab n (fn (hz, s, m) => first_rule (by [at_ hz s, m] (eq (element hz) n)) ab)
              val own = at_points O.most_itself [hn]
            in numeral_intro hn (h1, h2) s (by [at_ hn own, refl n] (member_of n ab)) end) end
     val next_is_numeral = all_points [q, x] (
@@ -207,7 +126,7 @@ struct
         val grows = most_intro (vx, next vx) (point [] one_) (ring [hx] (sum vx one_) (next vx))
         val less_ = O.less_by [grows] (p, n)
         val p_small = impE (at_points O.less_is_most [hp, hn]) less_
-        val th = with_numeral h (fn (ha, hb, s, m) => with_number (ha, hb, hp, hn) less_ (fn (h1, h2, th) =>
+        val th = with_numeral h (fn (ha, hb, s, m) => with_number (ha, hb, hp, hn) (fn (h1, h2, th) =>
           let
             val (old_, new_) = ((element ha, element hb), (element h1, element h2))
             fun at_ hz s = impE (allInE th hz) s

@@ -88,7 +88,7 @@ struct
                 val e = assume (eq (Var z) t)
                 val same_ = impI (concl e) (renamed_to goal (move (fn w => put [] w (V "@z") (put [] (Var (V "@z")) x p)) (sym e) (renamed_to (put [] t x p) no)))
                 val other = assume (neg (eq (Var z) t))
-                val less_ = impI (concl other) (renamed_to goal (impE (allInE none hz) (impEs (andE1 (at_points X.less_next [hz, ht])) [h, other])))
+                val less_ = impI (concl other) (renamed_to goal (impE (allInE none hz) (by [impE (iffE1 (at_points X.less_next [hz, ht])) h, other] (less (Var z) t))))
             in renamed_to q (allInI z points (impI (concl h) (by [same_, less_] goal))) end
         | _ => wrong ()) | _ => wrong)
     val some_below = by_values 2 (oimp (none_below xw (succ xt)) (oimp (proof_up_to xw xt) code_bot)) (fn (hs as [_, ht], [none, some_]) => (fn _ =>
