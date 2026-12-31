@@ -76,13 +76,10 @@ struct
           val ws = List.map (fn _ => fresh ()) xs
           fun all_ f u = ListPair.foldl f u
       in all_ (fn (w, v, u) => put [] v w u) (all_ (fn (x, w, u) => put [] (Var w) x u) u (xs, ws)) (ws, vs) end
-    fun ncompute i vs hs =
+    (* |- the program has the value, by the rule i for the terms vs, from hs for its premises; members: |- each part of the terms is in some class *)
+    fun ncompute i members vs hs =
       let val (_, _, _, (j, x, y)) = List.nth (number_rules, i)
-          val z = at_vars i vs (pair j (pair x y))
-          val sets = List.map member_set hs
-          fun sets_of h = (case concl h of Node (_, _, [Node ("pair", _, [j, Node ("pair", _, [x, y])]), r]) =>
-                if r = number_computations then let val h' = member_set h in [h'] end else [member_set h] | _ => [member_set h])
-      in V'.clause number_computations i z (List.concat (List.map sets_of hs)) vs hs end
+      in V'.clause number_computations i (at_vars i vs (pair j (pair x y))) (List.map member_set members) vs hs end
 
     (* ---- by which rule a value comes ---- *)
     val u' = V "u'" val v' = V "v'"
