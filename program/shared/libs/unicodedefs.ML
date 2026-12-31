@@ -85,6 +85,7 @@ val g_subscript_eight                            = "\226\130\136"; (* U+2088 SUB
 val g_subscript_nine                             = "\226\130\137"; (* U+2089 SUBSCRIPT NINE *)
 val g_latin_subscript_small_a                    = "\226\130\144"; (* U+2090 LATIN SUBSCRIPT SMALL LETTER A *)
 val g_latin_subscript_small_e                    = "\226\130\145"; (* U+2091 LATIN SUBSCRIPT SMALL LETTER E *)
+val g_prime                                      = "\226\128\178"; (* U+2032 PRIME *)
 val g_latin_subscript_small_k                    = "\226\130\150"; (* U+2096 LATIN SUBSCRIPT SMALL LETTER K *)
 val g_latin_subscript_small_n                    = "\226\130\153"; (* U+2099 LATIN SUBSCRIPT SMALL LETTER N *)
 val g_latin_subscript_small_p                    = "\226\130\154"; (* U+209A LATIN SUBSCRIPT SMALL LETTER P *)

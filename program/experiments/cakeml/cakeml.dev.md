@@ -1,25 +1,25 @@
 # CakeML as a target of the extraction (experiment, #8523)
 
-The programs that `obt/obt_extract.ML` and `experiments/obt_extract_typed.ML` write from a theory file, compiled by the
+The programs that `obt/obt_extract_typed.ML` and, without SML types, `obt/obt_extract.ML` write from a theory file, compiled by the
 verified compiler of CakeML instead of Poly/ML. Measurements and what follows from them: ticket #8523.
 
     ./obelisk compile FILE.obt -o PROGRAM --target cakeml
 
 checks a theory file and compiles its `main` with CakeML. Poly/ML stays the default. The program needs neither Poly/ML nor the repository.
 On 2026-12-31 the six proof checkers of `program/obt/checkers/` were compiled this way, each in 15 to 32 seconds, and printed for the
-proofs of `tools/check_*_in_obt.py` the same as when Poly/ML compiled them. The script below also has the typed translation, which
-the command has not, and does not check the file:
+proofs of `tools/check_*_in_obt.py` the same as when Poly/ML compiled them. The script below does not check
+the file, and with `--universal` writes it without SML types:
 
-    python3 program/experiments/cakeml/cakeml_program.py program/obt/programs/check.obt -o check [--typed] [--target cakeml|sml]
+    python3 program/experiments/cakeml/cakeml_program.py program/obt/programs/check.obt -o check [--universal] [--target cakeml|sml]
 
 | file | what it is |
 |---|---|
-| `obt_runtime_shared.ML`, `obt_typed_runtime_shared.ML` | the two runtimes, one source that both compilers accept |
+| `obt_runtime_shared.ML`, `obt/obt_typed_runtime.ML` | the two runtimes, one source that both compilers accept |
 | `obt_platform_sml.ML`, `obt_platform_cakeml.cml` | the same names for each compiler: declarations of constructors, the terminal, the basis library |
-| `cakeml_program.py` | extracts and compiles; holds the changes that the typed extractor needs, made in a copy |
+| `cakeml_program.py` | extracts and compiles; takes the word `of` out of the declarations of types, which CakeML does not have |
 | `cakeml_bootstrap.py` | the type checker and the extractor, compiled by CakeML and applied to themselves (next section) |
 
-`obt/obt_extract.ML` and the extractor in `obt/obt_type_checker.obt` write a text that both compilers accept without changes.
+Apart from `of`, both translations, in SML and as theory files, write a text that both compilers accept.
 
 `tests/test_obt_cakeml.py` compares the values and verdicts of the two compilers. The compiler is the prebuilt release v3757 of the
 CakeML project, outside the repository. `bash tools/install_cakeml.sh` downloads it, compares its checksum and installs it
@@ -30,7 +30,7 @@ tests are skipped.
 
     python3 program/experiments/cakeml/cakeml_bootstrap.py -o DIRECTORY
 
-1. Stage 0: the extractor in Poly/ML writes the programs `check` and `compile` (`obt/programs/`), CakeML compiles them.
+1. Stage 0: the typed translation in Poly/ML writes the programs `check` and `compile` (`obt/programs/`), CakeML compiles them.
 2. The compiled `check` accepts the files of both programs, which contain the type checker and the extractor.
 3. The compiled `compile` writes both programs again, character by character as stage 0 wrote them. This is the fixpoint: CakeML
    would compile equal texts to equal programs.
@@ -46,7 +46,7 @@ processors: the steps take 107 s, and `check` on `obt_type_checker.obt` takes 16
 - **No function or `fn` with several clauses**, no `withtype`, no `#1`, no exception equal to another one, no name of a type
   variable in an annotation.
 - **`true`, `false`, `ref`** do not exist in CakeML. A truth value is written `0 = 0` in the runtime, and a rule that looks
-  at one is written by the typed extractor with `True` or `true`.
+  at one is written by the typed translation as `yes` or `no`, which each runtime defines.
   [WHY] In CakeML the pattern `true` is a new name: it applies to `False` too, and the compiler says nothing. Never define
   `val true = True` in the platform file: it would make such a program compile.
 - **Order.** CakeML computes the parts of a tuple and of an application from right to left, SML from left to right. The
@@ -64,7 +64,8 @@ With CakeML the step from the program text to machine code has a proof, in HOL4,
 Not proved, and still trusted:
 
 - that the program text means what the theory file says: the method of the extractor, and the runtime
-  (`obt_runtime_shared.ML`, `obt_platform_cakeml.cml`), which is written by hand. Only tests;
+  (`obt_runtime_shared.ML`, `obt_typed_runtime.ML`, `obt_platform_cakeml.cml`), which is written by hand. Only tests. With SML types
+  a compiler refuses at least the programs whose types do not fit;
 - that the rules in `obt_type_checker.obt` are the right rules of the language: also only read and tested;
 - Python, which joins a file with the files that it uses to one text, and joins the runtime with the program;
 - the assembler and the linker (`gcc`), for the program and for `cake`; the C code `basis_ffi.c` (start, reading, writing);

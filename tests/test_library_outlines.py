@@ -93,10 +93,11 @@ class LibraryOutlines(unittest.TestCase):
 
     def test_the_library_over_mktds(self):
         spec = "@ Lib | Lib | program/mktds\nAbout.\n# Chapter\nmktds/mktds_proof_codes | Codes\nSaid of the file.\n"
-        rows = ["Def\tmktds/mktds_proof_codes.ML\tby_axiom\t∀a. by_axiom(a) = ⟨∅, a⟩",
-                "Def\tmktds/mktds_other.ML\tgraph\tgraph = {@pair | ∃z ∈ @pair. isSet(z)}",
-                'Def\tmktds/mktds_other.ML\tcode_eq\tcode_eq = code_const("=")',
-                "Thm\taxiom_lemma\twhat it means\t⊢ ∀a set. isSet(by_axiom(a))"]
+        sign = lambda entry, shown: f'<a href="@{entry}" class="sym-link">{shown}</a>'     # as library_rows.ML writes it
+        rows = [f"Def\tmktds/mktds_proof_codes.ML\tby_axiom\t{sign('forall', '∀')}a. {sign('by_axiom', 'by_axiom')}(a)",
+                f"Def\tmktds/mktds_other.ML\tgraph\tgraph = {{pair′ | {sign('exists_in', '∃')}z ∈ pair′. isSet(z)}}",
+                f"Def\tmktds/mktds_other.ML\tcode_eq\tcode_eq = {sign('site:glossary/mktds.html#code-of-a-name', '&quot;=&quot;')}",
+                f"Thm\taxiom_lemma\tby_axiom and isSet are explained; see a\t⊢ {sign('forall_sets', '∀')}a set. {sign('isSet', 'isSet')}(a)"]
         with tempfile.TemporaryDirectory() as folder:
             system = Path(folder) / "MKTDS"
             system.mkdir()
@@ -105,9 +106,11 @@ class LibraryOutlines(unittest.TestCase):
             made = library_outlines.MktdsOutline(spec, folder, rows)
             page = made.page(made.libraries[0])
         self.assertEqual(re.findall(r'<span id="([^"]+)"><span class="ol-num">([\d.]+) ', page), [("by_axiom", "1.1"), ("axiom_lemma", "1.2"), ("graph", "2.1"), ("code_eq", "2.2")])
-        for text in ('code_const("=")', '# Said of the file.', '# what it means', library_outlines.REST + " (2)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
-                     '<a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a>', '<a href="../MKTDS/outline.html#forall_sets" class="sym-link">∀</a>a set',
-                     '{pair′ | <a href="../MKTDS/outline.html#exists_in" class="sym-link">∃</a>z ∈ pair′. '):
+        for text in ('# Said of the file.', library_outlines.REST + " (2)", '<a href="#by_axiom" class="sym-link">by_axiom</a>(a)',
+                     '# <a href="#by_axiom" class="sym-link">by_axiom</a> and <a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a> are explained; see a',
+                     '<a href="../MKTDS/outline.html#def_isSet" class="sym-link">isSet</a>(a)', '<a href="../MKTDS/outline.html#forall_sets" class="sym-link">∀</a>a set',
+                     '{pair′ | <a href="../MKTDS/outline.html#exists_in" class="sym-link">∃</a>z ∈ pair′. ', '<a href="../glossary/mktds.html#code-of-a-name" class="sym-link">',
+                     '\n  ∀a. '):     # the outline of MKTDS in this test has no row for this sign
             self.assertIn(text, page)
 
     def test_the_list_of_the_libraries_can_be_read(self):

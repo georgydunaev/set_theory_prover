@@ -722,6 +722,10 @@ functional_analysis/power_bounded_steps | Inverses whose powers have a common bo
 functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
 functional_analysis/growth_bound | Every strongly continuous semigroup has a bound M e^(wt)
 functional_analysis/general_semigroup_laws | The generator of a strongly continuous semigroup
+functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solution
+functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
+functional_analysis/exponential_series | The exponential series of a bounded generator
+functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
@@ -984,7 +988,7 @@ One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
 A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. The formula "a is provable" made from it satisfies the three conditions of Hilbert, Bernays and Löb and has fixed points (provability_is_operator, operator_has_fixed_points). So the theorems of Löb and Gödel hold for Peano arithmetic without hypotheses (loeb_for_arithmetic, arithmetic_does_not_prove_consistency).
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
-The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. They are not shown here.
+The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. The three dots in "Proof. (...) QED." and the name of a row lead to the program.
 # Selector proofs
 mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.

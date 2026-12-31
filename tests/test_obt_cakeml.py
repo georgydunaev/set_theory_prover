@@ -59,29 +59,30 @@ def printed(program, text):
 @unittest.skipUnless(os.path.exists(os.path.join(experiment.CAKEML, "cake")), "no CakeML compiler (CAKEML_DIR): bash tools/install_cakeml.sh")
 @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "gcc and polyc are needed")
 class TestObtCakeML(unittest.TestCase):
-    def compare(self, source, inputs, typed):
+    def compare(self, source, inputs, universal):
         with tempfile.TemporaryDirectory() as work:
             cake, poly = os.path.join(work, "cake"), os.path.join(work, "poly")
-            experiment.compile_cakeml(experiment.program_text(source, "cakeml", typed), cake)
-            experiment.compile_sml(experiment.program_text(source, "sml", typed), poly)
+            experiment.compile_cakeml(experiment.program_text(source, "cakeml", universal), cake)
+            experiment.compile_sml(experiment.program_text(source, "sml", universal), poly)
             for text in inputs:
-                with self.subTest(source=os.path.basename(source), typed=typed, text=text[:40]):
+                with self.subTest(source=os.path.basename(source), universal=universal, text=text[:40]):
                     self.assertEqual(printed(cake, text), printed(poly, text))
             return printed(cake, inputs[0])[1]
 
     def test_calculator(self):
-        for typed in (False, True):
-            self.assertIn(b"1199999999999999999988", self.compare(CALCULATOR, [SUMS, b""], typed))
+        for universal in (False, True):
+            self.assertIn(b"1199999999999999999988", self.compare(CALCULATOR, [SUMS, b""], universal))
 
     def test_a_program_with_a_part_without_types(self):
-        """listRec has no SML type, so the typed program converts lists and numbers to ObtRuntime.V and back."""
+        """listRec has no SML type, so the program is written on the one type ObtRuntime.V."""
         functions = theory_files.Files().whole(CALCULATOR).split("Const main (input : String)")[0]
         with tempfile.TemporaryDirectory() as work:
             source = os.path.join(work, "mirror.obt")
             with open(source, "w", encoding="utf-8") as f:
                 f.write(functions + MIRROR)
-            self.assertIn("Universal.s_", experiment.program_text(source, "cakeml", True))
-            self.assertEqual(self.compare(source, [b"abc", b"", bytes(range(256)) * 4], True), b"cba!")
+            self.assertFalse(experiment.is_typed(experiment.extracted(source)))
+            self.assertTrue(experiment.is_typed(experiment.extracted(CALCULATOR)))
+            self.assertEqual(self.compare(source, [b"abc", b"", bytes(range(256)) * 4], False), b"cba!")
 
     def test_the_command(self):
         """./obelisk compile --target cakeml: a proof checker accepts a proof and refuses a wrong one, as when Poly/ML compiled it."""
@@ -101,8 +102,8 @@ class TestObtCakeML(unittest.TestCase):
         texts = []
         for name in ("program/obt/std/string.obt", "examples/obt/first_theorems.obt", "program/obt/zfct.obt", "examples/obt/programs.obt"):
             texts.append(theory_files.Files().whole(os.path.join(REPO_DIR, name)).encode())
-        for typed in (False, True):
-            self.assertIn(b"|rule|-\n", self.compare(CHECK, texts + FAULTY, typed))
+        for universal in (False, True):
+            self.assertIn(b"|rule|-\n", self.compare(CHECK, texts + FAULTY, universal))
 
 
 class TestWithoutTheCompiler(unittest.TestCase):
