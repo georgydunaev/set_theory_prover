@@ -207,8 +207,8 @@ abbrevTerm upair (s : Tm) (t : Tm) : Tm := (app2 "upair" s t) ;
 abbrevTerm memRel : Tm := (app0 "mem_rel") ;
 abbrevTerm omega : Tm := (app0 "omega") ;
 abbrevTerm singleton (t : Tm) : Tm := (upair t t) ;
-# Kuratowski: (x, y) = {{x, x}, {x, y}}
-abbrevTerm pair (s : Tm) (t : Tm) : Tm := (upair (singleton s) (upair s t)) ;
+# Kuratowski. [WHY] Not called pair: that is the pair of a Sigma type, which the proofs about the checker use. (x, y) = {{x, x}, {x, y}}
+abbrevTerm orderedPair (s : Tm) (t : Tm) : Tm := (upair (singleton s) (upair s t)) ;
 abbrevTerm emptyClass : Tm := (app2 "inter" memRel (app1 "compl" memRel)) ;
 abbrevTerm successor (t : Tm) : Tm := (app1 "union" (upair t (singleton t))) ;
 
@@ -221,15 +221,15 @@ abbrevTerm existsIn (x : String) (a : Tm) (p : Tm) : Tm := (exists x (conj (isin
 abbrevTerm subclass (s : Tm) (t : Tm) : Tm := (put "%a" s (put "%b" t (allIn "x" (free "%a") (isin (free "x") (free "%b"))))) ;
 abbrevTerm isSingleValued (t : Tm) : Tm
   := (put "%f" t (allSet "x" (allSet "y" (allSet "z"
-       (imp (conj (isin (pair (free "x") (free "y")) (free "%f")) (isin (pair (free "x") (free "z")) (free "%f"))) (equals (free "y") (free "z"))))))) ;
+       (imp (conj (isin (orderedPair (free "x") (free "y")) (free "%f")) (isin (orderedPair (free "x") (free "z")) (free "%f"))) (equals (free "y") (free "z"))))))) ;
 abbrevTerm isInductive (t : Tm) : Tm
   := (put "%a" t (conj (isin emptyClass (free "%a")) (allIn "x" (free "%a") (isin (successor (free "x")) (free "%a"))))) ;
 abbrevTerm isOneToOne (t : Tm) : Tm
   := (put "%g" t (allSet "x" (allSet "y" (allSet "z"
-       (imp (conj (isin (pair (free "x") (free "z")) (free "%g")) (isin (pair (free "y") (free "z")) (free "%g"))) (equals (free "x") (free "y"))))))) ;
+       (imp (conj (isin (orderedPair (free "x") (free "z")) (free "%g")) (isin (orderedPair (free "y") (free "z")) (free "%g"))) (equals (free "x") (free "y"))))))) ;
 abbrevTerm injects (s : Tm) (t : Tm) : Tm
   := (put "%a" s (put "%b" t (exists "g" (conj (isSingleValued (free "g")) (conj (isOneToOne (free "g"))
-       (allIn "x" (free "%a") (existsIn "y" (free "%b") (isin (pair (free "x") (free "y")) (free "g"))))))))) ;
+       (allIn "x" (free "%a") (existsIn "y" (free "%b") (isin (orderedPair (free "x") (free "y")) (free "g"))))))))) ;
 abbrevTerm isTransitive (t : Tm) : Tm := (put "%u" t (allIn "x" (free "%u") (subclass (free "x") (free "%u")))) ;
 abbrevTerm isHereditary (t : Tm) : Tm
   := (put "%u" t (allIn "x" (free "%u") (forAll "y" (imp (subclass (free "y") (free "x")) (isin (free "y") (free "%u")))))) ;
@@ -252,21 +252,21 @@ abbrevTerm axioms : (Table Tm)
      (entry Tm "upair_members"
        (forAll "x" (forAll "y" (forAll "z" (iff (isin (free "z") (upair (free "x") (free "y"))) (conj (isSet (free "z")) (disj (equals (free "z") (free "x")) (equals (free "z") (free "y"))))))))
      (entry Tm "mem_rel_members"
-       (allSet "x" (allSet "y" (iff (isin (pair (free "x") (free "y")) memRel) (isin (free "x") (free "y")))))
+       (allSet "x" (allSet "y" (iff (isin (orderedPair (free "x") (free "y")) memRel) (isin (free "x") (free "y")))))
      (entry Tm "intersection"
        (forAll "a" (forAll "b" (forAll "x" (iff (isin (free "x") (app2 "inter" (free "a") (free "b"))) (conj (isin (free "x") (free "a")) (isin (free "x") (free "b")))))))
      (entry Tm "complement"
        (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "compl" (free "a"))) (neg (isin (free "x") (free "a"))))))
      (entry Tm "domain"
-       (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "dom" (free "a"))) (exists "y" (isin (pair (free "x") (free "y")) (free "a"))))))
+       (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "dom" (free "a"))) (exists "y" (isin (orderedPair (free "x") (free "y")) (free "a"))))))
      (entry Tm "product_by_v"
-       (forAll "a" (allSet "u" (iff (isin (free "u") (app1 "cross_v" (free "a"))) (exists "x" (exists "y" (conj (equals (free "u") (pair (free "x") (free "y"))) (isin (free "x") (free "a"))))))))
+       (forAll "a" (allSet "u" (iff (isin (free "u") (app1 "cross_v" (free "a"))) (exists "x" (exists "y" (conj (equals (free "u") (orderedPair (free "x") (free "y"))) (isin (free "x") (free "a"))))))))
      (entry Tm "circular_permutation"
-       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "circ" (free "a"))) (isin (pair (pair (free "y") (free "z")) (free "x")) (free "a")))))))
+       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (orderedPair (orderedPair (free "x") (free "y")) (free "z")) (app1 "circ" (free "a"))) (isin (orderedPair (orderedPair (free "y") (free "z")) (free "x")) (free "a")))))))
      (entry Tm "transposition"
-       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "transp" (free "a"))) (isin (pair (pair (free "x") (free "z")) (free "y")) (free "a")))))))
+       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (orderedPair (orderedPair (free "x") (free "y")) (free "z")) (app1 "transp" (free "a"))) (isin (orderedPair (orderedPair (free "x") (free "z")) (free "y")) (free "a")))))))
      (entry Tm "image_members"
-       (forAll "f" (forAll "a" (forAll "y" (iff (isin (free "y") (app2 "image" (free "f") (free "a"))) (conj (isSet (free "y")) (existsIn "x" (free "a") (isin (pair (free "x") (free "y")) (free "f"))))))))
+       (forAll "f" (forAll "a" (forAll "y" (iff (isin (free "y") (app2 "image" (free "f") (free "a"))) (conj (isSet (free "y")) (existsIn "x" (free "a") (isin (orderedPair (free "x") (free "y")) (free "f"))))))))
      (entry Tm "union_members"
        (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "union" (free "a"))) (existsIn "y" (free "a") (isin (free "x") (free "y"))))))
      (entry Tm "power_members"
