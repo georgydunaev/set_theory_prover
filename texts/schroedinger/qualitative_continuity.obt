@@ -2,7 +2,7 @@
 # The semigroups S(t) = e^(-t(-L + V)) and S'(t) = e^(-t(-L + V')) on L^2(K^r) and their kernels p and p', if V' is near V on a ball only: |V'(u) - V(u)| <= c for |u| <= R2, where 2M <= c R2.
 # M is a bound of V and V'. Each bound below is c times a number that depends neither on V' nor on c, plus a part of v that is cut off. So potentials with one bound M that converge uniformly on each ball
 # give convergence. This is the core of Proposition dynamic_strong_parameter_continuity in chapter 5 of the author's thesis on Schroedinger operators (#19), with explicit bounds.
-# Not proved here: that V_z(u) = v(T(u, z)) depends on z uniformly on each ball of u if v and T are continuous, and that |v - chi v| is small for large R1.
+# The Proposition itself, for V_z(u) = v(T(u, z)) with v and T continuous: parameter_continuity.obt and local_parameter_continuity.obt.
 #
 #   potentials_near_all    |V'(u) - V(u)| <= c (1 + |u|) for all u outside of a null set
 #   near_kernels_weighted  |p'(t, 0, .) - p(t, 0, .)|_b <= c N, in the norm of weighted_space.obt

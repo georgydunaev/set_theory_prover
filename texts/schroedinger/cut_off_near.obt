@@ -7,7 +7,7 @@
 #   distance_to_cut        |v - chi v| <= 2 |v - w| if chi w = w
 #   cut_off_near           the statement above, for each operator that multiplies the classes by chi
 #
-# This is one of the two steps that qualitative_continuity.obt leaves open, chapter 5 of the author's thesis on Schroedinger operators (#19).
+# Used with qualitative_continuity.obt in parameter_continuity.obt, chapter 5 of the author's thesis on Schroedinger operators (#19).
 # [WHY] The classes of functions whose parts are bumps are dense (l2_simple_dense.obt), and such a function is not changed by chi for large R1. No theorem on monotone limits is needed.
 use "qualitative_continuity.obt";
 
