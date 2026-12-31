@@ -1,123 +1,121 @@
 # The spaces F^n with the coordinatewise action of a field F of scalars. For the projective spaces, Bär, Differential Geometry, 1.1.11 and 1.1.15.
 #
 # How to read the names:
-#   F, tm, u1, iv, ac   the field of scalars and its action on E, as in scalar_actions.obt
-#   pairAction          the action on E x G by parts: t (x, y) = (t x, t y)
+#   fs, sE              a field fs of scalars on F and a space E over it, as in scalar_actions.obt
+#   pairModule          E x G as a space over fs, with the products on E x G by parts: t (x, y) = (t x, t y)
 #   scalarPower         F^n: a space with one element for n = 0, and F^n x F for n + 1
-#   powerAction         the action on F^n by coordinates
+#   powerModule         F^n as a space over fs, with the products by coordinates
 #
 # Main statements:
 #   linear_from_action  a map that keeps sums and the products with the elements of F is linear over K
 #   over_from_action    so it is a map as in IsLinearOver, if E has a finite basis
 #   pair_action         pairAction has the laws of a vector space over F
-#   power_acts          so has powerAction
 #   power_finite        F^n has a finite basis over K if F has one
 use "scalar_actions.obt";
 
-Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F)))
-  (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) (sf : IsScalarField K F tm u1 iv)
-  (E : NormedSpace K) (acE : (Pi (t : (el (vecs F))) (x : (el (vecs E))) -> (el (vecs E)))) (mE : IsScalarAction K F tm u1 iv E acE) (G : NormedSpace K)
-    (acG : (Pi (t : (el (vecs F))) (x : (el (vecs G))) -> (el (vecs G)))) (mG : IsScalarAction K F tm u1 iv G acG) ;
+Section (K : OrderedField) (F : NormedSpace K) (fs : ScalarField K F) (E : NormedSpace K) (sE : ScalarModule K F fs E) (G : NormedSpace K)
+  (sG : ScalarModule K F fs G) ;
 open normed_signs K ;
+open field_parts fs ;
+let acE := (actionOf K F fs E sE) ;
+let acG := (actionOf K F fs G sG) ;
 
 # r x = (r u1) x for a number r
 Schema multiple_acts (r : Scalar) (x : Vec E) : scaled E r x =_E (acE (scaled F r u1)) x :=
   (eq_sym (eq_trans
-    (((snd (action_first_linear sf mE x)) r) u1) (eq_map (z. scaled E r z)
-      (action_one sf mE x)))) ;
+    (((snd (action_first_linear sE x)) r) u1) (eq_map (z. scaled E r z)
+      (action_one sE x)))) ;
 # a map with M(x + y) = M(x) + M(y) and M(t x) = t M(x) for t in F is linear over K
 Schema linear_from_action (M : Fun K E G) (add : (Forall (x y : Vec E) -> M (x +_E y) =_G M x +_G M y))
   (mul : (Forall (t : Vec F) (x : Vec E) -> M ((acE t) x) =_G (acG t) (M x))) : IsLinear K E G M :=
   (both add
     (fn (r : Scalar) (x : Vec E) => (eq_trans
-      (eq_map (z. M z) (multiple_acts sf mE mG r x))
+      (eq_map (z. M z) (multiple_acts sE sG r x))
       (eq_trans ((mul (scaled F r u1)) x)
-        (eq_sym (multiple_acts sf mG mE)))))) ;
+        (eq_sym (multiple_acts sE)))))) ;
 Schema over_from_action (hE : FiniteLike K E) (M : Fun K E G) (add : (Forall (x y : Vec E) -> M (x +_E y) =_G M x +_G M y))
   (mul : (Forall (t : Vec F) (x : Vec E) -> M ((acE t) x) =_G (acG t) (M x)))
-  : IsLinearOver K F tm u1 iv E acE G acG M :=
+  : IsLinearOver K F fs E sE G sG M :=
   (both
-    (both (linear_from_action sf mE mG add mul)
-      ((((fst (snd hE)) G) M) (linear_from_action sf mE mG add mul))) mul) ;
+    (both (linear_from_action add mul)
+      ((((fst (snd hE)) G) M) (linear_from_action add mul))) mul) ;
 
-Schema over_sum (hE : FiniteLike K E) (f g : Fun K E G) (l : IsLinearOver K F tm u1 iv E acE G acG f) (l' : IsLinearOver K F tm u1 iv E acE G acG g)
-  : IsLinearOver K F tm u1 iv E acE G acG (fn (x : Vec E) => f x +_G g x) :=
-  (over_from_action sf mE mG hE
+Schema over_sum (hE : FiniteLike K E) (f g : Fun K E G) (l : IsLinearOver K F fs E sE G sG f) (l' : IsLinearOver K F fs E sE G sG g)
+  : IsLinearOver K F fs E sE G sG (fn (x : Vec E) => f x +_G g x) :=
+  (over_from_action hE
     (fn (x y : Vec E) => (eq_trans
       (eq_map2 (u. w. u +_G w) (((fst (fst (fst l))) x) y)
         (((fst (fst (fst l'))) x) y))
       group_medial))
     (fn (t : Vec F) (x : Vec E) => (eq_trans
       (eq_map2 (u. w. u +_G w) (((snd l) t) x) (((snd l') t) x))
-      (eq_sym (action_add sf mG))))) ;
-Schema over_multiple (hE : FiniteLike K E) (r : Scalar) (f : Fun K E G) (l : IsLinearOver K F tm u1 iv E acE G acG f) : IsLinearOver K F tm u1 iv E acE G acG
+      (eq_sym action_add)))) ;
+Schema over_multiple (hE : FiniteLike K E) (r : Scalar) (f : Fun K E G) (l : IsLinearOver K F fs E sE G sG f) : IsLinearOver K F fs E sE G sG
   (fn (x : Vec E) => scaled G r (f x)) :=
-  (over_from_action sf mE mG hE
+  (over_from_action hE
     (fn (x y : Vec E) => (eq_trans
       (eq_map (z. scaled G r z) (((fst (fst (fst l))) x) y)) scaled_add))
     (fn (t : Vec F) (x : Vec E) => (eq_trans
       (eq_map (z. scaled G r z) (((snd l) t) x))
-      (eq_sym (((snd (action_linear sf mG t)) r) (f x)))))) ;
-Schema zero_over (hE : FiniteLike K E) : IsLinearOver K F tm u1 iv E acE G acG (zeroMap K E G) :=
-  (over_from_action sf mE mG hE (fn (x y : Vec E) => (eq_sym gzero_left))
-    (fn (t : Vec F) (x : Vec E) => (eq_sym (action_of_zero sf mG)))) ;
+      (eq_sym (((snd (action_linear sG t)) r) (f x)))))) ;
+Schema zero_over (hE : FiniteLike K E) : IsLinearOver K F fs E sE G sG (zeroMap K E G) :=
+  (over_from_action hE (fn (x y : Vec E) => (eq_sym gzero_left))
+    (fn (t : Vec F) (x : Vec E) => (eq_sym action_of_zero))) ;
 End ;
 
-Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F)))
-  (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) (E : NormedSpace K) (acE : (Pi (t : (el (vecs F))) (x : (el (vecs E))) -> (el (vecs E))))
-  (G : NormedSpace K) (acG : (Pi (t : (el (vecs F))) (x : (el (vecs G))) -> (el (vecs G)))) ;
+Section (K : OrderedField) (F : NormedSpace K) (fs : ScalarField K F) (E : NormedSpace K) (sE : ScalarModule K F fs E) (G : NormedSpace K)
+  (sG : ScalarModule K F fs G) ;
 open normed_signs K ;
+open field_parts fs ;
+let acE := (actionOf K F fs E sE) ;
+let acG := (actionOf K F fs G sG) ;
 
 # t (x, y) = (t x, t y)
 # Example: 2 (1, 3) = (2, 6).
 abbrevTerm pairAction : (Pi (t : Vec F) (p : PairOf K E G) -> PairOf K E G) :=
   (fn (t : Vec F) (p : PairOf K E G) => (vpair K E G ((acE t) (fst p)) ((acG t) (snd p)))) ;
 
-End ;
-
-Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F)))
-  (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) (sf : IsScalarField K F tm u1 iv)
-  (E : NormedSpace K) (acE : (Pi (t : (el (vecs F))) (x : (el (vecs E))) -> (el (vecs E)))) (mE : IsScalarAction K F tm u1 iv E acE) (G : NormedSpace K)
-    (acG : (Pi (t : (el (vecs F))) (x : (el (vecs G))) -> (el (vecs G)))) (mG : IsScalarAction K F tm u1 iv G acG) ;
-open normed_signs K ;
-
-Schema pair_action_product (s t : Vec F) (p : PairOf K E G) : Id (PairOf K E G) (((pairAction K F tm u1 iv E acE G acG) ((tm s) t)) p)
-  (((pairAction K F tm u1 iv E acE G acG) s) (((pairAction K F tm u1 iv E acE G acG) t) p)) :=
-  (sum_pair_eq (action_product sf mE)
-    (action_product sf mG)) ;
-Schema pair_action_one (p : PairOf K E G) : Id (PairOf K E G) (((pairAction K F tm u1 iv E acE G acG) u1) p) p :=
-  (sum_pair_eq (action_one sf mE)
-    (action_one sf mG)) ;
+Schema pair_action_product (s t : Vec F) (p : PairOf K E G) : Id (PairOf K E G) (((pairAction K F fs E sE G sG) ((tm s) t)) p)
+  (((pairAction K F fs E sE G sG) s) (((pairAction K F fs E sE G sG) t) p)) :=
+  (sum_pair_eq action_product
+    action_product) ;
+Schema pair_action_one (p : PairOf K E G) : Id (PairOf K E G) (((pairAction K F fs E sE G sG) u1) p) p :=
+  (sum_pair_eq action_one
+    action_one) ;
 Schema pair_action_linear (t : Vec F) : IsLinear K (normedProduct K E G) (normedProduct K E G)
-  (fn (p : PairOf K E G) => ((pairAction K F tm u1 iv E acE G acG) t) p) :=
+  (fn (p : PairOf K E G) => ((pairAction K F fs E sE G sG) t) p) :=
   (pair_linear
-    (linear_compose (action_linear sf mE t) (first_linear E G))
-    (linear_compose (action_linear sf mG t) (second_linear E G))) ;
-Schema pair_action_first (p : PairOf K E G) : IsLinear K F (normedProduct K E G) (fn (t : Vec F) => ((pairAction K F tm u1 iv E acE G acG) t) p) :=
-  (pair_linear (action_first_linear sf mE (fst p))
-    (action_first_linear sf mG (snd p))) ;
-Schema pair_action : IsScalarAction K F tm u1 iv (normedProduct K E G) (pairAction K F tm u1 iv E acE G acG) :=
+    (linear_compose (action_linear sE t) (first_linear E G))
+    (linear_compose (action_linear sG t) (second_linear E G))) ;
+Schema pair_action_first (p : PairOf K E G) : IsLinear K F (normedProduct K E G) (fn (t : Vec F) => ((pairAction K F fs E sE G sG) t) p) :=
+  (pair_linear (action_first_linear sE (fst p))
+    (action_first_linear sG (snd p))) ;
+Schema pair_action : IsScalarAction K F tm u1 iv (normedProduct K E G) (pairAction K F fs E sE G sG) :=
   (both
     (both
-      (fn (s t : Vec F) (p : PairOf K E G) => pair_action_product sf mE mG s t p)
-        (fn (p : PairOf K E G) => pair_action_one sf mE mG p))
+      (fn (s t : Vec F) (p : PairOf K E G) => pair_action_product sE sG s t p)
+        (fn (p : PairOf K E G) => pair_action_one sE sG p))
     (both
-      (fn (t : Vec F) => pair_action_linear sf mE mG t)
-        (fn (p : PairOf K E G) => pair_action_first sf mE mG))) ;
-Schema first_over : IsLinearOver K F tm u1 iv (normedProduct K E G) (pairAction K F tm u1 iv E acE G acG) E acE (firstMap K E G) :=
+      (fn (t : Vec F) => pair_action_linear sE sG t)
+        (fn (p : PairOf K E G) => pair_action_first))) ;
+# E x G as a space over fs, with t (x, y) = (t x, t y).
+# Example: R x R over the real numbers.
+abbrevTerm pairModule : ScalarModule K F fs (normedProduct K E G) :=
+  (mkScalarModule K F fs (normedProduct K E G) (pairAction K F fs E sE G sG) (pair_action K F fs E sE G sG)) ;
+Schema first_over : IsLinearOver K F fs (normedProduct K E G) (pairModule K F fs E sE G sG) E sE (firstMap K E G) :=
   (both
     first_bounded_linear
     (fn (t : Vec F) (p : PairOf K E G) => refl)) ;
-Schema second_over : IsLinearOver K F tm u1 iv (normedProduct K E G) (pairAction K F tm u1 iv E acE G acG) G acG (secondMap K E G) :=
+Schema second_over : IsLinearOver K F fs (normedProduct K E G) (pairModule K F fs E sE G sG) G sG (secondMap K E G) :=
   (both
     second_bounded_linear
     (fn (t : Vec F) (p : PairOf K E G) => refl)) ;
 
 End ;
 
-Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F)))
-  (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) (sf : IsScalarField K F tm u1 iv) ;
+Section (K : OrderedField) (F : NormedSpace K) (fs : ScalarField K F) ;
 open normed_signs K ;
+open field_parts fs ;
 
 Schema still_linear (H : NormedSpace K) (f : (Pi (x : Vec H) -> Vec (zeroNormed K))) : IsLinear K H (zeroNormed K) f :=
   (both
@@ -128,8 +126,12 @@ Schema zero_action : IsScalarAction K F tm u1 iv (zeroNormed K) (fn (t : Vec F) 
     (both
       (fn (s t : Vec F) (x : Vec (zeroNormed K)) => refl) (fn (x : Vec (zeroNormed K)) => refl))
     (both
-      (fn (t : Vec F) => still_linear sf)
-        (fn (x : Vec (zeroNormed K)) => still_linear sf))) ;
+      (fn (t : Vec F) => still_linear fs)
+        (fn (x : Vec (zeroNormed K)) => still_linear fs))) ;
+# The space with one element as a space over fs.
+# Example: t 0 = 0.
+abbrevTerm zeroModule : ScalarModule K F fs (zeroNormed K) :=
+  (mkScalarModule K F fs (zeroNormed K) (fn (t : Vec F) (x : Vec (zeroNormed K)) => x) (zero_action K F fs)) ;
 
 End ;
 
@@ -142,25 +144,14 @@ abbrevTerm scalarPower (n : Nat) : NormedSpace K := (nat_rec (k. NormedSpace K) 
 
 End ;
 
-Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F)))
-  (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) ;
+Section (K : OrderedField) (F : NormedSpace K) (fs : ScalarField K F) ;
 open normed_signs K ;
+let own := (ownModule K F fs) ;
 
-# t (x_1, ..., x_n) = (t x_1, ..., t x_n)
+# F^n as a space over fs: t (x_1, ..., x_n) = (t x_1, ..., t x_n).
 # Example: for complex numbers i (1, i) = (i, -1).
-abbrevTerm powerAction (n : Nat) : (Pi (t : Vec F) (x : Vec (scalarPower K F n)) -> Vec (scalarPower K F n)) :=
-  (nat_rec (k. (Pi (t : Vec F) (x : Vec (scalarPower K F k)) -> Vec (scalarPower K F k))) (fn (t : Vec F) (x : Vec (zeroNormed K)) => x)
-    (k. ac. pairAction K F tm u1 iv (scalarPower K F k) ac F tm) n) ;
-
-End ;
-
-Section (K : OrderedField) (F : NormedSpace K) (tm : (Pi (s t : (el (vecs F))) -> (el (vecs F)))) (u1 : (el (vecs F)))
-  (iv : (Pi (s : (el (vecs F))) -> (el (vecs F)))) (sf : IsScalarField K F tm u1 iv) ;
-open normed_signs K ;
-
-Schema power_acts (n : Nat) : IsScalarAction K F tm u1 iv (scalarPower K F n) (powerAction K F tm u1 iv n) :=
-  (nat_rec (n. IsScalarAction K F tm u1 iv (scalarPower K F n) (powerAction K F tm u1 iv n)) (zero_action sf)
-    (n. h. pair_action sf h (own_action sf)) n) ;
+abbrevTerm powerModule (n : Nat) : ScalarModule K F fs (scalarPower K F n) :=
+  (nat_rec (k. ScalarModule K F fs (scalarPower K F k)) (zeroModule K F fs) (k. V. pairModule K F fs (scalarPower K F k) V F own) n) ;
 Schema power_finite (hF : FiniteLike K F) (n : Nat) : FiniteLike K (scalarPower K F n) :=
   (nat_rec (n. FiniteLike K (scalarPower K F n)) finite_like_zero (n. h. finite_like_product h hF) n) ;
 

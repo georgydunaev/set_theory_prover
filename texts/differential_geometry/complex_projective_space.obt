@@ -12,9 +12,10 @@
 #   projective_space          the same for the lines over K itself: the real projective space of dimension n
 #   pairs_have_parts, pairs_go_by_parts, pairs_are_complex, plane_is_finite, pairs_basis
 #                             the pairs over K satisfy all premises about F in complex_projective_space
+#   projective_space_of_pairs the same for the pairs over K with that product: with the real numbers for K, the complex projective space of dimension n
 #
-# [WHY] The complex plane F is given by its two parts and not as K x K: with the pairs written out, the checker computes both sides of each equation and
-# gives up after 100000 steps. For this reason the case F = K x K is not a statement of its own. It is complex_projective_space with the premises above.
+# [WHY] The laws of the field are proved for a plane F given by its two parts and not for K x K: with the pairs written out, the checker computes both sides of
+# each equation and gives up after 100000 steps. The case K x K follows, because the theorems on projective spaces take a field as one object (ScalarField).
 #
 # Compared with the notes: they give charts for the points with one coordinate other than 0. Here each complex linear form gives a chart, as for the real spaces.
 use "projective_space.obt";
@@ -36,6 +37,12 @@ abbrevFm IsComplexPlane := (Both (Forall (z w : Vec F) -> p1 ((tm z) w) = p1 z *
   (Both (Forall (z w : Vec F) -> p2 ((tm z) w) = p1 z * p2 w + p2 z * p1 w)
   (Both (p1 u1 = 1) (Both (p2 u1 = 0) (Both (Forall (z : Vec F) -> p1 (iv z) = inv (p1 z * p1 z + p2 z * p2 z) * p1 z)
   (Forall (z : Vec F) -> p2 (iv z) = inv (p1 z * p1 z + p2 z * p2 z) * (-(p2 z)))))))) ;
+# [WHY] A lemma for any F: with the pairs over K written out the checker gives up on this conjunction after 100000 steps.
+Schema complex_plane_from_laws (a : (Forall (z w : Vec F) -> p1 ((tm z) w) = p1 z * p1 w - p2 z * p2 w))
+    (b : (Forall (z w : Vec F) -> p2 ((tm z) w) = p1 z * p2 w + p2 z * p1 w))
+  (c : p1 u1 = 1) (d : p2 u1 = 0) (e : (Forall (z : Vec F) -> p1 (iv z) = inv (p1 z * p1 z + p2 z * p2 z) * p1 z))
+  (h : (Forall (z : Vec F) -> p2 (iv z) = inv (p1 z * p1 z + p2 z * p2 z) * (-(p2 z)))) : IsComplexPlane K F p1 p2 tm u1 iv :=
+  (both a (both b (both c (both d (both e h))))) ;
 
 End ;
 
@@ -249,141 +256,65 @@ Schema complex_scalars : IsScalarField K F tm u1 iv :=
     (fn (s : Vec F) (n : Not (s =_F 0_F)) => plane_inverse hp gp cp n)
       (fn (s : Vec F) => plane_decided hp gp cp)))))))) ;
 
+# This field as one object.
+# Example: pairsField, the pairs over K.
+abbrevTerm complexField : ScalarField K F := (mkScalarField K F tm u1 iv (complex_scalars K F p1 p2 tm u1 iv hp gp cp)) ;
+
 # Example 1.1.15: the complex projective space of complex dimension n, the set of the complex lines through 0 in F^n x F for the complex plane F, has coordinates and
 # one topology that fits its charts, and with it is a manifold with the model space F^n.
 Schema complex_projective_space (hF : FiniteLike K F) (T : prop) (h : EqualityPremises T) (basis : CountableBasis (normSpace K F)) (n : Nat)
-  (uc : LineCoordinates K F tm u1 iv (complex_scalars K F p1 p2 tm u1 iv hp gp cp) (scalarPower K F n) (powerAction K F tm u1 iv n)
-    (power_acts K F tm u1 iv (complex_scalars K F p1 p2 tm u1 iv hp gp cp) n) hF
-    (power_finite K F tm u1 iv (complex_scalars K F p1 p2 tm u1 iv hp gp cp) hF n) T h) : ProjectiveIsManifold K F tm u1 iv
-    (complex_scalars K F p1 p2 tm u1 iv hp gp cp) (scalarPower K F n) (powerAction K F tm u1 iv n)
-    (power_acts K F tm u1 iv (complex_scalars K F p1 p2 tm u1 iv hp gp cp) n) hF
-    (power_finite K F tm u1 iv (complex_scalars K F p1 p2 tm u1 iv hp gp cp) hF n) T h :=
-  (projective_space_over basis uc) ;
+  (uc : LineCoordinates K F cf (scalarPower K F n) (powerModule K F cf n) hF (power_finite K F cf hF n) T h) :
+  ProjectiveIsManifold K F cf (scalarPower K F n) (powerModule K F cf n) hF (power_finite K F cf hF n) T h :=
+  (projective_space_over basis uc)
+  where cf := (complexField K F p1 p2 tm u1 iv hp gp cp) ;
 
 End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 
+let Plane := (PairOf K (fieldNormed K) (fieldNormed K)) ;
+let planeSpace := (normedProduct K (fieldNormed K) (fieldNormed K)) ;
+let re := (fn (z : PairOf K (fieldNormed K) (fieldNormed K)) => fst z) ;
+let im := (fn (z : PairOf K (fieldNormed K) (fieldNormed K)) => snd z) ;
+
 # (a, b) (c, d) = (a c - b d, a d + b c), the product of a + i b and c + i d.
 # Example: (0, 1) (0, 1) = (-1, 0).
-abbrevTerm planeProduct : (Pi (z w : (PairOf K (fieldNormed K) (fieldNormed K))) -> (PairOf K (fieldNormed K) (fieldNormed K))) :=
-  (fn (z w : (PairOf K (fieldNormed K) (fieldNormed K))) => (vpair K (fieldNormed K) (fieldNormed K) (fst z * fst w - snd z * snd w)
+abbrevTerm planeProduct : (Pi (z w : Plane) -> Plane) :=
+  (fn (z w : Plane) => (vpair K (fieldNormed K) (fieldNormed K) (fst z * fst w - snd z * snd w)
   (fst z * snd w + snd z * fst w))) ;
 # The complex number 1.
 # Example: (1, 0) (a, b) = (a, b).
-abbrevTerm planeOne : (PairOf K (fieldNormed K) (fieldNormed K)) := (vpair K (fieldNormed K) (fieldNormed K) (1) (0)) ;
+abbrevTerm planeOne : Plane := (vpair K (fieldNormed K) (fieldNormed K) (1) (0)) ;
 # (a, b) goes to (a, -b) / (a^2 + b^2).
 # Example: (0, 1) goes to (0, -1).
-abbrevTerm planeInverse : (Pi (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (PairOf K (fieldNormed K) (fieldNormed K))) :=
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => (vpair K (fieldNormed K) (fieldNormed K) (inv (fst z * fst z + snd z * snd z) * fst z)
+abbrevTerm planeInverse : (Pi (z : Plane) -> Plane) :=
+  (fn (z : Plane) => (vpair K (fieldNormed K) (fieldNormed K) (inv (fst z * fst z + snd z * snd z) * fst z)
     (inv (fst z * fst z + snd z * snd z) * (-(snd z))))) ;
 
-Schema pair_law_1 : (Forall (z w : (PairOf K (fieldNormed K) (fieldNormed K)))
-  (e : (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z = (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) w)
-  (h : (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z = (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) w) -> Id
-  (PairOf K (fieldNormed K) (fieldNormed K)) (z) (w)) := (fn (z w : (PairOf K (fieldNormed K) (fieldNormed K))) (e : fst z = fst w) (h : snd z = snd w) =>
-  (sum_pair_eq e h)) ;
-Schema pair_law_2 : (Exists (z : (PairOf K (fieldNormed K) (fieldNormed K))) * Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z = 0)
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z = 1)) :=
-  (exists_intro (vpair K (fieldNormed K) (fieldNormed K) (0) (1)) (both refl refl)) ;
-Schema pair_law_7 : (Forall (z w : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z)
-  (((planeProduct K) z) w) = (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) w - (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) w) := (fn (z w : (PairOf K (fieldNormed K) (fieldNormed K))) => refl) ;
-Schema pair_law_8 : (Forall (z w : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z)
-  (((planeProduct K) z) w) = (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) w + (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) w) := (fn (z w : (PairOf K (fieldNormed K) (fieldNormed K))) => refl) ;
-Schema pair_law_9 : ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) (planeOne K) = 1) := refl ;
-Schema pair_law_10 : ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeOne K) = 0) := refl ;
-Schema pair_law_11 : (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z)
-  ((planeInverse K) z) = inv ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z + (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z) :=
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => refl) ;
-Schema pair_law_12 : (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z)
-  ((planeInverse K) z) = inv ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z + (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) * (-((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z))) :=
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => refl) ;
+Schema pair_law_1 : (Forall (z w : Plane) (e : re z = re w) (h : im z = im w) -> Id Plane (z) (w)) :=
+    (fn (z w : Plane) (e : fst z = fst w) (h : snd z = snd w) => (sum_pair_eq e h)) ;
+Schema pair_law_2 : (Exists (z : Plane) * Both (re z = 0) (im z = 1)) := (exists_intro (vpair K (fieldNormed K) (fieldNormed K) (0) (1)) (both refl refl)) ;
+Schema pair_law_7 : (Forall (z w : Plane) -> re (((planeProduct K) z) w) = re z * re w - im z * im w) := (fn (z w : Plane) => refl) ;
+Schema pair_law_8 : (Forall (z w : Plane) -> im (((planeProduct K) z) w) = re z * im w + im z * re w) := (fn (z w : Plane) => refl) ;
+Schema pair_law_9 : (re (planeOne K) = 1) := refl ;
+Schema pair_law_10 : (im (planeOne K) = 0) := refl ;
+Schema pair_law_11 : (Forall (z : Plane) -> re ((planeInverse K) z) = inv (re z * re z + im z * im z) * re z) := (fn (z : Plane) => refl) ;
+Schema pair_law_12 : (Forall (z : Plane) -> im ((planeInverse K) z) = inv (re z * re z + im z * im z) * (-(im z))) := (fn (z : Plane) => refl) ;
 
 # The pairs over K are a complex plane. With the real numbers for K: the complex numbers.
-Schema pairs_are_complex_from_5 : (Both (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z) (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (-((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z)))) :=
-  (both pair_law_11 pair_law_12) ;
-Schema pairs_are_complex_from_4 : (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeOne K) = 0)
-  (Both (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z) (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (-((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z))))) :=
-  (both pair_law_10 pairs_are_complex_from_5) ;
-Schema pairs_are_complex_from_3 : (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) (planeOne K) = 1)
-  (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeOne K) = 0)
-  (Both (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z) (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (-((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z)))))) :=
-  (both pair_law_9 pairs_are_complex_from_4) ;
-Schema pairs_are_complex_from_2 : (Both (Forall (z w : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (((planeProduct K) z) w) = (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) w + (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) w) (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) (planeOne K) = 1)
-  (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeOne K) = 0)
-  (Both (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z) (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) ((planeInverse K) z) = inv
-  ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-  (-((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z))))))) :=
-  (both pair_law_8 pairs_are_complex_from_3) ;
-Schema pairs_are_complex : IsComplexPlane K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z)
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeProduct K) (planeOne K) (planeInverse K) :=
-  (both (Forall (z w : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) (((planeProduct K) z) w) =
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) w -
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) w)
-    (Both (Forall (z w : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z)
-    (((planeProduct K) z) w) = (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z *
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) w + (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z *
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) w) (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) (planeOne K) = 1)
-    (Both ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeOne K) = 0)
-    (Both (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) -> (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) ((planeInverse K) z) = inv
-    ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z) (Forall (z : (PairOf K (fieldNormed K) (fieldNormed K))) ->
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) ((planeInverse K) z) = inv
-    ((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z) z +
-    (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z * (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z) *
-    (-((fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) z))))))) pair_law_7 pairs_are_complex_from_2) ;
-Schema pairs_go_by_parts : GoesByParts K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z)
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeProduct K) (planeOne K) (planeInverse K) :=
-  (both
-    (first_linear (fieldNormed K) (fieldNormed K)) (second_linear (fieldNormed K) (fieldNormed K))) ;
-Schema pairs_have_parts : HasTwoParts K (normedProduct K (fieldNormed K) (fieldNormed K)) (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => fst z)
-  (fn (z : (PairOf K (fieldNormed K) (fieldNormed K))) => snd z) (planeProduct K) (planeOne K) (planeInverse K) :=
-  (both (pair_law_1 K) (pair_law_2 K)) ;
-Schema pairs_scalars : IsScalarField K (normedProduct K (fieldNormed K) (fieldNormed K)) (planeProduct K) (planeOne K) (planeInverse K) :=
-  (complex_scalars pairs_have_parts pairs_go_by_parts
-  (pairs_are_complex K)) ;
-Schema pairs_basis (basis : CountableBasis (orderSpace K)) : CountableBasis (normSpace K (normedProduct K (fieldNormed K) (fieldNormed K))) :=
-  (product_basis (field_basis basis) (field_basis basis)) ;
+Schema pairs_are_complex : IsComplexPlane K planeSpace re im (planeProduct K) (planeOne K) (planeInverse K) := 
+  (complex_plane_from_laws
+    (pair_law_7 K) (pair_law_8 K) pair_law_9 pair_law_10 (pair_law_11 K) (pair_law_12 K)) ;
+Schema pairs_go_by_parts : GoesByParts K planeSpace re im (planeProduct K) (planeOne K) (planeInverse K) :=
+    (both (first_linear (fieldNormed K) (fieldNormed K)) (second_linear (fieldNormed K) (fieldNormed K))) ;
+Schema pairs_have_parts : HasTwoParts K planeSpace re im (planeProduct K) (planeOne K) (planeInverse K) := (both (pair_law_1 K) (pair_law_2 K)) ;
+Schema pairs_scalars : IsScalarField K planeSpace (planeProduct K) (planeOne K) (planeInverse K) :=
+    (complex_scalars pairs_have_parts pairs_go_by_parts (pairs_are_complex K)) ;
+Schema pairs_basis (basis : CountableBasis (orderSpace K)) : CountableBasis (normSpace K planeSpace) := (product_basis (field_basis basis) (field_basis basis)) ;
+# The complex numbers over K, as one object.
+# Example: with the real numbers for K: the complex numbers.
+abbrevTerm pairsField : ScalarField K planeSpace := (mkScalarField K planeSpace (planeProduct K) (planeOne K) (planeInverse K) (pairs_scalars K)) ;
 
 End ;
 
@@ -392,15 +323,18 @@ open normed_signs K ;
 
 # Example 1.1.11: the projective space of dimension n over K, the set of the lines through 0 in K^n x K, is a manifold with the model space K^n.
 Schema projective_space (basis : CountableBasis (orderSpace K)) (n : Nat)
-  (uc : LineCoordinates K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) (number_scalars K) (scalarPower K (fieldNormed K) n)
-  (powerAction K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) n)
-  (power_acts K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) (number_scalars K) n) (finite_like_field K)
-  (power_finite K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) (number_scalars K) (finite_like_field K) n) T h) :
-    ProjectiveIsManifold K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) (number_scalars K) (scalarPower K (fieldNormed K) n)
-      (powerAction K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) n)
-      (power_acts K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) (number_scalars K) n) (finite_like_field K)
-      (power_finite K (fieldNormed K) (fn (s t : Scalar) => s * t) 1 (fn (s : Scalar) => inv s) (number_scalars K) (finite_like_field K) n) T h :=
-  (projective_space_over
-    (field_basis basis) uc) ;
+  (uc : LineCoordinates K (fieldNormed K) nf (scalarPower K (fieldNormed K) n) (powerModule K (fieldNormed K) nf n) (finite_like_field K)
+    (power_finite K (fieldNormed K) nf (finite_like_field K) n) T h) :
+  ProjectiveIsManifold K (fieldNormed K) nf (scalarPower K (fieldNormed K) n) (powerModule K (fieldNormed K) nf n) (finite_like_field K)
+    (power_finite K (fieldNormed K) nf (finite_like_field K) n) T h :=
+  (projective_space_over (field_basis basis) uc)
+  where nf := (numberField K) ;
+
+# Example 1.1.15 for the pairs over K: the complex projective space of complex dimension n.
+Schema projective_space_of_pairs (basis : CountableBasis (orderSpace K)) (n : Nat)
+  (uc : LineCoordinates K C cf (scalarPower K C n) (powerModule K C cf n) (plane_is_finite K) (power_finite K C cf (plane_is_finite K) n) T h) :
+  ProjectiveIsManifold K C cf (scalarPower K C n) (powerModule K C cf n) (plane_is_finite K) (power_finite K C cf (plane_is_finite K) n) T h :=
+  (projective_space_over (pairs_basis basis) uc)
+  where C := (normedProduct K (fieldNormed K) (fieldNormed K)) and cf := (pairsField K) ;
 
 End ;
