@@ -63,7 +63,27 @@ struct
     val abc_ = ListPair.zip ([a_, b_, c_], points1)
     val () = name_atom "code_formation_rule" ((n_, hn) :: abc_) "isFormationStepIn"
     val () = name_atom "code_formation" abc_ "isFormationIn"
-    val () = define_said ("code_is_formed", "isFormedIn", ["n'"], some_ [a_, b_, c_] (sy "code_and" [sy "code_formation" [], code_entry (Var (V "n'")) (xa, xb, xc)]))
+    (* the formula name(t) for a formula c with the one free variable own_, and the symbol form of what it says: for all own_, if own_ = t then c.
+       [WHY] So what c says is one theorem. For c with t put into it each reading would go through all of c, and an induction reads its formula many times. *)
+    val own_ = List.last F.more_names
+    fun define_predicate (name, inside, form, c) =
+      let
+        val () = define_term (inside, [], c)
+        val () = constructors := !constructors @ [inside]
+        val () = define_form (form, ["h", "n"], #2 (F.sides (R.reading (R.environment_of [(own_, hn)]) c)))
+        fun says n = sy form [vh_, n]
+        val () = one_variable_atom (inside, own_, sy inside []) says
+        val () = define_term (name, ["n'"], A.forall own_ (oimp (A.equal (v own_) (Var (V "n'"))) (sy inside [])))
+        val () = constructors := !constructors @ [name]
+      in MKTDSExtensionOpenFormulas.atom name (fn env => fn us => fn th =>
+           let val q = #2 (F.sides th)
+               val ht = MKTDSExtensionOpenFormulas.point_of_value env (hd us)
+               val (h, h') = (assume q, assume (says (element ht)))
+               val hz = new_point () val e = assume (eq (element hz) (element ht))
+           in F.iff_trans th (iffI (impI q (impE (allInE h ht) (refl (element ht))))
+                (impI (concl h') (renamed_to q (allInI (name_of hz) points (impI (concl e) (move says (sym e) h')))))) end) end
+    val () = define_predicate ("code_is_formed", "code_formation_member", "isFormedIn",
+          some_ [a_, b_, c_] (sy "code_and" [sy "code_formation" [], code_entry (v own_) (xa, xb, xc)]))
     fun step n (a, b, c) = sy "isFormationStepIn" [vh_, n, a, b, c]
     fun formation (a, b, c) = sy "isFormationIn" [vh_, a, b, c]
     fun formed n = sy "isFormedIn" [vh_, n]

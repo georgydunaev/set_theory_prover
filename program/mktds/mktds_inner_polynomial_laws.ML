@@ -36,10 +36,11 @@ struct
     (* ---- the formulas ---- *)
     val name_of_x = C.tree_code (fn u => u) n_
     val _ = C.tree_code (fn u => u) (sy "code_var" [va])
-    val () = define_said ("code_inner_term", "isInnerTermIn", ["n'"], code_and_ [code_truth (number "says_tree" [vn']), code_truth (number "says_term" [vn']),
-          A.forall u_ (oimp (code_truth (number "says_tree" [xu])) (oimp (code_truth (number "says_different" [xu, name_of_x])) (code_truth (number "says_absent" [xu, vn']))))])
-    val () = define_said ("code_is_polynomial", "isPolynomialIn", ["n'"], sy "code_or" [R.exists v0 (code_numeral vn' (v v0)),
-          some_ [v0, v1, v2] (code_and_ [A.equal vn' (plus_in in_terms (v v0, v v1)), code_part code_x (v v0), code_numeral (v v1) (v v2)])])
+    val xo = v own_
+    val () = define_predicate ("code_inner_term", "code_only_x_free", "isInnerTermIn", code_and_ [code_truth (number "says_tree" [xo]), code_truth (number "says_term" [xo]),
+          A.forall u_ (oimp (code_truth (number "says_tree" [xu])) (oimp (code_truth (number "says_different" [xu, name_of_x])) (code_truth (number "says_absent" [xu, xo]))))])
+    val () = define_predicate ("code_is_polynomial", "code_polynomial_number", "isPolynomialIn", sy "code_or" [R.exists v0 (code_numeral xo (v v0)),
+          some_ [v0, v1, v2] (code_and_ [A.equal xo (plus_in in_terms (v v0, v v1)), code_part code_x (v v0), code_numeral (v v1) (v v2)])])
     (* [WHY] The formula for "PA proves" binds F.v0 itself, so u_ is taken. *)
     val () = define_said ("code_equals_part", "equalsPartIn", ["w'", "t'"], R.exists u_ (sy "code_and" [code_part vw' (v u_), code_equation vt' (v u_)]))
     val () = define_said ("code_equals_polynomial", "equalsPolynomialIn", ["t'"], R.exists u_ (sy "code_and" [sy "code_is_polynomial" [v u_], code_equation vt' (v u_)]))
@@ -58,16 +59,44 @@ struct
       let val whole = code_all_ ys c
       in strong_induction env0 (n_, whole) (fn (hm, below) => let val q = R.says env0 n_ whole hm in renamed_to q (walk (length ys) q (fn hs => fn p =>
            given_premises p (fn gs => fn goal => prove (hm :: hs, fn (hk, less_) => impE (allInE below hk) less_) gs goal))) end) end
-    (* goal, from |- an entry is formed, for each rule that can have made it: use gets the place of the rule, all points, the equations x = u for variables of
-       the entry, what the rule needs, and the goal with u for x *)
-    fun by_cases hs goal h use = by_formation goal h (fn r => fn hs' => fn (e, ths) =>
+    (* ---- the rules that can have made a power or a part ----
+       [WHY] As theorems, once: to look at all rules at each use took most of the time. *)
+    val [w1, s1, a1, m1] = List.map V ["w1", "s1", "a1", "m1"]
+    val [vw1, vs1, va1, vm1] = List.map Var [w1, s1, a1, m1]
+    fun by_rule hs goal h use = by_formation goal h (fn r => fn hs' => fn (e, ths) =>
       let val all_ = hs @ hs'
-          val ws = List.map name_of hs'
-          val (es, facts) = eliminate all_ ws (solve all_ e, [], ths)
-          fun go [] q = use (place_of r) all_ es facts q
-            | go (e :: rest) q = (case concl e of
-                Node (_, _, [Var x, u]) => move (fn w => put [] w x q) (sym e) (go rest (put [] u x q)) | _ => wrong "by_cases")
-      in go es goal end handle Clash no => raa goal no)
+          val (es, facts) = eliminate all_ (List.map name_of hs') (solve all_ e, [], ths)
+          val e = hd es
+          val u = (case concl e of Node (_, _, [_, u]) => u | _ => wrong "by_rule")
+          (* the points for the variables of the rule: w is that of the part *)
+      in use (place_of r) (List.tl hs' handle List.Empty => []) (hs', e, facts, u) end handle Clash no => raa goal no)
+    fun one_of q (first, second) = case q of Node (_, _, [q1, q2]) =>
+          (if first then orI1 q2 (second q1) else orI2 q1 (second q2)) | _ => wrong "one_of"
+    val power_cases = all_points [w'] (
+      let val h = assume (power vw')
+          val goal = disj (eq vw' X) (ex_in w1 points (conj (eq vw' (times_ (vw1, X))) (power vw1)))
+      in impI (concl h) (by_rule [point_of vw'] goal h (fn i => fn _ => fn (hs', e, facts, _) =>
+           if i = 0 then one_of goal (true, fn _ => e) else one_of goal (false, fn q => intro_ q hs' (fn _ => andIs (e :: facts))))) end)
+    val part_cases = all_points [w', n'] (
+      let val h = assume (part_of vw' vn')
+          val goal = disj (somes_ [a1, m1] (conjs [eq vn' (times_ (va1, vw')), power vw', numeral va1 vm1]))
+                (somes_ [s1, a1, m1] (conjs [eq vn' (plus_ (vs1, times_ (va1, vw'))), power vw', part_of (next_in in_points vw') vs1, numeral va1 vm1]))
+      in impI (concl h) (by_rule [point_of vw', point_of vn'] goal h (fn i => fn hs => fn (_, e, facts, _) =>
+           one_of goal (i = 2, fn q => intro_ q hs (fn _ => andIs (e :: facts))))) end)
+    (* goal, from |- h: a power, or a part, that is a variable: use gets the place of the rule, all points, |- x = u for this variable, what the rule needs,
+       and the goal with u for x *)
+    fun by_cases hs goal h use =
+      let
+        fun case_ (i, k) th = with_points_ k th (fn hs' => fn th =>
+          let val e :: facts = parts (length (conjuncts (concl th))) th
+              fun at (Node (_, _, [Var x, u])) = move (fn w => put [] w x goal) (sym e) (use i (hs @ hs') [e] facts (put [] u x goal)) | at _ = wrong "by_cases"
+          in at (concl e) end)
+        fun two (c1, c2) law us = let val th = impE (at_points law (List.map (point hs) us)) h
+          in case concl th of Node (_, _, [p, q]) => orE2 th (case_ c1 (assume p)) (case_ c2 (assume q)) | _ => wrong "by_cases" end
+      in case concl h of
+          Node (_, _, [_, Node (_, _, [_, _, Node ("point_pair", _, [_, w, s])])]) => two ((2, 2), (3, 3)) part_cases [w, s]
+        | Node (_, _, [_, Node (_, _, [_, _, w])]) => two ((0, 0), (1, 1)) power_cases [w]
+        | _ => wrong "by_cases" end
 
     (* ---- the laws of PA at terms that contain the variable x and no other ----
        As in MKTDSExtensionRulesProvable, where no variable occurs in the terms: here the law must not bind x. *)
