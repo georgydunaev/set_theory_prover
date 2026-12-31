@@ -240,7 +240,7 @@ Schema evaluated_apart (E F : NormedSpace K) (D : MapField K E E F) (S : Sets (P
     (m : S (vpair K E E y v))
     : |(D x) v -_F (D y) v|_F <= L * norm (normedProduct K E E) (nsub K (normedProduct K E E) (vpair K E E x v) (vpair K E E y v)) :=
   (((g (vpair K E E x v)) n) (vpair K E E y v)) m ;
-Schema values_apart (E F : NormedSpace K) (D : MapField K E E F) (S : Sets (PairOf K E E)) (r : Scalar) (p : 0 < r)
+Schema values_apart_near (E F : NormedSpace K) (D : MapField K E E F) (S : Sets (PairOf K E E)) (r : Scalar) (p : 0 < r)
     (L : Scalar) (g : LipschitzOn K (normedProduct K E E) F (evaluated K E E F D) S L) (x y v : Vec E)
     (n : S (vpair K E E x v)) (m : S (vpair K E E y v))
     : |(D x) v -_F (D y) v|_F <= fieldRate K r L * |x -_E y|_E * (half * r) :=
@@ -267,7 +267,7 @@ Schema fields_apart (E F : NormedSpace K) (W : Sets (Vec E)) (D : MapField K E E
     (fmul_nonneg K (fieldRate K r L) (|x -_E y|_E) (fst (field_rate_pos K r p L L0))
       (norm_nonneg K E (x -_E y)))
     (fn (v : Vec E) (k : |v|_E <= half * r) =>
-      (values_apart K E F D
+      (values_apart_near K E F D
         (normBall K (normedProduct K E E) (pairPoint K E a) r)
         r
         p
@@ -401,7 +401,7 @@ Schema ball_radius (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D :
     (r L : Scalar) (g : LipschitzBall K E F W f D a r L) : 0 < r := fst (fst g) ;
 Schema ball_bound (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) (a : Vec E)
     (r L : Scalar) (g : LipschitzBall K E F W f D a r L) : 0 < L := snd (fst g) ;
-Schema ball_within (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) (a : Vec E)
+Schema smaller_ball_within (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) (a : Vec E)
     (r L : Scalar) (g : LipschitzBall K E F W f D a r L) : Within (Vec E) (normBall K E a r) W := fst (snd g) ;
 Schema ball_lipschitz (E F : NormedSpace K) (W : Sets (Vec E)) (f : Fun K E F) (D : MapField K E E F) (a : Vec E)
     (r L : Scalar) (g : LipschitzBall K E F W f D a r L) : LipschitzOn K E F f (normBall K E a r) L :=
@@ -497,7 +497,7 @@ Schema quadratic_near (E : NormedSpace K) (complete : SupremumLaw K) (hE : Finit
                     r
                     L
                     g)
-                  (ball_within K (normedProduct K E E) E (cylinder K E E W) (evaluated K E E E D) M
+                  (smaller_ball_within K (normedProduct K E E) E (cylinder K E E W) (evaluated K E E E D) M
                     (pairPoint K E a)
                     r
                     L
@@ -551,7 +551,7 @@ Schema closed_in_open (E : NormedSpace K) (a : Vec E) (r m : Scalar) (h : r < m)
 # Example: F(x) = x^2, a = 1, r = 1 and L = 4: 5, and the largest value is F(2) = 4.
 abbrevTerm valueBound (E : NormedSpace K) (F : Fun K E E) (a : Vec E) (r L : Scalar) : Scalar :=
   L * r + |F a|_E ;
-Schema value_below (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (a : Vec E) (s : S a) (r L : Scalar)
+Schema value_below_from_near (E : NormedSpace K) (F : Fun K E E) (S : Sets (Vec E)) (a : Vec E) (s : S a) (r L : Scalar)
     (L0 : 0 <= L) (lip : LipschitzOn K E E F S L) (x : Vec E) (n : S x) (m : IsNear K E r x a)
     : |F x|_E <= valueBound K E F a r L :=
   (norm_same_below K E (F x -_E F a +_E F a) (F x) (valueBound K E F a r L) (valueBound K E F a r L)
@@ -577,7 +577,7 @@ Schema regular_on (E : NormedSpace K) (W : Sets (Vec E)) (F : Fun K E E) (D : Ma
         (Forall (x : Vec E) (i : (closedBall K E a r) x) -> |F x|_E <= valueBound K E F a r L)
         (LipschitzOn K E E F (closedBall K E a r) L)
         (fn (x : Vec E) (i : (closedBall K E a r) x) =>
-          (value_below K E F (normBall K E a s) a
+          (value_below_from_near K E F (normBall K E a s) a
             (norm_ball_center K E a s (fst (fst g)))
             r
             L
