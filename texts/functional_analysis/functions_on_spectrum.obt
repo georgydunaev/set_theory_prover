@@ -63,6 +63,30 @@ Schema cancelled_by_multiple (y : Vec) : y + complex (-_R 1_R) \Scaling y = 0 :=
     (eq_trans Vec (complex (1_R +_R (-_R 1_R)) \Scaling y) (complex 0_R \Scaling y) 0 (eq_map Real Vec (z. complex z \Scaling y) (1_R +_R (-_R 1_R)) 0_R (group_neg_right R 1_R)) (nothing_of_it E y))) ;
 End ;
 
+# an eigenvector lies in each step around its number
+Section (E : InnerProductSpace) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+Schema point_in_step (a : Real) (x : Vec) (i : IsAtPoint E P a x) (g : Real) (g0 : pos E g) : (stepOf E P (a -_R g) (a +_R g)) x = x :=
+  proof
+    have u : (P (a +_R g)) x = x by eq_trans Vec ((P (a +_R g)) x) ((P (a +_R g)) ((P a) x)) x (eq_map Vec Vec (v. (P (a +_R g)) v) x ((P a) x) (eq_sym Vec ((P a) x) x (fst i))) (eq_trans Vec ((P (a +_R g)) ((P a) x)) ((P a) x) x ((snd p) a (a +_R g) (fst (fabove Reals a g g0)) x) (fst i))
+    have l : (P (a -_R g)) x = 0 by (snd i) (a -_R g) (fbelow Reals a g g0)
+    show (stepOf E P (a -_R g) (a +_R g)) x = x by
+      eq_trans Vec (vsub E ((P (a +_R g)) x) ((P (a -_R g)) x)) (vsub E x 0) x (eq_map2 Vec Vec Vec (v. w. vsub E v w) ((P (a +_R g)) x) x ((P (a -_R g)) x) 0 u l) (less_nothing E x)
+  qed ;
+Section (f : RealFun) (c : Real) (T : Op) (h : IsFunctionOf E P f c T) ;
+Schema near_at_point (a : Real) (x : Vec) (i : IsAtPoint E P a x) (k : IsWithinOne Reals c a) (e : Real) (e0 : pos E e) : dsq E (T x) (complex (f a) \Scaling x) <=_R e *_R e *_R sqnorm x :=
+  proof
+    obtain d where hd by (snd h) e e0
+    let g := (fhalf Reals *_R d)
+    have g0 : pos E g by fhalf_of_pos Reals d (fst hd)
+    show dsq E (T x) (complex (f a) \Scaling x) <=_R e *_R e *_R sqnorm x by transport Vec (v. dsq E (T v) (complex (f a) \Scaling v) <=_R e *_R e *_R sqnorm v) ((stepOf E P (a -_R g) (a +_R g)) x) x (point_in_step E P p a x i g g0)
+      ((snd hd) (a -_R g) (a +_R g) a (fst (fbelow Reals a g g0)) (fst (fabove Reals a g g0)) (fle_of_eq Reals ((a +_R g) -_R (a -_R g)) d (half_each_side Reals a d)) k x)
+  qed ;
+End ;
+End ;
+
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (w : LivesWithin E P c) ;
 open inner_signs E ;
 let Op := (Operator E) ;
@@ -170,32 +194,17 @@ Schema positive_function (m : Real) (m0 : pos E m) (k : (Forall (a : Real) (s : 
 
 # ---- eigenvectors ----
 
-Schema point_in_step (a : Real) (x : Vec) (i : IsAtPoint E P a x) (g : Real) (g0 : pos E g) : (stepOf E P (a -_R g) (a +_R g)) x = x :=
-  proof
-    have u : (P (a +_R g)) x = x by eq_trans Vec ((P (a +_R g)) x) ((P (a +_R g)) ((P a) x)) x (eq_map Vec Vec (v. (P (a +_R g)) v) x ((P a) x) (eq_sym Vec ((P a) x) x (fst i))) (eq_trans Vec ((P (a +_R g)) ((P a) x)) ((P a) x) x ((snd p) a (a +_R g) (fst (fabove Reals a g g0)) x) (fst i))
-    have l : (P (a -_R g)) x = 0 by (snd i) (a -_R g) (fbelow Reals a g g0)
-    show (stepOf E P (a -_R g) (a +_R g)) x = x by
-      eq_trans Vec (vsub E ((P (a +_R g)) x) ((P (a -_R g)) x)) (vsub E x 0) x (eq_map2 Vec Vec Vec (v. w. vsub E v w) ((P (a +_R g)) x) x ((P (a -_R g)) x) 0 u l) (less_nothing E x)
-  qed ;
-Schema near_at_point (a : Real) (x : Vec) (i : IsAtPoint E P a x) (k : IsWithinOne Reals c a) (e : Real) (e0 : pos E e) : dsq E (T x) (complex (f a) \Scaling x) <=_R e *_R e *_R sqnorm x :=
-  proof
-    obtain d where hd by (snd h) e e0
-    let g := (fhalf Reals *_R d)
-    have g0 : pos E g by fhalf_of_pos Reals d (fst hd)
-    show dsq E (T x) (complex (f a) \Scaling x) <=_R e *_R e *_R sqnorm x by transport Vec (v. dsq E (T v) (complex (f a) \Scaling v) <=_R e *_R e *_R sqnorm v) ((stepOf E P (a -_R g) (a +_R g)) x) x (point_in_step em E sup P p c w f T h a x i g g0)
-      ((snd hd) (a -_R g) (a +_R g) a (fst (fbelow Reals a g g0)) (fst (fabove Reals a g g0)) (fle_of_eq Reals ((a +_R g) -_R (a -_R g)) d (half_each_side Reals a d)) k x)
-  qed ;
 Schema nothing_far_outside (a : Real) (x : Vec) (i : IsAtPoint E P a x) (k : Or (a <_Reals gneg R (c +_R 1_R)) ((c +_R 1_R) <_Reals a)) : x = 0 :=
   proof
     let g := (fhalf Reals *_R 1_R)
     have g0 : pos E g by fhalf_of_pos Reals 1_R (fzero_lt_one Reals)
-    show x = 0 by eq_trans Vec x ((stepOf E P (a -_R g) (a +_R g)) x) 0 (eq_sym Vec ((stepOf E P (a -_R g) (a +_R g)) x) x (point_in_step em E sup P p c w f T h a x i g g0))
+    show x = 0 by eq_trans Vec x ((stepOf E P (a -_R g) (a +_R g)) x) 0 (eq_sym Vec ((stepOf E P (a -_R g) (a +_R g)) x) x (point_in_step E P p a x i g g0))
       (outside_step_zero E P p c w (a -_R g) (a +_R g) a (fst (fbelow Reals a g g0)) (fst (fabove Reals a g g0)) (fle_of_eq Reals ((a +_R g) -_R (a -_R g)) 1_R (half_each_side Reals a 1_R)) k x)
   qed ;
 Schema function_at_point (a : Real) (x : Vec) (i : IsAtPoint E P a x) : T x = complex (f a) \Scaling x :=
   (or_elim (IsWithinOne Reals c a) (Or (a <_Reals gneg R (c +_R 1_R)) ((c +_R 1_R) <_Reals a)) (T x = complex (f a) \Scaling x)
     (k. dsq_definite E (T x) (complex (f a) \Scaling x) (zero_of_small_squares Reals (dsq E (T x) (complex (f a) \Scaling x)) (sqnorm x) (square_nonneg E (vsub E (T x) (complex (f a) \Scaling x))) (square_nonneg E x)
-      (fn (e : Real) (e0 : pos E e) => near_at_point em E sup P p c w f T h a x i k e e0)))
+      (fn (e : Real) (e0 : pos E e) => near_at_point E P p f c T h a x i k e e0)))
     (k. proof
       have z : x = 0 by nothing_far_outside em E sup P p c w f T h a x i k
       show T x = complex (f a) \Scaling x by eq_trans Vec (T x) 0 (complex (f a) \Scaling x) (eq_trans Vec (T x) (T 0) 0 (eq_map Vec Vec (v. T v) x 0 z) (group_hom_zero (vectors E) (vectors E) (v. T v) (v. w. symmetric_additive E T (fst (fst h)) v w))) (eq_sym Vec (complex (f a) \Scaling x) 0 (real_multiple_of_nothing E P p (f a) x z))
