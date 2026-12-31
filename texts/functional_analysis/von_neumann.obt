@@ -138,4 +138,68 @@ Schema misses_copies_and_ranges (ua : UniqueChoice (el (vectorsOver Fs)) (el (ve
   (fn (w : Vec) (m : (rangesOver E U Phi f0 B) w) => exists_elim (S. k'. exists_elim (f. k. exists_elim (Rm. h. product_turned E w y
     (transport Vec (z. inner z y =_C 0_C) (Rm (T f)) w (eq_trans Vec (Rm (T f)) (S f) w ((snd (snd (snd h))) f (fst (snd k))) (snd (snd k))) (o (S f0) Rm (fst h) (T f))))
     (copy_of_model_map em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb ua S (fst (fst k)) (snd (fst k)))) k') m) ;
+Section (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs))) (V : (Pi (t : (el (Rx E))) -> Operator E))
+  (i : (el (additive (cf_ring (field_of E))))) (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (w : HasWaves E i Co Si Phi V) (kM : IsLineShift E Fs nA nqA T M)
+  (kC : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Co (rmul (ring (cf_reals (field_of E))) s r)) (C' s)))
+  (kD : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Si (rmul (ring (cf_reals (field_of E))) s r)) (D s))) ;
+let wave s x := (gadd (vectors A) ((C' s) x) (((scale_of A) i) ((D s) x))) ;
+Schema carries_wave (Rm : MapA) (l : LinearInto A (overOwn E) Rm) (c : CarriesLine E Fs nA nqA T U Phi Rm) (s : Real) (x : VecA) : Rm (wave s x) = (V s) (Rm x) :=
+  (eq_trans Vec (Rm (wave s x)) (Rm ((C' s) x) + Rm (((scale_of A) i) ((D s) x))) ((V s) (Rm x)) (((fst l) ((C' s) x)) (((scale_of A) i) ((D s) x)))
+    (eq_trans Vec (Rm ((C' s) x) + Rm (((scale_of A) i) ((D s) x))) ((Phi (fn (r : Real) => Co (s *_R r))) (Rm x) + i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x))) ((V s) (Rm x))
+      (eq_map2 Vec Vec Vec (y. z. y + z) (Rm ((C' s) x)) ((Phi (fn (r : Real) => Co (s *_R r))) (Rm x)) (Rm (((scale_of A) i) ((D s) x))) (i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x)))
+        ((snd c) (fn (r : Real) => Co (s *_R r)) (C' s) (kC s) x)
+        (eq_trans Vec (Rm (((scale_of A) i) ((D s) x))) (i \Scaling Rm ((D s) x)) (i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x))) (((snd l) i) ((D s) x))
+          (eq_map Vec Vec (z. i \Scaling z) (Rm ((D s) x)) ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x)) ((snd c) (fn (r : Real) => Si (s *_R r)) (D s) (kD s) x))))
+      (eq_sym Vec ((V s) (Rm x)) ((Phi (fn (r : Real) => Co (s *_R r))) (Rm x) + i \Scaling ((Phi (fn (r : Real) => Si (s *_R r))) (Rm x))) (w s (Rm x))))) ;
+Schema member_is_copy (b : Vec) (Rm : MapA) (j : J b Rm) : IsLineCopy E Fs M C' D U V i Rm :=
+  (exists_elim (S. k. both (both (fst (snd k)) (fst (snd (snd k)))) (both
+    (fn (t : Real) (x : VecA) => (fst (snd (snd j))) M kM t x)
+    (fn (s : Real) (x : VecA) => carries_wave em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb M C' D V i Co Si w kM kC kD Rm (fst (snd k)) (snd (snd j)) s x))) (fst (snd j))) ;
+Schema basis_gives_decomposition (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E))) (un : (Forall (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) -> y = 0)) :
+  (Exists (J : (Pi (b : Vec) (Rm : MapA) -> prop)) * IsLineDecomposition E Fs M C' D U V i J) :=
+  (exists_intro (J. IsLineDecomposition E Fs M C' D U V i J) J
+    (both (fn (b : Vec) (Rm : MapA) (j : J b Rm) => member_is_copy em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb M C' D V i Co Si w kM kC kD b Rm j)
+      (both (fn (b b' : Vec) (Rm Rm' : MapA) (j : J b Rm) (j' : J b' Rm') (d : Not (b = b')) (x z : VecA) => copies_apart em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb b b' Rm Rm' j j' d x z)
+        (fn (y : Vec) (o : (Forall (b : Vec) (Rm : MapA) (j : J b Rm) (x : VecA) -> inner (Rm x) y =_C 0_C)) => un y (misses_copies_and_ranges em E hs n nq U gU Phi a cc cu f0 g0 v0 Fs T lp dc nA nqA B bb ua y o))))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i)
+  (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (un : UniqueChoice Nat (el (Rx E)))
+    (ur : UniqueChoice (el (Rx E)) (el (Rx E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E)))))
+  (uf : UniqueChoice (Sigma (x : (el (vectors E))) * (Pi (r : (el (Rx E))) -> (el (Rx E)))) (el (Rx E)))
+    (ug : UniqueChoice (Sigma (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) * (el (vectors E))) (el (vectors E)))
+  (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si)
+  (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U V : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (wr : HasWeylRelation (cf_reals (field_of E)) (normedFrom E n nq) (fn (x : (el (vectors E))) => ((scale_of E) i) x) Co Si U V)
+  (us : UniqueChoice (el (Rx E)) (el (vectors E))) (uv : UniqueChoice (el (vectors E)) (el (vectors E))) (cp : CountableChoice (Path (cf_reals (field_of E)) (normedFrom E n nq)))
+  (cl : CountableChoice (Path (cf_reals (field_of E)) (fieldNormed (cf_reals (field_of E)))))
+  (zorn : ZornLaw (Subset (vectors E)))
+  (Fs : SpaceOver (field_of E)) (T : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectorsOver Fs)))) (lp : HasLineProducts E Fs T) (dc : HasDenseClasses E Fs T)
+  (nA : Map (vectors (asSpace (field_of E) Fs)) (Rx E)) (nqA : NormOf (asSpace (field_of E) Fs) nA)
+  (M C' D : (Pi (t : (el (Rx E))) -> Map (vectorsOver Fs) (vectorsOver Fs))) (kM : IsLineShift E Fs nA nqA T M)
+  (kC : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Co (rmul (ring (cf_reals (field_of E))) s r)) (C' s)))
+  (kD : (Forall (s : (el (Rx E))) -> IsLineFactor E Fs T (fn (r : (el (Rx E))) => Si (rmul (ring (cf_reals (field_of E))) s r)) (D s)))
+  (ua : UniqueChoice (el (vectorsOver Fs)) (el (vectors E))) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Assign := (Pi (f : RealFun) -> Operator E) ;
+let sl := (fst hs) ;
+let A := (asSpace (field_of E) Fs) ;
+let VecA := (el (vectorsOver Fs)) ;
+let MapA := (Pi (x : VecA) -> Vec) ;
+let Result := (Exists (J : (Pi (b : Vec) (Rm : MapA) -> prop)) * IsLineDecomposition E Fs M C' D U V i J) ;
+Schema decomposition_by_calculus (Phi : Assign) (c : IsGroupCalculus E i Co Si Phi V) : Result :=
+  proof
+    have mv : MovesWith E U Phi by (fn (t : Real) (f : RealFun) (k : IsBoundedContinuous E f) (x : Vec) =>
+      calculus_moved em E hs i u uc un ur cc uf ug Co Si cs V n nq U gU wr Phi c t f k x)
+    obtain (f0 : RealFun) where h by unit_function_exists em Reals sl cl ur
+    obtain (B : Subset (vectors E)) where bb by model_basis_exists em E hs n nq U gU Phi (fst c) cl ur f0 (fst h) (snd h) mv us cp ug uv zorn
+    show Result by basis_gives_decomposition em E hs n nq U gU Phi (fst c) cl ur f0 (fst h) (snd h) Fs T lp dc nA nqA B bb M C' D V i Co Si (snd c) kM kC kD ua
+      (fn (y : Vec) (m : (PerpOf E (rangesOver E U Phi f0 B)) y) => only_nothing_beside em E hs n nq U gU Phi (fst c) cl ur f0 (fst h) (snd h) mv us cp ug uv B bb y m)
+  qed ;
+# See the head of the file.
+Schema von_neumann (one : complex 1_R =_C (rone (cf_ring (field_of E)))) (gV : IsUnitaryFlow E n nq V) : Result :=
+  (exists_elim (Phi. c. decomposition_by_calculus em E hs i u uc un ur cc uf ug Co Si cs n nq U V gU wr us uv cp cl zorn Fs T lp dc nA nqA M C' D kM kC kD ua Phi c)
+    (group_calculus_exists em E hs i u uc un ur cc uf ug Co Si cs n nq one us uv cp V gV)) ;
 End ;
