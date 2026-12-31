@@ -17,7 +17,7 @@ use "mktds/mktds_all.ML";
 
 (* A row is a line of fields: Def, file, name, statement; or Thm, name, meaning, statement. A statement is HTML in which each sign is a link
    to "@" and the name of its entry; tools/library_outlines.py knows in which outline that is.
-   A row File, file, "", text is a .mktds library in the colours of mktds_source_page.ML, with <br> for the end of a line. *)
+   A row File, file, "", text is a .mktds library in the colours of mktds_source_page.ML, with a form feed for the end of a line. *)
 local
   structure P = MKTDSPrint
   val out = TextIO.openOut library_rows_output
@@ -77,7 +77,7 @@ in
       val from = TextIO.openIn file
       val text = TextIO.inputAll from before TextIO.closeIn from
       val shown = String.map (fn #"\t" => #" " | c => c) (MKTDSSourcePage.html [] text)
-    in row ["File", file, "", String.concatWith "<br>" (String.fields (fn c => c = #"\n") shown)] end
+    in row ["File", file, "", String.concatWith "\f" (String.fields (fn c => c = #"\n") shown)] end
   (* library.mktds belongs to the system, whose pages have its proofs *)
   val () = List.app source (List.filter (fn file => String.isSuffix ".mktds" file andalso file <> "mktds/library.mktds") (List.map #1 made))
   val () = TextIO.closeOut out
