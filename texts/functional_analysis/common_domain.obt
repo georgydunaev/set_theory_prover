@@ -28,7 +28,7 @@ abbrevFm IsLinearDomain (P(x : Vec) : prop) := (Both (Forall (x y : Vec) (a : P 
 # Counterexample: for the same P and S the union of the two axes is not sumOfSpaces P S, as (1, 1) is not in it.
 abbrevTerm sumOfSpaces (P(x : Vec) : prop) (S(x : Vec) : prop) : (Pi (x : Vec) -> prop) :=
   (fn (x : Vec) => (Exists (y z : Vec) * Both (Both (P y) (S z)) (x = y + z))) ;
-Schema sum_member (P(x : Vec) : prop) (S(x : Vec) : prop) (y z : Vec) (a : P y) (b : S z) : (sumOfSpaces E (x. P x) (x. S x)) (y + z) :=
+Schema member_of_sum (P(x : Vec) : prop) (S(x : Vec) : prop) (y z : Vec) (a : P y) (b : S z) : (sumOfSpaces E (x. P x) (x. S x)) (y + z) :=
   (exists_intro (y'. (Exists (z' : Vec) * Both (Both (P y') (S z')) (y + z = y' + z'))) y
     (exists_intro (z'. Both (Both (P y) (S z')) (y + z = y + z')) z (both (Both (P y) (S z)) (y + z = y + z) (both (P y) (S z) a b) (refl (y + z))))) ;
 Schema sum_of_subspaces (P(x : Vec) : prop) (S(x : Vec) : prop) (p : IsLinearDomain E (x. P x)) (s : IsLinearDomain E (x. S x)) : IsLinearDomain E
@@ -39,21 +39,21 @@ Schema sum_of_subspaces (P(x : Vec) : prop) (S(x : Vec) : prop) (p : IsLinearDom
       (x1. h1. exists_elim (x2. h. exists_elim (y1. k1. exists_elim (y2. k. transport Vec (z. D z) (x1 + y1 + (x2 + y2)) (x + y)
       (eq_trans Vec (x1 + y1 + (x2 + y2)) (x1 + x2 + (y1 + y2)) (x + y) (sum_rearranged E x1 y1 x2 y2)
         (eq_map2 Vec Vec Vec (u. v. u + v) (x1 + x2) x (y1 + y2) y (eq_sym Vec x (x1 + x2) (snd h)) (eq_sym Vec y (y1 + y2) (snd k))))
-      (sum_member E (x. P x) (x. S x) (x1 + y1) (x2 + y2) ((fst p) x1 y1 (fst (fst h)) (fst (fst k)))
+      (member_of_sum E (x. P x) (x. S x) (x1 + y1) (x2 + y2) ((fst p) x1 y1 (fst (fst h)) (fst (fst k)))
         ((fst s) x2 y2 (snd (fst h)) (snd (fst k))))) k1) b) h1) a)
     have b : (Forall (c : Complex) (x : Vec) (a : D x) -> D (c \Scaling x)) by
       (fn (c : Complex) (x : Vec) (a : D x) => exists_elim (x1. h1. exists_elim (x2. h. transport Vec (z. D z) (c \Scaling x1 + c \Scaling x2) (c \Scaling x)
       (eq_trans Vec (c \Scaling x1 + c \Scaling x2) (c \Scaling (x1 + x2)) (c \Scaling x)
         (eq_sym Vec (c \Scaling (x1 + x2)) (c \Scaling x1 + c \Scaling x2) (scale_sum_of_vectors E c x1 x2))
         (eq_map Vec Vec (z. c \Scaling z) (x1 + x2) x (eq_sym Vec x (x1 + x2) (snd h))))
-      (sum_member E (x. P x) (x. S x) (c \Scaling x1) (c \Scaling x2) ((snd p) c x1 (fst (fst h))) ((snd s) c x2 (snd (fst h))))) h1) a)
+      (member_of_sum E (x. P x) (x. S x) (c \Scaling x1) (c \Scaling x2) ((snd p) c x1 (fst (fst h))) ((snd s) c x2 (snd (fst h))))) h1) a)
     show IsLinearDomain E (x. D x) by both (Forall (x y : Vec) (a : D x) (b : D y) -> D (x + y))
       (Forall (c : Complex) (x : Vec) (a : D x) -> D (c \Scaling x)) a b
   qed ;
 Schema first_in_sum (P(x : Vec) : prop) (S(x : Vec) : prop) (o : S 0) (x : Vec) (a : P x) : (sumOfSpaces E (x. P x) (x. S x)) x :=
-  (transport Vec (z. (sumOfSpaces E (x. P x) (x. S x)) z) (x + 0) x (calc x + 0 = x by algebra) (sum_member E (x. P x) (x. S x) x 0 a o)) ;
+  (transport Vec (z. (sumOfSpaces E (x. P x) (x. S x)) z) (x + 0) x (calc x + 0 = x by algebra) (member_of_sum E (x. P x) (x. S x) x 0 a o)) ;
 Schema second_in_sum (P(x : Vec) : prop) (S(x : Vec) : prop) (o : P 0) (x : Vec) (a : S x) : (sumOfSpaces E (x. P x) (x. S x)) x :=
-  (transport Vec (z. (sumOfSpaces E (x. P x) (x. S x)) z) (0 + x) x (calc 0 + x = x by algebra) (sum_member E (x. P x) (x. S x) 0 x o a)) ;
+  (transport Vec (z. (sumOfSpaces E (x. P x) (x. S x)) z) (0 + x) x (calc 0 + x = x by algebra) (member_of_sum E (x. P x) (x. S x) 0 x o a)) ;
 # See the head of the file.
 # Example: A f = -i f' and B f = -f'' on the smooth functions of compact support on R.
 # Counterexample: A f = -i f' and B f = x f there, as A B f - B A f = -i f.
@@ -76,8 +76,8 @@ let Ds P Q := (sumOfSpaces E (x. P x) (x. Q x)) ;
 Section (aS : Sums S) (aT : Sums T) ;
 Schema values_of_member (P(x : Vec) : prop) (Q(x : Vec) : prop) (x x' y z r y' z' r' : Vec) (a : Four P x y z r) (b : Four Q x' y' z' r') :
   (Exists (y z r : Vec) * Four (Ds P Q) (x + x') y z r) :=
-  (common_values_intro E S T (x. (Ds P Q) x) (x + x') (y + y') (z + z') (r + r') (sum_member E (x. P x) (x. Q x) y y' (fst (fst a)) (fst (fst b)))
-    (sum_member E (x. P x) (x. Q x) z z' (snd (fst a)) (snd (fst b)))
+  (common_values_intro E S T (x. (Ds P Q) x) (x + x') (y + y') (z + z') (r + r') (member_of_sum E (x. P x) (x. Q x) y y' (fst (fst a)) (fst (fst b)))
+    (member_of_sum E (x. P x) (x. Q x) z z' (snd (fst a)) (snd (fst b)))
       (aS x y x' y' (fst (fst (snd a))) (fst (fst (snd b)))) (aT x z x' z' (snd (fst (snd a))) (snd (fst (snd b))))
         (aS z r z' r' (fst (snd (snd a))) (fst (snd (snd b)))) (aT y r y' r' (snd (snd (snd a))) (snd (snd (snd b))))) ;
 Schema common_values_added (P(x : Vec) : prop) (Q(x : Vec) : prop) (p : HasCommonValues E S T (x. P x)) (s : HasCommonValues E S T (x. Q x)) (x x' : Vec)
