@@ -27,9 +27,9 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (F : NormedSpace K) (g : Fun K F (fieldNormed K)) (n : Not (Forall (p : (el (vecs F))) -> Id (rel (ring K)) (g p) (rzero (ring K)))) ;
 open normed_signs K ;
-Schema all_zero_else (m : Not (IsNonzeroFunctional K F g)) (p : Vec F) : g p = 0 := (or_elim (g p = 0) (g p ≠ 0) (g p = 0) (e. e) (e. (false_elim (g p = 0) (m (exists_intro (z. g z ≠ 0) p e)))) (em (g p = 0))) ;
+Schema all_zero_otherwise (m : Not (IsNonzeroFunctional K F g)) (p : Vec F) : g p = 0 := (or_elim (g p = 0) (g p ≠ 0) (g p = 0) (e. e) (e. (false_elim (g p = 0) (m (exists_intro (z. g z ≠ 0) p e)))) (em (g p = 0))) ;
 Schema nonzero_if_not_all_zero : IsNonzeroFunctional K F g :=
-  (or_elim (IsNonzeroFunctional K F g) (Not (IsNonzeroFunctional K F g)) (IsNonzeroFunctional K F g) (n. n) (m. (false_elim (IsNonzeroFunctional K F g) (n (fn (p : Vec F) => (all_zero_else em K F g n m p))))) (em (IsNonzeroFunctional K F g))) ;
+  (or_elim (IsNonzeroFunctional K F g) (Not (IsNonzeroFunctional K F g)) (IsNonzeroFunctional K F g) (n. n) (m. (false_elim (IsNonzeroFunctional K F g) (n (fn (p : Vec F) => (all_zero_otherwise em K F g n m p))))) (em (IsNonzeroFunctional K F g))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E F : NormedSpace K) (f : Fun K E (normedProduct K F (fieldNormed K))) (y : (el (vecs E))) (L : Fun K E (normedProduct K F (fieldNormed K))) (d : IsDerivative K E (normedProduct K F (fieldNormed K)) f y L) (bL : Bounded K E (normedProduct K F (fieldNormed K)) L)
@@ -93,6 +93,8 @@ open normed_signs K ;
 # Example: f(x, y) = (x^2 + y, y) on R^2: the point (0, t).
 # Counterexample: the point (1, t).
 abbrevFm OnRegularLevel (y : Vec E) := Both (Both (W y) (IsCriticalFor K E (normedProduct K F (fieldNormed K)) f y)) (Both (snd (f y) = t) (Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) y))) ;
+Schema regular_inside (y : Vec E) (g : OnRegularLevel K E F W f t y) : W y := (fst (fst g)) ;
+Schema regular_not_critical (y : Vec E) (g : OnRegularLevel K E F W f t y) : Not (IsCriticalPoint K E (fn (y : Vec E) => snd (f y)) y) := (snd (snd g)) ;
 End ;
 
 Section (K : OrderedField) (H E : NormedSpace K) (W U : Sets (el (vecs E))) (u : Fun K E (fieldNormed K)) (Q : Sets (el (vecs H))) (s : Fun K H E) (pat : IsZeroPatch K H E W U u Q s) ;
@@ -133,4 +135,49 @@ Schema level_critical_null (J : (Pi (g : NumFun K (Vec F)) -> Scalar)) (lower : 
 Schema level_patch_null (J : (Pi (g : NumFun K (Vec F)) -> Scalar)) (lower : (Forall (Q : Sets (Vec H)) (h : Fun K H F) (o : IsNormOpen K H Q) (s : IsSmooth K H F Q h) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F h b)) (h b =_F r))))) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r))) :=
   (null_subset K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec H) * Both (Both (Q b) (IsCriticalFor K H F (fn (b : Vec H) => fst (f (s b))) b)) (fst (f (s b)) =_F r))) (level_critical_null em K H E F W oW f sf t hE U Q s pat J lower) (fn (r : Vec F) => (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r)))
     (fn (r : Vec F) (h : (Exists (y : Vec E) * Both (Both (U y) (OnRegularLevel K E F W f t y)) (fst (f y) =_F r))) => (level_values_found em K H E F W oW f sf t hE U Q s pat r h))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (bE : CountableBasis (normSpace K E)) ;
+open normed_signs K ;
+Schema locally_null_into (g : Fun K E F) (R : Sets (Vec E)) (loc : (Forall (x : Vec E) (r : R x) -> (Exists (U : Sets (Vec E)) * Both (Both (IsNormOpen K E U) (U x)) (IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec E) * Both (Both (U y) (R y)) (g y =_F r))))))) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec E) * Both (R y) (g y =_F r))) :=
+  (exists_elim (B. b. (locally_null em K complete (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J T cc (normSpace K E) B (fst b) (snd b) g R loc)) bE) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E F : NormedSpace K) (q : Fun K E (fieldNormed K)) (c : (rel (ring K))) (x : (el (vecs E))) (A : Fun K E (fieldNormed K)) (dA : IsDerivative K E (fieldNormed K) (fn (y : (el (vecs E))) => (radd (ring K) (q y) c)) x A)
+  (B : Fun K E (fieldNormed K)) (dB : IsDerivative K E (fieldNormed K) q x B) ;
+open normed_signs K ;
+Schema shifted_rate (v : Vec E) : A v = B v + 0 :=
+  (map_derivative_unique K E (fieldNormed K) (fn (y : Vec E) => q y + c) x A (mapSum K E (fieldNormed K) B (zeroMap K E (fieldNormed K))) dA (map_derivative_sum K E (fieldNormed K) q (constantMap K E (fieldNormed K) c) x B (zeroMap K E (fieldNormed K)) dB (map_derivative_constant K E (fieldNormed K) c x)) v) ;
+Schema unshifted_zero (z : (Forall (v : Vec E) -> A v = 0)) (v : Vec E) : B v = 0 :=
+  (eq_trans Scalar (B v) (B v + 0) 0 (calc B v = B v + 0 by algebra) (eq_trans Scalar (B v + 0) (A v) 0 (eq_sym Scalar (A v) (B v + 0) (shifted_rate em K E F q c x A dA B dB v)) (z v))) ;
+Schema shifted_rate_not_zero (nc : Not (IsCriticalPoint K E q x)) : IsNonzeroFunctional K E A :=
+  (nonzero_if_not_all_zero em K E A (fn (z : (Forall (p : Vec E) -> A p = 0)) => (nc (critical_point_from K E F q x B dB (fn (v : Vec E) => (unshifted_zero em K E F q c x A dA B dB z v)))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E F : NormedSpace K) (W : Sets (el (vecs E))) (oW : IsNormOpen K E W) (f : Fun K E (normedProduct K F (fieldNormed K))) (sf : IsSmooth K E (normedProduct K F (fieldNormed K)) W f) (t : (rel (ring K))) (x : (el (vecs E))) (g : OnRegularLevel K E F W f t x) ;
+open normed_signs K ;
+Schema last_coordinate_smooth : IsSmooth K E (fieldNormed K) W (fn (y : Vec E) => snd (f y)) := (fn (n : Nat) => (class_second K E F (fieldNormed K) W n f (sf n))) ;
+Schema level_function_smooth : IsSmooth K E (fieldNormed K) W (fn (y : Vec E) => snd (f y) + (-t)) := (smooth_sum K E (fieldNormed K) W (fn (y : Vec E) => snd (f y)) (constantMap K E (fieldNormed K) (-t)) (last_coordinate_smooth em K E F W oW f sf t x g) (smooth_constant K E (fieldNormed K) W (-t))) ;
+Schema level_rate_from (A B : Fun K E (fieldNormed K)) (dA : IsDerivative K E (fieldNormed K) (fn (y : Vec E) => snd (f y) + (-t)) x A) (dB : IsDerivative K E (fieldNormed K) (fn (y : Vec E) => snd (f y)) x B) : IsNonzeroFunctional K E A :=
+  (shifted_rate_not_zero em K E F (fn (y : Vec E) => snd (f y)) (-t) x A dA B dB (regular_not_critical K E F W f t x g)) ;
+Schema level_rate_not_zero (P : MapField K E E (fieldNormed K)) (dP : IsDerivativeField K E (fieldNormed K) W (fn (y : Vec E) => snd (f y) + (-t)) P) : IsNonzeroFunctional K E (P x) :=
+  (exists_elim (D. d. (level_rate_from em K E F W oW f sf t x g (P x) (D x) (fst ((dP x) (regular_inside K E F W f t x g))) (fst (((fst d) x) (regular_inside K E F W f t x g)))))
+    ((last_coordinate_smooth em K E F W oW f sf t x g) (succ zero))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (F : NormedSpace K) (W : Sets (el (vecs (zeroNormed K)))) (oW : IsNormOpen K (zeroNormed K) W) (f : Fun K (zeroNormed K) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (zeroNormed K) (normedProduct K F (fieldNormed K)) W f) (t : (rel (ring K))) (x : (el (vecs (zeroNormed K)))) ;
+open normed_signs K ;
+Schema no_regular_level (g : OnRegularLevel K (zeroNormed K) F W f t x) : False :=
+  (exists_elim (P. d. (exists_elim (w. n. (n (eq_sym Scalar 0 ((P x) w) (value_at_point K (P x) (fst (fst (((fst d) x) (fst (fst g))))) w))))
+    (level_rate_not_zero em K (zeroNormed K) F W oW f sf t x g P (fst d)))) ((level_function_smooth em K (zeroNormed K) F W oW f sf t x g) (succ zero))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (uc : AllUniqueChoice K) (F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) ;
+open normed_signs K ;
+Schema level_null_near (m : Nat) (lower : (Forall (Q : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) F) (o : IsNormOpen K (normedPower K m) Q) (s : IsSmooth K (normedPower K m) F Q h) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (b : Vec (normedPower K m)) * Both (Both (Q b) (IsCriticalFor K (normedPower K m) F h b)) (h b =_F r))))) (W : Sets (Vec (normedPower K (succ m)))) (oW : IsNormOpen K (normedPower K (succ m)) W) (f : Fun K (normedPower K (succ m)) (normedProduct K F (fieldNormed K))) (sf : IsSmooth K (normedPower K (succ m)) (normedProduct K F (fieldNormed K)) W f) (t : Scalar) (x : Vec (normedPower K (succ m))) (g : OnRegularLevel K (normedPower K (succ m)) F W f t x) : (Exists (U : Sets (Vec (normedPower K (succ m)))) * Both (Both (IsNormOpen K (normedPower K (succ m)) U) (U x)) (IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K (succ m))) * Both (Both (U y) (OnRegularLevel K (normedPower K (succ m)) F W f t y)) (fst (f y) =_F r))))) :=
+  (exists_elim (P. d. (exists_elim (U. h. (exists_elim (Q. q. (exists_elim (s. pat. (exists_intro (U. Both (Both (IsNormOpen K (normedPower K (succ m)) U) (U x)) (IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K (succ m))) * Both (Both (U y) (OnRegularLevel K (normedPower K (succ m)) F W f t y)) (fst (f y) =_F r))))) U
+      (both (Both (IsNormOpen K (normedPower K (succ m)) U) (U x)) (IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (r : Vec F) => (Exists (y : Vec (normedPower K (succ m))) * Both (Both (U y) (OnRegularLevel K (normedPower K (succ m)) F W f t y)) (fst (f y) =_F r)))) (fst h) (level_patch_null em K (normedPower K m) (normedPower K (succ m)) F W oW f sf t (finite_like_power K (succ m)) U Q s pat J lower)))) q)) (snd h)))
+    (patch_near_zero_power em K complete uc m W oW x (fst (fst g)) (fn (y : Vec (normedPower K (succ m))) => snd (f y) + (-t)) P (level_function_smooth em K (normedPower K (succ m)) F W oW f sf t x g) (fst d) (level_rate_not_zero em K (normedPower K (succ m)) F W oW f sf t x g P (fst d)))))
+    ((level_function_smooth em K (normedPower K (succ m)) F W oW f sf t x g) (succ zero))) ;
 End ;
