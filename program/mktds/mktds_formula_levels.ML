@@ -346,7 +346,8 @@ struct
       | Node ("code_imp", _, [a, b]) => implication_is_bounded (bounded_of hs a, bounded_of hs b)
       | Node ("bounded_all", _, [y, z, t, c]) =>
           let val (hy, hz) = (plain_name_of hs y, plain_name_of hs z)
-          in bounded_all_is_bounded (hy, hz, bound (hy, hz, names_apart hs (y, z), plain_term_of hs t, absent_from hs y t, absent_from hs z t), bounded_of hs c) end
+              val ht = bound (hy, hz, names_apart hs (y, z), plain_term_of hs t, absent_from hs y t, absent_from hs z t)
+          in bounded_all_is_bounded (hy, hz, ht, bounded_of hs c) end
       | Node ("code_forall", _, _) => raise MKTDS "bounded_of: a quantifier without a bound"
       | Node _ => by_its_definition (fn w => mem w bounded) u (bounded_of hs)
       | _ => raise MKTDS "bounded_of")
@@ -360,8 +361,9 @@ struct
             SOME h => move (mem u) e h
           | NONE => (case u of
               Node ("code_exists", _, [y, c]) => some_more l (plain_name_of hs y, go c)
-            | Node (f, _, _) => if member f [F.bounded_all, F.bounded_ex, "code_imp", "code_neg", "code_and", "code_or", "code_bot", "pa_eq"] then bounded_part u
-                                else by_its_definition (fn w => mem w (by_some l)) u go
+            | Node (f, _, _) =>
+                if member f [F.bounded_all, F.bounded_ex, "code_imp", "code_neg", "code_and", "code_or", "code_bot", "pa_eq"] then bounded_part u
+                else by_its_definition (fn w => mem w (by_some l)) u go
             | _ => bounded_part u)
       in move (mem u) (sym e) (go u) end
   end
