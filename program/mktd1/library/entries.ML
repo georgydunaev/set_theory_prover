@@ -861,7 +861,7 @@ fun dependent_sum_pairs_thm_entry () : Entry =
   field_title       = "Pairs in Sigma(B): introduction of the Sigma-type and its converse",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_sigma_pair")),
-  field_opt_comment = SOME ("Pedestal proof lem_sigma_pair. (->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
+  field_opt_comment = SOME ("(->) x and y are sets, so (x, y) is a set and lies in Sigma(F) with a := x, b := y. (<-) Sigma(F) gives (x, y) = (a, b), and injectivity of the Dunaev pair gives x = a, y = b. Same statement as thm_sigma_model, without the family hypothesis and about the named class Sigma(F)."),
   field_cmd         = Unit_id
 };
 
@@ -871,7 +871,7 @@ fun dependent_sum_projections_thm_entry () : Entry =
   field_title       = "Projections out of Sigma(B): elimination and eta of the Sigma-type",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_sigma_proj")),
-  field_opt_comment = SOME ("Pedestal proof lem_sigma_proj. An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
+  field_opt_comment = SOME ("An element p of Sigma(F) is a pair (a, b); by thm_projections_of_pair pr1(p) = a and pr2(p) = b, so pr1(p) is in Dom(F), pr2(p) is in F(pr1(p)), and p = (pr1(p), pr2(p)). Beta of the Sigma-type is thm_projections_of_pair."),
   field_cmd         = Unit_id
 };
 
@@ -881,7 +881,7 @@ fun evaluation_at_unique_pair_thm_entry () : Entry =
   field_title       = "Value f(x) when (x, y) is the only pair in f with first coordinate x",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_eval_unique_pair")),
-  field_opt_comment = SOME ("Pedestal proof lem_eval_unique_pair. The condition of def_value_at_arg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
+  field_opt_comment = SOME ("The condition of def_value_at_arg holds with witness y (conditional law, derived from IfDef), so f(x) is the union of { s | (x, s) in f } = {y}, which is y. y must be a set: a proper class is not a member of { s | ... }."),
   field_cmd         = Unit_id
 };
 
@@ -901,7 +901,7 @@ fun dependent_product_application_thm_entry () : Entry =
   field_title       = "Application of an element of Pi(B): elimination of the Pi-type",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_pi_app")),
-  field_opt_comment = SOME ("Pedestal proof lem_pi_app. For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
+  field_opt_comment = SOME ("For x in Dom(F), totality gives a pair (x, y) in f; f " ^ g_subset_of_or_equal_to ^ " Sigma(F) gives y in F(x); single-valuedness and thm_evaluation_at_unique_pair give f(x) = y."),
   field_cmd         = Unit_id
 };
 
@@ -966,7 +966,7 @@ fun w_type_introduction_thm_entry () : Entry =
   field_title       = "Trees (a, f) are in WType(B): introduction of the W-type (sup)",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_w_intro")),
-  field_opt_comment = SOME ("Pedestal proof lem_w_intro. (a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
+  field_opt_comment = SOME ("(a, f) is a set (Dunaev pair of sets). For any WClosed class X, WType(F) " ^ g_subset_of_or_equal_to ^ " X, so f is also a set function from F(a) into X, and closure of X gives (a, f) in X. Hence WType(F) itself is WClosed."),
   field_cmd         = Unit_id
 };
 
@@ -976,7 +976,7 @@ fun w_type_induction_thm_entry () : Entry =
   field_title       = "Induction over WType(B): elimination of the W-type into propositions",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_w_induction")),
-  field_opt_comment = SOME ("Pedestal proof lem_w_induction: unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
+  field_opt_comment = SOME ("Unfold def_w_type. A property P that holds of (a, f) whenever f maps the branches of a into P holds of every element of WType(F). The recursion rule with its computation equation is thm_w_type_recursion."),
   field_cmd         = Unit_id
 };
 
@@ -986,7 +986,7 @@ fun w_type_inversion_thm_entry () : Entry =
   field_title       = "Every element of WType(B) is a tree (a, f): inversion of the W-type",
   field_yty         = YThm,
   field_data        = DFm (thm_to_entry_fm (Mktd1Reader.theorem "lem_w_inversion")),
-  field_opt_comment = SOME ("Pedestal proof lem_w_inversion. The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
+  field_opt_comment = SOME ("The class Q of elements of WType(F) that have the stated form is WClosed (by thm_w_type_introduction), so WType(F) " ^ g_subset_of_or_equal_to ^ " Q by thm_w_type_induction. Injectivity of the tree constructor (a, f) is injectivity of the Dunaev pair (thm_dunaev_first_projection, thm_dunaev_second_projection)."),
   field_cmd         = Unit_id
 };
 
