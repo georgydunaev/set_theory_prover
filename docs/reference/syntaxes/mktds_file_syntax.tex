@@ -6,7 +6,7 @@
 \sloppy
 \maketitle
 \begin{abstract}
-A \code{.mktds} file belongs to the theory MKTDS. It holds definitions, theorem schemes and theorems, each scheme and theorem with a proof in steps, one step for each use of a rule.
+A \code{.mktds} file belongs to the theory MKTDS. It holds definitions, theorem schemes and theorems, each scheme and theorem with a proof in steps, one step for each use of a rule, or in blocks, whose steps name the facts from which they follow.
 This article defines the texts, the formulas they stand for, and what each step proves. The theorem schemes of MKTDS and theorems that use them are published in this format as
 \sitelink{generated/MKTDS.mktds}{\code{MKTDS.mktds}}; most other theorems have proofs in Standard ML.
 \end{abstract}
@@ -119,6 +119,44 @@ In an assignment a variable stands without parentheses, and a term or formula wi
 
 In a \code{theorem} the side conditions of the instance of a scheme stay open until the end, where each is proved by a metalemma. In a \code{scheme} the proof of the used scheme is run again for the instance under the
 conditions $C$, and the step is refused if a condition does not follow from $C$.
+
+\section{Proofs in blocks}
+A proof stands for a \emph{goal}, at first the statement of the declaration. Each word below changes the goal or adds a named step; the steps of Definition~\ref{def:steps} may stand between them. A proof ends with \code{show} or
+\code{cases} and \code{qed;}, or with \code{qed $s$;} where the step $s$ proves the goal. Names of steps, variables of \code{let} and assumptions end with the \code{qed} of their proof. A \emph{reason} is \code{by \dots} or a proof of its own,
+\code{proof \dots\ qed}.
+\begin{definition}[Blocks]\label{def:blocks}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}L{6.4cm}L{10.2cm}@{}}
+\toprule
+\code{fix x}, \ \code{fix x with h} & from the goal $\forall x.\,\varphi$, $\forall_S x.\,\varphi$ or $\forall x{\in}t.\,\varphi$ to $\varphi$; \ $h$ names $\ab{isSet}(x)$ or $x\in t$. Several variables are separated by commas \\
+\code{assume h}, \ \code{assume h : $\varphi$} & from the goal $\varphi\to\psi$ to $\psi$, or from $\neg\varphi$ to $\bot$; \ $h$ names $\varphi$ \\
+\code{suppose h : $\neg\varphi$} & from the goal $\varphi$ to $\bot$ \\
+\code{unfold $n_1$ \dots} & the goal with the definitions of these symbols in their place, outside of quantifiers and class terms \\
+\code{have h : $\varphi$} \emph{reason} & the step $h$ proves $\varphi$ \\
+\code{obtain x with h : $\varphi$, k : $\psi$} \emph{reason} & the reason proves $\exists x.\,\varphi\land\psi$; from here on $x$ is such an element. Several variables are separated by commas \\
+\code{calc h : s = t} \emph{reason} \code{= u} \emph{reason} \dots & the step $h$ proves $s=u$; also with \code{<-->} and \code{-->}, and the last form of a mixed chain is $\to$ \\
+\code{let c := t} & the name $c$ stands for the term $t$ \\
+\code{show $\varphi$} \emph{reason}, \ \code{show} \emph{reason} & proves the goal $\varphi$ \\
+\code{cases f; case h : $\varphi$} \emph{reason}\code{; case k : $\psi$} \emph{reason} & proves the goal, if the fact $f$ is $\varphi\lor\psi$, once in each case. \code{cases ($\varphi$)} has the cases $\varphi$ and $\neg\varphi$ \\
+\bottomrule
+\end{longtable}
+\end{center}
+\end{definition}
+\begin{definition}[Facts]
+\code{by $f_1$, \dots, $f_n$ opening $s_1$ \dots\ $s_m$} says that the step follows from the facts $f_i$ and the definitions of the symbols $s_j$. A fact is an earlier step, a theorem that the file sees, an axiom without metavariables,
+or one of the last four rules of Definition~\ref{def:steps}. \code{f[t, \_, u]} is the fact $f$ with $t$ and $u$ for the variables of its first and third quantifier; a set or an element that a quantifier demands becomes a premise.
+\end{definition}
+The program looks for the uses of the rules, with propositional logic, the rules for quantifiers and for equality, the comprehension axioms, and that an element of a class is a set. It knows nothing else: no theorem and no definition is used that
+the step does not name. It finds the terms for the quantifiers of a fact by comparing the fact with what is known. When it gives up, it shows what is known in the case that stays open. That a step is refused does not mean that it is wrong.
+For example, transitivity of the subclass relation:
+\begin{verbatim}
+fix a, b, c;
+assume h : Subclass(a, b) /\ Subclass(b, c);
+unfold Subclass;
+fix x with x_in;
+show by h, x_in opening Subclass;
+\end{verbatim}
 \bibliographystyle{plain}
 \bibliography{references}
 \end{document}

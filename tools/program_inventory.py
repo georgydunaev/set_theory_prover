@@ -51,6 +51,7 @@ ROLES = {
     "mktds/mktds_all.ML": ("library", "loads the libraries of MKTDS"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
+    "mktds/mktds_reasons.ML": ("library", "MKTDS the reason 'by' of .mktds files: a step that follows from the facts named (untrusted search)"),
     "mktds/mktds_schemes.ML": ("library", "MKTDS theorem schemes that use theorem schemes, with derived side conditions"),
     "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
     "mktds/mktds_base_proofs.ML": ("library", "the pedestal and theorems of BASE, loaded with that record, as one library"),

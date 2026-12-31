@@ -4,8 +4,11 @@ Which texts belong to the format and what they mean: `docs/reference/syntaxes/mk
 libraries (`docs/reference/LIBRARIES.md`); `library.mktds` belongs to the system itself. Tests: `tests/mktds_pedestal.ML` (accepted and refused texts), `tests/test_mktds_theory_files.py` (libraries and
 definitions), `tests/test_file_syntaxes.py` (the grammar).
 
-- `[WHY]` A proof is a list of named steps, one for each use of a rule, and nothing is searched. So the file shows what the pedestal checks,
-  and the reader has no logic of its own: a wrong step is refused by the rule.
+- `[WHY]` There are two ways to write a proof, and they can be mixed. A step `n = rule ...;` is one use of a rule: the file then shows what the pedestal checks. Until 31 December 2026 it was the only way, and
+  the induction on elements took 70 such steps. A proof in blocks (`fix`, `assume`, `have`, `obtain`, `show`, ...) says what is proved and from what, and `by` finds the uses of the rules (`mktds_reasons.ML`); the
+  same proof has 15 lines. The words are those of mathematical texts. The language is MKTDS's own: the readers of the other systems are not joined with it.
+- `[WHY]` `have`, `obtain`, `suppose` and `calc` state their formula, so a reader need not compute it. Only `assume` may leave it out, because it stands in the statement.
+- `[WHY]` The reader reads a block from the goal: each word changes what is left to prove, and gives a function that turns a proof of the new goal into one of the old goal.
 - `[WHY]` The conditions behind `if` hold from the first step on. Each step that begins a proof (`assume`, `definition`, `axiom`, `theorem`)
   gets them, so the pedestal evaluates every formula under them. The result may need fewer: then the scheme is weaker than it could be, and
   the reader does not notice.
