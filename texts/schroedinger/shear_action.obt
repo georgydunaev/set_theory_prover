@@ -6,7 +6,7 @@
 #   shear_near                   T is continuous in (u, z) at each point (u, (0, 1/2))
 #   sample_near, sample_bounded  v is continuous, and |v| <= 1
 #   shear_potential_continuous   u -> v(T(u, z)) is continuous
-#   shear_reaches                for each d > 0 and D > 0 there are an e with 0 < e < D and a c such that T(c, (e, 0)) is nearer than d to (0, 1/2)
+#   shear_reaches                for each e with 0 < e <= 1/4 there is a c such that the distance of T(c, (e, 0)) from (0, 1/2) is at most e
 #   sample_at_start, sample_at_half   v(0, 0) = 1 and v(0, 1/2) = -1
 #
 # [WHY] The thesis has the torus R^2/Z^2. The plane is enough: sin(w x) and cos(w y) have the period 1, and the distance on the torus is at most that in the plane, so what comes near in the plane does so on the torus.
@@ -143,15 +143,10 @@ Schema half_of_turn : turn * half = h + h := (eq_trans Scalar (turn * half) (hal
 Schema sample_at_half : vl (spot 0 half) = -1 :=
   (eq_trans Scalar (Co (turn * half)) (Co (h + h)) (-1) (eq_map Scalar Scalar (z. Co z) (turn * half) (h + h) (half_of_turn em K complete Co Si cs h qt E l dl))
     (eq_trans Scalar (Co (h + h)) (Co h * Co h + Co h * Co h - 1) (-1) (cosine_double K Co Si cs h) (eq_trans Scalar (Co h * Co h + Co h * Co h - 1) (0 * 0 + 0 * 0 - 1) (-1) (eq_map Scalar Scalar (z. z * z + z * z - 1) (Co h) 0 (fst (snd qt))) (calc 0 * 0 + 0 * 0 - 1 = -1 by algebra)))) ;
-Schema shear_reaches (d D : Scalar) (d0 : 0 < d) (D0 : 0 < D) : (Exists (e : Scalar) (c : Vec E) * Both (Both (0 < e) (e < D)) (gapP (act c (spot e 0)) (spot 0 half) < d)) :=
-  (exists_elim (e. o. ((fn (sp : 0 < Si (turn * e)) => (exists_elim (c. j. (exists_intro (e. (Exists (c : Vec E) * Both (Both (0 < e) (e < D)) (gapP (act c (spot e 0)) (spot 0 half) < d))) e
-      (exists_intro (c. Both (Both (0 < e) (e < D)) (gapP (act c (spot e 0)) (spot 0 half) < d)) c
-        (both (Both (0 < e) (e < D)) (gapP (act c (spot e 0)) (spot 0 half) < d) (both (0 < e) (e < D) (fst o) (fle_lt_trans K e (half * D) D (snd (snd (snd o))) (half_strict K D D0)))
-          (fle_lt_trans K (gapP (act c (spot e 0)) (spot 0 half)) (half * d) d
-            (fle_eq K e (gapP (act c (spot e 0)) (spot 0 half)) (half * d) (half * d)
-              (eq_sym Scalar (gapP (act c (spot e 0)) (spot 0 half)) e (half_reached K Co Si cs e (l c) (Si (turn * e)) half (fst (fst o)) (fpos_ne_zero K (Si (turn * e)) sp) j)) (refl (half * d)) (fst (snd (snd o)))) (half_strict K d d0))))))
+Schema shear_reaches (e : Scalar) (e0 : 0 < e) (small : e <= half * half) : (Exists (c : Vec E) * gapP (act c (spot e 0)) (spot 0 half) <= e) :=
+  ((fn (sp : 0 < Si (turn * e)) => (exists_elim (c. j. (exists_intro (c. gapP (act c (spot e 0)) (spot 0 half) <= e) c
+          (fle_of_eq K (gapP (act c (spot e 0)) (spot 0 half)) e (half_reached K Co Si cs e (l c) (Si (turn * e)) half (fst e0) (fpos_ne_zero K (Si (turn * e)) sp) j))))
       ((snd (snd dl)) (half * inv (Si (turn * e))))))
-    (sine_positive em K complete Co Si cs h qt (turn * e) (fmul_pos K turn e (turn_positive em K complete Co Si cs h qt E l dl) (fst o))
-      (flt_eq K (turn * e) (turn * e) (turn * half) (h + h) (refl (turn * e)) (half_of_turn em K complete Co Si cs h qt E l dl) (fmul_lt_left K e half turn (turn_positive em K complete Co Si cs h qt E l dl) (fle_lt_trans K e (half * half) half (fst (snd o)) (half_strict K half (fhalf_pos K))))))))
-    (three_bounds K Co Si cs (half * half) (half * d) (half * D) (fhalf_of_pos K half (fhalf_pos K)) (fhalf_of_pos K d d0) (fhalf_of_pos K D D0))) ;
+    (sine_positive em K complete Co Si cs h qt (turn * e) (fmul_pos K turn e (turn_positive em K complete Co Si cs h qt E l dl) e0)
+      (flt_eq K (turn * e) (turn * e) (turn * half) (h + h) (refl (turn * e)) (half_of_turn em K complete Co Si cs h qt E l dl) (fmul_lt_left K e half turn (turn_positive em K complete Co Si cs h qt E l dl) (fle_lt_trans K e (half * half) half small (half_strict K half (fhalf_pos K))))))) ;
 End ;
