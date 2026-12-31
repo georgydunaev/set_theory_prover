@@ -131,6 +131,29 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
    minute within the memory limit.
 
 
+NEXT GOALS, FROM THE FIRST COMPLETE RUN (31 December 2026)
+
+The run took commit 6627ac8f. Every test of the pedestals passed, and so did the whole library of MKTD1A. What failed was
+around the proofs: pages, links, PDFs and the scripts of the run. These goals follow from it. The letters are their names.
+
+  a. A complete run that ends with PASS (goals 2 and 6).
+     How to tell: the status of tools/full_run_cloud.sh begins with PASS, no check is flagged, and
+     generated/PEDESTAL_PASS.json of the website names the commit.
+  b. Every statement short enough to read (goal 8).
+     How to tell: tools/check_statement_sizes.py finds no statement of more than 160 signs, with the limit unchanged
+     and no name added to tests/oversized_statements.txt.
+  c. The website grows without breaking its own limits (goal 6).
+     How to tell: no page has more than 2 MB, no PDF more than 50 MB, every chapter list names every theory file,
+     and the links are checked after the last file is published, with 0 broken.
+  d. A complete run in less than 45 minutes on a machine with 4 cores (goal 10).
+     How to tell: the times in testing/runs/. The first run needed 61 minutes for the gate, 20 of them for a test
+     that waited for its own caller; the texts and reports came on top.
+  e. Hypothesis (E) of docs/reference/models/mktd3_model.tex settled (goal 2): the conversion of the type checker of
+     MKTD3, which ignores types, accepts no more than typed conversion.
+     How to tell: a proof in the article, or a type checker that refuses the known exception, with a test, and an
+     article that needs the hypothesis no longer. The soundness of MKTD3 and MKTD2 depends on it.
+
+
 WHAT IS NOT A GOAL
 
 - Claims of absolute correctness or consistency.

@@ -26,9 +26,7 @@ where a text still names `docs/want/plans/PLAN_N...` for one of them, look there
 
 ## Open, and in no issue
 
-- The complete run of every second Sunday has never been tried as a whole; the first is on 3 January 2027. Look at its result.
-- That run will report statements above the limit of 160 symbols: in MKTD3 `dp_projection`, `PartialOrder`, `Equivalence`, `w_rec_computation` and `w_ind_computation`
-  (166 to 198, measured in December 2026). They have to be split.
+- The first complete run took place on 31 December 2026. What follows from it: `GOALS.txt`, "Next goals, from the first complete run".
 - Theory files that can still be cut into smaller ones: the end of [plan 14](plans/archive/PLAN_14_SMALL_LIBRARIES.md).
 - Stage B of [plan 15](plans/archive/PLAN_15_PARTIAL_TRUTH.md), the selector as a function, is not built; its issue #39 is closed.
 - Points for later of the theory factory: the end of [plan 13](plans/archive/PLAN_13_THEORY_FACTORY.md).
