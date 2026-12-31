@@ -50,6 +50,15 @@ raise SystemExit(found[0] != "whole")
 """
 
 
+SITE_TEST = """import unittest
+
+
+class Pages(unittest.TestCase):
+    def test_page(self):
+        self.assertTrue({})
+"""
+
+
 class SiteRunTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -81,6 +90,7 @@ class SiteRunTests(unittest.TestCase):
                      "glossary/mktd1.html", "papers/paper.pdf"):
             self.write(self.ws / SITE / name, "old\n")
         self.write(self.ws / SITE / "tools/check_html_links.py", "")
+        self.write(self.ws / SITE / "tests/test_pages.py", SITE_TEST.format("True"))
 
     @staticmethod
     def write(path, text):
@@ -209,6 +219,11 @@ git -C "$site" remote set-url gitlab "%s"
         status, log = self.with_a_lane("touch -d '2 minutes ago' ../status.txt")     # it says RUNNING for ever
         self.assertIn("checked: whole new", log)
         self.assertTrue(status.startswith("PASS"), status + log)
+
+    def test_a_failed_test_of_the_website_is_in_the_status(self):
+        self.write(self.ws / SITE / "tests/test_other.py", SITE_TEST.format("False"))
+        status, _ = self.run_with("publish A")
+        self.assertIn("checks: website test_other flagged, gate PASS", status)
 
     def test_broken_links_of_the_published_site_are_in_the_status(self):
         self.write(self.ws / SITE / "library/index.html", "broken\n")

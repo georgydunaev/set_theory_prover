@@ -134,7 +134,8 @@ THE GOALS OF THIS REPOSITORY, MOST IMPORTANT FIRST
 NEXT GOALS, FROM THE FIRST COMPLETE RUN (31 December 2026)
 
 The run took commit 6627ac8f. Every test of the pedestals passed, and so did the whole library of MKTD1A. What failed was
-around the proofs: pages, links, PDFs and the scripts of the run. These goals follow from it. The letters are their names.
+around the proofs: pages, links, PDFs and the scripts of the run. These goals follow from it. The letters are their names. The work for b, c and d was done the same day, and the run of
+3 January 2027 shows whether they are reached; a goal that is reached goes from this list.
 
   a. A complete run that ends with PASS (goals 2 and 6).
      How to tell: the status of tools/full_run_cloud.sh begins with PASS, no check is flagged, and

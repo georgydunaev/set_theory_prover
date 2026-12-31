@@ -5,7 +5,7 @@ What the checks look at, when they run again, and how the site run works. The co
 ## Tests and the gate
 
 (#8189) Every `tests/test_*.py` runs in `tools/verify_pedestals.sh` (its own
-step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time
+step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time (step 7 three on a large machine of the cloud)
 where the memory limit is at least 8 GiB, so a test writes to temporary directories only. In the cloud the gate runs three
 files of `tests/sml_slices/` at a time (operator, 2026-12-28), elsewhere one. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
@@ -75,6 +75,7 @@ The PDFs are published by a run of their own, `tools/publish_pdfs_detached.sh`. 
 there: its last published version stays, the others are published, and the status is FAIL with the name of the file. The status
 also names each file over 50 MB.
 
+After the links, a full run also executes the tests of the website (its folder `tests/`); their logs are in `site-tests/` of the run.
 The links are checked once, as the last step of a site run: it waits until the PDF lane, which it starts after the pages of the systems, has published
 the outlines of the libraries and the other pages, and checks the site as it is on `main` then. A lane that you start by hand checks no links.
 
