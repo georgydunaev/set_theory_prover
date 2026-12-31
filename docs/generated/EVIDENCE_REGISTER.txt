@@ -24,9 +24,9 @@ rules at once ("propositional rules hold by truth tables") names none of them. A
 Named, not checked: read the section. Each system's rows follow.
 
 System  Rows  In rules  In models  In soundness  Lean  Tests
-NBGT      33        33         27            27      0      2
+NBGT      33        33         33            33      0      2
 BASE      20        20         20            20      0      1
-MKTD1A    63        63         60            59     23     32
+MKTD1A    63        63         63            63     23     32
 MKTD3     37        37         37            37     21     37
 
 NBGT pedestal axioms and rules (program/nbgt/nbgt_pedestal.ML)
@@ -60,8 +60,8 @@ mem_rel_members  [axiom]
   Library: none
 intersection  [axiom]
   Spec:    Axioms
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The intended model
+  Soundness: The intended model
   Lean:    none yet
   Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
@@ -69,8 +69,8 @@ intersection  [axiom]
   Library: none
 complement  [axiom]
   Spec:    Axioms
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The intended model
+  Soundness: The intended model
   Lean:    none yet
   Recheck: tools/check_nbgt_in_obt.py: a program written as a theory file checks the proofs of all theorems of NBGT that use it
   Self:    none yet
@@ -78,8 +78,8 @@ complement  [axiom]
   Library: none
 domain  [axiom]
   Spec:    Axioms
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The intended model
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -87,8 +87,8 @@ domain  [axiom]
   Library: none
 product_by_v  [axiom]
   Spec:    Axioms
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The intended model
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -114,8 +114,8 @@ transposition  [axiom]
   Library: none
 image_members  [axiom]
   Spec:    Axioms
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The intended model
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -123,8 +123,8 @@ image_members  [axiom]
   Library: none
 union_members  [axiom]
   Spec:    Axioms
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The intended model
+  Soundness: The intended model
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
@@ -907,8 +907,8 @@ EpsIndAx  [core]
   Library: none
 PowSetAx  [core]
   Spec:    Class-theory axioms and extension rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
@@ -925,8 +925,8 @@ EqElemAx  [core]
   Library: none
 HeredityAx  [core]
   Spec:    Class-theory axioms and extension rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
@@ -952,8 +952,8 @@ SizeLimIntroAx  [core]
   Library: none
 PairSetAx  [core]
   Spec:    Class-theory axioms and extension rules
-  Model:   not named in the models paper
-  Soundness: not named individually
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
+  Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
@@ -1024,8 +1024,8 @@ BinderDef  [core]
   Library: class_injections.ML, entry_proofs.ML, eq_subst.ML
 IfDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
-  Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
-  Soundness: not named individually
+  Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet

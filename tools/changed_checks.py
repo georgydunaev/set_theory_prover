@@ -29,7 +29,7 @@ REPO = Path(__file__).resolve().parents[1]
 MINUTES = 25    # no check starts later, and none runs longer
 
 QUICK = ["test_unicode_in_source", "test_prose_quotation", "test_html_in_source", "test_one_kind_marker",
-         "test_mktd_axiom_table", "test_shared_names", "test_program_layout", "test_type_sections",
+         "test_mktd_axiom_table", "test_shared_names", "test_primitive_symbols", "test_program_layout", "test_type_sections",
          "test_pedestals_decoupled"]
 QUICK_TOOLS = [["check_gate_coverage.py"], ["check_document_paths.py"], ["check_symbol_ctors.py"],
                ["evidence_register.py", "--check"], ["program_inventory.py", "--check"]]
