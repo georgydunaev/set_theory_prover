@@ -5,6 +5,15 @@ use "../integration/product_integral.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
+Schema functional_step (E : NormedSpace K) (l : Functional K E) (C : Scalar) (h : BoundedFunctional K E l C) (f g : Vec E) : l f = l (f -_E g) + l g :=
+  (eq_trans (eq_map (z. l z) (calc f =_E (f -_E g) +_E g by algebra)) ((fst (fst h)) (f -_E g) g)) ;
+Schema same_step (t u p q x y C D N : Scalar) (h : t = p + x) (k : u = q + y) (e : x = y) (i : |p| <= C * N) (j : |q| <= D * N) : |t - u| <= (C + D) * N :=
+  proof
+    have z : t - u = p - q by (transport (z. z - u = p - q) (eq_sym h) (transport (z. (p + x) - z = p - q) (eq_sym k) (transport (z. (p + z) - (q + y) = p - q) (eq_sym e) (calc (p + y) - (q + y) = p - q by algebra))))
+    show |t - u| <= (C + D) * N by (calc |t - u| = |p + (-q)| by z <= |p| + |(-q)| by fabs_triangle <= C * N + D * N by fle_add_both i (fle_trans (fle_of_eq (fabs_neg K q)) j) = (C + D) * N by algebra)
+  qed ;
+Schema near_bound (t p q C D M N F e : Scalar) (h : t = p + q) (i : |p| <= C * M) (j : |q| <= D * N) (C0 : 0 <= C) (D0 : 0 <= D) (m : M <= e) (n : N <= F + M) : |t| <= D * F + e * (C + D) :=
+  (calc |t| = |p + q| by h <= |p| + |q| by fabs_triangle <= C * M + D * N by fle_add_both i j <= C * e + D * (F + e) by fle_add_both (fmul_le C0 m) (fmul_le D0 (fle_trans n (fle_add_both fle_refl m))) = D * F + e * (C + D) by algebra) ;
 Schema difference_from_multiple (t u v y : Scalar) (h : t = u + v) (k : v = (-1) * y) : t = u - y := (eq_trans h (eq_trans (eq_map (z. u + z) k) (calc u + (-1) * y = u - y by algebra))) ;
 End ;
 
@@ -47,6 +56,30 @@ open normed_signs K ;
 abbrevFm IsGivenBy (a : (Pi (x : X) -> Functional K E)) := (Forall (f : Vec E) -> HoldsAlmost K X L I (fn (x : X) => a x f = A f x)) ;
 End ;
 
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (b : (Pi (i : Nat) -> el (vecs E))) (dense : IsDenseSequence K E b) (r : (Pi (n : Nat) -> rel (ring K))) (rdense : IsDenseSequence K (fieldNormed K) r) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C) (X : (LargeType 0)) (s : (Pi (x : X) -> (Pi (i : Nat) -> rel (ring K)))) ;
+open normed_signs K ;
+Schema samples_give_functionals (uc : UniqueChoice (XYPairs X (Vec E)) Scalar) : (Exists (a : (Pi (x : X) -> Functional K E)) * (Forall (x : X) (f : Vec E) -> IsValueOrZero K E b r C (s x) f (a x f))) :=
+  (exists_elim (g. h. exists_intro (fn (x : X) (f : Vec E) => g (xyPair X (Vec E) x f)) (fn (x : X) (f : Vec E) => h (xyPair X (Vec E) x f)))
+    (uc (fn (p : XYPairs X (Vec E)) (v : Scalar) => IsValueOrZero K E b r C (s (fst p)) (snd p) v) (fn (p : XYPairs X (Vec E)) => value_or_zero_exists em K complete E b dense r rdense C C0 (s (fst p)) (snd p)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (b : (Pi (i : Nat) -> el (vecs E))) (dense : IsDenseSequence K E b) ;
+open normed_signs K ;
+Schema gap_of_functionals (l k : Functional K E) (C D : Scalar) (hl : BoundedFunctional K E l C) (hk : BoundedFunctional K E k D) (f g : Vec E) (e : l g = k g) : |l f - k f| <= (C + D) * |f -_E g|_E :=
+  proof
+    have p : l f = l (f -_E g) + l g by (functional_step K E l C hl f g)
+    have q : k f = k (f -_E g) + k g by (functional_step K E k D hk f g)
+    show |l f - k f| <= (C + D) * |f -_E g|_E by (same_step K (l f) (k f) (l (f -_E g)) (k (f -_E g)) (l g) (k g) C D (|f -_E g|_E) p q e ((snd hl) (f -_E g)) ((snd hk) (f -_E g)))
+  qed ;
+Schema functionals_agree (l k : Functional K E) (C D : Scalar) (hl : BoundedFunctional K E l C) (hk : BoundedFunctional K E k D) (C0 : 0 <= C) (D0 : 0 <= D) (e : (Forall (i : Nat) -> l (b i) = k (b i))) : (Forall (f : Vec E) -> l f = k f) :=
+  (fn (f : Vec E) => eq_trans (calc l f = (l f - k f) + k f by algebra) (eq_trans (eq_map (z. z + k f) (small_is_zero em (fadd_nonneg C0 D0) (fn (t : Scalar) (t0 : 0 < t) => exists_elim (i. j.
+    fle_trans (gap_of_functionals em K complete E b dense l k C D hl hk f (b i) (e i)) (fmul_le (fadd_nonneg C0 D0) j)) (dense f t t0)))) (calc 0 + k f = k f by algebra))) ;
+Schema bound_from_samples (l : Functional K E) (C D : Scalar) (h : BoundedFunctional K E l C) (C0 : 0 <= C) (D0 : 0 <= D) (n : (Forall (i : Nat) -> |l (b i)| <= D * |b i|_E)) : BoundedFunctional K E l D :=
+  (both (fst h) (fn (f : Vec E) => below_by_small (fadd_nonneg C0 D0) (fn (t : Scalar) (t0 : 0 < t) => exists_elim (i. j.
+    near_bound K (l f) (l (f -_E b i)) (l (b i)) C D (|f -_E b i|_E) (|b i|_E) (|f|_E) t (functional_step K E l C h f (b i)) ((snd h) (f -_E b i)) (n i) C0 D0 j (norm_from_difference K E f (b i))) (dense f t t0)))) ;
+Schema bounded_functional_constant (l : Functional K E) (C : Scalar) (h : BoundedFunctional K E l C) : BoundedFunctional K E l (|C|) := (both (fst h) (fn (f : Vec E) => fle_trans ((snd h) f) (fmul_le_right norm_nonneg (fle_abs K C)))) ;
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K X))
   (A : (Pi (f : el (vecs E)) -> NumFun K X)) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C) (o : IsOperatorToBounded K E X L I A C) ;
 open normed_signs K ;
@@ -86,5 +119,15 @@ Schema almost_samples : HoldsAlmost K X L I (fn (x : X) => AreLinearSamples K E 
     (samples_bounded em K complete E X L I w cc A C C0 o b r) (samples_near em K complete E X L I w cc A C C0 o b r) (samples_added em K complete E X L I w cc A C C0 o b r) (samples_scaled em K complete E X L I w cc A C C0 o b r)) ;
 Schema almost_value (f : Vec E) : HoldsAlmost K X L I (fn (x : X) => IsValueAt K E b r C (fn (i : Nat) => A (b i) x) f (A f x)) :=
   (almost_each em K complete X L I w cc (fn (i : Nat) (x : X) => |A f x - A (b i) x| <= C * |f -_E b i|_E) (fn (i : Nat) => almost_difference em K complete E X L I w cc A C C0 o f (b i))) ;
+Section (dense : IsDenseSequence K E b) (rdense : IsDenseSequence K (fieldNormed K) r) (a : (Pi (x : X) -> Functional K E)) (h : (Forall (x : X) (f : el (vecs E)) -> IsValueOrZero K E b r C (fn (i : Nat) => A (b i) x) f (a x f))) ;
+Schema functional_values : IsGivenBy K E X L I A a :=
+  (fn (f : Vec E) => almost_two em K complete X L I w cc (fn (x : X) => AreLinearSamples K E b r C (fn (i : Nat) => A (b i) x)) (fn (x : X) => IsValueAt K E b r C (fn (i : Nat) => A (b i) x) f (A f x)) (fn (x : X) => a x f = A f x)
+    (almost_samples em K complete E X L I w cc A C C0 o b r) (almost_value em K complete E X L I w cc A C C0 o b r f)
+    (fn (x : X) (s : AreLinearSamples K E b r C (fn (i : Nat) => A (b i) x)) (v : IsValueAt K E b r C (fn (i : Nat) => A (b i) x) f (A f x)) =>
+      value_unique em K complete E b dense r rdense C C0 (fn (i : Nat) => A (b i) x) s f (a x f) (A f x) (chosen_value em K complete E b dense r rdense C C0 (fn (i : Nat) => A (b i) x) s f (a x f) (h x f)) v)) ;
+Schema functional_bounds : (Forall (x : X) -> BoundedFunctional K E (a x) C) := (fn (x : X) => chosen_functional em K complete E b dense r rdense C C0 (fn (i : Nat) => A (b i) x) (a x) (h x)) ;
+End ;
+Schema functionals_measurable (a : (Pi (x : X) -> Functional K E)) (g : IsGivenBy K E X L I A a) : (Forall (f : Vec E) -> IsMeasurable K X L I (fn (x : X) => a x f)) :=
+  (fn (f : Vec E) => measurable_same_outside em K complete X L I w (fn (x : X) => Not (a x f = A f x)) (g f) (A f) ((fst o) f) (fn (x : X) => a x f) (fn (x : X) (t : Not (Not (a x f = A f x))) => eq_sym (by_contradiction em (a x f = A f x) (n. t n)))) ;
 End ;
 End ;

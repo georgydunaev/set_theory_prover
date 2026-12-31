@@ -1,6 +1,7 @@
 # texts/functional_analysis/linear_samples.obt
 use "../analysis/dense_points.obt" ;
 use "../analysis/zero_by_estimates.obt" ;
+use "functionals.obt" ;
 use "../integration/measurable.obt" ;
 use "../integration/continuous_measurable.obt" ;
 
@@ -15,11 +16,17 @@ abbrevFm AreLinearSamples := (Both (Both (Forall (i : Nat) -> |s i| <= C * |b i|
 # Example: E = R, C = 1, s(i) = b(i), f = 2 and v = 2.
 # Counterexample: the same with v = 3, if some b(i) is near 2.
 abbrevFm IsValueAt (f : Vec E) (v : Scalar) := (Forall (i : Nat) -> |v - s i| <= C * |f -_E b i|_E) ;
+# The value of the functional at f, if the numbers s(i) are samples of one, and 0 otherwise.
+# Example: E = R, C = 1, s(i) = b(i), f = 2 and v = 2. Counterexample: s(i) = |b(i)| for all i, f = 2 and v = 2, if b is dense in R: v must be 0.
+abbrevFm IsValueOrZero (f : Vec E) (v : Scalar) := (Or (Both (Not (AreLinearSamples K E b r C s)) (v = 0)) (Both (AreLinearSamples K E b r C s) (IsValueAt K E b r C s f v))) ;
 End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 let six := (1 + 1 + 1 + (1 + 1 + 1)) ;
+Schema value_zero_sum (t u v : Scalar) (h : t = 0) (k : u = 0) (l : v = 0) : t = u + v := (eq_trans h (transport (z. 0 = z + v) (eq_sym k) (transport (z. 0 = 0 + z) (eq_sym l) (calc 0 = 0 + 0 by algebra)))) ;
+Schema value_zero_multiple (t c u : Scalar) (h : t = 0) (k : u = 0) : t = c * u := (eq_trans h (transport (z. 0 = c * z) (eq_sym k) (calc 0 = c * 0 by algebra))) ;
+Schema value_zero_bound (t N : Scalar) (h : t = 0) (N0 : 0 <= N) : |t| <= N := (transport (z. |z| <= N) (eq_sym h) (fle_trans (fle_of_eq fabs_zero) N0)) ;
 Schema six_nonneg : 0 <= six := (fadd_nonneg (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) (fst (fzero_lt_one K))) (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) (fst (fzero_lt_one K)))) ;
 Schema three_parts (x y z : Scalar) : |x + y + z| <= |x| + |y| + |z| := (fle_trans (fabs_triangle (x + y) z) (fle_add_both (fabs_triangle x y) fle_refl)) ;
 Schema sum_gap (C e v w u p q o : Scalar) (h : |v - p| <= C * e) (k : |w - q| <= C * e) (m : |u - o| <= C * e) (l : |p + q - o| <= C * (e + e + e)) : |v + w - u| <= C * six * e :=
@@ -117,5 +124,25 @@ Schema value_multiple (c : Scalar) (f : Vec E) (v u : Scalar) (h : IsValueAt K E
           (fle_trans ((snd (snd a)) n i j) (fmul_le C0 (multiple_near K E f c (r n) (b i) (b j) e (fst e0) p q o (sample_below em complete dense rdense C0 a p e1)))) refl) (rdense c e e0)) (dense (c f) e e0)) (dense f e e0)))
     show u = c * v by calc u = c * v - (c * v - u) by algebra = c * v - 0 by z = c * v by algebra
   qed ;
+End ;
+Section (s : (Pi (i : Nat) -> rel (ring K))) ;
+let Samples := AreLinearSamples K E b r C s ;
+Schema chosen_value (a : Samples) (f : Vec E) (v : Scalar) (h : IsValueOrZero K E b r C s f v) : IsValueAt K E b r C s f v := (or_elim (l. false_elim ((fst l) a)) (l. snd l) h) ;
+Schema chosen_zero (n : Not Samples) (f : Vec E) (v : Scalar) (h : IsValueOrZero K E b r C s f v) : v = 0 := (or_elim (l. snd l) (l. false_elim (n (fst l))) h) ;
+Schema value_or_zero_exists (f : Vec E) : (Exists (v : Scalar) * Both (IsValueOrZero K E b r C s f v) (Forall (u : Scalar) (h : IsValueOrZero K E b r C s f u) -> u = v)) :=
+  (or_elim (a. exists_elim (v. h. exists_intro v (both (or_right (both a h)) (fn (u : Scalar) (k : IsValueOrZero K E b r C s f u) => value_unique em K complete E b dense r rdense C C0 s a f u v (chosen_value em K complete E b dense r rdense C C0 s a f u k) h))) (value_exists em K complete E b dense r rdense C C0 s a f))
+    (n. exists_intro 0 (both (or_left (both n refl)) (fn (u : Scalar) (k : IsValueOrZero K E b r C s f u) => chosen_zero em K complete E b dense r rdense C C0 s n f u k))) (em Samples)) ;
+Section (l : (Pi (f : el (vecs E)) -> rel (ring K))) (h : (Forall (f : el (vecs E)) -> IsValueOrZero K E b r C s f (l f))) ;
+Schema chosen_sum (f g : Vec E) : l (f +_E g) = l f + l g :=
+  (or_elim (a. value_sum em K complete E b dense r rdense C C0 s a f g (l f) (l g) (l (f +_E g)) (chosen_value em K complete E b dense r rdense C C0 s a f (l f) (h f)) (chosen_value em K complete E b dense r rdense C C0 s a g (l g) (h g)) (chosen_value em K complete E b dense r rdense C C0 s a (f +_E g) (l (f +_E g)) (h (f +_E g))))
+    (n. value_zero_sum K (l (f +_E g)) (l f) (l g) (chosen_zero em K complete E b dense r rdense C C0 s n (f +_E g) (l (f +_E g)) (h (f +_E g))) (chosen_zero em K complete E b dense r rdense C C0 s n f (l f) (h f)) (chosen_zero em K complete E b dense r rdense C C0 s n g (l g) (h g))) (em Samples)) ;
+Schema chosen_multiple (c : Scalar) (f : Vec E) : l (c f) = c * l f :=
+  (or_elim (a. value_multiple em K complete E b dense r rdense C C0 s a c f (l f) (l (c f)) (chosen_value em K complete E b dense r rdense C C0 s a f (l f) (h f)) (chosen_value em K complete E b dense r rdense C C0 s a (c f) (l (c f)) (h (c f))))
+    (n. value_zero_multiple K (l (c f)) c (l f) (chosen_zero em K complete E b dense r rdense C C0 s n (c f) (l (c f)) (h (c f))) (chosen_zero em K complete E b dense r rdense C C0 s n f (l f) (h f))) (em Samples)) ;
+Schema chosen_bound (f : Vec E) : |l f| <= C * |f|_E :=
+  (or_elim (a. value_bound em K complete E b dense r rdense C C0 s a f (l f) (chosen_value em K complete E b dense r rdense C C0 s a f (l f) (h f)))
+    (n. value_zero_bound K (l f) (C * |f|_E) (chosen_zero em K complete E b dense r rdense C C0 s n f (l f) (h f)) (fmul_nonneg C0 norm_nonneg)) (em Samples)) ;
+Schema chosen_functional : BoundedFunctional K E l C := (both (both (fn (f g : Vec E) => chosen_sum em K complete E b dense r rdense C C0 s l h f g) (fn (c : Scalar) (f : Vec E) => chosen_multiple em K complete E b dense r rdense C C0 s l h c f)) (fn (f : Vec E) => chosen_bound em K complete E b dense r rdense C C0 s l h f)) ;
+End ;
 End ;
 End ;
