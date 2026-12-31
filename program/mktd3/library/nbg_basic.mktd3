@@ -1,0 +1,151 @@
+theory MKTD3;
+# Facts about classes on which the other files of this folder build: Russell's class, the class without members and the class
+# of all sets, binary unions and intersections given by comprehensions, equality, pairs.
+# The proofs are proof expressions (../surface/proof_expression_reader.ML.dev.md); the MKTD3 pedestal checks their translation.
+# [WHY] No entries of the MKTD3 library: that is ../theories/library.mktd3. Here a class is mostly written out by a comprehension.
+
+# The classes that are sets and no members of themselves.
+class Russell = { x | ~(x in x) };
+
+# The class without members, given by a comprehension.
+class Nothing = { x | Bot };
+
+# The class of all sets.
+class AllSets = { x | Top };
+
+# The successor of X: its members, and X itself.
+class Successor(X) = { u | u in X \/ u = X };
+
+# Russell's class is not a set.
+theorem proofRussellClassNotSet (hSetR : isSet(Russell)) : Bot =
+  let
+    val h : (Russell in Russell -> ~(Russell in Russell)) /\ (~(Russell in Russell) -> Russell in Russell) =
+      pair(
+        fn (hIn : Russell in Russell) => snd(elim_in(hIn)),
+        fn (hNotIn : ~(Russell in Russell)) => intro_in(Russell in Russell, hSetR, hNotIn))
+    val p : Russell in Russell = snd(h) (fn (p : Russell in Russell) => fst(h) p p)
+  in
+    fst(h) p p
+  end;
+
+# The class Nothing has no members.
+theorem proofEmptyClassNoElements (z : Class) (hIn : z in Nothing) : Bot = snd(elim_in(hIn));
+
+# Empty Class is Subclass of Every Class.
+theorem proofEmptySetSubclass (X z : Class) (hIn : z in Nothing) : z in X = abort(proofEmptyClassNoElements[z] hIn, z in X);
+
+# The members of AllSets are the sets.
+theorem proofUniversalClassChar (z : Class) : (z in AllSets -> isSet(z)) /\ (isSet(z) -> z in AllSets) =
+  pair(fn (hIn : z in AllSets) => fst(elim_in(hIn)), fn (hSet : isSet(z)) => intro_in(z in AllSets, hSet, unit));
+
+# Binary Intersection Commutativity via Comprehension.
+theorem proofBinInterComm (A B z : Class) (hInAB : z in { x | x in A /\ x in B }) : z in { x | x in B /\ x in A } =
+  intro_in(z in { x | x in B /\ x in A }, fst(elim_in(hInAB)), pair(snd(snd(elim_in(hInAB))), fst(snd(elim_in(hInAB)))));
+
+# Binary Union Commutativity via Comprehension.
+theorem proofBinUnionComm (A B z : Class) (hInAB : z in { x | x in A \/ x in B }) : z in { x | x in B \/ x in A } =
+  intro_in(
+    z in { x | x in B \/ x in A },
+    fst(elim_in(hInAB)),
+    case snd(elim_in(hInAB)) of inl hA => inr(hA, z in B) | inr hB => inl(hB, z in A));
+
+# Equality Symmetry derived from Reflexivity + Leibniz Rewrite.
+theorem proofEqSym (X Y : Class) (hEq : X = Y) : Y = X = rewrite(hEq, u. u = X, refl(X));
+
+# Equality Transitivity derived from Leibniz Rewrite.
+theorem proofEqTrans (X Y Z : Class) (hConj : X = Y /\ Y = Z) : X = Z = rewrite(snd(hConj), u. X = u, fst(hConj));
+
+# MKTD1A Quantifier Swap.
+theorem proofQuantifierSwap (hEx : exists (y : Set). forall (x : Set). x in y) (x : Set) : exists (y : Set). x in y =
+  unpack hEx as (y0, hAllX) in_let pack(y0, hAllX[x], exists (y : Set). x in y);
+
+# Dunaev Tagged Pair First & Second Projections.
+theorem proofDOPairProjections (A B : Class) : pr1([A, B]) = A /\ pr2([A, B]) = B = dunaev_proj(A, B);
+
+# Cantor's Diagonal Theorem in Pure NBG with Dunaev Pairs
+# For any relation R:Class and any index c:Set with isSet(c),
+# Then D_R cannot be coextensional with the fiber R[c] at c.
+theorem proofCantorDiagonal (R : Class) (c : Set) (hSetC : isSet(c))
+    (hEqv : (c in { x | ~([x, x] in R) } -> [c, c] in R) /\ ([c, c] in R -> c in { x | ~([x, x] in R) })) : Bot =
+  let
+    val hCC : [c, c] in R =
+      fst(hEqv) intro_in(c in { x | ~([x, x] in R) }, hSetC, fn (hCC : [c, c] in R) => snd(elim_in(snd(hEqv) hCC)) hCC)
+  in
+    snd(elim_in(snd(hEqv) hCC)) hCC
+  end;
+
+# Self-Membership in Singleton Class.
+theorem proofSelfInSingleton (x : Class) (hSetX : isSet(x)) : x in { u | u = x } = intro_in(x in { u | u = x }, hSetX, refl(x));
+
+# Self-Membership in Ordinal Successor Class.
+theorem proofSelfInSucc (x : Class) (hSetX : isSet(x)) : x in Successor(x) =
+  intro_in(x in Successor(x), hSetX, inr(refl(x), x in x));
+
+# Every Class is a Subclass of its Successor (via Heredity!).
+theorem proofSubSucc (x z : Class) (hInX : z in x) : z in Successor(x) =
+  intro_in(z in Successor(x), heredity(z, x) hInX, inl(hInX, z = x));
+
+# Russell's Paradox -- Non-Set-hood of the Russell Class
+# Deduces in pure NBG that the Russell class is strictly a proper class.
+theorem proofRussellProper (r : Class) (hDef : r = Russell) (hSetR : isSet(r)) : Bot =
+  let
+    val hIn : r in r =
+      rewrite(
+        sym(hDef),
+        c. r in c,
+        intro_in(r in Russell, hSetR, fn (hIn : r in r) => snd(elim_in(rewrite(hDef, c. r in c, hIn))) hIn))
+  in
+    snd(elim_in(rewrite(hDef, c. r in c, hIn))) hIn
+  end;
+
+# Subclass Antisymmetry via Extensionality.
+theorem proofSubclassAntisym (X Y : Class) (hSubXY : forall (z : Set). z in X -> z in Y)
+    (hSubYX : forall (z : Set). z in Y -> z in X) : X = Y =
+  axm_extensionality[X, Y] (Lam (z : Set) => pair(hSubXY[z], hSubYX[z]));
+
+# Empty Set Uniqueness via Extensionality.
+theorem proofEmptySetUnique (e1 e2 : Class) (hEmp1 : forall (z : Set). ~(z in e1)) (hEmp2 : forall (z : Set). ~(z in e2)) :
+  e1 = e2 =
+  axm_extensionality[e1, e2]
+    (Lam (z : Set) =>
+       pair(fn (hIn1 : z in e1) => abort(hEmp1[z] hIn1, z in e2), fn (hIn2 : z in e2) => abort(hEmp2[z] hIn2, z in e1)));
+
+# Binary Intersection Left Inclusion via Comprehension.
+theorem proofBinInterSubLeft (A B z : Class) (hInAB : z in { u | u in A /\ u in B }) : z in A = fst(snd(elim_in(hInAB)));
+
+# Binary Intersection Right Inclusion via Comprehension.
+theorem proofBinInterSubRight (A B z : Class) (hInAB : z in { u | u in A /\ u in B }) : z in B = snd(snd(elim_in(hInAB)));
+
+# Binary Union Left Inclusion via Heredity + Comprehension.
+theorem proofBinUnionSubLeft (A B z : Class) (hInA : z in A) : z in { u | u in A \/ u in B } =
+  intro_in(z in { u | u in A \/ u in B }, heredity(z, A) hInA, inl(hInA, z in B));
+# Class Difference Exclusion Law.
+theorem proofDiffExcludesRight (A B z : Class) (h : z in { x | x in A /\ ~(x in B) } /\ z in B) : Bot =
+  snd(snd(elim_in(fst(h)))) snd(h);
+
+# Class Difference Subclass Left Law.
+theorem proofDiffSubclassLeft (A B z : Class) (hInDiff : z in { x | x in A /\ ~(x in B) }) : z in A = fst(snd(elim_in(hInDiff)));
+
+# Converse Relation R^-1.
+class Converse(R) = { p | exists (u v : Class). [v, u] in R /\ p = [u, v] };
+
+# Relational Composition S o R.
+class Composition(S, R) = { p | exists (u v w : Class). ([u, v] in R /\ [v, w] in S) /\ p = [u, w] };
+
+# Dunaev Pair Congruence under Class Equality.
+theorem proofDOPairCongruence (A1 A2 B1 B2 : Class) (hEqs : A1 = A2 /\ B1 = B2) : [A1, B1] = [A2, B2] =
+  rewrite(snd(hEqs), v. [A1, B1] = [A2, v], rewrite(fst(hEqs), u. [A1, B1] = [u, B1], refl([A1, B1])));
+
+# Dunaev Tagged Pair Injectivity for Arbitrary Classes
+# Derived from the projection axioms plus Leibniz rewriting; this is the
+# property that Kuratowski pairs lose on proper classes.
+theorem proofDOPairInjectivity (A B C D : Class) (h : [A, B] = [C, D]) : A = C /\ B = D =
+  let
+    val eqA : A = C =
+      trans(sym(fst(dunaev_proj(A, B))), trans(rewrite(h, u. pr1([A, B]) = pr1(u), refl(pr1([A, B]))), fst(dunaev_proj(C, D))))
+    val eqB : B = D =
+      trans(sym(snd(dunaev_proj(A, B))), trans(rewrite(h, u. pr2([A, B]) = pr2(u), refl(pr2([A, B]))), snd(dunaev_proj(C, D))))
+  in
+    pair(eqA, eqB)
+  end;
+

@@ -28,8 +28,9 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; that it exists exactly if the bases have the same cardinality is open |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
 | 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
-| 2.42 to 2.46 | normal operators, functional calculus | open |
-| 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18; no functions g(A) |
+| 2.42, 2.43, 2.46 | normal operators, multiplication form | open |
+| 2.44, 2.49 to 2.55 | functional calculus for unbounded A | `clipped_family.obt`, `bounded_functions.obt`: f(A) for bounded continuous real f, i) and ii); `function_graph.obt`: g(A) for each continuous real g is self-adjoint, and it is A for g(r) = r; open: Borel functions, so also 2.45, and iii) to vi) |
+| 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18 |
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
 | 2.51, 2.54, 2.55 | first properties | part: for contraction semigroups (`hille_yosida.obt`, `generator_resolvents.obt`, `hille_yosida_converse.obt`) |
 | 2.57 | the generator determines the semigroup | `generated_unique`, for contraction semigroups; `growing_unique` for the bound e^(Mt) |

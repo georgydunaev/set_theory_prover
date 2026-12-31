@@ -1,0 +1,39 @@
+theory MKTD3;
+# What the axiom of foundation says about membership: no class is a member of itself, and no two are members of each other.
+use "nbg_orders.mktd3";
+
+# No set is a member of itself; foundation for { u | u = a }.
+theorem proofNoSelfMembership (a : Class) (hSetA : isSet(a)) (hInAA : a in a) : Bot =
+  let
+    val prfAinSing : a in { u | u = a } = intro_in(a in { u | u = a }, hSetA, refl(a))
+    val exNonEmpty : exists (x : Set). x in { u | u = a } = pack(a, prfAinSing, exists (x : Set). x in { u | u = a })
+    val exDisjoint : exists (y : Set). y in { u | u = a } /\ forall (z : Set). ~(z in y /\ z in { u | u = a }) =
+      pst_foundation[{ u | u = a }] exNonEmpty
+  in
+    unpack exDisjoint as (y, hMin) in_let snd(hMin)[a] pair(rewrite(sym(snd(elim_in(fst(hMin)))), v. a in v, hInAA), prfAinSing)
+  end;
+
+# No two sets are members of each other; foundation for { u | u = a \/ u = b }.
+theorem proofNoTwoCycle (a b : Class) (hSets : isSet(a) /\ isSet(b)) (hCycle : a in b /\ b in a) : Bot =
+  let
+    val prfBinUp : b in { u | u = a \/ u = b } = intro_in(b in { u | u = a \/ u = b }, snd(hSets), inr(refl(b), b = a))
+    val prfAinUp : a in { u | u = a \/ u = b } = intro_in(a in { u | u = a \/ u = b }, fst(hSets), inl(refl(a), a = b))
+    val exNonEmpty : exists (x : Set). x in { u | u = a \/ u = b } =
+      pack(a, prfAinUp, exists (x : Set). x in { u | u = a \/ u = b })
+  in
+    unpack pst_foundation[{ u | u = a \/ u = b }] exNonEmpty as (y, hMin) in_let
+    case snd(elim_in(fst(hMin))) of
+      inl hYeqA => snd(hMin)[b] pair(rewrite(sym(hYeqA), v. b in v, snd(hCycle)), prfBinUp)
+    | inr hYeqB => snd(hMin)[a] pair(rewrite(sym(hYeqB), v. a in v, fst(hCycle)), prfAinUp)
+  end;
+
+# The class of all sets is not a set.
+theorem proofUniversalClassNotSet (W : Class) (hDefV : W = AllSets) (hSetV : isSet(W)) : Bot =
+  proofNoSelfMembership[W] hSetV rewrite(sym(hDefV), c. W in c, snd(proofUniversalClassChar[W]) hSetV);
+
+# Unconditional Membership Irreflexivity (via Heredity + Foundation).
+theorem proofMembershipIrrefl (a : Class) (hInAA : a in a) : Bot = proofNoSelfMembership[a] (heredity(a, a) hInAA) hInAA;
+
+# Unconditional Membership Asymmetry (via Heredity + Foundation).
+theorem proofMembershipAsym (a b : Class) (hInAB : a in b) (hInBA : b in a) : Bot =
+  proofNoTwoCycle[a, b] pair(heredity(a, b) hInAB, heredity(b, a) hInBA) pair(hInAB, hInBA);
