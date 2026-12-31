@@ -24,15 +24,15 @@ open normed_signs K ;
 let Integral := (Pi (f : NumFun K Scalar) -> Scalar) ;
 Section (l : (NumFun K Scalar)) (m : IsMonotoneFamily K l) ;
 Schema measure_from_transform (cc : CountableChoice (Pi (n : Nat) -> NumFun K Scalar)) (I : Integral) (g : GivesTransform K d l I) : IsTransformMeasure K d l I :=
-  (both (transform_laws K d l i em complete m I g) (both (fn (f : NumFun K Scalar) (b : IsBump K (fieldNormed K) f) (z : (Forall (u : Scalar) (u0 : 0 <= u) -> f u = 0)) => measure_above_zero K d l i em complete m I g f b z)
-    (fn (t : Scalar) (t0 : 0 < t) => transform_of_integral K d l i em complete m I g cc t t0))) ;
+  (both (transform_laws i em complete m g) (both (fn (f : NumFun K Scalar) (b : IsBump K (fieldNormed K) f) (z : (Forall (u : Scalar) (u0 : 0 <= u) -> f u = 0)) => measure_above_zero i em complete m g b z)
+    (fn (t : Scalar) (t0 : 0 < t) => transform_of_integral i em complete m g cc t0))) ;
 Schema transform_measure_exists (uf : UniqueChoice (NumFun K Scalar) Scalar) (cc : CountableChoice (Pi (n : Nat) -> NumFun K Scalar)) : (Exists (I : Integral) * IsTransformMeasure K d l I) :=
-  (exists_elim (I. g. (exists_intro (I. IsTransformMeasure K d l I) I (measure_from_transform K d i em complete l m cc I g))) (transform_integral_exists K d l i em complete m uf)) ;
-Schema transform_from_measure (I : Integral) (h : IsTransformMeasure K d l I) : GivesTransform K d l I := (measure_gives_transform K d l i em complete m I (fst h) (fst (snd h)) (snd (snd h))) ;
+  (exists_elim (I. g. (exists_intro I (measure_from_transform i em complete m cc g))) (transform_integral_exists i em complete m uf)) ;
+Schema transform_from_measure (I : Integral) (h : IsTransformMeasure K d l I) : GivesTransform K d l I := (measure_gives_transform i em complete m (fst h) (fst (snd h)) (snd (snd h))) ;
 Schema transform_measure_unique (I I' : Integral) (h : IsTransformMeasure K d l I) (h' : IsTransformMeasure K d l I') (f : NumFun K Scalar) (b : IsBump K (fieldNormed K) f) : I f = I' f :=
-  (laplace_measure_determined K d l i em complete m I (fst h) (fst (snd h)) (snd (snd h)) I' (transform_from_measure K d i em complete l m I' h') f b) ;
+  (laplace_measure_determined i em complete m (fst h) (fst (snd h)) (snd (snd h)) (transform_from_measure i em complete m h') b) ;
 Schema transform_measures_tend (I : Integral) (h : IsTransformMeasure K d l I) (ln : (Pi (n : Nat) -> NumFun K Scalar)) (mn : (Forall (n : Nat) -> IsMonotoneFamily K (ln n))) (In : (Pi (n : Nat) -> Integral)) (hn : (Forall (n : Nat) -> IsTransformMeasure K d (ln n) (In n)))
     (points : (Forall (t : Scalar) (t0 : 0 < t) -> TendsTo K (fn (n : Nat) => (ln n) t) (l t))) (f : NumFun K Scalar) (b : IsBump K (fieldNormed K) f) : TendsTo K (fn (n : Nat) => (In n) f) (I f) :=
-  (measures_tend K d l i em complete m ln mn points I (transform_from_measure K d i em complete l m I h) In (fn (n : Nat) => transform_from_measure K d i em complete (ln n) (mn n) (In n) (hn n)) f b) ;
+  (measures_tend i em complete m mn points (transform_from_measure i em complete m h) (fn (n : Nat) => transform_from_measure i em complete (mn n) (hn n)) b) ;
 End ;
 End ;

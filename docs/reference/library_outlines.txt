@@ -212,6 +212,8 @@ integration/transform_value | The value that a Laplace transform gives to a func
 integration/transform_of_bumps | This value for bumps
 integration/measure_of_transform | The theorem of Bernstein: a measure from its Laplace transform
 integration/transform_continuity | Uniqueness and continuity of this measure
+integration/alternating_continuous | Alternating functions are continuous
+integration/theorem_of_bernstein | The theorem of Bernstein in one place
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records

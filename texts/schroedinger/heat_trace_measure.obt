@@ -17,8 +17,8 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (Om 
   (L : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> IntegralIs K Om LO E (fn (z : Om) => (k z) t) (L t))) ;
 open normed_signs K ;
 Schema mean_family : IsMonotoneFamily K (fn (t : Scalar) => dm t * L t) :=
-  (alternating_family K (fn (t : Scalar) => dm t * L t) (fn (h : Scalar) (h0 : 0 < h) => mean_alternating em K complete Om LO E SO h h0 (fn (z : Om) (t : Scalar) => dm t * (k z) t) (fn (t : Scalar) => dm t * L t)
-    (fn (t : Scalar) (t0 : 0 < t) => integral_is_multiple em K complete Om LO E SO (dm t) (fn (z : Om) => (k z) t) (L t) (j t t0)) (fn (z : Om) => al z h h0)) em complete) ;
+  (alternating_family (fn (h : Scalar) (h0 : 0 < h) => mean_alternating em K complete Om LO E SO h h0 (fn (z : Om) (t : Scalar) => dm t * (k z) t) (fn (t : Scalar) => dm t * L t)
+    (fn (t : Scalar) (t0 : 0 < t) => integral_is_multiple em complete SO (dm t) (j t t0)) (fn (z : Om) => al z h h0)) em complete) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -74,16 +74,16 @@ let diag z t c := (rpart (kernelOf Z X G B (kz z) t c c)) ;
 Section (z : Om) ;
 Schema orbit_ordered_rows : (ArePowerRows Z rpart ipart join r J G m B Q R q n nq M dm P (Sz z) V rho) := (schroedinger_has_rows em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs (potz z) Never never (mz z) M (fn (x : X) (o : (Not False)) => (bv ((act x) z))) (Wz z) (jz z) M0 dm im cq ut uv (Sz z) (gz z) (fn (t : Scalar) => gauss t) rho rows) ;
 Schema orbit_symmetric_family : (IsSymmetricFamily K H (x. y. val x y) (fn (x : (el G)) => (InPowerCone Z rpart ipart join r J G m B Q R q n nq x)) (Sz z)) :=
-  (fn (u1 : Scalar) (z0 : 0 <= u1) (x y : (el G)) => (eq_map (rel (cf_ring Z)) Scalar (z. rpart z) (ip Space (((Sz z) u1) x) y) (ip Space x (((Sz z) u1) y)) ((growing_symmetric Space n nq (SumWith Space (slopeGraph Space n nq P) (Wz z)) dm (Sz z) (gz z)) u1 z0 x y))) ;
+  (fn (u1 : Scalar) (z0 : 0 <= u1) (x y : (el G)) => (eq_map (z. rpart z) ((growing_symmetric (gz z)) u1 z0 x y))) ;
 Schema orbit_trace_alternating (h1 : Scalar) (h2 : 0 < h1) : IsAlternating K h1 (fn (t : Scalar) => dm t * diag z t 0_F) :=
-  (row_values_alternating em K complete H (x. y. val x y) (fn (x : (el G)) => (InPowerCone Z rpart ipart join r J G m B Q R q n nq x)) M dm P (Sz z) F V rho (orbit_ordered_rows em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc z) (orbit_symmetric_family em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc z) (kz z) (fz z) 0_F h1 h2) ;
+  (row_values_alternating em complete (orbit_ordered_rows em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc z) (orbit_symmetric_family em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc) (fz z) 0_F h2) ;
 End ;
 Section (LO : (Pi (f : NumFun (cf_reals Z) Om) -> prop)) (E : (Pi (f : NumFun (cf_reals Z) Om) -> (rel (ring (cf_reals Z))))) (SO : IsSimpleIntegral (cf_reals Z) Om LO E) ;
 let IsHeatTrace L := (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> IntegralIs K Om LO E (fn (z : Om) => diag z t 0_F) (L t)) ;
 Schema heat_trace_family (L : NumFun K Scalar) (iL : IsHeatTrace L) : IsMonotoneFamily K (fn (t : Scalar) => dm t * L t) :=
-  (mean_family em K complete Om LO E SO dm (fn (z : Om) (t : Scalar) => diag z t 0_F) (fn (z : Om) (h1 : Scalar) (h2 : 0 < h1) => orbit_trace_alternating em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc z h1 h2) L iL) ;
+  (mean_family em K complete Om LO E SO dm (fn (z : Om) (t : Scalar) => diag z t 0_F) (fn (z : Om) (h1 : Scalar) (h2 : 0 < h1) => orbit_trace_alternating em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc h2) L iL) ;
 Schema density_of_states_exists (L : NumFun K Scalar) (iL : IsHeatTrace L) (ui : UniqueChoice (NumFun K Scalar) Scalar) (cs : CountableChoice (Pi (n : Nat) -> NumFun K Scalar)) : (Exists (I : (Pi (f : NumFun K Scalar) -> Scalar)) * IsTransformMeasure K d (fn (t : Scalar) => dm t * L t) I) :=
-  (transform_measure_exists K d i em complete (fn (t : Scalar) => dm t * L t) (heat_trace_family em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc LO E SO L iL) ui cs) ;
+  (transform_measure_exists i em complete (heat_trace_family em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc SO iL) ui cs) ;
 End ;
 End ;
 End ;
@@ -96,5 +96,5 @@ Schema densities_tend (L : NumFun K Scalar) (m : IsMonotoneFamily K (damped L)) 
     (Lj : (Pi (j : Nat) -> NumFun K Scalar)) (mj : (Forall (j : Nat) -> IsMonotoneFamily K (damped (Lj j)))) (Ij : (Pi (j : Nat) -> Integral)) (hj : (Forall (j : Nat) -> IsTransformMeasure K d (damped (Lj j)) (Ij j)))
     (points : (Forall (t : Scalar) (t0 : 0 < t) -> TendsTo K (fn (j : Nat) => (Lj j) t) (L t))) (f : NumFun K Scalar) (b : IsBump K (fieldNormed K) f) : TendsTo K (fn (j : Nat) => (Ij j) f) (I f) :=
   (transform_measures_tend K d i em complete (damped L) m I h (fn (j : Nat) => damped (Lj j)) mj Ij hj
-    (fn (t : Scalar) (t0 : 0 < t) => sequence_scaled K (dm t) (fn (j : Nat) => (Lj j) t) (fn (j : Nat) => dm t * (Lj j) t) (L t) (fn (j : Nat) => refl (dm t * (Lj j) t)) (points t t0)) f b) ;
+    (fn (t : Scalar) (t0 : 0 < t) => sequence_scaled (fn (j : Nat) => refl) (points t t0)) f b) ;
 End ;
