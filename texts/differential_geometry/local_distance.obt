@@ -15,32 +15,26 @@ use "manifold_distance.obt";
 use "isometry_distance.obt";
 use "divided_curves.obt";
 
-Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
-  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) ;
+Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) ;
 open normed_signs K ;
 
 # On the open set Q the map h is the change from the chart j to the chart a, and it sends a curve in Q to a curve in the domain of a of the same length.
 # Example: the positive numbers with the charts t and log t and the metric v w / x^2 in the first one: h = log on the numbers from 1 to 2.
 # Counterexample: h(x) = 2 log x on the same set.
-abbrevFm CarriesPieces (j a : I) (Q : Sets (Vec E)) (h : Fun K E E) := Both (IsNormOpen K E Q)
-  (Both (Forall (X : Path K E) (t : Scalar) (w : Q (X t)) -> (((HasPlace K M E I (i. c i) j a X) t) (h (X t))))
-  (Forall (x y : Vec E) (l : Scalar) (w : CurvePiece K E Q (g j) x y l) -> CurvePiece K E (codomainOf (c a)) (g a) (h x) (h y) l)) ;
+abbrevFm CarriesPieces (j a : I) (Q : Sets (Vec E)) (h : Fun K E E) := Both (IsNormOpen K E Q) (Both (Forall (X : Path K E) (t : Scalar) (w : Q (X t)) -> (((HasPlace K M E I (i. c i) j a X) t) (h (X t)))) (Forall (x y : Vec E) (l : Scalar) (w : CurvePiece K E Q (g j) x y l) -> CurvePiece K E (codomainOf (c a)) (g a) (h x) (h y) l)) ;
 
 End ;
 
-Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E)))
-  (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) ;
+Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))) ;
 open normed_signs K ;
 
-Schema curve_part_in_set (Q : Sets (Vec E)) (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b)
-  (p : IsPrimitive K r l a b) (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b)
+Schema curve_part_in_set (Q : Sets (Vec E)) (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (p : IsPrimitive K r l a b) (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b)
     (q : (Forall (u : Scalar) (i' : s <= u) (j' : u <= t) -> Q (c u))) : CurvePiece K E Q g (c s) (c t) (l t - l s) :=
   (piece_of K E Q g c c' r s t (c s) (c t) (l t - l s)
     (proof show (Both (Both (s <= t) (IsCurve K E Q g c c' r s t)) (Both (Both (c s =_E c s) (c t =_E c t)) (IsLength K r s t (l t - l s))))
  by (both (s <= t) (IsCurve K E Q g c c' r s t) st
         (proof show (Both (CurveMoves K E Q c c' s t) (Both (IsTameFunction K r s t) (IsSpeed K E Q g c c' r s t)))
- by (both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> Q (c u)) (Exists (C N : Scalar) * Both (Both (0 <= C) (0 <= N))
-   (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N))) q (snd (moves_part K E W c c' a b (fst h) s t i j)))
+ by (both (Forall (u : Scalar) (i : s <= u) (j : u <= t) -> Q (c u)) (Exists (C N : Scalar) * Both (Both (0 <= C) (0 <= N)) (Both (HasVelocity K E c c' s t C) (SpeedBelow K E c' s t N))) q (snd (moves_part K E W c c' a b (fst h) s t i j)))
  and (tame_part K E r a b (fst (snd h)) s t i j)
  and (fn (u : Scalar) (i' : s <= u) (j' : u <= t) => (((snd (snd h)) u) (fle_trans K a s u i i')) (fle_trans K u t b j' j)) qed))
  and (both (c s =_E c s) (c t =_E c t) (refl (c s)) (refl (c t)))
@@ -49,88 +43,91 @@ Schema curve_part_in_set (Q : Sets (Vec E)) (c c' : Path K E) (r l : Path K (fie
 
 End ;
 
-Section (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
-  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (j a : I)
-    (W : Sets (el (vecs E))) (h : Fun K E E) (oW : IsNormOpen K E W) (sW : IsSmooth K E E W h)
-      (rd : (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h)) (D : MapField K E E E)
-      (dD : IsDerivativeField K E E (meet (el (vecs E)) W (codomainOf (c j))) h D) ;
+Section (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (gm : IsManifoldMetric K M E I (i. c i) g) (j a : I)
+    (W : Sets (el (vecs E))) (h : Fun K E E) (oW : IsNormOpen K E W) (sW : IsSmooth K E E W h) (rd : (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h)) (D : MapField K E E E) (dD : IsDerivativeField K E E (meet (el (vecs E)) W (codomainOf (c j))) h D) ;
 open normed_signs K ;
 
 # ---- a local form of the change of charts keeps the metric ----
 Schema form_into_chart : MapsInto K E E (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h :=
-  (fn (x : Vec E) (w : (meet (Vec E) W (codomainOf (c j))) x) => (exists_elim
-    (m. h1. (exists_elim (d. e. (exists_elim (k. q. (transport (Vec E) (z. (codomainOf (c a)) z) (placeIn K M E I (i. c i) a m k) (h x)
-        (eq_trans (Vec E) (placeIn K M E I (i. c i) a m k) (h (placeIn K M E I (i. c i) j m d)) (h x)
-          (eq_sym (Vec E) (h (placeIn K M E I (i. c i) j m d)) (placeIn K M E I (i. c i) a m k) q)
-          (eq_map (Vec E) (Vec E) (z. h z) (placeIn K M E I (i. c i) j m d) x e)) (snd ((mapOf (c a)) (part M (domainOf (c a)) m k)))))
-      (rd (part M (domainOf (c j)) m d) (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d) (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e)
-        (fst w))))) h1)) (point_with_place irr K M E I (i. c i) j x (snd w)))) ;
-Schema form_change (m : M) (d : (domainOf (c j)) m) (w : W (placeIn K M E I (i. c i) j m d)) (k : (domainOf (c a)) m) : IsChange K M E I (i. c i) m
-  (pair (a. (domainOf (c a)) m) j d) (pair (a. (domainOf (c a)) m) a k) (D (placeIn K M E I (i. c i) j m d)) :=
-  (exists_intro (W. DerivativeOn K M E (c j) M E (c a) (x. x) (part M (domainOf (c j)) m d) (D (placeIn K M E I (i. c i) j m d)) W) W
-    (exists_intro (h. FormDerivative K M E (c j) M E (c a) (x. x) (part M (domainOf (c j)) m d) W h (D (placeIn K M E I (i. c i) j m d))) h
-    (both (IsLocalForm K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) (part M (domainOf (c j)) m d) W h)
-      (Both (IsDerivative K E E h (placeIn K M E I (i. c i) j m d) (D (placeIn K M E I (i. c i) j m d))) (Bounded K E E (D (placeIn K M E I (i. c i) j m d))))
-      (both (Both (IsNormOpen K E W) (W (placeIn K M E I (i. c i) j m d)))
-        (Both (IsSmooth K E E W h) (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h))
-        (both (IsNormOpen K E W) (W (placeIn K M E I (i. c i) j m d)) oW w)
-        (both (IsSmooth K E E W h) (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h) sW rd))
-      (dD (placeIn K M E I (i. c i) j m d) (both (W (placeIn K M E I (i. c i) j m d)) ((codomainOf (c j)) (placeIn K M E I (i. c i) j m d)) w
-        (snd ((mapOf (c j)) (part M (domainOf (c j)) m d)))))))) ;
+  (fn (x : Vec E) (w : (meet (Vec E) W (codomainOf (c j))) x) => (exists_elim (m. h1. (exists_elim (d. e. (exists_elim (k. q. (transport (Vec E) (z. (codomainOf (c a)) z) (placeIn K M E I (i. c i) a m k) (h x)
+        (eq_trans (Vec E) (placeIn K M E I (i. c i) a m k) (h (placeIn K M E I (i. c i) j m d)) (h x) (eq_sym (Vec E) (h (placeIn K M E I (i. c i) j m d)) (placeIn K M E I (i. c i) a m k) q) (eq_map (Vec E) (Vec E) (z. h z) (placeIn K M E I (i. c i) j m d) x e)) (snd ((mapOf (c a)) (part M (domainOf (c a)) m k)))))
+      (rd (part M (domainOf (c j)) m d) (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d) (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e) (fst w))))) h1)) (point_with_place irr K M E I (i. c i) j x (snd w)))) ;
+Schema form_change (m : M) (d : (domainOf (c j)) m) (w : W (placeIn K M E I (i. c i) j m d)) (k : (domainOf (c a)) m) : IsChange K M E I (i. c i) m (pair (a. (domainOf (c a)) m) j d) (pair (a. (domainOf (c a)) m) a k) (D (placeIn K M E I (i. c i) j m d)) :=
+  (exists_intro (W. DerivativeOn K M E (c j) M E (c a) (x. x) (part M (domainOf (c j)) m d) (D (placeIn K M E I (i. c i) j m d)) W) W (exists_intro (h. FormDerivative K M E (c j) M E (c a) (x. x) (part M (domainOf (c j)) m d) W h (D (placeIn K M E I (i. c i) j m d))) h
+    (both (IsLocalForm K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) (part M (domainOf (c j)) m d) W h) (Both (IsDerivative K E E h (placeIn K M E I (i. c i) j m d) (D (placeIn K M E I (i. c i) j m d))) (Bounded K E E (D (placeIn K M E I (i. c i) j m d))))
+      (both (Both (IsNormOpen K E W) (W (placeIn K M E I (i. c i) j m d))) (Both (IsSmooth K E E W h) (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h)) (both (IsNormOpen K E W) (W (placeIn K M E I (i. c i) j m d)) oW w) (both (IsSmooth K E E W h) (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h) sW rd))
+      (dD (placeIn K M E I (i. c i) j m d) (both (W (placeIn K M E I (i. c i) j m d)) ((codomainOf (c j)) (placeIn K M E I (i. c i) j m d)) w (snd ((mapOf (c j)) (part M (domainOf (c j)) m d)))))))) ;
 Schema form_keeps_metric : KeepsMetric K E (meet (Vec E) W (codomainOf (c j))) h D (g j) (g a) :=
-  (fn (x : Vec E) (w0 : (meet (Vec E) W (codomainOf (c j))) x) (v w : Vec E) =>
-    (exists_elim (m. h1. (exists_elim (d. e. (transport (Vec E) (x. ((g a (h x)) ((D x) v)) ((D x) w) = ((g j x) v) w) (placeIn K M E I (i. c i) j m d) x e
-      (exists_elim (k. q. (transport (Vec E) (z. ((g a z) ((D (placeIn K M E I (i. c i) j m d)) v)) ((D (placeIn K M E I (i. c i) j m d)) w) =
-        ((g j (placeIn K M E I (i. c i) j m d)) v) w) (placeIn K M E I (i. c i) a m k) (h (placeIn K M E I (i. c i) j m d))
-        (eq_sym (Vec E) (h (placeIn K M E I (i. c i) j m d)) (placeIn K M E I (i. c i) a m k) q)
-          (eq_sym Scalar (((g j (placeIn K M E I (i. c i) j m d)) v) w)
-            (((g a (placeIn K M E I (i. c i) a m k)) ((D (placeIn K M E I (i. c i) j m d)) v)) ((D (placeIn K M E I (i. c i) j m d)) w))
-            ((snd gm) m j a d k (D (placeIn K M E I (i. c i) j m d)) (form_change irr K M E I (i. c i) g gm j a W h oW sW rd D dD m d
-            (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d) (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e) (fst w0)) k) v w))))
-        (rd (part M (domainOf (c j)) m d) (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d) (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e)
-          (fst w0)))))) h1)) (point_with_place irr K M E I (i. c i) j x (snd w0)))) ;
+  (fn (x : Vec E) (w0 : (meet (Vec E) W (codomainOf (c j))) x) (v w : Vec E) => (exists_elim (m. h1. (exists_elim (d. e. (transport (Vec E) (x. ((g a (h x)) ((D x) v)) ((D x) w) = ((g j x) v) w) (placeIn K M E I (i. c i) j m d) x e
+      (exists_elim (k. q. (transport (Vec E) (z. ((g a z) ((D (placeIn K M E I (i. c i) j m d)) v)) ((D (placeIn K M E I (i. c i) j m d)) w) = ((g j (placeIn K M E I (i. c i) j m d)) v) w) (placeIn K M E I (i. c i) a m k) (h (placeIn K M E I (i. c i) j m d)) (eq_sym (Vec E) (h (placeIn K M E I (i. c i) j m d)) (placeIn K M E I (i. c i) a m k) q)
+          (eq_sym Scalar (((g j (placeIn K M E I (i. c i) j m d)) v) w) (((g a (placeIn K M E I (i. c i) a m k)) ((D (placeIn K M E I (i. c i) j m d)) v)) ((D (placeIn K M E I (i. c i) j m d)) w)) ((snd gm) m j a d k (D (placeIn K M E I (i. c i) j m d)) (form_change irr K M E I (i. c i) g gm j a W h oW sW rd D dD m d (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d) (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e) (fst w0)) k) v w))))
+        (rd (part M (domainOf (c j)) m d) (transport (Vec E) (z. W z) x (placeIn K M E I (i. c i) j m d) (eq_sym (Vec E) (placeIn K M E I (i. c i) j m d) x e) (fst w0)))))) h1)) (point_with_place irr K M E I (i. c i) j x (snd w0)))) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
     (complete : SupremumLaw K) (hE : FiniteLike K E) (j a : I) ;
 open normed_signs K ;
 
-Schema form_carries (W : Sets (Vec E)) (h : Fun K E E) (oW : IsNormOpen K E W) (sW : IsSmooth K E E W h)
-  (rd : (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h)) :
-  (CarriesPieces K M E I (i. c i) g j a (meet (Vec E) W (codomainOf (c j))) h) :=
-  (exists_elim (D. t1. (exists_elim (DD. t. (both (IsNormOpen K E (meet (Vec E) W (codomainOf (c j))))
-    (Both (Forall (X : Path K E) (t : Scalar) (w : (meet (Vec E) W (codomainOf (c j))) (X t)) -> (((HasPlace K M E I (i. c i) j a X) t) (h (X t))))
-    (Forall (x y : Vec E) (l : Scalar) (w : CurvePiece K E (meet (Vec E) W (codomainOf (c j))) (g j) x y l) -> CurvePiece K E (codomainOf (c a)) (g a) (h x)
-    (h y) l)) (open_meet (normSpace K E) W (codomainOf (c j)) oW ((fst atl) j))
-      (both (Forall (X : Path K E) (t : Scalar) (w : (meet (Vec E) W (codomainOf (c j))) (X t)) -> (((HasPlace K M E I (i. c i) j a X) t) (h (X t))))
-        (Forall (x y : Vec E) (l : Scalar) (w : CurvePiece K E (meet (Vec E) W (codomainOf (c j))) (g j) x y l) -> CurvePiece K E (codomainOf (c a)) (g a)
-        (h x) (h y) l)
+Schema form_carries (W : Sets (Vec E)) (h : Fun K E E) (oW : IsNormOpen K E W) (sW : IsSmooth K E E W h) (rd : (ReadsAs K M E (domainOf (c j)) (reading K M E (c j)) M E (domainOf (c a)) (reading K M E (c a)) (x. x) W h)) : (CarriesPieces K M E I (i. c i) g j a (meet (Vec E) W (codomainOf (c j))) h) :=
+  (exists_elim (D. t1. (exists_elim (DD. t. (both (IsNormOpen K E (meet (Vec E) W (codomainOf (c j)))) (Both (Forall (X : Path K E) (t : Scalar) (w : (meet (Vec E) W (codomainOf (c j))) (X t)) -> (((HasPlace K M E I (i. c i) j a X) t) (h (X t)))) (Forall (x y : Vec E) (l : Scalar) (w : CurvePiece K E (meet (Vec E) W (codomainOf (c j))) (g j) x y l) -> CurvePiece K E (codomainOf (c a)) (g a) (h x) (h y) l)) (open_meet (normSpace K E) W (codomainOf (c j)) oW ((fst atl) j))
+      (both (Forall (X : Path K E) (t : Scalar) (w : (meet (Vec E) W (codomainOf (c j))) (X t)) -> (((HasPlace K M E I (i. c i) j a X) t) (h (X t)))) (Forall (x y : Vec E) (l : Scalar) (w : CurvePiece K E (meet (Vec E) W (codomainOf (c j))) (g j) x y l) -> CurvePiece K E (codomainOf (c a)) (g a) (h x) (h y) l)
         (fn (X : Path K E) (t : Scalar) (w : (meet (Vec E) W (codomainOf (c j))) (X t)) => (read_place irr K M E I (i. c i) j a W h rd X t (fst w) (snd w)))
-        (fn (x y : Vec E) (l : Scalar) (w : CurvePiece K E (meet (Vec E) W (codomainOf (c j))) (g j) x y l) =>
-          (isometry_piece em K complete E hE (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h D DD
-          (both (Both (IsNormOpen K E (meet (Vec E) W (codomainOf (c j)))) (IsNormOpen K E (codomainOf (c a))))
-            (Both (MapsInto K E E (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h) (TwiceOn K E E (meet (Vec E) W (codomainOf (c j))) h D DD))
-            (both (IsNormOpen K E (meet (Vec E) W (codomainOf (c j)))) (IsNormOpen K E (codomainOf (c a)))
-            (open_meet (normSpace K E) W (codomainOf (c j)) oW ((fst atl) j)) ((fst atl) a))
-            (both (MapsInto K E E (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h) (TwiceOn K E E (meet (Vec E) W (codomainOf (c j))) h D DD)
-              (form_into_chart irr K M E I (i. c i) g gm j a W h oW sW rd D (fst (fst (snd t)))) t))
+        (fn (x y : Vec E) (l : Scalar) (w : CurvePiece K E (meet (Vec E) W (codomainOf (c j))) (g j) x y l) => (isometry_piece em K complete E hE (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h D DD
+          (both (Both (IsNormOpen K E (meet (Vec E) W (codomainOf (c j)))) (IsNormOpen K E (codomainOf (c a)))) (Both (MapsInto K E E (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h) (TwiceOn K E E (meet (Vec E) W (codomainOf (c j))) h D DD)) (both (IsNormOpen K E (meet (Vec E) W (codomainOf (c j)))) (IsNormOpen K E (codomainOf (c a))) (open_meet (normSpace K E) W (codomainOf (c j)) oW ((fst atl) j)) ((fst atl) a))
+            (both (MapsInto K E E (meet (Vec E) W (codomainOf (c j))) (codomainOf (c a)) h) (TwiceOn K E E (meet (Vec E) W (codomainOf (c j))) h D DD) (form_into_chart irr K M E I (i. c i) g gm j a W h oW sW rd D (fst (fst (snd t)))) t))
           (g j) (g a) (form_keeps_metric irr K M E I (i. c i) g gm j a W h oW sW rd D (fst (fst (snd t)))) x y l w))))) t1))
-    (twice_exists K E E hE (meet (Vec E) W (codomainOf (c j))) (open_meet (normSpace K E) W (codomainOf (c j)) oW ((fst atl) j)) h
-      (smooth_restrict K E E (meet (Vec E) W (codomainOf (c j))) W (fn (x : Vec E) (w : (meet (Vec E) W (codomainOf (c j))) x) => (fst w)) h sW))) ;
-Schema carrier_exists (m : M) (d : (domainOf (c j)) m) (k : (domainOf (c a)) m) :
-  (Exists (Q : Sets (Vec E)) (h : Fun K E E) * Both (Q (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a Q h)) :=
-  (exists_elim (L. l. (exists_elim (W. l1. (exists_elim (h. f. (exists_intro
-    (Q. (Exists (h : Fun K E E) * Both (Q (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a Q h))) (meet (Vec E) W (codomainOf (c j)))
-    (exists_intro (h. Both ((meet (Vec E) W (codomainOf (c j))) (placeIn K M E I (i. c i) j m d))
-    (CarriesPieces K M E I (i. c i) g j a (meet (Vec E) W (codomainOf (c j))) h)) h
-      (both ((meet (Vec E) W (codomainOf (c j))) (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a (meet (Vec E) W (codomainOf (c j))) h)
-        (both (W (placeIn K M E I (i. c i) j m d)) ((codomainOf (c j)) (placeIn K M E I (i. c i) j m d)) (snd (fst (fst f)))
-        (snd ((mapOf (c j)) (part M (domainOf (c j)) m d))))
-        (form_carries em irr K M E I (i. c i) g atl gm complete hE j a W h (fst (fst (fst f))) (fst (snd (fst f))) (snd (snd (fst f)))))))) l1)) l))
-          (change_exists K M E I (i. c i) m atl (pair (a. (domainOf (c a)) m) j d) (pair (a. (domainOf (c a)) m) a k))) ;
+    (twice_exists K E E hE (meet (Vec E) W (codomainOf (c j))) (open_meet (normSpace K E) W (codomainOf (c j)) oW ((fst atl) j)) h (smooth_restrict K E E (meet (Vec E) W (codomainOf (c j))) W (fn (x : Vec E) (w : (meet (Vec E) W (codomainOf (c j))) x) => (fst w)) h sW))) ;
+Schema carrier_exists (m : M) (d : (domainOf (c j)) m) (k : (domainOf (c a)) m) : (Exists (Q : Sets (Vec E)) (h : Fun K E E) * Both (Q (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a Q h)) :=
+  (exists_elim (L. l. (exists_elim (W. l1. (exists_elim (h. f. (exists_intro (Q. (Exists (h : Fun K E E) * Both (Q (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a Q h))) (meet (Vec E) W (codomainOf (c j))) (exists_intro (h. Both ((meet (Vec E) W (codomainOf (c j))) (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a (meet (Vec E) W (codomainOf (c j))) h)) h
+      (both ((meet (Vec E) W (codomainOf (c j))) (placeIn K M E I (i. c i) j m d)) (CarriesPieces K M E I (i. c i) g j a (meet (Vec E) W (codomainOf (c j))) h) (both (W (placeIn K M E I (i. c i) j m d)) ((codomainOf (c j)) (placeIn K M E I (i. c i) j m d)) (snd (fst (fst f))) (snd ((mapOf (c j)) (part M (domainOf (c j)) m d))))
+        (form_carries em irr K M E I (i. c i) g atl gm complete hE j a W h (fst (fst (fst f))) (fst (snd (fst f))) (snd (snd (fst f)))))))) l1)) l)) (change_exists K M E I (i. c i) m atl (pair (a. (domainOf (c a)) m) j d) (pair (a. (domainOf (c a)) m) a k))) ;
+
+End ;
+
+Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (j a : I) (f0 : Path K E) (l : Path K (fieldNormed K)) (a' b : (rel (ring K))) ;
+open normed_signs K ;
+
+# From the time s to the later time t the curve f0 of the chart j is a chain of curves in the chart a, between its places there, and the length of the chain is
+# l(t) - l(s). Here l(t) is the length of the curve up to the time t.
+# Example: the circle with the angle for j and (x, y) to x on the upper half for a: s = 1, t = 2 and l(t) = t.
+# Counterexample: the same with l(t) = 2 t.
+abbrevFm ChartChain (s t : Scalar) := Both (s <= t) (Forall (i : a' <= s) (k : t <= b) (z z' : Vec E) (h : (((HasPlace K M E I (i. c i) j a f0) s) z)) (h' : (((HasPlace K M E I (i. c i) j a f0) t) z')) -> (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z' (l t - l s))) ;
+
+End ;
+
+Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
+    (complete : SupremumLaw K) (hE : FiniteLike K E) (j a : I) (f0 f1 : Path K E) (s0 l : Path K (fieldNormed K)) (a' b : (rel (ring K))) (ab : (fle K a' b)) (cu : IsCurve K E (codomainOf (c j)) (g j) f0 f1 s0 a' b) (p : IsPrimitive K s0 l a' b) ;
+open normed_signs K ;
+
+# ---- a curve of the chart j that stays in the domain of a ----
+Schema short_chain (Q : Sets (Vec E)) (h : Fun K E E) (car : (CarriesPieces K M E I (i. c i) g j a Q h)) (s t : Scalar) (o : s <= t) (q : (Forall (i : a' <= s) (k : t <= b) (u : Scalar) (i' : s <= u) (k' : u <= t) -> Q (f0 u))) : (ChartChain K M E I (i. c i) g j a f0 l a' b s t) :=
+  (both (s <= t) (Forall (i : a' <= s) (k : t <= b) (z z' : Vec E) (h : (((HasPlace K M E I (i. c i) j a f0) s) z)) (h' : (((HasPlace K M E I (i. c i) j a f0) t) z')) -> (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z' (l t - l s))) o (fn (i : a' <= s) (k : t <= b) (z z' : Vec E) (m : (((HasPlace K M E I (i. c i) j a f0) s) z)) (m' : (((HasPlace K M E I (i. c i) j a f0) t) z')) =>
+    (chain_of_piece K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z' (l t - l s)
+      (transport (Vec E) (y. CurvePiece K E (codomainOf (c a)) (g a) y z' (l t - l s)) (h (f0 s)) z (place_once irr K M E I (i. c i) j a f0 s (h (f0 s)) z ((fst (snd car)) f0 s (q i k s (fle_refl K s) o)) m)
+        (transport (Vec E) (y. CurvePiece K E (codomainOf (c a)) (g a) (h (f0 s)) y (l t - l s)) (h (f0 t)) z' (place_once irr K M E I (i. c i) j a f0 t (h (f0 t)) z' ((fst (snd car)) f0 t (q i k t o (fle_refl K t))) m')
+          ((snd (snd car)) (f0 s) (f0 t) (l t - l s) (curve_part_in_set K E (codomainOf (c j)) (g j) Q f0 f1 s0 l a' b cu p s t i o k (q i k)))))))) ;
+Schema curve_in_open_set (Q : Sets (Vec E)) (oQ : IsNormOpen K E Q) (s : Scalar) (i : a' <= s) (k : s <= b) (q : Q (f0 s))
+    : (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) (i' : a' <= t) (k' : t <= b) -> Q (f0 t))) :=
+  (exists_elim (d. u. (exists_intro (d. Both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) (i' : a' <= t) (k' : t <= b) -> Q (f0 t))) d (both (0 < d) (Forall (t : Scalar) (n : |t - s| < d) (i' : a' <= t) (k' : t <= b) -> Q (f0 t)) (fst u)
+      (fn (t : Scalar) (n : |t - s| < d) (i' : a' <= t) (k' : t <= b) => (transport (Vec E) (z. Q z) ((continuedPath K E f0 f1 a' b) t) (f0 t) (continued_at K E f0 f1 a' b t i' k') ((snd u) t n))))))
+    (path_stays K M E I (i. c i) Q oQ (continuedPath K E f0 f1 a' b) s (f1 s) ((snd (fst (curve_is_sloped K E (codomainOf (c j)) (g j) em complete f0 f1 s0 l a' b ab cu p))) s i k)
+      (transport (Vec E) (z. Q z) (f0 s) ((continuedPath K E f0 f1 a' b) s) (eq_sym (Vec E) ((continuedPath K E f0 f1 a' b) s) (f0 s) (continued_at K E f0 f1 a' b s i k)) q))) ;
+Schema chain_near (s : Scalar) (i : a' <= s) (k : s <= b) (z : Vec E) (h : (((HasPlace K M E I (i. c i) j a f0) s) z)) : LocallyRelated K (s. t. (ChartChain K M E I (i. c i) g j a f0 l a' b s t)) s :=
+  (exists_elim (m. h1. (exists_elim (d. h2. (exists_elim (k'. e. (exists_elim (Q. h3. (exists_elim (h. car. (exists_elim (r. u.
+      (exists_intro (d. Both (0 < d) (RelatedWithin K (s. t. (ChartChain K M E I (i. c i) g j a f0 l a' b s t)) s d)) r (both (0 < r) (RelatedWithin K (s. t. (ChartChain K M E I (i. c i) g j a f0 l a' b s t)) s r) (fst u) (fn (t : Scalar) (n : |t - s| < r) =>
+        (both (Forall (o : s <= t) -> (ChartChain K M E I (i. c i) g j a f0 l a' b s t)) (Forall (o : t <= s) -> (ChartChain K M E I (i. c i) g j a f0 l a' b t s))
+          (fn (o : s <= t) => (short_chain em irr K M E I (i. c i) g atl gm complete hE j a f0 f1 s0 l a' b ab cu p Q h (snd car) s t o (fn (i' : a' <= s) (k' : t <= b) (v : Scalar) (l1 : s <= v) (l2 : v <= t) => ((snd u) v (between_near K s t r n v l1 l2) (fle_trans K a' s v i' l1) (fle_trans K v t b l2 k')))))
+          (fn (o : t <= s) => (short_chain em irr K M E I (i. c i) g atl gm complete hE j a f0 f1 s0 l a' b ab cu p Q h (snd car) t s o (fn (i' : a' <= t) (k' : s <= b) (v : Scalar) (l1 : t <= v) (l2 : v <= s) => ((snd u) v (between_near_below K s t r n v l1 l2) (fle_trans K a' t v i' l1) (fle_trans K v s b l2 k'))))))))))
+      (curve_in_open_set em irr K M E I (i. c i) g atl gm complete hE j a f0 f1 s0 l a' b ab cu p Q (fst (snd car)) s i k (transport (Vec E) (z. Q z) (placeIn K M E I (i. c i) j m d) (f0 s) (fst e) (fst car))))) h3)) (carrier_exists em irr K M E I (i. c i) g atl gm complete hE j a m d k'))) h2)) h1)) h) ;
+Schema chain_steps_join (x y w : Scalar) (z : Vec E) (z1 z2 : Vec E) (h : (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z1 (l y - l x))) (k : (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z1 z2 (l w - l y))) : (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z2 (l w - l x)) :=
+  (chain_same K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z2 (l y - l x + (l w - l y)) (l w - l x) (calc l y - l x + (l w - l y) = l w - l x by algebra) (chain_joined K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z1 z2 (l y - l x) (l w - l y) h k)) ;
+Schema covered_curve_chain (every : (Forall (s : Scalar) (i : a' <= s) (k : s <= b) -> (Exists (z : Vec E) * (((HasPlace K M E I (i. c i) j a f0) s) z)))) (z z' : Vec E) (h : (((HasPlace K M E I (i. c i) j a f0) a') z)) (h' : (((HasPlace K M E I (i. c i) j a f0) b) z')) : (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z' (l b - l a')) :=
+  ((snd (interval_chain em K complete (s. t. (ChartChain K M E I (i. c i) g j a f0 l a' b s t)) a' b ab
+    (fn (r s t : Scalar) (q : (ChartChain K M E I (i. c i) g j a f0 l a' b r s)) (w : (ChartChain K M E I (i. c i) g j a f0 l a' b s t)) => (both (r <= t) (Forall (i : a' <= r) (k : t <= b) (z z' : Vec E) (h : (((HasPlace K M E I (i. c i) j a f0) r) z)) (h' : (((HasPlace K M E I (i. c i) j a f0) t) z')) -> (ChainLength K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) z z' (l t - l r))) (fle_trans K r s t (fst q) (fst w))
+      (fn (i : a' <= r) (k : t <= b) (z z' : Vec E) (m : (((HasPlace K M E I (i. c i) j a f0) r) z)) (m' : (((HasPlace K M E I (i. c i) j a f0) t) z')) => (exists_elim (y. n. (chain_steps_join em irr K M E I (i. c i) g atl gm complete hE j a f0 f1 s0 l a' b ab cu p r s t z y z' ((snd q) i (fle_trans K s t b (fst w) k) z y m n) ((snd w) (fle_trans K a' r s i (fst q)) k y z' n m')))
+        (every s (fle_trans K a' r s i (fst q)) (fle_trans K s t b (fst w) k))))))
+    (fn (s : Scalar) (i : a' <= s) (k : s <= b) => (exists_elim (z. m. (chain_near em irr K M E I (i. c i) g atl gm complete hE j a f0 f1 s0 l a' b ab cu p s i k z m)) (every s i k)))))
+   (fle_refl K a') (fle_refl K b) z z' h h') ;
 
 End ;
