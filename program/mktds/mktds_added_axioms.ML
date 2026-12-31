@@ -95,5 +95,11 @@ struct
           let val more = MKTDSSelectorProofs.larger_proves old_axioms_stay th
           in in_theory (whole, still_a_theory) [sc, A.member_set hk] vc (App (Known more, Known (allInE conjunctions_are_provable hk))) end)
       in allIs [d, z] (impI (theory vd) (allSetI c (iffI (impI (concl h) forth) (impI (provable vc) back)))) end
+    (* |- for each set c: t proves c <-> for some conjunction k of members of a, d proves k --> c. From |- t = the theory d with the axioms a, |- theory d *)
+    fun deduction_theorem_for (d, a) named h_d =
+      let val sc = assume (set vc)
+          val law = allSetE (impE (allE a (allE d deduction_theorem)) h_d) sc
+          val some_k = (case concl law of Node (_, _, [_, q]) => q | _ => raise MKTDS "deduction_theorem_for")
+      in allSetI c (move (fn t => iff (proves t vc) some_k) (sym named) law) end
   end
 end;

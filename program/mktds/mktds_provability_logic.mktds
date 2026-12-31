@@ -62,6 +62,25 @@ proof
   show by loeb[b, d], h, reflects, code_bot_is_set opening isConsistent;
 qed;
 
+theorem generated_consistency_unprovable "t proves c just if d proves k --> c for some k in a. If t is consistent, it does not prove a formula 'not i' such that d proves, for each k in a: if 'not k' is provable, then i" :
+  forall b. forall d. isProvabilityNotion(b, d) --> (forall t. forall a.
+    isConsistent(t) /\ (forall c set. Proves(t, c) <--> (exists k in a. Proves(d, code_imp(k, c)))) --> (forall i set.
+      (forall k in a. Proves(d, code_imp(value(b, code_imp(k, code_bot)), i))) --> ~ Proves(t, code_neg(i))))
+proof
+  fix b, d; assume notion; fix t, a; assume given_t; fix i with i_set; assume each; assume said;
+  have h : isTheory(d) /\ isProvabilityOperator(b, d) by notion opening isProvabilityNotion;
+  obtain k with k_in : k in a, uses : Proves(d, code_imp(k, code_neg(i))) by given_t, said, i_set, code_neg_is_set;
+  let refuted := code_imp(k, code_bot);
+  have k_set : isSet(k) by k_in;
+  have refuted_set : isSet(refuted) by k_set, code_imp_is_set, code_bot_is_set;
+  have box_set : isSet(value(b, refuted)) by box_is_set[b, d], h, refuted_set;
+  have from_box : Proves(d, code_imp(value(b, refuted), i)) by each, k_in;
+  have reflects : Proves(d, code_imp(value(b, refuted), refuted)) derived by h, uses, from_box, box_set, k_set, i_set;
+  have refutes_k : Proves(d, refuted) by loeb[b, d], notion, refuted_set, reflects;
+  have some_k : exists k in a. Proves(d, code_imp(k, code_bot)) by k_in, refutes_k;
+  show by given_t, some_k, code_bot_is_set opening isConsistent;
+qed;
+
 # ---- what d proves to be provable ----
 
 theorem boxed_only_if "d proves that f is provable only if d proves f from its consistency, if d proves b(not f) from not f" :
