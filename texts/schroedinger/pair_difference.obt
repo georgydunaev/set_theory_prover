@@ -131,6 +131,7 @@ open normed_signs K ;
 Schema half_leaves_room (t s : Scalar) (l : s <= half * t) : s <= t - s :=
   (fle_eq K (s + (s + (-(s)))) s (half * t + (half * t + (-(s)))) (t - s) (calc s + (s + (-(s))) = s by algebra) (calc half * t + (half * t + (-(s))) = half * t + half * t + (-(s)) by algebra = t - s by (eq_map Scalar Scalar (z. z + (-(s))) (half * t + half * t) t (fhalf_sum K t)))
     (fle_add_both K s (half * t) (s + (-(s))) (half * t + (-(s))) l (fle_add K s (half * t) (-(s)) l))) ;
+Schema half_strictly_below (t : Scalar) (t0 : 0 < t) : half * t < t := (transport Scalar (z. half * t < z) (half * t + half * t) t (fhalf_sum K t) (fabove K (half * t) (half * t) (half_time_positive K t t0))) ;
 Schema less_removed (t s : Scalar) (s0 : 0 < s) : t - s < t := (transport Scalar (z. t - s < z) (t - s + s) t (calc t - s + s = t by algebra) (fabove K (t - s) s s0)) ;
 End ;
 
@@ -150,7 +151,7 @@ Schema middle_growth (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |g (u (t - 
       (row_orbit_continuous K E S u ou lS gS cS M d i M0 bS s (t - s) s0 sb) (row_orbit_mirrored_continuous K E S' v ov lS' gS' cS' M d i M0 bS' t s (t - s) bt sb) C
       (fn (r : Scalar) (ar : s <= r) (rb : r <= t - s) => (bound r (flt_le_trans K 0 s r s0 ar) (fle_lt_trans K r (t - s) t rb bt)))))
     (half_leaves_room K t s l) (less_removed K t s s0)) ;
-Schema bound_is_nonneg : 0 <= C := (fle_trans K 0 (|g (W (u (half * t))) (v (t - half * t))|) C (fabs_nonneg K (g (W (u (half * t))) (v (t - half * t)))) (bound (half * t) (half_time_positive K t t0) (half_below_itself K t t0))) ;
+Schema bound_is_nonneg : 0 <= C := (fle_trans K 0 (|g (W (u (half * t))) (v (t - half * t))|) C (fabs_nonneg K (g (W (u (half * t))) (v (t - half * t)))) (bound (half * t) (half_time_positive K t t0) (half_strictly_below K t t0))) ;
 Section (D : (Pi (x : (el (vecs E))) -> prop)) (pos : (Forall (x y : (el (vecs E))) (a : D x) (b : D y) -> (fle K (rzero (ring K)) (g x y)))) (sy : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S h) x) y) (g x ((S h) y))))) (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a))
   (u' v0 : Path K E) (ou' : (IsOrbit K E S' u')) (ov0 : (IsOrbit K E S v0)) (ku : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u s))) (ku' : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u' s))) (kv0 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (v0 s))) (kv : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (v s))) (l1 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u s)) (gneg (vecs E) (u' s))))) (l2 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u' s)) (gneg (vecs E) (u s))))) (l3 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (v0 s)) (gneg (vecs E) (v s))))) (l4 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (v s)) (gneg (vecs E) (v0 s))))) ;
 Schema orbit_pairs_near : |g (v0 (half * t)) (u (half * t)) - g (u' (half * t)) (v (half * t))| <= t * C :=
