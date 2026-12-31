@@ -2,12 +2,14 @@
    the truth formulas without quantifiers say "the value is 1". Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
    mktds_truth_program_statements.ML.dev.md. *)
 use "mktds/mktds_unique_values.ML";
+use "mktds/mktds_truth_prefix_facts.ML";
 structure MKTDSTruthConnectives =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure F = MKTDSArithmeticFormulas
+    structure Q = MKTDSQuantifierPrefix
     structure S = MKTDSTruthProgramStatements
     structure ST = MKTDSSigmaTruth
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionNumerals MKTDSExtensionSets
@@ -45,5 +47,24 @@ struct
     val entry_of_other = exactly S.entry_of_other (clause [q, p, e, m, v]
       (fn [q, p, e, m, v] => oimp (oneg (A.equal q p)) (oimp (value0 (S.variable_number q, m) e) (value0 (S.variable_number q, m) (S.longer (p, v, e)))) | _ => wrong "other")
       (fn ([hq, hp, he, hm, hv], hs) => (fn _ => shown_by (at_points value_of_listed_variable [hq, hp, hv, he, hm]) [] hs) | _ => wrong "other"))
+
+    (* ---- no quantifiers for moves ----
+       The truth formulas for the level 0 are code_true_after(0); this holds exactly if the value without moves is 1. *)
+    val [cx] = [S.in_ x S.closed_terms]
+    fun no_level_ f = S.iff_ (S.truth_at f (Var x, S.list_), S.value_of (Var x, S.list_, S.one_))
+    val nothing_moved = MKTDSEvaluationFormulas.code_true_after S.zero_
+    val value_after_nothing =
+      let val th = parameter_theorem 2 (fn [x, e] => S.iff_ (S.truth_at nothing_moved (x, e), S.value_of (x, e, S.one_)) | _ => wrong "no moves")
+            (for_points (fn (hs as [hx, he], _) => (fn q => (case q of
+                Node (_, _, [p, _]) => MKTDSTruthPrefixFacts.all_entries hs ((element hx, element he), zero_) p | _ => wrong "no moves")) | _ => wrong "no moves"))
+      in instances [cx] [] [] th [closed_argument cx, list_argument] (no_level_ nothing_moved) end
+    fun at_level_zero goal (truth_, prefix_, moves, moves_begin, prefix_begins) =
+      let val f = MKTDSEvaluationFormulas.code_true_after
+          val e1 = unfold [] (truth_ zero)
+          val e2 = cong (fn t => prefix_ (f t) zero) moves_begin
+          val e = trans (trans e1 e2) (prefix_begins (is_set [] nothing_moved))
+      in exactly goal (move (fn f => S.some_program [cx] [] (Var x) (S.proves_ (no_level_ f))) (sym e) value_after_nothing) end
+    val no_level = at_level_zero S.no_level (ST.sigma_truth, Q.some_prefix, Q.some_moves, #some_begins Q.moves, #some_begins o Q.prefixes)
+    val no_level_of_pi = at_level_zero S.no_level_of_pi (ST.pi_truth, Q.all_prefix, Q.all_moves, #all_begins Q.moves, #all_begins o Q.prefixes)
   end
 end;
