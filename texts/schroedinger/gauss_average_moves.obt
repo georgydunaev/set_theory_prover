@@ -1,0 +1,81 @@
+# texts/schroedinger/gauss_average_moves.obt
+# The average P f of a group U with the weight e^(-k y^2) / A (gauss_average.obt) changes little if it is moved by U(y): with k = c^2 and the average P' for k/2
+#   |g(U(y) P f - P f, h)| <= 4 c |y| (A'/A) (g(U(y) P' f, h) + g(P' f, h))   if g(U(w) f, h) >= 0 for all w   (average_step_ordered),
+#   |U(y) P f - P f| <= 8 c |y| (A'/A) |f|                                                                      (average_step_size).
+# For the first derivatives of the kernel in x, chapter 3 of the author's thesis on Schroedinger operators (#19). Letters and premises: as in gauss_average.obt;
+# A and A' are the integrals of e^(-k y^2) and e^(-k y^2/2).
+#
+# Proof: both are integrals of (e^(-k (w - y)^2) - e^(-k w^2)) g(U(w) f, h) over w, and gauss_difference.obt has the bound of the first factor.
+use "gauss_average.obt" ;
+use "gauss_difference.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema difference_times (p q z u e s t : Scalar) (h : |p - q| <= e * (s + t)) (l : |z| <= u) : |p * z - q * z| <= e * (s * u + t * u) :=
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc p * z - q * z = (p - q) * z by algebra)) (fabs_mul K (p - q) z)))
+    (fle_trans (fmul_le_both (fabs_nonneg K (p - q)) h (fabs_nonneg K z) l) (fle_of_eq (calc e * (s + t) * u = e * (s * u + t * u) by algebra)))) ;
+# A x^2 <= C f x gives x <= (C / A) f
+Schema size_from_pairs (x A C f : Scalar) (A0 : 0 < A) (C0 : 0 <= C) (f0 : 0 <= f) (x0 : 0 <= x) (h : A * (x * x) <= C * f * x) : x <= inv A * C * f :=
+  (or_elim (x = 0) (0 < x) (x <= inv A * C * f) (e. (fle_trans (fle_of_eq e) (fmul_nonneg (fmul_nonneg (fst (finv_pos A0)) C0) f0)))
+    (p. (fle_trans (fle_of_eq (eq_sym (eq_trans (calc inv A * inv x * (A * (x * x)) = inv A * A * (inv x * x) * x by algebra) (eq_trans (eq_map2 (a. b. a * b * x) (finv_left K A (fpos_ne_zero K A A0)) (finv_left K x (fpos_ne_zero K x p))) (calc 1 * 1 * x = x by algebra)))))
+      (fle_trans (fmul_le (fmul_nonneg (fst (finv_pos A0)) (fst (finv_pos p))) h) (fle_of_eq (eq_trans (calc inv A * inv x * (C * f * x) = inv A * C * f * (inv x * x) by algebra) (eq_trans (eq_map (z. inv A * C * f * z) (finv_left K x (fpos_ne_zero K x p))) (calc inv A * C * f * 1 = inv A * C * f by algebra)))))))
+    (fzero_or_pos x0)) ;
+Section (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) ;
+Schema gap_square_split (A : Scalar) (a b : Vec E) : A * (|a -_E b|_E * |a -_E b|_E) = A * g a (a -_E b) - A * g b (a -_E b) :=
+  (eq_trans Scalar (A * (|a -_E b|_E * |a -_E b|_E)) (A * (g a (a -_E b) - g b (a -_E b))) (A * g a (a -_E b) - A * g b (a -_E b))
+    (eq_map Scalar Scalar (z. A * z) (|a -_E b|_E * |a -_E b|_E) (g a (a -_E b) - g b (a -_E b)) (eq_trans Scalar (|a -_E b|_E * |a -_E b|_E) (g (a -_E b) (a -_E b)) (g a (a -_E b) - g b (a -_E b)) (eq_sym (form_self K E (x. y. g x y) ig (a -_E b))) (form_left_gap K E (x. y. g x y) ig a b (a -_E b))))
+    (calc A * (g a (a -_E b) - g b (a -_E b)) = A * g a (a -_E b) - A * g b (a -_E b) by algebra)) ;
+Schema size_from_split (A C f : Scalar) (a b : Vec E) (A0 : 0 < A) (C0 : 0 <= C) (f0 : 0 <= f) (h : |A * g a (a -_E b) - A * g b (a -_E b)| <= C * f * |a -_E b|_E) : |a -_E b|_E <= inv A * C * f :=
+  (size_from_pairs K (|a -_E b|_E) A C f A0 C0 f0 (norm_nonneg K E (a -_E b)) (fle_trans (fle_of_eq (gap_square_split K E (x. y. g x y) ig A a b)) (fle_trans (fle_abs K (A * g a (a -_E b) - A * g b (a -_E b))) h))) ;
+End ;
+Schema factors_collected (e f h B : Scalar) : e * (f * h * B + f * h * B) = e * (B + B) * f * h := (calc e * (f * h * B + f * h * B) = e * (B + B) * f * h by algebra) ;
+End ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
+open normed_signs K ;
+Schema bell_shifted (c w y : Scalar) (c0 : 0 <= c) : |(bell K d (c * c)) (w - y) - (bell K d (c * c)) w| <= (1 + 1 + (1 + 1)) * c * |y| * ((bell K d (half * (c * c))) (w - y) + (bell K d (half * (c * c))) w) :=
+  (transport Scalar (z. |(bell K d (c * c)) (w - y) - (bell K d (c * c)) w| <= (1 + 1 + (1 + 1)) * c * z * ((bell K d (half * (c * c))) (w - y) + (bell K d (half * (c * c))) w)) (|w - y - w|) (|y|)
+    (eq_trans (eq_map (z. |z|) (calc w - y - w = -y by algebra)) (fabs_neg K y)) (bell_difference em K complete d i c (w - y) w c0)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+    (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K)))))
+    (cl : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (rel (ring K)) (rel (ring K))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K)))
+    (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+    (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
+let four := (1 + 1 + (1 + 1)) ;
+let w1 := (line_integral_laws em K complete I v) ;
+Section (c A A' : (rel (ring K))) (c0 : 0 < c) (j : IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (c * c)) A) (j' : IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (half * (c * c))) A') (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (c * c) P) ;
+let b1 := (bell K d (c * c)) ;
+let b2 := (bell K d (half * (c * c))) ;
+Schema size_below_total (f : NumFun K Scalar) (J : Scalar) (jf : IntegralIs K Scalar Bump I f J) (h : NumFun K Scalar) (H : Scalar) (jh : IntegralIs K Scalar Bump I h H) (l : (Forall (x : Scalar) -> |f x| <= h x)) : |J| <= H :=
+  (exists_elim (H'. k. (fle_trans (snd k) (integral_is_monotone em K complete Scalar Bump I w1 (fn (x : Scalar) => |f x|) H' (fst k) h H jh l))) (integral_is_abs em K complete Scalar Bump I w1 f J jf)) ;
+Schema weights_moved_near (w y z u : Scalar) (l : |z| <= u) : |b1 (w - y) * z - b1 w * z| <= four * c * |y| * (b2 (w - y) * u + b2 w * u) :=
+  (difference_times K (b1 (w - y)) (b1 w) z u (four * c * |y|) (b2 (w - y)) (b2 w) (bell_shifted em K complete d i c w y (fst c0)) l) ;
+Schema average_step_below (f h : Vec E) (y : Scalar) (u : NumFun K Scalar) (l : (Forall (w : Scalar) -> |g ((U w) f) h| <= u w)) (I1 I2 : Scalar) (j1 : IntegralIs K Scalar Bump I (fn (w : Scalar) => b2 (w - y) * u w) I1) (j2 : IntegralIs K Scalar Bump I (fn (w : Scalar) => b2 w * u w) I2)
+    : |A * g ((U y) (P f)) h - A * g (P f) h| <= four * c * |y| * (I1 + I2) :=
+  (size_below_total em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a (fn (w : Scalar) => b1 (w - y) * g ((U w) f) h - b1 w * g ((U w) f) h) (A * g ((U y) (P f)) h - A * g (P f) h)
+    (integral_is_difference em K complete Scalar Bump I w1 (fn (w : Scalar) => b1 (w - y) * g ((U w) f) h) (A * g ((U y) (P f)) h) (gauss_moved em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (c * c) A (fmul_pos K c c c0 c0) j P a f h y)
+      (fn (w : Scalar) => b1 w * g ((U w) f) h) (A * g (P f) h) (gauss_undivided em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (c * c) A (fmul_pos K c c c0 c0) j P a f h))
+    (fn (w : Scalar) => four * c * |y| * (b2 (w - y) * u w + b2 w * u w)) (four * c * |y| * (I1 + I2))
+    (integral_is_multiple em K complete Scalar Bump I w1 (four * c * |y|) (fn (w : Scalar) => b2 (w - y) * u w + b2 w * u w) (I1 + I2) (integral_is_sum em K complete Scalar Bump I w1 (fn (w : Scalar) => b2 (w - y) * u w) I1 j1 (fn (w : Scalar) => b2 w * u w) I2 j2))
+    (fn (w : Scalar) => (weights_moved_near em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a w y (g ((U w) f) h) (u w) (l w)))) ;
+Schema half_rate_positive : 0 < half * (c * c) := (fhalf_of_pos K (c * c) (fmul_pos K c c c0 c0)) ;
+Schema average_step_ordered (P' : Fun K E E) (a' : IsGaussAverage K E (x. y. g x y) d I U (half * (c * c)) P') (f h : Vec E) (y : Scalar) (pos : (Forall (w : Scalar) -> 0 <= g ((U w) f) h)) : |A * g ((U y) (P f)) h - A * g (P f) h| <= four * c * |y| * (A' * g ((U y) (P' f)) h + A' * g (P' f) h) :=
+  (average_step_below em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a f h y (fn (w : Scalar) => g ((U w) f) h) (fn (w : Scalar) => (fle_of_eq (fabs_of_nonneg (pos w)))) (A' * g ((U y) (P' f)) h) (A' * g (P' f) h)
+    (gauss_moved em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (half * (c * c)) A' (half_rate_positive em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a) j' P' a' f h y) (gauss_undivided em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (half * (c * c)) A' (half_rate_positive em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a) j' P' a' f h)) ;
+Schema constant_total (n y : Scalar) : IntegralIs K Scalar Bump I (fn (w : Scalar) => b2 (w - y) * n) (n * A') :=
+  (integral_is_same em K complete Scalar Bump I w1 (fn (w : Scalar) => n * b2 (w + (-y))) (n * A') (integral_is_multiple em K complete Scalar Bump I w1 n (fn (w : Scalar) => b2 (w + (-y))) A' (line_moves em K complete I v b2 A' (-y) j'))
+    (fn (w : Scalar) => b2 (w - y) * n) (fn (w : Scalar) => (rmul_comm (ring K) n (b2 (w - y))))) ;
+Schema constant_total_start (n : Scalar) : IntegralIs K Scalar Bump I (fn (w : Scalar) => b2 w * n) (n * A') :=
+  (integral_is_same em K complete Scalar Bump I w1 (fn (w : Scalar) => n * b2 w) (n * A') (integral_is_multiple em K complete Scalar Bump I w1 n b2 A' j') (fn (w : Scalar) => b2 w * n) (fn (w : Scalar) => (rmul_comm (ring K) n (b2 w)))) ;
+Schema average_step_paired (f h : Vec E) (y : Scalar) : |A * g ((U y) (P f)) h - A * g (P f) h| <= four * c * |y| * (|f|_E * |h|_E * A' + |f|_E * |h|_E * A') :=
+  (average_step_below em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a f h y (fn (w : Scalar) => |f|_E * |h|_E) (fn (w : Scalar) => (orbit_bounded K E (x. y. g x y) ig U gr f h w)) (|f|_E * |h|_E * A') (|f|_E * |h|_E * A') (constant_total em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a (|f|_E * |h|_E) y) (constant_total_start em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a (|f|_E * |h|_E))) ;
+Schema step_constant_nonneg (y : Scalar) : 0 <= four * c * |y| * (A' + A') :=
+  (fmul_nonneg (fmul_nonneg (fmul_nonneg (fst (four_positive K)) (fst c0)) (fabs_nonneg K y)) (fadd_nonneg (fst (bell_total_positive em K complete d i I v cl un ux (half * (c * c)) A' (half_rate_positive em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a) j')) (fst (bell_total_positive em K complete d i I v cl un ux (half * (c * c)) A' (half_rate_positive em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a) j')))) ;
+Schema average_step_size (f : Vec E) (y : Scalar) : |(U y) (P f) -_E P f|_E <= inv A * (four * c * |y| * (A' + A')) * |f|_E :=
+  (size_from_split K E (x. y. g x y) ig A (four * c * |y| * (A' + A')) (|f|_E) ((U y) (P f)) (P f) (bell_total_positive em K complete d i I v cl un ux (c * c) A (fmul_pos K c c c0 c0) j) (step_constant_nonneg em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a y) (norm_nonneg K E f)
+    (fle_trans (average_step_paired em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a f ((U y) (P f) -_E P f) y) (fle_of_eq (factors_collected K (four * c * |y|) (|f|_E) (|(U y) (P f) -_E P f|_E) A')))) ;
+End ;
+End ;
