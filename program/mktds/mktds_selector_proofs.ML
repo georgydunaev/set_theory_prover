@@ -14,14 +14,9 @@ struct
     fun instances d i = sy "hasInstances" [d, i]
     fun predicate p m d = sy "isProofPredicate" [p, m, d]
     fun verifier v s f i p m = sy "isVerifier" [v, s, f, i, p, m]
-    fun selector_proof s u f i p m d = sy "isSelectorProof" [s, u, f, i, p, m, d]
     fun operator b d = sy "isProvabilityOperator" [b, d]
     fun fixed_points b d = sy "hasFixedPoints" [b, d]
     fun provability b d = sy "isProvabilityNotion" [b, d]
-    fun proof_notion p m i d = sy "isProofNotion" [p, m, i, d]
-    fun refutes_each p m a d = sy "refutesEachProof" [p, m, a, d]
-    fun proof_formula e a b d = sy "isProofFormula" [e, a, b, d]
-    fun consistency b = sy "consistency_formula" [b]
     fun ident a = sy "identity_proof" [a]
     fun double a = sy "double_negation_proof" [a]
     fun not_free_in y a = sy "NotFreeIn" [y, a]
@@ -202,9 +197,6 @@ struct
         val only = allSetI w (impI h (unique (Var w) out))
       in impEs (at [whole, s, t] value_of) [is_set sets s, is_set sets t, impE (#1 (in_pairs sets (x, y, p) (s, t))) fact, only] end
 
-    (* ---- Proposition 2(ii) and its corollaries ---- *)
-    (* from Proves(d, a) and Proves(d, not a): Proves(d, c) *)
-    fun explosion sets d yes no c = derive sets d c (App (Classical c, Lam (oneg c, App (Known no, Known yes))))
     (* ---- instances of open formulas ---- *)
     fun open_instance th = open_def (open_def th)
     fun instance_from th = case concl th of
@@ -249,53 +241,7 @@ struct
     val substitution_theorem = substitution_theorem_with ([], []) []
     fun instance_theorem t c = instance_from (substitution_theorem zero t c)
 
-    (* th with the hypothesis h in place of the parts of its definition *)
-    fun from_notion h th = List.foldl (fn (part, th) => impE (impI (concl part) th) part) th (parts 3 (open_def (assume h)))
-
-    (* a proof of the verifier gives for each n in i the formula "s(n) is a proof of f(n)", which d can only prove if it is true *)
-    val given_selector = [proof_notion vp vm vi vd, selector_proof vs vu vf vi vp vm vd]
-    val variables = [s, u, f, i, p, m, d]
-    val (sn, fn_, pr) = (value vs vn, value vf vn, proof (value vs vn) (value vf vn) vd)
-    (* Under these hypotheses and n in i: |- q, where from e, isSet e, Proves(d, e) and
-       pr --> Proves(d, e), not pr --> Proves(d, not e)  the function use makes q *)
-    fun with_assertion use =
-      let
-        val hn = assume (mem vn vi)
-        fun member h = allInE (open_def h) hn
-      in from_notion (hd given_selector) (obtain (open_def (assume (List.last given_selector))) (fn (_, h) =>
-         let val [hs, hf, hv] = parts 3 (open_def (andE1 h))
-         in obtain hv (fn (c, hc) =>
-           let
-             val (ss, sf) = (member hs, member hf)
-             val [sc, is_all, each] = parts 3 hc
-             val z = fresh ()
-             val proved = impE (replace z (proves vd (Var z)) is_all) (proves_intro (andE2 h))
-           in obtain (allInE each hn) (fn (t, ht) => obtain ht (fn (e, he) =>
-                let
-                  val [st, named, of_c, of_p] = parts 4 he
-                  val se = andE1 (open_instance of_c)
-                  val e_proved = at_with [sc, se] [Var c, Var e] (member (assume (instances vd vi)))
-                  val e_proved = derive [se, sc] vd (Var e) (App (Known (impE e_proved of_c), Known proved))
-                  val decided = impEs (at_with [st, ss, sf, se] [Var t, sn, fn_, Var e] (open_def (assume (predicate vp vm vd)))) [named, of_p]
-                in use (sf, se, e_proved, andE2 decided) end)) end) end)) end
-    (* not pr |- Proves(d, q) *)
-    fun if_no_proof q = with_assertion (fn (sf, se, yes, no) => explosion [sf, se] vd yes (impE no (assume (neg pr))) q)
-    (* provable by a selector --> each instance is provable *)
-    val selector_gives_instances =
-      let val th = by [impI pr (proves_intro (assume pr)), impI (neg pr) (if_no_proof fn_)] (proves vd fn_)
-      in prove variables given_selector (allInI n vi th) end
-    (* in a consistent theory the selector itself gives the proofs *)
-    val consistent_selector_is_right =
-      let val th = raa_not pr (notE (open_def (assume (consistent vd))) (if_no_proof code_bot))
-      in prove variables (given_selector @ [consistent vd]) (close_def_with [n] (selector vs vf vi vd) (allInI n vi th)) end
-    (* Corollary 1 *)
-    val no_selector_for_falsity =
-      let
-        val q = eq fn_ code_bot
-        val instance = allInE (impEs (at (List.map Var variables) selector_gives_instances) (List.map assume given_selector)) (assume (mem vn vi))
-        val z = fresh ()
-        val th = notI q (notE (open_def (assume (consistent vd))) (impE (replace z (proves vd (Var z)) (assume q)) instance))
-      in prove variables (given_selector @ [consistent vd]) (allInI n vi th) end
+    (* What a selector proof gives: mktds_selector_instances.mktds. *)
 
     (* ---- provability operators ---- *)
     val falsity_box = box vb code_bot
@@ -329,117 +275,7 @@ struct
     fun dist sets a c = distribute (a, formula_set sets a, c, formula_set sets c)
     fun derives_ p = proves vd p
 
-    (* Loeb: from Proves(d, b(a) --> a) follows Proves(d, a) *)
-    val loeb =
-      let
-        val h = assume (derives_ (oimp (box vb va) va))
-        val th = obtain (allSetE (open_def (assume (fixed_points vb vd))) (assume (set va))) (fn (g, hg) =>
-          let
-            val g = Var g
-            val [sg, forth, back] = parts 3 hg
-            val sets = [sg]
-            val bg = box vb g
-            val fs = [bg, box vb bg, box vb va, box vb (oimp bg va), box vb (oimp g (oimp bg va))]
-            val step =     (* b(g) --> a *)
-              prove_in sets fs (oimp bg va) (Lam (bg, App (Known h,
-                App (App (Known (dist sets bg va), App (App (Known (dist sets g (oimp bg va)), Known (nec sets forth)), Hyp bg)),
-                     App (Known (again (g, sg)), Hyp bg)))))
-            val gth = prove_in sets fs g (App (Known back, Known step))
-          in prove_in sets fs va (App (Known step, Known (nec sets gth))) end)
-      in prove [a, b, d] [set va, provability vb vd, concl h] (from_notion (provability vb vd) th) end
-    fun use_loeb a sa th = impEs (at [a, vb, vd] loeb) [sa, assume (provability vb vd), th]
-    val base = [theory vd, operator vb vd]
-    val con = consistency vb
-    val con_open = oneg falsity_box
-    fun con_as p q th = up_to ("consistency_formula" :: formula_symbols) q th
-    (* Goedel's second theorem *)
-    val consistency_unprovable =
-      let
-        val h = assume (derives_ con)
-        val th = use_loeb code_bot bot_set (con_as () (derives_ (oimp falsity_box code_bot)) h)
-      in prove [b, d] [provability vb vd, consistent vd] (notI (concl h) (notE (open_def (assume (consistent vd))) th)) end
-
-    (* What a provability operator says of f, if d proves b(not f) from not f:
-       d proves b(f)   only if   d proves f from its consistency. If d proves b(f) from f: also if. *)
-    val boxed_only_if =
-      let
-        val (sf, h, refl_) = (assume (set vf), assume (derives_ (box vb vf)), assume (derives_ (oimp (oneg vf) (box vb (oneg vf)))))
-        val sets = [sf]
-        val nf = oneg vf
-        val th = prove_in sets [box vb nf, falsity_box, box vb vf, box vb (oimp nf code_bot)] (oimp con_open vf)
-          (Lam (con_open, App (Classical vf, Lam (nf, App (Hyp con_open,
-             App (App (Known (up_to_plain (derives_ (oimp (box vb nf) (oimp (box vb vf) falsity_box))) (dist sets vf code_bot)),
-                       App (Known refl_, Hyp nf)), Known h))))))
-      in prove [f, b, d] (base @ [set vf, concl refl_, concl h]) (con_as () (derives_ (oimp con vf)) th) end
-    val boxed_if =
-      let
-        val (sf, h, refl_) = (assume (set vf), assume (derives_ (oimp con vf)), assume (derives_ (oimp vf (box vb vf))))
-        val sets = [sf]
-        val h' = con_as () (derives_ (oimp con_open vf)) h
-        val (bf, nbf) = (box vb vf, oneg (box vb vf))
-        val absurd = derive [sf] vd (oimp code_bot vf) (Lam (code_bot, App (Classical vf, Lam (oneg vf, Hyp code_bot))))
-        val from_bot = App (Known (dist sets code_bot vf), Known (nec sets absurd))          (* b(Bot) --> b(f) *)
-        val th = prove_in sets [bf, falsity_box, box vb (oimp code_bot vf)] bf
-          (App (Classical bf, Lam (nbf, App (Hyp nbf, App (Known refl_, App (Known h',
-             Lam (falsity_box, App (Hyp nbf, App (from_bot, Hyp falsity_box)))))))))
-      in prove [f, b, d] (base @ [set vf, concl refl_, concl h]) th end
-
-    (* ---- the consistency scheme ----  e is the open formula "x is a proof of Bot" *)
-    fun formula_facts a = parts 5 (open_def (assume (proof_formula ve a vb vd)))
-    (* Section 5.2: d proves b(not e) *)
-    val consistency_scheme_provable =
-      let
-        val [se, w, _, dec, _] = formula_facts code_bot
-        val th = prove_in [se] [falsity_box] (oimp con_open (oneg ve)) (Lam (con_open, Lam (ve, App (Hyp con_open, App (Known w, Hyp ve)))))
-        val ne = oneg ve
-      in prove [e, b, d] (base @ [proof_formula ve code_bot vb vd])
-           (impEs (at [ne, vb, vd] boxed_if) (List.map assume base @ [formula_set [se] ne, dec, con_as () (derives_ (oimp con ne)) th])) end
-    (* Proposition 3: d does not prove not e, that is, all x. x is no proof of Bot *)
-    val consistency_scheme_not_strongly_provable =
-      let
-        val [se, _, _, _, quantifier] = formula_facts code_bot
-        val h = assume (derives_ (oneg ve))
-        val is_bot = orI1 (eq code_bot falsity_box) (refl code_bot)
-        val th = impEs (allE code_bot quantifier) [is_bot, up_to_plain (derives_ (oimp ve code_bot)) h]
-        val no = impEs (at [vb, vd] consistency_unprovable) (List.map assume [provability vb vd, consistent vd])
-      in prove [e, b, d] [provability vb vd, proof_formula ve code_bot vb vd, consistent vd]
-           (notI (concl h) (notE no (con_as () (derives_ con) th))) end
-    (* Kurahashi and Sinclaire: e is "x is a proof of b(Bot)" *)
-    val unprovability_of_inconsistency_not_provable =
-      let
-        val [se, _, sigma, _, quantifier] = formula_facts falsity_box
-        val h = assume (derives_ (box vb (oneg ve)))
-        val sets = [se]
-        val th = prove_in sets [box vb ve, box vb (oneg ve), falsity_box] (oimp ve falsity_box)
-          (Lam (ve, App (App (Known (up_to_plain (derives_ (oimp (box vb (oneg ve)) (oimp (box vb ve) falsity_box))) (dist sets ve code_bot)), Known h),
-                    App (Known sigma, Hyp ve))))
-        val is_box = orI2 (eq falsity_box code_bot) (refl falsity_box)
-        val step = from_notion (provability vb vd) (impEs (allE falsity_box quantifier) [is_box, th])
-        val bad = use_loeb falsity_box (from_notion (provability vb vd) (formula_set [] falsity_box)) step
-        val no = neg (derives_ falsity_box)
-      in prove [e, b, d] [provability vb vd, proof_formula ve falsity_box vb vd, no]
-           (notI (concl h) (notE (assume no) bad)) end
-
-    (* Proposition 3(i), the first half: d does not prove a. Then for each u it proves the formula "u is no proof of a". *)
-    val unprovable_is_instance_provable =
-      let
-        val hs = [predicate vp vm vd, neg (proves vd va)]
-        val pr = proof vu va vd
-        val no = notI pr (notE (assume (List.last hs)) (proves_intro (assume pr)))
-        val (h, k) = (mem (pair vt (pair vu va)) vm, instance ve vp vt)
-        val th = impE (andE2 (impEs (at [vt, vu, va, ve] (open_def (assume (hd hs)))) [assume h, assume k])) no
-      in prove [a, p, m, d] (set va :: hs) (close_def_with [t, u, e] (refutes_each vp vm va vd) (allSetIs [t, u, e] (impIs [h, k] th))) end
-
-    (* Proposition 3(i) in one statement. p is the open formula "x is a proof of b(Bot)", and m names pairs (u, b(Bot)). If d does not
-       prove b(Bot), it does not prove b(not p), but it proves each instance of not p: "u is no proof of b(Bot)" for each named u. *)
-    val inconsistency_scheme_only_instances =
-      let
-        val no = neg (derives_ falsity_box)
-        val hs = [provability vb vd, proof_formula vp falsity_box vb vd, predicate vp vm vd, no]
-        val [hb, he, hp, hn] = List.map assume hs
-        val not_scheme = impEs (at [vp, vb, vd] unprovability_of_inconsistency_not_provable) [hb, he, hn]
-        val each = impEs (at [falsity_box, vp, vm, vd] unprovable_is_instance_provable) [from_notion (hd hs) (boxed (code_bot, bot_set)), hp, hn]
-      in prove [p, m, b, d] hs (andI2 not_scheme each) end
+    (* What follows from the conditions alone, Loeb and Goedel among it: mktds_provability_logic.mktds. *)
 
     (* ---- Example 4: unions ----
        A proof from a union of theories is a proof from one of them, if each two of them are contained in one. *)

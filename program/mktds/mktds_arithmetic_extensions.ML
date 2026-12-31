@@ -1,6 +1,8 @@
 (* program/mktds/mktds_arithmetic_extensions.ML: PA with one more axiom that is a tree proves its own consistency scheme; if it is consistent,
    it does not prove its consistency formula.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_added_axiom.ML.dev.md. *)
+use "mktds/mktds_theory_files.ML";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_consistency_selector.ML";
 structure MKTDSArithmeticExtensions =
@@ -37,6 +39,6 @@ struct
     val extension_is_provability = impE (at_with [] [PC.operator, pa] OW.provability_with_axiom_is_provability) PC.provability_of_arithmetic
     val extension_does_not_prove_consistency =    (* sets a. if PA with a is consistent, it does not prove: falsity is not provable from a *)
       let val h = assume (consistent extension)
-      in allSetI a (impI (concl h) (impEs (at_with [] [closed_operator, extension] consistency_unprovable) [allSetE extension_is_provability (assume (set va)), h])) end
+      in allSetI a (impI (concl h) (impE (at_with [] [closed_operator, extension] (MKTDSTheoryFiles.theorem "consistency_unprovable")) (andI2 (allSetE extension_is_provability (assume (set va))) h))) end
   end
 end;

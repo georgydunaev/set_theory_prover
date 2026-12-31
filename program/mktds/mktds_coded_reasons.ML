@@ -98,6 +98,8 @@ struct
       in List.foldl close th (hyps th) end
     val () = MKTDSReader.add_reason ("derived", derived)
     (* the laws of Proves, for steps that this reason does not make *)
-    val () = List.app MKTDSTheoryFiles.give [("proves_axiom", proves_axiom), ("proves_mp", proves_mp), ("proves_is_set", proves_is_set)]
+    val () = List.app MKTDSTheoryFiles.give [("proves_axiom", proves_axiom), ("proves_mp", proves_mp), ("proves_is_set", proves_is_set),
+      (* the codes of formulas are sets *)
+      ("code_bot_is_set", set_lemma "code_bot" 0), ("code_neg_is_set", set_lemma "code_neg" 1), ("code_imp_is_set", set_lemma "code_imp" 2)]
   end
 end;

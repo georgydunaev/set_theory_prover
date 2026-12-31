@@ -3,6 +3,8 @@
 use "shared/libs/entry_names.ML";
 use "mktds/mktds_theory_files.ML";
 use "mktds/mktds_system_theorems.ML";
+use "mktds/mktds_selector_instances.mktds";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_element_induction.mktds";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
@@ -64,27 +66,6 @@ struct
            ("double_negation_selected", "a selector proof: for each formula a an explicit proof of its double negation introduction",
             double_negation_selected),
            ("proof_in_directed_union", "a proof from a directed union of theories is a proof from one of them", proof_in_directed_union),
-           ("selector_gives_instances", "if a series has a selector proof in d, then d proves each of its formulas", selector_gives_instances),
-           ("consistent_selector_is_right", "in a consistent theory the selector of a selector proof gives a proof of each formula",
-            consistent_selector_is_right),
-           ("no_selector_for_falsity", "in a consistent theory falsity is in no series with a selector proof", no_selector_for_falsity),
-           ("unprovable_is_instance_provable", "if d does not prove a, it proves of each named u that u is no proof of a",
-            unprovable_is_instance_provable),
-           ("loeb", "the theorem of Loeb: if d proves that a follows from the provability of a, then d proves a", loeb),
-           ("consistency_unprovable", "the second incompleteness theorem: a consistent d does not prove its consistency formula",
-            consistency_unprovable),
-           ("boxed_only_if", "d proves that f is provable only if d proves f from its consistency, if d proves b(not f) from not f",
-            boxed_only_if),
-           ("boxed_if", "d proves that f is provable if d proves f from its consistency, and b(f) from f", boxed_if),
-           ("consistency_scheme_provable", "d proves that for each x the formula 'x is no proof of Bot' is provable", consistency_scheme_provable),
-           ("consistency_scheme_not_strongly_provable", "a consistent d does not prove 'x is no proof of Bot' for all x at once",
-            consistency_scheme_not_strongly_provable),
-           ("unprovability_of_inconsistency_not_provable",
-            "if d does not prove b(Bot), d does not prove that for each x the formula 'x is no proof of b(Bot)' is provable",
-            unprovability_of_inconsistency_not_provable),
-           ("inconsistency_scheme_only_instances",
-            "if d does not prove b(Bot), it proves of each named u that u is no proof of b(Bot), but not that for each x the formula 'x is no proof of b(Bot)' is provable",
-            inconsistency_scheme_only_instances),
            ("strong_proof_gives_selector", "from a proof of a universal formula a selector for its instances, if the instantiation axioms are in d",
             strong_proof_gives_selector),
            ("consistency_scheme_selected", "d proves 's(x) is a proof of: x is no proof of Bot' for the explicit selector s, built from a term t for: Bot --> x is no proof of Bot",
@@ -441,7 +422,7 @@ struct
             consistency_selector_example),
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
-      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_element_induction.mktds"]))
+      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_selector_instances.mktds", "mktds/mktds_provability_logic.mktds", "mktds/mktds_element_induction.mktds"]))
     val entries : entry list = system_entries @ library_entries
     val () = EntryNames.check "MKTDS"
       {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,

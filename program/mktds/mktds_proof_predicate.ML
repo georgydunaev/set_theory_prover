@@ -8,6 +8,9 @@
      2. so each certificate gives the right answer (answer_is_right), and there is one for each number (certificate_exists);
      3. PA decides "y is a certificate" for each numeral y, and so finds the least one (least_member_is_found), and decides the answer there
         (search_decides_fact, instance_is_decided). *)
+use "mktds/mktds_theory_files.ML";
+use "mktds/mktds_selector_instances.mktds";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_named_sets.ML";
 use "mktds/mktds_arithmetic_model.ML";
 use "mktds/mktds_proof_formula.ML";
@@ -583,7 +586,6 @@ struct
     val proofs_of_arithmetic = close_def_with [] (sy "isProofNotion" [proof_predicate, M.proof_names, A.numerals, pa])
           (andIs [A.arithmetic_is_theory, A.arithmetic_has_instances, proof_predicate_of_arithmetic])
     local
-      open MKTDSSelectorProofs
       val (s, f) = (V "s", V "f")
       val (vs, vf) = (Var s, Var f)
       fun for_arithmetic th =
@@ -591,12 +593,12 @@ struct
         in allIs [s, u, f] (impI (concl h) (impEs (at_with [] [vs, vu, vf, A.numerals, proof_predicate, M.proof_names, pa] (MKTDSArithmeticLaws.renamed th))
              [proofs_of_arithmetic, h, MKTDSArithmeticModel.arithmetic_is_consistent])) end
     in
-      val arithmetic_selector_is_right = for_arithmetic consistent_selector_is_right
-      val no_arithmetic_selector_for_falsity = for_arithmetic no_selector_for_falsity
+      val arithmetic_selector_is_right = for_arithmetic (MKTDSTheoryFiles.theorem "consistent_selector_is_right")
+      val no_arithmetic_selector_for_falsity = for_arithmetic (MKTDSTheoryFiles.theorem "no_selector_for_falsity")
     end
     (* the consistency scheme of PA, instance by instance: for each u with a number, PA proves "u is no proof of Bot" *)
     val consistency_instances_provable =
-      impEs (at_with [] [code_bot, proof_predicate, M.proof_names, A.pa] MKTDSSelectorProofs.unprovable_is_instance_provable)
-        [is_set [] code_bot, proof_predicate_of_arithmetic, MKTDSArithmeticModel.falsity_is_not_proved]
+      impE (allSetE (impE (at_with [] [proof_predicate, M.proof_names, A.pa] (MKTDSTheoryFiles.theorem "unprovable_is_instance_provable")) proof_predicate_of_arithmetic)
+        (is_set [] code_bot)) MKTDSArithmeticModel.falsity_is_not_proved
   end
 end;

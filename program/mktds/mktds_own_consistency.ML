@@ -1,5 +1,7 @@
 (* program/mktds/mktds_own_consistency.ML: MKTDS seen from inside: its axioms and definitions as the coded theory coded_mktds, and its own consistency scheme.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_coded_mktds.ML.dev.md. *)
+use "mktds/mktds_theory_files.ML";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_arithmetic_numbers.ML";
 use "mktds/mktds_coded_mktds.ML";
 structure MKTDSOwnConsistency =
@@ -186,10 +188,9 @@ struct
     val recognised = sy "isProofFormula" [proof_code, code_bot, vb, extended]
     val provability_ = sy "isProvabilityNotion" [vb, extended]
     val own_scheme_provable =          (* extended_mktds proves: for each x, "x is no proof of falsity in coded_mktds" is provable *)
-      allI b (impIs [operator_, recognised] (impEs (at_with [] [proof_code, vb, extended] (MKTDSArithmeticLaws.renamed S.consistency_scheme_provable))
-        [extended_mktds_is_theory, assume operator_, assume recognised]))
+      allI b (impIs [operator_, recognised] (impE (allE proof_code (impE (at_with [] [vb, extended] (MKTDSTheoryFiles.theorem "consistency_scheme_provable")) (andI2 extended_mktds_is_theory (assume operator_)))) (assume recognised)))
     val own_scheme_not_strongly_provable =       (* but not the one formula, if it is consistent *)
-      allI b (impIs [provability_, recognised, consistent extended] (impEs (at_with [] [proof_code, vb, extended] (MKTDSArithmeticLaws.renamed S.consistency_scheme_not_strongly_provable))
-        [assume provability_, assume recognised, assume (consistent extended)]))
+      allI b (impIs [provability_, recognised, consistent extended] (impE (allE proof_code (impE (at_with [] [vb, extended] (MKTDSTheoryFiles.theorem "consistency_scheme_not_strongly_provable"))
+        (andI2 (assume provability_) (assume (consistent extended))))) (assume recognised)))
   end
 end;

@@ -1019,7 +1019,11 @@ mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
 A name in quotation marks, such as "Bot", is the list of the bits of its characters, eight for each. A list of bits is a set: bit0(a) or bit1(a) puts a bit in front of the list a, and ∅ is the empty list. '01'b is the list of the bits 0, 1.
 mktds/mktds_selector_proofs | Serial properties and selector proofs
-Section 1.3 of the paper (selector proofs), Section 5.2 (the consistency scheme) and Proposition 3, with the theorem of Löb and the second incompleteness theorem.
+Section 1.3 of the paper (selector proofs) and Example 4 (unions of theories), with the definitions for the chapters below.
+mktds/mktds_selector_instances | What a selector proof gives
+Proposition 2(ii) of the paper and its corollaries: a theory that proves a verifier proves each formula of the series.
+mktds/mktds_provability_logic | The theorems of Löb and Gödel
+Section 5.2 of the paper (the consistency scheme) and Proposition 3: what follows from the derivability conditions and the fixed points alone, for any theory d and any map b that takes a formula a to the formula "a is provable".
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses
 Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
 mktds/mktds_explicit_selectors | Consistency with explicit selectors

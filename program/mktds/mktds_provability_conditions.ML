@@ -1,6 +1,8 @@
 (* program/mktds/mktds_provability_conditions.ML: the map a |-> "a is provable in PA" is a provability operator of PA with fixed points, and so
    the theorems of Loeb and Goedel hold for PA. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_complete_extensions.ML.dev.md. *)
+use "mktds/mktds_theory_files.ML";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_extension_conditions.ML";
 structure MKTDSProvabilityConditions =
 struct
@@ -198,7 +200,7 @@ struct
       let val sa = assume (set va)
           val h = assume (shows (oimp (box va) va))
           val h' = as_value sa (fn w => shows (oimp w va)) h
-      in allSetI a (impI (concl h) (impEs (at_with [] [va, operator, pa] SP.loeb) [sa, provability_of_arithmetic, h'])) end
+      in allSetI a (impI (concl h) (impE (allSetE (impE (at_with [] [operator, pa] (MKTDSTheoryFiles.theorem "loeb")) provability_of_arithmetic) sa) h')) end
     val arithmetic_does_not_prove_consistency =
       let val h = assume (shows (oneg (box code_bot)))
           val bot_ = is_set [] code_bot

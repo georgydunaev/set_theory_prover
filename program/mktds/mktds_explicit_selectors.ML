@@ -3,6 +3,8 @@
    Choices: mktds_selector_proofs.ML.dev.md.
 
    w assigns to each pair (t, a) the formula "t is a proof of a" of the coded theory d. The terms t may contain the open variable x. *)
+use "mktds/mktds_theory_files.ML";
+use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_truth_classes.ML";
 structure MKTDSExplicitSelectors =
 struct
@@ -136,7 +138,8 @@ struct
         val se = andE1 (open_def (assume (List.nth (hs, 1))))
         val sn = is_set [se] ne
         val provable = impEs (at [vt, ne, vw, vb, vd] explicit_gives_provable) [assume (set vt), sn, assume link, h]
-        val no = impEs (at [ve, vb, vd] S.unprovability_of_inconsistency_not_provable) (List.map assume hs)
+        val no = impE (allE ve (impE (at [vb, vd] (MKTDSTheoryFiles.theorem "unprovability_of_inconsistency_not_provable")) (andI2 (assume (hd hs)) (assume (List.last hs)))))
+                      (assume (List.nth (hs, 1)))
       in prove [e, w, b, d] (hs @ [link]) (allSetI t (notI (concl h) (notE no provable))) end
 
     (* ---- the hypotheses are satisfied together ----
