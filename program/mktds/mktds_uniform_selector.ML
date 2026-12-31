@@ -103,7 +103,7 @@ struct
             val yes = allInI z points (impI (concl ez) (move proof_number (sym (trans ez e_i)) true_))
           in E.given own_sets (notE no (case concl no of Node (_, _, [q]) => renamed_to q yes | _ => raise MKTDS "true_proofs_are_proofs")) end))
         val th = by_completeness (R.plain_is_code (R.over [] code_bot)) (raa (mem code_bot vh_) th)
-        val th = raa_not (proof vy' va' A.pa) (notE (open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent) (Fr.given_consistency th))
+        val th = raa_not (proof vy' va' A.pa) (notE (open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent) (th))
       in allInI y' M.trees (allInI a' M.trees (impI (concl always) th)) end
 
     (* ---- "the state (x, c) is good for the numeral q", as a formula of PA ----
@@ -282,7 +282,7 @@ struct
                       val pr = move (fn u => proves_point (u, point_no_proof (tree_point vn'))) e_y pr
                     in move (fn u => proves_point (tree_point y, u)) (sym (point_of_tree_term [no_proof_tree, tn] (at_term vn'))) pr end
                 | _ => raise MKTDS "program_is_correct")
-            val th = allI h' (impI (concl h_complete) (Fr.given_consistency th))
+            val th = allI h' (impI (concl h_complete) (th))
             val th = impE (allInE (allInE true_proofs_are_proofs ty) (MKTDSLetterSymbols.tree_is [no_proof_tree, tn] (at_term vn'))) th
           in exInI y' (conj (T.computes vp' vn' vy') (proof vy' (at_term vn') A.pa)) ty (andI2 comp th) end)
       in allInI p' T.programs (impI (concl always) (allInI n' A.numerals th)) end
@@ -335,7 +335,7 @@ struct
                       val run = impEs (at_points (allInE (allInE with_input_gives (#program e)) hG) [h1, point hs (pair_ x c), hy]) [run, end_]
                     in exInI x1' (ex_in x2' points (proof_at vn' S vx1 vx2)) h1 (exInI x2' (proof_at vn' S q vx2) hy (andIs [k, run, pr])) end
                 | _ => raise MKTDS "program_from_templates"))
-            val always_ = allI h' (impI (concl h_complete) (Fr.given_consistency proofs))
+            val always_ = allI h' (impI (concl h_complete) (proofs))
           in exInI p' (uniform vp') hS (andI2 (impE (allInE program_is_verified hS) always_) (impE (allInE program_is_correct hS) always_)) end)))))
     (* some s in tree_programs: PA verifies s for all n_ at once, and s is correct *)
     val uniform_selector_exists =

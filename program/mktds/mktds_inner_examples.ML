@@ -94,7 +94,7 @@ struct
           val own = C.number_of (List.map quotation_number ts) u
           val hq = quotation_number (MKTDSArithmeticNumbers.tree ts u)
           fun code h = case concl h of Node (_, _, [c, _]) => c | _ => raise MKTDS "term_at_quotations"
-      in MKTDSFreshNames.given_consistency (impEs (at_with [] [code own, code hq, u] MKTDSTrueNumbers.equal_numbers) [own, hq]) end
+      in (impEs (at_with [] [code own, code hq, u] MKTDSTrueNumbers.equal_numbers) [own, hq]) end
     (* sy f is a class of pairs (x, t(x)) with t given by rule: |- its value at x, for |- x in trees *)
     fun selector_rule t = (V "@x", V "@y", eq (Var (V "@y")) (t (Var (V "@x"))))
     fun selector_value whole sets t x =

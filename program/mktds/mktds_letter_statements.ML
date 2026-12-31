@@ -32,7 +32,6 @@ struct
          MKTDSLetterImages MKTDSLetterSymbols MKTDSLetterAbsence MKTDSLetterProofs
     val [p, q, x] = List.map element [hp, hq, hm]
     val trees = MKTDSArithmeticNumbers.trees
-    val shown = Fr.given_consistency
   in
     val turn_name = F.q_
 
@@ -93,7 +92,7 @@ struct
         val c' = right_side e
         val th = members (andE2 th, fn (hz, h) =>
           let val th = move (fn w => judgement ("says_proof", [sy "filled_template" [vh_, element hz, x], w])) e (used_template h)
-              val th = allI h' (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_letter] (shown th)))))
+              val th = allI h' (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_letter] th))))
           in exInI z (gives c' (Var z)) hz th end)
       in allInI (V "q") Fr.parameters (allInI u trees (settled (apart_from hq') (names_of hq') (impIs [concl b, concl pr] th))) end
     fun name_at hq' = allInE Fr.parameters_are_names hq'
@@ -131,6 +130,6 @@ struct
                 val th = andIs ths
                 fun back w = replace (element hq') (Var (V "q")) w
             in exInI (V "q") (back (concl th)) hq' th end) end)
-      in allInI (V "r") E.closed_terms (shown (impIs (List.map concl given_) th)) end
+      in allInI (V "r") E.closed_terms ((impIs (List.map concl given_) th)) end
   end
 end;

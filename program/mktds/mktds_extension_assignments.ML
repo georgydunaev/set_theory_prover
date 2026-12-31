@@ -124,7 +124,7 @@ struct
       (let val h = assume (among nothing_assigned vn)
            val h_one = point [] one_
            val both = open_def_with [] (impE (iffE1 (at_points entries_of_triple [h_one, h_one, zero_point, hn])) h)
-           val e = impE (at_points only_zero [hn]) (andE1 both)
+           val e = impE (iffE1 (at_points O.most_zero [hn])) (andE1 both)
        in notE zero_is_out (move (fn w => member_of w (one_, one_)) e (andE2 both)) end))
     val nothing_assigned_gives_zero = all_points [y, m]             (* the value of y is m <-> m = 0 *)
       (let val h = assume (assigns nothing_assigned vy vm)

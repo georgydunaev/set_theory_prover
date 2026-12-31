@@ -165,6 +165,6 @@ struct
                    val th = move (fn w => mem m w) (sym e_i) (impEs (class_intro z r m) [is_set sets m, inside])
                    fun goal y' e' = mem (triple y' vp e') instances
                in exI y (ex e (goal vy ve)) q (exI e (goal q ve) (Var e') th) end) end)
-      in N.given_consistency (allInI p MKTDSMetalemmaVerifier.codes th) end
+      in allInI p MKTDSMetalemmaVerifier.codes th end
   end
 end;

@@ -35,7 +35,6 @@ struct
     val (y', h', m') = (V "y'", V "h", V "m'")
     val vy' = Var y'
     val hy = point_of vy'
-    val shown = Fr.given_consistency
   in
     (* ---- a tree of h is the point of the tree u, or h knows that it differs from it ---- *)
     val same_or_different =
@@ -147,7 +146,7 @@ struct
                   val as_literal = if member v F.all_names then [as_symbols v d] else []
               in orE2 th (move (fn w => absent w u) (sym e) (impE (allInE u_absent hv) apart_)) (go names_ (as_point @ as_literal @ known_)) end
       in close_inner u (u_point, u_tree) (go (more @ others) [as_symbols F.n_ no]) end
-    fun for_h th = allI h' (impI (concl h_complete) (shown th))
+    fun for_h th = allI h' (impI (concl h_complete) th)
     val first_truth_is_inner =
       let val e = point_of_tree_term [] (truth_from code_bot)
           val th = impE (allE (Var h') first_truth_is_letter_formula) h_complete
@@ -159,13 +158,13 @@ struct
           val th = impEs (alls [Var h', x] next) [h_complete, inner_are_letter_formulas]
           val x_absent_y = impEs (allInE x_absent hy) [ty, no]
           val th = is_inner [(hw, apart_)] [x_point, tree_point_in tw] [x_absent_y, x_tree, tree_true tw] u th
-      in allI h' (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_inner] (shown th))))) end
+      in allI h' (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_inner] th)))) end
     val inner_in_turn_name = next_is_inner (F.name_of turn_name, F.apart turn_name F.n_) in_turn_name
     val inner_at_each_parameter =
       let val hq' = assume (mem (Var (V "q")) Fr.parameters)
           val apart_ = valOf (List.find (fn h => concl h = neg (eq (element hq') F.n_)) (apart_from hq'))
       in allInI (V "q") Fr.parameters (next_is_inner (allInE Fr.parameters_are_names hq', apart_) (allInE at_each_parameter hq')) end
-    val inner_are_letter_formulas = allI h' (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_inner] (shown inner_are_letter_formulas)))))
+    val inner_are_letter_formulas = allI h' (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_inner] inner_are_letter_formulas))))
     val same_or_different = for_h same_or_different
   end
 end;

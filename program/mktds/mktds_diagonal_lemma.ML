@@ -9,6 +9,7 @@ structure MKTDSDiagonalLemma =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSJudgements
+    val least_represented = MKTDSCertificateLaws.least_represented
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
@@ -34,9 +35,8 @@ struct
     val sub_ = A.substitution
     val [e_, k, l, n_] = List.map V ["e", "k", "l", "n"]
     val [vk, vl, vn_] = List.map Var [k, l, n_]
-    fun result_of' h = case h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "result_of"
-    val result_of = result_of' o concl
-    fun result_set h = hd (parts 3 (open_def h))
+    fun result_of h = case concl h of Node (_, _, [e, _, _, _]) => e | _ => raise MKTDS "result_of"
+    fun result_set h = hd (A.substitution_sets h)
     val (x_, z_, w_, t_) = (P.x_, P.z_, P.w_, P.t_)
     val name = F.name_of
     val names_ = List.map name [w_, z_, t_]
@@ -47,8 +47,6 @@ struct
     val (hc', hi) = M.numbered h_name
     val hk = assume (mem vk' numerals)
     val fact = R1.fact                                    (* k' is the number of a diagonal pair of c' *)
-    val least_number = MKTDSCertificateLaws.least_number
-    val consistent = MKTDSArithmeticModel.arithmetic_is_consistent
   in
     (* ---- the formula for the diagonal is a code, and some variables are not free in it ---- *)
     fun code_of_least (codes_, least) = S.code codes_ least
@@ -124,60 +122,30 @@ struct
         in given [A.member_set hk] (exI a' (decided_ (Var a', vk') fact) a (andIs [andI2 g1 g2', andE1 th, andE2 th])) end))
 
     (* ---- the least diagonal pair ----
-       For a code c' with the number i: numbers n of the pair (g, r), where r is a quotation of c' and g is c' with r put for x_, and PA knows that
-       n is the least number with d1. *)
-    fun at_number n p = put [] n k' p
-    fun first_ (n, a) = sy "isLeastWith" [n, a, w_, t_, vd1, vd2]
-    val refutation_opened = let val h = assume (shows (oneg va)) in allI a (impI (concl h) (up_to ["code_neg"] (shows (oimp va code_bot)) h)) end
+       For a code c' with the number i: numbers n of a pair (g, r), where r is a quotation of c' and g is c' with r put for x_. PA represents them by d1. *)
+    fun is_diagonal_number n = put [] n k' fact
     val code_c = assume (mem vc' codes)
-    fun decided_at hn = allInE (allInI k' numerals instances_are_decided) hn
-    (* use gets |- n in numerals, |- isNumberOf(n, (g, r)), |- quotes r c', |- isSubstitution(g, c', x_, r) and |- isLeastWith(n, a, ...) *)
-    fun with_least use =
-      let
-        val some_pair =
-          members (allInE trees_have_quotations hc', fn (sr, hr) =>
-            let val r = (case A.element hr of Node (_, _, [r, _]) => r | _ => raise MKTDS "with_least")
-                val number_r = impE (at_with [sr, A.member_set hc'] [r, vc'] quotation_is_number) hr
-                val (cr) = #2 (C.number_parts number_r)
-            in put_closed x_ cr code_c (fn hg =>
-                 let val g = result_of hg
-                     val g_code = result_is_code x_ cr code_c hg
-                     (* r is a tree: a closed term *)
-                     val tr = M.code_tree (allInE S.closed_terms_are_codes cr)
-                     val tg = M.code_tree g_code
-                 in O.with_number (M.tree [tg, tr] (pair g r)) (fn pn =>
-                      let
-                        val n = A.element (#1 pn)
-                        val d = pair g r
-                        val own =
-                          let val goal = sy "isDiagonal" [d, vc'] val ys = body_variables goal
-                          in case definiens (unfold ys goal) of
-                               Node (_, [e'], [Node (_, [q'], [p])]) =>
-                                 close_def_with ys goal (exI e' (ex q' p) g (exI q' (put [] g e' p) r (andIs [refl d, sr, hr, hg])))
-                             | _ => raise MKTDS "with_least" end
-                        val p = case fact of Node (_, _, [p]) => p | _ => raise MKTDS "with_least"
-                        val d' = case fact of Node (_, [x], _) => x | _ => raise MKTDS "with_least"
-                      in exInI n_ (at_number vn_ fact) (#1 pn) (exI d' (at_number n p) d (andI2 (C.numeral_number pn) own)) end) end) end)
-      in members (some_pair, fn (hn, h) => members (least_number (fn k => at_number k fact) (hn, h), fn (hn, th) =>
+    fun parts_of_quotation (sr, hr) =         (* r, |- isNumberOf(r, c') and |- r in closed_terms, for a quotation r of c' *)
+      let val r = (case concl hr of Node (_, _, [Node (_, _, [r, _]), _]) => r | _ => raise MKTDS "parts_of_quotation")
+          val number_r = impE (at_with [sr, A.member_set hc'] [r, vc'] quotation_is_number) hr
+      in (r, number_r, #2 (C.number_parts number_r)) end
+    val diagonal_pair_exists = members (allInE trees_have_quotations hc', fn (sr, hr) =>
+      let val (r, _, cr) = parts_of_quotation (sr, hr)
+      in put_closed x_ cr code_c (fn hg =>
            let
-             val n = A.element hn
-             val (yes, none) = (andE1 th, andE2 th)
-           in members (yes, fn (number_d, dia) => obtain (open_def_with [fresh (), fresh ()] dia) (fn (_, th) => obtain th (fn (_, th) =>
-                let val [e, sr, hr, hg] = parts 4 th
-                    val number_ = move (fn w => C.is_number n w) e number_d
-                    val at_n = decided_at hn
-                in obtain at_n (fn (_, th) =>
-                     let
-                       val a = (case concl th of Node (_, _, [Node (_, _, [h, _]), _]) => result_of' h | _ => raise MKTDS "with_least")
-                       val hk = assume (mem vk numerals)
-                       val small = assume (ex_in l numerals (shows (A.equal (A.plus vk (A.succ vl)) n)))
-                       val refuted = obtain (decided_at hk) (fn (e, th) =>
-                         let val no = impE (andE2 (andE2 th)) (impE (allInE none hk) small)
-                             fun p e = conj (instance_ (e, vk)) (shows (oimp e code_bot))
-                         in exI e_ (p (Var e_)) (Var e) (andI2 (andE1 th) (impE (allE (Var e) refutation_opened) no)) end)
-                       val below_ = close_def_with [k, l, e_] (sy "refutedBelow" [n, w_, t_, vd1, vd2]) (allInI k numerals (impI (concl small) refuted))
-                       val least = close_def_with [] (first_ (n, a)) (andIs [andE1 th, impE (andE1 (andE2 th)) yes, below_])
-                     in use (hn, number_, sr, hr, hg, least) end) end))) end)) end
+             val g = result_of hg
+             val hd_ = M.tree [M.code_tree (result_is_code x_ cr code_c hg), M.code_tree (allInE S.closed_terms_are_codes cr)] (pair g r)
+           in O.with_number hd_ (fn pn =>
+                let val (d', p) = case is_diagonal_number (element (#1 pn)) of Node (_, [d'], [p]) => (d', p) | _ => raise MKTDS "diagonal_pair_exists"
+                in exInI n_ (is_diagonal_number vn_) (#1 pn) (exI d' p (pair g r) (andI2 (C.numeral_number pn) (diagonal_intro (g, r, vc') [sr, hr, hg]))) end) end) end)
+    (* use gets |- n in numerals, |- isNumberOf(n, (g, r)), |- isSet r, |- quotes r c', |- isSubstitution(g, c', x_, r) and |- isLeastWith(n, a, ...) *)
+    fun with_least use =
+      members (diagonal_pair_exists, fn pair_ =>
+        least_represented is_diagonal_number (w_, t_, vd1, vd2)
+          (fn hk => fn done => obtain (allInE (allInI k' numerals instances_are_decided) hk) (fn (e, th) => done (Var e, parts 3 th))) pair_
+          (fn (hn, yes, least) => obtain yes (fn (_, th) => obtain (open_def_with [fresh (), fresh ()] (andE2 th)) (fn (_, dia) => obtain dia (fn (_, dia) =>
+            let val [e, sr, hr, hg] = parts 4 dia
+            in use (hn, move (C.is_number (element hn)) e (andE1 th), sr, hr, hg, least) end)))))
 
     (* ---- fixed points ---- *)
     (* the formula "the least number w_ of a diagonal pair of x_ has the property f" *)
@@ -201,83 +169,79 @@ struct
         val out = A.in_pa sets (oimp p q) (Lam (p, Lam (vb, App (Hyp p, App (Known lt, App (Known e1, Hyp vb))))))
         val into = A.in_pa sets (oimp q p) (Lam (q, Lam (vt, App (Hyp q, App (Classical vb, Lam (no vb, App (App (Known e2, Hyp (no vb)), App (Known tl_, Hyp vt))))))))
       in allSetIs [a, b, l, t] (impIs (List.map concl hs) (andI2 out into)) end
+    (* f and a are codes in which some names are not free. theta(x) is the formula "f holds for the least number of a diagonal pair of x", and whole is theta --> a.
+       low is theta at the numeral i, where i will be the number of whole. *)
+    val (hf, ha) = (assume (mem vf codes), assume (mem va codes))
+    val absent as [fx, fz, ft, ax] = List.map assume [not_free x_ vf, not_free z_ vf, not_free t_ vf, not_free x_ va]
+    val theta = searched vf
+    val theta_code = S.code [code1, code2, hf] theta
+    val whole = oimp theta va
+    val whole_code = S.code [theta_code, ha] whole
+    val low = sy "code_least" [w_, z_, t_, vd1, vd2, vf]
+    val sets0 = [A.member_set hf, A.member_set ha, result_set h1, result_set h2, A.member_set hi]
+    val search_conditions =
+      let
+        fun in_low (put_, (code_, absent)) x = impEs (at_with (is_set [] x :: is_set [] x_ :: sets0) [x_, x, vi, result_of put_, code_] K.substitution_keeps_absence)
+                                         [E.not_free_in (is_set [] x) (closed hi), put_, absent x]
+        val (low1, low2) = (in_low (h1, (P1.predicate, absent1)), in_low (h2, (P2.predicate, absent2)))
+        fun beside z y c absent = close_def_with [] (sy "isAuxiliary" [z, y, element c]) (andIs [name y, name z, F.apart y z, c, absent])
+      in close_def_with [] (sy "canSearch" [w_, z_, t_, vd1, vd2, vf])
+           (andIs [beside z_ w_ c1 (low1 z_), beside t_ w_ c1 (low1 t_), beside z_ t_ c2 (low2 z_), beside w_ t_ c2 (low2 w_), beside z_ w_ hf fz, beside t_ w_ hf ft]) end
+    fun opened_least u = definiens (unfold (body_variables u) u)
+    val theta_at_numeral =       (* isSubstitution(low, theta, x_, i). [WHY] first with variables p1 and p2 for the two formulas, as in least_absent *)
+      let
+        val (p1, p2) = (fresh (), fresh ())
+        val formula = sy "code_least" [w_, z_, t_, Var p1, Var p2, vf]
+        val (k1, k2) = (assume (put_i vd1 (Var p1)), assume (put_i vd2 (Var p2)))
+        val absent_ = List.map (fn x => E.not_free_in (is_set [] x) (closed hi)) [w_, z_, t_]
+        val sets = P1.least_is_set sets0 low :: sets0
+        val th = K.put_with (fx :: absent_) [k1, k2] (assume (set (Var p1)) :: assume (set (Var p2)) :: sets) (opened_least low, opened_least formula, x_, vi)
+        val th = named_as (unfold (body_variables low) low) (fn w => sub_ w formula x_ vi)
+                   (named_as (unfold (body_variables formula) formula) (fn w => sub_ (opened_least low) w x_ vi) th)
+        val ps = [P1.predicate, P2.predicate]
+      in impEs (at_with (List.map (is_set []) ps) ps (allSetIs [p1, p2] (impIs [concl k1, concl k2] th))) [h1, h2] end
+    fun put_in_whole cr ht =     (* isSubstitution(t --> a, whole, x_, r), from |- isSubstitution(t, theta, x_, r) *)
+      let val (p, t, r) = (fresh (), result_of ht, element cr)
+          val h = assume (sub_ t (Var p) x_ r)
+          val th = K.put_with [ax] [h] (assume (set (Var p)) :: result_set ht :: A.member_set cr :: sets0) (oimp t va, oimp (Var p) va, x_, r)
+      in impE (at_with [P1.least_is_set sets0 theta] [theta] (allSetI p (impI (concl h) th))) ht end
+    (* The fixed point is g = whole(r), where (g, r) is the least diagonal pair of whole, and n its number. In PA:
+         g is theta(r) --> a; theta(r) <-> theta(i), since r and i are the number of whole; and theta(i) <-> f(n), since the search finds n. *)
+    fun fixed_goal (g, n) = conjs [mem g codes, mem n numerals, sy "isFixedPoint" [g, n, vf, va]]
+    val same_c = assume (eq vc' whole)
+    val g_ = g
+    val least_pair_is_fixed = with_least (fn (hn, number_, sr, hr, hg, least) =>
+      let
+        val n = element hn
+        val (g, (r, number_r, cr)) = (result_of hg, parts_of_quotation (sr, hr))
+        val hg = move (fn w => sub_ g w x_ r) same_c hg
+        val same = impEs (at_with [] [r, vi, vc'] D.equal_numbers) [number_r, C.numeral_number (hi, h_name, hc')]      (* PA proves r = i *)
+      in put_closed w_ (closed hn) hf (fn hb => put_closed x_ cr theta_code (fn ht =>
+           let
+             val (b, t) = (result_of hb, result_of ht)
+             val sets = [result_set ht, result_set hb, A.member_set hn, sr] @ P1.least_is_set sets0 low :: sets0
+             val a' = case concl least of Node (_, _, _ :: a' :: _) => a' | _ => raise MKTDS "least_pair_is_fixed"
+             val found = impEs (at_with [] [a', b] (allInE (impE (at_with [] [w_, z_, t_, vd1, vd2, vf] S.least_is_equivalent) search_conditions) hn)) [least, hb]
+             fun moved (hs, cs) (ht, ct) e =
+               A.in_pa sets (oimp (result_of hs) (result_of ht)) (App (Known (A.replacement (name x_) (E.term_of cs) (E.term_of ct) hs ht), Known e))
+             val (at_r, at_i) = ((ht, cr), (theta_at_numeral, closed hi))
+             val equivalent = impEs (at_with sets [va, b, low, t] replaced_under_implication)
+                                [andE1 found, andE2 found, moved at_r at_i same, moved at_i at_r (L.symmetric [cr, closed hi] same)]
+             val g_is = impEs (at_with sets [x_, r, g, whole, oimp t va] U.substitution_is_unique) [hg, put_in_whole cr ht]
+             val equivalent = move (fn w => conj (shows (oimp w (oimp b va))) (shows (oimp (oimp b va) w))) g_is equivalent
+             fun fixed_at (r, b) = conjs [C.is_number n (pair g r), set r, sub_ b vf w_ n, shows (oimp g (oimp b va)), shows (oimp (oimp b va) g)]
+             val fixed = close_def_with [r', b'] (sy "isFixedPoint" [g, n, vf, va])
+               (exI r' (ex b' (fixed_at (vr', vb'))) r (exI b' (fixed_at (r, vb')) b (andIs [number_, sr, hb, equivalent])))
+           in exI g_ (ex n' (fixed_goal (Var g_, vn'))) g (exI n' (fixed_goal (g, vn')) n (andIs [result_is_code x_ cr whole_code hg, hn, fixed])) end)) end)
     val fixed_points_exist =
       let
-        val (hf, ha) = (assume (mem vf codes), assume (mem va codes))
-        val absent as [fx, fz, ft, ax] = List.map assume [not_free x_ vf, not_free z_ vf, not_free t_ vf, not_free x_ va]
-        val theta = searched vf
-        val theta_code = S.code [code1, code2, hf] theta
-        val whole = oimp theta va
-        val whole_code = S.code [theta_code, ha] whole
-        val g_ = g
-        fun some_goal (g, n) = conjs [mem g codes, mem n numerals, sy "isFixedPoint" [g, n, vf, va]]
-        fun instance_of_fixed (g, n) (r, b) = conjs [C.is_number n (pair g r), set r, sub_ b vf w_ n, shows (oimp g (oimp b va)), shows (oimp (oimp b va) g)]
-        val same_c = assume (eq vc' whole)
-        val low = sy "code_least" [w_, z_, t_, vd1, vd2, vf]
-        val inner = with_least (fn (hn, number_, sr, hr, hg, least) =>
-          let
-            val sets0 = [A.member_set hf, A.member_set ha, result_set h1, result_set h2, A.member_set hi, A.member_set hn, sr]
-            val (g, r) = (case concl number_ of Node (_, _, [_, Node (_, _, [g, r])]) => (g, r) | _ => raise MKTDS "fixed_points_exist")
-            fun in_low (hd_, absent_) x = impEs (at_with (is_set [] x :: is_set [] x_ :: sets0) [x_, x, vi, result_of hd_, #1 absent_] K.substitution_keeps_absence)
-                                             [E.not_free_in (is_set [] x) (closed hi), hd_, #2 absent_ x]
-            val low1 = in_low (h1, (P1.predicate, absent1))
-            val low2 = in_low (h2, (P2.predicate, absent2))
-            val able = close_def_with [] (sy "canSearch" [w_, z_, t_, vd1, vd2, vf])
-              (andIs (List.map name [w_, z_, t_] @ [F.apart w_ z_, F.apart t_ w_, F.apart t_ z_, c1, c2, hf, low1 z_, low2 z_, fz, low1 t_, ft, low2 w_]))
-          in put_closed w_ (closed hn) hf (fn hb => 
-             let
-               val number_r = impE (at_with [sr, A.member_set hc'] [r, vc'] quotation_is_number) hr
-               val cr = #2 (C.number_parts number_r)
-               val equivalent = impEs (List.foldl (fn (v, th) => allE v th) (allInE (impE (at_with [] [w_, z_, t_, vd1, vd2, vf]
-                                  (impE S.least_is_equivalent consistent)) able) hn) [(case concl least of Node (_, _, _ :: a :: _) => a | _ => raise MKTDS "fixed"), result_of hb]) [least, hb]
-             in put_closed x_ cr theta_code (fn ht =>
-                let
-                  val t = result_of ht
-                  val sets = result_set ht :: result_set hb :: sets0
-                  val sets = P1.least_is_set sets low :: sets
-                  (* the formula at the numeral i, and at the quotation r *)
-                  val opened = definiens o (fn u => unfold (body_variables u) u)
-                  (* [WHY] first with variables p1 and p2 for the two formulas, as in least_absent *)
-                  val at_i =
-                    let
-                      val (p1, p2) = (fresh (), fresh ())
-                      val formula = sy "code_least" [w_, z_, t_, Var p1, Var p2, vf]
-                      val (k1, k2) = (assume (put_i vd1 (Var p1)), assume (put_i vd2 (Var p2)))
-                      val names_ = List.map (fn x => E.not_free_in (is_set [] x) (closed hi)) [w_, z_, t_]
-                      val th = K.put_with (fx :: names_) [k1, k2] (assume (set (Var p1)) :: assume (set (Var p2)) :: sets) (opened low, opened formula, x_, vi)
-                      val th = named_as (unfold (body_variables low) low) (fn w => sub_ w formula x_ vi)
-                                 (named_as (unfold (body_variables formula) formula) (fn w => sub_ (opened low) w x_ vi) th)
-                      val ps = [P1.predicate, P2.predicate]
-                    in impEs (at_with (List.map (is_set []) ps) ps (allSetIs [p1, p2] (impIs [concl k1, concl k2] th))) [h1, h2] end
-                  val same = impEs (at_with [] [r, vi, vc'] D.equal_numbers) [number_r, C.numeral_number (hi, h_name, hc')]
-                  val term_r = E.term_of cr val term_i = E.term_of (closed hi)
-                  fun way (s, t) (hs, ht) e = A.in_pa sets (oimp (result_of hs) (result_of ht)) (App (Known (A.replacement (name x_) s t hs ht), Known e))
-                  val up = way (term_r, term_i) (ht, at_i) same
-                  val down = way (term_i, term_r) (at_i, ht) (L.symmetric [cr, closed hi] same)
-                  val both = impEs (at_with sets [va, result_of hb, low, t] replaced_under_implication) [andE1 equivalent, andE2 equivalent, up, down]
-                  (* g is t --> a *)
-                  val own =
-                    let val p = fresh () val h = assume (sub_ t (Var p) x_ r)
-                        val th = K.put_with [ax] [h] (assume (set (Var p)) :: sets) (oimp t va, oimp (Var p) va, x_, r)
-                    in impE (at_with [P1.least_is_set sets theta] [theta] (allSetI p (impI (concl h) th))) ht end
-                  val e = impEs (at_with sets [x_, r, g, whole, oimp t va] U.substitution_is_unique) [move (fn w => sub_ g w x_ r) same_c hg, own]
-                  val g_code = result_is_code x_ cr whole_code (move (fn w => sub_ g w x_ r) same_c hg)
-                  val n = A.element hn
-                  val fixed = close_def_with [r', b'] (sy "isFixedPoint" [g, n, vf, va])
-                    (exI r' (ex b' (instance_of_fixed (g, n) (vr', vb'))) r (exI b' (instance_of_fixed (g, n) (r, vb')) (result_of hb) (andIs
-                      [number_, sr, hb, move (fn w => shows (oimp w (oimp (result_of hb) va))) e (andE1 both), move (fn w => shows (oimp (oimp (result_of hb) va) w)) e (andE2 both)])))
-                in exI g_ (ex n' (some_goal (Var g_, vn'))) g (exI n' (some_goal (g, vn')) n (andIs [g_code, hn, fixed])) end) end) end)
-        (* the formulas with the numeral i, the number of the code *)
+        (* the formulas with the numeral i *)
         fun with_i (d, code_) h th = put_closed x_ (closed hi) code_ (fn k => impE (allE (result_of k) (allI d (impI (concl h) th))) k)
-        val inner = with_i (d1, code1) h1 (with_i (d2, code2) h2 (given [result_set h1, result_set h2, A.member_set hi, A.member_set hf, A.member_set ha, is_set [] zero] inner))
-        (* the number of the code *)
-        val tree_c = M.code_tree whole_code
-        val th = O.with_number tree_c (fn (hn, h, _) =>
-          let val n = (case A.element h of Node (_, _, [_, n]) => n | _ => raise MKTDS "fixed_points_exist")
-              val th = allSetIs [c', i] (impIs [concl same_c, concl code_c, concl h_name] inner)
-          in impEs (at_with [A.member_set whole_code, A.member_set hn] [whole, n] th) [refl whole, whole_code, h] end)
-        val th = impE (impI (concl N.hc) th) consistent
+        val th = with_i (d1, code1) h1 (with_i (d2, code2) h2 (given (is_set [] zero :: sets0) least_pair_is_fixed))
+        (* i is the number of whole *)
+        val th = O.with_number (M.code_tree whole_code) (fn (hn, h, _) =>
+          impEs (at_with [A.member_set whole_code, A.member_set hn] [whole, element hn] (allSetIs [c', i] (impIs [concl same_c, concl code_c, concl h_name] th)))
+            [refl whole, whole_code, h])
       in allInI f codes (allInI a codes (impIs (List.map concl absent) th)) end
-
   end
 end;

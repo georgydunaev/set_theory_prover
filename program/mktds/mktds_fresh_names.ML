@@ -23,8 +23,6 @@ struct
     val (variable, sub_) = (A.variable, A.substitution)
     val set_of = A.member_set
   in
-    fun given_consistency th = impE (impI (consistent A.pa) th) MKTDSArithmeticModel.arithmetic_is_consistent
-
     (* ---- codes over a class of names ---- *)
     val () = define_form ("isCodeClosedOver", ["r", "n"], conjs
       [all_in y vn (inr (variable vy)), all_in y names (inr (code_const vy)),
@@ -32,7 +30,7 @@ struct
     val () = define_term ("codes_over", ["n"], class x (all r (imp (sy "isCodeClosedOver" [vr, vn]) (mem vx vr))))
     fun codes_over n = sy "codes_over" [n]
     (* |- all c in codes_over(n). p(c), as K.least_induction: a fact about codes_over(n) comes with p *)
-    fun induction_over n = K.least_induction_of (fn k => sy "isCodeClosedOver" [k, n], codes_over n)
+    fun induction_over n = A.least_induction c (fn k => sy "isCodeClosedOver" [k, n], codes_over n)
     (* |- u in codes_over(n), by the clause i, from hs for its parts *)
     fun over_clause n i u hs = A.in_least (u, codes_over n) (is_set (List.map set_of hs) u) (fn (cs, lift) =>
       List.foldl (fn (h, c) => allInE c (case concl h of Node (_, _, [_, t]) => if t = codes_over n then lift h else h | _ => h)) (List.nth (cs, i)) hs)
@@ -87,11 +85,10 @@ struct
     (* ---- for each code there is a parameter that it does not use ----
        Numbers of trees serve as sizes: each parameter with a larger number than some tree t is not used. *)
     val below_ = O.below_
-    val hc = N.hc
     val p0 = A.pa_zero
     fun is s t = E.shows (A.equal s t)
     fun closed_numbers hs = List.map E.closed_numeral hs
-    val not_below_itself = given_consistency                    (* no tree is below itself *)
+    val not_below_itself =                  (* no tree is below itself *)
       let val h = assume (below_ vt vt)
       in allI t (notI (concl h) (O.with_below h (fn (p as (hm, _, _), q, (hl, e)) =>
         let
@@ -99,9 +96,9 @@ struct
           val hs = [E.closed_numeral hm, hl, E.closed_numeral (#1 q)]
           val e = move (fn w => is (A.plus vm (A.succ l')) w) (sym (O.same_number p q)) e
           val e = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [vm, A.succ l', p0] [L.chain hs [e, L.symmetric hs (L.law_at L.plus_zero hs [vm] [])]]
-        in notE (open_def hc) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [l'] [e]) end))) end
+        in N.absurd (bot ()) (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [l'] [e]) end))) end
     fun larger n = ex_in q parameters (ex_in k numerals (conj (has vq vk) (O.less vn vk)))
-    val some_parameter_above = given_consistency                    (* all t in trees. some q in parameters has a larger number *)
+    val some_parameter_above =                  (* all t in trees. some q in parameters has a larger number *)
       let
         fun p n = ex_in q parameters (ex_in k numerals (conj (has vq vk) (O.less n vk)))
         fun intro n (hq, hk, h, d) = exInI q (ex_in k numerals (conj (has vq vk) (O.less n vk))) hq (exInI k (conj (has (element hq) vk) (O.less n vk)) hk (andI2 h d))
@@ -132,7 +129,7 @@ struct
     fun unused_above c t = sy "isUnusedAbove" [c, t]
     fun other_member hy no = let val (y, q) = case concl no of Node (_, _, [Node (_, _, [y, q])]) => (y, q) | _ => raise MKTDS "other_member"
                              in A.into_class (y, other_names q) (set_of hy) (fn goal => by [hy, no] goal) end
-    val codes_have_bounds = given_consistency                       (* all c in codes. some t in trees: c uses no parameter above t *)
+    val codes_have_bounds =                     (* all c in codes. some t in trees: c uses no parameter above t *)
       let
         fun claim c = ex_in t trees (unused_above c vt)
         val hq = assume (mem vq parameters)

@@ -55,7 +55,7 @@ struct
           val hs = [hp, ha]
           val tt = true_tree hs [ta] p_true
           val tz = true_tree hs [ta] p_zero
-      in impIs (List.map concl [tp, ta, h]) (from_listing hs [tp, ta, tt, tz] (p_zero, vp, p_true, va) (true_is_listed hs [tp] vp) (use_law weakened hs [p_true, va] [tt, ta, h])) end)
+      in impIs (List.map concl [tp, ta, h]) (from_listing hs [tp, ta, tt, tz] (p_zero, vp, p_true, va) (true_is_listed hs [tp] vp) (use_law weakened hs [p_true, va] [tt, h])) end)
     val falsity_gives_listed = all_points [w, p, a] (                 (* from a proof w of falsity, each a *)
       let val h = assume (proves_listed (vw, vp, p_bot))
           val goal = listed_provable (vp, va)

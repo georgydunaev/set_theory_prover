@@ -26,7 +26,6 @@ struct
          MKTDSLetterProofs MKTDSLetterStatements
     val [p, q, x] = List.map element [hp, hq, hm]
     val (trees, names) = (M.trees, A.names)
-    val shown = Fr.given_consistency
     val m' = V "m'"
   in
     (* |- all y in names. if y is not n_, y is not free in c; c is a formula without variables.
@@ -52,7 +51,7 @@ struct
         val no = assume (neg (eq vy F.n_))
         val th = truth [M.name_tree hy, hc] ("says_absent", [vy, vc]) [impE (allInE h hy) no]
         val whole = close_def_with [y] (letter_formula (tree_point vc)) (andIs [tree_point_in hc, tree_true hc, allInI y names (impI (concl no) th)])
-      in allI (V "h") (impI (concl h_complete) (allInI c trees (impI (concl h) (shown whole)))) end
+      in allI (V "h") (impI (concl h_complete) (allInI c trees (impI (concl h) whole))) end
     val first_truth_is_letter_formula = allI (V "h") (impI (concl h_complete)
           (impE (allInE (impE (allE (Var (V "h")) trees_are_letter_formulas) h_complete) (tree_is [] (truth_from code_bot))) first_truth_is_open))
 
@@ -72,7 +71,7 @@ struct
         val th = close_def_with [y] (letter_formula (image c)) (andIs [image_point hc, image_tree hc, allInI y names (impI (concl no) th)])
       in move letter_formula next_truth_image th end
     fun for_all_formulas th =
-      allI (V "h") (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_letter] (shown th)))))
+      allI (V "h") (allI m' (allE (Var m') (allI (V "x0") (impIs [concl h_complete, concl h_letter] th))))
     val in_turn_name = for_all_formulas (settled [] (F.name_of turn_name, F.name_of turn_name) next_is_letter_formula)
     val at_each_parameter =
       let val hq' = assume (mem (Var (V "q")) Fr.parameters)

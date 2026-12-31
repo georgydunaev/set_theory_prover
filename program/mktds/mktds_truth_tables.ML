@@ -30,27 +30,25 @@ struct
       in close_def_with [z] (sub (inputs vg) trees) (allInI z (inputs vg) (with_parts h (fn (hn, hv, _, e) => move is_tree (sym e) (input_tree hn hv)))) end
     fun is_input hn hv h =
       let val (n0, v0) = (element hn, element hv) val u = input_ n0 v0
-      in A.into_class (u, inputs vg) (member_set (input_tree hn hv)) (fn goal => case goal of
-           Node (_, [a], [_, q]) => (case q of Node (_, [b], _) => exInI a q hn (case put [] n0 a q of Node (_, _, [_, q']) => exInI b q' hv (andI2 h (refl u)) | _ => wrong ()) | _ => wrong ())
-         | _ => wrong ()) end
+      in A.into_class (u, inputs vg) (member_set (input_tree hn hv)) (give [hn, hv, h, refl u] [n0, v0]) end
     fun given_domain th = impE (impI (concl (assume (sub (inputs vg) trees))) th) inputs_are_trees
     (* the runs of n and v, for an input x of the class *)
     fun parts_run hi rx e hn hv = case leaves hi [tree_of hn, hv, nothing_tree, given_tree hn] (renamed_result e rx) of rn :: rv :: _ => (rn, rv) | _ => wrong ()
     val table_is_lookup =
       let
         fun q x = choice_under whole x (checked vn) (oneg (checked vn))
-        val compare = impE (allE base (MKTDSArithmeticLaws.renamed comparison_program)) context0
+        val compare = given_context context0 comparison_program
         val th = with_opened [compare, equal_is_decided, larger_is_decided, smaller_is_decided] (fn [pc, p1, p2, p3] =>
           exists_program [h_x, hn] [] (pair vz' vn) (q vz') (fn (hi, [rx, rq]) => (fn done =>
             with_parts h_x (fn (hn0, hv0, table_, e) =>
               let
                 val (rn, rv) = parts_run hi rx e hn0 hv0
-                fun outcome_ p with_d facts : outcome =
-                  let fun inp rd ru = pair_run hi ([rn, rv, rq] @ (if with_d then [rd] else []) @ [ru])
+                fun outcome_ p with_d facts : comparison_outcome =
+                  let fun inp rd ru = tuple_run hi ([rn, rv, rq] @ (if with_d then [rd] else []) @ [ru])
                   in {other = fn rd => fn ru => guessed hi (inp rd ru) (#1 p),
                       real = fn (rd, hd_) => fn (ru, h) => fn use => run_program hi p (inp rd ru) ([hn0, hv0, hn] @ (if with_d then [hd_] else []) @ [#result ru]) (facts @ [h])
                         (fn (r, h) => use (r, move (fn x => q x (result_of r)) (sym e) h))} end
-              in run_program hi pc (pair_run hi [both hi (constant hi h0) rq, rn]) [h0, hn, hn0] [] (fn (r, h) =>
+              in run_program hi pc (tuple_run hi [both hi (constant hi h0) rq, rn]) [h0, hn, hn0] [] (fn (r, h) =>
                    three_ways hi r h (outcome_ p1 false [], outcome_ p2 true [], outcome_ p3 true [table_]) done) end)) | _ => wrong) | _ => wrong ())
       in close_def_with [V "k", z', n, w] (sy "isLookup" [whole, inputs vg]) (given_domain th) end
     val number_has_value =
@@ -63,6 +61,6 @@ struct
                    let val (r, h) = value_result hi (whole, input_ (element hn0) (element hv0), v_) (rn, hn0) (r, h) in done (r, move (fn x => q x (result_of r)) (sym e) h) end)) end)) | _ => wrong) | _ => wrong ()))
       in close_def_with [V "k", z', w] (evaluable whole (inputs vg) v_) (given_domain th) end
     val step_is_decided_ =           (* for a table: a program decides "a rule leads to n_" in the context *)
-      impEs (at_with [] [whole, inputs vg] MKTDSStepPrograms.step_is_decidable) [context3, inputs_are_trees, table_is_lookup, number_has_value]
+      by_law MKTDSStepPrograms.step_is_decidable [whole, inputs vg] [setting_intro context3 inputs_are_trees, table_is_lookup, number_has_value]
   end
 end;

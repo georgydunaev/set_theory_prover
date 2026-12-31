@@ -170,7 +170,7 @@ struct
       let val set_ = (one_, one_, zero_)
           val hx = new_point () val h = assume (entry (element hx) set_)
           val both = open_def_with [] h
-          val at_0 = move (fn w => member_of w (one_, one_)) (impE (at_points only_zero [hx]) (andE1 both)) (andE2 both)
+          val at_0 = move (fn w => member_of w (one_, one_)) (impE (iffE1 (at_points MKTDSExtensionOrder.most_zero [hx])) (andE1 both)) (andE2 both)
           val th = raa (step (element hx) set_) (notE zero_is_out at_0)
       in folded_ (computation set_) (allInI (name_of hx) points (impI (concl h) th)) end
     val values_by_rules = List.map (fn r : value_rule =>

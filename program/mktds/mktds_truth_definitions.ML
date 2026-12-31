@@ -73,19 +73,21 @@ struct
       in orE2 th (atom h1) (orE2 rest
            (members (h2, fn (ha, th) => members (th, fn (hb, e) => imp_ (ha, hb, e))))
            (members (h3, fn (hy, th) => members (th, fn (ha, e) => all_ (hy, ha, e))))) end
-    val atoms_are_plain = close_def_with [z] (sub atomic_formulas plain_codes) (allInI z atomic_formulas (andE1 (out (assume (mem vz atomic_formulas)))))
+    (* |- k is part of l, from h: x in k |- x in l *)
+    fun included_in k l f = close_def_with [z] (sub k l) (allInI z k (f (assume (mem vz k))))
+    fun upwards h h' = allInE (open_def h) h'                       (* |- x in l, from |- k is part of l and |- x in k *)
+    val atoms_are_plain = included_in atomic_formulas plain_codes (andE1 o out)
+    val formulas_from_are_plain =                                   (* all l. l part of plain_codes --> formulas_from(l) part of plain_codes *)
+      let val h = assume (sub vl plain_codes)
+          fun is e u = move (fn w => mem w plain_codes) (sym e) u
+          val th = included_in (formulas_from vl) plain_codes (fn hz => by_formula (mem vz plain_codes) hz
+                (andE1 o out, fn (ha, hb, e) => is e (R.over [upwards h ha, upwards h hb] (oimp (element ha) (element hb))),
+                 fn (hy, ha, e) => is e (R.over [hy, upwards h ha] (A.forall (element hy) (element ha)))))
+      in allI l (impI (concl h) th) end
     val levels_are_plain =
       let fun p k = sub k plain_codes
           val base = move p (sym levels_begin) atoms_are_plain
-          fun step hn h =
-            let val l = level (element hn)
-                val hz = assume (mem vz (formulas_from l))
-                val goal = mem vz plain_codes
-                fun up h' = allInE (open_def h) h'
-                fun is u e = move (fn w => mem w plain_codes) (sym e) u
-                val th = by_formula goal hz (fn h => andE1 (out h), fn (ha, hb, e) => is (R.over [up ha, up hb] (oimp (element ha) (element hb))) e,
-                      fn (hy, ha, e) => is (R.over [hy, up ha] (A.forall (element hy) (element ha))) e)
-            in move p (sym (allInE levels_go_on hn)) (close_def_with [z] (sub (formulas_from l) plain_codes) (allInI z (formulas_from l) th)) end
+          fun step hn h = move p (sym (allInE levels_go_on hn)) (impE (allE (level (element hn)) formulas_from_are_plain) h)
       in allInI n omega (W.natural_induction (n, p (level vn)) base step (assume (mem vn omega))) end
     val implications_from =                                         (* all l. a, b in l: a --> b in formulas_from(l) *)
       let val (ha, hb) = (assume (mem va vl), assume (mem vb vl)) val c = oimp va vb
@@ -97,23 +99,24 @@ struct
            Node (_, _, [p, Node (_, _, [q, r])]) => orI2 p (orI2 q (intro_ r [hy, ha] (fn _ => refl c))) | _ => raise MKTDS "generalisations_from")))) end
     val atoms_from = allI l (allInI z atomic_formulas (let val h = assume (mem vz atomic_formulas) in A.into_class (vz, formulas_from vl) (set_of h) (fn goal => case goal of
            Node (_, _, [_, q]) => orI1 q h | _ => raise MKTDS "atoms_from") end))
+    val formulas_from_grow =                                        (* all k l. k part of l --> formulas_from(k) part of formulas_from(l) *)
+      let val (k, vk) = (V "k", Var (V "k"))
+          val h = assume (sub vk vl)
+          fun is e u = move (fn w => mem w (formulas_from vl)) (sym e) u
+          fun at th = MKTDSArithmeticLaws.renamed (allE vl th)
+          val th = included_in (formulas_from vk) (formulas_from vl) (fn hz => by_formula (mem vz (formulas_from vl)) hz
+                (allInE (at atoms_from), fn (ha, hb, e) => is e (allInE (allInE (at implications_from) (upwards h ha)) (upwards h hb)),
+                 fn (hy, ha, e) => is e (allInE (allInE (at generalisations_from) hy) (upwards h ha))))
+      in allIs [k, l] (impI (concl h) th) end
     val levels_grow =                                               (* a formula of level n has the level n + 1 *)
       let
-        fun p k k' = sub k k'
-        fun included f k k' = close_def_with [z] (sub k k') (allInI z k (f (assume (mem vz k))))
-        val base = move (fn w => p w (level (next zero))) (sym levels_begin) (included (fn h =>
-              move (mem vz) (sym (allInE levels_go_on W.zero_natural)) (allInE (allE (level zero) atoms_from) h)) atomic_formulas (level (next zero)))
+        fun grows k = sub (level k) (level (next k))
+        val base = move (fn w => sub (level zero) w) (sym (allInE levels_go_on W.zero_natural))
+              (move (fn w => sub w (formulas_from (level zero))) (sym levels_begin) (included_in atomic_formulas (formulas_from (level zero)) (allInE (allE (level zero) atoms_from))))
         fun step hn h =
-          let val n0 = element hn
-              val (e, e') = (allInE levels_go_on hn, allInE levels_go_on (W.next_natural hn))
-              val (l0, l1) = (level n0, level (next n0))
-              fun up h' = allInE (open_def h) h'
-              val th = included (fn hz =>
-                let val goal = mem vz (formulas_from l1)
-                    fun is u e = move (fn w => mem w (formulas_from l1)) (sym e) u
-                in by_formula goal hz (fn h => allInE (allE l1 atoms_from) h, fn (ha, hb, e) => is (allInE (allInE (allE l1 implications_from) (up ha)) (up hb)) e,
-                     fn (hy, ha, e) => is (allInE (allInE (allE l1 generalisations_from) hy) (up ha)) e) end) (formulas_from l0) (formulas_from l1)
-          in move (fn w => p w (level (next (next n0)))) (sym e) (move (p (formulas_from l0)) (sym e') th) end
-      in allInI n omega (W.natural_induction (n, p (level vn) (level (next vn))) base step (assume (mem vn omega))) end
+          let val (l0, l1) = (level (element hn), level (next (element hn)))
+          in move (fn w => sub l1 w) (sym (allInE levels_go_on (W.next_natural hn)))
+               (move (fn w => sub w (formulas_from l1)) (sym (allInE levels_go_on hn)) (impE (at_with [] [l0, l1] formulas_from_grow) h)) end
+      in allInI n omega (W.natural_induction (n, grows vn) base step (assume (mem vn omega))) end
   end
 end;

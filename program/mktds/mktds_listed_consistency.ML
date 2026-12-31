@@ -58,7 +58,7 @@ struct
             val th = move (fn w => LX.listed_provable (w, MKTDSExtensionPoints.point r)) (sym (OP.point_of_quotation (s, tp))) th
             val reading_ = R.reading (R.environment_of []) (LP.code_listed_provable (s, r))
           in impE (iffE2 reading_) (renamed_to (#2 (F.sides reading_)) th) end)
-        val th = shown (proved_by_completeness (plain_implication (pi, ps)) th)
+        val th = (proved_by_completeness (plain_implication (pi, ps)) th)
       in OP.at_quotations (OP.for_closed [hr, hs] (impIs [OP.own (r, code_bot), OP.own (s, vp)] th)) [hbot, tp] end
     val inconsistency = LP.code_listed_provable (Pr.quotation vp, Pr.quotation code_bot)
     val consistency = oneg inconsistency                     (* "falsity is not provable from the axioms that p lists" *)

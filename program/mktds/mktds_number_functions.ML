@@ -47,7 +47,7 @@ struct
             fun zero_or_not (hk, e_k) on_zero = by_numeral_cases (eq a b) hk on_zero (fn (hi, e_i) => let val hs = closed_of (hi :: hk :: all)
                   in no_successor (eq a b) hs (plus (element hi) y) (L.chain hs [L.symmetric hs (L.law_at L.succ_plus hs [element hi, y] []),
                        move (fn u => is (plus u y) n0) (trans e_k e_i) sum_0]) end)
-            val th1 = members (assume (case_ 0), fn (hk, e_k) => zero_or_not (hk, use_numbers (andE1 (#fact c1)) [hk] [e_k]) (fn e_0 =>
+            val th1 = members (open_def (assume (case_ 0)), fn (hk, e_k) => zero_or_not (hk, use_numbers (andE1 (#fact c1)) [hk] [e_k]) (fn e_0 =>
                   same_numeral (ha, hb) (L.chain hs [L.symmetric hs self, move (fn u => is (plus a u) b) e_0 e_k])))
             val th2 = members (assume (case_ 1), fn (hk, e_k) =>
                   let val e_y = use_numbers (andE1 (#fact c2)) [hS hk] [e_k] val hs = closed_of (hk :: all) val k = element hk
@@ -174,7 +174,7 @@ struct
                 val r = P.after tn (P.both tn (P.input tn) (P.constant tn (M.tree [] zero))) (hq, allInE T.numerals_are_trees hv, c')
             in close_def_with [j, n1] (primitive_recursive vg) (exInI j (all_in n1 numerals (T.computes vj vn1 v)) (#program r) (all_numbers
                 [n1] (#computes r))) end))
-      in MKTDSFreshNames.given_consistency (allI g (impI (concl h) (iffI (impI (concl h1) first) (impI (concl h2) second)))) end
+      in (allI g (impI (concl h) (iffI (impI (concl h1) first) (impI (concl h2) second)))) end
 
     (* ---- the selector for the consistency of PA ---- *)
     val selector = sy "least_proof_selector" []

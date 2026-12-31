@@ -60,7 +60,7 @@ struct
                   L.law_at L.plus_equal hs [times s s, times s (succ m), succ a, succ a]
                     [L.law_at L.times_equal hs [s, s, s, succ m] [L.reflexive hs s, s_m], L.reflexive hs (succ a)], L.calculate hs u' (plus b (succ rest))])
                         end))
-      in MKTDSFreshNames.given_consistency (all_numbers [v1, w1, n1] (impI (concl h) (andI2 first second))) end
+      in (all_numbers [v1, w1, n1] (impI (concl h) (andI2 first second))) end
 
     (* ---- a function with one value ---- *)
     fun constant_fact k [_] w = eq w k | constant_fact _ _ _ = raise MKTDS "constant_fact"
@@ -117,7 +117,7 @@ struct
                      val c4' = move (fn w => ncomputes (element (#program left_)) (pair w zero) (element hy)) e (#computes c4)
                      val e1 = one_value (#program left_ :: all) (c4', #computes c2)
                  in move (finds q (succ vd1) vn1) (trans e1 (one_value (hq :: all) (cx, c))) cy end)))) end
-      in MKTDSFreshNames.given_consistency (exInI p1 (sy "isNumberLookup" [vp1]) hq (close_def_with [d1, n1, v1, w1, u1] (sy "isNumberLookup" [q])
+      in (exInI p1 (sy "isNumberLookup" [vp1]) hq (close_def_with [d1, n1, v1, w1, u1] (sy "isNumberLookup" [q])
            (andIs [total, first, next]))) end))
   end
 end;

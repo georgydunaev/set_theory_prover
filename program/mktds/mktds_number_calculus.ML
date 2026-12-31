@@ -19,7 +19,6 @@ struct
     val (p, w0) = (V "p0", V "w0")          (* [WHY] names that no formula about a value uses *)
   in
     fun is s t = E.shows (A.equal s t)
-    val hc = N.hc
     val n0 = A.pa_zero
     val h0 = E.zero_numeral
     val hS = E.succ_numeral
@@ -28,7 +27,7 @@ struct
         Node ("Proves", _, [_, Node ("pa_eq", _, [s, t])]) => (s, t) | _ => wrong "sides"
     fun equal_terms hs e = move (fn w => is (left_side e) w) e (L.reflexive (closed_of hs) (left_side e))      (* from |- s = t *)
     (* |- s = t for numerals, from |- PA proves s = t *)
-    fun same_numeral (hs, ht) e = impEs (List.foldl (fn (h, th) => allInE th h) (L.renamed (impE M.numerals_are_different hc)) [hs, ht]) [e]
+    fun same_numeral (hs, ht) e = impEs (List.foldl (fn (h, th) => allInE th h) (L.renamed MKTDSArithmeticSets.numerals_are_different) [hs, ht]) [e]
     val argument_names = List.map (fn i => V ("m" ^ Int.toString i)) [1, 2, 3, 4, 5, 6]
 
     type known = {program : thm, law : thm, arity : int}
@@ -126,7 +125,7 @@ struct
           val x = assume (is_number (Var (hd argument_names)))
       in {program = hp, arity = k + 1, law = List.foldr (fn (x, th) => allInI x numerals th) (allInE th x) (List.take (argument_names, k + 1))} : known end
     (* a theorem that such a function exists, without its long program, and its use *)
-    fun exists_function k fact (f : known) = MKTDSFreshNames.given_consistency (exInI p (value_form k fact (Var p)) (#program f) (#law f))
+    fun exists_function k fact (f : known) = (exInI p (value_form k fact (Var p)) (#program f) (#law f))
     fun with_function (k, th) use = members (th, fn (hp, law) => use ({program = hp, arity = k, law = law} : known))
 
     (* ---- sums and products ---- *)

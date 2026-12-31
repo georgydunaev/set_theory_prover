@@ -168,7 +168,7 @@ struct
                              L.rewritten hs [ex_] (plus (plus va1 vb1) (plus va1 vb1))]
                  fun case_ y th = case concl th of Node ("Or", _, [p, q]) => List.nth ([p, q], y) | _ => wrong ()
                  val compared = allInE (allInE D.numerals_compare hx) hw            (* d + y = x or x + S(z) = d *)
-                 val c1 = members (assume (case_ 0 compared), fn (hy, e3) => by_numeral_cases goal hy
+                 val c1 = members (open_def (assume (case_ 0 compared)), fn (hy, e3) => by_numeral_cases goal hy
                        (fn e_0 => let val e3 = move (fn u => is (plus d u) x) e_0 e3
                                   in L.chain hs [ex_, L.symmetric hs e3, L.law_at L.plus_zero hs [d] []] end)
                        (fn (hk, e_k) => let val hs = closed_of (hk :: hy :: all) val e3 = move (fn u => is (plus d u) x) e_k e3

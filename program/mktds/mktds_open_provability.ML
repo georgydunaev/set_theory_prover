@@ -47,7 +47,7 @@ struct
                 val n = element hn
             in cut_members (at_points numerals_exist [hn], fn (hq, kq) =>
                  let val tq = #is_tree (numeral_term [hq, hn] kq)
-                     val th = use_law provable_everywhere [hq, tree_point_in ha] [tree_point va, element hq] [is_tree ha, tq, th]
+                     val th = use_law provable_everywhere [hq, tree_point_in ha] [tree_point va, element hq] [tq, th]
                  in renamed_to q (move (fn w => provable_at w n) (sym e) (at_intro (tree_point va) n hq kq th)) end) end)
       in allInI a M.trees (for_closed [hr] (impIs [own (r, va), concl h] th)) end
     val detachment_at_numerals =         (* a and c in trees; r, r', r'' the quotations of a --> c, a and c *)

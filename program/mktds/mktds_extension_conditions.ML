@@ -37,7 +37,7 @@ struct
         val holds_ = impE (iffE2 provable_reading) (provable_by hx p)
         val said = impE (iffE1 (R.reading (R.environment_of []) (Pr.provable r_))) holds_
         val th = allInI x points (impI given_ (renamed_to goal said))
-        val th = E.given [A.member_set R.closed_variable] (shown (proved_by_completeness hc (impE (iffE2 i) th)))
+        val th = E.given [A.member_set R.closed_variable] (proved_by_completeness hc (impE (iffE2 i) th))
       in allInI (V "r") E.closed_terms (andI2 (E.given [A.member_set R.closed_variable] hc) th) end
     val third_derivability_condition =              (* all sets a. PA proves box(a) --> box(box(a)) *)
       let
@@ -82,6 +82,6 @@ struct
                 val th = move (fn w => provable_point (tree_point w)) (sym (box_def va)) th
                 val th = move (fn w => provable_point (tree_point w)) (sym (TP.is_part (M.code_tree (R.plain_is_code pa_)))) th
               in impE (iffE2 (box_meaning sb)) th end) end))
-      in allSetIs [V "a"] (E.given (sb :: List.map A.member_set [closed_r, ta, t_r, t_b]) (shown (proved_by_completeness (plain_implication (pa_, pbb)) th))) end
+      in allSetIs [V "a"] (E.given (sb :: List.map A.member_set [closed_r, ta, t_r, t_b]) (proved_by_completeness (plain_implication (pa_, pbb)) th)) end
   end
 end;

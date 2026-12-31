@@ -28,7 +28,7 @@ struct
     (* use gets the run of the value f(ns) and |- PA proves that this is the value *)
     fun with_function hi p f (ns : (run * thm) list) use =
       let val hns = List.map #2 ns
-      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_found hi r h (fn ((rq, hq), (_, h)) =>
+      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_numeral hi r h (fn ((rq, hq), (_, h)) =>
            use ((rq, hq), shown_at_nothing (hq :: hns) (value_is (List.map element hns) f (element hq)) h))) end
 
     (* ---- the number of the numeral of n ---- *)
@@ -49,7 +49,7 @@ struct
 
     fun with_function_proof hi p f (ns : (run * thm) list) use =       (* as with_function, with the run of the proof *)
       let val hns = List.map #2 ns
-      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_found hi r h use) end
+      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_numeral hi r h use) end
     (* the two cases of a disjunction p or q *)
     fun cases_ h f g = let val (p, q) = case concl h of Node (_, _, [p, q]) => (p, q) | _ => wrong () in orE2 h (f (assume p)) (g (assume q)) end
   end
