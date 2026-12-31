@@ -125,3 +125,35 @@ Schema ends_near : |last_end - first_end| <= t * C :=
       (fle_add_both K (t * C) (t * C) (s * (rate_of last_end + rate_of first_end)) o (fle_refl K (t * C)) (snd (snd m)))))
     (short_time K (half * t) (rate_of last_end + rate_of first_end) o (half_time_positive K t t0) (fadd_nonneg K (rate_of last_end) (rate_of first_end) (last_end_rate_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0) (first_end_rate_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v v' ou ou' ov ov' ku ku' kv kv' l1 l2 l3 l4 t t0 C middle C0)) o0)))) ;
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema half_leaves_room (t s : Scalar) (l : s <= half * t) : s <= t - s :=
+  (fle_eq K (s + (s + (-(s)))) s (half * t + (half * t + (-(s)))) (t - s) (calc s + (s + (-(s))) = s by algebra) (calc half * t + (half * t + (-(s))) = half * t + half * t + (-(s)) by algebra = t - s by (eq_map Scalar Scalar (z. z + (-(s))) (half * t + half * t) t (fhalf_sum K t)))
+    (fle_add_both K s (half * t) (s + (-(s))) (half * t + (-(s))) l (fle_add K s (half * t) (-(s)) l))) ;
+Schema less_removed (t s : Scalar) (s0 : 0 < s) : t - s < t := (transport Scalar (z. t - s < z) (t - s + s) t (calc t - s + s = t by algebra) (fabove K (t - s) s s0)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (S S' : TimeFamily K E) (W : Fun K E E) (lS : FamilyLinear K E S) (lS' : FamilyLinear K E S')
+  (gS : IsSemigroup K E S) (gS' : IsSemigroup K E S') (cS : StronglyContinuous K E S) (cS' : StronglyContinuous K E S') (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M))
+  (bS : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (S r) (finv K (d r)))) (bS' : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (S' r) (finv K (d r))))
+  (sy' : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S' h) x) y) (g x ((S' h) y))))) (c t : (rel (ring K))) (c0 : (fle K (rzero (ring K)) c)) (t0 : (flt K (rzero (ring K)) t)) (near : (AreNear em K complete E (x. y. g x y) ig S S' W lS lS' c t)) (slope : (HasDifferenceSlope em K complete E (x. y. g x y) ig S S' W lS lS'))
+  (u v : Path K E) (ou : (IsOrbit K E S u)) (ov : (IsOrbit K E S' v)) (C : (rel (ring K))) (bound : (Forall (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) (l : (flt K r t)) -> (fle K (fabs K (g (W (u r)) (v (rsub (ring K) t r)))) C))) ;
+open normed_signs K ;
+Schema mirrored_orbit (p q : Scalar) (pq : p <= q) (qt : q < t) : v (t - p) =_E (S' (q - p)) (v (t - q)) :=
+  (eq_trans (Vec E) (v (t - p)) ((S' (t - p - (t - q))) (v (t - q))) ((S' (q - p)) (v (t - q))) (row_orbit_later K E S' v ov (t - q) (t - p) (fsub_pos K q t qt) (sub_falls K E t p q pq))
+    (eq_map Scalar (Vec E) (z. (S' z) (v (t - q))) (t - p - (t - q)) (q - p) (calc t - p - (t - q) = q - p by algebra))) ;
+Schema middle_growth (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |g (u (t - s)) (v (t - (t - s))) - g (u s) (v (t - s))| <= (t - s - s) * C :=
+  ((fn (sb : s <= t - s) (bt : t - s < t) =>
+    (pair_growth em K complete E (x. y. g x y) ig S S' W lS lS' sy' c t c0 near slope s (t - s) (fst s0) sb (fst bt) u (fn (p : Scalar) => v (t - p))
+      (fn (p q : Scalar) (ap : s <= p) (pq : p <= q) (qb : q <= t - s) => (row_orbit_later K E S u ou p q (flt_le_trans K 0 s p s0 ap) pq)) (fn (p q : Scalar) (ap : s <= p) (pq : p <= q) (qb : q <= t - s) => (mirrored_orbit em K complete E (x. y. g x y) ig S S' W lS lS' gS gS' cS cS' M d i M0 bS bS' sy' c t c0 t0 near slope u v ou ov C bound p q pq (fle_lt_trans K q (t - s) t qb bt)))
+      (row_orbit_continuous K E S u ou lS gS cS M d i M0 bS s (t - s) s0 sb) (row_orbit_mirrored_continuous K E S' v ov lS' gS' cS' M d i M0 bS' t s (t - s) bt sb) C
+      (fn (r : Scalar) (ar : s <= r) (rb : r <= t - s) => (bound r (flt_le_trans K 0 s r s0 ar) (fle_lt_trans K r (t - s) t rb bt)))))
+    (half_leaves_room K t s l) (less_removed K t s s0)) ;
+Schema bound_is_nonneg : 0 <= C := (fle_trans K 0 (|g (W (u (half * t))) (v (t - half * t))|) C (fabs_nonneg K (g (W (u (half * t))) (v (t - half * t)))) (bound (half * t) (half_time_positive K t t0) (half_below_itself K t t0))) ;
+Section (D : (Pi (x : (el (vecs E))) -> prop)) (pos : (Forall (x y : (el (vecs E))) (a : D x) (b : D y) -> (fle K (rzero (ring K)) (g x y)))) (sy : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S h) x) y) (g x ((S h) y))))) (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a))
+  (u' v0 : Path K E) (ou' : (IsOrbit K E S' u')) (ov0 : (IsOrbit K E S v0)) (ku : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u s))) (ku' : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u' s))) (kv0 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (v0 s))) (kv : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (v s))) (l1 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u s)) (gneg (vecs E) (u' s))))) (l2 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u' s)) (gneg (vecs E) (u s))))) (l3 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (v0 s)) (gneg (vecs E) (v s))))) (l4 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (v s)) (gneg (vecs E) (v0 s))))) ;
+Schema orbit_pairs_near : |g (v0 (half * t)) (u (half * t)) - g (u' (half * t)) (v (half * t))| <= t * C :=
+  (ends_near em K complete E (x. y. g x y) ig D pos e e0 a j S S' sy sy' u u' v0 v ou ou' ov0 ov ku ku' kv0 kv l1 l2 l3 l4 t t0 C (fn (s : Scalar) (s0 : 0 < s) (l : s <= half * t) => (middle_growth em K complete E (x. y. g x y) ig S S' W lS lS' gS gS' cS cS' M d i M0 bS bS' sy' c t c0 t0 near slope u v ou ov C bound s s0 l)) (bound_is_nonneg em K complete E (x. y. g x y) ig S S' W lS lS' gS gS' cS cS' M d i M0 bS bS' sy' c t c0 t0 near slope u v ou ov C bound)) ;
+End ;
+End ;
