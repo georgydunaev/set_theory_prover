@@ -443,6 +443,7 @@ test_write_reports
   test_verified_theorems
   test_obt_labels
   test_obt_extract
+  test_sml_to_obt
   test_obt_run
   test_obt_warnings
   test_obt_termination
