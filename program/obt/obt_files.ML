@@ -30,25 +30,47 @@ struct
         in (List.mapPartial cited blocks @ names, blocks :: read) end
     in List.rev (#2 (List.foldl one ([], []) texts)) end
 
-  (* What a file finds after the files it uses: the names it may cite, their theory, and why they do not fit together. *)
-  type After = { cited : string list, theory : Theory, clash : string option }
+  (* What a file finds after the files it uses: the names it may cite, their theory, and why they do not fit together;
+     blocks: those of the last of these files, its theorems as theorems, because a warning speaks about axioms only. *)
+  type After = { cited : string list, theory : Theory, clash : string option, blocks : Block list }
 
-  val nothing : After = { cited = [], theory = empty, clash = NONE }
+  val nothing : After = { cited = [], theory = empty, clash = NONE, blocks = [] }
 
   (* after one more used file *)
-  fun useFile ({ cited = names, theory, clash } : After, text : string) : After =
+  fun useFile ({ cited = names, theory, clash, ... } : After, text : string) : After =
     let
       val blocks = readAfter names text
       val names' = List.mapPartial cited blocks @ names
     in
-      if isSome clash then { cited = names', theory = theory, clash = clash } else
+      if isSome clash then { cited = names', theory = theory, clash = clash, blocks = blocks } else
       let val (theory', verdicts) = checkFrom theory (List.map withoutProof blocks)
-      in { cited = names', theory = theory',
+      in { cited = names', theory = theory', blocks = blocks,
            clash = case List.find (fn (v : Verdict) => isSome (#problem v)) verdicts of
                        SOME { block, problem, ... } => SOME ("the used files do not fit together: " ^ block ^ ": " ^ valOf problem)
                      | NONE => NONE }
       end
     end
+
+  (* Used files that were read one after the other: the text of each, and what stands after it.
+     [WHY] checkFrom goes through the blocks from left to right, and a Theory is a value that nothing changes. So files
+     whose lists of used texts begin alike share the theory of that beginning, and only then: a theory depends on the order
+     of its rules. The texts are kept to be compared: what is known of an old text is never used for a new one. *)
+  type Kept = (string * After) list
+
+  fun lastOf (kept : Kept) : After = case List.rev kept of (_, last) :: _ => last | [] => nothing
+
+  (* the used texts, and for as many of them as possible what one of the lists `known` has *)
+  fun useFiles (known : Kept list) (used : string list) : Kept =
+    let
+      fun alike ((text, _) :: kept, text' :: rest) = if text = text' then 1 + alike (kept, rest) else 0
+        | alike _ = 0
+      val best = List.foldl (fn (kept, best) => if alike (kept, used) > alike (best, used) then kept else best) [] known
+      fun along (_, _, []) = []
+        | along (before', (text, after) :: kept, used :: rest) =
+            if text = used then (text, after) :: along (after, kept, rest) else along (before', [], used :: rest)
+        | along (before', [], used :: rest) =
+            let val after = useFile (before', used) in (used, after) :: along (after, [], rest) end
+    in along (nothing, best, used) end
 
   fun proved (TheoremBlock (n, _, _)) = SOME (n, "Theorem")
     | proved (SchemaBlock (n, _, _, _)) = SOME (n, "Schema")
@@ -59,7 +81,7 @@ struct
      out: ObtFill.fill of obt_fill.ML. [WHY] It is no part of what is trusted, so checkFrom judges the block that it gives; a block with
      another statement than that of the text, or an axiom in its place, would be a mistake that no check of a proof finds, so that is compared here.
      It is an argument, because the programs that only read files, and need no proofs, do not load it. *)
-  fun check (fill : Theory -> Block -> Block) ({ cited = names, theory, clash } : After, text : string) : Verdict list =
+  fun check (fill : Theory -> Block -> Block) ({ cited = names, theory, clash, ... } : After, text : string) : Verdict list =
     let
       fun one (block, (theory, verdicts)) =
         let
@@ -80,22 +102,13 @@ struct
     in case clash of SOME m => raise ObtError m | NONE => List.rev (#2 (List.foldl one (theory, []) blocks)) end
 
   (* Checks files, each given as (its number, the texts it uses, its text), the used texts in an order in which each stands
-     after those it uses, and reports each at once.
-     [WHY] checkFrom goes through the blocks from left to right, and a Theory is a value that nothing changes. So files
-     whose lists of used texts begin alike share the theory of that beginning, and only then: a theory depends on the order
-     of its rules. One such list is kept; neighbours should begin alike. *)
-  fun checkEach fill (report : int * Verdict list -> unit) (files : (int * string list * string) list) : unit =
+     after those it uses, and reports each at once. The used texts of the file before are kept, so neighbours should begin alike;
+     fill: as in `check`. saved: those of an earlier process. keep: gets the number and the used texts of each file before the file is checked. *)
+  fun checkEach { fill : Theory -> Block -> Block, saved : Kept, keep : int * Kept -> unit, report : int * Verdict list -> unit } (files : (int * string list * string) list) : unit =
     let
-      fun along (_, _, []) = []
-        | along (before', (text, after) :: kept, used :: rest) =
-            if text = used then (text, after) :: along (after, kept, rest) else along (before', [], used :: rest)
-        | along (before', [], used :: rest) =
-            let val after = useFile (before', used) in (used, after) :: along (after, [], rest) end
       fun one ((number, used, text), kept) =
-        let
-          val kept' = along (nothing, kept, used)
-          val after = case List.rev kept' of (_, last) :: _ => last | [] => nothing
-        in report (number, check fill (after, text)); kept' end
+        let val kept' = useFiles [kept, saved] used
+        in keep (number, kept'); report (number, check fill (lastOf kept', text)); kept' end
         handle ObtError m => (report (number, [{ block = "file", part = "syntax", kind = "file", problem = SOME m }]); kept)
     in ignore (List.foldl one [] files) end
 end;

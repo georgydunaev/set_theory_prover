@@ -60,7 +60,7 @@ def text_files(texts):
 
 def check(texts, fresh, lane):
     """(the lines of the report, the number of files that failed)"""
-    files, paths, rows, failures = theory_files.Files(), list(text_files(texts)), [], 0
+    files, paths, rows, failures = theory_files.Files(stored=not fresh), list(text_files(texts)), [], 0
 
     def turn():
         return lock(os.path.join(TESTING, "poly.lock")) if lane else contextlib.nullcontext()
@@ -71,7 +71,7 @@ def check(texts, fresh, lane):
     together = list(together)
     while len(together) > 1:
         with turn():
-            together = check_together(files, together, SECONDS, HEAP_MB)
+            together = check_together(files, together, SECONDS, HEAP_MB, stored=not fresh)
     for path in paths:
         shown = os.path.relpath(path, REPO)
         with turn():

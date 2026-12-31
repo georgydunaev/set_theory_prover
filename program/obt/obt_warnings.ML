@@ -486,18 +486,18 @@ struct
 
   (* ---- a file ---- *)
 
-  (* The warnings on the file `text`, which uses the files `used`, as in ObtFiles.checkEach; the type checker accepts them all. *)
-  fun warnings (used : string list, text : string) : Warning list =
+  (* The warnings on the file `text`, which uses the files that `used` stands for; the type checker accepts them all. *)
+  fun warnings (used : ObtFiles.Kept, text : string) : Warning list =
     let
-      val all = ObtFiles.readAll (used @ [text])
-      val before' = List.concat (List.take (all, length used))
-      val own = List.last all
+      val { cited, theory = usedTheory, ... } = ObtFiles.lastOf used
+      val before' = List.concat (List.map (#blocks o #2) used)
+      val own = readAfter cited text
       val d = declared (before', own)
       val made = ref (NONE : Theory option)
       fun theory () =
         case !made of
             SOME th => th
-          | NONE => let val th = #1 (checkFrom empty (List.map ObtFiles.withoutProof (before' @ own))) in made := SOME th; th end
+          | NONE => let val th = #1 (checkFrom usedTheory (List.map ObtFiles.withoutProof own)) in made := SOME th; th end
       fun constants (ConstBlock (typings, _)) = typings
         | constants _ = []
     in List.concat (List.map useless own) @ List.concat (List.map (risky theory (before' @ own)) own) @ List.mapPartial (missingCase d) (List.concat (List.map constants own)) @ overlaps theory d end

@@ -37,6 +37,8 @@ class CheckChanges(unittest.TestCase):
         name = "texts/differential_geometry/chart_model.obt"
         path = str(REPO / name)
         self.assertEqual(check_changes.users([name]), [])    # as it is at HEAD, or changed in nothing that others see
+        signs = "texts/common/abelian_group.obt"    # a file with a Notation
+        self.assertFalse(check_changes.seen_change(str(REPO / signs), theory_files.Files(), theory_files.Files()))
         text = Path(path).read_text(encoding="utf-8")
 
         class Edited(theory_files.Files):

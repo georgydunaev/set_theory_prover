@@ -162,10 +162,10 @@ def cmd_termination(target: str, as_json: bool) -> int:
     return 0
 
 
-def check_obt(path: str, as_json: bool = False) -> int:
-    """Check a theory file by its own rules."""
-    abs_path, files = os.path.abspath(path), theory_files.Files()
-    blocks = obt_verdicts(abs_path, files=files)
+def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
+    """Check a theory file by its own rules. fresh: with all files that it uses, and with nothing that earlier checks have saved."""
+    abs_path, files = os.path.abspath(path), theory_files.Files(stored=not fresh)
+    blocks = obt_verdicts(abs_path, files=files, fresh=fresh)
     if blocks is None:
         return 1
     failed = [b for b in blocks if b["problem"]]
@@ -443,6 +443,7 @@ def cmd_compile(
     file_path: str,
     as_json: bool = False,
     strict: bool = False,
+    fresh: bool = False,
 ) -> int:
     resolved = resolve_file_path(file_path)
     if not resolved:
@@ -451,6 +452,9 @@ def cmd_compile(
     abs_path = resolved
     if strict and not abs_path.endswith(".mktd3"):
         print("--strict applies to .mktd3 sources", file=sys.stderr)
+        return 2
+    if fresh and not abs_path.endswith(".obt"):
+        print("--fresh applies to .obt sources", file=sys.stderr)
         return 2
 
     if abs_path.endswith(".mktd3"):
@@ -541,7 +545,7 @@ def cmd_compile(
         return check_mktd1(file_path, as_json)
 
     if abs_path.endswith(".obt"):
-        return check_obt(file_path, as_json)
+        return check_obt(file_path, as_json, fresh)
 
     if abs_path.endswith(".odl"):
         return check_odl(abs_path, as_json)
@@ -568,6 +572,7 @@ def argument_parser() -> argparse.ArgumentParser:
     def check_options(p):
         p.add_argument("--strict", action="store_true", help="also check each theorem of a .mktd3 file against the rules of MKTD2")
         p.add_argument("--json", action="store_true", help="print JSON")
+        p.add_argument("--fresh", action="store_true", help="check a .obt file and all that it uses anew, with nothing that earlier checks have saved")
 
     p = sub.add_parser("check", help="check a .mktd1, .mktd3, .obt or .odl file, or run a .ML file; without a file, check what has changed since main (--list, --base COMMIT)")
     p.add_argument("target")
@@ -623,7 +628,7 @@ def main(argv=None) -> int:
     if args.command == "obt":
         return cmd_obt(args.source, args.output)
     if args.command == "check":
-        return cmd_compile(args.target, as_json=args.json, strict=args.strict)
+        return cmd_compile(args.target, as_json=args.json, strict=args.strict, fresh=args.fresh)
     if args.command == "extract" and args.target.endswith(".obt"):
         return cmd_extract_obt(args.target, args.entry, args.output)
     if args.command in ("inspect", "interpret", "extract"):
@@ -637,16 +642,18 @@ def main(argv=None) -> int:
     if args.target.endswith(".odl") and not args.json:
         if args.strict:
             parser.error("--strict does not apply to ODL")
+        if args.fresh:
+            parser.error("--fresh applies to .obt sources")
         return cmd_odl_compile(args.target, entry, args.language, args.output)
     if args.target.endswith(".obt") and args.output is not None:
-        if entry is not None or args.strict or args.json:
+        if entry is not None or args.strict or args.json or args.fresh:
             parser.error("a theory file is compiled with -o only; its entry is main")
         return cmd_compile_obt(args.target, args.output, args.language)
     if args.target.endswith(".obt") and args.language != "sml":
         parser.error("--target needs -o for a theory file")
     if entry is not None or args.output is not None:
         parser.error("an entry name applies only to ODL sources, and -o to ODL and .obt sources")
-    return cmd_compile(args.target, as_json=args.json, strict=args.strict)
+    return cmd_compile(args.target, as_json=args.json, strict=args.strict, fresh=args.fresh)
 
 
 if __name__ == "__main__":
