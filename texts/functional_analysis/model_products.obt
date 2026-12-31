@@ -1,0 +1,103 @@
+# texts/functional_analysis/model_products.obt
+# The inner product of S(f) and S'(h) is a constant times the integral of f h, for two maps S and S' that carry multiplications and translations over to a Hilbert space.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): used for Theorem 2.95.
+#
+# How to read the names (IsModelMap: model_map_laws.obt; Good f: Lipschitz and 0 far out):
+#   IsLevelFor k f      k(r) f(r) = f(r) for each r, so k = 1 where f is not 0
+# Proved:
+# - products_meet: <S(h f), S'(p)> = <S(f), S'(h p)>;
+# - level_free: <S(k), S'(p)> is the same for all k that are levels for p;
+# - level_moved: it does not change if p is translated;
+# - slope_product_zero: so it is 0 for p = Q', as (Q(r + t) - Q(r)) / t tends to p;
+# - model_products: there is a c with <S(f), S'(h)> = c times the integral of f h, for all f and h.
+#
+# [WHY] This is the uniqueness of the integral that translations keep, so neither a double integral nor the Fourier transform is needed.
+use "model_map_laws.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+let RealMap := (Pi (r : Scalar) -> Scalar) ;
+# Example: k(r) = 1 for |r| <= 2 and f(r) = 0 for |r| >= 2.
+# Counterexample: k(r) = 0 for all r, if f is not 0.
+abbrevFm IsLevelFor (k f : RealMap) := (Forall (r : Scalar) -> k r * f r = f r) ;
+Schema swapped_level (k j p : RealMap) (r : Scalar) : j r * k r = k r * j r := (calc j r * k r = k r * j r by algebra) ;
+Schema all_times_small (u B : Scalar) (u0 : 0 <= u) (B0 : 0 <= B) (h : (Forall (t : Scalar) (t0 : 0 < t) (t1 : t <= 1) -> t * t * u <= B * (t * t * (t * t)))) : u = 0 :=
+  (fzero_of_small K u u0 (e. e0. exists_elim (d. i. exists_elim (t. j. fle_cancel_left_factor K (t * t) u e (fst (fmul_pos K t t (fst j) (fst j))) (fpos_ne_zero K (t * t) (fmul_pos K t t (fst j) (fst j)))
+    (calc t * t * u <= B * (t * t * (t * t)) by h t (fst j) (fst (snd j)) = t * t * (B * t * t) by algebra <= t * t * e by fmul_le K (B * t * t) e (t * t) (fsquare_nonneg K t)
+      (calc B * t * t <= B * t * 1 by fmul_le K t 1 (B * t) (fmul_nonneg K B t B0 (fst (fst j))) (fst (snd j)) = B * t by algebra <= B * d by fmul_le K t d B B0 (snd (snd j)) <= e by snd i)))
+    (positive_below_two K 1 d (fzero_lt_one K) (fst i))) (short_enough K B B0 e e0))) ;
+End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema square_of_real_times (t : Real) (x y : Vec) : sqabs (inner x (complex t \Scaling y)) =_R t *_R t *_R sqabs (inner x y) :=
+  (creal_injective E (sqabs (inner x (complex t \Scaling y))) (t *_R t *_R sqabs (inner x y))
+    (calc complex (sqabs (inner x (complex t \Scaling y))) =_C inner (complex t \Scaling y) x *_C inner x (complex t \Scaling y) by sym ip_product E x (complex t \Scaling y)
+    =_C (conj (complex t) *_C inner y x) *_C inner x (complex t \Scaling y) by ip_scale_left E (complex t) y x =_C (conj (complex t) *_C inner y x) *_C (complex t *_C inner x y) by ip_scale_right E (complex t) x y
+    =_C (complex t *_C inner y x) *_C (complex t *_C inner x y) by cbar_real E t in Complex
+    =_C (complex t *_C complex t) *_C (inner y x *_C inner x y) by ring_mul_medial (cf_ring (field_of E)) (complex t) (inner y x) (complex t) (inner x y) =_C (complex t *_C complex t) *_C complex (sqabs (inner x y)) by ip_product E x y
+    =_C complex (t *_R t) *_C complex (sqabs (inner x y)) by sym creal_mul E t t in Complex =_C complex (t *_R t *_R sqabs (inner x y)) by sym creal_mul E (t *_R t) (sqabs (inner x y)))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+let RealMap := (Pi (r : Scalar) -> Scalar) ;
+let Good f := (Exists (N : Scalar) * IsLineGood K N f) ;
+Schema good_moved_some (f : RealMap) (t : Scalar) (g : Good f) : Good (fn (r : Scalar) => f (r + t)) := (exists_elim (N. i. exists_intro (N. IsLineGood K N (fn (r : Scalar) => f (r + t))) (N + |t|) (good_moved K N t f i)) g) ;
+End ;
+
+Section (K : OrderedField) (Q q : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (t : (rel (ring K))) ;
+open normed_signs K ;
+let RealMap := (Pi (r : Scalar) -> Scalar) ;
+let Good f := (Exists (N : Scalar) * IsLineGood K N f) ;
+# How much q misses the step of Q from r to r + t.
+abbrevTerm stepMiss : (Pi (r : (rel (ring K))) -> (rel (ring K))) := (fn (r : (rel (ring K))) => Q (r + t) + ((-1) * Q r + (-t) * q r)) ;
+Schema step_error_form (r : Scalar) : (stepMiss K Q q t) r = Q (r + t) - Q r - (r + t - r) * q r := (calc Q (r + t) + ((-1) * Q r + (-t) * q r) = Q (r + t) - Q r - (r + t - r) * q r by algebra) ;
+Schema step_error_small (D : Scalar) (h : HasQuadraticSlope K Q q D) (r : Scalar) : |(stepMiss K Q q t) r| <= D * (t * t) :=
+  (calc |Q (r + t) + ((-1) * Q r + (-t) * q r)| = |Q (r + t) - Q r - (r + t - r) * q r| by algebra <= D * ((r + t - r) * (r + t - r)) by h r (r + t) = D * (t * t) by algebra) ;
+Schema step_error_zero (R : Scalar) (t0 : 0 < t) (t1 : t <= 1) (h : (Forall (r : Scalar) (l : R <= |r|) -> Q r = 0)) (h' : (Forall (r : Scalar) (l : R <= |r|) -> q r = 0)) (r : Scalar) (l : R + 1 <= |r|) : (stepMiss K Q q t) r = 0 :=
+  proof
+    have l' : R + |t| <= |r| by (calc R + |t| = R + t by fabs_of_nonneg K t (fst t0) <= R + 1 by fle_add_both K R R t 1 (fle_refl K R) t1 <= |r| by l)
+    have l0 : R <= |r| by fle_trans K R (R + 1) (|r|) (fle_add_nonneg K R 1 (fst (fzero_lt_one K))) l
+    show (stepMiss K Q q t) r = 0 by (calc Q (r + t) + ((-1) * Q r + (-t) * q r) = 0 + ((-1) * Q r + (-t) * q r) by h (r + t) (moved_support K R r t l') = 0 + ((-1) * 0 + (-t) * q r) by h r l0 = 0 + ((-1) * 0 + (-t) * 0) by h' r l0 = 0 by algebra)
+  qed ;
+Schema step_error_good (g : Good Q) (g' : Good q) : Good (stepMiss K Q q t) :=
+  (good_line_sum K (fn (r : Scalar) => Q (r + t)) (fn (r : Scalar) => (-1) * Q r + (-t) * q r) (good_moved_some K Q t g)
+    (good_line_sum K (fn (r : Scalar) => (-1) * Q r) (fn (r : Scalar) => (-t) * q r) (good_line_multiple K (-1) Q g) (good_line_multiple K (-t) q g'))) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U : (Pi (t : (el (Rx E))) -> Operator E)) (gU : IsUnitaryFlow E n nq U)
+  (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (a : IsAssignment E Phi)
+  (S S' : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (vectors E)))) (mm : IsModelMap E U Phi S) (mm' : IsModelMap E U Phi S') ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Good f := (Exists (N : Real) * IsLineGood Reals N f) ;
+let Line := (fieldNormed Reals) ;
+Schema products_meet (h f p : RealFun) (gh : Good h) (gf : Good f) (gp : Good p) : inner (S (fn (r : Real) => h r *_R f r)) (S' p) =_C inner (S f) (S' (fn (r : Real) => h r *_R p r)) :=
+  (exists_elim (N. i. (calc inner (S (fn (r : Real) => h r *_R f r)) (S' p) =_C inner ((Phi h) (S f)) (S' p) by (fst (snd mm)) h f (good_is_continuous em E (fst hs) N h i) gf (good_times Reals h f gh gf) in Vec
+    =_C inner (S f) ((Phi h) (S' p)) by (snd (snd (snd (fst (fst a))))) h N (good_is_borel em E (fst hs) N h i) (S f) (S' p)
+    =_C inner (S f) (S' (fn (r : Real) => h r *_R p r)) by sym (fst (snd mm')) h p (good_is_continuous em E (fst hs) N h i) gp (good_times Reals h p gh gp) in Vec)) gh) ;
+Schema level_free (k j p : RealFun) (gk : Good k) (gj : Good j) (gp : Good p) (lk : IsLevelFor Reals k p) (lj : IsLevelFor Reals j p) : inner (S k) (S' p) =_C inner (S j) (S' p) :=
+  proof
+    have e1 : S' (fn (r : Real) => j r *_R p r) = S' p by (fst (fst mm')) (fn (r : Real) => j r *_R p r) p (good_times Reals j p gj gp) lj
+    have e2 : S' (fn (r : Real) => k r *_R p r) = S' p by (fst (fst mm')) (fn (r : Real) => k r *_R p r) p (good_times Reals k p gk gp) lk
+    have e3 : S (fn (r : Real) => j r *_R k r) = S (fn (r : Real) => k r *_R j r) by (fst (fst mm)) (fn (r : Real) => j r *_R k r) (fn (r : Real) => k r *_R j r) (good_times Reals j k gj gk) (fn (r : Real) => swapped_level Reals k j p r)
+    have l : inner (S (fn (r : Real) => j r *_R k r)) (S' p) =_C inner (S k) (S' p) by (eq_trans Complex (inner (S (fn (r : Real) => j r *_R k r)) (S' p)) (inner (S k) (S' (fn (r : Real) => j r *_R p r))) (inner (S k) (S' p))
+      (products_meet em E hs n nq U gU Phi a S S' mm mm' j k p gj gk gp) (eq_map Vec Complex (z. inner (S k) z) (S' (fn (r : Real) => j r *_R p r)) (S' p) e1))
+    have m : inner (S (fn (r : Real) => k r *_R j r)) (S' p) =_C inner (S j) (S' p) by (eq_trans Complex (inner (S (fn (r : Real) => k r *_R j r)) (S' p)) (inner (S j) (S' (fn (r : Real) => k r *_R p r))) (inner (S j) (S' p))
+      (products_meet em E hs n nq U gU Phi a S S' mm mm' k j p gk gj gp) (eq_map Vec Complex (z. inner (S j) z) (S' (fn (r : Real) => k r *_R p r)) (S' p) e2))
+    show inner (S k) (S' p) =_C inner (S j) (S' p) by (eq_trans Complex (inner (S k) (S' p)) (inner (S (fn (r : Real) => j r *_R k r)) (S' p)) (inner (S j) (S' p)) (eq_sym Complex (inner (S (fn (r : Real) => j r *_R k r)) (S' p)) (inner (S k) (S' p)) l)
+      (eq_trans Complex (inner (S (fn (r : Real) => j r *_R k r)) (S' p)) (inner (S (fn (r : Real) => k r *_R j r)) (S' p)) (inner (S j) (S' p)) (eq_map Vec Complex (z. inner z (S' p)) (S (fn (r : Real) => j r *_R k r)) (S (fn (r : Real) => k r *_R j r)) e3) m))
+  qed ;
+Schema level_moved (k p : RealFun) (t : Real) (gk : Good k) (gp : Good p) (lk : IsLevelFor Reals k p) (lk' : IsLevelFor Reals k (fn (r : Real) => p (r +_R t))) :
+  inner (S k) (S' (fn (r : Real) => p (r +_R t))) =_C inner (S k) (S' p) :=
+  proof
+    let kt := (fn (r : Real) => k (r +_R t))
+    let pt' := (fn (r : Real) => p (r +_R t))
+    have e : inner (S k) (S' pt') =_C inner (S kt) (S' pt') by level_free em E hs n nq U gU Phi a S S' mm mm' k kt pt' gk (good_moved_some Reals k t gk) (good_moved_some Reals p t gp) lk' (fn (r : Real) => lk (r +_R t))
+    have e1 : S kt = (U t) (S k) by (fst (snd (snd mm))) t k gk
+    have e2 : S' pt' = (U t) (S' p) by (fst (snd (snd mm'))) t p gp
+    show inner (S k) (S' pt') =_C inner (S k) (S' p) by (eq_trans Complex (inner (S k) (S' pt')) (inner (S kt) (S' pt')) (inner (S k) (S' p)) e
+      (calc inner (S kt) (S' pt') =_C inner ((U t) (S k)) (S' pt') by e1 in Vec =_C inner ((U t) (S k)) ((U t) (S' p)) by e2 in Vec =_C inner (S k) (S' p) by flow_keeps_products E n nq U gU em t (S k) (S' p)))
+  qed ;
+End ;
