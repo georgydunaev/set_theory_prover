@@ -11,7 +11,7 @@ The programs of `mktds_polynomial_products.ML` treat the same example outside, i
 - `[WHY]` Each rule is written once, as a function of the language, and gives a formula of PA and its meaning in an extension. So they cannot differ.
 - `[WHY]` Each rule has its own symbol: one formula with all four would be too long to read.
 - `define_predicate`: name(t) is "for all n, if n = t, then ...". `[WHY]` Then the meaning of the formula at any term is an instance of one theorem. With t put into the formula,
-  each reading would go through all of it again, and the files took five times as long.
+  each reading would go through all of it again, which took about 0.75 s each time.
 - A coefficient is a numeral, by the formula for "a is the numeral of m" that the file on numerals has.
 - `[WHY]` No Horner forms here. The products are made directly: a sum for the power w times x is a sum for w · x, and two sums for the same w are added from the highest coefficient down.
   Each step is a law of PA, put in by `law`, and the induction is over the way in which a sum was made.
