@@ -1,0 +1,45 @@
+# texts/functional_analysis/linear_samples.obt
+use "../analysis/dense_points.obt" ;
+use "../analysis/zero_by_estimates.obt" ;
+use "../integration/measurable.obt" ;
+use "../integration/continuous_measurable.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) (b : (Pi (i : Nat) -> el (vecs E))) (r : (Pi (n : Nat) -> rel (ring K))) (C : (rel (ring K))) (s : (Pi (i : Nat) -> rel (ring K))) ;
+open normed_signs K ;
+# The numbers s(i) can be the values at the points b(i) of a linear functional with norm at most C: the sums, multiples and differences have the right bounds.
+# Example: E = R, C = 1 and s(i) = b(i).
+# Counterexample: E = R, C = 1 and s(i) = |b(i)|, if b(0) = 1, b(1) = -1 and b(2) = 0: |s(0) + s(1) - s(2)| = 2.
+abbrevFm AreLinearSamples := (Both (Both (Forall (i : Nat) -> |s i| <= C * |b i|_E) (Forall (i j : Nat) -> |s i - s j| <= C * |b i -_E b j|_E))
+  (Both (Forall (i j l : Nat) -> |s i + s j - s l| <= C * |b i +_E b j -_E b l|_E) (Forall (n i j : Nat) -> |r n * s i - s j| <= C * |r n \Scaling_E b i -_E b j|_E))) ;
+# v is the value at f that belongs to the numbers s(i).
+# Example: E = R, C = 1, s(i) = b(i), f = 2 and v = 2.
+# Counterexample: the same with v = 3, if some b(i) is near 2.
+abbrevFm IsValueAt (f : Vec E) (v : Scalar) := (Forall (i : Nat) -> |v - s i| <= C * |f -_E b i|_E) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (b : (Pi (i : Nat) -> el (vecs E))) (dense : IsDenseSequence K E b)
+  (r : (Pi (n : Nat) -> rel (ring K))) (rdense : IsDenseSequence K (fieldNormed K) r) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C) ;
+open normed_signs K ;
+Schema zero_by_small_errors (x N : Scalar) (N0 : 0 <= N) (h : (Forall (e : Scalar) (e0 : 0 < e) (e1 : e <= 1) -> |x| <= N * e)) : x = 0 :=
+  (small_is_zero em N0 (fn (e : Scalar) (e0 : 0 < e) => or_elim (e <= 1) (1 < e) (|x| <= N * e) (l. h e e0 l) (l. fle_trans (h 1 (fzero_lt_one K) fle_refl) (fmul_le N0 (fst l))) (fle_or_lt K e 1))) ;
+Schema step_between (p q t : Scalar) (h : |p - q| <= t) : p - t <= q := (fsub_exchange K p q t (fle_trans (fle_abs K (p - q)) h)) ;
+Section (s : (Pi (i : Nat) -> rel (ring K))) (a : AreLinearSamples K E b r C s) ;
+Schema way_over (f : Vec E) (i j : Nat) : |b i -_E b j|_E <= |f -_E b i|_E + |f -_E b j|_E :=
+  (fle_trans (norm_by_steps K E (b i) f (b j)) (fle_add_both (fle_of_eq (norm_sub_flip K E (b i) f)) fle_refl)) ;
+Schema lower_below_upper (f : Vec E) (i j : Nat) : s i - C * |f -_E b i|_E <= s j + C * |f -_E b j|_E :=
+  proof
+    have t : s i - s j <= C * |f -_E b i|_E + C * |f -_E b j|_E by (calc s i - s j <= |s i - s j| by fle_abs K (s i - s j) <= C * |b i -_E b j|_E by (snd (fst a)) i j
+      <= C * (|f -_E b i|_E + |f -_E b j|_E) by fmul_le C0 (way_over em complete dense rdense C0 a f i j) = C * |f -_E b i|_E + C * |f -_E b j|_E by algebra)
+    show s i - C * |f -_E b i|_E <= s j + C * |f -_E b j|_E by (calc s i - C * |f -_E b i|_E = s i - s j + (s j - C * |f -_E b i|_E) by algebra
+      <= C * |f -_E b i|_E + C * |f -_E b j|_E + (s j - C * |f -_E b i|_E) by fle_add_both t fle_refl = s j + C * |f -_E b j|_E by algebra)
+  qed ;
+Schema value_between (f : Vec E) (v : Scalar) (l : (Forall (i : Nat) -> s i - C * |f -_E b i|_E <= v)) (u : (Forall (i : Nat) -> v <= s i + C * |f -_E b i|_E)) : IsValueAt K E b r C s f v :=
+  (fn (i : Nat) => fabs_le (calc v - s i <= s i + C * |f -_E b i|_E - s i by fle_add_both (u i) fle_refl = C * |f -_E b i|_E by algebra)
+    (calc -(v - s i) = s i - C * |f -_E b i|_E - v + C * |f -_E b i|_E by algebra <= v - v + C * |f -_E b i|_E by fle_add_both (fle_add_both (l i) fle_refl) fle_refl = C * |f -_E b i|_E by algebra)) ;
+Schema value_exists (f : Vec E) : (Exists (v : Scalar) * IsValueAt K E b r C s f v) :=
+  (exists_elim (v. h. exists_intro v (value_between em complete dense rdense C0 a (fn (i : Nat) => (fst h) (s i - C * |f -_E b i|_E) (exists_intro i refl))
+      (fn (j : Nat) => (snd h) (s j + C * |f -_E b j|_E) (fn (t : Scalar) (k : (Exists (i : Nat) * t = s i - C * |f -_E b i|_E)) => exists_elim (i. e. fle_trans (fle_of_eq e) (lower_below_upper em complete dense rdense C0 a f i j)) k))))
+    (complete (fn (t : Scalar) => (Exists (i : Nat) * t = s i - C * |f -_E b i|_E)) (exists_intro (s zero - C * |f -_E b zero|_E) (exists_intro zero refl))
+      (exists_intro (s zero + C * |f -_E b zero|_E) (fn (t : Scalar) (k : (Exists (i : Nat) * t = s i - C * |f -_E b i|_E)) => exists_elim (i. e. fle_trans (fle_of_eq e) (lower_below_upper em complete dense rdense C0 a f i zero)) k)))) ;
+End ;
+End ;
