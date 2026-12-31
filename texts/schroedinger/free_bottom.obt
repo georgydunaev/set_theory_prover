@@ -6,8 +6,9 @@
 #   row_bounds_decay    if P(h) r(o) = r(h + o), |r(t/2)|^2 = w(t) and w(4t) >= c w(t), then |P(t) x| <= e^(-tm) |x| gives e^(-tm) >= c
 #   free_part_above     A + W >= E gives A >= E - M
 #   bottom_at_most      the statement
+#   family_at_most      the statement for a family A + W_y and the bottom of the union of the spectra
 #   value_above_factor  so e^(-tE) >= e^(-Mt)
-use "bottom_and_top.obt";
+use "family_top.obt";
 use "wider_gauss.obt";
 use "../functional_analysis/semigroup_integrals.obt";
 use "../functional_analysis/decay_unique.obt";
@@ -91,6 +92,19 @@ Schema bottom_at_most (free : (Forall (m : Real) (m0 : pos E m) (f : BoundedBelo
   (or_elim (E1 <=_R M) (flt (RealField E) M E1) (E1 <=_R M) (o. o)
     (o. (false_elim (E1 <=_R M) (free (E1 -_R M) (fsub_pos (RealField E) M E1 o) (free_part_above em E h uc n nq ucp M M0 dm im d i A pA W sW bW sH dH bH S g v nz E1 e1 low))))
     (fle_or_lt (RealField E) E1 M)) ;
+End ;
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (h : HilbertSpace E) (uc : UniqueChoice (Vector E) (Vector E)) (n : (Map (vectors E) (Rx E))) (nq : NormOf E n)
+  (ucp : UniqueChoice (Sigma (t : (rel (ring (RealField E)))) * (Vector E)) (Vector E)) (M : (rel (ring (RealField E)))) (M0 : (fle (RealField E) (rzero (ring (RealField E))) M)) (dm : (Pi (t : (rel (ring (RealField E)))) -> (rel (ring (RealField E))))) (im : IsDecay (RealField E) M dm) (d : (Pi (t : (rel (ring (RealField E)))) -> (rel (ring (RealField E))))) (i : IsDecay (RealField E) (rone (ring (RealField E))) d)
+  # [WHY] The sum stands here as a function of y applied to y, as in subsystem_bottom.obt: with the plain sum the citation there takes more than 100000 steps.
+  (Om : (LargeType 0)) (A : Relation E) (pA : PositiveGraph E A) (Wz : (Pi (y : Om) -> Operator E)) (sW : (Forall (y : Om) -> SymmetricOperator E (Wz y))) (bW : (Forall (y : Om) -> OperatorSquaresBelow E (Wz y) M)) (sH : (Forall (y : Om) -> SelfAdjointGraph E ((fn (y : Om) => (SumWith E A (Wz y))) y))) (dH : (Forall (y : Om) -> DenseDomain E ((fn (y : Om) => (SumWith E A (Wz y))) y))) (bH : (Forall (y : Om) -> BoundedBelowGraph E ((fn (y : Om) => (SumWith E A (Wz y))) y) M))
+  (Sz : (Pi (y : Om) (t : (rel (ring (RealField E)))) -> Operator E)) (g : (Forall (y : Om) -> IsSymmetricGrowing E n nq ((fn (y : Om) => (SumWith E A (Wz y))) y) dm (Sz y))) (v : (Vector E)) (nz : (Not (Id (Vector E) v (gzero (vectors E))))) ;
+open normed_signs (RealField E) ;
+let HasNoFloor := (Forall (m : Scalar) (m0 : 0 < m) (f : BoundedBelowGraph E A (gneg (Rx E) m)) -> False) ;
+let UnionOver X1 := (fn (l : Scalar) => (Exists (y : Om) * Both (X1 y) (InGraphSpectrum E (SumWith E A (Wz y)) (creal E l)))) ;
+Schema family_at_most (free : HasNoFloor) (X1 : (Pi (y : Om) -> prop)) (E1 : Scalar) (b1 : IsBottomOf (RealField E) (UnionOver X1) E1) : E1 <= M :=
+  (exists_elim (l. o. (exists_elim (y. o1. (bottom_at_most em E h uc n nq ucp M M0 dm im d i A pA (Wz y) (sW y) (bW y) (sH y) (dH y) (bH y) (Sz y) (g y) v nz E1 (bottom_above em E h uc n nq ucp M M0 dm im d i Om (fn (y : Om) => (SumWith E A (Wz y))) sH dH bH Sz g 0 (fle_refl (RealField E) 0) X1 E1 b1)
+          (fn (l2 : Scalar) (z2 : InGraphSpectrum E (SumWith E A (Wz y)) (creal E l2)) => ((fst b1) l2 (exists_intro (y. Both (X1 y) (InGraphSpectrum E (SumWith E A (Wz y)) (creal E l2))) y (both (X1 y) (InGraphSpectrum E (SumWith E A (Wz y)) (creal E l2)) (fst o1) z2)))) free)) (fst o)))
+    ((snd b1) 1 (fzero_lt_one (RealField E)))) ;
 End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : IsDecay K M dm) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) ;
 open normed_signs K ;
