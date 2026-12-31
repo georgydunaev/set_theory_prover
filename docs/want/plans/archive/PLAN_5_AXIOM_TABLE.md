@@ -1,4 +1,14 @@
-# Plan 5 (proposal, not decided): one table of axioms instead of one proof constructor per axiom
+# Plan 5: one table of axioms instead of one proof constructor per axiom
+
+**Done on 2026-12-31**, way 2 below; approved by the operator on 2026-12-30. The table is `program/mktd1/pedestal/axiom_table.ML`; 31
+constructors became `PAxiom_prf of string * 'VARIABLE list`. Two things are simpler than planned:
+
+- The arguments of a row are only names of bound variables, because plan 9 had closed the axioms in the meantime. So their type is checked by
+  Standard ML, and no row needs a guard for formulas or class terms.
+- `IfDef`, `BinderDef`, `SigmaAx`, `SigmaClassAx` and `ZetaClassAx` take formulas or class terms. They are schemata of definitions
+  and stayed constructors, and so did `EncAx`, which has its own table of formers.
+
+The test is `tests/sml_slices/slice_at_axiom_table.ML`: it states every row once more and checks what is refused.
 
 Operator, 2026-12-03: "A pedestal contains a lot of `_prf` constructors for each new axiom. Maybe we
 can, again using somehow opaque structures (as for definitions), organise it in a way which allows

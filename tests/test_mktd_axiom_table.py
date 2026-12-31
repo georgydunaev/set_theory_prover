@@ -1,7 +1,7 @@
 """#8114: one axiom list for MKTD1A and MKTD3.
 
-Every primitive axiom rule of the MKTD1A pedestal (Thm.rule_principle, constructors P<Name>Ax_prf)
-has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real pedestal rule; every
+Every primitive axiom rule of the MKTD1A pedestal (the rows of its axiom table whose rule ends in Ax, and the constructors
+P<Name>Ax_prf of Thm.rule_principle) has a row in VerifiedTheorems.mktd1AxiomRules, and every row names a real pedestal rule; every
 class-theory axiom that MKTD3 postulates (mktdAxiomTable) is the counterpart of an MKTD1A pedestal axiom or
 is marked as proved in MKTD1A. The MKTD3 side (every pst_ and axm_ postulate classified) is checked when
 program/mktd3/library/verified_theorems.ML loads.
@@ -11,6 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+AXIOM_TABLE = ROOT / "program" / "mktd1" / "pedestal" / "axiom_table.ML"
 THEOREMS = ROOT / "program" / "mktd1" / "pedestal" / "07_theorems.ML"
 VERIFIED = ROOT / "program" / "mktd3/library/verified_theorems.ML"
 
@@ -19,7 +20,8 @@ def mktd1_axiom_rules():
     src = THEOREMS.read_text(encoding="utf-8")
     start = src.index("fun rule_principle")
     end = src.index("fun principles_used", start)
-    return set(re.findall(r"\|\s*P(\w+Ax)_prf\b", src[start:end]))
+    rows = re.findall(r'^ +row\d [^\n]*\("axm_\w+", "(\w+Ax)",', AXIOM_TABLE.read_text(encoding="utf-8"), re.M)
+    return set(rows) | set(re.findall(r"\|\s*P(\w+Ax)_prf\b", src[start:end]))
 
 
 def sml_list(name):

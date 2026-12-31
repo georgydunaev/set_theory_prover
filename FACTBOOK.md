@@ -284,8 +284,11 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   `A = Class`.
 - `EpsIndAx K` is exactly `(𝒫(K) ⊆ K) ⟶ (V ⊆ K)` in ℱ with empty context. It is the
   ∈-induction principle; do not change its form.
+- **The axioms are one table** (since 2026-12-31): `AxiomTable.rows` in `program/mktd1/pedestal/axiom_table.ML`, one row for each closed axiom.
+  The rule `Axiom` (constructor `PAxiom_prf (name, bound names)`) proves the statement of a row and nothing else, and no library can add a row.
+  The names of rules such as `TarskiAx` are a column of the table.
 - Core and principles of each rule: `Thm.rule_principle` classifies every proof constructor
-  (no default case); `Thm.principles_used` lists the principles beyond the core that a proof
+  (no default case), and an axiom by its row; `Thm.principles_used` lists the principles beyond the core that a proof
   uses, empty for a proof inside the core (`docs/reference/extensions.txt` section 1; field
   `principles_used` of `theory_db.json`).
 - **The core axioms, listed separately** (from `Thm.rule_principle`, #8114). Logic: the sequent
@@ -653,7 +656,7 @@ cannot make a wrong statement accepted.
 - `program/mktd1/pedestal/typetheory.ML` (the syntax datatypes, loaded by `01_core_ast.ML`);
 - `program/mktd1/pedestal/00_preamble.ML` to `07_theorems.ML`: syntax, substitution and
   α-equivalence (`04_subst.ML`), the rules and axioms (`05_rules.ML`), the predefined pedestal
-  definitions and the definition checker (`06_definitions.ML`), and the abstract type with its
+  definitions and the definition checker (`06_definitions.ML`), the table of the axioms (`axiom_table.ML`), and the abstract type with its
   checkers `check`, `slow_check`, `checkPipeline` (`07_theorems.ML`).
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.

@@ -22,10 +22,9 @@ local
           count := !count + length ns;
           List.app (fn q as Prf_id r => case r of
               PThm_prf nm => if List.exists (fn m => m = nm) (!names) then () else (names := nm :: !names; visit (proofOf nm))
-            | PPedestalDef_prf _ => add (formula q) | PEqElemAx_prf => add (formula q) | PHeredityAx_prf => add (formula q)
-            | PPairSetAx_prf => add (formula q) | PPowSetAx_prf => add (formula q) | POmegaSetAx_prf => add (formula q)
-            | PTarskiAx_prf => add (formula q) | PSizeLimElimAx_prf => add (formula q) | PSizeLimIntroAx_prf => add (formula q)
-            | PEpsIndAx_prf => add (formula q)
+            | PPedestalDef_prf _ => add (formula q)
+            (* an axiom without bound names is a class-theory axiom or A0 to A13, IffFwd, ...: the latter are rules of the codes *)
+            | PAxiom_prf (nm,[]) => if String.isPrefix "axm_prop_" nm orelse nm = "axm_discourse_non_empty" then () else add (formula q)
             | _ => ()) ns end
     in List.app visit roots; (!names,!axioms,!count) end
   fun seconds t = Time.fmt 2 (Time.- (Time.now (),t))

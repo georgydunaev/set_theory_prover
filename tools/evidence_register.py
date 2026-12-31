@@ -3,7 +3,7 @@
 correctly (GitLab #8125, goal 2 of GOALS.txt).
 
 Rows are taken from the pedestals themselves, so a new rule gets a row without editing this file:
-  MKTD1A: every constructor of Thm.rule_principle (program/mktd1/pedestal/07_theorems.ML);
+  MKTD1A: every constructor of Thm.rule_principle (program/mktd1/pedestal/07_theorems.ML), and the rows of axiom_table.ML there;
   MKTD3: every constructor of the Term datatype (program/mktd3/pedestal/dependent_syntax.ML).
 Kinds of evidence (issue #8125):
   1 Lean   - a rule of the hand-written Lean 4 model (formal/lean/) with a soundness proof about
@@ -30,6 +30,7 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 THEOREMS = ROOT / "program" / "mktd1" / "pedestal" / "07_theorems.ML"
+AXIOM_TABLE = ROOT / "program" / "mktd1" / "pedestal" / "axiom_table.ML"
 SYNTAX = ROOT / "program" / "mktd3/pedestal/dependent_syntax.ML"
 SLICES = ROOT / "tests" / "sml_slices"
 LIB1 = ROOT / "program" / "mktd1" / "library"
@@ -184,6 +185,9 @@ def call_patterns(name):
     return [r"(?<![\w.])(?:Thm\.)?%s(?:\s+[\w(\"\[]|\s*\()" % re.escape(name), r"\bP%s_prf\b" % re.escape(name)]
 
 
+AXIOM_ENTRY = {}   # MKTD1A: rule name of an axiom -> its name in the axiom table, which slice at tests
+
+
 def mktd1_rules():
     src = THEOREMS.read_text(encoding="utf-8")
     start = src.index("fun rule_principle")
@@ -191,6 +195,12 @@ def mktd1_rules():
     rows = []
     for m in re.finditer(r"\|?\s*P(\w+)_prf\b[^=]*=>\s*([^\n]*)", src[start:end]):
         name, rhs = m.group(1), m.group(2).strip()
+        if name == "Axiom":   # one rule for the rows of the axiom table; each row is an axiom of the register
+            if not AXIOM_ENTRY:
+                for r in re.finditer(r'^ +row\d (?:core|\(beyond "([^"]+)"\)) \("(axm_\w+)", "(\w+)",', AXIOM_TABLE.read_text(encoding="utf-8"), re.M):
+                    rows.append((r.group(3), "principle: " + r.group(1) if r.group(1) else "core"))
+                    AXIOM_ENTRY[r.group(3)] = r.group(2)
+            continue
         ext = re.search(r'SOME "([^"]+)"', rhs)
         if rhs.startswith("NONE"):
             where = "core"
@@ -201,6 +211,12 @@ def mktd1_rules():
         if name not in [r[0] for r in rows]:
             rows.append((name, where))
     return rows
+
+
+def table_slice(name):
+    """{"at"} if slice at states the row of this axiom; the entry names stand there in strings, which source_code leaves out."""
+    text = (SLICES / "slice_at_axiom_table.ML").read_text(encoding="utf-8")
+    return {"at"} if '"%s"' % AXIOM_ENTRY.get(name, "") in text else set()
 
 
 def mktd3_constructors():
@@ -356,7 +372,7 @@ def render():
         pats = call_patterns(name)
         lean = LEAN1 + LEAN_MKTD1A[name] if name in LEAN_MKTD1A else ""
         rows1.append((name, where, lean, RECHECK.get(("MKTD1A", name), ""),
-                      SELF.get(("MKTD1A", name), ""), slices_naming(pats, texts),
+                      SELF.get(("MKTD1A", name), ""), sorted(set(slices_naming(pats, texts)) | table_slice(name)),
                       files_naming(pats[:1], lib1), paper_columns(name, "MKTD1A", name.endswith("Ax"))))
     system_of["MKTD1A pedestal rules (Thm.rule_principle)"] = "MKTD1A"
     block("MKTD1A pedestal rules (Thm.rule_principle)", rows1)

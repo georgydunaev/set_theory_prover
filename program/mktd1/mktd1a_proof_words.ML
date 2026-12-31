@@ -177,6 +177,37 @@ struct
           fun quoted f = mk_quote f
           fun instance va x a = case Truth_Expression_subst va Nat.zero x (unquote a) of SOME f => quoted f | NONE => raise WORDS "substitution"
           fun quantified Q (x, ty, a) = quoted (Q (TyVariable_id (x, ty)) (unquote a))
+          (* the axioms of the calculus have a term of their own; the others are axioms of the text, cited by name *)
+          fun axiomStep name vars =
+            case (name, vars) of
+              ("axm_discourse_non_empty", []) => step "someI" [N "topI" [], N "top" [], parameter 1]
+            | ("axm_prop_weakening", []) => schema2 (fn (a, b) => implies (kk a) (fn p => implies (kk b) (fn _ => p)))
+            | ("axm_prop_frege", []) => schema3 (fn (a, b, c) => implies (fn () => imp (a, imp (b, c))) (fn f => implies (fn () => imp (a, b)) (fn g => implies (kk a) (fn x => apply (apply f x) (apply g x)))))
+            | ("axm_prop_conj_left", []) => schema2 (fn (a, b) => implies (fn () => conj [a, b]) (fn p => step "andE" [made p, num 0]))
+            | ("axm_prop_conj_right", []) => schema2 (fn (a, b) => implies (fn () => conj [a, b]) (fn p => step "andE" [made p, num 1]))
+            | ("axm_prop_conj_intro", []) => schema2 (fn (a, b) => implies (kk a) (fn p => implies (kk b) (fn q => step "andI" [made p, made q, num 2])))
+            | ("axm_prop_disj_left", []) => schema2 (fn (a, b) => implies (kk a) (fn p => step "orI" [made p, disj [a, b], num 0]))
+            | ("axm_prop_disj_right", []) => schema2 (fn (a, b) => implies (kk b) (fn p => step "orI" [made p, disj [a, b], num 1]))
+            | ("axm_prop_disj_elim", []) => schema3 (fn (a, b, c) => implies (fn () => imp (a, c)) (fn f => implies (fn () => imp (b, c)) (fn g => implies (fn () => disj [a, b]) (fn d =>
+                orElse d [(assume a, apply f (Made (assume a))), (assume b, apply g (Made (assume b)))]))))
+            | ("axm_prop_neg_elim", []) => schema1 (fn a => implies (fn () => neg a) (fn n => implies (kk a) (fn p => step "notE" [made n, made p])))
+            | ("axm_prop_neg_intro", []) => schema2 (fn (a, b) => implies (fn () => imp (a, b)) (fn f => implies (fn () => imp (a, neg b)) (fn g =>
+                let val h = assume a in discharge "notI" h (step "notE" [made (apply g (Made h)), made (apply f (Made h))]) end)))
+            | ("axm_prop_ex_falso", []) => schema1 (fn a => implies (fn () => N "bot" []) (fn p => step "botE" [made p, a]))
+            | ("axm_prop_excluded_middle", []) => schema1 (fn a => step "excludedMiddle" [a])
+            | ("axm_prop_verum", []) => step "topI" []
+            | ("axm_prop_iff_forward", []) => schema2 (fn (a, b) => implies (fn () => N "iff" [a, b]) (fn p => step "iffE1" [made p]))
+            | ("axm_prop_iff_backward", []) => schema2 (fn (a, b) => implies (fn () => N "iff" [a, b]) (fn p => step "iffE2" [made p]))
+            | ("axm_prop_iff_intro", []) => schema2 (fn (a, b) => implies (fn () => imp (a, b)) (fn p => implies (fn () => imp (b, a)) (fn q => step "iffI" [made p, made q])))
+            | ("axm_comprehension_elim", [x]) => schemaBody (nameOf x) (fn (n, b, _) => All (n, fn t => implies (fn () => N "in" [t, N "class" [b]]) (fn p => step "classE" [made p])))
+            | ("axm_comprehension_intro", [x]) => schemaBody (nameOf x) (fn (n, b, at) => All (n, fn t => implies (fn () => N "pred" [t, num 1, ProofWords.name "isSet"]) (fn s => implies (fn () => at t) (fn p =>
+                step "classI" [made s, made p, b]))))
+            | ("axm_global_choice", [x]) => schemaBody (nameOf x) (fn (_, b, _) =>
+                implies (fn () => N "some" [conj [N "pred" [N "bound" [num 0], num 1, ProofWords.name "isSet"], b]]) (fn p => step "epsI" [made p]))
+            | ("axm_class_epsilon", [x]) => schemaBody (nameOf x) (fn (_, b, _) => implies (fn () => N "some" [b]) (fn p => step "epsClassI" [made p]))
+            | ("axm_zeta", [x, _]) => schemaBody (nameOf x) (fn (n, b, _) => All (n, fn t => step "letDef" [b, t]))
+            | (_, []) => step "cite" [ProofWords.name name]
+            | _ => raise WORDS ("the axiom " ^ name)
         in
           case p of
             PWeakening_prf (_, q) => again q
@@ -214,49 +245,15 @@ struct
                 val s as Scope (_, l') = newer scope (nameOf y) level
                 val h = assume (fmc l' b)
               in step "someE" [made (T (frame, s, (b, ref (Known (Made h))) :: env) q), h, made (lookup env (quantified Exis (x, ty, a))), num (2 * level)] end
-          | PA0_prf => step "someI" [N "topI" [], N "top" [], parameter 1]
-          | PA1_prf => schema2 (fn (a, b) => implies (kk a) (fn p => implies (kk b) (fn _ => p)))
-          | PA2_prf => schema3 (fn (a, b, c) => implies (fn () => imp (a, imp (b, c))) (fn f => implies (fn () => imp (a, b)) (fn g => implies (kk a) (fn x => apply (apply f x) (apply g x)))))
-          | PA3_prf => schema2 (fn (a, b) => implies (fn () => conj [a, b]) (fn p => step "andE" [made p, num 0]))
-          | PA4_prf => schema2 (fn (a, b) => implies (fn () => conj [a, b]) (fn p => step "andE" [made p, num 1]))
-          | PA5_prf => schema2 (fn (a, b) => implies (kk a) (fn p => implies (kk b) (fn q => step "andI" [made p, made q, num 2])))
-          | PA6_prf => schema2 (fn (a, b) => implies (kk a) (fn p => step "orI" [made p, disj [a, b], num 0]))
-          | PA7_prf => schema2 (fn (a, b) => implies (kk b) (fn p => step "orI" [made p, disj [a, b], num 1]))
-          | PA8_prf => schema3 (fn (a, b, c) => implies (fn () => imp (a, c)) (fn f => implies (fn () => imp (b, c)) (fn g => implies (fn () => disj [a, b]) (fn d =>
-                orElse d [(assume a, apply f (Made (assume a))), (assume b, apply g (Made (assume b)))]))))
-          | PA9_prf => schema1 (fn a => implies (fn () => neg a) (fn n => implies (kk a) (fn p => step "notE" [made n, made p])))
-          | PA10_prf => schema2 (fn (a, b) => implies (fn () => imp (a, b)) (fn f => implies (fn () => imp (a, neg b)) (fn g =>
-                let val h = assume a in discharge "notI" h (step "notE" [made (apply g (Made h)), made (apply f (Made h))]) end)))
-          | PA11_prf => schema1 (fn a => implies (fn () => N "bot" []) (fn p => step "botE" [made p, a]))
-          | PA12_prf => schema1 (fn a => step "excludedMiddle" [a])
-          | PA13_prf => step "topI" []
-          | PIffFwd_prf => schema2 (fn (a, b) => implies (fn () => N "iff" [a, b]) (fn p => step "iffE1" [made p]))
-          | PIffBwd_prf => schema2 (fn (a, b) => implies (fn () => N "iff" [a, b]) (fn p => step "iffE2" [made p]))
-          | PIffIntro_prf => schema2 (fn (a, b) => implies (fn () => imp (a, b)) (fn p => implies (fn () => imp (b, a)) (fn q => step "iffI" [made p, made q])))
-          | PComprElimAx_prf x => schemaBody (nameOf x) (fn (n, b, _) => All (n, fn t => implies (fn () => N "in" [t, N "class" [b]]) (fn p => step "classE" [made p])))
-          | PComprIntroAx_prf x => schemaBody (nameOf x) (fn (n, b, at) => All (n, fn t => implies (fn () => N "pred" [t, num 1, ProofWords.name "isSet"]) (fn s => implies (fn () => at t) (fn p =>
-                step "classI" [made s, made p, b]))))
-          | PEpsChoiceAx_prf x => schemaBody (nameOf x) (fn (_, b, _) =>
-                implies (fn () => N "some" [conj [N "pred" [N "bound" [num 0], num 1, ProofWords.name "isSet"], b]]) (fn p => step "epsI" [made p]))
-          | PEpsClassAx_prf x => schemaBody (nameOf x) (fn (_, b, _) => implies (fn () => N "some" [b]) (fn p => step "epsClassI" [made p]))
-          | PZetaAx_prf (x, _) => schemaBody (nameOf x) (fn (n, b, _) => All (n, fn t => step "letDef" [b, t]))
+          | PAxiom_prf (name, vars) => axiomStep name vars
           | PSigmaAx_prf (f, t, x) => step "substDef" [formula (Bound (nameOf x) :: l) f, class l t]
           | PBinderDef_prf (n, x, f, _) => step (case n of "def_at_most_one_binder" => "atMostOneDef" | "def_exists_unique_binder" => "exactlyOneDef" | "def_description_binder" => "theDef" | _ => raise WORDS n) [formula (Bound (nameOf x) :: l) f]
           | PIfDef_prf (f, a, b, _) => step "ifDef" [formula l f, class l a, class l b]
           | PPedestalDef_prf (n, _) => step "cite" [ProofWords.name (PedestalDefinitions.canonical_name n)]
-          | PEpsIndAx_prf => step "cite" [ProofWords.name "axm_regularity"]
-          | PPowSetAx_prf => step "cite" [ProofWords.name "axm_exponent"]
-          | PEqElemAx_prf => step "cite" [ProofWords.name "axm_equal_elements"]
-          | PHeredityAx_prf => step "cite" [ProofWords.name "axm_heredity"]
-          | PSizeLimElimAx_prf => step "cite" [ProofWords.name "axm_size_limitation_elim"]
-          | PSizeLimIntroAx_prf => step "cite" [ProofWords.name "axm_size_limitation_intro"]
-          | PPairSetAx_prf => step "cite" [ProofWords.name "axm_pair_set"]
-          | POmegaSetAx_prf => step "cite" [ProofWords.name "axm_omega_is_set"]
-          | PTarskiAx_prf => step "cite" [ProofWords.name "axm_tarski_universes"]
           | PThm_prf n => named n
           | PAlias_prf (_, ps, b) => T (frameOf frame ps, scope, env) b
           | PSlot_prf i => (case frame of Frame {proofs, outer, ...} => T (outer, scope, env) (List.nth (proofs, i)) | _ => raise WORDS "slot")
-          | _ => raise WORDS ("a rule about formulas: " ^ ProofPasses.ctor_name p)
+          | _ => raise WORDS ("a rule about formulas: " ^ ThmWithPrf.rule_name (Prf_id p))
         end
       (* the implication r applied to v, a proof of a *)
       and cut frame scope env a v (r as Prf_id p) =
@@ -346,10 +343,9 @@ struct
   fun axiom (name, f) : entry = let val i = formula [] f in ([i], "'" ^ name ^ " axiom", line "axiom" name i) end
   fun theoremEntry n : entry = let val (p, f) = theorem n in ([p], "'" ^ n ^ " theorem", line "theorem" n f) end
 
-  val axioms =
-    [("axm_regularity", PEpsIndAx_prf), ("axm_exponent", PPowSetAx_prf), ("axm_equal_elements", PEqElemAx_prf), ("axm_heredity", PHeredityAx_prf),
-     ("axm_size_limitation_elim", PSizeLimElimAx_prf), ("axm_size_limitation_intro", PSizeLimIntroAx_prf), ("axm_pair_set", PPairSetAx_prf),
-     ("axm_omega_is_set", POmegaSetAx_prf), ("axm_tarski_universes", PTarskiAx_prf)]
+  val axioms = List.map (fn name => (name, PAxiom_prf (name, [])))
+    ["axm_regularity", "axm_exponent", "axm_equal_elements", "axm_heredity", "axm_size_limitation_elim", "axm_size_limitation_intro",
+     "axm_pair_set", "axm_omega_is_set", "axm_tarski_universes"]
   fun formulaOf q = mk_anti (#2 (parts (statement (Top (newTable ())) (Prf_id q))))
 
   (* The definitions with which the text of the checker begins (firstDefinitions): its rules speak of them. *)

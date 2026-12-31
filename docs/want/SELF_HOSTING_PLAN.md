@@ -132,8 +132,8 @@ settled. Track the obligations for the rest of the calculus separately.
 - MKTD1A: settle reflective evaluation/truth dependencies and admissible
   assignments; justify each admitted reflective schema. Keep the agreed
   object-level predicate and one-step explicit substitutions unless a concrete
-  proof requires a change. The axiom-table refactor remains a separate proposal
-  in plans/PLAN_5_AXIOM_TABLE.md, not a prerequisite to the first small checker.
+  proof requires a change. The axioms are one table since 2026-12-31
+  (plans/archive/PLAN_5_AXIOM_TABLE.md).
 - Prove or precisely delimit the correspondence of the executable rules to
   these models. A stronger reference calculus does not automatically validate a
   partial implementation, and a hosted implementation does not prove its host

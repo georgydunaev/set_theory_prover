@@ -17,8 +17,8 @@ struct
      named in the report: Repetitions walks the tree, not the shared graph. *)
   val maxNodes : LargeInt.int = 400000
 
-  fun ruleName (Prf_id q : Prf) : string =
-    ProofPasses.ctor_name q ^
+  fun ruleName (p as Prf_id q : Prf) : string =
+    ThmWithPrf.rule_name p ^
     (case q of
          PThm_prf nm => " " ^ nm
        | PPedestalDef_prf (nm, _) => " " ^ nm
