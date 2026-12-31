@@ -498,6 +498,9 @@ functional_analysis/orthogonal_to_averages | Only 0 is orthogonal to all average
 functional_analysis/unit_function | A Lipschitz function f with compact support and the integral 1 of f^2
 functional_analysis/model_map_space | Sums and multiples of model maps
 functional_analysis/model_basis | Orthogonal ranges of model maps, with only 0 orthogonal to all
+functional_analysis/matched_extension | Isometry from matched pairs of vectors, that carries operators over
+functional_analysis/line_part | Isometry of L^2 of the line into a Hilbert space for each model map
+functional_analysis/von_neumann | Theorem of von Neumann on the Weyl relation
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
