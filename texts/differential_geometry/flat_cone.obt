@@ -10,8 +10,8 @@
 #   cone_is_flat               the scalar product of two such vectors is r_1' r_2' + r^2 p_1' p_2', the metric of the plane in polar coordinates
 #   parallel_first, parallel_second   the equations of a parallel field in polar coordinates (2.5.3)
 #
-# So polarSymbols of polar_coordinates.obt is also the Levi-Civita connection of the cone in the coordinates (r, p), and its geodesics are the images of
-# straight lines.
+# Not stated here as theorems: so polarSymbols of polar_coordinates.obt is also the Levi-Civita connection of the cone in the coordinates (r, p), and the
+# geodesics of the cone are the images of straight lines.
 use "polar_coordinates.obt";
 use "model_space_geodesics.obt";
 
@@ -92,7 +92,8 @@ Schema cone_velocity_third (r : Path K (fieldNormed K)) (q h u r1 : Scalar) (dr 
 Schema number_minus (a b c d : Scalar) : a + (-(b * (c * d))) = a - b * c * d := (calc a + (-(b * (c * d))) = a - b * c * d by algebra) ;
 Schema number_spread (a b c : Scalar) : a * (b + c) = a * b + a * c := (calc a * (b + c) = a * b + a * c by algebra) ;
 Schema number_swap (e a b c d : Scalar) : e + (a * b + c * d) = e + (d * c + a * b) := (calc e + (a * b + c * d) = e + (d * c + a * b) by algebra) ;
-# The field X along a curve through x with the velocity c1, and d the derivative of its coordinates: X is parallel if d + G(c1, X) = 0. The two parts of this vector
+# The field X along a curve through x with the velocity c1, and d the derivative of its coordinates: X is parallel if d + G(c1, X) = 0. The two parts of this vecto
+    # The field X along a curve through x with the velocity c1, and d the derivative of its coordinates: X is parallel if d + G(c1, X) = 0. The two parts of this vector
 # are d_1 - r p' X_2 and, times r, r d_2 + p' X_1 + r' X_2.
 Schema parallel_first (x c1 X d : PairOf K (fieldNormed K) (fieldNormed K)) : fst d + fst (polarSymbols K x c1 X) = fst d - fst x * snd c1 * snd X :=
   (eq_trans Scalar (fst d + fst (polarSymbols K x c1 X)) (fst d + (-(fst x * (snd c1 * snd X)))) (fst d - fst x * snd c1 * snd X)
