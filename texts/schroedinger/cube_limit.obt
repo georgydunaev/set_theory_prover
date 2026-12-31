@@ -46,7 +46,7 @@ Schema unit_cube_limit (cn : CountableChoice Nat) (pr : SimpleProducts K Om LO) 
 End ;
 
 # ---- the large cube ----
-let side := (fn (N : Nat) => sideWeight K F co H (fnat K N) (succ n)) ;
+let side := (fn (N : Nat) => largeBox K F co H (fnat K N) (succ n)) ;
 let Tm := (fn (j : Nat) (x : Om) => (act (ax j 1)) x) ;
 let Sh := (fn (j : Nat) (g : Vec F) => g -_F (ax j 1)) ;
 Schema tiles_here (N : Nat) (g : Vec F) : (cubeSum K (Vec F) Sh (succ n) N cube1) g = (side N) g := (cube_of_tiles K F co ax H N (succ n) (fst (fst h)) (fn (i l : Nat) (e : (Id Nat (succ (nadd i l)) (succ n))) (t : Scalar) => ((fst (fst (snd h))) t i l e)) (fn (i l : Nat) (t : Scalar) => ((fst (snd (fst (snd h)))) t i l)) (fn (i l : Nat) (t : Scalar) => ((snd (snd (fst (snd h)))) t i l)) g) ;
@@ -61,6 +61,6 @@ Schema large_cube_limit (cn : CountableChoice Nat) (pr : SimpleProducts K Om LO)
       (fn (x : Om) => Not (TendsTo K (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L)))
       (fn (x : Om) (m : Not (TendsTo K (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L))) (l : TendsTo K (fn (i : Nat) => (cubeMean K Om Tm (succ n) i A) x) (V * L)) =>
         (m (tends_near K (fn (i : Nat) => (cubeMean K Om Tm (succ n) i A) x) (fn (i : Nat) => inv (cubeSize K (succ n) (succ i)) * (B i) x) (V * L) l
-          (fn (i : Nat) => (eq_map (z. inv (cubeSize K (succ n) (succ i)) * z) (average_unique em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (side (succ i)) (cubeSum K Om Tm (succ n) (succ i) A) (B i) (large_cube_average em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH A a (succ i)) (b i) x))))))))
-    (average_exists em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves cube1 (unit_cube_integrable em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH))) ;
+          (fn (i : Nat) => (eq_map (z. inv (cubeSize K (succ n) (succ i)) * z) (weighted_average_unique em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves (side (succ i)) (cubeSum K Om Tm (succ n) (succ i) A) (B i) (large_cube_average em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH A a (succ i)) (b i) x))))))))
+    (average_over_group_exists em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves cube1 (unit_cube_integrable em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves n co ax h H iH))) ;
 End ;

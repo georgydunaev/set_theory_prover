@@ -2,10 +2,10 @@
 # The cube with side N, for a natural number N, is made of N^d unit cubes: the function that is 1 on it and 0 elsewhere is the sum of the shifted functions of the unit cube.
 # For averages over large cubes (cube_limit.obt, #19). Names as in cube_weights.obt.
 #
-#   sideWeight t m x    the product of the strip t (c(i, x)) for i < m: 1 where 0 <= c(i, x) < t for all i < m, and 0 elsewhere
+#   largeBox t m x    the product of the strip t (c(i, x)) for i < m: 1 where 0 <= c(i, x) < t for all i < m, and 0 elsewhere
 # Proved:
 # - tiled_strip: the shifts of one strip of width 1 add up to the strip of width N;
-# - cube_of_tiles: cubeSum of boxWeight d for the shifts x - (unit vector j) is sideWeight N d.
+# - cube_of_tiles: cubeSum of boxWeight d for the shifts x - (unit vector j) is largeBox N d.
 use "cube_weights.obt" ;
 use "cube_means.obt" ;
 
@@ -13,14 +13,14 @@ Section (K : OrderedField) (F : NormedSpace K) (c : (Pi (i : Nat) (x : (el (vecs
 open normed_signs K ;
 # See the head of the file.
 # Example: m = 1 and t = 3: 1 for 0 <= c(0, x) < 3.
-abbrevTerm sideWeight (m : Nat) : NumFun K (Vec F) := (nat_rec (m. NumFun K (Vec F)) (fn (x : Vec F) => 1) (m. w. (fn (x : Vec F) => w x * strip K H t (c m x))) m) ;
+abbrevTerm largeBox (m : Nat) : NumFun K (Vec F) := (nat_rec (m. NumFun K (Vec F)) (fn (x : Vec F) => 1) (m. w. (fn (x : Vec F) => w x * strip K H t (c m x))) m) ;
 End ;
 
 Section (K : OrderedField) (F : NormedSpace K) (c : (Pi (i : Nat) (x : (el (vecs F))) -> (rel (ring K)))) (ax : (Pi (i : Nat) (t : (rel (ring K))) -> (el (vecs F)))) (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (N : Nat) ;
 open normed_signs K ;
 let st := (fn (t s : Scalar) => strip K H t s) ;
 let bw := (fn (m : Nat) => boxWeight K F c H m) ;
-let sw := (fn (m : Nat) => sideWeight K F c H (fnat K N) m) ;
+let sw := (fn (m : Nat) => largeBox K F c H (fnat K N) m) ;
 let Sh := (fn (j : Nat) (x : Vec F) => x -_F (ax j 1)) ;
 Schema strips_join (f s : Scalar) (n : Nat) : f * st 1 s + f * st (fnat K n) (s - 1) = f * st (fnat K (succ n)) s :=
   (eq_trans (calc f * (H s - H (s - 1)) + f * (H (s - 1) - H (s - 1 - fnat K n)) = f * (H s - H (s - 1 - fnat K n)) by algebra) (eq_map (z. f * (H s - H z)) (calc s - 1 - fnat K n = s - (fnat K n + 1) by algebra))) ;
