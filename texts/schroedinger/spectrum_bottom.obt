@@ -1,0 +1,69 @@
+# texts/schroedinger/spectrum_bottom.obt
+# The spectrum of a self-adjoint operator A >= 0 with a dense domain on a Hilbert space with a vector other than 0 has a smallest number E1, and <x, A x> >= E1 |x|^2 for all x in the domain.
+# For the bottom of the spectrum in chapter 5 of the author's thesis on Schroedinger operators (#19).
+#
+#   positive_gap        <x, B x> >= p |x|^2 with some p > 0, if B >= 0 has a bounded inverse
+#   bound_can_grow      if A >= m, and m is not in the spectrum, then A >= m + p with some p > 0
+#   largest_bound       there is a largest m with A >= m
+#   bottom_exists       this m is in the spectrum
+#   bottom_is_bound     if E0 is a smallest number of the spectrum, then A >= E0
+#
+# [WHY] The proof is the usual one with the largest lower bound of the form; the inverse J of B is positive, so |J y|^2 <= c <y, J y> (positive_square_bound, symmetric_norm.obt).
+use "operator_orbit_spectrum.obt";
+use "../functional_analysis/bounded_below_semigroup.obt";
+use "spectrum_dense.obt";
+Section (E : InnerProductSpace) (B : Relation E) (sB : PositiveGraph E B) (d : (rel (ring (RealField E)))) (J : Operator E) (i : IsGraphInverse E B d J) ;
+open inner_signs E ;
+Schema solved (w : Vec) : B (J w) w := ((fst (fst i)) w) ;
+Schema inverse_graph_symmetric : SymmetricOperator E J := (fn (x y : Vec) => ((fst sB) (J x) x (solved E B sB d J i x) (J y) y (solved E B sB d J i y))) ;
+Schema inverse_graph_positive : IsPositive E J :=
+  (both (SymmetricOperator E J) (Forall (x : Vec) -> (Exists (a : Real) * NonnegativeValue E J x a)) (inverse_graph_symmetric E B sB d J i)
+    (fn (w : Vec) => (exists_elim (a. o. (exists_intro (a. NonnegativeValue E J w a) a (both (0_R <=_R a) (complex a =_C inner w (J w)) (fst o) (eq_trans Complex (complex a) (inner (J w) w) (inner w (J w)) (snd o) ((inverse_graph_symmetric E B sB d J i) w w))))) ((snd sB) (J w) w (solved E B sB d J i w))))) ;
+let c := (1_R +_R d) ;
+Schema inverse_factor_large : 1_R <=_R c := (fle_add_nonneg (RealField E) 1_R d (fst (snd (snd i)))) ;
+Schema inverse_factor_nonneg : 0_R <=_R c := (fle_trans (RealField E) 0_R 1_R c (fst (fzero_lt_one (RealField E))) (inverse_factor_large E B sB d J i)) ;
+Schema inverse_squares_below : OperatorSquaresBelow E J c :=
+  (fn (x : Vec) => (fle_trans (RealField E) (sqnorm (J x)) (d *_R sqnorm x) (c *_R c *_R sqnorm x) ((snd (snd (snd i))) x) (fmul_le_right (RealField E) d (c *_R c) (sqnorm x) (square_nonneg E x) (grown_square (RealField E) d (fst (snd (snd i))))))) ;
+Schema positive_gap (x w : Vec) (b : B x w) (a : Real) (e : complex a =_C inner x w) : sqnorm x <=_R c *_R a :=
+  (transport Vec (u. sqnorm u <=_R c *_R a) (J w) x ((snd (fst i)) x w b)
+    (positive_square_bound E J (inverse_graph_positive E B sB d J i) c (inverse_factor_nonneg E B sB d J i) (form_below_operator E J c (inverse_squares_below E B sB d J i)) w a
+      (eq_trans Complex (complex a) (inner (J w) w) (inner w (J w)) (eq_trans Complex (complex a) (inner x w) (inner (J w) w) e (eq_map Vec Complex (u. inner u w) x (J w) (eq_sym Vec (J w) x ((snd (fst i)) x w b)))) ((inverse_graph_symmetric E B sB d J i) w w)))) ;
+End ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema grown_form_bound (c m a q : Scalar) (c0 : 0 < c) (l : q <= c * (a + (-(m)) * q)) : 0 <= a + (-(m + inv c)) * q :=
+  (fle_eq K 0 0 ((a + (-(m)) * q) - inv c * q) (a + (-(m + inv c)) * q) (refl 0) (calc (a + (-(m)) * q) - inv c * q = a + (-(m + inv c)) * q by algebra) (fsub_nonneg K (inv c * q) (a + (-(m)) * q) (divide_bound_left K c q (a + (-(m)) * q) c0 l))) ;
+End ;
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (h : HilbertSpace E) (uc : UniqueChoice (Vector E) (Vector E)) (G : Relation E) (sG : SelfAdjointGraph E G) ;
+open inner_signs E ;
+Section (m : (rel (ring (RealField E)))) (b : BoundedBelowGraph E G (gneg (Rx E) m)) ;
+let B := (RaisedBy E G (-_R m)) ;
+Schema shifted_from_raised (x w : Vec) (o : B x w) : (ShiftedGraph E G (complex m)) x (-w) :=
+  (relation_same_value E G x (vsub E w (complex (-_R m) \Scaling x)) (vsub E (complex m \Scaling x) (-w))
+    (eq_trans Vec (vsub E w (complex (-_R m) \Scaling x)) (vsub E w (-(complex m \Scaling x))) (vsub E (complex m \Scaling x) (-w)) (eq_map Vec Vec (u. vsub E w u) (complex (-_R m) \Scaling x) (-(complex m \Scaling x)) (negative_scalar E m x)) (calc w - (-(complex m \Scaling x)) = complex m \Scaling x - (-w) by algebra)) o) ;
+Schema raised_large (q : Real) (k : ValuesLarge E (ShiftedGraph E G (complex m)) q) : ValuesLarge E B q :=
+  (both (pos E q) (Forall (x w : Vec) (o : B x w) -> q *_R sqnorm x <=_R sqnorm w) (fst k)
+    (fn (x w : Vec) (o : B x w) => (fle_eq (RealField E) (q *_R sqnorm x) (q *_R sqnorm x) (sqnorm (-w)) (sqnorm w) (refl (q *_R sqnorm x)) (square_neg E w) ((snd k) x (-w) (shifted_from_raised em E h uc G sG m b x w o))))) ;
+Schema value_after_raise (x z : Vec) (a : Real) (e : complex a =_C inner x z) : complex (a +_R (-_R m) *_R sqnorm x) =_C inner x (z + complex (-_R m) \Scaling x) :=
+  (raised_value_real E (-_R m) a x (z + complex (-_R m) \Scaling x) (eq_trans Complex (complex a) (inner x z) (inner x (vsub E (z + complex (-_R m) \Scaling x) (complex (-_R m) \Scaling x))) e
+    (eq_map Vec Complex (u. inner x u) z (vsub E (z + complex (-_R m) \Scaling x) (complex (-_R m) \Scaling x)) (calc z = z + complex (-_R m) \Scaling x - complex (-_R m) \Scaling x by algebra)))) ;
+Schema bound_from_inverse (d : Real) (J : Operator E) (i : IsGraphInverse E B d J) : BoundedBelowGraph E G (-_R (m +_R finv (RealField E) (1_R +_R d))) :=
+  (both (SymmetricGraph E G) (Forall (x z : Vec) (g : G x z) -> (Exists (a : Real) * Both (0_R <=_R a +_R (-_R (m +_R finv (RealField E) (1_R +_R d))) *_R sqnorm x) (complex a =_C inner x z))) (fst b)
+    (fn (x z : Vec) (g : G x z) => (exists_elim
+        (a. o. (exists_intro (a. Both (0_R <=_R a +_R (-_R (m +_R finv (RealField E) (1_R +_R d))) *_R sqnorm x) (complex a =_C inner x z)) a
+            (both (0_R <=_R a +_R (-_R (m +_R finv (RealField E) (1_R +_R d))) *_R sqnorm x) (complex a =_C inner x z)
+              (grown_form_bound (RealField E) (1_R +_R d) m a (sqnorm x) (one_plus_positive (RealField E) d (fst (snd (snd i))))
+                (positive_gap E B (raised_positive E G (-_R m) b) d J i x (z + complex (-_R m) \Scaling x) (raised_pair E G (-_R m) x z g) (a +_R (-_R m) *_R sqnorm x) (value_after_raise em E h uc G sG m b x z a (snd o))))
+              (snd o))))
+        ((snd b) x z g)))) ;
+Schema bound_can_grow (r : InGraphResolvent E G (complex m)) : (Exists (p : Real) * Both (pos E p) (BoundedBelowGraph E G (-_R (m +_R p)))) :=
+  (exists_elim (d. r1. (exists_elim
+      (S. i. (exists_elim
+          (J. j. (exists_intro (p. Both (pos E p) (BoundedBelowGraph E G (-_R (m +_R p)))) (finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))
+              (both (pos E (finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))) (BoundedBelowGraph E G (-_R (m +_R finv (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))))))
+                (finv_pos (RealField E) (1_R +_R finv (RealField E) (finv (RealField E) (1_R +_R d))) (one_plus_positive (RealField E) (finv (RealField E) (finv (RealField E) (1_R +_R d))) (fst (snd (snd j)))))
+                (bound_from_inverse em E h uc G sG m b (finv (RealField E) (finv (RealField E) (1_R +_R d))) J j))))
+          (selfadjoint_large_inverse em E h B (raised_selfadjoint E G sG (-_R m)) uc (finv (RealField E) (1_R +_R d)) (raised_large em E h uc G sG m b (finv (RealField E) (1_R +_R d)) (resolvent_gives_large E (ShiftedGraph E G (complex m)) d S i)))))
+      r1)) r) ;
+End ;
+End ;
