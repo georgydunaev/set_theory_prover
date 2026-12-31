@@ -15,7 +15,7 @@ use "power_average.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema bell_mirrored (d : (Pi (t : Scalar) -> Scalar)) (k y : Scalar) : (bell K d k) (-y) = (bell K d k) y := (eq_map Scalar Scalar (z. d (k * z)) ((-y) * (-y)) (y * y) (calc (-y) * (-y) = y * y by algebra)) ;
-Schema regrouped (a b c : Scalar) : (a * b) * c = a * (c * b) := (calc (a * b) * c = a * (c * b) by algebra) ;
+Schema product_regrouped (a b c : Scalar) : (a * b) * c = a * (c * b) := (calc (a * b) * c = a * (c * b) by algebra) ;
 End ;Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
     (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K)))))
     (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (rel (ring K)) (rel (ring K))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K)))
@@ -41,7 +41,7 @@ Schema bells_at (x y z : Scalar) : (bell K d k) (z + (-(x))) * (bell K d k) (z +
 Schema masses_here : A * A = D * M := (masses_multiply em K complete d i I v cc un ux uq up k k half A A D M k0 k0 (half_at_least_zero em K complete d i I v cc un ux uq up k A D M k0 jA jD jM nA nM) (half_rate em K complete d i I v cc un ux uq up k A D M k0 jA jD jM nA nM) jA jA jD jM) ;
 Schema line_correlation (x y : Scalar) : (IntegralIs K Scalar Bump I (fn (z : Scalar) => q (z + (-(x))) * q (z + (-(y)))) (q2 (x + (-(y))))) :=
   (transport Scalar (r. (IntegralIs K Scalar Bump I (fn (z : Scalar) => q (z + (-(x))) * q (z + (-(y)))) r)) (((inv A * inv A) * (bell K d (half * k)) (x + (-(y)))) * D) (q2 (x + (-(y))))
-    (eq_trans Scalar (((inv A * inv A) * (bell K d (half * k)) (x + (-(y)))) * D) ((inv A * inv A) * (D * (bell K d (half * k)) (x + (-(y))))) (q2 (x + (-(y)))) (regrouped K (inv A * inv A) ((bell K d (half * k)) (x + (-(y)))) D)
+    (eq_trans Scalar (((inv A * inv A) * (bell K d (half * k)) (x + (-(y)))) * D) ((inv A * inv A) * (D * (bell K d (half * k)) (x + (-(y))))) (q2 (x + (-(y)))) (product_regrouped K (inv A * inv A) ((bell K d (half * k)) (x + (-(y)))) D)
       (quotient_moves K A A D M ((bell K d (half * k)) (x + (-(y)))) nA nA nM (masses_here em K complete d i I v cc un ux uq up k A D M k0 jA jD jM nA nM)))
     (integral_is_same em K complete Scalar Bump I w1 (fn (z : Scalar) => ((inv A * inv A) * (bell K d (half * k)) (x + (-(y)))) * (bell K d (k + k)) (z + ((-(x)) + (-(half * (y - x)))))) (((inv A * inv A) * (bell K d (half * k)) (x + (-(y)))) * D)
       (integral_is_multiple em K complete Scalar Bump I w1 ((inv A * inv A) * (bell K d (half * k)) (x + (-(y)))) (fn (z : Scalar) => (bell K d (k + k)) (z + ((-(x)) + (-(half * (y - x)))))) D (line_moves em K complete I v (bell K d (k + k)) D ((-(x)) + (-(half * (y - x)))) jD))
@@ -73,7 +73,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I :
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let Simple := (fn (n : Nat) (f : NumFun K (Vec (normedPower K n))) => (IsBump K (normedPower K n) f)) ;
-Schema factors_paired (a b u w : Scalar) : (a * b) * (u * w) = (a * u) * (b * w) := (calc (a * b) * (u * w) = (a * u) * (b * w) by algebra) ;
+Schema four_factors_paired (a b u w : Scalar) : (a * b) * (u * w) = (a * u) * (b * w) := (calc (a * b) * (u * w) = (a * u) * (b * w) by algebra) ;
 let line_pair a b := (fn (z : Scalar) => q (z + (-(a))) * q (z + (-(b)))) ;
 Schema line_pair_continuous (a b : Scalar) : IsContinuousMap K Line Line (line_pair a b) :=
   (fn (z : Scalar) => (times_continuous K Line Line (fn (z : Scalar) => q (z + (-(a)))) (fn (z : Scalar) => q (z + (-(b)))) z ((translate_continuous K Line q qc (-(a))) z) ((translate_continuous K Line q qc (-(b))) z))) ;
@@ -114,7 +114,7 @@ Schema regrouped_factors (x y : (Vec F)) (u w : Scalar) : (IntegralIs K Pt OnPai
   (transport Scalar (r. (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (W ((fst z) -_F x) * q ((snd z) + (-(u)))) * (W ((fst z) -_F y) * q ((snd z) + (-(w))))) r)) (q2 (u + (-(w))) * W2 (x -_F y)) (W2 (x -_F y) * q2 (u + (-(w)))) (rmul_comm (ring K) (q2 (u + (-(w)))) (W2 (x -_F y)))
     (integral_is_same em K complete Pt OnPairs Iter (bump_product K F Line J SJ I SI) (fn (z : Pt) => (both_shifted x y) (fst z) * (line_pair u w) (snd z)) (q2 (u + (-(w))) * W2 (x -_F y)) (paired_factors em K complete I SI q q0 Cq qb qc cn un ux q2 pair F J SJ cc uf uq W W2 W0 Cw Wb Wc h x y u w)
       (fn (z : Pt) => (W ((fst z) -_F x) * q ((snd z) + (-(u)))) * (W ((fst z) -_F y) * q ((snd z) + (-(w)))))
-      (fn (z : Pt) => (factors_paired em K complete I SI q q0 Cq qb qc cn un ux q2 pair (W ((fst z) -_F x)) (W ((fst z) -_F y)) (q ((snd z) + (-(u)))) (q ((snd z) + (-(w)))))))) ;
+      (fn (z : Pt) => (four_factors_paired em K complete I SI q q0 Cq qb qc cn un ux q2 pair (W ((fst z) -_F x)) (W ((fst z) -_F y)) (q ((snd z) + (-(u)))) (q ((snd z) + (-(w)))))))) ;
 let Product := (normedProduct K F Line) ;
 Schema first_difference (z x : Pt) : fst (gadd (vecs Product) z (gneg (vecs Product) x)) =_F (fst z) -_F (fst x) := (refl ((fst z) -_F (fst x))) ;
 Schema second_difference (z x : Pt) : snd (gadd (vecs Product) z (gneg (vecs Product) x)) = (snd z) + (-(snd x)) := (refl ((snd z) + (-(snd x)))) ;
