@@ -18,7 +18,7 @@ Schema small_sum (A B D a b c : Scalar) (h : A <= a) (k : B <= b) (l : D <= c) :
 Schema second_bound (t M e : Scalar) (n : 0 <= M * e) : t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e)) <= t * (t * ((M + e) * (M + e))) :=
   (fle_eq K (t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e))) (t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e))) (t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e)) + t * t * (M * e)) (t * (t * ((M + e) * (M + e)))) (refl (t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e)))) (calc t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e)) + t * t * (M * e) = t * (t * ((M + e) * (M + e))) by algebra)
     (fle_add_nonneg K (t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e))) (t * t * (M * e)) (fmul_nonneg K (t * t) (M * e) (fsquare_nonneg K t) n))) ;
-Schema product_near (x y p q a b c : Scalar) (h : |x - (1 - p)| <= a) (k : |y - (1 - q)| <= b) (l : |(x - 1) * (y - 1)| <= c) : |x * y - (1 - (p + q))| <= a + (b + c) :=
+Schema product_gap_near (x y p q a b c : Scalar) (h : |x - (1 - p)| <= a) (k : |y - (1 - q)| <= b) (l : |(x - 1) * (y - 1)| <= c) : |x * y - (1 - (p + q))| <= a + (b + c) :=
   (fle_trans K (|x * y - (1 - (p + q))|) (|x - (1 - p)| + (|y - (1 - q)| + |(x - 1) * (y - 1)|)) (a + (b + c))
     (transport Scalar (z. |z| <= |x - (1 - p)| + (|y - (1 - q)| + |(x - 1) * (y - 1)|)) ((x - (1 - p)) + ((y - (1 - q)) + (x - 1) * (y - 1))) (x * y - (1 - (p + q))) (eq_sym Scalar (x * y - (1 - (p + q))) ((x - (1 - p)) + ((y - (1 - q)) + (x - 1) * (y - 1))) (second_letters K x y p q))
       (fle_trans K (|(x - (1 - p)) + ((y - (1 - q)) + (x - 1) * (y - 1))|) (|x - (1 - p)| + |(y - (1 - q)) + (x - 1) * (y - 1)|) (|x - (1 - p)| + (|y - (1 - q)| + |(x - 1) * (y - 1)|)) (fabs_triangle K (x - (1 - p)) ((y - (1 - q)) + (x - 1) * (y - 1)))
@@ -46,7 +46,7 @@ Schema product_first_order (t : Scalar) (t0 : 0 <= t) : |d t * a t - 1| <= t * (
 Schema product_second_order (t : Scalar) (t0 : 0 <= t) : |d t * a t - (1 - t * (M + e))| <= t * (t * ((M + e) * (M + e))) :=
   (transport Scalar (z. |d t * a t - (1 - z)| <= t * (t * ((M + e) * (M + e)))) (t * M + t * e) (t * (M + e)) (calc t * M + t * e = t * (M + e) by algebra)
     (fle_trans K (|d t * a t - (1 - (t * M + t * e))|) (t * (t * (M * M)) + (t * (t * (e * e)) + t * M * (t * e))) (t * (t * ((M + e) * (M + e))))
-      (product_near K (d t) (a t) (t * M) (t * e) (t * (t * (M * M))) (t * (t * (e * e))) (t * M * (t * e)) ((snd (snd (snd i))) t t0) ((snd (snd (snd j))) t t0)
+      (product_gap_near K (d t) (a t) (t * M) (t * e) (t * (t * (M * M))) (t * (t * (e * e))) (t * M * (t * e)) ((snd (snd (snd i))) t t0) ((snd (snd (snd j))) t t0)
         (fle_eq K (|d t - 1| * |a t - 1|) (|(d t - 1) * (a t - 1)|) (t * M * (t * e)) (t * M * (t * e)) (eq_sym Scalar (|(d t - 1) * (a t - 1)|) (|d t - 1| * |a t - 1|) (fabs_mul K (d t - 1) (a t - 1))) (refl (t * M * (t * e)))
           (fmul_le_both K (|d t - 1|) (t * M) (|a t - 1|) (t * e) (fabs_nonneg K (d t - 1)) ((fst (snd (snd i))) t t0) (fabs_nonneg K (a t - 1)) ((fst (snd (snd j))) t t0))))
       (second_bound K t M e (fmul_nonneg K M e M0 e0)))) ;
