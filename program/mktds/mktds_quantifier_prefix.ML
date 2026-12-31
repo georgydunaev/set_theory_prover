@@ -71,7 +71,8 @@ struct
         fun p u = conjs (List.map (fn v => neg (eq u v)) F.all_names)
         val next_ =
           let val sa = assume (set va) val h = assume (p va)
-          in allSetI a (impI (p va) (andIs (List.map (fn v => MKTDSArithmeticEquations.given [sa] (differs (parts (length F.all_names) h) (bit0 va) v)) F.all_names))) end
+          in allSetI a (impI (p va) (andIs (List.map (fn v =>
+                                             MKTDSArithmeticEquations.given [sa] (differs (parts (length F.all_names) h) (bit0 va) v)) F.all_names))) end
         fun step hn h = is p (name_at hn) (impE (allSetE next_ (set_of (allInE move_names_are_names hn))) h)
       in by_steps (p o move_name) (is p names_begin (andIs (List.map (differs [] first_move_name) F.all_names))) step end
 
@@ -111,13 +112,15 @@ struct
             val cases = earlier_or_last (hn, hx)
             val sets = [set_of hx, set_of hu, set_of (move_is_name (W.next_natural hn))]
           in allInI x (earlier (next (element hn))) (case concl cases of
-              Node (_, _, [p1, p2]) => orE2 cases (impEs (at_with sets [vx, u, move_name (next (element hn))] O.below_is_transitive) [allInE h (assume p1), new])
+              Node (_, _, [p1, p2]) => orE2 cases
+                (impEs (at_with sets [vx, u, move_name (next (element hn))] O.below_is_transitive) [allInE h (assume p1), new])
                 (is (fn w => O.below_ w (move_name (next (element hn)))) (assume p2) new)
             | _ => raise MKTDS "earlier_moves_are_below") end
-      in by_steps p base step end
+      in Fr.given_consistency (by_steps p base step) end
     val move_is_new =                                  (* all n in omega. not m_n in earlier_moves(n) *)
       let val h = assume (mem (move_name vn) (earlier vn))
-      in allInI n omega (notI (concl h) (notE (allE (move_name vn) Fr.not_below_itself) (allInE (allInE earlier_moves_are_below hn) h))) end
+      in Fr.given_consistency (allInI n omega (notI (concl h)
+           (notE (allE (move_name vn) Fr.not_below_itself) (allInE (allInE earlier_moves_are_below hn) h)))) end
     (* |- p(x) for |- x in earlier_moves(n), from |- all k in omega. p(m_k) *)
     fun of_earlier hn p th h = members (A.out_of h, fn (hk, e) =>
       is p e (allInE th (allInE (open_def (allInE (open_def N.omega_is_transitive) hn)) hk)))
@@ -182,7 +185,8 @@ struct
             val some_ = closed (L.sigma_goes_on, L.some_more) (L.pi (next n')) hn1 (c2, R.exists (element hm) c2, andE2 h)
             (* for all m, some_prefix(n): in Pi_(n + 2), so in Sigma_(n + 3) *)
             val c1_in = L.up (andE1 (allInE L.levels_alternate hn1)) (andE1 h)
-            val all_ = L.up (andE2 (allInE L.levels_alternate hn2)) (closed (L.pi_goes_on, L.all_more) (L.sigma (next n')) hn1 (c1, A.forall (element hm) c1, c1_in))
+            val all_ = L.up (andE2 (allInE L.levels_alternate hn2))
+                         (closed (L.pi_goes_on, L.all_more) (L.sigma (next n')) hn1 (c1, A.forall (element hm) c1, c1_in))
           in andI2 (is_in (L.sigma (next (next n'))) (allInE some_goes_on hn) some_) (is_in (L.sigma (next (next (next n')))) (allInE all_goes_on hn) all_) end
         val th = by_steps p base step
       in allInI f (L.sigma (next zero)) (allInI n omega (andE1 (allInE th hn))) end
