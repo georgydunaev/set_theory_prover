@@ -96,10 +96,8 @@ specified rules/fragments, with full reflective coverage and checker corresponde
 open; formal/lean/README.md states the gaps of the partial Lean models. These do not
 establish full-pedestal soundness. Since 2026-11-30 FACTBOOK section 2 and the model article define 𝘍 precisely: the intended
 model is one admissible structure, fixed but arbitrary, in which the reflective vocabulary is read
-literally. The article lists what remains open: that this reading is well-defined (formula
-metavariables are schematic), that the
-postulates about Holds hold under it, which axioms about Holds belong to 𝘛 (D7), and the
-existence of an admissible structure from a large cardinal, checked axiom by axiom. The
+literally. The article gives an argument on paper that this reading is well-defined, that the rules are sound for it, and that an
+admissible structure exists: from a large cardinal, checked axiom by axiom, and also if only the core is consistent (goal 5). No second reader has read it. The
 pedestal has no unchecked postulates since 2026-12-31.
 
 How to tell it is achieved.
@@ -185,10 +183,14 @@ separately can be inconsistent together. Reflection with unrestricted comprehens
 liar paradox, and stratification exists to prevent exactly that.
 
 Where we are. The reflective principles have an argument on paper under restriction R (the soundness
-theorem of docs/reference/models/mktd1_model.tex, #8161), which the pedestal enforces for instances. Claude read it a second
+theorem of docs/reference/models/mktd1_model.tex, #8161), which the pedestal enforces for instances. Since 2026-12-31 the same article
+interprets the reflective principles and the class epsilon in one structure, and shows on paper: if the core (Morse-Kelley class theory with global
+choice and Tarski's axiom) is consistent, then MKTD1A with all these principles is. No large cardinal is assumed for this. For the class epsilon the argument cites a theorem
+of Marek, that adding the axiom of choice for classes keeps the consistency. tests/sml_slices/slice_av_principles_together.ML tries the principles in pairs. Claude read the soundness theorem a second
 time (goal 2); it is not decided whether that counts as the review, so docs/reference/extensions.txt calls none of them justified.
 
-Next steps. The reflective principles and class epsilon, all interpreted in one structure.
+Next steps. A second reader for the section "Consistency relative to the core itself" and the soundness theorem, and the decision whether a
+reading by Claude counts. New principles only with a row in the table of that section and a test in slice_av.
 
 How to tell it is achieved, for each principle.
   - Its row in docs/reference/extensions.txt says "justified" and links to the argument in a model article

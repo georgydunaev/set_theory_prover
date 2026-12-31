@@ -21,6 +21,9 @@ use "mktds/mktds_set_consistency.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
+use "mktds/mktds_listed_provability.ML";
+use "mktds/mktds_listed_consistency.ML";
+use "mktds/mktds_listed_selector.ML";
 use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_inconsistency_scheme.ML";
@@ -146,6 +149,25 @@ struct
             MKTDSSetProvability.set_theory_proves_consistency_scheme),
            ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
             MKTDSSetConsistency.set_theory_does_not_prove_consistency),
+           ("runs_compute", "if w is a run of the program p for the input x with the result y, then p gives y for x", MKTDSProgramRuns.runs_compute),
+           ("computations_have_runs", "if the program p gives y for a tree x, then y is a tree and some tree is a run that shows it", MKTDSProgramRuns.computations_have_runs),
+           ("proofs_of_listed_theory", "PA with the axioms that a program p lists proves c exactly if some w is a proof of c from these axioms",
+            MKTDSProgramRuns.proofs_of_listed_theory),
+           ("listed_theory_proves_consistency_scheme",
+            "PA with the axioms that a program lists proves for each number n that 'n is no proof of falsity in this theory' is provable in this theory",
+            MKTDSListedProvability.listed_theory_proves_consistency_scheme),
+           ("listed_theory_does_not_prove_consistency",
+            "if PA with the axioms that a program lists is consistent, it does not prove the one formula 'falsity is not provable in this theory'",
+            MKTDSListedConsistency.listed_theory_does_not_prove_consistency),
+           ("listed_selector_is_total",
+            "PA proves that for each n exactly one number is the least proof of 'n is no proof of Bot' in PA with the axioms that a program p lists",
+            MKTDSListedSelector.listed_selector_is_total),
+           ("least_listed_proof_is_unique", "at most one numeral is, provably in PA, this least proof",
+            MKTDSListedSelector.least_listed_proof_is_unique),
+           ("listed_selector_gives_least_proofs", "the selector for p gives for each numeral n a numeral that is, provably in PA, this least proof",
+            MKTDSListedSelector.listed_selector_gives_least_proofs),
+           ("listed_selector_is_primitive_recursive", "the selector of the consistency scheme of PA with the axioms that p lists is primitive recursive",
+            MKTDSListedSelector.listed_selector_is_primitive_recursive),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),

@@ -1,13 +1,16 @@
 (* program/mktds/mktds_inconsistency_scheme.ML: Proposition 3 (i) of S. Artemov, arXiv:2403.12272, for Peano arithmetic itself, PA, without hypotheses:
    PA proves each instance of "n is no proof that falsity is provable", but not the scheme. Untrusted: every theorem is a value of
    MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md, "The scheme that has only instances". *)
+use "mktds/mktds_consistency_selector.ML";
+use "mktds/mktds_numeral_sentences.ML";
+use "mktds/mktds_sentence_programs.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_true_provability.ML";
 structure MKTDSInconsistencyScheme =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSNumeralPrograms MKTDSTruthSentences MKTDSFunctionPrograms MKTDSTruthPrograms
-         MKTDSSearchSentences MKTDSProofBounds MKTDSSearchPrograms MKTDSProgramSteps
+         MKTDSNumeralSentences MKTDSSentencePrograms MKTDSProgramSteps
     structure A = MKTDSArithmetic
     structure CS = MKTDSConsistencySelector
     structure E = MKTDSArithmeticEquations
@@ -25,11 +28,12 @@ struct
     val (element, member_set, trees, numerals) = (A.element, A.member_set, M.trees, A.numerals)
     val shows = E.shows
     fun wrong _ = raise MKTDS "inconsistency_scheme"
-    val [hr, hr', _] = R.closed_variables
+    val [hr, hr'] = List.take (R.closed_variables, 2)
     val [r, r'] = List.map element [hr, hr']
     fun quotation ht = Pr.quotation (element ht)
     fun closed_quotation ht = closed_number (quotation_number ht)
     val hbot = M.tree [] code_bot
+    val (falsity_statement, no_proof_of_falsity) = (MKTDSRecursiveSelector.falsity_statement, MKTDSRecursiveSelector.no_proof_of_falsity)
   in
     (* ---- PA is right about provability: if it proves "a is provable", it proves a ---- *)
     val proved_provability_is_right =
@@ -70,7 +74,7 @@ struct
                      (fn (_, _, _, k) => named (law no_proof_of_falsity is_untrue k)) end))))
         val th = OP.for_closed R.closed_variables (impI (concl own_) (E.given [member_set (R.over [] (Pr.provable r'))] th))
         val zero_ = E.closed_numeral E.zero_numeral                  (* the other closed terms do not occur *)
-        val th = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [zero_, closed_quotation ha, zero_]
+        val th = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [zero_, closed_quotation ha, zero_, zero_]
       in allInI a trees (impI (concl no) (allInI n numerals (impE th (refl (quotation ha))))) end
 
     (* ---- the scheme ---- *)
