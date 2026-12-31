@@ -78,7 +78,7 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.18, 3.20, 3.22 | separating hyperplanes | `separating_hyperplane.obt`; 3.20 iv) in `compact_separation.obt` |
 | 3.19 | open set and its functional | `minkowski_continuous` |
 | 3.21 | functionals separate points | `functional_not_zero` |
-| 3.23, 3.25 | dual pairs | `dual_pairs.obt`; `dual_pair_examples.obt`: the examples 3.24 (a), (c), where the dual space is given by its laws; open: 3.24 (b), bounded continuous functions and measures |
+| 3.23, 3.25 | dual pairs | `dual_pairs.obt`; `dual_pair_examples.obt`: the examples 3.24 (a), (c), where the dual space is given by its laws; `measure_dual_pair.obt` (with `../integration/test_sequences.obt`): 3.24 (b), bounded continuous functions and finite signed measures, for real numbers, on each normed space; open: complex measures |
 | 3.26 | a functional in the span | i) <=> ii), for sums, as part of `functional_span.obt` |
 | 3.27 | dual space of the weak topology | `functional_from_pair`, `functional_of_pair` in `dual_pairs.obt` |
 | 3.28, 3.29 | metrizable spaces | `countable_seminorms.obt`, `metrizable_space.obt` (a supremum for the series (3.15)) |
