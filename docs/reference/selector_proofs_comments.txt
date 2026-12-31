@@ -138,12 +138,16 @@ free_for_leaf_rules | the class of the formulas that say, for quotations: v is f
 free_for_rules | the class of the formulas with the rules of FreeForIn for quoted applications and binders; under a binder of w, w must not be free in the term p
 provesCodeRules | d proves every formula in the six classes of rules about names, NotFreeIn and FreeForIn, from empty_name_rules to free_for_rules
 bounded_all | the code of ∀y. ∀z. (y + z = t ⟶ c): "c for all y ≤ t", if z ≠ y is not free in t and c
+strictly_bounded_all | the code of ∀y. ∀z. (y + S(z) = t ⟶ c): "c for all y < t", if z ≠ y is not free in t and c | Example: PA proves it for t = 0 and any formula c, since no number is below 0.
+isAuxiliary | z can be the second variable of a bounded quantifier over y in c: y and z are different names, c is a code, and z is not free in c | Example: z beside y in the code of "y = 0". | Counterexample: z beside y in the code of "y = z": a quantifier over z would bind the z of the formula.
 instancesProved | PA proves c[k/y] for each numeral k such that PA proves k + l = t for some numeral l, that is, for each k ≤ t
 instancesDecided | for each numeral k, PA proves or refutes the code c with k put for the variable y
 divides | PA proves "m * q = a" for some closed term q
 isInvertible | a is invertible modulo m: PA proves "a * x + m * y = m * z + 1" for some closed terms x, y, z
 isAtMost | PA proves "u + y = n" for some numeral y
+isCommonMultiple | each of the numbers 1, ..., n divides m: for each numeral d for which PA proves "d < n", d + 1 divides m | Example: 12 is a common multiple of 1, ..., 4. | Counterexample: 12 is no common multiple of 1, ..., 5.
 namesSet | a and b name the class s up to n: a numeral "u ≤ n" is in s exactly if PA proves that "(u + 1) * b + 1" divides a
+separatesSet | for each numeral u ≤ n: "(u + 1) * b + 1" divides a if u is in s, and a is invertible modulo this number if not | Example: b = 2, n = 1: a = 3 · 5 separates {0, 1}, and a = 3 separates {0}.
 isTreeClosed | the class r contains ∅ and {∅}, and with a and b the pair ⟨a, b⟩
 trees | the class of trees: the sets built from ∅ and {∅} by ordered pairs, as the least class with isTreeClosed
 isPairNumbered | if r gives a and b the numbers m and n, it gives ⟨a, b⟩ each numeral equal in PA to "(m + n) * (m + n) + m + 2"
@@ -175,9 +179,9 @@ isRightOfPairClosed | the class r gives program_right the result b for each pair
 isComputationClosed | the class r of triples ⟨j, ⟨x, y⟩⟩ is closed under the ten rules that say which result y a program j has for an input x
 tree_computations | the class of triples ⟨j, ⟨x, y⟩⟩ where the program j has the result y for the input x, as the least class with isComputationClosed
 isPrimitiveRecursive | the function g is primitive recursive on i: one program on trees has the result g(n) for each input n in i
-code_least | the code of "for some y: r, s for no u < y, and q"; if s is r with u for y: the least number with r has q
+code_least | the code of "for some y: r, no u < y has s, and q"; if s is r with u for y: the least number with r has q
 refutedBelow | for each numeral k less than n, r with k put for y and s with k put for u are the same code e, and PA proves "e ⟶ ⊥"
-canSearch | the side conditions of code_least: y, z, u are three different names, r, s, q are codes, and z, u, y are not free where they must not be
+canSearch | the side conditions of code_least(y, z, u, r, s, q): z and u are auxiliary beside y in r and in q, and z and y beside u in s | Example: r is the code of "y · y = 4", s that of "u · u = 4", and q that of "y = 2".
 isLeastWith | PA proves a, which is r with n put for y and also s with n put for u, and refutes r for each numeral less than n
 isEnvironmentClosed | the class r contains ∅, and with s each ⟨⟨x, n⟩, s⟩ for a name x ≠ y and a numeral n
 environments | the class of finite lists of pairs ⟨x, n⟩ of a name x ≠ y and a numeral n, which gives values to variables other than y
@@ -190,7 +194,7 @@ bounded_ex | the code of "for some y up to t, c", written as "not for all y up t
 holds | PA proves c with the numerals of the environment s put for its variables
 decided | PA proves or refutes c with the numerals of the environment s put for its variables
 decidedUpTo | for each numeral k up to t, PA decides c in the environment s with the value k for y added
-canBound | the conditions for a quantifier over y up to t in c: s gives y and z no value, b is t closed by s, and PA decides c up to b
+canBound | the conditions for a quantifier over y up to t in c: z is auxiliary, s gives y and z no value, b is t closed by s, and PA decides c up to b
 pa_pair | the term "(a + b) * (a + b) + a + 2" of PA, which gives the number of a pair of trees from the numbers a and b of its parts
 isLess | PA proves "u + S(l) = v" for some closed term l
 isBelow | the tree s has a smaller number than the tree t, by a proof in PA

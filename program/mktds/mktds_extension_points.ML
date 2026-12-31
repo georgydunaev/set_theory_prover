@@ -26,11 +26,7 @@ struct
     val set_of = A.member_set
   in
     (* ---- terms ---- *)
-    val terms_are_codes = K.least_induction ("isTermClosed", terms) (fn u => mem u codes)
-      let fun one_ f [(_, SOME h)] = S.code [h] (f (element h)) | one_ _ _ = raise MKTDS "terms_are_codes"
-          fun two f [(_, SOME h), (_, SOME h')] = S.code [h, h'] (f (element h) (element h')) | two _ _ = raise MKTDS "terms_are_codes"
-      in [fn [(h, _)] => S.code [h] (variable (element h)) | _ => raise MKTDS "terms_are_codes", fn _ => S.code [] A.pa_zero, one_ succ, two plus, two times] end
-    fun term_code h = allInE terms_are_codes h
+    fun term_code h = allInE S.terms_are_codes h
     val [ha, hb, hc, hd_] = List.map (fn v => assume (mem v terms)) [va, vb, vc, vd]
     (* |- PA proves s = t --> (context(s) --> context(t)), for terms s and t; hs: |- u in pa_terms for the variables in the context *)
     fun replaced hs (h_s, h_t) context =

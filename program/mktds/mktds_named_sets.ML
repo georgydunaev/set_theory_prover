@@ -6,6 +6,7 @@ struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
+    structure I = MKTDSSetInduction
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
     val [e, i, k, m, n, p, q] = List.map V ["e", "i", "k", "m", "n", "p", "q"]
@@ -15,100 +16,91 @@ struct
     val one = succ zero
     open MKTDSArithmeticDivisibility MKTDSArithmeticSets
   in
-    (* each finite set of numerals has such numbers. For i = 0, 1, ... the number a is the product of the moduli of the members
-       below i; the moduli of the others stay invertible modulo a *)
+    local
+      val (hn, hb, hu, hi) = (number n, closed_ b, number u, number i)
+      val (cn, cu, ci) = (number_closed hn, number_closed hu, number_closed hi)
+      val b1 = succ vb
+      val u_small = assume (at_most vu vn)
+      fun modulus_of u = member_modulus u b1
+      val (mu, mi) = (modulus_of vu, modulus_of vi)
+      fun separates a s = sy "separatesSet" [a, b1, vn, s]
+      (* |- separates a s, from what it says of the numeral u up to n *)
+      fun separates_intro a s th = close_def_with [u] (separates a s) (allInI u numerals (impI (concl u_small) th))
+      fun at_u th = impE (allInE (open_def_with [u] th) hu) u_small
+      fun state a s = conj (imp (mem vu s) (divides mu a)) (imp (neg (mem vu s)) (invertible a mu))
+    in
+    (* what a modulus divides is not invertible modulo it *)
+    val separating_is_naming =
+      let
+        val ha = closed_ a
+        val h = assume (separates va vs)
+        val hs = [ha, hb, cu]
+        val rest = plus (times vu vb) (plus vu vb)
+        val no = impI (invertible va mu) (notI (divides mu va) (absurd (bot ())
+          (L.law_at divisor_is_not_invertible hs [mu, rest, va] [L.calculate hs mu (succ (succ rest)), assume (divides mu va), assume (invertible va mu)])))
+        val th = by [at_u h, no] (iff (member_divides vu (va, b1)) (mem vu vs))
+      in allInI a closed_terms (allInI b closed_terms (allInI n numerals (allI s (impI (concl h)
+           (close_def_with [u] (sy "namesSet" [va, b1, vn, vs]) (allInI u numerals (impI (concl u_small) th))))))) end
+    (* If a separates s, then a * (the modulus of i) separates s with the further member i: a product is invertible if its factors are. *)
+    val one_more_member =
+      let
+        val ha = closed_ a
+        val hs = [ha, hb, cu, ci]
+        val t = V "t"
+        val vt = Var t
+        val (all_, i_small, old) = (assume (common_multiple b1 vn), assume (at_most vi vn), assume (separates va vs))
+        val added = assume (all_in u numerals (iff (mem vu vt) (disj (mem vu vs) (eq vu vi))))
+        val a' = times va mi
+        val now = impI (eq vu vi) (move (fn w => divides (modulus_of w) a') (sym (assume (eq vu vi)))
+                    (divides_intro hs (mi, a') va (L.law_at L.times_commutes hs [mi, va] [])))
+        val kept = impI (divides mu va) (L.law_at multiple_of_multiple hs [mu, va, mi, a'] [assume (divides mu va), L.reflexive hs a'])
+        val apart = assume (neg (eq vu vi))
+        val pair_ = impEs (allInE (allInE (impE (allInE (allInE member_moduli_are_invertible hb) hn) all_) hi) hu)
+                      [i_small, u_small, notI (eq vi vu) (notE apart (sym (assume (eq vi vu))))]
+        val other = impIs [concl apart, invertible va mu] (L.law_at product_is_invertible hs [va, mi, mu] [assume (invertible va mu), pair_])
+        val th = by [at_u old, allInE added hu, now, kept, other] (state a' vt)
+      in allInI b closed_terms (allInI n numerals (impI (concl all_) (allInI a closed_terms (allInI i numerals (allIs [s, t]
+           (impIs (List.map concl [i_small, old, added]) (separates_intro a' vt th))))))) end
+    (* Each finite set of numerals has such numbers. For i = 0, 1, ... the number a is the product of the moduli of the members below i. *)
     val finite_sets_have_names =
       let
         val a_ = V "a"
-        val (hn, hb) = (number n, closed_ b)
-        val all_ = assume (multiples vn vb)
-        val b1 = succ vb
-        val base = [number_closed hn, hb]
-        fun modulus_of u = member_modulus u b1
-        fun below u i = sum_is (succ u) y i
-        fun chosen u i = conj (mem u vs) (below u i)
-        fun state a u i = conj (imp (chosen u i) (divides (modulus_of u) a)) (imp (neg (chosen u i)) (invertible a (modulus_of u)))
-        fun good a i = all_in u numerals (imp (at_most vu vn) (state a vu i))
-        fun claim i = ex_in a closed_terms (good va i)
-        val hu = number u
-        val u_small = assume (at_most vu vn)
-        val cu = number_closed hu
-        val mu = modulus_of vu
-        fun prove i t hs body = exInI a (good va i) (L.closed hs t) (allInI u numerals (impI (concl u_small) body))
+        val all_ = assume (common_multiple b1 vn)
+        fun part i = class x (conj (mem vx vs) (less vx i))
+        fun in_part h i = let val v = A.element h in
+          iffI (impI (mem v (part i)) (I.out (assume (mem v (part i))))) (impI (conj (mem v vs) (less v i)) (I.into (v, part i) (A.member_set h) (fn p => assume p))) end
+        fun claim i = ex_in a closed_terms (separates va (part i))
         val use_zero =
+          let val inverse = invertible_intro [hb, cu] (one, mu) (one, zero, zero) (L.calculate [hb, cu] (plus (times one one) (times mu zero)) (plus (times mu zero) one))
+          in exInI a (separates va (part zero)) (L.closed [] one)
+               (separates_intro one (part zero) (by [inverse, in_part hu zero, allInE nothing_less_than_zero hu] (state one (part zero)))) end
+        fun use_succ (hi, ih) = members (ih, fn (ha, old) =>
           let
-            val hs = cu :: base
-            val none = notI (below vu zero) (members (assume (below vu zero), fn (hr, e) =>
-              let val hs = number_closed hr :: hs val r = A.element hr
-              in absurd (bot ()) (L.law_at succ_not_zero hs [plus vu r] [L.chain hs [L.calculate hs (succ (plus vu r)) (plus (succ vu) r), e]]) end))
-            val inv = invertible_intro hs (one, mu) (one, zero, zero) (L.calculate hs (plus (times one one) (times mu zero)) (plus (times mu zero) one))
-          in prove zero one hs (by [none, inv] (state one vu zero)) end
-        fun use_succ (hi, ih) = members (ih, fn (ha, before_) =>
-          let
-            val (i, a) = (A.element hi, A.element ha)
-            val hs = ha :: cu :: number_closed hi :: base
-            val old = impE (allInE before_ hu) u_small
-            (* below S(i): below i, or i itself *)
-            val split =
-              let
-                fun goal r = imp (is (plus (succ vu) r) (succ i)) (disj (below vu i) (eq vu i))
-                fun given r = assume (is (plus (succ vu) r) (succ i))
-                fun less_one hs r = L.law_at plus_cancels hs [one, plus vu r, i]
-                  [L.chain hs [L.calculate hs (plus one (plus vu r)) (plus (succ vu) r), given r, L.law_at L.succ_is_plus hs [i] []]]
-                val same = impI (concl (given zero))
-                  (let val e = L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vu] []), less_one hs zero]
-                   in orI2 (below vu i) (orE2 (allInE (allInE E.different_numerals_refuted hu) hi) (assume (eq vu i))
-                        (absurd (eq vu i) (contradiction hs (assume (E.refutes vu i)) e))) end)
-                fun less hr =
-                  let val r = A.element hr val hs = number_closed hr :: hs
-                  in impI (concl (given (succ r))) (orI1 (eq vu i) (exInI y (is (plus (succ vu) vy) i) hr
-                       (L.chain hs [L.calculate hs (plus (succ vu) r) (plus vu (succ r)), less_one hs (succ r)]))) end
-                val th = numeral_cases k goal same less
-              in impI (below vu (succ i)) (members (assume (below vu (succ i)), fn (hr, e) => impE (allInE th hr) e)) end
-            val widen = impI (below vu i) (sum_grows y (E.succ_closed cu, number_closed hi) (assume (below vu i)))
-            (* what is said about u = i, and about i *)
-            fun at_i f th = impI (eq vu i) (move f (sym (assume (eq vu i))) th)
-            val i_in = conj (mem i vs) (at_most i vn)
-            val same_member = impI (eq vu i) (impI (mem vu vs) (move (fn w => mem w vs) (assume (eq vu i)) (assume (mem vu vs))))
-            val same_small = impI (eq vu i) (move (fn w => at_most w vn) (assume (eq vu i)) u_small)
-            val i_below = at_i (fn w => below w (succ i)) (exInI y (is (plus (succ i) vy) (succ i)) E.zero_numeral (L.law_at L.plus_zero hs [succ i] []))
-            val i_member = impI (mem i vs) (at_i (fn w => mem w vs) (assume (mem i vs)))
-            val mi = modulus_of i
-            val a' = times a mi
-            val taken =
-              let
-                val now = at_i (fn w => divides (modulus_of w) a') (divides_intro hs (mi, a') a (L.calculate hs (times mi a) a'))
-                val kept = impI (divides mu a) (members (open_def (assume (divides mu a)), fn (hq, e) =>
-                  let val hs = hq :: hs val q = A.element hq
-                  in divides_intro hs (mu, a') (times q mi) (L.chain hs [L.calculate hs (times mu (times q mi)) (times (times mu q) mi),
-                       L.law_at L.times_equal hs [times mu q, a, mi, mi] [e, L.reflexive hs mi]]) end))
-                val yes = assume i_in
-                fun opened th = open_def_with [y] th
-                val apart = assume (neg (eq vu i))
-                val pair_ = List.foldl (fn (h, th) => case concl th of Node ("Imp", _, _) => impE th h | _ => raise MKTDS "pair_")
-                              (allInE (allInE (impE (allInE (allInE member_moduli_are_invertible hb) hn) all_) hi) hu)
-                              [opened (andE2 yes), opened u_small, notI (eq i vu) (notE apart (sym (assume (eq i vu))))]
-                val other = impI (neg (eq vu i)) (impI (invertible a mu) (L.law_at product_is_invertible hs [a, mi, mu] [assume (invertible a mu), pair_]))
-              in prove (succ i) a' hs (by [old, now, kept, other, split, widen, i_below, i_member, yes] (state a' vu (succ i))) end
-            val left = prove (succ i) a hs (by [old, split, widen, same_member, same_small, assume (neg i_in)] (state a vu (succ i)))
-          in orE2 (by [] (disj i_in (neg i_in))) taken left end)
+            val (i, a0) = (A.element hi, A.element ha)
+            val hs = [ha, hb, number_closed hi]
+            fun found t th = exInI a (separates va (part (succ i))) (L.closed hs t) th
+            val below_next = allInE (allInE less_than_next hu) hi
+            fun with_i p = impI (eq vu i) (move (fn w => iff (p w) (p i)) (sym (assume (eq vu i))) (by [] (iff (p i) (p i))))
+            val same = with_i (fn w => mem w vs)
+            val new = conj (mem i vs) (at_most i vn)
+            val added = allInI u numerals (by [in_part hu i, in_part hu (succ i), below_next, same, assume new] (iff (mem vu (part (succ i))) (disj (mem vu (part i)) (eq vu i))))
+            val with_member = found (times a0 (modulus_of i)) (impEs (at [part i, part (succ i)] (allInE (allInE (impE (allInE (allInE (L.renamed one_more_member) hb) hn) all_) ha) hi))
+                                [andE2 (assume new), old, added])
+            val without = found a0 (separates_intro a0 (part (succ i)) (by [at_u old, in_part hu i, in_part hu (succ i), below_next, same, with_i (fn w => at_most w vn), u_small, assume (neg new)]
+                            (state a0 (part (succ i)))))
+          in two_cases new (fn _ => with_member) (fn _ => without) end)
         val whole = allInE (E.numeral_induction (i, claim) use_zero use_succ) (E.succ_numeral hn)
+        fun names a b s = sy "namesSet" [a, b, vn, s]
         val named = members (whole, fn (ha, h) =>
           let
-            val a = A.element ha
-            val hs = ha :: cu :: base
-            val here = impE (allInE h hu) u_small
-            val below_ = members (open_def u_small, fn (hr, e) =>
-              let val r = A.element hr val hs = number_closed hr :: hs
-              in exInI y (is (plus (succ vu) vy) (succ vn)) hr (L.chain hs [L.law_at L.succ_plus hs [vu, r] [], L.rewritten hs [e] (succ (plus vu r))]) end)
-            val no = impI (invertible a mu) (notI (divides mu a) (absurd (bot ())
-              (L.law_at divisor_is_not_invertible hs [mu, plus (times vu vb) (plus vu vb), a]
-                 [L.calculate hs mu (succ (succ (plus (times vu vb) (plus vu vb)))), assume (divides mu a), assume (invertible a mu)])))
-            val th = by [here, below_, no] (iff (member_divides vu (a, b1)) (mem vu vs))
-            fun names a b = sy "namesSet" [a, b, vn, vs]
-          in exInI a_ (ex_in b closed_terms (names (Var a_) vb)) ha (exInI b (names a vb) (E.succ_closed hb)
-               (close_def_with [u] (names a b1) (allInI u numerals (impI (concl u_small) th)))) end)
+            val a0 = A.element ha
+            val here = at_u (impE (allE (part (succ vn)) (allInE (allInE (allInE (L.renamed separating_is_naming) ha) hb) hn)) h)
+            val below_next = impE (allInE (allInE at_most_is_less_than_next hu) hn) u_small
+            val th = by [here, in_part hu (succ vn), below_next] (iff (member_divides vu (a0, b1)) (mem vu vs))
+          in exInI a_ (ex_in b closed_terms (names (Var a_) vb vs)) ha (exInI b (names a0 vb vs) (E.succ_closed hb)
+               (close_def_with [u] (names a0 b1 vs) (allInI u numerals (impI (concl u_small) th)))) end)
         val th = members (allInE common_multiples hn, fn (h, m) => impE (allInE (allInI b closed_terms (impI (concl all_) named)) h) m)
       in allI s (allInI n numerals th) end
+    end
   end
 end;

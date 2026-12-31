@@ -16,7 +16,6 @@ struct
     structure F = MKTDSArithmeticFormulas
     structure G = MKTDSRuleFormulas
     structure J = MKTDSJudgements
-    structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
     structure V' = MKTDSMetalemmaVerifier
     val (element, member_set, trees, codes) = (A.element, A.member_set, M.trees, V'.codes)
@@ -28,11 +27,6 @@ struct
     fun use_ th ts hs = impEs (at_with [] ts th) hs
   in
     (* ---- formulas and terms without the names that the programs use ---- *)
-    val terms_are_codes = K.least_induction ("isTermClosed", A.terms) (fn u => mem u codes)
-      [fn hs => C.code [#1 (hd hs)] (variable (element (#1 (hd hs)))), fn _ => C.code [] zero_,
-       fn hs => C.code (List.mapPartial #2 hs) (succ (element (#1 (hd hs)))),
-       fn hs => C.code (List.mapPartial #2 hs) (plus (element (#1 (hd hs))) (element (#1 (List.last hs)))),
-       fn hs => C.code (List.mapPartial #2 hs) (times (element (#1 (hd hs))) (element (#1 (List.last hs))))]
     val more_names = atom_names
     fun raw u = case #1 (opened atom_names (eq u u)) of Node (_, _, [_, v]) => v | _ => wrong ()
     fun absent_raw facts sets_ x u = E.given sets_ (up_to atom_names (no_ x u) (#not_free (MKTDSSideConditions.prover (facts @ sets_)) x (raw u)))
@@ -131,13 +125,13 @@ struct
     val equation_lemma =
       let val u = equal vs1 vs2
           val [f1, f2] = List.map term_facts [i1, i2]
-          val cs = List.map (fn f => allInE terms_are_codes (hd f)) [f1, f2]
+          val cs = List.map (fn f => allInE C.terms_are_codes (hd f)) [f1, f2]
           val own = C.code cs u
       in (allIs [s1, s2] (impIs (List.map concl [i1, i2]) (inner_formula_by (tl f1 @ tl f2) (List.map member_set cs) own)),
           quantifiers_first [s1, s2] [i1, i2, e1, e2] equation_is_decidable) end
     val checked_lemma =
       let val f = term_facts h_term
-          val c = allInE terms_are_codes (hd f)
+          val c = allInE C.terms_are_codes (hd f)
           val own = allInE (MKTDSArithmeticLaws.renamed G.checked_code) c
       in (allI t' (impI (concl h_term) (inner_formula_by (tl f) [member_set c] own)), checked_is_decidable) end
 
@@ -149,7 +143,7 @@ struct
       let
         val u = sy "bounded_ex" [vy, F.z_, vt', vp]
         val f = term_facts h_term
-        val cs = [allInE terms_are_codes (hd f), cp]
+        val cs = [allInE C.terms_are_codes (hd f), cp]
         val own = C.code (hy :: F.name_of F.z_ :: cs) u
         val inner_ = allIs [y, p, t'] (impIs (List.map concl [h_name, h_formula, h_term]) (inner_formula_by (name_facts @ tl f) (sets @ List.map member_set cs) own))
         val no_y = assume (no_ vy vt')

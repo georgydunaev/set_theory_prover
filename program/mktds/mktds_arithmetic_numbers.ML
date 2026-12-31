@@ -13,6 +13,7 @@ struct
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure L = MKTDSArithmeticLaws
+    structure D = MKTDSArithmeticDivisibility
     structure N = MKTDSArithmeticSets
     structure V = MKTDSMetalemmaVerifier
     structure K = MKTDSArithmeticBounds
@@ -22,16 +23,10 @@ struct
     val p0 = A.pa_zero
     val absurd = N.absurd
   in
+    val same_numeral = N.same_numeral            (* many users of numbers need it *)
+
     (* ---- pairs of numbers ---- *)
     fun number_pair s t = plus (times (plus s t) (plus s t)) s
-    val numerals_are_different =      (* if PA proves n = m for numerals, then n = m *)
-      let
-        val (hn, hm) = (number n, number m)
-        val e = assume (is vn vm)
-        val no = contradiction [number_closed hn, number_closed hm] (assume (E.refutes vn vm)) e
-      in allInI n numerals (allInI m numerals (impI (concl e)
-           (orE2 (allInE (allInE E.different_numerals_refuted hn) hm) (assume (eq vn vm)) (absurd (eq vn vm) no)))) end
-    fun same_numeral (hn, hm) e = impE (allInE (allInE numerals_are_different hn) hm) e
     (* a + b < c + d makes the numbers of the pairs different *)
     val larger_sum =
       let
@@ -42,8 +37,9 @@ struct
         val ss = times s s
         val e3 = L.chain hs [e2, L.symmetric hs (L.rewritten hs [e1] (plus (times (plus s (succ vr)) (plus s (succ vr))) vc)),
                    L.calculate hs (plus (times (plus s (succ vr)) (plus s (succ vr))) vc) (plus (plus ss va) (succ rest))]
-        val e4 = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [plus ss va, p0, succ rest] [L.chain hs [L.law_at L.plus_zero hs [plus ss va] [], e3]]
-      in L.law [a, b, c, d, r] [concl e1, concl e2] (L.law_at MKTDSArithmeticDivisibility.succ_not_zero hs [rest] [L.symmetric hs e4]) end
+        val e4 = L.law_at D.plus_cancels hs [plus ss va, p0, succ rest] [L.chain hs [L.law_at L.plus_zero hs [plus ss va] [], e3]]
+      in L.law [a, b, c, d, r] [concl e1, concl e2] (L.law_at D.succ_not_zero hs [rest] [L.symmetric hs e4]) end
+    (* Equal numbers of pairs give equal sums, by larger_sum, and then equal parts. The sums are compared by their values i and j. *)
     val number_pair_injective =
       let
         val hs = [closed_ a, closed_ b, closed_ c, closed_ d]
@@ -54,30 +50,19 @@ struct
           let
             val (i, j) = (A.element hi, A.element hj)
             val hs = number_closed hi :: number_closed hj :: hs
-            (* i + r = j or j + S(r) = i *)
-            fun no hs (x, y, x', y') (r, e1) e2 = absurd goal (L.law_at larger_sum hs [x, y, x', y', r] [e1, e2])
-            fun smaller hs (s, e_i, i, e_j) r e = (* s = i, t = j, i + r = j: s + r = t *)
-              L.chain hs [L.law_at L.plus_equal hs [s, i, r, r] [e_i, L.reflexive hs r], e, L.symmetric hs e_j]
-            val c1 = members (assume (ex_in y numerals (is (plus i vy) j)), fn (hr, er) =>
+            (* i < j is impossible, where i is the value of x + y, and j of x' + y' *)
+            fun smaller (x, y, i, ei) (x', y', j, ej) e = members (assume (D.less i j), fn (hr, er) =>
+              let val r = succ (A.element hr) val hs = number_closed hr :: hs
+                  val sum = L.chain hs [L.rewritten hs [ei] (plus (plus x y) r), er, L.symmetric hs ej]
+              in absurd goal (L.law_at larger_sum hs [x, y, x', y', A.element hr] [sum, e]) end)
+            val same =
               let
-                fun claim r = imp (is (plus i r) j) goal
-                fun given r = assume (is (plus i r) j)
-                val same = impI (concl (given p0))
-                  let
-                    val st = L.chain hs [ei, L.symmetric hs (L.law_at L.plus_zero hs [i] []), given p0, L.symmetric hs ej]
-                    val e1 = L.chain hs [e, L.symmetric hs (L.rewritten hs [st] (plus (times s s) vc))]
-                    val ac = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [times s s, va, vc] [e1]
-                    val bd = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [va, vb, vd] [L.chain hs [st, L.symmetric hs (L.rewritten hs [ac] (plus va vd))]]
-                  in andI2 ac bd end
-                fun next h = let val r = A.element h val hs = number_closed h :: hs
-                             in impI (concl (given (succ r))) (no hs (va, vb, vc, vd) (r, smaller hs (s, ei, i, ej) (succ r) (given (succ r))) e) end
-              in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases l claim same next) hr) er end)
-            val c2 = members (assume (ex_in z numerals (is (plus j (succ vz)) i)), fn (hr, er) =>
-              let val r = A.element hr val hs = number_closed hr :: hs
-              in no hs (vc, vd, va, vb) (r, smaller hs (t, ej, j, ei) (succ r) er) (L.symmetric hs e) end)
-          in orE2 (allInE (allInE MKTDSArithmeticDivisibility.numerals_compare hj) hi) c1 c2 end))
+                val st = L.chain hs [ei, move (fn w => is i w) (assume (eq i j)) (L.reflexive hs i), L.symmetric hs ej]
+                val ac = L.law_at D.plus_cancels hs [times s s, va, vc] [L.chain hs [e, L.symmetric hs (L.rewritten hs [st] (plus (times s s) vc))]]
+              in andI2 ac (L.law_at D.plus_cancels hs [va, vb, vd] [L.chain hs [st, L.symmetric hs (L.rewritten hs [ac] (plus va vd))]]) end
+            val cases = allInE (allInE (L.renamed N.numerals_are_ordered) hi) hj
+          in orE goal cases [smaller (va, vb, i, ei) (vc, vd, j, ej) e, same, smaller (vc, vd, j, ej) (va, vb, i, ei) (L.symmetric hs e)] end))
       in L.law [a, b, c, d] [concl e] th end
-
 
     (* ---- trees ---- *)
     val sign_one = one zero
@@ -87,6 +72,9 @@ struct
     val () = define_term ("trees", [], least "isTreeClosed")
     fun step i u sets hs = A.in_least (u, trees) (is_set sets u) (fn (cs, lift) =>
       List.foldl (fn (h, c) => allInE c (lift h)) (List.nth (cs, i)) hs)
+    (* |- all x in trees. p(x); use_pair gets |- s in trees, |- p(s) and the same for t *)
+    fun tree_induction (x, p) use_zero use_one use_pair =
+      A.least_induction x (fn r => sy "isTreeClosed" [r], trees) p [E.case_0 use_zero, E.case_0 use_one, E.case_2 use_pair]
     (* [WHY] {{0}} is the pair (0, 0), and {{{0}}} is the pair ({0}, {0}), since a pair is a Kuratowski pair. So these signs of
        applications and binders are no trees of a new kind. *)
     fun doubled t = up_to ["singleton", "pair"] (eq (pair t t) (one (one t))) (refl (pair t t))
@@ -125,7 +113,7 @@ struct
     val () = define_form ("isTreeNumberClosed", ["r"], conjs [inr (pair zero p0), inr (pair sign_one (succ p0)), sy "isPairNumbered" [vr]])
     val () = define_term ("tree_numbers", [], least "isTreeNumberClosed")
 
-    val tree_induction = V.pair_induction ("isTreeNumberClosed", tree_numbers)
+    val number_induction = V.pair_induction ("isTreeNumberClosed", tree_numbers)
     fun clause i z sets vs ths = V.clause tree_numbers i z sets vs ths
     fun ends h = case A.element h of Node (_, _, [t, k]) => (t, k) | _ => raise MKTDS "ends"
     (* only trees have numbers, and these are numerals *)
@@ -135,7 +123,7 @@ struct
         val h = assume (has vx vn)
         fun pair_case (vs, _, [(_, SOME p1), (_, SOME p2), (hk, _), _]) = andI2 (tree [andE1 p1, andE1 p2] (pair (hd vs) (List.nth (vs, 1)))) hk
           | pair_case _ = raise MKTDS "pair_case"
-      in allSetIs [x, n] (impI (concl h) (tree_induction (x, n, both (vx, vn))
+      in allSetIs [x, n] (impI (concl h) (number_induction (x, n, both (vx, vn))
            [fn _ => andI2 (tree [] zero) E.zero_numeral, fn _ => andI2 (tree [] sign_one) (E.succ_numeral E.zero_numeral), pair_case] h)) end
     fun numbered h =      (* |- t in trees, |- k in numerals, for h: |- has t k *)
       let val (t, k) = ends h
@@ -147,7 +135,7 @@ struct
         fun claim t = ex_in k numerals (has t vk)
         val number_0 = clause 0 (pair zero p0) [] [] []
         val number_1 = clause 1 (pair sign_one (succ p0)) [] [] []
-        fun pair_case [(ha, p1), (hb, p2)] = members (p1, fn (hm, h1) => members (p2, fn (hn, h2) =>
+        fun pair_case ((ha, p1), (hb, p2)) = members (p1, fn (hm, h1) => members (p2, fn (hn, h2) =>
               let
                 val hs = [number_closed hm, number_closed hn]
                 val (s, t, i, j) = (A.element ha, A.element hb, A.element hm, A.element hn)
@@ -156,10 +144,8 @@ struct
                    exInI k (has (pair s t) vk) hk (clause 2 (pair (pair s t) (A.element hk)) (List.map A.member_set [ha, hb, hm, hn, hk])
                      [s, t, i, j, A.element hk] [h1, h2, hk, e])) end))
           | pair_case _ = raise MKTDS "pair_case"
-      in E.induction ("isTreeClosed", trees, x, claim)
-           [(0, fn _ => tree [] zero, fn _ => exInI k (has zero vk) E.zero_numeral number_0),
-            (0, fn _ => tree [] sign_one, fn _ => exInI k (has sign_one vk) (E.succ_numeral E.zero_numeral) number_1),
-            (2, fn hs => tree hs (pair (A.element (hd hs)) (A.element (List.last hs))), pair_case)] end
+      in tree_induction (x, claim) (exInI k (has zero vk) E.zero_numeral number_0)
+           (exInI k (has sign_one vk) (E.succ_numeral E.zero_numeral) number_1) pair_case end
 
     (* ---- different trees have different numbers ---- *)
     (* {0} is no pair *)
@@ -185,7 +171,7 @@ struct
           | case_of _ ([s, t, i, j, k], _, [(h1, _), (h2, _), (hk, _), (e, _)]) =
               (pair s t, k, code_pair i j, fn _ => e, number_closed hk :: List.map (number_closed o #2 o numbered) [h1, h2])
           | case_of _ _ = raise MKTDS "case_of"
-        val more = L.law_at MKTDSArithmeticDivisibility.succ_not_zero
+        val more = L.law_at D.succ_not_zero
         fun trees_differ sets (i, j) (s, t) e =       (* s = t for two trees of different kinds i < j *)
           if i > j then trees_differ sets (j, i) (t, s) (sym e)
           else case (i, j) of
@@ -200,7 +186,7 @@ struct
             let val down = case d of Node (_, _, [r]) => r | _ => raise MKTDS "numbers_differ"
             in if i = 0 then more hs [down] [L.symmetric hs e]
                else let val r = case down of Node ("pa_succ", _, [r]) => r | _ => raise MKTDS "numbers_differ"
-                    in more hs [r] [L.symmetric hs (L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [succ p0, p0, succ r] [L.chain hs [L.calculate hs (plus (succ p0) p0) c, e, L.calculate hs d (plus (succ p0) (succ r))]])] end end
+                    in more hs [r] [L.symmetric hs (L.law_at D.plus_cancels hs [succ p0, p0, succ r] [L.chain hs [L.calculate hs (plus (succ p0) p0) c, e, L.calculate hs d (plus (succ p0) (succ r))]])] end end
         fun outer i (k1 as (vs1, sets1, facts1)) =
           let
             val (s, n1, c1, e1, hs1) = case_of i k1
@@ -236,7 +222,7 @@ struct
                     (* equal numbers *)
                     val two = succ (succ p0)
                     val (u1, u2) = (number_pair x1 y1, number_pair x2 y2)
-                    val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) c1, proved_same, L.calculate hs c2 (plus two u2)]]
+                    val inside = L.law_at D.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) c1, proved_same, L.calculate hs c2 (plus two u2)]]
                     val both = L.law_at number_pair_injective hs [x1, y1, x2, y2] [inside]
                     val (s1, s2) = (impE (iffE2 i1) (same_numeral (m1, m2) (andE1 both)), impE (iffE2 i2) (same_numeral (k1, k2) (andE2 both)))
                     val (a1, b1) = (hd vs1, List.nth (vs1, 1))
@@ -244,9 +230,9 @@ struct
                   in iffI (impI same_tree way1) (impI same_number way2) end
               end
             val h = assume (has vy vl)
-          in allSetIs [y, l] (impI (concl h) (tree_induction (y, l, says (s, n1) (vy, vl)) (List.map inner [0, 1, 2]) h)) end
+          in allSetIs [y, l] (impI (concl h) (number_induction (y, l, says (s, n1) (vy, vl)) (List.map inner [0, 1, 2]) h)) end
         val h = assume (has vx vk)
-        val th = tree_induction (x, k, whole (vx, vk)) (List.map outer [0, 1, 2]) h
+        val th = number_induction (x, k, whole (vx, vk)) (List.map outer [0, 1, 2]) h
       in allSetIs [x, k] (impI (concl h) th) end
 
     (* ---- the names of proofs: the relation m of isProofPredicate(p, m, d) ----

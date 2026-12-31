@@ -274,12 +274,9 @@ struct
       let
         fun is_pair x = ex_in a trees (ex_in b trees (eq x (pair va vb)))
         fun claim x = disj (leaf x) (is_pair x)
-      in E.induction ("isTreeClosed", trees, x, claim)
-           [(0, fn _ => tree [] zero, fn _ => orI1 (is_pair zero) zero_leaf),
-            (0, fn _ => tree [] sign_one, fn _ => orI1 (is_pair sign_one) one_leaf),
-            (2, fn hs => tree hs (pair (element (hd hs)) (element (List.last hs))), fn ps =>
-              let val (ha, hb) = (#1 (hd ps), #1 (List.last ps)) val (s, t) = (element ha, element hb) val u = pair s t
-              in orI2 (leaf u) (exInI a (ex_in b trees (eq u (pair va vb))) ha (exInI b (eq u (pair s vb)) hb (refl u))) end)] end
+      in M.tree_induction (x, claim) (orI1 (is_pair zero) zero_leaf) (orI1 (is_pair sign_one) one_leaf) (fn ((ha, _), (hb, _)) =>
+              let val (s, t) = (element ha, element hb) val u = pair s t
+              in orI2 (leaf u) (exInI a (ex_in b trees (eq u (pair va vb))) ha (exInI b (eq u (pair s vb)) hb (refl u))) end) end
     (* p(x) for |- x in trees, from p of a leaf and p of a pair *)
     fun by_tree_cases p hx on_leaf on_pair =
       let val x = element hx val th = allInE tree_cases hx
@@ -318,9 +315,8 @@ struct
                   fun inside q = conjs [set vp', leaf vt, eq q (pair vp' vt)]
                   val some = exI p' (ex t (inside input)) vp (exI t (conjs [set vp, leaf vt, eq input (pair vp vt)]) t' (andIs [member_set hp, l, refl input]))
               in allInI p trees (at_base (tree [hp, ht] input) (close_def_with [p', t] (base_input input) (orI2 (leaf input) some))) end
-            fun on_step ps =
+            fun on_step ((ha, pa), (hb, pb)) =
               let
-                val ((ha, pa), (hb, pb)) = (hd ps, List.last ps)
                 val (s, t') = (element ha, element hb)
                 val input = pair vp (pair s t')
               in allInI p trees (members (allInE pa hp, fn (hy1, c1) => members (allInE pb hp, fn (hy2, c2) =>
@@ -328,9 +324,7 @@ struct
                    in members (allInE p2 (tree [hp, ha, hb, hy1, hy2] (pair input (pair y1 y2))), fn (hy, c3) =>
                         result hy (compute 9 (u, input, element hy) (List.map member_set [h1, h2, hp, ha, hb, hy1, hy2, hy])
                           [j, k, vp, s, t', y1, y2, element hy] [c1, c2, c3])) end))) end
-            val steps = E.induction ("isTreeClosed", trees, t, claim)
-              [(0, fn _ => tree [] zero, fn _ => on_leaf (tree [] zero, zero_leaf)), (0, fn _ => tree [] sign_one, fn _ => on_leaf (tree [] sign_one, one_leaf)),
-               (2, fn hs => tree hs (pair (element (hd hs)) (element (List.last hs))), on_step)]
+            val steps = M.tree_induction (t, claim) (on_leaf (tree [] zero, zero_leaf)) (on_leaf (tree [] sign_one, one_leaf)) on_step
           in allInI x trees (by_tree_cases (has_result u) hx
                (fn l => at_base hx (close_def_with [p', t] (base_input vx) (orI1 (ex p' (ex t (conjs [set vp', leaf vt, eq vx (pair vp' vt)]))) l)))
                (fn (hp, ht) => allInE (allInE steps ht) hp)) end)

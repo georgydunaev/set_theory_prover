@@ -219,8 +219,9 @@ struct
             val below = T.below (Var k') v
             val all_ = close_def_with [k', l] (sy "decidedUpTo" [c, x, v, s]) (allInI k' numerals (impI below (andE1 inner)))
             val place_x = place env x
-            val out = impEs (at_with [is_set [] (variable t)] [x, z_, s, c, variable t, v] th)
-                        [name_of x, name_of z_, apart x z_, place_x, place env z_, form_code codes p, form_absent sets absent z_ p, hb, ht, all_]
+            val auxiliary = close_def_with [] (K.auxiliary z_ x c) (andIs [name_of x, name_of z_, apart x z_, form_code codes p, form_absent sets absent z_ p])
+            val able = close_def_with [] (sy "canBound" [x, z_, s, c, variable t, v]) (andIs [auxiliary, place_x, place env z_, hb, ht, all_])
+            val out = impE (at_with [is_set [] (variable t)] [x, z_, s, c, variable t, v] th) able
           in (out, k', hk, below, andE2 inner) end
       in case form of
            Equal (u, v) =>
@@ -232,7 +233,7 @@ struct
          | And p => two T.conjunction_is_decided iff_and p
          | Or p => two T.disjunction_is_decided iff_or p
          | Some p =>
-             let val (out, k', hk, below, i) = quantified T.some_is_decided p
+             let val (out, k', hk, below, i) = quantified T.bounded_some_is_decided p
                  val q = #2 (sides i)
                  (* e1 comes from the theorem, with its own bound variable *)
                  val (e1, e2) = (#2 (sides (andE2 out)), ex_in k' numerals (conj below q))
@@ -243,7 +244,7 @@ struct
                        in exInI x p (andE1 th) (andI2 (andE1 (andE2 th)) (impE (impE f' (andE1 th)) (andE2 (andE2 th)))) end))
              in known out (iffI (way (iffE1 i, e1, e2)) (way (iffE2 i, e2, e1))) end
          | All p =>
-             let val (out, k', hk, below, i) = quantified T.quantifier_is_decided p
+             let val (out, k', hk, below, i) = quantified T.bounded_all_is_decided p
                  val (a1, a2) = (#2 (sides (andE2 out)), all_in k' numerals (imp below (#2 (sides i))))
                  fun way (f, a, a') = impI a
                    (let

@@ -101,6 +101,32 @@ struct
     fun step k (f, t) ths =    (* the clause k of the least class t, used at members of t *)
       in_least (f (List.map element ths), t) (is_set (List.map member_set ths) (f (List.map element ths)))
         (fn (cs, lift) => List.foldl (fn (th, c) => allInE c (lift th)) (List.nth (cs, k)) ths)
+    (* |- all x' in the least class. p(x'), where closed(k) is the formula "k is closed under the clauses". cases: for
+       each clause, from the facts about its variables and its premises; a fact about the least class comes with p *)
+    fun least_induction x' (closed, least) p cases =
+      let
+        val x = fresh ()
+        val body = conj (mem (Var x) least) (p (Var x))
+        val whole = class x body
+        val goal = closed whole
+        val ys = body_variables goal
+        fun walk i g facts =
+          case g of
+            Node ("AllIn", [y], [k, g]) =>
+              let val h = assume (mem (Var y) k)
+                  val fact = if k = whole then let val th = impE (class_elim x body (Var y)) h in (andE1 th, SOME (andE2 th)) end else (h, NONE)
+              in allInI y k (walk i g (facts @ [fact])) end
+          | Node ("Imp", _, [h, g]) => impI h (walk i g (facts @ [(assume h, NONE)]))
+          | Node ("In", _, [u, _]) =>
+              let
+                val su = is_set (List.mapPartial (fn (h, _) => case concl h of Node ("In", _, _) => SOME (member_set h) | _ => NONE) facts) u
+                val own = in_least (u, least) su (fn (cs, lift) =>
+                  List.foldl (fn ((h, p), c) => case concl c of Node ("Imp", _, _) => impE c h | _ => allInE c (if isSome p then lift h else h)) (List.nth (cs, i)) facts)
+              in impEs (class_intro x body u) [su, andI2 own (List.nth (cases, i) facts)] end
+          | _ => raise MKTDS "least_induction"
+        val closed_ = close_def_with ys goal (andIs (List.map (fn (i, g) => walk (i - 1) g []) (numbered (conjuncts (definiens (unfold ys goal))))))
+        val h = assume (mem (Var x') least)
+      in allInI x' least (andE2 (impE (class_elim x body (Var x')) (least_in h closed_))) end
     val empty_name = step 0 (fn _ => zero, names) []
     fun name_bit0 th = step 1 (fn ts => sy "bit0" ts, names) [th]
     fun name_bit1 th = step 2 (fn ts => sy "bit1" ts, names) [th]

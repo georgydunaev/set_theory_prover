@@ -30,7 +30,7 @@ struct
     val () = define_term ("codes_over", ["n"], class x (all r (imp (sy "isCodeClosedOver" [vr, vn]) (mem vx vr))))
     fun codes_over n = sy "codes_over" [n]
     (* |- all c in codes_over(n). p(c), as K.least_induction: a fact about codes_over(n) comes with p *)
-    fun induction_over n = K.least_induction_of (fn k => sy "isCodeClosedOver" [k, n], codes_over n)
+    fun induction_over n = A.least_induction c (fn k => sy "isCodeClosedOver" [k, n], codes_over n)
     (* |- u in codes_over(n), by the clause i, from hs for its parts *)
     fun over_clause n i u hs = A.in_least (u, codes_over n) (is_set (List.map set_of hs) u) (fn (cs, lift) =>
       List.foldl (fn (h, c) => allInE c (case concl h of Node (_, _, [_, t]) => if t = codes_over n then lift h else h | _ => h)) (List.nth (cs, i)) hs)
