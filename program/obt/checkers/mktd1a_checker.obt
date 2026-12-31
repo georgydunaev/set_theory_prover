@@ -211,28 +211,39 @@ Const eqTm (s : Tm) (t : Tm) |- (eqTm s t) : Bool ;
     (m : Nat) (n : Nat) |- (eqTm (bound m) (bound n)) =COMP= (eqNat m n) : Bool ;
     (m : Nat) (n : Nat) |- (eqTm (bound m) (param n)) =COMP= false : Bool ;
     (m : Nat) (k : Op) (ts : (List Tm)) |- (eqTm (bound m) (op k ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Kind) (c : String) (ts : (List Tm)) |- (eqTm (bound m) (symbol k c ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Binder) (x : Tm) |- (eqTm (bound m) (bind k x)) =COMP= false : Bool ;
-    (m : Nat) (k : Local) (x : Tm) (y : Tm) |- (eqTm (bound m) (bindAt k x y)) =COMP= false : Bool ;
+    (m : Nat) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (bound m) (symbol k d ts)) =COMP= false : Bool ;
+    (m : Nat) (k : Binder) (b : Tm) |- (eqTm (bound m) (bind k b)) =COMP= false : Bool ;
+    (m : Nat) (k : Local) (t : Tm) (b : Tm) |- (eqTm (bound m) (bindAt k t b)) =COMP= false : Bool ;
+    (m : Nat) (n : Nat) |- (eqTm (param m) (bound n)) =COMP= false : Bool ;
     (m : Nat) (n : Nat) |- (eqTm (param m) (param n)) =COMP= (eqNat m n) : Bool ;
     (m : Nat) (k : Op) (ts : (List Tm)) |- (eqTm (param m) (op k ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Kind) (c : String) (ts : (List Tm)) |- (eqTm (param m) (symbol k c ts)) =COMP= false : Bool ;
-    (m : Nat) (k : Binder) (x : Tm) |- (eqTm (param m) (bind k x)) =COMP= false : Bool ;
-    (m : Nat) (k : Local) (x : Tm) (y : Tm) |- (eqTm (param m) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Op) (ts : (List Tm))
-      |- (eqTm (op j ss) (op k ts)) =COMP= (andb (eqNat (opNumber j) (opNumber k)) (eqTms ss ts)) : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Kind) (c : String) (ts : (List Tm)) |- (eqTm (op j ss) (symbol k c ts)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Binder) (x : Tm) |- (eqTm (op j ss) (bind k x)) =COMP= false : Bool ;
-    (j : Op) (ss : (List Tm)) (k : Local) (x : Tm) (y : Tm) |- (eqTm (op j ss) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Kind) (c : String) (ss : (List Tm)) (k : Kind) (d : String) (ts : (List Tm))
-      |- (eqTm (symbol j c ss) (symbol k d ts)) =COMP= (andb (eqString c d) (andb (eqNat (kindNumber j) (kindNumber k)) (eqTms ss ts))) : Bool ;
-    (j : Kind) (c : String) (ss : (List Tm)) (k : Binder) (x : Tm) |- (eqTm (symbol j c ss) (bind k x)) =COMP= false : Bool ;
-    (j : Kind) (c : String) (ss : (List Tm)) (k : Local) (x : Tm) (y : Tm) |- (eqTm (symbol j c ss) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Binder) (a : Tm) (k : Binder) (b : Tm)
-      |- (eqTm (bind j a) (bind k b)) =COMP= (andb (eqNat (binderNumber j) (binderNumber k)) (sameTm a b)) : Bool ;
-    (j : Binder) (a : Tm) (k : Local) (x : Tm) (y : Tm) |- (eqTm (bind j a) (bindAt k x y)) =COMP= false : Bool ;
-    (j : Local) (s : Tm) (a : Tm) (k : Local) (t : Tm) (b : Tm)
-      |- (eqTm (bindAt j s a) (bindAt k t b)) =COMP= (andb (eqNat (localNumber j) (localNumber k)) (andb (sameTm s t) (sameTm a b))) : Bool ;
+    (m : Nat) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (param m) (symbol k d ts)) =COMP= false : Bool ;
+    (m : Nat) (k : Binder) (b : Tm) |- (eqTm (param m) (bind k b)) =COMP= false : Bool ;
+    (m : Nat) (k : Local) (t : Tm) (b : Tm) |- (eqTm (param m) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (n : Nat) |- (eqTm (op j ss) (bound n)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (n : Nat) |- (eqTm (op j ss) (param n)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Op) (ts : (List Tm)) |- (eqTm (op j ss) (op k ts)) =COMP= (andb (eqNat (opNumber j) (opNumber k)) (eqTms ss ts)) : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (op j ss) (symbol k d ts)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Binder) (b : Tm) |- (eqTm (op j ss) (bind k b)) =COMP= false : Bool ;
+    (j : Op) (ss : (List Tm)) (k : Local) (t : Tm) (b : Tm) |- (eqTm (op j ss) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (n : Nat) |- (eqTm (symbol j c ss) (bound n)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (n : Nat) |- (eqTm (symbol j c ss) (param n)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Op) (ts : (List Tm)) |- (eqTm (symbol j c ss) (op k ts)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (symbol j c ss) (symbol k d ts)) =COMP= (andb (eqString c d) (andb (eqNat (kindNumber j) (kindNumber k)) (eqTms ss ts))) : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Binder) (b : Tm) |- (eqTm (symbol j c ss) (bind k b)) =COMP= false : Bool ;
+    (j : Kind) (c : String) (ss : (List Tm)) (k : Local) (t : Tm) (b : Tm) |- (eqTm (symbol j c ss) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (n : Nat) |- (eqTm (bind j a) (bound n)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (n : Nat) |- (eqTm (bind j a) (param n)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (k : Op) (ts : (List Tm)) |- (eqTm (bind j a) (op k ts)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (bind j a) (symbol k d ts)) =COMP= false : Bool ;
+    (j : Binder) (a : Tm) (k : Binder) (b : Tm) |- (eqTm (bind j a) (bind k b)) =COMP= (andb (eqNat (binderNumber j) (binderNumber k)) (sameTm a b)) : Bool ;
+    (j : Binder) (a : Tm) (k : Local) (t : Tm) (b : Tm) |- (eqTm (bind j a) (bindAt k t b)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (n : Nat) |- (eqTm (bindAt j s a) (bound n)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (n : Nat) |- (eqTm (bindAt j s a) (param n)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Op) (ts : (List Tm)) |- (eqTm (bindAt j s a) (op k ts)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Kind) (d : String) (ts : (List Tm)) |- (eqTm (bindAt j s a) (symbol k d ts)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Binder) (b : Tm) |- (eqTm (bindAt j s a) (bind k b)) =COMP= false : Bool ;
+    (j : Local) (s : Tm) (a : Tm) (k : Local) (t : Tm) (b : Tm) |- (eqTm (bindAt j s a) (bindAt k t b)) =COMP= (andb (eqNat (localNumber j) (localNumber k)) (andb (sameTm s t) (sameTm a b))) : Bool ;
     (eqTms (nil Tm) (nil Tm)) =COMP= true : Bool ;
     (t : Tm) (ts : (List Tm)) |- (eqTms (nil Tm) (cons Tm t ts)) =COMP= false : Bool ;
     (s : Tm) (ss : (List Tm)) |- (eqTms (cons Tm s ss) (nil Tm)) =COMP= false : Bool ;
@@ -1009,7 +1020,7 @@ Const run (ws : (List Word)) (args : (List String)) (st : (List Item)) (kept : (
         (ite String (eqString w "defineClass")
         (popClass String st (b. s1. (onNil Item String s1 (defined "defineClass" c operK f n b (allOver n (equal (symbol operK f (variables 0 n)) b)) ws kept g h) "error: a class is needed\n")) "error: a class is needed\n")
         (ite String (eqString w "defineMember")
-        (popForm String st (b. s1. (onNil Item String s1 (isOp String andO b (ts. (ite String (hasSetGuard ts) (defined "defineMember" c operK f (succ n) b (allOver (succ n) (op2 iffO (op2 inO (bound 0) (symbol operK f (variables 1 n))) b)) ws kept g h) "error: a proper class may be an element\n")) "error: a proper class may be an element\n") "error: a formula is needed\n")) "error: a formula is needed\n")
+        (popForm String st (b. s1. (onNil Item String s1 (isOp String andO b (ts. (ite String (hasSetGuard ts) (defined "defineMember" c operK f (succ n) (op andO ts) (allOver (succ n) (op2 iffO (op2 inO (bound 0) (symbol operK f (variables 1 n))) (op andO ts))) ws kept g h) "error: a proper class may be an element\n")) "error: a proper class may be an element\n") "error: a formula is needed\n")) "error: a formula is needed\n")
         "error: an unknown instruction, or a wrong number of arguments\n"))) : String ;
     (w : String) (c : String) (a : Tm) (ws : (List Word)) (kept : (Store Item)) (g : (Store Tm)) (h : Nat) |- (stated w c a ws kept g h)
       =COMP= (ite String (isNew g (statementKey c)) (line w c a (run ws (nil String) (nil Item) kept (keepIn Tm (statementKey c) a g) h)) "error: the name is used already\n") : String ;

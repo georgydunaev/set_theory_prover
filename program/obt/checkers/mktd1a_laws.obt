@@ -1,0 +1,154 @@
+# program/obt/checkers/mktd1a_laws.obt
+# Laws of the functions of mktd1a_checker.obt: what a test of equality says, if it answers yes, and what limit is for. Used in mktd1a_rules_correct.obt.
+use "mktd1a_checker.obt";
+use "proof_words_laws.obt";
+
+Section ;
+
+# ==== what a test of equality says ====
+
+Schema same_op (j : Op) : (Pi (k : Op) (h : (Holds (eqNat (opNumber j) (opNumber k)))) -> (Id Op j k))
+  := (op_rec (j. (Pi (k : Op) (h : (Holds (eqNat (opNumber j) (opNumber k)))) -> (Id Op j k)))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber botO) (opNumber k)))) -> (Id Op botO k))) (fn (h : (Holds true)) => (refl botO)) (fn (h : (Holds false)) => (never (Id Op botO topO) h)) (fn (h : (Holds false)) => (never (Id Op botO notO) h)) (fn (h : (Holds false)) => (never (Id Op botO impO) h)) (fn (h : (Holds false)) => (never (Id Op botO iffO) h)) (fn (h : (Holds false)) => (never (Id Op botO andO) h)) (fn (h : (Holds false)) => (never (Id Op botO orO) h)) (fn (h : (Holds false)) => (never (Id Op botO inO) h)) (fn (h : (Holds false)) => (never (Id Op botO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber topO) (opNumber k)))) -> (Id Op topO k))) (fn (h : (Holds false)) => (never (Id Op topO botO) h)) (fn (h : (Holds true)) => (refl topO)) (fn (h : (Holds false)) => (never (Id Op topO notO) h)) (fn (h : (Holds false)) => (never (Id Op topO impO) h)) (fn (h : (Holds false)) => (never (Id Op topO iffO) h)) (fn (h : (Holds false)) => (never (Id Op topO andO) h)) (fn (h : (Holds false)) => (never (Id Op topO orO) h)) (fn (h : (Holds false)) => (never (Id Op topO inO) h)) (fn (h : (Holds false)) => (never (Id Op topO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber notO) (opNumber k)))) -> (Id Op notO k))) (fn (h : (Holds false)) => (never (Id Op notO botO) h)) (fn (h : (Holds false)) => (never (Id Op notO topO) h)) (fn (h : (Holds true)) => (refl notO)) (fn (h : (Holds false)) => (never (Id Op notO impO) h)) (fn (h : (Holds false)) => (never (Id Op notO iffO) h)) (fn (h : (Holds false)) => (never (Id Op notO andO) h)) (fn (h : (Holds false)) => (never (Id Op notO orO) h)) (fn (h : (Holds false)) => (never (Id Op notO inO) h)) (fn (h : (Holds false)) => (never (Id Op notO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber impO) (opNumber k)))) -> (Id Op impO k))) (fn (h : (Holds false)) => (never (Id Op impO botO) h)) (fn (h : (Holds false)) => (never (Id Op impO topO) h)) (fn (h : (Holds false)) => (never (Id Op impO notO) h)) (fn (h : (Holds true)) => (refl impO)) (fn (h : (Holds false)) => (never (Id Op impO iffO) h)) (fn (h : (Holds false)) => (never (Id Op impO andO) h)) (fn (h : (Holds false)) => (never (Id Op impO orO) h)) (fn (h : (Holds false)) => (never (Id Op impO inO) h)) (fn (h : (Holds false)) => (never (Id Op impO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber iffO) (opNumber k)))) -> (Id Op iffO k))) (fn (h : (Holds false)) => (never (Id Op iffO botO) h)) (fn (h : (Holds false)) => (never (Id Op iffO topO) h)) (fn (h : (Holds false)) => (never (Id Op iffO notO) h)) (fn (h : (Holds false)) => (never (Id Op iffO impO) h)) (fn (h : (Holds true)) => (refl iffO)) (fn (h : (Holds false)) => (never (Id Op iffO andO) h)) (fn (h : (Holds false)) => (never (Id Op iffO orO) h)) (fn (h : (Holds false)) => (never (Id Op iffO inO) h)) (fn (h : (Holds false)) => (never (Id Op iffO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber andO) (opNumber k)))) -> (Id Op andO k))) (fn (h : (Holds false)) => (never (Id Op andO botO) h)) (fn (h : (Holds false)) => (never (Id Op andO topO) h)) (fn (h : (Holds false)) => (never (Id Op andO notO) h)) (fn (h : (Holds false)) => (never (Id Op andO impO) h)) (fn (h : (Holds false)) => (never (Id Op andO iffO) h)) (fn (h : (Holds true)) => (refl andO)) (fn (h : (Holds false)) => (never (Id Op andO orO) h)) (fn (h : (Holds false)) => (never (Id Op andO inO) h)) (fn (h : (Holds false)) => (never (Id Op andO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber orO) (opNumber k)))) -> (Id Op orO k))) (fn (h : (Holds false)) => (never (Id Op orO botO) h)) (fn (h : (Holds false)) => (never (Id Op orO topO) h)) (fn (h : (Holds false)) => (never (Id Op orO notO) h)) (fn (h : (Holds false)) => (never (Id Op orO impO) h)) (fn (h : (Holds false)) => (never (Id Op orO iffO) h)) (fn (h : (Holds false)) => (never (Id Op orO andO) h)) (fn (h : (Holds true)) => (refl orO)) (fn (h : (Holds false)) => (never (Id Op orO inO) h)) (fn (h : (Holds false)) => (never (Id Op orO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber inO) (opNumber k)))) -> (Id Op inO k))) (fn (h : (Holds false)) => (never (Id Op inO botO) h)) (fn (h : (Holds false)) => (never (Id Op inO topO) h)) (fn (h : (Holds false)) => (never (Id Op inO notO) h)) (fn (h : (Holds false)) => (never (Id Op inO impO) h)) (fn (h : (Holds false)) => (never (Id Op inO iffO) h)) (fn (h : (Holds false)) => (never (Id Op inO andO) h)) (fn (h : (Holds false)) => (never (Id Op inO orO) h)) (fn (h : (Holds true)) => (refl inO)) (fn (h : (Holds false)) => (never (Id Op inO ifO) h)) k))
+       (fn (k : Op) => (op_rec (k. (Pi (h : (Holds (eqNat (opNumber ifO) (opNumber k)))) -> (Id Op ifO k))) (fn (h : (Holds false)) => (never (Id Op ifO botO) h)) (fn (h : (Holds false)) => (never (Id Op ifO topO) h)) (fn (h : (Holds false)) => (never (Id Op ifO notO) h)) (fn (h : (Holds false)) => (never (Id Op ifO impO) h)) (fn (h : (Holds false)) => (never (Id Op ifO iffO) h)) (fn (h : (Holds false)) => (never (Id Op ifO andO) h)) (fn (h : (Holds false)) => (never (Id Op ifO orO) h)) (fn (h : (Holds false)) => (never (Id Op ifO inO) h)) (fn (h : (Holds true)) => (refl ifO)) k)) j) ;
+
+Schema same_kind (j : Kind) : (Pi (k : Kind) (h : (Holds (eqNat (kindNumber j) (kindNumber k)))) -> (Id Kind j k))
+  := (kind_rec (j. (Pi (k : Kind) (h : (Holds (eqNat (kindNumber j) (kindNumber k)))) -> (Id Kind j k)))
+       (fn (k : Kind) => (kind_rec (k. (Pi (h : (Holds (eqNat (kindNumber predK) (kindNumber k)))) -> (Id Kind predK k))) (fn (h : (Holds true)) => (refl predK)) (fn (h : (Holds false)) => (never (Id Kind predK operK) h)) (fn (h : (Holds false)) => (never (Id Kind predK letterK) h)) (fn (h : (Holds false)) => (never (Id Kind predK codeK) h)) (fn (h : (Holds false)) => (never (Id Kind predK nameK) h)) k))
+       (fn (k : Kind) => (kind_rec (k. (Pi (h : (Holds (eqNat (kindNumber operK) (kindNumber k)))) -> (Id Kind operK k))) (fn (h : (Holds false)) => (never (Id Kind operK predK) h)) (fn (h : (Holds true)) => (refl operK)) (fn (h : (Holds false)) => (never (Id Kind operK letterK) h)) (fn (h : (Holds false)) => (never (Id Kind operK codeK) h)) (fn (h : (Holds false)) => (never (Id Kind operK nameK) h)) k))
+       (fn (k : Kind) => (kind_rec (k. (Pi (h : (Holds (eqNat (kindNumber letterK) (kindNumber k)))) -> (Id Kind letterK k))) (fn (h : (Holds false)) => (never (Id Kind letterK predK) h)) (fn (h : (Holds false)) => (never (Id Kind letterK operK) h)) (fn (h : (Holds true)) => (refl letterK)) (fn (h : (Holds false)) => (never (Id Kind letterK codeK) h)) (fn (h : (Holds false)) => (never (Id Kind letterK nameK) h)) k))
+       (fn (k : Kind) => (kind_rec (k. (Pi (h : (Holds (eqNat (kindNumber codeK) (kindNumber k)))) -> (Id Kind codeK k))) (fn (h : (Holds false)) => (never (Id Kind codeK predK) h)) (fn (h : (Holds false)) => (never (Id Kind codeK operK) h)) (fn (h : (Holds false)) => (never (Id Kind codeK letterK) h)) (fn (h : (Holds true)) => (refl codeK)) (fn (h : (Holds false)) => (never (Id Kind codeK nameK) h)) k))
+       (fn (k : Kind) => (kind_rec (k. (Pi (h : (Holds (eqNat (kindNumber nameK) (kindNumber k)))) -> (Id Kind nameK k))) (fn (h : (Holds false)) => (never (Id Kind nameK predK) h)) (fn (h : (Holds false)) => (never (Id Kind nameK operK) h)) (fn (h : (Holds false)) => (never (Id Kind nameK letterK) h)) (fn (h : (Holds false)) => (never (Id Kind nameK codeK) h)) (fn (h : (Holds true)) => (refl nameK)) k)) j) ;
+
+Schema same_binder (j : Binder) : (Pi (k : Binder) (h : (Holds (eqNat (binderNumber j) (binderNumber k)))) -> (Id Binder j k))
+  := (binder_rec (j. (Pi (k : Binder) (h : (Holds (eqNat (binderNumber j) (binderNumber k)))) -> (Id Binder j k)))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber allB) (binderNumber k)))) -> (Id Binder allB k))) (fn (h : (Holds true)) => (refl allB)) (fn (h : (Holds false)) => (never (Id Binder allB someB) h)) (fn (h : (Holds false)) => (never (Id Binder allB classB) h)) (fn (h : (Holds false)) => (never (Id Binder allB epsB) h)) (fn (h : (Holds false)) => (never (Id Binder allB epsClassB) h)) (fn (h : (Holds false)) => (never (Id Binder allB atMostOneB) h)) (fn (h : (Holds false)) => (never (Id Binder allB exactlyOneB) h)) (fn (h : (Holds false)) => (never (Id Binder allB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber someB) (binderNumber k)))) -> (Id Binder someB k))) (fn (h : (Holds false)) => (never (Id Binder someB allB) h)) (fn (h : (Holds true)) => (refl someB)) (fn (h : (Holds false)) => (never (Id Binder someB classB) h)) (fn (h : (Holds false)) => (never (Id Binder someB epsB) h)) (fn (h : (Holds false)) => (never (Id Binder someB epsClassB) h)) (fn (h : (Holds false)) => (never (Id Binder someB atMostOneB) h)) (fn (h : (Holds false)) => (never (Id Binder someB exactlyOneB) h)) (fn (h : (Holds false)) => (never (Id Binder someB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber classB) (binderNumber k)))) -> (Id Binder classB k))) (fn (h : (Holds false)) => (never (Id Binder classB allB) h)) (fn (h : (Holds false)) => (never (Id Binder classB someB) h)) (fn (h : (Holds true)) => (refl classB)) (fn (h : (Holds false)) => (never (Id Binder classB epsB) h)) (fn (h : (Holds false)) => (never (Id Binder classB epsClassB) h)) (fn (h : (Holds false)) => (never (Id Binder classB atMostOneB) h)) (fn (h : (Holds false)) => (never (Id Binder classB exactlyOneB) h)) (fn (h : (Holds false)) => (never (Id Binder classB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber epsB) (binderNumber k)))) -> (Id Binder epsB k))) (fn (h : (Holds false)) => (never (Id Binder epsB allB) h)) (fn (h : (Holds false)) => (never (Id Binder epsB someB) h)) (fn (h : (Holds false)) => (never (Id Binder epsB classB) h)) (fn (h : (Holds true)) => (refl epsB)) (fn (h : (Holds false)) => (never (Id Binder epsB epsClassB) h)) (fn (h : (Holds false)) => (never (Id Binder epsB atMostOneB) h)) (fn (h : (Holds false)) => (never (Id Binder epsB exactlyOneB) h)) (fn (h : (Holds false)) => (never (Id Binder epsB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber epsClassB) (binderNumber k)))) -> (Id Binder epsClassB k))) (fn (h : (Holds false)) => (never (Id Binder epsClassB allB) h)) (fn (h : (Holds false)) => (never (Id Binder epsClassB someB) h)) (fn (h : (Holds false)) => (never (Id Binder epsClassB classB) h)) (fn (h : (Holds false)) => (never (Id Binder epsClassB epsB) h)) (fn (h : (Holds true)) => (refl epsClassB)) (fn (h : (Holds false)) => (never (Id Binder epsClassB atMostOneB) h)) (fn (h : (Holds false)) => (never (Id Binder epsClassB exactlyOneB) h)) (fn (h : (Holds false)) => (never (Id Binder epsClassB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber atMostOneB) (binderNumber k)))) -> (Id Binder atMostOneB k))) (fn (h : (Holds false)) => (never (Id Binder atMostOneB allB) h)) (fn (h : (Holds false)) => (never (Id Binder atMostOneB someB) h)) (fn (h : (Holds false)) => (never (Id Binder atMostOneB classB) h)) (fn (h : (Holds false)) => (never (Id Binder atMostOneB epsB) h)) (fn (h : (Holds false)) => (never (Id Binder atMostOneB epsClassB) h)) (fn (h : (Holds true)) => (refl atMostOneB)) (fn (h : (Holds false)) => (never (Id Binder atMostOneB exactlyOneB) h)) (fn (h : (Holds false)) => (never (Id Binder atMostOneB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber exactlyOneB) (binderNumber k)))) -> (Id Binder exactlyOneB k))) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB allB) h)) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB someB) h)) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB classB) h)) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB epsB) h)) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB epsClassB) h)) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB atMostOneB) h)) (fn (h : (Holds true)) => (refl exactlyOneB)) (fn (h : (Holds false)) => (never (Id Binder exactlyOneB theB) h)) k))
+       (fn (k : Binder) => (binder_rec (k. (Pi (h : (Holds (eqNat (binderNumber theB) (binderNumber k)))) -> (Id Binder theB k))) (fn (h : (Holds false)) => (never (Id Binder theB allB) h)) (fn (h : (Holds false)) => (never (Id Binder theB someB) h)) (fn (h : (Holds false)) => (never (Id Binder theB classB) h)) (fn (h : (Holds false)) => (never (Id Binder theB epsB) h)) (fn (h : (Holds false)) => (never (Id Binder theB epsClassB) h)) (fn (h : (Holds false)) => (never (Id Binder theB atMostOneB) h)) (fn (h : (Holds false)) => (never (Id Binder theB exactlyOneB) h)) (fn (h : (Holds true)) => (refl theB)) k)) j) ;
+
+Schema same_local (j : Local) : (Pi (k : Local) (h : (Holds (eqNat (localNumber j) (localNumber k)))) -> (Id Local j k))
+  := (local_rec (j. (Pi (k : Local) (h : (Holds (eqNat (localNumber j) (localNumber k)))) -> (Id Local j k)))
+       (fn (k : Local) => (local_rec (k. (Pi (h : (Holds (eqNat (localNumber letL) (localNumber k)))) -> (Id Local letL k))) (fn (h : (Holds true)) => (refl letL)) (fn (h : (Holds false)) => (never (Id Local letL substL) h)) k))
+       (fn (k : Local) => (local_rec (k. (Pi (h : (Holds (eqNat (localNumber substL) (localNumber k)))) -> (Id Local substL k))) (fn (h : (Holds false)) => (never (Id Local substL letL) h)) (fn (h : (Holds true)) => (refl substL)) k)) j) ;
+
+Schema same_tm (p : Tm) : (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))
+  := (tm_rec (p. (Pi (q : Tm) (h : (Holds (eqTm p q))) -> (Id Tm p q))) (ps. (Pi (qs : (List Tm)) (h : (Holds (eqTms ps qs))) -> (Id (List Tm) ps qs)))
+       (n1. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (bound n1) q))) -> (Id Tm (bound n1) q))) (qs. Unit)
+         (n2. (fn (h : (Holds (eqNat n1 n2))) => (map_eq Nat Tm (z. (bound z)) n1 n2 ((same_numbers n1) n2 h))))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (param n2)) h)))
+         (k2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (op k2 ts2)) h)))
+         (k2. c2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (symbol k2 c2 ts2)) h)))
+         (k2. b2. i2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (bind k2 b2)) h)))
+         (k2. t2. b2. i2. j2. (fn (h : (Holds false)) => (never (Id Tm (bound n1) (bindAt k2 t2 b2)) h))) star (e. es. j2. l2. star) q)))
+       (n1. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (param n1) q))) -> (Id Tm (param n1) q))) (qs. Unit)
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (param n1) (bound n2)) h)))
+         (n2. (fn (h : (Holds (eqNat n1 n2))) => (map_eq Nat Tm (z. (param z)) n1 n2 ((same_numbers n1) n2 h))))
+         (k2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (param n1) (op k2 ts2)) h)))
+         (k2. c2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (param n1) (symbol k2 c2 ts2)) h)))
+         (k2. b2. i2. (fn (h : (Holds false)) => (never (Id Tm (param n1) (bind k2 b2)) h)))
+         (k2. t2. b2. i2. j2. (fn (h : (Holds false)) => (never (Id Tm (param n1) (bindAt k2 t2 b2)) h))) star (e. es. j2. l2. star) q)))
+       (k1. ts1. i. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (op k1 ts1) q))) -> (Id Tm (op k1 ts1) q))) (qs. Unit)
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (op k1 ts1) (bound n2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (op k1 ts1) (param n2)) h)))
+         (k2. ts2. i2. (fn (h : (Holds (andb (eqNat (opNumber k1) (opNumber k2)) (eqTms ts1 ts2)))) => (map_eq2 Op (List Tm) Tm (y. z. (op y z)) k1 k2 ts1 ts2 ((same_op k1) k2 (and_left (eqNat (opNumber k1) (opNumber k2)) (eqTms ts1 ts2) h)) (i ts2 (and_right (eqNat (opNumber k1) (opNumber k2)) (eqTms ts1 ts2) h)))))
+         (k2. c2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (op k1 ts1) (symbol k2 c2 ts2)) h)))
+         (k2. b2. i2. (fn (h : (Holds false)) => (never (Id Tm (op k1 ts1) (bind k2 b2)) h)))
+         (k2. t2. b2. i2. j2. (fn (h : (Holds false)) => (never (Id Tm (op k1 ts1) (bindAt k2 t2 b2)) h))) star (e. es. j2. l2. star) q)))
+       (k1. c1. ts1. i. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (symbol k1 c1 ts1) q))) -> (Id Tm (symbol k1 c1 ts1) q))) (qs. Unit)
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (symbol k1 c1 ts1) (bound n2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (symbol k1 c1 ts1) (param n2)) h)))
+         (k2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (symbol k1 c1 ts1) (op k2 ts2)) h)))
+         (k2. c2. ts2. i2. (fn (h : (Holds (andb (eqString c1 c2) (andb (eqNat (kindNumber k1) (kindNumber k2)) (eqTms ts1 ts2))))) => (map_eq3 Kind String (List Tm) Tm (y. z. v. (symbol y z v)) k1 k2 c1 c2 ts1 ts2 ((same_kind k1) k2 (and_left (eqNat (kindNumber k1) (kindNumber k2)) (eqTms ts1 ts2) (and_right (eqString c1 c2) (andb (eqNat (kindNumber k1) (kindNumber k2)) (eqTms ts1 ts2)) h))) ((same_strings c1 c2) (and_left (eqString c1 c2) (andb (eqNat (kindNumber k1) (kindNumber k2)) (eqTms ts1 ts2)) h)) (i ts2 (and_right (eqNat (kindNumber k1) (kindNumber k2)) (eqTms ts1 ts2) (and_right (eqString c1 c2) (andb (eqNat (kindNumber k1) (kindNumber k2)) (eqTms ts1 ts2)) h))))))
+         (k2. b2. i2. (fn (h : (Holds false)) => (never (Id Tm (symbol k1 c1 ts1) (bind k2 b2)) h)))
+         (k2. t2. b2. i2. j2. (fn (h : (Holds false)) => (never (Id Tm (symbol k1 c1 ts1) (bindAt k2 t2 b2)) h))) star (e. es. j2. l2. star) q)))
+       (k1. b1. i. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (bind k1 b1) q))) -> (Id Tm (bind k1 b1) q))) (qs. Unit)
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 b1) (bound n2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 b1) (param n2)) h)))
+         (k2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 b1) (op k2 ts2)) h)))
+         (k2. c2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 b1) (symbol k2 c2 ts2)) h)))
+         (k2. b2. i2. (fn (h : (Holds (andb (eqNat (binderNumber k1) (binderNumber k2)) (sameTm b1 b2)))) => (map_eq2 Binder Tm Tm (y. z. (bind y z)) k1 k2 b1 b2 ((same_binder k1) k2 (and_left (eqNat (binderNumber k1) (binderNumber k2)) (sameTm b1 b2) h)) (i b2 (and_right (eqNat (binderNumber k1) (binderNumber k2)) (sameTm b1 b2) h)))))
+         (k2. t2. b2. i2. j2. (fn (h : (Holds false)) => (never (Id Tm (bind k1 b1) (bindAt k2 t2 b2)) h))) star (e. es. j2. l2. star) q)))
+       (k1. t1. b1. i. j. (fn (q : Tm) => (tm_rec (q. (Pi (h : (Holds (eqTm (bindAt k1 t1 b1) q))) -> (Id Tm (bindAt k1 t1 b1) q))) (qs. Unit)
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bindAt k1 t1 b1) (bound n2)) h)))
+         (n2. (fn (h : (Holds false)) => (never (Id Tm (bindAt k1 t1 b1) (param n2)) h)))
+         (k2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (bindAt k1 t1 b1) (op k2 ts2)) h)))
+         (k2. c2. ts2. i2. (fn (h : (Holds false)) => (never (Id Tm (bindAt k1 t1 b1) (symbol k2 c2 ts2)) h)))
+         (k2. b2. i2. (fn (h : (Holds false)) => (never (Id Tm (bindAt k1 t1 b1) (bind k2 b2)) h)))
+         (k2. t2. b2. i2. j2. (fn (h : (Holds (andb (eqNat (localNumber k1) (localNumber k2)) (andb (sameTm t1 t2) (sameTm b1 b2))))) => (map_eq3 Local Tm Tm Tm (y. z. v. (bindAt y z v)) k1 k2 t1 t2 b1 b2 ((same_local k1) k2 (and_left (eqNat (localNumber k1) (localNumber k2)) (andb (sameTm t1 t2) (sameTm b1 b2)) h)) (i t2 (and_left (sameTm t1 t2) (sameTm b1 b2) (and_right (eqNat (localNumber k1) (localNumber k2)) (andb (sameTm t1 t2) (sameTm b1 b2)) h))) (j b2 (and_right (sameTm t1 t2) (sameTm b1 b2) (and_right (eqNat (localNumber k1) (localNumber k2)) (andb (sameTm t1 t2) (sameTm b1 b2)) h)))))) star (e. es. j2. l2. star) q)))
+       (fn (ys : (List Tm)) => (list_rec Tm (ys. (Pi (h : (Holds (eqTms (nil Tm) ys))) -> (Id (List Tm) (nil Tm) ys)))
+         (fn (h : (Holds true)) => (refl (nil Tm))) (y. ys. i. (fn (h : (Holds false)) => (never (Id (List Tm) (nil Tm) (cons Tm y ys)) h))) ys))
+       (x. xs. i. i2. (fn (ys : (List Tm)) => (list_rec Tm (ys. (Pi (h : (Holds (eqTms (cons Tm x xs) ys))) -> (Id (List Tm) (cons Tm x xs) ys)))
+         (fn (h : (Holds false)) => (never (Id (List Tm) (cons Tm x xs) (nil Tm)) h))
+         (y. ys. j. (fn (h : (Holds (andb (sameTm x y) (eqTms xs ys)))) =>
+           (map_eq2 Tm (List Tm) (List Tm) (z. zs. (cons Tm z zs)) x y xs ys (i y (and_left (sameTm x y) (eqTms xs ys) h)) (i2 ys (and_right (sameTm x y) (eqTms xs ys) h))))) ys))) p) ;
+
+# ==== numbers ====
+
+Schema not_below_itself (x : Nat) : (Id Bool (lt x x) false) := (nat_rec (x. (Id Bool (lt x x) false)) (refl false) (x. i. i) x) ;
+Schema not_below_zero (x : Nat) : (Id Bool (lt x 0) false) := (nat_rec (x. (Id Bool (lt x 0) false)) (refl false) (x. i. (refl false)) x) ;
+
+Schema lt_over (n : Nat) : (Pi (x : Nat) (m : Nat) (h : (Holds (lt x m))) (f : (Fails (lt n m))) -> (Holds (lt x (succ n))))
+  := (nat_rec (n. (Pi (x : Nat) (m : Nat) (h : (Holds (lt x m))) (f : (Fails (lt n m))) -> (Holds (lt x (succ n)))))
+       (fn (x : Nat) (m : Nat) => (nat_rec (m. (Pi (h : (Holds (lt x m))) (f : (Fails (lt 0 m))) -> (Holds (lt x (succ 0)))))
+         (fn (h : (Holds (lt x 0))) (f : (Fails (lt 0 0))) => (never (Holds (lt x (succ 0))) (transport (z. (Holds z)) (not_below_zero x) h)))
+         (m. i. (fn (h : (Holds (lt x (succ m)))) (f : (Fails true)) => (fails_and_holds (Holds (lt x (succ 0))) true f (refl true)))) m))
+       (n. ih. (fn (x : Nat) (m : Nat) => (nat_rec (m. (Pi (h : (Holds (lt x m))) (f : (Fails (lt (succ n) m))) -> (Holds (lt x (succ (succ n))))))
+         (fn (h : (Holds (lt x 0))) (f : (Fails (lt (succ n) 0))) => (never (Holds (lt x (succ (succ n)))) (transport (z. (Holds z)) (not_below_zero x) h)))
+         (m. i. (nat_rec (x. (Pi (h : (Holds (lt x (succ m)))) (f : (Fails (lt n m))) -> (Holds (lt x (succ (succ n))))))
+           (fn (h : (Holds (lt 0 (succ m)))) (f : (Fails (lt n m))) => (refl true))
+           (x. j. (fn (h : (Holds (lt x m))) (f : (Fails (lt n m))) => (ih x m h f))) x)) m))) n) ;
+
+# of two numbers, none of which is less, each is the other
+Schema equal_by_order (m : Nat) : (Pi (n : Nat) (h : (Fails (lt m n))) (k : (Fails (lt n m))) -> (Id Nat m n))
+  := (nat_rec (m. (Pi (n : Nat) (h : (Fails (lt m n))) (k : (Fails (lt n m))) -> (Id Nat m n)))
+       (fn (n : Nat) => (nat_rec (n. (Pi (h : (Fails (lt 0 n))) (k : (Fails (lt n 0))) -> (Id Nat 0 n))) (fn (h : (Fails (lt 0 0))) (k : (Fails (lt 0 0))) => (refl 0))
+         (n. i. (fn (h : (Fails true)) (k : (Fails (lt (succ n) 0))) => (fails_and_holds (Id Nat 0 (succ n)) true h (refl true)))) n))
+       (m. ih. (fn (n : Nat) => (nat_rec (n. (Pi (h : (Fails (lt (succ m) n))) (k : (Fails (lt n (succ m)))) -> (Id Nat (succ m) n)))
+         (fn (h : (Fails (lt (succ m) 0))) (k : (Fails true)) => (fails_and_holds (Id Nat (succ m) 0) true k (refl true)))
+         (n. i. (fn (h : (Fails (lt m n))) (k : (Fails (lt n m))) => (map_eq Nat Nat (z. (succ z)) m n (ih n h k)))) n))) m) ;
+
+# ==== lists ====
+
+Schema reversed_twice (ts : (List Tm)) : (Pi (us : (List Tm)) (vs : (List Tm)) -> (Id (List Tm) (reversedOn vs (reversedOn us ts)) (reversedOn (append Tm ts vs) us)))
+  := (list_rec Tm (ts. (Pi (us : (List Tm)) (vs : (List Tm)) -> (Id (List Tm) (reversedOn vs (reversedOn us ts)) (reversedOn (append Tm ts vs) us))))
+       (fn (us : (List Tm)) (vs : (List Tm)) => (refl (reversedOn vs us))) (t. ts. i. (fn (us : (List Tm)) (vs : (List Tm)) => (i (cons Tm t us) vs))) ts) ;
+
+Schema reversed_back (ts : (List Tm)) : (Id (List Tm) (reversedOn (nil Tm) (reversedOn (nil Tm) ts)) ts)
+  := (trans (List Tm) (reversedOn (nil Tm) (reversedOn (nil Tm) ts)) (append Tm ts (nil Tm)) ts ((reversed_twice ts) (nil Tm) (nil Tm)) (append_nil Tm ts)) ;
+
+# ==== parameters ====
+
+# what is below m, and each parameter of t, is below the limit of t
+Schema limits (t : Tm) : (Pi (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) (occurs x t)))) -> (Holds (lt x (limit m t))))
+  := (tm_rec (t. (Pi (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) (occurs x t)))) -> (Holds (lt x (limit m t))))) (ts. (Pi (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) (occursIn x ts)))) -> (Holds (lt x (limitOfAll m ts)))))
+       (n. (fn (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) false))) => (or_cases (Holds (lt x m)) (lt x m) false h (v. v) (v. (never (Holds (lt x m)) v)))))
+       (n. (fn (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) (eqNat n x)))) => (ite_cases Nat (z. (Holds (lt x z))) (lt n m) m (succ n)
+         (u. (or_cases (Holds (lt x m)) (lt x m) (eqNat n x) h (v. v) (v. (transport (z. (Holds (lt z m))) ((same_numbers n) x v) u))))
+         (u. (or_cases (Holds (lt x (succ n))) (lt x m) (eqNat n x) h (v. ((lt_over n) x m v u)) (v. (transport (z. (Holds (lt z (succ n)))) ((same_numbers n) x v) (lt_succ n))))))))
+       (k. ts. i. i) (k. c. ts. i. i) (k. b. i. i)
+       (k. t. b. i. j. (fn (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) (orb (occurs x t) (occurs x b))))) => (j (limit m t) x (or_cases (Holds (orb (lt x (limit m t)) (occurs x b))) (lt x m) (orb (occurs x t) (occurs x b)) h (v. (or_left (lt x (limit m t)) (occurs x b) (i m x (or_left (lt x m) (occurs x t) v)))) (v. (or_cases (Holds (orb (lt x (limit m t)) (occurs x b))) (occurs x t) (occurs x b) v (u. (or_left (lt x (limit m t)) (occurs x b) (i m x (or_right (lt x m) (occurs x t) u)))) (u. (or_right (lt x (limit m t)) (occurs x b) u))))))))
+       (fn (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) false))) => (or_cases (Holds (lt x m)) (lt x m) false h (v. v) (v. (never (Holds (lt x m)) v))))
+       (t. ts. i. j. (fn (m : Nat) (x : Nat) (h : (Holds (orb (lt x m) (orb (occurs x t) (occursIn x ts))))) => (j (limit m t) x (or_cases (Holds (orb (lt x (limit m t)) (occursIn x ts))) (lt x m) (orb (occurs x t) (occursIn x ts)) h (v. (or_left (lt x (limit m t)) (occursIn x ts) (i m x (or_left (lt x m) (occurs x t) v)))) (v. (or_cases (Holds (orb (lt x (limit m t)) (occursIn x ts))) (occurs x t) (occursIn x ts) v (u. (or_left (lt x (limit m t)) (occursIn x ts) (i m x (or_right (lt x m) (occurs x t) u)))) (u. (or_right (lt x (limit m t)) (occursIn x ts) u)))))))) t) ;
+
+Schema fresh (x : Nat) (a : Tm) (l : Nat) (e : (Id Nat l (limit 0 a))) (h : (Holds (ite Bool (lt x l) (notb (occurs x a)) true))) : (Holds (notb (occurs x a)))
+  := (by_cases (Holds (notb (occurs x a))) (lt x l) (v. (transport (z. (Holds z)) (ite_true Bool (lt x l) (notb (occurs x a)) true v) h))
+       (v. (by_cases (Holds (notb (occurs x a))) (occurs x a)
+         (u. (fails_and_holds (Holds (notb (occurs x a))) (lt x l) v (transport (z. (Holds (lt x z))) (sym Nat l (limit 0 a) e) ((limits a) 0 x (or_right (lt x 0) (occurs x a) u)))))
+         (u. (map_eq Bool Bool (z. (notb z)) (occurs x a) false u))))) ;
+
+Schema none_of_two (a b : Bool) (h : (Holds (notb a))) (k : (Holds (notb b))) : (Holds (notb (orb a b)))
+  := ((bool_rec (a. (Pi (h : (Holds (notb a))) -> (Holds (notb (orb a b))))) (fn (h : (Holds false)) => (never (Holds false) h)) (fn (h : (Holds true)) => k) a) h) ;
+
+End ;
