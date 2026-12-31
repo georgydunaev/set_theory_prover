@@ -28,6 +28,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy\frenchspacing
 \maketitle
@@ -159,6 +161,8 @@ constant \code{Zero\_nat} of the type \code{nat}. Overloading together with type
 
 \paragraph{Sources.} The rules of Pure are those of \cite[chapter 2]{WenzelImplementation} and of the formalisation \cite{NipkowRosskopf21}; the logic was described first in \cite{Paulson89}. The axioms and definitions of HOL are
 those of the sources of Isabelle2026 \cite{IsabelleSources}. HOL goes back to Church \cite{Church40}; type variables and type definitions were added in the HOL system, whose logic is described in \cite{HOLLogic}.
+
+\rulenames{isabelle}{ISABELLE}
 
 \bibliographystyle{plain}
 \bibliography{references}
