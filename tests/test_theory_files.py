@@ -229,8 +229,8 @@ class TestTheoryFiles(unittest.TestCase):
     def test_a_file_that_ends_the_process_takes_no_other_with_it(self):
         files = theory_files.Files()
         start = b"in case clash of"
-        self.assertEqual(files.checker[1].count(start), 1)
-        files.checker[1] = files.checker[1].replace(
+        self.assertEqual(files.checker[-1].count(start), 1)
+        files.checker[-1] = files.checker[-1].replace(
             start, b'val _ = if String.isSubstring "Thm two" text then OS.Process.exit OS.Process.failure else () ' + start)
         names = ("left.obt", "opaque.obt", "opens.obt", "right.obt", "both.obt")
         together = list(dict.fromkeys(p for n in names for p in theory_check.unchecked(files, self.path(n), fresh=True)))
