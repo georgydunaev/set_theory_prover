@@ -14,7 +14,7 @@
 #   thin_image          the image of an open set of K^m under a map of the class C^1 to K^n is a null set, if m < n
 #
 # Compared with the notes: they have manifolds and refer to [M65] for the proof. For m < n each point is critical, as no linear map from K^m is onto K^n, so the
-# critical values are the image. This remark is not proved here. For functions see sard_for_functions.obt. The other cases are open.
+# critical values are the image. This remark is not proved here. The other cases are in sard_general.obt.
 # Premises: excluded middle, the supremum law, and countable choice for sequences of functions.
 use "sard_on_line.obt";
 use "../integration/cubes.obt";

@@ -11,7 +11,8 @@
 #   two_isometries      Example 4.4.21: on the two lines y = 1 and y = -1 of R^2 the maps (x, y) and (y x, y) keep the products of tangent vectors. They are the
 #                       same on the line y = 1, but not at (1, -1). So 4.4.17 needs that the points are joined
 #
-# Compared with the notes: for kap = 0 they also ask that the group keeps v_1 w_1 + v_2 w_2 for tangent vectors. This is not stated here.
+# Compared with the notes: for kap = 0 they also ask that the group keeps v_1 w_1 + v_2 w_2 for tangent vectors. This condition is in
+# model_group.obt (Lemma 4.5.3).
 use "sum_form.obt";
 use "isometry_linear.obt";
 use "metric_inverse.obt";
