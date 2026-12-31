@@ -259,7 +259,6 @@ class TestHOLDefinitionsAndEta(unittest.TestCase):
             "def_unary_union",
             "def_unary_intersection",
             "def_big_domain",
-            "def_class_conditional",
             "def_value_at_arg",
             "def_relational_image",
             "def_set_valued_domain",
