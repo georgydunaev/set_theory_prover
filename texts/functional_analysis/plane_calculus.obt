@@ -89,6 +89,9 @@ Schema bounded_plane_product (h q : PlaneFun) (m n : Real) (hh : IsBoundedPlane 
     (fn (s t : Real) => fle_eq Reals (fabs Reals ((h s) t) *_R fabs Reals ((q s) t)) (fabs Reals ((h s) t *_R (q s) t)) (m *_R n) (m *_R n) (eq_sym Real (fabs Reals ((h s) t *_R (q s) t)) (fabs Reals ((h s) t) *_R fabs Reals ((q s) t)) (fabs_mul Reals ((h s) t) ((q s) t))) (refl (m *_R n))
       (fmul_le_both Reals (fabs Reals ((h s) t)) m (fabs Reals ((q s) t)) n (fabs_nonneg Reals ((h s) t)) ((snd hh) s t) (fabs_nonneg Reals ((q s) t)) ((snd hq) s t)))) ;
 
+Schema plane_constant (r : Real) : IsBoundedPlane E (fn (s t : Real) => r) (fabs Reals r) :=
+  (both (IsPlaneFunction E (fn (s t : Real) => r)) (Forall (s t : Real) -> fabs Reals r <=_R fabs Reals r) (plane_first E (fn (s : Real) => r) (bounded_continuous_constant E r)) (fn (s t : Real) => fle_refl Reals (fabs Reals r))) ;
+
 # ---- the properties of a calculus ----
 # See the head of the file.
 # Example: E = C and (Psi h) x = h(2, 3) x.
@@ -109,6 +112,9 @@ abbrevFm PlaneBounds (Psi : PlaneAssign) := (Forall (h : PlaneFun) (m : Real) (h
 abbrevFm PlaneLimits (Psi : PlaneAssign) :=
   (Forall (F : (Pi (n : Nat) -> PlaneFun)) (h : PlaneFun) (m : Real) (hF : (Forall (n : Nat) -> IsBoundedPlane E (F n) m)) (l : (Forall (s t : Real) -> TendsTo Reals (fn (n : Nat) => ((F n) s) t) ((h s) t)))
     (x : Vec) (e : Real) (e0 : pos E e) -> Eventually (n. dsq E ((Psi (F n)) x) ((Psi h) x) <=_R e)) ;
+Schema plane_same (Psi : PlaneAssign) (l : PlaneLimits E Psi) (h q : PlaneFun) (m : Real) (hh : IsBoundedPlane E h m) (e : (Forall (s t : Real) -> (h s) t =_R (q s) t)) (x : Vec) : (Psi h) x = (Psi q) x :=
+  (dsq_definite E ((Psi h) x) ((Psi q) x) (fzero_of_small Reals (dsq E ((Psi h) x) ((Psi q) x)) (square_nonneg E (vsub E ((Psi h) x) ((Psi q) x))) (e'. e0.
+    eventually_true (dsq E ((Psi h) x) ((Psi q) x) <=_R e') (l (fn (n : Nat) => h) q m (fn (n : Nat) => hh) (fn (s t : Real) => transport Real (z. TendsTo Reals (fn (n : Nat) => (h s) t) z) ((h s) t) ((q s) t) (e s t) (tends_constant Reals ((h s) t))) x e' e0)))) ;
 # See the head of the file.
 # Example: E = C, (Psi h) x = h(2, 3) x, (PA k) x = k(2) x and (PB k) x = k(3) x.
 # Counterexample: the same with PA and PB exchanged.
