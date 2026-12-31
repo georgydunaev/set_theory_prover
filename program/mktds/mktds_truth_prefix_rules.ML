@@ -68,7 +68,9 @@ struct
     (* ---- the axioms, for formulas made of the inputs ----
        An axiom needs |- its formulas are codes, or trees; facts: |- u in codes and |- the name x is not free in u, for the variables u *)
     type known = {trees : thm list, codes : thm list, absent : thm list}
-    fun absent_ ({trees, absent, ...} : known) x u = let val sets = List.map member_set trees in MKTDSArithmeticEquations.given sets (PI.absent_from (absent @ sets, []) x u) end
+    fun absent_ ({trees, absent, ...} : known) x u =
+      let val sets = List.map member_set trees val th = PI.absent_from (absent @ sets, []) x u
+      in MKTDSArithmeticEquations.given (List.filter (fn s => List.exists (fn h => h = concl s) (hyps th)) sets) th end
     fun distribution ({trees, ...} : known) hy (a, b) = Axiom (PC.distribution_member hy trees (a, b))
     fun vacuous (k as {trees, ...} : known) hy c = Axiom (PC.vacuous_member hy (is_set (List.map member_set trees) c) (absent_ k (element hy) c))
     fun itself ({codes, trees, ...} : known) hy c =        (* (for all y, c) --> c *)
