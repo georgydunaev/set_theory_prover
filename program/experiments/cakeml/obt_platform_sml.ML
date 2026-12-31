@@ -32,12 +32,12 @@ struct
   fun failed message = (flush (); TextIO.output (TextIO.stdErr, message); OS.Process.exit OS.Process.failure)
 end;
 
-(* the same for the typed programs; obt_typed_runtime.ML explains the types *)
+(* the same for the typed programs; obt/obt_typed_runtime.ML explains the types *)
 structure ObtTypedPlatform =
 struct
   datatype 'a Th = Now of 'a | Later of 'a Cell ref
   and 'a Cell = Done of 'a | Todo of unit -> 'a | Once of unit -> 'a
-    | Foreign of ObtPlatform.Th * (ObtPlatform.V -> 'a) | Converted of ObtPlatform.Th * 'a
+  (* The types that the notation of theory files gives a meaning. A Nat is an unbounded integer, no machine value (decision mktd3/number-types). *)
   type Nat = IntInf.int
   datatype Bit = B0 | B1
   datatype UChar8 = B of int | Bits of Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th * Bit Th

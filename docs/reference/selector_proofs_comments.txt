@@ -1,0 +1,688 @@
+# What the definitions of the library Selector proofs (program/mktds/) say: NAME | comment, in the order of the outline when the line was written.
+# tools/library_outlines.py puts the comment under the name in the outline; a name of another row in it becomes a link.
+# A new definition gets a line here: what the thing is or what the predicate says, with the letters of the definition, one sentence, at most
+# about 25 words. The tool prints the definitions that have none.
+code_bot | the code of falsity ⊥: the constant with the name "Bot"
+implication_sign | the code of the sign of implication: the constant with the name "Imp"
+code_imp | the code of the formula a ⟶ b, where a and b are the codes of its parts
+code_neg | the code of the negation of a, which is the implication a ⟶ ⊥
+universal_sign | the code of the sign of the universal quantifier: the constant with the name "All"
+code_all | the code of the formula ∀x. a, where x is the variable whose name is the empty list ∅
+axiom_k | the code of the axiom a ⟶ (b ⟶ a)
+axiom_s | the code of the axiom (a ⟶ (b ⟶ c)) ⟶ ((a ⟶ b) ⟶ (a ⟶ c))
+axiom_dn | the code of the axiom ¬¬a ⟶ a, the elimination of double negation
+propositional_axioms | the class of all axioms axiom_k(a, b), axiom_s(a, b, c) and axiom_dn(a) for sets a, b, c
+by_axiom | the proof of a that cites a as an axiom, coded as the pair ⟨∅, a⟩
+by_mp | the proof by modus ponens from a proof u of an implication and a proof v of its premise, coded as ⟨{∅}, ⟨u, v⟩⟩
+isProofClosed | r contains ⟨by_axiom(a), a⟩ for each axiom a in d, and with ⟨u, a ⟶ b⟩ and ⟨v, a⟩ also ⟨by_mp(u, v), b⟩
+isProofOf | u is a proof of the formula a from the axioms d: the pair ⟨u, a⟩ is in every class r with isProofClosed(r, d)
+Proves | the theory with the axioms d proves a: some u is a proof of a from d
+isTheory | d contains all propositional_axioms; d is the class of axioms of a coded theory
+isConsistent | the theory d does not prove falsity, code_bot
+identity_proof | an explicit proof of a ⟶ a from axiom_s and axiom_k by modus ponens
+double_negation_proof | an explicit proof of a ⟶ ¬¬a from axiom_k and axiom_s by modus ponens
+value | the value of the function f at a; f is a class of ordered pairs
+theory_at | the class of all x with ⟨i, x⟩ in r: the theory with the index i in the family r
+consistency_formula | the formula ¬b(⊥): "falsity is not provable", where b(a) is the formula "a is provable"
+isSeries | f assigns a set f(n) to each n in i; f is read as a series of formulas or proofs with the indices i
+isSelector | for each n in i, s(n) is a proof of the formula f(n) from d
+isApplicationClosed | if ⟨a, b⟩ and ⟨c, e⟩ are in r, then the pair of code_app(a, c) and code_app(b, e) is in r
+isBindingClosed | for ⟨a, b⟩ in r and each name y ≠ x not free in t, the pair of code_bind(y, a) and code_bind(y, b) is in r
+isSubstitutionClosed | r contains ⟨code_var(x), t⟩ and ⟨a, a⟩ for each a where x is not free, and obeys isApplicationClosed(r) and isBindingClosed(r, x, t)
+isSubstitution | e is the result of the substitution of t for the variable x in the code c, without capture of variables of t
+isInstance | e is the instance of the open formula c at t: t is substituted for the variable with the empty name ∅
+hasInstances | for each n in i, d proves the implication from ∀x. c to each instance e of c at n
+isProofPredicate | for each name t that m gives a pair ⟨u, a⟩, d proves the instance p(t) if u is a proof of a from d, and otherwise refutes it
+isVerifier | v is the formula ∀x. c(x), where for each n in i, c(n) is p(t) for some name t that m gives the pair ⟨s(n), f(n)⟩
+isSelectorProof | s and f are series over i, and u proves in d a formula v that says "for all n, s(n) is a proof of f(n)", see isVerifier
+isDirected | for all indices j, k in i there is an n in i such that the theory of r at n contains those at j and at k
+isProvabilityOperator | the map b from a to the formula "a is provable" satisfies the derivability conditions of Hilbert, Bernays and Löb in the theory d
+hasFixedPoints | for each formula a there is a formula g such that d proves both directions of g ⟷ (b(g) ⟶ a)
+isProofFormula | d proves e ⟶ b(a), e ⟶ b(e), ¬e ⟶ b(¬e), and b(a) ⟶ c if it proves e ⟶ c, for c = ⊥ and c = b(⊥)
+isImplication | c is the code of an implication: c = code_imp(a, b) for some sets a, b
+isTruthClass | t is the class of formulas that are true when the atoms in w are true: ⊥ is not in t, and implications follow the truth table
+hasApplicationTerms | d proves: if t is a proof of a ⟶ c and s a proof of a, then k(t, s) is a proof of c
+isChosenTerm | d proves for each formula a: y is a proof of a if e holds and t is one, or if e fails and s is one
+hasProofTerms | w and k have sets as values, each theorem a of d has a term t with "t is a proof of a" provable in d, and hasApplicationTerms(w, k, d)
+hasRefutationTerms | d proves: if t is no proof of a, then the term q(t, a) is a proof of "t is no proof of a"
+hasChoiceTerms | the term h((r, b), (t, s)) acts in d as t if r is a proof of b, and as s if not, see isChosenTerm
+isGeneralisedIn | if d proves c, then d proves the universal formula ∀x. c, where x is the variable with the empty name
+hasSelectorTerms | d is a theory with the operations on proof terms that an explicit selector needs: application k, refutation q and choice h
+isTermFromFalsity | d proves that the term t is a proof of the formula "⊥ ⟶ x is no proof of ⊥"
+provesOnlyProvable | for each term t and formula a, d proves: if t is a proof of a, then a is provable, that is, b(a)
+consistency_selector | the term h((x, ⊥), (k(t, x), q(x, ⊥))), which chooses k(t, x) if x is a proof of ⊥, and q(x, ⊥) if not
+selected_consistency | the formula "consistency_selector(x, t, k, q, h) is a proof of: x is no proof of ⊥"
+extension_tower | the family of the theories d, d + f(0), d + f(0) + f(1), ...: all pairs ⟨n, a⟩ where a is in d or is f(k) for some k < n
+code_forall | the code of the formula ∀y. a, where y is the name of a variable and a the code of a formula
+succ_sign | the code of the sign of the successor function: the constant with the name "S"
+plus_sign | the code of the sign of addition: the constant with the name "+"
+times_sign | the code of the sign of multiplication: the constant with the name "*"
+equality_sign | the code of the sign of equality: the constant with the name "Eq"
+pa_zero | the code of the term 0: the constant with the name "0"
+pa_succ | the code of the term S(a), the successor of a, where a is the code of a term
+pa_plus | the code of the term a + b, where a and b are the codes of terms
+pa_times | the code of the term a · b, where a and b are the codes of terms
+pa_eq | the code of the formula a = b, where a and b are the codes of terms
+isNameClosed | r contains the empty name ∅, and with each a in r also bit0(a) and bit1(a)
+isNumeralClosed | r contains the code of 0, and with each a in r also the code of S(a)
+names | the class of all names of variables, the finite lists of bits: the least class r with isNameClosed(r)
+numerals | the class of the codes of the numerals 0, S(0), S(S(0)), ...: the least class r with isNumeralClosed(r)
+isTermClosed | r contains the variables with a name in names and the code of 0, and is closed under pa_succ, pa_plus and pa_times
+pa_terms | the class of the codes of the terms of Peano arithmetic: the least class r with isTermClosed(r)
+instantiation_axioms | the class of all axioms (∀y. c) ⟶ c[t/y] for a name y and a term t of Peano arithmetic
+distribution_axioms | the class of all axioms (∀y. a ⟶ b) ⟶ ((∀y. a) ⟶ (∀y. b)) for a name y
+vacuous_axioms | the class of all axioms a ⟶ ∀y. a for a name y that is not free in a
+reflexivity_axioms | the class of all axioms t = t for a term t of Peano arithmetic
+replacement_axioms | the class of all axioms ((∀y. c) ⟶ (∀y. c)) ⟶ (s = t ⟶ (c[s/y] ⟶ c[t/y])) for terms s, t; the first premise only shows y and c
+induction_axioms | the class of all axioms c[0/y] ⟶ ((∀y. c ⟶ c[S(y)/y]) ⟶ ∀y. c) for a name y
+successor_axioms | the class of all axioms ¬(S(s) = 0) and S(s) = S(t) ⟶ s = t for terms s, t
+addition_axioms | the class of all axioms s + 0 = s and s + S(t) = S(s + t) for terms s, t
+multiplication_axioms | the class of all axioms s · 0 = 0 and s · S(t) = s · t + s for terms s, t
+isArithmeticClosed | r contains all the logical and arithmetical axiom classes of Peano arithmetic, and with each a in r also ∀y. a for each name y
+peano_arithmetic | the class of the axioms of Peano arithmetic, with all their generalisations ∀y. a: the least class r with isArithmeticClosed(r)
+hasInstanceAxioms | for each n in i, the implication from ∀x. c to each instance e of c at n is an axiom in d
+instance_selector | the function that takes k to the proof of f(k) by modus ponens from the axiom (∀x. c) ⟶ f(k) and the proof u of ∀x. c
+isClosedTermClosed | r contains the code of 0 and is closed under pa_succ, pa_plus and pa_times
+closed_terms | the class of the codes of the terms without variables: the least class r with isClosedTermClosed(r)
+row | the class of all z with ⟨a, z⟩ in r: the value at a of r, read as a function whose values are classes
+sum_step | the step of the recursion for sum_value: s together with the values t(j)(s) for all j in c
+isSumAttempt | k is transitive, and t(c)(s) = sum_step(t, c, s) for each c in k and each set s: t obeys the recursion for the sum on k
+sum_value | the sum s + c, defined by recursion on c for all sets: s + c is s together with the elements s + j for all j in c
+sum_rows | the function sum_value as a class of pairs: its row at c, at s, is sum_value(c, s)
+product_step | the step of the recursion for product_value: the union of the sums t(j)(s) + s for all j in c
+isProductAttempt | k is transitive, and t(c)(s) = product_step(t, c, s) for each c in k and each set s: t obeys the recursion for the product on k
+product_value | the product s · c, defined by recursion on c for all sets: s · c is the union of s · j + s for all j in c
+product_rows | the function product_value as a class of pairs: its row at c, at s, is product_value(c, s)
+update | the assignment s with the value at y changed to n
+isAssignment | s is a set that gives each set y, read as the name of a variable, a natural number row(s, y)
+number_part | the class of the natural numbers in x: "x ∩ ω"
+equality_value | the truth value of m = k: {∅} if m = k, and ∅ if not
+implication_value | the truth value of p ⟶ q: {∅} or ∅, where a truth value counts as true if ∅ is an element of it
+succ_meaning | the meaning of the sign S: the function that takes a set m to its successor
+plus_meaning | the meaning of the sign +: the function that takes m to the function that takes k to m + k
+times_meaning | the meaning of the sign *: the function that takes m to the function that takes k to m · k
+equality_meaning | the meaning of the sign of equality: the function that takes m to the function that takes k to equality_value(m, k)
+implication_meaning | the meaning of the sign of implication: the function that takes m to the function that takes k to implication_value(m, k)
+universal_meaning | the meaning of the sign of the universal quantifier: the function that takes each set m to m; the quantification is done by all_values
+all_values | the intersection of the values of r at the assignments update(s, y, n) for all n in ω
+meaning_step | the step of the recursion for meaning: the value of the code c at s from the values t of its parts, with a case for each kind of code
+isMeaningAttempt | k is transitive, and t(c)(s) = meaning_step(t, c, s) for each c in k and each set s: t obeys the recursion for the meaning on k
+meaning | the value of the code c in the standard model at the assignment s: a number for a term, a truth value for a formula
+meaning_rows | the function meaning as a class of pairs: its row at c, at s, is meaning(c, s)
+isTrueAt | the formula c is true in the standard model at the assignment s: ∅ is an element of meaning(c, s)
+arithmetic_truths | the class of the formulas that are true in the standard model at every assignment
+quoted_empty_class | the code of the term ∅: the constant with the name "empty_class"
+quoted_bit0 | the code of the term bit0(t), where a is the code of t
+quoted_bit1 | the code of the term bit1(t), where a is the code of t
+quoted_code_var | the code of the term code_var(t), where a is the code of t
+quoted_code_const | the code of the term code_const(t), where a is the code of t
+quoted_code_app | the code of the term code_app(t, u), where a and b are the codes of t and u
+quoted_code_bind | the code of the term code_bind(t, u), where a and b are the codes of t and u
+quoted_NotFreeIn | the code of the formula NotFreeIn(t, u), where a and b are the codes of t and u
+quoted_FreeForIn | the code of the formula FreeForIn(t, u, v), where a, b and c are the codes of t, u and v
+isNameQuotationClosed | r contains ⟨quoted_empty_class, ∅⟩, and with ⟨t, x⟩ also ⟨quoted_bit0(t), bit0(x)⟩ and ⟨quoted_bit1(t), bit1(x)⟩
+name_quotations | the class of all pairs ⟨t, x⟩ where t is the quotation of the name x: the least class r with isNameQuotationClosed(r)
+isApplicationQuoted | if ⟨s, a⟩ and ⟨t, b⟩ are in r, then the pair of quoted_code_app(s, t) and code_app(a, b) is in r
+isBindingQuoted | if s is the quotation of the name y and ⟨t, a⟩ is in r, then the pair of quoted_code_bind(s, t) and code_bind(y, a) is in r
+isQuotationClosed | r contains the pairs of quotation and code for the variables and constants with a quoted name, and obeys isApplicationQuoted(r) and isBindingQuoted(r)
+quotations | the class of all pairs ⟨t, x⟩ where t is the quotation of the code x: the least class r with isQuotationClosed(r)
+isCodeClosed | r contains the variables and constants with a name in names, and is closed under code_app and under code_bind for these names
+codes | the class of all codes of expressions: the least class r with isCodeClosed(r)
+name_terms | the class of the quotations of names: all t with ⟨t, x⟩ in name_quotations for some x
+code_terms | the class of the quotations of codes: all t with ⟨t, x⟩ in quotations for some x
+empty_name_rules | the class of the formulas that say, for quoted names s: bit0(s) and bit1(s) differ from ∅, in both orders of the equation
+bit_rules | the class of the formulas that say, for quoted names s, w: bit0(s) ≠ bit1(w), bit1(s) ≠ bit0(w), and if s ≠ w, bit0 and bit1 keep them different
+not_free_leaf_rules | the class of the formulas that say, for quoted names: s is not free in a variable w ≠ s, and not in a constant w
+not_free_rules | the class of the formulas with the rules of NotFreeIn for quoted applications and binders; a bound name is not free
+free_for_leaf_rules | the class of the formulas that say, for quotations: v is free for s in each variable, and in t if s is not free in t
+free_for_rules | the class of the formulas with the rules of FreeForIn for quoted applications and binders; under a binder of w, w must not be free in the term p
+provesCodeRules | d proves every formula in the six classes of rules about names, NotFreeIn and FreeForIn, from empty_name_rules to free_for_rules
+bounded_all | the code of ∀y. ∀z. (y + z = t ⟶ c): "c for all y ≤ t", if z ≠ y is not free in t and c
+instancesProved | PA proves c[k/y] for each numeral k such that PA proves k + l = t for some numeral l, that is, for each k ≤ t
+instancesDecided | for each numeral k, PA proves or refutes the code c with k put for the variable y
+divides | PA proves "m * q = a" for some closed term q
+isInvertible | a is invertible modulo m: PA proves "a * x + m * y = m * z + 1" for some closed terms x, y, z
+isAtMost | PA proves "u + y = n" for some numeral y
+namesSet | a and b name the class s up to n: a numeral "u ≤ n" is in s exactly if PA proves that "(u + 1) * b + 1" divides a
+isTreeClosed | the class r contains ∅ and {∅}, and with a and b the pair ⟨a, b⟩
+trees | the class of trees: the sets built from ∅ and {∅} by ordered pairs, as the least class with isTreeClosed
+isPairNumbered | if r gives a and b the numbers m and n, it gives ⟨a, b⟩ each numeral equal in PA to "(m + n) * (m + n) + m + 2"
+isTreeNumberClosed | the class r gives ∅ the number 0, {∅} the number 1, and each pair a number computed from those of its parts, as in isPairNumbered
+tree_numbers | the class of pairs ⟨x, k⟩ where the numeral k is a number of the tree x, as the least class with isTreeNumberClosed
+proof_names | the class of pairs ⟨k, y⟩ where k is a number of the tree y: tree_numbers with the parts of each pair exchanged
+isApplicationResult | if c is code_app(a, b), then e is code_app(p, q), where p and q are a and b with t put for x
+isBinderResult | if c is code_bind(y, a) with y ≠ x, then e is code_bind(y, p), where p is a with t put for x
+program_constant | the program with the result a for each input
+program_identity | the program with the result x for each input x
+program_left | the program with the result a for the input ⟨a, b⟩; it leaves ∅ and {∅} as they are
+program_right | the program with the result b for the input ⟨a, b⟩; it leaves ∅ and {∅} as they are
+program_pair | the program with the result ⟨y, z⟩, where y and z are the results of the programs a and b for the same input
+program_after | the composition of two programs: b runs first, and a gets its result as input
+program_recursion | the program defined by recursion on the second part of the input: a gives the result at ∅ and {∅}, and b that at a pair
+isProgramClosed | the class r contains the constant programs of trees, the identity, left and right, and is closed under pairing, composition and recursion of programs
+tree_programs | the class of programs on trees, as the least class with isProgramClosed
+isLeaf | t is ∅ or {∅}
+isBaseInput | x is a leaf (∅ or {∅}) or a pair ⟨p, t⟩ with a leaf t; for such inputs a recursion uses its first program
+isRecursionStepClosed | if r gives the recursion of j, k the results z1, z2 at ⟨p, a⟩, ⟨p, b⟩, its result at ⟨p, ⟨a, b⟩⟩ is that of k for ⟨⟨p, ⟨a, b⟩⟩, ⟨z1, z2⟩⟩
+isPairProgramClosed | if r gives the programs j and k the results y and z for x, it gives program_pair(j, k) the result ⟨y, z⟩ for x
+isCompositionClosed | if r gives k the result z for x, and j the result y for z, it gives program_after(j, k) the result y for x
+isRecursionBaseClosed | if x is a base input and r gives j the result y for x, it gives program_recursion(j, k) the result y for x
+isConstantClosed | for all trees a and x, the class r gives program_constant(a) the result a for the input x
+isLeftOfLeafClosed | the class r gives program_left the result x for each leaf x
+isLeftOfPairClosed | the class r gives program_left the result a for each pair ⟨a, b⟩ of trees
+isRightOfLeafClosed | the class r gives program_right the result x for each leaf x
+isRightOfPairClosed | the class r gives program_right the result b for each pair ⟨a, b⟩ of trees
+isComputationClosed | the class r of triples ⟨j, ⟨x, y⟩⟩ is closed under the ten rules that say which result y a program j has for an input x
+tree_computations | the class of triples ⟨j, ⟨x, y⟩⟩ where the program j has the result y for the input x, as the least class with isComputationClosed
+isPrimitiveRecursive | the function g is primitive recursive on i: one program on trees has the result g(n) for each input n in i
+code_least | the code of "for some y: r, s for no u < y, and q"; if s is r with u for y: the least number with r has q
+refutedBelow | for each numeral k less than n, r with k put for y and s with k put for u are the same code e, and PA proves "e ⟶ ⊥"
+canSearch | the side conditions of code_least: y, z, u are three different names, r, s, q are codes, and z, u, y are not free where they must not be
+isLeastWith | PA proves a, which is r with n put for y and also s with n put for u, and refutes r for each numeral less than n
+isEnvironmentClosed | the class r contains ∅, and with s each ⟨⟨x, n⟩, s⟩ for a name x ≠ y and a numeral n
+environments | the class of finite lists of pairs ⟨x, n⟩ of a name x ≠ y and a numeral n, which gives values to variables other than y
+isClosingStep | if ⟨⟨c, s⟩, d⟩ is in r and e is d with the numeral n put for x, then ⟨⟨c, ⟨⟨x, n⟩, s⟩⟩, e⟩ is in r
+isClosingClosed | the class r contains ⟨⟨c, ∅⟩, c⟩ for each set c, and has the property isClosingStep
+closings | the class of all ⟨⟨c, s⟩, e⟩ where e is c with the numerals of the list s put for its variables, as the least class with isClosingClosed
+code_and | the code of the conjunction "a ∧ b", written as "¬(a ⟶ ¬b)"
+code_or | the code of the disjunction "a ∨ b", written as "¬a ⟶ b"
+bounded_ex | the code of "for some y up to t, c", written as "not for all y up to t, not c"; z is an auxiliary variable
+holds | PA proves c with the numerals of the environment s put for its variables
+decided | PA proves or refutes c with the numerals of the environment s put for its variables
+decidedUpTo | for each numeral k up to t, PA decides c in the environment s with the value k for y added
+canBound | the conditions for a quantifier over y up to t in c: s gives y and z no value, b is t closed by s, and PA decides c up to b
+pa_pair | the term "(a + b) * (a + b) + a + 2" of PA, which gives the number of a pair of trees from the numbers a and b of its parts
+isLess | PA proves "u + S(l) = v" for some closed term l
+isBelow | the tree s has a smaller number than the tree t, by a proof in PA
+code_true | the code of the true formula "⊥ ⟶ ⊥"
+theory_with_axioms | the coded theory d with the members of z as further axioms: the union of d and z
+isConjunctionClosed | the class r contains code_true and each member of z, and with a and b the code of "a ∧ b"
+conjunctions | the class of conjunctions of members of z, with code_true as the empty one, as the least class with isConjunctionClosed
+membership_sign | the code of the sign ∈ for membership, a constant with the name "In"
+set_universal_sign | the code of the sign of the universal quantifier for sets, a constant with the name "AllSet"
+code_in | the code of the formula "a ∈ b"
+code_all_sets | the code of the formula "for all sets y, a"; code_forall is the quantifier for numbers
+axiom_of_extensionality | the code of the axiom of extensionality: two sets with the same members are equal
+axiom_of_foundation | the code of the axiom of foundation: each set with a member has a member that shares no member with it
+axiom_of_pairing | the code of the axiom of pairing: for all sets a and b some set has both as members
+axiom_of_union | the code of the axiom of union: for each set a some set contains all members of the members of a
+axiom_of_powers | the code of the axiom of power sets: for each set a some set contains all subsets of a
+axiom_of_numbers | the code of the axiom that the numbers are a set: the members of some set are exactly the numbers
+axiom_of_zero | the code of the axiom that 0 is the empty set: no set is a member of 0
+axiom_of_next | the code of the axiom "S(n) = n ∪ {n}": for each number n, the members of S(n) are those of n, and n itself
+set_axiom | the code of the conjunction of the eight single axioms, from axiom_of_extensionality to axiom_of_next
+guarded_instances | the class of axioms "u is a number ⟶ (for all numbers y, c) ⟶ e", where e is c with the variable u ≠ ∅ put for y
+set_instances | the class of axioms "t = t ⟶ (for all sets y, c) ⟶ e", where e is c with the term t of PA put for y
+set_distributions | the class of axioms "(for all sets y, a ⟶ b) ⟶ (for all sets y, a) ⟶ (for all sets y, b)"
+set_vacuous_axioms | the class of axioms "a ⟶ (for all sets y, a)", where y is not free in a
+separation_axioms | the axioms of separation: for each set a some set b has as members exactly the z ∈ a with c; b is not free in c
+collection_axioms | the axioms of collection: if for each z ∈ a some set w has c, then some set b has, for each z ∈ a, such a w as a member
+isSetAxiomClosed | the class r contains set_axiom, the logical, induction, separation and collection axioms, and is closed under the quantifiers for numbers and for sets
+set_axioms | the class of the axioms for numbers and sets in set theory, under any universal quantifiers, as the least class with isSetAxiomClosed
+coded_set_axioms | the class of those members of set_axioms that are trees
+set_theory | the coded theory ZF with the numbers of PA: peano_arithmetic with coded_set_axioms as further axioms
+isSetProof | w codes a proof of c in set_theory: a pair of a proof u in PA and a conjunction k of coded_set_axioms, where u proves "k ⟶ c"
+isTreeQuotationClosed | the class r contains ⟨0, ∅⟩ and ⟨S(0), {∅}⟩, and with ⟨p, a⟩ and ⟨q, b⟩ the pair ⟨pa_pair(p, q), ⟨a, b⟩⟩
+tree_quotations | the class of pairs ⟨q, c⟩ where the closed term q names the tree c, built as c is, as the least class with isTreeQuotationClosed
+isDiagonal | w is a pair ⟨e, q⟩ where q is a quotation of c, and e is c with q put for the variable with the name ∅
+says_tree | the judgement "a is a tree", as a tree
+says_name | the judgement "a is a name", as a tree
+says_different | the judgement "a ≠ b", as a tree
+says_quotation | the judgement "a is a quotation of b", as a tree; see tree_quotations
+says_term | the judgement "a is a term of PA", as a tree
+says_absent | the judgement "the variable a is not free in b", as a tree
+says_substitution | the judgement "a is b with d put for the variable c", as a tree; a repeated b makes its number large enough for the rules
+says_axiom | the judgement "a is an axiom of PA", as a tree; repeated parts make its number large enough for the rules
+says_proof | the judgement "a is a proof of b in PA", as a tree; repeated parts make its number large enough for the rules
+says_diagonal | the judgement "isDiagonal(a, b)", as a tree; repeated parts make its number large enough for the rules
+says_set_axiom | the judgement "a is a member of set_axioms", as a tree; repeated parts make its number large enough for the rules
+says_assumption | the judgement "a is a conjunction of coded_set_axioms", as a tree; repeated parts make its number large enough for the rules
+says_set_proof | the judgement "isSetProof(a, b)", as a tree; repeated parts make its number large enough for the rules
+true_says_tree | z is the judgement says_tree(a) for a tree a
+true_says_name | z is the judgement says_name(a) for a tree a that is a name
+true_says_different | z is the judgement says_different(a, b) for trees a ≠ b
+true_says_quotation | z is the judgement says_quotation(a, b) for trees a and b where a is a quotation of b
+true_says_term | z is the judgement says_term(a) for a tree a that is a term of PA
+true_says_absent | z is the judgement says_absent(a, b) for trees a and b where the variable a is not free in b
+true_says_substitution | z is the judgement says_substitution(a, b, c, d) for trees where a is b with d put for the variable c
+true_says_axiom | z is the judgement says_axiom(a) for a tree a that is an axiom of PA
+true_says_proof | z is the judgement says_proof(a, b) for trees a and b where a is a proof of b in PA
+true_says_diagonal | z is the judgement says_diagonal(a, b) for trees a and b with isDiagonal(a, b)
+true_says_set_axiom | z is the judgement says_set_axiom(a) for a tree a in set_axioms
+true_says_assumption | z is the judgement says_assumption(a) for a tree a that is a conjunction of coded_set_axioms
+true_says_set_proof | z is the judgement says_set_proof(a, b) for trees a and b with isSetProof(a, b)
+true_judgements | the class of true judgements, of the thirteen kinds from says_tree to says_set_proof
+isOtherSet | c is no tree, no application code_app(a, b) of sets, and no binder code_bind(y, a) with a tree y and a set a
+isApplicationOf | c is no tree, and is the application code_app(a, b) of sets a and b
+isBinderOf | c is no tree, and is the binder code_bind(y, a) for a tree y and a set a
+tree_step | the recursion step for tree_value: a tree c stays, an application or binder gets the values of its parts in t, and another set becomes code_const(∅)
+isTreeAttempt | k is a transitive class, and t satisfies the recursion equation of tree_step at each c in k and each set s
+tree_value | the value at c and s of the function that tree_step defines by recursion: the union of the values of all attempts defined at c
+tree_rows | the function tree_value as one class: its row at c, and then at s, is tree_value(c, s)
+tree_part | the code c with each part that is no tree, application or binder replaced by the constant code_const(∅); a tree stays as it is
+tree_arithmetic | the class of those axioms of PA that are trees
+isNumberOf | c is a closed term whose value is a number of the tree t: PA proves "c = k" for such a numeral k
+isChecked | p is less than n, and in the set that a and b name: "(p + 1) * b + 1" divides a, by proofs in PA
+code_checked | the code of the formula that says isChecked(p, n, a, b), with the variables '00'b, '10'b, '01'b for n, a, b
+hasNumerals | the environment s gives the variables '00'b, '10'b, '01'b the numerals n, a, b as values
+isCheckingEnvironment | s is an environment with the values n, a, b as in hasNumerals, and with none for '0'b, '11'b, '000'b, the variables that code_checked binds
+isRuleEnvironment | s is an environment as in isCheckingEnvironment that also gives no value to the variables of code_place_0 to code_place_5
+code_place_n | the code of the variable for n, the number of a conclusion, in the formula of a rule
+code_place_0 | the code of the variable v0 in the formula of a rule
+code_place_1 | the code of the variable v1 in the formula of a rule
+code_place_2 | the code of the variable v2 in the formula of a rule
+code_place_3 | the code of the variable v3 in the formula of a rule
+code_place_4 | the code of the variable v4 in the formula of a rule
+code_place_5 | the code of the variable v5 in the formula of a rule
+code_some_0 | the code of "for some v0 up to n, p", where v0 is the variable code_place_0 and n is code_place_n
+code_some_1 | the code of "for some v1 up to n, p", where v1 is the variable code_place_1 and n is code_place_n
+code_some_2 | the code of the formula: p holds for some value of code_place_2 that is at most n (code_place_n)
+code_some_3 | the code of the formula: p holds for some value of code_place_3 that is at most n (code_place_n)
+code_some_4 | the code of the formula: p holds for some value of code_place_4 that is at most n (code_place_n)
+code_some_5 | the code of the formula: p holds for some value of code_place_5 that is at most n (code_place_n)
+number_says_tree | the code of a PA term for the number of the judgement says_tree(t), given the number a of t
+code_some_trees_1 | the code of the formula: for some code_place_0 ≤ n, p and q hold, and code_checked holds for "code_place_0 is a tree"
+code_some_trees_2 | the code of the formula: for some code_place_0 and code_place_1 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_3 | the code of the formula: for some code_place_0, ..., code_place_2 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_4 | the code of the formula: for some code_place_0, ..., code_place_3 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_5 | the code of the formula: for some code_place_0, ..., code_place_4 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_6 | the code of the formula: for some code_place_0, ..., code_place_5 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+rule_tree_zero | the code of the PA formula of the rule: ∅ is a tree
+rule_tree_one | the code of the PA formula of the rule: {∅} is a tree
+rule_tree_pair | the code of the PA formula of the rule: if s and t are trees, ⟨s, t⟩ is a tree
+number_says_name | the code of a PA term for the number of the judgement says_name(x), given the number a of x
+rule_name_empty | the code of the PA formula of the rule: the empty set ∅ is a name
+number_bit0 | the code of a PA term for the number of bit0(x) = ⟨∅, x⟩, given the number a of x
+rule_name_bit0 | the code of the PA formula of the rule: if x is a name, bit0(x) is a name
+number_bit1 | the code of a PA term for the number of bit1(x) = ⟨{∅}, x⟩, given the number a of x
+rule_name_bit1 | the code of the PA formula of the rule: if x is a name, bit1(x) is a name
+number_says_different | the code of a PA term for the number of the judgement says_different(s, t), given the numbers a, b of s, t
+rule_different_zero_one | the code of the PA formula of the rule: ∅ and {∅} are different
+rule_different_one_zero | the code of the PA formula of the rule: {∅} and ∅ are different
+rule_different_zero_pair | the code of the PA formula of the rule: ∅ and ⟨s, t⟩ are different, for trees s and t
+rule_different_pair_zero | the code of the PA formula of the rule: ⟨s, t⟩ and ∅ are different, for trees s and t
+rule_different_one_pair | the code of the PA formula of the rule: {∅} and ⟨s, t⟩ are different, for trees s and t
+rule_different_pair_one | the code of the PA formula of the rule: ⟨s, t⟩ and {∅} are different, for trees s and t
+rule_different_first | the code of the PA formula of the rule: if s and u are different, ⟨s, t⟩ and ⟨u, v⟩ are different
+rule_different_second | the code of the PA formula of the rule: if t and v are different, ⟨s, t⟩ and ⟨u, v⟩ are different
+number_says_quotation | the code of a PA term for the number of the judgement says_quotation(q, t), given the numbers a, b of q, t
+number_code_const | the code of a PA term for the number of code_const(x), given the number a of x
+number_pa_zero | the code of a PA term for the number of the code pa_zero; the bits spell the sign "0"
+rule_quotation_zero | the code of the PA formula of the rule: pa_zero is the quotation of the tree ∅
+number_code_app | the code of a PA term for the number of code_app(s, t), given the numbers a, b of s, t
+number_succ_sign | the code of a PA term for the number of the sign succ_sign; the bits spell "S"
+number_pa_succ | the code of a PA term for the number of pa_succ(s), given the number a of s
+rule_quotation_one | the code of the PA formula of the rule: pa_succ(pa_zero) is the quotation of the tree {∅}
+number_plus_sign | the code of a PA term for the number of the sign plus_sign; the bits spell "+"
+number_pa_plus | the code of a PA term for the number of pa_plus(s, t), given the numbers a, b of s, t
+number_times_sign | the code of a PA term for the number of the sign times_sign; the bits spell "*"
+number_pa_times | the code of a PA term for the number of pa_times(s, t), given the numbers a, b of s, t
+number_pa_pair | the code of a PA term for the number of pa_pair(s, t), given the numbers a, b of s, t
+rule_quotation_pair | the code of the PA formula of the rule: if p and q are quotations of s and t, pa_pair(p, q) is the quotation of ⟨s, t⟩
+number_says_term | the code of a PA term for the number of the judgement says_term(t), given the number a of t
+number_code_var | the code of a PA term for the number of code_var(x), given the number a of x
+rule_term_variable | the code of the PA formula of the rule: if x is a name, code_var(x) is a term
+rule_term_zero | the code of the PA formula of the rule: pa_zero is a term
+rule_term_successor | the code of the PA formula of the rule: if t is a term, pa_succ(t) is a term
+rule_term_sum | the code of the PA formula of the rule: if s and t are terms, pa_plus(s, t) is a term
+rule_term_product | the code of the PA formula of the rule: if s and t are terms, pa_times(s, t) is a term
+number_says_absent | the code of a PA term for the number of the judgement says_absent(x, t), "x is not free in t", given the numbers a, b of x, t
+rule_absent_variable | the code of the PA formula of the rule: if x and y are different, x is not free in code_var(y)
+rule_absent_constant | the code of the PA formula of the rule: x is not free in code_const(c), for trees x and c
+rule_absent_application | the code of the PA formula of the rule: if x is not free in s and not free in t, x is not free in code_app(s, t)
+number_code_bind | the code of a PA term for the number of code_bind(x, t), given the numbers a, b of x, t
+rule_absent_bound | the code of the PA formula of the rule: x is not free in code_bind(x, t), for trees x and t
+rule_absent_binder | the code of the PA formula of the rule: if x is not free in t, x is not free in code_bind(y, t)
+number_says_substitution | the code of a PA term for the number of the judgement "e is c with t put for x", given the numbers a, b, c, d of e, c, x, t
+rule_put_variable | the code of the PA formula of the rule: code_var(x) with t put for x is t, for trees x and t
+rule_put_absent | the code of the PA formula of the rule: if x is not free in c, then c with t put for x is c
+rule_put_application | the code of the PA formula of the rule: code_app(c, d)[t/x] is code_app(c[t/x], d[t/x])
+rule_put_binder | the code of the PA formula of the rule: code_bind(y, c)[t/x] is code_bind(y, c[t/x]), if y differs from x and is not free in t
+number_says_axiom | the code of a PA term for the number of the judgement says_axiom(φ), "φ is an axiom of PA", given the number a of φ
+number_implication_sign | the code of a PA term for the number of the sign implication_sign; the bits spell "Imp"
+number_code_imp | the code of a PA term for the number of code_imp(φ, ψ), given the numbers a, b of φ, ψ
+number_axiom_k | the code of a PA term for the number of axiom_k(φ, ψ), the code of φ ⟶ (ψ ⟶ φ), given the numbers a, b of φ, ψ
+rule_axiom_first | the code of the PA formula of the rule: φ ⟶ (ψ ⟶ φ) is an axiom of PA, for trees φ and ψ
+number_axiom_s | the code of a PA term for the number of axiom_s(φ, ψ, χ), given the numbers a, b, c of φ, ψ, χ
+rule_axiom_second | the code of the PA formula of the rule: (φ ⟶ (ψ ⟶ χ)) ⟶ ((φ ⟶ ψ) ⟶ (φ ⟶ χ)) is an axiom of PA, for trees φ, ψ, χ
+number_code_bot | the code of a PA term for the number of the code code_bot of falsity; the bits spell "Bot"
+number_code_neg | the code of a PA term for the number of code_neg(φ), given the number a of φ
+number_axiom_dn | the code of a PA term for the number of axiom_dn(φ), the code of ¬¬φ ⟶ φ, given the number a of φ
+rule_axiom_classical | the code of the PA formula of the rule: ¬¬φ ⟶ φ is an axiom of PA, for a tree φ
+number_universal_sign | the code of a PA term for the number of the sign universal_sign; the bits spell "All"
+number_code_forall | the code of a PA term for the number of code_forall(x, φ), given the numbers a, b of x, φ
+rule_axiom_instance | the code of the PA formula of the rule: ∀x φ ⟶ φ[t/x] is an axiom of PA, for a name x and a term t
+rule_axiom_distribution | the code of the PA formula of the rule: ∀x (φ ⟶ ψ) ⟶ (∀x φ ⟶ ∀x ψ) is an axiom of PA, for a name x
+rule_axiom_vacuous | the code of the PA formula of the rule: φ ⟶ ∀x φ is an axiom of PA, if the name x is not free in φ
+number_equality_sign | the code of a PA term for the number of the sign equality_sign; the bits spell "Eq"
+number_pa_eq | the code of a PA term for the number of pa_eq(s, t), given the numbers a, b of s, t
+rule_axiom_reflexivity | the code of the PA formula of the rule: t = t is an axiom of PA, for a term t
+rule_axiom_replacement | the code of the PA formula of the rule: (∀x φ ⟶ ∀x φ) ⟶ (s = t ⟶ (φ[s/x] ⟶ φ[t/x])) is an axiom of PA, for terms s and t
+rule_axiom_induction | the code of the PA formula of the rule: φ[0/x] ⟶ (∀x (φ ⟶ φ[S(x)/x]) ⟶ ∀x φ) is an axiom of PA, for a name x
+rule_axiom_not_zero | the code of the PA formula of the rule: ¬ S(t) = 0 is an axiom of PA, for a term t
+rule_axiom_injective | the code of the PA formula of the rule: S(s) = S(t) ⟶ s = t is an axiom of PA, for terms s and t
+rule_axiom_plus_zero | the code of the PA formula of the rule: t + 0 = t is an axiom of PA, for a term t
+rule_axiom_plus_successor | the code of the PA formula of the rule: s + S(t) = S(s + t) is an axiom of PA, for terms s and t
+rule_axiom_times_zero | the code of the PA formula of the rule: t · 0 = 0 is an axiom of PA, for a term t
+rule_axiom_times_successor | the code of the PA formula of the rule: s · S(t) = s · t + s is an axiom of PA, for terms s and t
+rule_axiom_general | the code of the PA formula of the rule: if φ is an axiom of PA and x is a name, ∀x φ is an axiom of PA
+number_says_proof | the code of a PA term for the number of the judgement says_proof(u, φ), "u is a proof of φ in PA", given the numbers a, b of u, φ
+number_by_axiom | the code of a PA term for the number of by_axiom(φ), given the number a of φ
+rule_proof_axiom | the code of the PA formula of the rule: if φ is an axiom of PA, by_axiom(φ) is a proof of φ
+number_by_mp | the code of a PA term for the number of by_mp(u, v), given the numbers a, b of u, v
+rule_proof_detachment | the code of the PA formula of the rule: if u proves ψ ⟶ φ and v proves ψ in PA, by_mp(u, v) proves φ
+number_says_diagonal | the code of a PA term for the number of the judgement says_diagonal(w, c), "isDiagonal(w, c)", given the numbers a, b of w, c
+rule_diagonal | the code of the PA formula of the rule: if q is the quotation of c, and e is c with q put for the variable named ∅, then isDiagonal(⟨e, q⟩, c)
+number_says_set_axiom | the code of a PA term for the number of the judgement says_set_axiom(φ), "φ is in set_axioms", given the number a of φ
+rule_set_first | the code of the PA formula of the rule: φ ⟶ (ψ ⟶ φ) is in set_axioms, for trees φ and ψ
+rule_set_second | the code of the PA formula of the rule: (φ ⟶ (ψ ⟶ χ)) ⟶ ((φ ⟶ ψ) ⟶ (φ ⟶ χ)) is in set_axioms, for trees φ, ψ, χ
+rule_set_classical | the code of the PA formula of the rule: ¬¬φ ⟶ φ is in set_axioms, for a tree φ
+rule_set_distribution_numbers | the code of the PA formula of the rule: ∀x (φ ⟶ ψ) ⟶ (∀x φ ⟶ ∀x ψ) is in set_axioms, where ∀x is the quantifier for numbers
+rule_set_vacuous_numbers | the code of the PA formula of the rule: φ ⟶ ∀x φ is in set_axioms, if x is not free in φ; ∀x is the quantifier for numbers
+rule_set_replacement | the code of the PA formula of the rule: (∀x φ ⟶ ∀x φ) ⟶ (s = t ⟶ (φ[s/x] ⟶ φ[t/x])) is in set_axioms, for terms s and t
+rule_set_induction | the code of the PA formula of the rule: φ[0/x] ⟶ (∀x (φ ⟶ φ[S(x)/x]) ⟶ ∀x φ) is in set_axioms; ∀x is the quantifier for numbers
+rule_set_guarded_instance | the code of the PA formula of the rule: "if y equals some number, then ∀x φ ⟶ φ[y/x]" is in set_axioms, with ∀x for numbers and y not the name ∅
+number_set_universal_sign | the code of a PA term for the number of the sign set_universal_sign; the bits spell "AllSet"
+number_code_all_sets | the code of a PA term for the number of code_all_sets(x, φ), given the numbers a, b of x, φ
+rule_set_instance | the code of the PA formula of the rule: t = t ⟶ (∀x φ ⟶ φ[t/x]) is in set_axioms, for a term t; ∀x is the quantifier for sets
+rule_set_distribution | the code of the PA formula of the rule: ∀x (φ ⟶ ψ) ⟶ (∀x φ ⟶ ∀x ψ) is in set_axioms, where ∀x is the quantifier for sets
+rule_set_vacuous | the code of the PA formula of the rule: φ ⟶ ∀x φ is in set_axioms, if x is not free in φ; ∀x is the quantifier for sets
+number_membership_sign | the code of a PA term for the number of the sign membership_sign; the bits spell "In"
+number_code_in | the code of a PA term for the number of code_in(s, t), given the numbers a, b of s, t
+rule_set_separation | the code of the PA formula of the rule: ∀a ∃b ∀x (x ∈ b ⟷ x ∈ a ∧ φ) is in set_axioms, if b is not free in φ
+rule_set_collection | the code of the PA formula of the rule: ∀a (∀x ∈ a ∃y φ ⟶ ∃b ∀x ∈ a ∃y (y ∈ b ∧ φ)) is in set_axioms, if b is not free in φ
+number_axiom_of_next | the code of a PA term for the number of axiom_of_next, the code of "x ∈ S(n) ⟷ x ∈ n ∨ x = n, for all numbers n and sets x"
+number_axiom_of_zero | the code of a PA term for the number of axiom_of_zero, the code of "no set is a member of 0"
+number_axiom_of_numbers | the code of a PA term for the number of axiom_of_numbers, the code of "some set has exactly the numbers as members"
+number_axiom_of_powers | the code of a PA term for the number of axiom_of_powers, the code of ∀a ∃b ∀c (c ⊆ a ⟶ c ∈ b)
+number_axiom_of_union | the code of a PA term for the number of axiom_of_union, the code of ∀a ∃b ∀c (c ∈ a ⟶ c ⊆ b)
+number_axiom_of_pairing | the code of a PA term for the number of axiom_of_pairing, the code of ∀a ∀b ∃c (a ∈ c ∧ b ∈ c)
+number_axiom_of_foundation | the code of a PA term for the number of axiom_of_foundation, the code of "each nonempty set a has a member that is disjoint from a"
+number_axiom_of_extensionality | the code of a PA term for the number of axiom_of_extensionality, the code of "sets with the same members are equal"
+number_set_axiom | the code of a PA term for the number of set_axiom, the conjunction of the eight single axioms from axiom_of_next to axiom_of_extensionality
+rule_set_single | the code of the PA formula of the rule: set_axiom is in set_axioms
+rule_set_general_numbers | the code of the PA formula of the rule: if φ is in set_axioms and x is a name, ∀x φ is in set_axioms; ∀x is the quantifier for numbers
+rule_set_general | the code of the PA formula of the rule: if φ is in set_axioms and x is a name, ∀x φ is in set_axioms; ∀x is the quantifier for sets
+number_says_assumption | the code of a PA term for the number of the judgement says_assumption(φ), "φ is in conjunctions(coded_set_axioms)", given the number a of φ
+number_code_true | the code of a PA term for the number of code_true, the code of ⊥ ⟶ ⊥
+rule_assumption_true | the code of the PA formula of the rule: code_true is a conjunction of set axioms
+rule_assumption_axiom | the code of the PA formula of the rule: if φ is in set_axioms, φ is a conjunction of set axioms
+rule_assumption_two | the code of the PA formula of the rule: if φ and ψ are conjunctions of set axioms, φ ∧ ψ is a conjunction of set axioms
+number_says_set_proof | the code of a PA term for the number of the judgement says_set_proof(w, φ), "isSetProof(w, φ)", given the numbers a, b of w, φ
+rule_set_proof | the code of the PA formula of the rule: if κ is a conjunction of set axioms and u proves κ ⟶ φ in PA, then isSetProof(⟨u, κ⟩, φ)
+true_numbers | the class of the numerals that are the number of a true judgement, a member of true_judgements
+agreesBelow | for each numeral u less than n: 1 + (u + 1) · b divides a if and only if u is in true_numbers
+code_later_rules | the code of the disjunction of the formulas of the rules that code_step does not list itself
+code_step | the code of the formula "n is the number of a judgement that some rule gives from judgements with smaller numbers in the set coded by a and b"
+code_some_triple | the code of the formula "y is the pair (a, (b, c)) for some a, b, c up to y such that p", where y is the name of a variable
+code_in_set | the code of the formula "y is in the set coded by a and b": 1 + (1 + y) · b divides a, where y is the name of a variable
+code_is_correct | the code of the formula "each n up to c is in the set coded by a and b exactly if code_step holds for n"
+code_answer | the code of the formula "the variable '1'b is a triple (a, (b, c)), and c is in the set coded by a and b"
+code_names_judgement | the code of the formula "x is the number of a pair (u, d), and c is the number of the judgement 'u proves d'", where x has the empty name
+code_certificate | the code of the formula "y is a certificate for x": a triple (a, (b, c)) with code_names_judgement and code_is_correct
+code_proof_predicate | the code of the formula "x is the number of a proof and its last formula": the least certificate for x satisfies code_answer
+code_names_diagonal | the code of the formula "c is the number of the judgement of number_says_diagonal for the variable '1000'b and the variable x with the empty name"
+code_diagonal_certificate | the code of the formula "y is a certificate for the diagonal judgement": a triple (a, (b, c)) with code_names_diagonal and code_is_correct
+code_diagonal | the code of the formula "the variable '1000'b is the number of (e, q), where e is the formula with number x, its quotation q put for the variable ∅"
+code_names_diagonal_copy | the same as code_names_diagonal, with the variable '0100'b instead of '1000'b
+code_diagonal_certificate_copy | the same as code_diagonal_certificate, with the variable '0100'b instead of '1000'b
+code_diagonal_copy | the same as code_diagonal, with the variable '0100'b instead of '1000'b
+isFixedPoint | n is the number of a pair ⟨g, r⟩, b is f with n for the variable '1000'b, and PA proves that g is equivalent to b ⟶ a
+tree_quotation | the quotation of the tree c: the closed term of PA that tree_quotations pairs with c
+code_provable | the code of the formula "the formula with the number t is provable in PA": some x is the number of a proof and this formula
+provability_of | the code of the formula "a is provable in PA", which contains the quotation of a; for a set a that is no tree, tree_part(a) replaces a
+isCodeClosedOver | r contains the variables with names in n and all constants, and is closed under application and under binding of names in n
+codes_over | the class of the codes whose free and bound variables have names in n; the names of constants are arbitrary
+other_names | the class of all names except q
+isParameterClosed | r contains the name '11111'b and with each a also bit0(a)
+parameters | the least class that contains the name '11111'b and is closed under bit0: names reserved for fresh variables
+isUnusedAbove | the code c has no variable, free or bound, whose name is a parameter with a larger tree number than t
+isPossible | PA does not refute the formula with the code g
+hasCounterexample | for some parameter p, PA proves that g implies the negation of d with the variable p for y
+isDecidedBy | PA proves g ⟶ c or g ⟶ ¬c; in the second case, if c is the code of ∀y. d, there is also a counterexample given g
+isNextStage | h is the code of a formula that PA does not refute, implies g in PA, and decides each formula whose tree number is n
+next_code | a code h with isNextStage(h, n, g), chosen by global choice
+stage_step | the recursion step for the stages: s if c is the numeral 0, and next_code(n, value of t at n and s) if c is the numeral S(n)
+isStageAttempt | t is a partial solution of the recursion for the stages: k is transitive, and on k the values of t satisfy the equation of stage_step
+stage_value | the stage c of the construction that begins with the code s, defined as the union of the values of all isStageAttempt solutions at c
+stage_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ stage_value(c, s): the function stage_value as one class
+isClosedFrom | r contains n and with each a also the code of its successor S(a)
+numerals_from | the least class that contains n and is closed under the successor of PA
+refutesAnInstance | for some parameter p, h contains the negation of d with the variable p for y
+isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h
+limit_of_stages | the class of the codes c such that for some numeral n PA proves stage_value(n, g) ⟶ c
+plain_names | the class of the names that are not parameters
+code_exists | the code of the formula ∃y. c, written as ¬∀y. ¬c
+code_truth | the code of the formula "t is the number of a true judgement": t ≤ c is in a set coded by a, b with code_is_correct, for some a, b, c
+code_at_most | the code of the formula s ≤ t: s + d = t for some d
+code_divides | the code of the formula "s divides t": s · d = t for some d
+code_iff | the code of the formula a ⟷ b, written as the conjunction of a ⟶ b and b ⟶ a
+code_for_term | the code of the formula ∀n. (n = b ⟶ a), where n is the variable '00'b: it says a of the term b
+number_code_for_term | a term of PA for code_for_term on numbers: if a and b have the numbers of t and u, it has the number of code_for_term(t, u)
+arithmetic_provability | the function that takes each set a to provability_of(a), as a class of ordered pairs
+code_numeral_rule | the code of the formula "n is (number of the numeral 0, 0), or (number of S(q), x + 1) for a smaller member (q, x) of the coded set"
+code_numeral_set | the code of the formula "each n up to c in the set coded by a and b satisfies code_numeral_rule"
+code_numeral_number | the code of the formula "t is a pair (q, x), where q is the number of the numeral of x"
+code_provable_at_numeral | the code of the formula "the formula with the number r is provable in PA, with the numeral of n put for the variable n = '00'b"
+code_is_proof_of | the code of the formula "t is the number of a proof in PA of the formula with the number s"
+number_number_code_for_term | a term of PA for number_code_for_term on numbers: if a and b have the numbers of t and u, it has the number of number_code_for_term(t, u)
+point_number_code_for_term | the value of the term number_number_code_for_term in the complete extension h, where the arguments have the values m and n
+provability_at_numeral | the code of the formula "a is provable in PA at the numeral of n", where the variable n = '00'b may be free in a and stays free
+open_provability | the function that takes each set a to provability_at_numeral(a), as a class of ordered pairs
+code_proof_at_numeral | the code of the formula "t is a proof in PA of the formula with the number r, with the numeral of n put for the variable n"
+code_least_proof | the code of the formula "t is the least number with code_proof_at_numeral(r, t)"
+isInnerName | y is a name different from the twelve listed names, which the lemmas on bounded quantifiers use for their own variables
+isInnerFormula | p is a code in which none of the seven listed names is free
+value_layer | the class of the pairs of an x ∈ d and the code of the equation y = n, for all numerals n
+isTruthTable | v is a table for n: for each j < n, the program g finds from v a proof in PA that j is a true number, or that it is not
+truth_inputs | the class of the inputs ((((n, v), ⊤), ⊤), p) with isTruthTable(g, n, v), where p says "the variable n has this value, and code_is_correct holds for c = n"
+least_consistency_proof | the code of the formula "t1 is the least proof of 'n is no proof of falsity' at the numeral of n", for n = n1
+least_proof_selector | the class of the pairs of numerals ⟨n, t⟩ such that PA proves least_consistency_proof(n, t)
+code_is_entry | the code of the formula "t is at most c and in the set coded by a and b": t ≤ c, and 1 + (1 + t) · b divides a
+code_is_among | the code of the formula "e' is a triple (a, (b, c)), and n' is an entry of the finite set that it codes"
+code_assigns | the code of the formula "the assignment e' gives y' the value m'": the pair (y', m') is among e', or m' = 0 and e' has no pair for y'
+code_updates | the code of the formula "the assignment f' gives y' the value m', and every other variable the same value as e'"
+code_value_rule | the code of the formula "n is a pair (term, value) by the rule for 0, S, + or · from entries, or by the assignment for a variable"
+code_computation | the code of the formula "each entry n of the finite set coded by a, b and c satisfies code_value_rule"
+code_evaluates | the code of the formula "the term with the number s has the value t at the assignment '0100'b": some computation has the entry (s, t)
+isSentence | no name is free in c
+code_true_at | the code of the formula "t holds of u"; another name for code_for_term(t, u)
+true_equation | the code of the formula "n is a pair (number of an equation, e), and both sides have the same value at the assignment e"
+true_implication | the code of the formula "n is a pair (number of p ⟶ q, e), and if t holds of (p, e), then t holds of (q, e)"
+true_generalisation | the code of the formula "n is a pair (number of ∀y. p, e), and t holds of (p, f) for each assignment f that differs from e at most at y"
+truth_from | the code of the truth formula of the next level: true_equation, true_implication(t) or true_generalisation(t)
+truth_step | the recursion step for truth_definition: truth_from(code_bot) for c = 0, and truth_from(value of t at j and s) for c = j + 1
+isTruthAttempt | t is a partial solution of the recursion for truth_definition: k is transitive, and on k the values of t satisfy the equation of truth_step
+truth_value | the value at c and s of the recursion with truth_step, defined as the union of the values of all isTruthAttempt solutions at c
+truth_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ truth_value(c, s): the function truth_value as one class
+truth_definition | for n ∈ ω, the code of the formula "the formula of level n is true at the assignment", of a pair (number of the formula, assignment)
+atomic_formulas | the class of the codes over plain_names that are falsity or an equation between terms of PA
+formulas_from | the class of the atomic formulas, the implications between members of l, and the generalisations ∀y. a of members a of l
+level_step | the recursion step for formulas_of_level: atomic_formulas for c = 0, and formulas_from(value of t at j and s) for c = j + 1
+isLevelAttempt | t is a partial solution of the recursion for formulas_of_level: k is transitive, and on k the values of t satisfy the equation of level_step
+level_value | the value at c and s of the recursion with level_step, defined as the union of the values of all isLevelAttempt solutions at c
+level_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ level_value(c, s): the function level_value as one class
+formulas_of_level | for n ∈ ω, the class of the codes of formulas of PA over plain_names with implications and quantifiers nested at most n deep
+no_assignment | the term (1, (1, 0)) of PA for the assignment without entries, which gives each variable the value 0
+code_says_true | the code of the formula "the formula with the number r is true by the truth formula t, at the assignment without entries"
+code_proves_truth | the code of the formula "each formula of which r is a proof in PA is true by the truth formula t"
+code_set_proof_of | the code of the formula "n is a proof in set_theory of the formula with the number r", where n is the variable '00'b
+code_set_provable | the code of the formula "the formula with the number c is provable in set_theory"
+code_set_provable_at | the code of the formula "the formula with the number r is provable in set_theory, with the numeral of n put for the variable n"
+isSetProvableAtNumeral | in the complete extension h, the formula with the number a is provable in set_theory with the numeral of n put for the variable '00'b
+theory_with_axiom | the coded theory d with the additional axiom a
+provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator
+consistency_with | the code of the formula "PA with the axiom a is consistent": a ⟶ ⊥ is not provable in PA
+and_its_consistency | the code of the formula "a, and PA with the axiom a is consistent"
+consistency_step | the recursion step for iterated_consistency: ⊥ ⟶ ⊥ for c = 0, and and_its_consistency(value of t at j and s) for c = j + 1
+isConsistencyAttempt | t is a partial solution of the recursion for iterated_consistency: k is transitive, and on k the values of t satisfy the equation of consistency_step
+iterated_value | the value at c and s of the recursion with consistency_step, defined as the union of the values of all isConsistencyAttempt solutions at c
+consistency_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ iterated_value(c, s): the function iterated_value as one class
+iterated_consistency | for n ∈ ω, the code of the formula A(n): A(0) is ⊥ ⟶ ⊥, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent
+consistency_axioms | the function that takes n to the code of the formula "PA with the axiom iterated_consistency(n) is consistent"
+consistency_tower | the tower of theories PA, PA + Con(PA), ...: the theory n has the axioms consistency_axioms of all k < n besides those of PA
+quoted_Class | the code of the class term of all sets y such that a, where a is the code of a formula
+isExpressionClosed | r contains the signs of g and is closed under the formation of terms and formulas; its members are pairs of a kind and a code
+expressions | the class of the pairs ⟨kind, code⟩ of the expressions over the signature g; the kind of terms is ∅, that of formulas is {∅}
+quoted_Eq | the code of the formula a = b of MKTDS, for the codes a and b of terms
+coded_refl_axioms | the class of the codes of the axioms t = t, for terms t over the signature g
+coded_leibniz_axioms | the class of the codes of the axioms s = t ⟶ (p[s/x] ⟶ p[t/x]), for terms s, t and formulas p over the signature g
+quoted_In | the code of the formula a ∈ b of MKTDS, for the codes a and b of terms
+coded_comprehension_elim_axioms | the class of the codes of the axioms "if t is in the class of all x with p, then p[t/x]", for terms t and formulas p over g
+quoted_isSet | the code of the formula "a is a set" of MKTDS, for the code a of a term
+coded_comprehension_intro_axioms | the class of the codes of the axioms "if t is a set with p[t/x], it is in the class of all x with p", for terms t and formulas p over g
+coded_extensionality_axioms | the class whose only member is the code of the axiom of extensionality: classes a and b with the same members are equal
+coded_set_exists_axioms | the class whose only member is the code of the axiom "there is a set"
+quoted_isSingleValued | the code of the formula "a is single-valued" of MKTDS, for the code a of a term
+quoted_image | the code of the term image(a, b) of MKTDS, the image of the class b under a, for the codes a and b of terms
+coded_replacement_axioms | the class whose only member is the code of the axiom of replacement: the image of a set under a single-valued class is a set
+quoted_union | the code of the term union(a) of MKTDS, for the code a of a term
+coded_union_set_axioms | the class whose only member is the code of the axiom of union: the union of a set is a set
+coded_regularity_axioms | the class whose only member is the code of the axiom of regularity: each nonempty class a has a member u disjoint from a
+quoted_choice | the code of the term choice(a) of MKTDS, for the code a of a term
+coded_global_choice_axioms | the class whose only member is the code of the axiom of global choice: choice(x) ∈ x for each nonempty set x
+quoted_isClassUniverse | the code of the formula isClassUniverse(a) of MKTDS, for the code a of a term
+coded_tarski_axioms | the class whose only member is the code of the axiom of Tarski: each set x is a member of a set u with isClassUniverse(u)
+coded_instantiation_axioms | the class of the codes of the axioms (∀y. p) ⟶ p[t/y], for terms t and formulas p over the signature g
+isCodedTheoryClosed | r contains the logical axioms, the axioms of MKTDS over the signature g and the codes in d, and with each a also ∀y. a
+coded_theory | the coded theory with the axioms of MKTDS over the signature g and the additional axioms d: the least class with isCodedTheoryClosed
+definition_of_isSet | the code of the sentence that defines isSet: isSet(a) ⟷ ∃b. a ∈ b, for all a
+quoted_Subclass | the code of the formula a ⊆ b of MKTDS, for the codes a and b of terms
+definition_of_Subclass | the code of the sentence that defines Subclass: a ⊆ b ⟷ ∀c. (c ∈ a ⟶ c ∈ b), for all a and b
+definition_of_empty_class | the code of the sentence that defines empty_class: empty_class = {a | ⊥}
+quoted_upair | the code of the term upair(s, t), if a, b are the codes of s, t
+definition_of_upair | the code of the sentence that defines upair: upair(a, b) = {c | c = a ∨ c = b} for all a, b
+quoted_singleton | the code of the term singleton(s), if a is the code of s
+definition_of_singleton | the code of the sentence that defines singleton: singleton(a) = upair(a, a) for each a
+quoted_pair | the code of the term pair(s, t), if a, b are the codes of s, t
+definition_of_pair | the code of the sentence that defines pair: pair(a, b) = {{a}, {a, b}} for all a, b
+definition_of_union | the code of the sentence that defines union: union(a) = {b | ∃c ∈ a. b ∈ c} for each a
+quoted_power | the code of the term power(s), if a is the code of s
+definition_of_power | the code of the sentence that defines power: power(a) = {b | b ⊆ a} for each a
+definition_of_image | the code of the sentence that defines image: image(a, b) = {c | ∃d ∈ b. ⟨d, c⟩ ∈ a} for all a, b
+quoted_successor | the code of the term successor(s), if a is the code of s
+definition_of_successor | the code of the sentence that defines successor: successor(a) = {b | b ∈ a ∨ b = a} for each a
+definition_of_isSingleValued | the code of the sentence that defines isSingleValued(a): for all sets b, c, d, if ⟨b, c⟩ ∈ a and ⟨b, d⟩ ∈ a, then c = d
+quoted_isIndClass | the code of the formula isIndClass(s), if a is the code of s
+definition_of_isIndClass | the code of the sentence that defines isIndClass(a): ∅ ∈ a, and successor(b) ∈ a for each b ∈ a
+quoted_omega | the code of the constant omega; it names the class of the natural numbers
+definition_of_omega | the code of the sentence that defines omega: ω = {a | a belongs to each b with isIndClass(b)}
+quoted_isOneToOne | the code of the formula isOneToOne(s), if a is the code of s
+definition_of_isOneToOne | the code of the sentence that defines isOneToOne(a): for all sets b, c, d, if ⟨b, d⟩ ∈ a and ⟨c, d⟩ ∈ a, then b = c
+quoted_Injects | the code of the formula Injects(s, t), if a, b are the codes of s, t
+definition_of_Injects | the code of the sentence that defines Injects(a, b): some single-valued one-to-one c has for each d ∈ a an e ∈ b with ⟨d, e⟩ ∈ c
+quoted_isTransClass | the code of the formula isTransClass(s), if a is the code of s
+definition_of_isTransClass | the code of the sentence that defines isTransClass(a): b ⊆ a for each b ∈ a
+quoted_isHereditary | the code of the formula isHereditary(s), if a is the code of s
+definition_of_isHereditary | the code of the sentence that defines isHereditary(a): each subclass c of each b ∈ a belongs to a
+quoted_isPowerful | the code of the formula isPowerful(s), if a is the code of s
+definition_of_isPowerful | the code of the sentence that defines isPowerful(a): power(b) ∈ a for each b ∈ a
+quoted_isPairful | the code of the formula isPairful(s), if a is the code of s
+definition_of_isPairful | the code of the sentence that defines isPairful(a): upair(b, c) ∈ a for all b, c ∈ a
+quoted_isTight | the code of the formula isTight(s), if a is the code of s
+definition_of_isTight | the code of the sentence that defines isTight(a): for each b ⊆ a, b ∈ a if and only if not Injects(a, b)
+definition_of_isClassUniverse | the code of the sentence that defines isClassUniverse(a): ω ∈ a, and a is transitive, hereditary, powerful, tight and pairful
+mktds_signature | the class of the pairs ⟨kind, code_const(s)⟩ for the primitive symbols s (In, Eq, choice) and the defined symbols s that the axioms of MKTDS need
+mktds_definitions | the class of the codes of the sentences that define the symbols needed by the axioms of MKTDS, from isSet to isClassUniverse
+coded_mktds | MKTDS as a coded theory: the class of the codes of its axioms, with signature mktds_signature and definitions mktds_definitions
+quoted_code_bot | the code of the constant code_bot; it names the code of falsity
+quoted_coded_mktds | the code of the constant coded_mktds; it names the coded theory MKTDS
+quoted_isProofOf | the code of the formula isProofOf(s, t, u), if a, b, c are the codes of s, t, u; s is a proof of t from the axioms u
+definition_of_bit0 | the code of the sentence that defines bit0: bit0(a) = ⟨∅, a⟩ for each a
+definition_of_bit1 | the code of the sentence that defines bit1: bit1(a) = ⟨{∅}, a⟩ for each a
+definition_of_code_var | the code of the sentence that defines code_var: code_var(a) = ⟨∅, a⟩ for each a
+definition_of_code_const | the code of the sentence that defines code_const: code_const(a) = ⟨{∅}, a⟩ for each a
+definition_of_code_app | the code of the sentence that defines code_app: code_app(a, b) = ⟨{{∅}}, ⟨a, b⟩⟩ for all a, b
+definition_of_code_bind | the code of the sentence that defines code_bind: code_bind(a, b) = ⟨{{{∅}}}, ⟨a, b⟩⟩ for all a, b
+definition_of_NotFreeIn | the code of the sentence that defines NotFreeIn(a, b): b belongs to each class that is closed under building codes without the variable a free
+quoted_implication_sign | the code of the constant implication_sign; it names the code of the implication symbol
+quoted_code_imp | the code of the term code_imp(s, t), if a, b are the codes of s, t; that term is the code of an implication
+quoted_code_neg | the code of the term code_neg(s), if a is the code of s; that term is the code of a negation
+quoted_universal_sign | the code of the constant universal_sign; it names the code of the universal quantifier symbol
+quoted_axiom_k | the code of the term axiom_k(s, t), if a, b are the codes of s, t; that term is the axiom s ⟶ (t ⟶ s) on codes
+quoted_axiom_s | the code of the term axiom_s(s, t, u), if a, b, c are the codes of s, t, u; on codes: (s ⟶ (t ⟶ u)) ⟶ ((s ⟶ t) ⟶ (s ⟶ u))
+quoted_axiom_dn | the code of the term axiom_dn(s), if a is the code of s; that term is the axiom ¬¬s ⟶ s on codes
+quoted_propositional_axioms | the code of the constant propositional_axioms; it names the class of all instances of axiom_k, axiom_s and axiom_dn
+quoted_by_axiom | the code of the term by_axiom(s), if a is the code of s; that term is the proof that consists of the axiom s alone
+quoted_by_mp | the code of the term by_mp(s, t), if a, b are the codes of s, t; that term is the modus ponens step from the proofs s and t
+quoted_isProofClosed | the code of the formula isProofClosed(s, t), if a, b are the codes of s, t
+quoted_isApplicationClosed | the code of the formula isApplicationClosed(s), if a is the code of s
+quoted_isBindingClosed | the code of the formula isBindingClosed(s, t, u), if a, b, c are the codes of s, t, u
+quoted_isSubstitutionClosed | the code of the formula isSubstitutionClosed(s, t, u), if a, b, c are the codes of s, t, u
+quoted_isSubstitution | the code of the formula isSubstitution(s, t, u, v), if a, b, c, d are the codes of s, t, u, v; s is t with v put for the variable u
+quoted_code_forall | the code of the term code_forall(s, t), if a, b are the codes of s, t; that term is the code of a universal formula
+quoted_isNameClosed | the code of the formula isNameClosed(s), if a is the code of s
+quoted_names | the code of the constant names; it names the least class with ∅ that is closed under bit0 and bit1
+quoted_distribution_axioms | the code of the constant distribution_axioms; it names the class of the axioms (∀y. a ⟶ b) ⟶ ((∀y. a) ⟶ ∀y. b) on codes
+quoted_vacuous_axioms | the code of the constant vacuous_axioms; it names the class of the axioms a ⟶ ∀y. a on codes, with y not free in a
+quoted_quoted_empty_class | the code of the constant quoted_empty_class; it names the code of the constant empty_class
+quoted_quoted_Class | the code of the term quoted_Class(s, t), if a, b are the codes of s, t
+quoted_isExpressionClosed | the code of the formula isExpressionClosed(s, t), if a, b are the codes of s, t
+quoted_expressions | the code of the term expressions(s), if a is the code of s; that term is the class of the coded terms and formulas over the signature s
+quoted_quoted_Eq | the code of the term quoted_Eq(s, t), if a, b are the codes of s, t
+quoted_coded_refl_axioms | the code of the term coded_refl_axioms(s), if a is the code of s; that term is the class of the coded axioms r = r
+quoted_coded_leibniz_axioms | the code of the term coded_leibniz_axioms(s), if a is the code of s; that term is the class of the coded axioms q = r ⟶ (φ(q) ⟶ φ(r))
+quoted_quoted_In | the code of the term quoted_In(s, t), if a, b are the codes of s, t
+quoted_coded_comprehension_elim_axioms | the code of the term coded_comprehension_elim_axioms(s), if a is the code of s; that term is the class of the coded axioms r ∈ {x | φ} ⟶ φ(r)
+quoted_quoted_isSet | the code of the term quoted_isSet(s), if a is the code of s
+quoted_coded_comprehension_intro_axioms | the code of the term coded_comprehension_intro_axioms(s), if a is the code of s; that term is the class of the coded axioms isSet(r) ⟶ (φ(r) ⟶ r ∈ {x | φ})
+quoted_coded_extensionality_axioms | the code of the term coded_extensionality_axioms(s), if a is the code of s; the only member of that class is the coded axiom of extensionality
+quoted_coded_set_exists_axioms | the code of the term coded_set_exists_axioms(s), if a is the code of s; the only member of that class is the coded axiom of the existence of a set
+quoted_quoted_isSingleValued | the code of the term quoted_isSingleValued(s), if a is the code of s
+quoted_quoted_image | the code of the term quoted_image(s, t), if a, b are the codes of s, t
+quoted_coded_replacement_axioms | the code of the term coded_replacement_axioms(s), if a is the code of s; the only member of that class is the coded axiom of replacement
+quoted_quoted_union | the code of the term quoted_union(s), if a is the code of s
+quoted_coded_union_set_axioms | the code of the term coded_union_set_axioms(s), if a is the code of s; the only member of that class is the coded axiom of union
+quoted_coded_regularity_axioms | the code of the term coded_regularity_axioms(s), if a is the code of s; the only member of that class is the coded axiom of regularity
+quoted_quoted_choice | the code of the term quoted_choice(s), if a is the code of s
+quoted_coded_global_choice_axioms | the code of the term coded_global_choice_axioms(s), if a is the code of s; the only member of that class is the coded axiom of global choice
+quoted_quoted_isClassUniverse | the code of the term quoted_isClassUniverse(s), if a is the code of s
+quoted_coded_tarski_axioms | the code of the term coded_tarski_axioms(s), if a is the code of s; the only member of that class is the coded Tarski axiom
+quoted_coded_instantiation_axioms | the code of the term coded_instantiation_axioms(s), if a is the code of s; that term is the class of the coded axioms (∀y. φ) ⟶ φ(r)
+quoted_isCodedTheoryClosed | the code of the formula isCodedTheoryClosed(s, t, u), if a, b, c are the codes of s, t, u
+quoted_coded_theory | the code of the term coded_theory(s, t), if a, b are the codes of s, t; that term is the coded theory with signature s and definitions t
+quoted_definition_of_isSet | the code of the constant definition_of_isSet; it names the code of the sentence that defines isSet
+quoted_quoted_Subclass | the code of the term quoted_Subclass(s, t), if a, b are the codes of s, t
+quoted_definition_of_Subclass | the code of the constant definition_of_Subclass; it names the code of the sentence that defines Subclass
+quoted_definition_of_empty_class | the code of the constant definition_of_empty_class; it names the code of the sentence that defines empty_class
+quoted_quoted_upair | the code of the term quoted_upair(s, t), if a, b are the codes of s, t
+quoted_definition_of_upair | the code of the constant definition_of_upair; it names the code of the sentence that defines upair
+quoted_quoted_singleton | the code of the term quoted_singleton(s), if a is the code of s
+quoted_definition_of_singleton | the code of the constant definition_of_singleton; it names the code of the sentence that defines singleton
+quoted_quoted_pair | the code of the term quoted_pair(s, t), if a, b are the codes of s, t
+quoted_definition_of_pair | the code of the constant definition_of_pair; it names the code of the sentence that defines pair
+quoted_definition_of_union | the code of the constant definition_of_union; it names the code of the sentence that defines union
+quoted_quoted_power | the code of the term quoted_power(s), if a is the code of s
+quoted_definition_of_power | the code of the constant definition_of_power; it names the code of the sentence that defines power
+quoted_definition_of_image | the code of the constant definition_of_image; it names the code of the sentence that defines image
+quoted_quoted_successor | the code of the term quoted_successor(s), if a is the code of s
+quoted_definition_of_successor | the code of the constant definition_of_successor; it names the code of the sentence that defines successor
+quoted_definition_of_isSingleValued | the code of the constant definition_of_isSingleValued; it names the code of the sentence that defines isSingleValued
+quoted_quoted_isIndClass | the code of the term quoted_isIndClass(s), if a is the code of s
+quoted_definition_of_isIndClass | the code of the constant definition_of_isIndClass; it names the code of the sentence that defines isIndClass
+quoted_quoted_omega | the code of the constant quoted_omega; it names the code of the constant omega
+quoted_definition_of_omega | the code of the constant definition_of_omega; it names the code of the sentence that defines omega
+quoted_quoted_isOneToOne | the code of the term quoted_isOneToOne(s), if a is the code of s
+quoted_definition_of_isOneToOne | the code of the constant definition_of_isOneToOne; it names the code of the sentence that defines isOneToOne
+quoted_quoted_Injects | the code of the term quoted_Injects(s, t), if a, b are the codes of s, t
+quoted_definition_of_Injects | the code of the constant definition_of_Injects; it names the code of the sentence that defines Injects
+quoted_quoted_isTransClass | the code of the term quoted_isTransClass(s), if a is the code of s
+quoted_definition_of_isTransClass | the code of the constant definition_of_isTransClass; it names the code of the sentence that defines isTransClass
+quoted_quoted_isHereditary | the code of the term quoted_isHereditary(s), if a is the code of s
+quoted_definition_of_isHereditary | the code of the constant definition_of_isHereditary; it names the code of the sentence that defines isHereditary
+quoted_quoted_isPowerful | the code of the term quoted_isPowerful(s), if a is the code of s
+quoted_definition_of_isPowerful | the code of the constant definition_of_isPowerful; it names the code of the sentence that defines isPowerful
+quoted_quoted_isPairful | the code of the term quoted_isPairful(s), if a is the code of s
+quoted_definition_of_isPairful | the code of the constant definition_of_isPairful; it names the code of the sentence that defines isPairful
+quoted_quoted_isTight | the code of the term quoted_isTight(s), if a is the code of s
+quoted_definition_of_isTight | the code of the constant definition_of_isTight; it names the code of the sentence that defines isTight
+quoted_definition_of_isClassUniverse | the code of the constant definition_of_isClassUniverse; it names the code of the sentence that defines isClassUniverse
+quoted_mktds_signature | the code of the constant mktds_signature; it names the signature of coded_mktds
+quoted_mktds_definitions | the code of the constant mktds_definitions; it names the class of the coded definitions of coded_mktds
+extended_signature | mktds_signature with the symbols that the formula "x is no proof of falsity in coded_mktds" needs besides; each symbol is paired with its kind
+code_no_proof_at | the coded formula "for all x, if x = n, x is no proof of the formula with the number r": n is no proof of it
+extended_definitions | mktds_definitions with the codes of the definitions that the formula "x is no proof of falsity in coded_mktds" needs besides
+extended_mktds | the coded theory with signature extended_signature and definitions extended_definitions; its language can express "x is no proof of falsity in coded_mktds"
+isTreeNameClosed | r contains ⟨code of ∅, ∅⟩ and ⟨code of {∅}, {∅}⟩, and with ⟨s, a⟩ and ⟨t, b⟩ also ⟨quoted_pair(s, t), ⟨a, b⟩⟩
+tree_names | the least class r with isTreeNameClosed(r): the pairs ⟨q, u⟩ where the coded term q, built from ∅, {∅} and pairs, names the tree u
+own_consistency_instances | the class of the codes of the formulas "q is no proof of falsity in coded_mktds", for the names q of all trees u

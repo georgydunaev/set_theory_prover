@@ -186,7 +186,11 @@ name of an entry becomes a link by itself.
 A comment is green, with its `#`. The formulas, the symbols and the links in it are not: they have the colours that they have elsewhere (Morty, 2026-12-30).
 
 The statements of an outline have one colour for each role: variable, type, function, binder, relation. In MKTD1A the printer sets it
-(`program/shared/libs/colors.ML`); in MKTD3 and the libraries over it `js/formula_display.js` of the site does (`signRole`).
+(`program/shared/libs/colors.ML`); in MKTD3, MKTDS and the libraries over them `js/formula_display.js` of the site does (`signRole`).
+MKTDS and Selector proofs have two roles more, connective and quoted name; there every letter is a link, a metavariable to the glossary.
+
+A definition of Selector proofs has its comment in `docs/reference/selector_proofs_comments.txt`. A statement of this library that is longer than a
+line is broken at its connectives (`tools/statement_lines.py`), and a copied one is one line again.
 
 The rules of a type are one entry of the kind `TypeDeclaration`, in its place among the other entries, and each rule has a full name,
 such as `Sum.intro.1` (Morty, 2026-12-30; decision `systems/type-declarations`). No outline repeats them elsewhere.
