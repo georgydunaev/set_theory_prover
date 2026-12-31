@@ -1,11 +1,11 @@
 # texts/functional_analysis/operator_of_kernel.obt
 # The converse of kernel_of_operator.obt: a measurable function k on a product E x F with |k| <= C is the kernel of a linear operator A from L^1 of F to the bounded functions on E, with |A f| <= C |f|.
 #
-#   HasVectorRow v x t        t is the integral of k(x, y) f(y) over y for some f with the vector v; there is at most one such number
 #   kernel_operator_exists    there is A with the kernel k
 #   kernel_gives_operator     each A with the kernel k is linear, with measurable values and the bound C
 use "kernel_of_operator.obt" ;
 use "../integration/kernel_images.obt" ;
+use "operator_of_rows.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (T : BumpIntegral K F J)
   (M : NormedSpace K) (R : (Pi (f : NumFun K (el (vecs F))) (x : el (vecs M)) -> prop)) (m : IsMeanSpace K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => IsBump K F f) J M R)
@@ -18,39 +18,25 @@ let BumpE := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
 let BumpF := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
 let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
 let Double := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
-let Row f x t := (HasRowAt em K complete E F I S J T cc ccF (all Nat) (all (Vec E)) (all (Vec F)) cp (all Pt) k mk C C0 kb f x t) ;
-# See the head of the file.
-# Example: v = 0 and t = 0. Counterexample: v = 0 and t = 1.
-abbrevFm HasVectorRow (v : Vec M) (x : Vec E) (t : Scalar) := (Exists (f : NumFun K (Vec F)) * Both (R f v) (Row f x t)) ;
+let Row f x t := (HasRowAt K E F J k f x t) ;
 Schema rows_of_same_vector (f g : NumFun K (Vec F)) (v : Vec M) (hf : R f v) (hg : R g v) (x : Vec E) (s t : Scalar) (p : Row f x s) (q : Row g x t) : s = t :=
-  (group_sub_zero (fabs_definite (fle_antisym (fle_trans (rows_gap p q (exists_intro (|v -_M v|_M) (both (mean_space_difference em complete T m hf hg) (fle_of_eq norm_sub_itself)))) (fle_of_eq (calc C * 0 = 0 by algebra))) (fabs_nonneg (s - t))))) ;
+  (group_sub_zero (fabs_definite (fle_antisym (fle_trans (rows_gap em complete S T cc ccF (all Nat) (all (Vec E)) (all (Vec F)) cp (all Pt) mk C0 kb p q (exists_intro (|v -_M v|_M) (both (mean_space_difference em complete T m hf hg) (fle_of_eq norm_sub_itself)))) (fle_of_eq (calc C * 0 = 0 by algebra))) (fabs_nonneg (s - t))))) ;
 Schema rows_almost (f : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) BumpF J f) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => (Exists (t : Scalar) * Row f x t)) :=
-  (exists_elim (u. n. limit_rows_almost n) (near_bumps_exist em complete S T m ccF i)) ;
-Schema image_measurable (f : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) BumpF J f) (B : NumFun K (Vec E)) (b : IsRowImageOf em K complete E F I S J T cc ccF (all Nat) (all (Vec E)) (all (Vec F)) cp (all Pt) k mk C C0 kb f B) : IsMeasurable K (Vec E) BumpE I B :=
-  (exists_elim (u. n. limit_image_measurable n b) (near_bumps_exist em complete S T m ccF i)) ;
-Schema vector_rows_exist : (Exists (A : (Pi (v : Vec M) -> NumFun K (Vec E))) * (Forall (v : Vec M) (x : Vec E) (h : (Exists (t : Scalar) * HasVectorRow em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb v x t)) -> HasVectorRow em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb v x (A v x))) :=
-  (exists_elim (g. h. exists_intro (fn (v : Vec M) (x : Vec E) => g (xyPair (Vec M) (Vec E) v x)) (fn (v : Vec M) (x : Vec E) (e : (Exists (t : Scalar) * HasVectorRow em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb v x t)) => h (xyPair (Vec M) (Vec E) v x) e))
-    (choice_on_set em (XYPairs (Vec M) (Vec E)) Scalar (all (XYPairs (Vec M) (Vec E))) (p. (Exists (t : Scalar) * HasVectorRow em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb (fst p) (snd p) t)) (p. t. HasVectorRow em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb (fst p) (snd p) t) 0
-      (p. e. exists_elim (t. j. exists_intro t (both j (fn (s : Scalar) (l : HasVectorRow em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb (fst p) (snd p) s) => exists_elim (f. a. exists_elim (g. b. rows_of_same_vector m (fst b) (fst a) (snd b) (snd a)) l) j))) e))) ;
+  (exists_elim (u. n. limit_rows_almost em complete S T cc ccF (all Nat) (all (Vec E)) (all (Vec F)) cp (all Pt) mk C0 kb n) (near_bumps_exist em complete S T m ccF i)) ;
+Schema image_measurable (f : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) BumpF J f) (B : NumFun K (Vec E)) (b : IsRowImageOf K E F I J k f B) : IsMeasurable K (Vec E) BumpE I B :=
+  (exists_elim (u. n. limit_image_measurable em complete S T cc ccF (all Nat) (all (Vec E)) (all (Vec F)) cp (all Pt) mk C0 kb n b) (near_bumps_exist em complete S T m ccF i)) ;
+Schema equal_rows (v : Vec M) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => HasEqualVectorRows K E F J M R k v x) :=
+  (null_subset (null_empty S) (fn (x : Vec E) (z : Not (HasEqualVectorRows K E F J M R k v x)) => z (fn (s t : Scalar) (p : HasVectorRow K E F J M R k v x s) (q : HasVectorRow K E F J M R k v x t) =>
+    exists_elim (f. a. exists_elim (g. b. rows_of_same_vector em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb f g v (fst a) (fst b) x s t (snd a) (snd b)) q) p))) ;
 Schema kernel_operator_exists : (Exists (A : (Pi (v : Vec M) -> NumFun K (Vec E))) * IsKernelOfOperator em K complete E F I S J T M R m A k) :=
-  (exists_elim (A. a. exists_intro A (fn (f : NumFun K (Vec F)) (v : Vec M) (h : R f v) => null_subset (rows_almost em complete S T m cc ccF cp all mk C0 kb (fst ((snd (snd m)) f v h)))
-    (fn (x : Vec E) (z : Not (Row f x (A v x))) (e : (Exists (t : Scalar) * Row f x t)) => exists_elim (t. j. exists_elim (g. b. z (transport (s. Row f x s) (rows_of_same_vector m h (fst b) j (snd b)) j)) (a v x (exists_intro t (exists_intro f (both h j))))) e))) (vector_rows_exist em complete S T m cc ccF cp all mk C0 kb)) ;
+  (row_operator_exists em K complete E F I S J T cc M R k (all (XYPairs (Vec M) (Vec E))) (fn (f : NumFun K (Vec F)) (v : Vec M) (r : R f v) => rows_almost em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb f (fst ((snd (snd m)) f v r))) (fn (v : Vec M) => equal_rows em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb v)) ;
 Section (A : (Pi (v : el (vecs M)) -> NumFun K (el (vecs E)))) (h : IsKernelOfOperator em K complete E F I S J T M R m A k) ;
 Schema kernel_values_measurable (v : Vec M) : IsMeasurable K (Vec E) BumpE I (A v) := (exists_elim (f. r. image_measurable em K complete E F I S J T M R m cc ccF cp all k mk C C0 kb f (fst ((snd (snd m)) f v r)) (A v) (h f v r)) ((snd (fst m)) v)) ;
-Schema kernel_values_added (v z : Vec M) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => A (v +_M z) x = A v x + A z x) :=
-  (exists_elim (f. r. exists_elim (g. q. almost_two em complete S cc
-      (almost_both em complete S cc (h f v r) (h g z q)) (h (fn (y : Vec F) => f y + g y) (v +_M z) ((fst (fst (snd m))) f g v z r q))
-      (fn (x : Vec E) (a : Both (Row f x (A v x)) (Row g x (A z x))) (b : Row (fn (y : Vec F) => f y + g y) x (A (v +_M z) x)) => integral_determined em complete T b
-        (integral_is_same em complete T (integral_is_sum em complete T (fst a) (snd a)) (fn (y : Vec F) => (calc k (xyPair (Vec E) (Vec F) x y) * f y + k (xyPair (Vec E) (Vec F) x y) * g y = k (xyPair (Vec E) (Vec F) x y) * (f y + g y) by algebra))))) ((snd (fst m)) z)) ((snd (fst m)) v)) ;
-Schema kernel_values_scaled (c : Scalar) (v : Vec M) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => A (c \Scaling_M v) x = c * A v x) :=
-  (exists_elim (f. r. almost_two em complete S cc (h f v r) (h (fn (y : Vec F) => c * f y) (c \Scaling_M v) ((snd (fst (snd m))) c f v r))
-      (fn (x : Vec E) (a : Row f x (A v x)) (b : Row (fn (y : Vec F) => c * f y) x (A (c \Scaling_M v) x)) => integral_determined em complete T b
-        (integral_is_same em complete T (integral_is_multiple em complete T c a) (fn (y : Vec F) => (calc c * (k (xyPair (Vec E) (Vec F) x y) * f y) = k (xyPair (Vec E) (Vec F) x y) * (c * f y) by algebra))))) ((snd (fst m)) v)) ;
 Schema kernel_values_bounded (v : Vec M) : HoldsAlmost K (Vec E) BumpE I (fn (x : Vec E) => |A v x| <= C * |v|_M) :=
   (exists_elim (f. r. null_subset (h f v r) (fn (x : Vec E) (z : Not (|A v x| <= C * |v|_M)) (a : Row f x (A v x)) => z (exists_elim (H. b. fle_trans (snd b)
       (integral_is_monotone em complete T (fst b) (integral_is_multiple em complete T C (snd ((snd (snd m)) f v r)))
         (fn (y : Vec F) => product_abs_below (kb (xyPair (Vec E) (Vec F) x y)) fle_refl))) (integral_is_abs em complete T a)))) ((snd (fst m)) v)) ;
 Schema kernel_gives_operator : IsOperatorToBounded K M (Vec E) BumpE I A C :=
-  (both (fn (v : Vec M) => kernel_values_measurable cc ccF cp all mk C0 kb h) (both (both (fn (v z : Vec M) => kernel_values_added cc ccF cp all mk C0 kb h) (fn (c : Scalar) (v : Vec M) => kernel_values_scaled cc ccF cp all mk C0 kb h)) (fn (v : Vec M) => kernel_values_bounded cc ccF cp all mk C0 kb h))) ;
+  (both (fn (v : Vec M) => kernel_values_measurable cc ccF cp all mk C0 kb h) (both (both (fn (v z : Vec M) => row_values_added em K complete E F I S J T cc M R k A h (snd (fst m)) (fst (fst (snd m))) v z) (fn (c : Scalar) (v : Vec M) => row_values_scaled em K complete E F I S J T cc M R k A h (snd (fst m)) (snd (fst (snd m))) c v)) (fn (v : Vec M) => kernel_values_bounded cc ccF cp all mk C0 kb h))) ;
 End ;
 End ;
