@@ -440,6 +440,14 @@ functional_analysis/weyl_averages | Averages under two groups with the Weyl rela
 functional_analysis/weyl_domain | A common domain of two groups
 functional_analysis/hump_weights | Smooth weights with the integral 1
 functional_analysis/weyl_corollary | The Weyl relation gives the canonical commutation relation
+functional_analysis/coordinate_waves_l2 | The multiplications by cos(t x) and sin(t x) on L^2
+functional_analysis/wave_generator | The unitary group C(t) + i S(t) and its generator
+functional_analysis/coordinate_slopes_l2 | The multiplication by e^(itx) has the generator x
+functional_analysis/generated_core | A given domain for the canonical commutation relation
+functional_analysis/line_grid_dense | Smooth functions are dense in L^2 of the line
+functional_analysis/momentum_slope_l2 | The translations have the generator -i d/dx
+functional_analysis/position_momentum | Position and momentum, from laws
+functional_analysis/position_momentum_l2 | Position and momentum on L^2 of the line
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r

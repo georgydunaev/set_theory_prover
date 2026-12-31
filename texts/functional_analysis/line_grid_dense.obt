@@ -22,45 +22,57 @@ let Ok := (AnyCopy em K complete F h a Co Si cs) ;
 let Any := (copyClass em K complete F h a Co Si cs Ok) ;
 let Gen := (fn (p : RealMap) => (Exists (s b : Scalar) * Both (Both (0 < s) (Ok b)) (Forall (x : Scalar) -> p x = (copyOf K F s b) x))) ;
 let Good p := (Exists (N : Scalar) * IsLineGood K N p) ;
-Schema any_multiple (c : Scalar) (p : RealMap) (k : Any p) : Any (fn (x : Scalar) => c * p x) := (wave_class_multiple K Co Si Gen c p k) ;
-Schema any_sum (p q : RealMap) (k : Any p) (l : Any q) : Any (fn (x : Scalar) => p x + q x) := (wave_class_sum K Co Si Gen p q k l) ;
-Schema any_copy (s b : Scalar) (s0 : 0 < s) : Any (copyOf K F s b) := (copy_in_class em K complete F h a Co Si cs Ok s b s0 (refl 0)) ;
+Schema any_multiple (c : Scalar) (p : RealMap) (k : Any p) : Any (fn (x : Scalar) => c * p x) := (wave_class_multiple k) ;
+Schema any_sum (p q : RealMap) (k : Any p) (l : Any q) : Any (fn (x : Scalar) => p x + q x) := (wave_class_sum k l) ;
+Schema any_copy (s b : Scalar) (s0 : 0 < s) : Any (copyOf K F s b) := (copy_in_class s0 refl) ;
 Schema any_zero : Any (fn (x : Scalar) => 0) :=
-  (copy_class_same em K complete F h a Co Si cs Ok (fn (x : Scalar) => 0 * (copyOf K F 1 0) x) (fn (x : Scalar) => 0)
-    (fn (x : Scalar) => (calc 0 * (copyOf K F 1 0) x = 0 by algebra)) (any_multiple em K complete F h a Co Si cs 0 (copyOf K F 1 0) (any_copy em K complete F h a Co Si cs 1 0 (fzero_lt_one K)))) ;
+  (copy_class_same
+    (fn (x : Scalar) => (calc 0 * (copyOf K F 1 0) x = 0 by algebra)) (any_multiple 0 (any_copy em complete h a cs 0 (fzero_lt_one K)))) ;
 Schema grid_step_in_class (S : RealMap) (k : Any S) (s b c : Scalar) (s0 : 0 < s) : Any (fn (x : Scalar) => S x + (copyOf K F s b) x * c) :=
-  (copy_class_same em K complete F h a Co Si cs Ok (fn (x : Scalar) => S x + c * (copyOf K F s b) x) (fn (x : Scalar) => S x + (copyOf K F s b) x * c)
+  (copy_class_same
     (fn (x : Scalar) => (calc S x + c * (copyOf K F s b) x = S x + (copyOf K F s b) x * c by algebra))
-    (any_sum em K complete F h a Co Si cs S (fn (x : Scalar) => c * (copyOf K F s b) x) k (any_multiple em K complete F h a Co Si cs c (copyOf K F s b) (any_copy em K complete F h a Co Si cs s b s0)))) ;
+    (any_sum k (any_multiple c (any_copy em complete h a cs b s0)))) ;
 # See the head of the file.
 Schema grid_in_class (f : RealMap) (s r : Scalar) (s0 : 0 < s) (n : Nat) : Any (fn (x : Scalar) => gridSum K F f s r n x) :=
-  (nat_rec (n. Any (fn (x : Scalar) => gridSum K F f s r n x)) (any_zero em K complete F h a Co Si cs)
-    (n. i. grid_step_in_class em K complete F h a Co Si cs (fn (x : Scalar) => gridSum K F f s r n x) i s (gridShift K s r n) (f (gridNode K s r n)) s0) n) ;
+  (nat_rec (n. Any (fn (x : Scalar) => gridSum K F f s r n x)) any_zero
+    (n. i. grid_step_in_class i (gridShift K s r n) (f (gridNode K s r n)) s0) n) ;
 # See the head of the file.
 Schema good_is_bump (p : RealMap) (g : Good p) : IsBump K Line p :=
-  (exists_elim (N. k. make_bump K Line p N N (fst k) (fst k) (fn (x y : Scalar) => (fst (snd k)) x y) (fn (x : Scalar) (l : N <= |x|) => (snd (snd (snd k))) x l)) g) ;
+  (exists_elim (N. k. make_bump (fst k) (fst k) (fn (x y : Scalar) => (fst (snd k)) x y) (fn (x : Scalar) (l : N <= |x|) => (snd (snd (snd k))) x l)) g) ;
 Schema class_is_good (p : RealMap) (k : Any p) : Good p :=
-  (member_is_good em K complete F h a Co Si cs Any (any_class_slopes em K complete F h a Co Si cs) p k) ;
-Schema class_is_bump (p : RealMap) (k : Any p) : IsBump K Line p := (good_is_bump em K complete F h a Co Si cs p (class_is_good em K complete F h a Co Si cs p k)) ;
-Schema zero_at_far_end (f : RealMap) (r : Scalar) (r0 : 0 <= r) (z : (Forall (x : Scalar) (k : r <= |x|) -> f x = 0)) (x : Scalar) (k : Or (x <= -r) (r <= x)) : f x = 0 :=
-  (z x (ends_beyond K r x r0 k)) ;
+  (member_is_good em complete h a cs any_class_slopes k) ;
+Schema class_is_bump (p : RealMap) (k : Any p) : IsBump K Line p := (good_is_bump em complete h a cs (class_is_good k)) ;
+Schema zero_at_far_end (f : RealMap) (r : Scalar) (r0 : 0 <= r) (z : (Forall (x : Scalar) (k : r <= |x|) -> f x = 0)) (x : Scalar) (k : Or (x <= -r) (r <= x))
+  : f x = 0 :=
+  (z x (ends_beyond r0 k)) ;
 Schema grid_near_at (f : RealMap) (N r s : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (l : (Forall (x y : Scalar) -> |f x - f y| <= N * |x - y|))
   (z : (Forall (x : Scalar) (k : r <= |x|) -> f x = 0)) (s1 : 1 <= s) (M : Nat) (big : s * r + s * r <= fnat K M) (x : Scalar)
   : |gridSum K F f s r (succ M) x - f x| <= N * inv s :=
-  (grid_sum_near K F f h N s r l N0 (flt_le_trans K 0 1 s (fzero_lt_one K) s1) M big
-    (fn (x : Scalar) (k : x <= -r) => zero_at_far_end em K complete F h a Co Si cs f r r0 z x (or_left (x <= -r) (r <= x) k))
-    (fn (x : Scalar) (k : r <= x) => zero_at_far_end em K complete F h a Co Si cs f r r0 z x (or_right (x <= -r) (r <= x) k)) x) ;
+  (grid_sum_near h l N0 (flt_le_trans fzero_lt_one s1) big
+    (fn (x : Scalar) (k : x <= -r) => zero_at_far_end em complete h a cs r0 z (or_left k))
+    (fn (x : Scalar) (k : r <= x) => zero_at_far_end em complete h a cs r0 z (or_right k))) ;
 Schema grid_error_squared (N y S : Scalar) : y * (y * (N * N * S)) = N * y * (N * y) * S := (calc y * (y * (N * N * S)) = N * y * (N * y) * S by algebra) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z)))
-  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
-  (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) (fieldNormed (cf_reals Z)) I)
-  (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice (el (vecs (fieldNormed (cf_reals Z)))) (rel (ring (cf_reals Z)))))
-  (l : (L2Laws Z (el (vecs (fieldNormed (cf_reals Z)))) (fn (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z)))))
-  (R : (Pi (f : (ComplexFun Z (el (vecs (fieldNormed (cf_reals Z)))))) (v : (el G)) -> prop)) (s : (IsL2Space Z (el (vecs (fieldNormed (cf_reals Z)))) (fn (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) I rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
-  (T : (Pi (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) -> el G)) (t : IsRealClassMap em Z complete (el (vecs (fieldNormed (cf_reals Z)))) (fn (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) I w rpart ipart join p (bump_products (cf_reals Z) (fieldNormed (cf_reals Z))) l G m B Q R s T)
-  (F : (Pi (x : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (h : IsHump (cf_reals Z) F) (a : Averages (cf_reals Z) F F) (Co Si : (Pi (x : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (cs : IsCosineSine (cf_reals Z) Co Si) ;
+  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
+    (p : (HasRealParts Z rpart ipart join))
+  (I : (Pi (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) -> (rel (ring (cf_reals Z)))))
+    (w : BumpIntegral (cf_reals Z) (fieldNormed (cf_reals Z)) I)
+  (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z)))))
+    (uc : (UniqueChoice (el (vecs (fieldNormed (cf_reals Z)))) (rel (ring (cf_reals Z)))))
+  (l : (L2Laws Z (el (vecs (fieldNormed (cf_reals Z)))) (fn (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) =>
+    (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+    (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z)))))
+  (R : (Pi (f : (ComplexFun Z (el (vecs (fieldNormed (cf_reals Z)))))) (v : (el G)) -> prop))
+    (s : (IsL2Space Z (el (vecs (fieldNormed (cf_reals Z)))) (fn (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) =>
+    (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) I rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
+  (T : (Pi (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) -> el G))
+    (t : IsRealClassMap em Z complete (el (vecs (fieldNormed (cf_reals Z))))
+    (fn (f : (NumFun (cf_reals Z) (el (vecs (fieldNormed (cf_reals Z)))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) I w rpart ipart join p
+    (bump_products (cf_reals Z) (fieldNormed (cf_reals Z))) l G m B Q R s T)
+  (F : (Pi (x : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (h : IsHump (cf_reals Z) F) (a : Averages (cf_reals Z) F F)
+    (Co Si : (Pi (x : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (cs : IsCosineSine (cf_reals Z) Co Si) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 let K := (cf_reals Z) ;
@@ -77,41 +89,45 @@ let Any := (copyClass em K complete F h a Co Si cs (AnyCopy em K complete F h a 
 let hat r := (fn (x : Points) => plateau K Line r x) ;
 let Total r := (I (fn (x : Points) => (hat r) x * (hat r) x)) ;
 Schema hat_is_own_size (r e : Scalar) (d : Scalar) (x : Points) (k : d <= e * plateau K Line r x) : d <= e * |(hat r) x| :=
-  (transport Scalar (z. d <= e * z) (plateau K Line r x) (|(hat r) x|) (eq_sym Scalar (|(hat r) x|) (plateau K Line r x)
-    (fabs_of_nonneg K (plateau K Line r x) (plateau_nonneg K Line r x))) k) ;
-Schema class_near_when (f g : RealMap) (af : Bump f) (ag : Bump g) (r c : Scalar) (r0 : 0 <= r) (c2 : 0 <= c) (zf : VanishesFrom K Line f r) (zg : VanishesFrom K Line g r)
+  (transport (z. d <= e * z) (eq_sym
+    (fabs_of_nonneg (plateau_nonneg r x))) k) ;
+Schema class_near_when (f g : RealMap) (af : Bump f) (ag : Bump g) (r c : Scalar) (r0 : 0 <= r) (c2 : 0 <= c) (zf : VanishesFrom K Line f r)
+  (zg : VanishesFrom K Line g r)
   (n : (Forall (x : Points) -> |g x - f x| <= c)) : Q (gadd G (T f) (gneg G (T g))) <= c * c * Total r :=
-  (classes_near em Z complete rpart ipart join p Line I w cc un uc l G m B Q R s q T t f g (hat r) af ag (plateau_is_bump K Line r r0) c c2
-    (fn (x : Points) => hat_is_own_size em Z complete rpart ipart join p I w cc un uc l G m B Q R s q T t F h a Co Si cs r c (|f x - g x|) x (difference_below_plateau em K complete Line I w f g r c c2 zf zg n x))) ;
-Schema grid_class_near (f : RealMap) (af : Bump f) (N r s2 e : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (l2 : BumpSlope K Line f N) (z : VanishesFrom K Line f r) (s1 : 1 <= s2) (M : Nat)
+  (classes_near cc un uc q t af ag (plateau_is_bump r0) c2
+    (fn (x : Points) => hat_is_own_size cc un uc q t h a cs (difference_below_plateau em complete w c2 zf zg n))) ;
+Schema grid_class_near (f : RealMap) (af : Bump f) (N r s2 e : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (l2 : BumpSlope K Line f N) (z : VanishesFrom K Line f r)
+  (s1 : 1 <= s2) (M : Nat)
   (big : s2 * r + s2 * r <= fnat K M) (k : inv s2 * (inv s2 * (N * N * Total (r + 1))) <= e)
   : Q (gadd G (T f) (gneg G (T (fn (x : Points) => gridSum K F f s2 r (succ M) x)))) <= e :=
   proof
-    let s0 := (flt_le_trans K 0 1 s2 (fzero_lt_one K) s1)
+    let s0 := (flt_le_trans fzero_lt_one s1)
     let g := (fn (x : Points) => gridSum K F f s2 r (succ M) x)
-    have ag : Bump g by class_is_bump em K complete F h a Co Si cs g (grid_in_class em K complete F h a Co Si cs f s2 r s0 (succ M))
+    have ag : Bump g by class_is_bump (grid_in_class em K complete F h a Co Si cs f s2 r s0 (succ M))
     have a1 : Q (gadd G (T f) (gneg G (T g))) <= N * inv s2 * (N * inv s2) * Total (r + 1) by
-      class_near_when em Z complete rpart ipart join p I w cc un uc l G m B Q R s q T t F h a Co Si cs f g af ag (r + 1) (N * inv s2) (fadd_nonneg K r 1 r0 (fst (fzero_lt_one K)))
-        (fmul_nonneg K N (inv s2) N0 (fst (finv_pos K s2 s0)))
-        (vanishes_beyond em K complete Line I w f r (r + 1) (fle_add_nonneg K r 1 (fst (fzero_lt_one K))) z)
-        (fn (x : Points) (i : r + 1 <= |x|) => grid_sum_far K F h s2 r s1 f z (succ M) x i)
-        (fn (x : Points) => grid_near_at em K complete F h a Co Si cs f N r s2 N0 r0 l2 z s1 M big x)
+      class_near_when cc un uc q t h a cs af ag (fadd_nonneg r0 (fst (fzero_lt_one K)))
+        (fmul_nonneg N0 (fst (finv_pos K s2 s0)))
+        (vanishes_beyond em complete w (fle_add_nonneg (fst (fzero_lt_one K))) z)
+        (fn (x : Points) (i : r + 1 <= |x|) => grid_sum_far h s1 z i)
+        (fn (x : Points) => grid_near_at em complete h a cs N0 r0 l2 z s1 big)
     show Q (gadd G (T f) (gneg G (T g))) <= e by
-      fle_trans K (Q (gadd G (T f) (gneg G (T g)))) (N * inv s2 * (N * inv s2) * Total (r + 1)) e a1
-        (transport Scalar (v. v <= e) (inv s2 * (inv s2 * (N * N * Total (r + 1)))) (N * inv s2 * (N * inv s2) * Total (r + 1)) (grid_error_squared em K complete F h a Co Si cs N (inv s2) (Total (r + 1))) k)
+      fle_trans a1
+        (transport (v. v <= e) (grid_error_squared em complete h a cs N (inv s2) (Total (r + 1))) k)
   qed ;
-Schema hat_total_nonneg (r : Scalar) (r0 : 0 <= r) : 0 <= Total r := (plateau_total_nonneg em K complete Line I w r r0) ;
+Schema hat_total_nonneg (r : Scalar) (r0 : 0 <= r) : 0 <= Total r := (plateau_total_nonneg em complete w r0) ;
 let NearSmooth f e := (Exists (g : RealMap) * Both (Any g) (Q (gadd G (T f) (gneg G (T g))) <= e)) ;
-Schema near_smooth_by (f : RealMap) (af : Bump f) (N r s2 e : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (l2 : BumpSlope K Line f N) (z : VanishesFrom K Line f r) (s1 : 1 <= s2) (M : Nat)
+Schema near_smooth_by (f : RealMap) (af : Bump f) (N r s2 e : Scalar) (N0 : 0 <= N) (r0 : 0 <= r) (l2 : BumpSlope K Line f N) (z : VanishesFrom K Line f r)
+  (s1 : 1 <= s2) (M : Nat)
   (big : s2 * r + s2 * r <= fnat K M) (k : inv s2 * (inv s2 * (N * N * Total (r + 1))) <= e) : NearSmooth f e :=
-  (exists_intro (g. Both (Any g) (Q (gadd G (T f) (gneg G (T g))) <= e)) (fn (x : Points) => gridSum K F f s2 r (succ M) x)
-    (both (Any (fn (x : Points) => gridSum K F f s2 r (succ M) x)) (Q (gadd G (T f) (gneg G (T (fn (x : Points) => gridSum K F f s2 r (succ M) x)))) <= e)
-      (grid_in_class em K complete F h a Co Si cs f s2 r (flt_le_trans K 0 1 s2 (fzero_lt_one K) s1) (succ M)) (grid_class_near em Z complete rpart ipart join p I w cc un uc l G m B Q R s q T t F h a Co Si cs f af N r s2 e N0 r0 l2 z s1 M big k))) ;
+  (exists_intro (fn (x : Points) => gridSum K F f s2 r (succ M) x)
+    (both
+      (grid_in_class em complete h a cs f r (flt_le_trans (fzero_lt_one K) s1) (succ M)) (grid_class_near cc un uc q t h a cs af N0 r0 l2 z s1 big k))) ;
 # See the head of the file.
 Schema bump_near_smooth (f : RealMap) (af : Bump f) (e : Scalar) (e0 : 0 < e) : NearSmooth f e :=
-  (exists_elim (N. b. exists_elim (r. c. exists_elim (s2. k. exists_elim (M. g. near_smooth_by em Z complete rpart ipart join p I w cc un uc l G m B Q R s q T t F h a Co Si cs f af N r s2 e (fst (fst c)) (snd (fst c)) (fst (snd c)) (snd (snd c))
-      (fst (fst k)) M (fst g) (snd k))
-    (counts_exceed K em complete (s2 * r + s2 * r)))
-    (fine_scale K (N * N * Total (r + 1)) e 0 (fmul_nonneg K (N * N) (Total (r + 1)) (fsquare_nonneg K N) (hat_total_nonneg em Z complete rpart ipart join p I w cc un uc l G m B Q R s q T t F h a Co Si cs (r + 1) (fadd_nonneg K r 1 (snd (fst c)) (fst (fzero_lt_one K)))))
-      e0 (fle_refl K 0))) b) af) ;
+  (exists_elim (N. b. exists_elim (r. c. exists_elim (s2. k. exists_elim
+    (M. g. near_smooth_by cc un uc q t af (fst (fst c)) (snd (fst c)) (fst (snd c)) (snd (snd c))
+      (fst (fst k)) (fst g) (snd k))
+    (counts_exceed em complete (s2 * r + s2 * r)))
+    (fine_scale (fmul_nonneg (fsquare_nonneg N) (hat_total_nonneg cc un uc q t h a cs (fadd_nonneg (snd (fst c)) (fst (fzero_lt_one K)))))
+      e0 (fle_refl 0))) b) af) ;
 End ;
