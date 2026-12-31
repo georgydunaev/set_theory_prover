@@ -86,10 +86,9 @@ Schema extended_with (b1 : Scalar) (bb : b < b1) (u v : (Pi (x : (rel (ring K)))
   : Both (IsArc K M h a b1) (Forall (t : Scalar) (l : q <= t) (r : t < d) -> ((pointsOn K M h a b1) (g t))) :=
   (both
     (joined_arc em complete hM F (arc_changed_to ((snd (snd i)) c) e1 G)
-      (change_right i (transport (z. c < z) (eq_sym e) cq)) bb
-        (fn (x : Scalar) (l : a < x) (r : x < b) => (fst (j x)) r) (fn (x : Scalar) => (snd (j x)))
-      (run_changed e run) (transport (z. Not ((pointsOn K M f a b) (g z))) (eq_sym e)
-        (((new q) fle_refl) qd))
+      (joined_at_end (change_right i (transport (z. c < z) (eq_sym e) cq)) bb (fn (x : Scalar) (l : a < x) (r : x < b) => (fst (j x)) r)
+        (fn (x : Scalar) => (snd (j x))) (run_changed e run) (transport (z. Not ((pointsOn K M f a b) (g z))) (eq_sym e)
+        (((new q) fle_refl) qd)))
       (fn (t : Scalar) (l : b <= t) (r : t < b1) => (((new (u t)) (transport (z. z <= u t) e (change_keeps_le i l)))
         (transport (z. u t < z) e1 (((fst (fst i)) t b1) r)))))
     (fn (t : Scalar) (l : q <= t) (r : t < d) => (later_point em complete hM uc F G cq qd run new bb e e1 j l r))) ;
