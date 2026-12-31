@@ -17,10 +17,10 @@ its own, the library of selector proofs with them.
 
 `python3 tools/check_mktds_library_in_obt.py` checks all theorems of `mktds_theorems.ML`. Test with one library file: `tests/test_mktds_library_checker.py`.
 
-Measured on 31 December 2026 (commit 16ec3fb5), on a machine with 4 processors and 16 GB of memory: all 225 theorem schemes and theorems are accepted. The
-library makes 119 million steps of the pedestal, of which the theorems need 89 million, in 100 parts with 2.4 GB of text. It takes 52 minutes, of it 4 for the
-first loading, with four checkers at a time (3 hours of processor time together; at most 190 seconds for one part). Memory: 5.5 GB for the export and
-1.3 GB for each checker. The parts took 8,859 theorems from each other. Because of the time the command is in no gate:
+Measured on 1 January 2027 (commit 5602fa2c), on a machine with 4 processors and 16 GB of memory: all 289 theorem schemes and theorems are accepted. The
+library makes 165 million steps of the pedestal, of which the theorems need 118 million, in 134 parts with 3.2 GB of text. It takes 74 minutes, of it 8 for the
+first loading, with four checkers at a time (4.3 hours of processor time together; at most 206 seconds for one part). Memory: 5.5 GB for the export and
+1.3 GB for each checker. The parts took 11,880 theorems from each other. Because of the time the command is in no gate:
 run it after a change of the checker, the pedestal or the export, or before saying that the whole library is checked. `--upto` checks one library file with what it uses.
 
 [WHY] In parts, because the record of all steps does not fit into memory. How it goes (`program/mktds/mktds_proof_parts.ML`):
