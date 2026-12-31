@@ -3,7 +3,8 @@
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Example 3.45 (i), in several variables,
 # and Example 3.41 (iii) for continuous functions. For one variable: regular_distributions.obt.
 #
-# How to read the names (V, ev, p, J, S as in partial_distributions.obt; IsIntegratedOn as in partial_measures.obt; IsSlopeAlong as in continuous_vanishing.obt):
+# How to read the names (V, ev, p, J, S as in partial_distributions.obt; IsIntegratedOn as in partial_measures.obt; IsSlopeAlong as in
+# continuous_vanishing.obt):
 #   IsIntegratedOn F L      L x is the integral of F x over K^d: the distribution of the function F
 # Proved for the measures I that do not change under translations:
 # - partial_continuous_distribution: each continuous function F on K^d has such an L, and L is a distribution;
