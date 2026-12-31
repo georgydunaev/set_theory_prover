@@ -203,7 +203,9 @@ type (\code{smallArities}; propositions count as level~$0$ in $\Small 0$).
 \item[R5. Large types are not values; schematic type polymorphism.]
 No term of a strict derivation contains $\LargeType i$, and no $\lambda$-abstraction computes a
 large type ($\lambda x{:}A.\,B$ is rejected when the inferred type of $B$ is some $\LargeType i$, also for a small $B$ such as
-$\Nat$; a constant declared in $\Small 0$, such as \code{NatWS}, is accepted). A type without a smallness level is
+$\Nat$; a constant declared in $\Small 0$, such as \code{NatWS}, is accepted). This test of the inferred type refuses more than the rules above, which give $\Nat:\Small 0$, and it is not kept by
+substitution: $\lambda y{:}\Nat.\,X$ with $X{:}\Small 1$ is accepted, and $\Nat$ for $X$ gives a refused term
+(\sitelink{catmodels/mktd2_categorical_semantics.pdf}{\emph{Families over classes of sets in MKTD2}}, Section~1). A type without a smallness level is
 no component of a pair $(t,u)$ and no subject of $\refl\,t$ (\code{dataValue}), also inside a proof: the type of
 $(\Class,\refl\,0)$ would contain $\LargeType 1$, so $\snd(\Class,\refl\,0)$ is rejected. Polymorphism over arbitrary
 types is purely schematic: a top-level schema may declare leading type parameters $X\type$ (or

@@ -55,8 +55,7 @@ class Effect:
 
 class TV:
     """A type variable; fields: those that a record type for it must have; name: the letter of a parameter of a datatype.
-    compared: `=` or `<` is used at this type. [WHY] Such a variable is not generalised, because the theory file needs the function that
-    compares; so a function that compares elements of any type can be used at one type only."""
+    compared: `=` or `<` is used at this type. Such a variable is not generalised (d_fun)."""
 
     def __init__(self, level, name=None):
         self.ref, self.level, self.name, self.fields, self.compared = None, level, name, None, False
@@ -136,7 +135,7 @@ class Var:
     count = 0
 
     def __init__(self, name, ty, kind="local", **more):
-        self.name, self.ty, self.kind, self.vars, self.owner, self.is_ref = name, ty, kind, [], None, False
+        self.name, self.ty, self.kind, self.vars, self.owner, self.is_ref, self.home = name, ty, kind, [], None, False, None
         Var.count += 1
         self.serial = Var.count
         self.__dict__.update(more)
@@ -249,7 +248,9 @@ class Inference:
             top.values[name] = Constructor(name, self.order, [], False)
         for name, arity in (("list", 1), ("option", 1), ("order", 0)):
             top.types[name] = ("data", getattr(self, name), Con(name))
-        top.structures = {n: Env() for n in ("List", "ListPair", "String", "Int", "Char", "Bool", "Option")}
+        top.structures = {n: Env() for n in ("List", "ListPair", "String", "Int", "Char", "Bool", "Option", "IntInf")}
+        for name in ("Int", "IntInf"):
+            top.structures[name].types["int"] = top.types["int"]
         top.types["ref"] = ("data", None, Con("ref"))
         self.top = top
         for name in ("Match", "Bind", "Empty", "Option", "Subscript"):
@@ -272,7 +273,7 @@ class Inference:
     @staticmethod
     def place(top, name, var):
         *path, last = name.split(".")
-        (top.structures[path[0]] if path else top).values[last] = var
+        (top.structures.setdefault(path[0], Env()) if path else top).values[last] = var
 
     # ---- types ----
     def type(self, t, env, written):
@@ -389,7 +390,7 @@ class Inference:
         """[WHY] Each use of a function of the Basis such as List.map gets its own copy, because the function that it gets may raise at one use
         and not at another. sml_to_obt.py writes one constant for all copies with the same effects."""
         level, eff, current, self.level, self.current = self.level, self.eff, self.current, self.level + 1, None
-        env = Env(self.top)
+        env = Env(basis.home or self.top)
         if "." in basis.name:
             env.values.update(self.top.structures[basis.name.split(".")[0]].values)
         d = copy.deepcopy(basis.decl)
@@ -508,10 +509,15 @@ class Inference:
 
     def e_name(self, e, env):
         e.var = env.find("values", e.name)
-        if e.var is None:
-            raise Refused(f"line {e.line}: {e.name} is not translated")
-        if isinstance(e.var, LeftOut):
-            raise Refused(f"line {e.line}: {e.name} is left out ({e.var.reason})")
+        if e.var is None or isinstance(e.var, LeftOut):
+            reason = f"{e.name} is " + (f"left out ({e.var.reason})" if e.var else "not translated")
+            if not self.partial or not self.current:
+                raise Refused(f"line {e.line}: {reason}")
+            # [WHY] A function that needs it in one case only is of use in the others
+            self.left.append(f"line {e.line}: {self.current.name} raises Fail there, {reason}")
+            name = Node("name", e.line, name="Fail")
+            e.k, e.e = "raise", Node("app", e.line, f=name, x=Node("lit", e.line, kind="string", value=reason))
+            return self.e_raise(e, env)
         if e.var.__class__ is Var and (e.var.is_ref or e.name in ("ref", "!", ":=")) and e is not self.reference:
             raise Refused(f"line {e.line}: a reference that is passed on as a value ({e.name})")
         if isinstance(e.var, Constructor) and e.var.data is self.exn:
@@ -724,7 +730,14 @@ class Inference:
     eff_is_local = False
 
     def d_fun(self, d, env):
+        """A function with `=` at any type is typed again for each of its uses, as the functions of the Basis: a theory file has no `=` for any type."""
+        single = len(d.functions) == 1 and not self.current
+        fresh, home = (copy.deepcopy(d.functions[0]), self.frozen(env)) if single else (None, None)
         self.functions(d.functions, env)
+        if single and any(v.compared and v.level > self.level for v in variables(d.functions[0].var.ty, [])):
+            f = d.functions[0]
+            env.values[f.name] = Var(f.name, None, "basis", decl=fresh, home=home)
+            d.k = "left"
 
     def d_type(self, d, env):
         for t in d.types + d.abbreviations:
@@ -797,7 +810,12 @@ class Inference:
                 prune(t).ref = INT
         self.for_one_type()
         for t, line in self.unresolved:
-            if isinstance(prune(t), TV):
+            t = prune(t)
+            if isinstance(t, TV) and self.partial:
+                # [WHY] It comes from a name that is left out, so the program raises Fail before it has such a record: these fields are enough.
+                labels = sorted(t.fields)
+                t.ref = Con("{" + ",".join(labels) + "}", [t.fields[n] for n in labels])
+            elif isinstance(t, TV):
                 raise Refused(f"line {line}: the type of the record is not known; write it")
         return decls
 

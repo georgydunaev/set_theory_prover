@@ -14,9 +14,10 @@ The files are read in this order, as one program. What is written:
 - if a file defines `main`, a function from string to string, only what it needs is written, and declarations that cannot be translated are left
   out and reported.
 - int and char become Nat. So `a - b` is 0 where Standard ML gives a negative number; each `-` is reported, and a negative literal refused.
-Refused, with the line: a reference that is passed on as a value, `while`, functors, a function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
+Refused, with the line: a reference that is passed on as a value, `while`, functors, a local function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
 - a function value has the type (Fun A B) of std/sml.obt, so a list or a record can hold it. The type of a record gets a declaration of its own.
-- a local function that is used for one type only gets this type.
+- a local function that is used for one type only gets this type. A function with `=` at any type becomes a constant of its own for each type.
+- a name that is not translated, used in a function: the function raises Fail there, and this is reported. A line `use "FILE.ML";` is skipped.
 
 Not trusted: `./obelisk check` checks the types of the result, and a test must compare its answers with those of the original
 (tests/test_sml_to_obt.py). The method: docs/want/SELF_HOSTING_PLAN.md, item 8."""
@@ -45,7 +46,7 @@ PRIMITIVES = {
     "String.implode": ("char list -> string", "(pack {0})"), "implode": ("char list -> string", "(pack {0})"),
     # references are not values: tools/sml_types.py allows them in `val x = ref e`, `!x` and `x := e` only
     "ref": ("'a -> 'a ref", None), "!": ("'a ref -> 'a", None), ":=": ("'a ref * 'a -> unit", None),
-    "Int.toString": ("int -> string", "(pack (decimal {0}))"),
+    "Int.toString": ("int -> string", "(pack (decimal {0}))"), "IntInf.toString": ("int -> string", "(pack (decimal {0}))"),
 }
 USES = ["sml.obt", "decimal.obt"]
 KEYWORDS = set("""Type Const Axm Thm Schema Example Counterexample abbrevTerm abbrevPrf End Computation Formation Introduction Elimination Uniqueness
@@ -767,7 +768,7 @@ class Translator:
             for p in S.parts(t):
                 flags(p)
         flags(v.ty)
-        key = (v.basis.name, tuple(raised), v.eff.solve())
+        key = (v.basis if v.basis.home else v.basis.name, tuple(raised), v.eff.solve(), self.type(v.ty) if v.basis.home else "")
         if key not in self.copies:
             structure, _, name = v.basis.name.rpartition(".")
             old, self.tyscope, self.owner, owner = self.tyscope, {}, name, self.owner
@@ -1462,6 +1463,8 @@ def translate(texts, folder, header=""):
     import os
     std = os.path.relpath(ROOT / "program/obt/std", folder)
     general = set()
+    if any("Vector." in text for text in texts):
+        texts = [(ROOT / "tools/sml_vector.ML").read_text(), *texts]
     while True:
         try:
             t = Translator(texts, ["sml.obt"], general)

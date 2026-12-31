@@ -113,7 +113,7 @@ S_SHA="$(git -C "${P}/set_theory_prover" rev-parse --short HEAD)"
 F_SHA="$(git -C "${P}/foundations" rev-parse --short HEAD)"
 SITE="${P}/${SITE_NAME}"
 BUILT=""; NEW_STAMPS=(); FAILED=""
-FOLDERS="foundations.pdf syntaxes rules models catmodels papers mathematics texts tutorials outlines compiler about.html
+FOLDERS="foundations.pdf syntaxes rules models catmodels papers mathematics texts words tutorials outlines compiler about.html
   $(python3 "${P}/set_theory_prover/tools/library_outlines.py" --folders)"
 
 # The files of this lane with more than <MB> megabytes, as GitHub counts them: a line "<MB> <path>" for each.
@@ -186,7 +186,7 @@ if changed papers set_theory_prover docs/explain/papers docs/reference/reference
 fi
 
 # The labels beside the links to the papers, and the formalised texts: the same pages, without LaTeX.
-if changed formalised set_theory_prover docs/reference/formalised.tsv docs/reference/textbooks.tsv texts tools/formalised.py tools/view_obt.py; then
+if changed formalised set_theory_prover docs/reference/formalised.tsv docs/reference/textbooks.tsv texts tools/formalised.py tools/view_obt.py tools/obt_places.py; then
   status "RUNNING formalised texts (set_theory_prover ${S_SHA})"
   if timeout 100 python3 "${P}/set_theory_prover/tools/papers_index.py" "${P}/set_theory_prover/docs/explain/papers" "${SITE}/papers" \
     && timeout 100 python3 "${P}/set_theory_prover/tools/math_entries.py" "${P}/set_theory_prover/docs/explain/papers" "${SITE}"; then
@@ -195,6 +195,17 @@ if changed formalised set_theory_prover docs/reference/formalised.tsv docs/refer
     FAILED="${FAILED} formalised"
   fi
   BUILT="${BUILT} formalised@${S_SHA}"
+fi
+
+# The pages of the words of the proof languages, which each displayed proof links; their examples link pages of the texts.
+if changed words set_theory_prover docs/reference/proof_words.txt tools/proof_words.py tools/obt_places.py tools/view_obt.py; then
+  status "RUNNING pages of the proof words (set_theory_prover ${S_SHA})"
+  if timeout 100 python3 "${P}/set_theory_prover/tools/proof_words.py" "${SITE}"; then
+    NEW_STAMPS+=("words ${S_SHA}")
+  else
+    FAILED="${FAILED} words"
+  fi
+  BUILT="${BUILT} words@${S_SHA}"
 fi
 
 # The outlines of the libraries of texts/, after the pages of the texts that their rows link. They link rows of the outlines of MKTD3 and MKTDS.
@@ -235,7 +246,7 @@ if changed tutorials set_theory_prover docs/explain/tutorials docs/reference/ref
 fi
 
 # The pages of the programs written as theory files: Python only, as the PDFs need no Poly/ML.
-if changed compiler set_theory_prover examples/obt examples/tutorial program/obt tools/compiler_pages.py tools/view_obt.py; then
+if changed compiler set_theory_prover examples/obt examples/tutorial program/obt tools/compiler_pages.py tools/view_obt.py tools/obt_places.py; then
   status "RUNNING compiler pages (set_theory_prover ${S_SHA})"
   if timeout 100 python3 "${P}/set_theory_prover/tools/compiler_pages.py" "${SITE}"; then
     NEW_STAMPS+=("compiler ${S_SHA}")
