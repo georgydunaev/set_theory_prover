@@ -4,6 +4,8 @@
 #
 #   gap_below_of_growth   |S(h) x - S'(h) x| <= e^(Mh) h c |x| for h >= 0 gives <= h C |x| for h <= t, with C = e^(Mt) c
 #   bundled_rows_near     |<kk'(t/2, x), kk'(t/2, y)> - <kk(t/2, x), kk(t/2, y)>| <= t e^(Mt) B, if <N r(s, x), r(t - s, y)> <= B for 0 < s < t
+#   gap_slope_of_two      the slope of S - S' from those of P - S and P - S'
+#   comparable_rows_near  bundled_rows_near with still fewer premises: AreComparable, AreRowFamilies, IsMeasuredGap and IsWeightBelow
 use "weighted_rows.obt";
 use "resolvent_domain.obt";
 
