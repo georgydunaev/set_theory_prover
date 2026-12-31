@@ -101,7 +101,7 @@ let k0 := (heat_rate_positive K t t0) ;
 Schema heat_axis_averages : (AreAxisAverages K E (x. y. g x y) I q n V (fn (j : Nat) => (T j) t)) :=
   (fn (j : Nat) => ((one_heat_average em K complete d i I v cl un ul E (x. y. g x y) (normedPower K n) V t t0 (axis K n j) (T j) (h j)) A jA)) ;
 Schema heat_is_power_average : IsAverageOf K E (x. y. g x y) (Vec (normedPower K n)) (fn (f : NumFun K (Vec (normedPower K n))) => (IsBump K (normedPower K n) f)) (powerIntegral K I n) (powerWeight K q n) V (severalOperators K E (fn (j : Nat) => (T j) t) n) :=
-  (power_average em K complete I (line_integral_laws em K complete I v) q (fn (y : Scalar) => gauss_weight_nonneg em K complete d i I v cl un ul (heatRate K t) A k0 jA y) (inv A) (fn (y : Scalar) => gauss_weight_bounded em K complete d i I v cl un ul (heatRate K t) A k0 jA y)
-    (gauss_weight_continuous em K complete d i I v cl un ul (heatRate K t) A k0 jA) (gauss_weight_total em K complete d i I v cl un ul (heatRate K t) A k0 jA) cn un ux E (x. y. g x y) ig n V a (fn (j : Nat) => (T j) t)
+  ((power_average em K complete I (line_integral_laws em K complete I v) q (fn (y : Scalar) => gauss_weight_nonneg em K complete d i I v cl un ul (heatRate K t) A k0 jA y) (inv A) (fn (y : Scalar) => gauss_weight_bounded em K complete d i I v cl un ul (heatRate K t) A k0 jA y)
+    (gauss_weight_continuous em K complete d i I v cl un ul (heatRate K t) A k0 jA) (gauss_weight_total em K complete d i I v cl un ul (heatRate K t) A k0 jA) cn un ux E (x. y. g x y) ig n) V a (fn (j : Nat) => (T j) t)
     (fn (j l : Nat) (x : Vec E) => com j l t x) (heat_axis_averages em K complete d i I v cl un ul E (x. y. g x y) ig cn ux n V a T h com t t0 A jA)) ;
 End ;
