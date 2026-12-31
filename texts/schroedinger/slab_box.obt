@@ -67,6 +67,15 @@ Schema below_or_last (i n : Nat) (h : IsNumberBefore i (succ n)) : Or (Id Nat n 
     (k. o. (fn (e : Id Nat (succ n) (succ (nadd i (succ k)))) => (or_right (Id Nat n i) (IsNumberBefore i n) (exists_intro (k. Id Nat n (succ (nadd i k))) k (succ_injective n (succ (nadd i k)) e))))) k) e)) h) ;
 End ;
 
+Section (K : OrderedField) (E : NormedSpace K) (S : Fun K E E) (l : (rel (ring K))) (Supp : (Pi (j : Nat) (lo hi : (rel (ring K))) (v : (el (vecs E))) -> prop)) ;
+open normed_signs K ;
+# w is not 0, |S w - l w|^2 <= q |w|^2, and the support of w lies in slabs of the width c for the coordinates below r
+# Example: r = 0, w an eigenvector with the eigenvalue l, q = 0. Counterexample: w = 0.
+abbrevFm IsNarrow (r : Nat) (q c : Scalar) (w : Vec E) := (Both (Both (0 < |w|_E * |w|_E) (|(S w) -_E l \Scaling_E w|_E * |(S w) -_E l \Scaling_E w|_E <= q * (|w|_E * |w|_E))) (Forall (j : Nat) (b : IsNumberBefore j r) -> (Exists (lo : Scalar) * (Exists (hi : Scalar) * (Both (Supp j lo hi w) (hi <= lo + c)))))) ;
+Schema narrow_intro (r : Nat) (q c : Scalar) (w : Vec E) (h : (Both (0 < |w|_E * |w|_E) (|(S w) -_E l \Scaling_E w|_E * |(S w) -_E l \Scaling_E w|_E <= q * (|w|_E * |w|_E)))) (s : (Forall (j : Nat) (b : IsNumberBefore j r) -> (Exists (lo : Scalar) * (Exists (hi : Scalar) * (Both (Supp j lo hi w) (hi <= lo + c)))))) : IsNarrow K E S l Supp r q c w :=
+  (both (Both (0 < |w|_E * |w|_E) (|(S w) -_E l \Scaling_E w|_E * |(S w) -_E l \Scaling_E w|_E <= q * (|w|_E * |w|_E))) (Forall (j : Nat) (b : IsNumberBefore j r) -> (Exists (lo : Scalar) * (Exists (hi : Scalar) * (Both (Supp j lo hi w) (hi <= lo + c))))) h s) ;
+End ;
+
 Section (K : OrderedField) (em : ExcludedMiddle) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (S : Fun K E E) (sS : (Forall (x y : (el (vecs E))) -> (Id (rel (ring K)) (g (S x) y) (g x (S y))))) (z9 : (Id (el (vecs E)) (S (gzero (vecs E))) (gzero (vecs E))))
   (l L : (rel (ring K))) (o : (fle K (fabs K l) L)) (Supp : (Pi (j : Nat) (lo hi : (rel (ring K))) (v : (el (vecs E))) -> prop)) (ka kb : (rel (ring K))) (ka0 : (fle K (rzero (ring K)) ka)) (kb0 : (fle K (rzero (ring K)) kb)) ;
 open normed_signs K ;
@@ -101,5 +110,7 @@ Schema box_reached (p : Scalar) (v : Vec E) (s : (Forall (j : Nat) -> IsLimited 
           (good_part_after K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v (p + fnat K r * (K1 * (a * a))) ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) w u (fst b) (snd c) (p + fnat K (succ r) * (K1 * (a * a))) (fle_of_eq K ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) (p + (fnat K r + 1) * (K1 * (a * a))) (calc (p + fnat K r * (K1 * (a * a))) + K1 * (a * a) = p + (fnat K r + 1) * (K1 * (a * a)) by algebra)))
           (fn (j : Nat) (f : IsNumberBefore j (succ r)) => (last_slab_added K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v w u (p + fnat K r * (K1 * (a * a))) ((p + fnat K r * (K1 * (a * a))) + K1 * (a * a)) b lo hi (fst c) (snd c) j f))))) o2)) o1))
       (limited_part K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r (p + fnat K r * (K1 * (a * a))) w (limit_kept K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 r v w (p + fnat K r * (K1 * (a * a))) (fst b) (s r)) (fst (fst (fst b))) (snd (fst (fst b)))))) rec)) r) ;
+Schema narrow_part (p : Scalar) (v : Vec E) (s : (Forall (j : Nat) -> (Exists (lo : Scalar) * (Exists (hi : Scalar) * (Supp j lo hi v))))) (v0 : 0 < sq v) (h : sq (gapAt v) <= p * sq v) (r : Nat) : (Exists (w : Vec E) * (IsNarrow K E S l Supp r (p + fnat K r * (K1 * (a * a))) W0 w)) :=
+  (exists_elim (w. b. (exists_intro (w. (IsNarrow K E S l Supp r (p + fnat K r * (K1 * (a * a))) W0 w)) w (narrow_intro K E S l Supp r (p + fnat K r * (K1 * (a * a))) W0 w (fst (fst b)) (snd b)))) (box_reached K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 p v s v0 h r)) ;
 End ;
 End ;
