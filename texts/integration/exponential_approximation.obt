@@ -43,10 +43,10 @@ let HasSumValue p v := (IsExpSum K d l y p v) ;
 Schema sum_one (t : Scalar) (t0 : 0 <= t) : HasSumValue (fn (a : Scalar) => d (t * a)) (l (t + y)) := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => one t t0) ;
 Schema sum_added (p p' : Fn) (v v' : Scalar) (a : HasSumValue p v) (b : HasSumValue p' v') : HasSumValue (fn (x : Scalar) => p x + p' x) (v + v') := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => add p p' v v' (a P one add mult same) (b P one add mult same)) ;
 Schema sum_multiplied (c : Scalar) (p : Fn) (v : Scalar) (a : HasSumValue p v) : HasSumValue (fn (x : Scalar) => c * p x) (c * v) := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => mult c p v (a P one add mult same)) ;
-Schema sum_replaced (p p' : Fn) (v : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> p a = p' a)) (a : HasSumValue p v) : HasSumValue p' v := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => same p p' v e (a P one add mult same)) ;
+Schema laplace_sum_replaced (p p' : Fn) (v : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> p a = p' a)) (a : HasSumValue p v) : HasSumValue p' v := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => same p p' v e (a P one add mult same)) ;
 Schema sum_subtracted (p p' : Fn) (v v' : Scalar) (a : HasSumValue p v) (b : HasSumValue p' v') : HasSumValue (fn (x : Scalar) => p x - p' x) (v - v') :=
   (transport (z. HasSumValue (fn (x : Scalar) => p x - p' x) z) (calc v + (-1) * v' = v - v' by algebra)
-    (sum_replaced (fn (a : Scalar) (a0 : 0 <= a) => (calc p a + (-1) * p' a = p a - p' a by algebra))
+    (laplace_sum_replaced (fn (a : Scalar) (a0 : 0 <= a) => (calc p a + (-1) * p' a = p a - p' a by algebra))
       (sum_added a (sum_multiplied (-1) b)))) ;
 Section (i : IsDecay K 1 d) (g : Fn) ;
 let r_ n := (freciprocal K n) ;
@@ -62,10 +62,10 @@ Schema crossed_is_mean (h u : Scalar) (h0 : 0 <= h) (u0 : 0 <= u) (n : Nat) : ((
   (eq_trans ((crossed_of_factor h0 h0 g (d (u * h)) n) (fn (z : Scalar) => d (z * u)) (fn (x : Scalar) (x0 : 0 <= x) => (eq_trans (eq_map (z. d z) (calc (x + h) * u = u * h + x * u by algebra)) ((snd (fst i)) (u * h) (x * u) (fmul_nonneg u0 h0) (fmul_nonneg x0 u0)))) 0 0 fle_refl)
     (calc d (0 * u) * (binomialMean K (1 - d (u * h)) h g n) 0 = d 0 * (binomialMean K (1 - d (u * h)) h g n) 0 by (calc 0 * u = 0 by algebra) = 1 * (binomialMean K (1 - d (u * h)) h g n) 0 by fst (fst i) = (binomialMean K (1 - d (u * h)) h g n) 0 by algebra)) ;
 Schema sampled_is_sum (n : Nat) : HasSumValue (sampled K d l y i g n) (sampledValue K d l y i g n) :=
-  (sum_replaced
+  (laplace_sum_replaced
     (fn (u : Scalar) (u0 : 0 <= u) => (crossed_is_mean l y i grid_step_nonneg u0))
     ((crossed_keeps_sums K (fn (q : Fn) (w : Scalar) => HasSumValue q w) (fn (q q' : Fn) (w w' : Scalar) (a : HasSumValue q w) (b : HasSumValue q' w') => sum_added a b) (fn (c : Scalar) (q : Fn) (w : Scalar) (a : HasSumValue q w) => sum_multiplied a) (fn (q q' : Fn) (w w' : Scalar) (a : HasSumValue q w) (b : HasSumValue q' w') => sum_subtracted a b)
-      (fn (q q' : Fn) (w : Scalar) (e : (Forall (x : Scalar) -> q x = q' x)) (a : HasSumValue q w) => sum_replaced (fn (x : Scalar) (x0 : 0 <= x) => e x) a) (r_ n) grid_step_nonneg g (gridSteps K n)) (fn (u z : Scalar) => d (z * u)) (fn (z : Scalar) => l (z + y)) (fn (z : Scalar) (z0 : 0 <= z) => (sum_one z0)) 0 0 fle_refl)) ;
+      (fn (q q' : Fn) (w : Scalar) (e : (Forall (x : Scalar) -> q x = q' x)) (a : HasSumValue q w) => laplace_sum_replaced (fn (x : Scalar) (x0 : 0 <= x) => e x) a) (r_ n) grid_step_nonneg g (gridSteps K n)) (fn (u z : Scalar) => d (z * u)) (fn (z : Scalar) => l (z + y)) (fn (z : Scalar) (z0 : 0 <= z) => (sum_one z0)) 0 0 fle_refl)) ;
 End ;
 End ;
 
@@ -106,7 +106,7 @@ let sample n u := ((binomialMean K (1 - d (u * freciprocal K n)) (freciprocal K 
 Schema weighted_total (x e c r w k y0 : Scalar) (w0 : 0 <= w) (w1 : w <= 1) (e0 : 0 <= e) (q0 : 0 <= c * r) (h : x <= e + c * (r * y0)) (b : y0 * w <= k) : x * w <= e + r * (c * k) :=
   (fle_trans (fle_eq (calc w * x = x * w by algebra) (calc w * (e + c * (r * y0)) = e * w + (c * r) * (y0 * w) by algebra) (fmul_le w0 h))
     (fle_eq refl (calc e + (c * r) * k = e + r * (c * k) by algebra) (fle_add_both (below_factor i em complete e0 w1) (fmul_le q0 b)))) ;
-Schema sample_near (c e : Scalar) (c0 : 0 < c) (e0 : 0 < e) (n : Nat) (u : Scalar) (u0 : 0 <= u) : |sample n u - g u| * d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= e + freciprocal K n * ((inv e * (S * S)) * growthBound c) :=
+Schema laplace_sample_near (c e : Scalar) (c0 : 0 < c) (e0 : 0 < e) (n : Nat) (u : Scalar) (u0 : 0 <= u) : |sample n u - g u| * d (((c * u) + (c * u)) + ((c * u) + (c * u))) <= e + freciprocal K n * ((inv e * (S * S)) * growthBound c) :=
   proof
     have t0 : 0 <= ((c * u) + (c * u)) + ((c * u) + (c * u)) by fadd_nonneg (fadd_nonneg (fmul_nonneg (fst c0) u0) (fmul_nonneg (fst c0) u0)) (fadd_nonneg (fmul_nonneg (fst c0) u0) (fmul_nonneg (fst c0) u0))
     have C0 : 0 <= inv e * (S * S) by fmul_nonneg (fst (finv_pos e0)) (fsquare_nonneg S)
@@ -132,7 +132,7 @@ Schema approximation_exists (l : NumFun K Scalar) (y s e : Scalar) (s0 : 0 < s) 
     obtain (n : Nat) where hn by small_multiples em complete M0 h0
     let j := (nadd n zero)
     have b : (Forall (u : Scalar) (u0 : 0 <= u) -> |sample j u - g u| * d (s * u) <= e) by (fn (u : Scalar) (u0 : 0 <= u) =>
-      (fle_trans (fle_trans (fle_of_eq (eq_map (z. |sample j u - g u| * d z) (eq_sym (quarter_place i em complete S0 slope s u)))) (sample_near i em complete S0 slope c0 h0 j u0))
+      (fle_trans (fle_trans (fle_of_eq (eq_map (z. |sample j u - g u| * d z) (eq_sym (quarter_place i em complete S0 slope s u)))) (laplace_sample_near i em complete S0 slope c0 h0 j u0))
         (fle_eq (refl (half * e + freciprocal K j * M)) (fhalf_sum e) (fle_add_both (fle_refl (half * e)) (hn zero)))))
     show (Exists (p : NumFun K Scalar) * (Exists (v : Scalar) * IsNearSum K d i em complete g S S0 slope l y s e p v)) by exists_intro (sampled K d l y i g j)
       (exists_intro (sampledValue K d l y i g j) (both sampled_is_sum b))

@@ -5,7 +5,7 @@
 #   FollowsSum y p w     for each e > 0, from some n on, the sum p has a value for l(n) that differs from w by at most e
 #   HasFoldedTotal p v   the integral of e^(-|u|) p(|u|) for J is v
 # Proved:
-# - measure_determined: an integral J on the bumps with J f = 0 for f = 0 on the numbers >= 0, for which e^(-t|u|) has the integral l(t) for each t > 0, is the integral I of measure_of_transform.obt;
+# - laplace_measure_determined: an integral J on the bumps with J f = 0 for f = 0 on the numbers >= 0, for which e^(-t|u|) has the integral l(t) for each t > 0, is the integral I of measure_of_transform.obt;
 # - measures_tend: if the functions l(n)(t) tend to l(t) for each t > 0, then I(n)(f) tends to I(f) for each bump f.
 #
 # [WHY] Both follow from one sum p near f: its value depends only on l at finitely many points t.
@@ -33,18 +33,18 @@ Schema one_follows (t : Scalar) (t0 : 0 <= t) : FollowsTo y (fn (a : Scalar) => 
 Schema added_follows (q q' : Fn) (w w' : Scalar) (a : FollowsTo y q w) (b : FollowsTo y q' w') : FollowsTo y (fn (x : Scalar) => q x + q' x) (w + w') :=
   (fn (e : Scalar) (e0 : 0 < e) => (eventually_map
     (n. h. (exists_elim (v. x. (exists_elim (v'. x'. (exists_intro (v + v')
-      (both (sum_added (fst x) (fst x')) (halves_near i em complete m y0 (snd x) (snd x'))))) (snd h))) (fst h)))
+      (both (sum_added (fst x) (fst x')) (laplace_halves_near i em complete m y0 (snd x) (snd x'))))) (snd h))) (fst h)))
     (eventually_both (a (half * e) (fhalf_of_pos e0)) (b (half * e) (fhalf_of_pos e0))))) ;
-Schema scaled_near (c w v r e : Scalar) (h : |w - v| <= r) (k : r * |c| <= e) : |c * w - c * v| <= e :=
+Schema laplace_scaled_near (c w v r e : Scalar) (h : |w - v| <= r) (k : r * |c| <= e) : |c * w - c * v| <= e :=
   (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc c * w - c * v = c * (w - v) by algebra)) (fabs_mul c (w - v)))) (fle_trans (fmul_le (fabs_nonneg c) h) (fle_trans (fle_of_eq rmul_comm) k))) ;
 Schema scaled_follows (c : Scalar) (q : Fn) (w : Scalar) (a : FollowsTo y q w) : FollowsTo y (fn (x : Scalar) => c * q x) (c * w) :=
   (fn (e : Scalar) (e0 : 0 < e) => ((fn (s : Both (0 < inv (|c| + 1) * e) (inv (|c| + 1) * e * |c| <= e)) => (eventually_map
     (n. h. (exists_elim (v. x. (exists_intro (c * v)
-      (both (sum_multiplied (fst x)) (scaled_near i em complete m mn points y0 (snd x) (snd s))))) h))
+      (both (sum_multiplied (fst x)) (laplace_scaled_near i em complete m mn points y0 (snd x) (snd s))))) h))
     (a (inv (|c| + 1) * e) (fst s)))) (share_above e0 (fabs_nonneg c)))) ;
 Schema same_follows (q q' : Fn) (w : Scalar) (k : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : FollowsTo y q w) : FollowsTo y q' w :=
   (fn (e : Scalar) (e0 : 0 < e) => (eventually_map
-    (n. h. (exists_elim (v. x. (exists_intro v (both (sum_replaced k (fst x)) (snd x)))) h)) (a e e0))) ;
+    (n. h. (exists_elim (v. x. (exists_intro v (both (laplace_sum_replaced k (fst x)) (snd x)))) h)) (a e e0))) ;
 Schema sum_follows (p : Fn) (w : Scalar) (s : IsExpSum K d l y p w) : FollowsTo y p w :=
   (s (fn (q : Fn) (v : Scalar) => FollowsTo y q v) (fn (t : Scalar) (t0 : 0 <= t) => one_follows y0 t0)
     (fn (q q' : Fn) (v v' : Scalar) (a : FollowsTo y q v) (b : FollowsTo y q' v') => added_follows y0 a b)
@@ -63,40 +63,40 @@ let Value f v := (IsTransformValue K d l y f v) ;
 Schema value_if_close (f p : Fn) (w : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> Close f e p w)) : Value f w :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_intro p (exists_intro w
     (both (h e e0) (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc w - w = 0 by algebra)) (fabs_zero K))) (fst e0)))))) ;
-Schema exact_value (p : Fn) (w : Scalar) (s : IsExpSum K d l y p w) : Value (fn (u : Scalar) => d (y * u) * p u) w :=
+Schema laplace_exact_value (p : Fn) (w : Scalar) (s : IsExpSum K d l y p w) : Value (fn (u : Scalar) => d (y * u) * p u) w :=
   (value_if_close i em complete m y0
     (fn (e : Scalar) (e0 : 0 < e) => (close_wider i em complete m y0 (fst e0) (exactly_close i em complete m y0 (fn (u : Scalar) => d (y * u) * p u) s)))) ;
 Schema weight_value : Value (fn (u : Scalar) => d (y * u)) (l y) :=
   (transport (z. Value (fn (u : Scalar) => d (z * u)) (l z)) (calc 0 + y = y by algebra) (value_of_exponential i em complete m y0 (fle_refl 0))) ;
-Schema below_from_near (a b e D : Scalar) (h : |a - b| <= e * D) : a <= b + e * D := (fle_eq (calc (a - b) + b = a by algebra) (calc e * D + b = b + e * D by algebra) (fle_add (fle_trans fle_abs h))) ;
-Schema above_from_near (a b e D : Scalar) (h : |a - b| <= e * D) : b <= a + e * D := (fle_eq (calc (-(a - b)) + a = b by algebra) (calc e * D + a = a + e * D by algebra) (fle_add (fle_trans fneg_le_abs h))) ;
+Schema laplace_below_from_near (a b e D : Scalar) (h : |a - b| <= e * D) : a <= b + e * D := (fle_eq (calc (a - b) + b = a by algebra) (calc e * D + b = b + e * D by algebra) (fle_add (fle_trans fle_abs h))) ;
+Schema laplace_above_from_near (a b e D : Scalar) (h : |a - b| <= e * D) : b <= a + e * D := (fle_eq (calc (-(a - b)) + a = b by algebra) (calc e * D + a = a + e * D by algebra) (fle_add (fle_trans fneg_le_abs h))) ;
 Schema near_from_both (a b c : Scalar) (h : a <= b + c) (k : b <= a + c) : |a - b| <= c :=
   (fabs_le (fle_eq refl (calc (b + c) - b = c by algebra) (fle_add (-b) h)) (fle_eq (calc b + (-a) = -(a - b) by algebra) (calc (a + c) + (-a) = c by algebra) (fle_add k))) ;
 Schema value_near_close (f p : Fn) (e v w : Scalar) (a : Value f v) (c : Close f e p w) : |w - v| <= e * l y :=
   (near_from_both i em complete m y0
-    (value_monotone i em complete m y0 (exact_value i em complete m y0 (fst c))
-      (value_of_sum i em complete m y0 a (value_of_multiple i em complete m y0 e (weight_value i em complete m y0)))
-      (fn (u : Scalar) (u0 : 0 <= u) => (below_from_near i em complete m y0 ((snd c) u u0))))
+    (value_monotone i em complete m y0 (laplace_exact_value i em complete m y0 (fst c))
+      (laplace_value_of_sum i em complete m y0 a (laplace_value_of_multiple i em complete m y0 e (weight_value i em complete m y0)))
+      (fn (u : Scalar) (u0 : 0 <= u) => (laplace_below_from_near i em complete m y0 ((snd c) u u0))))
     (value_monotone i em complete m y0 a
-      (value_of_sum i em complete m y0 (exact_value i em complete m y0 (fst c)) (value_of_multiple i em complete m y0 e (weight_value i em complete m y0)))
-      (fn (u : Scalar) (u0 : 0 <= u) => (above_from_near i em complete m y0 ((snd c) u u0))))) ;
+      (laplace_value_of_sum i em complete m y0 (laplace_exact_value i em complete m y0 (fst c)) (laplace_value_of_multiple i em complete m y0 e (weight_value i em complete m y0)))
+      (fn (u : Scalar) (u0 : 0 <= u) => (laplace_above_from_near i em complete m y0 ((snd c) u u0))))) ;
 End ;
 
 Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) (m : IsMonotoneFamily K l)
   (ln : (Pi (n : Nat) -> NumFun K (rel (ring K)))) (mn : (Forall (n : Nat) -> IsMonotoneFamily K (ln n))) (points : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> TendsTo K (fn (n : Nat) => (ln n) t) (l t))) ;
 open normed_signs K ;
 let Fn := (NumFun K Scalar) ;
-Schema three_gaps (x w' w v r L a : Scalar) (r0 : 0 <= r) (o : a <= L) (h : |w' - x| <= r * a) (k : |w' - w| <= r) (j : |w - v| <= r) : |x - v| <= r * (L + (1 + 1)) :=
+Schema laplace_three_gaps (x w' w v r L a : Scalar) (r0 : 0 <= r) (o : a <= L) (h : |w' - x| <= r * a) (k : |w' - w| <= r) (j : |w - v| <= r) : |x - v| <= r * (L + (1 + 1)) :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (calc x - v = (-(w' - x)) + ((w' - w) + (w - v)) by algebra)))
     (fle_trans fabs_triangle (fle_eq (refl (| -(w' - x)| + |(w' - w) + (w - v)|)) (calc r * L + (r + r) = r * (L + (1 + 1)) by algebra)
       (fle_add_both (fle_trans (fle_of_eq fabs_neg) (fle_trans h (fmul_le r0 o))) (fle_trans fabs_triangle (fle_add_both k j)))))) ;
 Schema sequence_values_near (y : Scalar) (y0 : 0 < y) (f : Fn) (v r : Scalar) (vn : (Pi (n : Nat) -> Scalar)) (b : (Forall (n : Nat) -> IsTransformValue K d (ln n) y f (vn n))) (r0 : 0 < r) (p : Fn) (w : Scalar) (c : IsCloseSum K d l y f r p w) (j : |w - v| <= r)
   : Eventually (n. |vn n - v| <= r * ((l y + 1) + (1 + 1))) :=
   (eventually_map
-    (n. h. (exists_elim (w'. k. (three_gaps i em complete m mn points (fst r0) (fle_eq (calc ((ln n) y - l y) + l y = (ln n) y by algebra) (calc 1 + l y = l y + 1 by algebra) (fle_add (fle_trans fle_abs (snd h))))
+    (n. h. (exists_elim (w'. k. (laplace_three_gaps i em complete m mn points (fst r0) (fle_eq (calc ((ln n) y - l y) + l y = (ln n) y by algebra) (calc 1 + l y = l y + 1 by algebra) (fle_add (fle_trans fle_abs (snd h))))
       (value_near_close K d (ln n) i em complete (mn n) y y0 f p r (vn n) w' (b n) (both (fst k) (snd c))) (snd k) j)) (fst h)))
     (eventually_both ((sum_follows i em complete m mn points y0 (fst c)) r r0) (points y y0 1 fzero_lt_one))) ;
-Schema values_tend (y : Scalar) (y0 : 0 < y) (f : Fn) (v : Scalar) (vn : (Pi (n : Nat) -> Scalar)) (a : IsTransformValue K d l y f v) (b : (Forall (n : Nat) -> IsTransformValue K d (ln n) y f (vn n))) : TendsTo K vn v :=
+Schema laplace_values_tend (y : Scalar) (y0 : 0 < y) (f : Fn) (v : Scalar) (vn : (Pi (n : Nat) -> Scalar)) (a : IsTransformValue K d l y f v) (b : (Forall (n : Nat) -> IsTransformValue K d (ln n) y f (vn n))) : TendsTo K vn v :=
   (fn (e : Scalar) (e0 : 0 < e) =>
     proof
       let M := ((l y + 1) + (1 + 1))
@@ -108,7 +108,7 @@ Schema values_tend (y : Scalar) (y0 : 0 < y) (f : Fn) (v : Scalar) (vn : (Pi (n 
       show Eventually (n. |vn n - v| <= e) by eventually_map (n. h. (fle_trans h (snd s))) (sequence_values_near i em complete m mn points y0 b (fst s) (fst hw) (snd hw))
     qed) ;
 Schema measures_tend (I : (Pi (f : NumFun K Scalar) -> Scalar)) (h : GivesTransform K d l I) (In : (Pi (n : Nat) (f : NumFun K Scalar) -> Scalar)) (hn : (Forall (n : Nat) -> GivesTransform K d (ln n) (In n))) (f : Fn) (b : IsBump K (fieldNormed K) f) : TendsTo K (fn (n : Nat) => (In n) f) (I f) :=
-  (values_tend i em complete m mn points fzero_lt_one (h f b) (fn (n : Nat) => (hn n) f b)) ;
+  (laplace_values_tend i em complete m mn points fzero_lt_one (h f b) (fn (n : Nat) => (hn n) f b)) ;
 End ;
 
 # ---- uniqueness ----
@@ -160,23 +160,23 @@ Schema mirrored_total (f : Fn) (b : Bump f) : Total (fn (u : Scalar) => f (|u|))
 Schema near_totals (P Q W : Fn) (a b c e : Scalar) (hP : Total P a) (hQ : Total Q b) (hW : Total W c) (h : (Forall (u : Scalar) -> |P u - Q u| <= e * W u)) : |a - b| <= e * c :=
   (near_from_both i em complete m (fzero_lt_one K)
     (integral_is_monotone em complete w hP (integral_is_sum em complete w hQ (integral_is_multiple em complete w e hW))
-      (fn (u : Scalar) => below_from_near i em complete m (fzero_lt_one K) (h u)))
+      (fn (u : Scalar) => laplace_below_from_near i em complete m (fzero_lt_one K) (h u)))
     (integral_is_monotone em complete w hQ (integral_is_sum em complete w hP (integral_is_multiple em complete w e hW))
-      (fn (u : Scalar) => above_from_near i em complete m (fzero_lt_one K) (h u)))) ;
+      (fn (u : Scalar) => laplace_above_from_near i em complete m (fzero_lt_one K) (h u)))) ;
 Schema close_total (f p : Fn) (b : Bump f) (e v : Scalar) (c : IsCloseSum K d l 1 f e p v) : |v - J f| <= e * l 1 :=
   (near_totals i em complete m w right late (folded_total i em complete m w right late (fst c)) (mirrored_total i em complete m w right late b) (unit_weight i em complete m w right late) (fn (u : Scalar) => (snd c) (|u|) (fabs_nonneg u))) ;
-Schema two_near (a b x r L : Scalar) (h : |x - a| <= r) (k : |x - b| <= r * L) : |a - b| <= r * (L + 1) :=
+Schema laplace_two_near (a b x r L : Scalar) (h : |x - a| <= r) (k : |x - b| <= r * L) : |a - b| <= r * (L + 1) :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (calc a - b = (-(x - a)) + (x - b) by algebra)))
     (fle_trans fabs_triangle (fle_eq (refl (| -(x - a)| + |x - b|)) (calc r + r * L = r * (L + 1) by algebra) (fle_add_both (fle_trans (fle_of_eq fabs_neg) h) k)))) ;
 Schema value_near_total (f : Fn) (b : Bump f) (v : Scalar) (a : IsTransformValue K d l 1 f v) (e r : Scalar) (e0 : 0 < e) (k : e * (l 1 + 1) <= r) : |v - J f| <= r :=
-  (exists_elim (p. h. (exists_elim (x. y. (fle_trans (two_near i em complete m w right late (snd y) (close_total i em complete m w right late b (fst y))) k)) h)) (a e e0)) ;
-Schema start_value_above : 0 <= l 1 + 1 := (fadd_nonneg (family_nonneg m (fzero_lt_one K) fzero_lt_one) (fst (fzero_lt_one K))) ;
+  (exists_elim (p. h. (exists_elim (x. y. (fle_trans (laplace_two_near i em complete m w right late (snd y) (close_total i em complete m w right late b (fst y))) k)) h)) (a e e0)) ;
+Schema laplace_start_value_above : 0 <= l 1 + 1 := (fadd_nonneg (family_nonneg m (fzero_lt_one K) fzero_lt_one) (fst (fzero_lt_one K))) ;
 Schema value_is_total (f : Fn) (b : Bump f) (v : Scalar) (a : IsTransformValue K d l 1 f v) (r : Scalar) (r0 : 0 < r) : |v - J f| <= r :=
-  ((fn (s : Both (0 < inv ((l 1 + 1) + 1) * r) (inv ((l 1 + 1) + 1) * r * (l 1 + 1) <= r)) => (value_near_total i em complete m w right late b a (fst s) (snd s))) (share_above r0 (start_value_above i em complete m w right late))) ;
+  ((fn (s : Both (0 < inv ((l 1 + 1) + 1) * r) (inv ((l 1 + 1) + 1) * r * (l 1 + 1) <= r)) => (value_near_total i em complete m w right late b a (fst s) (snd s))) (share_above r0 (laplace_start_value_above i em complete m w right late))) ;
 Schema total_is_value (f : Fn) (b : Bump f) (v : Scalar) (a : IsTransformValue K d l 1 f v) : v = J f :=
   (fle_antisym (fle_with_room (fn (r : Scalar) (r0 : 0 < r) => (fle_eq (calc (v - J f) + J f = v by algebra) (calc r + J f = J f + r by algebra) (fle_add (J f) (fle_trans (fle_abs (v - J f)) (value_is_total i em complete m w right late b a r0))))))
     (fle_with_room (fn (r : Scalar) (r0 : 0 < r) => (fle_eq (calc (-(v - J f)) + v = J f by algebra) (calc r + v = v + r by algebra) (fle_add (fle_trans fneg_le_abs (value_is_total i em complete m w right late b a r0))))))) ;
 Schema measure_gives_transform : GivesTransform K d l J :=
   (fn (f : Fn) (b : Bump f) => (exists_elim (v. a. (transport (z. IsTransformValue K d l 1 f z) (total_is_value i em complete m w right late b a) a)) (bump_has_value i em complete m (fzero_lt_one K) b))) ;
-Schema measure_determined (I : (Pi (f : NumFun K Scalar) -> Scalar)) (g : GivesTransform K d l I) (f : Fn) (b : Bump f) : J f = I f := (eq_sym (total_is_value i em complete m w right late b (g f b))) ;
+Schema laplace_measure_determined (I : (Pi (f : NumFun K Scalar) -> Scalar)) (g : GivesTransform K d l I) (f : Fn) (b : Bump f) : J f = I f := (eq_sym (total_is_value i em complete m w right late b (g f b))) ;
 End ;

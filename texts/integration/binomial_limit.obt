@@ -5,7 +5,7 @@
 #   gridSteps n          the number (n + 1)^2; with h = 1/(n + 1) one has gridSteps n * (h h) = 1
 #   HasParabola f u b    for each e > 0 there is a C >= 0 with |f(a) - b| <= e + C (a - u)^2 for all a >= 0
 # Proved:
-# - spread_small: the bound of mean_near is at most e + C h (u^4 + u);
+# - spread_small: the bound of laplace_mean_near is at most e + C h (u^4 + u);
 # - parabola_from_continuity: a function that is bounded on the numbers >= 0 and continuous at u has such parabolas;
 # - means_tend: then the means at 0 tend to b.
 use "binomial_mean.obt";
@@ -54,18 +54,18 @@ Schema spread_small (N h u q e C : Scalar) (N0 : 0 <= N) (h0 : 0 <= h) (h1 : h <
 Schema mean_at_start (n : Nat) (h u q e C b : Scalar) (f : NumFun K Scalar) (h0 : 0 <= h) (h1 : h <= 1) (g : N_ n * (h * h) = 1) (q0 : 0 <= q) (q1 : q <= 1) (k : |q - u * h| <= (u * h) * ((u * h) * (1 * 1))) (l : q <= u * h) (C0 : 0 <= C)
   (near : (Forall (a : Scalar) (a0 : 0 <= a) -> |f a - b| <= e + C * ((a - u) * (a - u)))) : |(binomialMean K q h f n) 0 - b| <= e + C * (h * ((u * u) * (u * u) + u)) :=
   (fle_trans
-    ((mean_near q0 q1 h0 near n) 0 fle_refl) (spread_small fnat_nonneg h0 h1 g q0 k l C0)) ;
+    ((laplace_mean_near q0 q1 h0 near n) 0 fle_refl) (spread_small fnat_nonneg h0 h1 g q0 k l C0)) ;
 Section (d : (Pi (t : Scalar) -> Scalar)) (i : IsDecay K 1 d) ;
 Schema loss_nonneg (t : Scalar) (t0 : 0 <= t) : 0 <= 1 - d t := (fsub_nonneg (snd ((fst (snd i)) t t0))) ;
 Schema loss_at_most_one (t : Scalar) (t0 : 0 <= t) : 1 - d t <= 1 := (fle_eq K (1 + (-(d t))) (1 - d t) (1 + 0) 1 refl (calc 1 + 0 = 1 by algebra) (fle_add_both (fle_refl 1) (fneg_nonpos (fst (fst ((fst (snd i)) t t0)))))) ;
 Schema loss_near (t : Scalar) (t0 : 0 <= t) : |(1 - d t) - t| <= t * (t * (1 * 1)) :=
   (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc (1 - d t) - t = -(d t - (1 - t * 1)) by algebra)) fabs_neg)) ((snd (snd (snd i))) t t0)) ;
-Schema loss_below (t : Scalar) (t0 : 0 <= t) : 1 - d t <= t :=
+Schema laplace_loss_below (t : Scalar) (t0 : 0 <= t) : 1 - d t <= t :=
   (fle_trans fle_abs (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc 1 - d t = -(d t - 1) by algebra)) (fabs_neg (d t - 1)))) (fle_eq (refl (|d t - 1|)) (calc t * 1 = t by algebra) ((fst (snd (snd i))) t t0)))) ;
 let mean_at f u n := ((binomialMean K (1 - d (u * r_ n)) (r_ n) f (gridSteps K n)) 0) ;
 Schema mean_rate (f : NumFun K Scalar) (u : Scalar) (u0 : 0 <= u) (b e C : Scalar) (C0 : 0 <= C) (near : (Forall (a : Scalar) (a0 : 0 <= a) -> |f a - b| <= e + C * ((a - u) * (a - u)))) (n : Nat) : |mean_at f u n - b| <= e + C * (r_ n * ((u * u) * (u * u) + u)) :=
   (mean_at_start grid_step_nonneg grid_step_below grid_product (loss_nonneg i (fmul_nonneg u0 grid_step_nonneg))
-    (loss_at_most_one i (fmul_nonneg u0 grid_step_nonneg)) (loss_near i (fmul_nonneg u0 grid_step_nonneg)) (loss_below i (fmul_nonneg u0 grid_step_nonneg)) C0 near) ;
+    (loss_at_most_one i (fmul_nonneg u0 grid_step_nonneg)) (loss_near i (fmul_nonneg u0 grid_step_nonneg)) (laplace_loss_below i (fmul_nonneg u0 grid_step_nonneg)) C0 near) ;
 End ;
 # ---- continuous functions have parabolas above and below ----
 # See the head of the file.

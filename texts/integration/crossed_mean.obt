@@ -18,8 +18,8 @@ use "binomial_mean.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema factor_step (s x b b' : Scalar) : (s * x) * b + (x - s * x) * b' = x * ((1 - (1 - s)) * b + (1 - s) * b') := (calc (s * x) * b + (x - s * x) * b' = x * ((1 - (1 - s)) * b + (1 - s) * b') by algebra) ;
-Schema power_step (s x b b' : Scalar) : x * b' + (s * x) * (b - b') = x * ((1 - (1 - s)) * b + (1 - s) * b') := (calc x * b' + (s * x) * (b - b') = x * ((1 - (1 - s)) * b + (1 - s) * b') by algebra) ;
-Schema sum_step (a b c e : Scalar) : (a + b) + (c + e) = (a + c) + (b + e) := (calc (a + b) + (c + e) = (a + c) + (b + e) by algebra) ;
+Schema laplace_power_step (s x b b' : Scalar) : x * b' + (s * x) * (b - b') = x * ((1 - (1 - s)) * b + (1 - s) * b') := (calc x * b' + (s * x) * (b - b') = x * ((1 - (1 - s)) * b + (1 - s) * b') by algebra) ;
+Schema laplace_sum_step (a b c e : Scalar) : (a + b) + (c + e) = (a + c) + (b + e) := (calc (a + b) + (c + e) = (a + c) + (b + e) by algebra) ;
 Schema difference_of_factor (s x x' x'' : Scalar) (h1 : x' = s * x) (h2 : x'' = s * x') : x' - x'' = s * (x - x') := (calc x' - x'' = s * x - x'' by h1 = s * x - s * x' by h2 = s * (x - x') by algebra) ;
 End ;
 
@@ -52,12 +52,12 @@ abbrevTerm crossedMean (g : NumFun K Scalar) (n : Nat) : (Pi (l : NumFun K Scala
     (n. Q. (fn (l : NumFun K Scalar) (a y : Scalar) => ((Q l) a) (y + h) + ((Q (first l)) (a + d)) y)) n ;
 let crossed g n := (crossedMean K h d g n) ;
 Section (d0 : 0 <= d) (h0 : 0 <= h) ;
-Schema later_positive (y : Scalar) (y0 : 0 < y) : 0 < y + h := (flt_le_trans y0 (fle_add_nonneg h0)) ;
+Schema laplace_later_positive (y : Scalar) (y0 : 0 < y) : 0 < y + h := (flt_le_trans y0 (fle_add_nonneg h0)) ;
 Schema crossed_nonneg (g : Fn) (g0 : (Forall (a : Scalar) (a0 : 0 <= a) -> 0 <= g a)) (n : Nat) : (Forall (l : Fn) (i : IsAlternating K h l) (a y : Scalar) (a0 : 0 <= a) (y0 : 0 < y) -> 0 <= (((crossed g n) l) a) y) :=
   (nat_rec (n. (Forall (l : Fn) (i : IsAlternating K h l) (a y : Scalar) (a0 : 0 <= a) (y0 : 0 < y) -> 0 <= (((crossed g n) l) a) y))
     (fn (l : Fn) (i : IsAlternating K h l) (a y : Scalar) (a0 : 0 <= a) (y0 : 0 < y) => (fmul_nonneg (g0 a a0) (i zero y y0)))
     (n. r. (fn (l : Fn) (i : IsAlternating K h l) (a y : Scalar) (a0 : 0 <= a) (y0 : 0 < y) =>
-      (fadd_nonneg (r l i a (y + h) a0 (later_positive d0 h0 y0)) (r (first l) (difference_alternating i) (a + d) y (fadd_nonneg a0 d0) y0)))) n) ;
+      (fadd_nonneg (r l i a (y + h) a0 (laplace_later_positive d0 h0 y0)) (r (first l) (difference_alternating i) (a + d) y (fadd_nonneg a0 d0) y0)))) n) ;
 Schema crossed_of_factor (g : Fn) (s : Scalar) (n : Nat) : (Forall (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) -> (((crossed g n) l) a) y = l y * (binomialMean K (1 - s) d g n) a) :=
   (nat_rec (n. (Forall (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) -> (((crossed g n) l) a) y = l y * (binomialMean K (1 - s) d g n) a))
     (fn (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) => rmul_comm)
@@ -79,14 +79,14 @@ Schema crossed_of_power (g : Fn) (p : Scalar) (i : (Forall (a : Scalar) (a0 : 0 
         = g a * (binomialMean K (1 - p) h l n) (y + h) + g (a + d) * (binomialMean K (1 - p) h (first l) n) y by r (first l) (a + d) y (fadd_nonneg a0 d0)
         = g a * (binomialMean K (1 - p) h l n) (y + h) + (p * g a) * (binomialMean K (1 - p) h (first l) n) y by i a a0
         = g a * (binomialMean K (1 - p) h l n) (y + h) + (p * g a) * ((binomialMean K (1 - p) h l n) y - (binomialMean K (1 - p) h l n) (y + h)) by mean_of_first_difference d0 h0
-        = g a * ((1 - (1 - p)) * (binomialMean K (1 - p) h l n) y + (1 - p) * (binomialMean K (1 - p) h l n) (y + h)) by power_step))) n) ;
+        = g a * ((1 - (1 - p)) * (binomialMean K (1 - p) h l n) y + (1 - p) * (binomialMean K (1 - p) h l n) (y + h)) by laplace_power_step))) n) ;
 End ;
 Schema crossed_next (g : Fn) (n : Nat) (l : Fn) (a y : Scalar) : (((crossed g (succ n)) l) a) y = (((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y := refl ;
 Section (f g k : Fn) ;
 Schema crossed_sum_next (n : Nat) (r : (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y)) (l : Fn) (a y : Scalar) : (((crossed k (succ n)) l) a) y = (((crossed f (succ n)) l) a) y + (((crossed g (succ n)) l) a) y :=
   (eq_trans crossed_next
   (eq_trans
-  (eq_trans (eq_map2 (u. v. u + v) (r l a (y + h)) (r (first l) (a + d) y)) (sum_step ((((crossed f n) l) a) (y + h)) ((((crossed g n) l) a) (y + h)) ((((crossed f n) (first l)) (a + d)) y) ((((crossed g n) (first l)) (a + d)) y)))
+  (eq_trans (eq_map2 (u. v. u + v) (r l a (y + h)) (r (first l) (a + d) y)) (laplace_sum_step ((((crossed f n) l) a) (y + h)) ((((crossed g n) l) a) (y + h)) ((((crossed f n) (first l)) (a + d)) y) ((((crossed g n) (first l)) (a + d)) y)))
   (eq_map2 (u. v. u + v) (eq_sym (crossed_next h d f n l a y)) (eq_sym (crossed_next h d g n l a y))))) ;
 Schema crossed_sum_first (e : (Forall (x : Scalar) -> k x = f x + g x)) : (Forall (l : Fn) (a y : Scalar) -> (((crossed k zero) l) a) y = (((crossed f zero) l) a) y + (((crossed g zero) l) a) y) := (fn (l : Fn) (a y : Scalar) => (calc k a * l y = (f a + g a) * l y by e a = f a * l y + g a * l y by algebra)) ;
 Schema crossed_of_sum (e : (Forall (x : Scalar) -> k x = f x + g x)) (n : Nat) : (Forall (l : Fn) (a y : Scalar) -> (((crossed k n) l) a) y = (((crossed f n) l) a) y + (((crossed g n) l) a) y) :=

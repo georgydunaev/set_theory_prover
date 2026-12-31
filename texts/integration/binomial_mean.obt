@@ -3,7 +3,7 @@
 # From the author's thesis on Schroedinger operators (#19), section 6.6: used for the measure whose Laplace transform is the heat trace (completely_monotone.obt).
 #
 #   binomialMean q h f n a   the mean of f(a + k h), where k of the n steps have the length h: the sum over k of (n over k) q^k (1 - q)^(n - k) f(a + k h)
-#   mean_near                |f(a) - b| <= e + C (a - c)^2 for all a >= 0 gives |mean - b| <= e + C ((a - c + n h q)^2 + n h^2 q (1 - q))
+#   laplace_mean_near                |f(a) - b| <= e + C (a - c)^2 for all a >= 0 gives |mean - b| <= e + C ((a - c + n h q)^2 + n h^2 q (1 - q))
 #   mean_of_difference       the mean of f - g is the difference of the means
 #   mean_of_moved            the mean of f(x + c) at a is that of f at a + c
 #
@@ -23,7 +23,7 @@ Schema weighted_size (r x s : Scalar) (r0 : 0 <= r) (h : |x| <= s) : |r * x| <= 
 Schema mix_near (q x y b s t : Scalar) (q0 : 0 <= q) (q1 : q <= 1) (hx : |x - b| <= s) (hy : |y - b| <= t) : |((1 - q) * x + q * y) - b| <= (1 - q) * s + q * t :=
   (fle_trans (fle_of_eq (calc |((1 - q) * x + q * y) - b| = |(1 - q) * (x - b) + q * (y - b)| by (calc ((1 - q) * x + q * y) - b = (1 - q) * (x - b) + q * (y - b) by algebra)))
     (fle_trans fabs_triangle (fle_add_both (weighted_size (fsub_nonneg q1) hx) (weighted_size q0 hy)))) ;
-# e + C ((a - c + N h q)^2 + N h^2 q (1 - q)), the bound of mean_near
+# e + C ((a - c + N h q)^2 + N h^2 q (1 - q)), the bound of laplace_mean_near
 let sp q h c e C N a := (e + C * (((a - c) + N * (h * q)) * ((a - c) + N * (h * q)) + N * (h * h * (q * (1 - q))))) ;
 Schema spread_first (q h c e C a : Scalar) : e + C * ((a - c) * (a - c)) = sp q h c e C 0 a := (calc e + C * ((a - c) * (a - c)) = sp q h c e C 0 a by algebra) ;
 Schema spread_step (q h e C u v : Scalar) : (1 - q) * (e + C * (u * u + v)) + q * (e + C * ((u + h) * (u + h) + v)) = e + C * ((u + h * q) * (u + h * q) + (v + h * h * (q * (1 - q)))) :=
@@ -37,7 +37,7 @@ Schema spread_next (q h c e C N a : Scalar) : (1 - q) * sp q h c e C N a + q * s
 Section (q h : Scalar) (q0 : 0 <= q) (q1 : q <= 1) (h0 : 0 <= h) (f : NumFun K Scalar) (b c e C : Scalar) (near : (Forall (a : Scalar) (a0 : 0 <= a) -> |f a - b| <= e + C * ((a - c) * (a - c)))) ;
 let mean_ n := (binomialMean K q h f n) ;
 let spread N a := (sp q h c e C N a) ;
-Schema mean_near (n : Nat) : (Forall (a : Scalar) (a0 : 0 <= a) -> |(mean_ n) a - b| <= spread (fnat K n) a) :=
+Schema laplace_mean_near (n : Nat) : (Forall (a : Scalar) (a0 : 0 <= a) -> |(mean_ n) a - b| <= spread (fnat K n) a) :=
   (nat_rec (n. (Forall (a : Scalar) (a0 : 0 <= a) -> |(mean_ n) a - b| <= spread (fnat K n) a))
     (fn (a : Scalar) (a0 : 0 <= a) => (transport (z. |f a - b| <= z) (spread_first q h c e C a) (near a a0)))
     (n. r. (fn (a : Scalar) (a0 : 0 <= a) => (transport (z. |(mean_ (succ n)) a - b| <= z) (spread_next q h c e C (fnat K n) a)
