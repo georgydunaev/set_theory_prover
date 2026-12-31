@@ -62,10 +62,10 @@ class TestSmlToObt(unittest.TestCase):
             i, j = chance.sample(places, 2)
             yield "".join([words[:i] + words[i + 1:], words[:i] + [words[j]] + words[i + 1:], words[:i] + [words[j], " "] + words[i:]][chance.randrange(3)])
 
-    def compare(self, files, main, texts, messages):
-        """The original and the translation print the same for the texts, joined with |; gives what they print for each. Each message occurs."""
-        expected, = self.original(files, main, ["|".join(texts)], NOTATION)
-        got = self.run_checked(self.program(*files), input="|".join(texts))
+    def compare(self, files, main, texts, messages, between="|"):
+        """The original and the translation print the same for the texts, joined with the sign between; gives what they print for each. Each message occurs."""
+        expected, = self.original(files, main, [between.join(texts)], NOTATION)
+        got = self.run_checked(self.program(*files), input=between.join(texts))
         parts, found = expected.split("----\n"), got.split("----\n")
         self.assertEqual(len(parts), len(texts))
         for message in messages:
@@ -129,13 +129,27 @@ class TestSmlToObt(unittest.TestCase):
                              ("expected ", "end of text", "unexpected character", "Greek"))
         self.assertEqual(parts[0], "\n".join(blocks[::9]) + "\n")
 
+    def test_statements_of_base(self):
+        """The translated parser, definitions and printer of BASE give the same formulas as the originals: for the library, and for texts with one word changed"""
+        library = [(ROOT / f"program/base/theories/{name}.base").read_text() for name in ("basic", "pairs", "sets", "relations")]
+        blocks = [b for text in library for b in re.split(r"\n(?=(?:theorem|lemma|axiom|define|predicate) )", re.sub(r" *#.*", "", text))[1:]]
+        chance = random.Random(4)
+        texts = library + ["", "theory NBG;", "theory BASE; theorem t : x % x", "theory BASE;\ntheorem t : x = x by h;", "theory BASE;\ndefine union(a) := a;", 'theory BASE;\nuse "a']
+        texts += ["theory BASE;\n" + t for b in chance.sample([b for b in blocks if len(b) < 1500], 60) for t in self.with_a_changed_word(b, 5, chance)]
+        files = [f"program/shared/libs/{f}.ML" for f in ("unicodedefs", "notation", "display_name", "marked_names")]
+        files += [f"program/base/{f}.ML" for f in ("base_pedestal", "base_deduction", "base_theorems", "base_print", "class_prover", "base_library", "base_syntax")]
+        parts = self.compare([*files, "tests/base_syntax_main.ML"], "BaseSyntaxMain.main", texts,
+                             ("expected ", "is not in the language", "the name of a file has no end", "free names in", "no definition of", "arguments of", "already used"), "$")
+        self.assertEqual(sum(len(re.findall(r"^\d+ (?:theorem|lemma|axiom) ", part, re.M)) for part in parts[:4]),
+                         sum(len(re.findall(r"^(?:theorem|lemma|axiom) ", text, re.M)) for text in library))
+
     def test_refused(self):
         for text, reason in [("val r = ref 0\nfun f x = !x\nval a = f r", "something else than a variable"), ("val r = [ref 0]", "a reference that is passed on"),
                              ("fun f x = while x do ()", "while"), ("val n = ~1", "a negative number"),
                              ("fun f x = x + \"a\"", "string is not int"), ("fun f x = x x", "a type that contains itself"),
                              ("fun f a = let fun same x y = x = y in (same 1 2, same \"a\" \"b\") end", "is not"),
                              ("datatype t = C of int -> int\nfun f (x : t) y = x = y", "= at the type"),
-                             ("fun main s = if s = \"\" then raise Empty else s", "`main` gives"), ("functor F () = struct end", "functor")]:
+                             ("fun main s = G.f s ^ s\nfunctor G () = struct fun f x = x end", "`main` gives"), ("fun main s = if s = \"\" then raise Empty else s", "`main` gives"), ("functor F () = struct end", "functor")]:
             with self.subTest(text), self.assertRaisesRegex(Refused, reason):
                 translate([text], self.folder)
 

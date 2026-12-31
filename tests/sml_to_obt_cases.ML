@@ -102,6 +102,20 @@ struct
   fun read s = case IntInf.fromString s of SOME n => IntInf.toString (n + 1) | NONE => "none"
   fun squares n = let val v = Vector.fromList (List.tabulate (n, fn i => i * i)) in List.tabulate (Vector.length v, fn i => Vector.sub (v, n - 1 - i)) end
 
+  (* new operators; two names of an exception; a constructor with a reference, which no value here has; a declaration that only writes *)
+  infix 6 PLUS  infixr 5 THEN
+  fun a PLUS b = a + b
+  val op THEN = fn (a, b) => a ^ "(" ^ b ^ ")"
+  exception Wrong of string
+  exception Again = Wrong
+  datatype open_term = Unknown of open_term option ref | Known of int | Two of open_term * open_term
+  fun total t = case t of Unknown r => (case !r of SOME u => total u | NONE => 0) | Known n => n | Two (a, b) => total a PLUS total b
+  val entries = ref ["first"]
+  fun enter x = entries := x :: !entries
+  val _ = (enter "second"; enter "third")
+  fun order (a, b) = if a < b then LESS else if b < a then GREATER else EQUAL
+  fun sign_of p = case order p of LESS => "<" | EQUAL => "=" | GREATER => ">"
+
   fun lines () =
     [ numbers (flat (List.foldl (fn (x, t) => insert (op <) x t) Leaf [5, 2, 8, 2, 9, 1])),
       number (evenNumber (Next (After (Next (After Zero))))),
@@ -126,6 +140,8 @@ struct
       numbers (joinedLists ([1, 2], [2, 3])), String.concat (joinedLists (["a"], ["b", "a"])), said (fn () => parts "x12yz"), said (fn () => parts "x"),
       said (fn () => read " 041a"), said (fn () => read "a"), said (fn () => numbers (squares 7)), said (fn () => numbers (squares 0)), said (fn () => number (Vector.sub (Vector.fromList [1, 2, 3], 3))),
       truth (String.isSubstring "bc" "abcd"), truth (String.isSubstring "bd" "abcd"), said (fn () => numbers (List.take ([1, 2, 3], 2) @ List.drop ([1, 2, 3], 2))),
+      number (1 PLUS 2 * 3), "a" THEN "b" THEN "c", ((raise Again "x") handle Wrong s => s ^ "y" | _ => "z"), number (total (Two (Known 3, Two (Known 4, Known 5)))),
+      String.concatWith " " (!entries), String.concat (List.map sign_of [(1, 2), (2, 2), (3, 2)]), String.concatWith "," (String.tokens Char.isSpace "  a b  c"),
       truth (CharVector.all Char.isDigit "12"), truth (CharVector.exists Char.isDigit "ab") ]
   fun main (_ : string) = String.concatWith "\n" (lines ())
 end;

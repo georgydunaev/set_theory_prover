@@ -14,10 +14,11 @@ The files are read in this order, as one program. What is written:
 - if a file defines `main`, a function from string to string, only what it needs is written, and declarations that cannot be translated are left
   out and reported.
 - int and char become Nat. So `a - b` is 0 where Standard ML gives a negative number; each `-` is reported, and a negative literal refused.
-Refused, with the line: a reference that is passed on as a value, `while`, functors, a local function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
+Refused, with the line: a reference that is passed on as a value, `while`, a local function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
 - a function value has the type (Fun A B) of std/sml.obt, so a list or a record can hold it. The type of a record gets a declaration of its own.
 - a local function that is used for one type only gets this type. A function with `=` at any type becomes a constant of its own for each type.
-- a name that is not translated, used in a function: the function raises Fail there, and this is reported. A line `use "FILE.ML";` is skipped.
+- a name that is not translated, used in a function: the function raises Fail there, and this is reported. Functors are such names, and so are
+  constructors that hold a reference; the cases for such a constructor are left out, because no value has it. A line `use "FILE.ML";` is skipped.
 
 Not trusted: `./obelisk check` checks the types of the result, and a test must compare its answers with those of the original
 (tests/test_sml_to_obt.py). The method: docs/want/SELF_HOSTING_PLAN.md, item 8."""
@@ -237,6 +238,8 @@ class Translator:
             self.collect(getattr(x, "p", None))
 
     def global_name(self, name, value=False):
+        if not re.match(r"[A-Za-z]", name):    # fun a == b = ...
+            name = "sign" + "_".join(str(ord(c)) for c in name)
         if value and name in self.locals:
             name += "_value"
         result, n = name, 1
@@ -1136,18 +1139,18 @@ class Translator:
         else:
             pairs = [(p, d.e)]
         for i, (p, part) in enumerate(pairs):
-            if isinstance(p, S.Any) and not p.var:
-                continue
-            name = p.var.name if isinstance(p, S.Any) else "value"
+            # `val _ = e` counts for the references that e writes
+            name = "value" if isinstance(p, S.Fits) or not p.var else p.var.name
             types = []
-            for v in p.var.vars if isinstance(p, S.Any) else []:
+            for v in p.var.vars if isinstance(p, S.Any) and p.var else []:
                 self.tyscope[v] = chr(65 + len(types))
                 types.append(self.tyscope[v])
             const = self.new(self.global_name(name, True), types, [], None, Scope(), d.comment if i == 0 else "")
             self.owner = const.name
             self.computed(const, self.tr(part, Scope(None, None, self.globals)), part.ty, d.line)
             if isinstance(p, S.Any):
-                self.of_var[p.var] = const
+                if p.var:
+                    self.of_var[p.var] = const
                 continue
             found = []
             self.bound_in(p, found)
