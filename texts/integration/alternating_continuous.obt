@@ -17,10 +17,10 @@ Schema alternating_falls (x y : Scalar) (x0 : 0 < x) (h : x <= y) : l y <= l x :
   (or_elim (e. (fle_of_eq (eq_map (z. l z) (calc y = x + (y - x) by algebra = x + 0 by e = x by algebra))))
     (k. (fle_of_sub (transport (z. 0 <= l x - l z) (calc x + (y - x) = y by algebra) (alternating_first K l m x (y - x) x0 k)))) (fzero_or_pos (fsub_nonneg h))) ;
 # l(y - k) - l(y) <= half (l(y - 2k) - l(y))
-Schema halved_gap (a b c : Scalar) (h : 0 <= (a - b) - (b - c)) : b - c <= half * (a - c) :=
+Schema second_difference_halved (a b c : Scalar) (h : 0 <= (a - b) - (b - c)) : b - c <= half * (a - c) :=
   (fle_of_sub (fle_eq (refl 0) (calc half * ((a - b) - (b - c)) = half * (a - c) - (half * (b - c) + half * (b - c)) by algebra = half * (a - c) - (b - c) by fhalf_sum) (fmul_nonneg (fst (fhalf_pos K)) h))) ;
-Schema gap_halved (y k : Scalar) (y0 : 0 < y - (k + k)) (k0 : 0 < k) : l (y - k) - l y <= half * (l (y - (k + k)) - l y) :=
-  (halved_gap K l m (l (y - (k + k))) (l (y - k)) (l y)
+Schema alternating_gap_halved (y k : Scalar) (y0 : 0 < y - (k + k)) (k0 : 0 < k) : l (y - k) - l y <= half * (l (y - (k + k)) - l y) :=
+  (second_difference_halved K l m (l (y - (k + k))) (l (y - k)) (l y)
     (transport (z. 0 <= (l (y - (k + k)) - l z) - (l z - l y)) (calc (y - (k + k)) + k = y - k by algebra)
       (transport (z. 0 <= (l (y - (k + k)) - l ((y - (k + k)) + k)) - (l ((y - (k + k)) + k) - l z)) (calc ((y - (k + k)) + k) + k = y by algebra) (alternating_second K l m (y - (k + k)) k y0 k0)))) ;
 Section (y a : Scalar) (a0 : 0 < a) (y0 : 0 < y - a) ;
@@ -32,7 +32,7 @@ Schema gap_after_halvings (n : Nat) : l (y - s_ n * a) - l y <= s_ n * (l (y - a
   (nat_rec (n. l (y - s_ n * a) - l y <= s_ n * (l (y - a) - l y))
     (fle_of_eq (calc l (y - 1 * a) - l y = l (y - a) - l y by (calc 1 * a = a by algebra) = 1 * (l (y - a) - l y) by algebra))
     (n. h. (fle_trans (transport (z. l (y - s_ (succ n) * a) - l y <= half * (l (y - z) - l y)) (step_doubled K l m y a a0 y0 n)
-        (gap_halved K l m y (s_ (succ n) * a) (transport (z. 0 < y - z) (eq_sym (step_doubled K l m y a a0 y0 n)) (step_stays K l m y a a0 y0 n)) (fmul_pos K (s_ (succ n)) a (half_power_positive K (succ n)) a0)))
+        (alternating_gap_halved K l m y (s_ (succ n) * a) (transport (z. 0 < y - z) (eq_sym (step_doubled K l m y a a0 y0 n)) (step_stays K l m y a a0 y0 n)) (fmul_pos K (s_ (succ n)) a (half_power_positive K (succ n)) a0)))
       (fle_eq (refl (half * (l (y - s_ n * a) - l y))) (calc half * (s_ n * (l (y - a) - l y)) = (half * s_ n) * (l (y - a) - l y) by algebra) (fmul_le (fst (fhalf_pos K)) h)))) n) ;
 End ;
 Schema gap_on_both_sides (y c e x : Scalar) (c0 : 0 < c) (y0 : 0 < y - c) (h : l (y - c) - l y <= e) (k : |x - y| <= c) (x0 : 0 < x) : |l x - l y| <= e :=
