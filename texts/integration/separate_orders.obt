@@ -32,7 +32,7 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) ;
 open normed_signs K ;
-Schema values_follow (f : NumFun K (Vec E)) (c : IsContinuousMap K E (fieldNormed K) f) (u : (Pi (n : Nat) -> Vec E)) (a : Vec E) (l : HasLimit K E u a) : TendsTo K (fn (n : Nat) => f (u n)) (f a) :=
+Schema values_along_sequence (f : NumFun K (Vec E)) (c : IsContinuousMap K E (fieldNormed K) f) (u : (Pi (n : Nat) -> Vec E)) (a : Vec E) (l : HasLimit K E u a) : TendsTo K (fn (n : Nat) => f (u n)) (f a) :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. h. eventually_map (n. |u n -_E a|_E <= half * d) (n. |f (u n) - f a| <= e)
     (n. r. fst ((snd h) (u n) (fle_lt_trans r (fhalf_less K d (fst h))))) (l (half * d) (fhalf_of_pos (fst h)))) (c a e e0)) ;
 End ;
@@ -59,7 +59,7 @@ Schema column_averages_continuous (cv : CountableChoice (el (vecs F))) : IsConti
       (dominated_convergence em K complete (Vec E) Bump M (fst w) cc un uc (fn (n : Nat) (x : Vec E) => (k x) (u n)) (fn (n : Nat) => g (u n)) (fn (n : Nat) => i (u n))
         (fn (x : Vec E) => False) (null_empty (fst w)) (fn (x : Vec E) => B * 1) (B * T) (integral_is_multiple em complete (fst w) B t)
         (fn (x : Vec E) (n : Not False) (m : Nat) => transport (z. |(k x) (u m)| <= z) (calc B = B * 1 by algebra) ((snd q) x (u m)))
-        (fn (x : Vec E) => (k x) a) (fn (x : Vec E) (n : Not False) => values_follow em K complete F (fn (y : Vec F) => (k x) y) ((fst (fst q)) x) u a l))) (snd w))) ;
+        (fn (x : Vec E) => (k x) a) (fn (x : Vec E) (n : Not False) => values_along_sequence em K complete F (fn (y : Vec F) => (k x) y) ((fst (fst q)) x) u a l))) (snd w))) ;
 Schema column_averages_bounded (T : Scalar) (t : IntegralIs K (Vec E) Bump M (fn (x : Vec E) => 1) T) (y : Vec F) : |g y| <= B * T :=
   (exists_elim (H. h. fle_trans (snd h) (integral_is_monotone em complete (fst w) (fst h) (integral_is_multiple em complete (fst w) B t) (fn (x : Vec E) => transport (z. |(k x) y| <= z) (calc B = B * 1 by algebra) ((snd q) x y))))
     (integral_is_abs em complete (fst w) (i y))) ;
