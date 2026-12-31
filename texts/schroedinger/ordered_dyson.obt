@@ -8,6 +8,7 @@
 #   g                 the inner product of the real space E
 #   N                 the vectors that test the order: x >= 0 means g(x, y) >= 0 for all y in N (DualCone, heat_positive.obt)
 #   IsWithin c k w    -c k <= w <= c k
+#   chain_within      the same for each sequence of families in which A(n + 1) comes from A(n) by the integral, so also for the rests of the series (dyson_rest_within)
 # Proof: by induction. The integrand P(t - s) V A(n)(s) x is within h (h s)^n/n! P(t - s) P(s) x = h (h s)^n/n! P(t) x (within_through, twice), and the integral over s is
 # within (h t)^(n+1)/(n+1)! P(t) x (integral_within).
 use "dyson.obt";
@@ -126,22 +127,40 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete
 open normed_signs K ;
 let LiesWithin c k w := (IsWithin K E (x. y. g x y) ig N c k w) ;
 let Dual := (fn (x : Vec E) => DualCone K E (x. y. g x y) ig N x) ;
-Section (A : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP c V lV h h0 v b b0 A) (x : (el (vecs E))) (o : DualCone K E (x. y. g x y) ig N x) ;
-Schema integrand_within (n : Nat) (H : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x))) (t : Scalar) (tb : t <= b) (s : Scalar) (s0 : 0 <= s) (st : s <= t) :
-    LiesWithin (h * expTerm K (h * s) n) ((P t) x) ((duhamelCurve K E P V (A n) t x) s) :=
-  (transport (z. LiesWithin z ((P t) x) ((duhamelCurve K E P V (A n) t x) s)) (calc 1 * (h * expTerm K (h * s) n) = h * expTerm K (h * s) n by algebra)
-    (transport (z. LiesWithin (1 * (h * expTerm K (h * s) n)) z ((duhamelCurve K E P V (A n) t x) s)) (eq_trans (eq_sym ((snd sP) (t - s) s (fsub_nonneg st) s0 x)) (eq_map (z. (P z) x) (calc t - s + s = t by algebra)))
-      (within_by_cone K E (x. y. g x y) ig N (P (t - s)) (lP (t - s)) (kP (t - s) (fsub_nonneg st)) (h * expTerm K (h * s) n) ((P s) x) (V (((A n) s) x))
-        (within_through K E (x. y. g x y) ig N V (fn (x : Vec E) => x) lV (same_linear K E (x. y. g x y) ig N) h vN (expTerm K (h * s) n) ((P s) x) (((A n) s) x) (H s s0 (fle_trans st tb)))))) ;
-# |A(n)(t) x| <= (h t)^n/n! P(t) x for x >= 0 and 0 <= t <= b
-Schema dyson_term_within (n : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x)) :=
-  (nat_rec (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x)))
-    (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (transport (z. LiesWithin 1 ((P t) x) z) (eq_sym ((fst a) t x)) (within_itself K E (x. y. g x y) ig N ((P t) x) (kP t t0 x o))))
-    (n. H. (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (within_turned K E (x. y. g x y) ig N (expTerm K (h * t) (succ n)) ((P t) x) (((A (succ n)) t) x)
-      (integral_within em K complete E (x. y. g x y) ig N h h0 n ((P t) x) (kP t t0 x o) t t0 (duhamelCurve K E P V (A n) t x)
-        (integrand_continuous em K E complete P lP sP cP c V lV h h0 v b b0 (A n) (fst ((snd a) n)) t tb x)
-        (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (integrand_within em K E complete P lP sP cP c V lV h h0 v b b0 (x. y. g x y) ig N kP vN A a x o n H t tb s s0 st))
-        (-_E (((A (succ n)) t) x)) ((snd ((snd a) n)) t t0 tb x)))))
+# A(n + 1)(t) x = -(the integral of P(t - s) V A(n)(s) x over 0 <= s <= t), for t in [0, b]: the terms of the Dyson series and its rests (dyson.obt).
+# Example: P(t) = 1 and V x = x on the line, A(n)(t) x = (-t)^n/n! x. Counterexample: the same with A(n) = 1 for all n.
+abbrevFm IsIntegralChain (A : (Pi (n : Nat) -> TimeFamily K E)) := (Forall (n : Nat) -> (Both (ContinuousFamily em K E complete P lP sP cP c V lV h h0 v b b0 (A n))
+      (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) -> IsCurveIntegral K E (duhamelCurve K E P V (A n) t x) 0 t (-_E (((A (succ n)) t) x))))) ;
+Section (A : (Pi (n : Nat) -> TimeFamily K E)) (a : IsIntegralChain em K E complete P lP sP cP c V lV h h0 v b b0 (x. y. g x y) ig N kP vN A) (x k : (el (vecs E))) (o : DualCone K E (x. y. g x y) ig N k) ;
+Schema integrand_within (n : Nat) (H : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) k) (((A n) t) x))) (t : Scalar) (tb : t <= b) (s : Scalar) (s0 : 0 <= s) (st : s <= t) :
+    LiesWithin (h * expTerm K (h * s) n) ((P t) k) ((duhamelCurve K E P V (A n) t x) s) :=
+  (transport (z. LiesWithin z ((P t) k) ((duhamelCurve K E P V (A n) t x) s)) (calc 1 * (h * expTerm K (h * s) n) = h * expTerm K (h * s) n by algebra)
+    (transport (z. LiesWithin (1 * (h * expTerm K (h * s) n)) z ((duhamelCurve K E P V (A n) t x) s)) (eq_trans (eq_sym ((snd sP) (t - s) s (fsub_nonneg st) s0 k)) (eq_map (z. (P z) k) (calc t - s + s = t by algebra)))
+      (within_by_cone K E (x. y. g x y) ig N (P (t - s)) (lP (t - s)) (kP (t - s) (fsub_nonneg st)) (h * expTerm K (h * s) n) ((P s) k) (V (((A n) s) x))
+        (within_through K E (x. y. g x y) ig N V (fn (x : Vec E) => x) lV (same_linear K E (x. y. g x y) ig N) h vN (expTerm K (h * s) n) ((P s) k) (((A n) s) x) (H s s0 (fle_trans st tb)))))) ;
+# |A(0)(t) x| <= P(t) k for all t gives |A(n)(t) x| <= (h t)^n/n! P(t) k
+Schema chain_within (first : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin 1 ((P t) k) (((A zero) t) x))) (n : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) k) (((A n) t) x)) :=
+  (nat_rec (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) k) (((A n) t) x))) first
+    (n. H. (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (within_turned K E (x. y. g x y) ig N (expTerm K (h * t) (succ n)) ((P t) k) (((A (succ n)) t) x)
+      (integral_within em K complete E (x. y. g x y) ig N h h0 n ((P t) k) (kP t t0 k o) t t0 (duhamelCurve K E P V (A n) t x)
+        (integrand_continuous em K E complete P lP sP cP c V lV h h0 v b b0 (A n) (fst (a n)) t tb x)
+        (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (integrand_within em K E complete P lP sP cP c V lV h h0 v b b0 (x. y. g x y) ig N kP vN A a x k o n H t tb s s0 st))
+        (-_E (((A (succ n)) t) x)) ((snd (a n)) t t0 tb x)))))
     n) ;
+End ;
+Section (A : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP c V lV h h0 v b b0 A) ;
+# |A(n)(t) x| <= (h t)^n/n! P(t) x for x >= 0 and 0 <= t <= b
+Schema dyson_term_within (x : Vec E) (o : Dual x) (n : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x)) :=
+  (chain_within em K E complete P lP sP cP c V lV h h0 v b b0 (x. y. g x y) ig N kP vN A (snd a) x x o
+    (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (transport (z. LiesWithin 1 ((P t) x) z) (eq_sym ((fst a) t x)) (within_itself K E (x. y. g x y) ig N ((P t) x) (kP t t0 x o)))) n) ;
+Section (T : TimeFamily K E) (B : (rel (ring K))) (B0 : (fle K (rzero (ring K)) B)) (tB : BoundedUpTo K E T b B) (kT : ContinuousFamily em K E complete P lP sP cP c V lV h h0 v b b0 T)
+    (d : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (tb : (fle K t b)) (x : (el (vecs E))) -> IsCurveIntegral K E (duhamelCurve K E P V T t x) (rzero (ring K)) t (gadd (vecs E) ((P t) x) (gneg (vecs E) ((T t) x))))) ;
+let rest := (fn (n : Nat) => (dysonRest em K E complete P lP sP cP c V lV h h0 v b b0 A a T n)) ;
+# |T(t) x| <= P(t) k for all t gives |T(t) x - (A(0) + ... + A(n - 1))(t) x| <= (h t)^n/n! P(t) k
+Schema dyson_rest_within (x k : Vec E) (o : Dual k) (first : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin 1 ((P t) k) ((T t) x))) (n : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) k) (((rest n) t) x)) :=
+  (chain_within em K E complete P lP sP cP c V lV h h0 v b b0 (x. y. g x y) ig N kP vN rest
+    (fn (n : Nat) => (both (dyson_rest_continuous em K E complete P lP sP cP c V lV h h0 v b b0 A a T B B0 tB kT d n) (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) => (dyson_rest_integral em K E complete P lP sP cP c V lV h h0 v b b0 A a T B B0 tB kT d t t0 tb x n)))) x k o
+    (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (transport (z. LiesWithin 1 ((P t) k) z) (calc (T t) x =_E (T t) x -_E 0_E by algebra) (first t t0 tb))) n) ;
+End ;
 End ;
 End ;
