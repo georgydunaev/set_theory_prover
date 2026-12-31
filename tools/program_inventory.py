@@ -271,6 +271,7 @@ ROLES = {
     "base/base_pedestal.ML": ("pedestal", "BASE pedestal: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
     "base/base_theorems.ML": ("library", "BASE: comprehension, on which the proof searches are built"),
+    "base/base_syntax.ML": ("library", "parser of theories/*.base: from a text to its declarations"),
     "base/base_reader.ML": ("library", "BASE reader of theories/*.base, definitions and proofs as text"),
     "base/base_axioms_used.ML": ("generator", "BasePedestal with the axioms that each theorem depends on, for the pages"),
     "base/base_recorder.ML": ("tool", "BASE pedestal, derived rules and proof search with a record of each proof, for base_rocq.ML"),

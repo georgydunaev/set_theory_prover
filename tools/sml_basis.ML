@@ -61,9 +61,11 @@ struct
       fun go part parts [] = List.rev (String.implode (List.rev part) :: parts)
         | go part parts (c :: cs) = if f c then go [] (String.implode (List.rev part) :: parts) cs else go (c :: part) parts cs
     in go [] [] (String.explode s) end
+  fun tokens f s = List.filter (fn t => t <> "") (fields f s)
 end
 structure Char =
 struct
+  fun chr n = if n < 256 then Char.ofCode n else raise Fail "Chr"
   fun contains s c = List.exists (fn d => d = c) (String.explode s)
   fun isDigit c = #"0" <= c andalso c <= #"9"
   fun isUpper c = #"A" <= c andalso c <= #"Z"

@@ -5,6 +5,10 @@
 searches, so every theorem is a value of `BasePedestal.thm`. It is not trusted: a wrong reader can refuse a proof, or prove another
 formula than the text says, but no formula that is not derivable.
 
+Two steps: `base_syntax.ML` parses a whole file, with its proofs, and proves nothing; `base_reader.ML` then carries out the declarations one after
+the other. So a mistake in the syntax is reported before any theorem of the file is proved. [WHY] The first step can be translated to a theory file
+(`docs/want/SELF_HOSTING_PLAN.md`, item 8), the proof searches of the second cannot.
+
 The language: `docs/reference/syntaxes/base_file_syntax.tex`; its grammar: `docs/reference/syntaxes/grammars/base.peg`. [WHY] The language is BASE's own; NBGT has another one
 (`../nbgt/nbgt_reader.ML.dev.md`), because each system has its own proof language (operator, 2026-12-30).
 
