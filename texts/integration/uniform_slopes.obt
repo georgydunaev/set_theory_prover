@@ -67,3 +67,16 @@ Schema slopes_continuous : IsNearlyConstantAt K Om (z. w. dist z w) c z0 :=
 End ;
 End ;
 End ;
+
+Section (K : OrderedField) (Om : (LargeType 0)) ;
+open normed_signs K ;
+Schema slopes_gathered (uo : UniqueChoice Om Scalar) (f : (Pi (z : Om) -> NumFun K Scalar)) (v : NumFun K Om) (h : (Forall (z : Om) -> (Exists (q : Scalar) * Both (|q| <= v z) (HasSlopeAtZero K (f z) q)))) :
+    (Exists (c : NumFun K Om) * (Forall (z : Om) -> Both (|c z| <= v z) (HasSlopeAtZero K (f z) (c z)))) :=
+  ((uo (fn (z : Om) (q : Scalar) => Both (|q| <= v z) (HasSlopeAtZero K (f z) q))) (fn (z : Om) => (exists_elim (q. k. (exists_intro (q. (Both (Both (|q| <= v z) (HasSlopeAtZero K (f z) q)) (Forall (q' : Scalar) (h' : Both (|q'| <= v z) (HasSlopeAtZero K (f z) q')) -> q' = q))) q
+    (both (Both (|q| <= v z) (HasSlopeAtZero K (f z) q)) (Forall (q' : Scalar) (h' : Both (|q'| <= v z) (HasSlopeAtZero K (f z) q')) -> q' = q) k (fn (q' : Scalar) (h' : Both (|q'| <= v z) (HasSlopeAtZero K (f z) q')) => slope_unique K (f z) q' q (snd h') (snd k))))) (h z)))) ;
+# z -> T(z) is continuous at z0, and k is continuous at T(z0)
+Schema nearly_constant_after (dist(z : Om)(w : Om) : Scalar) (k : NumFun K Om) (T : (Pi (z : Om) -> Om)) (z0 : Om) (kc : IsNearlyConstantAt K Om (z. w. dist z w) k (T z0))
+    (tc : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (z : Om) (l : dist z z0 <= r) -> dist (T z) (T z0) <= e)))) : IsNearlyConstantAt K Om (z. w. dist z w) (fn (z : Om) => k (T z)) z0 :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h. (exists_elim (q. o. (exists_intro (r. Both (0 < r) (Forall (z : Om) (l : dist z z0 <= r) -> |k (T z) - k (T z0)| <= e)) q
+    (both (0 < q) (Forall (z : Om) (l : dist z z0 <= q) -> |k (T z) - k (T z0)| <= e) (fst o) (fn (z : Om) (l : dist z z0 <= q) => (snd h) (T z) ((snd o) z l))))) (tc r (fst h)))) (kc e e0))) ;
+End ;
