@@ -1,6 +1,7 @@
 (* program/mktds/mktds_inconsistency_scheme.ML: Proposition 3 (i) of S. Artemov, arXiv:2403.12272, for Peano arithmetic itself, PA, without hypotheses:
    PA proves each instance of "n is no proof that falsity is provable", but not the scheme. Untrusted: every theorem is a value of
    MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md, "The scheme that has only instances". *)
+use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_true_provability.ML";
 structure MKTDSInconsistencyScheme =
