@@ -4,8 +4,9 @@
 #
 #   raise                 the numbers V(y) - N |x - y| for all y in E; their supremum is W_N(x)
 #   raise_slope           W_N has the Lipschitz constant N, and V <= W_N <= B
-#   raise_near            W_N(x) <= V(x) + e for large N, if V is continuous at x
-#   continuous_measurable V is measurable
+#   raise_near            W_N(x) <= V(x) + e for large N, if V is upper semicontinuous at x
+#   upper_measurable      V is measurable, if it is upper semicontinuous
+#   continuous_measurable V is measurable, if it is continuous
 #
 # [WHY] lipschitz_measurable (bounded_multiplier.obt) needs a Lipschitz constant. W_N (the sup-convolution of V with N |x|) approximates V at each point, so
 # measurable_limit gives the general case, without a partition of the space E.
@@ -110,22 +111,32 @@ End ;
 End ;
 End ;
 
+Section (K : OrderedField) (E : NormedSpace K) (V : NumFun K (el (vecs E))) ;
+open normed_signs K ;
+# V is upper semicontinuous at x: for each e > 0, near x its values are at most V(x) + e.
+# Example: V(x) = 1 for x >= 0 and V(x) = 0 for x < 0, at each x.
+# Counterexample: V(x) = 1 for x > 0 and V(x) = 0 for x <= 0, at x = 0.
+abbrevFm IsUpperAt (x : Vec E) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (r : Scalar) * Both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e))) ;
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (V : NumFun K (el (vecs E))) ;
 open normed_signs K ;
 let count n := (psum K (fn (i : Nat) => 1) n) ;
 Section (B : (rel (ring K))) (b : (Forall (x : (el (vecs E))) -> |V x| <= B)) ;
 Schema raises_tend (G : (Pi (n : Nat) -> NumFun K (Vec E))) (s : (Forall (n : Nat) (x : Vec E) -> IsSupremum K (t. (IsRaise K E V (count n) x t)) ((G n) x))) (x : Vec E)
-    (c : NormContinuousAt K E (fieldNormed K) V x) : TendsTo K (fn (n : Nat) => (G n) x) (V x) :=
+    (c : IsUpperAt K E V x) : TendsTo K (fn (n : Nat) => (G n) x) (V x) :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h.
       (eventually_map (n. (B + B) * inv r <= count n) (n. |(G n) x - V x| <= e)
         (n. p. (close_from_between K (V x) ((G n) x) e
             (fle_trans K (V x - e) (V x) ((G n) x) (less_nonneg K (V x) e (fst e0)) (raise_above K E V B b (count n) (ones_nonneg K E n) (G n) (s n) x))
             (raise_near K E V B b (count n) (ones_nonneg K E n) (G n) (s n) x r e (fst e0)
-              (fn (y : Vec E) (l : |y -_E x|_E < r) => (step_from_close K (V y) (V x) e (fst ((snd h) y l))))
+              (snd h)
               (cleared_quotient K (B + B) r (count n) (fst h) p))))
         (constant_sums_exceed em K complete 1 (fzero_lt_one K) ((B + B) * inv r)))) (c e e0))) ;
-Schema continuous_measurable (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice (Vec E) Scalar)
-    (c : IsContinuousMap K E (fieldNormed K) V) : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I V :=
+# A bounded function V is measurable if it is upper semicontinuous.
+# Example: the function with the value 1 on a closed set and 0 elsewhere.
+Schema upper_measurable (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice (Vec E) Scalar)
+    (c : (Forall (x : Vec E) -> IsUpperAt K E V x)) : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I V :=
   (exists_elim (G. s. (measurable_limit em K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I w cc un uc G
       (fn (n : Nat) => (lipschitz_measurable em K complete E I w cc un uc (G n) (count n) (ones_nonneg K E n) B
         (raise_slope K E V B b (count n) (ones_nonneg K E n) (G n) (s n)) (fn (x : Vec E) => (raise_bounded K E V B b (count n) (ones_nonneg K E n) (G n) (s n) x))))
@@ -133,5 +144,11 @@ Schema continuous_measurable (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : Bu
       (fn (x : Vec E) (t : Not False) => (raises_tend em K complete E V B b G s x (c x)))))
     (function_choice K (Vec E) cc (fn (n : Nat) (g : NumFun K (Vec E)) => (Forall (x : Vec E) -> IsSupremum K (t. (IsRaise K E V (count n) x t)) (g x)))
       (fn (n : Nat) => (raise_function K E V B b complete uc (count n) (ones_nonneg K E n))))) ;
+Schema continuous_measurable (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice (Vec E) Scalar)
+    (c : IsContinuousMap K E (fieldNormed K) V) : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I V :=
+  (upper_measurable em K complete E V B b I w cc un uc (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. h.
+      (exists_intro (r. Both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e)) r
+        (both (0 < r) (Forall (y : Vec E) (l : |y -_E x|_E < r) -> V y <= V x + e) (fst h)
+          (fn (y : Vec E) (l : |y -_E x|_E < r) => (step_from_close K (V y) (V x) e (fst ((snd h) y l))))))) (((c x) e) e0)))) ;
 End ;
 End ;

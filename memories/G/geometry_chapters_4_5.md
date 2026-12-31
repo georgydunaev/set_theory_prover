@@ -77,3 +77,7 @@ Plan for 4.1.8 (no thin boxes and no permutation of the coordinates of K^n are n
 Slow conversions of `fst x` for x in a concrete product such as R x R: write a function of the pair as a named term
 (`squaredRadius`), let functions take the whole pair (`q x`, not `q (fst x)`), and use the type `PairOf K E F` for the variables.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
+
+Simplifications found for steps 2 to 4 (31 December): define critical by a vector a, not 0, with a . f'(x)(v) = 0 for all v. This is a closed condition, and it passes to the slices (if
+a = (a', b) kills (p', q') and q'(x) is not 0, then a' is not 0). Sets with null slices: `tonelli_line` and `integral_swapped` for the indicator of a closed set, which is a limit of
+the functions `raise` of `continuous_measurable.obt`. The induction is over n only.
