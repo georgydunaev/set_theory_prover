@@ -24,6 +24,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy
 \maketitle
@@ -32,7 +34,7 @@ This article states the rules of HiObTT, higher observational type theory, by Al
 transport is in \cite{AltenkirchChamounKaposiShulman24}. The rules here follow the documentation of the proof assistant Narya
 (\href{https://narya.readthedocs.io/en/latest/observational.html}{observational primitives}, \href{https://narya.readthedocs.io/en/latest/hott.html}{transport and glue}) and
 \href{https://math.nmsu.edu/asl-2025/slides/asl-mike-2025.pdf}{slides of Shulman} (2025). The theory file \sitelink{generated/HiObTT.obt}{\code{program/obt/hiobtt.obt}} states them with the names given here. The file covers a part of the
-theory: the last section says what is left out. The project has no pedestal for HiObTT, and the authors of the theory have not checked this article.
+theory: the section \emph{What the file leaves out} says what is left out. The project has no pedestal for HiObTT, and the authors of the theory have not checked this article.
 \end{abstract}
 
 \section{Universes and equality}
@@ -143,6 +145,8 @@ that \code{ua} itself is an equivalence.
 \item In Narya the equality of functions and pairs is a type that behaves like the one given here; the file says that it is this type.
 \end{itemize}
 The rules of the file follow the sources as they are understood here; a proof that they are consistent is not given. \sitelink{rules/cuagda_rules.pdf}{CuAgda} and \sitelink{rules/antt_rules.pdf}{AnTT} reach the same aim with an interval, and in \sitelink{rules/hott_rules.pdf}{HoTT} univalence is an axiom.
+
+\rulenames{hiobtt}{HiObTT}
 
 \bibliographystyle{plain}
 \bibliography{references}

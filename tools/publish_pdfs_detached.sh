@@ -180,7 +180,8 @@ if changed libraries set_theory_prover texts docs/reference/library_outlines.txt
   BUILT="${BUILT} libraries@${S_SHA}"
 fi
 
-if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models docs/reference/references.bib tools/build_models.sh; then
+if changed models set_theory_prover docs/reference/syntaxes docs/reference/rules docs/reference/models docs/reference/references.bib tools/build_models.sh \
+    tools/rule_names_tex.ML program/obt program/mktd3/theories/mktd3_types.obt; then
   status "RUNNING build syntax, rule and model articles (set_theory_prover ${S_SHA})"
   timeout 900 bash "${P}/set_theory_prover/tools/build_models.sh" --publish || finish "FAIL build syntax, rule and model articles" 1
   BUILT="${BUILT} models@${S_SHA}"; NEW_STAMPS+=("models ${S_SHA}")

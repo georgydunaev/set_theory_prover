@@ -485,6 +485,25 @@ class TestRocqAndLean(unittest.TestCase):
             for symbol in declared:
                 with self.subTest(f"{name}: {symbol}"):
                     self.assertIn(f"\\code{{{symbol}}}", article)
+            with self.subTest(f"{name}: names of the rules"):
+                self.assertIn(r"\rulenames{" + re.sub(r"\d$", r"\\leanversion", name) + "}", article)
+
+    def test_the_names_of_the_rules_in_the_articles(self):
+        """tools/rule_names_tex.ML names each rule of a type once, by its place."""
+        subprocess.run(["poly", "-q", "--error-exit", "--use", "../tools/rule_names_tex.ML"], cwd=os.path.join(REPO_DIR, "program"),
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, check=True, timeout=100)
+        folder = os.path.join(REPO_DIR, "docs", "reference", "rules", "rule_names")
+        for file in sorted(os.listdir(folder)):
+            with self.subTest(file), open(os.path.join(folder, file), encoding="utf-8") as f:
+                lines = f.read().splitlines()
+                names = [re.match(r"\\rulename\{((?:\\_|\w)+\.(?:form|intro|elim|comp|uniq)(?:\.\d+)?)\}\{.", line)[1] for line in lines]
+                self.assertTrue(names)
+                self.assertEqual(len(names), len(set(names)))
+        with open(os.path.join(folder, "hott.tex"), encoding="utf-8") as f:
+            hott = f.read()
+        for line in (r"\rulename{Sum.intro.1}{(inl A B a) : (Sum A B)}", r"\rulename{Sum.elim}{(ind\_Sum C c d e) : (C e)}",
+                     r"\rulename{Sum.comp.2}{(ind\_Sum C c d (inr A B b)) =COMP= (d b)}"):
+            self.assertIn(line + "\n", hott)
 
 
 class CasesAfterText:

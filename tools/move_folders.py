@@ -50,7 +50,7 @@ TOOLS = {
               "entry_numbers.py entry_numbers_ignore.txt gate_progress.py mktd1_check.sh obt_checkers.py pedestal_pass.py skipped_tests.py "
               "sml_escapes.py step_memory.py",
     "website": "book_pictures.py build_models.sh build_tutorials.sh compiler_pages.py constructor_notation.py cost_page.py derivation_reuse.py formalised.py "
-               "library_outlines.py math_entries.py outline_parts.py outline_pdfs.py outline_standalone.py papers_index.py publish_pages.py "
+               "library_outlines.py math_entries.py outline_parts.py outline_pdfs.py outline_standalone.py papers_index.py publish_pages.py rule_names_tex.ML "
                "render_inputs.py render_proof_constructors.py site_sections.py snapshot.py",
     "reports": "definition_examples.py evidence_register.py library_uses.py long_proofs.py mktd1_source_sizes.py mktd1_statements.ML mktd2_strict_report.ML mktd3_axiom_footprint.ML "
                "non_defining_axioms.py program_inventory.py repeated_statements.py repetitions.py theorem_lookup.py theorem_size_median.py unused_names.ML unused_names.py write_reports.py",

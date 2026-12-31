@@ -24,6 +24,8 @@
 \providecommand{\modeldate}{\today}
 \date{Commit \code{\modelcommit}, \modeldate}
 
+\input{rule_names.tex}
+
 \begin{document}
 \sloppy
 \maketitle
@@ -115,6 +117,8 @@ The file leaves out the general scheme of inductive types, with $\ab{match}$ and
 primitive records; $\ab{let}$; modules; universe polymorphism; and the inference of universe levels. It compares levels with
 variables by the equations of \code{max} only, so $\max(i,j)$ and $\max(j,i)$ are not the same there. Levels without variables always compute to a number.
 \paragraph{Sources.} The theory of Rocq is documented in its reference manual \cite{RocqManual}. It extends the calculus of constructions \cite{CoquandHuet88} by inductive definitions \cite{PaulinMohring93} and cumulative universes \cite{TimanySozeau18}.
+
+\rulenames{rocq}{ROCQ}
 
 \bibliographystyle{plain}
 \bibliography{references}
