@@ -16,7 +16,7 @@ use "covered_averages.obt" ;
 
 Section (K : OrderedField) (F : NormedSpace K) ;
 open normed_signs K ;
-Schema bounded_factor_size (a b C : Scalar) (l : |b| <= C) : |a * b| <= C * |a| :=
+Schema product_with_bounded_factor (a b C : Scalar) (l : |b| <= C) : |a * b| <= C * |a| :=
   (fle_eq (eq_sym fabs_mul) (calc |a| * C = C * |a| by algebra) (fmul_le (fabs_nonneg a) l)) ;
 Schema moved_back_by_step (x y z : Vec F) : (y +_F (z +_F (-_F (y -_F x)))) =_F x +_F z := (calc y +_F (z +_F (-_F (y -_F x))) =_F x +_F z by algebra) ;
 Schema step_as_shift (x z : Vec F) : (x +_F z) -_F x =_F z := (calc (x +_F z) -_F x =_F z by algebra) ;
@@ -41,7 +41,7 @@ Schema weight_abs_total (c : Scalar) : Has (fn (z : Vec F) => c * |w z|) c :=
   (transport (r. Has (fn (z : Vec F) => c * |w z|) r) (calc c * 1 = c by algebra) (integral_is_multiple em complete S c
     (integral_is_same em K complete (Vec F) Bump J S w 1 w1 (fn (z : Vec F) => |w z|) (fn (z : Vec F) => (eq_sym (fabs_of_nonneg (w0 z))))))) ;
 Schema moving_average_bounded (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) (x : Vec F) : |v x| <= C :=
-  (integral_size_below em complete S (h x) (weight_abs_total em complete S moves w0 w1 bf C) (fn (z : Vec F) => (bounded_factor_size F (bf (x +_F z))))) ;
+  (integral_size_below em complete S (h x) (weight_abs_total em complete S moves w0 w1 bf C) (fn (z : Vec F) => (product_with_bounded_factor F (bf (x +_F z))))) ;
 Schema weighted_average_step (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) (x y : Vec F) : Has (fn (z : Vec F) => (w z - w (z +_F (-_F (y -_F x)))) * f (x +_F z)) (v x - v y) :=
   (integral_is_same em complete S
     (integral_is_difference em complete S (h x) (moves (fn (z : Vec F) => w z * f (y +_F z)) (v y) (h y) (-_F (y -_F x))))
@@ -49,7 +49,7 @@ Schema weighted_average_step (v : NumFun K (Vec F)) (h : IsMovingAverage em K co
 Schema average_step_small (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) (x y : Vec F) (e : Scalar) (l : (Forall (H : Scalar) (jH : Has (fn (z : Vec F) => |w z - w (z +_F (-_F (y -_F x)))|) H) -> H <= e)) : |v x - v y| <= C * e :=
   (exists_elim (H. jH. (fle_trans
       (integral_size_below em complete S (weighted_average_step w0 w1 bf h x y)
-        (integral_is_multiple em complete S C jH) (fn (z : Vec F) => (bounded_factor_size F (bf (x +_F z)))))
+        (integral_is_multiple em complete S C jH) (fn (z : Vec F) => (product_with_bounded_factor F (bf (x +_F z)))))
       (fmul_le (function_bound_nonneg em complete S moves w0 w1 bf) (l H jH))))
     (integral_has_abs em complete S (integral_is_difference em complete S w1 (moves w 1 w1 (-_F (y -_F x)))))) ;
 Schema moving_average_uniform (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) : UniformlyContinuous K F (fieldNormed K) v :=
@@ -77,7 +77,7 @@ Schema linear_total (a N m : Scalar) (jm : Has (fn (z : Vec F) => |z|_F * w z) m
 Schema moving_average_near (e d : Scalar) (e0 : 0 < e) (d0 : 0 < d) (u : UniformlyWithin K F (fieldNormed K) f (half * e) d) (m : Scalar) (jm : Has (fn (z : Vec F) => |z|_F * w z) m) (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) (x : Vec F) :
     |v x - f x| <= half * e + (C + C) * inv d * m :=
   (integral_size_below em complete S (weighted_average_gap w0 w1 bf h x) (linear_total em complete S moves w0 w1 bf (half * e) ((C + C) * inv d) jm)
-    (fn (z : Vec F) => (bounded_factor_size F (step_with_slope em complete S moves w0 w1 bf e0 d0 u)))) ;
+    (fn (z : Vec F) => (product_with_bounded_factor F (step_with_slope em complete S moves w0 w1 bf e0 d0 u)))) ;
 Schema average_as_kernel (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) : IsKernelValue em K complete F J S moves (fn (x y : Vec F) => w (y -_F x)) f v :=
   (fn (x : Vec F) => (integral_is_same em complete S (moves (fn (z : Vec F) => w z * f (x +_F z)) (v x) (h x) (-_F x))
     (fn (y : Vec F) => (eq_map (a. w (y -_F x) * f a) (calc x +_F (y -_F x) =_F y by algebra))))) ;
@@ -85,6 +85,6 @@ Schema kernel_value_near (p : (Pi (x y : Vec F) -> Scalar)) (g : Scalar) (l : (F
   (integral_size_below em complete S
     (integral_is_difference em complete S (h x) ((average_as_kernel w0 w1 bf k) x))
     (integral_is_multiple em complete S C (transport (r. Has (fn (y : Vec F) => g * w (y -_F x)) r) (calc g * 1 = g by algebra) (integral_is_multiple em complete S g (moves w 1 w1 (-_F x)))))
-    (fn (y : Vec F) => (fle_trans (fle_eq (eq_map (z. |z|) (calc ((p x) y - w (y -_F x)) * f y = (p x) y * f y - w (y -_F x) * f y by algebra)) refl (bounded_factor_size F ((p x) y - w (y -_F x)) (bf y))) (fmul_le (function_bound_nonneg em complete S moves w0 w1 bf) (l x y))))) ;
+    (fn (y : Vec F) => (fle_trans (fle_eq (eq_map (z. |z|) (calc ((p x) y - w (y -_F x)) * f y = (p x) y * f y - w (y -_F x) * f y by algebra)) refl (product_with_bounded_factor F ((p x) y - w (y -_F x)) (bf y))) (fmul_le (function_bound_nonneg em complete S moves w0 w1 bf) (l x y))))) ;
 End ;
 End ;
