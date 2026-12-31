@@ -110,13 +110,9 @@ Schema normal_measure_exists (uv : UniqueChoice Vec Vec) (uo : UniqueChoice (Sig
     obtain (g : RealFun) where h5 by h4
     show (Exists (Pr : Relates) * IsMeasureOf em E hs i u uc un ur cc T T' h Pr) by measure_from_curve em E hs i u uc un ur cc T T' h C' (fst (fst h3)) M Phi (fst (snd (fst h3))) (snd (snd (fst h3))) f g (fst (fst h5)) (snd (fst h5)) (snd h5)
   qed ;
-# two functional calculi of a symmetric operator agree
-Schema two_calculi_agree (X : Op) (sx : SymmetricOperator E X) (P P' : Assign) (p : IsCalculusOf E (GraphOf E X) P) (p' : IsCalculusOf E (GraphOf E X) P') (q : RealFun) (m : Real) (hq : IsBoundedBorel E q m) (x : Vec) : (P q) x = (P' q) x :=
-  (exists_elim (F. a. eq_trans Vec ((P q) x) ((F q) x) ((P' q) x) ((snd a) P p q m hq x) (eq_sym Vec ((P' q) x) ((F q) x) ((snd a) P' p' q m hq x)))
-    (functional_calculus_of_selfadjoint em E hs i u uc un ur cc uf ug (GraphOf E X) (operator_selfadjoint E X sx) (operator_dense E X))) ;
 let Ind W f := (IsIndicator em E (fst hs) cc un ur W f) ;
 Schema calculi_agree_on_sets (X : Op) (sx : SymmetricOperator E X) (P P' : Assign) (p : IsCalculusOf E (GraphOf E X) P) (p' : IsCalculusOf E (GraphOf E X) P') (U : (Pi (r : Real) -> prop)) (q : RealFun) (a : Ind U q) (d : IsBorelFunction E q) (x : Vec) : (P q) x = (P' q) x :=
-  (two_calculi_agree em E hs i u uc un ur cc T T' h uf ug l c b X sx P P' p p' q 1_R (indicator_bounded_borel em E (fst hs) cc un ur U q a d) x) ;
+  (two_calculi_agree em E hs i u uc un ur cc uf ug X sx P P' p p' q 1_R (indicator_bounded_borel em E (fst hs) cc un ur U q a d) x) ;
 # See the head of the file.
 Schema normal_measure_unique (co : CountableChoice Op) (Pr Pr' : Relates) (m : IsMeasureOf em E hs i u uc un ur cc T T' h Pr) (m' : IsMeasureOf em E hs i u uc un ur cc T T' h Pr')
     (W : PlaneSet) (w : IsPlaneBorel em E (fst hs) cc un ur W) (Q S : Op) (q : (Pr W) Q) (s : (Pr' W) S) (x : Vec) : Q x = S x :=
