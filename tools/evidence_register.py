@@ -197,7 +197,7 @@ def mktd1_rules():
         elif ext:
             where = "principle: " + ext.group(1)
         else:
-            where = "core, or an unchecked postulate (decided per definition)"
+            where = "core"
         if name not in [r[0] for r in rows]:
             rows.append((name, where))
     return rows

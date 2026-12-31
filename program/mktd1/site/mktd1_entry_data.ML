@@ -69,9 +69,7 @@ val full_range_html = sec_first_num 1 ^ "&ndash;" ^ sec_last_num (5, sec5_count)
 
 (* Binder certificates take a formula body as a schematic argument. *)
 fun definition_schema_entry name =
-  PedestalDefinitions.is_binder_definition name orelse
-  (PedestalDefinitions.is_registered name andalso Option.isSome
-    (PedestalDefinitions.def_unchecked_assumption (PedestalDefinitions.lookup_cert name)));
+  PedestalDefinitions.is_binder_definition name;
 
 fun sort_to_status name (s: Entry_Sort) : string =
   case s of
@@ -524,14 +522,6 @@ in
           end
 end;
 
-(* [WHY] An unchecked postulate enters a proof as a pedestal definition named after itself; listing
-   it under "Definitions Used" hid that the proof rests on it (thm_second_incompleteness showed
-   thm_loeb there). The pedestal says for each proof on which postulates it rests: a proof that uses the rule IfDef uses
-   def_class_conditional as a definition, not as the unchecked schema of that name. *)
-fun split_postulates (th: Thm) (used_defs: string list) : string list * string list =
-  let val unchecked = Thm.unchecked_assumptions (Thm.prf th)
-  in List.partition (fn nm => List.exists (fn u => u = nm) unchecked) used_defs end;
-
 fun lookup_thm_axioms_and_defs_used (ename: string) : (string list * string list) =
   case lookup_thm_pedestal_witness ename of
       SOME th => let val (a, d, _, _) = proof_walks ename th in (a, d) end
@@ -544,8 +534,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
       NONE => NONE
     | SOME th =>
         let
-          val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
-          val (postulates, defs) = split_postulates th used_defs
+          val (axms, defs) = lookup_thm_axioms_and_defs_used ename
           val nodes = #3 (proof_walks ename th)
           fun mark nm = if nm = ename then nm ^ " (this entry)" else nm
           val axm_str =
@@ -553,9 +542,6 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
             else String.concatWith ", " (List.map mark axms)
           val def_str =
             if List.null defs then "(none)" else String.concatWith ", " (List.map mark defs)
-          val def_str =
-            if List.null postulates then def_str
-            else def_str ^ "; unchecked postulates: " ^ String.concatWith ", " (List.map mark postulates)
           val expanded = Thm.prf_expanded_node_count (Thm.prf th)
           val node_str = Int.toString nodes ^
             (if expanded = LargeInt.fromInt nodes then "" else " (expanded: " ^ LargeInt.toString expanded ^ ")")
@@ -563,8 +549,7 @@ fun format_axioms_used_plain (ename: string) : (string * string * string) option
           SOME (axm_str, def_str, node_str)
         end;
 
-(* [WHY] The new principles beyond MK that a proof uses (class epsilon, reflection, unchecked
-   postulates); definitions and let/substitution are core.  Computed by the
+(* [WHY] The new principles beyond MK that a proof uses (class epsilon, reflection); definitions and let/substitution are core.  Computed by the
    pedestal (Thm.principles_used); the names are the items of docs/reference/extensions.txt.  An ordinary
    theorem uses none, and then its page shows no row. *)
 fun principles_used_row row ename th : string =
@@ -582,8 +567,7 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
       NONE => ""
     | SOME th =>
         let
-          val (axms, used_defs) = lookup_thm_axioms_and_defs_used ename
-          val (postulates, defs) = split_postulates th used_defs
+          val (axms, defs) = lookup_thm_axioms_and_defs_used ename
           val nodes = #3 (proof_walks ename th)
           fun link_item nm =
             let
@@ -607,13 +591,11 @@ fun render_axioms_used_html_row (base_href: string) (ename: string) : string =
           fun row label cell =
             "            " ^ htTr ("\n              " ^ htThA [htAttr "class" "field-name"] label ^ "\n              " ^ htTdA [htAttr "class" "field-value proof-cell"] cell ^ "\n            ") ^ "\n"
           (* an axiom and a definition are proved by themselves in one step: there is nothing to list *)
-          val uses_only_itself = nodes = 1 andalso List.all (fn nm => nm = ename) (axms @ used_defs)
+          val uses_only_itself = nodes = 1 andalso List.all (fn nm => nm = ename) (axms @ defs)
         in
           if uses_only_itself then "" else
           row "Axioms Used" axm_html ^
           (if List.null defs then "" else row "Definitions Used" def_html) ^
-          (if List.null postulates then ""
-           else row "Unchecked Postulates Used" (String.concatWith ", " (List.map link_item postulates))) ^
           principles_used_row row ename th ^
           row "Pedestal Prf Nodes" (htCode (Int.toString nodes)) ^
           (* #8225: a citation of a named theorem counts 1 above; here it counts its own proof *)

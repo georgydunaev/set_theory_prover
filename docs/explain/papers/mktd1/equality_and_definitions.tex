@@ -73,9 +73,14 @@ Two points differ from [ED]. The calculus is a sequent calculus; its plain rules
 primitive but the first definition, $A=B\leftrightarrow A\subseteq B\wedge B\subseteq A$. In part~(2) of the theorem on direct definitions only reflexivity was used, which is provable. In part~(1) \code{leibniz} was used; for plain formulas it is Theorem~\ref{thm:mktd1}.
 \end{proof}
 
+\begin{remark}[Substitution and let]
+Explicit substitution and $\mathsf{let}$ are also conservative and can be eliminated, by translating $\mathsf{let}\ x=t\ \mathsf{in}\ \varphi$ to a formula with
+$\exists x\,(x=t\wedge\varphi)$. The theorem, its proof and its condition on $\varepsilon$ are in \sitelink{rules/mktd1_rules.pdf}{\emph{Derivation Rules of MKTD1A}}.
+\end{remark}
+
 \begin{remark}[Quotations are not covered]
 \MKTDone{} can also quote: from a derivation of $u$ the rule \code{Omnis} derives $\mathsf{Holds}(u)$, a formula about the \emph{text} $u$. If $u$ contains a defined symbol, then so does the text, and it must not be unfolded if occurrence in a text is to keep its meaning. The translation above sends a derivation of $u$ to one of $u^*$, from which \code{Omnis} gives
-$\mathsf{Holds}(u^*)$ and not $\mathsf{Holds}(u)$. So the proof of the theorem on direct definitions does not carry over to derivations with \code{Omnis}, and we claim nothing for them. The formulas admitted by \code{new\_general\_definition} are not checked to be definitions. They are reported as unchecked postulates, and this theorem is not about them.
+$\mathsf{Holds}(u^*)$ and not $\mathsf{Holds}(u)$. So the proof of the theorem on direct definitions does not carry over to derivations with \code{Omnis}, and we claim nothing for them.
 \end{remark}
 
 \subsection{Each check is needed}

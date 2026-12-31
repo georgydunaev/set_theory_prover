@@ -318,9 +318,6 @@ Why: ℱ is the theory of the [[intended-model|intended model]], so it decides e
 
 This is an argument about ℱ, not a derivation inside the pedestal: the pedestal has no rule for stm_negation_completeness_of_full_theory, so it would not derive the contradiction itself. The restriction is one sufficient way to block the diagonal construction; a weaker one, with numbered strata, was not adopted (decision mktd1/strata).
 
-@ mktd1/postulate | Unchecked postulate
-A statement the MKTD1A [[pedestal]] accepts as an [[axiom]] through its general definition mechanism. The pedestal checks that the name is permitted and the statement is closed. It accepts the statement without requiring a [[derivation]]. Proofs that use the statement depend on the postulate, including proofs that use an alias or an earlier theorem proved from it. The verification [[status]] lists these dependencies.
-
 @ mktd1/entry | Entry
 One numbered item of the MKTD1A index: a definition, an axiom, a rule or a theorem. The number has the form section.position. Every entry has its own page ([[entry-page|how to read it]]).
 
@@ -344,8 +341,6 @@ Verified: the pedestal checked a proof of exactly the stated formula.
 
 Postulated (Pedestal Axiom): the statement is an [[axiom]] of the pedestal.
 
-Postulated (Unchecked Pedestal Schema, Not Derived): an [[postulate|unchecked postulate]].
-
 Definitional (Pedestal AST): a definition registered in the pedestal's definition store, which checks that the definition is well formed.
 
 Primitive / Derived Rule (Pedestal): an inference rule of the pedestal.
@@ -353,8 +348,6 @@ Primitive / Derived Rule (Pedestal): an inference rule of the pedestal.
 Metatheorem (Holds by the Definition of F, Not a Pedestal Rule): true because of how ℱ is defined ([[theory-symbols]]); not used by the pedestal.
 
 Stated (No Pedestal Proof Linked): the statement is written down, and no pedestal proof exists yet.
-
-(Depends on Unchecked: …): added to any status when the proof uses an [[postulate|unchecked postulate]], directly or through other theorems; the names are listed.
 
 @ mktd1/entry-page | Reading an entry page
 The rows of an [[entry]] page, from top to bottom:

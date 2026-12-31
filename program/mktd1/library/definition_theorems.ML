@@ -1,6 +1,7 @@
 (* The definitions of the pedestal as closed theorems, checked twice. *)
 use "mktd1/library/numerals.ML";
 use "mktd1/library/checked_twice.ML";
+use "mktd1/library/class_definitions.ML";
 
 val (
   proper_class_def_thm,

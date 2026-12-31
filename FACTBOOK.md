@@ -243,8 +243,8 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   and Type (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation").
 - `Credo`: from `(ℱ, [] ⊢ Holds(S))` infer `S`. If `S` is not in ℱ, it has no free variable of a
   syntax sort.
-- `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` or unchecked general
-  definitions, infer `(𝒯, Γ ⊢ φ)`. The pedestal states the axioms in ℱ and checks the whole proof
+- `InT` (`rul_in_t`): from `(ℱ, Γ ⊢ φ)`, derived without `Omnis`, `Credo` or an axiom
+  about `Enc`, infer `(𝒯, Γ ⊢ φ)`. The pedestal states the axioms in ℱ and checks the whole proof
   of the premise; so every axiom and definition is available in 𝒯 as well.
 
 ## 3. Primitive axioms and rules of MKTD1A (`mktd1/pedestal/05_rules.ML`, `06_definitions.ML`)
@@ -297,13 +297,10 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   global choice (`EpsChoiceAx`): ε-recursion on the ordinals enumerates V
   (`thm_universe_injects_into_ordinals`), which also gives the tightness of V
   (`thm_universal_class_is_tight`).
-- **Unchecked postulates.** `PedestalDefinitions.new_general_definition` emits a closed body as a
-  theorem without any conservativity check, so it is an axiom in all but name. Only the names in
-  `general_definition_allowlist` (`06_definitions.ML`) may use it: the reflective conditional schema `def_class_conditional`
-  and the reflective principle `axm_meta_conecessitation`. Generated reports mark them
-  "Postulated (Unchecked Pedestal Schema, Not Derived)". Each certificate retains its canonical
-  unchecked-postulate origin through aliases (`def_unchecked_assumption`); an alias name
-  cannot remove that dependency from `Thm.unchecked_assumptions`.
+- **No unchecked postulates** (since 2026-12-31). Every statement that the pedestal gives without premises is an axiom, a checked
+  definition or a definition schema of the lists above. Until then `new_general_definition` emitted two closed formulas without a check. Now
+  `def_class_conditional` is a theorem by the rule `IfDef`, and co-necessitation is the statement `stm_meta_conecessitation`,
+  which is true in the intended model and which no rule gives.
 - The pedestal compares formulas by their structure. The mutable equality hooks of the syntax
   modules do not control the comparisons in MP, Cut, DisjL and the quantifier rules;
   proof reconstruction uses the same immutable checks.
@@ -324,7 +321,6 @@ axioms, definitions and logical rules belong to 𝒯; only the reflection rules 
   must include `isSet(element)` as a top-level conjunct, matching the restriction of
   class comprehension. The exact built-in `def_omega` formula is a trusted exception.
   These syntactic checks are not a general conservativity proof.
-  The explicitly unchecked GeneralDef schemata above remain a separate mechanism.
 - **Named theorems** (#8220, operator 2026-12-09). `Thm.name_theorem nm th` enters a theorem the
   pedestal has already checked into a table inside `ThmWithPrf`, with its statement and proof,
   and returns the same statement proved by the citation `PThm_prf nm`. A citation concludes
@@ -657,9 +653,7 @@ cannot make a wrong statement accepted.
 - `program/mktd1/pedestal/00_preamble.ML` to `07_theorems.ML`: syntax, substitution and
   α-equivalence (`04_subst.ML`), the rules and axioms (`05_rules.ML`), the predefined pedestal
   definitions and the definition checker (`06_definitions.ML`), and the abstract type with its
-  checkers `check`, `slow_check`, `checkPipeline` (`07_theorems.ML`);
-- the unchecked postulates on `PedestalDefinitions.general_definition_allowlist`
-  (`06_definitions.ML`); `ThmWithPrf.unchecked_assumptions` reports which of them a proof uses.
+  checkers `check`, `slow_check`, `checkPipeline` (`07_theorems.ML`).
 
 **MKTD3.** A statement is accepted when `DependentTypeChecker.check ctx term stmt` succeeds.
 Trusted:
