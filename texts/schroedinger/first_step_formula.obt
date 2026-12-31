@@ -21,11 +21,11 @@ Schema decay_step_letters (D a e : Scalar) (D0 : 0 <= D) (D1 : D <= 1) (a0 : 0 <
     = e * D + (1 - D * D + e)      by algebra
     <= e * 1 + (1 - D * D + e)     by fle_add K (e * D) (e * 1) (1 - D * D + e) (fmul_le K D 1 e e0 D1)
     = 1 - D * D + (e + e)          by algebra ;
-Schema half_of_twice (y : Scalar) : half * (y + y) = y := calc half * (y + y) = half * y + half * y by algebra = y by fhalf_sum K y ;
+Schema twice_halved_back (y : Scalar) : half * (y + y) = y := calc half * (y + y) = half * y + half * y by algebra = y by fhalf_sum K y ;
 Section (M : Scalar) (M0 : 0 <= M) (d : (Pi (t : Scalar) -> Scalar)) (i : IsDecay K M d) ;
 let err h := (h * (h * (M * M))) ;
 Schema error_nonneg (h : Scalar) (h0 : 0 <= h) (n : Nat) : 0 <= powered K half (err h) n := (powered_nonneg K half (half_factor K) (err h) (fmul_nonneg K h (h * (M * M)) h0 (fmul_nonneg K h (M * M) h0 (fmul_nonneg K M M M0 M0))) n) ;
-Schema first_error (h : Scalar) (h0 : 0 <= h) : d h * (h * M) <= 1 - d h + err h :=
+Schema step_error_start (h : Scalar) (h0 : 0 <= h) : d h * (h * M) <= 1 - d h + err h :=
   calc d h * (h * M)
     = h * M * d h              by algebra
     <= h * M * 1               by fmul_le K (d h) 1 (h * M) (fmul_nonneg K h M h0 M0) (snd ((fst (snd i)) h h0))
@@ -39,7 +39,7 @@ Schema error_halves (u : Scalar) (n : Nat) : powered K half (err u) n + powered 
     = powered K half 1 n * err u + powered K half 1 n * err u
         by eq_map Scalar Scalar (z. z + z) (powered K half (err u) n) (powered K half 1 n * err u) (powered_times K half (err u) n)
     = half * ((powered K half 1 n * err u + powered K half 1 n * err u) + (powered K half 1 n * err u + powered K half 1 n * err u))
-        by eq_sym Scalar (half * ((powered K half 1 n * err u + powered K half 1 n * err u) + (powered K half 1 n * err u + powered K half 1 n * err u))) (powered K half 1 n * err u + powered K half 1 n * err u) (half_of_twice K (powered K half 1 n * err u + powered K half 1 n * err u))
+        by eq_sym Scalar (half * ((powered K half 1 n * err u + powered K half 1 n * err u) + (powered K half 1 n * err u + powered K half 1 n * err u))) (powered K half 1 n * err u + powered K half 1 n * err u) (twice_halved_back K (powered K half 1 n * err u + powered K half 1 n * err u))
     = half * (powered K half 1 n * err (u + u))   by algebra
     = powered K half (err (u + u)) (succ n)       by power_next K M M0 d i (err (u + u)) n ;
 abbrevFm ErrorBelow (n : Nat) (h : Scalar) := (d h * (h * M) <= 1 - d h + powered K half (err h) n) ;
@@ -49,7 +49,7 @@ Schema error_doubled (n : Nat) (u : Scalar) (u0 : 0 <= u) (l : ErrorBelow K M M0
     (eq_map2 Scalar Scalar Scalar (y. z. 1 - y + z) (d u * d u) (d (u + u)) (powered K half (err u) n + powered K half (err u) n) (powered K half (err (u + u)) (succ n)) (eq_sym Scalar (d (u + u)) (d u * d u) ((snd (fst i)) u u u0 u0)) (error_halves K M M0 d i u n))
     (decay_step_letters K (d u) (u * M) (powered K half (err u) n) (fst (fst ((fst (snd i)) u u0))) (snd ((fst (snd i)) u u0)) (fmul_nonneg K u M u0 M0) (error_nonneg K M M0 d i u u0 n) l)) ;
 Schema error_below (n : Nat) : (Forall (h : Scalar) (h0 : 0 <= h) -> ErrorBelow K M M0 d i n h) :=
-  (nat_rec (n. (Forall (h : Scalar) (h0 : 0 <= h) -> ErrorBelow K M M0 d i n h)) (fn (h : Scalar) (h0 : 0 <= h) => (first_error K M M0 d i h h0))
+  (nat_rec (n. (Forall (h : Scalar) (h0 : 0 <= h) -> ErrorBelow K M M0 d i n h)) (fn (h : Scalar) (h0 : 0 <= h) => (step_error_start K M M0 d i h h0))
     (n. r. (fn (h : Scalar) (h0 : 0 <= h) => (transport Scalar (z. ErrorBelow K M M0 d i (succ n) z) (half * h + half * h) h (fhalf_sum K h)
       (error_doubled K M M0 d i n (half * h) (fmul_nonneg K half h (fst (fhalf_pos K)) h0) (r (half * h) (fmul_nonneg K half h (fst (fhalf_pos K)) h0)))))) n) ;
 Schema decay_times_line (em : ExcludedMiddle) (complete : SupremumLaw K) (h : Scalar) (h0 : 0 <= h) : d h * (h * M) <= 1 - d h :=
