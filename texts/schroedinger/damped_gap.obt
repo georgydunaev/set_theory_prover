@@ -1,7 +1,7 @@
 # texts/schroedinger/damped_gap.obt
 # Two semigroups S and T with |S(t)|, |T(t)| <= e^(Mt) and S(h) x - T(h) x = h W x + o(h): the families d(t) S(t) and d(t) T(t) with d(t) = e^(-Mt) are contraction semigroups with
-# the same W. So Duhamel's formula (gap_duhamel.obt) holds for them (damped_duhamel). For S = e^(-t(-L + V)) with |V| <= M this replaces V by V + M >= 0.
 # the same W. So Duhamel's formula (gap_duhamel.obt) applies to them, see kernel_expansion.obt. For S = e^(-t(-L + V)) with |V| <= M this replaces V by V + M >= 0.
+use "gap_duhamel.obt";
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
