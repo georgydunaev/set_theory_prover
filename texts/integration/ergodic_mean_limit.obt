@@ -1,0 +1,50 @@
+# texts/integration/ergodic_mean_limit.obt
+# The mean ergodic theorem for averages F(k) of a bounded function, over an ergodic family of maps: the integrals of |F(k) - c| tend to 0 for one number c. For the thesis on Schroedinger operators (#19).
+#
+# How to read the names:
+#   IsErgodicFor P     each bounded integrable function that almost everywhere equals its shift by each map S with P(S) is almost everywhere a constant
+#   F k                a sequence of functions with |F k| <= C, a Cauchy sequence in the mean square (averages_cauchy.obt)
+#   (steady)           for each map S with P(S), F k (S x) - F k x tends to 0 for large k, uniformly in x
+# Proved:
+# - null_moved: if S keeps the integral, then the points that S moves into a null set form a null set;
+# - ergodic_mean_limit: there is c with |c| <= C such that for each e > 0 the integral of |F k - c| is at most e for some k.
+# [WHY] A limit in the mean square is the limit at almost every point for a subsequence. So it is bounded by C and does not change under S, almost everywhere.
+use "limited_functions.obt" ;
+use "l2_complete.obt" ;
+use "subsequences.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I) ;
+open normed_signs K ;
+let Has := (fn (f : NumFun K X) (t : Scalar) => IntegralIs K X L I f t) ;
+let Lim := (fn (f : NumFun K X) => IsLimited em K complete X L I w f) ;
+let Null := (fn (R : (Pi (x : X) -> prop)) => IsNull K X L I R) ;
+# Example: X the circle, P(S) for the rotation S by one angle that is no rational part of the full turn. Counterexample: the rotation by the half turn.
+abbrevFm IsErgodicFor (P : (Pi (S : (Pi (x : X) -> X)) -> prop)) := (Forall (f : NumFun K X) (l : Lim f) (h : (Forall (S : (Pi (x : X) -> X)) (p : P S) -> Null (fn (x : X) => Not (f (S x) = f x)))) -> (Exists (c : Scalar) * Null (fn (x : X) => Not (f x = c)))) ;
+Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) ;
+Schema null_moved (S : (Pi (x : X) -> X)) (keeps : KeepsIntegral em K complete X L I w S) (T : (Pi (x : X) -> prop)) (null : Null T) : Null (fn (x : X) => T (S x)) :=
+  (exists_elim (s. a. (null_subset K X L I (fn (x : X) => Not (SumsBounded K (fn (i : Nat) => |(s i) (S x)|)))
+      (levi_null em K complete X L I w cc (fn (i : Nat) (x : X) => (s i) (S x)) (fn (i : Nat) => I (s i)) (fn (i : Nat) => ((keeps (s i)) (I (s i))) (integral_is_simple em K complete X L I w (s i) ((fst (fst a)) i)))
+        (fn (i : Nat) => I (fn (x : X) => |(s i) x|)) (fn (i : Nat) => ((keeps (fn (x : X) => |(s i) x|)) (I (fn (x : X) => |(s i) x|))) (integral_is_simple em K complete X L I w (fn (x : X) => |(s i) x|) (simple_abs K X L I w (s i) ((fst (fst a)) i)))) (snd (fst a)))
+      (fn (x : X) => T (S x)) (fn (x : X) (t : T (S x)) => ((snd a) (S x)) t))) null) ;
+End ;
+Section (unit : (IntegralIs K X L I (fn (x : X) => (rone (ring K))) (rone (ring K)))) (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (P : (Pi (S : (Pi (x : X) -> X)) -> prop)) (keeps : (Forall (S : (Pi (x : X) -> X)) (p : P S) -> KeepsIntegral em K complete X L I w S))
+    (F : (Pi (n : Nat) -> NumFun K X)) (C : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (bound : (Forall (n : Nat) (x : X) -> (fle K (fabs K ((F n) x)) C))) ;
+Section (steady : (Forall (S : (Pi (x : X) -> X)) (p : P S) (e : Scalar) (e0 : 0 < e) -> Eventually (k. (Forall (x : X) -> |(F k) (S x) - (F k) x| <= e)))) ;
+Section (p : (Pi (n : Nat) -> Nat)) (sub : IsSubsequence p) (f : NumFun K X) (T : (Pi (x : X) -> prop)) (null : Null T) (lim : (Forall (x : X) (t : Not (T x)) -> TendsTo K (fn (n : Nat) => (F (p n)) x) (f x))) ;
+Schema limit_not_moved (S : (Pi (x : X) -> X)) (s : P S) (x : X) (a : Not (T x)) (b : Not (T (S x))) : f (S x) = f x :=
+  (eq_trans (calc f (S x) = f (S x) - f x + f x by algebra) (eq_trans (eq_map (z. z + f x) (tends_unique K (fn (n : Nat) => (F (p n)) (S x) - (F (p n)) x) (f (S x) - f x) 0
+      (tends_difference K (fn (n : Nat) => (F (p n)) (S x)) (fn (n : Nat) => (F (p n)) x) (f (S x)) (f x) ((lim (S x)) b) ((lim x) a))
+      (tends_along K (fn (n : Nat) => (F n) (S x) - (F n) x) 0 (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (k. (Forall (x : X) -> |(F k) (S x) - (F k) x| <= e)) (k. |(F k) (S x) - (F k) x - 0| <= e)
+        (k. o. (transport (z. |z| <= e) (calc (F k) (S x) - (F k) x = (F k) (S x) - (F k) x - 0 by algebra) (o x))) ((((steady S) s) e) e0))) p sub)))
+    (calc 0 + f x = f x by algebra))) ;
+Schema limit_below_bound (x : X) (a : Not (T x)) : |f x| <= C := (tends_le K (fn (n : Nat) => |(F (p n)) x|) (fn (n : Nat) => C) (|f x|) C (tends_abs K (fn (n : Nat) => (F (p n)) x) (f x) ((lim x) a)) (tends_constant K C) (fn (n : Nat) => ((bound (p n)) x))) ;
+let g := (fn (x : X) => clip K C (f x)) ;
+Schema clipped_limit_same (x : X) (a : Not (T x)) : g x = f x := (clip_inside K C (f x) (limit_below_bound em K complete X L I w unit cc P keeps F C C0 bound steady p sub f T null lim x a)) ;
+Schema moved_same (S : (Pi (x : X) -> X)) (s : P S) (x : X) (a : Not (T x)) (b : Not (T (S x))) : g (S x) = g x := (eq_map (z. clip K C z) (limit_not_moved em K complete X L I w unit cc P keeps F C C0 bound steady p sub f T null lim S s x a b)) ;
+Schema clipped_limit_not_moved (S : (Pi (x : X) -> X)) (s : P S) : Null (fn (x : X) => Not (g (S x) = g x)) :=
+  (null_subset K X L I (fn (x : X) => Or (T x) (T (S x))) (null_or K X L I w T null (fn (x : X) => T (S x)) (null_moved em K complete X L I w cc S ((keeps S) s) T null)) (fn (x : X) => Not (g (S x) = g x))
+    (fn (x : X) (n : Not (g (S x) = g x)) => (by_contradiction em (Or (T x) (T (S x))) (o. (n (moved_same em K complete X L I w unit cc P keeps F C C0 bound steady p sub f T null lim S s x (fn (t : T x) => (o (or_left t))) (fn (t : T (S x)) => (o (or_right t))))))))) ;
+End ;
+End ;
+End ;
+End ;
