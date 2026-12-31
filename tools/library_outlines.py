@@ -381,7 +381,7 @@ class MktdsOutline(Outlines):
                 self.sources_shown[first.rpartition(".")[0]] = statement.split("\f")
                 continue
             if kind == "Def":
-                name, file, notes = second, first.rpartition(".")[0], explained[second].split(" | ") if second in explained else []
+                name, file, notes = second, first.rpartition(".")[0], re.split(r" \| (?=Example: |Counterexample: )", explained[second]) if second in explained else []
             else:
                 name, file, notes = first, self.file_of(first), [second]
             if name in self.own:
