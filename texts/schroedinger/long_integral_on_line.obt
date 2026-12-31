@@ -51,6 +51,8 @@ Schema close_in_parts (u w : RealMap) (m r k x y : Scalar) (m0 : 0 <= m) (l : m 
 Schema doubled_near (x y g e : Scalar) (h : |x - y| <= half * e) (k : |y - g| <= half * e) : |(x + x) - (g + g)| <= e + e :=
   ((fn (n : |x - g| <= e) => (calc |(x + x) - (g + g)| = |(x - g) + (x - g)| by algebra <= |x - g| + |x - g| by fabs_triangle K (x - g) (x - g) <= e + e by fle_add_both K (|x - g|) e (|x - g|) e n n))
     (calc |x - g| = |(x - y) + (y - g)| by algebra <= |x - y| + |y - g| by fabs_triangle K (x - y) (y - g) <= half * e + half * e by fle_add_both K (|x - y|) (half * e) (|y - g|) (half * e) h k = e by fhalf_sum K e)) ;
+Schema difference_of_small (w v u k m : Scalar) (e : v = u) (h : |w| <= k) (j : |v| <= k) (l : k <= m) : |w - u| <= m + m :=
+  (transport Scalar (z. |w - z| <= m + m) v u e (calc |w - v| <= |w| + | -(v)| by fabs_triangle K w (-(v)) <= m + m by fle_add_both K (|w|) m (| -(v)|) m (fle_trans K (|w|) k m h l) (fle_eq K (|v|) (| -(v)|) m m (eq_sym Scalar (| -(v)|) (|v|) (fabs_neg K v)) (refl m) (fle_trans K (|v|) k m j l)))) ;
 Schema curve_of_continuous (V : RealMap) (c : IsContinuousMap K Line Line V) (a b : Scalar) : CurveContinuous K Line V a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. h. (exists_intro (d. Both (0 < d) (CurveNear K Line V a b r e d)) d
     (both (0 < d) (CurveNear K Line V a b r e d) (fst h) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) => (fst ((snd h) s l)))))) (((c r) e) e0))) ;
@@ -60,4 +62,49 @@ Schema even_overtimes (d : RealMap) (c : Scalar) (q : RealMap) (t : Scalar) : (o
   (eq_trans Scalar (d (|c * (0 - t)|) * q (|0 - t|)) (d (|c * t|) * q (|0 - t|)) (d (|c * t|) * q (|t|))
     (eq_map Scalar Scalar (z. d z * q (|0 - t|)) (|c * (0 - t)|) (|c * t|) (eq_trans Scalar (|c * (0 - t)|) (| -(c * t)|) (|c * t|) (eq_map Scalar Scalar (z. |z|) (c * (0 - t)) (-(c * t)) (calc c * (0 - t) = -(c * t) by algebra)) (fabs_neg K (c * t))))
     (eq_map Scalar Scalar (z. d (|c * t|) * q z) (|0 - t|) (|t|) (eq_trans Scalar (|0 - t|) (| -(t)|) (|t|) (eq_map Scalar Scalar (z. |z|) (0 - t) (-(t)) (calc 0 - t = -(t) by algebra)) (fabs_neg K t)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
+  (c : (rel (ring K))) (c0 : flt K (rzero (ring K)) c) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let count n := (psum K (fn (i : Nat) => 1) n) ;
+Section (q : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (qc : IsContinuousMap K (fieldNormed K) (fieldNormed K) (fn (s : (rel (ring K))) => q (|s|)))
+  (C : (rel (ring K))) (C0 : 0 <= C) (b : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) -> |q t| <= C)) ;
+let V := (overTimes K d c q) ;
+let cut n := (fn (s : Scalar) => (overTimes K d c q) s * plateau K (fieldNormed K) (count n) s) ;
+Schema rate_slope : BumpSlope K Line (fn (s : Scalar) => d (|c * s|)) c :=
+  (fn (s t : Scalar) => (fle_trans K (|d (|c * s|) - d (|c * t|)|) (1 * |c * s - c * t|) (c * |s - t|) ((decay_abs_slope em K complete d i) (c * s) (c * t))
+    (fle_of_eq K (1 * |c * s - c * t|) (c * |s - t|) (eq_trans Scalar (1 * |c * s - c * t|) (|c * s - c * t|) (c * |s - t|) (calc 1 * |c * s - c * t| = |c * s - c * t| by algebra)
+      (eq_trans Scalar (|c * s - c * t|) (|c * (s - t)|) (c * |s - t|) (eq_map Scalar Scalar (z. |z|) (c * s - c * t) (c * (s - t)) (calc c * s - c * t = c * (s - t) by algebra))
+        (eq_trans Scalar (|c * (s - t)|) (|c| * |s - t|) (c * |s - t|) (fabs_mul K c (s - t)) (eq_map Scalar Scalar (z. z * |s - t|) (|c|) c (fabs_of_nonneg K c (fst c0))))))))) ;
+Schema over_times_continuous : IsContinuousMap K Line Line V :=
+  (fn (s : Scalar) => times_continuous K Line Line (fn (s : Scalar) => d (|c * s|)) (fn (s : Scalar) => q (|s|)) s ((slope_is_continuous K Line (fn (s : Scalar) => d (|c * s|)) c (fst c0) (rate_slope em K complete d i c c0 q qc C C0 b)) s) (qc s)) ;
+Schema cut_continuous (n : Nat) : IsContinuousMap K Line Line (cut n) :=
+  (fn (s : Scalar) => times_continuous K Line Line V (fn (s : Scalar) => plateau K Line (count n) s) s ((over_times_continuous em K complete d i c c0 q qc C C0 b) s) ((slope_is_continuous K Line (fn (s : Scalar) => plateau K Line (count n) s) 1 (fst (fzero_lt_one K)) (plateau_slope K Line (count n))) s)) ;
+Schema over_times_size (s : Scalar) : |V s| <= C * d (|c * s|) :=
+  ((fn (d0 : 0 <= d (|c * s|)) => (calc |d (|c * s|) * q (|s|)| = |d (|c * s|)| * |q (|s|)| by fabs_mul K (d (|c * s|)) (q (|s|)) = d (|c * s|) * |q (|s|)| by fabs_of_nonneg K (d (|c * s|)) d0
+    <= d (|c * s|) * C by fmul_le K (|q (|s|)|) C (d (|c * s|)) d0 (b (|s|) (fabs_nonneg K s)) = C * d (|c * s|) by algebra)) (decay_nonneg K d i (|c * s|) (fabs_nonneg K (c * s)))) ;
+Schema cut_times_size (n : Nat) (s : Scalar) : |(cut n) s| <= C * d (|c * s|) :=
+  (calc |V s * plateau K Line (count n) s| = |V s| * |plateau K Line (count n) s| by fabs_mul K (V s) (plateau K Line (count n) s) = |V s| * plateau K Line (count n) s by fabs_of_nonneg K (plateau K Line (count n) s) (plateau_nonneg K Line (count n) s)
+    <= |V s| * 1 by fmul_le K (plateau K Line (count n) s) 1 (|V s|) (fabs_nonneg K (V s)) (plateau_le_one K Line (count n) s) = |V s| by algebra <= C * d (|c * s|) by over_times_size em K complete d i c c0 q qc C C0 b s) ;
+Schema cut_times_bounded (n : Nat) (s : Scalar) : |(cut n) s| <= C :=
+  (fle_trans K (|(cut n) s|) (C * d (|c * s|)) C (cut_times_size em K complete d i c c0 q qc C C0 b n s)
+    (calc C * d (|c * s|) <= C * 1 by fmul_le K (d (|c * s|)) 1 C C0 (decay_le_one K d i (|c * s|) (fabs_nonneg K (c * s))) = C by algebra)) ;
+Schema cut_times_vanishes (n : Nat) : VanishesFrom K Line (cut n) (count n + 1) :=
+  (fn (s : Scalar) (l : count n + 1 <= |s|) => eq_trans Scalar (V s * plateau K Line (count n) s) (V s * 0) 0 (eq_map Scalar Scalar (z. V s * z) (plateau K Line (count n) s) 0 ((plateau_vanishes K Line (count n)) s l)) (calc V s * 0 = 0 by algebra)) ;
+Schema cut_times_even (n : Nat) (s : Scalar) : (cut n) (0 - s) = (cut n) s :=
+  (eq_trans Scalar (V (0 - s) * plateau K Line (count n) (0 - s)) (V s * plateau K Line (count n) (0 - s)) (V s * plateau K Line (count n) s)
+    (eq_map Scalar Scalar (z. z * plateau K Line (count n) (0 - s)) (V (0 - s)) (V s) (even_overtimes em K complete d c q s)) (eq_map Scalar Scalar (z. V s * z) (plateau K Line (count n) (0 - s)) (plateau K Line (count n) s) (even_plateau em K complete (count n) s))) ;
+Schema overtimes_later (t : Scalar) (t0 : 0 <= t) : V t = d (c * t) * q t :=
+  (eq_trans Scalar (d (|c * t|) * q (|t|)) (d (c * t) * q (|t|)) (d (c * t) * q t) (eq_map Scalar Scalar (z. d z * q (|t|)) (|c * t|) (c * t) (fabs_of_nonneg K (c * t) (fmul_nonneg K c t (fst c0) t0))) (eq_map Scalar Scalar (z. d (c * t) * q z) (|t|) t (fabs_of_nonneg K t t0))) ;
+Schema cut_agrees (n : Nat) (t : Scalar) (t0 : 0 <= t) (l : t <= count n) : (cut n) t = d (c * t) * q t :=
+  (eq_trans Scalar (V t * plateau K Line (count n) t) (V t * 1) (d (c * t) * q t) (eq_map Scalar Scalar (z. V t * z) (plateau K Line (count n) t) 1 (plateau_one K Line (count n) t (fle_eq K t (|t|) (count n) (count n) (eq_sym Scalar (|t|) t (fabs_of_nonneg K t t0)) (refl (count n)) l)))
+    (eq_trans Scalar (V t * 1) (V t) (d (c * t) * q t) (calc V t * 1 = V t by algebra) (overtimes_later em K complete d i c c0 q qc C C0 b t t0))) ;
+Schema cut_far_size (n : Nat) (t : Scalar) (t0 : 0 <= t) (l : count n <= t) : C * d (|c * t|) <= C * d (c * count n) :=
+  (fmul_le K (d (|c * t|)) (d (c * count n)) C C0 (decay_falls K d i (c * count n) (|c * t|) (fmul_nonneg K c (count n) (fst c0) (ones_nonneg K Line n)) (fle_trans K (c * count n) (c * t) (|c * t|) (fmul_le K (count n) t c (fst c0) l) (fle_abs K (c * t))))) ;
+Schema cut_differs (n : Nat) (t : Scalar) (t0 : 0 <= t) (l : count n <= t) : |(cut n) t - d (c * t) * q t| <= C * d (c * count n) + C * d (c * count n) :=
+  (difference_of_small em K complete ((cut n) t) (V t) (d (c * t) * q t) (C * d (|c * t|)) (C * d (c * count n)) (overtimes_later em K complete d i c c0 q qc C C0 b t t0)
+    (cut_times_size em K complete d i c c0 q qc C C0 b n t) (over_times_size em K complete d i c c0 q qc C C0 b t) (cut_far_size em K complete d i c c0 q qc C C0 b n t t0 l)) ;
+End ;
 End ;
