@@ -110,3 +110,38 @@ Schema integral_within (h : Scalar) (h0 : 0 <= h) (n : Nat) (k : Vec E) (o : Dua
           (sub_falls K E (g k y * |y|_E * expTerm K (h * t) (succ n)) 0 (g k y * |y|_E * expTerm K (h * 0) (succ n)) (fmul_nonneg (fmul_nonneg (o y a) (norm_nonneg K E y)) (exp_term_nonneg K (h * 0) (fmul_nonneg h0 (fle_refl K 0)) (succ n)))))))
       (integral_through em K E (alongVector K E (x. y. g x y) y) (along_linear K E (x. y. g x y) ig y) (|y|_E * |y|_E) (fmul_nonneg (norm_nonneg K E y) (norm_nonneg K E y)) (along_bounded K E (x. y. g x y) ig y) u 0 t z i)))) ;
 End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (N : (Pi (k : (el (vecs E))) -> prop)) ;
+open normed_signs K ;
+Schema within_turned (c : Scalar) (k w : Vec E) (h : IsWithin K E (x. y. g x y) ig N c k (-_E w)) : IsWithin K E (x. y. g x y) ig N c k w :=
+  (fn (y : Vec E) (a : N y) => (fle_eq (eq_trans (eq_map (z. |z|) (form_left_opposite K E (x. y. g x y) ig w y)) (fabs_neg K (g w y))) (refl (c * g k y)) (h y a))) ;
+Schema same_linear : IsLinear K E E (fn (x : Vec E) => x) := (both (fn (x y : Vec E) => (refl (x +_E y))) (fn (c : Scalar) (x : Vec E) => (refl (c \Scaling_E x)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : (SupremumLaw K)) (P : TimeFamily K E) (lP : FamilyLinear K E P) (sP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (c : IsContraction K E P)
+  (V : Fun K E E) (lV : IsLinear K E E V) (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (v : BoundedBy K E E V h) (b : (rel (ring K))) (b0 : (fle K (rzero (ring K)) b))
+  (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (N : (Pi (k : (el (vecs E))) -> prop))
+  (kP : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) -> KeepsCone K E (fn (x : (el (vecs E))) => DualCone K E (x. y. g x y) ig N x) (P t)))
+  (vN : (Forall (x : (el (vecs E))) (o : DualCone K E (x. y. g x y) ig N x) -> IsWithin K E (x. y. g x y) ig N h x (V x))) ;
+open normed_signs K ;
+let LiesWithin c k w := (IsWithin K E (x. y. g x y) ig N c k w) ;
+let Dual := (fn (x : Vec E) => DualCone K E (x. y. g x y) ig N x) ;
+Section (A : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP c V lV h h0 v b b0 A) (x : (el (vecs E))) (o : DualCone K E (x. y. g x y) ig N x) ;
+Schema integrand_within (n : Nat) (H : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x))) (t : Scalar) (tb : t <= b) (s : Scalar) (s0 : 0 <= s) (st : s <= t) :
+    LiesWithin (h * expTerm K (h * s) n) ((P t) x) ((duhamelCurve K E P V (A n) t x) s) :=
+  (transport (z. LiesWithin z ((P t) x) ((duhamelCurve K E P V (A n) t x) s)) (calc 1 * (h * expTerm K (h * s) n) = h * expTerm K (h * s) n by algebra)
+    (transport (z. LiesWithin (1 * (h * expTerm K (h * s) n)) z ((duhamelCurve K E P V (A n) t x) s)) (eq_trans (eq_sym ((snd sP) (t - s) s (fsub_nonneg st) s0 x)) (eq_map (z. (P z) x) (calc t - s + s = t by algebra)))
+      (within_by_cone K E (x. y. g x y) ig N (P (t - s)) (lP (t - s)) (kP (t - s) (fsub_nonneg st)) (h * expTerm K (h * s) n) ((P s) x) (V (((A n) s) x))
+        (within_through K E (x. y. g x y) ig N V (fn (x : Vec E) => x) lV (same_linear K E (x. y. g x y) ig N) h vN (expTerm K (h * s) n) ((P s) x) (((A n) s) x) (H s s0 (fle_trans st tb)))))) ;
+# |A(n)(t) x| <= (h t)^n/n! P(t) x for x >= 0 and 0 <= t <= b
+Schema dyson_term_within (n : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x)) :=
+  (nat_rec (n. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> LiesWithin (expTerm K (h * t) n) ((P t) x) (((A n) t) x)))
+    (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (transport (z. LiesWithin 1 ((P t) x) z) (eq_sym ((fst a) t x)) (within_itself K E (x. y. g x y) ig N ((P t) x) (kP t t0 x o))))
+    (n. H. (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => (within_turned K E (x. y. g x y) ig N (expTerm K (h * t) (succ n)) ((P t) x) (((A (succ n)) t) x)
+      (integral_within em K complete E (x. y. g x y) ig N h h0 n ((P t) x) (kP t t0 x o) t t0 (duhamelCurve K E P V (A n) t x)
+        (integrand_continuous em K E complete P lP sP cP c V lV h h0 v b b0 (A n) (fst ((snd a) n)) t tb x)
+        (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (integrand_within em K E complete P lP sP cP c V lV h h0 v b b0 (x. y. g x y) ig N kP vN A a x o n H t tb s s0 st))
+        (-_E (((A (succ n)) t) x)) ((snd ((snd a) n)) t t0 tb x)))))
+    n) ;
+End ;
+End ;
