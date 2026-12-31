@@ -169,7 +169,7 @@ class Parser:
 
     def atomic_pattern_begins(self, ahead=0):
         kind, value, *_ = self.toks[self.i + ahead]
-        return kind in ("name", "number", "string", "char") and value not in INFIX or kind == "word" and value in ("(", "[", "{", "_", "op")
+        return kind in ("number", "string", "char") or kind == "name" and value not in INFIX or kind == "word" and value in ("(", "[", "{", "_", "op")
 
     def atomic_pattern(self):
         line, (kind, value, *_) = self.line, self.toks[self.i]

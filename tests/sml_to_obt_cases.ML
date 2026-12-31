@@ -38,6 +38,7 @@ struct
 
   (* first cases before later ones, numbers and texts as cases *)
   fun kind 0 = "zero" | kind 1 = "one" | kind n = if n < 10 then "small" else "large"
+  fun sign "-" = 1 | sign _ = 2
   fun both (Red, "red") = 1 | both (Blue 3, _) = 2 | both (Blue n, "blue") = n | both (_, "green") = 4 | both (c, s) = if c = Green then 5 else size s
   fun signs [#"a", #"b"] = 1 | signs (#"a" :: rest) = 2 + signs rest | signs (_ :: _) = 10 | signs [] = 0
   fun third (_ :: _ :: x :: _) = SOME x | third _ = NONE
@@ -82,7 +83,7 @@ struct
       numbers [seven, low, high, one, two], numbers (composed plusTwo 1 :: pick true [1, 2, 3] @ pick false [1, 2, 3]),
       numbers (List.map (curried 1 2) [3, 4]), shown (changed {row = 1, column = 2, name = "p"}),
       (case flipped (flipped (1, "one")) of (n, s) => number n ^ s), truth ((1, ["a"], SOME Red) = (1, ["a"], SOME Red)),
-      truth ({row = 1, name = "a"} = {row = 1, name = "b"}), truth (Blue 1 <> Blue 2), numbers (List.rev (List.concat [[1], [], [2, 3]])),
+      truth ({row = 1, name = "a"} = {row = 1, name = "b"}), truth (Blue 1 <> Blue 2), numbers [sign "-", sign "a"], numbers (List.rev (List.concat [[1], [], [2, 3]])),
       truth (ListPair.all (op =) ([1, 2], [1, 2])), number (List.length (ListPair.zip ([1, 2, 3], ["a", "b"]))),
       (case List.partition (fn n => n > 2) [1, 2, 3, 4] of (a, b) => numbers a ^ numbers b), "\"\\\n" ]
   fun main (_ : string) = String.concatWith "\n" (lines ())
