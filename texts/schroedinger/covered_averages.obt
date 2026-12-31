@@ -46,6 +46,11 @@ open normed_signs K ;
 # Example: H(g, x) = k(x) for all g, with e = 0 and h = J(w) k. Counterexample: H(g, x) = 1 for g > 0 and 0 for g <= 0 on the line, c = 1, and E(1) = 1.
 abbrevFm HasNearMean (e : Scalar) (w : NumFun K (Vec F)) :=
   (Exists (h : NumFun K Om) * Both (IntegralIs K Om LO E h (J w * c)) (Forall (x : Om) (a : Scalar) (i : IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (g : Vec F) => w g * H g x) a) -> |a - h x| <= e * J w)) ;
+# from each bump u >= 0 a part with a near mean can be taken away, such that the rest is 0 on A
+# Example: A empty: nothing is taken away. Also a small ball A, if H(g, x) hardly depends on g there.
+# Counterexample: A = [-1, 1] on the line, H(g, x) = 1 for g > 0 and 0 for g <= 0, c = 1 and e = 0.
+abbrevFm IsClearable (e : Scalar) (A : (Pi (g : Vec F) -> prop)) := (Forall (u : NumFun K (Vec F)) (b : IsBump K F u) (u0 : (Forall (g : Vec F) -> 0 <= u g)) ->
+  (Exists (r : NumFun K (Vec F)) * Both (Both (IsBump K F r) (Forall (g : Vec F) -> Both (0 <= r g) (r g <= u g))) (Both (Forall (g : Vec F) (a : A g) -> r g = 0) (HasNearMean K F J Om LO E H c e (fn (g : Vec F) => u g - r g))))) ;
 End ;
 
 Section (K : OrderedField) ;
@@ -125,9 +130,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F :
 open normed_signs K ;
 let Bump := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
 let NearMean e w := (HasNearMean K F J Om LO E H c e w) ;
-# from each bump u >= 0 a part with a near mean can be taken away, such that the rest is 0 on A
-let CanClear := (fn (e : Scalar) (A : (Pi (g : Vec F) -> prop)) => (Forall (u : NumFun K (Vec F)) (b : IsBump K F u) (u0 : (Forall (g : Vec F) -> 0 <= u g)) ->
-  (Exists (r : NumFun K (Vec F)) * Both (Both (IsBump K F r) (Forall (g : Vec F) -> Both (0 <= r g) (r g <= u g))) (Both (Forall (g : Vec F) (a : A g) -> r g = 0) (NearMean e (fn (g : Vec F) => u g - r g)))))) ;
+let CanClear e A := (IsClearable K F J Om LO E H c e A) ;
 Schema clear_part (e : Scalar) (A B : (Pi (g : Vec F) -> prop)) (i : (Forall (g : Vec F) (a : A g) -> B g)) (h : CanClear e B) : CanClear e A :=
   (fn (u : NumFun K (Vec F)) (b : IsBump K F u) (u0 : (Forall (g : Vec F) -> 0 <= u g)) => (exists_elim (r. o. (exists_intro (r. Both (Both (IsBump K F r) (Forall (g : Vec F) -> Both (0 <= r g) (r g <= u g))) (Both (Forall (g : Vec F) (a : A g) -> r g = 0) (NearMean e (fn (g : Vec F) => u g - r g)))) r
     (both _ _ (fst o) (both _ _ (fn (g : Vec F) (a : A g) => (fst (snd o)) g (i g a)) (snd (snd o)))))) (h u b u0))) ;
@@ -165,6 +168,10 @@ Schema clear_small (A : (Pi (g : Vec F) -> prop)) (small : IsSmallSet K F (inv s
           (mean_of_piece em K complete F J S Om LO E SO H c mean e (fn (g : Vec F) => u g - u g) (bump_difference K F u u b b) (fn (g : Vec F) => (fle_of_eq K 0 (u g - u g) (calc 0 = u g - u g by algebra))) 0_F
             (fn (g : Vec F) (x : Om) => (zero_times_below K (u g - u g) (|H g x - H 0_F x|) e (calc u g - u g = 0 by algebra))))))))
     (em (Exists (p : Vec F) * A p)))) ;
+Schema clear_covered (A : (Pi (g : Vec F) -> prop)) (o : CoveredBy K F (inv s) A) : CanClear e A :=
+  (o (fn (A : (Pi (g : Vec F) -> prop)) => CanClear e A)
+    (both _ _ (fn (A B : (Pi (g : Vec F) -> prop)) (i : (Forall (g : Vec F) (a : A g) -> B g)) (h : CanClear e B) => clear_part em K complete F J S Om LO E SO H c mean val e A B i h) (fn (A B : (Pi (g : Vec F) -> prop)) (h : CanClear e A) (k : CanClear e B) => clear_union em K complete F J S Om LO E SO H c mean val e A B h k))
+    (fn (A : (Pi (g : Vec F) -> prop)) (small : IsSmallSet K F (inv s) A) => clear_small em K complete F J S Om LO E SO H c mean val e s s0 l A small)) ;
 End ;
 Section (cov : (Forall (e : (rel (ring K))) (e0 : (flt K (rzero (ring K)) e)) (R : (rel (ring K))) (R0 : (fle K (rzero (ring K)) R)) -> CoveredBy K F e (ballSet K F R)))
   (steady : (Forall (e : (rel (ring K))) (e0 : (flt K (rzero (ring K)) e)) -> (Exists (r : (rel (ring K))) * Both (flt K (rzero (ring K)) r) (Forall (g g' : (el (vecs F))) (x : Om) (h : (fle K (norm F (nsub K F g g')) r)) -> (fle K (fabs K (rsub (ring K) (H g x) (H g' x))) e))))) ;
@@ -175,9 +182,7 @@ Schema mean_of_bump (e : Scalar) (e0 : 0 < e) (w : NumFun K (Vec F)) (b : IsBump
     obtain (q : Scalar) where q0 : 0 < q and l : (Forall (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= q) -> |H g x - H g' x| <= e) by steady e e0
     obtain (s : Scalar) where s0 : 0 < s and sq : inv s * (1 + 1) <= q by narrow_enough K q q0
     obtain (r : NumFun K (Vec F)) where o : Both (IsBump K F r) (Forall (g : Vec F) -> Both (0 <= r g) (r g <= w g)) and o' : Both (Forall (g : Vec F) (a : (ballSet K F R) g) -> r g = 0) (NearMean e (fn (g : Vec F) => w g - r g))
-      by ((cov (inv s) (finv_pos K s s0) R (snd R0)) (fn (A : (Pi (g : Vec F) -> prop)) => CanClear e A)
-        (both _ _ (fn (A B : (Pi (g : Vec F) -> prop)) (i : (Forall (g : Vec F) (a : A g) -> B g)) (h : CanClear e B) => clear_part em K complete F J S Om LO E SO H c mean val e A B i h) (fn (A B : (Pi (g : Vec F) -> prop)) (h : CanClear e A) (k : CanClear e B) => clear_union em K complete F J S Om LO E SO H c mean val e A B h k))
-        (fn (A : (Pi (g : Vec F) -> prop)) (small : IsSmallSet K F (inv s) A) => clear_small em K complete F J S Om LO E SO H c mean val e s s0 (fn (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= inv s * (1 + 1)) => l g g' x (fle_trans K (|g -_F g'|_F) (inv s * (1 + 1)) q h sq)) A small)) w b w0
+      by (clear_covered em K complete F J S Om LO E SO H c mean val e s s0 (fn (g g' : Vec F) (x : Om) (h : |g -_F g'|_F <= inv s * (1 + 1)) => l g g' x (fle_trans K (|g -_F g'|_F) (inv s * (1 + 1)) q h sq)) (ballSet K F R) (cov (inv s) (finv_pos K s s0) R (snd R0))) w b w0
     have z : (Forall (g : Vec F) -> r g = 0) by (fn (g : Vec F) => (or_elim (|g|_F <= R) (R < |g|_F) (r g = 0) (a. (fst o') g a) (a. (fle_antisym K (r g) 0 (transport Scalar (z. r g <= z) (w g) 0 ((snd far) g (fst a)) (snd ((snd o) g))) (fst ((snd o) g)))) (fle_or_lt K (|g|_F) R)))
     show NearMean e w by (mean_of_same em K complete F J S Om LO E SO H c mean e (fn (g : Vec F) => w g - r g) w (bump_difference K F w r b (fst o))
       (fn (g : Vec F) => (eq_trans Scalar (w g - r g) (w g - 0) (w g) (eq_map Scalar Scalar (z. w g - z) (r g) 0 (z g)) (calc w g - 0 = w g by algebra))) (snd o'))
