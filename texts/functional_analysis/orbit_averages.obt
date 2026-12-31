@@ -42,6 +42,15 @@ Schema weighted_change_size (c d : Scalar) (v w : Vec E) (M p q r : Scalar) (l :
 Schema share_size (N m d s : Scalar) (l : |s| < d) (N0 : 0 <= N) (m0 : 0 <= m) (e : Scalar) (h : N * m * d <= e) : N * |s| * m <= e :=
   (calc N * |s| * m = N * m * |s| by algebra <= N * m * d by fmul_le K (|s|) d (N * m) (fmul_nonneg K N m N0 m0) (fst l) <= e by h) ;
 Schema zero_weight (c : Scalar) (v : Vec E) (e : c = 0) : c \Scaling_E v =_E 0_E := (eq_trans (Vec E) (c \Scaling_E v) (0 \Scaling_E v) 0_E (eq_map Scalar (Vec E) (r. r \Scaling_E v) c 0 e) (zero_scaled K E v)) ;
+# a = 0 outside of [-d, d], |a| <= C/d, and the integral of a(t) x is x for each vector x.
+# Example: a(t) = max(0, 1 - |t|/d)/d, with C = 1.
+# Counterexample: a(t) = max(0, 1 - |t|/d), for d ≠ 1, as its integral is d.
+abbrevFm IsShortWeight (C d : Scalar) (a : RealMap) := (Both (Both (Forall (t : Scalar) (l : d <= |t|) -> a t = 0) (Forall (t : Scalar) -> d * |a t| <= C))
+  (Forall (x : Vec E) -> IsFullIntegral K E (fn (t : Scalar) => a t \Scaling_E x) x)) ;
+# A class of weights that has a short weight for each length d, all with one C.
+# Example: the smooth functions of compact support.
+# Counterexample: the constants.
+abbrevFm HasShortWeights (Lt : (Pi (a : RealMap) -> prop)) := (Exists (C : Scalar) * Both (0 <= C) (Forall (d : Scalar) (d0 : 0 < d) -> (Exists (a : RealMap) * Both (Lt a) (IsShortWeight K E C d a)))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (U : TimeFamily K E) (u : IsContractionGroup K E U) ;
@@ -179,12 +188,7 @@ End ;
 Schema orbit_average_slope (a a' : RealMap) (s : HasGoodSlope K a a') (x v w : Vec E) (i : Av a x v) (j : Av a' x w) : HasSlope0 K E U v w :=
   (exists_elim (N. g. exists_elim (M. g'. exists_elim (D. q. average_slope_by em K complete E U u a a' N M D g g' q x v w i j) (snd s)) (snd (fst s))) (fst (fst s))) ;
 
-# ---- averages with a weight near 0 come near to x ----
-# a = 0 outside of [-d, d], |a| <= C/d, and the integral of a(t) x is x for each vector x.
-# Example: a(t) = max(0, 1 - |t|/d)/d, with C = 1.
-# Counterexample: a(t) = max(0, 1 - |t|/d), for d ≠ 1, as its integral is d.
-abbrevFm IsShortWeight (C d : Scalar) (a : RealMap) := (Both (Both (Forall (t : Scalar) (l : d <= |t|) -> a t = 0) (Forall (t : Scalar) -> d * |a t| <= C))
-  (Forall (x : Vec E) -> IsFullIntegral K E (fn (t : Scalar) => a t \Scaling_E x) x)) ;
+# ---- short weights ----
 Schema peak_bound (C d m : Scalar) (d0 : 0 < d) (l : d * m <= C) : m <= inv d * C :=
   (calc m = 1 * m by algebra = inv d * d * m by sym finv_left K d (fpos_ne_zero K d d0) at 1 = inv d * (d * m) by algebra <= inv d * C by fmul_le K (d * m) C (inv d) (fst (finv_pos K d d0)) l) ;
 Schema peak_length (C d q : Scalar) (d0 : 0 < d) : (d + d) * (inv d * C * q) = (C + C) * q :=
@@ -197,7 +201,7 @@ Schema average_distance (a : RealMap) (x v : Vec E) (i : Av a x v) (j : IsFullIn
     (fn (t : Scalar) => weighted_gap em K complete E U u (a t) ((U t) x) x)
     (full_sum em K complete E (curve a x) (fn (t : Scalar) => -_E (a t \Scaling_E x)) v (-_E x) i
       (full_through em K complete E (fn (x : Vec E) => -_E x) (minus_linear em K E) 1 (fst (fzero_lt_one K)) (minus_bounded em K E) (fn (t : Scalar) => a t \Scaling_E x) x j))) ;
-Schema peak_curve_small (C d q : Scalar) (d0 : 0 < d) (C0 : 0 <= C) (q0 : 0 <= q) (a : RealMap) (k : IsShortWeight em K complete E U u C d a) (x : Vec E) (n : (Forall (t : Scalar) (l : |t| < d) -> IsNear K E q ((U t) x) x)) (t : Scalar)
+Schema peak_curve_small (C d q : Scalar) (d0 : 0 < d) (C0 : 0 <= C) (q0 : 0 <= q) (a : RealMap) (k : IsShortWeight K E C d a) (x : Vec E) (n : (Forall (t : Scalar) (l : |t| < d) -> IsNear K E q ((U t) x) x)) (t : Scalar)
   : |a t \Scaling_E ((U t) x -_E x)|_E <= inv d * C * q :=
   ((fn (m0 : 0 <= inv d * C) => or_elim (d <= |t|) (|t| < d) (|a t \Scaling_E ((U t) x -_E x)|_E <= inv d * C * q)
     (l. fle_trans K (|a t \Scaling_E ((U t) x -_E x)|_E) 0 (inv d * C * q) (fle_of_eq K (|a t \Scaling_E ((U t) x -_E x)|_E) 0
@@ -206,17 +210,13 @@ Schema peak_curve_small (C d q : Scalar) (d0 : 0 < d) (C0 : 0 <= C) (q0 : 0 <= q
     (l. calc |a t \Scaling_E ((U t) x -_E x)|_E = |a t| * |(U t) x -_E x|_E by norm_scaled K E (a t) ((U t) x -_E x)
       <= inv d * C * q by fmul_le_both K (|a t|) (inv d * C) (|(U t) x -_E x|_E) q (fabs_nonneg K (a t)) (peak_bound em K complete E U u C d (|a t|) d0 ((snd (fst k)) t)) (norm_nonneg K E ((U t) x -_E x)) (n t l))
     (fle_or_lt K d (|t|))) (fmul_nonneg K (inv d) C (fst (finv_pos K d d0)) C0)) ;
-Schema orbit_average_near (C d q : Scalar) (d0 : 0 < d) (C0 : 0 <= C) (q0 : 0 <= q) (a : RealMap) (k : IsShortWeight em K complete E U u C d a) (x v : Vec E) (n : (Forall (t : Scalar) (l : |t| < d) -> IsNear K E q ((U t) x) x)) (i : Av a x v)
+Schema orbit_average_near (C d q : Scalar) (d0 : 0 < d) (C0 : 0 <= C) (q0 : 0 <= q) (a : RealMap) (k : IsShortWeight K E C d a) (x v : Vec E) (n : (Forall (t : Scalar) (l : |t| < d) -> IsNear K E q ((U t) x) x)) (i : Av a x v)
   : IsNear K E ((C + C) * q) v x :=
   (transport Scalar (z. IsNear K E z v x) ((d + d) * (inv d * C * q)) ((C + C) * q) (peak_length em K complete E U u C d q d0)
     (full_bound em K complete E (fn (t : Scalar) => a t \Scaling_E ((U t) x -_E x)) (v -_E x) d (inv d * C * q) (fst d0)
       (fn (t : Scalar) (l : d <= |t|) => zero_weight K E (a t) ((U t) x -_E x) ((fst (fst k)) t l))
       (fn (t : Scalar) => peak_curve_small em K complete E U u C d q d0 C0 q0 a k x n t) (average_distance em K complete E U u a x v i ((snd k) x)))) ;
-# A class of weights that has a short weight for each length d, all with one C.
-# Example: the smooth functions of compact support.
-# Counterexample: the constants.
-abbrevFm HasShortWeights (Lt : (Pi (a : RealMap) -> prop)) := (Exists (C : Scalar) * Both (0 <= C) (Forall (d : Scalar) (d0 : 0 < d) -> (Exists (a : RealMap) * Both (Lt a) (IsShortWeight em K complete E U u C d a)))) ;
-Schema averages_come_near (Lt : (Pi (a : RealMap) -> prop)) (p : HasShortWeights em K complete E U u Lt) (x : Vec E) (e : Scalar) (e0 : 0 < e)
+Schema averages_come_near (Lt : (Pi (a : RealMap) -> prop)) (p : HasShortWeights K E Lt) (x : Vec E) (e : Scalar) (e0 : 0 < e)
   : (Exists (a : RealMap) * Both (Lt a) (Forall (v : Vec E) (i : Av a x v) -> IsNear K E e v x)) :=
   (exists_elim (C. c. exists_elim (q. m. exists_elim (d. n. exists_elim (a. k. exists_intro (a. Both (Lt a) (Forall (v : Vec E) (i : Av a x v) -> IsNear K E e v x)) a
       (both (Lt a) (Forall (v : Vec E) (i : Av a x v) -> IsNear K E e v x) (fst k)
