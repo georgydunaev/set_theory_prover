@@ -9,6 +9,7 @@
 #   growing_slope_maps       such maps Q exist for S, with this c
 use "pair_derivatives.obt" ;
 use "smoothing_semigroup.obt" ;
+use "../functional_analysis/bounded_below_semigroup.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (c : (Pi (r : (rel (ring K))) -> (rel (ring K)))) (uc : UniqueChoice (Sigma (t : (rel (ring K))) * (el (vecs E))) (el (vecs E))) ;
 open normed_signs K ;
@@ -44,4 +45,39 @@ Schema slope_undamped (a r M : Scalar) (a0 : 0 < a) (r0 : 0 <= r) (M0 : 0 <= M) 
     (fle_trans (fmul_le r0 (fle_trans (fle_of_eq (norm_scaled_pos K E (inv a) (z -_E M \Scaling_E (a \Scaling_E y)) (finv_pos a0)))
       (fmul_le (fst (finv_pos a0)) (fle_trans (norm_sub_le K E z (M \Scaling_E (a \Scaling_E y))) (fle_of_eq (eq_map (q. |z|_E + q) (norm_scaled_nonneg K E M (a \Scaling_E y) M0)))))))
       (undamped_size K E S lS a r M (|z|_E) (|a \Scaling_E y|_E) (|x|_E) a0 r0 M0 h k)))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+# (1 + r M) / d(r), where d(r) = e^(-rM).
+# Example: M = 0 and d = 1 give 1.
+abbrevTerm growthFactor (M : Scalar) (dm : (Pi (t : Scalar) -> Scalar)) (r : Scalar) : Scalar := inv (dm r) * (1 + r * M) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (uc : UniqueChoice (Sigma (t : (rel (ring K))) * (el (vecs E))) (el (vecs E))) (G(x : (el (vecs E)))(y : (el (vecs E))) : prop) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : IsDecay K M dm) (S : TimeFamily K E) (gS : IsGrowingSemigroup K E (x. y. G x y) dm S) ;
+open normed_signs K ;
+Schema damped_size (r : Scalar) (r0 : 0 <= r) (x : Vec E) : |dm r \Scaling_E (S r) x|_E <= |x|_E :=
+  (fle_trans (fle_of_eq (norm_scaled_pos K E (dm r) ((S r) x) (fst ((fst (snd im)) r r0)))) (fle_trans (fmul_le (fst (fst ((fst (snd im)) r r0))) ((fst (snd (snd gS))) r r0 x))
+    (fle_of_eq (calc dm r * (inv (dm r) * |x|_E) = dm r * inv (dm r) * |x|_E by algebra = 1 * |x|_E by finv_right K (dm r) (fpos_ne_zero K (dm r) (fst ((fst (snd im)) r r0))) = |x|_E by algebra)))) ;
+Section (smooth : (Forall (r : Scalar) (r0 : 0 < r) (x : Vec E) -> (Exists (z : Vec E) * Both (G (dm r \Scaling_E (S r) x) (z -_E M \Scaling_E (dm r \Scaling_E (S r) x))) (r * |z|_E <= |x|_E)))) ;
+Schema slope_from_damped (r : Scalar) (r0 : 0 < r) (x : Vec E) : (Exists (w : Vec E) * Both (HasSlope0 K E S ((S r) x) w) (r * |w|_E <= growthFactor K M dm r * |x|_E)) :=
+  (exists_elim (z. hz. (slope_undamped K E S (fst gS) (dm r) r M (fst ((fst (snd im)) r (fst r0))) (fst r0) M0 x ((S r) x) z ((fst (snd (snd (snd (snd gS))))) (dm r \Scaling_E (S r) x) (z -_E M \Scaling_E (dm r \Scaling_E (S r) x)) (fst hz))
+      (damped_size em K E uc (x. y. G x y) M M0 dm im S gS r (fst r0) x) (snd hz))) (smooth r r0 x)) ;
+Schema slope_maps_from_damped : (Exists (Q : TimeFamily K E) * HasSlopeMaps K E S Q (fn (r : Scalar) => growthFactor K M dm r)) :=
+  (slope_maps_from_values em K E S (fn (r : Scalar) => growthFactor K M dm r) uc (fn (r : Scalar) (r0 : 0 < r) => (fmul_nonneg (fst (finv_pos (fst ((fst (snd im)) r (fst r0))))) (fadd_nonneg (fst (fzero_lt_one K)) (fmul_nonneg (fst r0) M0))))
+    (fn (r : Scalar) (r0 : 0 < r) (x : Vec E) => (slope_from_damped em K E uc (x. y. G x y) M M0 dm im S gS smooth r r0 x))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (cc : CountableChoice (Path (RealField E) (normedFrom E n nq))) (uc : UniqueChoice (Sigma (t : (rel (ring (RealField E)))) * (Vector E)) (Vector E)) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+Section (H : Relation E) (M : Real) (M0 : 0_R <=_R M) (dm : (Pi (t : Real) -> Real)) (im : IsDecay Reals M dm) (S : (Pi (t : Real) -> Operator E)) (gS : IsSymmetricGrowing E n nq H dm S) ;
+Schema damped_symmetric_semigroup : IsSymmetricSemigroup E n nq (RaisedBy E H M) (timesNumbers Reals N dm S) :=
+  (symmetric_semigroup_parts E n nq (RaisedBy E H M) (timesNumbers Reals N dm S) (raised_from_growing Reals N M M0 dm im (x. y. H x y) S (fst gS)) (fn (t : Real) (t0 : 0_R <=_R t) => (symmetric_real_multiple E (dm t) (S t) ((snd gS) t t0)))) ;
+Schema damped_smoothing (r : Real) (r0 : pos E r) (x : Vec) : (Exists (z : Vec) * Both ((RaisedBy E H M) (((timesNumbers Reals N dm S) r) x) z) (r *_R n z <=_R n x)) :=
+  (smoothing_everywhere em E hs n nq cc uc (RaisedBy E H M) (timesNumbers Reals N dm S) (damped_symmetric_semigroup em E hs n nq cc uc H M M0 dm im S gS) r r0 x) ;
+Schema growing_slope_maps : (Exists (Q : (Pi (t : Real) -> Operator E)) * HasSlopeMaps Reals N S Q (fn (r : Real) => growthFactor Reals M dm r)) :=
+  (slope_maps_from_damped em Reals N uc (x. y. H x y) M M0 dm im S (fst gS) (fn (r : Real) (r0 : pos E r) (x : Vec) => damped_smoothing em E hs n nq cc uc H M M0 dm im S gS r r0 x)) ;
+End ;
 End ;
