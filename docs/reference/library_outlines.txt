@@ -1128,6 +1128,8 @@ mktds/mktds_invariant_steps | The conditions go up by one
 If t meets the conditions up to z, next_truth(p, t) meets them up to z + 1. So there is a formula of truth for each number.
 mktds/mktds_invariant_conclusions | A number below z is no proof of falsity
 Each formula in a proof has a smaller number than the proof. So Peano arithmetic proves: if t meets the conditions up to z, z proves only what t calls true, and z is no proof of falsity.
+mktds/mktds_inner_runs | A program and its result, as a formula
+code_program_gives(p, x, y) says that some run shows: the program p has the result y for the input x.
 mktds/mktds_inner_run_values | Peano arithmetic follows primitive recursive programs
 It proves for each program on trees that it has exactly one result for each tree. A run lists the steps.
 mktds/mktds_uniform_selector | The selector of Section 3, verified for all numbers at once
