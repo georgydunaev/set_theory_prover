@@ -1,0 +1,13 @@
+# program/obt/checkers/mktd2_checker_correct.obt
+# The proof checker of MKTD2 prints only what is right by the rules of MKTD3 (Reported in mktd3_machine_correct.obt, mktd3_rules.obt).
+# That it also refuses all that the strict rules of MKTD2 forbid is not proved: mktd3_checker.obt.dev.md, "What is proved".
+use "mktd2_checker.obt";
+use "mktd3_machine_correct.obt";
+
+Section ;
+
+# The checker of MKTD2 prints only axioms with a type, theorems with a proof, and definitions of MKTD3.
+Schema checker_correct (input : String) : (Reported symbols (main input))
+  := ((run_ok (w. g. a. t. (strictEntry depth w g a t)) (wordsOf false false (nil Nat) (firstDefinitions (codes input)))) (nil String) (nil Tm) (emptyStore Tm) symbols) ;
+
+End ;

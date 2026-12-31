@@ -20,7 +20,7 @@ def table(name):
 
 
 def publish_texts(site):
-    """Write <site>/texts/: every file of texts/ as .obt and as a page that shows it."""
+    """Write <site>/texts/: every file of texts/ as .obt and as a page that shows it, a long one as several pages."""
     source, target = os.path.join(REPO, "texts"), os.path.join(site, "texts")
     shutil.rmtree(target, ignore_errors=True)
     shutil.copytree(source, target, ignore=lambda folder, names: [
@@ -31,8 +31,7 @@ def publish_texts(site):
             with open(path, encoding="utf-8") as file:
                 text = file.read()
             style = os.path.relpath(os.path.join(site, "css/site.css"), folder)
-            with open(path[:-4] + ".html", "w", encoding="utf-8") as page:
-                page.write(view_obt.page(view_obt.lines_of(text, True), f, True, style, view_obt.links_of(path, text, True)))
+            view_obt.write_pages(path, text, style)
 
 
 class Formalised:

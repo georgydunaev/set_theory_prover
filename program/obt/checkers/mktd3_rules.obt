@@ -1,0 +1,211 @@
+# program/obt/checkers/mktd3_rules.obt
+# What follows by the rules of MKTD3, as types: equality by computation (Same), the types of the terms (HasType), the small types (Small).
+# Nothing here is a program; mktd3_checker_correct.obt proves that the checker prints only what these rules give.
+# The language, substitution (put, shift), the sorts and the signature are those of mktd3_proofs.obt. The rules are those of
+# program/mktd3/pedestal/dependent_typechecker.ML; how they differ from the program: mktd3_checker.obt.dev.md, "What is proved".
+use "mktd3_proofs.obt";
+
+# the signature g gives the symbol c the entry e
+abbrevType Declared (g : (Store Entry)) (c : String) (e : Entry) := (Id (Answer Entry) (entryOf g c) (done Entry e)) ;
+
+abbrevTerm one (a : Tm) : (List Tm) := (cons Tm a (nil Tm)) ;
+abbrevTerm two (a : Tm) (b : Tm) : (List Tm) := (cons Tm a (one b)) ;
+abbrevTerm three (a : Tm) (b : Tm) (c : Tm) : (List Tm) := (cons Tm a (two b c)) ;
+abbrevTerm four (a : Tm) (b : Tm) (c : Tm) (d : Tm) : (List Tm) := (cons Tm a (three b c d)) ;
+abbrevTerm five (a : Tm) (b : Tm) (c : Tm) (d : Tm) (e : Tm) : (List Tm) := (cons Tm a (four b c d e)) ;
+abbrevTerm fstOf (u : Tm) : Tm := (elim fstR (nil Tm) u) ;
+abbrevTerm sndOf (u : Tm) : Tm := (elim sndR (nil Tm) u) ;
+abbrevTerm idOf (a : Tm) (x : Tm) (y : Tm) : Tm := (former idF (three a x y)) ;
+
+# ==== equality by computation ====
+
+# (Same g t u): t and u are equal by computation, where g says how a symbol is unfolded. (SameAll g ts us): the same for lists of terms.
+Type Same
+  Formation
+    (g : (Store Entry)) (t : Tm) (u : Tm) |- (Same g t u) : type ;
+    (g : (Store Entry)) (ts : (List Tm)) (us : (List Tm)) |- (SameAll g ts us) : type ;
+  Introduction
+    # an equivalence that is kept by every form of a term
+    (g : (Store Entry)) (t : Tm) |- (same_refl g t) : (Same g t t) ;
+    (g : (Store Entry)) (t : Tm) (u : Tm) (e : (Same g t u)) |- (same_sym g t u e) : (Same g u t) ;
+    (g : (Store Entry)) (t : Tm) (u : Tm) (v : Tm) (e : (Same g t u)) (f : (Same g u v)) |- (same_trans g t u v e f) : (Same g t v) ;
+    (g : (Store Entry)) (k : Binder) (a : Tm) (b : Tm) (a1 : Tm) (b1 : Tm) (e : (Same g a a1)) (f : (Same g b b1))
+      |- (same_bind g k a b a1 b1 e f) : (Same g (bind k a b) (bind k a1 b1)) ;
+    (g : (Store Entry)) (a : Tm) (t : Tm) (u : Tm) (a1 : Tm) (t1 : Tm) (u1 : Tm) (e : (Same g a a1)) (f : (Same g t t1)) (h : (Same g u u1))
+      |- (same_let g a t u a1 t1 u1 e f h) : (Same g (letIn a t u) (letIn a1 t1 u1)) ;
+    (g : (Store Entry)) (f : Tm) (x : Tm) (f1 : Tm) (x1 : Tm) (d : (Same g f f1)) (e : (Same g x x1))
+      |- (same_app g f x f1 x1 d e) : (Same g (app f x) (app f1 x1)) ;
+    (g : (Store Entry)) (k : Former) (ts : (List Tm)) (us : (List Tm)) (e : (SameAll g ts us))
+      |- (same_former g k ts us e) : (Same g (former k ts) (former k us)) ;
+    (g : (Store Entry)) (c : Intro) (ts : (List Tm)) (us : (List Tm)) (e : (SameAll g ts us))
+      |- (same_intro g c ts us e) : (Same g (intro c ts) (intro c us)) ;
+    (g : (Store Entry)) (k : Recursor) (ts : (List Tm)) (t : Tm) (us : (List Tm)) (u : Tm) (e : (SameAll g ts us)) (f : (Same g t u))
+      |- (same_elim g k ts t us u e f) : (Same g (elim k ts t) (elim k us u)) ;
+    (g : (Store Entry)) |- (same_none g) : (SameAll g (nil Tm) (nil Tm)) ;
+    (g : (Store Entry)) (t : Tm) (ts : (List Tm)) (u : Tm) (us : (List Tm)) (e : (Same g t u)) (f : (SameAll g ts us))
+      |- (same_more g t ts u us e f) : (SameAll g (cons Tm t ts) (cons Tm u us)) ;
+    # functions and let; what is taken from a proof of False that is made by false_intro
+    (g : (Store Entry)) (a : Tm) (b : Tm) (x : Tm) |- (comp_app g a b x) : (Same g (app (lam a b) x) (put x b)) ;
+    (g : (Store Entry)) (a : Tm) (t : Tm) (u : Tm) |- (comp_let g a t u) : (Same g (letIn a t u) (put t u)) ;
+    (g : (Store Entry)) (p : Tm) (f : Tm)
+      |- (comp_false g p f) : (Same g (app (app (const "false_elim") p) (app (const "false_intro") f)) (app f p)) ;
+    # the recursors
+    (g : (Store Entry)) (x : Tm) (y : Tm) |- (comp_fst g x y) : (Same g (fstOf (intro pairI (two x y))) x) ;
+    (g : (Store Entry)) (x : Tm) (y : Tm) |- (comp_snd g x y) : (Same g (sndOf (intro pairI (two x y))) y) ;
+    (g : (Store Entry)) (a : Tm) (p : Tm) (x : Tm) (y : Tm) (q : Tm) (z : Tm)
+      |- (comp_transport g a p x y q z) : (Same g (elim transportR (five a p x y q) (intro reflI (one z))) q) ;
+    (g : (Store Entry)) (p : Tm) (b : Tm) (s : Tm) |- (comp_zero g p b s) : (Same g (elim natRecR (three p b s) (lit 0)) b) ;
+    (g : (Store Entry)) (p : Tm) (b : Tm) (s : Tm) (n : Nat)
+      |- (comp_next g p b s n) : (Same g (elim natRecR (three p b s) (lit (succ n))) (app (app s (lit n)) (elim natRecR (three p b s) (lit n)))) ;
+    (g : (Store Entry)) (p : Tm) (b : Tm) (s : Tm) (u : Tm)
+      |- (comp_succ g p b s u) : (Same g (elim natRecR (three p b s) (intro succI (one u))) (app (app s u) (elim natRecR (three p b s) u))) ;
+    (g : (Store Entry)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (b1 : Tm) (x : Tm)
+      |- (comp_inl g a b p f h a1 b1 x) : (Same g (elim sumRecR (five a b p f h) (intro inlI (three a1 b1 x))) (app f x)) ;
+    (g : (Store Entry)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (b1 : Tm) (x : Tm)
+      |- (comp_inr g a b p f h a1 b1 x) : (Same g (elim sumRecR (five a b p f h) (intro inrI (three a1 b1 x))) (app h x)) ;
+    (g : (Store Entry)) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (x : Tm)
+      |- (comp_leaf g a p f h a1 x) : (Same g (elim treeRecR (four a p f h) (intro leafI (two a1 x))) (app f x)) ;
+    (g : (Store Entry)) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (a1 : Tm) (x : Tm) (y : Tm)
+      |- (comp_branch g a p f h a1 x y) : (Same g (elim treeRecR (four a p f h) (intro branchI (three a1 x y))) (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y))) ;
+    (g : (Store Entry)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (a1 : Tm) (b1 : Tm) (x : Tm) (s : Tm)
+      |- (comp_sup g a b p f a1 b1 x s) : (Same g (elim wRecR (four a b p f) (intro supI (four a1 b1 x s))) (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0)))))) ;
+    (g : (Store Entry)) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (a1 : Tm)
+      |- (comp_nil g a p b s a1) : (Same g (elim listRecR (four a p b s) (intro nilI (one a1))) b) ;
+    (g : (Store Entry)) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (a1 : Tm) (x : Tm) (y : Tm)
+      |- (comp_cons g a p b s a1 x y) : (Same g (elim listRecR (four a p b s) (intro consI (three a1 x y))) (app (app (app s x) y) (elim listRecR (four a p b s) y))) ;
+    # a function and a pair by their parts; the number after n
+    (g : (Store Entry)) (a : Tm) (u : Tm) |- (same_function g a u) : (Same g (lam a (app (shift 1 u) (bound 0))) u) ;
+    (g : (Store Entry)) (u : Tm) |- (same_pair g u) : (Same g (intro pairI (two (fstOf u) (sndOf u))) u) ;
+    (g : (Store Entry)) (n : Nat) |- (same_number g n) : (Same g (intro succI (one (lit n))) (lit (succ n))) ;
+    # definitions: a symbol that is a term; z in c with the arguments ts of c; the pair (v, w) in c with the arguments ts
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (e : (Declared g c (entry a (plain t)))) |- (unfold_plain g c a t e) : (Same g (const c) t) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (n : Nat) (t : Tm) (ts : (List Tm)) (z : Tm) (e : (Declared g c (entry a (member n t)))) (l : (Id Nat (length Tm ts) n))
+      |- (unfold_member g c a n t ts z e l) : (Same g (app (app (const "In") z) (applyTo (const c) ts)) (applyTo (app t z) ts)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (n : Nat) (t : Tm) (ts : (List Tm)) (v : Tm) (w : Tm) (e : (Declared g c (entry a (pairMember n t)))) (l : (Id Nat (length Tm ts) n))
+      |- (unfold_pair g c a n t ts v w e l) : (Same g (app (app (const "In") (app (app (const "DOPair") v) w)) (applyTo (const c) ts)) (applyTo (app (app t v) w) ts)) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# ==== types ====
+
+# (HasType g hs t a): t has the type a in the context hs, the types of the variables, the last one first. (Small g hs a m): the type a is small of the
+# level m. (SmallFamily g hs b m): every value of the family b of types is small of the level m.
+Type HasType
+  Formation
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (a : Tm) |- (HasType g hs t a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (m : Nat) |- (Small g hs a m) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (m : Nat) |- (SmallFamily g hs b m) : type ;
+  Introduction
+    # a type may be replaced by an equal one; a small type is a large type of every level, and a small type of every level that is great enough
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (a : Tm) (b : Tm) (d : (HasType g hs t a)) (e : (Same g a b))
+      |- (of_same g hs t a b d e) : (HasType g hs t b) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (m : Nat) (n : Nat) (d : (HasType g hs t (sort (small m))))
+      |- (of_small_large g hs t m n d) : (HasType g hs t (sort (large n))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (r : Sort) (m : Nat) (n : Nat) (d : (HasType g hs t (sort r))) (e : (Small g hs t m)) (l : (Id Bool (lt m (succ n)) true))
+      |- (of_small g hs t r m n d e l) : (HasType g hs t (sort (small n))) ;
+    # variables, symbols, sorts, numbers
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) (a : Tm) (e : (Id (Answer Tm) (variableType n hs 0) (done Tm a)))
+      |- (of_bound g hs n a e) : (HasType g hs (bound n) a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : String) (e : Entry) (d : (Declared g c e)) |- (of_const g hs c e d) : (HasType g hs (const c) (typeOf e)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (r : Sort) |- (of_sort g hs r) : (HasType g hs (sort r) (sort (sortType r))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (of_lit g hs n) : (HasType g hs (lit n) nat) ;
+    # functions, pairs, let
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (r : Sort) (s : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g (cons Tm a hs) b (sort s)))
+      |- (of_pi g hs a b r s d e) : (HasType g hs (pi a b) (sort (piSort r s))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (c : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g (cons Tm a hs) b c))
+      |- (of_lam g hs a b c r d e) : (HasType g hs (lam a b) (pi a c)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) (a : Tm) (b : Tm) (d : (HasType g hs f (pi a b))) (e : (HasType g hs x a))
+      |- (of_app g hs f x a b d e) : (HasType g hs (app f x) (put x b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (t : Tm) (u : Tm) (c : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs t a)) (f : (HasType g hs (put (app (lam a (bound 0)) t) u) c))
+      |- (of_let g hs a t u c r d e f) : (HasType g hs (letIn a t u) c) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (r : Sort) (s : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g (cons Tm a hs) b (sort s)))
+      |- (of_sigma g hs a b r s d e) : (HasType g hs (bind sigmaB a b) (sort (sigmaSort r s))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (x : Tm) (y : Tm) (a : Tm) (b : Tm) (d : (HasType g hs x a)) (e : (HasType g hs y (put x b)))
+      |- (of_pair g hs x y a b d e) : (HasType g hs (intro pairI (two x y)) (bind sigmaB a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (u : Tm) (a : Tm) (b : Tm) (d : (HasType g hs u (bind sigmaB a b)))
+      |- (of_fst g hs u a b d) : (HasType g hs (fstOf u) a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (u : Tm) (a : Tm) (b : Tm) (d : (HasType g hs u (bind sigmaB a b)))
+      |- (of_snd g hs u a b d) : (HasType g hs (sndOf u) (put (fstOf u) b)) ;
+    # the types of data and of equations
+    (g : (Store Entry)) (hs : (List Tm)) |- (of_nat g hs) : (HasType g hs nat (sort (large 0))) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (of_set g hs) : (HasType g hs (former setF (nil Tm)) (sort (large 0))) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (of_class g hs) : (HasType g hs class (sort (large 1))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs x a)) (f : (HasType g hs y a))
+      |- (of_id g hs a x y r d e f) : (HasType g hs (idOf a x y) (sort prop)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (r : Sort) (s : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs b (sort s)))
+      |- (of_sum g hs a b r s d e) : (HasType g hs (sumOf a b) (sort (large (maximum (levelOf r) (levelOf s))))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (r : Sort) (d : (HasType g hs a (sort r)))
+      |- (of_tree g hs a r d) : (HasType g hs (treeOf a) (sort (dataSort r))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (r : Sort) (d : (HasType g hs a (sort r)))
+      |- (of_list g hs a r d) : (HasType g hs (listOf a) (sort (dataSort r))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (r : Sort) (s : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs b (pi a (sort s))))
+      |- (of_w g hs a b r s d e) : (HasType g hs (wOf a b) (sort (large (maximum (levelOf r) (levelOf s))))) ;
+    # their elements
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (d : (HasType g hs x a))
+      |- (of_refl g hs a x d) : (HasType g hs (intro reflI (one x)) (idOf a x x)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (x : Tm) (d : (HasType g hs x nat)) |- (of_succ g hs x d) : (HasType g hs (intro succI (one x)) nat) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (r : Sort) (d : (HasType g hs (sumOf a b) (sort r))) (e : (HasType g hs x a))
+      |- (of_inl g hs a b x r d e) : (HasType g hs (intro inlI (three a b x)) (sumOf a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (r : Sort) (d : (HasType g hs (sumOf a b) (sort r))) (e : (HasType g hs x b))
+      |- (of_inr g hs a b x r d e) : (HasType g hs (intro inrI (three a b x)) (sumOf a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs x a))
+      |- (of_leaf g hs a x r d e) : (HasType g hs (intro leafI (two a x)) (treeOf a)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs x (treeOf a))) (f : (HasType g hs y (treeOf a)))
+      |- (of_branch g hs a x y r d e f) : (HasType g hs (intro branchI (three a x y)) (treeOf a)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (s : Tm) (r : Sort) (d : (HasType g hs (wOf a b) (sort r))) (e : (HasType g hs x a)) (f : (HasType g hs s (pi (app b x) (shift 1 (wOf a b)))))
+      |- (of_sup g hs a b x s r d e f) : (HasType g hs (intro supI (four a b x s)) (wOf a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (r : Sort) (d : (HasType g hs a (sort r)))
+      |- (of_nil g hs a r d) : (HasType g hs (intro nilI (one a)) (listOf a)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (y : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs x a)) (f : (HasType g hs y (listOf a)))
+      |- (of_cons g hs a x y r d e f) : (HasType g hs (intro consI (three a x y)) (listOf a)) ;
+    # the recursors: p is the family of the types of the values, which may depend on what is taken apart
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (x : Tm) (y : Tm) (q : Tm) (u : Tm) (r : Sort) (d : (HasType g hs a (sort r))) (e : (HasType g hs p (pi a proposition))) (f : (HasType g hs x a)) (h : (HasType g hs y a)) (i : (HasType g hs u (idOf a x y))) (j : (HasType g hs q (app p x)))
+      |- (of_transport g hs a p x y q u r d e f h i j) : (HasType g hs (elim transportR (five a p x y q) u) (app p y)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (p : Tm) (b : Tm) (s : Tm) (u : Tm) (r : Sort) (d : (HasType g hs u nat)) (i : (HasType g hs p (pi nat (sort r)))) (e : (HasType g hs b (app p (lit 0)))) (f : (HasType g hs s (pi nat (pi (over 1 p (bound 0)) (over 2 p (intro succI (one (bound 1))))))))
+      |- (of_nat_rec g hs p b s u r d i e f) : (HasType g hs (elim natRecR (three p b s) u) (app p u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (u : Tm) (r : Sort) (r1 : Sort) (c : (HasType g hs (sumOf a b) (sort r1))) (d : (HasType g hs u (sumOf a b))) (i : (HasType g hs p (pi (sumOf a b) (sort r)))) (e : (HasType g hs f (pi a (over 1 p (intro inlI (three (shift 1 a) (shift 1 b) (bound 0))))))) (j : (HasType g hs h (pi b (over 1 p (intro inrI (three (shift 1 a) (shift 1 b) (bound 0)))))))
+      |- (of_sum_rec g hs a b p f h u r r1 c d i e j) : (HasType g hs (elim sumRecR (five a b p f h) u) (app p u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (u : Tm) (r : Sort) (r1 : Sort) (c : (HasType g hs a (sort r1))) (d : (HasType g hs u (treeOf a))) (i : (HasType g hs p (pi (treeOf a) (sort r)))) (e : (HasType g hs f (pi a (over 1 p (intro leafI (two (shift 1 a) (bound 0))))))) (j : (HasType g hs h (pi (treeOf a) (pi (shift 1 (treeOf a)) (pi (over 2 p (bound 1)) (pi (over 3 p (bound 1)) (over 4 p (intro branchI (three (shift 4 a) (bound 3) (bound 2))))))))))
+      |- (of_tree_rec g hs a p f h u r r1 c d i e j) : (HasType g hs (elim treeRecR (four a p f h) u) (app p u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (u : Tm) (r : Sort) (r1 : Sort) (c : (HasType g hs (wOf a b) (sort r1))) (d : (HasType g hs u (wOf a b))) (i : (HasType g hs p (pi (wOf a b) (sort r)))) (e : (HasType g hs f (pi a (pi (pi (app (shift 1 b) (bound 0)) (shift 2 (wOf a b))) (pi (pi (app (shift 2 b) (bound 1)) (over 3 p (app (bound 1) (bound 0)))) (over 3 p (intro supI (four (shift 3 a) (shift 3 b) (bound 2) (bound 1)))))))))
+      |- (of_w_rec g hs a b p f u r r1 c d i e) : (HasType g hs (elim wRecR (four a b p f) u) (app p u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (u : Tm) (r : Sort) (r1 : Sort) (c : (HasType g hs a (sort r1))) (d : (HasType g hs u (listOf a))) (i : (HasType g hs p (pi (listOf a) (sort r)))) (e : (HasType g hs b (app p (intro nilI (one a))))) (j : (HasType g hs s (pi a (pi (shift 1 (listOf a)) (pi (over 2 p (bound 0)) (over 3 p (intro consI (three (shift 3 a) (bound 2) (bound 1)))))))))
+      |- (of_list_rec g hs a p b s u r r1 c d i e j) : (HasType g hs (elim listRecR (four a p b s) u) (app p u)) ;
+    # small types: Prop, a sort of small types, the type of the numbers, what is made of small types, and every element of Prop and of a sort of small types
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (m : Nat) (e : (Same g a b)) (d : (Small g hs b m))
+      |- (small_same g hs a b m e d) : (Small g hs a m) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (small_prop g hs) : (Small g hs proposition 0) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (small_sort g hs n) : (Small g hs (sort (small n)) (succ n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (small_nat g hs) : (Small g hs nat 0) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (HasType g hs a (sort prop))) |- (small_proposition g hs a d) : (Small g hs a 0) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (n : Nat) (d : (HasType g hs a (sort (small n)))) |- (small_element g hs a n d) : (Small g hs a n) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (m : Nat) (n : Nat) (d : (Small g hs a m)) (e : (Small g (cons Tm a hs) b n))
+      |- (small_pi g hs a b m n d e) : (Small g hs (pi a b) (maximum m n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (m : Nat) (n : Nat) (d : (Small g hs a m)) (e : (Small g (cons Tm a hs) b n))
+      |- (small_sigma g hs a b m n d e) : (Small g hs (bind sigmaB a b) (maximum m n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (m : Nat) (n : Nat) (d : (Small g hs a m)) (e : (Small g hs b n))
+      |- (small_sum g hs a b m n d e) : (Small g hs (sumOf a b) (maximum m n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (m : Nat) (d : (Small g hs a m)) |- (small_tree g hs a m d) : (Small g hs (treeOf a) m) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (m : Nat) (d : (Small g hs a m)) |- (small_list g hs a m d) : (Small g hs (listOf a) m) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (m : Nat) (n : Nat) (d : (Small g hs a m)) (e : (SmallFamily g hs b n))
+      |- (small_w g hs a b m n d e) : (Small g hs (wOf a b) (maximum m n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (c : Tm) (m : Nat) (e : (Same g b c)) (d : (SmallFamily g hs c m))
+      |- (family_same g hs b c m e d) : (SmallFamily g hs b m) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (m : Nat) (n : Nat) (d : (Small g hs a m)) (e : (Small g (cons Tm a hs) b n))
+      |- (family_lam g hs a b m n d e) : (SmallFamily g hs (lam a b) (maximum m n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (a : Tm) (d : (HasType g hs b (pi a proposition)))
+      |- (family_proposition g hs b a d) : (SmallFamily g hs b 0) ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (a : Tm) (n : Nat) (d : (HasType g hs b (pi a (sort (small n)))))
+      |- (family_small g hs b a n d) : (SmallFamily g hs b n) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;

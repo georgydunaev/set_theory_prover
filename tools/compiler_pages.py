@@ -3,7 +3,7 @@
 
   python3 tools/compiler_pages.py SITE      # SITE: a checkout of obeliskproofassistant.github.io
 
-Writes SITE/compiler/NAME.obt and NAME.html for each program below, the same for each file they use, in
+Writes SITE/compiler/NAME.obt and NAME.html (a long one has parts, tools/view_obt.py) for each program below, the same for each file they use, in
 SITE/compiler/std/ for the standard library, and the list between the two marks in SITE/about.html; the text
 around the marks is written by hand. Run by tools/publish_pdfs_detached.sh.
 [WHY] The list of programs has one place, PROGRAMS. A file that is missing stops the run.
@@ -101,10 +101,7 @@ def main():
     # [WHY] after all texts are written: a page links the names of the files it uses
     for target, source_text, above in written:
         style = os.path.relpath(site / "css" / "site.css", target.parent)
-        target.with_suffix(".html").write_text(
-            view_obt.page(view_obt.lines_of(source_text, True), target.name, True, style,
-                          view_obt.links_of(str(target), source_text, True), above),
-            encoding="utf-8")
+        view_obt.write_pages(str(target), source_text, style, above)
     for source, title, what in PROGRAMS:
         name = Path(source).stem
         rows.append(f'            <li>\n            <a class="obk-link" href="compiler/{name}.html" target="_top">{html.escape(title)}</a>'

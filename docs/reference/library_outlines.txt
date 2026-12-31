@@ -361,6 +361,9 @@ functional_analysis/unbounded_exponential | The unitary group of a self-adjoint 
 functional_analysis/bounded_real_functions | Bounded continuous functions of a real number
 functional_analysis/positive_functions | Eigenvectors and positive functions of an unbounded operator
 functional_analysis/spectral_integral | The integral that belongs to an operator and a vector
+functional_analysis/compared_integrals | Two integrals on the same simple functions
+functional_analysis/borel_functions | Borel functions of a real number
+functional_analysis/borel_values | The vector f(A) x for a Borel function f
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
 functional_analysis/spectral_sum_laws | Sums over a spectral family: symmetry, and operators that commute with them
