@@ -108,6 +108,23 @@ def matches(tests: list, tag: str, attrs: dict) -> bool:
     return True
 
 
+def tested(rules: list) -> list:
+    """The attributes on which the rules depend."""
+    found = set()
+
+    def look(tests):
+        for t in tests:
+            if isinstance(t, tuple):
+                for choice in t[1]:
+                    look(choice)
+            else:
+                found.update(["class"] * bool(t["cls"]) + ["id"] * bool(t["id"]) + [t["attr"]] * bool(t["attr"]))
+    for chain, *_ in rules:
+        for tests in chain:
+            look(tests)
+    return sorted(found)
+
+
 def read_styles(folder: Path) -> list:
     """(tests of the selector, custom property or color or font-weight, value), weakest first."""
     rules = []
@@ -149,6 +166,7 @@ class Outline(HTMLParser):
     def __init__(self, rules: list, proofs: dict, numbers: int = 0):
         super().__init__()
         self.rules, self.proofs = rules, proofs
+        self.tested, self.known = tested(rules), {}     # known: an element and those around it -> what the rules say
         self.stack = []          # (tag, attributes, colour, bold, variables, target)
         self.lines, self.places, self.marks, self.margin = [[]], {}, [], numbers
         self.newline()
@@ -176,17 +194,29 @@ class Outline(HTMLParser):
                 self.plain += [(len(self.lines) - 1, at + m.start(), at + m.end(), m[0], self.stack[-1][1].get("class", ""),
                                 "obt" in self.classes()) for m in WORD.finditer(part)]
 
+    def style(self, tag: str, attrs: dict) -> dict:
+        # [WHY] (2026-12-31) the same few kinds of links are repeated 1.4 million times in one outline, and to try all rules
+        # for each of them took more than half of the time.
+        key = tuple((t, *map(a.get, self.tested)) for t, a in [*(s[:2] for s in self.stack), (tag, attrs)])
+        found = self.known.get(key)
+        if found is None:
+            found = {}
+            for chain, name, value in self.rules:
+                if matches(chain[-1], tag, attrs):
+                    above = iter(reversed(self.stack))
+                    if all(any(matches(c, t, a) for t, a, *_ in above) for c in reversed(chain[:-1])):
+                        found[name] = value
+            if len(self.known) > 100_000:
+                self.known.clear()
+            self.known[key] = found
+        return found
+
     def handle_starttag(self, tag, attrs):
         if tag in ("link", "meta", "br", "hr", "img", "input"):
             return
         attrs = {k: v or "" for k, v in attrs}
         _, _, shade, bold, variables, target = self.stack[-1] if self.stack else (None, {}, "#e5e5e5", False, {}, None)
-        found = {}
-        for chain, name, value in self.rules:
-            if matches(chain[-1], tag, attrs):
-                above = iter(reversed(self.stack))
-                if all(any(matches(c, t, a) for t, a, *_ in above) for c in reversed(chain[:-1])):
-                    found[name] = value
+        found = self.style(tag, attrs)
         variables = {**variables, **{k: v for k, v in found.items() if k.startswith("--")}}
         shade = colour(found.get("color", ""), variables) or shade
         if "font-weight" in found:
@@ -259,6 +289,7 @@ class Outline(HTMLParser):
 
     def feed_part(self, text: str):
         part = Outline(self.rules, {})
+        part.known = self.known
         part.stack, part.reading, part.lines, part.margin = [(t, {**a, "class": a.get("class", "").replace("ol-proof", "")}, "#e5e5e5",
             False, v, None) for t, a, _, _, v, _ in self.stack if t != "a"], True, self.lines, 0
         part.places, part.plain = self.places, self.plain
