@@ -46,6 +46,20 @@ Schema near_stays_right (p q d b b1 : Scalar) (l : b <= p) (n : |p - q| < d) (m 
 Schema inverse_taken_back (x : Scalar) (x0 : 0 < x) : inv (inv x) = x :=
   (calc inv (inv x) = inv (inv x) * (inv x * x) by (calc inv (inv x) = inv (inv x) * 1 by algebra = inv (inv x) * (inv x * x) by sym finv_left (fpos_ne_zero x0))
     = inv (inv x) * inv x * x by algebra = 1 * x by finv_left (fpos_ne_zero (finv_pos x0)) = x by algebra) ;
+Schema two_over_length (x y : Scalar) (l : x < y) : inv (y - x) * (1 + 1) * y - inv (y - x) * (1 + 1) * x = 1 + 1 :=
+  (calc inv (y - x) * (1 + 1) * y - inv (y - x) * (1 + 1) * x = inv (y - x) * (y - x) * (1 + 1) by algebra = 1 * (1 + 1) by finv_left (fpos_ne_zero (fsub_pos l)) = 1 + 1 by algebra) ;
+Schema hump_left_end (x : Scalar) : x + (-(x + 1)) = -1 := (calc x + (-(x + 1)) = -1 by algebra) ;
+Schema hump_right_end (x y : Scalar) (w : y - x = 1 + 1) : y + (-(x + 1)) = 1 := (calc y + (-(x + 1)) = y - x - 1 by algebra = 1 + 1 - 1 by w = 1 by algebra) ;
+Schema corrected_total (Ga Gb Ha Hb J : Scalar) (e : Gb - Ga = J) (k : Hb - Ha = 1) : Gb + (-J) * Hb + (-(Ga + (-J) * Ha)) = 0 :=
+  (calc Gb + (-J) * Hb + (-(Ga + (-J) * Ha)) = Gb - Ga - J * (Hb - Ha) by algebra = J - J * (Hb - Ha) by e = J - J * 1 by k = 0 by algebra) ;
+Schema corrected_near (g f J h1 d L s : Scalar) (n : |g - f| <= d) (m : |J| <= L * d) (o : |h1| <= s) (l0 : 0 <= L * d) : |g + (-J) * h1 - f| <= (L * s + 1) * d :=
+  (calc |g + (-J) * h1 - f| = |g - f + (-J) * h1| by algebra <= |g - f| + |(-J) * h1| by fabs_triangle <= d + L * d * s by
+      fle_add_both n (fle_eq (eq_trans (eq_map2 (r. t. r * t) (eq_sym (fabs_neg J)) (refl (|h1|))) (eq_sym (fabs_mul (-J) h1))) (refl (L * d * s))
+        (fmul_le_both fabs_nonneg m fabs_nonneg o))
+    = (L * s + 1) * d by algebra) ;
+Schema both_shares (L x e : Scalar) (L0 : 0 <= L) (x0 : 0 <= x) (h : (L + 1) * x <= e) : Both (x <= e) (L * x <= e) :=
+  (both (calc x = 0 + x by algebra <= L * x + x by fle_add (fmul_nonneg L0 x0) = (L + 1) * x by algebra <= e by h)
+    (calc L * x = L * x + 0 by algebra <= L * x + x by fle_add_both fle_refl x0 = (L + 1) * x by algebra <= e by h)) ;
 Schema minus_size_below (a : Scalar) : -|a| <= a := (order_from_gap (fneg_le_abs a) (calc |a| - (-a) = a - (-|a|) by algebra)) ;
 Schema grid_room_left (a b : Scalar) : -(|a| + |b|) <= a := (calc -(|a| + |b|) = -|a| + (-|b|) by algebra <= a + 0 by fle_add_both (minus_size_below a) (fneg_nonpos fabs_nonneg) = a by algebra) ;
 Schema grid_room_right (a b : Scalar) : b <= |a| + |b| := (calc b = 0 + b by algebra <= |a| + |b| by fle_add_both fabs_nonneg fle_abs) ;
@@ -113,6 +127,59 @@ Schema smooth_grid_within (f : RealMap) (a1 b1 s R : Scalar) (s0 : 0 < s) (l : i
   (nat_rec (n. Smooth a b (fn (t : Scalar) => gridSum K F f s R n t)) (smooth_nothing_within em K complete O F h av a b (fn (t : Scalar) => 0) (fn (t : Scalar) => refl 0))
     (n. i. smooth_sum_within em K complete O F h av a b (fn (t : Scalar) => gridSum K F f s R n t) (fn (t : Scalar) => (copyOf K F s (gridShift K s R n)) t * f (gridNode K s R n)) i
       (smooth_grid_term_within em K complete O F h av a b f a1 b1 s s0 l m z (gridShift K s R n))) n) ;
+let Prim f G := (Forall (u v : Scalar) -> IsCurvePrimitive K Line f G u v) ;
+abbrevFm IsUnitHump (g G : RealMap) (B : Scalar) := (Both (Both (Smooth a b g) (Prim g G)) (Both (G b - G a = 1) (Both (0 <= B) (Forall (t : Scalar) -> |g t| <= B)))) ;
+Section (P : (Pi (t : rel (ring K)) -> rel (ring K))) (p : Both (IsLinePrimitive K F P) (Forall (x : Scalar) -> F x = P (x + x + 1) - P (x + x + (-1)))) (s c : rel (ring K)) (s0 : flt K (rzero (ring K)) s) ;
+let g := (fn (t : Scalar) => s * (copyOf K F s c) t) ;
+let G := (fn (t : Scalar) => P (s * t + (-c))) ;
+let Four := (1 + 1 + (1 + 1)) ;
+Schema hump_growth_from_minus_one : P 1 - P (-1) = 1 :=
+  proof
+    have e1 : P 1 = P (0 + 0 + 1) by eq_map (z. P z) (calc 1 = 0 + 0 + 1 by algebra)
+    have e2 : P (-1) = P (0 + 0 + (-1)) by eq_map (z. P z) (calc -1 = 0 + 0 + (-1) by algebra)
+    show P 1 - P (-1) = 1 by eq_trans (eq_map2 (y. z. y - z) e1 e2) (eq_trans (eq_sym ((snd p) 0)) (hump_at_zero K F h))
+  qed ;
+Schema scaled_hump_primitive : Prim g G :=
+  proof
+    take u v
+    have four0 : 0 <= Four by four_at_least_zero K
+    have q : HasQuadraticSlope K G g (Four * (s * s)) by quadratic_after_line K P F Four s (-c) (primitive_quadratic em K complete F P h (fst p))
+    have m : MovesAtMost K g (|s| * (Four * |s|)) by multiple_moves K (fn (x : Scalar) => F (s * x + (-c))) s (Four * |s|) (moves_after_line K F Four s (-c) (snd (snd (snd h))))
+    show IsCurvePrimitive K Line g G u v by slope_in_full K G g (Four * (s * s)) (|s| * (Four * |s|)) u v (fmul_nonneg four0 fsquare_nonneg)
+      (fmul_nonneg fabs_nonneg (fmul_nonneg four0 fabs_nonneg)) q m
+  qed ;
+Schema scaled_hump_bounded (t : Scalar) : |g t| <= s :=
+  (calc |s * F (s * t + (-c))| = s * F (s * t + (-c)) by fabs_of_nonneg (fmul_nonneg (fst s0) (fst ((fst h) (s * t + (-c)))))
+    <= s * 1 by fmul_le (fst s0) (snd ((fst h) (s * t + (-c)))) = s by algebra) ;
+Schema scaled_hump_is_unit (ea : s * a + (-c) = -1) (eb : s * b + (-c) = 1) : IsUnitHump em K complete O F h av a b g G s :=
+  proof
+    have l : s * a <= c - 1 by fle_of_eq (calc s * a = s * a + (-c) + c by algebra = -1 + c by ea = c - 1 by algebra)
+    have m : c + 1 <= s * b by fle_of_eq (calc c + 1 = c + (s * b + (-c)) by sym eb = s * b by algebra)
+    have t1 : G b - G a = 1 by eq_trans (eq_map2 (y. z. P y - P z) eb ea) (hump_growth_from_minus_one em K complete O F h av a b P p s c s0)
+    show IsUnitHump em K complete O F h av a b g G s by both (both (smooth_multiple_within em K complete O F h av a b s (copyOf K F s c) (smooth_copy_within em K complete O F h av a b s c (fst s0) l m))
+      (scaled_hump_primitive em K complete O F h av a b P p s c s0)) (both t1 (both (fst s0) (fn (t : Scalar) => scaled_hump_bounded em K complete O F h av a b P p s c s0 t)))
+  qed ;
+End ;
+# A smooth function with the integral 1.
+Schema unit_hump_of_scale (s : Scalar) (s0 : 0 < s) (w : s * b - s * a = 1 + 1) : (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
+  proof
+    obtain (P : RealMap) where p by av
+    let c := (s * a + 1)
+    show (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) by
+      exists_intro (fn (t : Scalar) => s * (copyOf K F s c) t) (exists_intro (fn (t : Scalar) => P (s * t + (-c))) (exists_intro s (scaled_hump_is_unit em K complete O F h av a b P p s c s0
+        (hump_left_end K (s * a)) (hump_right_end K (s * a) (s * b) w))))
+  qed ;
+Schema unit_hump (l : a < b) : (Exists (g G : RealMap) (B : Scalar) * IsUnitHump em K complete O F h av a b g G B) :=
+  (unit_hump_of_scale em K complete O F h av a b (inv (b - a) * (1 + 1)) (fmul_pos (finv_pos (fsub_pos l)) (fadd_pos_right K 1 1 (fst (fzero_lt_one K)) (fzero_lt_one K))) (two_over_length K a b l)) ;
+Schema smooth_primitive (g G : RealMap) (p : Smooth a b g) (q : Prim g G) (z : ZeroAround K O G a b) : IsSmoothSlopePair em K complete O F h av a b G g :=
+  proof
+    obtain (c : Derivatives K) where r by p
+    let d := (fn (k : Nat) => nat_rec (k. RealMap) G (k. i. c k) k)
+    have i : IsDerivativeChain K d by (fn (k : Nat) => nat_rec (k. (Forall (u v : Scalar) -> IsCurvePrimitive K Line (d (succ k)) (d k) u v))
+      (fn (u v : Scalar) => primitive_same_both K g (c zero) G G u v (snd r) (fn (t : Scalar) => refl (G t)) (q u v)) (k. i. (fst (fst r)) k) k)
+    have o : (Forall (k : Nat) -> ZeroAround K O (d k) a b) by (fn (k : Nat) => nat_rec (k. ZeroAround K O (d k) a b) z (k. i. (snd (fst r)) k) k)
+    show IsSmoothSlopePair em K complete O F h av a b G g by exists_intro d (both (both i o) (both (fn (t : Scalar) => refl (G t)) (snd r)))
+  qed ;
 Section (f : (Pi (t : rel (ring K)) -> rel (ring K))) (fc : (Forall (u v : rel (ring K)) -> CurveContinuous K (fieldNormed K) f u v)) (a1 b1 : rel (ring K)) (ab : fle K a b)
   (la : flt K a a1) (lb : flt K b1 b) (z : ZeroAround K O f a1 b1) ;
 Schema evenly_steady (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Both (Both (d <= a1 - a) (d <= b - b1)) (Forall (p q : Scalar) (n : |p - q| < d) -> |f p - f q| <= e))) :=
