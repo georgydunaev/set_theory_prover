@@ -5,7 +5,7 @@
 #   HasSlope0 T x y     T(h) x = x - h y + o(h) for h >= 0 (time_family.obt)
 # Proved:
 # - slope_rescaled: if T has the slope y at x, then t -> T(t c) has the slope c y for c >= 0;
-# - slope_of_product: if Q and P have the slopes z and y at x, then t -> Q(t) P(t) has the slope y + z.
+# - slope_of_family_product: if Q and P have the slopes z and y at x, then t -> Q(t) P(t) has the slope y + z.
 use "../functional_analysis/isometric_flow.obt";
 use "../functional_analysis/continuous_curve.obt";
 
@@ -54,7 +54,7 @@ Schema product_slope_chosen (e f d1 d2 d3 : Scalar) (l : C * f <= half * e) (p1 
         product_slope_at K E Q P lQ C C0 bQ cQ x y z sP sQ h e f h0 (fle_trans K h r2 1 (fle_trans K h r r2 i (snd (snd k))) (snd (snd k2))) l (a h h0 (fle_trans K h r1 d1 (fle_trans K h r r1 i (fst (snd k))) (fst (snd k1))))
           (b h h0 (fle_trans K h r1 d2 (fle_trans K h r r1 i (fst (snd k))) (snd (snd k1)))) (c h h0 (fle_trans K h r2 d3 (fle_trans K h r r2 i (snd (snd k))) (fst (snd k2)))))))) (smaller_above K r1 r2 0 (fst k1) (fst k2)))) (smaller_above K d3 1 0 p3 (fzero_lt_one K)))) (smaller_above K d1 d2 0 p1 p2)) ;
 Schema quarter_of (e : Scalar) (e0 : 0 < e) : 0 < half * (half * e) := (fmul_pos K half (half * e) (fhalf_pos K) (fmul_pos K half e (fhalf_pos K) e0)) ;
-Schema slope_of_product : HasSlope0 K E (fn (t : Scalar) (v : Vec E) => (Q t) ((P t) v)) x (y +_E z) :=
+Schema slope_of_family_product : HasSlope0 K E (fn (t : Scalar) (v : Vec E) => (Q t) ((P t) v)) x (y +_E z) :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (f. k. (exists_elim (d1. a. (exists_elim (d2. b. (exists_elim (d3. c. (product_slope_chosen K E Q P lQ C C0 bQ cQ x y z sP sQ e f d1 d2 d3 (snd k) (fst a) (fst b) (fst c) (snd a) (snd b) (snd c)))
     (cQ y (half * (half * e)) (quarter_of K E Q P lQ C C0 bQ cQ x y z sP sQ e e0)))) (sQ (half * (half * e)) (quarter_of K E Q P lQ C C0 bQ cQ x y z sP sQ e e0)))) (sP f (fst k)))) (short_enough K C C0 (half * e) (fmul_pos K half e (fhalf_pos K) e0)))) ;
 End ;

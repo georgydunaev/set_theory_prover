@@ -44,7 +44,7 @@ Schema turned_graph_norm : IsGraphNorm K E E J (turnedRest K E Z J) :=
     (both (BoundedBy K E E (turnedRest K E Z J) 1) (Forall (w : Vec E) -> |w|_E <= |J w|_E + |Z (w -_E J w)|_E) (turned_bounded K E Z iz (restOf K E J) 1 (snd (snd u)))
       (fn (w : Vec E) => transport Scalar (r. |w|_E <= |J w|_E + r) (|w -_E J w|_E) (|Z (w -_E J w)|_E) (eq_sym Scalar (|Z (w -_E J w)|_E) (|w -_E J w|_E) ((snd iz) (w -_E J w)))
         ((snd (snd (graph_norm_from_resolvent K E (x. y. G x y) J u))) w)))) ;
-Schema turned_generates (P : TimeFamily K E) (i : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E P x (Z y))) : GeneratesOn K E E J P (turnedRest K E Z J) :=
+Schema turned_rest_generates (P : TimeFamily K E) (i : (Forall (x y : Vec E) (g : G x y) -> HasSlope0 K E P x (Z y))) : GeneratesOn K E E J P (turnedRest K E Z J) :=
   (fn (w : Vec E) => i (J w) (w -_E J w) (resolvent_pair K E (x. y. G x y) J u w)) ;
 Section (V : Fun K E E) (T : TimeFamily K E) (tT : IsTurnedSemigroup K E Z (x. y. (sumGraph K E (x. y. G x y) V) x y) T) ;
 let lT := (fst tT) ;
@@ -109,7 +109,7 @@ let lZ := (composed_is_linear K E Z V (fst iz) lV) ;
 let vZ := (turned_bounded K E Z iz V M v) ;
 let norms := (turned_graph_norm K E Z iz (x. y. G x y) J u) ;
 let image := (resolvent_image_dense K E (x. y. G x y) J u dense) ;
-let slopesP := (turned_generates K E Z iz (x. y. G x y) J u P (fst (snd (snd (snd tP))))) ;
+let slopesP := (turned_rest_generates K E Z iz (x. y. G x y) J u P (fst (snd (snd (snd tP))))) ;
 let slopesT := (turned_generates_sum K E Z iz (x. y. G x y) J u V T tT) ;
 let keeps := (turned_keeps_domain K E Z iz (x. y. G x y) J u V T tT) ;
 let lP := (fst tP) ;
