@@ -295,5 +295,69 @@ Schema whole_function_exists : (Exists (T : Op) * IsWholeFunctionOf em E sup P p
     show (Exists (T : Op) * IsWholeFunctionOf em E sup P p uc v f T) by exists_intro (T. IsWholeFunctionOf em E sup P p uc v f T) T (graph_operator_whole em E sup P p uc v nc f h T g)
   qed ;
 End ;
+
+# ---- the laws ----
+
+Section (f g : RealFun) (T S : Op) (h : IsWholeFunctionOf em E sup P p uc v f T) (k : IsWholeFunctionOf em E sup P p uc v g S) ;
+Schema whole_function_of_sum : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => f r +_R g r) (fn (x : Vec) => T x + S x) := (fn (c : Real) => function_of_sum E P c f g T S (h c) (k c) p) ;
+Schema whole_function_of_multiple (b : Real) : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => b *_R g r) (fn (x : Vec) => complex b \Scaling (S x)) := (fn (c : Real) => function_of_multiple E P c b g S (k c) p) ;
+Section (hf : (Forall (c : Real) -> IsEvenlyContinuous E f c)) (hg : (Forall (c : Real) -> IsEvenlyContinuous E g c)) (m n : Real) (bf : IsBoundedFunction em E sup P p uc v nc f m) (bg : IsBoundedFunction em E sup P p uc v nc g n) ;
+Schema commute_on_window (c : Real) (c0 : 0_R <=_R c) (x : Vec) (w : (windowOf E P c) x = x) : T (S x) = S (T x) :=
+  proof
+    obtain (Q : (Pi (r : Real) -> Operator E)) where q by clipped_exists em E P p c c0 uc
+    have qf : IsProjectionFamily E Q by clipped_projections E P p c c0 Q q
+    have ql : LivesWithin E Q c by clipped_lives E P p c c0 Q q
+    let uv := (unique_choice_for_vectors em E uc)
+    obtain (F : Op) where i by function_exists em E sup Q qf c ql f (hf c) uv nc
+    obtain (G : Op) where j by function_exists em E sup Q qf c ql g (hg c) uv nc
+    let sF := (fst (fst i))
+    have bt : OperatorBoundedBy E F (m *_R m) by both (0_R <=_R m *_R m) (Forall (x : Vec) -> sqnorm (F x) <=_R m *_R m *_R sqnorm x) (fsquare_nonneg Reals m)
+      (fn (x : Vec) => function_bounded em E sup Q qf c ql f m (both (0_R <=_R m) (Forall (a : Real) (k : IsWithinOne Reals c a) -> fabs Reals (f a) <=_R m) (fst bf) (fn (a : Real) (k : IsWithinOne Reals c a) => (snd bf) a)) F i x)
+    have lt : IsLinearOperator E F by both (Forall (x y : Vec) -> F (x + y) = F x + F y) (Forall (b : Complex) (x : Vec) -> F (b \Scaling x) = b \Scaling (F x)) (fn (x y : Vec) => symmetric_additive E F sF x y) (fn (b : Complex) (x : Vec) => symmetric_multiples E F sF b x)
+    have co : F (G x) = G (F x) by (commutes_with_function em E sup Q qf c ql g G j F lt (m *_R m) bt (snd (fst i))) x
+    have aS : S x = G x by clipped_function_agrees em E P p c c0 g sup uc Q q G j S (k c) x w
+    have aT : T x = F x by clipped_function_agrees em E P p c c0 f sup uc Q q F i T (h c) x w
+    have wS : (windowOf E P c) (S x) = S x by piece_in_window em E P p c c0 g S (k c) x w
+    have wT : (windowOf E P c) (T x) = T x by piece_in_window em E P p c c0 f T (h c) x w
+    have l : T (S x) = F (G x) by eq_trans Vec (T (S x)) (F (S x)) (F (G x)) (clipped_function_agrees em E P p c c0 f sup uc Q q F i T (h c) (S x) wS) (eq_map Vec Vec (z. F z) (S x) (G x) aS)
+    have r : S (T x) = G (F x) by eq_trans Vec (S (T x)) (G (T x)) (G (F x)) (clipped_function_agrees em E P p c c0 g sup uc Q q G j S (k c) (T x) wT) (eq_map Vec Vec (z. G z) (T x) (F x) aT)
+    show T (S x) = S (T x) by eq_trans Vec (T (S x)) (F (G x)) (S (T x)) l (eq_trans Vec (F (G x)) (G (F x)) (S (T x)) co (eq_sym Vec (S (T x)) (G (F x)) r))
+  qed ;
+Schema whole_functions_commute : Commute (vectors E) T S :=
+  (fn (x : Vec) => windows_separate em E sup P p uc v (T (S x)) (S (T x)) (fn (c : Real) (c0 : 0_R <=_R c) =>
+    proof
+      let D := (windowOf E P c)
+      let kT := (fn (x : Vec) => piece_keeps_window em E P p c c0 f T (h c) x)
+      let kS := (fn (x : Vec) => piece_keeps_window em E P p c c0 g S (k c) x)
+      have a : D (T (S x)) = T (S (D x)) by eq_trans Vec (D (T (S x))) (T (D (S x))) (T (S (D x))) (kT (S x)) (eq_map Vec Vec (z. T z) (D (S x)) (S (D x)) (kS x))
+      have b : D (S (T x)) = S (T (D x)) by eq_trans Vec (D (S (T x))) (S (D (T x))) (S (T (D x))) (kS (T x)) (eq_map Vec Vec (z. S z) (D (T x)) (T (D x)) (kT x))
+      show D (T (S x)) = D (S (T x)) by eq_trans Vec (D (T (S x))) (T (S (D x))) (D (S (T x))) a
+        (eq_trans Vec (T (S (D x))) (S (T (D x))) (D (S (T x))) (commute_on_window em E sup P p uc v nc f g T S h k hf hg m n bf bg c c0 (D x) (window_twice E P p c c0 x)) (eq_sym Vec (D (S (T x))) (S (T (D x))) b))
+    qed)) ;
+Schema product_piece (c : Real) (c0 : 0_R <=_R c) : IsFunctionOf E P (fn (r : Real) => f r *_R g r) c (fn (x : Vec) => T (S x)) :=
+  proof
+    obtain (Q : (Pi (r : Real) -> Operator E)) where q by clipped_exists em E P p c c0 uc
+    have qf : IsProjectionFamily E Q by clipped_projections E P p c c0 Q q
+    have ql : LivesWithin E Q c by clipped_lives E P p c c0 Q q
+    let sT := (fst (fst (h c)))
+    have bt : OperatorBoundedBy E T (m *_R m) by both (0_R <=_R m *_R m) (Forall (x : Vec) -> sqnorm (T x) <=_R m *_R m *_R sqnorm x) (fsquare_nonneg Reals m) (fn (x : Vec) => whole_function_bounded em E sup P p uc v nc f hf m bf T h x)
+    show IsFunctionOf E P (fn (r : Real) => f r *_R g r) c (fn (x : Vec) => T (S x)) by
+      function_intro E P c (fn (r : Real) => f r *_R g r) (fn (x : Vec) => T (S x)) (symmetric_product E T S sT (fst (fst (k c))) (whole_functions_commute em E sup P p uc v nc f g T S h k hf hg m n bf bg))
+        (fn (r : Real) (x : Vec) => eq_trans Vec (T (S ((P r) x))) (T ((P r) (S x))) ((P r) (T (S x))) (eq_map Vec Vec (v. T v) (S ((P r) x)) ((P r) (S x)) ((snd (fst (k c))) r x)) ((snd (fst (h c))) r (S x)))
+        (fn (e : Real) (e0 : pos E e) =>
+          proof
+            obtain b where hb by small_factor Reals (m +_R n) e (fadd_nonneg Reals m n (fst bf) (fst bg)) e0
+            obtain d where hd by near_together E P c f g T S (h c) (k c) b (fst hb)
+            show (Exists (d : Real) * Both (pos E d) (NearOnSteps E P (fn (r : Real) => f r *_R g r) c d e (fn (x : Vec) => T (S x)))) by near_intro E P c (fn (r : Real) => f r *_R g r) (fn (x : Vec) => T (S x)) d e (fst (fst hd))
+              (fn (r s a : Real) (ia : r <=_R a) (ja : a <=_R s) (ma : s -_R r <=_R d) (ka : IsWithinOne Reals c a) (x : Vec) =>
+                product_error em E sup Q qf c ql T sT (m *_R m) bt m n b e (fst bf) (fst bg) (fst (fst hb)) (refl (m *_R m)) (snd (snd hb)) (f a) (g a) ((snd bg) a) ((stepOf E P r s) x) (S ((stepOf E P r s) x))
+                  ((fst (snd hd)) r s a ia ja ma ka x) ((snd (snd hd)) r s a ia ja ma ka x))
+          qed)
+  qed ;
+Schema whole_function_of_product : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => f r *_R g r) (fn (x : Vec) => T (S x)) :=
+  (fn (c : Real) => shorter_interval E P (fn (r : Real) => f r *_R g r) c (fmax Reals 0_R c) (fle_max_right Reals 0_R c) (fn (x : Vec) => T (S x))
+    (product_piece em E sup P p uc v nc f g T S h k hf hg m n bf bg (fmax Reals 0_R c) (fle_max_left Reals 0_R c))) ;
+End ;
+End ;
 End ;
 End ;
