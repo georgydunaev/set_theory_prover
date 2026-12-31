@@ -9,6 +9,7 @@
 # [WHY] This replaces the integral over s in Duhamel's formula: only a bound of the integrand is needed, and no integral of numbers that depend on s is taken.
 # Proof: g(k(q), w(q)) - g(k(p), w(p)) = g(S(h) k(p) - S'(h) k(p), w(q)) with h = q - p, and this is near h g(W k(r), w(r)) for p and q near r. Then curve_growth.
 use "duhamel.obt";
+use "../functional_analysis/generator_resolvents.obt";
 use "../functional_analysis/real_form.obt";
 
 Section (K : OrderedField) ;
@@ -118,4 +119,53 @@ Schema pair_growth : |pairAt b - pairAt a| <= (b - a) * C :=
       (fle_add_both K ((b - a) * C) ((b - a) * C) (n * (b - a)) e (fle_refl K ((b - a) * C)) (snd (snd N)))))
     (small_factor K (b - a) e (fsub_nonneg K a b ab) e0)))) ;
 End ;
+End ;
+
+# ---- the slope of the difference, from Duhamel's formula ----
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema constant_integral (z : Vec E) (h : Scalar) : IsCurveIntegral K E (fn (s : Scalar) => z) 0 h (h \Scaling_E z) :=
+  (exists_intro (F. Both (IsCurvePrimitive K E (fn (s : Scalar) => z) F 0 h) (h \Scaling_E z =_E F h -_E F 0)) (fn (s : Scalar) => s \Scaling_E z)
+    (both (IsCurvePrimitive K E (fn (s : Scalar) => z) (fn (s : Scalar) => s \Scaling_E z) 0 h) (h \Scaling_E z =_E h \Scaling_E z -_E 0 \Scaling_E z) (primitive_constant K E z 0 h) (calc h \Scaling_E z =_E h \Scaling_E z -_E 0_E by algebra =_E h \Scaling_E z -_E 0 \Scaling_E z by (eq_sym (Vec E) (0 \Scaling_E z) 0_E (zero_scaled K E z))))) ;
+Section (P S : TimeFamily K E) (V : Fun K E E) (lP : FamilyLinear K E P) (bP : IsContraction K E P) (cP : StronglyContinuous K E P) (cS : StronglyContinuous K E S) (lV : IsLinear K E E V) (M : (rel (ring K))) (M0 : (fle K (rzero (ring K)) M)) (bV : BoundedBy K E E V M)
+  (duh : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (h1 : (fle K h (rone (ring K)))) (x : (el (vecs E))) -> IsCurveIntegral K E (duhamelCurve K E P V S h x) (rzero (ring K)) h (gadd (vecs E) ((P h) x) (gneg (vecs E) ((S h) x))))) ;
+Schema integrand_near (x : Vec E) (h s n : Scalar) (s0 : 0 <= s) (l : s <= h) (a : IsNear K E n ((S s) x) x) (b : IsNear K E n ((P (h - s)) (V x)) (V x)) : IsNear K E ((M + 1) * n) ((duhamelCurve K E P V S h x) s) (V x) :=
+  (near_less K E (1 * (M * n) + n) ((M + 1) * n) (fle_of_eq K (1 * (M * n) + n) ((M + 1) * n) (calc 1 * (M * n) + n = (M + 1) * n by algebra)) ((P (h - s)) (V ((S s) x))) (V x)
+    (near_trans K E (1 * (M * n)) n ((P (h - s)) (V ((S s) x))) ((P (h - s)) (V x)) (V x)
+      (near_through K E (P (h - s)) (lP (h - s)) 1 (fst (fzero_lt_one K)) (bP (h - s) (fsub_nonneg K s h l)) (M * n) (V ((S s) x)) (V x) (near_through K E V lV M M0 bV n ((S s) x) x a)) b)) ;
+# S(h) x = P(h) x - h V x + o(h)
+Schema perturbation_slope (x : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((P h) x -_E (S h) x) (h \Scaling_E V x))) :=
+  (exists_elim (n. N. (exists_elim (d1. i. (exists_elim (d2. j. (exists_elim (d'. m'. (exists_elim (d. m.
+    (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((P h) x -_E (S h) x) (h \Scaling_E V x))) d
+      (both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((P h) x -_E (S h) x) (h \Scaling_E V x)) (fst m)
+        (fn (h : Scalar) (h0 : 0 <= h) (l : h <= d) =>
+          (near_less K E ((h - 0) * ((M + 1) * n)) (h * e) (fle_eq K (h * (n * (M + 1))) ((h - 0) * ((M + 1) * n)) (h * e) (h * e) (calc h * (n * (M + 1)) = (h - 0) * ((M + 1) * n) by algebra) (refl (h * e)) (fmul_le K (n * (M + 1)) e h h0 (snd (snd N))))
+            ((P h) x -_E (S h) x) (h \Scaling_E V x)
+            (integral_difference_bound em K E complete (duhamelCurve K E P V S h x) (fn (s : Scalar) => V x) ((M + 1) * n) 0 h h0 ((P h) x -_E (S h) x) (h \Scaling_E V x)
+              (duh h h0 (fle_trans K h d 1 l (snd (snd m))) x) (constant_integral em K complete E (V x) h)
+              (fn (s : Scalar) (s0 : 0 <= s) (sh : s <= h) => (integrand_near em K complete E P S V lP bP cP cS lV M M0 bV duh x h s n s0 sh
+                ((snd i) s s0 (fle_trans K s d d1 (fle_trans K s h d sh l) (fle_trans K d d' d1 (fst (snd m)) (fst (snd m')))))
+                ((snd j) (h - s) (fsub_nonneg K s h sh) (fle_trans K (h - s) h d2 (time_left_below_end K h s s0) (fle_trans K h d d2 l (fle_trans K d d' d2 (fst (snd m)) (snd (snd m'))))))))))))))
+    (smaller_above K d' 1 0 (fst m') (fzero_lt_one K))))
+    (smaller_above K d1 d2 0 (fst i) (fst j))))
+    (cP (V x) n (fst N)))) (cS x n (fst N)))) (small_factor K (M + 1) e (fadd_nonneg K M 1 M0 (fst (fzero_lt_one K))) e0)) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y))
+  (S S' P : TimeFamily K E) (V V' : Fun K E E) (lS : FamilyLinear K E S) (lS' : FamilyLinear K E S') ;
+open normed_signs K ;
+Schema slopes_subtracted (a b c v v' : Vec E) (h e : Scalar) (n : IsNear K E (h * (half * e)) (a -_E b) (h \Scaling_E v)) (n' : IsNear K E (h * (half * e)) (a -_E c) (h \Scaling_E v')) : |(b -_E c) -_E h \Scaling_E (v' -_E v)|_E <= h * e :=
+  (fle_eq K (|((a -_E c) -_E (a -_E b)) -_E (h \Scaling_E v' -_E h \Scaling_E v)|_E) (|(b -_E c) -_E h \Scaling_E (v' -_E v)|_E) (h * (half * e) + h * (half * e)) (h * e)
+    (norm_eq K E (((a -_E c) -_E (a -_E b)) -_E (h \Scaling_E v' -_E h \Scaling_E v)) ((b -_E c) -_E h \Scaling_E (v' -_E v)) (calc ((a -_E c) -_E (a -_E b)) -_E (h \Scaling_E v' -_E h \Scaling_E v) =_E (b -_E c) -_E (h \Scaling_E v' -_E h \Scaling_E v) by algebra =_E (b -_E c) -_E h \Scaling_E (v' -_E v) by (eq_sym (Vec E) (h \Scaling_E (v' -_E v)) (h \Scaling_E v' -_E h \Scaling_E v) (scaled_sub K E h v' v))))
+    (eq_trans Scalar (h * (half * e) + h * (half * e)) (h * (half * e + half * e)) (h * e) (calc h * (half * e) + h * (half * e) = h * (half * e + half * e) by algebra) (eq_map Scalar Scalar (z. h * z) (half * e + half * e) e (fhalf_sum K e)))
+    (near_difference K E (h * (half * e)) (h * (half * e)) (a -_E c) (h \Scaling_E v') (a -_E b) (h \Scaling_E v) n' n)) ;
+Schema difference_slope (p : (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((P h) x -_E (S h) x) (h \Scaling_E V x)))))
+    (p' : (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((P h) x -_E (S' h) x) (h \Scaling_E V' x))))) : HasDifferenceSlope em K complete E (x. y. g x y) ig S S' (fn (x : Vec E) => V' x -_E V x) lS lS' :=
+  (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (d1. i. (exists_elim (d2. j. (exists_elim (d. m.
+    (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> |((S h) x -_E (S' h) x) -_E h \Scaling_E (V' x -_E V x)|_E <= h * e)) d
+      (both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> |((S h) x -_E (S' h) x) -_E h \Scaling_E (V' x -_E V x)|_E <= h * e) (fst m)
+        (fn (h : Scalar) (h0 : 0 <= h) (l : h <= d) => (slopes_subtracted em K complete E (x. y. g x y) ig S S' P V V' lS lS' ((P h) x) ((S h) x) ((S' h) x) (V x) (V' x) h e
+          ((snd i) h h0 (fle_trans K h d d1 l (fst (snd m)))) ((snd j) h h0 (fle_trans K h d d2 l (snd (snd m)))))))))
+    (smaller_above K d1 d2 0 (fst i) (fst j)))) (p' x (half * e) (fmul_pos K half e (fhalf_pos K) e0)))) (p x (half * e) (fmul_pos K half e (fhalf_pos K) e0)))) ;
 End ;
