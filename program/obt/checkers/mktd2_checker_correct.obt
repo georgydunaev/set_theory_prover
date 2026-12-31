@@ -9,7 +9,7 @@ Section ;
 
 # The checker of MKTD2 prints only axioms with a type, theorems with a proof, and definitions of MKTD3, and all of them are strict.
 Schema checker_correct (input : String) : (Reported (w. g. a. t. (StrictEntry w g a t)) symbols (main input))
-  := ((run_ok (w. g. a. t. (StrictEntry w g a t)) (w. g. a. t. (strictEntry depth w g a t)) (w. g. a. t. (entry_ok g depth (refl depth) w a t))
+  := ((run_ok (w. g. a. t. (StrictEntry w g a t)) (w. g. a. t. (strictEntry depth w g a t)) (w. g. a. t. (strict_entry_ok g depth (refl depth) w a t))
         (wordsOf false false (nil Nat) (firstDefinitions (codes input)))) (nil String) (nil Tm) (emptyStore Tm) symbols) ;
 
 End ;

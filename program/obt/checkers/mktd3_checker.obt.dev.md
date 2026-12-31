@@ -31,8 +31,8 @@ What "has the type" means is written down in `mktd3_rules.obt`: `Same` is equali
 Check: `./obelisk check program/obt/checkers/mktd3_checker_correct.obt`, 3 seconds. `tests/test_mktd3_checker_correct.py` also makes mistakes in the
 checker, one at a time, and sees that the proof then fails.
 
-The same theorem holds for MKTD2 (`mktd2_checker_correct.obt`), because its checker only refuses more. That it refuses everything that the strict
-rules forbid is not proved.
+The machine is proved for every system that asks something besides these rules (`Q` in `Reported`); MKTD3 asks nothing. MKTD2 asks its strict rules:
+`mktd2_checker.obt.dev.md`, "What is proved".
 
 What the theorem does not say:
 

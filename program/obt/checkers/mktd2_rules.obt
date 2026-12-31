@@ -44,7 +44,8 @@ End ;
 
 # ==== strict terms ====
 
-# (Strict g hs t): the term or type t obeys the strict rules. (AllStrict g hs ts): each term of ts does. (PiOver g hs a b), (LamOver g hs a b): the function type and the
+# (Strict g hs t): the term or type t obeys the strict rules. (AllStrict g hs ts): each term of ts does.
+# (PiOver g hs a b), (LamOver g hs a b): the function type and the
 # function over a with the body b obey R1 and R5, apart from their parts. (Value g hs t): t may be used as a value. (DataPart g hs t): t may be a
 # part of data; (AllData g hs ts): each of ts may. (Family g hs f): f may stand for a family of types; (SymbolArgument g hs x): x may be given
 # for a parameter. (Spine g hs t ts): the application of t to ts obeys the rules in its parts; (Head g hs t ts): t does, whose first binders
