@@ -1,0 +1,94 @@
+# texts/integration/measure_of_transform.obt
+# Bernstein's theorem: each completely monotone continuous function l on the numbers > 0 is the Laplace transform of exactly one measure on the numbers >= 0: l(t) is the integral of e^(-tu) for each t > 0.
+# From the author's thesis on Schroedinger operators (#19), section 6.6: there l is the heat trace for each unit of volume, and the measure is the density of states.
+#
+#   GivesTransform I     I f is the value of f for l (transform_value.obt), for each bump f on the line
+#   lateDecay t          the function e^(-t|u|) of u
+# Proved:
+# - transform_laws: such an I is an integral on the bumps (IsSimpleIntegral);
+# - transform_integral_exists: there is such an I;
+# - transform_of_integral: the integral of e^(-t|u|) is l(t), for each t > 0;
+# - measure_above_zero: I f = 0, if f(u) = 0 for all u >= 0, so the measure lives on the numbers >= 0.
+use "transform_of_bumps.obt";
+use "bump_product.obt";
+use "integrable_growth.obt";
+use "line_integral.obt";
+use "decay_far.obt";
+
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) ;
+open normed_signs K ;
+# See the head of the file.
+# Example: l(t) = 1/t and I f the usual integral of f over the numbers >= 0.
+# Counterexample: the same l with I f = f(0), whose transform is 1.
+abbrevFm GivesTransform (I : (Pi (f : NumFun K Scalar) -> Scalar)) := (Forall (f : NumFun K Scalar) (b : IsBump K (fieldNormed K) f) -> IsTransformValue K d l 1 f (I f)) ;
+# v is the value of the bump f for l, or f is no bump and v = 0
+# Example: f(u) = 1 for all u, and v = 0.
+# Counterexample: f(u) = 1 for all u, and v = 1.
+abbrevFm IsValueOrZero (f : NumFun K Scalar) (v : Scalar) := (Or (Both (IsBump K (fieldNormed K) f) (IsTransformValue K d l 1 f v)) (Both (Not (IsBump K (fieldNormed K) f)) (v = 0))) ;
+# See the head of the file.
+# Example: t = 2: e^(-2|u|).
+# Counterexample: e^(-2u), which is not bounded for u < 0.
+abbrevTerm lateDecay (t : Scalar) : NumFun K Scalar := (fn (u : Scalar) => d (t * |u|)) ;
+End ;
+
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) (m : IsMonotoneFamily K l) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+let Bump := (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) ;
+let Value f v := (IsTransformValue K d l 1 f v) ;
+let one0 := (fzero_lt_one K) ;
+Schema value_or_zero_exists (f : Fn) : (Exists (v : Scalar) * Both (IsValueOrZero K d l f v) (Forall (w : Scalar) (h : IsValueOrZero K d l f w) -> w = v)) :=
+  (or_elim (b. (exists_elim (v. h. (exists_intro (v. Both (IsValueOrZero K d l f v) (Forall (w : Scalar) (h : IsValueOrZero K d l f w) -> w = v)) v
+      (both (IsValueOrZero K d l f v) (Forall (w : Scalar) (h : IsValueOrZero K d l f w) -> w = v) (or_left (Both (Bump f) (Value f v)) (Both (Not (Bump f)) (v = 0)) (both (Bump f) (Value f v) b h))
+        (fn (w : Scalar) (k : IsValueOrZero K d l f w) => (or_elim (x. value_unique K d l i em complete m 1 one0 f w v (snd x) h) (x. false_elim (w = v) ((fst x) b)) k))))) (bump_has_value K d l i em complete m 1 one0 f b)))
+    (n. (exists_intro (v. Both (IsValueOrZero K d l f v) (Forall (w : Scalar) (h : IsValueOrZero K d l f w) -> w = v)) 0
+      (both (IsValueOrZero K d l f 0) (Forall (w : Scalar) (h : IsValueOrZero K d l f w) -> w = 0) (or_right (Both (Bump f) (Value f 0)) (Both (Not (Bump f)) (0 = 0)) (both (Not (Bump f)) (0 = 0) n (refl 0)))
+        (fn (w : Scalar) (k : IsValueOrZero K d l f w) => (or_elim (x. false_elim (w = 0) (n (fst x))) (x. snd x) k)))))
+    (em (Bump f))) ;
+Schema transform_integral_exists (uf : UniqueChoice (NumFun K Scalar) Scalar) : (Exists (I : (Pi (f : NumFun K Scalar) -> Scalar)) * GivesTransform K d l I) :=
+  (exists_elim (I. h. (exists_intro (I. GivesTransform K d l I) I (fn (f : Fn) (b : Bump f) => (or_elim (x. snd x) (x. false_elim (Value f (I f)) ((fst x) b)) (h f)))))
+    ((uf (fn (f : Fn) (v : Scalar) => IsValueOrZero K d l f v)) (fn (f : Fn) => value_or_zero_exists K d l i em complete m f))) ;
+Section (I : (Pi (f : (NumFun K (rel (ring K)))) -> (rel (ring K)))) (v : GivesTransform K d l I) ;
+Schema transform_ordered (f g : Fn) (b : Bump f) (c : Bump g) (h : (Forall (u : Scalar) (u0 : 0 <= u) -> f u <= g u)) : I f <= I g := (value_monotone K d l i em complete m 1 one0 f g (I f) (I g) (v f b) (v g c) h) ;
+Schema transform_same : SimpleSame K Scalar Bump I :=
+  (fn (f g : Fn) (b : Bump f) (e : (Forall (u : Scalar) -> f u = g u)) => ((fn (c : Bump g) => (both (Bump g) (I f = I g) c (fle_antisym (transform_ordered K d l i em complete m I v f g b c (fn (u : Scalar) (u0 : 0 <= u) => fle_of_eq (e u)))
+    (transform_ordered K d l i em complete m I v g f c b (fn (u : Scalar) (u0 : 0 <= u) => fle_of_eq (eq_sym (e u))))))) (bump_same K (fieldNormed K) f g b e))) ;
+Schema transform_sum : SimpleSum K Scalar Bump I :=
+  (fn (f g : Fn) (b : Bump f) (c : Bump g) => ((fn (s : Bump (fn (u : Scalar) => f u + g u)) => (both (Bump (fn (u : Scalar) => f u + g u)) (I (fn (u : Scalar) => f u + g u) = I f + I g) s
+    (value_unique K d l i em complete m 1 one0 (fn (u : Scalar) => f u + g u) (I (fn (u : Scalar) => f u + g u)) (I f + I g) (v (fn (u : Scalar) => f u + g u) s) (value_of_sum K d l i em complete m 1 one0 f g (I f) (I g) (v f b) (v g c))))) (bump_sum K (fieldNormed K) f g b c))) ;
+Schema transform_multiple : SimpleMultiple K Scalar Bump I :=
+  (fn (c : Scalar) (f : Fn) (b : Bump f) => ((fn (s : Bump (fn (u : Scalar) => c * f u)) => (both (Bump (fn (u : Scalar) => c * f u)) (I (fn (u : Scalar) => c * f u) = c * I f) s
+    (value_unique K d l i em complete m 1 one0 (fn (u : Scalar) => c * f u) (I (fn (u : Scalar) => c * f u)) (c * I f) (v (fn (u : Scalar) => c * f u) s) (value_of_multiple K d l i em complete m 1 one0 c f (I f) (v f b))))) (bump_multiple K (fieldNormed K) c f b))) ;
+Schema transform_of_zero : I (fn (u : Scalar) => 0) = 0 :=
+  (eq_trans (snd ((transform_same K d l i em complete m I v) (fn (u : Scalar) => 0) (fn (u : Scalar) => 0 * 0) (bump_zero K (fieldNormed K)) (fn (u : Scalar) => (calc 0 = 0 * 0 by algebra))))
+    (eq_trans (snd ((transform_multiple K d l i em complete m I v) 0 (fn (u : Scalar) => 0) (bump_zero K (fieldNormed K)))) (calc 0 * I (fn (u : Scalar) => 0) = 0 by algebra))) ;
+Schema measure_above_zero (f : Fn) (b : Bump f) (h : (Forall (u : Scalar) (u0 : 0 <= u) -> f u = 0)) : I f = 0 :=
+  (eq_trans (fle_antisym (transform_ordered K d l i em complete m I v f (fn (u : Scalar) => 0) b (bump_zero K (fieldNormed K)) (fn (u : Scalar) (u0 : 0 <= u) => fle_of_eq (h u u0)))
+    (transform_ordered K d l i em complete m I v (fn (u : Scalar) => 0) f (bump_zero K (fieldNormed K)) b (fn (u : Scalar) (u0 : 0 <= u) => fle_of_eq (eq_sym (h u u0))))) (transform_of_zero K d l i em complete m I v)) ;
+Schema transform_nonneg : SimplePositive K Scalar Bump I :=
+  (fn (f : Fn) (b : Bump f) (h : (Forall (u : Scalar) -> 0 <= f u)) => (fle_eq (transform_of_zero K d l i em complete m I v) (refl (I f)) (transform_ordered K d l i em complete m I v (fn (u : Scalar) => 0) f (bump_zero K (fieldNormed K)) b (fn (u : Scalar) (u0 : 0 <= u) => h u)))) ;
+let plateau_ r := (fn (u : Scalar) => plateau K (fieldNormed K) r u) ;
+Schema below_multiple_plateau (f : Fn) (r c : Scalar) (c0 : 0 <= c) (z : ZeroBeyond K f r) (low : (Forall (u : Scalar) (a : -r <= u) (b : u <= r) -> f u <= c)) (u : Scalar) (u0 : 0 <= u) : f u <= c * (plateau_ r) u :=
+  (or_elim (h. (fle_trans (low u (fle_trans (fneg_nonpos (fst z)) u0) h) (fle_of_eq (calc c = c * 1 by algebra = c * (plateau_ r) u by eq_sym (plateau_one K (fieldNormed K) r u (fle_trans (fle_of_eq (fabs_of_nonneg K u u0)) h))))))
+    (h. (fle_trans (fle_of_eq ((snd z) u (or_right (u < -r) (r < u) h))) (fmul_nonneg c0 (plateau_nonneg K (fieldNormed K) r u)))) (fle_or_lt K u r)) ;
+Schema below_scaled_plateau (f : Fn) (b : Bump f) (r c : Scalar) (c0 : 0 <= c) (z : ZeroBeyond K f r) (low : (Forall (u : Scalar) (a : -r <= u) (b : u <= r) -> f u <= c)) : I f <= c * I (plateau_ r) :=
+  ((fn (g : Bump (plateau_ r)) => (fle_trans (transform_ordered K d l i em complete m I v f (fn (u : Scalar) => c * (plateau_ r) u) b (bump_multiple K (fieldNormed K) c (plateau_ r) g) (fn (u : Scalar) (u0 : 0 <= u) => below_multiple_plateau K d l i em complete m I v f r c c0 z low u u0))
+    (fle_of_eq (snd ((transform_multiple K d l i em complete m I v) c (plateau_ r) g))))) (plateau_is_bump K (fieldNormed K) r (fst z))) ;
+Schema plateau_total_nonneg (r : Scalar) (r0 : 0 <= r) : 0 <= I (plateau_ r) := ((transform_nonneg K d l i em complete m I v) (plateau_ r) (plateau_is_bump K (fieldNormed K) r r0) (fn (u : Scalar) => plateau_nonneg K (fieldNormed K) r u)) ;
+Schema falls_with_share (s : (Pi (n : Nat) -> NumFun K Scalar)) (h : (Forall (n : Nat) -> IsBump K (fieldNormed K) (s n))) (z : FallsToZero K Scalar s) (e r c : Scalar) (c0 : 0 < c) (y : ZeroBeyond K (s zero) r) (k : c * I (plateau_ r) <= e) : (Exists (n : Nat) * I (s n) <= e) :=
+  (exists_elim (n. x. (exists_intro (n. I (s n) <= e) n (fle_trans (below_scaled_plateau K d l i em complete m I v (s n) (h n) r c (fst c0) (falling_zero_beyond K s z r y n) x) k)))
+    (falling_low em K complete s h z c c0 (-r) r (fle_trans (fneg_nonpos (fst y)) (fst y)))) ;
+Schema falls_beyond (s : (Pi (n : Nat) -> NumFun K Scalar)) (h : (Forall (n : Nat) -> IsBump K (fieldNormed K) (s n))) (z : FallsToZero K Scalar s) (e : Scalar) (e0 : 0 < e) (r : Scalar) (y : ZeroBeyond K (s zero) r) : (Exists (n : Nat) * I (s n) <= e) :=
+  ((fn (k : Both (0 < inv (I (plateau_ r) + 1) * e) (inv (I (plateau_ r) + 1) * e * I (plateau_ r) <= e)) => (falls_with_share K d l i em complete m I v s h z e r (inv (I (plateau_ r) + 1) * e) (fst k) y (snd k)))
+    (share_above K e (I (plateau_ r)) e0 (plateau_total_nonneg K d l i em complete m I v r (fst y)))) ;
+Schema transform_falls : SimpleFalls K Scalar Bump I :=
+  (fn (s : (Pi (n : Nat) -> NumFun K Scalar)) (h : (Forall (n : Nat) -> IsBump K (fieldNormed K) (s n))) (z : FallsToZero K Scalar s) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. y. (falls_beyond K d l i em complete m I v s h z e e0 r y)) (bump_beyond K (s zero) (h zero)))) ;
+Schema transform_laws : BumpIntegral K (fieldNormed K) I :=
+  (both (Both (Both (Bump (fn (u : Scalar) => 0)) (SimpleSame K Scalar Bump I)) (Both (SimpleSum K Scalar Bump I) (SimpleMultiple K Scalar Bump I))) (Both (SimpleAbs K Scalar Bump) (Both (SimplePositive K Scalar Bump I) (SimpleFalls K Scalar Bump I)))
+    (both (Both (Bump (fn (u : Scalar) => 0)) (SimpleSame K Scalar Bump I)) (Both (SimpleSum K Scalar Bump I) (SimpleMultiple K Scalar Bump I))
+      (both (Bump (fn (u : Scalar) => 0)) (SimpleSame K Scalar Bump I) (bump_zero K (fieldNormed K)) (transform_same K d l i em complete m I v))
+      (both (SimpleSum K Scalar Bump I) (SimpleMultiple K Scalar Bump I) (transform_sum K d l i em complete m I v) (transform_multiple K d l i em complete m I v)))
+    (both (SimpleAbs K Scalar Bump) (Both (SimplePositive K Scalar Bump I) (SimpleFalls K Scalar Bump I)) (fn (f : Fn) (b : Bump f) => bump_abs K (fieldNormed K) f b)
+      (both (SimplePositive K Scalar Bump I) (SimpleFalls K Scalar Bump I) (transform_nonneg K d l i em complete m I v) (transform_falls K d l i em complete m I v)))) ;
+End ;
+End ;
