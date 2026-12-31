@@ -159,9 +159,9 @@ Schema growth_bound : (Exists (M : Scalar) * (Exists (w : Scalar) * (Exists (d :
           (both (0 < |C| + 1) (Both (0 <= w) (Both (IsDecay K w d) (Forall (t : Scalar) (t0 : 0 <= t) -> BoundedBy K E E (T t) ((|C| + 1) * inv (d t))))) (fsuccessor_pos K (|C|) (fabs_nonneg K C))
             (both (0 <= w) (Both (IsDecay K w d) (Forall (t : Scalar) (t0 : 0 <= t) -> BoundedBy K E E (T t) ((|C| + 1) * inv (d t)))) (fst q)
               (both (IsDecay K w d) (Forall (t : Scalar) (t0 : 0 <= t) -> BoundedBy K E E (T t) ((|C| + 1) * inv (d t))) (fst (snd q))
-                (bound_at_all_times em K complete E T s r (|C| + 1) w (fst p) (fsuccessor_pos K (|C|) (fabs_nonneg K C))
+                (fn (t : Scalar) (t0 : 0 <= t) => bound_at_all_times em K complete E T s r (|C| + 1) w (fst p) (fsuccessor_pos K (|C|) (fabs_nonneg K C))
                   (fn (t : Scalar) (t0 : 0 <= t) (h : t <= r) => larger_operator_bound em K complete E B ct ci T l s c b (T t) C (|C| + 1) (fle_trans K C (|C|) (|C| + 1) (fle_abs K C) (fle_add_nonneg K (|C|) 1 (fst (fzero_lt_one K)))) ((snd p) t t0 h))
-                  d (fst (snd q)) (snd (snd q)))))))))) j))
+                  d (fst (snd q)) (snd (snd q)) t t0)))))))) j))
     (strong_decay em K complete us (|C| + 1) r (fsuccessor_pos K (|C|) (fabs_nonneg K C)) (fst p)))) i))
     (bounded_until em K complete E B ct ci T l s c b)) ;
 End ;
@@ -170,23 +170,23 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : (NormedSpace K)) (T : TimeFamily K E) (l : FamilyLinear K E T) (s : IsSemigroup K E T) (c : StronglyContinuous K E T)
     (M w : rel (ring K)) (M0 : flt K (rzero (ring K)) M) (d : (Pi (t : rel (ring K)) -> rel (ring K))) (i : IsDecay K w d) (b : (Forall (t : rel (ring K)) (t0 : fle K (rzero (ring K)) t) -> BoundedBy K E E (T t) (rmul (ring K) M (finv K (d t))))) ;
 open normed_signs K ;
-Schema decay_falls (r t : Scalar) (r0 : 0 <= r) (h : r <= t) : inv (d r) <= inv (d t) :=
+Schema decay_inverse_grows (r t : Scalar) (r0 : 0 <= r) (h : r <= t) : inv (d r) <= inv (d t) :=
   (at_most_inverse_of em K complete (d t) (inv (d r)) (fst ((fst (snd i)) t (fle_trans K 0 r t r0 h)))
     (calc inv (d r) * d t = inv (d r) * d (r + (t - r)) by eq_map Scalar Scalar (v. d v) t (r + (t - r)) (calc t = r + (t - r) by algebra) at d t
       = inv (d r) * (d r * d (t - r)) by (snd (fst i)) r (t - r) r0 (fsub_nonneg K r t h) = inv (d r) * d r * d (t - r) by algebra
       = 1 * d (t - r) by finv_left K (d r) (fpos_ne_zero K (d r) (fst ((fst (snd i)) r r0))) = d (t - r) by algebra <= 1 by snd ((fst (snd i)) (t - r) (fsub_nonneg K r t h)))) ;
 Schema one_bound (r t : Scalar) (r0 : 0 <= r) (h : r <= t) : BoundedBy K E E (T r) (M * inv (d t)) :=
   (fn (x : Vec E) => fle_trans K (|(T r) x|_E) (M * inv (d r) * |x|_E) (M * inv (d t) * |x|_E) (b r r0 x)
-    (fmul_le_right K (M * inv (d r)) (M * inv (d t)) (|x|_E) (norm_nonneg K E x) (fmul_le K (inv (d r)) (inv (d t)) M (fst M0) (decay_falls em K complete E T l s c M w M0 d i b r t r0 h)))) ;
+    (fmul_le_right K (M * inv (d r)) (M * inv (d t)) (|x|_E) (norm_nonneg K E x) (fmul_le K (inv (d r)) (inv (d t)) M (fst M0) (decay_inverse_grows em K complete E T l s c M w M0 d i b r t r0 h)))) ;
 Schema values_split (r h : Scalar) (r0 : 0 <= r) (h0 : 0 <= h) (x y : Vec E) : (T (r + h)) x -_E (T r) y =_E (T r) ((T h) x -_E x) +_E (T r) (x -_E y) :=
   (calc (T (r + h)) x -_E (T r) y =_E (T r) ((T h) x) -_E (T r) y by (snd s) r h r0 h0 x =_E (T r) ((T h) x) -_E (T r) x +_E ((T r) x -_E (T r) y) by algebra
     =_E (T r) ((T h) x -_E x) +_E ((T r) x -_E (T r) y) by sym linear_sub K E E (T r) (l r) ((T h) x) x =_E (T r) ((T h) x -_E x) +_E (T r) (x -_E y) by sym linear_sub K E E (T r) (l r) x y) ;
-Schema small_after_bound (Q e : Scalar) (Q0 : 0 < Q) (L : Fun K E E) (k : BoundedBy K E E L Q) (v : Vec E) (m : |v|_E <= inv Q * e) : |L v|_E <= e :=
+Schema short_after_bound (Q e : Scalar) (Q0 : 0 < Q) (L : Fun K E E) (k : BoundedBy K E E L Q) (v : Vec E) (m : |v|_E <= inv Q * e) : |L v|_E <= e :=
   (calc |L v|_E <= Q * |v|_E by k v <= Q * (inv Q * e) by fmul_le K (|v|_E) (inv Q * e) Q (fst Q0) m = Q * inv Q * e by algebra = 1 * e by finv_right K Q (fpos_ne_zero K Q Q0) = e by algebra) ;
 Schema values_near_times (Q e r h : Scalar) (Q0 : 0 < Q) (r0 : 0 <= r) (h0 : 0 <= h) (k : BoundedBy K E E (T r) Q) (x y : Vec E) (m : |(T h) x -_E x|_E <= inv Q * (half * e)) (o : |x -_E y|_E <= inv Q * (half * e)) : |(T (r + h)) x -_E (T r) y|_E <= e :=
   (calc |(T (r + h)) x -_E (T r) y|_E = |(T r) ((T h) x -_E x) +_E (T r) (x -_E y)|_E by norm_eq K E ((T (r + h)) x -_E (T r) y) ((T r) ((T h) x -_E x) +_E (T r) (x -_E y)) (values_split em K complete E T l s c M w M0 d i b r h r0 h0 x y) at |(T (r + h)) x -_E (T r) y|_E
     <= |(T r) ((T h) x -_E x)|_E + |(T r) (x -_E y)|_E by norm_triangle K E ((T r) ((T h) x -_E x)) ((T r) (x -_E y))
-    <= half * e + half * e by fle_add_both K (|(T r) ((T h) x -_E x)|_E) (half * e) (|(T r) (x -_E y)|_E) (half * e) (small_after_bound em K complete E T l s c M w M0 d i b Q (half * e) Q0 (T r) k ((T h) x -_E x) m) (small_after_bound em K complete E T l s c M w M0 d i b Q (half * e) Q0 (T r) k (x -_E y) o)
+    <= half * e + half * e by fle_add_both K (|(T r) ((T h) x -_E x)|_E) (half * e) (|(T r) (x -_E y)|_E) (half * e) (short_after_bound em K complete E T l s c M w M0 d i b Q (half * e) Q0 (T r) k ((T h) x -_E x) m) (short_after_bound em K complete E T l s c M w M0 d i b Q (half * e) Q0 (T r) k (x -_E y) o)
     = e by fhalf_sum K e) ;
 # T(t) x and T(r) y differ by at most e, if |x - y| <= p, 0 <= r <= t <= u and t - r <= p. This is Lemma 2.51 ii) of the notes.
 Schema jointly_continuous (x : Vec E) (u : Scalar) (u0 : 0 <= u) (e : Scalar) (e0 : 0 < e) : (Exists (p : Scalar) * Both (0 < p) (Forall (y : Vec E) (r t : Scalar) (r0 : 0 <= r) (o : r <= t) (k : t <= u) (m : t - r <= p) (n : |x -_E y|_E <= p) -> |(T t) x -_E (T r) y|_E <= e)) :=
