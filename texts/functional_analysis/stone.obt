@@ -3,7 +3,7 @@
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definitions 2.74 and 2.78, Theorem 2.77.
 #
 # How to read the names (n is the norm of E, "slope" is that of isometric_flow.obt: U(t) x = x - t y + o(t)):
-#   IsImaginaryNumber i     conj i = -i and conj i · i = 1; this makes the numbers complex
+#   IsImaginaryNumber i     conj i = -i and conj i · i = 1; this makes the numbers complex (imaginary_number.obt)
 #   IsUnitaryFlow U         each U(t) is linear over the numbers of E, and U is a contraction group (isometric_flow.obt)
 #   generatorGraph U i      the pairs (x, i y) where U has the slope y at x; so U(t) x = x + t i A x + o(t) for the operator A with this graph
 # Proved:
@@ -14,6 +14,7 @@
 # [WHY] From |x| <= |x + h y| for all numbers h follows Re <x, y> = 0 for each slope y at x. For sums and for multiples by i this gives <x, y'> + <y, x'> = 0, the
 # symmetry of i y. The two numbers i and -i are no obstacle, as x + y and x - y take every value: this is the criterion selfadjoint_from_shifts.
 # Not here: the functional calculus, by which the notes define e^(itA).
+use "imaginary_number.obt";
 use "isometric_flow.obt";
 use "selfadjoint_semigroup.obt";
 
@@ -37,14 +38,6 @@ End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-# conj i = -i and conj i · i = 1
-# Example: the complex number i, and also -i.
-# Counterexample: 1; and no real number.
-abbrevFm IsImaginaryNumber (i : Complex) := Both (conj i =_C -_C i) (conj i *_C i =_C complex 1_R) ;
-Schema square_of_imaginary (i : Complex) (u : IsImaginaryNumber E i) : sqabs i =_R 1_R := (creal_injective E (sqabs i) 1_R (eq_trans Complex (complex (sqabs i)) (conj i *_C i) (complex 1_R) (modulus_product E i) (snd u))) ;
-Schema imaginary_back (i : Complex) (u : IsImaginaryNumber E i) (x : Vec) : i \Scaling (conj i \Scaling x) = x :=
-  (calc i \Scaling (conj i \Scaling x) = (i *_C conj i) \Scaling x by scale_product E i (conj i) x = (conj i *_C i) \Scaling x by rmul_comm (cf_ring (field_of E)) i (conj i) in Complex = complex 1_R \Scaling x by snd u in Complex = x by scale_one E x) ;
-
 Schema value_in_shift (G : Relation E) (s : Complex) (x z v : Vec) (a : G x z) (e : z = vsub E (s x) v) : (ValuesOf E (ShiftedGraph E G s)) v :=
   (exists_intro (x. (ShiftedGraph E G s) x v) x (transport Vec (z. G x z) z (vsub E (s x) v) e a)) ;
 

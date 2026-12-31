@@ -322,6 +322,7 @@ functional_analysis/selfadjoint_extension | Self-adjoint extensions and deficien
 functional_analysis/commuting_operators | Commuting self-adjoint operators: resolvents and groups
 functional_analysis/commuting_projections | Commuting self-adjoint operators: the spectral projections
 functional_analysis/resolvent_and_projections | The resolvent set of a self-adjoint operator and its spectral projections
+functional_analysis/selfadjoint_has_spectrum | The spectrum of a self-adjoint operator is not empty
 functional_analysis/eigenvalue_projections | The eigenvectors of a self-adjoint operator and its spectral projections
 functional_analysis/constant_projections | Spectral projections that are constant on an interval
 functional_analysis/discrete_spectrum | The discrete and the essential spectrum of a self-adjoint operator
@@ -360,6 +361,9 @@ functional_analysis/function_exists | Functions of a bounded self-adjoint operat
 functional_analysis/continuous_functions | The functional calculus for continuous functions
 functional_analysis/functions_on_spectrum | The functional calculus on the spectrum: norm, positivity, eigenvectors
 functional_analysis/spectral_mapping | The spectral mapping theorem
+functional_analysis/imaginary_number | The numbers i and -i among the scalars of an inner product space
+functional_analysis/complex_functions | The functional calculus for complex functions
+functional_analysis/complex_spectral_mapping | The spectral mapping theorem for complex functions
 functional_analysis/selfadjoint_semigroup | The semigroup of a positive self-adjoint operator
 functional_analysis/scalar_decay | The numbers e^(-Mt)
 functional_analysis/growing_semigroup | Semigroups that may grow
