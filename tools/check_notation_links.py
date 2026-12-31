@@ -54,6 +54,11 @@ class Page(HTMLParser):
             self.anchor = None
 
 
+# [WHY] What no row of the outline declares has a page that explains it: the letters and signs of the rules
+# (tools/constructor_notation.py), a word of the glossary, and a symbol.
+EXPLAINED = re.compile(r"proofs/notation_[\w-]+\.html|(\.\./(glossary|MKTD3/symbols)|symbols)/[\w-]+\.html(#[\w.-]+)?")
+
+
 class Outline(HTMLParser):
     """The links of the signs in an outline: each leads to a row of the outline or to a page that explains the sign.
 
@@ -76,6 +81,7 @@ class Outline(HTMLParser):
                 assert href[1:] in self.seen, ("undeclared outline occurrence", href)
                 continue
             assert commented or href not in self.with_row, ("outline occurrence leads to a page and not to its row", href)
+            assert commented or EXPLAINED.fullmatch(href), ("undeclared outline occurrence", href)
             target, anchor = urldefrag(href)
             assert (folder / target).is_file(), ("outline occurrence leads to a missing page", href)
             assert not anchor or anchor in page_ids(folder / target), ("outline occurrence leads to a missing place", href)

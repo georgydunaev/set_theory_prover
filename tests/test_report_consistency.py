@@ -118,7 +118,7 @@ class ReportConsistency(unittest.TestCase):
         check("proofs/other.html", comment=True)
         for link, comment in (("#B", False), ("#B", True), ("proofs/other.html", False), ("proofs/notation_lost.html", False),
                               ("proofs/lost.html", True)):
-            with self.subTest(link=link, comment=comment), self.assertRaisesRegex(AssertionError, "undeclared"):
+            with self.subTest(link=link, comment=comment), self.assertRaisesRegex(AssertionError, "undeclared|leads to a missing page"):
                 check(link, comment)
 
     def test_outlines_of_libraries_are_not_written_by_hand(self):

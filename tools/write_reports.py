@@ -97,7 +97,8 @@ def push(tree, base):
         except subprocess.CalledProcessError:
             if attempt == 2:
                 raise
-            git(tree, "pull", "-q", "--rebase", "gitlab", "main")
+            # [WHY] theirs: in a rebase that is our commit. A report that somebody pushed meanwhile is replaced, not merged.
+            git(tree, "pull", "-q", "--rebase", "-X", "theirs", "gitlab", "main")
             if git(tree, "rev-parse", "HEAD") == git(tree, "rev-parse", "gitlab/main"):
                 return "the site run has pushed the same reports"
     return ""

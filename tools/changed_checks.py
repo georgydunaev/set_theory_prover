@@ -122,6 +122,11 @@ def main():
     if not (REPO.parent / "foundations/.git").exists():    # it reads the repositories beside this one
         checks = [c for c in checks if c[0] != "tools/check_document_paths.py"]
         left.append("the paths named in the documents (tools/check_document_paths.py needs the other repositories)")
+    # [WHY] It reads generated/ of the website. Without that it failed for every pull request that chose it.
+    if not (REPO.parent / "obeliskproofassistant.github.io/generated").exists():
+        if "test_cakeml_compatibility" in tests:
+            tests.remove("test_cakeml_compatibility")
+            left.append("tests/test_cakeml_compatibility.py, which needs the website beside this repository")
     # [WHY] One command for all theory files: it checks what they share once.
     if theories:
         checks.append((f"{len(theories)} theory files", [*python, "tools/check_texts.py", *theories]))

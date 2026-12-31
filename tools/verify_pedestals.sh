@@ -418,6 +418,7 @@ FAST_TESTS="
   test_nbg_quat_ext
   test_publish_pages
   test_publish_pdfs
+test_write_reports
   test_report_consistency
   test_run_progress
   test_site_run
