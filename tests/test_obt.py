@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import time_limit
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1020,6 +1021,26 @@ class TestViewer(unittest.TestCase):
             self.assertIn('<a href="#L2">one</a>', page)
             self.assertNotIn(">Nat0</a>", page)
             self.assertNotIn("nat.html", view_obt.page(lines, "one.obt", True, None, view_obt.links_of(path, text, False)))
+
+    def test_long_file_has_several_pages(self):
+        blocks = [f"# about t{i}\nThm t{i} : A\n  := (f\n\n t{i - 1 if i else 0}) ;\n" + "\n" * (i % 2) for i in range(12)]
+        text = 'use "other.obt";\n' + "".join(blocks)
+        links = {name: f"#L{line}" for name, line in view_obt.declarations(text).items()}
+        self.assertEqual([name for name, _ in view_obt.pages(text, "one", None, links)], ["one.html"])
+        with mock.patch.object(view_obt, "PART_LIMIT", 1500):
+            pages = view_obt.pages(text, "one", None, links)
+        self.assertGreater(len(pages), 2)
+        self.assertEqual([name for name, _ in pages], ["one.html"] + [f"one-{n}.html" for n in range(2, len(pages) + 1)])
+        ids = {name: re.findall(r'<span id="L(\d+)">', page) for name, page in pages}
+        self.assertEqual([int(n) for here in ids.values() for n in here], list(range(1, text.count("\n") + (not text.endswith("\n")) + 1)))
+        starts = json.loads(re.search(r'<script id="line-parts" type="application/json">(.*?)</script>', pages[0][1])[1])
+        self.assertEqual(starts, [int(here[0]) for here in ids.values()])
+        source = text.split("\n")
+        for start in starts[1:]:
+            self.assertRegex(source[start - 1], "^# about")      # a block is not cut, and its comment stays with it
+        for name, page in pages:
+            for other, line in re.findall(r'href="([^"#]*)#L(\d+)"', page):
+                self.assertIn(line, ids[other or name])
 
     def test_text_with_special_characters(self):
         lines = view_obt.lines_of("# <script>alert(1)</script> \033[2J\n", True)

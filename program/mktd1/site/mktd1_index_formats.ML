@@ -136,6 +136,7 @@ fun entry_to_json (((num, title, status, formula, side_cond, comment_str), proof
     "      \"legacy_id\": \"item-" ^ json_escape c_num ^ "\",\n" ^
     "      \"num\": \"" ^ json_escape c_num ^ "\",\n" ^
     "      \"title\": \"" ^ json_escape c_title ^ "\",\n" ^
+    "      \"plain_words\": \"" ^ json_escape (plain_words ename) ^ "\",\n" ^
     "      \"kind\": \"" ^ json_escape c_status ^ "\",\n" ^
     "      \"status\": \"" ^ json_escape c_proof ^ "\",\n" ^
     "      \"formula_unicode\": \"" ^ json_escape c_formula ^ "\",\n" ^
