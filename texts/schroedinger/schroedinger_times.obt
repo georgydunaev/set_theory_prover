@@ -9,7 +9,7 @@
 # - complex_extension_exists: for each self-adjoint H with a dense domain and bounded below by -M (given by its semigroup S);
 # - schroedinger_complex_extension: for H = -Laplacian + V.
 # [WHY] F(z) is the product of e^(zM) (shifted_times.obt) and e^(-z(H + M)) (holomorphic_semigroup.obt). By the identity theorem there is only one such F, which is
-# NOT proved here, as is the Dyson series for complex z.
+# NOT proved here. For F(s + i t) as a product of S(s) and the unitary group of H see shifted_group.obt, for the Dyson series complex_dyson_series.obt.
 # [WHY] The last steps are cut into many short theorems (extension_from_packed to extension_given) because the check of one theorem ends after 100000 steps.
 use "shifted_times.obt";
 
