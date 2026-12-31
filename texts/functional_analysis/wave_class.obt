@@ -150,13 +150,16 @@ Schema moved_factor_in (m a : RealMap) (w : IsWaveFactor K Co Si m) (h : Cl (Mv 
             (m (x + r) * a (x + r)) (moved_sine_value K Co Si Gen cs r s x (a (x + r))) (moved_same_factor K Co Si Gen cs r m (Si (s * (x + r))) x (a (x + r)) (e (x + r))))
           (two_factors_in K Co Si Gen cs r (fn (x : Scalar) => Si (s * x)) (fn (x : Scalar) => Co (s * x)) (Mv a) (Co (s * r)) (Si (s * r))
             (sine_is_factor K Co Si s) (cosine_is_factor K Co Si s) h)) w) w) w) w) ;
+Schema moved_induction (P : (Pi (a : RealMap) -> prop)) (s : SumsIn P) (e : SameIn P)
+  (f : (Forall (m a : RealMap) (w : IsWaveFactor K Co Si m) (h : P (Mv a)) -> P (fn (x : Scalar) => m (x + r) * a (x + r))))
+  (g : (Forall (a : RealMap) (h : Gen a) -> P (Mv a))) (a : RealMap) (h : Cl a) : P (Mv a) :=
+  (h (fn (a : RealMap) => P (Mv a)) (fn (a b : RealMap) (h : P (Mv a)) (k : P (Mv b)) => s (Mv a) (Mv b) h k)
+    (fn (a b : RealMap) (q : (Forall (x : Scalar) -> a x = b x)) (h : P (Mv a)) => e (Mv a) (Mv b) (fn (x : Scalar) => q (x + r)) h) f g) ;
 # See the head of the file.
 Schema class_moved (g : (Forall (a : RealMap) (h : Gen a) -> Cl (fn (x : Scalar) => a (x + r)))) (a : RealMap) (h : Cl a) : Cl (fn (x : Scalar) => a (x + r)) :=
-  (h (fn (a : RealMap) => Cl (fn (x : Scalar) => a (x + r)))
-    (fn (a b : RealMap) (h : Cl (fn (x : Scalar) => a (x + r))) (k : Cl (fn (x : Scalar) => b (x + r))) => wave_class_sum K Co Si Gen (Mv a) (Mv b) h k)
-    (fn (a b : RealMap) (e : (Forall (x : Scalar) -> a x = b x)) (h : Cl (fn (x : Scalar) => a (x + r))) =>
-      wave_class_same K Co Si Gen (Mv a) (Mv b) (fn (x : Scalar) => e (x + r)) h)
-    (fn (m a : RealMap) (f : IsWaveFactor K Co Si m) (h : Cl (fn (x : Scalar) => a (x + r))) => moved_factor_in K Co Si Gen cs r m a f h) g) ;
+  (moved_induction K Co Si Gen cs r Cl (fn (a b : RealMap) (h : Cl a) (k : Cl b) => wave_class_sum K Co Si Gen a b h k)
+    (fn (a b : RealMap) (e : (Forall (x : Scalar) -> a x = b x)) (h : Cl a) => wave_class_same K Co Si Gen a b e h)
+    (fn (m a : RealMap) (f : IsWaveFactor K Co Si m) (h : Cl (Mv a)) => moved_factor_in K Co Si Gen cs r m a f h) g a h) ;
 End ;
 End ;
 # ---- zeros ----
