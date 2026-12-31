@@ -54,13 +54,25 @@ struct
   fun ord8 u : Nat = IntInf.fromInt (codeOf u)
   fun chr8 (n : Nat Th) = let val k = force n in if k < 256 then SOME (B (IntInf.toInt k)) else NONE end
 
+  fun rest t = case t of S s => At (s, 0) | Implode l => Cells l
+  fun next r =
+    case r of
+        At (s, i) => if i >= String.size s then NONE else SOME (Now (B (byteAt s i)), At (s, i + 1))
+      | Cells l => (case force l of Nil => NONE | Cons (u, m) => SOME (u, Cells m))
+  fun ltString (a, b) =
+    let
+      fun go (x, y) =
+        let val nx = next x val ny = next y in
+          case (nx, ny) of
+              (_, NONE) => 0 = 1
+            | (NONE, SOME _) => 0 = 0
+            | (SOME (u, x'), SOME (v, y')) => let val j = codeOf u val k = codeOf v in j < k orelse (j = k andalso go (x', y')) end
+        end
+      val v = force a
+      val w = force b
+    in go (rest v, rest w) end
   fun eqString (a, b) =
     let
-      fun rest t = case t of S s => At (s, 0) | Implode l => Cells l
-      fun next r =
-        case r of
-            At (s, i) => if i >= String.size s then NONE else SOME (Now (B (byteAt s i)), At (s, i + 1))
-          | Cells l => (case force l of Nil => NONE | Cons (u, m) => SOME (u, Cells m))
       fun go (x, y, seen) =
         let val nx = next x val ny = next y in
           case (nx, ny) of

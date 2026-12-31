@@ -235,13 +235,20 @@ struct
                    ^ "(u : UChar8) (l : (List UChar8)) |- (f (nil UChar8) (cons UChar8 u l)) =COMP= false : A ;\n"
                    ^ "(u : UChar8) (l : (List UChar8)) |- (f (cons UChar8 u l) (nil UChar8)) =COMP= false : A ;"),
        ("eqString", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('eqBytes l m) : A ;"),
+       ("orb", "(b : A) |- (f true b) =COMP= true : A ; (b : A) |- (f false b) =COMP= b : A ;"),
+       ("ltBytes", "(f (nil UChar8) (nil UChar8)) =COMP= false : A ;\n"
+                   ^ "(u : UChar8) (l : (List UChar8)) |- (f (nil UChar8) (cons UChar8 u l)) =COMP= true : A ;\n"
+                   ^ "(u : UChar8) (l : (List UChar8)) |- (f (cons UChar8 u l) (nil UChar8)) =COMP= false : A ;\n"
+                   ^ "(u : UChar8) (l : (List UChar8)) (v : UChar8) (m : (List UChar8))\n"
+                   ^ "|- (f (cons UChar8 u l) (cons UChar8 v m)) =COMP= ('orb ('lt ('ord8 u) ('ord8 v)) ('andb ('eq ('ord8 u) ('ord8 v)) (f l m))) : A ;"),
+       ("ltString", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('ltBytes l m) : A ;"),
        ("codesBytes", "(f (nil Nat)) =COMP= (nil UChar8) : A ;\n"
                       ^ "(n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= (cons UChar8 ('chr8 n) (f l)) : A ;"),
        ("fromCodes", "(l : (List Nat)) |- (f l) =COMP= (implode ('codesBytes l)) : A ;"),
        ("charString", "(n : Nat) |- (f n) =COMP= (implode (cons UChar8 ('chr8 n) (nil UChar8))) : A ;")]
 
   (* the patterns that ObtRuntime.native computes; the others are only part of them *)
-  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString", "fromCodes", "charString"]
+  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString", "ltString", "fromCodes", "charString"]
 
   (* [WHY] The symbols that ObtRuntime.native takes for introduction forms. If the file gives one of them
      computation rules, such as (succ (succ (succ n))) = n, a number is not the value by the rules. *)

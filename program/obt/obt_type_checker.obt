@@ -1759,20 +1759,17 @@ abbrevTerm stepLimit : Nat := hundredThousand ;
 # step in obt_type_checker.ML
 Const step (s : State) (k (a1 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans) |- (step s (y1. (k y1)) (y1. y2. (h y1 y2))) : Ans ;
   Computation
+    (c : Nat) (r : (List Inferred)) (k (a1 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
+      |- (step (st c 0 r) (y1. (k y1)) (y1. y2. (h y1 y2)))
+         =COMP= (h (obtError (cat mGaveUp (cat (decimal stepLimit) mSteps))) (st c 0 r)) : Ans ;
     (c : Nat) (n : Nat) (r : (List Inferred)) (k (a1 : State) : Ans) (h (a1 : Err) (a2 : State) : Ans)
-      |- (step (st c n r) (y1. (k y1)) (y1. y2. (h y1 y2)))
-         =COMP= (ite Ans (lt n stepLimit) (k (st c (succ n) r)) (h (obtError (cat mGaveUp (cat (decimal stepLimit) mSteps))) (st c n r))) : Ans ;
+      |- (step (st c (succ n) r) (y1. (k y1)) (y1. y2. (h y1 y2))) =COMP= (k (st c n r)) : Ans ;
 End ;
 
-Const stSteps (s : State) |- (stSteps s) : Nat ;
-  Computation
-    (c : Nat) (n : Nat) (r : (List Inferred)) |- (stSteps (st c n r)) =COMP= n : Nat ;
-End ;
-
-# the steps are at the limit: an error is passed on, not caught
+# no step is left: an error is passed on, not caught
 Const atLimit (s : State) |- (atLimit s) : Bool ;
   Computation
-    (s : State) |- (atLimit s) =COMP= (notb (lt (stSteps s) stepLimit)) : Bool ;
+    (c : Nat) (n : Nat) (r : (List Inferred)) |- (atLimit (st c n r)) =COMP= (eqNat n 0) : Bool ;
 End ;
 
 # handle ObtError m => if !steps >= limit then raise ObtError m else r
@@ -3074,10 +3071,10 @@ Const hasFormation (secs : (List (Prod String (List Rule)))) |- (hasFormation se
       =COMP= (orb (andb (eqName n wFormation) (notb (isNoRule rs))) (hasFormation secs)) : Bool ;
 End ;
 
-# attempt in obt_type_checker.ML: no steps yet, and nothing remembered
+# attempt in obt_type_checker.ML: all steps are left, and nothing remembered
 Const startAttempt (s : State) |- (startAttempt s) : State ;
   Computation
-    (c : Nat) (n : Nat) (r : (List Inferred)) |- (startAttempt (st c n r)) =COMP= (st c 0 (nil Inferred)) : State ;
+    (c : Nat) (n : Nat) (r : (List Inferred)) |- (startAttempt (st c n r)) =COMP= (st c stepLimit (nil Inferred)) : State ;
 End ;
 
 Const addTyping (th : Theory) (q : Rule) |- (addTyping th q) : Theory ;
@@ -3437,7 +3434,7 @@ abbrevTerm emptyTheory : Theory := (theory (nil Rule) (nil Rule) (nil Rule) (nil
 
 Const checkBlocks (bs : (List Block)) |- (checkBlocks bs) : Ans ;
   Computation
-    (bs : (List Block)) |- (checkBlocks bs) =COMP= (blocks emptyTheory (nil Verdict) bs (st 0 0 (nil Inferred)) (th. out. s. (ansVerdicts (reverse Verdict (nil Verdict) out))) (e. s. (ansErr e s))) : Ans ;
+    (bs : (List Block)) |- (checkBlocks bs) =COMP= (blocks emptyTheory (nil Verdict) bs (st 0 stepLimit (nil Inferred)) (th. out. s. (ansVerdicts (reverse Verdict (nil Verdict) out))) (e. s. (ansErr e s))) : Ans ;
 End ;
 
 # ==== extraction ====
@@ -4484,16 +4481,19 @@ abbrevTerm patterns : (List (Prod String (List Rule))) :=
   (cons (Prod String (List Rule)) (pattern "chr8" "(n : Nat) |- (f n) =COMP= (uchar8 ('bitOf n 128) ('bitOf ('below n 128) 64) ('bitOf ('below ('below n 128) 64) 32) ('bitOf ('below ('below ('below n 128) 64) 32) 16) ('bitOf ('below ('below ('below ('below n 128) 64) 32) 16) 8) ('bitOf ('below ('below ('below ('below ('below n 128) 64) 32) 16) 8) 4) ('bitOf ('below ('below ('below ('below ('below ('below n 128) 64) 32) 16) 8) 4) 2) ('bitOf ('below ('below ('below ('below ('below ('below ('below n 128) 64) 32) 16) 8) 4) 2) 1)) : A ;")
   (cons (Prod String (List Rule)) (pattern "eqBytes" "(u : UChar8) (l : (List UChar8)) (v : UChar8) (m : (List UChar8)) |- (f (cons UChar8 u l) (cons UChar8 v m)) =COMP= ('andb ('eq ('ord8 u) ('ord8 v)) (f l m)) : A ; (f (nil UChar8) (nil UChar8)) =COMP= true : A ; (u : UChar8) (l : (List UChar8)) |- (f (nil UChar8) (cons UChar8 u l)) =COMP= false : A ; (u : UChar8) (l : (List UChar8)) |- (f (cons UChar8 u l) (nil UChar8)) =COMP= false : A ;")
   (cons (Prod String (List Rule)) (pattern "eqString" "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('eqBytes l m) : A ;")
+  (cons (Prod String (List Rule)) (pattern "orb" "(b : A) |- (f true b) =COMP= true : A ; (b : A) |- (f false b) =COMP= b : A ;")
+  (cons (Prod String (List Rule)) (pattern "ltBytes" "(f (nil UChar8) (nil UChar8)) =COMP= false : A ; (u : UChar8) (l : (List UChar8)) |- (f (nil UChar8) (cons UChar8 u l)) =COMP= true : A ; (u : UChar8) (l : (List UChar8)) |- (f (cons UChar8 u l) (nil UChar8)) =COMP= false : A ; (u : UChar8) (l : (List UChar8)) (v : UChar8) (m : (List UChar8)) |- (f (cons UChar8 u l) (cons UChar8 v m)) =COMP= ('orb ('lt ('ord8 u) ('ord8 v)) ('andb ('eq ('ord8 u) ('ord8 v)) (f l m))) : A ;")
+  (cons (Prod String (List Rule)) (pattern "ltString" "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= ('ltBytes l m) : A ;")
   (cons (Prod String (List Rule)) (pattern "codesBytes" "(f (nil Nat)) =COMP= (nil UChar8) : A ; (n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= (cons UChar8 ('chr8 n) (f l)) : A ;")
   (cons (Prod String (List Rule)) (pattern "fromCodes" "(l : (List Nat)) |- (f l) =COMP= (implode ('codesBytes l)) : A ;")
   (cons (Prod String (List Rule)) (pattern "charString" "(n : Nat) |- (f n) =COMP= (implode (cons UChar8 ('chr8 n) (nil UChar8))) : A ;")
-  (nil (Prod String (List Rule))))))))))))))))))))) ;
+  (nil (Prod String (List Rule)))))))))))))))))))))))) ;
 
 # the symbols that ObtRuntime.native takes for introduction forms: nothing is recognized if the file gives one of them rules
 abbrevTerm nativeForms : (List String) := (cons String "0" (cons String "succ" (cons String "true" (cons String "false" (cons String "b0" (cons String "b1" (cons String "uchar8" (cons String "nil" (cons String "cons" (cons String "implode" (nil String))))))))))) ;
 
 # the patterns that ObtRuntime.native computes; the others are only part of them
-abbrevTerm nativeKinds : (List String) := (cons String "eq" (cons String "lt" (cons String "minus" (cons String "plus" (cons String "times" (cons String "ord8" (cons String "chr8" (cons String "eqString" (cons String "fromCodes" (cons String "charString" (nil String))))))))))) ;
+abbrevTerm nativeKinds : (List String) := (cons String "eq" (cons String "lt" (cons String "minus" (cons String "plus" (cons String "times" (cons String "ord8" (cons String "chr8" (cons String "eqString" (cons String "ltString" (cons String "fromCodes" (cons String "charString" (nil String)))))))))))) ;
 
 # computation rules, in the order of the file; or parameters and body
 Type Def
@@ -5601,7 +5601,7 @@ Const problemsIn (bs : (List Block)) (rd : (Result (List (Prod String Def)))) |-
          =COMP= (ansProblems (cons String w1 (nil String))) : Ans ;
     (bs : (List Block)) (ds : (List (Prod String Def)))
       |- (problemsIn bs (ok (List (Prod String Def)) ds))
-         =COMP= (blocks emptyTheory (nil Verdict) (withoutProofs bs) (st 0 0 (nil Inferred)) (th. vs. s. (defProblems th ds (nil String) s)) (e. s. (ansErr e s))) : Ans ;
+         =COMP= (blocks emptyTheory (nil Verdict) (withoutProofs bs) (st 0 stepLimit (nil Inferred)) (th. vs. s. (defProblems th ds (nil String) s)) (e. s. (ansErr e s))) : Ans ;
 End ;
 
 Const leftProblems (bs : (List Block)) |- (leftProblems bs) : Ans ;
