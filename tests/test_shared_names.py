@@ -6,31 +6,19 @@ checked by EntryNames (program/shared/libs/entry_names.ML): in the page generato
 base_labels.ML.
 """
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.theory_names import library, theory_names  # noqa: E402
+
 PROGRAM = ROOT / "program"
 
 
 def text(path):
     return path.read_text(encoding="utf-8")
-
-
-def theory_names(paths):
-    """(names of axioms and theorems, names of symbols) of .obt and .mktd3 files"""
-    statements, symbols = {}, {}
-    for path in paths:
-        source = re.sub(r"#.*", "", text(path))
-        for word, name in re.findall(r"^(Type|Const|Axm|Thm|Schema|Example|Counterexample|abbrev\w+|axiom|definition|(?:term )?theorem)\s+([^\s:({]+)", source, re.M):
-            to = symbols if word in ("Type", "Const", "definition") or (word.startswith("abbrev") and word != "abbrevPrf") else statements
-            # a file X_model.obt declares the symbols of X.obt again, some as abbreviations of proofs
-            if to is symbols or not path.name.endswith("_model.obt"):
-                to.setdefault(name, path.name)
-        for block in re.findall(r"^(?:Type|Const)\s.*?^\s*End\s*;", source, re.M | re.S):
-            for name in re.findall(r"\|-\s*\(*([^\s():;]+)", block):     # the symbols that the rules are about
-                symbols.setdefault(name, path.name)
-    return statements, symbols
 
 
 class TestSharedNames(unittest.TestCase):
@@ -39,7 +27,7 @@ class TestSharedNames(unittest.TestCase):
         self.assertEqual(sorted(set(statements) & set(symbols)), [])
 
     def test_mktd3_and_texts(self):
-        self.separate(*theory_names([*sorted((PROGRAM / "mktd3/theories").glob("*.mktd3")), *sorted((ROOT / "texts").glob("*/*.obt"))]))
+        self.separate(*theory_names(library()))
 
     def test_mktd1(self):
         # an entry has a prefix that says its kind (decision mktd1/entry-names), so it is enough that no symbol has one

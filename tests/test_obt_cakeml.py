@@ -56,7 +56,7 @@ def printed(program, text):
     return done.returncode, done.stdout
 
 
-@unittest.skipUnless(os.path.exists(os.path.join(experiment.CAKEML, "cake")), "no CakeML compiler (CAKEML_DIR)")
+@unittest.skipUnless(os.path.exists(os.path.join(experiment.CAKEML, "cake")), "no CakeML compiler (CAKEML_DIR): bash tools/install_cakeml.sh")
 @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "gcc and polyc are needed")
 class TestObtCakeML(unittest.TestCase):
     def compare(self, source, inputs, typed):

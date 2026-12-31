@@ -36,6 +36,16 @@ FOREIGN = {"antt/docs/kernel/theory.md", "../set.tex", "program/mktd1/library/or
 NEIGHBOURS = {"georgydunaev.github.io", "mybot", "scripts", "testing", "thesis2027"}
 
 
+def behind(repository):
+    """How many commits of its remote main the clone lacks; None if that cannot be found out."""
+    git = ["git", "-C", repository]
+    try:
+        subprocess.run([*git, "fetch", "-q", "origin", "main"], capture_output=True, check=True, timeout=60)
+        return int(subprocess.run([*git, "rev-list", "--count", "HEAD..FETCH_HEAD"], capture_output=True, text=True, check=True).stdout)
+    except (subprocess.SubprocessError, ValueError):
+        return None
+
+
 def main():
     repositories = [REPO_DIR, sibling("foundations"), sibling("obeliskproofassistant.github.io")]
     # [WHY] The site run works in the clones of <workspace>/testing/, which has no mybot or scripts beside them.
@@ -44,7 +54,9 @@ def main():
     absent = {"testing"} | {n for n in NEIGHBOURS
               if not any(os.path.isdir(os.path.join(b, n)) for b in (workspace_dir(), os.path.dirname(workspace_dir())))}
     wrong = unseen = documents = 0
+    faulty = []    # the repositories with a wrong path
     for repository in repositories:
+        before = wrong
         listed = subprocess.run(["git", "-C", repository, "ls-files", "*.md", "*.txt"],
                                 capture_output=True, text=True, check=True).stdout.splitlines()
         for name in listed:
@@ -72,6 +84,13 @@ def main():
                             else:
                                 wrong += 1
                                 print(f"{place}: no file {path}")
+        if wrong > before:
+            faulty.append(repository)
+    # [WHY] An old clone beside this one fails with mistakes that are repaired long ago. In December 2026 dozens of pull
+    # requests called such a failure known, and one of them (#535) overlooked a real one beside it.
+    for repository in faulty:
+        if count := behind(repository):
+            print(f"{os.path.basename(repository)}: this clone lacks {count} commits of its remote main. Merge or pull them, then check again.")
     print(f"{documents} documents, {wrong} wrong paths and links, {unseen} not checked")
     return 1 if wrong else 0
 
