@@ -1,42 +1,39 @@
-# obt_extract_typed.ML: theory files as SML programs with SML types (experiment, #8455)
+# obt_extract_typed.ML: theory files as SML programs with SML types
 
-`obt/obt_extract.ML` writes programs on one type of values, `ObtRuntime.V`. This experiment writes SML types
-where the file has them. `./obelisk` does not use it. What was measured, what follows from it and the commit that
-holds the measuring programs are in ticket #8455.
+`./obelisk run` and `./obelisk compile -o PROGRAM` write `main` of a theory file this way, on `obt_typed_runtime.ML`. If anything
+that `main` needs has no SML type, the whole program is written by `obt_extract.ML`, on one type for all values, and `compile` says why:
 
-    python3 program/experiments/obt_extract_typed.py program/obt/programs/check.obt -o check
+    note: the program is several times slower than one with SML types: main: the type Pi
 
-It also prints every definition without an SML type, with the reason. `tests/test_obt_extract_typed.py` compares the values
-with those of `obt_extract.ML`, and the verdicts with those of `obt_type_checker.ML`.
+`./obelisk extract` always uses `obt_extract.ML`, because it computes terms of any type. What the types gain: `docs/want/plans/PLAN_19_FASTER_PROGRAMS.md`.
+
+`obt_extract_typed.obt` is the same translation as a theory file, and `programs/compile.obt` is its program. Both must write the same
+text, character by character, and give the same reasons. `tests/test_obt_extract_typed.py` compares them on every file of the repository that has a
+`main`, compares the printed values with those of `obt_extract.ML`, and holds one file for each reason.
 
 ## Design
 
-- **Types come from the file.** A Type block formed from types alone, whose introduction forms all give `(T A B)` with
-  names for A and B, is an SML datatype; the typing rule of a function gives its SML type. A type that depends on a
-  value, an indexed type (`Id`), a universe and a family of types have none. SML infers and checks the types again:
-  a mistake here is refused by SML, not computed.
-- **Lazy, as before.** An argument of type A is an `A Th`: `Now v`, or `Later`, computed when a rule looks at it, and once.
-  `delay`, `once` and `forceTail` mean what they mean in `obt_runtime.ML`. A constructor holds `Th`s, so a list may
-  not end. The rules of a function are one tree of cases that looks at the arguments in the order in which
-  `obt_extract.ML` does.
-- **A type argument is dropped if no rule looks at it.** On a left side it must be a name of its own, or repeat
-  what the type already says (`Nat` in `(cons Nat h t)` for a `(List Nat)`). `(code Nat) = 1` looks at it; so does a
-  function that hands its type argument on to `code`.
-- **What has no SML type stays in V.** Such a definition, with all that it needs, is written by `ObtExtract` to the structure
-  `Universal`. A typed function that calls it passes the types as values and converts the arguments and the value
-  (`to_T`, `from_T`), each when it is looked at. [WHY] `Universal` has its own copies of what it needs, so it
-  never calls the typed part and there is one kind of conversion only.
-- **A converted value remembers what it came from** (`Foreign`, `Converted`), and that is what goes back. [WHY] A loop that hands
-  a list to such a function and gets it back would add one conversion for every step, and take quadratic time. A value that is a
-  function (a premise that binds names) does not remember it.
-- **Numbers.** A `Nat` is `IntInf.int` (decision `mktd3/number-types`), a byte and a string are as in `obt_runtime.ML`, if the
-  file declares these types as `ObtExtractTyped.standard` says; declared in another way, they stay in V.
-- **Groups.** Functions that call one another are one `fun ... and`, each group after those it calls: inside a group
-  SML gives a function one type, and `ite` is needed for many.
+- **All or nothing.** [WHY] An earlier form mixed both kinds of values in one program and converted between them. One rule without a typed form
+  then made a whole checker slower than without types, and the conversions were the hardest part to trust.
+- **Types come from the file.** A Type block formed from types alone is an SML datatype; the typing rule of a function gives its SML type.
+  SML infers and checks the types again: many mistakes of the translation are refused by the SML compiler, not computed.
+- **A type argument is dropped**, on a left side too: `(f A (nil Nat))` with another type than `A` is refused by the type checker.
+- **Constructors are named by symbol and number of arguments** (`C_entry'2`), and found by both. [WHY] Two types may use one name.
+- **Lazy, as `obt_extract.ML`.** An argument is a cell that is computed when a rule looks at it, and once. A constructor holds cells, so a list may not end.
+- **No cell where none is needed.** `ite`, `andb` and `orb`, if declared in the usual way, become `if`, `andalso` and `orelse`. An argument that
+  the called function looks at before all else is computed before the call. [WHY] It would be computed at once anyway, so the order stays, and a program that ends still ends.
+- **One premise twice in a rule**, `(sameTm t t) = true`, compares two values: `sameTh`, with a function `same_T` for each type that needs one. Two equal cells are
+  equal at once, without a look at their values.
+- **Numbers, truth values, bytes, strings, lists** are SML values if the file declares them in the usual way (`standard`, `ObtExtract.patterns`).
+- **Groups.** Functions that call one another are one `fun ... and ...`, after those that they call. Inside a group SML gives a function one type.
 
-## Differences from obt_extract.ML
+## What has no typed form
 
-- A typed function to whose arguments no rule applies stops with `Stuck`; in V the value is the symbol with its arguments.
-  Constants without computation rules (axioms), and all that reaches one, therefore stay in V.
-- A function that calls itself, through its group, for another type than its own (polymorphic recursion) is refused by SML.
-- `main` must have an SML type, `String` to `String`.
+A rule that looks at a type (`(code Nat) = 1`); a family of types, such as the result of `list_rec`; `Pi` and other types formed from families; a constant
+without computation rules (an axiom); a function that calls itself for another type; a comparison of values of any type; `true`, `Nat`, lists or strings
+declared in another way; a `main` that is no function from `String` to `String`.
+
+## Difference from obt_extract.ML
+
+A function to whose arguments no rule applies stops the program with `Stuck`. On one type, the value is the symbol with its arguments, and
+the program stops when something looks at it. So the message can differ, not a printed value.

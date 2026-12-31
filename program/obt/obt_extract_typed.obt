@@ -2,7 +2,7 @@
 # The translation of theory files to SML programs with SML types, written as a theory file: the same as obt_extract_typed.ML,
 # character by character. What a function does and why is said there; here stand the names that differ.
 # A function that writes a text takes the text r that comes after it, as in obt_type_checker.obt.
-# Check:  ./obelisk compile program/obt/obt_extract_typed.obt     Test:  tests/test_obt_fixpoint.py
+# Check:  ./obelisk compile program/obt/obt_extract_typed.obt     Test:  tests/test_obt_extract_typed.py
 use "obt_type_checker.obt";
 #
 # ==== tables ====

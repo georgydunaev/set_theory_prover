@@ -6,7 +6,7 @@
 
   [WHY] The types come from the typing rules that the file declares, and the SML compiler checks the program again: a
   mistake here is a type error of the program, not a wrong value of another type.
-  obt_type_checker.obt holds the same translation, which must write the same text (tests/test_obt_fixpoint.py).
+  obt_extract_typed.obt holds the same translation, which must write the same text (tests/test_obt_extract_typed.py).
   Language and method: obt_extract_typed.ML.dev.md.
 **)
 structure ObtExtractTyped =
