@@ -12,7 +12,7 @@
 # pairs (t(n), v(n)) are bounded, so they have a cluster point (t, v). The ray with the first velocity v is at the time t at a cluster point of s, because rays with
 # near starts stay near (near_rays.obt).
 # Premises: excluded middle, the supremum law, unique choice, that two proofs of a proposition are equal, cluster points in E, a Hausdorff manifold, and RaysExist:
-# the geodesics last for all times.
+# the geodesics last for all times. For a complete metric this is proved in rays_last_forever.obt.
 use "near_rays.obt";
 use "complete_distance.obt";
 use "../analysis/cluster_sequence.obt";
