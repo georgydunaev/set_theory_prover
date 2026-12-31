@@ -87,7 +87,7 @@ struct
     fun definition_line ({name, args, body, ...} : definition) =
       "define " ^ name ^ String.concat (List.map (fn a => " $" ^ a) args) ^ " :" ^ shown body ^ "\n"
 
-    (* the definitions that the checker begins with (firstDeclarations) *)
+    (* the definitions that the checker begins with (firstDefinitions) *)
     val first = ["isSet", "Subclass", "empty_class", "upair", "singleton", "pair", "bit0", "bit1", "code_var", "code_const", "code_app",
                  "code_bind", "NotFreeIn", "FreeForIn"]
 
