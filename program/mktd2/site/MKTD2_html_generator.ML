@@ -41,7 +41,7 @@ val _ =
     fun recName (_, _, name, _, _, _) = name
     val recRows2 = List.filter (MKTD2Classification.inMKTD2 o recName) recRows
     fun strictDecl (_, _, name, _, _, _) = not (isSome (MKTD2Classification.constantFault name))
-    val declRows2 = List.filter strictDecl (declsOf "Typ" @ declsOf symbolWord)
+    val declRows2 = List.filter (fn r => strictDecl r andalso not (is_type_row (recName r))) (declsOf "Typ" @ declsOf symbolWord)
     val names2 = List.map recName (recRows2 @ declRows2)
     fun keep (OlsEntry e) = List.exists (fn n => n = e) names2
       | keep _ = true
@@ -54,17 +54,17 @@ val _ =
                         | n => SOME n) nodes
     val tree2 = outline_with_declarations
                   (prune (outline_tree {spec = List.filter keep (read_nbg_outline_spec "mktd3/theories/library.mktd3"),
-                                        items = List.map row (recRows2 @ declRows2),
+                                        items = List.map row recRows2 @ type_rows @ List.map row declRows2,
                                         lemmas = [], places = [], follows = fn _ => NONE, extra = fn _ => NONE}))
                   (fn k => List.filter strictDecl (declsOf k))
-    val tree2 = prepare_dependent_outline tree2
+    val note = "The restrictions of " ^ nameMKTD2 ^ " are not in the rules of the types: docs/reference/rules/mktd2_rules.tex."
+    val tree2 = OlNote {html = outline_comment_html note ^ "\n", text = outline_comment_text note ^ "\n"} :: prepare_dependent_outline tree2
     val _ = write_both (outline_text_file nameMKTD2) (outline_text
       {system = nameMKTD2,
        source = "set_theory_prover/program/mktd3/library/verified_theorems.ML; membership: program/mktd2/mktd2_classification.ML",
        generator = "set_theory_prover/program/mktd2/site/MKTD2_html_generator.ML (outline2_rows)",
        sections = SOME "set_theory_prover/program/mktd3/theories/library.mktd3",
-       kinds = "Def Axm Thm, with Schema for a schema; declarations: Typ Symb Axm Pst Notation",
-       rules = rules_text nameMKTD2,
+       kinds = "Def Axm Thm, with Schema for a schema; declarations: TypeDeclaration Typ Symb Axm Pst Notation",
        tree = tree2})
     (* [WHY] (operator, 2026-12-20) MKTD2.mktd2: the MKTD3 source with only the MKTD2 records. Read back,
        every theorem in it must be an MKTD2 record with the statement and proof that the MKTD3 library
@@ -85,7 +85,7 @@ val _ =
                | _ => raise Fail outline_mktd2_file
     val _ = write_both outline_mktd2_file mktd2Source
     val _ = write_both (outline_mktd2_stem ^ ".html")
-              (outline_document (nameMKTD2, outline_number_width tree2, rules_html nameMKTD2 ^ outline_tree_html tree2))
+              (outline_document (nameMKTD2, outline_number_width tree2, outline_tree_html tree2))
     (* the entries of MKTD2: number, kind (with Schema), name; and the same records as JSON *)
     fun kindLabel th =
       (case VerifiedTheorems.proofKind th of

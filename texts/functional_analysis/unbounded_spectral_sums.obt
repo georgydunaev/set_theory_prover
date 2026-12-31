@@ -103,7 +103,7 @@ Schema less_on_range_symmetric (G : Relation E) (h : SymmetricGraph E G) (D : Op
 
 Schema minus_negative (x y : Vec) : vsub E x (vsub E 0 y) = x + y := (calc x - (0 - y) = x + y by algebra) ;
 Schema pairs_add (w v p q : Vec) : w + p + (v + q) = w + v + (p + q) := (calc w + p + (v + q) = w + v + (p + q) by algebra) ;
-Schema pairs_subtract (w v p q : Vec) : vsub E (w + p) (v + q) = vsub E w v + vsub E p q := (calc w + p - (v + q) = w - v + (p - q) by algebra) ;
+Schema differences_of_sums (w v p q : Vec) : vsub E (w + p) (v + q) = vsub E w v + vsub E p q := (calc w + p - (v + q) = w - v + (p - q) by algebra) ;
 Schema less_and_back (w p : Vec) : w = vsub E w p + p := (calc w = w - p + p by algebra) ;
 
 Schema subspace_graph_sums (G : Relation E) (l : IsGraphSubspace E G) : GraphKeepsSums E G :=
@@ -133,7 +133,7 @@ Schema less_on_range_differences (G : Relation E) (l : IsGraphSubspace E G) (D :
       (calc D (vsub E x x') = vsub E (D x) (D x') by symmetric_sub E D d x x' = vsub E x (D x') by fst g at D x = vsub E x x' by fst g' at D x')
       (relation_same_value E G (vsub E x x') (vsub E (w + complex a \Scaling x) (w' + complex a \Scaling x')) (vsub E w w' + complex a \Scaling vsub E x x')
         (calc vsub E (w + complex a \Scaling x) (w' + complex a \Scaling x')
-          = vsub E w w' + vsub E (complex a \Scaling x) (complex a \Scaling x')  by pairs_subtract E w w' (complex a \Scaling x) (complex a \Scaling x')
+          = vsub E w w' + vsub E (complex a \Scaling x) (complex a \Scaling x')  by differences_of_sums E w w' (complex a \Scaling x) (complex a \Scaling x')
           = vsub E w w' + complex a \Scaling vsub E x x'
               by sym group_hom_sub (vectors E) (vectors E) (r. complex a \Scaling r) (r. t. scale_sum_of_vectors E (complex a) r t) x x')
         ((fst (snd l)) x x' (w + complex a \Scaling x) (w' + complex a \Scaling x') (snd g) (snd g'))))) ;

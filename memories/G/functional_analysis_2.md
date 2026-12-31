@@ -8,7 +8,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | Number | Subject | Where, and what is missing |
 |---|---|---|
 | 1.1 | spectrum | `resolvent_set.obt`, `eigenvalue.obt`; part: no division into point, continuous and residual spectrum |
-| 1.2, 1.11 | functional calculus | `operator_functions.obt`: what f(A) is for real f, only one, sums, products, norm bound; `function_exists.obt`, `continuous_functions.obt`: f(A) exists for each continuous f; `functions_on_spectrum.obt`, `spectral_mapping.obt`: iv) to vii); `complex_functions.obt`: complex f = g + i h; open: the spectrum of f(A) for complex f, and 1.11 |
+| 1.2, 1.11 | functional calculus | `operator_functions.obt`: what f(A) is for real f, only one, sums, products, norm bound; `function_exists.obt`, `continuous_functions.obt`: f(A) exists for each continuous f; `functions_on_spectrum.obt`, `spectral_mapping.obt`: iv) to vii); `complex_functions.obt`: complex f = g + i h, their spectrum in `complex_spectral_mapping.obt`; open: 1.11 |
 | 1.3 | theorem of Riesz and Schauder | `compact_operator.obt`, `compact_spectrum.obt`; part: finite multiplicity only as "no orthonormal sequence of eigenvectors has eigenvalues that stay away from 0" |
 | 1.4, 1.5 | theorem of Hilbert and Schmidt, spectral theorem for compact operators | `compact_eigenvalue.obt`, `compact_deflation.obt`, `compact_sum.obt`; formula (1.10) with convergence in the operator norm; open: an orthonormal basis of the kernel (1.4), and (1.11) with the projections on the whole eigenspaces |
 | 1.9, 1.10 | lemma of Riesz, bounded forms | `riesz_theorem.obt`, `bounded_form.obt` |
@@ -27,7 +27,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.26, 2.29 | extension of Friedrichs | `friedrichs_form`, `friedrichs_extension` (by least energy, not by Lemma 2.30) |
 | 2.23, 2.24 | deficiency indices | `selfadjoint_extension`, with an isometry of the two spaces; that it exists exactly if the bases have the same cardinality is open |
 | 2.30, 2.32 | the inverse of J J*, and A* A, are self-adjoint | `inverse_of_product`, `graph_projection` (with the space E x E of `pair_space`) |
-| 2.41 | spectrum of a self-adjoint operator | part: it is real (`selfadjoint_resolvent_not_real`); that it is not empty is proved for bounded operators only |
+| 2.41 | spectrum of a self-adjoint operator | yes: `selfadjoint_inverse.obt` (it is real), `selfadjoint_has_spectrum.obt` (it is not empty) |
 | 2.42 to 2.46 | normal operators, functional calculus | open |
 | 2.47 | spectral theorem for unbounded operators | `unbounded_spectral_sums.obt`; part: as for 1.18; no functions g(A) |
 | 2.49, 2.52, 2.59 | semigroups and generators | `time_family.obt`; our operator is minus the generator of the notes |
@@ -40,7 +40,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint |
-| 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; it is not compared with e^(itA) of the functional calculus, which is open |
+| 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; `unitary_exponential.obt`: for bounded A it is e^(itA) of the functional calculus; open for unbounded A |
 | 2.79 | weakly continuous unitary groups | `weak_unitary_group.obt` |
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
 | 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |

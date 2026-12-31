@@ -215,48 +215,50 @@ abbrevTerm isUniverse (t : Tm) : Tm := (conj (isSet t) (isClassUniverse t)) ;
 # ==== the axioms ====
 
 # name after name, as in axioms of nbgt_pedestal.ML
-abbrevTerm axiomNamed (c : String) : (Answer Tm)
-  := (ite (Answer Tm) (eqString c "extensionality")
-       (done Tm (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b"))))))
-     (ite (Answer Tm) (eqString c "upair_members")
-       (done Tm (forAll "x" (forAll "y" (forAll "z" (iff (isin (free "z") (upair (free "x") (free "y"))) (conj (isSet (free "z")) (disj (equals (free "z") (free "x")) (equals (free "z") (free "y")))))))))
-     (ite (Answer Tm) (eqString c "mem_rel_members")
-       (done Tm (allSet "x" (allSet "y" (iff (isin (pair (free "x") (free "y")) memRel) (isin (free "x") (free "y"))))))
-     (ite (Answer Tm) (eqString c "intersection")
-       (done Tm (forAll "a" (forAll "b" (forAll "x" (iff (isin (free "x") (app2 "inter" (free "a") (free "b"))) (conj (isin (free "x") (free "a")) (isin (free "x") (free "b"))))))))
-     (ite (Answer Tm) (eqString c "complement")
-       (done Tm (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "compl" (free "a"))) (neg (isin (free "x") (free "a")))))))
-     (ite (Answer Tm) (eqString c "domain")
-       (done Tm (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "dom" (free "a"))) (exists "y" (isin (pair (free "x") (free "y")) (free "a")))))))
-     (ite (Answer Tm) (eqString c "product_by_v")
-       (done Tm (forAll "a" (allSet "u" (iff (isin (free "u") (app1 "cross_v" (free "a"))) (exists "x" (exists "y" (conj (equals (free "u") (pair (free "x") (free "y"))) (isin (free "x") (free "a")))))))))
-     (ite (Answer Tm) (eqString c "circular_permutation")
-       (done Tm (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "circ" (free "a"))) (isin (pair (pair (free "y") (free "z")) (free "x")) (free "a"))))))))
-     (ite (Answer Tm) (eqString c "transposition")
-       (done Tm (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "transp" (free "a"))) (isin (pair (pair (free "x") (free "z")) (free "y")) (free "a"))))))))
-     (ite (Answer Tm) (eqString c "image_members")
-       (done Tm (forAll "f" (forAll "a" (forAll "y" (iff (isin (free "y") (app2 "image" (free "f") (free "a"))) (conj (isSet (free "y")) (existsIn "x" (free "a") (isin (pair (free "x") (free "y")) (free "f")))))))))
-     (ite (Answer Tm) (eqString c "union_members")
-       (done Tm (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "union" (free "a"))) (existsIn "y" (free "a") (isin (free "x") (free "y")))))))
-     (ite (Answer Tm) (eqString c "power_members")
-       (done Tm (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "power" (free "a"))) (conj (isSet (free "x")) (subclass (free "x") (free "a")))))))
-     (ite (Answer Tm) (eqString c "pairing") (done Tm (allSet "x" (allSet "y" (isSet (upair (free "x") (free "y"))))))
-     (ite (Answer Tm) (eqString c "replacement")
-       (done Tm (forAll "f" (allSet "a" (imp (isSingleValued (free "f")) (isSet (app2 "image" (free "f") (free "a")))))))
-     (ite (Answer Tm) (eqString c "union_set") (done Tm (allSet "a" (isSet (app1 "union" (free "a")))))
-     (ite (Answer Tm) (eqString c "power_set") (done Tm (allSet "a" (isSet (app1 "power" (free "a")))))
-     (ite (Answer Tm) (eqString c "infinity") (done Tm (isSet omega))
-     (ite (Answer Tm) (eqString c "omega_inductive") (done Tm (isInductive omega))
-     (ite (Answer Tm) (eqString c "omega_least") (done Tm (forAll "a" (imp (isInductive (free "a")) (subclass omega (free "a")))))
-     (ite (Answer Tm) (eqString c "regularity")
-       (done Tm (allSet "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))))))))
-     (ite (Answer Tm) (eqString c "global_choice")
-       (done Tm (allSet "x" (imp (exists "u" (isin (free "u") (free "x"))) (isin (app1 "choice" (free "x")) (free "x")))))
-     (ite (Answer Tm) (eqString c "tarski") (done Tm (allSet "x" (isUniverse (app1 "universe" (free "x")))))
-     (ite (Answer Tm) (eqString c "universe_contains") (done Tm (allSet "x" (isin (free "x") (app1 "universe" (free "x")))))
-     (ite (Answer Tm) (eqString c "universe_least")
-       (done Tm (allSet "x" (forAll "u" (imp (isUniverse (free "u")) (imp (isin (free "x") (free "u")) (subclass (app1 "universe" (free "x")) (free "u")))))))
-     (wrong Tm (cat "there is no axiom " c)))))))))))))))))))))))))) ;
+abbrevTerm axioms : (Table Tm)
+  := (entry Tm "extensionality"
+       (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")))))
+     (entry Tm "upair_members"
+       (forAll "x" (forAll "y" (forAll "z" (iff (isin (free "z") (upair (free "x") (free "y"))) (conj (isSet (free "z")) (disj (equals (free "z") (free "x")) (equals (free "z") (free "y"))))))))
+     (entry Tm "mem_rel_members"
+       (allSet "x" (allSet "y" (iff (isin (pair (free "x") (free "y")) memRel) (isin (free "x") (free "y")))))
+     (entry Tm "intersection"
+       (forAll "a" (forAll "b" (forAll "x" (iff (isin (free "x") (app2 "inter" (free "a") (free "b"))) (conj (isin (free "x") (free "a")) (isin (free "x") (free "b")))))))
+     (entry Tm "complement"
+       (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "compl" (free "a"))) (neg (isin (free "x") (free "a"))))))
+     (entry Tm "domain"
+       (forAll "a" (allSet "x" (iff (isin (free "x") (app1 "dom" (free "a"))) (exists "y" (isin (pair (free "x") (free "y")) (free "a"))))))
+     (entry Tm "product_by_v"
+       (forAll "a" (allSet "u" (iff (isin (free "u") (app1 "cross_v" (free "a"))) (exists "x" (exists "y" (conj (equals (free "u") (pair (free "x") (free "y"))) (isin (free "x") (free "a"))))))))
+     (entry Tm "circular_permutation"
+       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "circ" (free "a"))) (isin (pair (pair (free "y") (free "z")) (free "x")) (free "a")))))))
+     (entry Tm "transposition"
+       (forAll "a" (allSet "x" (allSet "y" (allSet "z" (iff (isin (pair (pair (free "x") (free "y")) (free "z")) (app1 "transp" (free "a"))) (isin (pair (pair (free "x") (free "z")) (free "y")) (free "a")))))))
+     (entry Tm "image_members"
+       (forAll "f" (forAll "a" (forAll "y" (iff (isin (free "y") (app2 "image" (free "f") (free "a"))) (conj (isSet (free "y")) (existsIn "x" (free "a") (isin (pair (free "x") (free "y")) (free "f"))))))))
+     (entry Tm "union_members"
+       (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "union" (free "a"))) (existsIn "y" (free "a") (isin (free "x") (free "y"))))))
+     (entry Tm "power_members"
+       (forAll "a" (forAll "x" (iff (isin (free "x") (app1 "power" (free "a"))) (conj (isSet (free "x")) (subclass (free "x") (free "a"))))))
+     (entry Tm "pairing" (allSet "x" (allSet "y" (isSet (upair (free "x") (free "y")))))
+     (entry Tm "replacement"
+       (forAll "f" (allSet "a" (imp (isSingleValued (free "f")) (isSet (app2 "image" (free "f") (free "a"))))))
+     (entry Tm "union_set" (allSet "a" (isSet (app1 "union" (free "a"))))
+     (entry Tm "power_set" (allSet "a" (isSet (app1 "power" (free "a"))))
+     (entry Tm "infinity" (isSet omega)
+     (entry Tm "omega_inductive" (isInductive omega)
+     (entry Tm "omega_least" (forAll "a" (imp (isInductive (free "a")) (subclass omega (free "a"))))
+     (entry Tm "regularity"
+       (allSet "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))))))
+     (entry Tm "global_choice"
+       (allSet "x" (imp (exists "u" (isin (free "u") (free "x"))) (isin (app1 "choice" (free "x")) (free "x"))))
+     (entry Tm "tarski" (allSet "x" (isUniverse (app1 "universe" (free "x"))))
+     (entry Tm "universe_contains" (allSet "x" (isin (free "x") (app1 "universe" (free "x"))))
+     (entry Tm "universe_least"
+       (allSet "x" (forAll "u" (imp (isUniverse (free "u")) (imp (isin (free "x") (free "u")) (subclass (app1 "universe" (free "x")) (free "u"))))))
+     (noEntry Tm))))))))))))))))))))))))) ;
+
+abbrevTerm axiomNamed (c : String) : (Answer Tm) := (lookUp Tm c axioms (cat "there is no axiom " c)) ;
 
 # ==== the axiom schemas of logic and the two rules ====
 

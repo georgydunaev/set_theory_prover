@@ -1,0 +1,175 @@
+# program/obt/checkers/base_axioms_closed.obt
+# The axioms of BASE are closed formulas: no bound variable stands without its binder. One law for each notation of base_checker.obt, in the
+# same order, then the axioms. [WHY] Not simply (refl true): the type checker would compare the names of variables, which takes it too many
+# steps (sameText in bool_laws.obt).
+use "base_checker.obt";
+use "base_syntax_laws.obt";
+
+Const closedTable (t : (Table Form)) |- (closedTable t) : Bool ;
+  Computation
+    (closedTable (noEntry Form)) =COMP= true : Bool ;
+    (x : String) (p : Form) (t : (Table Form)) |- (closedTable (entry Form x p t)) =COMP= (andb (closedForm 0 p) (closedTable t)) : Bool ;
+End ;
+
+Section ;
+
+Schema closed_imp (p q : Form) (h_p : (Holds (closedForm 0 p))) (h_q : (Holds (closedForm 0 q))) : (Holds (closedForm 0 (imp p q)))
+  := (and_intro (closedForm 0 p) (closedForm 0 q) h_p h_q) ;
+Schema closed_isin (s t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isin s t)))
+  := (and_intro (closedTerm 0 s) (closedTerm 0 t) h_s h_t) ;
+Schema closed_equals (s t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (equals s t)))
+  := (and_intro (closedTerm 0 s) (closedTerm 0 t) h_s h_t) ;
+Schema closed_all_neg (p : Form) (h : (Holds (closedForm 1 p))) : (Holds (closedForm 0 (all (neg p)))) := (and_intro (closedForm 1 p) true h (refl true)) ;
+Schema closed_one (t : Term) (h : (Holds (closedTerm 0 t))) : (Holds (closedTerms 0 (cons Term t (nil Term)))) := (and_intro (closedTerm 0 t) true h (refl true)) ;
+Schema closed_two (s t : Term) (h : (Holds (closedTerm 0 s))) (k : (Holds (closedTerm 0 t))) : (Holds (closedTerms 0 (cons Term s (cons Term t (nil Term)))))
+  := (and_intro (closedTerm 0 s) (closedTerms 0 (cons Term t (nil Term))) h (closed_one t k)) ;
+Schema closed_neg (p : Form) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (neg p)))
+  := (closed_imp p bot h_p (refl true)) ;
+Schema closed_conj (p : Form) (q : Form) (h_p : (Holds (closedForm 0 p))) (h_q : (Holds (closedForm 0 q))) : (Holds (closedForm 0 (conj p q)))
+  := (closed_neg (imp p (neg q)) (closed_imp p (neg q) h_p (closed_neg q h_q))) ;
+Schema closed_disj (p : Form) (q : Form) (h_p : (Holds (closedForm 0 p))) (h_q : (Holds (closedForm 0 q))) : (Holds (closedForm 0 (disj p q)))
+  := (closed_imp (neg p) q (closed_neg p h_p) h_q) ;
+Schema closed_iff (p : Form) (q : Form) (h_p : (Holds (closedForm 0 p))) (h_q : (Holds (closedForm 0 q))) : (Holds (closedForm 0 (iff p q)))
+  := (closed_conj (imp p q) (imp q p) (closed_imp p q h_p h_q) (closed_imp q p h_q h_p)) ;
+Schema closed_forAll (x : String) (p : Form) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (forAll x p)))
+  := (abstract_closed x p h_p) ;
+Schema closed_exists (x : String) (p : Form) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (exists x p)))
+  := (closed_neg (all (neg (abstract x p))) (closed_all_neg (abstract x p) (abstract_closed x p h_p))) ;
+Schema closed_class (x : String) (p : Form) (h_p : (Holds (closedForm 0 p))) : (Holds (closedTerm 0 (class x p)))
+  := (abstract_closed x p h_p) ;
+Schema closed_put1 (x : String) (t : Term) (p : Form) (h_t : (Holds (closedTerm 0 t))) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (put1 x t p)))
+  := (put_closed (cons String x (nil String)) (cons Term t (nil Term)) p 0 (closed_one t h_t) h_p) ;
+Schema closed_put2 (x : String) (s : Term) (y : String) (t : Term) (p : Form) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (put2 x s y t p)))
+  := (put_closed (cons String x (cons String y (nil String))) (cons Term s (cons Term t (nil Term))) p 0 (closed_two s t h_s h_t) h_p) ;
+Schema closed_termPut1 (x : String) (t : Term) (u : Term) (h_t : (Holds (closedTerm 0 t))) (h_u : (Holds (closedTerm 0 u))) : (Holds (closedTerm 0 (termPut1 x t u)))
+  := (and_left (closedTerm 0 (termPut1 x t u)) (closedTerm 0 (valueOf (cons String x (nil String)) (cons Term t (nil Term)) 0 x))
+       (put_closed (cons String x (nil String)) (cons Term t (nil Term)) (isin u (free x)) 0 (closed_one t h_t) (closed_isin u (free x) h_u (refl true)))) ;
+Schema closed_termPut2 (x : String) (s : Term) (y : String) (t : Term) (u : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) (h_u : (Holds (closedTerm 0 u))) : (Holds (closedTerm 0 (termPut2 x s y t u)))
+  := (and_left (closedTerm 0 (termPut2 x s y t u)) (closedTerm 0 (valueOf (cons String x (cons String y (nil String))) (cons Term s (cons Term t (nil Term))) 0 x))
+       (put_closed (cons String x (cons String y (nil String))) (cons Term s (cons Term t (nil Term))) (isin u (free x)) 0 (closed_two s t h_s h_t) (closed_isin u (free x) h_u (refl true)))) ;
+Schema closed_isSet (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isSet t)))
+  := (closed_put1 "x" t (exists "y" (isin (free "x") (free "y"))) h_t (closed_exists "y" (isin (free "x") (free "y")) (closed_isin (free "x") (free "y") (refl true) (refl true)))) ;
+Schema closed_allSet (x : String) (p : Form) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (allSet x p)))
+  := (closed_forAll x (imp (isSet (free x)) p) (closed_imp (isSet (free x)) p (closed_isSet (free x) (refl true)) h_p)) ;
+Schema closed_existsSet (x : String) (p : Form) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (existsSet x p)))
+  := (closed_exists x (conj (isSet (free x)) p) (closed_conj (isSet (free x)) p (closed_isSet (free x) (refl true)) h_p)) ;
+Schema closed_allIn (x : String) (a : Term) (p : Form) (h_a : (Holds (closedTerm 0 a))) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (allIn x a p)))
+  := (closed_forAll x (imp (isin (free x) a) p) (closed_imp (isin (free x) a) p (closed_isin (free x) a (refl true) h_a) h_p)) ;
+Schema closed_existsIn (x : String) (a : Term) (p : Form) (h_a : (Holds (closedTerm 0 a))) (h_p : (Holds (closedForm 0 p))) : (Holds (closedForm 0 (existsIn x a p)))
+  := (closed_exists x (conj (isin (free x) a) p) (closed_conj (isin (free x) a) p (closed_isin (free x) a (refl true) h_a) h_p)) ;
+Schema closed_subclass (s : Term) (t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (subclass s t)))
+  := (closed_put2 "a" s "b" t (allIn "x" (free "a") (isin (free "x") (free "b"))) h_s h_t (closed_allIn "x" (free "a") (isin (free "x") (free "b")) (refl true) (closed_isin (free "x") (free "b") (refl true) (refl true)))) ;
+Thm closed_emptyClass : (Holds (closedTerm 0 emptyClass))
+  := (closed_class "x" bot (refl true)) ;
+Schema closed_upair (s : Term) (t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedTerm 0 (upair s t)))
+  := (closed_termPut2 "a" s "b" t (class "x" (disj (equals (free "x") (free "a")) (equals (free "x") (free "b")))) h_s h_t (closed_class "x" (disj (equals (free "x") (free "a")) (equals (free "x") (free "b"))) (closed_disj (equals (free "x") (free "a")) (equals (free "x") (free "b")) (closed_equals (free "x") (free "a") (refl true) (refl true)) (closed_equals (free "x") (free "b") (refl true) (refl true))))) ;
+Schema closed_orderedPair (s : Term) (t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedTerm 0 (orderedPair s t)))
+  := (closed_upair (upair s s) (upair s t) (closed_upair s s h_s h_s) (closed_upair s t h_s h_t)) ;
+Schema closed_unionOf (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedTerm 0 (unionOf t)))
+  := (closed_termPut1 "a" t (class "x" (existsIn "y" (free "a") (isin (free "x") (free "y")))) h_t (closed_class "x" (existsIn "y" (free "a") (isin (free "x") (free "y"))) (closed_existsIn "y" (free "a") (isin (free "x") (free "y")) (refl true) (closed_isin (free "x") (free "y") (refl true) (refl true))))) ;
+Schema closed_powerOf (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedTerm 0 (powerOf t)))
+  := (closed_termPut1 "a" t (class "x" (subclass (free "x") (free "a"))) h_t (closed_class "x" (subclass (free "x") (free "a")) (closed_subclass (free "x") (free "a") (refl true) (refl true)))) ;
+Schema closed_imageOf (s : Term) (t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedTerm 0 (imageOf s t)))
+  := (closed_termPut2 "f" s "a" t (class "y" (existsIn "x" (free "a") (isin (orderedPair (free "x") (free "y")) (free "f")))) h_s h_t (closed_class "y" (existsIn "x" (free "a") (isin (orderedPair (free "x") (free "y")) (free "f"))) (closed_existsIn "x" (free "a") (isin (orderedPair (free "x") (free "y")) (free "f")) (refl true) (closed_isin (orderedPair (free "x") (free "y")) (free "f") (closed_orderedPair (free "x") (free "y") (refl true) (refl true)) (refl true))))) ;
+Schema closed_successorOf (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedTerm 0 (successorOf t)))
+  := (closed_termPut1 "a" t (class "x" (disj (isin (free "x") (free "a")) (equals (free "x") (free "a")))) h_t (closed_class "x" (disj (isin (free "x") (free "a")) (equals (free "x") (free "a"))) (closed_disj (isin (free "x") (free "a")) (equals (free "x") (free "a")) (closed_isin (free "x") (free "a") (refl true) (refl true)) (closed_equals (free "x") (free "a") (refl true) (refl true))))) ;
+Schema closed_isSingleValued (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isSingleValued t)))
+  := (closed_put1 "f" t (allSet "x" (allSet "y" (allSet "z" (imp (conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f"))) (equals (free "y") (free "z")))))) h_t (closed_allSet "x" (allSet "y" (allSet "z" (imp (conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f"))) (equals (free "y") (free "z"))))) (closed_allSet "y" (allSet "z" (imp (conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f"))) (equals (free "y") (free "z")))) (closed_allSet "z" (imp (conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f"))) (equals (free "y") (free "z"))) (closed_imp (conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f"))) (equals (free "y") (free "z")) (closed_conj (isin (orderedPair (free "x") (free "y")) (free "f")) (isin (orderedPair (free "x") (free "z")) (free "f")) (closed_isin (orderedPair (free "x") (free "y")) (free "f") (closed_orderedPair (free "x") (free "y") (refl true) (refl true)) (refl true)) (closed_isin (orderedPair (free "x") (free "z")) (free "f") (closed_orderedPair (free "x") (free "z") (refl true) (refl true)) (refl true))) (closed_equals (free "y") (free "z") (refl true) (refl true))))))) ;
+Schema closed_isInductive (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isInductive t)))
+  := (closed_put1 "a" t (conj (isin emptyClass (free "a")) (allIn "x" (free "a") (isin (successorOf (free "x")) (free "a")))) h_t (closed_conj (isin emptyClass (free "a")) (allIn "x" (free "a") (isin (successorOf (free "x")) (free "a"))) (closed_isin emptyClass (free "a") closed_emptyClass (refl true)) (closed_allIn "x" (free "a") (isin (successorOf (free "x")) (free "a")) (refl true) (closed_isin (successorOf (free "x")) (free "a") (closed_successorOf (free "x") (refl true)) (refl true))))) ;
+Thm closed_omegaClass : (Holds (closedTerm 0 omegaClass))
+  := (closed_class "x" (forAll "q" (imp (isInductive (free "q")) (isin (free "x") (free "q")))) (closed_forAll "q" (imp (isInductive (free "q")) (isin (free "x") (free "q"))) (closed_imp (isInductive (free "q")) (isin (free "x") (free "q")) (closed_isInductive (free "q") (refl true)) (closed_isin (free "x") (free "q") (refl true) (refl true))))) ;
+Schema closed_isOneToOne (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isOneToOne t)))
+  := (closed_put1 "g" t (allSet "x" (allSet "y" (allSet "z" (imp (conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g"))) (equals (free "x") (free "y")))))) h_t (closed_allSet "x" (allSet "y" (allSet "z" (imp (conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g"))) (equals (free "x") (free "y"))))) (closed_allSet "y" (allSet "z" (imp (conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g"))) (equals (free "x") (free "y")))) (closed_allSet "z" (imp (conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g"))) (equals (free "x") (free "y"))) (closed_imp (conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g"))) (equals (free "x") (free "y")) (closed_conj (isin (orderedPair (free "x") (free "z")) (free "g")) (isin (orderedPair (free "y") (free "z")) (free "g")) (closed_isin (orderedPair (free "x") (free "z")) (free "g") (closed_orderedPair (free "x") (free "z") (refl true) (refl true)) (refl true)) (closed_isin (orderedPair (free "y") (free "z")) (free "g") (closed_orderedPair (free "y") (free "z") (refl true) (refl true)) (refl true))) (closed_equals (free "x") (free "y") (refl true) (refl true))))))) ;
+Schema closed_injects (s : Term) (t : Term) (h_s : (Holds (closedTerm 0 s))) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (injects s t)))
+  := (closed_put2 "a" s "b" t (exists "g" (conj (isSingleValued (free "g")) (conj (isOneToOne (free "g")) (allIn "x" (free "a") (existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g"))))))) h_s h_t (closed_exists "g" (conj (isSingleValued (free "g")) (conj (isOneToOne (free "g")) (allIn "x" (free "a") (existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g")))))) (closed_conj (isSingleValued (free "g")) (conj (isOneToOne (free "g")) (allIn "x" (free "a") (existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g"))))) (closed_isSingleValued (free "g") (refl true)) (closed_conj (isOneToOne (free "g")) (allIn "x" (free "a") (existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g")))) (closed_isOneToOne (free "g") (refl true)) (closed_allIn "x" (free "a") (existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g"))) (refl true) (closed_existsIn "y" (free "b") (isin (orderedPair (free "x") (free "y")) (free "g")) (refl true) (closed_isin (orderedPair (free "x") (free "y")) (free "g") (closed_orderedPair (free "x") (free "y") (refl true) (refl true)) (refl true)))))))) ;
+Schema closed_isTransitive (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isTransitive t)))
+  := (closed_put1 "u" t (allIn "x" (free "u") (subclass (free "x") (free "u"))) h_t (closed_allIn "x" (free "u") (subclass (free "x") (free "u")) (refl true) (closed_subclass (free "x") (free "u") (refl true) (refl true)))) ;
+Schema closed_isHereditary (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isHereditary t)))
+  := (closed_put1 "u" t (allIn "x" (free "u") (forAll "y" (imp (subclass (free "y") (free "x")) (isin (free "y") (free "u"))))) h_t (closed_allIn "x" (free "u") (forAll "y" (imp (subclass (free "y") (free "x")) (isin (free "y") (free "u")))) (refl true) (closed_forAll "y" (imp (subclass (free "y") (free "x")) (isin (free "y") (free "u"))) (closed_imp (subclass (free "y") (free "x")) (isin (free "y") (free "u")) (closed_subclass (free "y") (free "x") (refl true) (refl true)) (closed_isin (free "y") (free "u") (refl true) (refl true)))))) ;
+Schema closed_isPowerful (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isPowerful t)))
+  := (closed_put1 "u" t (allIn "x" (free "u") (isin (powerOf (free "x")) (free "u"))) h_t (closed_allIn "x" (free "u") (isin (powerOf (free "x")) (free "u")) (refl true) (closed_isin (powerOf (free "x")) (free "u") (closed_powerOf (free "x") (refl true)) (refl true)))) ;
+Schema closed_isPairful (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isPairful t)))
+  := (closed_put1 "u" t (allIn "x" (free "u") (allIn "y" (free "u") (isin (upair (free "x") (free "y")) (free "u")))) h_t (closed_allIn "x" (free "u") (allIn "y" (free "u") (isin (upair (free "x") (free "y")) (free "u"))) (refl true) (closed_allIn "y" (free "u") (isin (upair (free "x") (free "y")) (free "u")) (refl true) (closed_isin (upair (free "x") (free "y")) (free "u") (closed_upair (free "x") (free "y") (refl true) (refl true)) (refl true))))) ;
+Schema closed_isTight (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isTight t)))
+  := (closed_put1 "u" t (forAll "b" (imp (subclass (free "b") (free "u")) (iff (neg (injects (free "u") (free "b"))) (isin (free "b") (free "u"))))) h_t (closed_forAll "b" (imp (subclass (free "b") (free "u")) (iff (neg (injects (free "u") (free "b"))) (isin (free "b") (free "u")))) (closed_imp (subclass (free "b") (free "u")) (iff (neg (injects (free "u") (free "b"))) (isin (free "b") (free "u"))) (closed_subclass (free "b") (free "u") (refl true) (refl true)) (closed_iff (neg (injects (free "u") (free "b"))) (isin (free "b") (free "u")) (closed_neg (injects (free "u") (free "b")) (closed_injects (free "u") (free "b") (refl true) (refl true))) (closed_isin (free "b") (free "u") (refl true) (refl true)))))) ;
+Schema closed_isUniverse (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (isUniverse t)))
+  := (closed_put1 "u" t (conj (isin omegaClass (free "u")) (conj (isTransitive (free "u")) (conj (isHereditary (free "u")) (conj (isPowerful (free "u")) (conj (isTight (free "u")) (isPairful (free "u"))))))) h_t (closed_conj (isin omegaClass (free "u")) (conj (isTransitive (free "u")) (conj (isHereditary (free "u")) (conj (isPowerful (free "u")) (conj (isTight (free "u")) (isPairful (free "u")))))) (closed_isin omegaClass (free "u") closed_omegaClass (refl true)) (closed_conj (isTransitive (free "u")) (conj (isHereditary (free "u")) (conj (isPowerful (free "u")) (conj (isTight (free "u")) (isPairful (free "u"))))) (closed_isTransitive (free "u") (refl true)) (closed_conj (isHereditary (free "u")) (conj (isPowerful (free "u")) (conj (isTight (free "u")) (isPairful (free "u")))) (closed_isHereditary (free "u") (refl true)) (closed_conj (isPowerful (free "u")) (conj (isTight (free "u")) (isPairful (free "u"))) (closed_isPowerful (free "u") (refl true)) (closed_conj (isTight (free "u")) (isPairful (free "u")) (closed_isTight (free "u") (refl true)) (closed_isPairful (free "u") (refl true)))))))) ;
+Thm closed_mP : (Holds (closedForm 0 mP))
+  := (refl true) ;
+Thm closed_mQ : (Holds (closedForm 0 mQ))
+  := (refl true) ;
+Thm closed_mR : (Holds (closedForm 0 mR))
+  := (refl true) ;
+Schema closed_mF (t : Term) (h_t : (Holds (closedTerm 0 t))) : (Holds (closedForm 0 (mF t)))
+  := (closed_one t h_t) ;
+Thm axiom_weakening : (Holds (closedForm 0 (imp mP (imp mQ mP))))
+  := (closed_imp mP (imp mQ mP) closed_mP (closed_imp mQ mP closed_mQ closed_mP)) ;
+Thm axiom_frege : (Holds (closedForm 0 (imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR)))))
+  := (closed_imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR)) (closed_imp mP (imp mQ mR) closed_mP (closed_imp mQ mR closed_mQ closed_mR)) (closed_imp (imp mP mQ) (imp mP mR) (closed_imp mP mQ closed_mP closed_mQ) (closed_imp mP mR closed_mP closed_mR))) ;
+Thm axiom_double_negation : (Holds (closedForm 0 (imp (neg (neg mP)) mP)))
+  := (closed_imp (neg (neg mP)) mP (closed_neg (neg mP) (closed_neg mP closed_mP)) closed_mP) ;
+Thm axiom_instantiation : (Holds (closedForm 0 (imp (forAll "x" (mF (free "x"))) (mF (free "y")))))
+  := (closed_imp (forAll "x" (mF (free "x"))) (mF (free "y")) (closed_forAll "x" (mF (free "x")) (closed_mF (free "x") (refl true))) (closed_mF (free "y") (refl true))) ;
+Thm axiom_quantified_implication : (Holds (closedForm 0 (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))))
+  := (closed_imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))) (closed_forAll "x" (imp mP (mF (free "x"))) (closed_imp mP (mF (free "x")) closed_mP (closed_mF (free "x") (refl true)))) (closed_imp mP (forAll "x" (mF (free "x"))) closed_mP (closed_forAll "x" (mF (free "x")) (closed_mF (free "x") (refl true))))) ;
+Thm axiom_refl : (Holds (closedForm 0 (equals (free "x") (free "x"))))
+  := (closed_equals (free "x") (free "x") (refl true) (refl true)) ;
+Thm axiom_leibniz : (Holds (closedForm 0 (imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y"))))))
+  := (closed_imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y"))) (closed_equals (free "x") (free "y") (refl true) (refl true)) (closed_imp (mF (free "x")) (mF (free "y")) (closed_mF (free "x") (refl true)) (closed_mF (free "y") (refl true)))) ;
+Thm axiom_extensionality : (Holds (closedForm 0 (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")))))))
+  := (closed_forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")))) (closed_forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b"))) (closed_imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")) (closed_forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b"))) (closed_iff (isin (free "x") (free "a")) (isin (free "x") (free "b")) (closed_isin (free "x") (free "a") (refl true) (refl true)) (closed_isin (free "x") (free "b") (refl true) (refl true)))) (closed_equals (free "a") (free "b") (refl true) (refl true))))) ;
+Thm axiom_comprehension_elim : (Holds (closedForm 0 (forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x"))))))
+  := (closed_forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x"))) (closed_imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x")) (closed_isin (free "x") (class "y" (mF (free "y"))) (refl true) (closed_class "y" (mF (free "y")) (closed_mF (free "y") (refl true)))) (closed_mF (free "x") (refl true)))) ;
+Thm axiom_comprehension_intro : (Holds (closedForm 0 (allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y"))))))))
+  := (closed_allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y"))))) (closed_imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y")))) (closed_mF (free "x") (refl true)) (closed_isin (free "x") (class "y" (mF (free "y"))) (refl true) (closed_class "y" (mF (free "y")) (closed_mF (free "y") (refl true)))))) ;
+Thm axiom_set_exists : (Holds (closedForm 0 (exists "x" (isSet (free "x")))))
+  := (closed_exists "x" (isSet (free "x")) (closed_isSet (free "x") (refl true))) ;
+Thm axiom_replacement : (Holds (closedForm 0 (forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a"))))))))
+  := (closed_forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a"))))) (closed_imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a")))) (closed_isSingleValued (free "f") (refl true)) (closed_allSet "a" (isSet (imageOf (free "f") (free "a"))) (closed_isSet (imageOf (free "f") (free "a")) (closed_imageOf (free "f") (free "a") (refl true) (refl true)))))) ;
+Thm axiom_union_set : (Holds (closedForm 0 (allSet "a" (isSet (unionOf (free "a"))))))
+  := (closed_allSet "a" (isSet (unionOf (free "a"))) (closed_isSet (unionOf (free "a")) (closed_unionOf (free "a") (refl true)))) ;
+Thm axiom_regularity : (Holds (closedForm 0 (forAll "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))))))))
+  := (closed_forAll "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))))) (closed_imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))))) (closed_exists "u" (isin (free "u") (free "a")) (closed_isin (free "u") (free "a") (refl true) (refl true))) (closed_existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))) (refl true) (closed_neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))) (closed_exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))) (closed_conj (isin (free "x") (free "u")) (isin (free "x") (free "a")) (closed_isin (free "x") (free "u") (refl true) (refl true)) (closed_isin (free "x") (free "a") (refl true) (refl true)))))))) ;
+Thm axiom_global_choice : (Holds (closedForm 0 (allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x"))))))
+  := (closed_allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x"))) (closed_imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x")) (closed_exists "y" (isin (free "y") (free "x")) (closed_isin (free "y") (free "x") (refl true) (refl true))) (closed_isin (choice (free "x")) (free "x") (refl true) (refl true)))) ;
+Thm axiom_tarski : (Holds (closedForm 0 (allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u")))))))
+  := (closed_allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u")))) (closed_existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u"))) (closed_conj (isin (free "x") (free "u")) (isUniverse (free "u")) (closed_isin (free "x") (free "u") (refl true) (refl true)) (closed_isUniverse (free "u") (refl true))))) ;
+
+Schema closed_entry (x : String) (p : Form) (t : (Table Form)) (h : (Holds (closedForm 0 p))) (k : (Holds (closedTable t))) : (Holds (closedTable (entry Form x p t)))
+  := (and_intro (closedForm 0 p) (closedTable t) h k) ;
+abbrevTerm axioms_16 : (Table Form) := (entry Form "tarski" (allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u"))))) (noEntry Form)) ;
+Thm closed_16 : (Holds (closedTable axioms_16)) := (and_intro (closedForm 0 (allSet "x" (existsSet "u" (conj (isin (free "x") (free "u")) (isUniverse (free "u")))))) (closedTable (noEntry Form)) axiom_tarski (refl true)) ;
+abbrevTerm axioms_15 : (Table Form) := (entry Form "global_choice" (allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x")))) axioms_16) ;
+Thm closed_15 : (Holds (closedTable axioms_15)) := (and_intro (closedForm 0 (allSet "x" (imp (exists "y" (isin (free "y") (free "x"))) (isin (choice (free "x")) (free "x"))))) (closedTable axioms_16) axiom_global_choice closed_16) ;
+abbrevTerm axioms_14 : (Table Form) := (entry Form "regularity" (forAll "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a")))))))) axioms_15) ;
+Thm closed_14 : (Holds (closedTable axioms_14)) := (and_intro (closedForm 0 (forAll "a" (imp (exists "u" (isin (free "u") (free "a"))) (existsIn "u" (free "a") (neg (exists "x" (conj (isin (free "x") (free "u")) (isin (free "x") (free "a"))))))))) (closedTable axioms_15) axiom_regularity closed_15) ;
+abbrevTerm axioms_13 : (Table Form) := (entry Form "union_set" (allSet "a" (isSet (unionOf (free "a")))) axioms_14) ;
+Thm closed_13 : (Holds (closedTable axioms_13)) := (and_intro (closedForm 0 (allSet "a" (isSet (unionOf (free "a"))))) (closedTable axioms_14) axiom_union_set closed_14) ;
+abbrevTerm axioms_12 : (Table Form) := (entry Form "replacement" (forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a")))))) axioms_13) ;
+Thm closed_12 : (Holds (closedTable axioms_12)) := (and_intro (closedForm 0 (forAll "f" (imp (isSingleValued (free "f")) (allSet "a" (isSet (imageOf (free "f") (free "a"))))))) (closedTable axioms_13) axiom_replacement closed_13) ;
+abbrevTerm axioms_11 : (Table Form) := (entry Form "set_exists" (exists "x" (isSet (free "x"))) axioms_12) ;
+Thm closed_11 : (Holds (closedTable axioms_11)) := (and_intro (closedForm 0 (exists "x" (isSet (free "x")))) (closedTable axioms_12) axiom_set_exists closed_12) ;
+abbrevTerm axioms_10 : (Table Form) := (entry Form "comprehension_intro" (allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y")))))) axioms_11) ;
+Thm closed_10 : (Holds (closedTable axioms_10)) := (and_intro (closedForm 0 (allSet "x" (imp (mF (free "x")) (isin (free "x") (class "y" (mF (free "y"))))))) (closedTable axioms_11) axiom_comprehension_intro closed_11) ;
+abbrevTerm axioms_9 : (Table Form) := (entry Form "comprehension_elim" (forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x")))) axioms_10) ;
+Thm closed_9 : (Holds (closedTable axioms_9)) := (and_intro (closedForm 0 (forAll "x" (imp (isin (free "x") (class "y" (mF (free "y")))) (mF (free "x"))))) (closedTable axioms_10) axiom_comprehension_elim closed_10) ;
+abbrevTerm axioms_8 : (Table Form) := (entry Form "extensionality" (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b"))))) axioms_9) ;
+Thm closed_8 : (Holds (closedTable axioms_8)) := (and_intro (closedForm 0 (forAll "a" (forAll "b" (imp (forAll "x" (iff (isin (free "x") (free "a")) (isin (free "x") (free "b")))) (equals (free "a") (free "b")))))) (closedTable axioms_9) axiom_extensionality closed_9) ;
+abbrevTerm axioms_7 : (Table Form) := (entry Form "leibniz" (imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y")))) axioms_8) ;
+Thm closed_7 : (Holds (closedTable axioms_7)) := (and_intro (closedForm 0 (imp (equals (free "x") (free "y")) (imp (mF (free "x")) (mF (free "y"))))) (closedTable axioms_8) axiom_leibniz closed_8) ;
+abbrevTerm axioms_6 : (Table Form) := (entry Form "refl" (equals (free "x") (free "x")) axioms_7) ;
+Thm closed_6 : (Holds (closedTable axioms_6)) := (and_intro (closedForm 0 (equals (free "x") (free "x"))) (closedTable axioms_7) axiom_refl closed_7) ;
+abbrevTerm axioms_5 : (Table Form) := (entry Form "quantified_implication" (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))) axioms_6) ;
+Thm closed_5 : (Holds (closedTable axioms_5)) := (and_intro (closedForm 0 (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))) (closedTable axioms_6) axiom_quantified_implication closed_6) ;
+abbrevTerm axioms_4 : (Table Form) := (entry Form "instantiation" (imp (forAll "x" (mF (free "x"))) (mF (free "y"))) axioms_5) ;
+Thm closed_4 : (Holds (closedTable axioms_4)) := (and_intro (closedForm 0 (imp (forAll "x" (mF (free "x"))) (mF (free "y")))) (closedTable axioms_5) axiom_instantiation closed_5) ;
+abbrevTerm axioms_3 : (Table Form) := (entry Form "double_negation" (imp (neg (neg mP)) mP) axioms_4) ;
+Thm closed_3 : (Holds (closedTable axioms_3)) := (and_intro (closedForm 0 (imp (neg (neg mP)) mP)) (closedTable axioms_4) axiom_double_negation closed_4) ;
+abbrevTerm axioms_2 : (Table Form) := (entry Form "frege" (imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR))) axioms_3) ;
+Thm closed_2 : (Holds (closedTable axioms_2)) := (and_intro (closedForm 0 (imp (imp mP (imp mQ mR)) (imp (imp mP mQ) (imp mP mR)))) (closedTable axioms_3) axiom_frege closed_3) ;
+abbrevTerm axioms_1 : (Table Form) := (entry Form "weakening" (imp mP (imp mQ mP)) axioms_2) ;
+Thm closed_1 : (Holds (closedTable axioms_1)) := (and_intro (closedForm 0 (imp mP (imp mQ mP))) (closedTable axioms_2) axiom_weakening closed_2) ;
+Thm axioms_closed : (Holds (closedTable axioms)) := closed_1 ;
+
+End ;

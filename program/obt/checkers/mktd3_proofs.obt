@@ -1214,7 +1214,7 @@ Const takeTerms (n : Nat) (us : (List Tm)) (ts : (List Tm)) (k (us : (List Tm)) 
     (us : (List Tm)) (ts : (List Tm)) (k (us : (List Tm)) (ts : (List Tm)) : String)
       |- (takeTerms 0 us ts (us. ts. (k us ts))) =COMP= (k us ts) : String ;
     (n : Nat) (us : (List Tm)) (ts : (List Tm)) (k (us : (List Tm)) (ts : (List Tm)) : String)
-      |- (takeTerms (succ n) us ts (us. ts. (k us ts))) =COMP= (take Tm ts (t. ts1. (takeTerms n (cons Tm t us) ts1 (us. ts. (k us ts))))) : String ;
+      |- (takeTerms (succ n) us ts (us. ts. (k us ts))) =COMP= (pop Tm ts (t. ts1. (takeTerms n (cons Tm t us) ts1 (us. ts. (k us ts))))) : String ;
 End ;
 
 abbrevTerm typeLine (w : String) (c : String) (a : Tm) (r : String) : String := (cat w (cat " " (cat c (cat " : " (show a (cat "\n" r)))))) ;
@@ -1248,24 +1248,24 @@ Const run (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm
          =COMP= (ite String (eqString w "term") (doTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "keepTerm") (doKeepTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "bound") (doAtom (w. g. a. t. (admit w g a t)) (x. (bound (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "const") (doAtom (w. g. a. t. (admit w g a t)) (x. (const x)) ws xs ts kt g) (ite String (eqString w "lit") (doAtom (w. g. a. t. (admit w g a t)) (x. (lit (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "define") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g))))))))))))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
       |- (doTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g)
-         =COMP= (take String xs (n. xs1. (finished xs1 (recalled Tm (recallFrom Tm (codes n) kt) (t. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm t ts) kt g)))))) : String ;
+         =COMP= (pop String xs (n. xs1. (finished xs1 (recalled Tm (recallFrom Tm (codes n) kt) (t. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm t ts) kt g)))))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
       |- (doKeepTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g)
-         =COMP= (take String xs (n. xs1. (finished xs1 (take Tm ts (t. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) ts (keepIn Tm (codes n) t kt) g)))))) : String ;
+         =COMP= (pop String xs (n. xs1. (finished xs1 (pop Tm ts (t. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) ts (keepIn Tm (codes n) t kt) g)))))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (k (x : String) : Tm) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
-      |- (doAtom (w. g. a. t. (admit w g a t)) (x. (k x)) ws xs ts kt g) =COMP= (take String xs (x. xs1. (finished xs1 (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (k x) ts) kt g)))) : String ;
+      |- (doAtom (w. g. a. t. (admit w g a t)) (x. (k x)) ws xs ts kt g) =COMP= (pop String xs (x. xs1. (finished xs1 (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (k x) ts) kt g)))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (s : (Answer Shape)) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
       |- (doMake (w. g. a. t. (admit w g a t)) s ws xs ts kt g)
          =COMP= (finished xs (recalled Shape s (r. (takeTerms (arity r) (nil Tm) ts (us. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (made r us) ts1) kt g)))))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
       |- (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g)
-         =COMP= (take String xs (c. xs1. (finished xs1 (take Tm ts (a. ts1. (recalled Entry (entryIf (assumed g c a) (admit "axiom" g a a)) (e. (typeLine "axiom" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g)))))))))) : String ;
+         =COMP= (pop String xs (c. xs1. (finished xs1 (pop Tm ts (a. ts1. (recalled Entry (entryIf (assumed g c a) (admit "axiom" g a a)) (e. (typeLine "axiom" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g)))))))))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
       |- (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g)
-         =COMP= (take String xs (c. xs1. (finished xs1 (take Tm ts (t. ts1. (take Tm ts1 (a. ts2. (recalled Entry (entryIf (proved g c a t) (admit "theorem" g a t)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))))))) : String ;
+         =COMP= (pop String xs (c. xs1. (finished xs1 (pop Tm ts (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (proved g c a t) (admit "theorem" g a t)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))))))) : String ;
     (admit (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (w : String) (k (c : String) (a : Tm) (t : Tm) : (Answer Entry)) (ws : (List Word)) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry))
       |- (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (k c a t)) ws xs ts kt g)
-         =COMP= (take String xs (c. xs1. (finished xs1 (take Tm ts (t. ts1. (take Tm ts1 (a. ts2. (recalled Entry (entryIf (k c a t) (admit w g a t)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))))))) : String ;
+         =COMP= (pop String xs (c. xs1. (finished xs1 (pop Tm ts (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (k c a t) (admit w g a t)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))))))) : String ;
 End ;
 
 # ==== what every proof begins with ====

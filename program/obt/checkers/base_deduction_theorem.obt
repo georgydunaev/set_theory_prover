@@ -1,0 +1,107 @@
+# program/obt/checkers/base_deduction_theorem.obt
+# A formula that is proved from hypotheses, as the checker of BASE does it, gives a theorem by the five rules alone: the deduction
+# theorem (discharge), and generalisation under hypotheses (generalise). Used in base_checker_correct.obt.
+use "base_deduction_laws.obt";
+
+# An element of (From hs p) is a proof of p from the hypotheses hs, with modus ponens as the only rule.
+Type From (hs : (List Form))
+  Formation
+    (p : Form) |- (From hs p) : type ;
+  Introduction
+    (p : Form) (t : (Theorem p)) |- (from_theorem hs p t) : (From hs p) ;
+    (p : Form) (m : (Id Bool (inForms p hs) true)) |- (from_member hs p m) : (From hs p) ;
+    (p : Form) (q : Form) (s : (From hs (imp p q))) (t : (From hs p)) |- (from_mp hs p q s t) : (From hs q) ;
+  Elimination
+    # induction on a proof
+    (P(p : Form) (d : (From hs p)) : type)
+    (f1(p : Form) (t : (Theorem p)) : (P p (from_theorem hs p t)))
+    (f2(p : Form) (m : (Id Bool (inForms p hs) true)) : (P p (from_member hs p m)))
+    (f3(p : Form) (q : Form) (s : (From hs (imp p q))) (t : (From hs p)) (i : (P (imp p q) s)) (j : (P p t)) : (P q (from_mp hs p q s t)))
+    (p : Form) (d : (From hs p))
+      |- (from_rec P f1 f2 f3 d) : (P p d) ;
+  Computation
+    # No rule: the Elimination rule is used only in proofs, which are checked and never computed.
+  Uniqueness
+    # No rule: it is used only in proofs, and none of them needs an equation between an element and the one rebuilt from its parts.
+End ;
+
+# each hypothesis is closed; the name x is in no hypothesis; each hypothesis of hs is one of ks
+abbrevType AllClosed (hs : (List Form)) := (Pi (r : Form) -> (Pi (m : (Holds (inForms r hs))) -> (Holds (closedForm 0 r)))) ;
+abbrevType Without (x : String) (hs : (List Form)) := (Pi (r : Form) -> (Pi (m : (Holds (inForms r hs))) -> (Fails (occursForm x r)))) ;
+abbrevType Among (hs : (List Form)) (ks : (List Form)) := (Pi (r : Form) -> (Pi (m : (Holds (inForms r hs))) -> (Holds (inForms r ks)))) ;
+
+# h1 --> ... --> hn --> p, for the hypotheses hn, ..., h1
+Const under (hs : (List Form)) (p : Form) |- (under hs p) : Form ;
+  Computation
+    (p : Form) |- (under (nil Form) p) =COMP= p : Form ;
+    (h : Form) (hs : (List Form)) (p : Form) |- (under (cons Form h hs) p) =COMP= (under hs (imp h p)) : Form ;
+End ;
+
+Section ;
+
+Schema member_head (h : Form) (hs : (List Form)) : (Holds (inForms h (cons Form h hs))) := (or_left (sameForm h h) (inForms h hs) (refl true)) ;
+
+Schema member_tail (h : Form) (hs : (List Form)) : (Among hs (cons Form h hs))
+  := (fn (r : Form) (m : (Holds (inForms r hs))) => (or_right (sameForm r h) (inForms r hs) m)) ;
+
+Schema from_closed (hs : (List Form)) (c : (AllClosed hs)) (p : Form) (d : (From hs p)) : (Holds (closedForm 0 p))
+  := (from_rec (p. d. (Holds (closedForm 0 p))) (p. t. (theorem_closed p t)) (p. m. (c p m)) (p. q. s. t. i. j. (and_right (closedForm 0 p) (closedForm 0 q) i)) d) ;
+
+Schema from_nothing (p : Form) (d : (From (nil Form) p)) : (Theorem p)
+  := (from_rec (p. d. (Theorem p)) (p. t. t) (p. m. (never (Theorem p) m)) (p. q. s. t. i. j. (by_mp p q i j)) d) ;
+
+Schema from_more (hs ks : (List Form)) (a : (Among hs ks)) (p : Form) (d : (From hs p)) : (From ks p)
+  := (from_rec (p. d. (From ks p)) (p. t. (from_theorem ks p t)) (p. m. (from_member ks p (a p m))) (p. q. s. t. i. j. (from_mp ks p q i j)) d) ;
+
+# p --> p
+Schema identity_law (p : Form) (h : (Holds (closedForm 0 p))) : (Theorem (imp p p))
+  := (by_mp (imp p (imp p p)) (imp p p)
+       (by_mp (imp p (imp (imp p p) p)) (imp (imp p (imp p p)) (imp p p))
+         (frege_law p (imp p p) p h (and_intro (closedForm 0 p) (closedForm 0 p) h h) h)
+         (weakening_law p (imp p p) h (and_intro (closedForm 0 p) (closedForm 0 p) h h)))
+       (weakening_law p p h h)) ;
+
+# The deduction theorem: h leaves the hypotheses. cover: what is in hs is h or in ks.
+Schema deduction (h : Form) (hs ks : (List Form)) (hh : (Holds (closedForm 0 h))) (c : (AllClosed hs))
+    (cover : (Pi (r : Form) (m : (Holds (inForms r hs))) -> (Sum (Id Form r h) (Holds (inForms r ks))))) (q : Form) (d : (From hs q)) : (From ks (imp h q))
+  := (from_rec (q. d. (From ks (imp h q)))
+       (p. t. (from_mp ks p (imp h p) (from_theorem ks (imp p (imp h p)) (weakening_law p h (theorem_closed p t) hh)) (from_theorem ks p t)))
+       (p. m. (sum_rec (v. (From ks (imp h p)))
+         (e. (transport (z. (From ks (imp h z))) (sym Form p h e) (from_theorem ks (imp h h) (identity_law h hh))))
+         (k. (from_mp ks p (imp h p) (from_theorem ks (imp p (imp h p)) (weakening_law p h (c p m) hh)) (from_member ks p k))) (cover p m)))
+       (p. q. s. t. i. j. (from_mp ks (imp h p) (imp h q)
+         (from_mp ks (imp h (imp p q)) (imp (imp h p) (imp h q))
+           (from_theorem ks (imp (imp h (imp p q)) (imp (imp h p) (imp h q)))
+             (frege_law h p q hh (from_closed hs c p t) (and_right (closedForm 0 p) (closedForm 0 q) (from_closed hs c (imp p q) s)))) i) j)) d) ;
+
+Schema head_or_tail (h : Form) (hs : (List Form)) (r : Form) (m : (Holds (inForms r (cons Form h hs)))) : (Sum (Id Form r h) (Holds (inForms r hs)))
+  := (or_cases (Sum (Id Form r h) (Holds (inForms r hs))) (sameForm r h) (inForms r hs) m
+       (k. (inl (Id Form r h) (Holds (inForms r hs)) (same_form r h k))) (k. (inr (Id Form r h) (Holds (inForms r hs)) k))) ;
+
+Schema discharge (hs : (List Form)) : (Pi (c : (AllClosed hs)) (p : Form) (d : (From hs p)) -> (Theorem (under hs p)))
+  := (list_rec Form (hs. (Pi (c : (AllClosed hs)) (p : Form) (d : (From hs p)) -> (Theorem (under hs p))))
+       (fn (c : (AllClosed (nil Form))) (p : Form) (d : (From (nil Form) p)) => (from_nothing p d))
+       (h. hs. i. (fn (c : (AllClosed (cons Form h hs))) (p : Form) (d : (From (cons Form h hs) p)) =>
+         (i (fn (r : Form) (m : (Holds (inForms r hs))) => (c r ((member_tail h hs) r m))) (imp h p)
+           (deduction h (cons Form h hs) hs (c h (member_head h hs)) c
+             (fn (r : Form) (m : (Holds (inForms r (cons Form h hs)))) => (head_or_tail h hs r m)) p d)))) hs) ;
+
+# The quantifier goes behind the hypotheses, one after the other.
+Schema quantifier_inside (x : String) (ks : (List Form)) (ck : (AllClosed ks)) (n : (Without x ks)) (hs : (List Form))
+  : (Pi (a : (Among hs ks)) (p : Form) (hp : (Holds (closedForm 0 p))) (d : (From ks (forAll x (under hs p)))) -> (From ks (forAll x p)))
+  := (list_rec Form (hs. (Pi (a : (Among hs ks)) (p : Form) (hp : (Holds (closedForm 0 p))) (d : (From ks (forAll x (under hs p)))) -> (From ks (forAll x p))))
+       (fn (a : (Among (nil Form) ks)) (p : Form) (hp : (Holds (closedForm 0 p))) (d : (From ks (forAll x p))) => d)
+       (h. hs. i. (fn (a : (Among (cons Form h hs) ks)) (p : Form) (hp : (Holds (closedForm 0 p))) (d : (From ks (forAll x (under hs (imp h p))))) =>
+         (from_mp ks h (forAll x p)
+           (from_mp ks (all (imp h (abstract x p))) (imp h (forAll x p))
+             (from_theorem ks (imp (all (imp h (abstract x p))) (imp h (all (abstract x p)))) (quantifier_law x h p (ck h (a h (member_head h hs))) hp))
+             (transport (z. (From ks (all (imp z (abstract x p))))) (abstract_nothing x h (n h (a h (member_head h hs))))
+               (i (fn (r : Form) (m : (Holds (inForms r hs))) => (a r ((member_tail h hs) r m))) (imp h p)
+                 (and_intro (closedForm 0 h) (closedForm 0 p) (ck h (a h (member_head h hs))) hp) d)))
+           (from_member ks h (a h (member_head h hs)))))) hs) ;
+
+Schema generalise (x : String) (hs : (List Form)) (c : (AllClosed hs)) (n : (Without x hs)) (p : Form) (d : (From hs p)) : (From hs (forAll x p))
+  := ((quantifier_inside x hs c n hs) (fn (r : Form) (m : (Holds (inForms r hs))) => m) p (from_closed hs c p d)
+       (from_theorem hs (forAll x (under hs p)) (by_gen x (under hs p) ((discharge hs) c p d)))) ;
+
+End ;

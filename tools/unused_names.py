@@ -166,7 +166,7 @@ MKTD3 = {"definition": "Def", "member definition": "Def", "constant": "Axm", "ax
 # [WHY] The lemmas and definitions of MKTD1A are not read here: `mktd1a` has them all.
 MKTD1 = {"rule": "Derived rule", "abbrevFm": "Def", "abbrevTerm": "Def", "defAlias": "Second name"}
 STARTS = re.compile(r"^(?:use|theory|section|subsection|discouraged|definition|member definition|constant|axiom|abbrev\w+|rule|defAlias|"
-                    r"(?:term )?(?:lemma|theorem)|scheme)\b", re.M)
+                    r"(?:term )?(?:lemma|theorem)|scheme|type)\b", re.M)
 
 
 def lined_blocks(path, kinds):
@@ -176,7 +176,7 @@ def lined_blocks(path, kinds):
     example = path.startswith("examples/")
     for m, following in zip(starts, starts[1:]):
         body = text[m.end():following.start() if following else len(text)]
-        if m.group() in ("use", "theory", "section", "subsection", "discouraged"):
+        if m.group() in ("use", "theory", "section", "subsection", "discouraged", "type"):     # type NAME; is only the place of a type
             continue
         name = WORD.search(body).group()
         kind = kinds.get(m.group())
