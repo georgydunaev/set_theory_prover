@@ -125,10 +125,11 @@ Schema rate_product (c v q : Scalar) (q0 : 0 <= q) (l : c * v <= 1) : c * (v * q
 Schema small_rate_factor (c q : Scalar) (c0 : 0 <= c) (q0 : 0 < q) : (Exists (a : Scalar) * Both (0 < a) (c * a <= q)) :=
   (exists_intro (inv (c + 1) * q) (both (fmul_pos (finv_pos (one_more_positive em K complete X L I w unit cc un uc pr c c0)) q0)
     (rate_product em K complete X L I w unit cc un uc pr c (inv (c + 1)) q (fst q0) (below_one_here em K complete X L I w unit cc un uc pr c (inv (c + 1)) (fst (finv_pos (one_more_positive em K complete X L I w unit cc un uc pr c c0))) (finv_left K (c + 1) (fpos_ne_zero (one_more_positive em K complete X L I w unit cc un uc pr c c0))))))) ;
+Schema rates_from (C r q e : Scalar) (C0 : 0 <= C) (r0 : 0 < r) (q0 : 0 < q) (d : r + r = q) (g : q + q = e) : (Exists (r : Scalar) * Both (0 < r) (Exists (a : Scalar) * Both (0 < a) (r + r + C * inv r * a <= e))) :=
+  (exists_intro r (both r0 (exists_elim (a. o. (exists_intro a (both (fst o) (fle_eq (eq_sym (eq_map (z. z + C * inv r * a) d)) g (fle_add_both (fle_refl q) (snd o))))))
+      (small_rate_factor em K complete X L I w unit cc un uc pr (C * inv r) q (fmul_nonneg C0 (fst (finv_pos r0))) q0)))) ;
 Schema small_rates (C e : Scalar) (C0 : 0 <= C) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Exists (a : Scalar) * Both (0 < a) (r + r + C * inv r * a <= e))) :=
-  (exists_intro (half * (half * e)) (both (fhalf_of_pos (fhalf_of_pos e0))
-    (exists_elim (a. o. (exists_intro a (both (fst o) (fle_eq (eq_sym (eq_map (z. z + C * inv (half * (half * e)) * a) (fhalf_sum (half * e)))) (fhalf_sum e) (fle_add_both (fle_refl (half * e)) (snd o))))))
-      (small_rate_factor em K complete X L I w unit cc un uc pr (C * inv (half * (half * e))) (half * e) (fmul_nonneg C0 (fst (finv_pos (fhalf_of_pos (fhalf_of_pos e0))))) (fhalf_of_pos e0))))) ;
+  (rates_from em K complete X L I w unit cc un uc pr C (half * (half * e)) (half * e) e C0 (fhalf_of_pos (fhalf_of_pos e0)) (fhalf_of_pos e0) (fhalf_sum (half * e)) (fhalf_sum e)) ;
 Section (T : (Pi (j : Nat) (x : X) -> X)) (keeps : (Forall (j : Nat) -> KeepsIntegral em K complete X L I w (T j))) (C : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (d : Nat) ;
 Schema next_small_totals (r b : Scalar) (r0 : 0 < r) (M : (Pi (n : Nat) -> NumFun K X)) (s : HaveSmallTotals em K complete X L I w unit cc un uc pr b M) (m : (Forall (n : Nat) (x : X) -> Both (0 <= (M n) x) ((M n) x <= C))) :
     HaveSmallTotals em K complete X L I w unit cc un uc pr (r + r + C * inv r * b) (fn (n : Nat) (x : X) => lowPart K C ((upperMean K X (T d) (M n) r C n) x)) :=
