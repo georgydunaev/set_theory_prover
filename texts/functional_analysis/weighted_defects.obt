@@ -8,6 +8,7 @@
 #   IsBoundedTotal J c     (J h)^2 <= c I(h h) for all h
 # Proved, for the operator T : f -> i f' and s = i r:
 # - no_defect_from_small_units: with small units, T* w = conj(s) w only for w = 0;
+# - defects_proportional: any two solutions of T* w = conj(s) w are multiples of one vector;
 # - defect_from_bounded_total: if J is bounded and not 0, and the space is complete, then T* w = conj(s) w for some w ≠ 0.
 use "function_vectors.obt" ;
 use "../integration/simple.obt" ;
@@ -38,6 +39,11 @@ Schema minus_one_left : 0 + (-1) * 1 = -1 := (calc 0 + (-1) * 1 = -1 by algebra)
 Schema one_from_minus : 1 = (-1) * (-1) := (calc 1 = (-1) * (-1) by algebra) ;
 Schema above_by_nonneg (a b : Scalar) (h : 0 <= a) : b <= a + b := (calc b = 0 + b by algebra <= a + b by fle_add h) ;
 Schema minus_squared (a : Scalar) : (-a) * (-a) = a * a := (calc (-a) * (-a) = a * a by algebra) ;
+End ;
+
+Section (R : CommutativeRing) ;
+open ring_signs R ;
+Schema products_cancel (p q j : F) : q * (j * p) - p * (j * q) = 0 := (calc q * (j * p) - p * (j * q) = 0 by algebra) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -91,6 +97,32 @@ Schema zero_from_functions (a : (Forall (h : RealFun) (l : L h) -> inner w (V h)
       (both (exists_intro f (exists_intro g (both (fst q) refl))) (snd q))) q) ((snd (snd v)) x e p))
     show w = 0 by dense_perp_zero E U n w o
   qed ;
+End ;
+# A defect vector is determined by its product with one vector V k with J k = 1.
+Section (k : (Pi (t : X) -> (el (Rx E)))) (hk : L k) (u : Id (el (Rx E)) (J k) 1_R) ;
+Schema defect_on_all (w : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) (h : RealFun) (l : L h) : inner w (V h) =_C complex (J h) *_C inner w (V k) :=
+  proof
+    let c := (-_R J h)
+    let q := (fn (t : X) => h t +_R c *_R k t)
+    have z : J q =_R 0_R by eq_trans ((fst (fst j)) h k l hk c) (eq_trans (eq_map (x. J h +_R c *_R x) u) (unit_removed Reals (J h)))
+    have e : inner w (V h - complex (J h) \Scaling V k) =_C 0_C by eq_trans (eq_map (x. inner w x) (eq_sym (eq_trans (model_combined E X L I i im cl pr V v h k l hk c) (eq_map (x. V h + x) (scale_real_neg E (J h) (V k))))))
+      (defect_on_kernel E X L I i im cl pr V v D d r J j w a q (combined_in E X L I i im cl pr V v D d r J j h k l hk c) z)
+    have f : inner w (V h) -_C inner w (complex (J h) \Scaling V k) =_C 0_C by eq_trans (eq_sym (inner_sub_right E w (V h) (complex (J h) \Scaling V k))) e
+    show inner w (V h) =_C complex (J h) *_C inner w (V k) by eq_trans (group_sub_zero C (inner w (V h)) (inner w (complex (J h) \Scaling V k)) f) (ip_scale_right E (complex (J h)) w (V k))
+  qed ;
+Schema defects_proportional (w w' : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) (b : (AdjointGraph E G) w' (conj s \Scaling w')) : conj (inner w' (V k)) \Scaling w = conj (inner w (V k)) \Scaling w' :=
+  proof
+    let p := (inner w (V k))
+    let p' := (inner w' (V k))
+    have z : (Forall (h : RealFun) (l : L h) -> inner (conj p' \Scaling w - conj p \Scaling w') (V h) =_C 0_C) by (fn (h : RealFun) (l : L h) =>
+      eq_trans (inner_sub_left E (conj p' \Scaling w) (conj p \Scaling w') (V h)) (eq_trans (eq_map2 (x. y. x -_C y)
+        (eq_trans (conj_scale_moves E p' w (V h)) (eq_trans (ip_scale_right E p' w (V h)) (eq_map (x. p' *_C x) (defect_on_all E X L I i im cl pr V v D d r J j k hk u w a h l))))
+        (eq_trans (conj_scale_moves E p w' (V h)) (eq_trans (ip_scale_right E p w' (V h)) (eq_map (x. p *_C x) (defect_on_all E X L I i im cl pr V v D d r J j k hk u w' b h l)))))
+        (products_cancel (cf_ring (field_of E)) p p' (complex (J h)))))
+    show conj p' \Scaling w = conj p \Scaling w' by group_sub_zero (vectors E) (conj p' \Scaling w) (conj p \Scaling w') (zero_from_functions E X L I i im cl pr V v D d r J j (conj p' \Scaling w - conj p \Scaling w') z)
+  qed ;
+Schema defect_not_perpendicular (w : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) (z : inner w (V k) =_C 0_C) : w = 0 :=
+  (zero_from_functions E X L I i im cl pr V v D d r J j w (fn (h : RealFun) (l : L h) => eq_trans (defect_on_all E X L I i im cl pr V v D d r J j k hk u w a h l) (eq_trans (eq_map (x. complex (J h) *_C x) z) (ring_mul_zero (cf_ring (field_of E)) (complex (J h)))))) ;
 End ;
 # The vectors V h with J h = 0 come near each V h, if there are small units.
 let NearZero := (fn (y : Vec) => (Exists (h : RealFun) * Both (Both (L h) (J h =_R 0_R)) (y = V h))) ;
