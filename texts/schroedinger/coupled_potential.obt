@@ -58,14 +58,14 @@ Section (V : (NumFun (cf_reals Z) X)) (mV : (IsMeasurable (cf_reals Z) X L I V))
 let sum_function := (fn (x : X) => V x + c * w1 x) ;
 Schema coupled_measurable : (IsMeasurable K X L I sum_function) := (measurable_sum em complete w cc un uc mV (multiple_measurable em complete w p l s cc un uc pr q T0 mw bw jU c)) ;
 Schema coupled_bounded : (BoundedOutside K X sum_function (M + |c| * h) T) := (fn (x : X) (t : (Not (T x))) => (fle_trans fabs_triangle (fle_add_both (bV x t) ((multiple_function_bounded em complete w p l s cc un uc pr q T0 mw bw jU c) x t)))) ;
-Schema first_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X V) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr mV bV a) ;
+Schema first_function_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X V) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr mV bV a) ;
 Schema coupled_in (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X sum_function) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr (coupled_measurable em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW) (coupled_bounded em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c) a) ;
 Schema coupled_maps : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) (fn (v : (el G)) => (gadd G (W v) (real c (U v))))) :=
   (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) =>
     (class_of_same em complete w p l s
-      ((fst (fst (fst Gr))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c a) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW a)
+      ((fst (fst (fst Gr))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_function_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c a) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW a)
       (same_everywhere w (fn (x : X) => real_sum_times))
-      ((fst (snd (snd (snd (snd (fst s)))))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c a) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a) (W v) (real c (U v)) (jW f a v u) ((multiple_maps em complete w p l s cc un uc pr q T0 mw bw jU c) f a v u)))) ;
+      ((fst (snd (snd (snd (snd (fst s)))))) ((mulReal Z X V) f) ((mulReal Z X (fn (x : X) => c * w1 x)) f) (first_function_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c a) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a) (W v) (real c (U v)) (jW f a v u) ((multiple_maps em complete w p l s cc un uc pr q T0 mw bw jU c) f a v u)))) ;
 # so W' = W + e U for each multiplication W' by V + e w
 Schema coupled_is (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) W')) (v : (el G)) : Id (el G) (W' v) (gadd G (W v) (real c (U v))) :=
   (exists_elim (f. a. (related_same_vector (fst l) Gr (fst s) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (jW' f (fst a) v (snd a)) ((coupled_maps em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c) f (fst a) v (snd a))
