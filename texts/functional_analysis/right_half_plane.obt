@@ -45,7 +45,8 @@ abbrevFm IsComplexResolvent (w x : Vec E) := (Both (Exists (y : Vec E) * Both ((
   (IsLongIntegral (cf_reals Z) E (fn (t : Scalar) => (m (decayNumber Z ipart join d Co Si l t)) ((T t) w)) x)) ;
 End ;
 
-Section (Z : ComplexField) (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (sc : ComplexScaling Z E m) (rpart ipart : (Pi (z : rel (cf_ring Z)) -> rel (ring (cf_reals Z))))
+Section (Z : ComplexField) (E : NormedSpace (cf_reals Z)) (m : ScalingOn Z E) (sc : ComplexScaling Z E m)
+  (rpart ipart : (Pi (z : rel (cf_ring Z)) -> rel (ring (cf_reals Z))))
   (join : (Pi (s t : rel (ring (cf_reals Z))) -> rel (cf_ring Z))) (p : HasRealParts Z rpart ipart join)
   (ji : (Forall (s t : rel (ring (cf_reals Z))) -> Id (rel (ring (cf_reals Z))) (ipart ((join s) t)) t)) ;
 open normed_signs (cf_reals Z) ;
@@ -53,26 +54,26 @@ open complex_signs Z ;
 let J := (timesImaginary Z E m join) ;
 let II := (join 0 1) ;
 let KK := (cf_reals Z) ;
-Schema unit_real : rpart (join 0 1) = 0 := (join_real_part Z rpart ipart join p 0 1) ;
+Schema unit_real : rpart (join 0 1) = 0 := (join_real_part p) ;
 Schema unit_imag : ipart (join 0 1) = 1 := (ji 0 1) ;
 Schema split_real (s t : Scalar) : rpart (complex s +_Z complex t *_Z II) = s :=
-  (calc rpart (complex s +_Z complex t *_Z II) = rpart (complex s) + rpart (complex t *_Z II) by sum_real_part Z rpart ipart join p (complex s) (complex t *_Z II)
-    = rpart (complex s) + (rpart (complex t) * rpart II - ipart (complex t) * ipart II) by times_real_part Z rpart ipart join p (complex t) II
-    = s + (rpart (complex t) * rpart II - ipart (complex t) * ipart II) by real_real_part Z rpart ipart join p s
-    = s + (rpart (complex t) * 0 - ipart (complex t) * ipart II) by unit_real Z E m sc rpart ipart join p ji
-    = s + (rpart (complex t) * 0 - 0 * ipart II) by real_imag_part Z rpart ipart join p t
+  (calc rpart (complex s +_Z complex t *_Z II) = rpart (complex s) + rpart (complex t *_Z II) by sum_real_part p
+    = rpart (complex s) + (rpart (complex t) * rpart II - ipart (complex t) * ipart II) by times_real_part p
+    = s + (rpart (complex t) * rpart II - ipart (complex t) * ipart II) by real_real_part p
+    = s + (rpart (complex t) * 0 - ipart (complex t) * ipart II) by unit_real sc p ji
+    = s + (rpart (complex t) * 0 - 0 * ipart II) by real_imag_part p
     = s by algebra) ;
 Schema split_imag (s t : Scalar) : ipart (complex s +_Z complex t *_Z II) = t :=
-  (calc ipart (complex s +_Z complex t *_Z II) = ipart (complex s) + ipart (complex t *_Z II) by sum_imag_part Z rpart ipart join p (complex s) (complex t *_Z II)
-    = ipart (complex s) + (rpart (complex t) * ipart II + ipart (complex t) * rpart II) by times_imag_part Z rpart ipart join p (complex t) II
-    = 0 + (rpart (complex t) * ipart II + ipart (complex t) * rpart II) by real_imag_part Z rpart ipart join p s
-    = 0 + (rpart (complex t) * ipart II + ipart (complex t) * 0) by unit_real Z E m sc rpart ipart join p ji
-    = 0 + (t * ipart II + ipart (complex t) * 0) by real_real_part Z rpart ipart join p t
-    = 0 + (t * 1 + ipart (complex t) * 0) by unit_imag Z E m sc rpart ipart join p ji
+  (calc ipart (complex s +_Z complex t *_Z II) = ipart (complex s) + ipart (complex t *_Z II) by sum_imag_part p
+    = ipart (complex s) + (rpart (complex t) * ipart II + ipart (complex t) * rpart II) by times_imag_part p
+    = 0 + (rpart (complex t) * ipart II + ipart (complex t) * rpart II) by real_imag_part p
+    = 0 + (rpart (complex t) * ipart II + ipart (complex t) * 0) by unit_real sc p ji
+    = 0 + (t * ipart II + ipart (complex t) * 0) by real_real_part p
+    = 0 + (t * 1 + ipart (complex t) * 0) by unit_imag sc p ji
     = t by algebra) ;
 Schema number_split (c : Complex) : c =_Z complex (rpart c) +_Z complex (ipart c) *_Z II :=
-  (parts_equal Z rpart ipart join p c (complex (rpart c) +_Z complex (ipart c) *_Z II) (eq_sym Scalar (rpart (complex (rpart c) +_Z complex (ipart c) *_Z II)) (rpart c) (split_real Z E m sc rpart ipart join p ji (rpart c) (ipart c)))
-    (eq_sym Scalar (ipart (complex (rpart c) +_Z complex (ipart c) *_Z II)) (ipart c) (split_imag Z E m sc rpart ipart join p ji (rpart c) (ipart c)))) ;
+  (parts_equal p (eq_sym (split_real sc p ji))
+    (eq_sym (split_imag sc p ji))) ;
 let sums := (fst (fst sc)) ;
 let bysums := (snd (fst sc)) ;
 let prods := (fst (snd sc)) ;
@@ -80,72 +81,85 @@ let reals := (fst (snd (snd sc))) ;
 let sizes := (snd (snd (snd sc))) ;
 # c x = (Re c) x + (Im c) i x
 Schema multiple_by_parts (c : Complex) (x : Vec E) : (m c) x =_E rpart c \Scaling_E x +_E ipart c \Scaling_E J x :=
-  (eq_trans (Vec E) ((m c) x) ((m (complex (rpart c) +_Z complex (ipart c) *_Z II)) x) (rpart c \Scaling_E x +_E ipart c \Scaling_E J x)
-    (eq_map Complex (Vec E) (z. (m z) x) c (complex (rpart c) +_Z complex (ipart c) *_Z II) (number_split Z E m sc rpart ipart join p ji c))
-    (eq_trans (Vec E) ((m (complex (rpart c) +_Z complex (ipart c) *_Z II)) x) ((m (complex (rpart c))) x +_E (m (complex (ipart c) *_Z II)) x) (rpart c \Scaling_E x +_E ipart c \Scaling_E J x)
+  (eq_trans
+    (eq_map (z. (m z) x) (number_split sc p ji c))
+    (eq_trans
       (bysums (complex (rpart c)) (complex (ipart c) *_Z II) x)
-      (eq_map2 (Vec E) (Vec E) (Vec E) (a. b. a +_E b) ((m (complex (rpart c))) x) (rpart c \Scaling_E x) ((m (complex (ipart c) *_Z II)) x) (ipart c \Scaling_E J x) (reals (rpart c) x)
-        (eq_trans (Vec E) ((m (complex (ipart c) *_Z II)) x) ((m (complex (ipart c))) (J x)) (ipart c \Scaling_E J x) (prods (complex (ipart c)) II x) (reals (ipart c) (J x)))))) ;
+      (eq_map2 (a. b. a +_E b) (reals (rpart c) x)
+        (eq_trans (prods (complex (ipart c)) II x) (reals (ipart c) (J x)))))) ;
 Schema joined_multiple (s t : Scalar) (x : Vec E) : (m (join s t)) x =_E (rotatedBy KK E J s t) x :=
-  (eq_trans (Vec E) ((m (join s t)) x) (rpart (join s t) \Scaling_E x +_E ipart (join s t) \Scaling_E J x) (s \Scaling_E x +_E t \Scaling_E J x) (multiple_by_parts Z E m sc rpart ipart join p ji (join s t) x)
-    (eq_map2 Scalar Scalar (Vec E) (a. b. a \Scaling_E x +_E b \Scaling_E J x) (rpart (join s t)) s (ipart (join s t)) t (join_real_part Z rpart ipart join p s t) (ji s t))) ;
+  (eq_trans (multiple_by_parts sc p ji)
+    (eq_map2 (a. b. a \Scaling_E x +_E b \Scaling_E J x) (join_real_part p s t) (ji s t))) ;
 Schema imaginary_exchange (r : Scalar) (x : Vec E) : J (r \Scaling_E x) =_E r \Scaling_E J x :=
-  (eq_trans (Vec E) (J (r \Scaling_E x)) (J ((m (complex r)) x)) (r \Scaling_E J x) (eq_map (Vec E) (Vec E) (z. J z) (r \Scaling_E x) ((m (complex r)) x) (eq_sym (Vec E) ((m (complex r)) x) (r \Scaling_E x) (reals r x)))
-    (eq_trans (Vec E) (J ((m (complex r)) x)) ((m (II *_Z complex r)) x) (r \Scaling_E J x) (eq_sym (Vec E) ((m (II *_Z complex r)) x) (J ((m (complex r)) x)) (prods II (complex r) x))
-      (eq_trans (Vec E) ((m (II *_Z complex r)) x) ((m (complex r *_Z II)) x) (r \Scaling_E J x) (eq_map Complex (Vec E) (z. (m z) x) (II *_Z complex r) (complex r *_Z II) (rmul_comm (cf_ring Z) II (complex r)))
-        (eq_trans (Vec E) ((m (complex r *_Z II)) x) ((m (complex r)) (J x)) (r \Scaling_E J x) (prods (complex r) II x) (reals r (J x)))))) ;
-Schema imaginary_linear : IsLinear KK E E J := (both (fn (x y : Vec E) => sums II x y) (fn (r : Scalar) (x : Vec E) => imaginary_exchange Z E m sc rpart ipart join p ji r x)) ;
+  (eq_trans (eq_map (z. J z) (eq_sym (reals r x)))
+    (eq_trans (eq_sym (prods II (complex r) x))
+      (eq_trans (eq_map (z. (m z) x) (rmul_comm II (complex r)))
+        (eq_trans (prods (complex r) II x) (reals r (J x)))))) ;
+Schema imaginary_linear : IsLinear KK E E J := (both (fn (x y : Vec E) => sums II x y) (fn (r : Scalar) (x : Vec E) => imaginary_exchange sc p ji)) ;
 Schema unit_square_real : rpart (II *_Z II) = -1 :=
-  (calc rpart (II *_Z II) = rpart II * rpart II - ipart II * ipart II by times_real_part Z rpart ipart join p II II = 0 * 0 - ipart II * ipart II by eq_map Scalar Scalar (z. z * z - ipart II * ipart II) (rpart II) 0 (unit_real Z E m sc rpart ipart join p ji) at rpart II * rpart II - ipart II * ipart II = 0 * 0 - 1 * 1 by eq_map Scalar Scalar (z. 0 * 0 - z * z) (ipart II) 1 (unit_imag Z E m sc rpart ipart join p ji) at 0 * 0 - ipart II * ipart II = -1 by algebra) ;
+  (calc rpart (II *_Z II) = rpart II * rpart II - ipart II * ipart II by times_real_part p = 0 * 0 - ipart II * ipart II by eq_map
+    (z. z * z - ipart II * ipart II) (unit_real sc p ji) at rpart II * rpart II - ipart II * ipart II = 0 * 0 - 1 * 1 by eq_map (z. 0 * 0 - z * z)
+    (unit_imag sc p ji) at 0 * 0 - ipart II * ipart II = -1 by algebra) ;
 Schema unit_square_imag : ipart (II *_Z II) = 0 :=
-  (calc ipart (II *_Z II) = rpart II * ipart II + ipart II * rpart II by times_imag_part Z rpart ipart join p II II = 0 * ipart II + ipart II * 0 by eq_map Scalar Scalar (z. z * ipart II + ipart II * z) (rpart II) 0 (unit_real Z E m sc rpart ipart join p ji) at rpart II * ipart II + ipart II * rpart II = 0 by algebra) ;
+  (calc ipart (II *_Z II) = rpart II * ipart II + ipart II * rpart II by times_imag_part p = 0 * ipart II + ipart II * 0 by eq_map
+    (z. z * ipart II + ipart II * z) (unit_real sc p ji) at rpart II * ipart II + ipart II * rpart II = 0 by algebra) ;
 Schema times_imaginary_twice (x : Vec E) : J (J x) =_E -_E x :=
-  (eq_trans (Vec E) (J (J x)) ((m (II *_Z II)) x) (-_E x) (eq_sym (Vec E) ((m (II *_Z II)) x) (J (J x)) (prods II II x))
-    (eq_trans (Vec E) ((m (II *_Z II)) x) (rpart (II *_Z II) \Scaling_E x +_E ipart (II *_Z II) \Scaling_E J x) (-_E x) (multiple_by_parts Z E m sc rpart ipart join p ji (II *_Z II) x)
-      (eq_trans (Vec E) (rpart (II *_Z II) \Scaling_E x +_E ipart (II *_Z II) \Scaling_E J x) ((-1) \Scaling_E x +_E 0 \Scaling_E J x) (-_E x)
-        (eq_map2 Scalar Scalar (Vec E) (a. b. a \Scaling_E x +_E b \Scaling_E J x) (rpart (II *_Z II)) (-1) (ipart (II *_Z II)) 0 (unit_square_real Z E m sc rpart ipart join p ji) (unit_square_imag Z E m sc rpart ipart join p ji))
-        (calc (-1) \Scaling_E x +_E 0 \Scaling_E J x =_E -_E x +_E 0 \Scaling_E J x by scaled_minus_one KK E x =_E -_E x +_E 0_E by zero_scaled KK E (J x) =_E -_E x by algebra)))) ;
+  (eq_trans (eq_sym (prods II II x))
+    (eq_trans (multiple_by_parts sc p ji)
+      (eq_trans
+        (eq_map2 (a. b. a \Scaling_E x +_E b \Scaling_E J x) (unit_square_real sc p ji) (unit_square_imag sc p ji))
+        (calc (-1) \Scaling_E x +_E 0 \Scaling_E J x =_E -_E x +_E 0 \Scaling_E J x by scaled_minus_one =_E -_E x +_E 0_E by zero_scaled =_E -_E x by algebra)))) ;
 Schema turning_size (c s : Scalar) (e : s * s + c * c = 1) : sqabs (join c s) = 1 :=
-  (calc sqabs (join c s) = rpart (join c s) * rpart (join c s) + ipart (join c s) * ipart (join c s) by square_by_parts Z rpart ipart join p (join c s)
-    = c * c + s * s by eq_map2 Scalar Scalar Scalar (a. b. a * a + b * b) (rpart (join c s)) c (ipart (join c s)) s (join_real_part Z rpart ipart join p c s) (ji c s) = s * s + c * c by algebra = 1 by e) ;
+  (calc sqabs (join c s) = rpart (join c s) * rpart (join c s) + ipart (join c s) * ipart (join c s) by square_by_parts p
+    = c * c + s * s by eq_map2 (a. b. a * a + b * b) (join_real_part p c s) (ji c s) = s * s + c * c by algebra = 1 by e) ;
 Schema turns_keep_norm : KeepsNormByTurns KK E J :=
-  (fn (c s : Scalar) (e : s * s + c * c = 1) (x : Vec E) => eq_trans Scalar (|(rotatedBy KK E J c s) x|_E) (|(m (join c s)) x|_E) (|x|_E)
-    (norm_eq KK E ((rotatedBy KK E J c s) x) ((m (join c s)) x) (eq_sym (Vec E) ((m (join c s)) x) ((rotatedBy KK E J c s) x) (joined_multiple Z E m sc rpart ipart join p ji c s x)))
-    (fsquare_cancel KK (|(m (join c s)) x|_E) (|x|_E) (norm_nonneg KK E ((m (join c s)) x)) (norm_nonneg KK E x)
-      (eq_trans Scalar (|(m (join c s)) x|_E * |(m (join c s)) x|_E) (sqabs (join c s) * (|x|_E * |x|_E)) (|x|_E * |x|_E) (sizes (join c s) x)
-        (calc sqabs (join c s) * (|x|_E * |x|_E) = 1 * (|x|_E * |x|_E) by turning_size Z E m sc rpart ipart join p ji c s e = |x|_E * |x|_E by algebra)))) ;
+  (fn (c s : Scalar) (e : s * s + c * c = 1) (x : Vec E) => eq_trans
+    (norm_eq (eq_sym (joined_multiple sc p ji)))
+    (fsquare_cancel norm_nonneg norm_nonneg
+      (eq_trans (sizes (join c s) x)
+        (calc sqabs (join c s) * (|x|_E * |x|_E) = 1 * (|x|_E * |x|_E) by turning_size sc p ji e = |x|_E * |x|_E by algebra)))) ;
 Section (Co Si : (Pi (x : rel (ring (cf_reals Z))) -> rel (ring (cf_reals Z)))) (cs : IsCosineSine KK Co Si)
   (T : TimeFamily KK E) (G : (Pi (x y : Vec E) -> prop)) (g : IsGeneratedBy KK E (x. y. (G x) y) T)
   (cT : (Forall (t : Scalar) (c : Complex) (x : Vec E) -> (T t) ((m c) x) =_E (m c) ((T t) x)))
   (em : ExcludedMiddle) (complete : SupremumLaw KK) (l : Complex) (a0 : 0 < rpart l) (d : (Pi (t : Scalar) -> Scalar)) (dd : IsDecay KK (rpart l) d) ;
 let Res w x := (IsComplexResolvent Z E m ipart join d Co Si T G l w x) ;
 let Half w x := (IsHalfPlaneResolvent KK E J Co Si T G (ipart l) (rpart l) d w x) ;
-Schema decay_number_split (t : Scalar) (z : Vec E) : d t \Scaling_E ((rotatedBy KK E J (Co (ipart l * t)) (-(Si (ipart l * t)))) z) =_E (m (decayNumber Z ipart join d Co Si l t)) z :=
-  (eq_trans (Vec E) (d t \Scaling_E ((rotatedBy KK E J (Co (ipart l * t)) (-(Si (ipart l * t)))) z)) ((rotatedBy KK E J (d t * Co (ipart l * t)) (d t * (-(Si (ipart l * t))))) z) ((m (decayNumber Z ipart join d Co Si l t)) z)
-    (eq_trans (Vec E) (d t \Scaling_E (Co (ipart l * t) \Scaling_E z +_E (-(Si (ipart l * t))) \Scaling_E J z)) (d t \Scaling_E (Co (ipart l * t) \Scaling_E z) +_E d t \Scaling_E ((-(Si (ipart l * t))) \Scaling_E J z))
-      ((d t * Co (ipart l * t)) \Scaling_E z +_E (d t * (-(Si (ipart l * t)))) \Scaling_E J z)
-      (scaled_add KK E (d t) (Co (ipart l * t) \Scaling_E z) ((-(Si (ipart l * t))) \Scaling_E J z))
-      (eq_map2 (Vec E) (Vec E) (Vec E) (a. b. a +_E b) (d t \Scaling_E (Co (ipart l * t) \Scaling_E z)) ((d t * Co (ipart l * t)) \Scaling_E z) (d t \Scaling_E ((-(Si (ipart l * t))) \Scaling_E J z)) ((d t * (-(Si (ipart l * t)))) \Scaling_E J z)
-        (eq_sym (Vec E) ((d t * Co (ipart l * t)) \Scaling_E z) (d t \Scaling_E (Co (ipart l * t) \Scaling_E z)) (mul_scaled KK E (d t) (Co (ipart l * t)) z))
-        (eq_sym (Vec E) ((d t * (-(Si (ipart l * t)))) \Scaling_E J z) (d t \Scaling_E ((-(Si (ipart l * t))) \Scaling_E J z)) (mul_scaled KK E (d t) (-(Si (ipart l * t))) (J z)))))
-    (eq_sym (Vec E) ((m (decayNumber Z ipart join d Co Si l t)) z) ((rotatedBy KK E J (d t * Co (ipart l * t)) (d t * (-(Si (ipart l * t))))) z) (joined_multiple Z E m sc rpart ipart join p ji (d t * Co (ipart l * t)) (d t * (-(Si (ipart l * t)))) z))) ;
+Schema decay_number_split (t : Scalar) (z : Vec E) : d t \Scaling_E ((rotatedBy KK E J (Co (ipart l * t)) (-(Si (ipart l * t)))) z) =_E
+  (m (decayNumber Z ipart join d Co Si l t)) z :=
+  (eq_trans
+    (eq_trans
+      scaled_add
+      (eq_map2 (a. b. a +_E b)
+        (eq_sym (mul_scaled (d t) (Co (ipart l * t)) z))
+        (eq_sym (mul_scaled (d t) (-(Si (ipart l * t))) (J z)))))
+    (eq_sym (joined_multiple sc p ji (d t * Co (ipart l * t)) (d t * (-(Si (ipart l * t)))) z))) ;
 Schema half_to_complex (w x : Vec E) (h : Half w x) : Res w x :=
-  (both (exists_elim (y. k. exists_intro (y. Both ((G x) y) (y +_E (m l) x =_E w)) y (both (fst k)
-      (eq_trans (Vec E) (y +_E (m l) x) (y +_E (rpart l \Scaling_E x +_E ipart l \Scaling_E J x)) w (eq_map (Vec E) (Vec E) (z. y +_E z) ((m l) x) (rpart l \Scaling_E x +_E ipart l \Scaling_E J x) (multiple_by_parts Z E m sc rpart ipart join p ji l x)) (snd k)))) (fst h))
-    (phased_integral_same KK E J (imaginary_linear Z E m sc rpart ipart join p ji) (fn (x : Vec E) => times_imaginary_twice Z E m sc rpart ipart join p ji x) (turns_keep_norm Z E m sc rpart ipart join p ji) Co Si cs T G g (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete (rpart l) a0 d dd (fn (t : Scalar) => d t \Scaling_E ((phasedFamily KK E J Co Si T (ipart l)) t) w) (fn (t : Scalar) => (m (decayNumber Z ipart join d Co Si l t)) ((T t) w))
-      (fn (t : Scalar) (t0 : 0 <= t) => decay_number_split Z E m sc rpart ipart join p ji Co Si cs T G g cT em complete l a0 d dd t ((T t) w)) x (snd h))) ;
+  (both (exists_elim (y. k. exists_intro y (both (fst k)
+      (eq_trans (eq_map (z. y +_E z) (multiple_by_parts sc p ji l x)) (snd k)))) (fst h))
+    (phased_integral_same (imaginary_linear sc p ji) (fn (x : Vec E) => times_imaginary_twice sc p ji) (turns_keep_norm sc p ji) cs g
+      (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete a0 dd
+      (fn (t : Scalar) (t0 : 0 <= t) => decay_number_split sc p ji cs g cT em complete a0 dd) (snd h))) ;
 Schema complex_to_half (w x : Vec E) (h : Res w x) : Half w x :=
-  (both (exists_elim (y. k. exists_intro (y. Both ((G x) y) (y +_E (rpart l \Scaling_E x +_E ipart l \Scaling_E J x) =_E w)) y (both (fst k)
-      (eq_trans (Vec E) (y +_E (rpart l \Scaling_E x +_E ipart l \Scaling_E J x)) (y +_E (m l) x) w (eq_map (Vec E) (Vec E) (z. y +_E z) (rpart l \Scaling_E x +_E ipart l \Scaling_E J x) ((m l) x) (eq_sym (Vec E) ((m l) x) (rpart l \Scaling_E x +_E ipart l \Scaling_E J x) (multiple_by_parts Z E m sc rpart ipart join p ji l x))) (snd k)))) (fst h))
-    (phased_integral_same KK E J (imaginary_linear Z E m sc rpart ipart join p ji) (fn (x : Vec E) => times_imaginary_twice Z E m sc rpart ipart join p ji x) (turns_keep_norm Z E m sc rpart ipart join p ji) Co Si cs T G g (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete (rpart l) a0 d dd (fn (t : Scalar) => (m (decayNumber Z ipart join d Co Si l t)) ((T t) w)) (fn (t : Scalar) => d t \Scaling_E ((phasedFamily KK E J Co Si T (ipart l)) t) w)
-      (fn (t : Scalar) (t0 : 0 <= t) => eq_sym (Vec E) (d t \Scaling_E ((phasedFamily KK E J Co Si T (ipart l)) t) w) ((m (decayNumber Z ipart join d Co Si l t)) ((T t) w)) (decay_number_split Z E m sc rpart ipart join p ji Co Si cs T G g cT em complete l a0 d dd t ((T t) w))) x (snd h))) ;
+  (both (exists_elim (y. k. exists_intro y (both (fst k)
+      (eq_trans (eq_map (z. y +_E z) (eq_sym (multiple_by_parts sc p ji l x))) (snd k)))) (fst h))
+    (phased_integral_same (imaginary_linear sc p ji) (fn (x : Vec E) => times_imaginary_twice sc p ji) (turns_keep_norm sc p ji) cs g
+      (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete a0 dd
+      (fn (t : Scalar) (t0 : 0 <= t) => eq_sym (decay_number_split sc p ji cs g cT em complete a0 dd)) (snd h))) ;
 # See the head of the file.
-Schema complex_resolvent_exists (ba : IsBanach KK E) (cc : CountableChoice (Path KK E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E)) (uf : UniqueChoice (Vec E) Scalar) (w : Vec E)
+Schema complex_resolvent_exists (ba : IsBanach KK E) (cc : CountableChoice (Path KK E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E))
+  (uf : UniqueChoice (Vec E) Scalar) (w : Vec E)
   : (Exists (x : Vec E) * Res w x) :=
-  (exists_elim (x. h. exists_intro (x. Res w x) x (half_to_complex Z E m sc rpart ipart join p ji Co Si cs T G g cT em complete l a0 d dd w x h)) (half_plane_resolvent_exists KK E J (imaginary_linear Z E m sc rpart ipart join p ji) (fn (x : Vec E) => times_imaginary_twice Z E m sc rpart ipart join p ji x) (turns_keep_norm Z E m sc rpart ipart join p ji) Co Si cs T G g (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete (rpart l) a0 d dd ba cc uc uf w)) ;
+  (exists_elim (x. h. exists_intro x (half_to_complex sc p ji cs g cT em complete a0 dd h))
+    (half_plane_resolvent_exists (imaginary_linear sc p ji) (fn (x : Vec E) => times_imaginary_twice sc p ji) (turns_keep_norm sc p ji) cs g
+    (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete a0 dd ba cc uc uf w)) ;
 # See the head of the file.
-Schema complex_resolvent_bound (w x : Vec E) (h : Res w x) : rpart l * |x|_E <= |w|_E := (half_plane_bound KK E J (imaginary_linear Z E m sc rpart ipart join p ji) (fn (x : Vec E) => times_imaginary_twice Z E m sc rpart ipart join p ji x) (turns_keep_norm Z E m sc rpart ipart join p ji) Co Si cs T G g (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete (rpart l) a0 d dd w x (complex_to_half Z E m sc rpart ipart join p ji Co Si cs T G g cT em complete l a0 d dd w x h)) ;
+Schema complex_resolvent_bound (w x : Vec E) (h : Res w x) : rpart l * |x|_E <= |w|_E :=
+  (half_plane_bound (imaginary_linear sc p ji) (fn (x : Vec E) => times_imaginary_twice sc p ji) (turns_keep_norm sc p ji) cs g
+  (fn (t : Scalar) (x : Vec E) => cT t II x) em complete a0 dd (complex_to_half sc p ji cs g cT em complete a0 dd h)) ;
 # See the head of the file.
-Schema complex_resolvent_unique (w x x' : Vec E) (h : Res w x) (h' : Res w x') : x =_E x' := (half_plane_unique KK E J (imaginary_linear Z E m sc rpart ipart join p ji) (fn (x : Vec E) => times_imaginary_twice Z E m sc rpart ipart join p ji x) (turns_keep_norm Z E m sc rpart ipart join p ji) Co Si cs T G g (fn (t : Scalar) (x : Vec E) => cT t II x) (ipart l) em complete (rpart l) a0 d dd w x x' (complex_to_half Z E m sc rpart ipart join p ji Co Si cs T G g cT em complete l a0 d dd w x h) (complex_to_half Z E m sc rpart ipart join p ji Co Si cs T G g cT em complete l a0 d dd w x' h')) ;
+Schema complex_resolvent_unique (w x x' : Vec E) (h : Res w x) (h' : Res w x') : x =_E x' :=
+  (half_plane_unique (imaginary_linear sc p ji) (fn (x : Vec E) => times_imaginary_twice sc p ji) (turns_keep_norm sc p ji) cs g
+  (fn (t : Scalar) (x : Vec E) => cT t II x) em complete a0 dd (complex_to_half sc p ji cs g cT em complete a0 dd h)
+  (complex_to_half sc p ji cs g cT em complete a0 dd h')) ;
 End ;
 End ;

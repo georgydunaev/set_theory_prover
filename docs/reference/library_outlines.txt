@@ -476,6 +476,8 @@ functional_analysis/smooth_test_functions | Test functions near each bump
 functional_analysis/distribution_determines | A function or a measure is determined by its distribution
 functional_analysis/measure_dual_pair | Bounded continuous functions and signed measures are a dual pair
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
+functional_analysis/complex_resolvents | The resolvent of A + iv
+functional_analysis/right_half_plane | The resolvent on the right half plane
 functional_analysis/tempered_fourier | The Fourier transform of tempered distributions
 functional_analysis/seminorm_extension | A seminorm on a subspace extends below a larger one
 functional_analysis/strict_limit | Strict inductive limits of locally convex spaces
