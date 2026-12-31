@@ -11,7 +11,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 - the standard model of PA: `program/mktds/mktds_arithmetic_model.ML`;
 - the proof predicate of PA: `program/mktds/mktds_proof_predicate.ML`;
 - fixed points and provability: `program/mktds/mktds_diagonal_lemma.ML`, `program/mktds/mktds_provability.ML`;
-- the consistency results with explicit selectors: `program/mktds/mktds_explicit_selectors.ML`;
+- the consistency results with explicit selectors: `program/mktds/mktds_explicit_consistency.mktds`;
 - primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`;
 - the usual primitive recursive functions of numbers: `program/mktds/mktds_number_programs.ML`, `program/mktds/mktds_number_functions.ML`;
 - the levels Σₙ and Πₙ of formulas: `program/mktds/mktds_formula_levels.ML`, `program/mktds/mktds_quantifier_prefix.ML`;

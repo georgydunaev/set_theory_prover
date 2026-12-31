@@ -1026,8 +1026,10 @@ mktds/mktds_provability_logic | The theorems of Löb and Gödel
 Section 5.2 of the paper (the consistency scheme) and Proposition 3: what follows from the derivability conditions and the fixed points alone, for any theory d and any map b that takes a formula a to the formula "a is provable".
 mktds/mktds_truth_classes | Examples that satisfy the hypotheses
 Small models without arithmetic. They show that the hypotheses of the theorems above do not contradict each other.
-mktds/mktds_explicit_selectors | Consistency with explicit selectors
-Form (7) of the paper: d proves "s(x) is a proof of e(x)". Here value(w, (t, a)) is the formula "the term t is a proof of a" of the coded theory d.
+mktds/mktds_explicit_selectors | Operations on terms for proofs
+What a theory d needs to speak of its own proofs by terms: application, refutation and choice. Here value(w, (t, a)) is the formula "the term t is a proof of a" of d.
+mktds/mktds_explicit_consistency | Consistency with explicit selectors
+Form (7) of the paper: d proves "s(x) is a proof of e(x)" for one explicit term s(x).
 mktds/mktds_theory_towers | Towers of theories
 Example 4 of the paper, for any added axioms: d, d + f(0), d + f(0) + f(1), ...
 # Peano arithmetic

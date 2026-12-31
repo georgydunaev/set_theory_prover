@@ -5,6 +5,7 @@ use "mktds/mktds_theory_files.ML";
 use "mktds/mktds_system_theorems.ML";
 use "mktds/mktds_selector_instances.mktds";
 use "mktds/mktds_provability_logic.mktds";
+use "mktds/mktds_explicit_consistency.mktds";
 use "mktds/mktds_element_induction.mktds";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
@@ -75,14 +76,6 @@ struct
            ("proof_in_directed_union", "a proof from a directed union of theories is a proof from one of them", proof_in_directed_union),
            ("strong_proof_gives_selector", "from a proof of a universal formula a selector for its instances, if the instantiation axioms are in d",
             strong_proof_gives_selector),
-           ("consistency_scheme_selected", "d proves 's(x) is a proof of: x is no proof of Bot' for the explicit selector s, built from a term t for: Bot --> x is no proof of Bot",
-            consistency_scheme_selected),
-           ("consistency_scheme_has_selector", "the term t exists, so the consistency scheme has an explicit selector", consistency_scheme_has_selector),
-           ("consistency_scheme_has_selector_proof", "the consistency scheme with its explicit selector has a selector proof",
-            consistency_scheme_has_selector_proof),
-           ("explicit_gives_provable", "if d proves that t is a proof of a, it proves that a is provable", explicit_gives_provable),
-           ("inconsistency_scheme_has_no_selector", "if d does not prove b(Bot), no term is a selector for the scheme 'x is no proof of b(Bot)'",
-            inconsistency_scheme_has_no_selector),
            ("numerals_are_terms", "the numerals are terms of Peano arithmetic", numerals_are_terms),
            ("arithmetic_is_theory", "coded Peano arithmetic contains propositional logic", arithmetic_is_theory),
            ("arithmetic_generalisation", "the rule of generalisation: if PA proves a, it proves 'for all y, a'", arithmetic_generalisation),
@@ -453,7 +446,7 @@ struct
             consistency_selector_example),
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
-      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_selector_instances.mktds", "mktds/mktds_provability_logic.mktds", "mktds/mktds_element_induction.mktds"]))
+      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_selector_instances.mktds", "mktds/mktds_provability_logic.mktds", "mktds/mktds_explicit_consistency.mktds", "mktds/mktds_element_induction.mktds"]))
     val entries : entry list = system_entries @ library_entries
     val () = EntryNames.check "MKTDS"
       {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,

@@ -1,0 +1,91 @@
+# program/mktds/mktds_explicit_consistency.mktds: form (7) of S. Artemov (arXiv:2403.12272), "s(x) is a proof of e(x)", for the consistency scheme:
+# a theory with a few operations on terms for proofs proves of one explicit term that it selects a proof of "x is no proof of falsity", for each x.
+# The definitions: mktds_explicit_selectors.ML. The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+theory MKTDS;
+use "mktds/mktds_coded_reasons.ML";
+use "mktds/mktds_explicit_selectors.ML";
+use "mktds/mktds_provability_logic.mktds";
+
+# value(w, pair(t, a)) is the formula "the term t is a proof of a". The selector asks d whether x is a proof of falsity. If it is, d proves everything,
+# so the term t for "falsity gives no_proof", applied to x, proves no_proof; if it is not, the term refuted proves no_proof.
+theorem consistency_scheme_selected "d proves that the selector gives for x a proof of 'x is no proof of Bot'" :
+  forall x. forall t. forall w. forall k. forall q. forall h. forall d. hasSelectorTerms(w, k, q, h, d) --> isTermFromFalsity(t, x, w, d) -->
+    Proves(d, selected_consistency(x, t, w, k, q, h))
+proof
+  fix x, t, w, k, q, h, d; assume system; assume first;
+  have theory : isTheory(d) by system opening hasSelectorTerms;
+  have x_set : isSet(x) by first opening isTermFromFalsity;
+  have t_set : isSet(t) by first opening isTermFromFalsity;
+  have terms : forall r set. forall a set. isSet(value(w, pair(r, a))) /\ isSet(value(k, pair(r, a))) by system opening hasSelectorTerms hasProofTerms;
+  let is_proof := value(w, pair(x, code_bot));
+  let no_proof := code_imp(is_proof, code_bot);                        # that is, code_neg(is_proof)
+  let applied := value(k, pair(t, x));
+  let refuted := value(q, pair(x, code_bot));
+  let chosen := value(h, pair(pair(x, code_bot), pair(applied, refuted)));
+  have p_set : isSet(is_proof) by terms, x_set, code_bot_is_set;
+  have n_set : isSet(no_proof) by p_set, code_bot_is_set, code_imp_is_set;
+  have i_set : isSet(code_imp(code_bot, no_proof)) by n_set, code_bot_is_set, code_imp_is_set;
+  # what the three terms do
+  have from_falsity : Proves(d, value(w, pair(t, code_imp(code_bot, no_proof)))) by first opening isTermFromFalsity code_neg;
+  have applies : Proves(d, code_imp(value(w, pair(t, code_imp(code_bot, no_proof))), code_imp(is_proof, value(w, pair(applied, no_proof)))))
+    by system, t_set, x_set, n_set, code_bot_is_set opening hasSelectorTerms hasProofTerms hasApplicationTerms;
+  have refutes : isSet(refuted) /\ Proves(d, code_imp(no_proof, value(w, pair(refuted, no_proof))))
+    by system, x_set, code_bot_is_set opening hasSelectorTerms hasRefutationTerms code_neg;
+  have a_set : isSet(applied) by terms, t_set, x_set;
+  have chooses : isSet(chosen) /\ isChosenTerm(w, is_proof, applied, refuted, chosen, d)
+    by system, x_set, code_bot_is_set, a_set, refutes opening hasSelectorTerms hasChoiceTerms;
+  have if_proof : Proves(d, code_imp(is_proof, code_imp(value(w, pair(applied, no_proof)), value(w, pair(chosen, no_proof))))) by chooses, n_set opening isChosenTerm;
+  have if_not : Proves(d, code_imp(no_proof, code_imp(value(w, pair(refuted, no_proof)), value(w, pair(chosen, no_proof))))) by chooses, n_set opening isChosenTerm code_neg;
+  have sets : isSet(value(w, pair(t, code_imp(code_bot, no_proof)))) /\ isSet(value(w, pair(applied, no_proof))) /\
+      isSet(value(w, pair(refuted, no_proof))) /\ isSet(value(w, pair(chosen, no_proof)))
+    by terms, t_set, i_set, a_set, n_set, refutes, chooses;
+  have selected : Proves(d, value(w, pair(chosen, no_proof))) derived by theory, from_falsity, applies, refutes, if_proof, if_not, p_set, sets;
+  show by selected opening selected_consistency consistency_selector code_neg;
+qed;
+
+theorem consistency_scheme_has_selector "for each x there is a term t with which the selector works" :
+  forall x set. forall w. forall k. forall q. forall h. forall d. hasSelectorTerms(w, k, q, h, d) -->
+    (exists t. isSet(t) /\ Proves(d, selected_consistency(x, t, w, k, q, h)))
+proof
+  fix x with x_set, w, k, q, h, d; assume system;
+  have theory : isTheory(d) by system opening hasSelectorTerms;
+  let no_proof := code_neg(value(w, pair(x, code_bot)));
+  have p_set : isSet(value(w, pair(x, code_bot))) by system, x_set, code_bot_is_set opening hasSelectorTerms hasProofTerms;
+  have easy : Proves(d, code_imp(code_bot, no_proof)) derived by theory, p_set;
+  obtain t with t_set : isSet(t), t_proves : Proves(d, value(w, pair(t, code_imp(code_bot, no_proof))))
+    by system, easy, proves_is_set opening hasSelectorTerms hasProofTerms;
+  have first : isTermFromFalsity(t, x, w, d) by t_set, x_set, t_proves opening isTermFromFalsity;
+  show by consistency_scheme_selected[x, t, w, k, q, h, d], system, first, t_set;
+qed;
+
+# The verifier is the formula "for all x, the selector proves that x is no proof of falsity".
+theorem consistency_scheme_has_selector_proof "the same as a selector proof in the sense of isSelectorProof, for a verifier that d proves in general" :
+  forall x. forall t. forall w. forall k. forall q. forall h. forall d. hasSelectorTerms(w, k, q, h, d) --> isTermFromFalsity(t, x, w, d) -->
+    (forall s. forall f. forall i. forall p. forall m. isGeneralisedIn(selected_consistency(x, t, w, k, q, h), d) -->
+      isVerifier(code_all(selected_consistency(x, t, w, k, q, h)), s, f, i, p, m) --> (exists u. isSelectorProof(s, u, f, i, p, m, d)))
+proof
+  fix x, t, w, k, q, h, d; assume system; assume first; fix s, f, i, p, m; assume general; assume verifier;
+  have selected : Proves(d, selected_consistency(x, t, w, k, q, h)) by consistency_scheme_selected[x, t, w, k, q, h, d], system, first;
+  obtain u with u_proves : isProofOf(u, code_all(selected_consistency(x, t, w, k, q, h)), d) by general, selected opening isGeneralisedIn Proves;
+  show by u_proves, verifier opening isSelectorProof;
+qed;
+
+# ---- form (7) gives form (6): what has a selector is provable ----
+
+theorem explicit_gives_provable "if d proves of a term that it is a proof of a, it proves that a is provable" :
+  forall w. forall b. forall d. provesOnlyProvable(w, b, d) --> (forall t set. forall a set. Proves(d, value(w, pair(t, a))) --> Proves(d, value(b, a)))
+proof
+  fix w, b, d; assume link; fix t with t_set, a with a_set; assume h;
+  have step : isSet(value(b, a)) /\ Proves(d, code_imp(value(w, pair(t, a)), value(b, a))) by link, t_set, a_set opening provesOnlyProvable;
+  show by proves_mp, proves_is_set, step, h;
+qed;
+
+theorem inconsistency_scheme_has_no_selector "no term is a selector for the scheme 'x is no proof of b(Bot)', if d does not prove b(Bot)" :
+  forall b. forall d. isProvabilityNotion(b, d) /\ ~ Proves(d, value(b, code_bot)) --> (forall e. forall w.
+    isProofFormula(e, value(b, code_bot), b, d) /\ provesOnlyProvable(w, b, d) --> (forall t set. ~ Proves(d, value(w, pair(t, code_neg(e))))))
+proof
+  fix b, d; assume given_d; fix e, w; assume given_e; fix t with t_set; assume selected;
+  have e_set : isSet(code_neg(e)) by given_e, code_neg_is_set opening isProofFormula;
+  have provable : Proves(d, value(b, code_neg(e))) by explicit_gives_provable[w, b, d], given_e, t_set, e_set, selected;
+  show by unprovability_of_inconsistency_not_provable[b, d], given_d, given_e, provable;
+qed;

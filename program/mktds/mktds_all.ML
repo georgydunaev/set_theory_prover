@@ -25,6 +25,7 @@ use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_set_induction.ML";
 use "mktds/mktds_truth_classes.ML";
 use "mktds/mktds_explicit_selectors.ML";
+use "mktds/mktds_explicit_consistency.mktds";
 use "mktds/mktds_arithmetic.ML";
 use "mktds/mktds_arithmetic_equations.ML";
 use "mktds/mktds_theory_towers.ML";
