@@ -118,7 +118,7 @@ class LibraryOutlines(unittest.TestCase):
         text = (library_outlines.REPO / "program" / (file + ".mktds")).read_text(encoding="utf-8").split("\n")
         shown = ["" for _ in text]
         shown[-1] = '<a class="type" href="@complement">complement</a> <a class="type" href="@nothing">x</a> <a class="keyword" href="../../words/mktds/by.html">by</a>'
-        rows = [f"Def\t{file}.mktds\tcomplement\tcomplement", "Thm\telement_induction\tinduction\t⊢ x", f"File\t{file}.mktds\t\t" + "<br>".join(shown)]
+        rows = [f"Def\t{file}.mktds\tcomplement\tcomplement", "Thm\telement_induction\tinduction\t⊢ x", f"File\t{file}.mktds\t\t" + "\f".join(shown)]
         with tempfile.TemporaryDirectory() as folder:
             made = library_outlines.MktdsOutline("@ Lib | Lib | program/mktds\nAbout.\n", folder, rows)
             page, (name, source), = made.page(made.libraries[0]), *made.source_pages(made.libraries[0]).items()

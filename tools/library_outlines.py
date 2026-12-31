@@ -378,7 +378,7 @@ class MktdsOutline(Outlines):
         for line in rows:
             kind, first, second, statement = line.split("\t")
             if kind == "File":
-                self.sources_shown[first.rpartition(".")[0]] = statement.split("<br>")
+                self.sources_shown[first.rpartition(".")[0]] = statement.split("\f")
                 continue
             if kind == "Def":
                 name, file, notes = second, first.rpartition(".")[0], [explained[second]] if second in explained else []
