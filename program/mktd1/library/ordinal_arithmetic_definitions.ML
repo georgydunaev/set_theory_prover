@@ -1,6 +1,8 @@
-(* The laws and the graphs of ordinal sum, product and power. *)
+(* The laws of ordinal sum, product and power, as conditions on a class of pairs.
+   The operations are in ordinal_operations.ML. *)
 use "mktd1/library/limit_ordinals.ML";
 use "mktd1/library/checked_twice.ML";
+use "mktd1/library/members_of_on.ML";
 
 val def_ord_add_laws_cert : PedestalDefinitions.def_cert =
   let
@@ -23,10 +25,10 @@ val def_ord_add_laws_cert : PedestalDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eY = EVar Y
-          val fm_ord_A = EInject (HPOrd eA)
-          val fm_ord_B = EInject (HPOrd eB)
-          val fm_ord_X = EInject (HPOrd eX)
-          val fm_lim_X = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_ord_A = ordinal_in_on eA
+          val fm_ord_B = ordinal_in_on eB
+          val fm_ord_X = ordinal_in_on eX
+          val fm_lim_X = limit_in_on eX
 
           val law1_base =
             Fora (TyVariable_id (A, TClass))
@@ -131,10 +133,10 @@ val def_ord_mul_laws_cert : PedestalDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eY = EVar Y
-          val fm_ord_A = EInject (HPOrd eA)
-          val fm_ord_B = EInject (HPOrd eB)
-          val fm_ord_X = EInject (HPOrd eX)
-          val fm_lim_X = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_ord_A = ordinal_in_on eA
+          val fm_ord_B = ordinal_in_on eB
+          val fm_ord_X = ordinal_in_on eX
+          val fm_lim_X = limit_in_on eX
 
           val law1_base =
             Fora (TyVariable_id (A, TClass))
@@ -224,9 +226,9 @@ val def_ord_exp_laws_cert : PedestalDefinitions.def_cert =
           val eB = EVar B
           val eX = EVar X
           val eY = EVar Y
-          val fm_ord_A = EInject (HPOrd eA)
-          val fm_ord_B = EInject (HPOrd eB)
-          val fm_lim_X = EInject (HP (TpSymbol ("isNonemptyLimitOrd", false, [EInject (HLO (VClass eX))])))
+          val fm_ord_A = ordinal_in_on eA
+          val fm_ord_B = ordinal_in_on eB
+          val fm_lim_X = limit_in_on eX
           val c1 = succ_term eEmptySet
 
           val law1_base =
@@ -382,140 +384,4 @@ val (
      fn () => th_exp_1,
      fn () => th_exp_2,
      fn () => th_exp_3)
-  end;
-
-(* 8.11 Transfinite Recursion Operator Graphs (def_ord_add_graph, def_ord_mul_graph, def_ord_exp_graph)
-   [P3 #8006, #8016]:
-   The intersections of the set graphs with the laws. [WHY] They are not the graphs of the operations: the laws speak
-   about every ordinal class, also ON, where a class has the value V, so no class satisfies them and each
-   intersection is V. The operations are OrdSum, OrdProd and OrdPow (ordinal_operations.ML). *)
-
-val eOrdAddGraph : Class.Expression =
-  EInject (HC (CpSymbol ("OrdAddGraph", false, [])));
-
-val eOrdMulGraph : Class.Expression =
-  EInject (HC (CpSymbol ("OrdMulGraph", false, [])));
-
-val eOrdExpGraph : Class.Expression =
-  EInject (HC (CpSymbol ("OrdExpGraph", false, [])));
-
-(* def_ord_add_graph:
-   OrdAddGraph = Inter({P | OrdAddLaws(P)}) *)
-val def_ord_add_graph_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_class_definition {
-      name = "def_ord_add_graph",
-      params = [],
-      extra_bound = [vP],
-      lhs = fn [] => eOrdAddGraph
-             | _ => raise (excErr "def_ord_add_graph: arity mismatch"),
-      rhs = fn [] => (fn [P] =>
-        EInject (CHInter (
-          EInject (HC (CpKappa (ClassBound P (EInject (HP (TpSymbol ("OrdAddLaws", false, [EInject (HLO (VClass (EVar P)))])))))))
-        ))
-       | _ => raise (excErr "def_ord_add_graph: extra_bound mismatch"))
-       | _ => raise (excErr "def_ord_add_graph: params mismatch")
-    }
-  end;
-
-(* def_ord_mul_graph:
-   OrdMulGraph = Inter({M | OrdMulLaws(M, OrdAddGraph)}) *)
-val def_ord_mul_graph_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_class_definition {
-      name = "def_ord_mul_graph",
-      params = [],
-      extra_bound = [vM],
-      lhs = fn [] => eOrdMulGraph
-             | _ => raise (excErr "def_ord_mul_graph: arity mismatch"),
-      rhs = fn [] => (fn [M] =>
-        EInject (CHInter (
-          EInject (HC (CpKappa (ClassBound M (EInject (HP (TpSymbol (
-              "OrdMulLaws",
-              false,
-              [EInject (HLO (VClass (EVar M))), EInject (HLO (VClass eOrdAddGraph))]
-            )))))))
-        ))
-       | _ => raise (excErr "def_ord_mul_graph: extra_bound mismatch"))
-       | _ => raise (excErr "def_ord_mul_graph: params mismatch")
-    }
-  end;
-
-(* def_ord_exp_graph:
-   OrdExpGraph = Inter({F | OrdExpLaws(F, OrdMulGraph)}) *)
-val def_ord_exp_graph_cert : PedestalDefinitions.def_cert =
-  let
-    open GlobVar
-  in
-    PedestalDefinitions.new_class_definition {
-      name = "def_ord_exp_graph",
-      params = [],
-      extra_bound = [vF],
-      lhs = fn [] => eOrdExpGraph
-             | _ => raise (excErr "def_ord_exp_graph: arity mismatch"),
-      rhs = fn [] => (fn [F] =>
-        EInject (CHInter (
-          EInject (HC (CpKappa (ClassBound F (EInject (HP (TpSymbol (
-              "OrdExpLaws",
-              false,
-              [EInject (HLO (VClass (EVar F))), EInject (HLO (VClass eOrdMulGraph))]
-            )))))))
-        ))
-       | _ => raise (excErr "def_ord_exp_graph: extra_bound mismatch"))
-       | _ => raise (excErr "def_ord_exp_graph: params mismatch")
-    }
-  end;
-
-(* Unconditional closed Thm witnesses for def_ord_add_graph,
-   def_ord_mul_graph, def_ord_exp_graph, and their transfinite recursion law characterizations *)
-val (
-  ord_add_graph_def_thm,
-  ord_mul_graph_def_thm,
-  ord_exp_graph_def_thm,
-  ord_add_graph_laws_iff_thm,
-  ord_mul_graph_laws_iff_thm,
-  ord_exp_graph_laws_iff_thm
-) =
-  let
-    open GlobVar
-    val _ = mute ()
-
-    val th_add_g = Thm.PedestalDef def_ord_add_graph_cert [vP]
-    val th_mul_g = Thm.PedestalDef def_ord_mul_graph_cert [vM]
-    val th_exp_g = Thm.PedestalDef def_ord_exp_graph_cert [vF]
-
-    val loAddG = EInject (HLO (VClass eOrdAddGraph))
-    val loMulG = EInject (HLO (VClass eOrdMulGraph))
-    val loExpG = EInject (HLO (VClass eOrdExpGraph))
-
-    val th_add_laws_def = Thm.PedestalDef def_ord_add_laws_cert [vP, vA, vB, vX, vY]
-    val th_mul_laws_def = Thm.PedestalDef def_ord_mul_laws_cert [vM, vP, vA, vB, vX, vY]
-    val th_exp_laws_def = Thm.PedestalDef def_ord_exp_laws_cert [vF, vM, vA, vB, vX, vY]
-
-    val th_add_g_iff = inst loAddG th_add_laws_def
-    val th_mul_g_iff = inst loAddG (inst loMulG th_mul_laws_def)
-    val th_exp_g_iff = inst loMulG (inst loExpG th_exp_laws_def)
-
-    val verify_closed_thm = verified_twice "Transfinite recursion operator graph theorem verification failed"
-
-    val _ = List.app verify_closed_thm [
-      th_add_g,
-      th_mul_g,
-      th_exp_g,
-      th_add_g_iff,
-      th_mul_g_iff,
-      th_exp_g_iff
-    ]
-    val _ = unmute ()
-  in
-    (fn () => th_add_g,
-     fn () => th_mul_g,
-     fn () => th_exp_g,
-     fn () => th_add_g_iff,
-     fn () => th_mul_g_iff,
-     fn () => th_exp_g_iff)
   end;

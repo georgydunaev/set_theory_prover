@@ -221,15 +221,6 @@ fun ord_mul_laws_def_fm () : Truth.Expression =
 fun ord_exp_laws_def_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_ord_exp_laws_cert;
 
-fun ord_add_graph_def_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_ord_add_graph_cert;
-
-fun ord_mul_graph_def_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_ord_mul_graph_cert;
-
-fun ord_exp_graph_def_fm () : Truth.Expression =
-  PedestalDefinitions.def_formula def_ord_exp_graph_cert;
-
 fun at_most_one_member_def_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_at_most_one_member_cert;
 
