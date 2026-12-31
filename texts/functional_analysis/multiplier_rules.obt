@@ -5,7 +5,7 @@
 #   combined_classes     if g = c g1 + d g2 pointwise, then the classes have this law
 #   products_combine     the same for g1 = a1 (b1 f) and g2 = a2 (b2 f), with the operators of a1, b1, a2, b2
 #   family_operators_exist     operators H(t) for a family a(t) of maps, by one unique choice
-#   multiplied_twice     complex numbers: a real identity P = c A A' + d B B' gives P z = c (A (A' z)) + d (B (B' z))
+#   twofold_multiples     complex numbers: a real identity P = c A A' + d B B' gives P z = c (A (A' z)) + d (B (B' z))
 # They are used for the multiplications by cos(tx) and sin(tx): wave_multiplier_l2.obt.
 use "sign_operator.obt" ;
 use "../schroedinger/l2_translation_group.obt" ;
@@ -63,7 +63,7 @@ Section (Z : ComplexField) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 Schema real_of_product (a b : Scalar) : complex (a * b) =_Z complex a *_Z complex b := ((fst (snd (complex_laws Z))) a b) ;
-Schema multiplied_twice (v c a a' d b b' : Scalar) (e : v = c * (a * a') + d * (b * b')) (z : Complex)
+Schema twofold_multiples (v c a a' d b b' : Scalar) (e : v = c * (a * a') + d * (b * b')) (z : Complex)
   : complex v *_Z z =_Z complex c *_Z (complex a *_Z (complex a' *_Z z)) +_Z complex d *_Z (complex b *_Z (complex b' *_Z z)) :=
   (eq_trans Complex (complex v *_Z z) ((complex c *_Z (complex a *_Z complex a') +_Z complex d *_Z (complex b *_Z complex b')) *_Z z)
     (complex c *_Z (complex a *_Z (complex a' *_Z z)) +_Z complex d *_Z (complex b *_Z (complex b' *_Z z)))
