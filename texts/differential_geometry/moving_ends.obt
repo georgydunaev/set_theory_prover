@@ -274,3 +274,54 @@ Schema side_is_straight (G : ConnectionMap K E) (geo : FollowsMaps K E S (alongC
   qed ;
 
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H E : NormedSpace K) (hH : FiniteLike K H) (hE : FiniteLike K E) (Q : Sets (el (vecs H)))
+    (W : Sets (el (vecs E))) (C : Fun K H E) (D : MapField K H H E) (DD : (Pi (x u : (el (vecs H))) -> Fun K H E)) (pa : IsPatch K H E Q W C D DD)
+    (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G) (GG : (Pi (x t u v : (el (vecs E))) -> (el (vecs E)))) (hG : IsConnectionMap K E W G) (dG : IsSymbolDerivative K E W G GG)
+    (uc : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (uk : UniqueChoice (rel (ring K)) (rel (ring K))) (T : Sets (rel (ring K))) (oT : IsNormOpen K (fieldNormed K) T)
+    (insT : TimesInside K T (rzero (ring K)) (rone (ring K))) (c c1 xi P : Path K E) (hc : HasVelocityOn K E T c c1) (geo : FollowsMaps K E T (alongCurve K E G c c1) c1) (rx : HasRate K E T (alongCurve K E G c c1) xi P)
+    (r : (rel (ring K))) (r0 : flt K (rzero (ring K)) r) (sp : (Forall (t : (rel (ring K))) (i : fle K (rzero (ring K)) t) (j : fle K t (rone (ring K))) -> Id (rel (ring K)) (g (c t) (c1 t) (c1 t)) (rmul (ring K) r r)))
+    (S : Sets (rel (ring K))) (oS : IsNormOpen K (fieldNormed K) S) (S0 : S (rzero (ring K))) (X X1 Y Y1 : Path K E) (hX : HasVelocityOn K E S X X1) (gX : FollowsMaps K E S (alongCurve K E G X X1) X1)
+    (hY : HasVelocityOn K E S Y Y1) (gY : FollowsMaps K E S (alongCurve K E G Y Y1) Y1) (pa0 : Id (rel (ring K)) (g (c (rzero (ring K))) (xi (rzero (ring K))) (c1 (rzero (ring K)))) (rzero (ring K)))
+    (pa1 : Id (rel (ring K)) (g (c (rone (ring K))) (xi (rone (ring K))) (c1 (rone (ring K)))) (rzero (ring K)))
+    (p : (Pi (r u : (rel (ring K))) -> (el (vecs H)))) (ds dt : (el (vecs H))) (gr : IsGrid K H p ds dt) (sm : (Forall (y : (rel (ring K))) -> IsSmooth K (fieldNormed K) H (allPoints K (fieldNormed K)) (p y)))
+    (v : StartsAs K H E C p c xi) (ins : (Forall (t : (rel (ring K))) (i : T t) -> Q (p (rzero (ring K)) t)))
+    (q0 : (Forall (y : (rel (ring K))) (i : S y) -> Q (p y (rzero (ring K))))) (q1 : (Forall (y : (rel (ring K))) (i : S y) -> Q (p y (rone (ring K)))))
+    (e0' : (Forall (y : (rel (ring K))) (i : S y) -> Id (el (vecs E)) (C (p y (rzero (ring K)))) (X y))) (e1' : (Forall (y : (rel (ring K))) (i : S y) -> Id (el (vecs E)) (C (p y (rone (ring K)))) (Y y))) ;
+open normed_signs K ;
+
+# ---- the lengths, if both ends move on geodesics ----
+Schema ends_go_straight : EndsStraight K H E G C D DD p ds 0 0 1 :=
+  (both (ambientSecond K H E G C D DD ((p 0) 0) ds ds =_E 0_E) (ambientSecond K H E G C D DD ((p 0) 1) ds ds =_E 0_E)
+    (side_is_straight K H E hH hE Q W C D DD pa (fn (r : Scalar) => (p r) 0) ds (fn (r : Scalar) => ((fst (snd gr)) r) 0) S oS q0 X X1 e0' hX G gX 0 S0)
+    (side_is_straight K H E hH hE Q W C D DD pa (fn (r : Scalar) => (p r) 1) ds (fn (r : Scalar) => ((fst (snd gr)) r) 1) S oS q1 Y Y1 e1' hY G gY 0 S0)) ;
+Schema moved_index (I : Scalar) (i0 : IsIntegral K (fn (t : Scalar) => ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I) : IsIntegral K (fn (t : Scalar) => ((g (C ((p 0) t))) (ambientSecond K H E G C D DD ((p 0) t) dt ds)) (ambientSecond K H E G C D DD ((p 0) t) dt ds) - ((g (C ((p 0) t))) (curvatureAt K E G GG (C ((p 0) t)) ((D ((p 0) t)) ds) ((D ((p 0) t)) dt) ((D ((p 0) t)) dt))) ((D ((p 0) t)) ds)) 0 1 I :=
+  (integral_same K (fn (t : Scalar) => ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) (fn (t : Scalar) => ((g (C ((p 0) t))) (ambientSecond K H E G C D DD ((p 0) t) dt ds)) (ambientSecond K H E G C D DD ((p 0) t) dt ds) - ((g (C ((p 0) t))) (curvatureAt K E G GG (C ((p 0) t)) ((D ((p 0) t)) ds) ((D ((p 0) t)) dt) ((D ((p 0) t)) dt))) ((D ((p 0) t)) ds)) 0 1
+    (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (eq_sym Scalar ((fn (t : Scalar) => ((g (C ((p 0) t))) (ambientSecond K H E G C D DD ((p 0) t) dt ds)) (ambientSecond K H E G C D DD ((p 0) t) dt ds) - ((g (C ((p 0) t))) (curvatureAt K E G GG (C ((p 0) t)) ((D ((p 0) t)) ds) ((D ((p 0) t)) dt) ((D ((p 0) t)) dt))) ((D ((p 0) t)) ds)) t) ((fn (t : Scalar) => ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) t)
+      (integrand_of_equal K E g G GG (C ((p 0) t)) (c t) (ambientSecond K H E G C D DD ((p 0) t) dt ds) (P t) ((D ((p 0) t)) ds) (xi t) ((D ((p 0) t)) dt) (c1 t) ((fst v) t)
+        (varied_covariant K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc G rx t (((insT t) i) j)) (varied_field K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc t (((insT t) i) j)) (varied_velocity K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc t (((insT t) i) j))))) I i0) ;
+Schema start_row_speed (t : Scalar) (i : 0 <= t) (j : t <= 1) : (fn (x : Vec H) => ((g (C x)) ((D x) dt)) ((D x) dt)) ((p 0) t) = r * r :=
+  (calc (fn (x : Vec H) => ((g (C x)) ((D x) dt)) ((D x) dt)) ((p 0) t) = ((g (c t)) (c1 t)) (c1 t) by (form_of_equal K E g (C ((p 0) t)) (c t) ((D ((p 0) t)) dt) (c1 t) ((D ((p 0) t)) dt) (c1 t) ((fst v) t)
+      (varied_velocity K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc t (((insT t) i) j)) (varied_velocity K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc t (((insT t) i) j))) = r * r by ((sp t) i) j) ;
+Schema moved_rows (I : Scalar) (i0 : IsIntegral K (fn (t : Scalar) => ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I) (e : Scalar) (e0 : 0 < e)
+    : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (C ((p y) 0)) (C ((p y) 1)) L) (r * L <= r * r + half * (I + e) * (y * y))))) :=
+  (rows_are_short em K complete H E hH hE Q W C D DD pa g G lc uc uk p ds dt gr sm r r0 GG hG dG (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => (ins t) (((insT t) i) j))
+    (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => start_row_speed em K complete H E hH hE Q W C D DD pa g G lc GG hG dG uc uk T oT insT c c1 xi P hc geo rx r r0 sp S oS S0 X X1 Y Y1 hX gX hY gY pa0 pa1 p ds dt gr sm v ins q0 q1 e0' e1' t i j)
+    (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) => varied_geodesic K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc G geo t (((insT t) i) j))
+    (ends_go_straight em K complete H E hH hE Q W C D DD pa g G lc GG hG dG uc uk T oT insT c c1 xi P hc geo rx r r0 sp S oS S0 X X1 Y Y1 hX gX hY gY pa0 pa1 p ds dt gr sm v ins q0 q1 e0' e1')
+    (calc ((g (C ((p 0) 0))) ((D ((p 0) 0)) ds)) ((D ((p 0) 0)) dt) = ((g (c 0)) (xi 0)) (c1 0) by (form_of_equal K E g (C ((p 0) 0)) (c 0) ((D ((p 0) 0)) ds) (xi 0) ((D ((p 0) 0)) dt) (c1 0) ((fst v) 0)
+        (varied_field K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc 0 (((insT 0) (fle_refl K 0)) (fst (fzero_lt_one K)))) (varied_velocity K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc 0 (((insT 0) (fle_refl K 0)) (fst (fzero_lt_one K))))) = 0 by pa0)
+    (calc ((g (C ((p 0) 1))) ((D ((p 0) 1)) ds)) ((D ((p 0) 1)) dt) = ((g (c 1)) (xi 1)) (c1 1) by (form_of_equal K E g (C ((p 0) 1)) (c 1) ((D ((p 0) 1)) ds) (xi 1) ((D ((p 0) 1)) dt) (c1 1) ((fst v) 1)
+        (varied_field K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc 1 (((insT 1) (fst (fzero_lt_one K))) (fle_refl K 1))) (varied_velocity K H E hH hE Q W C D DD pa p ds dt gr T oT c c1 xi P v ins hc 1 (((insT 1) (fst (fzero_lt_one K))) (fle_refl K 1)))) = 0 by pa1)
+    I (moved_index em K complete H E hH hE Q W C D DD pa g G lc GG hG dG uc uk T oT insT c c1 xi P hc geo rx r r0 sp S oS S0 X X1 Y Y1 hX gX hY gY pa0 pa1 p ds dt gr sm v ins q0 q1 e0' e1' I i0) e e0) ;
+Schema short_between_ends (I : Scalar) (i0 : IsIntegral K (fn (t : Scalar) => ((g (c t)) (P t)) (P t) - ((g (c t)) (curvatureAt K E G GG (c t) (xi t) (c1 t) (c1 t))) (xi t)) 0 1 I) (e : Scalar) (e0 : 0 < e) : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (X y) (Y y) L) (r * L <= r * r + half * (I + e) * (y * y))))) :=
+  (exists_elim (d1. x. (exists_elim (d2. s. (exists_elim (d. w. (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (X y) (Y y) L) (r * L <= r * r + half * (I + e) * (y * y))))) d (both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (Exists (L : Scalar) * Both (CurvePiece K E W g (X y) (Y y) L) (r * L <= r * r + half * (I + e) * (y * y)))) (fst w)
+      (fn (y : Scalar) (y0 : 0 <= y) (l : y < d) => ((fn (iS : S y) =>
+          (transport (Vec E) (a. (Exists (L : Scalar) * Both (CurvePiece K E W g a (Y y) L) (r * L <= r * r + half * (I + e) * (y * y)))) (C ((p y) 0)) (X y) ((e0' y) iS)
+            (transport (Vec E) (a. (Exists (L : Scalar) * Both (CurvePiece K E W g (C ((p y) 0)) a L) (r * L <= r * r + half * (I + e) * (y * y)))) (C ((p y) 1)) (Y y) ((e1' y) iS)
+              (((snd x) y) y0 (flt_le_trans K y d d1 l (fst (snd w)))))))
+        ((snd s) y (flt_eq K y (|y - 0|) d2 d2 (distance_from_zero K y y0) (refl d2) (flt_le_trans K y d d2 l (snd (snd w))))))))))
+      (smaller_above K d1 d2 0 (fst x) (fst s)))) ((oS 0) S0)))
+    (moved_rows em K complete H E hH hE Q W C D DD pa g G lc GG hG dG uc uk T oT insT c c1 xi P hc geo rx r r0 sp S oS S0 X X1 Y Y1 hX gX hY gY pa0 pa1 p ds dt gr sm v ins q0 q1 e0' e1' I i0 e e0)) ;
+
+End ;
