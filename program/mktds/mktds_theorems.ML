@@ -12,6 +12,12 @@ use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_contentual_proofs.ML";
+use "mktds/mktds_inner_examples.ML";
+use "mktds/mktds_inner_schemes.ML";
+use "mktds/mktds_invariant_steps.ML";
+use "mktds/mktds_invariant_conclusions.ML";
+use "mktds/mktds_inner_run_values.ML";
+use "mktds/mktds_uniform_selector.ML";
 use "mktds/mktds_quantifier_prefix.ML";
 use "mktds/mktds_number_functions.ML";
 use "mktds/mktds_natural_numerals.ML";
@@ -145,6 +151,36 @@ struct
             MKTDSContentualProofs.what_a_proof_proves_is_true),
            ("truth_excludes_falsity", "if PA proves that each formula that u proves is true, it proves that u is no proof of falsity",
             MKTDSContentualProofs.truth_excludes_falsity),
+           ("invariant_starts_in_arithmetic", "PA proves: the first truth formula meets Tarski's conditions for each formula with the number 0",
+            hd MKTDSInvariantSteps.starts),
+           ("invariant_goes_up_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, next_truth(p, t) meets them up to z + 1",
+            hd MKTDSInvariantSteps.letter_goes_up),
+           ("invariant_is_kept_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, so does next_truth(p, t)",
+            hd MKTDSInvariantSteps.letter_is_kept),
+           ("invariant_ends_in_arithmetic", "PA proves for any formula t: if t meets Tarski's conditions up to z, z is no proof of falsity",
+            MKTDSInvariantConclusions.letter_ends),
+           ("programs_are_total_in_arithmetic", "PA proves for each program on trees that it has exactly one result for each tree",
+            MKTDSInnerRunValues.programs_are_total_in_arithmetic),
+           ("uniform_selector_exists", "Section 3 of the paper: one primitive recursive selector s, for which PA proves for all x at once that s(x) is a proof of 'x is no proof of falsity', and s(n) is one for each numeral n",
+            MKTDSUniformSelector.uniform_selector_exists),
+           ("uniform_selector_is_primitive_recursive", "the same selector as a primitive recursive function on the numerals",
+            MKTDSUniformSelector.uniform_selector_is_primitive_recursive),
+           ("double_negation_selected_in_arithmetic", "Example 3 in PA: PA proves for all trees x at once that the term s(x) is a proof of 'x implies not not x'",
+            MKTDSInnerExamples.double_negation_selected_in_arithmetic),
+           ("double_negation_selected_only_for_trees", "PA proves: if s(x) is a proof of 'x implies not not x', x is the number of a tree",
+            MKTDSInnerExamples.double_negation_selected_only_for_trees),
+           ("double_negation_term_is_right", "PA proves that the term s at the quotation of a is the quotation of the explicit proof for a",
+            MKTDSInnerExamples.double_negation_term_is_right),
+           ("double_negation_selector_is_primitive_recursive", "the selector of the double negation law is primitive recursive",
+            MKTDSInnerExamples.double_negation_selector_is_primitive_recursive),
+           ("strong_proof_gives_selector_in_arithmetic", "Proposition 2(i) in PA: from a proof of 'for all n, a' PA proves that for each n exactly one number is s(n), and it is a proof of a at the numeral of n",
+            MKTDSInnerSchemes.strong_proof_gives_selector_in_arithmetic),
+           ("strongly_provable_scheme_has_selector", "if PA proves 'for all n, a', the scheme a(0), a(1), ... has a selector that PA verifies",
+            MKTDSInnerSchemes.strongly_provable_scheme_has_selector),
+           ("numerals_are_quoted", "PA proves that the quotation of a numeral n is the numeral of n", MKTDSInnerSchemes.numerals_are_quoted),
+           ("instance_term_is_right", "PA proves that its term for the selected proof gives the quotation of this proof", MKTDSInnerSchemes.instance_term_is_right),
+           ("strong_selector_is_primitive_recursive", "the selector of a strongly provable scheme is primitive recursive",
+            MKTDSInnerSchemes.strong_selector_is_primitive_recursive),
            ("deduction_theorem_for_classes", "a theory with a class z of axioms proves c exactly if the theory proves k --> c for a conjunction k of members of z",
             MKTDSAddedAxioms.deduction_theorem),
            ("proofs_of_set_theory", "set_theory, which is ZF with numbers, proves c exactly if some w is a proof of c from its axioms",
