@@ -13,7 +13,7 @@
 # - base_set_from_open, open_from_base_sets: W is open exactly if for each c in W there is a set U with IsLimitBaseSet and c + U in W. This is the topology of
 #   the Definition 3.39.
 #
-# The notes also mention that V is complete if the A n are; they give no proof, and it is not proved here.
+# The notes also mention that V is complete if the A n are; they give no proof; it is proved in strict_limit_complete.obt.
 use "strict_limit.obt" ;
 use "separating_hyperplane.obt" ;
 
