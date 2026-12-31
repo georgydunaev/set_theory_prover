@@ -221,9 +221,9 @@ Schema sine_index_slope (w0 : 0 < w) (t : Scalar) : HasSlopeAt K (fieldNormed K)
   (transport (z. HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => l *
     (0 + t * (half * (w * w - kap)) + half * (w * w + kap) * inv w * (Si (w * t) * Co (w * t)))) t z)
     (sine_index_value em complete cs kap l w0 ((fst (snd (snd (snd (snd cs))))) (w * t)))
-    (scale_slope l
+    (scaled_slope_at l
       (slope_plus finite_like_field
-        (line_slope 0 (half * (w * w - kap)) t) (scale_slope (half * (w * w + kap) * inv w)
+        (line_slope 0 (half * (w * w - kap)) t) (scaled_slope_at (half * (w * w + kap) * inv w)
           (slope_stretched finite_like_field
             (fast_sine_slope cs w t) (fast_cosine_slope cs w t)))))) ;
 Schema sine_starts_at_zero : Si (w * 0) = 0 := (eq_trans (eq_map (z. Si z) (calc w * 0 = 0 by algebra))

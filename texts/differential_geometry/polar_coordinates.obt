@@ -51,22 +51,10 @@ Schema warped_smooth (sq : IsSmooth K (normedProduct K E F) (fieldNormed K) D q)
   (fn (v w : Vec (normedProduct K E F)) => (weighted_constant_smooth sq)) ;
 Schema warped_symmetric : FormSymmetric K (normedProduct K E F) D (fn (x v w : Vec (normedProduct K E F)) => sumForm K E F A B (q x) v w) :=
   (fn (x : Vec (normedProduct K E F)) (i : D x) (v w : Vec (normedProduct K E F)) => (sum_form_symmetric hE hF mA mB)) ;
-Schema warped_first_same (s : Scalar) (a b : Vec (normedProduct K E F))
-  (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) : fst a =_E fst b :=
-    (((((snd (snd mA)) (fst a)) refl (fst a)) (fst b))
-      (fn (w : Vec E) => (eq_trans
-          (eq_sym Scalar (sumForm K E F A B s a (vpair K E F w 0_F)) ((A (fst a)) w) (only_first hE hF mA mB s (fst a) w (snd a)))
-          (eq_trans (h (vpair K E F w 0_F))
-            (only_first hE hF mA mB s (fst b) w (snd b)))))) ;
-Schema warped_second_same (s : Scalar) (s0 : s ≠ 0) (a b : Vec (normedProduct K E F))
-  (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) : snd a =_F snd b :=
-  (((((snd (snd mB)) (snd a)) refl (snd a)) (snd b))
-    (fn (w : Vec F) => (fmul_cancel s0 (second_scaled_same hE hF mA mB h)))) ;
 Schema warped_separates : FormSeparates K (normedProduct K E F) D (fn (x v w : Vec (normedProduct K E F)) => sumForm K E F A B (q x) v w) :=
   (fn (x : Vec (normedProduct K E F)) (i : D x) (a b : Vec (normedProduct K E F))
     (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B (q x) a w = sumForm K E F A B (q x) b w)) =>
-    (sum_pair_eq (warped_first_same hE hF mA mB nz h)
-      (warped_second_same hE hF mA mB nz ((nz x) i) h))) ;
+    (sum_separates hE hF mA mB ((nz x) i) h)) ;
 Schema warped_is_metric (sq : IsSmooth K (normedProduct K E F) (fieldNormed K) D q) : IsMetric K (normedProduct K E F) D
   (fn (x v w : Vec (normedProduct K E F)) => sumForm K E F A B (q x) v w) :=
   (both

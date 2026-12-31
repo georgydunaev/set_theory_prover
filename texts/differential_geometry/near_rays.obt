@@ -49,11 +49,6 @@ Schema follows_then (a : I) (x v : Vec E) (t : Scalar) (b : I) (y u : Vec E) (s 
         (fn (gam' : (Pi (t : Scalar) -> M)) (ray' : IsUnitRay K M E I (i. c i) g G gam') (n : (StateNear K M E I (i. c i) g G a gam' t x v r)) =>
         ((snd x1) gam' ray' ((snd x2) gam' ray' n))))))
     (h r1 (fst x1)))) (k e e0))) ;
-Schema place_at_state (a : I) (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (x v : Vec E) (h : (HasState K M E I (i. c i) g G a gam t x v)) :
-  (AtPlace K M E I (i. c i) a (gam t) x) :=
-  (exists_elim (X. y1. (exists_elim (V. y2. (exists_elim (d. y. (transport (z. (AtPlace K M E I (i. c i) a (gam t) z)) (fst (snd y))
-    (transport (r. (AtPlace K M E I (i. c i) a (gam r) (X 0))) (zero_plus t)
-      ((snd (snd (fst y))) 0 (zero_within (fst (fst (fst y)))))))) y2)) y1)) h) ;
 Schema near_state (a : I) (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (x v z w : Vec E) (e : Scalar) (h : (HasState K M E I (i. c i) g G a gam t z w))
   (l : |z -_E x|_E < e) (l' : |w -_E v|_E < e) : (StateNear K M E I (i. c i) g G a gam t x v e) :=
   (exists_intro z

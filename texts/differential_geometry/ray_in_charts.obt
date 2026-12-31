@@ -213,6 +213,11 @@ Schema state_of (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (X V : Path K E) (d 
     (exists_intro V
       (exists_intro d
         (both h (both e f))))) ;
+Schema place_at_state (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (x v : Vec E) (h : (HasState K M E I (i. c i) g G a gam t x v)) :
+  (AtPlace K M E I (i. c i) a (gam t) x) :=
+  (exists_elim (X. y1. (exists_elim (V. y2. (exists_elim (d. y. (transport (z. (AtPlace K M E I (i. c i) a (gam t) z)) (fst (snd y))
+    (transport (r. (AtPlace K M E I (i. c i) a (gam r) (X 0))) (zero_plus t)
+      ((snd (snd (fst y))) 0 (zero_within (fst (fst (fst y)))))))) y2)) y1)) h) ;
 
 End ;
 
@@ -359,10 +364,6 @@ Schema steady_in_chart (s : Scalar) (i : al < s) (j : s < be) (X V : Path K E) (
               (snd (snd (snd x))) l (zero_within (fst x))
               (time_at_state pr rm lk ray geo time_apart p)))))))))
     (room_for_step pr rm lk ray t geo (fst (fst h)) i j)) ;
-Schema place_in_state (s : Scalar) (p v : Vec E) (h : (HasState K M E I (i. c i) g G a gam s p v)) : (AtPlace K M E I (i. c i) a (gam s) p) :=
-  (exists_elim (X. y1. (exists_elim (V. y2. (exists_elim (d. y. (transport (z. (AtPlace K M E I (i. c i) a (gam s) z)) (fst (snd y))
-    (transport (r. (AtPlace K M E I (i. c i) a (gam r) (X 0))) (zero_plus s)
-      ((snd (snd (fst y))) 0 (zero_within (fst (fst (fst y)))))))) y2)) y1)) h) ;
 Schema not_there (s : Scalar) (j : I) (X V : Path K E) (d : Scalar) (h : (RayNear K M E I (i. c i) g G j gam (t + s) X V d)) (e : Scalar)
   (far : (Forall (u : Scalar) (l : |u - 0| < e) (y : Vec E) (h : (((HasPlace K M E I (i. c i) j a X) u) y)) -> e <= |y -_E Z s|_E)) (r : Scalar)
   (l1 : |r - s| < d) (l2 : |r - s| < e) (l3 : |Z r -_E Z s|_E < e) (p : (HasState K M E I (i. c i) g G a gam (t + r) (Z r) (Z' r))) : False :=
@@ -372,7 +373,7 @@ Schema not_there (s : Scalar) (j : I) (X V : Path K E) (d : Scalar) (h : (RayNea
         (point_at_place irr
           (eq_sym w)
           (transport (z. (AtPlace K M E I (i. c i) a (gam z) (Z r))) (calc t + r = t + s + (r - s) by algebra)
-            (place_in_state pr rm lk ray t geo p))))))
+            (place_at_state p))))))
     ((snd (snd h)) (r - s) l1)) ;
 Schema steady_if_never (s q : Scalar) (q0 : 0 < q) (no : (Forall (r : Scalar) (l : |r - s| < q)
   (p : (HasState K M E I (i. c i) g G a gam (t + r) (Z r) (Z' r))) -> False)) : SteadyNear K (s. (HasState K M E I (i. c i) g G a gam (t + s) (Z s) (Z' s))) s

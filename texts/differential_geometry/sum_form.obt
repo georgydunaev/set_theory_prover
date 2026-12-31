@@ -4,7 +4,7 @@
 #   lorentzForm            v_0 w_0 + v_1 w_1 - v_2 w_2 on the triples (v_0, (v_1, v_2)). Its surface <x, x> = 1 is the pseudosphere S^2_1(1) (Definition 4.4.9)
 #
 # Main statements:
-#   sum_is_metric          the sum of two metrics is a metric, if s s = 1
+#   sum_is_metric          the sum of two metrics is a metric, if s is not 0
 #   lorentz_is_metric      the form lorentzForm is a metric
 #   pseudosphere_not_joined   the counterexample to Lemma 4.4.22 of the notes: a point y with <y, y> = 1 that no geodesic of the surface joins to (1, (0, 0))
 #
@@ -77,7 +77,7 @@ Schema only_second (a : Vec E) (b w : Vec F) : sumForm K E F A B s (vpair K E F 
   (eq_trans
     (eq_map (p. p + s * ((B b) w)) (linear_zero (metric_linear_right K E (allPoints K E) (fn (x : Vec E) => A) mA a refl a)))
     (calc 0 + s * ((B b) w) = s * ((B b) w) by algebra)) ;
-Schema same_first_part (u : s * s = 1) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) : fst a =_E fst b :=
+Schema same_first_part (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) : fst a =_E fst b :=
     (((((snd (snd mA)) (fst a)) refl (fst a)) (fst b))
       (fn (w : Vec E) => (eq_trans
           (eq_sym (only_first hE hF mA mB s (fst a) w (snd a)))
@@ -86,13 +86,14 @@ Schema second_scaled_same (a b : Vec (normedProduct K E F)) (h : (Forall (w : Ve
   (eq_trans
     (eq_sym (only_second hE hF mA mB s (fst a) (snd a) w))
     (eq_trans (h (vpair K E F 0_E w)) (only_second hE hF mA mB s (fst b) (snd b) w))) ;
-Schema unscaled_same (u : s * s = 1) (p q : Scalar) (e : s * p = s * q) : p = q :=
-  (eq_trans (eq_sym (cancel_left u)) (eq_trans (eq_map (z. s * z) e) (cancel_left q u))) ;
-Schema same_second_part (u : s * s = 1) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) : snd a =_F snd b :=
+Schema same_second_part (s0 : s ≠ 0) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) :
+  snd a =_F snd b :=
   (((((snd (snd mB)) (snd a)) refl (snd a)) (snd b))
-    (fn (w : Vec F) => (unscaled_same hE hF mA mB u (second_scaled_same hE hF mA mB h)))) ;
-Schema sum_separates (u : s * s = 1) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) : Id (PairOf K E F) a b := (sum_pair_eq (same_first_part hE hF mA mB u h) (same_second_part hE hF mA mB u h)) ;
-Schema sum_is_metric (u : s * s = 1) : IsMetric K (normedProduct K E F) (allPoints K (normedProduct K E F)) (fn (x : Vec (normedProduct K E F)) => (fn (v w : Vec (normedProduct K E F)) => sumForm K E F A B s v w)) :=
+    (fn (w : Vec F) => (fmul_cancel s0 (second_scaled_same hE hF mA mB h)))) ;
+Schema sum_separates (s0 : s ≠ 0) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) :
+  Id (PairOf K E F) a b :=
+  (sum_pair_eq (same_first_part hE hF mA mB h) (same_second_part hE hF mA mB s0 h)) ;
+Schema sum_is_metric (s0 : s ≠ 0) : IsMetric K (normedProduct K E F) (allPoints K (normedProduct K E F)) (fn (x : Vec (normedProduct K E F)) => (fn (v w : Vec (normedProduct K E F)) => sumForm K E F A B s v w)) :=
   (both
     (both
       (fn (x : Vec (normedProduct K E F)) (j : (allPoints K (normedProduct K E F)) x) =>
@@ -101,7 +102,7 @@ Schema sum_is_metric (u : s * s = 1) : IsMetric K (normedProduct K E F) (allPoin
       (fn (v w : Vec (normedProduct K E F)) => (smooth_constant K (normedProduct K E F) (fieldNormed K) (allPoints K (normedProduct K E F)) (sumForm K E F A B s v w))))
     (both
       (fn (x : Vec (normedProduct K E F)) (j : (allPoints K (normedProduct K E F)) x) (v w : Vec (normedProduct K E F)) => (sum_form_symmetric hE hF mA mB))
-      (fn (x : Vec (normedProduct K E F)) (j : (allPoints K (normedProduct K E F)) x) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) => (sum_separates hE hF mA mB u h)))) ;
+      (fn (x : Vec (normedProduct K E F)) (j : (allPoints K (normedProduct K E F)) x) (a b : Vec (normedProduct K E F)) (h : (Forall (w : Vec (normedProduct K E F)) -> sumForm K E F A B s a w = sumForm K E F A B s b w)) => (sum_separates hE hF mA mB s0 h)))) ;
 
 End ;
 
@@ -119,11 +120,11 @@ abbrevTerm planeForm (v w : Vec (numberPlane K)) : Scalar := sumForm K (fieldNor
 # Example: <(0, (0, 1)), (0, (0, 1))> = -1.
 abbrevTerm lorentzForm (v w : Vec (numberTriples K)) : Scalar := sumForm K (fieldNormed K) (numberPlane K) (fn (a b : Scalar) => a * b) (fn (v w : Vec (numberPlane K)) => planeForm K v w) 1 v w ;
 Schema plane_is_metric : IsMetric K (numberPlane K) (allPoints K (numberPlane K)) (fn (x : Vec (numberPlane K)) => (fn (v w : Vec (numberPlane K)) => planeForm K v w)) :=
-  (sum_is_metric finite_like_field finite_like_field (product_is_metric K) (product_is_metric K) (calc (-1) * (-1) = 1 by algebra)) ;
+  (sum_is_metric finite_like_field finite_like_field (product_is_metric K) (product_is_metric K) (unit_not_zero (calc (-1) * (-1) = 1 by algebra))) ;
 Schema plane_finite : FiniteLike K (numberPlane K) := (finite_like_product finite_like_field finite_like_field) ;
 Schema triples_finite : FiniteLike K (numberTriples K) := (finite_like_product finite_like_field plane_finite) ;
 Schema lorentz_is_metric : IsMetric K (numberTriples K) (allPoints K (numberTriples K)) (fn (x : Vec (numberTriples K)) => (fn (v w : Vec (numberTriples K)) => lorentzForm K v w)) :=
-  (sum_is_metric finite_like_field plane_finite (product_is_metric K) plane_is_metric (calc 1 * 1 = 1 by algebra)) ;
+  (sum_is_metric finite_like_field plane_finite (product_is_metric K) plane_is_metric fone_ne_zero) ;
 Schema plane_value (b c b' c' : Scalar) : planeForm K (vpair K (fieldNormed K) (fieldNormed K) b c) (vpair K (fieldNormed K) (fieldNormed K) b' c') = b * b' + (-1) * (c * c') :=
   (form_on_pairs K (fieldNormed K) (fieldNormed K) finite_like_field finite_like_field (fn (a b : Scalar) => a * b) (fn (a b : Scalar) => a * b) (product_is_metric K) (product_is_metric K) (-1) b b' c c') ;
 Schema lorentz_value (a b c a' b' c' : Scalar) : lorentzForm K (triple K a b c) (triple K a' b' c') = a * a' + b * b' - c * c' :=

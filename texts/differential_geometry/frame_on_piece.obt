@@ -81,7 +81,7 @@ Schema run_primitive (p D : Scalar) (D0 : 0 < D) : IsIntegral K (fn (t : Scalar)
   (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) t) 0 1 (D * Ps (p + D * 1) - D * Ps (p + D * 0)) :=
       (integral_of_slope em K complete (fn (t : Scalar) => D * (rescaled K (fieldNormed K) (laterBy K (fieldNormed K) Ps p) D) t)
         (fn (t : Scalar) => D * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) t) 0 1
-        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => scale_slope D (run_slope dP p D u))
+        (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => scaled_slope_at D (run_slope dP p D u))
         (smooth_is_tame em complete interval_is_open
           (unit_times_within (flt_eq refl group_neg_zero (flt_neg (fzero_lt_one K)))
           (flt_eq gzero_left refl (flt_add 1 (fzero_lt_one K))))
