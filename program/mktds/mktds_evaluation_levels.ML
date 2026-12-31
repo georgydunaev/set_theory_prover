@@ -31,7 +31,8 @@ struct
     fun moved p e th = move p (sym e) th
   in
     (* ---- a tree whose number is a pair ---- *)
-    val pairs_of_trees =                  (* all t in trees. for all points a and b: if the number of t is (a, b), then t is a pair of trees with the numbers a and b *)
+    val pairs_of_trees =                  (* all t in trees. for all points a and b: if the number of t is (a, b), then t is a pair of trees with the
+                                             numbers a and b *)
       let
         val [a, b, t1, t2] = List.map V ["a'", "b'", "t_1", "t_2"]
         val [va, vb, v1, v2] = List.map Var [a, b, t1, t2]
@@ -71,7 +72,8 @@ struct
           | Node ("empty_class", _, _) => use found (constant ht e zero)
           | Node ("singleton", _, [Node ("empty_class", _, _)]) => use found (constant ht e M.sign_one)
           | Node ("singleton", _, [Node ("singleton", _, [p])]) =>
-              go (pair p p) ht e found (fn found => fn th => use found (trans th (M.doubled (case right_side th of Node (_, _, [u, _]) => u | _ => wrong "doubled"))))
+              go (pair p p) ht e found (fn found => fn th => use found (trans th
+                    (M.doubled (case right_side th of Node (_, _, [u, _]) => u | _ => wrong "doubled"))))
           | Node ("pair", _, [p, q]) => split ht (viewed e) (fn (h1, h2) => fn th => fn (e1, e2) =>
               go p h1 e1 found (fn found => fn th1 => go q h2 e2 found (fn found => fn th2 =>
                 use found (trans th (trans (cong (fn w => pair w (element h2)) th1) (cong (pair (right_side th1)) th2))))))
@@ -133,7 +135,8 @@ struct
         val no = notI (mem zero_ zero) (never (assume (mem zero_ zero)))
         val base = by [b0, b1, no, zero_point] (p zero)
         fun after_nothing hq hm = same_class (rest_after (element hq) (element hm) zero) zero
-              (fn h => raa (mem (element h) zero) (never (andE2 (A.out_of h)))) (fn h => raa (mem (element h) (rest_after (element hq) (element hm) zero)) (never h))
+              (fn h => raa (mem (element h) zero) (never (andE2 (A.out_of h))))
+                    (fn h => raa (mem (element h) (rest_after (element hq) (element hm) zero)) (never h))
         fun after_all hq hm = same_points (rest_after (element hq) (element hm) all_) all_ (fn hl =>
               by [is_after hl hq hm all_, hl, point [hl, hq, hm] (pair_ (pair_ (element hq) (element hm)) (element hl))]
                 (iff (mem (element hl) (rest_after (element hq) (element hm) all_)) (mem (element hl) all_)))
@@ -149,7 +152,8 @@ struct
             val hm = new_point ()
             val some_ = (case #2 (F.sides (andE1 w1)) of q => some_member q zero_point (won zero_point i4 zero_point))
             val every = renamed_to (#2 (F.sides (andE2 w1))) (allInI (name_of hm) points (won h_one i3 hm))
-          in andIs [not_some (andE1 w0) (lost zero_point i2), not_all (andE2 w0) (lost h_one i1), impE (iffE2 (andE1 w1)) some_, impE (iffE2 (andE2 w1)) every] end
+          in andIs [not_some (andE1 w0) (lost zero_point i2), not_all (andE2 w0) (lost h_one i1), impE (iffE2 (andE1 w1)) some_, impE (iffE2 (andE2 w1))
+                every] end
       in allInI n omega (W.natural_induction (n, p vn) base step (assume (mem vn omega))) end
 
     (* ---- the theorem ---- *)
@@ -187,7 +191,8 @@ struct
                 val no_form = impE (allInE kept_ ht) no
                 fun same hm = same_points (rest_after (element hq) (element hm) (winning (tree_point c0) ve)) (winning (tree_point c0) ve) (fn hl =>
                       by [after_winning hl hq hm (tree_point c0, ve), is_winning hl (tree_point c0, ve), impE (at_points passed [x, he, hm, hl]) no_form]
-                        (iff (mem (element hl) (rest_after (element hq) (element hm) (winning (tree_point c0) ve))) (mem (element hl) (winning (tree_point c0) ve))))
+                        (iff (mem (element hl) (rest_after (element hq) (element hm) (winning (tree_point c0) ve)))
+                              (mem (element hl) (winning (tree_point c0) ve))))
                 val i = member_of_wins x own
                 val (a, q) = F.sides i
                 val old = use_claim (allInE (other ih) hc) (he, hg)
@@ -196,7 +201,8 @@ struct
                 fun into hm = move (fn w => mem w wins) (sym (same hm)) (assume b)
                 fun out hm th = move (fn w => mem w wins) (same hm) th
                 val j = (case q of
-                    Node ("ExIn", _, _) => iffI (impI q (with_points_ 1 (assume q) (fn hs => fn th => out (hd hs) th))) (impI b (some_member q zero_point (into zero_point)))
+                    Node ("ExIn", _, _) => iffI (impI q (with_points_ 1 (assume q) (fn hs => fn th => out (hd hs) th)))
+                          (impI b (some_member q zero_point (into zero_point)))
                   | _ => let val hm = new_point ()
                          in iffI (impI q (out zero_point (allInE (assume q) zero_point))) (impI b (renamed_to q (allInI (name_of hm) points (into hm)))) end)
               in closed_claim (F.iff_trans i (F.iff_trans j old)) end
@@ -214,7 +220,8 @@ struct
                 val hu = point [py, pd] u
                 fun same (hv, hm) =
                   let val e1 = list (tree_point y0, element hv) ve
-                      val (s, t) = (rest_after (element hq) (pair_ (element hv) (element hm)) (winning u ve), rest_after (element hq) (element hm) (winning (tree_point d0) e1))
+                      val (s, t) = (rest_after (element hq) (pair_ (element hv) (element hm)) (winning u ve), rest_after (element hq) (element hm)
+                            (winning (tree_point d0) e1))
                       val h_vm = point [hv, hm] (pair_ (element hv) (element hm))
                   in same_points s t (fn hl => by [after_winning hl hq h_vm (u, ve), after_winning hl hq hm (tree_point d0, e1),
                        at_points taken_ [py, pd, he, hv, hm, hl]] (iff (mem (element hl) s) (mem (element hl) t))) end
@@ -249,7 +256,8 @@ struct
                           let val s = rest_after zero_ (element hm) (winning (element hu) ve)
                               val e0 = same_class s zero (fn h => raa (mem (element h) zero)
                                     let val hl = andE1 (A.out_of h)
-                                    in notE no (impE (at_points some_needs_a_pair [py, pd, he, hm, hl]) (impE (iffE1 (after_winning hl zero_point hm (element hu, ve))) h)) end)
+                                    in notE no (impE (at_points some_needs_a_pair [py, pd, he, hm, hl])
+                                          (impE (iffE1 (after_winning hl zero_point hm (element hu, ve))) h)) end)
                                     (fn h => raa (mem (element h) s) (MKTDSTruthClasses.not_in_empty h))
                           in move (fn u => mem u w) e0 th end)) end))
                 val back = impI p (with_points_ 1 (assume p) (fn hvs => fn th =>
@@ -284,8 +292,10 @@ struct
                           by [after_winning hl h_one hm (element hu, ve), hl, impE (at_points all_needs_no_pair [py, pd, he, hm, hl]) no]
                             (iff (mem (element hl) s) (mem (element hl) points))))) won_some))) end)
               in finish r (PT.all_wins n1) (F.iff_trans i (F.iff_trans (iffI out back) (iffI (iffE2 j) (iffE1 j)))) end
-            val at_some = L.sigma_induction hn (fn c => wins_if_true c (PT.some_wins n1)) (core (andE2, andE1, zero_point, some_is_passed, some_form_is_kept, andE2)) for_some
-            val at_all = L.pi_induction hn (fn c => wins_if_true c (PT.all_wins n1)) (core (andE1, andE2, h_one, all_is_passed, all_form_is_kept, andE1)) for_all
+            val at_some = L.sigma_induction hn (fn c => wins_if_true c (PT.some_wins n1))
+                  (core (andE2, andE1, zero_point, some_is_passed, some_form_is_kept, andE2)) for_some
+            val at_all = L.pi_induction hn (fn c => wins_if_true c (PT.all_wins n1)) (core (andE1, andE2, h_one, all_is_passed, all_form_is_kept, andE1))
+                  for_all
             fun rebound l th = allInI c l (allInE th (assume (mem vc l)))
           in andI2 (rebound (L.sigma n1) at_some) (rebound (L.pi n1) at_all) end
       in allInI n omega (W.natural_induction (n, p vn) base step (assume (mem vn omega))) end

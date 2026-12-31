@@ -38,7 +38,8 @@ struct
     val sigma_truth_has_level =                        (* (A): for each n, sigma_truth(n) is Sigma_(n + 1) *)
       let val h = allInE (allInE Q.prefix_levels (allInE true_after_is_sigma_one (andE1 (allInE Q.moves_are_plain_terms hn)))) hn
           val n0 = V "n"
-      in allInI n0 omega (allInE (allInI n omega (move (fn w => mem w (L.sigma (Model.next vn))) (sym (unfold [] (sigma_truth vn))) h)) (assume (mem (Var n0) omega))) end
+      in allInI n0 omega (allInE (allInI n omega (move (fn w => mem w (L.sigma (Model.next vn))) (sym (unfold [] (sigma_truth vn))) h))
+            (assume (mem (Var n0) omega))) end
     (* |- code_true_after(moves(n)) in plain_codes; own: andE1 for some_moves, andE2 for all_moves *)
     fun matrix_is_plain hn own =
       let val h = allInE true_after_is_sigma_one (own (allInE Q.moves_are_plain_terms hn))
@@ -59,7 +60,8 @@ struct
         fun p n = conj (without_names (Q.some_moves n)) (without_names (Q.all_moves n))
         fun place y = let fun go i (z :: zs) = if z = y then i else go (i + 1) zs | go _ [] = wrong "place" in go 0 F.all_names end
         fun moved_ e th = move without_names (sym e) th
-        val base = let fun one e = moved_ e (andIs (List.map (fn y => L.absent_from [] y A.pa_zero) bound_names)) in andI2 (one (#some_begins Q.moves)) (one (#all_begins Q.moves)) end
+        val base = let fun one e = moved_ e (andIs (List.map (fn y => L.absent_from [] y A.pa_zero) bound_names)) in andI2 (one (#some_begins Q.moves))
+              (one (#all_begins Q.moves)) end
         fun step hn h =
           let
             val new = parts (length F.all_names) (allInE Q.move_names_are_new hn)
@@ -70,7 +72,8 @@ struct
                   fun other (y, no) = impE (allSetE (other_variable y) (set_of hm)) (notI (eq y m) (notE no (sym (assume (eq y m)))))
                   fun absent (y, no) = L.absent_from [hm, term_, other (y, List.nth (new, place y)), no] y (Q.moved (sign, element hn, t))
               in moved_ (allInE goes_on hn) (andIs (ListPair.map absent (bound_names, parts (length bound_names) (own h)))) end
-          in andI2 (one (Q.some_sign, Q.all_moves (element hn), andE2, #some_goes_on Q.moves)) (one (Q.all_sign, Q.some_moves (element hn), andE1, #all_goes_on Q.moves)) end
+          in andI2 (one (Q.some_sign, Q.all_moves (element hn), andE2, #some_goes_on Q.moves))
+                (one (Q.all_sign, Q.some_moves (element hn), andE1, #all_goes_on Q.moves)) end
       in allInI n omega (W.natural_induction (n, p vn) base step hn) end
     val ht = assume (mem vt L.plain_terms)
     val h_names = assume (without_names vt)
@@ -136,7 +139,8 @@ struct
         val th = F.iff_trans i (symmetric_iff (is_winning hv (vx, ve)))
         val goal = sy "movesDecide" [vh_, code_true_after (moves vn), moves vn, Q.earlier vn, vr, winning vx ve]
       in close_def_with [r1, v1] goal (allI r1 (allI v1 (impIs (List.map concl [h1, same, value_]) th))) end
-    val truths_say_truth =       (* for each n: sigma_truth(n) holds at the number of c and a list <-> c holds at the values of the list, for c in Sigma_n; the same for Pi_n *)
+    val truths_say_truth =       (* for each n: sigma_truth(n) holds at the number of c and a list <-> c holds at the values of the list, for c in
+                                    Sigma_n; the same for Pi_n *)
       let
         val hg = assume (gives ve vs)
         fun one (truth_, moves, own, level) =

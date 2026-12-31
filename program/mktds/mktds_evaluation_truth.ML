@@ -95,11 +95,13 @@ struct
                       let val ths = parts (length ms + 1) th
                           val es = ListPair.map (fn (h', ((_, _, i), e)) => impE (iffE1 (allInE i h')) e) (hs', ListPair.zip (ms, tl ths))
                           fun rest _ [] th = th
-                            | rest done (e :: more) th = rest (done @ [right_side e]) more (move (fn w => eq vv (f' (done @ w :: List.map left_side more))) e th)
+                            | rest done (e :: more) th = rest (done @ [right_side e]) more
+                                  (move (fn w => eq vv (f' (done @ w :: List.map left_side more))) e th)
                       in rest [] es (hd ths) end
                     val out = impI q (with_points_ (length ms) (assume q) with_values_)
                     val e_ = assume (eq vv m)
-                    val back = impI (concl e_) (intro_ q hms (fn q => renamed_to q (andIs (e_ :: List.map (fn (hm, _, i) => impE (iffE2 (allInE i hm)) (refl (element hm))) ms))))
+                    val back = impI (concl e_) (intro_ q hms (fn q => renamed_to q
+                          (andIs (e_ :: List.map (fn (hm, _, i) => impE (iffE2 (allInE i hm)) (refl (element hm))) ms))))
                   in one t (point hms m) (value_, moved t trees_ (F.iff_trans i (iffI out back))) end
               | go ((_, th) :: more) ms = cut_members (th, fn (hm, th) => go more (ms @ [(hm, andE1 th, andE2 th)]))
           in go hts [] end
@@ -111,7 +113,8 @@ struct
            use (one_ A.succ, one_ next, value_of_next, R.value_of_successor), use (two A.plus, two sum, value_of_sum, R.value_of_sum),
            use (two A.times, two product, value_of_product, R.value_of_product)]
       in allInI e points (allI s (impI (concl hg) th)) end
-    fun with_term_value (he, hg) ht use = with_points_ 1 (allInE (impE (allE (case concl hg of Node (_, _, [_, _, s]) => s | _ => vs) (allInE terms_have_values he)) hg) ht)
+    fun with_term_value (he, hg) ht use = with_points_ 1 (allInE (impE (allE (case concl hg of Node (_, _, [_, _, s]) => s | _ => vs)
+          (allInE terms_have_values he)) hg) ht)
           (fn hs => fn th => use (hd hs) (andE1 th, andE2 th))
   end
 end;

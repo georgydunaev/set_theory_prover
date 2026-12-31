@@ -94,7 +94,8 @@ struct
                       (move (fn w => conj (mem w A.terms) (eq (P.point w) v)) (sym same_b) (open_def_with [] b_value))
                 val row_n = at_with [sr, n_set, set_of hm] [r, n_, vm] Model.update_same
                 val n_value = impEs (allInE (allSetE (allE r_m R.value_of_variable) n_set) hm) [h_rm, row_n]
-                val i_eq = impEs (at_with [is_set [n_set] (A.variable n_), set_of b_term, s_rm] [A.variable n_, b, r_m, vm, v] R.holds_equation) [n_value, b_value']
+                val i_eq = impEs (at_with [is_set [n_set] (A.variable n_), set_of b_term, s_rm] [A.variable n_, b, r_m, vm, v] R.holds_equation)
+                      [n_value, b_value']
                 val i_imp = impE (allE r_m (allInE (allInE R.holds_implication eq_code) f_code)) h_rm
                 val e = assume (eq vm v)
                 val in_level = allE r_m (allE s (allInE (allInE (own (allInE truths_say_truth hn)) hc) he))
@@ -123,7 +124,8 @@ struct
       let fun one (k as (truth_, own, level)) =
             let val hc = assume (mem vc (level vn)) val h_list = assume (mem vt lists) val h_covers = assume (covers vt vc)
                 val h_valued = assume (valued vr vt)
-            in allInI c (level vn) (allInI t lists (allI r (impIs [concl h_covers, concl hr, concl h_valued] (is_said k (hn, hc, h_list, h_covers) hr h_valued)))) end
+            in allInI c (level vn) (allInI t lists (allI r (impIs [concl h_covers, concl hr, concl h_valued]
+                  (is_said k (hn, hc, h_list, h_covers) hr h_valued)))) end
       in allInI n omega (andI2 (one sigma_) (one pi_)) end
 
     (* ---- in Peano arithmetic ---- *)
@@ -155,8 +157,10 @@ struct
       in Fr.given_consistency (allInI n omega (andI2 (one sigma_) (one pi_))) end
     val bot_has_each_level =
       let fun at_ e = move (mem code_bot) (sym e) L.bot_is_bounded
-          fun step hn h = let val both = allInE L.levels_grow hn in andI2 (allInE (open_def (andE1 both)) (andE1 h)) (allInE (open_def (andE2 both)) (andE2 h)) end
-      in allInI n omega (W.natural_induction (n, conj (mem code_bot (L.sigma vn)) (mem code_bot (L.pi vn))) (andI2 (at_ L.sigma_begins) (at_ L.pi_begins)) step hn) end
+          fun step hn h = let val both = allInE L.levels_grow hn in andI2 (allInE (open_def (andE1 both)) (andE1 h))
+                (allInE (open_def (andE2 both)) (andE2 h)) end
+      in allInI n omega (W.natural_induction (n, conj (mem code_bot (L.sigma vn)) (mem code_bot (L.pi vn)))
+            (andI2 (at_ L.sigma_begins) (at_ L.pi_begins)) step hn) end
     (* n in omega: PA proves for each list t of variables: falsity is not true with the values of t *)
     val falsity_is_not_true =
       let
@@ -178,7 +182,8 @@ struct
         val (t1, t2) = (V "t1'", V "t2'") val (v1, v2) = (Var t1, Var t2)
         val h2 = assume (mem v2 lists)
         fun p u = with_names (fn no => imp no (conj (not_free vz u) (not_free vz v2)))
-        val at_0 = some_member (p A.pa_zero) h2 (allSetI z (let val h = assume (not_free vz v2) in impI (concl h) (andI2 (L.absent_from [sz] vz A.pa_zero) h) end))
+        val at_0 = some_member (p A.pa_zero) h2 (allSetI z (let val h = assume (not_free vz v2) in impI (concl h)
+              (andI2 (L.absent_from [sz] vz A.pa_zero) h) end))
         val hy = assume (mem vy listed_names)
         fun step (ht, ih) = cut_members (ih, fn (h3, th) =>
           let val u = longer_list vy (element h3)
@@ -188,7 +193,8 @@ struct
           in some_member (p (longer_list vy vt)) (one_more (hy, h3))
                (allSetI z (impI (concl h) (andI2 (not_in_longer (hy, term_of_list ht, sz) (no, andE1 both)) (andE2 both)))) end)
       in allInI t2 lists (list_induction p at_0 step) end
-    val lists_cover_formulas =    (* c a formula over the plain names without n_ as a free variable: some t in variable_lists has all variables that are free in c *)
+    val lists_cover_formulas =    (* c a formula over the plain names without n_ as a free variable: some t in variable_lists has all variables that
+                                     are free in c *)
       let
         val not_n = assume (neg (eq vz n_))
         fun p u = with_names (fn no => imps [concl not_n, no] (not_free vz u))

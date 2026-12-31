@@ -92,7 +92,8 @@ struct
           [(7, fn us => [vx, vy, ve] @ us), (8, fn us => [vx, vy, ve] @ us)]
     val value_of_falsity = condition [e, v] (symbol "code_bot" [], ve, zero_, vv) (eq vv zero_) [(9, fn _ => [ve])]
     val value_of_implication = condition [x, y, e, v] (symbol "code_imp" [vx, vy], ve, zero_, vv)
-          (disj (conj (eq vv one_) (value_ vx ve zero_)) (disj (conj (eq vv one_) (value_ vy ve one_)) (conjs [eq vv zero_, value_ vx ve one_, value_ vy ve zero_])))
+          (disj (conj (eq vv one_) (value_ vx ve zero_)) (disj (conj (eq vv one_) (value_ vy ve one_))
+                (conjs [eq vv zero_, value_ vx ve one_, value_ vy ve zero_])))
           (List.map (fn i => (i, fn _ => [vx, vy, ve])) [10, 11, 12])
     val value_of_bounded_all = condition [y, z, u, x, e, v] (symbol F.bounded_all [vy, vz, vu, vx], ve, zero_, vv)
           (disj (ex_in m points (conjs [eq vv one_, value_ vu ve vm, all_evaluated (vy, vz, vx, ve, vm)]))

@@ -99,7 +99,8 @@ struct
           in decided_by c trees_ (with_term_value (he, hg) t_term (fn hm => fn (value_, it) =>
                let
                  val m = element hm
-                 val j = impEs (alls [vs, m] (allInE (allInE (allInE (allInE MKTDSValuesAgreement.holds_bounded_all hy) hz) ht) (plain_bounded hc))) [hs, value_]
+                 val j = impEs (alls [vs, m] (allInE (allInE (allInE (allInE MKTDSValuesAgreement.holds_bounded_all hy) hz) ht) (plain_bounded hc)))
+                       [hs, value_]
                  val p = right_side j
                  val says = says_whether p vv
                  (* the values of the part c0 when the bounded variables have the values of hv and hw *)

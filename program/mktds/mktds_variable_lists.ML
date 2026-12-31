@@ -39,7 +39,8 @@ struct
       conj (mem A.pa_zero vr) (all_in y listed_names (all_in t vr (mem (longer_list (Var y) (Var t)) vr))) end)
     val () = define_term ("variable_lists", [], least "isVariableListClosed")
     val lists = sy "variable_lists" []
-    val () = define_form ("coversVariablesOf", ["t", "c"], let val z = V "z" in all_set z (imp (not_free (Var z) (Var (V "t"))) (not_free (Var z) (Var (V "c")))) end)
+    val () = define_form ("coversVariablesOf", ["t", "c"], let val z = V "z" in all_set z
+          (imp (not_free (Var z) (Var (V "t"))) (not_free (Var z) (Var (V "c")))) end)
     fun covers t c = sy "coversVariablesOf" [t, c]
 
     (* ---- members ---- *)

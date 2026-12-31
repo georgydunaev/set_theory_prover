@@ -42,7 +42,8 @@ struct
       let val xs = List.map V (#variables r) val us = List.map Var xs
       in somes_ xs (conjs (eq n0 (entry_number in_points (#made r in_points us)) :: List.map (fact_in set_) (#needs r in_points us))) end
     fun disjs [p] = p | disjs (p :: ps) = disj p (disjs ps) | disjs [] = wrong "disjs"
-    val () = List.app (fn (_, short, rules) => define_form (short, ["h", "n", "a", "b", "c"], disjs (List.map (fn r => rule_says r vn (va, vb, vc)) rules))) kinds
+    val () = List.app (fn (_, short, rules) => define_form (short, ["h", "n", "a", "b", "c"], disjs
+          (List.map (fn r => rule_says r vn (va, vb, vc)) rules))) kinds
     fun kind_step short n (a, b, c) = sy short [vh_, n, a, b, c]
     fun step n set_ = disjs (List.map (fn (_, short, _) => kind_step short n set_) kinds)
     val () = define_form ("isEvaluationIn", ["h", "a", "b", "c"], all_in n points (imp (entry vn (va, vb, vc)) (step vn (va, vb, vc))))
@@ -81,11 +82,13 @@ struct
             val k' = case k of Node (_, _, [_, k']) => k' | _ => wrong "entry"
             val i2 = without_bounds q2 (ex_in d' points e2) (fn hs => fn th => fn u =>
                        most_intro (u, a) (pt hs (product k' u)) (trans (ring hs (sum u (product k' u)) (product k u)) th))
-            val i = F.iff_and (F.iff_trans i1 (with_symbol (at_most t c) (ex_in d points e1)), F.iff_trans i2 (with_symbol (member_of t (a, b)) (ex_in d' points e2)))
+            val i = F.iff_and (F.iff_trans i1 (with_symbol (at_most t c) (ex_in d points e1)), F.iff_trans i2
+                  (with_symbol (member_of t (a, b)) (ex_in d' points e2)))
           in F.iff_trans i (with_symbol (entry t (a, b, c)) (#2 (F.sides i))) end
       | _ => wrong "entry")
     val () = List.app (fn (f, short) => atom f (fn env => fn q' => 
-        let val q = (case q' of Node (_, _, [_, Node (_, _, [_, Node (_, _, [_, Node (_, _, [_, Node (_, _, [t, _])])])])]) => begins short t | _ => wrong "beginnings")
+        let val q = (case q' of Node (_, _, [_, Node (_, _, [_, Node (_, _, [_, Node (_, _, [_, Node (_, _, [t, _])])])])]) => begins short t | _ =>
+              wrong "beginnings")
             val q0 = body_of q
             val i = without_bounds q' q0 (fn hs => fn e => fn u =>
                       let val (t, w) = (left_side e, right_side e) in move (at_most u) (sym e) (O.most_by [] (u, w)) end)

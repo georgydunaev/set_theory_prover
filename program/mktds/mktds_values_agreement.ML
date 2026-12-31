@@ -27,7 +27,8 @@ struct
       val [vr, vs, vz] = List.map Var [r, s, z]
     in
     fun agree_on c r s = all_set z (disj (eq (row r vz) (row s vz)) (not_free vz c))
-    val free_values_matter =        (* all c in codes. for all sets r and s with the same values for the variables free in c: with_values(c, r) = with_values(c, s) *)
+    val free_values_matter =        (* all c in codes. for all sets r and s with the same values for the variables free in c: with_values(c, r) =
+                                       with_values(c, s) *)
       let
         fun claim c = all r (all s (imps [set vr, set vs, agree_on c vr vs] (eq (W.with_values c vr) (W.with_values c vs))))
         val (sr, ss) = (assume (set vr), assume (set vs))
@@ -47,14 +48,16 @@ struct
                fun e hs = at_with [sy_, hs] [yy, set_name hs] W.values_of_variable
            in enter c (trans (e sr) (trans (cong (W.value_or yy) both) (sym (e ss)))) end),
          Fr.leaf (fn hy =>
-           let fun e hs = at_with [set_of hy, hs] [element hy, set_name hs] W.values_of_constant in enter (code_const (element hy)) (trans (e sr) (sym (e ss))) end),
+           let fun e hs = at_with [set_of hy, hs] [element hy, set_name hs] W.values_of_constant in enter (code_const (element hy))
+                 (trans (e sr) (sym (e ss))) end),
          K.binary (fn (ha, i1) => fn (hb, i2) =>
            let val (a, b) = (element ha, element hb) val c = code_app a b val sets = [set_of ha, set_of hb]
                fun both h = parts_ 1 V'.built_app (sz :: sets) [a, b] h
                val e1 = use i1 (sr, ss, part (c, sets) (andE1 o both, not_free vz a))
                val e2 = use i2 (sr, ss, part (c, sets) (andE2 o both, not_free vz b))
                fun e hs = at_with (sets @ [hs]) [a, b, set_name hs] W.values_of_application
-           in enter c (trans (e sr) (trans (trans (cong (fn w => code_app w (W.with_values b vr)) e1) (cong (code_app (W.with_values a vs)) e2)) (sym (e ss)))) end),
+           in enter c (trans (e sr) (trans (trans (cong (fn w => code_app w (W.with_values b vr)) e1) (cong (code_app (W.with_values a vs)) e2))
+                 (sym (e ss)))) end),
          K.binder (fn hy => fn (ha, i) =>
            let val (yy, a) = (element hy, element ha) val c = code_bind yy a val sets = [set_of hy, set_of ha]
                val old = allSetE (given_ c) sz
@@ -119,7 +122,8 @@ struct
         val i_eq = impEs (alls [P.sum vv vw, vm] (at_with [set_of (code sum), st, ss2] [sum, vt, s2] R.holds_equation)) [sum_value, t_value]
         val i_c = F.iff_trans (impE (allE s2 (allInE (allInE R.holds_implication (code (A.equal sum vt))) (code vd))) h2)
               (R.iff_imp (i_eq, MKTDSExtensionArithmetic.iff_same (R.holds vd s2)))
-        fun quantified (hx, c, h, x) i = F.iff_trans (R.renamed_all x (impE (allE (R.assignment_name h) (allInE (allInE R.holds_universal hx) (plain_ c))) h)) (R.all_iff (x, i))
+        fun quantified (hx, c, h, x) i = F.iff_trans (R.renamed_all x (impE (allE (R.assignment_name h)
+              (allInE (allInE R.holds_universal hx) (plain_ c))) h)) (R.all_iff (x, i))
         val th = quantified (hy, A.forall vz c, hs, v) (quantified (hz, c, h1, w) i_c)
         val u = sy F.bounded_all [vy, vz, vt, vd]
         val th = move (fn w => iff (R.holds w vs) (#2 (F.sides th))) (sym (unfold [] u)) th

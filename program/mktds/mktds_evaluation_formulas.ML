@@ -65,17 +65,20 @@ struct
          (fn t => fn [x, y, e] => [Entry (x, e, #zero t, one_of t), Entry (y, e, #zero t, #zero t)] | _ => wrong "implication"),
        rule ["y", "z", "u", "x", "e", "m"] (fn t => fn [y, z, u, x, e, m] => (#code t F.bounded_all [y, z, u, x], e, #zero t, one_of t) | _ => wrong "bounded")
          (fn t => fn [y, z, u, x, e, m] => [Entry (u, e, #zero t, m), All_true (y, z, x, e, m)] | _ => wrong "bounded"),
-       rule ["y", "z", "u", "x", "e", "v", "w"] (fn t => fn [y, z, u, x, e, v, w] => (#code t F.bounded_all [y, z, u, x], e, #zero t, #zero t) | _ => wrong "bounded")
+       rule ["y", "z", "u", "x", "e", "v", "w"] (fn t => fn [y, z, u, x, e, v, w] => (#code t F.bounded_all [y, z, u, x], e, #zero t, #zero t) | _ =>
+             wrong "bounded")
          (fn t => fn [y, z, u, x, e, v, w] => [Entry (u, e, #zero t, #plus t v w), Entry (splitting t (y, z, x, e, v, w, #zero t))] | _ => wrong "bounded")]
     (* [WHY] Greedy: the moves for one kind of quantifiers go on until the formula begins with no quantifier of this kind, so that one list of moves m serves
        a block of any length. *)
-    fun taken (f, sign) = rule ["y", "x", "e", "v", "m", "s"] (fn t => fn [y, x, e, v, m, s] => (#code t f [y, x], e, move_ t (sign t, #pair t v m) s, one_of t) | _ => wrong f)
+    fun taken (f, sign) = rule ["y", "x", "e", "v", "m", "s"] (fn t => fn [y, x, e, v, m, s] =>
+          (#code t f [y, x], e, move_ t (sign t, #pair t v m) s, one_of t) | _ => wrong f)
           (fn t => fn [y, x, e, v, m, s] => [Entry (x, given t (y, v) e, move_ t (sign t, m) s, one_of t)] | _ => wrong f)
     fun passed (no, sign) = rule ["x", "e", "m", "s"] (fn t => fn [x, e, m, s] => (x, e, move_ t (sign t, m) s, one_of t) | _ => wrong "move")
           (fn t => fn [x, e, m, s] => [no x, Entry (x, e, s, one_of t)] | _ => wrong "move")
     val move_rules =
       [taken ("code_exists", #zero), taken ("code_forall", one_of),
-       rule ["y", "x", "e", "m", "s"] (fn t => fn [y, x, e, m, s] => (#code t "code_forall" [y, x], e, move_ t (one_of t, m) s, one_of t) | _ => wrong "no pair")
+       rule ["y", "x", "e", "m", "s"] (fn t => fn [y, x, e, m, s] => (#code t "code_forall" [y, x], e, move_ t (one_of t, m) s, one_of t) | _ => wrong
+             "no pair")
          (fn _ => fn [y, x, e, m, s] => [No_pair m] | _ => wrong "no pair"),
        passed (No_some, #zero), passed (No_all, one_of)]
 
@@ -105,8 +108,10 @@ struct
     val rule_names = F.places @ [F.u_]
     fun code_rule (r : rule) =
       let val ys = List.take (rule_names, length (#variables r)) val us = List.map v ys
-      in List.foldr (fn (y, c) => below y (v c_) c) (code_and_ (A.equal (v n_) (entry_number in_pa (#made r in_pa us)) :: List.map code_fact (#needs r in_pa us))) ys end
-    val kinds = [("code_term_step", "isTermStepIn", term_rules), ("code_formula_step", "isFormulaStepIn", formula_rules), ("code_move_step", "isMoveStepIn", move_rules)]
+      in List.foldr (fn (y, c) => below y (v c_) c) (code_and_ (A.equal (v n_) (entry_number in_pa (#made r in_pa us)) :: List.map code_fact
+            (#needs r in_pa us))) ys end
+    val kinds = [("code_term_step", "isTermStepIn", term_rules), ("code_formula_step", "isFormulaStepIn", formula_rules),
+          ("code_move_step", "isMoveStepIn", move_rules)]
     val () = List.app (fn (f, _, rules) => define_term (f, [], code_or_ (List.map code_rule rules))) kinds
     val step_symbols = List.map (fn (f, _, _) => sy f []) kinds
     val () = List.app define_term

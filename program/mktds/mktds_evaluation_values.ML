@@ -93,8 +93,10 @@ struct
                              let val (v', w') = (element hv, element hw)
                              in by_v (hv, less_)
                                   (fn same => let val same_w = combine (hv :: hw :: hj :: pts) [(one_, e1), (one_, sym e), (one_, sym same)] (w', j)
-                                              in move (fn w => at_entry (split w w') set3) (sym same) (move (fn w => at_entry (split m' w) set3) (sym same_w) e3) end)
-                                  (fn l => impE (allInE i1 (point (hv :: hw :: hs) (entry_number in_points (split v' w')))) (at_ (andE2 th1) (hv, hw) [e1, l])) end) end) end)) end)
+                                              in move (fn w => at_entry (split w w') set3) (sym same)
+                                                    (move (fn w => at_entry (split m' w) set3) (sym same_w) e3) end)
+                                  (fn l => impE (allInE i1 (point (hv :: hw :: hs) (entry_number in_points (split v' w'))))
+                                        (at_ (andE2 th1) (hv, hw) [e1, l])) end) end) end)) end)
             fun without h = with_points_ 3 ih (fn hs1 => fn th1 => shut (next m') hs1 (andE1 th1) (fn (hv, hw) => fn (e1, less_) =>
               by_v (hv, less_)
                 (fn same => raa (at_entry (split (element hv) (element hw)) (set_of_points hs1)) (with_most h (fn (hj, e) =>
@@ -102,7 +104,8 @@ struct
                 (fn l => at_ (andE2 th1) (hv, hw) [e1, l])))
           in by_order (hm, ht) with_m without end
         fun at hk th = renamed_to (R.says env n_ code_claim hk) th
-        val th = R.induction env (n_, code_claim) (at zero_point base) (fn (hm, ih) => at (point [hm] (next (element hm))) (step_ (hm, renamed_to (claim (element hm)) ih)))
+        val th = R.induction env (n_, code_claim) (at zero_point base) (fn (hm, ih) => at (point [hm] (next (element hm)))
+              (step_ (hm, renamed_to (claim (element hm)) ih)))
         val last = renamed_to (claim (next vt)) (allInE th (point [] (next vt)))
         val goal = somes_ names3 (conj (evaluation new) (all_true (vy, vz, vx, ve, vt) new))
         val th = with_points_ 3 last (fn hs3 => fn th =>
@@ -111,7 +114,8 @@ struct
               val e1 = assume (eq (sum v' w') vt)
               val l = most_intro (next v', next vt) hw (combine (hv :: hw :: hs) [(one_, e1)] (sum (next v') w', next vt))
               val own = impEs (allInE (allInE (andE2 th) hv) hw) [e1, l]
-              val all_ = folded_ (all_true (vy, vz, vx, ve, vt) (set_of_points hs3)) (allInI (name_of hv) points (allInI (name_of hw) points (impI (concl e1) own)))
+              val all_ = folded_ (all_true (vy, vz, vx, ve, vt) (set_of_points hs3))
+                    (allInI (name_of hv) points (allInI (name_of hw) points (impI (concl e1) own)))
           in intro_ goal hs3 (fn q => renamed_to q (andI2 (andE1 th) all_)) end)
       in all_points names5 (impI (concl given_) th) end
 
