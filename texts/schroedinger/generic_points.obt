@@ -44,8 +44,8 @@ Schema full_generic_points : Full (fn (x : X) => (IsGenericPoint K E X Full d T 
   ((fst (snd f)) (fn (x : X) => (Both (Forall (k n : Nat) (h : Full (fn (x : X) => (MeetsListedBall K E X d T b k n x))) -> (MeetsListedBall K E X d T b k n x)) (Forall (k n : Nat) (h : Full (fn (x : X) => (Not (InListedBall K E X d b k n x)))) -> (Not (InListedBall K E X d b k n x)))))
     (fn (x : X) => (IsGenericPoint K E X Full d T x))
     (fn (x : X) (h : (Both (Forall (k n : Nat) (h : Full (fn (x : X) => (MeetsListedBall K E X d T b k n x))) -> (MeetsListedBall K E X d T b k n x)) (Forall (k n : Nat) (h : Full (fn (x : X) => (Not (InListedBall K E X d b k n x)))) -> (Not (InListedBall K E X d b k n x))))) =>
-      (both (good_in_support em K complete E X d T m a b db Full f x h) (fn (y : X) (s : InSupport K E X Full d y) => (good_reaches_support em K complete E X d T m a b db Full f c g x h y s))))
-    (full_good_points em K complete E X d T m a b db Full f)) ;
+      (both (good_in_support em complete m a db f h) (fn (y : X) (s : InSupport K E X Full d y) => (good_reaches_support em complete m a db f c g h s))))
+    (full_good_points em complete m a db f)) ;
 End ;
 Section (P : Large) (Sp : (Pi (x : X) (z : P) -> prop)) (l : (Forall (x y : X) (i : InOrbitClosure K E X d T x y) (z : P) (j : Sp y z) -> Sp x z)) (x : X) (h : IsGenericPoint K E X Full d T x) (z : P) ;
 Schema generic_union : (Both (Forall (j : Sp x z) -> (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) (Forall (j : (Exists (y : X) * Both (InSupport K E X Full d y) (Sp y z))) -> Sp x z)) :=
@@ -75,7 +75,7 @@ let Spectra := (fn (x : Om) (z : Number) => Spec x z) ;
 # See the head of the file. "Full A" says that A has measure 1.
 Schema generic_spectrum (Full : (Pi (A : (Pi (x : Om) -> prop)) -> prop)) (f : (IsFullness K F Om Full)) (c : (MovesContinuously K F Om dist act)) (x : Om) (i : (IsGenericPoint K F Om Full dist act x)) (z : Number) :
     (Both (Forall (j : Spec x z) -> (Exists (y : Om) * (Both (InSupport K F Om Full dist y) (Spec y z)))) (Forall (j : (Exists (y : Om) * (Both (InSupport K F Om Full dist y) (Spec y z)))) -> Spec x z)) :=
-  (generic_union em K complete F Om dist act dm da Full f c Number Spectra
-    (spectra_grow em Z complete rpart ipart join p J v r cc un uc cv G m B Q R s q n nq h ux P hP U jU Om dist act dm da v1 M bv co mz Wz jz) x i z) ;
+  (generic_union em complete dm da f c
+    (spectra_grow em complete p v cc un uc cv s h ux hP jU dm da bv co mz jz) i z) ;
 End ;
 End ;
