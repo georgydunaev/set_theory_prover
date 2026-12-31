@@ -352,7 +352,7 @@ class TestTheoryNotation(unittest.TestCase):
         self.assertIn("field_signs", places)
         row = next(line for line in page.split("\n") if "fmul_cancel</span>" in line)
         self.assertIn('<a href="commutative_ring.html#L', row)     # F, from the signs of the ring
-        self.assertIn('<span class="mark">≠</span>', row)
+        self.assertRegex(row, '<a class="mark" href="commutative_ring.html#L[0-9]+">≠</a>')     # the sign, from its Notation
         self.assertIn('<span class="keyword">calc</span>', page)
 
 

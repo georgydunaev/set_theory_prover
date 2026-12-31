@@ -1044,7 +1044,7 @@ class TestViewer(unittest.TestCase):
     def test_long_file_has_several_pages(self):
         blocks = [f"# about t{i}\nThm t{i} : A\n  := (f\n\n t{i - 1 if i else 0}) ;\n" + "\n" * (i % 2) for i in range(12)]
         text = 'use "other.obt";\n' + "".join(blocks)
-        links = {name: f"#L{line}" for name, line in view_obt.declarations(text).items()}
+        links = view_obt.linked(text, {name: f"#L{line}" for name, line in view_obt.declarations(text).items()})
         self.assertEqual([name for name, _ in view_obt.pages(text, "one", None, links)], ["one.html"])
         with mock.patch.object(view_obt, "PART_LIMIT", 1500):
             pages = view_obt.pages(text, "one", None, links)

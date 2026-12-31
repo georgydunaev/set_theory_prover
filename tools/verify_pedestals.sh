@@ -417,6 +417,7 @@ FAST_TESTS="
   test_nbg_pedestal_soundness_bounds
   test_nbg_quat_ext
   test_publish_pages
+  test_proof_words
   test_publish_pdfs
 test_write_reports
   test_report_consistency
