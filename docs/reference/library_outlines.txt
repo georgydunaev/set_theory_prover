@@ -469,6 +469,9 @@ functional_analysis/product_with_closure | The product formula for the closure o
 functional_analysis/product_of_groups_closure | The product formula for essentially self-adjoint A + B
 functional_analysis/strict_limit_gap | Neighbourhoods of the parts of a strict inductive limit
 functional_analysis/strict_limit_complete | Strict inductive limits of complete spaces are complete
+functional_analysis/waves_determine | The operators sin(s A) determine f(A)
+functional_analysis/group_calculus | The functional calculus of a unitary group
+functional_analysis/moved_calculus | Functions of Q moved by the Weyl relation
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r

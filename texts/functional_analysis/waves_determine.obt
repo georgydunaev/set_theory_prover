@@ -19,20 +19,21 @@ use "plane_calculus.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema angle_scaled_back (m r : Scalar) (m0 : 0 < m) : m * (inv m * r) = r := (calc m * (inv m * r) = m * inv m * r by algebra = 1 * r by finv_right K m (fpos_ne_zero K m m0) = r by algebra) ;
+Schema angle_scaled_back (m r : Scalar) (m0 : 0 < m) : m * (inv m * r) = r :=
+  (calc m * (inv m * r) = m * inv m * r by algebra = 1 * r by finv_right (fpos_ne_zero m0) = r by algebra) ;
 Schema scaled_wave_error (m D r y : Scalar) (m0 : 0 < m) (h : |y - inv m * r| <= D * (inv m * r * (inv m * r))) : |m * y - r| <= D * (r * r) * inv m :=
-  (calc |m * y - r| = |m * y - m * (inv m * r)| by sym angle_scaled_back K m r m0
+  (calc |m * y - r| = |m * y - m * (inv m * r)| by sym angle_scaled_back m0
     = |m * (y - inv m * r)| by algebra
-    = |m| * |y - inv m * r| by fabs_mul K m (y - inv m * r)
-    = m * |y - inv m * r| by fabs_of_nonneg K m (fst m0)
-    <= m * (D * (inv m * r * (inv m * r))) by fmul_le K (|y - inv m * r|) (D * (inv m * r * (inv m * r))) m (fst m0) h
+    = |m| * |y - inv m * r| by fabs_mul
+    = m * |y - inv m * r| by fabs_of_nonneg (fst m0)
+    <= m * (D * (inv m * r * (inv m * r))) by fmul_le (fst m0) h
     = D * r * (m * (inv m * r)) * inv m by algebra
-    = D * r * r * inv m by angle_scaled_back K m r m0
+    = D * r * r * inv m by angle_scaled_back m0
     = D * (r * r) * inv m by algebra) ;
 Schema below_after_inverse (c e m n : Scalar) (m0 : 0 < m) (e0 : 0 < e) (l : n <= m) (h : c <= n * e) : c * inv m <= e :=
-  (calc c * inv m <= m * e * inv m by fmul_le_right K c (m * e) (inv m) (fst (finv_pos K m m0)) (fle_trans K c (n * e) (m * e) h (fmul_le_right K n m e (fst e0) l))
+  (calc c * inv m <= m * e * inv m by fmul_le_right (fst (finv_pos m0)) (fle_trans h (fmul_le_right (fst e0) l))
     = m * (inv m * e) by algebra
-    = e by angle_scaled_back K m e m0) ;
+    = e by angle_scaled_back m0) ;
 End ;
 
 Section (K : OrderedField) (Si : (Pi (x : rel (ring K)) -> rel (ring K))) ;
@@ -49,11 +50,11 @@ let g := (sineScale K Si) ;
 # See the head of the file.
 Schema sine_scale_tends (D : Scalar) (er : (Forall (h : Scalar) -> |Si h - h| <= D * (h * h))) (r : Scalar) :
   TendsTo K (fn (n : Nat) => (g n) r) r :=
-  (fn (e : Scalar) (e0 : 0 < e) => eventually_map (n. D * (r * r) <= fnat K n * e) (n. |(g n) r - r| <= e)
-    (n. l. fle_trans K (|(g n) r - r|) (D * (r * r) * inv (scale n)) e
-      (scaled_wave_error K (scale n) D r (Si (inv (scale n) * r)) (fnat_succ_pos K n) (er (inv (scale n) * r)))
-      (below_after_inverse K (D * (r * r)) e (scale n) (fnat K n) (fnat_succ_pos K n) e0 (fle_add_nonneg K (fnat K n) 1 (fst (fzero_lt_one K))) l))
-    (naturals_reach K em complete e (D * (r * r)) e0)) ;
+  (fn (e : Scalar) (e0 : 0 < e) => eventually_map
+    (n. l. fle_trans
+      (scaled_wave_error (fnat_succ_pos K n) (er (inv (scale n) * r)))
+      (below_after_inverse (fnat_succ_pos K n) e0 (fle_add_nonneg (fst (fzero_lt_one K))) l))
+    (naturals_reach em complete (D * (r * r)) e0)) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -63,17 +64,20 @@ let Assign := (Pi (f : RealFun) -> Operator E) ;
 # Example: E = C and (Phi f) x = f(2) x. More generally Phi f = f(A) for a self-adjoint A.
 # Counterexample: (Phi f) x = 0 for each f, on E = C, as Phi 1 is not 1.
 abbrevFm IsAssignment (Phi : Assign) := Both (Both (RespectsOperations E Phi) (KeepsBounds E Phi)) (KeepsPointLimits E Phi) ;
-Schema limit_of_equal (v w : (Pi (n : Nat) -> Vec)) (y : Vec) (e : (Forall (n : Nat) -> v n = w n)) (h : (Forall (q : Real) (q0 : pos E q) -> Eventually (n. dsq E (w n) y <=_R q))) :
+Schema limit_of_equal (v w : (Pi (n : Nat) -> Vec)) (y : Vec) (e : (Forall (n : Nat) -> v n = w n))
+  (h : (Forall (q : Real) (q0 : pos E q) -> Eventually (n. dsq E (w n) y <=_R q))) :
   (Forall (q : Real) (q0 : pos E q) -> Eventually (n. dsq E (v n) y <=_R q)) :=
-  (fn (q : Real) (q0 : pos E q) => eventually_map (n. dsq E (w n) y <=_R q) (n. dsq E (v n) y <=_R q)
-    (n. l. transport Vec (z. dsq E z y <=_R q) (w n) (v n) (eq_sym Vec (v n) (w n) (e n)) l) (h q q0)) ;
+  (fn (q : Real) (q0 : pos E q) => eventually_map
+    (n. l. transport (z. dsq E z y <=_R q) (eq_sym (e n)) l) (h q q0)) ;
 Schema constant_is_bounded_borel (c : Real) : IsBoundedBorel E (fn (r : Real) => c) (fabs Reals c) :=
-  (continuous_bounded_borel E (fn (r : Real) => c) (bounded_continuous_constant E c) (fabs Reals c) (fn (r : Real) => fle_refl Reals (fabs Reals c))) ;
+  (continuous_bounded_borel bounded_continuous_constant (fn (r : Real) => fle_refl)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i)
-  (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E)))))
-  (uf : UniqueChoice (Sigma (x : (el (vectors E))) * (Pi (r : (el (Rx E))) -> (el (Rx E)))) (el (Rx E))) (ug : UniqueChoice (Sigma (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) * (el (vectors E))) (el (vectors E)))
+  (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (un : UniqueChoice Nat (el (Rx E)))
+    (ur : UniqueChoice (el (Rx E)) (el (Rx E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E)))))
+  (uf : UniqueChoice (Sigma (x : (el (vectors E))) * (Pi (r : (el (Rx E))) -> (el (Rx E)))) (el (Rx E)))
+    (ug : UniqueChoice (Sigma (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) * (el (vectors E))) (el (vectors E)))
   (Phi Phi' : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (a : IsAssignment E Phi) (a' : IsAssignment E Phi') ;
 open inner_signs E ;
 let RealFun := (Pi (r : Real) -> Real) ;
@@ -81,46 +85,48 @@ let Assign := (Pi (f : RealFun) -> Operator E) ;
 Schema after_bounded_calculus (F : (Pi (f : RealFun) -> Operator E)) (b : IsAssignment E F) (g : RealFun) (m : Real) (hg : IsBoundedBorel E g m)
   (X : Operator E) (e : (Forall (x : Vec) -> X x = (F g) x)) : IsCalculusOf E (GraphOf E X) (functionCalculus E F g) :=
   (after_is_calculus E F g (fst (fst b)) (snd (fst b)) (snd b) (fst hg) (GraphOf E X)
-    (fn (x z : Vec) (k : X x = z) => (snd (bounded_function_graph E F g (fst (fst b)) (snd (fst b)) (snd b) (fst hg) m (snd hg) x z))
-      (eq_trans Vec ((F g) x) (X x) z (eq_sym Vec (X x) ((F g) x) (e x)) k))) ;
+    (fn (x z : Vec) (k : X x = z) => (snd (bounded_function_graph (fst (fst b)) (snd (fst b)) (snd b) (fst hg) (snd hg) x z))
+      (eq_trans (eq_sym (e x)) k))) ;
 # See the head of the file.
 Schema agree_after_bounded (g : RealFun) (m : Real) (hg : IsBoundedBorel E g m) (e : (Forall (x : Vec) -> (Phi g) x = (Phi' g) x))
   (f : RealFun) (k : Real) (hf : IsBoundedBorel E f k) (x : Vec) : (Phi (fn (r : Real) => f (g r))) x = (Phi' (fn (r : Real) => f (g r))) x :=
   (two_calculi_agree em E hs i u uc un ur cc uf ug (Phi g) ((snd (snd (snd (fst (fst a))))) g m hg) (functionCalculus E Phi g) (functionCalculus E Phi' g)
-    (after_bounded_calculus em E hs i u uc un ur cc uf ug Phi Phi' a a' Phi a g m hg (Phi g) (fn (x : Vec) => refl ((Phi g) x)))
-    (after_bounded_calculus em E hs i u uc un ur cc uf ug Phi Phi' a a' Phi' a' g m hg (Phi g) e) f k hf x) ;
+    (after_bounded_calculus em hs u uc un ur cc uf ug a a' a hg (fn (x : Vec) => refl))
+    (after_bounded_calculus em hs u uc un ur cc uf ug a a' a' hg e) f k hf x) ;
 Section (Si : RealFun) (D : Real) (er : (Forall (h : Real) -> fabs Reals (Si h -_R h) <=_R D *_R (h *_R h)))
-  (hS : (Forall (s : Real) -> IsBoundedBorel E (fn (r : Real) => Si (s *_R r)) 1_R)) (e : (Forall (s : Real) (x : Vec) -> (Phi (fn (r : Real) => Si (s *_R r))) x = (Phi' (fn (r : Real) => Si (s *_R r))) x)) ;
+  (hS : (Forall (s : Real) -> IsBoundedBorel E (fn (r : Real) => Si (s *_R r)) 1_R))
+    (e : (Forall (s : Real) (x : Vec) -> (Phi (fn (r : Real) => Si (s *_R r))) x = (Phi' (fn (r : Real) => Si (s *_R r))) x)) ;
 let g := (sineScale Reals Si) ;
 Schema sine_scale_agrees (n : Nat) (x : Vec) : (Phi (g n)) x = (Phi' (g n)) x :=
   proof
     let b := (fnat Reals (succ n))
     let w := (fn (r : Real) => Si (finv Reals b *_R r))
-    show (Phi (g n)) x = (Phi' (g n)) x by eq_trans Vec ((Phi (g n)) x) (complex b \Scaling ((Phi w) x)) ((Phi' (g n)) x) ((snd (fst (fst (fst a)))) w 1_R b (hS (finv Reals b)) x)
-      (eq_trans Vec (complex b \Scaling ((Phi w) x)) (complex b \Scaling ((Phi' w) x)) ((Phi' (g n)) x) (eq_map Vec Vec (z. complex b \Scaling z) ((Phi w) x) ((Phi' w) x) (e (finv Reals b) x))
-        (eq_sym Vec ((Phi' (g n)) x) (complex b \Scaling ((Phi' w) x)) ((snd (fst (fst (fst a')))) w 1_R b (hS (finv Reals b)) x)))
+    show (Phi (g n)) x = (Phi' (g n)) x by eq_trans ((snd (fst (fst (fst a)))) w 1_R b (hS (finv Reals b)) x)
+      (eq_trans (eq_map (z. complex b \Scaling z) (e (finv Reals b) x))
+        (eq_sym ((snd (fst (fst (fst a')))) w 1_R b (hS (finv Reals b)) x)))
   qed ;
 Schema sine_scale_borel (n : Nat) : IsBoundedBorel E (g n) (fabs Reals (fnat Reals (succ n)) *_R 1_R) :=
-  (bounded_borel_product E (fn (r : Real) => fnat Reals (succ n)) (fn (r : Real) => Si (finv Reals (fnat Reals (succ n)) *_R r)) (fabs Reals (fnat Reals (succ n))) 1_R
+  (bounded_borel_product
     (constant_is_bounded_borel E (fnat Reals (succ n))) (hS (finv Reals (fnat Reals (succ n))))) ;
 Section (f : RealFun) (k : IsBoundedContinuous E f) (m : Real) (hf : IsBoundedBorel E f m) ;
 let F := (fn (n : Nat) => (fn (r : Real) => f ((g n) r))) ;
-Schema after_scale_borel (n : Nat) : IsBoundedBorel E (F n) m := (bounded_after_borel E f (g n) m hf (fst (sine_scale_borel em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e n))) ;
-Schema after_scale_tends (r : Real) : TendsTo Reals (fn (n : Nat) => (F n) r) (f r) := (tends_through E f k (fn (n : Nat) => (g n) r) r (sine_scale_tends em Reals (fst hs) Si D er r)) ;
+Schema after_scale_borel (n : Nat) : IsBoundedBorel E (F n) m := (bounded_after_borel hf (fst (sine_scale_borel em hs u uc un ur cc uf ug a a' er hS e n))) ;
+Schema after_scale_tends (r : Real) : TendsTo Reals (fn (n : Nat) => (F n) r) (f r) := (tends_through k (sine_scale_tends em Reals (fst hs) Si D er r)) ;
 Schema after_scale_agrees (n : Nat) (x : Vec) : (Phi (F n)) x = (Phi' (F n)) x :=
-  (agree_after_bounded em E hs i u uc un ur cc uf ug Phi Phi' a a' (g n) (fabs Reals (fnat Reals (succ n)) *_R 1_R) (sine_scale_borel em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e n)
-    (fn (y : Vec) => sine_scale_agrees em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e n y) f m hf x) ;
+  (agree_after_bounded em hs u uc un ur cc uf ug a a' (sine_scale_borel em hs u uc un ur cc uf ug a a' er hS e n)
+    (fn (y : Vec) => sine_scale_agrees em hs u uc un ur cc uf ug a a' er hS e) hf) ;
 Schema after_scale_limit (G : Assign) (b : IsAssignment E G) (x : Vec) (q : Real) (q0 : pos E q) : Eventually (n. dsq E ((G (F n)) x) ((G f) x) <=_R q) :=
-  ((snd b) F f m (fn (n : Nat) => after_scale_borel em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e f k m hf n)
-    (fn (r : Real) => after_scale_tends em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e f k m hf r) x q q0) ;
+  ((snd b) F f m (fn (n : Nat) => after_scale_borel em hs u uc un ur cc uf ug a a' er hS e k hf)
+    (fn (r : Real) => after_scale_tends em hs u uc un ur cc uf ug a a' er hS e k hf) x q q0) ;
 Schema waves_determine_bounded (x : Vec) : (Phi f) x = (Phi' f) x :=
-  (one_limit E (fn (n : Nat) => (Phi (F n)) x) ((Phi f) x) ((Phi' f) x)
-    (fn (q : Real) (q0 : pos E q) => after_scale_limit em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e f k m hf Phi a x q q0)
-    (limit_of_equal E (fn (n : Nat) => (Phi (F n)) x) (fn (n : Nat) => (Phi' (F n)) x) ((Phi' f) x) (fn (n : Nat) => after_scale_agrees em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e f k m hf n x)
-      (fn (q : Real) (q0 : pos E q) => after_scale_limit em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e f k m hf Phi' a' x q q0))) ;
+  (one_limit
+    (fn (q : Real) (q0 : pos E q) => after_scale_limit em hs u uc un ur cc uf ug a a' er hS e k hf a q0)
+    (limit_of_equal E (fn (n : Nat) => (Phi (F n)) x) (fn (n : Nat) => (Phi' (F n)) x) ((Phi' f) x)
+      (fn (n : Nat) => after_scale_agrees em hs u uc un ur cc uf ug a a' er hS e k hf)
+      (fn (q : Real) (q0 : pos E q) => after_scale_limit em hs u uc un ur cc uf ug a a' er hS e k hf a' q0))) ;
 End ;
 # See the head of the file.
 Schema waves_determine (f : RealFun) (k : IsBoundedContinuous E f) (x : Vec) : (Phi f) x = (Phi' f) x :=
-  (exists_elim (m. hf. waves_determine_bounded em E hs i u uc un ur cc uf ug Phi Phi' a a' Si D er hS e f k m hf x) (continuous_borel_bound E f k)) ;
+  (exists_elim (m. hf. waves_determine_bounded em hs u uc un ur cc uf ug a a' er hS e k hf) (continuous_borel_bound k)) ;
 End ;
 End ;
