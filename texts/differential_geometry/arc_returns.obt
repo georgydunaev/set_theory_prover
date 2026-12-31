@@ -32,12 +32,12 @@ Schema first_return (t1 : Scalar) (qt : q < t1) (td : t1 < d) (u : ((pointsOn K 
   (or_elim (Forall (r : Scalar) (h : -t1 <= r) (k : r < -c) -> ((pointsOn K M f a b) (g (-r)))) (Exists (w : Scalar) * Both (w < -c) (FirstExit em K complete M (turned K M g) (pointsOn K M f a b) (-t1) w)) (Exists (q1 : Scalar) * Both (Both (q <= q1) (q1 < t1)) (Both (Not ((pointsOn K M f a b) (g q1))) (Forall (t : Scalar) (l : q1 < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t)))))
     (h. (false_elim (Exists (q1 : Scalar) * Both (Both (q <= q1) (q1 < t1)) (Both (Not ((pointsOn K M f a b) (g q1))) (Forall (t : Scalar) (l : q1 < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t))))) (off (transport Scalar (z. ((pointsOn K M f a b) (g z))) (-(-q)) q (double_negative K q) (((h (-q)) (fst (flt_neg K q t1 qt))) (flt_neg K c q (fle_lt_trans K c t0 q ct tq)))))))
     (h. (exists_elim (w. i. (exists_intro (q1. Both (Both (q <= q1) (q1 < t1)) (Both (Not ((pointsOn K M f a b) (g q1))) (Forall (t : Scalar) (l : q1 < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t))))) (-w) (both (Both (q <= -w) (-w < t1)) (Both (Not ((pointsOn K M f a b) (g (-w)))) (Forall (t : Scalar) (l : -w < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t))))
-      (both (q <= -w) (-w < t1) (fle_of_not_lt K q (-w) (fn (l : -w < q) => (off (transport Scalar (z. ((pointsOn K M f a b) (g z))) (-(-q)) q (double_negative K q) ((((snd (snd (snd i))) (-q)) (fst (flt_neg K q t1 qt))) (flt_neg_left K M w q l))))))
-        (flt_neg_left K M t1 w (fst (snd i))))
+      (both (q <= -w) (-w < t1) (fle_of_not_lt K q (-w) (fn (l : -w < q) => (off (transport Scalar (z. ((pointsOn K M f a b) (g z))) (-(-q)) q (double_negative K q) ((((snd (snd (snd i))) (-q)) (fst (flt_neg K q t1 qt))) (flt_neg_left K w q l))))))
+        (flt_neg_left K t1 w (fst (snd i))))
       (both (Not ((pointsOn K M f a b) (g (-w)))) (Forall (t : Scalar) (l : -w < t) (r : t <= t1) -> ((pointsOn K M f a b) (g t))) (fst (snd (snd i)))
-        (fn (t : Scalar) (l : -w < t) (r : t <= t1) => (transport Scalar (z. ((pointsOn K M f a b) (g z))) (-(-t)) t (double_negative K t) ((((snd (snd (snd i))) (-t)) (fle_neg K t t1 r)) (flt_neg_left K M w t l)))))))) h))
+        (fn (t : Scalar) (l : -w < t) (r : t <= t1) => (transport Scalar (z. ((pointsOn K M f a b) (g z))) (-(-t)) t (double_negative K t) ((((snd (snd (snd i))) (-t)) (fle_neg K t t1 r)) (flt_neg_left K w t l)))))))) h))
     (first_exit em K complete M (turned K M g) (pointsOn K M f a b) (((snd (snd F)) a b (fle_refl K a)) (fle_refl K b)) (-t1) (-c) (transport Scalar (z. ((pointsOn K M f a b) (g z))) t1 (-(-t1)) (eq_sym Scalar (-(-t1)) t1 (double_negative K t1)) u)
-      (r. h. k. (follows_turned K M g r (((fst (snd G)) (-r)) (both (c < (-r)) ((-r) < d) (flt_neg_right K M r c k) (fle_lt_trans K (-r) t1 d (fle_eq K (-r) (-r) (-(-t1)) t1 (refl (-r)) (double_negative K t1) (fle_neg K (-t1) r h)) td))))))) ;
+      (r. h. k. (follows_turned K M g r (((fst (snd G)) (-r)) (both (c < (-r)) ((-r) < d) (flt_neg_right K r c k) (fle_lt_trans K (-r) t1 d (fle_eq K (-r) (-r) (-(-t1)) t1 (refl (-r)) (double_negative K t1) (fle_neg K (-t1) r h)) td))))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (M : TopSpace) (hM : Hausdorff M)
@@ -55,7 +55,7 @@ Schema back_continuous (t : Scalar) (l : -t1 <= t) (r : t <= -q1) : IsContinuous
   (follows_turned K M g t (((fst (snd G)) (-t)) (return_inside_curve em K complete M hM f a b F g c d G t0 q ct tq qd (t. l. r. (gu t l r)) off run t1 qt td q1 ret (-t) (flt_le_trans K t0 q1 (-t) (fst (return_later em K complete M hM f a b F g c d G t0 q ct tq qd (t. l. r. (gu t l r)) off run t1 qt td q1 ret))
       (fle_eq K (-(-q1)) q1 (-t) (-t) (double_negative K q1) (refl (-t)) (fle_neg K t (-q1) r)))
     (fle_eq K (-t) (-t) (-(-t1)) t1 (refl (-t)) (double_negative K t1) (fle_neg K (-t1) t l))))) ;
-Schema back_in_arc (t : Scalar) (l : -t1 < t) (r : t < -q1) : ((pointsOn K M f a b) (g (-t))) := ((((snd (snd ret)) (-t)) (flt_neg_right K M t q1 r)) (fst (flt_neg_left K M t1 t l))) ;
+Schema back_in_arc (t : Scalar) (l : -t1 < t) (r : t < -q1) : ((pointsOn K M f a b) (g (-t))) := ((((snd (snd ret)) (-t)) (flt_neg_right K t q1 r)) (fst (flt_neg_left K t1 t l))) ;
 Schema back_off (h : ((pointsOn K M f a b) (g (-(-q1))))) : False := ((fst (snd ret)) (transport Scalar (z. ((pointsOn K M f a b) (g z))) (-(-q1)) q1 (double_negative K q1) h)) ;
 Schema back_starts : -t1 < -q1 := (flt_neg K q1 t1 (snd (fst ret))) ;
 Schema returns_at_start : (RunsToEnd K M (turned K M f) (-b) (-a) (turned K M g) (-q1)) :=

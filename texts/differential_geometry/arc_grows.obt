@@ -53,8 +53,8 @@ Schema longer_turned (lo hi : Scalar) (f : (Pi (x : Scalar) -> pt M)) (a b : Sca
   (both (IsArc K M (turned K M f1) (-b1) (-a1)) (Both (Both (Both (lo < -b1) (-b1 <= a)) (Both (b <= -a1) (-a1 < hi))) (Forall (x : Scalar) (l : a < x) (r : x < b) -> Id (pt M) (f1 (-x)) (f x))) (arc_turned K M f1 a1 b1 (fst h))
     (both (Both (Both (lo < -b1) (-b1 <= a)) (Both (b <= -a1) (-a1 < hi))) (Forall (x : Scalar) (l : a < x) (r : x < b) -> Id (pt M) (f1 (-x)) (f x))
       (both (Both (lo < -b1) (-b1 <= a)) (Both (b <= -a1) (-a1 < hi))
-        (both (lo < -b1) (-b1 <= a) (flt_neg_right K M b1 lo (snd (snd (fst (snd h))))) (fle_eq K (-b1) (-b1) (-(-a)) a (refl (-b1)) (double_negative K a) (fle_neg K (-a) b1 (fst (snd (fst (snd h)))))))
-        (both (b <= -a1) (-a1 < hi) (fle_eq K (-(-b)) b (-a1) (-a1) (double_negative K b) (refl (-a1)) (fle_neg K a1 (-b) (snd (fst (fst (snd h)))))) (flt_neg_left K M hi a1 (fst (fst (fst (snd h)))))))
+        (both (lo < -b1) (-b1 <= a) (flt_neg_right K b1 lo (snd (snd (fst (snd h))))) (fle_eq K (-b1) (-b1) (-(-a)) a (refl (-b1)) (double_negative K a) (fle_neg K (-a) b1 (fst (snd (fst (snd h)))))))
+        (both (b <= -a1) (-a1 < hi) (fle_eq K (-(-b)) b (-a1) (-a1) (double_negative K b) (refl (-a1)) (fle_neg K a1 (-b) (snd (fst (fst (snd h)))))) (flt_neg_left K hi a1 (fst (fst (fst (snd h)))))))
       (fn (x : Scalar) (l : a < x) (r : x < b) => (eq_trans (pt M) (f1 (-x)) (f (-(-x))) (f x) ((((snd (snd h)) (-x)) (flt_neg K x b r)) (flt_neg K a x l)) (eq_map Scalar (pt M) (z. f z) (-(-x)) x (double_negative K x)))))) ;
 Schema grows_turned (lo hi : Scalar) (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (P : Sets (pt M)) (h : (GrowsOver K M (-hi) (-lo) (turned K M f) (-b) (-a) P)) : (GrowsOver K M lo hi f a b P) :=
   (exists_elim (f1. i. (exists_elim (a1. i. (exists_elim (b1. i. (grows_over K M lo hi f a b P (turned K M f1) (-b1) (-a1) (longer_turned K M lo hi f a b f1 a1 b1 (fst i))

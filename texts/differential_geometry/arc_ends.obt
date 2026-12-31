@@ -8,6 +8,15 @@
 use "line_arcs.obt";
 use "../analysis/integral_curve.obt";
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema flt_neg_left (x y : Scalar) (h : -x < y) : -y < x := (flt_eq K (-y) (-y) (-(-x)) x (refl (-y)) (double_negative K x) (flt_neg K (-x) y h)) ;
+Schema flt_neg_right (x y : Scalar) (h : x < -y) : y < -x := (flt_eq K (-(-y)) y (-x) (-x) (double_negative K y) (refl (-x)) (flt_neg K x (-y) h)) ;
+
+End ;
+
+Schema or_swap (A : prop) (B : prop) (h : (Or A B)) : (Or B A) := (or_elim A B (Or B A) (a. (or_right B A a)) (b. (or_left B A b)) h) ;
+
 Section (K : OrderedField) (M : TopSpace) ;
 open normed_signs K ;
 # The map x -> f(-x).
@@ -26,13 +35,10 @@ abbrevFm ReachesPast (f : (Pi (x : Scalar) -> pt M)) (b : Scalar) (g : (Pi (x : 
 abbrevFm RunsToEnd (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (g : (Pi (x : Scalar) -> pt M)) (q : Scalar) :=
   (Forall (s : Scalar) (h : a < s) (k : s < b) -> (ReachesPast K M f b g q s)) ;
 
-Schema flt_neg_left (x y : Scalar) (h : -x < y) : -y < x := (flt_eq K (-y) (-y) (-(-x)) x (refl (-y)) (double_negative K x) (flt_neg K (-x) y h)) ;
-Schema flt_neg_right (x y : Scalar) (h : x < -y) : y < -x := (flt_eq K (-(-y)) y (-x) (-x) (double_negative K y) (refl (-x)) (flt_neg K x (-y) h)) ;
-
 Schema points_turned (f : (Pi (x : Scalar) -> pt M)) (l r : Scalar) (p : pt M) (h : ((pointsOn K M f (-r) (-l)) p)) : ((pointsOn K M (turned K M f) l r) p) :=
   (exists_elim (x. i. (transport (pt M) (z. ((pointsOn K M (turned K M f) l r) z)) (f x) p (snd i)
     (transport Scalar (z. ((pointsOn K M (turned K M f) l r) (f z))) (-(-x)) x (double_negative K x)
-      (point_on K M (turned K M f) l r (-x) (flt_neg_right K M x l (snd (fst i))) (flt_neg_left K M r x (fst (fst i))))))) h) ;
+      (point_on K M (turned K M f) l r (-x) (flt_neg_right K x l (snd (fst i))) (flt_neg_left K r x (fst (fst i))))))) h) ;
 Schema points_turned_back (f : (Pi (x : Scalar) -> pt M)) (l r : Scalar) (p : pt M) (h : ((pointsOn K M (turned K M f) l r) p)) : ((pointsOn K M f (-r) (-l)) p) :=
   (exists_elim (x. i. (transport (pt M) (z. ((pointsOn K M f (-r) (-l)) z)) (f (-x)) p (snd i)
       (point_on K M f (-r) (-l) (-x) (flt_neg K x r (snd (fst i))) (flt_neg K l x (fst (fst i)))))) h) ;
@@ -41,23 +47,22 @@ Schema follows_turned (f : (Pi (x : Scalar) -> pt M)) (x : Scalar) (h : IsContin
     (exists_intro (l. (Exists (r : Scalar) * Both (Both (l < x) (x < r)) (Forall (y : Scalar) (h : l < y) (k : y < r) -> V (f (-y))))) (-m)
       (exists_intro (r. Both (Both ((-(m)) < x) (x < r)) (Forall (y : Scalar) (h : -m < y) (k : y < r) -> V (f (-y)))) (-l)
         (both (Both ((-(m)) < x) (x < (-l))) (Forall (y : Scalar) (h : -m < y) (k : y < -l) -> V (f (-y)))
-          (both (-m < x) (x < -l) (flt_neg_left K M x m (snd (fst i))) (flt_neg_right K M l x (fst (fst i))))
-          (fn (y : Scalar) (h : -m < y) (k : y < -l) => (((snd i) (-y)) (flt_neg_right K M y l k)) (flt_neg_left K M m y h)))))) i)) (((h V) o) v))) ;
+          (both (-m < x) (x < -l) (flt_neg_left K x m (snd (fst i))) (flt_neg_right K l x (fst (fst i))))
+          (fn (y : Scalar) (h : -m < y) (k : y < -l) => (((snd i) (-y)) (flt_neg_right K y l k)) (flt_neg_left K m y h)))))) i)) (((h V) o) v))) ;
 Schema arc_turned (f : (Pi (x : Scalar) -> pt M)) (a b : Scalar) (F : (IsArc K M f a b)) : (IsArc K M (turned K M f) (-b) (-a)) :=
   (both (Both (-b < -a) (InjectiveBetween K M (turned K M f) (-b) (-a))) (Both (Forall (x : Scalar) (h : Both ((-b) < x) (x < (-a))) -> IsContinuousAt K M (turned K M f) x) (OpenBetween K M (turned K M f) (-b) (-a)))
     (both (-b < -a) (InjectiveBetween K M (turned K M f) (-b) (-a)) (flt_neg K a b (fst (fst F)))
       (fn (x y : Scalar) (h : Both ((-b) < x) (x < (-a))) (k : Both ((-b) < y) (y < (-a))) (e : Id (pt M) (f (-x)) (f (-y))) =>
         (eq_trans Scalar x (-(-x)) y (eq_sym Scalar (-(-x)) x (double_negative K x)) (eq_trans Scalar (-(-x)) (-(-y)) y
-          (eq_map Scalar Scalar (z. -z) (-x) (-y) (((((snd (fst F)) (-x)) (-y)) (both (a < -x) (-x < b) (flt_neg_right K M x a (snd h)) (flt_neg_left K M b x (fst h))))
-            (both (a < -y) (-y < b) (flt_neg_right K M y a (snd k)) (flt_neg_left K M b y (fst k))) e))
+          (eq_map Scalar Scalar (z. -z) (-x) (-y) (((((snd (fst F)) (-x)) (-y)) (both (a < -x) (-x < b) (flt_neg_right K x a (snd h)) (flt_neg_left K b x (fst h))))
+            (both (a < -y) (-y < b) (flt_neg_right K y a (snd k)) (flt_neg_left K b y (fst k))) e))
           (double_negative K y)))))
     (both (Forall (x : Scalar) (h : Both ((-b) < x) (x < (-a))) -> IsContinuousAt K M (turned K M f) x) (OpenBetween K M (turned K M f) (-b) (-a))
-      (fn (x : Scalar) (h : Both ((-b) < x) (x < (-a))) => (follows_turned K M f x (((fst (snd F)) (-x)) (both (a < -x) (-x < b) (flt_neg_right K M x a (snd h)) (flt_neg_left K M b x (fst h))))))
+      (fn (x : Scalar) (h : Both ((-b) < x) (x < (-a))) => (follows_turned K M f x (((fst (snd F)) (-x)) (both (a < -x) (-x < b) (flt_neg_right K x a (snd h)) (flt_neg_left K b x (fst h))))))
       (fn (l r : Scalar) (h : -b <= l) (k : r <= -a) => (open_same M (pointsOn K M f (-r) (-l)) (pointsOn K M (turned K M f) l r)
         ((((snd (snd F)) (-r)) (-l)) (fle_eq K (-(-a)) a (-r) (-r) (double_negative K a) (refl (-r)) (fle_neg K r (-a) k)) (fle_eq K (-l) (-l) (-(-b)) b (refl (-l)) (double_negative K b) (fle_neg K (-b) l h)))
         (fn (p : pt M) (h : ((pointsOn K M f (-r) (-l)) p)) => (points_turned K M f l r p h)) (fn (p : pt M) (h : ((pointsOn K M (turned K M f) l r) p)) => (points_turned_back K M f l r p h)))))) ;
 
-Schema or_swap (A B : prop) (h : Or A B) : Or B A := (or_elim A B (Or B A) (a. (or_right B A a)) (b. (or_left B A b)) h) ;
 
 # a point of f between a and b that is not f(s) lies on one side of s
 Schema split_at (f : (Pi (x : Scalar) -> pt M)) (a b s : Scalar) (p : pt M) (h : ((pointsOn K M f a b) p)) (n : Not (Id (pt M) (f s) p)) : Or ((pointsOn K M f a s) p) ((pointsOn K M f s b) p) :=
@@ -130,7 +135,7 @@ Schema one_side_before (s u : Scalar) (uq : u < q) (gu(t : Scalar) (h : u < t) (
       (both (fmid K u q < q) (Forall (t : Scalar) (h : fmid K u q < t) (k : t < q) -> ((pointsOn K M f s b) (g t))) (fmid_below K u q uq)
         (fn (t : Scalar) (h : fmid K u q < t) (k : t < q) =>
             (same_side em K complete M hM f a b F g q (pointsOn K M f s b) (pointsOn K M f a s) (((snd (snd F)) s b) (fst (fst i)) (fle_refl K b)) (((snd (snd F)) a s) (fle_refl K a) (fst (snd i)))
-              (p. h. k. (sides_disjoint K M f a b s (snd (fst F)) (fst i) (snd i) p k h)) u (t. h. k. (gc t h k)) (t. h. k. (or_swap K M ((pointsOn K M f a s) (g t)) ((pointsOn K M f s b) (g t)) (split_at K M f a b s (g t) (gu t h k) (((away t) h) k))))
+              (p. h. k. (sides_disjoint K M f a b s (snd (fst F)) (fst i) (snd i) p k h)) u (t. h. k. (gc t h k)) (t. h. k. (or_swap ((pointsOn K M f a s) (g t)) ((pointsOn K M f s b) (g t)) (split_at K M f a b s (g t) (gu t h k) (((away t) h) k))))
               (fmid K u q) (fmid_above K u q uq) (fmid_below K u q uq) p t h k))))))
     (split_at K M f a b s (g (fmid K u q)) (gu (fmid K u q) (fmid_above K u q uq) (fmid_below K u q uq)) (((away (fmid K u q)) (fmid_above K u q uq)) (fmid_below K u q uq)))) ;
 
