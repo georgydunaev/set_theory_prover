@@ -535,6 +535,8 @@ differential_geometry/maximal_atlas | The maximal smooth atlas
 # Tangent vectors
 differential_geometry/derivative_in_charts | The derivative in charts
 differential_geometry/tangent_vectors | The tangent space
+differential_geometry/charts_from_values | An atlas from the values of the charts
+differential_geometry/tangent_bundle | The tangent bundle is a manifold
 differential_geometry/differential | The differential of a smooth map
 differential_geometry/velocity | Velocities of curves
 # Vector fields
@@ -591,12 +593,14 @@ differential_geometry/second_fundamental_form | The second fundamental form
 differential_geometry/gauss_formula | The Gauss formula
 differential_geometry/sectional_curvature | The sectional curvature of a submanifold
 differential_geometry/submanifold | Submanifolds and the Gauss formula
+differential_geometry/covariant_along_map | The covariant derivative along a map
 differential_geometry/submanifold_curvature | Normal vectors and curvature of a submanifold
 differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
 differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
 differential_geometry/great_subspheres | Great subspheres
 differential_geometry/level_sets | Level sets as submanifolds
+differential_geometry/submanifold_charts | Submanifolds are manifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
 differential_geometry/critical_points | Regular and critical points
 differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
@@ -688,6 +692,8 @@ differential_geometry/one_manifolds | The connected 1-dimensional manifolds: lin
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
+differential_geometry/dual_basis | The dual basis of a chart
+differential_geometry/model_group | The isometry group of the model surfaces
 differential_geometry/local_distance | Near a point the distance is the distance in a chart
 differential_geometry/first_step_on_manifold | The first step of a shortest geodesic on a manifold
 differential_geometry/shortest_on_manifold | Shortest geodesics on a complete manifold
