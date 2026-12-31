@@ -320,6 +320,21 @@ Schema frege_law : (Theorem (G p q r))
 
 End ;
 
+# the fifth axiom, behind four others. [WHY] The table is put in place with same_table: a search in the written table takes too many steps.
+Section ;
+let name := "quantified_implication" ;
+let m := (cat "no axiom " name) ;
+let A := (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))) ;
+
+Thm same_table : (Id (Table Form) axioms_1 axioms) := (refl axioms) ;
+Thm look_4 : (Id (Answer Form) (lookUp Form name axioms_4 m) (done Form A)) := ((skip Form name m (done Form A) axioms_4) (refl false) (found Form name m A axioms_6)) ;
+Thm look_3 : (Id (Answer Form) (lookUp Form name axioms_3 m) (done Form A)) := ((skip Form name m (done Form A) axioms_3) (refl false) look_4) ;
+Thm look_2 : (Id (Answer Form) (lookUp Form name axioms_2 m) (done Form A)) := ((skip Form name m (done Form A) axioms_2) (refl false) look_3) ;
+Thm quantifier_found : (Id (Answer Form) (axiomNamed name) (done Form A))
+  := (transport (t. (Id (Answer Form) (lookUp Form name t m) (done Form A))) same_table ((skip Form name m (done Form A) axioms_1) (refl false) look_2)) ;
+
+End ;
+
 # (all x. h --> p) --> h --> all x. p, where x is not in h
 Section (x : String) (h p : Form) (hh : (Holds (closedForm 0 h))) (hp : (Holds (closedForm 0 p))) ;
 let K a b := (imp (all (imp a b)) (imp a (all b))) ;
@@ -334,21 +349,18 @@ let x1 := (cons String x (nil String)) ;
 let body := (meta f (cons Term (free x) (nil Term))) ;
 let short := ((letters_enough h) 0) ;
 let name := "quantified_implication" ;
-let message := (cat "no axiom " name) ;
-let rest4 := (restOf Form (restOf Form (restOf Form (restOf Form axioms)))) ;
-let found_there := (done Form (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))) ;
 
 Schema arity_quantifier (m : String) (k : Nat) (a b : Form) (e : (Holds (arityForm m k a))) (g : (Holds (arityForm m k b))) : (Holds (arityForm m k (K a b)))
   := (and_intro (arityForm m k (imp a b)) (arityForm m k (imp a b)) (and_intro (arityForm m k a) (arityForm m k b) e g) (and_intro (arityForm m k a) (arityForm m k b) e g)) ;
 
+Schema quantifier_0 : (Theorem (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))))
+  := (by_axiom name (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))) quantifier_found) ;
+
+Schema abstract_name (y : String) : (Id Form (abstract y (mF (free y))) F)
+  := (map_eq Term Form (z. (mF z)) (ite Term (eqString y y) (bound 0) (free y)) (bound 0) (ite_true Term (eqString y y) (bound 0) (free y) (eqString_refl y))) ;
+
 Schema quantifier_axiom : (Theorem (K mP F))
-  := (transport (z. (Theorem (K mP (mF z)))) (ite_true Term (eqString "x" "x") (bound 0) (free "x") (eqString_refl "x"))
-       (by_axiom name (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x")))))
-         ((skip Form name message found_there axioms) (refl false)
-         ((skip Form name message found_there (restOf Form axioms)) (refl false)
-         ((skip Form name message found_there (restOf Form (restOf Form axioms))) (refl false)
-         ((skip Form name message found_there (restOf Form (restOf Form (restOf Form axioms)))) (refl false)
-         (found Form name message (imp (forAll "x" (imp mP (mF (free "x")))) (imp mP (forAll "x" (mF (free "x"))))) (restOf Form rest4)))))))) ;
+  := (transport (z. (Theorem (K mP z))) (abstract_name x h p hh hp "x") (quantifier_0 x h p hh hp)) ;
 
 Schema quantifier_1 : (Theorem (K h M))
   := (instance "P" X h (K mP M) (K h M) (closed_alone h hh)
