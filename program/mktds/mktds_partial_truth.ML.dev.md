@@ -39,6 +39,7 @@ of PA, and its words (point, reading, atom, numeral): `mktds_complete_extensions
   MKTDS, by Tarski's conditions (`mktds_extension_truth_clauses.ML`).
 - `truth_definition_is_correct`: this for sentences, as a theorem of PA, by completeness. `[WHY]` Sentences only, at the assignment without entries, `no_assignment`. The value
   of the free variables of a formula would have to be collected in an assignment by another formula.
+  The truth formulas `sigma_truth(n)` for the levels Σₙ do this, for formulas with free variables: `mktds_formula_levels.ML.dev.md`.
 
 ## The proof of consistency for a given proof
 

@@ -124,6 +124,31 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_formula_levels.ML` | the levels of the formulas of PA: the Sigma_n and the Pi_n formulas (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_quantifier_prefix.ML` | a formula with n quantifiers before it, by turns 'for some' and 'for all', and its level (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_prefix_truth.ML` | what a formula with n quantifiers before it says in a complete extension (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_formulas.ML` | the Sigma_1 formula 'the formula with this number has the value 1 at this list of values, after these moves' (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_steps.ML` | what the formulas for evaluations say in a complete extension (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_joins.ML` | evaluations of a complete extension joined to one, with one more entry (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_values.ML` | in a complete extension an entry is in some evaluation exactly if a rule makes it from such entries (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_conditions.ML` | for each kind of term and formula: when an evaluation of a complete extension gives it a value (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_values_agreement.ML` | only the values of its free variables matter for a code (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_truth.ML` | in a complete extension the evaluations give a bounded formula the value 1 if it is true and 0 if not (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_bounded.ML` | in a complete extension each bounded formula has one of the values 1 and 0 (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_evaluation_levels.ML` | in a complete extension a Sigma_n or Pi_n formula is true exactly if its winning moves are a win (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_sigma_truth.ML` | the truth formulas for the levels Sigma_n and Pi_n (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_variable_lists.ML` | terms of PA that list variables with their names (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_variable_list_values.ML` | in a complete extension the value of a list of variables gives the values of the variables (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_sigma_truth_in_arithmetic.ML` | PA proves Tarski's condition for each Sigma_n and each Pi_n formula, with free variables (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_explicit_proofs.ML` | proofs in PA that are written out as terms, also below quantifiers, and their check (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_complete_induction.ML` | PA proves complete induction for each formula, with the proof written out as a term (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_shared_programs.ML` | one primitive recursive program for a large term (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_induction_selector.ML` | a primitive recursive selector for complete induction (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_inner_proofs.ML` | a check of proofs that are written out as terms, in a complete extension (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_inner_induction.ML` | PA proves for all formulas at once that a term of PA is a proof of complete induction (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_chain_recursion.ML` | two forms of recursion for programs on trees: on a chain, and on the left part of a sum (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_polynomials.ML` | polynomials as terms of PA, and their Horner form (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_horner_programs.ML` | programs for a number times a polynomial in Horner form, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_horner_sums.ML` | a program that adds two polynomials in Horner form, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_polynomial_forms.ML` | programs from a polynomial to its Horner form and back, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_polynomial_products.ML` | the product of two polynomials is a polynomial, with a primitive recursive selector (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
