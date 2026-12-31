@@ -86,10 +86,13 @@ program/mktd3/theories/mktd3_types.obt
 program/mktd3/theories/prelude.mktd3
   Def: Impl
 
-== BASE, NBGT and MKTDS: 17
+== BASE, NBGT and MKTDS: 29
+program/base/base_pedestal.ML
+  Axm: set_exists, replacement, union_set, regularity, global_choice, tarski
 program/nbgt/nbgt_pedestal.ML
-  Axm: mem_rel_members, domain, product_by_v, circular_permutation, transposition, image_members, union_members, power_members, replacement,
-      union_set, power_set, infinity, omega_inductive, omega_least, global_choice, universe_least
+  Axm: extensionality, upair_members, mem_rel_members, intersection, complement, domain, product_by_v, circular_permutation, transposition,
+      image_members, union_members, power_members, pairing, replacement, union_set, power_set, infinity, omega_inductive, omega_least, regularity,
+      global_choice, universe_least
 program/mktds/mktds_pedestal.ML
   Axm: set_exists
 
@@ -118,10 +121,14 @@ program/obt/checkers/proof_words.obt
   Symbol of Store: branches_rec
 program/obt/checkers/base_checker.obt
   Symbol of Form: terms_rec
+program/obt/checkers/mktd1a_checker.obt
+  Symbol of Tm: tms_rec
+program/obt/checkers/mktd1a_rules_correct.obt
+  Symbol of Good: GoodSeq
 program/obt/checkers/mktd3_proofs.obt
   Symbol of Tm: tms_rec
 program/obt/checkers/mktds_checker.obt
-  Def: mF, mU, u0, existsIn
+  Symbol of Tm: tms_rec, cond_rec
 program/obt/checkers/nbgt_checker.obt
   Symbol of Tm: tms_rec
 program/obt/obt_type_checker.obt
@@ -137,20 +144,19 @@ program/mktd1/theories/cubical_tube.mktd1
 program/mktd1/theories/m_type_bisimulation.mktd1
   Def: Related
 
-== MKTD1A, from its loaded library: 157
+== MKTD1A, from its loaded library: 158
   Rul (6): Weakening, ImplL, Omnis, Credo, InT, ReflDec
   Def (11): def_class_injection, def_class_lists, def_semi_singleton_subclass, def_natural_number_models, def_at_most_one_member,
-      def_exists_unique_member, axm_meta_conecessitation, def_normal_ord_func, def_veblen_fixed_point_property, def_ord_exp_graph,
-      def_description_binder
+      def_exists_unique_member, def_veblen_fixed_point_property, def_ord_add_laws, def_ord_mul_laws, def_ord_exp_laws, def_description_binder
   Axm (27): axm_prop_weakening, axm_prop_frege, axm_prop_conj_intro, axm_prop_disj_left, axm_prop_disj_right, axm_prop_neg_intro,
       axm_discourse_non_empty, axm_sigma_class, axm_zeta_class, axm_enc_top, axm_enc_impl, axm_enc_iff, axm_enc_formula_variable, axm_enc_exists,
       axm_enc_comprehension, axm_enc_set_epsilon, axm_enc_class_epsilon, axm_enc_operator, axm_enc_predicate, axm_enc_class_binder,
       axm_enc_formula_binder, axm_enc_class_conditional, axm_enc_formula_conditional, axm_enc_class_substitution, axm_enc_formula_substitution,
       axm_enc_class_let, axm_enc_formula_let
-  Lem (16): lem_member_of_ordinals_is_set, lem_member_of_unary_union, lem_pure_part_pure, lem_pure_part_pairs, lem_pure_part_fixed,
+  Lem (17): lem_member_of_ordinals_is_set, lem_member_of_unary_union, lem_pure_part_pure, lem_pure_part_pairs, lem_pure_part_fixed,
       lem_pure_graph_rejects_nonpair, lem_class_epsilon_quantifiers_by_let, lem_proper_universe_eq_von_neumann_stage,
-      lem_universal_class_indexed_union_closed, lem_sequent_code, lem_derivable_by_witness, lem_derivable_by_choice_of_name, lem_one_not_zero,
-      lem_power_class_membership, lem_w_type_membership, lem_m_type_membership
+      lem_universal_class_indexed_union_closed, lem_sum_is_normal, lem_sequent_code, lem_derivable_by_witness, lem_derivable_by_choice_of_name,
+      lem_one_not_zero, lem_power_class_membership, lem_w_type_membership, lem_m_type_membership
   Lem, made by a program, so its name stands in no file (97): lem_universal_class_is_tight_from_union, lem_bits_1010_longer, lem_bits_1011_longer,
       lem_empty_set_membership, lem_universal_class_membership, lem_class_of_ordinals_membership, lem_unary_union_membership,
       lem_unary_intersection_membership, lem_singleton_set_membership, lem_unordered_pair_membership, lem_binary_union_membership,

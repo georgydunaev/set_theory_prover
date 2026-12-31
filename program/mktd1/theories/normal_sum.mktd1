@@ -1,0 +1,72 @@
+theory MKTD1A;
+use "mktd1/library/normal_functions.ML";
+use "mktd1/library/ordinal_operations.ML";
+use "mktd1/theories/class_function_values.mktd1";
+use "mktd1/theories/empty_set.mktd1";
+use "mktd1/theories/ordinal_order.mktd1";
+use "mktd1/theories/ordinal_sums.mktd1";
+use "mktd1/theories/ordinal_limits.mktd1";
+# An example of a normal function: for an ordinal a in ON, the map b |-> a + b. So the definition of a normal function is
+# satisfied by a class that is not a set.
+section "The sum is a normal function of its second argument";
+
+abbrevTerm SumFrom (a) := {p | exists b. b in ON /\ p = (b, OrdSum(a, b))};
+lemma lem_sum_from_value : forall a. a in ON --> (forall b. b in ON --> (SumFrom(a))(b) = OrdSum(a, b))
+proof
+  take a; assume h;
+  have t : forall b. b in ON --> OrdSum(a, b) set proof
+    take b; assume o;
+    show by in_set (thm_ordinal_sum_in_on [a, b] (andI h o));
+  qed;
+  show by values_of_pairs [SumFrom(a), OrdSum(a, x)] (refl [SumFrom(a)]) t;
+qed;
+
+# SumValues is the same abbreviation as in ordinal_limits.mktd1: an abbreviation is known only in its own file.
+abbrevTerm SumValues (a b) := {y | exists c. c in b /\ y = OrdSum(a, c)};
+lemma lem_sum_values_are_normal : forall a F. a in ON --> (forall b. b in ON --> F(b) = OrdSum(a, b)) --> NormalOrdFunc(F)
+proof
+  take a F; assume h v;
+  # The bound names are those of the definition, because bwd compares them.
+  have c : forall A. A in ON --> F(A) in ON proof
+    take A; assume o;
+    show by rewrite [v [A] o] (thm_ordinal_sum_in_on [a, A] (andI h o));
+  qed;
+  have m : forall A B. A in ON /\ (B in ON /\ A in B) --> F(A) in F(B) proof
+    take A B; assume o;
+    show by rewrite [v [A] (andE1 o), v [B] (andE1 (andE2 o))] (lem_ordinal_sum_member_right [a, B, A] (andI h (andE1 (andE2 o))) (andE2 (andE2 o)));
+  qed;
+  have l : forall X. X in ON /\ isNonemptyLimitOrd(X) --> F(X) = Union(F[X]) proof
+    take X; assume q;
+    note o = andE1 q;
+    note n = fwd (unfold def_nonempty_limit_ordinal_class [X]) (andE2 q);
+    have z : 0 in X proof
+      cases thm_ordinal_member_or_includes [0, X] lem_zero_ordinal o;
+      case i by i;
+      case i by botE (negE (andE2 n) (lem_subclass_of_empty_set_is_empty [X] i));
+    qed;
+    have e : F[X] = SumValues(a, X) proof
+      parts;
+      part;
+        take y; assume i;
+        note s = fwd (elem def_relational_image [F, X] [y]) i;
+        obtain d where j : d in X /\ F(d) = y by andE2 s;
+        show by bwd (compr [SumValues(a, X)] [y]) (andI (andE1 s) (exI [d] (andI (andE1 j) (eqTrans (eqSym (andE2 j)) (v [d] (lem_ordinal_below [X, d] o (andE1 j)))))));
+      qed;
+      part;
+        take y; assume i;
+        obtain d where j : d in X /\ y = OrdSum(a, d) by andE2 (fwd (compr [SumValues(a, X)] [y]) i);
+        note k = lem_ordinal_below [X, d] o (andE1 j);
+        have w : y = F(d) by eqTrans (andE2 j) (eqSym (v [d] k));
+        show by rewrite [w] (lem_value_in_image [F, X, d] (andE1 j) (in_set (c [d] k)));
+      qed;
+    qed;
+    show by rewrite [v [X] o, e] (thm_ordinal_sum_limit [a, X] (andI h o) (andE1 n) z);
+  qed;
+  show by bwd (unfold def_normal_ord_func [F]) (andI c (andI m l));
+qed;
+
+lemma lem_sum_is_normal : forall a. a in ON --> NormalOrdFunc(SumFrom(a))
+proof
+  take a; assume h;
+  show by lem_sum_values_are_normal [a, SumFrom(a)] h (lem_sum_from_value [a] h);
+qed;
