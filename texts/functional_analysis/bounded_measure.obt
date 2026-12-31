@@ -72,24 +72,11 @@ let Borel W := (IsLineBorel em E (fst hs) cc un ur W) ;
 let half a := (halfLine em E (fst hs) cc un ur a) ;
 # See the head of the file.
 # Example: evenInterval 1 contains 0 and 1, and not -1.
-abbrevTerm evenInterval (b : Real) : RealSet := (fn (r : Real) => Both (Not ((half (gneg R b)) r)) ((half b) r)) ;
+abbrevTerm evenInterval (b : Real) : RealSet := (lineInterval em E (fst hs) cc un ur (gneg R b) b) ;
 let I b := (evenInterval em E hs i u uc un ur cc co uf ug b) ;
 Section (Pr : Relates) (m : IsLineMeasure em E (fst hs) cc un ur Pr) (A : Relation E) (k : IsLineMeasureOf em E hs i u uc un ur cc co uf ug A Pr) (b : Real) (b0 : 0_R <=_R b) ;
-let hb a := (half_line_is_borel em E (fst hs) cc un ur a) ;
-let oc := (line_complement em E (fst hs) cc un ur (half (gneg R b)) (hb (gneg R b))) ;
-let ob := (line_common em E (fst hs) cc un ur (fn (r : Real) => Not ((half (gneg R b)) r)) (half b) oc (hb b)) ;
 Schema interval_is_window (P : (Pi (r : Real) -> Op)) (hP : IsHalfLineFamily em E (fst hs) cc un ur Pr P) (Q : Op) (q : (Pr (I b)) Q) (x : Vec) : Q x = (windowOf E P b) x :=
-  proof
-    let c := (gneg R b)
-    let p := (family_of_measure_projects em E (fst hs) cc un ur Pr m co P hP)
-    obtain (S : Op) where s by (fst m) (half b) (hb b)
-    obtain (J : Op) where j by (fst m) (half c) (hb c)
-    have a : Q x = vsub E (S x) (J (S x)) by (snd (snd (snd (snd (snd m))))) (I b) (I b) ob ob (fn (r : Real) (l : (I b) r) => l) (fn (r : Real) (l : (I b) r) => l) Q (fn (x : Vec) => vsub E (S x) (J (S x))) q
-      ((fst (snd (snd m))) (fn (r : Real) => Not ((half c) r)) (half b) oc (hb b) (fn (x : Vec) => vsub E x (J x)) S ((fst (snd (snd (snd m)))) (half c) (hb c) J j) s) x
-    have d : J (S x) = (P c) x by eq_trans Vec (J (S x)) ((P c) ((P b) x)) ((P c) x) (eq_trans Vec (J (S x)) ((P c) (S x)) ((P c) ((P b) x)) (eq_sym Vec ((P c) (S x)) (J (S x)) (hP c J j (S x))) (eq_map Vec Vec (y. (P c) y) (S x) ((P b) x) (eq_sym Vec ((P b) x) (S x) (hP b S s x))))
-      (family_absorbs E P p c b (opposite_before_itself Reals b b0) x)
-    show Q x = (windowOf E P b) x by eq_trans Vec (Q x) (vsub E (S x) (J (S x))) (vsub E ((P b) x) ((P c) x)) a (eq_map2 Vec Vec Vec (y. z. vsub E y z) (S x) ((P b) x) (J (S x)) ((P c) x) (eq_sym Vec ((P b) x) (S x) (hP b S s x)) d)
-  qed ;
+  (projection_of_interval em E (fst hs) cc un ur Pr m co P hP (gneg R b) b (opposite_before_itself Reals b b0) Q q x) ;
 # See the head of the file.
 Schema support_gives_bounded (Q : Op) (q : (Pr (I b)) Q) (h : (Forall (x : Vec) -> Q x = x)) : (Exists (T : Op) * Both (IsTheGraphOf E A T) (Both (SymmetricOperator E T) (FormWithin E T b))) :=
   (exists_elim (P. hP. whole_window_operator em E (fst hs) P uc A (fst (fst k)) (snd (fst k)) (half_lines_are_spectral em E hs i u uc un ur cc co uf ug Pr m P hP A k) (snd hs) (family_of_measure_fades em E (fst hs) cc un ur Pr m co P hP) b b0
