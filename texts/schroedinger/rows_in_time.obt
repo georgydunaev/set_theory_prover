@@ -9,7 +9,7 @@ use "../integration/later_measurable.obt";
 
 Section (K : OrderedField) (M : (rel (ring K))) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : IsDecay K M dm) (F : NormedSpace K) ;
 open normed_signs K ;
-Schema product_step (a a1 b b1 r e : Scalar) (a0 : 0 <= a) (a2 : a <= 1) (h : |b - b1| <= half * e) (k : |a - a1| <= r) (l : |b1| * r <= half * e) : |a * b - a1 * b1| <= e :=
+Schema damped_product_step (a a1 b b1 r e : Scalar) (a0 : 0 <= a) (a2 : a <= 1) (h : |b - b1| <= half * e) (k : |a - a1| <= r) (l : |b1| * r <= half * e) : |a * b - a1 * b1| <= e :=
   (calc |a * b - a1 * b1| = |a * (b - b1) + (a - a1) * b1| by algebra <= |a * (b - b1)| + |(a - a1) * b1| by fabs_triangle
     <= half * e + half * e by fle_add_both
       (fle_trans
@@ -25,7 +25,7 @@ Schema damped_after_start (h : (Pi (t : Scalar) -> NumFun K (Vec F))) (c : Conti
   (fn (t1 : Scalar) (p0 : 0 < t1) (y1 : Vec F) (e : Scalar) (e0 : 0 < e) => (exists_elim (r1. o1. (exists_elim (r2. o2. (exists_elim (r3. o3. (exists_elim (r. m.
       (exists_intro r
         (both (fst m)
-          (fn (t : Scalar) (y : Vec F) (l : |t - t1| < r) (l' : |y -_F y1|_F < r) => (product_step im F (fst (fst ((fst (snd im)) (|t|) fabs_nonneg))) (snd ((fst (snd im)) (|t|) fabs_nonneg))
+          (fn (t : Scalar) (y : Vec F) (l : |t - t1| < r) (l' : |y -_F y1|_F < r) => (damped_product_step im F (fst (fst ((fst (snd im)) (|t|) fabs_nonneg))) (snd ((fst (snd im)) (|t|) fabs_nonneg))
             ((snd o1) t y (flt_le_trans l (fst (snd m))) (flt_le_trans l' (fst (snd m))))
             (fle_trans ((damp_size_slope im) t t1) (fle_trans (fmul_le (damp_rate_nonneg im) (fle_trans (fst l) (snd (snd m)))) (snd o3)))
             (snd o2)))))) (smaller_above (fst o1) (fst o3)))) (short_enough (damp_rate_nonneg im) (fst o2))))
