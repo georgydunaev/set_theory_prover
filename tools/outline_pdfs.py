@@ -20,9 +20,11 @@ import re
 import sys
 import tempfile
 import unicodedata
+import zlib
 from html.parser import HTMLParser
 from pathlib import Path
 
+from reportlab import rl_config
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfbase import pdfmetrics
@@ -43,6 +45,7 @@ WRAP_INDENT = 2        # more than the indent of the wrapped line
 STYLES = ("obelisk_pages.css", "formula_display.css")     # in the order in which the page loads them
 NUMBERS = re.compile(r'<div class="outline" style="--numbers: (\d+)ch">')     # the column of the numbers at the left edge
 WORD = re.compile(r"[A-Za-z_][\w']+")
+PACKED = 500           # objects in one compressed stream; a reader unpacks a whole stream to get one of them
 
 
 # ---- the colours: the part of CSS that the two files use for the outlines
@@ -350,6 +353,59 @@ def links(row: list):
             first = x
 
 
+def pack(data: bytes) -> bytes:
+    """The same PDF with every object that is no stream (links, pages, bookmarks) in compressed streams, as PDF 1.5 allows."""
+    # [WHY] (2026-12-31) every link is an object of 180 bytes that reportlab writes as plain text, with 20 bytes for its place.
+    # The 634,000 links of FunctionalAnalysis were 127 of 143 MB, more than GitHub takes; packed they are 9 MB.
+    table = int(data[data.rindex(b"startxref") + 9:].split(None, 1)[0])
+    lines = data[table:].split(b"\n")                      # xref, "0 count", then a line for each object, the first for number 0
+    count = int(lines[1].split()[1])
+    offsets = [int(line[:10]) for line in lines[3:2 + count]] + [table]
+    out = [b"%PDF-1.5" + data[8:offsets[0]]]
+    size, places, loose = len(out[0]), {}, []              # places: number -> (kind, offset or number of the stream, 0 or index in it)
+
+    def add(number: int, text: bytes):
+        nonlocal size
+        places[number] = (1, size, 0)
+        out.append(b"%d 0 obj\n" % number + text + b"\nendobj\n")
+        size += len(out[-1])
+
+    def stream(number: int, entries: bytes, content: bytes):
+        packed = zlib.compress(content, 9)
+        add(number, b"<< " + entries + b" /Filter /FlateDecode /Length %d >>\nstream\n" % len(packed) + packed + b"\nendstream")
+
+    for number, (start, end) in enumerate(zip(offsets, offsets[1:]), 1):
+        text = data[data.index(b"obj\n", start) + 4:data.rindex(b"endobj", start, end)].rstrip(b"\n")
+        if text.endswith(b"endstream"):
+            add(number, text)
+        else:
+            loose.append((number, text))
+    for first in range(0, len(loose), PACKED):
+        part, at, head = loose[first:first + PACKED], 0, []
+        for index, (number, text) in enumerate(part):
+            places[number] = (2, count, index)
+            head.append(b"%d %d" % (number, at))
+            at += len(text) + 1
+        numbers = b" ".join(head) + b"\n"
+        stream(count, b"/Type /ObjStm /N %d /First %d" % (len(part), len(numbers)), numbers + b"\n".join(text for _, text in part))
+        count += 1
+    # the table of the places, each row as its difference to the row above (predictor 12), which compresses well
+    places[0], places[count] = (0, 0, 65535), (1, size, 0)
+    rows, above = [], bytes(7)
+    for number in range(count + 1):
+        kind, where, index = places[number]
+        row = bytes([kind]) + where.to_bytes(4, "big") + index.to_bytes(2, "big")
+        rows.append(b"\2" + bytes((a - b) & 255 for a, b in zip(row, above)))
+        above = row
+    trailer = data[data.index(b"trailer", table):]
+    kept = [re.search(rb"/%s\s+\d+ 0 R" % key, trailer)[0] for key in (b"Root", b"Info")]
+    kept += re.findall(rb"/ID\s*\[\s*<\w+>\s*<\w+>\s*\]", trailer)
+    begin = size
+    stream(count, b"/Type /XRef /Size %d /W [1 4 2] /DecodeParms << /Predictor 12 /Columns 7 >> " % (count + 1) + b" ".join(kept),
+           b"".join(rows))
+    return b"".join(out) + b"startxref\n%d\n%%%%EOF\n" % begin
+
+
 def build(site: Path, system: str, faces: dict, rules: list) -> bool:
     try:
         proofs = {}
@@ -384,6 +440,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
             marks.setdefault(min(start[line], len(rows) - 1), []).append((depth, title))
         target.parent.mkdir(exist_ok=True)
         tmp = target.with_name(target.name + ".tmp")
+        rl_config.useA85 = 0           # the drawings as bytes, not as text that is a quarter longer
         pdf = canvas.Canvas(str(tmp), pagesize=(page_w, page_h), pageCompression=1)
         pdf.setTitle(system + " outline")
         pdf.setAuthor("Obelisk (generated from " + system + "_outline.html)")
@@ -405,7 +462,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                     pdf.setFillColor(HexColor(shade))
                     pdf.drawString(MARGIN + x * advance, y, text)
                 for a, b, name in links(row):
-                    box = (MARGIN + a * advance, y - 2, MARGIN + b * advance, y + SIZE - 0.5)
+                    box = [round(v, 1) for v in (MARGIN + a * advance, y - 2, MARGIN + b * advance, y + SIZE - 0.5)]
                     if name in used:
                         pdf.linkRect("", "to-" + name, box, relative=0, thickness=0)
                     elif name.startswith("https://"):
@@ -414,7 +471,7 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
             pdf.setFillColor(HexColor("#9ca3af"))
             pdf.drawRightString(page_w - MARGIN, MARGIN / 2, f"{system} outline, page {first // per_page + 1}")
             pdf.showPage()
-        pdf.save()
+        tmp.write_bytes(pack(pdf.getpdfdata()))
         os.replace(tmp, target)
     except (OSError, ValueError) as exc:
         sys.stderr.write(f"outline_pdfs: {system} failed: {exc}\n")
