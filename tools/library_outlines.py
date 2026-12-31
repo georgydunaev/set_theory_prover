@@ -458,7 +458,10 @@ class MktdsOutline(Outlines):
             address = self.row_of(self.SIGNS[m[0]]) if m[0] in self.SIGNS else self.row_of(m[0]) if "_" in m[0] or re.search(r"[a-z][A-Z]|[a-z]{2}\d", m[0]) or m.string[m.end():][:1] == "(" else None
             return f'<a href="{address}" class="sym-link">{m[0]}</a>' if address else m[0]
         # [WHY] An address of the web is a link already, and names stand only outside of tags.
-        parts = re.split(r"(<a .*?</a>|<[^>]*>|&[^;]*;)", comment("# " + text.replace("<-->", "⟷").replace("-->", "⟶")))
+        # [WHY] the comments of theorems are strings of Standard ML, which have ASCII letters only
+        text = text.replace("<-->", "⟷").replace("-->", "⟶")
+        text = re.sub(r"\b(Sigma|Pi)_(?:\((n \+ 1)\)|(\w)\b)", lambda m: {"Sigma": "Σ", "Pi": "Π"}[m[1]] + ("ₙ₊₁" if m[2] else m[3].translate(str.maketrans("0123n", "₀₁₂₃ₙ"))), text)
+        parts = re.split(r"(<a .*?</a>|<[^>]*>|&[^;]*;)", comment("# " + text))
         return "".join(part if i % 2 else re.sub(r"[A-Za-z]\w*|[" + "".join(self.SIGNS) + "]", link, part) for i, part in enumerate(parts))
 
     def address_of_source(self, file, name, kind):
