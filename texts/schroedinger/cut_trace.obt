@@ -40,45 +40,44 @@ let A := (fn (v : (el G)) => (C ((S h) v))) ;
 let Pt x := (kernelOf Z X G B kk t x x) ;
 let given v := (fn (x : X) => (B ((kk h) x) v)) ;
 Schema given_class (v : (el G)) : (Both (InL2 (given v)) (R (given v) ((S h) v))) :=
-  (exists_elim (f. i. snd (kg h (half_time_positive K t t0) v f (fst i) (snd i))) ((fst (fst s)) v)) ;
+  (exists_elim (f. i. snd (kg h (half_time_positive t0) v f (fst i) (snd i))) ((fst (fst s)) v)) ;
 Schema row_product (v : (el G)) (x : X) : (Id (rel (cf_ring Z)) (((mulReal Z X b) (given v)) x) (B (row x) v)) :=
-  (eq_sym (rel (cf_ring Z)) (B (row x) v) (((mulReal Z X b) (given v)) x) (real_moves_left Space (b x) ((kk h) x) v)) ;
+  (eq_sym (real_moves_left Space (b x) ((kk h) x) v)) ;
 let lhs v := ((mulReal Z X b) (given v)) ;
 let rhs v := (fn (x : X) => (B (row x) v)) ;
-Schema row_function_in (v : (el G)) : (InL2 (rhs v)) := (l2_same em Z complete X L I w rpart ipart join p (lhs v) (b2 (given v) (fst (given_class em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v))) (rhs v) (fn (x : X) => row_product em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v x)) ;
+Schema row_function_in (v : (el G)) : (InL2 (rhs v)) := (l2_same em complete w p (b2 (given v) (fst (given_class em complete w p s hil cc un uc pr l kg t0 jC b2 v))) (fn (x : X) => row_product s hil cc un uc pr l kg t0 jC b2)) ;
 Schema weighted_rows_give : (IsGivenByRows em Z complete X L I w rpart ipart join p G m B Q R row A) :=
-  (fn (v : (el G)) => (both (InL2 (rhs v)) (R (rhs v) (A v)) (row_function_in em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v)
-    (class_of_same em Z complete X L I w rpart ipart join p l G m B Q R s (lhs v) (rhs v) (b2 (given v) (fst (given_class em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v))) (row_function_in em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v)
-      (same_everywhere Z X L I w (lhs v) (rhs v) (fn (x : X) => row_product em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v x)) (A v) (jC (given v) (fst (given_class em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v)) ((S h) v) (snd (given_class em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 v)))))) ;
+  (fn (v : (el G)) => (both (row_function_in s hil cc un uc pr l kg t0 jC b2)
+    (class_of_same em complete w p l s (b2 (given v) (fst (given_class em complete w p s hil cc un uc pr l kg t0 jC b2 v))) (row_function_in s hil cc un uc pr l kg t0 jC b2)
+      (same_everywhere w (fn (x : X) => row_product s hil cc un uc pr l kg t0 jC b2)) (jC (given v) (fst (given_class em complete w p s hil cc un uc pr l kg t0 jC b2 v)) ((S h) v) (snd (given_class em complete w p s hil cc un uc pr l kg t0 jC b2 v)))))) ;
 Schema row_square (x : X) : (Q (row x)) = b x * b x * rpart (Pt x) :=
-  (eq_trans Scalar (Q (row x)) (b x * b x * (Q ((kk h) x))) (b x * b x * rpart (Pt x)) (square_real_multiple Space (b x) ((kk h) x))
-    (eq_map Scalar Scalar (z. b x * b x * z) (Q ((kk h) x)) (rpart (Pt x))
-      (eq_trans Scalar (Q ((kk h) x)) (rpart ((cf_real Z) (Q ((kk h) x)))) (rpart (Pt x)) (eq_sym Scalar (rpart ((cf_real Z) (Q ((kk h) x)))) (Q ((kk h) x)) (real_real_part Z rpart ipart join p (Q ((kk h) x))))
-        (eq_map (rel (cf_ring Z)) Scalar (z. rpart z) ((cf_real Z) (Q ((kk h) x))) (Pt x) (square_real Space ((kk h) x)))))) ;
+  (eq_trans (square_real_multiple Space (b x) ((kk h) x))
+    (eq_map (z. b x * b x * z)
+      (eq_trans (eq_sym (real_real_part p (Q ((kk h) x))))
+        (eq_map (z. rpart z) (square_real Space ((kk h) x)))))) ;
 Section (cs : (SymmetricOperator (mkInnerProductSpace Z G m B Q q) C)) (sh : (SymmetricOperator (mkInnerProductSpace Z G m B Q q) (S (rmul (ring (cf_reals Z)) (fhalf (cf_reals Z)) t))))
   (split : (Forall (v : (el G)) -> (Id (el G) ((S (rmul (ring (cf_reals Z)) (fhalf (cf_reals Z)) t)) ((S (rmul (ring (cf_reals Z)) (fhalf (cf_reals Z)) t)) v)) ((S t) v)))) ;
 Schema factors_adjoint : (IsAdjointPair Space A (fn (v : (el G)) => ((S h) (C v)))) :=
-  (fn (x y : (el G)) => (eq_trans (rel (cf_ring Z)) (B (A x) y) (B ((S h) x) (C y)) (B x ((S h) (C y))) ((cs ((S h) x)) y) ((sh x) (C y)))) ;
+  (fn (x y : (el G)) => (eq_trans ((cs ((S h) x)) y) ((sh x) (C y)))) ;
 Section (e : (Pi (n : Nat) -> (el G))) (we : (IsWholeSequence (mkInnerProductSpace Z G m B Q q) e)) ;
 Schema cut_square_trace (T : Scalar) (i : (IntegralIs K X L I (fn (x : X) => b x * b x * rpart (Pt x)) T)) : (HasSquareTrace Space A e T) :=
-  (square_trace_from_rows em Z complete X L I w rpart ipart join p G m B Q R s q hil cc row A (weighted_rows_give em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2) e we T
-    (integral_is_same em K complete X L I w (fn (x : X) => b x * b x * rpart (Pt x)) T i (fn (x : X) => (Q (row x))) (fn (x : X) => (eq_sym Scalar (Q (row x)) (b x * b x * rpart (Pt x)) (row_square em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 x))))) ;
+  (square_trace_from_rows s hil cc (weighted_rows_give em complete w p s hil cc un uc pr l kg t0 jC b2) we
+    (integral_is_same em complete w i (fn (x : X) => (eq_sym (row_square s hil cc un uc pr l kg t0 jC b2))))) ;
 # See the head of the file.
 Schema cut_trace (T : Scalar) (i : (IntegralIs K X L I (fn (x : X) => b x * b x * rpart (Pt x)) T)) : (HasTrace Space (fn (v : (el G)) => (C ((S t) (C v)))) e T) :=
-  (exists_elim (c. o. (exists_intro (c. (Both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S t) (C (e n))))) ((cf_real Z) (c n)))) (SumsTo K c T))) c
-      (both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S t) (C (e n))))) ((cf_real Z) (c n)))) (SumsTo K c T)
-        (fn (n : Nat) => (transport (el G) (z. (Id (rel (cf_ring Z)) (B (e n) (C z)) ((cf_real Z) (c n)))) ((S h) ((S h) (C (e n)))) ((S t) (C (e n))) (split (C (e n))) ((fst o) n))) (snd o))))
-    (trace_of_square Space em hil A (fn (v : (el G)) => ((S h) (C v))) (factors_adjoint em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 cs sh split) e e we we T (cut_square_trace em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 cs sh split e we T i))) ;
+  (exists_elim (c. o. (exists_intro c
+      (both
+        (fn (n : Nat) => (transport (z. (Id (rel (cf_ring Z)) (B (e n) (C z)) ((cf_real Z) (c n)))) (split (C (e n))) ((fst o) n))) (snd o))))
+    (trace_of_square em hil (factors_adjoint em complete w p s hil cc un uc pr l kg t0 jC b2 cs sh split) we we (cut_square_trace em complete w p s hil cc un uc pr l kg t0 jC b2 cs sh split we i))) ;
 # See the head of the file.
 Schema cut_trace_integral (T : Scalar) (o : (HasTrace Space (fn (v : (el G)) => (C ((S t) (C v)))) e T)) : (IntegralIs K X L I (fn (x : X) => b x * b x * rpart (Pt x)) T) :=
-  (exists_elim (c. o. (integral_is_same em K complete X L I w (fn (x : X) => (Q (row x))) T
-      (rows_from_square_trace em Z complete X L I w rpart ipart join p G m B Q R s q hil cc row A (weighted_rows_give em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2) e we T
-        (square_trace_from_trace Space em hil A (fn (v : (el G)) => ((S h) (C v))) (factors_adjoint em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 cs sh split) e e we we T
-          (exists_intro (c. (Both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S h) ((S h) (C (e n)))))) ((cf_real Z) (c n)))) (SumsTo K c T))) c
-            (both (Forall (n : Nat) -> (Id (rel (cf_ring Z)) (B (e n) (C ((S h) ((S h) (C (e n)))))) ((cf_real Z) (c n)))) (SumsTo K c T)
-              (fn (n : Nat) => (transport (el G) (z. (Id (rel (cf_ring Z)) (B (e n) (C z)) ((cf_real Z) (c n)))) ((S t) (C (e n))) ((S h) ((S h) (C (e n))))
-                (eq_sym (el G) ((S h) ((S h) (C (e n)))) ((S t) (C (e n))) (split (C (e n)))) ((fst o) n))) (snd o)))))
-      (fn (x : X) => b x * b x * rpart (Pt x)) (fn (x : X) => row_square em Z complete X L I w rpart ipart join p G m B Q R s q hil cc un uc pr l S kk kg t t0 b C jC b2 x))) o) ;
+  (exists_elim (c. o. (integral_is_same em complete w
+      (rows_from_square_trace s hil cc (weighted_rows_give em complete w p s hil cc un uc pr l kg t0 jC b2) we
+        (square_trace_from_trace Space em hil A (fn (v : (el G)) => ((S h) (C v))) (factors_adjoint em complete w p s hil cc un uc pr l kg t0 jC b2 cs sh split) e e we we T
+          (exists_intro c
+            (both
+              (fn (n : Nat) => (transport (z. (Id (rel (cf_ring Z)) (B (e n) (C z)) ((cf_real Z) (c n))))
+                (eq_sym (split (C (e n)))) ((fst o) n))) (snd o))))) (fn (x : X) => row_square s hil cc un uc pr l kg t0 jC b2))) o) ;
 End ;
 End ;
 End ;

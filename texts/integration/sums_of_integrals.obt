@@ -13,24 +13,24 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X :
   (f : NumFun K X) (d : (Forall (x : X) -> SumsTo K (fn (n : Nat) => (u n) x) (f x))) ;
 open normed_signs K ;
 Schema integral_of_partial_sum (N : Nat) : IntegralIs K X L I (fn (x : X) => psum K (fn (n : Nat) => (u n) x) N) (psum K J N) :=
-  (nat_rec (N. IntegralIs K X L I (fn (x : X) => psum K (fn (n : Nat) => (u n) x) N) (psum K J N)) (integral_of_zero_function em K complete X L I w)
-    (N. h. integral_is_sum em K complete X L I w (fn (x : X) => psum K (fn (n : Nat) => (u n) x) N) (psum K J N) h (u N) (J N) (j N)) N) ;
-Schema partial_sum_below (N : Nat) (x : X) : psum K (fn (n : Nat) => (u n) x) N <= f x := (part_below_sum K (fn (n : Nat) => (u n) x) (fn (n : Nat) => (u0 n) x) (f x) (d x) N) ;
+  (nat_rec (N. IntegralIs K X L I (fn (x : X) => psum K (fn (n : Nat) => (u n) x) N) (psum K J N)) (integral_of_zero_function em complete w)
+    (N. h. integral_is_sum em complete w h (j N)) N) ;
+Schema partial_sum_below (N : Nat) (x : X) : psum K (fn (n : Nat) => (u n) x) N <= f x := (part_below_sum (fn (n : Nat) => (u0 n) x) (d x)) ;
 Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) ;
 Schema sum_and_integral (C : Scalar) (b : PartialSumsBelow K J C) : (Exists (G : Scalar) * Both (SumsTo K J G) (IntegralIs K X L I f G)) :=
   (monotone_convergence em K complete X L I w cc (fn (N : Nat) (x : X) => psum K (fn (n : Nat) => (u n) x) N) (fn (N : Nat) => psum K J N)
-    (fn (N : Nat) => integral_of_partial_sum em K complete X L I w u J j u0 f d N) C b (fn (x : X) => False) (null_empty K X L I w)
+    (fn (N : Nat) => integral_of_partial_sum em complete w j u0 d) C b (fn (x : X) => False) (null_empty w)
     (fn (x : X) (o : Not False) (N : Nat) => psum_grows K (fn (n : Nat) => (u n) x) (fn (n : Nat) => (u0 n) x) N (succ zero)) f (fn (x : X) (o : Not False) => d x)) ;
 # See the head of the file.
 Schema sum_from_integral (T : Scalar) (i : IntegralIs K X L I f T) : SumsTo K J T :=
-  (exists_elim (G. h. transport Scalar (z. SumsTo K J z) G T (integral_determined em K complete X L I w f G T (snd h) i) (fst h))
+  (exists_elim (G. h. transport (z. SumsTo K J z) (integral_determined em complete w (snd h) i) (fst h))
     (sum_and_integral em K complete X L I w u J j u0 f d cc T
-      (fn (N : Nat) => integral_is_monotone em K complete X L I w (fn (x : X) => psum K (fn (n : Nat) => (u n) x) N) (psum K J N)
-        (integral_of_partial_sum em K complete X L I w u J j u0 f d N) f T i (fn (x : X) => partial_sum_below em K complete X L I w u J j u0 f d N x)))) ;
-Schema integrals_nonneg (n : Nat) : 0 <= J n := (integral_is_nonneg em K complete X L I w (u n) (J n) (j n) (u0 n)) ;
+      (fn (N : Nat) => integral_is_monotone em complete w
+        (integral_of_partial_sum em complete w j u0 d N) i (fn (x : X) => partial_sum_below em complete w j u0 d)))) ;
+Schema integrals_nonneg (n : Nat) : 0 <= J n := (integral_is_nonneg em complete w (j n) (u0 n)) ;
 # See the head of the file.
 Schema integral_from_sum (T : Scalar) (t : SumsTo K J T) : IntegralIs K X L I f T :=
-  (exists_elim (G. h. transport Scalar (z. IntegralIs K X L I f z) G T (tends_unique K (fn (N : Nat) => psum K J N) G T (fst h) t) (snd h))
-    (sum_and_integral em K complete X L I w u J j u0 f d cc T (fn (N : Nat) => part_below_sum K J (fn (n : Nat) => integrals_nonneg em K complete X L I w u J j u0 f d cc n) T t N))) ;
+  (exists_elim (G. h. transport (z. IntegralIs K X L I f z) (tends_unique K (fn (N : Nat) => psum K J N) G T (fst h) t) (snd h))
+    (sum_and_integral em K complete X L I w u J j u0 f d cc T (fn (N : Nat) => part_below_sum (fn (n : Nat) => integrals_nonneg em complete w j u0 d cc) t))) ;
 End ;
 End ;

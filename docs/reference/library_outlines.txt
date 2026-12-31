@@ -152,6 +152,7 @@ analysis/cluster_sequence | Bounded sequences have cluster points
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers
+integration/double_series | Double series of numbers
 integration/boxes | Double series by squares
 integration/simple | Laws of simple functions
 integration/major | Integrable functions with a majorant
@@ -162,6 +163,7 @@ integration/null_sets | Null sets
 integration/economical | Series with a small sum of absolute integrals
 integration/beppo_levi | The theorem of Beppo Levi
 integration/monotone_convergence | Monotone convergence
+integration/sums_of_integrals | Series of integrals
 integration/supremum_integral | The integral of a supremum
 integration/dominated_convergence | Dominated convergence and the lemma of Fatou
 integration/l1_complete | The integrable functions are complete
@@ -342,6 +344,7 @@ functional_analysis/endpoint_space | The boundary value problem on [0, 1]
 functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
+functional_analysis/orthonormal_sequences | Orthonormal sequences and adjoint pairs
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
 functional_analysis/compact_deflation | A compact symmetric operator without its greatest eigenvalue
 functional_analysis/compact_sum | The sum over the eigenvectors of a compact symmetric operator
@@ -585,6 +588,8 @@ functional_analysis/calculus_of_operator | The calculus of a self-adjoint operat
 functional_analysis/multiplication_form | Each self-adjoint operator is a multiplication operator
 functional_analysis/cyclic_eigenvectors | Separated eigenvectors and a cyclic vector
 functional_analysis/weighted_eigenvectors | Weighted sums of eigenvectors
+functional_analysis/parseval | The equation of Parseval
+functional_analysis/square_trace | The trace over an orthonormal basis
 functional_analysis/simple_spectrum | The spectral measure for eigenvalues without repetition
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator
 functional_analysis/spectral_sums | The spectral theorem for bounded symmetric operators
