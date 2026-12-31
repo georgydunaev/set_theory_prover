@@ -1,6 +1,6 @@
 # texts/schroedinger/unitary_group.obt
 # A family of unitary operators U(y) on an inner product space with U(0) = 1 and U(y + z) = U(y) U(z) is a group of isometries in the sense of gauss_average.obt,
-# if U(y) v -> v for y -> 0 on a dense set of vectors v. It is used for the translations of L^2 in chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# if U(y) v -> v for y -> 0 on a dense set of vectors v. It is used for the translations of L^2 in chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   IsUnitaryGroup             each U(y) is linear and unitary, U(0) = 1 and U(y + z) = U(y) U(z)
 #   StillAt U v                U(y) v -> v for y -> 0, with squared distances

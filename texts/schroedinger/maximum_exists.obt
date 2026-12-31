@@ -1,6 +1,6 @@
 # texts/schroedinger/maximum_exists.obt
 # A continuous function on a closed bounded part of K^m has a maximum. It is used for the maximum principle in chapter 2 of the author's thesis on Schroedinger
-# operators (#8468).
+# operators (#19).
 #
 #   ReachesAll S            for each y in D there is an x in S with u(y) <= u(x)
 #   reaching_split          if S does so and is contained in the union of A and C, then its part in A or its part in C does so

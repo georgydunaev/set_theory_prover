@@ -1,6 +1,6 @@
 # texts/integration/averaged_translates.obt
 # The function phi(x) = the integral of p(z) f(x + z) dz, where p >= 0 is a weight with the integral 1 (the convolution of f with p(-z)). Standard; prepared for the
-# kernel of the heat semigroup in chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# kernel of the heat semigroup in chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   translates_measurable     (z, x) -> p(z) f(x + z) is measurable on E x E
 #   translates_integrable     it is integrable, if f is

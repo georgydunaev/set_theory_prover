@@ -1,5 +1,5 @@
 # texts/integration/tent_exchange.obt
-# The exchange of the two steps in the second difference of an average with tents. For chapter 2 of the author's thesis on Schroedinger operators (#8468):
+# The exchange of the two steps in the second difference of an average with tents. For chapter 2 of the author's thesis on Schroedinger operators (#19):
 # smooth functions are dense.
 #
 #   tent_steps_exchanged   with T(d)(s) = |s + d| + |s - d| - 2 |s|: the second difference of T(d) with the step y is that of T(y) with the step d

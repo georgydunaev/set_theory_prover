@@ -1,5 +1,5 @@
 # texts/schroedinger/duhamel.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), Duhamel's formula for a bounded perturbation:
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), Duhamel's formula for a bounded perturbation:
 #   T(t) x = P(t) x - (the integral of P(t - s) V T(s) x over 0 <= s <= t), for every x and 0 <= t <= b     (duhamel)
 # where P and T are the semigroups of -A and -(A + V), P a contraction, and V is linear with |V x| <= M |x|. In the thesis A is the nonnegative Laplacian on L^2.
 #

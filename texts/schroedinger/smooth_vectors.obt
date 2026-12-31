@@ -1,6 +1,6 @@
 # texts/schroedinger/smooth_vectors.obt
 # The classes of the smooth functions with bounded support in L^2, with those of minus their Laplacians. For chapter 2 of the author's thesis on Schroedinger
-# operators (#8468).
+# operators (#19).
 #
 #   IsSmoothPair x z      x is the class of a function f with second derivatives g(j) in the directions a(j), and z that of -(g(0) + ... + g(r - 1))
 #   smooth_pair_added, smooth_pair_scaled, smooth_pair_moved    these pairs are closed under sums, multiples and translations

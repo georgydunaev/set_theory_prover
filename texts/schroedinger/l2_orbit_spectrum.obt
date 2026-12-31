@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_orbit_spectrum.obt
-# From chapter 4 of the author's thesis on Schroedinger operators (#8468), the theorem on the spectrum along an orbit, on the space L^2(K^n): if the translated
+# From chapter 4 of the author's thesis on Schroedinger operators (#19), the theorem on the spectrum along an orbit, on the space L^2(K^n): if the translated
 # potentials V(. + c_k) converge to V' at each point outside of a null set, then each t >= 0 has
 #   spectrum of e^(-t(A + V'))  is contained in  spectrum of e^(-t(A + V)).
 # Here V is a bounded measurable real function, and A >= 0 is self-adjoint with a dense domain and commutes with the translations. In the thesis A is minus the

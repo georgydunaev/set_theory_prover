@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_covariance.obt
-# From chapter 4 of the author's thesis on Schroedinger operators (#8468), Proposition "Unitary translation covariance", the part on operators, on the space L^2:
+# From chapter 4 of the author's thesis on Schroedinger operators (#19), Proposition "Unitary translation covariance", the part on operators, on the space L^2:
 #   e^(-t(A + V o chi)) U = U e^(-t(A + V)),   where (U f)(x) = f(chi(x))          l2_covariant
 #   e^(-t(A + V(. + c))) U = U e^(-t(A + V)),   where (U f)(x) = f(x + c), on L^2(K^n)      translation_covariant
 # Here chi is a map of X with the inverse psi, both keep the integral, V is a bounded measurable real function, and A >= 0 is self-adjoint with a dense domain and

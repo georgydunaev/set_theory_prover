@@ -1,6 +1,6 @@
 # texts/schroedinger/smooth_functions.obt
 # Complex functions with second derivatives: sums, multiples, translates, and that they are near each function whose parts are bumps. For chapter 2 of the
-# author's thesis on Schroedinger operators (#8468).
+# author's thesis on Schroedinger operators (#19).
 #
 #   parts_second_sum, parts_second_multiple, parts_second_moved    PartsSecondDerivative of f + f', c f and f(. + c)
 #   smooth_parts_near    if the parts of f are bumps and e > 0, there is a function f' with second derivatives in all directions a(j) where the integral of

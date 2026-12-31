@@ -1,5 +1,5 @@
 # texts/schroedinger/heat_uniqueness.obt
-# Bounded solutions of the heat equation are determined by their start: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# Bounded solutions of the heat equation are determined by their start: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   heat_uniqueness   u and v solve u_t = sum of the second derivatives on R^m for 0 < t <= T, are continuous and bounded for 0 <= t <= T, and agree for t = 0:
 #                     then u = v for 0 <= t <= T

@@ -1,5 +1,5 @@
 # texts/schroedinger/l2_laplacian.obt
-# The heat semigroup of L^2 for several directions a(0), a(1), ..., from chapter 2 of the author's thesis on Schroedinger operators (#8468): the product of the
+# The heat semigroup of L^2 for several directions a(0), a(1), ..., from chapter 2 of the author's thesis on Schroedinger operators (#19): the product of the
 # semigroups of the single directions (l2_heat.obt). It is e^(-tA) for a self-adjoint A >= 0 with a dense domain, and A is the sum of the operators A(i) of the
 # directions, where all of them are defined. For the directions of the axes of K^r this is a multiple of minus the Laplacian.
 #

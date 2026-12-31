@@ -1,6 +1,6 @@
 # texts/schroedinger/dual_cone_bounds.obt
 # The two-sided bounds of semigroup_bounds.obt on a Hilbert space E, for the cone of the x with Re <x, k> >= 0 for all k of a set N. From chapter 3 of the
-# author's thesis on Schroedinger operators (#8468).
+# author's thesis on Schroedinger operators (#19).
 #
 #   dual_cone_below       V <= V' on the dual cone of N, if V and V' are symmetric and V' k - V k is in N for each k in N
 #   hilbert_two_sided     e^(-Mt) e^(-tA) x <= e^(-t(A + V)) x <= e^(Mt) e^(-tA) x for x in the cone, if (M - V) k and (V + M) k are in N for each k in N

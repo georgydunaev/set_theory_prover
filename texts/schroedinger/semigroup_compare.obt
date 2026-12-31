@@ -1,6 +1,6 @@
 # texts/schroedinger/semigroup_compare.obt
 # How the semigroup e^(-t(A + V)) depends on the bounded operator V, and what a symmetry of A does to it (from chapters 4 and 5 of the author's thesis on
-# Schroedinger operators, #8468). A is self-adjoint and >= 0 with a dense domain in a Hilbert space E, V and V' are symmetric with |V x|, |V' x| <= M |x|.
+# Schroedinger operators, #19). A is self-adjoint and >= 0 with a dense domain in a Hilbert space E, V and V' are symmetric with |V x|, |V' x| <= M |x|.
 #
 #   schroedinger_lipschitz     if |V' x - V x| <= c |x| for all x, then |e^(-t(A + V)) x - e^(-t(A + V')) x| <= t c e^(Mt) |x|
 #   schroedinger_covariant     if U is linear, keeps the norm, has an inverse, A U = U A and V' U = U V, then e^(-t(A + V')) U = U e^(-t(A + V))

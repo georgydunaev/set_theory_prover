@@ -1,5 +1,5 @@
 # texts/schroedinger/dense_testing.obt
-# From chapter 1 of the author's thesis on Schroedinger operators (#8468), Lemma "Almost-sure equality from a countable dense family of test vectors":
+# From chapter 1 of the author's thesis on Schroedinger operators (#19), Lemma "Almost-sure equality from a countable dense family of test vectors":
 #   (1) <f, u> = <g, u> for the u of a dense set gives f = g                          equal_by_testing, and for functions tested_functions_same
 #   (2) bounded linear operators A and B with A u = B u for the u of a dense set are equal   operators_equal_by_testing, and for functions tested_operators_same
 # For functions f and g in L^2(X), equal means equal outside of a null set; a vector of L^2 is the class of such functions (R f v, l2_classes.obt).

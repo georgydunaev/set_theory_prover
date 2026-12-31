@@ -1,6 +1,6 @@
 # texts/schroedinger/potential_hull.obt
 # The hull of a bounded uniformly continuous potential W on K^m is compact: from Proposition "Hull of a bounded uniformly continuous potential" in chapter 4 of
-# the author's thesis on Schroedinger operators (#8468). The hull is the closure of the translates W(. + c) for uniform convergence on balls.
+# the author's thesis on Schroedinger operators (#19). The hull is the closure of the translates W(. + c) for uniform convergence on balls.
 #
 #   IsInHull W w           w is in the hull
 #   hull_bounded           the functions of the hull have the bound of W

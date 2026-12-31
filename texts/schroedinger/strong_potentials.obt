@@ -1,5 +1,5 @@
 # texts/schroedinger/strong_potentials.obt
-# From chapter 5 of the author's thesis on Schroedinger operators (#8468), Proposition "Qualitative strong and localized continuity", the first limit:
+# From chapter 5 of the author's thesis on Schroedinger operators (#19), Proposition "Qualitative strong and localized continuity", the first limit:
 # if V_n u -> V u for each u, where the V_n and V are symmetric and bounded by M, then
 #   e^(-t(A + V_n)) x -> e^(-t(A + V)) x for each x and t >= 0          semigroups_converge
 #

@@ -1,5 +1,5 @@
 # texts/schroedinger/gauss_strip.obt
-# The maximum principle for functions with Gaussian growth on a short time: from chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The maximum principle for functions with Gaussian growth on a short time: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   phase_falls_on       p(x, t) = (m + k t) Q(x) + C t falls at most linearly on 0 <= t <= T
 #   gauss_short_time     v_t <= sum of the second derivatives of v for 0 < t <= T, v <= M e^(n Q(x)) with n < m, v <= 0 for t = 0: then v <= 0,

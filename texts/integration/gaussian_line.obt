@@ -1,6 +1,6 @@
 # texts/integration/gaussian_line.obt
 # The functions e^(-k x^2) for k > 0 are integrable on the line, and their integral is positive. Here d is a function with IsDecay K 1 d, so d(t) = e^(-t) for
-# t >= 0. From chapter 2 of the author's thesis on Schroedinger operators (#8468), "Elementary Gaussian identities".
+# t >= 0. From chapter 2 of the author's thesis on Schroedinger operators (#19), "Elementary Gaussian identities".
 #
 #   bell d k              x -> d(k x^2), so e^(-k x^2)
 #   bell_measurable       it is measurable for k >= 0

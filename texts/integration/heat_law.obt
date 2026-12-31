@@ -1,5 +1,5 @@
 # texts/integration/heat_law.obt
-# The Chapman-Kolmogorov law of the heat kernel, from chapter 2 of the author's thesis on Schroedinger operators (#8468), in a form without the square root of pi:
+# The Chapman-Kolmogorov law of the heat kernel, from chapter 2 of the author's thesis on Schroedinger operators (#19), in a form without the square root of pi:
 # for a, b > 0, s = b / (a + b) and m = s a (so that 1/m = 1/a + 1/b) and each bounded continuous function phi
 #   the integral of e^(-a y^2) psi(y) dy  =  D times the integral of e^(-m w^2) phi(w) dw,   where psi(y) is the integral of e^(-b (w - y)^2) phi(w) dw
 # and D is the integral of e^(-(a + b) y^2).

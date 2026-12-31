@@ -1,6 +1,6 @@
 # texts/schroedinger/power_square.obt
 # The square |x|^2 = x_0^2 + ... + x_(n-1)^2 of the length on K^n, and its derivatives along the unit vectors: from chapter 2 of the author's thesis on
-# Schroedinger operators (#8468).
+# Schroedinger operators (#19).
 #
 #   powerSquare            |x|^2 on K^n
 #   power_square_barrier   it is a barrier (square_barrier.obt)

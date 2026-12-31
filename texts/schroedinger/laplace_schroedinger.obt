@@ -1,6 +1,6 @@
 # texts/schroedinger/laplace_schroedinger.obt
 # The Schroedinger operator H = -Laplacian + V on L^2(K^r) for a bounded measurable real function V, from chapters 3 to 5 of the author's thesis on Schroedinger
-# operators (#8468): the theorems of schroedinger_semigroup.obt, l2_covariance.obt and l2_orbit_spectrum.obt for A = minus the Laplacian.
+# operators (#19): the theorems of schroedinger_semigroup.obt, l2_covariance.obt and l2_orbit_spectrum.obt for A = minus the Laplacian.
 #
 #   laplace_schroedinger_exists    e^(-tH) exists
 #   laplace_duhamel                e^(tL) f - e^(-tH) f is the integral of e^((t - s)L) V e^(-sH) f over 0 <= s <= t, where L is the Laplacian

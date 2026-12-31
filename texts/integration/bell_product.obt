@@ -1,5 +1,5 @@
 # texts/integration/bell_product.obt
-# The product e^(-a y^2) e^(-b (w - y)^2) on the plane: it is measurable and integrable. From chapter 2 of the author's thesis on Schroedinger operators (#8468),
+# The product e^(-a y^2) e^(-b (w - y)^2) on the plane: it is measurable and integrable. From chapter 2 of the author's thesis on Schroedinger operators (#19),
 # the preparation of the Chapman-Kolmogorov law (heat_law.obt).
 #
 #   bell_along                     x -> e^(-k l(x)^2) is measurable on a normed space E, if l is a function with |l(x) - l(y)| <= |x - y|

@@ -1,6 +1,6 @@
 # texts/schroedinger/l2_translation_group.obt
 # The translations of L^2 in a direction a, (U(y) f)(x) = f(x + y a) for real y, form a strongly continuous unitary group. From chapter 2 of the author's thesis on
-# Schroedinger operators (#8468).
+# Schroedinger operators (#19).
 #
 #   IsTranslationFamily        U(y) takes the class of f to that of x -> f(x + y a), for all y
 #   translation_family_exists  there is such a family U

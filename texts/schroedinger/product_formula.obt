@@ -1,5 +1,5 @@
 # texts/schroedinger/product_formula.obt
-# From chapter 3 of the author's thesis on Schroedinger operators (#8468), the proof of the Lie-Trotter product formula, first part: when do the
+# From chapter 3 of the author's thesis on Schroedinger operators (#19), the proof of the Lie-Trotter product formula, first part: when do the
 # powers F(h)^n of a family F(h) of bounded operators approach a semigroup T(n h)?
 #
 #   steps_add_up          |F^n f - T^n f| <= n B e, if the powers of F have the bound B and |(F - T) T^j f| <= e for each j < n

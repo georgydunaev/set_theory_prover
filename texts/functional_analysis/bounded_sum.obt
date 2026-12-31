@@ -1,6 +1,6 @@
 # texts/functional_analysis/bounded_sum.obt
 # The sum A + V of a self-adjoint operator A, defined on a part of a space E with an inner product, and a bounded symmetric operator V on all of E. For the
-# Schroedinger operators A is minus the Laplacian and V the multiplication by a bounded real function (chapter 3 of the author's thesis, #8468).
+# Schroedinger operators A is minus the Laplacian and V the multiplication by a bounded real function (chapter 3 of the author's thesis, #19).
 #
 # How to read the names (see also unbounded_selfadjoint.obt and bounded_below_semigroup.obt):
 #   SumWith G V          the graph of A + V, on the domain of A; G is the graph of A

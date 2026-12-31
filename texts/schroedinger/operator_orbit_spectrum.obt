@@ -1,5 +1,5 @@
 # texts/schroedinger/operator_orbit_spectrum.obt
-# The spectrum of A + V along an orbit, from chapter 6 of the author's thesis on Schroedinger operators (#8468): let A be self-adjoint, V and V' bounded and
+# The spectrum of A + V along an orbit, from chapter 6 of the author's thesis on Schroedinger operators (#19): let A be self-adjoint, V and V' bounded and
 # symmetric, and U_k unitary operators that commute with A. If U_k V U_k^(-1) x -> V' x for each x, then the spectrum of A + V' is contained in that of A + V.
 #
 #   selfadjoint_large_resolvent   s is in the resolvent set of a self-adjoint T, if m |x|^2 <= |(s - T) x|^2 on its domain for some m > 0

@@ -1,6 +1,6 @@
 # texts/schroedinger/moved_core.obt
 # When a set of pairs (x, A x) determines the operator A of a semigroup e^(-tA): for the smooth functions and the Laplacian, chapter 2 of the author's thesis on
-# Schroedinger operators (#8468).
+# Schroedinger operators (#19).
 #
 #   PairSums P               the vectors x + z for the pairs (x, z) of P
 #   StaysOrthogonal T P      a vector w that is orthogonal to PairSums P is orthogonal to T(t) (x + z) for them, for t >= 0

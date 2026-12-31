@@ -1,5 +1,5 @@
 # texts/schroedinger/power_average.obt
-# The product of the averages in the single directions is the average over K^n. From chapter 2 of the author's thesis on Schroedinger operators (#8468).
+# The product of the averages in the single directions is the average over K^n. From chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 # V(x), for x in K^n, is a group of isometries of a space E with the real form g, for example the translations of L^2(K^n). D(j) is the average of the V(y e(j))
 # over y on the line with the weight q(y), where q >= 0 is continuous and bounded with the integral 1.

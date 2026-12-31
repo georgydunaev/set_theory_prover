@@ -1,5 +1,5 @@
 # texts/integration/power_multiplier.obt
-# The multiplication by a measurable real function V on L^2(K^n), the case of the thesis (#8468, chapter 1): it is self-adjoint on the domain of all f with V f in
+# The multiplication by a measurable real function V on L^2(K^n), the case of the thesis (#19, chapter 1): it is self-adjoint on the domain of all f with V f in
 # L^2(K^n), this domain is dense, and the spectrum is the essential range of V. For an unbounded V such as |x|^2 too: this is minus the Laplacian on the side of the
 # Fourier transform.
 #
