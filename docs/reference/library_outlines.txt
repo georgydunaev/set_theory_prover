@@ -498,6 +498,7 @@ functional_analysis/model_basis | Orthogonal ranges of model maps, with only 0 o
 functional_analysis/matched_extension | Isometry from matched pairs of vectors, that carries operators over
 functional_analysis/line_part | Isometry of L^2 of the line into a Hilbert space for each model map
 functional_analysis/von_neumann | Theorem of von Neumann on the Weyl relation
+functional_analysis/von_neumann_l2 | Theorem of von Neumann with L^2 of the line
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
