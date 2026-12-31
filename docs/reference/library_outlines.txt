@@ -177,6 +177,7 @@ integration/fubini | The theorem of Fubini
 integration/power_translation | Translations and reflection of K^n
 integration/power_orders | Both orders of integration on K^m x K^l
 integration/measurable | Measurable functions
+integration/refined_cover | Sets covered by finer and finer cells
 integration/exhaustion | Integrability by growing cut-offs
 integration/tonelli | The theorem of Tonelli
 integration/measurable_products | Products of measurable functions
@@ -620,6 +621,7 @@ differential_geometry/projective_charts | Projective spaces: the charts
 differential_geometry/projective_frames | Projective spaces: enough charts
 differential_geometry/projective_space | Projective spaces are manifolds
 differential_geometry/complex_projective_space | Real and complex projective spaces
+differential_geometry/sard_on_line | Sard's theorem for functions of one variable
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
