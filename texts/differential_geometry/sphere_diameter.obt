@@ -337,30 +337,12 @@ Schema great_circle_round (T : Scalar) (T0 : 0 <= T) (x f : Vec E) (xx : (B x) x
 Schema circle_from (T : Scalar) (T0 : 0 <= T) (x f : Vec E) (xx : (B x) x = 1) : (combinedPath K E Co Si x f) 0 =_E x :=
   (turn_start em K complete E hE B mt 1 (fzero_lt_one K) 1 Co Si (-1) (T + 1) (fst (time_window em K complete E hE B mt pos Co Si cs h qt T T0))
   (circle_is_turn K Co Si cs (-1) (T + 1)) x xx f) ;
-Schema sphere_within_pi (x y : Vec E) (xx : (B x) x = 1) (yy : (B y) y = 1) (o : HasOrthogonal K E B x 1) :
-  (Exists (c v : Path K E) (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
-  (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y)))) :=
-  (exists_elim (T. k. (exists_elim (f. m.
-      (exists_intro (c. (Exists (v : Path K E) (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
-        (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y))))) (combinedPath K E Co Si x f)
-        (exists_intro (v. (Exists (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
-          (Both (IsRoundCurve K E B (combinedPath K E Co Si x f) v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
-          (Both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y))))) (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f)
-          (exists_intro (T. Both (Both (0 <= T) (T <= h + h)) (Both (IsRoundCurve K E B (combinedPath K E Co Si x f)
-            (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f) (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
-            (Both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y)))) T
-            (both (Both (0 <= T) (T <= h + h)) (Both (IsRoundCurve K E B (combinedPath K E Co Si x f)
-              (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f) (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
-              (Both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y))) (fst k)
-              (both (IsRoundCurve K E B (combinedPath K E Co Si x f) (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f) (fn (t : Scalar) => 1)
-                (fn (t : Scalar) => t) 0 T) (Both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y))
-                (great_circle_round em K complete E hE B mt pos Co Si cs h qt T (fst (fst k)) x f xx (fst (fst m)) (snd (fst m)))
-                (both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y)
-                  (circle_from em K complete E hE B mt pos Co Si cs h qt T (fst (fst k)) x f xx)
-                  (eq_trans (Vec E) ((combinedPath K E Co Si x f) T) (Co T \Scaling_E x +_E (1 \Scaling_E y +_E (-Co T) \Scaling_E x)) y
-                    (eq_map (Vec E) (Vec E) (z. Co T \Scaling_E x +_E z) (Si T \Scaling_E f) (1 \Scaling_E y +_E (-Co T) \Scaling_E x) (snd m))
-                    (rest_added em K complete E hE B mt 1 (fzero_lt_one K) x y (Co T))))))))))
-      (direction_exists em K complete E hE B mt 1 (fzero_lt_one K) x (1 \Scaling_E y +_E (-Co T) \Scaling_E x) (Si T) (1 * 1)
+# The great circle from x to y, whose length T has the cosine B(x, y).
+Schema circle_to (x y : Vec E) (xx : (B x) x = 1) (yy : (B y) y = 1) (o : HasOrthogonal K E B x 1) (T : Scalar)
+  (k : Both (Both (0 <= T) (T <= h + h)) (Co T = (B x) y)) : (Exists (c v : Path K E) * Both
+    (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y))) :=
+  proof
+    obtain (f : Vec E) where m by (direction_exists em K complete E hE B mt 1 (fzero_lt_one K) x (1 \Scaling_E y +_E (-Co T) \Scaling_E x) (Si T) (1 * 1)
         (remainder_orthogonal em K complete E hE B mt 1 (fzero_lt_one K) x y (Co T) xx (value_at em K complete E hE B mt pos Co Si cs h qt x y T (snd k)))
         (eq_trans Scalar ((B (1 \Scaling_E y +_E (-Co T) \Scaling_E x)) (1 \Scaling_E y +_E (-Co T) \Scaling_E x)) (1 - Co T * Co T * 1)
           (Si T * (Si T * (1 * 1))) (remainder_square em K complete E hE B mt 1 (fzero_lt_one K) x y (Co T) xx yy
@@ -370,12 +352,44 @@ Schema sphere_within_pi (x y : Vec E) (xx : (B x) x = 1) (yy : (B y) y = 1) (o :
             (calc Co T * Co T + 1 * (Si T * Si T) = Si T * Si T + Co T * Co T by algebra) (unit_circle K Co Si cs T))))
         (fn (w : Vec E) (h : (B x) w = 0) (n : (B w) w = 0) => (by_contradiction em (w =_E 0_E)
           (m. ((snd ((((pos w) (refl w)) w) m)) (eq_sym Scalar ((B w) w) 0 n)))))
-        (transport Scalar (z. HasOrthogonal K E B x z) 1 (1 * 1) (calc 1 = 1 * 1 by algebra) o))))
-    (cosine_takes_until em K complete Co Si cs h qt ((B x) y)
+        (transport Scalar (z. HasOrthogonal K E B x z) 1 (1 * 1) (calc 1 = 1 * 1 by algebra) o))
+    show (Exists (c v : Path K E) * Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y))) by
+      (exists_intro (c. (Exists (v : Path K E) * Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
+        (Both (c 0 =_E x) (c T =_E y)))) (combinedPath K E Co Si x f)
+        (exists_intro (v. Both (IsRoundCurve K E B (combinedPath K E Co Si x f) v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
+          (Both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y))) (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f)
+          (both (IsRoundCurve K E B (combinedPath K E Co Si x f) (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f) (fn (t : Scalar) => 1)
+            (fn (t : Scalar) => t) 0 T) (Both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y))
+            (great_circle_round em K complete E hE B mt pos Co Si cs h qt T (fst (fst k)) x f xx (fst (fst m)) (snd (fst m)))
+            (both ((combinedPath K E Co Si x f) 0 =_E x) ((combinedPath K E Co Si x f) T =_E y)
+              (circle_from em K complete E hE B mt pos Co Si cs h qt T (fst (fst k)) x f xx)
+              (eq_trans (Vec E) ((combinedPath K E Co Si x f) T) (Co T \Scaling_E x +_E (1 \Scaling_E y +_E (-Co T) \Scaling_E x)) y
+                    (eq_map (Vec E) (Vec E) (z. Co T \Scaling_E x +_E z) (Si T \Scaling_E f) (1 \Scaling_E y +_E (-Co T) \Scaling_E x) (snd m))
+                    (rest_added em K complete E hE B mt 1 (fzero_lt_one K) x y (Co T)))))))
+  qed ;
+Schema sphere_within_pi (x y : Vec E) (xx : (B x) x = 1) (yy : (B y) y = 1) (o : HasOrthogonal K E B x 1) :
+  (Exists (c v : Path K E) (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
+  (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y)))) :=
+  proof
+    obtain (T : Scalar) where k : Both (Both (0 <= T) (T <= h + h)) (Co T = (B x) y) by (cosine_takes_until em K complete Co Si cs h qt ((B x) y)
       (fle_eq K (((B x) y) * ((B x) y)) (((B x) y) * ((B x) y)) (((B x) x) * ((B y) y)) 1 (refl (((B x) y) * ((B x) y)))
         (eq_trans Scalar (((B x) x) * ((B y) y)) (1 * 1) 1 (eq_map2 Scalar Scalar Scalar (y. z. y * z) ((B x) x) 1 ((B y) y) 1 xx yy)
         (calc 1 * 1 = 1 by algebra))
-        (metric_schwarz em K E (allPoints K E) (fn (x : Vec E) => B) mt pos x (refl x) x y)))) ;
+        (metric_schwarz em K E (allPoints K E) (fn (x : Vec E) => B) mt pos x (refl x) x y)))
+    obtain (c : Path K E) where cc : (Exists (v : Path K E) * Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
+      (Both (c 0 =_E x) (c T =_E y))) by circle_to em K complete E hE B mt pos Co Si cs h qt x y xx yy o T k
+    obtain (v : Path K E) where w : Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y)) by cc
+    show (Exists (c v : Path K E) (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
+      (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y)))) by
+      (exists_intro (c. (Exists (v : Path K E) (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
+        (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y))))) c
+        (exists_intro (v. (Exists (T : Scalar) * Both (Both (0 <= T) (T <= h + h))
+          (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y))))) v
+          (exists_intro (T. Both (Both (0 <= T) (T <= h + h)) (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T)
+            (Both (c 0 =_E x) (c T =_E y)))) T
+            (both (Both (0 <= T) (T <= h + h)) (Both (IsRoundCurve K E B c v (fn (t : Scalar) => 1) (fn (t : Scalar) => t) 0 T) (Both (c 0 =_E x) (c T =_E y)))
+              (fst k) w))))
+  qed ;
 Schema half_cosine : Co (h + h) = -1 := (cosine_of_half_turn K Co Si cs h (fst (snd qt))) ;
 Schema half_sine : Si (h + h) = 0 := (eq_trans Scalar (Si (h + h)) (Si h * Co h + Si h * Co h) 0 (sine_double K Co Si cs h)
   (eq_trans Scalar (Si h * Co h + Si h * Co h) (Si h * 0 + Si h * 0) 0 (eq_map Scalar Scalar (z. Si h * z + Si h * z) (Co h) 0 (fst (snd qt)))

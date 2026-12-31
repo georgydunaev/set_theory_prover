@@ -607,6 +607,8 @@ differential_geometry/rays_together | Two overlapping geodesics put together int
 differential_geometry/rays_go_on | Geodesics of a complete manifold go on
 differential_geometry/rays_last_forever | Geodesics of a complete manifold last forever
 differential_geometry/hopf_rinow_on_manifold | The theorem of Hopf and Rinow on a manifold
+differential_geometry/projective_diameter | The diameter of the projective space
+differential_geometry/sphere_exponential | The exponential map of the sphere
 differential_geometry/isometry_distance | Isometries keep the distance
 differential_geometry/complete_distance | Compact balls and completeness
 differential_geometry/geodesic_lasts | How long geodesics last
