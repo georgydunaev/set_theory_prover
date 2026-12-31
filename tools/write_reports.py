@@ -21,9 +21,10 @@ import os
 import subprocess
 import sys
 import time
+from workspace_paths import run_workspace
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TESTING = os.path.join(os.environ.get("OBELISK_WS", "/botworkspace"), "testing")
+TESTING = os.path.join(run_workspace(), "testing")
 LANE = os.path.join(TESTING, "reports")
 SECONDS = 1800
 # in this order: the repetitions of the theory file read what --theories writes

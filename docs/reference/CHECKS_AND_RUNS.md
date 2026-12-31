@@ -49,7 +49,7 @@ else in `build/gate-memory/` (`OBELISK_GATE_MEMORY` names another folder). Delet
 
 `tools/regen_site_detached.sh`
 works only in
-`testing/` beside this repository (`OBELISK_WS`, by default `/botworkspace`, names the folder that holds both), in its own clones of this repository, `foundations` and the site, so
+`testing/` beside this repository (`OBELISK_WS` names the folder that holds both; `COMMANDS.md` says what holds without it), in its own clones of this repository, `foundations` and the site, so
 editing and committing here go on meanwhile; pull to receive its generated-file commits. The only
 shared thing is memory: while the run uses Poly/ML, a foreground `tools/verify_pedestals.sh` refuses
 to start (`testing/poly.lock`) unless the container has at least 8 GiB. A local gate in the
@@ -85,7 +85,7 @@ becomes a report in `GlobalTickets/`. To keep conflicts away:
 - Every clone sets the driver once (agents without gitlab, too):
   `git config merge.generated.driver true`. A merge then keeps one side of a generated file
   instead of conflicting, and the next regeneration rewrites it. (The scripts here set it
-  themselves; the regeneration run's clones use `cp %B %A`, which keeps the new output.)
+  themselves; the PDF lane's clones use `cp %B %A`, which keeps the new output.)
 - Merge, do not rebase, commits that are already on the other remote (rebasing copies them
   under new ids). `scripts/workspace.sh pull` does this automatically.
 - Agents without gitlab access: `git pull` from GitHub before starting and push small commits
