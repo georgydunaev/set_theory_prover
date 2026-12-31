@@ -451,7 +451,7 @@ class MktdsOutline(Outlines):
     def said(self, text):
         """A comment in which the names of definitions and theorems, such as Proves or axiom_lemma, are links."""
         def link(m):
-            address = self.row_of(self.SIGNS[m[0]]) if m[0] in self.SIGNS else self.row_of(m[0]) if "_" in m[0] or re.search(r"[a-z][A-Z]", m[0]) or m.string[m.end():][:1] == "(" else None
+            address = self.row_of(self.SIGNS[m[0]]) if m[0] in self.SIGNS else self.row_of(m[0]) if "_" in m[0] or re.search(r"[a-z][A-Z]|[a-z]{2}\d", m[0]) or m.string[m.end():][:1] == "(" else None
             return f'<a href="{address}" class="sym-link">{m[0]}</a>' if address else m[0]
         # [WHY] An address of the web is a link already, and names stand only outside of tags.
         parts = re.split(r"(<a .*?</a>|<[^>]*>|&[^;]*;)", comment("# " + text))
