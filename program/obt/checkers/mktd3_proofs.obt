@@ -1452,14 +1452,6 @@ abbrevTerm symbols : (Store Entry)
      (keepIn Entry (codes "false_elim") (entry (pi proposition (pi (const "False") (bound 1))) opaque)
      (keepIn Entry (codes "In") (entry (pi class (pi class proposition)) opaque) (emptyStore Entry))))) ;
 
-# the codes of the text s before those of rest. [WHY] By the form of the text cs that is typed: the type checker looks at the right side of
-# every rule, and without cs it would run the whole checker on the first definitions there.
-Const before (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before cs s rest) : (List Nat) ;
-  Computation
-    (s : String) (rest : (List Nat)) |- (before (nil Nat) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-    (c : Nat) (cs : (List Nat)) (s : String) (rest : (List Nat)) |- (before (cons Nat c cs) s rest) =COMP= (append Nat (codes s) rest) : (List Nat) ;
-End ;
-
 # The definitions that the guard above relies on, as text: they are read, checked and printed like all others, and no later one can take
 # their names. isIndClass and Succ are here for isLeastInductive, isSet, Or and DOPair with what it is made of for the others.
 abbrevTerm firstDefinitions (cs : (List Nat)) : (List Nat)
