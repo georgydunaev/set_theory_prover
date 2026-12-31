@@ -7,6 +7,7 @@
 #
 #   along_vector_group         U is a group of contractions
 #   average_change         the estimate
+#   average_steps_ordered the change of P f by a step, read on pairs of vectors in a cone, is below a multiple of another average of f
 #   average_twice_slope    the slope of P P f
 use "gauss_average.obt" ;
 use "heat_rows.obt" ;
@@ -50,8 +51,7 @@ Schema along_vector_short (t : Scalar) (x : Vec E) : |(U t) x|_E <= 1 * |x|_E :=
 Schema along_vector_linear : FamilyLinear K E U := (fn (h : Scalar) => (lV (-_F (scaled F h a)))) ;
 Schema along_vector_group : IsContractionGroup K E U :=
   (both (along_vector_linear em K complete E (x. y. g x y) ig F V act lV near a) (both (fn (x : Vec E) => (along_vector_start em K complete E (x. y. g x y) ig F V act lV near a x)) (both (fn (s t : Scalar) (x : Vec E) => (along_vector_adds em K complete E (x. y. g x y) ig F V act lV near a s t x)) (both (fn (t : Scalar) (x : Vec E) => (along_vector_short em K complete E (x. y. g x y) ig F V act lV near a t x)) (along_vector_continuous em K complete E (x. y. g x y) ig F V act lV near a))))) ;
-Section (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I) (moves : TranslationInvariant K F I) (q q' : NumFun K (el (vecs F))) (B : (rel (ring K))) (B0 : 0 <= B)
-  (one : IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q' (rone (ring K))) (m : IsMovedBy K F q q' a B) (P : Fun K E E) (av : IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q V P) ;
+Section (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I) (moves : TranslationInvariant K F I) (q : NumFun K (el (vecs F))) (P : Fun K E E) (av : IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q V P) ;
 let Bump := (fn (f : NumFun K (Vec F)) => (IsBump K F f)) ;
 let Has f c := (IntegralIs K (Vec F) Bump I f c) ;
 let step y := (scaled F y a) ;
@@ -59,10 +59,30 @@ Schema average_commuting (c : Vec F) (f : Vec E) : P ((V c) f) =_E (V c) (P f) :
 Schema returned_after_step (z c : Vec F) (f : Vec E) : (V (z +_F c)) ((V (-_F c)) f) =_E (V z) f :=
   (eq_trans (eq_sym ((snd (fst act)) (z +_F c) (-_F c) f)) (eq_map (x. (V x) f) (calc (z +_F c) +_F (-_F c) =_F z by algebra))) ;
 Schema average_moved_value (f k : Vec E) (y : Scalar) : Has (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (g ((U y) (P f)) k) :=
-  (transport (Vec E) (u. Has (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (g u k)) (P ((U y) f)) ((U y) (P f)) (average_commuting em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av (-_F (step y)) f)
+  (transport (Vec E) (u. Has (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (g u k)) (P ((U y) f)) ((U y) (P f)) (average_commuting em K complete E (x. y. g x y) ig F V act lV near a I w moves q P av (-_F (step y)) f)
     (integral_is_same em K complete (Vec F) Bump I w (fn (z : Vec F) => q (z +_F step y) * g ((V (z +_F step y)) ((U y) f)) k) (g (P ((U y) f)) k)
       (pulled_integral K (Vec F) (Vec F) Bump I Bump I (fn (x : Vec F) => x +_F step y) w (moves (step y)) (fn (z : Vec F) => q z * g ((V z) ((U y) f)) k) (g (P ((U y) f)) k) (av ((U y) f) k))
-      (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (fn (z : Vec F) => (eq_map (u. q (z +_F step y) * g u k) (returned_after_step em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av z (step y) f))))) ;
+      (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (fn (z : Vec F) => (eq_map (u. q (z +_F step y) * g u k) (returned_after_step em K complete E (x. y. g x y) ig F V act lV near a I w moves q P av z (step y) f))))) ;
+End ;
+Section (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I) (moves : TranslationInvariant K F I) (q q' : NumFun K (el (vecs F))) (B : (rel (ring K))) (m : IsMovedBy K F q q' a B) (P P' : Fun K E E) (av : IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q V P) (av' : IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q' V P') ;
+let Bump := (fn (f : NumFun K (Vec F)) => (IsBump K F f)) ;
+let Has f c := (IntegralIs K (Vec F) Bump I f c) ;
+let step y := (scaled F y a) ;
+Schema change_of_nonneg_factor (p p' u e s v : Scalar) (h : |p - p'| <= e * (s + v)) (u0 : 0 <= u) : |p * u - p' * u| <= e * (s * u + v * u) :=
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc p * u - p' * u = (p - p') * u by algebra)) (eq_trans (fabs_mul K (p - p') u) (eq_map (z. |p - p'| * z) (fabs_of_nonneg u0)))))
+    (fle_trans (fmul_le_right K (|p - p'|) (e * (s + v)) u u0 h) (fle_of_eq (calc (e * (s + v)) * u = e * (s * u + v * u) by algebra)))) ;
+Schema average_steps_ordered (f k : Vec E) (pos : (Forall (z : Vec F) -> 0 <= g ((V z) f) k)) (y : Scalar) : |g ((U y) (P f)) k - g (P f) k| <= |y| * B * (g ((U y) (P' f)) k + g (P' f) k) :=
+  (integral_size_below em K complete (Vec F) Bump I w (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k - q z * g ((V z) f) k) (fn (z : Vec F) => |y| * B * (q' (z +_F step y) * g ((V z) f) k + q' z * g ((V z) f) k)) (g ((U y) (P f)) k - g (P f) k) (|y| * B * (g ((U y) (P' f)) k + g (P' f) k))
+    (integral_is_difference em K complete (Vec F) Bump I w (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (g ((U y) (P f)) k) (average_moved_value em K complete E (x. y. g x y) ig F V act lV near a I w moves q P av f k y) (fn (z : Vec F) => q z * g ((V z) f) k) (g (P f) k) (av f k))
+    (integral_is_multiple em K complete (Vec F) Bump I w (|y| * B) (fn (z : Vec F) => q' (z +_F step y) * g ((V z) f) k + q' z * g ((V z) f) k) (g ((U y) (P' f)) k + g (P' f) k)
+      (integral_is_sum em K complete (Vec F) Bump I w (fn (z : Vec F) => q' (z +_F step y) * g ((V z) f) k) (g ((U y) (P' f)) k) (average_moved_value em K complete E (x. y. g x y) ig F V act lV near a I w moves q' P' av' f k y) (fn (z : Vec F) => q' z * g ((V z) f) k) (g (P' f) k) (av' f k)))
+    (fn (z : Vec F) => (change_of_nonneg_factor em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B m P P' av av' (q (z +_F step y)) (q z) (g ((V z) f) k) (|y| * B) (q' (z +_F step y)) (q' z) ((m y) z) (pos z)))) ;
+End ;
+Section (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I) (moves : TranslationInvariant K F I) (q q' : NumFun K (el (vecs F))) (B : (rel (ring K))) (B0 : 0 <= B)
+  (one : IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q' (rone (ring K))) (m : IsMovedBy K F q q' a B) (P : Fun K E E) (av : IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I q V P) ;
+let Bump := (fn (f : NumFun K (Vec F)) => (IsBump K F f)) ;
+let Has f c := (IntegralIs K (Vec F) Bump I f c) ;
+let step y := (scaled F y a) ;
 Schema weights_total (n y : Scalar) : Has (fn (z : Vec F) => (q' (z +_F step y) + q' z) * n) (n * (1 + 1)) :=
   (integral_is_same em K complete (Vec F) Bump I w (fn (z : Vec F) => n * (q' (z +_F step y) + q' z)) (n * (1 + 1))
     (integral_is_multiple em K complete (Vec F) Bump I w n (fn (z : Vec F) => q' (z +_F step y) + q' z) (1 + 1) (integral_is_sum em K complete (Vec F) Bump I w (fn (z : Vec F) => q' (z +_F step y)) 1 (pulled_integral K (Vec F) (Vec F) Bump I Bump I (fn (x : Vec F) => x +_F step y) w (moves (step y)) q' 1 one) q' 1 one))
@@ -72,7 +92,7 @@ Schema change_of_factor (p p' u e s n : Scalar) (h : |p - p'| <= e * s) (l : |u|
     (fle_trans (fmul_le_both (fabs_nonneg K (p - p')) h (fabs_nonneg K u) l) (fle_of_eq (calc (e * s) * n = e * (s * n) by algebra)))) ;
 Schema average_change_paired (f k : Vec E) (y : Scalar) : |g ((U y) (P f)) k - g (P f) k| <= |y| * B * (|f|_E * |k|_E * (1 + 1)) :=
   (integral_size_below em K complete (Vec F) Bump I w (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k - q z * g ((V z) f) k) (fn (z : Vec F) => |y| * B * ((q' (z +_F step y) + q' z) * (|f|_E * |k|_E))) (g ((U y) (P f)) k - g (P f) k) (|y| * B * (|f|_E * |k|_E * (1 + 1)))
-    (integral_is_difference em K complete (Vec F) Bump I w (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (g ((U y) (P f)) k) (average_moved_value em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av f k y) (fn (z : Vec F) => q z * g ((V z) f) k) (g (P f) k) (av f k))
+    (integral_is_difference em K complete (Vec F) Bump I w (fn (z : Vec F) => q (z +_F step y) * g ((V z) f) k) (g ((U y) (P f)) k) (average_moved_value em K complete E (x. y. g x y) ig F V act lV near a I w moves q P av f k y) (fn (z : Vec F) => q z * g ((V z) f) k) (g (P f) k) (av f k))
     (integral_is_multiple em K complete (Vec F) Bump I w (|y| * B) (fn (z : Vec F) => (q' (z +_F step y) + q' z) * (|f|_E * |k|_E)) (|f|_E * |k|_E * (1 + 1)) (weights_total em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av (|f|_E * |k|_E) y))
     (fn (z : Vec F) => (change_of_factor em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av (q (z +_F step y)) (q z) (g ((V z) f) k) (|y| * B) (q' (z +_F step y) + q' z) (|f|_E * |k|_E) ((m y) z) (action_value_bounded K E (x. y. g x y) F ig V act f k z)))) ;
 Schema size_below_by_square (x C : Scalar) (x0 : 0 <= x) (C0 : 0 <= C) (h : x * x <= C * x) : x <= C :=
@@ -83,7 +103,7 @@ Schema average_change (f : Vec E) (y : Scalar) : |(U y) (P f) -_E P f|_E <= (B +
       (fle_trans (fle_abs K (g ((U y) (P f)) ((U y) (P f) -_E P f) - g (P f) ((U y) (P f) -_E P f))) (fle_trans (average_change_paired em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av f ((U y) (P f) -_E P f) y)
         (fle_of_eq (calc |y| * B * (|f|_E * |(U y) (P f) -_E P f|_E * (1 + 1)) = (B + B) * |y| * |f|_E * |(U y) (P f) -_E P f|_E by algebra)))))) ;
 Schema average_moved_twice (f : Vec E) (y : Scalar) : |(U y) ((U y) (P (P f)) -_E P (P f)) -_E ((U y) (P (P f)) -_E P (P f))|_E <= (B + B) * (B + B) * |f|_E * (y * y) :=
-  (fle_trans (fle_of_eq (eq_map (z. |(U y) z -_E z|_E) (eq_trans (group_sub_eq (vecs E) ((U y) (P (P f))) (P ((U y) (P f))) (P (P f)) (P (P f)) (eq_sym (average_commuting em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av (-_F (step y)) (P f))) (refl (P (P f)))) (eq_sym (linear_sub K E E P (average_linear em K complete E (x. y. g x y) ig (Vec F) Bump I w q V P av lV) ((U y) (P f)) (P f))))))
+  (fle_trans (fle_of_eq (eq_map (z. |(U y) z -_E z|_E) (eq_trans (group_sub_eq (vecs E) ((U y) (P (P f))) (P ((U y) (P f))) (P (P f)) (P (P f)) (eq_sym (average_commuting em K complete E (x. y. g x y) ig F V act lV near a I w moves q P av (-_F (step y)) (P f))) (refl (P (P f)))) (eq_sym (linear_sub K E E P (average_linear em K complete E (x. y. g x y) ig (Vec F) Bump I w q V P av lV) ((U y) (P f)) (P f))))))
     (fle_trans (average_change em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av ((U y) (P f) -_E P f) y) (fle_trans (fmul_le (fmul_nonneg (fadd_nonneg B0 B0) (fabs_nonneg K y)) (average_change em K complete E (x. y. g x y) ig F V act lV near a I w moves q q' B B0 one m P av f y))
       (fle_of_eq (eq_trans (calc (B + B) * |y| * ((B + B) * |y| * |f|_E) = (B + B) * (B + B) * |f|_E * (|y| * |y|) by algebra) (eq_map (z. (B + B) * (B + B) * |f|_E * z) (fabs_square K y))))))) ;
 Schema average_twice_slope (ba : IsBanach K E) (cp : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E)) (f : Vec E) : (Exists (y : Vec E) * HasSlope0 K E U (P (P f)) y) :=
