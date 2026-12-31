@@ -62,7 +62,17 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December; older files may prove some without a number):
-1.1.9 (classification of 1-manifolds), 4.1.8 (Sard) for m >= n (m = n = 1 is done) and on manifolds. For m = n the points with a derivative that is not 0 need thin boxes, for m > n Taylor's formula of high order and an induction with Fubini.
+1.1.9 (classification of 1-manifolds) and 4.1.8 (Sard) for m >= n > 0 (m = n = 1 is done).
+
+Plan for 4.1.8 (no thin boxes and no permutation of the coordinates of K^n are needed). Induction over m, for smooth maps f = (p, q) from an open set of K^m to K^n x K:
+
+1. Functions q to K. `Flat k q x`: all derivatives of q of the orders 1 to k are 0 at x. If k >= m, the values at the flat points are a null set: q(y) - q(x) = O(|y - x|^(k+1)) and cubes.
+   If x is flat of order k and not of order k + 1, some derivative u of q is 0 at all flat points of order k and u'(x) is not 0; near x the zeros of u are the image of an open set of
+   K^(m-1) under a smooth map s (inverse function theorem), and the critical points become critical points of q o s. A countable basis turns "near x" into countably many sets (`null_if`,
+   `null_countable` in `sard_between_manifolds.obt`).
+2. Points with q'(x) = 0: their values lie in K^n x (critical values of q), a null set.
+3. Points with q'(x) not 0: new coordinates in which q is the last one; for each value t of q the critical values of p are a null set by induction, and a compact set with null slices is null.
+4. Between manifolds: `values_null` in `sard_between_manifolds.obt` does the same for the critical points, if the predicate "critical" is added.
 Slow conversions of `fst x` for x in a concrete product such as R x R: write a function of the pair as a named term
 (`squaredRadius`), let functions take the whole pair (`q x`, not `q (fst x)`), and use the type `PairOf K E F` for the variables.
 Finitely many choices need no axiom: `choice_below` in `broken_critical.obt`.
