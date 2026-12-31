@@ -2,13 +2,15 @@
    PA proves each instance of "n is no proof that falsity is provable", but not the scheme. Untrusted: every theorem is a value of
    MKTDSPedestal.thm. Choices: mktds_complete_extensions.ML.dev.md, "The scheme that has only instances". *)
 use "mktds/mktds_consistency_selector.ML";
+use "mktds/mktds_numeral_sentences.ML";
+use "mktds/mktds_sentence_programs.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_true_provability.ML";
 structure MKTDSInconsistencyScheme =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps MKTDSNumeralPrograms MKTDSTruthSentences MKTDSFunctionPrograms MKTDSTruthPrograms
-         MKTDSSearchSentences MKTDSProofBounds MKTDSSearchPrograms MKTDSProgramSteps
+         MKTDSNumeralSentences MKTDSSentencePrograms MKTDSProgramSteps
     structure A = MKTDSArithmetic
     structure CS = MKTDSConsistencySelector
     structure E = MKTDSArithmeticEquations
@@ -31,6 +33,7 @@ struct
     fun quotation ht = Pr.quotation (element ht)
     fun closed_quotation ht = closed_number (quotation_number ht)
     val hbot = M.tree [] code_bot
+    val (falsity_statement, no_proof_of_falsity) = (MKTDSRecursiveSelector.falsity_statement, MKTDSRecursiveSelector.no_proof_of_falsity)
   in
     (* ---- PA is right about provability: if it proves "a is provable", it proves a ---- *)
     val proved_provability_is_right =
