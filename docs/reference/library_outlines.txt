@@ -172,6 +172,7 @@ integration/sums_of_integrals | Series of integrals
 integration/supremum_integral | The integral of a supremum
 integration/dominated_convergence | Dominated convergence and the lemma of Fatou
 integration/uniform_mean_limit | Uniform limits of integrable functions
+integration/integrable_limit | Uniform limits of functions with bounded integrals of the absolute value
 integration/l1_complete | The integrable functions are complete
 integration/simple_mean_dense | Simple functions are dense in the integrable ones
 integration/bump | Lipschitz functions with bounded support
@@ -412,6 +413,7 @@ functional_analysis/endpoint_space | The boundary value problem on [0, 1]
 functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
 functional_analysis/function_space | Sets of bounded functions as normed spaces
 functional_analysis/vanishing_functions | Continuous functions that are small far from 0
+functional_analysis/vanishing_uniform | Continuous functions that are small far from 0 are uniformly continuous
 functional_analysis/function_space_complete | Complete spaces of functions
 functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
 functional_analysis/compact_operator | Compact operators
@@ -1102,6 +1104,8 @@ mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability
 If the formula 'a is provable' is true in the standard model, PA proves a. A true equation or proof predicate at numerals is provable, since PA decides it.
+mktds/mktds_inconsistency_scheme | A scheme that has only its instances in PA
+Proposition 3 (i) of the paper, without hypotheses: for each number n, PA proves "n is no proof that falsity is provable". It does not prove that each of these formulas is provable.
 mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
