@@ -18,6 +18,7 @@
 # Premises: excluded middle, the supremum law, and unique choice for the limit function.
 use "nets_of_numbers.obt" ;
 use "curve_integral.obt" ;
+use "seminorm_from_bounds.obt" ;
 use "real_estimates.obt" ;
 
 Section (K : OrderedField) ;
@@ -109,26 +110,9 @@ Schema weighted_multiple_below (n : Nat) (c : Scalar) (x : el V) : (p n) (m c x)
 Schema weighted_nonneg (n : Nat) (x : el V) : 0 <= (p n) x :=
   (fle_trans K 0 (|(w n) 0| * |((ev x) n) 0|) ((p n) x) (fmul_nonneg K (|(w n) 0|) (|((ev x) n) 0|) (fabs_nonneg K ((w n) 0)) (fabs_nonneg K (((ev x) n) 0)))
     (((((size_is_bound K V m vl ev w p lin sz n x) n) zero) (refl n)) 0)) ;
-Schema multiple_taken_back (c : Scalar) (c0 : c ≠ 0) (x : el V) : m (inv c) (m c x) =_V x :=
-  (eq_trans (el V) (m (inv c) (m c x)) (m (inv c * c) x) x (eq_sym (el V) (m (inv c * c) x) (m (inv c) (m c x)) ((((fst (snd vl)) (inv c)) c) x))
-    (eq_trans (el V) (m (inv c * c) x) (m 1 x) x (eq_map Scalar (el V) (z. m z x) (inv c * c) 1 (finv_left K c c0)) ((snd (snd vl)) x))) ;
-Schema weighted_multiple_above (n : Nat) (c : Scalar) (x : el V) : |c| * (p n) x <= (p n) (m c x) :=
-  (or_elim (c = 0) (c ≠ 0) (|c| * (p n) x <= (p n) (m c x))
-    (e. calc |c| * (p n) x = |0| * (p n) x by e at c = 0 * (p n) x by fabs_zero K = 0 by algebra <= (p n)
-      (m c x) by weighted_nonneg K V m vl ev w p lin sz n (m c x))
-    (c0. calc |c| * (p n) x = |c| * (p n) (m (inv c) (m c x)) by eq_map (el V) Scalar (z. (p n) z) x (m (inv c) (m c x))
-      (eq_sym (el V) (m (inv c) (m c x)) x (multiple_taken_back K V m vl ev w p lin sz c c0 x)) at (p n) x
-      <= |c| * (|inv c| * (p n) (m c x)) by fmul_le K ((p n) (m (inv c) (m c x))) (|inv c| * (p n) (m c x)) (|c|) (fabs_nonneg K c)
-        (weighted_multiple_below K V m vl ev w p lin sz n (inv c) (m c x))
-      = |c| * |inv c| * (p n) (m c x) by algebra = |c * inv c| * (p n) (m c x) by sym fabs_mul K c (inv c) = |1| * (p n)
-        (m c x) by finv_right K c c0 at c * inv c
-      = 1 * (p n) (m c x) by fabs_of_nonneg K 1 (fst (fzero_lt_one K)) at |1| = (p n) (m c x) by algebra)
-    (feq_or_ne K c 0)) ;
 Schema weighted_seminorms : IsSeminormFamily K V m Nat p :=
-  (fn (n : Nat) => both (NormOfSum K V (x. (p n) x)) (NormOfMultiple K V (c. x. m c x) (x. (p n) x))
-    (fn (x y : el V) => weighted_sum K V m vl ev w p lin sz n x y)
-    (fn (c : Scalar) (x : el V) => fle_antisym K ((p n) (m c x)) (|c| * (p n) x) (weighted_multiple_below K V m vl ev w p lin sz n c x)
-      (weighted_multiple_above K V m vl ev w p lin sz n c x))) ;
+  (fn (n : Nat) => seminorm_from_bounds K V m vl (p n) (fn (x : el V) => weighted_nonneg K V m vl ev w p lin sz n x)
+    (fn (c : Scalar) (x : el V) => weighted_multiple_below K V m vl ev w p lin sz n c x) (fn (x y : el V) => weighted_sum K V m vl ev w p lin sz n x y)) ;
 # each value is below the seminorm of its order
 Schema value_below_size (w1 : (Forall (n : Nat) (t : Scalar) -> 1 <= (w n) t)) (x : el V) (k : Nat) (t : Scalar) : |((ev x) k) t| <= (p k) x :=
   (calc |((ev x) k) t| = 1 * |((ev x) k) t| by algebra <= |(w k) t| * |((ev x) k) t| by fmul_le_right K 1 (|(w k) t|) (|((ev x) k) t|)
