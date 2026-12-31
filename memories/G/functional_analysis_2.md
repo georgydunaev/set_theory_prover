@@ -43,7 +43,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.68 | theorem of Lumer and Phillips | `lumer_phillips.obt` |
 | 2.71 | a generator from the adjoint operator | `dissipative_adjoint.obt` |
 | 2.66 | the Laplace operator is dissipative | `supremum_space.obt`: for real functions, on each space with the four laws of C_oo(R^n); that C_oo(R^n) itself has them is not proved |
-| 2.70 | a boundary value problem | open |
+| 2.70 | a boundary value problem | `endpoint_space.obt`, `boundary_value_problem.obt`: x -> x'' generates a contraction semigroup, for real functions; premise: a complete space with the laws of the continuous functions on [0, 1] that are 0 at both ends |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint |
 | 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; `unitary_exponential.obt` (bounded A), `unbounded_exponential.obt` (every self-adjoint A): it is e^(itA) of the functional calculus |
