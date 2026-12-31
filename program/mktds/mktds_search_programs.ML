@@ -23,7 +23,6 @@ struct
     val [n', t', d', q', v'] = List.map V ["n1", "t1", "d1", "q1", "v1"]
     val [vn, vt, vd, vq, vv] = List.map Var [n', t', d', q', v']
     val [hn, ht, hd_, hq] = List.map (fn v => assume (mem v numerals)) [vn, vt, vd, vq]
-    fun tree_of h = allInE MKTDSTreePrograms.numerals_are_trees h
     val h0 = M.tree [] zero
     val closed = E.closed_numeral
   in
@@ -33,7 +32,7 @@ struct
     (* use gets the run of the value f(ns) and |- PA proves that this is the value *)
     fun with_function hi p f (ns : (run * thm) list) use =
       let val hns = List.map #2 ns
-      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_found hi r h (fn ((rq, hq), (_, h)) =>
+      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_numeral hi r h (fn ((rq, hq), (_, h)) =>
            use ((rq, hq), shown_at_nothing (hq :: hns) (value_is (List.map element hns) f (element hq)) h))) end
 
     (* ---- the number of the numeral of n ---- *)

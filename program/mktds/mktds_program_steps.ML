@@ -19,6 +19,11 @@ struct
   in
     type run = {program : thm, result : thm, computes : thm}
     fun is_tree u = mem u trees
+    (* |- p(t1, ..., tn), from |- for all x1 in A1, ..., xn in An: p(x1, ..., xn) and hs: |- ti in Ai *)
+    fun at_typed th hs = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) hs
+    fun tree_of h = allInE T.numerals_are_trees h             (* |- n in trees, from |- n in numerals *)
+    (* the same for the terms ts of |- for all x1, ..., xn: if p1, ..., pk, then q, and hs: |- pi *)
+    fun by_law th ts hs = impEs (at_with [] ts th) hs
     fun is_program u = mem u programs
     val computes = T.computes
     fun result_of (r : run) = element (#result r)
@@ -188,7 +193,7 @@ struct
     (* the choice between the runs r1 and r2 by the result f of the run flag *)
     fun choose hx (flag : run) (r1 : run, r2 : run) side : run =
       let val hp = allInE (allInE choice_is_program (#program r1)) (#program r2)
-          fun law th hs facts = impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) hs) facts
+          fun law th hs facts = impEs (at_typed th hs) facts
           val both_ = [#program r1, #program r2, hx]
           val (hy, c) = case side of
               Leaf l => (#result r1, law choice_at_leaf (both_ @ [#result flag, #result r1]) [l, #computes r1])

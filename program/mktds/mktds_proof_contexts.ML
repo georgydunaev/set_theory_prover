@@ -28,8 +28,7 @@ struct
           (imps [under vm vx (oimp va vb) vu, under vm vx va vv] (gives_w vk mp_input (under vm vx vb)))))))),
        ("isAxiomProver", ["m", "k"], all_in x trees (all_in a trees (imp (mem va pa) (gives_w vk (pair vx va) (under vm vx va))))),
        ("isTheoremProver", ["m", "c", "k"], all_in x trees (gives_w vk vx (under vm vx vc))),
-       ("isContext", ["m"], conjs [is_program vm, ex_in k programs (sy "isDetachment" [vm, vk]), ex_in k programs (sy "isAxiomProver" [vm, vk]),
-          all_in c trees (imp (proves pa vc) (ex_in k programs (sy "isTheoremProver" [vm, vc, vk])))])]
+       ("isContext", ["m"], conjs [is_program vm, ex_in k programs (sy "isDetachment" [vm, vk]), ex_in k programs (sy "isAxiomProver" [vm, vk])])]
     fun context m = sy "isContext" [m]
     fun theorem_prover m c k = sy "isTheoremProver" [m, c, k]
 
@@ -37,16 +36,16 @@ struct
        hx: |- the whole input is a tree. known, constants: for run_for. xr: the run for the assumptions x.
        A judgement is a formula c with the run of a proof of it: tree: |- c in trees, proof: the run, holds: |- isProofUnder(m, x, c, u). *)
     type judgement = {tree : thm, proof : run, holds : thm}
-    type opened = {m : expr, detach : thm * thm, axioms : thm * thm, theorems : thm}
+    type opened = {m : expr, detach : thm * thm, axioms : thm * thm, is_context : thm}
     type place = {hx : thm, x : run, known : run list, constants : thm list, context : opened}
     fun formula (j : judgement) = element (#tree j)
     fun open_context h use =       (* h: |- isContext(m) *)
-      let val m = case concl h of Node (_, _, [m]) => m | _ => raise MKTDS "open_context"
-          val [_, h1, h2, h3] = parts 4 (open_def h)
-      in members (h1, fn d => members (h2, fn a => use {m = m, detach = d, axioms = a, theorems = h3})) end
+      let val [_, h1, h2] = parts 3 (open_def h)
+      in members (h1, fn d => members (h2, fn a => use {m = set_name h, detach = d, axioms = a, is_context = h})) end
+    fun program_of_context h = hd (parts 3 (open_def h))                 (* |- m in programs *)
     fun run_at (p : place) u = run_for (#hx p) (#x p :: #known p) (#constants p) u
     fun context_tree (p : place) u = M.tree (List.map #result (#x p :: #known p) @ #constants p) u
-    fun opened_law law hs = List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed (open_def_with (List.map (fn _ => fresh ()) (body_variables (concl law))) law)) hs
+    fun opened_law law hs = at_typed (open_def_with (List.map (fn _ => fresh ()) (body_variables (concl law))) law) hs
     (* the result of the program |- k in programs at the input of the run r, from |- gives k (input) q *)
     fun given (p : place) c hk r th use = members (th, fn (hw, h) =>
           use {tree = c, proof = after (#hx p) r (hk, hw, andE1 h), holds = andE2 h})
@@ -66,15 +65,8 @@ struct
           val q = element hq
           val tq = context_tree p q
       in given p tq hk (both (#hx p) (#x p) (run_at p q)) (impE (opened_law law [#result (#x p), tq]) hq) use end
-    (* The program that proves a constant theorem c. [WHY] It is chosen before the input, since a program that is chosen for one input is not the
-       same for all inputs. tc: |- c in trees, th: |- PA proves c *)
-    fun with_prover (context : opened) (tc, th) use = members (impE (allInE (#theorems context) tc) th, fn (hk, law) => use (tc, hk, law))
+    (* the constant theorem c, by the program |- k in programs, |- isTheoremProver(m, c, k) opened *)
     fun theorem (p : place) (tc, hk, law) use = given p tc hk (#x p) (opened_law law [#result (#x p)]) use
-    (* a derivation: a judgement, a member of PA, a theorem of PA with its prover, or one derivation applied to others *)
-    datatype step = J of judgement | Ax of thm | Th of thm * thm * thm | Mp of step * step
-    fun derive_in p s use = case s of
-        J j => use j | Ax h => axiom p h use | Th t => theorem p t use
-      | Mp (s, t) => derive_in p s (fn j1 => derive_in p t (fn j2 => detach p j1 j2 use))
 
     (* ---- the parts of a context ---- *)
     val renamed = MKTDSArithmeticLaws.renamed
@@ -96,6 +88,37 @@ struct
     fun with_formula h use = members (open_def h, fn (hf, h) => use (hf, andE1 h, andE2 h))
     val [hx, ha, hb, hc, hh, hu, hv, hz] = List.map (assume o is_tree) [vx, va, vb, vc, vh, vu, vv, vz]
     val hm = assume (is_program vm)
+
+    (* ---- the theorems of PA in a context ----
+       For each theorem c of PA one program proves c in the context m, whatever the assumptions are: by induction on the theorems, since m has the axioms
+       and modus ponens. The induction is for tree_arithmetic, where each formula of a proof is a tree. *)
+    val theorems_have_provers =           (* all m. isContext(m) --> all c in trees. if PA proves c, some k in programs. isTheoremProver(m, c, k) *)
+      let
+        val (h_context, th) = (assume (context vm), assume (proves pa vc))
+        fun has_prover c = conj (is_tree c) (ex_in k programs (theorem_prover vm c vk))
+        val provers = open_context h_context (fn opened =>
+          let
+            fun prover hc more body = andI2 hc (program_for_all (theorem_prover vm (element hc)) [x, w] [hx] [] (fn done =>
+                  body {hx = hx, x = input hx, known = [], constants = hc :: more, context = opened} (fn (j : judgement) =>
+                    done (#proof j, result_is hx (#proof j) (under vm vx (element hc)) (#holds j)))))
+            fun base _ h = let val h = A.out_of h in prover (andE2 h) [] (fn p => axiom p (andE1 h)) end
+            fun step (a, b) h1 h2 =
+              let val sets = [set_ b, member_set (andE1 h2)]
+              in members (andE2 h1, fn (hk1, law1) => members (andE2 h2, fn (hk2, law2) =>
+                   prover (M.tree (MKTDSJudgements.tree_parts sets (andE1 h1)) b) [andE1 h2] (fn p => fn use =>
+                     theorem p (andE1 h1, hk1, law1) (fn j1 => theorem p (andE1 h2, hk2, law2) (fn j2 => detach p j1 j2 use))))) end
+            val proved = move (proves TP.tree_pa) (TP.is_part hc) (impE (allE vc TP.tree_theory_proves_parts) th)
+          in andE2 (induction TP.tree_pa (x, has_prover vx) base step proved) end)
+      in allI m (impI (concl h_context) (allInI c trees (impI (concl th) provers))) end
+    (* The program that proves a constant theorem c. [WHY] It is chosen before the input, since a program that is chosen for one input is not the
+       same for all inputs. tc: |- c in trees, th: |- PA proves c *)
+    fun with_prover (context : opened) (tc, th) use = 
+      members (impE (allInE (impE (allE (#m context) theorems_have_provers) (#is_context context)) tc) th, fn (hk, law) => use (tc, hk, law))
+    (* a derivation: a judgement, a member of PA, a theorem of PA with its prover, or one derivation applied to others *)
+    datatype step = J of judgement | Ax of thm | Th of thm * thm * thm | Mp of step * step
+    fun derive_in p s use = case s of
+        J j => use j | Ax h => axiom p h use | Th t => theorem p t use
+      | Mp (s, t) => derive_in p s (fn j1 => derive_in p t (fn j2 => detach p j1 j2 use))
 
     (* ---- the smallest context ---- *)
     val identity_context = T.form 3 []
@@ -128,12 +151,7 @@ struct
               val r = run_for hi parts [] (by_axiom va)
               val th = result_is hi r (under m vx va) (nothing_in hx ha (impE (at_with [member_set ha] [pa, va] axiom_lemma) h))
           in some_ (fn k => sy "isAxiomProver" [m, k]) r (close_def_with [x, a, w] (sy "isAxiomProver" [m, program_of r]) (all_trees [hx, ha] (impI (concl h) th))) end)
-        val h = assume (proves pa vc)
-        val theorems = allInI c trees (impI (concl h) (members (impE (allInE TP.trees_have_tree_proofs hc) h, fn (hp, p) =>
-          let val r = constant hx hp
-              val th = result_is hx r (under m vx vc) (nothing_in hx hc p)
-          in some_ (fn k => theorem_prover m vc k) r (close_def_with [x, w] (theorem_prover m vc (program_of r)) (all_trees [hx] th)) end)))
-      in close_def_with [k, c] (context m) (andIs [T.program 3 [], detachment, axioms, theorems]) end
+      in close_def_with [k] (context m) (andIs [T.program 3 [], detachment, axioms]) end
 
     (* ---- one more assumption ----
        context_layer(m, y) takes (z, c) to what m gives for (x, "for all y, if h, then c"), where x and h are the parts of z *)
@@ -197,19 +215,18 @@ struct
     (* "for all y, if h, then a", from a derivation of "for all y, a" *)
     fun weakened hy ts (h, a) s = Mp (Mp (Ax (distribution_member hy ts (a, oimp h a)), Ax (general_member hy (axiom_k ts (a, h)))), s)
 
-    val names_are_trees = M.names_are_trees
     val layer_is_context =       (* all y in names. all m. isContext(m) --> isContext(context_layer(m, y)) *)
       let
         val hy = assume sort_y
-        val ty = allInE names_are_trees hy
+        val ty = M.name_tree hy
         val h_context = assume (context vm)
-        val hm = hd (parts 4 (open_def h_context))
+        val hm = program_of_context h_context
         val m' = layer vm vy
         (* the parts of the assumptions z, for the input hi *)
         fun inside opened hi rz constants known use =
           with_total (T.program 2 []) hz (fn (hx, cl) => with_total (T.program 3 []) hz (fn (hh, cr) =>
             let val rx = after hi rz (T.program 2 [], hx, cl) val rh = after hi rz (T.program 3 [], hh, cr)
-                fun law hc u = allE u (impEs (List.foldl (fn (h, th) => allInE th h) (renamed under_layer) [hm, ty, hz, hx, hh, hc]) [cl, cr])
+                fun law hc u = allE u (impEs (at_typed under_layer [hm, ty, hz, hx, hh, hc]) [cl, cr])
                 fun out hc th = case concl th of Node (_, _, [_, _, _, u]) => impE (iffE1 (law hc u)) th | _ => raise MKTDS "out"
                 fun into hc th = case concl th of Node (_, _, [_, _, _, u]) => impE (iffE2 (law hc u)) th | _ => raise MKTDS "into"
                 val p = {hx = hi, x = rx, known = rh :: known, constants = ty :: constants, context = opened}
@@ -217,7 +234,6 @@ struct
         fun close_result (p : place) hi into q hc (j : judgement) = result_is hi (#proof j) q (into hc (#holds j))
         fun wrong _ = raise MKTDS "layer_is_context"
         val h = assume (mem va pa)
-        val hp = assume (proves pa vc)
         val th = open_context h_context (fn opened =>
           let
             val detachment = with_input [hz, ha, hb, hu, hv] (fn (hi, parts as [rz, _, _, ru, rv]) =>
@@ -234,20 +250,15 @@ struct
                 inside opened hi rz [] parts (fn (p, hh, _, into) =>
                   derive_in p (weakened hy [ty, hh, ha] (element hh, va) (Ax (general_member hy h))) (fn j =>
                     done (#proof j, result_is hi (#proof j) (under m' vz va) (into ha (#holds j)))))) | _ => wrong ())
-            val theorems = with_prover opened (M.tree [ty, hc] (A.forall vy vc), A.generalised hy hp) (fn prover =>
-              program_for_all (theorem_prover m' vc) [z, w] [hz] [] (fn done =>
-                inside opened hz (input hz) [hc] [] (fn (p, hh, _, into) =>
-                  derive_in p (weakened hy [ty, hh, hc] (element hh, vc) (Th prover)) (fn j =>
-                    done (#proof j, result_is hz (#proof j) (under m' vz vc) (into hc (#holds j)))))))
             val program_ = allInE (allInE (renamed layer_is_program) hm) ty
-          in close_def_with [k, c] (context m') (andIs [program_, detachment, axioms, allInI c trees (impI (concl hp) theorems)]) end)
+          in close_def_with [k] (context m') (andIs [program_, detachment, axioms]) end)
       in allInI y A.names (allI m (impI (concl h_context) th)) end
 
     (* ---- the new assumption, and what holds without it ---- *)
     fun layer_law hs =           (* hs: |- m in programs and |- y, x, h, c in trees. |- all u. c under (x, h) in the layer <-> ... *)
       let val [hm, hy, hx, hh, hc] = hs
           val hz = M.tree [hx, hh] (pair (element hx) (element hh))
-      in impEs (List.foldl (fn (h, th) => allInE th h) (renamed under_layer) [hm, hy, hz, hx, hh, hc]) [part_left (hx, hh), part_right (hx, hh)] end
+      in impEs (at_typed under_layer [hm, hy, hz, hx, hh, hc]) [part_left (hx, hh), part_right (hx, hh)] end
     fun out_of_layer hs th = case concl th of Node (_, _, [_, _, _, u]) => impE (iffE1 (allE u (layer_law hs))) th | _ => raise MKTDS "out_of_layer"
     fun into_layer hs th = case concl th of Node (_, _, [_, _, _, u]) => impE (iffE2 (allE u (layer_law hs))) th | _ => raise MKTDS "into_layer"
     fun assumption_input k = gives_w k (pair vx vh) (under (layer vm vy) (pair vx vh) vh)
@@ -261,9 +272,9 @@ struct
     val (assumption_provers, lifts) =      (* all y in names. all m. isContext(m) --> there are such programs *)
       let
         val hy = assume sort_y
-        val ty = allInE names_are_trees hy
+        val ty = M.name_tree hy
         val h_context = assume (context vm)
-        val hm = hd (parts 4 (open_def h_context))
+        val hm = program_of_context h_context
         fun closed_ th = allInI y A.names (allI m (impI (concl h_context) th))
         fun q name k = sy name [vm, vy, k]
         val first = open_context h_context (fn opened => with_input [hx, hh] (fn (hi, parts as [rx, _]) =>

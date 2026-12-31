@@ -19,7 +19,6 @@ struct
     structure Y = MKTDSExtensionNumeralSums
     val (element, member_set, trees, pa, programs, numerals) = (A.element, A.member_set, M.trees, A.pa, T.programs, A.numerals)
     val (plus, times, succ, equal, zero_) = (A.plus, A.times, A.succ, A.equal, A.pa_zero)
-    fun no_ x c = sy "NotFreeIn" [x, c]
   in
     (* ---- names ----
        isInnerName(y): y is none of the names that the theorems here use, or that code_checked has. isInnerFormula(p): p is a code without these names. *)
@@ -29,7 +28,7 @@ struct
     val [vp, vt'] = List.map Var [p, t']
     val () = List.app define_form
       [("isInnerName", ["y"], conjs (mem vy A.names :: List.map (fn x => neg (eq vy x)) (used_names @ outer_names))),
-       ("isInnerFormula", ["p"], conjs (mem vp V'.codes :: List.map (fn x => no_ x vp) used_names))]
+       ("isInnerFormula", ["p"], conjs (mem vp V'.codes :: List.map (fn x => not_free x vp) used_names))]
     fun inner_name y = sy "isInnerName" [y]
     fun inner_formula p = sy "isInnerFormula" [p]
     val (h_name, h_formula, h_term) = (assume (inner_name vy), assume (inner_formula vp), assume (inner_term vt'))
@@ -53,9 +52,9 @@ struct
     fun tools (more : argument list) =
       let
         val facts = name_facts @ List.concat (List.map #absent more) val sets = sets @ List.concat (List.map #sets more)
-        fun absent u c = E.given sets (up_to formula_names (no_ u c) (#not_free (MKTDSSideConditions.prover (facts @ sets)) u (raw_code c)))
+        val absent = absent_by formula_names facts sets
         fun put_ (e, c, x, t) = E.given sets (up_to formula_names (A.substitution e c x t)
-              (MKTDSSelectorProofs.substitution_theorem_with (facts, [itself]) sets x (raw_code t) (raw_code c)))
+              (MKTDSSelectorProofs.substitution_theorem_with (facts, [itself]) sets x (opened_by formula_names t) (opened_by formula_names c)))
         (* from a derivation of "for all x, body": body with the term of the argument put for x *)
         fun at_ (d, c) (arg : argument) = case c of
             Node ("code_forall", _, [x, body]) =>
@@ -79,11 +78,11 @@ struct
           val sets = #sets a @ #sets b
           val facts = #absent a @ #absent b
       in {term = close (#term a) (#term b), sets = sets,
-          absent = List.map (fn u => E.given sets (up_to formula_names (no_ u t) (#not_free (MKTDSSideConditions.prover (facts @ name_facts @ sets)) u (raw_code t)))) both_} end
+          absent = List.map (fn u => absent_by formula_names (facts @ name_facts) sets u t) both_} end
     val arg_sum = app_argument plus A.plus_term (arg_y, arg_z)
     val arg_zero : argument = {term = A.zero_term, sets = [], absent = List.map (fn u => E.not_free_in (is_set [] u) E.zero_closed) used_names @ [E.not_free_in (hd sets) E.zero_closed]}
     fun arg_succ (a : argument) : argument = let val t = succ (element (#term a)) in {term = A.succ_term (#term a), sets = #sets a,
-          absent = List.map (fn th => case concl th of Node (_, _, [u, _]) => E.given (sets @ #sets a) (up_to formula_names (no_ u t) (#not_free (MKTDSSideConditions.prover (th :: sets @ #sets a)) u (raw_code t))) | _ => wrong ()) (#absent a)} end
+          absent = List.map (fn th => case concl th of Node (_, _, [u, _]) => absent_by formula_names [th] (sets @ #sets a) u t | _ => wrong ()) (#absent a)} end
 
     (* ---- the formulas ----
        every w: "for all y up to w, p", as bounded_all writes it; each_at w: p for y = w, as a context with this assumption says it *)
@@ -140,7 +139,7 @@ struct
       in prove (oimp n_ (oneg b)) (Lam (n_, Lam (b, App (#1 (at_ (App (Known all_y, C.pair_of (n_, b) (Hyp n_, Hyp b)), A.forall vy (oneg e)) arg_c),
             Known (A.reflexivity (#term arg_c)))))) end
     (* the bound t with the value c *)
-    val bound_absent = [assume (no_ vy vt')]
+    val bound_absent = [assume (not_free vy vt')]
     val arg_t : argument = let val {term, absent, sets} = term_argument h_term in {term = term, absent = absent @ bound_absent, sets = sets} end
     val at_bound = tools [arg_t]
     val (every_bound, not_every_bound) =
@@ -166,27 +165,18 @@ struct
     fun is_value n = equal y_ n
     val () = define_term ("value_layer", ["d", "y"], class z (ex_in x vd (ex_in n numerals (eq vz (pair vx (is_value vn))))))
     fun value_layer d y = sy "value_layer" [d, y]
-    val h_domain = assume (sub vd trees)
-    val hxd = assume (mem vx vd)
-    val tx = allInE (open_def h_domain) hxd
     val hn = assume (mem vn numerals)
-    val ty = allInE names_are_trees hy
-    fun tree_of h = allInE T.numerals_are_trees h
+    val ty = M.name_tree hy
     fun assumption_tree hn = M.tree [ty, tree_of hn] (is_value (element hn))
-    fun in_value_layer hxd hn =       (* |- (x, y = n) in value_layer(d, y) *)
-      let val (x', n') = (element hxd, element hn)
-          val u = pair x' (is_value n')
-          val hu = M.tree [allInE (open_def h_domain) hxd, assumption_tree hn] u
-          val (v1, v2) = (fresh (), fresh ())
-      in A.into_class (u, value_layer vd vy) (member_set hu) (fn goal => case goal of
-           Node (_, [a], [_, q]) => (case q of Node (_, [b], [_, _]) =>
-             exInI a q hxd (case put [] x' a q of Node (_, _, [_, q']) => exInI b q' hn (refl u) | _ => wrong ()) | _ => wrong ())
-         | _ => wrong ()) end
+    fun into_value_layer d hy hx hn =  (* |- (x, y = n) in value_layer(d, y), from |- y in names, |- x in d and |- n in numerals *)
+      let val y = element hy val u = pair (element hx) (equal (A.variable y) (element hn))
+      in A.into_class (u, value_layer d y) (is_set (List.map member_set [hy, hx, hn]) u) (give [hx, hn, refl u] [element hx, element hn]) end
     fun of_value_layer h use =        (* use gets |- x in d, |- n in numerals and |- z = (x, y = n), from |- z in value_layer(d, y) *)
       members (A.out_of h, fn (h1, h) => members (h, fn (h2, e) => use (h1, h2, e)))
-    val value_layer_is_domain =
+    val layer_is_setting =            (* all m d y. isSetting(m, d) --> isInnerName(y) --> the layer for y is a setting *)
       let val h = assume (mem vz (value_layer vd vy))
           val th = of_value_layer h (fn (h1, h2, e) => move is_tree (sym e) (M.tree [allInE (open_def h_domain) h1, assumption_tree h2] (pair (element h1) (is_value (element h2)))))
-      in allI d (allI y (impIs [concl h_domain, concl h_name] (close_def_with [z] (sub (value_layer vd vy) trees) (allInI z (value_layer vd vy) th)))) end
+          val inputs = close_def_with [z] (sub (value_layer vd vy) trees) (allInI z (value_layer vd vy) th)
+      in for_settings [y] [h_name] (setting_intro (impE (allE vm (at_typed layer_is_context [hy])) h_context) inputs) end
   end
 end;

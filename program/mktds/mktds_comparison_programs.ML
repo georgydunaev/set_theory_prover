@@ -14,7 +14,6 @@ struct
     val (plus, times, succ, equal, zero_) = (A.plus, A.times, A.succ, A.equal, A.pa_zero)
     val [m, n, k, d', w, t'] = List.map V ["m", "n", "k", "d'", "w", "t'"]
     val [vm, vn, vk, vd', vw, vt'] = List.map Var [m, n, k, d', w, t']
-    fun tree_of h = allInE T.numerals_are_trees h
   in
     (* ---- the two forms of a numeral ---- *)
     val numeral_cases =
@@ -22,7 +21,7 @@ struct
       in E.numeral_induction (n, q) (orI1 (ex_in k numerals (eq zero_ (succ vk))) (refl zero_))
            (fn (hm, _) => let val u = succ (element hm) in orI2 (eq u zero_) (exInI k (eq u (succ vk)) hm (refl u)) end) end
     fun by_numeral_cases hn use_zero use_next =
-      let val th = allInE (MKTDSArithmeticLaws.renamed numeral_cases) hn
+      let val th = at_typed numeral_cases [hn]
       in case concl th of Node (_, _, [p, q]) => orE2 th (use_zero (assume p)) (members (assume q, use_next)) | _ => wrong () end
 
     (* ---- the comparison of k and n ----
@@ -46,8 +45,8 @@ struct
        and a fact about its result to its last argument; other gives the same program where the case is another one.
        three_ways: for |- isComparisonUnder(m, x, k, n, w) and the run r of w: equal gets the proof of k + 0 = n, less gets d with k + S(d) = n, and more
        gets d with n + S(d) = k *)
-    type outcome = {other : run -> run -> run, real : run * thm -> run * thm -> (run * thm -> thm) -> thm}
-    fun three_ways hi (r : run) h (equal_ : outcome, less : outcome, more : outcome) done =
+    type comparison_outcome = {other : run -> run -> run, real : run * thm -> run * thm -> (run * thm -> thm) -> thm}
+    fun three_ways hi (r : run) h (equal_ : comparison_outcome, less : comparison_outcome, more : comparison_outcome) done =
       let
         val (right_, left_) = (T.program 3 [], T.program 2 [])
         val zero_run = constant hi (M.tree [] zero_)
@@ -88,7 +87,7 @@ struct
         val th = open_def h
       in case concl th of Node (_, _, [p, q]) => orE2 th (case_ true p) (case_ false q) | _ => wrong () end
     (* an outcome from a rule: input: the runs that the rule gets besides x and the proof, from the run of the numeral; after_: from the run of the proof *)
-    fun rule_outcome hi rx (r as (hk, _) : thm * thm) (numbers : run * thm -> (run * thm) list) (output : run -> run -> run) fact : outcome =
+    fun rule_outcome hi rx (r as (hk, _) : thm * thm) (numbers : run * thm -> (run * thm) list) (output : run -> run -> run) fact : comparison_outcome =
       {other = fn rd => fn ru => output rd (guessed hi (rule_input hi rx (numbers (rd, refl zero)) [ru]) hk),
        real = fn (rd, hd_) => fn (ru, h) => fn use => use_rule_with hi r rx (numbers (rd, hd_)) [ru] [h] (fn (r, holds) => use (output rd r, fact (rd, hd_) (r, holds)))}
 
@@ -97,7 +96,6 @@ struct
     val [hn, hk, hd_] = List.map (fn v => assume (mem v numerals)) [vn, vk, vd']
     val hm' = assume (mem (Var (V "m'")) numerals) val hv' = assume (is_tree (Var (V "v'")))
     val vm' = element hm' val vv' = element hv'
-    val h_context = assume (context vm)
     val [compare_zero, compare_equal, compare_less, compare_more] =
       [equation 1 (equal (plus zero_ xw) xw),
        sentence 2 (oimp (equal (plus xw zero_) xt) (equal (plus xt (succ zero_)) (succ xw))) (fn (hs, eqs) => fn q => Y.ring_goal hs (List.map sym eqs) q),
@@ -105,7 +103,7 @@ struct
        equation 3 (oimp (equal (plus xt (succ xu)) xw) (equal (plus xt (succ (succ xu))) (succ xw)))]
     fun arguments hs = List.map numeral_argument hs
     val comparison_program =           (* some p in programs. for all x in trees and n, k in numerals, p gives for ((x, n), k) the comparison of k and n *)
-      for_contexts (open_context h_context (fn opened =>
+      for_contexts (open_context any_context (fn opened =>
         with_sentence opened compare_zero (fn z => with_sentence opened compare_equal (fn s1 => with_sentence opened compare_less (fn s2 => with_sentence opened compare_more (fn s3 =>
           let
             val phi = fn k => comparison_under vm vx k vn

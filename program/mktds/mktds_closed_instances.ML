@@ -11,15 +11,13 @@ struct
     structure F = MKTDSArithmeticFormulas
     structure R = MKTDSExtensionTruth
     val (element, member_set) = (A.element, A.member_set)
-    fun no_ x c = sy "NotFreeIn" [x, c]
     fun wrong _ = raise MKTDS "closed_instances"
   in
     val open_names = ["pa_pair", "code_at_most", "code_exists"] @ checked_names @ formula_names
-    fun raw_open u = case #1 (opened open_names (eq u u)) of Node (_, _, [_, v]) => v | _ => wrong ()
     (* [WHY] all other symbols stay as they are. The names that a sentence binds first are not free in them; each such fact is proved once *)
     val absences_ = ref [] : (expr * thm) list ref
     fun absent_symbol x u =
-      let val q = no_ x u in case List.find (fn (p, _) => p = q) (!absences_) of
+      let val q = not_free x u in case List.find (fn (p, _) => p = q) (!absences_) of
           SOME (_, th) => SOME th
         | NONE => (let val closed_ = List.map (E.not_free_in (is_set [] x)) R.closed_variables
                        val th = E.given (List.map member_set R.closed_variables) (MKTDSExtensionReflection.absent_in (MKTDSProofFormula.step_absent x :: closed_) x u)
@@ -42,17 +40,12 @@ struct
       E.given (List.map member_set hs) (MKTDSExtensionReflection.absent_in (closed_facts [x] hs) x c)
     (* hs: |- t in closed_terms *)
     fun put_open facts sets (e, c, y, t) =
-      let val raw = raw_open c
+      let val raw = opened_by open_names c
           val names = distinct (y :: bound_names raw)
           val more = List.mapPartial (fn u => absent_symbol y u) (symbols_in raw) @ closed_facts names (facts @ List.filter (fn h => occurs (element h) c) R.closed_variables)
-      in E.given sets (up_to open_names (A.substitution e c y t) (MKTDSSelectorProofs.substitution_theorem_with (more, []) (sets @ List.map member_set R.closed_variables) y (raw_open t) raw)) end
-    fun closed_instance parts (s, c) hs =
-      let val facts = parts @ hs val sets = List.map member_set (parts @ hs)
-          fun go s _ [] = s
-            | go s (Node ("code_forall", _, [y, body])) (h :: more) = let val t = element h val e = put_code y t body
-                in go (Mp (Ax (A.instantiation_member (F.name_of y) (E.term_of h) (put_open facts sets (e, body, y, t))), s)) e more end
-            | go _ _ _ = wrong ()
-      in go s c hs end
+      in E.given sets (up_to open_names (A.substitution e c y t) (MKTDSSelectorProofs.substitution_theorem_with (more, []) (sets @ List.map member_set R.closed_variables) y (opened_by open_names t) raw)) end
+    fun closed_instance parts sentence_ hs =
+      instantiated_with (put_open (parts @ hs) (List.map member_set (parts @ hs))) sentence_ (List.map (fn h => {term = E.term_of h, absent = [], sets = []}) hs)
     (* ---- |- c is a tree, for the largest parts c of a formula that have no variable but the closed ones ----
        [WHY] With them as constants a program for the formula is short, and nothing of them is opened. *)
     val constant_trees = ref [] : (expr * thm) list ref

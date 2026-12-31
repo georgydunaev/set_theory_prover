@@ -60,7 +60,7 @@ struct
            rule_with opened [hn, ht] parts_ ps q (fn js => detached (instance s) js))) end
     fun with_function_proof hi p f (ns : (run * thm) list) use =       (* as with_function, with the run of the proof *)
       let val hns = List.map #2 ns
-      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_found hi r h use) end
+      in run_program hi p (tuple_run hi (List.map #1 ns)) hns [] (fn (r, h) => with_numeral hi r h use) end
     val bounds =                    (* one program gives for each numeral n a bound for a proof of a at n *)
       members (numeral_numbers, fn numbers_ => members (function_program [hn] falsity_statement, fn falsity_ => members (numbers_are_decided, fn decides =>
       members (function_program [hn, ht] from_falsity_term, fn from_ => members (no_proof_rule, fn rule_ => members (sizes, fn sizes_ =>
