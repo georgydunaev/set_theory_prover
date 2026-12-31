@@ -79,7 +79,8 @@ struct
         val ((r_pv, r_cd), (r_pw, r_c)) = (split (#2 (split rv)), split (#2 (split rw)))
         val r_d = #2 (split (#2 (split r_cd)))
         val (pv, pw, c, d) = (result_of r_pv, result_of r_pw, result_of r_c, result_of r_d)
-      in choose hi flag (run_for hi [ry, rb] [] (new_axiom y (result_of rb)), run_for hi [ry, r_pv, r_pw, r_c, r_d] [] (new_detachment y (pv, pw, c, d))) (side (result_of flag)) end
+      in choose hi flag (run_for hi [ry, rb] [] (new_axiom y (result_of rb)), run_for hi [ry, r_pv, r_pw, r_c, r_d] [] (new_detachment y (pv, pw, c, d)))
+          (side (result_of flag)) end
     fun whole_run ts parts value = let val hi = step_tree ts parts in both hi (#2 (split hi ts (input hi))) value end
     val [hy, ha, hb, h1, h2, hg, hl, hm, hm1, hm2, hw] = List.map in_trees [vy, va, vb, vz1, vz2, vg, vl, vm, vm1, vm2, vw]
     val generic = [hy, ha, hb, h1, h2]
@@ -91,7 +92,8 @@ struct
     val step_is_program = move is_program (sym step_def) (#program step_run)
     val recursion = T.program 6 [T.program 0 [M.tree [] zero], step_is_program]
     fun recurs y u r = computes (element recursion) (pair y u) r
-    (* for the results h1 = (|- z1 in trees, |- the recursion gives it for (y, a)) and h2 at b: |- the recursion gives ((z1, z2), g) for (y, (a, b)), where the run
+    (* for the results h1 = (|- z1 in trees, |- the recursion gives it for (y, a)) and h2 at b: |- the recursion gives ((z1, z2), g) for (y, (a, b)),
+       where the run
        value_ ts gives g from the parts *)
     fun recursion_step (hy, ha, hb) ((hz1, c1), (hz2, c2)) more value_ =
       let val ts = [hy, ha, hb, hz1, hz2] @ more
@@ -171,7 +173,8 @@ struct
               in with_recursion ty one_tree (fn r0 => some_value (ty :: #1 r1 :: #1 r2 :: ts) (vy, u', v1, element (#1 r1), element (#1 r2)) (fn value_ =>
                 let
                   val r3 = recursion_step (ty, hu', hv) (r1, r2) ts (fn _ => fn _ => value_)
-                  val (hr, c) = recursion_step (ty, one_tree, t_uv) (r0, r3) (#result value_ :: ts) (fn ts => fn parts => value_run ts parts (fn _ => Pair (hm1, hm2)))
+                  val (hr, c) = recursion_step (ty, one_tree, t_uv) (r0, r3) (#result value_ :: ts)
+                      (fn ts => fn parts => value_run ts parts (fn _ => Pair (hm1, hm2)))
                   val hs = M.tree [#1 r0, #1 r3] (pair (element (#1 r0)) (element (#1 r3)))
                   val w' = #1 (R.proof_facts d)
                   val th = general_result (pair (one zero) (pair u' v1)) b (hs, M.tree (ty :: ts) w') c d
@@ -242,32 +245,32 @@ struct
     val vg' = Var (V "g")
     val equivalent = iff_ (va, vb)
     val rule_inputs = [h_name, in_trees va, in_trees vb, in_trees vg']
-    (* from u: g --> for all y, (a <-> b). facts_: for two pairs (c, d) a derivation of c --> d from the assumption a <-> b. final gets two derivations of
-       (for all y, c) --> for all y, d, under the assumption g, and gives one of p *)
-    fun under_quantifier p [(c1, d1, s1), (c2, d2, s2)] final =
-          let
-            val ts = ty :: tl rule_inputs
-            fun moved k (c, d) = App (distribution h_name ts (c, d),
-                  App (App (distribution h_name ts (equivalent, oimp c d), Premise k), App (Premise 1, Assumed vg')))
-            fun inner (c, d) = oimp equivalent (oimp c d)
-          in composed [] rule_inputs [] [oimp vg' (A.forall vy equivalent)] (oimp vg' p) (fn {made, general, ...} => fn us => fn done =>
-               made [] (Lam (equivalent, s1)) (inner (c1, d1)) (fn p1 => general h_name p1 (fn p1 =>
-               made [] (Lam (equivalent, s2)) (inner (c2, d2)) (fn p2 => general h_name p2 (fn p2 =>
-                 made (us @ [p1, p2]) (Lam (vg', final (moved 2 (c1, d1)) (moved 3 (c2, d2)))) (oimp vg' p) done))))) end
-      | under_quantifier _ _ _ = raise MKTDS "under_quantifier"
+    (* from u: g --> for all y, (a <-> b) a proof of g --> (p <-> q). Each direction (c, d, s, turned): s derives c --> d from the assumption a <-> b,
+       and turned
+       makes p --> q, or q --> p, of a derivation of (for all y, c) --> for all y, d under the assumption g. [WHY] The two directions are proofs of
+       their own, since the time for a derivation grows with the square of its length *)
+    fun under_quantifier (p, q) forth back =
+      let
+        val ts = ty :: tl rule_inputs
+        fun moved (c, d) = App (distribution h_name ts (c, d),
+              App (App (distribution h_name ts (equivalent, oimp c d), Premise 2), App (Premise 1, Assumed vg')))
+        val result = oimp vg' (iff_ (p, q))
+      in composed [] rule_inputs [] [oimp vg' (A.forall vy equivalent)] result (fn {made, general, ...} => fn us => fn done =>
+           let fun direction (c, d, s, turned) c' use = made [] (Lam (equivalent, s)) (oimp equivalent (oimp c d)) (fn p => general h_name p (fn p =>
+                     made (us @ [p]) (Lam (vg', turned (moved (c, d)))) (oimp vg' c') use))
+           in direction forth (oimp p q) (fn p1 => direction back (oimp q p) (fn p2 =>
+                made [p1, p2] (Lam (vg', iff_intro (p, q) (App (Premise 1, Assumed vg')) (App (Premise 2, Assumed vg')))) result done)) end) end
     val (forth, back) = (iff_forth (va, vb) (Assumed equivalent), iff_back (va, vb) (Assumed equivalent))
     val under_all =            (* (y, (a, (b, (g, u)))), u: g --> for all y, (a <-> b): a proof of g --> ((for all y, a) <-> for all y, b) *)
-      let val (p, q) = (A.forall vy va, A.forall vy vb)
-      in under_quantifier (iff_ (p, q)) [(va, vb, forth), (vb, va, back)] (fn s => fn t => iff_intro (p, q) s t) end
+      under_quantifier (A.forall vy va, A.forall vy vb) (va, vb, forth, fn s => s) (vb, va, back, fn s => s)
     val under_some =           (* the same with "for some" *)
       let
         val some = MKTDSExtensionTruth.exists
-        val (p, q) = (some vy va, some vy vb)
         fun turned (c, d) s = Lam (oneg d, Lam (c, App (Assumed (oneg d), App (s, Assumed c))))       (* not d --> not c, from c --> d *)
         fun none c = A.forall vy (oneg c)
         fun outer (c, d) s = Lam (some vy c, Lam (none d, App (Assumed (some vy c), App (s, Assumed (none d)))))
-      in under_quantifier (iff_ (p, q)) [(oneg vb, oneg va, turned (va, vb) forth), (oneg va, oneg vb, turned (vb, va) back)] (fn s => fn t =>
-           iff_intro (p, q) (outer (va, vb) s) (outer (vb, va) t)) end
+      in under_quantifier (some vy va, some vy vb) (oneg vb, oneg va, turned (va, vb) forth, outer (va, vb))
+           (oneg va, oneg vb, turned (vb, va) back, outer (vb, va)) end
 
     (* ---- a term for a variable, before the generalisation ---- *)
     val passed_to =   (* (y, (e, (g, (a, (g', (a', (u, v))))))), where g', a' are g, a with a term t for e: from u: g --> a, v: g --> for all y, g',
