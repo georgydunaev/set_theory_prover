@@ -1,0 +1,61 @@
+# texts/functional_analysis/twice_moved_slope.obt
+# A vector x has a slope under a contraction semigroup U on a Banach space if it changes in second order only when it is moved twice:
+#   |(U(h) - 1)^2 x| <= C h^2 for 0 <= h <= 1 gives y with U(h) x = x - h y + o(h)   (twice_moved_slope).
+# For the first derivatives of the kernel in x, chapter 3 of the author's thesis on Schroedinger operators (#19).
+#
+#   quotient v(k) = (x - U(h) x)/h for h = 1/2^k      |v(k) - v(k + 1)| <= C/2^k, so v(k) tends to a vector y
+#   mean m(k) of U(s) x over 0 <= s <= h              it has the slope v(k) and tends to x
+# So x has the slope y, because the generator is a closed operator (generated_closed).
+# Example: the translations of L^2(R) and x = e^(-s^2). Counterexample: the same with the function x that is 1 on [0, 1] and 0 elsewhere: it has no slope.
+use "closed_generator.obt" ;
+use "hille_yosida_converse.obt" ;
+use "spectral_radius_theorem.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema near_from_scaled (h e : Scalar) (h0 : 0 < h) (a b : Vec E) (n : IsNear K E (h * e) (h \Scaling_E a) (h \Scaling_E b)) : IsNear K E e a b :=
+  (multiple_cancels K E h (|a -_E b|_E) e h0 (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |z|_E) (eq_sym (scaled_sub K E h a b))) (norm_scaled_pos K E h (a -_E b) h0)))) n)) ;
+Schema one_below_two : 1 < 1 + 1 := (transport Scalar (z. z < 1 + 1) (0 + 1) 1 (calc 0 + 1 = 1 by algebra) (flt_add K 0 1 1 (fzero_lt_one K))) ;
+Schema multiple_of_inverse (h : Scalar) (h0 : 0 < h) (a : Vec E) : h \Scaling_E (inv h \Scaling_E a) =_E a :=
+  (eq_trans (eq_sym (mul_scaled K E h (inv h) a)) (eq_trans (eq_map (z. z \Scaling_E a) (finv_right K h (fpos_ne_zero K h h0))) (one_scaled K E a))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete : SupremumLaw K) (ba : IsBanach K E) (cc : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : (rel (ring K))) * (el (vecs E))) (el (vecs E))) (U : TimeFamily K E) (g : IsGeneratedBy K E (x. y. HasSlope0 K E U x y) U) (x : (el (vecs E))) (C : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) ;
+open normed_signs K ;
+Section (two : (Forall (h : Scalar) (h0 : 0 <= h) (h1 : h <= 1) -> IsNear K E (C * (h * h)) ((U h) ((U h) x -_E x)) ((U h) x -_E x))) ;
+let hh := (fn (k : Nat) => powered K half 1 k) ;
+let v := (fn (k : Nat) => inv (hh k) \Scaling_E (x -_E (U (hh k)) x)) ;
+Schema halves_positive (k : Nat) : 0 < hh k := (nat_rec (k. 0 < hh k) (fzero_lt_one K) (k. h. (fmul_pos K half (hh k) (fhalf_pos K) h)) k) ;
+Schema halves_below_one (k : Nat) : hh k <= 1 := (nat_rec (k. hh k <= 1) (fle_refl K 1) (k. h. (fle_trans (fst (fhalf_less K (hh k) (halves_positive em K E complete ba cc uc U g x C C0 two k))) h)) k) ;
+Schema moved_by_half (h : Scalar) (h0 : 0 <= h) : x -_E (U (h + h)) x -_E ((x -_E (U h) x) +_E (x -_E (U h) x)) =_E (U h) x -_E x -_E (U h) ((U h) x -_E x) :=
+  (eq_trans (eq_map (z. x -_E z -_E ((x -_E (U h) x) +_E (x -_E (U h) x))) ((snd (fst (snd g))) h h h0 h0 x)) (eq_trans (calc x -_E (U h) ((U h) x) -_E ((x -_E (U h) x) +_E (x -_E (U h) x)) =_E (U h) x -_E x -_E ((U h) ((U h) x) -_E (U h) x) by algebra)
+    (eq_map (z. (U h) x -_E x -_E z) (eq_sym (linear_sub K E E (U h) ((fst g) h) ((U h) x) x))))) ;
+Schema quotient_step (k : Nat) : IsNear K E (powered K half C k) (v k) (v (succ k)) :=
+  (near_from_scaled K E (hh k) (powered K half C k) (halves_positive em K E complete ba cc uc U g x C C0 two k) (v k) (v (succ k))
+    (near_replaced K E (hh k * powered K half C k) (x -_E (U (hh k)) x) (hh k \Scaling_E v k) ((x -_E (U (hh (succ k))) x) +_E (x -_E (U (hh (succ k))) x)) (hh k \Scaling_E v (succ k))
+      (eq_sym (multiple_of_inverse K E (hh k) (halves_positive em K E complete ba cc uc U g x C C0 two k) (x -_E (U (hh k)) x)))
+      (eq_sym (eq_trans (eq_map (z. z \Scaling_E v (succ k)) (eq_sym (halves_next K E 1 k))) (eq_trans (add_scaled K E (hh (succ k)) (hh (succ k)) (v (succ k))) (eq_map (z. z +_E z) (multiple_of_inverse K E (hh (succ k)) (halves_positive em K E complete ba cc uc U g x C C0 two (succ k)) (x -_E (U (hh (succ k))) x))))))
+      (fle_trans (fle_of_eq (eq_map (z. |z|_E) (eq_trans (eq_map (z. x -_E (U z) x -_E ((x -_E (U (hh (succ k))) x) +_E (x -_E (U (hh (succ k))) x))) (eq_sym (halves_next K E 1 k))) (moved_by_half em K E complete ba cc uc U g x C C0 two (hh (succ k)) (fst (halves_positive em K E complete ba cc uc U g x C C0 two (succ k)))))))
+        (fle_trans (near_flip K E (C * (hh (succ k) * hh (succ k))) ((U (hh (succ k))) ((U (hh (succ k))) x -_E x)) ((U (hh (succ k))) x -_E x) (two (hh (succ k)) (fst (halves_positive em K E complete ba cc uc U g x C C0 two (succ k))) (halves_below_one em K E complete ba cc uc U g x C C0 two (succ k))))
+          (fle_trans (fmul_le C0 (fsquare_le (fst (halves_positive em K E complete ba cc uc U g x C C0 two (succ k))) (fst (fhalf_less K (hh k) (halves_positive em K E complete ba cc uc U g x C C0 two k)))))
+            (fle_of_eq (eq_trans (calc C * (hh k * hh k) = hh k * (hh k * C) by algebra) (eq_map (z. hh k * z) (eq_sym (powered_times K half C k)))))))))) ;
+Schema halves_eventually_below (e : Scalar) (e0 : 0 < e) : Eventually (n. hh n <= e) :=
+  (exists_elim (N. h. (exists_intro N (fn (k : Nat) => (fle_trans (powered_decreases K half (half_factor K) 1 (fst (fzero_lt_one K)) N k) h)))) (powered_small em K complete half (half_factor K) 1 (fst (fzero_lt_one K)) e e0)) ;
+Section (F : Path K E) (f : IsOrbitPrimitive K E U x (1 + 1) F) ;
+Schema mean_has_slope (k : Nat) : HasSlope0 K E U (inv (hh k) \Scaling_E F (hh k)) (v k) :=
+  (slope0_scaled K E U (fst g) (inv (hh k)) (F (hh k)) (x -_E (U (hh k)) x) (orbit_primitive_slope em K E complete U (fst g) (fst (snd g)) (contraction_bounded K E U (fst (snd (snd g)))) x (1 + 1) F f (hh k) (fst (halves_positive em K E complete ba cc uc U g x C C0 two k))
+    (fle_lt_trans (halves_below_one em K E complete ba cc uc U g x C C0 two k) (one_below_two K E)))) ;
+Schema means_tend : HasLimit K E (fn (k : Nat) => inv (hh k) \Scaling_E F (hh k)) x :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (q. hq. (eventually_map (n. hh n <= q) (n. IsNear K E e (inv (hh n) \Scaling_E F (hh n)) x)
+      (n. l. (mean_near em K E complete U (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) ba cc (choice_for_numbers em K E complete ba cc uc) (hh n) e (halves_positive em K E complete ba cc uc U g x C C0 two n) x (F (hh n))
+        (near_replaced K E (hh n * e) (F (hh n)) (F (hh n)) (hh n \Scaling_E (U 0) x) (hh n \Scaling_E x) (refl (F (hh n))) (eq_map (z. hh n \Scaling_E z) ((fst (fst (snd g))) x))
+          ((snd hq) (hh n) (fst (halves_positive em K E complete ba cc uc U g x C C0 two n)) l (fle_trans (halves_below_one em K E complete ba cc uc U g x C C0 two n) (fst (one_below_two K E)))))))
+      (halves_eventually_below em K E complete ba cc uc U g x C C0 two q (fst hq))))
+    (step_from_zero em K E complete U (fst g) (fst (snd g)) (contraction_bounded K E U (fst (snd (snd g)))) x (1 + 1) F f (fst (ftwo_pos K)) (fn (t : Scalar) => (U t) x) F (fst f) (snd f) e e0))) ;
+End ;
+Schema twice_moved_slope : (Exists (y : Vec E) * HasSlope0 K E U x y) :=
+  (exists_elim (y. l. (exists_elim (F. f. (exists_intro y ((generated_closed em K E complete ba cc uc (x. y. HasSlope0 K E U x y) U g) (fn (k : Nat) => inv (hh k) \Scaling_E F (hh k)) v (fn (k : Nat) => (mean_has_slope em K E complete ba cc uc U g x C C0 two F f k)) x y (means_tend em K E complete ba cc uc U g x C C0 two F f) l)))
+      (orbit_primitive_exists em K E complete U (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) ba cc (choice_for_numbers em K E complete ba cc uc) x (1 + 1) (fst (ftwo_pos K)))))
+    (ba v (halving_cauchy em K E complete C C0 v (fn (k : Nat) => (quotient_step em K E complete ba cc uc U g x C C0 two k))))) ;
+End ;
+End ;
