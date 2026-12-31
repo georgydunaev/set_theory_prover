@@ -6,6 +6,7 @@
 #   HasStep P s t L        P(s + a, t + b) = P(s, t) + L(a, b) + o(|a| + |b|) in the operator norm
 #   StepBounded L c        |L(a, b) x| <= c R |x| for |a|, |b| <= R
 # Proved:
+# - reversed_step: if P'(s + a, t + b) = g P(u - a, v - b) for small a and P has the step L at (u, v), then P' has the step g L(-a, -b) at (s, t);
 # - product_step: if P has the step L and Q has the step L', then x -> Q(s, t) P(s, t) x has the step L'(a, b) P(s, t) + Q(s, t) L(a, b).
 use "../functional_analysis/time_family.obt";
 use "../functional_analysis/banach_steinhaus.obt";
@@ -68,6 +69,27 @@ Schema step_shrunk (P : TwoTimes) (s t : Scalar) (L : TwoTimes) (e r r' : Scalar
 # Example: L(a, b) x = (a + b) x with c = 2.
 # Counterexample: L(a, b) x = a^2 x: no c is enough for large R.
 abbrevFm StepBounded (L : TwoTimes) (c : Scalar) := (Forall (R a b : Scalar) (aR : |a| <= R) (bR : |b| <= R) -> BoundedBy K E E (L a b) (c * R)) ;
+Schema same_slope (P : TwoTimes) (s t : Scalar) (L L' : TwoTimes) (h : HasStep K E P s t L) (q : (Forall (a b : Scalar) (x : Vec E) -> (L a b) x =_E (L' a b) x)) : HasStep K E P s t L' :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. c. (exists_intro (r. Both (0 < r) (StepWithin K E P s t L' e r)) r (both (0 < r) (StepWithin K E P s t L' e r) (fst c)
+    (fn (R a b : Scalar) (l : R <= r) (aR : |a| <= R) (bR : |b| <= R) (x : Vec E) => (transport (Vec E) (z. IsNear K E (e * (R * |x|_E)) ((P (s + a) (t + b)) x) ((P s t) x +_E z)) ((L a b) x) ((L' a b) x) (q a b x) ((snd c) R a b l aR bR x)))))) (h e e0))) ;
+# P'(s + a, t + b) = g P(u - a, v - b) for small a
+Section (P : TwoTimes) (u v : Scalar) (L : TwoTimes) (h : HasStep K E P u v L) (P' : TwoTimes) (s t g m : Scalar) (m0 : 0 < m) (z : (Forall (x : Vec E) -> (P' s t) x =_E g \Scaling_E (P u v) x))
+  (w : (Forall (a b : Scalar) (l : |a| <= m) (x : Vec E) -> (P' (s + a) (t + b)) x =_E g \Scaling_E (P (u + (-a)) (v + (-b))) x)) ;
+let back := (fn (a b : Scalar) (x : Vec E) => g \Scaling_E (L (-a) (-b)) x) ;
+Schema opposite_within (a R : Scalar) (l : |a| <= R) : | -a| <= R := (transport Scalar (c. c <= R) (|a|) (| -a|) (eq_sym Scalar (| -a|) (|a|) (fabs_neg K a)) l) ;
+Schema reversed_near (e d r : Scalar) (de : |g| * d <= e) (rm : r <= m) (k : StepWithin K E P u v L d r) (R a b : Scalar) (l : R <= r) (aR : |a| <= R) (bR : |b| <= R) (x : Vec E) : IsNear K E (e * (R * |x|_E)) ((P' (s + a) (t + b)) x) ((P' s t) x +_E back a b x) :=
+  (near_replaced K E (e * (R * |x|_E)) (g \Scaling_E (P (u + (-a)) (v + (-b))) x) ((P' (s + a) (t + b)) x) (g \Scaling_E ((P u v) x +_E (L (-a) (-b)) x)) ((P' s t) x +_E back a b x)
+    (eq_sym (Vec E) ((P' (s + a) (t + b)) x) (g \Scaling_E (P (u + (-a)) (v + (-b))) x) (w a b (fle_trans K (|a|) R m aR (fle_trans K R r m l rm)) x))
+    (eq_trans (Vec E) (g \Scaling_E ((P u v) x +_E (L (-a) (-b)) x)) (g \Scaling_E (P u v) x +_E back a b x) ((P' s t) x +_E back a b x) (scaled_add K E g ((P u v) x) ((L (-a) (-b)) x)) (eq_map (Vec E) (Vec E) (c. c +_E back a b x) (g \Scaling_E (P u v) x) ((P' s t) x) (eq_sym (Vec E) ((P' s t) x) (g \Scaling_E (P u v) x) (z x))))
+    (near_less K E (|g| * (d * (R * |x|_E))) (e * (R * |x|_E)) (transport Scalar (c. c <= e * (R * |x|_E)) ((|g| * d) * (R * |x|_E)) (|g| * (d * (R * |x|_E))) (calc (|g| * d) * (R * |x|_E) = |g| * (d * (R * |x|_E)) by algebra)
+        (fmul_le_right K (|g| * d) e (R * |x|_E) (fmul_nonneg K R (|x|_E) (fle_trans K 0 (|a|) R (fabs_nonneg K a) aR) (norm_nonneg K E x)) de))
+      (g \Scaling_E (P (u + (-a)) (v + (-b))) x) (g \Scaling_E ((P u v) x +_E (L (-a) (-b)) x))
+      (near_scaled K E g (d * (R * |x|_E)) ((P (u + (-a)) (v + (-b))) x) ((P u v) x +_E (L (-a) (-b)) x) (k R (-a) (-b) l (opposite_within K E P u v L h P' s t g m m0 z w a R aR) (opposite_within K E P u v L h P' s t g m m0 z w b R bR) x)))) ;
+Schema reversed_step : HasStep K E P' s t back :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. d1. (exists_elim (r1. k. (exists_elim (r. c. (exists_intro (r. Both (0 < r) (StepWithin K E P' s t back e r)) r (both (0 < r) (StepWithin K E P' s t back e r) (fst c)
+      (fn (R a b : Scalar) (l : R <= r) (aR : |a| <= R) (bR : |b| <= R) (x : Vec E) => reversed_near K E P u v L h P' s t g m m0 z w e d r (snd d1) (snd (snd c)) (step_shrunk K E P u v L d r1 r (fst (snd c)) (snd k)) R a b l aR bR x))))
+      (smaller_above K r1 m 0 (fst k) m0))) (h d (fst d1)))) (short_enough K (|g|) (fabs_nonneg K g) e e0))) ;
+End ;
 Section (Q P : TwoTimes) (s t : Scalar) (L' L : TwoTimes) (p q cp cq : Scalar) (p0 : 0 <= p) (q0 : 0 <= q) (cp0 : 0 <= cp) (cq0 : 0 <= cq) (kQ : HasStep K E Q s t L') (kP : HasStep K E P s t L)
   (mQ : IsLinear K E E (Q s t)) (mM : (Forall (a b : Scalar) -> IsLinear K E E (L' a b))) (bQ : BoundedBy K E E (Q s t) q) (bP : BoundedBy K E E (P s t) p) (bM : StepBounded K E L' cq) (bL : StepBounded K E L cp) ;
 let size := ((p + (cp + 1)) + q + cq * (cp + 1)) ;
