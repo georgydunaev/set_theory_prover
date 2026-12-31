@@ -9,6 +9,8 @@
 # - average_exists, average_unique, average_limited: A exists for each integrable w, is bounded and integrable for E;
 # - average_moved: x -> A(T(u, x)) is the average with the weight w(g - u);
 # - average_of_sum, average_of_difference;
+# - unseen_from_weight, unseen_sum: large means do not see x -> T(u, x), if the shift of the weight by u is a difference q(g - e(j)) - q(g);
+# - averages_at_a_point: if no map of the action is seen and E is ergodic, then for almost every x the means of A over the cubes at x tend to (the integral of w) (the mean L of k);
 # - cube_average: the sum of A over the points of a cube (cubeSum for the maps T(e(j), x)) is the average with the sum of the shifted weights.
 #   For w = 1 on the unit cube and 0 elsewhere this sum of weights is 1 on the cube with side n.
 use "density_of_states.obt" ;
@@ -96,6 +98,29 @@ Schema unseen_from_weight (u : Vec F) (q : NumFun K (Vec F)) (iq : IsIntegrable 
         (fn (x : Om) => (opposite_differences em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d (A ((act u) x)) (A x) (Q (Tm j x)) (Q x) (shifted_difference em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d u q Q b j s x)))))
       (snd (average_limited em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves q iq Q b))))
     (average_exists em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves q iq)) ;
+Schema steps_turned (s t r : Scalar) (l : |s - t| <= r) : |t - s| <= r := (transport (z. z <= r) (eq_trans (eq_sym (fabs_neg K (s - t))) (eq_map (z. |z|) (calc -(s - t) = t - s by algebra))) l) ;
+Schema mean_after_action (u : Vec F) (i : Nat) (x : Om) : (cubeMean K Om Tm d i (fn (x : Om) => A x - A ((act u) x))) x = (cubeMean K Om Tm d i A) x - (cubeMean K Om Tm d i A) ((act u) x) :=
+  (eq_trans (cube_mean_of_difference K Om Tm d i A (fn (x : Om) => A ((act u) x)) x) (eq_map (z. (cubeMean K Om Tm d i A) x - inv (cubeSize K d (succ i)) * z)
+    ((cube_sum_commutes K Om Tm (succ i) (act u) (fn (j : Nat) (x : Om) => (eq_trans (eq_sym (law (e j) u x)) (eq_trans (eq_map (v. (act v) x) (gcomm (vecs F) (e j) u)) (law u (e j) x)))) A d) x))) ;
+# S is one of the maps x -> T(u, x).
+# Example: S(x) = x, with u = 0. Counterexample: the line with T(u, x) = x + u, and S(x) = -x.
+abbrevFm IsOfAction (S1 : (Pi (x : Om) -> Om)) := (Exists (u : Vec F) * (Forall (x : Om) -> (Id Om ((act u) x) (S1 x)))) ;
+Schema action_map_keeps (S1 : (Pi (x : Om) -> Om)) (o : IsOfAction em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1) : KeepsIntegral em K complete Om LO E SO S1 :=
+  (exists_elim (u. b. (fn (g : NumFun K Om) (t : Scalar) (i : IntegralIs K Om LO E g t) => (integral_is_same em complete SO ((((keeps g) t) i) u) (fn (x : Om) => (eq_map (y. g y) (b x)))))) o) ;
+Section (unseen : (Forall (u : Vec F) -> IsUnseen em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d u)) ;
+Schema action_map_steady (S1 : (Pi (x : Om) -> Om)) (o : IsOfAction em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1) (t : Scalar) (t0 : 0 < t) : Eventually (i. (Forall (x : Om) -> |(cubeMean K Om Tm d i A) (S1 x) - (cubeMean K Om Tm d i A) x| <= t)) :=
+  (exists_elim (u. b. (eventually_map (i. (Forall (x : Om) -> |(cubeSum K Om Tm d (succ i) (fn (x : Om) => A x - A ((act u) x))) x| <= cubeSize K d (succ i) * t)) (i. (Forall (x : Om) -> |(cubeMean K Om Tm d i A) (S1 x) - (cubeMean K Om Tm d i A) x| <= t))
+      (i. l. (fn (x : Om) => (transport Om (y. |(cubeMean K Om Tm d i A) y - (cubeMean K Om Tm d i A) x| <= t) ((act u) x) (S1 x) (b x) (steps_turned em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d ((cubeMean K Om Tm d i A) x) ((cubeMean K Om Tm d i A) ((act u) x)) t
+        (transport (z. |z| <= t) (mean_after_action em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d u i x) (mean_abs_below K Om Tm d i (fn (x : Om) => A x - A ((act u) x)) t x (l x)))))))
+      (((unseen u) t) t0))) o) ;
+Section (cn : CountableChoice Nat) (pr : SimpleProducts K Om LO) (erg : IsErgodicFor em K complete Om LO E SO (fn (S1 : (Pi (x : Om) -> Om)) => IsOfAction em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1)) ;
+Schema averages_at_a_point (W : Scalar) (jw : Has w W) : IsNull K Om LO E (fn (x : Om) => Not (TendsTo K (fn (i : Nat) => (cubeMean K Om Tm d i A) x) (W * L))) :=
+  (exists_elim (C. o. (birkhoff_value em K complete Om LO E SO unit ce un uo pr Tm (fn (j : Nat) => (fn (g : NumFun K Om) (t : Scalar) (i : IntegralIs K Om LO E g t) => (((keeps g) t) i) (e j))) (fn (i j : Nat) (x : Om) => (shifts_commute em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e i j x)) d C (fst o) A
+      (average_limited em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w iw A a) (snd o) cn (fn (S1 : (Pi (x : Om) -> Om)) => IsOfAction em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1) (fn (S1 : (Pi (x : Om) -> Om)) (o : IsOfAction em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1) => (action_map_keeps em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1 o))
+      (fn (S1 : (Pi (x : Om) -> Om)) (o : IsOfAction em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d S1) (t : Scalar) (t0 : 0 < t) => (action_map_steady em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves e w iw A a d unseen S1 o t t0)) erg (W * L) (average_mean em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w W jw A a)))
+    (snd (average_limited em K complete F J S Om LO E SO unit act law keeps cj un uj ce ch uo cov k L ik D D0 kb ks mk moves w iw A a))) ;
+End ;
+End ;
 End ;
 End ;
 End ;
