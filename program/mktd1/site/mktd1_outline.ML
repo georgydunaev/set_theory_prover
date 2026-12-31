@@ -622,7 +622,7 @@ fun write_outline () : int =
     fun one (r as (_, kind, name, _, _)) =
       unnumbered_row {name = name, kind = kind, html = outline_html_rows [r], text = outline_plain [r]}
     val (lemRows, entryRows) = List.partition (fn (_, kind, _, _, _) => kind = "Lem") rows
-    (* [WHY] The sorts ("Sort", not "Typ"; a sort family is "Sort Schema")
+    (* [WHY] The sorts ("Sort", not "Typ"; what takes a sort and gives a sort is a "Sort Constructor")
        and the constants come first in the outline (operator
        2026-12-08). The types are the MKTD1A sorts of the symbol registry (symbol_systems.ML,
        RoleSort); the non-logical primitives are membership and class comprehension, every other
@@ -655,12 +655,12 @@ fun write_outline () : int =
     fun declaration kind = declaration_shown kind kind
     val types =
       List.mapPartial (fn (slug, roles, system) =>
-        if List.exists (fn r => r = RoleSort orelse r = RoleSortFamily) roles
+        if List.exists (fn r => r = RoleSort orelse r = RoleSortConstructor) roles
            andalso (system = InMKTD1A orelse system = InBoth) then
           case List.find (fn p => #1 p = slug) personal_symbol_pages of
               SOME p => SOME (declaration_shown "Sort"
-                                (if List.exists (fn r => r = RoleSortFamily) roles
-                                 then "Sort " ^ schemaWord else "Sort") (#2 p, slug, "", "", #3 p))
+                                (if List.exists (fn r => r = RoleSortConstructor) roles
+                                 then "Sort Constructor" else "Sort") (#2 p, slug, "", "", #3 p))
             | NONE => NONE
         else NONE) symbol_roles
     (* the metalevel signatures are those of the pedestal constructors (TpIn, CpKappa:

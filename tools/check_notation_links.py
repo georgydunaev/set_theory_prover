@@ -173,7 +173,7 @@ def check(root, inventory):
             assert not re.search(r"^Judgement ", plain, re.M), path
             assert "typing-colon" not in source, path
         if path.name == "outline.html" and path.parent.name == "MKTD1A":
-            for name, kind in (("Term", "Sort"), ("Expression", "Sort Schema"),
+            for name, kind in (("Term", "Sort"), ("Expression", "Sort Constructor"),
                                ("formula-metavariables", "Metavar"), ("variables", "Var")):
                 assert re.search(rf"^{kind} +{name}(?: |$)", plain, re.M), (name, kind)
             for name in ("def_at_most_one_binder", "def_exists_unique_binder",
