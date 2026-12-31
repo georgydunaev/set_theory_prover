@@ -71,9 +71,9 @@ Schema general_closed (T : TimeFamily K E) (g : IsGeneralSemigroup K E (x. y. G 
 Schema limit_by_norm (T : TimeFamily K E) (n : (Pi (x : Vec E) -> Scalar)) (l : NormLaws K (vecs E) (c. x. c \Scaling_E x) (x. n x)) (above : (Forall (x : Vec E) -> |x|_E <= n x)) (below : (Forall (x : Vec E) -> n x <= M * |x|_E)) (k : IsGrowingSemigroup K (secondNorm K E n l) (x. y. G x y) d T)
     (dense : MeetsEachBall K E (domainOf K E (x. y. G x y))) (J : TimeFamily K E) (s : IsStepFamily K (secondNorm K E n l) (x. y. Raised x y) J) : IsStepLimit K E J (timesNumbers K E d T) :=
   (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => limit_in_first K E n l M M0 above below (valuesAt K E E (stepsAt K E J t) x) (((timesNumbers K E d T) t) x)
-    (generated_is_limit em K (secondNorm K E n l) complete (second_banach K E n l M M0 above below B) uc (x. y. Raised x y) J s
+    ((generated_is_limit em K (secondNorm K E n l) complete (second_banach K E n l M M0 above below B) uc (x. y. Raised x y) J s
       (dense_in_second K E n l M M0 above below (domainOf K E (x. y. Raised x y)) (dense_in_larger K E (domainOf K E (x. y. G x y)) (domainOf K E (x. y. Raised x y)) (fn (x : Vec E) (a : (domainOf K E (x. y. G x y)) x) => raised_domain K E (x. y. G x y) w x a) dense))
-      (timesNumbers K E d T) (raised_from_growing K (secondNorm K E n l) w w0 d i (x. y. G x y) T k) t t0 x)) ;
+      (timesNumbers K E d T) (raised_from_growing K (secondNorm K E n l) w w0 d i (x. y. G x y) T k)) t t0 x)) ;
 Schema steps_by_growing (T : TimeFamily K E) (n : (Pi (x : Vec E) -> Scalar)) (l : NormLaws K (vecs E) (c. x. c \Scaling_E x) (x. n x)) (above : (Forall (x : Vec E) -> |x|_E <= n x)) (below : (Forall (x : Vec E) -> n x <= M * |x|_E)) (k : IsGrowingSemigroup K (secondNorm K E n l) (x. y. G x y) d T) : (Exists (J : TimeFamily K E) * IsStepFamily K (secondNorm K E n l) (x. y. Raised x y) J) :=
   (generated_has_steps em K (secondNorm K E n l) complete (second_banach K E n l M M0 above below B) cc uc (x. y. Raised x y) (timesNumbers K E d T) (raised_from_growing K (secondNorm K E n l) w w0 d i (x. y. G x y) T k)) ;
 Schema damped_equal (S T : TimeFamily K E) (t : Scalar) (t0 : 0 <= t) (x : Vec E) (e : d t \Scaling_E (S t) x =_E d t \Scaling_E (T t) x) : (S t) x =_E (T t) x :=
