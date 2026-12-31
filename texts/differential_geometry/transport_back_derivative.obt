@@ -598,15 +598,15 @@ Schema tame_within (E : NormedSpace K) (A : TimeMaps K E) (a b L N : Scalar) (h 
 # The equation with the maps A transports q at the time s to x at the time t: forward if s <= t, and backward if t <= s, where x at t is transported to
 # q at s.
 # Example: A = 0: q = x. For E = R and A = the map w to -w: x = q e^(s - t).
-abbrevFm CarriedAt (E : NormedSpace K) (A : TimeMaps K E) (s t : Scalar) (x q : Vec E) :=
+abbrevFm TransportedAt (E : NormedSpace K) (A : TimeMaps K E) (s t : Scalar) (x q : Vec E) :=
   Both (Forall (l : s <= t) -> Transports K E A s t q x) (Forall (l : t <= s) -> Transports K E A t s x q) ;
 
 # For each time t from a to b, Q(t) is the vector X(t), carried by the equation with the maps A from the time t to the fixed time s.
 # Example: A = 0: Q = X. For a parallel field X, Q is the constant X(s).
 abbrevFm CarriedTo (E : NormedSpace K) (A : TimeMaps K E) (a b s : Scalar) (X Q : Path K E) :=
-  (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> CarriedAt K E A s t (X t) (Q t)) ;
+  (Forall (t : Scalar) (i : a <= t) (j : t <= b) -> TransportedAt K E A s t (X t) (Q t)) ;
 Schema carried_same_time (E : NormedSpace K) (A : TimeMaps K E) (s : Scalar) (x q : Vec E)
-    (h : CarriedAt K E A s s x q) : q =_E x :=
+    (h : TransportedAt K E A s s x q) : q =_E x :=
   (exists_elim
     (V. a. (exists_elim
         (C. b. (exists_elim
@@ -1027,21 +1027,21 @@ open normed_signs K ;
 Schema carried_back_one (E : NormedSpace K) (complete : SupremumLaw K) (B : IsBanach K E)
     (uc : UniqueChoice Scalar (PairOf K E (fieldNormed K))) (A : TimeMaps K E) (a b L N : Scalar)
     (h : TameBetween K E A a b L N) (s : Scalar) (as : a <= s) (sb : s <= b) (t : Scalar) (i : a <= t) (j : t <= b)
-    (x : Vec E) : OneRelated Scalar (Vec E) (t. q. CarriedAt K E A s t x q) t :=
+    (x : Vec E) : OneRelated Scalar (Vec E) (t. q. TransportedAt K E A s t x q) t :=
   (or_elim (s <= t) (t <= s)
-    (OneRelated Scalar (Vec E) (t. q. CarriedAt K E A s t x q) t)
+    (OneRelated Scalar (Vec E) (t. q. TransportedAt K E A s t x q) t)
     (st. (exists_elim
         (y. r. (exists_intro
-            (y. Both (CarriedAt K E A s t x y) (Forall (z : Vec E) (k : CarriedAt K E A s t x z) -> z =_E y))
+            (y. Both (TransportedAt K E A s t x y) (Forall (z : Vec E) (k : TransportedAt K E A s t x z) -> z =_E y))
             y
-            (both (CarriedAt K E A s t x y)
-              (Forall (z : Vec E) (k : CarriedAt K E A s t x z) -> z =_E y)
+            (both (TransportedAt K E A s t x y)
+              (Forall (z : Vec E) (k : TransportedAt K E A s t x z) -> z =_E y)
               (both
                 (Forall (l : s <= t) -> Transports K E A s t y x)
                 (Forall (l : t <= s) -> Transports K E A t s x y)
                 (fn (l : s <= t) => r)
                 (fn (l : t <= s) => turn_back K E A s t st l x y r))
-              (fn (z : Vec E) (r' : CarriedAt K E A s t x z) =>
+              (fn (z : Vec E) (r' : TransportedAt K E A s t x z) =>
                 (transport_back_unique em K E complete A s t st L N (tame_within K E A a b L N h s t as j) z
                   y
                   x
@@ -1050,16 +1050,16 @@ Schema carried_back_one (E : NormedSpace K) (complete : SupremumLaw K) (B : IsBa
         (transport_back_exists em K E complete B uc A s t st L N (tame_within K E A a b L N h s t as j) x)))
     (ts. (exists_elim
         (y. r. (exists_intro
-            (y. Both (CarriedAt K E A s t x y) (Forall (z : Vec E) (k : CarriedAt K E A s t x z) -> z =_E y))
+            (y. Both (TransportedAt K E A s t x y) (Forall (z : Vec E) (k : TransportedAt K E A s t x z) -> z =_E y))
             y
-            (both (CarriedAt K E A s t x y)
-              (Forall (z : Vec E) (k : CarriedAt K E A s t x z) -> z =_E y)
+            (both (TransportedAt K E A s t x y)
+              (Forall (z : Vec E) (k : TransportedAt K E A s t x z) -> z =_E y)
               (both
                 (Forall (l : s <= t) -> Transports K E A s t y x)
                 (Forall (l : t <= s) -> Transports K E A t s x y)
                 (fn (l : s <= t) => turn_back K E A t s ts l y x r)
                 (fn (l : t <= s) => r))
-              (fn (z : Vec E) (r' : CarriedAt K E A s t x z) =>
+              (fn (z : Vec E) (r' : TransportedAt K E A s t x z) =>
                 (between_unique em K E complete A t s ts L N (tame_within K E A a b L N h t s i sb) x z y
                   ((snd r') ts)
                   r)))))
@@ -1072,7 +1072,7 @@ Schema carried_exists (E : NormedSpace K) (complete : SupremumLaw K) (B : IsBana
   (exists_elim
     (Q. f. (exists_intro (Q. CarriedTo K E A a b s X Q) Q
         (fn (t : Scalar) (i : a <= t) (j : t <= b) => (f t) (both (a <= t) (t <= b) i j))))
-    (choice_on_set em Scalar (Vec E) uc' (t. Both (a <= t) (t <= b)) (t. q. CarriedAt K E A s t (X t) q) 0_E
+    (choice_on_set em Scalar (Vec E) uc' (t. Both (a <= t) (t <= b)) (t. q. TransportedAt K E A s t (X t) q) 0_E
       (t. p. carried_back_one em K E complete B uc A a b L N h s as sb t (fst p) (snd p) (X t)))) ;
 
 End ;
