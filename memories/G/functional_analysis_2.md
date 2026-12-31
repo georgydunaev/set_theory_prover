@@ -17,7 +17,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 1.19 | invertible operators are an open set | `nearby_inverse.obt` |
 | 1.20 | the spectrum is the support of the projections | `resolvent_and_projections.obt`, also for unbounded operators: a real a is in the resolvent set exactly if P(a + e) = P(a - e) for some e > 0 |
 | 1.29 to 1.31 | discrete and essential spectrum | `discrete_spectrum.obt`, also for unbounded operators; finite dimension means: no orthonormal sequence |
-| 1.21 to 1.28 | cyclic vectors, multiplication form | open; multiplication operators are in `texts/integration` |
+| 1.21 to 1.28 | cyclic vectors, multiplication form | `cyclic_parts.obt`, `splitting_sequence.obt`: 1.24 (orthogonal cyclic parts); `level_vectors.obt`, `line_model.obt`, `line_space.obt`: the unitary operator to L^2 of the pairs (n, r), from the laws of the functional calculus (`IsContinuousCalculus`); open: that A goes to the multiplication by r (1.23, 1.25, 1.26), 1.27, 1.28; multiplication operators are in `texts/integration` |
 | 2.1, 2.3, 2.8 | domain, closed, adjoint | `closed_operator.obt`, `unbounded_selfadjoint.obt`, with graphs; the closure is in `essential_selfadjoint.obt` |
 | 2.11 | adjoint of an operator | `unbounded_selfadjoint` (i), `graph_projection` (ii), `essential_selfadjoint` (iii) |
 | 2.12, 2.14 | symmetric extensions | `double_adjoint` (2.12, 2.14 iv), `essential_selfadjoint` (`adjoint_reverses`, `unique_extension`: 2.14 i, ii), `selfadjoint_is_maximal` (iii) |

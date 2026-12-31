@@ -1,0 +1,268 @@
+# program/obt/checkers/mktd2_rules.obt
+# What MKTD2 asks of an entry besides the rules of MKTD3 (mktd3_rules.obt), as types: the strict rules R1, R4, R5 and R7 of
+# docs/reference/rules/mktd2_rules.tex. Nothing here is a program; mktd2_checker_correct.obt proves that the checker accepts only entries that
+# obey these rules. What is taken from the checker, and what is not said: mktd2_checker.obt.dev.md, "What is proved".
+use "mktd2_checker.obt";
+use "mktd3_rules.obt";
+use "../std/bool_laws.obt";
+
+# ==== types whose elements are sets ====
+
+# (SetElements g hs a): every element of the type a is a set. (SetFamily g hs b): every value of the family b of types is a small type, so a set.
+Type SetElements
+  Formation
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (SetElements g hs a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) |- (SetFamily g hs b) : type ;
+  Introduction
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (e : (Same g a b)) (d : (SetElements g hs b))
+      |- (set_same g hs a b e d) : (SetElements g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (n : Nat) (d : (Small g hs a n)) |- (set_small g hs a n d) : (SetElements g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (set_set g hs) : (SetElements g hs (former setF (nil Tm))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (n : Nat) (d : (Small g hs a n)) (e : (SetElements g (cons Tm a hs) b))
+      |- (set_pi g hs a b n d e) : (SetElements g hs (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (SetElements g hs a)) (e : (SetElements g (cons Tm a hs) b))
+      |- (set_sigma g hs a b d e) : (SetElements g hs (bind sigmaB a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (SetElements g hs a)) (e : (SetElements g hs b))
+      |- (set_sum g hs a b d e) : (SetElements g hs (sumOf a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (SetElements g hs a)) |- (set_tree g hs a d) : (SetElements g hs (treeOf a)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (SetElements g hs a)) |- (set_list g hs a d) : (SetElements g hs (listOf a)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (SetElements g hs a)) (e : (SetFamily g hs b))
+      |- (set_w g hs a b d e) : (SetElements g hs (wOf a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (a : Tm) (t : Tm) (n : Nat) (e : (Same g b (lam a t))) (d : (Small g (cons Tm a hs) t n))
+      |- (small_values g hs b a t n e d) : (SetFamily g hs b) ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (a : Tm) (d : (HasType g hs b (pi a proposition)))
+      |- (proposition_values g hs b a d) : (SetFamily g hs b) ;
+    (g : (Store Entry)) (hs : (List Tm)) (b : Tm) (a : Tm) (n : Nat) (d : (HasType g hs b (pi a (sort (small n)))))
+      |- (sort_values g hs b a n d) : (SetFamily g hs b) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# ==== strict terms ====
+
+# (Strict g hs t): the term or type t obeys the strict rules. (AllStrict g hs ts): each term of ts does.
+# (PiOver g hs a b), (LamOver g hs a b): the function type and the
+# function over a with the body b obey R1 and R5, apart from their parts. (Value g hs t): t may be used as a value. (DataPart g hs t): t may be a
+# part of data; (AllData g hs ts): each of ts may. (Family g hs f): f may stand for a family of types; (SymbolArgument g hs x): x may be given
+# for a parameter. (Spine g hs t ts): the application of t to ts obeys the rules in its parts; (Head g hs t ts): t does, whose first binders
+# are filled by ts; (Arguments g hs c ts): ts do, for a function of the type c; (Argument g hs a x): x does, for an argument of the type a.
+# (SymbolType g hs a): a is the type of a symbol; (StrictOrSymbol g hs a): that, or strict; (TypeFamily g hs a): a is the type of a type or of
+# a family of types; (Parameter g hs a): one of the two.
+Type Strict
+  Formation
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (Strict g hs t) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (AllStrict g hs ts) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (PiOver g hs a b) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (LamOver g hs a b) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (Value g hs t) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (DataPart g hs t) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (AllData g hs ts) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (f : Tm) |- (Family g hs f) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (x : Tm) |- (SymbolArgument g hs x) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) |- (Spine g hs t ts) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) |- (Head g hs t ts) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : Tm) (ts : (List Tm)) |- (Arguments g hs c ts) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) |- (Argument g hs a x) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (SymbolType g hs a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (StrictOrSymbol g hs a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (TypeFamily g hs a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (Parameter g hs a) : type ;
+  Introduction
+    # R1: the values are propositions, or the elements of a are sets; R5: a function has no large type as a value
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (HasType g (cons Tm a hs) b proposition))
+      |- (pi_proposition g hs a b d) : (PiOver g hs a b) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (SetElements g hs a)) |- (pi_data g hs a b d) : (PiOver g hs a b) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (c : Tm) (d : (HasType g (cons Tm a hs) b c)) (e : (HasType g (cons Tm a hs) c proposition))
+      |- (lam_proof g hs a b c d e) : (LamOver g hs a b) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (c : Tm) (d : (HasType g (cons Tm a hs) b c)) (n : (Fails (isLargeSort c))) (e : (SetElements g hs a))
+      |- (lam_data g hs a b c d n e) : (LamOver g hs a b) ;
+    # R7: a value has a sort or a strict type, so it is no symbol
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (r : Sort) (d : (HasType g hs t (sort r))) |- (value_type g hs t r d) : (Value g hs t) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (c : Tm) (d : (HasType g hs t c)) (e : (Strict g hs c))
+      |- (value_element g hs t c d e) : (Value g hs t) ;
+    # R5: a part of a pair, and the subject of refl, is no large type, unless that is small
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (n : Nat) (d : (Small g hs t n)) |- (data_small g hs t n d) : (DataPart g hs t) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (c : Tm) (d : (HasType g hs t c)) (n : (Fails (isLargeSort c)))
+      |- (data_element g hs t c d n) : (DataPart g hs t) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (no_data g hs) : (AllData g hs (nil Tm)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) (d : (DataPart g hs t)) (e : (AllData g hs ts))
+      |- (more_data g hs t ts d e) : (AllData g hs (cons Tm t ts)) ;
+    # the terms, by their form; R5: there is no rule for LargeType n
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) (d : (Value g hs (bound n))) |- (strict_bound g hs n d) : (Strict g hs (bound n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : String) (d : (Value g hs (const c))) |- (strict_const g hs c d) : (Strict g hs (const c)) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (strict_proposition g hs) : (Strict g hs proposition) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (strict_small g hs n) : (Strict g hs (sort (small n))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (strict_lit g hs n) : (Strict g hs (lit n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (o : (PiOver g hs a b)) (d : (Strict g hs a)) (e : (Strict g (cons Tm a hs) b))
+      |- (strict_pi g hs a b o d e) : (Strict g hs (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (o : (LamOver g hs a b)) (d : (Strict g hs a)) (e : (Strict g (cons Tm a hs) b))
+      |- (strict_lam g hs a b o d e) : (Strict g hs (lam a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (Strict g hs a)) (e : (Strict g (cons Tm a hs) b))
+      |- (strict_sigma g hs a b d e) : (Strict g hs (bind sigmaB a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (t : Tm) (u : Tm) (d : (Strict g hs a)) (e : (Strict g hs t)) (f : (Strict g (cons Tm a hs) u))
+      |- (strict_let g hs a t u d e f) : (Strict g hs (letIn a t u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) (d : (Spine g hs (app f x) (nil Tm))) (e : (Value g hs (app f x)))
+      |- (strict_app g hs f x d e) : (Strict g hs (app f x)) ;
+    # R3: all other types of data have strict parts; R4: each arity of w is a set
+    (g : (Store Entry)) (hs : (List Tm)) (k : Former) (ts : (List Tm)) (n : (Fails (eqString (formerWord k) "w"))) (d : (AllStrict g hs ts))
+      |- (strict_former g hs k ts n d) : (Strict g hs (former k ts)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (s : (SetFamily g hs b)) (d : (Strict g hs a)) (e : (Family g hs b))
+      |- (strict_w g hs a b s d e) : (Strict g hs (wOf a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (p : (AllData g hs ts)) (d : (AllStrict g hs ts))
+      |- (strict_pair g hs ts p d) : (Strict g hs (intro pairI ts)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (p : (AllData g hs ts)) (d : (AllStrict g hs ts))
+      |- (strict_refl g hs ts p d) : (Strict g hs (intro reflI ts)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (s : Tm) (s1 : (SetFamily g hs b)) (d : (Strict g hs a)) (e : (Family g hs b)) (f : (Strict g hs x)) (h : (Strict g hs s))
+      |- (strict_sup g hs a b x s s1 d e f h) : (Strict g hs (intro supI (four a b x s))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : Intro) (ts : (List Tm)) (n : (Fails (orb (eqString (introWord c) "pair") (orb (eqString (introWord c) "refl") (eqString (introWord c) "sup"))))) (d : (AllStrict g hs ts))
+      |- (strict_intro g hs c ts n d) : (Strict g hs (intro c ts)) ;
+    # what takes apart; p is a family of types and may be a symbol
+    (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm) (d : (AllStrict g hs ts)) (e : (Strict g hs u))
+      |- (strict_fst g hs ts u d e) : (Strict g hs (elim fstR ts u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) (u : Tm) (d : (AllStrict g hs ts)) (e : (Strict g hs u))
+      |- (strict_snd g hs ts u d e) : (Strict g hs (elim sndR ts u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (p : Tm) (b : Tm) (s : Tm) (u : Tm) (i : (Family g hs p)) (d : (Strict g hs b)) (e : (Strict g hs s)) (f : (Strict g hs u))
+      |- (strict_nat_rec g hs p b s u i d e f) : (Strict g hs (elim natRecR (three p b s) u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (f : Tm) (h : Tm) (u : Tm) (d : (Strict g hs a)) (i : (Family g hs p)) (e : (Strict g hs f)) (j : (Strict g hs h)) (k : (Strict g hs u))
+      |- (strict_tree_rec g hs a p f h u d i e j k) : (Strict g hs (elim treeRecR (four a p f h) u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (b : Tm) (s : Tm) (u : Tm) (d : (Strict g hs a)) (i : (Family g hs p)) (e : (Strict g hs b)) (j : (Strict g hs s)) (k : (Strict g hs u))
+      |- (strict_list_rec g hs a p b s u d i e j k) : (Strict g hs (elim listRecR (four a p b s) u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (p : Tm) (x : Tm) (y : Tm) (q : Tm) (u : Tm) (d : (Strict g hs a)) (i : (Family g hs p)) (e : (Strict g hs x)) (j : (Strict g hs y)) (l : (Strict g hs q)) (k : (Strict g hs u))
+      |- (strict_transport g hs a p x y q u d i e j l k) : (Strict g hs (elim transportR (five a p x y q) u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (h : Tm) (u : Tm) (d : (Strict g hs a)) (e : (Strict g hs b)) (i : (Family g hs p)) (j : (Strict g hs f)) (l : (Strict g hs h)) (k : (Strict g hs u))
+      |- (strict_sum_rec g hs a b p f h u d e i j l k) : (Strict g hs (elim sumRecR (five a b p f h) u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (p : Tm) (f : Tm) (u : Tm) (s : (SetFamily g hs b)) (d : (Strict g hs a)) (e : (Family g hs b)) (i : (Family g hs p)) (j : (Strict g hs f)) (k : (Strict g hs u))
+      |- (strict_w_rec g hs a b p f u s d e i j k) : (Strict g hs (elim wRecR (four a b p f) u)) ;
+    (g : (Store Entry)) (hs : (List Tm)) |- (all_none g hs) : (AllStrict g hs (nil Tm)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) (d : (Strict g hs t)) (e : (AllStrict g hs ts))
+      |- (all_more g hs t ts d e) : (AllStrict g hs (cons Tm t ts)) ;
+    # R7: a symbol may stand for a family of types and for a parameter, and at the head of an application
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (Strict g hs a)) (e : (Strict g (cons Tm a hs) b))
+      |- (of_function g hs a b d e) : (Family g hs (lam a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (d : (SymbolArgument g hs f)) |- (of_symbol g hs f d) : (Family g hs f) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (symbol_bound g hs n) : (SymbolArgument g hs (bound n)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : String) |- (symbol_const g hs c) : (SymbolArgument g hs (const c)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (Strict g hs a)) (e : (SymbolArgument g (cons Tm a hs) b))
+      |- (symbol_lam g hs a b d e) : (SymbolArgument g hs (lam a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) (d : (Spine g hs (app f x) (nil Tm)))
+      |- (symbol_app g hs f x d) : (SymbolArgument g hs (app f x)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (x : Tm) (d : (Strict g hs x)) |- (symbol_strict g hs x d) : (SymbolArgument g hs x) ;
+    (g : (Store Entry)) (hs : (List Tm)) (f : Tm) (x : Tm) (ts : (List Tm)) (d : (Spine g hs f (cons Tm x ts)))
+      |- (spine_app g hs f x ts d) : (Spine g hs (app f x) ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) (c : Tm) (h : (Head g hs t ts)) (d : (HasType g hs t c)) (e : (Arguments g hs c ts))
+      |- (spine_typed g hs t ts c h d e) : (Spine g hs t ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) (h : (Head g hs t ts)) (d : (AllStrict g hs ts))
+      |- (spine_strict g hs t ts h d) : (Spine g hs t ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) (ts : (List Tm)) |- (head_bound g hs n ts) : (Head g hs (bound n) ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : String) (ts : (List Tm)) |- (head_const g hs c ts) : (Head g hs (const c) ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (ts : (List Tm)) (d : (Parameter g hs a)) (h : (Head g (cons Tm a hs) b ts))
+      |- (head_parameter g hs a b x ts d h) : (Head g hs (lam a b) (cons Tm x ts)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (x : Tm) (ts : (List Tm)) (d : (Strict g hs a)) (h : (Head g (cons Tm a hs) b ts))
+      |- (head_lam g hs a b x ts d h) : (Head g hs (lam a b) (cons Tm x ts)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (ts : (List Tm)) (d : (Strict g hs t)) |- (head_strict g hs t ts d) : (Head g hs t ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : Tm) |- (no_argument g hs c) : (Arguments g hs c (nil Tm)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : Tm) (a : Tm) (b : Tm) (x : Tm) (ts : (List Tm)) (s : (Same g c (pi a b))) (d : (Argument g hs a x)) (e : (Arguments g hs (put x b) ts))
+      |- (more_arguments g hs c a b x ts s d e) : (Arguments g hs c (cons Tm x ts)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (c : Tm) (ts : (List Tm)) (d : (AllStrict g hs ts))
+      |- (strict_arguments g hs c ts d) : (Arguments g hs c ts) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (d : (Parameter g hs a)) (e : (SymbolArgument g hs x))
+      |- (argument_parameter g hs a x d e) : (Argument g hs a x) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (x : Tm) (d : (Strict g hs x)) |- (argument_strict g hs a x d) : (Argument g hs a x) ;
+    # the types of symbols, and R5: the types of a type and of a family of types
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (s : (Same g a b)) (d : (SymbolType g hs b))
+      |- (symbol_same g hs a b s d) : (SymbolType g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (StrictOrSymbol g hs a)) (e : (StrictOrSymbol g (cons Tm a hs) b))
+      |- (symbol_pi g hs a b d e) : (SymbolType g hs (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (Strict g hs a)) |- (either_strict g hs a d) : (StrictOrSymbol g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (SymbolType g hs a)) |- (either_symbol g hs a d) : (StrictOrSymbol g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (s : (Same g a b)) (d : (TypeFamily g hs b))
+      |- (types_same g hs a b s d) : (TypeFamily g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (types_large g hs n) : (TypeFamily g hs (sort (large n))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (types_small g hs n) : (TypeFamily g hs (sort (small n))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (Strict g hs a)) (e : (TypeFamily g (cons Tm a hs) b))
+      |- (types_pi g hs a b d e) : (TypeFamily g hs (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (SymbolType g hs a)) |- (parameter_symbol g hs a d) : (Parameter g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (TypeFamily g hs a)) |- (parameter_types g hs a d) : (Parameter g hs a) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# ==== entries ====
+
+# (Scheme g hs ds t): the statement or proof t is a scheme; ds says of each variable of hs whether it stands for data (true) or for a parameter.
+# (SchemeParameter g hs ds a): a variable of the type a may be a parameter there. (TypeFormer g hs a): a is the type of a type former.
+# (SymbolDeclaration g hs a): of a type former or a symbol, after parameters. (Defines g hs t): t may be what a definition says.
+Type Scheme
+  Formation
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (t : Tm) |- (Scheme g hs ds t) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) |- (SchemeParameter g hs ds a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (TypeFormer g hs a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- (SymbolDeclaration g hs a) : type ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) |- (Defines g hs t) : type ;
+  Introduction
+    # a statement or a proof: a strict term below parameters and data, which are bound at its beginning
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (n : (Fails (anyOf ds))) (d : (TypeFamily g hs a))
+      |- (parameter_types_first g hs ds a n d) : (SchemeParameter g hs ds a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (n : (Fails (mentions ds a))) (m : (Fails (isStrict depth g hs a))) (d : (SymbolType g hs a))
+      |- (parameter_of_symbol g hs ds a n m d) : (SchemeParameter g hs ds a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (b : Tm) (d : (SchemeParameter g hs ds a)) (e : (Scheme g (cons Tm a hs) (cons Bool false ds) b))
+      |- (scheme_pi g hs ds a b d e) : (Scheme g hs ds (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (b : Tm) (d : (SchemeParameter g hs ds a)) (e : (Scheme g (cons Tm a hs) (cons Bool false ds) b))
+      |- (scheme_lam g hs ds a b d e) : (Scheme g hs ds (lam a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (b : Tm) (o : (PiOver g hs a b)) (d : (Strict g hs a)) (e : (Scheme g (cons Tm a hs) (cons Bool true ds) b))
+      |- (scheme_data_pi g hs ds a b o d e) : (Scheme g hs ds (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (b : Tm) (o : (LamOver g hs a b)) (d : (Strict g hs a)) (e : (Scheme g (cons Tm a hs) (cons Bool true ds) b))
+      |- (scheme_data_lam g hs ds a b o d e) : (Scheme g hs ds (lam a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (ds : (List Bool)) (t : Tm) (d : (Strict g hs t)) |- (scheme_strict g hs ds t d) : (Scheme g hs ds t) ;
+    # the type of a type former, of a symbol, and of these after parameters that are types
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) |- (former_sort g hs n) : (TypeFormer g hs (sort (large n))) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (Strict g hs a)) (e : (TypeFormer g (cons Tm a hs) b))
+      |- (former_pi g hs a b d e) : (TypeFormer g hs (pi a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (s : (Same g a b)) (d : (TypeFormer g hs b))
+      |- (declares_former g hs a b s d) : (SymbolDeclaration g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (d : (SymbolType g hs a)) |- (declares_symbol g hs a d) : (SymbolDeclaration g hs a) ;
+    (g : (Store Entry)) (hs : (List Tm)) (n : Nat) (b : Tm) (d : (SymbolDeclaration g (cons Tm (sort (large n)) hs) b))
+      |- (declares_over g hs n b d) : (SymbolDeclaration g hs (pi (sort (large n)) b)) ;
+    # what a definition says: a strict term below the parameters of the definition
+    (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) (d : (Defines g (cons Tm a hs) b)) |- (defines_lam g hs a b d) : (Defines g hs (lam a b)) ;
+    (g : (Store Entry)) (hs : (List Tm)) (t : Tm) (d : (Strict g hs t)) |- (defines_strict g hs t d) : (Defines g hs t) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# (EntryType g a): a symbol of the type a may be entered. (StrictEntry w g a t): what MKTD2 asks of a line; w, g, a, t: as for Reported in
+# mktd3_machine_correct.obt. A dataTerm is judged by its type alone, as an axiom is: mktd2_checker.obt.dev.md, "The exception".
+Type StrictEntry
+  Formation
+    (g : (Store Entry)) (a : Tm) |- (EntryType g a) : type ;
+    (w : String) (g : (Store Entry)) (a : Tm) (t : Tm) |- (StrictEntry w g a t) : type ;
+  Introduction
+    (g : (Store Entry)) (a : Tm) (d : (Scheme g (nil Tm) (nil Bool) a))
+      |- (entry_scheme g a d) : (EntryType g a) ;
+    (g : (Store Entry)) (a : Tm) (d : (SymbolDeclaration g (nil Tm) a))
+      |- (entry_symbol g a d) : (EntryType g a) ;
+    (g : (Store Entry)) (a : Tm) (w : String) (t : Tm) (n : (Holds (eqString w "theorem"))) (d : (Scheme g (nil Tm) (nil Bool) a)) (e : (Scheme g (nil Tm) (nil Bool) t))
+      |- (entry_theorem g a w t n d e) : (StrictEntry w g a t) ;
+    (g : (Store Entry)) (a : Tm) (w : String) (t : Tm) (n : (Fails (eqString w "theorem"))) (m : (Holds (orb (eqString w "axiom") (eqString w "dataTerm")))) (d : (EntryType g a))
+      |- (entry_by_type g a w t n m d) : (StrictEntry w g a t) ;
+    (g : (Store Entry)) (a : Tm) (w : String) (t : Tm) (n : (Fails (eqString w "theorem"))) (m : (Fails (orb (eqString w "axiom") (eqString w "dataTerm")))) (d : (EntryType g a)) (e : (Defines g (nil Tm) t))
+      |- (entry_definition g a w t n m d e) : (StrictEntry w g a t) ;
+  Elimination
+    # No rule: this type states what is proved, and no proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;

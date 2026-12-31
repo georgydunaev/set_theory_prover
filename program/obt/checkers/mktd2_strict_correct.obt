@@ -1,0 +1,548 @@
+# program/obt/checkers/mktd2_strict_correct.obt
+# What the checker of MKTD2 finds strict is strict by the rules of mktd2_rules.obt: types whose elements are sets, strict terms with all that
+# their rules need, schemes, and entries (strict_entry_ok at the end). Proved by induction on the number left (see whnf in mktd3_proofs.obt) and on
+# terms; the proofs follow the functions of mktd2_checker.obt step by step.
+use "mktd2_rules.obt";
+use "mktd3_typing_correct.obt";
+
+# the text m gives no reason
+abbrevType Fine (m : String) := (Holds (eqString m "")) ;
+
+# ==== reasons ====
+
+Section ;
+
+Schema either_right (m l : String) (h : (Fine (either m l))) : (Fine l)
+  := (by_cases (Fine l) (eqString m "") (q. (transport (z. (Fine z)) (ite_true String (eqString m "") l m q) h))
+       (q. (fails_and_holds (Fine l) (eqString m "") q (transport (z. (Fine z)) (ite_false String (eqString m "") l m q) h)))) ;
+
+Schema either_left (m l : String) (h : (Fine (either m l))) : (Fine m)
+  := (by_cases (Fine m) (eqString m "") (q. q)
+       (q. (transport (z. (Fine z)) (ite_false String (eqString m "") l m q) h))) ;
+
+# a condition whose reason m is not given holds, or does not hold
+Schema unless_ok (b : Bool) (m : String) (n : (Fails (eqString m ""))) (h : (Fine (reasonUnless b m))) : (Holds b)
+  := (by_cases (Holds b) b (q. q) (q. (fails_and_holds (Holds b) (eqString m "") n (transport (z. (Fine z)) (ite_false String b "" m q) h)))) ;
+
+Schema if_ok (b : Bool) (m : String) (n : (Fails (eqString m ""))) (h : (Fine (reasonIf b m))) : (Fails b)
+  := (by_cases (Fails b) b (q. (fails_and_holds (Fails b) (eqString m "") n (transport (z. (Fine z)) (ite_true String b m "" q) h))) (q. q)) ;
+
+Schema parts_known (R : type) (h : (Fine otherParts)) : R
+  := (never R h) ;
+
+Schema type_known (R : type) (P(c : Tm) : type) (s : (Answer Tm)) (k(c : Tm) : String) (p : (IfDone Tm (c. (P c)) s)) (h : (Fine (ofType s (c. (k c))))) (f(c : Tm) (d : (P c)) (q : (Fine (k c))) : R) : R
+  := ((answer_rec (s. (Pi (p : (IfDone Tm (c. (P c)) s)) (h : (Fine (ofType s (c. (k c))))) -> R)) (x. (fn (p : (P x)) (h : (Fine (k x))) => (f x p h)))
+        (m. (fn (p : Unit) (h : (Fine "a part has no type")) => (never R h))) s) p h) ;
+
+Schema is_done (A R : type) (P(x : A) : type) (s : (Answer A)) (p : (IfDone A (x. (P x)) s)) (h : (Holds (isDone A s))) (f(x : A) (d : (P x)) : R) : R
+  := ((answer_rec (s. (Pi (p : (IfDone A (x. (P x)) s)) (h : (Holds (isDone A s))) -> R)) (x. (fn (p : (P x)) (h : (Holds true)) => (f x p)))
+        (m. (fn (p : Unit) (h : (Holds false)) => (never R h))) s) p h) ;
+
+Schema is_prop (P(r : Sort) : type) (s : (Answer Sort)) (p : (IfDone Sort (r. (P r)) s)) (h : (Holds (isProp s))) : (P prop)
+  := ((answer_rec (s. (Pi (p : (IfDone Sort (r. (P r)) s)) (h : (Holds (isProp s))) -> (P prop)))
+        (r. (fn (p : (P r)) (h : (Holds (eqSort r prop))) => (transport (r. (P r)) ((same_sort r prop) h) p)))
+        (m. (fn (p : Unit) (h : (Holds false)) => (never (P prop) h))) s) p h) ;
+
+Schema or_fails (a b : Bool) (h : (Fails a)) (k : (Fails b)) : (Fails (orb a b))
+  := (trans Bool (orb a b) (orb false b) false (map_eq Bool Bool (z. (orb z b)) a false h) k) ;
+
+Schema not_special (w : String) (h : (Fails (sameText w "pair"))) (k : (Fails (sameText w "refl"))) (l : (Fails (sameText w "sup")))
+    : (Fails (orb (eqString w "pair") (orb (eqString w "refl") (eqString w "sup"))))
+  := (or_fails (eqString w "pair") (orb (eqString w "refl") (eqString w "sup")) (different_strings w "pair" h) (or_fails (eqString w "refl") (eqString w "sup") (different_strings w "refl" k) (different_strings w "sup" l))) ;
+
+Schema not_and (R : type) (a b : Bool) (h : (Fails (andb a (notb b)))) (l(n : (Fails a)) : R) (r(n : (Holds b)) : R) : R
+  := (by_cases R a (p. (by_cases R b (q. (r q)) (q. (fails_and_holds R (andb a (notb b)) h (and_intro a (notb b) p (map_eq Bool Bool (z. (notb z)) b false q))))))
+       (p. (l p))) ;
+
+End ;
+
+# ==== normal forms ====
+
+# w: what is claimed, for the computations with a smaller number
+Section (g : (Store Entry)) (left : Nat) (w(t : Tm) : (Same g t (normal left t))) ;
+
+Schema normal_parts (t : Tm) : (Same g t (normalParts left t))
+  := (tm_rec (t. (Same g t (normalParts left t))) (ts. (SameAll g ts (map Tm Tm (t. (normal left t)) ts)))
+       (n1. (same_refl g (bound n1)))
+       (c1. (same_refl g (const c1)))
+       (r1. (same_refl g (sort r1)))
+       (n1. (same_refl g (lit n1)))
+       (k1. a1. b1. i. j. (same_bind g k1 a1 b1 (normal left a1) (normal left b1) (w a1) (w b1)))
+       (a1. t1. u1. i. j. l. (same_refl g (letIn a1 t1 u1)))
+       (f1. x1. i. j. (same_app g f1 x1 (normalParts left f1) (normal left x1) i (w x1)))
+       (k1. ts1. i. (same_former g k1 ts1 (map Tm Tm (t. (normal left t)) ts1) i))
+       (c1. ts1. i. (same_intro g c1 ts1 (map Tm Tm (t. (normal left t)) ts1) i))
+       (k1. ts1. u1. i. j. (same_elim g k1 ts1 u1 (map Tm Tm (t. (normal left t)) ts1) (normalParts left u1) i j))
+       (same_none g) (t. ts. i. j. (same_more g t ts (normal left t) (map Tm Tm (t. (normal left t)) ts) (w t) j)) t) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema normal_ok (left : Nat) : (Pi (t : Tm) -> (Same g t (normal left t)))
+  := (nat_rec (left. (Pi (t : Tm) -> (Same g t (normal left t)))) (fn (t : Tm) => (same_refl g t))
+       (left. w. (fn (t : Tm) => (same_trans g t (whnf left t) (normalParts left (whnf left t)) ((whnf_ok g left) t) (normal_parts g left (t. (w t)) (whnf left t))))) left) ;
+
+Schema shown_ok (left : Nat) (a : Tm) : (Same g a (shown left g a))
+  := (same_trans g a (exposed left limit g a) (shown left g a) (exposed_ok g left limit a) ((normal_ok g left) (exposed left limit g a))) ;
+
+Schema small_type (R : type) (left : Nat) (hs : (List Tm)) (a : Tm) (h : (Holds (isSmall left g hs a))) (f(n : Nat) (d : (Small g hs a n)) : R) : R
+  := (is_done Nat R (n. (Small g hs a n)) (smallLevel left g hs a) ((snd (snd (all_types_ok g left))) hs a) h (n. d. (f n d))) ;
+
+Schema exposed_as (left : Nat) (a b : Tm) (e : (Id Tm (exposed left limit g a) b)) : (Same g a b)
+  := (same_trans g a (exposed left limit g a) b (exposed_ok g left limit a) (is_same g (exposed left limit g a) b e)) ;
+
+End ;
+
+# ==== types whose elements are sets ====
+
+Section (g : (Store Entry)) (hs : (List Tm)) (b : Tm) ;
+
+Schema values_ok (a : Tm) (r : Sort) : (Pi (d : (HasType g hs b (pi a (sort r)))) -> (IfDone Nat (n. (SetFamily g hs b)) (levelOfElement r)))
+  := (sort_rec (r. (Pi (d : (HasType g hs b (pi a (sort r)))) -> (IfDone Nat (n. (SetFamily g hs b)) (levelOfElement r)))) (fn (d : (HasType g hs b (pi a (sort prop)))) => (proposition_values g hs b a d))
+       (n. (fn (d : (HasType g hs b (pi a (sort (large n))))) => star)) (n. (fn (d : (HasType g hs b (pi a (sort (small n))))) => (sort_values g hs b a n d))) r) ;
+
+Schema typed_values (left : Nat) : (IfDone Nat (n. (SetFamily g hs b)) (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))))
+  := (then_ok Tm Nat (c. (HasType g hs b c)) (n. (SetFamily g hs b)) (infer left g hs b) (infer_ok g left hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))
+       (c. t. (is_bind (Answer Nat) (v. (IfDone Nat (n. (SetFamily g hs b)) v)) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")
+         (d. s. e. (is_sort (Answer Nat) (v. (IfDone Nat (n. (SetFamily g hs b)) v)) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types")
+           (r. f. ((values_ok g hs b d r) (of_same g hs b c (pi d (sort r)) t (same_trans g c (pi d s) (pi d (sort r)) (same_trans g c (whnf left c) (pi d s) ((whnf_ok g left) c) (is_same g (whnf left c) (pi d s) e))
+             (same_bind g piB d s d (sort r) (same_refl g d) (same_trans g s (whnf left s) (sort r) ((whnf_ok g left) s) (is_same g (whnf left s) (sort r) f))))))) star)) star))) ;
+
+Schema arities_ok (left : Nat) (h : (Holds (smallArities left g hs b))) : (SetFamily g hs b)
+  := ((is_bind Bool (v. (Pi (h : (Holds v)) -> (SetFamily g hs b))) lamB (exposed left limit g b) (d. t. (isSmall left g (cons Tm d hs) t)) (isDone Nat (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))))
+       (d. t. e. (fn (h : (Holds (isSmall left g (cons Tm d hs) t))) => (small_type g (SetFamily g hs b) left (cons Tm d hs) t h (n. s. (small_values g hs b d t n (exposed_as g left b (lam d t) e) s)))))
+       (fn (h : (Holds (isDone Nat (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types"))))))) => (is_done Nat (SetFamily g hs b) (n. (SetFamily g hs b)) (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))) (typed_values g hs b left) h (n. d. d)))) h) ;
+
+End ;
+
+# sh: what is claimed, for the computations with a smaller number
+Section (g : (Store Entry)) (left : Nat) (sh(hs : (List Tm)) (a : Tm) (h : (Holds (setElements left g hs a))) : (SetElements g hs a)) ;
+
+Schema set_natF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs natF ts))) -> (SetElements g hs (former natF ts)))
+  := (is_given0 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former natF ts)))) ts true false
+       (e. (fn (h : (Holds true)) => (transport (z. (SetElements g hs (former natF z))) (sym (List Tm) ts (nil Tm) e) (set_small g hs nat 0 (small_nat g hs)))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former natF ts)) h))) ;
+
+Schema set_setF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs setF ts))) -> (SetElements g hs (former setF ts)))
+  := (is_given0 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former setF ts)))) ts true false
+       (e. (fn (h : (Holds true)) => (transport (z. (SetElements g hs (former setF z))) (sym (List Tm) ts (nil Tm) e) (set_set g hs))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former setF ts)) h))) ;
+
+Schema set_sumF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs sumF ts))) -> (SetElements g hs (former sumF ts)))
+  := (is_given2 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former sumF ts)))) ts (a. b. (andb (setElements left g hs a) (setElements left g hs b))) false
+       (a. b. e. (fn (h : (Holds (andb (setElements left g hs a) (setElements left g hs b)))) => (transport (z. (SetElements g hs (former sumF z))) (sym (List Tm) ts (two a b) e) (set_sum g hs a b (sh hs a (and_left (setElements left g hs a) (setElements left g hs b) h)) (sh hs b (and_right (setElements left g hs a) (setElements left g hs b) h))))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former sumF ts)) h))) ;
+
+Schema set_treeF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs treeF ts))) -> (SetElements g hs (former treeF ts)))
+  := (is_given1 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former treeF ts)))) ts (a. (setElements left g hs a)) false
+       (a. e. (fn (h : (Holds (setElements left g hs a))) => (transport (z. (SetElements g hs (former treeF z))) (sym (List Tm) ts (one a) e) (set_tree g hs a (sh hs a h)))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former treeF ts)) h))) ;
+
+Schema set_listF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs listF ts))) -> (SetElements g hs (former listF ts)))
+  := (is_given1 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former listF ts)))) ts (a. (setElements left g hs a)) false
+       (a. e. (fn (h : (Holds (setElements left g hs a))) => (transport (z. (SetElements g hs (former listF z))) (sym (List Tm) ts (one a) e) (set_list g hs a (sh hs a h)))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former listF ts)) h))) ;
+
+Schema set_wF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs wF ts))) -> (SetElements g hs (former wF ts)))
+  := (is_given2 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former wF ts)))) ts (a. b. (andb (setElements left g hs a) (smallArities left g hs b))) false
+       (a. b. e. (fn (h : (Holds (andb (setElements left g hs a) (smallArities left g hs b)))) => (transport (z. (SetElements g hs (former wF z))) (sym (List Tm) ts (two a b) e) (set_w g hs a b (sh hs a (and_left (setElements left g hs a) (smallArities left g hs b) h)) (arities_ok g hs b left (and_right (setElements left g hs a) (smallArities left g hs b) h))))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former wF ts)) h))) ;
+
+Schema set_former (hs : (List Tm)) (k : Former) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs k ts))) -> (SetElements g hs (former k ts)))
+  := (former_rec (k. (Pi (h : (Holds (setFormer left g hs k ts))) -> (SetElements g hs (former k ts)))) (set_natF g left (hs. a. h. (sh hs a h)) hs ts) (set_setF g left (hs. a. h. (sh hs a h)) hs ts) (fn (h : (Holds false)) => (never (SetElements g hs (former classF ts)) h)) (fn (h : (Holds false)) => (never (SetElements g hs (former idF ts)) h)) (set_sumF g left (hs. a. h. (sh hs a h)) hs ts) (set_treeF g left (hs. a. h. (sh hs a h)) hs ts) (set_wF g left (hs. a. h. (sh hs a h)) hs ts) (set_listF g left (hs. a. h. (sh hs a h)) hs ts) k) ;
+
+Schema set_form (hs : (List Tm)) (a : Tm) : (Pi (h : (Holds (setForm left g hs a))) -> (SetElements g hs a))
+  := (tm_cases (t. (Pi (h : (Holds (setForm left g hs t))) -> (SetElements g hs t)))
+       (n1. (fn (h : (Holds false)) => (never (SetElements g hs (bound n1)) h)))
+       (c1. (fn (h : (Holds false)) => (never (SetElements g hs (const c1)) h)))
+       (r1. (sort_rec (r. (Pi (h : (Holds (setForm left g hs (sort r)))) -> (SetElements g hs (sort r)))) (fn (h : (Holds true)) => (set_small g hs proposition 0 (small_prop g hs))) (n. (fn (h : (Holds false)) => (never (SetElements g hs (sort (large n))) h))) (n. (fn (h : (Holds true)) => (set_small g hs (sort (small n)) (succ n) (small_sort g hs n)))) r1))
+       (n1. (fn (h : (Holds false)) => (never (SetElements g hs (lit n1)) h)))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Holds (setForm left g hs (bind k a1 b1)))) -> (SetElements g hs (bind k a1 b1)))) (fn (h : (Holds (andb (isSmall left g hs a1) (setElements left g (cons Tm a1 hs) b1)))) => (small_type g (SetElements g hs (pi a1 b1)) left hs a1 (and_left (isSmall left g hs a1) (setElements left g (cons Tm a1 hs) b1) h) (n. d. (set_pi g hs a1 b1 n d (sh (cons Tm a1 hs) b1 (and_right (isSmall left g hs a1) (setElements left g (cons Tm a1 hs) b1) h)))))) (fn (h : (Holds (andb (setElements left g hs a1) (setElements left g (cons Tm a1 hs) b1)))) => (set_sigma g hs a1 b1 (sh hs a1 (and_left (setElements left g hs a1) (setElements left g (cons Tm a1 hs) b1) h)) (sh (cons Tm a1 hs) b1 (and_right (setElements left g hs a1) (setElements left g (cons Tm a1 hs) b1) h)))) (fn (h : (Holds false)) => (never (SetElements g hs (lam a1 b1)) h)) k1))
+       (a1. t1. u1. (fn (h : (Holds false)) => (never (SetElements g hs (letIn a1 t1 u1)) h)))
+       (f1. x1. (fn (h : (Holds false)) => (never (SetElements g hs (app f1 x1)) h)))
+       (k1. ts1. (set_former g left (hs. a. h. (sh hs a h)) hs k1 ts1))
+       (c1. ts1. (fn (h : (Holds false)) => (never (SetElements g hs (intro c1 ts1)) h)))
+       (k1. ts1. u1. (fn (h : (Holds false)) => (never (SetElements g hs (elim k1 ts1 u1)) h))) a) ;
+
+Schema set_next (hs : (List Tm)) (a : Tm) (h : (Holds (setElements (succ left) g hs a))) : (SetElements g hs a)
+  := ((ite_cases Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs a))) (isSmall left g hs a) true (setForm left g hs (exposed left limit g a))
+       (q. (fn (h : (Holds true)) => (small_type g (SetElements g hs a) left hs a q (n. d. (set_small g hs a n d)))))
+       (q. (fn (h : (Holds (setForm left g hs (exposed left limit g a)))) => (set_same g hs a (exposed left limit g a) (exposed_ok g left limit a) ((set_form g left (hs. a. h. (sh hs a h)) hs (exposed left limit g a)) h))))) h) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema sets_ok (left : Nat) : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (setElements left g hs a))) -> (SetElements g hs a))
+  := (nat_rec (left. (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (setElements left g hs a))) -> (SetElements g hs a))) (fn (hs : (List Tm)) (a : Tm) (h : (Holds false)) => (never (SetElements g hs a) h))
+       (left. i. (fn (hs : (List Tm)) (a : Tm) (h : (Holds (setElements (succ left) g hs a))) => (set_next g left (hs. a. h. (i hs a h)) hs a h))) left) ;
+
+End ;
+
+# ==== strict terms ====
+
+# bh, sh, yh, fh: what is claimed, for the computations with a smaller number
+Section (g : (Store Entry)) (left : Nat) (bh(hs : (List Tm)) (t : Tm) (h : (Fine (broken left g hs t))) : (Strict g hs t)) (sh(hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument left g hs x))) : (SymbolArgument g hs x))
+        (yh(hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType left g hs a))) : (SymbolType g hs a)) (fh(hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily left g hs a))) : (TypeFamily g hs a)) ;
+
+Schema all_ok (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Fine (allBroken left g hs ts))) -> (AllStrict g hs ts))
+  := (list_rec Tm (ts. (Pi (h : (Fine (allBroken left g hs ts))) -> (AllStrict g hs ts))) (fn (h : (Fine "")) => (all_none g hs))
+       (t. ts. i. (fn (h : (Fine (either (broken left g hs t) (allBroken left g hs ts)))) => (all_more g hs t ts (bh hs t (either_left (broken left g hs t) (allBroken left g hs ts) h)) (i (either_right (broken left g hs t) (allBroken left g hs ts) h))))) ts) ;
+
+Schema parameter_ok (hs : (List Tm)) (a : Tm) (h : (Holds (isParameter left g hs a))) : (Parameter g hs a)
+  := (or_cases (Parameter g hs a) (isSymbolType left g hs (shown left g a)) (isTypeFamily left g hs (shown left g a)) h
+       (k. (parameter_symbol g hs a (symbol_same g hs a (shown left g a) (shown_ok g left a) (yh hs (shown left g a) k))))
+       (k. (parameter_types g hs a (types_same g hs a (shown left g a) (shown_ok g left a) (fh hs (shown left g a) k))))) ;
+
+Schema pi_over (hs : (List Tm)) (a b : Tm) (h : (Fine (piReason left g hs a b))) : (PiOver g hs a b)
+  := ((ite_cases String (v. (Pi (h : (Fine v)) -> (PiOver g hs a b))) (isProp (sortOf left g (cons Tm a hs) b)) "" (overSets left g hs a "R1: a data function type over a type whose elements are not all sets") (q. (fn (h : (Fine "")) => (pi_proposition g hs a b (is_prop (r. (HasType g (cons Tm a hs) b (sort r))) (sortOf left g (cons Tm a hs) b) (sort_of_ok g left (cons Tm a hs) b) q)))) (q. (fn (h : (Fine (overSets left g hs a "R1: a data function type over a type whose elements are not all sets"))) => (pi_data g hs a b ((sets_ok g left) hs a (unless_ok (setElements left g hs a) "R1: a data function type over a type whose elements are not all sets" (refl false) h)))))) h) ;
+
+Schema lam_over (hs : (List Tm)) (a b : Tm) (h : (Fine (lamReason left g hs a b))) : (LamOver g hs a b)
+  := (type_known (LamOver g hs a b) (c. (HasType g (cons Tm a hs) b c)) (infer left g (cons Tm a hs) b) (c. (ite String (isProp (sortOf left g (cons Tm a hs) c)) "" (ite String (isLargeSort c) "R5: a function into the large types" (overSets left g hs a "R1: a function over a type whose elements are not all sets")))) (infer_ok g left (cons Tm a hs) b) h
+       (c. d. k. ((ite_cases String (v. (Pi (h : (Fine v)) -> (LamOver g hs a b))) (isProp (sortOf left g (cons Tm a hs) c)) "" (ite String (isLargeSort c) "R5: a function into the large types" (overSets left g hs a "R1: a function over a type whose elements are not all sets")) (q. (fn (h : (Fine "")) => (lam_proof g hs a b c d (is_prop (r. (HasType g (cons Tm a hs) c (sort r))) (sortOf left g (cons Tm a hs) c) (sort_of_ok g left (cons Tm a hs) c) q)))) (q. (fn (h : (Fine (ite String (isLargeSort c) "R5: a function into the large types" (overSets left g hs a "R1: a function over a type whose elements are not all sets")))) => ((ite_cases String (v. (Pi (h : (Fine v)) -> (LamOver g hs a b))) (isLargeSort c) "R5: a function into the large types" (overSets left g hs a "R1: a function over a type whose elements are not all sets") (q. (fn (h : (Fine "R5: a function into the large types")) => (never (LamOver g hs a b) h))) (q. (fn (h : (Fine (overSets left g hs a "R1: a function over a type whose elements are not all sets"))) => (lam_data g hs a b c d q ((sets_ok g left) hs a (unless_ok (setElements left g hs a) "R1: a function over a type whose elements are not all sets" (refl false) h)))))) h)))) k))) ;
+
+Schema value_ok (hs : (List Tm)) (t : Tm) (h : (Fine (asValue left g hs (infer left g hs t)))) : (Value g hs t)
+  := (type_known (Value g hs t) (c. (HasType g hs t c)) (infer left g hs t) (c. (ofValueType left g hs (normal left c))) (infer_ok g left hs t) h
+       (c. d. k. ((is_sort String (v. (Pi (h : (Fine v)) -> (Value g hs t))) (normal left c) (r. "") (reasonUnless (isStrict left g hs (normal left c)) "R7: a symbol is used as a value")
+         (r. e. (fn (h : (Fine "")) => (value_type g hs t r (of_same g hs t c (sort r) d (same_trans g c (normal left c) (sort r) ((normal_ok g left) c) (is_same g (normal left c) (sort r) e))))))
+         (fn (h : (Fine (reasonUnless (isStrict left g hs (normal left c)) "R7: a symbol is used as a value"))) => (value_element g hs t (normal left c) (of_same g hs t c (normal left c) d ((normal_ok g left) c))
+           (bh hs (normal left c) (unless_ok (isStrict left g hs (normal left c)) "R7: a symbol is used as a value" (refl false) h))))) k))) ;
+
+Schema part_ok (hs : (List Tm)) (t : Tm) (h : (Fine (asData left g hs t (infer left g hs t)))) : (DataPart g hs t)
+  := (type_known (DataPart g hs t) (c. (HasType g hs t c)) (infer left g hs t) (c. (reasonIf (andb (isLargeSort c) (notb (isSmall left g hs t))) "R5: a large type is used as a value")) (infer_ok g left hs t) h
+       (c. d. k. (not_and (DataPart g hs t) (isLargeSort c) (isSmall left g hs t) (if_ok (andb (isLargeSort c) (notb (isSmall left g hs t))) "R5: a large type is used as a value" (refl false) k) (n. (data_element g hs t c d n))
+         (n. (small_type g (DataPart g hs t) left hs t n (m. s. (data_small g hs t m s))))))) ;
+
+Schema all_parts_ok (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Fine (allData left g hs ts))) -> (AllData g hs ts))
+  := (list_rec Tm (ts. (Pi (h : (Fine (allData left g hs ts))) -> (AllData g hs ts))) (fn (h : (Fine "")) => (no_data g hs))
+       (t. ts. i. (fn (h : (Fine (either (asData left g hs t (infer left g hs t)) (allData left g hs ts)))) => (more_data g hs t ts (part_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs t (either_left (asData left g hs t (infer left g hs t)) (allData left g hs ts) h)) (i (either_right (asData left g hs t (infer left g hs t)) (allData left g hs ts) h))))) ts) ;
+
+Schema family_slot_ok (hs : (List Tm)) (f : Tm) : (Pi (h : (Fine (familyReason left g hs f))) -> (Family g hs f))
+  := (tm_cases (t. (Pi (h : (Fine (familyReason left g hs t))) -> (Family g hs t)))
+       (n1. (fn (h : (Fine (symbolArgument left g hs (bound n1)))) => (of_symbol g hs (bound n1) (sh hs (bound n1) h))))
+       (c1. (fn (h : (Fine (symbolArgument left g hs (const c1)))) => (of_symbol g hs (const c1) (sh hs (const c1) h))))
+       (r1. (fn (h : (Fine (symbolArgument left g hs (sort r1)))) => (of_symbol g hs (sort r1) (sh hs (sort r1) h))))
+       (n1. (fn (h : (Fine (symbolArgument left g hs (lit n1)))) => (of_symbol g hs (lit n1) (sh hs (lit n1) h))))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Fine (familyReason left g hs (bind k a1 b1)))) -> (Family g hs (bind k a1 b1)))) (fn (h : (Fine (symbolArgument left g hs (pi a1 b1)))) => (of_symbol g hs (pi a1 b1) (sh hs (pi a1 b1) h))) (fn (h : (Fine (symbolArgument left g hs (bind sigmaB a1 b1)))) => (of_symbol g hs (bind sigmaB a1 b1) (sh hs (bind sigmaB a1 b1) h))) (fn (h : (Fine (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)))) => (of_function g hs a1 b1 (bh hs a1 (either_left (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) h)) (bh (cons Tm a1 hs) b1 (either_right (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) h)))) k1))
+       (a1. t1. u1. (fn (h : (Fine (symbolArgument left g hs (letIn a1 t1 u1)))) => (of_symbol g hs (letIn a1 t1 u1) (sh hs (letIn a1 t1 u1) h))))
+       (f1. x1. (fn (h : (Fine (symbolArgument left g hs (app f1 x1)))) => (of_symbol g hs (app f1 x1) (sh hs (app f1 x1) h))))
+       (k1. ts1. (fn (h : (Fine (symbolArgument left g hs (former k1 ts1)))) => (of_symbol g hs (former k1 ts1) (sh hs (former k1 ts1) h))))
+       (c1. ts1. (fn (h : (Fine (symbolArgument left g hs (intro c1 ts1)))) => (of_symbol g hs (intro c1 ts1) (sh hs (intro c1 ts1) h))))
+       (k1. ts1. u1. (fn (h : (Fine (symbolArgument left g hs (elim k1 ts1 u1)))) => (of_symbol g hs (elim k1 ts1 u1) (sh hs (elim k1 ts1 u1) h)))) f) ;
+
+Schema head_ok (t : Tm) : (Pi (hs ts : (List Tm)) (h : (Fine (headReason left g hs t ts))) -> (Head g hs t ts))
+  := (tm_rec (t. (Pi (hs ts : (List Tm)) (h : (Fine (headReason left g hs t ts))) -> (Head g hs t ts))) (ts. Unit)
+       (n1. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (bound n1) ts))) => (head_bound g hs n1 ts)))
+       (c1. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (const c1) ts))) => (head_const g hs c1 ts)))
+       (r1. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (sort r1) ts))) => (head_strict g hs (sort r1) ts (bh hs (sort r1) h))))
+       (n1. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (lit n1) ts))) => (head_strict g hs (lit n1) ts (bh hs (lit n1) h))))
+       (k1. a1. b1. i. j. (binder_rec (k. (Pi (hs ts : (List Tm)) (h : (Fine (headReason left g hs (bind k a1 b1) ts))) -> (Head g hs (bind k a1 b1) ts))) (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (pi a1 b1) ts))) => (head_strict g hs (pi a1 b1) ts (bh hs (pi a1 b1) h))) (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (bind sigmaB a1 b1) ts))) => (head_strict g hs (bind sigmaB a1 b1) ts (bh hs (bind sigmaB a1 b1) h))) (fn (hs ts : (List Tm)) => (list_rec Tm (ts. (Pi (h : (Fine (headReason left g hs (lam a1 b1) ts))) -> (Head g hs (lam a1 b1) ts)))
+         (fn (h : (Fine (broken left g hs (lam a1 b1)))) => (head_strict g hs (lam a1 b1) (nil Tm) (bh hs (lam a1 b1) h)))
+         (x. ts. m. (fn (h : (Fine (either (ite String (isParameter left g hs a1) "" (broken left g hs a1)) (headReason left g (cons Tm a1 hs) b1 ts)))) => ((ite_cases String (v. (Pi (k : (Fine v)) -> (Head g hs (lam a1 b1) (cons Tm x ts)))) (isParameter left g hs a1) "" (broken left g hs a1)
+           (q. (fn (k : (Fine "")) => (head_parameter g hs a1 b1 x ts (parameter_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs a1 q) (j (cons Tm a1 hs) ts (either_right (ite String (isParameter left g hs a1) "" (broken left g hs a1)) (headReason left g (cons Tm a1 hs) b1 ts) h)))))
+           (q. (fn (k : (Fine (broken left g hs a1))) => (head_lam g hs a1 b1 x ts (bh hs a1 k) (j (cons Tm a1 hs) ts (either_right (ite String (isParameter left g hs a1) "" (broken left g hs a1)) (headReason left g (cons Tm a1 hs) b1 ts) h)))))) (either_left (ite String (isParameter left g hs a1) "" (broken left g hs a1)) (headReason left g (cons Tm a1 hs) b1 ts) h)))) ts)) k1))
+       (a1. t1. u1. i. j. l. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (letIn a1 t1 u1) ts))) => (head_strict g hs (letIn a1 t1 u1) ts (bh hs (letIn a1 t1 u1) h))))
+       (f1. x1. i. j. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (app f1 x1) ts))) => (head_strict g hs (app f1 x1) ts (bh hs (app f1 x1) h))))
+       (k1. ts1. i. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (former k1 ts1) ts))) => (head_strict g hs (former k1 ts1) ts (bh hs (former k1 ts1) h))))
+       (c1. ts1. i. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (intro c1 ts1) ts))) => (head_strict g hs (intro c1 ts1) ts (bh hs (intro c1 ts1) h))))
+       (k1. ts1. u1. i. j. (fn (hs ts : (List Tm)) (h : (Fine (headReason left g hs (elim k1 ts1 u1) ts))) => (head_strict g hs (elim k1 ts1 u1) ts (bh hs (elim k1 ts1 u1) h))))
+       star (t. ts. i. j. star) t) ;
+
+Schema argument_ok (hs : (List Tm)) (a x : Tm) (h : (Fine (ite String (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x)))) : (Argument g hs a x)
+  := ((ite_cases String (v. (Pi (h : (Fine v)) -> (Argument g hs a x))) (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x) (q. (fn (h : (Fine (symbolArgument left g hs x))) => (argument_parameter g hs a x (parameter_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs a q) (sh hs x h)))) (q. (fn (h : (Fine (broken left g hs x))) => (argument_strict g hs a x (bh hs x h))))) h) ;
+
+Schema arguments_ok (hs ts : (List Tm)) : (Pi (c : Tm) (h : (Fine (argumentsOf left g hs c ts))) -> (Arguments g hs c ts))
+  := (list_rec Tm (ts. (Pi (c : Tm) (h : (Fine (argumentsOf left g hs c ts))) -> (Arguments g hs c ts))) (fn (c : Tm) (h : (Fine "")) => (no_argument g hs c))
+       (x. ts. i. (fn (c : Tm) => (is_bind String (v. (Pi (h : (Fine v)) -> (Arguments g hs c (cons Tm x ts)))) piB (exposed left limit g c) (a. b. (either (ite String (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x)) (argumentsOf left g hs (put x b) ts))) (allBroken left g hs (cons Tm x ts))
+         (a. b. e. (fn (h : (Fine (either (ite String (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x)) (argumentsOf left g hs (put x b) ts)))) => (more_arguments g hs c a b x ts (exposed_as g left c (pi a b) e) (argument_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs a x (either_left (ite String (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x)) (argumentsOf left g hs (put x b) ts) h)) (i (put x b) (either_right (ite String (isParameter left g hs a) (symbolArgument left g hs x) (broken left g hs x)) (argumentsOf left g hs (put x b) ts) h)))))
+         (fn (h : (Fine (allBroken left g hs (cons Tm x ts)))) => (strict_arguments g hs c (cons Tm x ts) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (cons Tm x ts)) h)))))) ts) ;
+
+Schema typed_spine (hs : (List Tm)) (t : Tm) (ts : (List Tm)) (d : (Head g hs t ts)) (h : (Fine (arguments left g hs (infer left g hs t) ts))) : (Spine g hs t ts)
+  := ((answer_rec (s. (Pi (p : (IfDone Tm (c. (HasType g hs t c)) s)) (h : (Fine (arguments left g hs s ts))) -> (Spine g hs t ts)))
+        (c. (fn (p : (HasType g hs t c)) (h : (Fine (argumentsOf left g hs c ts))) => (spine_typed g hs t ts c d p ((arguments_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) c h))))
+        (m. (fn (p : Unit) (h : (Fine (allBroken left g hs ts))) => (spine_strict g hs t ts d ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))) (infer left g hs t)) (infer_ok g left hs t) h) ;
+
+Schema spine_ok (hs : (List Tm)) (t : Tm) : (Pi (ts : (List Tm)) (h : (Fine (spine left g hs t ts))) -> (Spine g hs t ts))
+  := (tm_rec (t. (Pi (ts : (List Tm)) (h : (Fine (spine left g hs t ts))) -> (Spine g hs t ts))) (ts. Unit)
+       (n1. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (bound n1) ts) (arguments left g hs (infer left g hs (bound n1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (bound n1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (bound n1)) hs ts (either_left (headReason left g hs (bound n1) ts) (arguments left g hs (infer left g hs (bound n1)) ts) h)) (either_right (headReason left g hs (bound n1) ts) (arguments left g hs (infer left g hs (bound n1)) ts) h))))
+       (c1. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (const c1) ts) (arguments left g hs (infer left g hs (const c1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (const c1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (const c1)) hs ts (either_left (headReason left g hs (const c1) ts) (arguments left g hs (infer left g hs (const c1)) ts) h)) (either_right (headReason left g hs (const c1) ts) (arguments left g hs (infer left g hs (const c1)) ts) h))))
+       (r1. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (sort r1) ts) (arguments left g hs (infer left g hs (sort r1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (sort r1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (sort r1)) hs ts (either_left (headReason left g hs (sort r1) ts) (arguments left g hs (infer left g hs (sort r1)) ts) h)) (either_right (headReason left g hs (sort r1) ts) (arguments left g hs (infer left g hs (sort r1)) ts) h))))
+       (n1. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (lit n1) ts) (arguments left g hs (infer left g hs (lit n1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (lit n1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (lit n1)) hs ts (either_left (headReason left g hs (lit n1) ts) (arguments left g hs (infer left g hs (lit n1)) ts) h)) (either_right (headReason left g hs (lit n1) ts) (arguments left g hs (infer left g hs (lit n1)) ts) h))))
+       (k1. a1. b1. i. j. (binder_rec (k. (Pi (ts : (List Tm)) (h : (Fine (spine left g hs (bind k a1 b1) ts))) -> (Spine g hs (bind k a1 b1) ts))) (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (pi a1 b1) ts) (arguments left g hs (infer left g hs (pi a1 b1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (pi a1 b1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (pi a1 b1)) hs ts (either_left (headReason left g hs (pi a1 b1) ts) (arguments left g hs (infer left g hs (pi a1 b1)) ts) h)) (either_right (headReason left g hs (pi a1 b1) ts) (arguments left g hs (infer left g hs (pi a1 b1)) ts) h))) (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (bind sigmaB a1 b1) ts) (arguments left g hs (infer left g hs (bind sigmaB a1 b1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (bind sigmaB a1 b1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (bind sigmaB a1 b1)) hs ts (either_left (headReason left g hs (bind sigmaB a1 b1) ts) (arguments left g hs (infer left g hs (bind sigmaB a1 b1)) ts) h)) (either_right (headReason left g hs (bind sigmaB a1 b1) ts) (arguments left g hs (infer left g hs (bind sigmaB a1 b1)) ts) h))) (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (lam a1 b1) ts) (arguments left g hs (infer left g hs (lam a1 b1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (lam a1 b1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (lam a1 b1)) hs ts (either_left (headReason left g hs (lam a1 b1) ts) (arguments left g hs (infer left g hs (lam a1 b1)) ts) h)) (either_right (headReason left g hs (lam a1 b1) ts) (arguments left g hs (infer left g hs (lam a1 b1)) ts) h))) k1))
+       (a1. t1. u1. i. j. l. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (letIn a1 t1 u1) ts) (arguments left g hs (infer left g hs (letIn a1 t1 u1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (letIn a1 t1 u1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (letIn a1 t1 u1)) hs ts (either_left (headReason left g hs (letIn a1 t1 u1) ts) (arguments left g hs (infer left g hs (letIn a1 t1 u1)) ts) h)) (either_right (headReason left g hs (letIn a1 t1 u1) ts) (arguments left g hs (infer left g hs (letIn a1 t1 u1)) ts) h))))
+       (f1. x1. i. j. (fn (ts : (List Tm)) (h : (Fine (spine left g hs f1 (cons Tm x1 ts)))) => (spine_app g hs f1 x1 ts (i (cons Tm x1 ts) h))))
+       (k1. ts1. i. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (former k1 ts1) ts) (arguments left g hs (infer left g hs (former k1 ts1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (former k1 ts1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (former k1 ts1)) hs ts (either_left (headReason left g hs (former k1 ts1) ts) (arguments left g hs (infer left g hs (former k1 ts1)) ts) h)) (either_right (headReason left g hs (former k1 ts1) ts) (arguments left g hs (infer left g hs (former k1 ts1)) ts) h))))
+       (c1. ts1. i. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (intro c1 ts1) ts) (arguments left g hs (infer left g hs (intro c1 ts1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (intro c1 ts1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (intro c1 ts1)) hs ts (either_left (headReason left g hs (intro c1 ts1) ts) (arguments left g hs (infer left g hs (intro c1 ts1)) ts) h)) (either_right (headReason left g hs (intro c1 ts1) ts) (arguments left g hs (infer left g hs (intro c1 ts1)) ts) h))))
+       (k1. ts1. u1. i. j. (fn (ts : (List Tm)) (h : (Fine (either (headReason left g hs (elim k1 ts1 u1) ts) (arguments left g hs (infer left g hs (elim k1 ts1 u1)) ts)))) => (typed_spine g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (elim k1 ts1 u1) ts ((head_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (elim k1 ts1 u1)) hs ts (either_left (headReason left g hs (elim k1 ts1 u1) ts) (arguments left g hs (infer left g hs (elim k1 ts1 u1)) ts) h)) (either_right (headReason left g hs (elim k1 ts1 u1) ts) (arguments left g hs (infer left g hs (elim k1 ts1 u1)) ts) h))))
+       star (t. ts. i. j. star) t) ;
+
+Schema w_ok (hs ts : (List Tm)) : (Pi (h : (Fine (brokenFormer left g hs wF ts))) -> (Strict g hs (former wF ts)))
+  := (is_given2 String (v. (Pi (h : (Fine v)) -> (Strict g hs (former wF ts)))) ts (a. b. (either (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b)))) otherParts
+       (a. b. e. (fn (h : (Fine (either (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b))))) => (transport (z. (Strict g hs (former wF z))) (sym (List Tm) ts (two a b) e) (strict_w g hs a b (arities_ok g hs b left (unless_ok (smallArities left g hs b) "R4: an arity is not a set" (refl false) (either_left (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b)) h))) (bh hs a (either_left (broken left g hs a) (familyReason left g hs b) (either_right (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b)) h))) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs b) (either_right (broken left g hs a) (familyReason left g hs b) (either_right (arityReason left g hs b) (either (broken left g hs a) (familyReason left g hs b)) h)))))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (former wF ts)) h))) ;
+
+Schema former_strict (hs : (List Tm)) (k : Former) (ts : (List Tm)) : (Pi (h : (Fine (brokenFormer left g hs k ts))) -> (Strict g hs (former k ts)))
+  := (former_rec (k. (Pi (h : (Fine (brokenFormer left g hs k ts))) -> (Strict g hs (former k ts))))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs natF ts (different_strings (formerWord natF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs setF ts (different_strings (formerWord setF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs classF ts (different_strings (formerWord classF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs idF ts (different_strings (formerWord idF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs sumF ts (different_strings (formerWord sumF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs treeF ts (different_strings (formerWord treeF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (w_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts)
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_former g hs listF ts (different_strings (formerWord listF) "w" (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h))) k) ;
+
+Schema sup_ok (hs ts : (List Tm)) : (Pi (h : (Fine (brokenIntro left g hs supI ts))) -> (Strict g hs (intro supI ts)))
+  := (is_given4 String (v. (Pi (h : (Fine v)) -> (Strict g hs (intro supI ts)))) ts (a. b. x. s. (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))))) otherParts
+       (a. b. x. s. e. (fn (h : (Fine (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s))))))) => (transport (z. (Strict g hs (intro supI z))) (sym (List Tm) ts (four a b x s) e) (strict_sup g hs a b x s (arities_ok g hs b left (unless_ok (smallArities left g hs b) "R4: an arity is not a set" (refl false) (either_left (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))) h))) (bh hs a (either_left (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))) h))) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs b) (either_left (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)) (either_right (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))) h)))) (bh hs x (either_left (broken left g hs x) (broken left g hs s) (either_right (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)) (either_right (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))) h))))) (bh hs s (either_right (broken left g hs x) (broken left g hs s) (either_right (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)) (either_right (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (broken left g hs x) (broken left g hs s)))) h)))))))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (intro supI ts)) h))) ;
+
+Schema intro_strict (hs : (List Tm)) (c : Intro) (ts : (List Tm)) : (Pi (h : (Fine (brokenIntro left g hs c ts))) -> (Strict g hs (intro c ts)))
+  := (intro_rec (c. (Pi (h : (Fine (brokenIntro left g hs c ts))) -> (Strict g hs (intro c ts))))
+       (fn (h : (Fine (either (allData left g hs ts) (allBroken left g hs ts)))) => (strict_pair g hs ts ((all_parts_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) (either_left (allData left g hs ts) (allBroken left g hs ts) h)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) (either_right (allData left g hs ts) (allBroken left g hs ts) h))))
+       (fn (h : (Fine (either (allData left g hs ts) (allBroken left g hs ts)))) => (strict_refl g hs ts ((all_parts_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) (either_left (allData left g hs ts) (allBroken left g hs ts) h)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) (either_right (allData left g hs ts) (allBroken left g hs ts) h))))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs succI ts (not_special (introWord succI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs inlI ts (not_special (introWord inlI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs inrI ts (not_special (introWord inrI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs leafI ts (not_special (introWord leafI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs branchI ts (not_special (introWord branchI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (sup_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts)
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs nilI ts (not_special (introWord nilI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h)))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_intro g hs consI ts (not_special (introWord consI) (refl false) (refl false) (refl false)) ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h))) c) ;
+
+Schema elim_transportR (hs ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs transportR ts))) -> (Strict g hs (elim transportR ts u)))
+  := (is_given5 String (v. (Pi (h : (Fine v)) -> (Strict g hs (elim transportR ts u)))) ts (a. p. x. y. q. (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))))) otherParts
+       (a. p. x. y. q. e. (fn (h : (Fine (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q))))))) => (transport (z. (Strict g hs (elim transportR z u))) (sym (List Tm) ts (five a p x y q) e) (strict_transport g hs a p x y q u (bh hs a (either_left (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))) h)) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs p) (either_left (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q))) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))) h))) (bh hs x (either_left (broken left g hs x) (either (broken left g hs y) (broken left g hs q)) (either_right (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q))) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))) h)))) (bh hs y (either_left (broken left g hs y) (broken left g hs q) (either_right (broken left g hs x) (either (broken left g hs y) (broken left g hs q)) (either_right (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q))) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))) h))))) (bh hs q (either_right (broken left g hs y) (broken left g hs q) (either_right (broken left g hs x) (either (broken left g hs y) (broken left g hs q)) (either_right (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q))) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs x) (either (broken left g hs y) (broken left g hs q)))) h))))) d))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (elim transportR ts u)) h))) ;
+
+Schema elim_natRecR (hs ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs natRecR ts))) -> (Strict g hs (elim natRecR ts u)))
+  := (is_given3 String (v. (Pi (h : (Fine v)) -> (Strict g hs (elim natRecR ts u)))) ts (p. b. s. (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)))) otherParts
+       (p. b. s. e. (fn (h : (Fine (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))))) => (transport (z. (Strict g hs (elim natRecR z u))) (sym (List Tm) ts (three p b s) e) (strict_nat_rec g hs p b s u ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs p) (either_left (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)) h)) (bh hs b (either_left (broken left g hs b) (broken left g hs s) (either_right (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)) h))) (bh hs s (either_right (broken left g hs b) (broken left g hs s) (either_right (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)) h))) d))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (elim natRecR ts u)) h))) ;
+
+Schema elim_sumRecR (hs ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs sumRecR ts))) -> (Strict g hs (elim sumRecR ts u)))
+  := (is_given5 String (v. (Pi (h : (Fine v)) -> (Strict g hs (elim sumRecR ts u)))) ts (a. b. p. f. k. (either (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))))) otherParts
+       (a. b. p. f. k. e. (fn (h : (Fine (either (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))))))) => (transport (z. (Strict g hs (elim sumRecR z u))) (sym (List Tm) ts (five a b p f k) e) (strict_sum_rec g hs a b p f k u (bh hs a (either_left (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))) h)) (bh hs b (either_left (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) (either_right (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))) h))) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs p) (either_left (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)) (either_right (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) (either_right (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))) h)))) (bh hs f (either_left (broken left g hs f) (broken left g hs k) (either_right (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)) (either_right (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) (either_right (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))) h))))) (bh hs k (either_right (broken left g hs f) (broken left g hs k) (either_right (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)) (either_right (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) (either_right (broken left g hs a) (either (broken left g hs b) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))) h))))) d))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (elim sumRecR ts u)) h))) ;
+
+Schema elim_treeRecR (hs ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs treeRecR ts))) -> (Strict g hs (elim treeRecR ts u)))
+  := (is_given4 String (v. (Pi (h : (Fine v)) -> (Strict g hs (elim treeRecR ts u)))) ts (a. p. f. k. (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))))) otherParts
+       (a. p. f. k. e. (fn (h : (Fine (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)))))) => (transport (z. (Strict g hs (elim treeRecR z u))) (sym (List Tm) ts (four a p f k) e) (strict_tree_rec g hs a p f k u (bh hs a (either_left (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) h)) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs p) (either_left (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) h))) (bh hs f (either_left (broken left g hs f) (broken left g hs k) (either_right (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) h)))) (bh hs k (either_right (broken left g hs f) (broken left g hs k) (either_right (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k)) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs f) (broken left g hs k))) h)))) d))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (elim treeRecR ts u)) h))) ;
+
+Schema elim_wRecR (hs ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs wRecR ts))) -> (Strict g hs (elim wRecR ts u)))
+  := (is_given4 String (v. (Pi (h : (Fine v)) -> (Strict g hs (elim wRecR ts u)))) ts (a. b. p. f. (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))))) otherParts
+       (a. b. p. f. e. (fn (h : (Fine (either (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f))))))) => (transport (z. (Strict g hs (elim wRecR z u))) (sym (List Tm) ts (four a b p f) e) (strict_w_rec g hs a b p f u (arities_ok g hs b left (unless_ok (smallArities left g hs b) "R4: an arity is not a set" (refl false) (either_left (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))) h))) (bh hs a (either_left (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))) h))) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs b) (either_left (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)) (either_right (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))) h)))) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs p) (either_left (familyReason left g hs p) (broken left g hs f) (either_right (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)) (either_right (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))) h))))) (bh hs f (either_right (familyReason left g hs p) (broken left g hs f) (either_right (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)) (either_right (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f))) (either_right (arityReason left g hs b) (either (broken left g hs a) (either (familyReason left g hs b) (either (familyReason left g hs p) (broken left g hs f)))) h))))) d))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (elim wRecR ts u)) h))) ;
+
+Schema elim_listRecR (hs ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs listRecR ts))) -> (Strict g hs (elim listRecR ts u)))
+  := (is_given4 String (v. (Pi (h : (Fine v)) -> (Strict g hs (elim listRecR ts u)))) ts (a. p. b. s. (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))))) otherParts
+       (a. p. b. s. e. (fn (h : (Fine (either (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)))))) => (transport (z. (Strict g hs (elim listRecR z u))) (sym (List Tm) ts (four a p b s) e) (strict_list_rec g hs a p b s u (bh hs a (either_left (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))) h)) ((family_slot_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs p) (either_left (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))) h))) (bh hs b (either_left (broken left g hs b) (broken left g hs s) (either_right (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))) h)))) (bh hs s (either_right (broken left g hs b) (broken left g hs s) (either_right (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s)) (either_right (broken left g hs a) (either (familyReason left g hs p) (either (broken left g hs b) (broken left g hs s))) h)))) d))))
+       (fn (h : (Fine otherParts)) => (parts_known (Strict g hs (elim listRecR ts u)) h))) ;
+
+Schema elim_strict (hs : (List Tm)) (k : Recursor) (ts : (List Tm)) (u : Tm) (d : (Strict g hs u)) : (Pi (h : (Fine (brokenElim left g hs k ts))) -> (Strict g hs (elim k ts u)))
+  := (recursor_rec (k. (Pi (h : (Fine (brokenElim left g hs k ts))) -> (Strict g hs (elim k ts u)))) (fn (h : (Fine (allBroken left g hs ts))) => (strict_fst g hs ts u ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h) d))
+       (fn (h : (Fine (allBroken left g hs ts))) => (strict_snd g hs ts u ((all_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts) h) d))
+       (elim_transportR g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts u d) (elim_natRecR g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts u d) (elim_sumRecR g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts u d) (elim_treeRecR g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts u d) (elim_wRecR g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts u d) (elim_listRecR g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs ts u d) k) ;
+
+Schema strict_next (hs : (List Tm)) (t : Tm) : (Pi (h : (Fine (broken (succ left) g hs t))) -> (Strict g hs t))
+  := (tm_cases (t. (Pi (h : (Fine (broken (succ left) g hs t))) -> (Strict g hs t)))
+       (n1. (fn (h : (Fine (asValue left g hs (infer left g hs (bound n1))))) => (strict_bound g hs n1 (value_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (bound n1) h))))
+       (c1. (fn (h : (Fine (asValue left g hs (infer left g hs (const c1))))) => (strict_const g hs c1 (value_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (const c1) h))))
+       (r1. (sort_rec (r. (Pi (h : (Fine (broken (succ left) g hs (sort r)))) -> (Strict g hs (sort r)))) (fn (h : (Fine "")) => (strict_proposition g hs)) (n. (fn (h : (Fine "R5: the type of all large types occurs in a term")) => (never (Strict g hs (sort (large n))) h))) (n. (fn (h : (Fine "")) => (strict_small g hs n))) r1))
+       (n1. (fn (h : (Fine "")) => (strict_lit g hs n1)))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Fine (broken (succ left) g hs (bind k a1 b1)))) -> (Strict g hs (bind k a1 b1)))) (fn (h : (Fine (either (piReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1))))) => (strict_pi g hs a1 b1 (pi_over g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs a1 b1 (either_left (piReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)) h)) (bh hs a1 (either_left (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) (either_right (piReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)) h))) (bh (cons Tm a1 hs) b1 (either_right (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) (either_right (piReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)) h))))) (fn (h : (Fine (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)))) => (strict_sigma g hs a1 b1 (bh hs a1 (either_left (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) h)) (bh (cons Tm a1 hs) b1 (either_right (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) h)))) (fn (h : (Fine (either (lamReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1))))) => (strict_lam g hs a1 b1 (lam_over g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs a1 b1 (either_left (lamReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)) h)) (bh hs a1 (either_left (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) (either_right (lamReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)) h))) (bh (cons Tm a1 hs) b1 (either_right (broken left g hs a1) (broken left g (cons Tm a1 hs) b1) (either_right (lamReason left g hs a1 b1) (either (broken left g hs a1) (broken left g (cons Tm a1 hs) b1)) h))))) k1))
+       (a1. t1. u1. (fn (h : (Fine (either (broken left g hs a1) (either (broken left g hs t1) (broken left g (cons Tm a1 hs) u1))))) => (strict_let g hs a1 t1 u1 (bh hs a1 (either_left (broken left g hs a1) (either (broken left g hs t1) (broken left g (cons Tm a1 hs) u1)) h)) (bh hs t1 (either_left (broken left g hs t1) (broken left g (cons Tm a1 hs) u1) (either_right (broken left g hs a1) (either (broken left g hs t1) (broken left g (cons Tm a1 hs) u1)) h))) (bh (cons Tm a1 hs) u1 (either_right (broken left g hs t1) (broken left g (cons Tm a1 hs) u1) (either_right (broken left g hs a1) (either (broken left g hs t1) (broken left g (cons Tm a1 hs) u1)) h))))))
+       (f1. x1. (fn (h : (Fine (either (spine left g hs (app f1 x1) (nil Tm)) (asValue left g hs (infer left g hs (app f1 x1)))))) => (strict_app g hs f1 x1 ((spine_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (app f1 x1)) (nil Tm) (either_left (spine left g hs (app f1 x1) (nil Tm)) (asValue left g hs (infer left g hs (app f1 x1))) h)) (value_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (app f1 x1) (either_right (spine left g hs (app f1 x1) (nil Tm)) (asValue left g hs (infer left g hs (app f1 x1))) h)))))
+       (k1. ts1. (former_strict g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs k1 ts1))
+       (c1. ts1. (intro_strict g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs c1 ts1))
+       (k1. ts1. u1. (fn (h : (Fine (either (brokenElim left g hs k1 ts1) (broken left g hs u1)))) => ((elim_strict g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs k1 ts1 u1 (bh hs u1 (either_right (brokenElim left g hs k1 ts1) (broken left g hs u1) h))) (either_left (brokenElim left g hs k1 ts1) (broken left g hs u1) h)))) t) ;
+
+Schema symbol_next (hs : (List Tm)) (t : Tm) : (Pi (h : (Fine (symbolArgument (succ left) g hs t))) -> (SymbolArgument g hs t))
+  := (tm_cases (t. (Pi (h : (Fine (symbolArgument (succ left) g hs t))) -> (SymbolArgument g hs t)))
+       (n1. (fn (h : (Fine "")) => (symbol_bound g hs n1)))
+       (c1. (fn (h : (Fine "")) => (symbol_const g hs c1)))
+       (r1. (fn (h : (Fine (broken left g hs (sort r1)))) => (symbol_strict g hs (sort r1) (bh hs (sort r1) h))))
+       (n1. (fn (h : (Fine (broken left g hs (lit n1)))) => (symbol_strict g hs (lit n1) (bh hs (lit n1) h))))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Fine (symbolArgument (succ left) g hs (bind k a1 b1)))) -> (SymbolArgument g hs (bind k a1 b1)))) (fn (h : (Fine (broken left g hs (pi a1 b1)))) => (symbol_strict g hs (pi a1 b1) (bh hs (pi a1 b1) h))) (fn (h : (Fine (broken left g hs (bind sigmaB a1 b1)))) => (symbol_strict g hs (bind sigmaB a1 b1) (bh hs (bind sigmaB a1 b1) h))) (fn (h : (Fine (either (broken left g hs a1) (symbolArgument left g (cons Tm a1 hs) b1)))) => (symbol_lam g hs a1 b1 (bh hs a1 (either_left (broken left g hs a1) (symbolArgument left g (cons Tm a1 hs) b1) h)) (sh (cons Tm a1 hs) b1 (either_right (broken left g hs a1) (symbolArgument left g (cons Tm a1 hs) b1) h)))) k1))
+       (a1. t1. u1. (fn (h : (Fine (broken left g hs (letIn a1 t1 u1)))) => (symbol_strict g hs (letIn a1 t1 u1) (bh hs (letIn a1 t1 u1) h))))
+       (f1. x1. (fn (h : (Fine (spine left g hs (app f1 x1) (nil Tm)))) => (symbol_app g hs f1 x1 ((spine_ok g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs (app f1 x1)) (nil Tm) h))))
+       (k1. ts1. (fn (h : (Fine (broken left g hs (former k1 ts1)))) => (symbol_strict g hs (former k1 ts1) (bh hs (former k1 ts1) h))))
+       (c1. ts1. (fn (h : (Fine (broken left g hs (intro c1 ts1)))) => (symbol_strict g hs (intro c1 ts1) (bh hs (intro c1 ts1) h))))
+       (k1. ts1. u1. (fn (h : (Fine (broken left g hs (elim k1 ts1 u1)))) => (symbol_strict g hs (elim k1 ts1 u1) (bh hs (elim k1 ts1 u1) h)))) t) ;
+
+Schema symbol_of (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType left g hs (shown left g a)))) : (StrictOrSymbol g hs a)
+  := (either_symbol g hs a (symbol_same g hs a (shown left g a) (shown_ok g left a) (yh hs (shown left g a) h))) ;
+
+Schema symbol_type_next (hs : (List Tm)) (t : Tm) : (Pi (h : (Holds (isSymbolType (succ left) g hs t))) -> (SymbolType g hs t))
+  := (tm_cases (t. (Pi (h : (Holds (isSymbolType (succ left) g hs t))) -> (SymbolType g hs t)))
+       (n1. (fn (h : (Holds false)) => (never (SymbolType g hs (bound n1)) h)))
+       (c1. (fn (h : (Holds false)) => (never (SymbolType g hs (const c1)) h)))
+       (r1. (fn (h : (Holds false)) => (never (SymbolType g hs (sort r1)) h)))
+       (n1. (fn (h : (Holds false)) => (never (SymbolType g hs (lit n1)) h)))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Holds (isSymbolType (succ left) g hs (bind k a1 b1)))) -> (SymbolType g hs (bind k a1 b1)))) (fn (h : (Holds (andb (orb (isStrict left g hs a1) (isSymbolType left g hs (shown left g a1))) (orb (isSymbolType left g (cons Tm a1 hs) (shown left g b1)) (isStrict left g (cons Tm a1 hs) b1))))) => (symbol_pi g hs a1 b1
+         (or_cases (StrictOrSymbol g hs a1) (isStrict left g hs a1) (isSymbolType left g hs (shown left g a1)) (and_left (orb (isStrict left g hs a1) (isSymbolType left g hs (shown left g a1))) (orb (isSymbolType left g (cons Tm a1 hs) (shown left g b1)) (isStrict left g (cons Tm a1 hs) b1)) h) (k. (either_strict g hs a1 (bh hs a1 k))) (k. (symbol_of g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) hs a1 k)))
+         (or_cases (StrictOrSymbol g (cons Tm a1 hs) b1) (isSymbolType left g (cons Tm a1 hs) (shown left g b1)) (isStrict left g (cons Tm a1 hs) b1) (and_right (orb (isStrict left g hs a1) (isSymbolType left g hs (shown left g a1))) (orb (isSymbolType left g (cons Tm a1 hs) (shown left g b1)) (isStrict left g (cons Tm a1 hs) b1)) h) (k. (symbol_of g left (hs. t. h. (bh hs t h)) (hs. x. h. (sh hs x h)) (hs. a. h. (yh hs a h)) (hs. a. h. (fh hs a h)) (cons Tm a1 hs) b1 k)) (k. (either_strict g (cons Tm a1 hs) b1 (bh (cons Tm a1 hs) b1 k)))))) (fn (h : (Holds false)) => (never (SymbolType g hs (bind sigmaB a1 b1)) h)) (fn (h : (Holds false)) => (never (SymbolType g hs (lam a1 b1)) h)) k1))
+       (a1. t1. u1. (fn (h : (Holds false)) => (never (SymbolType g hs (letIn a1 t1 u1)) h)))
+       (f1. x1. (fn (h : (Holds false)) => (never (SymbolType g hs (app f1 x1)) h)))
+       (k1. ts1. (fn (h : (Holds false)) => (never (SymbolType g hs (former k1 ts1)) h)))
+       (c1. ts1. (fn (h : (Holds false)) => (never (SymbolType g hs (intro c1 ts1)) h)))
+       (k1. ts1. u1. (fn (h : (Holds false)) => (never (SymbolType g hs (elim k1 ts1 u1)) h))) t) ;
+
+Schema types_next (hs : (List Tm)) (t : Tm) : (Pi (h : (Holds (isTypeFamily (succ left) g hs t))) -> (TypeFamily g hs t))
+  := (tm_cases (t. (Pi (h : (Holds (isTypeFamily (succ left) g hs t))) -> (TypeFamily g hs t)))
+       (n1. (fn (h : (Holds false)) => (never (TypeFamily g hs (bound n1)) h)))
+       (c1. (fn (h : (Holds false)) => (never (TypeFamily g hs (const c1)) h)))
+       (r1. (sort_rec (r. (Pi (h : (Holds (isTypeFamily (succ left) g hs (sort r)))) -> (TypeFamily g hs (sort r)))) (fn (h : (Holds false)) => (never (TypeFamily g hs (sort prop)) h)) (n. (fn (h : (Holds true)) => (types_large g hs n))) (n. (fn (h : (Holds true)) => (types_small g hs n))) r1))
+       (n1. (fn (h : (Holds false)) => (never (TypeFamily g hs (lit n1)) h)))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Holds (isTypeFamily (succ left) g hs (bind k a1 b1)))) -> (TypeFamily g hs (bind k a1 b1)))) (fn (h : (Holds (andb (isStrict left g hs a1) (isTypeFamily left g (cons Tm a1 hs) (shown left g b1))))) => (types_pi g hs a1 b1 (bh hs a1 (and_left (isStrict left g hs a1) (isTypeFamily left g (cons Tm a1 hs) (shown left g b1)) h)) (types_same g (cons Tm a1 hs) b1 (shown left g b1) (shown_ok g left b1) (fh (cons Tm a1 hs) (shown left g b1) (and_right (isStrict left g hs a1) (isTypeFamily left g (cons Tm a1 hs) (shown left g b1)) h))))) (fn (h : (Holds false)) => (never (TypeFamily g hs (bind sigmaB a1 b1)) h)) (fn (h : (Holds false)) => (never (TypeFamily g hs (lam a1 b1)) h)) k1))
+       (a1. t1. u1. (fn (h : (Holds false)) => (never (TypeFamily g hs (letIn a1 t1 u1)) h)))
+       (f1. x1. (fn (h : (Holds false)) => (never (TypeFamily g hs (app f1 x1)) h)))
+       (k1. ts1. (fn (h : (Holds false)) => (never (TypeFamily g hs (former k1 ts1)) h)))
+       (c1. ts1. (fn (h : (Holds false)) => (never (TypeFamily g hs (intro c1 ts1)) h)))
+       (k1. ts1. u1. (fn (h : (Holds false)) => (never (TypeFamily g hs (elim k1 ts1 u1)) h))) t) ;
+
+End ;
+
+Section (g : (Store Entry)) (left : Nat) ;
+
+Schema all_strict_ok : (Sigma (b : (Pi (hs : (List Tm)) (t : Tm) (h : (Fine (broken left g hs t))) -> (Strict g hs t))) * (Sigma (s : (Pi (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument left g hs x))) -> (SymbolArgument g hs x))) * (Sigma (y : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType left g hs a))) -> (SymbolType g hs a))) * (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily left g hs a))) -> (TypeFamily g hs a)))))
+  := (nat_rec (left. (Sigma (b : (Pi (hs : (List Tm)) (t : Tm) (h : (Fine (broken left g hs t))) -> (Strict g hs t))) * (Sigma (s : (Pi (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument left g hs x))) -> (SymbolArgument g hs x))) * (Sigma (y : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType left g hs a))) -> (SymbolType g hs a))) * (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily left g hs a))) -> (TypeFamily g hs a))))))
+       (pair (b. (Sigma (s : (Pi (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument 0 g hs x))) -> (SymbolArgument g hs x))) * (Sigma (y : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType 0 g hs a))) -> (SymbolType g hs a))) * (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily 0 g hs a))) -> (TypeFamily g hs a))))) (fn (hs : (List Tm)) (t : Tm) (h : (Fine (broken 0 g hs t))) => (never (Strict g hs t) h))
+         (pair (s. (Sigma (y : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType 0 g hs a))) -> (SymbolType g hs a))) * (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily 0 g hs a))) -> (TypeFamily g hs a)))) (fn (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument 0 g hs x))) => (never (SymbolArgument g hs x) h))
+         (pair (y. (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily 0 g hs a))) -> (TypeFamily g hs a))) (fn (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType 0 g hs a))) => (never (SymbolType g hs a) h))
+         (fn (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily 0 g hs a))) => (never (TypeFamily g hs a) h)))))
+       (left. i. (pair (b. (Sigma (s : (Pi (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument (succ left) g hs x))) -> (SymbolArgument g hs x))) * (Sigma (y : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType (succ left) g hs a))) -> (SymbolType g hs a))) * (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily (succ left) g hs a))) -> (TypeFamily g hs a))))) (fn (hs : (List Tm)) (t : Tm) (h : (Fine (broken (succ left) g hs t))) => ((strict_next g left (hs. t. h. ((fst i) hs t h)) (hs. x. h. ((fst (snd i)) hs x h)) (hs. a. h. ((fst (snd (snd i))) hs a h)) (hs. a. h. ((snd (snd (snd i))) hs a h)) hs t) h))
+         (pair (s. (Sigma (y : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType (succ left) g hs a))) -> (SymbolType g hs a))) * (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily (succ left) g hs a))) -> (TypeFamily g hs a)))) (fn (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument (succ left) g hs x))) => ((symbol_next g left (hs. t. h. ((fst i) hs t h)) (hs. x. h. ((fst (snd i)) hs x h)) (hs. a. h. ((fst (snd (snd i))) hs a h)) (hs. a. h. ((snd (snd (snd i))) hs a h)) hs x) h))
+         (pair (y. (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily (succ left) g hs a))) -> (TypeFamily g hs a))) (fn (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType (succ left) g hs a))) => ((symbol_type_next g left (hs. t. h. ((fst i) hs t h)) (hs. x. h. ((fst (snd i)) hs x h)) (hs. a. h. ((fst (snd (snd i))) hs a h)) (hs. a. h. ((snd (snd (snd i))) hs a h)) hs a) h))
+         (fn (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily (succ left) g hs a))) => ((types_next g left (hs. t. h. ((fst i) hs t h)) (hs. x. h. ((fst (snd i)) hs x h)) (hs. a. h. ((fst (snd (snd i))) hs a h)) (hs. a. h. ((snd (snd (snd i))) hs a h)) hs a) h)))))) left) ;
+
+Schema strict_ok : (Pi (hs : (List Tm)) (t : Tm) (h : (Fine (broken left g hs t))) -> (Strict g hs t)) := (fst (all_strict_ok g left)) ;
+
+Schema symbol_ok : (Pi (hs : (List Tm)) (x : Tm) (h : (Fine (symbolArgument left g hs x))) -> (SymbolArgument g hs x)) := (fst (snd (all_strict_ok g left))) ;
+
+Schema symbol_type_ok : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isSymbolType left g hs a))) -> (SymbolType g hs a)) := (fst (snd (snd (all_strict_ok g left)))) ;
+
+Schema types_ok : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (isTypeFamily left g hs a))) -> (TypeFamily g hs a)) := (snd (snd (snd (all_strict_ok g left)))) ;
+
+End ;
+
+# ==== schemes ====
+
+# the number left is a variable here, because the type checker would take a number that is written out apart; e: it is the one with which main begins
+Section (g : (Store Entry)) (left : Nat) (e : (Id Nat left depth)) ;
+
+Schema not_true (b : Bool) (h : (Holds (notb b))) : (Fails b)
+  := (by_cases (Fails b) b (q. (never (Fails b) (trans Bool false (notb b) true (map_eq Bool Bool (z. (notb z)) true b (sym Bool b true q)) h))) (q. q)) ;
+
+Schema scheme_parameter_ok (hs : (List Tm)) (ds : (List Bool)) (a : Tm) (h : (Holds (isSchemeParameter left g hs ds a))) : (SchemeParameter g hs ds a)
+  := (or_cases (SchemeParameter g hs ds a) (andb (notb (anyOf ds)) (isTypeFamily left g hs (shown left g a))) (andb (notb (mentions ds a)) (andb (notb (isStrict left g hs a)) (isSymbolType left g hs (shown left g a)))) h
+       (k. (parameter_types_first g hs ds a (not_true g left e (anyOf ds) (and_left (notb (anyOf ds)) (isTypeFamily left g hs (shown left g a)) k)) (types_same g hs a (shown left g a) (shown_ok g left a) ((types_ok g left) hs (shown left g a) (and_right (notb (anyOf ds)) (isTypeFamily left g hs (shown left g a)) k)))))
+       (k. (parameter_of_symbol g hs ds a (not_true g left e (mentions ds a) (and_left (notb (mentions ds a)) (andb (notb (isStrict left g hs a)) (isSymbolType left g hs (shown left g a))) k)) (transport (l. (Fails (isStrict l g hs a))) e (not_true g left e (isStrict left g hs a) (and_left (notb (isStrict left g hs a)) (isSymbolType left g hs (shown left g a)) (and_right (notb (mentions ds a)) (andb (notb (isStrict left g hs a)) (isSymbolType left g hs (shown left g a))) k)))) (symbol_same g hs a (shown left g a) (shown_ok g left a) ((symbol_type_ok g left) hs (shown left g a) (and_right (notb (isStrict left g hs a)) (isSymbolType left g hs (shown left g a)) (and_right (notb (mentions ds a)) (andb (notb (isStrict left g hs a)) (isSymbolType left g hs (shown left g a))) k))))))) ;
+
+Schema scheme_ok (t : Tm) : (Pi (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds t))) -> (Scheme g hs ds t))
+  := (tm_rec (t. (Pi (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds t))) -> (Scheme g hs ds t))) (ts. Unit)
+       (n1. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (bound n1)))) => (scheme_strict g hs ds (bound n1) ((strict_ok g left) hs (bound n1) h))))
+       (c1. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (const c1)))) => (scheme_strict g hs ds (const c1) ((strict_ok g left) hs (const c1) h))))
+       (r1. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (sort r1)))) => (scheme_strict g hs ds (sort r1) ((strict_ok g left) hs (sort r1) h))))
+       (n1. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (lit n1)))) => (scheme_strict g hs ds (lit n1) ((strict_ok g left) hs (lit n1) h))))
+       (k1. a1. b1. i. j. (binder_rec (k. (Pi (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (bind k a1 b1)))) -> (Scheme g hs ds (bind k a1 b1)))) (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (pi a1 b1)))) => ((ite_cases String (v. (Pi (k : (Fine v)) -> (Scheme g hs ds (pi a1 b1)))) (isSchemeParameter left g hs ds a1) (scheme left g (cons Tm a1 hs) (cons Bool false ds) b1) (either (piReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)))
+         (q. (fn (k : (Fine (scheme left g (cons Tm a1 hs) (cons Bool false ds) b1))) => (scheme_pi g hs ds a1 b1 (scheme_parameter_ok g left e hs ds a1 q) (j (cons Tm a1 hs) (cons Bool false ds) k))))
+         (q. (fn (k : (Fine (either (piReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1))))) => (scheme_data_pi g hs ds a1 b1 (pi_over g left (hs. t. h. ((strict_ok g left) hs t h)) (hs. x. h. ((symbol_ok g left) hs x h)) (hs. a. h. ((symbol_type_ok g left) hs a h)) (hs. a. h. ((types_ok g left) hs a h)) hs a1 b1 (either_left (piReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)) k)) ((strict_ok g left) hs a1 (either_left (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1) (either_right (piReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)) k))) (j (cons Tm a1 hs) (cons Bool true ds) (either_right (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1) (either_right (piReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)) k))))))) h)) (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (bind sigmaB a1 b1)))) => (scheme_strict g hs ds (bind sigmaB a1 b1) ((strict_ok g left) hs (bind sigmaB a1 b1) h))) (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (lam a1 b1)))) => ((ite_cases String (v. (Pi (k : (Fine v)) -> (Scheme g hs ds (lam a1 b1)))) (isSchemeParameter left g hs ds a1) (scheme left g (cons Tm a1 hs) (cons Bool false ds) b1) (either (lamReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)))
+         (q. (fn (k : (Fine (scheme left g (cons Tm a1 hs) (cons Bool false ds) b1))) => (scheme_lam g hs ds a1 b1 (scheme_parameter_ok g left e hs ds a1 q) (j (cons Tm a1 hs) (cons Bool false ds) k))))
+         (q. (fn (k : (Fine (either (lamReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1))))) => (scheme_data_lam g hs ds a1 b1 (lam_over g left (hs. t. h. ((strict_ok g left) hs t h)) (hs. x. h. ((symbol_ok g left) hs x h)) (hs. a. h. ((symbol_type_ok g left) hs a h)) (hs. a. h. ((types_ok g left) hs a h)) hs a1 b1 (either_left (lamReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)) k)) ((strict_ok g left) hs a1 (either_left (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1) (either_right (lamReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)) k))) (j (cons Tm a1 hs) (cons Bool true ds) (either_right (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1) (either_right (lamReason left g hs a1 b1) (either (broken left g hs a1) (scheme left g (cons Tm a1 hs) (cons Bool true ds) b1)) k))))))) h)) k1))
+       (a1. t1. u1. i. j. l. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (letIn a1 t1 u1)))) => (scheme_strict g hs ds (letIn a1 t1 u1) ((strict_ok g left) hs (letIn a1 t1 u1) h))))
+       (f1. x1. i. j. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (app f1 x1)))) => (scheme_strict g hs ds (app f1 x1) ((strict_ok g left) hs (app f1 x1) h))))
+       (k1. ts1. i. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (former k1 ts1)))) => (scheme_strict g hs ds (former k1 ts1) ((strict_ok g left) hs (former k1 ts1) h))))
+       (c1. ts1. i. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (intro c1 ts1)))) => (scheme_strict g hs ds (intro c1 ts1) ((strict_ok g left) hs (intro c1 ts1) h))))
+       (k1. ts1. u1. i. j. (fn (hs : (List Tm)) (ds : (List Bool)) (h : (Fine (scheme left g hs ds (elim k1 ts1 u1)))) => (scheme_strict g hs ds (elim k1 ts1 u1) ((strict_ok g left) hs (elim k1 ts1 u1) h))))
+       star (t. ts. i. j. star) t) ;
+
+End ;
+
+# ==== entries ====
+
+Section (g : (Store Entry)) (left : Nat) (e : (Id Nat left depth)) ;
+
+Schema type_former_ok (t : Tm) : (Pi (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs t))) -> (TypeFormer g hs t))
+  := (tm_rec (t. (Pi (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs t))) -> (TypeFormer g hs t))) (ts. Unit)
+       (n1. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (bound n1)))) => (never (TypeFormer g hs (bound n1)) h)))
+       (c1. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (const c1)))) => (never (TypeFormer g hs (const c1)) h)))
+       (r1. (sort_rec (r. (Pi (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (sort r)))) -> (TypeFormer g hs (sort r)))) (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (sort prop)))) => (never (TypeFormer g hs (sort prop)) h)) (n. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (sort (large n))))) => (former_sort g hs n))) (n. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (sort (small n))))) => (never (TypeFormer g hs (sort (small n))) h))) r1))
+       (n1. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (lit n1)))) => (never (TypeFormer g hs (lit n1)) h)))
+       (k1. a1. b1. i. j. (binder_rec (k. (Pi (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (bind k a1 b1)))) -> (TypeFormer g hs (bind k a1 b1)))) (fn (hs : (List Tm)) (h : (Holds (andb (isStrict left g hs a1) (isTypeFormer left g (cons Tm a1 hs) b1)))) => (former_pi g hs a1 b1 ((strict_ok g left) hs a1 (and_left (isStrict left g hs a1) (isTypeFormer left g (cons Tm a1 hs) b1) h)) (j (cons Tm a1 hs) (and_right (isStrict left g hs a1) (isTypeFormer left g (cons Tm a1 hs) b1) h)))) (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (bind sigmaB a1 b1)))) => (never (TypeFormer g hs (bind sigmaB a1 b1)) h)) (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (lam a1 b1)))) => (never (TypeFormer g hs (lam a1 b1)) h)) k1))
+       (a1. t1. u1. i. j. l. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (letIn a1 t1 u1)))) => (never (TypeFormer g hs (letIn a1 t1 u1)) h)))
+       (f1. x1. i. j. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (app f1 x1)))) => (never (TypeFormer g hs (app f1 x1)) h)))
+       (k1. ts1. i. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (former k1 ts1)))) => (never (TypeFormer g hs (former k1 ts1)) h)))
+       (c1. ts1. i. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (intro c1 ts1)))) => (never (TypeFormer g hs (intro c1 ts1)) h)))
+       (k1. ts1. u1. i. j. (fn (hs : (List Tm)) (h : (Holds (isTypeFormer left g hs (elim k1 ts1 u1)))) => (never (TypeFormer g hs (elim k1 ts1 u1)) h)))
+       star (t. ts. i. j. star) t) ;
+
+Schema large_sort (R : type) (a : Tm) (h : (Holds (onSort Bool a (r. (isLarge r)) false))) (f(n : Nat) (e : (Id Tm a (sort (large n)))) : R) : R
+  := ((is_sort Bool (v. (Pi (h : (Holds v)) -> R)) a (r. (isLarge r)) false
+       (r. e. ((sort_rec (r. (Pi (e : (Id Tm a (sort r))) (h : (Holds (isLarge r))) -> R)) (fn (e : (Id Tm a (sort prop))) (h : (Holds false)) => (never R h))
+         (n. (fn (e : (Id Tm a (sort (large n)))) (h : (Holds true)) => (f n e))) (n. (fn (e : (Id Tm a (sort (small n)))) (h : (Holds false)) => (never R h))) r) e))
+       (fn (h : (Holds false)) => (never R h))) h) ;
+
+End ;
+
+Section (g : (Store Entry)) (left : Nat) (e : (Id Nat left depth)) (m : String) (n : (Fails (eqString m ""))) ;
+
+Schema declared_ok (hs : (List Tm)) (t : Tm) (h : (Fine (unlessSymbol left g hs t m))) : (SymbolDeclaration g hs t)
+  := (or_cases (SymbolDeclaration g hs t) (isTypeFormer left g hs (normal left t)) (isSymbolType left g hs (shown left g t)) (unless_ok (orb (isTypeFormer left g hs (normal left t)) (isSymbolType left g hs (shown left g t))) m n h)
+       (k. (declares_former g hs t (normal left t) ((normal_ok g left) t) ((type_former_ok g left e (normal left t)) hs k)))
+       (k. (declares_symbol g hs t (symbol_same g hs t (shown left g t) (shown_ok g left t) ((symbol_type_ok g left) hs (shown left g t) k))))) ;
+
+Schema declaration_ok (t : Tm) : (Pi (hs : (List Tm)) (h : (Fine (unlessFormer left g hs t m))) -> (SymbolDeclaration g hs t))
+  := (tm_rec (t. (Pi (hs : (List Tm)) (h : (Fine (unlessFormer left g hs t m))) -> (SymbolDeclaration g hs t))) (ts. Unit)
+       (n1. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (bound n1) m))) => (declared_ok g left e m n hs (bound n1) h)))
+       (c1. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (const c1) m))) => (declared_ok g left e m n hs (const c1) h)))
+       (r1. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (sort r1) m))) => (declared_ok g left e m n hs (sort r1) h)))
+       (n1. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (lit n1) m))) => (declared_ok g left e m n hs (lit n1) h)))
+       (k1. a1. b1. i. j. (binder_rec (k. (Pi (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (bind k a1 b1) m))) -> (SymbolDeclaration g hs (bind k a1 b1)))) (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (pi a1 b1) m))) => ((ite_cases String (v. (Pi (k : (Fine v)) -> (SymbolDeclaration g hs (pi a1 b1)))) (onSort Bool a1 (r. (isLarge r)) false) (unlessFormer left g (cons Tm a1 hs) b1 m) (unlessSymbol left g hs (pi a1 b1) m)
+         (q. (fn (k : (Fine (unlessFormer left g (cons Tm a1 hs) b1 m))) => (large_sort g left e (SymbolDeclaration g hs (pi a1 b1)) a1 q
+           (l. e. (transport (z. (SymbolDeclaration g hs (pi z b1))) (sym Tm a1 (sort (large l)) e) (declares_over g hs l b1 (transport (z. (SymbolDeclaration g (cons Tm z hs) b1)) e (j (cons Tm a1 hs) k))))))))
+         (q. (fn (k : (Fine (unlessSymbol left g hs (pi a1 b1) m))) => (declared_ok g left e m n hs (pi a1 b1) k)))) h)) (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (bind sigmaB a1 b1) m))) => (declared_ok g left e m n hs (bind sigmaB a1 b1) h)) (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (lam a1 b1) m))) => (declared_ok g left e m n hs (lam a1 b1) h)) k1))
+       (a1. t1. u1. i. j. l. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (letIn a1 t1 u1) m))) => (declared_ok g left e m n hs (letIn a1 t1 u1) h)))
+       (f1. x1. i. j. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (app f1 x1) m))) => (declared_ok g left e m n hs (app f1 x1) h)))
+       (k1. ts1. i. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (former k1 ts1) m))) => (declared_ok g left e m n hs (former k1 ts1) h)))
+       (c1. ts1. i. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (intro c1 ts1) m))) => (declared_ok g left e m n hs (intro c1 ts1) h)))
+       (k1. ts1. u1. i. j. (fn (hs : (List Tm)) (h : (Fine (unlessFormer left g hs (elim k1 ts1 u1) m))) => (declared_ok g left e m n hs (elim k1 ts1 u1) h)))
+       star (t. ts. i. j. star) t) ;
+
+End ;
+
+Section (g : (Store Entry)) (left : Nat) (e : (Id Nat left depth)) ;
+
+Schema type_ok (a : Tm) (h : (Fine (typeReason left g a))) : (EntryType g a)
+  := ((ite_cases String (v. (Pi (k : (Fine v)) -> (EntryType g a))) (isFine (scheme left g (nil Tm) (nil Bool) a)) "" (unlessFormer left g (nil Tm) a (scheme left g (nil Tm) (nil Bool) a))
+       (q. (fn (k : (Fine "")) => (entry_scheme g a ((scheme_ok g left e a) (nil Tm) (nil Bool) q))))
+       (q. (fn (k : (Fine (unlessFormer left g (nil Tm) a (scheme left g (nil Tm) (nil Bool) a)))) => (entry_symbol g a ((declaration_ok g left e (scheme left g (nil Tm) (nil Bool) a) q a) (nil Tm) k))))) h) ;
+
+Schema definition_ok (t : Tm) : (Pi (hs : (List Tm)) (h : (Fine (definitionReason left g hs t))) -> (Defines g hs t))
+  := (tm_rec (t. (Pi (hs : (List Tm)) (h : (Fine (definitionReason left g hs t))) -> (Defines g hs t))) (ts. Unit)
+       (n1. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (bound n1)))) => (defines_strict g hs (bound n1) ((strict_ok g left) hs (bound n1) h))))
+       (c1. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (const c1)))) => (defines_strict g hs (const c1) ((strict_ok g left) hs (const c1) h))))
+       (r1. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (sort r1)))) => (defines_strict g hs (sort r1) ((strict_ok g left) hs (sort r1) h))))
+       (n1. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (lit n1)))) => (defines_strict g hs (lit n1) ((strict_ok g left) hs (lit n1) h))))
+       (k1. a1. b1. i. j. (binder_rec (k. (Pi (hs : (List Tm)) (h : (Fine (definitionReason left g hs (bind k a1 b1)))) -> (Defines g hs (bind k a1 b1)))) (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (pi a1 b1)))) => (defines_strict g hs (pi a1 b1) ((strict_ok g left) hs (pi a1 b1) h))) (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (bind sigmaB a1 b1)))) => (defines_strict g hs (bind sigmaB a1 b1) ((strict_ok g left) hs (bind sigmaB a1 b1) h))) (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (lam a1 b1)))) => (defines_lam g hs a1 b1 (j (cons Tm a1 hs) h))) k1))
+       (a1. t1. u1. i. j. l. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (letIn a1 t1 u1)))) => (defines_strict g hs (letIn a1 t1 u1) ((strict_ok g left) hs (letIn a1 t1 u1) h))))
+       (f1. x1. i. j. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (app f1 x1)))) => (defines_strict g hs (app f1 x1) ((strict_ok g left) hs (app f1 x1) h))))
+       (k1. ts1. i. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (former k1 ts1)))) => (defines_strict g hs (former k1 ts1) ((strict_ok g left) hs (former k1 ts1) h))))
+       (c1. ts1. i. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (intro c1 ts1)))) => (defines_strict g hs (intro c1 ts1) ((strict_ok g left) hs (intro c1 ts1) h))))
+       (k1. ts1. u1. i. j. (fn (hs : (List Tm)) (h : (Fine (definitionReason left g hs (elim k1 ts1 u1)))) => (defines_strict g hs (elim k1 ts1 u1) ((strict_ok g left) hs (elim k1 ts1 u1) h))))
+       star (t. ts. i. j. star) t) ;
+
+# an entry that the checker of MKTD2 accepts is one by its rules
+Schema reason_ok (w : String) (a t : Tm) (h : (Fine (ite String (eqString w "theorem") (either (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t)) (either (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t)))))) : (StrictEntry w g a t)
+  := ((ite_cases String (v. (Pi (k : (Fine v)) -> (StrictEntry w g a t))) (eqString w "theorem") (either (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t)) (either (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t)))
+       (q. (fn (k : (Fine (either (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t)))) => (entry_theorem g a w t q ((scheme_ok g left e a) (nil Tm) (nil Bool) (either_left (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t) k)) ((scheme_ok g left e t) (nil Tm) (nil Bool) (either_right (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t) k)))))
+       (q. (fn (k : (Fine (either (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t))))) => ((ite_cases String (v. (Pi (l : (Fine v)) -> (StrictEntry w g a t))) (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t)
+         (r. (fn (l : (Fine "")) => (entry_by_type g a w t q r (type_ok g left e a (either_left (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t)) k)))))
+         (r. (fn (l : (Fine (definitionReason left g (nil Tm) t))) => (entry_definition g a w t q r (type_ok g left e a (either_left (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t)) k)) ((definition_ok g left e t) (nil Tm) l))))) (either_right (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t)) k))))) h) ;
+
+Schema strict_entry_ok (w : String) (a t : Tm) : (IfDone Tm (v. (StrictEntry w g a t)) (strictEntry left w g a t))
+  := (ite_cases (Answer Tm) (r. (IfDone Tm (v. (StrictEntry w g a t)) r)) (isFine (ite String (eqString w "theorem") (either (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t)) (either (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t))))) (done Tm a) (wrong Tm (ite String (eqString w "theorem") (either (scheme left g (nil Tm) (nil Bool) a) (scheme left g (nil Tm) (nil Bool) t)) (either (typeReason left g a) (ite String (orb (eqString w "axiom") (eqString w "dataTerm")) "" (definitionReason left g (nil Tm) t))))) (q. (reason_ok g left e w a t q)) (q. star)) ;
+
+End ;

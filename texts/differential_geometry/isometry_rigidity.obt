@@ -201,7 +201,7 @@ open normed_signs K ;
 Schema minus_one_below : -1 < 0 :=
   transport Scalar (z. -1 < z) (-0) 0 (group_neg_zero Group) (flt_neg K 0 1 (fzero_lt_one K)) ;
 Schema flt_through_zero : -1 < 1 := flt_le_trans K (-1) 0 1 (minus_one_below K) (fst (fzero_lt_one K)) ;
-Schema one_below_two : 1 < 1 + 1 :=
+Schema one_less_than_two : 1 < 1 + 1 :=
   transport Scalar (z. z < 1 + 1) (0 + 1) 1 (gzero_left Group 1) (flt_add K 0 1 1 (fzero_lt_one K)) ;
 Schema line_no_acceleration (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOpen K E W)
     (all : (Forall (x : Vec E) -> W x)) (g : (Pi (x v w : Vec E) -> Scalar)) (q : IsConstantForm K E W g)
@@ -228,11 +228,11 @@ Schema line_no_acceleration (E : NormedSpace K) (W : Sets (Vec E)) (o : IsNormOp
                     v
                     v)
               =_E 0_E                                      by group_neg_zero (vecs E)))) qed)) ;
-Schema line_at_one (E : NormedSpace K) (x v : Vec E) : (lineThrough K E x v) 1 =_E x +_E v :=
+Schema straight_at_one (E : NormedSpace K) (x v : Vec E) : (lineThrough K E x v) 1 =_E x +_E v :=
   eq_map (Vec E) (Vec E) (z. x +_E z) (1 \Scaling_E v) v (one_scaled K E v) ;
 Schema line_from_zero (E : NormedSpace K) (x : Vec E) : (lineThrough K E 0_E x) 1 =_E x :=
   calc (lineThrough K E 0_E x) 1
-    =_E 0_E +_E x  by line_at_one K E 0_E x
+    =_E 0_E +_E x  by straight_at_one K E 0_E x
     =_E x          by gzero_left (vecs E) x ;
 
 End ;
@@ -276,8 +276,8 @@ Schema flat_isometry_is_affine (complete : SupremumLaw K) (E : NormedSpace K) (h
             (eq_map (Vec E) (Vec E) (z. (L z) x) ((lineThrough K E 0_E x) 0) 0_E (line_start K E 0_E x))
             1
             (flt_through_zero K)
-            (one_below_two K)))
-    =_E phi 0_E +_E (L 0_E) x                      by line_at_one K E (phi 0_E) ((L 0_E) x) ;
+            (one_less_than_two K)))
+    =_E phi 0_E +_E (L 0_E) x                      by straight_at_one K E (phi 0_E) ((L 0_E) x) ;
 
 End ;
 

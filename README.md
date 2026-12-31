@@ -103,7 +103,8 @@ run; the receipt names the commit of that run.
 ```
 
 Both commands that execute the program print `13`. A theory file with a function `main` becomes an executable with
-`./obelisk compile examples/obt/calculator.obt -o ./calculator`. `examples/obt/parity.obt` is a program over an abstract
+`./obelisk compile examples/obt/calculator.obt -o ./calculator`; with `--target cakeml` the
+verified compiler CakeML compiles it ([how](program/experiments/cakeml/cakeml.dev.md)). `examples/obt/parity.obt` is a program over an abstract
 type of numbers with a theorem about all such programs ([explanation](docs/explain/ABSTRACT_PROGRAMS.md)), and `examples/obt/totals.obt` a
 server that is proved to answer each request in time ([explanation](docs/explain/LATER.md)). The [extraction walkthrough](docs/reference/bootstrap/BOOTSTRAP.md)
 also shows how to export the standalone Standard ML source.
