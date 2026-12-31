@@ -11,7 +11,7 @@
 # - canonical_commutation: for self-adjoint P and Q, P Q x = Q P x - i x, if P x, Q x and Q P x exist. That Q x is in the domain of P is part of the conclusion.
 #
 # [WHY] The notes derive the corollary from the theorem of von Neumann, which they do not prove. Here the relation is differentiated, first in t and then in s, and the generator is closed.
-# Not proved: a dense domain that is kept by P and Q, on which both are essentially self-adjoint; the theorem of von Neumann.
+# The dense domain that P and Q keep, and on which both are essentially self-adjoint, is in weyl_corollary.obt. Not proved: the theorem of von Neumann.
 # Premises: excluded middle, the supremum law, a complete space, countable choice and unique choice.
 use "weyl_law.obt" ;
 use "closed_generator.obt" ;
