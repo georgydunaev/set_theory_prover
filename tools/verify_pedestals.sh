@@ -445,6 +445,7 @@ FAST_TESTS="
   test_obt_termination
   test_theory_files
   test_theory_notation
+  test_theory_arguments
   test_defining_axioms
   test_sign_links
   test_outline_pdfs

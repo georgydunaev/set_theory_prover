@@ -13,6 +13,7 @@ r"""Local notation in theory files (.obt): written out here, before the type che
                                                 and with <= and < beside =: calc a <= b by p < c by q proves a < c
   proof STEP ... show A by t qed                a proof in named steps, each with its reason:
       take (x y : A) (h : B)   assume h : B     what follows is proved for any x and y, and under h
+      take x y   assume h                       the same, where the statement shows the types
       have h : B by t                           a fact, checked as it is stated
       obtain x where h : B and k : C by t       from t, a proof of (Exists (x : A) * (And B C)); also (x : A), and h without : B
       let a := t                                a local name for the steps below
@@ -22,6 +23,8 @@ r"""Local notation in theory files (.obt): written out here, before the type che
   Example NAME of DEFINITION (x : A) ... : A := PROOF ;            a theorem that shows the definition at work; Counterexample: its limit
   (Forall (x y : A) (h : B) -> C)               a binder with several variables
   Notation field (K : OrderedField) ; let ... End ;                a set of names, which open field K ; brings into a Section
+
+What a proof may leave out besides, (fle_trans p q) or _, is found later, with the types: program/obt/obt_fill.ML.
 
 [WHY] The type checker keeps its small language: it never sees these forms, so an error here can make a proof fail or state
 something else than meant, but it proves nothing false. The command above prints what is checked. No line changes its
@@ -151,7 +154,7 @@ class Scope:
     def binding(self, *names, of=None):
         """The scope with these names bound; of: the type of each of them, written out."""
         types = {x: t for x, t in self.types.items() if x not in names}
-        if of is not None:
+        if of is not None and of != LEFT_OUT:
             types.update({x: (of, {y: self.bound.get(y) for y in free(of)}) for x in names})
         return Scope({**self.bound, **{x: next(Scope.count) for x in names}}, self.lets, types, self.symbols)
 
@@ -244,6 +247,7 @@ class Scope:
         return self.use(name, arguments)
 
 
+LEFT_OUT = ("atom", "_")  # an argument or a type that program/obt/obt_fill.ML finds
 NUMBER = ("number",)      # the type of a numeral, before one knows of which field
 
 
@@ -340,7 +344,8 @@ def in_steps(steps, scope):
     for h, a, part_of in reversed(found):
         body = stated(h, a, part_of, body)
     if of:
-        body = stated("_", of, ("atom", x), body)
+        # [WHY] The name is not _, which stands for an argument that is left out
+        body = stated(new_name("typed", every_name(body)), of, ("atom", x), body)
     if whole == "p.":
         whole = new_name("p", every_name(body) | {x})
         body = substitute(body, {"p.": ("atom", whole)})
@@ -652,6 +657,10 @@ class Reader:
             steps.append((relation, right, back, proof, place, of))
         return ("calc", first, steps, subscript)
 
+    def is_variable(self):
+        """Whether a name follows that is no word of a step."""
+        return self.named() and self.word() not in self.ends
+
     def proof(self):
         """proof ... qed as ("proof", [step, ...]): ("take", x, A), ("have", h, A, reason), ("let", definition), ("show", A, reason) and
         ("obtain", x, A or None, [(h, B or None), ...], t). [WHY] No semicolon stands between the steps, as in calc: a semicolon ends a declaration."""
@@ -661,16 +670,16 @@ class Reader:
         while not steps or steps[-1][0] != "show":
             word = self.take(*sorted(STEPS))
             if word == "take":
-                if self.word() != "(":
-                    self.fail("(x : A)")
-                for x, own, a in self.parameters():
-                    if own:
-                        raise NotationError(f"take: the type of {x} is written with Pi or Forall")
-                    steps.append(("take", x, a))
+                if self.word() != "(" and not self.is_variable():
+                    self.fail("(x : A) or a name")
+                while self.word() == "(" or self.is_variable():
+                    for x, own, a in self.parameters() if self.word() == "(" else [(self.name(), [], LEFT_OUT)]:
+                        if own:
+                            raise NotationError(f"take: the type of {x} is written with Pi or Forall")
+                        steps.append(("take", x, a))
             elif word == "assume":
                 h = self.name()
-                self.take(":")
-                steps.append(("take", h, self.expression()))
+                steps.append(("take", h, self.expression() if self.word() == ":" and self.take() else LEFT_OUT))
             elif word == "have":
                 h = self.name()
                 self.take(":")

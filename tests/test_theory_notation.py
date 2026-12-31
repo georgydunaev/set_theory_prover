@@ -256,11 +256,12 @@ class TestTheoryNotation(unittest.TestCase):
         for steps, expected in {
                 "show A by t": "((fn (this : A) => this) t)",
                 "take (x y : A) (h : (P x)) show B by t": "(fn (x : A) => (fn (y : A) => (fn (h : (P x)) => ((fn (this : B) => this) t))))",
+                "take x y (z : A) assume h show B by t": "(fn (x : _) => (fn (y : _) => (fn (z : A) => (fn (h : _) => ((fn (this : B) => this) t)))))",
                 "assume h : A have k : B by f h show C by g k": "(fn (h : A) => ((fn (k : B) => ((fn (this : C) => this) (g k))) (f h)))",
                 "let a := (f b) show (P a) by a": "((fn (this : (P (f b))) => this) (f b))",
                 "obtain x where h by e show A by (g x h)": "(exists_elim (x. h. ((fn (this : A) => this) (g x h))) e)",
                 "obtain (x : X) where h : (P x) by e show A by h":
-                    "(exists_elim (x. h. ((fn (_ : X) => ((fn (h : (P x)) => ((fn (this : A) => this) h)) h)) x)) e)",
+                    "(exists_elim (x. h. ((fn (typed : X) => ((fn (h : (P x)) => ((fn (this : A) => this) h)) h)) x)) e)",
                 "obtain x where h : (P x) and k and l by e show A by (g h k l p)":
                     "(exists_elim (x. p1. ((fn (h : (P x)) => ((fn (this : A) => this) (g h (fst (snd p1)) (snd (snd p1)) p))) (fst p1))) e)",
                 # both names the parts that it proves, so the statement is not written a second time
@@ -276,7 +277,7 @@ class TestTheoryNotation(unittest.TestCase):
     def test_steps_that_are_refused(self):
         for steps, message in {
                 "have h : A by t": "expected assume or have", "show A by p and q": "is not written as (Both A B)", "show A with t by p": "is not written as (Exists",
-                "take x show A by t": "expected (x : A)", "obtain x where x by e show A by t": "two of the names", "show A by t show A by t": "expected qed"}.items():
+                "take show A by t": "expected (x : A) or a name", "obtain x where x by e show A by t": "two of the names", "show A by t show A by t": "expected qed"}.items():
             with self.subTest(steps=steps):
                 self.refuses(f"Thm a : Z := proof {steps} qed ;", message)
 
