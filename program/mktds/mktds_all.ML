@@ -132,6 +132,7 @@ use "mktds/mktds_number_functions.ML";
 use "mktds/mktds_natural_numerals.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
+use "mktds/mktds_provability_with_axiom.mktds";
 use "mktds/mktds_arithmetic_extensions.ML";
 use "mktds/mktds_set_consistency.ML";
 use "mktds/mktds_extension_listed_proofs.ML";

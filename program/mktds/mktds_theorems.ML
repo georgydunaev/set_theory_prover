@@ -6,6 +6,7 @@ use "mktds/mktds_system_theorems.ML";
 use "mktds/mktds_selector_instances.mktds";
 use "mktds/mktds_provability_logic.mktds";
 use "mktds/mktds_explicit_consistency.mktds";
+use "mktds/mktds_provability_with_axiom.mktds";
 use "mktds/mktds_element_induction.mktds";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
@@ -327,14 +328,6 @@ struct
             MKTDSNaturalNumerals.numeral_values_are_unique),
            ("deduction_theorem", "a theory with the axiom a proves c exactly if the theory proves a --> c",
             MKTDSAddedAxiom.deduction_theorem),
-           ("operator_with_axiom", "a provability operator of d gives one of d with one more axiom",
-            MKTDSOperatorWithAxiom.operator_with_axiom),
-           ("fixed_points_with_axiom", "if the operator has fixed points, so has the one with the axiom",
-            MKTDSOperatorWithAxiom.fixed_points_with_axiom),
-           ("provability_with_axiom_is_provability", "a notion of provability for d gives one for d with one more axiom",
-            MKTDSOperatorWithAxiom.provability_with_axiom_is_provability),
-           ("own_consistency_scheme", "if d recognises the proofs of a --> Bot, it proves the consistency scheme of d with a",
-            MKTDSOperatorWithAxiom.own_consistency_scheme),
            ("consistency_scheme_of_extension", "PA proves the consistency scheme of PA with the axiom a: for each n, 'n is no proof of Bot from a' is provable from a",
             MKTDSArithmeticExtensions.consistency_scheme_of_extension),
            ("extension_does_not_prove_consistency", "if PA with the axiom a is consistent, it does not prove that it is",
@@ -446,7 +439,7 @@ struct
             consistency_selector_example),
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
-      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_selector_instances.mktds", "mktds/mktds_provability_logic.mktds", "mktds/mktds_explicit_consistency.mktds", "mktds/mktds_element_induction.mktds"]))
+      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_selector_instances.mktds", "mktds/mktds_provability_logic.mktds", "mktds/mktds_explicit_consistency.mktds", "mktds/mktds_provability_with_axiom.mktds", "mktds/mktds_element_induction.mktds"]))
     val entries : entry list = system_entries @ library_entries
     val () = EntryNames.check "MKTDS"
       {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,

@@ -3,6 +3,7 @@
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_added_axiom.ML.dev.md. *)
 use "mktds/mktds_theory_files.ML";
 use "mktds/mktds_provability_logic.mktds";
+use "mktds/mktds_provability_with_axiom.mktds";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_consistency_selector.ML";
 structure MKTDSArithmeticExtensions =
@@ -12,7 +13,6 @@ struct
     structure A = MKTDSArithmetic
     structure M = MKTDSArithmeticNumbers
     structure OP = MKTDSOpenProvability
-    structure OW = MKTDSOperatorWithAxiom
     structure PC = MKTDSProvabilityConditions
     structure S = MKTDSConsistencySelector
     val pa = A.pa
@@ -32,11 +32,11 @@ struct
         val tn = plain_tree (MKTDSExtensionTruth.over [pe] (oneg proof_of_falsity))
         val proofs = S.boxed_ absurd_tree (fn w => proves pa (oimp proof_of_falsity w)) (OP.at_quotations (allInE S.proofs_give_provability absurd_tree) [absurd_tree])
         val others = S.boxed_ tn (fn w => proves pa (oimp (oneg proof_of_falsity) w)) (OP.at_quotations (allInE S.other_numbers_are_recognised absurd_tree) [absurd_tree, tn])
-        val th = impEs (at_with [] [OP.operator, pa] OW.own_consistency_scheme) [A.arithmetic_is_theory, OP.open_provability_is_operator]
-      in allInI a M.trees (impEs (at_with [A.member_set ha, A.member_set pe] [va, proof_of_falsity] th) [proofs, others]) end
+        val th = impE (at_with [] [OP.operator, pa] (MKTDSTheoryFiles.theorem "own_consistency_scheme")) (andI2 A.arithmetic_is_theory OP.open_provability_is_operator)
+      in allInI a M.trees (impE (at_with [A.member_set ha, A.member_set pe] [va, proof_of_falsity] th) (andI2 proofs others)) end
     (* [WHY] arithmetic_provability here, since only this operator is known to have fixed points *)
     val closed_operator = operator_with PC.operator
-    val extension_is_provability = impE (at_with [] [PC.operator, pa] OW.provability_with_axiom_is_provability) PC.provability_of_arithmetic
+    val extension_is_provability = impE (at_with [] [PC.operator, pa] (MKTDSTheoryFiles.theorem "provability_with_axiom_is_provability")) PC.provability_of_arithmetic
     val extension_does_not_prove_consistency =    (* sets a. if PA with a is consistent, it does not prove: falsity is not provable from a *)
       let val h = assume (consistent extension)
       in allSetI a (impI (concl h) (impE (at_with [] [closed_operator, extension] (MKTDSTheoryFiles.theorem "consistency_unprovable")) (andI2 (allSetE extension_is_provability (assume (set va))) h))) end
