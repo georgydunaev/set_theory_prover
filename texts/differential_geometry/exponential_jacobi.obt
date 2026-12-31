@@ -717,7 +717,7 @@ Schema side_ray_slope (E : NormedSpace K) (hE : FiniteLike K E) (e : Fun K E E) 
               ((((fst (snd hE)) E) L) (fst dL)) (u \Scaling_E w) hZ) (((snd (fst dL)) u) w))
         (transport (Vec E) (z. IsDerivative K E E e (u \Scaling_E z) L) v (v +_E 0 \Scaling_E w)
            (line_at_start K E 0 w v (refl 0)) dL))
-    (linear_slope K E E (multiplyBy K E u) (homothety_bounded_linear K E u)
+    (linear_slope K E E (multiplyBy K E u) (multiply_bounded_linear K E u)
       (fn (s : Scalar) => v +_E s \Scaling_E w)
       0
       w
