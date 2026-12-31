@@ -53,27 +53,40 @@ class Page(HTMLParser):
             self.anchor = None
 
 
+# [WHY] What no row of the outline declares has a page that explains it: the letters and signs of the rules
+# (tools/constructor_notation.py), a word of the glossary, and a symbol of MKTD2, whose symbols are those of MKTD3.
+EXPLAINED = re.compile(r"proofs/notation_[\w-]+\.html|\.\./(glossary|MKTD3/symbols)/[\w-]+\.html(#[\w.-]+)?")
+
+
 class Outline(HTMLParser):
-    def __init__(self, source):
+    """An outline whose pages are in FOLDER. In a row, a symbol links its declaration on the page, or a page of EXPLAINED;
+    in a comment (ol-comment), any page. The page has to exist."""
+    def __init__(self, source, folder):
         super().__init__()
         self.seen = set()
         self.numbers = []
         self.in_number = False
         self.uses = []
+        self.spans = []     # the open ones: is it a comment?
         self.feed(source)
         # [WHY] 2026-12-11: explicit substitution phi(|t/x|) declares x after the body that uses it,
         # so a use need only resolve to a declaration somewhere on the page, not an earlier one.
-        for href in self.uses:
-            assert href.startswith("#") and href[1:] in self.seen, ("undeclared outline occurrence", href)
+        for href, comment in self.uses:
+            if href.startswith("#"):
+                declared = href[1:] in self.seen
+            else:
+                declared = (comment or EXPLAINED.fullmatch(href)) and (folder / urldefrag(href)[0]).is_file()
+            assert declared, ("undeclared outline occurrence", href)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             self.seen.add(attrs["id"])
-        if tag == "span" and attrs.get("class") == "ol-num":
-            self.in_number = True
+        if tag == "span":
+            self.spans.append(attrs.get("class") == "ol-comment")
+            self.in_number = attrs.get("class") == "ol-num" or self.in_number
         if tag == "a" and attrs.get("class") == "sym-link":
-            self.uses.append(attrs["href"])
+            self.uses.append((attrs["href"], any(self.spans)))
 
     def handle_data(self, data):
         if self.in_number and data.strip():
@@ -82,6 +95,8 @@ class Outline(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "span":
             self.in_number = False
+            if self.spans:
+                self.spans.pop()
 
 
 def check(root, inventory):
@@ -162,7 +177,7 @@ def check(root, inventory):
                 if path.name == "outline.html":
                     occurrences[path.parent.name, Path(target).name] += 1
         if path.name == "outline.html":
-            outline = Outline(source)
+            outline = Outline(source, path.parent)
             if path.parent.name == "MKTD3":   # section.row, as in the other systems that are printed from a theory file
                 assert outline.numbers and len(set(outline.numbers)) == len(outline.numbers), path
             else:
@@ -176,11 +191,11 @@ def check(root, inventory):
             for name, kind in (("Term", "Sort"), ("Expression", "Sort Constructor"),
                                ("formula-metavariables", "Metavar"), ("variables", "Var")):
                 assert re.search(rf"^{kind} +{name}(?: |$)", plain, re.M), (name, kind)
-            for name in ("def_at_most_one_binder", "def_exists_unique_binder",
-                         "def_description_binder", "def_class_conditional"):
+            for name in ("def_at_most_one_binder", "def_exists_unique_binder", "def_description_binder"):
                 assert rows[name]["kind"] == "Definition Schema", name
                 assert re.search(rf"^Def Schema +{name}$", plain, re.M), name
-            assert rows["def_value_at_arg"]["kind"] == "Definition"
+            for name in ("def_value_at_arg", "def_class_conditional"):
+                assert rows[name]["kind"] == "Definition", name
             assert ["#def_pure_graph", "isPureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links
         if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):

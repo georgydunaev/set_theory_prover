@@ -237,6 +237,9 @@ val _ = write_file (OS.Path.concat
             "if SYSTEM == 'MKTD1A': open(f'{STAGE}/theory_db.json', 'w').write('{}')\n"
             "if SYSTEM in ('MKTD2', 'MKTD3'): open(f'{STAGE}/{SYSTEM}_library.json', 'w').write('{}')\n")
 
+    BUILD = ("if SYSTEM == 'MKTD1A': open(f'{STAGE}/BUILD.json', 'w').write("
+             "'{\"commit\": \"' + os.popen('git rev-parse HEAD').read()[:7] + '\"}')\n")
+
     @staticmethod
     def most_at_once(events):
         now = most = 0
@@ -278,8 +281,6 @@ sys.exit(subprocess.run(command).returncode)
     def test_changed_renders_only_what_changed(self):
         """--changed: nothing the second time; after a change, the systems that read the changed file or whose published
         pages were edited; every system without a trace."""
-        page = self.PAGE + ("if SYSTEM == 'MKTD1A': open(f'{STAGE}/BUILD.json', 'w').write("
-                            "'{\"commit\": \"' + os.popen('git rev-parse HEAD').read()[:7] + '\"}')\n")
         (self.base / "bin").mkdir()
         strace = self.base / "bin/strace"
         strace.write_text(self.STRACE.format(python=sys.executable, program=self.program))
@@ -298,7 +299,7 @@ sys.exit(subprocess.run(command).returncode)
         git = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
         subprocess.run([*git, "add", "-A"], check=True)
         subprocess.run([*git, "commit", "-qm", "files"], check=True)
-        self.stand_in(page, 20000)
+        self.stand_in(self.PAGE + self.BUILD, 20000)
         env = dict(os.environ, PATH=f"{self.base / 'bin'}:{os.environ['PATH']}", OBELISK_EXPORT_BUDGET_MB="20000",
                    OBELISK_SKIP_PEDESTAL_GATE="1")
         env.pop("OBELISK_GEN_DIR", None)
@@ -333,8 +334,11 @@ sys.exit(subprocess.run(command).returncode)
         """The systems are published then, so the site run goes on and reports it (tools/regen_site_detached.sh)."""
         (self.repo / "tools/check_notation_links.py").write_text("raise SystemExit(1)\n")
         self.commit()
-        result, _ = self.stand_in(self.PAGE, 20000)
+        result, _ = self.stand_in(self.PAGE + self.BUILD, 20000)
         self.assertEqual(result.returncode, 4, result.stdout + result.stderr)
+        # the reports are new, so they are not called stale; there is no certificate
+        self.assertTrue((self.generated / "REPORT_FINGERPRINT.json").exists())
+        self.assertFalse(self.published.exists())
 
     def test_a_failed_system_does_not_stop_the_others(self):
         old = self.generated.parent / "MKTD3/MKTD3_index.html"

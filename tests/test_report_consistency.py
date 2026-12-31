@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import check_references as checker
+import check_notation_links
 import evidence_register
 import pedestal_pass
 
@@ -102,6 +103,31 @@ class ReportConsistency(unittest.TestCase):
                          ['[a@Fm]'])
         self.assertEqual(slots('(\U0001d618,[G@Ctx.Expression]⊢[c@Fm.Expression])'), [])
         self.assertEqual(slots('([P@Fm]∧(\U0001d618,[]⊢⟦[P@Fm.Expression]⟧))'), [])
+
+    def test_symbols_of_an_outline_link_a_declaration_or_a_page(self):
+        (self.directory / "proofs").mkdir()
+        for name in ("notation_rule-inference", "other"):
+            (self.directory / f"proofs/{name}.html").write_text("")
+
+        def check(link, comment=False):
+            link = f'<a class="sym-link" href="{link}">x</a>'
+            row = f'<span class="ol-comment"># <span>a</span> {link}</span>' if comment else f"<span># a</span> {link}"
+            check_notation_links.Outline(f'<span id="A"><span class="ol-num">1 </span>{row}</span>', self.directory)
+        check("#A")
+        check("proofs/notation_rule-inference.html")
+        check("proofs/other.html", comment=True)
+        for link, comment in (("#B", False), ("#B", True), ("proofs/other.html", False), ("proofs/notation_lost.html", False),
+                              ("proofs/lost.html", True)):
+            with self.subTest(link=link, comment=comment), self.assertRaisesRegex(AssertionError, "undeclared"):
+                check(link, comment)
+
+    def test_outlines_of_libraries_are_not_written_by_hand(self):
+        for name in ("SelectorProofs/outline.html", "about.html"):
+            page = self.directory / "site" / name
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text("")
+        with patch.object(checker, "WS", str(self.directory)):
+            self.assertEqual(checker.site_files("site"), [str(self.directory / "site/about.html")])
 
     def test_program_path_on_a_page_exists(self):
         page = self.directory / "page.html"
