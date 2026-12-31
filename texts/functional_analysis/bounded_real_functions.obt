@@ -112,5 +112,20 @@ Schema bounded_continuous_abs : IsBoundedContinuous E (fn (r : Real) => fabs Rea
       (fn (c : Real) => slower_even E f f (fn (r : Real) => fabs Reals (f r)) 1_R (fst (fzero_lt_one Reals)) (fn (r s : Real) => change_of_abs Reals (f r) (f s)) c ((fst hf) c) ((fst hf) c))
       m (fst hm) (fn (r : Real) => fle_eq Reals (fabs Reals (f r)) (fabs Reals (fabs Reals (f r))) m m (eq_sym Real (fabs Reals (fabs Reals (f r))) (fabs Reals (f r)) (fabs_of_nonneg Reals (fabs Reals (f r)) (fabs_nonneg Reals (f r)))) (refl m) ((snd hm) r))
   qed ;
+Schema bounded_continuous_same (g : RealFun) (e : (Forall (r : Real) -> f r =_R g r)) : IsBoundedContinuous E g :=
+  proof
+    obtain m where hm by snd hf
+    show IsBoundedContinuous E g by bounded_continuous_intro E g
+      (fn (c : Real) => (fn (t : Real) (t0 : pos E t) =>
+        proof
+          obtain d where hd by ((fst hf) c) t t0
+          let S := (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R d) (l : b -_R a <=_R d) -> fabs Reals (g a -_R g b) <=_R t)
+          have s : S by (fn (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R d) (l : b -_R a <=_R d) =>
+            transport Real (y. fabs Reals (g a -_R y) <=_R t) (f b) (g b) (e b) (transport Real (y. fabs Reals (y -_R f b) <=_R t) (f a) (g a) (e a) ((snd hd) a b i j k l)))
+          show (Exists (d : Real) * Both (pos E d) (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R d) (l : b -_R a <=_R d) -> fabs Reals (g a -_R g b) <=_R t)) by
+            exists_intro (d. Both (pos E d) (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R d) (l : b -_R a <=_R d) -> fabs Reals (g a -_R g b) <=_R t)) d (both (pos E d) S (fst hd) s)
+        qed))
+      m (fst hm) (fn (r : Real) => transport Real (y. fabs Reals y <=_R m) (f r) (g r) (e r) ((snd hm) r))
+  qed ;
 End ;
 End ;

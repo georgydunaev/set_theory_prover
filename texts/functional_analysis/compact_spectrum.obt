@@ -21,7 +21,7 @@ use "selfadjoint_spectrum.obt";
 
 Section (R : CommutativeRing) ;
 open ring_signs R ;
-Schema zero_at_end (a b : F) : a * (b * 0) = 0 := (calc a * (b * 0) = 0 by algebra) ;
+Schema zero_at_last (a b : F) : a * (b * 0) = 0 := (calc a * (b * 0) = 0 by algebra) ;
 End ;
 
 Section (K : OrderedField) ;
@@ -54,7 +54,7 @@ Schema square_of_eigenvector (r : Real) (x : Vec) (o : sqnorm x =_R 1_R) (e : T 
 Schema orthogonal_images (r q : Real) (x z : Vec) (o : inner x z =_C 0_C) (e : T x = complex r \Scaling x) (f : T z = complex q \Scaling z) : inner (T x) (- T z) =_C 0_C :=
   (calc inner (T x) (- T z) =_C inner (complex r \Scaling x) (- T z) by e in Vec =_C inner (complex r \Scaling x) (- (complex q \Scaling z)) by f in Vec =_C inner (complex r \Scaling x) (complex (gneg R q) \Scaling z) by sym scale_real_neg E q z in Vec
     =_C complex (gneg R q) *_C inner (complex r \Scaling x) z by ip_scale_right E (complex (gneg R q)) (complex r \Scaling x) z =_C complex (gneg R q) *_C (conj (complex r) *_C inner x z) by ip_scale_left E (complex r) x z
-    =_C complex (gneg R q) *_C (conj (complex r) *_C 0_C) by o =_C 0_C by zero_at_end (cf_ring (field_of E)) (complex (gneg R q)) (conj (complex r))) ;
+    =_C complex (gneg R q) *_C (conj (complex r) *_C 0_C) by o =_C 0_C by zero_at_last (cf_ring (field_of E)) (complex (gneg R q)) (conj (complex r))) ;
 Schema image_distance (r q : Real) (x z : Vec) (o : inner x z =_C 0_C) (e : T x = complex r \Scaling x) (f : T z = complex q \Scaling z) : dsq E (T x) (T z) =_R sqnorm (T x) +_R sqnorm (T z) :=
   (eq_trans Real (dsq E (T x) (T z)) (sqnorm (T x) +_R sqnorm (- T z)) (sqnorm (T x) +_R sqnorm (T z)) (square_pythagoras E (T x) (- T z) (orthogonal_images E T r q x z o e f)) (eq_map Real Real (a. sqnorm (T x) +_R a) (sqnorm (- T z)) (sqnorm (T z)) (square_neg E (T z)))) ;
 End ;
