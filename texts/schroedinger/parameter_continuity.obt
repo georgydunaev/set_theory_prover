@@ -22,7 +22,7 @@ Schema small_multiple (B e : Scalar) (B0 : 0 <= B) (e0 : 0 < e) : Both (0 < smal
 Schema radius_wide (M c : Scalar) (c0 : 0 < c) : M + M <= c * ((M + M) * inv c) :=
   (fle_of_eq K (M + M) (c * ((M + M) * inv c)) (eq_sym Scalar (c * ((M + M) * inv c)) (M + M) (eq_trans Scalar (c * ((M + M) * inv c)) ((c * inv c) * (M + M)) (M + M) (calc c * ((M + M) * inv c) = (c * inv c) * (M + M) by algebra)
     (eq_trans Scalar ((c * inv c) * (M + M)) (1 * (M + M)) (M + M) (eq_map Scalar Scalar (z. z * (M + M)) (c * inv c) 1 (finv_right K c (fpos_ne_zero K c c0))) (rone_left (ring K) (M + M)))))) ;
-Schema halves_below (x y g e : Scalar) (l : g <= x + y) (h : x <= half * e) (k : y <= half * e) : g <= e :=
+Schema halves_suffice (x y g e : Scalar) (l : g <= x + y) (h : x <= half * e) (k : y <= half * e) : g <= e :=
   (fle_trans K g (x + y) e l (fle_eq K (x + y) (x + y) (half * e + half * e) e (refl (x + y)) (fhalf_sum K e) (fle_add_both K x (half * e) y (half * e) h k))) ;
 End ;
 
@@ -40,7 +40,7 @@ Schema continuity_from_three (bound : TwoPartBound K Om gap far IsTail Near N A 
   (exists_elim (r. a. (exists_elim (d. k. (exists_intro (d. Both (0 < d) (Forall (z : Om) (g : far z < d) (t : Scalar) (h : In t) -> (gap z) t <= e)) d
       (both (0 < d) (Forall (z : Om) (g : far z < d) (t : Scalar) (h : In t) -> (gap z) t <= e) (fst k)
         (fn (z : Om) (g : far z < d) (t : Scalar) (h : In t) =>
-          (halves_below K ((N r) * (smallEnough K (N r) * (half * e))) (A * (smallEnough K A * (half * e))) ((gap z) t) e
+          (halves_suffice K ((N r) * (smallEnough K (N r) * (half * e))) (A * (smallEnough K A * (half * e))) ((gap z) t) e
             ((((((((((((bound r) (fst a)) (smallEnough K A * (half * e))) (snd a)) (smallEnough K (N r) * (half * e))) (fst (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0)))) ((M + M) * inv (smallEnough K (N r) * (half * e))))
               (radius_wide K M (smallEnough K (N r) * (half * e)) (fst (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))))) z) (((snd k) z) g)) t) h)
             (snd (small_multiple K (N r) (half * e) ((N0 r) (fst a)) (fhalf_of_pos K e e0))) (snd (small_multiple K A (half * e) A0 (fhalf_of_pos K e e0))))))))
