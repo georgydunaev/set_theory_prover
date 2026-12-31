@@ -93,10 +93,10 @@ Schema slope_near_here (x1 y1 : X) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scal
       (fn (t : Scalar) (x y : X) (h : |t - t1| < r) (k : |x -_F x1|_F < r) (l : |y -_F y1|_F < r) =>
         (value_by_near_values
           (cut_slope_error_near ko kv kh fam steps wd gU slopes sy gP cP cT kP nearP slopeP sW bW b0 N0 t0 wb sc (fst hq) (fst (snd hq)) (snd (snd hq)) hz (time_low (snd (snd hr)) h) (time_high t0 (snd (snd hr)) h) x y)
-          (cut_slope_error_near ko kv kh fam steps wd gU slopes sy gP cP cT kP nearP slopeP sW bW b0 N0 t0 wb sc (fst hq) (fst (snd hq)) (snd (snd hq)) hz (half_time_below K t1 (fst t0)) (twice_above t0) x1 y1)
+          (cut_slope_error_near ko kv kh fam steps wd gU slopes sy gP cP cT kP nearP slopeP sW bW b0 N0 t0 wb sc (fst hq) (fst (snd hq)) (snd (snd hq)) hz (half_time_below (fst t0)) (twice_above t0) x1 y1)
           (fle_trans (fle_of_eq (negated_gap_size (cutPair (q * q) z t x y) (cutPair (q * q) z t1 x1 y1))) ((snd h1) t x y (flt_le_trans h (fst (snd hr))) (flt_le_trans k (fst (snd hr))) (flt_le_trans l (fst (snd hr))))))))))
         (common_radius (fst h1) (fhalf_of_pos t0))))
-      (cut_slope_near ko kv kh fam steps wd gU slopes sy gP cP cT kP nearP slopeP sW bW b0 t0 (fle_trans (fst (snd hq)) (fmul_le (fst (fhalf_pos K)) (half_time_below K t1 (fst t0)))) z x1 y1 (fhalf_of_pos e0)))) (slopes q (fst hq))))
+      (cut_slope_near ko kv kh fam steps wd gU slopes sy gP cP cT kP nearP slopeP sW bW b0 t0 (fle_trans (fst (snd hq)) (fmul_le (fst (fhalf_pos K)) (half_time_below (fst t0)))) z x1 y1 (fhalf_of_pos e0)))) (slopes q (fst hq))))
     (small_root_with ko kv kh fam steps wd gU slopes sy gP cP cT kP nearP slopeP sW bW b0 N0 t0 wb sc (fhalf_of_pos (fhalf_of_pos e0)))) ;
 End ;
 Schema kernel_slope_continuous (wb : (Forall (t1 : Scalar) (t0 : 0 < t1) -> (Exists (N : Scalar) * Both (0 <= N) (Forall (t : Scalar) (l : half * t1 <= t) (x y : X) -> wide t x y <= N)))) : HasContinuousSlopesAlong K F a (fn (t : Scalar) (x y : X) => p t x y) :=
