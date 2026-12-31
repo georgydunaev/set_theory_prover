@@ -135,6 +135,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_evaluation_bounded.ML` | in a complete extension each bounded formula has one of the values 1 and 0 (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_evaluation_levels.ML` | in a complete extension a Sigma_n or Pi_n formula is true exactly if its winning moves are a win (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_sigma_truth.ML` | the truth formulas for the levels Sigma_n and Pi_n (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_pi_truth_level.ML` | the truth formula for Pi_n is a Pi_(n+1) formula, for n > 0 (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_variable_lists.ML` | terms of PA that list variables with their names (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_variable_list_values.ML` | in a complete extension the value of a list of variables gives the values of the variables (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_sigma_truth_in_arithmetic.ML` | PA proves Tarski's condition for each Sigma_n and each Pi_n formula, with free variables (`mktds_formula_levels.ML.dev.md`) | no |
@@ -144,12 +145,20 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_induction_selector.ML` | a primitive recursive selector for complete induction (`mktds_complete_induction.ML.dev.md`) | no |
 | `mktds_inner_proofs.ML` | a check of proofs that are written out as terms, in a complete extension (`mktds_complete_induction.ML.dev.md`) | no |
 | `mktds_inner_induction.ML` | PA proves for all formulas at once that a term of PA is a proof of complete induction (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_code_numbers.ML` | a formula of PA for the numbers of codes, and a new variable for each of them (`mktds_complete_induction.ML.dev.md`) | no |
+| `mktds_induction_for_codes.ML` | PA proves for each number of a code some instance of complete induction by a term of PA (`mktds_complete_induction.ML.dev.md`) | no |
 | `mktds_chain_recursion.ML` | two forms of recursion for programs on trees: on a chain, and on the left part of a sum (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_polynomials.ML` | polynomials as terms of PA, and their Horner form (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_horner_programs.ML` | programs for a number times a polynomial in Horner form, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_horner_sums.ML` | a program that adds two polynomials in Horner form, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_polynomial_forms.ML` | programs from a polynomial to its Horner form and back, with proofs in PA (`mktds_polynomials.ML.dev.md`) | no |
 | `mktds_polynomial_products.ML` | the product of two polynomials is a polynomial, with a primitive recursive selector (`mktds_polynomials.ML.dev.md`) | no |
+| `mktds_inner_polynomials.ML` | a formula of PA for the numbers of polynomials, and the four rules that build them (`mktds_inner_polynomials.ML.dev.md`) | no |
+| `mktds_inner_polynomial_laws.ML` | inductions over polynomials in a complete extension, and laws of PA at terms with the variable x (`mktds_inner_polynomials.ML.dev.md`) | no |
+| `mktds_inner_polynomial_sums.ML` | sums and multiples of polynomials in a complete extension (`mktds_inner_polynomials.ML.dev.md`) | no |
+| `mktds_inner_products.ML` | products of polynomials in a complete extension (`mktds_inner_polynomials.ML.dev.md`) | no |
+| `mktds_inner_product_selector.ML` | PA proves that products of polynomials are polynomials, and that a selector gives them (`mktds_inner_polynomials.ML.dev.md`) | no |
+| `mktds_recognised_polynomials.ML` | a term is a polynomial exactly if PA proves the formula for its number (`mktds_inner_polynomials.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |

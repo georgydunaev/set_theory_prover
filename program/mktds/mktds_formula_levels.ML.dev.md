@@ -1,4 +1,4 @@
-# program/mktds/mktds_two_sequences.ML, mktds_formula_levels.ML, mktds_quantifier_prefix.ML, mktds_prefix_truth.ML, mktds_evaluation_formulas.ML, mktds_evaluation_steps.ML, mktds_evaluation_joins.ML, mktds_evaluation_values.ML, mktds_evaluation_conditions.ML, mktds_values_agreement.ML, mktds_evaluation_truth.ML, mktds_evaluation_bounded.ML, mktds_evaluation_levels.ML, mktds_sigma_truth.ML, mktds_variable_lists.ML, mktds_variable_list_values.ML, mktds_sigma_truth_in_arithmetic.ML
+# program/mktds/mktds_two_sequences.ML, mktds_formula_levels.ML, mktds_quantifier_prefix.ML, mktds_prefix_truth.ML, mktds_evaluation_formulas.ML, mktds_evaluation_steps.ML, mktds_evaluation_joins.ML, mktds_evaluation_values.ML, mktds_evaluation_conditions.ML, mktds_values_agreement.ML, mktds_evaluation_truth.ML, mktds_evaluation_bounded.ML, mktds_evaluation_levels.ML, mktds_sigma_truth.ML, mktds_pi_truth_level.ML, mktds_variable_lists.ML, mktds_variable_list_values.ML, mktds_sigma_truth_in_arithmetic.ML
 
 The levels Σₙ and Πₙ of the formulas of Peano arithmetic, and formulas with n quantifiers that alternate. They serve the truth definition for Σₙ formulas.
 
@@ -50,3 +50,4 @@ The levels Σₙ and Πₙ of the formulas of Peano arithmetic, and formulas wit
 - `[WHY]` `true_for_all_values`: a formula with free variables is in the extension if it is true for all points in the place of the variables of a list. By induction on the list:
   ∀y. c is then in the extension, and from it c.
 - `[WHY]` `list_induction` is proved in its file and not with `K.least_induction`: that a longer list is a set needs that y has a quotation.
+- `[WHY]` pi_truth(0) is Σ₁ and has no quantifier for a move, so `pi_truth_has_level` speaks of n + 1: pi_truth(n + 1) is Π₍ₙ₊₂₎.

@@ -15,8 +15,5 @@ Example 2 of arXiv:2403.12272: the product of two polynomials is a polynomial, b
 - `[WHY]` The bound names of `product_equations` are f and g, also in the proof of `equation_value`: the pedestal compares formulas with their names.
 - That p(f, g) is *the* product needs no other theorem: PA proves f · g = p(f, g), and p(f, g) is one of the polynomials.
 
-Not done: the verification inside PA, ∀x, y [s(x, y) : Product(x, y)]. The selector is verified in MKTDS. Missing for PA are
-(1) formulas of PA for "x is the number of a polynomial" and for the product, for example by new rules of `mktds_judgements.ML`;
-(2) the proofs of these files once more for the points of a complete extension, also for polynomials that no numeral names: sums, multiples and products of Horner forms by induction inside the
-extension, with `detachment` and `instance` as steps of proofs and `mktds_extension_numeral_sums.ML` for the coefficients.
-Then the least proof, as in `mktds_consistency_selector.ML`, would be the selector as a formula of PA.
+The verification inside PA is in `mktds_inner_product_selector.ML`, with another selector: the least pair of a product and its proof, as a formula of PA
+(`mktds_inner_polynomials.ML.dev.md`).

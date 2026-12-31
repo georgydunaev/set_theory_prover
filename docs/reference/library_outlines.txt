@@ -152,6 +152,7 @@ analysis/endless_run | Integral curves that last forever
 analysis/cluster_points | Bounded sets in K^n have cluster points
 analysis/cluster_sequence | Bounded sequences have cluster points
 analysis/dense_points | A dense sequence of points of K^n
+analysis/listed_combinations | A dense sequence from sums of multiples of given vectors
 analysis/uniform_on_balls | Continuity that is uniform on balls
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
@@ -206,6 +207,7 @@ integration/almost_all | Statements that hold almost everywhere
 integration/square_functionals | A functional bounded in the mean square has a density
 integration/bounded_functionals | Local densities of a functional bounded in the mean
 integration/bounded_density | The dual of L^1
+integration/sign_function | The sign of a measurable function
 integration/bounded_multiplier | Products with a bounded function
 integration/integrable_growth | Integrability from cut-offs with bounded integrals
 integration/tested_by_bumps | Functions that are 0 when tested with bumps
@@ -596,6 +598,8 @@ functional_analysis/full_support | Kernels and measures with full support
 functional_analysis/simon_criterion | Simon's criterion for kernels
 functional_analysis/linear_samples | A functional from its values at a dense sequence
 functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
+functional_analysis/mean_space | L^1 as a normed space
+functional_analysis/mean_space_dense | L^1 has a dense sequence
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
@@ -1176,6 +1180,7 @@ mktds/mktds_evaluation_truth | A list that gives values to all variables
 mktds/mktds_evaluation_levels | The moves that win for a formula
 mktds/mktds_sigma_truth | Truth formulas for Σₙ and Πₙ
 sigma_truth(n) is a formula Σₙ₊₁ of Peano arithmetic: "the formula Σₙ with this number is true at this list of values".
+mktds/mktds_pi_truth_level | The level of the truth formula for Πₙ
 mktds/mktds_variable_lists | Lists of variables
 mktds/mktds_sigma_truth_in_arithmetic | Peano arithmetic proves that these truth formulas are right
 For each formula c of the level Σₙ, also with free variables, Peano arithmetic proves: sigma_truth(n) is true of c and the list of its variables exactly if c. This is Proposition 1 of the article.
@@ -1187,6 +1192,9 @@ One primitive recursive function gives for each formula p a proof in Peano arith
 mktds/mktds_inner_proofs | Proofs written out as terms, checked inside Peano arithmetic
 mktds/mktds_inner_induction | Example 1 in Peano arithmetic
 Peano arithmetic proves for all formulas p at once: an explicit term is a proof of complete induction for p.
+mktds/mktds_code_numbers | Numbers of codes in Peano arithmetic
+mktds/mktds_induction_for_codes | Example 1 with the formula alone
+Peano arithmetic proves: for each number p of a code there are a second variable y and the formula e, p with y for x, and an explicit term is a proof of complete induction for them.
 mktds/mktds_chain_recursion | Recursion along a chain
 mktds/mktds_polynomials | Polynomials
 A polynomial is a term of Peano arithmetic: a sum of numerals times powers of one variable.
@@ -1195,6 +1203,12 @@ mktds/mktds_horner_sums | Sums of polynomials
 mktds/mktds_polynomial_forms | From a polynomial to its Horner form and back
 mktds/mktds_polynomial_products | Example 2: products of polynomials
 One primitive recursive function gives the product p of two polynomials f and g, another a proof in Peano arithmetic of f · g = p.
+mktds/mktds_inner_polynomials | Polynomials in Peano arithmetic
+A formula of Peano arithmetic says "this is the number of a polynomial": some finite set shows how the polynomial is built from powers of the variable and numerals.
+mktds/mktds_inner_polynomial_sums | Sums and multiples of polynomials in a complete extension
+mktds/mktds_inner_product_selector | Example 2 in Peano arithmetic
+Peano arithmetic proves for all numbers y and z of polynomials: y · z = u has a proof for the number u of some polynomial. The selector takes the least pair of such a number and its proof.
+mktds/mktds_recognised_polynomials | The terms that the formula for polynomials describes
 mktds/mktds_set_provability | ZF proves its own consistency scheme
 For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom

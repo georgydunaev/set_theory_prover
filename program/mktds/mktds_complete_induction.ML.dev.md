@@ -1,4 +1,4 @@
-# program/mktds/mktds_explicit_proofs.ML, mktds_complete_induction.ML, mktds_shared_programs.ML, mktds_induction_selector.ML, mktds_inner_proofs.ML, mktds_inner_induction.ML
+# program/mktds/mktds_explicit_proofs.ML, mktds_complete_induction.ML, mktds_shared_programs.ML, mktds_induction_selector.ML, mktds_inner_proofs.ML, mktds_inner_induction.ML, mktds_code_numbers.ML, mktds_induction_for_codes.ML
 
 Example 1 of Artemov's article: complete induction for each formula, its selector, and the check of the selector inside PA. Words (point, reading, numeral):
 `mktds_complete_extensions.ML.dev.md`.
@@ -17,3 +17,11 @@ Example 1 of Artemov's article: complete induction for each formula, its selecto
 - `[WHY]` The term of PA is written out in the theorem and has no symbol of its own: with a symbol of five arguments the reading of `code_is_proof_of` failed, and the cause was not looked for.
 - `mktds_shared_programs.ML`: `[WHY]` run_for (`mktds_program_steps.ML`) writes the whole program in each step, which is too slow for this term. Here a program is only
   known to exist for each part, and equal parts are used once.
+
+## The formula alone inside PA
+
+- "p is the number of a code" says: each finite set that contains, up to p, what the rules for codes build, contains p. `[WHY]` The usual formula, "some finite list builds p", needs that two
+  lists can be joined. With "each finite set" the induction is one use of the definition: the set of the n ≤ p for which the claim holds exists by `sets_by`.
+- `[WHY]` No judgement says "is a code": the rules for axioms take any tree. But "y is not free in p" has rules only for variables, constants, applications and quantifiers, so the theorem needs a condition on p.
+- `[WHY]` y is a name greater than p + x + d_. So y is neither x nor d_, and it differs from each name in p, because a part is less than the whole.
+- `codes_have_code_numbers` shows that the condition on p leaves out no code. The converse, that only codes meet it, is not stated.
