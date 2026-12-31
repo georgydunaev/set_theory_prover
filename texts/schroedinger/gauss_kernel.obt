@@ -5,10 +5,12 @@
 #
 #   shifted_rows_value   <V(-x) rho, V(-y) rho> = h(x - y) for each real function w of L^2 with the class rho and the correlation h
 #   heat_kernel_value    the formula above
+#   gaussian_bounds      d(t) g_t(x - y) <= p(t, x, y) <= g_t(x - y) / d(t) for the kernel p of e^(-t(-L + V)), where |V| <= M and d(t) = e^(-Mt)
 #
 # Proof: gauss_convolution.obt gives the integral of g_s(z - x) g_s(z - y), s = t/2, over z. [WHY] The formula holds for all x and y, not only outside of a null set.
 use "heat_family.obt";
 use "gauss_convolution.obt";
+use "perturbed_kernel.obt";
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (E : NormedSpace (cf_reals Z)) (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z))))) (w : BumpIntegral (cf_reals Z) E J) (iv : TranslationInvariant (cf_reals Z) E J)
@@ -102,4 +104,15 @@ let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
 Schema heat_kernel_value (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) : (rpart (B ((V (gneg (vecs F) x)) (rho (half * t))) ((V (gneg (vecs F) y)) (rho (half * t))))) = (gauss t) (gadd (vecs F) x (gneg (vecs F) y)) :=
   ((fn (h0 : 0 < half * t) => (shifted_rows_value em Z complete rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws V jV (gauss (half * t)) (gauss t) (rho (half * t)) (fst (snd (fst (rows (half * t) h0)))) (snd (snd (fst (rows (half * t) h0))))
     (heat_correlation em K complete d i J v cc cl un ux uq up cns uxs a ja t t0 r) x y)) (fmul_pos K half t (fhalf_pos K) t0)) ;
+End ;
+
+Section (Z : ComplexField) (E : NormedSpace (cf_reals Z)) (rpart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (G : AbelianGroup) (B : (Form G (additive (cf_ring Z)))) (V : (Pi (c : (el (vecs E))) -> (Map G G)))
+  (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (d : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (kk : (Pi (t : (rel (ring (cf_reals Z)))) (x : (el (vecs E))) -> (el G))) (g : (Pi (t : (rel (ring (cf_reals Z)))) -> (NumFun (cf_reals Z) (el (vecs E))))) ;
+open normed_signs (cf_reals Z) ;
+let X := (el (vecs E)) ;
+let q t x y := (rpart (B ((V (gneg (vecs E) x)) (rho (half * t))) ((V (gneg (vecs E) y)) (rho (half * t))))) ;
+let less x y := (gadd (vecs E) x (gneg (vecs E) y)) ;
+Schema gaussian_bounds (b : (KernelBetween Z E rpart G B V rho d kk)) (e : (Forall (t : Scalar) (t0 : 0 < t) (x y : X) -> q t x y = (g t) (less x y))) (t : Scalar) (t0 : 0 < t) (x y : X) :
+    Both ((d t) * ((g t) (less x y)) <= (rpart (kernelOf Z X G B kk t x y))) ((rpart (kernelOf Z X G B kk t x y)) <= (inv (d t)) * ((g t) (less x y))) :=
+  (transport Scalar (r. (Both ((d t) * r <= (rpart (kernelOf Z X G B kk t x y))) ((rpart (kernelOf Z X G B kk t x y)) <= (inv (d t)) * r))) (q t x y) ((g t) (less x y)) (e t t0 x y) (b t t0 x y)) ;
 End ;
