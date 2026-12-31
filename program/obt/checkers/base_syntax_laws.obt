@@ -1,0 +1,283 @@
+# program/obt/checkers/base_syntax_laws.obt
+# Laws of the language of BASE as base_checker.obt writes it: its test of equality is right, and closed formulas stay closed when
+# terms and formulas are put into them. Used in base_checker_correct.obt.
+use "base_checker.obt";
+use "../std/bool_laws.obt";
+
+Section ;
+
+Schema map_eq2 (A B C : type) (g(a : A) (b : B) : C) (a c : A) (b d : B) (e : (Id A a c)) (k : (Id B b d)) : (Id C (g a b) (g c d))
+  := (trans C (g a b) (g c b) (g c d) (map_eq A C (z. (g z b)) a c e) (map_eq B C (z. (g c z)) b d k)) ;
+
+# ==== case distinctions, without the hypotheses of an induction ====
+
+Schema form_cases (P(p : Form) : type) (c1 : (P bot)) (c2(s : Term) (t : Term) : (P (isin s t))) (c3(s : Term) (t : Term) : (P (equals s t)))
+    (c4(p : Form) (q : Form) : (P (imp p q))) (c5(p : Form) : (P (all p))) (c6(m : String) (ts : (List Term)) : (P (meta m ts))) (p : Form) : (P p)
+  := (form_rec (p. (P p)) (t. Unit) (ts. Unit) c1 (s. t. i. j. (c2 s t)) (s. t. i. j. (c3 s t)) (p. q. i. j. (c4 p q)) (p. i. (c5 p)) (m. ts. i. (c6 m ts))
+       (n. star) (x. star) (t. i. star) (p. i. star) star (t. ts. i. j. star) p) ;
+
+Schema term_cases (Q(t : Term) : type) (c7(n : Nat) : (Q (bound n))) (c8(x : String) : (Q (free x))) (c9(t : Term) : (Q (choice t))) (c10(p : Form) : (Q (compr p))) (t : Term) : (Q t)
+  := (term_rec (p. Unit) (t. (Q t)) (ts. Unit) star (s. t. i. j. star) (s. t. i. j. star) (p. q. i. j. star) (p. i. star) (m. ts. i. star)
+       (n. (c7 n)) (x. (c8 x)) (t. i. (c9 t)) (p. i. (c10 p)) star (t. ts. i. j. star) t) ;
+
+# ==== the test of equality ====
+
+Schema same_forms (p : Form) : (Pi (q : Form) (h : (Holds (eqForm p q))) -> (Id Form p q))
+  := (form_rec (p. (Pi (q : Form) (h : (Holds (eqForm p q))) -> (Id Form p q)))
+         (t. (Pi (q : Term) (h : (Holds (eqTerm t q))) -> (Id Term t q)))
+         (ts. (Pi (q : (List Term)) (h : (Holds (eqTerms ts q))) -> (Id (List Term) ts q)))
+       (fn (q : Form) => (form_cases (q. (Pi (h : (Holds (eqForm bot q))) -> (Id Form bot q)))
+           (fn (h : (Holds true)) => (refl bot))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form bot (isin b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form bot (equals b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form bot (imp b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Form bot (all b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form bot (meta b1 b2)) h))) q))
+       (a1. a2. i1. i2. (fn (q : Form) => (form_cases (q. (Pi (h : (Holds (eqForm (isin a1 a2) q))) -> (Id Form (isin a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id Form (isin a1 a2) bot) h))
+           (b1. b2. (fn (h : (Holds (andb (eqTerm a1 b1) (eqTerm a2 b2)))) =>
+             (map_eq2 Term Term Form (y. z. (isin y z)) a1 b1 a2 b2 (i1 b1 (and_left (eqTerm a1 b1) (eqTerm a2 b2) h)) (i2 b2 (and_right (eqTerm a1 b1) (eqTerm a2 b2) h)))))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (isin a1 a2) (equals b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (isin a1 a2) (imp b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Form (isin a1 a2) (all b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (isin a1 a2) (meta b1 b2)) h))) q)))
+       (a1. a2. i1. i2. (fn (q : Form) => (form_cases (q. (Pi (h : (Holds (eqForm (equals a1 a2) q))) -> (Id Form (equals a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id Form (equals a1 a2) bot) h))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (equals a1 a2) (isin b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds (andb (eqTerm a1 b1) (eqTerm a2 b2)))) =>
+             (map_eq2 Term Term Form (y. z. (equals y z)) a1 b1 a2 b2 (i1 b1 (and_left (eqTerm a1 b1) (eqTerm a2 b2) h)) (i2 b2 (and_right (eqTerm a1 b1) (eqTerm a2 b2) h)))))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (equals a1 a2) (imp b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Form (equals a1 a2) (all b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (equals a1 a2) (meta b1 b2)) h))) q)))
+       (a1. a2. i1. i2. (fn (q : Form) => (form_cases (q. (Pi (h : (Holds (eqForm (imp a1 a2) q))) -> (Id Form (imp a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id Form (imp a1 a2) bot) h))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (imp a1 a2) (isin b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (imp a1 a2) (equals b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds (andb (eqForm a1 b1) (eqForm a2 b2)))) =>
+             (map_eq2 Form Form Form (y. z. (imp y z)) a1 b1 a2 b2 (i1 b1 (and_left (eqForm a1 b1) (eqForm a2 b2) h)) (i2 b2 (and_right (eqForm a1 b1) (eqForm a2 b2) h)))))
+           (b1. (fn (h : (Holds false)) => (never (Id Form (imp a1 a2) (all b1)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (imp a1 a2) (meta b1 b2)) h))) q)))
+       (a1. i1. (fn (q : Form) => (form_cases (q. (Pi (h : (Holds (eqForm (all a1) q))) -> (Id Form (all a1) q)))
+           (fn (h : (Holds false)) => (never (Id Form (all a1) bot) h))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (all a1) (isin b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (all a1) (equals b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (all a1) (imp b1 b2)) h)))
+           (b1. (fn (h : (Holds (eqForm a1 b1))) => (map_eq Form Form (z. (all z)) a1 b1 (i1 b1 h))))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (all a1) (meta b1 b2)) h))) q)))
+       (a1. a2. i2. (fn (q : Form) => (form_cases (q. (Pi (h : (Holds (eqForm (meta a1 a2) q))) -> (Id Form (meta a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id Form (meta a1 a2) bot) h))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (meta a1 a2) (isin b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (meta a1 a2) (equals b1 b2)) h)))
+           (b1. b2. (fn (h : (Holds false)) => (never (Id Form (meta a1 a2) (imp b1 b2)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Form (meta a1 a2) (all b1)) h)))
+           (b1. b2. (fn (h : (Holds (andb (eqString a1 b1) (eqTerms a2 b2)))) =>
+             (map_eq2 String (List Term) Form (y. z. (meta y z)) a1 b1 a2 b2 ((same_strings a1 b1) (and_left (eqString a1 b1) (eqTerms a2 b2) h)) (i2 b2 (and_right (eqString a1 b1) (eqTerms a2 b2) h))))) q)))
+       (a1. (fn (q : Term) => (term_cases (q. (Pi (h : (Holds (eqTerm (bound a1) q))) -> (Id Term (bound a1) q)))
+           (b1. (fn (h : (Holds (eqNat a1 b1))) => (map_eq Nat Term (z. (bound z)) a1 b1 ((same_numbers a1) b1 h))))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (bound a1) (free b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (bound a1) (choice b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (bound a1) (compr b1)) h))) q)))
+       (a1. (fn (q : Term) => (term_cases (q. (Pi (h : (Holds (eqTerm (free a1) q))) -> (Id Term (free a1) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (free a1) (bound b1)) h)))
+           (b1. (fn (h : (Holds (eqString a1 b1))) => (map_eq String Term (z. (free z)) a1 b1 ((same_strings a1 b1) h))))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (free a1) (choice b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (free a1) (compr b1)) h))) q)))
+       (a1. i1. (fn (q : Term) => (term_cases (q. (Pi (h : (Holds (eqTerm (choice a1) q))) -> (Id Term (choice a1) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (choice a1) (bound b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (choice a1) (free b1)) h)))
+           (b1. (fn (h : (Holds (eqTerm a1 b1))) => (map_eq Term Term (z. (choice z)) a1 b1 (i1 b1 h))))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (choice a1) (compr b1)) h))) q)))
+       (a1. i1. (fn (q : Term) => (term_cases (q. (Pi (h : (Holds (eqTerm (compr a1) q))) -> (Id Term (compr a1) q)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (compr a1) (bound b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (compr a1) (free b1)) h)))
+           (b1. (fn (h : (Holds false)) => (never (Id Term (compr a1) (choice b1)) h)))
+           (b1. (fn (h : (Holds (eqForm a1 b1))) => (map_eq Form Term (z. (compr z)) a1 b1 (i1 b1 h)))) q)))
+       (fn (q : (List Term)) => (list_rec Term (q. (Pi (h : (Holds (eqTerms (nil Term) q))) -> (Id (List Term) (nil Term) q)))
+           (fn (h : (Holds true)) => (refl (nil Term)))
+           (t. ts. i. (fn (h : (Holds false)) => (never (Id (List Term) (nil Term) (cons Term t ts)) h))) q))
+       (a1. a2. i1. i2. (fn (q : (List Term)) => (list_rec Term (q. (Pi (h : (Holds (eqTerms (cons Term a1 a2) q))) -> (Id (List Term) (cons Term a1 a2) q)))
+           (fn (h : (Holds false)) => (never (Id (List Term) (cons Term a1 a2) (nil Term)) h))
+           (b1. b2. i. (fn (h : (Holds (andb (eqTerm a1 b1) (eqTerms a2 b2)))) =>
+             (map_eq2 Term (List Term) (List Term) (y. z. (cons Term y z)) a1 b1 a2 b2 (i1 b1 (and_left (eqTerm a1 b1) (eqTerms a2 b2) h)) (i2 b2 (and_right (eqTerm a1 b1) (eqTerms a2 b2) h))))) q))) p) ;
+
+Schema same_form (p q : Form) (h : (Holds (sameForm p q))) : (Id Form p q) := ((same_forms p) q h) ;
+
+End ;
+
+# ==== mapForm: what a change of the variables keeps ====
+
+# R c e d: under d binders, a formula with c binders around it becomes one with e binders around it
+Section (b(k : Nat) (n : Nat) : Term) (f(k : Nat) (x : String) : Term) (R(c : Nat) (e : Nat) (d : Nat) : type)
+    (up(c : Nat) (e : Nat) (d : Nat) (r : (R c e d)) : (R (succ c) (succ e) (succ d)))
+    (hb(c : Nat) (e : Nat) (d : Nat) (n : Nat) (r : (R c e d)) (h : (Holds (lt n c))) : (Holds (closedTerm e (b d n))))
+    (hf(c : Nat) (e : Nat) (d : Nat) (x : String) (r : (R c e d)) : (Holds (closedTerm e (f d x)))) ;
+let F d p := (mapForm (k. n. (b k n)) (k. x. (f k x)) d p) ;
+let T d t := (mapTerm (k. n. (b k n)) (k. x. (f k x)) d t) ;
+let L d ts := (mapTerms (k. n. (b k n)) (k. x. (f k x)) d ts) ;
+let KeepsForm p := (Pi (c e d : Nat) (r : (R c e d)) (h : (Holds (closedForm c p))) -> (Holds (closedForm e (F d p)))) ;
+let KeepsTerm t := (Pi (c e d : Nat) (r : (R c e d)) (h : (Holds (closedTerm c t))) -> (Holds (closedTerm e (T d t)))) ;
+let KeepsTerms ts := (Pi (c e d : Nat) (r : (R c e d)) (h : (Holds (closedTerms c ts))) -> (Holds (closedTerms e (L d ts)))) ;
+
+Schema map_closed_form (p : Form) : (KeepsForm p)
+  := (form_rec (p. (KeepsForm p)) (t. (KeepsTerm t)) (ts. (KeepsTerms ts))
+       (fn (c e d : Nat) (r : (R c e d)) (h : (Holds true)) => h)
+       (s. t. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedTerm c s) (closedTerm c t)))) =>
+           (and_intro (closedTerm e (T d s)) (closedTerm e (T d t)) (i c e d r (and_left (closedTerm c s) (closedTerm c t) h)) (j c e d r (and_right (closedTerm c s) (closedTerm c t) h)))))
+       (s. t. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedTerm c s) (closedTerm c t)))) =>
+           (and_intro (closedTerm e (T d s)) (closedTerm e (T d t)) (i c e d r (and_left (closedTerm c s) (closedTerm c t) h)) (j c e d r (and_right (closedTerm c s) (closedTerm c t) h)))))
+       (p. q. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedForm c p) (closedForm c q)))) =>
+           (and_intro (closedForm e (F d p)) (closedForm e (F d q)) (i c e d r (and_left (closedForm c p) (closedForm c q) h)) (j c e d r (and_right (closedForm c p) (closedForm c q) h)))))
+       (p. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedForm (succ c) p))) => (i (succ c) (succ e) (succ d) (up c e d r) h)))
+       (m. ts. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedTerms c ts))) => (i c e d r h)))
+       (n. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (lt n c))) => (hb c e d n r h)))
+       (x. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds true)) => (hf c e d x r)))
+       (t. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedTerm c t))) => (i c e d r h)))
+       (p. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedForm (succ c) p))) => (i (succ c) (succ e) (succ d) (up c e d r) h)))
+       (fn (c e d : Nat) (r : (R c e d)) (h : (Holds true)) => h)
+       (t. ts. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedTerm c t) (closedTerms c ts)))) =>
+           (and_intro (closedTerm e (T d t)) (closedTerms e (L d ts)) (i c e d r (and_left (closedTerm c t) (closedTerms c ts) h)) (j c e d r (and_right (closedTerm c t) (closedTerms c ts) h))))) p) ;
+
+Schema map_closed_term (t : Term) : (KeepsTerm t)
+  := (term_rec (p. (KeepsForm p)) (t. (KeepsTerm t)) (ts. (KeepsTerms ts))
+       (fn (c e d : Nat) (r : (R c e d)) (h : (Holds true)) => h)
+       (s. t. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedTerm c s) (closedTerm c t)))) =>
+           (and_intro (closedTerm e (T d s)) (closedTerm e (T d t)) (i c e d r (and_left (closedTerm c s) (closedTerm c t) h)) (j c e d r (and_right (closedTerm c s) (closedTerm c t) h)))))
+       (s. t. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedTerm c s) (closedTerm c t)))) =>
+           (and_intro (closedTerm e (T d s)) (closedTerm e (T d t)) (i c e d r (and_left (closedTerm c s) (closedTerm c t) h)) (j c e d r (and_right (closedTerm c s) (closedTerm c t) h)))))
+       (p. q. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedForm c p) (closedForm c q)))) =>
+           (and_intro (closedForm e (F d p)) (closedForm e (F d q)) (i c e d r (and_left (closedForm c p) (closedForm c q) h)) (j c e d r (and_right (closedForm c p) (closedForm c q) h)))))
+       (p. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedForm (succ c) p))) => (i (succ c) (succ e) (succ d) (up c e d r) h)))
+       (m. ts. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedTerms c ts))) => (i c e d r h)))
+       (n. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (lt n c))) => (hb c e d n r h)))
+       (x. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds true)) => (hf c e d x r)))
+       (t. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedTerm c t))) => (i c e d r h)))
+       (p. i. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (closedForm (succ c) p))) => (i (succ c) (succ e) (succ d) (up c e d r) h)))
+       (fn (c e d : Nat) (r : (R c e d)) (h : (Holds true)) => h)
+       (t. ts. i. j. (fn (c e d : Nat) (r : (R c e d)) (h : (Holds (andb (closedTerm c t) (closedTerms c ts)))) =>
+           (and_intro (closedTerm e (T d t)) (closedTerms e (L d ts)) (i c e d r (and_left (closedTerm c t) (closedTerms c ts) h)) (j c e d r (and_right (closedTerm c t) (closedTerms c ts) h))))) t) ;
+
+End ;
+
+# If f changes no name y, unless A fails and y is x, then a formula without x stays as it is.
+Section (A : type) ;
+
+Schema maybe_left (a b : Bool) (o : (Sum A (Fails (orb a b)))) : (Sum A (Fails a))
+  := (sum_rec (v. (Sum A (Fails a))) (u. (inl A (Fails a) u)) (h. (inr A (Fails a) (or_fails_left a b h))) o) ;
+
+Schema maybe_right (a b : Bool) (o : (Sum A (Fails (orb a b)))) : (Sum A (Fails b))
+  := (sum_rec (v. (Sum A (Fails b))) (u. (inl A (Fails b) u)) (h. (inr A (Fails b) (or_fails_right a b h))) o) ;
+
+End ;
+
+Section (A : type) (x : String) (f(k : Nat) (y : String) : Term) (hf(k : Nat) (y : String) (o : (Sum A (Fails (eqString x y)))) : (Id Term (f k y) (free y))) ;
+let F d p := (mapForm (k. n. (bound n)) (k. x. (f k x)) d p) ;
+let T d t := (mapTerm (k. n. (bound n)) (k. x. (f k x)) d t) ;
+let L d ts := (mapTerms (k. n. (bound n)) (k. x. (f k x)) d ts) ;
+
+Schema map_same_form (p : Form) : (Pi (d : Nat) (o : (Sum A (Fails (occursForm x p)))) -> (Id Form (F d p) p))
+  := (form_rec (p. (Pi (d : Nat) (o : (Sum A (Fails (occursForm x p)))) -> (Id Form (F d p) p)))
+         (t. (Pi (d : Nat) (o : (Sum A (Fails (occursTerm x t)))) -> (Id Term (T d t) t)))
+         (ts. (Pi (d : Nat) (o : (Sum A (Fails (occursTerms x ts)))) -> (Id (List Term) (L d ts) ts)))
+       (fn (d : Nat) (o : (Sum A (Fails false))) => (refl bot))
+       (s. t. i. j. (fn (d : Nat) (o : (Sum A (Fails (orb (occursTerm x s) (occursTerm x t))))) =>
+           (map_eq2 Term Term Form (y. z. (isin y z)) (T d s) s (T d t) t
+             (i d (maybe_left A (occursTerm x s) (occursTerm x t) o)) (j d (maybe_right A (occursTerm x s) (occursTerm x t) o)))))
+       (s. t. i. j. (fn (d : Nat) (o : (Sum A (Fails (orb (occursTerm x s) (occursTerm x t))))) =>
+           (map_eq2 Term Term Form (y. z. (equals y z)) (T d s) s (T d t) t
+             (i d (maybe_left A (occursTerm x s) (occursTerm x t) o)) (j d (maybe_right A (occursTerm x s) (occursTerm x t) o)))))
+       (p. q. i. j. (fn (d : Nat) (o : (Sum A (Fails (orb (occursForm x p) (occursForm x q))))) =>
+           (map_eq2 Form Form Form (y. z. (imp y z)) (F d p) p (F d q) q
+             (i d (maybe_left A (occursForm x p) (occursForm x q) o)) (j d (maybe_right A (occursForm x p) (occursForm x q) o)))))
+       (p. i. (fn (d : Nat) (o : (Sum A (Fails (occursForm x p)))) => (map_eq Form Form (z. (all z)) (F (succ d) p) p (i (succ d) o))))
+       (m. ts. i. (fn (d : Nat) (o : (Sum A (Fails (occursTerms x ts)))) => (map_eq (List Term) Form (z. (meta m z)) (L d ts) ts (i d o))))
+       (n. (fn (d : Nat) (o : (Sum A (Fails false))) => (refl (bound n))))
+       (y. (fn (d : Nat) (o : (Sum A (Fails (eqString x y)))) => (hf d y o)))
+       (t. i. (fn (d : Nat) (o : (Sum A (Fails (occursTerm x t)))) => (map_eq Term Term (z. (choice z)) (T d t) t (i d o))))
+       (p. i. (fn (d : Nat) (o : (Sum A (Fails (occursForm x p)))) => (map_eq Form Term (z. (compr z)) (F (succ d) p) p (i (succ d) o))))
+       (fn (d : Nat) (o : (Sum A (Fails false))) => (refl (nil Term)))
+       (t. ts. i. j. (fn (d : Nat) (o : (Sum A (Fails (orb (occursTerm x t) (occursTerms x ts))))) =>
+           (map_eq2 Term (List Term) (List Term) (y. z. (cons Term y z)) (T d t) t (L d ts) ts
+             (i d (maybe_left A (occursTerm x t) (occursTerms x ts) o)) (j d (maybe_right A (occursTerm x t) (occursTerms x ts) o))))) p) ;
+
+End ;
+
+Section ;
+
+# nothing is put in place of anything
+Schema put_nothing (p : Form) : (Id Form (put (nil String) (nil Term) p) p)
+  := ((map_same_form Unit "" (d. x. (valueOf (nil String) (nil Term) d x)) (k. y. o. (refl (free y))) p) 0 (inl Unit (Fails (occursForm "" p)) star)) ;
+
+# a formula without the name x
+Schema abstract_nothing (x : String) (p : Form) (h : (Fails (occursForm x p))) : (Id Form (abstract x p) p)
+  := ((map_same_form Empty x (d. y. (ite Term (eqString x y) (bound d) (free y)))
+        (k. y. o. (ite_false Term (eqString x y) (bound k) (free y) (sum_rec (v. (Fails (eqString x y))) (v. (absurd (w. (Fails (eqString x y))) v)) (h. h) o))) p)
+      0 (inr Empty (Fails (occursForm x p)) h)) ;
+
+# ==== closed formulas ====
+
+Schema shift_closed (t : Term) (c e : Nat) (h : (Holds (closedTerm c t))) : (Holds (closedTerm (plus c e) (shift e t)))
+  := ((map_closed_term (d. n. (ite Term (lt n d) (bound n) (bound (plus n e)))) (d. y. (free y)) (c. k. d. (Id Nat k (plus c e)))
+        (c. k. d. r. (map_eq Nat Nat (z. (succ z)) k (plus c e) r))
+        (c. k. d. n. r. h. (transport (z. (Holds (closedTerm z (ite Term (lt n d) (bound n) (bound (plus n e)))))) (sym Nat k (plus c e) r)
+          (ite_cases Term (t. (Holds (closedTerm (plus c e) t))) (lt n d) (bound n) (bound (plus n e)) (v. ((lt_plus c e) n h)) (v. (lt_plus_both c e n h)))))
+        (c. k. d. x. r. (refl true)) t) c (plus c e) 0 (refl (plus c e)) h) ;
+
+Schema valueOf_closed (xs : (List String)) (c d : Nat) (x : String)
+  : (Pi (ts : (List Term)) (h : (Holds (closedTerms c ts))) -> (Holds (closedTerm (plus d c) (valueOf xs ts d x))))
+  := (list_rec String (xs. (Pi (ts : (List Term)) (h : (Holds (closedTerms c ts))) -> (Holds (closedTerm (plus d c) (valueOf xs ts d x)))))
+       (fn (ts : (List Term)) (h : (Holds (closedTerms c ts))) => (refl true))
+       (y. xs. i. (fn (ts : (List Term)) =>
+         (list_rec Term (ts. (Pi (h : (Holds (closedTerms c ts))) -> (Holds (closedTerm (plus d c) (valueOf (cons String y xs) ts d x)))))
+           (fn (h : (Holds true)) => (refl true))
+           (t. ts. j. (fn (h : (Holds (andb (closedTerm c t) (closedTerms c ts)))) =>
+             (ite_cases Term (t. (Holds (closedTerm (plus d c) t))) (eqString y x) (shift d t) (valueOf xs ts d x)
+               (v. (transport (z. (Holds (closedTerm z (shift d t)))) (plus_comm c d) (shift_closed t c d (and_left (closedTerm c t) (closedTerms c ts) h))))
+               (v. (i ts (and_right (closedTerm c t) (closedTerms c ts) h)))))) ts))) xs) ;
+
+Schema put_closed (xs : (List String)) (ts : (List Term)) (p : Form) (c : Nat) (hs : (Holds (closedTerms c ts))) (h : (Holds (closedForm 0 p)))
+  : (Holds (closedForm c (put xs ts p)))
+  := ((map_closed_form (d. n. (bound n)) (d. x. (valueOf xs ts d x)) (a. e. d. (Sigma (k : (Id Nat a d)) * (Id Nat e (plus d c))))
+        (a. e. d. r. (pair (k. (Id Nat (succ e) (succ (plus d c)))) (map_eq Nat Nat (z. (succ z)) a d (fst r)) (map_eq Nat Nat (z. (succ z)) e (plus d c) (snd r))))
+        (a. e. d. n. r. h. (transport (z. (Holds (lt n z))) (sym Nat e (plus d c) (snd r)) ((lt_plus d c) n (transport (z. (Holds (lt n z))) (fst r) h))))
+        (a. e. d. x. r. (transport (z. (Holds (closedTerm z (valueOf xs ts d x)))) (sym Nat e (plus d c) (snd r)) ((valueOf_closed xs c d x) ts hs))) p)
+      0 c 0 (pair (k. (Id Nat c c)) (refl 0) (refl c)) h) ;
+
+Schema abstract_closed (x : String) (p : Form) (h : (Holds (closedForm 0 p))) : (Holds (closedForm 1 (abstract x p)))
+  := ((map_closed_form (d. n. (bound n)) (d. y. (ite Term (eqString x y) (bound d) (free y))) (a. e. d. (Sigma (k : (Id Nat a d)) * (Id Nat e (plus d 1))))
+        (a. e. d. r. (pair (k. (Id Nat (succ e) (succ (plus d 1)))) (map_eq Nat Nat (z. (succ z)) a d (fst r)) (map_eq Nat Nat (z. (succ z)) e (plus d 1) (snd r))))
+        (a. e. d. n. r. h. (transport (z. (Holds (lt n z))) (sym Nat e (plus d 1) (snd r)) ((lt_plus d 1) n (transport (z. (Holds (lt n z))) (fst r) h))))
+        (a. e. d. y. r. (transport (z. (Holds (closedTerm z (ite Term (eqString x y) (bound d) (free y))))) (sym Nat e (plus d 1) (snd r))
+          (ite_cases Term (t. (Holds (closedTerm (plus d 1) t))) (eqString x y) (bound d) (free y)
+            (v. (transport (z. (Holds (lt d z))) (plus_comm 1 d) (lt_succ d))) (v. (refl true))))) p)
+      0 1 0 (pair (k. (Id Nat 1 1)) (refl 0) (refl 1)) h) ;
+
+End ;
+
+Section (m : String) (xs : (List String)) (body : Form) (hb : (Holds (closedForm 0 body))) ;
+let F p := (putMeta m xs body p) ;
+let T t := (putMetaTerm m xs body t) ;
+let L ts := (putMetaTerms m xs body ts) ;
+
+Schema putMeta_closed (p : Form) : (Pi (d : Nat) (h : (Holds (closedForm d p))) -> (Holds (closedForm d (F p))))
+  := (form_rec (p. (Pi (d : Nat) (h : (Holds (closedForm d p))) -> (Holds (closedForm d (F p)))))
+         (t. (Pi (d : Nat) (h : (Holds (closedTerm d t))) -> (Holds (closedTerm d (T t)))))
+         (ts. (Pi (d : Nat) (h : (Holds (closedTerms d ts))) -> (Holds (closedTerms d (L ts)))))
+       (fn (d : Nat) (h : (Holds true)) => h)
+       (s. t. i. j. (fn (d : Nat) (h : (Holds (andb (closedTerm d s) (closedTerm d t)))) =>
+           (and_intro (closedTerm d (T s)) (closedTerm d (T t)) (i d (and_left (closedTerm d s) (closedTerm d t) h)) (j d (and_right (closedTerm d s) (closedTerm d t) h)))))
+       (s. t. i. j. (fn (d : Nat) (h : (Holds (andb (closedTerm d s) (closedTerm d t)))) =>
+           (and_intro (closedTerm d (T s)) (closedTerm d (T t)) (i d (and_left (closedTerm d s) (closedTerm d t) h)) (j d (and_right (closedTerm d s) (closedTerm d t) h)))))
+       (p. q. i. j. (fn (d : Nat) (h : (Holds (andb (closedForm d p) (closedForm d q)))) =>
+           (and_intro (closedForm d (F p)) (closedForm d (F q)) (i d (and_left (closedForm d p) (closedForm d q) h)) (j d (and_right (closedForm d p) (closedForm d q) h)))))
+       (p. i. (fn (d : Nat) (h : (Holds (closedForm (succ d) p))) => (i (succ d) h)))
+       (n. ts. i. (fn (d : Nat) (h : (Holds (closedTerms d ts))) =>
+         (ite_cases Form (p. (Holds (closedForm d p))) (eqString m n) (put xs (L ts) body) (meta n (L ts)) (v. (put_closed xs (L ts) body d (i d h) hb)) (v. (i d h)))))
+       (n. (fn (d : Nat) (h : (Holds (lt n d))) => h))
+       (x. (fn (d : Nat) (h : (Holds true)) => h))
+       (t. i. (fn (d : Nat) (h : (Holds (closedTerm d t))) => (i d h)))
+       (p. i. (fn (d : Nat) (h : (Holds (closedForm (succ d) p))) => (i (succ d) h)))
+       (fn (d : Nat) (h : (Holds true)) => h)
+       (t. ts. i. j. (fn (d : Nat) (h : (Holds (andb (closedTerm d t) (closedTerms d ts)))) =>
+           (and_intro (closedTerm d (T t)) (closedTerms d (L ts)) (i d (and_left (closedTerm d t) (closedTerms d ts) h)) (j d (and_right (closedTerm d t) (closedTerms d ts) h))))) p) ;
+
+End ;

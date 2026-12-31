@@ -3,6 +3,8 @@ use "logic.mktd3";
 
 section "Conjunction and disjunction of a list of propositions";
 
+type List;
+
 definition ConjList (l : (List Prop)) : Prop :=
   (list_rec Prop (fn (_ : (List Prop)) => Prop) True (fn (P : Prop) (_ : (List Prop)) (rest : Prop) => (And P rest)) l);
 

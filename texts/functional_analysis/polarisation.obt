@@ -360,7 +360,7 @@ Schema normal_from_norms (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (ks : 
       x)) ;
 
 # |x + y|^2 = |x|^2 + |y|^2 gives <x, y> + <y, x> = 0.
-Schema cross_terms (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H K) (gs : Sesquilinear H K iH iK g)
+Schema crossed_terms_sum (K : AbelianGroup) (iH : Map H H) (iK : Map K K) (g : Form H K) (gs : Sesquilinear H K iH iK g)
     (x y : el H) (e : (g (x +_H y)) (x +_H y) =_K (g x) x +_K (g y) y) : (g x) y +_K (g y) x =_K 0_K :=
   (group_cancel K ((g x) x +_K (g y) y) ((g x) y +_K (g y) x) 0_K
     (calc (g x) x +_K (g y) y +_K ((g x) y +_K (g y) x)
@@ -398,11 +398,11 @@ Schema orthogonal_from_pythagoras (K : AbelianGroup) (iH : Map H H) (iK : Map K 
                                   (((snd (snd (snd gs))) x) y)
                                   (((fst (snd (snd gs))) y) x))
                             =_K 0_K
-                                by cross_terms H K iH iK g gs x (iH y) ((((e x) (iH y)) xX) (Yi y yY)))
+                                by crossed_terms_sum H K iH iK g gs x (iH y) ((((e x) (iH y)) xX) (Yi y yY)))
                       =_K 0_K
                           by group_hom_zero K K (r. iK r) (r. s. ((fst (fst ks)) r) s))
                 =_K 0_K  by algebra))
-        =_K 0_K                  by cross_terms H K iH iK g gs x y ((((e x) y) xX) yY)
+        =_K 0_K                  by crossed_terms_sum H K iH iK g gs x y ((((e x) y) xX) yY)
         =_K 0_K +_K 0_K          by sym gzero_left K 0_K))) ;
 
 End ;

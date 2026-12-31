@@ -19,7 +19,7 @@ Section (K : OrderedField) ;
 open scalar_signs K ;
 
 Schema nothing_times (u : Scalar) : 0 * u = 0 := (calc 0 * u = 0 by algebra) ;
-Schema unit_times (u : Scalar) : u = 1 * u := (calc u = 1 * u by algebra) ;
+Schema same_as_one_times (u : Scalar) : u = 1 * u := (calc u = 1 * u by algebra) ;
 
 End ;
 
@@ -333,7 +333,7 @@ Schema resolvent_if_zero (G : Relation E) (l : G 0 0) (s : Complex) (a : (Forall
       (fn (x z : Vec) (g : G x z) => (calc vsub E (s x) z = 0 by a (vsub E (s x) z) = x by sym a x)))
     (exists_intro (d. OperatorBoundedBy E (fn (x : Vec) => x) d) 1_R
       (both (0_R <=_R 1_R) (Forall (x : Vec) -> sqnorm x <=_R 1_R *_R sqnorm x) (fst (fzero_lt_one Reals))
-        (fn (x : Vec) => fle_eq Reals (sqnorm x) (sqnorm x) (sqnorm x) (1_R *_R sqnorm x) (refl (sqnorm x)) (unit_times Reals (sqnorm x)) (fle_refl Reals (sqnorm x)))))) ;
+        (fn (x : Vec) => fle_eq Reals (sqnorm x) (sqnorm x) (sqnorm x) (1_R *_R sqnorm x) (refl (sqnorm x)) (same_as_one_times Reals (sqnorm x)) (fle_refl Reals (sqnorm x)))))) ;
 
 # a self-adjoint A with a dense domain has one value at 0
 Schema dense_one_at_zero (G : Relation E) (t : SelfAdjointGraph E G) (d : DenseDomain E G) (z : Vec) (g : G 0 z) : z = 0 :=

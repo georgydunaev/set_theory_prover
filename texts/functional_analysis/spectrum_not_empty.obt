@@ -381,7 +381,7 @@ open complex_signs Z ;
 
 # The number 2 + |i|^2, for a scalar i.
 # Example: 3 for the imaginary unit i.
-abbrevTerm turnBound (i : Complex) : Scalar := 1 + (sqabs i + 1) ;
+abbrevTerm turnedNumberBound (i : Complex) : Scalar := 1 + (sqabs i + 1) ;
 
 End ;
 
@@ -402,7 +402,7 @@ open complex_signs Z ;
 
 Schema modulus_bound_pos (i : Complex) : 0 <= sqabs i + 1 :=
   fst (fsuccessor_pos (cf_reals Z) (sqabs i) (square_modulus_nonneg Z i)) ;
-Schema turn_bound_nonneg (i : Complex) : 0 <= turnBound Z i :=
+Schema turn_bound_nonneg (i : Complex) : 0 <= turnedNumberBound Z i :=
   fadd_nonneg (cf_reals Z) 1 (sqabs i + 1) (fst (fzero_lt_one (cf_reals Z))) (modulus_bound_pos Z i) ;
 
 End ;
@@ -453,10 +453,10 @@ open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 
 Schema complex_of_bound (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (a b t : Scalar) (h : |a| <= t)
-    (j : |b| <= t) (w : Vec E) : |(m (complexOf Z i a b)) w|_E <= t * (turnBound Z i * |w|_E) :=
+    (j : |b| <= t) (w : Vec E) : |(m (complexOf Z i a b)) w|_E <= t * (turnedNumberBound Z i * |w|_E) :=
   (fle_eq (cf_reals Z) (|a w +_E (m i) (b w)|_E) (|(m (complexOf Z i a b)) w|_E)
     (t * |w|_E + (sqabs i + 1) * (t * |w|_E))
-    (t * (turnBound Z i * |w|_E))
+    (t * (turnedNumberBound Z i * |w|_E))
     (norm_eq (cf_reals Z) E (a w +_E (m i) (b w)) ((m (complexOf Z i a b)) w)
       (eq_sym (Vec E) ((m (complexOf Z i a b)) w) (a w +_E (m i) (b w))
         (complex_applied Z E m l i a b w)))
@@ -475,13 +475,13 @@ Schema complex_of_bound (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Comp
 # |(a + i b) T v - (a' + i b') T v| <= t N M |v| if |a - a'| <= t and |b - b'| <= t
 Schema points_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (T : Fun (cf_reals Z) E E)
     (M : Scalar) (B : BoundedBy (cf_reals Z) E E T M) (a b a' b' t : Scalar) (h : |a - a'| <= t) (j : |b - b'| <= t)
-    : MapsWithin (cf_reals Z) E (((pointMultiple Z E m i T) a) b) (((pointMultiple Z E m i T) a') b') (t * (turnBound Z i * M)) :=
+    : MapsWithin (cf_reals Z) E (((pointMultiple Z E m i T) a) b) (((pointMultiple Z E m i T) a') b') (t * (turnedNumberBound Z i * M)) :=
   (fn (v : Vec E) =>
-    ((fn (t0 : 0 <= t) => fle_eq (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (|(((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v|_E) (t * (turnBound Z i * M) * |v|_E) (t * (turnBound Z i * M) * |v|_E) (norm_eq (cf_reals Z) E ((m (complexOf Z i (a - a') (b - b'))) (T v)) ((((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v) (calc (m (complexOf Z i (a - a') (b - b'))) (T v) =_E (m (complexOf Z i a b -_Z complexOf Z i a' b')) (T v) by eq_map (el (additive (cf_ring Z))) (Vec E) (z. (m z) (T v)) (complexOf Z i (a - a') (b - b')) (complexOf Z i a b -_Z complexOf Z i a' b') (eq_sym (el (additive (cf_ring Z))) (complexOf Z i a b -_Z complexOf Z i a' b') (complexOf Z i (a - a') (b - b')) (complex_of_difference Z i a b a' b')) =_E (((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v by group_hom_sub (additive (cf_ring Z)) (vecs E) (c. (m c) (T v)) (c. d. (((snd (fst l)) c) d) (T v)) (complexOf Z i a b) (complexOf Z i a' b'))) (refl (t * (turnBound Z i * M) * |v|_E)) (fle_trans (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * M) * |v|_E) (complex_of_bound Z E m l i (a - a') (b - b') t h j (T v)) (fle_eq (cf_reals Z) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * |T v|_E)) (t * (turnBound Z i * (M * |v|_E))) (t * (turnBound Z i * M) * |v|_E) (refl (t * (turnBound Z i * |T v|_E))) (calc t * (turnBound Z i * (M * |v|_E)) = t * (turnBound Z i * M) * |v|_E  by algebra) (fmul_le (cf_reals Z) (turnBound Z i * |T v|_E) (turnBound Z i * (M * |v|_E)) t t0 (fmul_le (cf_reals Z) (|T v|_E) (M * |v|_E) (turnBound Z i) (turn_bound_nonneg Z i) (B v))))))
+    ((fn (t0 : 0 <= t) => fle_eq (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (|(((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v|_E) (t * (turnedNumberBound Z i * M) * |v|_E) (t * (turnedNumberBound Z i * M) * |v|_E) (norm_eq (cf_reals Z) E ((m (complexOf Z i (a - a') (b - b'))) (T v)) ((((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v) (calc (m (complexOf Z i (a - a') (b - b'))) (T v) =_E (m (complexOf Z i a b -_Z complexOf Z i a' b')) (T v) by eq_map (el (additive (cf_ring Z))) (Vec E) (z. (m z) (T v)) (complexOf Z i (a - a') (b - b')) (complexOf Z i a b -_Z complexOf Z i a' b') (eq_sym (el (additive (cf_ring Z))) (complexOf Z i a b -_Z complexOf Z i a' b') (complexOf Z i (a - a') (b - b')) (complex_of_difference Z i a b a' b')) =_E (((pointMultiple Z E m i T) a) b) v -_E (((pointMultiple Z E m i T) a') b') v by group_hom_sub (additive (cf_ring Z)) (vecs E) (c. (m c) (T v)) (c. d. (((snd (fst l)) c) d) (T v)) (complexOf Z i a b) (complexOf Z i a' b'))) (refl (t * (turnedNumberBound Z i * M) * |v|_E)) (fle_trans (cf_reals Z) (|(m (complexOf Z i (a - a') (b - b'))) (T v)|_E) (t * (turnedNumberBound Z i * |T v|_E)) (t * (turnedNumberBound Z i * M) * |v|_E) (complex_of_bound Z E m l i (a - a') (b - b') t h j (T v)) (fle_eq (cf_reals Z) (t * (turnedNumberBound Z i * |T v|_E)) (t * (turnedNumberBound Z i * |T v|_E)) (t * (turnedNumberBound Z i * (M * |v|_E))) (t * (turnedNumberBound Z i * M) * |v|_E) (refl (t * (turnedNumberBound Z i * |T v|_E))) (calc t * (turnedNumberBound Z i * (M * |v|_E)) = t * (turnedNumberBound Z i * M) * |v|_E  by algebra) (fmul_le (cf_reals Z) (turnedNumberBound Z i * |T v|_E) (turnedNumberBound Z i * (M * |v|_E)) t t0 (fmul_le (cf_reals Z) (|T v|_E) (M * |v|_E) (turnedNumberBound Z i) (turn_bound_nonneg Z i) (B v))))))
       (fle_trans (cf_reals Z) 0 (|a - a'|) t (fabs_nonneg (cf_reals Z) (a - a')) h))) ;
 Schema points_steady (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) (T : Fun (cf_reals Z) E E)
     (M : Scalar) (B : BoundedBy (cf_reals Z) E E T M)
-    : SteadyFamily (cf_reals Z) E (pointMultiple Z E m i T) (turnBound Z i * M) :=
+    : SteadyFamily (cf_reals Z) E (pointMultiple Z E m i T) (turnedNumberBound Z i * M) :=
   (fn (t s t' s' e : Scalar) (h : |t - t'| <= e) (k : |s - s'| <= e) =>
     points_near Z E m l i T M B t s t' s' e h k) ;
 
@@ -745,7 +745,7 @@ End ;
 # (2 + |i|^2) M: the number L of SteadyFamily for the family (a + i b) T, if M is a bound of T.
 # Example: 9 for the imaginary unit i and M = 3.
 abbrevTerm steadiness (Z : ComplexField) (i : (rel (cf_ring Z))) (M : (rel (ring (cf_reals Z)))) : (rel (ring (cf_reals Z))) :=
-  (rmul (ring (cf_reals Z)) (turnBound Z i) M) ;
+  (rmul (ring (cf_reals Z)) (turnedNumberBound Z i) M) ;
 
 Section (Z : ComplexField) (E : (NormedSpace (cf_reals Z))) ;
 open normed_signs (cf_reals Z) ;
@@ -781,7 +781,7 @@ Schema radius_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (i : Complex) 
   (fn (z : Complex) (g : OnUnitCircle Z i z) =>
     (exists_elim
       (a. g'. (exists_elim
-          (b. j. ((fn (a1 : |a| <= 1) => (fn (b1 : |b| <= 1) (x u u' : Vec E) (e : SolvesAt Z E m (radiusMultiple Z E m T s) z x u) (e' : SolvesAt Z E m (radiusMultiple Z E m T t) z x u') => fle_trans (cf_reals Z) (|u' -_E u|_E) (C * (|t - s| * steadiness Z i M * (C * |x|_E))) (sixteenthPart (cf_reals Z) * |x|_E) (solutions_compare (cf_reals Z) E (((pointMultiple Z E m i T) (a * s)) (b * s)) (((pointMultiple Z E m i T) (a * t)) (b * t)) (linear_compose (cf_reals Z) E E E (m (complexOf Z i (a * t) (b * t))) T (complex_scaling_linear Z E m l (complexOf Z i (a * t) (b * t))) (complex_is_linear Z E m l E m l T k)) C (fst h) ((((snd h) (a * s)) (b * s)) (turned_in_disc (cf_reals Z) a b (fst j) s q s0 sq)) ((((snd h) (a * t)) (b * t)) (turned_in_disc (cf_reals Z) a b (fst j) t q t0 tq)) (|t - s| * steadiness Z i M) (fmul_nonneg (cf_reals Z) (|t - s|) (steadiness Z i M) (fabs_nonneg (cf_reals Z) (t - s)) (fmul_nonneg (cf_reals Z) (turnBound Z i) M (turn_bound_nonneg Z i) M0)) (points_near Z E m l i T M B (a * t) (b * t) (a * s) (b * s) (|t - s|) (parts_distance (cf_reals Z) a a1 t s) (parts_distance (cf_reals Z) b b1 t s)) x u u' (calc u =_E x +_E (m z) ((radiusMultiple Z E m T s) u) by e =_E x +_E (((pointMultiple Z E m i T) (a * s)) (b * s)) u by radius_turned Z E m l i T a b s z (snd j) u) (calc u' =_E x +_E (m z) ((radiusMultiple Z E m T t) u') by e' =_E x +_E (((pointMultiple Z E m i T) (a * t)) (b * t)) u' by radius_turned Z E m l i T a b t z (snd j) u')) (fle_eq (cf_reals Z) (C * (steadiness Z i M * C) * |t - s| * |x|_E) (C * (|t - s| * steadiness Z i M * (C * |x|_E))) (sixteenthPart (cf_reals Z) * |x|_E) (sixteenthPart (cf_reals Z) * |x|_E) (eq_sym Scalar (C * (|t - s| * steadiness Z i M * (C * |x|_E))) (C * (steadiness Z i M * C) * |t - s| * |x|_E) (near_factor Ring C (|t - s|) (steadiness Z i M) (|x|_E))) (refl (sixteenthPart (cf_reals Z) * |x|_E)) (fle_eq (cf_reals Z) (|x|_E * (C * (steadiness Z i M * C) * |t - s|)) (C * (steadiness Z i M * C) * |t - s| * |x|_E) (|x|_E * sixteenthPart (cf_reals Z)) (sixteenthPart (cf_reals Z) * |x|_E) (rmul_comm Ring (|x|_E) (C * (steadiness Z i M * C) * |t - s|)) (rmul_comm Ring (|x|_E) (sixteenthPart (cf_reals Z))) (fmul_le (cf_reals Z) (C * (steadiness Z i M * C) * |t - s|) (sixteenthPart (cf_reals Z)) (|x|_E) (norm_nonneg (cf_reals Z) E x) n)))) (unit_part_bound (cf_reals Z) b a (unit_parts_swap (cf_reals Z) a b (fst j))))
+          (b. j. ((fn (a1 : |a| <= 1) => (fn (b1 : |b| <= 1) (x u u' : Vec E) (e : SolvesAt Z E m (radiusMultiple Z E m T s) z x u) (e' : SolvesAt Z E m (radiusMultiple Z E m T t) z x u') => fle_trans (cf_reals Z) (|u' -_E u|_E) (C * (|t - s| * steadiness Z i M * (C * |x|_E))) (sixteenthPart (cf_reals Z) * |x|_E) (solutions_compare (cf_reals Z) E (((pointMultiple Z E m i T) (a * s)) (b * s)) (((pointMultiple Z E m i T) (a * t)) (b * t)) (linear_compose (cf_reals Z) E E E (m (complexOf Z i (a * t) (b * t))) T (complex_scaling_linear Z E m l (complexOf Z i (a * t) (b * t))) (complex_is_linear Z E m l E m l T k)) C (fst h) ((((snd h) (a * s)) (b * s)) (turned_in_disc (cf_reals Z) a b (fst j) s q s0 sq)) ((((snd h) (a * t)) (b * t)) (turned_in_disc (cf_reals Z) a b (fst j) t q t0 tq)) (|t - s| * steadiness Z i M) (fmul_nonneg (cf_reals Z) (|t - s|) (steadiness Z i M) (fabs_nonneg (cf_reals Z) (t - s)) (fmul_nonneg (cf_reals Z) (turnedNumberBound Z i) M (turn_bound_nonneg Z i) M0)) (points_near Z E m l i T M B (a * t) (b * t) (a * s) (b * s) (|t - s|) (parts_distance (cf_reals Z) a a1 t s) (parts_distance (cf_reals Z) b b1 t s)) x u u' (calc u =_E x +_E (m z) ((radiusMultiple Z E m T s) u) by e =_E x +_E (((pointMultiple Z E m i T) (a * s)) (b * s)) u by radius_turned Z E m l i T a b s z (snd j) u) (calc u' =_E x +_E (m z) ((radiusMultiple Z E m T t) u') by e' =_E x +_E (((pointMultiple Z E m i T) (a * t)) (b * t)) u' by radius_turned Z E m l i T a b t z (snd j) u')) (fle_eq (cf_reals Z) (C * (steadiness Z i M * C) * |t - s| * |x|_E) (C * (|t - s| * steadiness Z i M * (C * |x|_E))) (sixteenthPart (cf_reals Z) * |x|_E) (sixteenthPart (cf_reals Z) * |x|_E) (eq_sym Scalar (C * (|t - s| * steadiness Z i M * (C * |x|_E))) (C * (steadiness Z i M * C) * |t - s| * |x|_E) (near_factor Ring C (|t - s|) (steadiness Z i M) (|x|_E))) (refl (sixteenthPart (cf_reals Z) * |x|_E)) (fle_eq (cf_reals Z) (|x|_E * (C * (steadiness Z i M * C) * |t - s|)) (C * (steadiness Z i M * C) * |t - s| * |x|_E) (|x|_E * sixteenthPart (cf_reals Z)) (sixteenthPart (cf_reals Z) * |x|_E) (rmul_comm Ring (|x|_E) (C * (steadiness Z i M * C) * |t - s|)) (rmul_comm Ring (|x|_E) (sixteenthPart (cf_reals Z))) (fmul_le (cf_reals Z) (C * (steadiness Z i M * C) * |t - s|) (sixteenthPart (cf_reals Z)) (|x|_E) (norm_nonneg (cf_reals Z) E x) n)))) (unit_part_bound (cf_reals Z) b a (unit_parts_swap (cf_reals Z) a b (fst j))))
               (unit_part_bound (cf_reals Z) a b (fst j))))
           g'))
       g)) ;
@@ -889,7 +889,7 @@ Schema carries_near (m : ScalingOn Z E) (l : ComplexScaling Z E m) (complete : S
           ((fn (c0 : 0 <= costOf Z i M C) => fle_trans (cf_reals Z) (costOf Z i M C * |t - s|) (costOf Z i M C * shareOf (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z))) (sixteenthPart (cf_reals Z)) (fmul_le (cf_reals Z) (|t - s|) (shareOf (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z))) (costOf Z i M C) c0 n) (fle_eq (cf_reals Z) (shareOf (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z)) * costOf Z i M C) (costOf Z i M C * shareOf (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z))) (sixteenthPart (cf_reals Z)) (sixteenthPart (cf_reals Z)) (rmul_comm Ring (shareOf (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z))) (costOf Z i M C)) (refl (sixteenthPart (cf_reals Z))) (share_times (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z)) c0 (sixteenth_pos (cf_reals Z)))))
             (fmul_nonneg (cf_reals Z) C (steadiness Z i M * C) (fst h)
               (fmul_nonneg (cf_reals Z) (steadiness Z i M) C
-                (fmul_nonneg (cf_reals Z) (turnBound Z i) M (turn_bound_nonneg Z i) M0)
+                (fmul_nonneg (cf_reals Z) (turnedNumberBound Z i) M (turn_bound_nonneg Z i) M0)
                 (fst h)))))
         p))) ;
 Schema small_power_reaches (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em : ExcludedMiddle)
@@ -910,7 +910,7 @@ Schema small_power_reaches (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em : 
                (share_pos (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z))
                  (fmul_nonneg (cf_reals Z) C (steadiness Z i M * C) (fst h)
                    (fmul_nonneg (cf_reals Z) (steadiness Z i M) C
-                     (fmul_nonneg (cf_reals Z) (turnBound Z i) M (turn_bound_nonneg Z i) M0)
+                     (fmul_nonneg (cf_reals Z) (turnedNumberBound Z i) M (turn_bound_nonneg Z i) M0)
                      (fst h)))
                  (sixteenth_pos (cf_reals Z)))
                (fn (t : Scalar) (n : |t - s| < shareOf (cf_reals Z) (costOf Z i M C) (sixteenthPart (cf_reals Z))) =>
@@ -937,7 +937,7 @@ Schema bound_on_disc (m : ScalingOn Z E) (l : ComplexScaling Z E m) (em : Exclud
     (B : BoundedBy (cf_reals Z) E E T M) (q : Scalar) (q0 : 0 <= q) (r : DiscGood Z E m i T q)
     : (Exists (C : Scalar) * BoundOnDisc Z E m i T q C) :=
   (apart_in_disc em (cf_reals Z) E complete (pointMultiple Z E m i T) (steadiness Z i M)
-    (fmul_nonneg (cf_reals Z) (turnBound Z i) M (turn_bound_nonneg Z i) M0)
+    (fmul_nonneg (cf_reals Z) (turnedNumberBound Z i) M (turn_bound_nonneg Z i) M0)
     (points_steady Z E m l i T M B)
     q
     q0

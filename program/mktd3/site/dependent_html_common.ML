@@ -23,6 +23,9 @@ use "shared/html/html_common.ML";
 use "shared/html/discouraged_fields.ML";
 use "shared/html/defining_axioms.ML";
 use "mktd3/theories/term_to_obt.ML";
+use "shared/html/minimal_system_pages.ML";
+use "obt/obt_type_checker.ML";
+use "obt/site/mktd3_pages.ML";
 use "mktd2/mktd2_classification.ML";
 use "mktd3/site/mktd3_symbol_references.ML";
 (* [WHY] The page of thm_a03 also shows that its proof equals the eta-reduced form (fn A B => fst):
@@ -621,13 +624,43 @@ fun outline_parts () =
       val () = outline2_check_defined o2rows
       val nRecords = List.length (#records index)
   in (List.take (o2rows, nRecords), List.drop (o2rows, nRecords)) end;
-(* The outlines of MKTD3 and MKTD2 begin with the rules of the types that .mktd3 files use. *)
+(* The types that have rules, as entries of the kind TypeDeclaration (decision systems/type-declarations). The rules are those of the theory
+   file of the types of MKTD3, in the notation of its pages, and each has its page there. *)
 val types_file = "mktd3/theories/mktd3_types.obt";
-fun rules_notes system =
-  "The rules of the types. Not written yet: the universes." ::
-  (if system = nameMKTD2 then [nameMKTD2 ^ " restricts these rules further (docs/reference/rules/mktd2_rules.tex); the blocks do not show it."] else []);
-fun rules_html system = outline_rules_html ("program/" ^ types_file) (rules_notes system) (valOf (theory_file_fragments types_file "rules"));
-fun rules_text system = outline_rules_text types_file (rules_notes system);
+val type_blocks = List.mapPartial (fn ObtTypeChecker.TypeBlock b => SOME b | _ => NONE) (ObtTypeChecker.read (theory_file_text types_file));
+val type_rows : outline_row list =
+  let
+    val written = TypeDeclarations.read ["Type"] (theory_file_text types_file)
+    (* a symbol -> the type itself, or the rule that introduces it *)
+    val introduced = List.map (fn (b, _) => (b, b)) type_blocks @
+      List.concat (List.map (fn (b, sections) => List.concat (List.map (fn (s, rs) =>
+        List.mapPartial (fn (n, { subject = ObtTypeChecker.Sym (f, _), ... } : ObtTypeChecker.Rule) => SOME (f, n) | _ => NONE)
+          (ListPair.zip (TypeDeclarations.names (b, s, rs), rs))) sections)) type_blocks)
+    fun address name =
+      case MarkedSigns.site_page "../" name of
+          SOME page => SOME page
+        | NONE => case List.find (fn (f, _) => f = name) introduced of
+              SOME (_, n) => SOME ("#" ^ n)
+            | NONE => Option.map References.declarationHref (References.lookup name)
+    fun row (b, sections) =
+      let
+        val w = case List.find (fn (_, n, _) => n = b) written of
+                    SOME (_, _, w) => w | NONE => raise Fail (types_file ^ ": the block " ^ b ^ " does not begin a line")
+        val (parameters, parts) = TypeTheoryPages.declaration MKTD3Pages.notation (b, sections, w)
+        val page = "../" ^ nameMKTD3 ^ "/types/" ^ b ^ ".html"
+        val lines = MinimalSystemPages.declaration_lines {href = fn n => page ^ "#" ^ n, address = address} parts
+        fun behind shown = if parameters = "" then "" else " " ^ shown parameters
+        val kind = MinimalSystemPages.type_declaration
+      in
+        unnumbered_row {name = b, kind = kind,
+          html = htSpanA [htAttr "class" ("ol-kind ol-" ^ kind)] (kind ^ " ") ^
+                 htAA [htAttr "class" "ol-name", htAttr "href" (case References.lookup b of SOME d => References.declarationHref d | NONE => page)] (html_escape b) ^
+                 behind (MarkedSigns.html address) ^ "\n" ^ String.concat (List.map (fn (html, _) => html ^ "\n") lines),
+          text = kind ^ " " ^ b ^ behind MarkedSigns.plain ^ "\n" ^ String.concat (List.map (fn (_, text) => text ^ "\n") lines)}
+      end
+  in List.map row type_blocks end;
+(* the declaration of the pedestal that a TypeDeclaration stands for *)
+fun is_type_row name = name = "Prop" orelse List.exists (fn (b, _) => b = name) type_blocks;
 fun outline_row (r as (_, kind, name, _, _, _)) =
   unnumbered_row {name = name, kind = kind, html = outline2_html [r], text = outline2_plain [r]};
 fun outline_decls_of declRows k = List.filter (fn (_, kind, _, _, _, _) => kind = k) declRows;

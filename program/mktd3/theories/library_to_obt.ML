@@ -30,6 +30,7 @@ struct
       ThmItem of Theorem
     | AbbrevItem of { word : string, name : string, params : (string * Term) list, ty : Term option, body : Term }
     | HeadingItem of int * string
+    | TypeItem of string        (* the place of a type of mktd3_types.obt; Prop is its block prop *)
 
   type Folding = { abbrevs : (string * (string * Term) list) list, expand : Term -> Term }
 
@@ -84,8 +85,11 @@ struct
             (case ty of SOME a => " :\n  " ^ shown 2 ctx a NONE | NONE => "") ^
             "\n  := " ^ shown 5 ctx body expected ^ " ;\n" ^ checked name
           end)
-      val theorems = List.mapPartial (fn ThmItem r => theorem r | AbbrevItem a => abbreviation a
-                                         | HeadingItem (level, title) => SOME ("# " ^ CharVector.tabulate (level, fn _ => #"=") ^ " " ^ title ^ "\n")) items
+      datatype piece = Text of string | Place of string
+      val theorems = List.mapPartial (fn ThmItem r => Option.map Text (theorem r) | AbbrevItem a => Option.map Text (abbreviation a)
+                                         | HeadingItem (level, title) => SOME (Text ("# " ^ CharVector.tabulate (level, fn _ => #"=") ^ " " ^ title ^ "\n"))
+                                         | TypeItem "Prop" => SOME (Place "prop")
+                                         | TypeItem t => SOME (Place t)) items
       val () = List.app (need (st constants)) defined
       val types = readFile typesFile
       val known = "fn" :: List.map #1 (blocks types) @ List.map #1 cited
@@ -97,12 +101,38 @@ struct
             val inner : State = { constants = constants, used = used, needed = ref [], abbrevs = [], expand = fn t => t }
             val text = attempt c (fn () => declaration inner c)
             val (done', out') = List.foldl visit (c :: done, out) (List.rev (!(#needed inner)))
-          in (done', case text of SOME s => out' @ [s ^ checked c] | NONE => out') end
+          in (done', case text of SOME s => out' @ [(c, s ^ checked c, !(#needed inner))] | NONE => out') end
       val (_, declared) = List.foldl visit ([], []) (List.rev (!needed))
+      (* The types stand where the lines "type NAME;" are, and the others first. A constant stands at the first place at which the types and
+         the constants that its declaration mentions stand above it. *)
+      val typeBlocks = blocks types
+      val places = List.mapPartial (fn Place t => SOME t | _ => NONE) theorems
+      val () = List.app (fn t => case List.filter (fn u => u = t) places of
+          [_] => if List.exists (fn (n, _) => n = t) typeBlocks then () else raise Fail ("type " ^ t ^ ": " ^ typesFile ^ " has no such type")
+        | _ => raise Fail ("type " ^ t ^ ": the declaration has two places")) places
+      fun ready (above, waiting) =
+        let
+          val declaredNames = List.map #1 declared
+          fun one ((c, text, mentions), (above, out, waiting)) =
+            if List.all (fn n => n = c orelse member n above orelse not (member n places orelse member n declaredNames)) mentions
+            then (c :: above, text :: out, waiting) else (above, out, (c, text, mentions) :: waiting)
+          val (above, out, waiting) = List.foldl one (above, [], []) waiting
+        in (above, List.rev out, List.rev waiting) end
+      fun assembled ([], _, []) = []
+        | assembled ([], _, (c, _, _) :: _) = raise Fail ("the declaration of " ^ c ^ " mentions what is never declared")
+        | assembled (Text s :: rest, above, waiting) = s :: assembled (rest, above, waiting)
+        | assembled (Place t :: rest, above, waiting) =
+            let
+              (* [WHY] Types that follow each other stay together; the constants come after the last of them. *)
+              val more = case rest of Place _ :: _ => true | _ => false
+              val (above, out, waiting) = if more then (t :: above, [], waiting) else ready (t :: above, waiting)
+            in #2 (valOf (List.find (fn (n, _) => n = t) typeBlocks)) :: out @ assembled (rest, above, waiting) end
+      val first = if null places then [types] else List.mapPartial (fn (n, s) => if member n places then NONE else SOME s) typeBlocks
+      val (above, out, waiting) = ready ([], declared)
       val os = TextIO.openOut target
       val _ = (TextIO.output (os, String.concatWith "\n"
-                 ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." ::
-                  types :: declared @ theorems @ List.map discouraged labels)); TextIO.closeOut os)
+                 ("# GENERATED FILE - DO NOT EDIT BY HAND. From " ^ origin ^ " by tools/mktd3_library_to_obt.py." :: "" ::
+                  first @ out @ assembled (theorems, above, waiting) @ List.map discouraged labels)); TextIO.closeOut os)
     in { written = List.length (List.filter (fn ThmItem r => #proof r <> Const (#name r) | _ => false) items)
                    - List.length (List.filter (fn (n, _) => List.exists (fn r : Theorem => #name r = n) records) (!leftOut)),
          leftOut = List.rev (!leftOut) } end
@@ -147,6 +177,7 @@ struct
                              | NONE => #proof (valOf (List.find (fn th => #name th = name) checked))
             in SOME (ThmItem { name = name, statement = N statement, proof = proof' }) end
         | item (_, PedestalTermReader.SourceSection heading) = SOME (HeadingItem heading)
+        | item (_, PedestalTermReader.SourceType t) = SOME (TypeItem t)
         | item _ = NONE
       val items = List.mapPartial item (PedestalTermReader.sourceEntries source)
       val abbrevs = List.mapPartial (fn AbbrevItem { name, params, ... } => SOME (name, params) | _ => NONE) items
