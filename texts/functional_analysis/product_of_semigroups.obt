@@ -12,6 +12,7 @@
 # [WHY] The notes make the domain of A + B a Banach space with the norm of the graph. Here J = (1 + A + B)^(-1) maps E one to one onto this domain, so E itself, with its own norm, is used for it.
 # A J is defined on all of E and closed, so the closed graph theorem says that it is bounded; the notes use the principle of uniform boundedness instead.
 use "hille_yosida_converse.obt";
+use "closed_generator.obt";
 use "closed_graph.obt";
 use "../schroedinger/lie_trotter.obt";
 
@@ -25,24 +26,6 @@ abbrevTerm sumOfGraphs (G(x : Vec E)(y : Vec E) : prop) (H(x : Vec E)(y : Vec E)
 Schema same_graph_generated (G(x : Vec E)(y : Vec E) : prop) (H(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (back : (Forall (x y : Vec E) (h : H x y) -> G x y)) (to : (Forall (x y : Vec E) (h : G x y) -> H x y))
     : IsGeneratedBy K E (x. y. H x y) T :=
   (generated_parts K E (x. y. H x y) T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) (fn (x y : Vec E) (h : H x y) => (fst (snd (snd (snd (snd g))))) x y (back x y h)) (fn (x y : Vec E) (h : HasSlope0 K E T x y) => to x y ((snd (snd (snd (snd (snd g))))) x y h))) ;
-# the graph of A is closed, if 1 + A has the bounded inverse L
-Schema step_graph_closed (G(x : Vec E)(y : Vec E) : prop) (L : Fun K E E) (l : IsLinear K E E L) (o : IsStep K E (x. y. G x y) 1 L) : KeepsLimits K E E (x. y. G x y) :=
-  (fn (u v : NormSequence K E) (g : (Forall (n : Nat) -> G (u n) (v n))) (x y : Vec E) (h : HasLimit K E u x) (k : HasLimit K E v y) =>
-    proof
-      have to : HasLimit K E (fn (n : Nat) => u n +_E v n) (x +_E y) by limit_of_sum K E u v x y h k
-      have back : (Forall (n : Nat) -> L (u n +_E v n) =_E u n) by
-        (fn (n : Nat) => eq_trans (Vec E) (L (u n +_E v n)) (L (u n +_E 1 \Scaling_E v n)) (u n) (eq_map (Vec E) (Vec E) (z. L (u n +_E z)) (v n) (1 \Scaling_E v n) (eq_sym (Vec E) (1 \Scaling_E v n) (v n) (one_scaled K E (v n))))
-          ((snd (fst o)) (u n) (v n) (g n)))
-      have value : L (x +_E y) =_E x by ((graph_keeps_limits K E E L l (bounded K E E L 1 (snd o))) (fn (n : Nat) => u n +_E v n) u back (x +_E y) x to h)
-      obtain (z : Vec E) where hz by (fst (fst o)) (x +_E y)
-      have same : z =_E y by eq_trans (Vec E) z (x +_E y -_E x) y
-        (eq_trans (Vec E) z (L (x +_E y) +_E 1 \Scaling_E z -_E L (x +_E y)) (x +_E y -_E x)
-          (eq_trans (Vec E) z (L (x +_E y) +_E z -_E L (x +_E y)) (L (x +_E y) +_E 1 \Scaling_E z -_E L (x +_E y)) (calc z =_E L (x +_E y) +_E z -_E L (x +_E y) by algebra)
-            (eq_map (Vec E) (Vec E) (w. L (x +_E y) +_E w -_E L (x +_E y)) z (1 \Scaling_E z) (eq_sym (Vec E) (1 \Scaling_E z) z (one_scaled K E z))))
-          (eq_map2 (Vec E) (Vec E) (Vec E) (a. c. a -_E c) (L (x +_E y) +_E 1 \Scaling_E z) (x +_E y) (L (x +_E y)) x (snd hz) value))
-        (calc x +_E y -_E x =_E y by algebra)
-      show G x y by transport (Vec E) (w. G x w) z y same (transport (Vec E) (w. G w z) (L (x +_E y)) x value (fst hz))
-    qed) ;
 Schema one_powers (n : Nat) : powered K 1 1 n <= 1 := (nat_rec (n. powered K 1 1 n <= 1) (fle_refl K 1) (n. h. fle_eq K (powered K 1 1 n) (1 * powered K 1 1 n) 1 1 (calc powered K 1 1 n = 1 * powered K 1 1 n by algebra) (refl 1) h) n) ;
 Schema one_rate (b : Scalar) : RateBelow K (fn (h : Scalar) => 1) b 1 :=
   (both (Forall (h : Scalar) (h0 : 0 <= h) -> 0 <= 1) (Forall (n : Nat) (h : Scalar) (h0 : 0 <= h) (i : fnat K n * h <= b) -> powered K 1 1 n <= 1)
@@ -52,36 +35,28 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (E : (NormedSpace K)) (complete : SupremumLaw K) (ba : IsBanach K E) (cc : CountableChoice (Path K E))
   (uc : UniqueChoice (Sigma (t : rel (ring K)) * el (vecs E)) (el (vecs E))) (dc : DependentChoice (NumberedOf (PointPair K E E))) ;
 open normed_signs K ;
-Schema first_step_of (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) : (Exists (L : Fun K E E) * Both (IsLinear K E E L) (IsStep K E (x. y. G x y) 1 L)) :=
-  (exists_elim (J. s. exists_intro (L. Both (IsLinear K E E L) (IsStep K E (x. y. G x y) 1 L)) (J 1) (both (IsLinear K E E (J 1)) (IsStep K E (x. y. G x y) 1 (J 1))
-    (steps_linear K E (x. y. G x y) J s 1 (fst (fzero_lt_one K))) ((snd (snd s)) 1 (fzero_lt_one K)))) (generated_has_steps em K E complete ba cc uc (x. y. G x y) T g)) ;
-Schema generated_closed (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) : KeepsLimits K E E (x. y. G x y) :=
-  (exists_elim (L. s. step_graph_closed K E (x. y. G x y) L (fst s) (snd s)) (first_step_of em K E complete ba cc uc dc (x. y. G x y) T g)) ;
-Schema generated_value_single (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (x y y' : Vec E) (h : G x y) (h' : G x y') : y =_E y' :=
-  (one_slope K E T x y y' ((fst (snd (snd (snd (snd g))))) x y h) ((fst (snd (snd (snd (snd g))))) x y' h')) ;
-
 # ---- A J is bounded ----
 Section (L : Fun K E E) (l : IsLinear K E E L) (o : BoundedBy K E E L 1) ;
 Schema chosen_values_linear (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (A : Fun K E E) (a : (Forall (w : Vec E) -> G (L w) (A w))) : IsLinear K E E A :=
   proof
     have c : KeepsCombinations K E (x. y. G x y) by generated_combinations em K E complete ba cc uc (x. y. G x y) T g
     show IsLinear K E E A by both (Forall (x y : Vec E) -> A (x +_E y) =_E A x +_E A y) (Forall (c : Scalar) (x : Vec E) -> A (c x) =_E c \Scaling_E A x)
-      (fn (x y : Vec E) => generated_value_single em K E complete ba cc uc dc (x. y. G x y) T g (L (x +_E y)) (A (x +_E y)) (A x +_E A y) (a (x +_E y))
+      (fn (x y : Vec E) => generated_value_single em K E complete ba cc uc (x. y. G x y) T g (L (x +_E y)) (A (x +_E y)) (A x +_E A y) (a (x +_E y))
         (transport (Vec E) (z. G z (A x +_E A y)) (L x +_E L y) (L (x +_E y)) (eq_sym (Vec E) (L (x +_E y)) (L x +_E L y) ((fst l) x y)) ((fst c) (L x) (L y) (A x) (A y) (a x) (a y))))
-      (fn (r : Scalar) (x : Vec E) => generated_value_single em K E complete ba cc uc dc (x. y. G x y) T g (L (r x)) (A (r x)) (r \Scaling_E A x) (a (r x))
+      (fn (r : Scalar) (x : Vec E) => generated_value_single em K E complete ba cc uc (x. y. G x y) T g (L (r x)) (A (r x)) (r \Scaling_E A x) (a (r x))
         (transport (Vec E) (z. G z (r \Scaling_E A x)) (r \Scaling_E L x) (L (r x)) (eq_sym (Vec E) (L (r x)) (r \Scaling_E L x) ((snd l) r x)) ((snd c) r (L x) (A x) (a x))))
   qed ;
 Schema chosen_values_closed (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (A : Fun K E E) (a : (Forall (w : Vec E) -> G (L w) (A w))) : IsClosedOperator K E E A :=
   (fn (u v : NormSequence K E) (e : (Forall (n : Nat) -> A (u n) =_E v n)) (x y : Vec E) (h : HasLimit K E u x) (k : HasLimit K E v y) =>
-    generated_value_single em K E complete ba cc uc dc (x. y. G x y) T g (L x) (A x) y (a x)
-      ((generated_closed em K E complete ba cc uc dc (x. y. G x y) T g) (fn (n : Nat) => L (u n)) v (fn (n : Nat) => transport (Vec E) (z. G (L (u n)) z) (A (u n)) (v n) (e n) (a (u n))) (L x) y
+    generated_value_single em K E complete ba cc uc (x. y. G x y) T g (L x) (A x) y (a x)
+      ((generated_closed em K E complete ba cc uc (x. y. G x y) T g) (fn (n : Nat) => L (u n)) v (fn (n : Nat) => transport (Vec E) (z. G (L (u n)) z) (A (u n)) (v n) (e n) (a (u n))) (L x) y
         (values_converge K E E L l (bounded K E E L 1 o) u x h) k)) ;
 Schema values_bounded (G(x : Vec E)(y : Vec E) : prop) (T : TimeFamily K E) (g : IsGeneratedBy K E (x. y. G x y) T) (each : (Forall (w : Vec E) -> (Exists (y : Vec E) * G (L w) y)))
     : (Exists (A : Fun K E E) * Both (Forall (w : Vec E) -> G (L w) (A w)) (Bounded K E E A)) :=
   (exists_elim (A. a. exists_intro (A. Both (Forall (w : Vec E) -> G (L w) (A w)) (Bounded K E E A)) A (both (Forall (w : Vec E) -> G (L w) (A w)) (Bounded K E E A) a
       (closed_graph em K complete E ba E ba dc A (chosen_values_linear em K E complete ba cc uc dc L l o (x. y. G x y) T g A a) (chosen_values_closed em K E complete ba cc uc dc L l o (x. y. G x y) T g A a))))
     ((choice_for_vectors em K E complete ba cc uc) (fn (w y : Vec E) => G (L w) y) (fn (w : Vec E) => exists_elim (y. h. exists_intro (y. Both (G (L w) y) (Forall (z : Vec E) (k : G (L w) z) -> z =_E y)) y
-      (both (G (L w) y) (Forall (z : Vec E) (k : G (L w) z) -> z =_E y) h (fn (z : Vec E) (k : G (L w) z) => generated_value_single em K E complete ba cc uc dc (x. y. G x y) T g (L w) z y k h))) (each w)))) ;
+      (both (G (L w) y) (Forall (z : Vec E) (k : G (L w) z) -> z =_E y) h (fn (z : Vec E) (k : G (L w) z) => generated_value_single em K E complete ba cc uc (x. y. G x y) T g (L w) z y k h))) (each w)))) ;
 End ;
 
 # ---- the formula ----
@@ -156,7 +131,7 @@ Schema raised_bound (A : Fun K E E) (M N : Scalar) (l : M <= N) (h : BoundedBy K
 # See the head of the file.
 Schema product_of_semigroups (b : Scalar) (b0 : 0 < b) (x : Vec E) : ProductFormula K E (splitStep K E P Q) T b x :=
   proof
-    obtain (L : Fun K E E) where hL by first_step_of em K E complete ba cc uc dc (x. y. AddedGraph x y) T gT
+    obtain (L : Fun K E E) where hL by first_step_of em K E complete ba cc uc (x. y. AddedGraph x y) T gT
     obtain (A : Fun K E E) where hA by values_bounded em K E complete ba cc uc dc L (fst hL) (snd (snd hL)) (x. y. G x y) P gP (fn (w : Vec E) => in_first_domain em K E complete ba cc uc dc (x. y. G x y) (x. y. H x y) P Q T gP gQ gT L (fst hL) (snd hL) w)
     obtain (C : Fun K E E) where hC by values_bounded em K E complete ba cc uc dc L (fst hL) (snd (snd hL)) (x. y. H x y) Q gQ (fn (w : Vec E) => in_second_domain em K E complete ba cc uc dc (x. y. G x y) (x. y. H x y) P Q T gP gQ gT L (fst hL) (snd hL) w)
     obtain (M : Scalar) where m by (snd hA)
