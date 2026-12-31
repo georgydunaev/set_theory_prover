@@ -45,8 +45,8 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 
 ## Primitive recursive functions
 
-- `[WHY]` On trees and not on numbers: proofs are trees here, and with the numbers of trees each step would need a proof in PA. That the
-  two notions agree, by the numbers of `tree_numbers`, is an argument on paper.
+- `[WHY]` On trees and not on numbers: proofs are trees here, and with the numbers of trees each step would need a proof in PA. The
+  two notions agree, by the numbers of `tree_numbers`: `primitive_recursion_on_numbers` (`mktds_number_programs.ML.dev.md`).
 - `[WHY]` Functions are given by programs, and not as sets of pairs: then no set of all trees is needed.
 - `[WHY]` "left" and "right" leave a leaf as it is, and recursion treats an input without a second part as a leaf. So each program is total.
 - `instances_are_primitive_recursive` needs no recursion: c(n) contains the numeral n itself as a part.
