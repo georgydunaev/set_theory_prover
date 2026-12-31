@@ -47,7 +47,8 @@ A function has a typing rule and computation rules:
 \begin{itemize}[nosep]
 \item Before \texttt{|-} stand the variables with their types; after it, the rule.
 \item \texttt{=COMP=} says what the left side computes to. The rules are tried in their order.
-\item A function may use itself. Nothing checks that it ends.
+\item A function may use itself. No check refuses a function that never ends, but
+  \texttt{./obelisk termination} with the name of the file says for which functions computing certainly ends.
 \item If no rule fits, the term stays as it is. This is not an error: a case can be left out on purpose.
   \texttt{compile} and \texttt{run} warn when they find a case that no rule fits, which they name, or two rules
   that fit the same term and may disagree. They do not find every such case.
