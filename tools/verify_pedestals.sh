@@ -390,7 +390,7 @@ SLOW_TESTS="test_obt test_base_rocq test_base_checker test_mktd3_checker test_mk
   test_nbg_ordinals test_nbg_quotients test_nbg_relational_algebra test_file_commands test_examples_compile
   test_true_vs_false_mk_statements
   test_obt_type_checker_obt test_obt_type_checker_verdicts test_obt_fixpoint test_obt_programs test_obt_extract_typed test_obt_cakeml test_obt_cakeml_bootstrap test_sml_modules
-  test_mktd1_reader test_display_names test_proved_category test_theory_factory"
+  test_mktd1_reader test_error_messages test_display_names test_proved_category test_theory_factory"
 # [WHY] The tests are independent processes that write to temporary directories only. Two run at a time where the
 # memory allows it (the limit that also lets the gate run beside the export, which leaves 3300 MiB for the gate), else
 # one. A machine of the cloud has no memory.max: its limit is its memory.

@@ -23,6 +23,11 @@ All of them are expanded before any check, so the type checkers see only the lon
 | `library theorem NAME : phi;` | later proofs may cite the MKTD3 library's theorem NAME, stated as phi; its proof is not read here |
 | `use "file.mktd3";` | the definitions and theorems of that file, its path taken from the directory of the using file; it must name the same theory |
 
+## Signs
+
+`∈ ⊆ ∧ ∨ ¬ ∀ ∃ → ↔ ⊥ ⊤ ∪ ∩ ∅ ω` are read as the words of the language; the table `signs` in the file is the whole list.
+They change nothing after the lexer, and only this language has them (Morty, 2026-12-30, user experience, proposal 8).
+
 ## Invariants
 
 - A definition is closed: every variable of its body is bound or a parameter. Expansion therefore
@@ -48,5 +53,6 @@ All of them are expanded before any check, so the type checkers see only the lon
   `unfold(h, (z in A) \/ (z in B))` and `fold` lead from and to a membership in them.
 - Errors end with the line, and with the file if it is a used one. A syntax error names the line of the
   furthest token reached, every other error the first line of the declaration.
+  `tools/error_messages.py` explains them for `./obelisk check`; it recognises them by their words.
 
 Tests: `tests/test_nbg_definitions.py`, `tests/test_nbg_theory_files.py`.
