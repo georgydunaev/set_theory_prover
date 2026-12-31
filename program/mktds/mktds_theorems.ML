@@ -29,7 +29,10 @@ use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_true_number_formula.ML";
+use "mktds/mktds_theory_listings.ML";
 use "mktds/mktds_tower_program.ML";
+use "mktds/mktds_set_theory_program.ML";
 use "mktds/mktds_coded_mktds.ML";
 use "mktds/mktds_own_consistency.ML";
 structure MKTDSTheorems =
@@ -314,6 +317,20 @@ struct
             MKTDSTowerProgram.union_proves_consistency_scheme),
            ("union_does_not_prove_consistency", "the union does not prove its consistency as one formula",
             MKTDSTowerProgram.union_does_not_prove_consistency),
+           ("listing_proves_consistency_scheme", "each class d of axioms that a program lists, besides those of PA, proves its consistency scheme",
+            MKTDSTheoryListings.listing_proves_consistency_scheme),
+           ("listing_does_not_prove_consistency", "and it does not prove its consistency as one formula, if it is consistent",
+            MKTDSTheoryListings.listing_does_not_prove_consistency),
+           ("numbers_proved_true_are_true", "if PA proves of a numeral that it is the number of a true judgement, it is one",
+            MKTDSTrueNumberDecision.numbers_proved_true_are_true),
+           ("numbers_proved_untrue_are_untrue", "and if PA proves that it is none, it is none", MKTDSTrueNumberDecision.numbers_proved_untrue_are_untrue),
+           ("set_theory_has_listing", "some program lists the axioms of set_theory", MKTDSSetTheoryProgram.set_theory_has_listing),
+           ("set_theory_extensions_have_listings", "for each program p, some program lists the axioms of set_theory and the results of p",
+            MKTDSSetTheoryProgram.set_theory_extensions_have_listings),
+           ("set_theory_extensions_prove_consistency_scheme", "set_theory with the axioms that p lists proves its consistency scheme",
+            MKTDSSetTheoryProgram.set_theory_extensions_prove_consistency_scheme),
+           ("set_theory_extensions_do_not_prove_consistency", "and it does not prove its consistency as one formula, if it is consistent",
+            MKTDSSetTheoryProgram.set_theory_extensions_do_not_prove_consistency),
            ("coded_theory_is_theory", "MKTDS as a coded theory contains propositional logic",
             MKTDSCodedMKTDS.coded_theory_is_theory),
            ("coded_generalisation", "the coded theory has the rule of generalisation: with a it proves 'for all y, a'",
