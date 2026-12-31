@@ -38,7 +38,7 @@ A `.obt` file is independent of every pedestal. It declares its types by their r
 checked by these rules (`program/obt/obt_type_checker.ML`, example `program/obt/std/`). `./obelisk obt` writes a `.mktd3` file in
 this form, with the rules from `program/mktd3/theories/mktd3_types.obt` that it uses. The MKTD3 export of
 step 2 is still the concrete syntax of `DependentSyntax.Term`, without declarations of types.
-`tools/mktd3_library_to_obt.py` writes the library records, and with `--nbg` the proofs of `program/mktd3/library/nbg_*.ML`,
+`tools/mktd3_library_to_obt.py` writes the library records, and with `--nbg` the proofs of `program/mktd3/library/nbg_*.mktd3`,
 as `.obt` files and reports what their own rules prove.
 
 ## Why it is a good idea
@@ -89,23 +89,20 @@ term layer of `.mktd3` in `program/mktd3/theories/pedestal_term_reader.ML.dev.md
 4a. **One printer of pages.** The MKTD3 pages are printed from the generated `.obt` files by
    `program/obt/site/` after `obt_type_checker` (stage 2); a `.obt` file from stage 1 says which system
    checked each entry and which axioms its proof uses. Done (`program/obt/site/mktd3_pages.ML`).
-5. **NBG libraries, MKTD3.** Written: `program/mktd3/library/nbg_basic.mktd3` to `nbg_ordinals.mktd3` state the
-   189 theorems of the SML proofs under the same names, and the MKTD3 pedestal accepts each proof
-   (`tests/test_nbg_theory_files.py`). Deleting the SML files needs the operator's approval. What stays in SML:
+5. **NBG libraries, MKTD3.** Done: `program/mktd3/library/nbg_basic.mktd3` to `nbg_ordinals.mktd3` have the 189 theorems,
+   and the MKTD3 pedestal accepts each proof (`tests/test_nbg_theory_files.py`). The 12 SML files with the same proofs are
+   deleted (operator, 2026-12-31). What stays in SML:
    - `nbg_quat_ext.ML` and `nbg_quat_stage3.ML`: they are programs that compute with quoted formulas (schemas of
      reflection, stratification), and hold no written-out proof.
-   - `mkMapApply`, `isTransfiniteRecSolution` and `mkTransfiniteRecGraph` (`nbg_function_spaces.ML`, `nbg_ordinals.ML`):
-     definitions that no theorem uses; the first needs the description operator, for which MKTD3 has no rule.
+   - The 24 proofs in `program/mktd3/surface/` (`proof_expressions.ML`, `proof_expression_tactics.ML`), which are also in
+     `nbg_basic.mktd3`: the programs of `program/bridge/` use them, and the tests of the language use them.
 6. **MKTD1A:** its library as source text is `archive/PLAN_12_MKTD1A_SOURCE.md`.
-7. **NBGT and BASE.** Written, each in a proof language of its own (the systems share no code):
-   - NBGT: `program/nbgt/theorems.nbgt`, all 8 theorems, read by `nbgt_reader.ML`. The Hilbert proofs are the same as
-     those of `nbgt_theorems.ML`, step by step (`tests/test_nbgt_reader.py`).
-   - BASE: `program/base/theories/*.base`, the theorems of `base_theorems.ML`, `base_pairs.ML`, `base_sets.ML` and
-     `base_relations.ML` with the same names and statements, read by `base_reader.ML` (`tests/test_base_reader.py`).
-   - Left: the pages, the Rocq and `.obt` checks and MKTDS still load the SML theorems. When they load the text, the
-     SML proofs can go; that needs the operator's approval.
+7. **NBGT and BASE.** Done, each in a proof language of its own (the systems share no code). The pages, the checks in Rocq
+   and in `.obt`, MKTDS and the tutorials read these files; the proofs in SML are deleted (operator, 2026-12-31).
+   - NBGT: `program/nbgt/theorems.nbgt`, all 8 theorems, read by `nbgt_reader.ML`.
+   - BASE: `program/base/theories/*.base`, all theorems that are written out, read by `base_reader.ML`.
    - What stays in SML: the readers, the derived rules and the proof search (`*_deduction.ML`, `base_trees.ML`,
-     `base_prover.ML`, `class_prover.ML`, `base_library.ML`, the first part of `nbgt_theorems.ML`), which are programs; the
+     `base_prover.ML`, `class_prover.ML`, `base_library.ML`), which are programs; the
      theorem `BaseTheorems.comprehension`, on which the search is built; and `base_inference.ML`, whose theorems
      are computed from two tables of clauses (formulas and derivability): one function makes the closure
      theorem of each clause, another the induction over all of them.

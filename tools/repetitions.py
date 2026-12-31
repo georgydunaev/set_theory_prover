@@ -109,15 +109,17 @@ def mktd1(every_row):
 
 
 def sources():
-    rows = [f'("{name}", "{value}", fn () => {structure}.{value})'
-            for name, structure, value in polyml.proof_expression_proofs()]
+    files = ", ".join(f'("{name}", "{file}")' for name, file in polyml.nbg_theorem_files().items())
     library = os.path.join(polyml.PROGRAM_DIR, "mktd3", "theories", "library.mktd3")
     uses = "\n".join(f"PolyML.use {sml_string(os.path.join(polyml.PROGRAM_DIR, m))};" for m in SOURCES_MODULES)
     rc, out, err = polyml.run_polyml(f"""
     {polyml.build_nbg_load_preamble()}
     {uses}
+    val files = [{files}];
+    fun file name = #2 (valOf (List.find (fn (n, _) => n = name) files));
     val _ = List.app (fn l => print ("REPETITION_LINE=" ^ l ^ "\\n"))
-              (FactSources.report {sml_string(library)} [{", ".join(rows)}]);
+              (FactSources.report {sml_string(library)}
+                (List.map (fn d => (file (#name d), #name d, #formula d)) (ProofExpressionReader.extractCheckedTheorems {sml_string(polyml.NBG_LIBRARY)})));
     """, timeout=300)
     write(rc, out, err, os.path.join(REPO, "docs", "generated", "MKTD3_FACT_SOURCES.txt"),
           "The facts that MKTD3 proves outside program/mktd3/theories/*.mktd3, with their counterparts there (#8449).")

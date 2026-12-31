@@ -10,8 +10,8 @@ must be refused).
 |---|---|---|
 | `base_axioms.v` | language, `mp`, `gen`, the axioms of BASE | `base_rocq.ML`, from `BaseLanguage` |
 | `base_rules.v` | the derived rules (`impI`, `allE`, `conjI`, ...) as functions, each proved once from the axioms | hand, in this directory |
-| `base_proofs.v` | `base_theorems.ML`, `base_pairs.ML` | `base_rocq.ML` |
-| `base_library_proofs.v` | `base_library.ML`, `base_sets.ML`, `base_relations.ML` | `base_rocq.ML` |
+| `base_proofs.v` | `base_theorems.ML`, `theories/basic.base`, `theories/pairs.base` | `base_rocq.ML` |
+| `base_library_proofs.v` | `theories/sets.base`, `theories/relations.base` | `base_rocq.ML` |
 | `base_inference_proofs.v` | `base_inference.ML` | `base_rocq.ML` |
 
 `base_rocq_files.ML` lists the theorems and definitions of each file. The proofs come from the record that

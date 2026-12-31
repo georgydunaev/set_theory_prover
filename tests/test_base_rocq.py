@@ -24,7 +24,7 @@ class TestFiles(unittest.TestCase):
     def test_every_library_of_the_pages_is_exported(self):
         with open(os.path.join(base.ROOT, "program", "base", "site", "BASE_html_generator.ML")) as f:
             pages = set(re.findall(r'"(?:base/)?((?:base|class)_\w+\.ML)"', f.read())) - {"base_axioms_used.ML"}
-        self.assertIn("base_relations.ML", pages)
+        self.assertIn("base_files.ML", pages)
         self.assertEqual({p for p in pages if "base/" + p not in base.FILES}, set())
 
 

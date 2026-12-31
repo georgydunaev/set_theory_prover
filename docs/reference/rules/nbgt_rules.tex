@@ -92,7 +92,7 @@ it never returns a theorem it has not checked.
 
 \section{Derived rules}
 
-\sourcefile{program/nbgt/nbgt_theorems.ML}{program/nbgt/nbgt\_theorems.ML} is outside the trusted
+\sourcefile{program/nbgt/nbgt_deduction.ML}{program/nbgt/nbgt\_deduction.ML} is outside the trusted
 base. Its structure \code{NBGTDeduction} gives natural deduction on top of the pedestal: a sequent
 $H\vdash\varphi$ with hypotheses $h_1,\dots,h_n$ is kept together with the pedestal theorem
 $\vdash h_1\to(\dots\to(h_n\to\varphi))$, and each of the rules

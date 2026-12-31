@@ -13,7 +13,6 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nbg_pedestal_check import pedestal_verdicts  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-from tools.polyml import build_nbg_load_preamble, run_polyml  # noqa: E402
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 PROOF_EXPRESSIONS_PATH = os.path.join(REPO_DIR, "program", "mktd3/surface/proof_expressions.ML")
@@ -163,24 +162,9 @@ class TestProofExpressions(unittest.TestCase):
         self.assertEqual(res.returncode, 0, f"Poly/ML failed: {res.stdout}\n{res.stderr}")
         self.assertIn("ALL_35_NBG_SURFACE_PROGRAMS_VERIFIED", res.stdout)
 
-    def test_nbg_standard_library_modules_in_polyml(self):
-        """Verifies the expanded NBG standard library modules (regularity, set algebra, power, functions)."""
-        sml_script = build_nbg_load_preamble() + """
-        val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipIrrefl;
-        val _ = ProofExpressions.typeCheck [] NBGRegularity.proofMembershipAsym;
-        val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofInterEmptyRight;
-        val _ = ProofExpressions.typeCheck [] NBGSetAlgebra.proofUnionEmptyRight;
-        val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofPowerIntroSub;
-        val _ = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] NBGPowerTheorems.proofEmptyInPower;
-        val _ = ProofExpressions.typeCheck [] NBGFunctions.proofSingleValuedElim;
-        val _ = ProofExpressions.typeCheck [] NBGFunctions.proofInjectiveRelElim;
-        """
-        rc, out, err = run_polyml(sml_script)
-        self.assertEqual(rc, 0, f"Poly/ML failed: {out}\n{err}")
-
     def test_the_pedestal_checks_proofs_of_the_front_end(self):
         proofs = ["ProofExpressions.proofEqSym", "ProofExpressions.proofRussellClassNotSet", "ProofExpressions.proofCantorDiagonal",
-                  "ProofExpressions.proofDOPairProjections", "NBGRegularity.proofNoSelfMembership"]
+                  "ProofExpressions.proofDOPairProjections"]
         self.assertEqual(pedestal_verdicts("NBG_Predicative", proofs), dict.fromkeys(proofs))
 
 

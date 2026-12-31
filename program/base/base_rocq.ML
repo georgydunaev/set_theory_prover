@@ -295,7 +295,7 @@ struct
             | R.ExE (x, p, s, t) => words ["exE", go hs s, function [name x] (proof (name x :: scope) (p :: hs) t)]
           end
 
-        (* the library lists the axioms and the theorems of base_pairs.ML again, under the names that they have *)
+        (* a list of theorems may hold axioms, and theorems of an earlier file again, under the names that they have *)
         fun named (n, th as R.Theorem (i, origin, k)) =
           case (origin, Array.sub (names, i)) of
             (R.Axiom a, _) => if a = n then () else raise BASE ("theorems_text: " ^ n ^ " is the axiom " ^ a)

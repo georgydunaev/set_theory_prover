@@ -1,7 +1,7 @@
 # program/nbgt/nbgt_reader.ML: theorems of NBGT as text
 
 `theorems.nbgt` holds the theorems of NBGT with proofs in natural deduction. The reader builds each proof with the rules of
-`NBGTDeduction` (`nbgt_theorems.ML`), so what comes out is a Hilbert proof whose steps `NBGTPedestal` has checked. It is not
+`NBGTDeduction` (`nbgt_deduction.ML`), so what comes out is a Hilbert proof whose steps `NBGTPedestal` has checked. It is not
 trusted: a wrong reader can refuse a proof, or prove another formula than the text says, but no formula that is not derivable.
 
 - The language, line by line: `docs/reference/syntaxes/nbgt_file_syntax.tex`, "Proofs in natural deduction".
@@ -13,4 +13,4 @@ trusted: a wrong reader can refuse a proof, or prove another formula than the te
 - A name of a hypothesis hides no other name: a name that is taken is refused.
 - A refusal names the line on which the refused line of the proof begins.
 
-Test: `tests/test_nbgt_reader.py`. It also compares each proof with the one of `nbgt_theorems.ML`: the Hilbert steps are the same.
+Test: `tests/test_nbgt_reader.py`.

@@ -24,7 +24,7 @@ twenty-four axioms of the theory (\texttt{axiom}) and two rules, \texttt{mp} (mo
 hypotheses; the only way to make one is to call these functions (the ``LCF'' design);
 \item proofs are usually written in natural deduction (\texttt{assume}, \texttt{impI},
 \texttt{impE}, \texttt{raa}, \texttt{allI}, \texttt{allE}, \texttt{subst}), which
-\texttt{NBGTDeduction} in \texttt{program/nbgt/nbgt\_theorems.ML} derives from the pedestal;
+\texttt{NBGTDeduction} in \texttt{program/nbgt/nbgt\_deduction.ML} derives from the pedestal;
 \item terms are variables and applications of function symbols such as $\{a,b\}$, $a\cap b$,
 $\omega$, $\varepsilon(a)$ (a chosen member) and $U(a)$ (a universe); each axiom is about such a
 term, so no axiom says that some class exists;
@@ -82,8 +82,8 @@ hypothesis $a = b$.
 
 \section{What to read next}
 \begin{itemize}[nosep]
-\item \texttt{program/nbgt/nbgt\_theorems.ML}: derived rules for $\wedge$, $\vee$, $\exists$ and
-the proofs of the library theorems, such as $\forall x.\,\neg\, x \in x$ from regularity applied
+\item \texttt{program/nbgt/nbgt\_deduction.ML}: derived rules for $\wedge$, $\vee$, $\exists$; and
+\texttt{program/nbgt/theorems.nbgt}: the library theorems with their proofs, such as $\forall x.\,\neg\, x \in x$ from regularity applied
 to the term $\{x\}$.
 \item The NBGT outline on the site lists the symbols, abbreviations, axioms of logic, axioms of the theory, rules and theorems,
 each with its own page.
