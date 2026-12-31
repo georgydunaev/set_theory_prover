@@ -85,7 +85,7 @@ Schema heat_trace_limit (pr : SimpleProducts K Om LO) (erg : IsErgodicFor em K c
     k L iL (|top|) fabs_nonneg (fn (z : Om) => orbit_diagonal_size em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0) (orbit_diagonal_steady em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo) (fn (x : Om) => orbit_diagonal_measurable em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo)
     (fn (f : NumFun K X) (R : Scalar) (j : IntegralIs K X Bump Whole f R) (c : X) => (power_integral_translated em K complete J v r f R j c))
     l co axs (coordinates_here em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH) Hs iH cn pr erg T jT A
-    (fn (i : Nat) (z : Om) => (integral_is_same em complete simple (av i z) (fn (g : X) => (eq_map (y. (side (succ i)) g * y) (orbit_diagonal em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0)))))) ;
+    (fn (i : Nat) (z : Om) => (integral_is_same em complete simple (av i z) (fn (g : X) => (eq_map (y. (side (succ i)) g * y) (orbit_diagonal em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 g z)))))) ;
 End ;
 End ;
 End ;
