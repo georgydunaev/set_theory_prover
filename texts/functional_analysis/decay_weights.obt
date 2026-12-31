@@ -11,6 +11,7 @@
 # - decay_total_bounded: I(e^(-t) h)^2 <= 2 I(h h), if all functions live at t >= 0.
 use "slope_defects.obt" ;
 use "line_exponential.obt" ;
+use "curve_moments.obt" ;
 
 Section (K : OrderedField) (O : (Pi (a : (rel (ring K))) -> prop)) ;
 open normed_signs K ;
@@ -29,7 +30,7 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema two_from_unit_length (a : Scalar) : (1 + 1) * (a + 1) - (1 + 1) * a = 1 + 1 := (calc (1 + 1) * (a + 1) - (1 + 1) * a = 1 + 1 by algebra) ;
-Schema four_shares (a m : Scalar) : (a + 1 - a) * (m * (1 + 1) * (m * (1 + 1))) = (1 + 1 + (1 + 1)) * (m * m) := (calc (a + 1 - a) * (m * (1 + 1) * (m * (1 + 1))) = (1 + 1 + (1 + 1)) * (m * m) by algebra) ;
+Schema square_of_twice (a m : Scalar) : (a + 1 - a) * (m * (1 + 1) * (m * (1 + 1))) = (1 + 1 + (1 + 1)) * (m * m) := (calc (a + 1 - a) * (m * (1 + 1) * (m * (1 + 1))) = (1 + 1 + (1 + 1)) * (m * m) by algebra) ;
 Schema unit_weighted (e d g : Scalar) (u : e * d = 1) : g = e * (d * g) := (calc g = 1 * g by algebra = e * d * g by sym u = e * (d * g) by algebra) ;
 Schema unit_as_multiple (e : Scalar) : (-1) * e = -e := (calc (-1) * e = -e by algebra) ;
 Schema opposite_unit_multiple (e : Scalar) : e = (-(-1)) * e := (calc e = (-(-1)) * e by algebra) ;
@@ -127,7 +128,69 @@ Schema growth_small_units (up : IsOpenAbove K O) (o : Scalar) (oo : O o) (F : (P
     show (Exists (k : RealMap) * Both (Good k) (Both (I (fn (t : Scalar) => E (-t) * k t) = 1) (I (fn (t : Scalar) => k t * k t) <= e))) by exists_intro k
       (both (weighted_hump_good em K complete O cc us I j F h av (-1) (fn (t : Scalar) => E (-t)) (fn (t : Scalar) => E t) w a (a + 1) s oa ab g G u)
         (both (weighted_hump_total em K complete O cc us I j F h av (-1) (fn (t : Scalar) => E (-t)) (fn (t : Scalar) => E t) w a (a + 1) s oa ab g G u)
-          (fle_trans q (fle_trans (fle_of_eq (four_shares K a m)) (snd mp)))))
+          (fle_trans q (fle_trans (fle_of_eq (square_of_twice K a m)) (snd mp)))))
   qed ;
+Schema decay_square_primitive (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => (-E t) * E t + E t * (-E t)) (fn (t : Scalar) => E t * E t) a b :=
+  (primitive_product K (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) a b (line_decay_primitive K dd i a b) (line_decay_primitive K dd i a b)
+    (primitive_continuous K (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) a b (line_decay_primitive K dd i a b)) (primitive_continuous K (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) a b (line_decay_primitive K dd i a b))) ;
+Schema primitive_multiplied (c : Scalar) (f F : RealMap) (a b : Scalar) (q : IsCurvePrimitive K Line f F a b) : IsCurvePrimitive K Line (fn (t : Scalar) => c * f t) (fn (t : Scalar) => c * F t) a b :=
+  (primitive_through (product_with_linear em K complete c) (fabs_nonneg c) (fn (x : Scalar) => fle_of_eq fabs_mul) q) ;
+Section (g : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (gc : (Forall (a b : (rel (ring K))) -> CurveContinuous K (fieldNormed K) g a b)) (x : (rel (ring K))) ;
+let gap := (fn (t : Scalar) => x * E t + (-1) * g t) ;
+let z1 := (-(x * x)) ;
+let z2 := ((-(1 + 1 + (1 + 1))) * x) ;
+let z3 := (1 + 1) ;
+Schema gap_square_continuous (a b : Scalar) : CurveContinuous K Line (fn (t : Scalar) => gap t * gap t) a b :=
+  (square_curve_continuous K gap a b (curves_add_continuous em K Line (fn (t : Scalar) => x * E t) (fn (t : Scalar) => (-1) * g t) a b
+    (curve_multiple_continuous x (primitive_continuous K (fn (t : Scalar) => -E t) (fn (t : Scalar) => E t) a b (line_decay_primitive K dd i a b)))
+    (curve_multiple_continuous (-1) (gc a b)))) ;
+Section (P Q : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (pp : Prim (fn (t : Scalar) => E t * g t) P) (qq : Prim (fn (t : Scalar) => g t * g t) Q) ;
+let Total := (fn (t : Scalar) => z1 * (E t * E t) + (z2 * P t + z3 * Q t)) ;
+Schema gap_square_primitive (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => gap t * gap t + gap t * gap t) Total a b :=
+  (primitive_same_both K (fn (t : Scalar) => z1 * ((-E t) * E t + E t * (-E t)) + (z2 * (E t * g t) + z3 * (g t * g t))) (fn (t : Scalar) => gap t * gap t + gap t * gap t) Total Total a b
+    (fn (t : Scalar) => square_as_sums K x (E t) (g t)) (fn (t : Scalar) => refl (Total t))
+    (primitive_sum K Line (fn (t : Scalar) => z1 * ((-E t) * E t + E t * (-E t))) (fn (t : Scalar) => z2 * (E t * g t) + z3 * (g t * g t)) (fn (t : Scalar) => z1 * (E t * E t)) (fn (t : Scalar) => z2 * P t + z3 * Q t) a b
+      (primitive_multiplied em K complete O cc us I j dd i z1 (fn (t : Scalar) => (-E t) * E t + E t * (-E t)) (fn (t : Scalar) => E t * E t) a b (decay_square_primitive em K complete O cc us I j dd i a b))
+      (primitive_sum K Line (fn (t : Scalar) => z2 * (E t * g t)) (fn (t : Scalar) => z3 * (g t * g t)) (fn (t : Scalar) => z2 * P t) (fn (t : Scalar) => z3 * Q t) a b
+        (primitive_multiplied em K complete O cc us I j dd i z2 (fn (t : Scalar) => E t * g t) P a b (pp a b)) (primitive_multiplied em K complete O cc us I j dd i z3 (fn (t : Scalar) => g t * g t) Q a b (qq a b))))) ;
+Schema gap_square_grows (a b : Scalar) (ab : a <= b) : 0 <= Total b - Total a :=
+  proof
+    obtain (N : Scalar) where m by continuous_curve_bounded em K Line complete (fn (t : Scalar) => gap t * gap t) a b ab (gap_square_continuous em K complete O cc us I j dd i g gc x a b)
+    have n : (Forall (t : Scalar) (l : a <= t) (l' : t <= b) -> Both (0 <= gap t * gap t + gap t * gap t) (gap t * gap t + gap t * gap t <= N + N)) by (fn (t : Scalar) (l : a <= t) (l' : t <= b) =>
+      both (fadd_nonneg (fsquare_nonneg K (gap t)) (fsquare_nonneg K (gap t))) (fle_add_both (fle_trans (fle_abs (gap t * gap t)) (m t l l')) (fle_trans (fle_abs (gap t * gap t)) (m t l l'))))
+    show 0 <= Total b - Total a by (calc 0 = (b - a) * 0 by algebra <= Total b - Total a by growth_at_least em K complete (fn (t : Scalar) => gap t * gap t + gap t * gap t) Total 0 (N + N) a b ab (gap_square_primitive em K complete O cc us I j dd i g gc x P Q pp qq a b) n)
+  qed ;
+End ;
+End ;
+Schema decay_square_start (a : Scalar) (a0 : 0 <= a) : E a * E a <= 1 :=
+  proof
+    have l : E a <= 1 by fle_trans (fle_of_eq (line_decay_right K dd i a a0)) (snd ((fst (snd i)) a a0))
+    have p : 0 <= E a by fst (line_decay_positive K dd i a)
+    show E a * E a <= 1 by (calc E a * E a <= 1 * 1 by fmul_le_both p l p l = 1 by algebra)
+  qed ;
+Section (g P Q : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (gc : (Forall (a b : (rel (ring K))) -> CurveContinuous K (fieldNormed K) g a b))
+  (pp : Prim (fn (t : Scalar) => E t * g t) P) (qq : Prim (fn (t : Scalar) => g t * g t) Q) (a b x y : (rel (ring K))) (a0 : fle K (rzero (ring K)) a) (ab : fle K a b)
+  (e1 : Id (rel (ring K)) x (P b - P a)) (e2 : Id (rel (ring K)) y (Q b - Q a)) ;
+Schema growth_in_totals : 0 <= (-(x * x)) * (E b * E b - E a * E a) + ((-(1 + 1 + (1 + 1))) * x * x + (1 + 1) * y) :=
+  (fle_trans (gap_square_grows em K complete O cc us I j dd i g gc x P Q pp qq a b ab)
+    (fle_trans (fle_of_eq (growth_of_sums K (-(x * x)) ((-(1 + 1 + (1 + 1))) * x) (1 + 1) (E a * E a) (P a) (Q a) (E b * E b) (P b) (Q b)))
+      (fle_of_eq (eq_map2 (y. c. (-(x * x)) * (E b * E b - E a * E a) + ((-(1 + 1 + (1 + 1))) * x * y + (1 + 1) * c)) (eq_sym e1) (eq_sym e2))))) ;
+Schema bound_from_totals : x * x <= (1 + 1) * y :=
+  (square_from_growth K x y (E a * E a) (E b * E b) (decay_square_start em K complete O cc us I j dd i a a0) (fsquare_nonneg K (E b)) (growth_in_totals em K complete O cc us I j dd i g P Q gc pp qq a b x y a0 ab e1 e2)) ;
+End ;
+Section (st : StartsAtZero K O) (g : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (p : Good g) ;
+let eg := (fn (t : Scalar) => E t * g t) ;
+let gg := (fn (t : Scalar) => g t * g t) ;
+Schema decay_times_good : Good eg := (weighted_good em K complete O cc us I j 1 (fn (t : Scalar) => E t) (fn (t : Scalar) => E (-t)) (decay_weight_pair em K complete O cc us I j dd i) g p) ;
+Schema own_square_good : Good gg := ((compact_products_simple em K complete O cc us I j) g p g p) ;
+Schema bound_in_room (P Q : RealMap) (pp : Prim eg P) (qq : Prim gg Q) (a b : Scalar) (r : HasRoomFor K O g a b) : I eg * I eg <= (1 + 1) * I gg :=
+  (bound_from_totals em K complete O cc us I j dd i g P Q (fst p) pp qq a b (I eg) (I gg) (st a (fst r)) (fst (snd r))
+    (j eg P (decay_times_good em K complete O cc us I j dd i st g p) pp a b (fst (snd r)) (zero_around_times K O (fn (t : Scalar) => E t) g a b (snd (snd r))))
+    (j gg Q (own_square_good em K complete O cc us I j dd i st g p) qq a b (fst (snd r)) (zero_around_times K O g g a b (snd (snd r))))) ;
+# See the head of the file.
+Schema decay_total_bounded : I eg * I eg <= (1 + 1) * I gg :=
+  (exists_elim (P. pp. exists_elim (Q. qq. exists_elim (a. q. exists_elim (b. r. bound_in_room em K complete O cc us I j dd i st g p P Q (fst pp) (fst qq) a b r) q) (snd p))
+    (line_primitive_exists em K complete cc us gg (fst (own_square_good em K complete O cc us I j dd i st g p)))) (line_primitive_exists em K complete cc us eg (fst (decay_times_good em K complete O cc us I j dd i st g p)))) ;
+End ;
 End ;
 End ;
