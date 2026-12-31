@@ -27,7 +27,7 @@ Schema halved_total (z : Scalar) (z0 : 0 <= z) (u : (Pi (n : Nat) -> Scalar)) (k
     (fle_of_eq K (psum K (fn (i : Nat) => z * u i) k) (z * psum K u k) (psum_multiple K z u k))
     (fle_trans K (z * psum K u k) (z * (half * c)) (half * z * c) (fmul_le K (psum K u k) (half * c) z z0 h)
       (fle_of_eq K (z * (half * c)) (half * z * c) (calc z * (half * c) = half * z * c by algebra)))) ;
-Schema multiple_bounded (c : Scalar) (u : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : Nat) -> 0 <= u n)) (C : Scalar) (b : PartialSumsBelow K u C)
+Schema multiple_sums_bounded (c : Scalar) (u : (Pi (n : Nat) -> Scalar)) (u0 : (Forall (n : Nat) -> 0 <= u n)) (C : Scalar) (b : PartialSumsBelow K u C)
   : SumsBounded K (fn (n : Nat) => c * u n) :=
   (exists_intro (C. PartialSumsBelow K (fn (n : Nat) => c * u n) C) (|c| * C)
     (fn (n : Nat) => fle_trans K (psum K (fn (n : Nat) => c * u n) n) (c * psum K u n) (|c| * C)
@@ -38,7 +38,7 @@ Schema costs_bounded (c : Scalar) (u : (Pi (n : Nat) -> Scalar)) (h : (Forall (n
   (bounded_below K u (fn (n : Nat) => c * halves K 1 (succ n))
     (fn (n : Nat) => fle_trans K (u n) (halves K 1 (succ n) * c) (c * halves K 1 (succ n)) (h n)
       (fle_of_eq K (halves K 1 (succ n) * c) (c * halves K 1 (succ n)) (calc halves K 1 (succ n) * c = c * halves K 1 (succ n) by algebra)))
-    (multiple_bounded K c (fn (n : Nat) => halves K 1 (succ n)) (fn (n : Nat) => fst (halves_pos K 1 (fzero_lt_one K) (succ n))) 1
+    (multiple_sums_bounded K c (fn (n : Nat) => halves K 1 (succ n)) (fn (n : Nat) => fst (halves_pos K 1 (fzero_lt_one K) (succ n))) 1
       (halves_sum K 1 (fzero_lt_one K)))) ;
 End ;
 
