@@ -17,6 +17,12 @@ SELF = 'theorem {0} "" : {1} = {1} proof done = axiom refl [T := ({1})]; qed don
 THEORY = "theory MKTDS;\n"
 
 
+def block(statement, proof):
+    """A file whose only theorem has the statement and a proof in blocks."""
+    name = "t" + str(abs(hash((statement, proof))))
+    return THEORY + f'theorem {name} "" : {statement} proof {proof} qed;'
+
+
 def definition(text):
     return THEORY + "\n" + text
 
@@ -59,6 +65,45 @@ FILES = {
     "def_substitution.mktds": (definition('definition D7(A) "" : A[A/x] = A;'), "D7: a definition has no substitution"),
     "def_symbol.mktds": (definition('definition D8(isSet) "" : isSet = isSet;'), "isSet is a symbol, not an argument"),
     "def_rest.mktds": (definition('definition D9(a) "" : {x | x in a} a;'), "=, !=, in or notin expected, but there is a"),
+    # ---- proofs in blocks ----
+    "blocks.mktds": (THEORY + """
+definition Below(a, b) "" : forall x in a. x in b;
+theorem b1 "" : forall a. forall b. forall c. Below(a, b) /\\ Below(b, c) --> Below(a, c)
+proof fix a, b, c; assume h : Below(a, b) /\\ Below(b, c); unfold Below; fix x with x_in; show by h, x_in opening Below; qed;
+theorem b2 "" : forall a. forall b. Below(a, b) /\\ Below(b, a) --> a = b
+proof fix a, b; assume h; have ab : forall x. x in a <--> x in b by h opening Below; show by extensionality[a, b], ab; qed;
+theorem b3 "" : forall a. forall b. forall c. a = b /\\ b = c --> singleton(a) = singleton(c)
+proof fix a, b, c; assume h; let s := singleton(b); calc all : singleton(a) = s by h = singleton(c) by h;
+  cases (a in b); case yes : a in b by all; case no : a notin b proof show by all; qed; qed;
+theorem b4 "" : forall a. (exists x in a. x = x) --> ~ a = empty_class
+proof fix a; assume some; assume empty : a = empty_class; obtain x, y with x_in : x in a, same : y = x by some; show by empty, x_in opening empty_class; qed;
+theorem b5 "" : forall a. forall b. forall c. a = b \\/ a = c --> a in upair(b, c) \\/ ~ isSet(a)
+proof fix a, b, c; assume h; cases h; case l : a = b by l opening upair; case r : a = c by r opening upair; qed;
+theorem b6 "" : forall a. ~ ~ a = a proof fix a; suppose no : ~ ~ ~ a = a; show by no; qed;
+theorem b7 "" : forall x set. forall a. (x in a --> Bot) --> (x in a <--> Bot) proof fix x with s, a; assume h; show by h; qed;
+theorem b8 "" : forall a. exists x. x in a --> (forall y. y in a) proof show by; qed;
+theorem b9 "" : forall a. forall b set. Below(a, b) --> (forall x in a. isSet(x)) proof fix a, b; assume h; show by b1[a, _, b], h opening Below; qed;
+scheme s1 "" : (exists x. P /\\ Q) --> (exists x. Q /\\ P)
+proof assume h; obtain x with p : P, q : Q by h; show by p, q; qed;
+scheme s2 "" : (exists x. P /\\ Q) <--> (exists x. Q /\\ P)
+proof show by scheme s1 [P := (P), Q := (Q)], scheme s1 [P := (Q), Q := (P)]; qed;
+scheme s3 "" : (forall x. P --> Q) --> (forall x. P) --> (forall x. Q) proof assume h; assume all; fix x; show by h, all; qed;
+""", None),
+    # what is false or not said must be refused, whatever the search does
+    "wrong_swap.mktds": (block("(forall x. exists y. x in y) --> (exists y. forall x. x in y)", "show by;"), "does not follow"),
+    "wrong_converse.mktds": (block("forall a. forall b. Subclass(a, b) --> Subclass(b, a)", "fix a, b; assume h; show by h opening Subclass;"), "open case: x' ∈ b"),
+    "wrong_falsity.mktds": (block("Bot", "show by empty_is_set, pair_is_set, pair_injective, extensionality, regularity, set_exists;"), "line 2: show: "),
+    "wrong_obtain.mktds": (block("forall a. (exists x. x in a) --> (forall x. x in a)", "fix a; assume h; fix x; obtain x with p : x in a by h; show by p;"), "the name x is used already"),
+    "wrong_generalisation.mktds": (block("forall x. forall a. x in a --> (forall x. x in a)", "fix x, a; assume h; fix x; show by h;"), "the name x is used already"),
+    "wrong_capture.mktds": (block("forall a. exists y. forall x. x in y <--> x in a", "fix a; have h : forall z. exists y. z in y by; show by h[a];"), "does not follow"),
+    "wrong_scheme.mktds": (THEORY + 'scheme w1 "" : P --> (forall x. P) proof assume h; fix x; show by h; qed;', "x is not free in P"),
+    "wrong_scheme2.mktds": (THEORY + 'scheme w2 "" : (exists x. P) /\\ (exists x. Q) --> (exists x. P /\\ Q) proof assume h; show by h; qed;', "does not follow"),
+    "wrong_premise.mktds": (block("isSet(x) --> x = x", "assume h : isSet(y); show by;"), "line 2: the premise is isSet(x)"),
+    "wrong_last.mktds": (block("isSet(x) --> x = x", "assume h; qed h; theorem u : Bot proof"), "to prove is x = x"),
+    "wrong_case.mktds": (block("a = b \\/ a = c --> a = b", "assume h; cases h; case l : a = b by l; case r : a = c by r;"), "does not follow"),
+    "wrong_label.mktds": (block("isSet(x) --> isSet(y) --> x = x", "assume h; assume h; show by;"), "two steps h"),
+    "inner_name.mktds": (block("x = x", "have h : x = x proof have k : x = x by; show by k; qed; show by k;"), "no step, theorem or axiom without metavariables k"),
+    "not_finished.mktds": (block("isSet(x) --> x = x", "assume h;"), "a name expected, but there is ;"),
     "def_theorem.mktds": (THEORY + 'use "DIR/base.mktds";\ndefinition same "" : empty_class;', "same is declared before"),
 }
 

@@ -151,9 +151,10 @@ struct
     let
       fun before_ (e, ms) = case e of                                  (* the metavariables of e, then ms *)
           Var _ => ms
-        | Node (_, _, es) => List.foldr before_ ms es
+        | Node (_, _, es) => all_before (es, ms)
         | Meta m => m :: ms
         | Sub (e, t, _) => before_ (e, before_ (t, ms))
+      and all_before ([], ms) = ms | all_before (e :: es, ms) = before_ (e, all_before (es, ms))
     in before_ (e, []) end
   fun metas_cond c = case c of Distinct _ => [] | NotFree (_, e) => metas e | FreeFor (t, _, e) => metas t @ metas e
 end;
