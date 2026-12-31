@@ -6,6 +6,7 @@
 #   start_semigroup    S_(0,0)(t) = e^(-t) P(t), as V_(0,0) = 1
 #   half_semigroup     S_(0,1/2)(t) = e^t P(t), as V_(0,1/2) = -1
 #   shear_norm_jump    if |(S_(e,0)(t) - S_(0,0)(t)) f| <= N |f| for all f and all e in (0, D), then (e^t - e^(-t)) |P(t) f| <= N |f| for all f
+#   shear_norm_exact   so N >= e^t - e^(-t), as the norm of P(t) is 1 (free_norm.obt)
 #
 #   shear_size         the factor on the left side is > 0 for f ≠ 0: P(t) f ≠ 0 by semigroup_injective.obt; that dm(t) = e^(-t) < 1 is a premise
 #   last_coordinate_direction   the last coordinate of K^(j+1) is such an l
@@ -16,6 +17,7 @@ use "norm_gap.obt";
 use "shear_action.obt";
 use "constant_potential.obt";
 use "semigroup_injective.obt";
+use "free_norm.obt";
 
 Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (w9 : (rel (ring K))) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -109,10 +111,15 @@ Schema shear_far (t N D9 : Scalar) (D0 : 0 < D9) (o : (Forall (e : Scalar) (e0 :
 Schema shear_gap_carried (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (far9 : (Forall (d1 : Scalar) (d0 : 0 < d1) -> (Exists (z : Plane) (c : X) * Both (gapP (act c z) (spot 0 half) < d1) (Forall (v : (el G)) -> gapOf z (spot 0 0) t v <= N * n v)))) (f : (el G)) : gapOf (spot 0 half) (spot 0 0) t f <= N * n f :=
   (gap_carried em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Plane (fn (z w : Plane) => gapP z w) (fn (u : X) (z : Plane) => act u z) (fn (z : Plane) => vl z) (spot 0 half) (same_place em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl (spot 0 half)) (fn (u : X) (e : Scalar) (e0 : 0 < e) => (shear_near em K complete Co Si cs hq qt F l dl half u e e0)) (fn (o : Plane) (e : Scalar) (e0 : 0 < e) => (sample_near em K complete Co Si cs hq qt F l dl o e e0)) 1 (fn (z : Plane) => (sample_bounded em K complete Co Si cs hq qt F l dl z)) (fst (fzero_lt_one K)) dm im (fn (z : Plane) => (shear_measurable em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl z)) Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc (fn (u c : X) (z : Plane) => (shear_law em K complete Co Si cs hq qt F l dl u c z)) (spot 0 0) (fn (u : X) => (shear_still em K complete Co Si cs hq qt F l dl u 0)) t t0 N N0 far9 f) ;
 # The norm of S_(e,0)(t) - S_(0,0)(t) is not small for small e.
-# Example: P(t) f is close to f for a wide bell f, so N >= e^t - e^(-t).
 Schema shear_norm_jump (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (D9 : Scalar) (D0 : 0 < D9) (o : (Forall (e : Scalar) (e0 : 0 < e) (e1 : e < D9) (v : (el G)) -> gapOf (spot e 0) (spot 0 0) t v <= N * n v)) (f : (el G)) : (inv (dm t) - dm t) * n ((P t) f) <= N * n f :=
   (transport Scalar (z. z <= N * n f) (gapOf (spot 0 half) (spot 0 0) t f) ((inv (dm t) - dm t) * n ((P t) f)) (shear_distance em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur t (fst t0) f)
     (shear_gap_carried em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0 N N0 (fn (d1 : Scalar) (d0 : 0 < d1) => (shear_far em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t N D9 D0 o d1 d0)) f)) ;
+Schema shear_heat_like : (IsHeatLike Space n nq P) := (several_heat_like em Z rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws (fn (j : Nat) => (ax j)) hE n nq d i J v cc cl ux uq up D h r) ;
+Schema shear_free_norm (t : Scalar) (t0 : 0 < t) : (Forall (b : Scalar) (b0 : 0 <= b) (l9 : (Forall (x : (el G)) -> n ((P t) x) <= b * n x)) -> 1 <= b) :=
+  (fn (b : Scalar) (b0 : 0 <= b) (l9 : (Forall (x : (el G)) -> n ((P t) x) <= b * n x)) => (free_norm_one em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows (shear_heat_like em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc) cq ut uv t t0 b b0 l9)) ;
+# So the norm of S_(e,0)(t) - S_(0,0)(t) has no bound below e^t - e^(-t) for small e.
+Schema shear_norm_exact (t : Scalar) (t0 : 0 < t) (N : Scalar) (N0 : 0 <= N) (D9 : Scalar) (D0 : 0 < D9) (o : (Forall (e : Scalar) (e0 : 0 < e) (e1 : e < D9) (v : (el G)) -> gapOf (spot e 0) (spot 0 0) t v <= N * n v)) : inv (dm t) - dm t <= N :=
+  (factor_below_bound K (normedFrom Space n nq) (P t) (inv (dm t) - dm t) N N0 (fn (f : (el G)) => (shear_norm_jump em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0 N N0 D9 D0 o f)) (shear_free_norm em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Co Si cs hq qt l dl dm im Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0)) ;
 End ;
 End ;
 End ;
