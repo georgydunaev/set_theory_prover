@@ -1,10 +1,10 @@
 GENERATED FILE - DO NOT EDIT BY HAND. Generator: tools/repetitions.py
 The repeated proof fragments of program/mktd3/theories/*.mktd3 (#8450).
 
-Repeated proof fragments: 38 in two or more declarations, 31 inside one; theorems of one statement: 7 groups
+Repeated proof fragments: 37 in two or more declarations, 27 inside one; theorems of one statement: 7 groups
 (a fragment: a subterm of a written proof that is a proof and no cast (typed T e), 6 or more symbols, variables abstracted; the most text first)
 
-In two or more declarations: 38
+In two or more declarations: 37
 
 6 symbols, 5 occurrences: (fn (w_u : Unit) => (s (inl Unit Unit Tt)))
     in inductive_types.mktd3 thm_bool_function_values, inductive_types.mktd3 thm_treew_induction (2), round_trips.mktd3 thm_treews_induction (2)
@@ -26,8 +26,6 @@ In two or more declarations: 38
     in class_predicates.mktd3 thm_pigraph_characterization, universes.mktd3 thm_universe_map_is_member, limitation_of_size.mktd3 thm_class_map_is_class_function
 13 symbols, 2 occurrences: ((((ex_intro Class) (fn (y : Class) => ((And ((In y) K)) (Id Class ((ValOf f) x) ((ValOf f) y))))) x) (hx, (refl ((ValOf f) x))))
     in order_types.mktd3 thm_value_image_same_size, products_and_maps.mktd3 thm_maps_exponent_monotone
-13 symbols, 2 occurrences: (fn (both : ((And (Id Class (DunaevPr2 p) (DunaevPr2 q))) (Id Class (DunaevPr1 p) (DunaevPr1 q)))) => ((((((((((thm_pairs_with_equal_parts A) B) A) B) p) q) hp) hq) (snd both)) (fst both)))
-    in products_and_maps.mktd3 thm_times_commutes, cardinal_arithmetic.mktd3 thm_cardinality_of_ordinal_product
 13 symbols, 2 occurrences: ((((((thm_cardinal_product_same_size ((Maps b) a)) ((Maps c) a)) ((CardPower a) b)) ((CardPower a) c)) (((same_size_sym ((CardPower a) b)) ((Maps b) a)) ((((power_size a) b) sa) sb))) (((same_size_sym ((CardPower a) c)) ((Maps c) a)) ((((power_size a) c) sa) sc)))
     in cardinal_arithmetic.mktd3 thm_cardinal_power_of_sum, cardinal_arithmetic.mktd3 thm_cardinal_power_of_base_product
 13 symbols, 2 occurrences: ((((ex_intro Class) (fn (a : Class) => ((pair_starting p) a))) x) ((((ex_intro Class) (fn (b : Class) => (Id Class p ((DOPair x) b)))) y) (fst hy)))
@@ -83,16 +81,12 @@ In two or more declarations: 38
 6 symbols, 2 occurrences: (snd ((typed ((And ((In b) ON)) ((CardLessEq b) A))) hb))
     in alephs.mktd3 thm_next_cardinal_is_cardinal, alephs.mktd3 thm_nothing_before_next_cardinal
 
-Inside one declaration: 31
+Inside one declaration: 27
 
-17 symbols, 3 occurrences: ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (Succ n)) (fst mf))) (Succ x)) y) z) ((typed ((And ((In ((DOPair (Succ x)) y)) f)) ((In ((DOPair (Succ x)) z)) f))) ((fst l1), (fst l2))))
-    in cardinals.mktd3 thm_omega_injection_shrinks (3)
 9 symbols, 4 occurrences: (((BranchW A) (s (inl Unit Unit Tt))) (s (inr Unit Unit Tt)))
     in inductive_types.mktd3 thm_treew_induction (4)
 9 symbols, 4 occurrences: (((BranchWS A) (s (inl Unit Unit Tt))) (s (inr Unit Unit Tt)))
     in round_trips.mktd3 thm_treews_induction (4)
-21 symbols, 2 occurrences: ((false_elim (Id Class y z)) ((snd l1) ((((((thm_func_unique f) ((((thm_class_map_func f) omega) (Succ n)) (fst mf))) (Succ x)) y) n) ((typed ((And ((In ((DOPair (Succ x)) y)) f)) ((In ((DOPair (Succ x)) n)) f))) ((fst l1), (fst r2))))))
-    in cardinals.mktd3 thm_omega_injection_shrinks (2)
 20 symbols, 2 occurrences: (fn (w_b : Bool) => (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeW A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
     in inductive_types.mktd3 thm_treew_induction (2)
 20 symbols, 2 occurrences: (fn (w_b : Bool) => (sum_rec Unit Unit (fn (w_b2 : Bool) => (TreeWS A)) (fn (w_u : Unit) => (s (inl Unit Unit Tt))) (fn (w_u : Unit) => (s (inr Unit Unit Tt))) w_b))
@@ -101,24 +95,16 @@ Inside one declaration: 31
     in set_axioms.mktd3 thm_padded_propositions_equal (2)
 17 symbols, 2 occurrences: (fn (q : (Id Class ((UPair a) a) ((UPair c) c))) => (((thm_upair_self_member a) c) (transport Class (fn (w : Class) => ((In c) w)) ((UPair c) c) ((UPair a) a) (((eq_sym ((UPair a) a)) ((UPair c) c)) q) (((thm_upair_left_in c) c) hc))))
     in universes.mktd3 thm_kuratowski_pair_first (2)
-15 symbols, 2 occurrences: ((false_elim (Id Class x u)) ((((dp_not_empty x) (Succ x)) ((thm_member_of_successor x) (((thm_member_is_set x) omega) (fst e1)))) (((((((thm_injective_unique f) (snd mf)) y) (Succ x)) EmptySet) (fst l1)) (snd r2))))
-    in cardinals.mktd3 thm_omega_injection_shrinks (2)
-15 symbols, 2 occurrences: ((false_elim (Id Class x z)) (((dis y) (((((ms_member_from_eq ((ValOf f) x)) C) y) (snd p1)) (((fst hf) x) (fst p1)))) (((((ms_member_from_eq ((ValOf g) z)) D) y) (snd (snd q2))) (((fst hg) z) (fst (snd q2))))))
-    in products_and_maps.mktd3 thm_union_card_less_eq (2)
 14 symbols, 2 occurrences: (((((thm_card_less_eq_transitive ((DisjointUnion A) ((DisjointUnion B) C))) ((DisjointUnion ((DisjointUnion B) C)) A)) ((DisjointUnion ((DisjointUnion C) B)) A)) ((thm_disjoint_union_commutes A) ((DisjointUnion B) C))) ((((((thm_disjoint_union_monotone ((DisjointUnion B) C)) A) ((DisjointUnion C) B)) A) ((thm_disjoint_union_commutes B) C)) (thm_card_less_eq_reflexive A)))
     in cardinal_arithmetic.mktd3 thm_disjoint_union_same_associated (2)
 14 symbols, 2 occurrences: (((((thm_card_less_eq_transitive ((Times A) ((Times B) C))) ((Times ((Times B) C)) A)) ((Times ((Times C) B)) A)) ((thm_times_commutes A) ((Times B) C))) ((((((thm_times_monotone ((Times B) C)) A) ((Times C) B)) A) ((thm_times_commutes B) C)) (thm_card_less_eq_reflexive A)))
     in cardinal_arithmetic.mktd3 thm_times_same_associated (2)
 7 symbols, 3 occurrences: (fst ((typed ((And (isSet z)) ((In ((TaggedElement z) s)) ((DOPair A) B)))) hP))
     in dunaev_pairs.mktd3 dp_projection (3)
-13 symbols, 2 occurrences: (((((thm_successor_injective x) u) (((thm_member_is_set x) omega) (fst e1))) (((thm_member_is_set u) omega) (fst e2))) (((((((thm_injective_unique f) (snd mf)) y) (Succ x)) (Succ u)) (fst l1)) (fst l2)))
-    in cardinals.mktd3 thm_omega_injection_shrinks (2)
 13 symbols, 2 occurrences: (transport Class (fn (w : Class) => ((R w) z)) (choice (((fiber x) R) z)) y (((eq_sym y) (choice (((fiber x) R) z))) (snd p)) (snd ((((((thm_choice_in_fiber A) x) R) c) z) (fst p))))
     in universes.mktd3 thm_covered_class_card_less_eq (2)
 11 symbols, 2 occurrences: (((((ms_restrict dp_tag1) (Succ EmptySet)) EmptySet) ((thm_union_subset_right EmptySet) dp_tag1)) ((thm_singleton_self_in EmptySet) thm_emptyset_is_set))
     in class_predicates.mktd3 thm_omega_not_class_preuniverse (2)
-8 symbols, 2 occurrences: (transport Class (fn (q : Class) => ((In ((DOPair (Succ x)) q)) f)) y n s2 (snd hy))
-    in cardinals.mktd3 thm_omega_injection_shrinks (2)
 8 symbols, 2 occurrences: (transport Class (fn (w : Class) => ((In b) w)) ((UPair a) b) ((UPair c) c) q (((thm_upair_right_in a) b) hb))
     in universes.mktd3 thm_kuratowski_pair_second_cases (2)
 8 symbols, 2 occurrences: (snd ((typed ((And (isSet z)) ((And ((In z) set1)) ((In x) B)))) h))
@@ -129,6 +115,8 @@ Inside one declaration: 31
     in cardinals.mktd3 thm_universe_inter_on_is_ordinal (2)
 7 symbols, 2 occurrences: (fn (hz : ((In z) (Cardinality A))) => (((((thm_subset_member (Cardinality A)) (Cardinality B)) (((thm_cardinality_monotone A) B) h)) z) hz))
     in cardinals.mktd3 thm_equinumerous_classes_same_cardinality (2)
+7 symbols, 2 occurrences: ((((((thm_func_unique f) func) (Succ x)) y) z) ((fst (snd p)), (fst (snd q))))
+    in cardinals.mktd3 thm_omega_injection_shrinks (2)
 7 symbols, 2 occurrences: ((thm_successor_in_omega y) (fst (snd ((typed ((And (isSet y)) (below_omega y))) hy))))
     in cardinals.mktd3 thm_omega_not_card_less_eq_member (2)
 7 symbols, 2 occurrences: (transport Class (fn (t : Class) => ((In t) f)) z ((DOPair y) v) ev (fst hz))
@@ -143,6 +131,8 @@ Inside one declaration: 31
     in relations.mktd3 thm_cantor_no_surjection_power (2)
 6 symbols, 2 occurrences: (fn (h : (Id Class EmptySet (Succ EmptySet))) => h)
     in class_predicates.mktd3 thm_omega_not_class_preuniverse (2)
+6 symbols, 2 occurrences: (((((((same x) u) y) (fst p)) (fst q)) (fst (snd p))) (fst (snd q)))
+    in cardinals.mktd3 thm_omega_injection_shrinks (2)
 6 symbols, 2 occurrences: (transport Class (fn (w : Class) => ((In w) F)) p ((DOPair x) y) q hp)
     in transfinite_recursion.mktd3 thm_pair_classes_equal (2)
 6 symbols, 2 occurrences: (((((in_equal EmptySet) set1) v) thm_zero_in_one) (((eq_sym v) set1) v1))

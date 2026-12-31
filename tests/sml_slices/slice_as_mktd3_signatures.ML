@@ -109,6 +109,39 @@ struct
     ("a defined constant is not its swapped pair", not (equal (Const "TestKnown") (swapped (Const "TestKnown"))))
   ]
 
+  (* Eta (docs/reference/models/mktd3_model.tex, "What the checker accepts"): f takes every large type, fn (X : SmallType 0) => f X only the
+     small ones. The two are no functions of one type, and nothing may put one in the place of the other. *)
+  val large = Pi ("X", Universe 0, TNat)
+  val small = Pi ("X", SmallUniverse 0, TNat)
+  val etaCtx = [("f", large), ("g", small), ("P", Pi ("_", small, TProp)), ("Q", Pi ("_", large, TProp))]
+  fun restricted h = Lam ("X", SmallUniverse 0, App (Var h, Var "X"))
+  fun expanded h = Lam ("X", Universe 0, App (Var h, Var "X"))
+  fun same ty x y = accepts etaCtx (Refl x) (Id (ty, x, y))
+  val functions = [
+    ("a function is its expansion", same large (Var "f") (expanded "f") andalso same large (expanded "f") (Var "f")),
+    ("the same for a function on small types", same small (Var "g") (restricted "g")),
+    ("a function of two arguments", accepts [("h", Pi ("a", TNat, Pi ("b", TNat, TNat)))]
+      (Refl (Var "h")) (Id (Pi ("a", TNat, Pi ("b", TNat, TNat)), Var "h",
+        Lam ("a", TNat, Lam ("b", TNat, App (App (Var "h", Var "a"), Var "b")))))),
+    ("the restriction of a function computes", accepts etaCtx (Refl (App (Var "f", TNat))) (Id (TNat, App (restricted "f", TNat), App (Var "f", TNat)))),
+    ("a function is no function on small types only", not (accepts etaCtx (Var "f") small)),
+    ("a restriction is not the function", not (same large (restricted "f") (Var "f"))),
+    ("the normal form keeps the domain", alphaEq (normalize [] (restricted "f")) (restricted "f")),
+    ("names of bound variables only", not (alphaEq (restricted "f") (Var "f"))),
+    ("an expected type that is no type: P f", not (accepts (etaCtx @ [("p", App (Var "P", restricted "f"))]) (Var "p") (App (Var "P", Var "f")))),
+    ("an expected type that is no type: Q (fn (X : SmallType 0) => f X)",
+      not (accepts (etaCtx @ [("q", App (Var "Q", Var "f"))]) (Var "q") (App (Var "Q", restricted "f"))))
+  ]
+  (* conversion compares what is applied by its head: a defined constant is unfolded together with its arguments *)
+  val headCtx = List.foldl (fn (d, c) => define c d) [] [
+    DefTerm ("TestNext", arrow (TNat, TNat), Lam ("n", TNat, Succ (Var "n"))),
+    DefTerm ("TestAfter", arrow (TNat, TNat), Lam ("n", TNat, App (Const "TestNext", Var "n")))]
+  val heads = [
+    ("two names of one function, applied", accepts (("k", TNat) :: headCtx) (Refl (App (Const "TestNext", Var "k")))
+      (Id (TNat, App (Const "TestAfter", Var "k"), App (Const "TestNext", Var "k")))),
+    ("two names of one function", accepts headCtx (Refl (Const "TestNext")) (Id (arrow (TNat, TNat), Const "TestAfter", Const "TestNext")))
+  ]
+
   (* #211: in MKTD2 a large type is no component of a pair and no subject of refl, also inside a proof *)
   val zero = NatLit 0
   fun strict t = (ignore (infer [] t); null (strictViolations [] t))
@@ -158,7 +191,7 @@ struct
       withOneTable (fn () => (runs := !runs + 1; if !runs = 1 then ignore (defined [] "Meanwhile" truth ()) else (); !runs)) = 2)
   ]
 
-  val checks = threads @ omegaBefore @ omegaAfter @ signatures @ oneType @ levels @ pairs @ values @ names @ order
+  val checks = threads @ omegaBefore @ omegaAfter @ signatures @ oneType @ levels @ pairs @ functions @ heads @ values @ names @ order
   val passed = List.length (List.filter #2 checks)
   val _ = List.app (fn (n, ok) => if ok then () else print ("slice_as FAILED: " ^ n ^ "\n")) checks
   val _ = print ("slice_as: " ^ Int.toString passed ^ "/" ^ Int.toString (List.length checks) ^ " passed\n")

@@ -149,10 +149,6 @@ around the proofs: pages, links, PDFs and the scripts of the run. These goals fo
   d. A complete run in less than 45 minutes on a machine with 4 cores (goal 10).
      How to tell: the times in testing/runs/. The first run needed 61 minutes for the gate, 20 of them for a test
      that waited for its own caller; the texts and reports came on top.
-  e. Hypothesis (E) of docs/reference/models/mktd3_model.tex settled (goal 2): the conversion of the type checker of
-     MKTD3, which ignores types, accepts no more than typed conversion.
-     How to tell: a proof in the article, or a type checker that refuses the known exception, with a test, and an
-     article that needs the hypothesis no longer. The soundness of MKTD3 and MKTD2 depends on it.
 
 
 WHAT IS NOT A GOAL

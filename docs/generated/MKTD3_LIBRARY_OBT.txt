@@ -75,15 +75,15 @@ Abbreviations, accepted (110)
   abbrevFm FamEq
   abbrevTerm Unit
   abbrevTerm Tt
-  abbrevTerm Bool
   abbrevTerm Empty
+  abbrevTerm EmptyElim
+  abbrevTerm Bool
   abbrevTerm NatArity
   abbrevTerm NatW
   abbrevTerm SuccW
   abbrevTerm ZeroW
   abbrevFm IsZeroW
   abbrevTerm PredW
-  abbrevTerm EmptyElim
   abbrevTerm ListArity
   abbrevTerm ListW
   abbrevTerm ConsW
@@ -139,7 +139,7 @@ Abbreviations, accepted (110)
   abbrevFm StrictOrder
   abbrevFm WellOrder
 
-Proved (836)
+Proved (860)
 
   thm_a01
   thm_a02
@@ -264,6 +264,7 @@ Proved (836)
   thm_if_dep_false_branch
   thm_model_stratification_trans
   thm_singleton_elem_eq
+  thm_choice_of_singleton
   thm_singleton_subset_upair_left
   thm_singleton_subset_upair_right
   thm_inter_subset_union
@@ -393,6 +394,9 @@ Proved (836)
   thm_pigraph_subset_of_equal_family
   thm_pigraph_ext
   thm_unit_eta
+  thm_empty_function_values
+  thm_unit_function_values
+  thm_bool_function_values
   thm_natw_zero_not_succ
   thm_natw_succ_inj
   thm_natw_induction
@@ -453,6 +457,7 @@ Proved (836)
   def_class_map
   thm_class_map_func
   thm_class_map_total
+  thm_pigraph_domain
   thm_pigraph_characterization
   def_at_most_one
   def_injective
@@ -542,7 +547,7 @@ Proved (836)
   thm_union_of_successor
   thm_ordinal_successor_or_limit
   thm_relation_graph_edge
-  thm_rel_converse_edge
+  thm_rel_converse_pair
   thm_dunaev_rel_inverse_involutive
   thm_card_less_eq_by_relation
   thm_subclass_implies_card_less_eq
@@ -561,6 +566,7 @@ Proved (836)
   thm_universe_not_card_less_eq_member
   thm_universe_inter_on_is_ordinal
   thm_universe_inter_on_not_member
+  thm_universe_smaller_subclass_is_member
   thm_universe_card_less_eq_its_ordinals
   thm_ordinals_not_card_less_eq_ordinal
   thm_set_card_less_eq_some_ordinal
@@ -589,6 +595,7 @@ Proved (836)
   thm_cardinal_induction
   thm_least_cardinality_among_ordinals
   thm_cardinality_of_universe
+  thm_at_most_one_of_two_cases
   thm_omega_injection_shrinks
   thm_omega_not_card_less_eq_member
   thm_cardinality_of_omega
@@ -658,13 +665,16 @@ Proved (836)
   thm_iteration_graph_pair
   thm_iteration_pair_in_graph
   thm_iteration_equation
+  thm_iteration_applied_value
   thm_iteration_member
   thm_iteration_start_subset
   thm_iteration_below_subset
   thm_iteration_zero
   thm_iteration_monotone
+  thm_iteration_successor_subset
   thm_iteration_successor
   thm_iteration_limit
+  thm_iteration_general_transfer
   thm_iteration_transfer
   thm_ordinals_closed_under_unions
   thm_one_is_successor_of_zero
@@ -753,7 +763,9 @@ Proved (836)
   thm_sets_comparable
   thm_times_pair
   thm_times_member
+  thm_times_pair_members
   thm_pairs_with_equal_parts
+  thm_card_less_eq_into_times
   thm_times_monotone
   thm_times_commutes
   thm_times_associates
@@ -774,6 +786,7 @@ Proved (836)
   thm_disjoint_union_commutes
   thm_disjoint_union_associates
   thm_times_subset
+  thm_times_of_union
   thm_times_distributes
   thm_disjoint_union_set
   thm_operation_map_pair
@@ -787,6 +800,7 @@ Proved (836)
   thm_maps_value
   thm_maps_equal
   thm_operation_in_maps
+  thm_card_less_eq_into_maps
   thm_maps_set
   thm_maps_monotone
   thm_source_chosen
@@ -805,6 +819,8 @@ Proved (836)
   thm_side_left
   thm_side_right
   thm_joined_value
+  thm_joined_values
+  thm_joined_into
   thm_times_of_maps_from
   thm_maps_from_one
   thm_one_member_card
@@ -927,8 +943,10 @@ Proved (836)
   thm_universal_class_tight
   thm_rel_compose_edge
   thm_rel_compose_pairs_only
-  thm_rel_converse_pair
   thm_rel_converse_pairs_only
+  thm_restriction_pair
+  thm_related_to_member
+  thm_related_to_monotone
   thm_rel_converse_involutive
   thm_rel_compose_associative
   thm_converse_of_composition
@@ -943,6 +961,7 @@ Proved (836)
   thm_inverse_of_bijection
   thm_identity_is_class_map
   thm_identity_pair
+  thm_identity_is_bijection
   thm_compose_identity_left
   thm_compose_identity_right
   thm_function_then_inverse
@@ -964,16 +983,21 @@ Proved (836)
   thm_induced_map_unique
   thm_converse_of_partial_order
   thm_converse_of_linear_order
+  thm_subclass_of_linear_order_is_chain
   thm_least_member_unique
   thm_least_member_is_minimal
   thm_minimal_member_of_linear_order_is_least
   thm_greatest_member_is_supremum
+  thm_supremum_unique
   thm_strict_order_asymmetric
   thm_strict_part_pair
   thm_strict_part_of_partial_order
   thm_well_order_has_least
   thm_well_order_induction
   thm_initial_segment_monotone
+  thm_initial_segment_subset
+  thm_initial_segment_downward_closed
+  thm_not_in_own_initial_segment
   thm_initial_segment_determines_member
   thm_membership_on_pair
   thm_membership_well_orders_ordinals
