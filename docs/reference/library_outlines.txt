@@ -279,6 +279,7 @@ integration/theorem_of_birkhoff | The theorem of Birkhoff
 integration/cube_weights | The unit cube as a weight
 integration/cube_tiles | A large cube as a sum of unit cubes
 integration/cube_volume | The volume of the unit cube
+integration/dense_times | Limits for all times at once
 # The rules of the structures, proved
 common/abelian_group_model | Abelian groups as records
 common/commutative_ring_model | Commutative rings as records
