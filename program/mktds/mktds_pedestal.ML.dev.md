@@ -91,6 +91,10 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_partial_truth.ML` | PA proves that truth definition n is right for the sentences of level n (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_extension_conclusions.ML` | a number there is a proof of one formula at most (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_contentual_proofs.ML` | PA proves that what a given proof proves is true, so it is not falsity (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_two_sequences.ML` | two sequences of classes, each defined from the other (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_formula_levels.ML` | the levels of the formulas of PA: the Sigma_n and the Pi_n formulas (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_quantifier_prefix.ML` | a formula with n quantifiers before it, by turns 'for some' and 'for all', and its level (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_prefix_truth.ML` | what a formula with n quantifiers before it says in a complete extension (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_extension_set_proofs.ML` | provability in ZF with numbers, inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_provability.ML` | ZF with numbers proves its own consistency scheme (`mktds_set_theory.ML.dev.md`) | no |
@@ -123,6 +127,14 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_quotation_sizes.ML` | a program gives a bound for the size of a quotation (`mktds_recursive_selector.ML`) | no |
 | `mktds_least_proof_bounds.ML` | a program gives a bound for the least proof of "n is no proof of falsity" (`mktds_recursive_selector.ML`) | no |
 | `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_number_programs.ML` | the usual primitive recursive functions of numbers, given by programs (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_tree_programs.ML` | each primitive recursive function of numbers is computed by a program on trees (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_calculus.ML` | primitive recursive functions of numbers put together from parts (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_parts.ML` | square roots, and the two parts of the number of a pair, by primitive recursion (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_tables.ML` | tables of values as numbers, for recursion on all smaller numbers (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_simulation.ML` | each program on trees is a primitive recursive function on the numbers of the trees (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_functions.ML` | functions on numerals: primitive recursion on trees and on numbers is the same (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_natural_numerals.ML` | the numerals of PA with 0 and S are a copy of omega (`mktds_number_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_arithmetic_extensions.ML` | PA with one more axiom proves its consistency scheme and, if it is consistent, not its consistency (`mktds_added_axiom.ML.dev.md`) | no |

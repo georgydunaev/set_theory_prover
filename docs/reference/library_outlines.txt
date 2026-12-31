@@ -1079,6 +1079,14 @@ mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after a
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
 least_proof_selector gives for each numeral n the least proof of "n is no proof of falsity", as a numeral. One program on trees computes it: it decides for each number whether it is such a proof, and searches below a bound.
+mktds/mktds_number_programs | The usual primitive recursive functions of numbers
+A program is made from 0, the successor, projections, composition and primitive recursion. (j, (l, y)) in number_computations means that the function j has the value y for the list l of arguments. The numbers are the numerals of Peano arithmetic.
+mktds/mktds_number_tree_programs | They are computed by programs on trees
+mktds/mktds_number_parts | Finding a part of a pair by its number
+mktds/mktds_number_simulation | Programs on trees are such functions on the numbers of the trees
+mktds/mktds_number_functions | Both notions of primitive recursion agree
+A function from numerals to numerals has a program on trees exactly if it is primitive recursive in the usual sense. So the selector for the consistency of Peano arithmetic is.
+mktds/mktds_natural_numerals | The numerals are a copy of the natural numbers
 mktds/mktds_iteration | An operation repeated n times
 mktds/mktds_extension_assignments | A number that gives values to variables
 mktds/mktds_extension_term_values | The value of a term
@@ -1090,6 +1098,13 @@ mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions a
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
 mktds/mktds_contentual_proofs | A given proof proves only what is true
 For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
+mktds/mktds_two_sequences | Two sequences, each defined from the other
+mktds/mktds_formula_levels | The levels of formulas
+The formulas Σₙ and Πₙ of Peano arithmetic. For n = 0 all quantifiers are bounded. A formula Σₙ₊₁ is a block of quantifiers "for some" before a formula Πₙ, and Πₙ₊₁ a block "for all" before a formula Σₙ.
+mktds/mktds_quantifier_prefix | n quantifiers before a formula
+The quantifiers alternate between "for some" and "for all". Before a formula Σ₁ they make a formula Σₙ₊₁.
+mktds/mktds_prefix_truth | Such a formula as a game
+A formula with n quantifiers before it is true exactly if the player "for some" can win a game of n moves.
 mktds/mktds_set_provability | ZF proves its own consistency scheme
 For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom
