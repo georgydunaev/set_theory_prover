@@ -12,6 +12,9 @@ use "mktds/mktds_consistency_selector.ML";
 use "mktds/mktds_recursive_selector.ML";
 use "mktds/mktds_partial_truth.ML";
 use "mktds/mktds_contentual_proofs.ML";
+use "mktds/mktds_quantifier_prefix.ML";
+use "mktds/mktds_number_functions.ML";
+use "mktds/mktds_natural_numerals.ML";
 use "mktds/mktds_added_axioms.ML";
 use "mktds/mktds_set_provability.ML";
 use "mktds/mktds_set_consistency.ML";
@@ -26,6 +29,7 @@ use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_tower_program.ML";
 use "mktds/mktds_coded_mktds.ML";
 use "mktds/mktds_own_consistency.ML";
 structure MKTDSTheorems =
@@ -127,6 +131,12 @@ struct
            ("instances_are_primitive_recursive", "for each code c one program computes c(n) from the numeral n", instances_are_primitive_recursive),
            ("strong_proof_gives_primitive_recursive_selector", "if PA proves 'for all x, c', the instances of c have a primitive recursive selector",
             strong_proof_gives_primitive_recursive_selector),
+           ("levels_grow", "the Sigma_n formulas are Sigma_(n + 1), and the Pi_n formulas are Pi_(n + 1)",
+            MKTDSFormulaLevels.levels_grow),
+           ("levels_alternate", "the Sigma_n formulas are Pi_(n + 1), and the Pi_n formulas are Sigma_(n + 1)",
+            MKTDSFormulaLevels.levels_alternate),
+           ("prefix_levels", "n quantifiers before a Sigma_1 formula, by turns 'for some' and 'for all', make a Sigma_(n + 1) formula",
+            MKTDSQuantifierPrefix.prefix_levels),
            ("truth_definition_is_correct", "PA proves for each sentence c of level n that c is equivalent to: truth_definition(n) says that c is true",
             MKTDSPartialTruth.truth_definition_is_correct),
            ("falsity_is_never_true", "PA proves for each n that truth_definition(n) does not say that falsity is true", MKTDSPartialTruth.falsity_is_never_true),
@@ -246,6 +256,22 @@ struct
             MKTDSRecursiveSelector.selector_gives_least_proofs),
            ("selector_is_primitive_recursive", "the selector of the consistency scheme of PA is primitive recursive",
             MKTDSRecursiveSelector.selector_is_primitive_recursive),
+           ("number_programs_have_one_value", "a primitive recursive function of numbers has at most one value for the same arguments",
+            MKTDSNumberPrograms.number_programs_have_one_value),
+           ("number_programs_are_tree_programs", "each primitive recursive function of numbers is computed by a program on trees",
+            MKTDSNumberTreePrograms.number_programs_are_tree_programs),
+           ("tree_programs_are_number_programs", "each program on trees is a primitive recursive function on the numbers of the trees",
+            MKTDSNumberSimulation.tree_programs_are_number_programs),
+           ("primitive_recursion_on_numbers", "a function from numerals to numerals is primitive recursive on trees exactly if it is primitive recursive in the usual sense",
+            MKTDSNumberFunctions.primitive_recursion_on_numbers),
+           ("selector_is_number_recursive", "the selector for the consistency of PA is primitive recursive in the usual sense",
+            MKTDSNumberFunctions.selector_is_number_recursive),
+           ("each_numeral_has_a_value", "each numeral stands for a number of omega",
+            MKTDSNaturalNumerals.each_numeral_has_a_value),
+           ("each_number_has_a_numeral", "each number of omega has a numeral",
+            MKTDSNaturalNumerals.each_number_has_a_numeral),
+           ("numeral_values_are_unique", "two numerals are equal exactly if the numbers for which they stand are equal",
+            MKTDSNaturalNumerals.numeral_values_are_unique),
            ("deduction_theorem", "a theory with the axiom a proves c exactly if the theory proves a --> c",
             MKTDSAddedAxiom.deduction_theorem),
            ("operator_with_axiom", "a provability operator of d gives one of d with one more axiom",
@@ -287,6 +313,11 @@ struct
             MKTDSConsistencyTower.union_is_consistent),
            ("proof_from_union", "a proof from this union is a proof from one of its theories",
             MKTDSConsistencyTower.proof_from_union),
+           ("union_has_listing", "some program lists the axioms of this union", MKTDSTowerProgram.union_has_listing),
+           ("union_proves_consistency_scheme", "the union proves its consistency scheme: for each n, 'n is no proof of Bot in the union' is provable in the union",
+            MKTDSTowerProgram.union_proves_consistency_scheme),
+           ("union_does_not_prove_consistency", "the union does not prove its consistency as one formula",
+            MKTDSTowerProgram.union_does_not_prove_consistency),
            ("coded_theory_is_theory", "MKTDS as a coded theory contains propositional logic",
             MKTDSCodedMKTDS.coded_theory_is_theory),
            ("coded_generalisation", "the coded theory has the rule of generalisation: with a it proves 'for all y, a'",

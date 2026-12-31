@@ -93,6 +93,10 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_partial_truth.ML` | PA proves that truth definition n is right for the sentences of level n (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_extension_conclusions.ML` | a number there is a proof of one formula at most (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_contentual_proofs.ML` | PA proves that what a given proof proves is true, so it is not falsity (`mktds_partial_truth.ML.dev.md`) | no |
+| `mktds_two_sequences.ML` | two sequences of classes, each defined from the other (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_formula_levels.ML` | the levels of the formulas of PA: the Sigma_n and the Pi_n formulas (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_quantifier_prefix.ML` | a formula with n quantifiers before it, by turns 'for some' and 'for all', and its level (`mktds_formula_levels.ML.dev.md`) | no |
+| `mktds_prefix_truth.ML` | what a formula with n quantifiers before it says in a complete extension (`mktds_formula_levels.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
@@ -132,6 +136,14 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_quotation_sizes.ML` | a program gives a bound for the size of a quotation (`mktds_recursive_selector.ML`) | no |
 | `mktds_least_proof_search.ML` | one program searches for the least proof of "n is no proof of falsity", for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_number_programs.ML` | the usual primitive recursive functions of numbers, given by programs (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_tree_programs.ML` | each primitive recursive function of numbers is computed by a program on trees (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_calculus.ML` | primitive recursive functions of numbers put together from parts (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_parts.ML` | square roots, and the two parts of the number of a pair, by primitive recursion (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_tables.ML` | tables of values as numbers, for recursion on all smaller numbers (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_simulation.ML` | each program on trees is a primitive recursive function on the numbers of the trees (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_number_functions.ML` | functions on numerals: primitive recursion on trees and on numbers is the same (`mktds_number_programs.ML.dev.md`) | no |
+| `mktds_natural_numerals.ML` | the numerals of PA with 0 and S are a copy of omega (`mktds_number_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_arithmetic_extensions.ML` | PA with one more axiom proves its consistency scheme and, if it is consistent, not its consistency (`mktds_added_axiom.ML.dev.md`) | no |
@@ -140,6 +152,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_inconsistency_scheme.ML` | PA proves each instance of 'n is no proof that falsity is provable', and not the scheme (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_iterated_consistency.ML` | the iterated consistency statements of PA are true (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_consistency_tower.ML` | the union of PA, PA + Con(PA), ... is consistent (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_tower_program.ML` | a program lists the axioms of the union of PA, PA + Con(PA), ..., which proves its own consistency scheme (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_quoted_language.ML` | the code of a formula of MKTDS, with a symbol for each symbol (`mktds_coded_mktds.ML.dev.md`) | no |
 | `mktds_coded_mktds.ML` | the axioms and rules of MKTDS as a coded theory, read off the pedestal (`mktds_coded_mktds.ML.dev.md`) | no |
 | `mktds_own_consistency.ML` | MKTDS seen from inside, and its own consistency scheme (`mktds_coded_mktds.ML.dev.md`) | no |
