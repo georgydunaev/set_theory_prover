@@ -48,7 +48,7 @@ local
   val cited = [("scheme", ""), ("theorem", ""), ("axiom", ""), ("definition", "def_")]
   fun found table w = Option.map #2 (List.find (fn (x, _) => x = w) table)
 in
-  (* rules: the name of a rule and its entry *)
+  (* rules: the name of a rule and its address *)
   fun html (rules : (string * string) list) source =
     let
       val all = Vector.fromList (tokens (Substring.full source))
@@ -65,7 +65,7 @@ in
       (* [WHY] A bound variable holds from its place to the end of the parentheses around it, so the names of each open parenthesis are kept. *)
       val scopes = ref [[]] : (string * int) list list ref
       val binding = ref ""          (* the quantifier whose variables are read *)
-      val conditional = ref false   (* behind `if` *)
+      val conditional = ref ""       (* behind `if`: the entry of the condition that is read *)
       val proving = ref false       (* between `proof` and `qed` *)
       fun open_scope () = scopes := [] :: !scopes
       fun close_scope () = case !scopes of _ :: (rest as _ :: _) => scopes := rest | _ => ()
@@ -78,14 +78,14 @@ in
 
       fun word i w =
         if not (!proving) andalso begins_line i andalso member ["scheme", "theorem", "proof", "qed", "if", "discouraged"] w then
-          (if w = "proof" then proving := true else if w = "if" then conditional := true else (); link "keyword" (page w) w)
+          (if w = "proof" then (proving := true; conditional := "") else if w = "if" then conditional := "in" else (); link "keyword" (page w) w)
         else if !proving andalso begins_line i andalso w = "qed" then (proving := false; scopes := [[]]; link "keyword" (page w) w)
         else if is_step i then span "" [htAttr "id" (step_id w)] w
         else
           case (before_ i, found cited w) of
               (Sign "=", SOME _) => if outermost () then link "keyword" (page w) w else term i w
             | (Sign "=", NONE) =>
-                (case found rules w of SOME entry => if outermost () then link "type" ("@" ^ entry) w else term i w | NONE => term i w)
+                (case found rules w of SOME href => if outermost () then link "type" href w else term i w | NONE => term i w)
             | (Word c, _) =>
                 (case found cited c of
                      SOME prefix => if !proving then link "type" ("@" ^ prefix ^ w) w
@@ -93,9 +93,10 @@ in
                    | NONE => term i w)
             | _ => term i w
       and term i w =
-        if outermost () andalso member steps w andalso not (!conditional) andalso (!proving orelse before_ i = Word "qed") then link "" ("#" ^ step_id w) w
-        else if !conditional andalso isSome (found conditions w) then
-          link "keyword" ("@" ^ (if w = "free" andalso next i = Word "for" then "FreeFor" else valOf (found conditions w))) w
+        if outermost () andalso member steps w andalso !conditional = "" andalso (!proving orelse before_ i = Word "qed") then link "" ("#" ^ step_id w) w
+        else if !conditional <> "" andalso isSome (found conditions w) then
+          (conditional := (if w = "free" andalso next i = Word "for" then "FreeFor" else valOf (found conditions w)); link "keyword" ("@" ^ !conditional) w)
+        else if !conditional <> "" andalso w = "in" then link "keyword" ("@" ^ !conditional) w
         else if !binding <> "" andalso w = "in" then (binding := ""; link "keyword" "@membership" w)
         else if !binding <> "" andalso w = "set" then link "keyword" "@forall_sets" w
         else if !binding <> "" andalso is_variable w then (bind w i; span "bound" [htAttr "id" (variable_id i)] w)

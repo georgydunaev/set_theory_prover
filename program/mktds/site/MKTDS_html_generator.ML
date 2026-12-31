@@ -226,7 +226,7 @@ local
        text = P.under cs (P.scope p)}
     end) MKTDSPedestal.axioms)
   val checked = ("Pedestal check", "A value of the abstract type " ^ shown "MKTDSPedestal.thm" ^ ", made when this page was generated.")
-  val source_html = MKTDSSourcePage.html (List.map (fn (owner, name, _, _) => (name, if owner = "" then name else owner ^ "#" ^ name)) rules)
+  val source_html = MKTDSSourcePage.html (List.map (fn (owner, name, _, _) => (name, if owner = "" then "@" ^ name else "../symbols/" ^ owner ^ ".html#" ^ name)) rules)
   (* the declaration in the source file, with its proof in steps; else the proof is in Standard ML *)
   fun proof (SOME source) = ("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] (source_html source))
     | proof NONE = ("Proof", shown "program/mktds/")

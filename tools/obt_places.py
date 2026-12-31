@@ -3,7 +3,7 @@ or `where`, a word or sign of the language to its page (docs/reference/proof_wor
 
 [WHY] This reads the tokens of view_obt.read_tokens and no terms, as the viewer does: it checks nothing, and a wrong link would prove
 nothing. One rule gives nearly all scopes: a name holds from the place that binds it to the end of the parentheses, or of the
-`proof ... qed`, around this place. test_every_word_leads_somewhere (tests/test_obt.py) reads all texts and finds what has no place.
+`proof ... qed`, around this place. tests/test_proof_words.py looks for words without a place.
 """
 import re
 
