@@ -3,7 +3,7 @@
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Lemma 2.51, for real scalars and with w >= 0.
 #
 # How to read the names (d(t) = e^(-wt), see scalar_decay.obt):
-#   EachBounded T            each T(t), t >= 0, is a bounded operator
+#   EachBounded T            each T(t), t >= 0, is a bounded operator (time_family.obt)
 #   BoundedUntil T r C       |T(t) x| <= C |x| for 0 <= t <= r
 # Proved:
 # - bounded_until: some r > 0 and C have BoundedUntil, by uniform boundedness;
@@ -68,10 +68,6 @@ End ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) (T : TimeFamily K E) ;
 open normed_signs K ;
-# Each T(t) with t >= 0 has a bound, which may depend on t.
-# Example: T(t) x = (1 + t) x on R.
-# Counterexample: T(t) x = an unbounded operator for t = 1.
-abbrevFm EachBounded := (Forall (t : Scalar) (t0 : 0 <= t) -> Bounded K E E (T t)) ;
 # One bound C for all times from 0 to r.
 # Example: T(t) x = e^t x on R, r = 1 and C = 3.
 # Counterexample: the same with C = 2.
