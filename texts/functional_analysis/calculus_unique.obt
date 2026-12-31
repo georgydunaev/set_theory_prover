@@ -147,6 +147,17 @@ abbrevFm KeepsPointLimits (Phi : Assign) :=
 abbrevFm IsCalculusOf (A : Relation E) (Phi : Assign) := Both (Both (RespectsOperations E Phi) (KeepsBounds E Phi)) (Both (TendsToOperator E A Phi) (KeepsPointLimits E Phi)) ;
 End ;
 
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) ;
+open inner_signs E ;
+let cut := (fn (n : Nat) => (fn (r : Real) => clip Reals (fnat Reals n) r)) ;
+Schema cuts_tend (r : Real) : TendsTo Reals (fn (n : Nat) => (cut n) r) r :=
+  (tends_eventually Reals (fn (n : Nat) => (cut n) r) r (eventually_map (n. fabs Reals r <=_R fnat Reals n *_R 1_R) (n. (cut n) r =_R r)
+    (n. k. clip_inside Reals (fnat Reals n) r (fle_eq Reals (fabs Reals r) (fabs Reals r) (fnat Reals n *_R 1_R) (fnat Reals n) (refl (fabs Reals r)) (ring_one_right (ring Reals) (fnat Reals n)) k))
+    (naturals_reach Reals em sup 1_R (fabs Reals r) (fzero_lt_one Reals)))) ;
+Schema number_cut_borel (n : Nat) : IsBoundedBorel E (cut n) (fnat Reals n) :=
+  (continuous_bounded_borel E (cut n) (cut_identity_continuous E (fnat Reals n) (fnat_nonneg Reals n)) (fnat Reals n) (fn (r : Real) => clip_bounded Reals (fnat Reals n) (fnat_nonneg Reals n) r)) ;
+End ;
+
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (A : Relation E) (sa : SelfAdjointGraph E A) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsCalculusOf E A Phi) ;
 open inner_signs E ;
 let RealFun := (Pi (r : Real) -> Real) ;
@@ -157,30 +168,24 @@ Schema calculus_symmetric (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) :
 Schema calculus_same (f g : RealFun) (m : Real) (hf : IsBoundedBorel E f m) (e : (Forall (r : Real) -> f r =_R g r)) (x : Vec) : (Phi f) x = (Phi g) x :=
   (dsq_definite E ((Phi f) x) ((Phi g) x) (fzero_of_small Reals (dsq E ((Phi f) x) ((Phi g) x)) (square_nonneg E (vsub E ((Phi f) x) ((Phi g) x))) (e'. e0.
     eventually_true (dsq E ((Phi f) x) ((Phi g) x) <=_R e') ((snd (snd c)) (fn (n : Nat) => f) g m (fn (n : Nat) => hf) (fn (r : Real) => transport Real (z. TendsTo Reals (fn (n : Nat) => f r) z) (f r) (g r) (e r) (tends_constant Reals (f r))) x e' e0)))) ;
-Schema cut_tends (r : Real) : TendsTo Reals (fn (n : Nat) => (cut n) r) r :=
-  (tends_eventually Reals (fn (n : Nat) => (cut n) r) r (eventually_map (n. fabs Reals r <=_R fnat Reals n *_R 1_R) (n. (cut n) r =_R r)
-    (n. k. clip_inside Reals (fnat Reals n) r (fle_eq Reals (fabs Reals r) (fabs Reals r) (fnat Reals n *_R 1_R) (fnat Reals n) (refl (fabs Reals r)) (ring_one_right (ring Reals) (fnat Reals n)) k))
-    (naturals_reach Reals em sup 1_R (fabs Reals r) (fzero_lt_one Reals)))) ;
-Schema cut_borel (n : Nat) : IsBoundedBorel E (cut n) (fnat Reals n) :=
-  (continuous_bounded_borel E (cut n) (cut_identity_continuous E (fnat Reals n) (fnat_nonneg Reals n)) (fnat Reals n) (fn (r : Real) => clip_bounded Reals (fnat Reals n) (fnat_nonneg Reals n) r)) ;
 Section (g q : RealFun) (m : Real) (hg : IsBoundedBorel E g m) (e : (Forall (r : Real) -> g r *_R r =_R q r)) (b : (Forall (r u : Real) (h : fabs Reals u <=_R fabs Reals r) -> fabs Reals (u *_R g r) <=_R 1_R)) ;
 Schema cut_product_borel (n : Nat) : IsBoundedBorel E (fn (r : Real) => (cut n) r *_R g r) 1_R :=
-  (both (IsBorelFunction E (fn (r : Real) => (cut n) r *_R g r)) (Forall (r : Real) -> fabs Reals ((cut n) r *_R g r) <=_R 1_R) (borel_product E (cut n) g (fst (cut_borel em E sup A sa Phi c n)) (fst hg))
+  (both (IsBorelFunction E (fn (r : Real) => (cut n) r *_R g r)) (Forall (r : Real) -> fabs Reals ((cut n) r *_R g r) <=_R 1_R) (borel_product E (cut n) g (fst (number_cut_borel em E sup n)) (fst hg))
     (fn (r : Real) => b r ((cut n) r) (clip_below_abs Reals (fnat Reals n) (fnat_nonneg Reals n) r))) ;
 Schema cut_products_tend (r : Real) : TendsTo Reals (fn (n : Nat) => (cut n) r *_R g r) (q r) :=
   (transport Real (z. TendsTo Reals (fn (n : Nat) => (cut n) r *_R g r) z) (r *_R g r) (q r) (eq_trans Real (r *_R g r) (g r *_R r) (q r) (rmul_comm (ring Reals) r (g r)) (e r))
-    (tends_product Reals (fn (n : Nat) => (cut n) r) (fn (n : Nat) => g r) r (g r) (cut_tends em E sup A sa Phi c r) (tends_constant Reals (g r)))) ;
+    (tends_product Reals (fn (n : Nat) => (cut n) r) (fn (n : Nat) => g r) r (g r) (cuts_tend em E sup r) (tends_constant Reals (g r)))) ;
 Schema moved_cut (x y : Vec) (n : Nat) : inner ((Phi g) x) ((Phi (cut n)) y) =_C inner ((Phi (fn (r : Real) => (cut n) r *_R g r)) x) y :=
   proof
     let F := (Phi (fn (r : Real) => (cut n) r *_R g r))
     show inner ((Phi g) x) ((Phi (cut n)) y) =_C inner (F x) y by eq_trans Complex (inner ((Phi g) x) ((Phi (cut n)) y)) (inner ((Phi (cut n)) ((Phi g) x)) y) (inner (F x) y)
-      (eq_sym Complex (inner ((Phi (cut n)) ((Phi g) x)) y) (inner ((Phi g) x) ((Phi (cut n)) y)) ((calculus_symmetric em E sup A sa Phi c (cut n) (fnat Reals n) (cut_borel em E sup A sa Phi c n)) ((Phi g) x) y))
-      (eq_map Vec Complex (v. inner v y) ((Phi (cut n)) ((Phi g) x)) (F x) (eq_sym Vec (F x) ((Phi (cut n)) ((Phi g) x)) ((fst (snd ops)) (cut n) g (fnat Reals n) m (cut_borel em E sup A sa Phi c n) hg x)))
+      (eq_sym Complex (inner ((Phi (cut n)) ((Phi g) x)) y) (inner ((Phi g) x) ((Phi (cut n)) y)) ((calculus_symmetric em E sup A sa Phi c (cut n) (fnat Reals n) (number_cut_borel em E sup n)) ((Phi g) x) y))
+      (eq_map Vec Complex (v. inner v y) ((Phi (cut n)) ((Phi g) x)) (F x) (eq_sym Vec (F x) ((Phi (cut n)) ((Phi g) x)) ((fst (snd ops)) (cut n) g (fnat Reals n) m (number_cut_borel em E sup n) hg x)))
   qed ;
 Section (x y z : Vec) (a : A y z) (t : Real) (t0 : pos E t) ;
 let Good := (fn (z' t' : Vec) => Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) ;
 Schema cut_near_value : Eventually (n. dsq E ((Phi (cut n)) y) z <=_R t *_R t) :=
-  ((fst (snd c)) cut (fn (n : Nat) => fnat Reals n) (fn (n : Nat) => cut_borel em E sup A sa Phi c n) (fn (n : Nat) (r : Real) => clip_below_abs Reals (fnat Reals n) (fnat_nonneg Reals n) r) (fn (r : Real) => cut_tends em E sup A sa Phi c r) y z a (t *_R t) (fmul_pos Reals t t t0 t0)) ;
+  ((fst (snd c)) cut (fn (n : Nat) => fnat Reals n) (fn (n : Nat) => number_cut_borel em E sup n) (fn (n : Nat) (r : Real) => clip_below_abs Reals (fnat Reals n) (fnat_nonneg Reals n) r) (fn (r : Real) => cuts_tend em E sup r) y z a (t *_R t) (fmul_pos Reals t t t0 t0)) ;
 Schema cut_product_near_value : Eventually (n. dsq E ((Phi (fn (r : Real) => (cut n) r *_R g r)) x) ((Phi q) x) <=_R t *_R t) :=
   ((snd (snd c)) (fn (n : Nat) => (fn (r : Real) => (cut n) r *_R g r)) q 1_R (fn (n : Nat) => cut_product_borel em E sup A sa Phi c g q m hg e b n) (fn (r : Real) => cut_products_tend em E sup A sa Phi c g q m hg e b r) x (t *_R t) (fmul_pos Reals t t t0 t0)) ;
 Schema near_pair_intro (z' t' : Vec) (h1 : inner ((Phi g) x) z' =_C inner t' y) (h2 : dsq E z' z <=_R t *_R t) (h3 : dsq E t' ((Phi q) x) <=_R t *_R t) : (Exists (z' t' : Vec) * Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) :=
