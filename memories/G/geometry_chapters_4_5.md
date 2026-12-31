@@ -47,6 +47,7 @@ here may stand in a file beside the one given.
 | Examples 2.6.18, 2.5.3 | `flat_cone.obt`: the metric of the cone; its geodesics are not stated |
 | Theorem 4.1.8 (Sard), one variable | `texts/integration/refined_cover.obt`, `sard_on_line.obt`: functions of the class C^2 on an open set of numbers |
 | Theorem 4.1.8 (Sard), m < n | `sard_small_dimension.obt`, with `cubes.obt`, `high_tent.obt`, `product_tents.obt` in `texts/integration/`: C^1 maps from an open set of K^m to K^n have null images; `sard_between_manifolds.obt`: the same between manifolds |
+| Theorem 4.1.8 (Sard), functions on K^m | `flat_points.obt`, `sard_for_functions.obt`: smooth functions on an open set of K^m, for each m |
 | Examples 1.1.11, 1.1.15, 1.2.3 (3) | `scalar_actions.obt`, `scalar_spaces.obt`, `projective_charts.obt`, `projective_frames.obt`, `projective_space.obt`, `complex_projective_space.obt`: one proof for a field F of scalars, with the real and the complex projective spaces as cases; the complex plane is given by its two parts, and the pairs over K satisfy its premises |
 | 3.1.6 | the formula is the definition of `curvatureAt` in `chart_curvature.obt` |
 | 5.4.4 (Bonnet-Myers) | `parallel_fields.obt`, `field_variation.obt`, `cosine_smooth.obt`, `short_variation.obt`, `index_form.obt`, `bonnet_myers.obt`: the distance bound pi / s in one chart. On a manifold with several charts, with the compactness: `moving_ends.obt`, `frame_pieces.obt`, `frame_on_piece.obt`, `frames_on_manifold.obt`, `bonnet_myers_on_manifold.obt`; for a complete metric: `hopf_rinow_on_manifold.obt` |
@@ -62,11 +63,11 @@ here may stand in a file beside the one given.
   about level sets 4 to 5, mostly loading.
 
 Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December; older files may prove some without a number):
-1.1.9 (classification of 1-manifolds) and 4.1.8 (Sard) for m >= n > 0 (m = n = 1 is done).
+1.1.9 (classification of 1-manifolds) and 4.1.8 (Sard) for m >= n > 0 (n = 1 is done).
 
 Plan for 4.1.8 (no thin boxes and no permutation of the coordinates of K^n are needed). Induction over m, for smooth maps f = (p, q) from an open set of K^m to K^n x K:
 
-1. Functions q to K. `Flat k q x`: all derivatives of q of the orders 1 to k are 0 at x. If k >= m, the values at the flat points are a null set: q(y) - q(x) = O(|y - x|^(k+1)) and cubes.
+1. (Done: `flat_points.obt`, `sard_for_functions.obt`.) Functions q to K. `Flat k q x`: all derivatives of q of the orders 1 to k are 0 at x. If k >= m, the values at the flat points are a null set: q(y) - q(x) = O(|y - x|^(k+1)) and cubes.
    If x is flat of order k and not of order k + 1, some derivative u of q is 0 at all flat points of order k and u'(x) is not 0; near x the zeros of u are the image of an open set of
    K^(m-1) under a smooth map s (inverse function theorem), and the critical points become critical points of q o s. A countable basis turns "near x" into countably many sets (`null_if`,
    `null_countable` in `sard_between_manifolds.obt`).
