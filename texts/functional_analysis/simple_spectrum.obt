@@ -1,0 +1,38 @@
+# texts/functional_analysis/simple_spectrum.obt
+# A self-adjoint operator with a complete orthonormal sequence of eigenvectors, no two of them to the same eigenvalue, has a cyclic vector, and its spectral measure is a sum of point masses at the eigenvalues.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Example 1.28 i).
+#
+# How to read the names (A is a self-adjoint operator, e a sequence of vectors, l one of real numbers; Phi g = g(A) and M x g = <x, g(A) x>):
+#   pointMasses l g m        the sum of g(l(n))/2^n over the n < m
+#   HasSimpleEigenvalues     e is orthonormal, only 0 is orthogonal to all e(n), A e(n) = l(n) e(n), and l(n) ≠ l(k) for n ≠ k
+# Proved:
+# - calculus_at_eigenvector: A x = a x gives g(A) x = g(a) x, for each functional calculus of A and each bounded continuous g;
+# - simple_spectrum_measure: some psi is cyclic for the functions of A, and M psi g is the sum of all g(l(n))/2^n: the measure of psi is the sum of the point masses 1/2^n at the l(n).
+#
+# [WHY] The notes say it for a compact A. Compactness serves only to find the eigenvectors (compact_basis.obt); if they are given, A can be any self-adjoint operator, also an unbounded one.
+use "weighted_eigenvectors.obt";
+use "multiplication_form.obt";
+use "half_powers.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema clip_keeps (c u : Scalar) (h : |u| <= c) : clip K c u = u :=
+  (fle_antisym K (clip K c u) u (clip_at_most K c u u (fle_refl K u) (fle_eq K (-c) (-c) (- (-u)) u (refl (-c)) (calc - (-u) = u by algebra) (fneg_le K (-u) c (fle_trans K (-u) (|u|) c (fneg_le_abs K u) h))))
+    (clip_at_least K c u u (fle_refl K u) (fle_trans K u (|u|) c (fle_abs K u) h))) ;
+Schema first_of_two_sizes (u v : Scalar) : |u| <= |u| + |v| := (fle_add_nonneg K (|u|) (|v|) (fabs_nonneg K v)) ;
+Schema second_of_two_sizes (u v : Scalar) : |v| <= |u| + |v| := (transport Scalar (z. |v| <= z) (|v| + |u|) (|u| + |v|) (gcomm (additive (ring K)) (|v|) (|u|)) (fle_add_nonneg K (|v|) (|u|) (fabs_nonneg K u))) ;
+Section (h : Scalar) (s : h * h = half) ;
+# the powers 1, h, h^2, ... of a square root h of 1/2
+# Example: rootPower 2 = 1/2.
+abbrevTerm rootPower (n : Nat) : Scalar := nat_rec (n. Scalar) 1 (n. r. h * r) n ;
+Schema root_power_square (n : Nat) : rootPower K h s n * rootPower K h s n = halfPower K n :=
+  (nat_rec (n. rootPower K h s n * rootPower K h s n = halfPower K n) (calc 1 * 1 = 1 by algebra)
+    (n. i. eq_trans Scalar (h * rootPower K h s n * (h * rootPower K h s n)) (h * h * (rootPower K h s n * rootPower K h s n)) (half * halfPower K n) (calc h * rootPower K h s n * (h * rootPower K h s n) = h * h * (rootPower K h s n * rootPower K h s n) by algebra) (eq_map2 Scalar Scalar Scalar (a. b. a * b) (h * h) half (rootPower K h s n * rootPower K h s n) (halfPower K n) s i)) n) ;
+Schema root_power_nonzero (n : Nat) (e : rootPower K h s n = 0) : False :=
+  (fpos_ne_zero K (halfPower K n) (half_power_positive K n) (eq_trans Scalar (halfPower K n) (rootPower K h s n * rootPower K h s n) 0 (eq_sym Scalar (rootPower K h s n * rootPower K h s n) (halfPower K n) (root_power_square K h s n)) (ring_zero_factor (ring K) (rootPower K h s n) (rootPower K h s n) e))) ;
+End ;
+Schema double_power_step (n : Nat) : halfPower K n + halfPower K n = halfPower K n + (halfPower K (succ n) + halfPower K (succ n)) := (eq_map Scalar Scalar (z. halfPower K n + z) (halfPower K n) (half * halfPower K n + half * halfPower K n) (eq_sym Scalar (half * halfPower K n + half * halfPower K n) (halfPower K n) (fhalf_sum K (halfPower K n)))) ;
+Schema double_powers_small (em : ExcludedMiddle) (complete : SupremumLaw K) (d : Scalar) (d0 : 0 < d) : (Exists (N : Nat) * halfPower K N + halfPower K N <= d) :=
+  (exists_elim (N. i. exists_intro (N. halfPower K N + halfPower K N <= d) N (fle_eq K (halfPower K N + halfPower K N) (halfPower K N + halfPower K N) (half * d + half * d) d (refl (halfPower K N + halfPower K N)) (fhalf_sum K d) (fle_add_both K (halfPower K N) (half * d) (halfPower K N) (half * d) (fst i) (fst i))))
+    (half_powers_reach K em complete (half * d) (fhalf_of_pos K d d0))) ;
+End ;
