@@ -5,9 +5,12 @@
 #   squareColumn u x     the vector of y -> u(x, y) in L^2
 #   square_columns_map        these vectors are columns in the sense of columns_of_pairs.obt
 #   square_functional_bounded the bound above
-#   cut_functional_bounded    u -> G(chi(n) u) is bounded in the mean square, for the plateaus chi(n)
+#   plateau_functional_bounded   u -> G(chi u) is bounded in the mean square, for a plateau chi on E x F
+#   pair_density_exists  so G has a density k(x, y); square_density_on_pairs is this for the plateaus of radius 0, 1, 2, ...
 use "columns_of_pairs.obt" ;
 use "square_space_dense.obt" ;
+use "functional_on_pairs.obt" ;
+use "../integration/cut_densities.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -106,4 +109,42 @@ Schema cut_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar
     IsMeanSquareBounded K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (fn (u : NumFun K Pt) => G (fn (p : Pt) => c p * u p)) (C * C * I (fn (x : Vec E) => |P x| * |P x|)) :=
   (fn (u : NumFun K Pt) (bu : Flat u) => cut_functional_square em K complete E F I S J T M R m V hV cc c bc c0 c1 P bp e u bu (G (fn (p : Pt) => c p * u p)) C (g (fn (p : Pt) => c p * u p) (cut_of_bump em K complete E F I S J T M R m V hV cc c bc c0 c1 P bp e u bu))) ;
 End ;
+# the same for the plateau with the radius Q
+Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (Q : (rel (ring K))) (Q0 : fle K (rzero (ring K)) Q) ;
+let flat := (fn (p : Pt) => plateau K (normedProduct K E F) Q p) ;
+let wide := (fn (x : Vec E) => plateau K E (Q + 1) x) ;
+Schema wide_keeps (x : Vec E) (y : Vec F) : wide x * (row flat x) y = (row flat x) y :=
+  (or_elim (l. eq_trans (eq_map (z. z * (row flat x) y) (plateau_one l)) (calc 1 * (row flat x) y = (row flat x) y by algebra))
+    (l. eq_trans (eq_map (z. wide x * z) (slice_zero K E F flat (Q + 1) (plateau_vanishes K (normedProduct K E F) Q) x l y)) (eq_trans (calc wide x * 0 = 0 by algebra) (eq_sym (slice_zero K E F flat (Q + 1) (plateau_vanishes K (normedProduct K E F) Q) x l y))))
+    (fle_total (|x|_E) (Q + 1))) ;
+Schema wide_is_bump : IsBump K E wide := (plateau_is_bump (fadd_nonneg Q0 (fst (fzero_lt_one K)))) ;
+Schema plateau_functional_bounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) :
+    IsMeanSquareBounded K Pt (fn (f : NumFun K Pt) => Flat f) (fn (f : NumFun K Pt) => Double f) (fn (u : NumFun K Pt) => G (fn (p : Pt) => flat p * u p)) (C * C * I (fn (x : Vec E) => |wide x| * |wide x|)) :=
+  (cut_functional_bounded em K complete E F I S J T M R m V hV cc flat (plateau_is_bump K (normedProduct K E F) Q Q0) (fn (p : Pt) => plateau_nonneg) (fn (p : Pt) => plateau_le_one) wide (wide_is_bump em K complete E F I S J T M R m V hV cc Q Q0) (fn (x : Vec E) (y : Vec F) => wide_keeps em K complete E F I S J T M R m V hV cc Q Q0 x y) G C g) ;
+Schema plateau_bound_nonneg (C : Scalar) : 0 <= C * C * I (fn (x : Vec E) => |wide x| * |wide x|) := (fmul_nonneg (fsquare_nonneg K C) (square_total_nonneg em K complete (Vec E) BumpE I S (bump_products K E) wide (wide_is_bump em K complete E F I S J T M R m V hV cc Q Q0))) ;
+End ;
+# the density of a functional with this bound
+Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (G : (Pi (u : NumFun K (XYPairs (el (vecs E)) (el (vecs F)))) -> (rel (ring K)))) (C : (rel (ring K))) ;
+let count n := (psum K (fn (i : Nat) => 1) n) ;
+let flats := (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (count n) p) ;
+let BumpP := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Total := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+Schema count_nonneg (n : Nat) : 0 <= count n := (psum_nonneg (fn (i : Nat) => fst (fzero_lt_one K))) ;
+Schema pair_cuts : IsCutSequence K Pt BumpP Total flats := (plateaus_cut em K complete (normedProduct K E F) Total) ;
+Schema plateaus_functional_bounded (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) :
+    IsCutBounded K Pt BumpP Total flats G (fn (n : Nat) => C * C * I (fn (x : Vec E) => |plateau K E (count n + 1) x| * |plateau K E (count n + 1) x|)) :=
+  (fn (n : Nat) => both (plateau_bound_nonneg em K complete E F I S J T M R m V hV cc (count n) (count_nonneg em K complete E F I S J T M R m V hV cc G C n) C) (plateau_functional_bounded em K complete E F I S J T M R m V hV cc (count n) (count_nonneg em K complete E F I S J T M R m V hV cc G C n) G C g)) ;
+Schema pair_density_exists (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) (un : UniqueChoice Nat Scalar) (up : UniqueChoice Pt Scalar) (cut : IsCutSequence K Pt BumpP Total flats) (g : (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M)))
+    (same : (Forall (u v : NumFun K Pt) (bu : BumpP u) (e : (Forall (p : Pt) -> u p = v p)) -> G u = G v)) (l : IsLinearOnSimple K Pt BumpP Total G) : (Exists (k : NumFun K Pt) * IsLocalSquareDensity K Pt BumpP Total flats G k) :=
+  (cut_density_exists em K complete Pt BumpP Total (bump_product S T) cp cn un up (bump_products K (normedProduct K E F)) flats cut (fn (n : Nat) (p : Pt) => plateau_le_one) G same l (fn (n : Nat) => C * C * I (fn (x : Vec E) => |plateau K E (count n + 1) x| * |plateau K E (count n + 1) x|))
+    (plateaus_functional_bounded em K complete E F I S J T M R m V hV cc G C g)) ;
+End ;
+let Flats := (fn (f : NumFun K Pt) => IsBump K (normedProduct K E F) f) ;
+let Whole := (fn (f : NumFun K Pt) => iterated K (Vec E) (Vec F) I J f) ;
+# G depends only on the values, is linear, and |G u| is at most C times the integral of |u_x| over x.
+# Example: G = 0 and C = 0. Counterexample: G u = 1.
+abbrevFm IsColumnBounded (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) := (Both (Both (Forall (u v : NumFun K Pt) (bu : Flats u) (e : (Forall (p : Pt) -> u p = v p)) -> G u = G v) (IsLinearOnSimple K Pt Flats Whole G)) (Forall (u : NumFun K Pt) (bu : Flat u) -> |G u| <= C * I (fn (x : Vec E) => |col u x|_M))) ;
+Schema square_density_on_pairs (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (cp : CountableChoice (Pi (n : Nat) -> NumFun K Pt)) (cn : CountableChoice Nat) (un : UniqueChoice Nat Scalar) (up : UniqueChoice Pt Scalar) (G : (Pi (u : NumFun K Pt) -> Scalar)) (C : Scalar) (g : IsColumnBounded em K complete E F I S J T M R m V hV G C) :
+    (Exists (k : NumFun K Pt) * IsLocalSquareDensity K Pt Flats Whole (fn (n : Nat) (p : Pt) => plateau K (normedProduct K E F) (psum K (fn (i : Nat) => 1) n) p) G k) :=
+  (pair_density_exists em K complete E F I S J T M R m V hV cc G C cp cn un up (pair_cuts em K complete E F I S J T M R m V hV cc G C) (snd g) (fst (fst g)) (snd (fst g))) ;
 End ;
