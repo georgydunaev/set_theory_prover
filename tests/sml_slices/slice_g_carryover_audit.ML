@@ -7,7 +7,7 @@
     2. MKTD3 global choice operator `choice` is extensional: A = B ==> choice(A) = choice(B)
        is derivable and type-checked by DependentTypeChecker.
     3. MKTD1A incomplete expression paths fixed in 04_subst.ML: Small_Obj_Expression_simSubst
-       (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) return SOME/NONE
+       (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti) return SOME/NONE
        cleanly without raising ERROR.
     4. MKTD1A variable-capture tests on Truth_Expression_subst, simSubst, ForaL,
        and ForaR (capture under Fora, shadowing, simultaneous substitution).
@@ -84,7 +84,7 @@ struct
       handle _ => false
     end
 
-  (* 3. MKTD1A Small_Obj_Expression_simSubst (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti, OpSmall) *)
+  (* 3. MKTD1A Small_Obj_Expression_simSubst (SDpPrf) and Huge_Col_Expression_simSubst (EVar, EAnti) *)
   val ok3 =
     let
       val vx = GlobVar.vx
@@ -96,7 +96,7 @@ struct
       (* Empty substitution preserves SDpPrf; active substitution returns NONE (since Prf_Expre_isFree is conservative) *)
       val r_prf_empty = Small.Obj.Expression.simSubst ssz_empty small_prf
       val r_prf_active = Small.Obj.Expression.simSubst ssz_x small_prf
-      (* Huge.Col.Expression: EVar, EAnti, OpSmall *)
+      (* Huge.Col.Expression: EVar, EAnti, a constructor *)
       val h_var : Huge.Col.Expression = EVar vy
       val h_anti : Huge.Col.Expression = EAnti (EVar vx)
       val h_small : Huge.Col.Expression = TTruth
