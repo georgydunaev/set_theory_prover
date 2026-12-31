@@ -55,8 +55,8 @@ Schema average_step_small (v : NumFun K (Vec F)) (h : IsMovingAverage em K compl
     (integral_has_abs em K complete (Vec F) Bump J S (fn (z : Vec F) => w z - w (z +_F (-_F (y -_F x)))) (1 - 1) (integral_is_difference em K complete (Vec F) Bump J S w 1 w1 (fn (z : Vec F) => w (z +_F (-_F (y -_F x)))) 1 (moves w 1 w1 (-_F (y -_F x)))))) ;
 Schema moving_average_uniform (v : NumFun K (Vec F)) (h : IsMovingAverage em K complete F J S moves w f v) : UniformlyContinuous K F (fieldNormed K) v :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (a. ha. (exists_elim (d. hd. (exists_intro d (both (fst hd) (fn (x y : Vec F) (l : |y -_F x|_F < d) =>
-      (fle_lt_trans (fle_eq (abs_swap_change K (v y) (v x)) (refl (C * a)) (average_step_small em K complete F J S moves w w0 w1 f C bf v h x y a ((snd hd) (-_F (y -_F x)) (flt_eq (eq_sym (norm_neg K F (y -_F x))) (refl d) l))))
-        (fle_lt_trans (fle_eq (calc a * C = C * a by algebra) (refl (half * e)) (snd (snd ha))) (fhalf_less K e e0)))))))
+      (fle_lt_trans (fle_eq K (|v x - v y|) (|v y - v x|) (C * a) (C * a) (abs_swap_change K (v y) (v x)) refl (average_step_small em K complete F J S moves w w0 w1 f C bf v h x y a ((snd hd) (-_F (y -_F x)) (flt_eq (eq_sym (norm_neg K F (y -_F x))) (refl d) l))))
+        (fle_lt_trans (fle_eq K (a * C) (C * a) (half * e) (half * e) (calc a * C = C * a by algebra) refl (snd (snd ha))) (fhalf_less K e e0)))))))
       (translated_mean_near em K complete F J S moves w 1 w1 a (fst ha))))
     (small_factor K C (half * e) (bound_nonneg em K complete F J S moves w w0 w1 f C bf) (fhalf_of_pos K e e0)))) ;
 # |f(x + z) - f(x)| <= half e + N |z|
