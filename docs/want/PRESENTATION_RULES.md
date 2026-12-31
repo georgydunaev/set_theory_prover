@@ -117,6 +117,8 @@ Give each published resource one URL. When moving or replacing it, update caller
 - ASCII formulas put spaces around binary infix operators (`" in "`, `" /\\ "`, `" --> "`). Arrows of one group have the same number of dashes or equality signs (`-->`/`<-->`, `->`/`<->`, `=>`/`<=>`); in Unicode each arrow is one symbol (`⟶`, `⟷`); `NOTATION.txt` §1.3.
 - The outlines of the libraries print the operations of a structure as signs: `x + y`, `-x`, `|x|`, `x ≤ y`, `0`, and `c ⋅ x` for a number times a vector
   (Morty, 2026-12-30; decision `mktd3/scaling`). The sign links to the operation and its tooltip names the structure. The definition of an operation shows its name.
+- In a displayed proof every word, sign and variable is a link too: a word such as `by` to its own page, a variable to the place that binds it (Morty, 2026-12-31; decision `systems/proof-words`). A new
+  word of a proof language needs its entry in `docs/reference/proof_words.txt`.
 - A variable, a parenthesis, a comma or a colon in a formula may be a link, but no text calls it a symbol: a symbol is a symbol of a
   mathematical theory or of its logic, such as `∈`, `isSet` or `∀` (Morty, 2026-12-30). The others are called by their names: variable, parenthesis,
   bracket, comma, colon, or together notation. A variable leads to its declaration, a parenthesis to the entry of the symbol whose arguments it encloses, and

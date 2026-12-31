@@ -20,15 +20,16 @@ struct
     val (numerals, names, shows, closes, environments, closed_terms) = (A.numerals, A.names, E.shows, W.closes, W.environments, E.closed_terms)
   in
     (* ---- fixed names for the variables of formulas ---- *)
-    val [x_, z_, y_, n_, a_, b_, d_, q_, u_, v0, v1, v2, v3, v4, v5, c_, w_, t_] =
+    val [x_, z_, y_, n_, a_, b_, d_, q_, u_, v0, v1, v2, v3, v4, v5, c_, w_, t_, v6, v7, v8, v9, v10, x1, x2, x3, x4, x5] =
       let
         fun longer ts = List.concat (List.map (fn t => [bit0 t, bit1 t]) ts)
         val one_ = longer [zero]
         val two_ = longer one_
         val three_ = longer two_
-      in zero :: one_ @ two_ @ three_ @ [bit0 (hd three_), bit1 (hd three_), bit0 (hd (tl three_))] end
-    val places = [v0, v1, v2, v3, v4, v5]
-    val all_names = [x_, z_, y_, n_, a_, b_, d_, q_, u_, c_, w_, t_] @ places
+      in zero :: one_ @ two_ @ three_ @ List.take (longer three_, 13) end
+    val places = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]       (* as many as the rule of judgements with the most variables has: run_step *)
+    val more_names = [x1, x2, x3, x4, x5]        (* no formula of a rule has them: with x_, y_, z_, u_, w_ and t_ they are as many as the places *)
+    val all_names = [x_, z_, y_, n_, a_, b_, d_, q_, u_, c_, w_, t_] @ places @ more_names
     val name_theorems = List.map (fn x => (x, C.name [] x)) all_names
     fun name_of x = #2 (valOf (List.find (fn (y, _) => y = x) name_theorems))
     val apart_ = ref [] : ((expr * expr) * thm) list ref

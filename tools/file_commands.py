@@ -27,8 +27,8 @@ from typing import Optional, Tuple
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_DIR)
-from tools import error_messages, theory_files  # noqa: E402
-from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, run_polyml  # noqa: E402
+from tools import error_messages, kept_programs, theory_files  # noqa: E402
+from tools.polyml import PROGRAM_DIR, build_nbg_load_preamble, find_poly_binary, poly_version, run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 from tools.theory_check import obt_termination, obt_verdicts, obt_warnings  # noqa: E402
 
@@ -85,6 +85,16 @@ def native_program(work: str, source: str) -> str:
         raise FileNotFoundError(f"native compilation requires a C compiler: polyc links with {linker}")
     subprocess.run([os.path.abspath(compiler), "-o", "program", source], cwd=work, check=True)
     return os.path.join(work, "program")
+
+
+def poly_compiler():
+    """What decides an executable of `native_program` besides its text."""
+    compiler, linker = shutil.which(os.environ.get("POLYC_BIN") or "polyc"), os.environ.get("CXX") or "gcc"
+    return [poly_version(), theory_files.content(compiler) if compiler else b"", linker, linker_version(linker)]
+
+
+def linker_version(linker):
+    return subprocess.run([linker, "--version"], capture_output=True, text=True, check=False).stdout if shutil.which(linker) else ""
 
 
 def cmd_odl_entry(target, entry, operation, arguments=(), output=None):
@@ -210,12 +220,17 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
     return 1 if failed else 0
 
 
-def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None, load: bool = True, note: bool = False) -> int:
+# what decides the extracted program, besides the theory files
+EXTRACTOR = ["obt/" + name for name in ("obt_type_checker.ML", "obt_files.ML", "obt_runtime.ML", "obt_extract.ML", "obt_extract_typed.ML", "obt_warnings.ML", "obt_left_sides.ML")]
+
+
+def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], quiet: bool = False, entry: Optional[str] = None, load: bool = True, note: bool = False, fresh: bool = False) -> int:
     """Write a theory file that the type checker accepts as an SML program (program/obt/obt_extract.ML), to the file
     `output` or to standard output; with NAME, compute the closed term NAME with it and print the value, and the program
     only to `output`. With NAME or the function `entry`, the program holds only the definitions that it needs. load: Poly/ML
     compiles the program once, which shows that it is one; needless when the caller compiles it, and it takes longer than the extraction.
-    The program of `entry`, which is main, has SML types if it can (program/obt/obt_extract_typed.ML); note: if not, say why."""
+    The program of `entry`, which is main, has SML types if it can (program/obt/obt_extract_typed.ML); note: if not, say why.
+    If the caller compiles the program (not load), its text is kept (tools/kept_programs.py); fresh: not taken from there, and everything is checked anew."""
     abs_path = resolve_file_path(target)
     if not abs_path:
         print(f"obelisk extract: no such file: {target}", file=sys.stderr)
@@ -232,17 +247,30 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if os.path.exists(out_path) and os.path.samefile(abs_path, out_path):
         print("Output would overwrite the OBT source", file=sys.stderr)
         return 2
-    blocks = obt_verdicts(abs_path)
+    files = theory_files.Files(stored=not fresh)
+    blocks = obt_verdicts(abs_path, files=files, fresh=fresh)
     if blocks is None:
         return 1
     failed = [b for b in blocks if b["problem"]]
     if failed:
         print(f"obelisk extract: the type checker rejects {len(failed)} blocks of '{abs_path}'; nothing is extracted", file=sys.stderr)
         return 1
-    files = theory_files.Files()
-    texts = ", ".join(sml_string(files.texts[p]) for p in files.closure(abs_path))
-    for w in obt_warnings(abs_path, files):
-        print(f"warning: {w['block']}: {w['problem']}", file=sys.stderr)
+    used = [files.texts[p] for p in files.closure(abs_path)]
+    key = None if load or fresh else kept_programs.key("text", entry or "", *(theory_files.content(os.path.join(PROGRAM_DIR, part)) for part in EXTRACTOR),
+                                                       theory_files.content(__file__), theory_files.content(theory_files.DRIVER), poly_version(), *used)
+    kept = kept_programs.read(key) if key else None
+    if kept is not None:
+        kept = json.loads(kept)
+        for kind, message in kept["messages"]:
+            if note or kind != "note":
+                print(f"{kind}: {message}", file=sys.stderr)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(kept["program"])
+        return 0
+    texts = ", ".join(map(sml_string, used))
+    messages = [("warning", f"{w['block']}: {w['problem']}") for w in obt_warnings(abs_path, files)]
+    for kind, message in messages:
+        print(f"{kind}: {message}", file=sys.stderr)
     terms = f'[({sml_string(name)}, ObtTypeChecker.Sym ({sml_string(name)}, []))]' if name else "[]"
     entries = f"[{sml_string(name or entry)}]" if name or entry else "[]"
     universal = f"ObtExtract.{f'programOf {entries}' if name or entry else 'program'} \"Extracted\" blocks {terms}"
@@ -253,14 +281,9 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     val _ = List.app (fn (l, v) => print ("OBT_VALUE=" ^ l ^ " = " ^ ObtRuntime.show (v ()) ^ "\\n")) Extracted.values
       handle ObtRuntime.Stuck m => print ("OBT_STUCK=" ^ m ^ "\\n");
     """ if load or name else ""
+    loads = "\n".join(f"PolyML.use {sml_string(os.path.join(PROGRAM_DIR, part))};" for part in EXTRACTOR)
     rc, out, err = run_polyml(f"""
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_type_checker.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_files.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_runtime.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_extract_typed.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_warnings.ML"))};
-    PolyML.use {sml_string(os.path.join(PROGRAM_DIR, "obt/obt_left_sides.ML"))};
+    {loads}
     val _ =
       let val blocks = List.concat (ObtFiles.readAll [{texts}])
           val code = {code}
@@ -283,9 +306,13 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     if rc != 0 or "OBT_EXTRACTED" not in lines:
         sys.stderr.write(f"obelisk extract: failed on '{abs_path}':\n{out}\n{err}\n")
         return 1
-    for line in lines:
-        if note and line.startswith("OBT_NO_TYPES=") and not line.endswith("there is no function main"):
-            print(f"note: the program is several times slower than one with SML types: {line.split('=', 1)[1]}", file=sys.stderr)
+    slower = [("note", f"the program is several times slower than one with SML types: {line.split('=', 1)[1]}") for line in lines
+              if line.startswith("OBT_NO_TYPES=") and not line.endswith("there is no function main")]
+    for kind, message in slower if note else []:
+        print(f"{kind}: {message}", file=sys.stderr)
+    if key:
+        with open(out_path, encoding="utf-8") as f:
+            kept_programs.write(key, json.dumps({"messages": messages + slower, "program": f.read()}).encode())
     if not quiet:
         print(f"[PASS] wrote {out_path}")
     for line in lines:
@@ -294,9 +321,9 @@ def cmd_extract_obt(target: str, name: Optional[str], output: Optional[str], qui
     return 0
 
 
-def extract_main(command: str, target: str, program: str) -> int:
+def extract_main(command: str, target: str, program: str, fresh: bool = False) -> int:
     """Write the theory file as the SML program `program`; an error if it has no function main."""
-    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main", load=False, note=command == "compile")
+    rc = cmd_extract_obt(target, None, program, quiet=True, entry="main", load=False, note=command == "compile", fresh=fresh)
     if rc != 0:
         return rc
     with open(program, encoding="utf-8") as f:
@@ -329,9 +356,10 @@ def cakeml_program():
     return cakeml_program
 
 
-def cmd_compile_obt(target: str, output: str, language: str = "sml") -> int:
+def cmd_compile_obt(target: str, output: str, language: str = "sml", fresh: bool = False) -> int:
     """Compile a theory file that the type checker accepts to an executable: what `obelisk run` does. By Poly/ML (`sml`): it
-    needs the shared library of Poly/ML at run time, not the repository. By CakeML: it needs neither."""
+    needs the shared library of Poly/ML at run time, not the repository. By CakeML: it needs neither.
+    The same program is not compiled again (tools/kept_programs.py), unless `fresh`."""
     destination = os.path.abspath(output)
     if output.endswith((".obt", ".sml", ".ML")) or os.path.isdir(destination):
         print("obelisk compile: -o names an executable; `obelisk extract FILE.obt -o FILE.sml` writes the SML program", file=sys.stderr)
@@ -342,19 +370,25 @@ def cmd_compile_obt(target: str, output: str, language: str = "sml") -> int:
             cakeml.find_compiler()      # before the theory file is checked, which can take longer
         with tempfile.TemporaryDirectory(dir=os.path.dirname(destination)) as work:
             program = os.path.join(work, "extracted.sml")
-            rc = extract_main("compile", target, program)
+            rc = extract_main("compile", target, program, fresh)
             if rc != 0:
                 return rc
             if cakeml:
                 with open(program, encoding="utf-8") as f:
-                    cakeml.compile_cakeml(cakeml.with_runtime(f.read()), destination)
+                    text = cakeml.with_runtime(f.read())
+                kept_programs.executable(None if fresh else kept_programs.key("cakeml", text, *cakeml.compiler()), destination,
+                                         lambda: cakeml.compile_cakeml(text, destination))
                 print(f"[PASS] wrote {destination}")
                 return 0
             with open(program, encoding="utf-8") as f:
                 text, call = program_with_runtime(f.read())
-            with open(os.path.join(work, "program.sml"), "w", encoding="utf-8") as out:
-                out.write(f"{text}fun main () = {call};\n")
-            os.replace(native_program(work, "program.sml"), destination)
+            text = f"{text}fun main () = {call};\n"
+
+            def make():
+                with open(os.path.join(work, "program.sml"), "w", encoding="utf-8") as out:
+                    out.write(text)
+                os.replace(native_program(work, "program.sml"), destination)
+            kept_programs.executable(None if fresh else kept_programs.key("sml", text, *poly_compiler()), destination, make)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"obelisk compile: {error}", file=sys.stderr)
         return 1
@@ -673,9 +707,9 @@ def main(argv=None) -> int:
             parser.error("--fresh applies to .obt sources")
         return cmd_odl_compile(args.target, entry, args.language, args.output)
     if args.target.endswith(".obt") and args.output is not None:
-        if entry is not None or args.strict or args.json or args.fresh:
+        if entry is not None or args.strict or args.json:
             parser.error("a theory file is compiled with -o only; its entry is main")
-        return cmd_compile_obt(args.target, args.output, args.language)
+        return cmd_compile_obt(args.target, args.output, args.language, args.fresh)
     if args.target.endswith(".obt") and args.language != "sml":
         parser.error("--target needs -o for a theory file")
     if entry is not None or args.output is not None:

@@ -25,6 +25,8 @@ text, character by character, and give the same reasons. `tests/test_obt_extract
 - **One premise twice in a rule**, `(sameTm t t) = true`, compares two values: `sameTh`, with a function `same_T` for each type that needs one. Two equal cells are
   equal at once, without a look at their values.
 - **Numbers, truth values, bytes, strings, lists** are SML values if the file declares them in the usual way (`standard`, `ObtExtract.patterns`).
+- **A constant is computed once**, when it is first wanted, and its value is kept (`remembered`), if it is a group of its own. [WHY] A function without
+  arguments, such as a table that other functions search, would be computed again at every use.
 - **Groups.** Functions that call one another are one `fun ... and ...`, after those that they call. Inside a group SML gives a function one type.
 
 ## What has no typed form

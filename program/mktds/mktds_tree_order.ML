@@ -20,6 +20,7 @@ struct
     val p0 = A.pa_zero
     val code_pair = M.code_pair
     fun sides th = case concl th of Node (_, _, [_, Node (_, _, [s, t])]) => (s, t) | _ => raise MKTDS "sides"
+    fun tr u = mem u trees
     fun square u = times u u
     fun sum us = List.foldr (fn (u, v) => plus u v) (List.last us) (List.take (us, length us - 1))
   in
@@ -306,5 +307,34 @@ struct
               | _ => zero_below_one end
       end
     fun below ts hyps (s, t) = (answers := []; if can (facts_of hyps) (s, t) then SOME (prove_below ts hyps (s, t)) else NONE)
+
+    (* ---- parts of trees ---- *)
+    val parts_are_trees =
+      let
+        val [p, q] = List.map V ["p", "q"]      (* a and b are bound in the clauses *)
+        val [vp, vq] = List.map Var [p, q]
+        fun says u = all_sets [p, q] (imp (eq u (pair vp vq)) (conj (tr vp) (tr vq)))
+        val [sa, sb] = List.map (assume o set) [vp, vq]
+        fun none u no = allSetIs [p, q] (let val e = eq u (pair vp vq) in impI e (raa (conj (tr vp) (tr vq)) (no (assume e))) end)
+        val at0 = none zero (fn e => notE (impE (at_with [sa, sb] [vp, vq] MKTDSSetFacts.pair_is_not_empty) sa) (sym e))
+        val at1 = none (one zero) (fn e => notE (at_with [sa, sb] [vp, vq] M.pair_is_not_one) (sym e))
+        fun at2 [(h1, _), (h2, _)] =
+              let val u = pair (A.element h1) (A.element h2)
+                  val e = eq u (pair vp vq)
+                  val (e1, e2) = pair_parts (sa :: sb :: List.map A.member_set [h1, h2]) (assume e)
+              in allSetIs [p, q] (impI e (andI2 (move tr e1 h1) (move tr e2 h2))) end
+          | at2 _ = raise MKTDS "parts_are_trees"
+        val th = MKTDSArithmeticBounds.least_induction ("isTreeClosed", trees) says [fn _ => at0, fn _ => at1, at2]
+        val h = assume (tr (pair va vb))
+        val sets = List.map (assume o set) [va, vb]
+      in allSetIs [a, b] (impI (concl h) (impE (at_with sets [va, vb] (allInE th h)) (refl (pair va vb)))) end
+    (* the trees that a tree is built from: |- u in trees for the variables and other parts without a definition *)
+    fun tree_parts sets h =
+      let val u = A.element h
+      in if not (has_variables u) then [] else case u of
+          Node ("pair", _, [s, t]) =>
+            let val th = impE (at_with (List.map (is_set sets) [s, t]) [s, t] parts_are_trees) h in tree_parts sets (andE1 th) @ tree_parts sets (andE2 th) end
+        | Var _ => [h]
+        | _ => let val (u', e) = view u in if u' = u then [h] else tree_parts sets (move tr e h) end end
   end
 end;

@@ -60,7 +60,10 @@ Status of a principle:
                    reviewed by a second reader;
   syntax only      the syntax exists in the pedestal, but no axiom or rule gives it meaning;
   book only        described in the book, not implemented.
-No principle is "justified" yet. Entry names refer to the index (generated/theory_db.json);
+No principle is "justified" yet, because no second reader has read the arguments. The arguments exist for all principles of 3.1 and 3.2:
+docs/reference/models/mktd1_model.tex, section "Consistency relative to the core itself", interprets them in one structure and shows on paper that
+together they are consistent if the core is. For the class epsilon it cites a theorem of Marek. The same section treats the principles in
+pairs, and tests/sml_slices/slice_av_principles_together.ML tries the pairs in the pedestal. Entry names refer to the index (generated/theory_db.json);
 pedestal names refer to program/.
 
 
@@ -86,9 +89,9 @@ Reflection rules Omnis and Credo
   experimental. Omnis takes a premise with free variables of the sorts Fm, Class.Expression, Ctx and
   Theory; it is sound because plain derivations are closed under instances of these variables
   (docs/reference/models/mktd1_model.tex, lemma "Instances of a plain derivation"). Credo on a statement that
-  is not in ℱ needs a statement without such variables. What remains is that the literal reading of
-  Holds is well-defined (the article's section "Well-definedness") and the soundness
-  proof as a whole (#8334).
+  is not in ℱ needs a statement without such variables. That the literal reading of
+  Holds is well-defined and that the rules are sound is argued in the article (sections "Well-definedness" and "Soundness and conditional relative
+  consistency"); a second reader has not read it (#8334).
 
 Syntactic predicates inside formulas
   FV, IFV, CtxIFV, FFI and NFV state facts about free variables and substitution as formulas,
@@ -135,7 +138,9 @@ Class epsilon
   quantifiers stay primitive. Comprehension accepts formulas containing ϵ. Intended
   meaning: in the structure (V_κ, V_{κ+1}) of mktd1_model.tex, a choice function of the
   metatheory on the nonempty sets of classes; comprehension stays true there because every
-  subset of V_κ is a class (mktd1_model.tex, "Set choice and class choice"). Status: experimental.
+  subset of V_κ is a class (mktd1_model.tex, "Set choice and class choice"). In a structure with fewer classes
+  comprehension for formulas with ϵ needs a definable well-order of the classes; that such a structure exists if
+  the core is consistent is part (b) of the theorem "All principles together". Status: experimental.
 
 3.3 Ideas in the book, not implemented. Status: book only.
 

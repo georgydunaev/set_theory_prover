@@ -198,6 +198,31 @@ code_true | the code of the true formula "⊥ ⟶ ⊥"
 theory_with_axioms | the coded theory d with the members of z as further axioms: the union of d and z
 isConjunctionClosed | the class r contains code_true and each member of z, and with a and b the code of "a ∧ b"
 conjunctions | the class of conjunctions of members of z, with code_true as the empty one, as the least class with isConjunctionClosed
+isConstantRunClosed | for all trees a and x, r contains the run of program_constant(a) for x, with the result a; a run is ⟨w, ⟨program, ⟨input, result⟩⟩⟩
+isIdentityRunClosed | r contains for each tree x the run of program_identity for x, with the result x
+isLeftZeroRunClosed | r contains the run of program_left for ∅, with the result ∅
+isLeftOneRunClosed | r contains the run of program_left for {∅}, with the result {∅}
+isLeftPairRunClosed | r contains for all trees a and b the run of program_left for ⟨a, b⟩, with the result a
+isRightZeroRunClosed | r contains the run of program_right for ∅, with the result ∅
+isRightOneRunClosed | r contains the run of program_right for {∅}, with the result {∅}
+isRightPairRunClosed | r contains for all trees a and b the run of program_right for ⟨a, b⟩, with the result b
+isPairingRunClosed | with runs of j and k for x, with the results y and z, r contains the run of program_pair(j, k) for x, which holds both, with the result ⟨y, z⟩
+isAfterRunClosed | with a run of k for x with the result z and one of j for z with the result y, r contains the run of program_after(j, k) for x, which holds both
+isBaseZeroRunClosed | with a run of j for ∅ with the result y, r contains the run of program_recursion(j, k) for ∅ that holds it, with the result y
+isBaseOneRunClosed | with a run of j for {∅} with the result y, r contains the run of program_recursion(j, k) for {∅} that holds it, with the result y
+isBasePairZeroRunClosed | with a run of j for ⟨p, ∅⟩ with the result y, r contains the run of program_recursion(j, k) for ⟨p, ∅⟩ that holds it, with the result y
+isBasePairOneRunClosed | with a run of j for ⟨p, {∅}⟩ with the result y, r contains the run of program_recursion(j, k) for ⟨p, {∅}⟩ that holds it, with the result y
+isStepRunClosed | r contains the run of program_recursion(j, k) for ⟨p, ⟨a, b⟩⟩ that holds its runs for ⟨p, a⟩ and ⟨p, b⟩ and the run of k for their results
+isRunClosed | the class r is closed under the fifteen rules for runs, from isConstantRunClosed to isStepRunClosed
+tree_runs | the class of ⟨w, ⟨p, ⟨x, y⟩⟩⟩ where w is a run of the program p for the input x with the result y, as the least class with isRunClosed
+axioms_listed_by | the class of the results of the program p for all trees as inputs
+theory_listed_by | Peano arithmetic with the results of the program p as further axioms
+isTrueListed | r contains for each tree p the listing ∅ of code_true for p; a listing v of k for p is a member ⟨v, ⟨p, k⟩⟩
+isAxiomListed | if w is a run of p for some x with the result y, r contains the listing of y for p that holds this run
+isConjunctionListed | with listings of a and of b for p, r contains the listing of the code of "a ∧ b" for p that holds both
+isListingClosed | the class r has the properties isTrueListed, isAxiomListed and isConjunctionListed
+axiom_listings | the class of ⟨v, ⟨p, k⟩⟩ where v shows how k is built as a conjunction of axioms_listed_by(p), as the least class with isListingClosed
+isListedProof | w is a proof of c in theory_listed_by(p): it holds a listing of a conjunction k of the listed axioms and a proof of "k ⟶ c" in PA
 membership_sign | the code of the sign ∈ for membership, a constant with the name "In"
 set_universal_sign | the code of the sign of the universal quantifier for sets, a constant with the name "AllSet"
 code_in | the code of the formula "a ∈ b"
@@ -238,6 +263,9 @@ says_diagonal | the judgement "isDiagonal(a, b)", as a tree; repeated parts make
 says_set_axiom | the judgement "a is a member of set_axioms", as a tree; repeated parts make its number large enough for the rules
 says_assumption | the judgement "a is a conjunction of coded_set_axioms", as a tree; repeated parts make its number large enough for the rules
 says_set_proof | the judgement "isSetProof(a, b)", as a tree; repeated parts make its number large enough for the rules
+says_run | the judgement "a is a run of the program b for the input c with the result d", as a tree
+says_listed | the judgement "a is a listing of the conjunction c for the program b", as a tree
+says_listed_proof | the judgement "isListedProof(a, b, c)", as a tree; repeated parts make its number large enough for the rules
 true_says_tree | z is the judgement says_tree(a) for a tree a
 true_says_name | z is the judgement says_name(a) for a tree a that is a name
 true_says_different | z is the judgement says_different(a, b) for trees a ≠ b
@@ -251,7 +279,10 @@ true_says_diagonal | z is the judgement says_diagonal(a, b) for trees a and b wi
 true_says_set_axiom | z is the judgement says_set_axiom(a) for a tree a in set_axioms
 true_says_assumption | z is the judgement says_assumption(a) for a tree a that is a conjunction of coded_set_axioms
 true_says_set_proof | z is the judgement says_set_proof(a, b) for trees a and b with isSetProof(a, b)
-true_judgements | the class of true judgements, of the thirteen kinds from says_tree to says_set_proof
+true_says_run | z is the judgement says_run(a, b, c, d) for trees a, b, c and d with ⟨a, ⟨b, ⟨c, d⟩⟩⟩ in tree_runs
+true_says_listed | z is the judgement says_listed(a, b, c) for trees a, b and c with ⟨a, ⟨b, c⟩⟩ in axiom_listings
+true_says_listed_proof | z is the judgement says_listed_proof(a, b, c) for trees a, b and c with isListedProof(a, b, c)
+true_judgements | the class of true judgements, of the sixteen kinds from says_tree to says_listed_proof
 isOtherSet | c is no tree, no application code_app(a, b) of sets, and no binder code_bind(y, a) with a tree y and a set a
 isApplicationOf | c is no tree, and is the application code_app(a, b) of sets a and b
 isBinderOf | c is no tree, and is the binder code_bind(y, a) for a tree y and a set a
@@ -274,12 +305,22 @@ code_place_2 | the code of the variable v2 in the formula of a rule
 code_place_3 | the code of the variable v3 in the formula of a rule
 code_place_4 | the code of the variable v4 in the formula of a rule
 code_place_5 | the code of the variable v5 in the formula of a rule
+code_place_6 | the code of the variable v6 in the formula of a rule
+code_place_7 | the code of the variable v7 in the formula of a rule
+code_place_8 | the code of the variable v8 in the formula of a rule
+code_place_9 | the code of the variable v9 in the formula of a rule
+code_place_10 | the code of the variable v10 in the formula of a rule
 code_some_0 | the code of "for some v0 up to n, p", where v0 is the variable code_place_0 and n is code_place_n
 code_some_1 | the code of "for some v1 up to n, p", where v1 is the variable code_place_1 and n is code_place_n
 code_some_2 | the code of the formula: p holds for some value of code_place_2 that is at most n (code_place_n)
 code_some_3 | the code of the formula: p holds for some value of code_place_3 that is at most n (code_place_n)
 code_some_4 | the code of the formula: p holds for some value of code_place_4 that is at most n (code_place_n)
 code_some_5 | the code of the formula: p holds for some value of code_place_5 that is at most n (code_place_n)
+code_some_6 | the code of the formula: p holds for some value of code_place_6 that is at most n (code_place_n)
+code_some_7 | the code of the formula: p holds for some value of code_place_7 that is at most n (code_place_n)
+code_some_8 | the code of the formula: p holds for some value of code_place_8 that is at most n (code_place_n)
+code_some_9 | the code of the formula: p holds for some value of code_place_9 that is at most n (code_place_n)
+code_some_10 | the code of the formula: p holds for some value of code_place_10 that is at most n (code_place_n)
 number_says_tree | the code of a PA term for the number of the judgement says_tree(t), given the number a of t
 code_some_trees_1 | the code of the formula: for some code_place_0 ≤ n, p and q hold, and code_checked holds for "code_place_0 is a tree"
 code_some_trees_2 | the code of the formula: for some code_place_0 and code_place_1 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
@@ -287,6 +328,11 @@ code_some_trees_3 | the code of the formula: for some code_place_0, ..., code_pl
 code_some_trees_4 | the code of the formula: for some code_place_0, ..., code_place_3 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
 code_some_trees_5 | the code of the formula: for some code_place_0, ..., code_place_4 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
 code_some_trees_6 | the code of the formula: for some code_place_0, ..., code_place_5 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_7 | the code of the formula: for some code_place_0, ..., code_place_6 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_8 | the code of the formula: for some code_place_0, ..., code_place_7 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_9 | the code of the formula: for some code_place_0, ..., code_place_8 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_10 | the code of the formula: for some code_place_0, ..., code_place_9 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
+code_some_trees_11 | the code of the formula: for some code_place_0, ..., code_place_10 ≤ n, p and q hold, and code_checked holds for "code_place_i is a tree", each i
 rule_tree_zero | the code of the PA formula of the rule: ∅ is a tree
 rule_tree_one | the code of the PA formula of the rule: {∅} is a tree
 rule_tree_pair | the code of the PA formula of the rule: if s and t are trees, ⟨s, t⟩ is a tree
@@ -410,6 +456,35 @@ rule_assumption_axiom | the code of the PA formula of the rule: if φ is in set_
 rule_assumption_two | the code of the PA formula of the rule: if φ and ψ are conjunctions of set axioms, φ ∧ ψ is a conjunction of set axioms
 number_says_set_proof | the code of a PA term for the number of the judgement says_set_proof(w, φ), "isSetProof(w, φ)", given the numbers a, b of w, φ
 rule_set_proof | the code of the PA formula of the rule: if κ is a conjunction of set axioms and u proves κ ⟶ φ in PA, then isSetProof(⟨u, κ⟩, φ)
+number_program_constant | the code of a PA term for the number of program_constant(t), given the number a of t
+number_program_identity | the code of a PA term for the number of program_identity
+number_program_left | the code of a PA term for the number of program_left
+number_program_right | the code of a PA term for the number of program_right
+number_program_pair | the code of a PA term for the number of program_pair(j, k), given the numbers a, b of j, k
+number_program_after | the code of a PA term for the number of program_after(j, k), given the numbers a, b of j, k
+number_program_recursion | the code of a PA term for the number of program_recursion(j, k), given the numbers a, b of j, k
+number_says_run | the code of a PA term for the number of the judgement says_run(w, p, x, y), "w is a run of p for x with the result y", given the numbers a, b, c, d of w, p, x, y
+rule_run_constant | the code of the PA formula of the rule: program_constant(t) has a run for each tree x, with the result t
+rule_run_identity | the code of the PA formula of the rule: program_identity has a run for each tree x, with the result x
+rule_run_left_zero | the code of the PA formula of the rule: program_left has a run for ∅, with the result ∅
+rule_run_left_one | the code of the PA formula of the rule: program_left has a run for {∅}, with the result {∅}
+rule_run_left_pair | the code of the PA formula of the rule: program_left has a run for ⟨s, t⟩, with the result s
+rule_run_right_zero | the code of the PA formula of the rule: program_right has a run for ∅, with the result ∅
+rule_run_right_one | the code of the PA formula of the rule: program_right has a run for {∅}, with the result {∅}
+rule_run_right_pair | the code of the PA formula of the rule: program_right has a run for ⟨s, t⟩, with the result t
+rule_run_pair | the code of the PA formula of the rule: runs of j and k for x with the results y and z give a run of program_pair(j, k) for x with the result ⟨y, z⟩
+rule_run_after | the code of the PA formula of the rule: a run of k for x with the result z and one of j for z with the result y give a run of program_after(j, k) for x with the result y
+rule_run_base_zero | the code of the PA formula of the rule: a run of j for ∅ gives a run of program_recursion(j, k) for ∅ with the same result
+rule_run_base_one | the code of the PA formula of the rule: a run of j for {∅} gives a run of program_recursion(j, k) for {∅} with the same result
+rule_run_base_pair_zero | the code of the PA formula of the rule: a run of j for ⟨p, ∅⟩ gives a run of program_recursion(j, k) for ⟨p, ∅⟩ with the same result
+rule_run_base_pair_one | the code of the PA formula of the rule: a run of j for ⟨p, {∅}⟩ gives a run of program_recursion(j, k) for ⟨p, {∅}⟩ with the same result
+rule_run_step | the code of the PA formula of the rule: runs of program_recursion(j, k) for ⟨p, s⟩ and ⟨p, t⟩ and one of k for their results give its run for ⟨p, ⟨s, t⟩⟩
+number_says_listed | the code of a PA term for the number of the judgement says_listed(v, p, κ), "v is a listing of κ for p", given the numbers a, b, c of v, p, κ
+rule_listed_true | the code of the PA formula of the rule: ∅ is a listing of code_true for each program p
+rule_listed_axiom | the code of the PA formula of the rule: a run of p with the result φ gives a listing of φ for p
+rule_listed_two | the code of the PA formula of the rule: listings of φ and ψ for p give a listing of φ ∧ ψ for p
+number_says_listed_proof | the code of a PA term for the number of the judgement says_listed_proof(w, p, φ), "isListedProof(w, p, φ)", given the numbers a, b, c of w, p, φ
+rule_listed_proof | the code of the PA formula of the rule: if v is a listing of κ for p and u proves κ ⟶ φ in PA, a proof w with isListedProof(w, p, φ) holds both
 true_numbers | the class of the numerals that are the number of a true judgement, a member of true_judgements
 agreesBelow | for each numeral u less than n: 1 + (u + 1) · b divides a if and only if u is in true_numbers
 code_later_rules | the code of the disjunction of the formulas of the rules that code_step does not list itself
@@ -510,6 +585,14 @@ code_set_proof_of | the code of the formula "n is a proof in set_theory of the f
 code_set_provable | the code of the formula "the formula with the number c is provable in set_theory"
 code_set_provable_at | the code of the formula "the formula with the number r is provable in set_theory, with the numeral of n put for the variable n"
 isSetProvableAtNumeral | in the complete extension h, the formula with the number a is provable in set_theory with the numeral of n put for the variable '00'b
+code_listed_proof_of | the code of the formula "n is a proof in theory_listed_by(p) of the formula with the number r", where s is the number of p
+code_listed_provable | the code of the formula "the formula with the number c is provable in theory_listed_by(p)", where s is the number of p
+code_listed_provable_at | the code of the formula "the formula with the number r is provable in theory_listed_by(p), with the numeral of n put for the variable n"
+isListedProvableAtNumeral | in the complete extension h, the formula with the number a is provable in theory_listed_by(p) with the numeral of n put for the variable '00'b
+code_listed_proof_at_numeral | the code of the formula "t is a proof in theory_listed_by(p) of the formula with the number r, with the numeral of n put for the variable n", where s is the number of p
+code_least_listed_proof | the code of the formula "t is the least number with code_listed_proof_at_numeral(s, r, t)"
+least_listed_consistency_proof | the code of the formula "t1 is the least proof of 'n is no proof of falsity' in theory_listed_by(p) at the numeral of n", for n = n1
+least_listed_proof_selector | the class of the pairs of numerals ⟨n, t⟩ such that PA proves least_listed_consistency_proof(p, n, t)
 theory_with_axiom | the coded theory d with the additional axiom a
 provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator
 consistency_with | the code of the formula "PA with the axiom a is consistent": a ⟶ ⊥ is not provable in PA
@@ -680,6 +763,7 @@ quoted_definition_of_isClassUniverse | the code of the constant definition_of_is
 quoted_mktds_signature | the code of the constant mktds_signature; it names the signature of coded_mktds
 quoted_mktds_definitions | the code of the constant mktds_definitions; it names the class of the coded definitions of coded_mktds
 extended_signature | mktds_signature with the symbols that the formula "x is no proof of falsity in coded_mktds" needs besides; each symbol is paired with its kind
+code_no_proof_at | the coded formula "for all x, if x = n, x is no proof of the formula with the number r": n is no proof of it
 extended_definitions | mktds_definitions with the codes of the definitions that the formula "x is no proof of falsity in coded_mktds" needs besides
 extended_mktds | the coded theory with signature extended_signature and definitions extended_definitions; its language can express "x is no proof of falsity in coded_mktds"
 isTreeNameClosed | r contains ⟨code of ∅, ∅⟩ and ⟨code of {∅}, {∅}⟩, and with ⟨s, a⟩ and ⟨t, b⟩ also ⟨quoted_pair(s, t), ⟨a, b⟩⟩

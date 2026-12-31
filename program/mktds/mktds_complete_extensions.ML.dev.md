@@ -1,4 +1,4 @@
-# program/mktds/mktds_fresh_names.ML, mktds_complete_extensions.ML, mktds_extension_*.ML, mktds_refuted_steps.ML, mktds_provability_conditions.ML, mktds_open_provability.ML, mktds_consistency_selector.ML
+# program/mktds/mktds_fresh_names.ML, mktds_complete_extensions.ML, mktds_extension_*.ML, mktds_refuted_steps.ML, mktds_provability_conditions.ML, mktds_open_provability.ML, mktds_consistency_selector.ML, mktds_inconsistency_scheme.ML
 
 The second and the third condition of Hilbert, Bernays and Löb for the formula `provability_of(a)` of `mktds_provability.ML`, the fixed points of the
 operator, and the theorems of Löb and Gödel for PA. Everything before it: `mktds_selector_proofs.ML.dev.md`. The idea: `docs/explain/SELECTOR_PROOFS.md`,
@@ -40,7 +40,7 @@ section 7, step 8.
   leads from reflected numbers to a reflected number; the quotations of v0, ... are put for the variables one after another. The substitutions are true
   judgements in h, so they are proved by the rules for substitutions.
 - `[WHY]` `code_for_term(T, t)` is "for all n, if n = t, T(n)" and not T with t put for n: the term t then occurs once and T is never opened.
-- `true_is_reflected`: each true number is reflected, by induction along all 70 rules. With "f is a proof of a" for n this is the third condition.
+- `true_is_reflected`: each true number is reflected, by induction along all 89 rules. With "f is a proof of a" for n this is the third condition.
 - For numbers that are not true see the next section.
 
 ## Numbers that are not true
@@ -69,6 +69,15 @@ numeral of x. The way, one file for each step:
 - `[WHY]` The selector is a formula: PA has no term for it. `code_least_proof(r, y)` says that y is the least proof of the formula with the number r at the numeral of n_.
   `consistency_selector_is_total`: PA proves that for each n_ there is exactly one such y. That the function is primitive recursive: `mktds_decision_programs.ML.dev.md`.
 - The fixed points of `open_provability` are not proved. `consistency_scheme_not_strongly_provable_in_arithmetic` does not need them.
+
+## The scheme that has only instances
+
+`mktds_inconsistency_scheme.ML`: PA does not prove "for each n: 'n is no proof of □⊥' is provable", with □⊥ for "falsity is provable", but it proves each instance.
+
+- `[WHY]` Without the fixed points of `open_provability`, which are not proved. From the scheme follows □□⊥ ⟶ □⊥ with the closed formulas of `provability_of`, since no value of n_
+  matters in "falsity is provable at the numeral of n_" (`falsity_everywhere`). `loeb_for_arithmetic` then gives a proof of □⊥, and `true_provability_is_proved` one of ⊥.
+- The instances are for every numeral n, also for one that is the number of no tree. `[WHY]` The program `numbers_are_decided` gives a proof in PA that n is a proof of a, or that it is none,
+  and in the first case PA proves "a is provable", so also a.
 
 ## Fixed points
 

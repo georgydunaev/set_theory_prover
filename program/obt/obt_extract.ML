@@ -245,10 +245,15 @@ struct
        ("codesBytes", "(f (nil Nat)) =COMP= (nil UChar8) : A ;\n"
                       ^ "(n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= (cons UChar8 ('chr8 n) (f l)) : A ;"),
        ("fromCodes", "(l : (List Nat)) |- (f l) =COMP= (implode ('codesBytes l)) : A ;"),
-       ("charString", "(n : Nat) |- (f n) =COMP= (implode (cons UChar8 ('chr8 n) (nil UChar8))) : A ;")]
+       ("charString", "(n : Nat) |- (f n) =COMP= (implode (cons UChar8 ('chr8 n) (nil UChar8))) : A ;"),
+       ("append", "(A : type) (m : (List A)) |- (f A (nil A) m) =COMP= m : (List A) ;\n"
+                  ^ "(A : type) (h : A) (t : (List A)) (m : (List A)) |- (f A (cons A h t) m) =COMP= (cons A h (f A t m)) : (List A) ;"),
+       ("join", "(l : (List UChar8)) (m : (List UChar8)) |- (f (implode l) (implode m)) =COMP= (implode ('append UChar8 l m)) : A ;"),
+       ("pack", "(f (nil Nat)) =COMP= (implode (nil UChar8)) : A ;\n"
+                ^ "(n : Nat) (l : (List Nat)) |- (f (cons Nat n l)) =COMP= ('ite String ('lt n 256) ('join ('charString n) (f l)) (f l)) : A ;")]
 
   (* the patterns that ObtRuntime.native computes; the others are only part of them *)
-  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString", "ltString", "fromCodes", "charString"]
+  val nativeKinds = ["eq", "lt", "minus", "plus", "times", "ord8", "chr8", "eqString", "ltString", "fromCodes", "charString", "join", "pack"]
 
   (* [WHY] The symbols that ObtRuntime.native takes for introduction forms. If the file gives one of them
      computation rules, such as (succ (succ (succ n))) = n, a number is not the value by the rules. *)

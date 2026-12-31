@@ -67,6 +67,41 @@ struct
   fun flipped (a, b) = (b, a)
   val joined = String.concat
 
+  (* references: of the whole program, of one call, together, and what an exception leaves behind *)
+  val count = ref 10
+  fun next () = (count := !count + 1; !count)
+  val eleven = next ()
+  fun tick n = if n > 2 then raise Bad ("tick", n) else (count := !count + 100; n)
+  fun numbered l = List.map (fn s => s ^ number (next ())) l
+  fun distinct l =
+    let
+      val seen = ref ([] : int list)
+      val twice = ref 0
+      fun go [] = []
+        | go (x :: xs) = if List.exists (fn y => y = x) (!seen) then (twice := !twice + 1; go xs) else (seen := x :: !seen; x :: go xs)
+      val kept = go l
+    in (kept, !twice, List.length (!seen)) end
+  fun fibonacci n =
+    let
+      val memo : (int * int) list ref = ref []
+      fun f 0 = 0 | f 1 = 1
+        | f k = case List.find (fn (j, _) => j = k) (!memo) of
+                  SOME (_, v) => v
+                | NONE => let val a = f (k - 1) val b = f (k - 2) in memo := (k, a + b) :: !memo; a + b end
+    in f n end
+  fun depth n = let val here = ref n in (if n = 0 then 0 else depth (n - 1) + !here) end
+  fun caught n = let val r = (number (tick n + tick (n + 1))) handle Bad (s, m) => (count := !count + 1; s ^ number m) | _ => "other" in r ^ ":" ^ number (!count) end
+  fun swapped (a, b) = let val x = ref a val y = ref b val old = !y in y := !x; x := old; (!x, !y) end
+
+  (* `=` at two types; parts of strings; vectors *)
+  fun member x l = List.exists (fn y => x = y) l
+  fun joinedLists (a, b) = a @ List.filter (fn y => not (member y a)) b
+  fun parts s =
+    let val (a, b) = Substring.splitl Char.isDigit (Substring.triml 1 (Substring.full s))
+    in String.concatWith "," [Substring.string a, Substring.string b, String.substring (s, 1, 2), String.extract (s, 2, NONE), String.extract (s, 1, SOME 1)] end
+  fun read s = case IntInf.fromString s of SOME n => IntInf.toString (n + 1) | NONE => "none"
+  fun squares n = let val v = Vector.fromList (List.tabulate (n, fn i => i * i)) in List.tabulate (Vector.length v, fn i => Vector.sub (v, n - 1 - i)) end
+
   fun lines () =
     [ numbers (flat (List.foldl (fn (x, t) => insert (op <) x t) Leaf [5, 2, 8, 2, 9, 1])),
       number (evenNumber (Next (After (Next (After Zero))))),
@@ -85,6 +120,12 @@ struct
       (case flipped (flipped (1, "one")) of (n, s) => number n ^ s), truth ((1, ["a"], SOME Red) = (1, ["a"], SOME Red)),
       truth ({row = 1, name = "a"} = {row = 1, name = "b"}), truth (Blue 1 <> Blue 2), numbers [sign "-", sign "a"], numbers (List.rev (List.concat [[1], [], [2, 3]])),
       truth (ListPair.all (op =) ([1, 2], [1, 2])), number (List.length (ListPair.zip ([1, 2, 3], ["a", "b"]))),
-      (case List.partition (fn n => n > 2) [1, 2, 3, 4] of (a, b) => numbers a ^ numbers b), "\"\\\n" ]
+      (case List.partition (fn n => n > 2) [1, 2, 3, 4] of (a, b) => numbers a ^ numbers b), "\"\\\n",
+      number eleven, String.concat (numbered ["a", "b"]), caught 1, caught 2, caught 3, number (next ()), number (fibonacci 40), number (depth 4),
+      (case distinct [1, 2, 1, 3, 2, 1] of (l, a, b) => numbers l ^ number a ^ number b), (case swapped (1, 2) of (a, b) => number a ^ number b),
+      numbers (joinedLists ([1, 2], [2, 3])), String.concat (joinedLists (["a"], ["b", "a"])), said (fn () => parts "x12yz"), said (fn () => parts "x"),
+      said (fn () => read " 041a"), said (fn () => read "a"), said (fn () => numbers (squares 7)), said (fn () => numbers (squares 0)), said (fn () => number (Vector.sub (Vector.fromList [1, 2, 3], 3))),
+      truth (String.isSubstring "bc" "abcd"), truth (String.isSubstring "bd" "abcd"), said (fn () => numbers (List.take ([1, 2, 3], 2) @ List.drop ([1, 2, 3], 2))),
+      truth (CharVector.all Char.isDigit "12"), truth (CharVector.exists Char.isDigit "ab") ]
   fun main (_ : string) = String.concatWith "\n" (lines ())
 end;

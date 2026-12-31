@@ -51,9 +51,9 @@ struct
                  | NONE => let val e = R.definition c in move (not_free x) (sym e) (absent_in facts x (right_side e)) end)
             | _ => raise MKTDS "absent_in" end
     (* the variables of the formulas of the rules: names that code_step does not have free *)
-    val rule_names = [F.x_, F.y_, F.z_, F.u_, F.w_, F.t_]
+    val rule_names = [F.x_, F.y_, F.z_, F.u_, F.w_, F.t_] @ F.more_names      (* as many as the rule with the most variables has *)
     val bound_name = F.n_
-    val seventh_name = F.q_                  (* one more variable, for formulas with n next to the six variables of a rule *)
+    val seventh_name = F.q_                  (* one more variable, for formulas with n next to the variables of a rule *)
     val T = code_truth (variable bound_name)
     val step_facts = List.map (fn x => Cert.step_absent x) rule_names
     val T_plain = R.over [] T
@@ -110,7 +110,7 @@ struct
 
     (* ---- the rules in PA ----
        For a rule with the premises p1, ... and the conclusion c: PA proves "for all v0, ...: code_for_term(T, p1) --> ... --> code_for_term(T, c)". *)
-    fun name_of_leaf (Var x) = let fun at (y :: ys, z :: zs) = if x = y then z else at (ys, zs) | at _ = raise MKTDS "name_of_leaf" in at (List.take (leaves, 6), rule_names) end
+    fun name_of_leaf (Var x) = let fun at (y :: ys, z :: zs) = if x = y then z else at (ys, zs) | at _ = raise MKTDS "name_of_leaf" in at (List.take (leaves, length rule_names), rule_names) end
       | name_of_leaf _ = raise MKTDS "name_of_leaf"
     fun number_term j = C.tree_code (variable o name_of_leaf) (J.says j)
     fun rule_parts (r : J.rule) =

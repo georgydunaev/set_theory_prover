@@ -1,7 +1,9 @@
 (* program/mktds/mktds_theorems.ML: the theorem schemes and theorems of MKTDS. Those of the system itself: mktds_system_theorems.ML;
-   the others have their proofs in Standard ML. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
+   the others have their proofs in Standard ML, or in .mktds files of their own. Untrusted: every theorem is a value of MKTDSPedestal.thm. *)
 use "shared/libs/entry_names.ML";
+use "mktds/mktds_theory_files.ML";
 use "mktds/mktds_system_theorems.ML";
+use "mktds/mktds_element_induction.mktds";
 use "mktds/mktds_explicit_selectors.ML";
 use "mktds/mktds_tree_programs.ML";
 use "mktds/mktds_provability_conditions.ML";
@@ -16,8 +18,12 @@ use "mktds/mktds_set_consistency.ML";
 use "mktds/mktds_added_axiom.ML";
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
+use "mktds/mktds_listed_provability.ML";
+use "mktds/mktds_listed_consistency.ML";
+use "mktds/mktds_listed_selector.ML";
 use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
+use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
 use "mktds/mktds_coded_mktds.ML";
@@ -133,6 +139,25 @@ struct
             MKTDSSetProvability.set_theory_proves_consistency_scheme),
            ("set_theory_does_not_prove_consistency", "if set_theory is consistent, it does not prove the one formula 'falsity is not provable in set_theory'",
             MKTDSSetConsistency.set_theory_does_not_prove_consistency),
+           ("runs_compute", "if w is a run of the program p for the input x with the result y, then p gives y for x", MKTDSProgramRuns.runs_compute),
+           ("computations_have_runs", "if the program p gives y for a tree x, then y is a tree and some tree is a run that shows it", MKTDSProgramRuns.computations_have_runs),
+           ("proofs_of_listed_theory", "PA with the axioms that a program p lists proves c exactly if some w is a proof of c from these axioms",
+            MKTDSProgramRuns.proofs_of_listed_theory),
+           ("listed_theory_proves_consistency_scheme",
+            "PA with the axioms that a program lists proves for each number n that 'n is no proof of falsity in this theory' is provable in this theory",
+            MKTDSListedProvability.listed_theory_proves_consistency_scheme),
+           ("listed_theory_does_not_prove_consistency",
+            "if PA with the axioms that a program lists is consistent, it does not prove the one formula 'falsity is not provable in this theory'",
+            MKTDSListedConsistency.listed_theory_does_not_prove_consistency),
+           ("listed_selector_is_total",
+            "PA proves that for each n exactly one number is the least proof of 'n is no proof of Bot' in PA with the axioms that a program p lists",
+            MKTDSListedSelector.listed_selector_is_total),
+           ("least_listed_proof_is_unique", "at most one numeral is, provably in PA, this least proof",
+            MKTDSListedSelector.least_listed_proof_is_unique),
+           ("listed_selector_gives_least_proofs", "the selector for p gives for each numeral n a numeral that is, provably in PA, this least proof",
+            MKTDSListedSelector.listed_selector_gives_least_proofs),
+           ("listed_selector_is_primitive_recursive", "the selector of the consistency scheme of PA with the axioms that p lists is primitive recursive",
+            MKTDSListedSelector.listed_selector_is_primitive_recursive),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),
@@ -232,6 +257,15 @@ struct
             MKTDSProofPairPredicate.pairs_are_decided),
            ("true_provability_is_proved", "if 'a is provable' is true in the standard model, PA proves a",
             MKTDSTrueProvability.true_provability_is_proved),
+           ("proved_provability_is_right", "if PA proves 'a is provable', it proves a",
+            MKTDSInconsistencyScheme.proved_provability_is_right),
+           ("falsity_is_not_provable", "PA does not prove that falsity is provable",
+            MKTDSInconsistencyScheme.falsity_is_not_provable),
+           ("unprovable_is_instance_provable_in_arithmetic", "if PA does not prove the tree a, it proves of each number n that n is no proof of a",
+            MKTDSInconsistencyScheme.unprovable_is_instance_provable_in_arithmetic),
+           ("inconsistency_scheme_only_instances_in_arithmetic",
+            "Proposition 3(i) for PA: it does not prove the scheme 'n is no proof that Bot is provable', but each of its instances",
+            MKTDSInconsistencyScheme.inconsistency_scheme_only_instances_in_arithmetic),
            ("iteration_begins", "the first of the iterated consistency statements is a theorem of logic",
             MKTDSIteratedConsistency.iteration_begins),
            ("iteration_goes_on", "the next one says the one before, and that PA with this axiom is consistent",
@@ -307,6 +341,7 @@ struct
             consistency_selector_example),
            demonstration ("no_selector_example", "a theory that satisfies the hypotheses of inconsistency_scheme_has_no_selector", no_selector_example)]
         end
+      @ List.map sml_entry (List.concat (List.map MKTDSTheoryFiles.theorems_of ["mktds/mktds_element_induction.mktds"]))
     val entries : entry list = system_entries @ library_entries
     val () = EntryNames.check "MKTDS"
       {statements = List.map #1 MKTDSPedestal.axioms @ List.map (fn s : scheme => #name s) schemes @ List.map (fn e : entry => #name e) entries,

@@ -172,6 +172,7 @@ integration/sums_of_integrals | Series of integrals
 integration/supremum_integral | The integral of a supremum
 integration/dominated_convergence | Dominated convergence and the lemma of Fatou
 integration/uniform_mean_limit | Uniform limits of integrable functions
+integration/integrable_limit | Uniform limits of functions with bounded integrals of the absolute value
 integration/l1_complete | The integrable functions are complete
 integration/simple_mean_dense | Simple functions are dense in the integrable ones
 integration/bump | Lipschitz functions with bounded support
@@ -412,6 +413,7 @@ functional_analysis/endpoint_space | The boundary value problem on [0, 1]
 functional_analysis/boundary_value_problem | The heat equation on [0, 1] with zero at both ends
 functional_analysis/function_space | Sets of bounded functions as normed spaces
 functional_analysis/vanishing_functions | Continuous functions that are small far from 0
+functional_analysis/vanishing_uniform | Continuous functions that are small far from 0 are uniformly continuous
 functional_analysis/function_space_complete | Complete spaces of functions
 functional_analysis/spaces_of_examples | The spaces of the Laplace operator and of the heat equation
 functional_analysis/compact_operator | Compact operators
@@ -727,6 +729,19 @@ functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solu
 functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
 functional_analysis/exponential_series | The exponential series of a bounded generator
 functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
+functional_analysis/interval_derivative | The operators i d/dt on [0, 1] and their adjoints
+functional_analysis/bounded_extension | A bounded map on a dense set has a bounded linear extension
+functional_analysis/interval_integral | The integral over [0, 1] of continuous real functions
+functional_analysis/interval_primitives | Primitives of continuous real functions on [0, 1]
+functional_analysis/volterra_estimate | Estimates for the integration from one end of [0, 1]
+functional_analysis/start_end_operators | Two operators that behave like the integrations from both ends
+functional_analysis/interval_space | The integration on a space over [0, 1], from laws
+functional_analysis/interval_l2 | The integration on L^2 of [0, 1]
+functional_analysis/compact_curves | The integral of continuous functions with compact support in an open interval
+functional_analysis/function_vectors | Real functions as vectors, and the operator i d/dt of a relation of derivatives
+functional_analysis/function_vectors_l2 | The classes in L^2 have the laws of function_vectors
+functional_analysis/smooth_slopes | Smooth functions near a C^1 function and near its derivative
+functional_analysis/compact_slopes | The operator i d/dt on the line and on the half line
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
@@ -989,7 +1004,7 @@ One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
 A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. The formula "a is provable" made from it satisfies the three conditions of Hilbert, Bernays and Löb and has fixed points (provability_is_operator, operator_has_fixed_points). So the theorems of Löb and Gödel hold for Peano arithmetic without hypotheses (loeb_for_arithmetic, arithmetic_does_not_prove_consistency).
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
-The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. The three dots in "Proof. (...) QED." and the name of a row lead to the program.
+The proofs are programs in Standard ML and texts in .mktds files, and the pedestal of MKTDS checks each step. The three dots in "Proof. (...) QED." and the name of a row lead to the proof.
 # Selector proofs
 mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
@@ -1030,10 +1045,12 @@ mktds/mktds_arithmetic_formulas | What a given formula says
 mktds/mktds_tree_order | The number of a part of a tree is smaller
 mktds/mktds_added_axioms | A theory with a class of axioms
 theory_with_axioms(d, z) is the coded theory d with the members of z as axioms. It proves c exactly if d proves k ⟶ c for a conjunction k of members of z.
+mktds/mktds_program_runs | The axioms that a program lists
+A run is a tree that shows each step of a program. theory_listed_by(p) is Peano arithmetic with the results of the program p as axioms. The programs list, besides the empty class, the recursively enumerable classes of trees; this last fact is not proved here.
 mktds/mktds_set_theory | ZF with numbers as a coded theory
 set_theory is Peano arithmetic with the axioms of ZF, a sign for membership and a quantifier for sets. The numbers are a set, and each is the set of the smaller ones.
 mktds/mktds_judgements | Rules for judgements about codes and proofs
-70 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
+89 rules give the true judgements, such as "u is a proof of a", each from judgements with smaller numbers.
 mktds/mktds_judgement_rules | Each true judgement comes from smaller ones
 mktds/mktds_tree_proofs | Proofs that are trees
 If Peano arithmetic proves a tree, it has a proof that is a tree, so the proof has a number.
@@ -1072,7 +1089,7 @@ open_provability takes a formula a with the variable n to "a is provable at the 
 mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
 mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotation
-mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
+mktds/mktds_least_proof_search | A program searches for the least proof of "n is no proof of falsity"
 mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after another
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
@@ -1098,16 +1115,26 @@ mktds/mktds_arithmetic_extensions | PA with one more axiom
 PA with the axiom a proves its own consistency scheme, and not its own consistency as one formula, if it is consistent.
 mktds/mktds_set_consistency | ZF does not prove its consistency as one formula
 If set_theory is consistent, it does not prove "falsity is not provable in set_theory", as Peano arithmetic does not for itself.
+mktds/mktds_listed_provability | Each such theory proves its own consistency scheme
+For each number n, theory_listed_by(p) proves that "n is no proof of falsity in this theory" is provable in it.
+mktds/mktds_listed_consistency | No such theory proves its consistency as one formula
+If theory_listed_by(p) is consistent, it does not prove "falsity is not provable in this theory".
+mktds/mktds_listed_selector | The selector of each such theory is primitive recursive
+least_listed_proof_selector(p) gives for each numeral n the least proof of "n is no proof of falsity in theory_listed_by(p)" in this theory, as a numeral. One program on trees computes it, as for Peano arithmetic.
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability
 If the formula 'a is provable' is true in the standard model, PA proves a. A true equation or proof predicate at numerals is provable, since PA decides it.
+mktds/mktds_inconsistency_scheme | A scheme that has only its instances in PA
+Proposition 3 (i) of the paper, without hypotheses: for each number n, PA proves "n is no proof that falsity is provable". It does not prove that each of these formulas is provable.
 mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
+mktds/mktds_element_induction | Induction on the elements of sets
+Two general theorems about classes, proved from the axiom of regularity.
 mktds/mktds_coded_mktds | The axioms of MKTDS as a coded theory
 coded_theory(g, d) has the axioms and rules of MKTDS for the language with the signs in g, and the definitions in d.
 mktds/mktds_own_consistency | MKTDS seen from inside

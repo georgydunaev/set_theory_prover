@@ -9,6 +9,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_pedestal.ML` | language, side conditions, definitions, axioms, rules, the use of theorem schemes, the formula of a side condition | yes, all of it; it loads nothing |
 | `mktds_print.ML` | formulas and side conditions as text | no, but a wrong display would mislead a reader |
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
+| `mktds_reasons.ML` | the reason `by` of `.mktds` files: a step from the facts named | no |
+| `mktds_coded_reasons.ML` | the reason `derived by` of `.mktds` files: a step inside a coded theory | no |
 | `mktds_schemes.ML` | a scheme that uses a scheme, with the side conditions derived | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
 | `mktds_set_facts.ML` | sets, pairs and the empty class, for the side conditions (`mktds_side_conditions.ML`) | no |
@@ -37,7 +39,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_tree_order.ML` | the number of a part of a tree is smaller (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_added_axioms.ML` | a coded theory with a class of axioms, and the deduction theorem for it (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_theory.ML` | ZF with the numbers of PA as a coded theory (`mktds_set_theory.ML.dev.md`) | no |
-| `mktds_judgements.ML` | 70 rules for judgements: 50 about names, terms and proofs of PA, 20 about proofs in ZF with numbers (`mktds_selector_proofs.ML.dev.md`) | no |
+| `mktds_judgements.ML` | 89 rules for judgements: 50 about names, terms and proofs of PA, 19 about runs of programs and the axioms that they list, 20 about proofs in ZF with numbers (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_judgement_rules.ML` | each true judgement comes from smaller ones by a rule (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_proofs.ML` | a tree that PA proves has a proof that is a tree (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_tree_codes.ML` | terms of PA for the numbers of trees (`mktds_selector_proofs.ML.dev.md`) | no |
@@ -58,7 +60,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_certificates.ML` | certificates there: they exist for each number and agree (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_truths.ML` | the true numbers there, and the rules that lead to them (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_order.ML` | the number of a part is smaller, there (`mktds_complete_extensions.ML.dev.md`) | no |
-| `mktds_extension_rules.ML` | the 70 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
+| `mktds_extension_rules.ML` | the 89 rules lead from true numbers to true numbers (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_inversion.ML` | induction along the rules (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_proofs.ML` | true statements about trees, substitutions and proofs (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_extension_quotations.ML` | each number of a tree has one quotation there (`mktds_complete_extensions.ML.dev.md`) | no |
@@ -92,9 +94,17 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_conclusions.ML` | a number there is a proof of one formula at most (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_contentual_proofs.ML` | PA proves that what a given proof proves is true, so it is not falsity (`mktds_partial_truth.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
+| `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_extension_set_proofs.ML` | provability in ZF with numbers, inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_provability.ML` | ZF with numbers proves its own consistency scheme (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_consistency.ML` | ZF with numbers does not prove its consistency as one formula, if it is consistent (`mktds_set_theory.ML.dev.md`) | no |
+| `mktds_program_runs.ML` | runs of programs as trees, and proofs from the axioms that a program lists (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_extension_listed_proofs.ML` | provability from the axioms that a program lists, inside a complete extension of PA (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_listed_provability.ML` | PA with the axioms that a program lists proves its own consistency scheme (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_listed_consistency.ML` | PA with the axioms that a program lists does not prove its consistency as one formula, if it is consistent (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_listed_proof_notion.ML` | the notion of a proof from PA and the axioms that a program lists (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_listed_selector.ML` | the selector of the consistency scheme of PA with the axioms that a program lists is primitive recursive (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
@@ -116,18 +126,18 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_truth_tables.ML` | one program decides a step from a table of the answers below n (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_truth_programs.ML` | one program proves or refutes in PA, for each n, that n is a true number (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_function_programs.ML` | programs for the values of terms of PA at numerals (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_search_sentences.ML` | theorems of PA about the search for the least proof (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_numeral_sentences.ML` | theorems of PA about numerals, for the search for the least proof (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_sentence_programs.ML` | programs that decide sentences with numerals (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_closed_instances.ML` | theorems of PA with closed terms for their variables (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_proof_bounds.ML` | PA recognises a proof that is given as a tree (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_search_programs.ML` | one program decides 't is a proof at n' and searches for the least one (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_quotation_sizes.ML` | a program gives a bound for the size of a quotation (`mktds_recursive_selector.ML`) | no |
-| `mktds_least_proof_bounds.ML` | a program gives a bound for the least proof of "n is no proof of falsity" (`mktds_recursive_selector.ML`) | no |
+| `mktds_least_proof_search.ML` | one program searches for the least proof of "n is no proof of falsity", for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_arithmetic_extensions.ML` | PA with one more axiom proves its consistency scheme and, if it is consistent, not its consistency (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_proof_number_pairs.ML` | PA decides its proof predicate at each pair of numerals (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_true_provability.ML` | if 'a is provable' is true in the standard model, PA proves a (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_inconsistency_scheme.ML` | PA proves each instance of 'n is no proof that falsity is provable', and not the scheme (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_iterated_consistency.ML` | the iterated consistency statements of PA are true (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_consistency_tower.ML` | the union of PA, PA + Con(PA), ... is consistent (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_quoted_language.ML` | the code of a formula of MKTDS, with a symbol for each symbol (`mktds_coded_mktds.ML.dev.md`) | no |
@@ -136,7 +146,9 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
+| `mktds_theory_files.ML` | `.mktds` files as libraries, and theorems between them and Standard ML (`mktds_reader.ML.dev.md`) | no |
 | `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
+| `mktds_element_induction.mktds` | the complement of a class, and induction on the elements of sets | no |
 | `mktds_system_theorems.ML` | the theorem schemes and theorems of the system: `library.mktds` and three proved in Standard ML | no |
 | `mktds_theorems.ML` | these, and the library of selector proofs | no |
 | `mktds_recorder.ML` | the pedestal with a record of the step that made each theorem | no |

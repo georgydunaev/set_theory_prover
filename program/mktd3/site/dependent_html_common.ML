@@ -547,41 +547,64 @@ fun write_declaration (d: References.declaration) =
 
 (* The page of one record and, for a derived record, the page of its checked proof, under the
    current system (References.strictPages). *)
-(* The proof term in the notation of theory files, with links from the names of records and constants.
+(* The proof term in the notation of theory files, as text.
    NONE: it uses a type whose rules are not written in this notation (term_to_obt.ML), or it is longer
    than the limit because this notation replaces each local definition by its value. *)
 val obt_proof_limit = 20000
-fun obt_proof (th: VerifiedTheorems.TheoremRecord) : string option =
+fun obt_proof_text (th: VerifiedTheorems.TheoremRecord) : string option =
   let
     val constants = VerifiedTheorems.citationContext th
     val used = ref (TermToObt.keywords @ List.map #1 constants)
     val text = TermToObt.withPart constants [#proofProgram th, #statement th] (fn part =>
       let val state = {constants = part, used = used, needed = ref [], abbrevs = [], expand = fn t => t}
       in TermToObt.pretty 0 (TermToObt.term state part (#proofProgram th) (SOME (#statement th))) end)
-    (* also the characters of a name like \Gamma_{12}; nothing else in the text has them *)
-    fun isWord c = Char.isAlphaNum c orelse Char.contains "_'\\{}" c
-    fun link word =
-      if DisplayName.is_new word then DisplayName.html {old = html_escape, subscript = htSub} word
-      else if List.exists (fn r : VerifiedTheorems.TheoremRecord => #name r = word) (#records index)
-      then htAA [htAttr "class" "sym-link", htAttr "href" (References.recordPage word)] (html_escape word)
-      else case References.lookup word of
-               SOME d => htAA [htAttr "class" "sym-link", htAttr "href" (References.declarationHref d)] (html_escape word)
-             | NONE => html_escape word
-    (* the symbols of tools/view_obt.py *)
-    fun symbol word = case word of
-        "fn" => g_greek_small_lamda | "Forall" => g_for_all | "Exists" => s_exis | "And" => s_and
-      | "Pi" => g_greek_cap_pi | "Sigma" => g_greek_cap_sigma | _ => ""
-    val link = fn word => if symbol word = "" then link word else symbol word
-    val marks = str_replace "=>" g_rightwards_double_arrow o str_replace "->" g_rightwards_arrow
-                o str_replace "*" g_multiplication_sign
-    fun html rest =
-      if Substring.isEmpty rest then []
-      else let val (word, rest) = Substring.splitl isWord rest
-               val (other, rest) = Substring.splitl (not o isWord) rest
-           in (if Substring.isEmpty word then "" else link (Substring.string word)) ^
-              html_escape (marks (Substring.string other)) :: html rest end
-  in if size text > obt_proof_limit then NONE else SOME (String.concat (html (Substring.full text))) end
+  in if size text > obt_proof_limit then NONE else SOME text end
   handle TermToObt.NotTranslated _ => NONE | DependentTypeChecker.TypeError _ => NONE;
+
+(* The types that have rules: their theory file and its Type blocks. *)
+val types_file = "mktd3/theories/mktd3_types.obt";
+val type_blocks = List.mapPartial (fn ObtTypeChecker.TypeBlock b => SOME b | _ => NONE) (ObtTypeChecker.read (theory_file_text types_file));
+(* a symbol -> its type, and the type itself or the rule that introduces it *)
+val introduced_by_types : (string * (string * string)) list = List.map (fn (b, _) => (b, (b, b))) type_blocks @
+  List.concat (List.map (fn (b, sections) => List.concat (List.map (fn (s, rs) =>
+    List.mapPartial (fn (n, { subject = ObtTypeChecker.Sym (f, _), ... } : ObtTypeChecker.Rule) => SOME (f, (b, n)) | _ => NONE)
+      (ListPair.zip (TypeDeclarations.names (b, s, rs), rs))) sections)) type_blocks);
+fun type_page b = "../" ^ nameMKTD3 ^ "/types/" ^ b ^ ".html";
+
+(* The proofs in this notation as html, coloured by tools/view_obt.py, where each word, sign and variable is a link.
+   [WHY] All records at once: one process for each of them would take minutes. They are read when the first page is written. *)
+local
+  fun proofs () =
+    let
+      val table : string HashArray.hash = HashArray.hash 4096
+      val dir = OS.FileSys.tmpName ()
+      val () = OS.FileSys.remove dir handle OS.SysErr _ => ()
+      val whole = dir ^ ".obt"
+      val out = TextIO.openOut whole
+      val written = List.mapPartial (fn (th : VerifiedTheorems.TheoremRecord) =>
+        if VerifiedTheorems.proofKind th <> VerifiedTheorems.Derived then NONE
+        else Option.map (fn text => (TextIO.output (out, "Thm " ^ #name th ^ " : statement :=\n" ^ text ^ " ;\n"); #name th)) (obt_proof_text th)) (#records index)
+      val () = TextIO.closeOut out
+      val ok = OS.Process.isSuccess (OS.Process.system ("python3 ../tools/view_obt.py " ^ whole ^ " --fragments " ^ dir ^ " --all-names"))
+      val () = OS.FileSys.remove whole
+      val () = if ok then () else raise Fail "the proofs in the notation of theory files were not written"
+      fun address name =
+        if List.exists (fn r : VerifiedTheorems.TheoremRecord => #name r = name) (#records index) then SOME (References.recordPage name)
+        else case References.lookup name of
+                 SOME d => SOME (References.declarationHref d)
+               | NONE => Option.map (fn (_, (b, n)) => type_page b ^ (if b = n then "" else "#" ^ n)) (List.find (fn (f, _) => f = name) introduced_by_types)
+      fun read name =
+        let val i = TextIO.openIn (dir ^ "/Thm_" ^ name ^ ".html")
+            val html = TextIO.inputAll i before TextIO.closeIn i
+        (* these pages are written in one folder, and tools/publish_pages.py moves them *)
+        in HashArray.update (table, name, str_replace "\"../../words/" "\"../words/" (MinimalSystemPages.theory_file_proof address "" html)) end
+    in List.app read written; table end
+  val read_once = ref (NONE : string HashArray.hash option)
+in
+  fun obt_proof (th : VerifiedTheorems.TheoremRecord) : string option =
+    let val table = case !read_once of SOME t => t | NONE => let val t = proofs () in read_once := SOME t; t end
+    in HashArray.sub (table, #name th) end
+end;
 
 fun write_record (th: VerifiedTheorems.TheoremRecord) =
   let val name = #name th
@@ -609,7 +632,7 @@ fun write_record (th: VerifiedTheorems.TheoremRecord) =
           val term = linked_term (#proofProgram th)
         in
           case obt_proof th of
-              SOME text => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] text ^
+              SOME text => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id, htAttr "class" "obt"] text ^
                            htH2 "The same term in the notation of the outline, with its type annotations" ^ htPre term
             | NONE => htH2 "Checked proof" ^ htPreA [htAttr "id" proof_id] term
         end)) else ()
@@ -626,28 +649,21 @@ fun outline_parts () =
   in (List.take (o2rows, nRecords), List.drop (o2rows, nRecords)) end;
 (* The types that have rules, as entries of the kind TypeDeclaration (decision systems/type-declarations). The rules are those of the theory
    file of the types of MKTD3, in the notation of its pages, and each has its page there. *)
-val types_file = "mktd3/theories/mktd3_types.obt";
-val type_blocks = List.mapPartial (fn ObtTypeChecker.TypeBlock b => SOME b | _ => NONE) (ObtTypeChecker.read (theory_file_text types_file));
 val type_rows : outline_row list =
   let
     val written = TypeDeclarations.read ["Type"] (theory_file_text types_file)
-    (* a symbol -> the type itself, or the rule that introduces it *)
-    val introduced = List.map (fn (b, _) => (b, b)) type_blocks @
-      List.concat (List.map (fn (b, sections) => List.concat (List.map (fn (s, rs) =>
-        List.mapPartial (fn (n, { subject = ObtTypeChecker.Sym (f, _), ... } : ObtTypeChecker.Rule) => SOME (f, n) | _ => NONE)
-          (ListPair.zip (TypeDeclarations.names (b, s, rs), rs))) sections)) type_blocks)
     fun address name =
       case MarkedSigns.site_page "../" name of
           SOME page => SOME page
-        | NONE => case List.find (fn (f, _) => f = name) introduced of
-              SOME (_, n) => SOME ("#" ^ n)
+        | NONE => case List.find (fn (f, _) => f = name) introduced_by_types of
+              SOME (_, (_, n)) => SOME ("#" ^ n)
             | NONE => Option.map References.declarationHref (References.lookup name)
     fun row (b, sections) =
       let
         val w = case List.find (fn (_, n, _) => n = b) written of
                     SOME (_, _, w) => w | NONE => raise Fail (types_file ^ ": the block " ^ b ^ " does not begin a line")
         val (parameters, parts) = TypeTheoryPages.declaration MKTD3Pages.notation (b, sections, w)
-        val page = "../" ^ nameMKTD3 ^ "/types/" ^ b ^ ".html"
+        val page = type_page b
         val lines = MinimalSystemPages.declaration_lines {href = fn n => page ^ "#" ^ n, address = address} parts
         fun behind shown = if parameters = "" then "" else " " ^ shown parameters
         val kind = MinimalSystemPages.type_declaration

@@ -33,6 +33,13 @@ class TestMktdsPedestal(unittest.TestCase):
         self.assertEqual(code, 0, out[-3000:])
         self.assertIn(END, out)
 
+    def test_pedestal_with_the_axioms_used(self):
+        # Only the generator of the pages loads this wrapper, so a new value of the pedestal that it lacks was found first by the site.
+        code, out = poly(["mktds/mktds_pedestal.ML", "mktds/mktds_axioms_used.ML"],
+                         "val [] : string list = MKTDSPedestal.axioms_used (MKTDSPedestal.assume (MKTDSLanguage.bot ()));")
+        self.assertEqual(code, 0, out[-3000:])
+        self.assertIn(END, out)
+
     def test_two_threads(self):
         # GitHub #317: one name, defined by two threads as true and as false. The long body takes time to check.
         code, out = poly(["mktds/mktds_pedestal.ML", "../tests/two_threads.ML"], """

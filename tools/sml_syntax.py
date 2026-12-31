@@ -1,7 +1,6 @@
 """Reads the part of Standard ML that tools/sml_to_obt.py translates, as a tree of `Node`.
 
-Not read: references and assignment are read as functions and refused later; `while`, functors, `infix` declarations, real numbers and words
-are refused here. Signatures are skipped: they only hide names. The operators have the fixity of the Basis."""
+`while`, functors, `infix` declarations, real numbers and words are refused here. Signatures are skipped: they only hide names. The operators have the fixity of the Basis."""
 import re
 
 
@@ -413,6 +412,9 @@ class Parser:
                 depth += (here in ("sig", "struct")) - (here == "end")
                 if here == "end" and not depth:
                     return []
+        if word == "use" and self.toks[self.i][0] == "string":    # the files are given in their order
+            self.next()
+            return []
         raise Refused(f"line {line}: a declaration with `{word}` is not translated")
 
     def type_binding(self, word):

@@ -32,45 +32,46 @@ struct
           code_all_ [n1] (List.foldr (fn (p, q) => oimp (of_term p xx) q) (of_term no_step xx) by_rule_))
         (fn ([_, hz], es) => (fn _ => folded_ (is_no_step (element hz)) (andIs (List.map (fn h => impE (allInE h hz) (List.last es)) (List.take (es, length by_rule_)))))
           | _ => raise MKTDS "no_step_joined")
-    val refuted_at_tuples =
-      let val hs = hn :: ht :: List.map (point_of o Var) (us @ qs)
-          val given_ = assume (named vt vn) :: assume (refuted_below vn) :: assume (neg (is_true vn)) :: ListPair.map (fn (q, u) => assume (named (Var q) (Var u))) (qs, us)
-          val ths = List.map (fn (_, _, th) => impEs (at_points th hs) given_) steps_are_refuted
-          val (q, u) = (term_tuple (List.map Var qs), number_tuple (List.map Var us))
-      in all_points (n :: t :: us @ qs) (impIs (List.map concl given_) (follow (no_step :: by_rule_) hs no_step_joined [name_by hs given_ (p_pair vt q, pair_ vn u)] ths)) end
-    val refuted_at_others = theorem_about [no_tuple 6, no_step] ("aaiai", code_all_ [n1, n2] (oimp (of_term (no_tuple 6) xy) (of_term no_step (pa_pair xx xy))))
-        (fn ([h1, h2, hz], [h, e]) => (fn _ =>
-           let val none = said h h2
-               fun one (r, _, _) =
-                 let val u = no_step_at r (element hz)
-                     val zs = List.map (fn _ => fresh ()) (n :: us)
-                     val hzs = List.map (point_of o Var) zs
-                     fun inside q hs = case (q, hs) of
-                         (Node (_, [x], [_, q]), h :: hs) => inside (put [] (element h) x q) hs | (Node (_, _, [p, q]), []) => (p, q) | _ => raise MKTDS "refuted_at_others"
-                     val (p, q) = inside (body_of u) hzs
-                     val rest = point hzs (number_tuple (List.map element (tl hzs)))
-                     val both = impE (at_points pair_is_injective [h1, h2, hd hzs, rest]) (trans (sym e) (assume p))
-                 in folded_ u (all_points zs (impI p (raa q (notE (at_points none (tl hzs)) (andE2 both))))) end
-           in folded_ (is_no_step (element hz)) (andIs (List.map one no_steps)) end) | _ => raise MKTDS "refuted_at_others")
-    val change_no_step = change_lemma no_step
     val given_n = [assume (named vt vn), assume (refuted_below vn), assume (neg (is_true vn))]
-    val step_is_impossible =           (* for n that is not true: no number m, with the name s, gives a step to n *)
-      let val hs = [hn, ht, hm, hs_] val [h1, _, _] = given_n val h = assume (named vs vm)
-          val some = use_law tuples_are_decided hs [vm, vs] [h]
-          val (p, q) = (case concl some of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "step_is_impossible")
-          val tuple_case = with_tuple 6 (assume p) (fn (hus, e) =>
+    val step_is_impossible_by =        (* for n that is not true: no number m, with the name s, gives a step to n by the rule r *)
+      List.map (fn (r : J.rule, p : predicate, refuted) =>
+        let
+          val j = own_parts r
+          val hs = [hn, ht, hm, hs_] val h1 = hd given_n val h = assume (named vs vm)
+          (* a number that is no tuple of j parts *)
+          fun others q = follow [no_tuple j, p] hs (theorem_about [no_tuple j, p] ("aaiai", code_all_ [n1, n2] (oimp (of_term (no_tuple j) xy) (of_term p (pa_pair xx xy))))
+            (fn ([h1, h2, hz], [h, e]) => (fn _ =>
+               let
+                 val none = said h h2
+                 val u = no_step_at r (element hz)
+                 val zs = List.map (fn _ => fresh ()) (step_names r)
+                 val hzs = List.map (point_of o Var) zs
+                 fun inside q hs = case (q, hs) of
+                     (Node (_, [x], [_, q]), h :: hs) => inside (put [] (element h) x q) hs | (Node (_, _, [p, q]), []) => (p, q) | _ => raise MKTDS "others"
+                 val (p, q) = inside (body_of u) hzs
+                 val rest = point hzs (number_tuple (List.map element (tl hzs)))
+                 val both = impE (at_points pair_is_injective [h1, h2, hd hzs, rest]) (trans (sym e) (assume p))
+               in folded_ u (all_points zs (impI p (raa q (notE (at_points none (tl hzs)) (andE2 both))))) end) | _ => raise MKTDS "others")) [h1, h] [q]
+          fun tuple_case some = with_tuple j some (fn (hus, e) =>
             let fun named_all (hu :: more) ks = numeral_of [hu] (element hu) (fn (_, k) => named_all more (k :: ks))
                   | named_all [] ks =
                       let val ks = List.rev ks
                           val hqs = List.map (fn k => point_of (#1 (named_parts k))) ks
                           val hs = hqs @ hus @ hs
                           val q = term_tuple (List.map element hqs)
-                          val th = impEs (at_points refuted_at_tuples (hn :: ht :: hus @ hqs)) (given_n @ ks)
+                          val th = impEs (at_points refuted (hn :: ht :: hus @ hqs)) (given_n @ ks)
                           val k = move (named q) (sym e) (name_by hs ks (q, number_tuple (List.map element hus)))
                           val whole = pair_ vn vm
-                      in use_law change_no_step hs [p_pair vt q, p_pair vt vs, whole] [name_by hs [h1, k] (p_pair vt q, whole), name_by hs [h1, h] (p_pair vt vs, whole), th] end
+                      in use_law (change_lemma p) hs [p_pair vt q, p_pair vt vs, whole] [name_by hs [h1, k] (p_pair vt q, whole), name_by hs [h1, h] (p_pair vt vs, whole), th] end
             in named_all hus [] end)
-      in all_points [n, t, m, s] (impIs (List.map concl (given_n @ [h])) (orE2 some tuple_case (follow [no_tuple 6, no_step] hs refuted_at_others [h1, h] [assume q]))) end
+          val th = if j = 1 then impEs (at_points refuted [hn, ht, hm, hs_]) (given_n @ [h])
+                   else let val some = use_law (#2 (valOf (List.find (fn (i, _) => i = j) tuples_are_decided))) hs [vm, vs] [h]
+                        in case concl some of Node (_, _, [p, q]) => orE2 some (tuple_case (assume p)) (others (assume q)) | _ => raise MKTDS "step_is_impossible" end
+        in all_points [n, t, m, s] (impIs (List.map concl (given_n @ [h])) th) end) steps_are_refuted
+    val step_is_impossible =           (* the same for all rules *)
+      let val hs = [hn, ht, hm, hs_] val h1 = hd given_n val h = assume (named vs vm)
+          val ths = List.map (fn th => impEs (at_points th hs) (given_n @ [h])) step_is_impossible_by
+      in all_points [n, t, m, s] (impIs (List.map concl (given_n @ [h])) (follow (no_step :: by_rule_) hs no_step_joined [name_by hs [h1, h] (p_pair vt vs, pair_ vn vm)] ths)) end
 
     (* ---- the search ----
        the predicate holds for the pair (x, y) if no number up to y gives a step to x *)
@@ -185,13 +186,13 @@ struct
                      let
                        val e_n :: facts = parts (length (conjuncts q)) th
                        val hs = List.rev hs
-                       val hus = hs @ List.tabulate (6 - length hs, fn _ => zero_point)
+                       val hus = hs @ List.tabulate (all_parts - length hs, fn _ => zero_point)
                        val u = number_tuple (List.map element hus)
-                       val small_ = tuples_grow (List.rev small @ List.tabulate (6 - length hs, fn _ => at_points O.zero_is_most [hx]))
+                       val small_ = tuples_grow (List.rev small @ List.tabulate (all_parts - length hs, fn _ => at_points O.zero_is_most [hx]))
                        val none = none_below_at h (hx, hy, point hus u) (move (at_most u) (sym e) small_)
                        val parts_ = parts (length no_steps) (opened_fresh none)
                        val own = valOf (List.find (fn th => case concl th of Node (f, _, _) => f = "isNoStepIn_" ^ #name r | _ => false) parts_)
-                       val th = impE (at_points (opened_fresh own) (hx :: hus)) (refl (pair_ x u))
+                       val th = impE (at_points (opened_fresh own) (hx :: grouped_points r hus)) (refl (pair_ x u))
                        val th = impE th e_n
                        fun next_ (f, th) = case concl th of
                            Node (_, _, [Node (_, [z], [_, Node (_, _, [e, q])]), _]) =>

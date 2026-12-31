@@ -77,7 +77,13 @@ struct
                    if ObtWarnings.solved sol name then NONE
                    else SOME { name = name, params = List.map (fn (x, a) => (x, put a)) params, ty = put ty }) types
       val _ = (steps := 0; memory := [])
-    in equal th { vars = [], pars = pars } (put t) (put u) handle ObtError _ => false end
+      val (ctx, t, u) = ({ vars = [], pars = pars } : Context, put t, put u)
+    in
+      (* [WHY] One step from a left side gives its right side as it stands. `equal` computes the right side too before it compares, and a
+         closed term in it, such as a table, can take more steps than its limit. *)
+      ((case reduce th ctx t of SOME t' => same t' u | NONE => false) handle ObtError _ => false)
+      orelse (steps := 0; equal th ctx t u handle ObtError _ => false)
+    end
 
   (* On every term with the form of the left side, the type checker computes what the rule says: the program does.
      [WHY] The most general of these terms stands for all of them, and the type checker itself computes it, premises

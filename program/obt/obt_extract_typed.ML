@@ -327,11 +327,13 @@ struct
       | "minus" => "minusNat (force a0, force a1)"
       | "times" => "timesNat (a0, a1)"
       | "ord8" => "ord8 a0"
+      | "pack" => "pack a0"
       | "eqString" => "eqString (a0, a1)"
       | "ltString" => "ltString (a0, a1)"
       | "chr8" => "(case chr8 a0 of SOME v => v | NONE => " ^ rules ^ ")"
       | "fromCodes" => "(case fromCodes a0 of SOME v => v | NONE => " ^ rules ^ ")"
       | "charString" => "(case charString a0 of SOME v => v | NONE => " ^ rules ^ ")"
+      | "join" => "(case join (a0, a1) of SOME v => v | NONE => " ^ rules ^ ")"
       | _ => rules
 
   (* The arguments that a function looks at first: those of a function of the runtime, or the first one that its first rule tests. *)
@@ -344,8 +346,8 @@ struct
               | Meta (m, _) => if member m seen then [] else tested (i + 1, m :: seen, ps)
               | _ => []
     in
-      if member kind ["eq", "lt", "plus", "minus", "eqString", "ltString"] then [0, 1]
-      else if member kind ["times", "ord8", "chr8"] then [0]
+      if member kind ["eq", "lt", "plus", "minus", "eqString", "ltString", "join"] then [0, 1]
+      else if member kind ["times", "ord8", "chr8", "pack"] then [0]
       else if member kind ["fromCodes", "charString"] then []
       else case rs of [] => [] | r :: _ => tested (0, [], argsOf (#subject r))
     end
@@ -432,6 +434,15 @@ struct
   fun grouped (_, []) = ""
     | grouped (g, (h, text) :: rest) = (if g = h then "  and " else "  fun ") ^ text ^ "\n" ^ grouped (h, rest)
 
+  (* After a function without arguments that is a group of its own: from here on its value is computed once, when it is first wanted.
+     [WHY] A constant, such as a table that other functions search, was computed again at every use. *)
+  fun remembered f = "  val cell = delay " ^ ObtExtract.symbolName f ^ "\n  fun " ^ ObtExtract.symbolName f ^ " () = force cell\n"
+  fun functions (_, []) = ""
+    | functions (g, (h, (f, rule : Rule option, text)) :: rest) =
+        let val alone = g <> h andalso (case rest of (k, _) :: _ => k <> h | [] => true)
+            val constant = case rule of SOME { subject, ... } => null (argsOf subject) | NONE => false
+        in (if g = h then "  and " else "  fun ") ^ text ^ "\n" ^ (if alone andalso constant then remembered f else "") ^ functions (h, rest) end
+
   fun compares (_, ObtExtract.Rules rs) =
         let fun ms t = case t of Meta (m, _) => [m] | Par (m, _) => [m] | Sym (_, args) => List.concat (List.map (ms o #2) args) | Var _ => []
             fun values (r : Rule) = List.concat (List.map (fn a => case kindOf (#premises r) a of IsType => [] | _ => ms (#2 a)) (argsOf (#subject r)))
@@ -482,7 +493,8 @@ struct
       ^ "structure " ^ name ^ " =\nstruct\n  open ObtTypedRuntime\n"
       ^ (if null own then "" else "  datatype " ^ String.concatWith "\n  and " (List.map #2 declared) ^ "\n")
       ^ sames
-      ^ grouped (0, ListPair.zip (numbers, List.map (fn (n, d) => functionText (rename w n (case find n (#functions w) of SOME g => #group g | NONE => 0) []) (n, d, find n sigs)) defs))
+      ^ functions (0, ListPair.zip (numbers, List.map (fn (n, d) =>
+          (n, find n sigs, functionText (rename w n (case find n (#functions w) of SOME g => #group g | NONE => 0) []) (n, d, find n sigs))) defs))
       ^ "end\n"
     end
 

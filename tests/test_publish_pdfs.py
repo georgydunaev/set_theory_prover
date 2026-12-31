@@ -24,6 +24,7 @@ touch {mktd1,mktd2,mktd3,nbgt,base,obt,compiler}_tutorial.pdf
     "tools/papers_index.py": "",
     "tools/math_entries.py": "",
     "tools/compiler_pages.py": "",
+    "tools/proof_words.py": "",
     "tools/outline_standalone.py": "",
     "tools/library_outlines.py": "import sys\nif '--folders' in sys.argv:\n    print('Analysis')\n",
     # SYSTEM.size beside the outline of a system gives the megabytes of its PDF

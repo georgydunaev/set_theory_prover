@@ -30,7 +30,7 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
 7. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
 
 8. Full self-hosting: what decides whether a proof is accepted, and what it states, is in theory files; the searches for proofs, the
-   page generators and the tools stay as they are. Stages, of which Morty approved 0 to 2 (2026-12-31):
+   page generators and the tools stay as they are. Stages, of which Morty approved 0 to 3 (2026-12-31):
    - Stage 0. The self-hosted type checker finds rules through an index, and `./obelisk signatures FILE.obt` prints only the declarations of a file. Done.
    - Stage 1. It checks texts that use others: `program/obt/programs/check_after.obt` reads the used files as statements. Done:
      12 files of `texts/`, taken at random over all sizes, got the verdicts of `obt_type_checker.ML`, in 1 to 18 seconds each with the typed
@@ -38,8 +38,18 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    - Stage 2. `tools/sml_to_obt.py` translates Standard ML programs to theory files with all types; its first lines say what it writes and what it
      refuses. Done, and tried on one checker, `nbgt/nbgt_pedestal.ML`: the type checker accepts the translation, which has 3 times the characters of
      the original, and it gives the same axioms, abbreviations and answers on random steps, right and wrong ones (`tests/test_sml_to_obt.py`). The
-     translation is not kept as a file. Missing for the readers and printers: references, and some functions of the Basis.
-   - Not begun: the readers and printers of statements, reading extracted programs back, and the program that writes out notation.
+     translation is not kept as a file.
+   - Stage 3, the readers and printers of statements. Done for NBGT: `nbgt/nbgt_reader.ML` and `nbgt/nbgt_print.ML` are translated without a change.
+     The translation prints what the original prints, character by character: for all theorems of `nbgt/theorems.nbgt` with their proof steps, and for
+     280 texts with one word changed, most of them refused with the same message. Not translated: the signs of the pages, and reading a file by its
+     name.
+     Done for the terms of MKTD3, the form in which its kernel prints statements and proofs: `mktd3/theories/theory_reader.ML` (changed in two places:
+     it gives back no function that uses its position, and reads the characters from a vector) and `DependentSyntax.termToString`. Its 870 theorems come
+     back character by character, 1.36 MB in 11 seconds; the test takes every ninth and 300 changed texts.
+     Not done, and why: the readers of `.mktd3`, `.base` and `.mktd1` files also run proof searches, which keep references inside data and in lists of
+     functions; the translator refuses this, and searches stay in Standard ML. To translate only the statements, such a reader has to be split in two
+     first. The reader of `.mktds` files is being rewritten (pull request 672), and gets searches too.
+   - Not begun: reading extracted programs back, and the program that writes out notation.
    The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
 
    Separate: a termination checker as an external tool (#8524). A second checker in Rust is not needed (operator, 2026-12-30).

@@ -98,6 +98,19 @@ struct
         | _ => go (rest v, rest w, [])
     end
 
+  (* a and b after one another. NONE: one of them is a list of bytes, and the rules apply. [WHY] As lists, a text made from many parts is
+     copied cell by cell for each part, and every comparison walks through the cells again. *)
+  fun join (a, b) = let val v = force a val w = force b in case (v, w) of (S s, S t) => SOME (S (s ^ t)) | _ => NONE end
+
+  (* the string of the codes below 256 in a list, all computed now, as its rules do *)
+  fun pack l =
+    let
+      fun go (l, seen) =
+        case force l of
+            Nil => S (stringOfBytes (List.rev seen))
+          | Cons (n, rest) => let val k = force n in go (rest, if k < 256 then IntInf.toInt k :: seen else seen) end
+    in go (l, []) end
+
   fun known th =
     case th of
         Now v => SOME v

@@ -119,7 +119,7 @@ class Layout:
                               ("mktd3_postulate_", "postulates")):
             if stem.startswith(prefix):
                 return f"{TWO}/{group}/{file.removeprefix(prefix)}"
-        if logical in SHARED_PAGES:
+        if logical in SHARED_PAGES or folder in ("words/obt", "words/mktds"):       # the words of the proofs: tools/proof_words.py
             return f"../{logical}"
         if logical in ("glossary.html", "decisions.html"):
             # MKTD1B is a second form of the class theory of MKTD1A, not a system: the glossary and decisions of MKTD1A are its own

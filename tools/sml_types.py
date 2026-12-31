@@ -1,43 +1,61 @@
 """The types of a Standard ML program (tools/sml_syntax.py), and which functions may raise an exception, for tools/sml_to_obt.py.
 
-Types are found as in Hindley and Milner. Every arrow a -> b also has an effect: whether applying the function may raise. An effect
-is raised by `raise`, by a match that leaves a case out, and by applying a function whose arrow is raised; `handle` takes it away if its last
-rule fits every exception. Nothing here is trusted: the type checker of theory files checks the types of what is written."""
+Types are found as in Hindley and Milner. Every arrow a -> b also has an effect: whether applying the function may raise, and which references
+it reads and writes. An exception comes from `raise`, from a match that leaves a case out, and from applying a function whose arrow has it; `handle`
+takes it away if its last rule fits every exception. A reference is known by the variable of `val x = ref e`: one that is passed on as a value is refused. Nothing here is trusted: the type checker of theory files checks the types of what is written."""
 import copy
 
 from tools.sml_syntax import Node, Parser, Refused, program
 
 
 class Effect:
+    """What applying a function may do. direct: "raise", ("r", x) and ("w", x) for reading and writing the reference x; sources: effects that
+    are part of this one; quiet: the same without "raise"; own: references that are made inside, so nobody else sees them."""
+
     def __init__(self):
-        self.ref, self.raised, self.sources = None, False, []
+        self.ref, self.direct, self.sources, self.quiet, self.own, self.solved = None, set(), [], [], set(), None
 
     def root(self):
         while self.ref:
             self = self.ref
         return self
 
-    def raises(self):
-        seen, todo = set(), [self.root()]
-        while todo:
-            e = todo.pop()
-            if e.raised:
-                return True
-            if id(e) not in seen:
-                seen.add(id(e))
-                todo += [s.root() for s in e.sources]
-        return False
+    def solve(self):
+        """The effect as a set, once all types are known"""
+        first = self.root()
+        if first.solved is None:
+            nodes, todo = {}, [first]
+            while todo:
+                e = todo.pop()
+                if id(e) not in nodes:
+                    nodes[id(e)] = e
+                    todo += [x.root() for x in e.sources + e.quiet]
+            found, changed = {n: set(e.direct) - {(k, x) for x in e.own for k in "rw"} for n, e in nodes.items()}, True
+            while changed:
+                changed = False
+                for n, e in nodes.items():
+                    new = set().union(*(found[id(x.root())] for x in e.sources), *(found[id(x.root())] - {"raise"} for x in e.quiet))
+                    new = {x for x in new if x == "raise" or x[1] not in e.own} - found[n]
+                    if new:
+                        found[n] |= new
+                        changed = True
+            for n, e in nodes.items():
+                e.solved = frozenset(found[n])
+        return first.solved
 
     def join(self, other):
         a, b = self.root(), other.root()
         if a is not b:
-            a.ref, b.raised, b.sources = b, a.raised or b.raised, a.sources + b.sources
+            a.ref = b
+            b.direct |= a.direct
+            b.own |= a.own
+            b.sources += a.sources
+            b.quiet += a.quiet
 
 
 class TV:
     """A type variable; fields: those that a record type for it must have; name: the letter of a parameter of a datatype.
-    compared: `=` or `<` is used at this type. [WHY] Such a variable is not generalised, because the theory file needs the function that
-    compares; so a function that compares elements of any type can be used at one type only."""
+    compared: `=` or `<` is used at this type. Such a variable is not generalised (d_fun)."""
 
     def __init__(self, level, name=None):
         self.ref, self.level, self.name, self.fields, self.compared = None, level, name, None, False
@@ -73,6 +91,12 @@ def variables(t, found):
     return found
 
 
+def alike(t, u):
+    """the same type; types of functions do not count, because their effects may differ"""
+    t, u = prune(t), prune(u)
+    return t is u or isinstance(t, Con) and isinstance(u, Con) and t.name == u.name and len(t.args) == len(u.args) and all(map(alike, t.args, u.args))
+
+
 def shown(t):
     t = prune(t)
     if isinstance(t, TV):
@@ -106,11 +130,22 @@ class Constructor:
 
 
 class Var:
-    """A name of a value. kind: fun (arity, eff: the effect of its body), val, local, prim, basis; vars: the type variables of its scheme."""
+    """A name of a value. is_ref: made by `val x = ref e`; serial: gives references an order. kind: fun (arity, eff: the effect of its body), val, local, prim, basis; vars: the type variables of its scheme."""
+
+    count = 0
 
     def __init__(self, name, ty, kind="local", **more):
-        self.name, self.ty, self.kind, self.vars, self.owner = name, ty, kind, [], None
+        self.name, self.ty, self.kind, self.vars, self.owner, self.is_ref, self.home = name, ty, kind, [], None, False, None
+        Var.count += 1
+        self.serial = Var.count
         self.__dict__.update(more)
+
+
+class LeftOut:
+    """A name whose declaration is not translated, with the reason"""
+
+    def __init__(self, reason):
+        self.reason = reason
 
 
 class Env:
@@ -196,6 +231,8 @@ def exhaustive(rows, width):
 class Inference:
     def __init__(self, basis, primitives):
         """basis: SML text of functions of the Basis; primitives: name -> (type, what the translation writes)"""
+        self.local_uses = {}    # a function inside another one, for any type -> the places that use it
+        self.record_names = {}    # the labels of a record type -> the name of its `type` declaration
         self.level, self.eff, self.current, self.copies, self.unresolved = 0, Effect(), None, [], []
         self.exn = Data("exn", [])
         top = Env()
@@ -211,11 +248,15 @@ class Inference:
             top.values[name] = Constructor(name, self.order, [], False)
         for name, arity in (("list", 1), ("option", 1), ("order", 0)):
             top.types[name] = ("data", getattr(self, name), Con(name))
-        top.structures = {n: Env() for n in ("List", "ListPair", "String", "Int", "Char", "Bool", "Option")}
-        top.types["substring"] = ("data", None, STRING)
+        top.structures = {n: Env() for n in ("List", "ListPair", "String", "Int", "Char", "Bool", "Option", "IntInf")}
+        for name in ("Int", "IntInf"):
+            top.structures[name].types["int"] = top.types["int"]
+        top.types["ref"] = ("data", None, Con("ref"))
         self.top = top
         for name in ("Match", "Bind", "Empty", "Option", "Subscript"):
             top.values[name] = Constructor(name, self.exn, [], False)
+        top.values["Fail"] = Constructor("Fail", self.exn, [STRING], True)
+        self.partial, self.left, self.reference = False, [], None
         self.match, self.raised = top.values["Match"], []
         for name, (ty, _) in primitives.items():
             var = Var(name, self.type(Parser(ty).type(), top, written := {}), "prim")
@@ -232,7 +273,7 @@ class Inference:
     @staticmethod
     def place(top, name, var):
         *path, last = name.split(".")
-        (top.structures[path[0]] if path else top).values[last] = var
+        (top.structures.setdefault(path[0], Env()) if path else top).values[last] = var
 
     # ---- types ----
     def type(self, t, env, written):
@@ -328,6 +369,8 @@ class Inference:
             var = self.copy_of(var)
             node.var = var
         node.inst = [TV(self.level) for _ in var.vars]
+        if var.kind == "fun" and var.owner and var.vars:
+            self.local_uses.setdefault(var, []).append(node)
         effects = None
         if var.kind == "fun":
             effects = [Effect() for _ in range(var.arity)]
@@ -347,7 +390,7 @@ class Inference:
         """[WHY] Each use of a function of the Basis such as List.map gets its own copy, because the function that it gets may raise at one use
         and not at another. sml_to_obt.py writes one constant for all copies with the same effects."""
         level, eff, current, self.level, self.current = self.level, self.eff, self.current, self.level + 1, None
-        env = Env(self.top)
+        env = Env(basis.home or self.top)
         if "." in basis.name:
             env.values.update(self.top.structures[basis.name.split(".")[0]].values)
         d = copy.deepcopy(basis.decl)
@@ -442,7 +485,7 @@ class Inference:
     def complete_match(self, rows, eff):
         done = self.all_known(rows)
         if not exhaustive([r[0] for r in rows], len(rows[0][0])):
-            eff.root().raised = True
+            eff.root().direct.add("raise")
             self.raised.append(self.match)
             return False
         return done
@@ -466,13 +509,35 @@ class Inference:
 
     def e_name(self, e, env):
         e.var = env.find("values", e.name)
-        if e.var is None:
-            raise Refused(f"line {e.line}: {e.name} is not translated")
+        if e.var is None or isinstance(e.var, LeftOut):
+            reason = f"{e.name} is " + (f"left out ({e.var.reason})" if e.var else "not translated")
+            if not self.partial or not self.current:
+                raise Refused(f"line {e.line}: {reason}")
+            # [WHY] A function that needs it in one case only is of use in the others
+            self.left.append(f"line {e.line}: {self.current.name} raises Fail there, {reason}")
+            name = Node("name", e.line, name="Fail")
+            e.k, e.e = "raise", Node("app", e.line, f=name, x=Node("lit", e.line, kind="string", value=reason))
+            return self.e_raise(e, env)
+        if e.var.__class__ is Var and (e.var.is_ref or e.name in ("ref", "!", ":=")) and e is not self.reference:
+            raise Refused(f"line {e.line}: a reference that is passed on as a value ({e.name})")
         if isinstance(e.var, Constructor) and e.var.data is self.exn:
             self.raised.append(e.var)
         return self.instance(e.var, e)
 
     def e_app(self, e, env):
+        if e.f.k == "name" and e.f.name in ("!", ":=") and env.find("values", e.f.name).kind == "prim":
+            ref = e.x if e.f.name == "!" else e.x.parts[0] if e.x.k == "tuple" and len(e.x.parts) == 2 else e
+            var = ref.k == "name" and env.find("values", ref.name)
+            if not isinstance(var, Var) or not var.is_ref:
+                raise Refused(f"line {e.line}: {e.f.name} of something else than a variable from `val x = ref e`")
+            self.reference = ref
+            content = self.expression(ref, env).args[0]
+            self.reference = None
+            self.eff.root().direct.add(("r" if e.f.name == "!" else "w", var))
+            if e.f.name == "!":
+                return content
+            self.unify(self.expression(e.x.parts[1], env), content, e.line)
+            return UNIT
         f = prune(self.expression(e.f, env))
         x = self.expression(e.x, env)
         if not isinstance(f, Arrow):
@@ -515,7 +580,7 @@ class Inference:
 
     def e_raise(self, e, env):
         self.unify(self.expression(e.e, env), EXN, e.line)
-        self.eff.root().raised = True
+        self.eff.root().direct.add("raise")
         return TV(self.level)
 
     def e_case(self, e, env):
@@ -535,8 +600,7 @@ class Inference:
         ty = self.inside(e.eff, e.e, env)
         e.rows = self.rules(e.rules, env, EXN, ty, self.eff)
         e.complete = exhaustive([r[0] for r in e.rows], 1)
-        if not e.complete:
-            self.eff.root().sources.append(e.eff)
+        (self.eff.root().quiet if e.complete else self.eff.root().sources).append(e.eff)
         return ty
 
     def e_let(self, e, env):
@@ -577,22 +641,60 @@ class Inference:
         for f in functions:
             f.var.vars = self.generalised(f.var.ty)
 
+    def for_one_type(self):
+        """A local function that could take any type, but is used for one type only, becomes a function for this type.
+        [WHY] Standard ML gives a function one type inside its own group `fun ... and ...`, so the compiled program could not call it there for a type."""
+        for var, nodes in self.local_uses.items():
+            for i in reversed(range(len(var.vars))):
+                found = [prune(n.inst[i]) for n in nodes]
+                if isinstance(found[0], Con) and all(alike(t, found[0]) for t in found):
+                    var.vars.pop(i).ref = found[0]
+                    for n in nodes:
+                        n.inst.pop(i)
+
     records, ordered = [], []
 
     def declarations(self, decls, env, shown_env):
         """env: where the names are looked up; shown_env: where the new ones go, env itself or a part of it"""
         for d in decls:
             here = Env(env) if env is not shown_env else env
-            getattr(self, "d_" + d.k)(d, here)
+            if self.partial and not self.current and d.k not in ("structure", "local"):
+                before = self.level, self.eff, dict(getattr(self, "written", {}))
+                try:
+                    getattr(self, "d_" + d.k)(d, here)
+                except Refused as refused:
+                    (self.level, self.eff, self.written), self.current, self.reference = before, None, None
+                    self.leave_out(d, here, str(refused))
+            else:
+                getattr(self, "d_" + d.k)(d, here)
             if here is not env:
                 env.add(here)
                 shown_env.add(here)
+
+    def leave_out(self, d, env, reason):
+        """[WHY] A program needs a small part of the files that it loads, so what only the rest uses may be untranslatable."""
+        def names(p):
+            found = [p.name] if p.k in ("name", "as") else []
+            for q in [getattr(p, "p", None), *getattr(p, "parts", []), *getattr(p, "fields", {}).values()]:
+                found += names(q) if q else []
+            return found
+        if d.k in ("fun", "val"):
+            for name in [f.name for f in d.functions] if d.k == "fun" else names(d.p):
+                env.values[name] = LeftOut(reason)
+                self.left.append(f"{name}: {reason}")
+        else:
+            self.left.append(f"{d.k}: {reason}")
+        d.k = "left"
 
     def d_val(self, d, env):
         self.written = getattr(self, "written", {})
         self.level += 1
         bound, d.eff = {}, self.eff if self.current or self.level > 1 and self.eff_is_local else Effect()
-        ty = self.inside(d.eff, d.e, env)
+        d.made = d.e.k == "app" and d.e.f.k == "name" and d.e.f.name == "ref"
+        if d.made:
+            ty = Con("ref", [self.inside(d.eff, d.e.x, env)])
+        else:
+            ty = self.inside(d.eff, d.e, env)
         e = d.e
         while e.k == "typed":
             e = e.e
@@ -603,7 +705,14 @@ class Inference:
             clauses = [([p], b) for p, b in e.rules] if e.k == "fn" else [([x], Node("app", d.line, f=d.e, x=x))]
             d.k, d.functions = "fun", [Node("function", d.line, name=d.p.name, clauses=clauses)]
             return self.functions(d.functions, env)
+        made = d.p.p if d.p.k == "typed" else d.p
         p, d.fits = self.pattern(d.p, env, bound)
+        if d.made:
+            if made.k != "name":
+                raise Refused(f"line {d.line}: a reference without a name")
+            bound[made.name].is_ref = True
+            if self.current or self.level > 1:
+                self.eff.root().own.add(bound[made.name])
         self.unify(p, ty, d.line)
         self.level -= 1
         d.rows = [([d.fits], None)]
@@ -621,10 +730,19 @@ class Inference:
     eff_is_local = False
 
     def d_fun(self, d, env):
+        """A function with `=` at any type is typed again for each of its uses, as the functions of the Basis: a theory file has no `=` for any type."""
+        single = len(d.functions) == 1 and not self.current
+        fresh, home = (copy.deepcopy(d.functions[0]), self.frozen(env)) if single else (None, None)
         self.functions(d.functions, env)
+        if single and any(v.compared and v.level > self.level for v in variables(d.functions[0].var.ty, [])):
+            f = d.functions[0]
+            env.values[f.name] = Var(f.name, None, "basis", decl=fresh, home=home)
+            d.k = "left"
 
     def d_type(self, d, env):
         for t in d.types + d.abbreviations:
+            if t.t.k == "record":
+                self.record_names["{" + ",".join(sorted(t.t.fields)) + "}"] = t.name
             env.types[t.name] = ("abbreviation", [p.strip("'") for p in t.params], t.t, self.frozen(env))
 
     @staticmethod
@@ -671,21 +789,33 @@ class Inference:
 
     def d_structure(self, d, env):
         if d.decls is None:
-            env.structures[d.name] = env.find("structures", d.alias)
+            env.structures[d.name] = env.find("structures", d.alias) or Env()
             return
         inner = Env(env)
         self.declarations(d.decls, inner, inner)
         env.structures[d.name] = inner
 
+    @staticmethod
+    def defines_main(decls):
+        return any(d.k == "fun" and any(f.name == "main" for f in d.functions) or
+                   d.k in ("structure", "local") and Inference.defines_main((d.decls or []) if d.k == "structure" else d.shown) for d in decls)
+
     def run(self, texts):
         env = Env(self.top)
         decls = [d for text in texts for d in program(text)]
+        self.partial = self.defines_main(decls)
         self.declarations(decls, env, env)
         for t in self.ordered:
             if isinstance(prune(t), TV):
                 prune(t).ref = INT
+        self.for_one_type()
         for t, line in self.unresolved:
-            if isinstance(prune(t), TV):
+            t = prune(t)
+            if isinstance(t, TV) and self.partial:
+                # [WHY] It comes from a name that is left out, so the program raises Fail before it has such a record: these fields are enough.
+                labels = sorted(t.fields)
+                t.ref = Con("{" + ",".join(labels) + "}", [t.fields[n] for n in labels])
+            elif isinstance(t, TV):
                 raise Refused(f"line {line}: the type of the record is not known; write it")
         return decls
 
