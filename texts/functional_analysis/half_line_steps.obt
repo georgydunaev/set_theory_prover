@@ -50,7 +50,7 @@ Schema steep_opposite (g : Scalar) (n : Nat) : steep K (-g) n = -steep K g n :=
 Schema steep_of_nothing (n : Nat) : steep K 0 n = 0 :=
   (nat_rec (n. steep K 0 n = 0) (refl 0) (n. h. eq_trans Scalar (steeper K (steep K 0 n)) (steeper K 0) 0 (eq_map Scalar Scalar (z. steeper K z) (steep K 0 n) 0 h) (calc 0 + half * (0 * (1 - 0 * 0)) = 0 by algebra)) n) ;
 # (1 - s)(1 + n d) <= 1 is kept by the next step
-Schema product_step (p q N d : Scalar) (p0 : 0 <= p) (N0 : 0 <= N) (d0 : 0 <= d) (l : q <= p * (1 - d)) (h : p * (1 + N) <= 1) : q * (1 + (N + d)) <= 1 :=
+Schema rate_after_step (p q N d : Scalar) (p0 : 0 <= p) (N0 : 0 <= N) (d0 : 0 <= d) (l : q <= p * (1 - d)) (h : p * (1 + N) <= 1) : q * (1 + (N + d)) <= 1 :=
   proof
     have c0 : 0 <= 1 + (N + d) by fadd_nonneg K 1 (N + d) (fst (fzero_lt_one K)) (fadd_nonneg K N d N0 d0)
     have a : q * (1 + (N + d)) <= p * (1 - d) * (1 + (N + d)) by factor_le K q (p * (1 - d)) (1 + (N + d)) c0 l
@@ -71,7 +71,7 @@ Schema steep_rate (n : Nat) : (1 - steep K g n) * (1 + fnat K n * (half * g)) <=
       (less_by K ((1 - g) * (1 + 0 * d)) 1 g (calc 1 - (1 - g) * (1 + 0 * d) = g by algebra) g0)
       (n. h. fle_eq K ((1 - steeper K (steep K g n)) * (1 + (fnat K n * d + d))) ((1 - steeper K (steep K g n)) * (1 + (fnat K n + 1) * d)) 1 1
         (eq_map Scalar Scalar (z. (1 - steeper K (steep K g n)) * (1 + z)) (fnat K n * d + d) ((fnat K n + 1) * d) (calc fnat K n * d + d = (fnat K n + 1) * d by algebra)) (refl 1)
-        (product_step K (1 - steep K g n) (1 - steeper K (steep K g n)) (fnat K n * d) d (steep_rest_nonneg K g g0 g1 n) (fmul_nonneg K (fnat K n) d (fnat_nonneg K n) d0) d0
+        (rate_after_step K (1 - steep K g n) (1 - steeper K (steep K g n)) (fnat K n * d) d (steep_rest_nonneg K g g0 g1 n) (fmul_nonneg K (fnat K n) d (fnat_nonneg K n) d0) d0
           (rest_shrinks K (steep K g n) (fle_trans K 0 g (steep K g n) g0 (fst (steep_between K g g0 g1 n))) (snd (steep_between K g g0 g1 n)) g (fst (steep_between K g g0 g1 n))) h)) n
   qed ;
 End ;
