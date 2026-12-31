@@ -12,9 +12,16 @@
 # If c is in the essential range, the proof is that of l2_multiplier_spectrum.obt, with the functions max(0, e - |Re D| - |Im D|) f.
 # Letters and premises: as in l2_complex_multiplier.obt.
 use "l2_complex_multiplier.obt";
+use "l2_limits.obt";
 
 Section (K : OrderedField) ;
 open scalar_signs K ;
+Schema part_below_root (a b s t : Scalar) (t0 : 0 <= t) (h : a * a + b * b = s) (k : s < t * t) : |a| < t :=
+  (or_elim (l. (false_elim ((snd (fle_lt_trans K (t * t) s (t * t)
+      (fle_trans (fmul_le t0 l) (fle_trans (fmul_le_right (fabs_nonneg K a) l) (fle_trans (fle_of_eq (fabs_square K a)) (fle_trans (fle_add_nonneg K (a * a) (b * b) (fsquare_nonneg K b)) (fle_of_eq h))))) k)) (refl (t * t))))) (l. l) (fle_or_lt K t (|a|))) ;
+Schema quotient_square_bound (m u v : Scalar) (m0 : 0 < m) (u0 : 0 <= u) (v0 : 0 <= v) (h : m <= u) (q : Scalar) (e : q = u * v) : q <= inv m * (u * u * v) :=
+  (fle_trans (fle_of_eq (eq_trans e (eq_trans (calc u * v = 1 * (u * v) by algebra) (eq_trans (eq_map (y. y * (u * v)) (eq_sym (finv_left K m (fpos_ne_zero K m m0)))) (calc (inv m * m) * (u * v) = inv m * (m * (u * v)) by algebra)))))
+    (fle_trans (fmul_le (fst (finv_pos K m m0)) (fmul_le_right (fmul_nonneg K u v u0 v0) h)) (fle_of_eq (calc inv m * (u * (u * v)) = inv m * (u * u * v) by algebra)))) ;
 Schema half_parts_below (a b s e : Scalar) (e0 : 0 < e) (h : a * a + b * b = s) (k : s < (half * e) * (half * e)) : |a| + |b| < e :=
   (flt_eq (refl (|a| + |b|)) (fhalf_sum K e) (flt_add_both K (|a|) (half * e) (|b|) (half * e) (part_below_root K a b s (half * e) (fst (fmul_pos (fhalf_pos K) e0)) h k) (part_below_root K b a s (half * e) (fst (fmul_pos (fhalf_pos K) e0)) (eq_trans (calc b * b + a * a = a * a + b * b by algebra) h) k))) ;
 End ;
@@ -65,9 +72,9 @@ let Shifted W c := (fn (x : X) => (c -_Z (W x))) ;
 Schema shift_measurable (co : (Forall (c : Real) -> (Meas (fn (x : X) => c)))) (W : Fun) (mW : (Parts W)) (c : Complex) : (Parts (Shifted W c)) :=
   (both
     (measurable_same em K complete X L I w (fn (x : X) => (rsub (ring K) (rpart c) (rpart (W x)))) (measurable_difference em K complete X L I w cc un uc (fn (x : X) => (rpart c)) (co (rpart c)) (fn (x : X) => (rpart (W x))) (fst mW))
-      (fn (x : X) => (rpart (c -_Z (W x)))) (fn (x : X) => (eq_sym (difference_real_part em Z complete X L I w rpart ipart join p c (W x)))))
+      (fn (x : X) => (rpart (c -_Z (W x)))) (fn (x : X) => (eq_sym (difference_real_part Z rpart ipart join p c (W x)))))
     (measurable_same em K complete X L I w (fn (x : X) => (rsub (ring K) (ipart c) (ipart (W x)))) (measurable_difference em K complete X L I w cc un uc (fn (x : X) => (ipart c)) (co (ipart c)) (fn (x : X) => (ipart (W x))) (snd mW))
-      (fn (x : X) => (ipart (c -_Z (W x)))) (fn (x : X) => (eq_sym (difference_imag_part em Z complete X L I w rpart ipart join p c (W x)))))) ;
+      (fn (x : X) => (ipart (c -_Z (W x)))) (fn (x : X) => (eq_sym (difference_imag_part Z rpart ipart join p c (W x)))))) ;
 
 Section (co : (Forall (c : (rel (ring (cf_reals Z)))) -> (IsMeasurable (cf_reals Z) X L I (fn (x : X) => c)))) (q : (SpaceLaws Z G m B Q)) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;
@@ -96,7 +103,7 @@ Schema conjugate_quotient_in (g : Fun) (a : (InL2 g)) (b : (InL2 ((Mul Mod) g)))
   (l2_dominated em Z complete X L I w rpart ipart join p cc un uc pr ((Mul Mod) g) b (finv K (e * e)) (fn (x : X) => (sqabs (D x)) < e * e) null (MulC CD g) (product_parts_measurable em Z complete X L I w rpart ipart join p cc un uc pr CD g (conj_parts_measurable em Z complete X L I w rpart ipart join p cc un uc pr D mD) (l2_parts_measurable em Z complete X L I w rpart ipart join p cc un uc pr g a))
     (fn (x : X) (n : (Not ((sqabs (D x)) < e * e))) => (conjugate_quotient_size em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s co q D mD e e0 null g x n))) ;
 Schema modulus_factored (g : Fun) (x : X) : (((Mul Mod) g) x) =_Z ((MulC D (MulC CD g)) x) :=
-  (eq_trans (eq_map (y. y *_Z (g x)) (eq_trans (eq_sym (conj_square_law Z (D x))) (rmul_comm (cf_ring Z) (conj (D x)) (D x)))) (rmul_assoc (cf_ring Z) (D x) (conj (D x)) (g x))) ;
+  (eq_trans (eq_map (y. y *_Z (g x)) (eq_trans (fst ((snd (snd (snd (snd (snd (complex_laws Z)))))) (D x))) (rmul_comm (cf_ring Z) (conj (D x)) (D x)))) (rmul_assoc (cf_ring Z) (D x) (conj (D x)) (g x))) ;
 Schema complex_multiplier_onto (h : (HilbertSpace Space)) (v : Vec) : ((ValuesOf Space (Graph D)) v) :=
   (exists_elim (y. a. (exists_elim (g. i. (exists_elim (u. j.
       (exists_intro u (complex_multiplier_pair em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s D (MulC CD g) ((Mul Mod) g) (conjugate_quotient_in em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s co q D mD e e0 null g (fst (fst i)) (snd (fst i))) (snd (fst i))
