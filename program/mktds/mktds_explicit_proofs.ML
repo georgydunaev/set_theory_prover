@@ -22,7 +22,12 @@ struct
           distributed x_ (forall vy va) (forall vy vb)
             (by_mp (distributed x_ (forall vy (oimp va vb)) (oimp (forall vy va) (forall vy vb)) (by_axiom (forall x_ (distribution vy va vb)))) vu))
     fun distributed_twice y a b u = sy "distributed_twice" [y, a, b, u]
-    val () = constructors := !constructors @ ["distributed_proof", "distributed_twice"]
+    (* the propositional axioms below "for all x, for all y", as proofs *)
+    val () = List.app define_term
+      [("first_twice", ["y", "a", "b"], by_axiom (forall x_ (forall vy (oimp va (oimp vb va))))),
+       ("second_twice", ["y", "a", "b", "c"], by_axiom (forall x_ (forall vy (oimp (oimp va (oimp vb vc)) (oimp (oimp va vb) (oimp va vc)))))),
+       ("classical_twice", ["y", "a"], by_axiom (forall x_ (forall vy (oimp (oimp (oimp va code_bot) code_bot) va))))]
+    val () = constructors := !constructors @ ["distributed_proof", "distributed_twice", "first_twice", "second_twice", "classical_twice"]
 
     (* ---- derivations below the quantifiers ys ----
        (term, formula): the term proves "for all ys, formula". ys: [], [y], or [x_, y] *)
@@ -37,9 +42,10 @@ struct
           [] => (by_mp u v, b) | [y] => (by_mp (distributed y a b u) v, b)
         | [x, y] => if x = x_ then (by_mp (distributed_twice y a b u) v, b) else raise MKTDS "explicit proof: the first name"
         | _ => raise MKTDS "explicit proof: too many quantifiers" end
-    fun first ys (a, b) = axiom ys (oimp a (oimp b a))
-    fun second ys (a, b, c) = axiom ys (oimp (oimp a (oimp b c)) (oimp (oimp a b) (oimp a c)))
-    fun classical ys a = axiom ys (oimp (oimp (oimp a code_bot) code_bot) a)
+    fun named_axiom f us ys q : written = case ys of [_, y] => (sy f (y :: us), q) | _ => axiom ys q
+    fun first ys (a, b) = named_axiom "first_twice" [a, b] ys (oimp a (oimp b a))
+    fun second ys (a, b, c) = named_axiom "second_twice" [a, b, c] ys (oimp (oimp a (oimp b c)) (oimp (oimp a b) (oimp a c)))
+    fun classical ys a = named_axiom "classical_twice" [a] ys (oimp (oimp (oimp a code_bot) code_bot) a)
     (* a derivation: Lam (a, t) discharges the hypothesis Hyp a; it is eliminated as in MKTDSProofCodes.derive *)
     datatype derivation = Hyp of expr | Written of written | App of derivation * derivation | Lam of expr * derivation | Classical of expr
     fun formula t = case t of
