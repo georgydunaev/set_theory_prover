@@ -943,6 +943,37 @@ isHornerMultiple | v is a triple ⟨⟨t, y⟩, u⟩ where t is a Horner form wi
 function_of_program | the function on i that the program j computes: the pairs ⟨n, w⟩ where n is in i and w is the result of j for n
 polynomial_pairs | the pairs ⟨f, g⟩ of polynomials
 product_equations | the series of the equations f · g = p(f, g), one for each pair ⟨f, g⟩ of polynomials
+code_first_power_rule | the formula of PA for: n is the entry (0, x) for the power x
+isFirstPowerIn | code_first_power_rule read in h: n is the entry (0, x)
+code_next_power_rule | the formula of PA for: n is the entry (0, w * x), and the finite set contains (0, w)
+isNextPowerIn | code_next_power_rule read in h: n is the entry (0, w * x) for some entry (0, w) of the finite set
+code_first_part_rule | the formula of PA for: n is the entry (1, (w, a * w)), the finite set contains (0, w), and a is a numeral
+isFirstPartIn | code_first_part_rule read in h: n is the entry (1, (w, a * w)) for some entry (0, w) of the finite set and some numeral a
+code_next_part_rule | the formula of PA for: n is the entry (1, (w, s + b * w)), the finite set contains (0, w) and (1, (w * x, s)), and b is a numeral
+isNextPartIn | code_next_part_rule read in h: n is the entry (1, (w, s + b * w)) for entries (0, w) and (1, (w * x, s)) of the finite set and some numeral b
+code_formation_rule | the formula of PA for: n comes from entries of the finite set by one of the four rules for powers and sums
+isFormationStepIn | code_formation_rule read in h: n comes from entries of the finite set by one of the four rules
+code_formation | the formula of PA for: each entry of the finite set comes from entries of the set by one of the four rules
+isFormationIn | code_formation read in h: each entry of the finite set comes from entries of the set by one of the four rules
+code_formation_member | the formula of PA for: n is an entry of a finite set in which each entry comes from others by the four rules
+isFormedIn | code_is_formed(n) read in h: n is an entry of a finite set in which each entry comes from others by the four rules
+code_is_formed | code_is_formed(t): code_formation_member with the term t for n
+code_only_x_free | the formula of PA for: n is the number of a term of PA in which no variable but x occurs
+isInnerTermIn | code_inner_term(n) read in h: h says that n is the number of a term in which no variable but x occurs
+code_inner_term | code_inner_term(t): code_only_x_free with the term t for n
+code_polynomial_number | the formula of PA for: n is the number of a numeral, or of a sum s + a of a numeral a and a sum s of multiples of x, x * x, and so on
+isPolynomialIn | code_is_polynomial(n) read in h: n is a numeral, or a sum s + a of a numeral a and a sum s of multiples of x, x * x, and so on
+code_is_polynomial | code_is_polynomial(t): the formula of PA for: t is the number of a polynomial
+code_equals_part | code_equals_part(w, t): the formula of PA for: PA proves t = s for some sum s of multiples of w, w * x, and so on
+equalsPartIn | code_equals_part(w, t) read in h
+code_equals_polynomial | code_equals_polynomial(t): the formula of PA for: PA proves t = u for the number u of some polynomial
+equalsPolynomialIn | code_equals_polynomial(t) read in h
+code_product_proof | code_product_proof(f, g, k): the formula of PA for: k is a pair of the number u of a polynomial and a proof of f * g = u
+isProductProofIn | code_product_proof(f, g, k) read in h
+code_selects_product | code_selects_product(f, g, k): the selector: k is the least pair of the number u of a polynomial and a proof of f * g = u
+selectsProductIn | code_selects_product(f, g, k) read in h
+number_polynomial_variable | the term of PA for the number of the variable x of the polynomials
+point_polynomial_variable | number_polynomial_variable read in h
 letter_sign | the code of a new sign, for a formula that is not fixed yet
 letter | the formula letter: the sign letter_sign applied to the variable n_, a place for any formula with this variable
 code_agrees_up_to | the formula "t meets Tarski's conditions for each formula with a number at most u, at each assignment"
@@ -962,3 +993,8 @@ number_identity_proof | the term of PA for the number of the explicit proof of a
 number_double_negation_proof | the term of PA for the number of the explicit proof of a ⟶ ¬¬a, from the number of a
 number_instance_proof | the term of PA for the number of instance_proof(u, a, q), from the numbers of u, a and q
 double_negation_selector | the function that takes a tree a to the explicit proof of a ⟶ ¬¬a, as a class of pairs
+code_contains_codes | the formula of PA for: the finite set coded by a and b contains each number up to c that the rules for codes build from names and from its own numbers up to c
+containsCodesIn | code_contains_codes(a, b, c) read in h: the finite set coded by a and b contains each point up to c that the rules for codes build
+code_is_code_number | the formula of PA for: n is the number of a code, that is, n is in each finite set that contains, up to n, what the rules for codes build
+isCodeNumberIn | code_is_code_number(n) read in h: n is in each finite set that contains, up to n, what the rules for codes build
+code_induction_has_proofs | the formula of PA for: for each number p of a code there are y and e that meet code_induction_conditions(y, p, e), and the term s(y, p, e) is a proof of complete_induction(y, p, e); u and w are the numbers of the proofs of two theorems that s uses

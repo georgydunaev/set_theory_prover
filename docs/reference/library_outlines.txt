@@ -1155,6 +1155,7 @@ mktds/mktds_evaluation_truth | A list that gives values to all variables
 mktds/mktds_evaluation_levels | The moves that win for a formula
 mktds/mktds_sigma_truth | Truth formulas for Σₙ and Πₙ
 sigma_truth(n) is a formula Σₙ₊₁ of Peano arithmetic: "the formula Σₙ with this number is true at this list of values".
+mktds/mktds_pi_truth_level | The level of the truth formula for Πₙ
 mktds/mktds_variable_lists | Lists of variables
 mktds/mktds_sigma_truth_in_arithmetic | Peano arithmetic proves that these truth formulas are right
 For each formula c of the level Σₙ, also with free variables, Peano arithmetic proves: sigma_truth(n) is true of c and the list of its variables exactly if c. This is Proposition 1 of the article.
@@ -1165,6 +1166,9 @@ mktds/mktds_induction_selector | A selector for complete induction
 One primitive recursive function gives for each formula p a proof in Peano arithmetic of complete induction for p.
 mktds/mktds_inner_induction | Example 1 in Peano arithmetic
 Peano arithmetic proves for all formulas p at once: an explicit term is a proof of complete induction for p.
+mktds/mktds_code_numbers | Numbers of codes in Peano arithmetic
+mktds/mktds_induction_for_codes | Example 1 with the formula alone
+Peano arithmetic proves: for each number p of a code there are a second variable y and the formula e, p with y for x, and an explicit term is a proof of complete induction for them.
 mktds/mktds_chain_recursion | Recursion along a chain
 mktds/mktds_polynomials | Polynomials
 A polynomial is a term of Peano arithmetic: a sum of numerals times powers of one variable.
@@ -1173,6 +1177,12 @@ mktds/mktds_horner_sums | Sums of polynomials
 mktds/mktds_polynomial_forms | From a polynomial to its Horner form and back
 mktds/mktds_polynomial_products | Example 2: products of polynomials
 One primitive recursive function gives the product p of two polynomials f and g, another a proof in Peano arithmetic of f · g = p.
+mktds/mktds_inner_polynomials | Polynomials in Peano arithmetic
+A formula of Peano arithmetic says "this is the number of a polynomial": some finite set shows how the polynomial is built from powers of the variable and numerals.
+mktds/mktds_inner_polynomial_sums | Sums and multiples of polynomials in a complete extension
+mktds/mktds_inner_product_selector | Example 2 in Peano arithmetic
+Peano arithmetic proves for all numbers y and z of polynomials: y · z = u has a proof for the number u of some polynomial. The selector takes the least pair of such a number and its proof.
+mktds/mktds_recognised_polynomials | The terms that the formula for polynomials describes
 mktds/mktds_set_provability | ZF proves its own consistency scheme
 For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom

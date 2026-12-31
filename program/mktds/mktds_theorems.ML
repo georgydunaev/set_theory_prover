@@ -21,11 +21,15 @@ use "mktds/mktds_uniform_selector.ML";
 use "mktds/mktds_quantifier_prefix.ML";
 use "mktds/mktds_evaluation_formulas.ML";
 use "mktds/mktds_sigma_truth.ML";
+use "mktds/mktds_pi_truth_level.ML";
 use "mktds/mktds_sigma_truth_in_arithmetic.ML";
 use "mktds/mktds_complete_induction.ML";
 use "mktds/mktds_induction_selector.ML";
 use "mktds/mktds_inner_induction.ML";
+use "mktds/mktds_induction_for_codes.ML";
 use "mktds/mktds_polynomial_products.ML";
+use "mktds/mktds_inner_product_selector.ML";
+use "mktds/mktds_recognised_polynomials.ML";
 use "mktds/mktds_number_functions.ML";
 use "mktds/mktds_natural_numerals.ML";
 use "mktds/mktds_added_axioms.ML";
@@ -156,6 +160,8 @@ struct
            ("true_after_is_sigma_one", "the formula 'the formula with this number has the value 1 at this list after these moves' is Sigma_1",
             MKTDSEvaluationFormulas.true_after_is_sigma_one),
            ("sigma_truth_has_level", "Proposition 1: for each n the truth formula for Sigma_n is a Sigma_(n + 1) formula", MKTDSSigmaTruth.sigma_truth_has_level),
+           ("pi_truth_has_level", "for each n > 0 the truth formula for Pi_n is a Pi_(n + 1) formula",
+            MKTDSPiTruthLevel.pi_truth_has_level),
            ("truth_is_correct", "Proposition 1: PA proves for each Sigma_n formula c, also with free variables: sigma_truth(n) is true of c and the list of its variables exactly if c; the same for Pi_n",
             MKTDSSigmaTruthInArithmetic.truth_is_correct),
            ("falsity_is_not_true", "Proposition 1: PA proves for each n that falsity is not true, with any list of variables", MKTDSSigmaTruthInArithmetic.falsity_is_not_true),
@@ -181,10 +187,26 @@ struct
             MKTDSInnerInduction.arithmetic_verifies_induction_selector),
            ("instance_conditions_in_arithmetic", "PA proves the conditions of that theorem for the numbers of each instance", MKTDSInnerInduction.instance_conditions_in_arithmetic),
            ("induction_term_is_right", "PA proves that at these numbers the term is the number of the proof that the selector gives", MKTDSInnerInduction.induction_term_is_right),
+           ("code_numbers_have_conditions", "Example 1 in PA: PA proves that for each number p of a code there are y and e that meet the conditions of complete induction for p",
+            MKTDSInductionForCodes.code_numbers_have_conditions_in_arithmetic),
+           ("induction_proved_for_code_numbers", "Example 1 in PA: PA proves that for each number p of a code a term of PA is a proof of an instance of complete induction for p",
+            MKTDSInductionForCodes.induction_proved_for_code_numbers),
+           ("arithmetic_proves_induction_for_code_numbers", "there are proofs of the two theorems of PA that this term needs, and PA proves this with them",
+            MKTDSInductionForCodes.arithmetic_proves_induction_for_code_numbers),
+           ("codes_have_code_numbers", "PA proves that the number of each code is the number of a code",
+            MKTDSInductionForCodes.codes_have_code_numbers),
            ("product_is_polynomial", "Example 2: PA proves for all polynomials f and g the equation f * g = k for some polynomial k",
             MKTDSPolynomialProducts.product_is_polynomial),
            ("product_selector_is_primitive_recursive", "Example 2: one primitive recursive function gives the product of two polynomials, another a proof in PA that it is the product",
             MKTDSPolynomialProducts.product_selector_is_primitive_recursive),
+           ("polynomial_products_in_arithmetic", "Example 2 in PA: PA proves that for all numbers y and z of polynomials y * z = u has a proof for the number u of some polynomial",
+            MKTDSInnerProductSelector.polynomial_products_in_arithmetic),
+           ("product_selector_verified_in_arithmetic", "Example 2 in PA: PA proves that the selector gives for all numbers of polynomials exactly one pair of a product and its proof",
+            MKTDSInnerProductSelector.product_selector_verified_in_arithmetic),
+           ("polynomials_recognised_in_arithmetic", "PA proves that the number of each polynomial is the number of a polynomial",
+            MKTDSInnerProductSelector.polynomials_recognised_in_arithmetic),
+           ("recognised_terms_are_polynomials", "a term is a polynomial exactly if PA proves that its number is the number of a polynomial",
+            MKTDSRecognisedPolynomials.recognised_terms_are_polynomials),
            ("truth_definition_is_correct", "PA proves for each sentence c of level n that c is equivalent to: truth_definition(n) says that c is true",
             MKTDSPartialTruth.truth_definition_is_correct),
            ("falsity_is_never_true", "PA proves for each n that truth_definition(n) does not say that falsity is true", MKTDSPartialTruth.falsity_is_never_true),
