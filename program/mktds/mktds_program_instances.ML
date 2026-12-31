@@ -83,7 +83,8 @@ struct
           in with_ TP.put_application [vp', vt', a, b, result_of h1, result_of h2] [h1, h2] end
       | Node ("code_bind", _, [y, a]) => let val h = put_inside a
           in with_ TP.put_binder [vp', vt', y, a, result_of h] [assume (neg (eq y vp')), assume (not_free y vt'), h] end
-      | Node (f, _, us) => at_symbol put_or_other (put_lemma (f, length us)) (vp' :: vt' :: us @ List.map (result_of o put_inside) (List.drop (us, name_places f)))
+      | Node (f, _, us) => at_symbol put_or_other (put_lemma (f, length us))
+            (vp' :: vt' :: us @ List.map (result_of o put_inside) (List.drop (us, name_places f)))
       | _ => wrong "put_inside"
     and put_or_other premise = case premise of
         Node ("isSubstitution", _, [_, u, _, _]) => put_inside u
@@ -116,13 +117,16 @@ struct
       in Fr.first_is_parameter :: more (length S.own_names) Fr.first_is_parameter end
     fun is_parameter x = List.find (fn h => element h = x) own_parameters
     fun name_theorem x = case is_parameter x of SOME h => allInE Fr.parameters_are_names h | NONE => F.name_of x
+    (* |- the set hypotheses of th are taken away, if facts has them. [WHY] the prover for side conditions assumes that each variable is a set *)
+    fun under_sets facts th = E.given (List.filter (fn h => (case concl h of Node ("isSet", _, _) => member (concl h) (hyps th) | _ => false)) facts) th
     (* |- not x = y, for given names, or by facts *)
-    fun differ facts x y = E.given [] (#different (MKTDSSideConditions.prover facts) x y)
+    fun differ facts x y = under_sets facts (#different (MKTDSSideConditions.prover facts) x y)
     fun closed_argument h : argument = {term = E.term_of h, absent = fn x => E.not_free_in (is_set [] x) h}               (* h: |- t in closed_terms *)
     fun quotation_argument hy : argument = closed_argument (MKTDSExtensionTrees.quotation_closed (M.name_tree hy))        (* hy: |- y in names *)
     (* the variable y, from |- y in names and facts: |- not y = x, for the names x that are asked for *)
     fun variable_argument facts hy : argument =
-      {term = A.variable_term hy, absent = fn x => E.given [] (#not_free (MKTDSSideConditions.prover (member_set hy :: facts)) x (A.variable (element hy)))}
+      let val all_ = member_set hy :: facts
+      in {term = A.variable_term hy, absent = fn x => under_sets all_ (#not_free (MKTDSSideConditions.prover all_) x (A.variable (element hy)))} end
     val list_argument = variable_argument [] (name_theorem list_name)
     (* t in truth_terms: a term without n_ and without the parameters but list_name; so without the names of S *)
     fun free_argument h : argument =
@@ -141,20 +145,49 @@ struct
           val hc' = allInE (impE (at [R.plain, others] Fr.codes_over_more) more) hc
       in allInI p Fr.parameters (allInI c R.plain_codes (allInE (at_with [member_set hp] [Var p] Fr.unused_is_absent) hc')) end
     val closed_absences = ref [] : (expr * thm) list ref
+    (* |- z is not free in u, from the assumptions |- not z = y, for the names y that are free in u. [WHY] a name z that is an input of a program may be the
+       name of any variable of u, also of one that is bound inside u *)
+    val z_ = V "@z" val vz_ = Var z_
+    val assumed_absences = ref [] : (expr * thm) list ref
+    fun assumed_absent u = case List.find (fn (v, _) => v = u) (!assumed_absences) of
+        SOME (_, th) => th
+      | NONE =>
+          let
+            fun set_of_part t = if R.is_name_code t then is_set [] t else member_set (R.over [] t)
+            fun use th us hs = impEs (at_with (assume (set vz_) :: List.map set_of_part (tl us)) us th) hs
+            val th = case u of
+                Node ("code_app", _, [a, b]) => use TP.absent_application [vz_, a, b] [assumed_absent a, assumed_absent b]
+              | Node ("code_bind", _, [y, a]) => two_cases (eq vz_ y)
+                    (fn e => move (fn w => not_free vz_ (code_bind w a)) e (use TP.absent_own_binder [vz_, a] []))
+                    (fn no => use TP.absent_binder [vz_, y, a] [impE (impI (concl no) (assumed_absent a)) no])
+              | Node ("code_const", _, [y]) => use MKTDSExtensionReflection.absent_constant [vz_, y] []
+              | Node ("code_var", _, [y]) => #not_free (MKTDSSideConditions.prover [assume (neg (eq vz_ y)), assume (set vz_)]) vz_ u
+              | Node (f, _, us) => (case (SOME (#2 (F.lemma f)) handle MKTDS _ => NONE) of
+                    SOME th => use th (vz_ :: us) (List.map assumed_absent us)
+                  | NONE => let val e = R.definition u in move (not_free vz_) (sym e) (assumed_absent (definiens e)) end)
+              | _ => wrong "assumed_absent"
+          in (assumed_absences := (u, th) :: !assumed_absences; th) end
+    (* |- x is not free in u, for an input x: differ gives |- not x = y for the free names y of u *)
+    fun absent_input facts differ x u =
+      let val th = assumed_absent u
+          val nos = List.filter (fn h => h <> set vz_) (hyps th)
+          fun name_ no = case no of Node (_, _, [Node (_, _, [_, y])]) => y | _ => wrong "absent_input"
+      in impEs (allSetE (allSetI z_ (impIs nos th)) (is_set facts x)) (List.map (differ x o name_) nos) end
     (* ---- the same for given terms ----
        facts: |- the name x is not free in u, |- not x = y, and |- isSet u, for the parts that are not opened; args: terms with all they are without *)
     val universal_ = sy "universal_sign" []
     fun absent_from (facts, args) x u = case known facts (not_free x u) of SOME th => th | NONE =>
           (case List.find (fn {term, ...} : argument => element term = u) args of
-              SOME {absent, ...} => absent x
+              SOME {absent, ...} => under_sets facts (absent x)
             | NONE => (case u of
-                Node ("code_var", _, [y]) => E.given [] (#not_free (MKTDSSideConditions.prover facts) x u)
+                Node ("code_var", _, [y]) => under_sets facts (#not_free (MKTDSSideConditions.prover facts) x u)
               | Node ("code_forall", _, [y, a]) => if x = y then move (not_free x) (sym (R.definition u))
-                    (impEs (at_with (List.map (is_set facts) [x, code_app universal_ a]) [x, code_app universal_ a] TP.absent_own_binder) []) else by_lemma (facts, args) x u
+                    (impEs (at_with (List.map (is_set facts) [x, code_app universal_ a]) [x, code_app universal_ a] TP.absent_own_binder) [])
+                    else by_lemma (facts, args) x u
               | Node ("code_app", _, [a, b]) => impEs (at_with (List.map (is_set facts) [x, a, b]) [x, a, b] TP.absent_application)
                     [absent_from (facts, args) x a, absent_from (facts, args) x b]
               | Node ("code_const", _, [y]) => at_with (List.map (is_set facts) [x, y]) [x, y] MKTDSExtensionReflection.absent_constant
-              | Node (_, _, []) => closed_absent x u
+              | Node (_, _, []) => (case x of Var _ => absent_input facts (differ facts) x u | _ => closed_absent x u)
               | Node (_, _, _ :: _) => by_lemma (facts, args) x u
               | _ => wrong "absent_from: nothing is known"))
     (* a closed symbol: over the plain names it has no parameter; other names are looked for in its definition *)
@@ -181,7 +214,7 @@ struct
           val known_ = (facts, arg :: args)
           fun lemma th ts hs = impEs (at_with (List.map (is_set facts) ts) ts th) hs
           fun go u =
-            if u = v then E.given [] (K.put_with [] [] (is_set facts p :: is_set facts t :: facts) (t, v, p, t))
+            if u = v then under_sets facts (K.put_with [] [] (is_set facts p :: is_set facts t :: facts) (t, v, p, t))
             else if not (occurs v u) then lemma TP.put_absent [p, t, u] [absent_from known_ p u] else case u of
               Node (f, _, us) => solved known_ go (put_lemma (f, length us)) (p :: t :: us @ List.map (replaced p t) (List.drop (us, name_places f)))
             | _ => wrong "put_for"
@@ -208,15 +241,17 @@ struct
     (* ---- fixed theorems ---- *)
     fun in_pa q s = A.in_pa [] q s
     (* |- PA proves "for all q1, ..., qn: a", from "for all y1, ..., yn: a" with other names: a has the names qi free nowhere *)
-    fun with_names qs th =
+    fun at_names qs th =                               (* |- PA proves a, with the names q for y1, ..., yn *)
       let val args = List.map (variable_argument [] o name_theorem) qs
           fun go th [] = th
             | go th (arg :: more) = (case concl th of
                 Node (_, _, [_, Node ("code_forall", _, [p, c])]) =>
                   let val h = put_for ([], args) p arg c
                   in go (in_pa (result_of h) (App (Known (A.proved (A.instantiation_member (name_theorem p) (#term arg) h)), Known th))) more end
-              | _ => wrong "with_names")
-      in List.foldr (fn (q, th) => A.generalised (name_theorem q) th) (go th args) qs end
+              | _ => wrong "at_names")
+      in go th args end
+    fun generalised_over qs th = List.foldr (fn (q, th) => A.generalised (name_theorem q) th) th qs
+    fun with_names qs th = generalised_over qs (at_names qs th)
     (* |- PA proves "for all q1, ..., qn: a", for names q of S: ys are plain names for them, the formula made by c from the variables, and prove gets
        what it says in each complete extension *)
     val plain_places = [F.x_, F.t_] @ F.more_names @ List.drop (F.places, 7)          (* [WHY] code_has_entry binds the others *)
@@ -232,6 +267,7 @@ struct
     (* |- not y = p, for y in object_names and the parameters p *)
     fun apart_from_parameters hy =
       let val (_, no) = R.plain_name (#1 (VL.listed_parts hy)) val y = element hy
-      in #2 (VL.listed_parts hy) :: List.map (fn hp => notI (eq y (element hp)) (notE no (move (fn w => mem w Fr.parameters) (sym (assume (eq y (element hp)))) hp))) own_parameters end
+      in #2 (VL.listed_parts hy) :: List.map (fn hp => notI (eq y (element hp))
+            (notE no (move (fn w => mem w Fr.parameters) (sym (assume (eq y (element hp)))) hp))) own_parameters end
   end
 end;

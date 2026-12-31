@@ -47,7 +47,8 @@ struct
             Node ("pair", _, [s, t]) => P.both hx (run_for hx known constants s) (run_for hx known constants t)
           | Node ("singleton", _, [Node ("singleton", _, [t])]) =>
               let val {program, computes = c, ...} = run_for hx known constants (pair t t)
-              in {program = program, result = tree (constants @ List.map #result known) u, computes = move (P.computes (A.element program) (A.element hx)) (M.doubled t) c} end
+              in {program = program, result = tree (constants @ List.map #result known) u, computes =
+                    move (P.computes (A.element program) (A.element hx)) (M.doubled t) c} end
           | Node (f, [], us) =>
               let val (hp, th) = symbol_program (f, length us)
                   val rs = List.map (run_for hx known constants) us
