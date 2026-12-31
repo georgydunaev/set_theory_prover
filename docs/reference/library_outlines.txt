@@ -722,6 +722,10 @@ functional_analysis/power_bounded_steps | Inverses whose powers have a common bo
 functional_analysis/general_semigroups | The theorem of Hille and Yosida for all strongly continuous semigroups
 functional_analysis/growth_bound | Every strongly continuous semigroup has a bound M e^(wt)
 functional_analysis/general_semigroup_laws | The generator of a strongly continuous semigroup
+functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solution
+functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
+functional_analysis/exponential_series | The exponential series of a bounded generator
+functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
