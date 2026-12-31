@@ -21,6 +21,13 @@ abbrevFm HasSlopesBelowAlong := (Forall (t : Scalar) (t0 : 0 < t) (x y : Vec F) 
   (Forall (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) -> |c| <= b * (inv q + four * q * M) * (w t x y + w t x y)))) ;
 End ;
 
+Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (N : (rel (ring K))) ;
+open normed_signs K ;
+# N times the kernel G_2t(x - y) = <V(-x) rho(t), V(-y) rho(t)> of the semigroup P at the time 2 t.
+# Example: on L^2(R) with the Gaussian weights and N = 2: 2 e^(-(x - y)^2/(8 t))/(8 pi t)^(1/2).
+abbrevTerm wideWeight : (Pi (t : Scalar) (x y : Vec F) -> Scalar) := (fn (t : Scalar) (x y : Vec F) => N * g ((V (-_F x)) (rho t)) ((V (-_F y)) (rho t))) ;
+End ;
+
 Section (K : OrderedField) (em : ExcludedMiddle) ;
 open normed_signs K ;
 Schema small_root_exists (t : Scalar) (t0 : 0 < t) : (Exists (q : Scalar) * Both (0 < q) (q * q <= half * t)) :=
@@ -70,5 +77,38 @@ Schema slope_bound (t : Scalar) (t0 : 0 < t) (x y : X) (c : Scalar) (s : HasSlop
       (fn (e : Scalar) (e0 : 0 < e) => (weight_close em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y e e0)))) ;
 Schema kernel_has_slopes : HasSlopesBelowAlong K F a (fn (t : Scalar) (x y : X) => p t x y) (fn (t : Scalar) (x y : X) => w t x y) b M :=
   (fn (t : Scalar) (t0 : 0 < t) (x y : X) => (exists_elim (c. hc. (exists_intro c (both hc (fn (q : Scalar) (q0 : 0 < q) (ql : q * q <= half * t) => (slope_bound em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y c hc q q0 ql))))) (some_slope em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b steps wide wd gU slopes bound close sy W lP gP cP cT kP nearP slopeP sW bW b0 t t0 x y))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P T : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
+  (kc : (IsRowCone K E (x. y. g x y) D)) (ks : (IsRowSemigroup K E D M d T)) (ko : (IsRowOrder K E D d P T)) (kv : (IsRowAction K E (x. y. g x y) D F V)) (kh : (AreHeatRows K E D P F V rho)) (kk : (Pi (t : (rel (ring K))) (x : (el (vecs F))) -> (el (vecs E)))) (fam : (IsRowFamily K E F M d T V rho kk))
+  (a : (el (vecs F))) (lV : (Forall (x : (el (vecs F))) -> IsLinear K E E (V x))) (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I) (moves : TranslationInvariant K F I)
+  (Q : (Pi (s : (rel (ring K))) -> NumFun K (el (vecs F)))) (C N : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (N0 : (fle K (rzero (ring K)) N)) ;
+open normed_signs K ;
+let X := (el (vecs F)) ;
+Section (av : (Forall (s : (rel (ring K))) (s0 : 0 < s) -> IsAverageOf K E (x. y. g x y) (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I (Q s) V (P s))) (one : (Forall (s : (rel (ring K))) (s0 : 0 < s) -> IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I (Q s) (rone (ring K))))
+  (mv : (Forall (r : (rel (ring K))) (r0 : 0 < r) -> IsMovedBy K F (Q (r * r)) (Q (r * r + r * r)) a (C * inv r))) (bt : (Forall (s t : (rel (ring K))) (s0 : 0 < s) (st : s <= t) (ts : t <= (s + s) + (s + s)) (z : (el (vecs F))) -> (Q s) z <= N * (Q t) z)) (syP : (Forall (h : (rel (ring K))) (h0 : 0 <= h) (x y : (el (vecs E))) -> g ((P h) x) y = g x ((P h) y))) ;
+let wide t x y := ((wideWeight K E (x. y. g x y) F V rho N) t x y) ;
+let U := (familyAlong K F E V a) ;
+let b := ((1 + 1) * C * N) ;
+Schema heat_weight_limited (t : Scalar) : (Exists (R : Scalar) * (Forall (x y : X) -> wide t x y <= R)) :=
+  (exists_intro (N * (|rho t|_E * |rho t|_E)) (fn (x y : X) => (fmul_le N0 (wide_pair_bounded em K complete E (x. y. g x y) (fst kc) F V (fst kv) I w D (snd (snd kc)) (snd (snd (snd kv))) P rho kh x y t)))) ;
+Schema heat_weight_close (t : Scalar) (x y : X) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> wide t (x +_F scaled F h a) y <= wide t (x +_F scaled F 0 a) y + e)) :=
+  (exists_elim (n. hn. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (l : |h| <= r) => (fle_trans (fmul_le N0 ((snd hr) h l)) (fle_trans (fle_of_eq (calc N * (g ((V (-_F (x +_F scaled F 0 a))) (rho t)) ((V (-_F y)) (rho t)) + n) = N * g ((V (-_F (x +_F scaled F 0 a))) (rho t)) ((V (-_F y)) (rho t)) + n * N by algebra)) (fle_add_both (fle_refl K (wide t (x +_F scaled F 0 a) y)) (snd (snd hn)))))))))
+    (wide_pair_near em K complete E (x. y. g x y) (fst kc) F V (fst kv) I w D (snd (snd kc)) (snd (snd (snd kv))) P rho kh (fst (snd kv)) a (rho t) ((V (-_F y)) (rho t)) x n (fst hn)))) (small_factor K N e N0 e0)) ;
+Schema average_steps_hold : HasOrderedSteps K E (x. y. g x y) D F V rho a b := (rows_have_ordered_steps em K complete E (x. y. g x y) (fst kc) F V (fst kv) lV (fst (snd kv)) a I w moves D (snd (snd kc)) (snd (snd (snd kv))) P rho kh Q C N C0 N0 av one mv bt) ;
+Schema average_weight_wide : IsWideWeight K E (x. y. g x y) D F V rho (wideWeight K E (x. y. g x y) F V rho N) := (wide_weight_holds em K complete E (x. y. g x y) (fst kc) F V (fst kv) I w D (snd (snd kc)) (snd (snd (snd kv))) P rho kh Q N av bt syP) ;
+Schema average_group : IsContractionGroup K E U := (along_vector_group em K complete E (x. y. g x y) (fst kc) F V (fst kv) lV (fst (snd kv)) a) ;
+Schema average_rows_slopes (ba : IsBanach K E) (cp : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E)) (r : Scalar) (r0 : 0 < r) : (Exists (z : Vec E) * HasSlope0 K E U (rho (r * r)) z) := (rows_have_slopes em K complete E (x. y. g x y) (fst kc) F V (fst kv) lV (fst (snd kv)) a I w moves D (snd (snd kc)) (snd (snd (snd kv))) P rho kh Q C N C0 N0 av one mv bt ba cp uc r r0) ;
+Section (ba : IsBanach K E) (cp : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : Scalar) * Vec E) (Vec E))
+  (sy : (Forall (h : (rel (ring K))) (h0 : 0 <= h) (x y : (el (vecs E))) -> g ((T h) x) y = g x ((T h) y))) (W : Fun K E E) (lP : FamilyLinear K E P) (gP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (cT : StronglyContinuous K E T) (kP : IsContraction K E P)
+  (nearP : (Forall (t : Scalar) (t0 : 0 < t) -> (AreNear em K complete E (x. y. g x y) (fst kc) P T W lP (fst (snd (snd ks))) (inv (d t) * M) t))) (slopeP : (HasDifferenceSlope em K complete E (x. y. g x y) (fst kc) P T W lP (fst (snd (snd ks))))) (sW : (Forall (x y : (el (vecs E))) -> g (W x) y = g x (W y))) (bW : IsBetweenMultiples K E (x. y. g x y) (fst kc) D W M) ;
+let p t x y := (g ((kk (half * t)) x) ((kk (half * t)) y)) ;
+Schema factor_b_nonneg : 0 <= b := (fmul_nonneg (fmul_nonneg (one_and_one_nonneg K) C0) N0) ;
+Schema average_kernel_slopes : HasSlopesBelowAlong K F a (fn (t : Scalar) (x y : X) => p t x y) (fn (t : Scalar) (x y : X) => inv (d t) * (wideWeight K E (x. y. g x y) F V rho N) t x y) b M :=
+  (kernel_has_slopes em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b (average_steps_hold em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP) (wideWeight K E (x. y. g x y) F V rho N) (average_weight_wide em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP) (average_group em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP) (fn (r : Scalar) (r0 : 0 < r) => (average_rows_slopes em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP ba cp uc r r0)) (fn (t : Scalar) => (heat_weight_limited em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP t)) (fn (t : Scalar) (x y : X) (e : Scalar) (e0 : 0 < e) => (heat_weight_close em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP t x y e e0)) sy W lP gP cP cT kP nearP slopeP sW bW (factor_b_nonneg em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP ba cp uc sy W lP gP cP cT kP nearP slopeP sW bW)) ;
+Schema average_kernel_changes : ChangesBelowAlong K F a (fn (t : Scalar) (x y : X) => p t x y) (fn (t : Scalar) (x y : X) => inv (d t) * (wideWeight K E (x. y. g x y) F V rho N) t x y) b M :=
+  (kernel_changes_little em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a b (average_steps_hold em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP) (wideWeight K E (x. y. g x y) F V rho N) (average_weight_wide em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP) (average_group em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP) (fn (r : Scalar) (r0 : 0 < r) => (average_rows_slopes em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP ba cp uc r r0)) (fn (t : Scalar) => (heat_weight_limited em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP t)) (fn (t : Scalar) (x y : X) (e : Scalar) (e0 : 0 < e) => (heat_weight_close em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP t x y e e0)) sy W lP gP cP cT kP nearP slopeP sW bW (factor_b_nonneg em K complete E (x. y. g x y) D M d P T F V rho kc ks ko kv kh kk fam a lV I w moves Q C N C0 N0 av one mv bt syP ba cp uc sy W lP gP cP cT kP nearP slopeP sW bW)) ;
+End ;
 End ;
 End ;
