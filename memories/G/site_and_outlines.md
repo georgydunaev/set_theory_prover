@@ -2,8 +2,8 @@
 
 ## Pages
 - ASCII rows and rows with sorts are hidden at first, behind the buttons "Show ASCII" and "Show sorts" (G, #163).
-- On the published pages `check_notation_links.py` fails until the first site run of 2027, only because those pages are
-  older. On fresh pages it passed in a rehearsal of 2026-12-29. Do not "fix" it.
+- `check_notation_links.py` was older than the pages when the first complete run used it (2026-12-31): a sign of a rule may lead
+  to the page of its notation, and `def_class_conditional` is a definition and no schema. It is repaired.
 
 ## Order of the MKTD1A outline (decision `mktd1/outline-order`)
 - Symbols used in axioms and rules, axioms, rules, then the rest from small to large; exceptions are allowed.

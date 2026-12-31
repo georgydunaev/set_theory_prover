@@ -2,6 +2,7 @@
 """tools/outline_pdfs.py: the PDF of an outline has the colours and the text of the page, and its links stay inside the PDF, but for the sources."""
 import contextlib
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,33 @@ class OutlinePdfs(unittest.TestCase):
         self.assertEqual(text.count("Proof."), 1)     # two has no proof in the theory file
         self.assertNotIn("(...)", text)
         self.assertEqual([b.title for b in pdf.outline if not isinstance(b, list)], ["First (2)"])
+
+    def test_links_take_little_space(self):
+        """1,200 links, more than one compressed stream holds: each has its place, and costs a few bytes, not 200."""
+        row = ('<span id="r{0}"><span class="ol-kind">Thm </span><a class="ol-name" href="r{0}.html">r{0}</a>\n  '
+               + '<a href="#r0" class="sym-link">f</a> <a href="#r{0}" class="sym-link">g</a> ' * 6 + "\n</span>")
+        page = '<main><div class="outline">' + "".join(row.format(n) for n in range(100)) + "</div></main>"
+        (self.site / "T/T_outline.html").write_text(page, encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(outline_pdfs.build(self.site, "T", outline_pdfs.register(), self.rules))
+        data = (self.site / "outlines/T.pdf").read_bytes()
+        self.assertTrue(data.startswith(b"%PDF-1.5"))
+        self.assertNotIn(b"/Subtype /Link", data)
+        self.assertNotIn(b"ASCII85", data)
+        pdf = PdfReader(io.BytesIO(data), strict=True)
+        numbers = [page.indirect_reference.idnum for page in pdf.pages]
+        found = [(number, a.get_object()) for number, page in enumerate(pdf.pages) for a in page["/Annots"]]
+        self.assertEqual(len(found), 1200)
+        for k, (number, link) in enumerate(found):
+            place = numbers.index(list.__getitem__(link["/Dest"], 0).idnum)
+            if k % 2:                                    # to the row above it
+                self.assertEqual(place, number)
+                self.assertAlmostEqual(float(link["/Dest"][3]) - float(link["/Rect"][3]), 12, delta=0.2)
+            else:                                        # to the first row
+                self.assertEqual((place, link["/Dest"][3]), (0, found[0][1]["/Dest"][3]))
+        packed = [int(n) for n in re.findall(rb"/Type /ObjStm [^>]*/Length (\d+)", data)]
+        self.assertGreater(len(packed), 2)
+        self.assertLess(sum(packed), 1200 * 30)
 
 
 if __name__ == "__main__":

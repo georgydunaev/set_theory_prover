@@ -213,10 +213,12 @@ if [ ${#FAILED[@]} -gt 0 ]; then
   exit 3
 fi
 
+# [WHY] Before the check of the links: the fingerprint says only from which sources the reports were made. Without it the
+# old one stayed, and the site run called its new reports stale (tools/check_references.py) whenever a link was wrong.
+(cd "${P}" && python3 ../tools/pedestal_pass.py record-reports "${START}" "${GEN}")
 # Inspect the actual links after all outlines and their targets exist.
 (cd "${P}" && python3 ../tools/check_notation_links.py "${GEN}") \
   || { echo "export_site: generated notation links failed validation" >&2; exit 4; }
-(cd "${P}" && python3 ../tools/pedestal_pass.py record-reports "${START}" "${GEN}")
 # [WHY] Recheck after generation: a source edit during export invalidates its certificate. A
 # debugging bypass never copies an earlier success stamp.
 if [ "${BYPASS}" != 1 ]; then

@@ -5,7 +5,7 @@ What the checks look at, when they run again, and how the site run works. The co
 ## Tests and the gate
 
 (#8189) Every `tests/test_*.py` runs in `tools/verify_pedestals.sh` (its own
-step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time
+step, step 5j, or step 7 in `--full`); step 0a checks this. Steps 5j and 7 run two tests at a time (step 7 three on a large machine of the cloud)
 where the memory limit is at least 8 GiB, so a test writes to temporary directories only. In the cloud the gate runs three
 files of `tests/sml_slices/` at a time (operator, 2026-12-28), elsewhere one. The time limit of a command in a test stops endless loops and is
 no measure of speed: at least 100 s, or other work on the machine makes the test fail. `polyc` links with a C compiler (#8190):
@@ -49,7 +49,7 @@ else in `build/gate-memory/` (`OBELISK_GATE_MEMORY` names another folder). Delet
 
 `tools/regen_site_detached.sh`
 works only in
-`testing/` beside this repository (`OBELISK_WS`, by default `/botworkspace`, names the folder that holds both), in its own clones of this repository, `foundations` and the site, so
+`testing/` beside this repository (`OBELISK_WS` names the folder that holds both; `COMMANDS.md` says what holds without it), in its own clones of this repository, `foundations` and the site, so
 editing and committing here go on meanwhile; pull to receive its generated-file commits. The only
 shared thing is memory: while the run uses Poly/ML, a foreground `tools/verify_pedestals.sh` refuses
 to start (`testing/poly.lock`) unless the container has at least 8 GiB. A local gate in the
@@ -71,6 +71,14 @@ an isolated build snapshot. To wait for a detached job, record its PID (`echo $!
 use `pgrep -f "<its command line>"`, because the pattern also matches the waiting loop itself and
 the loop never ends.
 
+The PDFs are published by a run of their own, `tools/publish_pdfs_detached.sh`. A file over 100 MB, which GitHub refuses, is left out
+there: its last published version stays, the others are published, and the status is FAIL with the name of the file. The status
+also names each file over 50 MB.
+
+After the links, a full run also executes the tests of the website (its folder `tests/`); their logs are in `site-tests/` of the run.
+The links are checked once, as the last step of a site run: it waits until the PDF lane, which it starts after the pages of the systems, has published
+the outlines of the libraries and the other pages, and checks the site as it is on `main` then. A lane that you start by hand checks no links.
+
 ## The remotes
 
 GitHub is the remote of every cloud session, and there `tools/full_run_cloud.sh` gives GitHub also the name `gitlab`, which the
@@ -85,7 +93,7 @@ becomes a report in `GlobalTickets/`. To keep conflicts away:
 - Every clone sets the driver once (agents without gitlab, too):
   `git config merge.generated.driver true`. A merge then keeps one side of a generated file
   instead of conflicting, and the next regeneration rewrites it. (The scripts here set it
-  themselves; the regeneration run's clones use `cp %B %A`, which keeps the new output.)
+  themselves; the PDF lane's clones use `cp %B %A`, which keeps the new output.)
 - Merge, do not rebase, commits that are already on the other remote (rebasing copies them
   under new ids). `scripts/workspace.sh pull` does this automatically.
 - Agents without gitlab access: `git pull` from GitHub before starting and push small commits
