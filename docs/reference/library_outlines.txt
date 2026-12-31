@@ -1090,7 +1090,7 @@ least_proof_selector gives for each numeral n the least proof of "n is no proof 
 mktds/mktds_number_programs | The usual primitive recursive functions of numbers
 A program is made from 0, the successor, projections, composition and primitive recursion. (j, (l, y)) in number_computations means that the function j has the value y for the list l of arguments. The numbers are the numerals of Peano arithmetic.
 mktds/mktds_number_tree_programs | They are computed by programs on trees
-mktds/mktds_number_parts | Finding a part of a pair by its number
+mktds/mktds_number_tables | Finding an entry of a table by its number
 mktds/mktds_number_simulation | Programs on trees are such functions on the numbers of the trees
 mktds/mktds_number_functions | Both notions of primitive recursion agree
 A function from numerals to numerals has a program on trees exactly if it is primitive recursive in the usual sense. So the selector for the consistency of Peano arithmetic is.
