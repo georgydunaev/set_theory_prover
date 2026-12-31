@@ -27,17 +27,17 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema order_from_close (D p q f g e r : Scalar) (D0 : 0 < D) (a : |D * p - f| <= e * D) (b : |D * q - g| <= r * D) (h : f <= g) : 0 <= (q - p) + (e + r) * 1 :=
   proof
-    have x : D * p <= f + e * D by fle_eq (calc (D * p - f) + f = D * p by algebra) (calc e * D + f = f + e * D by algebra) (fle_add K (D * p - f) (e * D) f (fle_trans (fle_abs K (D * p - f)) a))
-    have z : g <= D * q + r * D by fle_eq (calc (-(D * q - g)) + D * q = g by algebra) (calc r * D + D * q = D * q + r * D by algebra) (fle_add K (-(D * q - g)) (r * D) (D * q) (fle_trans (fneg_le_abs K (D * q - g)) b))
-    have s : D * p <= (D * q + r * D) + e * D by fle_trans x (fle_add K f (D * q + r * D) (e * D) (fle_trans h z))
-    have t : 0 <= D * ((q - p) + (e + r) * 1) by fle_eq (refl 0) (calc ((D * q + r * D) + e * D) - D * p = D * ((q - p) + (e + r) * 1) by algebra) (fsub_nonneg s)
+    have x : D * p <= f + e * D by fle_eq (calc (D * p - f) + f = D * p by algebra) (calc e * D + f = f + e * D by algebra) (fle_add (fle_trans fle_abs a))
+    have z : g <= D * q + r * D by fle_eq (calc (-(D * q - g)) + D * q = g by algebra) (calc r * D + D * q = D * q + r * D by algebra) (fle_add (fle_trans fneg_le_abs b))
+    have s : D * p <= (D * q + r * D) + e * D by fle_trans x (fle_add (fle_trans h z))
+    have t : 0 <= D * ((q - p) + (e + r) * 1) by fle_eq refl (calc ((D * q + r * D) + e * D) - D * p = D * ((q - p) + (e + r) * 1) by algebra) (fsub_nonneg s)
     show 0 <= (q - p) + (e + r) * 1 by fle_eq (calc inv D * 0 = 0 by algebra) (calc inv D * (D * ((q - p) + (e + r) * 1)) = (inv D * D) * ((q - p) + (e + r) * 1) by algebra = 1 * ((q - p) + (e + r) * 1) by finv_left (fpos_ne_zero D0) = (q - p) + (e + r) * 1 by algebra) (fmul_le (fst (finv_pos D0)) t)
   qed ;
 Schema share_above (e C : Scalar) (e0 : 0 < e) (C0 : 0 <= C) : Both (0 < inv (C + 1) * e) (inv (C + 1) * e * C <= e) :=
   proof
-    have p : 0 < C + 1 by fle_lt_trans C0 (fabove K C 1 (fzero_lt_one K))
+    have p : 0 < C + 1 by fle_lt_trans C0 (fabove fzero_lt_one)
     have q : 0 < inv (C + 1) * e by fmul_pos (finv_pos p) e0
-    show Both (0 < inv (C + 1) * e) (inv (C + 1) * e * C <= e) by both (0 < inv (C + 1) * e) (inv (C + 1) * e * C <= e) q
+    show Both (0 < inv (C + 1) * e) (inv (C + 1) * e * C <= e) by both q
       (fle_trans (fmul_le (fst q) (fle_add_nonneg C (fst (fzero_lt_one K)))) (fle_of_eq (calc inv (C + 1) * e * (C + 1) = (inv (C + 1) * (C + 1)) * e by algebra = 1 * e by finv_left (fpos_ne_zero p) = e by algebra)))
   qed ;
 End ;
@@ -50,71 +50,71 @@ let Close f e p w := (IsCloseSum K d l y f e p w) ;
 let Value f v := (IsTransformValue K d l y f v) ;
 Schema weight_positive (u : Scalar) (u0 : 0 <= u) : 0 < d (y * u) := (fst ((fst (snd i)) (y * u) (fmul_nonneg (fst y0) u0))) ;
 Schema constant_sum (c : Scalar) : IsExpSum K d l y (fn (u : Scalar) => c * 1) (c * l y) :=
-  (sum_multiplied K d l y c (fn (u : Scalar) => 1) (l y) (transport (v. IsExpSum K d l y (fn (u : Scalar) => 1) v) (eq_map (z. l z) (calc 0 + y = y by algebra))
-    (sum_replaced K d l y (fn (u : Scalar) => d (0 * u)) (fn (u : Scalar) => 1) (l (0 + y)) (fn (u : Scalar) (u0 : 0 <= u) => (eq_trans (eq_map (z. d z) (calc 0 * u = 0 by algebra)) (fst (fst i)))) (sum_one K d l y 0 (fle_refl 0))))) ;
+  (sum_multiplied c (transport (v. IsExpSum K d l y (fn (u : Scalar) => 1) v) (eq_map (z. l z) (calc 0 + y = y by algebra))
+    (sum_replaced (fn (u : Scalar) (u0 : 0 <= u) => (eq_trans (eq_map (z. d z) (calc 0 * u = 0 by algebra)) (fst (fst i)))) (sum_one d l y (fle_refl 0))))) ;
 # f <= g gives w <= w' up to the errors
 Schema close_ordered (f g p q : Fn) (e r w w' : Scalar) (a : Close f e p w) (b : Close g r q w') (h : (Forall (u : Scalar) (u0 : 0 <= u) -> f u <= g u)) : w <= w' + (e + r) * l y :=
-  (fle_of_sub (fle_eq (refl 0) (calc (w' - w) + (e + r) * l y = (w' + (e + r) * l y) - w by algebra)
-    (exp_sum_nonneg K d l y i em complete m y0 (fn (u : Scalar) => (q u - p u) + (e + r) * 1) ((w' - w) + (e + r) * l y)
-      (sum_added K d l y (fn (u : Scalar) => q u - p u) (fn (u : Scalar) => (e + r) * 1) (w' - w) ((e + r) * l y) (sum_subtracted K d l y q p w' w (fst b) (fst a)) (constant_sum K d l i em complete m y y0 (e + r)))
-      (fn (u : Scalar) (u0 : 0 <= u) => (order_from_close K (d (y * u)) (p u) (q u) (f u) (g u) e r (weight_positive K d l i em complete m y y0 u u0) ((snd a) u u0) ((snd b) u u0) (h u u0)))))) ;
-Schema start_value_nonneg : 0 <= l y := (family_nonneg K l m y y0 y y0) ;
+  (fle_of_sub (fle_eq refl (calc (w' - w) + (e + r) * l y = (w' + (e + r) * l y) - w by algebra)
+    (exp_sum_nonneg i em complete m y0
+      (sum_added (sum_subtracted (fst b) (fst a)) (constant_sum i em complete m y0 (e + r)))
+      (fn (u : Scalar) (u0 : 0 <= u) => (order_from_close (weight_positive i em complete m y0 u0) ((snd a) u u0) ((snd b) u u0) (h u u0)))))) ;
+Schema start_value_nonneg : 0 <= l y := (family_nonneg m y0 y0) ;
 Schema values_compared (v v' w w' e L : Scalar) (a : |w - v| <= e) (b : |w' - v'| <= e) (h : w <= w' + (e + e) * L) : v <= v' + e * ((1 + 1) * (L + 1)) :=
-  (fle_trans (fle_eq (calc (-(w - v)) + w = v by algebra) (refl (e + (w' + (e + e) * L))) (fle_add_both (fle_trans (fneg_le_abs K (w - v)) a) h))
-    (fle_eq (calc (w' - v') + (v' + (e + (e + e) * L)) = e + (w' + (e + e) * L) by algebra) (calc e + (v' + (e + (e + e) * L)) = v' + e * ((1 + 1) * (L + 1)) by algebra) (fle_add K (w' - v') e (v' + (e + (e + e) * L)) (fle_trans (fle_abs K (w' - v')) b)))) ;
+  (fle_trans (fle_eq (calc (-(w - v)) + w = v by algebra) refl (fle_add_both (fle_trans (fneg_le_abs (w - v)) a) h))
+    (fle_eq (calc (w' - v') + (v' + (e + (e + e) * L)) = e + (w' + (e + e) * L) by algebra) (calc e + (v' + (e + (e + e) * L)) = v' + e * ((1 + 1) * (L + 1)) by algebra) (fle_add (fle_trans fle_abs b)))) ;
 Schema value_monotone (f g : Fn) (v v' : Scalar) (a : Value f v) (b : Value g v') (h : (Forall (u : Scalar) (u0 : 0 <= u) -> f u <= g u)) : v <= v' :=
   (fle_with_room (fn (r : Scalar) (r0 : 0 < r) =>
     proof
       let C := ((1 + 1) * (l y + 1))
       let e := (inv (C + 1) * r)
-      have C0 : 0 <= C by fmul_nonneg (fst (ftwo_pos K)) (fadd_nonneg (start_value_nonneg K d l i em complete m y y0) (fst (fzero_lt_one K)))
-      have s : Both (0 < e) (e * C <= r) by share_above K r C r0 C0
+      have C0 : 0 <= C by fmul_nonneg (fst (ftwo_pos K)) (fadd_nonneg (start_value_nonneg i em complete m y0) (fst (fzero_lt_one K)))
+      have s : Both (0 < e) (e * C <= r) by share_above r0 C0
       obtain (p : Fn) where hp by a e (fst s)
       obtain (w : Scalar) where hw by hp
       obtain (q : Fn) where hq by b e (fst s)
       obtain (w' : Scalar) where hw' by hq
-      show v <= v' + r by fle_trans (values_compared K d l i em complete m y y0 v v' w w' e (l y) (snd hw) (snd hw') (close_ordered K d l i em complete m y y0 f g p q e e w w' (fst hw) (fst hw') h)) (fle_add_both (fle_refl v') (snd s))
+      show v <= v' + r by fle_trans (values_compared i em complete m y0 (snd hw) (snd hw') (close_ordered i em complete m y0 (fst hw) (fst hw') h)) (fle_add_both (fle_refl v') (snd s))
     qed)) ;
 Schema value_unique (f : Fn) (v v' : Scalar) (a : Value f v) (b : Value f v') : v = v' :=
-  (fle_antisym (value_monotone K d l i em complete m y y0 f f v v' a b (fn (u : Scalar) (u0 : 0 <= u) => fle_refl (f u))) (value_monotone K d l i em complete m y y0 f f v' v b a (fn (u : Scalar) (u0 : 0 <= u) => fle_refl (f u)))) ;
+  (fle_antisym (value_monotone i em complete m y0 a b (fn (u : Scalar) (u0 : 0 <= u) => fle_refl (f u))) (value_monotone i em complete m y0 b a (fn (u : Scalar) (u0 : 0 <= u) => fle_refl (f u)))) ;
 Schema close_added (D a b f g e : Scalar) (h : |D * a - f| <= half * e * D) (k : |D * b - g| <= half * e * D) : |D * (a + b) - (f + g)| <= e * D :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (calc D * (a + b) - (f + g) = (D * a - f) + (D * b - g) by algebra)))
-    (fle_trans fabs_triangle (fle_eq (refl (|D * a - f| + |D * b - g|)) (calc half * e * D + half * e * D = (half * e + half * e) * D by algebra = e * D by fhalf_sum K e) (fle_add_both h k)))) ;
+    (fle_trans fabs_triangle (fle_eq (refl (|D * a - f| + |D * b - g|)) (calc half * e * D + half * e * D = (half * e + half * e) * D by algebra = e * D by fhalf_sum) (fle_add_both h k)))) ;
 Schema halves_near (w w' v v' e : Scalar) (h : |w - v| <= half * e) (k : |w' - v'| <= half * e) : |(w + w') - (v + v')| <= e :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (calc (w + w') - (v + v') = (w - v) + (w' - v') by algebra)))
-    (fle_trans fabs_triangle (fle_eq (refl (|w - v| + |w' - v'|)) (fhalf_sum K e) (fle_add_both h k)))) ;
+    (fle_trans fabs_triangle (fle_eq (refl (|w - v| + |w' - v'|)) (fhalf_sum e) (fle_add_both h k)))) ;
 Schema value_of_sum (f g : Fn) (v v' : Scalar) (a : Value f v) (b : Value g v') : Value (fn (u : Scalar) => f u + g u) (v + v') :=
   (fn (e : Scalar) (e0 : 0 < e) =>
     proof
       let h := (fn (u : Scalar) => f u + g u)
-      obtain (p : Fn) where hp by a (half * e) (fhalf_of_pos K e e0)
+      obtain (p : Fn) where hp by a (half * e) (fhalf_of_pos e0)
       obtain (w : Scalar) where hw by hp
-      obtain (q : Fn) where hq by b (half * e) (fhalf_of_pos K e e0)
+      obtain (q : Fn) where hq by b (half * e) (fhalf_of_pos e0)
       obtain (w' : Scalar) where hw' by hq
       let r := (fn (u : Scalar) => p u + q u)
-      have c : Close h e r (w + w') by both (IsExpSum K d l y r (w + w')) (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * r u - h u| <= e * d (y * u)) (sum_added K d l y p q w w' (fst (fst hw)) (fst (fst hw')))
-        (fn (u : Scalar) (u0 : 0 <= u) => close_added K d l i em complete m y y0 (d (y * u)) (p u) (q u) (f u) (g u) e ((snd (fst hw)) u u0) ((snd (fst hw')) u u0))
-      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close h e p w) (|w - (v + v')| <= e))) by exists_intro (p. (Exists (w : Scalar) * Both (Close h e p w) (|w - (v + v')| <= e))) r (exists_intro (w. Both (Close h e r w) (|w - (v + v')| <= e)) (w + w')
-        (both (Close h e r (w + w')) (|(w + w') - (v + v')| <= e) c (halves_near K d l i em complete m y y0 w w' v v' e (snd hw) (snd hw'))))
+      have c : Close h e r (w + w') by both (sum_added (fst (fst hw)) (fst (fst hw')))
+        (fn (u : Scalar) (u0 : 0 <= u) => close_added i em complete m y0 ((snd (fst hw)) u u0) ((snd (fst hw')) u u0))
+      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close h e p w) (|w - (v + v')| <= e))) by exists_intro r (exists_intro (w + w')
+        (both c (halves_near i em complete m y0 (snd hw) (snd hw'))))
     qed) ;
 Schema scaled_error (c x e r D : Scalar) (D0 : 0 <= D) (h : |x| <= r * D) (k : r * |c| <= e) : |c * x| <= e * D :=
-  (fle_trans (fle_of_eq (fabs_mul K c x)) (fle_trans (fmul_le (fabs_nonneg c) h) (fle_eq (calc D * (r * |c|) = |c| * (r * D) by algebra) (calc D * e = e * D by algebra) (fmul_le D0 k)))) ;
+  (fle_trans (fle_of_eq fabs_mul) (fle_trans (fmul_le (fabs_nonneg c) h) (fle_eq (calc D * (r * |c|) = |c| * (r * D) by algebra) (calc D * e = e * D by algebra) (fmul_le D0 k)))) ;
 Schema value_of_multiple (c : Scalar) (f : Fn) (v : Scalar) (a : Value f v) : Value (fn (u : Scalar) => c * f u) (c * v) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
     proof
       let h := (fn (u : Scalar) => c * f u)
       let r := (inv (|c| + 1) * e)
-      have s : Both (0 < r) (r * |c| <= e) by share_above K e (|c|) e0 (fabs_nonneg c)
+      have s : Both (0 < r) (r * |c| <= e) by share_above e0 (fabs_nonneg c)
       obtain (p : Fn) where hp by a r (fst s)
       obtain (w : Scalar) where hw by hp
       let q := (fn (u : Scalar) => c * p u)
-      have k : Close h e q (c * w) by both (IsExpSum K d l y q (c * w)) (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * q u - h u| <= e * d (y * u)) (sum_multiplied K d l y c p w (fst (fst hw)))
+      have k : Close h e q (c * w) by both (sum_multiplied (fst (fst hw)))
         (fn (u : Scalar) (u0 : 0 <= u) => fle_trans (fle_of_eq (eq_map (z. |z|) (calc d (y * u) * (c * p u) - c * f u = c * (d (y * u) * p u - f u) by algebra)))
-          (scaled_error K d l i em complete m y y0 c (d (y * u) * p u - f u) e r (d (y * u)) (fst (weight_positive K d l i em complete m y y0 u u0)) ((snd (fst hw)) u u0) (snd s)))
+          (scaled_error i em complete m y0 (fst (weight_positive i em complete m y0 u0)) ((snd (fst hw)) u u0) (snd s)))
       have n : |c * w - c * v| <= e by fle_trans (fle_of_eq (eq_map (z. |z|) (calc c * w - c * v = c * (w - v) by algebra)))
-        (fle_eq (refl (|c * (w - v)|)) (calc e * 1 = e by algebra) (scaled_error K d l i em complete m y y0 c (w - v) e r 1 (fst (fzero_lt_one K)) (fle_eq (refl (|w - v|)) (calc r = r * 1 by algebra) (snd hw)) (snd s)))
-      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close h e p w) (|w - (c * v)| <= e))) by exists_intro (p. (Exists (w : Scalar) * Both (Close h e p w) (|w - (c * v)| <= e))) q (exists_intro (w. Both (Close h e q w) (|w - (c * v)| <= e)) (c * w)
-        (both (Close h e q (c * w)) (|c * w - (c * v)| <= e) k n))
+        (fle_eq refl (calc e * 1 = e by algebra) (scaled_error i em complete m y0 (fst (fzero_lt_one K)) (fle_eq (refl (|w - v|)) (calc r = r * 1 by algebra) (snd hw)) (snd s)))
+      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close h e p w) (|w - (c * v)| <= e))) by exists_intro q (exists_intro (c * w)
+        (both k n))
     qed) ;
 # e^(-su) p(u) is a sum for y with the value that p has for s + y
 Section (s : Scalar) (s0 : 0 <= s) ;
@@ -123,22 +123,22 @@ Schema weight_split (t u : Scalar) (t0 : 0 <= t) (u0 : 0 <= u) : d ((t + s) * u)
 Schema sum_earlier (p : Fn) (w : Scalar) (a : IsExpSum K d l (s + y) p w) : IsExpSum K d l y (fn (u : Scalar) => d (s * u) * p u) w :=
   (a (fn (q : Fn) (v : Scalar) => IsExpSum K d l y (fn (u : Scalar) => d (s * u) * q u) v)
     (fn (t : Scalar) (t0 : 0 <= t) => (transport (z. IsExpSum K d l y (fn (u : Scalar) => d (s * u) * d (t * u)) z) (eq_map (z. l z) (calc (t + s) + y = t + (s + y) by algebra))
-      (sum_replaced K d l y (fn (u : Scalar) => d ((t + s) * u)) (fn (u : Scalar) => d (s * u) * d (t * u)) (l ((t + s) + y)) (fn (u : Scalar) (u0 : 0 <= u) => (weight_split K d l i em complete m y y0 s s0 t u t0 u0)) (sum_one K d l y (t + s) (fadd_nonneg t0 s0)))))
+      (sum_replaced (fn (u : Scalar) (u0 : 0 <= u) => (weight_split i em complete m y0 s0 t0 u0)) (sum_one d l y (fadd_nonneg t0 s0)))))
     (fn (q q' : Fn) (v v' : Scalar) (b : IsExpSum K d l y (fn (u : Scalar) => d (s * u) * q u) v) (c : IsExpSum K d l y (fn (u : Scalar) => d (s * u) * q' u) v') =>
-      (sum_replaced K d l y (fn (u : Scalar) => d (s * u) * q u + d (s * u) * q' u) (fn (u : Scalar) => d (s * u) * (q u + q' u)) (v + v') (fn (u : Scalar) (u0 : 0 <= u) => (calc d (s * u) * q u + d (s * u) * q' u = d (s * u) * (q u + q' u) by algebra))
-        (sum_added K d l y (fn (u : Scalar) => d (s * u) * q u) (fn (u : Scalar) => d (s * u) * q' u) v v' b c)))
+      (sum_replaced (fn (u : Scalar) (u0 : 0 <= u) => (calc d (s * u) * q u + d (s * u) * q' u = d (s * u) * (q u + q' u) by algebra))
+        (sum_added b c)))
     (fn (c : Scalar) (q : Fn) (v : Scalar) (b : IsExpSum K d l y (fn (u : Scalar) => d (s * u) * q u) v) =>
-      (sum_replaced K d l y (fn (u : Scalar) => c * (d (s * u) * q u)) (fn (u : Scalar) => d (s * u) * (c * q u)) (c * v) (fn (u : Scalar) (u0 : 0 <= u) => (calc c * (d (s * u) * q u) = d (s * u) * (c * q u) by algebra))
-        (sum_multiplied K d l y c (fn (u : Scalar) => d (s * u) * q u) v b)))
+      (sum_replaced (fn (u : Scalar) (u0 : 0 <= u) => (calc c * (d (s * u) * q u) = d (s * u) * (c * q u) by algebra))
+        (sum_multiplied c b)))
     (fn (q q' : Fn) (v : Scalar) (e : (Forall (u : Scalar) (u0 : 0 <= u) -> q u = q' u)) (b : IsExpSum K d l y (fn (u : Scalar) => d (s * u) * q u) v) =>
-      (sum_replaced K d l y (fn (u : Scalar) => d (s * u) * q u) (fn (u : Scalar) => d (s * u) * q' u) v (fn (u : Scalar) (u0 : 0 <= u) => (eq_map (z. d (s * u) * z) (e u u0))) b))) ;
+      (sum_replaced (fn (u : Scalar) (u0 : 0 <= u) => (eq_map (z. d (s * u) * z) (e u u0))) b))) ;
 Schema close_earlier (f p : Fn) (e w : Scalar) (e0 : 0 <= e) (a : IsCloseSum K d l (s + y) f e p w) : Close f e (fn (u : Scalar) => d (s * u) * p u) w :=
-  (both (IsExpSum K d l y (fn (u : Scalar) => d (s * u) * p u) w) (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * (d (s * u) * p u) - f u| <= e * d (y * u)) (sum_earlier K d l i em complete m y y0 s s0 p w (fst a))
+  (both (sum_earlier i em complete m y0 s0 (fst a))
     (fn (u : Scalar) (u0 : 0 <= u) =>
       proof
-        have r : d ((s + y) * u) = d (y * u) * d (s * u) by eq_trans (eq_map (z. d z) (calc (s + y) * u = (y + s) * u by algebra)) (eq_trans (weight_split K d l i em complete m y y0 s s0 y u (fst y0) u0) rmul_comm)
+        have r : d ((s + y) * u) = d (y * u) * d (s * u) by eq_trans (eq_map (z. d z) (calc (s + y) * u = (y + s) * u by algebra)) (eq_trans (weight_split i em complete m y0 s0 (fst y0) u0) rmul_comm)
         have x : |d ((s + y) * u) * p u - f u| <= e * d ((s + y) * u) by (snd a) u u0
-        have g : e * (d (y * u) * d (s * u)) <= e * d (y * u) by fmul_le e0 (below_factor K d i em complete (d (y * u)) (d (s * u)) (fst (weight_positive K d l i em complete m y y0 u u0)) (snd ((fst (snd i)) (s * u) (fmul_nonneg s0 u0))))
+        have g : e * (d (y * u) * d (s * u)) <= e * d (y * u) by fmul_le e0 (below_factor i em complete (fst (weight_positive i em complete m y0 u0)) (snd ((fst (snd i)) (s * u) (fmul_nonneg s0 u0))))
         show |d (y * u) * (d (s * u) * p u) - f u| <= e * d (y * u) by fle_trans (transport (z. |z - f u| <= e * (d (y * u) * d (s * u))) (calc (d (y * u) * d (s * u)) * p u = d (y * u) * (d (s * u) * p u) by algebra) (transport (z. |z * p u - f u| <= e * z) r x)) g
       qed)) ;
 Schema value_earlier (f : Fn) (v : Scalar) (a : IsTransformValue K d l (s + y) f v) : Value f v :=
@@ -146,20 +146,20 @@ Schema value_earlier (f : Fn) (v : Scalar) (a : IsTransformValue K d l (s + y) f
     proof
       obtain (p : Fn) where hp by a e e0
       obtain (w : Scalar) where hw by hp
-      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close f e p w) (|w - v| <= e))) by exists_intro (p. (Exists (w : Scalar) * Both (Close f e p w) (|w - v| <= e))) (fn (u : Scalar) => d (s * u) * p u) (exists_intro (w. Both (Close f e (fn (u : Scalar) => d (s * u) * p u) w) (|w - v| <= e)) w
-        (both (Close f e (fn (u : Scalar) => d (s * u) * p u) w) (|w - v| <= e) (close_earlier K d l i em complete m y y0 s s0 f p e w (fst e0) (fst hw)) (snd hw)))
+      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close f e p w) (|w - v| <= e))) by exists_intro (fn (u : Scalar) => d (s * u) * p u) (exists_intro w
+        (both (close_earlier i em complete m y0 s0 (fst e0) (fst hw)) (snd hw)))
     qed) ;
 Schema value_of_exponential : Value (fn (u : Scalar) => d ((s + y) * u)) (l (s + y)) :=
   (fn (e : Scalar) (e0 : 0 < e) =>
     proof
       let f := (fn (u : Scalar) => d ((s + y) * u))
       let p := (fn (u : Scalar) => d (s * u))
-      have c : Close f e p (l (s + y)) by both (IsExpSum K d l y p (l (s + y))) (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * p u - f u| <= e * d (y * u)) (sum_one K d l y s s0)
-        (fn (u : Scalar) (u0 : 0 <= u) => fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc d (y * u) * d (s * u) - d ((s + y) * u) = d (y * u) * d (s * u) - d (y * u) * d (s * u) by eq_trans (eq_map (z. d z) (calc (s + y) * u = (y + s) * u by algebra)) (eq_trans (weight_split K d l i em complete m y y0 s s0 y u (fst y0) u0) rmul_comm) = 0 by algebra)) (fabs_zero K)))
-          (fmul_nonneg (fst e0) (fst (weight_positive K d l i em complete m y y0 u u0))))
+      have c : Close f e p (l (s + y)) by both (sum_one s0)
+        (fn (u : Scalar) (u0 : 0 <= u) => fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc d (y * u) * d (s * u) - d ((s + y) * u) = d (y * u) * d (s * u) - d (y * u) * d (s * u) by eq_trans (eq_map (z. d z) (calc (s + y) * u = (y + s) * u by algebra)) (eq_trans (weight_split i em complete m y0 s0 (fst y0) u0) rmul_comm) = 0 by algebra)) fabs_zero))
+          (fmul_nonneg (fst e0) (fst (weight_positive i em complete m y0 u0))))
       have n : |l (s + y) - l (s + y)| <= e by fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc l (s + y) - l (s + y) = 0 by algebra)) (fabs_zero K))) (fst e0)
-      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close f e p w) (|w - l (s + y)| <= e))) by exists_intro (p. (Exists (w : Scalar) * Both (Close f e p w) (|w - l (s + y)| <= e))) p (exists_intro (w. Both (Close f e p w) (|w - l (s + y)| <= e)) (l (s + y))
-        (both (Close f e p (l (s + y))) (|l (s + y) - l (s + y)| <= e) c n))
+      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close f e p w) (|w - l (s + y)| <= e))) by exists_intro p (exists_intro (l (s + y))
+        (both c n))
     qed) ;
 End ;
 
@@ -171,51 +171,51 @@ Section (f : Fn) ;
 abbrevFm IsValueBelow (w : Scalar) := (Exists (q : NumFun K Scalar) * Both (IsExpSum K d l y q w) (Forall (u : Scalar) (u0 : 0 <= u) -> d (y * u) * q u <= f u)) ;
 let Under w := (IsValueBelow K d l i em complete m y y0 f w) ;
 Schema shifted_below (D p e z : Scalar) (h : |D * p - z| <= e * D) : D * (p + (-e) * 1) <= z :=
-  (fle_eq (calc (D * p - z) + (z + (-(e * D))) = D * (p + (-e) * 1) by algebra) (calc e * D + (z + (-(e * D))) = z by algebra) (fle_add K (D * p - z) (e * D) (z + (-(e * D))) (fle_trans (fle_abs K (D * p - z)) h))) ;
+  (fle_eq (calc (D * p - z) + (z + (-(e * D))) = D * (p + (-e) * 1) by algebra) (calc e * D + (z + (-(e * D))) = z by algebra) (fle_add (fle_trans fle_abs h))) ;
 Schema below_from_close (e : Scalar) (p : Fn) (w : Scalar) (a : Close f e p w) : Under (w + (-e) * l y) :=
-  (exists_intro (q. Both (IsExpSum K d l y q (w + (-e) * l y)) (Forall (u : Scalar) (u0 : 0 <= u) -> d (y * u) * q u <= f u)) (fn (u : Scalar) => p u + (-e) * 1)
-    (both (IsExpSum K d l y (fn (u : Scalar) => p u + (-e) * 1) (w + (-e) * l y)) (Forall (u : Scalar) (u0 : 0 <= u) -> d (y * u) * (p u + (-e) * 1) <= f u)
-      (sum_added K d l y p (fn (u : Scalar) => (-e) * 1) w ((-e) * l y) (fst a) (constant_sum K d l i em complete m y y0 (-e)))
-      (fn (u : Scalar) (u0 : 0 <= u) => (shifted_below K d l i em complete m y y0 f (d (y * u)) (p u) e (f u) ((snd a) u u0))))) ;
+  (exists_intro (fn (u : Scalar) => p u + (-e) * 1)
+    (both
+      (sum_added (fst a) (constant_sum i em complete m y0 (-e)))
+      (fn (u : Scalar) (u0 : 0 <= u) => (shifted_below i em complete m y0 f ((snd a) u u0))))) ;
 Schema exactly_close (q : Fn) (w : Scalar) (a : IsExpSum K d l y q w) : Close (fn (u : Scalar) => d (y * u) * q u) 0 q w :=
-  (both (IsExpSum K d l y q w) (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * q u - d (y * u) * q u| <= 0 * d (y * u)) a
+  (both a
     (fn (u : Scalar) (u0 : 0 <= u) => (fle_of_eq (eq_trans (eq_map (z. |z|) (calc d (y * u) * q u - d (y * u) * q u = 0 by algebra)) (eq_trans (fabs_zero K) (calc 0 = 0 * d (y * u) by algebra)))))) ;
 Schema below_under_close (e : Scalar) (p : Fn) (w v : Scalar) (a : Close f e p w) (b : Under v) : v <= w + e * l y :=
-  (exists_elim (q. h. (fle_eq (refl v) (calc w + (0 + e) * l y = w + e * l y by algebra)
-    (close_ordered K d l i em complete m y y0 (fn (u : Scalar) => d (y * u) * q u) f q p 0 e v w (exactly_close K d l i em complete m y y0 f q v (fst h)) a (snd h)))) b) ;
+  (exists_elim (q. h. (fle_eq refl (calc w + (0 + e) * l y = w + e * l y by algebra)
+    (close_ordered i em complete m y0 (exactly_close i em complete m y0 f (fst h)) a (snd h)))) b) ;
 Schema between_bounds (w e L v r : Scalar) (e0 : 0 <= e) (L0 : 0 <= L) (h : w + (-e) * L <= v) (k : v <= w + e * L) (s : e * (L + 1) <= r) : |w - v| <= r :=
   proof
     have a : e * L <= r by fle_trans (fmul_le e0 (fle_add_nonneg L (fst (fzero_lt_one K)))) s
     show |w - v| <= r by fabs_le
-      (fle_trans (fle_eq (calc (w + (-e) * L) + (e * L + (-v)) = w - v by algebra) (calc v + (e * L + (-v)) = e * L by algebra) (fle_add K (w + (-e) * L) v (e * L + (-v)) h)) a)
-      (fle_trans (fle_eq (calc v + (-w) = -(w - v) by algebra) (calc (w + e * L) + (-w) = e * L by algebra) (fle_add K v (w + e * L) (-w) k)) a)
+      (fle_trans (fle_eq (calc (w + (-e) * L) + (e * L + (-v)) = w - v by algebra) (calc v + (e * L + (-v)) = e * L by algebra) (fle_add h)) a)
+      (fle_trans (fle_eq (calc v + (-w) = -(w - v) by algebra) (calc (w + e * L) + (-w) = e * L by algebra) (fle_add k)) a)
   qed ;
 Schema close_wider (e r : Scalar) (p : Fn) (w : Scalar) (o : e <= r) (a : Close f e p w) : Close f r p w :=
-  (both (IsExpSum K d l y p w) (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * p u - f u| <= r * d (y * u)) (fst a)
-    (fn (u : Scalar) (u0 : 0 <= u) => (fle_trans ((snd a) u u0) (fle_eq (calc d (y * u) * e = e * d (y * u) by algebra) (calc d (y * u) * r = r * d (y * u) by algebra) (fmul_le (fst (weight_positive K d l i em complete m y y0 u u0)) o))))) ;
+  (both (fst a)
+    (fn (u : Scalar) (u0 : 0 <= u) => (fle_trans ((snd a) u u0) (fle_eq (calc d (y * u) * e = e * d (y * u) by algebra) (calc d (y * u) * r = r * d (y * u) by algebra) (fmul_le (fst (weight_positive i em complete m y0 u0)) o))))) ;
 Section (near : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * IsCloseSum K d l y f e p w)))) ;
 Schema supremum_is_value (v : Scalar) (s : IsSupremum K (w. Under w) v) : Value f v :=
   (fn (r : Scalar) (r0 : 0 < r) =>
     proof
       let L := (l y)
-      have L0 : 0 <= L by start_value_nonneg K d l i em complete m y y0
+      have L0 : 0 <= L by start_value_nonneg i em complete m y0
       let e := (inv ((L + 1) + 1) * r)
-      have k : Both (0 < e) (e * (L + 1) <= r) by share_above K r (L + 1) r0 (fadd_nonneg L0 (fst (fzero_lt_one K)))
+      have k : Both (0 < e) (e * (L + 1) <= r) by share_above r0 (fadd_nonneg L0 (fst (fzero_lt_one K)))
       obtain (p : Fn) where hp by near e (fst k)
       obtain (w : Scalar) where hw by hp
       have o : e <= r by fle_trans (fle_eq (calc e * 1 = e by algebra) (calc e * (1 + L) = e * (L + 1) by algebra) (fmul_le (fst (fst k)) (fle_add_nonneg 1 L0))) (snd k)
-      have n : |w - v| <= r by between_bounds K d l i em complete m y y0 f w e L v r (fst (fst k)) L0 ((fst s) (w + (-e) * L) (below_from_close K d l i em complete m y y0 f e p w hw))
-        ((snd s) (w + e * L) (fn (x : Scalar) (b : Under x) => below_under_close K d l i em complete m y y0 f e p w x hw b)) (snd k)
-      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close f r p w) (|w - v| <= r))) by exists_intro (p. (Exists (w : Scalar) * Both (Close f r p w) (|w - v| <= r))) p (exists_intro (w. Both (Close f r p w) (|w - v| <= r)) w
-        (both (Close f r p w) (|w - v| <= r) (close_wider K d l i em complete m y y0 f e r p w o hw) n))
+      have n : |w - v| <= r by between_bounds i em complete m y0 f (fst (fst k)) L0 ((fst s) (w + (-e) * L) (below_from_close hw))
+        ((snd s) (w + e * L) (fn (x : Scalar) (b : Under x) => below_under_close hw b)) (snd k)
+      show (Exists (p : NumFun K Scalar) * (Exists (w : Scalar) * Both (Close f r p w) (|w - v| <= r))) by exists_intro p (exists_intro w
+        (both (close_wider i em complete m y0 o hw) n))
     qed) ;
 Schema value_from_close : (Exists (v : Scalar) * Value f v) :=
   proof
-    obtain (p : Fn) where hp by near 1 (fzero_lt_one K)
+    obtain (p : Fn) where hp by near 1 fzero_lt_one
     obtain (w : Scalar) where hw by hp
-    obtain (v : Scalar) where hv by complete (fn (x : Scalar) => Under x) (exists_intro (x. Under x) (w + (-1) * l y) (below_from_close K d l i em complete m y y0 f 1 p w hw))
-      (exists_intro (b. UpperBound K (x. Under x) b) (w + 1 * l y) (fn (x : Scalar) (b : Under x) => below_under_close K d l i em complete m y y0 f 1 p w x hw b))
-    show (Exists (v : Scalar) * Value f v) by exists_intro (v. Value f v) v (supremum_is_value K d l i em complete m y y0 f near v hv)
+    obtain (v : Scalar) where hv by complete (fn (x : Scalar) => Under x) (exists_intro (w + (-1) * l y) (below_from_close hw))
+      (exists_intro (w + 1 * l y) (fn (x : Scalar) (b : Under x) => below_under_close hw b))
+    show (Exists (v : Scalar) * Value f v) by exists_intro v (supremum_is_value near hv)
   qed ;
 End ;
 End ;
