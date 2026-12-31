@@ -1,6 +1,6 @@
 # texts/schroedinger/bottom_and_top.obt
 # Let H be self-adjoint with a dense domain and H >= -M, and S(t) = e^(-tH). If E1 >= -M is a lower bound of the spectrum of H, then each number s of the spectrum of S(t) has e^(-Mt) s <= e^(-t(E1 + M)),
-# and for each l in the spectrum of H there is s in that of S(t) with e^(-Mt) s = e^(-t(l + M)). So the bottom E1 of the spectra of a family of such operators gives the top e^(-t E1) of the spectra of the semigroups.
+# and for each l in the spectrum of H there is s in that of S(t) with e^(-Mt) s = e^(-t(l + M)). For a family of such operators see family_top.obt.
 # [WHY] The exponents are written with + M, because e^(-x) is given for x >= 0 only (IsDecay, scalar_decay.obt).
 # For the bottom of the spectrum in chapter 5 of the author's thesis on Schroedinger operators (#19).
 #
@@ -8,7 +8,7 @@
 #   multiple_spectrum    c m is in the spectrum of c S, if m is in that of S
 #   raised_resolvent     l + M is in the resolvent set of H + M exactly if l is in that of H
 #   spectral_value_below, spectral_value_reached   the two statements above
-#   family_top           the statement on a family
+#   spectrum_above       l + M >= 0 for each l in the spectrum of H
 use "spectrum_top_in_time.obt";
 Section (G : AbelianGroup) ;
 open group_signs G ;
@@ -71,6 +71,11 @@ Schema raised_resolvent (l : Scalar) (r : InGraphResolvent E H (creal E l)) : In
 Schema lowered_resolvent (l : Scalar) (r : InGraphResolvent E A (creal E (l + M))) : InGraphResolvent E H (creal E l) :=
   (exists_elim (q. r1. (exists_elim (J. j. (graph_resolvent_intro E H (creal E l) q J (graph_inverse_same E (ShiftedGraph E A (creal E (l + M))) (ShiftedGraph E H (creal E l)) (fn (x w : V) (o : (ShiftedGraph E A (creal E (l + M))) x w) => (shifted_down em E h uc n nq ucp M M0 dm im d i H sH dH bH S g l x w o)) (fn (x w : V) (o : (ShiftedGraph E H (creal E l)) x w) => (shifted_up em E h uc n nq ucp M M0 dm im d i H sH dH bH S g l x w o)) q J j))) r1)) r) ;
 Schema raised_spectrum (l : Scalar) (z : InGraphSpectrum E H (creal E l)) : InGraphSpectrum E A (creal E (l + M)) := (fn (r : InGraphResolvent E A (creal E (l + M))) => (z (lowered_resolvent em E h uc n nq ucp M M0 dm im d i H sH dH bH S g l r))) ;
+Schema spectrum_above (l : Scalar) (z : InGraphSpectrum E H (creal E l)) : 0 <= l + M :=
+  (or_elim (0 <= l + M) (l + M < 0) (0 <= l + M) (o. o)
+    (o. (false_elim (0 <= l + M) ((raised_spectrum em E h uc n nq ucp M M0 dm im d i H sH dH bH S g l z) (selfadjoint_large_resolvent em E h uc A (raised_selfadjoint E H sH M) (creal E (l + M)) ((0 - (l + M)) * (0 - (l + M)))
+              (transport Scalar (y. ValuesLarge E (ShiftedGraph E A (creal E y)) ((0 - (l + M)) * (0 - (l + M)))) (-(0 - (l + M))) (l + M) (calc -(0 - (l + M)) = l + M by algebra) (positive_shift_large E A (raised_positive E H M bH) (0 - (l + M)) (fsub_pos (RealField E) (l + M) 0 o)))))))
+    (fle_or_lt (RealField E) 0 (l + M))) ;
 Schema lowered_spectrum (s : Scalar) (z : InGraphSpectrum E A (creal E s)) : InGraphSpectrum E H (creal E (s - M)) :=
   (fn (r : InGraphResolvent E H (creal E (s - M))) => (z (transport Scalar (y. InGraphResolvent E A (creal E y)) ((s - M) + M) s (calc (s - M) + M = s by algebra) (raised_resolvent em E h uc n nq ucp M M0 dm im d i H sH dH bH S g (s - M) r)))) ;
 Section (t : (rel (ring (RealField E)))) (t0 : (fle (RealField E) (rzero (ring (RealField E))) t)) ;
