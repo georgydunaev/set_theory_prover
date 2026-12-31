@@ -1,4 +1,4 @@
-# program/mktds/mktds_two_sequences.ML, mktds_formula_levels.ML, mktds_quantifier_prefix.ML, mktds_prefix_truth.ML
+# program/mktds/mktds_two_sequences.ML, mktds_formula_levels.ML, mktds_quantifier_prefix.ML, mktds_prefix_truth.ML, mktds_evaluation_formulas.ML, mktds_evaluation_steps.ML, mktds_evaluation_joins.ML, mktds_evaluation_values.ML, mktds_evaluation_conditions.ML, mktds_values_agreement.ML, mktds_evaluation_truth.ML, mktds_evaluation_bounded.ML, mktds_evaluation_levels.ML, mktds_sigma_truth.ML, mktds_variable_lists.ML, mktds_variable_list_values.ML, mktds_sigma_truth_in_arithmetic.ML
 
 The levels Σₙ and Πₙ of the formulas of Peano arithmetic, and formulas with n quantifiers that alternate. They serve the truth definition for Σₙ formulas.
 
@@ -23,3 +23,30 @@ The levels Σₙ and Πₙ of the formulas of Peano arithmetic, and formulas wit
 - The theorem about wins does not mention what the formula f says. `movesDecide` is its hypothesis: for each choice of the moves, f is true exactly if the list of the moves is in
   the set x. A set x of points stands for this property, because the classes of wins have sets as members.
 - `[WHY]` In `movesDecide` the value v of the list is a variable with the condition `hasValue`: an assignment may give no value to a variable (∅), and then the list has none.
+
+## Evaluations
+
+- An entry ((x, e), (s, b)) says: the term or formula with the number x has at the list e, with the moves s, the value b. An evaluation is a finite set in which each entry
+  comes from others by one of 20 rules.
+- `[WHY]` x and e are one pair, because the truth formula has one free variable `n_` for both. So `code_for_term` serves here as it does for the other truth definition.
+- `[WHY]` The rules are written once and read twice, for terms of PA (`in_pa`) and for points of an extension (`in_points`). Two lists could differ in one place without notice.
+- `[WHY]` All quantifiers of `code_evaluation` have the bound c_, a part of the certificate that no entry exceeds, because the parts of an entry are not greater than the entry. So the
+  formula is bounded, and `code_true_after` is Σ₁.
+- `[WHY]` The rules for quantifiers give only the value 1. A formula with unbounded quantifiers that is false has no entry at all; the value 0 is needed only under → and for
+  bounded formulas.
+- `[WHY]` One move is a list of values for a whole block of equal quantifiers. A move is passed when the formula does not begin with its quantifier. So a Σₙ formula with blocks
+  of any length needs only n moves, and also a formula with fewer blocks is read by the same formula.
+- `[WHY]` For ∀ there is a rule for a move that is no pair: a list that ends before the block does. It gives the value 1, so such a move of ∀ loses the game and does no harm.
+- `[WHY]` The entries for a bounded quantifier can be nonstandardly many. `all_have_one_evaluation` joins their evaluations by an induction inside the extension.
+- `[WHY]` The readings of the step formulas are proved once for a variable assignment (`evaluation_reading`). A reading at each use took about 30 seconds.
+
+## Truth
+
+- `givesValuesOf(h, e, s)` connects a list e, a point that may be nonstandard, with an assignment s. At a name that is not in the list the value is 0.
+- `levels_are_won`: a Σₙ formula is true exactly if its winning moves are a win. With `prefix_is_true_iff_win` this is what `sigma_truth(n)` says.
+- `[WHY]` The free variables of a formula c come into `sigma_truth(n)` by a term t of `variable_lists`. It has the quotation of each name and the variable itself, so PA ⊢ sigma_truth(n)(⌜c⌝, t) ↔ c is
+  a theorem with free variables, not one for each instance.
+- `[WHY]` `n_` is in no list: `code_for_term(A, b)` is ∀n_ (n_ = b → A), and a variable n_ in b would be bound. `lists_cover_formulas` shows that this is the only restriction.
+- `[WHY]` `true_for_all_values`: a formula with free variables is in the extension if it is true for all points in the place of the variables of a list. By induction on the list:
+  ∀y. c is then in the extension, and from it c.
+- `[WHY]` `list_induction` is proved in its file and not with `K.least_induction`: that a longer list is a set needs that y has a quotation.
