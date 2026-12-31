@@ -1,0 +1,110 @@
+# texts/functional_analysis/position_momentum.obt
+# Exercise 2.99 of the lecture notes, in general form: position and momentum on a space E of classes of functions on the line.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020).
+#
+# How to read the names (IsCanonicalDomain: weyl_corollary.obt; generatedSpace: generated_core.obt; HasGoodSlope p p', p' is the derivative of p: product_slopes.obt):
+#   T p                       the class of the function p, a vector of E
+#   Lt p                      p is a smooth function of the chosen kind, for example with compact support
+#   smoothClasses T Lt        the vectors T p with Lt p
+#   HasPositionMomentum       there are self-adjoint P and Q on E with P(T p) = - i T p' and Q(T p) = T(x p) for the functions p with Lt p. The span of these classes
+#                             is dense, P and Q are essentially self-adjoint on it, P Q - Q P = - i there, and e^(itP), e^(itQ) have the Weyl relation
+# Proved:
+# - position_momentum_from_laws: E has this property, if the translations and the multiplications by e^(itx) are unitary groups on E and act on these classes as expected.
+#
+# [WHY] The premises on E are laws about classes only, so that the integral does not occur here. For L^2 they are proved in position_momentum_l2.obt.
+use "generated_core.obt" ;
+
+Section (E : InnerProductSpace) (T : (Pi (p : (Pi (x : el (Rx E)) -> el (Rx E))) -> el (vectors E))) (Lt : (Pi (p : (Pi (x : el (Rx E)) -> el (Rx E))) -> prop)) ;
+open inner_signs E ;
+let RealMap := (Pi (x : Real) -> Real) ;
+# Example: for L^2(R) and Lt the smooth functions of compact support, the class of a hump.
+# Counterexample: for the same T and Lt the class of the function that is 1 on [0, 1] and 0 elsewhere.
+abbrevTerm smoothClasses : (Pi (v : Vec) -> prop) := (fn (v : Vec) => (Exists (p : RealMap) * Both (Lt p) (v = T p))) ;
+let Gen := (smoothClasses E T Lt) ;
+let S := (generatedSpace E Gen) ;
+Schema smooth_class_intro (p : RealMap) (k : Lt p) : Gen (T p) := (exists_intro (q. Both (Lt q) (T p = T q)) p (both (Lt p) (T p = T p) k (refl (T p)))) ;
+Schema smooth_class_in_span (p : RealMap) (k : Lt p) : S (T p) := (generator_in_span E Gen (T p) (smooth_class_intro E T Lt p k)) ;
+Schema smooth_class_elim (D : (Pi (v : Vec) -> prop)) (h : (Forall (p : RealMap) (k : Lt p) -> D (T p))) (v : Vec) (g : Gen v) : D v :=
+  (exists_elim (p. a. transport Vec (z. D z) (T p) v (eq_sym Vec v (T p) (snd a)) (h p (fst a))) g) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (i : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E i)
+  (one : Id (rel (cf_ring (field_of E))) ((cf_real (field_of E)) (rone (ring (cf_reals (field_of E))))) (rone (cf_ring (field_of E))))
+  (Co Si : (Pi (x : el (Rx E)) -> el (Rx E))) (T : (Pi (p : (Pi (x : el (Rx E)) -> el (Rx E))) -> el (vectors E))) (Lt : (Pi (p : (Pi (x : el (Rx E)) -> el (Rx E))) -> prop)) ;
+open inner_signs E ;
+let RealMap := (Pi (x : Real) -> Real) ;
+let Fam := (Pi (t : Real) -> Operator E) ;
+let N := (normedFrom E n nq) ;
+let Gen := (smoothClasses E T Lt) ;
+let S := (generatedSpace E Gen) ;
+let IsMomentum P := (Forall (p p' : RealMap) (k : Lt p) (k' : Lt p') (g : HasGoodSlope Reals p p') -> P (T p) (- (i \Scaling T p'))) ;
+let IsPosition Q := (Forall (p : RealMap) (k : Lt p) -> Q (T p) (T (fn (x : Real) => x *_R p x))) ;
+let Weyl U V := (HasWeylRelation Reals N (fn (x : Vec) => i \Scaling x) Co Si U V) ;
+let Good P Q := (Both (IsCanonicalDomain E n nq i P Q S) (Both (IsMomentum P) (IsPosition Q))) ;
+let Pair U V := (Exists (gU : IsUnitaryFlow E n nq U) * (Exists (gV : IsUnitaryFlow E n nq V) * Good (generatorGraph E n nq U gU i u one) (generatorGraph E n nq V gV i u one))) ;
+# Example: L^2(R) with the smooth functions of compact support (position_momentum_l2.obt).
+# Counterexample: C^n, as P Q - Q P = - i has no solution in matrices: the trace of the left side is 0.
+abbrevFm HasPositionMomentum := (Exists (U V : Fam) * Both (Weyl U V) (Pair U V)) ;
+Schema momentum_value (y : Vec) : i \Scaling (- y) = - (i \Scaling y) := (group_hom_neg (vectors E) (vectors E) (v. i \Scaling v) (v. z. scale_sum_of_vectors E i v z) y) ;
+Schema position_value (y : Vec) : i \Scaling (- (i \Scaling y)) = y :=
+  (calc i \Scaling (- (i \Scaling y)) = - (i \Scaling (i \Scaling y)) by momentum_value E n nq i u one Co Si T Lt (i \Scaling y) = - (complex (-_R 1_R) \Scaling y) by imaginary_twice E i u y
+    = - (- y) by opposite_multiple_value E y = y by algebra) ;
+Schema canonical_flows_intro (U V : Fam) (gU : IsUnitaryFlow E n nq U) (gV : IsUnitaryFlow E n nq V)
+  (g : Good (generatorGraph E n nq U gU i u one) (generatorGraph E n nq V gV i u one)) : Pair U V :=
+  (exists_intro (gU. (Exists (gV : IsUnitaryFlow E n nq V) * Good (generatorGraph E n nq U gU i u one) (generatorGraph E n nq V gV i u one))) gU
+    (exists_intro (gV. Good (generatorGraph E n nq U gU i u one) (generatorGraph E n nq V gV i u one)) gV g)) ;
+Schema position_momentum_intro (U V : Fam) (w : Weyl U V) (g : Pair U V) : HasPositionMomentum E n nq i u one Co Si T Lt :=
+  (exists_intro (U. (Exists (V : Fam) * Both (Weyl U V) (Pair U V))) U (exists_intro (V. Both (Weyl U V) (Pair U V)) V (both (Weyl U V) (Pair U V) w g))) ;
+Section (em : ExcludedMiddle) (h : HilbertSpace E) (cc : CountableChoice (Path Reals (normedFrom E n nq))) (us : UniqueChoice Real Vec)
+  (uc : UniqueChoice (Sigma (t : Real) * el (vectors E)) (el (vectors E))) (cs : IsCosineSine Reals Co Si) (uv : UniqueChoice Vec Vec)
+  (U V : (Pi (t : Real) -> Operator E)) (gU : IsUnitaryFlow E n nq U) (gV : IsUnitaryFlow E n nq V)
+  (w : HasWeylRelation Reals (normedFrom E n nq) (fn (x : Vec) => i \Scaling x) Co Si U V)
+  (fc : HasFactorsIn Reals Co Si Lt) (sl : HasSlopesIn Reals Co Si Lt) (sh : HasShiftsIn Reals Co Si Lt)
+  (p0 : (Pi (x : Real) -> Real)) (k0 : Lt p0) (dn : MeetsEachBall Reals (normedFrom E n nq) (fn (x : Vec) => (generatedSpace E (smoothClasses E T Lt)) x))
+  (mU : (Forall (p : (Pi (x : Real) -> Real)) (k : Lt p) (d : Real) -> (U d) (T p) = T (fn (x : Real) => p (x +_R d))))
+  (mV : (Forall (p : (Pi (x : Real) -> Real)) (k : Lt p) (d : Real) -> (V d) (T p) = T (fn (x : Real) => Co (d *_R x) *_R p x) + i \Scaling T (fn (x : Real) => Si (d *_R x) *_R p x)))
+  (sU : (Forall (p p' : (Pi (x : Real) -> Real)) (k : Lt p) (k' : Lt p') (g : HasGoodSlope Reals p p') -> HasSlope0 Reals (normedFrom E n nq) U (T p) (- (T p'))))
+  (sV : (Forall (p : (Pi (x : Real) -> Real)) (k : Lt p) -> HasSlope0 Reals (normedFrom E n nq) V (T p) (- (i \Scaling T (fn (x : Real) => x *_R p x))))) ;
+let P := (generatorGraph E n nq U gU i u one) ;
+let Q := (generatorGraph E n nq V gV i u one) ;
+let xt p := (fn (x : Real) => x *_R p x) ;
+Schema place_times_in (p : RealMap) (k : Lt p) : Lt (xt p) := ((fc (fn (x : Real) => x) p) (place_is_factor Reals Co Si) k) ;
+let SlopeU v := (Exists (y : Vec) * Both (S y) (HasSlope0 Reals N U v y)) ;
+let SlopeV v := (Exists (y : Vec) * Both (S y) (HasSlope0 Reals N V v y)) ;
+Schema momentum_slope_in_span (p : RealMap) (k : Lt p) : SlopeU (T p) :=
+  (exists_elim (p'. a. exists_intro (y. Both (S y) (HasSlope0 Reals N U (T p) y)) (- (T p')) (both (S (- (T p'))) (HasSlope0 Reals N U (T p) (- (T p')))
+    (span_has_opposite E Gen (T p') (smooth_class_in_span E T Lt p' (fst a))) (sU p p' k (fst a) (snd a)))) (sl p k)) ;
+Schema position_slope_in_span (p : RealMap) (k : Lt p) : SlopeV (T p) :=
+  (exists_intro (y. Both (S y) (HasSlope0 Reals N V (T p) y)) (- (i \Scaling T (xt p))) (both (S (- (i \Scaling T (xt p)))) (HasSlope0 Reals N V (T p) (- (i \Scaling T (xt p))))
+    (span_has_opposite E Gen (i \Scaling T (xt p)) (span_has_multiple E Gen i (T (xt p)) (smooth_class_in_span E T Lt (xt p) (place_times_in E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV p k)))) (sV p k))) ;
+Schema momentum_slopes_in_span : HasSpanSlopes E n nq Gen U := (fn (v : Vec) (g : Gen v) => smooth_class_elim E T Lt (fn (v : Vec) => SlopeU v) (fn (p : RealMap) (k : Lt p) => momentum_slope_in_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV p k) v g) ;
+Schema position_slopes_in_span : HasSpanSlopes E n nq Gen V := (fn (v : Vec) (g : Gen v) => smooth_class_elim E T Lt (fn (v : Vec) => SlopeV v) (fn (p : RealMap) (k : Lt p) => position_slope_in_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV p k) v g) ;
+Schema translations_keep_span : KeepsSpan E n nq Gen U :=
+  (fn (d : Real) (v : Vec) (g : Gen v) => smooth_class_elim E T Lt (fn (v : Vec) => S ((U d) v))
+    (fn (p : RealMap) (k : Lt p) => transport Vec (z. S z) (T (fn (x : Real) => p (x +_R d))) ((U d) (T p)) (eq_sym Vec ((U d) (T p)) (T (fn (x : Real) => p (x +_R d))) (mU p k d))
+      (smooth_class_in_span E T Lt (fn (x : Real) => p (x +_R d)) (sh d p k))) v g) ;
+let cp d p := (fn (x : Real) => Co (d *_R x) *_R p x) ;
+let sp d p := (fn (x : Real) => Si (d *_R x) *_R p x) ;
+Schema wave_class_in_span (d : Real) (p : RealMap) (k : Lt p) : S (T (cp d p) + i \Scaling T (sp d p)) :=
+  (span_has_sum E Gen (T (cp d p)) (i \Scaling T (sp d p)) (smooth_class_in_span E T Lt (cp d p) ((fc (fn (x : Real) => Co (d *_R x)) p) (cosine_is_factor Reals Co Si d) k))
+    (span_has_multiple E Gen i (T (sp d p)) (smooth_class_in_span E T Lt (sp d p) ((fc (fn (x : Real) => Si (d *_R x)) p) (sine_is_factor Reals Co Si d) k)))) ;
+Schema waves_keep_span : KeepsSpan E n nq Gen V :=
+  (fn (d : Real) (v : Vec) (g : Gen v) => smooth_class_elim E T Lt (fn (v : Vec) => S ((V d) v))
+    (fn (p : RealMap) (k : Lt p) => transport Vec (z. S z) (T (cp d p) + i \Scaling T (sp d p)) ((V d) (T p)) (eq_sym Vec ((V d) (T p)) (T (cp d p) + i \Scaling T (sp d p)) (mV p k d))
+      (wave_class_in_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV d p k)) v g) ;
+Schema smooth_canonical_domain : IsCanonicalDomain E n nq i P Q S :=
+  (generated_canonical_domain em E h n nq i u one cc us uc Co Si cs U V gU gV w Gen (T p0) (smooth_class_intro E T Lt p0 k0) dn (momentum_slopes_in_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV) (translations_keep_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV)
+    (position_slopes_in_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV) (waves_keep_span E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV) uv) ;
+Schema momentum_on_classes : IsMomentum P := (fn (p p' : RealMap) (k : Lt p) (k' : Lt p') (g : HasGoodSlope Reals p p') =>
+  transport Vec (z. P (T p) z) (i \Scaling (- (T p'))) (- (i \Scaling T p')) (momentum_value E n nq i u one Co Si T Lt (T p')) (generator_pair E n nq U gU i u one (T p) (- (T p')) (sU p p' k k' g))) ;
+Schema position_on_classes : IsPosition Q := (fn (p : RealMap) (k : Lt p) =>
+  transport Vec (z. Q (T p) z) (i \Scaling (- (i \Scaling T (xt p)))) (T (xt p)) (position_value E n nq i u one Co Si T Lt (T (xt p)))
+    (generator_pair E n nq V gV i u one (T p) (- (i \Scaling T (xt p))) (sV p k))) ;
+Schema smooth_pair_is_good : Good P Q :=
+  (both (IsCanonicalDomain E n nq i P Q S) (Both (IsMomentum P) (IsPosition Q)) (smooth_canonical_domain E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV)
+    (both (IsMomentum P) (IsPosition Q) (momentum_on_classes E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV) (position_on_classes E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV))) ;
+# See the head of the file.
+Schema position_momentum_from_laws : HasPositionMomentum E n nq i u one Co Si T Lt :=
+  (position_momentum_intro E n nq i u one Co Si T Lt U V w (canonical_flows_intro E n nq i u one Co Si T Lt U V gU gV (smooth_pair_is_good E n nq i u one Co Si T Lt em h cc us uc cs uv U V gU gV w fc sl sh p0 k0 dn mU mV sU sV))) ;
+End ;
+End ;
