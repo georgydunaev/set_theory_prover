@@ -608,6 +608,7 @@ functional_analysis/functional_on_pairs | Functionals on L^1 give one functional
 functional_analysis/kernel_of_operator | An operator from L^1 to the bounded functions has a kernel
 functional_analysis/operator_of_kernel | A bounded measurable kernel gives an operator from L^1 to the bounded functions
 functional_analysis/kernel_unique | The kernel of an operator from L^1 is unique
+functional_analysis/complex_operator_kernel | The kernel of a complex operator from L^1 to the bounded functions
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
