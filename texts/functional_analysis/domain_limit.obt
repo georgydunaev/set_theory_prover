@@ -104,3 +104,102 @@ Schema cut_identity_changes (c : Real) (c0 : 0_R <=_R c) (r s : Real) : fabs Rea
 Schema cut_identity_continuous (c : Real) (c0 : 0_R <=_R c) : IsBoundedContinuous E (fn (r : Real) => clip Reals c r) :=
   (continuous_by_changes E (fn (r : Real) => clip Reals c r) 1_R (fst (fzero_lt_one Reals)) (fn (r s : Real) => cut_identity_changes E c c0 r s) c c0 (fn (r : Real) => clip_bounded Reals c c0 r)) ;
 End ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema vectors_come_back (x u p : Vec) : (x - u - p) + (p + u) = x := (calc (x - u - p) + (p + u) = x by algebra) ;
+Schema value_comes_back (z p b : Vec) : (z - p - b) + (p + b) = z := (calc (z - p - b) + (p + b) = z by algebra) ;
+Schema less_opposite (a b : Vec) : a - (- b) = a + b := (calc a - (- b) = a + b by algebra) ;
+Schema first_of_sum (a b x : Vec) (h : a + b = x) : a = x - b := (eq_trans Vec a (a + b - b) (x - b) (calc a = a + b - b by algebra) (eq_map Vec Vec (t. t - b) (a + b) x h)) ;
+Section (i : Complex) (u : IsImaginaryNumber E i) ;
+Schema imaginary_twice_removed (w b : Vec) : i \Scaling (vsub E w (i \Scaling b)) = i \Scaling w + b :=
+  proof
+    have a : i \Scaling (vsub E w (i \Scaling b)) = vsub E (i \Scaling w) (i \Scaling (i \Scaling b)) by group_hom_sub (vectors E) (vectors E) (r. i \Scaling r) (r. t. scale_sum_of_vectors E i r t) w (i \Scaling b)
+    have c : i \Scaling (i \Scaling b) = - b by eq_trans Vec (i \Scaling (i \Scaling b)) (complex (-_R 1_R) \Scaling b) (- b) (imaginary_twice E i u b) (opposite_by_one E b)
+    show i \Scaling (vsub E w (i \Scaling b)) = i \Scaling w + b by eq_trans Vec (i \Scaling (vsub E w (i \Scaling b))) (vsub E (i \Scaling w) (- b)) (i \Scaling w + b)
+      (eq_trans Vec (i \Scaling (vsub E w (i \Scaling b))) (vsub E (i \Scaling w) (i \Scaling (i \Scaling b))) (vsub E (i \Scaling w) (- b)) a (eq_map Vec Vec (z. vsub E (i \Scaling w) z) (i \Scaling (i \Scaling b)) (- b) c)) (less_opposite E (i \Scaling w) b)
+  qed ;
+End ;
+End ;
+
+# ---- the vectors of the domain ----
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (v : FadesAway E P) (nc : NestedComplete E) ;
+open inner_signs E ;
+Schema continuous_product_as_whole (g h : (Pi (r : Real) -> Real)) (kg : IsBoundedContinuous E g) (kh : IsBoundedContinuous E h) (G H : Operator E) (hG : IsWholeFunctionOf em E sup P p uc v g G) (hH : IsWholeFunctionOf em E sup P p uc v h H) : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => g r *_R h r) (fn (x : Vec) => G (H x)) :=
+  proof
+    obtain i where hi by snd kg
+    obtain j where hj by snd kh
+    show IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => g r *_R h r) (fn (x : Vec) => G (H x)) by whole_function_of_product em E sup P p uc v nc g h G H hG hH (fst kg) (fst kh) i j hi hj
+  qed ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (A : Relation E) (sa : SelfAdjointGraph E A) (o : DenseDomain E A) (f : IsSpectralFamilyOf E A P) (v : FadesAway E P) (nc : NestedComplete E) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let p := (fst (fst f)) ;
+let id := (fn (r : Real) => r) ;
+Section (x z : Vec) (a : A x z) ;
+Schema cut_operator_value (c : Real) (c0 : 0_R <=_R c) (J : Op) (hJ : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => clip Reals (c +_R 1_R) r) J) : (windowOf E P c) z = J ((windowOf E P c) x) :=
+  ((value_in_identity_graph em E sup P uc A sa o f x z a) c c0 J
+    (function_same_within em E sup P p uc v nc c (fn (r : Real) => clip Reals (c +_R 1_R) r) id J (hJ c) (fn (r : Real) (k : IsWithinOne Reals c r) => clip_between Reals (c +_R 1_R) r (fst k) (snd k)))) ;
+Section (g q : RealFun) (kg : IsBoundedContinuous E g) (e : (Forall (r : Real) -> g r *_R r =_R q r)) (G K : Op) (hG : IsWholeFunctionOf em E sup P p uc v g G) (hK : IsWholeFunctionOf em E sup P p uc v q K) ;
+Schema moved_on_window (c : Real) (c0 : 0_R <=_R c) : G ((windowOf E P c) z) = K ((windowOf E P c) x) :=
+  proof
+    let b := (c +_R 1_R)
+    let y := ((windowOf E P c) x)
+    let h := (fn (r : Real) => clip Reals b r)
+    have kh : IsBoundedContinuous E h by cut_identity_continuous E b (fle_trans Reals 0_R c b c0 (one_more Reals c))
+    obtain (J : Op) where hJ by continuous_function_exists em E sup P p uc v nc h kh
+    have m : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => g r *_R h r) (fn (x : Vec) => G (J x)) by continuous_product_as_whole em E sup P p uc v nc g h kg kh G J hG hJ
+    have m' : IsFunctionOf E P q c (fn (x : Vec) => G (J x)) by function_same_within em E sup P p uc v nc c (fn (r : Real) => g r *_R h r) q (fn (x : Vec) => G (J x)) (m c)
+      (fn (r : Real) (k : IsWithinOne Reals c r) => eq_trans Real (g r *_R h r) (g r *_R r) (q r) (eq_map Real Real (t. g r *_R t) (h r) r (clip_between Reals b r (fst k) (snd k))) (e r))
+    show G ((windowOf E P c) z) = K y by eq_trans Vec (G ((windowOf E P c) z)) (G (J y)) (K y) (eq_map Vec Vec (t. G t) ((windowOf E P c) z) (J y) (cut_operator_value em E sup P uc A sa o f v nc x z a c c0 J hJ))
+      (pieces_agree em E P p c c0 q sup uc (fn (x : Vec) => G (J x)) K m' (hK c) y (window_twice E P p c c0 x))
+  qed ;
+# See the head of the file.
+Schema value_moved : G z = K x :=
+  (windows_separate em E sup P p uc v (G z) (K x) (fn (c : Real) (c0 : 0_R <=_R c) =>
+    eq_trans Vec ((windowOf E P c) (G z)) (G ((windowOf E P c) z)) ((windowOf E P c) (K x)) (piece_keeps_window em E P p c c0 g G (hG c) z)
+      (eq_trans Vec (G ((windowOf E P c) z)) (K ((windowOf E P c) x)) ((windowOf E P c) (K x)) (moved_on_window em E sup P uc A sa o f v nc x z a g q kg e G K hG hK c c0)
+        (eq_sym Vec ((windowOf E P c) (K x)) (K ((windowOf E P c) x)) (piece_keeps_window em E P p c c0 q K (hK c) x))))) ;
+End ;
+Section (i : Complex) (u : IsImaginaryNumber E i) (S B : Op) (hS : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => bellSlope Reals r) S) (hB : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => bellCurve Reals r) B) ;
+let y := (vsub E z (i \Scaling x)) ;
+let T := (fn (x : Vec) => complex 1_R \Scaling x + complex (gneg R 1_R) \Scaling (B x)) ;
+Schema rest_of_bell : IsWholeFunctionOf em E sup P p uc v (fn (r : Real) => 1_R +_R (gneg R 1_R) *_R bellCurve Reals r) T :=
+  (whole_function_of_sum em E sup P p uc v nc (fn (r : Real) => 1_R) (fn (r : Real) => (gneg R 1_R) *_R bellCurve Reals r) (fn (x : Vec) => complex 1_R \Scaling x) (fn (x : Vec) => complex (gneg R 1_R) \Scaling (B x)) (constant_whole em E sup P p uc v 1_R) (fn (c : Real) => function_of_multiple E P c (gneg R 1_R) (fn (r : Real) => bellCurve Reals r) B (hB c) p)) ;
+Schema rest_of_bell_value (w : Vec) : T w = vsub E w (B w) :=
+  (eq_trans Vec (complex 1_R \Scaling w + complex (gneg R 1_R) \Scaling (B w)) (w + complex (gneg R 1_R) \Scaling (B w)) (vsub E w (B w)) (eq_map Vec Vec (t. t + complex (gneg R 1_R) \Scaling (B w)) (complex 1_R \Scaling w) w (scale_one E w)) (added_opposite E w (B w))) ;
+Schema slope_at_value : S z = vsub E x (B x) :=
+  (eq_trans Vec (S z) (T x) (vsub E x (B x)) (value_moved em E sup P uc A sa o f v nc x z a (fn (r : Real) => bellSlope Reals r) (fn (r : Real) => 1_R +_R (gneg R 1_R) *_R bellCurve Reals r) (bell_slope_continuous E) (fn (r : Real) => slope_times_number Reals r) S T hS (rest_of_bell em E sup P uc A sa o f v nc x z a i u S B hS hB))
+    (rest_of_bell_value em E sup P uc A sa o f v nc x z a i u S B hS hB x)) ;
+Schema bell_at_value : B z = S x :=
+  (value_moved em E sup P uc A sa o f v nc x z a (fn (r : Real) => bellCurve Reals r) (fn (r : Real) => bellSlope Reals r) (bell_continuous E) (fn (r : Real) => bell_times_number Reals r) B S hB hS) ;
+Schema whole_at_difference (g : RealFun) (G : Op) (hG : IsWholeFunctionOf em E sup P p uc v g G) (s t : Vec) : G (vsub E s (i \Scaling t)) = vsub E (G s) (i \Scaling (G t)) :=
+  (eq_trans Vec (G (vsub E s (i \Scaling t))) (vsub E (G s) (G (i \Scaling t))) (vsub E (G s) (i \Scaling (G t))) (symmetric_sub E G (whole_symmetric em E sup P p uc v nc g G hG) s (i \Scaling t))
+    (eq_map Vec Vec (k. vsub E (G s) k) (G (i \Scaling t)) (i \Scaling (G t)) (symmetric_multiples E G (whole_symmetric em E sup P p uc v nc g G hG) i t))) ;
+# See the head of the file.
+Schema domain_vector : S y + i \Scaling (B y) = x :=
+  proof
+    have e1 : S y = vsub E (vsub E x (B x)) (i \Scaling (S x)) by eq_trans Vec (S y) (vsub E (S z) (i \Scaling (S x))) (vsub E (vsub E x (B x)) (i \Scaling (S x))) (whole_at_difference em E sup P uc A sa o f v nc x z a i u S B hS hB (fn (r : Real) => bellSlope Reals r) S hS z x)
+      (eq_map Vec Vec (t. vsub E t (i \Scaling (S x))) (S z) (vsub E x (B x)) (slope_at_value em E sup P uc A sa o f v nc x z a i u S B hS hB))
+    have e2 : B y = vsub E (S x) (i \Scaling (B x)) by eq_trans Vec (B y) (vsub E (B z) (i \Scaling (B x))) (vsub E (S x) (i \Scaling (B x))) (whole_at_difference em E sup P uc A sa o f v nc x z a i u S B hS hB (fn (r : Real) => bellCurve Reals r) B hB z x)
+      (eq_map Vec Vec (t. vsub E t (i \Scaling (B x))) (B z) (S x) (bell_at_value em E sup P uc A sa o f v nc x z a i u S B hS hB))
+    have e3 : i \Scaling (B y) = i \Scaling (S x) + B x by eq_trans Vec (i \Scaling (B y)) (i \Scaling (vsub E (S x) (i \Scaling (B x)))) (i \Scaling (S x) + B x) (eq_map Vec Vec (t. i \Scaling t) (B y) (vsub E (S x) (i \Scaling (B x))) e2) (imaginary_twice_removed E i u (S x) (B x))
+    show S y + i \Scaling (B y) = x by eq_trans Vec (S y + i \Scaling (B y)) (vsub E (vsub E x (B x)) (i \Scaling (S x)) + (i \Scaling (S x) + B x)) x (eq_map2 Vec Vec Vec (s. t. s + t) (S y) (vsub E (vsub E x (B x)) (i \Scaling (S x))) (i \Scaling (B y)) (i \Scaling (S x) + B x) e1 e3) (vectors_come_back E x (B x) (i \Scaling (S x)))
+  qed ;
+# the same with the functions times r gives A x
+Schema domain_value : vsub E y (B y) + i \Scaling (S y) = z :=
+  proof
+    have e1 : i \Scaling (S y) = vsub E (i \Scaling x) (i \Scaling (i \Scaling (B y))) by eq_trans Vec (i \Scaling (S y)) (i \Scaling (vsub E x (i \Scaling (B y)))) (vsub E (i \Scaling x) (i \Scaling (i \Scaling (B y))))
+      (eq_map Vec Vec (t. i \Scaling t) (S y) (vsub E x (i \Scaling (B y))) (first_of_sum E (S y) (i \Scaling (B y)) x (domain_vector em E sup P uc A sa o f v nc x z a i u S B hS hB)))
+      (group_hom_sub (vectors E) (vectors E) (r. i \Scaling r) (r. t. scale_sum_of_vectors E i r t) x (i \Scaling (B y)))
+    have e2 : i \Scaling (S y) = i \Scaling x + B y by eq_trans Vec (i \Scaling (S y)) (vsub E (i \Scaling x) (- (B y))) (i \Scaling x + B y) (eq_trans Vec (i \Scaling (S y)) (vsub E (i \Scaling x) (i \Scaling (i \Scaling (B y)))) (vsub E (i \Scaling x) (- (B y))) e1
+      (eq_map Vec Vec (t. vsub E (i \Scaling x) t) (i \Scaling (i \Scaling (B y))) (- (B y)) (eq_trans Vec (i \Scaling (i \Scaling (B y))) (complex (-_R 1_R) \Scaling (B y)) (- (B y)) (imaginary_twice E i u (B y)) (opposite_by_one E (B y))))) (less_opposite E (i \Scaling x) (B y))
+    show vsub E y (B y) + i \Scaling (S y) = z by eq_trans Vec (vsub E y (B y) + i \Scaling (S y)) (vsub E y (B y) + (i \Scaling x + B y)) z (eq_map Vec Vec (t. vsub E y (B y) + t) (i \Scaling (S y)) (i \Scaling x + B y) e2) (value_comes_back E z (i \Scaling x) (B y))
+  qed ;
+End ;
+End ;
+End ;
