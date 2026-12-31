@@ -5,7 +5,7 @@ State: measured, nothing built. Steps 3 and 4 wait for a decision, see "Decision
 
 ## Result
 
-A program written as a theory file takes 3 to 60 times as long as our Standard ML for the same work. Most of this comes from the translation
+A program written as a theory file takes 3 to 60 times as long as our Standard ML for the same work, when Poly/ML compiles both. Most of this comes from the translation
 (`program/obt/obt_extract.ML`), not from the language: with a better translation, tried out as an experiment, it is 1 to 6 times with Poly/ML.
 
 ## Measurements
@@ -25,12 +25,12 @@ except the SML of MKTD3 (below).
 
 - Median of 3 or 5 runs; the rows of `obt_type_checker.obt` and MKTDS are single runs, except the SML of MKTDS. The same run varies by up to a quarter, so small
   differences mean nothing. Below 0.1 seconds the percentages are rough.
-- **SML by hand**: `obt_type_checker.ML`; for NBGT and MKTDS a small reader of the same proof text (90 and 110 lines) that calls the pedestal for each step. For MKTDS
+- **SML by hand**: `obt_type_checker.ML`; for NBGT and MKTDS a small reader of the same proof text (about 90 and 140 lines) that calls the pedestal for each step. For MKTDS
   this reader looks each definition up in the pedestal, which has it already, and does not define it.
 - **Not a fair pair: MKTD3.** The SML is `VerifiedTheorems.verifyAll` with the definitions and axioms, already loaded, so it reads no text. The checker compares terms by another method than the prover.
 - **Left out**: BASE and MKTD1A, because their checkers have other rules than the pedestals (hypotheses, natural deduction), and MKTD2.
 - **Memory**: `hiobtt.obt` 18 MB in SML, 127 MB with Poly/ML. CakeML takes the heap that it is given (2 to 6 GB here).
-- **A common language**: the checker of NBGT written in Python in the same way takes 0.12 seconds with the start of Python, about as long as the experiment. SML compiled by MLton, a
+- **A common language**: the checker of NBGT written in Python in the same way (its axioms are read from a file) takes 0.12 seconds with the start of Python, about as long as the experiment. SML compiled by MLton, a
   compiler for fast programs, takes 0.01.
 
 ## Causes
