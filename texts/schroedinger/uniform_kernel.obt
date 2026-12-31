@@ -54,6 +54,9 @@ Schema step_weight_total (x y : Vec F) (H C : Scalar) (j : Has (fn (z : Vec F) =
       (fn (z : Vec F) => |w (z -_F x) - w (z -_F y)|) H (kernel_rows_moved em K complete F J S moves w w0 w1 p c x y H j))) ;
 Schema shift_has_gap (e : Vec F) : (Exists (H : Scalar) * Has (fn (z : Vec F) => |w z - w (z +_F e)|) H) :=
   (integral_has_abs em K complete (Vec F) Bump J S (fn (z : Vec F) => w z - w (z +_F e)) (1 - 1) (integral_is_difference em K complete (Vec F) Bump J S w 1 w1 (fn (z : Vec F) => w (z +_F e)) 1 (moves w 1 w1 e))) ;
+Schema average_from_kernel (f v : NumFun K (Vec F)) (h : IsKernelValue em K complete F J S moves (fn (x y : Vec F) => w (y -_F x)) f v) : IsMovingAverage em K complete F J S moves w f v :=
+  (fn (x : Vec F) => (integral_is_same em K complete (Vec F) Bump J S (fn (z : Vec F) => w ((z +_F x) -_F x) * f (z +_F x)) (v x) (moves (fn (y : Vec F) => w (y -_F x) * f y) (v x) (h x) x) (fn (z : Vec F) => w z * f (x +_F z))
+    (fn (z : Vec F) => (eq_trans (eq_map (a. w a * f (z +_F x)) (calc (z +_F x) -_F x =_F z by algebra)) (eq_map (a. w z * f a) (calc z +_F x =_F x +_F z by algebra)))))) ;
 Section (near : (Forall (x y : (el (vecs F))) -> |(p x) y - w (y -_F x)| <= c * w (y -_F x))) ;
 Schema kernel_step (g : NumFun K (Vec F)) (C : Scalar) (C0 : 0 <= C) (bg : (Forall (x : Vec F) -> |g x| <= C)) (u : NumFun K (Vec F)) (h : IsKernelValue em K complete F J S moves p g u) (x y : Vec F) (H : Scalar) (j : Has (fn (z : Vec F) => |w z - w (z +_F (x -_F y))|) H) : |u x - u y| <= C * ((c + c) + H) :=
   (integral_size_below em K complete (Vec F) Bump J S (fn (z : Vec F) => (p x) z * g z - (p y) z * g z) (fn (z : Vec F) => C * ((c * w (z -_F x) + c * w (z -_F y)) + |w (z -_F x) - w (z -_F y)|)) (u x - u y) (C * ((c + c) + H))
