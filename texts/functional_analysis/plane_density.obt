@@ -27,9 +27,9 @@ Schema large_number (b : Real) : (Exists (n : Nat) * b <=_R fnat Reals n) :=
 Schema zero_kept (N r x : Real) (l : N <=_R r) (a b : Real) (za : (Forall (k : r <=_R fabs Reals x) -> a =_R 0_R))
   (zb : (Forall (k : N <=_R fabs Reals x) -> b =_R 0_R)) (k : r <=_R fabs Reals x) : a =_R b :=
   (eq_trans Real a 0_R b (za k) (eq_sym Real b 0_R (zb (fle_trans Reals N r (fabs Reals x) l k)))) ;
-Schema near_both_bounded (f p : PlaneMap) (t : Tame f) (t' : Tame p) (N r H : Real) (l : N <=_R r) (z : VanishesBeyond Reals N f) (w : VanishesBeyond Reals r p)
+Schema near_both_bounded (f p : PlaneMap) (t : Tame f) (t' : Tame p) (N r H : Real) (r0 : 0_R <=_R r) (l : N <=_R r) (z : VanishesBeyond Reals N f) (w : VanishesBeyond Reals r p)
   (near : (Forall (x y : Real) -> fabs Reals (p x y -_R f x y) <=_R H)) : dsq E (Phi p) (Phi f) <=_R H *_R H *_R (Ar *_R (r *_R r)) :=
-  (phi_near E Phi Ar m p f t' t H r r near (fn (x y : Real) (k : r <=_R fabs Reals x) => zero_kept E Phi Ar m F h em complete N r x l (p x y) (f x y)
+  (phi_near E Phi Ar m p f t' t H r r r0 r0 near (fn (x y : Real) (k : r <=_R fabs Reals x) => zero_kept E Phi Ar m F h em complete N r x l (p x y) (f x y)
     ((fst w) x y) ((fst z) x y) k)
     (fn (x y : Real) (k : r <=_R fabs Reals y) => zero_kept E Phi Ar m F h em complete N r y l (p x y) (f x y) ((snd w) x y) ((snd z) x y) k)) ;
 Schema squared_grid_error (N s r : Real) (d e : Real) (k : d <=_R (N *_R finv Reals s +_R N *_R finv Reals s) *_R
@@ -47,7 +47,7 @@ Schema grid_sum_vector_near (f : PlaneMap) (t : Tame f) (N : Real) (i : IsTameBy
   (dsq_near_flip E (Phi (planeSum Reals F f s N (succ n))) (Phi f) e (squared_grid_error E Phi Ar m F h em complete N s (N +_R 1_R)
     (dsq E (Phi (planeSum Reals F f s N (succ n))) (Phi f)) e
     (near_both_bounded E Phi Ar m F h em complete f (planeSum Reals F f s N (succ n)) t t' N (N +_R 1_R) (N *_R finv Reals s +_R N *_R finv Reals s)
-      (fle_add_nonneg Reals N 1_R (one_at_least_zero Reals)) (snd (snd (snd i)))
+      (fadd_nonneg Reals N 1_R (fst i) (one_at_least_zero Reals)) (fle_add_nonneg Reals N 1_R (one_at_least_zero Reals)) (snd (snd (snd i)))
       (plane_sum_vanishes Reals F h s N s1 (fst i) f (snd (snd (snd i))) (succ n))
         (fn (x y : Real) => plane_sum_near Reals F h s N s1 (fst i) f (snd (snd (snd i))) N (fst i) (fst (snd i)) n big x y)) a)) ;
 Section (Ok : (Pi (b c : el (Rx E)) -> prop)) ;
@@ -78,7 +78,7 @@ Schema cut_vector_near (f : PlaneMap) (t : Tame f) (N : Real) (i : IsTameBy Real
   (a : N *_R N *_R (Ar *_R N) *_R (d +_R d) <=_R e) : dsq E (Phi f) (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) <=_R e :=
   (dsq_near_flip E (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) (Phi f) e
     (fle_trans Reals (dsq E (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) (Phi f)) (N *_R N *_R (Ar *_R (N *_R (d +_R d)))) e
-    (phi_near E Phi Ar m (fn (x y : Real) => f x y *_R (Cut d d0) y) f (cut_tame Reals F h d d0 f t) t N N (d +_R d)
+    (phi_near E Phi Ar m (fn (x y : Real) => f x y *_R (Cut d d0) y) f (cut_tame Reals F h d d0 f t) t N N (d +_R d) (fst i) (fadd_nonneg Reals d d (fst d0) (fst d0))
       (fn (x y : Real) => cut_change Reals F h d d0 (f x y) N y ((fst (snd (snd i))) x y))
       (fn (x y : Real) (k : N <=_R fabs Reals x) => cut_keeps_zero Reals F h d d0 (f x y) ((Cut d d0) y) ((fst (snd (snd (snd i)))) x y k))
       (fn (x y : Real) (k : d +_R d <=_R fabs Reals y) => cut_keeps_far Reals F h d d0 (f x y) y k))
@@ -90,7 +90,7 @@ Schema cut_near (f : PlaneMap) (t : Tame f) (e : Real) (e0 : pos E e) :
     obtain N where i : IsTameBy Reals N f by t
     let B := (N *_R N *_R (Ar *_R N))
     have B0 : 0_R <=_R B by fmul_nonneg Reals (N *_R N) (Ar *_R N) (fsquare_nonneg Reals N) (fmul_nonneg Reals Ar N (fst m) (fst i))
-    obtain d where a : Both (pos E d) (B *_R (d +_R d) <=_R e) by strip_width Reals F h B e B0 e0
+    obtain d where a : Both (pos E d) (B *_R (d +_R d) <=_R e) by strip_width Reals B e B0 e0
     let d0 := (fst a)
     show (Exists (d : Real) * (Exists (d0 : pos E d) * dsq E (Phi f) (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) <=_R e)) by exists_intro
       (d. (Exists (d0 : pos E d) * dsq E (Phi f) (Phi (fn (x y : Real) => f x y *_R (Cut d d0) y)) <=_R e)) d
@@ -123,11 +123,11 @@ End ;
 # Example: Phi f = the class of f in L^2(R^2): the class of f(y, x).
 abbrevTerm swappedMap : (Pi (f : PlaneMap) -> Vec) := (fn (f : PlaneMap) => Phi (fn (x y : Real) => f y x)) ;
 let Sw := (swappedMap E Phi Ar) ;
-Schema swapped_area_law (m : IsPlaneMap E Phi Ar) (H r r' : Real) (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
+Schema swapped_area_law (m : IsPlaneMap E Phi Ar) (H r r' : Real) (r0 : 0_R <=_R r) (r1 : 0_R <=_R r') (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
   (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R 0_R)) (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R 0_R))
     : sqnorm (Sw f) <=_R H *_R H *_R (Ar *_R (r *_R r')) :=
   (transport Real (w. sqnorm (Sw f) <=_R H *_R H *_R (Ar *_R w)) (r' *_R r) (r *_R r') (rmul_comm (ring Reals) r' r)
-    ((snd (snd m)) H r' r (fn (x y : Real) => f y x) (tame_swapped Reals f t) (fn (x y : Real) => b y x) (fn (x y : Real) => z' y x)
+    ((snd (snd m)) H r' r r1 r0 (fn (x y : Real) => f y x) (tame_swapped Reals f t) (fn (x y : Real) => b y x) (fn (x y : Real) => z' y x)
     (fn (x y : Real) => z y x))) ;
 Schema swapped_map_adds (m : IsPlaneMap E Phi Ar) (f g : PlaneMap) (t : Tame f) (t' : Tame g) : Sw (fn (x y : Real) => f x y +_R g x y) = Sw f + Sw g :=
   ((fst (fst (snd m))) (fn (x y : Real) => f y x) (fn (x y : Real) => g y x) (tame_swapped Reals f t) (tame_swapped Reals g t')) ;
@@ -135,7 +135,7 @@ Schema swapped_map_scales (m : IsPlaneMap E Phi Ar) (c : Real) (f : PlaneMap) (t
   ((snd (fst (snd m))) c (fn (x y : Real) => f y x) (tame_swapped Reals f t)) ;
 let Adds := (Forall (f g : PlaneMap) (t : Tame f) (t' : Tame g) -> Phi (fn (x y : Real) => f x y +_R g x y) = Phi f + Phi g) ;
 let Scales := (Forall (c : Real) (f : PlaneMap) (t : Tame f) -> Phi (fn (x y : Real) => c *_R f x y) = complex c \Scaling Phi f) ;
-let Area := (Forall (H r r' : Real) (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
+let Area := (Forall (H r r' : Real) (r0 : 0_R <=_R r) (r1 : 0_R <=_R r') (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
   (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R 0_R)) (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R 0_R))
     -> sqnorm (Phi f) <=_R H *_R H *_R (Ar *_R (r *_R r'))) ;
 Schema plane_map_intro (a : 0_R <=_R Ar) (b : Adds) (c : Scales) (d : Area) : IsPlaneMap E Phi Ar :=
@@ -150,9 +150,9 @@ let Sw := (swappedMap E Phi Ar) ;
 Schema swapped_plane_map : IsPlaneMap E Sw Ar :=
   (plane_map_intro E Sw Ar (fst m) (fn (f g : PlaneMap) (t : Tame f) (t' : Tame g) => swapped_map_adds E Phi Ar m f g t t')
     (fn (c : Real) (f : PlaneMap) (t : Tame f) => swapped_map_scales E Phi Ar m c f t)
-    (fn (H r r' : Real) (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
+    (fn (H r r' : Real) (r0 : 0_R <=_R r) (r1 : 0_R <=_R r') (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
       (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R 0_R))
-      (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R 0_R)) => swapped_area_law E Phi Ar m H r r' f t b z z')) ;
+      (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R 0_R)) => swapped_area_law E Phi Ar m H r r' r0 r1 f t b z z')) ;
 Section (F : (Pi (x : el (Rx E)) -> el (Rx E))) (h : IsHump (cf_reals (field_of E)) F) ;
 let First := (fn (b c : Real) => flt Reals 1_R (fabs Reals b)) ;
 let Second := (fn (b c : Real) => flt Reals 1_R (fabs Reals c)) ;

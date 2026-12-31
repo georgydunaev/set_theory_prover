@@ -97,7 +97,7 @@ Schema shift_near_line (h : Real) (h0 : 0_R <=_R h) (h1 : h <=_R 1_R) : dsq E ((
     (transport Vec (v. dsq E v (Phi (line h)) <=_R c *_R (h *_R h) *_R (c *_R (h *_R h)) *_R (Ar *_R (r *_R r))) (Phi (fn (x y : Real) => f (x +_R h) y))
       ((U h) (Phi f)) (eq_sym Vec ((U h) (Phi f)) (Phi (fn (x y : Real) => f (x +_R h) y)) (u h f tf))
       (phi_near E Phi Ar m (fn (x y : Real) => f (x +_R h) y) (line h) (tame_after_shift Reals h f tf) (tame_line E n nq Phi Ar m U u f g tf tg c q h)
-        (c *_R (h *_R h)) r r
+        (c *_R (h *_R h)) r r (fadd_nonneg Reals (M +_R L) 1_R (fadd_nonneg Reals M L (fst i) (fst j)) (one_at_least_zero Reals)) (fadd_nonneg Reals (M +_R L) 1_R (fadd_nonneg Reals M L (fst i) (fst j)) (one_at_least_zero Reals))
         (fn (x y : Real) => transport Real (w. fabs Reals w <=_R c *_R (h *_R h)) (f (x +_R h) y -_R f x y -_R h *_R g x y)
           (f (x +_R h) y -_R (f x y +_R h *_R g x y)) (gap_regrouped Reals (f (x +_R h) y) (f x y) (h *_R g x y)) (q x y h))
         (fn (x y : Real) (k : r <=_R fabs Reals x) => zeros_agree Reals (f (x +_R h) y) (f x y) (g x y) h
