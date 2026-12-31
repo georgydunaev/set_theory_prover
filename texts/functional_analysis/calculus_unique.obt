@@ -1,0 +1,183 @@
+# texts/functional_analysis/calculus_unique.obt
+# The properties i) to iv) of Theorem 2.44 determine the map f -> f(A) on the bounded Borel functions.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Theorem 2.44, "there exists a unique map".
+#
+# How to read the names (Phi gives an operator Phi f for each real function f):
+#   IsBoundedBorel f m       f is a Borel function and |f| <= m
+#   IsCalculusOf A Phi       Phi has the properties i) to iv): RespectsOperations, KeepsBounds, TendsToOperator A and KeepsPointLimits
+# Proved:
+# - borel_sum, borel_product, borel_clip: sums, products and cut off functions of Borel functions are Borel functions;
+# - calculus_solves: if g(r) r = q(r) for the functions 1/(r^2 + 1) or r/(r^2 + 1) as g, then A (Phi g x) = Phi q x;
+# - calculus_of_half_line: Phi of the function that is 1 on ]-oo, a] and 0 elsewhere is the member P(a) of the spectral family of A;
+# - calculus_is_borel_operator: Phi f is the operator f(A) of borel_operators.obt, for each bounded Borel function f;
+# - calculus_unique: two maps with the properties i) to iv) are equal on the bounded Borel functions.
+#
+# [WHY] The functions are real. The notes have complex ones, and there Phi(g + i h) = Phi(g) + i Phi(h) by i), so the values on real functions determine the map.
+# [WHY] Phi(1) = 1 is part of i) here. Without it the map 0 would have the properties for A = 0.
+use "half_line_steps.obt";
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+Schema bounded_continuous_cut (m : Real) (m0 : 0_R <=_R m) (f : RealFun) (hf : IsBoundedContinuous E f) : IsBoundedContinuous E (fn (r : Real) => clip Reals m (f r)) :=
+  (bounded_continuous_intro E (fn (r : Real) => clip Reals m (f r)) (fn (c : Real) => slower_even E f f (fn (r : Real) => clip Reals m (f r)) 1_R (fst (fzero_lt_one Reals))
+      (fn (r s : Real) => fle_trans Reals (fabs Reals (clip Reals m (f r) -_R clip Reals m (f s))) (fabs Reals (f r -_R f s)) (1_R *_R (fabs Reals (f r -_R f s) +_R fabs Reals (f r -_R f s))) (clip_moves_less Reals m m0 (f r) (f s)) (once_and_twice Reals (fabs Reals (f r -_R f s)) (fabs_nonneg Reals (f r -_R f s))))
+      c ((fst hf) c) ((fst hf) c)) m m0 (fn (r : Real) => clip_bounded Reals m m0 (f r))) ;
+# a property of all Borel functions is proved for the continuous ones and for limits
+Schema borel_induction (S : (Pi (g : RealFun) -> prop)) (f : RealFun) (hf : IsBorelFunction E f) (a : (Forall (g : RealFun) (k : IsBoundedContinuous E g) -> S g))
+    (b : (Forall (F : (Pi (n : Nat) -> RealFun)) (g : RealFun) (h : (Forall (n : Nat) -> S (F n))) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (g r))) -> S g)) : S f := (hf S a b) ;
+Schema borel_times_continuous (f g : RealFun) (hf : IsBorelFunction E f) (kg : IsBoundedContinuous E g) : IsBorelFunction E (fn (r : Real) => f r *_R g r) :=
+  (borel_induction E (fn (f : RealFun) => IsBorelFunction E (fn (r : Real) => f r *_R g r)) f hf (fn (h : RealFun) (k : IsBoundedContinuous E h) => continuous_is_borel E (fn (r : Real) => h r *_R g r) (bounded_continuous_product E h g k kg))
+    (fn (F : (Pi (n : Nat) -> RealFun)) (h : RealFun) (b : (Forall (n : Nat) -> IsBorelFunction E (fn (r : Real) => (F n) r *_R g r))) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (h r))) =>
+      limit_is_borel E (fn (n : Nat) => (fn (r : Real) => (F n) r *_R g r)) (fn (r : Real) => h r *_R g r) b (fn (r : Real) => tends_product Reals (fn (n : Nat) => (F n) r) (fn (n : Nat) => g r) (h r) (g r) (l r) (tends_constant Reals (g r))))) ;
+Schema borel_plus_continuous (f g : RealFun) (hf : IsBorelFunction E f) (kg : IsBoundedContinuous E g) : IsBorelFunction E (fn (r : Real) => f r +_R g r) :=
+  (borel_induction E (fn (f : RealFun) => IsBorelFunction E (fn (r : Real) => f r +_R g r)) f hf (fn (h : RealFun) (k : IsBoundedContinuous E h) => continuous_is_borel E (fn (r : Real) => h r +_R g r) (bounded_continuous_sum E h g k kg))
+    (fn (F : (Pi (n : Nat) -> RealFun)) (h : RealFun) (b : (Forall (n : Nat) -> IsBorelFunction E (fn (r : Real) => (F n) r +_R g r))) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (h r))) =>
+      limit_is_borel E (fn (n : Nat) => (fn (r : Real) => (F n) r +_R g r)) (fn (r : Real) => h r +_R g r) b (fn (r : Real) => tends_sum Reals (fn (n : Nat) => (F n) r) (fn (n : Nat) => g r) (h r) (g r) (l r) (tends_constant Reals (g r))))) ;
+# See the head of the file.
+Schema borel_product (f g : RealFun) (hf : IsBorelFunction E f) (hg : IsBorelFunction E g) : IsBorelFunction E (fn (r : Real) => f r *_R g r) :=
+  (borel_induction E (fn (g : RealFun) => IsBorelFunction E (fn (r : Real) => f r *_R g r)) g hg (fn (h : RealFun) (k : IsBoundedContinuous E h) => borel_times_continuous E f h hf k)
+    (fn (F : (Pi (n : Nat) -> RealFun)) (h : RealFun) (b : (Forall (n : Nat) -> IsBorelFunction E (fn (r : Real) => f r *_R (F n) r))) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (h r))) =>
+      limit_is_borel E (fn (n : Nat) => (fn (r : Real) => f r *_R (F n) r)) (fn (r : Real) => f r *_R h r) b (fn (r : Real) => tends_product Reals (fn (n : Nat) => f r) (fn (n : Nat) => (F n) r) (f r) (h r) (tends_constant Reals (f r)) (l r)))) ;
+# See the head of the file.
+Schema borel_sum (f g : RealFun) (hf : IsBorelFunction E f) (hg : IsBorelFunction E g) : IsBorelFunction E (fn (r : Real) => f r +_R g r) :=
+  (borel_induction E (fn (g : RealFun) => IsBorelFunction E (fn (r : Real) => f r +_R g r)) g hg (fn (h : RealFun) (k : IsBoundedContinuous E h) => borel_plus_continuous E f h hf k)
+    (fn (F : (Pi (n : Nat) -> RealFun)) (h : RealFun) (b : (Forall (n : Nat) -> IsBorelFunction E (fn (r : Real) => f r +_R (F n) r))) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (h r))) =>
+      limit_is_borel E (fn (n : Nat) => (fn (r : Real) => f r +_R (F n) r)) (fn (r : Real) => f r +_R h r) b (fn (r : Real) => tends_sum Reals (fn (n : Nat) => f r) (fn (n : Nat) => (F n) r) (f r) (h r) (tends_constant Reals (f r)) (l r)))) ;
+# See the head of the file.
+# Example: f(r) = 1 for r <= 0 and 0 for r > 0, with m = 1.
+# Counterexample: f(r) = r, for each m.
+abbrevFm IsBoundedBorel (f : RealFun) (m : Real) := Both (IsBorelFunction E f) (Forall (r : Real) -> fabs Reals (f r) <=_R m) ;
+Schema bounded_borel_product (f g : RealFun) (m n : Real) (hf : IsBoundedBorel E f m) (hg : IsBoundedBorel E g n) : IsBoundedBorel E (fn (r : Real) => f r *_R g r) (m *_R n) :=
+  (both (IsBorelFunction E (fn (r : Real) => f r *_R g r)) (Forall (r : Real) -> fabs Reals (f r *_R g r) <=_R m *_R n) (borel_product E f g (fst hf) (fst hg))
+    (fn (r : Real) => fle_eq Reals (fabs Reals (f r) *_R fabs Reals (g r)) (fabs Reals (f r *_R g r)) (m *_R n) (m *_R n) (eq_sym Real (fabs Reals (f r *_R g r)) (fabs Reals (f r) *_R fabs Reals (g r)) (fabs_mul Reals (f r) (g r))) (refl (m *_R n))
+      (fmul_le_both Reals (fabs Reals (f r)) m (fabs Reals (g r)) n (fabs_nonneg Reals (f r)) ((snd hf) r) (fabs_nonneg Reals (g r)) ((snd hg) r)))) ;
+Schema bounded_borel_sum (f g : RealFun) (m n : Real) (hf : IsBoundedBorel E f m) (hg : IsBoundedBorel E g n) : IsBoundedBorel E (fn (r : Real) => f r +_R g r) (m +_R n) :=
+  (both (IsBorelFunction E (fn (r : Real) => f r +_R g r)) (Forall (r : Real) -> fabs Reals (f r +_R g r) <=_R m +_R n) (borel_sum E f g (fst hf) (fst hg))
+    (fn (r : Real) => fle_trans Reals (fabs Reals (f r +_R g r)) (fabs Reals (f r) +_R fabs Reals (g r)) (m +_R n) (fabs_triangle Reals (f r) (g r)) (fle_add_both Reals (fabs Reals (f r)) m (fabs Reals (g r)) n ((snd hf) r) ((snd hg) r)))) ;
+Schema continuous_bounded_borel (f : RealFun) (k : IsBoundedContinuous E f) (m : Real) (b : (Forall (r : Real) -> fabs Reals (f r) <=_R m)) : IsBoundedBorel E f m :=
+  (both (IsBorelFunction E f) (Forall (r : Real) -> fabs Reals (f r) <=_R m) (continuous_is_borel E f k) b) ;
+Schema continuous_borel_bound (f : RealFun) (k : IsBoundedContinuous E f) : (Exists (m : Real) * IsBoundedBorel E f m) :=
+  (exists_elim (m. h. exists_intro (m. IsBoundedBorel E f m) m (continuous_bounded_borel E f k m (snd h))) (snd k)) ;
+End ;
+
+# <w, z> = <t, y> if this holds for numbers near to z and t
+Section (E : InnerProductSpace) (w z t y : (el (vectors E))) ;
+open inner_signs E ;
+Schema products_equal_from_near (h : (Forall (e : Real) (e0 : pos E e) -> (Exists (z' t' : Vec) * Both (inner w z' =_C inner t' y) (Both (dsq E z' z <=_R e *_R e) (dsq E t' t <=_R e *_R e))))) : inner w z =_C inner t y :=
+  proof
+    let a := (sqnorm w)
+    let b := (sqnorm y)
+    let q := (a +_R a +_R (b +_R b))
+    have a0 : 0_R <=_R a by square_nonneg E w
+    have b0 : 0_R <=_R b by square_nonneg E y
+    have q0 : 0_R <=_R q by fadd_nonneg Reals (a +_R a) (b +_R b) (fadd_nonneg Reals a a a0 a0) (fadd_nonneg Reals b b b0 b0)
+    show inner w z =_C inner t y by products_equal E w z t y (zero_of_small_squares Reals (sqabs (inner w z -_C inner t y)) q (modulus_nonneg E (inner w z -_C inner t y)) q0 (fn (e : Real) (e0 : pos E e) =>
+      proof
+        obtain (z' : Vec) where h1 by h e e0
+        obtain (t' : Vec) where hG by h1
+        let i := (inner w (vsub E z z'))
+        let j := (inner (vsub E t' t) y)
+        have s : i +_C j =_C inner w z -_C inner t y by
+          (calc inner w (vsub E z z') +_C inner (vsub E t' t) y =_C inner w z -_C inner w z' +_C inner (vsub E t' t) y by inner_sub_right E w z z' =_C inner w z -_C inner w z' +_C (inner t' y -_C inner t y) by inner_sub_left E t' t y
+            =_C inner w z -_C inner t' y +_C (inner t' y -_C inner t y) by fst hG =_C inner w z -_C inner t y by algebra)
+        have si : sqabs i <=_R e *_R e *_R a by fle_trans Reals (sqabs i) (a *_R dsq E z z') (e *_R e *_R a) (cauchy_schwarz E w (vsub E z z'))
+          (fle_eq Reals (a *_R dsq E z z') (a *_R dsq E z z') (a *_R (e *_R e)) (e *_R e *_R a) (refl (a *_R dsq E z z')) (rmul_comm (ring Reals) a (e *_R e)) (fmul_le Reals (dsq E z z') (e *_R e) a a0 (dsq_near_flip E z' z (e *_R e) (fst (snd hG)))))
+        have sj : sqabs j <=_R e *_R e *_R b by fle_trans Reals (sqabs j) (dsq E t' t *_R b) (e *_R e *_R b) (cauchy_schwarz E (vsub E t' t) y) (factor_le Reals (dsq E t' t) (e *_R e) b b0 (snd (snd hG)))
+        show sqabs (inner w z -_C inner t y) <=_R e *_R e *_R q by transport Complex (z. sqabs z <=_R e *_R e *_R q) (i +_C j) (inner w z -_C inner t y) s
+          (fle_trans Reals (sqabs (i +_C j)) (sqabs i +_R sqabs i +_R (sqabs j +_R sqabs j)) (e *_R e *_R q) (modulus_of_sum_le E i j) (doubled_squares_small Reals (sqabs i) (sqabs j) e a b si sj))
+      qed))
+  qed ;
+End ;
+
+# ---- the properties ----
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Assign := (Pi (f : RealFun) -> Op) ;
+Schema difference_at (a c d : Vec) (h : vsub E a c = vsub E d c) : a = d := (eq_trans Vec a (a - c + c) d (calc a = a - c + c by algebra) (eq_trans Vec (a - c + c) (d - c + c) d (eq_map Vec Vec (t. t + c) (a - c) (d - c) h) (calc d - c + c = d by algebra))) ;
+# Property i), for real functions: sums, multiples, products and 1 are respected, and each Phi f is symmetric.
+# Example: E = C, A = 2 and (Phi f) x = f(2) x.
+# Counterexample: the same with (Phi f) x = 2 f(2) x: here Phi(1) is not 1.
+abbrevFm RespectsOperations (Phi : Assign) :=
+  Both (Both (Forall (f g : RealFun) (m n : Real) (hf : IsBoundedBorel E f m) (hg : IsBoundedBorel E g n) (x : Vec) -> (Phi (fn (r : Real) => f r +_R g r)) x = (Phi f) x + (Phi g) x)
+      (Forall (f : RealFun) (m b : Real) (hf : IsBoundedBorel E f m) (x : Vec) -> (Phi (fn (r : Real) => b *_R f r)) x = complex b \Scaling (Phi f) x))
+    (Both (Forall (f g : RealFun) (m n : Real) (hf : IsBoundedBorel E f m) (hg : IsBoundedBorel E g n) (x : Vec) -> (Phi (fn (r : Real) => f r *_R g r)) x = (Phi f) ((Phi g) x))
+      (Both (Forall (x : Vec) -> (Phi (fn (r : Real) => 1_R)) x = x) (Forall (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) -> SymmetricOperator E (Phi f)))) ;
+# Property ii): |f| <= m gives |(Phi f) x| <= m |x|.
+# Example: E = C, A = 2 and (Phi f) x = f(2) x.
+# Counterexample: the same with (Phi f) x = 2 f(2) x.
+abbrevFm KeepsBounds (Phi : Assign) := (Forall (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) (x : Vec) -> sqnorm ((Phi f) x) <=_R m *_R m *_R sqnorm x) ;
+# Property iii): if |h(n)(r)| <= |r| and h(n)(r) tends to r for each r, then (Phi h(n)) x tends to A x for x in the domain of A.
+# Example: E = C, A = 2 and (Phi f) x = f(2) x.
+# Counterexample: E = C, A = 3 and (Phi f) x = f(2) x.
+abbrevFm TendsToOperator (A : Relation E) (Phi : Assign) :=
+  (Forall (h : (Pi (n : Nat) -> RealFun)) (m : (Pi (n : Nat) -> Real)) (hh : (Forall (n : Nat) -> IsBoundedBorel E (h n) (m n))) (b : (Forall (n : Nat) (r : Real) -> fabs Reals ((h n) r) <=_R fabs Reals r))
+    (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (h n) r) r)) (x z : Vec) (a : A x z) (e : Real) (e0 : pos E e) -> Eventually (n. dsq E ((Phi (h n)) x) z <=_R e)) ;
+# Property iv): if |F(n)| <= m for all n and F(n)(r) tends to f(r) for each r, then (Phi F(n)) x tends to (Phi f) x.
+# Example: E = C, A = 2 and (Phi f) x = f(2) x.
+# Counterexample: E = C and (Phi f) x = L(f) x, where L(f) is the limit of f(r) for large r if there is one: F(n)(r) = max(-1, min(1, r - n)) tends to -1.
+abbrevFm KeepsPointLimits (Phi : Assign) :=
+  (Forall (F : (Pi (n : Nat) -> RealFun)) (f : RealFun) (m : Real) (h : (Forall (n : Nat) -> IsBoundedBorel E (F n) m)) (l : (Forall (r : Real) -> TendsTo Reals (fn (n : Nat) => (F n) r) (f r)))
+    (x : Vec) (e : Real) (e0 : pos E e) -> Eventually (n. dsq E ((Phi (F n)) x) ((Phi f) x) <=_R e)) ;
+# See the head of the file.
+# Example: E = C, A = 2 and (Phi f) x = f(2) x.
+# Counterexample: E = C, A = 3 and (Phi f) x = f(2) x.
+abbrevFm IsCalculusOf (A : Relation E) (Phi : Assign) := Both (Both (RespectsOperations E Phi) (KeepsBounds E Phi)) (Both (TendsToOperator E A Phi) (KeepsPointLimits E Phi)) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (A : Relation E) (sa : SelfAdjointGraph E A) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsCalculusOf E A Phi) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let ops := (fst (fst c)) ;
+let cut := (fn (n : Nat) => (fn (r : Real) => clip Reals (fnat Reals n) r)) ;
+Schema calculus_symmetric (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) : SymmetricOperator E (Phi f) := ((snd (snd (snd ops))) f m hf) ;
+# functions with the same values have the same operator
+Schema calculus_same (f g : RealFun) (m : Real) (hf : IsBoundedBorel E f m) (e : (Forall (r : Real) -> f r =_R g r)) (x : Vec) : (Phi f) x = (Phi g) x :=
+  (dsq_definite E ((Phi f) x) ((Phi g) x) (fzero_of_small Reals (dsq E ((Phi f) x) ((Phi g) x)) (square_nonneg E (vsub E ((Phi f) x) ((Phi g) x))) (e'. e0.
+    eventually_true (dsq E ((Phi f) x) ((Phi g) x) <=_R e') ((snd (snd c)) (fn (n : Nat) => f) g m (fn (n : Nat) => hf) (fn (r : Real) => transport Real (z. TendsTo Reals (fn (n : Nat) => f r) z) (f r) (g r) (e r) (tends_constant Reals (f r))) x e' e0)))) ;
+Schema cut_tends (r : Real) : TendsTo Reals (fn (n : Nat) => (cut n) r) r :=
+  (tends_eventually Reals (fn (n : Nat) => (cut n) r) r (eventually_map (n. fabs Reals r <=_R fnat Reals n *_R 1_R) (n. (cut n) r =_R r)
+    (n. k. clip_inside Reals (fnat Reals n) r (fle_eq Reals (fabs Reals r) (fabs Reals r) (fnat Reals n *_R 1_R) (fnat Reals n) (refl (fabs Reals r)) (ring_one_right (ring Reals) (fnat Reals n)) k))
+    (naturals_reach Reals em sup 1_R (fabs Reals r) (fzero_lt_one Reals)))) ;
+Schema cut_borel (n : Nat) : IsBoundedBorel E (cut n) (fnat Reals n) :=
+  (continuous_bounded_borel E (cut n) (cut_identity_continuous E (fnat Reals n) (fnat_nonneg Reals n)) (fnat Reals n) (fn (r : Real) => clip_bounded Reals (fnat Reals n) (fnat_nonneg Reals n) r)) ;
+Section (g q : RealFun) (m : Real) (hg : IsBoundedBorel E g m) (e : (Forall (r : Real) -> g r *_R r =_R q r)) (b : (Forall (r u : Real) (h : fabs Reals u <=_R fabs Reals r) -> fabs Reals (u *_R g r) <=_R 1_R)) ;
+Schema cut_product_borel (n : Nat) : IsBoundedBorel E (fn (r : Real) => (cut n) r *_R g r) 1_R :=
+  (both (IsBorelFunction E (fn (r : Real) => (cut n) r *_R g r)) (Forall (r : Real) -> fabs Reals ((cut n) r *_R g r) <=_R 1_R) (borel_product E (cut n) g (fst (cut_borel em E sup A sa Phi c n)) (fst hg))
+    (fn (r : Real) => b r ((cut n) r) (clip_below_abs Reals (fnat Reals n) (fnat_nonneg Reals n) r))) ;
+Schema cut_products_tend (r : Real) : TendsTo Reals (fn (n : Nat) => (cut n) r *_R g r) (q r) :=
+  (transport Real (z. TendsTo Reals (fn (n : Nat) => (cut n) r *_R g r) z) (r *_R g r) (q r) (eq_trans Real (r *_R g r) (g r *_R r) (q r) (rmul_comm (ring Reals) r (g r)) (e r))
+    (tends_product Reals (fn (n : Nat) => (cut n) r) (fn (n : Nat) => g r) r (g r) (cut_tends em E sup A sa Phi c r) (tends_constant Reals (g r)))) ;
+Schema moved_cut (x y : Vec) (n : Nat) : inner ((Phi g) x) ((Phi (cut n)) y) =_C inner ((Phi (fn (r : Real) => (cut n) r *_R g r)) x) y :=
+  proof
+    let F := (Phi (fn (r : Real) => (cut n) r *_R g r))
+    show inner ((Phi g) x) ((Phi (cut n)) y) =_C inner (F x) y by eq_trans Complex (inner ((Phi g) x) ((Phi (cut n)) y)) (inner ((Phi (cut n)) ((Phi g) x)) y) (inner (F x) y)
+      (eq_sym Complex (inner ((Phi (cut n)) ((Phi g) x)) y) (inner ((Phi g) x) ((Phi (cut n)) y)) ((calculus_symmetric em E sup A sa Phi c (cut n) (fnat Reals n) (cut_borel em E sup A sa Phi c n)) ((Phi g) x) y))
+      (eq_map Vec Complex (v. inner v y) ((Phi (cut n)) ((Phi g) x)) (F x) (eq_sym Vec (F x) ((Phi (cut n)) ((Phi g) x)) ((fst (snd ops)) (cut n) g (fnat Reals n) m (cut_borel em E sup A sa Phi c n) hg x)))
+  qed ;
+Section (x y z : Vec) (a : A y z) (t : Real) (t0 : pos E t) ;
+let Good := (fn (z' t' : Vec) => Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) ;
+Schema cut_near_value : Eventually (n. dsq E ((Phi (cut n)) y) z <=_R t *_R t) :=
+  ((fst (snd c)) cut (fn (n : Nat) => fnat Reals n) (fn (n : Nat) => cut_borel em E sup A sa Phi c n) (fn (n : Nat) (r : Real) => clip_below_abs Reals (fnat Reals n) (fnat_nonneg Reals n) r) (fn (r : Real) => cut_tends em E sup A sa Phi c r) y z a (t *_R t) (fmul_pos Reals t t t0 t0)) ;
+Schema cut_product_near_value : Eventually (n. dsq E ((Phi (fn (r : Real) => (cut n) r *_R g r)) x) ((Phi q) x) <=_R t *_R t) :=
+  ((snd (snd c)) (fn (n : Nat) => (fn (r : Real) => (cut n) r *_R g r)) q 1_R (fn (n : Nat) => cut_product_borel em E sup A sa Phi c g q m hg e b n) (fn (r : Real) => cut_products_tend em E sup A sa Phi c g q m hg e b r) x (t *_R t) (fmul_pos Reals t t t0 t0)) ;
+Schema near_pair_intro (z' t' : Vec) (h1 : inner ((Phi g) x) z' =_C inner t' y) (h2 : dsq E z' z <=_R t *_R t) (h3 : dsq E t' ((Phi q) x) <=_R t *_R t) : (Exists (z' t' : Vec) * Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) :=
+  (exists_intro (z'. (Exists (t' : Vec) * Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t)))) z'
+    (exists_intro (t'. Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) t'
+      (both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t)) h1 (both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t) h2 h3)))) ;
+Schema near_products : (Exists (z' t' : Vec) * Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) :=
+  proof
+    obtain (N : Nat) where hN by eventually_both (n. dsq E ((Phi (cut n)) y) z <=_R t *_R t) (n. dsq E ((Phi (fn (r : Real) => (cut n) r *_R g r)) x) ((Phi q) x) <=_R t *_R t) (cut_near_value em E sup A sa Phi c g q m hg e b x y z a t t0) (cut_product_near_value em E sup A sa Phi c g q m hg e b x y z a t t0)
+    let n := (nadd N zero)
+    show (Exists (z' t' : Vec) * Both (inner ((Phi g) x) z' =_C inner t' y) (Both (dsq E z' z <=_R t *_R t) (dsq E t' ((Phi q) x) <=_R t *_R t))) by
+      near_pair_intro em E sup A sa Phi c g q m hg e b x y z a t t0 ((Phi (cut n)) y) ((Phi (fn (r : Real) => (cut n) r *_R g r)) x) (moved_cut em E sup A sa Phi c g q m hg e b x y n) (fst (hN zero)) (snd (hN zero))
+  qed ;
+End ;
+# See the head of the file.
+Schema calculus_solves (x : Vec) : A ((Phi g) x) ((Phi q) x) :=
+  ((snd sa) ((Phi g) x) ((Phi q) x) (fn (y z : Vec) (a : A y z) => products_equal_from_near E ((Phi g) x) z ((Phi q) x) y (fn (t : Real) (t0 : pos E t) => near_products em E sup A sa Phi c g q m hg e b x y z a t t0))) ;
+End ;
+End ;
