@@ -6,10 +6,10 @@ constructors once (SPEC below) keeps them in step, and lets the per-constructor 
 (occurs) be generated instead of written twice by hand.
 
 Spec syntax, one constructor per line:  Name {params} arg:Type ... : Sort
-  params  n (a level), s (a sort), k (a ColKind)
+  params  n (a level), s (a sort)
   Type    Tm[S] | Name | String | Bool | Nat | Char
   Sort S  [*][n:|n+1:] ^...^ atom,  where * is SList, n: is "up n", ^ is SExpr (one metalevel
-          up), atom is a base sort (Fm, Cls, ...), s (the sort parameter) or k (col k).
+          up), atom is a base sort (Fm, Cls, ...) or s (the sort parameter).
 Usage: python3 formal/gen_typetheory.py [--check]
   --check  compare the spec with the constructors of typetheory.ML instead of writing files
 """
@@ -24,8 +24,7 @@ BASE = [
     ("Str", "SML String"), ("Var", "variables (SML Variable_t)"),
     ("Fm", "formulas (SML Truth)"), ("Bnd", "typed binders (x : T). phi (SML Fm_TyBound_t)"),
     ("Cls", "class terms"), ("LO", "large objects"), ("SO", "small objects"),
-    ("Fam", "class families"), ("Huge", "large types (SML Huge_Col)"),
-    ("Small", "small types (SML Small_Col)"), ("Stmt", "statements (sequents)"),
+    ("Fam", "class families"), ("Huge", "types (SML Huge_Col)"), ("Stmt", "statements (sequents)"),
     ("Ctx", "contexts"), ("Theory", "theories"), ("Prf", "proof certificates"),
     ("Restr", "restrictions (substitution entries)"),
 ]
@@ -96,41 +95,40 @@ SDCtx {n} g:Tm[n:Ctx] : n:SO
 SDPrf {n} p:Tm[n:Prf] : n:SO
 SDRestr {n} r:Tm[n:Restr] : n:SO
 SDStmt {n} st:Tm[n:Stmt] : n:SO
-SDSmallCol {n} c:Tm[n:Small] : n:SO
+SDSmallCol {n} c:Tm[n:Huge] : n:SO
 SDExpression {n} v:Tm[n:LO] : n:SO
-SDDec {n} c:Tm[n:Cls] ty:Tm[n:Small] : n:SO
+SDDec {n} c:Tm[n:Cls] ty:Tm[n:Huge] : n:SO
 -- class families
 FId : Fam
--- large types (SML Huge_Col_p)
+-- types (SML Huge_Col_p)
 OWoInPr : Huge
 OLOST : Huge
 OSet : Huge
 OClass : Huge
 OFamily : Huge
-OSmall c:Tm[Small] : Huge
--- type constructors (SML Constructors), shared by small and large types: col k
-UVoid {k} : k
-UUnit {k} : k
-UTruth {k} : k
-UNat {k} : k
-UChar {k} : k
-UString {k} : k
-UName {k} : k
-UCtx {k} : k
-UPrf {k} : k
-URestr {k} : k
-UStmt {k} : k
-UTheory {k} : k
-UUn {k} i:Nat : k
-UList {k} c:Tm[k] : k
-UBinaryProduct {k} c:Tm[k] d:Tm[k] : k
-UExpression {k} ty:Tm[Huge] : k
-UVariable {k} : k
-UTyVariable {k} : k
-UsVariable {k} ty:Tm[Huge] : k
-UType {k} : k
-UTerm {k} : k
-ULOE {k} : k
+-- type constructors (SML Constructors)
+UVoid : Huge
+UUnit : Huge
+UTruth : Huge
+UNat : Huge
+UChar : Huge
+UString : Huge
+UName : Huge
+UCtx : Huge
+UPrf : Huge
+URestr : Huge
+UStmt : Huge
+UTheory : Huge
+UUn i:Nat : Huge
+UList c:Tm[Huge] : Huge
+UBinaryProduct c:Tm[Huge] d:Tm[Huge] : Huge
+UExpression ty:Tm[Huge] : Huge
+UVariable : Huge
+UTyVariable : Huge
+UsVariable ty:Tm[Huge] : Huge
+UType : Huge
+UTerm : Huge
+ULOE : Huge
 -- contexts, theories, statements, restrictions; every sequent slot holds an Fm object
 XCtx hs:Tm[*^Fm] : Ctx
 ThTau : Theory
@@ -211,8 +209,6 @@ class Lang:
         lst, level, hats, atom = s
         if atom == "s":
             core = "s"
-        elif atom == "k":
-            core = "(col k)"
         else:
             core = self.base(atom)
         for _ in range(hats):
@@ -236,7 +232,7 @@ class Coq(Lang):
     succ_n = "(S n)"
     list_t = "list"
     prim = {"Name": "Name", "String": "string", "Bool": "bool", "Nat": "nat", "Char": "ascii"}
-    params = {"n": "{n : nat}", "s": "{s : Srt}", "k": "{k : ColKind}"}
+    params = {"n": "{n : nat}", "s": "{s : Srt}"}
 
     def base(self, a):
         return "S" + a
@@ -252,7 +248,7 @@ class Lean(Lang):
     succ_n = "(n + 1)"
     list_t = "List"
     prim = {"Name": "Name", "String": "String", "Bool": "Bool", "Nat": "Nat", "Char": "Char"}
-    params = {"n": "{n : Nat}", "s": "{s : Srt}", "k": "{k : ColKind}"}
+    params = {"n": "{n : Nat}", "s": "{s : Srt}"}
 
     def base(self, a):
         return ".S" + a
@@ -339,7 +335,6 @@ Here:
 - the "sion" constructors (EVar, EAnti, ESubst, ELet, EIf, ELOS) exist once, for every sort;
 - families that SML instantiates once per metalevel (Prf_p, Large_Obj_p, Small_Obj_p, the typed
   binder) have constructors quantified over the level n, with sorts up n S;
-- small and large types share the type constructors through ColKind;
 - there are no pattern functors (_p): every constructor is a constructor of Tm.
 Difference from SML: the sion constructors exist at every sort, also where SML has an unwrapped
 type (the level-0 Prf, Fm_TyBound_t); the proof checker, not the syntax, would exclude them there."""
@@ -358,9 +353,7 @@ def coq_file(cons):
           "  match n with O => s | S m => SExpr (up m s) end.", "",
           "Fixpoint lvl (s : Srt) : nat :=",
           "  match s with SExpr t => S (lvl t) | _ => O end.", "",
-          "Inductive ColKind : Type := KSmall | KHuge.",
-          "Definition col (k : ColKind) : Srt := match k with KSmall => SSmall | KHuge => SHuge end.",
-          "", "Inductive Tm : Srt -> Type :="]
+          "Inductive Tm : Srt -> Type :="]
     L += [l.replace("  -- ", "  (* ", 1) + " *)" if l.lstrip().startswith("-- ") else
           (l.replace("  -- ", "  (* ") + " *)" if "  -- " in l else l)
           for l in constructors(c, cons, "--")]
@@ -394,7 +387,7 @@ Proof. reflexivity. Qed.
 Example vclass0 : Large_Obj  := @VClass 0 (CEnc (EVar "v")).
 Example vclass1 : Large_Term := @VClass 1 (HQuote (CEnc (EVar "v"))).
 Example mp1 : Prf_Expre := @PMP 1 (EVar "p") (@PThm 1 "thm_x").
-Example listnat : Tm SHuge := @UList KHuge (@UNat KHuge).
+Example listnat : Tm SHuge := UList UNat.
 
 (* A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion. *)
 Example seq : Tm SStmt :=
@@ -417,8 +410,6 @@ def lean_file(cons):
           "  deriving DecidableEq, Repr", "",
           "def up : Nat → Srt → Srt", "  | 0, s => s", "  | n + 1, s => .SExpr (up n s)", "",
           "def lvl : Srt → Nat", "  | .SExpr t => lvl t + 1", "  | _ => 0", "",
-          "inductive ColKind : Type where", "  | KSmall | KHuge", "",
-          "def col : ColKind → Srt", "  | .KSmall => .SSmall", "  | .KHuge => .SHuge", "",
           "inductive Tm : Srt → Type where"]
     L += constructors(c, cons, "--")
     L += ["", "/-- Does the name needle occur in t (as a variable or a variable name)? -/",
@@ -449,7 +440,7 @@ theorem occurs_quote (x : Name) {s : Srt} (e : Tm s) : occurs x (.HQuote e) = oc
 example : LargeObj := Tm.VClass (n := 0) (.CEnc (.EVar "v"))
 example : LargeTerm := Tm.VClass (n := 1) (.HQuote (.CEnc (.EVar "v")))
 example : PrfExpre := Tm.PMP (n := 1) (.EVar "p") (.PThm "thm_x")
-example : Tm .SHuge := Tm.UList (k := .KHuge) .UNat
+example : Tm .SHuge := .UList .UNat
 
 -- A sequent  |- forall (x : Set), x in x -> x in x  with a quoted conclusion.
 def seq : Tm .SStmt :=
@@ -463,14 +454,13 @@ example : lvl (.SExpr (.SExpr .SFm)) = 2 := rfl"""
 
 
 SML = os.path.join(HERE, "..", "program", "mktd1", "pedestal", "typetheory.ML")
-SML_TYPES = ["sion", "expre", "Constructors", "Huge_Col_p", "Small_Col_p", "Truth_p", "Class_p",
+SML_TYPES = ["sion", "expre", "Constructors", "Huge_Col_p", "Truth_p", "Class_p",
              "Large_Obj_p", "Small_Obj_p", "Stmt_p", "Theory_p", "Prf_p"]
 # SML constructors with no model constructor, and why.
 SML_ONLY = {
     "U_WIP": "a debugging placeholder",
     "EInject": "a constructor of sort S is already a Tm S; injection is implicit",
-    "OpConstructor": "the U constructors are constructors of Tm (col k)",
-    "SYpConstructor": "the U constructors are constructors of Tm (col k)",
+    "OpConstructor": "the U constructors are constructors of Tm SHuge",
 }
 # Model constructors for SML types outside the _p datatypes (Enumeration_Expre, Nat_p,
 # String_Expre, Name, 'a TyBound_t, Family_Expre, Ctx, Restr_Expre, 'A List).

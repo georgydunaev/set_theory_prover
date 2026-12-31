@@ -19,7 +19,6 @@
 \newcommand{\Class}{\modellink{symbols/class-type.html}{\mathsf{Class}}}
 \newcommand{\Fm}{\modellink{symbols/fm-sort.html}{\mathsf{Fm}}}
 \newcommand{\Ty}{\modellink{symbols/type-sort.html}{\mathsf{Type}}}
-\newcommand{\STy}{\mathsf{SmallType}}
 \newcommand{\Ctx}{\modellink{symbols/ctx-sort.html}{\mathsf{Ctx}}}
 \newcommand{\Stmt}{\modellink{symbols/stmt-sort.html}{\mathsf{Stmt}}}
 \newcommand{\Th}{\modellink{symbols/theory-sort.html}{\mathsf{Theory}}}
@@ -64,7 +63,7 @@ and semantic interpretations in \sitelink{models/mktd1_model.pdf}{\emph{Models o
 \begin{definition}[Base sorts, expression sorts, and metalevels]
 The set of \emph{base sorts} of the MKTD1A grammar is
 \[
-B = \{\Class,\ \mathsf{Bool},\ \Ty,\ \STy,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
+B = \{\Class,\ \mathsf{Bool},\ \Ty,\ \Ctx,\ \Stmt,\ \Th,\ \Var\}.
 \]
 The set $S$ of \emph{grammar sorts} is the least set containing $B$ and closed under the unary
 sort constructor $s\mapsto\Expr{s}$. The \emph{metalevel} of a sort $s\in S$ is the number of
@@ -80,8 +79,9 @@ $\Expr{s}$ (denoting objects of sort $s$). In particular:
       $\Fm := \Expr{\mathsf{Bool}}$ (metalevel~$1$);
 \item $E_{\Fm}$ is the set of formula-code expressions, of syntactic sort $\Expr{\Fm}$
       (metalevel~$2$), such as a quoted formula $\q{x\in y}$;
-\item $E_{\Ty}$ is the set of large type-annotation expressions, of syntactic sort $\Expr{\Ty}$
-      (metalevel~$1$), while $E_{\STy}$ is the set of small type-annotation expressions.
+\item $E_{\Ty}$ is the set of type-annotation expressions, of syntactic sort $\Expr{\Ty}$ (metalevel~$1$).
+      There is no second sort for small types: whether the terms of a type form a set is a condition on the type
+      (\code{is\_small} in \code{typetheory.ML}).
 \end{itemize}
 
 \paragraph{Syntactic distinctions.}
@@ -100,14 +100,14 @@ $\Expr{s}$ (denoting objects of sort $s$). In particular:
 \paragraph{Auxiliary object carrier $\Obj$.}
 To supply uniform arguments to reflective syntax constructors ($\mathsf{Enc}$, $\mathsf{FV}$,
 $\mathsf{FFI}$, $\mathsf{IFV}$) and to explicit substitution and let bindings, the grammar collects
-tagged expressions of sort $\Class$, $\mathsf{Bool}$, $\Ty$, $\STy$, $\Ctx$, $\Stmt$ and $\Th$ into
+tagged expressions of sort $\Class$, $\mathsf{Bool}$, $\Ty$, $\Ctx$, $\Stmt$ and $\Th$ into
 an auxiliary tagged sum $E_{\Obj}$ (together with a shifted syntax-term counterpart for reflective
 inspection).
 
 \section{Signature and raw expression grammar}
 
 Let $x$ range over $\Var$, $t,t_1,t_2$ over $E_{\Class}$, $\varphi,\psi$ over $E_{\mathsf{Bool}}$,
-$A$ over $E_{\Ty}$, $a$ over $E_{\STy}$, $C$ over $E_{\Ctx}$, $S$ over $E_{\Stmt}$, $T$ over
+$A$ over $E_{\Ty}$, $C$ over $E_{\Ctx}$, $S$ over $E_{\Stmt}$, $T$ over
 $E_{\Th}$, $u,u_i$ over $E_{\Fm}$, and $o,o_1,o_2$ over $E_{\Obj}$. The domain-specific constructors
 at the base sorts are given by the grammar:
 \begin{align*}
@@ -120,7 +120,7 @@ E_{\mathsf{Bool}}\ \ni\ \varphi,\psi ::={}& \bot \mid \top \mid \neg\varphi
   &\mid t_1\in t_2 \mid P(o_1,\dots,o_k)\\
   &\mid \Holds(S) \mid \mathsf{FFI}(o_1,o_2,x) \mid \mathsf{IFV}(x,o) \mid \mathsf{CtxIFV}(x,C)\\[3pt]
 E_{\Ty}\ \ni\ A ::={}& \Class \mid \mathsf{Set} \mid \mathsf{Family}
-  \mid \mathsf{small}(a) \mid \kappa(A_1,\dots,A_k)\\[3pt]
+  \mid \kappa(A_1,\dots,A_k)\\[3pt]
 E_{\Ctx}\ \ni\ C ::={}& [u_1,\dots,u_n]\qquad(n\ge 0,\ u_i\in E_{\Fm})\\[3pt]
 E_{\Stmt}\ \ni\ S ::={}& (T,\ C\vdash u)\qquad(u\in E_{\Fm})\\[3pt]
 E_{\Th}\ \ni\ T ::={}& \T \mid \F\qquad(\text{and variables $\W$ of sort $\Th$})
@@ -259,7 +259,7 @@ Class terms $E_{\Class}$ & \code{Class\_p} injected by \code{HC}: \code{CpKappa}
 Formulas $E_{\mathsf{Bool}}$ ($\Fm$) & \code{Truth\_p} injected by \code{HP}: \code{TpBot}, \code{TpTop}, \code{TpNeg}, \code{TpImpl}, \code{TpIff}, \code{TpConj}, \code{TpDisj}, \code{TpFora}, \code{TpExis}, \code{TpBinder}, \code{TpIn}, \code{TpSymbol}, \code{TpHolds}, \code{TpFFI}, \code{TpIFV}, \code{TpCtxIFV} \\
 Uniform binder $((x{:}A),\varphi)$ & \code{Fm\_TyBound\_t} wrapping \code{TyVariable\_id (x, A)} and body $\varphi$ \\
 Contexts, statements, theories & \code{Ctx = XCtx of Truth.Expression.Expression list}; \code{Stmt\_p = ApStmt}; \code{Theory\_p} (\code{IpTau}, \code{IpFau}); a theory as a value of a variable: \code{VTheory} \\
-Type annotations and objects & \code{Huge\_Col}, \code{Small\_Col}; \code{Large\_Obj}, \code{Small\_Obj}, \code{Large\_Term} \\
+Type annotations and objects & \code{Huge\_Col}; \code{Large\_Obj}, \code{Small\_Obj}, \code{Large\_Term} \\
 Object-level predicates $\Fm_0,\Class_0$ & \code{PedestalDefinitions.is\_object\_level\_fm0}, \code{is\_object\_level\_class0} \\
 \bottomrule
 \end{tabular}
@@ -274,9 +274,8 @@ Two syntactic implementation conventions are maintained explicitly (D4 is fixed:
 \begin{itemize}[nosep]
 \item \textbf{D2 (intended):} $\Fm_0$ and $\Class_0$ are checked by recursive boolean predicates
       rather than duplicating the sort grammar.
-\item \textbf{D8:} The implementation separates \code{Small\_Col}/\code{Huge\_Col} and
-      \code{Small\_Obj}/\code{Large\_Obj} in the AST datatype tower; \code{UTruth} (\code{TBool})
-      is unified as the single truth-value sort.
+\item \textbf{D8:} The implementation separates \code{Small\_Obj} and \code{Large\_Obj}; the types have one
+      sort, \code{Huge\_Col}, and one truth-value type, \code{UTruth} (\code{TBool} is its second name).
 \end{itemize}
 
 \paragraph{Sources.} Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}.
