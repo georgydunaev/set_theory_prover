@@ -42,6 +42,6 @@ S(c): H(t) ⟶ (c is true at e ⟷ c), and in the end the term for t is put for 
 ## Size
 
 An estimate, not a measurement: 3000 to 5000 lines in 15 to 25 files. The nearest thing done, stage B of [plan 15](archive/PLAN_15_PARTIAL_TRUTH.md) (`mktds_invariant_*`, `mktds_letter_*`,
-`mktds_inner_*`, `mktds_uniform_*`, #682), has 27 files. Steps 1, 2 and 3 do not depend on each other; 4 needs 1 and 2, 5 needs all four. The risk is in steps 2 and 5: variables of c that are bound twice.
+`mktds_inner_*`, `mktds_uniform_*`, #682), has 27 files with 5244 lines. Steps 1, 2 and 3 do not depend on each other; 4 needs 1 and 2, 5 needs all four. The risk is in steps 2 and 5: variables of c that are bound twice.
 
 What it would add: the remark of the paper itself. No other theorem of `docs/explain/SELECTOR_PROOFS.md` uses it.
