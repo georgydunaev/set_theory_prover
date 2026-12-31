@@ -143,7 +143,9 @@ class TestFiles(unittest.TestCase):
         for path in tracked("mktd3"):
             # the two languages of .mktd3 files differ in the word of the first declaration after theory and use
             words = re.sub(r"\(\*.*?\*\)|#[^\n]*|\b(theory|Theory|use)\b[^;]*;", " ", read(path), flags=re.S).split()
-            files.setdefault(bool(words) and words[0] in PROOF_WORDS, []).append(path)
+            # "type Sum;" of the terms says where a declaration stands; that of the proofs has an = behind the name
+            proof = bool(words) and words[0] in PROOF_WORDS and not (words[0] == "type" and words[1].endswith(";"))
+            files.setdefault(proof, []).append(path)
         self.derives(terms, files[False])
         self.derives(proofs, files[True])
 

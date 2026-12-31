@@ -42,7 +42,10 @@ take tokens from $k$ on. The result is the place after $b$. Brackets are the ope
 \code{U(a)}, \ \code{P(a)}, \code{Pow(a)} & $\bigcup a$, \ $\mathcal P(a)$\\
 \code{Succ(a)} & $a\cup\{a\}$ \\
 \code{a in b}, \ \code{a = b}, \ \code{a c= b} & $a\in b$, \ $a=b$, \ $a\subseteq b$\\
+\code{(eps x. phi)} & a set with $\varphi$, if there is one (global choice) \\
 \code{isSet(a)}, \ \code{a set} & $a$ is a set \\
+\code{isTransClass(a)}, \ \code{isOrdClass(a)} & $a$ is transitive; \ $a$ is transitive and so are its members \\
+\code{Injective(f, a, b)} & $f$ is an injection from $a$ to $b$ \\
 \code{phi -> psi}, \ \code{\textasciitilde phi} & $\varphi\to\psi$, \ $\varphi\to\bot$\\
 \code{phi <-> psi} & $\varphi\leftrightarrow\psi$ \\
 \code{phi /\textbackslash\ psi}, \ \code{phi \textbackslash/ psi} & $\varphi\wedge\psi$, \ $\varphi\vee\psi$\\
@@ -83,6 +86,7 @@ In the table $p:\varphi$ says that the expression $p$ proves $\varphi$. An appli
 \code{unfold(p, phi)}, \ \code{fold(p, phi)}, \ \code{(p : phi)} & $\varphi$ from $p:\psi$, where $\varphi$ and $\psi$ are equal by definition \\
 \code{compr(x. phi, a)} & $a\in\{x\mid\varphi\}\leftrightarrow\ab{isSet}(a)\wedge\varphi[a/x]$ \\
 \code{ext(a, b)}, \ \code{heredity(a, b)}, \ \code{dunaev\_proj(a, b)} & the axioms of extensionality, of heredity and of the Dunaev pair for $a$, $b$ \\
+\code{choice(x. phi)}, \ \code{limitation\_of\_size(a)} & the axioms of global choice for $\varphi$ and of limitation of size for $a$ \\
 \bottomrule
 \end{longtable}
 \end{center}
@@ -97,6 +101,7 @@ These are abbreviations:
 \code{elim\_in(h)}, with $h:a\in\{x\mid\varphi\}$ & \code{fst(compr(x. phi, a)) h} \\
 \code{intro\_in(a in \{x | phi\}, p, q)} & \code{snd(compr(x. phi, a)) pair(p, q)} \\
 \code{theorem c (x : S) (h : phi) : psi = p} & \code{theorem c : forall x : S. phi -> psi = Lam (x : S) => fn (h : phi) => p}; so for each binder, from the left \\
+\code{library theorem c : phi;} & a later proof may use $c$, the theorem of that name in the MKTD3 library, with the statement $\varphi$ \\
 \code{val}, \ \code{:=} & \code{theorem}, \ \code{=} \\
 \bottomrule
 \end{tabular}

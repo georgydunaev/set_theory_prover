@@ -29,6 +29,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |
 | Test BASE | `python3 tests/test_base_pedestal.py` |
 | Check all proofs of BASE with the checker written as a theory file (`program/obt/checkers/base_checker.obt.dev.md`) | `python3 tools/check_base_in_obt.py`; test: `python3 tests/test_base_checker.py` |
+| Check the proof that this checker prints only theorems of BASE | `./obelisk check program/obt/checkers/base_checker_correct.obt`; test, with mistakes put into the checker: `python3 tests/test_base_checker_correct.py` |
 | The same for MKTD3 (`program/obt/checkers/mktd3_checker.obt.dev.md`) | `python3 tools/check_mktd3_in_obt.py`; test: `python3 tests/test_mktd3_checker.py` |
 | The same for MKTD1A (`program/obt/checkers/mktd1a_checker.obt.dev.md`) | `python3 tools/check_mktd1a_in_obt.py`; test: `python3 tests/test_mktd1a_checker.py` |
 | The same for NBGT (`program/obt/checkers/nbgt_checker.obt.dev.md`) | `python3 tools/check_nbgt_in_obt.py`; test: `python3 tests/test_nbgt_checker.py` |

@@ -184,7 +184,7 @@ def check(root, inventory):
             assert ["#def_pure_graph", "isPureGraph"] in page.links
             assert ["#def_value_at_arg", "("] in page.links
         if path.name == "outline.html" and path.parent.name in ("MKTD2", "MKTD3"):
-            application = "#app_elimination" if path.parent.name == "MKTD3" else "#mktd3-application"   # MKTD3: the rule of the theory file
+            application = "#Forall.elim" if path.parent.name == "MKTD3" else "#mktd3-application"   # MKTD3: the rule of the theory file
             assert [application, "("] in page.links
             assert ["#EmptySet", chr(0x2205)] in page.links
             assert not occurrences[path.parent.name, "mktd1-valof-op.html"]
