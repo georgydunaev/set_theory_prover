@@ -7,8 +7,7 @@
 #   slopeAt s a r       s^2 (a - r) / (s^2 (a - r)^2 + 1), which is (a - r) / ((a - r)^2 + e^2)
 # Proved:
 # - kernel_solves: A (Phi g x) = Phi (r g(r)) x for g = bellAt s a and g = slopeAt s a;
-# - resolvent_is_function: S x = p(A) x - i k(A) x, if S is the inverse of (a + i e) - A;
-# - resolvent_difference: S' x - S x = 2 i k(A) x, if S' belongs to a - i e.
+# - resolvent_is_function: S x = p(A) x - i k(A) x, if S is the inverse of (a + i e) - A, for e > 0 and for e < 0.
 #
 # [WHY] 1/(a + i e - r) = (a - r)/((a - r)^2 + e^2) - i e/((a - r)^2 + e^2). The functional calculus of calculus_unique.obt has real functions only, so the two parts are kept apart.
 use "function_calculus.obt" ;

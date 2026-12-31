@@ -1,0 +1,122 @@
+# texts/functional_analysis/stone_formula.obt
+# Stone's formula: the resolvents of a self-adjoint operator A near the real line give its spectral projections.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): (2.103).
+#
+# How to read the names (Phi is the functional calculus of A, h the quarter turn, so h + h = pi):
+#   AreResolventsBeside e S S'     S(a) and S'(a) are the inverses of (a + i e) - A and (a - i e) - A for each real a
+# Proved, for a < b and the indicators f of [a, b] and g of ]a, b[, so f(A) and g(A) are the spectral projections of these intervals:
+# - resolvent_difference: S'(a) x - S(a) x = 2 i k(A) x with k(r) = e/((a - r)^2 + e^2);
+# - stone_integral_exists: the curve t -> S'(t) x - S(t) x has an integral over [a, b];
+# - ends_are_borel: f and g are Borel functions;
+# - stone_formula: for e(n) > 0 with e(n) -> 0 these integrals tend to pi i (f(A) x + g(A) x).
+#
+# [WHY] The formula of the notes is 1/2 (f(A) + g(A)) = lim 1/(2 pi i) int ((A - t - i e)^(-1) - (A - t + i e)^(-1)) dt. Both sides are multiplied by 2 pi i here, so no division is needed.
+# The notes compute the integral with the residue theorem; here it is a function of A by the arctangent, and the calculus keeps limits at each point.
+use "resolvent_integral.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (H : (Pi (t : rel (ring K)) -> rel (ring K))) (i : IsArctangent K H) (Co Si : (Pi (t : rel (ring K)) -> rel (ring K))) (cs : IsCosineSine K Co Si) (h : rel (ring K)) (qt : IsQuarterTurn K Co h)
+  (s : (Pi (n : Nat) -> rel (ring K))) (g : (Forall (b : rel (ring K)) -> Eventually (n. fle K b (s n)))) (a b r : rel (ring K)) (ab : flt K a b) (v w : rel (ring K)) ;
+open normed_signs K ;
+let D := (fn (n : Nat) => pointValue K H (s n) b r + (-1) * pointValue K H (s n) a r) ;
+let Goal := (TendsTo K D (h * (v + w))) ;
+Schema ends_together (L M x y : Scalar) (hb : TendsTo K (fn (n : Nat) => H (s n * (b - r))) L) (ha : TendsTo K (fn (n : Nat) => H (s n * (a - r))) M) (p : v = x) (q : w = y) (e : L - M = h * (x + y)) : Goal :=
+  (transport Scalar (z. TendsTo K D z) (L - M) (h * (v + w)) (calc L - M = h * (x + y) by e = h * (v + y) by sym p = h * (v + w) by sym q)
+    (tends_near K (fn (n : Nat) => H (s n * (b - r)) - H (s n * (a - r))) D (L - M) (tends_difference K (fn (n : Nat) => H (s n * (b - r))) (fn (n : Nat) => H (s n * (a - r))) L M hb ha)
+      (fn (n : Nat) => eq_sym Scalar (D n) (H (s n * (b - r)) - H (s n * (a - r))) (number_step_two K (H (s n * (b - r))) (H (s n * (a - r))))))) ;
+Schema right_side (t : Scalar) (l : r < t) : TendsTo K (fn (n : Nat) => H (s n * (t - r))) h := (right_values_tend em K complete H i Co Si cs h qt s g (t - r) (fsub_pos K r t l)) ;
+Schema left_side (t : Scalar) (l : t < r) : TendsTo K (fn (n : Nat) => H (s n * (t - r))) (-h) :=
+  (left_values_tend em K complete H i Co Si cs h qt s g (t - r) (flt_eq K (t + (-r)) (t - r) (r + (-r)) 0 (refl (t - r)) (calc r + (-r) = 0 by algebra) (flt_add K t r (-r) l))) ;
+Schema on_the_point (t : Scalar) (e : t = r) : TendsTo K (fn (n : Nat) => H (s n * (t - r))) 0 :=
+  (middle_values_tend em K complete H i Co Si cs h qt s g (t - r) (calc t - r = r - r by e = 0 by algebra)) ;
+Schema strictly_before (x y : Scalar) (l : x <= y) (k : Not (x = y)) : x < y := (both (x <= y) (Not (x = y)) l k) ;
+Schema not_both_left (P Q : prop) (n : Not P) : Not (Both P Q) := (fn (k : Both P Q) => n (fst k)) ;
+Schema not_both_right (P Q : prop) (n : Not Q) : Not (Both P Q) := (fn (k : Both P Q) => n (snd k)) ;
+Section (v1 : (Pi (k : Both (fle K a r) (fle K r b)) -> Id (rel (ring K)) v (rone (ring K)))) (v0 : (Pi (k : Not (Both (fle K a r) (fle K r b))) -> Id (rel (ring K)) v (rzero (ring K))))
+  (w1 : (Pi (k : Both (flt K a r) (flt K r b)) -> Id (rel (ring K)) w (rone (ring K)))) (w0 : (Pi (k : Not (Both (flt K a r) (flt K r b))) -> Id (rel (ring K)) w (rzero (ring K)))) ;
+Schema before_interval (l : r < a) : Goal :=
+  (ends_together em K complete H i Co Si cs h qt s g a b r ab v w h h 0 0 (right_side em K complete H i Co Si cs h qt s g a b r ab v w b (flt_le_trans K r a b l (fst ab))) (right_side em K complete H i Co Si cs h qt s g a b r ab v w a l) (v0 (not_both_left em K complete H i Co Si cs h qt s g a b r ab v w (a <= r) (r <= b) (fn (k : a <= r) => flt_not_le K r a l k)))
+    (w0 (not_both_left em K complete H i Co Si cs h qt s g a b r ab v w (a < r) (r < b) (fn (k : a < r) => flt_not_le K r a l (fst k)))) (calc h - h = h * (0 + 0) by algebra)) ;
+Schema at_first_end (e : a = r) : Goal :=
+  (ends_together em K complete H i Co Si cs h qt s g a b r ab v w h 0 1 0 (right_side em K complete H i Co Si cs h qt s g a b r ab v w b (flt_eq K a r b b e (refl b) ab)) (on_the_point em K complete H i Co Si cs h qt s g a b r ab v w a e) (v1 (both (a <= r) (r <= b) (fle_of_eq K a r e) (fst (flt_eq K a r b b e (refl b) ab))))
+    (w0 (not_both_left em K complete H i Co Si cs h qt s g a b r ab v w (a < r) (r < b) (fn (k : a < r) => (snd k) e))) (calc h - 0 = h * (1 + 0) by algebra)) ;
+Schema inside_interval (l : a < r) (k : r < b) : Goal :=
+  (ends_together em K complete H i Co Si cs h qt s g a b r ab v w h (-h) 1 1 (right_side em K complete H i Co Si cs h qt s g a b r ab v w b k) (left_side em K complete H i Co Si cs h qt s g a b r ab v w a l) (v1 (both (a <= r) (r <= b) (fst l) (fst k))) (w1 (both (a < r) (r < b) l k)) (calc h - (-h) = h * (1 + 1) by algebra)) ;
+Schema at_second_end (e : b = r) : Goal :=
+  (ends_together em K complete H i Co Si cs h qt s g a b r ab v w 0 (-h) 1 0 (on_the_point em K complete H i Co Si cs h qt s g a b r ab v w b e) (left_side em K complete H i Co Si cs h qt s g a b r ab v w a (flt_eq K a a b r (refl a) e ab)) (v1 (both (a <= r) (r <= b) (fst (flt_eq K a a b r (refl a) e ab)) (fle_of_eq K r b (eq_sym Scalar b r e))))
+    (w0 (not_both_right em K complete H i Co Si cs h qt s g a b r ab v w (a < r) (r < b) (fn (k : r < b) => (snd k) (eq_sym Scalar b r e)))) (calc 0 - (-h) = h * (1 + 0) by algebra)) ;
+Schema after_interval (l : b < r) : Goal :=
+  (ends_together em K complete H i Co Si cs h qt s g a b r ab v w (-h) (-h) 0 0 (left_side em K complete H i Co Si cs h qt s g a b r ab v w b l) (left_side em K complete H i Co Si cs h qt s g a b r ab v w a (flt_le_trans K a b r ab (fst l))) (v0 (not_both_right em K complete H i Co Si cs h qt s g a b r ab v w (a <= r) (r <= b) (fn (k : r <= b) => flt_not_le K b r l k)))
+    (w0 (not_both_right em K complete H i Co Si cs h qt s g a b r ab v w (a < r) (r < b) (fn (k : r < b) => flt_not_le K b r l (fst k)))) (calc (-h) - (-h) = h * (0 + 0) by algebra)) ;
+Schema from_first_end (l : a <= r) : Goal :=
+  (or_elim (a = r) (Not (a = r)) Goal (e. at_first_end em K complete H i Co Si cs h qt s g a b r ab v w v1 v0 w1 w0 e) (n1. or_elim (r <= b) (b < r) Goal
+    (k. or_elim (b = r) (Not (b = r)) Goal (e. at_second_end em K complete H i Co Si cs h qt s g a b r ab v w v1 v0 w1 w0 e) (n2. inside_interval em K complete H i Co Si cs h qt s g a b r ab v w v1 v0 w1 w0 (strictly_before em K complete H i Co Si cs h qt s g a b r ab v w a r l n1) (strictly_before em K complete H i Co Si cs h qt s g a b r ab v w r b k (fn (e : r = b) => n2 (eq_sym Scalar r b e)))) (em (b = r)))
+    (k. after_interval em K complete H i Co Si cs h qt s g a b r ab v w v1 v0 w1 w0 k) (fle_or_lt K r b)) (em (a = r))) ;
+# H(s(n) (b - r)) - H(s(n) (a - r)) tends to h (v + w), where v and w are 1 or 0 as r is in [a, b] and in ]a, b[ or not
+Schema interval_values_tend : Goal := (or_elim (a <= r) (r < a) Goal (l. from_first_end em K complete H i Co Si cs h qt s g a b r ab v w v1 v0 w1 w0 l) (l. before_interval em K complete H i Co Si cs h qt s g a b r ab v w v1 v0 w1 w0 l) (fle_or_lt K a r)) ;
+End ;
+End ;
+
+# ---- the difference of two resolvents ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema opposite_twice_scaled (s x : Scalar) : (-s) * ((-x) * bellCurve K (-x)) = s * (x * bellCurve K x) :=
+  (calc (-s) * ((-x) * bellCurve K (-x)) = (-s) * ((-x) * bellCurve K x) by bell_curve_even K x at bellCurve K (-x) = s * (x * bellCurve K x) by algebra) ;
+Schema opposite_bell_scaled (s x : Scalar) : (-s) * bellCurve K (-x) = (-1) * (s * bellCurve K x) :=
+  (calc (-s) * bellCurve K (-x) = (-s) * bellCurve K x by bell_curve_even K x at bellCurve K (-x) = (-1) * (s * bellCurve K x) by algebra) ;
+Schema slope_at_opposite (s a r : Scalar) : slopeAt K (-s) a r = slopeAt K s a r :=
+  (eq_trans Scalar ((-s) * bellSlope K ((-s) * (a - r))) ((-s) * bellSlope K (-(s * (a - r)))) (s * bellSlope K (s * (a - r)))
+    (eq_map Scalar Scalar (z. (-s) * bellSlope K z) ((-s) * (a - r)) (-(s * (a - r))) (calc (-s) * (a - r) = -(s * (a - r)) by algebra)) (opposite_twice_scaled K s (s * (a - r)))) ;
+Schema bell_at_opposite (s a r : Scalar) : bellAt K (-s) a r = (-1) * bellAt K s a r :=
+  (eq_trans Scalar ((-s) * bellCurve K ((-s) * (a - r))) ((-s) * bellCurve K (-(s * (a - r)))) ((-1) * (s * bellCurve K (s * (a - r))))
+    (eq_map Scalar Scalar (z. (-s) * bellCurve K z) ((-s) * (a - r)) (-(s * (a - r))) (calc (-s) * (a - r) = -(s * (a - r)) by algebra)) (opposite_bell_scaled K s (s * (a - r)))) ;
+Schema opposite_factors (e s : Scalar) (n : e * s = 1) : (-e) * (-s) = 1 := (calc (-e) * (-s) = e * s by algebra = 1 by n) ;
+# numbers with inverses that tend to 0 grow without bound
+Schema inverse_above (b e : Scalar) (e0 : 0 < e) (h : e <= inv (|b| + 1)) : b <= inv e :=
+  proof
+    let c := (|b| + 1)
+    have c0 : 0 < c by fadd_pos_right K (|b|) 1 (fabs_nonneg K b) (fzero_lt_one K)
+    show b <= inv e by (calc b <= |b| by fle_abs K b <= c by fle_add_nonneg K (|b|) 1 (fst (fzero_lt_one K)) = c * 1 by algebra = c * (inv e * e) by sym finv_left K e (fpos_ne_zero K e e0) at 1
+      = c * inv e * e by algebra <= c * inv e * inv c by fmul_le K e (inv c) (c * inv e) (fmul_nonneg K c (inv e) (fst c0) (fst (finv_pos K e e0))) h
+      = inv e * (inv c * c) by algebra = inv e * 1 by finv_left K c (fpos_ne_zero K c c0) = inv e by algebra)
+  qed ;
+Schema inverses_grow (e : (Pi (n : Nat) -> Scalar)) (e0 : (Forall (n : Nat) -> 0 < e n)) (z : (Forall (d : Scalar) (d0 : 0 < d) -> Eventually (n. e n <= d))) (b : Scalar) : Eventually (n. b <= inv (e n)) :=
+  (eventually_map (n. e n <= inv (|b| + 1)) (n. b <= inv (e n)) (n. l. inverse_above K b (e n) (e0 n) l)
+    (z (inv (|b| + 1)) (finv_pos K (|b| + 1) (fadd_pos_right K (|b|) 1 (fabs_nonneg K b) (fzero_lt_one K))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (A : Relation E) (sa : SelfAdjointGraph E A) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsCalculusOf E A Phi)
+  (j : rel (cf_ring (field_of E))) (u : IsImaginaryNumber E j) ;
+open inner_signs E ;
+let Resolvents := (Pi (a : Real) -> Operator E) ;
+# See the head of the file.
+# Example: E = C, A = 0 and e = 1: S(a) x = x/(a + i) and S'(a) x = x/(a - i).
+# Counterexample: the same with S = S'.
+abbrevFm AreResolventsBeside (e : Real) (S S' : Resolvents) := (Forall (a : Real) -> Both (InvertsShift E A (offLine E j u a e) (S a)) (InvertsShift E A (offLine E j u a (-_R e)) (S' a))) ;
+Schema imaginary_of_opposite (k : Vec) : j \Scaling (- k) = - (j \Scaling k) := (group_hom_neg (vectors E) (vectors E) (v. j \Scaling v) (v. w. scale_sum_of_vectors E j v w) k) ;
+Schema parts_apart_twice (p t : Vec) : vsub E (p - (- t)) (p - t) = t + t := (eq_trans Vec (vsub E (p - (- t)) (p - t)) (p - (- t) - (p - t)) (t + t) (refl (vsub E (p - (- t)) (p - t))) (calc p - (- t) - (p - t) = t + t by algebra)) ;
+Section (e s : (el (Rx E))) (n : Id (el (Rx E)) (rmul (ring (cf_reals (field_of E))) e s) (rone (ring (cf_reals (field_of E))))) (S S' : (Pi (a : (el (Rx E))) -> Operator E)) (h : AreResolventsBeside em E sup A sa Phi c j u e S S') ;
+let P a := (Phi (fn (r : Real) => slopeAt Reals s a r)) ;
+let B a := (Phi (fn (r : Real) => bellAt Reals s a r)) ;
+let P' a := (Phi (fn (r : Real) => slopeAt Reals (-_R s) a r)) ;
+let B' a := (Phi (fn (r : Real) => bellAt Reals (-_R s) a r)) ;
+Schema opposite_slope_part (a : Real) (x : Vec) : (P' a) x = (P a) x := (calculus_same em E sup A sa Phi c (fn (r : Real) => slopeAt Reals (-_R s) a r) (fn (r : Real) => slopeAt Reals s a r) (fabs Reals (-_R s))
+  (slope_at_borel em E sup A sa Phi c (-_R s) a) (fn (r : Real) => slope_at_opposite Reals s a r) x) ;
+Schema opposite_bell_part (a : Real) (x : Vec) : (B' a) x = - ((B a) x) :=
+  (eq_trans Vec ((B' a) x) ((Phi (fn (r : Real) => (-_R 1_R) *_R bellAt Reals s a r)) x) (- ((B a) x))
+    (calculus_same em E sup A sa Phi c (fn (r : Real) => bellAt Reals (-_R s) a r) (fn (r : Real) => (-_R 1_R) *_R bellAt Reals s a r) (fabs Reals (-_R s)) (bell_at_borel em E sup A sa Phi c (-_R s) a)
+      (fn (r : Real) => bell_at_opposite Reals s a r) x)
+    (eq_trans Vec ((Phi (fn (r : Real) => (-_R 1_R) *_R bellAt Reals s a r)) x) (complex (-_R 1_R) \Scaling (B a) x) (- ((B a) x))
+      ((snd (fst (fst (fst c)))) (fn (r : Real) => bellAt Reals s a r) (fabs Reals s) (-_R 1_R) (bell_at_borel em E sup A sa Phi c s a) x) (opposite_by_one E ((B a) x)))) ;
+Schema turned_opposite (k t : Vec) (l : t = - k) : j \Scaling t = - (j \Scaling k) := (eq_trans Vec (j \Scaling t) (j \Scaling (- k)) (- (j \Scaling k)) (eq_map Vec Vec (v. j \Scaling v) t (- k) l) (imaginary_of_opposite em E sup A sa Phi c j u k)) ;
+Schema second_resolvent (a : Real) (x : Vec) : (S' a) x = (P a) x - (- (j \Scaling (B a) x)) :=
+  (eq_trans Vec ((S' a) x) (vsub E ((P' a) x) (j \Scaling (B' a) x)) ((P a) x - (- (j \Scaling (B a) x)))
+    (resolvent_is_function em E sup A sa Phi c (-_R s) a (-_R e) (opposite_factors Reals e s n) j u (S' a) (snd (h a)) x)
+    (eq_map2 Vec Vec Vec (v. w. vsub E v w) ((P' a) x) ((P a) x) (j \Scaling (B' a) x) (- (j \Scaling (B a) x)) (opposite_slope_part em E sup A sa Phi c j u e s n S S' h a x) (turned_opposite em E sup A sa Phi c j u e s n S S' h ((B a) x) ((B' a) x) (opposite_bell_part em E sup A sa Phi c j u e s n S S' h a x)))) ;
+# See the head of the file.
+Schema resolvent_difference (a : Real) (x : Vec) : vsub E ((S' a) x) ((S a) x) = j \Scaling (B a) x + j \Scaling (B a) x :=
+  (eq_trans Vec (vsub E ((S' a) x) ((S a) x)) (vsub E ((P a) x - (- (j \Scaling (B a) x))) ((P a) x - j \Scaling (B a) x)) (j \Scaling (B a) x + j \Scaling (B a) x)
+    (eq_map2 Vec Vec Vec (v. w. vsub E v w) ((S' a) x) ((P a) x - (- (j \Scaling (B a) x))) ((S a) x) ((P a) x - j \Scaling (B a) x) (second_resolvent em E sup A sa Phi c j u e s n S S' h a x)
+      (resolvent_is_function em E sup A sa Phi c s a e n j u (S a) (fst (h a)) x))
+    (parts_apart_twice em E sup A sa Phi c j u ((P a) x) (j \Scaling (B a) x))) ;
+End ;
+End ;
