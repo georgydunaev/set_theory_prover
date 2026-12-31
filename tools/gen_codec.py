@@ -32,7 +32,7 @@ ROOTS = [
     "Truth_Expre sion", "Truth_Expre sion expre sion",
     "Class_Expre sion", "Large_Obj_Expre sion", "Large_Term_Expre sion",
     "Small_Obj_Expre sion", "Small_Term_Expre sion", "Huge_Col_Expre sion",
-    "Small_Col_Expre sion", "TyPredicate_t",
+    "TyPredicate_t",
     "Truth_Expre sion UnorderedList_t",
     "Truth_Expre erpxE_UnorderedList_Expre sion",
 ]

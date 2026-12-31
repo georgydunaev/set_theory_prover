@@ -22,22 +22,6 @@ fun addbind ar(*(TyVariable_id (v,ty))*) dsz = (
 
 (*-----------------------------*)
 
-fun Small_Type_Expression_pp (_:dStr.state) (_ : Small_Col_Expre sion expre sion) : string =
-  "Small_Type_Expression_pp:WIP";
-
-(** with term-to-type shift: **)
-fun Small_Type_pp (_:dStr.state) (e:Small_Col_Expre sion) : string =
-  case e of
-    EInject (HSI smty) => (
-      case smty of
-        _ => "(Small_Type?)"
-    )
-  | _ => "(Small_Type?)"
-;
-
-(*(s:udStr.state)*)
-
-(** Naming? **)
 fun Constructors_dStr_mk f_Huge_Col_Expre_dStr dsz co =
   let
   in
@@ -144,11 +128,8 @@ fun Huge_Col_Expre_dStr dsz lch = (
   | OpSet    => lco "Set"
   | OpClass  => hco "Class"
   | OpFamily => hco "Family"
-  | OpSmall (sce:Small.Col.Expression) =>
-    (Small.Col.Expression.dStr dsz sce)
   | OpConstructor co =>
     Constructors_dStr_mk Huge.Col.Expression.dStr dsz co
-(*  of ('Huge_Col,'Huge_Col) Constructors *)
   )
   end
 );
@@ -169,25 +150,22 @@ Huge.Col.Expression.Expression.dStr_ref := sion_dStr Huge.Col.Expression.Express
 (**
 smalltypeof === Small.Obj.Expression.typeof
 **)
-fun smalltypeof (sva:Small.Obj.Expression) : Small.Col.Expression =
+fun smalltypeof (sva:Small.Obj.Expression) : Huge.Col.Expression =
   case sva of
     (EInject (HSO hsva)) => (
-(**   (EInject (HSI (   **)
   case hsva of
- (* SDpVariable v i => SYpVariable *)
-    SDpCtx     c => SYpCtx
-  | SDpPrf     p => SYpPrf
-  | SDpRestr   r => SYpRestr
-  | SDpStmt    s => SYpStmt
+    SDpCtx     c => TCtx
+  | SDpPrf     p => hugf UPrf
+  | SDpRestr   r => TRestr
+  | SDpStmt    s => TStmt
 
-  | SDpSmall_Col x (*of 'Small_Col*) => (SYpUn (Nat_id (pZ)))
+  | SDpSmall_Col ty =>
+      if is_small ty then hugf (UUn (Nat_id pZ))
+      else ERROR "Small.typeof: a type that is not small is no small object"
   
-  | SDpExpression y (*of 'Large_Obj*) => (SYpExpression (typeof y))
+  | SDpExpression y (*of 'Large_Obj*) => addexpr (typeof y)
   
 
-(*
-  | SDpTruth    f => SYpTruth
-*)
 (*
   | VClass_Expression    t => OpClass_Expression
 the next is better
@@ -195,8 +173,7 @@ the next is better
 (*
   | VQuote va' => TTermsOf (typeof va')
 *)
-  | _       => (ERROR "Small.typeof: unknown Small_Type")
-(**   )))   *)
+  | _       => (ERROR "Small.typeof: this kind of small object has no type yet")
   )
   | _  => (ERROR "smalltypeof: not implemented yet")
 ;
@@ -220,17 +197,10 @@ fun
   | VClass_Expression _ => TClass_Expression
   | VTruth_Expression _ => TTruth_Expression
   | VTheory _ => TTheory
-  (** Small types: **)
-  | VSmall_Obj s => 
-    
-    (EInject (HHI (OpSmall
-      (smalltypeof s)
-    )))
-(**)
+  | VSmall_Obj s => smalltypeof s
   (*
   | VVariable v => TVariable (*obsolete*)
   *)
-(*    OpSmallType smty => (Small_Type_pp (dsz:dStr.state) smty) (*silent including*)*)
   | VTruth     _ => TTruth
 (***)
 
@@ -320,7 +290,7 @@ fun Small_Term_Expre_dStr
         (
           Colorise
           (ref ICyan) 
-          ("MDec"^(Small_Type_Expression_pp (dsz:dStr.state) ty))
+          ("MDec"^(Huge.Col.Expression.Expression.dStr (dsz:dStr.state) ty))
         )
       ^ "("
       ^ (Class.Expression.Expression.dStr (dsz:dStr.state) t)
@@ -386,7 +356,7 @@ fun Small_Obj_Expre_dStr
         ( (*???*)
           Colorise
           (ref ICyan) 
-          ("Dec"^(Small_Type_pp(*???*) (dsz:dStr.state) ty))
+          ("Dec"^(Huge.Col.Expression.dStr (dsz:dStr.state) ty))
         )
       ^ "("
       ^ (Class.Expression.dStr (dsz:dStr.state) t)
@@ -1084,7 +1054,6 @@ structure tmp = Assign1(Name.Expression);
 (**
 It works, but isn't yet required:
 "
-structure tmp = Assign1(Small.Col.Expression);
 structure tmp = Assign1(Small.Obj.Expression);
 "
 Todo: maybe make sth like

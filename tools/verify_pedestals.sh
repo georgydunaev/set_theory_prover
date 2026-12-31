@@ -299,6 +299,7 @@ slice "4u. foundation elaboration and guarded power membership" 60 1500 tests/sm
 slice "4v. MKTD1A defined binders and rule BinderDef (slice y)" 90 2000 tests/sml_slices/slice_y_binder_definitions.ML
 slice "4w. MKTD1A core and extensions of each rule (slice z, #8114)" 90 2000 tests/sml_slices/slice_z_core_marking.ML
 slice "4w2. MKTD1A table of axioms, one test for each row (slice at)" 90 2000 tests/sml_slices/slice_at_axiom_table.ML
+slice "4w3. MKTD1A one sort of types with a size condition, D8 (slice au, #8132)" 90 2000 tests/sml_slices/slice_au_one_sort_of_types.ML
 slice "4x. MKTD1A contexts are sets, D6 (slice aa, #8130)" 90 2000 tests/sml_slices/slice_aa_contexts_as_sets.ML
 slice "4y. MKTD3 pair definition and evaluation limit, M1/M5 (slice ab, #8133, #8136)" 90 2000 tests/sml_slices/slice_ab_mktd3_definitions_fuel.ML
 slice "4z. MKTD3 guarded domain and family values (slice ac)" 90 1500 tests/sml_slices/slice_ac_mktd3_family_values.ML
