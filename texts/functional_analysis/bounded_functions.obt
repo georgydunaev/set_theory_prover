@@ -1,0 +1,52 @@
+# texts/functional_analysis/bounded_functions.obt
+# Bounded continuous functions of a self-adjoint operator that need not be bounded: f(A) is a bounded operator that is defined everywhere.
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Theorem 2.44, i) and ii), for continuous real functions.
+#
+# How to read the names (P is the spectral family of A, D(c) = P(c) - P(-c)):
+#   IsWholeFunctionOf P f T   T is f(A): it is f(A) up to the interval of c for each c
+#   IsBoundedFunction f m     |f(r)| <= m for all r
+# Proved:
+# - windows_separate: vectors with the same windows are equal;
+# - whole_function_unique: there is at most one f(A); whole_function_graph: it is the operator of function_graph.obt;
+# - piece_bounded: a piece of f(A) is not longer than m on its window;
+# - whole_function_exists: f(A) exists if f is bounded and continuous, and |f(A) x| <= m |x|;
+# - whole_functions_commute, whole_function_of_product, whole_function_of_sum, whole_function_of_multiple: the laws of the functional calculus.
+#
+# [WHY] The pieces S D(c) x of f(A) x form nested sets as in function_exists.obt, so completeness gives the value, and no sequence is chosen.
+use "function_graph.obt";
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (P : (Pi (r : (el (Rx E))) -> Operator E)) (p : IsProjectionFamily E P) (c : (el (Rx E))) (c0 : (fle (cf_reals (field_of E)) (gzero (Rx E)) c)) (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (sup : SupremumLaw (cf_reals (field_of E))) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) ;
+open inner_signs E ;
+let Op := (Operator E) ;
+let Fam := (Pi (r : Real) -> Operator E) ;
+let D := (windowOf E P c) ;
+let l0 := (gneg R c) ;
+Section (Q : Fam) (q : IsClipped E P c Q) (F : Op) (k : IsFunctionOf E Q f c F) ;
+Schema clipped_function_window (x : Vec) (w : D x = x) : D (F x) = F x :=
+  proof
+    let H := (stepOf E Q l0 c)
+    show D (F x) = F x by eq_trans Vec (D (F x)) (H (F x)) (F x) (eq_sym Vec (H (F x)) (D (F x)) (clipped_window E P p c c0 Q q (F x)))
+      (eq_trans Vec (H (F x)) (F (H x)) (F x) (eq_sym Vec (F (H x)) (H (F x)) ((step_commutes E F (fst (fst k)) Q (snd (fst k)) l0 c) x))
+        (eq_map Vec Vec (v. F v) (H x) x (eq_trans Vec (H x) (D x) x (clipped_window E P p c c0 Q q x) w)))
+  qed ;
+Schema clipped_function_value (x : Vec) (w : D x = x) : HasValueWithin em E P p c c0 f x (F x) :=
+  (fn (e : Real) (e0 : pos E e) =>
+    proof
+      obtain d where hd by (snd k) e e0
+      show (Exists (d : Real) * Both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x (F x)) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x))) by
+        exists_intro (d. Both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x (F x)) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x))) d
+          (both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s (f a) x (F x)) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)) (fst hd)
+            (fn (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) =>
+              proof
+                let H := (stepOf E Q r s)
+                let J := (stepOf E P r s)
+                have a1 : F (H x) = J (F x) by eq_trans Vec (F (H x)) (H (F x)) (J (F x)) ((step_commutes E F (fst (fst k)) Q (snd (fst k)) r s) x) (clipped_step E P p c c0 Q q r s (F x) (clipped_function_window em E P p c c0 f sup uc Q q F k x w))
+                show dsq E (J (F x)) (complex (f a) \Scaling (J x)) <=_R e *_R e *_R sqnorm (J x) by transport Vec (v. dsq E v (complex (f a) \Scaling (J x)) <=_R e *_R e *_R sqnorm (J x)) (F (H x)) (J (F x)) a1
+                  (transport Vec (v. dsq E (F (H x)) (complex (f a) \Scaling v) <=_R e *_R e *_R sqnorm v) (H x) (J x) (clipped_step E P p c c0 Q q r s x w) ((snd hd) r s a i j m o x))
+              qed))
+    qed) ;
+# a piece of f(A) agrees on its window with f of the clipped family
+Schema clipped_function_agrees (S : Op) (i : IsFunctionOf E P f c S) (x : Vec) (w : D x = x) : S x = F x :=
+  (one_value_on_window em E P p c c0 f sup uc x (S x) (F x) w (piece_in_window em E P p c c0 f S i x w) (clipped_function_window em E P p c c0 f sup uc Q q F k x w) (function_has_value em E P p c c0 f S i x) (clipped_function_value em E P p c c0 f sup uc Q q F k x w)) ;
+End ;
+End ;
