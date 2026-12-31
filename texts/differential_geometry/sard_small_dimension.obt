@@ -87,3 +87,90 @@ Schema small_cubes_null (D : Scalar) (g : IsCubeFamily K E k P D s e) (few : psu
     (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) (y : Vec F) (v : IsValueInCube K E F P f R c y) => (((fst (snd (((a ((C * D + 1 + (C * D + 1)) * snd c)) (width_is_positive K E F P s e k C D (snd c) C0 (fst (fst g)) (fst o))) (f (fst c))))) y) (value_near K E F P s e k D g f R r C C0 loc d l c o y v)))
     (fn (c : (XYPairs (Vec E) Scalar)) (o : IsSmallCube K E F d c) (y : Vec F) (v : IsValueInCube K E F P f R c y) => parts_cover K E F k P D s e g f R c y v) c o) ;
 End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema side_small_enough (D r : Scalar) (D0 : 0 <= D) (r0 : 0 < r) : D * (inv (oneMore K D) * r) <= r :=
+  (fle_trans K (D * (inv (oneMore K D) * r)) ((D + 1) * (inv (oneMore K D) * r)) r (fmul_le_right K D (D + 1) (inv (oneMore K D) * r) (fst (fmul_pos K (inv (D + 1)) r (finv_pos K (D + 1) (fsuccessor_pos K D D0)) r0)) (fle_add_nonneg K D 1 (fst (fzero_lt_one K))))
+    (fle_of_eq K ((D + 1) * (inv (oneMore K D) * r)) r (eq_trans Scalar ((D + 1) * (inv (oneMore K D) * r)) ((inv (D + 1) * (D + 1)) * r) r (calc (D + 1) * (inv (D + 1) * r) = (inv (D + 1) * (D + 1)) * r by algebra)
+      (eq_trans Scalar ((inv (D + 1) * (D + 1)) * r) (1 * r) r (eq_map Scalar Scalar (z. z * r) (inv (D + 1) * (D + 1)) 1 (finv_left K (D + 1) (fpos_ne_zero K (D + 1) (fsuccessor_pos K D D0)))) (calc 1 * r = r by algebra))))) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) (P : (Pi (a : (el (vecs E))) (h : (rel (ring K))) (x : (el (vecs E))) -> prop)) (s : (Pi (n : Nat) (h : (rel (ring K))) (a : (el (vecs E))) -> (el (vecs E))))
+    (e : (Pi (N : (rel (ring K))) -> (el (vecs E)))) (k : Nat) ;
+open normed_signs K ;
+Schema some_part (D : Scalar) (g : IsCubeFamily K E k P D s e) (f : Fun K E F) (R : Sets (Vec E)) (c : (XYPairs (Vec E) Scalar)) (y : Vec F) (v : IsValueInCube K E F P f R c y) : (Exists (i : Nat) * IsValueInCube K E F P f R (cubePart K E F s i c) y) :=
+  (exists_elim (i. t. (exists_elim (j. q. (exists_intro (i. IsValueInCube K E F P f R (cubePart K E F s i c) y) i (snd q))) t)) (parts_cover K E F k P D s e g f R c y v)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+    (P : (Pi (a : (el (vecs E))) (h : (rel (ring K))) (x : (el (vecs E))) -> prop)) (s : (Pi (n : Nat) (h : (rel (ring K))) (a : (el (vecs E))) -> (el (vecs E)))) (e : (Pi (N : (rel (ring K))) -> (el (vecs E)))) (n k : Nat) ;
+open normed_signs K ;
+
+Schema halved_cubes_null (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec F))) (D : Scalar) (g : IsCubeFamily K E k P D s e) (few : psum K (fn (i : Nat) => powered K half 1 n) k <= half) (A : (Pi (d : Scalar) (z : Vec F) -> NumFun K (Vec F))) (a : IsTentFamily K F J n A) (f : Fun K E F) (R : Sets (Vec E)) (r C : Scalar) (C0 : 0 <= C) (loc : (Forall (x u : Vec E) (l : |u -_E x|_E <= r) (i : R x) -> |f x -_F f u|_F <= C * |u -_E x|_E)) (d : Scalar) (l : D * d <= r) (m : Nat)
+  : (Forall (c : (XYPairs (Vec E) Scalar)) (h0 : 0 < snd c) (b : halves K (snd c) m <= d) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => IsValueInCube K E F P f R c y)) :=
+  (nat_rec (m. (Forall (c : (XYPairs (Vec E) Scalar)) (h0 : 0 < snd c) (b : halves K (snd c) m <= d) -> IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => IsValueInCube K E F P f R c y)))
+    (fn (c : (XYPairs (Vec E) Scalar)) (h0 : 0 < snd c) (b : snd c <= d) => small_cubes_null em K complete E F J S P s e n k D g few A a f R r C C0 loc d l c (both (0 < snd c) (snd c <= d) h0 b))
+    (m. h. (fn (c : (XYPairs (Vec E) Scalar)) (h0 : 0 < snd c) (b : halves K (snd c) (succ m) <= d) =>
+      (null_subset K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => (Exists (i : Nat) * IsValueInCube K E F P f R (cubePart K E F s i c) y))
+        (null_union em K complete (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J S cc (fn (i : Nat) (y : Vec F) => IsValueInCube K E F P f R (cubePart K E F s i c) y)
+          (fn (i : Nat) => ((h (cubePart K E F s i c)) (fhalf_of_pos K (snd c) h0)) (fle_trans K (halves K (half * snd c) m) (halves K (snd c) (succ m)) d (fle_of_eq K (halves K (half * snd c) m) (halves K (snd c) (succ m)) (halves_of_half K (snd c) m)) b)))
+        (fn (y : Vec F) => IsValueInCube K E F P f R c y)
+        (fn (y : Vec F) (v : IsValueInCube K E F P f R c y) => (some_part K E F P s e k D g f R c y v))))) m) ;
+Schema all_cubes_null (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec F))) (D : Scalar) (g : IsCubeFamily K E k P D s e) (few : psum K (fn (i : Nat) => powered K half 1 n) k <= half) (A : (Pi (d : Scalar) (z : Vec F) -> NumFun K (Vec F))) (a : IsTentFamily K F J n A) (f : Fun K E F) (R : Sets (Vec E)) (r C : Scalar) (C0 : 0 <= C) (loc : (Forall (x u : Vec E) (l : |u -_E x|_E <= r) (i : R x) -> |f x -_F f u|_F <= C * |u -_E x|_E)) (r0 : 0 < r) (c : (XYPairs (Vec E) Scalar)) (h0 : 0 < snd c) : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => IsValueInCube K E F P f R c y) :=
+  (exists_elim (m. b. (((halved_cubes_null em K complete E F J S P s e n k cc D g few A a f R r C C0 loc (inv (oneMore K D) * r) (side_small_enough K D r (fst (fst g)) r0) m) c) h0) b)
+    (powered_small em K complete half (both (0 <= half) (0 < 1 - half) (fst (fhalf_pos K)) (fsub_pos K half 1 (flt_eq K (half * 1) half 1 1 (calc half * 1 = half by algebra) (refl 1) (fhalf_less K 1 (fzero_lt_one K))))) (snd c) (fst h0) (inv (oneMore K D) * r)
+      (fmul_pos K (inv (D + 1)) r (finv_pos K (D + 1) (fsuccessor_pos K D (fst (fst g)))) r0))) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) ;
+open normed_signs K ;
+# x is a point of W with |x| <= N, and |f(x) - f(u)| <= N |u - x| for all u with |u - x| <= 1 / N.
+# Example: E = F = R, f(x) = x^2, W = R, x = 0 and N = 1.
+# Counterexample: the same with x = 2: |x| > N.
+abbrevFm IsTamePoint (W : Sets (Vec E)) (f : Fun K E F) (N : Scalar) (x : Vec E) := (Both (W x) (Both (|x|_E <= N) (Forall (u : Vec E) (l : |u -_E x|_E <= inv N) -> |f x -_F f u|_F <= N * |u -_E x|_E))) ;
+Schema tame_near (W : Sets (Vec E)) (f : Fun K E F) (N : Scalar) : (Forall (x u : Vec E) (l : |u -_E x|_E <= inv N) (i : IsTamePoint K E F W f N x) -> |f x -_F f u|_F <= N * |u -_E x|_E) :=
+  (fn (x u : Vec E) (l : |u -_E x|_E <= inv N) (i : IsTamePoint K E F W f N x) => ((snd (snd i)) u) l) ;
+Schema tame_from_ball (W : Sets (Vec E)) (f : Fun K E F) (x : Vec E) (w : W x) (r L N : Scalar) (r0 : 0 < r) (N0 : 0 < N) (a : |x|_E <= N) (b : L <= N) (c : inv (half * r) <= N) (lip : LipschitzOn K E F f (normBall K E x r) L) : IsTamePoint K E F W f N x :=
+  (both (W x) (Both (|x|_E <= N) (Forall (u : Vec E) (l : |u -_E x|_E <= inv N) -> |f x -_F f u|_F <= N * |u -_E x|_E)) w
+    (both (|x|_E <= N) (Forall (u : Vec E) (l : |u -_E x|_E <= inv N) -> |f x -_F f u|_F <= N * |u -_E x|_E) a
+      (fn (u : Vec E) (l : |u -_E x|_E <= inv N) => (fle_trans K (|f x -_F f u|_F) (L * |x -_E u|_E) (N * |u -_E x|_E)
+        ((((lip x) (norm_ball_center K E x r r0)) u) (fle_lt_trans K (|u -_E x|_E) (half * r) r (fle_trans K (|u -_E x|_E) (inv N) (half * r) l (inverse_below K (half * r) N (fhalf_of_pos K r r0) N0 c)) (fhalf_less K r r0)))
+        (fle_trans K (L * |x -_E u|_E) (N * |x -_E u|_E) (N * |u -_E x|_E) (fmul_le_right K L N (|x -_E u|_E) (norm_nonneg K E (x -_E u)) b)
+          (fle_of_eq K (N * |x -_E u|_E) (N * |u -_E x|_E) (eq_map Scalar Scalar (z. N * z) (|x -_E u|_E) (|u -_E x|_E) (norm_swap_change K E u x)))))))) ;
+End ;
+
+Section (K : OrderedField) (E F : NormedSpace K) (P : (Pi (a : (el (vecs E))) (h : (rel (ring K))) (x : (el (vecs E))) -> prop)) (s : (Pi (n : Nat) (h : (rel (ring K))) (a : (el (vecs E))) -> (el (vecs E))))
+    (e : (Pi (N : (rel (ring K))) -> (el (vecs E)))) (k : Nat) ;
+open normed_signs K ;
+Schema tame_value (D : Scalar) (g : IsCubeFamily K E k P D s e) (W : Sets (Vec E)) (f : Fun K E F) (N : Scalar) (x : Vec E) (y : Vec F) (v : f x =_F y) (t : IsTamePoint K E F W f N x)
+  : IsValueInCube K E F P f (fn (x : Vec E) => IsTamePoint K E F W f N x) (xyPair (Vec E) Scalar (e N) (N + N)) y :=
+  (exists_intro (x. (Both (((P (e N)) (N + N)) x) (Both (IsTamePoint K E F W f N x) (f x =_F y)))) x
+    (both (((P (e N)) (N + N)) x) (Both (IsTamePoint K E F W f N x) (f x =_F y)) ((((snd (snd g)) N) x) (fst (snd t))) (both (IsTamePoint K E F W f N x) (f x =_F y) t v))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E F : NormedSpace K) (J : (Pi (g : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+    (P : (Pi (a : (el (vecs E))) (h : (rel (ring K))) (x : (el (vecs E))) -> prop)) (s : (Pi (n : Nat) (h : (rel (ring K))) (a : (el (vecs E))) -> (el (vecs E)))) (e : (Pi (N : (rel (ring K))) -> (el (vecs E)))) (n k : Nat) ;
+open normed_signs K ;
+
+Schema tame_level (u : AlwaysUniform K E) (W : Sets (Vec E)) (f : Fun K E F) (oW : IsNormOpen K E W) (c1 : IsC K E F W (succ zero) f) (D : Scalar) (g : IsCubeFamily K E k P D s e) (y : Vec F) (h : (Exists (x : Vec E) * Both (W x) (f x =_F y))) : (Exists (n : Nat) * IsValueInCube K E F P f (fn (x : Vec E) => IsTamePoint K E F W f (oneMore K (fnat K n)) x) (xyPair (Vec E) Scalar (e (oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) y) :=
+  (exists_elim (x. p. (exists_elim (G. q. (exists_elim (r. t. (exists_elim (L. b. (exists_elim (n. l.
+      (exists_intro (n. IsValueInCube K E F P f (fn (x : Vec E) => IsTamePoint K E F W f (oneMore K (fnat K n)) x) (xyPair (Vec E) Scalar (e (oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) y) n
+        (tame_value K E F P s e k D g W f (oneMore K (fnat K n)) x y (snd p)
+          (tame_from_ball K E F W f x (fst p) r L (oneMore K (fnat K n)) (fst (fst b)) (more_positive K (|x|_E) L (inv (half * r)) (fnat K n) (norm_nonneg K E x) (fst (snd (fst b))) (fst (finv_pos K (half * r) (fhalf_of_pos K r (fst (fst b))))) (fst l))
+            (first_below_more K (|x|_E) L (inv (half * r)) (fnat K n) (norm_nonneg K E x) (fst (snd (fst b))) (fst (finv_pos K (half * r) (fhalf_of_pos K r (fst (fst b))))) (fst l))
+            (second_below_more K (|x|_E) L (inv (half * r)) (fnat K n) (norm_nonneg K E x) (fst (snd (fst b))) (fst (finv_pos K (half * r) (fhalf_of_pos K r (fst (fst b))))) (fst l))
+            (third_below_more K (|x|_E) L (inv (half * r)) (fnat K n) (norm_nonneg K E x) (fst (snd (fst b))) (fst (finv_pos K (half * r) (fhalf_of_pos K r (fst (fst b))))) (fst l))
+            (fst (snd (snd b)))))))
+      (natural_above em K complete (|x|_E + (L + inv (half * r)))))) t))
+    (lipschitz_near em K E F complete u W oW f G (fst q) (snd q) x (fst p)))) c1)) h) ;
+# The image of an open set W of E under a map of the class C^1 is a null set in F, if the cubes of E can be cut into k cubes with half the side, and k tents with half
+# the width have together at most half the integral of one tent.
+Schema thin_image_general (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec F))) (u : AlwaysUniform K E) (D : Scalar) (g : IsCubeFamily K E k P D s e) (few : psum K (fn (i : Nat) => powered K half 1 n) k <= half) (A : (Pi (d : Scalar) (z : Vec F) -> NumFun K (Vec F))) (a : IsTentFamily K F J n A) (W : Sets (Vec E)) (f : Fun K E F) (oW : IsNormOpen K E W) (c1 : IsC K E F W (succ zero) f)
+  : IsNull K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => (Exists (x : Vec E) * Both (W x) (f x =_F y))) :=
+  (null_subset K (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J (fn (y : Vec F) => (Exists (n : Nat) * IsValueInCube K E F P f (fn (x : Vec E) => IsTamePoint K E F W f (oneMore K (fnat K n)) x) (xyPair (Vec E) Scalar (e (oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) y))
+    (null_union em K complete (Vec F) (fn (g : NumFun K (Vec F)) => IsBump K F g) J S cc (fn (n : Nat) (y : Vec F) => IsValueInCube K E F P f (fn (x : Vec E) => IsTamePoint K E F W f (oneMore K (fnat K n)) x) (xyPair (Vec E) Scalar (e (oneMore K (fnat K n))) ((oneMore K (fnat K n)) + (oneMore K (fnat K n)))) y)
+      (fn (m : Nat) => (all_cubes_null em K complete E F J S P s e n k cc D g few A a f (fn (x : Vec E) => IsTamePoint K E F W f (oneMore K (fnat K m)) x) (inv (oneMore K (fnat K m))) (oneMore K (fnat K m)) (fst (natural_more em K complete m)) (tame_near K E F W f (oneMore K (fnat K m))) (finv_pos K (oneMore K (fnat K m)) (natural_more em K complete m)) (xyPair (Vec E) Scalar (e (oneMore K (fnat K m))) ((oneMore K (fnat K m)) + (oneMore K (fnat K m))))
+        (fadd_pos_right K (oneMore K (fnat K m)) (oneMore K (fnat K m)) (fst (natural_more em K complete m)) (natural_more em K complete m)))))
+    (fn (y : Vec F) => (Exists (x : Vec E) * Both (W x) (f x =_F y))) (fn (y : Vec F) (h : (Exists (x : Vec E) * Both (W x) (f x =_F y))) => tame_level em K complete E F J S P s e n k u W f oW c1 D g y h)) ;
+End ;
