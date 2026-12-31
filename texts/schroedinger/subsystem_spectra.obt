@@ -4,7 +4,7 @@
 # Then each real point l of the spectrum of S_z(t) has a point y in Y and a real number l' in the spectrum of S_y(t) with |l - l'| <= A b. The number A depends on t, M and r only.
 #
 # So a distance b^2 of the potentials costs b, the square root, in the spectra. This is Theorem dynamic_subsystem_spectra in chapter 5 of the author's thesis on Schroedinger operators (#19), with one half as the exponent.
-# If v is Lipschitz with the constant L1 and dist(T(u, x), T(u, y)) <= C (1 + |u|) dist(x, y), then the premise holds with b^2 = L1 C d, if each translate of z has a distance at most d from Y.
+# For a Lipschitz v and the distance of two sets of points see subsystem_hausdorff.obt.
 #
 #   point_below_growth     |l| <= e^(Mt)
 #   point_centred          an approximate eigenvector v for l and a point c such that V(c) v lives in a ball of radius 3r/b
