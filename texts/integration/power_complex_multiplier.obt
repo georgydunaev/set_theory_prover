@@ -1,0 +1,48 @@
+# texts/integration/power_complex_multiplier.obt
+# The multiplication A by a measurable complex function W on L^2(K^n), the case of the thesis (#19, chapter 1, "Spectrum of a multiplication operator"):
+# it is closed and densely defined, its adjoint is the multiplication by conj(W), it is normal, and its spectrum is the essential range of W.
+# For real W: power_multiplier.obt.
+#
+#   power_complex_adjoint, power_complex_closed, power_complex_dense, power_complex_normal, power_complex_spectrum     the statements
+#
+# Letters and premises: as in l2_power_space.obt.
+use "power_multiplier.obt";
+use "l2_complex_spectrum.obt";
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z)))
+  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
+  (I : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z)))))
+  (v : (GivesLineValues (cf_reals Z) I)) (n : Nat) ;
+let K := (cf_reals Z) ;
+let Real := (rel (ring K)) ;
+let Number := (rel (cf_ring Z)) ;
+let Space := (normedPower K n) ;
+open power_signs K I n ;
+Section (cc : (CountableChoice (Pi (n' : Nat) -> (NumFun K Points)))) (un : (UniqueChoice Nat (rel (ring K))))
+  (uc : (UniqueChoice Points (rel (ring K)))) ;
+let PowerSimple := (power_simple_integral em Z complete rpart ipart join p I v n) ;
+let Laws := (power_l2_laws em Z complete rpart ipart join p I v n cc un uc) ;
+let Products := (bump_products K (normedPower K n)) ;
+
+
+# G with m, B, Q is the space L^2(K^n), and R f v says that v is the class of f.
+Section (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z))))
+  (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z Points)) (v : (el G)) -> prop))
+  (s : (IsL2Space Z Points Simple Power rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q)) (W : (ComplexFun Z Points))
+  (mW : (HasMeasurableParts em Z complete Points Simple Power PowerSimple rpart ipart join p W)) ;
+let L2 := (mkInnerProductSpace Z G m B Q q) ;
+let A := (ComplexGraph em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s W) ;
+let Conjugate := (ComplexGraph em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s (fn (x : Points) => ((cf_conj Z) (W x)))) ;
+let Constants := (fn (c : Real) => (power_constant_measurable em Z complete rpart ipart join p I v n cc un uc c)) ;
+Schema power_complex_adjoint : (AreAdjointGraphs L2 Conjugate A) := (conjugate_graph_pair em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s Constants q W mW) ;
+Schema power_complex_closed : (GraphIsClosed L2 A) := (complex_graph_closed em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s Constants q W mW) ;
+Schema power_complex_dense (h : (HilbertSpace L2)) : (DenseDomain L2 A) := (complex_domain_dense em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s Constants q W mW h) ;
+Schema power_complex_normal (x z : (el G)) (g : (A x z)) : (Exists (z' : (el G)) * (Both (Conjugate x z') (Id Real (Q z') (Q z)))) :=
+  (complex_graph_normal em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s Constants q W mW x z g) ;
+Schema power_complex_spectrum (h : (HilbertSpace L2)) (uv : (UniqueChoice (el G) (el G))) (c : Number) :
+    (Both (Forall (n' : (InGraphSpectrum L2 A c)) -> (EssentialNumber em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s W c)) (Forall (v' : (EssentialNumber em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s W c)) -> (InGraphSpectrum L2 A c))) :=
+  (complex_multiplier_spectrum em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s Constants q W mW h uv (power_seen em Z complete rpart ipart join p I v n cc un uc) c) ;
+End ;
+End ;
+End ;
