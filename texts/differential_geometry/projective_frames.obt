@@ -1,0 +1,385 @@
+# Frames for the charts of a projective space: Bär, Differential Geometry, Example 1.1.11.
+#
+# How to read the names:
+#   B, Q, L, C       a frame (IsLineFrame, projective_charts.obt): v = B(Q v) + L(v) C. The standard frame of K^n x K has B x = (x, 0), Q(x, s) = x, L(x, s) = s, C = (0, 1)
+#   LinearForm K E   the bounded linear maps from E to K, each with its proof
+#   m                a form on E. It turns the frame into another one, with L(v) + m(Q v) for L(v) and B(x) - m(x) C for B(x)
+#
+# Main statements:
+#   sheared_frame    that is a frame
+#   power_separated  on K^n there is a sequence of forms, the coordinates and 0, such that each vector other than 0 has a form that is not 0 at it
+#   form_for_vector  each v other than 0 has a form m of the sequence with L(v) + m(Q v) not 0
+#   form_for_two     for v and w other than 0 one form m does it for both
+#   plane_frame   the frame of K^n x K
+use "projective_charts.obt";
+use "../common/classical.obt";
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# The bounded linear maps from E to K, each with a proof that it is one.
+# Example: the map (x, y) to 2 x + 3 y on R^2.
+# Counterexample: the map x to x + 1 on R is not linear.
+abbrevTerm LinearForm : Large := (Sigma (m : Fun K E (fieldNormed K)) * BoundedLinear K E (fieldNormed K) m) ;
+# The sequence of forms separates the points: each vector is 0, or some form of the sequence is not 0 at it.
+# Example: on R^2 the forms x, y, y, y and so on.
+# Counterexample: on R^2 the sequence with x only: it is 0 at (0, 1).
+abbrevFm FormsSeparate (m : (Pi (n : Nat) -> LinearForm K E)) := (Forall (x : Vec E) -> Or (Id (Vec E) x 0_E) (Exists (n : Nat) * Not ((fst (m n)) x = 0))) ;
+# The form m with the proof h.
+# Example: the coordinate x of R^2 with the proof that it is linear and bounded.
+abbrevTerm mkForm (m : Fun K E (fieldNormed K)) (h : BoundedLinear K E (fieldNormed K) m) : LinearForm K E :=
+  (pair (m. BoundedLinear K E (fieldNormed K) m) m h) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (hE : FiniteLike K E) ;
+open normed_signs K ;
+
+Schema linear_is_bounded (F : NormedSpace K) (f : Fun K E F) (l : IsLinear K E F f) : BoundedLinear K E F f :=
+  (both (IsLinear K E F f) (Bounded K E F f) l ((((fst (snd hE)) F) f) l)) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (B : Fun K E G) (Q : Fun K G E) (L : Fun K G (fieldNormed K)) (C : (el (vecs G))) ;
+open normed_signs K ;
+
+# The map x to B(x) - m(x) C.
+# Example: for the standard frame of R^2 = R x R and m(x) = 2 x: x to (x, -2 x).
+abbrevTerm shearedMap (m : Fun K E (fieldNormed K)) : Fun K E G := (fn (x : Vec E) => (gadd (vecs G) (B x) (scaled G (-(m x)) C))) ;
+# The form v to L(v) + m(Q v).
+# Example: for the standard frame of R^2 = R x R and m(x) = 2 x: (x, y) to y + 2 x.
+abbrevTerm shearedForm (m : Fun K E (fieldNormed K)) : Fun K G (fieldNormed K) := (fn (v : Vec G) => L v + m (Q v)) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (B : Fun K E G) (Q : Fun K G E) (L : Fun K G (fieldNormed K)) (C : (el (vecs G)))
+  (fr : IsLineFrame K E G B Q L C) ;
+open normed_signs K ;
+
+Schema frame_map_zero : Id (Vec G) (gadd (vecs G) (B 0_E) C) C :=
+  (eq_trans (Vec G) (gadd (vecs G) (B 0_E) C) (gadd (vecs G) 0_G C) C (eq_map (Vec G) (Vec G) (z. (gadd (vecs G) z C)) (B 0_E) 0_G
+    (linear_zero K E G B (fst (fst (fst fr))))) (gzero_left (vecs G) C)) ;
+Schema frame_form_vector : L C = 1 :=
+  (eq_trans Scalar (L C) (L (gadd (vecs G) (B 0_E) C)) 1 (eq_map (Vec G) Scalar (z. L z) C (gadd (vecs G) (B 0_E) C)
+    (eq_sym (Vec G) (gadd (vecs G) (B 0_E) C) C (frame_map_zero K E G B Q L C fr))) ((snd (fst (snd fr))) 0_E)) ;
+Schema frame_place_vector : Id (Vec E) (Q C) 0_E :=
+  (eq_trans (Vec E) (Q C) (Q (gadd (vecs G) (B 0_E) C)) 0_E (eq_map (Vec G) (Vec E) (z. Q z) C (gadd (vecs G) (B 0_E) C)
+    (eq_sym (Vec G) (gadd (vecs G) (B 0_E) C) C (frame_map_zero K E G B Q L C fr))) ((fst (fst (snd fr))) 0_E)) ;
+
+Schema sheared_map_add (m : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) m) (x y : Vec E) : Id (Vec G)
+  (gadd (vecs G) (B (gadd (vecs E) x y)) (scaled G (-(m (gadd (vecs E) x y))) C))
+  (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) (gadd (vecs G) (B y) (scaled G (-(m y)) C))) :=
+  (eq_trans (Vec G) (gadd (vecs G) (B (gadd (vecs E) x y)) (scaled G (-(m (gadd (vecs E) x y))) C))
+    (gadd (vecs G) (gadd (vecs G) (B x) (B y)) (gadd (vecs G) (scaled G (-(m x)) C) (scaled G (-(m y)) C)))
+    (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) (gadd (vecs G) (B y) (scaled G (-(m y)) C)))
+    (eq_map2 (Vec G) (Vec G) (Vec G) (u. w. (gadd (vecs G) u w)) (B (gadd (vecs E) x y)) (gadd (vecs G) (B x) (B y)) (scaled G (-(m (gadd (vecs E) x y))) C)
+      (gadd (vecs G) (scaled G (-(m x)) C) (scaled G (-(m y)) C)) (((fst (fst (fst (fst fr)))) x) y)
+      (eq_trans (Vec G) (scaled G (-(m (gadd (vecs E) x y))) C) (scaled G ((-(m x)) + (-(m y))) C) (gadd (vecs G) (scaled G (-(m x)) C) (scaled G (-(m y)) C))
+        (eq_map Scalar (Vec G) (z. (scaled G z C)) (-(m (gadd (vecs E) x y))) ((-(m x)) + (-(m y)))
+          (eq_trans Scalar (-(m (gadd (vecs E) x y))) (-(m x + m y)) ((-(m x)) + (-(m y)))
+          (eq_map Scalar Scalar (z. -z) (m (gadd (vecs E) x y)) (m x + m y) (((fst l) x) y)) (calc -(m x + m y) = (-(m x)) + (-(m y)) by algebra)))
+        (add_scaled K G (-(m x)) (-(m y)) C)))
+    (group_medial (vecs G) (B x) (B y) (scaled G (-(m x)) C) (scaled G (-(m y)) C))) ;
+Schema sheared_map_multiple (m : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) m) (t : Scalar) (x : Vec E) : Id (Vec G)
+  (gadd (vecs G) (B (scaled E t x)) (scaled G (-(m (scaled E t x))) C)) (scaled G t (gadd (vecs G) (B x) (scaled G (-(m x)) C))) :=
+  (eq_trans (Vec G) (gadd (vecs G) (B (scaled E t x)) (scaled G (-(m (scaled E t x))) C)) (gadd (vecs G) (scaled G t (B x)) (scaled G t (scaled G (-(m x)) C)))
+    (scaled G t (gadd (vecs G) (B x) (scaled G (-(m x)) C)))
+    (eq_map2 (Vec G) (Vec G) (Vec G) (u. w. (gadd (vecs G) u w)) (B (scaled E t x)) (scaled G t (B x)) (scaled G (-(m (scaled E t x))) C)
+      (scaled G t (scaled G (-(m x)) C)) (((snd (fst (fst (fst fr)))) t) x)
+      (eq_trans (Vec G) (scaled G (-(m (scaled E t x))) C) (scaled G (t * (-(m x))) C) (scaled G t (scaled G (-(m x)) C))
+        (eq_map Scalar (Vec G) (z. (scaled G z C)) (-(m (scaled E t x))) (t * (-(m x)))
+          (eq_trans Scalar (-(m (scaled E t x))) (-(t * m x)) (t * (-(m x))) (eq_map Scalar Scalar (z. -z) (m (scaled E t x)) (t * m x) (((snd l) t) x))
+          (calc -(t * m x) = t * (-(m x)) by algebra)))
+        (mul_scaled K G t (-(m x)) C)))
+    (eq_sym (Vec G) (scaled G t (gadd (vecs G) (B x) (scaled G (-(m x)) C))) (gadd (vecs G) (scaled G t (B x)) (scaled G t (scaled G (-(m x)) C)))
+      (scaled_add K G t (B x) (scaled G (-(m x)) C)))) ;
+Schema sheared_map_linear (m : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) m) : IsLinear K E G (shearedMap K E G B Q L C m) :=
+  (both (Forall (x y : Vec E) -> Id (Vec G) (gadd (vecs G) (B (gadd (vecs E) x y)) (scaled G (-(m (gadd (vecs E) x y))) C))
+    (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) (gadd (vecs G) (B y) (scaled G (-(m y)) C))))
+    (Forall (t : Scalar) (x : Vec E) -> Id (Vec G) (gadd (vecs G) (B (scaled E t x)) (scaled G (-(m (scaled E t x))) C))
+    (scaled G t (gadd (vecs G) (B x) (scaled G (-(m x)) C)))) (fn (x y : Vec E) => sheared_map_add K E G B Q L C fr m l x y)
+    (fn (t : Scalar) (x : Vec E) => sheared_map_multiple K E G B Q L C fr m l t x)) ;
+Schema sheared_form_linear (m : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) m) : IsLinear K G (fieldNormed K) (shearedForm K E G B Q L C m) :=
+  (linear_sum K G L (fst (snd (snd (fst fr)))) (fn (v : Vec G) => m (Q v)) (linear_compose K G E (fieldNormed K) m Q l (fst (fst (snd (fst fr)))))) ;
+
+# B(x) - m(x) C + C = (B(x) + C) - m(x) C
+Schema sheared_place (m : Fun K E (fieldNormed K)) (x : Vec E) : Id (Vec G) (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)
+  (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C)) := (calc (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C) =_G
+  (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C)) by algebra) ;
+Schema sheared_coordinate (m : Fun K E (fieldNormed K)) (x : Vec E) : Id (Vec E) (Q (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)) x :=
+  (eq_trans (Vec E) (Q (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)) (Q (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C))) x
+    (eq_map (Vec G) (Vec E) (z. Q z) (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)
+    (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C)) (sheared_place K E G B Q L C fr m x))
+    (eq_trans (Vec E) (Q (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C))) (gadd (vecs E) (Q (gadd (vecs G) (B x) C)) (Q (scaled G (-(m x)) C))) x
+      (((fst (fst (fst (snd (fst fr))))) (gadd (vecs G) (B x) C)) (scaled G (-(m x)) C))
+      (eq_trans (Vec E) (gadd (vecs E) (Q (gadd (vecs G) (B x) C)) (Q (scaled G (-(m x)) C))) (gadd (vecs E) x 0_E) x
+        (eq_map2 (Vec E) (Vec E) (Vec E) (u. w. (gadd (vecs E) u w)) (Q (gadd (vecs G) (B x) C)) x (Q (scaled G (-(m x)) C)) 0_E ((fst (fst (snd fr))) x)
+          (eq_trans (Vec E) (Q (scaled G (-(m x)) C)) (scaled E (-(m x)) (Q C)) 0_E (((snd (fst (fst (snd (fst fr))))) (-(m x))) C)
+            (eq_trans (Vec E) (scaled E (-(m x)) (Q C)) (scaled E (-(m x)) 0_E) 0_E
+              (eq_map (Vec E) (Vec E) (z. scaled E (-(m x)) z) (Q C) 0_E (frame_place_vector K E G B Q L C fr)) (scaled_zero K E (-(m x))))))
+        (group_zero_right (vecs E) x)))) ;
+Schema sheared_first_form (m : Fun K E (fieldNormed K)) (x : Vec E) : L (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C) = 1 + (-(m x)) * 1 :=
+  (eq_trans Scalar (L (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)) (L (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C)))
+    (1 + (-(m x)) * 1) (eq_map (Vec G) Scalar (z. L z) (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)
+    (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C)) (sheared_place K E G B Q L C fr m x))
+    (eq_trans Scalar (L (gadd (vecs G) (gadd (vecs G) (B x) C) (scaled G (-(m x)) C))) (L (gadd (vecs G) (B x) C) + L (scaled G (-(m x)) C)) (1 + (-(m x)) * 1)
+      (((fst (fst (snd (snd (fst fr))))) (gadd (vecs G) (B x) C)) (scaled G (-(m x)) C))
+      (eq_map2 Scalar Scalar Scalar (u. w. u + w) (L (gadd (vecs G) (B x) C)) 1 (L (scaled G (-(m x)) C)) ((-(m x)) * 1) ((snd (fst (snd fr))) x)
+        (eq_trans Scalar (L (scaled G (-(m x)) C)) ((-(m x)) * L C) ((-(m x)) * 1) (((snd (fst (snd (snd (fst fr))))) (-(m x))) C)
+          (eq_map Scalar Scalar (z. (-(m x)) * z) (L C) 1 (frame_form_vector K E G B Q L C fr)))))) ;
+Schema sheared_one (m : Fun K E (fieldNormed K)) (x : Vec E) : L (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C) + m
+  (Q (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)) = 1 :=
+  (eq_trans Scalar (L (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C) + m (Q (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)))
+    (1 + (-(m x)) * 1 + m x) 1
+    (eq_map2 Scalar Scalar Scalar (u. w. u + w) (L (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)) (1 + (-(m x)) * 1)
+      (m (Q (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C))) (m x) (sheared_first_form K E G B Q L C fr m x)
+      (eq_map (Vec E) Scalar (z. m z) (Q (gadd (vecs G) (gadd (vecs G) (B x) (scaled G (-(m x)) C)) C)) x (sheared_coordinate K E G B Q L C fr m x)))
+    (calc 1 + (-(m x)) * 1 + m x = 1 by algebra)) ;
+Schema sheared_split (m : Fun K E (fieldNormed K)) (v : Vec G) : Id (Vec G) v
+  (gadd (vecs G) (gadd (vecs G) (B (Q v)) (scaled G (-(m (Q v))) C)) (scaled G (L v + m (Q v)) C)) :=
+  (eq_trans (Vec G) v (gadd (vecs G) (B (Q v)) (scaled G (L v) C)) (gadd (vecs G) (gadd (vecs G) (B (Q v)) (scaled G (-(m (Q v))) C))
+    (scaled G (L v + m (Q v)) C)) ((snd (snd fr)) v)
+    (eq_trans (Vec G) (gadd (vecs G) (B (Q v)) (scaled G (L v) C)) (gadd (vecs G) (B (Q v))
+      (gadd (vecs G) (scaled G (-(m (Q v))) C) (scaled G (L v + m (Q v)) C)))
+      (gadd (vecs G) (gadd (vecs G) (B (Q v)) (scaled G (-(m (Q v))) C)) (scaled G (L v + m (Q v)) C))
+      (eq_map (Vec G) (Vec G) (z. (gadd (vecs G) (B (Q v)) z)) (scaled G (L v) C) (gadd (vecs G) (scaled G (-(m (Q v))) C) (scaled G (L v + m (Q v)) C))
+        (eq_trans (Vec G) (scaled G (L v) C) (scaled G ((-(m (Q v))) + (L v + m (Q v))) C)
+          (gadd (vecs G) (scaled G (-(m (Q v))) C) (scaled G (L v + m (Q v)) C))
+          (eq_map Scalar (Vec G) (z. (scaled G z C)) (L v) ((-(m (Q v))) + (L v + m (Q v))) (calc L v = (-(m (Q v))) + (L v + m (Q v)) by algebra))
+          (add_scaled K G (-(m (Q v))) (L v + m (Q v)) C)))
+      (eq_sym (Vec G) (gadd (vecs G) (gadd (vecs G) (B (Q v)) (scaled G (-(m (Q v))) C)) (scaled G (L v + m (Q v)) C))
+        (gadd (vecs G) (B (Q v)) (gadd (vecs G) (scaled G (-(m (Q v))) C) (scaled G (L v + m (Q v)) C)))
+        (gassoc (vecs G) (B (Q v)) (scaled G (-(m (Q v))) C) (scaled G (L v + m (Q v)) C))))) ;
+Schema sheared_frame (hE : FiniteLike K E) (hG : FiniteLike K G) (m : LinearForm K E) : IsLineFrame K E G (shearedMap K E G B Q L C (fst m)) Q
+  (shearedForm K E G B Q L C (fst m)) C :=
+  (both (Both (BoundedLinear K E G (shearedMap K E G B Q L C (fst m))) (Both (BoundedLinear K G E Q)
+    (BoundedLinear K G (fieldNormed K) (shearedForm K E G B Q L C (fst m)))))
+      (Both (Both (Forall (x : Vec E) -> Id (Vec E) (Q (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) x) C)) x)
+        (Forall (x : Vec E) -> (shearedForm K E G B Q L C (fst m)) (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) x) C) = 1))
+        (Forall (v : Vec G) -> Id (Vec G) v (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) (Q v)) (scaled G ((shearedForm K E G B Q L C (fst m)) v) C))))
+    (both (BoundedLinear K E G (shearedMap K E G B Q L C (fst m))) (Both (BoundedLinear K G E Q)
+      (BoundedLinear K G (fieldNormed K) (shearedForm K E G B Q L C (fst m))))
+      (linear_is_bounded K E hE G (shearedMap K E G B Q L C (fst m)) (sheared_map_linear K E G B Q L C fr (fst m) (fst (snd m))))
+      (both (BoundedLinear K G E Q) (BoundedLinear K G (fieldNormed K) (shearedForm K E G B Q L C (fst m))) (fst (snd (fst fr)))
+        (linear_is_bounded K G hG (fieldNormed K) (shearedForm K E G B Q L C (fst m)) (sheared_form_linear K E G B Q L C fr (fst m) (fst (snd m))))))
+    (both (Both (Forall (x : Vec E) -> Id (Vec E) (Q (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) x) C)) x)
+      (Forall (x : Vec E) -> (shearedForm K E G B Q L C (fst m)) (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) x) C) = 1))
+      (Forall (v : Vec G) -> Id (Vec G) v (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) (Q v)) (scaled G ((shearedForm K E G B Q L C (fst m)) v) C)))
+      (both (Forall (x : Vec E) -> Id (Vec E) (Q (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) x) C)) x)
+        (Forall (x : Vec E) -> (shearedForm K E G B Q L C (fst m)) (gadd (vecs G) ((shearedMap K E G B Q L C (fst m)) x) C) = 1)
+        (fn (x : Vec E) => sheared_coordinate K E G B Q L C fr (fst m) x) (fn (x : Vec E) => sheared_one K E G B Q L C fr (fst m) x))
+      (fn (v : Vec G) => sheared_split K E G B Q L C fr (fst m) v))) ;
+
+# ---- a form that is not 0 at given vectors ----
+Schema frame_vector_zero (v : Vec G) (e : L v = 0) (d : Id (Vec E) (Q v) 0_E) : Id (Vec G) v 0_G :=
+  (eq_trans (Vec G) v (gadd (vecs G) (B (Q v)) (scaled G (L v) C)) 0_G ((snd (snd fr)) v)
+    (eq_trans (Vec G) (gadd (vecs G) (B (Q v)) (scaled G (L v) C)) (gadd (vecs G) 0_G 0_G) 0_G
+      (eq_map2 (Vec G) (Vec G) (Vec G) (u. w. (gadd (vecs G) u w)) (B (Q v)) 0_G (scaled G (L v) C) 0_G
+        (eq_trans (Vec G) (B (Q v)) (B 0_E) 0_G (eq_map (Vec E) (Vec G) (z. B z) (Q v) 0_E d) (linear_zero K E G B (fst (fst (fst fr)))))
+        (eq_trans (Vec G) (scaled G (L v) C) (scaled G 0 C) 0_G (eq_map Scalar (Vec G) (z. (scaled G z C)) (L v) 0 e) (zero_scaled K G C)))
+      (gzero_left (vecs G) 0_G))) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+Schema zero_form_bounded (hE : FiniteLike K E) : BoundedLinear K E (fieldNormed K) (zeroMap K E (fieldNormed K)) :=
+  (linear_is_bounded K E hE (fieldNormed K) (zeroMap K E (fieldNormed K)) (zero_linear K E (fieldNormed K))) ;
+# The form that is 0 everywhere, and after it the forms of the sequence m.
+# Example: on R^2 with the sequence x, y, y and so on: 0, x, y, y and so on.
+abbrevTerm withZeroForm (hE : FiniteLike K E) (m : (Pi (n : Nat) -> LinearForm K E)) (n : Nat) : LinearForm K E :=
+  (nat_rec (k. LinearForm K E) (mkForm K E (zeroMap K E (fieldNormed K)) (zero_form_bounded K E hE)) (k. r. m k) n) ;
+# the mean of two forms
+Schema mean_linear (f g : Fun K E (fieldNormed K)) (l : IsLinear K E (fieldNormed K) f) (l' : IsLinear K E (fieldNormed K) g) : IsLinear K E (fieldNormed K)
+  (fn (x : Vec E) => half * f x + half * g x) :=
+  (linear_sum K E (fn (x : Vec E) => half * f x) (linear_compose K E (fieldNormed K) (fieldNormed K) (fn (z : Scalar) => half * z) f
+    (homothety_linear K (fieldNormed K) half) l)
+    (fn (x : Vec E) => half * g x) (linear_compose K E (fieldNormed K) (fieldNormed K) (fn (z : Scalar) => half * z) g
+      (homothety_linear K (fieldNormed K) half) l')) ;
+# The form (f + g) / 2.
+# Example: f(x, y) = 2 x and g(x, y) = 2 y: x + y.
+abbrevTerm meanForm (hE : FiniteLike K E) (f g : LinearForm K E) : LinearForm K E :=
+  (mkForm K E (fn (x : Vec E) => half * (fst f) x + half * (fst g) x) (linear_is_bounded K E hE (fieldNormed K)
+  (fn (x : Vec E) => half * (fst f) x + half * (fst g) x) (mean_linear K E (fst f) (fst g) (fst (snd f)) (fst (snd g))))) ;
+
+End ;
+
+Section (K : OrderedField) (E G : NormedSpace K) (B : Fun K E G) (Q : Fun K G E) (L : Fun K G (fieldNormed K)) (C : (el (vecs G)))
+  (fr : IsLineFrame K E G B Q L C) (hE : FiniteLike K E) ;
+open normed_signs K ;
+
+Schema form_for_vector (m : (Pi (n : Nat) -> LinearForm K E)) (sep : FormsSeparate K E m) (v : Vec G) (n : (Not (Id (Vec G) v 0_G))) :
+  (Exists (k : Nat) * Not ((L v + (fst (withZeroForm K E hE m k)) (Q v)) = 0)) :=
+  (or_elim (L v = 0) (Not (L v = 0)) (Exists (k : Nat) * Not ((L v + (fst (withZeroForm K E hE m k)) (Q v)) = 0))
+    (e. (or_elim (Id (Vec E) (Q v) 0_E) (Exists (k : Nat) * Not ((fst (m k)) (Q v) = 0))
+      (Exists (k : Nat) * Not ((L v + (fst (withZeroForm K E hE m k)) (Q v)) = 0))
+      (d. false_elim (Exists (k : Nat) * Not ((L v + (fst (withZeroForm K E hE m k)) (Q v)) = 0)) (n (frame_vector_zero K E G B Q L C fr v e d)))
+      (i. (exists_elim (k. j. (exists_intro (k. Not ((L v + (fst (withZeroForm K E hE m k)) (Q v)) = 0)) (succ k)
+          (fn (z : (L v + (fst (m k)) (Q v)) = 0) => (j (eq_trans Scalar ((fst (m k)) (Q v)) (L v + (fst (m k)) (Q v)) 0
+            (eq_trans Scalar ((fst (m k)) (Q v)) (0 + (fst (m k)) (Q v)) (L v + (fst (m k)) (Q v)) (calc (fst (m k)) (Q v) = 0 + (fst (m k)) (Q v) by algebra)
+              (eq_map Scalar Scalar (y. y + (fst (m k)) (Q v)) 0 (L v) (eq_sym Scalar (L v) 0 e))) z))))) i))
+      (sep (Q v))))
+    (i. (exists_intro (k. Not ((L v + (fst (withZeroForm K E hE m k)) (Q v)) = 0)) zero
+      (fn (z : L v + 0 = 0) => (i (eq_trans Scalar (L v) (L v + 0) 0 (calc L v = L v + 0 by algebra) z)))))
+    (feq_or_ne K (L v) 0)) ;
+Schema mean_split (c p r : Scalar) : c + (half * p + half * r) = half * (c + p) + half * (c + r) :=
+  (eq_trans Scalar (c + (half * p + half * r)) (half * c + half * c + (half * p + half * r)) (half * (c + p) + half * (c + r))
+    (eq_map Scalar Scalar (z. z + (half * p + half * r)) c (half * c + half * c) (eq_sym Scalar (half * c + half * c) c (fhalf_sum K c)))
+    (calc half * c + half * c + (half * p + half * r) = half * (c + p) + half * (c + r) by algebra)) ;
+Schema mean_not_zero (c p r : Scalar) (i : Not (c + p = 0)) (e : c + r = 0) : Not (c + (half * p + half * r) = 0) :=
+  (fn (z : c + (half * p + half * r) = 0) => ((fmul_ne_zero K half (c + p) (fn (h : half = 0) => ((snd (fhalf_pos K)) (eq_sym Scalar half 0 h))) i)
+    (eq_trans Scalar (half * (c + p)) (c + (half * p + half * r)) 0
+      (eq_trans Scalar (half * (c + p)) (half * (c + p) + half * (c + r)) (c + (half * p + half * r))
+        (eq_trans Scalar (half * (c + p)) (half * (c + p) + half * 0) (half * (c + p) + half * (c + r))
+          (calc half * (c + p) = half * (c + p) + half * 0 by algebra) (eq_map Scalar Scalar (y. half * (c + p) + half * y) 0 (c + r)
+          (eq_sym Scalar (c + r) 0 e)))
+        (eq_sym Scalar (c + (half * p + half * r)) (half * (c + p) + half * (c + r)) (mean_split K E G B Q L C fr hE c p r))) z))) ;
+Schema mean_not_zero_second (c p r : Scalar) (e : c + p = 0) (i : Not (c + r = 0)) : Not (c + (half * p + half * r) = 0) :=
+  (fn (z : c + (half * p + half * r) = 0) => ((mean_not_zero K E G B Q L C fr hE c r p i e)
+    (eq_trans Scalar (c + (half * r + half * p)) (c + (half * p + half * r)) 0 (calc c + (half * r + half * p) = c + (half * p + half * r) by algebra) z))) ;
+Schema form_for_both (f g : LinearForm K E) (v w : Vec G) (i : Not ((L v + (fst f) (Q v)) = 0)) (j : Not ((L w + (fst g) (Q w)) = 0)) :
+  (Exists (t : LinearForm K E) * Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0))) :=
+  (or_elim ((L w + (fst f) (Q w)) = 0) (Not ((L w + (fst f) (Q w)) = 0))
+    (Exists (t : LinearForm K E) * Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0)))
+    (e. (or_elim ((L v + (fst g) (Q v)) = 0) (Not ((L v + (fst g) (Q v)) = 0))
+      (Exists (t : LinearForm K E) * Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0)))
+      (d. (exists_intro (t. Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0))) (meanForm K E hE f g)
+        (both (Not ((L v + (fst (meanForm K E hE f g)) (Q v)) = 0)) (Not ((L w + (fst (meanForm K E hE f g)) (Q w)) = 0))
+        (mean_not_zero K E G B Q L C fr hE (L v) ((fst f) (Q v)) ((fst g) (Q v)) i d)
+          (mean_not_zero_second K E G B Q L C fr hE (L w) ((fst f) (Q w)) ((fst g) (Q w)) e j))))
+      (d. (exists_intro (t. Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0))) g
+        (both (Not ((L v + (fst g) (Q v)) = 0)) (Not ((L w + (fst g) (Q w)) = 0)) d j)))
+      (feq_or_ne K (L v + (fst g) (Q v)) 0)))
+    (e. (exists_intro (t. Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0))) f
+      (both (Not ((L v + (fst f) (Q v)) = 0)) (Not ((L w + (fst f) (Q w)) = 0)) i e)))
+    (feq_or_ne K (L w + (fst f) (Q w)) 0)) ;
+Schema form_for_two (m : (Pi (n : Nat) -> LinearForm K E)) (sep : FormsSeparate K E m) (v w : Vec G) (n : (Not (Id (Vec G) v 0_G)))
+  (n' : (Not (Id (Vec G) w 0_G))) : (Exists (t : LinearForm K E) * Both (Not ((L v + (fst t) (Q v)) = 0)) (Not ((L w + (fst t) (Q w)) = 0))) :=
+  (exists_elim (k. i. (exists_elim (k'. j. (form_for_both K E G B Q L C fr hE (withZeroForm K E hE m k) (withZeroForm K E hE m k') v w i j))
+    (form_for_vector K E G B Q L C fr hE m sep w n'))) (form_for_vector K E G B Q L C fr hE m sep v n)) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+
+# The form (x, s) to f(x) on E x K, for a form f on E.
+# Example: f(x) = 2 x on R gives (x, y) to 2 x on R^2.
+abbrevTerm liftedForm (f : LinearForm K E) : LinearForm K (normedProduct K E (fieldNormed K)) :=
+  (mkForm K (normedProduct K E (fieldNormed K)) (fn (p : PairOf K E (fieldNormed K)) => (fst f) (fst p))
+  (both_bounded K (normedProduct K E (fieldNormed K)) E (fieldNormed K) (fst f) (firstMap K E (fieldNormed K)) (snd f)
+  (first_bounded_linear K E (fieldNormed K)))) ;
+# The sequence of forms on E x K for a sequence m on E: first the coordinate in K, then the forms of m.
+# Example: E = R with the sequence x, x, x and so on: on R^2 the sequence y, x, x and so on.
+abbrevTerm longerForms (m : (Pi (n : Nat) -> LinearForm K E)) (n : Nat) : LinearForm K (normedProduct K E (fieldNormed K)) :=
+  (nat_rec (k. LinearForm K (normedProduct K E (fieldNormed K))) (mkForm K (normedProduct K E (fieldNormed K)) (secondMap K E (fieldNormed K))
+  (second_bounded_linear K E (fieldNormed K))) (k. r. liftedForm K E (m k)) n) ;
+Schema lifted_next (m : (Pi (n : Nat) -> LinearForm K E)) (n : Nat) : Id (LinearForm K (normedProduct K E (fieldNormed K))) (longerForms K E m (succ n))
+  (liftedForm K E (m n)) := (refl (liftedForm K E (m n))) ;
+Schema lifted_map (f : LinearForm K E) : Id (Fun K (normedProduct K E (fieldNormed K)) (fieldNormed K)) (fst (liftedForm K E f))
+  (fn (p : PairOf K E (fieldNormed K)) => (fst f) (fst p)) := (refl (fn (p : PairOf K E (fieldNormed K)) => (fst f) (fst p))) ;
+Schema lifted_value (f : LinearForm K E) (p : PairOf K E (fieldNormed K)) : Id Scalar ((fst (liftedForm K E f)) p)
+  ((fn (p : PairOf K E (fieldNormed K)) => (fst f) (fst p)) p) :=
+  (eq_map (Fun K (normedProduct K E (fieldNormed K)) (fieldNormed K)) Scalar (g. g p) (fst (liftedForm K E f))
+    (fn (p : PairOf K E (fieldNormed K)) => (fst f) (fst p)) (lifted_map K E f)) ;
+Schema value_not_zero (y z : Scalar) (e : y = z) (j : Not (z = 0)) : Not (y = 0) := (fn (d : y = 0) => (j (eq_trans Scalar z y 0 (eq_sym Scalar y z e) d))) ;
+Schema lifted_not_zero (f : LinearForm K E) (p : PairOf K E (fieldNormed K)) (j : Not ((fst f) (fst p) = 0)) : Not ((fst (liftedForm K E f)) p = 0) :=
+  (value_not_zero K E ((fst (liftedForm K E f)) p) ((fn (p : PairOf K E (fieldNormed K)) => (fst f) (fst p)) p) (lifted_value K E f p) j) ;
+Schema longer_when_zero (m : (Pi (n : Nat) -> LinearForm K E)) (p : PairOf K E (fieldNormed K)) (d : Id (Vec E) (fst p) 0_E) (e : snd p = 0) :
+  (Or (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))) :=
+  (or_left (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))
+    (sum_pair_eq (vecs E) (vecs (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K))) d e)) ;
+Schema longer_when_second (m : (Pi (n : Nat) -> LinearForm K E)) (p : PairOf K E (fieldNormed K)) (i : Not (snd p = 0)) :
+  (Or (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))) :=
+  (or_right (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))
+    (exists_intro (n. Not ((fst (longerForms K E m n)) p = 0)) zero i)) ;
+Schema longer_next (m : (Pi (n : Nat) -> LinearForm K E)) (p : PairOf K E (fieldNormed K)) (n : Nat) (j : Not ((fst (m n)) (fst p) = 0)) : Not
+  ((fst (longerForms K E m (succ n))) p = 0) :=
+  (transport (LinearForm K (normedProduct K E (fieldNormed K))) (f. Not ((fst f) p = 0)) (liftedForm K E (m n)) (longerForms K E m (succ n))
+    (eq_sym (LinearForm K (normedProduct K E (fieldNormed K))) (longerForms K E m (succ n)) (liftedForm K E (m n)) (lifted_next K E m n))
+    (lifted_not_zero K E (m n) p j)) ;
+Schema longer_when_first (m : (Pi (n : Nat) -> LinearForm K E)) (p : PairOf K E (fieldNormed K)) (i : (Exists (n : Nat) * Not ((fst (m n)) (fst p) = 0))) :
+  (Or (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))) :=
+  (or_right (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))
+    (exists_elim (n. j. (exists_intro (n. Not ((fst (longerForms K E m n)) p = 0)) (succ n) (longer_next K E m p n j))) i)) ;
+Schema longer_at (m : (Pi (n : Nat) -> LinearForm K E)) (sep : FormsSeparate K E m) (p : PairOf K E (fieldNormed K)) :
+  (Or (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0))) :=
+  (or_elim (snd p = 0) (Not (snd p = 0)) (Or (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K))))
+    (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0)))
+    (e. (or_elim (Id (Vec E) (fst p) 0_E) (Exists (n : Nat) * Not ((fst (m n)) (fst p) = 0))
+      (Or (Id (PairOf K E (fieldNormed K)) p (sumZero (vecs E) (vecs (fieldNormed K)))) (Exists (n : Nat) * Not ((fst (longerForms K E m n)) p = 0)))
+      (d. longer_when_zero K E m p d e) (i. longer_when_first K E m p i) (sep (fst p))))
+    (i. longer_when_second K E m p i)
+    (feq_or_ne K (snd p) 0)) ;
+Schema longer_separated (m : (Pi (n : Nat) -> LinearForm K E)) (sep : FormsSeparate K E m) : FormsSeparate K (normedProduct K E (fieldNormed K))
+  (fn (n : Nat) => longerForms K E m n) :=
+  (fn (p : PairOf K E (fieldNormed K)) => longer_at K E m sep p) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema zero_separated : (Exists (m : (Pi (k : Nat) -> LinearForm K (zeroNormed K))) * FormsSeparate K (zeroNormed K) m) :=
+  (exists_intro (m. FormsSeparate K (zeroNormed K) m) (fn (k : Nat) => mkForm K (zeroNormed K) (zeroMap K (zeroNormed K) (fieldNormed K))
+    (zero_form_bounded K (zeroNormed K) (finite_like_power K zero)))
+    (fn (x : Vec (zeroNormed K)) => (or_left (Id (Vec (zeroNormed K)) x (gzero (vecs (zeroNormed K))))
+      (Exists (k : Nat) * Not ((zeroMap K (zeroNormed K) (fieldNormed K)) x = 0)) (one_point_eq x (nil False))))) ;
+Schema power_separated (n : Nat) : (Exists (m : (Pi (k : Nat) -> LinearForm K (normedPower K n))) * FormsSeparate K (normedPower K n) m) :=
+  (nat_rec (n. (Exists (m : (Pi (k : Nat) -> LinearForm K (normedPower K n))) * FormsSeparate K (normedPower K n) m))
+    (zero_separated K)
+    (n. h. (exists_elim (m. s. (exists_intro (m. FormsSeparate K (normedPower K (succ n)) m) (fn (k : Nat) => longerForms K (normedPower K n) m k)
+      (longer_separated K (normedPower K n) m s))) h)) n) ;
+
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (hE : FiniteLike K E) ;
+open normed_signs K ;
+
+Schema include_linear : IsLinear K E (normedProduct K E (fieldNormed K)) (fn (x : Vec E) => (vpair K E (fieldNormed K) x 0)) :=
+  (pair_linear K E E (fieldNormed K) (fn (x : Vec E) => x) (zeroMap K E (fieldNormed K)) (identity_linear K E) (zero_linear K E (fieldNormed K))) ;
+Schema standard_parts (v : (PairOf K E (fieldNormed K))) : Id (PairOf K E (fieldNormed K)) v
+  (sumAdd (vecs E) (vecs (fieldNormed K)) (vpair K E (fieldNormed K) (fst v) 0) (pairScale K E (fieldNormed K) (snd v) (vpair K E (fieldNormed K) 0_E 1))) :=
+  (sum_pair_eq (vecs E) (vecs (fieldNormed K)) v (sumAdd (vecs E) (vecs (fieldNormed K)) (vpair K E (fieldNormed K) (fst v) 0)
+    (pairScale K E (fieldNormed K) (snd v) (vpair K E (fieldNormed K) 0_E 1)))
+    (eq_sym (Vec E) (gadd (vecs E) (fst v) (scaled E (snd v) 0_E)) (fst v)
+      (eq_trans (Vec E) (gadd (vecs E) (fst v) (scaled E (snd v) 0_E)) (gadd (vecs E) (fst v) 0_E) (fst v)
+      (eq_map (Vec E) (Vec E) (z. (gadd (vecs E) (fst v) z)) (scaled E (snd v) 0_E) 0_E (scaled_zero K E (snd v))) (group_zero_right (vecs E) (fst v))))
+    (calc snd v = 0 + snd v * 1 by algebra)) ;
+Schema standard_split (v : (PairOf K E (fieldNormed K))) : Id (PairOf K E (fieldNormed K)) v
+  (gadd (vecs (normedProduct K E (fieldNormed K))) (vpair K E (fieldNormed K) (fst v) 0)
+  (scaled (normedProduct K E (fieldNormed K)) (snd v) (vpair K E (fieldNormed K) 0_E 1))) := (standard_parts K E hE v) ;
+Schema plane_bounds : (Both (BoundedLinear K E (normedProduct K E (fieldNormed K)) (fn (x : Vec E) => (vpair K E (fieldNormed K) x 0)))
+  (Both (BoundedLinear K (normedProduct K E (fieldNormed K)) E (firstMap K E (fieldNormed K)))
+  (BoundedLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) (secondMap K E (fieldNormed K))))) :=
+  (both (BoundedLinear K E (normedProduct K E (fieldNormed K)) (fn (x : Vec E) => (vpair K E (fieldNormed K) x 0)))
+  (Both (BoundedLinear K (normedProduct K E (fieldNormed K)) E (firstMap K E (fieldNormed K)))
+  (BoundedLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) (secondMap K E (fieldNormed K))))
+  (linear_is_bounded K E hE (normedProduct K E (fieldNormed K)) (fn (x : Vec E) => (vpair K E (fieldNormed K) x 0)) (include_linear K E hE))
+      (both (BoundedLinear K (normedProduct K E (fieldNormed K)) E (firstMap K E (fieldNormed K)))
+        (BoundedLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) (secondMap K E (fieldNormed K))) (first_bounded_linear K E (fieldNormed K))
+        (second_bounded_linear K E (fieldNormed K)))) ;
+Schema plane_laws : (Both (Both (Forall (x : Vec E) -> Id (Vec E) (gadd (vecs E) x 0_E) x) (Forall (x : Vec E) -> 0 + 1 = 1))
+  (Forall (v : (PairOf K E (fieldNormed K))) -> Id (PairOf K E (fieldNormed K)) v
+  (gadd (vecs (normedProduct K E (fieldNormed K))) (vpair K E (fieldNormed K) (fst v) 0)
+  (scaled (normedProduct K E (fieldNormed K)) (snd v) (vpair K E (fieldNormed K) 0_E 1))))) :=
+    (both (Both (Forall (x : Vec E) -> Id (Vec E) (gadd (vecs E) x 0_E) x) (Forall (x : Vec E) -> 0 + 1 = 1))
+      (Forall (v : (PairOf K E (fieldNormed K))) -> Id (PairOf K E (fieldNormed K)) v
+      (gadd (vecs (normedProduct K E (fieldNormed K))) (vpair K E (fieldNormed K) (fst v) 0)
+      (scaled (normedProduct K E (fieldNormed K)) (snd v) (vpair K E (fieldNormed K) 0_E 1))))
+      (both (Forall (x : Vec E) -> Id (Vec E) (gadd (vecs E) x 0_E) x) (Forall (x : Vec E) -> 0 + 1 = 1) (fn (x : Vec E) => group_zero_right (vecs E) x)
+        (fn (x : Vec E) => (calc 0 + 1 = 1 by algebra)))
+      (fn (v : (PairOf K E (fieldNormed K))) => standard_split K E hE v)) ;
+# Example 1.1.11 of the notes: the plane of the points (x, 1)
+Schema plane_frame : IsLineFrame K E (normedProduct K E (fieldNormed K)) (fn (x : Vec E) => (vpair K E (fieldNormed K) x 0)) (firstMap K E (fieldNormed K))
+  (secondMap K E (fieldNormed K)) (vpair K E (fieldNormed K) 0_E 1) := (both
+  (Both (BoundedLinear K E (normedProduct K E (fieldNormed K)) (fn (x : Vec E) => (vpair K E (fieldNormed K) x 0)))
+  (Both (BoundedLinear K (normedProduct K E (fieldNormed K)) E (firstMap K E (fieldNormed K)))
+  (BoundedLinear K (normedProduct K E (fieldNormed K)) (fieldNormed K) (secondMap K E (fieldNormed K)))))
+  (Both (Both (Forall (x : Vec E) -> Id (Vec E) (gadd (vecs E) x 0_E) x) (Forall (x : Vec E) -> 0 + 1 = 1))
+  (Forall (v : (PairOf K E (fieldNormed K))) -> Id (PairOf K E (fieldNormed K)) v
+  (gadd (vecs (normedProduct K E (fieldNormed K))) (vpair K E (fieldNormed K) (fst v) 0)
+  (scaled (normedProduct K E (fieldNormed K)) (snd v) (vpair K E (fieldNormed K) 0_E 1))))) (plane_bounds K E hE) (plane_laws K E hE)) ;
+
+End ;
