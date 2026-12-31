@@ -83,7 +83,7 @@ struct
     val ha = assume (mem va numerals)
     val hb = assume (mem vb numerals)
     val number_table =           (* for x, a and (t, y): a table for t of the sums with a *)
-      with_laws [first_law] (fn opened => fn [first_] => members (given_context sum_program, fn sums =>
+      with_laws [first_law] (fn opened => fn [first_] => members (given_context any_context sum_program, fn sums =>
         horner_program [hx, ha] [] (fn t => fn w => in_table va t w)
           (fn hi => fn [rx, ra] => (fn (rb, hb) => fn done =>
              operate (place_of hi rx [ra, rb] [] opened) sums ((ra, ha), (rb, hb)) (fn (n, proof) =>
@@ -103,7 +103,7 @@ struct
     val [ht1, hz1] = List.map (assume o is_tree) [Var (V "t1"), Var (V "z1")]
     val (vt1, vz1) = (element ht1, element hz1)
     val next_table =             (* for x, s, its list, a and a table e of the sums with s *)
-      with_laws [last_law, sum_law, number_law] (fn opened => fn [last_, sum_, number_] => members (given_context sum_program, fn sums =>
+      with_laws [last_law, sum_law, number_law] (fn opened => fn [last_, sum_, number_] => members (given_context any_context sum_program, fn sums =>
         let
           val qs = [hx, hs, hys, ha]
           val q = tuple (List.map element qs)

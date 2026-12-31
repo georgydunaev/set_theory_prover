@@ -17,6 +17,7 @@ struct
     structure P = MKTDSExtensionPoints
     structure Pr = MKTDSProvability
     structure R = MKTDSExtensionTruth
+    val some_member = MKTDSExtensionSets.some_member
     structure W = MKTDSTheoryTowers
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionTrees MKTDSExtensionNumerals MKTDSEvaluationFormulas MKTDSEvaluationTruth
          MKTDSValuesAgreement MKTDSSigmaTruth MKTDSVariableLists MKTDSVariableListValues
