@@ -1,0 +1,94 @@
+# Orthonormal frames along a unit ray on a manifold with several charts: for the distance bound pi / s in Theorem 5.4.4 (Bonnet-Myers), Bär, Differential Geometry.
+#
+# How to read the names:
+#   StartsWith a x w X           near the time 0 the path X is, in the chart a, the geodesic from x with the velocity w
+#   FrameAt gam ph m s a X       X(0), ..., X(m-1) start at gam(s) with the velocities ph(s) v(i), the parts orthogonal to gam' of an orthonormal basis
+#   NearChains a X a' X' D J     chains lead from the point X(y) to the point X'(y) with a length at most D + (J + e) y^2 / 2, for each e > 0 and small y >= 0
+#   FramesReach gam ph m Ps s t  for each frame X at s there are a frame X' at t and numbers J(i) with the sum at most Ps(t) - Ps(s) and NearChains from X(i) to X'(i)
+#
+#   MAIN
+use "frame_pieces.obt";
+use "near_rays.obt";
+
+Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (G : (Pi (i : I) -> ConnectionMap K E)) ;
+open normed_signs K ;
+
+# Near the time 0 the path X is, in the chart a, the geodesic that starts at x with the velocity w.
+# Example: the plane with one chart: X(y) = x + y w.
+# Counterexample: X(y) = x + y w + y^2 w for w /= 0.
+abbrevFm StartsWith (a : I) (x w : Vec E) (X : Path K E) := (Exists (X1 : Path K E) (d : Scalar) * Both (0 < d) (GeodesicFrom K E (codomainOf (c a)) (acceleration K E (G a)) x w d X X1)) ;
+# In the chart a the ray gam has at the time s a place x and a velocity v. The paths X(0), ..., X(m-1) are geodesics from x, and the velocity of X(i) is ph(s) times
+# the part of b(i) orthogonal to v, for an orthonormal basis b.
+# Example: the plane, gam(t) = (t, 0), m = 2, b the unit vectors, ph(s) = 1: X(0) stays at (s, 0), and X(1)(y) = (s, y).
+# Counterexample: the same with X(0)(y) = (s + y, 0).
+abbrevFm FrameAt (gam : (Pi (t : Scalar) -> M)) (ph : Path K (fieldNormed K)) (m : Nat) (s : Scalar) (a : I) (X : (Pi (i : Nat) -> Path K E)) := (Exists (x v : Vec E) (b : (Pi (i : Nat) -> Vec E)) * Both (HasState K M E I (i. c i) g G a gam s x v) (Both (IsOrthonormalBasis K E (g a x) m b) (Forall (i : Nat) (l : IndexBelow i m) -> (StartsWith K M E I (i. c i) g G a x (ph s \Scaling_E acrossPart K E (g a x) 1 (b i) v) (X i))))) ;
+# For each e > 0 and all small y >= 0: from the point with the place X(y) in the chart a to the point with the place X'(y) in the chart a' leads a chain of curves
+# that is not longer than D + (J + e) y^2 / 2.
+# Example: the plane, X(y) = (0, y), X'(y) = (1, 2 y): D = 1 and J = 1, as the distance is sqrt(1 + y^2).
+# Counterexample: the same with J = 1/2.
+abbrevFm NearChains (a : I) (X : Path K E) (a' : I) (X' : Path K E) (D J : Scalar) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a' p' (X' y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= D + half * ((J + e) * (y * y))))))) ;
+# For each frame X at the time s, in any chart, there is a frame X' at the time t, in some chart, with chains from X(i) to X'(i) that are not longer than
+# t - s + (J(i) + e) y^2 / 2. The sum of the J(i) is at most Ps(t) - Ps(s).
+# Example: the plane, gam(t) = (t, 0), ph(t) = t, Ps(t) = t: with X(1)(y) = (s, s y) and X'(1)(y) = (t, t y) is J(0) = 0 and J(1) = t - s.
+# Counterexample: the same with Ps = 0.
+abbrevFm FramesReach (gam : (Pi (t : Scalar) -> M)) (ph : Path K (fieldNormed K)) (m : Nat) (Ps : Path K (fieldNormed K)) (s t : Scalar) :=
+  (Forall (a : I) (X : (Pi (i : Nat) -> Path K E)) (h : (FrameAt K M E I (i. c i) g G gam ph m s a X)) -> (Exists (a' : I) (X' : (Pi (i : Nat) -> Path K E)) (J : (Pi (i : Nat) -> Scalar)) * Both (FrameAt K M E I (i. c i) g G gam ph m t a' X') (Both (sumOver Group m J <= Ps t - Ps s) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a' (X' i) (t - s) (J i)))))) ;
+
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema lengths_join (L L' D D' J J' e z : Scalar) (h : L <= D + half * ((J + half * e) * z)) (k : L' <= D' + half * ((J' + half * e) * z)) : L + L' <= D + D' + half * ((J + J' + e) * z) :=
+  (transport Scalar (w. L + L' <= w) (D + half * ((J + half * e) * z) + (D' + half * ((J' + half * e) * z))) (D + D' + half * ((J + J' + e) * z))
+    (calc D + half * ((J + half * e) * z) + (D' + half * ((J' + half * e) * z)) = D + D' + half * ((J + J' + (half * e + half * e)) * z) by algebra
+      = D + D' + half * ((J + J' + e) * z) by fhalf_sum K e)
+    (fle_add_both K L (D + half * ((J + half * e) * z)) L' (D' + half * ((J' + half * e) * z)) h k)) ;
+Schema sums_join (m : Nat) (J J' : (Pi (i : Nat) -> Scalar)) (p q r : Scalar) (h : sumOver Group m J <= q - p) (k : sumOver Group m J' <= r - q) : sumOver Group m (fn (i : Nat) => J i + J' i) <= r - p :=
+  (transport Scalar (w. w <= r - p) (sumOver Group m J + sumOver Group m J') (sumOver Group m (fn (i : Nat) => J i + J' i)) (eq_sym Scalar (sumOver Group m (fn (i : Nat) => J i + J' i)) (sumOver Group m J + sumOver Group m J') (((added_sums K m) J) J'))
+    (transport Scalar (w. sumOver Group m J + sumOver Group m J' <= w) (q - p + (r - q)) (r - p) (calc q + (-p) + (r + (-q)) = r + (-p) by algebra) (fle_add_both K (sumOver Group m J) (q - p) (sumOver Group m J') (r - q) h k))) ;
+Schema no_length (s e y : Scalar) (e0 : 0 < e) : 0 <= s - s + half * ((0 + e) * (y * y)) :=
+  (transport Scalar (w. 0 <= w) (half * (e * (y * y))) (s - s + half * ((0 + e) * (y * y))) (calc half * (e * (y * y)) = s + (-s) + half * ((0 + e) * (y * y)) by algebra)
+    (fmul_nonneg K half (e * (y * y)) (fst (fhalf_pos K)) (fmul_nonneg K e (y * y) (fst e0) (fsquare_nonneg K y)))) ;
+
+End ;
+
+Section (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (G : (Pi (i : I) -> ConnectionMap K E)) ;
+open normed_signs K ;
+
+# ---- frames one after the other ----
+Schema starts_inside (a : I) (x w : Vec E) (X : Path K E) (h : (StartsWith K M E I (i. c i) g G a x w X)) : (Exists (d : Scalar) * Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (codomainOf (c a)) (X y))) :=
+  (exists_elim (X1. u0. (exists_elim (d. u. (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (codomainOf (c a)) (X y))) d (both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) -> (codomainOf (c a)) (X y)) (fst u) (fn (y : Scalar) (y0 : 0 <= y) (l : y < d) => fst (((snd (snd u)) y) (flt_le_trans K (-d) 0 y (below_zero K d (fst u)) y0) l))))) u0)) h) ;
+Schema chains_through (a a1 a2 : I) (X X1 X2 : Path K E) (D D' J J' : Scalar) (e d1 d2 : Scalar) (h : (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d1) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a1 p' (X1 y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= D + half * ((J + (half * e)) * (y * y)))))) (k : (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d2) (p p' : M) (h : (AtPlace K M E I (i. c i) a1 p (X1 y))) (h' : (AtPlace K M E I (i. c i) a2 p' (X2 y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= D' + half * ((J' + (half * e)) * (y * y))))))
+  (y : Scalar) (y0 : 0 <= y) (l1 : y < d1) (l2 : y < d2) (c1 : (codomainOf (c a1)) (X1 y)) (p p' : M) (hp : (AtPlace K M E I (i. c i) a p (X y))) (hp' : (AtPlace K M E I (i. c i) a2 p' (X2 y))) : (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= D + D' + half * ((J + J' + e) * (y * y)))) :=
+  (exists_elim (q. w0. (exists_elim (L. u. (exists_elim (L'. u'. (exists_intro (L. Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= D + D' + half * ((J + J' + e) * (y * y)))) (L + L') (both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' (L + L')) (L + L' <= D + D' + half * ((J + J' + e) * (y * y))) (chain_joined K M (ManifoldPiece K M E I (i. c i) g) p q p' L L' (fst u) (fst u')) (lengths_join K L L' D D' J J' e (y * y) (snd u) (snd u')))))
+     ((((((k y) y0) l2) q) p') w0 hp'))) ((((((h y) y0) l1) p) q) hp w0))) (point_with_place irr K M E I (i. c i) a1 (X1 y) c1)) ;
+Schema near_chains_join (a a1 a2 : I) (X X1 X2 : Path K E) (D D' J J' : Scalar) (x w : Vec E) (s : (StartsWith K M E I (i. c i) g G a1 x w X1)) (h : (NearChains K M E I (i. c i) g G a X a1 X1 D J)) (k : (NearChains K M E I (i. c i) g G a1 X1 a2 X2 D' J')) : (NearChains K M E I (i. c i) g G a X a2 X2 (D + D') (J + J')) :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d0. u0. (exists_elim (d1. u1. (exists_elim (d2. u2. (exists_elim (d3. u3. (exists_elim (d. u.
+     (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a2 p' (X2 y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= (D + D') + half * (((J + J') + e) * (y * y)))))) d (both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a2 p' (X2 y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= (D + D') + half * (((J + J') + e) * (y * y))))) (fst u) (fn (y : Scalar) (y0 : 0 <= y) (l : y < d) (p p' : M) (h' : (AtPlace K M E I (i. c i) a p (X y))) (h2 : (AtPlace K M E I (i. c i) a2 p' (X2 y))) => chains_through irr K M E I (i. c i) g G a a1 a2 X X1 X2 D D' J J' e d1 d2 (snd u1) (snd u2) y y0 (flt_le_trans K y d3 d1 (flt_le_trans K y d d3 l (fst (snd u))) (fst (snd u3))) (flt_le_trans K y d3 d2 (flt_le_trans K y d d3 l (fst (snd u))) (snd (snd u3))) (((snd u0) y) y0 (flt_le_trans K y d d0 l (snd (snd u)))) p p' h' h2))))
+     (smaller_above K d3 d0 0 (fst u3) (fst u0)))) (smaller_above K d1 d2 0 (fst u1) (fst u2)))) (k (half * e) (fhalf_of_pos K e e0)))) (h (half * e) (fhalf_of_pos K e e0)))) (starts_inside irr K M E I (i. c i) g G a1 x w X1 s))) ;
+Schema same_place_near (a : I) (X : Path K E) (s : Scalar) : (NearChains K M E I (i. c i) g G a X a X (s - s) 0) :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (d. Both (0 < d) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < d) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a p' (X y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= (s - s) + half * ((0 + e) * (y * y)))))) 1 (both (0 < 1) (Forall (y : Scalar) (y0 : 0 <= y) (l : y < 1) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a p' (X y))) -> (Exists (L : Scalar) * Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= (s - s) + half * ((0 + e) * (y * y))))) (fzero_lt_one K) (fn (y : Scalar) (y0 : 0 <= y) (l : y < 1) (p p' : M) (h : (AtPlace K M E I (i. c i) a p (X y))) (h' : (AtPlace K M E I (i. c i) a p' (X y))) => (exists_intro (L. Both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' L) (L <= s - s + half * ((0 + e) * (y * y)))) 0 (both (ChainLength K M (ManifoldPiece K M E I (i. c i) g) p p' 0) (0 <= s - s + half * ((0 + e) * (y * y))) (chart_chain_between irr K M E I (i. c i) g a p p' (X y) (X y) 0 (chain_empty K (Vec E) (fn (x y : Vec E) (l : Scalar) => CurvePiece K E (codomainOf (c a)) (g a) x y l) (X y)) h h') (no_length K s e y e0))))))) ;
+
+End ;
+
+Section (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (G : (Pi (i : I) -> ConnectionMap K E)) (gam : (Pi (t : (rel (ring K))) -> M)) (ph : Path K (fieldNormed K)) (m : Nat) (Ps : Path K (fieldNormed K)) ;
+open normed_signs K ;
+
+Schema frame_starts (a : I) (s : Scalar) (X : (Pi (i : Nat) -> Path K E)) (h : (FrameAt K M E I (i. c i) g G gam ph m s a X)) (i : Nat) (l : IndexBelow i m) : (Exists (x w : Vec E) * (StartsWith K M E I (i. c i) g G a x w (X i))) :=
+  (exists_elim (x. u0. (exists_elim (v. u1. (exists_elim (b. u. (exists_intro (x. (Exists (w : Vec E) * (StartsWith K M E I (i. c i) g G a x w (X i)))) x
+   (exists_intro (w. (StartsWith K M E I (i. c i) g G a x w (X i))) (ph s \Scaling_E acrossPart K E (g a x) 1 (b i) v) ((snd (snd u)) i l)))) u1)) u0)) h) ;
+Schema chains_same_length (a a' : I) (X X' : Path K E) (D D' J : Scalar) (e : D = D') (h : (NearChains K M E I (i. c i) g G a X a' X' D J)) : (NearChains K M E I (i. c i) g G a X a' X' D' J) :=
+  (transport Scalar (z. (NearChains K M E I (i. c i) g G a X a' X' z J)) D D' e h) ;
+Schema frames_reach_then (r s t : Scalar) (h : (FramesReach K M E I (i. c i) g G gam ph m Ps r s)) (k : (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) : (FramesReach K M E I (i. c i) g G gam ph m Ps r t) :=
+  (fn (a : I) (X : (Pi (i : Nat) -> Path K E)) (f : (FrameAt K M E I (i. c i) g G gam ph m r a X)) =>
+    (exists_elim (a1. u0. (exists_elim (X1. u1. (exists_elim (J. u. (exists_elim (a2. w0. (exists_elim (X2. w1. (exists_elim (J'. w. (exists_intro (a'. (Exists (X' : (Pi (i : Nat) -> Path K E)) (J : (Pi (i : Nat) -> Scalar)) * Both (FrameAt K M E I (i. c i) g G gam ph m t a' X') (Both (sumOver Group m J <= Ps t - Ps r) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a' (X' i) (t - r) (J i)))))) a2
+   (exists_intro (X'. (Exists (J : (Pi (i : Nat) -> Scalar)) * Both (FrameAt K M E I (i. c i) g G gam ph m t a2 X') (Both (sumOver Group m J <= Ps t - Ps r) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a2 (X' i) (t - r) (J i)))))) X2
+   (exists_intro (J. Both (FrameAt K M E I (i. c i) g G gam ph m t a2 X2) (Both (sumOver Group m J <= Ps t - Ps r) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a2 (X2 i) (t - r) (J i))))) (fn (i : Nat) => J i + J' i) (both (FrameAt K M E I (i. c i) g G gam ph m t a2 X2) (Both (sumOver Group m (fn (i : Nat) => J i + J' i) <= Ps t - Ps r) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a2 (X2 i) (t - r) ((fn (i : Nat) => J i + J' i) i)))) (fst w) (both (sumOver Group m (fn (i : Nat) => J i + J' i) <= Ps t - Ps r) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a2 (X2 i) (t - r) ((fn (i : Nat) => J i + J' i) i))) (sums_join K m J J' (Ps r) (Ps s) (Ps t) (fst (snd u)) (fst (snd w))) (fn (i : Nat) (l : IndexBelow i m) => (exists_elim (x. q0. (exists_elim (y. q. (chains_same_length irr K M E I (i. c i) g G gam ph m Ps a a2 (X i) (X2 i) (s - r + (t - s)) (t - r) (J i + J' i) (calc s + (-r) + (t + (-s)) = t + (-r) by algebra) (near_chains_join irr K M E I (i. c i) g G a a1 a2 (X i) (X1 i) (X2 i) (s - r) (t - s) (J i) (J' i) x y q ((snd (snd u)) i l) ((snd (snd w)) i l)))) q0)) (frame_starts irr K M E I (i. c i) g G gam ph m Ps a1 s X1 (fst u) i l))))))))) w1)) w0)) (k a1 X1 (fst u)))) u1)) u0)) (h a X f))) ;
+Schema frames_reach_transitive : TransitiveRelation K (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) := (fn (r s t : Scalar) (h : (FramesReach K M E I (i. c i) g G gam ph m Ps r s)) (k : (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) => frames_reach_then irr K M E I (i. c i) g G gam ph m Ps r s t h k) ;
+Schema frames_reach_same (s : Scalar) : (FramesReach K M E I (i. c i) g G gam ph m Ps s s) :=
+  (fn (a : I) (X : (Pi (i : Nat) -> Path K E)) (f : (FrameAt K M E I (i. c i) g G gam ph m s a X)) => (exists_intro (a'. (Exists (X' : (Pi (i : Nat) -> Path K E)) (J : (Pi (i : Nat) -> Scalar)) * Both (FrameAt K M E I (i. c i) g G gam ph m s a' X') (Both (sumOver Group m J <= Ps s - Ps s) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a' (X' i) (s - s) (J i)))))) a
+   (exists_intro (X'. (Exists (J : (Pi (i : Nat) -> Scalar)) * Both (FrameAt K M E I (i. c i) g G gam ph m s a X') (Both (sumOver Group m J <= Ps s - Ps s) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a (X' i) (s - s) (J i)))))) X
+   (exists_intro (J. Both (FrameAt K M E I (i. c i) g G gam ph m s a X) (Both (sumOver Group m J <= Ps s - Ps s) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a (X i) (s - s) (J i))))) (fn (i : Nat) => 0) (both (FrameAt K M E I (i. c i) g G gam ph m s a X) (Both (sumOver Group m (fn (i : Nat) => 0) <= Ps s - Ps s) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a (X i) (s - s) 0))) f (both (sumOver Group m (fn (i : Nat) => 0) <= Ps s - Ps s) (Forall (i : Nat) (l : IndexBelow i m) -> (NearChains K M E I (i. c i) g G a (X i) a (X i) (s - s) 0)) (fle_eq K 0 (sumOver Group m (fn (i : Nat) => 0)) 0 (Ps s - Ps s) (eq_sym Scalar (sumOver Group m (fn (i : Nat) => 0)) 0 (zero_sums K m)) (calc 0 = Ps s + (-Ps s) by algebra) (fle_refl K 0)) (fn (i : Nat) (l : IndexBelow i m) => same_place_near irr K M E I (i. c i) g G a (X i) s))))))) ;
+
+End ;
