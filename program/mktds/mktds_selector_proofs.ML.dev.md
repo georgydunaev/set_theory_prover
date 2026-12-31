@@ -45,8 +45,8 @@ A wrong definition would not make MKTDS unsound, but it would make a theorem say
 
 ## Primitive recursive functions
 
-- `[WHY]` On trees and not on numbers: proofs are trees here, and with the numbers of trees each step would need a proof in PA. That the
-  two notions agree, by the numbers of `tree_numbers`, is an argument on paper.
+- `[WHY]` On trees and not on numbers: proofs are trees here, and with the numbers of trees each step would need a proof in PA. The
+  two notions agree, by the numbers of `tree_numbers`: `primitive_recursion_on_numbers` (`mktds_number_programs.ML.dev.md`).
 - `[WHY]` Functions are given by programs, and not as sets of pairs: then no set of all trees is needed.
 - `[WHY]` "left" and "right" leave a leaf as it is, and recursion treats an input without a second part as a leaf. So each program is total.
 - `instances_are_primitive_recursive` needs no recursion: c(n) contains the numeral n itself as a part.
@@ -96,11 +96,11 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
 - `truth_of` of `mktds_arithmetic_formulas.ML` is an ML function: from a given formula with bounded quantifiers it builds the theorem that
   says when the formula holds. `[WHY]` No induction on all such formulas is needed, because the formula for proofs is one given formula.
 - Judgements (`mktds_judgements.ML`): "x is a name", "e is c with t put for x", "u proves a" and others are trees, `says_name(x)` and so on;
-  `true_judgements` has the true ones. The list `rules` has 70 rules. Each is sound (`soundness`), and each true judgement comes by one of them
+  `true_judgements` has the true ones. The list `rules` has 89 rules. Each is sound (`soundness`), and each true judgement comes by one of them
   from judgements with smaller numbers (`by_rules`). `[WHY]` The numbers must get smaller, because the certificate is checked from below;
   the trees `says_...` are padded for this (comment there).
 - `code_checked(p)` is the formula "p is below n, and a member of the finite set that a and b name"; the rule formulas use nothing else
-  about the certificate. `code_step` is the disjunction of the 70 formulas, and `rules_describe_true_numbers` says what it means.
+  about the certificate. `code_step` is the disjunction of the 89 formulas, and `rules_describe_true_numbers` says what it means.
 - The proof predicate (`mktds_proof_formula.ML`): a certificate for x is the number y of a triple (a, b, c); the formula `code_certificate`
   says what a, b and c are, and `code_proof_predicate` is `code_least` of it. `[WHY]` One number y for the three: `code_least` searches one number.
 - `[WHY]` `step_is_decided` has no hypothesis about a and b. The search meets numbers y that are no certificates, and PA must refute them.

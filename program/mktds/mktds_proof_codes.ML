@@ -8,8 +8,9 @@ use "mktds/mktds_side_conditions.ML";
 use "mktds/mktds_prover.ML";
 structure MKTDSProofCodes =
 struct
-  (* the definitions of the system itself: from here on, all definitions belong to the library Selector proofs (decision mktds/library) *)
-  val system_definitions = MKTDSPedestal.definitions ()
+  (* the definitions of the system itself; those that a library gives belong to the library Selector proofs (decision mktds/library) *)
+  val system_definitions =
+    List.filter (fn d : MKTDSLanguage.definition => not (isSome (Libraries.home "symbol" (#name d)))) (MKTDSPedestal.definitions ())
   local open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver in
     (* ---- definitions ---- *)
     fun define_symbol result (name, args, body) =
@@ -20,7 +21,7 @@ struct
             Var (V x) => if member x args then Meta (x, Term) else Var (MV x)
           | Node (s, xs, es) => Node (s, List.map (fn V x => MV x | y => y) xs, List.map meta es)
           | _ => e
-      in define {name = name, args = args, body = meta body, result = result} end
+      in define {name = name, args = args, body = meta body, result = result}; Libraries.give "symbol" name end
     val (define_form, define_term) = (define_symbol Form, define_symbol Term)
 
     val zero = sy "empty_class" []

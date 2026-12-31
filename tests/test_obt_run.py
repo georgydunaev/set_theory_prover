@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """./obelisk run: the programs hello.obt, calculator.obt, parity.obt and totals.obt of examples/obt/ in a terminal."""
 
+import contextlib
+import io
 import os
 import random
 import select
@@ -9,8 +11,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 REPO_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, REPO_DIR)
+from tools import file_commands, kept_programs  # noqa: E402
 USAGE = "expected NUMBER + NUMBER or NUMBER * NUMBER\n"
 
 
@@ -81,6 +86,60 @@ class TestObtRun(unittest.TestCase):
             self.assertIn("no function main", none.stderr)
             self.assertFalse(os.path.exists(os.path.join(tmp, "none")))
             self.assertEqual(sorted(os.listdir(tmp)), ["calculator", "hello"])
+
+    @unittest.skipUnless(shutil.which("gcc") and shutil.which("polyc"), "polyc links with gcc")
+    def test_the_same_program_is_not_compiled_twice(self):
+        """tools/kept_programs.py"""
+        hello = os.path.join(REPO_DIR, "examples", "obt", "hello.obt")
+        with open(hello, encoding="utf-8") as f:
+            text = f.read().replace('use "', 'use "' + os.path.dirname(hello) + "/")
+        made, extracted = [], []
+        native, poly = file_commands.native_program, file_commands.run_polyml
+
+        def counted(*arguments):
+            made.append(arguments)
+            return native(*arguments)
+
+        def counted_poly(*arguments, **options):
+            extracted.append(arguments)
+            return poly(*arguments, **options)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(kept_programs, "STORE", os.path.join(tmp, "kept")), \
+                mock.patch.object(file_commands, "native_program", counted), mock.patch.object(file_commands, "run_polyml", counted_poly):
+            source, program = os.path.join(tmp, "p.obt"), os.path.join(tmp, "p")
+
+            def compiled(text, **options):
+                """(was it extracted, was it compiled, what the program prints)"""
+                made.clear()
+                extracted.clear()
+                with open(source, "w", encoding="utf-8") as f:
+                    f.write(text)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    status = file_commands.cmd_compile_obt(source, program, **options)
+                self.assertEqual(status, 0)
+                return len(extracted), len(made), subprocess.run([program], input="", capture_output=True, text=True, timeout=100, check=True).stdout
+            theorem = "\nType Unit Formation Unit : type ; Introduction unit : Unit ; End ;\nThm t : Unit := unit ;\n"
+            answer = "Hello, World!\n"
+            self.assertEqual(compiled(text), (1, 1, answer))
+            self.assertEqual(compiled(text), (0, 0, answer))
+            self.assertEqual(compiled(text + theorem), (1, 0, answer))    # what main does not need changes no program
+            self.assertEqual(compiled(text, fresh=True), (1, 1, answer))
+            changed = text.replace("World", "Moon")
+            self.assertNotEqual(changed, text)
+            self.assertEqual(compiled(changed), (1, 1, "Hello, Moon!\n"))
+            for name in os.listdir(kept_programs.STORE):    # damaged files are thrown away
+                with open(os.path.join(kept_programs.STORE, name), "ab") as f:
+                    f.write(b"x")
+            self.assertEqual(compiled(text), (1, 1, answer))
+            # a file that the type checker refuses gets no program, whatever is kept
+            with open(source, "w", encoding="utf-8") as f:
+                f.write(text + theorem.replace(":= unit", ":= Unit"))
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(file_commands.cmd_compile_obt(source, os.path.join(tmp, "refused")), 1)
+            self.assertFalse(os.path.exists(os.path.join(tmp, "refused")))
+            with mock.patch.object(kept_programs, "KEPT", 2):
+                kept_programs.write("new", b"data")
+            self.assertEqual(len(os.listdir(kept_programs.STORE)), 2)
+            self.assertEqual(kept_programs.read("new"), b"data")
 
     def test_calculator_end_of_input(self):
         self.assertEqual(run("calculator.obt", "2*3")[1].split("> ")[1], "\n6\n")

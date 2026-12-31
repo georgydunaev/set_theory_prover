@@ -73,8 +73,9 @@ the base theory $\T$:
 \begin{enumerate}
 \item \textbf{Classes, truth values, and predicates.} A non-empty domain $\sem{\Class}$ of classes
       equipped with a binary membership relation; sets are the classes that belong to at least one
-      class. Truth values are $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is the collection of
-      predicates on $\sem{\Class}$ (with $\Class$ denoting the constant-true predicate). A
+      class. Truth values are $\sem{\mathsf{Bool}}=\{0,1\}$, and $\sem{\Ty}$ is a collection of
+      predicates on $\sem{\Class}$ that contains the value of every type expression (with $\Class$ denoting the constant-true predicate);
+      in $M_\kappa$ below it contains all predicates. A
       \emph{typed assignment} $\rho$ maps each variable of sort $\Class$ to an element of
       $\sem{\Class}$, each variable of sort $\mathsf{Bool}$ to $0$ or $1$, each variable of sort
       $\mathsf{Theory}$ to $\T$ or to $\F$, and each variable of
@@ -749,6 +750,90 @@ which $V(\bot,\rho)=0$, so neither statement is valid. If there were such a deri
 that it exists, because a derivation is a finite object that can be checked step by step. Then ZFC with
 such a cardinal would be inconsistent.
 \end{proof}
+
+\section{Consistency relative to the core itself}\label{sec:relative}
+
+The corollary assumes a large cardinal. For the question whether the principles beyond the core
+(\code{docs/reference/extensions.txt}) add an inconsistency this is more than needed: the consistency of the core is enough. Let $\mathsf{MK}^+$ be the core as a first-order theory: its language has
+the sign $\in$ only, and its axioms are extensionality, comprehension for every formula of this language, the other axioms of
+Section~\ref{sec:set-model} with the definitions expanded, and, in place of $\proofctor{EpsChoiceAx}$, global choice as the sentence that some class is a function
+that chooses an element of each non-empty set. This is Morse--Kelley class theory with global choice and Tarski's axiom.
+
+\begin{theorem}[All principles together]\label{thm:relative}
+Work in ZFC, and let $\mathsf{MK}^+$ be consistent.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item There is an admissible structure for the calculus without $\epsilon$ and $\proofctor{EpsClassAx}$.
+\item There is an admissible structure for the whole calculus.
+\end{enumerate}
+So no $\mathcal L_R$-derivation of MKTD1A, with all principles beyond the core, derives $(\F,[\,]\vdash\q\bot)$ or $(\T,[\,]\vdash\q\bot)$.
+\end{theorem}
+The last sentence follows from (b) by the soundness theorem, which holds in every admissible structure. Conversely the axioms of $\mathsf{MK}^+$ are theorems of the core, where
+$\{(x,\varepsilon y.\,y\in x)\mid x\ne\emptyset\}$ is the class for global choice. So the core and the whole of MKTD1A are equiconsistent. Part (a) uses the
+completeness theorem and is proved here in full; part (b) also uses a theorem of Marek, which is cited.
+
+\begin{proof}[Proof of (a)]
+By the completeness theorem $\mathsf{MK}^+$ has a model $M_0$; let $\sem{\Class}$ be its domain. It need not be well-founded, and it may have few classes. $\Holds$ is read through formulas and derivations of the metatheory, so this does no harm.
+Some class $W$ of $M_0$ well-orders the sets, such that each non-empty class has a $W$-least element. This is a well-known consequence of global choice and limitation of size, by which $V$ is in bijection with the class of ordinals.
+
+\emph{Choice.} If a non-empty collection of sets of $M_0$ is definable in $M_0$ with parameters, it is a class of $M_0$ by comprehension, and $c$ chooses its $W$-least element. In every other non-empty collection $c$ chooses any element, by AC.
+\emph{Types.} Let $\sem{\Ty}$ be the predicates on $\sem{\Class}$ that are definable in $M_0$ with parameters.
+
+\emph{Claim.} For $\varphi\in\Fm_0$ without $\epsilon$ and for an assignment $\rho$ there is a formula $\varphi^\ast$ of the language of $\mathsf{MK}^+$, with parameters from $M_0$, such that
+$V(\varphi,\rho[\vec x:=\vec a])=1$ iff $M_0\models\varphi^\ast(\vec a)$, for all $\vec a$ in $\sem{\Class}$. For a term $t\in\Class_0$ there is likewise a formula $\delta_t(z)$ that defines the members of its value. We expand the definitions and use induction on the tree.
+\begin{itemize}[nosep]
+\item $\delta_{\{x\mid\varphi\}}(z)$ is ``$z$ is a set and $\varphi^\ast(z)$''. The class exists in $M_0$ by comprehension, since $\varphi^\ast$ is a formula of $\mathsf{MK}^+$, with parameters.
+\item $\delta_{\varepsilon x.\varphi}(z)$ is ``$z$ is a member of the $W$-least set $x$ with $\varphi^\ast(x)$, and there is such an $x$''. This is the value that $c$ gives.
+\item $(s\in t)^\ast$ is $\exists a\,(\forall z\,(z\in a\leftrightarrow\delta_s(z))\wedge\delta_t(a))$.
+\item A quantifier over a type of classes is restricted to its predicate, which is definable. A variable of another sort does not occur in a place that has an object-level value, so a quantifier over it is left out.
+\item A conditional, a $\mathsf{let}$ and an explicit substitution are combined from their parts. Boolean variables are replaced by $\top$ or $\bot$, and the connectives and quantifiers stay.
+\end{itemize}
+By the claim, comprehension and $\proofctor{EpsChoiceAx}$ hold for every formula of $\Fm_0$, hence also when $\rho$ gives $\varphi$ a tree. The other axioms of $\T$ hold because they hold in $M_0$, and defined symbols denote what defines them. So the structure is admissible.
+For $\proofctor{EncAx}$ read $\mathrm{cod}$ with the numerals and the Dunaev pair of $M_0$. The proof of Lemma~\ref{lem:cod} uses only that numerals of different numbers differ, that a pair is not $\emptyset$ and determines its components, and these are theorems of $\mathsf{MK}^+$.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+In (a) comprehension for a formula with $\epsilon$ could fail, since a choice among all classes need not be definable in $M_0$. So we need a model with a definable well-order of the classes.
+
+Marek \cite{Marek73} proved two facts about Morse--Kelley class theory with global choice (also stated in \cite{GitmanHamkinsKaragila19} and \cite{GitmanHamkinsJohnstone26}).
+First, the constructible sets of a model, with the classes that are constructible at a stage coded by a class, form a model that also satisfies the axiom of choice for classes.
+Second, class theory with that axiom is bi-interpretable with $\mathrm{ZFC}^-$ (ZFC without the power set axiom, with collection) and the assertion that there is a largest cardinal $\kappa$, which is inaccessible; the sets of the class theory are the elements of $V_\kappa$, and its classes are the subsets of $V_\kappa$.
+An inaccessible cardinal stays inaccessible in the constructible sets, so Tarski's axiom stays true in the first step. Hence from $M_0$ we get a model $N$ of $\mathrm{ZFC}^-$ in which $\kappa$ is inaccessible and
+the inaccessible cardinals below $\kappa$ are unbounded in $\kappa$.
+
+Let $L^N$ be the constructible sets of $N$. $L^N$ is a model of $\mathrm{ZFC}^-$ with a definable well-order $<_L$, and $\kappa$ is an inaccessible limit of inaccessible cardinals there, with $V_\kappa=L_\kappa$. Let $\sem{\Class}$ be the collection of the elements of $L^N$ that $L^N$ believes to be subsets of $L_\kappa$. We do not
+ask that it is a set of $L^N$. For a non-empty collection of sets or of classes that is definable in $L^N$ with parameters let $c$ and $c_{\mathrm{cl}}$ choose the $<_L$-least element; it exists by foundation for definable collections. In other collections they choose any element, by AC. Let $\sem{\Ty}$ be the predicates that are definable in $L^N$ with parameters.
+
+As in (a), the value of each $\varphi\in\Fm_0$, now also with $\epsilon$, is given by a formula of set theory in $L^N$ with parameters: $\epsilon x.\varphi$ is the $<_L$-least $x\subseteq L_\kappa$ with $\varphi^\ast(x)$. So $\{x\mid\varphi\}$ is
+$\{x\in L_\kappa\mid\varphi^\ast(x)\}$, which exists in $L^N$ by separation. This gives comprehension, $\proofctor{EpsChoiceAx}$ and $\proofctor{EpsClassAx}$ for all of $\Fm_0$. The other axioms are verified in $L^N$ as in Section~\ref{sec:set-model}: facts (a) to (c) there are about
+single subsets of $V_\kappa$, and use that $\kappa$ is an inaccessible limit of inaccessible cardinals, but not that $\mathcal P(V_\kappa)$ is a set.
+\end{proof}
+
+\paragraph{Where each principle is interpreted.} All principles of \code{docs/reference/extensions.txt} that the pedestal has are read in one structure, $M_\kappa$ or that of Theorem~\ref{thm:relative}(b). The rule in brackets is the one that \code{Thm.principles\_used} reports.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}@{}}
+\toprule
+Principle & Meaning & Argument \\
+\midrule
+Quotation and antiquotation & trees; $\aq u$ is the value of the tree & Section~\ref{sec:semantics}, clause~3; Lemmas~\ref{lem:splice}, \ref{lem:normal-form} \\
+Theories and $\Holds$ ($\proofctor{InT}$) & derivability for $\T$, validity in $M$ for $\F$ & Section~\ref{sec:semantics}, clause~4; soundness theorem \\
+$\proofctor{Omnis}$ and $\proofctor{Credo}$ & the two directions of the clauses for $\Holds$ & Lemma~\ref{lem:instances}; soundness theorem \\
+Syntactic predicates ($\proofctor{ReflDec}$) & decidable relations between finite trees & soundness theorem, case $\proofctor{ReflDec}$ \\
+Stratification & the fragment $\mathcal L_R$ & Section~2; ``Where the restriction \dots\ is used'' \\
+Coding by classes ($\proofctor{EncAx}$) & $\mathrm{cod}$ & Lemmas~\ref{lem:cod}, \ref{lem:enc-instance} \\
+Class epsilon ($\proofctor{EpsClassAx}$) & $c_{\mathrm{cl}}$ & Section~\ref{sec:set-model}; Theorem~\ref{thm:relative}(b) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Pairs of principles.}
+\begin{itemize}[nosep]
+\item \emph{Class epsilon and comprehension.} Comprehension accepts formulas with $\epsilon$. This is the reason why (b) needs more than (a), and why $\epsilon$ cannot be left out of the check. The value of $\epsilon x.\varphi$ depends on the collection that $\varphi$ defines, so equivalent formulas have the same value.
+\item \emph{Class epsilon and reflection.} $\epsilon x.\varphi$ needs $\varphi\in\Fm_0$, so there is no class that is chosen by a formula with $\Holds$. A plain derivation may use $\proofctor{EpsClassAx}$, an axiom of $\T$; so $\Holds(\T,\cdot)$ includes it, and $\proofctor{Omnis}$ and $\proofctor{Credo}$ need no new case.
+\item \emph{Class epsilon and coding.} $\epsilon x.\varphi$ has its own tag, $14$. The code belongs to the term and not to the class that the term denotes, so $\mathsf{Enc}$ of two equal choices can differ, and no rule exchanges them.
+\item \emph{Reflection and comprehension.} The liar sentence and its relatives are refused; see ``Where the restriction \dots\ is used''.
+\item \emph{Quotation and substitution.} Lemmas~\ref{lem:splice}, \ref{lem:instances} and \ref{lem:enc-instance}.
+\end{itemize}
+The test \code{tests/sml\_slices/slice\_av\_principles\_together.ML} combines the principles in these pairs. This section was written by Claude; nobody else has read it.
 
 \paragraph{Scope and limits.}
 G\"odel's second incompleteness theorem forbids internal self-consistency proofs within a

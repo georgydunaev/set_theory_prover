@@ -860,15 +860,15 @@ Const tree (w : World) (rows : (List Row)) (r : String) |- (tree w rows r) : Str
       =COMP= (ite String (isIn c (formsAt x rows (nil String))) (tree w (rowsUnder x c (kindsAt w c) rows) r) (tree w (restRows x rows) r)) : String ;
 End ;
 
-abbrevTerm nativeTexts : (List (Prod String String)) := (cons (Prod String String) (pair String String "eq" "force a0 = (force a1 : Nat)") (cons (Prod String String) (pair String String "lt" "force a0 < (force a1 : Nat)") (cons (Prod String String) (pair String String "plus" "force a0 + (force a1 : Nat)") (cons (Prod String String) (pair String String "minus" "minusNat (force a0, force a1)") (cons (Prod String String) (pair String String "times" "timesNat (a0, a1)") (cons (Prod String String) (pair String String "ord8" "ord8 a0") (cons (Prod String String) (pair String String "eqString" "eqString (a0, a1)") (cons (Prod String String) (pair String String "ltString" "ltString (a0, a1)") (nil (Prod String String)))))))))) ;
-abbrevTerm nativeFirst : (List String) := (cons String "chr8" (cons String "fromCodes" (cons String "charString" (nil String)))) ;
+abbrevTerm nativeTexts : (List (Prod String String)) := (cons (Prod String String) (pair String String "eq" "force a0 = (force a1 : Nat)") (cons (Prod String String) (pair String String "lt" "force a0 < (force a1 : Nat)") (cons (Prod String String) (pair String String "plus" "force a0 + (force a1 : Nat)") (cons (Prod String String) (pair String String "minus" "minusNat (force a0, force a1)") (cons (Prod String String) (pair String String "times" "timesNat (a0, a1)") (cons (Prod String String) (pair String String "ord8" "ord8 a0") (cons (Prod String String) (pair String String "pack" "pack a0") (cons (Prod String String) (pair String String "eqString" "eqString (a0, a1)") (cons (Prod String String) (pair String String "ltString" "ltString (a0, a1)") (nil (Prod String String))))))))))) ;
+abbrevTerm nativeFirst : (List String) := (cons String "chr8" (cons String "fromCodes" (cons String "charString" (cons String "join" (nil String))))) ;
 
 Const nativeBody (kind : String) (o : (Option String)) (w : World) (rows : (List Row)) (r : String) |- (nativeBody kind o w rows r) : String ;
   Computation
     (kind : String) (s : String) (w : World) (rows : (List Row)) (r : String) |- (nativeBody kind (some String s) w rows r)
       =COMP= (cat s r) : String ;
     (kind : String) (w : World) (rows : (List Row)) (r : String) |- (nativeBody kind (none String) w rows r)
-      =COMP= (ite String (isIn kind nativeFirst) (cat "(case " (cat kind (cat " a0 of SOME v => v | NONE => " (tree w rows (cat ")" r))))) (tree w rows r)) : String ;
+      =COMP= (ite String (isIn kind nativeFirst) (cat "(case " (cat kind (cat (ite String (isIn kind (cons String "join" (nil String))) " (a0, a1)" " a0") (cat " of SOME v => v | NONE => " (tree w rows (cat ")" r)))))) (tree w rows r)) : String ;
 End ;
 
 Const testedFirst (i : Nat) (seen : (List String)) (args : (List Arg)) |- (testedFirst i seen args) : (List Nat) ;
@@ -893,7 +893,7 @@ End ;
 Const firstOf (kind : String) (rs : (List Rule)) |- (firstOf kind rs) : (List Nat) ;
   Computation
     (kind : String) (rs : (List Rule)) |- (firstOf kind rs)
-      =COMP= (ite (List Nat) (isIn kind (cons String "eq" (cons String "lt" (cons String "plus" (cons String "minus" (cons String "eqString" (cons String "ltString" (nil String)))))))) (cons Nat 0 (cons Nat 1 (nil Nat))) (ite (List Nat) (isIn kind (cons String "times" (cons String "ord8" (cons String "chr8" (nil String))))) (cons Nat 0 (nil Nat)) (ite (List Nat) (isIn kind (cons String "fromCodes" (cons String "charString" (nil String)))) (nil Nat) (firstArgs rs)))) : (List Nat) ;
+      =COMP= (ite (List Nat) (isIn kind (cons String "eq" (cons String "lt" (cons String "plus" (cons String "minus" (cons String "eqString" (cons String "ltString" (cons String "join" (nil String))))))))) (cons Nat 0 (cons Nat 1 (nil Nat))) (ite (List Nat) (isIn kind (cons String "times" (cons String "ord8" (cons String "chr8" (cons String "pack" (nil String)))))) (cons Nat 0 (nil Nat)) (ite (List Nat) (isIn kind (cons String "fromCodes" (cons String "charString" (nil String)))) (nil Nat) (firstArgs rs)))) : (List Nat) ;
 End ;
 
 Const anyRepeated (rows : (List Row)) |- (anyRepeated rows) : Bool ;
@@ -1286,6 +1286,31 @@ Const sameFunctions (w : World) (g : Nat) (gs : (List Nat)) (l : (List TypedData
       =COMP= (cat (groupStart g h) (sameFunction w d (cat "\n" (sameFunctions w h gs l r)))) : String ;
 End ;
 
+Const noArgs (args : (List Arg)) |- (noArgs args) : Bool ;
+  Computation
+    (noArgs (nil Arg)) =COMP= true : Bool ;
+    (x : Arg) (args : (List Arg)) |- (noArgs (cons Arg x args)) =COMP= false : Bool ;
+End ;
+
+Const isConstant (o : (Option Rule)) |- (isConstant o) : Bool ;
+  Computation
+    (isConstant (none Rule)) =COMP= false : Bool ;
+    (q : Rule) |- (isConstant (some Rule q)) =COMP= (noArgs (ruleArgs q)) : Bool ;
+End ;
+
+Const otherGroup (h : Nat) (gs : (List Nat)) |- (otherGroup h gs) : Bool ;
+  Computation
+    (h : Nat) |- (otherGroup h (nil Nat)) =COMP= true : Bool ;
+    (h : Nat) (k : Nat) (gs : (List Nat)) |- (otherGroup h (cons Nat k gs)) =COMP= (notb (eqNat h k)) : Bool ;
+End ;
+
+# after a function without arguments that is a group of its own: from here on its value is computed once
+Const remembered (b : Bool) (f : String) (r : String) |- (remembered b f r) : String ;
+  Computation
+    (f : String) (r : String) |- (remembered true f r) =COMP= (cat "  val cell = delay " (symbolName f (cat "\n  fun " (symbolName f (cat " () = force cell\n" r))))) : String ;
+    (f : String) (r : String) |- (remembered false f r) =COMP= r : String ;
+End ;
+
 Const typedFunctions (w : World) (tys : (Dict Rule)) (g : Nat) (gs : (List Nat)) (ds : (List (Prod String Def))) (r : String) |- (typedFunctions w tys g gs ds r) : String ;
   Computation
     (w : World) (tys : (Dict Rule)) (g : Nat) (ds : (List (Prod String Def))) (r : String) |- (typedFunctions w tys g (nil Nat) ds r)
@@ -1293,7 +1318,8 @@ Const typedFunctions (w : World) (tys : (Dict Rule)) (g : Nat) (gs : (List Nat))
     (w : World) (tys : (Dict Rule)) (g : Nat) (h : Nat) (gs : (List Nat)) (r : String) |- (typedFunctions w tys g (cons Nat h gs) (nil (Prod String Def)) r)
       =COMP= r : String ;
     (w : World) (tys : (Dict Rule)) (g : Nat) (h : Nat) (gs : (List Nat)) (n : String) (e : Def) (ds : (List (Prod String Def))) (r : String) |- (typedFunctions w tys g (cons Nat h gs) (cons (Prod String Def) (pair String Def n e) ds) r)
-      =COMP= (cat (groupStart g h) (functionText (worldAt w n h) n e (dictFind Rule tys n) (cat "\n" (typedFunctions w tys h gs ds r)))) : String ;
+      =COMP= (cat (groupStart g h) (functionText (worldAt w n h) n e (dictFind Rule tys n)
+        (cat "\n" (remembered (andb (andb (notb (eqNat g h)) (otherGroup h gs)) (isConstant (dictFind Rule tys n))) n (typedFunctions w tys h gs ds r))))) : String ;
 End ;
 
 Const typedText (n : String) (w : World) (tys : (Dict Rule)) (ds : (List (Prod String Def))) (gs : (List Nat)) (l : (List (Prod TypedData String))) |- (typedText n w tys ds gs l) : String ;

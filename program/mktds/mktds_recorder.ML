@@ -38,7 +38,8 @@ struct
   val record = ref keep
   fun made rule arguments th =
     let val () = count := !count + 1; val new = Thm (!count, th) in !record (new, (rule, arguments)); new end
-  val (definitions, axioms, sort_of, define, statement) = (K.definitions, K.axioms, K.sort_of, K.define, K.statement)
+  val (definitions, definition_of, axioms) = (K.definitions, K.definition_of, K.axioms)
+  val (sort_of, define, statement) = (K.sort_of, K.define, K.statement)
   val (conds, hyps, concl, is_theorem) = (K.conds o inner, K.hyps o inner, K.concl o inner, K.is_theorem o inner)
 
   fun axiom n a = made "axiom" [Name n, Assignment a] (K.axiom n a)

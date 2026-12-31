@@ -17,8 +17,8 @@ struct
     val (k, t, s, x, y) = (V "k", V "t", V "s", V "x", V "y")
     val [vk, vt, vs, vx, vy] = List.map Var [k, t, s, x, y]
     val [ht, hs_, hx, hy] = List.map point_of [vt, vs, vx, vy]
-    val [xx, xy, xz, xu, xw, xt] = List.map v rule_names
-    val [n1, n2, n3, n4, n5, n6] = rule_names
+    val [xx, xy, xz, xu, xw, xt] = List.map v (List.take (rule_names, 6))
+    val [n1, n2, n3, n4, n5, n6] = List.take (rule_names, 6)
     val (equal, plus, times, succ) = (A.equal, A.plus, A.times, A.succ)
     val hw = point_of (Var (V "w'"))
     val tw = assume (tree (Var (V "w'")))

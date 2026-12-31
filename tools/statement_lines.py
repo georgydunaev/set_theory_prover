@@ -82,17 +82,23 @@ def trimmed(items):
 
 
 def parts(items):
-    """The items cut at their weakest connective, or behind each comma: the pieces."""
+    """The items cut at their weakest connective, or behind each comma: the pieces. "∀x ∈ s." stays in one piece."""
+    bound, inside = set(), False        # the items between a quantifier and its dot
+    for item in items:
+        inside = item[0] in ("∀", "∃") or (inside and item[0] != ".")
+        if inside:
+            bound.add(id(item))
+
     def cut(at, behind):
         found = [[]]
         for item in items:
-            if item[0] == at and not behind:
+            if item[0] == at and not behind and id(item) not in bound:
                 found.append([])
             found[-1].append(item)
-            if item[0] == at and behind:
+            if item[0] == at and behind and id(item) not in bound:
                 found.append([])
         return [p for p in map(trimmed, found) if p]
-    top = [i[0] for i in items if not is_group(i)]
+    top = [i[0] for i in items if not is_group(i) and id(i) not in bound]
     if "," in top:
         return cut(",", True)
     for sign in CONNECTIVES:
@@ -108,6 +114,22 @@ def goes_on(piece):
         if len(inner) > 1 and inner[1][0][0] == piece[0][0]:
             return piece[2]
     return None
+
+
+def body_start(items):
+    """Where the formula behind the quantifiers at the beginning starts, as in "⊢ ∀x ∈ s. ∀y. ...", or 0."""
+    start = 0
+    inside = False
+    for i, item in enumerate(items):
+        if item[0] in ("∀", "∃"):
+            inside = True
+        elif inside and item[0] == ".":
+            inside, start = False, i + 1
+        elif not inside and item[0] not in (" ", "⊢"):
+            break
+    while 0 < start < len(items) and items[start][0] == " ":
+        start += 1
+    return start if start < len(items) else 0
 
 
 def laid(items, indent, room, width):
@@ -131,6 +153,12 @@ def laid(items, indent, room, width):
                 out.append("\n" + indent + laid(piece, indent + STEP, width - len(indent), width))
                 used = len(indent) + size(piece)
         return "".join(out)
+    start = body_start(items)
+    if start and len(indent) + 30 < width:
+        body = items[start:]
+        first = parts(body[0][1])[0] if is_group(body[0]) else body
+        if size(first) + 1 > room - size(items[:start]):    # [WHY] else a line ends inside Proves(peano_arithmetic, ...)
+            return flat(trimmed(items[:start])) + "\n" + indent + laid(body, indent + STEP, width - len(indent), width)
     out = []
     for i, item in enumerate(items):
         rest = size(items[i + 1:])
