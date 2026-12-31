@@ -45,7 +45,7 @@ struct
     fun invariant_ends r t = sy "invariant_ends" [r, t]
     val falsity_quoted = Pr.quotation code_bot
     (* the two names of the bound variables, in turn *)
-    val (first_name, second_name) = (F.v4, F.v5)
+    val (first_name, second_name) = (F.q_, F.v5)
     val letter_is_plain = R.over [] letter
     (* t a formula: so are the statements about it *)
     val statements_are_plain = List.map (fn c => R.over [assume (mem vt R.plain_codes)] c)

@@ -3,6 +3,21 @@
    Choices: mktds_invariant_statements.ML.dev.md.
 
    agreesUpTo(h, t, n): t meets Tarski's conditions at each formula c with a number at most n, and each assignment e. *)
+use "mktds/mktds_complete_extensions.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_assignments.ML";
+use "mktds/mktds_extension_inversion.ML";
+use "mktds/mktds_extension_numerals.ML";
+use "mktds/mktds_extension_order.ML";
+use "mktds/mktds_extension_points.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_provability.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_sets.ML";
+use "mktds/mktds_extension_truth.ML";
+use "mktds/mktds_extension_truth_clauses.ML";
+use "mktds/mktds_extension_values.ML";
+use "mktds/mktds_truth_definitions.ML";
 use "mktds/mktds_invariant_statements.ML";
 structure MKTDSInvariantSteps =
 struct
@@ -19,8 +34,8 @@ struct
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionNumerals
          MKTDSExtensionSets MKTDSExtensionAssignments MKTDSTruthDefinitions MKTDSExtensionTruthClauses
     val pair_ = R.point_pair
-    val (c, e, n, s, t, u, x, y, z, w) = (V "c", V "e'", V "n'", V "s'", V "t", V "u'", V "x", V "y'", V "z'", V "w'")
-    val [vc, ve, vn, vs, vt, vu, vx, vy, vz, vw] = List.map Var [c, e, n, s, t, u, x, y, z, w]
+    val (c, e, n, s, t, u, x) = (V "c", V "e'", V "n'", V "s'", V "t", V "u'", V "x")
+    val [vc, ve, vn, vs, vt, vu, vx] = List.map Var [c, e, n, s, t, u, x]
     val [hc, he, hn, hx] = List.map point_of [vc, ve, vn, vx]
     val (ht, hu) = (assume (mem vt R.plain_codes), assume (mem vu R.plain_codes))
   in
@@ -100,7 +115,6 @@ struct
 
     (* ---- the next truth formula ---- *)
     val names_ = [S.first_name, S.second_name]
-    fun next_is_plain p t = R.over [assume (mem t R.plain_codes)] (S.next_truth p t)
     (* next_truth(p, t) is uniform if t is, and says at x what is true from t *)
     val next_truth_meanings = List.map (fn p =>
       let

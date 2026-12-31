@@ -4,6 +4,20 @@
 
    [WHY] MKTDSInvariantTerms has these theorems for terms, by induction along the rules for terms. An axiom of PA may hold an equation between numbers
    that are no terms, such as S of a variable whose name is no name. Such a number has values too. So the induction here is on the number. *)
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_assignments.ML";
+use "mktds/mktds_extension_inversion.ML";
+use "mktds/mktds_extension_order.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_provability.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_sets.ML";
+use "mktds/mktds_extension_substitution.ML";
+use "mktds/mktds_extension_term_values.ML";
+use "mktds/mktds_extension_truth.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_invariant_assignments.ML";
+use "mktds/mktds_invariant_terms.ML";
 use "mktds/mktds_invariant_shapes.ML";
 structure MKTDSInvariantValues =
 struct
@@ -14,16 +28,14 @@ struct
     structure O = MKTDSExtensionOrder
     structure R = MKTDSExtensionTruth
     structure TV = MKTDSExtensionTermValues
-    structure IT = MKTDSInvariantTerms
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionProvability
-         MKTDSExtensionNumerals MKTDSExtensionSets MKTDSExtensionAssignments MKTDSExtensionSubstitution MKTDSInvariantAssignments MKTDSInvariantTerms MKTDSInvariantShapes
+         MKTDSExtensionSets MKTDSExtensionAssignments MKTDSExtensionSubstitution MKTDSInvariantAssignments MKTDSInvariantTerms MKTDSInvariantShapes
     (* [WHY] e: MKTDSExtensionTermValues.by_value takes a computation at this assignment *)
     val names_ as [e, f, y, v, s, t, r, z] = List.map V ["e", "f'", "y'", "v'", "s'", "t'", "r'", "y2"]
     val [ve, vf, vy, vv, vs, vt, vr, vz] = List.map Var names_
     val [he, hf, hy, hv, hs, ht, hr, hz] = List.map (point_of o Var) names_
     val [xs, xt, xv, xy, xr, xe, xf] = List.map A.variable [F.x_, F.y_, F.v5, F.v2, F.z_, F.v0, F.v1]
     fun var y = symbol "code_var" [y]
-    val zero_term = zero_code
     (* the rules for S, + and *: the number of the rule of MKTDSExtensionTermValues, and what MKTDSInvariantTerms has for the symbol *)
     fun symbol_of place : symbol_of_terms = List.nth (symbols_of_terms, place - 1)
     fun terms_of n hs = List.map (fn i => List.nth (hs, 2 * i)) (List.tabulate (n, fn i => i))          (* the points a1, a2 of [a1, m1, a2, m2] *)

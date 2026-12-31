@@ -1,5 +1,15 @@
 (* program/mktds/mktds_invariant_shapes.ML: in a complete extension, what a true judgement about an absent variable or a substitution says of the parts of an
    equation, an implication and a generalisation. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_invariant_statements.ML.dev.md. *)
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_assignments.ML";
+use "mktds/mktds_extension_inversion.ML";
+use "mktds/mktds_extension_numerals.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_provability.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_substitution.ML";
+use "mktds/mktds_extension_truth.ML";
+use "mktds/mktds_extension_truths.ML";
 use "mktds/mktds_invariant_terms.ML";
 structure MKTDSInvariantShapes =
 struct
@@ -7,7 +17,7 @@ struct
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure R = MKTDSExtensionTruth
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionNumerals
-         MKTDSExtensionSets MKTDSExtensionAssignments MKTDSExtensionSubstitution
+         MKTDSExtensionAssignments MKTDSExtensionSubstitution
     val names_ as [a, b, k, p, q, r, s, y, z] = List.map V ["a", "b", "k", "p", "q", "r'", "s'", "y'", "y2"]
     val [va, vb, vk, vp, vq, vr, vs, vy, vz] = List.map Var names_
     val [ha, hb, hk, hp, hq, hr, hs, hy, hz] = List.map (point_of o Var) names_

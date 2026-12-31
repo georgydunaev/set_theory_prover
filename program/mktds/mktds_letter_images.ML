@@ -3,6 +3,18 @@
 
    letter_image(h, s, x, c) is the value of the template of c, where x is put into the hole. Below p, q and x are fixed variables: two names and the
    formula that is put for the letter. *)
+use "mktds/mktds_set_induction.ML";
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_judgements.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_order.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_letter_templates.ML";
 use "mktds/mktds_letter_substitution.ML";
 structure MKTDSLetterImages =
 struct
@@ -13,8 +25,6 @@ struct
     structure J = MKTDSJudgements
     structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
-    structure O = MKTDSExtensionOrder
-    structure R = MKTDSExtensionTruth
     structure T = MKTDSTruthClasses
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionTrees MKTDSLetterTemplates MKTDSLetterSubstitution
     val (p, q, m) = (V "p0", V "q0", V "x0")

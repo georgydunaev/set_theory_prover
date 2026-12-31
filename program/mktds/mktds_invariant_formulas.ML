@@ -3,6 +3,24 @@
    MKTDSPedestal.thm. Choices: mktds_invariant_statements.ML.dev.md.
 
    Both by induction in a complete extension on the number of the formula. The theorems have the hypotheses that t is a formula and uniform. *)
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_assignments.ML";
+use "mktds/mktds_extension_inversion.ML";
+use "mktds/mktds_extension_numerals.ML";
+use "mktds/mktds_extension_order.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_provability.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_sets.ML";
+use "mktds/mktds_extension_substitution.ML";
+use "mktds/mktds_extension_truth.ML";
+use "mktds/mktds_extension_truth_clauses.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_truth_definitions.ML";
+use "mktds/mktds_invariant_steps.ML";
+use "mktds/mktds_invariant_assignments.ML";
+use "mktds/mktds_invariant_terms.ML";
+use "mktds/mktds_invariant_shapes.ML";
 use "mktds/mktds_invariant_values.ML";
 structure MKTDSInvariantFormulas =
 struct
@@ -55,8 +73,8 @@ struct
       let fun way i p = with_points_ 2 (assume p) (fn hs => fn e_ => use (i, hs, e_))
       in case concl th of
           Node (_, _, [p, q as Node (_, _, [q1, q2])]) => orE2 th (way 0 p) (orE2 (assume q) (way 1 q1) (way 2 q2)) | _ => raise MKTDS "by_shapes" end
-    (* the values of e at u, in a formula *)
-    val [xc, xe, xf, xy, xn, xr, xd, xv] = List.map A.variable [F.x_, F.v0, F.v1, F.v2, F.z_, F.v3, F.y_, F.v5]
+    (* the variables of the formulas of the inductions *)
+    val [xc, xe, xf, xy, xn, xd] = List.map A.variable [F.x_, F.v0, F.v1, F.v2, F.z_, F.y_]
     fun code_true c e = true_at vt (F.pa_pair c e)
     fun by_size env (c', says) prove =
       let val th = strong_induction env (F.x_, c') (fn (hm, below) =>

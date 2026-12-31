@@ -4,13 +4,23 @@
 
    A template is a term built by pa_pair from quotations of trees and the variable n_. filled_template(h, z, m) is the point of h that z has as its
    value if n_ has the value m. So m is only put into pairs. *)
+use "mktds/mktds_arithmetic_laws.ML";
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_arithmetic_model.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_tree_codes.ML";
+use "mktds/mktds_provability.ML";
+use "mktds/mktds_extension_values.ML";
+use "mktds/mktds_extension_points.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_trees.ML";
 use "mktds/mktds_invariant_statements.ML";
 structure MKTDSLetterTemplates =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
-    structure C = MKTDSTreeCodes
     structure F = MKTDSArithmeticFormulas
     structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers

@@ -3,6 +3,15 @@
 
    s is the pair of two names p and q. letter_template(c, s) goes through c: it swaps p and q as names of variables, and for each code_app(letter_sign, t)
    it has "for all p, if p = t', the hole is true of p", where t' is the template of t. It is defined for all sets c by recursion. *)
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic_model.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_tree_codes.ML";
+use "mktds/mktds_provability.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_truth_definitions.ML";
 use "mktds/mktds_letter_templates.ML";
 structure MKTDSLetterSubstitution =
 struct
@@ -14,7 +23,6 @@ struct
     structure M = MKTDSArithmeticNumbers
     structure Model = MKTDSArithmeticModel
     structure Pr = MKTDSProvability
-    structure R = MKTDSExtensionTruth
     structure T = MKTDSTruthClasses
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionTrees MKTDSLetterTemplates
     val [m, p, q, t, y'] = List.map V ["m'", "p", "q", "t", "y'"]

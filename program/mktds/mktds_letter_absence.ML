@@ -1,5 +1,22 @@
 (* program/mktds/mktds_letter_absence.ML: the images of codes keep "y is not free", "t is a term" and "e is c with t put for y". Untrusted: every
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_invariant_statements.ML.dev.md. *)
+use "mktds/mktds_side_conditions.ML";
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic_equations.ML";
+use "mktds/mktds_substitution_values.ML";
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_tree_order.ML";
+use "mktds/mktds_judgements.ML";
+use "mktds/mktds_fresh_names.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_letter_templates.ML";
+use "mktds/mktds_letter_substitution.ML";
+use "mktds/mktds_letter_images.ML";
 use "mktds/mktds_letter_symbols.ML";
 structure MKTDSLetterAbsence =
 struct

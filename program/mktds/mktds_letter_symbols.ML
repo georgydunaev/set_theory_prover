@@ -2,6 +2,20 @@
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_invariant_statements.ML.dev.md.
 
    image_is goes through a formula and gives |- letter_image(h, (p, q), x, f(c, ...)) = point_f(h, the image of c, ...). *)
+use "mktds/mktds_side_conditions.ML";
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic_equations.ML";
+use "mktds/mktds_arithmetic_laws.ML";
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_judgements.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_letter_templates.ML";
+use "mktds/mktds_letter_substitution.ML";
 use "mktds/mktds_letter_images.ML";
 structure MKTDSLetterSymbols =
 struct
@@ -9,9 +23,6 @@ struct
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
-    structure F = MKTDSArithmeticFormulas
-    structure J = MKTDSJudgements
-    structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
     structure R = MKTDSExtensionTruth
     structure T = MKTDSTruthClasses

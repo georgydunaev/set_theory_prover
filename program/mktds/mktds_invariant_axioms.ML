@@ -1,6 +1,27 @@
 (* program/mktds/mktds_invariant_axioms.ML: let the formula t meet Tarski's conditions for all numbers up to n. Then t is true of each axiom of Peano
    arithmetic up to n, at each assignment that gives one value to each name. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_invariant_statements.ML.dev.md. *)
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_assignments.ML";
+use "mktds/mktds_extension_inversion.ML";
+use "mktds/mktds_extension_numerals.ML";
+use "mktds/mktds_extension_points.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_provability.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_sets.ML";
+use "mktds/mktds_extension_substitution.ML";
+use "mktds/mktds_extension_term_values.ML";
+use "mktds/mktds_extension_truth.ML";
+use "mktds/mktds_extension_truth_clauses.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_truth_definitions.ML";
+use "mktds/mktds_invariant_statements.ML";
+use "mktds/mktds_invariant_steps.ML";
+use "mktds/mktds_invariant_assignments.ML";
+use "mktds/mktds_invariant_terms.ML";
+use "mktds/mktds_invariant_shapes.ML";
+use "mktds/mktds_invariant_values.ML";
 use "mktds/mktds_invariant_formulas.ML";
 structure MKTDSInvariantAxioms =
 struct
@@ -73,7 +94,6 @@ struct
         val hs = ps @ [he, hn]
         fun small_ w = part_most hs small w
         fun it p = valOf (known facts p) handle Option => raise MKTDS ("axiom_is_true: " ^ rule)
-        val T = fn (h, f) => true_of (element h) (element f)
         fun shown prove =         (* prove gets what the connectives of u say *)
           let val i = reading_of hs he small (List.map element ps) u in impE (iffE2 i) (prove (#2 (F.sides i))) end
         fun implied p prove = case p of Node ("Imp", _, [p, q]) => impI p (prove (assume p, q)) | _ => raise MKTDS "implied"
@@ -137,7 +157,6 @@ struct
                           val hm' = point [hm] (next (element hm))
                           val x = symbol "code_var" [y0]
                           val r = symbol "pa_succ" [x]
-                          val (z1, z) = (element hz1, element hz)
                           val gives1 = gives_by (hz1, he, hy, hm) u1
                           val x_value = allInI v points (F.iff_trans (at_points variable_values [hz1, hy, hv]) (allInE gives1 hv))
                           val r_value = one_value_at (hd symbols_of_terms) (hz1, [point hs x]) [hm] [x_value]

@@ -1,5 +1,23 @@
 (* program/mktds/mktds_invariant_conclusions.ML: Peano arithmetic proves: if a formula t meets Tarski's conditions for all numbers up to z, then z is no
    proof of falsity. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_invariant_statements.ML.dev.md. *)
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_assignments.ML";
+use "mktds/mktds_extension_inversion.ML";
+use "mktds/mktds_extension_order.ML";
+use "mktds/mktds_extension_points.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_provability.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_sets.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_extension_truth.ML";
+use "mktds/mktds_extension_truth_clauses.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_truth_definitions.ML";
+use "mktds/mktds_invariant_statements.ML";
+use "mktds/mktds_invariant_steps.ML";
+use "mktds/mktds_invariant_assignments.ML";
+use "mktds/mktds_invariant_formulas.ML";
 use "mktds/mktds_invariant_axioms.ML";
 structure MKTDSInvariantConclusions =
 struct
@@ -14,7 +32,7 @@ struct
     structure R = MKTDSExtensionTruth
     structure S = MKTDSInvariantStatements
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionInversion MKTDSExtensionProofs MKTDSExtensionTrees MKTDSExtensionProvability
-         MKTDSExtensionNumerals MKTDSExtensionSets MKTDSExtensionAssignments MKTDSTruthDefinitions MKTDSExtensionTruthClauses
+         MKTDSExtensionSets MKTDSExtensionAssignments MKTDSTruthDefinitions MKTDSExtensionTruthClauses
          MKTDSInvariantSteps MKTDSInvariantAssignments MKTDSInvariantFormulas MKTDSInvariantAxioms
     val names_ as [a, e, f, n] = List.map V ["a", "e'", "f'", "n'"]
     val [va, ve, vf, vn] = List.map Var names_

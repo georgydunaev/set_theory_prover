@@ -1,17 +1,34 @@
 (* program/mktds/mktds_letter_proofs.ML: from one proof u in PA of a formula a, a proof of the image of a for each formula of a complete extension
    that is put for the letter; its template depends on u and the names only. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_invariant_statements.ML.dev.md. *)
+use "mktds/mktds_arithmetic_equations.ML";
+use "mktds/mktds_arithmetic_laws.ML";
+use "mktds/mktds_arithmetic_bounds.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_tree_codes.ML";
+use "mktds/mktds_judgements.ML";
+use "mktds/mktds_judgement_rules.ML";
+use "mktds/mktds_fresh_names.ML";
+use "mktds/mktds_complete_extensions.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_extension_substitution.ML";
+use "mktds/mktds_letter_templates.ML";
+use "mktds/mktds_letter_substitution.ML";
+use "mktds/mktds_letter_images.ML";
+use "mktds/mktds_letter_symbols.ML";
+use "mktds/mktds_letter_absence.ML";
 use "mktds/mktds_letter_puts.ML";
 structure MKTDSLetterProofs =
 struct
   local
     open MKTDSLanguage MKTDSPedestal MKTDSDeduction MKTDSProver MKTDSProofCodes MKTDSSteps
     structure A = MKTDSArithmetic
-    structure E = MKTDSArithmeticEquations
     structure J = MKTDSJudgements
-    structure K = MKTDSArithmeticBounds
     structure M = MKTDSArithmeticNumbers
-    structure R = MKTDSExtensionTruth
     structure RL = MKTDSJudgementRules
     structure S = MKTDSExtensionSubstitution
     open MKTDSExtensionArithmetic MKTDSExtensionTruths MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionTrees MKTDSLetterTemplates MKTDSLetterSubstitution
@@ -182,6 +199,6 @@ struct
         val (tu, bu) = (assume (mem vu trees), assume (below_q vu))
         val (su, sa) = proof_sets h
         val th = impEs (leave [su, sa] (vu, va) (proof_member h closed_)) [tu, bu]
-      in allInI (V "q0") names (allInI (V "p0") names (allInI u trees (allI a (impIs [concl bu, concl h] th)))) end
+      in shown (allInI (V "q0") names (allInI (V "p0") names (allInI u trees (allI a (impIs [concl bu, concl h] th))))) end
   end
 end;

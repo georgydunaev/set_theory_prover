@@ -1,5 +1,20 @@
 (* program/mktds/mktds_letter_puts.ML: if e is c with the term t put for x, the image of e is the image of c with the image of t put for the new name
    of x. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_invariant_statements.ML.dev.md. *)
+use "mktds/mktds_truth_classes.ML";
+use "mktds/mktds_arithmetic_equations.ML";
+use "mktds/mktds_substitution_values.ML";
+use "mktds/mktds_arithmetic_numbers.ML";
+use "mktds/mktds_judgements.ML";
+use "mktds/mktds_tree_proofs.ML";
+use "mktds/mktds_extension_arithmetic.ML";
+use "mktds/mktds_extension_truths.ML";
+use "mktds/mktds_extension_rules.ML";
+use "mktds/mktds_extension_proofs.ML";
+use "mktds/mktds_extension_trees.ML";
+use "mktds/mktds_extension_substitution.ML";
+use "mktds/mktds_letter_substitution.ML";
+use "mktds/mktds_letter_images.ML";
+use "mktds/mktds_letter_symbols.ML";
 use "mktds/mktds_letter_absence.ML";
 structure MKTDSLetterPuts =
 struct
@@ -59,11 +74,14 @@ struct
         val base = [tree_true tn, image_tree tt]
         fun given_trees e c f = let val (te, tc, h) = (assume (mem e trees), assume (mem c trees), assume (below_q e))
           in impIs (List.map concl [te, tc, h]) (f (te, tc, h)) end
-        fun iff_of e = (* from |- e = c *) let val z = fresh () in move (fn w => iff (is_sign w) (is_sign (right_side e))) (sym e) (iffI (impI (is_sign (right_side e)) (assume (is_sign (right_side e)))) (impI (is_sign (right_side e)) (assume (is_sign (right_side e))))) end
+        fun iff_of e = (* from |- e = c *)
+          let val own = is_sign (right_side e) val same = impI own (assume own)
+          in move (fn w => iff (is_sign w) own) (sym e) (iffI same same) end
         fun no_sign sets u = let val e = assume (is_sign u) in notI (concl e) (T.codes_differ sets (trans e (R.definition letter_sign))) end
         (* x is not free in c, and e is c *)
         fun unchanged tc no =
-          let val c = element tc in use_rule "put_absent" (image_point tc :: base_points) (impE (allInE (allInE image_absent hx) tc) no :: image_tree tc :: base) (puts (image c, image c, X, it)) end
+          let val c = element tc
+          in use_rule "put_absent" (image_point tc :: base_points) (impE (allInE (allInE image_absent hx) tc) no :: image_tree tc :: base) (puts (image c, image c, X, it)) end
         fun same_result (e, tc, no) =               (* e: |- e = c *)
           let val c = element tc
           in andIs [iff_of e, move (fn w => puts (image w, image c, X, it)) (sym e) (unchanged tc no), orI2 (absent wrap it) (andI2 e no)] end
