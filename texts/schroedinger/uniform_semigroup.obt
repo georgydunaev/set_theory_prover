@@ -57,6 +57,8 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (F : NormedSpace K) ;
 open normed_signs K ;
 # a function that is near to uniformly continuous functions within each e > 0 is uniformly continuous
+Schema uniform_of_same (f g : NumFun K (Vec F)) (u : UniformlyContinuous K F (fieldNormed K) f) (h : (Forall (x : Vec F) -> g x = f x)) : UniformlyContinuous K F (fieldNormed K) g :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (d. hd. (exists_intro d (both (fst hd) (fn (x y : Vec F) (l : |y -_F x|_F < d) => (flt_eq (eq_trans (eq_map (a. |a - f x|) (eq_sym (h y))) (eq_map (a. |g y - a|) (eq_sym (h x)))) refl ((snd hd) x y l)))))) (u e e0))) ;
 Schema uniform_from_near (f : NumFun K (Vec F)) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (v : NumFun K (Vec F)) * Both (UniformlyContinuous K F (fieldNormed K) v) (Forall (x : Vec F) -> |f x - v x| <= e)))) : UniformlyContinuous K F (fieldNormed K) f :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (v. hv. (exists_elim (d. hd. (exists_intro d (both (fst hd) (fn (x y : Vec F) (l : |y -_F x|_F < d) =>
         (fle_lt_trans (ends_and_middle K (f y) (f x) (v y) (v x) (half * e) ((snd hv) y) ((snd hv) x) (fst ((snd hd) x y l)) (fhalf_of_pos K e e0)) (fhalf_less K e e0))))))
@@ -98,6 +100,10 @@ abbrevFm IsSplitAlong := (Forall (s t : Scalar) (s0 : 0 < s) (t0 : 0 < t) (g u :
 # U(0) = f, and U(t) is the value at the time t for the start f
 # Example: the heat flow on the line, f(x) = x^2 and U(t)(x) = x^2 + 2 t. Counterexample: U(t) = f for all t.
 abbrevFm IsEvolution (U : (Pi (t : Scalar) -> NumFun K (Vec F))) := Both (Forall (x : Vec F) -> (U 0) x = f x) (Forall (t : Scalar) (t0 : 0 < t) -> IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd t f (U t)) ;
+Schema evolution_value_at (t : Scalar) (u : NumFun K (Vec F)) (h : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd t f u) (x : Vec F) : Has (fn (y : Vec F) => p t x y * f y) (u x) := (h x) ;
+Schema split_from_points (h : (Forall (s t : Scalar) (s0 : 0 < s) (t0 : 0 < t) (g u : NumFun K (Vec F)) (a : (Forall (y : Vec F) -> Has (fn (z : Vec F) => p t y z * f z) (g y))) (b : (Forall (x : Vec F) -> Has (fn (z : Vec F) => p (s + t) x z * f z) (u x))) (x : Vec F) -> Has (fn (y : Vec F) => p s x y * g y) (u x))) : IsSplitAlong em K complete F J S moves M M0 dm i w w0 w1 p bd f :=
+  (fn (s t : Scalar) (s0 : 0 < s) (t0 : 0 < t) (g u : NumFun K (Vec F)) (a : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd t f g) (b : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd (s + t) f u) (x : Vec F) => (h s t s0 t0 g u a b x)) ;
+Schema evolution_from_points (U : (Pi (t : Scalar) -> NumFun K (Vec F))) (a : (Forall (x : Vec F) -> (U 0) x = f x)) (b : (Forall (t : Scalar) (t0 : 0 < t) (x : Vec F) -> Has (fn (z : Vec F) => p t x z * f z) ((U t) x))) : IsEvolution em K complete F J S moves M M0 dm i w w0 w1 p bd f U := (both a (fn (t : Scalar) (t0 : 0 < t) (x : Vec F) => (b t t0 x))) ;
 End ;
 Section (f : NumFun K (el (vecs F))) (C : (rel (ring K))) (bf : (Forall (x : (el (vecs F))) -> (fle K (fabs K (f x)) C))) (C0 : (fle K (rzero (ring K)) C)) ;
 Schema evolution_earlier_bounded (s t : Scalar) (s0 : 0 < s) (l : s <= t) (u : NumFun K (Vec F)) (h : IsEvolutionValue em K complete F J S moves M M0 dm i w w0 w1 p bd s f u) (x : Vec F) : |u x| <= C * inv (dm t) :=

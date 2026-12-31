@@ -8,7 +8,7 @@
 #   kernel_step_small        |u(x) - u(y)| <= C (c + c + a), if u is the integral of p(x, z) g(z), |g| <= C, and x, y are so near that shifts by x - y move w by at most a
 #   kernel_near_function     |u(x) - f(x)| <= (C c + half e) + (C + C) inv d m, if |f| <= C, f changes by less than half e on distances below d, and m is the integral of |z| w(z)
 #   kernel_value_bounded     |u| <= C D, if |p(x, y)| <= D w(y - x)
-#   kernel_value_exists      u exists then, if f and all p(x, .) are measurable
+#   kernel_value_exists      u exists then, if f and all p(x, .) are measurable; moving_average_exists: so also the averages with the weight w
 use "uniform_flow.obt" ;
 use "kernel_vectors.obt" ;
 
@@ -97,4 +97,16 @@ Schema kernel_value_exists : (Exists (u : NumFun K (Vec F)) * IsKernelValue em K
       (row_integrable em K complete F J S moves w w0 w1 p c D below f C bf C0 cc un ux pm mf x)))) ;
 End ;
 End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+  (moves : (Forall (f : NumFun K (el (vecs F))) (R : (rel (ring K))) (j : (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J f R)) (c : (el (vecs F))) -> (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (fn (x : (el (vecs F))) => f (gadd (vecs F) x c)) R)))
+  (w : NumFun K (el (vecs F))) (w0 : (Forall (z : (el (vecs F))) -> (fle K (rzero (ring K)) (w z)))) (w1 : (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J w (rone (ring K)))) ;
+open normed_signs K ;
+let Bump := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
+let toCentre := (fn (x y : Vec F) => w (y -_F x)) ;
+Schema moving_average_exists (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec F))) (un : UniqueChoice Nat Scalar) (ux : UniqueChoice (Vec F) Scalar) (wm : (Forall (x : Vec F) -> IsMeasurable K (Vec F) Bump J (fn (y : Vec F) => w (y -_F x)))) (f : NumFun K (Vec F)) (mf : IsMeasurable K (Vec F) Bump J f) (C : Scalar) (bf : (Forall (x : Vec F) -> |f x| <= C)) (C0 : 0 <= C) :
+    (Exists (v : NumFun K (Vec F)) * IsMovingAverage em K complete F J S moves w f v) :=
+  (exists_elim (v. hv. (exists_intro v (average_from_kernel em K complete F J S moves w w0 w1 toCentre 0 f v hv)))
+    (kernel_value_exists em K complete F J S moves w w0 w1 toCentre 0 1 (fn (x y : Vec F) => (fle_of_eq (eq_trans (fabs_of_nonneg K (w (y -_F x)) (w0 (y -_F x))) (calc w (y -_F x) = 1 * w (y -_F x) by algebra)))) f C bf C0 cc un ux wm mf)) ;
 End ;
