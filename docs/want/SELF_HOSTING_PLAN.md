@@ -34,6 +34,16 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
    `program/experiments/cakeml/cakeml.dev.md`. `./obelisk compile FILE.obt -o PROGRAM --target cakeml` compiles any theory file that way; Poly/ML stays the default.
 7. The proof checkers of the provers as theory files (Morty, 2026-12-30): next section.
 
+8. Full self-hosting: what decides whether a proof is accepted, and what it states, is in theory files; the searches for proofs, the
+   page generators and the tools stay as they are. Stages, of which Morty approved 0 and 1 (2026-12-31):
+   - Stage 0. The self-hosted type checker finds rules through an index, and `./obelisk signatures FILE.obt` prints only the declarations of a file. Done.
+   - Stage 1. It checks texts that use others: `program/obt/programs/check_after.obt` reads the used files as statements. Done:
+     12 files of `texts/`, taken at random over all sizes, got the verdicts of `obt_type_checker.ML`, in 1 to 18 seconds each with the typed
+     translation of step 5; 5 of them were also run with CakeML, in 2 to 22 seconds. Not all files were compared (`tools/check_with_obt.py`).
+   - Stage 2. A translation of Standard ML programs to theory files. Not begun, nor what follows: the readers and printers of statements, reading
+     extracted programs back, and the program that writes out notation.
+   The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
+
    Separate: a termination checker as an external tool (#8524). A second checker in Rust is not needed (operator, 2026-12-30).
 
 ## The proof checkers of the provers

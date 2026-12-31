@@ -28,8 +28,11 @@ fun indexV T.NoRules = now (C ("noRules", []))
   | indexV (T.Red node) = nodeV node
   | indexV (T.Black node) = nodeV node
 and nodeV (l, g, rs, r) = now (C ("rulesAt", [indexV l, now (name g), rulesV rs, indexV r]));
-fun theoryV ({ typings, equations, sorts, inclusions, theorems, typingsOf, equationsOf } : T.Theory) =
-  now (C ("theory", [rulesV typings, rulesV equations, rulesV sorts, rulesV inclusions, now (typedV theorems), indexV typingsOf, indexV equationsOf]));
+(* the statement a of the theorem f is the rule f : a in an index *)
+fun theoremsV theorems =
+  indexV (List.foldl (fn ((f, a), d) => T.indexed d { premises = [], subject = T.Sym (f, []), other = NONE, ty = a }) T.NoRules theorems);
+fun theoryV ({ sorts, inclusions, theorems, typingsOf, equationsOf, ... } : T.Theory) =
+  now (C ("theory", [rulesV sorts, rulesV inclusions, indexV typingsOf, indexV equationsOf, theoremsV theorems]));
 val start = now (C ("st", [now (N 0), now (N 100000), now (C ("nil", [ty "Inferred"]))]));
 fun ending word = now (L (2, fn [_, s] => C (word, [s]) | _ => raise Fail "ending"));
 fun counted (C (word, [s])) =

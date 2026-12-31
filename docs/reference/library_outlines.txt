@@ -141,6 +141,7 @@ analysis/zero_by_estimates | A number below all small numbers is 0
 analysis/integral_schwarz | The Cauchy-Schwarz inequality for integrals
 analysis/chain_distance | The distance defined by lengths of chains
 analysis/flow_smooth | The flow is smooth for short times
+analysis/usual_principles | The usual principles under one name
 analysis/long_solution | Solutions over long times
 analysis/smooth_flow | The flow is smooth for all times
 analysis/smooth_inverse_family | The inverses of a smooth family of linear maps
@@ -461,6 +462,16 @@ functional_analysis/test_function_sequences | Convergent sequences of test funct
 functional_analysis/partial_function_space | Schwartz space and spaces of smooth functions in several variables
 functional_analysis/partial_distributions | Distributions in several variables and their partial derivatives
 functional_analysis/partial_test_sequences | Convergent sequences of test functions in several variables
+functional_analysis/partial_continuity | Bounded partial derivatives give a Lipschitz function
+functional_analysis/partial_measures | Measures and locally integrable functions on K^d as distributions
+functional_analysis/partial_tempered | Tempered distributions in several variables
+functional_analysis/partial_slow_functions | Slowly growing functions and measures as tempered distributions in several variables
+functional_analysis/power_tails | A power of 1/(1 + |t|) is integrable on K^d
+functional_analysis/closed_families | When a family of functions lies in the Schwartz space
+functional_analysis/coordinate_products | Products with coordinates in several variables
+functional_analysis/line_restrictions | Functions of several variables along lines
+functional_analysis/transform_slopes | Partial derivatives of a transform in one of several variables
+functional_analysis/directional_transform | The Fourier transform in one of several variables
 functional_analysis/one_seminorm | Growing seminorms: a finite sum is below a multiple of one of them
 functional_analysis/derivative_map | The derivative as a linear map on a space of smooth functions
 functional_analysis/tempered_distributions | Tempered distributions and the adjoint of a linear map
@@ -824,6 +835,7 @@ differential_geometry/conjugate_curvature | Conjugate points for constant curvat
 differential_geometry/short_variation | Variations of a shortest geodesic
 differential_geometry/index_form | The second variation of a shortest geodesic
 differential_geometry/bonnet_myers | The theorem of Bonnet and Myers
+differential_geometry/riemannian_chart | Names for the premises in a chart
 differential_geometry/moving_ends | Variations with end points that move on geodesics
 differential_geometry/frame_pieces | The second variations over an orthonormal frame
 differential_geometry/frame_on_piece | Frames at both ends of a piece of a geodesic
@@ -899,6 +911,7 @@ differential_geometry/manifold_distance | The distance on a Riemannian manifold
 differential_geometry/dual_basis | The dual basis of a chart
 differential_geometry/model_group | The isometry group of the model surfaces
 differential_geometry/local_distance | Near a point the distance is the distance in a chart
+differential_geometry/riemannian_manifold | Names for the premises on a Riemannian manifold
 differential_geometry/first_step_on_manifold | The first step of a shortest geodesic on a manifold
 differential_geometry/shortest_on_manifold | Shortest geodesics on a complete manifold
 differential_geometry/ray_in_charts | A geodesic read in two charts
