@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import outline_parts
@@ -53,6 +54,38 @@ class OutlineStandalone(unittest.TestCase):
         site = outline_standalone.SITE_URL
         want = [re.sub(r'"outline(-2)?\.html#', '"#', body(first)).replace("../T/", site + "T/") for first in (10, 50)]
         self.assertEqual([outline_parts.ADDED.sub("", text) for text in out], want)
+
+    def test_a_file_above_the_limit_becomes_several(self):
+        folder = self.site / "outlines"
+        one = len(self.file.encode("utf-8"))
+        for stale in ("T-2.html", "T-3.html", "T-model.html"):
+            (folder / stale).write_text("old", encoding="utf-8")
+        with mock.patch.object(outline_standalone, "LIMIT", one - 1):
+            self.assertTrue(outline_standalone.build(self.site, "T"))
+        self.assertEqual({path.name for path in folder.iterdir()}, {"T.html", "T-2.html", "T-model.html"})
+        address = outline_standalone.SITE_URL + "outlines/T"
+        for here, name in enumerate(("T.html", "T-2.html")):
+            text = (folder / name).read_text(encoding="utf-8")
+            self.assertLess(len(text.encode("utf-8")), one)
+            data = {key: re.findall(rf"<script[^>]* data-{key}>(.*?)</script>", text) for key in ("titles", "files", "part")}
+            self.assertEqual(len(data["part"]), 1)
+            self.assertEqual(len(json.loads(data["titles"][0])), 2)         # each file lists all parts
+            self.assertEqual(json.loads(data["files"][0]), {"files": [[address + ".html", 1], [address + "-2.html", 2]], "here": here})
+        # the outline is short again
+        self.assertTrue(outline_standalone.build(self.site, "T"))
+        self.assertEqual({path.name for path in folder.iterdir()}, {"T.html", "T-model.html"})
+        self.assertEqual((folder / "T.html").read_text(encoding="utf-8"), self.file)
+
+    def test_links_between_the_files(self):
+        bodies = ['<i id="a"></i><a href="#a"></a><a href="#b"></a>', '<i id="b"></i><a href="#a"></a><a href="#none"></a>']
+        site = outline_standalone.SITE_URL + "outlines/T"
+        self.assertEqual(outline_standalone.linked(bodies, [(0, 2)], "T"), [bodies])
+        self.assertEqual(outline_standalone.linked(bodies, [(0, 1), (1, 2)], "T"),
+                         [[bodies[0].replace("#b", site + "-2.html#b")], [bodies[1].replace("#a", site + ".html#a")]])
+
+    def test_the_files_hold_as_much_as_there_is_room(self):
+        self.assertEqual(outline_standalone.ranges([3, 3, 3, 9, 1], 7), [(0, 2), (2, 3), (3, 4), (4, 5)])
+        self.assertEqual(outline_standalone.ranges([1, 1], 7), [(0, 2)])
 
 
 if __name__ == "__main__":
