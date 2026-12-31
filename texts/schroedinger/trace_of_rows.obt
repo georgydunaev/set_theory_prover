@@ -35,13 +35,13 @@ Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_re
 open normed_signs (cf_reals Z) ;
 let K := (cf_reals Z) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;
-let part := (fn (n : Nat) (x : X) => (cf_square Z (B (rho x) (e n)))) ;
+let part := (fn (n : Nat) (x : X) => ((cf_square Z) (B (rho x) (e n)))) ;
 let J := (fn (n : Nat) => (Q (A (e n)))) ;
 Schema part_integral (n : Nat) : (IntegralIs K X L I (part n) (J n)) :=
   (l2_square_integral em Z complete X L I w rpart ipart join p (fn (x : X) => (B (rho x) (e n))) (Q (A (e n))) (snd ((snd (snd s)) (fn (x : X) => (B (rho x) (e n))) (fst (g (e n))) (A (e n)) (snd (g (e n)))))) ;
 Schema part_nonneg (n : Nat) (x : X) : 0 <= (part n) x := (modulus_nonneg Space (B (rho x) (e n))) ;
 Schema parts_sum (x : X) : (SumsTo K (fn (n : Nat) => (part n) x) (Q (rho x))) :=
-  (series_same K (fn (n : Nat) => (cf_square Z (B (e n) (rho x)))) (fn (n : Nat) => (part n) x) (fn (n : Nat) => (modulus_flip Space (e n) (rho x))) (Q (rho x))
+  (series_same K (fn (n : Nat) => ((cf_square Z) (B (e n) (rho x)))) (fn (n : Nat) => (part n) x) (fn (n : Nat) => (modulus_flip Space (e n) (rho x))) (Q (rho x))
     (parseval Space e (fst we) (rho x) em (fst hil) (snd hil) (snd we))) ;
 # See the head of the file.
 Schema square_trace_from_rows (T : Scalar) (i : (IntegralIs K X L I (fn (x : X) => (Q (rho x))) T)) : (HasSquareTrace Space A e T) :=
