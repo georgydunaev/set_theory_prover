@@ -57,6 +57,7 @@ struct
     fun two_sequences {some, all = all_, both, parameter} (a, b) (f, g) =
       let
         val step_name = both ^ "_step"
+        fun capital s = str (Char.toUpper (String.sub (s, 0))) ^ String.extract (s, 1, NONE)
         val (first0, first1) = (a vs, b vs)
         val () = define_term (step_name, ["t", "c", "s"], class z (disj (conj (eq vc zero) (mem vz (both_of first0 first1)))
                    (ex_in j vc (conj (eq vc (next vj)) (mem vz (both_of (f (vj, vs, half_of sign_one (N.row2 vt vj vs)))
@@ -64,7 +65,8 @@ struct
         fun after (j, s, x) = both_of (f (j, s, half_of sign_one x)) (g (j, s, half_of zero x))
         fun step (t, c, s) = sy step_name [t, c, s]
         val value = both ^ "_value"
-        val (row_, equation) = N.recursion {rows = both ^ "_rows", value = value, attempt = "is" ^ both ^ "Attempt"} step
+        val (row_, equation) = N.recursion {rows = both ^ "_rows", value = value,
+                                             attempt = "is" ^ String.concat (List.map capital (String.tokens (fn c => c = #"_") both)) ^ "Attempt"} step
           (N.both_ways step (fn ({sub, agree, sets, ...} : N.use) => fn (t', c, s) => fn hz =>
             let val z = element hz
             in into (z, step (t', c, s)) (set_of hz) (fn goal => let val cases = out hz in orE2 cases
