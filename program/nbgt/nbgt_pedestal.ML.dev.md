@@ -23,7 +23,7 @@ class y, and replacement did not apply to such an f.
 Test: `python3 tests/test_nbgt_pedestal.py` (runs `tests/nbgt_pedestal.ML`). It is not named
 `tests/pedestal_*.ML`, because those files are loaded after the MKTD1A pedestal.
 
-`program/mktd3/surface/` and `program/mktd3/library/nbg_*.ML` are a different thing: proof expressions of `.mktd3` files, with
+`program/mktd3/surface/` and `program/mktd3/library/nbg_*.mktd3` are a different thing: proof expressions of `.mktd3` files, with
 class comprehension terms and an MK mode. The two share no code.
 
 ## Logic
