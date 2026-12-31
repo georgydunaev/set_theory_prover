@@ -1,0 +1,417 @@
+# program/obt/checkers/base_checker_correct.obt
+# The proof checker of BASE is correct: whatever text it is given, each line that it prints before the end, or before an error, is a name
+# and a formula that is proved by the five rules of BASE (base_rules.obt). The theorem is checker_correct at the end.
+# What it says and what it does not say: base_checker.obt.dev.md.
+use "base_deduction_theorem.obt";
+use "proof_words_laws.obt";
+
+# ==== the claim ====
+
+# An element of (Reported s) shows that the text s is right: a line for each theorem, with a proof of its formula, and then the end or an error.
+Type Reported
+  Formation
+    (s : String) |- (Reported s) : type ;
+  Introduction
+    reported_end : (Reported "end\n") ;
+    (m : String) |- (reported_error m) : (Reported (cat "error: " m)) ;
+    (x : String) (p : Form) (t : (Theorem p)) (r : String) (i : (Reported r)) |- (reported_theorem x p t r i) : (Reported (cat x (cat " :" (showForm p (cat "\n" r))))) ;
+  Elimination
+    # No rule: this type states what is proved at the end, and no other proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# What the machine knows of a sequent on its stack or in its store: the hypotheses are closed, and the formula is proved from them.
+Type Proved
+  Formation
+    (s : Sequent) |- (Proved s) : type ;
+  Introduction
+    # No rule of its own: (Proved s) stands for what the Computation rule gives, and is introduced as that is.
+  Elimination
+    # No rule of its own: (Proved s) stands for what the Computation rule gives, and is used as that is.
+  Computation
+    (hs : (List Form)) (p : Form) |- (Proved (sequent hs p)) =COMP= (Sigma (c : (AllClosed hs)) * (From hs p)) : type ;
+  Uniqueness
+    # No rule of its own: (Proved s) stands for what the Computation rule gives, and what is unique there is unique here.
+End ;
+
+# ==== the rules of the checker, one after the other ====
+
+Section ;
+let Right a := (IfDone Sequent (s. (Proved s)) a) ;
+let OrWrong c p m r := (ite_cases (Answer Sequent) (a. (Right a)) c (done Sequent p) (wrong Sequent m) r (v. star)) ;
+let proved hs p c d := (pair (c. (From hs p)) c d) ;
+let None := (nil Form) ;
+
+Schema theorem_proved (p : Form) (t : (Theorem p)) : (Proved (sequent None p))
+  := (proved None p (fn (r : Form) (m : (Holds false)) => (never (Holds (closedForm 0 r)) m)) (from_theorem None p t)) ;
+
+Schema axiom_ok (x : String) (a : (Answer Form)) : (Pi (e : (Id (Answer Form) (axiomNamed x) a)) -> (Right (axiomProof a)))
+  := (answer_rec (a. (Pi (e : (Id (Answer Form) (axiomNamed x) a)) -> (Right (axiomProof a))))
+       (p. (fn (e : (Id (Answer Form) (axiomNamed x) (done Form p))) => (theorem_proved p (by_axiom x p e))))
+       (m. (fn (e : (Id (Answer Form) (axiomNamed x) (wrong Form m))) => star)) a) ;
+
+Schema assume_ok (p : Form) : (Right (assume p))
+  := (OrWrong (closedForm 0 p) (sequent (cons Form p None) p) "assume: not a well-formed formula"
+       (h. (proved (cons Form p None) p
+         (fn (r : Form) (m : (Holds (inForms r (cons Form p None)))) =>
+           (or_cases (Holds (closedForm 0 r)) (sameForm r p) false m (k. (transport (z. (Holds (closedForm 0 z))) (sym Form r p (same_form r p k)) h)) (k. (never (Holds (closedForm 0 r)) k))))
+         (from_member (cons Form p None) p (member_head p None))))) ;
+
+Schema among_without (p : Form) (hs : (List Form)) : (Among (without p hs) hs)
+  := (fn (r : Form) => (list_rec Form (hs. (Pi (m : (Holds (inForms r (without p hs)))) -> (Holds (inForms r hs))))
+       (fn (m : (Holds false)) => m)
+       (h. hs. i. (ite_cases (List Form) (ks. (Pi (m : (Holds (inForms r ks))) -> (Holds (inForms r (cons Form h hs))))) (sameForm p h) (without p hs) (cons Form h (without p hs))
+         (v. (fn (m : (Holds (inForms r (without p hs)))) => (or_right (sameForm r h) (inForms r hs) (i m))))
+         (v. (fn (m : (Holds (orb (sameForm r h) (inForms r (without p hs))))) =>
+           (or_cases (Holds (inForms r (cons Form h hs))) (sameForm r h) (inForms r (without p hs)) m
+             (k. (or_left (sameForm r h) (inForms r hs) k)) (k. (or_right (sameForm r h) (inForms r hs) (i k)))))))) hs)) ;
+
+Schema all_but_one (p : Form) (hs : (List Form)) (r : Form) : (Pi (m : (Holds (inForms r hs))) -> (Sum (Id Form r p) (Holds (inForms r (without p hs)))))
+  := (list_rec Form (hs. (Pi (m : (Holds (inForms r hs))) -> (Sum (Id Form r p) (Holds (inForms r (without p hs))))))
+       (fn (m : (Holds false)) => (never (Sum (Id Form r p) (Holds false)) m))
+       (h. hs. i. (fn (m : (Holds (orb (sameForm r h) (inForms r hs)))) =>
+         (ite_cases (List Form) (ks. (Sum (Id Form r p) (Holds (inForms r ks)))) (sameForm p h) (without p hs) (cons Form h (without p hs))
+           (v. (or_cases (Sum (Id Form r p) (Holds (inForms r (without p hs)))) (sameForm r h) (inForms r hs) m
+             (k. (inl (Id Form r p) (Holds (inForms r (without p hs))) (trans Form r h p (same_form r h k) (sym Form p h (same_form p h v))))) (k. (i k))))
+           (v. (or_cases (Sum (Id Form r p) (Holds (inForms r (cons Form h (without p hs))))) (sameForm r h) (inForms r hs) m
+             (k. (inr (Id Form r p) (Holds (inForms r (cons Form h (without p hs)))) (or_left (sameForm r h) (inForms r (without p hs)) k)))
+             (k. (sum_rec (w. (Sum (Id Form r p) (Holds (inForms r (cons Form h (without p hs))))))
+               (e. (inl (Id Form r p) (Holds (inForms r (cons Form h (without p hs)))) e))
+               (l. (inr (Id Form r p) (Holds (inForms r (cons Form h (without p hs)))) (or_right (sameForm r h) (inForms r (without p hs)) l))) (i k)))))))) hs) ;
+
+Schema impI_ok (p : Form) (s : Sequent) (d : (Proved s)) : (Right (impI p s))
+  := ((sequent_rec (s. (Pi (d : (Proved s)) -> (Right (impI p s))))
+        (hs. q. (fn (d : (Proved (sequent hs q))) =>
+          (OrWrong (closedForm 0 p) (sequent (without p hs) (imp p q)) "impI: not a well-formed formula"
+            (h. (proved (without p hs) (imp p q)
+              (fn (r : Form) (m : (Holds (inForms r (without p hs)))) => ((fst d) r ((among_without p hs) r m)))
+              (deduction p hs (without p hs) h (fst d) (fn (r : Form) (m : (Holds (inForms r hs))) => ((all_but_one p hs r) m)) q (snd d))))))) s) d) ;
+
+Schema join_right (hs ks : (List Form)) : (Among ks (join hs ks))
+  := (fn (r : Form) (m : (Holds (inForms r ks))) => (list_rec Form (hs. (Holds (inForms r (join hs ks)))) m
+       (h. hs. i. (ite_cases (List Form) (js. (Holds (inForms r js))) (inForms h ks) (join hs ks) (cons Form h (join hs ks))
+         (v. i) (v. (or_right (sameForm r h) (inForms r (join hs ks)) i)))) hs)) ;
+
+Schema join_left (hs ks : (List Form)) : (Among hs (join hs ks))
+  := (fn (r : Form) => (list_rec Form (hs. (Pi (m : (Holds (inForms r hs))) -> (Holds (inForms r (join hs ks)))))
+       (fn (m : (Holds false)) => (never (Holds (inForms r ks)) m))
+       (h. hs. i. (fn (m : (Holds (orb (sameForm r h) (inForms r hs)))) =>
+         (ite_cases (List Form) (js. (Holds (inForms r js))) (inForms h ks) (join hs ks) (cons Form h (join hs ks))
+           (v. (or_cases (Holds (inForms r (join hs ks))) (sameForm r h) (inForms r hs) m
+             (k. ((join_right hs ks) r (transport (z. (Holds (inForms z ks))) (sym Form r h (same_form r h k)) v))) (k. (i k))))
+           (v. (or_cases (Holds (orb (sameForm r h) (inForms r (join hs ks)))) (sameForm r h) (inForms r hs) m
+             (k. (or_left (sameForm r h) (inForms r (join hs ks)) k)) (k. (or_right (sameForm r h) (inForms r (join hs ks)) (i k)))))))) hs)) ;
+
+Schema join_closed (ks : (List Form)) (ck : (AllClosed ks)) (hs : (List Form)) : (Pi (ch : (AllClosed hs)) -> (AllClosed (join hs ks)))
+  := (list_rec Form (hs. (Pi (ch : (AllClosed hs)) -> (AllClosed (join hs ks)))) (fn (ch : (AllClosed None)) => ck)
+       (h. hs. i. (fn (ch : (AllClosed (cons Form h hs))) =>
+         (ite_cases (List Form) (js. (AllClosed js)) (inForms h ks) (join hs ks) (cons Form h (join hs ks))
+           (v. (i (fn (r : Form) (m : (Holds (inForms r hs))) => (ch r ((member_tail h hs) r m)))))
+           (v. (fn (r : Form) (m : (Holds (orb (sameForm r h) (inForms r (join hs ks))))) =>
+             (or_cases (Holds (closedForm 0 r)) (sameForm r h) (inForms r (join hs ks)) m
+               (k. (ch r (or_left (sameForm r h) (inForms r hs) k)))
+               (k. ((i (fn (r : Form) (m : (Holds (inForms r hs))) => (ch r ((member_tail h hs) r m)))) r k)))))))) hs) ;
+
+Schema impE_ok (s t : Sequent) (d : (Proved s)) (e : (Proved t)) : (Right (impE s t))
+  := ((sequent_rec (s. (Pi (d : (Proved s)) -> (Right (impE s t))))
+        (hs. p. (form_cases (p. (Pi (d : (Proved (sequent hs p))) -> (Right (impE (sequent hs p) t))))
+          (fn (d : (Proved (sequent hs bot))) => star)
+          (a. b. (fn (d : (Proved (sequent hs (isin a b)))) => star))
+          (a. b. (fn (d : (Proved (sequent hs (equals a b)))) => star))
+          (p. q. (fn (d : (Proved (sequent hs (imp p q)))) =>
+            ((sequent_rec (t. (Pi (e : (Proved t)) -> (Right (impE (sequent hs (imp p q)) t))))
+              (ks. r. (fn (e : (Proved (sequent ks r))) =>
+                (OrWrong (sameForm p r) (sequent (join hs ks) q) "impE: the antecedent differs"
+                  (h. (proved (join hs ks) q ((join_closed ks (fst e) hs) (fst d))
+                    (from_mp (join hs ks) p q (from_more hs (join hs ks) (join_left hs ks) (imp p q) (snd d))
+                      (transport (z. (From (join hs ks) z)) (sym Form p r (same_form p r h)) (from_more ks (join hs ks) (join_right hs ks) r (snd e))))))))) t) e)))
+          (p. (fn (d : (Proved (sequent hs (all p)))) => star))
+          (m. ts. (fn (d : (Proved (sequent hs (meta m ts)))) => star)) p)) s) d) ;
+
+Schema absent (x : String) (hs : (List Form)) : (Pi (h : (Fails (occursForms x hs))) -> (Without x hs))
+  := (list_rec Form (hs. (Pi (h : (Fails (occursForms x hs))) -> (Without x hs)))
+       (fn (h : (Fails false)) => (fn (r : Form) (m : (Holds false)) => (never (Fails (occursForm x r)) m)))
+       (k. hs. i. (fn (h : (Fails (orb (occursForm x k) (occursForms x hs)))) => (fn (r : Form) (m : (Holds (orb (sameForm r k) (inForms r hs)))) =>
+         (or_cases (Fails (occursForm x r)) (sameForm r k) (inForms r hs) m
+           (e. (transport (z. (Fails (occursForm x z))) (sym Form r k (same_form r k e)) (or_fails_left (occursForm x k) (occursForms x hs) h)))
+           (l. ((i (or_fails_right (occursForm x k) (occursForms x hs) h)) r l)))))) hs) ;
+
+Schema allI_ok (x : String) (s : Sequent) (d : (Proved s)) : (Right (allI x s))
+  := ((sequent_rec (s. (Pi (d : (Proved s)) -> (Right (allI x s))))
+        (hs. p. (fn (d : (Proved (sequent hs p))) =>
+          (ite_cases (Answer Sequent) (a. (Right a)) (occursForms x hs) (wrong Sequent (cat "allI: a hypothesis is about " x)) (done Sequent (sequent hs (forAll x p)))
+            (v. star) (h. (proved hs (forAll x p) (fst d) (generalise x hs (fst d) ((absent x hs) h) p (snd d))))))) s) d) ;
+
+Schema instTerm_ok (x : String) (u : Term) (s : Sequent) (d : (Proved s)) : (Right (instTerm x u s))
+  := ((sequent_rec (s. (Pi (d : (Proved s)) -> (Right (instTerm x u s))))
+        (hs. p. (list_rec Form (hs. (Pi (d : (Proved (sequent hs p))) -> (Right (instTerm x u (sequent hs p)))))
+          (fn (d : (Proved (sequent None p))) =>
+            (OrWrong (closedTerm 0 u) (sequent None (put1 x u p)) "instTerm: not a well-formed term"
+              (h. (theorem_proved (put1 x u p) (by_term x u p h (from_nothing p (snd d)))))))
+          (k. hs. i. (fn (d : (Proved (sequent (cons Form k hs) p))) => star)) hs)) s) d) ;
+
+Schema instMeta_ok (m : String) (xs : (List String)) (body : Form) (s : Sequent) (d : (Proved s)) : (Right (instMeta m xs body s))
+  := ((sequent_rec (s. (Pi (d : (Proved s)) -> (Right (instMeta m xs body s))))
+        (hs. p. (list_rec Form (hs. (Pi (d : (Proved (sequent hs p))) -> (Right (instMeta m xs body (sequent hs p)))))
+          (fn (d : (Proved (sequent None p))) =>
+            (ite_cases (Answer Sequent) (a. (Right a)) (andb (closedForm 0 body) (distinctNames xs))
+              (ite (Answer Sequent) (arityForm m (length String xs) p) (done Sequent (sequent None (putMeta m xs body p))) (wrong Sequent (cat "instMeta: another arity of " m)))
+              (wrong Sequent "instMeta: not a well-formed formula or repeated parameters")
+              (c. (OrWrong (arityForm m (length String xs) p) (sequent None (putMeta m xs body p)) (cat "instMeta: another arity of " m)
+                (a. (theorem_proved (putMeta m xs body p) (by_meta m xs body p c a (from_nothing p (snd d))))))) (v. star)))
+          (k. hs. i. (fn (d : (Proved (sequent (cons Form k hs) p))) => star)) hs)) s) d) ;
+
+# ==== the machine ====
+
+Schema theoremText_ok (x : String) (s : Sequent) (r : String) (d : (Proved s)) (h : (Reported r)) : (Reported (theoremText x s r))
+  := ((sequent_rec (s. (Pi (d : (Proved s)) -> (Reported (theoremText x s r))))
+        (hs. p. (list_rec Form (hs. (Pi (d : (Proved (sequent hs p))) -> (Reported (theoremText x (sequent hs p) r))))
+          (fn (d : (Proved (sequent None p))) => (reported_theorem x p (from_nothing p (snd d)) r h))
+          (k. hs. i. (fn (d : (Proved (sequent (cons Form k hs) p))) => (reported_error (cat "hypotheses are left in " (cat x "\n"))))) hs)) s) d) ;
+
+Schema metaOf_ok (m : String) (k(p : Form) (rest : (List Term)) : String) (h(p : Form) (rest : (List Term)) : (Reported (k p rest))) (n : Nat)
+  : (Pi (us ts : (List Term)) -> (Reported (metaOf m n us ts (p. rest. (k p rest)))))
+  := (nat_rec (n. (Pi (us ts : (List Term)) -> (Reported (metaOf m n us ts (p. rest. (k p rest))))))
+       (fn (us ts : (List Term)) => (h (meta m us) ts))
+       (n. i. (fn (us ts : (List Term)) =>
+         (take_any (s. (Reported s)) (m. (reported_error m)) Term (t. ts1. (metaOf m n (cons Term t us) ts1 (p. rest. (k p rest)))) ts (t. ts1. (i (cons Term t us) ts1))))) n) ;
+
+End ;
+
+# One theorem for each instruction: if the rest of the words is handled correctly (ih), then the instruction and the rest are. The proofs
+# follow the rules of the machine word for word.
+abbrevType AllProved (ss : (List Sequent)) := (AllIn Sequent (s. (Proved s)) ss) ;
+abbrevType KeptProved (ks : (Store Sequent)) := (AllKept Sequent (s. (Proved s)) ks) ;
+abbrevType Correct (ws : (List Word)) := (Pi (xs : (List String)) -> (Pi (ts : (List Term)) -> (Pi (ps : (List Form)) -> (Pi (ss : (List Sequent)) -> (Pi (kt : (Store Term)) ->
+  (Pi (kp : (Store Form)) -> (Pi (ks : (Store Sequent)) -> (Pi (a : (AllProved ss)) -> (Pi (b : (KeptProved ks)) -> (Reported (run ws xs ts ps ss kt kp ks))))))))))) ;
+
+Section (ws : (List Word)) (ih : (Correct ws)) (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form))
+  (ks : (Store Sequent)) (p_ss : (AllProved ss)) (p_ks : (KeptProved ks)) ;
+let finishedOk a r h := (finished_ok (s. (Reported s)) (m. (reported_error m)) a r h) ;
+let takeAny A k a h := (take_any (s. (Reported s)) (m. (reported_error m)) A k a h) ;
+let recalledAny A k a h := (recalled_any (s. (Reported s)) (m. (reported_error m)) A k a h) ;
+let takeProofs k a p h := (take_all (s. (Reported s)) (m. (reported_error m)) Sequent (s. (Proved s)) k a p h) ;
+let recalledProof k a p h := (recalled_all (s. (Reported s)) (m. (reported_error m)) Sequent (s. (Proved s)) k a p h) ;
+let more l p q := (pair (h. (AllProved l)) p q) ;
+
+Schema doProof_ok : (Reported (doProof ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks))))) xs
+         (n. r1. (finishedOk r1 (recalled Sequent (recallFrom Sequent (codes n) ks) (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)))
+         (recalledProof (a. (run ws (nil String) ts ps (cons Sequent a ss) kt kp ks)) (recallFrom Sequent (codes n) ks) ((recall_kept Sequent (s. (Proved s)) ks) (codes n) p_ks)
+         (a. p_a1. (ih (nil String) ts ps (cons Sequent a ss) kt kp ks (more ss p_a1 p_ss) p_ks)))))) ;
+
+Schema doForm_ok : (Reported (doForm ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks))))) xs
+         (n. r1. (finishedOk r1 (recalled Form (recallFrom Form (codes n) kp) (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)))
+         (recalledAny Form (a. (run ws (nil String) ts (cons Form a ps) ss kt kp ks)) (recallFrom Form (codes n) kp)
+         (a. (ih (nil String) ts (cons Form a ps) ss kt kp ks p_ss p_ks)))))) ;
+
+Schema doImpE_ok : (Reported (doImpE ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Sequent ss (t. ss1. (take Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))))
+         (takeProofs (t. ss1. (take Sequent ss1 (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))))) ss p_ss
+         (t. ss1. p_t. q_ss1. (takeProofs (s. ss2. (recalled Sequent (impE s t) (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)))) ss1 q_ss1
+         (s. ss2. p_s. q_ss2. (recalledProof (s. (run ws (nil String) ts ps (cons Sequent s ss2) kt kp ks)) (impE s t) (impE_ok s t p_s p_t)
+         (s. p_s1. (ih (nil String) ts ps (cons Sequent s ss2) kt kp ks (more ss2 p_s1 q_ss2) p_ks)))))))) ;
+
+Schema doInstTerm_ok : (Reported (doInstTerm ws xs ts ps ss kt kp ks))
+  := (takeAny String (x. r1. (finished r1 (take Term ts (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks))))))))) xs
+         (x. r1. (finishedOk r1 (take Term ts (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))))
+         (takeAny Term (u. ts1. (take Sequent ss (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))))) ts
+         (u. ts1. (takeProofs (t. ss1. (recalled Sequent (instTerm x u t) (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)))) ss p_ss
+         (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts1 ps (cons Sequent s ss1) kt kp ks)) (instTerm x u t) (instTerm_ok x u t p_t)
+         (s. p_s1. (ih (nil String) ts1 ps (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks)))))))))) ;
+
+Schema doInstMeta_ok : (Reported (doInstMeta ws xs ts ps ss kt kp ks))
+  := (takeAny String (m. ys. (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))) (reversedNames (nil String) xs)
+         (m. ys. (takeAny Form (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))) ps
+         (q. ps1. (takeProofs (t. ss1. (recalled Sequent (instMeta m ys q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))) ss p_ss
+         (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)) (instMeta m ys q t) (instMeta_ok m ys q t p_t)
+         (s. p_s1. (ih (nil String) ts ps1 (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks))))))))) ;
+
+Schema doAxiom_ok : (Reported (doAxiom ws xs ts ps ss kt kp ks))
+  := (takeAny String (x. r1. (finished r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks))))) xs
+         (x. r1. (finishedOk r1 (recalled Sequent (axiomProof (axiomNamed x)) (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)))
+         (recalledProof (s. (run ws (nil String) ts ps (cons Sequent s ss) kt kp ks)) (axiomProof (axiomNamed x)) ((axiom_ok x (axiomNamed x)) (refl (axiomNamed x)))
+         (s. p_s1. (ih (nil String) ts ps (cons Sequent s ss) kt kp ks (more ss p_s1 p_ss) p_ks)))))) ;
+
+Schema doImpI_ok : (Reported (doImpI ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Form ps (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))))
+         (takeAny Form (q. ps1. (take Sequent ss (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))))) ps
+         (q. ps1. (takeProofs (t. ss1. (recalled Sequent (impI q t) (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)))) ss p_ss
+         (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss1) kt kp ks)) (impI q t) (impI_ok q t p_t)
+         (s. p_s1. (ih (nil String) ts ps1 (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks)))))))) ;
+
+Schema doTerm_ok : (Reported (doTerm ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks))))) xs
+         (n. r1. (finishedOk r1 (recalled Term (recallFrom Term (codes n) kt) (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)))
+         (recalledAny Term (a. (run ws (nil String) (cons Term a ts) ps ss kt kp ks)) (recallFrom Term (codes n) kt)
+         (a. (ih (nil String) (cons Term a ts) ps ss kt kp ks p_ss p_ks)))))) ;
+
+Schema doAssume_ok : (Reported (doAssume ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Form ps (q. ps1. (recalled Sequent (assume q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))))
+         (takeAny Form (q. ps1. (recalled Sequent (assume q) (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)))) ps
+         (q. ps1. (recalledProof (s. (run ws (nil String) ts ps1 (cons Sequent s ss) kt kp ks)) (assume q) (assume_ok q)
+         (s. p_s1. (ih (nil String) ts ps1 (cons Sequent s ss) kt kp ks (more ss p_s1 p_ss) p_ks)))))) ;
+
+Schema doFree_ok : (Reported (doFree ws xs ts ps ss kt kp ks))
+  := (takeAny String (x. r1. (finished r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks))) xs
+         (x. r1. (finishedOk r1 (run ws (nil String) (cons Term (free x) ts) ps ss kt kp ks)
+         (ih (nil String) (cons Term (free x) ts) ps ss kt kp ks p_ss p_ks)))) ;
+
+Schema doBound_ok : (Reported (doBound ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks))) xs
+         (n. r1. (finishedOk r1 (run ws (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks)
+         (ih (nil String) (cons Term (bound (numberOf 0 (codes n))) ts) ps ss kt kp ks p_ss p_ks)))) ;
+
+Schema doImp_ok : (Reported (doImp ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Form ps (q. ps1. (take Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))))
+         (takeAny Form (q. ps1. (take Form ps1 (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)))) ps
+         (q. ps1. (takeAny Form (p. ps2. (run ws (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks)) ps1
+         (p. ps2. (ih (nil String) ts (cons Form (imp p q) ps2) ss kt kp ks p_ss p_ks)))))) ;
+
+Schema doIn_ok : (Reported (doIn ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))))
+         (takeAny Term (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)))) ts
+         (t. ts1. (takeAny Term (s. ts2. (run ws (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks)) ts1
+         (s. ts2. (ih (nil String) ts2 (cons Form (isin s t) ps) ss kt kp ks p_ss p_ks)))))) ;
+
+Schema doAll_ok : (Reported (doAll ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Form ps (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)))
+         (takeAny Form (q. ps1. (run ws (nil String) ts (cons Form (all q) ps1) ss kt kp ks)) ps
+         (q. ps1. (ih (nil String) ts (cons Form (all q) ps1) ss kt kp ks p_ss p_ks)))) ;
+
+Schema doEq_ok : (Reported (doEq ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Term ts (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))))
+         (takeAny Term (t. ts1. (take Term ts1 (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)))) ts
+         (t. ts1. (takeAny Term (s. ts2. (run ws (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks)) ts1
+         (s. ts2. (ih (nil String) ts2 (cons Form (equals s t) ps) ss kt kp ks p_ss p_ks)))))) ;
+
+Schema doBot_ok : (Reported (doBot ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (run ws (nil String) ts (cons Form bot ps) ss kt kp ks)
+         (ih (nil String) ts (cons Form bot ps) ss kt kp ks p_ss p_ks)) ;
+
+Schema doClass_ok : (Reported (doClass ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Form ps (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)))
+         (takeAny Form (q. ps1. (run ws (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks)) ps
+         (q. ps1. (ih (nil String) (cons Term (compr q) ts) ps1 ss kt kp ks p_ss p_ks)))) ;
+
+Schema doMeta_ok : (Reported (doMeta ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (take String r1 (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks))))))) xs
+         (n. r1. (takeAny String (m. r2. (finished r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks))))) r1
+         (m. r2. (finishedOk r2 (metaOf m (numberOf 0 (codes n)) (nil Term) ts (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)))
+         ((metaOf_ok m (p. ts1. (run ws (nil String) ts1 (cons Form p ps) ss kt kp ks)) (p. ts1. (ih (nil String) ts1 (cons Form p ps) ss kt kp ks p_ss p_ks)) (numberOf 0 (codes n))) (nil Term) ts)))))) ;
+
+Schema doAllI_ok : (Reported (doAllI ws xs ts ps ss kt kp ks))
+  := (takeAny String (x. r1. (finished r1 (take Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks))))))) xs
+         (x. r1. (finishedOk r1 (take Sequent ss (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))))
+         (takeProofs (t. ss1. (recalled Sequent (allI x t) (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)))) ss p_ss
+         (t. ss1. p_t. q_ss1. (recalledProof (s. (run ws (nil String) ts ps (cons Sequent s ss1) kt kp ks)) (allI x t) (allI_ok x t p_t)
+         (s. p_s1. (ih (nil String) ts ps (cons Sequent s ss1) kt kp ks (more ss1 p_s1 q_ss1) p_ks)))))))) ;
+
+Schema doKeepProof_ok : (Reported (doKeepProof ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (take Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks)))))) xs
+         (n. r1. (finishedOk r1 (take Sequent ss (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))))
+         (takeProofs (t. ss1. (run ws (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks))) ss p_ss
+         (t. ss1. p_t. q_ss1. (ih (nil String) ts ps ss kt kp (keepIn Sequent (codes n) t ks) p_ss ((keep_kept Sequent (s. (Proved s)) t p_t (codes n)) ks p_ks))))))) ;
+
+Schema doKeepForm_ok : (Reported (doKeepForm ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (take Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks))))) xs
+         (n. r1. (finishedOk r1 (take Form ps (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)))
+         (takeAny Form (q. ps1. (run ws (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks)) ps
+         (q. ps1. (ih (nil String) ts ps ss kt (keepIn Form (codes n) q kp) ks p_ss p_ks)))))) ;
+
+Schema doKeepTerm_ok : (Reported (doKeepTerm ws xs ts ps ss kt kp ks))
+  := (takeAny String (n. r1. (finished r1 (take Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks))))) xs
+         (n. r1. (finishedOk r1 (take Term ts (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)))
+         (takeAny Term (t. ts1. (run ws (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks)) ts
+         (t. ts1. (ih (nil String) ts ps ss (keepIn Term (codes n) t kt) kp ks p_ss p_ks)))))) ;
+
+Schema doTheorem_ok : (Reported (doTheorem ws xs ts ps ss kt kp ks))
+  := (takeAny String (x. r1. (finished r1 (take Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks)))))) xs
+         (x. r1. (finishedOk r1 (take Sequent ss (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))))
+         (takeProofs (t. ss1. (theoremText x t (run ws (nil String) ts ps ss1 kt kp ks))) ss p_ss
+         (t. ss1. p_t. q_ss1. (theoremText_ok x t (run ws (nil String) ts ps ss1 kt kp ks) p_t
+         (ih (nil String) ts ps ss1 kt kp ks q_ss1 p_ks))))))) ;
+
+Schema doChoice_ok : (Reported (doChoice ws xs ts ps ss kt kp ks))
+  := (finishedOk xs (take Term ts (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)))
+         (takeAny Term (t. ts1. (run ws (nil String) (cons Term (choice t) ts1) ps ss kt kp ks)) ts
+         (t. ts1. (ih (nil String) (cons Term (choice t) ts1) ps ss kt kp ks p_ss p_ks)))) ;
+
+Section (w : String) ;
+let r25 := (cat "error: no instruction " (cat w "\n")) ;
+let r24 := (ite String (eqString w "choice") (doChoice ws xs ts ps ss kt kp ks) r25) ;
+let r23 := (ite String (eqString w "theorem") (doTheorem ws xs ts ps ss kt kp ks) r24) ;
+let r22 := (ite String (eqString w "keepTerm") (doKeepTerm ws xs ts ps ss kt kp ks) r23) ;
+let r21 := (ite String (eqString w "keepForm") (doKeepForm ws xs ts ps ss kt kp ks) r22) ;
+let r20 := (ite String (eqString w "keepProof") (doKeepProof ws xs ts ps ss kt kp ks) r21) ;
+let r19 := (ite String (eqString w "allI") (doAllI ws xs ts ps ss kt kp ks) r20) ;
+let r18 := (ite String (eqString w "meta") (doMeta ws xs ts ps ss kt kp ks) r19) ;
+let r17 := (ite String (eqString w "class") (doClass ws xs ts ps ss kt kp ks) r18) ;
+let r16 := (ite String (eqString w "bot") (doBot ws xs ts ps ss kt kp ks) r17) ;
+let r15 := (ite String (eqString w "eq") (doEq ws xs ts ps ss kt kp ks) r16) ;
+let r14 := (ite String (eqString w "all") (doAll ws xs ts ps ss kt kp ks) r15) ;
+let r13 := (ite String (eqString w "in") (doIn ws xs ts ps ss kt kp ks) r14) ;
+let r12 := (ite String (eqString w "imp") (doImp ws xs ts ps ss kt kp ks) r13) ;
+let r11 := (ite String (eqString w "bound") (doBound ws xs ts ps ss kt kp ks) r12) ;
+let r10 := (ite String (eqString w "free") (doFree ws xs ts ps ss kt kp ks) r11) ;
+let r9 := (ite String (eqString w "assume") (doAssume ws xs ts ps ss kt kp ks) r10) ;
+let r8 := (ite String (eqString w "term") (doTerm ws xs ts ps ss kt kp ks) r9) ;
+let r7 := (ite String (eqString w "impI") (doImpI ws xs ts ps ss kt kp ks) r8) ;
+let r6 := (ite String (eqString w "axiom") (doAxiom ws xs ts ps ss kt kp ks) r7) ;
+let r5 := (ite String (eqString w "instMeta") (doInstMeta ws xs ts ps ss kt kp ks) r6) ;
+let r4 := (ite String (eqString w "instTerm") (doInstTerm ws xs ts ps ss kt kp ks) r5) ;
+let r3 := (ite String (eqString w "impE") (doImpE ws xs ts ps ss kt kp ks) r4) ;
+let r2 := (ite String (eqString w "form") (doForm ws xs ts ps ss kt kp ks) r3) ;
+let r1 := (ite String (eqString w "proof") (doProof ws xs ts ps ss kt kp ks) r2) ;
+
+Schema obey_ok : (Reported (obey w ws xs ts ps ss kt kp ks))
+  := (ite_cases String (s. (Reported s)) (eqString w "proof") (doProof ws xs ts ps ss kt kp ks) r2 (v. (doProof_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "form") (doForm ws xs ts ps ss kt kp ks) r3 (v. (doForm_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "impE") (doImpE ws xs ts ps ss kt kp ks) r4 (v. (doImpE_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "instTerm") (doInstTerm ws xs ts ps ss kt kp ks) r5 (v. (doInstTerm_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "instMeta") (doInstMeta ws xs ts ps ss kt kp ks) r6 (v. (doInstMeta_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "axiom") (doAxiom ws xs ts ps ss kt kp ks) r7 (v. (doAxiom_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "impI") (doImpI ws xs ts ps ss kt kp ks) r8 (v. (doImpI_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "term") (doTerm ws xs ts ps ss kt kp ks) r9 (v. (doTerm_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "assume") (doAssume ws xs ts ps ss kt kp ks) r10 (v. (doAssume_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "free") (doFree ws xs ts ps ss kt kp ks) r11 (v. (doFree_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "bound") (doBound ws xs ts ps ss kt kp ks) r12 (v. (doBound_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "imp") (doImp ws xs ts ps ss kt kp ks) r13 (v. (doImp_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "in") (doIn ws xs ts ps ss kt kp ks) r14 (v. (doIn_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "all") (doAll ws xs ts ps ss kt kp ks) r15 (v. (doAll_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "eq") (doEq ws xs ts ps ss kt kp ks) r16 (v. (doEq_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "bot") (doBot ws xs ts ps ss kt kp ks) r17 (v. (doBot_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "class") (doClass ws xs ts ps ss kt kp ks) r18 (v. (doClass_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "meta") (doMeta ws xs ts ps ss kt kp ks) r19 (v. (doMeta_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "allI") (doAllI ws xs ts ps ss kt kp ks) r20 (v. (doAllI_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "keepProof") (doKeepProof ws xs ts ps ss kt kp ks) r21 (v. (doKeepProof_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "keepForm") (doKeepForm ws xs ts ps ss kt kp ks) r22 (v. (doKeepForm_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "keepTerm") (doKeepTerm ws xs ts ps ss kt kp ks) r23 (v. (doKeepTerm_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "theorem") (doTheorem ws xs ts ps ss kt kp ks) r24 (v. (doTheorem_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (ite_cases String (s. (Reported s)) (eqString w "choice") (doChoice ws xs ts ps ss kt kp ks) r25 (v. (doChoice_ok ws ih xs ts ps ss kt kp ks p_ss p_ks)) (v.
+       (reported_error (cat "no instruction " (cat w "\n"))))))))))))))))))))))))))))))))))))))))))))))))))) ;
+
+End ;
+End ;
+
+Section ;
+
+Schema run_ok (ws : (List Word)) : (Correct ws)
+  := (list_rec Word (ws. (Correct ws))
+       (fn (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+         (a : (AllProved ss)) (b : (KeptProved ks)) => reported_end)
+       (w. ws. ih. (fn (xs : (List String)) (ts : (List Term)) (ps : (List Form)) (ss : (List Sequent)) (kt : (Store Term)) (kp : (Store Form)) (ks : (Store Sequent))
+         (a : (AllProved ss)) (b : (KeptProved ks)) =>
+         (word_rec (w. (Reported (run (cons Word w ws) xs ts ps ss kt kp ks)))
+           (x. (ih (cons String x xs) ts ps ss kt kp ks a b)) (v. (obey_ok ws ih xs ts ps ss kt kp ks a b v)) w))) ws) ;
+
+# The checker of BASE prints only theorems of BASE.
+Schema checker_correct (input : String) : (Reported (main input))
+  := ((run_ok (wordsOf false false (nil Nat) (codes input))) (nil String) (nil Term) (nil Form) (nil Sequent) (emptyStore Term) (emptyStore Form) (emptyStore Sequent)
+       star (empty_kept Sequent (s. (Proved s)))) ;
+
+End ;
