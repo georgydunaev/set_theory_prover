@@ -4,7 +4,6 @@
 #   HasVectorRow v x t        t is the integral of k(x, y) f(y) over y for some f with the vector v; there is at most one such number
 #   kernel_operator_exists    there is A with the kernel k
 #   kernel_gives_operator     each A with the kernel k is linear, with measurable values and the bound C
-#   bounded_kernels           both directions together: A is such an operator exactly if it has such a kernel
 use "kernel_of_operator.obt" ;
 use "../integration/kernel_images.obt" ;
 
