@@ -5,6 +5,8 @@ A formalisation of a part of S. Artemov, *Serial Properties, Selector Proofs, an
 Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 
 - definitions and proofs: `program/mktds/mktds_proof_codes.ML`, `program/mktds/mktds_selector_proofs.ML`;
+- what a selector proof gives, and the theorems of Löb and Gödel, as proofs to be read: `program/mktds/mktds_selector_instances.mktds`,
+  `program/mktds/mktds_provability_logic.mktds`;
 - Peano arithmetic (PA) as a coded theory: `program/mktds/mktds_arithmetic.ML`;
 - the standard model of PA: `program/mktds/mktds_arithmetic_model.ML`;
 - the proof predicate of PA: `program/mktds/mktds_proof_predicate.ML`;
