@@ -171,16 +171,20 @@ Schema bumps_have_slopes (f g : (NumFun (cf_reals Z) (el (vecs E)))) (a : Bump f
     (gadd G (gneg G ((m i) (T (times lam f)))) ((m i) (gneg G ((m i) (T (times lam g))))))
     (wave_group_slope_of_parts Space n nq i u Cq Sq o U gU (T f) (T (times lam f)) (T g) (T (times lam g))
       (coordinate_wave_errors em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS f a) (coordinate_wave_errors em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS g b))) ;
+let Ball2 v e := (Exists (f g : (NumFun (cf_reals Z) (el (vecs E)))) * Both (Both (Bump f) (Bump g)) (Q (gadd G v (gneg G (gadd G (T f) ((m i) (T g))))) <= e)) ;
+Schema bump_pairs_dense (v : el G) (e : Scalar) (e0 : 0 < e) : Ball2 v e := (classes_dense em Z complete Points Bump I w rpart ipart join p (bump_products K E) l G m B Q R s T t cc un uc i (imaginary_unit_part em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU) v e e0) ;
 Schema bumps_meet_ball (v : el G) (e : Scalar) (e0 : 0 < e) (f g : (NumFun (cf_reals Z) (el (vecs E)))) (k : Both (Both (Bump f) (Bump g)) (Q (gadd G v (gneg G (gadd G (T f) ((m i) (T g))))) <= e * e))
   : (Exists (x : el G) * Both (HasSlopeAt x) (IsNear K N e x v)) :=
   (exists_intro (x. Both (HasSlopeAt x) (IsNear K N e x v)) (gadd G (T f) ((m i) (T g)))
     (both (HasSlopeAt (gadd G (T f) ((m i) (T g)))) (IsNear K N e (gadd G (T f) ((m i) (T g))) v)
       (bumps_have_slopes em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU f g (fst (fst k)) (snd (fst k)))
       (near_flip K N e v (gadd G (T f) ((m i) (T g))) (norm_below_root Space n nq (gadd G v (gneg G (gadd G (T f) ((m i) (T g))))) e (fst e0) (snd k))))) ;
+Schema slopes_meet_ball (v : el G) (e : Scalar) (e0 : 0 < e) : (Exists (x : el G) * Both (HasSlopeAt x) (IsNear K N e x v)) :=
+  (exists_elim (f. h. exists_elim (g. k. bumps_meet_ball em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU v e e0 f g k) h)
+    (bump_pairs_dense em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU v (e * e) (fmul_pos K e e e0 e0))) ;
 # See the head of the file.
 Schema coordinate_slopes_dense : MeetsEachBall K N (fn (v : el G) => HasSlopeAt v) :=
-  (fn (v : el G) (e : Scalar) (e0 : 0 < e) => exists_elim (f. h. exists_elim (g. k. bumps_meet_ball em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU v e e0 f g k) h)
-    (classes_dense em Z complete Points Bump I w rpart ipart join p (bump_products K E) l G m B Q R s T t cc un uc i (imaginary_unit_part em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU) v (e * e) (fmul_pos K e e e0 e0))) ;
+  (fn (v : el G) (e : Scalar) (e0 : 0 < e) => slopes_meet_ball em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU v e e0) ;
 # See the head of the file.
 Schema coordinate_flow : IsUnitaryFlow Space n nq M := (wave_group_flow Space n nq i u Cq Sq o U gU (coordinate_slopes_dense em Z complete rpart ipart join p E I w cc un uc l G m B Q R s q T t Co Si cs lam c0 c1 sl Cq Sq jC jS n nq i u U gU)) ;
 Schema coordinate_slope_at (f : (NumFun (cf_reals Z) (el (vecs E)))) (a : Bump f) : HasSlope0 K N M (T f) (gneg G ((m i) (T (times lam f)))) :=
