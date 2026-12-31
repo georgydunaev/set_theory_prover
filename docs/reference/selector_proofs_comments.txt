@@ -446,8 +446,6 @@ stage_step | the recursion step for the stages: s if c is the numeral 0, and nex
 isStageAttempt | t is a partial solution of the recursion for the stages: k is transitive, and on k the values of t satisfy the equation of stage_step
 stage_value | the stage c of the construction that begins with the code s, defined as the union of the values of all isStageAttempt solutions at c
 stage_rows | the class of the pairs ⟨c, ⟨s, z⟩⟩ with z ∈ stage_value(c, s): the function stage_value as one class
-isClosedFrom | r contains n and with each a also the code of its successor S(a)
-numerals_from | the least class that contains n and is closed under the successor of PA
 refutesAnInstance | for some parameter p, h contains the negation of d with the variable p for y
 isCompleteExtension | h is a class of codes with all theorems of PA, closed under modus ponens, consistent, complete, and with a refuted instance for each ∀y. d not in h
 limit_of_stages | the class of the codes c such that for some numeral n PA proves stage_value(n, g) ⟶ c

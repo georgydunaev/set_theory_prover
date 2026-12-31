@@ -12,6 +12,7 @@ struct
     structure A = MKTDSArithmetic
     structure E = MKTDSArithmeticEquations
     structure K = MKTDSArithmeticBounds
+    structure L = MKTDSArithmeticLaws
     structure M = MKTDSArithmeticNumbers
     structure N = MKTDSArithmeticSets
     structure S = MKTDSArithmeticSearch
@@ -113,59 +114,54 @@ struct
           val one_ = impE (at_with sets [s, n] M.number_is_unique) h1
       in impE (iffE2 (impE (at_with sets [t, n] one_) h2)) (refl n) end
     fun itself sets a = A.in_pa sets (oimp a a) (Lam (a, Hyp a))
-    val next_stage_exists =
+    (* a code c is decided by some possible h that implies g: by "g and c" if that is possible. Else g refutes c, and h is g; but if c is
+       "for all y, d", h is the code with a counterexample. *)
+    val codes_can_be_decided =
+      let
+        val (hc, hg, hp) = (assume (mem vc codes), assume (mem vg codes), assume (possible vg))
+        val sets = [set_of hg, set_of hc]
+        fun result hh facts = exInI h (conjs [possible vh, shows (oimp vh vg), decided vc vh]) hh (andIs facts)
+        fun by_forall h = all_in y names (all_in d codes (imp (eq vc (forall vy vd)) (example h vy vd)))
+        fun denied h no_c examples = close_def_with [y, d] (decided vc h) (orI2 (shows (oimp h vc)) (andI2 no_c examples))
+        val g_c = both vg vc
+        fun when_possible h = result (S.code [hg, hc] g_c) [close_def_with [] (possible g_c) h,
+              A.in_pa sets (oimp g_c vg) (Lam (g_c, left_of (vg, vc) (Hyp g_c))),
+              close_def_with [y, d] (decided vc g_c) (orI1 (conj (shows (oimp g_c (oneg vc))) (by_forall g_c)) (A.in_pa sets (oimp g_c vc) (Lam (g_c, right_of (vg, vc) (Hyp g_c)))))]
+        fun with_forall no_c (hy, hd, e) =
+          let val (y0, d0) = (element hy, element hd)
+          in members (impEs (allInE (allInE (allInE counterexample_is_possible hg) hy) hd) [hp, move (fn w => shows (oimp vg (oneg w))) e no_c], fn (hh, th) =>
+               let
+                 val [h1, h2, h3] = parts 3 th
+                 val h = element hh
+                 val (hy', hd') = (assume (mem vy names), assume (mem vd codes))
+                 val e' = assume (eq vc (forall vy vd))
+                 val (e1, e2) = equal_foralls (List.map set_of [hy, hd, hy', hd']) (trans (sym e) e')
+                 val examples = allInI y names (allInI d codes (impI (concl e') (move (fn w => example h vy w) e2 (move (fn w => example h w d0) e1 h3))))
+                 val no_c' = A.in_pa (set_of hh :: sets) (oimp h (oneg vc)) (Lam (h, App (Known no_c, App (Known h2, Hyp h))))
+               in result hh [h1, h2, denied h no_c' examples] end) end
+        fun when_refuted refuted =
+          let
+            val no_c = A.in_pa sets (oimp vg (oneg vc)) (Lam (vg, Lam (vc, App (Known refuted, pair_of (vg, vc) (Hyp vg, Hyp vc)))))
+            fun shape y = ex_in d codes (eq vc (forall y vd))
+          in two_cases (ex_in y names (shape vy))
+               (fn th => members (th, fn (hy, th) => members (th, fn (hd, e) => with_forall no_c (hy, hd, e))))
+               (fn no =>
+                 let val e = assume (eq vc (forall vy vd))
+                     val absurd = notE no (exInI y (shape vy) (assume (mem vy names)) (exInI d (concl e) (assume (mem vd codes)) e))
+                 in result hg [hp, itself sets vg, denied vg no_c (allInI y names (allInI d codes (impI (concl e) (raa (example vg vy vd) absurd))))] end) end
+      in allInI c codes (allInI g codes (impI (concl hp) (two_cases (shows (oneg g_c)) when_refuted when_possible))) end
+    val next_stage_exists =                             (* the stage after g decides the code with the number n, if there is one *)
       let
         val (hg, hp, hn) = (assume (mem vg codes), assume (possible vg), assume (mem vn numerals))
-        val goal = ex h (next_stage vh vn vg)
-        fun stage h facts = exI (V "h") (next_stage vh vn vg) h (close_def_with [c] (next_stage h vn vg) (andIs facts))
-        fun tree h = M.code_tree h
-        val some = ex_in c codes (has vc vn)
-        val hc = assume (mem vc codes)
-        val no_code = two_cases some
-          (fn th => members (th, fn (hc, k) =>
-            let
-              val c' = element hc
-              val sets = [set_of hg, set_of hc]
-              (* the next stage h, from |- h in codes, isPossible(h), h --> g and isDecidedBy(c', h) *)
-              fun make hh (h1, h2, h3) = stage (element hh) [hh, h1, h2,
-                let val hc2 = assume (mem vc codes) val k2 = assume (has vc vn)
-                in allInI c codes (impI (concl k2) (move (fn w => decided w (element hh)) (sym (same_trees (set_of hn) (k2, tree hc2) (k, tree hc))) h3)) end]
-              fun decides h p = close_def_with [y, d] (decided c' h) p
-              val g_c = both vg c'
-            in two_cases (shows (oneg g_c))
-                 (fn refuted =>
-                   let
-                     val no_c = A.in_pa sets (oimp vg (oneg c')) (Lam (vg, Lam (c', App (Known refuted, pair_of (vg, c') (Hyp vg, Hyp c')))))
-                     fun denied h th ex_ = decides h (orI2 (shows (oimp h c')) (andI2 th ex_))
-                     val shape = ex_in y names (ex_in d codes (eq c' (forall vy vd)))
-                   in two_cases shape
-                        (fn th => members (th, fn (hy, th) => members (th, fn (hd, e) =>
-                          let val (y0, d0) = (element hy, element hd)
-                              val no_c' = move (fn w => shows (oimp vg (oneg w))) e no_c
-                          in members (impEs (allInE (allInE (allInE counterexample_is_possible hg) hy) hd) [hp, no_c'], fn (hh, th) =>
-                               let
-                                 val [h1, h2, h3] = parts 3 th
-                                 val h = element hh
-                                 val sets = set_of hh :: sets
-                                 val (hy', hd') = (assume (mem vy names), assume (mem vd codes))
-                                 val e' = assume (eq c' (forall vy vd))
-                                 val (e1, e2) = equal_foralls (List.map set_of [hy, hd, hy', hd']) (trans (sym e) e')
-                                 val each = allInI y names (allInI d codes (impI (concl e') (move (fn w => example h vy w) e2 (move (fn w => example h w d0) e1 h3))))
-                                 val th = A.in_pa sets (oimp h (oneg c')) (Lam (h, App (Known no_c, App (Known h2, Hyp h))))
-                               in make hh (h1, h2, denied h th each) end) end)))
-                        (fn no =>
-                          let val (hy', hd') = (assume (mem vy names), assume (mem vd codes))
-                              val e' = assume (eq c' (forall vy vd))
-                              val absurd = raa (example vg vy vd) (notE no (exInI y (ex_in d codes (eq c' (forall vy vd))) hy' (exInI d (eq c' (forall vy vd)) hd' e')))
-                          in make hg (hp, itself sets vg, denied vg no_c (allInI y names (allInI d codes (impI (concl e') absurd)))) end) end)
-                 (fn not_refuted =>
-                   make (S.code [hg, hc] g_c)
-                     (close_def_with [] (possible g_c) not_refuted, A.in_pa sets (oimp g_c vg) (Lam (g_c, left_of (vg, c') (Hyp g_c))),
-                      decides g_c (orI1 (conj (shows (oimp g_c (oneg c'))) (all_in y names (all_in d codes (imp (eq c' (forall vy vd)) (example g_c vy vd)))))
-                        (A.in_pa sets (oimp g_c c') (Lam (g_c, right_of (vg, c') (Hyp g_c))))))) end))
-          (fn none => stage vg [hg, hp, itself [set_of hg] vg, allInI c codes (let val k = assume (has vc vn)
-             in impI (concl k) (raa (decided vc vg) (notE none (exInI c (has vc vn) hc k))) end)])
-      in allInI n numerals (allInI g codes (impI (concl hp) no_code)) end
+        fun stage hh facts = exI (V "h") (next_stage vh vn vg) (element hh) (close_def_with [c] (next_stage (element hh) vn vg) (andIs (hh :: facts)))
+        val (hc, k) = (assume (mem vc codes), assume (has vc vn))
+        fun with_code (hc', k') = members (impE (allInE (allInE codes_can_be_decided hc') hg) hp, fn (hh, th) =>
+          let val [h1, h2, h3] = parts 3 th
+              val same = same_trees (set_of hn) (k, M.code_tree hc) (k', M.code_tree hc')
+          in stage hh [h1, h2, allInI c codes (impI (concl k) (move (fn w => decided w (element hh)) (sym same) h3))] end)
+        val th = two_cases (ex_in c codes (has vc vn)) (fn th => members (th, with_code))
+          (fn none => stage hg [hp, itself [set_of hg] vg, allInI c codes (impI (concl k) (raa (decided vc vg) (notE none (exInI c (has vc vn) hc k))))])
+      in allInI n numerals (allInI g codes (impI (concl hp) th)) end
 
     (* ---- the codes are a set, so that global choice picks a next stage ---- *)
     val codes_are_a_set = Model.with_universe (is_set [] (one zero)) (fn (su, ha, us) =>
@@ -263,61 +259,31 @@ struct
     fun next_at hn = allInE (impEs (allE vg stage_is_next) [hg, hp]) hn
 
     (* ---- of two stages one follows from the other ---- *)
-    val () = List.app define_form [("isClosedFrom", ["r", "n"], conj (mem vn vr) (all_in a vr (mem (A.succ va) vr)))]
-    val () = define_term ("numerals_from", ["n"], class x (all r (imp (sy "isClosedFrom" [vr, vn]) (mem vx vr))))
-    fun from n = sy "numerals_from" [n]
-    fun first_from sn n = A.in_least (n, from n) sn (fn (cs, _) => hd cs)
-    fun next_from h = case concl h of
-        Node (_, _, [m, t]) => A.in_least (A.succ m, t) (is_set [set_of h] (A.succ m)) (fn (cs, lift) => allInE (List.last cs) (lift h)) | _ => raise MKTDS "next_from"
-    (* |- all m in numerals_from(n). p(m), from p(n) and the step *)
-    fun from_induction (sn, n) p at_n step =
+    val later_stages_imply =                         (* k, m, n in numerals: if PA proves n + k = m, it proves stage(m) --> stage(n). By induction on k *)
       let
-        val m = fresh ()
-        val body = p (Var m)
-        val whole = class m body
-        fun enter u su th = impEs (class_intro m body u) [su, th]
-        fun out h = impE (class_elim m body (element h)) h
-        val ha = let val a' = fresh () in assume (mem (Var a') whole) end
-        val a' = case element ha of Var a' => a' | _ => raise MKTDS "from_induction"
-        val closed_ = close_def_with [a'] (sy "isClosedFrom" [whole, n]) (andI2 (enter n sn at_n)
-          (allInI a' whole (enter (A.succ (Var a')) (is_set [set_of ha] (A.succ (Var a'))) (step (set_of ha, Var a') (out ha)))))
-        val k' = fresh ()
-      in allInI k' (from n) (out (A.least_in (assume (mem (Var k') (from n))) closed_)) end
-    val (hm, hn) = (assume (mem vm numerals), assume (mem vn numerals))
-    fun from_zero () = E.numeral_induction (k, fn u => mem u (from A.pa_zero)) (first_from (is_set [] A.pa_zero) A.pa_zero) (next_from o #2)
-    val numerals_are_linear =                         (* m, n in numerals: n in numerals_from(m) or m in numerals_from(n) *)
-      let
-        val sm = set_of hm
-        (* from n on: n itself, or from S(n) on *)
-        val split = from_induction (set_of hn, vn) (fn u => disj (eq u vn) (mem u (from (A.succ vn)))) (orI1 (mem vn (from (A.succ vn))) (refl vn))
-          (fn (su, u) => fn h => orI2 (eq (A.succ u) vn) (orE2 h
-             (move (fn w => mem (A.succ w) (from (A.succ vn))) (sym (assume (eq u vn))) (first_from (is_set [set_of hn] (A.succ vn)) (A.succ vn)))
-             (next_from (assume (mem u (from (A.succ vn)))))))
-        fun p u = disj (mem u (from vm)) (mem vm (from u))
-        val base = from_zero ()
-        val th = E.numeral_induction (n, p) (orI2 (mem A.pa_zero (from vm)) (allInE base hm)) (fn (hn', ih) =>
+        val (hk, hm, hn) = (assume (mem vk numerals), assume (mem vm numerals), assume (mem vn numerals))
+        fun code_at hn = #1 (facts_at hn)
+        fun follows m = oimp (stage m vg) (stage vn vg)
+        fun claim k = all_in m numerals (all_in n numerals (imp (E.shows (A.equal (A.plus vn k) vm)) (shows (follows vm))))
+        val closed_ = List.map E.closed_numeral
+        fun by_sum k prove = allInI m numerals (allInI n numerals (let val e = assume (E.shows (A.equal (A.plus vn k) vm)) in impI (concl e) (prove e) end))
+        val same = by_sum A.pa_zero (fn e =>
+          let val hs = closed_ [hn, hm]
+          in move (fn w => shows (follows w)) (M.same_numeral (hn, hm) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vn] []), e]))
+               (itself [set_of (code_at hn)] (stage vn vg)) end)
+        fun next (hk, ih) = by_sum (A.succ (element hk)) (fn e => obtain (E.sum_value hn hk) (fn (_, th) =>              (* n + k = j and m = S(j) *)
           let
-            val u = element hn'
-            val split = allInE (impE (allE u (allI n (impI (concl hn) split))) hn')
-            fun left h = orI1 (mem vm (from (A.succ u))) (next_from h)
-          in orE2 ih (left (assume (mem u (from vm))))
-               (orE2 (split (assume (mem vm (from u))))
-                  (left (move (fn w => mem w (from vm)) (assume (eq vm u)) (first_from sm vm)))
-                  (orI2 (mem (A.succ u) (from vm)) (assume (mem vm (from (A.succ u)))))) end)
-      in allInI m numerals th end
-    val later_stages_imply =                         (* n in numerals, m in numerals_from(n): PA proves stage(m) --> stage(n) *)
-      let
-        val (g_n, _) = facts_at hn
-        fun claim u = conj (mem u numerals) (shows (oimp (stage u vg) (stage vn vg)))
-        val th = from_induction (set_of hn, vn) claim (andI2 hn (itself [set_of g_n] (stage vn vg)))
-          (fn (_, u) => fn ih =>
-             let val (hu, i) = (andE1 ih, andE2 ih)
-                 val hu' = E.succ_numeral hu
-                 val (gu, gu') = (#1 (facts_at hu), #1 (facts_at hu'))
-                 val e = List.nth (parts 4 (open_def (next_at hu)), 2)
-                 val s = stage (A.succ u) vg
-             in andI2 hu' (A.in_pa [set_of gu, set_of gu', set_of g_n] (oimp s (stage vn vg)) (Lam (s, App (Known i, App (Known e, Hyp s))))) end)
-      in is_start (allInI n numerals th) end
+            val (hj, e_j) = (andE1 th, andE2 th)
+            val (k, j) = (element hk, element hj)
+            val hj' = E.succ_numeral hj
+            val hs = closed_ [hn, hk, hj, hm]
+            val e' = L.chain hs [L.symmetric hs (L.rewritten hs [e_j] (A.succ (A.plus vn k))), L.symmetric hs (L.law_at L.plus_succ hs [vn, k] []), e]
+            val i = impE (allInE (allInE ih hj) hn) e_j
+            val one_step = List.nth (parts 4 (open_def (next_at hj)), 2)
+            val s = stage (A.succ j) vg
+            val sets = List.map (set_of o code_at) [hj, hj', hn]
+          in move (fn w => shows (follows w)) (M.same_numeral (hj', hm) e') (A.in_pa sets (follows (A.succ j)) (Lam (s, App (Known i, App (Known one_step, Hyp s))))) end))
+      in is_start (E.numeral_induction (k, claim) same next) end
 
     (* ---- complete extensions ---- *)
     val () = List.app define_form
@@ -331,63 +297,61 @@ struct
     fun implied g c = ex_in n numerals (shows (oimp (stage vn g) c))
     val () = define_term ("limit_of_stages", ["g"], class c (conj (mem vc codes) (implied vg vc)))
     fun limit g = sy "limit_of_stages" [g]
-    val limit_is_complete =                    (* g a code and possible: limit_of_stages(g) is a complete extension with the member g *)
+    val limit_ = limit vg
+    fun enter hc (hn, th) = A.into_class (element hc, limit_) (set_of hc) (fn goal => case goal of
+        Node (_, _, [_, Node (_, [n'], [_, p])]) => andI2 hc (exInI n' p hn th) | _ => raise MKTDS "limit_of_stages")
+    fun use_member h k = members (andE2 (A.out_of h), fn (hn, th) => k (hn, th))          (* k gets |- n in numerals and |- PA proves stage(n) --> c *)
+    fun stage_set hn = set_of (#1 (facts_at hn))
+    (* PA proves c from the stage n, by the derivation that prove makes from the hypothesis stage(n); sets: for the variables in c *)
+    fun from_stage sets hn c prove = let val s = stage (element hn) vg in A.in_pa (stage_set hn :: sets) (oimp s c) (Lam (s, prove (Hyp s))) end
+    (* two members follow from one stage, the later one *)
+    fun together (a, hm, th1) (b, hn, th2) k =
       let
-        val h = limit vg
-        fun enter hc (hn, th) = A.into_class (element hc, h) (set_of hc) (fn goal => case goal of
-            Node (_, _, [_, Node (_, [n'], [_, p])]) => andI2 hc (exInI n' p hn th) | _ => raise MKTDS "limit_is_complete")
-        fun use hc' k = members (andE2 (A.out_of hc'), fn (hn, th) => k (andE1 (A.out_of hc'), hn, th))
-        fun later (_, hn) h' = andE2 (allInE (allInE (impEs (allE vg later_stages_imply) [hg, hp]) hn) h')
-        (* two members follow from one stage *)
-        fun together goal (a, hm, th1) (b, hn, th2) k =
-          let
-            val (m, n) = (element hm, element hn)
-            val sets = List.map set_of [a, b, #1 (facts_at hm), #1 (facts_at hn)]
-            fun up (hn, hm) later_ (c, th) = let val (s, t) = (stage (element hm) vg, stage (element hn) vg)
-                                             in A.in_pa sets (oimp s c) (Lam (s, App (Known th, App (Known later_, Hyp s)))) end
-            val cases = allInE (allInE numerals_are_linear hm) hn
-            val first = let val h' = assume (mem n (from m)) in k (hn, up (hm, hn) (later (hn, hm) h') (element a, th1), th2) end
-            val second = let val h' = assume (mem m (from n)) in k (hm, th1, up (hn, hm) (later (hm, hn) h') (element b, th2)) end
-          in orE goal cases [first, second] end
-        val [ha, hb, hc] = List.map (fn v => assume (mem v codes)) [va, vb, vc]
-        val inside = close_def_with [x] (sub h codes) (allInI x h (andE1 (A.out_of (assume (mem vx h)))))
-        val s0 = stage A.pa_zero vg
-        val theorems = allInI c codes (impI (shows vc) (enter hc (E.zero_numeral,
-          A.in_pa [set_of hc, set_of (#1 (facts_at E.zero_numeral))] (oimp s0 vc) (Lam (s0, Known (assume (shows vc)))))))
-        val detached =
-          let val (h1, h2) = (assume (mem (oimp va vb) h), assume (mem va h))
-          in allInI a codes (allInI b codes (impIs (List.map concl [h1, h2])
-               (use h1 (fn p1 => use h2 (fn p2 => together (mem vb h) p1 p2 (fn (hk, t1, t2) =>
-                  let val s = stage (element hk) vg
-                  in enter hb (hk, A.in_pa [set_of ha, set_of hb, set_of (#1 (facts_at hk))] (oimp s vb) (Lam (s, App (App (Known t1, Hyp s), App (Known t2, Hyp s))))) end)))))) end
-        val no_bot = notI (mem code_bot h) (use (assume (mem code_bot h)) (fn (_, hn, th) =>
-          let val (gn, pn) = facts_at hn val s = stage (element hn) vg
-          in notE (open_def pn) (A.in_pa [set_of gn] (oneg s) (Lam (s, App (Known th, Hyp s)))) end))
-        (* the stage that decides the code c *)
-        fun deciding hc k = members (allInE M.trees_have_numbers (M.code_tree hc), fn (hn, number) =>
-          let val cs = List.nth (parts 4 (open_def (next_at hn)), 3)
-          in k (E.succ_numeral hn, open_def (impE (allInE cs hc) number)) end)
-        val decided_ = allInI c codes (deciding hc (fn (hm, th) =>
-          let val s = stage (element hm) vg
-              val (p, q) = case concl th of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "limit_is_complete"
-          in orE2 th (orI1 (mem (oneg vc) h) (enter hc (hm, assume p))) (orI2 (mem vc h) (enter (S.code [hc] (oneg vc)) (hm, andE1 (assume q)))) end))
-        val instances =
-          let
-            val (hy, hd) = (assume (mem vy names), assume (mem vd codes))
-            val hq = S.code [hy, hd] (forall vy vd)
-            val example_ = sy "refutesAnInstance" [h, vy, vd]
-          in allInI y names (allInI d codes (deciding hq (fn (hm, th) =>
-               let val (p, q) = case concl th of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "limit_is_complete"
-               in orE2 th (orI1 example_ (enter hq (hm, assume p)))
-                    (orI2 (mem (forall vy vd) h) (members (open_def (impE (allInE (allInE (andE2 (assume q)) hy) hd) (refl (forall vy vd))), fn (hp', th) => obtain th (fn (e', th) =>
-                       let
-                         val he = impE (allE (Var e') (allInE (allInE (at_with [set_of hy] [vy] S.results_are_codes) (S.code [allInE Fr.parameters_are_names hp'] (variable (element hp')))) hd)) (andE1 th)
-                         val m = enter (S.code [he] (oneg (Var e'))) (hm, andE2 th)
-                         fun body p e = conj (sub_ e vd vy (variable p)) (mem (oneg e) h)
-                       in close_def_with [V "p'", V "e'"] example_ (exInI (V "p'") (ex (V "e'") (body (Var (V "p'")) (Var (V "e'")))) hp'
-                            (exI (V "e'") (body (element hp') (Var (V "e'"))) (Var e') (andI2 (andE1 th) m))) end)))) end))) end
-      in is_start (andI2 (close_def_with [c, a, b, y, d] (complete h) (andIs [inside, theorems, detached, no_bot, decided_, instances]))
-           (enter hg (E.zero_numeral, move (fn w => shows (oimp s0 w)) (allSetE first_stage (set_of hg)) (itself [set_of (#1 (facts_at E.zero_numeral))] s0)))) end
+        fun up (hn, hm) e (c, th) =                 (* n + k = m: what follows from stage(n) follows from stage(m) *)
+          let val later_ = impE (allInE (allInE (allInE (impEs (allE vg later_stages_imply) [hg, hp]) (#1 e)) hm) hn) (#2 e)
+          in from_stage [stage_set hn, set_of a, set_of b] hm (element c) (fn s => App (Known th, App (Known later_, s))) end
+        val cases = allInE (allInE MKTDSArithmeticDivisibility.numerals_compare hn) hm
+        val (p, q) = case concl cases of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "together"
+      in orE2 cases (members (assume p, fn (hk, e) => k (hn, up (hm, hn) (hk, e) (a, th1), th2)))
+           (members (assume q, fn (hk, e) => k (hm, th1, up (hn, hm) (E.succ_numeral hk, e) (b, th2)))) end
+    val [ha, hb, hc] = List.map (fn v => assume (mem v codes)) [va, vb, vc]
+    val limit_has_codes = close_def_with [x] (sub limit_ codes) (allInI x limit_ (andE1 (A.out_of (assume (mem vx limit_)))))
+    val limit_has_theorems =
+      let val h = assume (shows vc) in allInI c codes (impI (concl h) (enter hc (E.zero_numeral, from_stage [set_of hc] E.zero_numeral vc (fn _ => Known h)))) end
+    val limit_has_conclusions =
+      let val (h1, h2) = (assume (mem (oimp va vb) limit_), assume (mem va limit_))
+      in allInI a codes (allInI b codes (impIs (List.map concl [h1, h2]) (use_member h1 (fn (hm, th1) => use_member h2 (fn (hn, th2) =>
+           together (S.code [ha, hb] (oimp va vb), hm, th1) (ha, hn, th2) (fn (hk, t1, t2) =>
+             enter hb (hk, from_stage (List.map set_of [ha, hb]) hk vb (fn s => App (App (Known t1, s), App (Known t2, s)))))))))) end
+    val limit_has_no_falsity = notI (mem code_bot limit_) (use_member (assume (mem code_bot limit_)) (fn (hn, th) =>
+          let val s = stage (element hn) vg in notE (open_def (#2 (facts_at hn))) (A.in_pa [stage_set hn] (oneg s) (Lam (s, App (Known th, Hyp s)))) end))
+    (* the stage after the number of c decides c: it has the member c, or proves not c and has the counterexamples for c *)
+    fun by_decision hc yes no = members (allInE M.trees_have_numbers (M.code_tree hc), fn (hn, number) =>
+      let val th = open_def (impE (allInE (List.nth (parts 4 (open_def (next_at hn)), 3)) hc) number)
+          val hm = E.succ_numeral hn
+          val (p, q) = case concl th of Node (_, _, [p, q]) => (p, q) | _ => raise MKTDS "by_decision"
+      in orE2 th (yes (enter hc (hm, assume p))) (no (hm, andE1 (assume q), andE2 (assume q))) end)
+    val limit_decides = allInI c codes (by_decision hc (orI1 (mem (oneg vc) limit_)) (fn (hm, th, _) => orI2 (mem vc limit_) (enter (S.code [hc] (oneg vc)) (hm, th))))
+    val limit_has_instances =
+      let
+        val (hy, hd) = (assume (mem vy names), assume (mem vd codes))
+        val all_ = forall vy vd
+        val refuted = sy "refutesAnInstance" [limit_, vy, vd]
+        fun with_example (hm, _, examples) = orI2 (mem all_ limit_)
+          (members (open_def (impE (allInE (allInE examples hy) hd) (refl all_)), fn (hp', th) => obtain th (fn (e', th) =>
+             let
+               val hq = S.code [allInE Fr.parameters_are_names hp'] (variable (element hp'))
+               val he = impE (allE (Var e') (allInE (allInE (at_with [set_of hy] [vy] S.results_are_codes) hq) hd)) (andE1 th)
+               val m = enter (S.code [he] (oneg (Var e'))) (hm, andE2 th)
+               val (p', e') = (V "p'", V "e'")
+               fun body p e = conj (sub_ e vd vy (variable p)) (mem (oneg e) limit_)
+             in close_def_with [p', e'] refuted (exInI p' (ex e' (body (Var p') (Var e'))) hp' (exI e' (body (element hp') (Var e')) (element he) (andI2 (andE1 th) m))) end)))
+      in allInI y names (allInI d codes (by_decision (S.code [hy, hd] all_) (orI1 refuted) with_example)) end
+    val limit_is_complete =                    (* g a code and possible: limit_of_stages(g) is a complete extension with the member g *)
+      let val g_in = move (fn w => shows (oimp (stage A.pa_zero vg) w)) (allSetE first_stage (set_of hg)) (itself [stage_set E.zero_numeral] (stage A.pa_zero vg))
+      in is_start (andI2 (close_def_with [c, a, b, y, d] (complete limit_)
+           (andIs [limit_has_codes, limit_has_theorems, limit_has_conclusions, limit_has_no_falsity, limit_decides, limit_has_instances]))
+           (enter hg (E.zero_numeral, g_in))) end
 
     (* ---- the completeness theorem ---- *)
     val in_complete_extensions_is_provable =
