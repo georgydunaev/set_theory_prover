@@ -447,6 +447,8 @@ def build(site: Path, system: str, faces: dict, rules: list) -> bool:
                 for path in Path(folder).glob("Thm_*.html"):
                     proofs[path.stem[4:]] = path.read_text(encoding="utf-8").rstrip("\n")
         page = outline_parts.published(site, system)
+        # [WHY] a statement of 47,000 characters would fill ten pages; the folded ones keep their first line (tools/library_outlines.py)
+        page = re.sub(r'<details class="ol-long"><summary[^>]*>(.*?)</summary>.*?</details>', r"\1\n", page, flags=re.S)
         target = site / "outlines" / (system + ".pdf")
         numbers = int(NUMBERS.search(page)[1]) if 'class="ol-num"' in page else 0
         outline = Outline(rules, proofs, numbers)

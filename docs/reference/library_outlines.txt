@@ -1131,6 +1131,8 @@ mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions a
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
 mktds/mktds_contentual_proofs | A given proof proves only what is true
 For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
+mktds/mktds_letter_statements | A letter for a formula of truth
+If Peano arithmetic proves the four statements about the letter, it has a proof of them for each formula that is put for the letter.
 mktds/mktds_invariant_statements | One statement for all formulas of truth
 A formula t of truth meets Tarski's conditions up to the number z. The letter stands for any such formula: what Peano arithmetic proves for it, it proves for each.
 mktds/mktds_invariant_steps | The conditions go up by one
@@ -1170,6 +1172,7 @@ mktds/mktds_complete_induction | Example 1: complete induction
 If p(x) follows from p(y) for all y < x, then p(x) for all x. The proof uses ordinary induction for "p(y) for all y < x".
 mktds/mktds_induction_selector | A selector for complete induction
 One primitive recursive function gives for each formula p a proof in Peano arithmetic of complete induction for p.
+mktds/mktds_inner_proofs | Proofs written out as terms, checked inside Peano arithmetic
 mktds/mktds_inner_induction | Example 1 in Peano arithmetic
 Peano arithmetic proves for all formulas p at once: an explicit term is a proof of complete induction for p.
 mktds/mktds_chain_recursion | Recursion along a chain
