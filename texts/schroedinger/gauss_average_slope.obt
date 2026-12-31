@@ -9,6 +9,12 @@
 use "gauss_average_moves.obt" ;
 use "../functional_analysis/twice_moved_slope.obt" ;
 
+Section (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+Schema positive_root_of (k : Scalar) (k0 : 0 < k) : (Exists (c : Scalar) * Both (0 < c) (c * c = k)) :=
+  (exists_elim (c. h. (exists_intro c (both (fpos_of_nonneg K c (fst h) (fn (e : c = 0) => (fpos_ne_zero K k k0) (eq_trans (eq_sym (snd h)) (eq_trans (eq_map (z. z * c) e) (calc 0 * c = 0 by algebra))))) (snd h))))
+    (square_root_exists (mkCompleteOrderedField K complete) k (fst k0))) ;
+End ;
 Section (K : OrderedField) (E : NormedSpace K) (U : TimeFamily K E) (gr : IsIsometricGroup K E U) ;
 open normed_signs K ;
 Schema group_slowly_moved (x : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= r) -> IsNear K E e ((U h) x) x)) :=
@@ -41,5 +47,19 @@ Schema average_slope_with (ba : IsBanach K E) (cp : CountableChoice (Path K E)) 
   (twice_moved_slope em K E complete ba cp uc U (isometric_group_generated K E U gr) (P (P f)) (B * B * |f|_E) (fmul_nonneg (fmul_nonneg B0 B0) (norm_nonneg K E f))
     (fn (h : Scalar) (h0 : 0 <= h) (h1 : h <= 1) => (average_moved_twice em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr k A k0 j P a B b B0 f h))) ;
 End ;
+End ;
+Section (ba : IsBanach K E) (cp : CountableChoice (Path K E)) (uc : UniqueChoice (Sigma (t : (rel (ring K))) * (el (vecs E))) (el (vecs E))) ;
+let four := (1 + 1 + (1 + 1)) ;
+Schema average_slope_for_square (c A A' : Scalar) (c0 : 0 < c) (j : IntegralIs K Scalar Bump I (bell K d (c * c)) A) (j' : IntegralIs K Scalar Bump I (bell K d (half * (c * c))) A') (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U (c * c) P) (f : Vec E) : (Exists (y : Vec E) * HasSlope0 K E U (P (P f)) y) :=
+  (average_slope_with em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr (c * c) A (fmul_pos K c c c0 c0) j P a (inv A * (four * c * (A' + A')))
+    (fn (f : Vec E) (y : Scalar) => (fle_trans (average_step_size em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr c A A' c0 j j' P a f y) (fle_of_eq (calc inv A * (four * c * |y| * (A' + A')) * |f|_E = inv A * (four * c * (A' + A')) * |y| * |f|_E by algebra))))
+    (fmul_nonneg (fst (finv_pos (bell_total_positive em K complete d i I v cl un ux (c * c) A (fmul_pos K c c c0 c0) j))) (fmul_nonneg (fmul_nonneg (fst (four_positive K)) (fst c0))
+      ((fn (h : 0 <= A') => (fadd_nonneg h h)) (fst (bell_total_positive em K complete d i I v cl un ux (half * (c * c)) A' (fhalf_of_pos K (c * c) (fmul_pos K c c c0 c0)) j')))))
+    ba cp uc f) ;
+Schema gauss_average_slope (k : Scalar) (k0 : 0 < k) (P : Fun K E E) (a : IsGaussAverage K E (x. y. g x y) d I U k P) (f : Vec E) : (Exists (y : Vec E) * HasSlope0 K E U (P (P f)) y) :=
+  (exists_elim (c. hc. (exists_elim (A. j. (exists_elim (A'. j'. (average_slope_for_square em K complete d i I v cc cl un ux uq up E (x. y. g x y) ig U gr ba cp uc c A A' (fst hc) j j' P (transport Scalar (z. IsGaussAverage K E (x. y. g x y) d I U z P) k (c * c) (eq_sym (snd hc)) a) f))
+      (bell_integrable em K complete d i I v cl un ux (half * (c * c)) (fhalf_of_pos K (c * c) (fmul_pos K c c (fst hc) (fst hc))))))
+      (bell_integrable em K complete d i I v cl un ux (c * c) (fmul_pos K c c (fst hc) (fst hc)))))
+    (positive_root_of K complete k k0)) ;
 End ;
 End ;
