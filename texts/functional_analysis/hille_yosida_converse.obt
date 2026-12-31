@@ -321,7 +321,7 @@ Schema solution_from_rest (h : Scalar) (h0 : 0 < h) (w u z : Vec E) (e : u =_E w
           (both (HasSlope0 K E T (inv (h * h) \Scaling_E (M h)) (inv (h * h) \Scaling_E (h u -_E F h)))
             (inv (h * h) \Scaling_E (M h) +_E h \Scaling_E (inv (h * h) \Scaling_E (h u -_E F h)) =_E w)
             (slope0_scaled K E T l (inv (h * h)) (M h) (h u -_E F h)
-              (twice_primitive_slope em K E complete T l g c u (h + 1) F (fst (fst k)) M (snd (fst k)) h (fst h0) (below_next em K E h)))
+              (twice_primitive_slope em K E complete T l g (contraction_bounded K E T c) u (h + 1) F (fst (fst k)) M (snd (fst k)) h (fst h0) (below_next em K E h)))
             (scaled_apart K E (h * h) s0 (inv (h * h) \Scaling_E (M h) +_E h \Scaling_E (inv (h * h) \Scaling_E (h u -_E F h))) w
               (solution_vectors em K E complete T l g c sc B cc us (h * h) h (refl (h * h)) u w z (F h) (M h) (inv (h * h) \Scaling_E (M h)) (inv (h * h) \Scaling_E (h u -_E F h)) e (snd k)
                 (square_undone em K E complete T l g c sc B cc us (h * h) s0 (M h)) (square_undone em K E complete T l g c sc B cc us (h * h) s0 (h u -_E F h))))))))
@@ -375,7 +375,7 @@ Schema slope0_dense : MeetsEachBall K E (domainOf K E (x. y. HasSlope0 K E T x y
         (h. j. (exists_intro (x. Both ((domainOf K E (x. y. HasSlope0 K E T x y)) x) (IsNear K E e x w)) (inv h \Scaling_E (F h))
           (both ((domainOf K E (x. y. HasSlope0 K E T x y)) (inv h \Scaling_E (F h))) (IsNear K E e (inv h \Scaling_E (F h)) w)
             (exists_intro (y. HasSlope0 K E T (inv h \Scaling_E (F h)) y) (inv h \Scaling_E (w -_E (T h) w))
-              (slope0_scaled K E T l (inv h) (F h) (w -_E (T h) w) (orbit_primitive_slope em K E complete T l g c w 1 F f h (fst (fst j)) (snd (snd j)))))
+              (slope0_scaled K E T l (inv h) (F h) (w -_E (T h) w) (orbit_primitive_slope em K E complete T l g (contraction_bounded K E T c) w 1 F f h (fst (fst j)) (snd (snd j)))))
             (mean_near em K E complete T l g c sc B cc us h e (fst j) w (F h)
               (near_replaced K E (h * e) (F h) (F h) (h \Scaling_E ((T 0) w)) (h \Scaling_E w) (refl (F h)) (eq_map (Vec E) (Vec E) (z. h \Scaling_E z) ((T 0) w) w ((fst g) w))
                 ((snd i) h (fst (fst j)) (fst (snd j)) (fst (snd (snd j)))))))))
@@ -385,7 +385,7 @@ Schema slope0_dense : MeetsEachBall K E (domainOf K E (x. y. HasSlope0 K E T x y
               (both (half * k <= d) (half * k < 1) (fle_trans K (half * k) k d (fst (fhalf_less K k (fst n))) (fst (snd n)))
                 (flt_le_trans K (half * k) k 1 (fhalf_less K k (fst n)) (snd (snd n)))))))
           (smaller_above K d 1 0 (fst i) (fzero_lt_one K)))))
-      (step_from_zero em K E complete T l g c w 1 F f (fst (fzero_lt_one K)) (fn (t : Scalar) => (T t) w) F (fst f) (snd f) e e0)))
+      (step_from_zero em K E complete T l g (contraction_bounded K E T c) w 1 F f (fst (fzero_lt_one K)) (fn (t : Scalar) => (T t) w) F (fst f) (snd f) e e0)))
     (orbit_primitive_exists em K E complete T l g c sc B cc us w 1 (fst (fzero_lt_one K))))) ;
 
 End ;
