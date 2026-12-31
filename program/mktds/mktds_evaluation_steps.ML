@@ -126,23 +126,34 @@ struct
         val th = iff_ors is
       in F.iff_trans th (with_symbol goal (#2 (F.sides th))) end) kinds
     val steps_read = iff_ors step_readings
-    fun triple_of [h1, h2, h3] = (element h1, element h2, element h3) | triple_of _ = wrong "triple_of"
-    val () = atom "code_evaluation" (fn env => fn q' =>
+    (* [WHY] The formula is read once, for any assignment s with the values a, b and c for its three variables: to read all rules takes seconds. *)
+    val evaluation_reading =
       let
-        val hs = List.map (fn x => #2 (R.value_in env x)) [F.a_, F.b_, F.c_]
-        val (a0, b0, c0) = triple_of hs
-        val goal = evaluation (a0, b0, c0)
+        val s = V "s'" val vs' = Var s
+        val hs = assume (R.assignment vs')
+        val rows = List.map (fn (x, h) => assume (eq (MKTDSArithmeticModel.row vs' x) (element h))) short_env
+        val env = {hs = hs, values = List.map (fn ((x, h), e) => (x, (e, h))) (ListPair.zip (short_env, rows)), depth = 0} : R.environment
+        val c = sy "code_evaluation" []
+        val e = R.definition c
+        val i = R.reading env (definiens e)
+        val q' = #2 (F.sides i)
+        val goal = evaluation short_points
+        val steps_at = all_points [n] (impI (concl small_n) steps_read)
         val hm = new_point ()
-        val at_m = impE (at_points (all_points (names3 @ [n]) (impI (concl small_n) steps_read)) (hs @ [hm]))
-        val e = assume (entry (element hm) (a0, b0, c0))
-        val i = at_m (andE1 (open_def_with [] e))
-        val out = let val th = impE (allInE (assume q') hm) (andE1 (open_def_with [] e))
-                      val p = #1 (F.sides i)
-                  in impI q' (folded_ goal (allInI (name_of hm) points (impI (concl e) (impE (iffE1 i) (impE (renamed_to (imp (concl e) p) th) e))))) end
-        val back = let val th = impE (allInE (opened_fresh (assume goal)) hm) e
-                       val small = assume (at_most (element hm) c0)
-                       val e' = concl e
-                   in impI goal (renamed_to q' (allInI (name_of hm) points (impI (concl small) (impI e' (impE (iffE2 i) th))))) end
-      in iffI out back end)
+        val m' = element hm
+        val at_m = impE (at_points steps_at [hm])
+        val h = assume (entry m' short_points)
+        val j = at_m (andE1 (open_def_with [] h))
+        val p = #1 (F.sides j)
+        val out = impI q' (folded_ goal (allInI (name_of hm) points (impI (concl h) (impE (iffE1 j)
+                    (impE (renamed_to (imp (concl h) p) (impE (allInE (assume q') hm) (andE1 (open_def_with [] h)))) h)))))
+        val small = assume (at_most m' vc)
+        val back = impI goal (renamed_to q' (allInI (name_of hm) points (impI (concl small) (impI (concl h)
+                     (impE (iffE2 j) (impE (allInE (opened_fresh (assume goal)) hm) h))))))
+        val th = move (fn w => iff (R.holds w vs') goal) (sym e) (F.iff_trans i (iffI out back))
+      in allI s (all_points names3 (impIs (List.map concl (hs :: rows)) th)) end
+    val () = R.atoms := ("code_evaluation", fn env : R.environment => fn _ =>
+      let val values_ = List.map (R.value_in env o #1) short_env
+      in impEs (at_points (allE (R.assignment_name (#hs env)) evaluation_reading) (List.map #2 values_)) (#hs env :: List.map #1 values_) end) :: !R.atoms
   end
 end;
