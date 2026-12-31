@@ -79,6 +79,39 @@ struct
             in line ("  " ^ column n) first :: List.map (line ("  " ^ column "")) more end
         | part (RemarkPart said) = [("  " ^ comment_html address said, "  " ^ comment_text said)]
     in List.concat (List.map part parts) end
+  (* The links of a proof that tools/view_obt.py coloured, or mktds/site/mktds_source_page.ML. There the address of an entry is "@" and its name, and that of a parameter of the
+     theorem "@parameter " and its name. address: of an entry, if it has a page; above: the html of the page above the proof, whose
+     formulas declare the parameters (MarkedSigns). What has no place here stays without a link. *)
+  fun theory_file_proof (address : string -> string option) above html =
+    let
+      val declared = "id=\"term-binding-"
+      fun until c s = let val (a, b) = Substring.splitl (fn d => d <> c) s in (Substring.string a, Substring.triml 1 b) end
+      (* the first binder of this name; its address begins with # *)
+      fun binder name =
+        let
+          fun look s =
+            let val (_, rest) = Substring.position declared s
+            in
+              if Substring.isEmpty rest then NONE
+              else
+                let
+                  val (id, rest) = until #"\"" (Substring.triml 4 rest)
+                  val (_, rest) = until #">" rest
+                in if Substring.isPrefix (name ^ htSpanClose) rest then SOME ("#" ^ id) else look rest end
+            end
+        in look (Substring.full above) end
+      val parameter = "parameter "
+      fun place name = if String.isPrefix parameter name then binder (DisplayedNames.html (DisplayedNames.mark (String.extract (name, size parameter, NONE)))) else address name
+      val link = " href=\"@"
+      fun go s =
+        let val (before_, rest) = Substring.position link s
+        in
+          if Substring.isEmpty rest then [Substring.string before_]
+          else
+            let val (name, rest) = until #"\"" (Substring.triml (size link) rest)
+            in Substring.string before_ :: (case place name of SOME href => htAttr "href" href | NONE => "") :: go rest end
+        end
+    in String.concat (go (Substring.full html)) end
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
                  below : string -> string list, json : record -> (string * string) list,
                  also_in : string -> string list, entry_of : string -> string option, entries : string, signs : string -> string,
@@ -221,18 +254,21 @@ struct
           fun part_field (RulePart (n, rule)) = (htSpanA [htAttr "id" n, htAttr "class" "rule-name"] (html_escape n), formula_cell rule)
             | part_field (EmptyPart (n, said)) = (htSpanA [htAttr "class" "rule-name"] (html_escape n), html_escape (String.concatWith " " said))
             | part_field (RemarkPart said) = ("", html_escape (MarkedSigns.plain said))
-          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (MarkedSigns.field_html signs (address root) value))
+          fun field (label, value) = htTr (htThA (htClass "field-name") label ^ htTdA (htClass "field-value") (theory_file_proof (address root) "" (MarkedSigns.field_html signs (address root) value)))
           (* [WHY] What the entry says stands before its number and class: a reader comes for it (Morty, 2026-12-30). *)
           val (statement, others) = List.partition (fn (label, _) => List.exists (fn l => l = label) statement_labels) (#fields rc)
-          val inner =
-            htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n" (List.map field
+          val above = List.map field
               ([("Identifier", shown (#name rc))] @ statement @ List.map part_field (parts_of rc) @
                [("Num", htAA [htAttr "href" (root ^ outline_stem ^ ".html#" ^ #name rc), htAttr "class" "num-anchor"] (#num rc)),
                 ("Classification", htSpanA (htClass ("badge " ^ #1 (#badge rc))) (#2 (#badge rc)))] @ in_systems root rc @ others @
-               DiscouragedFields.fields labels root (record_link root) (#name rc) @
-               (case proof_of rc of
-                    SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] html)] | NONE => []) @
-               used_by root rc @ [(EntryQuestion.label, EntryQuestion.cell system (#name rc))]))))
+               DiscouragedFields.fields labels root (record_link root) (#name rc))
+          val proof =
+            case proof_of rc of
+                SOME html => [("Proof", htPreA [htAttr "id" proof_id, htAttr "class" "obt"] (theory_file_proof (address root) (String.concat above) html))]
+              | NONE => []
+          val inner =
+            htTableA (htClass "internal-entity-table") (htTbody (String.concatWith "\n"
+              (above @ List.map field (proof @ used_by root rc @ [(EntryQuestion.label, EntryQuestion.cell system (#name rc))]))))
         in
           htDivA (htClass "table-container")
             (htTableA (htClass "section-external-table")

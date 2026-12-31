@@ -412,6 +412,9 @@ class Parser:
                 depth += (here in ("sig", "struct")) - (here == "end")
                 if here == "end" and not depth:
                     return []
+        if word == "use" and self.toks[self.i][0] == "string":    # the files are given in their order
+            self.next()
+            return []
         raise Refused(f"line {line}: a declaration with `{word}` is not translated")
 
     def type_binding(self, word):

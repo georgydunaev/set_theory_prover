@@ -19,8 +19,8 @@ struct
     val (m, t, s, x) = (V "m", V "t", V "s", V "x")
     val [vm, vt, vs, vx] = List.map Var [m, t, s, x]
     val [hm, ht, hs_, hx] = List.map point_of [vm, vt, vs, vx]
-    val [xx, xy, _, _, _, _] = List.map v rule_names
-    val [n1, n2, _, _, _, _] = rule_names
+    val (n1, n2) = (hd rule_names, List.nth (rule_names, 1))
+    val (xx, xy) = (v n1, v n2)
     val (equal, plus, times, succ) = (A.equal, A.plus, A.times, A.succ)
     val xn = v bound_name
     fun pair_ a b = R.point_pair a b
@@ -146,12 +146,13 @@ struct
       in all_points [a, b, a', b'] (notI (concl e) th) end
 
     (* ---- tuples ----
-       The tuple of u1, ..., uj is the pair of u1 and the tuple of the others; j is 2 to 6. *)
+       The tuple of u1, ..., uj is the pair of u1 and the tuple of the others; j goes from 2 to
+       the number of the names in rule_names. *)
     fun nested f [u] = u | nested f (u :: us) = f u (nested f us) | nested _ [] = raise MKTDS "nested"
     val code_tuple = nested F.pa_pair
     val number_tuple = nested pair_
     fun term_tuple us = nested (fn s => fn t => symbol "pa_pair" [s, t]) us
-    val tuple_names = List.map (fn i => V ("u" ^ Int.toString i)) [1, 2, 3, 4, 5, 6]
+    val tuple_names = List.map (fn i => V ("u" ^ Int.toString i)) (List.tabulate (length rule_names, fn i => i + 1))
     fun some_tuple j m = let val us = List.take (tuple_names, j) in List.foldr (fn (u, p) => ex_in u points p) (eq m (number_tuple (List.map Var us))) us end
     fun tuple_intro m hs e =
       let fun go _ [] = e
@@ -162,7 +163,7 @@ struct
     (* no_tuple j: n_ is the tuple of no j numbers *)
     val no_tuples = List.map (fn j =>
       let val xs = List.take (rule_names, j)
-      in (j, define_predicate (fn _ => []) ("code_no_tuple_" ^ Int.toString j, code_all_ xs (oneg (equal xn (code_tuple (List.map v xs)))))) end) [2, 3, 4, 5, 6]
+      in (j, define_predicate (fn _ => []) ("code_no_tuple_" ^ Int.toString j, code_all_ xs (oneg (equal xn (code_tuple (List.map v xs)))))) end) (List.tabulate (length rule_names - 1, fn i => i + 2))
     fun no_tuple j = #2 (valOf (List.find (fn (i, _) => i = j) no_tuples)) handle Option => raise MKTDS "no_tuple"
     fun refute q f = case q of Node ("Not", _, [e]) => notI e (f (assume e)) | _ => raise MKTDS "refute"
     val all_ = fn j => String.implode (List.tabulate (j, fn _ => #"a"))
@@ -216,13 +217,16 @@ struct
                        (orI2 p (change j hs (move (named u) (sym e) (name_by hs [k1, k2] (u, pair_ (element h1) (element h2))), h) (follow [smaller, this] hs not_second [k1, k2] [assume q']))) end)) | _ => raise MKTDS ""))
                (orI2 p (follow [no_pair, this] hs not_pair [h] [assume (#2 pair_case)])) end)
       in th end
-    val tuples_are_decided = List.foldl next_decision pairs_are_decided [3, 4, 5, 6]        (* all m t. t is a name of m --> m is a tuple of 6, or PA proves that t is none *)
+    (* for j from 2 to the number of the names in rule_names: all m t. t is a name of m --> m is a tuple of j parts, or PA proves that t is none *)
+    val tuples_are_decided =
+      let fun go _ [] = [] | go th (j :: js) = let val th = next_decision (j, th) in (j, th) :: go th js end
+      in (2, pairs_are_decided) :: go pairs_are_decided (List.tabulate (length rule_names - 2, fn i => i + 3)) end
     (* the words of the files after this one *)
     structure Words =
     struct
       val v = A.variable
-      val [n1, n2, n3, _, _, _] = rule_names
-      val [xx, xy, xz, _, _, _] = List.map v rule_names
+      val (n1, n2, n3) = (hd rule_names, List.nth (rule_names, 1), List.nth (rule_names, 2))
+      val (xx, xy, xz) = (v n1, v n2, v n3)
       val xn = v bound_name
       val (equal, plus, succ) = (A.equal, A.plus, A.succ)
       val (pa_pair, pair_) = (F.pa_pair, R.point_pair)
