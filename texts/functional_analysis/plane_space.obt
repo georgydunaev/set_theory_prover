@@ -78,7 +78,7 @@ let Tame f := (IsTame Reals f) ;
 abbrevFm IsPlaneMap := (Both (0_R <=_R Ar) (Both (Both (Forall (f g : PlaneMap) (t : Tame f) (t' : Tame g) -> Phi
   (fn (x y : Real) => f x y +_R g x y) = Phi f + Phi g)
     (Forall (c : Real) (f : PlaneMap) (t : Tame f) -> Phi (fn (x y : Real) => c *_R f x y) = complex c \Scaling Phi f))
-  (Forall (H r r' : Real) (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
+  (Forall (H r r' : Real) (r0 : 0_R <=_R r) (r1 : 0_R <=_R r') (f : PlaneMap) (t : Tame f) (b : (Forall (x y : Real) -> fabs Reals (f x y) <=_R H))
     (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R 0_R)) (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R 0_R))
     -> sqnorm (Phi f) <=_R H *_R H *_R (Ar *_R (r *_R r'))))) ;
 Section (m : IsPlaneMap E Phi Ar) ;
@@ -93,11 +93,11 @@ Schema phi_diff (f g : PlaneMap) (t : Tame f) (t' : Tame g) : Phi (Diff f g) = P
       (eq_trans Vec (Phi (fn (x y : Real) => (-_R 1_R) *_R g x y)) (complex (-_R 1_R) \Scaling Phi g) (- Phi g) ((snd (fst (snd m))) (-_R 1_R) g t')
       (opposite_multiple_value E (Phi g))))) ;
 # See the head of the file.
-Schema phi_near (f g : PlaneMap) (t : Tame f) (t' : Tame g) (H r r' : Real) (b : (Forall (x y : Real) -> fabs Reals (f x y -_R g x y) <=_R H))
+Schema phi_near (f g : PlaneMap) (t : Tame f) (t' : Tame g) (H r r' : Real) (r0 : 0_R <=_R r) (r1 : 0_R <=_R r') (b : (Forall (x y : Real) -> fabs Reals (f x y -_R g x y) <=_R H))
   (z : (Forall (x y : Real) (k : r <=_R fabs Reals x) -> f x y =_R g x y)) (z' : (Forall (x y : Real) (k : r' <=_R fabs Reals y) -> f x y =_R g x y)) : dsq E
     (Phi f) (Phi g) <=_R H *_R H *_R (Ar *_R (r *_R r')) :=
   (transport Vec (v. sqnorm v <=_R H *_R H *_R (Ar *_R (r *_R r'))) (Phi (Diff f g)) (Phi f - Phi g) (phi_diff E Phi Ar m f g t t')
-    ((snd (snd m)) H r r' (Diff f g) (tame_diff E Phi Ar m f g t t')
+    ((snd (snd m)) H r r' r0 r1 (Diff f g) (tame_diff E Phi Ar m f g t t')
       (fn (x y : Real) => transport Real (w. fabs Reals w <=_R H) (f x y -_R g x y) (f x y +_R (-_R 1_R) *_R g x y)
         (eq_sym Real (f x y +_R (-_R 1_R) *_R g x y) (f x y -_R g x y) (value_of_diff Reals (f x y) (g x y))) (b x y))
       (fn (x y : Real) (k : r <=_R fabs Reals x) => eq_trans Real (f x y +_R (-_R 1_R) *_R g x y) (f x y -_R g x y) 0_R (value_of_diff Reals (f x y) (g x y))
@@ -107,7 +107,7 @@ Schema phi_near (f g : PlaneMap) (t : Tame f) (t' : Tame g) (H r r' : Real) (b :
 Schema phi_same (f g : PlaneMap) (t : Tame f) (t' : Tame g) (e : (Forall (x y : Real) -> f x y =_R g x y)) : Phi f = Phi g :=
   (dsq_definite E (Phi f) (Phi g) (fle_antisym Reals (dsq E (Phi f) (Phi g)) 0_R
     (transport Real (w. dsq E (Phi f) (Phi g) <=_R w) (0_R *_R 0_R *_R (Ar *_R (0_R *_R 0_R))) 0_R (zero_square_bound Reals (Ar *_R (0_R *_R 0_R)))
-      (phi_near E Phi Ar m f g t t' 0_R 0_R 0_R
+      (phi_near E Phi Ar m f g t t' 0_R 0_R 0_R (fle_refl Reals 0_R) (fle_refl Reals 0_R)
       (fn (x y : Real) => transport Real (w. w <=_R 0_R) 0_R (fabs Reals (f x y -_R g x y))
         (eq_sym Real (fabs Reals (f x y -_R g x y)) 0_R (eq_trans Real (fabs Reals (f x y -_R g x y)) (fabs Reals 0_R) 0_R
         (eq_map Real Real (w. fabs Reals w) (f x y -_R g x y) 0_R (equal_values_gap Reals (f x y) (g x y) (e x y))) (fabs_zero Reals))) (fle_refl Reals 0_R))

@@ -93,7 +93,7 @@ Schema solves_near (complete : SupremumLaw K) (B : IsBanach K E) (uv : UniqueCho
           (eq_map (Vec E) (Vec E) (z. a \Scaling_E w +_E (1 - a) \Scaling_E z) x (S x) e)))))))
     (i x))) (contraction_fixed_point em K complete E B q f S (fn (x x' : Vec E) => moved_solutions_near em K E (x. y. G x y) k a1 h a q h0 b w x x' (S x) (S x') (i x) (i x')))))
     ((uv (fn (x z : Vec E) => IsMovedSolution em K E (x. y. G x y) k h a w x z)) (fn (x : Vec E) => moved_solution_exists em K E (x. y. G x y) k a1 h a s w x uv h0)))) ;
-Schema divided_back (h h' : Scalar) (p : 0 < h) (p' : 0 < h') : h * inv (h * inv h') = h' :=
+Schema divided_by_norm_back (h h' : Scalar) (p : 0 < h) (p' : 0 < h') : h * inv (h * inv h') = h' :=
   ((fn (a0 : 0 < h * inv h') => (calc h * inv (h * inv h')
     = h * 1 * inv (h * inv h') by algebra
     = h * (inv h' * h') * inv (h * inv h') by sym finv_left K h' (fpos_ne_zero K h' p')
@@ -106,7 +106,7 @@ Schema gap_factor (a : Scalar) (a0 : 0 < a) (l : a <= 1) : IsFactor K (1 - a) :=
 Schema solves_for_small (complete : SupremumLaw K) (B : IsBanach K E) (uv : UniqueChoice (Vec E) (Vec E)) (h a : Scalar) (h0 : 0 < h) (a0 : 0 < a) (l : a <= 1) (s : SolvesStep em K E (x. y. G x y) k h) : SolvesStep em K E (x. y. G x y) k (h * inv a) :=
   (solves_near em K E (x. y. G x y) k a1 complete B uv h a (1 - a) h0 a0 (gap_factor em K E (x. y. G x y) k a1 a a0 l) (fle_of_eq K (|1 - a|) (1 - a) (fabs_of_nonneg K (1 - a) (fsub_nonneg K a 1 l))) s) ;
 Schema solves_larger (complete : SupremumLaw K) (B : IsBanach K E) (uv : UniqueChoice (Vec E) (Vec E)) (h h' : Scalar) (h0 : 0 < h) (p' : 0 < h') (l : h <= h') (s : SolvesStep em K E (x. y. G x y) k h) (w : Vec E) : (Exists (x : Vec E) * (Exists (y : Vec E) * Both (G x y) (x +_E h' \Scaling_E y =_E w))) :=
-  (transport Scalar (z. (Exists (x : Vec E) * (Exists (y : Vec E) * Both (G x y) (x +_E z \Scaling_E y =_E w)))) (h * inv (h * inv h')) h' (divided_back em K E (x. y. G x y) k a1 h h' h0 p')
+  (transport Scalar (z. (Exists (x : Vec E) * (Exists (y : Vec E) * Both (G x y) (x +_E z \Scaling_E y =_E w)))) (h * inv (h * inv h')) h' (divided_by_norm_back em K E (x. y. G x y) k a1 h h' h0 p')
     ((solves_for_small em K E (x. y. G x y) k a1 complete B uv h (h * inv h') h0 (fmul_pos K h (inv h') h0 (finv_pos K h' p')) (quotient_at_most_one em K E (x. y. G x y) k a1 h h' p' l) s) w)) ;
 Schema half_is_factor : IsFactor K half := (both (0 <= half) (0 < 1 - half) (fst (fhalf_pos K)) (fsub_pos K half 1 (half_is_small K))) ;
 Schema one_and_half_pos : 0 < 1 + half := (fle_lt_trans K 0 1 (1 + half) (fst (fzero_lt_one K)) (fabove K 1 half (fhalf_pos K))) ;
