@@ -81,7 +81,8 @@ val expression_as_functor =
          htCode ("A" ^ arrow ^ "B") ^ " to a function " ^ htCode ("A.Expression" ^ arrow ^ "B.Expression") ^
          ", and it respects identities and composition. So the answer depends on the choice of the morphisms:") ^
     htUl (
-      htLi (htStrong "All functions" ^ ": no function on expressions agrees with the values. There are only countably many expressions. If there are uncountably many classes, some class " ^
+      htLi (htStrong "All functions" ^ ": no. For a function " ^ htCode "f" ^ ", an expression with the value " ^ htCode "a" ^ " would have to go to an expression with the value " ^ htCode "f(a)" ^
+            ", but there are only countably many expressions. If there are uncountably many classes, some class " ^
             htCode "b" ^ " is the value of no expression without free variables, and the constant function with the value " ^ htCode "b" ^
             " has no expression as its result.") ^
       htLi (htStrong "Functions given by a term" ^ ": yes. A morphism " ^ htCode ("A" ^ arrow ^ "B") ^ " is an expression " ^ htCode "t : B.Expression" ^
