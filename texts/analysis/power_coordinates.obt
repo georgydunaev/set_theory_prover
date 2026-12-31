@@ -17,7 +17,7 @@ Section (K : OrderedField) (E F : NormedSpace K) ;
 open normed_signs K ;
 let N := (normedProduct K E F) ;
 Schema second_of_difference (x y : PairOf K E F) : (Id (Vec F) (snd (nsub K N x y)) (snd x -_F snd y)) := (refl (snd x -_F snd y)) ;
-Schema first_of_difference (x y : PairOf K E F) : (Id (Vec E) (fst (nsub K N x y)) (fst x -_E fst y)) := (refl (fst x -_E fst y)) ;
+Schema first_part_of_difference (x y : PairOf K E F) : (Id (Vec E) (fst (nsub K N x y)) (fst x -_E fst y)) := (refl (fst x -_E fst y)) ;
 Schema pair_from_parts (x : PairOf K E F) : (Id (PairOf K E F) (sumAdd (vecs E) (vecs F) (vpair K E F (fst x) 0_F) (vpair K E F 0_E (snd x))) x) :=
   (sum_pair_eq (vecs E) (vecs F) (sumAdd (vecs E) (vecs F) (vpair K E F (fst x) 0_F) (vpair K E F 0_E (snd x))) x (eq_trans (gcomm (vecs E) (fst x) 0_E) (gzero_left (vecs E) (fst x))) (gzero_left (vecs F) (snd x))) ;
 Schema first_parts_sum (x y : Vec E) : (Id (PairOf K E F) (sumAdd (vecs E) (vecs F) (vpair K E F x 0_F) (vpair K E F y 0_F)) (vpair K E F (x +_E y) 0_F)) :=
@@ -58,7 +58,7 @@ let a1 := (fn (i : Nat) (t : Scalar) => appendedAxis K E ax i t) ;
 Section (h : HasCoordinates K E r co ax) ;
 Schema first_case_of_difference (x y : PairOf K E (fieldNormed K)) : c1 zero (nsub K N x y) = c1 zero x - c1 zero y := (second_of_difference K E (fieldNormed K) x y) ;
 Schema later_case_of_difference (i : Nat) (x y : PairOf K E (fieldNormed K)) : c1 (succ i) (nsub K N x y) = c1 (succ i) x - c1 (succ i) y :=
-  (eq_trans (eq_map (y1. co i y1) (first_of_difference K E (fieldNormed K) x y)) ((fst (fst h)) i (fst x) (fst y))) ;
+  (eq_trans (eq_map (y1. co i y1) (first_part_of_difference K E (fieldNormed K) x y)) ((fst (fst h)) i (fst x) (fst y))) ;
 Schema next_difference : DifferenceLaw K N (succ r) c1 a1 :=
   (fn (i : Nat) (x y : PairOf K E (fieldNormed K)) => (nat_rec (i. c1 i (nsub K N x y) = c1 i x - c1 i y) (first_case_of_difference K E r co ax h x y) (i. z. (later_case_of_difference K E r co ax h i x y)) i)) ;
 Schema next_within : IsWithinNorm K N (succ r) c1 a1 :=

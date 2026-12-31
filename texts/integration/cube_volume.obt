@@ -70,6 +70,7 @@ End ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema swapped_products (a b c d : Scalar) : a * b + c * d = b * a + d * c := (calc a * b + c * d = b * a + d * c by algebra) ;
+Schema factors_swapped (a b c : Scalar) : a * b * c = a * c * b := (calc a * b * c = a * c * b by algebra) ;
 Schema half_of_two (z : Scalar) : half * (z + z) = z := (eq_trans (calc half * (z + z) = half * z + half * z by algebra) (fhalf_sum K z)) ;
 End ;
 
@@ -120,4 +121,91 @@ Schema strip_from_parts (a b : Scalar) (ja : Has (fn (s : Scalar) => q s * w (s 
         (eq_trans (swapped_products K (q s) (w s) (q (s + (-1))) (w s)) (times_two K H iH s))))) ;
 Schema unit_strip_total : Has w 1 :=
   (exists_elim (a. ja. (exists_elim (b. jb. (strip_from_parts em K complete J v cl un ul H iH a b ja jb)) (tent_times_strip em K complete J v cl un ul H iH 1))) (tent_times_strip em K complete J v cl un ul H iH 0)) ;
+End ;
+
+# ---- products ----
+Section (K : OrderedField) (F : NormedSpace K) (c : (Pi (i : Nat) (x : (el (vecs F))) -> (rel (ring K)))) ;
+open normed_signs K ;
+Schema at_origin (dif : (Forall (i : Nat) (x y : Vec F) -> c i (x -_F y) = c i x - c i y)) (i : Nat) : c i 0_F = 0 :=
+  (eq_trans (eq_map (x. c i x) (eq_sym (calc 0_F -_F 0_F =_F 0_F by algebra))) (eq_trans (dif i 0_F 0_F) (calc c i 0_F - c i 0_F = 0 by algebra))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+  (cj : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (uj : UniqueChoice (el (vecs F)) (rel (ring K)))
+  (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (iH : IsIndicator K (rel (ring K)) (fn (s : (rel (ring K))) => (fle K (rzero (ring K)) s)) H) (c : (Pi (i : Nat) (x : (el (vecs F))) -> (rel (ring K)))) ;
+open normed_signs K ;
+let Meas := (fn (f : NumFun K (Vec F)) => IsMeasurable K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J f) ;
+Section (dif : (Forall (i : Nat) (x y : Vec F) -> c i (x -_F y) = c i x - c i y)) (cont : (Forall (i : Nat) -> IsContinuousMap K F (fieldNormed K) (c i))) ;
+# The lemmas of cube_weights.obt with no axes: d = 0.
+Schema factors_measurable (m : Nat) : Meas (boxWeight K F c H m) := (box_measurable em K complete F J S cj un uj zero c (fn (i : Nat) (t : Scalar) => 0_F) H iH dif cont (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) zero)) (t : Scalar) => (false_elim (c i 0_F = t) ((succ_not_zero (nadd i k)) h))) (fn (i k : Nat) (t : Scalar) => (at_origin K F c dif (succ (nadd i k)))) (fn (i k : Nat) (t : Scalar) => (at_origin K F c dif i)) m) ;
+Schema factor_measurable (i : Nat) : Meas (fn (x : Vec F) => strip K H 1 (c i x)) := (strip_measurable em K complete F J S cj un uj zero c (fn (i : Nat) (t : Scalar) => 0_F) H iH dif cont (fn (i k : Nat) (h : (Id Nat (succ (nadd i k)) zero)) (t : Scalar) => (false_elim (c i 0_F = t) ((succ_not_zero (nadd i k)) h))) (fn (i k : Nat) (t : Scalar) => (at_origin K F c dif (succ (nadd i k)))) (fn (i k : Nat) (t : Scalar) => (at_origin K F c dif i)) i 1) ;
+End ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (iH : IsIndicator K (rel (ring K)) (fn (s : (rel (ring K))) => (fle K (rzero (ring K)) s)) H) (co : (Pi (i : Nat) (x : (el (vecs E))) -> (rel (ring K)))) ;
+open normed_signs K ;
+let Two := (normedProduct K E (fieldNormed K)) ;
+let w := (fn (s : Scalar) => strip K H 1 s) ;
+Schema box_nonnegative (m : Nat) : (Forall (x : Vec E) -> 0 <= (boxWeight K E co H m) x) :=
+  (nat_rec (m. (Forall (x : Vec E) -> 0 <= (boxWeight K E co H m) x)) (fn (x : Vec E) => (fst (fzero_lt_one K))) (m. o. (fn (x : Vec E) => (fmul_nonneg (o x) (strip_nonneg K H iH (co m x))))) m) ;
+Schema box_of_first (m : Nat) : (Forall (p : (PairOf K E (fieldNormed K))) -> (boxWeight K Two (fn (i : Nat) (p : (PairOf K E (fieldNormed K))) => co i (fst p)) H m) p = (boxWeight K E co H m) (fst p)) :=
+  (nat_rec (m. (Forall (p : (PairOf K E (fieldNormed K))) -> (boxWeight K Two (fn (i : Nat) (p : (PairOf K E (fieldNormed K))) => co i (fst p)) H m) p = (boxWeight K E co H m) (fst p)))
+    (fn (p : (PairOf K E (fieldNormed K))) => refl 1) (m. o. (fn (p : (PairOf K E (fieldNormed K))) => (eq_map (z. z * w (co m (fst p))) (o p)))) m) ;
+Schema box_of_pair (m : Nat) : (Forall (p : (PairOf K E (fieldNormed K))) -> (boxWeight K E co H m) (fst p) * w (snd p) = (boxWeight K Two (fn (i : Nat) (p : (PairOf K E (fieldNormed K))) => appendedCoordinate K E co i p) H (succ m)) p) :=
+  (nat_rec (m. (Forall (p : (PairOf K E (fieldNormed K))) -> (boxWeight K E co H m) (fst p) * w (snd p) = (boxWeight K Two (fn (i : Nat) (p : (PairOf K E (fieldNormed K))) => appendedCoordinate K E co i p) H (succ m)) p))
+    (fn (p : (PairOf K E (fieldNormed K))) => refl (1 * w (snd p)))
+    (m. o. (fn (p : (PairOf K E (fieldNormed K))) => (eq_trans (factors_swapped K ((boxWeight K E co H m) (fst p)) (w (co m (fst p))) (w (snd p))) (eq_map (z. z * w (co m (fst p))) (o p))))) m) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E I)
+  (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (T : BumpIntegral K (fieldNormed K) J) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (el (vecs E)) (rel (ring K))))) (un : UniqueChoice Nat (rel (ring K)))
+  (ux : UniqueChoice (el (vecs E)) (rel (ring K))) (uq : UniqueChoice (XYPairs (el (vecs E)) (rel (ring K))) (rel (ring K)))
+  (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (iH : IsIndicator K (rel (ring K)) (fn (s : (rel (ring K))) => (fle K (rzero (ring K)) s)) H)
+  (r : Nat) (co : (Pi (i : Nat) (x : (el (vecs E))) -> (rel (ring K)))) (ax : (Pi (i : Nat) (t : (rel (ring K))) -> (el (vecs E)))) (h : HasCoordinates K E r co ax) ;
+open normed_signs K ;
+let Two := (normedProduct K E (fieldNormed K)) ;
+let Pt := (XYPairs (Vec E) Scalar) ;
+let Bump2 := (fn (f : NumFun K Pt) => IsBump K Two f) ;
+let I2 := (fn (f : NumFun K Pt) => iterated K (Vec E) Scalar I J f) ;
+let S2 := (bump_product K E (fieldNormed K) I S J T) ;
+let w := (fn (s : Scalar) => strip K H 1 s) ;
+let both1 := (next_has_coordinates K E r co ax h) ;
+let co2 := (fn (i : Nat) (p : Pt) => appendedCoordinate K E co i p) ;
+let ax2 := (fn (i : Nat) (t : Scalar) => appendedAxis K E ax i t) ;
+let co1 := (fn (i : Nat) (p : Pt) => co i (fst p)) ;
+Schema later_difference (i : Nat) (x y : Vec Two) : co1 i (x -_Two y) = co1 i x - co1 i y := (eq_trans (eq_map (z. co i z) (first_part_of_difference K E (fieldNormed K) x y)) ((fst (fst h)) i (fst x) (fst y))) ;
+Schema later_continuous (i : Nat) : IsContinuousMap K Two (fieldNormed K) (co1 i) := (first_continuous K E (fieldNormed K) (co i) (coordinate_continuous K E r co ax h i)) ;
+Schema all_difference (i : Nat) (x y : Vec Two) : co2 i (x -_Two y) = co2 i x - co2 i y := ((fst (fst both1)) i x y) ;
+Schema all_continuous (i : Nat) : IsContinuousMap K Two (fieldNormed K) (co2 i) := (coordinate_continuous K Two (succ r) co2 ax2 both1 i) ;
+Schema pairs_integral : BumpIntegral K Two I2 := S2 ;
+Schema box_measurable_as (c : (Pi (i : Nat) (p : Pt) -> Scalar)) (dif : (Forall (i : Nat) (x y : Vec Two) -> c i (x -_Two y) = c i x - c i y)) (cont : (Forall (i : Nat) -> IsContinuousMap K Two (fieldNormed K) (c i))) (f : NumFun K Pt) (e : (Forall (p : Pt) -> (boxWeight K Two c H r) p = f p)) : IsMeasurable K Pt Bump2 I2 f :=
+  (measurable_same em K complete Pt Bump2 I2 (pairs_integral em K complete E I S J T cc un ux uq H iH r co ax h) (boxWeight K Two c H r) (factors_measurable em K complete Two I2 (pairs_integral em K complete E I S J T cc un ux uq H iH r co ax h) cc un uq H iH c dif cont r) f e) ;
+Schema first_box_measurable : IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => (boxWeight K E co H r) (fst p)) :=
+  (box_measurable_as em K complete E I S J T cc un ux uq H iH r co ax h co1 (fn (i : Nat) (x y : Vec Two) => (later_difference em K complete E I S J T cc un ux uq H iH r co ax h i x y)) (fn (i : Nat) => (later_continuous em K complete E I S J T cc un ux uq H iH r co ax h i)) (fn (p : Pt) => (boxWeight K E co H r) (fst p)) (box_of_first K E H iH co r)) ;
+Schema last_strip_measurable : IsMeasurable K Pt Bump2 I2 (fn (p : Pt) => w (snd p)) :=
+  (factor_measurable em K complete Two I2 (pairs_integral em K complete E I S J T cc un ux uq H iH r co ax h) cc un uq H iH co2 (fn (i : Nat) (x y : Vec Two) => (all_difference em K complete E I S J T cc un ux uq H iH r co ax h i x y)) (fn (i : Nat) => (all_continuous em K complete E I S J T cc un ux uq H iH r co ax h i)) zero) ;
+Schema next_cube_total (j : IntegralIs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I (boxWeight K E co H r) 1) (l : IntegralIs K Scalar (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) J w 1) : IntegralIs K Pt Bump2 I2 (boxWeight K Two co2 H (succ r)) 1 :=
+  (integral_is_same em K complete Pt Bump2 I2 S2 (fn (p : Pt) => (boxWeight K E co H r) (fst p) * w (snd p)) 1
+    (transport (z. IntegralIs K Pt Bump2 I2 (fn (p : Pt) => (boxWeight K E co H r) (fst p) * w (snd p)) z) (calc 1 * 1 = 1 by algebra)
+      (weight_on_pairs em K complete E (fieldNormed K) I S J T cc un ux uq (boxWeight K E co H r) w (box_nonnegative K E H iH co r) (fn (s : Scalar) => strip_nonneg K H iH s) 1 1 j l (first_box_measurable em K complete E I S J T cc un ux uq H iH r co ax h) (last_strip_measurable em K complete E I S J T cc un ux uq H iH r co ax h)))
+    (boxWeight K Two co2 H (succ r)) (box_of_pair K E H iH co r)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (J : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K J)
+  (cl : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (ul : UniqueChoice (rel (ring K)) (rel (ring K)))
+  (cns : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (uxs : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K))))
+  (H : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (iH : IsIndicator K (rel (ring K)) (fn (s : (rel (ring K))) => (fle K (rzero (ring K)) s)) H) ;
+open normed_signs K ;
+let S := (line_integral_laws em K complete J v) ;
+let Zero := (normedPower K zero) ;
+Schema constant_on_point : IsBump K (normedPower K zero) (fn (x : Vec (normedPower K zero)) => 1) :=
+  (make_bump K (normedPower K zero) (fn (x : Vec (normedPower K zero)) => 1) 0 1 (fle_refl K 0) (fst (fzero_lt_one K)) (fn (x y : Vec Zero) => (fle_of_eq (eq_trans (self_distance K (fieldNormed K) 1) (calc 0 = 0 * |x -_Zero y|_Zero by algebra))))
+    (fn (x : Vec (normedPower K zero)) (h : 1 <= 0) => (false_elim (1 = 0) (flt_not_le K 0 1 (fzero_lt_one K) h)))) ;
+# The unit cube of K^n has the volume 1.
+# Example: J the usual integral. Counterexample: J twice the usual integral, for n > 0.
+abbrevFm IsUnitVolume (n : Nat) := (IntegralIs K (Vec (normedPower K n)) (fn (f : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) f) (powerIntegral K J n) (boxWeight K (normedPower K n) (powerCoordinate K n) H n) 1) ;
+Schema unit_cube_total (n : Nat) : IsUnitVolume em K complete J v cl un ul cns uxs H iH n :=
+  (nat_rec (n. IsUnitVolume em K complete J v cl un ul cns uxs H iH n)
+    (integral_is_simple em K complete (Vec (normedPower K zero)) (fn (f : NumFun K (Vec (normedPower K zero))) => IsBump K (normedPower K zero) f) (powerIntegral K J zero) (power_integral K J S zero) (fn (x : Vec (normedPower K zero)) => 1) (constant_on_point em K complete J v cl un ul cns uxs H iH))
+    (n. o. (next_cube_total em K complete (normedPower K n) (powerIntegral K J n) (power_integral K J S n) J S (cns (succ n)) un (uxs n) (uxs (succ n)) H iH n (powerCoordinate K n) (powerAxis K n) (power_has_coordinates K n) o (unit_strip_total em K complete J v cl un ul H iH))) n) ;
 End ;

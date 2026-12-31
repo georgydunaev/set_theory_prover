@@ -5,11 +5,13 @@
 #   side N           the function that is 1 on the cube 0 <= c(i, g) < N, i < r, of K^r and 0 elsewhere (largeBox, cube_tiles.obt)
 #   A(i, z)          the integral of p_z(t, g, g) over g in the cube with side i + 1, so the trace of e^(-t H_z) cut to this cube (heat_trace_sum.obt)
 # Proved:
-# - heat_trace_limit: for almost every z, A(i, z) / (i + 1)^r tends to (the volume of the unit cube) L. In heat_trace.obt this is proved only for the mean over z.
+# - heat_trace_limit: for almost every z, A(i, z) / (i + 1)^r tends to (the volume of the unit cube) L. In heat_trace.obt this is proved only for the mean over z;
+# - heat_trace_per_volume: the volume of the unit cube is 1, so for almost every z the trace on the cube with side i + 1, divided by its volume (i + 1)^r, tends to L.
 use "heat_trace.obt" ;
 use "cube_limit.obt" ;
 use "../integration/power_translation.obt" ;
 use "../integration/null_slices.obt" ;
+use "../integration/cube_volume.obt" ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
@@ -86,6 +88,14 @@ Schema heat_trace_limit (pr : SimpleProducts K Om LO) (erg : IsErgodicFor em K c
     (fn (f : NumFun K X) (R : Scalar) (j : IntegralIs K X Bump Whole f R) (c : X) => (power_integral_translated em K complete J v r f R j c))
     l co axs (coordinates_here em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH) Hs iH cn pr erg T jT A
     (fn (j : Nat) (z : Om) => (integral_is_same em complete simple (av j z) (fn (g : X) => (eq_map (y. (side (succ j)) g * y) (orbit_diagonal em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 g z)))))) ;
+Schema unit_volume_here : IntegralIs K X Bump Whole (boxWeight K F co Hs (succ l)) 1 :=
+  (transport Nat (m. IntegralIs K X Bump Whole (boxWeight K F co Hs m) 1) r (succ l) (eq_sym er) (unit_cube_total em K complete J v cl un ux cns uxs Hs iH r)) ;
+Schema heat_trace_per_volume (pr : SimpleProducts K Om LO) (erg : IsErgodicFor em K complete Om LO E SO (fn (S1 : (Pi (x : Om) -> Om)) => (Exists (u : Vec F) * (Forall (x : Om) -> (Id Om ((act u) x) (S1 x))))))
+    (L : Scalar) (iL : IntegralIs K Om LO E k L)
+    (A : (Pi (j : Nat) -> NumFun K Om)) (av : (Forall (j : Nat) (z : Om) -> IntegralIs K X Bump Whole (fn (g : X) => (side (succ j)) g * diag z t g) ((A j) z))) :
+    IsNull K Om LO E (fn (z : Om) => Not (TendsTo K (fn (j : Nat) => inv (cubeSize K (succ l) (succ j)) * (A j) z) L)) :=
+  (transport (y. IsNull K Om LO E (fn (z : Om) => Not (TendsTo K (fn (j : Nat) => inv (cubeSize K (succ l) (succ j)) * (A j) z) y))) (calc 1 * L = L by algebra)
+    (heat_trace_limit em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH pr erg L iL 1 (unit_volume_here em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH) A av)) ;
 End ;
 End ;
 End ;
