@@ -85,6 +85,11 @@ struct
        not use that library *)
     type surroundings = {library : library, use : string -> string option, home : string -> string -> string option}
 
+    (* the reasons that a library adds: the word before "by", and the search *)
+    type search = {known : cond list, opening : string list} -> K.thm list -> expr -> K.thm
+    val added_reasons : (string * search) list ref = ref []
+    fun add_reason (word, search) = (Libraries.give "reason" word; added_reasons := (word, search) :: !added_reasons)
+
     exception Shown of U.proof                          (* the goal of a block is proved *)
     fun read_in ({library, use, home} : surroundings) text : entry list =
       let
@@ -344,16 +349,24 @@ struct
                 fun argument () = if taken (Mark "_") then NONE else SOME (an_expression term)
               in if taken (Mark "[") then U.specialize known (list_of argument "]") p else p end
             (* the reason, or the proof, of goal *)
+            fun added_reason () = after () = Name "by" andalso (case now () of Name s => isSome (lookup s (!added_reasons)) | _ => false)
             fun because goal =
-              if taken (Name "by") then
+              if word "by" then by_facts reason goal
+              else if word "proof" then block goal
+              else case (now (), after ()) of
+                  (Name s, Name "by") =>
+                    (case lookup s (!added_reasons) of
+                       SOME search => (must_see "reason" s; ignore (next ()); by_facts (U.searched search known) goal)
+                     | NONE => fail ("no reason " ^ s ^ " by; a library may give it"))
+                | _ => fail ("by or proof expected, but there is " ^ shown (now ()))
+            and by_facts search goal =
                 let
+                  val _ = take (Name "by")
                   fun ends () = mark ";" orelse word "opening" orelse List.exists at [Mark "=", Mark "-->", Mark "<-->"]
                   fun facts () = let val p = fact () in if taken (Mark ",") then p :: facts () else [p] end
                   val ps = if ends () then [] else facts ()
                   fun names () = case now () of Name _ => let val s = name () in s :: names () end | _ => []
-                in reason (if taken (Name "opening") then names () else []) ps goal end
-              else if word "proof" then block goal
-              else fail ("by or proof expected, but there is " ^ shown (now ()))
+                in search (if taken (Name "opening") then names () else []) ps goal end
             and enter (s, p) =
               if isSome (lookup s (!proved)) then fail ("two steps " ^ s) else proved := (s, p) :: !proved
             and labelled () = let val s = name () val _ = take_mark ":" in (s, an_expression formula) end
@@ -487,7 +500,7 @@ struct
                     let val s = name () val _ = if is_symbol s then fail (s ^ " is a symbol") else take_mark ":=" val t = an_expression term
                     in abbreviations := (s, t) :: !abbreviations; SOME (goal, close) end
                 | "show" =>
-                    let val p = if word "by" orelse word "proof" then goal else an_expression formula
+                    let val p = if word "by" orelse word "proof" orelse added_reason () then goal else an_expression formula
                     in if p = goal then raise Shown (because goal) else fail ("to prove is " ^ to_prove ()) end
                 | "cases" =>
                     let

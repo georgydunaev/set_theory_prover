@@ -17,6 +17,7 @@ use "mktds/mktds_theory_files.ML";
 use "mktds/library.mktds";
 use "mktds/mktds_prover.ML";
 use "mktds/mktds_proof_codes.ML";
+use "mktds/mktds_coded_reasons.ML";
 use "mktds/mktds_proof_steps.ML";
 use "mktds/mktds_selector_proofs.ML";
 use "mktds/mktds_set_induction.ML";

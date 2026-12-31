@@ -149,6 +149,9 @@ or one of the last four rules of Definition~\ref{def:steps}. \code{f[t, \_, u]} 
 \end{definition}
 The program looks for the uses of the rules, with propositional logic, the rules for quantifiers and for equality, the comprehension axioms, and that an element of a class is a set. It knows nothing else: no theorem and no definition is used that
 the step does not name. It finds the terms for the quantifiers of a fact by comparing the fact with what is known. When it gives up, it shows what is known in the case that stays open. That a step is refused does not mean that it is wrong.
+
+\begin{definition}[Steps inside a coded theory] \code{derived by $f_1$, \dots, $f_n$ opening $s_1$ \dots\ $s_m$} is a reason for $\ab{Proves}(d,q)$, in files that use \code{mktds/mktds\_coded\_reasons.ML}. It says that $q$ follows by classical propositional logic from the formulas $p$ for which a fact says $\ab{Proves}(d,p)$ or $p\in d$. The facts must also say $\ab{isTheory}(d)$, and that the parts of the formulas are sets.
+\end{definition}
 For example, transitivity of the subclass relation:
 \begin{verbatim}
 fix a, b, c;

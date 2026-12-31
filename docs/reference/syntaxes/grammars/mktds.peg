@@ -25,7 +25,7 @@ block       <- 'fix' taken (',' taken)* / 'assume' name (':' formula)? / 'suppos
              / 'show' (because / formula because) / 'cases' (given / fact) (';' 'case' label because)*
 taken       <- name ('with' name)?
 label       <- name ':' formula
-because     <- 'by' (!'opening' fact (',' fact)*)? ('opening' name+)? / proof
+because     <- 'derived'? 'by' (!'opening' fact (',' fact)*)? ('opening' name+)? / proof
 fact        <- cited / name ('[' (argument (',' argument)*)? ']')?
 argument    <- '_' / term
 rule        <- 'assume' given / ('impI' / 'notI') given name

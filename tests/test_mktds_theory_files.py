@@ -15,6 +15,7 @@ REFL = 'theorem {0} "x is x" : x = x\nproof\n  done = axiom refl [T := (x)];\nqe
 CITE = 'theorem {0} "" : x = x\nproof\n  done = theorem {1};\nqed done;\n'
 SELF = 'theorem {0} "" : {1} = {1} proof done = axiom refl [T := ({1})]; qed done;\n'
 THEORY = "theory MKTDS;\n"
+CODED = THEORY + 'use "mktds/mktds_coded_reasons.ML";\n'
 
 
 def block(statement, proof):
@@ -102,6 +103,51 @@ scheme s3 "" : (forall x. P --> Q) --> (forall x. P) --> (forall x. Q) proof ass
     "wrong_last.mktds": (block("isSet(x) --> x = x", "assume h; qed h; theorem u : Bot proof"), "to prove is x = x"),
     "wrong_case.mktds": (block("a = b \\/ a = c --> a = b", "assume h; cases h; case l : a = b by l; case r : a = c by r;"), "does not follow"),
     "wrong_label.mktds": (block("isSet(x) --> isSet(y) --> x = x", "assume h; assume h; show by;"), "two steps h"),
+    # ---- steps inside a coded theory ----
+    "coded.mktds": (CODED + """theorem chained "" :
+  forall d. forall a set. forall b set. forall c set. isTheory(d) /\\ Proves(d, code_imp(a, b)) /\\ Proves(d, code_imp(b, c)) --> Proves(d, code_imp(a, c))
+proof
+  fix d, a with a_set, b with b_set, c with c_set;
+  assume h;
+  show derived by h, a_set, b_set, c_set;
+qed;
+theorem turned "" :
+  forall d. forall a set. forall b set. isTheory(d) --> (Proves(d, code_imp(a, b)) <--> Proves(d, code_imp(code_neg(b), code_neg(a))))
+proof
+  fix d, a with a_set, b with b_set;
+  assume t;
+  have there : Proves(d, code_imp(a, b)) --> Proves(d, code_imp(code_neg(b), code_neg(a)))
+  proof assume h; show derived by t, h, a_set, b_set; qed;
+  have back : Proves(d, code_imp(code_neg(b), code_neg(a))) --> Proves(d, code_imp(a, b))
+  proof assume h; show derived by t, h, a_set, b_set; qed;
+  show by there, back;
+qed;
+theorem peirce "" : forall d. forall a set. forall b set. isTheory(d) --> Proves(d, code_imp(code_imp(code_imp(a, b), a), a))
+proof
+  fix d, a with a_set, b with b_set; assume t; show derived by t, a_set, b_set;
+qed;
+theorem inconsistent "" : forall d. isTheory(d) /\\ (exists a. Proves(d, a) /\\ Proves(d, code_neg(a))) --> ~ isConsistent(d)
+proof
+  fix d; assume h;
+  obtain a with a1 : Proves(d, a), a2 : Proves(d, code_neg(a)) by h;
+  have no : Proves(d, code_bot) derived by h, a1, a2;
+  show by no opening isConsistent;
+qed;
+theorem cases_in "" : forall d. forall a set. forall b set. isTheory(d) /\\ Proves(d, code_imp(a, b)) /\\ Proves(d, code_imp(code_neg(a), b)) --> b in {x | Proves(d, x)}
+proof
+  fix d, a with a_set, b with b_set; assume h;
+  have r : Proves(d, b) derived by h, a_set, b_set;
+  show by r, b_set;
+qed;
+""", None),
+    "coded_converse.mktds": (CODED + 'theorem c1 "" : forall d. forall a set. forall b set. isTheory(d) /\\ Proves(d, code_imp(a, b)) --> Proves(d, code_imp(b, a)) '
+                             'proof fix d, a with a_set, b with b_set; assume h; show derived by h, a_set, b_set; qed;', "code_imp(b, a) is no consequence"),
+    "coded_other.mktds": (CODED + 'theorem c2 "" : forall d. forall e. forall a. isTheory(d) /\\ Proves(e, a) --> Proves(d, a) '
+                          'proof fix d, e, a; assume h; show derived by h; qed;', "a is no consequence"),
+    "coded_theory.mktds": (CODED + 'theorem c3 "" : forall d. forall a set. Proves(d, code_imp(a, a)) proof fix d, a with s; show derived by s; qed;', "a fact is missing: isTheory(d)"),
+    "coded_set.mktds": (CODED + 'theorem c4 "" : forall d. forall a. isTheory(d) --> Proves(d, code_imp(a, a)) proof fix d, a; assume h; show derived by h; qed;', "a fact is missing: isSet(a)"),
+    "coded_unseen.mktds": (block("x = x", "show derived by;"), "derived is given by mktds/mktds_coded_reasons.ML"),
+    "no_reason.mktds": (block("x = x", "have h : x = x guessed by;"), "no reason guessed by"),
     "inner_name.mktds": (block("x = x", "have h : x = x proof have k : x = x by; show by k; qed; show by k;"), "no step, theorem or axiom without metavariables k"),
     "not_finished.mktds": (block("isSet(x) --> x = x", "assume h;"), "a name expected, but there is ;"),
     "def_theorem.mktds": (THEORY + 'use "DIR/base.mktds";\ndefinition same "" : empty_class;', "same is declared before"),

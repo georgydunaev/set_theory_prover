@@ -10,6 +10,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_print.ML` | formulas and side conditions as text | no, but a wrong display would mislead a reader |
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
 | `mktds_reasons.ML` | the reason `by` of `.mktds` files: a step from the facts named | no |
+| `mktds_coded_reasons.ML` | the reason `derived by` of `.mktds` files: a step inside a coded theory | no |
 | `mktds_schemes.ML` | a scheme that uses a scheme, with the side conditions derived | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
 | `mktds_set_facts.ML` | sets, pairs and the empty class, for the side conditions (`mktds_side_conditions.ML`) | no |

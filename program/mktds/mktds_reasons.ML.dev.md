@@ -12,3 +12,10 @@ What the word means for an author: `docs/reference/syntaxes/mktds_file_syntax.te
 - `[WHY]` A new use of a scheme (`MKTDSSchemes.instance`) searches again, for the instance. The search sees the instance with the conditions of the using scheme, so it needs no record.
 - `[WHY]` Regularity and other facts whose variable stands only below a quantifier cannot be matched: give the term, `regularity[complement(c)]`.
 - Not built: induction, arithmetic, and unification of terms that contain class terms with other names of bound variables (use `extensionality`).
+
+## mktds_coded_reasons.ML: the reason `derived by`
+
+- "d proves q, because d proves p1 and p2" is the most common step about coded theories. In Standard ML each of them needs a derivation written by hand (`Lam`, `App`, `Hyp`, `Classical` of `mktds_proof_codes.ML`). The search finds the derivation, and `derive` turns it into theorems of the pedestal.
+- `[WHY]` It is a reason of its own and not a part of `by`: it works in the logic of the coded theory, not in that of MKTDS, and the text shows the reader where the one ends and the other begins.
+- `[WHY]` It comes from a library (`MKTDSReader.add_reason`), because the reader stands below the definitions of coded proofs. A file that writes `derived by` uses that library. Later libraries can add reasons in the same way, say for equations of PA.
+- `[WHY]` The search is complete for classical propositional logic: it uses an assumption only when it ends with the goal, and else assumes the negation of the goal. A sequence of assumptions and goal that repeats is left. So "no consequence" in a refusal is a fact, unless the work limit is reached, which has a message of its own.
