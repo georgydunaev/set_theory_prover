@@ -314,6 +314,8 @@ functional_analysis/essential_selfadjoint | Essentially self-adjoint operators
 functional_analysis/weak_unitary_group | Weakly continuous groups of unitary operators
 functional_analysis/invariant_core | Invariant domains are cores
 functional_analysis/unitary_core | Cores of self-adjoint operators
+functional_analysis/product_of_semigroups | The product formula for the contraction semigroups of two unbounded operators
+functional_analysis/product_of_groups | The product formula for the unitary groups of two self-adjoint operators
 functional_analysis/compact_operator | Compact operators
 functional_analysis/compact_eigenvalue | Eigenvalues of a compact symmetric operator
 functional_analysis/compact_spectrum | The spectrum of a compact symmetric operator
