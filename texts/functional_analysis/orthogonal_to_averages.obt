@@ -50,8 +50,28 @@ Section (E : InnerProductSpace) ;
 open inner_signs E ;
 Schema three_parts_replaced (a a' b b' c c' : Vec) (t : Real) (h : a = a') (k : b = b') (l : c = c') (e : a' = complex 1_R \Scaling b' + complex t \Scaling c') : a = complex 1_R \Scaling b + complex t \Scaling c :=
   (calc a = a' by h = complex 1_R \Scaling b' + complex t \Scaling c' by e = complex 1_R \Scaling b + complex t \Scaling c' by sym k = complex 1_R \Scaling b + complex t \Scaling c by sym l) ;
+Schema orthogonal_to_multiple (x v : Vec) (b : Complex) (h : inner x v =_C 0_C) : inner x (b \Scaling v) =_C 0_C :=
+  (eq_trans Complex (inner x (b \Scaling v)) (b *_C inner x v) 0_C (ip_scale_right E b x v) (eq_trans Complex (b *_C inner x v) (b *_C 0_C) 0_C (eq_map Complex Complex (w. b *_C w) (inner x v) 0_C h) (ring_mul_zero (cf_ring (field_of E)) b))) ;
+Schema both_zero_sum (c d : Complex) (h : c =_C 0_C) (k : d =_C 0_C) : c +_C d =_C 0_C := (calc c +_C d =_C 0_C +_C d by h =_C 0_C +_C 0_C by k =_C 0_C by algebra) ;
+Schema nothing_orthogonal (x v w : Vec) (h : inner x v =_C 0_C) : inner x (w - v) =_C inner x w :=
+  (calc inner x (w - v) =_C inner x w -_C inner x v by inner_sub_right E x w v =_C inner x w -_C 0_C by h at inner x v =_C inner x w by algebra) ;
+Schema orthogonal_two (x v w : Vec) (b d : Complex) (h : inner x v =_C 0_C) (k : inner x w =_C 0_C) : inner x (b \Scaling v + d \Scaling w) =_C 0_C :=
+  (eq_trans Complex (inner x (b \Scaling v + d \Scaling w)) (inner x (b \Scaling v) +_C inner x (d \Scaling w)) 0_C (ip_add_right E x (b \Scaling v) (d \Scaling w))
+    (both_zero_sum E (inner x (b \Scaling v)) (inner x (d \Scaling w)) (orthogonal_to_multiple E x v b h) (orthogonal_to_multiple E x w d k))) ;
 Schema time_part_apart (p b y : Vec) (h : p = complex 1_R \Scaling b + y) : y = p - b :=
   (calc y = (b + y) - b by algebra = (complex 1_R \Scaling b + y) - b by sym scale_one E b = p - b by sym h) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema four_nonneg_sum (s : Scalar) (s0 : 0 <= s) : 0 <= s + s + (s + s) := (fadd_nonneg K (s + s) (s + s) (fadd_nonneg K s s s0 s0) (fadd_nonneg K s s s0 s0)) ;
+Schema square_share (I q s : Scalar) (I0 : 0 < I) (e : Scalar) (h : I * I * q <= s * (I * (e + e) * (I * (e + e)))) : q <= s * ((e + e) * (e + e)) :=
+  (fle_cancel_left_factor K (I * I) q (s * ((e + e) * (e + e))) (fst (fmul_pos K I I I0 I0)) (fpos_ne_zero K (I * I) (fmul_pos K I I I0 I0))
+    (calc I * I * q <= s * (I * (e + e) * (I * (e + e))) by h = I * I * (s * ((e + e) * (e + e))) by algebra)) ;
+Schema small_error_exists (s z : Scalar) (s0 : 0 <= s) (z0 : 0 < z) : (Exists (e : Scalar) * Both (0 < e) (s * ((e + e) * (e + e)) <= z)) :=
+  (exists_elim (t. i. exists_intro (e. Both (0 < e) (s * ((e + e) * (e + e)) <= z)) t (both (0 < t) (s * ((t + t) * (t + t)) <= z) (fst i)
+    (calc s * ((t + t) * (t + t)) = (s + s + (s + s)) * t * t by algebra <= (s + s + (s + s)) * t * 1 by fmul_le K t 1 ((s + s + (s + s)) * t) (fmul_nonneg K (s + s + (s + s)) t (four_nonneg_sum K s s0) (fst (fst i))) (fst (snd i))
+      = (s + s + (s + s)) * t by algebra <= z by snd (snd i)))) (step_factor_small K (s + s + (s + s)) z (four_nonneg_sum K s s0) z0)) ;
 End ;
 
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n)
@@ -85,4 +105,32 @@ Schema position_moves (f g : RealFun) (gf : Good f) (gg : Good g) (z : Vec) (t :
   (three_parts_replaced E ((Phi f) ((U t) ((Phi (R1 g)) z))) ((Phi (fn (r : Real) => f r *_R ((r +_R t) *_R g (r +_R t)))) ((U t) z))
       ((Phi (R1 f)) ((U t) ((Phi g) z))) ((Phi (fn (r : Real) => r *_R f r *_R g (r +_R t))) ((U t) z)) ((Phi f) ((U t) ((Phi g) z))) ((Phi (fn (r : Real) => f r *_R g (r +_R t))) ((U t) z)) t
       (window_as_one em E hs n nq U gU Phi a mv f (R1 g) gf (position_good Reals g gg) z t) (window_as_one em E hs n nq U gU Phi a mv (R1 f) g (position_good Reals f gf) gg z t) (window_as_one em E hs n nq U gU Phi a mv f g gf gg z t) (position_split em E hs n nq U gU Phi a mv f g gf gg t ((U t) z))) ;
+# u is a curve f(Q) U(t) g(Q) z.
+# Example: u(t) = f(r) g(r + t) z(r + t) in L^2 of the line.
+# Counterexample: u(t) = t v with v ≠ 0, as it is not 0 for large t.
+abbrevFm IsWindowCurve (u : Path Reals Nm) := (Exists (f : RealFun) * (Exists (g : RealFun) * (Exists (z : Vec) * Both (Both (Good f) (Good g)) (Forall (t : Real) -> u t = (Phi f) ((U t) ((Phi g) z)))))) ;
+let Fam := (fn (u : Path Reals Nm) => IsWindowCurve em E hs n nq U gU Phi a mv u) ;
+Schema window_curve_intro (u : Path Reals Nm) (f g : RealFun) (z : Vec) (gf : Good f) (gg : Good g) (e : (Forall (t : Real) -> u t = (Phi f) ((U t) ((Phi g) z)))) : Fam u :=
+  (exists_intro (f. (Exists (g : RealFun) * (Exists (z : Vec) * Both (Both (Good f) (Good g)) (Forall (t : Real) -> u t = (Phi f) ((U t) ((Phi g) z)))))) f (exists_intro (g. (Exists (z : Vec) * Both (Both (Good f) (Good g)) (Forall (t : Real) -> u t = (Phi f) ((U t) ((Phi g) z))))) g (exists_intro (z. Both (Both (Good f) (Good g)) (Forall (t : Real) -> u t = (Phi f) ((U t) ((Phi g) z)))) z (both (Both (Good f) (Good g)) (Forall (t : Real) -> u t = (Phi f) ((U t) ((Phi g) z))) (both (Good f) (Good g) gf gg) e)))) ;
+Schema window_curve_moves (u : Path Reals Nm) (h : Fam u) : (Exists (u1 : Path Reals Nm) * (Exists (u2 : Path Reals Nm) * Both (Both (Fam u1) (Fam u2)) (Forall (t : Real) -> complex t \Scaling u t = u1 t - u2 t))) :=
+  (exists_elim (f. i. exists_elim (g. j. exists_elim (z. k.
+    exists_intro (u1. (Exists (u2 : Path Reals Nm) * Both (Both (Fam u1) (Fam u2)) (Forall (t : Real) -> complex t \Scaling u t = u1 t - u2 t))) (fn (t : Real) => (Phi f) ((U t) ((Phi (R1 g)) z)))
+      (exists_intro (u2. Both (Both (Fam (fn (t : Real) => (Phi f) ((U t) ((Phi (R1 g)) z)))) (Fam u2)) (Forall (t : Real) -> complex t \Scaling u t = (Phi f) ((U t) ((Phi (R1 g)) z)) - u2 t)) (fn (t : Real) => (Phi (R1 f)) ((U t) ((Phi g) z)))
+        (both (Both (Fam (fn (t : Real) => (Phi f) ((U t) ((Phi (R1 g)) z)))) (Fam (fn (t : Real) => (Phi (R1 f)) ((U t) ((Phi g) z))))) (Forall (t : Real) -> complex t \Scaling u t = (Phi f) ((U t) ((Phi (R1 g)) z)) - (Phi (R1 f)) ((U t) ((Phi g) z)))
+          (both (Fam (fn (t : Real) => (Phi f) ((U t) ((Phi (R1 g)) z)))) (Fam (fn (t : Real) => (Phi (R1 f)) ((U t) ((Phi g) z))))
+            (window_curve_intro em E hs n nq U gU Phi a mv (fn (t : Real) => (Phi f) ((U t) ((Phi (R1 g)) z))) f (R1 g) z (fst (fst k)) (position_good Reals g (snd (fst k))) (fn (t : Real) => refl ((Phi f) ((U t) ((Phi (R1 g)) z)))))
+            (window_curve_intro em E hs n nq U gU Phi a mv (fn (t : Real) => (Phi (R1 f)) ((U t) ((Phi g) z))) (R1 f) g z (position_good Reals f (fst (fst k))) (snd (fst k)) (fn (t : Real) => refl ((Phi (R1 f)) ((U t) ((Phi g) z))))))
+          (fn (t : Real) => eq_trans Vec (complex t \Scaling u t) (complex t \Scaling ((Phi f) ((U t) ((Phi g) z)))) ((Phi f) ((U t) ((Phi (R1 g)) z)) - (Phi (R1 f)) ((U t) ((Phi g) z)))
+            (eq_map Vec Vec (v. complex t \Scaling v) (u t) ((Phi f) ((U t) ((Phi g) z))) ((snd k) t))
+            (time_part_apart E ((Phi f) ((U t) ((Phi (R1 g)) z))) ((Phi (R1 f)) ((U t) ((Phi g) z))) (complex t \Scaling ((Phi f) ((U t) ((Phi g) z)))) (position_moves em E hs n nq U gU Phi a mv f g (fst (fst k)) (snd (fst k)) z t)))))) j) i) h) ;
+Section (us : UniqueChoice Real Vec) (cp : CountableChoice (Path Reals Nm)) ;
+Schema window_curve_far (u : Path Reals Nm) (h : Fam u) : (Exists (N : Real) * Both (0_R <=_R N) (Forall (t : Real) (l : N <=_R fabs Reals t) -> u t = 0)) :=
+  (exists_elim (f. i. exists_elim (g. j. exists_elim (z. k. exists_elim (N. l. exists_elim (M. m. exists_intro (N. Both (0_R <=_R N) (Forall (t : Real) (l : N <=_R fabs Reals t) -> u t = 0)) (N +_R M)
+    (both (0_R <=_R N +_R M) (Forall (t : Real) (l : N +_R M <=_R fabs Reals t) -> u t = 0) (fadd_nonneg Reals N M (fst l) (fst m))
+      (fn (t : Real) (o : N +_R M <=_R fabs Reals t) => eq_trans Vec (u t) ((Phi f) ((U t) ((Phi g) z))) 0 ((snd k) t) (window_far_zero em E hs n nq U gU Phi a mv us cp g M m z f N l N (snd (snd (snd l))) t o))))
+    (snd (fst k))) (fst (fst k))) j) i) h) ;
+Schema window_curve_everywhere (u : Path Reals Nm) (h : Fam u) (p q : Real) : CurveContinuous Reals Nm u p q :=
+  (exists_elim (f. i. exists_elim (g. j. exists_elim (z. k. exists_elim (N. l. curve_same_continuous em Reals Nm (fn (t : Real) => (Phi f) ((U t) ((Phi g) z))) u p q (fn (t : Real) => eq_sym Vec (u t) ((Phi f) ((U t) ((Phi g) z))) ((snd k) t))
+    (window_curve_continuous em E hs n nq U gU Phi a mv f N (up f N l) ((Phi g) z) p q)) (fst (fst k))) j) i) h) ;
+End ;
 End ;
