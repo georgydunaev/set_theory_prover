@@ -13,7 +13,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 - primitive recursive selectors: `program/mktds/mktds_tree_programs.ML`;
 - the consistency scheme of PA: `program/mktds/mktds_open_provability.ML`, `program/mktds/mktds_consistency_selector.ML`, `program/mktds/mktds_recursive_selector.ML`;
 - the scheme {¬ x:□⊥} of PA: `program/mktds/mktds_inconsistency_scheme.ML`;
-- towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`;
+- towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`, `program/mktds/mktds_tower_program.ML`;
 - MKTDS seen from inside: `program/mktds/mktds_own_consistency.ML`;
 - PA with one more axiom: `program/mktds/mktds_arithmetic_extensions.ML`;
 - PA with the axioms that a program lists: `program/mktds/mktds_program_runs.ML`, `program/mktds/mktds_listed_provability.ML`, `program/mktds/mktds_listed_consistency.ML`, `program/mktds/mktds_listed_selector.ML`;
@@ -80,6 +80,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Example 3, X ⟶ ¬¬X | `double_negation_selected` | verified in MKTDS, not in PA |
 | Example 4, the union of PA, PA + Con(PA), ... | `proof_in_directed_union`, `proof_in_tower`, `tower_is_consistent` | for any theory d and any added axioms f(0), f(1), ... |
 | the same for the consistency statements of PA | `proof_from_union`, `stage_proves_consistency_before`, `union_is_consistent` | no hypotheses; Con(PA_n) is "PA does not prove A(n) ⟶ ⊥", A(n) the conjunction of the axioms added before |
+| Example 4, the union proves its own consistency scheme, and not its consistency as one formula | `union_has_listing`, `union_proves_consistency_scheme`, `union_does_not_prove_consistency` | no hypotheses; "a proof in the union" is a proof from the axioms that a program lists, for any program p that lists those of the union |
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves that e(x) is provable, form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
 | Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
@@ -146,7 +147,6 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
 The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, which no result here needs.
 
 ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
-The union of the tower is not yet shown to be such a theory as a program lists, which would prove its own scheme (section 4, "PA with infinitely many axioms").
 
 MKTDS as a coded theory: that a formula of it says "is provable in MKTDS" and satisfies the conditions of Hilbert, Bernays and Löb, as
 `provability_is_operator` shows for PA. Its axioms, rules and consistency scheme are there (`program/mktds/mktds_coded_mktds.ML.dev.md`).

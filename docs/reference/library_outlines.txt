@@ -1126,6 +1126,8 @@ mktds/mktds_iterated_consistency | Iterated consistency statements
 A(0) is a theorem of logic, and A(n + 1) says A(n) and that PA with the axiom A(n) is consistent. All of them are true in the standard model.
 mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
+mktds/mktds_tower_program | The union of these theories proves its own consistency scheme
+One program lists the axioms of the union, so section 4.1 of the paper holds for it. The union proves for each number n that "n is no proof of falsity in the union" is provable in the union, and it does not prove its consistency as one formula.
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
 mktds/mktds_element_induction | Induction on the elements of sets

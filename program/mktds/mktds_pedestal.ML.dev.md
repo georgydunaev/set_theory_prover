@@ -140,6 +140,7 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_inconsistency_scheme.ML` | PA proves each instance of 'n is no proof that falsity is provable', and not the scheme (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_iterated_consistency.ML` | the iterated consistency statements of PA are true (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_consistency_tower.ML` | the union of PA, PA + Con(PA), ... is consistent (`mktds_added_axiom.ML.dev.md`) | no |
+| `mktds_tower_program.ML` | a program lists the axioms of the union of PA, PA + Con(PA), ..., which proves its own consistency scheme (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_quoted_language.ML` | the code of a formula of MKTDS, with a symbol for each symbol (`mktds_coded_mktds.ML.dev.md`) | no |
 | `mktds_coded_mktds.ML` | the axioms and rules of MKTDS as a coded theory, read off the pedestal (`mktds_coded_mktds.ML.dev.md`) | no |
 | `mktds_own_consistency.ML` | MKTDS seen from inside, and its own consistency scheme (`mktds_coded_mktds.ML.dev.md`) | no |

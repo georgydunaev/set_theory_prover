@@ -134,6 +134,7 @@ use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iteration.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_tower_program.ML";
 use "mktds/mktds_quoted_language.ML";
 use "mktds/mktds_coded_mktds.ML";
 use "mktds/mktds_own_consistency.ML";
