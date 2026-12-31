@@ -8,7 +8,8 @@
 # - bessel_for_sequences: the sum of the massAlong e x n over n < m is at most |x|^2;
 # - expansion_converges: in a complete space, partAlong e x m tends to x for m to infinity, if only 0 is orthogonal to all e(n);
 # - parseval: under the same premises the sum of all massAlong e x n is |x|^2.
-use "weighted_eigenvectors.obt";
+use "orthonormal_sequences.obt";
+use "../integration/series.obt";
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
