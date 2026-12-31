@@ -95,7 +95,7 @@ Schema heat_trace_per_volume (pr : SimpleProducts K Om LO) (erg : IsErgodicFor e
     (A : (Pi (j : Nat) -> NumFun K Om)) (av : (Forall (j : Nat) (z : Om) -> IntegralIs K X Bump Whole (fn (g : X) => (side (succ j)) g * diag z t g) ((A j) z))) :
     IsNull K Om LO E (fn (z : Om) => Not (TendsTo K (fn (j : Nat) => inv (cubeSize K (succ l) (succ j)) * (A j) z) L)) :=
   (transport (y. IsNull K Om LO E (fn (z : Om) => Not (TendsTo K (fn (j : Nat) => inv (cubeSize K (succ l) (succ j)) * (A j) z) y))) (calc 1 * L = L by algebra)
-    (heat_trace_limit em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH pr erg L iL 1 (unit_volume_here em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH) A av)) ;
+    (heat_trace_limit p v cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la unit keeps even ce ch uo er iH pr erg iL (unit_volume_here em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc law t0 dn L0 C0 lv la SO unit keeps even ce ch uo er iH) av)) ;
 End ;
 End ;
 End ;
