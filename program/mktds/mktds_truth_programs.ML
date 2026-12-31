@@ -68,7 +68,6 @@ struct
     (* |- goal, from |- PA proves c and |- PA proves "not c" *)
     fun contradiction goal sets yes no = raa goal (notE MKTDSArithmeticModel.falsity_is_not_proved (A.in_pa sets code_bot (App (Known no, Known yes))))
 
-    val [ta, tv] = [ha, hv]
     val table_names = [k, d', u, w, V "a'", V "r'"]
     fun goal_at g v k d = gives_w g (pair v d) (is_answer k)
     (* |- isTruthTable(g, n, v), from the proof of what it says for k and d, which gets |- k in numerals, |- d in numerals, the proof u and what it proves *)

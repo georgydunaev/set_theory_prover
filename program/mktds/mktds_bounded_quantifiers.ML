@@ -101,7 +101,6 @@ struct
     val {absent, at_, prove, law, for_all, put_} = tools []
     fun both_quantifiers tools_for_all a w th =     (* from a --> (y + z = w --> p): a --> every w *)
       tools_for_all vy (a, A.forall F.z_ (body z_ w)) (tools_for_all F.z_ (a, body z_ w) th)
-    fun closed_c (q, th) = (q, A.generalised (name_member c_) th)
     val yz = plus y_ z_
     val p_no = oneg vp
     (* p for y = 0 gives p up to 0 *)

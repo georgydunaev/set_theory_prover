@@ -124,6 +124,20 @@ struct
     val a_there = number "code_for_term" [r, v v1]
     val from_falsity_term = number "by_mp" [number "by_axiom" [number "axiom_dn" [a_there]],
           number "by_mp" [number "by_axiom" [number "axiom_k" [number "code_bot" [], number "code_neg" [a_there]]], v v0]]
+    (* the same inside h, for the points of hs. (f, |- f proves a), from |- n proves falsity; facts: |- the numbers of a and n are numbers of trees *)
+    fun proof_from_falsity hs facts (n, h) a =
+      let
+        val (falsity, no) = (symbol "code_bot" [], symbol "code_neg" [a])
+        val no_no = symbol "code_neg" [no]
+        fun axiom_ name rule_name us =
+          let val u = symbol name us val f = symbol "by_axiom" [u]
+              val is_axiom = by_theorem (rule rule_name) [] hs facts (judgement ("says_axiom", [u]))
+          in (f, move (fn w => proves_point (f, w)) (R.definition u) (use_rule "proof_axiom" hs (is_axiom :: facts) (proves_point (f, u)))) end
+        fun mp (f, h1) (g, h2) c b =          (* f proves c --> b, and g proves c *)
+          let val u = symbol "by_mp" [f, g] in (u, by_theorem detachment [(3, c)] hs (h1 :: h2 :: facts) (proves_point (u, b))) end
+        val (g, th) = mp (axiom_ "axiom_k" "axiom_first" [falsity, no]) (n, h) falsity (symbol "code_imp" [no, falsity])
+        val double = move (fn w => proves_point (g, w)) (sym (R.definition no_no)) th
+      in mp (axiom_ "axiom_dn" "axiom_classical" [a]) (g, double) no_no a end
     val falsity_gives_proof =          (* r is the quotation of a tree *)
       by_values 4 (oimp (numeral_is xw xt) (oimp (value_is [xt] falsity_statement xu) (oimp (answer same xu) (oimp (value_is [xt, xw] from_falsity_term xy) (proof_up_to xt xy)))))
         (fn (hs as [hq, hn, _, hy], [k, e, h, e']) => (fn q => case q of
@@ -131,24 +145,13 @@ struct
               let
                 val (n, q1) = (element hn, element hq)
                 val hr' = point_theorem r'_term val hr = point_theorem r_term
-                val bot_ = symbol "code_bot" []
                 val r_is_tree = move tree (sym (point_of_quotation (r, ha))) (is_tree ha)
                 val e0 = trans (point_of_quotation (r', M.tree [] code_bot)) (point_of_tree_term [] code_bot)
                 val h = move (fn w => proves_point (n, w)) e0 (move is_true (sym e) h)
                 val hs = [hq, hn, hr, hr', hy]
                 val a1 = symbol "code_for_term" [P.point r, q1]
-                val no = symbol "code_neg" [a1]
-                val facts = [r_is_tree, #is_tree (Y.numeral_term hs k), #1 (trees_of_proof hn (point hs bot_) h)]
-                fun axiom_ name rule_name us =          (* the axiom and its proof *)
-                  let val u = symbol name us val ax = by_theorem (rule rule_name) [] hs facts (judgement ("says_axiom", [u])) val f = symbol "by_axiom" [u]
-                  in (f, move (fn w => proves_point (f, w)) (R.definition u) (use_rule "proof_axiom" hs (ax :: facts) (proves_point (f, u)))) end
-                fun mp (f, h1) (g, h2) = 
-                  let val u = symbol "by_mp" [f, g]
-                      val (c, b) = case concl h1 of Node (_, _, [_, Node (_, _, [_, _, Node (_, _, [_, c, b])])]) => (c, b) | _ => wrong ()
-                  in (u, by_theorem detachment [(3, c)] hs (h1 :: h2 :: facts) (proves_point (u, b))) end
-                val first = mp (axiom_ "axiom_k" "axiom_first" [bot_, no]) (n, h)
-                val double = symbol "code_neg" [no]
-                val (f, th) = mp (axiom_ "axiom_dn" "axiom_classical" [a1]) (#1 first, move (fn w => proves_point (#1 first, w)) (sym (R.definition double)) (#2 first))
+                val facts = [r_is_tree, #is_tree (Y.numeral_term hs k), #1 (trees_of_proof hn (point hs (symbol "code_bot" [])) h)]
+                val (f, th) = proof_from_falsity hs facts (n, h) a1
                 val b = element hy
                 val th = move (fn w => proves_point (w, a1)) e' th
                 val inner_ = put [] b x p

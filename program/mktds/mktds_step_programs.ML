@@ -47,7 +47,6 @@ struct
     val inner_product = term_lemma [s1, s2] [i1, i2] (fn [a, b] => A.times_term a b | _ => wrong ())
     val inner_succ = term_lemma [s1] [i1] (fn [a] => A.succ_term a | _ => wrong ())
     val inner_zero = inner_term_by [] [] A.zero_term
-    val inner_variable = allI y (impI (concl h_name) (inner_term_by name_facts sets (A.variable_term hy)))
     (* the variables of the outer formula are such terms too *)
     fun inner_known x = inner_term_by [] [] (A.variable_term (F.name_of x))
 

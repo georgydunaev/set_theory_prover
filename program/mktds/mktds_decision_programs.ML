@@ -15,7 +15,6 @@ struct
     val [k, m, w, a', b'] = List.map V ["k", "m", "w", "a'", "b'"]
     val [vk, vm, vw, va', vb'] = List.map Var [k, m, w, a', b']
     val [hx, ha, hb, hc, hu, hv] = List.map (assume o is_tree) [vx, va, vb, vc, vu, vv]
-    fun tree_all hs p = List.foldr (fn (x, p) => all_in x trees p) p hs
   in
     val yes = zero
     val no = pair zero zero

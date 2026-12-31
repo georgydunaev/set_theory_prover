@@ -45,7 +45,6 @@ struct
 
     (* ---- the inputs ---- *)
     val nothing_tree = M.tree [] nothing
-    fun start_ n v = pair n v
     fun input_ n v = pair (pair (pair (pair n v) nothing) nothing) (given_ n)
     fun below k d n = equal (plus k (succ d)) n
     fun choice_at a k = choice_under base zero (is_true k) (is_untrue k) a

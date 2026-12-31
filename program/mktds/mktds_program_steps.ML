@@ -121,18 +121,13 @@ struct
           in (symbol_programs := (f, p) :: !symbol_programs; p) end
     fun tuple_run hx [r] = r | tuple_run hx (r :: rs) = both hx r (tuple_run hx rs) | tuple_run _ [] = raise MKTDS "tuple_run"
 
-    (* ---- a program that exists ----
-       th: |- some j in programs. all x1 ... xn. facts --> computes j (tuple of the xi) y. use gets |- j in programs and the rest. *)
-    fun with_program th use = members (th, use)
-    fun some_program p (r : run) prove = exInI j (p vj) (#program r) prove
-    (* a result that is only known to exist: for |- j in programs and a run r *)
+    (* ---- results that are only known to exist ---- *)
     val total =      (* [WHY] the same as programs_are_total with unusual bound names, so that no input is caught *)
       let val [j', x', y'] = List.map V ["@j", "@x", "@y"]
           val (hj, hx) = (assume (is_program (Var j')), assume (is_tree (Var x')))
       in allInI j' programs (allInI x' trees (members (allInE (allInE T.programs_are_total hj) hx, fn (hy, c) =>
            exInI y' (computes (Var j') (Var x') (Var y')) hy c))) end
     fun with_total hj hx use = members (allInE (allInE total hj) hx, use)
-    fun with_result hx r hj use = with_total hj (#result r) (fn (hy, c) => use (after hx r (hj, hy, c)))
 
     (* ---- a choice ----
        choice(j, k) has for the input (x, f) the result of j for x, if f is a leaf, else that of k for x. *)

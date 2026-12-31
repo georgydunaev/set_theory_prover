@@ -21,6 +21,12 @@ The theorem `selector_is_primitive_recursive`: one program gives for each numera
   are decidable, so is a ∧ b" (`isDecidable`). The formula with all 70 rules, `code_step`, is one such formula (`step_is_decidable`).
 - A *context* is a program m that takes (x, c) to the formula "c under the assumptions x". `[WHY]` The step from a formula p(y) to "for all y up to t, p(y)" needs p(k) for
   each numeral k. With "for all y, if y = k, then p(y)" for p(k) no substitution is calculated: y stays, and y = k is an assumption (`context_layer`).
+- In a context programs carry out modus ponens and give the axioms. That there is a program for each theorem of PA too is no condition but a theorem, by induction on the
+  theorems: `theorems_have_provers`.
+- A *setting* is a context m with a class d of inputs x (`isSetting`). Each "is decidable" and "has a value" is said in a setting, and `layer_is_setting` gives the next one.
+- An *outcome* is what a program does in one case of a choice (`two_ways`). Outcomes are put together: `answered` gives the proof as the answer, `through` makes another proof
+  first (`by_rule`: by a rule), `further` looks at one more choice. `[WHY]` The program must be the same in all cases, so an outcome also has the program for the case that did
+  not happen (`other`).
 - `run`: what one program does with one input. `exists_program` makes from a run for the input (x1, ..., xn) the theorem that one program does this for all inputs. In a proof by
   cases the program must be the same in each case. `guessed` gives the run of the other case, of which nothing is known.
 

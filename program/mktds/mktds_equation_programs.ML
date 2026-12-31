@@ -45,14 +45,10 @@ struct
                in evaluate hi rx e1 (fn (n1, u1) => evaluate hi rx e2 (fn (n2, u2) =>
                     run_program hi (hc, c_law) (both hi (both hi rx (#1 n2)) (#1 n1)) [tx, #2 n2, #2 n1] [] (fn (r, h) =>
                       let
-                        val at_ = (vm, vx, q, oneg q)
-                        fun numbers more = [n2, n1] @ more
+                        val (is_yes, is_no) = answers (vm, vx, q)
                         (* the two values come before the proof of the comparison *)
-                        fun outcome_ (rl as (hk, _) : thm * thm) more flag result_ : comparison_outcome =
-                          {other = fn rd => fn ru => choice_run hi flag (guessed hi (rule_input hi rx (numbers (more (rd, refl zero))) [#1 u1, #1 u2, ru]) hk),
-                           real = fn d => fn (ru, h) => fn use => use_rule_with hi rl rx (numbers (more d)) [#1 u1, #1 u2, ru] [#2 u1, #2 u2, h] (fn (r, holds) =>
-                             use (choice_run hi flag r, result_ at_ (r, holds)))}
-                      in three_ways hi r h (outcome_ r1 (fn _ => []) hyes first_of, outcome_ r2 (fn d => [d]) hno second_of, outcome_ r3 (fn d => [d]) hno second_of) done end))) end))))
+                        fun by l numbers (flag, result_) = rule_outcome hi rx l (fn d => [n2, n1] @ numbers d) [u1, u2] (fn _ => choice_run hi flag) (fn _ => result_)
+                      in three_ways hi r h (by r1 (fn _ => []) is_yes, by r2 (fn d => [d]) is_no, by r3 (fn d => [d]) is_no) done end))) end))))
           end)))))))
       in for_settings [s1, s2] [h1, h2, e1, e2] th end
   end

@@ -85,10 +85,13 @@ struct
         fun larger (d, _, _) u (_, _, out3) = #real more d u (finish out3)
         val th = open_def h
       in case concl th of Node (_, _, [p, q]) => orE2 th (case_ (hyes, zero_side) p at_most) (case_ (hno, no_side) q larger) | _ => wrong () end
-    (* an outcome from a rule: input: the runs that the rule gets besides x and the proof, from the run of the numeral; after_: from the run of the proof *)
-    fun rule_outcome hi rx (r as (hk, _) : thm * thm) (numbers : run * thm -> (run * thm) list) (output : run -> run -> run) fact : comparison_outcome =
-      {other = fn rd => fn ru => output rd (guessed hi (rule_input hi rx (numbers (rd, refl zero)) [ru]) hk),
-       real = fn (rd, hd_) => fn (ru, h) => fn use => use_rule_with hi r rx (numbers (rd, hd_)) [ru] [h] (fn (r, holds) => use (output rd r, fact (rd, hd_) (r, holds)))}
+    (* an outcome from a rule. numbers: the runs of the numerals that the rule gets, from the run of d; more: the proofs before the last one, with their facts;
+       output: from the run of d and that of the proof *)
+    fun rule_outcome hi rx (r as (hk, _) : thm * thm) (numbers : run * thm -> (run * thm) list) more (output : run -> run -> run) fact : comparison_outcome =
+      let val (us, facts) = ListPair.unzip more
+      in {other = fn rd => fn ru => output rd (guessed hi (rule_input hi rx (numbers (rd, refl zero)) (us @ [ru])) hk),
+          real = fn (rd, hd_) => fn (ru, h) => fn use => use_rule_with hi r rx (numbers (rd, hd_)) (us @ [ru]) (facts @ [h]) (fn (r, holds) =>
+            use (output rd r, fact (rd, hd_) (r, holds)))} end
 
     (* ---- the program ---- *)
     val hd_ = assume (mem vd' numerals)
@@ -122,9 +125,9 @@ struct
                    fun fact flag number (rd, hd_) (r, holds) = #2 (comparison_result hi at_ flag (number (rd, hd_)) (r, holds))
                    fun S_run rd = run_for hi [rd] [] (S (result_of rd))
                  in three_ways hi rv ih
-                      (rule_outcome hi rx r1 (fn _ => two) (fn _ => flagged no (#1 zero_run)) (fact no (fn _ => zero_run)),
-                       rule_outcome hi rx r2 (fn d => two @ [d]) (flagged yes) (fact yes (fn d => d)),
-                       rule_outcome hi rx r3 (fn d => two @ [d]) (fn rd => flagged no (S_run rd)) (fact no (fn (rd, h) => (S_run rd, E.succ_numeral h)))) done end) | _ => wrong)
+                      (rule_outcome hi rx r1 (fn _ => two) [] (fn _ => flagged no (#1 zero_run)) (fact no (fn _ => zero_run)),
+                       rule_outcome hi rx r2 (fn d => two @ [d]) [] (flagged yes) (fact yes (fn d => d)),
+                       rule_outcome hi rx r3 (fn d => two @ [d]) [] (fn rd => flagged no (S_run rd)) (fact no (fn (rd, h) => (S_run rd, E.succ_numeral h)))) done end) | _ => wrong)
              in loop [hx, hn] [] phi base step end))) end))))))
   end
 end;

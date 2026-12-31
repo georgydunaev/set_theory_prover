@@ -41,7 +41,6 @@ struct
     val bounded_all_is_decidable =
       let
         val general = A.generalised (name_member c_)
-        val zero_arg = arg_zero
         val S = succ
         fun phi x' k = choice_under vm x' (every k) (oneg (every k))
         val q = every vt'
