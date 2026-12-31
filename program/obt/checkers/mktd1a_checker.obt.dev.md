@@ -22,6 +22,35 @@ pair set, omega is a set, Tarski's universes, and the definition of omega (why i
   theorem, its proof is repeated for the formula in question. In quotation marks the letter is the tree `(code 'letter (name 'phi))`: `letter` is no
   former, so `codeDef` says nothing about it (`thm_code_of_written_conjunction`, `thm_code_of_written_disjunction`).
 
+## What is proved
+
+`mktd1a_checker_correct.obt`, theorem `checker_correct`: for every text `input`, each line of `(main input)` before `end` or an error is right by the rules
+of MKTD1A, over the lines before it (`Reported`):
+
+- `theorem`: the name is new, and the formula follows without hypotheses;
+- `axiom`: the name is new, and the formula is well-formed, without parameters, and has known symbols only;
+- `definePred`, `defineClass`, `defineMember`: the names of the symbol and of the definition are new; the right side is well-formed, has known symbols only,
+  so not the new one, and no variable but the arguments; for `defineMember` one member of the conjunction says that the element is a set;
+- `primitive`: the name is new.
+
+"Follows" is the type `Theorem` in `mktd1a_rules.obt`: natural deduction with lists of formulas as hypotheses. The checker compares hypotheses by their
+numbers only and looks at a `limit` before it looks for a parameter; the proof shows that it never gives one number to two formulas, and that the limits are
+right. "Well-formed" is `Formed`.
+Check: `./obelisk check program/obt/checkers/mktd1a_checker_correct.obt`, 4 seconds. `tests/test_mktd1a_checker_correct.py` also makes 26 mistakes in the
+checker, one at a time, and sees that the proof then fails.
+
+What the theorem does not say:
+
+- That the program does what the theory file says, as for BASE: `base_checker.obt.dev.md`, "What is proved".
+- That MKTD1A is consistent, or that the rules in `mktd1a_rules.obt` prove the same as those of the pedestal. The pedestal has a sequent calculus, so the two
+  cannot be compared rule by rule.
+- That the functions of which the rules speak are right: `put`, `abstract`, `outer`, `closedAt`, `occurs`, `known`, `hasSetGuard`, and for codes `layout`. A mistake in one
+  of them is a mistake in the claim too.
+- That a symbol has the number of arguments of its definition. With another number it is a symbol about which nothing is known.
+- That every right proof is accepted.
+
+The proof: `mktd1a_laws.obt` has the tests of equality and the limits, `mktd1a_rules_correct.obt` a theorem for each rule, `mktd1a_checker_correct.obt` the instructions.
+
 ## What has to be trusted
 
 - this file: the language, the rules, the guard of definitions, `show`;
@@ -91,10 +120,9 @@ A hypothesis is discharged by its own proof, `p from p`.
 
 ## Choices
 
-- `sameTm` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices". The other warnings, that a
-  rule and the last one of a function both fit, are expected too: the last rule is the one for errors, and the first one that fits is used.
+- `sameTm` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices".
 - A hypothesis has a `limit`, which is higher than the numbers of its parameters: `isNewFor` then rarely has to look into it.
-- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_proofs.obt`.
+- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `proof_words.obt`.
 
 ## Evidence
 
@@ -102,4 +130,4 @@ The library, as above. For `codeDef` the test compares the equation of each of t
 The test has a proof for each rule, and a text for each condition that has to be refused. Of about 500 random and randomly changed
 proofs, what the checker accepts is looked up in a small model (`tests/mktd1a_model.py`): two sets, four classes, where all rules and definitions
 hold. Four wrong checkers were tried, each without one condition of `allI`, `someE` or `classI`: the model showed a false theorem of each. A comparison with the
-verdicts of the pedestal, as for BASE and MKTD3, is not made, because its proofs have another form. Nothing is proved about the checker in the theory file yet.
+verdicts of the pedestal, as for BASE and MKTD3, is not made, because its proofs have another form. What is proved: see there.

@@ -98,7 +98,7 @@ Words as in `base_checker.obt.dev.md`. There is one stack, of terms and types, b
   expect. The rules refuse such a term anyway (`given3` and the like). Only `made` has no value for some lists, so the warnings of `./obelisk compile`
   about it are expected.
 - `conv` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices".
-- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_proofs.obt`.
+- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `proof_words.obt`.
 
 ## Evidence
 
