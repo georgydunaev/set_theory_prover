@@ -90,6 +90,7 @@ analysis/normed_space | Normed spaces
 analysis/scaled_signs | Signs in a normed space
 analysis/normed_product | Products of normed spaces and bounded linear maps
 analysis/norm_topology | The topology of a normed space
+analysis/norm_products | The topology of a product of normed spaces
 # Derivatives
 analysis/limit_in_field | Limits in an ordered field
 analysis/derivative | The derivative of a function
@@ -603,9 +604,12 @@ differential_geometry/model_isometries | Rotations and Lorentz boosts
 differential_geometry/sphere_diameter | The diameter of the sphere
 differential_geometry/polar_coordinates | Polar coordinates and metrics A + q(x) B
 differential_geometry/flat_cone | Cones are flat
+differential_geometry/scalar_actions | Fields that act on normed spaces
+differential_geometry/scalar_spaces | The spaces F^n over a field of scalars
 differential_geometry/projective_charts | Projective spaces: the charts
 differential_geometry/projective_frames | Projective spaces: enough charts
 differential_geometry/projective_space | Projective spaces are manifolds
+differential_geometry/complex_projective_space | Real and complex projective spaces
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
