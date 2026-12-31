@@ -120,6 +120,7 @@ Schema unit_integral_small (c : RealMap) (w E : Scalar) (i : IsCurveIntegral K L
 # ---- averages of a chain ----
 Section (X : Derivatives K) (x : IsDerivativeChain K X) (M : (Pi (k : Nat) -> rel (ring K)))
   (h : (Forall (k : Nat) (t : rel (ring K)) -> fle K (fabs K ((X k) t)) (M k))) (u : rel (ring K)) ;
+# Example: X = the chain of e^t, u = 0, k = 1 and t = 1: the function r e^r.
 abbrevTerm averageIntegrand (k : Nat) (t : Scalar) : RealMap := (fn (r : Scalar) => pw r k * (segmentOf em K complete (X (succ k)) u t) r) ;
 # Example: X = the chain of e^t, u = 0, k = 0, t = 1 and w = e - 1.
 # Counterexample: w = X 0 t - X 0 u for t = u + 2: this is 2 w.
@@ -256,6 +257,7 @@ let RealMap := (Pi (t : Scalar) -> Scalar) ;
 abbrevTerm orderCount (k : Nat) : Scalar := (nat_rec (k. Scalar) 1 (k. c. c + 1) k) ;
 Schema order_count_nonneg (k : Nat) : 0 <= orderCount K k := (nat_rec (k. 0 <= orderCount K k) (fst (fzero_lt_one K))
   (k. h. fadd_nonneg K (orderCount K k) 1 h (fst (fzero_lt_one K))) k) ;
+# Example: it holds for each k, by zero_product.
 abbrevFm ZeroProduct (k : Nat) := (Forall (A Y : Derivatives K) (z : (Forall (j : Nat) (t : Scalar) -> (A j) t = 0)) (t : Scalar) ->
   ((productChain K A Y) k) t = 0) ;
 Schema count_step (a b y y' c n : Scalar) (e : a = y') (e' : b = c * y + n * y') : a + b = c * y + (n + 1) * y' :=
@@ -267,6 +269,7 @@ Schema zero_product (k : Nat) : ZeroProduct K k :=
       (calc ((productChain K (laterChain K A) Y) k) t + ((productChain K A (laterChain K Y)) k) t = 0 + ((productChain K A (laterChain K Y)) k) t by h
       (laterChain K A) Y (fn (j : Nat) (t : Scalar) => z (succ j) t) t
       = 0 + 0 by h A (laterChain K Y) z t = 0 by algebra))) k) ;
+# Example: it holds for each k, by product_of_unit_chain.
 abbrevFm UnitProduct (k : Nat) := (Forall (A Y : Derivatives K) (o : (Forall (t : Scalar) -> (A zero) t = 1))
   (z : (Forall (j : Nat) (t : Scalar) -> (A (succ j)) t = 0)) (t : Scalar) -> ((productChain K A Y) k) t = (Y k) t) ;
 Schema product_of_unit_chain (k : Nat) : UnitProduct K k :=
