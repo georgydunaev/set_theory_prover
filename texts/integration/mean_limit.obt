@@ -3,12 +3,15 @@
 #
 #   IsMeanNear u t e v P     |u - v| <= P for some P with an integral of at most e, and the integral of v differs from t by at most e
 #   mean_limit_integral      if this holds for each e > 0 with some v and P, then u has the integral t
+#   bounded_factor_limit     for a bounded function q: if g is near to f in the mean and the integral of q g is near to t, then q f has the integral t
 #
 # Nothing is assumed on u, not even that it is measurable: for e = 1/2, 1/4, ... the functions P tend to 0 almost everywhere, by the theorem of Beppo Levi.
 use "supremum_integral.obt" ;
 use "measurable.obt" ;
 use "null_sets.obt" ;
 use "../analysis/zero_by_estimates.obt" ;
+use "../analysis/listed_combinations.obt" ;
+use "l1_complete.obt" ;
 
 Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (u : NumFun K X) (t : (rel (ring K))) ;
 open normed_signs K ;
@@ -60,4 +63,19 @@ Schema mean_limit_integral (h : (Forall (d : Scalar) (d0 : 0 < d) -> (Exists (v 
     have z : T - t = 0 by (small_is_zero em K (T - t) (1 + 1) (fst (ftwo_pos K)) (fn (d : Scalar) (d0 : 0 < d) => exists_elim (v. a. exists_elim (P. b. fle_trans (mean_limit_value em K complete X L I w cc un uc u t T j d v P b) (fle_of_eq (calc d + d = (1 + 1) * d by algebra))) a) (h d d0)))
     show IntegralIs K X L I u t by (transport (z. IntegralIs K X L I u z) (group_sub_zero z) j)
   qed ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice X (rel (ring K))) (q : NumFun K X) (C : (rel (ring K))) (C0 : fle K (rzero (ring K)) C) (b : (Forall (x : X) -> fle K (fabs K (q x)) C)) ;
+open normed_signs K ;
+Schema factor_gap (f g : NumFun K X) (x : X) : |q x * f x - q x * g x| <= C * |f x - g x| :=
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc q x * f x - q x * g x = q x * (f x - g x) by algebra)) (fabs_mul K (q x) (f x - g x)))) (fmul_le_right fabs_nonneg (b x))) ;
+Schema factor_near (f g : NumFun K X) (t s d e : Scalar) (n : MeanNear K X L I f g d) (j : IntegralIs K X L I (fn (x : X) => q x * g x) s) (h : |s - t| <= C * d) (l : C * d <= e) : IsMeanNear K X L I (fn (x : X) => q x * f x) t e (fn (x : X) => q x * g x) (fn (x : X) => C * |f x - g x|) :=
+  (both (exists_intro s (both j (fle_trans h l))) (both (exists_elim (r. o. exists_intro (C * r) (both (integral_is_multiple em K complete X L I w C (fn (x : X) => |f x - g x|) r (fst o)) (fle_trans (fmul_le C0 (snd o)) l))) n)
+    (fn (x : X) => factor_gap em K complete X L I w cc un uc q C C0 b f g x))) ;
+Schema bounded_factor_limit (f : NumFun K X) (t : Scalar) (h : (Forall (d : Scalar) (d0 : 0 < d) -> (Exists (g : NumFun K X) (s : Scalar) * Both (MeanNear K X L I f g d) (Both (IntegralIs K X L I (fn (x : X) => q x * g x) s) (|s - t| <= C * d))))) : IntegralIs K X L I (fn (x : X) => q x * f x) t :=
+  (mean_limit_integral em K complete X L I w cc un uc (fn (x : X) => q x * f x) t (fn (e : Scalar) (e0 : 0 < e) =>
+    (fn (a : Both (0 < e * inv (C + 1)) (e * inv (C + 1) * C <= e)) => exists_elim (g. o. exists_elim (s. p. exists_intro (fn (x : X) => q x * g x) (exists_intro (fn (x : X) => C * |f x - g x|)
+        (factor_near em K complete X L I w cc un uc q C C0 b f g t s (e * inv (C + 1)) e (fst p) (fst (snd p)) (snd (snd p)) (fle_trans (fle_of_eq (calc C * (e * inv (C + 1)) = e * inv (C + 1) * C by algebra)) (snd a))))) o) (h (e * inv (C + 1)) (fst a)))
+      (share_of_size K (fieldNormed K) (fn (n : Nat) => 0) (fn (n : Nat) => 0) C e C0 e0))) ;
 End ;
