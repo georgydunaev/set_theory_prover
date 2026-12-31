@@ -1,0 +1,263 @@
+# texts/functional_analysis/moved_calculus.obt
+# If U and V have the Weyl relation and Phi is the functional calculus of V, then U(t) Phi(f(r)) = Phi(f(r + t)) U(t).
+# E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): used for Theorem 2.95.
+#
+# How to read the names (V(s) = e^(isQ) and Phi f = f(Q), see group_calculus.obt; HasWeylRelation: weyl_law.obt):
+#   movedAssignment t f      U(-t) Phi(f(r + t)) U(t)
+# Proved:
+# - flow_keeps_products: a unitary group keeps the inner product;
+# - moved_is_assignment: movedAssignment t is a functional calculus too;
+# - moved_wave: it gives V as Phi does; group_calculus_unique: V has only one functional calculus;
+# - calculus_moved: so U(t) (Phi f) x = Phi(f(r + t)) U(t) x for each bounded continuous f.
+use "group_calculus.obt" ;
+use "weyl_law.obt" ;
+use "unitary_extension.obt" ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema equal_from_doubles (x y : Vec) (e : x + x = y + y) : x = y :=
+  (calc x = complex (fhalf Reals) \Scaling x + complex (fhalf Reals) \Scaling x by sym half_and_half E x = complex (fhalf Reals) \Scaling (x + x) by sym scale_sum_of_vectors E (complex (fhalf Reals)) x x
+    = complex (fhalf Reals) \Scaling (y + y) by e = complex (fhalf Reals) \Scaling y + complex (fhalf Reals) \Scaling y by scale_sum_of_vectors E (complex (fhalf Reals)) y y = y by half_and_half E y) ;
+Schema difference_of_both (a b : Vec) : (a + b) - (a - b) = b + b := (calc (a + b) - (a - b) = b + b by algebra) ;
+Schema second_parts_equal (a b p q : Vec) (h : a + b = p + q) (k : a - b = p - q) : b = q :=
+  (equal_from_doubles E b q (calc b + b = (a + b) - (a - b) by algebra = (p + q) - (a - b) by h = (p + q) - (p - q) by k = q + q by algebra)) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U : (Pi (t : (el (Rx E))) -> Operator E)) (g : IsUnitaryFlow E n nq U) ;
+open inner_signs E ;
+# See the head of the file.
+Schema flow_keeps_products (em : ExcludedMiddle) (t : Real) (x z : Vec) : inner ((U t) x) ((U t) z) =_C inner x z :=
+  (eq_sym Complex (inner x z) (inner ((U t) x) ((U t) z)) (products_from_lengths E (overOwn E) x z ((U t) x) ((U t) z) (eq_sym Real (sqnorm ((U t) x)) (sqnorm x) (flow_keeps_square E n nq U g t x))
+    (fn (c : Complex) => eq_trans Real (sqnorm (c \Scaling z)) (sqnorm ((U t) (c \Scaling z))) (sqnorm (c \Scaling ((U t) z))) (eq_sym Real (sqnorm ((U t) (c \Scaling z))) (sqnorm (c \Scaling z)) (flow_keeps_square E n nq U g t (c \Scaling z)))
+      (eq_map Vec Real (z. sqnorm z) ((U t) (c \Scaling z)) (c \Scaling ((U t) z)) ((snd ((fst g) t)) c z)))
+    (fn (c : Complex) => eq_trans Real (sqnorm (x + c \Scaling z)) (sqnorm ((U t) (x + c \Scaling z))) (sqnorm ((U t) x + c \Scaling ((U t) z))) (eq_sym Real (sqnorm ((U t) (x + c \Scaling z))) (sqnorm (x + c \Scaling z)) (flow_keeps_square E n nq U g t (x + c \Scaling z)))
+      (eq_map Vec Real (z. sqnorm z) ((U t) (x + c \Scaling z)) ((U t) x + c \Scaling ((U t) z)) (eq_trans Vec ((U t) (x + c \Scaling z)) ((U t) x + (U t) (c \Scaling z)) ((U t) x + c \Scaling ((U t) z)) ((fst ((fst g) t)) x (c \Scaling z))
+        (eq_map Vec Vec (w. (U t) x + w) ((U t) (c \Scaling z)) (c \Scaling ((U t) z)) ((snd ((fst g) t)) c z))))) em)) ;
+Schema flow_back (t : Real) (x : Vec) : (U (-_R t)) ((U t) x) = x := (back_and_forth Reals (normedFrom E n nq) U (snd g) t x) ;
+Schema flow_forth (t : Real) (x : Vec) : (U t) ((U (-_R t)) x) = x := (forth_and_back Reals (normedFrom E n nq) U (snd g) t x) ;
+Schema flow_moved_product (em : ExcludedMiddle) (t : Real) (x z : Vec) : inner ((U (-_R t)) x) z =_C inner x ((U t) z) :=
+  (eq_trans Complex (inner ((U (-_R t)) x) z) (inner ((U t) ((U (-_R t)) x)) ((U t) z)) (inner x ((U t) z)) (eq_sym Complex (inner ((U t) ((U (-_R t)) x)) ((U t) z)) (inner ((U (-_R t)) x) z) (flow_keeps_products E n nq U g em t ((U (-_R t)) x) z))
+    (eq_map Vec Complex (w. inner w ((U t) z)) ((U t) ((U (-_R t)) x)) x (flow_forth E n nq U g t x))) ;
+Schema flow_moved_right (em : ExcludedMiddle) (t : Real) (x z : Vec) : inner ((U t) x) z =_C inner x ((U (-_R t)) z) :=
+  (eq_trans Complex (inner ((U t) x) z) (inner ((U t) x) ((U t) ((U (-_R t)) z))) (inner x ((U (-_R t)) z)) (eq_map Vec Complex (w. inner ((U t) x) w) z ((U t) ((U (-_R t)) z)) (eq_sym Vec ((U t) ((U (-_R t)) z)) z (flow_forth E n nq U g t z)))
+    (flow_keeps_products E n nq U g em t x ((U (-_R t)) z))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema times_minus_one (s : Scalar) : s * (-1) = -s := (calc s * (-1) = -s by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) ;
+open inner_signs E ;
+Schema rearranged_parts (a b c d : Vec) : (a + b) + (c + d) = (a + d) + (c + b) := (calc (a + b) + (c + d) = (a + d) + (c + b) by algebra) ;
+Schema undo_imaginary (y : Vec) : conj i \Scaling (i \Scaling y) = y :=
+  (calc conj i \Scaling (i \Scaling y) = (conj i *_C i) \Scaling y by scale_product E (conj i) i y = complex 1_R \Scaling y by snd u in Complex = y by scale_one E y) ;
+Schema scale_swap (a b : Complex) (x : Vec) : a \Scaling (b \Scaling x) = b \Scaling (a \Scaling x) :=
+  (calc a \Scaling (b \Scaling x) = (a *_C b) \Scaling x by scale_product E a b x = (b *_C a) \Scaling x by rmul_comm (cf_ring (field_of E)) a b in Complex = b \Scaling (a \Scaling x) by sym scale_product E b a x) ;
+Schema minus_one_scaled (x : Vec) : complex (-_R 1_R) \Scaling x = - x := (calc complex (-_R 1_R) \Scaling x = - (complex 1_R \Scaling x) by scale_real_neg E 1_R x = - x by scale_one E x) ;
+Schema scale_of_minus (a : Complex) (x : Vec) : a \Scaling (- x) = - (a \Scaling x) :=
+  (calc a \Scaling (- x) = a \Scaling (complex (-_R 1_R) \Scaling x) by sym minus_one_scaled E i u x = complex (-_R 1_R) \Scaling (a \Scaling x) by scale_swap E i u a (complex (-_R 1_R)) x = - (a \Scaling x) by minus_one_scaled E i u (a \Scaling x)) ;
+Schema imaginary_is_injective (a b : Vec) (e : i \Scaling a = i \Scaling b) : a = b :=
+  (eq_trans Vec a (conj i \Scaling (i \Scaling a)) b (eq_sym Vec (conj i \Scaling (i \Scaling a)) a (undo_imaginary E i u a))
+    (eq_trans Vec (conj i \Scaling (i \Scaling a)) (conj i \Scaling (i \Scaling b)) b (eq_map Vec Vec (z. conj i \Scaling z) (i \Scaling a) (i \Scaling b) e) (undo_imaginary E i u b))) ;
+# (k + s i) (p + i q) = (k p - s q) + i (s p + k q)
+Schema turned_vector (k s : Real) (p q : Vec) : complex k \Scaling (p + i \Scaling q) + complex s \Scaling (i \Scaling (p + i \Scaling q)) =
+  (complex k \Scaling p + complex (-_R s) \Scaling q) + i \Scaling (complex s \Scaling p + complex k \Scaling q) :=
+  proof
+    have e1 : complex k \Scaling (p + i \Scaling q) = complex k \Scaling p + i \Scaling (complex k \Scaling q) by eq_trans Vec (complex k \Scaling (p + i \Scaling q)) (complex k \Scaling p + complex k \Scaling (i \Scaling q)) (complex k \Scaling p + i \Scaling (complex k \Scaling q))
+      (scale_sum_of_vectors E (complex k) p (i \Scaling q)) (eq_map Vec Vec (z. complex k \Scaling p + z) (complex k \Scaling (i \Scaling q)) (i \Scaling (complex k \Scaling q)) (scale_swap E i u (complex k) i q))
+    have e2 : complex s \Scaling (i \Scaling (i \Scaling q)) = complex (-_R s) \Scaling q by eq_trans Vec (complex s \Scaling (i \Scaling (i \Scaling q))) (complex s \Scaling (complex (-_R 1_R) \Scaling q)) (complex (-_R s) \Scaling q)
+      (eq_map Vec Vec (z. complex s \Scaling z) (i \Scaling (i \Scaling q)) (complex (-_R 1_R) \Scaling q) (imaginary_twice E i u q))
+      (eq_trans Vec (complex s \Scaling (complex (-_R 1_R) \Scaling q)) (complex (s *_R (-_R 1_R)) \Scaling q) (complex (-_R s) \Scaling q) (real_multiples_combine E s (-_R 1_R) q) (eq_map Real Vec (z. complex z \Scaling q) (s *_R (-_R 1_R)) (-_R s) (times_minus_one Reals s)))
+    have e3 : complex s \Scaling (i \Scaling (p + i \Scaling q)) = i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q by eq_trans Vec (complex s \Scaling (i \Scaling (p + i \Scaling q))) (complex s \Scaling (i \Scaling p + i \Scaling (i \Scaling q))) (i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q)
+      (eq_map Vec Vec (z. complex s \Scaling z) (i \Scaling (p + i \Scaling q)) (i \Scaling p + i \Scaling (i \Scaling q)) (scale_sum_of_vectors E i p (i \Scaling q)))
+      (eq_trans Vec (complex s \Scaling (i \Scaling p + i \Scaling (i \Scaling q))) (complex s \Scaling (i \Scaling p) + complex s \Scaling (i \Scaling (i \Scaling q))) (i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q)
+        (scale_sum_of_vectors E (complex s) (i \Scaling p) (i \Scaling (i \Scaling q)))
+        (eq_map2 Vec Vec Vec (a. b. a + b) (complex s \Scaling (i \Scaling p)) (i \Scaling (complex s \Scaling p)) (complex s \Scaling (i \Scaling (i \Scaling q))) (complex (-_R s) \Scaling q) (scale_swap E i u (complex s) i p) e2))
+    show complex k \Scaling (p + i \Scaling q) + complex s \Scaling (i \Scaling (p + i \Scaling q)) = (complex k \Scaling p + complex (-_R s) \Scaling q) + i \Scaling (complex s \Scaling p + complex k \Scaling q) by
+      eq_trans Vec (complex k \Scaling (p + i \Scaling q) + complex s \Scaling (i \Scaling (p + i \Scaling q))) ((complex k \Scaling p + i \Scaling (complex k \Scaling q)) + (i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q))
+        ((complex k \Scaling p + complex (-_R s) \Scaling q) + i \Scaling (complex s \Scaling p + complex k \Scaling q))
+        (eq_map2 Vec Vec Vec (a. b. a + b) (complex k \Scaling (p + i \Scaling q)) (complex k \Scaling p + i \Scaling (complex k \Scaling q)) (complex s \Scaling (i \Scaling (p + i \Scaling q))) (i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q) e1 e3)
+        (eq_trans Vec ((complex k \Scaling p + i \Scaling (complex k \Scaling q)) + (i \Scaling (complex s \Scaling p) + complex (-_R s) \Scaling q))
+          ((complex k \Scaling p + complex (-_R s) \Scaling q) + (i \Scaling (complex s \Scaling p) + i \Scaling (complex k \Scaling q))) ((complex k \Scaling p + complex (-_R s) \Scaling q) + i \Scaling (complex s \Scaling p + complex k \Scaling q))
+          (rearranged_parts E i u (complex k \Scaling p) (i \Scaling (complex k \Scaling q)) (i \Scaling (complex s \Scaling p)) (complex (-_R s) \Scaling q))
+          (eq_map Vec Vec (z. (complex k \Scaling p + complex (-_R s) \Scaling q) + z) (i \Scaling (complex s \Scaling p) + i \Scaling (complex k \Scaling q)) (i \Scaling (complex s \Scaling p + complex k \Scaling q))
+            (eq_sym Vec (i \Scaling (complex s \Scaling p + complex k \Scaling q)) (i \Scaling (complex s \Scaling p) + i \Scaling (complex k \Scaling q)) (scale_sum_of_vectors E i (complex s \Scaling p) (complex k \Scaling q)))))
+  qed ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (sl : SupremumLaw (cf_reals (field_of E))) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U : (Pi (t : (el (Rx E))) -> Operator E)) (g : IsUnitaryFlow E n nq U)
+  (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (a : IsAssignment E Phi) (t : el (Rx E)) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+# Example: E = C, U(t) = 1 and (Phi f) x = f(2) x: the map with the value f(2 + t) x.
+abbrevTerm movedAssignment : (Pi (f : RealFun) -> Operator E) := (fn (f : RealFun) => (fn (x : Vec) => (U (-_R t)) ((Phi (fn (r : Real) => f (r +_R t))) ((U t) x)))) ;
+let Psi := (movedAssignment em E sl n nq U g Phi a t) ;
+let shift := (fn (r : Real) => r +_R t) ;
+let F := (functionCalculus E Phi shift) ;
+let Mv := (U t) ;
+let Bk := (U (-_R t)) ;
+Schema shift_is_borel : IsBorelFunction E shift := (borel_sum E (fn (r : Real) => r) (fn (r : Real) => t) (identity_is_borel em E sl) (fst (constant_is_bounded_borel E t))) ;
+let ops := (after_operations E Phi shift (fst (fst a)) (snd (fst a)) (snd a) (shift_is_borel em E sl n nq U g Phi a t)) ;
+Schema moved_calculus_sum (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) : (Psi (fn (r : Real) => f r +_R h r)) x = (Psi f) x + (Psi h) x :=
+  (eq_trans Vec (Bk ((F (fn (r : Real) => f r +_R h r)) (Mv x))) (Bk ((F f) (Mv x) + (F h) (Mv x))) (Bk ((F f) (Mv x)) + Bk ((F h) (Mv x)))
+    (eq_map Vec Vec (z. Bk z) ((F (fn (r : Real) => f r +_R h r)) (Mv x)) ((F f) (Mv x) + (F h) (Mv x)) ((fst (fst ops)) f h m k hf hh (Mv x))) ((fst ((fst g) (-_R t))) ((F f) (Mv x)) ((F h) (Mv x)))) ;
+Schema moved_calculus_multiple (f : RealFun) (m b : Real) (hf : IsBoundedBorel E f m) (x : Vec) : (Psi (fn (r : Real) => b *_R f r)) x = complex b \Scaling (Psi f) x :=
+  (eq_trans Vec (Bk ((F (fn (r : Real) => b *_R f r)) (Mv x))) (Bk (complex b \Scaling ((F f) (Mv x)))) (complex b \Scaling (Bk ((F f) (Mv x))))
+    (eq_map Vec Vec (z. Bk z) ((F (fn (r : Real) => b *_R f r)) (Mv x)) (complex b \Scaling ((F f) (Mv x))) ((snd (fst ops)) f m b hf (Mv x))) ((snd ((fst g) (-_R t))) (complex b) ((F f) (Mv x)))) ;
+Schema moved_calculus_product (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) : (Psi (fn (r : Real) => f r *_R h r)) x = (Psi f) ((Psi h) x) :=
+  (eq_map Vec Vec (z. Bk z) ((F (fn (r : Real) => f r *_R h r)) (Mv x)) ((F f) (Mv ((Psi h) x)))
+    (eq_trans Vec ((F (fn (r : Real) => f r *_R h r)) (Mv x)) ((F f) ((F h) (Mv x))) ((F f) (Mv ((Psi h) x))) ((fst (snd ops)) f h m k hf hh (Mv x))
+      (eq_map Vec Vec (z. (F f) z) ((F h) (Mv x)) (Mv ((Psi h) x)) (eq_sym Vec (Mv ((Psi h) x)) ((F h) (Mv x)) (flow_forth E n nq U g t ((F h) (Mv x))))))) ;
+Schema moved_calculus_one (x : Vec) : (Psi (fn (r : Real) => 1_R)) x = x :=
+  (eq_trans Vec (Bk ((F (fn (r : Real) => 1_R)) (Mv x))) (Bk (Mv x)) x (eq_map Vec Vec (z. Bk z) ((F (fn (r : Real) => 1_R)) (Mv x)) (Mv x) ((fst (snd (snd ops))) (Mv x))) (flow_back E n nq U g t x)) ;
+Schema moved_calculus_symmetric (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) : SymmetricOperator E (Psi f) :=
+  (fn (x y : Vec) => eq_trans Complex (inner (Bk ((F f) (Mv x))) y) (inner ((F f) (Mv x)) (Mv y)) (inner x (Bk ((F f) (Mv y)))) (flow_moved_product E n nq U g em t ((F f) (Mv x)) y)
+    (eq_trans Complex (inner ((F f) (Mv x)) (Mv y)) (inner (Mv x) ((F f) (Mv y))) (inner x (Bk ((F f) (Mv y)))) (((snd (snd (snd ops))) f m hf (Mv x)) (Mv y)) (flow_moved_right E n nq U g em t x ((F f) (Mv y))))) ;
+Schema moved_calculus_bounds : KeepsBounds E Psi :=
+  (fn (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) (x : Vec) => fle_eq Reals (sqnorm ((F f) (Mv x))) (sqnorm ((Psi f) x)) (m *_R m *_R sqnorm (Mv x)) (m *_R m *_R sqnorm x)
+    (eq_sym Real (sqnorm ((Psi f) x)) (sqnorm ((F f) (Mv x))) (flow_keeps_square E n nq U g (-_R t) ((F f) (Mv x)))) (eq_map Real Real (z. m *_R m *_R z) (sqnorm (Mv x)) (sqnorm x) (flow_keeps_square E n nq U g t x))
+    ((after_bounds E Phi shift (fst (fst a)) (snd (fst a)) (snd a) (shift_is_borel em E sl n nq U g Phi a t)) f m hf (Mv x))) ;
+Schema flow_distance (s : Real) (x y : Vec) : dsq E ((U s) x) ((U s) y) =_R dsq E x y :=
+  (eq_trans Real (dsq E ((U s) x) ((U s) y)) (sqnorm ((U s) (vsub E x y))) (dsq E x y) (eq_map Vec Real (z. sqnorm z) (vsub E ((U s) x) ((U s) y)) ((U s) (vsub E x y))
+    (eq_sym Vec ((U s) (vsub E x y)) (vsub E ((U s) x) ((U s) y)) (group_hom_sub (vectors E) (vectors E) (x. (U s) x) (x. y. (fst ((fst g) s)) x y) x y))) (flow_keeps_square E n nq U g s (vsub E x y))) ;
+Schema moved_calculus_limits : KeepsPointLimits E Psi :=
+  (fn (G : (Pi (k : Nat) -> RealFun)) (f : RealFun) (m : Real) (h : (Forall (k : Nat) -> IsBoundedBorel E (G k) m)) (l : (Forall (r : Real) -> TendsTo Reals (fn (k : Nat) => (G k) r) (f r))) (x : Vec) (e : Real) (e0 : pos E e) =>
+    eventually_map (k. dsq E ((F (G k)) (Mv x)) ((F f) (Mv x)) <=_R e) (k. dsq E ((Psi (G k)) x) ((Psi f) x) <=_R e)
+      (k. l. transport Real (z. z <=_R e) (dsq E ((F (G k)) (Mv x)) ((F f) (Mv x))) (dsq E ((Psi (G k)) x) ((Psi f) x))
+        (eq_sym Real (dsq E ((Psi (G k)) x) ((Psi f) x)) (dsq E ((F (G k)) (Mv x)) ((F f) (Mv x))) (flow_distance em E sl n nq U g Phi a t (-_R t) ((F (G k)) (Mv x)) ((F f) (Mv x)))) l)
+      ((after_limits E Phi shift (fst (fst a)) (snd (fst a)) (snd a) (shift_is_borel em E sl n nq U g Phi a t)) G f m h l (Mv x) e e0)) ;
+Schema moved_calculus_assignment : IsAssignment E Psi :=
+  (both (Both (RespectsOperations E Psi) (KeepsBounds E Psi)) (KeepsPointLimits E Psi) (both (RespectsOperations E Psi) (KeepsBounds E Psi)
+    (both (Both (Forall (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) -> (Psi (fn (r : Real) => f r +_R h r)) x = (Psi f) x + (Psi h) x) (Forall (f : RealFun) (m b : Real) (hf : IsBoundedBorel E f m) (x : Vec) -> (Psi (fn (r : Real) => b *_R f r)) x = complex b \Scaling (Psi f) x))
+      (Both (Forall (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) -> (Psi (fn (r : Real) => f r *_R h r)) x = (Psi f) ((Psi h) x)) (Both (Forall (x : Vec) -> (Psi (fn (r : Real) => 1_R)) x = x) (Forall (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) -> SymmetricOperator E (Psi f))))
+      (both (Forall (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) -> (Psi (fn (r : Real) => f r +_R h r)) x = (Psi f) x + (Psi h) x) (Forall (f : RealFun) (m b : Real) (hf : IsBoundedBorel E f m) (x : Vec) -> (Psi (fn (r : Real) => b *_R f r)) x = complex b \Scaling (Psi f) x)
+        (fn (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) => moved_calculus_sum em E sl n nq U g Phi a t f h m k hf hh x) (fn (f : RealFun) (m b : Real) (hf : IsBoundedBorel E f m) (x : Vec) => moved_calculus_multiple em E sl n nq U g Phi a t f m b hf x))
+      (both (Forall (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) -> (Psi (fn (r : Real) => f r *_R h r)) x = (Psi f) ((Psi h) x)) (Both (Forall (x : Vec) -> (Psi (fn (r : Real) => 1_R)) x = x) (Forall (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) -> SymmetricOperator E (Psi f)))
+        (fn (f h : RealFun) (m k : Real) (hf : IsBoundedBorel E f m) (hh : IsBoundedBorel E h k) (x : Vec) => moved_calculus_product em E sl n nq U g Phi a t f h m k hf hh x)
+        (both (Forall (x : Vec) -> (Psi (fn (r : Real) => 1_R)) x = x) (Forall (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) -> SymmetricOperator E (Psi f)) (fn (x : Vec) => moved_calculus_one em E sl n nq U g Phi a t x) (fn (f : RealFun) (m : Real) (hf : IsBoundedBorel E f m) => moved_calculus_symmetric em E sl n nq U g Phi a t f m hf))))
+    (moved_calculus_bounds em E sl n nq U g Phi a t)) (moved_calculus_limits em E sl n nq U g Phi a t)) ;
+End ;
+
+Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) ;
+open normed_signs K ;
+Schema cosine_of_opposite (s r : Scalar) : Co ((-s) * r) = Co (s * r) :=
+  (eq_trans Scalar (Co ((-s) * r)) (Co (-(s * r))) (Co (s * r)) (eq_map Scalar Scalar (z. Co z) ((-s) * r) (-(s * r)) (calc (-s) * r = -(s * r) by algebra)) ((fst (snd (snd cs))) (s * r))) ;
+Schema sine_of_opposite (s r : Scalar) : Si ((-s) * r) = (-1) * Si (s * r) :=
+  (eq_trans Scalar (Si ((-s) * r)) (Si (-(s * r))) ((-1) * Si (s * r)) (eq_map Scalar Scalar (z. Si z) ((-s) * r) (-(s * r)) (calc (-s) * r = -(s * r) by algebra))
+    (eq_trans Scalar (Si (-(s * r))) (-(Si (s * r))) ((-1) * Si (s * r)) ((fst (snd (snd (snd cs)))) (s * r)) (calc -(Si (s * r)) = (-1) * Si (s * r) by algebra))) ;
+Schema moved_time_spread (s r t : Scalar) : s * (r + t) = s * r + t * s := (calc s * (r + t) = s * r + t * s by algebra) ;
+Schema cosine_of_moved (s r t : Scalar) : Co (s * (r + t)) = Co (t * s) * Co (s * r) + (-(Si (t * s))) * Si (s * r) :=
+  (calc Co (s * (r + t)) = Co (s * r + t * s) by moved_time_spread K Co Si cs s r t = Co (s * r) * Co (t * s) - Si (s * r) * Si (t * s) by cosine_sum K Co Si cs (s * r) (t * s)
+    = Co (t * s) * Co (s * r) + (-(Si (t * s))) * Si (s * r) by algebra) ;
+Schema sine_of_moved (s r t : Scalar) : Si (s * (r + t)) = Si (t * s) * Co (s * r) + Co (t * s) * Si (s * r) :=
+  (calc Si (s * (r + t)) = Si (s * r + t * s) by moved_time_spread K Co Si cs s r t = Si (s * r) * Co (t * s) + Co (s * r) * Si (t * s) by sine_sum K Co Si cs (s * r) (t * s)
+    = Si (t * s) * Co (s * r) + Co (t * s) * Si (s * r) by algebra) ;
+End ;
+
+Section (E : InnerProductSpace) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (a : IsAssignment E Phi) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+Schema assignment_same (f h : RealFun) (m : Real) (hf : IsBoundedBorel E f m) (e : (Forall (r : Real) -> f r =_R h r)) (x : Vec) : (Phi f) x = (Phi h) x :=
+  (dsq_definite E ((Phi f) x) ((Phi h) x) (fzero_of_small Reals (dsq E ((Phi f) x) ((Phi h) x)) (square_nonneg E (vsub E ((Phi f) x) ((Phi h) x))) (q. q0.
+    eventually_true (dsq E ((Phi f) x) ((Phi h) x) <=_R q) ((snd a) (fn (n : Nat) => f) h m (fn (n : Nat) => hf) (fn (r : Real) => transport Real (z. TendsTo Reals (fn (n : Nat) => f r) z) (f r) (h r) (e r) (tends_constant Reals (f r))) x q q0)))) ;
+Schema assignment_of_combination (f p q : RealFun) (b c m k : Real) (hp : IsBoundedBorel E p m) (hq : IsBoundedBorel E q k) (e : (Forall (r : Real) -> f r =_R b *_R p r +_R c *_R q r)) (x : Vec) :
+  (Phi f) x = complex b \Scaling (Phi p) x + complex c \Scaling (Phi q) x :=
+  proof
+    let bp := (fn (r : Real) => b *_R p r)
+    let cq := (fn (r : Real) => c *_R q r)
+    have h1 : IsBoundedBorel E bp (fabs Reals b *_R m) by bounded_borel_product E (fn (r : Real) => b) p (fabs Reals b) m (constant_is_bounded_borel E b) hp
+    have h2 : IsBoundedBorel E cq (fabs Reals c *_R k) by bounded_borel_product E (fn (r : Real) => c) q (fabs Reals c) k (constant_is_bounded_borel E c) hq
+    show (Phi f) x = complex b \Scaling (Phi p) x + complex c \Scaling (Phi q) x by
+      eq_trans Vec ((Phi f) x) ((Phi (fn (r : Real) => bp r +_R cq r)) x) (complex b \Scaling (Phi p) x + complex c \Scaling (Phi q) x)
+        (eq_sym Vec ((Phi (fn (r : Real) => bp r +_R cq r)) x) ((Phi f) x) (assignment_same E Phi a (fn (r : Real) => bp r +_R cq r) f (fabs Reals b *_R m +_R fabs Reals c *_R k) (bounded_borel_sum E bp cq (fabs Reals b *_R m) (fabs Reals c *_R k) h1 h2)
+          (fn (r : Real) => eq_sym Real (f r) (bp r +_R cq r) (e r)) x))
+        (eq_trans Vec ((Phi (fn (r : Real) => bp r +_R cq r)) x) ((Phi bp) x + (Phi cq) x) (complex b \Scaling (Phi p) x + complex c \Scaling (Phi q) x)
+          ((fst (fst (fst (fst a)))) bp cq (fabs Reals b *_R m) (fabs Reals c *_R k) h1 h2 x)
+          (eq_map2 Vec Vec Vec (y. z. y + z) ((Phi bp) x) (complex b \Scaling (Phi p) x) ((Phi cq) x) (complex c \Scaling (Phi q) x) ((snd (fst (fst (fst a)))) p m b hp x) ((snd (fst (fst (fst a)))) q k c hq x)))
+  qed ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i)
+  (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (un : UniqueChoice Nat (el (Rx E))) (ur : UniqueChoice (el (Rx E)) (el (Rx E))) (cc : CountableChoice (Pi (n : Nat) -> (Pi (r : (el (Rx E))) -> (el (Rx E)))))
+  (uf : UniqueChoice (Sigma (x : (el (vectors E))) * (Pi (r : (el (Rx E))) -> (el (Rx E)))) (el (Rx E))) (ug : UniqueChoice (Sigma (g : (Pi (r : (el (Rx E))) -> (el (Rx E)))) * (el (vectors E))) (el (vectors E)))
+  (Co Si : (Pi (r : (el (Rx E))) -> (el (Rx E)))) (cs : IsCosineSine (cf_reals (field_of E)) Co Si) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+let Assign := (Pi (f : RealFun) -> Operator E) ;
+let co := (fn (s : Real) => (fn (r : Real) => Co (s *_R r))) ;
+let si := (fn (s : Real) => (fn (r : Real) => Si (s *_R r))) ;
+Schema cosine_wave_borel (s : Real) : IsBoundedBorel E (co s) 1_R :=
+  (continuous_bounded_borel E (co s) (cosine_wave_continuous em E hs i u uc un ur cc uf ug Co Si cs s) 1_R (fn (r : Real) => cosine_at_most_one Reals Co Si cs (s *_R r))) ;
+Schema sine_wave_borel (s : Real) : IsBoundedBorel E (si s) 1_R :=
+  (continuous_bounded_borel E (si s) (sine_wave_continuous em E hs i u uc un ur cc uf ug Co Si cs s) 1_R (fn (r : Real) => sine_at_most_one Reals Co Si cs (s *_R r))) ;
+Section (V : (Pi (t : Real) -> Operator E)) ;
+Section (Phi : Assign) (c : IsGroupCalculus E i Co Si Phi V) ;
+# V(-s) x = Phi(cos(s r)) x - i Phi(sin(s r)) x
+Schema wave_backwards (s : Real) (x : Vec) : (V (-_R s)) x = (Phi (co s)) x - i \Scaling ((Phi (si s)) x) :=
+  proof
+    have e1 : (Phi (co (-_R s))) x = (Phi (co s)) x by assignment_same E Phi (fst c) (co (-_R s)) (co s) 1_R (cosine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs (-_R s)) (fn (r : Real) => cosine_of_opposite Reals Co Si cs s r) x
+    have e2 : (Phi (si (-_R s))) x = - ((Phi (si s)) x) by eq_trans Vec ((Phi (si (-_R s))) x) ((Phi (fn (r : Real) => (-_R 1_R) *_R (si s) r)) x) (- ((Phi (si s)) x))
+      (assignment_same E Phi (fst c) (si (-_R s)) (fn (r : Real) => (-_R 1_R) *_R (si s) r) 1_R (sine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs (-_R s)) (fn (r : Real) => sine_of_opposite Reals Co Si cs s r) x)
+      (eq_trans Vec ((Phi (fn (r : Real) => (-_R 1_R) *_R (si s) r)) x) (complex (-_R 1_R) \Scaling ((Phi (si s)) x)) (- ((Phi (si s)) x)) ((snd (fst (fst (fst (fst c))))) (si s) 1_R (-_R 1_R) (sine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs s) x)
+        (minus_one_scaled E i u ((Phi (si s)) x)))
+    show (V (-_R s)) x = (Phi (co s)) x - i \Scaling ((Phi (si s)) x) by eq_trans Vec ((V (-_R s)) x) ((Phi (co (-_R s))) x + i \Scaling ((Phi (si (-_R s))) x)) ((Phi (co s)) x - i \Scaling ((Phi (si s)) x)) ((snd c) (-_R s) x)
+      (eq_map2 Vec Vec Vec (a. b. a + b) ((Phi (co (-_R s))) x) ((Phi (co s)) x) (i \Scaling ((Phi (si (-_R s))) x)) (- (i \Scaling ((Phi (si s)) x))) e1
+        (eq_trans Vec (i \Scaling ((Phi (si (-_R s))) x)) (i \Scaling (- ((Phi (si s)) x))) (- (i \Scaling ((Phi (si s)) x))) (eq_map Vec Vec (z. i \Scaling z) ((Phi (si (-_R s))) x) (- ((Phi (si s)) x)) e2)
+          (scale_of_minus E i u i ((Phi (si s)) x))))
+  qed ;
+End ;
+Section (Phi Psi : Assign) (c : IsGroupCalculus E i Co Si Phi V) (d : IsGroupCalculus E i Co Si Psi V) ;
+Schema same_sine_values (s : Real) (x : Vec) : (Phi (si s)) x = (Psi (si s)) x :=
+  (imaginary_is_injective E i u ((Phi (si s)) x) ((Psi (si s)) x) (second_parts_equal E ((Phi (co s)) x) (i \Scaling ((Phi (si s)) x)) ((Psi (co s)) x) (i \Scaling ((Psi (si s)) x))
+    (eq_trans Vec ((Phi (co s)) x + i \Scaling ((Phi (si s)) x)) ((V s) x) ((Psi (co s)) x + i \Scaling ((Psi (si s)) x)) (eq_sym Vec ((V s) x) ((Phi (co s)) x + i \Scaling ((Phi (si s)) x)) ((snd c) s x)) ((snd d) s x))
+    (eq_trans Vec ((Phi (co s)) x - i \Scaling ((Phi (si s)) x)) ((V (-_R s)) x) ((Psi (co s)) x - i \Scaling ((Psi (si s)) x))
+      (eq_sym Vec ((V (-_R s)) x) ((Phi (co s)) x - i \Scaling ((Phi (si s)) x)) (wave_backwards em E hs i u uc un ur cc uf ug Co Si cs V Phi c s x)) (wave_backwards em E hs i u uc un ur cc uf ug Co Si cs V Psi d s x)))) ;
+# a unitary group has only one functional calculus, on the bounded continuous functions
+Schema group_calculus_unique (f : RealFun) (k : IsBoundedContinuous E f) (x : Vec) : (Phi f) x = (Psi f) x :=
+  (exists_elim (D. h. waves_determine em E hs i u uc un ur cc uf ug Phi Psi (fst c) (fst d) Si D (fn (r : Real) => fst ((snd h) r)) (fn (s : Real) => sine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs s)
+    (fn (s : Real) (x : Vec) => same_sine_values em E hs i u uc un ur cc uf ug Co Si cs V Phi Psi c d s x) f k x) (step_errors Reals Co Si cs)) ;
+End ;
+Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (U : (Pi (t : (el (Rx E))) -> Operator E)) (g : IsUnitaryFlow E n nq U) (w : HasWeylRelation Reals (normedFrom E n nq) (fn (x : Vec) => i \Scaling x) Co Si U V)
+  (Phi : Assign) (c : IsGroupCalculus E i Co Si Phi V) (t : Real) ;
+let Psi := (movedAssignment em E (fst hs) n nq U g Phi (fst c) t) ;
+let Bk := (U (-_R t)) ;
+let sh := (fn (f : RealFun) => (fn (r : Real) => f (r +_R t))) ;
+Section (s : Real) (x : Vec) ;
+let y := ((U t) x) ;
+let p := ((Phi (co s)) y) ;
+let q := ((Phi (si s)) y) ;
+let k := (Co (t *_R s)) ;
+let j := (Si (t *_R s)) ;
+Schema shifted_cosine_value : (Phi (sh (co s))) y = complex k \Scaling p + complex (-_R j) \Scaling q :=
+  (assignment_of_combination E Phi (fst c) (sh (co s)) (co s) (si s) k (-_R j) 1_R 1_R (cosine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs s) (sine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs s) (fn (r : Real) => cosine_of_moved Reals Co Si cs s r t) y) ;
+Schema shifted_sine_value : (Phi (sh (si s))) y = complex j \Scaling p + complex k \Scaling q :=
+  (assignment_of_combination E Phi (fst c) (sh (si s)) (co s) (si s) j k 1_R 1_R (cosine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs s) (sine_wave_borel em E hs i u uc un ur cc uf ug Co Si cs s) (fn (r : Real) => sine_of_moved Reals Co Si cs s r t) y) ;
+Schema moved_wave : (V s) x = (Psi (co s)) x + i \Scaling ((Psi (si s)) x) :=
+  proof
+    let A := ((Phi (sh (co s))) y)
+    let B := ((Phi (sh (si s))) y)
+    let v := ((V s) y)
+    have h1 : (U t) ((V s) x) = A + i \Scaling B by eq_trans Vec ((U t) ((V s) x)) (complex k \Scaling v + complex j \Scaling (i \Scaling v)) (A + i \Scaling B) (w t s x)
+      (eq_trans Vec (complex k \Scaling v + complex j \Scaling (i \Scaling v)) (complex k \Scaling (p + i \Scaling q) + complex j \Scaling (i \Scaling (p + i \Scaling q))) (A + i \Scaling B)
+        (eq_map Vec Vec (z. complex k \Scaling z + complex j \Scaling (i \Scaling z)) v (p + i \Scaling q) ((snd c) s y))
+        (eq_trans Vec (complex k \Scaling (p + i \Scaling q) + complex j \Scaling (i \Scaling (p + i \Scaling q))) ((complex k \Scaling p + complex (-_R j) \Scaling q) + i \Scaling (complex j \Scaling p + complex k \Scaling q)) (A + i \Scaling B)
+          (turned_vector E i u k j p q)
+          (eq_map2 Vec Vec Vec (a. b. a + i \Scaling b) (complex k \Scaling p + complex (-_R j) \Scaling q) A (complex j \Scaling p + complex k \Scaling q) B
+            (eq_sym Vec A (complex k \Scaling p + complex (-_R j) \Scaling q) (shifted_cosine_value em E hs i u uc un ur cc uf ug Co Si cs V n nq U g w Phi c t s x))
+            (eq_sym Vec B (complex j \Scaling p + complex k \Scaling q) (shifted_sine_value em E hs i u uc un ur cc uf ug Co Si cs V n nq U g w Phi c t s x)))))
+    show (V s) x = Bk A + i \Scaling (Bk B) by eq_trans Vec ((V s) x) (Bk ((U t) ((V s) x))) (Bk A + i \Scaling (Bk B)) (eq_sym Vec (Bk ((U t) ((V s) x))) ((V s) x) (flow_back E n nq U g t ((V s) x)))
+      (eq_trans Vec (Bk ((U t) ((V s) x))) (Bk (A + i \Scaling B)) (Bk A + i \Scaling (Bk B)) (eq_map Vec Vec (z. Bk z) ((U t) ((V s) x)) (A + i \Scaling B) h1)
+        (eq_trans Vec (Bk (A + i \Scaling B)) (Bk A + Bk (i \Scaling B)) (Bk A + i \Scaling (Bk B)) ((fst ((fst g) (-_R t))) A (i \Scaling B)) (eq_map Vec Vec (z. Bk A + z) (Bk (i \Scaling B)) (i \Scaling (Bk B)) ((snd ((fst g) (-_R t))) i B))))
+  qed ;
+End ;
+Schema moved_is_assignment : IsGroupCalculus E i Co Si Psi V :=
+  (both (IsAssignment E Psi) (HasWaves E i Co Si Psi V) (moved_calculus_assignment em E (fst hs) n nq U g Phi (fst c) t) (fn (s : Real) (x : Vec) => moved_wave em E hs i u uc un ur cc uf ug Co Si cs V n nq U g w Phi c t s x)) ;
+# See the head of the file.
+Schema calculus_moved (f : RealFun) (k : IsBoundedContinuous E f) (x : Vec) : (U t) ((Phi f) x) = (Phi (fn (r : Real) => f (r +_R t))) ((U t) x) :=
+  (eq_trans Vec ((U t) ((Phi f) x)) ((U t) ((Psi f) x)) ((Phi (sh f)) ((U t) x)) (eq_map Vec Vec (z. (U t) z) ((Phi f) x) ((Psi f) x)
+    (group_calculus_unique em E hs i u uc un ur cc uf ug Co Si cs V Phi Psi c (moved_is_assignment em E hs i u uc un ur cc uf ug Co Si cs V n nq U g w Phi c t) f k x)) (flow_forth E n nq U g t ((Phi (sh f)) ((U t) x)))) ;
+End ;
+End ;
+End ;
