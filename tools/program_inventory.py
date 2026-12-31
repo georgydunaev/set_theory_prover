@@ -39,6 +39,7 @@ ROLES = {
     # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)
     "nbgt/nbgt_pedestal.ML": ("pedestal", "NBGT pedestal: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
+    "nbgt/nbgt_reader.ML": ("library", "NBGT reader of theorems.nbgt, proofs in natural deduction as text"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
     "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
@@ -185,6 +186,7 @@ ROLES = {
     "base/base_pedestal.ML": ("pedestal", "BASE pedestal: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
     "base/base_theorems.ML": ("library", "BASE: the few theorems"),
+    "base/base_reader.ML": ("library", "BASE reader of theories/*.base, definitions and proofs as text"),
     "base/base_axioms_used.ML": ("generator", "BasePedestal with the axioms that each theorem depends on, for the pages"),
     "base/base_recorder.ML": ("tool", "BASE pedestal, derived rules and proof search with a record of each proof, for base_rocq.ML"),
     "base/base_proof_words.ML": ("tool", "BASE theorems exported to the checker that is written as a theory file (obt/checkers/base_checker.obt)"),

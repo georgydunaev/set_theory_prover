@@ -1,0 +1,80 @@
+theory NBGT;
+# The theorems of NBGT with proofs in natural deduction. Each step becomes Hilbert steps that the pedestal of NBGT checks.
+# Language: nbgt_reader.ML.dev.md. The names and signs of the axioms are those of nbgt_pedestal.ML.
+
+theorem eq_symmetric : forall a. forall b. ((a = b) --> (b = a))
+proof
+  fix a;
+  fix b;
+  assume h : a = b;
+  show subst(t. t = a, h, refl(a));
+qed;
+
+theorem members_are_sets : forall x. forall a. ((x in a) --> isSet(x))
+proof
+  fix x;
+  fix a;
+  assume h : x in a;
+  show witness(a, h);
+qed;
+
+# By extensionality there is at most one class without members.
+theorem empty_unique : forall a. forall b. (isEmpty(a) --> (isEmpty(b) --> (a = b)))
+proof
+  fix a;
+  fix b;
+  assume a_empty : isEmpty(a);
+  assume b_empty : isEmpty(b);
+  have same : forall x. ((x in a) <--> (x in b))
+  proof
+    fix x;
+    show (fn(h. absurd(a_empty[x] h)), fn(h. absurd(b_empty[x] h)));
+  qed;
+  show extensionality[a, b] same;
+qed;
+
+# The empty class is the intersection of E and its complement.
+theorem empty_is_empty : isEmpty(EmptySet)
+proof
+  fix x;
+  assume h : x in EmptySet;
+  have both : ((x in E) /\ (x in compl(E))) by fst(intersection[E, compl(E), x]) h;
+  have not_in_E : ~(x in E) by fst(complement[E, x] witness(EmptySet, h)) snd(both);
+  show not_in_E fst(both);
+qed;
+
+theorem universal_class_members : forall x. (isSet(x) --> (x in V))
+proof
+  fix x;
+  assume h : isSet(x);
+  show snd(complement[EmptySet, x] h) empty_is_empty[x];
+qed;
+
+# Regularity for the set {x}: its only member is x, so x has no member in common with {x}, and x in x would be one.
+theorem no_self_member : forall x. ~(x in x)
+proof
+  fix x;
+  assume self : x in x;
+  have x_set : isSet(x) by witness(x, self);
+  have x_in_single : x in {x} by snd(upair_members[x, x, x]) (x_set, left(refl(x)));
+  obtain u with least : ((u in {x}) /\ ~(exists z. ((z in u) /\ (z in {x}))))
+    from regularity[{x}] ((pairing[x] x_set)[x] x_set) witness(x, x_in_single);
+  have u_is_x : u = x by cases(snd(fst(upair_members[x, x, u]) fst(least)), h. h, k. k);
+  have x_is_u : x = u by subst(t. t = u, u_is_x, refl(u));
+  have x_in_u : x in u by subst(t. x in t, x_is_u, self);
+  show snd(least) witness(x, (x_in_u, x_in_single));
+qed;
+
+theorem universal_class_is_proper : ~isSet(V)
+proof
+  assume h : isSet(V);
+  show no_self_member[V] (universal_class_members[V] h);
+qed;
+
+# The part "transitive" of Tarski's axiom.
+theorem in_transitive_set : forall x. (isSet(x) --> ((x in U(x)) /\ isTransClass(U(x))))
+proof
+  fix x;
+  assume h : isSet(x);
+  show (universe_contains[x] h, fst(snd(snd(tarski[x] h))));
+qed;
