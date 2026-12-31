@@ -82,7 +82,8 @@ abbrevFm HasFormAround (a : A) (V : Sets (Vec E)) := (Exists (W : Sets (Vec E)) 
 abbrevFm IsValueAround (a : A) (V : Sets (Vec E)) (q : Vec F) := (Exists (s : Part M (U a)) (i : U' (phi (fst s))) * Both (Both (V ((x a) s)) (C (fst s)))
   (y (part N U' (phi (fst s)) i) =_F q)) ;
 Schema value_of_form (irr : ProofIrrelevance) (G : (Pi (h : Fun K E F) -> Sets (Vec E)))
-  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h) (c : C (fst s)) -> (G h) ((x a) s)))
+  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h)
+    (c : C (fst s)) -> (G h) ((x a) s)))
   (a : A) (V W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (d : IsSmooth K E F W h) (l : Within (Vec E) V W)
   (r : ReadsAs K M E (U a) (x a) N F U' y (m. phi m) W h) (q : Vec F) (v : IsValueAround K M E A (a. U a) (a. x a) N F U' y phi C a V q) :
   (Exists (x : Vec E) * Both (Both (W x) ((G h) x)) (h x =_F q)) :=
@@ -90,7 +91,8 @@ Schema value_of_form (irr : ProofIrrelevance) (G : (Pi (h : Fun K E F) -> Sets (
     (exists_intro (z. Both (Both (W z) ((G h) z)) (h z =_F q)) ((x a) s) (both (Both (W ((x a) s)) ((G h) ((x a) s))) (h ((x a) s) =_F q)
       (both (W ((x a) s)) ((G h) ((x a) s)) ((l ((x a) s)) (fst (fst p)))
         ((((((link a) s) W) h) (both (Both (IsNormOpen K E W) (W ((x a) s))) (Both (IsSmooth K E F W h) (ReadsAs K M E (U a) (x a) N F U' y (m. phi m) W h))
-          (both (IsNormOpen K E W) (W ((x a) s)) o ((l ((x a) s)) (fst (fst p)))) (both (IsSmooth K E F W h) (ReadsAs K M E (U a) (x a) N F U' y (m. phi m) W h) d r))) (snd (fst p))))
+          (both (IsNormOpen K E W) (W ((x a) s)) o ((l ((x a) s)) (fst (fst p))))
+            (both (IsSmooth K E F W h) (ReadsAs K M E (U a) (x a) N F U' y (m. phi m) W h) d r))) (snd (fst p))))
       (value_chain K F (h ((x a) s)) (y (part N U' (phi (fst s)) k)) (y (part N U' (phi (fst s)) i)) q e (reading_same irr K N F U' y (phi (fst s)) k i)
       (snd p))))) ((r s) ((l ((x a) s)) (fst (fst p)))))) t)) v) ;
 End ;
@@ -101,7 +103,8 @@ Section (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (A : (Large
 open normed_signs K ;
 # Each value of phi is a value at a point in one of the pairs (a, V).
 Schema value_in_chart (b : IsBasis (normSpace K E) B) (sm : (Forall (a : A) (s : Part M (U a)) (k : U' (phi (fst s))) -> HasLocalForm K M E (U a)
-  (x a) N F U' y (m. phi m) s)) (a : A) (sa : S a) (s : Part M (U a)) (i : U' (phi (fst s))) (c : C (fst s)) (q : Vec F) (e : y (part N U' (phi (fst s)) i) =_F q) :
+  (x a) N F U' y (m. phi m) s)) (a : A) (sa : S a) (s : Part M (U a)) (i : U' (phi (fst s))) (c : C (fst s)) (q : Vec F)
+    (e : y (part N U' (phi (fst s)) i) =_F q) :
   (Exists (V : Sets (Vec E)) * Both (B V) (Both (HasFormAround K M E A (a. U a) (a. x a) N F U' y phi C a V)
   (IsValueAround K M E A (a. U a) (a. x a) N F U' y phi C a V q))) :=
   (exists_elim (W. t. (exists_elim (h. d. (exists_elim (V. j. (exists_intro
@@ -119,7 +122,8 @@ Schema value_in_chart (b : IsBasis (normSpace K E) B) (sm : (Forall (a : A) (s :
           (both (Both (V ((x a) s)) (C (fst s))) (y (part N U' (phi (fst s)) i) =_F q) (both (V ((x a) s)) (C (fst s)) (fst (snd j)) c) e)))))))
     ((((snd b) W) (fst (fst d)) ((x a) s)) (snd (fst d))))) t)) (((sm a) s) i)) ;
 Schema value_somewhere (b : IsBasis (normSpace K E) B) (sm : (Forall (a : A) (s : Part M (U a)) (k : U' (phi (fst s))) -> HasLocalForm K M E (U a)
-  (x a) N F U' y (m. phi m) s)) (cover : CoversWith M A (a. U a) S) (q : Vec F) (v : (Exists (m : M) (i : U' (phi m)) * Both (C m) (y (part N U' (phi m) i) =_F q))) :
+  (x a) N F U' y (m. phi m) s)) (cover : CoversWith M A (a. U a) S) (q : Vec F)
+    (v : (Exists (m : M) (i : U' (phi m)) * Both (C m) (y (part N U' (phi m) i) =_F q))) :
   (Exists (a : A) * Both (S a) (Exists (V : Sets (Vec E)) * Both (B V) (Both (HasFormAround K M E A (a. U a) (a. x a) N F U' y phi C a V)
   (IsValueAround K M E A (a. U a) (a. x a) N F U' y phi C a V q)))) :=
   (exists_elim (m. t. (exists_elim (i. e. (exists_elim (a. c. (exists_intro
@@ -132,13 +136,16 @@ End ;
 
 Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (complete : SupremumLaw K) (M : (LargeType 0)) (E : (NormedSpace K))
   (A : (LargeType 0)) (U(a : A) : (Sets M)) (x(a : A) : (Reading K M E (U a))) (N : (LargeType 0)) (F : (NormedSpace K)) (U' : (Sets N))
-    (y : (Reading K N F U')) (phi : (Pi (m : M) -> N)) (C : Sets M) (S : (Sets A)) (B : (Sets (Sets (el (vecs E))))) (L : (Pi (f : NumFun K (el (vecs F))) -> prop))
+    (y : (Reading K N F U')) (phi : (Pi (m : M) -> N)) (C : Sets M) (S : (Sets A)) (B : (Sets (Sets (el (vecs E)))))
+      (L : (Pi (f : NumFun K (el (vecs F))) -> prop))
       (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) L I)
     (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) ;
 open normed_signs K ;
 # Null sets: one pair (a, V), all V for one a, and all a.
 Schema values_around_null (G : (Pi (h : Fun K E F) -> Sets (Vec E)))
-  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h) (c : C (fst s)) -> (G h) ((x a) s))) (thin : (Forall (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (s : IsSmooth K E F W h) -> IsNull K (Vec F) L I
+  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h)
+    (c : C (fst s)) -> (G h) ((x a) s))) (thin : (Forall (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (s : IsSmooth K E F W h) -> IsNull K
+    (Vec F) L I
   (fn (q : Vec F) => (Exists (x : Vec E) * Both (Both (W x) ((G h) x)) (h x =_F q))))) (a : A) (V : Sets (Vec E))
   (g : (HasFormAround K M E A (a. U a) (a. x a) N F U' y phi C a V)) : IsNull K (Vec F) L I
   (fn (q : Vec F) => (IsValueAround K M E A (a. U a) (a. x a) N F U' y phi C a V q)) :=
@@ -147,7 +154,9 @@ Schema values_around_null (G : (Pi (h : Fun K E F) -> Sets (Vec E)))
     (fn (q : Vec F) (v : (IsValueAround K M E A (a. U a) (a. x a) N F U' y phi C a V q)) =>
       (value_of_form K M E A (a. U a) (a. x a) N F U' y phi C irr G link a V W h (fst (fst d)) (snd (fst d)) (fst (snd d)) (snd (snd d)) q v)))) t)) g) ;
 Schema values_of_chart_null (G : (Pi (h : Fun K E F) -> Sets (Vec E)))
-  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h) (c : C (fst s)) -> (G h) ((x a) s))) (thin : (Forall (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (s : IsSmooth K E F W h) -> IsNull K (Vec F) L I
+  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h)
+    (c : C (fst s)) -> (G h) ((x a) s))) (thin : (Forall (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (s : IsSmooth K E F W h) -> IsNull K
+    (Vec F) L I
   (fn (q : Vec F) => (Exists (x : Vec E) * Both (Both (W x) ((G h) x)) (h x =_F q))))) (c : Countable (Sets (Vec E)) B) (a : A) : IsNull K (Vec F) L I
   (fn (q : Vec F) => (Exists (V : Sets (Vec E)) * Both (B V) (Both (HasFormAround K M E A (a. U a) (a. x a) N F U' y phi C a V)
   (IsValueAround K M E A (a. U a) (a. x a) N F U' y phi C a V q)))) :=
@@ -161,8 +170,11 @@ Schema values_of_chart_null (G : (Pi (h : Fun K E F) -> Sets (Vec E)))
 # to F takes a null set of values in G(h), then so does phi on C, in the chart y.
 # Example: G(h) the critical points of h, and C those of phi; or all points in both places.
 Schema values_null (G : (Pi (h : Fun K E F) -> Sets (Vec E)))
-  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h) (c : C (fst s)) -> (G h) ((x a) s))) (thin : (Forall (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (s : IsSmooth K E F W h) -> IsNull K (Vec F) L I
-  (fn (q : Vec F) => (Exists (x : Vec E) * Both (Both (W x) ((G h) x)) (h x =_F q))))) (c : Countable (Sets (Vec E)) B) (b : IsBasis (normSpace K E) B) (cS : Countable A S)
+  (link : (Forall (a : A) (s : Part M (U a)) (W : Sets (Vec E)) (h : Fun K E F) (f : IsLocalForm K M E (U a) (x a) N F U' y (m. phi m) s W h)
+    (c : C (fst s)) -> (G h) ((x a) s))) (thin : (Forall (W : Sets (Vec E)) (h : Fun K E F) (o : IsNormOpen K E W) (s : IsSmooth K E F W h) -> IsNull K
+    (Vec F) L I
+  (fn (q : Vec F) => (Exists (x : Vec E) * Both (Both (W x) ((G h) x)) (h x =_F q))))) (c : Countable (Sets (Vec E)) B) (b : IsBasis (normSpace K E) B)
+    (cS : Countable A S)
   (cover : CoversWith M A (a. U a) S) (sm : (Forall (a : A) (s : Part M (U a)) (k : U' (phi (fst s))) -> HasLocalForm K M E (U a) (x a) N F U' y (m. phi m) s))
   : IsNull K (Vec F) L I (fn (q : Vec F) => (Exists (m : M) (i : U' (phi m)) * Both (C m) (y (part N U' (phi m) i) =_F q))) :=
   (null_subset K (Vec F) L I (fn (q : Vec F) => (Exists (a : A) * Both (S a)
@@ -186,21 +198,28 @@ open normed_signs K ;
 abbrevFm IsNullInCharts (T : Sets N) := (Forall (b : B) -> IsNull K (Vec (normedPower K n))
   (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n)
   (fn (q : Vec (normedPower K n)) => (Exists (r : N) (i : (U' b) r) * Both (T r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q)))) ;
-Schema null_in_charts_subset (T R : Sets N) (r : (Forall (p : N) (h : R p) -> T p)) (null : IsNullInCharts K I N n B (b. U' b) (b. y b) T) : IsNullInCharts K I N n B (b. U' b) (b. y b) R :=
-  (fn (b : B) => (null_subset K (Vec (normedPower K n)) (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n) (fn (q : Vec (normedPower K n)) => (Exists (r : N) (i : (U' b) r) * Both (T r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q))) (null b)
+Schema null_in_charts_subset (T R : Sets N) (r : (Forall (p : N) (h : R p) -> T p)) (null : IsNullInCharts K I N n B (b. U' b) (b. y b) T)
+  : IsNullInCharts K I N n B (b. U' b) (b. y b) R :=
+  (fn (b : B) => (null_subset K (Vec (normedPower K n)) (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n)
+    (fn (q : Vec (normedPower K n)) => (Exists (r : N) (i : (U' b) r) * Both (T r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q))) (null b)
     (fn (q : Vec (normedPower K n)) => (Exists (r : N) (i : (U' b) r) * Both (R r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q)))
-    (fn (q : Vec (normedPower K n)) (t : (Exists (r : N) (i : (U' b) r) * Both (R r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q))) => (exists_elim (s. t. (exists_elim (i. e. (exists_intro (r. (Exists (i : (U' b) r) * Both (T r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q))) s
-      (exists_intro (i. Both (T s) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) s i)) q)) i (both (T s) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) s i)) q) ((r s) (fst e)) (snd e))))) t)) t)))) ;
+    (fn (q : Vec (normedPower K n)) (t : (Exists (r : N) (i : (U' b) r) * Both (R r) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q))) =>
+      (exists_elim (s. t. (exists_elim (i. e. (exists_intro (r. (Exists (i : (U' b) r) * Both (T r)
+      (Id (Vec (normedPower K n)) ((y b) (part N (U' b) r i)) q))) s
+      (exists_intro (i. Both (T s) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) s i)) q)) i
+        (both (T s) (Id (Vec (normedPower K n)) ((y b) (part N (U' b) s i)) q) ((r s) (fst e)) (snd e))))) t)) t)))) ;
 End ;
 
-Section (K : OrderedField) (M : (LargeType 0)) (N : (LargeType 0)) (F : NormedSpace K) (U' : (Sets N)) (y : (Reading K N F U')) (phi : (Pi (m : M) -> N)) (C : Sets M) ;
+Section (K : OrderedField) (M : (LargeType 0)) (N : (LargeType 0)) (F : NormedSpace K) (U' : (Sets N)) (y : (Reading K N F U')) (phi : (Pi (m : M) -> N))
+  (C : Sets M) ;
 open normed_signs K ;
 Schema value_of_point (q : Vec F) (v : (Exists (r : N) (i : U' r) * Both (Exists (p : M) * Both (C p) (Id N (phi p) r)) (y (part N U' r i) =_F q))) :
   (Exists (m : M) (i : U' (phi m)) * Both (C m) (y (part N U' (phi m) i) =_F q)) :=
   (exists_elim (r. t. (exists_elim (i. e. (exists_elim (p. h. ((((transport N
     (r. (Forall (i : U' r) (e : y (part N U' r i) =_F q) -> (Exists (m : M) (i : U' (phi m)) * Both (C m) (y (part N U' (phi m) i) =_F q)))) (phi p) r (snd h)
     (fn (i : U' (phi p)) (e : y (part N U' (phi p) i) =_F q) => (exists_intro (m. (Exists (i : U' (phi m)) * Both (C m) (y (part N U' (phi m) i) =_F q))) p
-      (exists_intro (i. Both (C p) (y (part N U' (phi p) i) =_F q)) i (both (C p) (y (part N U' (phi p) i) =_F q) (fst h) e))))) i) (snd e)))) (fst e))) t)) v) ;
+      (exists_intro (i. Both (C p) (y (part N U' (phi p) i) =_F q)) i (both (C p) (y (part N U' (phi p) i) =_F q) (fst h) e))))) i) (snd e))))
+        (fst e))) t)) v) ;
 End ;
 
 Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K))))
@@ -214,8 +233,11 @@ open normed_signs K ;
 # The images of the points of C are a null set of N, if the maps h between the spaces of the coordinates have this property for the sets G(h) (see values_null).
 # Example: C the critical points of phi.
 Schema chosen_image_is_null (C : Sets M) (G : (Pi (h : Fun K (normedPower K m) (normedPower K n)) -> Sets (Vec (normedPower K m))))
-  (link : (Forall (b : B) (a : A) (s : Part M (U a)) (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n)) (f : IsLocalForm K M (normedPower K m) (U a) (x a) N (normedPower K n) (U' b) (y b) (m. phi m) s W h) (c : C (fst s)) -> (G h) ((x a) s)))
-  (thin : (Forall (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n)) (o : IsNormOpen K (normedPower K m) W) (s : IsSmooth K (normedPower K m) (normedPower K n) W h) -> IsNull K (Vec (normedPower K n)) (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n)
+  (link : (Forall (b : B) (a : A) (s : Part M (U a)) (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n))
+    (f : IsLocalForm K M (normedPower K m) (U a) (x a) N (normedPower K n) (U' b) (y b) (m. phi m) s W h) (c : C (fst s)) -> (G h) ((x a) s)))
+  (thin : (Forall (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n)) (o : IsNormOpen K (normedPower K m) W)
+    (s : IsSmooth K (normedPower K m) (normedPower K n) W h) -> IsNull K (Vec (normedPower K n))
+    (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n)
     (fn (q : Vec (normedPower K n)) => (Exists (x : Vec (normedPower K m)) * Both (Both (W x) ((G h) x)) (Id (Vec (normedPower K n)) (h x) q)))))
   : IsNullInCharts K I N n B (b. U' b) (b. y b) (fn (r : N) => (Exists (p : M) * Both (C p) (Id N (phi p) r))) :=
   (fn (b : B) => (exists_elim (D. c. (exists_elim (S. s.
@@ -232,13 +254,25 @@ Schema chosen_image_is_null (C : Sets M) (G : (Pi (h : Fun K (normedPower K m) (
     count)) (normed_power_basis K basis m))) ;
 # Theorem 4.1.8 (Sard) for dim M < dim N: the image of a smooth map phi from M to N is a null set of N, if countably many charts cover M.
 # Example: the image of the circle under a smooth map to the sphere: a smooth closed curve does not fill the sphere.
-Schema image_is_null (j : Nat) (dim : (Id Nat (nadd (succ m) j) n)) : IsNullInCharts K I N n B (b. U' b) (b. y b) (fn (r : N) => (Exists (p : M) * Id N (phi p) r)) :=
-  (null_in_charts_subset K I N n B (b. U' b) (b. y b) (fn (r : N) => (Exists (p : M) * Both (Id M p p) (Id N (phi p) r))) (fn (r : N) => (Exists (p : M) * Id N (phi p) r))
-    (fn (r : N) (h : (Exists (p : M) * Id N (phi p) r)) => (exists_elim (p. e. (exists_intro (p. Both (Id M p p) (Id N (phi p) r)) p (both (Id M p p) (Id N (phi p) r) (refl p) e))) h))
-    (chosen_image_is_null em irr K complete I v basis m n cc M A (a. U a) (a. x a) count N B (b. U' b) (b. y b) phi smooth (fn (p : M) => Id M p p) (fn (h : Fun K (normedPower K m) (normedPower K n)) (z : Vec (normedPower K m)) => Id (Vec (normedPower K m)) z z)
-      (fn (b : B) (a : A) (s : Part M (U a)) (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n)) (f : IsLocalForm K M (normedPower K m) (U a) (x a) N (normedPower K n) (U' b) (y b) (m. phi m) s W h) (c : Id M (fst s) (fst s)) => refl ((x a) s))
-      (fn (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n)) (o : IsNormOpen K (normedPower K m) W) (d : IsSmooth K (normedPower K m) (normedPower K n) W h) =>
-        (null_subset K (Vec (normedPower K n)) (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n) (fn (q : Vec (normedPower K n)) => (Exists (x : Vec (normedPower K m)) * Both (W x) (Id (Vec (normedPower K n)) (h x) q))) (thin_image em K complete I v m n j dim cc W h o (d (succ zero)))
-          (fn (q : Vec (normedPower K n)) => (Exists (x : Vec (normedPower K m)) * Both (Both (W x) (Id (Vec (normedPower K m)) x x)) (Id (Vec (normedPower K n)) (h x) q)))
-          (fn (q : Vec (normedPower K n)) (t : (Exists (x : Vec (normedPower K m)) * Both (Both (W x) (Id (Vec (normedPower K m)) x x)) (Id (Vec (normedPower K n)) (h x) q))) => (exists_elim (x. e. (exists_intro (x. Both (W x) (Id (Vec (normedPower K n)) (h x) q)) x (both (W x) (Id (Vec (normedPower K n)) (h x) q) (fst (fst e)) (snd e)))) t)))))) ;
+Schema image_is_null (j : Nat) (dim : (Id Nat (nadd (succ m) j) n)) : IsNullInCharts K I N n B (b. U' b) (b. y b)
+  (fn (r : N) => (Exists (p : M) * Id N (phi p) r)) :=
+  (null_in_charts_subset K I N n B (b. U' b) (b. y b) (fn (r : N) => (Exists (p : M) * Both (Id M p p) (Id N (phi p) r)))
+    (fn (r : N) => (Exists (p : M) * Id N (phi p) r))
+    (fn (r : N) (h : (Exists (p : M) * Id N (phi p) r)) => (exists_elim
+      (p. e. (exists_intro (p. Both (Id M p p) (Id N (phi p) r)) p (both (Id M p p) (Id N (phi p) r) (refl p) e))) h))
+    (chosen_image_is_null em irr K complete I v basis m n cc M A (a. U a) (a. x a) count N B (b. U' b) (b. y b) phi smooth (fn (p : M) => Id M p p)
+      (fn (h : Fun K (normedPower K m) (normedPower K n)) (z : Vec (normedPower K m)) => Id (Vec (normedPower K m)) z z)
+      (fn (b : B) (a : A) (s : Part M (U a)) (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n))
+        (f : IsLocalForm K M (normedPower K m) (U a) (x a) N (normedPower K n) (U' b) (y b) (m. phi m) s W h) (c : Id M (fst s) (fst s)) => refl ((x a) s))
+      (fn (W : Sets (Vec (normedPower K m))) (h : Fun K (normedPower K m) (normedPower K n)) (o : IsNormOpen K (normedPower K m) W)
+        (d : IsSmooth K (normedPower K m) (normedPower K n) W h) =>
+        (null_subset K (Vec (normedPower K n)) (fn (g : NumFun K (Vec (normedPower K n))) => IsBump K (normedPower K n) g) (powerIntegral K I n)
+          (fn (q : Vec (normedPower K n)) => (Exists (x : Vec (normedPower K m)) * Both (W x) (Id (Vec (normedPower K n)) (h x) q)))
+          (thin_image em K complete I v m n j dim cc W h o (d (succ zero)))
+          (fn (q : Vec (normedPower K n)) => (Exists (x : Vec (normedPower K m)) * Both (Both (W x) (Id (Vec (normedPower K m)) x x))
+            (Id (Vec (normedPower K n)) (h x) q)))
+          (fn (q : Vec (normedPower K n)) (t : (Exists (x : Vec (normedPower K m)) * Both (Both (W x) (Id (Vec (normedPower K m)) x x))
+            (Id (Vec (normedPower K n)) (h x) q))) => (exists_elim (x. e.
+            (exists_intro (x. Both (W x) (Id (Vec (normedPower K n)) (h x) q)) x
+            (both (W x) (Id (Vec (normedPower K n)) (h x) q) (fst (fst e)) (snd e)))) t)))))) ;
 End ;

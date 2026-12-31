@@ -187,7 +187,8 @@ Schema zero_patch_found : IsZeroPatch K H E W U u (fn (b : Vec H) => V ((withSec
     (mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0))))
     (Both (MapsInto K H E (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) W
     (mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)))
-    (Both (Forall (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) -> u ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b) = 0)
+    (Both (Forall (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) -> u
+      ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b) = 0)
     (Forall (y : Vec E) (i : U y) (z : u y = 0) -> (Exists (b : Vec H) * Both ((fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b)
     ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b =_E y)))))
     (both (IsNormOpen K H (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)))
@@ -196,16 +197,19 @@ Schema zero_patch_found : IsZeroPatch K H E W U u (fn (b : Vec H) => V ((withSec
       (level_slice_open K H E (fieldNormed K) U u P pi V g J rg 0) (slice_inverse_smooth K H E (fieldNormed K) hH (finite_like_field K) U u P pi V g J rg sg 0))
     (both (MapsInto K H E (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) W
       (mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)))
-      (Both (Forall (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) -> u ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b) = 0)
+      (Both (Forall (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) -> u
+        ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b) = 0)
       (Forall (y : Vec E) (i : U y) (z : u y = 0) -> (Exists (b : Vec H) * Both ((fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b)
       ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b =_E y))))
       (fn (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) =>
         ((inside ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b))
         (fst (slice_on_level K H E (fieldNormed K) U u P pi V g J rg 0 b i))))
-      (both (Forall (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) -> u ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b) = 0)
+      (both (Forall (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) -> u
+        ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b) = 0)
       (Forall (y : Vec E) (i : U y) (z : u y = 0) -> (Exists (b : Vec H) * Both ((fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b)
       ((mapAfter K H (normedProduct K H (fieldNormed K)) E g (withSecondPoint K H (fieldNormed K) 0)) b =_E y)))
-        (fn (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) => (snd (slice_on_level K H E (fieldNormed K) U u P pi V g J rg 0 b i)))
+        (fn (b : Vec H) (i : (fn (b : Vec H) => V ((withSecondPoint K H (fieldNormed K) 0) b)) b) =>
+          (snd (slice_on_level K H E (fieldNormed K) U u P pi V g J rg 0 b i)))
         (fn (y : Vec E) (i : U y) (z : u y = 0) => (slice_covers K H E (fieldNormed K) U u P pi V g J rg 0 y i z))))) ;
 End ;
 
