@@ -1,0 +1,34 @@
+# program/mktds/mktds_element_induction.mktds: induction on the elements of sets, from the axiom of regularity.
+# The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+# [WHY] mktds_set_induction.ML still proves element_induction in Standard ML: about a hundred libraries stand on it, and with this file
+# they would all be checked again after each change of the reader.
+theory MKTDS;
+use "mktds/library.mktds";
+
+definition complement(A) "the sets that are not in A" : {x | x notin A};
+
+theorem complement_member "a set is in the complement of a class exactly if it is not in the class" :
+  forall c. forall x. x in complement(c) <--> isSet(x) /\ x notin c
+proof
+  fix c, x;
+  show by opening complement;
+qed;
+
+theorem element_induction "if a set is in c whenever all its elements are, every set is in c" :
+  forall c. (forall x set. Subclass(x, c) --> x in c) --> (forall x set. x in c)
+proof
+  fix c;
+  assume step : forall x set. Subclass(x, c) --> x in c;
+  fix x with x_set;
+  suppose x_out : x notin c;
+  # so the complement of c is not empty, and by regularity it has an element u without elements in it
+  obtain u with u_there : u in complement(c), least : ~ (exists z. z in u /\ z in complement(c))
+    by regularity[complement(c)], x_set, x_out, complement_member;
+  have included : Subclass(u, c)
+  proof
+    unfold Subclass;
+    fix v with v_in;
+    show by v_in, least, complement_member;
+  qed;
+  show by step, included, u_there, complement_member;
+qed;

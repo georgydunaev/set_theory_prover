@@ -23,11 +23,12 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | The smallest checks that fit the files changed since a commit, without the gate's memory; GitHub runs them for every pull request (`CHECKS_AND_RUNS.md`, "What runs again") | `python3 tools/changed_checks.py origin/main [--list]` |
 | Wait for the checks of a pull request on GitHub and see how they ended, before the merge (usually one to three minutes) | `python3 tools/wait_for_checks.py NUMBER` |
 | Check a theory file and all that it uses anew, with nothing that earlier checks have saved (`tools/theory_states.py`); normally not needed | `./obelisk compile --fresh FILE.obt` |
+| Compile `main` of a theory file with nothing that is kept of earlier programs (`tools/kept_programs.py`), for a program that is given to others | `./obelisk compile --fresh FILE.obt -o PROGRAM` |
 | Which names of a theory file another text declares too, so that no file can use both (`tools/check_texts.py FILE.obt` says it as well) | `python3 tools/theory_names.py FILE.obt ...` |
 | Check before the merge of pedestal or library changes: only the steps that read a changed file (`CHECKS_AND_RUNS.md`, "What runs again") | `bash tools/verify_pedestals.sh --changed` |
 | Every step of the standard gate | `bash tools/verify_pedestals.sh` |
 | Every step, also the slow tests: the scheduled full run does this; by hand it needs a reason, which is kept with the times of the run | `bash tools/verify_pedestals.sh --full --because "REASON"` |
-| Check the libraries of MKTD1A or MKTDS that have changed and those that use them (`LIBRARIES.md`) | `python3 tools/libraries.py check mktd1`, or `mktds` (`list`: who uses whom; `run mktd1 FILE.ML`: with all libraries loaded) |
+| Check the libraries of MKTD1A or MKTDS that have changed and those that use them (`LIBRARIES.md`) | `python3 tools/libraries.py check mktd1`, or `mktds` (`try mktds FILE`: only this library and what it uses, for work on a proof; `list`: who uses whom; `run mktd1 FILE.ML`: with all libraries loaded) |
 | Full MKTD1A load (every entry and proof) | `cd program && poly -q --maxheap 3300 --use mktd1/main/all.ML </dev/null` |
 | MKTD3 library, `.mktd3` programs and bridge | `poly -q --maxheap 1500 --use program/bridge/assistant.ML </dev/null` |
 | Test NBGT | `python3 tests/test_nbgt_pedestal.py` |

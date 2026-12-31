@@ -44,7 +44,8 @@ local
   fun definition (i, {name, ...} : MKTDSLanguage.definition) =
     let val d = valOf (List.find (fn d => #name d = name) (MKTDSPedestal.definitions ()))
     in row ["Def", file_of i, name, linked (P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d))))] end
-  val first = length MKTDSProofCodes.system_definitions
+  fun of_system ({name, ...} : MKTDSLanguage.definition) =
+    List.exists (fn d : MKTDSLanguage.definition => #name d = name) MKTDSProofCodes.system_definitions
   val all = MKTDSPedestal.definitions ()
   (* [WHY] The proofs inside a complete extension and the programs of mktds_decision_programs.ML.dev.md define hundreds of abbreviations, many by a program. The outline shows those that a theorem of the
      library leads to. *)
@@ -67,7 +68,7 @@ local
     not (code_of_code name) andalso
     (not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached))
 in
-  val () = List.app definition (List.filter shown (List.drop (ListPair.zip (List.tabulate (length all, fn i => i), all), first)))
+  val () = List.app definition (List.filter shown (List.filter (not o of_system o #2) (ListPair.zip (List.tabulate (length all, fn i => i), all))))
   val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, linked (P.theorem theorem)]) MKTDSTheorems.library_entries
   val () = TextIO.closeOut out
 end;
