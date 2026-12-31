@@ -102,8 +102,8 @@ Const setElements (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) |- 
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (setForm left g hs (bind piB a b)) =COMP= (andb (isSmall left g hs a) (setElements left g (cons Tm a hs) b)) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (a : Tm) (b : Tm) |- (setForm left g hs (bind sigmaB a b)) =COMP= (andb (setElements left g hs a) (setElements left g (cons Tm a hs) b)) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (k : Former) (ts : (List Tm)) |- (setForm left g hs (former k ts)) =COMP= (setFormer left g hs k ts) : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs natF ts) =COMP= true : Bool ;
-    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs setF ts) =COMP= true : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs natF ts) =COMP= (given0 Bool ts true false) : Bool ;
+    (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs setF ts) =COMP= (given0 Bool ts true false) : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs classF ts) =COMP= false : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs idF ts) =COMP= false : Bool ;
     (left : Nat) (g : (Store Entry)) (hs : (List Tm)) (ts : (List Tm)) |- (setFormer left g hs sumF ts) =COMP= (given2 Bool ts (a. b. (andb (setElements left g hs a) (setElements left g hs b))) false) : Bool ;
