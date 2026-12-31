@@ -384,6 +384,18 @@ functional_analysis/tempered_distributions | Tempered distributions and the adjo
 functional_analysis/whole_line_integral | The integral over the whole line for functions that fall fast
 functional_analysis/smooth_multiplier | Multiplication by slowly growing functions on the Schwartz space
 functional_analysis/wave_transform | The Fourier transform on the Schwartz space without its inversion
+functional_analysis/linear_factor | Division of a Schwartz function by t - u at a zero u
+functional_analysis/transform_pair | The inversion of the Fourier transform without the exchange of integrals
+functional_analysis/circle_waves | Cosine and sine as waves with derivatives of all orders
+functional_analysis/fourier_inversion | The Fourier transform of the Schwartz space is one to one and onto
+functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
+functional_analysis/line_primitive | One primitive for the whole line
+functional_analysis/moved_factor | The integrals of a kernel from 0 to r
+functional_analysis/symmetric_transform | The cosine and the sine transform are symmetric
+functional_analysis/plancherel | The formula of Plancherel
+functional_analysis/quarter_tangent | The tangent from 0 to pi/4
+functional_analysis/gauss_square | The square of the integral of e^(-t^2/2)
+functional_analysis/two_pi_factor | The factor of the Fourier inversion theorem is 2 pi
 functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
@@ -535,6 +547,8 @@ differential_geometry/maximal_atlas | The maximal smooth atlas
 # Tangent vectors
 differential_geometry/derivative_in_charts | The derivative in charts
 differential_geometry/tangent_vectors | The tangent space
+differential_geometry/charts_from_values | An atlas from the values of the charts
+differential_geometry/tangent_bundle | The tangent bundle is a manifold
 differential_geometry/differential | The differential of a smooth map
 differential_geometry/velocity | Velocities of curves
 # Vector fields
@@ -591,12 +605,14 @@ differential_geometry/second_fundamental_form | The second fundamental form
 differential_geometry/gauss_formula | The Gauss formula
 differential_geometry/sectional_curvature | The sectional curvature of a submanifold
 differential_geometry/submanifold | Submanifolds and the Gauss formula
+differential_geometry/covariant_along_map | The covariant derivative along a map
 differential_geometry/submanifold_curvature | Normal vectors and curvature of a submanifold
 differential_geometry/submanifold_geodesics | Totally geodesic submanifolds
 differential_geometry/geodesic_submanifolds | Examples of totally geodesic submanifolds
 differential_geometry/hypersurface | Hypersurfaces and pseudospheres
 differential_geometry/great_subspheres | Great subspheres
 differential_geometry/level_sets | Level sets as submanifolds
+differential_geometry/submanifold_charts | Submanifolds are manifolds
 differential_geometry/level_normal | Level sets of functions as hypersurfaces
 differential_geometry/critical_points | Regular and critical points
 differential_geometry/minkowski_lines | Lines and the circle in the Minkowski plane
@@ -688,6 +704,8 @@ differential_geometry/one_manifolds | The connected 1-dimensional manifolds: lin
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
+differential_geometry/dual_basis | The dual basis of a chart
+differential_geometry/model_group | The isometry group of the model surfaces
 differential_geometry/local_distance | Near a point the distance is the distance in a chart
 differential_geometry/first_step_on_manifold | The first step of a shortest geodesic on a manifold
 differential_geometry/shortest_on_manifold | Shortest geodesics on a complete manifold

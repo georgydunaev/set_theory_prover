@@ -45,7 +45,7 @@ open scalar_signs K ;
 open groups_signs ;
 let x - y := (rsub Ring x y) ;
 
-Schema functional_zero : L 0_V = 0 := group_hom_zero V Group (x. L x) (x. y. (((fst l) x) y)) ;
+Schema functional_at_zero : L 0_V = 0 := group_hom_zero V Group (x. L x) (x. y. (((fst l) x) y)) ;
 Schema functional_sub (x y : el V) : L (x -_V y) = L x - L y := group_hom_sub V Group (x. L x) (x. y. (((fst l) x) y)) x y ;
 
 # ---- continuous functionals are below a multiple of a finite sum ----
@@ -84,7 +84,7 @@ Schema value_in_unit (q : SizeOn K V m) (e : Scalar) (e0 : 0 < e) (b : Within (e
     (fst ((b x) (fle_lt_trans K (q (x -_V 0_V)) (half * e) e (fle_eq K (q x) (q (x -_V 0_V)) (half * e) (half * e) (eq_map (el V) Scalar (z. q z) x (x -_V 0_V) (calc x =_V x -_V 0_V by algebra)) (refl (half * e)) k)
       (fhalf_less K e e0))))) ;
 Schema zero_value_near : (valuesNear K V m I p L 0 1) 0_V :=
-  (flt_eq K 0 (|L 0_V - 0|) 1 1 (calc 0 = |0| by sym fabs_zero K = |0 - 0| by algebra = |L 0_V - 0| by sym functional_zero K V m vl I p f L l) (refl 1) (fzero_lt_one K)) ;
+  (flt_eq K 0 (|L 0_V - 0|) 1 1 (calc 0 = |0| by sym fabs_zero K = |0 - 0| by algebra = |L 0_V - 0| by sym functional_at_zero K V m vl I p f L l) (refl 1) (fzero_lt_one K)) ;
 
 Schema continuous_below_sum (c : IsContinuousFunctional K V m I p L) : IsBelowSum K V m I p L :=
   (exists_elim (q. i. (exists_elim (e. j.

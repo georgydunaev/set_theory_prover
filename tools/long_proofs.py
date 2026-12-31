@@ -33,6 +33,8 @@ OBT = re.compile(r"^[ \t]*(?:Schema|Thm|Example|Counterexample)[ \t]+([\w']+)([^
 MKTD3 = re.compile(r"^(?:term )?theorem[ \t]+([\w']+)(.*?)(?=^(?:term|theorem|abbrev\w*|section|definition|use|lemma)\b|\Z)", re.M | re.S)
 QED = re.compile(r"^(?:lemma|theorem|scheme)[ \t]+([\w']+)(.*?)^qed\b", re.M | re.S)
 STEPS = re.compile(r"^lemma[ \t]+([\w']+)(.*?)(?=^(?:lemma|def|use|theorem)\b|\Z)", re.M | re.S)
+# a proof is a reason after `by`, or lines between `proof` and `qed`
+LINES = re.compile(r"^(?:lemma|theorem)[ \t]+([\w']+)(.*?)(?=^(?:lemma|theorem|use|axiom|define|predicate)\b|\Z)", re.M | re.S)
 SML = re.compile(r"^([ \t]*)val[ \t]+([\w']+)[^=\n]*=(.*?)(?=^(?!\1[ \t])[ \t]*(?:val|fun|and|end|in|local|structure|open|type|datatype|exception)\b|\Z)", re.M | re.S)
 
 SOURCES = [                                                     # system, files, format
@@ -42,7 +44,9 @@ SOURCES = [                                                     # system, files,
     ("MKTD3", ["program/mktd3/library/*.ML"], "sml"),
     ("MKTDS", ["program/mktds/*.mktds"], "qed"),
     ("MKTDS", ["program/mktds/*.ML"], "sml"),
+    ("BASE", ["program/base/theories/*.base"], "lines"),
     ("BASE", ["program/base/*.ML"], "sml"),
+    ("NBGT", ["program/nbgt/*.nbgt"], "lines"),
     ("NBGT", ["program/nbgt/*.ML"], "sml"),
     ("ZFCT", ["texts/continuum_hypothesis/*.steps"], "steps"),
     ("texts", ["texts/**/*.obt"], "obt"),
@@ -92,6 +96,8 @@ def proof_of(kind, text):
         return text.partition(":=")[2]
     if kind == "qed":
         return re.split(r"^proof\b", text, maxsplit=1, flags=re.M)[-1]
+    if kind == "lines":
+        return re.split(r"\bproof\b|\bby\b", text, maxsplit=1)[-1]
     if kind == "steps":
         return text.partition("|-")[2].partition("\n")[2]
     return text
@@ -105,7 +111,7 @@ def proofs(path, kind):
         return
     comment = SML_COMMENT if kind == "sml" else LINE_COMMENT
     text = comment.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), text)           # the lines keep their numbers
-    pattern = {"obt": OBT, "mktd3": MKTD3, "qed": QED, "steps": STEPS, "sml": SML}[kind]
+    pattern = {"obt": OBT, "mktd3": MKTD3, "qed": QED, "steps": STEPS, "lines": LINES, "sml": SML}[kind]
     for m in pattern.finditer(text):
         name, body = (m.group(2), m.group(3)) if kind == "sml" else (m.group(1), m.group(2))
         tokens = symbols(proof_of(kind, body))

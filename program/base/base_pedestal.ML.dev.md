@@ -11,7 +11,8 @@ metavariables allowed, no antiquotation. The export to Rocq: `base_rocq.ML.dev.m
 |---|---|---|
 | `base_pedestal.ML` | language, abbreviations, axioms (`BaseLanguage`), the abstract type `thm` and the four rules (`BasePedestal`) | yes, all of it; it loads nothing |
 | `base_deduction.ML` | natural deduction derived from the pedestal | no |
-| `base_theorems.ML` | a few theorems | no |
+| `base_theorems.ML` | the theorem `comprehension`, on which the searches are built | no |
+| `theories/*.base` | the theorems with their proofs as text, read by `base_reader.ML` | no |
 | `base_recorder.ML`, `base_rocq.ML`, `base_rocq_files.ML`, `base_rules.v` | export of all theorems to the proof checker Rocq (`base_rocq.ML.dev.md`) | no |
 | `base_proof_words.ML` | export of all theorems to the checker written as a theory file (`../obt/checkers/base_checker.obt.dev.md`) | no |
 | `base_print.ML` | formulas as text | no, but a wrong display would mislead a reader |
@@ -45,7 +46,7 @@ Axioms of logic (7), axioms of the theory (9) and rules (4) are listed in `BaseL
 ## Not claimed
 
 Separation, pairing, power set and infinity are not axioms. Pairs, subclasses and power classes of
-sets are proved to be sets (`base_pairs.ML`, from `tarski` and `replacement`).
+sets are proved to be sets (`theories/pairs.base`, from `tarski` and `replacement`).
 
 **Several short axioms, not one long one** (`docs/decided/decisions.txt`, small-axioms). An
 axiom that is a finite conjunction, also under universal quantifiers, is split; a test checks it. The

@@ -10,4 +10,4 @@ The language: `docs/reference/syntaxes/base_file_syntax.tex`; its grammar: `docs
 
 A definition is notation: the reader gives the expanded formula to the pedestal. A refusal names the file and the line on which the refused declaration or line of a proof begins.
 
-Test: `tests/test_base_reader.py`. It also compares the statements with those of the SML files of the same theorems.
+Test: `tests/test_base_reader.py`.

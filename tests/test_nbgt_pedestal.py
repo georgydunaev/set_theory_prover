@@ -7,8 +7,8 @@ import time_limit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["shared/libs/000_use_all_libs.ML", "shared/libs/display_name.ML", "shared/libs/marked_names.ML",
-         "nbgt/nbgt_pedestal.ML", "nbgt/nbgt_theorems.ML",
-         "nbgt/nbgt_print.ML"]
+         "nbgt/nbgt_pedestal.ML", "nbgt/nbgt_deduction.ML",
+         "nbgt/nbgt_print.ML", "nbgt/nbgt_reader.ML", "nbgt/nbgt_theorems.ML"]
 END = "\nNBGT_TEST_END\n"
 
 

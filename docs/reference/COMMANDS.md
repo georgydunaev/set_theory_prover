@@ -77,7 +77,7 @@ All commands run from the root of this repository unless stated otherwise. Its n
 | Write all reports of `docs/generated/`: `tools/regen_site_detached.sh` starts it when the last one began more than 6 days ago, detached, and it pushes the changed reports | `python3 tools/write_reports.py --detach`; result: `testing/reports/status.txt` |
 | List the repeated patterns of the MKTD3 library and of its theory file (`docs/generated/MKTD3_REPETITIONS.txt`, `MKTD3_THEORIES_OBT_REPETITIONS.txt`); of another theory file | `python3 tools/repetitions.py`; `python3 tools/repetitions.py --obt FILE.obt` |
 | List the repeated proof fragments and the theorems of one statement (#8450): MKTD3 `.mktd3` (`docs/generated/MKTD3_PROOF_REPETITIONS.txt`, written with the patterns above); MKTD1A named theorems (`docs/generated/MKTD1A_PROOF_REPETITIONS.txt`, from the state of `tools/heap_debug.sh save`; minutes, run detached; the first 300 rows of each list, `--every-row` writes all to `build/`) | `python3 tools/repetitions.py --nbg`; `python3 tools/repetitions.py --mktd1` |
-| List the proof expressions stated in SML with the `.mktd3` theorems that state the same (#8449, `docs/generated/MKTD3_FACT_SOURCES.txt`) | `python3 tools/repetitions.py --sources` |
+| List the theorems of `program/mktd3/library/nbg_*.mktd3` with the `.mktd3` theorems that state the same (#8449, `docs/generated/MKTD3_FACT_SOURCES.txt`) | `python3 tools/repetitions.py --sources` |
 | Median size of a theorem in each system, and the statements above 3 times the median | `python3 tools/theorem_size_median.py [GENERATED_DIR] [--list]` |
 
 ## Agents of Claude Code, and pushing

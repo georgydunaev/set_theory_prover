@@ -1,4 +1,4 @@
-"""What the MKTD3 pedestal says about proofs of the NBG front end (program/mktd3/library/nbg_*.ML)."""
+"""What the MKTD3 pedestal says about proof expressions stated in SML (program/mktd3/surface/)."""
 import os
 import sys
 

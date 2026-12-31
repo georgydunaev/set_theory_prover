@@ -6,13 +6,14 @@
    ClassProver: a connection tableau with iterative deepening over a surface syntax in which defined
    notions stay folded (Def, Pred). A closed tableau is replayed as a derivation of the pedestal. *)
 
-(* surface syntax. B: bound variable (de Bruijn), N: name, V: unknown of the search (stamp, level, value),
-   Def: function symbol or term abbreviation, Cls: class term; Pred: abbreviation of a formula *)
-datatype tm = B of int | N of string * int | V of int * int ref * tm option ref | Def of string * tm list | Cls of fm
-and fm = Fals | Mem of tm * tm | Equ of tm * tm | To of fm * fm | Al of fm | Pred of string * tm list
-
 structure ClassSurface =
 struct
+  (* surface syntax. B: bound variable (de Bruijn), N: name, V: unknown of the search (stamp, level, value),
+     Def: function symbol or term abbreviation, Cls: class term; Pred: abbreviation of a formula.
+     [WHY] The constructors have short names, so they are in the structure: MKTDS loads this file among its own *)
+  datatype tm = B of int | N of string * int | V of int * int ref * tm option ref | Def of string * tm list | Cls of fm
+  and fm = Fals | Mem of tm * tm | Equ of tm * tm | To of fm * fm | Al of fm | Pred of string * tm list
+
   (* surface connectives *)
   fun non p = To (p, Fals)
   fun both p q = non (To (p, non q))
@@ -68,16 +69,16 @@ sig
   val refl : term -> thm
   val leibniz : string -> form -> term -> term -> thm
   (* surface syntax to the pedestal's language, all abbreviations expanded *)
-  val term_of : tm -> term
-  val form_of : fm -> form
+  val term_of : ClassSurface.tm -> term
+  val form_of : ClassSurface.fm -> form
   (* what the search unfolds: body of an abbreviation, params as names *)
-  val predicate : string -> (string list * fm) option
-  val class_body : string -> (string list * fm) option  (* the params and, with bound variable 0, the members *)
+  val predicate : string -> (string list * ClassSurface.fm) option
+  val class_body : string -> (string list * ClassSurface.fm) option  (* the params and, with bound variable 0, the members *)
   (* t in surface syntax, p the members' condition at s:  |- s in t --> (isSet s and p), and back *)
-  val member_elim : tm * tm * fm -> thm
-  val member_intro : tm * tm * fm -> thm                (* |- (isSet s and p) --> s in t *)
+  val member_elim : ClassSurface.tm * ClassSurface.tm * ClassSurface.fm -> thm
+  val member_intro : ClassSurface.tm * ClassSurface.tm * ClassSurface.fm -> thm                (* |- (isSet s and p) --> s in t *)
   val extensionality : thm                              (* all a b. (all x. x in a <-> x in b) --> a = b *)
-  val default : tm                                      (* for an unknown that the search left open *)
+  val default : ClassSurface.tm                                      (* for an unknown that the search left open *)
 end;
 
 (* what the proof search needs of the sequents; base_recorder.ML has a second structure with this signature *)

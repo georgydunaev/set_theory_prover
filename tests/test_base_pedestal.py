@@ -8,9 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["shared/libs/000_use_all_libs.ML", "shared/libs/display_name.ML", "shared/libs/marked_names.ML",
          "base/base_pedestal.ML", "base/base_deduction.ML", "base/base_theorems.ML",
          "base/base_print.ML"]
-LIBRARY = FILES + ["base/base_trees.ML", "base/base_prover.ML", "base/base_pairs.ML",
-                   "base/base_inference.ML", "base/class_prover.ML", "base/base_library.ML",
-                   "base/base_sets.ML", "base/base_relations.ML"]
+READER = FILES + ["base/base_trees.ML", "base/base_prover.ML", "base/class_prover.ML", "base/base_library.ML", "base/base_reader.ML"]
+LIBRARY = READER + ["base/base_pairs.ML", "base/base_inference.ML", "base/base_files.ML"]
 END = "\nBASE_TEST_END\n"
 
 
@@ -34,7 +33,7 @@ class TestBasePedestal(unittest.TestCase):
     def test_library_loads(self):
         # a proof that the pedestal refuses, or that the search does not find, raises while loading
         code, out = poly(LIBRARY, "val _ = List.app (fn (_, th) => ignore (BasePedestal.concl th)) "
-                                  "(BaseLibrary.theorems () @ BaseInference.theorems);\n"
+                                  "BaseFiles.theorems;\n"
                                   'use "../tests/base_labels.ML";\n'
                                   # #8570: a second definition of a name would change what the statements before it say
                                   + "open BaseNotation;\n" + "".join(

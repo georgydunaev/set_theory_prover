@@ -6,7 +6,7 @@
 # Main statements:
 #   isometry_keeps_geodesics   a local isometry carries geodesics to geodesics
 #   isometries_agree           Proposition 4.4.16: two isometries with the same value and derivative at a point p agree at each point of a geodesic through p
-#   isometry_fixes_geodesic    a geodesic whose start and first direction are fixed by an isometry is fixed point by point (the fact quoted in the proof of 4.3.7)
+#   isometry_fixes_geodesic    a geodesic whose start and first direction are fixed by an isometry is fixed point by point (Proposition 2.6.20)
 #   flat_isometry_is_affine    Example 4.4.18: an isometry of the whole space with a constant metric, such as the Euclidean or the Minkowski metric, is x -> phi(0) + A x
 #                              with the linear map A = L 0, and A keeps the metric (affine_part_keeps)
 #   fixed_set_totally_geodesic Theorem 4.3.7: a submanifold of fixed points of an isometry is totally geodesic

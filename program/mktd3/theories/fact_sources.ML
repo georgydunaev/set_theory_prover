@@ -1,6 +1,6 @@
 (**
   set_theory_prover/program/mktd3/theories/fact_sources.ML
-  The facts that MKTD3 proves outside its .mktd3 library (#8449): each proof expression stated in SML, with the theorems of the
+  The facts that MKTD3 proves outside its .mktd3 library (#8449): each theorem about proof expressions (program/mktd3/library/nbg_*.mktd3), with the theorems of the
   library (program/mktd3/theories/*.mktd3) that state the same. Run by tools/repetitions.py --sources
   after the NBG libraries are loaded.
 
@@ -63,13 +63,12 @@ struct
   fun row (source : string, name : string, found : string list) =
     source ^ " " ^ name ^ ": " ^ (if List.null found then "none" else String.concatWith ", " found)
 
-  (* the report; nbg is (file, name, proof) for every proof expression stated in SML *)
-  fun report (path : string) (nbg : (string * string * (unit -> ProofExpressions.Expr)) list) : string list =
+  (* the report; nbg is (file, name, statement) for every theorem about proof expressions *)
+  fun report (path : string) (nbg : (string * string * ProofExpressions.Type) list) : string list =
     let
       val lib = libraryKeys path
-      fun nbgRow (file, name, proof) =
+      fun nbgRow (file, name, formula) =
         let
-          val formula = ProofExpressions.typeCheckWithTheory ProofExpressions.MK_Impredicative [] (proof ())
           val fvs = ProofExpressionToPedestal.freeClassVarsOfType formula
           fun dedup [] = [] | dedup (x :: xs) = x :: dedup (List.filter (fn y => y <> x) xs)
           val fvs = dedup fvs
@@ -81,10 +80,10 @@ struct
       val skipped = List.length nbg - List.length nbgRows
       fun count rs = List.length (List.filter (fn (_, _, f) => not (List.null f)) rs)
     in
-      ("Facts proved outside the .mktd3 library: proof expressions in SML, " ^ Int.toString (count nbgRows) ^ " of " ^
+      ("Facts proved outside the .mktd3 library: proof expressions in nbg_*.mktd3, " ^ Int.toString (count nbgRows) ^ " of " ^
          Int.toString (List.length nbgRows) ^ " also in the library, " ^ Int.toString skipped ^ " without an MKTD3 statement") ::
       "(the same statement: up to the names of bound variables and the order of the leading class binders, as written or with definitions unfolded)" ::
-      "" :: "The proof expressions stated in SML" :: "" ::
+      "" :: "The theorems of program/mktd3/library/nbg_*.mktd3" :: "" ::
       List.map row nbgRows
     end
 end;

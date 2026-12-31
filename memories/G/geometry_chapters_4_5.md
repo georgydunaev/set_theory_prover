@@ -49,6 +49,11 @@ here may stand in a file beside the one given.
 | Theorem 4.1.8 (Sard), m < n | `sard_small_dimension.obt`, with `cubes.obt`, `high_tent.obt`, `product_tents.obt` in `texts/integration/`: C^1 maps from an open set of K^m to K^n have null images; `sard_between_manifolds.obt`: the same between manifolds |
 | Theorem 4.1.8 (Sard), functions on K^m | `flat_points.obt`, `sard_for_functions.obt`: smooth functions on an open set of K^m, for each m |
 | Proposition 1.1.9, connected 1-dimensional manifolds | `one_manifolds.obt`, with `line_arcs.obt` to `loops_homeomorphic.obt` |
+| Section 1.5, tangent bundle | `tangent_bundle.obt`, with `charts_from_values.obt`, which makes an atlas from the values of the charts |
+| 4.1.1, 4.1.15, submanifolds as manifolds | `submanifold_charts.obt`: charts with values in H x Y |
+| 2.4.3, 2.4.4, covariant derivative along a map | `covariant_along_map.obt` |
+| 2.2.6 and 4.5.3 | `dual_basis.obt`, `model_group.obt` |
+| 1.1.14 | Theorem 1.1.10 and Proposition 1.1.13 together: `chart_topology.obt` and the files about its Hausdorff property and countable charts |
 | Theorem 4.1.8 (Sard), all m and n | `functionals_by_vectors.obt`, `critical_image.obt`, `sard_general.obt` (K^m to K^n), `sard_on_manifolds.obt` (between manifolds), with `texts/integration/null_slices.obt` |
 | Examples 1.1.11, 1.1.15, 1.2.3 (3) | `scalar_actions.obt`, `scalar_spaces.obt`, `projective_charts.obt`, `projective_frames.obt`, `projective_space.obt`, `complex_projective_space.obt`: one proof for a field F of scalars, with the real and the complex projective spaces as cases; the complex plane is given by its two parts, and the pairs over K satisfy its premises |
 | 3.1.6 | the formula is the definition of `curvatureAt` in `chart_curvature.obt` |
@@ -64,7 +69,11 @@ here may stand in a file beside the one given.
 - Slow in `./obelisk compile`: `radial_length.obt` took 10 minutes, `critical_curves.obt` 9 before it was split, the files
   about level sets 4 to 5, mostly loading.
 
-Open, by a comparison of the numbers of the notes with the numbers cited in the texts (30 December): nothing, after 1.1.9 was proved on 31 December.
+Open: nothing. On 31 December the numbers and the unnumbered statements of the notes were compared with the texts by content, and the missing ones were proved.
+
+Traps found with the tangent bundle and the submanifolds: a comparison of `PairOf K E E` with `Vec (normedProduct K E E)` is slow, so write the same text on both sides. Give
+functions as parameters `v(a : A) (z : P) : T`, then no redexes are left after a substitution. Take a chart that is built from big terms out of an existential statement and use
+only its property (`ChartHasValues`). If a proof argument has a type that is only equal after unfolding, convert it by a small named lemma (`in_flat_image`).
 
 How 1.1.9 (`one_manifolds.obt`) was proved, in sixteen files of 267 theorems from `line_arcs.obt` on: an arc is a map from all of K with two numbers a, b, injective, continuous
 and open between them, so no subspace is needed. A curve g that leaves an arc f runs along f to one of its two ends (`one_end`). If g does not come back, f and g are one longer
