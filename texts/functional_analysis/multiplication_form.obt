@@ -143,4 +143,28 @@ Schema carrying_space_exists : HasCarryingSpace E rpart ipart A Mp I :=
 End ;
 End ;
 End ;
+Section (M : (Pi (x : Vec) -> (Pi (f : RealFun) -> Real))) (Phi : (Pi (f : RealFun) -> Op)) (c : IsContinuousCalculus E M Phi) (cA : IsCalculusOf E A Phi) ;
+let Alg := (fn (S : Op) => IsOperatorOfFunction E M Phi c rpart ipart join p i u i0 i1 S) ;
+let oA := (functions_make_algebra E M Phi c rpart ipart join p i u i0 i1) ;
+let Two := (Sigma (psi : (el (vectors E))) * (el (vectors E))) ;
+let choicePairs := (uq Two Vec) ;
+Section (Q : (Pi (psi : Vec) -> Op)) (q : IsCyclicProjection E Alg Q) ;
+let gen := (fn (n : Nat) => generatorsOf E Alg oA Q q x n) ;
+let Mg := (fn (n : Nat) => M (gen n)) ;
+Schema generators_orthogonal : GeneratesOrthogonal E M Phi c rpart ipart join p i u i0 i1 gen := (fn (n k : Nat) (S S' : Op) (a : Alg S) (b : Alg S') => images_orthogonal E Alg oA Q q x n k S S' a b) ;
+Schema generators_generate : GeneratesAll E M Phi c rpart ipart join p i u i0 i1 gen := (fn (y : Vec) (h : (Forall (n : Nat) (S : Op) (a : Alg S) -> inner y (S (gen n)) =_C 0_C)) => images_generate E Alg oA Q q x d y h) ;
+let w := (fn (n : Nat) => (fst (fst c)) (gen n)) ;
+Schema form_from_generators : HasMultiplicationForm E rpart ipart A :=
+  (exists_elim (I. ii. exists_intro (K. (Exists (I : (Pi (f : RealN) -> Real)) * Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (HasCarryingSpace E rpart ipart A K I))) Mg
+    (exists_intro (I. Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (Mg n)) (IsStackedIntegral Reals Real L Mg I)) (HasCarryingSpace E rpart ipart A Mg I)) I
+      (both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (Mg n)) (IsStackedIntegral Reals Real L Mg I)) (HasCarryingSpace E rpart ipart A Mg I) (both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (Mg n)) (IsStackedIntegral Reals Real L Mg I) w ii)
+        (carrying_space_exists E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA gen (generators_orthogonal E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) (generators_generate E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) I ii))))
+    (stacked_integral_exists Reals Real L Mg w em (uq RealN Real))) ;
+End ;
+Schema form_from_calculus : HasMultiplicationForm E rpart ipart A := (exists_elim (Q. q. form_from_generators E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) (cyclic_projections_exist em E hE Alg choicePairs)) ;
+End ;
+# See the head of the file.
+Schema multiplication_form (o : DenseDomain E A) : HasMultiplicationForm E rpart ipart A :=
+  (exists_elim (M. h. exists_elim (Phi. k. form_from_calculus E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi (snd k) (fst k)) h)
+    (operator_calculus_exists em E hE i u (uq (Sigma (r : Real) * (el (vectors E))) Vec) (uq Nat Real) (uq Real Real) (cq (Pi (n : Nat) -> RealFun)) (uq (Sigma (x : (el (vectors E))) * RealFun) Real) (uq (Sigma (g : RealFun) * (el (vectors E))) Vec) A sa o)) ;
 End ;
