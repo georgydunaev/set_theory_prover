@@ -77,13 +77,16 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | selector (i), Section 1.3 | `isSelector(s, f, i, d)` | s is any class; the paper demands a primitive recursive term: `isPrimitiveRecursive(s, i)`, below |
 | the formula u:F inside the theory | `isProofPredicate(p, m, d)` | hypothesis: d decides p correctly; for PA the theorem `proof_predicate_of_arithmetic` |
 | selector proof ⟨s, v⟩, Section 1.3, Definition 1 | `isSelectorProof(s, u, f, i, p, m, d)` | the verified sentence is ∀x c, with c(n) = p(t), t a name of the pair of s(n) and f(n) |
-| Example 3, X ⟶ ¬¬X | `double_negation_selected` | verified in MKTDS, not in PA |
+| Example 3, X ⟶ ¬¬X | `double_negation_selected`; in PA `double_negation_selected_in_arithmetic`, `double_negation_term_is_right`, `double_negation_selector_is_primitive_recursive` | in PA s is a term, and x is any tree; "x is the number of a tree" is a premise, which cannot be left out: `double_negation_selected_only_for_trees`. The paper assumes that each number is a code |
 | Example 4, the union of PA, PA + Con(PA), ... | `proof_in_directed_union`, `proof_in_tower`, `tower_is_consistent` | for any theory d and any added axioms f(0), f(1), ... |
 | the same for the consistency statements of PA | `proof_from_union`, `stage_proves_consistency_before`, `union_is_consistent` | no hypotheses; Con(PA_n) is "PA does not prove A(n) ⟶ ⊥", A(n) the conjunction of the axioms added before |
 | Definition 2, "strongly provable" | `Proves(d, e)`, e an open formula | an open formula stands for its closure |
 | Definition 2, "provable" | `Proves(d, value(b, e))`: d proves that e(x) is provable, form (6) of the paper | in Section 5.2 and below; weaker than a selector in general |
-| Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector; verified in MKTDS, not in PA |
-| the same for PA, with a primitive recursive selector | `strong_proof_gives_primitive_recursive_selector` | the function is on trees, not on their numbers; verified in MKTDS, not in PA |
+| Proposition 2(i), a strong proof gives a selector | `strong_proof_gives_selector` | explicit selector, for any theory d; verified in MKTDS |
+| the same for PA, with a primitive recursive selector | `strong_proof_gives_primitive_recursive_selector` | the function is on trees, not on their numbers; verified in MKTDS |
+| the same, verified in PA | `strong_proof_gives_selector_in_arithmetic`, `strongly_provable_scheme_has_selector`, `strong_selector_is_primitive_recursive` | no hypotheses; F at the numeral q is written "for all n, if n = q, F"; PA has no term for the numeral of x, so s is described by a formula |
+| Section 3, the selector by partial truth definitions, ∀x[s(x):(¬ x:⊥)] in PA | `uniform_selector_exists`, `uniform_selector_is_primitive_recursive` | no hypotheses; one program s; the way differs in some steps: section 7, step 13 |
+| the convention of the paper that each primitive recursive function is a term | `programs_are_total_in_arithmetic` | PA proves that each program has exactly one result for each tree |
 | PA | `peano_arithmetic`: `arithmetic_is_theory`, `arithmetic_has_instances`, `arithmetic_decides_equations`, `finite_sets_have_names`, `arithmetic_is_consistent` | consistency is proved in MKTDS by the standard model, not in PA; its proof predicate: section 7 |
 | Proposition 2(i), for the map b | the condition "if d proves a, it proves b(a)" in `isProvabilityOperator` | a hypothesis about d; for PA the theorem `provability_is_operator` |
 | Proposition 2(ii), Corollary 2 | `selector_gives_instances` | without the assumption that d is consistent |
@@ -137,13 +140,13 @@ A primitive recursive function is given by a program on trees (`tree_programs`).
   this: an inconsistent theory has a selector proof of every serial property. The consistency of PA is an assumption here.
 - That (13), □□⊥ ⟶ □⊥, is not provable in PA is called easy. By Löb's theorem it needs exactly that PA does not prove □⊥, that is, that
   PA + Con(PA) is consistent. This is more than the consistency of PA, and it is an explicit hypothesis here.
-- `consistency_scheme_provable` formalises the short proof of Section 5.2, not the one of Section 3 by partial truth definitions. The paper says that the
+- `consistency_scheme_provable` formalises the short proof of Section 5.2, and `uniform_selector_exists` the one of Section 3 by partial truth definitions. The paper says that the
   short one is a proof of the scheme but no "contentual" proof of consistency. The definitions of the paper, and those here, do not
   separate the two: the difference is not a formal one.
 
 ## 6. What is not formalised
 
-The selector of Section 3 (plan: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`); fixed points of `open_provability`, which no result here needs.
+Proposition 1 of the paper for all formulas at once inside PA, as "for all x, Trₙ(x) ⟷ x is provable": the proof of step 13 needs only Tarski's conditions; fixed points of `open_provability`, which no result here needs.
 
 ZF in the language with ∈ only: `set_theory` has names for numbers and a quantifier for them besides. That it proves nothing new about sets is not shown.
 The union of the tower is not yet shown to be such a theory as a program lists, which would prove its own scheme (section 4, "PA with infinitely many axioms").
@@ -195,7 +198,14 @@ argument on paper.) The paper means the usual numbering, so m has to be fixed fi
 
 12. Partial truth definitions, the method of Section 3 of the paper: for each n a formula Trₙ of PA says which sentences of level n are true. PA proves Trₙ(c) ⟷ c for each such
    sentence c, and ¬Trₙ(⊥): done, `truth_definition_is_correct` and `falsity_is_never_true`. From a proof u of a sentence PA thus
-   gets a proof that u proves only what is true, and not ⊥: done, `what_a_proof_proves_is_true` and `truth_excludes_falsity`. That PA verifies this for all u at once is not
-   built: `docs/want/plans/archive/PLAN_15_PARTIAL_TRUTH.md`, stage B.
+   gets a proof that u proves only what is true, and not ⊥: done, `what_a_proof_proves_is_true` and `truth_excludes_falsity`. For all u at once: step 13.
+13. The selector of Section 3 as one function, verified in PA for all x at once: done, `uniform_selector_exists`. From x a program makes a formula Tₓ of truth and a proof in PA that Tₓ meets
+   Tarski's conditions for each formula with a number at most x. Each formula in a proof has a smaller number than the proof. So PA proves for each x, by induction along x as a
+   proof, that x proves only what Tₓ calls true, and not ⊥. Where this differs from the paper:
+   - The level is a number and not a quantifier depth, so nothing about depths is needed inside PA, and x may be any number, also one that is no proof.
+   - The paper takes the conjunction of all formulas in the proof, proves it and turns it into its truth by Proposition 1. Here PA proves by induction along the proof that
+     each formula in it is true.
+   - PA proves the steps "from T for x to T for x + 1" and "T for x gives ¬ x:⊥" only once, for a letter in the place of T (`invariant_goes_up_in_arithmetic`, `invariant_ends_in_arithmetic`). The
+     program puts each formula for the letter in these fixed proofs, and PA proves that the results are proofs. Notes: `program/mktds/mktds_invariant_statements.ML.dev.md`.
 
 So the consistency scheme of PA is provable in PA instance by instance: `consistency_instances_provable`.

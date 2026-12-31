@@ -766,3 +766,20 @@ extended_mktds | the coded theory with signature extended_signature and definiti
 isTreeNameClosed | r contains ⟨code of ∅, ∅⟩ and ⟨code of {∅}, {∅}⟩, and with ⟨s, a⟩ and ⟨t, b⟩ also ⟨quoted_pair(s, t), ⟨a, b⟩⟩
 tree_names | the least class r with isTreeNameClosed(r): the pairs ⟨q, u⟩ where the coded term q, built from ∅, {∅} and pairs, names the tree u
 own_consistency_instances | the class of the codes of the formulas "q is no proof of falsity in coded_mktds", for the names q of all trees u
+letter_sign | the code of a new sign, for a formula that is not fixed yet
+letter | the formula letter: the sign letter_sign applied to the variable n_, a place for any formula with this variable
+code_agrees_up_to | the formula "t meets Tarski's conditions for each formula with a number at most u, at each assignment"
+code_wrapped | the formula t with n_ as its only free variable: for all p, if p = n_, then t is true of p
+next_truth | the next formula of truth after t: truth_from(t), written with n_ as its only free variable
+invariant_starts | the sentence "next_truth(p, ⊥) meets Tarski's conditions for formulas with the number 0"
+invariant_goes_up | the sentence "for all z, if t meets Tarski's conditions up to z, next_truth(p, t) meets them up to z + 1"
+invariant_is_kept | the sentence "for all z, if t meets Tarski's conditions up to z, so does next_truth(p, t)"
+invariant_ends | the sentence "for all z, if t meets Tarski's conditions up to z, z is no proof of the formula with the quotation r"
+code_program_gives | the formula "the program p has the result y for the input x": some number is a run of p that shows it
+code_total | the formula "the program p has some result for each tree"
+code_program_selects | the formula "the program p has the result t for the numeral of n_"
+program_function | the function that takes a numeral n to the result of the program p for n, as a class of pairs
+instance_proof | the explicit proof of a at the term q, from a proof u of "for all n_, a"
+code_selects_instance | the formula "t is instance_proof(p, r, q) for the numeral q of n_"
+strong_selector | the function that takes a numeral n to instance_proof(u, a, n), as a class of pairs
+double_negation_selector | the function that takes a tree a to the explicit proof of a ⟶ ¬¬a, as a class of pairs

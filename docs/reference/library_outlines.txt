@@ -1105,6 +1105,20 @@ mktds/mktds_partial_truth | Peano arithmetic proves that the truth definitions a
 For each sentence c of level n Peano arithmetic proves: c is true in the sense of truth_definition(n) exactly if c. It also proves that falsity is not true.
 mktds/mktds_contentual_proofs | A given proof proves only what is true
 For each proof u of a sentence Peano arithmetic proves: what u proves is true, by a truth definition. So u is no proof of falsity.
+mktds/mktds_invariant_statements | One statement for all formulas of truth
+A formula t of truth meets Tarski's conditions up to the number z. The letter stands for any such formula: what Peano arithmetic proves for it, it proves for each.
+mktds/mktds_invariant_steps | The conditions go up by one
+If t meets the conditions up to z, next_truth(p, t) meets them up to z + 1. So there is a formula of truth for each number.
+mktds/mktds_invariant_conclusions | A number below z is no proof of falsity
+Each formula in a proof has a smaller number than the proof. So Peano arithmetic proves: if t meets the conditions up to z, z proves only what t calls true, and z is no proof of falsity.
+mktds/mktds_inner_run_values | Peano arithmetic follows primitive recursive programs
+It proves for each program on trees that it has exactly one result for each tree. A run lists the steps.
+mktds/mktds_uniform_selector | The selector of Section 3, verified for all numbers at once
+One primitive recursive program s: Peano arithmetic proves for all x that s(x) is a proof of "x is no proof of falsity". The program follows the numeral of x and builds a formula of truth and the proof that it meets the conditions up to x.
+mktds/mktds_inner_examples | Example 3 in Peano arithmetic
+Peano arithmetic proves for all trees x at once: an explicit term s(x) is a proof of "x implies not not x".
+mktds/mktds_inner_schemes | Proposition 2(i) in Peano arithmetic
+If Peano arithmetic proves "for all n, a", the scheme a(0), a(1), ... has a selector that it verifies.
 mktds/mktds_set_provability | ZF proves its own consistency scheme
 For each number n, set_theory proves that "n is no proof of falsity in set_theory" is provable in set_theory.
 mktds/mktds_added_axiom | A theory with one more axiom

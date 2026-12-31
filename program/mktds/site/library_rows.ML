@@ -59,7 +59,7 @@ local
            | NONE => ())
   val () = List.app (fn {theorem, ...} : MKTDSTheorems.entry => reach (MKTDSPedestal.concl theorem)) MKTDSTheorems.library_entries
   val hidden = ["extension_", "program_steps", "proof_contexts", "decision_programs", "numeral_programs", "comparison_programs", "quantifier_programs",
-        "layer_programs", "truth_tables", "recursive_selector"]
+        "layer_programs", "truth_tables", "recursive_selector", "inner_", "invariant_", "letter_", "uniform_"]
   (* [WHY] MKTDSOwnConsistency has a symbol for the code of each definition that it needs. The outline shows those for the symbols of the axioms; the others are codes of codes, up to
      24000 characters long. *)
   fun code_of_code name = String.isPrefix "definition_of_" name andalso
