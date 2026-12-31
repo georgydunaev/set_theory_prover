@@ -87,7 +87,8 @@ struct
     fun root_parts c d r e = conj (is (plus (times d d) r) c) (is (plus r e) (plus d d))
     fun root_fact [c] d = ex_in r1 numerals (ex_in e1 numerals (root_parts c d vr1 ve1)) | root_fact _ _ = wrong ()
     fun with_parts th use = members (th, fn (hr, th) => members (th, fn (he, h) => use (hr, he, andE1 h, andE2 h)))
-    fun root_intro (c, d) (hr, he) (e1_, e2_) = exInI r1 (ex_in e1 numerals (root_parts c d vr1 ve1)) hr (exInI e1 (root_parts c d (element hr) ve1) he (andI2 e1_ e2_))
+    fun root_intro (c, d) (hr, he) (e1_, e2_) =
+      exInI r1 (ex_in e1 numerals (root_parts c d vr1 ve1)) hr (exInI e1 (root_parts c d (element hr) ve1) he (andI2 e1_ e2_))
     val root_exists = with_arithmetic (fn (_, times_) => with_function (3, choice_exists) (fn choice => with_function (2, difference_exists) (fn difference =>
       let val next = Succ (Arg 1)
       in exists_function 1 root_fact (recursion 0 root_fact (Zero, use choice [use difference [Succ (Arg 0), times_ (next, next)], next, Arg 1])

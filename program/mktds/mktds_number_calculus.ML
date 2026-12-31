@@ -49,7 +49,7 @@ struct
                      else let val c = project rest (i - 1) val n = element (List.nth (rest, i - 1))
                           in ncompute 3 hs [element (projection (i - 1)), element h, element (number_list rest), n] [h, c] end
       | [] => wrong "project"
-    (* |- (p1, ..., pk) has the list of the values, from |- pi has the value yi, for the list l; vals: |- l in number_lists and (|- pi, |- yi is a numeral, run) *)
+    (* |- (p1, ..., pk) has the list of the values for l; hl: |- l in number_lists; runs: |- pi is a program, |- yi is a numeral, |- pi has the value yi *)
     fun compute_list hl runs = case runs of
         [] => ncompute 5 [hl] [element hl] [hl]
       | (hp, hy, c) :: rest =>
@@ -101,21 +101,27 @@ struct
       in {program = hp, arity = k, law = List.foldr (fn (x, th) => allInI x numerals th) th (List.take (argument_names, k))} : known end
     (* the function of the expression e; prove hs (w, equation, calls) gives the fact *)
     fun defined k fact e prove = value_law k fact (program_of e) (fn hs => fn use => eval hs e (fn (hw, c, q, calls) => use (hw, c, prove hs (hw, q, calls))))
-    (* recursion on the first number: g for the k others, h for (n, z, the others), where z is the value for n *)
-    fun recursion k fact (g, h) base step =
-      let val (hg, hh) = (program_of g, program_of h)
-          val hp = nprogram 7 [hg, hh]
+    (* |- p and q have the same value for the same arguments, for one program p = q *)
+    fun one_value members (c1, c2) = case (concl c1, concl c2) of
+        (Node (_, _, [Node (_, _, [j, Node (_, _, [x, y])]), _]), Node (_, _, [Node (_, _, [_, Node (_, _, [_, z])]), _])) =>
+          impEs (at_with (List.map (is_set (List.map member_set members)) [j, x, y, z]) [j, x, y, z] number_programs_have_one_value) [c1, c2]
+      | _ => wrong "one_value"
+    (* recursion on the first number: g for the others, h for (n, z, the others), where z is the value for n. Its values at 0 and at S(n) *)
+    fun recursion_program (g, h) = nprogram 7 [program_of g, program_of h]
+    fun value_at_zero (g, h) hs use = eval hs g (fn (hw, c, e, calls) =>
+          let val all = [program_of g, program_of h, number_list hs, hw] in use (hw, ncompute 7 all (List.map element all) [c], e, calls) end)
+    fun value_at_next (g, h) hs hn (hz, c_z) use = eval (hn :: hz :: hs) h (fn (hw, c, e, calls) =>
+          let val hl = number_list hs val all = [program_of g, program_of h, hn, hl, hz, hw]
+          in use (hw, ncompute 8 all (List.map element all) [hn, c_z, c, hl], e, calls) end)
+    fun recursion k fact gh base step =
+      let val hp = recursion_program gh
           val hs = List.map (fn x => assume (is_number (Var x))) (List.tl (List.take (argument_names, k + 1)))
-          val hl = number_list hs
-          val [j, i, l] = List.map element [hg, hh, hl]
+          val l = element (number_list hs)
           fun q n w = conj (ncomputes (element hp) (pair n l) w) (fact (n :: List.map element hs) w)
           fun claim n = ex_in w0 numerals (q n (Var w0))
-          val at_zero = eval hs g (fn (hw, c, e, calls) =>
-                exInI w0 (q n0 (Var w0)) hw (andI2 (ncompute 7 [hg, hh, hl, hw] [j, i, l, element hw] [c]) (base hs (hw, e, calls))))
-          fun at_next (hn, ih) = members (ih, fn (hz, ih) => eval (hn :: hz :: hs) h (fn (hw, c, e, calls) =>
-                exInI w0 (q (A.succ (element hn)) (Var w0)) hw (andI2 (ncompute 8 [hg, hh, hn, hl, hz, hw] [j, i, element hn, l, element hz, element hw] [hn,
-                    andE1 ih, c, hl])
-                  (step hs hn (hz, andE2 ih) (hw, e, calls)))))
+          val at_zero = value_at_zero gh hs (fn (hw, c, e, calls) => exInI w0 (q n0 (Var w0)) hw (andI2 c (base hs (hw, e, calls))))
+          fun at_next (hn, ih) = members (ih, fn (hz, ih) => value_at_next gh hs hn (hz, andE1 ih) (fn (hw, c, e, calls) =>
+                exInI w0 (q (A.succ (element hn)) (Var w0)) hw (andI2 c (step hs hn (hz, andE2 ih) (hw, e, calls)))))
           val th = L.renamed (E.numeral_induction (hd argument_names, claim) at_zero at_next)
           val x = assume (is_number (Var (hd argument_names)))
       in {program = hp, arity = k + 1, law = List.foldr (fn (x, th) => allInI x numerals th) (allInE th x) (List.take (argument_names, k + 1))} : known end
