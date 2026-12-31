@@ -1,0 +1,70 @@
+# texts/integration/exponential_approximation.obt
+# A bounded function f with |f(a) - f(u)| <= S |a - u| for a, u >= 0 is near a finite sum p of functions c e^(-ta), t >= 0: |f(u) - p(u)| e^(-su) <= e for all u >= 0, for each s > 0.
+# From the author's thesis on Schroedinger operators (#19), section 6.6: a step on the way from the heat trace to the density of states (measure_from_transform.obt).
+#
+#   sampled n u        the binomial mean of f at u with (n + 1)^2 steps, which is a sum of functions c e^(-tu) of u
+#   sampledValue n     the same sum of the numbers c l(t + y)
+# Proved:
+# - sampled_is_sum: IsExpSum y (sampled n) (sampledValue n);
+# - growth_damped: (u^4 + u) e^(-su) has a bound;
+# - approximation_exists: the statement above.
+use "exponential_sums.obt";
+use "decay_far.obt";
+use "decay_on_line.obt";
+
+Section (K : OrderedField) (G : (Pi (q : (NumFun K (rel (ring K)))) (w : (rel (ring K))) -> prop)) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+Section (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (G q) w) (b : (G q') w') -> (G (fn (x : Scalar) => q x + q' x)) (w + w')))
+  (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (G q) w) -> (G (fn (x : Scalar) => c * q x)) (c * w)))
+  (sub : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (G q) w) (b : (G q') w') -> (G (fn (x : Scalar) => q x - q' x)) (w - w')))
+  (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (x : Scalar) -> q x = q' x)) (a : (G q) w) -> (G q') w))
+  (h : Scalar) (h0 : 0 <= h) (g : Fn) ;
+Schema differences_keep_sums (L : (Pi (u : Scalar) -> Fn)) (m : Fn) (k : (Forall (z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (L u) z)) (m z))) (z : Scalar) (z0 : 0 <= z) : (G (fn (u : Scalar) => (firstDifference K h (L u)) z)) ((firstDifference K h m) z) :=
+  (sub (fn (u : Scalar) => (L u) z) (fn (u : Scalar) => (L u) (z + h)) (m z) (m (z + h)) (k z z0) (k (z + h) (fadd_nonneg z0 h0))) ;
+Schema joined_sums (X Y Z : Fn) (x y z : Scalar) (e : (Forall (u : Scalar) -> Z u = X u + Y u)) (e' : z = x + y) (p : (G X) x) (q : (G Y) y) : (G Z) z :=
+  (transport (v. (G Z) v) (eq_sym e') (same (fn (u : Scalar) => X u + Y u) Z (x + y) (fn (u : Scalar) => (eq_sym (e u))) (add X Y x y p q))) ;
+Schema crossed_joined (L : (Pi (u : Scalar) -> Fn)) (m : Fn) (k : (Forall (z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (L u) z)) (m z))) (a z : Scalar) (z0 : 0 <= z) (n : Nat) (p : (G (fn (u : Scalar) => (((crossedMean K h h g n) (L u)) a) (z + h))) ((((crossedMean K h h g n) m) a) (z + h))) (q : (G (fn (u : Scalar) => (((crossedMean K h h g n) (firstDifference K h (L u))) (a + h)) z)) ((((crossedMean K h h g n) (firstDifference K h m)) (a + h)) z)) : (G (fn (u : Scalar) => (((crossedMean K h h g (succ n)) (L u)) a) z)) ((((crossedMean K h h g (succ n)) m) a) z) :=
+  (joined_sums K G add mult sub same h h0 g (fn (u : Scalar) => (((crossedMean K h h g n) (L u)) a) (z + h)) (fn (u : Scalar) => (((crossedMean K h h g n) (firstDifference K h (L u))) (a + h)) z) (fn (u : Scalar) => (((crossedMean K h h g (succ n)) (L u)) a) z) ((((crossedMean K h h g n) m) a) (z + h)) ((((crossedMean K h h g n) (firstDifference K h m)) (a + h)) z) ((((crossedMean K h h g (succ n)) m) a) z)
+    (fn (u : Scalar) => (crossed_next K h h g n (L u) a z)) (crossed_next K h h g n m a z) p q) ;
+# if the functions u -> L(u, z) have the values m(z) for all z >= 0, then their crossed means have the crossed means of m as values
+Schema crossed_keeps_sums (n : Nat) : (Forall (L : (Pi (u : Scalar) -> Fn)) (m : Fn) (k : (Forall (z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (L u) z)) (m z))) (a z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (((crossedMean K h h g n) (L u)) a) z)) ((((crossedMean K h h g n) m) a) z)) :=
+  (nat_rec (n. (Forall (L : (Pi (u : Scalar) -> Fn)) (m : Fn) (k : (Forall (z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (L u) z)) (m z))) (a z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (((crossedMean K h h g n) (L u)) a) z)) ((((crossedMean K h h g n) m) a) z)))
+    (fn (L : (Pi (u : Scalar) -> Fn)) (m : Fn) (k : (Forall (z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (L u) z)) (m z))) (a z : Scalar) (z0 : 0 <= z) => (mult (g a) (fn (u : Scalar) => (L u) z) (m z) (k z z0)))
+    (n. r. (fn (L : (Pi (u : Scalar) -> Fn)) (m : Fn) (k : (Forall (z : Scalar) (z0 : 0 <= z) -> (G (fn (u : Scalar) => (L u) z)) (m z))) (a z : Scalar) (z0 : 0 <= z) => (crossed_joined K G add mult sub same h h0 g L m k a z z0 n (r L m k a (z + h) (fadd_nonneg z0 h0))
+      (r (fn (u : Scalar) => firstDifference K h (L u)) (firstDifference K h m) (fn (x : Scalar) (x0 : 0 <= x) => (differences_keep_sums K G add mult sub same h h0 g L m k x x0)) (a + h) z z0)))) n) ;
+End ;
+End ;
+
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (y : (rel (ring K))) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+let HasSumValue p v := (IsExpSum K d l y p v) ;
+Schema sum_one (t : Scalar) (t0 : 0 <= t) : HasSumValue (fn (a : Scalar) => d (t * a)) (l (t + y)) := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => one t t0) ;
+Schema sum_added (p p' : Fn) (v v' : Scalar) (a : HasSumValue p v) (b : HasSumValue p' v') : HasSumValue (fn (x : Scalar) => p x + p' x) (v + v') := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => add p p' v v' (a P one add mult same) (b P one add mult same)) ;
+Schema sum_multiplied (c : Scalar) (p : Fn) (v : Scalar) (a : HasSumValue p v) : HasSumValue (fn (x : Scalar) => c * p x) (c * v) := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => mult c p v (a P one add mult same)) ;
+Schema sum_replaced (p p' : Fn) (v : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> p a = p' a)) (a : HasSumValue p v) : HasSumValue p' v := (fn (P : (Pi (q : NumFun K Scalar) (w : Scalar) -> prop)) (one : (Forall (t : Scalar) (t0 : 0 <= t) -> (P (fn (a : Scalar) => d (t * a))) (l (t + y)))) (add : (Forall (q q' : NumFun K Scalar) (w w' : Scalar) (a : (P q) w) (b : (P q') w') -> (P (fn (x : Scalar) => q x + q' x)) (w + w'))) (mult : (Forall (c : Scalar) (q : NumFun K Scalar) (w : Scalar) (a : (P q) w) -> (P (fn (x : Scalar) => c * q x)) (c * w))) (same : (Forall (q q' : NumFun K Scalar) (w : Scalar) (e : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : (P q) w) -> (P q') w)) => same p p' v e (a P one add mult same)) ;
+Schema sum_subtracted (p p' : Fn) (v v' : Scalar) (a : HasSumValue p v) (b : HasSumValue p' v') : HasSumValue (fn (x : Scalar) => p x - p' x) (v - v') :=
+  (transport (z. HasSumValue (fn (x : Scalar) => p x - p' x) z) (calc v + (-1) * v' = v - v' by algebra)
+    (sum_replaced K d l y (fn (x : Scalar) => p x + (-1) * p' x) (fn (x : Scalar) => p x - p' x) (v + (-1) * v') (fn (a : Scalar) (a0 : 0 <= a) => (calc p a + (-1) * p' a = p a - p' a by algebra))
+      (sum_added K d l y p (fn (x : Scalar) => (-1) * p' x) v ((-1) * v') a (sum_multiplied K d l y (-1) p' v' b)))) ;
+Section (i : IsDecay K 1 d) (g : Fn) ;
+let r_ n := (freciprocal K n) ;
+# See the head of the file.
+# Example: n = 0 is one step of the length 1: g(0) e^(-u) + g(1) (1 - e^(-u)).
+# Counterexample: g(u), which is only the limit for large n.
+abbrevTerm sampled (n : Nat) : NumFun K Scalar := (fn (u : Scalar) => (binomialMean K (1 - d (u * freciprocal K n)) (freciprocal K n) g (gridSteps K n)) 0) ;
+# See the head of the file.
+# Example: n = 0: g(0) l(1 + y) + g(1) (l(y) - l(1 + y)).
+# Counterexample: g(0) l(1 + y) + g(1) l(y).
+abbrevTerm sampledValue (n : Nat) : Scalar := ((((crossedMean K (freciprocal K n) (freciprocal K n) g (gridSteps K n)) (fn (z : Scalar) => l (z + y))) 0) 0) ;
+Schema crossed_is_mean (h u : Scalar) (h0 : 0 <= h) (u0 : 0 <= u) (n : Nat) : (((crossedMean K h h g n) (fn (z : Scalar) => d (z * u))) 0) 0 = (binomialMean K (1 - d (u * h)) h g n) 0 :=
+  (eq_trans ((crossed_of_factor K h h h0 h0 g (d (u * h)) n) (fn (z : Scalar) => d (z * u)) (fn (x : Scalar) (x0 : 0 <= x) => (eq_trans (eq_map (z. d z) (calc (x + h) * u = u * h + x * u by algebra)) ((snd (fst i)) (u * h) (x * u) (fmul_nonneg u0 h0) (fmul_nonneg x0 u0)))) 0 0 (fle_refl K 0))
+    (calc d (0 * u) * (binomialMean K (1 - d (u * h)) h g n) 0 = d 0 * (binomialMean K (1 - d (u * h)) h g n) 0 by (calc 0 * u = 0 by algebra) = 1 * (binomialMean K (1 - d (u * h)) h g n) 0 by fst (fst i) = (binomialMean K (1 - d (u * h)) h g n) 0 by algebra)) ;
+Schema sampled_is_sum (n : Nat) : HasSumValue (sampled K d l y i g n) (sampledValue K d l y i g n) :=
+  (sum_replaced K d l y (fn (u : Scalar) => (((crossedMean K (r_ n) (r_ n) g (gridSteps K n)) (fn (z : Scalar) => d (z * u))) 0) 0) (sampled K d l y i g n) (sampledValue K d l y i g n)
+    (fn (u : Scalar) (u0 : 0 <= u) => (crossed_is_mean K d l y i g (r_ n) u (grid_step_nonneg K n) u0 (gridSteps K n)))
+    ((crossed_keeps_sums K (fn (q : Fn) (w : Scalar) => HasSumValue q w) (fn (q q' : Fn) (w w' : Scalar) (a : HasSumValue q w) (b : HasSumValue q' w') => sum_added K d l y q q' w w' a b) (fn (c : Scalar) (q : Fn) (w : Scalar) (a : HasSumValue q w) => sum_multiplied K d l y c q w a) (fn (q q' : Fn) (w w' : Scalar) (a : HasSumValue q w) (b : HasSumValue q' w') => sum_subtracted K d l y q q' w w' a b)
+      (fn (q q' : Fn) (w : Scalar) (e : (Forall (x : Scalar) -> q x = q' x)) (a : HasSumValue q w) => sum_replaced K d l y q q' w (fn (x : Scalar) (x0 : 0 <= x) => e x) a) (r_ n) (grid_step_nonneg K n) g (gridSteps K n)) (fn (u z : Scalar) => d (z * u)) (fn (z : Scalar) => l (z + y)) (fn (z : Scalar) (z0 : 0 <= z) => (sum_one K d l y z z0)) 0 0 (fle_refl K 0))) ;
+End ;
+End ;

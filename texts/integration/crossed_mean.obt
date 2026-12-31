@@ -58,14 +58,14 @@ Schema crossed_nonneg (g : Fn) (g0 : (Forall (a : Scalar) (a0 : 0 <= a) -> 0 <= 
     (fn (l : Fn) (i : IsAlternating K h l) (a y : Scalar) (a0 : 0 <= a) (y0 : 0 < y) => (fmul_nonneg (g0 a a0) (i zero y y0)))
     (n. r. (fn (l : Fn) (i : IsAlternating K h l) (a y : Scalar) (a0 : 0 <= a) (y0 : 0 < y) =>
       (fadd_nonneg (r l i a (y + h) a0 (later_positive K h d d0 h0 y y0)) (r (first l) (difference_alternating K h l i) (a + d) y (fadd_nonneg a0 d0) y0)))) n) ;
-Schema crossed_of_factor (g : Fn) (s : Scalar) (n : Nat) : (Forall (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 < y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 < y) -> (((crossed g n) l) a) y = l y * (binomialMean K (1 - s) d g n) a) :=
-  (nat_rec (n. (Forall (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 < y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 < y) -> (((crossed g n) l) a) y = l y * (binomialMean K (1 - s) d g n) a))
-    (fn (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 < y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 < y) => rmul_comm (ring K) (g a) (l y))
-    (n. r. (fn (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 < y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 < y) =>
+Schema crossed_of_factor (g : Fn) (s : Scalar) (n : Nat) : (Forall (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) -> (((crossed g n) l) a) y = l y * (binomialMean K (1 - s) d g n) a) :=
+  (nat_rec (n. (Forall (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) -> (((crossed g n) l) a) y = l y * (binomialMean K (1 - s) d g n) a))
+    (fn (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) => rmul_comm (ring K) (g a) (l y))
+    (n. r. (fn (l : Fn) (i : (Forall (y : Scalar) (y0 : 0 <= y) -> l (y + h) = s * l y)) (a y : Scalar) (y0 : 0 <= y) =>
       (calc (((crossed g n) l) a) (y + h) + (((crossed g n) (first l)) (a + d)) y
-        = l (y + h) * (binomialMean K (1 - s) d g n) a + (((crossed g n) (first l)) (a + d)) y by r l i a (y + h) (later_positive K h d d0 h0 y y0)
+        = l (y + h) * (binomialMean K (1 - s) d g n) a + (((crossed g n) (first l)) (a + d)) y by r l i a (y + h) (fadd_nonneg y0 h0)
         = l (y + h) * (binomialMean K (1 - s) d g n) a + (l y - l (y + h)) * (binomialMean K (1 - s) d g n) (a + d)
-          by r (first l) (fn (x : Scalar) (x0 : 0 < x) => (difference_of_factor K s (l x) (l (x + h)) (l ((x + h) + h)) (i x x0) (i (x + h) (later_positive K h d d0 h0 x x0)))) (a + d) y y0
+          by r (first l) (fn (x : Scalar) (x0 : 0 <= x) => (difference_of_factor K s (l x) (l (x + h)) (l ((x + h) + h)) (i x x0) (i (x + h) (fadd_nonneg x0 h0)))) (a + d) y y0
         = (s * l y) * (binomialMean K (1 - s) d g n) a + (l y - s * l y) * (binomialMean K (1 - s) d g n) (a + d) by eq_map (z. z * (binomialMean K (1 - s) d g n) a + (l y - z) * (binomialMean K (1 - s) d g n) (a + d)) (i y y0)
         = l y * ((1 - (1 - s)) * (binomialMean K (1 - s) d g n) a + (1 - s) * (binomialMean K (1 - s) d g n) (a + d)) by factor_step K s (l y) ((binomialMean K (1 - s) d g n) a) ((binomialMean K (1 - s) d g n) (a + d))))) n) ;
 Schema mean_of_first_difference (q : Scalar) (l : Fn) (n : Nat) (y : Scalar) : (binomialMean K q h (first l) n) y = (binomialMean K q h l n) y - (binomialMean K q h l n) (y + h) :=
