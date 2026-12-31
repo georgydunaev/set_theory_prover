@@ -1,5 +1,5 @@
 # texts/functional_analysis/hump_sums.obt
-# A Lipschitz function that is 0 outside of [-R, R] is near a sum of narrow copies of a hump, multiplied by its values at the points of a grid.
+# A uniformly continuous function that is 0 outside of [-R, R] is near a sum of narrow copies of a hump, multiplied by its values at the points of a grid.
 #
 # How to read the names (IsHump: self_similar_bump.obt; psum K u n is the sum of the first n terms: ../integration/base.obt):
 #   shiftedSum F M u    F(u) + F(u - 1) + ... + F(u - M)
@@ -8,6 +8,7 @@
 #   gridSum F f s R n   the sum of F(s x - b) f(b / s) over the first n numbers b
 # Proved:
 # - shifted_sum_one, shifted_sum_unit: the sum of the shifted humps is 1 on [0, M], and is in [0, 1] everywhere;
+# - grid_sum_near_evenly: |gridSum f - f| <= d, if |f(p) - f(q)| <= d for |p - q| <= 1 / s;
 # - grid_sum_near: |gridSum f - f| <= L / s, if f has the Lipschitz constant L.
 #
 # [WHY] The estimate has no condition on x. So it can be used in one variable after the other, and it gives an approximation of functions on the plane.
@@ -113,25 +114,23 @@ abbrevTerm gridShift (s R : Scalar) (j : Nat) : Scalar := fnat K j + (-(s * R)) 
 abbrevTerm gridNode (s R : Scalar) (j : Nat) : Scalar := inv s * gridShift K s R j ;
 abbrevTerm gridSum (F f : RealMap) (s R : Scalar) (n : Nat) (x : Scalar) : Scalar := psum K
   (fn (j : Nat) => (copyOf K F s (gridShift K s R j)) x * f (gridNode K s R j)) n ;
-Section (F f : (Pi (t : rel (ring K)) -> rel (ring K))) (h : IsHump K F) (L s R : rel (ring K))
-  (l : (Forall (p q : rel (ring K)) -> fle K (fabs K (rsub (ring K) (f p) (f q))) (rmul (ring K) L (fabs K (rsub (ring K) p q)))))
-  (L0 : fle K (rzero (ring K)) L) (s0 : flt K (rzero (ring K)) s) ;
-Schema grid_node_near (b x : Scalar) (m : |s * x + (-b)| <= 1) : |f (inv s * b) - f x| <= L * inv s :=
-  (calc |f (inv s * b) - f x| <= L * |inv s * b - x| by l (inv s * b) x <= L * inv s by fmul_le K (|inv s * b - x|) (inv s) L L0
-    (calc |inv s * b - x| = |inv s * b - 1 * x| by algebra = |inv s * b - inv s * s * x| by sym finv_left K s (fpos_ne_zero K s s0) at 1 = |inv s *
+Schema grid_weights (F : RealMap) (h : IsHump K F) (s R : Scalar) (M : Nat) (x : Scalar) : psum K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (succ M) = shiftedSum K F h M (s * x + s * R) :=
+  (psum_same K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (fn (j : Nat) => F (s * x + s * R + (-fnat K j)))
+    (fn (j : Nat) => eq_map Scalar Scalar (z. F z) (s * x + (-(fnat K j + (-(s * R))))) (s * x + s * R + (-fnat K j))
+      (calc s * x + (-(fnat K j + (-(s * R)))) = s * x + s * R + (-fnat K j) by algebra)) (succ M)) ;
+Section (F f : (Pi (t : rel (ring K)) -> rel (ring K))) (h : IsHump K F) (d s R : rel (ring K)) (d0 : fle K (rzero (ring K)) d)
+  (l : (Forall (p q : rel (ring K)) (m : fle K (fabs K (rsub (ring K) p q)) (finv K s)) -> fle K (fabs K (rsub (ring K) (f p) (f q))) d)) (s0 : flt K (rzero (ring K)) s) ;
+Schema grid_node_near (b x : Scalar) (m : |s * x + (-b)| <= 1) : |f (inv s * b) - f x| <= d :=
+  (l (inv s * b) x (calc |inv s * b - x| = |inv s * b - 1 * x| by algebra = |inv s * b - inv s * s * x| by sym finv_left K s (fpos_ne_zero K s s0) at 1 = |inv s *
       (-(s * x + (-b)))| by algebra
       = |inv s| * | -(s * x + (-b))| by fabs_mul K (inv s) (-(s * x + (-b))) = inv s * | -(s * x + (-b))| by fabs_of_nonneg K (inv s)
         (fst (finv_pos K s s0)) at |inv s|
       = inv s * |s * x + (-b)| by fabs_neg K (s * x + (-b)) at | -(s * x + (-b))| <= inv s * 1 by fmul_le K (|s * x + (-b)|) 1 (inv s)
         (fst (finv_pos K s s0)) m = inv s by algebra)) ;
-Schema grid_term_near (b x : Scalar) : |F (s * x + (-b)) * f (inv s * b) - f x * F (s * x + (-b))| <= L * inv s * F (s * x + (-b)) :=
-  (or_elim (|s * x + (-b)| <= 1) (1 <= |s * x + (-b)|) (|F (s * x + (-b)) * f (inv s * b) - f x * F (s * x + (-b))| <= L * inv s * F (s * x + (-b)))
-    (m. weighted_term_near K (F (s * x + (-b))) (f (inv s * b)) (f x) (L * inv s) (fst ((fst h) (s * x + (-b)))) (grid_node_near K F f h L s R l L0 s0 b x m))
-    (m. weighted_term_far K (F (s * x + (-b))) (f (inv s * b)) (f x) (L * inv s) (hump_far K F h (s * x + (-b)) m)) (fle_total K (|s * x + (-b)|) 1)) ;
-Schema grid_weights (M : Nat) (x : Scalar) : psum K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (succ M) = shiftedSum K F h M (s * x + s * R) :=
-  (psum_same K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (fn (j : Nat) => F (s * x + s * R + (-fnat K j)))
-    (fn (j : Nat) => eq_map Scalar Scalar (z. F z) (s * x + (-(fnat K j + (-(s * R))))) (s * x + s * R + (-fnat K j))
-      (calc s * x + (-(fnat K j + (-(s * R)))) = s * x + s * R + (-fnat K j) by algebra)) (succ M)) ;
+Schema grid_term_near (b x : Scalar) : |F (s * x + (-b)) * f (inv s * b) - f x * F (s * x + (-b))| <= d * F (s * x + (-b)) :=
+  (or_elim (|s * x + (-b)| <= 1) (1 <= |s * x + (-b)|) (|F (s * x + (-b)) * f (inv s * b) - f x * F (s * x + (-b))| <= d * F (s * x + (-b)))
+    (m. weighted_term_near K (F (s * x + (-b))) (f (inv s * b)) (f x) d (fst ((fst h) (s * x + (-b)))) (grid_node_near K F f h d s R d0 l s0 b x m))
+    (m. weighted_term_far K (F (s * x + (-b))) (f (inv s * b)) (f x) d (hump_far K F h (s * x + (-b)) m)) (fle_total K (|s * x + (-b)|) 1)) ;
 Section (M : Nat) (big : fle K (radd (ring K) (rmul (ring K) s R) (rmul (ring K) s R)) (fnat K M))
   (left : (Forall (x : rel (ring K)) (k : fle K x (rneg (ring K) R)) -> Id (rel (ring K)) (f x) (rzero (ring K))))
   (right : (Forall (x : rel (ring K)) (k : fle K R x) -> Id (rel (ring K)) (f x) (rzero (ring K)))) ;
@@ -147,21 +146,27 @@ Schema value_times_weights (x : Scalar) : f x * shiftedSum K F h M (s * x + s * 
             (s * x + s * R) = f x by algebra)) (fle_total K R x)) (fle_total K x (-R))
   qed ;
 # See the head of the file.
-Schema grid_sum_near (x : Scalar) : |gridSum K F f s R (succ M) x - f x| <= L * inv s :=
+Schema grid_sum_near_evenly (x : Scalar) : |gridSum K F f s R (succ M) x - f x| <= d :=
   proof
     let Wt := (psum K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (succ M))
     let S := (gridSum K F f s R (succ M) x)
-    have a : |S - f x * Wt| <= L * inv s * Wt by mean_near_value K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (fn (j : Nat) => f (gridNode K s R j))
-      (f x) (L * inv s) (fn (j : Nat) => grid_term_near K F f h L s R l L0 s0 (gridShift K s R j) x) (succ M)
-    have e : Wt = shiftedSum K F h M (s * x + s * R) by grid_weights K F f h L s R l L0 s0 M x
+    have a : |S - f x * Wt| <= d * Wt by mean_near_value K (fn (j : Nat) => F (s * x + (-gridShift K s R j))) (fn (j : Nat) => f (gridNode K s R j))
+      (f x) d (fn (j : Nat) => grid_term_near K F f h d s R d0 l s0 (gridShift K s R j) x) (succ M)
+    have e : Wt = shiftedSum K F h M (s * x + s * R) by grid_weights K F h s R M x
     have b : f x * Wt = f x by eq_trans Scalar (f x * Wt) (f x * shiftedSum K F h M (s * x + s * R)) (f x)
-      (eq_map Scalar Scalar (z. f x * z) Wt (shiftedSum K F h M (s * x + s * R)) e) (value_times_weights K F f h L s R l L0 s0 M big left right x)
+      (eq_map Scalar Scalar (z. f x * z) Wt (shiftedSum K F h M (s * x + s * R)) e) (value_times_weights K F f h d s R d0 l s0 M big left right x)
     have c : Wt <= 1 by transport Scalar (z. z <= 1) (shiftedSum K F h M (s * x + s * R)) Wt (eq_sym Scalar Wt (shiftedSum K F h M (s * x + s * R)) e)
       (shifted_sum_unit K F h M (s * x + s * R))
-    show |S - f x| <= L * inv s by (transport Scalar (z. |S - z| <= L * inv s) (f x * Wt) (f x) b (fle_trans K (|S - f x * Wt|) (L * inv s * Wt) (L * inv s) a
-      (fle_trans K (L * inv s * Wt) (L * inv s * 1) (L * inv s) (fmul_le K Wt 1 (L * inv s) (fmul_nonneg K L (inv s) L0 (fst (finv_pos K s s0))) c)
-        (fle_of_eq K (L * inv s * 1) (L * inv s) (calc L * inv s * 1 = L * inv s by algebra)))))
+    show |S - f x| <= d by (transport Scalar (z. |S - z| <= d) (f x * Wt) (f x) b (fle_trans K (|S - f x * Wt|) (d * Wt) d a
+      (fle_trans K (d * Wt) (d * 1) d (fmul_le K Wt 1 d d0 c)
+        (fle_of_eq K (d * 1) d (calc d * 1 = d by algebra)))))
   qed ;
 End ;
 End ;
+# With a Lipschitz constant L of f.
+Schema grid_sum_near (F f : RealMap) (h : IsHump K F) (L s R : Scalar) (l : (Forall (p q : Scalar) -> |f p - f q| <= L * |p - q|)) (L0 : 0 <= L) (s0 : 0 < s)
+  (M : Nat) (big : s * R + s * R <= fnat K M) (left : (Forall (x : Scalar) (k : x <= -R) -> f x = 0)) (right : (Forall (x : Scalar) (k : R <= x) -> f x = 0))
+  (x : Scalar) : |gridSum K F f s R (succ M) x - f x| <= L * inv s :=
+  (grid_sum_near_evenly K F f h (L * inv s) s R (fmul_nonneg K L (inv s) L0 (fst (finv_pos K s s0)))
+    (fn (p q : Scalar) (m : |p - q| <= inv s) => fle_trans K (|f p - f q|) (L * |p - q|) (L * inv s) (l p q) (fmul_le K (|p - q|) (inv s) L L0 m)) s0 M big left right x) ;
 End ;
