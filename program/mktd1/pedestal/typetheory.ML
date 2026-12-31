@@ -253,7 +253,7 @@ datatype
   |     PCredo_prf  of 'Prf_EXPRESSION
   |     POmnis_prf  of 'Prf_EXPRESSION
   (* rul_in_t (D7): a derivation in F that uses neither Omnis nor Credo
-     nor an unchecked postulate is a derivation in T (07_theorems.ML, InT_guard) *)
+     nor an axiom about Enc is a derivation in T (07_theorems.ML, InT_guard) *)
   |       PInT_prf  of 'Prf_EXPRESSION
 
   |        PMP_prf  of        'Prf_EXPRESSION * 'Prf_EXPRESSION

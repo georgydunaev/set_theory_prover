@@ -519,34 +519,34 @@ Rows: 20; with Lean 0, Recheck 19, Self 0, Tests 1, Library 0.
 MKTD1A pedestal rules (Thm.rule_principle)
 ==========================================
 Omnis  [principle: Reflection rules Omnis and Credo]
-  Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Admissible structures; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.omnis
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, k, n, z
-  Library: entry_proofs.ML, example_derivations.ML, meta_necessitation.ML
+  Library: entry_proofs.ML, example_derivations.ML
 Credo  [principle: Reflection rules Omnis and Credo]
-  Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Spec:    Judgements, contexts, and proof trees; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Admissible structures; Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.credo
   Recheck: none yet
   Self:    none yet
   Tests:   slices f, h, n, z
-  Library: entry_proofs.ML, example_derivations.ML, meta_necessitation.ML
+  Library: entry_proofs.ML, example_derivations.ML
 InT  [principle: Theories as part of the language, and Holds]
-  Spec:    Judgements, contexts, and proof trees; Logical and domain axioms; Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Spec:    Judgements, contexts, and proof trees; Logical and domain axioms; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: none yet
   Self:    none yet
-  Tests:   slices ao, o, z
+  Tests:   slices ao, z
   Library: entry_proofs.ML
 SigmaAx  [core]
-  Spec:    Class-theory axioms and extension rules
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
@@ -555,7 +555,7 @@ SigmaAx  [core]
   Tests:   slices h, z
   Library: epsilon_quantifiers.ML, eq_subst.ML, let_subst.ML
 SigmaClassAx  [core]
-  Spec:    Class-theory axioms and extension rules
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   Well-definedness: a construction under restriction R
   Soundness: Well-definedness: a construction under restriction R
   Lean:    none yet
@@ -564,7 +564,7 @@ SigmaClassAx  [core]
   Tests:   none yet
   Library: eq_subst.ML, let_subst.ML
 ZetaAx  [core]
-  Spec:    Class-theory axioms and extension rules
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
@@ -573,7 +573,7 @@ ZetaAx  [core]
   Tests:   slices h
   Library: epsilon_quantifiers.ML, let_subst.ML
 ZetaClassAx  [core]
-  Spec:    Class-theory axioms and extension rules
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   Well-definedness: a construction under restriction R
   Soundness: Well-definedness: a construction under restriction R
   Lean:    none yet
@@ -581,7 +581,7 @@ ZetaClassAx  [core]
   Self:    none yet
   Tests:   slices h
   Library: let_subst.ML
-PedestalDef  [core, or an unchecked postulate (decided per definition)]
+PedestalDef  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
@@ -589,7 +589,7 @@ PedestalDef  [core, or an unchecked postulate (decided per definition)]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, k, u
-  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, members_are_sets.ML, meta_necessitation.ML, normal_functions.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, syntax_axiom_steps.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML
+  Library: def_generators.ML, dunaev_pair_laws.ML, eq_subst.ML, guarded_definitions.ML, members_are_sets.ML, normal_functions.ML, ordinal_arithmetic_definitions.ML, reduced_substitution.ML, syntax_axiom_steps.ML, syntax_code_diagonal.ML, syntax_code_sorts.ML, syntax_code_terms.ML, syntax_codes.ML, unique_members.ML
 Weakening  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -742,7 +742,7 @@ A13  [core]
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices f, h, k, l, n, v, z
-  Library: entry_proofs.ML, members_are_sets.ML, meta_necessitation.ML
+  Library: entry_proofs.ML, members_are_sets.ML
 MP  [core]
   Spec:    Judgements, contexts, and proof trees; Structural and propositional sequent rules
   Model:   Soundness and conditional relative consistency
@@ -861,14 +861,14 @@ ExisR  [core]
   Tests:   slices h, i, l
   Library: eq_subst.ML, example_derivations.ML, let_subst.ML, members_are_sets.ML, seq_kit_base.ML
 ForaR  [core]
-  Spec:    Quantifier rules and instance guards
+  Spec:    Quantifier rules and instance guards; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    formal/lean/ObeliskModels/MKTD1A/Sequent.lean Derives.allR
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices f, h, l, n
-  Library: def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, syntax_list_encoding.ML, unique_members.ML
+  Library: class_definitions.ML, def_generators.ML, epsilon_quantifiers.ML, eq_subst.ML, members_are_sets.ML, syntax_list_encoding.ML, unique_members.ML
 ExisL  [core]
   Spec:    Quantifier rules and instance guards
   Model:   Soundness and conditional relative consistency
@@ -969,7 +969,7 @@ EpsChoiceAx  [core]
   Tests:   none yet
   Library: epsilon_quantifiers.ML
 EpsClassAx  [principle: Class epsilon]
-  Spec:    Class-theory axioms and extension rules
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
   Soundness: Admissible structures; The set-theoretic model (V\_kappa, P(V\_kappa))
   Lean:    none yet
@@ -978,7 +978,7 @@ EpsClassAx  [principle: Class epsilon]
   Tests:   none yet
   Library: epsilon_quantifiers.ML
 EncAx  [principle: Coding of syntax by classes]
-  Spec:    Class-theory axioms and extension rules; Reflection, theory transfer, and unchecked postulates
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Soundness: Admissible structures; Well-definedness: a construction under restriction R; Soundness and conditional relative consistency
   Lean:    none yet
@@ -1023,14 +1023,14 @@ BinderDef  [core]
   Tests:   slices h, y
   Library: class_injections.ML, entry_proofs.ML, eq_subst.ML
 IfDef  [core]
-  Spec:    Definitions, conditionals, citations, and conservativity
-  Model:   Well-definedness: a construction under restriction R; The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
+  Spec:    Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
+  Model:   The set-theoretic model (V\_kappa, P(V\_kappa)); Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   slices h, o, z
-  Library: conditional_from_comprehension.ML
+  Library: class_definitions.ML, conditional_from_comprehension.ML
 OmegaSetAx  [core]
   Spec:    Class-theory axioms and extension rules
   Model:   The set-theoretic model (V\_kappa, P(V\_kappa))
@@ -1041,14 +1041,14 @@ OmegaSetAx  [core]
   Tests:   slices o
   Library: entry_proofs.ML
 Thm  [core]
-  Spec:    Definitions, conditionals, citations, and conservativity; Reflection, theory transfer, and unchecked postulates
+  Spec:    Definitions, conditionals, citations, and conservativity; Reflection and theory transfer
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet
   Recheck: tools/check_mktd1a_in_obt.py: a program written as a theory file checks the translated proofs of the library
   Self:    none yet
   Tests:   none yet
-  Library: checked_twice.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, meta_necessitation.ML, ordered_pairs.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_substitution.ML, syntax_relation_members.ML, syntax_relations.ML
+  Library: checked_twice.ML, def_generators.ML, entry_proofs.ML, eq_subst.ML, guarded_definitions.ML, ordered_pairs.ML, seq_kit_base.ML, syntax_calculus.ML, syntax_code_images.ML, syntax_code_substitution.ML, syntax_relation_members.ML, syntax_relations.ML
 Alias  [core]
   Spec:    Definitions, conditionals, citations, and conservativity
   Model:   Soundness and conditional relative consistency
@@ -1068,7 +1068,7 @@ Slot  [core]
   Tests:   none yet
   Library: none
 ReflDec  [principle: Syntactic predicates inside formulas]
-  Spec:    Class-theory axioms and extension rules
+  Spec:    Class-theory axioms and extension rules; Definitions, conditionals, citations, and conservativity
   Model:   Soundness and conditional relative consistency
   Soundness: Soundness and conditional relative consistency
   Lean:    none yet

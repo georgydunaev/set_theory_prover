@@ -640,8 +640,8 @@ fun Credo_Stmt_Expression
 
 (** Rule InT (D7): (F, G |- phi) becomes (T, G |- phi).
     [WHY] T is the r.e., incomplete theory; F = Th(M) is its complete, non-r.e. extension. The
-    axioms, definitions and logical rules belong to T; only Omnis and Credo (and the unchecked
-    general definitions) are specific to F. The premise's proof is checked for that in
+    axioms, definitions and logical rules belong to T; only Omnis, Credo and the
+    axioms about Enc are specific to F. The premise's proof is checked for that in
     07_theorems.ML (InT_guard); this function only rewrites the theory. **)
 fun InT_Stmt_Expression
   (s:Stmt.Expression)

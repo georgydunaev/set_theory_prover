@@ -41,7 +41,7 @@ Compared with the lecture notes on 2026-12-30. The numbers are those of the note
 | 2.66, 2.70, 2.71 | Laplace operator, a boundary value problem, the adjoint operator | open |
 | 2.73 | non-positive self-adjoint operators | `selfadjoint_semigroup.obt`, with minus the operator |
 | 2.74, 2.77, 2.78 | theorem of Stone | `isometric_flow.obt`, `stone.obt`: the generator is self-adjoint |
-| 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; `unitary_exponential.obt`: for bounded A it is e^(itA) of the functional calculus; open for unbounded A |
+| 2.75 | the unitary group of a self-adjoint operator, and only one | `group_from_semigroups.obt`, `stone_converse.obt`; `unitary_exponential.obt` (bounded A), `unbounded_exponential.obt` (every self-adjoint A): it is e^(itA) of the functional calculus |
 | 2.79 | weakly continuous unitary groups | `weak_unitary_group.obt` |
 | 2.80, 2.81 | cores from invariant domains | `invariant_core.obt` (contraction semigroups on normed spaces), `unitary_core.obt` |
 | 2.88, 2.89 | commuting operators | `commuting_operators.obt` (resolvents and groups), `commuting_projections.obt` (spectral projections, for the sets ]-∞, r] only) |

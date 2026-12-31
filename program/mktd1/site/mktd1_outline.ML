@@ -114,7 +114,7 @@ fun outline_plain (rows) : string =
 fun outline_html_rows (rows) : string =
   String.concat (List.map (fn (num, kind, name, fm, side) =>
     let
-      (* an entry with another evidence (unchecked postulates) shows it and no proof *)
+      (* an entry with another evidence shows it and no proof *)
       val proved = List.exists (fn s => s = outline_evidence (num, kind)) ["pedestal proof", "checked library proof"]
     in
       htSpanA [htAttr "class" ("ol-kind ol-" ^ hd (String.tokens Char.isSpace kind))] (outline_pad 4 kind) ^
@@ -540,7 +540,7 @@ fun write_outline () : int =
                                        theory = theory, context = context, formula = formula} :: step_lines (rest, sequents) end
           | step_lines _ = []
         val lines = step_lines (kept, sequents)
-        val postulates = Thm.unchecked_assumptions (Thm.prf th)
+        val postulates : string list = []  (* no proof rests on one; the site's js/derivation.js reads the field *)
         val data = Derivations.json {postulates = postulates, lines = lines}
         (* [WHY] (#8531) The file must say what the pedestal has derived. So it is read back, with every name written out, and
            compared with the rules, the premises and the printed sequents of the proof. *)

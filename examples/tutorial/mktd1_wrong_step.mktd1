@@ -1,0 +1,10 @@
+theory MKTD1A;
+# examples/tutorial/mktd1_wrong_step.mktd1: a step that proves something else (exit code 1).
+
+lemma wrong : forall x A B. A c= B --> x in B --> x in A
+proof
+  take x A B;
+  assume p : A c= B;
+  assume m : x in B;
+  show x in A by m;
+qed;
