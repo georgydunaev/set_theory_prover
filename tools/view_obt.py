@@ -20,6 +20,10 @@ import re
 import sys
 import unicodedata
 
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from tools.obt_places import Places  # noqa: E402
+
 # A string is one piece: the \n in it is no Greek letter.
 TOKEN = re.compile(r'(?P<comment>#[^\n]*)|(?P<string>"(?:[^"\\\n]|\\.)*")' r"|(?P<word>(?!\\Scaling(?![A-Za-z]))\\[A-Za-z]+(?:_(?:\{\w+\}|\w))?|[A-Za-z]_\{\w+\}|[A-Za-z_][\w']*)|(?P<num>\d+)"
                    r"|(?P<mark>\\Scaling|\|-|:=|->|=>|=COMP=|≠|/=|<=|[():;.*|<=+/-])|(?P<space>\s+)|(?P<other>.)")
@@ -31,7 +35,7 @@ BLOCK_WORDS = {"Type": "keyword", "Const": "keyword", "Schema": "theorem", "Thm"
                "discouraged": "comment", "checked": "comment",
                "Section": "keyword", "Notation": "keyword", "let": "keyword", "open": "keyword", "End": "keyword"}
 # local notation (tools/theory_notation.py): words that are names in a block without `calc` or `where`
-PROOF_WORDS = {"calc", "by", "sym", "at", "where", "and"}
+PROOF_WORDS = {"calc", "by", "sym", "at", "in", "where", "and"}
 STEP_WORDS = {"proof", "take", "assume", "have", "obtain", "let", "show", "with", "qed"}        # names in a block without `proof` and `qed`
 SYMBOLS = {"Forall": "∀", "Exists": "∃", "Pi": "Π", "And": "∧", "Sigma": "Σ", "fn": "λ", "->": "→", "=>": "⇒", "|-": "⊢", "*": "×", ":=": "≔", "=COMP=": "≡",
            "<=": "≤", "/=": "≠", "\\Scaling": "⋅"}
@@ -108,8 +112,11 @@ def read_tokens(text):
         for i, token in enumerate(block):
             if token[2] is None and token[1] in PROOF_WORDS and {"calc", "where", "qed"} & words and (token[1] == "calc" or block[i - 1][1] != "("):
                 token[2] = "keyword"
+            if token[1] == "algebra" and i and block[i - 1][1] == "by" and "algebra" not in bound:
+                token[2] = "keyword"
         for i, token in enumerate(block):
-            if token[2] is None and token[1] in STEP_WORDS and {"proof", "qed"} <= words and block[i - 1][1] != "(":
+            if token[2] is None and token[1] in STEP_WORDS and {"proof", "qed"} <= words and (
+                    block[i - 1][1] != "(" or token[1] == "proof" and block[i + 1][1] in STEP_WORDS):
                 token[2] = "keyword"
         for token in block:
             if token[2] is None:
@@ -170,26 +177,134 @@ def declarations(text):
     return places
 
 
-def links_of(path, text, others):
-    """name -> address of its declaration; with others, also in the files that this one uses, whose pages stand
-    beside them. The address of a line is #L and its number."""
-    links, seen = {}, set()
+RULE_NAMES = {"Formation": "form", "Introduction": "intro", "Elimination": "elim", "Computation": "comp", "Uniqueness": "uniq"}
+
+
+@functools.lru_cache(maxsize=None)
+def outline_rows(text):
+    """symbol -> its row in the outline of the system whose theory file this is: a rule of a Type block has a row such as Sum.intro.1
+    (program/obt/site/type_declarations.ML, names), every other name one of its own name."""
+    code = [t for t in read_tokens(text) if t[0] not in ("space", "comment")]
+    rows, block, section, rules, start = {}, None, None, [], 0
+
+    def close():
+        for k, symbol in enumerate(rules, 1):
+            if symbol and symbol != block:
+                rows.setdefault(symbol, f"{block}.{RULE_NAMES[section]}" + (f".{k}" if len(rules) > 1 else ""))
+    for i, (kind, word, role) in enumerate(code):
+        if role == "name":
+            rows[word] = word
+        if word == "Type" and role == "keyword":
+            block, section, rules = code[i + 1][1], None, []
+        elif block and role == "keyword" and (word in RULE_NAMES or word == "End"):
+            close()
+            section, rules, start = word, [], i + 1
+            block = None if word == "End" else block
+        elif block and section and word == ";":
+            rule = code[start:i]
+            turnstile = next((k for k, t in enumerate(rule) if t[1] == "|-"), -1)
+            rules.append(next((t[1] for t in rule[turnstile + 1:turnstile + 3] if t[1] != "(" and t[2] != "bound"), None))
+            start = i + 1
+    return rows
+
+
+# the theory files outside of texts/ that the texts use: the names link to the outline of the system
+SYSTEM_FILES = {"program/mktd3/theories/mktd3_types.obt": "MKTD3", "program/obt/zfct.obt": "ZFCT"}
+
+
+class Links:
+    """Where the words and signs of one file lead. files: the path in a `use` line -> address; places: number of a token -> address;
+    anchors: number of a token that binds a variable -> its id, for those that have a link to them."""
+
+    def __init__(self, files=None, places=None, anchors=None):
+        self.files, self.places, self.anchors = files or {}, places or {}, anchors or {}
+
+
+WORDS = "words/obt/"      # the pages of the words and signs of the language, from the root of the site (tools/proof_words.py)
+
+
+def linked(text, names, words=None, notations=None, address="#L{1}".format):
+    """The Links of a text. names: a declared name, or the path of a used file -> address; words: the way to the folder WORDS, or None
+    without it; notations: those of the used files; address: of a place outside of the block, ("line", n) or one of the notations."""
+    tokens = read_tokens(text)
+    read = Places(tokens, is_premise, notations)
+    links = Links({name: a for name, a in names.items() if name.endswith(".obt")})
+    for number, (kind, word, role) in enumerate(tokens):
+        place, entry = read.places.get(number), read.words.get(number)
+        found = None
+        if place and place[0] == "token":
+            links.anchors[place[1]] = f"b-{place[1]}"
+            found = "#" + links.anchors[place[1]]
+        elif place:
+            found = address(*place)
+        elif role not in ("name", "bound", "keyword", "theorem", "axiom", "comment") and kind in ("word", "num"):
+            found = names.get(word)
+        if not found and entry and words is not None:
+            found = f"{words}{entry}.html"
+        if found:
+            links.places[number] = found
+    return links
+
+
+@functools.lru_cache(maxsize=None)
+def notations_of(path):
+    """The Notation blocks that a file gives to those that use it, with its own: see Places. Their places are ("file", path, line)."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    found = {}
+    for line in text.split("\n"):
+        m = USE.match(line)
+        used = m and os.path.normpath(os.path.join(os.path.dirname(path), m[1]))
+        if used and os.path.isfile(used):
+            found.update(notations_of(used))
+    if re.search(r"^\s*Notation\b", text, re.M):
+        here = lambda place: ("file", path, place[1]) if place[0] == "line" else place
+        for name, value in Places(read_tokens(text), is_premise, dict(found)).notations.items():
+            found[name] = {key: here(place) for key, place in value.items()} if isinstance(value, dict) else here(value)
+    return found
+
+
+def links_of(path, text, others, words=None):
+    """The Links of a file; with others, also to the files that this one uses, whose pages stand beside them. The address of a line is
+    #L and its number. words: the way from the page to the folder WORDS."""
+    links, seen, notations = {}, set(), {}
+
+    def outline(used):
+        """[WHY] The site has these files in no folder beside the texts, and an outline shows a rule better than a line of the file does."""
+        file = next((f for f in SYSTEM_FILES if used.replace(os.sep, "/").endswith("/" + f)), None)
+        if not file or words is None:
+            return None
+        address = f"{words.removesuffix(WORDS)}{SYSTEM_FILES[file]}/outline.html"
+        if file not in seen:
+            seen.add(file)
+            with open(os.path.join(REPO, file), encoding="utf-8") as f:
+                for name, row in outline_rows(f.read()).items():
+                    # a predicate of ZFCT has a row of its own name, also where a Type block declares several of them
+                    row = name if SYSTEM_FILES[file] == "ZFCT" and ".form" in row else row
+                    links.setdefault(name, f"{address}#{row}")
+        return address
 
     def visit(path, text, page):
         for name, line in declarations(text).items():
-            links.setdefault(name, f"{page}#L{line}")
+            if not name.startswith("let "):
+                links.setdefault(name, f"{page}#L{line}")
         for line in text.split("\n") if others else ():
             m = USE.match(line)
             used = m and os.path.normpath(os.path.join(os.path.dirname(path), m[1]))
-            if used and used not in seen and os.path.isfile(used):
+            system = used and outline(used)
+            if system:
+                links[os.path.relpath(used, top)] = system
+            elif used and used not in seen and os.path.isfile(used):
                 seen.add(used)
-                address = os.path.relpath(used, top)[:-4] + ".html"
+                address = page_of(used)
                 links[os.path.relpath(used, top)] = address
                 with open(used, encoding="utf-8") as f:
                     visit(used, f.read(), address)
+                notations.update(notations_of(used))
     top = os.path.dirname(os.path.abspath(path))
+    page_of = lambda used: os.path.relpath(used, top)[:-4] + ".html"
     visit(os.path.abspath(path), text, "")
-    return links
+    return linked(text, links, words, notations, lambda kind, *place: f"#L{place[0]}" if kind == "line" else f"{page_of(place[0])}#L{place[1]}")
 
 
 def shown_name(name):
@@ -204,16 +319,16 @@ def shown_name(name):
 
 
 def lines_of(text, symbols, words=()):
-    """The lines of the file, each a list of (text, role). The names in words are shown without their symbol."""
+    """The lines of the file, each a list of (text, role, number of the token). The names in words are shown without their symbol."""
     lines = [[]]
-    for kind, word, role in read_tokens(text):
+    for number, (kind, word, role) in enumerate(read_tokens(text)):
         shown = SYMBOLS.get(word, word) if symbols and word not in words and kind in ("word", "mark") and role not in ("name", "bound") else word
         shown = shown_name(shown) if symbols and kind == "word" else shown
         for i, part in enumerate(shown.split("\n")):
             if i:
                 lines.append([])
             if part:
-                lines[-1].append((part, role))
+                lines[-1].append((part, role, number))
     return lines[:-1] if not lines[-1] else lines
 
 
@@ -229,43 +344,47 @@ def terminal(lines, color, numbers):
         number = paint(f"{n:>{width}}  ", LINE_NUMBER) if numbers else ""
         # a control character in the file must not reach the terminal
         safe = lambda s: "".join(c if c.isprintable() or c == "\t" else "\ufffd" for c in s)
-        out.append(number + "".join(paint(safe(t), *STYLE[role]) if role else safe(t) for t, role in line))
+        out.append(number + "".join(paint(safe(t), *STYLE[role]) if role else safe(t) for t, role, _ in line))
     return "\n".join(out) + "\n"
+
+
+def pieces_of(line, links):
+    """The pieces of a line as HTML: a link to the place where the word or sign is explained, declared or bound."""
+    found = []         # [address, attributes, text]
+    for text, role, number in line:
+        attributes = f' class="{role}"' if role else ""
+        if number in links.anchors:
+            attributes += f' id="{links.anchors[number]}"'
+        address = links.places.get(number)
+        # [WHY] A run of parentheses is one link: they all lead to one page, and there are more of them than of any other sign.
+        if address and found and found[-1][:2] == [address, attributes] and text in "()":
+            found[-1][2] += text
+        else:
+            found.append([address, attributes, text])
+    return "".join(f'<a{attributes} href="{html.escape(address)}">{html.escape(text)}</a>' if address else
+                   f"<span{attributes}>{html.escape(text)}</span>" if attributes else html.escape(text) for address, attributes, text in found)
 
 
 def rows_of(lines, numbers, links):
     """The lines as HTML, each an element with the id L and its number."""
-    words = {symbol: word for word, symbol in SYMBOLS.items()}
-    open_blocks = []         # the words Section, Notation, Type and Const whose End is still to come
-
-    def piece(text, role, n):
-        if role == "keyword" and text in ("Section", "Notation", "Type", "Const"):
-            open_blocks.append(text)
-        elif role == "keyword" and text == "End" and open_blocks:
-            open_blocks.pop()
-        shown = f'<span class="{role}">{html.escape(text)}</span>' if role else html.escape(text)
-        address = None if role in ("name", "bound", "comment", "keyword") else (
-            open_blocks[:1] in (["Section"], ["Notation"]) and links.get("let " + text)) or links.get(text) or links.get(words.get(text))
-        return f'<a href="{html.escape(address)}">{shown}</a>' if address and address != f"#L{n}" else shown
-
-    def body_of(line, n):
-        whole = "".join(t for t, _ in line)
+    def body_of(line):
+        whole = "".join(t for t, _, _ in line)
         used = USE.match(whole)
-        address = used and links.get(os.path.normpath(used[1]))
+        address = used and links.files.get(os.path.normpath(used[1]))
         if address:
             a, b = used.span(1)
             return f'{html.escape(whole[:a])}<a href="{html.escape(address)}">{html.escape(whole[a:b])}</a>{html.escape(whole[b:])}'
-        return "".join(piece(t, role, n) for t, role in line)
+        return pieces_of(line, links)
     rows = []
     for n, line in enumerate(lines, 1):
         number = f'<a class="line" href="#L{n}" data-n="{n}"></a>' if numbers else ""
-        rows.append(f'<span id="L{n}">{number}{body_of(line, n)}</span>')
+        rows.append(f'<span id="L{n}">{number}{body_of(line)}</span>')
     return rows
 
 
 def page(lines, title, numbers, stylesheet=None, links=None, above=""):
     """The whole file as one page. above: HTML between the title and the text."""
-    return document(title, title, rows_of(lines, numbers, links or {}), len(lines), stylesheet, above)
+    return document(title, title, rows_of(lines, numbers, links or Links()), len(lines), stylesheet, above)
 
 
 def document(tab, title, rows, count, stylesheet, above, script="", style=""):
@@ -381,34 +500,44 @@ def pages(text, name, stylesheet, links, above=""):
 
 
 def write_pages(path, text, stylesheet, above=""):
-    """The pages of the theory file path beside it."""
+    """The pages of the theory file path beside it. stylesheet: the way to css/site.css, which shows the way to the root of the site."""
     folder, name = os.path.split(path)
-    for file, content in pages(text, name[:-4], stylesheet, links_of(path, text, True), above):
+    words = stylesheet.removesuffix("css/site.css") + WORDS
+    for file, content in pages(text, name[:-4], stylesheet, links_of(path, text, True, words), above):
         with open(os.path.join(folder, file), "w", encoding="utf-8") as f:
             f.write(content)
 
 
 def fragments(text, directory):
     """Thm_NAME.html: the proof of a theorem (Thm or Schema) as written, with the symbols of SYMBOLS. The pages of the systems with
-    a theory file show it; the rules are entries of their own (program/obt/site/type_declarations.ML)."""
+    a theory file show it; the rules are entries of their own (program/obt/site/type_declarations.ML).
+    [WHY] Only the generator of the pages knows them, so the address of an entry is "@" and its name, and that of a parameter, which the
+    statement above the proof binds, "@parameter " and its name: theory_file_proof in program/shared/html/minimal_system_pages.ML."""
     os.makedirs(directory, exist_ok=True)
     source, coloured = text.split("\n"), lines_of(text, False)
+    links = linked(text, {name: "@" + name for name in declarations(text)}, "../../" + WORDS, address=lambda *_: "")
+    binder = {f"#{id}": number for number, id in links.anchors.items()}
     symbol = lambda t, role: SYMBOLS.get(t, t) if role not in ("name", "bound", "comment") else shown_name(t) if role == "bound" else t
     for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         start, end = m.span(2)
         first, last = text.count("\n", 0, start), text.count("\n", 0, end)
         # the parts of the line with := that follow it; other lines are whole
-        column, lines = start - (text.rfind("\n", 0, start) + 1), []
+        column, lines, names = start - (text.rfind("\n", 0, start) + 1), [], {}
         for n in range(first, last + 1):
             at, kept = 0, []
             stop = end - (text.rfind("\n", 0, end) + 1) if n == last else len(source[n])
-            for t, role in coloured[n]:
+            for t, role, number in coloured[n]:
                 a, b = max(at, column if n == first else 0), min(at + len(t), stop)
                 if a < b:
-                    piece = html.escape(symbol(t[a - at:b - at], role))
-                    kept.append(f'<span class="{role}">{piece}</span>' if role else piece)
+                    kept.append((symbol(t[a - at:b - at], role), role, number))
+                    if role == "bound":
+                        names[number] = t
                 at += len(t)
-            lines.append("".join(kept))
+            lines.append(kept)
+        inside = {number for line in lines for _, _, number in line}
+        outside = {number: "@parameter " + names[number] for number in inside if binder.get(links.places.get(number), number) not in inside}
+        here = Links(places=links.places | outside, anchors=links.anchors)
+        lines = [pieces_of(line, here) for line in lines]
         with open(os.path.join(directory, f"Thm_{m[1]}.html"), "w", encoding="utf-8") as f:
             f.write(dedent(lines, column) + "\n")
 
