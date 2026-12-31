@@ -31,21 +31,25 @@ struct
     fun form_sets (f : form) = [member_set (#result (#term f)), member_set (#result (#list f))]
     fun form_inner (f : form) = #1 (horner_fact (form_sets f) (#member f))
     fun form_runs (f : form) = [#term f, #list f]
-    fun horner_result hi (m, x, s) (f : form) (ru : run, holds) =
+    (* the run of a value ((t, y), u), from the runs of its parts, for a formula defined by body: value w is the formula for the result w *)
+    fun form_result (value_, body) hi (f : form) (ru : run, holds) =
       let val rw = both hi (both hi (#term f) (#list f)) ru
           val w = result_of rw val (t0, y0, u0) = (form_term f, result_of (#list f), result_of ru)
           val (t, y, u) = (fresh (), fresh (), fresh ())
-          fun body t y u = value_body (m, x, s, w) (t, y, u)
-          val th = exInI u (body t0 y0 (Var u)) (#result ru) (andIs [refl w, #member f, holds])
-          val th = exInI y (ex_in u trees (body t0 (Var y) (Var u))) (#result (#list f)) th
-          val th = exInI t (ex_in y trees (ex_in u trees (body (Var t) (Var y) (Var u)))) (#result (#term f)) th
-      in (rw, close_def_with [t, y, u] (horner_value m x s w) th) end
+          val th = exInI u (body w (t0, y0, Var u)) (#result ru) (andIs [refl w, #member f, holds])
+          val th = exInI y (ex_in u trees (body w (t0, Var y, Var u))) (#result (#list f)) th
+          val th = exInI t (ex_in y trees (ex_in u trees (body w (Var t, Var y, Var u)))) (#result (#term f)) th
+      in (rw, close_def_with [t, y, u] (value_ w) th) end
+    fun horner_result hi (m, x, s) = form_result (horner_value m x s, fn w => value_body (m, x, s, w)) hi
+    (* use gets the parts of such a value, for the run r of it *)
     fun with_horner hi (r : run) h use = members (open_def h, fn (ht, h) => members (h, fn (hy, h) => members (h, fn (hu, h) =>
-      let val [e, hD, holds] = parts 3 h
-          val hs = [ht, hy, hu]
-          val (rf, ru) = halves hs hi (renamed_result e r)
-          val (rt, ry) = halves hs hi rf
-      in use ({term = rt, list = ry, member = hD} : form, (ru, holds)) end)))
+      case parts 3 h of
+        [e, hD, holds] =>
+          let val hs = [ht, hy, hu]
+              val (rf, ru) = halves hs hi (renamed_result e r)
+              val (rt, ry) = halves hs hi rf
+          in use ({term = rt, list = ry, member = hD} : form, (ru, holds)) end
+      | _ => wrong ())))
     (* the forms (a, ∅) and (t * x + b, (b, (t, y))) *)
     fun known_run hi rs u = run_for hi rs [] u
     fun number_form hi (ra : run, ha) : form = {term = ra, list = known_run hi [] zero, member = form_base ha}
