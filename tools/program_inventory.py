@@ -39,6 +39,7 @@ ROLES = {
     # NBGT (program/nbgt/nbgt_pedestal.ML.dev.md)
     "nbgt/nbgt_pedestal.ML": ("pedestal", "NBGT pedestal: language, axioms and rules of NBG + Tarski"),
     "nbgt/nbgt_theorems.ML": ("library", "NBGT derived rules and the few theorems"),
+    "nbgt/nbgt_reader.ML": ("library", "NBGT reader of theorems.nbgt, proofs in natural deduction as text"),
     "nbgt/nbgt_print.ML": ("generator", "NBGT formulas as text"),
     # MKTDS (program/mktds/mktds_pedestal.ML.dev.md)
     "mktds/mktds_pedestal.ML": ("pedestal", "MKTDS pedestal: named syntax, side conditions, definitions, axioms, rules, use of theorem schemes"),
@@ -176,12 +177,16 @@ ROLES = {
     "mktds/mktds_own_consistency.ML": ("library", "MKTDS MKTDS seen from inside, and its own consistency scheme"),
     "mktds/mktds_theory_towers.ML": ("library", "MKTDS towers of theories: each theory has one more axiom"),
     "mktds/mktds_metalemma_verifier.ML": ("library", "MKTDS verifier: a coded theory proves each side condition that holds"),
+    "mktds/mktds_recorder.ML": ("tool", "MKTDSPedestal with a record of the step that made each theorem, for the export of the proofs"),
+    "mktds/mktds_proof_words.ML": ("tool", "MKTDS proofs exported to the checker that is written as a theory file (obt/checkers/mktds_checker.obt)"),
+    "mktds/mktds_system_theorems.ML": ("library", "MKTDS theorem schemes and theorems of the system: library.mktds, and three proved in SML"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
-    "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems: library.mktds, and those proved in SML"),
+    "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems: those of the system, and the library of selector proofs"),
     # BASE (program/base/base_pedestal.ML.dev.md)
     "base/base_pedestal.ML": ("pedestal", "BASE pedestal: language, axioms and rules of MK + Tarski with metavariables"),
     "base/base_deduction.ML": ("library", "BASE derived rules: natural deduction"),
     "base/base_theorems.ML": ("library", "BASE: the few theorems"),
+    "base/base_reader.ML": ("library", "BASE reader of theories/*.base, definitions and proofs as text"),
     "base/base_axioms_used.ML": ("generator", "BasePedestal with the axioms that each theorem depends on, for the pages"),
     "base/base_recorder.ML": ("tool", "BASE pedestal, derived rules and proof search with a record of each proof, for base_rocq.ML"),
     "base/base_proof_words.ML": ("tool", "BASE theorems exported to the checker that is written as a theory file (obt/checkers/base_checker.obt)"),
@@ -201,6 +206,7 @@ ROLES = {
     "obt/checkers/proof_words.ML": ("tool", "proofs as text for the checkers that are written as theory files"),
     "mktd1/mktd1a_proof_words.ML": ("tool", "MKTD1A library exported to the checker that is written as a theory file (obt/checkers/mktd1a_checker.obt)"),
     "nbgt/nbgt_proof_words.ML": ("tool", "NBGT proofs exported to the checker that is written as a theory file (obt/checkers/nbgt_checker.obt)"),
+    "mktd2/mktd2_proof_words.ML": ("tool", "MKTD2 entries exported to the checker that is written as a theory file (obt/checkers/mktd2_checker.obt)"),
     "mktd3/mktd3_proof_words.ML": ("tool", "MKTD3 library exported to the checker that is written as a theory file (obt/checkers/mktd3_checker.obt)"),
     "mktd3/pedestal/mktd3_pedestal.ML": ("pedestal", "MKTD3 pedestal: loads its files in order"),
     "mktd3/pedestal/dependent_syntax.ML": ("pedestal", "MKTD3 pedestal: terms and contexts"),

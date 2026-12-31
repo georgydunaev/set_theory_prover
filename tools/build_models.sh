@@ -103,7 +103,7 @@ fi
 
 build_dir docs/reference/syntaxes nbgt_syntax mktds_syntax base_syntax mktd1_syntax mktd2_syntax mktd3_syntax zfct_syntax rocq_syntax lean3_syntax lean4_syntax isabelle_syntax \
   metamath_syntax \
-  obt_file_syntax mktd1_file_syntax mktd2_file_syntax mktd3_file_syntax nbgt_file_syntax mktds_file_syntax zfct_file_syntax
+  obt_file_syntax mktd1_file_syntax mktd2_file_syntax mktd3_file_syntax nbgt_file_syntax base_file_syntax mktds_file_syntax zfct_file_syntax
 build_dir docs/reference/rules nbgt_rules mktds_rules base_rules mktd1_rules mktd2_rules mktd3_rules zfct_axioms rocq_rules lean3_rules lean4_rules hott_rules dihott_rules antt_rules hiobtt_rules cuagda_rules simplextt_rules \
   isabelle_rules \
   metamath_rules

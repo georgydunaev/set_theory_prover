@@ -149,8 +149,19 @@ class TestFiles(unittest.TestCase):
         self.derives(terms, files[False])
         self.derives(proofs, files[True])
 
+    def test_mktd3_signs(self):
+        """The signs of proof_expression_reader.ML count as the ASCII words."""
+        text = "theory MKTD3; theorem t (A B : Class) (h : A ⊆ B ∧ ¬ A ∈ ω) : ∀ (x : Class). x = ∅ → (A ∪ B) = (A ∩ x) ∨ ⊤ ↔ ⊥ = h;"
+        self.assertEqual(refusal(grammar("mktd3_proofs"), text.encode().decode("latin-1")), "")
+
     def test_mktd3_names(self):
         self.assertEqual(refusal(grammar("mktd3"), r"theory MKTD3; abbrevFm f (\Gamma_1 A_{ij} : Class) := (Id Class \Gamma_1 A_{ij});"), "")
+
+    def test_nbgt(self):
+        self.derives(grammar("nbgt"), tracked("nbgt"))
+
+    def test_base(self):
+        self.derives(grammar("base"), tracked("base"))
 
     def test_generated(self):
         """The formats that only generators write."""
@@ -172,7 +183,9 @@ class TestFiles(unittest.TestCase):
                 ("mktd1", "theory MKTD1A; lemma l : exists x. Top proof obtain x where h : Top by r; take y; show Top by h; qed;"),
                 ("mktds", 'theory MKTDS; theorem t : Bot proof qed s;'), ("mktds", 'theory MKTDS; scheme s "" : P /\\ Q \\/ P proof qed s;'),
                 ("mktds", 'theory MKTDS; scheme s "" : P proof s = impI P s; qed s;'),
-                ("zfct", "theory ZFCT;"), ("nbgt", 'theory NBGT; section "a"; section "b"; section "c"; theorem t : Bot;')):
+                ("zfct", "theory ZFCT;"), ("nbgt", 'theory NBGT; section "a"; section "b"; section "c"; theorem t : Bot;'),
+                ("base", "theory BASE; theorem t : Bot;"), ("base", "theory BASE; theorem t : a = b = c by search;"), ("base", "theory BASE; axiom a : exists x in. Bot;"),
+                ("nbgt", "theory NBGT; theorem t : Bot by left;"), ("nbgt", "theory NBGT; theorem t : Bot proof fix x; qed;")):
             with self.subTest(grammar=name, text=text):
                 self.assertNotEqual(refusal(grammar(name), text), "")
 

@@ -1,0 +1,85 @@
+% set_theory_prover/docs/reference/syntaxes/base_file_syntax.tex
+% Source of truth: program/base/base_reader.ML.
+\input{file_syntax_common}
+\title{Syntax of \code{.base} files}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A \code{.base} file holds definitions and theorems of BASE with their proofs. The files are in \code{program/base/theories/}, and \code{program/base/base\_reader.ML} reads
+them: the pedestal of BASE checks every proof. This article defines the texts, and says what each formula, declaration and reason means.
+\end{abstract}
+\grammarnotation
+
+\section{Grammar}
+\grammarfile{base}
+
+\section{Terms and formulas}
+The abstract terms and formulas are those of \sitelink{syntaxes/base_syntax.pdf}{\emph{Syntax of BASE}}.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9cm}@{}}
+\toprule
+\code{0}, \ \code{V}, \ \code{omega} & $\emptyset$, \ $V$, \ $\omega$ \\
+\code{\{x | p\}} & $\{x\mid\varphi\}$, the class of the sets $x$ with $\varphi$ \\
+\code{\{a\}}, \ \code{\{a, b\}}, \ \code{<a, b>} & $\{a\}$, \ $\{a,b\}$, \ the Kuratowski pair \\
+\code{f[a]} & the image of $a$ under $f$ \\
+\code{union(a)}, \ \code{power(a)}, \ \code{successor(a)}, \ \code{choice(a)} & the terms of these names; likewise a name that \code{define} declares \\
+\code{a in b}, \ \code{a = b}, \ \code{a c= b} & $a\in b$, \ $a=b$, \ $a\subseteq b$ \\
+\code{\textasciitilde p}, \ \code{p /\textbackslash\ q}, \ \code{p \textbackslash/ q}, \ \code{p --> q}, \ \code{p <--> q} & $\neg\varphi$, \ $\varphi\wedge\psi$, \ $\varphi\vee\psi$, \ $\varphi\to\psi$, \ $\varphi\leftrightarrow\psi$ \\
+\code{forall x y. p}, \ \code{exists x. p} & $\forall x\forall y.\,\varphi$, \ $\exists x.\,\varphi$, over all classes \\
+\code{forall x : set. p}, \ \code{exists x : set. p} & $\forall x.\,\ab{isSet}(x)\to\varphi$, \ $\exists x.\,\ab{isSet}(x)\wedge\varphi$ \\
+\code{forall x in a. p}, \ \code{exists x in a. p} & $\forall x.\,x\in a\to\varphi$, \ $\exists x.\,x\in a\wedge\varphi$ \\
+\code{P}, \ \code{Q}, \ \code{R}, \ \code{F(t)} & the metavariables of the axioms: a statement with one holds for every formula in its place \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The connectives stand in the table from the strongest to the weakest. A name that nothing declares is a variable if it stands as a term without arguments, and an error otherwise.
+
+\section{Declarations}
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{7.6cm}L{9cm}@{}}
+\toprule
+\code{use "f.base";} & that file is read first, if it was not read yet; the name is relative to the folder of this file \\
+\code{axiom a : p;} & the axiom $a$ of BASE; refused if BASE states another formula \\
+\code{define f(x) := t;}, \ \code{predicate P(x) := p;} & $f(x)$ abbreviates $t$, and $P(x)$ abbreviates $\varphi$ \\
+\code{theorem c : p by search(k, l);} & a proof search finds the proof of $\varphi$ from the theorems $k$ and $l$; it may unfold the predicates after \code{unfolding} \\
+\code{theorem c : p by r;}, \ \code{theorem c : p proof \dots\ qed;} & the reason $r$, or the lines, prove $\varphi$ \\
+\code{lemma c : p \dots;} & like \code{theorem}, for a step on the way that is not listed among the theorems \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Proofs}
+A proof has a goal, at first the statement. In \code{h : p and k : q}, the names $h$ and $k$ stand for the parts of $\varphi\wedge\psi$. A name that is taken is refused.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}L{6.2cm}L{10.4cm}@{}}
+\toprule
+\code{fix x y;} & the goal $\forall x\forall y.\,\varphi$ becomes $\varphi$; $x$ and $y$ are free in no hypothesis \\
+\code{assume h : p;} & the goal $\varphi\to\psi$ becomes $\psi$, with $h:\varphi$ \\
+\code{let f := t;} & $f$ abbreviates the term $t$ in the rest of the proof \\
+\code{have h : p by r;} & the goal stays, with $h:\varphi$; instead of \code{by} a proof in lines may stand \\
+\code{obtain x with h : p from r;} & the goal stays, with $h:\varphi$, if $r$ proves $\exists x.\,\varphi$; $x$ is free in no other hypothesis and not in the goal \\
+\code{show r; qed} & ends the proof, if $r$ proves the goal \\
+\midrule
+\code{h} & what the hypothesis, step, theorem or axiom $h$ states \\
+\code{h[a, b]} & $\varphi$ at the terms $a$ and $b$, if $h$ proves $\forall x\forall y.\,\varphi$ \\
+\code{h k} & $\psi$, if $h$ proves $\varphi\to\psi$ and $k$ proves $\varphi$ \\
+\code{(h, k, l)}, \ \code{fst(h)}, \ \code{snd(h)} & a conjunction, bracketed to the right, from its parts; its first part; the rest \\
+\code{fn(h. k)} & $\varphi\to\psi$, if $k$ proves $\psi$ from $h:\varphi$ \\
+\code{witness(t, h)} & $\exists x.\,\varphi$, if $h$ proves $\varphi[t/x]$ \\
+\code{refl(t)}, \ \code{subst(x. p, e, h)} & $t=t$; \ $\varphi[b/x]$, if $e$ proves $a=b$ and $h$ proves $\varphi[a/x]$ \\
+\code{comprehension(t, \{x | p\})} & $t\in\{x\mid\varphi\}\leftrightarrow\ab{isSet}(t)\wedge\varphi[t/x]$ \\
+\code{tableau(h, k; keeping f)} & what the tableau search finds from the reasons $h$ and $k$; it does not unfold $f$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent \code{(h, k)}, \code{fn}, \code{witness} and \code{tableau} stand only where the formula to prove is known: after \code{show}, \code{by} and \code{from}, and as a premise. An abbreviation is its meaning: a reason for
+$x\in b$ from $h:a\subseteq b$ and $k:x\in a$ is \code{h[x] k}.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

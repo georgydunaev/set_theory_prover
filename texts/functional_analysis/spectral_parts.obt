@@ -49,7 +49,7 @@ Schema value_from_bound_below (v c u : Scalar) (h : |v| <= c * u) : (- c) * u <=
     (negated_bound_below K v (c * u) (fle_trans K (- v) (|v|) (c * u) (fneg_le_abs K v) h)) ;
 
 # |v| <= c u and |w| <= d u give |v - r w| <= (c + |r| d) u
-Schema weighted_bound (v w c d r u : Scalar) (h : |v| <= c * u) (k : |w| <= d * u) : |v - r * w| <= (c + |r| * d) * u :=
+Schema spectral_weighted_bound (v w c d r u : Scalar) (h : |v| <= c * u) (k : |w| <= d * u) : |v - r * w| <= (c + |r| * d) * u :=
   (fle_eq K (|v + (- (r * w))|) (|v - r * w|) (c * u + |r| * (d * u)) ((c + |r| * d) * u) (refl (|v - r * w|))
     (calc c * u + |r| * (d * u) = (c + |r| * d) * u by algebra)
     (fle_trans K (|v + (- (r * w))|) (|v| + | - (r * w)|) (c * u + |r| * (d * u)) (fabs_triangle K v (- (r * w)))
@@ -206,7 +206,7 @@ Schema weighted_bounded (V B : Op) (v : IsBoundedSymmetric E V) (b : IsBoundedSy
                   (transport Real (z. fabs Reals z <=_R (c +_R fabs Reals r *_R d) *_R sqnorm x) (formValue E V x -_R r *_R formValue E B x)
                     (formValue E (weightedLess E V B r) x)
                     (eq_sym Real (formValue E (weightedLess E V B r) x) (formValue E V x -_R r *_R formValue E B x) (weighted_value E V B (fst v) (fst b) r x))
-                    (weighted_bound Reals (formValue E V x) (formValue E B x) c d r (sqnorm x) ((snd k) x) ((snd l) x)))))))
+                    (spectral_weighted_bound Reals (formValue E V x) (formValue E B x) c d r (sqnorm x) ((snd k) x) ((snd l) x)))))))
           (snd b)))
       (snd v))) ;
 
