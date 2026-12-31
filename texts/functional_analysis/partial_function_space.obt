@@ -53,6 +53,8 @@ Section (K : OrderedField) (X : (LargeType 0)) ;
 open normed_signs K ;
 # Example: X = K^2: w n t = (1 + |t|)^n.
 abbrevTerm PointWeights : Large := (Pi (n : Nat) (t : X) -> Scalar) ;
+# w n t = 1
+abbrevTerm flatWeight : PointWeights K X := (fn (n : Nat) (t : X) => 1) ;
 End ;
 
 Section (K : OrderedField) (X I : (LargeType 0)) (move : (Pi (i : I) (s : rel (ring K)) (x : X) -> X)) ;
@@ -246,8 +248,6 @@ abbrevTerm coordinateMove : (Pi (i : Nat) (s : Scalar) (t : Points) -> Points) :
 # w n t = (1 + |t|)^n
 # Example: d = 1: w 2 1 = 4.
 abbrevTerm multiGrowingWeight : PointWeights K (Coordinates K d) := (fn (n : Nat) (t : Points) => powered K (1 + |t|_Space) (1) n) ;
-# w n t = 1
-abbrevTerm multiEvenWeight : PointWeights K (Coordinates K d) := (fn (n : Nat) (t : Points) => 1) ;
 # Example: no point is in it.
 abbrevTerm noPlace : Sets (Coordinates K d) := (fn (t : Points) => False) ;
 Schema multi_weight_grows (t : Points) (c : Scalar) (h : 1 <= c) : 1 <= (1 + |t|_Space) * c :=
@@ -267,10 +267,10 @@ Schema multi_schwartz_complete (sp : IsPartialSpaceBy K (Coordinates K d) Nat Mo
     : IsCompleteFamily K V m vl Nat p (word_seminorms K (Coordinates K d) Nat Moves start V m vl ev (multiGrowingWeight K d) p (fst sp) sz) :=
   (partial_space_complete (fn (n : Nat) (t : Points) => multi_growing_weight_large) em complete uc) ;
 # the smooth functions with all partial derivatives bounded that are 0 at the points of Z; compare supported_space_complete
-Schema multi_supported_complete (Z : Sets (Coordinates K d)) (sp : IsPartialSpaceBy K (Coordinates K d) Nat Moves V m ev (multiEvenWeight K d) Z)
-  (sz : IsWordSize K (Coordinates K d) Nat V m ev (multiEvenWeight K d) p)
+Schema multi_supported_complete (Z : Sets (Coordinates K d)) (sp : IsPartialSpaceBy K (Coordinates K d) Nat Moves V m ev (flatWeight K (Coordinates K d)) Z)
+  (sz : IsWordSize K (Coordinates K d) Nat V m ev (flatWeight K (Coordinates K d)) p)
   (em : ExcludedMiddle) (complete : SupremumLaw K) (uc : UniqueChoice (WordAndPoint (Coordinates K d) Nat) Scalar)
-    : IsCompleteFamily K V m vl Nat p (word_seminorms K (Coordinates K d) Nat Moves start V m vl ev (multiEvenWeight K d) p (fst sp) sz) :=
+    : IsCompleteFamily K V m vl Nat p (word_seminorms K (Coordinates K d) Nat Moves start V m vl ev (flatWeight K (Coordinates K d)) p (fst sp) sz) :=
   (partial_space_complete (fn (n : Nat) (t : Points) => fle_refl) em complete uc) ;
 End ;
 End ;
