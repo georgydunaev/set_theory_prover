@@ -18,20 +18,24 @@ use "line_tails.obt" ;
 # ---- powers of numbers >= 0 ----
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema power_nonneg_from (s : Scalar) (s0 : 0 <= s) (k : Nat) : 0 <= powered K s 1 k := (nat_rec (k. 0 <= powered K s 1 k) (fst (fzero_lt_one K)) (k. r. fmul_nonneg K s (powered K s 1 k) s0 r) k) ;
+Schema power_nonneg_from (s : Scalar) (s0 : 0 <= s) (k : Nat) : 0 <= powered K s 1 k :=
+  (nat_rec (k. 0 <= powered K s 1 k) (fst (fzero_lt_one K)) (k. r. fmul_nonneg s0 r) k) ;
 Schema power_large (s : Scalar) (s1 : 1 <= s) (k : Nat) : 1 <= powered K s 1 k :=
-  (nat_rec (k. 1 <= powered K s 1 k) (fle_refl K 1) (k. r. (calc 1 = 1 * 1 by algebra <= s * powered K s 1 k by fmul_le_both K 1 s 1 (powered K s 1 k) (fst (fzero_lt_one K)) s1 (fst (fzero_lt_one K)) r)) k) ;
+  (nat_rec (k. 1 <= powered K s 1 k) fle_refl (k. r. (calc 1 = 1 * 1 by algebra <= s * powered K s 1 k by fmul_le_both (fst (fzero_lt_one K)) s1
+    (fst (fzero_lt_one K)) r)) k) ;
 Schema size_below_power (s : Scalar) (s0 : 0 <= s) (k : Nat) : s <= 1 + powered K s 1 (succ k) :=
-  (or_elim (s <= 1) (1 <= s) (s <= 1 + powered K s 1 (succ k))
-    (l. fle_trans K s 1 (1 + powered K s 1 (succ k)) l (fle_add_nonneg K 1 (powered K s 1 (succ k)) (power_nonneg_from K s s0 (succ k))))
-    (l. (calc s = s * 1 by algebra <= s * powered K s 1 k by fmul_le K 1 (powered K s 1 k) s s0 (power_large K s l k) <= s * powered K s 1 k + 1 by fle_add_nonneg K (s * powered K s 1 k) 1 (fst (fzero_lt_one K)) = 1 + s * powered K s 1 k by algebra))
-    (fle_total K s 1)) ;
+  (or_elim
+    (l. fle_trans l (fle_add_nonneg (power_nonneg_from s0)))
+    (l. (calc s = s * 1 by algebra <= s * powered K s 1 k by fmul_le s0 (power_large l) <= s * powered K s 1 k + 1 by fle_add_nonneg
+      (fst (fzero_lt_one K)) = 1 + s * powered K s 1 k by algebra))
+    (fle_total s 1)) ;
 Schema power_grows_with (s q : Scalar) (s0 : 0 <= s) (l : s <= q) (k : Nat) : powered K s 1 k <= powered K q 1 k :=
-  (nat_rec (k. powered K s 1 k <= powered K q 1 k) (fle_refl K 1) (k. r. fmul_le_both K s q (powered K s 1 k) (powered K q 1 k) s0 l (power_nonneg_from K s s0 k) r) k) ;
+  (nat_rec (k. powered K s 1 k <= powered K q 1 k) fle_refl (k. r. fmul_le_both s0 l (power_nonneg_from s0 k) r) k) ;
 Schema weight_moved (a b y M : Scalar) (a0 : 0 <= a) (e : a * b = 1) (h : |b * y| <= M) : |y| <= M * a :=
-  (calc |y| = |1 * y| by algebra = |a * b * y| by sym e at 1 = |a * (b * y)| by algebra = |a| * |b * y| by fabs_mul K a (b * y) = a * |b * y| by fabs_of_nonneg K a a0 at |a| <= a * M by fmul_le K (|b * y|) M a a0 h = M * a by algebra) ;
+  (calc |y| = |1 * y| by algebra = |a * b * y| by sym e at 1 = |a * (b * y)| by algebra = |a| * |b * y| by fabs_mul = a * |b * y| by fabs_of_nonneg a0 at |a| <= a * M by fmul_le a0 h = M * a by algebra) ;
 Schema weighted_size_split (g c h i : Scalar) (i0 : 0 <= i) (i1 : i <= 1) (h0 : 0 <= h) (l : |g| <= c + h) : |g * i| <= c * i + h :=
-  (calc |g * i| = |g| * |i| by fabs_mul K g i = |g| * i by fabs_of_nonneg K i i0 at |i| <= (c + h) * i by fmul_le_right K (|g|) (c + h) i i0 l = c * i + h * i by algebra <= c * i + h * 1 by fle_add_both K (c * i) (c * i) (h * i) (h * 1) (fle_refl K (c * i)) (fmul_le K i 1 h h0 i1)
+  (calc |g * i| = |g| * |i| by fabs_mul = |g| * i by fabs_of_nonneg i0 at |i| <=
+    (c + h) * i by fmul_le_right i0 l = c * i + h * i by algebra <= c * i + h * 1 by fle_add_both fle_refl (fmul_le h0 i1)
     = c * i + h by algebra) ;
 End ;
 
@@ -42,18 +46,23 @@ let Line := (fieldNormed K) ;
 let Bumps := (fn (f : NumFun K (Vec Line)) => IsBump K Line f) ;
 # Example: for the usual integral each bounded measurable function, and |t|^(-1/2).
 # Counterexample: g(t) = t, although this also gives a tempered distribution (slow_is_tempered in measure_distributions.obt).
-abbrevFm AlmostIntegrable (g : (Pi (t : Scalar) -> Scalar)) := (Both (IsMeasurable K (Vec Line) Bumps I g) (Exists (c : Scalar) * (Exists (h : (Pi (t : Scalar) -> Scalar)) *
+abbrevFm AlmostIntegrable (g : (Pi (t : Scalar) -> Scalar)) := (Both (IsMeasurable K (Vec Line) Bumps I g)
+  (Exists (c : Scalar) * (Exists (h : (Pi (t : Scalar) -> Scalar)) *
   Both (IsIntegrable K (Vec Line) Bumps I h) (Forall (t : Scalar) -> Both (0 <= h t) (|g t| <= c + h t))))) ;
-Schema grows_slowly_intro (g h : (Pi (t : Scalar) -> Scalar)) (c : Scalar) (mg : IsMeasurable K (Vec Line) Bumps I g) (ih : IsIntegrable K (Vec Line) Bumps I h) (b : (Forall (t : Scalar) -> Both (0 <= h t) (|g t| <= c + h t))) : AlmostIntegrable K I g :=
+Schema grows_slowly_intro (g h : (Pi (t : Scalar) -> Scalar)) (c : Scalar) (mg : IsMeasurable K (Vec Line) Bumps I g)
+  (ih : IsIntegrable K (Vec Line) Bumps I h) (b : (Forall (t : Scalar) -> Both (0 <= h t) (|g t| <= c + h t))) : AlmostIntegrable K I g :=
   proof
-    let Rest := (fn (c : Scalar) (h : (Pi (t : Scalar) -> Scalar)) => Both (IsIntegrable K (Vec Line) Bumps I h) (Forall (t : Scalar) -> Both (0 <= h t) (|g t| <= c + h t)))
-    show AlmostIntegrable K I g by both (IsMeasurable K (Vec Line) Bumps I g) (Exists (c : Scalar) * (Exists (h : (Pi (t : Scalar) -> Scalar)) * Rest c h)) mg
-      (exists_intro (c. (Exists (h : (Pi (t : Scalar) -> Scalar)) * Rest c h)) c (exists_intro (h. Rest c h) h (both (IsIntegrable K (Vec Line) Bumps I h) (Forall (t : Scalar) -> Both (0 <= h t) (|g t| <= c + h t)) ih b)))
+    let Rest := (fn (c : Scalar) (h : (Pi (t : Scalar) -> Scalar)) => Both (IsIntegrable K (Vec Line) Bumps I h)
+      (Forall (t : Scalar) -> Both (0 <= h t) (|g t| <= c + h t)))
+    show AlmostIntegrable K I g by both mg
+      (exists_intro c (exists_intro h (both ih b)))
   qed ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (el (vecs (fieldNormed K)))) -> rel (ring K))) (v : GivesLineValues K I)
-  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs (fieldNormed K))))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs (fieldNormed K))) (rel (ring K)))
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (el (vecs (fieldNormed K)))) -> rel (ring K)))
+  (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs (fieldNormed K))))) (un : UniqueChoice Nat (rel (ring K)))
+    (uc : UniqueChoice (el (vecs (fieldNormed K))) (rel (ring K)))
   (cp : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K)))) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
@@ -64,37 +73,41 @@ let Measurable f := (IsMeasurable K (Vec Line) Bumps I f) ;
 let Integrable f := (IsIntegrable K (Vec Line) Bumps I f) ;
 let tail := (fn (t : Scalar) => lineTail K t) ;
 let empty := (null_empty K (Vec Line) Bumps I w) ;
-Schema tail_exists : Integrable tail := (tail_integrable em K complete I v cp us cc) ;
-Schema tail_measurable : Measurable tail := (integrable_is_measurable em K complete (Vec Line) Bumps I w tail (tail_exists em K complete I v cc un uc cp us)) ;
+Schema tail_exists : Integrable tail := (tail_integrable em complete v cp us cc) ;
+Schema tail_measurable : Measurable tail := (integrable_is_measurable em complete w (tail_exists em complete v cc un uc cp us)) ;
 Schema multiple_of_tail (c : Scalar) : Integrable (fn (t : Scalar) => c * tail t) :=
-  (exists_elim (J. j. exists_intro (J. IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => c * tail t) J) (c * J) (integral_is_multiple em K complete (Vec Line) Bumps I w c tail J j)) (tail_exists em K complete I v cc un uc cp us)) ;
+  (exists_elim (J. j. exists_intro (c * J) (integral_is_multiple em complete w j)) (tail_exists em complete v cc un uc cp us)) ;
 Schema sum_integrable (f g : RealMap) (a : Integrable f) (b : Integrable g) : Integrable (fn (t : Scalar) => f t + g t) :=
-  (exists_elim (J. j. exists_elim (H. h. exists_intro (J. IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => f t + g t) J) (J + H) (integral_is_sum em K complete (Vec Line) Bumps I w f J j g H h)) b) a) ;
+  (exists_elim (J. j. exists_elim (H. h. exists_intro (J + H) (integral_is_sum em complete w j h)) b) a) ;
 Schema constant_is_measurable (c : Scalar) : Measurable (fn (t : Scalar) => c) :=
-  (continuous_measurable em K complete Line (fn (t : Scalar) => c) (|c|) (fn (t : Scalar) => fle_refl K (|c|)) I w cc un uc (constant_continuous K Line Line c)) ;
+  (continuous_measurable em K complete Line (fn (t : Scalar) => c) (|c|) (fn (t : Scalar) => fle_refl) I w cc un uc (constant_continuous K Line Line c)) ;
 Schema slowly_times_tail (g : RealMap) (s : AlmostIntegrable K I g) : Integrable (fn (t : Scalar) => g t * tail t) :=
-  (exists_elim (c. a. exists_elim (h. b. measurable_is_integrable em K complete (Vec Line) Bumps I w (fn (t : Scalar) => False) empty (fn (t : Scalar) => g t * tail t)
-    (measurable_product em K complete (Vec Line) Bumps I w cc un uc (bump_products K Line) g (fst s) tail (tail_measurable em K complete I v cc un uc cp us)) (fn (t : Scalar) => c * tail t + h t)
-    (sum_integrable em K complete I v cc un uc cp us (fn (t : Scalar) => c * tail t) h (multiple_of_tail em K complete I v cc un uc cp us c) (fst b))
-    (fn (t : Scalar) (n : Not False) => weighted_size_split K (g t) c (h t) (tail t) (tail_nonneg K t) (tail_at_most_one K t) (fst ((snd b) t)) (snd ((snd b) t)))) a) (snd s)) ;
+  (exists_elim (c. a. exists_elim (h. b. measurable_is_integrable em complete w empty
+    (measurable_product em complete w cc un uc bump_products (fst s) (tail_measurable em complete v cc un uc cp us))
+    (sum_integrable em complete v cc un uc cp us (multiple_of_tail em complete v cc un uc cp us c) (fst b))
+    (fn (t : Scalar) (n : Not False) => weighted_size_split tail_nonneg tail_at_most_one (fst ((snd b) t)) (snd ((snd b) t)))) a) (snd s)) ;
 # See the head of the file.
-Schema power_grows_slowly (g : RealMap) (mg : Measurable g) (k : Nat) (i : Integrable (fn (t : Scalar) => powered K (|g t|) 1 (succ k))) : AlmostIntegrable K I g :=
-  (grows_slowly_intro K I g (fn (t : Scalar) => powered K (|g t|) 1 (succ k)) 1 mg i (fn (t : Scalar) => both (0 <= powered K (|g t|) 1 (succ k)) (|g t| <= 1 + powered K (|g t|) 1 (succ k))
-    (power_nonneg_from K (|g t|) (fabs_nonneg K (g t)) (succ k)) (size_below_power K (|g t|) (fabs_nonneg K (g t)) k))) ;
+Schema power_grows_slowly (g : RealMap) (mg : Measurable g) (k : Nat) (i : Integrable (fn (t : Scalar) => powered K (|g t|) 1 (succ k)))
+  : AlmostIntegrable K I g :=
+  (grows_slowly_intro K I g (fn (t : Scalar) => powered K (|g t|) 1 (succ k)) 1 mg i (fn (t : Scalar) => both
+    (power_nonneg_from fabs_nonneg) (size_below_power fabs_nonneg))) ;
 # See the head of the file.
 Schema bounded_grows_slowly (g : RealMap) (mg : Measurable g) (c : Scalar) (b : (Forall (t : Scalar) -> |g t| <= c)) : AlmostIntegrable K I g :=
-  (grows_slowly_intro K I g (fn (t : Scalar) => 0) c mg (exists_intro (J. IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => 0) J) 0 (integral_of_zero_function em K complete (Vec Line) Bumps I w))
-    (fn (t : Scalar) => both (0 <= 0) (|g t| <= c + 0) (fle_refl K 0) (calc |g t| <= c by b t = c + 0 by algebra))) ;
+  (grows_slowly_intro K I g (fn (t : Scalar) => 0) c mg (exists_intro 0 (integral_of_zero_function em complete w))
+    (fn (t : Scalar) => both fle_refl (calc |g t| <= c by b t = c + 0 by algebra))) ;
 Schema powers_measurable (g : RealMap) (mg : Measurable g) (k : Nat) : Measurable (fn (t : Scalar) => powered K (|g t|) 1 k) :=
-  (nat_rec (k. Measurable (fn (t : Scalar) => powered K (|g t|) 1 k)) (constant_is_measurable em K complete I v cc un uc cp us 1)
-    (k. r. measurable_product em K complete (Vec Line) Bumps I w cc un uc (bump_products K Line) (fn (t : Scalar) => |g t|) (measurable_abs em K complete (Vec Line) Bumps I w cc un uc g mg) (fn (t : Scalar) => powered K (|g t|) 1 k) r) k) ;
+  (nat_rec (k. Measurable (fn (t : Scalar) => powered K (|g t|) 1 k)) (constant_is_measurable em complete v cc un uc cp us 1)
+    (k. r. measurable_product em complete w cc un uc bump_products (measurable_abs em complete w cc un uc mg) r) k) ;
 End ;
 
 # ---- the Schwartz space ----
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (el (vecs (fieldNormed K)))) -> rel (ring K))) (v : GivesLineValues K I)
-  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs (fieldNormed K))))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs (fieldNormed K))) (rel (ring K)))
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (el (vecs (fieldNormed K)))) -> rel (ring K)))
+  (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs (fieldNormed K))))) (un : UniqueChoice Nat (rel (ring K)))
+    (uc : UniqueChoice (el (vecs (fieldNormed K))) (rel (ring K)))
   (cp : CountableChoice (Path K (fieldNormed K))) (us : UniqueChoice (rel (ring K)) (el (vecs (fieldNormed K))))
-  (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (ev : (Pi (x : el V) -> Derivatives K)) (p : (Pi (n : Nat) -> SizeOn K V m))
+  (V : AbelianGroup) (m : (Pi (c : rel (ring K)) (x : el V) -> el V)) (vl : VectorSpaceLaws K V (c. x. m c x)) (ev : (Pi (x : el V) -> Derivatives K))
+    (p : (Pi (n : Nat) -> SizeOn K V m))
   (sp : IsSmoothSpaceBy K V m ev (growingWeight K) (noPoint K)) (sz : IsWeightedSize K V m ev (growingWeight K) p) ;
 open normed_signs K ;
 open groups_signs ;
@@ -109,80 +122,92 @@ let tail := (fn (t : Scalar) => lineTail K t) ;
 let empty := (null_empty K (Vec Line) Bumps I w) ;
 let Integrable f := (IsIntegrable K (Vec Line) Bumps I f) ;
 # See the head of the file.
-Schema slowly_is_tempered (g : RealMap) (s : AlmostIntegrable K I g) (L : SizeOn K V m) (gv : IsIntegratedBy K I V m ev g L) : IsTempered K V m vl ev p sp sz L :=
-  (slow_is_tempered em K complete I w cc un uc V m vl ev p sp sz g two (slowly_times_tail em K complete I v cc un uc cp us g s) L gv) ;
-Schema slowly_has_functional (g : RealMap) (s : AlmostIntegrable K I g) (uv : UniqueChoice (el V) (rel (ring K))) : (Exists (L : SizeOn K V m) * IsIntegratedBy K I V m ev g L) :=
-  (integrated_exists em K complete I w cc un uc V m vl ev p g uv (fn (x : el V) => slow_integrals em K complete I w cc un uc V m vl ev p sp sz g two (slowly_times_tail em K complete I v cc un uc cp us g s) x)) ;
-Schema schwartz_map_continuous (x : el V) : IsContinuousMap K Line Line (val x) := (map_from_curves K (val x) (fn (a b : Scalar) => schwartz_continuous em K complete I w cc un uc V m vl ev p sp sz x a b)) ;
+Schema slowly_is_tempered (g : RealMap) (s : AlmostIntegrable K I g) (L : SizeOn K V m) (gv : IsIntegratedBy K I V m ev g L) : IsTempered K V m vl ev p sp sz L
+  :=
+  (slow_is_tempered em K complete I w cc un uc V m vl ev p sp sz g two (slowly_times_tail em complete v cc un uc cp us s) L gv) ;
+Schema slowly_has_functional (g : RealMap) (s : AlmostIntegrable K I g) (uv : UniqueChoice (el V) (rel (ring K))) :
+  (Exists (L : SizeOn K V m) * IsIntegratedBy K I V m ev g L) :=
+  (integrated_exists em complete w cc un uc vl p uv (fn (x : el V) => slow_integrals em K complete I w cc un uc V m vl ev p sp sz g two
+    (slowly_times_tail em complete v cc un uc cp us s) x)) ;
+Schema schwartz_map_continuous (x : el V) : IsContinuousMap K Line Line (val x) :=
+  (map_from_curves (fn (a b : Scalar) => schwartz_continuous em complete w cc un uc vl sp sz)) ;
 Schema schwartz_value_size (x : el V) (t : Scalar) : |(val x) t| <= (p zero) x :=
-  (calc |(val x) t| = |1 * (val x) t| by algebra <= (p zero) x by weighted_value_bound em K complete I w cc un uc V m vl ev p sp sz zero x t) ;
+  (calc |(val x) t| = |1 * (val x) t| by algebra <= (p zero) x by weighted_value_bound em complete w cc un uc vl sp sz zero x t) ;
 Schema schwartz_measurable (x : el V) : IsMeasurable K (Vec Line) Bumps I (val x) :=
-  (continuous_measurable em K complete Line (val x) ((p zero) x) (fn (t : Scalar) => schwartz_value_size em K complete I v cc un uc cp us V m vl ev p sp sz x t) I w cc un uc (schwartz_map_continuous em K complete I v cc un uc cp us V m vl ev p sp sz x)) ;
+  (continuous_measurable em K complete Line (val x) ((p zero) x) (fn (t : Scalar) => schwartz_value_size em complete v cc un uc cp us vl sp sz) I w cc un uc
+    (schwartz_map_continuous em complete v cc un uc cp us vl sp sz)) ;
 Schema schwartz_grows_slowly (x : el V) : AlmostIntegrable K I (val x) :=
-  (bounded_grows_slowly em K complete I v cc un uc cp us (val x) (schwartz_measurable em K complete I v cc un uc cp us V m vl ev p sp sz x) ((p zero) x) (fn (t : Scalar) => schwartz_value_size em K complete I v cc un uc cp us V m vl ev p sp sz x t)) ;
+  (bounded_grows_slowly em complete v cc un uc cp us (schwartz_measurable em complete v cc un uc cp us vl sp sz)
+    (fn (t : Scalar) => schwartz_value_size em complete v cc un uc cp us vl sp sz x t)) ;
 # See the head of the file.
 Schema schwartz_is_tempered (x : el V) (L : SizeOn K V m) (gv : IsIntegratedBy K I V m ev (val x) L) : IsTempered K V m vl ev p sp sz L :=
-  (slowly_is_tempered em K complete I v cc un uc cp us V m vl ev p sp sz (val x) (schwartz_grows_slowly em K complete I v cc un uc cp us V m vl ev p sp sz x) L gv) ;
+  (slowly_is_tempered em complete v cc un uc cp us (schwartz_grows_slowly em complete v cc un uc cp us vl sp sz) gv) ;
 
 # ---- one to one ----
 Schema square_of_gap (a b : Scalar) : a * (a - b) - b * (a - b) = (a - b) * (a - b) := (calc a * (a - b) - b * (a - b) = (a - b) * (a - b) by algebra) ;
-Schema gap_square_total (x y : el V) (L L' : SizeOn K V m) (gv : IsIntegratedBy K I V m ev (val x) L) (gv' : IsIntegratedBy K I V m ev (val y) L') (e : (Forall (z : el V) -> L z = L' z)) :
+Schema gap_square_total (x y : el V) (L L' : SizeOn K V m) (gv : IsIntegratedBy K I V m ev (val x) L) (gv' : IsIntegratedBy K I V m ev (val y) L')
+  (e : (Forall (z : el V) -> L z = L' z)) :
   IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => ((val x) t - (val y) t) * ((val x) t - (val y) t)) 0 :=
   proof
     have i : IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => (val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t) (L (x -_V y) - L' (x -_V y))
-      by integral_is_difference em K complete (Vec Line) Bumps I w (fn (t : Scalar) => (val x) t * (val (x -_V y)) t) (L (x -_V y)) (gv (x -_V y)) (fn (t : Scalar) => (val y) t * (val (x -_V y)) t) (L' (x -_V y)) (gv' (x -_V y))
+      by integral_is_difference em complete w (gv (x -_V y)) (gv' (x -_V y))
     have z : L (x -_V y) - L' (x -_V y) = 0 by (calc L (x -_V y) - L' (x -_V y) = L' (x -_V y) - L' (x -_V y) by e (x -_V y) at L (x -_V y) = 0 by algebra)
     have same : (Forall (t : Scalar) -> (val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t = ((val x) t - (val y) t) * ((val x) t - (val y) t)) by
-      (fn (t : Scalar) => eq_trans Scalar ((val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t) ((val x) t * ((val x) t - (val y) t) - (val y) t * ((val x) t - (val y) t)) (((val x) t - (val y) t) * ((val x) t - (val y) t))
-        (eq_map Scalar Scalar (r. (val x) t * r - (val y) t * r) ((val (x -_V y)) t) ((val x) t - (val y) t) (evaluated_difference K V m vl ev Wt p (fst sp) sz x y zero t)) (square_of_gap em K complete I v cc un uc cp us V m vl ev p sp sz ((val x) t) ((val y) t)))
+      (fn (t : Scalar) => eq_trans
+        (eq_map (r. (val x) t * r - (val y) t * r) (evaluated_difference vl (fst sp) sz x y zero t)) (square_of_gap em complete v cc un uc cp us vl sp sz))
     have o : IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => (val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t) 0 by
-      transport Scalar (r. IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => (val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t) r) (L (x -_V y) - L' (x -_V y)) 0 z i
+      transport (r. IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => (val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t) r) z i
     show IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => ((val x) t - (val y) t) * ((val x) t - (val y) t)) 0 by
-      integral_is_same em K complete (Vec Line) Bumps I w (fn (t : Scalar) => (val x) t * (val (x -_V y)) t - (val y) t * (val (x -_V y)) t) 0 o (fn (t : Scalar) => ((val x) t - (val y) t) * ((val x) t - (val y) t)) same
+      integral_is_same em complete w o same
   qed ;
 Schema gap_continuous (x y : el V) : IsContinuousMap K Line Line (fn (t : Scalar) => (val x) t - (val y) t) :=
   proof
     take a e e0
-    obtain d where n : Both (0 < d) (NormWithin K Line Line (val (x -_V y)) a e d) by (schwartz_map_continuous em K complete I v cc un uc cp us V m vl ev p sp sz (x -_V y)) a e e0
-    have same : (Forall (t : Scalar) -> (val (x -_V y)) t = (val x) t - (val y) t) by (fn (t : Scalar) => evaluated_difference K V m vl ev Wt p (fst sp) sz x y zero t)
+    obtain d where n : Both (0 < d) (NormWithin K Line Line (val (x -_V y)) a e d) by
+      (schwartz_map_continuous em complete v cc un uc cp us vl sp sz (x -_V y)) a e e0
+    have same : (Forall (t : Scalar) -> (val (x -_V y)) t = (val x) t - (val y) t) by (fn (t : Scalar) => evaluated_difference vl (fst sp) sz)
     show (Exists (d : Scalar) * Both (0 < d) (NormWithin K Line Line (fn (t : Scalar) => (val x) t - (val y) t) a e d)) by
-      exists_intro (d. Both (0 < d) (NormWithin K Line Line (fn (t : Scalar) => (val x) t - (val y) t) a e d)) d (both (0 < d) (NormWithin K Line Line (fn (t : Scalar) => (val x) t - (val y) t) a e d) (fst n)
-        (fn (t : Scalar) (l : |t - a| < d) => fle_lt_trans K (|(val x) t - (val y) t - ((val x) a - (val y) a)|) (|(val (x -_V y)) t - (val (x -_V y)) a|) e
-          (same_size_bound K ((val x) t - (val y) t) ((val x) a - (val y) a) ((val (x -_V y)) t) ((val (x -_V y)) a) (|(val (x -_V y)) t - (val (x -_V y)) a|)
-            (eq_sym Scalar ((val (x -_V y)) t) ((val x) t - (val y) t) (same t)) (eq_sym Scalar ((val (x -_V y)) a) ((val x) a - (val y) a) (same a)) (fle_refl K (|(val (x -_V y)) t - (val (x -_V y)) a|))) ((snd n) t l)))
+      exists_intro d (both (fst n)
+        (fn (t : Scalar) (l : |t - a| < d) => fle_lt_trans
+          (same_size_bound
+            (eq_sym (same t)) (eq_sym (same a)) (fle_refl (|(val (x -_V y)) t - (val (x -_V y)) a|))) ((snd n) t l)))
   qed ;
 # See the head of the file.
-Schema schwartz_one_to_one (x y : el V) (L L' : SizeOn K V m) (gv : IsIntegratedBy K I V m ev (val x) L) (gv' : IsIntegratedBy K I V m ev (val y) L') (e : (Forall (z : el V) -> L z = L' z)) : x =_V y :=
+Schema schwartz_one_to_one (x y : el V) (L L' : SizeOn K V m) (gv : IsIntegratedBy K I V m ev (val x) L) (gv' : IsIntegratedBy K I V m ev (val y) L')
+  (e : (Forall (z : el V) -> L z = L' z)) : x =_V y :=
   proof
     have null : IsNull K (Vec Line) Bumps I (fn (t : Scalar) => (val x) t - (val y) t ≠ 0) by
-      square_integral_zero em K complete (Vec Line) Bumps I w cc (fn (t : Scalar) => (val x) t - (val y) t) (gap_square_total em K complete I v cc un uc cp us V m vl ev p sp sz x y L L' gv gv' e)
+      square_integral_zero em K complete (Vec Line) Bumps I w cc (fn (t : Scalar) => (val x) t - (val y) t)
+        (gap_square_total em complete v cc un uc cp us vl sp sz gv gv' e)
     have zero_gap : (Forall (t : Scalar) -> (val x) t - (val y) t = 0) by
-      (fn (t : Scalar) => null_for_continuous em K complete I v (fn (t : Scalar) => (val x) t - (val y) t) (gap_continuous em K complete I v cc un uc cp us V m vl ev p sp sz x y) null t)
-    show x =_V y by same_function_same em K V m vl ev p sp sz x y (fn (t : Scalar) => group_sub_zero Group ((val x) t) ((val y) t) (zero_gap t))
+      (fn (t : Scalar) => null_for_continuous em complete v (gap_continuous em complete v cc un uc cp us vl sp sz x y) null t)
+    show x =_V y by same_function_same em vl sp sz (fn (t : Scalar) => group_sub_zero (zero_gap t))
   qed ;
 
 # ---- the integral of |x|^(k + 1) ----
 Schema value_below_tail (x : el V) (t : Scalar) : |(val x) t| <= (p two) x * tail t :=
   proof
-    have q : (Wt two) t ≠ 0 by fpos_ne_zero K ((Wt two) t) (flt_le_trans K 0 1 ((Wt two) t) (fzero_lt_one K) (growing_weight_large K two t))
-    show |(val x) t| <= (p two) x * tail t by weight_moved K (tail t) ((Wt two) t) ((val x) t) ((p two) x) (tail_nonneg K t) (finv_left K ((Wt two) t) q) (weighted_value_bound em K complete I w cc un uc V m vl ev p sp sz two x t)
+    have q : (Wt two) t ≠ 0 by fpos_ne_zero (flt_le_trans fzero_lt_one (growing_weight_large two t))
+    show |(val x) t| <= (p two) x * tail t by weight_moved tail_nonneg (finv_left q) (weighted_value_bound em complete w cc un uc vl sp sz)
   qed ;
 Schema power_below_tail (x : el V) (k : Nat) (t : Scalar) : powered K (|(val x) t|) 1 (succ k) <= powered K ((p zero) x) 1 k * (p two) x * tail t :=
   (calc |(val x) t| * powered K (|(val x) t|) 1 k <= (p two) x * tail t * powered K ((p zero) x) 1 k
-    by fmul_le_both K (|(val x) t|) ((p two) x * tail t) (powered K (|(val x) t|) 1 k) (powered K ((p zero) x) 1 k) (fabs_nonneg K ((val x) t)) (value_below_tail em K complete I v cc un uc cp us V m vl ev p sp sz x t)
-      (power_nonneg_from K (|(val x) t|) (fabs_nonneg K ((val x) t)) k) (power_grows_with K (|(val x) t|) ((p zero) x) (fabs_nonneg K ((val x) t)) (schwartz_value_size em K complete I v cc un uc cp us V m vl ev p sp sz x t) k)
+    by fmul_le_both fabs_nonneg (value_below_tail em complete v cc un uc cp us vl sp sz)
+      (power_nonneg_from fabs_nonneg) (power_grows_with fabs_nonneg (schwartz_value_size em complete v cc un uc cp us vl sp sz))
     = powered K ((p zero) x) 1 k * (p two) x * tail t by algebra) ;
 Schema schwartz_power_integrable (x : el V) (k : Nat) : Integrable (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) :=
-  (measurable_is_integrable em K complete (Vec Line) Bumps I w (fn (t : Scalar) => False) empty (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k))
-    (powers_measurable em K complete I v cc un uc cp us (val x) (schwartz_measurable em K complete I v cc un uc cp us V m vl ev p sp sz x) (succ k)) (fn (t : Scalar) => powered K ((p zero) x) 1 k * (p two) x * tail t)
-    (multiple_of_tail em K complete I v cc un uc cp us (powered K ((p zero) x) 1 k * (p two) x))
-    (fn (t : Scalar) (n : Not False) => fle_eq K (powered K (|(val x) t|) 1 (succ k)) (|powered K (|(val x) t|) 1 (succ k)|) (powered K ((p zero) x) 1 k * (p two) x * tail t) (powered K ((p zero) x) 1 k * (p two) x * tail t)
-      (eq_sym Scalar (|powered K (|(val x) t|) 1 (succ k)|) (powered K (|(val x) t|) 1 (succ k)) (fabs_of_nonneg K (powered K (|(val x) t|) 1 (succ k)) (power_nonneg_from K (|(val x) t|) (fabs_nonneg K ((val x) t)) (succ k)))) (refl (powered K ((p zero) x) 1 k * (p two) x * tail t))
-      (power_below_tail em K complete I v cc un uc cp us V m vl ev p sp sz x k t))) ;
+  (measurable_is_integrable em complete w empty
+    (powers_measurable em complete v cc un uc cp us (schwartz_measurable em complete v cc un uc cp us vl sp sz))
+    (multiple_of_tail em complete v cc un uc cp us (powered K ((p zero) x) 1 k * (p two) x))
+    (fn (t : Scalar) (n : Not False) => fle_eq
+      (eq_sym (fabs_of_nonneg (power_nonneg_from fabs_nonneg))) refl
+      (power_below_tail em complete v cc un uc cp us vl sp sz x k t))) ;
 # See the head of the file.
-Schema schwartz_power_bound : (Exists (A : Scalar) * (Forall (x : el V) (k : Nat) (z : Scalar) (i : IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) z) -> z <= powered K ((p zero) x) 1 k * (p two) x * A)) :=
-  (exists_elim (A. a. exists_intro (A. (Forall (x : el V) (k : Nat) (z : Scalar) (i : IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) z) -> z <= powered K ((p zero) x) 1 k * (p two) x * A)) A
-    (fn (x : el V) (k : Nat) (z : Scalar) (i : IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) z) => integral_is_monotone em K complete (Vec Line) Bumps I w (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) z i
-      (fn (t : Scalar) => powered K ((p zero) x) 1 k * (p two) x * tail t) (powered K ((p zero) x) 1 k * (p two) x * A) (integral_is_multiple em K complete (Vec Line) Bumps I w (powered K ((p zero) x) 1 k * (p two) x) tail A a)
-      (fn (t : Scalar) => power_below_tail em K complete I v cc un uc cp us V m vl ev p sp sz x k t))) (tail_exists em K complete I v cc un uc cp us)) ;
+Schema schwartz_power_bound : (Exists (A : Scalar) * (Forall (x : el V) (k : Nat) (z : Scalar)
+  (i : IntegralIs K (Vec Line) Bumps I (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) z) -> z <= powered K ((p zero) x) 1 k * (p two) x * A)) :=
+  (exists_elim (A. a. exists_intro A
+    (fn (x : el V) (k : Nat) (z : Scalar) (i : IntegralIs K (Vec Line) Bumps I
+      (fn (t : Scalar) => powered K (|(val x) t|) 1 (succ k)) z) => integral_is_monotone em complete w i
+      (integral_is_multiple em complete w (powered K ((p zero) x) 1 k * (p two) x) a)
+      (fn (t : Scalar) => power_below_tail em complete v cc un uc cp us vl sp sz))) (tail_exists em complete v cc un uc cp us)) ;
 End ;

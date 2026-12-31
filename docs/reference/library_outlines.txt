@@ -453,6 +453,9 @@ functional_analysis/resolvent_kernels | The resolvent as a function of the opera
 functional_analysis/resolvent_integral | The integral of resolvents over an interval
 functional_analysis/stone_formula | Stone's formula
 functional_analysis/point_projection | The spectral projection at one point as a limit of resolvents
+functional_analysis/measure_distributions | Measures and locally integrable functions as distributions
+functional_analysis/line_tails | The tail of the usual integral on the line
+functional_analysis/schwartz_embedding | Schwartz functions as tempered distributions
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
