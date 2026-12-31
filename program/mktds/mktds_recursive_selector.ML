@@ -56,38 +56,32 @@ struct
           val tb = quotation_closed bot_tree
           val t_statement = allInE (MKTDSOpenProvability.for_closed [hr'] statement_tree) tb
           val th = MKTDSOpenProvability.for_closed [hr, hr', hs] (impIs given_quotations th)
-      in impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed th) [quotation_closed t_statement, tb, zero_term]) [refl r_value, refl r'_value] end
-    fun as_symbol p n t th = move p (sym (unfold (body_variables (least_proof n t)) (least_proof n t))) th
+      in impEs (at_typed th [quotation_closed t_statement, tb, zero_term]) [refl r_value, refl r'_value] end
     val least_proof_is_unique =     (* n, t, w numerals: PA proves both t and w to be the least proof at n, so t = w *)
       let val hw = assume (mem vw numerals)
           val hts = [assume (shows (least_is vn vt)), assume (shows (least_is vn vw))]
-          val same_ = shown_instance least_is_unique (List.map closed [hn, ht, hw]) hts
-          val e = eq vt vw
-          val no = assume (E.shows (oneg (A.equal vt vw)))
-          val th = orE2 (allInE (allInE (MKTDSArithmeticLaws.renamed E.different_numerals_refuted) ht) hw) (assume e)
-                     (contradiction e [member_set (sentence_tree [ht, hw] (A.equal vt vw))] same_ no)
+          val th = M.same_numeral (ht, hw) (shown_instance least_is_unique (List.map closed [hn, ht, hw]) hts)
       in allInI n' numerals (allInI t' numerals (allInI w numerals (impIs (List.map concl hts) th))) end
-    (* for the program hp of least_proofs: |- t = selector(n) is a numeral, PA proves it to be the least proof at n, and the program computes it *)
-    val law_ = for_quotations least_proofs
-    val unique_ = for_quotations least_proof_is_unique
-    fun with_value_at law use = members (allInE (MKTDSArithmeticLaws.renamed law) hn, fn (hw, h) =>
-      let
-        val t = element hw val (c, h) = (andE1 h, andE2 h)
-        val hs_ = [member_set hn, member_set hw]
-        fun shown_at u th = as_symbol shows vn u th
-        val e = SP.value_of_pairs hs_ rule_ (vn, t) (andIs [hn, andE1 h, shown_at t (andE2 h)]) (fn u => fn h' =>
-              let val [_, hu, k] = parts 3 h'
-                  val k = move shows (unfold (body_variables (least_proof vn u)) (least_proof vn u)) k
-              in sym (impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed unique_) [hn, andE1 h, hu]) [andE2 h, k]) end)
-        val e = move (fn w => eq (sy "value" [w, vn]) t) (sym (unfold (MKTDSArithmeticModel.own_names selector) selector)) e
-      in use (sym e, c, andI2 (andE1 h) (shown_at t (andE2 h))) end)
-    fun value_ n = sy "value" [selector, n]
+    (* PA proves "t is the least proof at n": the symbol least_consistency_proof opened, and folded again *)
+    fun opened_at u h = move shows (unfold (body_variables (least_proof vn u)) (least_proof vn u)) h
+    fun folded_at u h = move shows (sym (unfold (body_variables (least_proof vn u)) (least_proof vn u))) h
     val least_consistency_proof_is_unique =     (* n, t, w numerals: if PA proves t and w to be the least proof at n, t = w *)
       let val hw = assume (mem vw numerals)
           val hts = [assume (shows (least_proof vn vt)), assume (shows (least_proof vn vw))]
-          fun opened_ u h = move shows (unfold (body_variables (least_proof vn u)) (least_proof vn u)) h
-          val th = impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed unique_) [hn, ht, hw]) (ListPair.map (fn (u, h) => opened_ u h) ([vt, vw], hts))
+          val th = impEs (at_typed (for_quotations least_proof_is_unique) [hn, ht, hw]) (ListPair.map (fn (u, h) => opened_at u h) ([vt, vw], hts))
       in allInI n' numerals (allInI t' numerals (allInI w numerals (impIs (List.map concl hts) th))) end
+    (* for the program hp of least_proofs: |- t = selector(n) is a numeral, PA proves it to be the least proof at n, and the program computes it *)
+    val law_ = for_quotations least_proofs
+    fun with_value_at law use = members (at_typed law [hn], fn (hw, h) =>
+      let
+        val t = element hw val (c, h) = (andE1 h, andE2 h)
+        val hs_ = [member_set hn, member_set hw]
+        val e = SP.value_of_pairs hs_ rule_ (vn, t) (andIs [hn, andE1 h, folded_at t (andE2 h)]) (fn u => fn h' =>
+              let val [_, hu, k] = parts 3 h'
+              in sym (impEs (at_typed least_consistency_proof_is_unique [hn, andE1 h, hu]) [folded_at t (andE2 h), k]) end)
+        val e = move (fn w => eq (sy "value" [w, vn]) t) (sym (unfold (MKTDSArithmeticModel.own_names selector) selector)) e
+      in use (sym e, c, andI2 (andE1 h) (folded_at t (andE2 h))) end)
+    fun value_ n = sy "value" [selector, n]
     val selector_is_primitive_recursive =
       let val (j, n) = (V "j", V "n1")
           fun goal p = all_in n numerals (computes p (Var n) (value_ (Var n)))

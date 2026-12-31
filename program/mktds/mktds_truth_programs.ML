@@ -101,12 +101,8 @@ struct
                  val hc = equation_tree [hk, hn] (below vk zero_ Sn)
                  val th = with_derived same_successor [hk, hn] [(hc, hu, h)] (fn (_, h') =>
                    let
-                     val q = equal vk vn
-                     val hq = equation_tree [hk, hn] q
-                     val same_ = let val e = assume (eq vk vn)
-                                 in gives_ zero_ hav (drop_zero hav) (entry ha hv vk (move (fn k => choice_at va k) (sym e) answer_)) end
-                     val no = assume (E.shows (oneg q))
-                   in orE2 (at_typed E.different_numerals_refuted [hk, hn]) same_ (contradiction (goal zero_) [member_set hq] (shown_ hq h') no) end)
+                     val e = M.same_numeral (hk, hn) (shown_ (equation_tree [hk, hn] (equal vk vn)) h')                 (* k = n *)
+                   in gives_ zero_ hav (drop_zero hav) (entry ha hv vk (move (fn k => choice_at va k) (sym e) answer_)) end)
                in move goal (sym e) th end)
             (fn (hb, e) =>
                let
