@@ -60,15 +60,15 @@ abbrevFm AreNear (c t : Scalar) := (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= 
 # S(h) x - S'(h) x = h W x + o(h)
 # Example: S(h) = e^(-h), S'(h) = 1 and W x = -x on R. Counterexample: the same S and S' with W = 0.
 abbrevFm HasDifferenceSlope := (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> |diff h x -_E h \Scaling_E W x|_E <= h * e))) ;
-Schema difference_gap (h : Scalar) (x y : Vec E) : diff h (x -_E y) =_E diff h x -_E diff h y :=
+Schema step_difference_gap (h : Scalar) (x y : Vec E) : diff h (x -_E y) =_E diff h x -_E diff h y :=
   (eq_trans (Vec E) (diff h (x -_E y)) (((S h) x -_E (S h) y) -_E ((S' h) x -_E (S' h) y)) (diff h x -_E diff h y)
     (eq_trans (Vec E) (diff h (x -_E y)) (((S h) x -_E (S h) y) -_E (S' h) (x -_E y)) (((S h) x -_E (S h) y) -_E ((S' h) x -_E (S' h) y))
       (eq_map (Vec E) (Vec E) (z. z -_E (S' h) (x -_E y)) ((S h) (x -_E y)) ((S h) x -_E (S h) y) (linear_sub K E E (S h) (lS h) x y)) (eq_map (Vec E) (Vec E) (z. ((S h) x -_E (S h) y) -_E z) ((S' h) (x -_E y)) ((S' h) x -_E (S' h) y) (linear_sub K E E (S' h) (lS' h) x y)))
     (calc ((S h) x -_E (S h) y) -_E ((S' h) x -_E (S' h) y) =_E ((S h) x -_E (S' h) x) -_E ((S h) y -_E (S' h) y) by algebra)) ;
-Schema difference_near (c t : Scalar) (c0 : 0 <= c) (near : (AreNear em K complete E (x. y. g x y) ig S S' W lS lS' c t)) (h : Scalar) (h0 : 0 <= h) (l : h <= t) (x y : Vec E) (n : Scalar) (i : |y -_E x|_E <= n) (j : |diff h x -_E h \Scaling_E W x|_E <= h * n) : |diff h y -_E h \Scaling_E W x|_E <= h * ((c + 1) * n) :=
+Schema step_difference_near (c t : Scalar) (c0 : 0 <= c) (near : (AreNear em K complete E (x. y. g x y) ig S S' W lS lS' c t)) (h : Scalar) (h0 : 0 <= h) (l : h <= t) (x y : Vec E) (n : Scalar) (i : |y -_E x|_E <= n) (j : |diff h x -_E h \Scaling_E W x|_E <= h * n) : |diff h y -_E h \Scaling_E W x|_E <= h * ((c + 1) * n) :=
   (near_less K E (h * (c * n) + h * n) (h * ((c + 1) * n)) (fle_of_eq K (h * (c * n) + h * n) (h * ((c + 1) * n)) (calc h * (c * n) + h * n = h * ((c + 1) * n) by algebra)) (diff h y) (h \Scaling_E W x)
     (near_trans K E (h * (c * n)) (h * n) (diff h y) (diff h x) (h \Scaling_E W x)
-      (fle_eq K (|diff h (y -_E x)|_E) (|diff h y -_E diff h x|_E) (h * (c * n)) (h * (c * n)) (norm_eq K E (diff h (y -_E x)) (diff h y -_E diff h x) (difference_gap em K complete E (x. y. g x y) ig S S' W lS lS' h y x)) (refl (h * (c * n)))
+      (fle_eq K (|diff h (y -_E x)|_E) (|diff h y -_E diff h x|_E) (h * (c * n)) (h * (c * n)) (norm_eq K E (diff h (y -_E x)) (diff h y -_E diff h x) (step_difference_gap em K complete E (x. y. g x y) ig S S' W lS lS' h y x)) (refl (h * (c * n)))
         (fle_trans K (|diff h (y -_E x)|_E) (h * (c * |y -_E x|_E)) (h * (c * n)) (near h h0 l (y -_E x)) (fmul_le K (c * |y -_E x|_E) (c * n) h h0 (fmul_le K (|y -_E x|_E) n c c0 i)))) j)) ;
 
 Section (sy : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S' h) x) y) (g x ((S' h) y))))) (c t : (rel (ring K))) (c0 : (fle K (rzero (ring K)) c)) (near : (AreNear em K complete E (x. y. g x y) ig S S' W lS lS' c t)) (slope : (HasDifferenceSlope em K complete E (x. y. g x y) ig S S' W lS lS'))
@@ -76,7 +76,7 @@ Section (sy : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x 
   (kS : (Forall (p q : (rel (ring K))) (ap : (fle K a p)) (pq : (fle K p q)) (qb : (fle K q b)) -> (Id (el (vecs E)) (k q) ((S (radd (ring K) q (rneg (ring K) p))) (k p))))) (wS : (Forall (p q : (rel (ring K))) (ap : (fle K a p)) (pq : (fle K p q)) (qb : (fle K q b)) -> (Id (el (vecs E)) (w p) ((S' (radd (ring K) q (rneg (ring K) p))) (w q)))))
   (ck : CurveContinuous K E k a b) (cw : CurveContinuous K E w a b) (C : (rel (ring K))) (bound : (Forall (r : (rel (ring K))) (ar : (fle K a r)) (rb : (fle K r b)) -> (fle K (fabs K (g (W (k r)) (w r))) C))) ;
 let pairAt s := (g (k s) (w s)) ;
-Schema pair_change (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) : pairAt q - pairAt p = g (diff (q - p) (k p)) (w q) :=
+Schema orbit_pair_step (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) : pairAt q - pairAt p = g (diff (q - p) (k p)) (w q) :=
   (eq_sym Scalar (g (diff (q - p) (k p)) (w q)) (pairAt q - pairAt p)
     (eq_trans Scalar (g (diff (q - p) (k p)) (w q)) (g ((S (q - p)) (k p)) (w q) - g ((S' (q - p)) (k p)) (w q)) (pairAt q - pairAt p) (form_left_gap K E (x. y. g x y) ig ((S (q - p)) (k p)) ((S' (q - p)) (k p)) (w q))
       (eq_trans Scalar (g ((S (q - p)) (k p)) (w q) - g ((S' (q - p)) (k p)) (w q)) (pairAt q - g ((S' (q - p)) (k p)) (w q)) (pairAt q - pairAt p)
@@ -86,19 +86,19 @@ let factor r := ((c + 1) * (|w r|_E + 1) + |W (k r)|_E) ;
 Schema factor_nonneg (r : Scalar) : 0 <= factor r :=
   (fadd_nonneg K ((c + 1) * (|w r|_E + 1)) (|W (k r)|_E) (fmul_nonneg K (c + 1) (|w r|_E + 1) (fadd_nonneg K c 1 c0 (fst (fzero_lt_one K))) (fadd_nonneg K (|w r|_E) 1 (norm_nonneg K E (w r)) (fst (fzero_lt_one K)))) (norm_nonneg K E (W (k r)))) ;
 # p and q are near r, and n is small
-Schema pair_change_small (r e n : Scalar) (n0 : 0 <= n) (n1 : n <= 1) (ne : n * factor r <= e) (ar : a <= r) (rb : r <= b) (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |k p -_E k r|_E <= n) (j : |w q -_E w r|_E <= n)
+Schema orbit_pair_step_small (r e n : Scalar) (n0 : 0 <= n) (n1 : n <= 1) (ne : n * factor r <= e) (ar : a <= r) (rb : r <= b) (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (i : |k p -_E k r|_E <= n) (j : |w q -_E w r|_E <= n)
     (o : |diff (q - p) (k r) -_E (q - p) \Scaling_E W (k r)|_E <= (q - p) * n) : |pairAt q - pairAt p| <= (q - p) * (C + e) :=
-  (fle_eq K (|g (diff (q - p) (k p)) (w q)|) (|pairAt q - pairAt p|) ((q - p) * (C + e)) ((q - p) * (C + e)) (eq_map Scalar Scalar (z. |z|) (g (diff (q - p) (k p)) (w q)) (pairAt q - pairAt p) (eq_sym Scalar (pairAt q - pairAt p) (g (diff (q - p) (k p)) (w q)) (pair_change em K complete E (x. y. g x y) ig S S' W lS lS' sy c t c0 near slope a b a0 ab bt k w kS wS ck cw C bound p q ap pq qb))) (refl ((q - p) * (C + e)))
+  (fle_eq K (|g (diff (q - p) (k p)) (w q)|) (|pairAt q - pairAt p|) ((q - p) * (C + e)) ((q - p) * (C + e)) (eq_map Scalar Scalar (z. |z|) (g (diff (q - p) (k p)) (w q)) (pairAt q - pairAt p) (eq_sym Scalar (pairAt q - pairAt p) (g (diff (q - p) (k p)) (w q)) (orbit_pair_step em K complete E (x. y. g x y) ig S S' W lS lS' sy c t c0 near slope a b a0 ab bt k w kS wS ck cw C bound p q ap pq qb))) (refl ((q - p) * (C + e)))
     (fle_trans K (|g (diff (q - p) (k p)) (w q)|) ((q - p) * (C + ((c + 1) * n * (|w r|_E + 1) + |W (k r)|_E * n))) ((q - p) * (C + e))
       (pair_step_bound K E (x. y. g x y) ig (diff (q - p) (k p)) (W (k r)) (w q) (w r) (q - p) ((c + 1) * n) n C (fsub_nonneg K p q pq) (fmul_nonneg K (c + 1) n (fadd_nonneg K c 1 c0 (fst (fzero_lt_one K))) n0)
-        (difference_near em K complete E (x. y. g x y) ig S S' W lS lS' c t c0 near (q - p) (fsub_nonneg K p q pq) (fle_trans K (q - p) q t (time_left_below_end K q p (fle_trans K 0 a p a0 ap)) (fle_trans K q b t qb bt)) (k r) (k p) n i o) j n1 (bound r ar rb))
+        (step_difference_near em K complete E (x. y. g x y) ig S S' W lS lS' c t c0 near (q - p) (fsub_nonneg K p q pq) (fle_trans K (q - p) q t (time_left_below_end K q p (fle_trans K 0 a p a0 ap)) (fle_trans K q b t qb bt)) (k r) (k p) n i o) j n1 (bound r ar rb))
       (fmul_le K (C + ((c + 1) * n * (|w r|_E + 1) + |W (k r)|_E * n)) (C + e) (q - p) (fsub_nonneg K p q pq)
         (fle_add_both K C C ((c + 1) * n * (|w r|_E + 1) + |W (k r)|_E * n) e (fle_refl K C) (fle_eq K (n * factor r) ((c + 1) * n * (|w r|_E + 1) + |W (k r)|_E * n) e e (calc n * ((c + 1) * (|w r|_E + 1) + |W (k r)|_E) = (c + 1) * n * (|w r|_E + 1) + |W (k r)|_E * n by algebra) (refl e) ne))))) ;
 let Curve := (fn (s : Scalar) => pairAt s) ;
 let Line := (fieldNormed K) ;
 Schema pair_grows_near (r e n d1 d2 d3 d : Scalar) (n0 : 0 <= n) (n1 : n <= 1) (ne : n * factor r <= e) (ar : a <= r) (rb : r <= b) (i : CurveNear K E k a b r n d1) (j : CurveNear K E w a b r n d2) (o : (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d3) -> |diff h (k r) -_E h \Scaling_E W (k r)|_E <= h * n))
     (l1 : d <= d1) (l2 : d <= d2) (l3 : d <= half * d3) (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) (u : |p - r| < d) (z : |q - r| < d) : |pairAt q - pairAt p| <= (q - p) * (C + e) :=
-  (pair_change_small em K complete E (x. y. g x y) ig S S' W lS lS' sy c t c0 near slope a b a0 ab bt k w kS wS ck cw C bound r e n n0 n1 ne ar rb p q ap pq qb (i p ap (fle_trans K p q b pq qb) (flt_le_trans K (|p - r|) d d1 u l1)) (j q (fle_trans K a p q ap pq) qb (flt_le_trans K (|q - r|) d d2 z l2))
+  (orbit_pair_step_small em K complete E (x. y. g x y) ig S S' W lS lS' sy c t c0 near slope a b a0 ab bt k w kS wS ck cw C bound r e n n0 n1 ne ar rb p q ap pq qb (i p ap (fle_trans K p q b pq qb) (flt_le_trans K (|p - r|) d d1 u l1)) (j q (fle_trans K a p q ap pq) qb (flt_le_trans K (|q - r|) d d2 z l2))
     (o (q - p) (fsub_nonneg K p q pq) (steps_small K r p q d d3 l3 u z))) ;
 Schema pair_grows_locally (e : Scalar) (e0 : 0 < e) : GrowsLocally K Line Curve (s. (C + e) * s) a b :=
   (fn (r : Scalar) (ar : a <= r) (rb : r <= b) =>

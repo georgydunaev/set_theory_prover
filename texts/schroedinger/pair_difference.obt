@@ -1,0 +1,91 @@
+# texts/schroedinger/pair_difference.obt
+# Two semigroups S and S' of symmetric operators and their orbits: S(h) u(s) = u(h + s), S(h) v(s) = v(h + s), S'(h) u'(s) = u'(h + s) and S'(h) v'(s) = v'(h + s) for
+# h >= 0 and s > 0. S(h) x - S'(h) x = h W x + o(h). From chapter 5 of the author's thesis on Schroedinger operators (#19).
+#
+#   orbit_pairs_near   |<u'(t/2), v'(t/2)> - <u(t/2), v(t/2)>| <= t C, if |<W u(r), v'(t - r)>| <= C for 0 < r < t
+#
+# For S = e^(-t(-L + V)), S' = e^(-t(-L + V')) and the rows u(s) = kk(s, x), v(s) = kk(s, y) of the kernels these are the numbers p'(t, x, y) and p(t, x, y), and W is the
+# multiplication by V' - V. The orbits have no limit in L^2 for s -> 0.
+# Proof: f(s) = <u(s), v'(t - s)> has |f(t - s) - f(s)| <= (t - 2s) C by pair_growth (semigroup_difference.obt). [WHY] f(s) -> <u'(t/2), v'(t/2)> for s -> 0 follows from the
+# order: u(s) / c <= u'(s) <= c u(s) in the cone D with c = e^(se) -> 1, because the potentials differ by at most e.
+use "semigroup_difference.obt";
+use "schroedinger_order.obt";
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema minus_same_below (s b a : Scalar) (l : s <= b) : s - a <= b - a := (fle_add K s b (-a) l) ;
+Schema mirrored_size (t s r : Scalar) : |s - r| = |t - s - (t - r)| :=
+  (eq_trans Scalar (|s - r|) (| -(s - r)|) (|t - s - (t - r)|) (eq_sym Scalar (| -(s - r)|) (|s - r|) (fabs_neg K (s - r))) (eq_map Scalar Scalar (z. |z|) (-(s - r)) (t - s - (t - r)) (calc -(s - r) = t - s - (t - r) by algebra))) ;
+Schema rest_positive (t s : Scalar) (t0 : 0 < t) (l : s <= half * t) : 0 < t - s :=
+  (flt_le_trans K 0 (half * t) (t - s) (half_time_positive K t t0)
+    (fle_eq K (half * t + half * t + (-(half * t))) (half * t) (t + (-(half * t)) + (half * t + (-(s)))) (t - s) (calc half * t + half * t + (-(half * t)) = half * t by algebra) (calc t + (-(half * t)) + (half * t + (-(s))) = t - s by algebra)
+      (fle_eq K (half * t + half * t + (-(half * t)) + 0) (half * t + half * t + (-(half * t))) (t + (-(half * t)) + (half * t + (-(s)))) (t + (-(half * t)) + (half * t + (-(s)))) (calc half * t + half * t + (-(half * t)) + 0 = half * t + half * t + (-(half * t)) by algebra) (refl (t + (-(half * t)) + (half * t + (-(s)))))
+        (fle_add_both K (half * t + half * t + (-(half * t))) (t + (-(half * t))) 0 (half * t + (-(s))) (fle_of_eq K (half * t + half * t + (-(half * t))) (t + (-(half * t))) (eq_map Scalar Scalar (z. z + (-(half * t))) (half * t + half * t) t (fhalf_sum K t))) (fsub_nonneg K s (half * t) l))))) ;
+Schema larger_side_nonneg (c x y : Scalar) (c0 : 0 < c) (x0 : 0 <= x) (l : x <= c * y) : 0 <= y :=
+  (positive_cancel K c 0 y c0 (fle_trans K (c * 0) x (c * y) (fle_eq K 0 (c * 0) x x (calc 0 = c * 0 by algebra) (refl x) x0) l)) ;
+Section (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a)) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) (l : (fle K s t)) (U W : (rel (ring K))) (W0 : (fle K (rzero (ring K)) W)) (h : (fle K U (rmul (ring K) (finv K (a s)) W))) (k : (fle K W (rmul (ring K) (finv K (a s)) U))) ;
+let c := (growth_below K e a j t s (fst s0) l) ;
+Schema later_growth_nonneg : 0 <= inv (a t) := (fst (finv_pos K (a t) (fst ((fst (snd j)) t (fst t0))))) ;
+Schema ratio_near_own : |U - W| <= s * e * inv (a s) * (inv (a t) * W) :=
+  (values_near_ratio K e a j s (fst s0) U W (inv (a t) * W) (larger_side_nonneg K (inv (a s)) W U (finv_pos K (a s) (fst ((fst (snd j)) s (fst s0)))) W0 k) W0 h k
+    (fle_eq K (1 * W) W (inv (a t) * W) (inv (a t) * W) (rone_left (ring K) W) (refl (inv (a t) * W)) (fmul_le_right K 1 (inv (a t)) W W0 (growth_at_least_one K e a j t (fst t0))))
+    (fle_trans K U (inv (a s) * W) (inv (a t) * W) h (fmul_le_right K (inv (a s)) (inv (a t)) W W0 c))) ;
+Schema ratio_near_later : |U - W| <= s * (e * inv (a t) * (inv (a t) * W)) :=
+  (fle_trans K (|U - W|) (s * e * inv (a s) * (inv (a t) * W)) (s * (e * inv (a t) * (inv (a t) * W))) (ratio_near_own K e e0 a j t t0 s s0 l U W W0 h k)
+    (fle_eq K (s * e * (inv (a t) * W) * inv (a s)) (s * e * inv (a s) * (inv (a t) * W)) (s * e * (inv (a t) * W) * inv (a t)) (s * (e * inv (a t) * (inv (a t) * W))) (calc s * e * (inv (a t) * W) * inv (a s) = s * e * inv (a s) * (inv (a t) * W) by algebra)
+      (calc s * e * (inv (a t) * W) * inv (a t) = s * (e * inv (a t) * (inv (a t) * W)) by algebra)
+      (fmul_le K (inv (a s)) (inv (a t)) (s * e * (inv (a t) * W)) (fmul_nonneg K (s * e) (inv (a t) * W) (fmul_nonneg K s e (fst s0) e0) (fmul_nonneg K (inv (a t)) W (later_growth_nonneg K e e0 a j t t0 s s0 l U W W0 h k) W0)) c))) ;
+End ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (T : TimeFamily K E) (u : Path K E) ;
+open normed_signs K ;
+# Example: T(h) = e^(-h) on R and u(s) = e^(-s). Counterexample: the same T with u(s) = 1.
+abbrevFm IsOrbit := (Forall (h s : Scalar) (h0 : 0 <= h) (s0 : 0 < s) -> (T h) (u s) =_E u (h + s)) ;
+Schema row_orbit_later (o : (Forall (h s : Scalar) (h0 : 0 <= h) (s0 : 0 < s) -> (T h) (u s) =_E u (h + s))) (p q : Scalar) (p0 : 0 < p) (pq : p <= q) : u q =_E (T (q - p)) (u p) :=
+  (eq_sym (Vec E) ((T (q - p)) (u p)) (u q) (eq_trans (Vec E) ((T (q - p)) (u p)) (u (q - p + p)) (u q) (o (q - p) p (fsub_nonneg K p q pq) p0) (eq_map Scalar (Vec E) (z. u z) (q - p + p) q (calc q - p + p = q by algebra)))) ;
+Section (o : (IsOrbit K E T u)) (lT : FamilyLinear K E T) (sT : IsSemigroup K E T) (cT : StronglyContinuous K E T) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M)) (bT : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (T r) (finv K (d r)))) ;
+Schema row_orbit_continuous (a b : Scalar) (a0 : 0 < a) (ab : a <= b) : CurveContinuous K E u a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (c. j. (exists_intro (c. Both (0 < c) (CurveNear K E u a b r e c)) c
+    (both (0 < c) (CurveNear K E u a b r e c) (fst j) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (h : |s - r| < c) =>
+      (near_replaced K E e ((T (s - a)) (u a)) (u s) ((T (r - a)) (u a)) (u r) (eq_sym (Vec E) (u s) ((T (s - a)) (u a)) (row_orbit_later K E T u o a s a0 as)) (eq_sym (Vec E) (u r) ((T (r - a)) (u a)) (row_orbit_later K E T u o a r a0 ar))
+        ((snd j) (s - a) (fsub_nonneg K a s as) (minus_same_below K s b a sb) (transport Scalar (z. |z| < c) (s - r) (s - a - (r - a)) (calc s - r = s - a - (r - a) by algebra) h)))))))
+    ((values_curve K E T lT sT cT (b - a) (inv (d (b - a))) (fst (finv_pos K (d (b - a)) (fst ((fst (snd i)) (b - a) (fsub_nonneg K a b ab)))))
+      (fn (s : Scalar) (s0 : 0 <= s) (l : s <= b - a) (x : Vec E) => (fle_trans K (|(T s) x|_E) (inv (d s) * |x|_E) (inv (d (b - a)) * |x|_E) (bT s s0 x) (fmul_le_right K (inv (d s)) (inv (d (b - a))) (|x|_E) (norm_nonneg K E x) (growth_below K M d i (b - a) s s0 l))))
+      (u a) (b - a) (fle_refl K (b - a))) (r - a) (fsub_nonneg K a r ar) (minus_same_below K r b a rb) e e0))) ;
+Schema row_orbit_mirrored_continuous (t a b : Scalar) (bt : b < t) (ab : a <= b) : CurveContinuous K E (fn (p : Scalar) => u (t - p)) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (c. j. (exists_intro (c. Both (0 < c) (CurveNear K E (fn (p : Scalar) => u (t - p)) a b r e c)) c
+    (both (0 < c) (CurveNear K E (fn (p : Scalar) => u (t - p)) a b r e c) (fst j) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (h : |s - r| < c) =>
+      ((snd j) (t - s) (sub_falls K E t s b sb) (sub_falls K E t a s as) (transport Scalar (z. z < c) (|s - r|) (|t - s - (t - r)|) (mirrored_size K t s r) h))))))
+    ((row_orbit_continuous K E T u o lT sT cT M d i M0 bT (t - b) (t - a) (fsub_pos K b t bt) (sub_falls K E t a b ab)) (t - r) (sub_falls K E t r b rb) (sub_falls K E t a r ar) e e0))) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (D : (Pi (x : (el (vecs E))) -> prop)) (pos : (Forall (x y : (el (vecs E))) (a : D x) (b : D y) -> (fle K (rzero (ring K)) (g x y)))) ;
+open normed_signs K ;
+Schema cone_pair_ratio (c : Scalar) (x x' w : Vec E) (l : D (c \Scaling_E x -_E x')) (m : D w) : g x' w <= c * g x w :=
+  (fle_of_sub K (g x' w) (c * g x w) (transport Scalar (z. 0 <= z) (g (c \Scaling_E x -_E x') w) (c * g x w - g x' w)
+    (eq_trans Scalar (g (c \Scaling_E x -_E x') w) (g (c \Scaling_E x) w - g x' w) (c * g x w - g x' w) (form_left_gap K E (x. y. g x y) ig (c \Scaling_E x) x' w) (eq_map Scalar Scalar (z. z - g x' w) (g (c \Scaling_E x) w) (c * g x w) (form_left_multiple K E (x. y. g x y) ig c x w)))
+    (pos (c \Scaling_E x -_E x') w l m))) ;
+Section (e : (rel (ring K))) (e0 : (fle K (rzero (ring K)) e)) (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (IsDecay K e a)) (S' : TimeFamily K E) (sy : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S' h) x) y) (g x ((S' h) y)))))
+  (u u' w : Path K E) (ou : (IsOrbit K E S' u')) (ow : (IsOrbit K E S' w)) (kw : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (w s))) (ku : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (u' s)))
+  (l1 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u s)) (gneg (vecs E) (u' s))))) (l2 : (Forall (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> D (gadd (vecs E) (scaled E (finv K (a s)) (u' s)) (gneg (vecs E) (u s)))))
+  (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) ;
+let end_value := (g (u' (half * t)) (w (half * t))) ;
+Schema orbit_pair_constant (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : g (u' s) (w (t - s)) = end_value :=
+  (eq_trans Scalar (g (u' s) (w (t - s))) (g (u' s) ((S' (half * t - s)) (w (half * t)))) end_value (eq_map (Vec E) Scalar (z. g (u' s) z) (w (t - s)) ((S' (half * t - s)) (w (half * t)))
+      (eq_sym (Vec E) ((S' (half * t - s)) (w (half * t))) (w (t - s)) (eq_trans (Vec E) ((S' (half * t - s)) (w (half * t))) (w (half * t - s + half * t)) (w (t - s)) (ow (half * t - s) (half * t) (fsub_nonneg K s (half * t) l) (half_time_positive K t t0))
+        (eq_map Scalar (Vec E) (z. w z) (half * t - s + half * t) (t - s) (calc half * t - s + half * t = half * t + half * t - s by algebra = t - s by (fhalf_sum K t))))))
+    (eq_trans Scalar (g (u' s) ((S' (half * t - s)) (w (half * t)))) (g ((S' (half * t - s)) (u' s)) (w (half * t))) end_value (eq_sym Scalar (g ((S' (half * t - s)) (u' s)) (w (half * t))) (g (u' s) ((S' (half * t - s)) (w (half * t)))) (sy (half * t - s) (fsub_nonneg K s (half * t) l) (u' s) (w (half * t))))
+      (eq_map (Vec E) Scalar (z. g z (w (half * t))) ((S' (half * t - s)) (u' s)) (u' (half * t)) (eq_sym (Vec E) (u' (half * t)) ((S' (half * t - s)) (u' s)) (row_orbit_later K E S' u' ou s (half * t) s0 l))))) ;
+Schema end_value_nonneg : 0 <= end_value := (pos (u' (half * t)) (w (half * t)) (ku (half * t) (half_time_positive K t t0)) (kw (half * t) (half_time_positive K t t0))) ;
+Schema at_most_ratio (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : g (u s) (w (t - s)) <= inv (a s) * end_value :=
+  (transport Scalar (z. g (u s) (w (t - s)) <= inv (a s) * z) (g (u' s) (w (t - s))) end_value (orbit_pair_constant em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0 s s0 l) (cone_pair_ratio em K complete E (x. y. g x y) ig D pos (inv (a s)) (u' s) (u s) (w (t - s)) (l2 s s0) (kw (t - s) (rest_positive K t s t0 l)))) ;
+Schema at_least_ratio (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : end_value <= inv (a s) * g (u s) (w (t - s)) :=
+  (transport Scalar (z. z <= inv (a s) * g (u s) (w (t - s))) (g (u' s) (w (t - s))) end_value (orbit_pair_constant em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0 s s0 l) (cone_pair_ratio em K complete E (x. y. g x y) ig D pos (inv (a s)) (u s) (u' s) (w (t - s)) (l1 s s0) (kw (t - s) (rest_positive K t s t0 l)))) ;
+let rate_here := (e * inv (a t) * (inv (a t) * end_value)) ;
+Schema pair_near_end (s : Scalar) (s0 : 0 < s) (l : s <= half * t) : |g (u s) (w (t - s)) - end_value| <= s * rate_here :=
+  (ratio_near_later K e e0 a j t t0 s s0 (fle_trans K s (half * t) t l (half_below K t (fst t0))) (g (u s) (w (t - s))) end_value (end_value_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0) (at_most_ratio em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0 s s0 l) (at_least_ratio em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0 s s0 l)) ;
+Schema rate_here_nonneg : 0 <= rate_here := ((fn (i0 : 0 <= inv (a t)) => (fmul_nonneg K (e * inv (a t)) (inv (a t) * end_value) (fmul_nonneg K e (inv (a t)) e0 i0) (fmul_nonneg K (inv (a t)) end_value i0 (end_value_nonneg em K complete E (x. y. g x y) ig D pos e e0 a j S' sy u u' w ou ow kw ku l1 l2 t t0)))) (fst (finv_pos K (a t) (fst ((fst (snd j)) t (fst t0)))))) ;
+End ;
+End ;
