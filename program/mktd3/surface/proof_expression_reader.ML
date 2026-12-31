@@ -621,6 +621,10 @@ struct
           | t :: _ => raise ParseError ("Expected '}' or ',' in brace term, got " ^ tokenToString t)
           | [] => raise ParseError "Unexpected EOF in brace term"
         end
+    | TokLParen :: TokIdent "eps" :: TokIdent x :: TokDot :: rest =>
+        (* global choice: (eps x. Formula) *)
+        let val (phi, rest1) = parseFormula rest
+        in (CEps (x, phi), expect TokRParen rest1) end
     | TokLParen :: rest =>
         let
           val (a, rest1) = parseTerm rest
@@ -821,6 +825,17 @@ struct
         in
           (TProper t, rest2)
         end
+    | TokIdent "isTransClass" :: TokLParen :: rest =>
+        let val (a, tail) = parseTerm rest
+        in (TTrans a, expect TokRParen tail) end
+    | TokIdent "isOrdClass" :: TokLParen :: rest =>
+        let val (a, tail) = parseTerm rest
+        in (TOrd a, expect TokRParen tail) end
+    | TokIdent "Injective" :: TokLParen :: rest =>
+        let val (f, tail) = parseTerm rest
+            val (a, tail) = parseTerm (expect TokComma tail)
+            val (b, tail) = parseTerm (expect TokComma tail)
+        in (TInjective (f, a, b), expect TokRParen tail) end
     | TokIdent "FamEq" :: TokLParen :: rest => parseFamily FamilyEqual false rest
     | TokIdent "FamIn" :: TokLParen :: rest => parseFamily FamilyMember false rest
     | TokIdent "FamEqOver" :: TokLParen :: rest => parseFamily FamilyEqual true rest
@@ -1155,6 +1170,12 @@ struct
           val (hSet, rest2) = parseExpr (expect TokComma rest1)
           val (hPhi, rest3) = parseExpr (expect TokComma rest2)
         in (EApp (EVar introInName, EFold (EPair (hSet, hPhi), phi)), expect TokRParen rest3) end
+    | TokIdent "choice" :: TokLParen :: TokIdent x :: TokDot :: rest =>
+        let val (phi, rest1) = parseFormula rest
+        in (EAxGlobalChoice (x, phi), expect TokRParen rest1) end
+    | TokIdent "limitation_of_size" :: TokLParen :: rest =>
+        let val (a, rest1) = parseTerm rest
+        in (EAxLimitationOfSize a, expect TokRParen rest1) end
     | TokFn :: rest =>
         let
           fun groups (TokLParen :: ts) =
@@ -1430,6 +1451,7 @@ struct
     | UseDecl of string
     | DefinitionDecl of Definition
     | TheoremDecl of { name: string, expectedFormula: Type, proofTerm: Expr }
+    | LibraryDecl of string * Type
 
   datatype Binder = SortBinder of string * Sort | HypothesisBinder of string * Type
 
@@ -1438,7 +1460,7 @@ struct
   val builtinNames =
     ["0", "Empty", "V", "set1", "set2", "omega", "ON", "pr", "Class", "Bool", "Fm", "Prop",
      "FamEq", "FamIn", "FamEqOver", "FamInOver", "isLimitOrd", "isNonemptyLimitOrd",
-     "isClassPreuniverse", "isClassUniverse", "isUniverse", "ProofsOf", "Proved", "Enc", "_D", "*"]
+     "isClassPreuniverse", "isClassUniverse", "isUniverse", "isTransClass", "isOrdClass", "Injective", "ProofsOf", "Proved", "Enc", "_D", "*"]
 
   fun checkDefinable (name: string) : unit =
     if member name builtinNames then raise ParseError ("'" ^ name ^ "' is built in and cannot be defined") else ()
@@ -1571,6 +1593,11 @@ struct
     | TokIdent "use" :: TokString path :: rest => (expect TokSemi rest; UseDecl path)
     | TokFormula :: rest => parseDefinition true rest
     | TokIdent "class" :: rest => parseDefinition false rest
+    | TokIdent "library" :: TokTheorem :: rest =>
+        let
+          val (name, rest1) = expectIdent rest
+          val (phi, rest2) = parseFormula (expect TokColon rest1)
+        in expect TokSemi rest2; LibraryDecl (name, phi) end
     | TokTheorem :: rest => parseTheorem rest
     | TokVal :: rest => parseTheorem rest
     | t :: _ =>
@@ -1931,7 +1958,7 @@ struct
      final theory directive of the file. The callback is internal to compilation;
      extractCheckedTheorems returns its results only after the whole file passes. *)
   type CompileState = {
-    theoryName: string, theory: TheoryLevel, ctx: Context, defs: Definition list,
+    theoryName: string, theory: TheoryLevel, ctx: Context, library: Context, defs: Definition list,
     infos: { name: string, formula: Type, proofSize: int, normalizedSize: int } list,
     files: string list
   }
@@ -2003,15 +2030,15 @@ struct
               else "Cannot use the class '" ^ name ^ "' as a proof term")
         | NONE => ()
 
-      fun declare ({ theoryName, theory, ctx, defs, infos, files }: CompileState) decl : CompileState =
+      fun declare ({ theoryName, theory, ctx, library, defs, infos, files }: CompileState) decl : CompileState =
         case decl of
           TheoryDirective _ => raise ParseError "A file names its theory once, in its first declaration"
         | DefinitionDecl d =>
-            { theoryName = theoryName, theory = theory, ctx = ctx, defs = storeDefinition defs d :: defs, infos = infos, files = files }
+            { theoryName = theoryName, theory = theory, ctx = ctx, library = library, defs = storeDefinition defs d :: defs, infos = infos, files = files }
         | UseDecl path =>
             let
               val full = pathFrom file path
-              val here = { theoryName = theoryName, theory = theory, ctx = ctx, defs = defs, infos = infos, files = files }
+              val here = { theoryName = theoryName, theory = theory, ctx = ctx, library = library, defs = defs, infos = infos, files = files }
             in
               if member full (file :: including) then raise ParseError ("'use \"" ^ path ^ "\"' makes a cycle")
               else if member full files then here
@@ -2021,16 +2048,32 @@ struct
                     handle IO.Io _ => raise ParseError ("Cannot read the file \"" ^ full ^ "\"")
                   val after = compileSource emit (full, file :: including) text here
                 in
-                  { theoryName = theoryName, theory = theory, ctx = #ctx after, defs = #defs after, infos = #infos after,
+                  { theoryName = theoryName, theory = theory, ctx = #ctx after, library = #library after, defs = #defs after, infos = #infos after,
                     files = full :: #files after }
                 end
+            end
+        (* [WHY] The library names its predicates by constants of the pedestal, so a file states the cited theorem in its own
+           words. The type inference believes that statement; ProofExpressionToPedestal puts the library theorem in its place,
+           and the pedestal refuses a proof that cites it with another statement. *)
+        | LibraryDecl (name, phi) =>
+            let
+              val stated = expandType { defs = defs, bound = [] } phi
+              val _ = case freeVarsType stated of
+                        [] => ()
+                      | xs => raise ParseError ("The library theorem '" ^ name ^ "' is stated with the free variables " ^ String.concatWith ", " xs)
+              val _ = if List.exists (fn (n, _) => n = name) ctx then raise ParseError ("'" ^ name ^ "' is already stated") else ()
+            in
+              registerAxiom (name, stated);
+              { theoryName = theoryName, theory = theory, ctx = (name, stated) :: ctx, library = (name, stated) :: library,
+                defs = defs, infos = infos, files = files }
             end
         | TheoremDecl { name, expectedFormula, proofTerm } =>
             let
               val scope = { defs = defs, bound = [] }
               val _ = checkNoDefinitionAsProof defs proofTerm
               val resolvedExpected = expandType scope expectedFormula
-              val resolvedProof = expandMembership theory [] ctx (expandExpr scope proofTerm)
+              val resolvedProof = List.foldl (fn ((n, phi), e) => substExpr n (EAxiom (n, phi)) e)
+                (expandMembership theory [] ctx (expandExpr scope proofTerm)) library
               val actualTy = typeCheckWithTheory theory ctx resolvedProof
               val _ =
                 if convType (resolvedExpected, actualTy) then ()
@@ -2050,7 +2093,7 @@ struct
                 proofSize = #proofSize info, normalizedSize = #normalizedSize info
               }
             in
-              { theoryName = theoryName, theory = theory, ctx = (name, resolvedExpected) :: ctx, defs = defs,
+              { theoryName = theoryName, theory = theory, ctx = (name, resolvedExpected) :: ctx, library = library, defs = defs,
                 infos = info :: infos, files = files }
             end
 
@@ -2065,7 +2108,7 @@ struct
           (case parse first of
              TheoryDirective (name, level) =>
                List.foldl step
-                 { theoryName = name, theory = level, ctx = #ctx start, defs = #defs start, infos = #infos start, files = #files start }
+                 { theoryName = name, theory = level, ctx = #ctx start, library = #library start, defs = #defs start, infos = #infos start, files = #files start }
                  rest
            | _ => start)
       | ((_, n) :: _) :: _ =>
@@ -2076,7 +2119,7 @@ struct
   fun compileSurfaceWith (emit: CheckedTheorem -> unit) (file: string) (src: string) : CheckedProgramReport =
     let
       val result = compileSource emit (normalPath file, []) src
-        { theoryName = "", theory = NBG_Predicative, ctx = initialNBGContext, defs = [], infos = [], files = [] }
+        { theoryName = "", theory = NBG_Predicative, ctx = initialNBGContext, library = [], defs = [], infos = [], files = [] }
     in
       SurfaceCompileSuccess { theory = #theory result, verifiedTheorems = List.rev (#infos result) }
     end
