@@ -199,7 +199,6 @@ struct
         | "axm_enc_class_let" => SOME (Thm.EncAx "class_let" "class" [vx])
         | "axm_enc_formula_let" => SOME (Thm.EncAx "formula_let" "class" [vx])
         | "rul_in_t"                      => SOME (Thm.InT (A13 c0))
-        | "def_class_conditional"         => SOME def_class_conditional_thm
         | "def_at_most_one_binder"        => SOME (Thm.BinderDef "def_at_most_one_binder" vx top [vy])
         | "def_exists_unique_binder"      => SOME (Thm.BinderDef "def_exists_unique_binder" vx top [])
         | "def_description_binder"        => SOME (Thm.BinderDef "def_description_binder" vx top [vz])
@@ -217,9 +216,11 @@ struct
         SOME e => (case #field_yty e of YEmp => Metatheorem | _ => NotLinked)
       | NONE => NotLinked
 
-  (* Definitions: every definition registered in the pedestal under the entry's own name. *)
+  (* Definitions: every definition registered in the pedestal under the entry's own name, and the
+     conditional, which the pedestal defines by the rule IfDef. *)
   fun definition_witness (ename: string) : Thm option =
-    if PedestalDefinitions.is_registered ename
+    if ename = "def_class_conditional" then SOME class_conditional_definition
+    else if PedestalDefinitions.is_registered ename
     then SOME (Thm.PedestalDefByName ename (PedestalDefinitions.lookup_vars ename))
     else NONE
 

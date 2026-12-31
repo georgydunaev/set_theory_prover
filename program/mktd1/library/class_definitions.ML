@@ -7,7 +7,7 @@
      forall (p:Bool) (A:Class) (B:Class), (if p then A else B fi) = {z | (p /\ (z in A)) \/ (~p /\ (z in B))}
    [WHY] IfDef also gives the equation for each object-level formula and class terms in the places of p, A and B, if z is
    not free in them. Here no condition is needed, because p, A, B are variables other than z. *)
-val def_class_conditional_thm : Thm =
+val class_conditional_definition : Thm =
   let
     open GlobVar
     fun close (v, ty, th) =

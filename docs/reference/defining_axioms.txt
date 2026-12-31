@@ -25,8 +25,6 @@ rul_forall_instantiation rul_forall_abstraction rul_generalisation: forall-binde
 rul_exists_instantiation rul_exists_abstraction: exists-binder
 # the code of an expression, one axiom for each form of expression
 axm_enc_*: enc
-# the metalevel axioms say what is derivable
-axm_meta_*: turnstile-derivability
 axm_discourse_non_empty: none | At least one class exists.
 axm_heredity: none | A subclass of a set is a set.
 axm_regularity: none | If 𝒫(X) ⊆ X, then V ⊆ X.

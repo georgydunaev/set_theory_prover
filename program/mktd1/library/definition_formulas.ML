@@ -65,7 +65,7 @@ fun big_domain_def_entry_fm () : Truth.Expression =
   PedestalDefinitions.def_formula def_big_domain_cert;
 
 fun class_if_then_else_def_entry_fm () : Truth.Expression =
-  thm_to_entry_fm def_class_conditional_thm ();
+  thm_to_entry_fm class_conditional_definition ();
 
 (* The conditionals over types (thm_simple_conditional_true/_false, thm_dependent_conditional_true/
    _false) are theorems derived from rule IfDef since 2026-12-05 (#8183): mktd1/theories/type_conditionals.mktd1. *)
