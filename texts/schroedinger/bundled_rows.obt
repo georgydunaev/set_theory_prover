@@ -26,6 +26,18 @@ Schema gap_below_of_growth (M : Scalar) (d : (Pi (t : Scalar) -> Scalar)) (i : I
       (fmul_nonneg K h (c * |x|_E) h0 (fmul_nonneg K c (|x|_E) c0 (norm_nonneg K E x))))) ;
 End ;
 
+Section (K : OrderedField) (E : NormedSpace K) (P S : TimeFamily K E) (V : Fun K E E) ;
+open normed_signs K ;
+# P(h) x - S(h) x = h V x + o(h)
+# Example: P(h) = 1, S(h) = e^(-h) and V x = x on R. Counterexample: the same P and S with V = 0.
+abbrevFm HasPotentialSlope := (Forall (x : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((P h) x -_E (S h) x) (h \Scaling_E V x)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (S S' P : TimeFamily K E) (V V' : Fun K E E) (lS : FamilyLinear K E S) (lS' : FamilyLinear K E S') ;
+open normed_signs K ;
+Schema gap_slope_of_two (h : HasPotentialSlope K E P S V) (h' : HasPotentialSlope K E P S' V') : IsGapSlope K E S S' (fn (x : Vec E) => V' x -_E V x) := (difference_slope em K complete E (x. y. g x y) ig S S' P V V' lS lS' h h') ;
+End ;
+
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) ;
 open normed_signs K ;
 # N keeps the cone D, is symmetric, and -N <= W <= N on D
