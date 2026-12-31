@@ -381,6 +381,9 @@ functional_analysis/test_function_sequences | Convergent sequences of test funct
 functional_analysis/one_seminorm | Growing seminorms: a finite sum is below a multiple of one of them
 functional_analysis/derivative_map | The derivative as a linear map on a space of smooth functions
 functional_analysis/tempered_distributions | Tempered distributions and the adjoint of a linear map
+functional_analysis/whole_line_integral | The integral over the whole line for functions that fall fast
+functional_analysis/smooth_multiplier | Multiplication by slowly growing functions on the Schwartz space
+functional_analysis/wave_transform | The Fourier transform on the Schwartz space without its inversion
 functional_analysis/open_mapping_frechet | The open mapping theorem for Fréchet spaces
 functional_analysis/operator_limits | Limits of growing sequences of symmetric operators
 functional_analysis/operator_cone | Sums and products of powers of a positive operator
