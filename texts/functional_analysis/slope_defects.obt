@@ -5,6 +5,7 @@
 # How to read the names (IsCompactCurve, IsCompactIntegral, the allowed left ends O: compact_curves.obt; IsCurveSlope: compact_slopes.obt):
 #   IsWeightPair r e d     e' = - r e, d' = r d and e d = 1, as for e(t) = e^(-r t) and d(t) = e^(r t)
 # Proved, with the integral I:
+# - weighted_total_linear: I(e (f + a g)) = I(e f) + a I(e g);
 # - weighted_total_zero: I(e (f' - r f)) = 0;
 # - weighted_solution: if I(e h) = 0, then h = f' - r f for such a function f.
 use "compact_slopes.obt" ;
@@ -17,6 +18,7 @@ let Prim f F := (Forall (a b : Scalar) -> IsCurvePrimitive K (fieldNormed K) f F
 # Counterexample: r = 1, e = d = 1.
 abbrevFm IsWeightPair (r : Scalar) (e d : RealMap) := (Both (Both (Prim (fn (t : Scalar) => (-r) * e t) e) (Prim (fn (t : Scalar) => r * d t) d)) (Forall (t : Scalar) -> e t * d t = 1)) ;
 Schema slope_minus_multiple (r e f f' : Scalar) : (-r) * e * f + e * f' = e * (f' + (-r) * f) := (calc (-r) * e * f + e * f' = e * (f' + (-r) * f) by algebra) ;
+Schema weighted_combination (e f g a : Scalar) : e * f + a * (e * g) = e * (f + a * g) := (calc e * f + a * (e * g) = e * (f + a * g) by algebra) ;
 Schema solved_slope_value (r e d P h : Scalar) (u : e * d = 1) : r * d * P + d * (e * h) + (-r) * (d * P) = h :=
   (calc r * d * P + d * (e * h) + (-r) * (d * P) = e * d * h by algebra = 1 * h by u = h by algebra) ;
 End ;
@@ -33,6 +35,19 @@ Schema weight_is_curve (a b : Scalar) : CurveContinuous K Line e a b := (primiti
 Schema inverse_weight_is_curve (a b : Scalar) : CurveContinuous K Line d a b := (primitive_continuous K (fn (t : Scalar) => r * d t) d a b ((snd (fst w)) a b)) ;
 Schema weighted_good (f : RealMap) (p : Good f) : Good (fn (t : Scalar) => e t * f t) := (compact_times em K O e f (fn (a b : Scalar) => weight_is_curve em K complete O cc us I j r e d w a b) p) ;
 Schema unweighted_good (f : RealMap) (p : Good f) : Good (fn (t : Scalar) => d t * f t) := (compact_times em K O d f (fn (a b : Scalar) => inverse_weight_is_curve em K complete O cc us I j r e d w a b) p) ;
+Schema weighted_total_linear (f g : RealMap) (p : Good f) (q : Good g) (a : Scalar) : I (fn (t : Scalar) => e t * (f t + a * g t)) = I (fn (t : Scalar) => e t * f t) + a * I (fn (t : Scalar) => e t * g t) :=
+  proof
+    let ef := (fn (t : Scalar) => e t * f t)
+    let eg := (fn (t : Scalar) => e t * g t)
+    have pf : Good ef by weighted_good em K complete O cc us I j r e d w f p
+    have pg : Good eg by weighted_good em K complete O cc us I j r e d w g q
+    have pa : Good (fn (t : Scalar) => a * eg t) by compact_multiple em K O a eg pg
+    have h : I (fn (t : Scalar) => ef t + a * eg t) = I (fn (t : Scalar) => e t * (f t + a * g t)) by total_of_equal em K complete O cc us I j (fn (t : Scalar) => ef t + a * eg t) (fn (t : Scalar) => e t * (f t + a * g t))
+      (compact_sum em K O ef (fn (t : Scalar) => a * eg t) pf pa) (weighted_good em K complete O cc us I j r e d w (fn (t : Scalar) => f t + a * g t) (compact_sum em K O f (fn (t : Scalar) => a * g t) p (compact_multiple em K O a g q)))
+      (fn (t : Scalar) => weighted_combination K (e t) (f t) (g t) a)
+    show I (fn (t : Scalar) => e t * (f t + a * g t)) = I ef + a * I eg by eq_trans (eq_sym h) (eq_trans (total_of_sum em K complete O cc us I j ef (fn (t : Scalar) => a * eg t) pf pa)
+      (eq_map (x. I ef + x) (total_of_multiple em K complete O cc us I j a eg pg)))
+  qed ;
 Schema shifted_slope_good (f f' : RealMap) (p : IsCurveSlope K O f f') : Good (fn (t : Scalar) => f' t + (-r) * f t) :=
   (compact_sum em K O f' (fn (t : Scalar) => (-r) * f t) (snd (fst p)) (compact_multiple em K O (-r) f (fst (fst p)))) ;
 # See the head of the file.

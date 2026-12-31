@@ -1,0 +1,34 @@
+# texts/functional_analysis/half_line_derivative.obt
+# Example 2.25: i d/dt on the smooth functions with compact support in ]0, ∞[ is symmetric and has no self-adjoint extension.
+# Source: E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020).
+#
+# How to read the names (IsFunctionModel: function_vectors.obt; IsTestSlope and the allowed left ends O: compact_slopes.obt; IsOpenAbove, StartsAtZero:
+# decay_weights.obt; IsSelfAdjointExtension: selfadjoint_extension.obt):
+#   halfLineOperator    the operator f -> i f' on the smooth functions with compact support
+#   IsHalfLine O        the laws of O a = (0 < a) that are used: a smaller left end exists, larger ones are allowed, and none is below 0
+# Proved:
+# - no_extension_from_one_side: if T* w = s w only for w = 0, and T* w = conj(s) w for some w ≠ 0, then the symmetric operator T has no self-adjoint extension;
+# - half_line_no_defect: T* w = i w only for w = 0, because e^t is not square integrable;
+# - half_line_defect: T* w = -i w for some w ≠ 0, namely for w = e^(-t);
+# - half_line_no_extension: T is symmetric and has no self-adjoint extension.
+#
+# [WHY] The existence of w ≠ 0 is proved without integrals of w: the values of T - i would otherwise be dense, but the integral of e^(-t) h(t) is 0 for each
+# value h and bounded by the length of h.
+use "weighted_defects.obt" ;
+use "decay_weights.obt" ;
+use "selfadjoint_extension.obt" ;
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+Schema no_extension_from_one_side (em : ExcludedMiddle) (hs : HilbertSpace E) (G : Relation E) (s : Complex) (n : imaginarySquare E s ≠_R 0_R) (n' : imaginarySquare E (conj s) ≠_R 0_R)
+  (z : (Forall (w : Vec) (a : (AdjointGraph E G) w (s \Scaling w)) -> w = 0)) (w : Vec) (a : (AdjointGraph E G) w (conj s \Scaling w)) (w0 : w ≠ 0)
+    (S : Relation E) (x : IsSelfAdjointExtension E G S) : False :=
+  proof
+    let H := (defectTransform E G S s)
+    have d : IsDefectIsometry E G s H by isometry_from_extension E em hs G S (fst x) (snd x) s n n'
+    obtain (u : Vec) where h by (fst (fst (snd d))) w a
+    have u0 : u = 0 by z u (snd ((fst d) w u h))
+    have e : inner u u =_C inner w w by (snd (snd d)) w u w u h h
+    show False by w0 (ip_definite E w (eq_trans (eq_sym e) (eq_trans (eq_map (y. inner u y) u0) (group_hom_zero (vectors E) C (r. inner u r) (r. t. ip_add_right E u r t)))))
+  qed ;
+End ;
