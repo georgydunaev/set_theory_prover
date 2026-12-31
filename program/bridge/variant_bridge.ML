@@ -4,7 +4,7 @@
   The datatypes V1... are a copy of that notation: no file of MKTD1A is loaded, and nothing here is checked by MKTD1A.
   The translation back must give the statement that the proof program proves.
 
-  (by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
+  (PROJECT.dev.md: SML portable between Poly/ML and CakeML)
 **)
 
 structure VariantBridge =
@@ -783,7 +783,7 @@ struct
     end
 
   (* ========================================================================= *)
-  (* 7. CANONICAL LIBRARY OF BRIDGED AXIOMS (7) & THEOREMS (21)                *)
+  (* 7. THE BRIDGED PROOF PROGRAMS                                             *)
   (* ========================================================================= *)
 
   (* Constructive Dunaev Tagged Pair Injectivity Proof Term:
@@ -1118,7 +1118,7 @@ struct
                 EPair (ERefl cp, ESnd (EVar "hCond"))))
           end)))
 
-  (* Veblen Normal Ordinal Function Fixed-Point Symmetry Witness (thm_116):
+  (* eq_sym_with_ord:
      forall (F:Class) (a:Class),
        ([a, a]_D in F /\ a = a) ->
        (a = a /\ [a, a]_D in F) *)
@@ -1150,7 +1150,7 @@ struct
                 EApp (ESnd (ESnd (EVar "hClub")), ESnd (EFst (EVar "hClub")))))
           end)))
 
-  (* Boolean-Valued Model Extensionality Witness over Dunaev-Tagged Names (thm_119):
+  (* eq_sym_with_pair_member:
      forall (u:Class) (v:Class) (p:Class) (b:Class),
        ([u, p]_D in b /\ u = v) ->
        ([u, p]_D in b /\ v = u) *)
@@ -1196,7 +1196,7 @@ struct
                   EApp (EFst (EVar "hFam"), ESnd (ESnd (EVar "hFam")))))
             end))))
 
-  (* Round-Trip Identity Witness for the Yoneda Bijection (thm_127):
+  (* eq_sym_mutual_inverse_values:
      forall (Phi:Class) (Psi:Class) (u:Class),
        (ValOf(Phi, ValOf(Psi, u)) = u /\ ValOf(Psi, ValOf(Phi, u)) = u) ->
        (u = ValOf(Phi, ValOf(Psi, u)) /\ u = ValOf(Psi, ValOf(Phi, u))) *)
@@ -1214,7 +1214,7 @@ struct
               EPair (ESym (EFst (EVar "hRT")), ESym (ESnd (EVar "hRT"))))
           end)))
 
-  (* Positivity Preservation for Feynman-Kac Path Integral Semigroup Operators (thm_129):
+  (* closed_under_composite_value:
      forall (Pos:Class) (Pt:Class) (Vpot:Class) (u:Class),
        ((u in Pos -> ValOf(Vpot, u) in Pos) /\ ((ValOf(Vpot, u) in Pos -> ValOf(Pt, ValOf(Vpot, u)) in Pos) /\ u in Pos)) ->
        ValOf(Pt, ValOf(Vpot, u)) in Pos *)

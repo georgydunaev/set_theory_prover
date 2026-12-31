@@ -1,4 +1,5 @@
-(* program/mktds/mktds_arithmetic_extensions.ML: PA with one more axiom proves its own consistency scheme, but not its consistency formula.
+(* program/mktds/mktds_arithmetic_extensions.ML: PA with one more axiom that is a tree proves its own consistency scheme; if it is consistent,
+   it does not prove its consistency formula.
    Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_added_axiom.ML.dev.md. *)
 use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_consistency_selector.ML";

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 tools/check_cakeml_subset.py — CakeML Pure Subset Compatibility Linter.
-(by AGENTS.md principle 7: SML portable between Poly/ML and CakeML)
+(PROJECT.dev.md: SML portable between Poly/ML and CakeML)
 
 Reads the modules of the bundle generated/export/obelisk_unfolded.ML, in the list of
 program/site/export_certificates_and_bundles.ML, and looks for what CakeML does not have. It is not a

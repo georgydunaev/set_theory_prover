@@ -228,7 +228,8 @@ Consequently every generating rule of typed conversion holds as a set-theoretic 
 $\beta$ and $\zeta$ by the substitution lemma and Lemma~\ref{lem:coding}(1); $\eta$ and
 $(\fst\,p,\snd\,p)\conv p$ by Lemma~\ref{lem:coding}(1);
 $\fst/\snd$ and the five recursor equations by the defining clauses of pairs and $r$; acyclic
-$\delta$-unfolding by definition; and $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$ (as well as any
+$\delta$-unfolding by definition; and $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$ and
+$\code{false\_elim}\,P\,(\code{false\_intro}\,f)\to f\,P$ (as well as any
 recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).
 
 The types are needed. By the definition of $\lamset$, $\appset(\lamset(A,b),a)=\emptyset$ for $a\notin A$, so $\beta$ is false
@@ -301,7 +302,7 @@ $\ast\in\mathrm{El}(1)$:
 \item \emph{Classical logic, funext, and proof irrelevance:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}} and
       \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}} hold because
-      $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} holds because functions
+      $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} and \code{pst\_funext\_small} hold because functions
       with the same values are equal (Lemma~\ref{lem:coding}(1)) and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
       holds because all proof terms denote $\ast$.
 \item \emph{Morse--Kelley, Tarski, and global choice axioms:}

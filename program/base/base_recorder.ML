@@ -1,7 +1,7 @@
 (* program/base/base_recorder.ML: BASE with a record of every rule that a proof calls. Load after base_deduction.ML,
    base_trees.ML and class_prover.ML, and before the theorems to be recorded, which need no change.
-   Untrusted: BasePedestal still checks every proof, and the record is checked by the program that reads the
-   export (base_rocq.ML). Nothing else in BASE uses this file.
+   Untrusted: BasePedestal still checks every proof, and the record is checked by the programs that read the
+   exports: Rocq (base_rocq.ML) and the checker obt/checkers/base_checker.obt (base_proof_words.ML).
 
    Three structures build proofs in BASE: BaseDeduction, BaseTrees and ClassSequents (the proof search of the
    library). Each is replaced by one with the same functions, whose sequents carry a derivation; the

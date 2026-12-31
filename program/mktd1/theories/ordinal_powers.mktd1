@@ -4,7 +4,7 @@ use "mktd1/theories/ordinal_iteration.mktd1";
 use "mktd1/theories/ordinal_order.mktd1";
 use "mktd1/theories/ordinal_products.mktd1";
 # Powers of ordinals: a ^ b = 1 U U {(a ^ c) * a | c in b}. The exponent 0 gives 1 for every base. The base 0 gives 0 ^ b = 1
-# for every b, so the laws of the successor and of limits ask for a nonempty base; the laws of exponents hold for all.
+# for every b, so the law of the successor asks for a nonempty base; the law of limits (ordinal_limits.mktd1) and the laws of exponents hold for all.
 section "Powers of ordinals";
 
 lemma lem_ordinal_power_map_value : forall a. a in ON --> (forall x. x in ON --> (OrdPowerMap(a))(x) = OrdProd(x, a))

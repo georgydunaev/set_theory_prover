@@ -32,8 +32,8 @@ struct
     val mktds = sy "coded_mktds" []
 
     (* ---- its consistency, in its own language ----
-       [WHY] "x is no proof of falsity in coded_mktds" has symbols that are defined after the axioms, such as coded_mktds. No theory can have the codes of the
-       definitions of all symbols in the definition of itself. So extended_mktds has the definitions that this formula needs besides, as the pedestal has
+       [WHY] "x is no proof of falsity in coded_mktds" has symbols that are defined after the axioms, such as coded_mktds. The definition of a theory
+       that lists the codes of its definitions cannot list the code of itself. So extended_mktds has the definitions that this formula needs besides, as the pedestal has
        them once they are made. *)
     val no_proof = neg (proof vx code_bot mktds)
     val own_symbols = symbols_of (no_proof :: List.map #3 axioms)

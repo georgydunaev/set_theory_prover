@@ -53,8 +53,8 @@
 
    Limits. The rule gen also applies to the formulas of t, so the free variables of an axiom count
    as generalised; that is why deduction has its condition on c. That a formula without free
-   variables satisfies the condition is not proved here. No axiom of BASE gives a set without a
-   premise, so no theorem here says that there is a formula or a variable. The axioms of MK are not
+   variables satisfies the condition is not proved here. No theorem here says that there
+   is a formula or a variable, although BASE proves that the empty class and omega are sets (theories/pairs.base). The axioms of MK are not
    coded: t is any class. There is no definition of truth and no consistency statement.
    The object language has no class terms and no choice term, unlike the language of BASE. That the
    axioms of logic above are complete is a theorem of the literature, not proved here. The codes are

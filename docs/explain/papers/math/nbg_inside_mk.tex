@@ -44,7 +44,9 @@ The symbol for $\omega$ becomes $\classof{x}{x\text{ is in every inductive class
 inductive: the successor of a set is a set by pairing and union. Pairs and power sets of sets, and $\omega$, are sets by Tarski's axiom. A set $x$ is an
 element of a universe $u$, and $\Pow(x)\in u$. The pair $\set{x,y}$ is the image of the set
 $\Pow(\Pow(\emptyset))=\set{\emptyset,\set\emptyset}$ under the function that maps $\emptyset$ to $x$ and
-$\set\emptyset$ to $y$; this is an instance of replacement, once one knows that pairs of sets are injective. And $\omega$ is an
+$\set\emptyset$ to $y$; this is an instance of replacement, once one knows that the two pairs $\pair\emptyset x$ and
+$\pair{\set\emptyset}y$ are sets and that pairs of sets are injective. They are sets because a universe that contains $x$ also contains
+$\emptyset$ and $\set\emptyset$ and is closed under unordered pairs; the same holds for $y$. And $\omega$ is an
 element of every universe by definition. Union, replacement, regularity and extensionality are axioms of
 \MKT{}. The choice symbol is the choice operator of \MKT{}.
 

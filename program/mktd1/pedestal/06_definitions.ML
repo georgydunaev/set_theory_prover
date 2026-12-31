@@ -1933,7 +1933,7 @@ val def_tagged_element_cert = let open GlobVar in
   }
 end;
 
-(* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{a}}, n})} *)
+(* def_mark:  mark(A, n) = {{set0, n}} u {x | exists a. (a in A) /\ (x = {{{{a}}}, n})} *)
 fun mark_of (A: Class.Expression, n: Class.Expression) : Class.Expression =
   EInject (HC (CpSymbol ("mark", false, [EInject (HLO (VClass A)), EInject (HLO (VClass n))])));
 
@@ -2257,7 +2257,7 @@ val def_pure_graph_cert : PedestalDefinitions.def_cert =
    forall (F:Class), (F family) <->
      ((F concentrated set values) /\ ((F flat proper values) /\ isPureGraph(F)))
    [WHY] isPureGraph added: with it, a family is determined by its domain
-   and its values (thm_family_ext). *)
+   and its values (lem_family_ext). *)
 val def_family_cert : PedestalDefinitions.def_cert =
   let
     open GlobVar

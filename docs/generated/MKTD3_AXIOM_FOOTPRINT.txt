@@ -42,8 +42,8 @@ MKTD1A pedestal axiom rules and their MKTD3 counterparts (mktd1AxiomRules):
 Other postulates of MKTD3 (mktd3PostulateTable; kind, then note):
   pst_dneg_elim [logic]: double negation elimination (MKTD1A axm_prop_excluded_middle)
   pst_peirce [logic]: Peirce's law
-  pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is its graph
-  pst_funext_small [type theory]: function extensionality for a domain in SmallType_0, the strict form of pst_funext used by MKTD2; holds in the model of MKTD2, where such a function is a family with a set domain
+  pst_funext [type theory]: function extensionality (LargeType_0); holds in the set model, where a function is determined by its values
+  pst_funext_small [type theory]: function extensionality for a domain in SmallType_0, the strict form of pst_funext used by MKTD2; holds in the model of MKTD2, where such a function is a class of pairs that is determined by its values
   pst_proof_irrelevance [type theory]: any two proofs of a proposition are equal; holds in the set model, where Prop = {false, true}
 
 Postulates used by Derived theorems (kind, count, then theorem names):

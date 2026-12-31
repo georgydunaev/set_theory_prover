@@ -186,8 +186,7 @@ struct
   (** for applications: **)
   fun app (fs,fp) ((s,p):Thm) = ((fs s), (fp p));
 
-  (* [WHY] SOUNDNESS (#8260, closes #8161): restriction R also on let, explicit substitution and
-     eval. Every expression a rule receives as a parameter must lie in the fragment L_R
+  (* [WHY] SOUNDNESS (#8260, closes #8161): restriction R also on let and explicit substitution. Every expression a rule receives as a parameter must lie in the fragment L_R
      (mktd1_model.tex, "Restriction R and the fragment L_R"; the check is
      PedestalDefinitions.lr_fm and its siblings). A conclusion is built from the premises and the
      parameters: the propositional and structural rules recombine their subexpressions, the

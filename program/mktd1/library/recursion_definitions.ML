@@ -43,7 +43,7 @@ val def_domain_restriction_cert : PedestalDefinitions.def_cert =
 (* [WHY] The recursion law "F(B) = G(Restrict(F, B)) for every B in A"
    is defined once here before def_transfinite_approximation so TransfiniteApprox(G, g),
    RecSolution(G, F), thm_transfinite_recursion_uniqueness and lem_recursion_values_unique
-   all share it (one change in one place, AGENTS.md principle 7). *)
+   all share it (one change in one place). *)
 fun fmRecursionLaw (F_t: Class.Expression, G_t: Class.Expression, A_t: Class.Expression) : Truth.Expression =
   EInject (HP (TpSymbol (
     "RecursionLaw",
