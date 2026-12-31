@@ -212,6 +212,8 @@ integration/sign_function | The sign of a measurable function
 integration/mean_limit | Limits in the mean without measurability
 integration/kernel_rows | The integrals of the rows of a kernel, from products of bumps
 integration/rows_from_tests | The integrals of the rows of a kernel, without a bound
+integration/bump_rows | A kernel applied to bumps
+integration/integrable_rows | Integrable functions on pairs, from bounds of their rows
 integration/kernel_images | A bounded measurable kernel applied to integrable functions
 integration/bounded_multiplier | Products with a bounded function
 integration/integrable_growth | Integrability from cut-offs with bounded integrals
@@ -608,6 +610,7 @@ functional_analysis/mean_space_dense | L^1 has a dense sequence
 functional_analysis/moving_vector | The values of functionals at a moving vector
 functional_analysis/functional_on_pairs | Functionals on L^1 give one functional on the bumps of a product
 functional_analysis/kernel_of_operator | An operator from L^1 to the bounded functions has a kernel
+functional_analysis/operator_of_rows | The operator of a kernel on L^1 or L^2
 functional_analysis/operator_of_kernel | A bounded measurable kernel gives an operator from L^1 to the bounded functions
 functional_analysis/kernel_unique | The kernel of an operator from L^1 is unique
 functional_analysis/complex_operator_kernel | The kernel of a complex operator from L^1 to the bounded functions
@@ -617,6 +620,8 @@ functional_analysis/columns_of_pairs | One functional from the columns of functi
 functional_analysis/square_functional_on_pairs | Functionals on L^2 and functions of two variables
 functional_analysis/square_rows | A square-integrable function from its integrals with a list
 functional_analysis/square_kernel | An operator from L^2 to the bounded functions has a kernel
+functional_analysis/operator_of_square_kernel | A kernel with square-integrable rows gives an operator from L^2 to the bounded functions
+functional_analysis/square_kernel_unique | The kernel of an operator from L^2 is unique
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
