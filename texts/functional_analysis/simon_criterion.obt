@@ -48,4 +48,19 @@ Schema kernel_from_extended (uf : UniqueChoice (NumFun K (Vec E)) Scalar) (t : I
     transport (z. IntegralIs K (Vec E) Bump J (fn (z : Vec E) => (k x) z * f z) z) ((snd n) x o) (density_row em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h J w T S k C q s f A a y d x)))) (t f A a y d))
     (density_element em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h J w T S k C q s uf f A a)) ;
 End ;
+# ---- the criterion ----
+# There is a kernel k of T that is continuous in each variable, with |k| <= C.
+# Example: (T f)(x) = the integral of f, with C = 1.
+# Counterexample: the same with C = 1/2, if J is the integral on R.
+let KernelWith C := (Exists (k : (Pi (x y : Vec E) -> Scalar)) * Both (IsBoundedKernel K E E k C) (IsKernelOf K E J T k)) ;
+let ExtensionWith C := (Exists (S : (Pi (y : el V') -> el V)) * Both (Both (IsLinearToFunctions K E V m ev V' m' mu B S) (IsMapBelow K E V m ev V' m' mu B S C)) (Both (IsWeaklyContinuousMap K E V m ev V' m' mu B S) (IsExtendedBy K E J T V ev V' mu S))) ;
+Section (C : (rel (ring K))) ;
+Schema extension_of_kernel (points : (Pi (j : Nat) -> Vec E)) (dense : IsDenseSequence K E points) (us : UniqueChoice (el V') (el V)) (t : KernelWith C) : ExtensionWith C :=
+  (exists_elim (k. a. exists_elim (S. b. exists_intro S (both (both (snd (fst b)) (fst (snd b))) (both (snd (snd b)) (extended_from_kernel em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h J w T S k C (fst a) (fst (fst b)) (snd a)))))
+    (map_of_kernel em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h k C (fst a) points dense us)) t) ;
+Schema kernel_of_extension (zorn : ZornLaw (GraphOn K (pairsOf K V' m'))) (up : UniqueChoice (SumPairs V' V') Scalar) (ud : UniqueChoice (Vec E) (el V')) (uf : UniqueChoice (NumFun K (Vec E)) Scalar) (t : ExtensionWith C) : KernelWith C :=
+  (exists_elim (delta. p. exists_elim (S. a. (fn (g : Both (IsBoundedKernel K E E (fn (x y : Vec E) => (ev (S (delta y))) x) C) (IsKernelMap K E V m ev V' m' mu B S (fn (x y : Vec E) => (ev (S (delta y))) x))) =>
+      exists_intro (fn (x y : Vec E) => (ev (S (delta y))) x) (both (fst g) (kernel_from_extended em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h J w T S (fn (x y : Vec E) => (ev (S (delta y))) x) C (fst g) (snd g) uf (snd (snd a)))))
+      (kernel_of_map em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h S delta p zorn up (fst (fst a)) (fst (snd a)) C (snd (fst a)))) t) (point_elements em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h ud)) ;
+End ;
 End ;
