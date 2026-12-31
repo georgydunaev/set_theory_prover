@@ -150,6 +150,7 @@ analysis/slower_run | Integral curves at another speed
 analysis/endless_run | Integral curves that last forever
 analysis/cluster_points | Bounded sets in K^n have cluster points
 analysis/cluster_sequence | Bounded sequences have cluster points
+analysis/dense_points | A dense sequence of points of K^n
 # The Lebesgue integral
 integration/base | Integrals from simple functions: the definitions
 integration/series | Series of numbers

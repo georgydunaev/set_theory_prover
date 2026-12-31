@@ -16,23 +16,23 @@ use "../functional_analysis/whole_sequence.obt";
 Section (E : InnerProductSpace) (n : (Map (vectors E) (Rx E))) (nq : NormOf E n) ;
 open inner_signs E ;
 let one := (fn (y : Vec) => complex (finv Reals (n y)) \Scaling y) ;
-Schema multiples_apart (a c : Complex) (x y : Vec) (h : inner x y =_C 0_C) : inner (a \Scaling x) (c \Scaling y) =_C 0_C :=
-  (eq_trans Complex (inner (a \Scaling x) (c \Scaling y)) (c *_C inner (a \Scaling x) y) 0_C (ip_scale_right E c (a \Scaling x) y)
-    (eq_trans Complex (c *_C inner (a \Scaling x) y) (c *_C 0_C) 0_C (eq_map Complex Complex (z. c *_C z) (inner (a \Scaling x) y) 0_C
-      (eq_trans Complex (inner (a \Scaling x) y) (conj a *_C inner x y) 0_C (ip_scale_left E a x y) (eq_trans Complex (conj a *_C inner x y) (conj a *_C 0_C) 0_C (eq_map Complex Complex (z. conj a *_C z) (inner x y) 0_C h) (ring_mul_zero (cf_ring (field_of E)) (conj a)))))
+Schema multiples_stay_apart (a c : Complex) (x y : Vec) (h : inner x y =_C 0_C) : inner (a \Scaling x) (c \Scaling y) =_C 0_C :=
+  (eq_trans ip_scale_right
+    (eq_trans (eq_map (z. c *_C z)
+      (eq_trans (ip_scale_left a x y) (eq_trans (eq_map (z. conj a *_C z) h) (ring_mul_zero (cf_ring (field_of E)) (conj a)))))
       (ring_mul_zero (cf_ring (field_of E)) c))) ;
 Schema unit_vectors_apart (w : Sequence E) (z : (Forall (k : Nat) -> Not (w k = 0))) (o : (Forall (k j : Nat) -> inner (w k) (w (nadd (succ k) j)) =_C 0_C)) : IsOrthonormalSequence E (fn (k : Nat) => one (w k)) :=
-  (both (Forall (k : Nat) -> sqnorm (one (w k)) =_R 1_R) (Forall (k j : Nat) -> inner (one (w k)) (one (w (nadd (succ k) j))) =_C 0_C) (fn (k : Nat) => (norm_makes_unit E n nq (w k) (z k)))
-    (fn (k j : Nat) => (multiples_apart E n nq (complex (finv Reals (n (w k)))) (complex (finv Reals (n (w (nadd (succ k) j))))) (w k) (w (nadd (succ k) j)) (o k j)))) ;
+  (both (fn (k : Nat) => (norm_makes_unit nq (z k)))
+    (fn (k j : Nat) => (multiples_stay_apart nq (o k j)))) ;
 End ;
 
 Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 Schema real_pair_imaginary (a b : Scalar) : ipart (conj (complex a) *_Z complex b) = 0 :=
-  (eq_trans Scalar (ipart (conj (complex a) *_Z complex b)) (rpart (complex a) * ipart (complex b) - ipart (complex a) * rpart (complex b)) 0 (product_imag_part Z rpart ipart join p (complex a) (complex b))
-    (calc rpart (complex a) * ipart (complex b) - ipart (complex a) * rpart (complex b) = rpart (complex a) * 0 - ipart (complex a) * rpart (complex b) by (real_imag_part Z rpart ipart join p b)
-      = rpart (complex a) * 0 - 0 * rpart (complex b) by (real_imag_part Z rpart ipart join p a) = 0 by algebra)) ;
+  (eq_trans (product_imag_part p)
+    (calc rpart (complex a) * ipart (complex b) - ipart (complex a) * rpart (complex b) = rpart (complex a) * 0 - ipart (complex a) * rpart (complex b) by (real_imag_part p)
+      = rpart (complex a) * 0 - 0 * rpart (complex b) by (real_imag_part p) = 0 by algebra)) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -53,27 +53,27 @@ let hs x := (fn (z : X) => ((cf_real Z) (wt (less z x)))) ;
 let row x := ((V (gneg (vecs E) x)) rho) ;
 let number0 := (rzero (cf_ring Z)) ;
 Schema beside_imaginary (x y : X) : (ipart (B (row x) (row y))) = 0 :=
-  (one_integral_value em K complete X Bump J w (fn (z : X) => (ipart (rmul (cf_ring Z) ((cf_conj Z) ((hs x) z)) ((hs y) z)))) (ipart (B (row x) (row y))) 0
-    (snd ((fst (snd s)) (hs x) (hs y) (shifted_row_in em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c x) (shifted_row_in em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c y) (row x) (row y) (shifted_class em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c x) (shifted_class em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c y)))
-    (integral_is_same em K complete X Bump J w (fn (z : X) => 0) 0 (integral_of_zero_function em K complete X Bump J w) (fn (z : X) => (ipart (rmul (cf_ring Z) ((cf_conj Z) ((hs x) z)) ((hs y) z))))
-      (fn (z : X) => (eq_sym Scalar (ipart (rmul (cf_ring Z) ((cf_conj Z) ((hs x) z)) ((hs y) z))) 0 (real_pair_imaginary Z rpart ipart join p (wt (less z x)) (wt (less z y))))))) ;
+  (one_integral_value em complete w
+    (snd ((fst (snd s)) (hs x) (hs y) (shifted_row_in em complete p w iv cp un ux s q l jV o k c) (shifted_row_in em complete p w iv cp un ux s q l jV o k c) (row x) (row y) (shifted_class em complete p w iv cp un ux s q l jV o k c) (shifted_class em complete p w iv cp un ux s q l jV o k c)))
+    (integral_is_same em complete w (integral_of_zero_function em complete w)
+      (fn (z : X) => (eq_sym (real_pair_imaginary p))))) ;
 Schema beside_nothing (x y : X) (z : h (less x y) = 0) : (Id (rel (cf_ring Z)) (B (row x) (row y)) number0) :=
-  (parts_equal Z rpart ipart join p (B (row x) (row y)) number0 (eq_trans Scalar (rpart (B (row x) (row y))) (h (less x y)) (rpart number0) (shifted_rows_value em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c x y) (eq_trans Scalar (h (less x y)) 0 (rpart number0) z (eq_sym Scalar (rpart number0) 0 (zero_real_part Z rpart ipart join p))))
-    (eq_trans Scalar (ipart (B (row x) (row y))) 0 (ipart number0) (beside_imaginary em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c x y) (eq_sym Scalar (ipart number0) 0 (zero_imag_part Z rpart ipart join p)))) ;
+  (parts_equal p (eq_trans (shifted_rows_value em complete p w iv cp un ux s q l jV o k c) (eq_trans z (eq_sym (zero_real_part p))))
+    (eq_trans (beside_imaginary em complete p w iv cp un ux s q l jV o k c) (eq_sym (zero_imag_part p)))) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;
 Schema row_not_zero (x : X) (z : 0 < h (less x x)) (e : (Id (el G) (row x) (gzero G))) : False :=
-  ((fpos_ne_zero K (h (less x x)) z) (eq_trans Scalar (h (less x x)) (rpart (B (row x) (row x))) 0 (eq_sym Scalar (rpart (B (row x) (row x))) (h (less x x)) (shifted_rows_value em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c x x))
-    (eq_trans Scalar (rpart (B (row x) (row x))) (rpart number0) 0 (eq_map (rel (cf_ring Z)) Scalar (r. rpart r) (B (row x) (row x)) number0 (eq_trans (rel (cf_ring Z)) (B (row x) (row x)) (B (row x) (gzero G)) number0 (eq_map (el G) (rel (cf_ring Z)) (r. (B (row x) r)) (row x) (gzero G) e) (right_nothing Space (row x))))
-      (zero_real_part Z rpart ipart join p)))) ;
+  ((fpos_ne_zero z) (eq_trans (eq_sym (shifted_rows_value em complete p w iv cp un ux s q l jV o k c))
+    (eq_trans (eq_map (r. rpart r) (eq_trans (eq_map (r. (B (row x) r)) e) (right_nothing Space (row x))))
+      (zero_real_part p)))) ;
 Schema spread_rows (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf Space n)) (x : (Pi (a : Nat) -> X)) (far : (Forall (a j : Nat) -> h (less (x a) (x (nadd (succ a) j))) = 0)) (z : (Forall (a : Nat) -> 0 < h (less (x a) (x a)))) : (Exists (g : Sequence Space) * IsOrthonormalSequence Space g) :=
-  (exists_intro (g. IsOrthonormalSequence Space g) (fn (a : Nat) => (m ((cf_real Z) (finv K (n (row (x a)))))) (row (x a)))
-    (unit_vectors_apart Space n nq (fn (a : Nat) => row (x a)) (fn (a : Nat) => (fn (e : (Id (el G) (row (x a)) (gzero G))) => (row_not_zero em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c (x a) (z a) e))) (fn (a j : Nat) => (beside_nothing em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt h rho o k c (x a) (x (nadd (succ a) j)) (far a j))))) ;
+  (exists_intro (fn (a : Nat) => (m ((cf_real Z) (finv K (n (row (x a)))))) (row (x a)))
+    (unit_vectors_apart Space n nq (fn (a : Nat) => row (x a)) (fn (a : Nat) => (fn (e : (Id (el G) (row (x a)) (gzero G))) => (row_not_zero em complete p w iv cp un ux s q l jV o k c (z a) e))) (fn (a j : Nat) => (beside_nothing em complete p w iv cp un ux s q l jV o k c (far a j))))) ;
 End ;
 
 Section (K : OrderedField) (F : NormedSpace K) ;
 open normed_signs K ;
 let Product := (normedProduct K F (fieldNormed K)) ;
-Schema last_part_of_gap (x y : (Vec Product)) : snd (gadd (vecs Product) x (gneg (vecs Product) y)) = (snd x) + (-(snd y)) := (refl ((snd x) + (-(snd y)))) ;
+Schema last_part_of_gap (x y : (Vec Product)) : snd (gadd (vecs Product) x (gneg (vecs Product) y)) = (snd x) + (-(snd y)) := refl ;
 End ;
 
 Section (K : OrderedField) (r : Nat) ;
@@ -83,24 +83,24 @@ let Line := (fieldNormed K) ;
 # The point (0, ..., 0, 6 k) of K^(r + 1).
 # Example: (0, 12) for r = 1 and k = 2.
 abbrevTerm spreadPoint (k : Nat) : (Vec (normedPower K (succ r))) := (vpair K (normedPower K r) Line (gzero (vecs (normedPower K r))) (fnat K k * six)) ;
-Schema spread_step_nonneg : 0 <= six := (fadd_nonneg (fadd_nonneg (fadd_nonneg (one_above_zero K) (one_above_zero K)) (one_above_zero K)) (fadd_nonneg (fadd_nonneg (one_above_zero K) (one_above_zero K)) (one_above_zero K))) ;
+Schema spread_step_nonneg : 0 <= six := (fadd_nonneg (fadd_nonneg (fadd_nonneg one_above_zero one_above_zero) one_above_zero) (fadd_nonneg (fadd_nonneg one_above_zero one_above_zero) one_above_zero)) ;
 Schema gap_of_multiples (a c z : Scalar) : a * z + (-((a + 1 + c) * z)) = -(z + c * z) := (calc a * z + (-((a + 1 + c) * z)) = -(z + c * z) by algebra) ;
 Schema multiples_far (a c z : Scalar) (c0 : 0 <= c) (z0 : 0 <= z) : z <= |a * z + (-((a + 1 + c) * z))| :=
-  (calc z <= z + c * z by fle_add_nonneg (fmul_nonneg c0 z0) <= |z + c * z| by fle_abs = | -(z + c * z)| by sym fabs_neg K (z + c * z) at |z + c * z|
-    = |a * z + (-((a + 1 + c) * z))| by (eq_sym (gap_of_multiples K r a c z)) at -(z + c * z)) ;
+  (calc z <= z + c * z by fle_add_nonneg (fmul_nonneg c0 z0) <= |z + c * z| by fle_abs = | -(z + c * z)| by sym fabs_neg at |z + c * z|
+    = |a * z + (-((a + 1 + c) * z))| by (eq_sym (gap_of_multiples r)) at -(z + c * z)) ;
 let across a := (vpair K (normedPower K r) Line (gzero (vecs (normedPower K r))) a) ;
 let across_gap a c := (gadd (vecs (normedPower K (succ r))) (across a) (gneg (vecs (normedPower K (succ r))) (across c))) ;
 Schema across_gap_value (a c : Scalar) : snd (across_gap a c) = a + (-c) := (last_part_of_gap K (normedPower K r) (across a) (across c)) ;
 Schema far_across (a c : Scalar) (h : six <= |a + (-c)|) : six <= |snd (across_gap a c)| :=
-  (transport Scalar (y. six <= |y|) (a + (-c)) (snd (across_gap a c)) (eq_sym Scalar (snd (across_gap a c)) (a + (-c)) (across_gap_value K r a c)) h) ;
-Schema next_number (k : Nat) : fnat K (succ k) = fnat K k + 1 := (refl (fnat K k + 1)) ;
+  (transport (y. six <= |y|) (eq_sym (across_gap_value r a c)) h) ;
+Schema next_number (k : Nat) : fnat K (succ k) = fnat K k + 1 := refl ;
 Schema later_number (k j : Nat) : fnat K k + 1 + fnat K j = fnat K (nadd (succ k) j) :=
-  (eq_trans Scalar (fnat K k + 1 + fnat K j) (fnat K (succ k) + fnat K j) (fnat K (nadd (succ k) j)) (eq_map Scalar Scalar (y. y + fnat K j) (fnat K k + 1) (fnat K (succ k)) (eq_sym Scalar (fnat K (succ k)) (fnat K k + 1) (next_number K r k)))
-    (eq_sym Scalar (fnat K (nadd (succ k) j)) (fnat K (succ k) + fnat K j) (fnat_of_sum K (succ k) j))) ;
+  (eq_trans (eq_map (y. y + fnat K j) (eq_sym (next_number K r k)))
+    (eq_sym fnat_of_sum)) ;
 Schema far_numbers (a c b z : Scalar) (e : a + 1 + c = b) (c0 : 0 <= c) (z0 : 0 <= z) : z <= |a * z + (-(b * z))| :=
-  (transport Scalar (y. z <= |a * z + (-(y * z))|) (a + 1 + c) b e (multiples_far K r a c z c0 z0)) ;
+  (transport (y. z <= |a * z + (-(y * z))|) e (multiples_far r c0 z0)) ;
 Schema points_spread (k j : Nat) : six <= |snd (gadd (vecs (normedPower K (succ r))) (spreadPoint K r k) (gneg (vecs (normedPower K (succ r))) (spreadPoint K r (nadd (succ k) j))))| :=
-  (far_across K r (fnat K k * six) (fnat K (nadd (succ k) j) * six) (far_numbers K r (fnat K k) (fnat K j) (fnat K (nadd (succ k) j)) six (later_number K r k j) (fnat_nonneg K j) (spread_step_nonneg K r))) ;
+  (far_across (far_numbers r (later_number r) (fnat_nonneg K j) (spread_step_nonneg r))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -137,27 +137,27 @@ let humps := (powerWeight K step (succ r)) ;
 let laps := (powerWeight K lap (succ r)) ;
 let prods := (bump_products K F) ;
 let diff x y := (gadd (vecs F) x (gneg (vecs F) y)) ;
-Schema bump_of_space : (Bump humps) := (power_weight_bump K step (step_is_bump K) (succ r)) ;
+Schema bump_of_space : (Bump humps) := (power_weight_bump step_is_bump) ;
 Schema bump_in_space : ((IsL2 Z (el (vecs F)) Bump Whole rpart ipart) (fn (x : (el (vecs F))) => ((cf_real Z) (humps x)))) :=
-  (both (IsSquareIntegrable K (el (vecs F)) Bump Whole (fn (x : (el (vecs F))) => (rpart ((cf_real Z) (humps x))))) (IsSquareIntegrable K (el (vecs F)) Bump Whole (fn (x : (el (vecs F))) => (ipart ((cf_real Z) (humps x)))))
-    (square_integrable_same em K complete (el (vecs F)) Bump Whole simple humps (simple_square_integrable em K complete (el (vecs F)) Bump Whole simple prods humps (bump_of_space em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv)) (fn (x : (el (vecs F))) => (rpart ((cf_real Z) (humps x)))) (fn (x : (el (vecs F))) => (eq_sym (rel (ring K)) (rpart ((cf_real Z) (humps x))) (humps x) (real_real_part Z rpart ipart join p (humps x)))))
-    (square_integrable_same em K complete (el (vecs F)) Bump Whole simple (fn (x : (el (vecs F))) => (rzero (ring K))) (l2_zero_part em K complete (el (vecs F)) Bump Whole simple) (fn (x : (el (vecs F))) => (ipart ((cf_real Z) (humps x)))) (fn (x : (el (vecs F))) => (eq_sym (rel (ring K)) (ipart ((cf_real Z) (humps x))) (rzero (ring K)) (real_imag_part Z rpart ipart join p (humps x)))))) ;
+  (both
+    (square_integrable_same em complete simple (simple_square_integrable em complete simple prods (bump_of_space em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv)) (fn (x : (el (vecs F))) => (eq_sym (real_real_part p))))
+    (square_integrable_same em complete simple (l2_zero_part em complete simple) (fn (x : (el (vecs F))) => (eq_sym (real_imag_part p))))) ;
 Schema overlaps_at_spread (k j : Nat) : (Id (rel (ring K)) (laps (diff (spreadPoint K r k) (spreadPoint K r (nadd (succ k) j)))) (rzero (ring K))) :=
-  (overlaps_apart em K complete d i J v cl un ux cns uxs r (diff (spreadPoint K r k) (spreadPoint K r (nadd (succ k) j))) (points_spread K r k j)) ;
+  (overlaps_apart cns uxs points_spread) ;
 Schema overlaps_at_same (x : (el (vecs F))) : (flt K (rzero (ring K)) (laps (diff x x))) :=
-  (transport (el (vecs F)) (z. (flt K (rzero (ring K)) (laps z))) (gzero (vecs F)) (diff x x) (eq_sym (el (vecs F)) (diff x x) (gzero (vecs F)) (group_neg_right (vecs F) x)) (overlaps_positive em K complete d i J v cl un ux cns uxs (succ r))) ;
+  (transport (z. (flt K (rzero (ring K)) (laps z))) (eq_sym (group_neg_right x)) (overlaps_positive cns uxs)) ;
 Schema spread_sequence_exists : (Exists (g : Sequence Space) * IsOrthonormalSequence Space g) :=
-  (exists_elim (rho. k. (spread_rows em Z complete rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws V jV humps laps rho (bump_in_space em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv) k (overlaps_in_space em K complete d i J v cl un ux cns uxs (succ r)) n nq (fn (k : Nat) => (spreadPoint K r k))
-      (fn (k j : Nat) => (overlaps_at_spread em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv k j)) (fn (k : Nat) => (overlaps_at_same em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv (spreadPoint K r k)))))
-    ((fst (snd (fst s))) (fn (x : (el (vecs F))) => ((cf_real Z) (humps x))) (bump_in_space em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv))) ;
+  (exists_elim (rho. k. (spread_rows em Z complete rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws V jV humps laps rho (bump_in_space em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv) k (overlaps_in_space cns uxs) n nq (fn (k : Nat) => (spreadPoint K r k))
+      (fn (k j : Nat) => (overlaps_at_spread p cp uc s hE cc uq up jV h cns uxs ck ukk uf cn cv)) (fn (k : Nat) => (overlaps_at_same p cp uc s hE cc uq up jV h cns uxs ck ukk uf cn cv))))
+    ((fst (snd (fst s))) (fn (x : (el (vecs F))) => ((cf_real Z) (humps x))) (bump_in_space em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv))) ;
 let P := (familyProduct Space n nq D (succ r)) ;
 Schema product_is_heat_like : (IsHeatLike Space n nq P) :=
-  (several_heat_like em Z rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws (fn (j : Nat) => (ax j)) hE n nq d i J v cc cl ux uq up D h (succ r)) ;
+  (several_heat_like em p simple moves cp un uc s laws hE i v cc cl ux uq up h) ;
 Schema total_sequence_exists (ur : (UniqueChoice (rel (ring (cf_reals Z))) (el G))) : (Exists (w : Sequence Space) * IsTotalSequence Space w) :=
-  (exists_elim (b. db. (exists_elim (wts. o. (exists_elim (rho. rows. (exists_intro (w. IsTotalSequence Space w) (fn (k : Nat) => ((V (b k)) (rho (rone (ring K)))))
-      (translates_total em Z complete rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws n nq V jV P (product_is_heat_like em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv) wts rho rows (rone (ring K)) (fzero_lt_one K) b db))) o))
-    (heat_rows_exist em Z rpart ipart join p (succ r) J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv ur))) (power_dense K em complete (succ r))) ;
+  (exists_elim (b. db. (exists_elim (wts. o. (exists_elim (rho. rows. (exists_intro (fn (k : Nat) => ((V (b k)) (rho (rone (ring K)))))
+      (translates_total em complete p simple moves cp un uc s laws jV (product_is_heat_like em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv) rows fzero_lt_one db))) o))
+    (heat_rows_exist em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv ur))) (power_dense em complete (succ r))) ;
 # The premises are those of heat_family.obt: they hold for L^2(K^(r + 1)) with the translations V and the semigroups D(j) of the directions.
 Schema power_whole_sequence (ur : (UniqueChoice (rel (ring (cf_reals Z))) (el G))) : (Exists (e : Sequence Space) * IsWholeSequence Space e) :=
-  (exists_elim (w. t. (exists_elim (g. og. (whole_sequence_exists em cn Space n nq w t g og)) (spread_sequence_exists em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv))) (total_sequence_exists em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs ck ukk uf cn cv ur)) ;
+  (exists_elim (w. t. (exists_elim (g. og. (whole_sequence_exists em cn nq t og)) (spread_sequence_exists em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv))) (total_sequence_exists em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs ck ukk uf cn cv ur)) ;
 End ;
