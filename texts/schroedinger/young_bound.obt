@@ -39,7 +39,7 @@ let val x y := (rpart (B x y)) ;
 Section (D(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring (cf_reals Z)))) (k : (rel (ring (cf_reals Z)))) (db : (Forall (x z : (el (vecs E))) -> |D x (x +_E z)| <= k * wt z)) ;
 Schema size_average (g : (NumFun K X)) (sg : (IsSquareIntegrable K X Bump J g)) (a : (el G)) (ra : (R (fn (x : X) => ((cf_real Z) (|g x|))) a)) (x : X) : (Integral (fn (z : X) => wt z * |g (x +_E z)|) (rpart (B rho (V x a)))) :=
   (integral_is_same em K complete X Bump J w (fn (z : X) => wt z * (rpart ((cf_real Z) (|g (x +_E z)|)))) (rpart (B rho (V x a)))
-    (value_part em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP (fn (x : X) => ((cf_real Z) (|g x|))) (size_in em Z complete X Bump J w rpart ipart join p G m B Q R s q cp un ux g sg) a ra x)
+    (value_part em Z complete rpart ipart join p E J w iv orders cc cp un ux uq wt h0 Ch hb hc h1 G m B Q R s q l n nq V jV rho jr P aP (fn (x : X) => ((cf_real Z) (|g x|))) (size_part_in em Z complete X Bump J w rpart ipart join p G m B Q R s q cp un ux g sg) a ra x)
     (fn (z : X) => wt z * |g (x +_E z)|) (fn (z : X) => (eq_map Scalar Scalar (r. wt z * r) (rpart ((cf_real Z) (|g (x +_E z)|))) (|g (x +_E z)|) (real_real_part Z rpart ipart join p (|g (x +_E z)|))))) ;
 Schema row_point_below (g : (NumFun K X)) (x z : X) : |D x (z +_E x) * g (z +_E x)| <= k * (wt z * |g (x +_E z)|) :=
   (transport X (y. |D x y * g y| <= k * (wt z * |g (x +_E z)|)) (x +_E z) (z +_E x) (gcomm (vecs E) x z)

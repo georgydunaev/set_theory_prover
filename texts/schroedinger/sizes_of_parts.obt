@@ -46,7 +46,7 @@ Schema below_two_classes (h F F' : Fun) (ah : (InL2 h)) (aF : (InL2 F)) (aF' : (
     (fn (x : X) => (two_squares_below K (rpart (h x)) (ipart (h x)) k (rpart (F x)) (rpart (F' x)) (ipart (F x)) (ipart (F' x)) (l x) (l' x)))) ;
 
 Section (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) ;
-Schema size_in (g : (NumFun K X)) (sg : (IsSquareIntegrable K X L I g)) : (InL2 (fn (x : X) => ((cf_real Z) (|g x|)))) :=
+Schema size_part_in (g : (NumFun K X)) (sg : (IsSquareIntegrable K X L I g)) : (InL2 (fn (x : X) => ((cf_real Z) (|g x|)))) :=
   (both (IsSquareIntegrable K X L I (fn (x : X) => (rpart ((cf_real Z) (|g x|))))) (IsSquareIntegrable K X L I (fn (x : X) => (ipart ((cf_real Z) (|g x|)))))
     (square_integrable_same em K complete X L I w (fn (x : X) => |g x|) (square_integrable_abs em K complete X L I w cc un uc g sg)
       (fn (x : X) => (rpart ((cf_real Z) (|g x|)))) (fn (x : X) => (eq_sym Scalar (rpart ((cf_real Z) (|g x|))) (|g x|) (real_real_part Z rpart ipart join p (|g x|)))))
@@ -58,7 +58,7 @@ Schema size_square_at (t : Scalar) : (rpart ((cf_real Z) (|t|))) * (rpart ((cf_r
     (eq_trans Scalar (|t| * |t| + 0 * 0) (|t| * |t|) (t * t) (calc |t| * |t| + 0 * 0 = |t| * |t| by algebra) (fabs_square K t))) ;
 Schema size_square (g : (NumFun K X)) (sg : (IsSquareIntegrable K X L I g)) (a : (el G)) (r : (R (fn (x : X) => ((cf_real Z) (|g x|))) a)) : (Integral (fn (x : X) => g x * g x) (Q a)) :=
   (integral_is_same em K complete X L I w (fn (x : X) => (rpart ((cf_real Z) (|g x|))) * (rpart ((cf_real Z) (|g x|))) + (ipart ((cf_real Z) (|g x|))) * (ipart ((cf_real Z) (|g x|)))) (Q a)
-    (class_square em Z complete X L I w rpart ipart join p G m B Q R s q (fn (x : X) => ((cf_real Z) (|g x|))) (size_in em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc g sg) a r) (fn (x : X) => g x * g x) (fn (x : X) => (size_square_at em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc (g x)))) ;
+    (class_square em Z complete X L I w rpart ipart join p G m B Q R s q (fn (x : X) => ((cf_real Z) (|g x|))) (size_part_in em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc g sg) a r) (fn (x : X) => g x * g x) (fn (x : X) => (size_square_at em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc (g x)))) ;
 Section (f : Fun) (fin : (InL2 f)) (v : (el G)) (r : (R f v)) ;
 let reSize := (fn (x : X) => ((cf_real Z) (|(rpart (f x))|))) ;
 let imSize := (fn (x : X) => ((cf_real Z) (|(ipart (f x))|))) ;
@@ -70,8 +70,8 @@ Schema sizes_add (a b : (el G)) (ra : (R reSize a)) (rb : (R imSize b)) : (Q a) 
 Schema sizes_of_parts : (Exists (a b : (el G)) * (Both (R reSize a) (Both (R imSize b) ((Q a) + (Q b) = (Q v))))) :=
   (exists_elim (a. ra. (exists_elim (b. rb. (exists_intro (a. (Exists (b : (el G)) * (Both (R reSize a) (Both (R imSize b) ((Q a) + (Q b) = (Q v)))))) a (exists_intro (b. (Both (R reSize a) (Both (R imSize b) ((Q a) + (Q b) = (Q v))))) b
       (both (R reSize a) (Both (R imSize b) ((Q a) + (Q b) = (Q v))) ra (both (R imSize b) ((Q a) + (Q b) = (Q v)) rb (sizes_add em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc f fin v r a b ra rb))))))
-    ((fst (snd (fst s))) imSize (size_in em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc (fn (x : X) => (ipart (f x))) (snd fin)))))
-    ((fst (snd (fst s))) reSize (size_in em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc (fn (x : X) => (rpart (f x))) (fst fin)))) ;
+    ((fst (snd (fst s))) imSize (size_part_in em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc (fn (x : X) => (ipart (f x))) (snd fin)))))
+    ((fst (snd (fst s))) reSize (size_part_in em Z complete X L I w rpart ipart join p G m B Q R s q cc un uc (fn (x : X) => (rpart (f x))) (fst fin)))) ;
 End ;
 End ;
 End ;
