@@ -1,0 +1,47 @@
+theory MKTD3;
+# Transitive classes, and what the axiom of infinity says about omega.
+use "nbg_limitation_of_size.mktd3";
+
+# Empty Class is Transitive: Tr(0).
+theorem proofEmptyIsTransitive : isTransClass(0) =
+  fold(
+    Lam (y : Class) =>
+      fn (hyInEmpty : y in 0) => Lam (z : Class) => fn (hzInY : z in y) => abort(proofEmptyClassNoElements[y] hyInEmpty, z in 0),
+    isTransClass(0));
+
+# Omega is a set.
+theorem proofOmegaIsSet : isSet(omega) = fst(pst_infinity);
+
+# The empty class is a member of omega.
+theorem proofZeroInOmega : 0 in omega =
+  let
+    val indUnfolded : 0 in omega /\ forall (y : Class). y in omega -> Succ(y) in omega =
+      unfold(snd(pst_infinity), 0 in omega /\ forall (y : Class). y in omega -> Succ(y) in omega)
+  in
+    fst(indUnfolded)
+  end;
+
+# Omega is closed under successors.
+theorem proofOmegaSuccClosed : forall (y : Class). y in omega -> Succ(y) in omega =
+  let
+    val indUnfolded : 0 in omega /\ forall (y : Class). y in omega -> Succ(y) in omega =
+      unfold(snd(pst_infinity), 0 in omega /\ forall (y : Class). y in omega -> Succ(y) in omega)
+  in
+    snd(indUnfolded)
+  end;
+
+# Successor Preserves Transitivity
+# Core von Neumann ordinal lemma: any transitive class has a transitive successor.
+theorem proofSuccPreservesTrans (x : Class) (hTrX : isTransClass(x)) : isTransClass(Successor(x)) =
+  let
+    val trUnfolded : forall (y1 : Class). y1 in x -> forall (z1 : Class). z1 in y1 -> z1 in x =
+      unfold(hTrX, forall (y1 : Class). y1 in x -> forall (z1 : Class). z1 in y1 -> z1 in x)
+  in
+    fold(
+      Lam (y : Class) =>
+        fn (hyInSucc : y in Successor(x)) =>
+          case snd(elim_in(hyInSucc)) of
+            inl hYInX => (Lam (z : Class) => fn (hZInY : z in y) => proofSubSucc[x, z] ((trUnfolded[y] hYInX)[z] hZInY))
+          | inr hYEqX => Lam (z : Class) => fn (hZInY : z in y) => proofSubSucc[x, z] rewrite(hYEqX, c. z in c, hZInY),
+      isTransClass(Successor(x)))
+  end;

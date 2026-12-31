@@ -1,0 +1,229 @@
+theory MKTD3;
+# Partial, linear and well-founded orders; bounds, suprema and infima; initial segments.
+use "nbg_quotients.mktd3";
+
+# Irreflexivity on domain class A.
+formula isIrreflexiveOn(A, R) = forall (x : Class). x in A -> ~([x, x] in R);
+
+# Antisymmetry of relation R.
+formula isAntisymmetricRel(R) = forall (x y : Class). [x, y] in R -> [y, x] in R -> x = y;
+
+# Asymmetry of relation R.
+formula isAsymmetricRel(R) = forall (x y : Class). [x, y] in R -> ~([y, x] in R);
+
+# Partial order (poset) on class A.
+formula isPartialOrderOn(A, R) = isRelBetween(A, A, R) /\ isReflexiveOn(A, R) /\ isAntisymmetricRel(R) /\ isTransitiveRel(R);
+
+# Strict partial order on class A.
+formula isStrictPartialOrderOn(A, R) = isRelBetween(A, A, R) /\ isIrreflexiveOn(A, R) /\ isTransitiveRel(R);
+
+# Connectedness / Totality of order R on class A.
+formula isTotalRelOn(A, R) = forall (x y : Class). x in A -> y in A -> [x, y] in R \/ [y, x] in R;
+
+# Linear (Total) order on class A.
+formula isLinearOrderOn(A, R) = isPartialOrderOn(A, R) /\ isTotalRelOn(A, R);
+
+# Strict trichotomy on class A.
+formula isStrictTrichotomousOn(A, R) = forall (x y : Class). x in A -> y in A -> [x, y] in R \/ x = y \/ [y, x] in R;
+
+# Strict linear order on class A.
+formula isStrictLinearOrderOn(A, R) = isStrictPartialOrderOn(A, R) /\ isStrictTrichotomousOn(A, R);
+
+# Chain C in ordered class (A, R).
+formula isChainIn(A, R, C) = (forall (z : Class). z in C -> z in A) /\ isTotalRelOn(C, R);
+
+# Upper bound of subclass S in class A under R.
+formula isUpperBound(A, R, S, U) = U in A /\ forall (x : Class). x in S -> [x, U] in R;
+
+# Lower bound of subclass S in class A under R.
+formula isLowerBound(A, R, S, L) = L in A /\ forall (x : Class). x in S -> [L, x] in R;
+
+# Maximal element of subclass S under R.
+formula isMaximalIn(R, S, M) = M in S /\ forall (x : Class). x in S -> [M, x] in R -> x = M;
+
+# Minimal element of subclass S under R.
+formula isMinimalIn(R, S, M) = M in S /\ forall (x : Class). x in S -> [x, M] in R -> x = M;
+
+# Greatest element of subclass S under R.
+formula isGreatestIn(R, S, G) = isUpperBound(S, R, S, G);
+
+# Least element of subclass S under R.
+formula isLeastIn(R, S, L) = isLowerBound(S, R, S, L);
+
+# Supremum (Least Upper Bound) of subclass S in class A under R.
+formula isSupremum(A, R, S, sup) = isUpperBound(A, R, S, sup) /\ forall (u : Class). isUpperBound(A, R, S, u) -> [sup, u] in R;
+
+# Infimum (Greatest Lower Bound) of subclass S in class A under R.
+formula isInfimum(A, R, S, inf) = isLowerBound(A, R, S, inf) /\ forall (l : Class). isLowerBound(A, R, S, l) -> [l, inf] in R;
+
+# Strict minimal element of subclass S under strict relation R.
+formula isStrictMinimalIn(R, S, M) = M in S /\ forall (x : Class). x in S -> ~([x, M] in R);
+
+# Well-founded relation on class A
+# Every non-empty subclass S of A has an R-strictly-minimal element.
+formula isWellFoundedOn(A, R) =
+  forall (s : Class).
+    (forall (z : Class). z in s -> z in A) -> (exists (w : Class). w in s) -> exists (m : Class). isStrictMinimalIn(R, s, m);
+
+# Strict Well-Ordering on class A.
+formula isWellOrderOn(A, R) = isStrictLinearOrderOn(A, R) /\ isWellFoundedOn(A, R);
+
+# Initial segment of class A under R determined by a0.
+class InitialSegment(A, R, a0) = { seg_elem | seg_elem in A /\ [seg_elem, a0] in R };
+
+# Partial Order is a Relation on A.
+theorem proofPartialOrderRelBetween (A R : Class) (hPO : isPartialOrderOn(A, R)) : isRelBetween(A, A, R) = fst(hPO);
+
+# Partial Order Reflexivity.
+theorem proofPartialOrderRefl (A R x : Class) (hPO : isPartialOrderOn(A, R)) (hXinA : x in A) : [x, x] in R =
+  fst(snd(hPO))[x] hXinA;
+
+# Partial Order Antisymmetry.
+theorem proofPartialOrderAntisym (A R x y : Class) (hPO : isPartialOrderOn(A, R)) (hXY : [x, y] in R) (hYX : [y, x] in R) :
+  x = y = fst(snd(snd(hPO)))[x, y] hXY hYX;
+
+# Partial Order Transitivity.
+theorem proofPartialOrderTrans (A R x y z : Class) (hPO : isPartialOrderOn(A, R)) (hXY : [x, y] in R) (hYZ : [y, z] in R) :
+  [x, z] in R = snd(snd(snd(hPO)))[x, y, z] hXY hYZ;
+
+# Strict Partial Order Irreflexivity.
+theorem proofStrictPartialOrderIrrefl (A R x : Class) (hSPO : isStrictPartialOrderOn(A, R)) (hXinA : x in A) (hXX : [x, x] in R) :
+  Bot = fst(snd(hSPO))[x] hXinA hXX;
+
+# Strict Partial Order Transitivity.
+theorem proofStrictPartialOrderTrans (A R x y z : Class) (hSPO : isStrictPartialOrderOn(A, R)) (hXY : [x, y] in R)
+    (hYZ : [y, z] in R) : [x, z] in R = snd(snd(hSPO))[x, y, z] hXY hYZ;
+
+# Strict Partial Order Asymmetry.
+theorem proofStrictPartialOrderAsym (A R x y : Class) (hSPO : isStrictPartialOrderOn(A, R)) (hXY : [x, y] in R)
+    (hYX : [y, x] in R) : Bot = fst(snd(hSPO))[x] fst(fst(hSPO)[x, y] hXY) (snd(snd(hSPO))[x, y, x] hXY hYX);
+
+# Linear Order is a Partial Order.
+theorem proofLinearOrderIsPartialOrder (A R : Class) (hLO : isLinearOrderOn(A, R)) : isPartialOrderOn(A, R) = fst(hLO);
+
+# Linear Order Connectedness / Totality.
+theorem proofLinearOrderTrichotomy (A R x y : Class) (hLO : isLinearOrderOn(A, R)) (hXinA : x in A) (hYinA : y in A) :
+  [x, y] in R \/ [y, x] in R = snd(hLO)[x, y] hXinA hYinA;
+
+# Chain Totality.
+theorem proofChainTotality (A R C x y : Class) (hChain : isChainIn(A, R, C)) (hXinC : x in C) (hYinC : y in C) :
+  [x, y] in R \/ [y, x] in R = snd(hChain)[x, y] hXinC hYinC;
+
+# Subclass of Linear Order is a Chain.
+theorem proofLinearOrderSubclassIsChain (A R C : Class) (hLO : isLinearOrderOn(A, R))
+    (hSub : forall (z : Class). z in C -> z in A) : isChainIn(A, R, C) =
+  let
+    val chainTot : isTotalRelOn(C, R) =
+      Lam (x y : Class) => fn (hXinC : x in C) (hYinC : y in C) => snd(hLO)[x, y] (hSub[x] hXinC) (hSub[y] hYinC)
+  in
+    pair(hSub, chainTot)
+  end;
+
+# Least Element is Minimal.
+theorem proofLeastIsMinimal (R S l : Class) (hAntisym : isAntisymmetricRel(R)) (hLeast : isLowerBound(S, R, S, l)) :
+  isMinimalIn(R, S, l) =
+  let
+    val minProof : forall (x : Class). x in S -> [x, l] in R -> x = l =
+      Lam (x : Class) => fn (hXinS : x in S) (hXLinR : [x, l] in R) => hAntisym[x, l] hXLinR (snd(hLeast)[x] hXinS)
+  in
+    pair(fst(hLeast), minProof)
+  end;
+
+# Greatest Element is Maximal.
+theorem proofGreatestIsMaximal (R S g : Class) (hAntisym : isAntisymmetricRel(R)) (hGreatest : isUpperBound(S, R, S, g)) :
+  isMaximalIn(R, S, g) =
+  let
+    val maxProof : forall (x : Class). x in S -> [g, x] in R -> x = g =
+      Lam (x : Class) => fn (hXinS : x in S) (hGXinR : [g, x] in R) => hAntisym[x, g] (snd(hGreatest)[x] hXinS) hGXinR
+  in
+    pair(fst(hGreatest), maxProof)
+  end;
+
+# Least Element is Unique.
+theorem proofLeastUnique (R S l1 l2 : Class) (hAntisym : isAntisymmetricRel(R)) (hL1 : isLowerBound(S, R, S, l1))
+    (hL2 : isLowerBound(S, R, S, l2)) : l1 = l2 = hAntisym[l1, l2] (snd(hL1)[l2] fst(hL2)) (snd(hL2)[l1] fst(hL1));
+
+# Greatest Element is Unique.
+theorem proofGreatestUnique (R S g1 g2 : Class) (hAntisym : isAntisymmetricRel(R)) (hG1 : isUpperBound(S, R, S, g1))
+    (hG2 : isUpperBound(S, R, S, g2)) : g1 = g2 = hAntisym[g1, g2] (snd(hG2)[g1] fst(hG1)) (snd(hG1)[g2] fst(hG2));
+
+# Supremum is Unique.
+theorem proofSupremumUnique (A R S s1 s2 : Class) (hAntisym : isAntisymmetricRel(R)) (hSup1 : isSupremum(A, R, S, s1))
+    (hSup2 : isSupremum(A, R, S, s2)) : s1 = s2 = hAntisym[s1, s2] (snd(hSup1)[s2] fst(hSup2)) (snd(hSup2)[s1] fst(hSup1));
+
+# Infimum is Unique.
+theorem proofInfimumUnique (A R S i1 i2 : Class) (hAntisym : isAntisymmetricRel(R)) (hInf1 : isInfimum(A, R, S, i1))
+    (hInf2 : isInfimum(A, R, S, i2)) : i1 = i2 = hAntisym[i1, i2] (snd(hInf2)[i1] fst(hInf1)) (snd(hInf1)[i2] fst(hInf2));
+
+# Greatest Element is a Supremum.
+theorem proofGreatestIsSupremum (A R S g : Class) (hSub : forall (z : Class). z in S -> z in A)
+    (hGreatest : isUpperBound(S, R, S, g)) : isSupremum(A, R, S, g) =
+  let
+    val leastUB : forall (u : Class). isUpperBound(A, R, S, u) -> [g, u] in R =
+      Lam (u : Class) => fn (hUB : isUpperBound(A, R, S, u)) => snd(hUB)[g] fst(hGreatest)
+  in
+    pair(pair(hSub[g] fst(hGreatest), snd(hGreatest)), leastUB)
+  end;
+
+# Least Element is an Infimum.
+theorem proofLeastIsInfimum (A R S l : Class) (hSub : forall (z : Class). z in S -> z in A) (hLeast : isLowerBound(S, R, S, l)) :
+  isInfimum(A, R, S, l) =
+  let
+    val greatestLB : forall (u : Class). isLowerBound(A, R, S, u) -> [u, l] in R =
+      Lam (u : Class) => fn (hLB : isLowerBound(A, R, S, u)) => snd(hLB)[l] fst(hLeast)
+  in
+    pair(pair(hSub[l] fst(hLeast), snd(hLeast)), greatestLB)
+  end;
+
+# Strict Minimal Element Belongs to Subclass.
+theorem proofStrictMinInSubclass (R S m : Class) (hMin : isStrictMinimalIn(R, S, m)) : m in S = fst(hMin);
+
+# Strict Minimal Element Non-Precedence.
+theorem proofStrictMinNotRel (R S m x : Class) (hMin : isStrictMinimalIn(R, S, m)) (hXinS : x in S) (hXMinR : [x, m] in R) : Bot =
+  snd(hMin)[x] hXinS hXMinR;
+
+# Well-Ordering is Strict Linear Order.
+theorem proofWellOrderIsStrictLinear (A R : Class) (hWO : isWellOrderOn(A, R)) : isStrictLinearOrderOn(A, R) = fst(hWO);
+
+# Well-Ordering is Well-Founded.
+theorem proofWellOrderIsWellFounded (A R : Class) (hWO : isWellOrderOn(A, R)) : isWellFoundedOn(A, R) = snd(hWO);
+
+# Non-Empty Subclass under Well-Ordering Has Minimal Element.
+theorem proofWellOrderNonEmptyHasMin (A R S : Class) (hWO : isWellOrderOn(A, R)) (hSub : forall (z : Class). z in S -> z in A)
+    (hNonEmpty : exists (w : Class). w in S) : exists (m : Class). isStrictMinimalIn(R, S, m) = snd(hWO)[S] hSub hNonEmpty;
+
+# Initial Segment Member Introduction.
+theorem proofInitialSegmentMemberIntro (A R a0 x : Class) (hSetX : isSet(x)) (hXinA : x in A) (hXAinR : [x, a0] in R) :
+  x in InitialSegment(A, R, a0) = intro_in(x in InitialSegment(A, R, a0), hSetX, pair(hXinA, hXAinR));
+
+# Initial Segment Member Elimination.
+theorem proofInitialSegmentMemberElim (A R a0 x : Class) (hInSeg : x in InitialSegment(A, R, a0)) : x in A /\ [x, a0] in R =
+  snd(elim_in(hInSeg));
+
+# Initial Segment is Subclass of A.
+theorem proofInitialSegmentIsSubclass (A R a0 z : Class) (hZinSeg : z in InitialSegment(A, R, a0)) : z in A =
+  fst(proofInitialSegmentMemberElim[A, R, a0, z] hZinSeg);
+
+# Initial Segment Downward Closed.
+theorem proofInitialSegmentDownwardClosed (A R a0 x y : Class) (hTrans : isTransitiveRel(R)) (hSetY : isSet(y))
+    (hXinSeg : x in InitialSegment(A, R, a0)) (hYinA : y in A) (hYXinR : [y, x] in R) : y in InitialSegment(A, R, a0) =
+  let
+    val yAinR : [y, a0] in R = hTrans[y, x, a0] hYXinR snd(proofInitialSegmentMemberElim[A, R, a0, x] hXinSeg)
+  in
+    proofInitialSegmentMemberIntro[A, R, a0, y] hSetY hYinA yAinR
+  end;
+
+# Element is Not in Its Own Initial Segment under Irreflexive Order.
+theorem proofInitialSegmentIrreflSelf (A R a0 : Class) (hIrrefl : isIrreflexiveOn(A, R)) (hA0inA : a0 in A)
+    (hA0inSeg : a0 in InitialSegment(A, R, a0)) : Bot =
+  hIrrefl[a0] hA0inA snd(proofInitialSegmentMemberElim[A, R, a0, a0] hA0inSeg);
+
+# Initial Segment Monotonicity under Transitive Order.
+theorem proofInitialSegmentMonotone (A R a0 b0 : Class) (hTrans : isTransitiveRel(R)) (hA0inA : a0 in A) (hB0inA : b0 in A)
+    (hA0B0inR : [a0, b0] in R) (z : Class) (hZinSegA : z in InitialSegment(A, R, a0)) : z in InitialSegment(A, R, b0) =
+  let
+    val conjA : z in A /\ [z, a0] in R = proofInitialSegmentMemberElim[A, R, a0, z] hZinSegA
+    val zB0inR : [z, b0] in R = hTrans[z, a0, b0] snd(conjA) hA0B0inR
+  in
+    proofInitialSegmentMemberIntro[A, R, b0, z] fst(elim_in(hZinSegA)) fst(conjA) zB0inR
+  end;
