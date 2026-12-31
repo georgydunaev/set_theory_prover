@@ -18,8 +18,6 @@ open normed_signs K ;
 
 Schema since_time (T a v : Scalar) (h : T + a < v) : a < v - T :=
   (flt_eq (calc T + a - T = a by algebra) refl (flt_add (-T) h)) ;
-Schema until_time (T b v : Scalar) (h : v < T + b) : v - T < b :=
-  (flt_eq refl (calc T + b - T = b by algebra) (flt_add (-T) h)) ;
 Schema above_far_end (a s q r : Scalar) (h : q <= s - a) (l : |r| < q) : a < s + r :=
   (flt_eq (calc a - s + s = a by algebra) (calc r + s = s + r by algebra)
     (flt_add (fle_lt_trans (below_moved h) (fst (zero_ball_time l))))) ;
@@ -59,7 +57,7 @@ Schema points_of_geodesic (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0
         (v. d. (exists_elim (m. q. (exists_intro m
           (both q
             (fn (z : M) (k : (AtPlace K M E I (i. c i) a z (Y (v - T)))) => (one_point_at irr g k q)))))
-          (point_with_place irr (i. c i) a (fst (geo (v - T) (since_time (fst d)) (until_time (snd d))))))))
+          (point_with_place irr (i. c i) a (fst (geo (v - T) (since_time (fst d)) (time_step_right (snd d))))))))
     show (Exists (f : (Pi (t : Scalar) -> M)) * (Forall (v : Scalar) (i : T + al < v) (j : v < T + be) ->
       (AtPlace K M E I (i. c i) a (f v) (Y (v - T))))) with f by (fn (v : Scalar) (i : T + al < v) (j : v < T + be) =>
       (w v (both i j)))
@@ -72,7 +70,7 @@ Schema points_near_time (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0) 
   proof
     let s := (v - T)
     have sa : al < s by since_time i
-    have sb : s < be by until_time j
+    have sb : s < be by time_step_right j
     obtain (q : Scalar) where q0 : 0 < q and qa : q <= s - al and qb : q <= be - s by
       (smaller_above (fsub_pos sa) (fsub_pos sb))
     have part : (IsGeodesic K E (codomainOf (c a)) (acceleration K E (G a)) (laterBy K E Y s) (laterBy K E U s) (-q) q) by

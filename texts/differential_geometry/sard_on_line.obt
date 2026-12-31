@@ -282,8 +282,6 @@ End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema low_from_abs (x N : Scalar) (h : |x| <= N) : -N <= x :=
-  (fle_eq refl (calc -(-x) = x by algebra) (fle_neg (fle_trans (fneg_le_abs x) h))) ;
 Schema first_below_more (a b c m : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (c0 : 0 <= c) (h : a + (b + c) <= m) : a <= oneMore K m :=
   (le_from
     (fle_add_both h (fle_add_both (fst (fzero_lt_one K)) (fle_add_both b0 c0)))
@@ -334,7 +332,7 @@ Schema level_in_cell (N q x : Scalar) (l : LevelPoint K W f N x) (e : f x = q) :
   (vpair K (fieldNormed K) (fieldNormed K) (-N) (N + N)) q :=
   (exists_intro x
     (both
-      (both (low_from_abs (fst (snd l)))
+      (both (low_of_abs (fst (snd l)))
         (fle_trans (fle_trans fle_abs (fst (snd l))) (fle_of_eq (calc N = -N + (N + N) by algebra))))
       (both l e))) ;
 Schema level_found (n : Nat) (q x d C : Scalar) (p : Both (Both (W x) (IsCriticalPoint K (fieldNormed K) f x)) (f x = q)) (d0 : 0 < d) (C0 : 0 < C)

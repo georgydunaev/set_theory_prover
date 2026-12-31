@@ -356,10 +356,10 @@ Schema atlas_of_readings (cover : Covers P A (a. D a)) (change : SmoothBetween K
   : SmoothChartAtlas K P E A (a. (mkChart P (normSpace K E) (D a) (allPoints K E)
   (fn (s : Part P (D a)) => (point (normSpace K E) (allPoints K E) ((r a) s) (refl ((r a) s)))) (g a) (bij a))) :=
   (both
-    (fn (a : A) => whole_space_is_open)
+    (fn (a : A) => all_points_open)
     (both cover change)) ;
 Schema reading_codomain (a : A) : Open (normSpace K E) (codomainOf (mkChart P (normSpace K E) (D a) (allPoints K E)
-  (fn (s : Part P (D a)) => (point (normSpace K E) (allPoints K E) ((r a) s) (refl ((r a) s)))) (g a) (bij a))) := (whole_space_is_open E) ;
+  (fn (s : Part P (D a)) => (point (normSpace K E) (allPoints K E) ((r a) s) (refl ((r a) s)))) (g a) (bij a))) := (all_points_open E) ;
 Schema reading_domain (a : A) (p : P) (h : (D a) p) : (domainOf (mkChart P (normSpace K E) (D a) (allPoints K E)
   (fn (s : Part P (D a)) => (point (normSpace K E) (allPoints K E) ((r a) s) (refl ((r a) s)))) (g a) (bij a))) p := h ;
 

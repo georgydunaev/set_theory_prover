@@ -287,7 +287,7 @@ Schema later_time_slope (a u : Scalar) : HasSlopeAt K (fieldNormed K) (fn (t : S
   (slope_value (slope_minus finite_like_field (own_slope u) (constant_slope K (fieldNormed K) a u)) (calc 1 - 0 = 1 by algebra)) ;
 Schema slope_later (f : Path K (fieldNormed K)) (a u m : Scalar) (k : HasSlopeAt K (fieldNormed K) f (u - a) m) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => f (t - a)) u m :=
   (slope_value
-    (slope_through K (fieldNormed K) (fieldNormed K) f (fn (t : Scalar) => t - a) u (multiples K (fieldNormed K) m) k (snd (multiples_bounded_map K (fieldNormed K) m)) 1 later_time_slope) (calc 1 * m = m by algebra)) ;
+    (slope_through K (fieldNormed K) (fieldNormed K) f (fn (t : Scalar) => t - a) u (multiples K (fieldNormed K) m) k (snd (line_bounded_linear K (fieldNormed K) m)) 1 later_time_slope) (calc 1 * m = m by algebra)) ;
 Schema sine_from_angle (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si) (w a : Scalar) (w0 : w ≠ 0) : IsSineFrom K (w * w) a (fn (t : Scalar) => inv w * Si (w * (t - a))) (fn (t : Scalar) => Co (w * (t - a))) :=
   proof show (Both (Both (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => inv w * Si (w * (t - a))) u (Co (w * (u - a)))) (Forall (u : Scalar) -> HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => Co (w * (t - a))) u ((-(w * w)) * (inv w * Si (w * (u - a))))))
       (Both (inv w * Si (w * (a - a)) = 0) (Co (w * (a - a)) = 1)))

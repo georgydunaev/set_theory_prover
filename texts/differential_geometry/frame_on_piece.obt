@@ -11,6 +11,14 @@
 use "frame_pieces.obt";
 use "endless_geodesics.obt";
 
+Section (K : OrderedField) ;
+open normed_signs K ;
+
+Schema cancelled_by_inverse (D L : Scalar) (D0 : 0 < D) : inv D * (D * L) = L :=
+  (calc inv D * (D * L) = D * inv D * L by algebra = 1 * L by finv_right (fpos_ne_zero D0) = L by algebra) ;
+
+End ;
+
 Section (K : OrderedField) (E : NormedSpace K) (W : Sets (el (vecs E))) (g : (Pi (x v w : (el (vecs E))) -> (rel (ring K)))) (G : ConnectionMap K E) ;
 open normed_signs K ;
 
@@ -83,7 +91,7 @@ Schema run_primitive (p D : Scalar) (D0 : 0 < D) : IsIntegral K (fn (t : Scalar)
         (fn (t : Scalar) => D * (rescaledVelocity K (fieldNormed K) (laterBy K (fieldNormed K) ps p) D) t) 0 1
         (fn (u : Scalar) (i : 0 <= u) (j : u <= 1) => scaled_slope_at D (run_slope dP p D u))
         (smooth_is_tame em complete interval_is_open
-          (unit_times_within (flt_eq refl group_neg_zero (flt_neg (fzero_lt_one K)))
+          (unit_times_inside (flt_eq refl group_neg_zero (flt_neg (fzero_lt_one K)))
           (flt_eq gzero_left refl (flt_add 1 (fzero_lt_one K))))
           (smooth_times
             (smooth_constant K (fieldNormed K) (fieldNormed K) (interval K (-1) (1 + 1)) D) (run_rate_smooth sp p D0 (-1) (1 + 1))))) ;
@@ -114,11 +122,9 @@ Schema bends_from_same (x x1 w w1 y y1 v v1 : Vec E) (D J : Scalar) (ex : x =_E 
   (transport (z. (PieceBends K E W g G x1 w1 y1 z D J)) ev
     (transport (z. (PieceBends K E W g G x1 w1 z v D J)) ey
     (transport (z. (PieceBends K E W g G x1 z y v D J)) ew (transport (z. (PieceBends K E W g G z w y v D J)) ex h)))) ;
-Schema cancelled_by_inverse (D L : Scalar) (D0 : 0 < D) : inv D * (D * L) = L :=
-  (calc inv D * (D * L) = D * inv D * L by algebra = 1 * L by finv_right (fpos_ne_zero D0) = L by algebra) ;
 Schema bound_divided (D L I e z : Scalar) (D0 : 0 < D) (h : D * L <= D * D + half * (I + D * e) * z) : L <= D + half * ((inv D * I + e) * z) :=
-  (fle_eq (cancelled_by_inverse W g G D0)
-    (cancelled_by_inverse W g G D0)
+  (fle_eq (cancelled_by_inverse D0)
+    (cancelled_by_inverse D0)
     (fmul_le (fst (finv_pos D0))
       (transport (w. D * L <= w)
     (calc D * D + half * (I + D * e) * z = D * D + half * (1 * I + D * e) * z by algebra = D * D + half * (D * inv D * I + D * e) * z by sym
@@ -283,7 +289,7 @@ Schema piece_total (m : Nat) (I : (Pi (i : Nat) -> Scalar)) (h : sumOver Group m
   (fn (i : Nat) => inv D * I i) <= Ps (p + D) - Ps p :=
   (fle_eq
     (eq_sym (((scaled_sums K m) (inv D)) I))
-    (cancelled_by_inverse W g G D0) (fmul_le (fst (finv_pos D0)) h)) ;
+    (cancelled_by_inverse D0) (fmul_le (fst (finv_pos D0)) h)) ;
 Schema piece_frames (m : Nat) (b : (Pi (i : Nat) -> Vec E)) (ob : IsOrthonormalBasis K E (g (Z 0)) m b) :
   (Exists (b' : (Pi (i : Nat) -> Vec E)) (J : (Pi (i : Nat) -> Scalar)) * Both (IsOrthonormalBasis K E (g (Z D)) m b')
   (Both (sumOver Group m J <= Ps (p + D) - Ps p) (Forall (i : Nat) (l : IndexBelow i m) ->

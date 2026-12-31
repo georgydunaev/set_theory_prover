@@ -24,8 +24,6 @@ Schema weighted_three_linear (E : NormedSpace K) (L M N : Fun K E (fieldNormed K
   (m : IsLinear K E (fieldNormed K) M) (n : IsLinear K E (fieldNormed K) N) : IsLinear K E (fieldNormed K) (fn (v : Vec E) => a * L v + b * M v + c * N v) :=
   (weighted_linear (weighted_linear
     (linear_compose (multiple_linear_at a) l) m b) n c) ;
-Schema pair_map_value (E F G : NormedSpace K) (L : Fun K E F) (M : Fun K E G) (v : Vec E) : Id (Vec (normedProduct K F G)) ((pairMap K E F G L M) v)
-  (vpair K F G (L v) (M v)) := refl ;
 # The coordinates v_0, v_1 and v_2 of a triple v.
 # Example: for v = (1, (2, 3)) the coordinate v_1 is 2.
 abbrevTerm coordinateA : Fun K (numberTriples K) (fieldNormed K) := firstMap K (fieldNormed K) (numberPlane K) ;
@@ -71,9 +69,9 @@ Schema matrix_value (a b c d e f g h i x0 x1 x2 : Scalar) : Id (Vec (numberTripl
   (triple K (a * x0 + b * x1 + c * x2) (d * x0 + e * x1 + f * x2) (g * x0 + h * x1 + i * x2)) :=
   (eq_trans
     (eq_trans
-      pair_map_value
+      pair_value
       (eq_map (z. vpair K (fieldNormed K) (numberPlane K) ((rowMap K a b c) (triple K x0 x1 x2)) z)
-        (pair_map_value (rowMap K d e f) (rowMap K g h i) (triple K x0 x1 x2))))
+        (pair_value (rowMap K d e f) (rowMap K g h i) (triple K x0 x1 x2))))
     (same_triples (row_value a b c x0 x1 x2) (row_value d e f x0 x1 x2)
       (row_value g h i x0 x1 x2))) ;
 # v_0 w_0 + kap (v_1 w_1 + v_2 w_2)

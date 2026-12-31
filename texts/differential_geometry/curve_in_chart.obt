@@ -87,7 +87,7 @@ Schema path_stays (S : Sets (Vec E)) (oS : IsNormOpen K E S) (X : Path K E) (s :
   (exists_elim (e. u. (exists_elim (d. w. (exists_intro d
     (both (fst w)
       (fn (t : Scalar) (l : |t - s| < d) => ((snd u) (X t)) ((snd w) t l)))))
-    ((map_derivative_continuous h (snd (multiples_bounded_map v))) e (fst u)))) (oS (X s) i)) ;
+    ((map_derivative_continuous h (snd (line_bounded_linear v))) e (fst u)))) (oS (X s) i)) ;
 
 End ;
 

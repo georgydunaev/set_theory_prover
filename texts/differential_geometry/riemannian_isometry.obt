@@ -47,7 +47,7 @@ open normed_signs K ;
 
 Schema minus_scaled_slope (f : Path K (fieldNormed K)) (i t m : Scalar) (h : HasSlopeAt K (fieldNormed K) f t m) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => -(i * f t)) t (-(i * m)) :=
   (slope_value K (fieldNormed K) (fn (t : Scalar) => -(i * f t)) t ((-i) * m) (-(i * m))
-    (derivative_same (whole_space_is_open (fieldNormed K))
+    (derivative_same (all_points_open (fieldNormed K))
       (fn (t : Scalar) (w : (allPoints K (fieldNormed K)) t) => (calc (-i) * f t = -(i * f t) by algebra)) refl (scaled_slope_at (-i) h))
     (calc (-i) * m = -(i * m) by algebra)) ;
 Schema small_time (d t : Scalar) (i : (interval K (-d) d) t) : |t - 0| < d :=
@@ -130,7 +130,7 @@ Schema early_times : (Exists (d : Scalar) * Both (0 < d) (Forall (t : Scalar) (i
           (fn (t : Scalar) (i : (interval K (-d) d) t) =>
             (both (((snd h) t) (flt_le_trans (small_time i) (fst (snd h3))))
               (((snd h1) (c t)) (((snd h2) t) (flt_le_trans (small_time i) (snd (snd h3))))))))))
-      (smaller_of_two E (fst h) (fst h2))))
+      (smaller_above (fst h) (fst h2))))
       (((slope_continuous (fst (snd ((geo 0) z)))) e1) (fst h1))))
       (((fst (fst (fst iso))) (c 0)) i0)))
     (((interval_is_open a b) 0) z)) ;
@@ -266,7 +266,7 @@ Schema sheet_stays (neg : HasNegativeRest K E B r) (x0 : Vec E) (x00 : (B x0) x0
       (l. (transport (z. 0 < (B x0) (c z)) (calc 0 - (0 - t) = t by algebra)
           (positive_if_never_zero em K complete (fn (s : Scalar) => (B x0) (c (0 - s))) (0 - t) (fsub_nonneg l)
             (fn (s : Scalar) (k : 0 <= s) (n : s <= 0 - t) => (slope_continuous
-                (slope_through K (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => (B x0) (c s)) (fn (s : Scalar) => 0 - s) s (multiples K (fieldNormed K) ((B x0) (v (0 - s)))) (product_with_point em complete hE mt geo x0 (turned_time_in em complete hE mt r0 z j k n)) (snd (multiples_bounded_map K (fieldNormed K) ((B x0) (v (0 - s))))) (0 - 1) (time_turned em complete hE mt r0))))
+                (slope_through K (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => (B x0) (c s)) (fn (s : Scalar) => 0 - s) s (multiples K (fieldNormed K) ((B x0) (v (0 - s)))) (product_with_point em complete hE mt geo x0 (turned_time_in em complete hE mt r0 z j k n)) (snd (line_bounded_linear K (fieldNormed K) ((B x0) (v (0 - s))))) (0 - 1) (time_turned em complete hE mt r0))))
             (fn (s : Scalar) (k : 0 <= s) (n : s <= 0 - t) => (sheet_never_zero em complete hE mt r0 neg x00 (fst ((geo (0 - s)) (turned_time_in em complete hE mt r0 z j k n)))))
             (transport (z. 0 < (B x0) (c z)) (calc 0 = 0 - 0 by algebra) (snd i)))))
       (fle_total 0 t))) ;

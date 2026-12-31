@@ -40,8 +40,6 @@ Schema loop_on_circle (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs 
 abbrevTerm circleLoop (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) : (Pi (x : Scalar) -> pt (circleSpace K)) :=
   (fn (t : Scalar) => (point (normSpace K (normedProduct K (fieldNormed K) (fieldNormed K))) (onCircle K) ((circlePath K Co Si 1) t)
     (loop_on_circle K Co Si cs t))) ;
-Schema near_both_sides (t d y : Scalar) (h : t - d < y) (k : y < t + d) : |y - t| < d :=
-  (((interval_ball t d) y) (both h k)) ;
 Schema circle_loop_continuous (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) (t : Scalar) : IsContinuousAt K (circleSpace K)
   (circleLoop K Co Si cs) t :=
   (fn (V : Sets (pt (circleSpace K))) (o : Open (circleSpace K) V) (v : V ((circleLoop K Co Si cs) t)) =>
@@ -52,7 +50,7 @@ Schema circle_loop_continuous (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)
      (both
      (both (fbelow (fst n)) (fabove (fst n)))
       (fn (y : Scalar) (h : t - d < y) (m : y < t + d) => ((snd ((snd k) ((circleLoop K Co Si cs) y)))
-        (((snd b) ((circlePath K Co Si 1) y)) (((snd n) y) (near_both_sides h m)))))))))
+        (((snd b) ((circlePath K Co Si 1) y)) (((snd n) y) (near_time h m)))))))))
       (((slope_continuous (circle_slope cs 1 t)) e) (fst b))))
       (((fst k) ((circlePath K Co Si 1) t)) ((fst ((snd k) ((circleLoop K Co Si cs) t))) v)))) o)) ;
 End ;

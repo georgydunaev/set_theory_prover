@@ -10,7 +10,7 @@
 #   complex_scalars           the complex plane over an ordered field K is a field that acts as in scalar_actions.obt
 #   complex_projective_space  the set of the complex lines through 0 in F^n x F is a manifold with the model space F^n
 #   projective_space          the same for the lines over K itself: the real projective space of dimension n
-#   pairs_have_parts, pairs_go_by_parts, pairs_are_complex, pairs_finite, pairs_basis
+#   pairs_have_parts, pairs_go_by_parts, pairs_are_complex, plane_is_finite, pairs_basis
 #                             the pairs over K satisfy all premises about F in complex_projective_space
 #
 # [WHY] The complex plane F is given by its two parts and not as K x K: with the pairs written out, the checker computes both sides of each equation and
@@ -382,8 +382,6 @@ Schema pairs_have_parts : HasTwoParts K (normedProduct K (fieldNormed K) (fieldN
 Schema pairs_scalars : IsScalarField K (normedProduct K (fieldNormed K) (fieldNormed K)) (planeProduct K) (planeOne K) (planeInverse K) :=
   (complex_scalars pairs_have_parts pairs_go_by_parts
   (pairs_are_complex K)) ;
-Schema pairs_finite : FiniteLike K (normedProduct K (fieldNormed K) (fieldNormed K)) :=
-  (finite_like_product finite_like_field finite_like_field) ;
 Schema pairs_basis (basis : CountableBasis (orderSpace K)) : CountableBasis (normSpace K (normedProduct K (fieldNormed K) (fieldNormed K))) :=
   (product_basis (field_basis basis) (field_basis basis)) ;
 

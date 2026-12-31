@@ -279,8 +279,6 @@ open normed_signs K ;
 
 Schema quotient_times (p d : Scalar) (d0 : 0 < d) : p * inv d * d = p :=
   (calc p * inv d * d = p * (d * inv d) by algebra = p * 1 by finv_right (fpos_ne_zero d0) = p by algebra) ;
-Schema inverse_cancels (s d : Scalar) (s0 : 0 < s) : inv s * (s * d) = d :=
-  (calc inv s * (s * d) = s * inv s * d by algebra = 1 * d by finv_right (fpos_ne_zero s0) = d by algebra) ;
 Schema squares_to_length (s d w p : Scalar) (e : w * d = p) (p0 : 0 <= p) (h : s * s <= w * w) : s * d <= p :=
   (bound_of_squares p0 (transport (z. s * s * (d * d) <= z * z) e
     (fle_eq (calc d * d * (s * s) = s * s * (d * d) by algebra)
@@ -323,7 +321,7 @@ Schema all_in_one_ball (j : IsJoined K M (ManifoldPiece K M E I (i. c i) g) (fn 
   (both refl
     (exists_elim (L. wz. (exists_elim (d. di. (exists_intro d
       (both di
-      (fle_eq (inverse_cancels s0) refl
+      (fle_eq (cancelled_by_inverse s0) refl
       (fmul_le (fst (finv_pos s0)) (distance_bound_on_manifold K pr M E I
       (i. c i) g G rm lk rays GG m0 e0 w0 l0 s rb s0 Co Si h pi p x d di))))))
       (distance_exists em complete (manifold_pieces_fair em complete gm) wz)))

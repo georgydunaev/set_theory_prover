@@ -32,20 +32,18 @@ open normed_signs K ;
 Schema scaled_strictly (e a b : Scalar) (e0 : 0 < e) (l : a < b) : e * a < e * b :=
   (flt_eq (calc 0 + e * a = e * a by algebra) (calc e * (b - a) + e * a = e * b by algebra)
     (flt_add (fmul_pos e0 (flt_eq (calc a + (-a) = 0 by algebra) refl (flt_add (-a) l))))) ;
-Schema scaled_strictly_back (e a b : Scalar) (e0 : 0 < e) (l : e * a <= e * b) : a <= b :=
-  (fle_of_not_lt (fn (n : b < a) => flt_not_le (scaled_strictly e0 n) l)) ;
 Schema summand_below (p q s : Scalar) (p0 : 0 <= p) (e : p + q = s) : q <= s :=
   (fle_eq (calc 0 + q = q by algebra) e (fle_add q p0)) ;
 Schema square_part (r k : Scalar) (r0 : 0 < r) : 0 <= r * (k * k) := (fmul_nonneg (fst r0) fsquare_nonneg) ;
 Schema energy_positive (r k e h : Scalar) (r0 : 0 < r) (e0 : 0 < e) (q : r * (k * k) + e * (h * h) = e * (r * r)) : h * h <= r * r :=
-  (scaled_strictly_back e0 (summand_below (square_part r0) q)) ;
+  (fdivide_le e0 (summand_below (square_part r0) q)) ;
 Schema energy_turned (r k e h : Scalar) (q : r * (k * k) + e * (h * h) = e * (r * r)) : r * (k * k) + (-e) * (r * r) = (-e) * (h * h) :=
   (eq_trans (calc r * (k * k) + (-e) * (r * r) = r * (k * k) - e * (r * r) by algebra)
     (eq_trans
       (eq_map (z. r * (k * k) - z) (eq_sym q))
       (calc r * (k * k) - (r * (k * k) + e * (h * h)) = (-e) * (h * h) by algebra))) ;
 Schema energy_negative (r k e h : Scalar) (r0 : 0 < r) (e0 : 0 < -e) (q : r * (k * k) + e * (h * h) = e * (r * r)) : r * r <= h * h :=
-  (scaled_strictly_back e0 (summand_below (square_part r0) (energy_turned q))) ;
+  (fdivide_le e0 (summand_below (square_part r0) (energy_turned q))) ;
 Schema energy_zero (r k e h : Scalar) (r0 : 0 < r) (e0 : e = 0) (q : r * (k * k) + e * (h * h) = e * (r * r)) : k = 0 :=
   (fsquare_zero (fmul_zero (fpos_ne_zero r0)
       (eq_trans (calc r * (k * k) = r * (k * k) + 0 * (h * h) by algebra)
@@ -82,7 +80,7 @@ Schema form_symmetric (x y : Vec E) : (B x) y = (B y) x := (metric_symmetric K E
 Schema form_multiple (x y : Vec E) (n : Scalar) : (B x) (n \Scaling_E y) = n * ((B x) y) := (((snd (fst (form_linear hE mt x))) n) y) ;
 Schema form_product_slope (X Y : Path K E) (t : Scalar) (y z : Vec E) (hX : HasSlopeAt K E X t y) (hY : HasSlopeAt K E Y t z)
     : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => (B (X t)) (Y t)) t (0 + (B y) (Y t) + (B (X t)) z) :=
-  (metric_slope K E hE (allPoints K E) whole_space_is_open (fn (x : Vec E) => B) (fst (fst mt)) (snd (fst mt)) (fn (t : Scalar) => 0_E) X Y t refl 0_E y z
+  (metric_slope K E hE (allPoints K E) all_points_open (fn (x : Vec E) => B) (fst (fst mt)) (snd (fst mt)) (fn (t : Scalar) => 0_E) X Y t refl 0_E y z
     constant_slope hX hY 0 (constant_slope K (fieldNormed K) ((B (X t)) (Y t)) t)) ;
 # a function that is constant on ]a, b[ has the slope 0 there
 Schema fixed_value_slope (f : Path K (fieldNormed K)) (d a b t p : Scalar) (i : (interval K a b) t) (e : (Forall (t : Scalar) (i : (interval K a b) t) -> f t = d))

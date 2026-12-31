@@ -126,7 +126,7 @@ Schema short_between_geodesics (xi P : Path K E) (rx : HasRate K E (interval K a
     have smX : SmoothIn K E W S X X1 by geodesic_smooth_in hE oW hG (snd gX)
     have smY : SmoothIn K E W S Y Y1 by geodesic_smooth_in hE oW hG (snd gY)
     have vg : IsVariedGeodesic K E g G (interval K a b) c c1 xi P r by
-      (both (both (both (snd (fst sm)) (unit_times_within a0 b1)) (both hc geo)) (both (both rx (both r0 sp)) (both pa0 pa1)))
+      (both (both (both (snd (fst sm)) (unit_times_inside a0 b1)) (both hc geo)) (both (both rx (both r0 sp)) (both pa0 pa1)))
     have mv : EndsMoveOnGeodesics K E G S X X1 Y Y1 by
       (both (both (snd (fst smX)) at0)
         (both (both (geodesic_has_velocity (snd gX)) (geodesic_velocity_parallel (snd gX)))
@@ -164,7 +164,7 @@ Schema across_same (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alongC
   (-(inv (r * r) * ((g (c 0)) (V 0)) (c1 0))) = -(inv (r * r) * ((g (c t)) (V t)) (c1 t)) :=
   (eq_map (y. -(inv (r * r) * y))
     (products_constant em complete hE oW lc (snd (snd sm)) hc hV geo
-      ((((unit_times_within a0 b1) 0) fle_refl) (fst (fzero_lt_one K))) i)) ;
+      ((((unit_times_inside a0 b1) 0) fle_refl) (fst (fzero_lt_one K))) i)) ;
 Schema across_field (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alongCurve K E G c c1) V) (t : Scalar) (i : (interval K a b) t) :
   fieldAcross V t =_E
   (f t \Scaling_E acrossPart K E (g (c t)) (inv (r * r)) (V t) (c1 t)) :=
@@ -175,9 +175,9 @@ Schema across_ends (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alongC
     ((g (c t)) (f t \Scaling_E acrossPart K E (g (c t)) (inv (r * r)) (V t) (c1 t))) (c1 t) by
     (eq_map (y. ((g (c t)) y) (c1 t))
     (across_field pr hE rc gp sr hV
-    ((((unit_times_within a0 b1) t) i) j)))
-    = 0 by (multiple_is_orthogonal (metric_rules (fst lc) (((snd (snd sm)) t) ((((unit_times_within a0 b1) t) i) j)))
-        (across_is_orthogonal (metric_rules (fst lc) (((snd (snd sm)) t) ((((unit_times_within a0 b1) t) i) j))) (inverse_square_one r0 (((sp t) i) j))))) ;
+    ((((unit_times_inside a0 b1) t) i) j)))
+    = 0 by (multiple_is_orthogonal (metric_rules (fst lc) (((snd (snd sm)) t) ((((unit_times_inside a0 b1) t) i) j)))
+        (across_is_orthogonal (metric_rules (fst lc) (((snd (snd sm)) t) ((((unit_times_inside a0 b1) t) i) j))) (inverse_square_one r0 (((sp t) i) j))))) ;
 Schema across_smooth (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alongCurve K E G c c1) V) : IsSmooth K (fieldNormed K) E (interval K a b)
   (across V) :=
   (follower_smooth hE (snd (fst sm)) (along_curve_family hE sm hG) (fn (x : Scalar) (h : (interval K a b) x) => h)
@@ -196,10 +196,10 @@ Schema across_index (V : Path K E) (hV : FollowsMaps K E (interval K a b) (along
   (acrossIndex K E g G GG c c1 r f f1 V) 0 1 I :=
   (integral_same
     (fn (t : Scalar) (l : 0 <= t) (l' : t <= 1) =>
-      (index_at_point em complete hE oW lc hG dG (((snd (snd sm)) t) ((((unit_times_within a0 b1) t) l) l'))
+      (index_at_point em complete hE oW lc hG dG (((snd (snd sm)) t) ((((unit_times_inside a0 b1) t) l) l'))
         (inverse_square_one r0 (((sp t) l) l'))
           (across_same pr hE rc gp sr hV
-          ((((unit_times_within a0 b1) t) l) l')))) i0) ;
+          ((((unit_times_inside a0 b1) t) l) l')))) i0) ;
 Schema across_reach (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alongCurve K E G c c1) V) (I : Scalar)
   (i0 : IsIntegral K (fn (t : Scalar) => ((g (c t)) (rateAcross V t)) (rateAcross V t) - ((g (c t))
       (curvatureAt K E G GG (c t) (fieldAcross V t) (c1 t) (c1 t))) (fieldAcross V t)) 0 1 I) :
@@ -211,7 +211,7 @@ Schema across_reach (V : Path K E) (hV : FollowsMaps K E (interval K a b) (along
     take (e : Scalar) (e0 : 0 < e)
     have l1 : 0 <= 1 by fst (fzero_lt_one K)
     have at1 : fieldAcross V 1 =_E f 1 \Scaling_E acrossPart K E (g (c 1)) (inv (r * r)) (V 1) (c1 1) by
-      across_field pr hE rc gp sr hV ((((unit_times_within a0 b1) 1) l1) fle_refl)
+      across_field pr hE rc gp sr hV ((((unit_times_inside a0 b1) 1) l1) fle_refl)
     have gY' : GeodesicFrom K E W (acceleration K E G) (c 1) (fieldAcross V 1) d0 Y Y1 by
       (both (both (fst (fst gY)) (eq_trans
         (snd (fst gY)) (eq_sym at1))) (snd gY))
@@ -227,7 +227,7 @@ Schema across_exists (V : Path K E) (hV : FollowsMaps K E (interval K a b) (alon
     (both
     (across_index pr hE rc gp sr hV i)
     (across_reach pr hE rc gp sr hV i))))
-    (index_has_integral em complete hE oW lc hG dG uc (unit_times_within a0 b1) sm
+    (index_has_integral em complete hE oW lc hG dG uc (unit_times_inside a0 b1) sm
       (smooth_times sf
         (across_smooth pr hE rc gp sr hV))
         (smooth_times sf1
@@ -291,7 +291,7 @@ Schema total_bends (t : Scalar) (i : 0 <= t) (j : t <= 1) : (fn (t : Scalar) => 
     (fle_eq
       (eq_map (y. (frameSize K E m0 e0 w0 - 1) * kap * y) (((sp t) i) j))
         refl
-      (((rl (c t)) (((snd (snd sm)) t) ((((unit_times_within a0 b1) t) i) j))) (c1 t)))) ;
+      (((rl (c t)) (((snd (snd sm)) t) ((((unit_times_inside a0 b1) t) i) j))) (c1 t)))) ;
 Schema each_reaches (i : Nat) : (Exists (I : Scalar) * (Forall (l : IndexBelow i m) -> Both (IsIntegral K (acrossIndex K E g G GG c c1 r f f1 (h i)) 0 1 I)
   (ReachesAlong K E W g G c c1 r f (h i) I))) :=
   (or_elim

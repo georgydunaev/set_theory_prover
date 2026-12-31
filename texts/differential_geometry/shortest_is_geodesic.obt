@@ -69,7 +69,7 @@ Schema reflected_slope (f : Path K (fieldNormed K)) (J : Scalar) (s : HasSlopeAt
   (slope_value
     (slope_through K (fieldNormed K) (fieldNormed K) f (fn (y : Scalar) => 0 - y) 0 (multiples K (fieldNormed K) J)
       (transport (z. IsDerivative K (fieldNormed K) (fieldNormed K) f z (multiples K (fieldNormed K) J)) (calc 0 = 0 - 0 by algebra) s)
-      (snd (multiples_bounded_map K (fieldNormed K) J)) (0 - 1)
+      (snd (line_bounded_linear K (fieldNormed K) J)) (0 - 1)
       (slope_minus finite_like_field (constant_slope K (fieldNormed K) 0 0) (own_slope 0)))
     (calc (0 - 1) * J = -J by algebra)) ;
 Schema flat_at_least (f : Path K (fieldNormed K)) (J d : Scalar) (d0 : 0 < d) (h : (Forall (y : Scalar) (n : |y - 0| < d) -> f 0 <= f y))

@@ -21,8 +21,6 @@ use "geodesic_submanifolds.obt";
 Section (K : OrderedField) ;
 open normed_signs K ;
 
-Schema scaled_from_product (s c c2 : Scalar) (rec : c * c2 = 1) : s = s * c * c2 :=
-  (calc s = s * 1 by (calc s = s * 1 by algebra) = s * (c * c2) by sym rec = s * c * c2 by (calc s * (c * c2) = s * c * c2 by algebra)) ;
 Schema minus_order (a c2 : Scalar) : (-a) * c2 = -(c2 * a) := (calc (-a) * c2 = -(c2 * a) by algebra) ;
 
 End ;
@@ -42,7 +40,7 @@ open normed_signs K ;
 Schema multiple_number (x : Vec H) (i : Q x) (u v : Vec H) (s : Scalar) (e : secondForm K H E G f D DD S x u v =_E s \Scaling_E f x)
   : s = -(c2 * (((inducedForm K H E f D g) x) u) v) :=
   (calc s
-    = s * c * c2  by scaled_from_product rec
+    = s * c * c2  by factor_back rec
     = (-((((inducedForm K H E f D g) x) u) v)) * c2
         by (eq_trans
           (eq_sym

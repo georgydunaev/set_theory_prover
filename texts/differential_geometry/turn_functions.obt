@@ -59,9 +59,6 @@ Schema below_one (p : Scalar) (l : p * p <= 1) : p <= 1 :=
 Schema difference_nonneg (u p : Scalar) (l : p <= u) : 0 <= u - p := (fsub_nonneg l) ;
 Schema difference_nonpos (u p : Scalar) (l : u <= p) : u - p <= 0 := (fle_eq refl (calc p + (-p) = 0 by algebra)
   (fle_add (-p) l)) ;
-Schema equal_if_difference_zero (u p : Scalar) (e : u - p = 0) : u = p :=
-  (eq_trans (calc u = u - p + p by algebra) (eq_trans (eq_map (z. z + p) e)
-  (calc 0 + p = p by algebra))) ;
 Schema shifted_slope (f : Path K (fieldNormed K)) (p t m : Scalar) (h : HasSlopeAt K (fieldNormed K) f t m) : HasSlopeAt K (fieldNormed K)
   (fn (t : Scalar) => f t - p) t (m - 0) :=
   (slope_minus finite_like_field h (constant_slope K (fieldNormed K) p t)) ;
@@ -113,7 +110,7 @@ Schema falls_through (f m : Path K (fieldNormed K)) (p T : Scalar) (T0 : 0 <= T)
   (d : (Forall (s : Scalar) (i : 0 <= s) (j : s <= T) -> HasSlopeAt K (fieldNormed K) f s (m s))) (u : p <= f 0) (v : f T <= p)
     : (Exists (t : Scalar) * Both (Both (0 <= t) (t <= T)) (f t = p)) :=
   (exists_elim (t. h. (exists_intro t
-    (both (fst h) (equal_if_difference_zero (snd h)))))
+    (both (fst h) (equal_without_difference (snd h)))))
     (intermediate_zero em complete T0 (fn (s : Scalar) (i : 0 <= s) (j : s <= T) =>
       (continuous_minus em complete p d i j))
       (difference_nonneg u) (difference_nonpos v))) ;
@@ -145,7 +142,7 @@ Schema turn_exists (uc : AllUniqueChoice K) (kap : Scalar) (a b : Scalar) (z : (
     (follower_exists em complete
       (finite_like_product finite_like_field finite_like_field)
       (product_banach (field_banach complete) (field_banach complete))
-        ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) whole_space_is_open
+        ((uc (fieldNormed K)) (normedProduct K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) all_points_open
         (turned_smooth kap (allPoints K (fieldNormed K))) (fst z) (snd z)
       (fn (u : Scalar) (i : a <= u) (j : u <= b) => refl) (vpair K (fieldNormed K) (fieldNormed K) 1 0))) ;
 Schema hyperbola_exists (uc : AllUniqueChoice K) (a b : Scalar) (z : (interval K a b) 0) :

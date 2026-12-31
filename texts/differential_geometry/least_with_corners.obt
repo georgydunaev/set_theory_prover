@@ -242,9 +242,6 @@ Schema part_joined_back (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : 
   (s t : Scalar) (i : a <= s) (st : s <= t) (j : t <= b) : JoinedByCurve K E W g (c t) (c s) (l t - l s) :=
   (chain_reversed (pieces_are_fair em complete m)
     (part_joined em complete m h f i st j)) ;
-Schema step_on_small (s t d : Scalar) (n : |t - s| < d) : t - s < d := (fle_lt_trans fle_abs n) ;
-Schema step_back_small (s t d : Scalar) (n : |t - s| < d) : s - t < d :=
-  (flt_eq (calc -(t - s) = s - t by algebra) refl (fle_lt_trans (fneg_le_abs (t - s)) n)) ;
 Schema even_part_on_side (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b)
   (M : Scalar) (M0 : 0 <= M) (sp : SpeedBelow K (fieldNormed K) l a b M) (s t R0 : Scalar) (w : EvenWithin em K E W g m (c s) R0)
   (n : t - s < (inv (M + 1) * (half * R0))) (o : s <= t) : EvenPart em K E W g m c l a b s t :=
@@ -268,9 +265,9 @@ Schema even_part_near (c c' : Path K E) (r l : Path K (fieldNormed K)) (a b : Sc
       (fn (t : Scalar) (n : |t - s| < (inv (M + 1) * (half * R0))) =>
         (both
           (fn (o : s <= t) => (even_part_on_side complete h f M0 sp w
-            (step_on_small em complete m n) o))
+            (below_abs_later n) o))
           (fn (o : t <= s) => (even_part_back_side complete h f M0 sp w
-            (step_back_small em complete m n) o)))))) ;
+            (below_abs_before n) o)))))) ;
 Schema even_along (near : (Forall (p : Vec E) (i : W p) -> (Exists (R : Scalar) * EvenWithin em K E W g m p R))) (c c' : Path K E)
   (r l : Path K (fieldNormed K)) (a b : Scalar) (h : IsCurve K E W g c c' r a b) (f : IsPrimitive K r l a b) (ab : a <= b) : EvenBelow K E W g (c a) (c b)
   (l b - l a) :=

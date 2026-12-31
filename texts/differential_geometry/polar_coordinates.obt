@@ -100,7 +100,7 @@ Schema affine_derivative (f L : Fun K H (fieldNormed K)) (x : Vec H) (a c : Scal
   (b : Bounded K H (fieldNormed K) L) : IsDerivative K H (fieldNormed K) (fn (y : Vec H) => a + (f y) * c) x
   (fn (u : Vec H) => L u * (0 + (1 * c + (f x) * 0))) :=
   (map_derivative_chain
-    (affine_slope H a c (f x)) d (snd (multiples_bounded_map K (fieldNormed K) (0 + (1 * c + (f x) * 0)))) b) ;
+    (affine_slope H a c (f x)) d (snd (line_bounded_linear K (fieldNormed K) (0 + (1 * c + (f x) * 0)))) b) ;
 
 End ;
 
@@ -214,12 +214,10 @@ Schema warped_rate (x : Vec (normedProduct K E F)) (i : D x) (v w : Vec (normedP
 Schema warped_metric_connection : IsMetricConnection K (normedProduct K E F) D (fn (x v w : Vec (normedProduct K E F)) => sumForm K E F A B (q x) v w)
   (fn (x u v : Vec (normedProduct K E F)) => warpedSymbols K E F A B q g x u v) :=
   (fn (x : Vec (normedProduct K E F)) (i : D x) (v w : Vec (normedProduct K E F)) => (warped_rate hE hF mA mB sl nz i)) ;
-Schema warped_metric_here (sq : IsSmooth K (normedProduct K E F) (fieldNormed K) D q) : IsMetric K (normedProduct K E F) D
-  (fn (x v w : Vec (normedProduct K E F)) => sumForm K E F A B (q x) v w) := (warped_is_metric hE hF mA mB nz sq) ;
 Schema warped_levi_civita (sq : IsSmooth K (normedProduct K E F) (fieldNormed K) D q) : LeviCivitaIn K (normedProduct K E F) D
   (fn (x v w : Vec (normedProduct K E F)) => sumForm K E F A B (q x) v w) (fn (x u v : Vec (normedProduct K E F)) => warpedSymbols K E F A B q g x u v) :=
   (both
-    (warped_metric_here hE hF mA mB sl nz sq)
+    (warped_is_metric hE hF mA mB nz sq)
     (both (warped_torsion_free hE hF mA mB sl nz)
       (warped_metric_connection hE hF mA mB sl nz))) ;
 
@@ -342,7 +340,7 @@ Schema circle_acceleration_second (x : PairOf K (fieldNormed K) (fieldNormed K))
 # ---- curves in polar coordinates ----
 Schema through_slope (f R : Path K (fieldNormed K)) (t m n : Scalar) (d : HasSlopeAt K (fieldNormed K) f (R t) n) (e : HasSlopeAt K (fieldNormed K) R t m)
   : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => f (R t)) t (m * n) :=
-  (slope_through d (snd (multiples_bounded_map K (fieldNormed K) n)) e) ;
+  (slope_through d (snd (line_bounded_linear K (fieldNormed K) n)) e) ;
 Schema polar_velocity_first (Co Si : (Pi (x : Scalar) -> Scalar)) (cs : IsCosineSine K Co Si) (R P : Path K (fieldNormed K)) (t r1 p1 : Scalar)
   (dr : HasSlopeAt K (fieldNormed K) R t r1) (dp : HasSlopeAt K (fieldNormed K) P t p1) : HasSlopeAt K (fieldNormed K) (fn (t : Scalar) => R t * Co (P t)) t
   (Co (P t) * r1 - R t * Si (P t) * p1) :=

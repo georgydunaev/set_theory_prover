@@ -92,8 +92,8 @@ open normed_signs K ;
 Schema joined_by_circle (uc : AllUniqueChoice K) (l : (inv r * ((B x) y)) * (inv r * ((B x) y)) <= 1) (n : (inv r * ((B x) y)) * (inv r * ((B x) y)) ≠ 1)
   : IsQuadricJoined K E B r x y :=
   (exists_elim (Co. h1. (exists_elim (Si. h. (exists_elim (T. t.
-      (joined_by_root em complete hE mt r0 (fst (small_interval em complete hE mt r0 xx yy (fst t)))
-        (circle_is_turn (fst h) (-1) (T + 1)) xx yy (fst t) (snd (small_interval em complete hE mt r0 xx yy (fst t)))
+      (joined_by_root em complete hE mt r0 (fst (small_interval (fst t)))
+        (circle_is_turn (fst h) (-1) (T + 1)) xx yy (fst t) (snd (small_interval (fst t)))
         (eq_trans (part_times em complete hE mt r0 xx yy)
           (eq_map (z. z * r) (eq_sym (snd t))))
           (transport (z. z * z ≠ 1) (eq_sym (snd t)) n)))
@@ -111,12 +111,12 @@ Schema joined_by_hyperbola (uc : AllUniqueChoice K) (l : 1 <= (inv r * ((B x) y)
           (transport (z. z * z ≠ 1) (eq_sym (snd t)) n)))
       (hyperbola_takes em complete (fst i) h l (snd i)))) h1))
       (hyperbola_exists em complete uc (fst i))))
-    (small_interval em complete hE mt r0 xx yy (fle_trans (fst (fzero_lt_one K)) l))) ;
+    (small_interval (fle_trans (fst (fzero_lt_one K)) l))) ;
 # B(x, y) = r: the line x + t (y - x) lies in the surface
 Schema joined_by_line (e : (B x) y = 1 * r) : IsQuadricJoined K E B r x y :=
   (joined_by_direction em complete hE mt r0
-    (fst (small_interval em complete hE mt r0 xx yy (fst (fzero_lt_one K)))) (line_is_turn em complete (-1) (1 + 1)) xx
-    (fst (fzero_lt_one K)) (snd (small_interval em complete hE mt r0 xx yy (fst (fzero_lt_one K)))) (remainder_orthogonal em complete hE mt r0 xx e)
+    (fst (small_interval (fst (fzero_lt_one K)))) (line_is_turn em complete (-1) (1 + 1)) xx
+    (fst (fzero_lt_one K)) (snd (small_interval (fst (fzero_lt_one K)))) (remainder_orthogonal em complete hE mt r0 xx e)
     (eq_trans
       (remainder_square em complete hE mt r0 xx yy e) (calc r - 1 * 1 * r = 0 * r by algebra))
     one_scaled) ;

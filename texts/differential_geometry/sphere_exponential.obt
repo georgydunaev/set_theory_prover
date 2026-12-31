@@ -356,7 +356,7 @@ Schema sphere_exponential_derivative (x : Vec E) (xx : (B x) x = ((h + h) * (h +
     have k0 : Si (h + h) = 0 by half_sine em complete hE mt pos cs qt
     have k1 : Co (h + h) = -1 by half_cosine em complete hE mt pos cs qt
     have dq : IsDerivative K E (fieldNormed K) (squareOf K E B) x ((squareRate K E B) x) by square_derivative hE mt
-      whole_space_is_open refl
+      all_points_open refl
     have bq : Bounded K E (fieldNormed K) ((squareRate K E B) x) by (((fst (snd hE)) (fieldNormed K)) ((squareRate K E B) x))
       (square_rate_linear mt refl)
     have d1 : IsDerivative K E (fieldNormed K) (mapAfter K E (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => Co (rt s)) (squareOf K E B)) x
@@ -364,18 +364,18 @@ Schema sphere_exponential_derivative (x : Vec E) (xx : (B x) x = ((h + h) * (h +
       (map_derivative_chain
         (transport (z. HasSlopeAt K (fieldNormed K) (fn (s : Scalar) => Co (rt s)) z 0)
           (eq_sym xx) (first_factor_slope cs isr P0 k0 k1)) dq
-          (snd (multiples_bounded_map K (fieldNormed K) 0)) bq)
+          (snd (line_bounded_linear K (fieldNormed K) 0)) bq)
     have d2 : IsDerivative K E (fieldNormed K) (mapAfter K E (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => inv (rt s) * Si (rt s)) (squareOf K E B)) x
       (mapAfter K E (fieldNormed K) (fieldNormed K) (multiples K (fieldNormed K) (inv ((h + h) + (h + h)) * (-(inv (h + h))))) ((squareRate K E B) x)) by
       (map_derivative_chain
         (transport (z. HasSlopeAt K (fieldNormed K) (fn (s : Scalar) => inv (rt s) * Si (rt s)) z (inv ((h + h) + (h + h)) * (-(inv (h + h))))) (eq_sym xx) (second_factor_slope cs isr P0 k0 k1)) dq
-          (snd (multiples_bounded_map K (fieldNormed K) (inv ((h + h) + (h + h)) * (-(inv (h + h)))))) bq)
+          (snd (line_bounded_linear K (fieldNormed K) (inv ((h + h) + (h + h)) * (-(inv (h + h)))))) bq)
     have b1 : Bounded K E (fieldNormed K) (mapAfter K E (fieldNormed K) (fieldNormed K) (multiples K (fieldNormed K) 0)
       ((squareRate K E B) x)) by bounded_after
-      (snd (multiples_bounded_map K (fieldNormed K) 0)) bq
+      (snd (line_bounded_linear K (fieldNormed K) 0)) bq
     have b3 : Bounded K E (fieldNormed K) (mapAfter K E (fieldNormed K) (fieldNormed K)
       (multiples K (fieldNormed K) (inv ((h + h) + (h + h)) * (-(inv (h + h))))) ((squareRate K E B) x)) by bounded_after
-      (snd (multiples_bounded_map K (fieldNormed K) (inv ((h + h) + (h + h)) * (-(inv (h + h)))))) bq
+      (snd (line_bounded_linear K (fieldNormed K) (inv ((h + h) + (h + h)) * (-(inv (h + h)))))) bq
     have first : IsDerivative K E E (timesMap K E E (mapAfter K E (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => Co (rt s)) (squareOf K E B))
       (fn (y : Vec E) => p)) x (timesDerivative K E E (mapAfter K E (fieldNormed K) (fieldNormed K) (fn (s : Scalar) => Co (rt s)) (squareOf K E B))
       (fn (y : Vec E) => p) x (mapAfter K E (fieldNormed K) (fieldNormed K) (multiples K (fieldNormed K) 0) ((squareRate K E B) x)) (zeroMap K E E)) by

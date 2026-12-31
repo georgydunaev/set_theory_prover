@@ -163,7 +163,7 @@ Schema multiple_of_slope (E : NormedSpace K) (f : Path K (fieldNormed K)) (t a :
     : HasSlopeAt K E (fn (r : Scalar) => f r \Scaling_E y) t (a \Scaling_E y) :=
   (slope_through K (fieldNormed K) E (multiples K E y) f t (multiples K E y)
     (map_derivative_linear K (fieldNormed K) E (multiples K E y) (multiples_linear K E y) (f t))
-    (snd (multiples_bounded_map K E y))
+    (snd (line_bounded_linear K E y))
     a
     h) ;
 

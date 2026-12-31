@@ -127,10 +127,6 @@ Schema triple_estimate (r L : Scalar) (r0 : 0 < r) (T : Fun K (normedProduct K (
   (lipschitz_by_distance E h (short_triple r0 i j)
     (short_triple r0 (flt_eq (eq_sym norm_zero) refl (fhalf_of_pos (fhalf_of_pos r0))) j) same_directions) ;
 
-Schema smaller_of_two (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) : (Exists (m : Scalar) * Both (0 < m) (Both (m <= a) (m <= b))) :=
-  (or_elim
-    (l. (exists_intro a (both a0 (both fle_refl l))))
-    (l. (exists_intro b (both b0 (both l fle_refl)))) (fle_total a b)) ;
 
 # ---- a quadratic function is known from its values at short vectors ----
 Schema quadratic_factor (P Q : Fun K E (fieldNormed K)) (c M : Scalar) (u x : Vec E) (e : c \Scaling_E u =_E x) (hP : P (c \Scaling_E u) = c * c * P u) (hQ : Q (c \Scaling_E u) = c * c * Q u)
@@ -268,7 +264,7 @@ Schema taylor_from_near (z0 : W 0_E) (d L : Scalar) (d0 : 0 < d) (L0 : 0 <= L) (
               (fn (x : Vec E) (i : |x|_E < r) =>
                 ((snd b) x (flt_le_trans (transport (z. z < r) (eq_sym (minus_no_vector x)) i) (snd (snd y)))))
               refl))))
-      (smaller_of_two E d0 (fst b)))) (((fst (fst p)) 0_E) z0)) ;
+      (smaller_above d0 (fst b)))) (((fst (fst p)) 0_E) z0)) ;
 Schema taylor_second (z0 : W 0_E) : (Exists (r C : Scalar) * Both (Both (Both (0 < r) (0 <= C)) (Within (Vec E) (normBall K E 0_E r) W)) (Forall (x : Vec E) (i : |x|_E < r) -> |f x - f 0_E - (D 0_E) x - half * (((DD 0_E) x) x)| <= C * (|x|_E * (|x|_E * |x|_E)))) :=
   (exists_elim (q. m1. (exists_elim (L. m.
         (taylor_from_near em complete hE p z0 (fhalf_of_pos (fhalf_of_pos (fst (fst m)))) (snd (fst m)) (snd m))) m1)) (second_near em complete hE p z0)) ;

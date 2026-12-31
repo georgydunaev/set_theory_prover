@@ -207,7 +207,7 @@ Schema shortfall_slope (t : Scalar) (i : a <= t) (j : t <= b) : HasSlopeAt K (fi
   ((s t - 0) * Co (th t - th a) - (B (c b)) (v t)) :=
   (slope_minus finite_like_field
     (slope_through K (fieldNormed K) (fieldNormed K) Si (fn (t : Scalar) => (th t - th a)) t (multiples K (fieldNormed K) (Co (th t - th a)))
-      (sine_slope cs (th t - th a)) (snd (multiples_bounded_map K (fieldNormed K) (Co (th t - th a)))) (s t - 0)
+      (sine_slope cs (th t - th a)) (snd (line_bounded_linear K (fieldNormed K) (Co (th t - th a)))) (s t - 0)
       (shifted_slope (snd (snd (snd (at_time em complete hE mt pos cs qt ab rc i j))))))
     (linear_slope (form_linear hE mt (c b))
       (fst (snd (at_time em complete hE mt pos cs qt ab rc i j))))) ;
@@ -282,15 +282,9 @@ Schema opposite_length (c v : Path K E) (s th : Path K (fieldNormed K)) (a b : S
         (calc -0 = 0 by algebra) (fle_neg (fst (fzero_lt_one K)))))) ;
 
 # ---- great circles ----
-Schema time_window (T : Scalar) (T0 : 0 <= T) : Both ((interval K (-1) (T + 1)) 0) (T < T + 1) :=
-  (both (both
-    (flt_eq refl (calc -0 = 0 by algebra) (flt_neg (fzero_lt_one K)))
-    (fle_lt_trans T0 (flt_eq (calc 0 + T = T by algebra) (calc 1 + T = T + 1 by algebra)
-    (flt_add T (fzero_lt_one K))))) (flt_eq (calc 0 + T = T by algebra) (calc 1 + T = T + 1 by algebra)
-    (flt_add T (fzero_lt_one K)))) ;
 Schema great_circle_moves (T : Scalar) (T0 : 0 <= T) (x f : Vec E) (xx : (B x) x = 1) (xf : (B x) f = 0) (ff : (B f) f = 1 * 1) : IsQuadricGeodesic K E B 1
   (combinedPath K E Co Si x f) (combinedPath K E (fn (t : Scalar) => (-1) * Si t) Co x f) (fn (t : Scalar) => -1) (-1) (T + 1) :=
-  (turned_is_geodesic em complete hE mt fzero_lt_one (fst (time_window em complete hE mt pos cs qt T0))
+  (turned_is_geodesic em complete hE mt fzero_lt_one (fst (small_interval T0))
     (circle_is_turn cs) xx xf ff) ;
 Schema one_from_law (e : Scalar) (l : e + (-1) * 1 = 0) : 1 * 1 = e := (eq_sym
   (eq_trans (calc e = e + (-1) * 1 + 1 by algebra)
@@ -311,11 +305,11 @@ Schema great_circle_round (T : Scalar) (T0 : 0 <= T) (x f : Vec E) (xx : (B x) x
                 (one_from_law em complete hE mt pos cs qt
                 (speed_and_factor em complete hE mt geo n)))
               (own_slope t)))))
-      (both (flt_le_trans (fst (fst (time_window em complete hE mt pos cs qt T0))) i)
-        (fle_lt_trans j (snd (time_window em complete hE mt pos cs qt T0))))
+      (both (flt_le_trans (fst (fst (small_interval T0))) i)
+        (fle_lt_trans j (snd (small_interval T0))))
         (great_circle_moves em complete hE mt pos cs qt T0 xx xf ff))) ;
 Schema circle_from (T : Scalar) (T0 : 0 <= T) (x f : Vec E) (xx : (B x) x = 1) : (combinedPath K E Co Si x f) 0 =_E x :=
-  (turn_start em complete hE mt fzero_lt_one (fst (time_window em complete hE mt pos cs qt T0))
+  (turn_start em complete hE mt fzero_lt_one (fst (small_interval T0))
   (circle_is_turn cs (-1) (T + 1)) xx) ;
 # The great circle from x to y, whose length T has the cosine B(x, y).
 Schema circle_to (x y : Vec E) (xx : (B x) x = 1) (yy : (B y) y = 1) (o : HasOrthogonal K E B x 1) (T : Scalar)

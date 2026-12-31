@@ -83,7 +83,7 @@ Schema second_order_same (w T : Scalar) (T0 : 0 <= T) (h k h' k' : Path K (field
   (l' : IsPairSolution K (fieldNormed K) (constantMultiple K 0) (constantMultiple K w) h' k' 0 T)
     (e : h 0 = h' 0) (d : k 0 = k' 0) : h T = h' T :=
   (eq_map (p. fst p)
-    (pair_solution_unique em finite_like_field complete whole_space_is_open
+    (pair_solution_unique em finite_like_field complete all_points_open
       constant_multiple_smooth (constant_multiple_smooth w (allPoints K (fieldNormed K)))
       (fn (u : Scalar) (i : 0 <= u) (j : u <= T) => refl) fle_refl T0 l l'
       (sum_pair_eq e d) T0

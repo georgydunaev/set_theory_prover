@@ -65,11 +65,6 @@ End ;
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 
-Schema length_times_slope (D : Scalar) (l : Path K (fieldNormed K)) (s v : Scalar) (h : HasSlopeAt K (fieldNormed K) l s v) : HasSlopeAt K (fieldNormed K)
-  (fn (t : Scalar) => D * l t) s (D * v) :=
-  (slope_through
-    (fst ((linear_field (allPoints K (fieldNormed K))
-    (homothety_bounded_linear (fieldNormed K) D)) (l s) refl)) (snd (homothety_bounded_linear (fieldNormed K) D)) h) ;
 
 End ;
 
@@ -103,7 +98,7 @@ Schema curve_moves_slower (e : Scalar) (e0 : 0 < e) : MovesSlower K E (HasPlace 
                   (eq_trans (snd (fst y)) (snd q))
                   ((snd w) t (flt_le_trans n (snd (snd n3)))))))))))
       (smaller_above (fst u) (fst w))))
-      (slope_steps (fst (fst y)) (length_times_slope E D ((fst (fst (snd cu))) s i k))
+      (slope_steps (fst (fst y)) (scaled_slope_at D ((fst (fst (snd cu))) s i k))
         (velocity_bound irr atl gm dn rR D0 cu i k (fst q)
           (transport (z. |z -_E p|_E <= r)
           (eq_sym (snd q)) near) ch) e0)))

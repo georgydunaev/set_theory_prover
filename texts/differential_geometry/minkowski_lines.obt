@@ -64,7 +64,7 @@ open normed_signs K ;
 Schema circle_degenerate_only (x y : Scalar) (h : CircleDegenerate K x y) : Or (x = y) (x = -y) :=
   (or_elim
     (e. or_left (equal_from_gap e))
-    (n. or_right (opposite_from_sum (other_factor_zero n (degenerate_product h))))
+    (n. or_right (opposite_from_sum (fmul_zero n (degenerate_product h))))
     (em (x + (-y) = 0))) ;
 
 End ;
