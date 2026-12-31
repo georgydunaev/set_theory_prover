@@ -33,6 +33,7 @@ common/halving | Division by two and by three
 # Natural numbers, integers and rational numbers
 common/nat_addition | Sums of natural numbers
 common/later_numbers | The order of the natural numbers
+common/next_index | The indices with a property, listed in their order
 common/natural_successor | The successor of a natural number
 common/natural_number_examples | Examples for the natural numbers
 common/dependent_choice | Dependent choice, as a premise
@@ -595,6 +596,8 @@ functional_analysis/multiplication_form | Each self-adjoint operator is a multip
 functional_analysis/cyclic_eigenvectors | Separated eigenvectors and a cyclic vector
 functional_analysis/weighted_eigenvectors | Weighted sums of eigenvectors
 functional_analysis/parseval | The equation of Parseval
+functional_analysis/gram_schmidt | The method of Gram and Schmidt
+functional_analysis/whole_sequence | Complete orthonormal sequences from total ones
 functional_analysis/square_trace | The trace over an orthonormal basis
 functional_analysis/simple_spectrum | The spectral measure for eigenvalues without repetition
 functional_analysis/spectral_family | The spectral family of a bounded symmetric operator

@@ -41,12 +41,12 @@ abbrevFm IsUnitSystem (v : Sequence E) := Both (Forall (n : Nat) -> Or (sqnorm (
 abbrevFm IsTotalSequence (w : Sequence E) := (Forall (x : Vec) (o : (Forall (n : Nat) -> inner (w n) x =_C 0_C)) -> x = 0) ;
 
 Schema less_multiple (u y z : Vec) (c : Complex) : inner u (y - c \Scaling z) =_C inner u y -_C c *_C inner u z :=
-  (eq_trans (group_hom_sub (t. s. ip_add_right u t s) y (c \Scaling z)) (eq_map (t. inner u y -_C t) (ip_scale_right E c u z))) ;
+  (eq_trans (group_hom_sub (t. s. ip_add_right u t s) y (c \Scaling z)) (eq_map (t. inner u y -_C t) (ip_scale_right c u z))) ;
 Schema both_beside (u y z : Vec) (c : Complex) (h : inner u y =_C 0_C) (k : inner u z =_C 0_C) : inner u (y - c \Scaling z) =_C 0_C :=
   (calc inner u (y - c \Scaling z) =_C inner u y -_C c *_C inner u z by less_multiple =_C 0_C -_C c *_C inner u z by h =_C 0_C -_C c *_C 0_C by k
     =_C 0_C -_C 0_C by ring_mul_zero (cf_ring (field_of E)) c =_C 0_C by group_neg_right) ;
 Schema unit_part_beside (u y : Vec) (o : Or (sqnorm u =_R 1_R) (u = 0)) : inner u (y - inner u y \Scaling u) =_C 0_C :=
-  (or_elim (h. (eq_trans (less_multiple u y u (inner u y)) (eq_trans (eq_map (t. inner u y -_C t) (times_unit_square E u y u h)) group_neg_right)))
+  (or_elim (h. (eq_trans (less_multiple u y u (inner u y)) (eq_trans (eq_map (t. inner u y -_C t) (times_unit_square u y h)) group_neg_right)))
     (h. (turned_orthogonal (transport (z. inner (y - inner u y \Scaling u) z =_C 0_C) (eq_sym h) right_nothing))) o) ;
 Schema multiple_beside (u y z : Vec) (h : inner u y =_C 0_C) (k : (Exists (c : Complex) * z = c \Scaling y)) : inner u z =_C 0_C :=
   (exists_elim (c. e. (calc inner u z =_C inner u (c \Scaling y) by e in Vec =_C c *_C inner u y by ip_scale_right =_C c *_C 0_C by h =_C 0_C by ring_mul_zero (cf_ring (field_of E)) c)) k) ;
@@ -70,7 +70,7 @@ Schema cut_keeps_products (n : Nat) : (Forall (y : Vec) -> inner x ((Cut n) y) =
 End ;
 Schema gram_total (t : IsTotalSequence E w) : IsTotalSequence E v :=
   (fn (x : Vec) (o : (Forall (n : Nat) -> inner (v n) x =_C 0_C)) => (t x (fn (n : Nat) =>
-    (turned_orthogonal (eq_trans (eq_sym ((cut_keeps_products E one nz w x o (succ n)) (w n))) (eq_trans (eq_map (z. inner x z) (own_cut_nothing nz w n)) right_nothing)))))) ;
+    (turned_orthogonal (eq_trans (eq_sym ((cut_keeps_products nz o (succ n)) (w n))) (eq_trans (eq_map (z. inner x z) (own_cut_nothing nz w n)) right_nothing)))))) ;
 End ;
 End ;
 
@@ -80,14 +80,14 @@ let one := (fn (y : Vec) => complex (finv Reals (n y)) \Scaling y) ;
 Schema length_not_zero (y : Vec) (d : Not (y = 0)) (e : n y =_R 0_R) : False :=
   (d (inner_norm_definite nq e)) ;
 Schema norm_makes_unit (y : Vec) (d : Not (y = 0)) : sqnorm (one y) =_R 1_R :=
-  (eq_trans (calc sqnorm (one y) =_R finv Reals (n y) *_R finv Reals (n y) *_R sqnorm y by square_real_multiple E (finv Reals (n y)) y
+  (eq_trans (calc sqnorm (one y) =_R finv Reals (n y) *_R finv Reals (n y) *_R sqnorm y by square_real_multiple
     =_R finv Reals (n y) *_R finv Reals (n y) *_R (n y *_R n y) by sym (fst (nq y))
-    =_R (finv Reals (n y) *_R n y) *_R (finv Reals (n y) *_R n y) by squares_paired Reals (finv Reals (n y)) (n y))
+    =_R (finv Reals (n y) *_R n y) *_R (finv Reals (n y) *_R n y) by squares_paired (finv Reals (n y)) (n y))
     (eq_trans (eq_map (z. z *_R z) (finv_left Reals (n y) (fn (e : n y =_R 0_R) => (length_not_zero nq d e)))) (times_one Reals 1_R))) ;
 Schema unit_times_length (y : Vec) (d : Not (y = 0)) : y = complex (n y) \Scaling one y :=
-  (eq_sym (calc complex (n y) \Scaling (complex (finv Reals (n y)) \Scaling y) = (complex (n y) *_C complex (finv Reals (n y))) \Scaling y by scale_product E (complex (n y)) (complex (finv Reals (n y))) y
-    = complex (n y *_R finv Reals (n y)) \Scaling y by sym creal_mul E (n y) (finv Reals (n y)) in Complex
-    = complex (finv Reals (n y) *_R n y) \Scaling y by rmul_comm (ring Reals) (n y) (finv Reals (n y)) in Real
+  (eq_sym (calc complex (n y) \Scaling (complex (finv Reals (n y)) \Scaling y) = (complex (n y) *_C complex (finv Reals (n y))) \Scaling y by scale_product
+    = complex (n y *_R finv Reals (n y)) \Scaling y by sym creal_mul in Complex
+    = complex (finv Reals (n y) *_R n y) \Scaling y by rmul_comm (n y) (finv Reals (n y)) in Real
     = complex 1_R \Scaling y by finv_left Reals (n y) (fn (e : n y =_R 0_R) => (length_not_zero nq d e)) in Real
     = y by scale_one)) ;
 Schema nothing_beside_unit (y u : Vec) (c : Complex) (a : sqnorm u =_R 1_R) (e : y = c \Scaling u) : y - inner u y \Scaling u = 0 :=
@@ -96,12 +96,12 @@ Schema nothing_beside_unit (y u : Vec) (c : Complex) (a : sqnorm u =_R 1_R) (e :
     have o : Or (sqnorm u =_R 1_R) (u = 0) by or_left a
     have p : inner z u =_C 0_C by turned_orthogonal (unit_part_beside o)
     have q : inner z y =_C 0_C by multiple_beside p (exists_intro c e)
-    show z = 0 by ip_definite (both_beside E z y u (inner u y) q p)
+    show z = 0 by ip_definite (both_beside q p)
   qed ;
-Schema nothing_from_nothing (y : Vec) (e : y = 0) : one y = 0 := (eq_trans (eq_map (z. complex (finv Reals (n y)) \Scaling z) e) (group_hom_zero (vectors E) (vectors E) (r. complex (finv Reals (n y)) \Scaling r) (r. s. scale_sum_of_vectors E (complex (finv Reals (n y))) r s))) ;
+Schema nothing_from_nothing (y : Vec) (e : y = 0) : one y = 0 := (eq_trans (eq_map (z. complex (finv Reals (n y)) \Scaling z) e) (group_hom_zero (vectors E) (r. s. scale_sum_of_vectors (complex (finv Reals (n y))) r s))) ;
 Schema nothing_less_part (y u : Vec) (e : y = 0) (g : u = 0) : y - inner u y \Scaling u = 0 :=
   (eq_trans (eq_map (z. y - inner u y \Scaling z) g) (eq_trans (eq_map (z. z - inner u y \Scaling 0) e)
-    (eq_trans (eq_map (z. 0 - z) (group_hom_zero (vectors E) (vectors E) (r. inner u y \Scaling r) (r. s. scale_sum_of_vectors E (inner u y) r s))) (group_neg_right 0)))) ;
+    (eq_trans (eq_map (z. 0 - z) (group_hom_zero (vectors E) (r. s. scale_sum_of_vectors (inner u y) r s))) (group_neg_right 0)))) ;
 # See the head of the file.
 Schema normalizer_from_norm (em : ExcludedMiddle) : IsNormalizer E one :=
   (fn (y : Vec) => (or_elim
