@@ -20,12 +20,15 @@ let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
 let q := (fn (t : Scalar) => T * T - t * t) ;
 Schema identity_primitive (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => 1) (fn (t : Scalar) => t) a b :=
-  (primitive_same_both K (fn (t : Scalar) => 1) (fn (t : Scalar) => 1) (fn (t : Scalar) => t * 1) (fn (t : Scalar) => t) a b (fn (t : Scalar) => refl 1) (fn (t : Scalar) => calc t * 1 = t by algebra) (primitive_constant K Line 1 a b)) ;
-Schema identity_curve_continuous (a b : Scalar) : CurveContinuous K Line (fn (t : Scalar) => t) a b := (primitive_continuous K (fn (t : Scalar) => 1) (fn (t : Scalar) => t) a b (identity_primitive em K T T0 a b)) ;
+  (primitive_same_both (fn (t : Scalar) => refl) (fn (t : Scalar) => calc t * 1 = t by algebra) (primitive_constant K Line 1 a b)) ;
+Schema identity_curve_continuous (a b : Scalar) : CurveContinuous K Line (fn (t : Scalar) => t) a b := (primitive_continuous (identity_primitive em T0 a b)) ;
 Schema square_rest_primitive (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => -(t + t)) q a b :=
-  (primitive_same_growth K Line (fn (t : Scalar) => -(t + t)) (fn (t : Scalar) => t * t * (-1)) q a b (fn (p r : Scalar) (ap : a <= p) (pr : p <= r) (rb : r <= b) => calc r * r * (-1) - p * p * (-1) = (T * T - r * r) - (T * T - p * p) by algebra)
-    (primitive_same_curve em K Line (fn (t : Scalar) => (1 * t + t * 1) * (-1)) (fn (t : Scalar) => -(t + t)) (fn (t : Scalar) => t * t * (-1)) a b (fn (t : Scalar) => calc (1 * t + t * 1) * (-1) = -(t + t) by algebra)
-      (multiple_primitive em K a b (-1) (fn (t : Scalar) => 1 * t + t * 1) (fn (t : Scalar) => t * t) (primitive_product K (fn (t : Scalar) => 1) (fn (t : Scalar) => t) (fn (t : Scalar) => 1) (fn (t : Scalar) => t) a b (identity_primitive em K T T0 a b) (identity_primitive em K T T0 a b) (identity_curve_continuous em K T T0 a b) (identity_curve_continuous em K T T0 a b))))) ;
+  (primitive_same_growth (fn (p r : Scalar) (ap : a <= p) (pr : p <= r) (rb : r <= b) => calc r * r * (-1) - p * p * (-1) = (T * T - r * r) -
+    (T * T - p * p) by algebra)
+    (primitive_same_curve em K Line (fn (t : Scalar) => (1 * t + t * 1) * (-1)) (fn (t : Scalar) => -(t + t)) (fn (t : Scalar) => t * t * (-1)) a b
+      (fn (t : Scalar) => calc (1 * t + t * 1) * (-1) = -(t + t) by algebra)
+      (multiple_primitive em (-1) (primitive_product (identity_primitive em T0 a b) (identity_primitive em T0 a b) (identity_curve_continuous em T0)
+        (identity_curve_continuous em T0))))) ;
 # Example: 3, 5, 7 for n = 0, 1, 2.
 abbrevTerm peakFactor (n : Nat) : Scalar := fnat K n + fnat K n + (1 + 1 + 1) ;
 # Example: 3 (T^2 - t^2) for n = 1.
@@ -34,74 +37,90 @@ let c n := (peakFactor em K T T0 n) ;
 let w n t := (peakWeight em K T T0 n t) ;
 let Z n := (fn (t : Scalar) => t * (q t * w n t)) ;
 let z n := (fn (t : Scalar) => c n * (q t * w n t) - (c n - 1) * (T * T) * w n t) ;
-Schema peak_factor_positive (n : Nat) : 0 < c n := (flt_le_trans K 0 (1 + 1 + 1) (c n) (fadd_pos_right K (1 + 1) 1 (fst (ftwo_pos K)) (fzero_lt_one K)) (second_bound_below_sum K (fnat K n + fnat K n) (1 + 1 + 1) (fadd_nonneg K (fnat K n) (fnat K n) (fnat_nonneg K n) (fnat_nonneg K n)))) ;
-Schema slope_at_start (t s : Scalar) : 1 * (s - t * t) + t * (-(t + t)) = (0 + 0 + (1 + 1 + 1)) * ((s - t * t) * 1) - (0 + 0 + (1 + 1 + 1) - 1) * s * 1 := (calc 1 * (s - t * t) + t * (-(t + t)) = (0 + 0 + (1 + 1 + 1)) * ((s - t * t) * 1) - (0 + 0 + (1 + 1 + 1) - 1) * s * 1 by algebra) ;
-Schema next_factor (m : Scalar) : m + 1 + (m + 1) + (1 + 1 + 1) = m + m + (1 + 1 + 1) + (1 + 1) := (calc m + 1 + (m + 1) + (1 + 1 + 1) = m + m + (1 + 1 + 1) + (1 + 1) by algebra) ;
-Schema slope_with_rest (a t y v : Scalar) (s x : Scalar) (e : t * t = s - y) (d : v = y * x) : ((-(t + t)) * (t * v) + y * (a * v - (a - 1) * s * x)) * a = (a + (1 + 1)) * (y * (a * v)) - (a + (1 + 1) - 1) * s * (a * v) :=
-  (calc ((-(t + t)) * (t * v) + y * (a * v - (a - 1) * s * x)) * a = ((-(1 + 1)) * (t * t) * v + a * (y * v) - (a - 1) * s * (y * x)) * a by algebra = ((-(1 + 1)) * (s - y) * v + a * (y * v) - (a - 1) * s * (y * x)) * a by e
-    = ((-(1 + 1)) * (s - y) * v + a * (y * v) - (a - 1) * s * v) * a by sym d at y * x = (a + (1 + 1)) * (y * (a * v)) - (a + (1 + 1) - 1) * s * (a * v) by algebra) ;
-Schema slope_one_step (m t s x : Scalar) : ((-(t + t)) * (t * ((s - t * t) * x)) + (s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x) - (m + m + (1 + 1 + 1) - 1) * s * x)) * (m + m + (1 + 1 + 1))
-  = (m + 1 + (m + 1) + (1 + 1 + 1)) * ((s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x))) - (m + 1 + (m + 1) + (1 + 1 + 1) - 1) * s * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x)) :=
-  (transport Scalar (b. ((-(t + t)) * (t * ((s - t * t) * x)) + (s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x) - (m + m + (1 + 1 + 1) - 1) * s * x)) * (m + m + (1 + 1 + 1))
-    = b * ((s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x))) - (b - 1) * s * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x))) (m + m + (1 + 1 + 1) + (1 + 1)) (m + 1 + (m + 1) + (1 + 1 + 1)) (eq_sym Scalar (m + 1 + (m + 1) + (1 + 1 + 1)) (m + m + (1 + 1 + 1) + (1 + 1)) (next_factor em K T T0 m))
-    (slope_with_rest em K T T0 (m + m + (1 + 1 + 1)) t (s - t * t) ((s - t * t) * x) s x (calc t * t = s - (s - t * t) by algebra) (refl ((s - t * t) * x)))) ;
-Schema factor_moved_inside (c t y x : Scalar) : y * (t * (y * x)) * c = t * (y * (c * (y * x))) := (calc y * (t * (y * x)) * c = t * (y * (c * (y * x))) by algebra) ;
+Schema peak_factor_positive (n : Nat) : 0 < c n := (flt_le_trans (fadd_pos_right (fst (ftwo_pos K)) fzero_lt_one)
+  (second_bound_below_sum (1 + 1 + 1) (fadd_nonneg (fnat_nonneg K n) (fnat_nonneg K n)))) ;
+Schema slope_at_start (t s : Scalar) : 1 * (s - t * t) + t * (-(t + t)) = (0 + 0 + (1 + 1 + 1)) * ((s - t * t) * 1) - (0 + 0 + (1 + 1 + 1) - 1) * s * 1 :=
+  (calc 1 * (s - t * t) + t * (-(t + t)) = (0 + 0 + (1 + 1 + 1)) * ((s - t * t) * 1) - (0 + 0 + (1 + 1 + 1) - 1) * s * 1 by algebra) ;
+Schema next_factor (m : Scalar) : m + 1 + (m + 1) + (1 + 1 + 1) = m + m + (1 + 1 + 1) + (1 + 1) :=
+  (calc m + 1 + (m + 1) + (1 + 1 + 1) = m + m + (1 + 1 + 1) + (1 + 1) by algebra) ;
+Schema slope_with_rest (a t y v : Scalar) (s x : Scalar) (e : t * t = s - y) (d : v = y * x) : ((-(t + t)) * (t * v) + y * (a * v - (a - 1) * s * x)) * a =
+  (a + (1 + 1)) * (y * (a * v)) - (a + (1 + 1) - 1) * s * (a * v) :=
+  (calc ((-(t + t)) * (t * v) + y * (a * v - (a - 1) * s * x)) * a = ((-(1 + 1)) * (t * t) * v + a * (y * v) - (a - 1) * s * (y * x)) * a by algebra =
+    ((-(1 + 1)) * (s - y) * v + a * (y * v) - (a - 1) * s * (y * x)) * a by e
+    = ((-(1 + 1)) * (s - y) * v + a * (y * v) - (a - 1) * s * v) * a by sym d at y * x = (a + (1 + 1)) * (y * (a * v)) - (a + (1 + 1) - 1) * s *
+      (a * v) by algebra) ;
+Schema slope_one_step (m t s x : Scalar) : ((-(t + t)) * (t * ((s - t * t) * x)) + (s - t * t) *
+  ((m + m + (1 + 1 + 1)) * ((s - t * t) * x) - (m + m + (1 + 1 + 1) - 1) * s * x)) * (m + m + (1 + 1 + 1))
+  = (m + 1 + (m + 1) + (1 + 1 + 1)) * ((s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x))) - (m + 1 + (m + 1) + (1 + 1 + 1) - 1) * s *
+    ((m + m + (1 + 1 + 1)) * ((s - t * t) * x)) :=
+  (transport (b. ((-(t + t)) * (t * ((s - t * t) * x)) + (s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x) - (m + m + (1 + 1 + 1) - 1) * s * x)) *
+    (m + m + (1 + 1 + 1))
+    = b * ((s - t * t) * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x))) - (b - 1) * s * ((m + m + (1 + 1 + 1)) * ((s - t * t) * x)))
+      (eq_sym (next_factor em T0 m))
+    (slope_with_rest em T0 (calc t * t = s - (s - t * t) by algebra) refl)) ;
+Schema factor_moved_inside (c t y x : Scalar) : y * (t * (y * x)) * c = t * (y * (c * (y * x))) :=
+  (calc y * (t * (y * x)) * c = t * (y * (c * (y * x))) by algebra) ;
 Schema weight_slope (n : Nat) (a b : Scalar) : IsCurvePrimitive K Line (z n) (Z n) a b :=
   (nat_rec (n. IsCurvePrimitive K Line (z n) (Z n) a b)
-    (primitive_same_both K (fn (t : Scalar) => 1 * q t + t * (-(t + t))) (z zero) (fn (t : Scalar) => t * q t) (Z zero) a b (fn (t : Scalar) => slope_at_start em K T T0 t (T * T)) (fn (t : Scalar) => calc t * (T * T - t * t) = t * ((T * T - t * t) * 1) by algebra)
-      (primitive_product K (fn (t : Scalar) => 1) (fn (t : Scalar) => t) (fn (t : Scalar) => -(t + t)) q a b (identity_primitive em K T T0 a b) (square_rest_primitive em K T T0 a b) (identity_curve_continuous em K T T0 a b)
-        (primitive_continuous K (fn (t : Scalar) => -(t + t)) q a b (square_rest_primitive em K T T0 a b))))
-    (n. h. primitive_same_both K (fn (t : Scalar) => ((-(t + t)) * (Z n) t + q t * (z n) t) * c n) (z (succ n)) (fn (t : Scalar) => q t * (Z n) t * c n) (Z (succ n)) a b
-      (fn (t : Scalar) => slope_one_step em K T T0 (fnat K n) t (T * T) (w n t)) (fn (t : Scalar) => factor_moved_inside em K T T0 (c n) t (q t) (w n t))
-      (multiple_primitive em K a b (c n) (fn (t : Scalar) => (-(t + t)) * (Z n) t + q t * (z n) t) (fn (t : Scalar) => q t * (Z n) t)
-        (primitive_product K (fn (t : Scalar) => -(t + t)) q (z n) (Z n) a b (square_rest_primitive em K T T0 a b) h
-          (primitive_continuous K (fn (t : Scalar) => -(t + t)) q a b (square_rest_primitive em K T T0 a b)) (primitive_continuous K (z n) (Z n) a b h)))) n) ;
+    (primitive_same_both (fn (t : Scalar) => slope_at_start em T0) (fn (t : Scalar) => calc t * (T * T - t * t) = t * ((T * T - t * t) * 1) by algebra)
+      (primitive_product (identity_primitive em T0 a b) (square_rest_primitive em T0 a b) (identity_curve_continuous em T0)
+        (primitive_continuous (square_rest_primitive em T0 a b))))
+    (n. h. primitive_same_both
+      (fn (t : Scalar) => slope_one_step em T0) (fn (t : Scalar) => factor_moved_inside em T0)
+      (multiple_primitive em (c n)
+        (primitive_product (square_rest_primitive em T0 a b) h
+          (primitive_continuous (square_rest_primitive em T0 a b)) (primitive_continuous h)))) n) ;
 let gr F := (F T - F (-T)) ;
-Schema weight_factor_ends : Both (q T = 0) (q (-T) = 0) := (both (q T = 0) (q (-T) = 0) (calc T * T - T * T = 0 by algebra) (calc T * T - (-T) * (-T) = 0 by algebra)) ;
-Schema start_growth : 0 < T - (-T) := (transport Scalar (v. 0 < v) (T + T) (T - (-T)) (calc T + T = T - (-T) by algebra) (fadd_pos_right K T T (fst T0) T0)) ;
+Schema weight_factor_ends : Both (q T = 0) (q (-T) = 0) := (both (calc T * T - T * T = 0 by algebra) (calc T * T - (-T) * (-T) = 0 by algebra)) ;
+Schema start_growth : 0 < T - (-T) := (transport (v. 0 < v) (calc T + T = T - (-T) by algebra) (fadd_pos_right (fst T0) T0)) ;
 Schema flat_term_growth (n : Nat) (g h r : Scalar) : (T * (q T * w n T) + g * r) - ((-T) * (q (-T) * w n (-T)) + h * r) = (g - h) * r :=
-  (calc (T * (q T * w n T) + g * r) - ((-T) * (q (-T) * w n (-T)) + h * r) = (T * (0 * w n T) + g * r) - ((-T) * (q (-T) * w n (-T)) + h * r) by fst (weight_factor_ends em K T T0) = (T * (0 * w n T) + g * r) - ((-T) * (0 * w n (-T)) + h * r) by snd (weight_factor_ends em K T T0)
+  (calc (T * (q T * w n T) + g * r) - ((-T) * (q (-T) * w n (-T)) + h * r) = (T * (0 * w n T) + g * r) - ((-T) * (q (-T) * w n (-T)) + h * r) by fst
+    (weight_factor_ends em T0) = (T * (0 * w n T) + g * r) - ((-T) * (0 * w n (-T)) + h * r) by snd (weight_factor_ends em T0)
     = (g - h) * r by algebra) ;
 Schema less_factor_positive (n : Nat) : 0 < (c n - 1) * (T * T) :=
-  (fmul_pos K (c n - 1) (T * T) (transport Scalar (v. 0 < v) (fnat K n + fnat K n + (1 + 1)) (c n - 1) (calc fnat K n + fnat K n + (1 + 1) = fnat K n + fnat K n + (1 + 1 + 1) - 1 by algebra)
-    (fadd_pos_right K (fnat K n + fnat K n) (1 + 1) (fadd_nonneg K (fnat K n) (fnat K n) (fnat_nonneg K n) (fnat_nonneg K n)) (ftwo_pos K))) (fmul_pos K T T T0 T0)) ;
-Schema square_term_form (c s t x : Scalar) : (c * ((s - t * t) * x) - (c - 1) * s * x) * (-1) + x * s = t * t * x * c := (calc (c * ((s - t * t) * x) - (c - 1) * s * x) * (-1) + x * s = t * t * x * c by algebra) ;
-Schema minus_flat_growth (y y' x x' g g' s : Scalar) (e : y = 0) (e' : y' = 0) : (T * (y * x) * (-1) + g * s) - ((-T) * (y' * x') * (-1) + g' * s) = (g - g') * s :=
-  (calc (T * (y * x) * (-1) + g * s) - ((-T) * (y' * x') * (-1) + g' * s) = (T * (0 * x) * (-1) + g * s) - ((-T) * (y' * x') * (-1) + g' * s) by e = (T * (0 * x) * (-1) + g * s) - ((-T) * (0 * x') * (-1) + g' * s) by e' = (g - g') * s by algebra) ;
+  (fmul_pos (transport (v. 0 < v) (calc fnat K n + fnat K n + (1 + 1) = fnat K n + fnat K n + (1 + 1 + 1) - 1 by algebra)
+    (fadd_pos_right (fadd_nonneg fnat_nonneg fnat_nonneg) ftwo_pos)) (fmul_pos T0 T0)) ;
+Schema square_term_form (c s t x : Scalar) : (c * ((s - t * t) * x) - (c - 1) * s * x) * (-1) + x * s = t * t * x * c :=
+  (calc (c * ((s - t * t) * x) - (c - 1) * s * x) * (-1) + x * s = t * t * x * c by algebra) ;
+Schema minus_flat_growth (y y' x x' g g' s : Scalar) (e : y = 0) (e' : y' = 0) : (T * (y * x) * (-1) + g * s) - ((-T) * (y' * x') * (-1) + g' * s) =
+  (g - g') * s :=
+  (calc (T * (y * x) * (-1) + g * s) - ((-T) * (y' * x') * (-1) + g' * s) = (T * (0 * x) * (-1) + g * s) - ((-T) * (y' * x') * (-1) + g' * s) by e =
+    (T * (0 * x) * (-1) + g * s) - ((-T) * (0 * x') * (-1) + g' * s) by e' = (g - g') * s by algebra) ;
 Schema weight_primitive_step (n : Nat) (G : RealMap) (a b : Scalar) (h : IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G a b)
   : IsCurvePrimitive K Line (fn (t : Scalar) => w (succ n) t) (fn (t : Scalar) => (Z n) t + G t * ((c n - 1) * (T * T))) a b :=
-  (primitive_same_curve em K Line (fn (t : Scalar) => (z n) t + w n t * ((c n - 1) * (T * T))) (fn (t : Scalar) => w (succ n) t) (fn (t : Scalar) => (Z n) t + G t * ((c n - 1) * (T * T))) a b
+  (primitive_same_curve em
     (fn (t : Scalar) => calc c n * (q t * w n t) - (c n - 1) * (T * T) * w n t + w n t * ((c n - 1) * (T * T)) = c n * (q t * w n t) by algebra)
-    (primitive_sum K Line (z n) (fn (t : Scalar) => w n t * ((c n - 1) * (T * T))) (Z n) (fn (t : Scalar) => G t * ((c n - 1) * (T * T))) a b (weight_slope em K T T0 n a b) (multiple_primitive em K a b ((c n - 1) * (T * T)) (fn (t : Scalar) => w n t) G h))) ;
+    (primitive_sum (weight_slope em T0 n a b) (multiple_primitive em ((c n - 1) * (T * T)) h))) ;
 Schema weight_primitive_exists (n : Nat) (a b : Scalar) : (Exists (G : RealMap) * Both (IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G a b) (0 < gr G)) :=
   (nat_rec (n. (Exists (G : RealMap) * Both (IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G a b) (0 < gr G)))
-    (exists_intro (G. Both (IsCurvePrimitive K Line (fn (t : Scalar) => 1) G a b) (0 < gr G)) (fn (t : Scalar) => t) (both (IsCurvePrimitive K Line (fn (t : Scalar) => 1) (fn (t : Scalar) => t) a b) (0 < T - (-T)) (identity_primitive em K T T0 a b) (start_growth em K T T0)))
-    (n. h. exists_elim (G. i. exists_intro (G. Both (IsCurvePrimitive K Line (fn (t : Scalar) => w (succ n) t) G a b) (0 < gr G)) (fn (t : Scalar) => (Z n) t + G t * ((c n - 1) * (T * T)))
-      (both (IsCurvePrimitive K Line (fn (t : Scalar) => w (succ n) t) (fn (t : Scalar) => (Z n) t + G t * ((c n - 1) * (T * T))) a b) (0 < ((Z n) T + G T * ((c n - 1) * (T * T))) - ((Z n) (-T) + G (-T) * ((c n - 1) * (T * T))))
-        (weight_primitive_step em K T T0 n G a b (fst i))
-        (transport Scalar (v. 0 < v) ((G T - G (-T)) * ((c n - 1) * (T * T))) (((Z n) T + G T * ((c n - 1) * (T * T))) - ((Z n) (-T) + G (-T) * ((c n - 1) * (T * T))))
-          (eq_sym Scalar (((Z n) T + G T * ((c n - 1) * (T * T))) - ((Z n) (-T) + G (-T) * ((c n - 1) * (T * T)))) ((G T - G (-T)) * ((c n - 1) * (T * T))) (flat_term_growth em K T T0 n (G T) (G (-T)) ((c n - 1) * (T * T))))
-          (fmul_pos K (G T - G (-T)) ((c n - 1) * (T * T)) (snd i) (less_factor_positive em K T T0 n))))) h) n) ;
+    (exists_intro (fn (t : Scalar) => t) (both (identity_primitive em T0) (start_growth em T0)))
+    (n. h. exists_elim (G. i. exists_intro (fn (t : Scalar) => (Z n) t + G t * ((c n - 1) * (T * T)))
+      (both
+        (weight_primitive_step (fst i))
+        (transport (v. 0 < v)
+          (eq_sym (flat_term_growth em T0 n (G T) (G (-T)) ((c n - 1) * (T * T))))
+          (fmul_pos (snd i) less_factor_positive)))) h) n) ;
 Schema square_primitive (n : Nat) (G : RealMap) (a b : Scalar) (h : IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G a b)
   : IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) (fn (t : Scalar) => (Z n) t * (-1) + G t * (T * T)) a b :=
-  (primitive_same_curve em K Line (fn (t : Scalar) => (z n) t * (-1) + w n t * (T * T)) (fn (t : Scalar) => t * t * w n t * c n) (fn (t : Scalar) => (Z n) t * (-1) + G t * (T * T)) a b
-    (fn (t : Scalar) => square_term_form em K T T0 (c n) (T * T) t (w n t))
-    (primitive_sum K Line (fn (t : Scalar) => (z n) t * (-1)) (fn (t : Scalar) => w n t * (T * T)) (fn (t : Scalar) => (Z n) t * (-1)) (fn (t : Scalar) => G t * (T * T)) a b
-      (multiple_primitive em K a b (-1) (z n) (Z n) (weight_slope em K T T0 n a b)) (multiple_primitive em K a b (T * T) (fn (t : Scalar) => w n t) G h))) ;
+  (primitive_same_curve em
+    (fn (t : Scalar) => square_term_form em T0 (c n) (T * T) t (w n t))
+    (primitive_sum
+      (multiple_primitive em (-1) (weight_slope em T0 n a b)) (multiple_primitive em (T * T) h))) ;
 Schema square_growth (n : Nat) (G : RealMap) : ((Z n) T * (-1) + G T * (T * T)) - ((Z n) (-T) * (-1) + G (-T) * (T * T)) = gr G * (T * T) :=
-  (minus_flat_growth em K T T0 (q T) (q (-T)) (w n T) (w n (-T)) (G T) (G (-T)) (T * T) (fst (weight_factor_ends em K T T0)) (snd (weight_factor_ends em K T T0))) ;
+  (minus_flat_growth em T0 (fst (weight_factor_ends em T0)) (snd (weight_factor_ends em T0))) ;
 # The average of t^2 with the weight w n is T^2 / (2 n + 3).
 Schema square_average (n : Nat) (G : RealMap) (a b : Scalar) (h : IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G a b)
   : (Exists (M : RealMap) * Both (IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) M a b) (gr M = gr G * (T * T))) :=
-  (exists_intro (M. Both (IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) M a b) (gr M = gr G * (T * T))) (fn (t : Scalar) => (Z n) t * (-1) + G t * (T * T))
-    (both (IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) (fn (t : Scalar) => (Z n) t * (-1) + G t * (T * T)) a b) (((Z n) T * (-1) + G T * (T * T)) - ((Z n) (-T) * (-1) + G (-T) * (T * T)) = gr G * (T * T))
-      (square_primitive em K T T0 n G a b h) (square_growth em K T T0 n G))) ;
+  (exists_intro (fn (t : Scalar) => (Z n) t * (-1) + G t * (T * T))
+    (both
+      (square_primitive h) square_growth)) ;
 Schema peak_weight_nonneg (n : Nat) (t : Scalar) (l : (-T) <= t) (r : t <= T) : 0 <= w n t :=
-  (nat_rec (n. 0 <= w n t) (fst (fzero_lt_one K)) (n. h. fmul_nonneg K (c n) (q t * w n t) (fst (peak_factor_positive em K T T0 n)) (fmul_nonneg K (q t) (w n t)
-    (transport Scalar (v. 0 <= v) ((T - t) * (t - (-T))) (q t) (calc (T - t) * (t - (-T)) = T * T - t * t by algebra) (fmul_nonneg K (T - t) (t - (-T)) (fsub_nonneg K t T r) (fsub_nonneg K (-T) t l))) h)) n) ;
+  (nat_rec (n. 0 <= w n t) (fst (fzero_lt_one K)) (n. h. fmul_nonneg (fst (peak_factor_positive em T0 n)) (fmul_nonneg
+    (transport (v. 0 <= v) (calc (T - t) * (t - (-T)) = T * T - t * t by algebra) (fmul_nonneg (fsub_nonneg r) (fsub_nonneg l))) h)) n) ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (T : (rel (ring K))) (T0 : (flt K (rzero (ring K)) T)) (y : Path K E) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (T : (rel (ring K))) (T0 : (flt K (rzero (ring K)) T))
+  (y : Path K E) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 let RealMap := (Pi (t : Scalar) -> Scalar) ;
@@ -109,90 +128,109 @@ let c n := (peakFactor em K T T0 n) ;
 let w n t := (peakWeight em K T T0 n t) ;
 let gr F := (F T - F (-T)) ;
 let ends := (ends_ordered K E T (fst T0)) ;
-Schema one_as_product (x b : Scalar) (n : x ≠ 0) : b = b * (inv x * x) := (calc b = b * 1 by algebra = b * (inv x * x) by sym finv_left K x n) ;
+Schema one_as_product (x b : Scalar) (n : x ≠ 0) : b = b * (inv x * x) := (calc b = b * 1 by algebra = b * (inv x * x) by sym finv_left n) ;
 Schema far_quadratic (B d t : Scalar) (B0 : 0 <= B) (d0 : 0 < d) (l : d <= |t|) : B <= B * inv (d * d) * (t * t) :=
-  (calc B = B * (inv (d * d) * (d * d)) by one_as_product em K complete E T T0 y (d * d) B (fpos_ne_zero K (d * d) (fmul_pos K d d d0 d0)) = B * inv (d * d) * (d * d) by algebra
-    <= B * inv (d * d) * (|t| * |t|) by fmul_le K (d * d) (|t| * |t|) (B * inv (d * d)) (fmul_nonneg K B (inv (d * d)) B0 (fst (finv_pos K (d * d) (fmul_pos K d d d0 d0)))) (fsquare_le K d (|t|) (fst d0) l) = B * inv (d * d) * (t * t) by fabs_square K t) ;
-Schema difference_norm_below (u v : Vec E) : |u -_E v|_E <= |u|_E + |v|_E := (transport Scalar (z. |u -_E v|_E <= |u|_E + z) (| -_E v|_E) (|v|_E) (norm_neg K E v) (norm_triangle K E u (-_E v))) ;
+  (calc B = B * (inv (d * d) * (d * d)) by one_as_product em complete T0 y (fpos_ne_zero (fmul_pos d0 d0)) = B * inv (d * d) * (d * d) by algebra
+    <= B * inv (d * d) * (|t| * |t|) by fmul_le (fmul_nonneg B0 (fst (finv_pos (fmul_pos d0 d0)))) (fsquare_le (fst d0) l) = B * inv (d * d) *
+      (t * t) by fabs_square) ;
+Schema difference_norm_below (u v : Vec E) : |u -_E v|_E <= |u|_E + |v|_E := (transport (z. |u -_E v|_E <= |u|_E + z) (norm_neg v) norm_triangle) ;
 # |y(t) - y(0)| <= e + C t^2 on [-T, T], for a continuous curve y.
-Schema quadratic_nearness (k : CurveContinuous K E y (-T) T) (e : Scalar) (e0 : 0 < e) : (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) (l : -T <= t) (r : t <= T) -> |y t -_E y 0|_E <= e + C * (t * t))) :=
+Schema quadratic_nearness (k : CurveContinuous K E y (-T) T) (e : Scalar) (e0 : 0 < e) :
+  (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) (l : -T <= t) (r : t <= T) -> |y t -_E y 0|_E <= e + C * (t * t))) :=
   proof
-    have l0 : -T <= 0 by fneg_nonpos K T (fst T0)
-    obtain (G : Scalar) where b by continuous_curve_bounded em K E complete y (-T) T ends k
+    have l0 : -T <= 0 by fneg_nonpos (fst T0)
+    obtain (G : Scalar) where b by continuous_curve_bounded em complete ends k
     obtain (d : Scalar) where d0 : 0 < d and h : CurveNear K E y (-T) T 0 e d by k 0 l0 (fst T0) e e0
-    have G0 : 0 <= G by fle_trans K 0 (|y 0|_E) G (norm_nonneg K E (y 0)) (b 0 l0 (fst T0))
-    have B0 : 0 <= G + G by fadd_nonneg K G G G0 G0
+    have G0 : 0 <= G by fle_trans norm_nonneg (b 0 l0 (fst T0))
+    have B0 : 0 <= G + G by fadd_nonneg G0 G0
     let C := ((G + G) * inv (d * d))
-    have C0 : 0 <= C by fmul_nonneg K (G + G) (inv (d * d)) B0 (fst (finv_pos K (d * d) (fmul_pos K d d d0 d0)))
+    have C0 : 0 <= C by fmul_nonneg B0 (fst (finv_pos (fmul_pos d0 d0)))
     show (Exists (C : Scalar) * Both (0 <= C) (Forall (t : Scalar) (l : -T <= t) (r : t <= T) -> |y t -_E y 0|_E <= e + C * (t * t))) with C by C0 and
-      (fn (t : Scalar) (l : -T <= t) (r : t <= T) => or_elim (d <= |t|) (|t| < d) (|y t -_E y 0|_E <= e + C * (t * t))
-        (f. calc |y t -_E y 0|_E <= |y t|_E + |y 0|_E by difference_norm_below em K complete E T T0 y (y t) (y 0) <= G + G by fle_add_both K (|y t|_E) G (|y 0|_E) G (b t l r) (b 0 l0 (fst T0)) <= C * (t * t) by far_quadratic em K complete E T T0 y (G + G) d t B0 d0 f
-          = 0 + C * (t * t) by algebra <= e + C * (t * t) by fle_add K 0 e (C * (t * t)) (fst e0))
-        (f. calc |y t -_E y 0|_E <= e by h t l r (transport Scalar (z. |z| < d) t (t - 0) (calc t = t - 0 by algebra) f) = e + 0 by algebra <= e + C * (t * t) by fle_add_both K e e 0 (C * (t * t)) (fle_refl K e) (fmul_nonneg K C (t * t) C0 (fsquare_nonneg K t)))
-        (fle_or_lt K d (|t|)))
+      (fn (t : Scalar) (l : -T <= t) (r : t <= T) => or_elim
+        (f. calc |y t -_E y 0|_E <= |y t|_E + |y 0|_E by difference_norm_below em complete T0 y <= G + G by fle_add_both (b t l r) (b 0 l0 (fst T0)) <= C *
+          (t * t) by far_quadratic em complete T0 y B0 d0 f
+          = 0 + C * (t * t) by algebra <= e + C * (t * t) by fle_add (fst e0))
+        (f. calc |y t -_E y 0|_E <= e by h t l r (transport (z. |z| < d) (calc t = t - 0 by algebra) f) = e + 0 by algebra <= e + C *
+          (t * t) by fle_add_both fle_refl (fmul_nonneg C0 fsquare_nonneg))
+        (fle_or_lt d (|t|)))
   qed ;
 # Sizes: w |y(t) - y(0)| <= e w + C t^2 w, where t^2 w = (t^2 w c) / c.
 Schema weighted_nearness (x e C t f a : Scalar) (x0 : 0 <= x) (f0 : f ≠ 0) (h : a <= e + C * (t * t)) : x * a <= x * e + t * t * x * f * (C * inv f) :=
-  (calc x * a <= x * (e + C * (t * t)) by fmul_le K a (e + C * (t * t)) x x0 h = x * e + t * t * x * C * 1 by algebra = x * e + t * t * x * C * (f * inv f) by sym finv_right K f f0 = x * e + t * t * x * f * (C * inv f) by algebra) ;
-Schema weight_apart (r : Scalar) (v v' : Vec E) : r \Scaling_E v -_E r \Scaling_E v' =_E r \Scaling_E (v -_E v') := (eq_sym (Vec E) (r \Scaling_E (v -_E v')) (r \Scaling_E v -_E r \Scaling_E v') (scaled_sub K E r v v')) ;
-Schema bound_growth (G M : RealMap) (e d : Scalar) : (G T * e + M T * d) - (G (-T) * e + M (-T) * d) = gr G * e + gr M * d := (calc (G T * e + M T * d) - (G (-T) * e + M (-T) * d) = (G T - G (-T)) * e + (M T - M (-T)) * d by algebra) ;
-Schema gap_of_averages (F G' : Path K E) (a b : Scalar) : F a -_E G' a -_E (F b -_E G' b) =_E F a -_E F b -_E (G' a -_E G' b) := (calc F a -_E G' a -_E (F b -_E G' b) =_E F a -_E F b -_E (G' a -_E G' b) by algebra) ;
-Schema peak_growth (n : Nat) (F : Path K E) (G M : RealMap) (e C : Scalar) (hF : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) (hG : IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G (-T) T)
-  (hM : IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) M (-T) T) (h : (Forall (t : Scalar) (l : -T <= t) (r : t <= T) -> |y t -_E y 0|_E <= e + C * (t * t)))
+  (calc x * a <= x * (e + C * (t * t)) by fmul_le x0 h = x * e + t * t * x * C * 1 by algebra = x * e + t * t * x * C *
+    (f * inv f) by sym finv_right f0 = x * e + t * t * x * f * (C * inv f) by algebra) ;
+Schema weight_apart (r : Scalar) (v v' : Vec E) : r \Scaling_E v -_E r \Scaling_E v' =_E r \Scaling_E (v -_E v') := (eq_sym scaled_sub) ;
+Schema bound_growth (G M : RealMap) (e d : Scalar) : (G T * e + M T * d) - (G (-T) * e + M (-T) * d) = gr G * e + gr M * d :=
+  (calc (G T * e + M T * d) - (G (-T) * e + M (-T) * d) = (G T - G (-T)) * e + (M T - M (-T)) * d by algebra) ;
+Schema gap_of_averages (F G' : Path K E) (a b : Scalar) : F a -_E G' a -_E (F b -_E G' b) =_E F a -_E F b -_E (G' a -_E G' b) :=
+  (calc F a -_E G' a -_E (F b -_E G' b) =_E F a -_E F b -_E (G' a -_E G' b) by algebra) ;
+Schema peak_growth (n : Nat) (F : Path K E) (G M : RealMap) (e C : Scalar) (hF : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T)
+  (hG : IsCurvePrimitive K Line (fn (t : Scalar) => w n t) G (-T) T)
+  (hM : IsCurvePrimitive K Line (fn (t : Scalar) => t * t * w n t * c n) M (-T) T)
+    (h : (Forall (t : Scalar) (l : -T <= t) (r : t <= T) -> |y t -_E y 0|_E <= e + C * (t * t)))
   : |(F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)|_E <= (G T * e + M T * (C * inv (c n))) - (G (-T) * e + M (-T) * (C * inv (c n))) :=
-  (primitive_below_primitive em K complete E (fn (t : Scalar) => w n t \Scaling_E y t -_E w n t \Scaling_E y 0) (fn (t : Scalar) => F t -_E G t \Scaling_E y 0)
-    (fn (t : Scalar) => w n t * e + t * t * w n t * c n * (C * inv (c n))) (fn (t : Scalar) => G t * e + M t * (C * inv (c n))) (-T) T (ends_ordered K E T (fst T0))
-    (curve_primitive_difference em K E (fn (t : Scalar) => w n t \Scaling_E y t) (fn (t : Scalar) => w n t \Scaling_E y 0) F (fn (t : Scalar) => G t \Scaling_E y 0) (-T) T hF (primitive_along_vector K E (fn (t : Scalar) => w n t) G (y 0) (-T) T hG))
-    (primitive_sum K Line (fn (t : Scalar) => w n t * e) (fn (t : Scalar) => t * t * w n t * c n * (C * inv (c n))) (fn (t : Scalar) => G t * e) (fn (t : Scalar) => M t * (C * inv (c n))) (-T) T
-      (multiple_primitive em K (-T) T e (fn (t : Scalar) => w n t) G hG) (multiple_primitive em K (-T) T (C * inv (c n)) (fn (t : Scalar) => t * t * w n t * c n) M hM))
-    (fn (t : Scalar) (l : -T <= t) (r : t <= T) => fle_trans K (|w n t \Scaling_E y t -_E w n t \Scaling_E y 0|_E) (w n t * |y t -_E y 0|_E) (w n t * e + t * t * w n t * c n * (C * inv (c n)))
-      (fle_of_eq K (|w n t \Scaling_E y t -_E w n t \Scaling_E y 0|_E) (w n t * |y t -_E y 0|_E) (eq_trans Scalar (|w n t \Scaling_E y t -_E w n t \Scaling_E y 0|_E) (|w n t \Scaling_E (y t -_E y 0)|_E) (w n t * |y t -_E y 0|_E)
-        (norm_eq K E (w n t \Scaling_E y t -_E w n t \Scaling_E y 0) (w n t \Scaling_E (y t -_E y 0)) (weight_apart em K complete E T T0 y (w n t) (y t) (y 0))) (norm_scaled_nonneg K E (w n t) (y t -_E y 0) (peak_weight_nonneg em K T T0 n t l r))))
-      (weighted_nearness em K complete E T T0 y (w n t) e C t (c n) (|y t -_E y 0|_E) (peak_weight_nonneg em K T T0 n t l r) (fpos_ne_zero K (c n) (peak_factor_positive em K T T0 n)) (h t l r)))) ;
+  (primitive_below_primitive em complete (ends_ordered E (fst T0))
+    (curve_primitive_difference em hF (primitive_along_vector (y 0) hG))
+    (primitive_sum
+      (multiple_primitive em e hG) (multiple_primitive em (C * inv (c n)) hM))
+    (fn (t : Scalar) (l : -T <= t) (r : t <= T) => fle_trans
+      (fle_of_eq (eq_trans
+        (norm_eq (weight_apart em complete T0 y)) (norm_scaled_nonneg (y t -_E y 0) (peak_weight_nonneg em T0 n l r))))
+      (weighted_nearness em complete T0 y (peak_weight_nonneg em T0 n l r) (fpos_ne_zero (peak_factor_positive em T0 n)) (h t l r)))) ;
 Schema error_of_average (I e C f : Scalar) (I0 : 0 <= I) (l : T * T * (C * inv f) <= e) : I * e + I * (T * T) * (C * inv f) <= I * (e + e) :=
-  (calc I * e + I * (T * T) * (C * inv f) = I * (e + T * T * (C * inv f)) by algebra <= I * (e + e) by fmul_le K (e + T * T * (C * inv f)) (e + e) I I0 (fle_add_both K e e (T * T * (C * inv f)) e (fle_refl K e) l)) ;
+  (calc I * e + I * (T * T) * (C * inv f) = I * (e + T * T * (C * inv f)) by algebra <= I * (e + e) by fmul_le I0 (fle_add_both fle_refl l)) ;
 Schema small_share_below (C e f : Scalar) (e0 : 0 < e) (f0 : 0 < f) (l : T * T * C * inv e <= f) : T * T * (C * inv f) <= e :=
-  (calc T * T * (C * inv f) = T * T * C * 1 * inv f by algebra = T * T * C * (inv e * e) * inv f by sym finv_left K e (fpos_ne_zero K e e0) = inv f * e * (T * T * C * inv e) by algebra
-    <= inv f * e * f by fmul_le K (T * T * C * inv e) f (inv f * e) (fmul_nonneg K (inv f) e (fst (finv_pos K f f0)) (fst e0)) l = e * (inv f * f) by algebra = e * 1 by finv_left K f (fpos_ne_zero K f f0) = e by algebra) ;
-Schema weight_of_nothing (r : Scalar) (v : Vec E) (h : v =_E 0_E) : r \Scaling_E v =_E 0_E := (eq_trans (Vec E) (r \Scaling_E v) (r \Scaling_E 0_E) 0_E (eq_map (Vec E) (Vec E) (x. r \Scaling_E x) v 0_E h) (scaled_zero K E r)) ;
+  (calc T * T * (C * inv f) = T * T * C * 1 * inv f by algebra = T * T * C * (inv e * e) * inv f by sym finv_left (fpos_ne_zero e0) = inv f * e *
+    (T * T * C * inv e) by algebra
+    <= inv f * e * f by fmul_le (fmul_nonneg (fst (finv_pos f0)) (fst e0)) l = e * (inv f * f) by algebra = e * 1 by finv_left
+      (fpos_ne_zero f0) = e by algebra) ;
+Schema weight_of_nothing (r : Scalar) (v : Vec E) (h : v =_E 0_E) : r \Scaling_E v =_E 0_E := (eq_trans (eq_map (x. r \Scaling_E x) h) scaled_zero) ;
 Schema peak_growth_total (n : Nat) (F : Path K E) (G M : RealMap) (e C : Scalar) (m : gr M = gr G * (T * T)) (I0 : 0 <= gr G) (l : T * T * (C * inv (c n)) <= e)
-  (h : |(F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)|_E <= (G T * e + M T * (C * inv (c n))) - (G (-T) * e + M (-T) * (C * inv (c n)))) : |(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E <= gr G * (e + e) :=
+  (h : |(F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)|_E <= (G T * e + M T * (C * inv (c n))) - (G (-T) * e + M (-T) * (C * inv (c n))))
+    : |(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E <= gr G * (e + e) :=
   proof
-    have a : (F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0) =_E (F T -_E F (-T)) -_E gr G \Scaling_E y 0 by (eq_trans (Vec E) ((F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)) ((F T -_E F (-T)) -_E (G T \Scaling_E y 0 -_E G (-T) \Scaling_E y 0)) ((F T -_E F (-T)) -_E gr G \Scaling_E y 0)
-      (calc (F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0) =_E (F T -_E F (-T)) -_E (G T \Scaling_E y 0 -_E G (-T) \Scaling_E y 0) by algebra)
-      (eq_map (Vec E) (Vec E) (x. (F T -_E F (-T)) -_E x) (G T \Scaling_E y 0 -_E G (-T) \Scaling_E y 0) (gr G \Scaling_E y 0) (eq_sym (Vec E) (gr G \Scaling_E y 0) (G T \Scaling_E y 0 -_E G (-T) \Scaling_E y 0) (sub_scaled K E (G T) (G (-T)) (y 0)))))
-    show |(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E <= gr G * (e + e) by (fle_trans K (|(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E) (gr G * e + gr G * (T * T) * (C * inv (c n))) (gr G * (e + e))
-      (fle_eq K (|(F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)|_E) (|(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E) ((G T * e + M T * (C * inv (c n))) - (G (-T) * e + M (-T) * (C * inv (c n)))) (gr G * e + gr G * (T * T) * (C * inv (c n)))
-        (norm_eq K E ((F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0)) ((F T -_E F (-T)) -_E gr G \Scaling_E y 0) a)
-        (eq_trans Scalar ((G T * e + M T * (C * inv (c n))) - (G (-T) * e + M (-T) * (C * inv (c n)))) (gr G * e + gr M * (C * inv (c n))) (gr G * e + gr G * (T * T) * (C * inv (c n))) (bound_growth em K complete E T T0 y G M e (C * inv (c n)))
-          (eq_map Scalar Scalar (x. gr G * e + x * (C * inv (c n))) (gr M) (gr G * (T * T)) m)) h)
-      (error_of_average em K complete E T T0 y (gr G) e C (c n) I0 l))
+    have a : (F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0) =_E (F T -_E F (-T)) -_E gr G \Scaling_E y 0 by (eq_trans
+      (calc (F T -_E G T \Scaling_E y 0) -_E (F (-T) -_E G (-T) \Scaling_E y 0) =_E (F T -_E F (-T)) -_E
+        (G T \Scaling_E y 0 -_E G (-T) \Scaling_E y 0) by algebra)
+      (eq_map (x. (F T -_E F (-T)) -_E x) (eq_sym (sub_scaled (G T) (G (-T)) (y 0)))))
+    show |(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E <= gr G * (e + e) by (fle_trans
+      (fle_eq
+        (norm_eq a)
+        (eq_trans (bound_growth em complete T0 y)
+          (eq_map (x. gr G * e + x * (C * inv (c n))) m)) h)
+      (error_of_average em complete T0 y I0 l))
   qed ;
 Schema large_factor (C e : Scalar) (e0 : 0 < e) : (Exists (n : Nat) * T * T * (C * inv (c n)) <= e) :=
-  (exists_elim (n. h. exists_intro (n. T * T * (C * inv (c n)) <= e) n (small_share_below em K complete E T T0 y C e (c n) e0 (peak_factor_positive em K T T0 n)
-    (fle_trans K (T * T * C * inv e) (fnat K n) (c n) (fst h) (calc fnat K n <= fnat K n + (fnat K n + (1 + 1 + 1)) by fle_add_nonneg K (fnat K n) (fnat K n + (1 + 1 + 1)) (fadd_nonneg K (fnat K n) (1 + 1 + 1) (fnat_nonneg K n) (fadd_nonneg K (1 + 1) 1 (fst (ftwo_pos K)) (fst (fzero_lt_one K)))) = fnat K n + fnat K n + (1 + 1 + 1) by algebra)))) (natural_above em K complete (T * T * C * inv e))) ;
+  (exists_elim (n. h. exists_intro n (small_share_below em complete T0 y e0 peak_factor_positive
+    (fle_trans (fst h) (calc fnat K n <= fnat K n + (fnat K n + (1 + 1 + 1)) by fle_add_nonneg
+      (fadd_nonneg fnat_nonneg (fadd_nonneg (fst (ftwo_pos K)) (fst (fzero_lt_one K)))) = fnat K n + fnat K n + (1 + 1 + 1) by algebra))))
+      (natural_above em complete (T * T * C * inv e))) ;
 # The integral of w y over [-T, T] is I y(0) up to 2 e I, for one of the weights w, where I is the integral of w.
 Schema peak_primitive_near (k : CurveContinuous K E y (-T) T) (e : Scalar) (e0 : 0 < e) : (Exists (n : Nat) * (Exists (I : Scalar) * Both (0 < I)
-  (Forall (F : Path K E) (h : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) -> |(F T -_E F (-T)) -_E I \Scaling_E y 0|_E <= I * (e + e)))) :=
-  (exists_elim (C. i. exists_elim (n. l. exists_elim (G. g. exists_elim (M. m. exists_intro (n. (Exists (I : Scalar) * Both (0 < I) (Forall (F : Path K E) (h : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) -> |(F T -_E F (-T)) -_E I \Scaling_E y 0|_E <= I * (e + e)))) n
-    (exists_intro (I. Both (0 < I) (Forall (F : Path K E) (h : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) -> |(F T -_E F (-T)) -_E I \Scaling_E y 0|_E <= I * (e + e))) (gr G) (both (0 < gr G) (Forall (F : Path K E) (h : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) -> |(F T -_E F (-T)) -_E gr G \Scaling_E y 0|_E <= gr G * (e + e)) (snd g)
+  (Forall (F : Path K E) (h : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) -> |(F T -_E F (-T)) -_E I \Scaling_E y 0|_E <= I *
+    (e + e)))) :=
+  (exists_elim (C. i. exists_elim (n. l. exists_elim (G. g. exists_elim (M. m. exists_intro n
+    (exists_intro (gr G) (both (snd g)
       (fn (F : Path K E) (h : IsCurvePrimitive K E (fn (t : Scalar) => w n t \Scaling_E y t) F (-T) T) =>
-        peak_growth_total em K complete E T T0 y n F G M e C (snd m) (fst (snd g)) l (peak_growth em K complete E T T0 y n F G M e C h (fst g) (fst m) (snd i))))))
-    (square_average em K T T0 n G (-T) T (fst g))) (weight_primitive_exists em K T T0 n (-T) T)) (large_factor em K complete E T T0 y C e e0)) (quadratic_nearness em K complete E T T0 y k e e0)) ;
-Schema full_as_primitive (u : Path K E) (v : Vec E) (z : (Forall (t : Scalar) (l : T <= |t|) -> u t =_E 0_E)) (i : IsFullIntegral K E u v) : (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F (-T) T) (v =_E F T -_E F (-T))) :=
+        peak_growth_total complete (snd m) (fst (snd g)) l (peak_growth complete h (fst g) (fst m) (snd i))))))
+    (square_average (fst g))) (weight_primitive_exists em T0 n (-T) T)) (large_factor em complete T0 y C e0)) (quadratic_nearness em complete T0 k e0)) ;
+Schema full_as_primitive (u : Path K E) (v : Vec E) (z : (Forall (t : Scalar) (l : T <= |t|) -> u t =_E 0_E)) (i : IsFullIntegral K E u v) :
+  (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F (-T) T) (v =_E F T -_E F (-T))) :=
   proof
     obtain (N : Scalar) where N0 : 0 <= N and j by i
-    have l : -(max N T) <= -T by fle_neg K T (max N T) (fle_max_right K N T)
-    obtain (F : Path K E) where f : IsCurvePrimitive K E u F (-(max N T)) (max N T) and d : v =_E F (max N T) -_E F (-(max N T)) by j (-(max N T)) (max N T) (fle_neg K N (max N T) (fle_max_left K N T)) (fle_max_left K N T)
-    show (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F (-T) T) (v =_E F T -_E F (-T))) with F by (primitive_within K E u F (-(max N T)) (max N T) (-T) T l (fle_max_right K N T) f) and
-      (eq_trans (Vec E) v (F (max N T) -_E F (-(max N T))) (F T -_E F (-T)) d (trimmed_ends em K complete E u F (-(max N T)) (max N T) T (fst T0) l (fle_max_right K N T) f z))
+    have l : -(max N T) <= -T by fle_neg fle_max_right
+    obtain (F : Path K E) where f : IsCurvePrimitive K E u F (-(max N T)) (max N T) and d : v =_E F (max N T) -_E F (-(max N T)) by j (-(max N T)) (max N T)
+      (fle_neg fle_max_left) fle_max_left
+    show (Exists (F : Path K E) * Both (IsCurvePrimitive K E u F (-T) T) (v =_E F T -_E F (-T))) with F by (primitive_within l fle_max_right f) and
+      (eq_trans d (trimmed_ends em complete (fst T0) l fle_max_right f z))
   qed ;
 # See the head of the file.
-Schema peak_average (k : CurveContinuous K E y (-T) T) (z : (Forall (t : Scalar) (l : T <= |t|) -> y t =_E 0_E)) (e : Scalar) (e0 : 0 < e) : (Exists (n : Nat) * (Exists (I : Scalar) * Both (0 < I)
+Schema peak_average (k : CurveContinuous K E y (-T) T) (z : (Forall (t : Scalar) (l : T <= |t|) -> y t =_E 0_E)) (e : Scalar) (e0 : 0 < e) :
+  (Exists (n : Nat) * (Exists (I : Scalar) * Both (0 < I)
   (Forall (v : Vec E) (h : IsFullIntegral K E (fn (t : Scalar) => w n t \Scaling_E y t) v) -> |v -_E I \Scaling_E y 0|_E <= I * (e + e)))) :=
-  (exists_elim (n. i. exists_elim (I. j. exists_intro (n. (Exists (I : Scalar) * Both (0 < I) (Forall (v : Vec E) (h : IsFullIntegral K E (fn (t : Scalar) => w n t \Scaling_E y t) v) -> |v -_E I \Scaling_E y 0|_E <= I * (e + e)))) n
-    (exists_intro (I. Both (0 < I) (Forall (v : Vec E) (h : IsFullIntegral K E (fn (t : Scalar) => w n t \Scaling_E y t) v) -> |v -_E I \Scaling_E y 0|_E <= I * (e + e))) I (both (0 < I) (Forall (v : Vec E) (h : IsFullIntegral K E (fn (t : Scalar) => w n t \Scaling_E y t) v) -> |v -_E I \Scaling_E y 0|_E <= I * (e + e)) (fst j)
-      (fn (v : Vec E) (h : IsFullIntegral K E (fn (t : Scalar) => w n t \Scaling_E y t) v) => exists_elim (F. f. transport (Vec E) (r. |r -_E I \Scaling_E y 0|_E <= I * (e + e)) (F T -_E F (-T)) v (eq_sym (Vec E) v (F T -_E F (-T)) (snd f)) ((snd j) F (fst f)))
-        (full_as_primitive em K complete E T T0 y (fn (t : Scalar) => w n t \Scaling_E y t) v (fn (t : Scalar) (l : T <= |t|) => weight_of_nothing em K complete E T T0 y (w n t) (y t) (z t l)) h))))) i)
-    (peak_primitive_near em K complete E T T0 y k e e0)) ;
+  (exists_elim (n. i. exists_elim (I. j. exists_intro n
+    (exists_intro I (both (fst j)
+      (fn (v : Vec E) (h : IsFullIntegral K E (fn (t : Scalar) => w n t \Scaling_E y t) v) => exists_elim
+        (F. f. transport (r. |r -_E I \Scaling_E y 0|_E <= I * (e + e)) (eq_sym (snd f)) ((snd j) F (fst f)))
+        (full_as_primitive em complete T0 y (fn (t : Scalar) (l : T <= |t|) => weight_of_nothing em complete T0 y (z t l)) h))))) i)
+    (peak_primitive_near em complete T0 k e0)) ;
 End ;
