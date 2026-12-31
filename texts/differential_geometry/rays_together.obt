@@ -1,4 +1,5 @@
-# Rays put together from rays on shorter intervals, on a manifold with several charts: for geodesics that last forever in Theorem 5.3.2 (Hopf-Rinow), Bär, Differential Geometry.
+# Rays put together from rays on shorter intervals, on a manifold with several charts: for geodesics that last forever in
+# Theorem 5.3.2 (Hopf-Rinow), Bär, Differential Geometry.
 #
 # Main statements:
 #   points_make_ray   a geodesic in a chart gives a unit ray on M on the same interval of times
@@ -8,7 +9,7 @@
 #
 # [WHY] The joined curve is a function from the numbers to M that is defined by cases. The rules give such a function only by unique choice, and AllUniqueChoice K gives
 # it for values in normed spaces only. So unique choice for values in M (ucM) is a premise of its own.
-# Premises: excluded middle, that two proofs of a proposition are equal, the supremum law and unique choice, an atlas that separates points and unique choice for values in M.
+# Premises: those of IsRiemannianManifold and LikeCoordinates (riemannian_manifold.obt) and of UsualPrinciples (usual_principles.obt), and ucM.
 use "rays_on_intervals.obt";
 use "../common/choice_on_set.obt";
 
@@ -37,17 +38,13 @@ Schema turned_time (d u : Scalar) (i : -d < u) (j : u < d) : Both (-d < (-(1)) *
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-  (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-    (uc : AllUniqueChoice K)
-  (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-    (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-  (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-  (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-    (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i))))
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
   (ucM : UniqueChoice (rel (ring K)) M) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- a geodesic of a chart, seen on the manifold ----
@@ -110,7 +107,7 @@ Schema points_make_ray (a : I) (Y U : Path K E) (al be : Scalar) (a0 : al < 0) (
    (exists_intro (laterBy K E Y (v - T))
    (exists_intro (laterBy K E U (v - T))
    (exists_intro q near)))))
-    (points_near_time em irr atl gm complete cl sep hE B uc k lc cmp low rev cover ucM a0 b0 geo unit w i j))) ;
+    (points_near_time pr rm lk ucM a0 b0 geo unit w i j))) ;
 
 # ---- two rays put together ----
 Schema curve_by_cases (f g' : (Pi (t : Scalar) -> M)) (b : Scalar) : (Exists (h : (Pi (t : Scalar) -> M)) *
@@ -134,13 +131,13 @@ Schema rays_joined (f g' : (Pi (t : Scalar) -> M)) (a' b c' d' : Scalar) (hf : (
     (Forall (v : Scalar) (l : v < b) -> Id M (h v) (f v))) :=
   proof
     obtain (h : (Pi (t : Scalar) -> M)) where w : (Forall (v : Scalar) ->
-      (Both (Forall (l : v < b) -> Id M (h v) (f v)) (Forall (n : Not (v < b)) -> Id M (h v) (g' v)))) by curve_by_cases em irr atl gm complete cl sep hE B uc k lc cmp low rev cover ucM f g' b
+      (Both (Forall (l : v < b) -> Id M (h v) (f v)) (Forall (n : Not (v < b)) -> Id M (h v) (g' v)))) by curve_by_cases pr rm lk ucM f g' b
     obtain (l : Scalar) where lt : l < t and la : a' <= l and lc' : c' <= l by larger_below ta tc
     have same : (Forall (v : Scalar) (i : l < v) -> Id M (g' v) (h v)) by
       (fn (v : Scalar) (i : l < v) => (or_elim
         (j. (exists_elim (e. q. (eq_trans (eq_sym ((snd q) v (same_time_within (fst q))))
           (eq_sym ((fst (w v)) j))))
-          (rays_agree em irr atl gm complete cl sep hE B uc k lc cmp low rev cover
+          (rays_agree pr rm lk
             (fn (u : Scalar) (i : l < u) (j : u < b) => (hf u (fle_lt_trans la i) j))
             (fn (u : Scalar) (i : l < u) (j : u < b) => (hg u (fle_lt_trans lc' i) (flt_le_trans j (fst bd)))) lt tb n i j)))
         (n. (eq_sym ((snd (w v)) n))) (em (v < b))))
@@ -197,7 +194,7 @@ Schema ray_turned (f : (Pi (t : Scalar) -> M)) (t : Scalar) (h : (RayAt K M E I 
   qed ;
 Schema ray_on_turned (f : (Pi (t : Scalar) -> M)) (a' b : Scalar) (h : (IsRayOn K M E I (i. c i) g G f a' b)) :
   (IsRayOn K M E I (i. c i) g G (fn (r : Scalar) => f (-r)) (-b) (-a')) :=
-  (fn (t : Scalar) (i : -b < t) (j : t < -a') => (ray_turned em irr atl gm complete cl sep hE B uc k lc cmp low rev cover ucM (h (-t)
+  (fn (t : Scalar) (i : -b < t) (j : t < -a') => (ray_turned pr rm lk ucM (h (-t)
     (flt_eq (calc -(-a') = a' by algebra) refl (flt_neg j))
     (flt_eq refl (calc -(-b) = b by algebra) (flt_neg i))))) ;
 

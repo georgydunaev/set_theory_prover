@@ -16,6 +16,29 @@ use "near_rays.obt";
 
 Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
   (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) ;
+open normed_signs K ;
+
+# GG are the derivatives of the Christoffel symbols G, e0 is a basis of E with the coordinates w0, and ric(u, u) >= (n - 1) kap g(u, u) on M for the
+# dimension n of E.
+# Example: the sphere of radius 1 and kap = 1.
+# Counterexample: the plane, where ric = 0, and kap = 1.
+abbrevFm HasRicciBound (m0 : Nat) (e0 : (Pi (i : Nat) -> Vec E)) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (kap : Scalar) := Both
+  (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i))
+  (Both (IsFrame K E m0 e0 w0) (Forall (j : I) (x : Vec E) (i : (codomainOf (c j)) x) (u : Vec E) ->
+    (frameSize K E m0 e0 w0 - 1) * kap * (((g j x) u) u) <= ricciAt K E m0 e0 w0 (G j) (GG j) x u u)) ;
+
+End ;
+
+# The parts of a proof rb of HasRicciBound.
+Notation ricci_parts (rb : (HasRicciBound K M E I c g G GG m0 e0 w0 kap)) ;
+let dG := (fst rb) ;
+let fr := (fst (snd rb)) ;
+let rl := (snd (snd rb)) ;
+End ;
+
+Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
   (G : (Pi (i : I) -> ConnectionMap K E)) ;
 open normed_signs K ;
 
@@ -142,7 +165,8 @@ Schema frames_reach_then (r s t : Scalar) (h : (FramesReach K M E I (i. c i) g G
      (sums_join (fst (snd u)) (fst (snd w)))
      (fn (i : Nat) (l : IndexBelow i m) => (exists_elim (x. q0. (exists_elim
      (y. q. (chains_same_length irr gam ph m Ps
-     (calc s + (-r) + (t + (-s)) = t + (-r) by algebra) (near_chains_join irr q ((snd (snd u)) i l) ((snd (snd w)) i l)))) q0)) (frame_starts irr Ps (fst u) l))))))))) w1)) w0))
+     (calc s + (-r) + (t + (-s)) = t + (-r) by algebra) (near_chains_join irr q ((snd (snd u)) i l) ((snd (snd w)) i l)))) q0))
+       (frame_starts irr Ps (fst u) l))))))))) w1)) w0))
      (k a1 X1 (fst u)))) u1)) u0)) (h a X f))) ;
 Schema frames_reach_transitive : TransitiveRelation K (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) :=
   (fn (r s t : Scalar) (h : (FramesReach K M E I (i. c i) g G gam ph m Ps r s))
@@ -185,7 +209,8 @@ Schema basis_carried (m : Nat) (b : (Pi (i : Nat) -> Vec E)) (on : (Forall (y : 
       (both
         (fn (i : Nat) (l : IndexBelow i m) => transport (z. z ≠ 0)
           (eq_sym ((keep (b i)) (b i))) (((fst (snd (fst ob))) i) l))
-        (fn (i : Nat) (l : IndexBelow i m) (j : Nat) (l' : IndexBelow j m) (d : Not (Id Nat i j)) => eq_trans ((keep (b i)) (b j)) (((((snd (snd (fst ob))) i) l) j) l' d))))
+        (fn (i : Nat) (l : IndexBelow i m) (j : Nat) (l' : IndexBelow j m) (d : Not (Id Nat i j)) => eq_trans ((keep (b i)) (b j))
+          (((((snd (snd (fst ob))) i) l) j) l' d))))
     (fn (i : Nat) (l : IndexBelow i m) => transport (z. z * z = 1)
       (eq_sym ((keep (b i)) (b i))) (((snd ob) i) l))) ;
 
@@ -204,14 +229,13 @@ abbrevFm SamePoints (a : I) (X : Path K E) (a' : I) (X' : Path K E) := (Exists (
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (j a : I) (Q : Sets (el (vecs E))) (h : Fun K E E) (D : MapField K E E E) (DD : ConnectionMap K E)
-      (st : (ChartStep K M E I (i. c i) g j a Q h D DD)) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g) (j a : I)
+  (Q : Sets (el (vecs E))) (h : Fun K E E) (D : MapField K E E E) (DD : ConnectionMap K E) (st : (ChartStep K M E I (i. c i) g j a Q h D DD)) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- a frame read in another chart ----
@@ -237,13 +261,13 @@ Schema start_after_step (x w : Vec E) (X : Path K E) (i : Q x) (s : (StartsWith 
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (gam : (Pi (t : (rel (ring K))) -> M)) (ph : Path K (fieldNormed K)) (m : Nat) (j a : I) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (ph : Path K (fieldNormed K)) (m : Nat) (j a : I) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 Schema state_in_step (Q : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E) (DD : ConnectionMap K E) (st : (ChartStep K M E I (i. c i) g j a Q h D DD))
@@ -253,7 +277,7 @@ Schema state_in_step (Q : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E) (
     (eq_map (z. h z) (fst (snd u)))
       (eq_trans (eq_map (z. (D z) (V 0)) (fst (snd u)))
         (eq_map (z. (D x) z) (snd (snd u))))))
-    (ray_after_step em irr atl gm complete hE lc (fst u)
+    (ray_after_step pr rm lk (fst u)
       (transport (z. Q z) (eq_sym (fst (snd u))) i) st))) u1)) u0)) hs) ;
 Schema frame_after_step (Q : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E) (DD : ConnectionMap K E) (st : (ChartStep K M E I (i. c i) g j a Q h D DD))
   (s : Scalar) (X : (Pi (i : Nat) -> Path K E)) (x v : Vec E) (b : (Pi (i : Nat) -> Vec E)) (i : Q x)
@@ -264,12 +288,12 @@ Schema frame_after_step (Q : Sets (Vec E)) (h : Fun K E E) (D : MapField K E E E
    (exists_intro
      ((D x) v)
    (exists_intro (fn (i : Nat) => (D x) (b i))
-     (both (state_in_step em irr atl gm complete hE k lc rev sep ph m st i (fst u))
+     (both (state_in_step pr rm lk ph m st i (fst u))
      (both (basis_carried (patch_linear (fst (snd (fst st))) i)
      ((snd (snd (snd (fst st)))) x i) ((fst (snd (snd (fst st)))) x i) (fst (snd u)))
      (fn (n : Nat) (l : IndexBelow n m) => transport (z. (StartsWith K M E I (i. c i) g G a (h x) z (pathThrough K E E h (X n))))
      (across_carried (patch_linear (fst (snd (fst st))) i) ((snd (snd (snd (fst st)))) x i)
-     (ph s) 1 (b n) v) (fst (start_after_step em irr atl gm complete hE k lc rev sep st i ((snd (snd u)) n l))))))))) ;
+     (ph s) 1 (b n) v) (fst (start_after_step pr rm lk st i ((snd (snd u)) n l))))))))) ;
 Schema frame_in_chart (s : Scalar) (X : (Pi (i : Nat) -> Path K E)) (f : (FrameAt K M E I (i. c i) g G gam ph m s j X)) (z : Vec E)
   (k' : (AtPlace K M E I (i. c i) a (gam s) z)) : (Exists (X' : (Pi (i : Nat) -> Path K E)) * Both (FrameAt K M E I (i. c i) g G gam ph m s a X')
   (Forall (i : Nat) (l : IndexBelow i m) -> (SamePoints K M E I (i. c i) g G j (X i) a (X' i)))) :=
@@ -277,8 +301,8 @@ Schema frame_in_chart (s : Scalar) (X : (Pi (i : Nat) -> Path K E)) (f : (FrameA
     (Q. st0. (exists_elim (h. st1. (exists_elim (D. st2. (exists_elim (DD. st.
     (exists_intro (fn (i : Nat) => pathThrough K E E h (X i))
     (both
-    (frame_after_step em irr atl gm complete hE k lc rev sep (snd st) (fst st) u)
-    (fn (i : Nat) (l : IndexBelow i m) => snd (start_after_step em irr atl gm complete hE k lc rev sep (snd st) (fst st) ((snd (snd u)) i l)))))) st2)) st1)) st0))
+    (frame_after_step pr rm lk (snd st) (fst st) u)
+    (fn (i : Nat) (l : IndexBelow i m) => snd (start_after_step pr rm lk (snd st) (fst st) ((snd (snd u)) i l)))))) st2)) st1)) st0))
     (chart_step_exists em irr atl gm complete hE rev
     (place_at_state (fst u)) k'))) u1)) u0)) f) ;
 
@@ -319,27 +343,19 @@ Schema bends_give_chains (a : I) (x w x' w' : Vec E) (X X' : Path K E) (D J : Sc
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E))))
-      (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
-    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
-    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K
-      (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
-    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t)))
-      (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
-    (sf : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph))
-      (sf1 : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph1))
-      (sp : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ps))
-      (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K)
-      (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))))
-      (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap)))))
-      (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K)))
-      (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E))))
+  (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (kap : (rel (ring K))) (rb : HasRicciBound K M E I (i. c i) g G GG m0 e0 w0 kap)
+  (ph ph1 Ps ps : Path K (fieldNormed K)) (wt : IsFrameWeight K (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap ph ph1 Ps ps)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K)))
+  (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
+open ricci_parts rb ;
+open weight_parts wt ;
 open normed_signs K ;
 
 # ---- the step near one time, in one chart ----
@@ -349,15 +365,13 @@ Schema chart_piece (s D : Scalar) (s0 : |s| < d0) (D0 : 0 < D) (s1 : s + D < d0)
   (Forall (i : Nat) (l : IndexBelow i m) -> (PieceBends K E (codomainOf (c a)) (g a) (G a) ((laterBy K E Z s) 0)
   (ph (u + s) \Scaling_E acrossPart K E (g a ((laterBy K E Z s) 0)) 1 (b i) ((laterBy K E Z' s) 0)) ((laterBy K E Z s) D)
   (ph (u + s + D) \Scaling_E acrossPart K E (g a ((laterBy K E Z s) D)) 1 (b' i) ((laterBy K E Z' s) D)) D (J i))))) :=
-  (exists_elim (e1. w. (piece_frames em complete hE B uc ((fst atl) a) (lc a) (k a) (dG a)
-    (snd ((fst gm) a)) fr (rl a) df dP sf sf1 sp eps D0 (fst w)
-    (snd w)
-     (geodesic_later (k a) (snd (fst ray)))
-     (flt_eq refl (calc s + (-s) = 0 by algebra) (flt_add (-s) (fst (zero_ball_time s0))))
-     (flt_eq (calc s + D + (-s) = D by algebra) refl (flt_add (-s) s1))
-     (transport (z. ((g a (Z z)) (Z' z)) (Z' z) = 1) (calc s = s + 0 by algebra)
+  (exists_elim (e1. w. (piece_frames K pr E hE B (codomainOf (c a)) (g a) (G a) (GG a) (both (both ((fst atl) a) (lc a)) (both (k a) (dG a)))
+    (snd ((fst gm) a)) m0 e0 w0 kap (both fr (rl a)) ph ph1 Ps ps wt (laterBy K E Z s) (laterBy K E Z' s) (-d0 - s) (d0 - s) (u + s) D e1
+      (both (both (geodesic_later (k a) (snd (fst ray))) (transport (z. ((g a (Z z)) (Z' z)) (Z' z) = 1) (calc s = s + 0 by algebra)
        (state_has_speed irr
-       (state_along em irr atl gm complete hE k lc rev sep ray s0))) ob))
+       (state_along pr rm lk ray s0)))) (both (both (flt_eq refl (calc s + (-s) = 0 by algebra) (flt_add (-s) (fst (zero_ball_time s0))))
+         (flt_eq (calc s + D + (-s) = D by algebra) refl (flt_add (-s) s1))) D0)) (fst w)
+    (snd w) m b ob))
        (spread_times (fst D0) (fst (zero_ball_time s0)) s1)) ;
 Schema chart_starts (s D : Scalar) (l : |s + D| < d0) (b : (Pi (i : Nat) -> Vec E)) :
   (Exists (X' : (Pi (i : Nat) -> Path K E)) * (Forall (i : Nat) (l : IndexBelow i m) ->
@@ -376,37 +390,29 @@ Schema chart_starts (s D : Scalar) (l : |s + D| < d0) (b : (Pi (i : Nat) -> Vec 
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E))))
-      (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
-    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
-    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K
-      (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
-    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t)))
-      (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
-    (sf : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph))
-      (sf1 : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph1))
-      (sp : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ps))
-      (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K)
-      (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))))
-      (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap)))))
-      (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K)))
-      (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E))))
+  (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (kap : (rel (ring K))) (rb : HasRicciBound K M E I (i. c i) g G GG m0 e0 w0 kap)
+  (ph ph1 Ps ps : Path K (fieldNormed K)) (wt : IsFrameWeight K (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap ph ph1 Ps ps)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K)))
+  (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
+open ricci_parts rb ;
+open weight_parts wt ;
 open normed_signs K ;
 
 Schema chart_start_state (s : Scalar) (s0 : |s| < d0) (x v : Vec E) (h : (HasState K M E I (i. c i) g G a gam (u + s) x v)) : Both (x =_E (Z (s + 0)))
   (v =_E (Z' (s + 0))) :=
-  (state_once em irr atl gm complete hE k lc rev sep h
+  (state_once pr rm lk h
     (transport (r. (HasState K M E I (i. c i) g G a gam (u + s) (Z r) (Z' r))) (calc s = s + 0 by algebra)
-    (state_along em irr atl gm complete hE k lc rev sep ray s0))) ;
+    (state_along pr rm lk ray s0))) ;
 Schema chart_end_state (s D : Scalar) (l : |s + D| < d0) : (HasState K M E I (i. c i) g G a gam (u + s + D) (Z (s + D)) (Z' (s + D))) :=
   (transport (r. (HasState K M E I (i. c i) g G a gam r (Z (s + D)) (Z' (s + D)))) (calc u + (s + D) = u + s + D by algebra)
-    (state_along em irr atl gm complete hE k lc rev sep ray l)) ;
+    (state_along pr rm lk ray l)) ;
 Schema chart_end_frame (s D : Scalar) (l : |s + D| < d0) (b : (Pi (i : Nat) -> Vec E)) (ob : IsOrthonormalBasis K E (g a (Z (s + D))) m b)
   (X' : (Pi (i : Nat) -> Path K E)) (sX : (Forall (i : Nat) (l : IndexBelow i m) ->
   (StartsWith K M E I (i. c i) g G a (Z (s + D)) (ph (u + s + D) \Scaling_E acrossPart K E (g a (Z (s + D))) 1 (b i) (Z' (s + D))) (X' i)))) :
@@ -415,7 +421,7 @@ Schema chart_end_frame (s D : Scalar) (l : |s + D| < d0) (b : (Pi (i : Nat) -> V
    (exists_intro (Z' (s + D))
    (exists_intro b
      (both
-     (chart_end_state em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray l) (both ob sX))))) ;
+     (chart_end_state pr rm lk rb wt m ray l) (both ob sX))))) ;
 Schema chart_chains (s D J : Scalar) (l : |s + D| < d0) (x v b b' : Vec E) (e : x =_E (Z (s + 0))) (e' : v =_E (Z' (s + 0))) (X X' : Path K E)
   (sX : (StartsWith K M E I (i. c i) g G a x (ph (u + s) \Scaling_E acrossPart K E (g a x) 1 b v) X))
   (sX' : (StartsWith K M E I (i. c i) g G a (Z (s + D)) (ph (u + s + D) \Scaling_E acrossPart K E (g a (Z (s + D))) 1 b' (Z' (s + D))) X'))
@@ -424,7 +430,8 @@ Schema chart_chains (s D J : Scalar) (l : |s + D| < d0) (x v b b' : Vec E) (e : 
     :=
   (transport (r. (NearChains K M E I (i. c i) g G a X a X' r J)) (calc D = u + s + D - (u + s) by algebra)
     (bends_give_chains irr
-      (transport (r. (StartsWith K M E I (i. c i) g G a (Z (s + 0)) (ph (u + s) \Scaling_E acrossPart K E (g a (Z (s + 0))) 1 b r) X)) e' (transport (r. (StartsWith K M E I (i. c i) g G a r (ph (u + s) \Scaling_E acrossPart K E (g a r) 1 b v) X)) e sX)) sX' h)) ;
+      (transport (r. (StartsWith K M E I (i. c i) g G a (Z (s + 0)) (ph (u + s) \Scaling_E acrossPart K E (g a (Z (s + 0))) 1 b r) X)) e'
+        (transport (r. (StartsWith K M E I (i. c i) g G a r (ph (u + s) \Scaling_E acrossPart K E (g a r) 1 b v) X)) e sX)) sX' h)) ;
 Schema chart_step (s D : Scalar) (s0 : |s| < d0) (D0 : 0 < D) (s1 : s + D < d0) (l : |s + D| < d0) (X : (Pi (i : Nat) -> Path K E))
   (f : (FrameAt K M E I (i. c i) g G gam ph m (u + s) a X)) : (Exists (X' : (Pi (i : Nat) -> Path K E)) (J : (Pi (i : Nat) -> Scalar)) * Both
   (FrameAt K M E I (i. c i) g G gam ph m (u + s + D) a X') (Both (sumOver Group m J <= Ps (u + s + D) - Ps (u + s))
@@ -433,7 +440,11 @@ Schema chart_step (s D : Scalar) (s0 : |s| < d0) (D0 : 0 < D) (s1 : s + D < d0) 
     (b'. wz0. (exists_elim (J. wz. (exists_elim (X'. q. (exists_intro X'
    (exists_intro J
      (both
-     (chart_end_frame em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps ray l (fst wz) q) (both (fst (snd wz)) (fn (i : Nat) (j : IndexBelow i m) => chart_chains em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray l (fst (chart_start_state em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray s0 (fst u1))) (snd (chart_start_state em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray s0 (fst u1))) ((snd (snd u1)) i j) (q i j) ((snd (snd wz)) i j))))))) (chart_starts em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray l b'))) wz0)) (chart_piece em irr K M E I (i. c i) g atl gm complete hE G k lc rev sep B uc GG dG m0 e0 w0 fr kap rl ph ph1 Ps ps df dP sf sf1 sp eps gam m a u Z Z' d0 ray s D s0 D0 s1 b (transport (z. IsOrthonormalBasis K E (g a z) m b) (fst (chart_start_state em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray s0 (fst u1))) (fst (snd u1)))))) u11)) u10)) f) ;
+     (chart_end_frame pr rm lk rb wt ray l (fst wz) q) (both (fst (snd wz)) (fn (i : Nat) (j : IndexBelow i m) => chart_chains pr rm lk rb wt m ray l
+       (fst (chart_start_state pr rm lk rb wt m ray s0 (fst u1))) (snd (chart_start_state pr rm lk rb wt m ray s0 (fst u1))) ((snd (snd u1)) i j) (q i j)
+         ((snd (snd wz)) i j))))))) (chart_starts pr rm lk rb wt m ray l b'))) wz0))
+           (chart_piece K pr M E I (i. c i) g G rm lk GG m0 e0 w0 kap rb ph ph1 Ps ps wt gam m a u Z Z' d0 ray s D s0 D0 s1 b
+             (transport (z. IsOrthonormalBasis K E (g a z) m b) (fst (chart_start_state pr rm lk rb wt m ray s0 (fst u1))) (fst (snd u1)))))) u11)) u10)) f) ;
 Schema step_near (s D : Scalar) (s0 : |s| < d0) (D0 : 0 < D) (s1 : s + D < d0) (l : |s + D| < d0) :
   (FramesReach K M E I (i. c i) g G gam ph m Ps (u + s) (u + s + D)) :=
   (fn (j : I) (X : (Pi (i : Nat) -> Path K E)) (f : (FrameAt K M E I (i. c i) g G gam ph m (u + s) j X)) =>
@@ -443,81 +454,66 @@ Schema step_near (s D : Scalar) (s0 : |s| < d0) (D0 : 0 < D) (s1 : s + D < d0) (
      (both (fst wz)
      (both (fst (snd wz))
      (fn (i : Nat) (r : IndexBelow i m) => chains_from_same_points irr
-     ((snd y) i r) ((snd (snd wz)) i r)))))))) wz0)) (chart_step em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps ray s0 D0 s1 l
+     ((snd y) i r) ((snd (snd wz)) i r)))))))) wz0)) (chart_step pr rm lk rb wt ray s0 D0 s1 l
      (fst y))))
-    (frame_in_chart em irr atl gm complete hE k lc rev sep f ((snd (snd ray)) s s0)))) ;
+    (frame_in_chart pr rm lk f ((snd (snd ray)) s s0)))) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E))))
-      (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
-    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
-    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K
-      (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
-    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t)))
-      (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
-    (sf : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph))
-      (sf1 : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph1))
-      (sp : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ps))
-      (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K)
-      (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))))
-      (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap)))))
-      (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K)))
-      (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E))))
+  (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (kap : (rel (ring K))) (rb : HasRicciBound K M E I (i. c i) g G GG m0 e0 w0 kap)
+  (ph ph1 Ps ps : Path K (fieldNormed K)) (wt : IsFrameWeight K (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap ph ph1 Ps ps)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (a : I) (u : (rel (ring K))) (Z Z' : Path K E) (d0 : (rel (ring K)))
+  (ray : (RayNear K M E I (i. c i) g G a gam u Z Z' d0)) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
+open ricci_parts rb ;
+open weight_parts wt ;
 open normed_signs K ;
 
 Schema step_between (p q : Scalar) (p0 : |p - u| < d0) (q0 : |q - u| < d0) (pq : p < q) : (FramesReach K M E I (i. c i) g G gam ph m Ps p q) :=
   (transport (t. (FramesReach K M E I (i. c i) g G gam ph m Ps p t)) (calc u + (p + (-u)) + (q + (-p)) = q by algebra)
     (transport (r. (FramesReach K M E I (i. c i) g G gam ph m Ps r (u + (p - u) + (q - p)))) (calc u + (p + (-u)) = p by algebra)
-      (step_near em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps ray p0 (fsub_pos pq) (flt_eq (calc q + (-u) = p + (-u) + (q + (-p)) by algebra) refl (snd (zero_ball_time q0)))
+      (step_near pr rm lk rb wt ray p0 (fsub_pos pq) (flt_eq (calc q + (-u) = p + (-u) + (q + (-p)) by algebra) refl (snd (zero_ball_time q0)))
         (transport (z. |z| < d0) (calc q + (-u) = p + (-u) + (q + (-p)) by algebra) q0)))) ;
 Schema no_distance : |u - u| < d0 := (transport (z. |z| < d0) (calc 0 = u + (-u) by algebra) (zero_within (fst (fst ray)))) ;
 Schema step_or_stay (p q : Scalar) (p0 : |p - u| < d0) (q0 : |q - u| < d0) (pq : p <= q) : (FramesReach K M E I (i. c i) g G gam ph m Ps p q) :=
   (or_elim
     (l. (transport (t. (FramesReach K M E I (i. c i) g G gam ph m Ps p t)) (fle_antisym pq l)
-    (frames_reach_same irr))) (l. (step_between em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps ray p0 q0 l))
+    (frames_reach_same irr))) (l. (step_between pr rm lk rb wt ray p0 q0 l))
     (fle_or_lt q p)) ;
 Schema steps_near_time : LocallyRelated K (s. t. (FramesReach K M E I (i. c i) g G gam ph m Ps s t)) u :=
   (exists_intro d0
     (both (fst (fst ray))
     (fn (t : Scalar) (h : |t - u| < d0) => (both
-      (fn (l : u <= t) => step_or_stay em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps ray (no_distance em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray) h l) (fn (l : t <= u) => step_or_stay em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps ray h (no_distance em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps m ray) l))))) ;
+      (fn (l : u <= t) => step_or_stay pr rm lk rb wt ray (no_distance pr rm lk rb wt m ray) h l)
+        (fn (l : t <= u) => step_or_stay pr rm lk rb wt ray h (no_distance pr rm lk rb wt m ray) l))))) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E))))
-      (dG : (Forall (i : I) -> IsSymbolDerivative K E (codomainOf (c i)) (G i) (GG i)))
-    (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E)))) (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (fr : IsFrame K E m0 e0 w0) (kap : (rel (ring K)))
-    (rl : (Forall (j : I) (x : (el (vecs E))) (i : (codomainOf (c j)) x) (u : (el (vecs E))) -> fle K
-      (rmul (ring K) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap) (g j x u u)) (ricciAt K E m0 e0 w0 (G j) (GG j) x u u)))
-    (ph ph1 Ps ps : Path K (fieldNormed K)) (df : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) ph t (ph1 t)))
-      (dP : (Forall (t : (rel (ring K))) -> HasSlopeAt K (fieldNormed K) Ps t (ps t)))
-    (sf : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph))
-      (sf1 : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ph1))
-      (sp : (Forall (a b : (rel (ring K))) -> IsSmooth K (fieldNormed K) (fieldNormed K) (interval K a b) ps))
-      (eps : (Forall (t : (rel (ring K))) -> Id (rel (ring K)) (ps t) (rsub (ring K)
-      (rmul (ring K) (rmul (ring K) (ph1 t) (ph1 t)) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))))
-      (rmul (ring K) (rmul (ring K) (ph t) (ph t)) (rmul (ring K) (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap)))))
-      (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (GG : (Pi (i : I) (x t u v : (el (vecs E))) -> (el (vecs E)))) (m0 : Nat) (e0 : (Pi (i : Nat) -> (el (vecs E))))
+  (w0 : (Pi (i : Nat) -> Fun K E (fieldNormed K))) (kap : (rel (ring K))) (rb : HasRicciBound K M E I (i. c i) g G GG m0 e0 w0 kap)
+  (ph ph1 Ps ps : Path K (fieldNormed K)) (wt : IsFrameWeight K (rsub (ring K) (frameSize K E m0 e0 w0) (rone (ring K))) kap ph ph1 Ps ps)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (m : Nat) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
+open ricci_parts rb ;
+open weight_parts wt ;
 open normed_signs K ;
 
 # ---- frames at any two times ----
 Schema frames_along_ray (s t : Scalar) (st : s <= t) : (FramesReach K M E I (i. c i) g G gam ph m Ps s t) :=
   (interval_chain em complete st (frames_reach_transitive irr (i. c i) g G gam ph m Ps)
     (fn (u : Scalar) (h : s <= u) (l : u <= t) => (exists_elim (a. wz0.
-      (exists_elim (X. wz1. (exists_elim (V. wz2. (exists_elim (d. wz. (steps_near_time em irr atl gm complete hE k lc rev sep B uc dG fr rl df dP sf sf1 sp eps wz)) wz2)) wz1)) wz0))
+      (exists_elim (X. wz1. (exists_elim (V. wz2. (exists_elim (d. wz. (steps_near_time pr rm lk rb wt wz)) wz2)) wz1)) wz0))
       (ray u)))) ;
 
 End ;

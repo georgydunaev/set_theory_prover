@@ -12,8 +12,7 @@
 #
 # [WHY] KeepsNear is transitive, and near one time it holds by the theorem for one chart. So interval_chain gives it for all times, and no flow on the tangent
 # bundle is needed.
-# Premises: excluded middle, the supremum law, unique choice, that two proofs of a proposition are equal, that E is complete and like a space of finite dimension,
-# and that the derivatives of the changes of charts reach each vector (true for K^n: changes_reach_power).
+# Premises: those of IsRiemannianManifold and LikeCoordinates (riemannian_manifold.obt) and of UsualPrinciples (usual_principles.obt).
 use "ray_in_charts.obt";
 
 Section (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
@@ -93,14 +92,13 @@ Schema change_keeps_near (x v : Vec E) (i : Q x) (e : Scalar) (e0 : 0 < e) :
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (gam : (Pi (t : (rel (ring K))) -> M)) (a : I)
-      (t : (rel (ring K))) (X V : Path K E) (d : (rel (ring K))) (h : (RayNear K M E I (i. c i) g G a gam t X V d)) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (a : I) (t : (rel (ring K))) (X V : Path K E) (d : (rel (ring K))) (h : (RayNear K M E I (i. c i) g G a gam t X V d)) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- one time, two charts ----
@@ -111,14 +109,14 @@ Schema state_after_step (b : I) (Q : Sets (Vec E)) (h0 : Fun K E E) (D : MapFiel
     (r. x. (state_of (snd x)
         (eq_map (z. h0 z) (fst (snd y))) (eq_map2 (z. w. (D z) w) (fst (snd y))
           (snd (snd y)))))
-      (ray_after_step em irr atl gm complete hE lc (fst y)
+      (ray_after_step pr rm lk (fst y)
         (transport (z. Q z) (eq_sym (fst (snd y))) iz) st))) y2)) y1)) n) ;
 Schema follows_change (b : I) (y u : Vec E) (k' : (HasState K M E I (i. c i) g G b gam t y u)) (Q : Sets (Vec E)) (h0 : Fun K E E) (D : MapField K E E E)
   (DD : ConnectionMap K E) (i : Q (X 0)) (st : (ChartStep K M E I (i. c i) g a b Q h0 D DD)) : (FollowsNear K M E I (i. c i) g G a (X 0) (V 0) t b y u t) :=
   proof
     have same : Both (h0 (X 0) =_E y) ((D (X 0)) (V 0) =_E u) by
-      state_once em irr atl gm complete hE k lc rev sep
-        (state_after_step em irr atl gm complete hE k lc rev sep B uc h st i
+      state_once pr rm lk
+        (state_after_step pr rm lk h st i
           (state_of h refl refl)) k'
     have sf : FirstPart K E E Q h0 D by fst (snd (snd (snd (fst (snd (fst st))))))
     have sm : IsSmooth K E E Q h0 by fst (snd (snd (fst (snd (fst st)))))
@@ -128,7 +126,7 @@ Schema follows_change (b : I) (y u : Vec E) (k' : (HasState K M E I (i. c i) g G
           (fn (gam' : (Pi (t : Scalar) -> M)) (ray' : IsUnitRay K M E I (i. c i) g G gam') (n : (StateNear K M E I (i. c i) g G a gam' t (X 0) (V 0) r)) =>
             (exists_elim (z. m1. (exists_elim (w. m. ((fn (q : Both (Q z) (Both (|h0 z -_E h0 (X 0)|_E < e) (|(D z) w -_E (D (X 0)) (V 0)|_E < e))) =>
               (near_state
-                (state_after_step em irr atl gm complete hE k lc rev sep B uc h st (fst q) (fst m))
+                (state_after_step pr rm lk h st (fst q) (fst m))
                 (transport (y. |h0 z -_E y|_E < e) (fst same) (fst (snd q)))
                   (transport (y. |(D z) w -_E y|_E < e) (snd same) (snd (snd q)))))
             ((snd x) z w (fst (snd m)) (snd (snd m))))) m1)) n)))))
@@ -137,20 +135,19 @@ Schema follows_change (b : I) (y u : Vec E) (k' : (HasState K M E I (i. c i) g G
 Schema follows_two_charts (b : I) (y u : Vec E) (k' : (HasState K M E I (i. c i) g G b gam t y u)) : (FollowsNear K M E I (i. c i) g G a (X 0) (V 0) t b y u t)
   :=
   (exists_elim (Q. z1. (exists_elim (h0. z2. (exists_elim (D. z3. (exists_elim
-    (DD. z. (follows_change em irr atl gm complete hE k lc rev sep B uc h k' (fst z) (snd z))) z3)) z2)) z1))
+    (DD. z. (follows_change pr rm lk h k' (fst z) (snd z))) z3)) z2)) z1))
     (chart_step_exists em irr atl gm complete hE rev
       (transport (r. (AtPlace K M E I (i. c i) a (gam r) (X 0))) (zero_plus t) ((snd (snd h)) 0 (zero_within (fst (fst h)))))
       (place_at_state k'))) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (a : I) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g) (a : I) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- one chart, two times ----
@@ -160,7 +157,7 @@ Schema follows_flow (t : Scalar) (Z Z' : Path K E) (al be : Scalar) (geo : (IsGe
       (fn (gam' : (Pi (t : Scalar) -> M)) (ray' : IsUnitRay K M E I (i. c i) g G gam') (n : (StateNear K M E I (i. c i) g G a gam' t (Z 0) (Z' 0) r)) =>
         (exists_elim (z. m1. (exists_elim (w. m. (exists_elim (Y. n1. (exists_elim (U. n2. (exists_elim (A'. n3. (exists_elim (B'. y.
           (near_state
-            (ray_keeps_state em irr atl gm complete hE k lc rev sep ray' (snd (fst y)) (fst (fst (fst y))) (fst q0)
+            (ray_keeps_state pr rm lk ray' (snd (fst y)) (fst (fst (fst y))) (fst q0)
               (snd (fst (fst y)))
               (transport (z. (HasState K M E I (i. c i) g G a gam' t z (U 0))) (eq_sym (fst (fst (snd y))))
                 (transport (w. (HasState K M E I (i. c i) g G a gam' t z w)) (eq_sym (snd (fst (snd y)))) (fst m))))
@@ -170,14 +167,13 @@ Schema follows_flow (t : Scalar) (Z Z' : Path K E) (al be : Scalar) (geo : (IsGe
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i))
-  (gm : IsManifoldMetric K M E I (i. c i) g) (complete : SupremumLaw K) (hE : FiniteLike K E)
-    (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i))) (rev : (ChangesReach K M E I (i. c i)))
-      (sep : (PointsSeparated K M E I (i. c i))) (B : IsBanach K E) (uc : AllUniqueChoice K) (gam : (Pi (t : (rel (ring K))) -> M))
-      (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (gam : (Pi (t : (rel (ring K))) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- all times, all charts ----
@@ -186,7 +182,7 @@ Schema keeps_near_same (t : Scalar) : (KeepsNear K M E I (i. c i) g G gam t t) :
     (exists_elim (X. y1. (exists_elim (V. y2. (exists_elim (d. y0.
       (transport (x. (FollowsNear K M E I (i. c i) g G a x v t b y u t)) (fst (snd y0))
         (transport (v. (FollowsNear K M E I (i. c i) g G a (X 0) v t b y u t)) (snd (snd y0))
-        (follows_two_charts em irr atl gm complete hE k lc rev sep B uc (fst y0) k')))) y2)) y1)) h)) ;
+        (follows_two_charts pr rm lk (fst y0) k')))) y2)) y1)) h)) ;
 Schema keeps_near_then (r s t : Scalar) (h : (KeepsNear K M E I (i. c i) g G gam r s)) (h' : (KeepsNear K M E I (i. c i) g G gam s t)) :
   (KeepsNear K M E I (i. c i) g G gam r t) :=
   (fn (a : I) (x v : Vec E) (b : I) (y u : Vec E) (n : (HasState K M E I (i. c i) g G a gam r x v)) (n' : (HasState K M E I (i. c i) g G b gam t y u)) =>
@@ -198,7 +194,7 @@ Schema follows_in_chart (j : I) (s : Scalar) (X V : Path K E) (d : Scalar) (h : 
   (FollowsNear K M E I (i. c i) g G j (X u1) (V u1) t1 j (X u2) (V u2) t2) :=
   proof
     have f : (FollowsNear K M E I (i. c i) g G j (X (u1 + 0)) (V (u1 + 0)) t1 j (X (u1 + (u2 - u1))) (V (u1 + (u2 - u1))) (t1 + (u2 - u1))) by
-      follows_flow em irr atl gm complete hE k lc rev sep B uc t1
+      follows_flow pr rm lk t1
         (geodesic_later (k j) (snd (fst h)) u1)
         (flt_eq refl (calc u1 - u1 = 0 by algebra) (flt_add (-u1) (fst (zero_ball_time l1)))) (fsub_pos l) (flt_add (snd (zero_ball_time l2)))
     have f1 : (FollowsNear K M E I (i. c i) g G j (X u1) (V u1) t1 j (X (u1 + (u2 - u1))) (V (u1 + (u2 - u1))) (t1 + (u2 - u1))) by
@@ -216,34 +212,34 @@ Schema keeps_near_at (j : I) (s : Scalar) (X V : Path K E) (d : Scalar) (h : (Ra
   (l2 : |u2| < d) (l : u1 < u2) (t1 t2 : Scalar) (e1 : s + u1 = t1) (e2 : s + u2 = t2) : (KeepsNear K M E I (i. c i) g G gam t1 t2) :=
   (fn (a : I) (x v : Vec E) (b : I) (y u : Vec E) (n : (HasState K M E I (i. c i) g G a gam t1 x v)) (n' : (HasState K M E I (i. c i) g G b gam t2 y u)) =>
         (follows_then
-          ((keeps_near_same em irr atl gm complete hE k lc rev sep B uc ray t1) a x v j (X u1) (V u1) n
+          ((keeps_near_same pr rm lk ray t1) a x v j (X u1) (V u1) n
             (transport (r. (HasState K M E I (i. c i) g G j gam r (X u1) (V u1))) e1
-            (state_along em irr atl gm complete hE k lc rev sep h l1)))
+            (state_along pr rm lk h l1)))
           (follows_then
-            (follows_in_chart em irr atl gm complete hE k lc rev sep B uc ray h l1 l2 l e1 e2)
-            ((keeps_near_same em irr atl gm complete hE k lc rev sep B uc ray t2) j (X u2) (V u2) b y u
+            (follows_in_chart pr rm lk ray h l1 l2 l e1 e2)
+            ((keeps_near_same pr rm lk ray t2) j (X u2) (V u2) b y u
               (transport (r. (HasState K M E I (i. c i) g G j gam r (X u2) (V u2))) e2
-              (state_along em irr atl gm complete hE k lc rev sep h l2)) n')))) ;
+              (state_along pr rm lk h l2)) n')))) ;
 Schema keeps_near_up (j : I) (s : Scalar) (X V : Path K E) (d : Scalar) (h : (RayNear K M E I (i. c i) g G j gam s X V d)) (u1 u2 : Scalar) (l1 : |u1| < d)
   (l2 : |u2| < d) (t1 t2 : Scalar) (l : t1 <= t2) (e1 : s + u1 = t1) (e2 : s + u2 = t2) : (KeepsNear K M E I (i. c i) g G gam t1 t2) :=
   (or_elim
     (l'. (transport (r. (KeepsNear K M E I (i. c i) g G gam t1 r)) (fle_antisym l l')
-    (keeps_near_same em irr atl gm complete hE k lc rev sep B uc ray)))
-    (l'. (keeps_near_at em irr atl gm complete hE k lc rev sep B uc ray h l1 l2
+    (keeps_near_same pr rm lk ray)))
+    (l'. (keeps_near_at pr rm lk ray h l1 l2
       (flt_eq (eq_trans (eq_map (z. z - s) (eq_sym e1))
       (calc s + u1 - s = u1 by algebra)) (eq_trans (eq_map (z. z - s) (eq_sym e2))
       (calc s + u2 - s = u2 by algebra)) (flt_add l')) e1 e2)) (fle_or_lt t2 t1)) ;
 Schema keeps_near (s t : Scalar) (st : s <= t) : (KeepsNear K M E I (i. c i) g G gam s t) :=
   (interval_chain em K complete (s. t. (KeepsNear K M E I (i. c i) g G gam s t)) s t st
     (fn (r s t : Scalar) (h : (KeepsNear K M E I (i. c i) g G gam r s)) (h' : (KeepsNear K M E I (i. c i) g G gam s t)) =>
-    (keeps_near_then em irr atl gm complete hE k lc rev sep B uc ray h h'))
+    (keeps_near_then pr rm lk ray h h'))
     (fn (r : Scalar) (i : s <= r) (i' : r <= t) => (exists_elim (j. y1. (exists_elim (X. y2. (exists_elim (V. y3. (exists_elim (d. h.
         (exists_intro d
           (both (fst (fst h)) (fn (v : Scalar) (l : |v - r| < d) =>
           (both
-            (fn (o : r <= v) => (keeps_near_up em irr atl gm complete hE k lc rev sep B uc ray h
+            (fn (o : r <= v) => (keeps_near_up pr rm lk ray h
               (zero_within (fst (fst h))) l o zero_plus time_apart))
-            (fn (o : v <= r) => (keeps_near_up em irr atl gm complete hE k lc rev sep B uc ray h l
+            (fn (o : v <= r) => (keeps_near_up pr rm lk ray h l
               (zero_within (fst (fst h))) o time_apart zero_plus)))))))
       y3)) y2)) y1)) (ray r)))) ;
 

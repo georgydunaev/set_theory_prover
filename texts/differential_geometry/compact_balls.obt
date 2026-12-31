@@ -11,7 +11,7 @@
 # The proof is that of the notes: a point s(n) of the ball is the end of a shortest unit ray from the centre p, with the length t(n) and the first velocity v(n). The
 # pairs (t(n), v(n)) are bounded, so they have a cluster point (t, v). The ray with the first velocity v is at the time t at a cluster point of s, because rays with
 # near starts stay near (near_rays.obt).
-# Premises: excluded middle, the supremum law, unique choice, that two proofs of a proposition are equal, cluster points in E, a Hausdorff manifold, and RaysExist:
+# Premises: those of IsRiemannianManifold and LikeCoordinates (riemannian_manifold.obt) and of UsualPrinciples (usual_principles.obt), and RaysExist:
 # the geodesics last for all times. For a complete metric this is proved in rays_last_forever.obt.
 use "near_rays.obt";
 use "complete_distance.obt";
@@ -33,15 +33,12 @@ Schema one_if_near (x : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> |1 - x
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- near points of M ----
@@ -53,11 +50,11 @@ Schema within_if_chain (x y : M) (L e : Scalar) (h : (ChainLength K M (ManifoldP
 Schema within_on_ray (gam : (Pi (t : Scalar) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) (s t e : Scalar) (l : |t - s| < e) :
   (IsWithin K M (ManifoldPiece K M E I (i. c i) g) (gam s) (gam t) e) :=
   (or_elim
-    (o. (within_if_chain em irr atl gm complete cl sep hE B uc k lc cmp low rev
-      (chain_on_ray em irr atl gm complete cl sep hE B uc k lc cmp low ray o) (snd (zero_ball_time l))))
+    (o. (within_if_chain pr rm lk
+      (chain_on_ray pr rm lk ray o) (snd (zero_ball_time l))))
     (o. (within_flip em complete (manifold_pieces_fair em complete gm)
-      (within_if_chain em irr atl gm complete cl sep hE B uc k lc cmp low rev
-      (chain_on_ray em irr atl gm complete cl sep hE B uc k lc cmp low ray o)
+      (within_if_chain pr rm lk
+      (chain_on_ray pr rm lk ray o)
       (flt_eq (calc -(t - s) = s - t by algebra) (calc -(-e) = e by algebra)
         (flt_neg (fst (zero_ball_time l)))))))
     (fle_total s t)) ;
@@ -67,7 +64,7 @@ Schema within_if_places_near (a : I) (y : Vec E) (w : (codomainOf (c a)) y) (e :
   (exists_elim (D. x1. (exists_elim (r1. x. (exists_elim (r. u. (exists_intro r
       (both (fst u)
         (fn (m m' : M) (z : Vec E) (h : (AtPlace K M E I (i. c i) a m z)) (h' : (AtPlace K M E I (i. c i) a m' y)) (l : |z -_E y|_E < r) =>
-          (exists_elim (L. j. (within_if_chain em irr atl gm complete cl sep hE B uc k lc cmp low rev
+          (exists_elim (L. j. (within_if_chain pr rm lk
           (chart_chain_between irr (fst j) h h')
             (fle_lt_trans (snd j) (fmul_lt_of_quotient (fst (fst x))
               (flt_eq places_swapped refl
@@ -91,16 +88,13 @@ abbrevFm EndsOfRays (x : M) (r : Scalar) (t : Scalar) (v : Vec E) := (Exists (ga
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i)))) (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I)
-      (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I) (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- the points of a ball are ends of rays ----
@@ -111,7 +105,7 @@ Schema start_velocity (gam : (Pi (t : Scalar) -> M)) (ray : IsUnitRay K M E I (i
       (one_place irr g ((snd (snd h)) 0 (zero_within (fst (fst h))))
         (transport (r. (AtPlace K M E I (i. c i) a (gam r) z0)) (calc 0 = 0 + 0 by algebra)
         (transport (x. (AtPlace K M E I (i. c i) a x z0)) (eq_sym e) at0))) refl))) y2)) y1))
-    (ray_at_place em irr atl gm complete hE k lc rev sep ray
+    (ray_at_place pr rm lk ray
       (transport (x. (AtPlace K M E I (i. c i) a x z0)) (eq_sym e) at0))) ;
 Schema state_unit (gam : (Pi (t : Scalar) -> M)) (t : Scalar) (z v : Vec E) (h : (HasState K M E I (i. c i) g G a gam t z v)) : ((g a z) v) v = 1 :=
   (exists_elim (X. y1. (exists_elim (V. y2. (exists_elim (d. y. (transport (z. ((g a z) v) v = 1) (fst (snd y))
@@ -124,9 +118,9 @@ Schema end_exists (x : M) (d r : Scalar) (d0 : 0 < d) (dr : d <= r) (di : (Manif
         (both
           (both (fst (fst h)) s)
           (both (snd h) (both (fst d0) dr))))
-      (state_unit em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 s))))
-    (start_velocity em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 (fst (fst h)) (snd (fst h)))))
-      (shortest_on_manifold em irr atl gm complete cl sep hE B uc k lc cmp low cover rays d0 di)) ;
+      (state_unit pr rm lk rays at0 w0 s))))
+    (start_velocity pr rm lk rays at0 w0 (fst (fst h)) (snd (fst h)))))
+      (shortest_on_manifold pr rm lk rays d0 di)) ;
 Schema velocity_bounded : (Exists (R : Scalar) * (Forall (v : Vec E) (u : ((g a z0) v) v = 1) -> |v|_E <= R)) :=
   (exists_elim (C. x1. (exists_elim (d. x. (exists_intro ((C + 1) * 1)
       (fn (v : Vec E) (u : ((g a z0) v) v = 1) => (bounded_vector em E (fst (fst x)) (fst (fzero_lt_one K))
@@ -135,18 +129,16 @@ Schema velocity_bounded : (Exists (R : Scalar) * (Forall (v : Vec E) (u : ((g a 
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i)))) (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I)
-      (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0) (s : (Pi (n : Nat) -> M)) (r : (rel (ring K)))
-      (far : (Forall (n : Nat) -> (Exists (d : (rel (ring K))) * Both (ManifoldDistance K M E I (i. c i) g p (s n) d)
-      (Both (flt K (rzero (ring K)) d) (fle K d r))))) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I) (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0)
+  (s : (Pi (n : Nat) -> M)) (r : (rel (ring K)))
+  (far : (Forall (n : Nat) -> (Exists (d : (rel (ring K))) * Both (ManifoldDistance K M E I (i. c i) g p (s n) d) (Both (flt K (rzero (ring K)) d) (fle K d
+    r))))) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- the cluster point of the first velocities and times ----
@@ -156,15 +148,15 @@ Schema start_bounded (R : Scalar) (b : (Forall (v : Vec E) (u : ((g a z0) v) v =
           (both (fst e)
             (both (fle_eq (eq_sym (fabs_of_nonneg (fst (fst (snd h))))) refl
               (snd (snd h))) (b v (snd e)))))))
-        (end_exists em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 (fst (snd h)) (snd (snd h))
+        (end_exists pr rm lk rays at0 w0 (fst (snd h)) (snd (snd h))
           (fst h)))) (far n)) ;
 Schema starts_cluster : (Exists (t : Scalar) (v : Vec E) * (Forall (e : Scalar) (e0 : 0 < e) (N : Nat) ->
   (Exists (k : Nat) (t' : Scalar) (v' : Vec E) * Both (EndsOfRays K M E I (i. c i) g G a z0 (s (nadd N k)) r t' v')
   (Both ((norm (fieldNormed K) (nsub K (fieldNormed K) t' t)) < e) (|v' -_E v|_E < e))))) :=
   (exists_elim (R. b. (pair_sequence_clusters em K complete (fieldNormed K) E (clusters_field em complete) cl
     (fn (n : Nat) (t : Scalar) (v : Vec E) => EndsOfRays K M E I (i. c i) g G a z0 (s n) r t v) r R
-    (fn (n : Nat) => (start_bounded em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 far b n))))
-    (velocity_bounded em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0)) ;
+    (fn (n : Nat) => (start_bounded pr rm lk rays at0 w0 far b n))))
+    (velocity_bounded pr rm lk rays at0 w0)) ;
 Schema sample_from_end (t : Scalar) (v : Vec E) (e : Scalar) (n : Nat) (t' : Scalar) (v' : Vec E)
   (l : (Both ((norm (fieldNormed K) (nsub K (fieldNormed K) t' t)) < e) (|v' -_E v|_E < e))) (h : EndsOfRays K M E I (i. c i) g G a z0 (s n) r t' v') :
   (Exists (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both
@@ -179,33 +171,31 @@ Schema limit_approached : (Exists (t : Scalar) (v : Vec E) * (Forall (e : Scalar
   (Exists (k : Nat) (gam : (Pi (t : Scalar) -> M)) (t' : Scalar) (v' : Vec E) * Both
   (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam 0 z0 v')) (Both (Id M (gam t') (s (nadd N k))) (0 <= t')))
   (Both (|t' - t| < e) (|v' -_E v|_E < e))))) :=
-  (exists_elim (t. h1. (exists_elim (v. h. (exists_intro t (exists_intro v (fn (e : Scalar) (e0 : 0 < e) (N : Nat) => (exists_elim (kn. y1. (exists_elim (t1. y2. (exists_elim (v1. y.
-      (exists_intro kn (sample_from_end em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 far (snd y) (fst y)))) y2)) y1))
-        (h e e0 N)))))) h1)) (starts_cluster em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 far)) ;
+  (exists_elim (t. h1. (exists_elim (v. h. (exists_intro t (exists_intro v (fn (e : Scalar) (e0 : 0 < e) (N : Nat) =>
+      (exists_elim (kn. y1. (exists_elim (t1. y2. (exists_elim (v1. y.
+      (exists_intro kn (sample_from_end pr rm lk rays at0 w0 far (snd y) (fst y)))) y2)) y1))
+        (h e e0 N)))))) h1)) (starts_cluster pr rm lk rays at0 w0 far)) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i)))) (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I)
-      (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0) (s : (Pi (n : Nat) -> M)) (t : (rel (ring K)))
-      (v : (el (vecs E))) (h : (Forall (e : (rel (ring K))) (e0 : flt K (rzero (ring K)) e) (N : Nat) ->
-      (Exists (k : Nat) (gam : (Pi (t : (rel (ring K))) -> M)) (t' : (rel (ring K))) (v' : (el (vecs E))) * Both
-      (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam (rzero (ring K)) z0 v'))
-      (Both (Id M (gam t') (s (nadd N k))) (fle K (rzero (ring K)) t'))) (Both (flt K (fabs K (rsub (ring K) t' t)) e) (flt K (norm E (nsub K E v' v)) e))))) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I) (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0)
+  (s : (Pi (n : Nat) -> M)) (t : (rel (ring K))) (v : (el (vecs E)))
+  (h : (Forall (e : (rel (ring K))) (e0 : flt K (rzero (ring K)) e) (N : Nat) -> (Exists (k : Nat) (gam : (Pi (t : (rel (ring K))) -> M)) (t' : (rel (ring
+    K))) (v' : (el (vecs E))) * Both (Both (Both (IsUnitRay K M E I (i. c i) g G gam) (HasState K M E I (i. c i) g G a gam (rzero (ring K)) z0 v')) (Both (Id
+    M (gam t') (s (nadd N k))) (fle K (rzero (ring K)) t'))) (Both (flt K (fabs K (rsub (ring K) t' t)) e) (flt K (norm E (nsub K E v' v)) e))))) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 Schema unit_in_limit : ((g a z0) v) v = 1 :=
   (one_if_near (fn (e : Scalar) (e0 : 0 < e) => (exists_elim
     (d. x. (exists_elim (kn. y1. (exists_elim (gam. y2. (exists_elim (t'. y3.
     (exists_elim (v'. y. (transport (z. |z - ((g a z0) v) v| < e)
-        (state_unit em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 (snd (fst (fst y))))
+        (state_unit pr rm lk rays at0 w0 (snd (fst (fst y))))
           ((snd x) v' (snd (snd y))))) y3)) y2)) y1)) (h d (fst x) zero)))
       ((square_continuous hE ((fst atl) a) (fst (lc a)) w0 v) e e0)))) ;
 Schema time_in_limit : 0 <= t :=
@@ -223,7 +213,7 @@ Schema near_end_within (gam : (Pi (t : Scalar) -> M)) (ray : IsUnitRay K M E I (
       (exists_intro kn
         (transport (x. (IsWithin K M (ManifoldPiece K M E I (i. c i) g) x (gam t) e)) (fst (snd (fst m)))
         (within_halves em complete (manifold_pieces_fair em complete gm)
-          (within_on_ray em irr atl gm complete cl sep hE B uc k lc cmp low rev (fst (fst (fst m)))
+          (within_on_ray pr rm lk (fst (fst (fst m)))
             (flt_eq abs_swap refl
             (flt_le_trans (fst (snd m)) (snd (snd u)))))
           (y (gam' t) (gam t) z (place_at_state (fst n0)) (place_at_state sb)
@@ -232,28 +222,26 @@ Schema near_end_within (gam : (Pi (t : Scalar) -> M)) (ray : IsUnitRay K M E I (
         (flt_eq (eq_sym norm_sub_itself) refl (fst w))
         (flt_le_trans (snd (snd m)) (fst (snd u))))))) y3)) y2)) y1)) (h d (fst u) N)))
       (smaller_above (fst w) (fhalf_of_pos e0))))
-    ((keeps_near em irr atl gm complete hE k lc rev sep B uc ray
-      (time_in_limit em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 h)) a z0 v b y0 u0 s0 sb r1 r10)) ;
+    ((keeps_near pr rm lk ray
+      (time_in_limit pr rm lk rays at0 w0 h)) a z0 v b y0 u0 s0 sb r1 r10)) ;
 Schema limit_is_cluster (gam : (Pi (t : Scalar) -> M)) (ray : IsUnitRay K M E I (i. c i) g G gam) (s0 : (HasState K M E I (i. c i) g G a gam 0 z0 v)) :
   (IsClusterOf K M (ManifoldPiece K M E I (i. c i) g) s (gam t)) :=
   (fn (e : Scalar) (e0 : 0 < e) (N : Nat) => (exists_elim (b. x1. (exists_elim (X. x2. (exists_elim (V. x3. (exists_elim (d1. x. (exists_elim (r1. y.
-      (near_end_within em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 h ray s0
+      (near_end_within pr rm lk rays at0 w0 h ray s0
         (state_of x (refl (X 0)) (refl (V 0))) e0 (fst y) (snd y)))
-      (within_if_places_near em irr atl gm complete cl sep hE B uc k lc cmp low rev b
+      (within_if_places_near pr rm lk b
         (fst ((snd (fst x)) 0 (below_zero (fst (fst x))) (fst (fst x)))) (fhalf_of_pos e0)))) x3)) x2)) x1)) (ray t))) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i)))) (rays : RaysExist K M E I (i. c i) g G) (a : I) (z0 : (el (vecs E)))
-      (w0 : (codomainOf (c a)) z0) (v : (el (vecs E))) (one' : (Id (rel (ring K)) (g a z0 v v) (rone (ring K)))) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (rays : RaysExist K M E I (i. c i) g G) (a : I) (z0 : (el (vecs E))) (w0 : (codomainOf (c a)) z0) (v : (el (vecs E)))
+  (one' : (Id (rel (ring K)) (g a z0 v v) (rone (ring K)))) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- the ray with a given first velocity ----
@@ -276,38 +264,33 @@ Schema unit_ray_from : (Exists (gam : (Pi (t : Scalar) -> M)) * Both (IsUnitRay 
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i)))) (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I)
-      (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (rays : RaysExist K M E I (i. c i) g G) (p : M) (a : I) (z0 : (el (vecs E))) (at0 : (AtPlace K M E I (i. c i) a p z0)) (w0 : (codomainOf (c a)) z0) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 Schema ends_cluster (s : (Pi (n : Nat) -> M)) (r : Scalar) (far : (Forall (n : Nat) ->
   (Exists (d : Scalar) * Both (ManifoldDistance K M E I (i. c i) g p (s n) d) (Both (0 < d) (d <= r))))) :
   (Exists (y : M) * (IsClusterOf K M (ManifoldPiece K M E I (i. c i) g) s y)) :=
   (exists_elim (t. h1. (exists_elim (v. h. (exists_elim (gam. m. (exists_intro (gam t)
-    (limit_is_cluster em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 h (fst m) (snd m))))
-    (unit_ray_from em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays w0
-    (unit_in_limit em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 h)))) h1))
-    (limit_approached em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays at0 w0 far)) ;
+    (limit_is_cluster pr rm lk rays at0 w0 h (fst m) (snd m))))
+    (unit_ray_from pr rm lk rays w0
+    (unit_in_limit pr rm lk rays at0 w0 h)))) h1))
+    (limit_approached pr rm lk rays at0 w0 far)) ;
 
 End ;
 
-Section (em : ExcludedMiddle) (irr : ProofIrrelevance) (K : OrderedField) (M : (LargeType 0)) (E : NormedSpace K) (I : type)
-  (c(i : I) : (Chart M (normSpace K E))) (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) ->
-  (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K))))))) (atl : SmoothChartAtlas K M E I (i. c i)) (gm : IsManifoldMetric K M E I (i. c i) g)
-    (complete : SupremumLaw K) (cl : AlwaysClusters K E) (sep : (PointsSeparated K M E I (i. c i))) (hE : FiniteLike K E) (B : IsBanach K E)
-      (uc : AllUniqueChoice K) (G : (Pi (i : I) -> ConnectionMap K E)) (k : (Forall (i : I) -> IsConnectionMap K E (codomainOf (c i)) (G i)))
-      (lc : (Forall (i : I) -> LeviCivitaIn K E (codomainOf (c i)) (g i) (G i)))
-    (cmp : (Forall (i : I) -> ComparedOn K E (codomainOf (c i)) (g i)))
-      (low : (Forall (i : I) (p : (el (vecs E))) (w : (codomainOf (c i)) p) -> BoundedBelowNear K E (codomainOf (c i)) (g i) p))
-      (rev : (ChangesReach K M E I (i. c i))) (cover : (Covers M I (i. domainOf (c i)))) (rays : RaysExist K M E I (i. c i) g G) (p : M) ;
+Section (K : OrderedField) (pr : UsualPrinciples K) (M : (LargeType 0)) (E : NormedSpace K) (I : type) (c(i : I) : (Chart M (normSpace K E)))
+  (g : (Pi (i : I) -> (Pi (x : (el (vecs E))) -> (Pi (v : (el (vecs E))) -> (Pi (w : (el (vecs E))) -> (rel (ring K)))))))
+  (G : (Pi (i : I) -> ConnectionMap K E)) (rm : IsRiemannianManifold K M E I (i. c i) g G) (lk : LikeCoordinates K M E I (i. c i) g)
+  (rays : RaysExist K M E I (i. c i) g G) (p : M) ;
+open usual_principles pr ;
+open manifold_parts rm ;
+open coordinate_parts lk ;
 open normed_signs K ;
 
 # ---- the ball ----
@@ -339,16 +322,16 @@ Schema closed_balls_compact : BallsCompact K M (ManifoldPiece K M E I (i. c i) g
         (exists_intro (nadd N kn)
               (transport (m. (IsWithin K M (ManifoldPiece K M E I (i. c i) g) (s m) y e))
                 (nadd_exchange N N' kn) n))) (h e e0 N')))))
-            (ends_cluster em irr K M E I (i. c i) g atl gm complete cl sep hE B uc G k lc cmp low rev cover rays p a (placeIn K M E I (i. c i) a p kk) hx w
+            (ends_cluster K pr M E I (i. c i) g G rm lk rays p a (placeIn K M E I (i. c i) a p kk) hx w
               (fn (n : Nat) => s (nadd N n)) r f)))
           (snd ((mapOf (c a)) (part M (domainOf (c a)) p kk))) (exists_intro kk
             refl))) (cover p))) l))
       (l. (exists_intro p
-        (cluster_or_far em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays i l)))
+        (cluster_or_far pr rm lk rays i l)))
         (em (Exists (N : Nat) * (Forall (k : Nat) -> (Exists (d : Scalar) * Both (ManifoldDistance K M E I (i. c i) g p (s (nadd N k)) d)
         (Both (0 < d) (d <= r))))))))) ;
 Schema complete_if_rays_last (j : IsJoined K M (ManifoldPiece K M E I (i. c i) g) (fn (x : M) => Id M x x)) : IsCompleteSpace K M
   (ManifoldPiece K M E I (i. c i) g) (fn (x : M) => Id M x x) :=
-  (compact_balls_complete em complete (manifold_pieces_fair em complete gm) j refl (closed_balls_compact em irr atl gm complete cl sep hE B uc k lc cmp low rev cover rays p)) ;
+  (compact_balls_complete em complete (manifold_pieces_fair em complete gm) j refl (closed_balls_compact pr rm lk rays p)) ;
 
 End ;
