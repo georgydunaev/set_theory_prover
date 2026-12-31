@@ -8,7 +8,7 @@ the format of the outlines of the systems.
 The libraries, their chapters and the titles of the sections are docs/reference/library_outlines.txt. A section is one theory file, a row one
 block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of MKTD3. The name of a row leads to
 the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of MKTD3.
-The library over MKTDS has its proofs in Standard ML; its rows come from program/mktds/site/library_rows.ML, which loads all of MKTDS (1 to 2 minutes).
+The library over MKTDS has its proofs in Standard ML and in .mktds files; its rows come from program/mktds/site/library_rows.ML, which loads all of MKTDS (1 to 2 minutes).
 """
 # [WHY] (operator, 2026-12-29) decisions mktd3/libraries and mktds/library: a library is no system, so it has an outline and no pages of entries, rules or models.
 import html
@@ -356,12 +356,12 @@ SOURCE = "https://github.com/georgydunaev/set_theory_prover/blob"
 
 def source_commit():
     """The last commit that changed the library over MKTDS. A link to it keeps the numbers of the lines right."""
-    run = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H", "--", f":(glob){SML}/*.ML"], capture_output=True, text=True)
+    run = subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H", "--", f":(glob){SML}/*.ML", f":(glob){SML}/*.mktds"], capture_output=True, text=True)
     return run.stdout.strip() or "main"
 
 
 class MktdsOutline(Outlines):
-    """The library over MKTDS: its rows are definitions and theorems of Standard ML files."""
+    """The library over MKTDS: its rows are definitions and theorems of Standard ML files and .mktds files."""
 
     def __init__(self, spec, site, rows):
         """rows: the lines that program/mktds/site/library_rows.ML writes."""
@@ -372,10 +372,12 @@ class MktdsOutline(Outlines):
         self.rows, self.own = {}, set()
         library, = self.libraries
         explained = dict(line.split(" | ", 1) for line in DEFINITION_COMMENTS.read_text(encoding="utf-8").splitlines() if line and not line.startswith("#"))
+        for path in sorted((REPO / SML).glob("mktds_*.mktds")):     # a .mktds file says itself what its definitions mean
+            explained.update(re.findall(r'^definition (\w+)[^"\n]*"([^"]*)"', path.read_text(encoding="utf-8"), re.M))
         for line in rows:
             kind, first, second, statement = line.split("\t")
             if kind == "Def":
-                name, file, notes = second, first.removesuffix(".ML"), [explained[second]] if second in explained else []
+                name, file, notes = second, first.rpartition(".")[0], [explained[second]] if second in explained else []
             else:
                 name, file, notes = first, self.file_of(first), [second]
             if name in self.own:
@@ -400,7 +402,7 @@ class MktdsOutline(Outlines):
         self.commit = source_commit()
 
     def uses(self, name):
-        return []       # its files are Standard ML, without lines "use"
+        return []       # its lines "use" are not shown
 
     def file_of(self, theorem):
         """The file whose program has the proof: that of the structure which the list of theorems names, or the one that declares a value of this name."""
@@ -409,7 +411,12 @@ class MktdsOutline(Outlines):
                             if p.stem not in ("mktds_all", "mktds_theorems")}
             # ("name", "meaning", MKTDSStructure.value): the last structure of the entry has the proof
             entries = re.findall(r'\("(\w+)",\s*"[^"]*",([^"]*?)\)(?:,|\])', (REPO / SML / "mktds_theorems.ML").read_text(encoding="utf-8"))
+            # library.mktds belongs to the system
+            self.texts = {f"mktds/{p.stem}": p.read_text(encoding="utf-8") for p in sorted((REPO / SML).glob("mktds_*.mktds"))}
             self.structures = {name: re.findall(r"\b(MKTDS\w+)\.", proof)[-1:] for name, proof in entries}
+        for name, text in self.texts.items():
+            if re.search(rf"^theorem {theorem}\b", text, re.M):
+                return name
         for structure in self.structures.get(theorem, []):
             return next(name for name, text in self.sources.items() if re.search(rf"^structure {structure}\b", text, re.M))
         value = re.compile(rf"\bval (?:\([^)=]*\b{theorem}\b[^)=]*\)|{theorem}) *=")
@@ -448,10 +455,13 @@ class MktdsOutline(Outlines):
 
     def address_of_source(self, file, name, kind):
         """The place in the repository of the program that makes a definition or proves a theorem."""
-        text = (REPO / "program" / (file + ".ML")).read_text(encoding="utf-8") if (REPO / "program" / (file + ".ML")).exists() else ""
-        place = re.search(rf'"{name}"' if kind == "Def" else rf"\bval (?:\([^)=]*\b{name}\b[^)=]*\)|{name}) *=", text)
+        ending = next((e for e in (".mktds", ".ML") if (REPO / "program" / (file + e)).exists()), ".ML")
+        source = REPO / "program" / (file + ending)
+        text = source.read_text(encoding="utf-8") if source.exists() else ""
+        place = re.search(rf"^(?:definition|theorem) {name}\b" if ending == ".mktds" else rf'"{name}"' if kind == "Def"
+                          else rf"\bval (?:\([^)=]*\b{name}\b[^)=]*\)|{name}) *=", text, re.M)
         line = f"#L{text.count(chr(10), 0, place.start()) + 1}" if place else ""
-        return f"{SOURCE}/{self.commit}/program/{file}.ML{line}"
+        return f"{SOURCE}/{self.commit}/program/{file}{ending}{line}"
 
     def section(self, library, number, name, title):
         out = [self.said(line) for line in library.comments.get(name, [])]

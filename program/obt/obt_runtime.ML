@@ -164,9 +164,16 @@ struct
         | (v, w) => (SOME (go (rest v, rest w)) handle Other => NONE)
     end
 
+  (* the string of the codes below 256 in a list, all computed now, as its rules do; NONE: something is no list or no number *)
+  fun pack (l : Th, seen) =
+    case force l of
+        C ("nil", [_]) => SOME (S (String.implode (List.rev seen)))
+      | C ("cons", [_, n, rest]) => (case number n of SOME k => pack (rest, if k < 256 then Char.chr (IntInf.toInt k) :: seen else seen) | NONE => NONE)
+      | _ => NONE
+
   (* [WHY] The functions whose rules are those of equality, order, subtraction (0 below 0),
      addition and multiplication of numbers, of the code of a byte, the byte of a code, the equality and order of strings
-     and the string of given codes
+     the string of given codes, and two strings joined
      (obt_extract.ML recognizes them) compute here on unbounded integers, bytes and SML strings; their rules would take a step
      for every succ and every bit. NONE: an argument has another form, and the rules apply. *)
   fun native (kind : string) (args : Th list) : V option =
@@ -182,6 +189,8 @@ struct
     in
       case (kind, args) of
           ("eqString", [a, b]) => Option.map truth (eqString (a, b))
+        | ("join", [a, b]) => let val v = force a val w = force b in case (v, w) of (S s, S t) => SOME (S (s ^ t)) | _ => NONE end
+        | ("pack", [l]) => pack (l, [])
         | ("ltString", [a, b]) => Option.map truth (ltString (a, b))
         | ("ord8", [a]) => Option.map (N o IntInf.fromInt) (byteCode a)
         | ("chr8", [a]) =>

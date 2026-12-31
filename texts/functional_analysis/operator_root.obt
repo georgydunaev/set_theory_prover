@@ -133,7 +133,7 @@ abbrevTerm rootSteps (B : Op) (n : Nat) : Op := (nat_rec (n. Op) (fn (x : Vec) =
 Schema steps_in_cone (B : Op) (n : Nat) : InCone E B (rootSteps E B n) :=
   (nat_rec (n. InCone E B (rootSteps E B n)) (cone_zero E B)
     (n. m. (cone_half E B (fn (x : Vec) => B x + (rootSteps E B n) ((rootSteps E B n) x))
-        (cone_sum E B B (fn (x : Vec) => (rootSteps E B n) ((rootSteps E B n) x)) (cone_itself E B)
+        (operator_cone_sum E B B (fn (x : Vec) => (rootSteps E B n) ((rootSteps E B n) x)) (cone_itself E B)
           (cone_product E B (rootSteps E B n) (rootSteps E B n) m m))))
     n) ;
 
@@ -166,7 +166,7 @@ Schema steps_growing (B : Op) (b : IsPositive E B) (n : Nat) : InCone E B (fn (x
         (cone_half E B
           (fn (x : Vec) => (rootSteps E B (succ n)) (vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x))
             + (rootSteps E B n) (vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x)))
-          (cone_sum E B
+          (operator_cone_sum E B
             (fn (x : Vec) => (rootSteps E B (succ n)) (vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x)))
             (fn (x : Vec) => (rootSteps E B n) (vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x)))
             (cone_product E B (rootSteps E B (succ n)) (fn (x : Vec) => vsub E ((rootSteps E B (succ n)) x) ((rootSteps E B n) x))

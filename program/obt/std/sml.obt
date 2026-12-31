@@ -1,9 +1,41 @@
 # program/obt/std/sml.obt
-# What tools/sml_to_obt.py uses for Standard ML: pairs, optional values, and the outcome of a computation that may raise an
+# What tools/sml_to_obt.py uses for Standard ML: functions as values, pairs, optional values, and the outcome of a computation that may raise an
 # exception. The functions of the Basis are translated from their text in tools/sml_basis.ML.
 use "string.obt";
-use "functions.obt";
 use "unit.obt";
+
+# s ^ t. Its rule looks at both, as Standard ML computes both; a program then joins two strings that it knows at once (`join` in obt_extract.ML.dev.md).
+Const join (s : String) (t : String) |- (join s t) : String ;
+  Computation
+    (l : (List UChar8)) (m : (List UChar8)) |- (join (implode l) (implode m)) =COMP= (implode (append UChar8 l m)) : String ;
+End ;
+
+# The string of a list of codes. It looks at all of them, as Standard ML does; `fromCodes` leaves them for later.
+Const pack (l : (List Nat)) |- (pack l) : String ;
+  Computation
+    (pack (nil Nat)) =COMP= (implode (nil UChar8)) : String ;
+    (n : Nat) (l : (List Nat)) |- (pack (cons Nat n l)) =COMP= (ite String (lt n 256) (join (charString n) (pack l)) (pack l)) : String ;
+End ;
+
+# A function as a value, which a list or a record can hold. It is a type of its own and not (Pi (x : A) -> B), because the programs
+# made from theory files have no form for Pi inside other data (program/obt/obt_extract_typed.ML.dev.md).
+Type Fun (A : type) (B : type)
+  Formation
+    (Fun A B) : type ;
+  Introduction
+    (f(x : A) : B) |- (function A B (x. (f x))) : (Fun A B) ;
+  Elimination
+    # No rule: `apply` below uses a function.
+  Computation
+    # No rule, because there is no Elimination rule.
+  Uniqueness
+    # No rule, because there is no Elimination rule.
+End ;
+
+Const apply (A : type) (B : type) (g : (Fun A B)) (a : A) |- (apply A B g a) : B ;
+  Computation
+    (A : type) (B : type) (f(x : A) : B) (a : A) |- (apply A B (function A B (x. (f x))) a) =COMP= (f a) : B ;
+End ;
 
 Type Prod (A : type) (B : type)
   Formation
@@ -82,6 +114,19 @@ Const catchV (E : type) (A : type) (r : (Outcome E A)) (h(x : E) : A) |- (catchV
   Computation
     (E : type) (A : type) (a : A) (h(x : E) : A) |- (catchV E A (returned E A a) h) =COMP= a : A ;
     (E : type) (A : type) (e : E) (h(x : E) : A) |- (catchV E A (raised E A e) h) =COMP= (h e) : A ;
+End ;
+
+# case p of (a, b) => c a b; also for a function that writes references: it gives their new values and its result
+Const caseP (A : type) (B : type) (C : type) (p : (Prod A B)) (c(a : A) (b : B) : C) |- (caseP A B C p c) : C ;
+  Computation
+    (A : type) (B : type) (C : type) (a : A) (b : B) (c(a : A) (b : B) : C) |- (caseP A B C (pair A B a b) c) =COMP= (c a b) : C ;
+End ;
+
+# c with the value of r, or d with its exception
+Const caseR (E : type) (A : type) (C : type) (r : (Outcome E A)) (c(a : A) : C) (d(e : E) : C) |- (caseR E A C r c d) : C ;
+  Computation
+    (E : type) (A : type) (C : type) (a : A) (c(a : A) : C) (d(e : E) : C) |- (caseR E A C (returned E A a) c d) =COMP= (c a) : C ;
+    (E : type) (A : type) (C : type) (e : E) (c(a : A) : C) (d(e : E) : C) |- (caseR E A C (raised E A e) c d) =COMP= (d e) : C ;
 End ;
 
 # the value of r, or d for an exception

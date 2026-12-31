@@ -9,6 +9,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_pedestal.ML` | language, side conditions, definitions, axioms, rules, the use of theorem schemes, the formula of a side condition | yes, all of it; it loads nothing |
 | `mktds_print.ML` | formulas and side conditions as text | no, but a wrong display would mislead a reader |
 | `mktds_deduction.ML` | derived rules; `unfold`, `fold`: definitions; `reduction`: connectives and quantifiers by ⊥, ⟶ and ∀; `convert`: two formulas that differ in definitions and names of bound variables imply each other | no |
+| `mktds_reasons.ML` | the reason `by` of `.mktds` files: a step from the facts named | no |
+| `mktds_coded_reasons.ML` | the reason `derived by` of `.mktds` files: a step inside a coded theory | no |
 | `mktds_schemes.ML` | a scheme that uses a scheme, with the side conditions derived | no |
 | `mktds_base_recorder.ML`, `mktds_from_base.ML` | record the proofs of BASE, and prove their statements again here, step by step | no |
 | `mktds_set_facts.ML` | sets, pairs and the empty class, for the side conditions (`mktds_side_conditions.ML`) | no |
@@ -149,7 +151,9 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_theory_towers.ML` | series of theories that add one axiom at a time (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_metalemma_verifier.ML` | a coded theory proves each side condition that holds (`mktds_selector_proofs.ML.dev.md`) | no |
 | `mktds_reader.ML` | reads `.mktds` files (`mktds_reader.ML.dev.md`) | no |
+| `mktds_theory_files.ML` | `.mktds` files as libraries, and theorems between them and Standard ML (`mktds_reader.ML.dev.md`) | no |
 | `library.mktds` | theorem schemes, and theorems that use them, with their proofs | no |
+| `mktds_element_induction.mktds` | the complement of a class, and induction on the elements of sets | no |
 | `mktds_system_theorems.ML` | the theorem schemes and theorems of the system: `library.mktds` and three proved in Standard ML | no |
 | `mktds_theorems.ML` | these, and the library of selector proofs | no |
 | `mktds_recorder.ML` | the pedestal with a record of the step that made each theorem | no |
