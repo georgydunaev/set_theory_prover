@@ -31,7 +31,7 @@ open normed_signs K ;
 let v t s := ((T (t - s)) (rho s)) ;
 let rate t := (M * (inv (d t) * (inv (d t) * |rho t|_E))) ;
 let IsRow t k := (IsKernelVector K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t k) ;
-let rate0 := (fn (t : Scalar) (t0 : 0 <= t) => (rate_nonneg K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t t0)) ;
+let rate0 := (fn (t : Scalar) (t0 : 0 <= t) => (kernel_rate_nonneg K E (x. y. g x y) ig D kD pos M M0 d i P T lT sT kT rho rD sem lo up t t0)) ;
 Schema short_time (t C e : Scalar) (t0 : 0 < t) (C0 : 0 <= C) (e0 : 0 < e) : (Exists (s : Scalar) * Both (0 < s) (Both (s <= t) (s * C <= e))) :=
   (exists_elim (q. h. (or_elim (q <= t) (t <= q) (Exists (s : Scalar) * Both (0 < s) (Both (s <= t) (s * C <= e)))
       (l. (exists_intro (s. Both (0 < s) (Both (s <= t) (s * C <= e))) q (both (0 < q) (Both (q <= t) (q * C <= e)) (fst h) (both (q <= t) (q * C <= e) l (snd (snd h))))))

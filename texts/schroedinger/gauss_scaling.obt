@@ -10,7 +10,7 @@ use "../integration/line_scaling.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema scaled_square (k c x : Scalar) : k * ((inv c * x) * (inv c * x)) = (k * (inv c * inv c)) * (x * x) := (calc k * ((inv c * x) * (inv c * x)) = (k * (inv c * inv c)) * (x * x) by algebra) ;
+Schema scaled_bell_argument (k c x : Scalar) : k * ((inv c * x) * (inv c * x)) = (k * (inv c * inv c)) * (x * x) := (calc k * ((inv c * x) * (inv c * x)) = (k * (inv c * inv c)) * (x * x) by algebra) ;
 Schema factors_out (a b u v : Scalar) : a * ((b * u) * v) = ((a * b) * u) * v := (calc a * ((b * u) * v) = ((a * b) * u) * v by algebra) ;
 # inv(A') = a inv(A) for A' = inv(a) A
 Schema inverse_of_scaled (a A : Scalar) (n : a ≠ 0) (m : A ≠ 0) : inv (inv a * A) = a * inv A :=
@@ -28,7 +28,7 @@ let w1 := (line_integral_laws em K complete I v) ;
 let r := (inv c) ;
 let r0 := (finv_pos K c c0) ;
 let k' := (k * (inv c * inv c)) ;
-Schema bell_scaled (x : Scalar) : (bell K d k) (r * x) = (bell K d k') x := (eq_map Scalar Scalar (z. d z) (k * ((r * x) * (r * x))) (k' * (x * x)) (scaled_square K k c x)) ;
+Schema bell_scaled (x : Scalar) : (bell K d k) (r * x) = (bell K d k') x := (eq_map Scalar Scalar (z. d z) (k * ((r * x) * (r * x))) (k' * (x * x)) (scaled_bell_argument K k c x)) ;
 Schema bell_total_scaled (A : Scalar) (j : (IntegralIs K Scalar Bump I (bell K d k) A)) : (IntegralIs K Scalar Bump I (bell K d k') (inv r * A)) :=
   (integral_is_same em K complete Scalar Bump I w1 (fn (x : Scalar) => (bell K d k) (r * x)) (inv r * A) (line_integral_scaled em K complete I v r r0 (bell K d k) A j) (bell K d k') (fn (x : Scalar) => (bell_scaled em K complete d i I v cl un ux E (x. y. g x y) U U' c c0 k k0 P x))) ;
 Section (same : (Forall (y : (rel (ring K))) (f : (el (vecs E))) -> (U y) f =_E (U' (c * y)) f)) (a : IsGaussAverage K E (x. y. g x y) d I U k P) ;
@@ -40,7 +40,7 @@ Schema scaled_integrand (A x : Scalar) (n : A ≠ 0) (f h : Vec E) : r * ((inv A
     (ring_mul_eq (ring K) ((r * inv A) * (bell K d k) (r * x)) (inv (inv r * A) * (bell K d k') x) (g ((U (r * x)) f) h) (g ((U' x) f) h)
       (ring_mul_eq (ring K) (r * inv A) (inv (inv r * A)) ((bell K d k) (r * x)) ((bell K d k') x) (eq_sym Scalar (inv (inv r * A)) (r * inv A) (inverse_of_scaled K r A (fpos_ne_zero K r r0) n)) (bell_scaled em K complete d i I v cl un ux E (x. y. g x y) U U' c c0 k k0 P x))
       (same_scaled em K complete d i I v cl un ux E (x. y. g x y) U U' c c0 k k0 P same a x f h))) ;
-Schema scaled_value (A : Scalar) (n : A ≠ 0) (j : (IntegralIs K Scalar Bump I (bell K d k) A)) (f h : Vec E) : (IntegralIs K Scalar Bump I (fn (x : Scalar) => (inv (inv r * A) * (bell K d k') x) * g ((U' x) f) h) (g (P f) h)) :=
+Schema scaled_average_value (A : Scalar) (n : A ≠ 0) (j : (IntegralIs K Scalar Bump I (bell K d k) A)) (f h : Vec E) : (IntegralIs K Scalar Bump I (fn (x : Scalar) => (inv (inv r * A) * (bell K d k') x) * g ((U' x) f) h) (g (P f) h)) :=
   (transport Scalar (z. (IntegralIs K Scalar Bump I (fn (x : Scalar) => (inv (inv r * A) * (bell K d k') x) * g ((U' x) f) h) z)) (r * (inv r * g (P f) h)) (g (P f) h) (stretch_back K r r0 (g (P f) h))
     (integral_is_same em K complete Scalar Bump I w1 (fn (x : Scalar) => r * ((inv A * (bell K d k) (r * x)) * g ((U (r * x)) f) h)) (r * (inv r * g (P f) h))
       (integral_is_multiple em K complete Scalar Bump I w1 r (fn (x : Scalar) => (inv A * (bell K d k) (r * x)) * g ((U (r * x)) f) h) (inv r * g (P f) h)
@@ -49,7 +49,7 @@ Schema scaled_value (A : Scalar) (n : A ≠ 0) (j : (IntegralIs K Scalar Bump I 
 Schema gauss_average_scaled : IsGaussAverage K E (x. y. g x y) d I U' k' P :=
   (fn (A' : Scalar) (j' : (IntegralIs K Scalar Bump I (bell K d k') A')) (f h : Vec E) => (exists_elim (A. j. (transport Scalar (z. (IntegralIs K Scalar Bump I (fn (x : Scalar) => (inv z * (bell K d k') x) * g ((U' x) f) h) (g (P f) h))) (inv r * A) A'
       (integral_determined em K complete Scalar Bump I w1 (bell K d k') (inv r * A) A' (bell_total_scaled em K complete d i I v cl un ux E (x. y. g x y) U U' c c0 k k0 P A j) j')
-      (scaled_value em K complete d i I v cl un ux E (x. y. g x y) U U' c c0 k k0 P same a A (fpos_ne_zero K A (bell_total_positive em K complete d i I v cl un ux k A k0 j)) j f h)))
+      (scaled_average_value em K complete d i I v cl un ux E (x. y. g x y) U U' c c0 k k0 P same a A (fpos_ne_zero K A (bell_total_positive em K complete d i I v cl un ux k A k0 j)) j f h)))
     (bell_integrable em K complete d i I v cl un ux k k0))) ;
 End ;
 End ;
