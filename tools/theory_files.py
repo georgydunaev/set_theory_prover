@@ -6,7 +6,8 @@ the file. program/obt/obt_files.ML checks a file after the statements of the fil
 
 [WHY] A verdict is kept under a hash of the type checker, of the program that runs it, of the version of Poly/ML and
 of every text that the check read, so it is the verdict of exactly this check. Of a used file the check reads
-only what `without_proofs` leaves, so a new proof or comment there forgets no verdict but that of the file itself. `fresh` ignores what is kept. The type
+only what `without_proofs` leaves, and of the statements there only those that it names (`Files.given`), so a new proof, a comment or a
+statement that nothing names forgets no verdict but that of the file itself. `fresh` ignores what is kept and leaves out no statement. The type
 checker and the texts are read once and passed on as read: a file that changes meanwhile does not get the verdict of
 its old text. The hash is no signature (decision systems/signed-verdicts): it finds changes, not forgeries.
 """
@@ -16,14 +17,18 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
-from tools import theory_notation  # noqa: E402
+from tools import step_memory, theory_notation  # noqa: E402
 from tools.polyml import poly_version  # noqa: E402
 
 STORE = os.path.join(REPO, "build", "obt_verdicts")
+# [WHY] In the cloud each thread has a new clone, and the first check of a file with 363 used files took more than five minutes. So the
+# verdicts are also kept in the folder that the threads share. The names there say all that decides a verdict, as in STORE.
+SHARED_STORE = os.path.join(step_memory.memory(), "obt_verdicts")
 WRITTEN = os.path.join(REPO, "build", "obt_written")
 WRITTEN_KEPT = 5000    # files, 50 kB each; texts/ has about 1,000
 CHECKER = [os.path.join(REPO, "program", "obt", name) for name in ("obt_type_checker.ML", "obt_fill.ML", "obt_files.ML")]
@@ -135,6 +140,21 @@ def signatures(text):
     return "\n".join(shown) + "\n"
 
 
+# [WHY] The name of a theorem holds only these characters; one with subscripts in braces, as x_{1}, is a variable (obt_type_checker.ML).
+WORD = re.compile(r"[A-Za-z0-9_']+")
+SENTENCE = re.compile(r'(?:"(?:[^"\\\n]|\\.)*"|[^;"]|")*;?')
+STATEMENT = re.compile(rf"\s*(?:{'|'.join(PROVED)})\s+([A-Za-z0-9_']+)[\s:(].*:=\s*0\s*;\Z", re.S)
+
+
+def sentences(text):
+    """The text that `without_proofs` gives, cut after each `;`: (the name of the theorem that is stated there, or None; the piece)."""
+    return [(found and found[1], piece) for piece in SENTENCE.findall(text) if piece for found in [STATEMENT.match(piece)]]
+
+
+def words(text):
+    return set(WORD.findall(text))
+
+
 def plain(value, numbers):
     """The Notation blocks of a file as lists that are equal whenever the blocks mean the same.
     [WHY] theory_notation.py numbers the binders anew in each run and collects names in sets, so neither the numbers nor the order in
@@ -161,7 +181,13 @@ class Files:
         self.direct = {}
         self.closures = {}    # path -> its closure. [WHY] Without it each way through the `use` lines is walked: minutes for texts/.
         self.keys = {}
-        self.digests = {}
+        self.digests = {}     # text -> its hash
+        self.pieces = {}      # path -> its sentences, and the words of those that state no theorem
+        self.stated = {}      # path -> the names of the theorems that it states -> the words of the statement
+        self.chosen = {}      # (path, the names that are kept) -> its text with these statements only
+        self.shown = {}       # path -> the texts of the files it uses, as the type checker gets them
+        self.left_out = {}    # path -> the names of the theorems that these texts do not state
+        self.whole_ones = set()    # files that get all statements
         self.checked = {}     # path -> its verdicts, or None if the check did not end: the checks made with this object
         self.seconds = {}     # path -> the time of that check
         self.alone = set()    # files whose check did not end in a process with others
@@ -240,16 +266,68 @@ class Files:
             self.seen[path] = without_proofs(self.texts[path])
         return self.seen[path]
 
-    def seen_digest(self, path):
-        if path not in self.digests:
-            self.digests[path] = hashlib.sha256(self.seen_by_users(path).encode()).hexdigest()
-        return self.digests[path]
+    def cut(self, path):
+        if path not in self.pieces:
+            pieces = sentences(self.seen_by_users(path))
+            self.pieces[path] = pieces, words(" ".join(piece for name, piece in pieces if not name))
+            self.stated[path] = {name: words(piece) for name, piece in pieces if name}
+        return self.pieces[path]
+
+    def given(self, path):
+        """What the type checker gets of the files that `path` uses: of each, in their order, all rules, axioms and definitions, and the
+        statements of those theorems whose names stand in `path`, in one of these rules or definitions, or in a statement that is given.
+        [WHY] A file with 363 used files names 81 of their 6,993 statements, and without the others its check takes 2 s, not 20 s. A statement that
+        is missing by a mistake here can only make a proof be refused: then the check is repeated with all of them (theory_check.py).
+        A name that is declared twice is found by the type checker when it stands in `path`, since it is given then; when two used files
+        declare a name, all statements are given, so that the type checker finds it."""
+        path = os.path.realpath(path)
+        if path not in self.shown:
+            used = self.closure(path)[:-1]
+            self.left_out[path] = set()
+            texts = None if not self.stored or path in self.whole_ones else self.selected(path, used)
+            self.shown[path] = [self.seen_by_users(p) for p in used] if texts is None else texts
+        return self.shown[path]
+
+    def selected(self, path, used):
+        cuts = [self.cut(p) for p in used]
+        stated = {}
+        for p in used:
+            stated.update(self.stated[p])
+        if len(frozenset().union(*(self.symbols[p] for p in used))) != sum(len(self.symbols[p]) for p in used) \
+                or len(stated) != sum(len(self.stated[p]) for p in used):
+            return None
+        todo = [words(self.texts[path]), *(others for _, others in cuts)]
+        kept = set()
+        while todo:
+            new = (todo.pop() & stated.keys()) - kept
+            kept |= new
+            todo += [stated[name] for name in new]
+        self.left_out[path] = stated.keys() - kept
+        texts = []
+        for p, (pieces, _) in zip(used, cuts):
+            names = frozenset(self.stated[p].keys() & kept)
+            if (p, names) not in self.chosen:
+                self.chosen[p, names] = "".join(piece for name, piece in pieces if not name or name in names)
+            texts.append(self.chosen[p, names])
+        return texts
+
+    def give_all(self, path):
+        """From now on `path` gets all statements of the files that it uses."""
+        self.whole_ones.add(path)
+        for kept in (self.shown, self.keys):
+            kept.pop(path, None)
+
+    def digest(self, text):
+        if text not in self.digests:
+            self.digests[text] = hashlib.sha256(text.encode()).hexdigest()
+        return self.digests[text]
 
     def key(self, path):
         path = os.path.realpath(path)
         if path not in self.keys:
+            self.closure(path)
             digest = hashlib.sha256()
-            for part in self.system + [text.encode() for text in [*map(self.seen_digest, self.closure(path)[:-1]), self.texts[path]]]:
+            for part in self.system + [text.encode() for text in [*map(self.digest, self.given(path)), self.texts[path]]]:
                 digest.update(len(part).to_bytes(8, "big") + part)
             self.keys[path] = digest.hexdigest()
         return self.keys[path]
@@ -296,20 +374,26 @@ def write_written(key, text):
 
 
 def remembered(key):
-    try:
-        with open(os.path.join(STORE, key + ".json"), encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return None
+    for store in (STORE, SHARED_STORE):
+        try:
+            with open(os.path.join(store, key + ".json"), encoding="utf-8") as f:
+                blocks = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if store != STORE:
+            remember(key, blocks, (STORE,))    # the shared folder is slower
+        return blocks
+    return None
 
 
-def remember(key, blocks):
-    os.makedirs(STORE, exist_ok=True)
-    target = os.path.join(STORE, key + ".json")
-    part = f"{target}.{os.getpid()}"
-    with open(part, "w", encoding="utf-8") as f:
-        json.dump(blocks, f)
-    os.replace(part, target)
+def remember(key, blocks, stores=None):
+    for store in stores or (STORE, SHARED_STORE):
+        os.makedirs(store, exist_ok=True)
+        target = os.path.join(store, key + ".json")
+        part = f"{target}.{secrets.token_hex(8)}"    # [WHY] No process number: two machines may have the same one.
+        with open(part, "w", encoding="utf-8") as f:
+            json.dump(blocks, f)
+        os.replace(part, target)
 
 
 if __name__ == "__main__":

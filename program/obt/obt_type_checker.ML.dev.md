@@ -22,18 +22,19 @@ many subtrees it has. There are no rules of `M` yet.
 
 `use "FILE.obt";` stands alone on a line, before the first block; the path starts at the directory of the file
 (`tools/theory_files.py`). The type checker itself reads one text without such lines; `obt_files.ML` gives it the used files:
-their rules and definitions, and the statements of their theorems as axioms. Each used file is checked on its own
+their rules and definitions, and as axioms the statements of those theorems that the file needs, by the names in it (`Files.given` in `tools/theory_files.py`). Each used file is checked on its own
 first, and a file that uses a rejected one is refused. So a proof is checked once. The output lists the blocks of the file
 itself, and names the axioms and the assumed constants of the file and of each used file: a theorem rests on them too. Its first line says
 how many they are, `with 1 assumption: 1 constant (oops)`. A constant is assumed when no computation rule of its block mentions it on the
 left side; `tools/theory_files.py` finds it in the text, so the type checker and its self-hosted copies give the same verdicts as before. Verdicts of used files are kept in `build/obt_verdicts/`
 under a hash of the type checker, of `tools/theory_check.py`, of the version of Poly/ML and of all texts read, of a used file only what a user sees of it: no proofs and no comments
-(`without_proofs` in `tools/theory_files.py`), which is also the text that the type checker gets. So a new proof makes only its own file be checked again. They are not signed
+(`without_proofs` in `tools/theory_files.py`), which is also the text that the type checker gets. So a new proof makes only its own file be checked again, and a new statement only the files that name it. The project's threads share the verdicts
+in the folder of the gate's memory (`SHARED_STORE`). They are not signed
 (decision `systems/signed-verdicts`). Several files that need a check are checked in one Poly process (`ObtFiles.checkEach`): files whose
 lists of used files begin alike share the theory of that beginning, since the type checker goes through the blocks from left to right.
 What the type checker knows after the used files is saved in `build/obt_states/` and taken over by the next check, also of another file as far as its list
 begins alike; `ObtFiles.useFiles` compares the texts. When a state is used, and why a verdict stays the same: `tools/theory_states.py`.
-`./obelisk compile --fresh FILE.obt` uses neither verdicts nor states, and so does `tools/check_texts.py --all`. The file at which the process stops, by time or memory, is checked again in a process of its own, and the rest goes on without it.
+`./obelisk compile --fresh FILE.obt` uses neither verdicts nor states and gives the type checker all statements, and so does `tools/check_texts.py --all`. The file at which the process stops, by time or memory, is checked again in a process of its own, and the rest goes on without it.
 
 `#` starts a comment. The only names with a fixed meaning: `type` in `A : type`, which says
 that `A` is a type and is not a term; the number `2` is `(succ (succ 0))`, and a numeral above 100000 is refused; the string `"ab"` is a

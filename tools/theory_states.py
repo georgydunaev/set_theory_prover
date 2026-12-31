@@ -60,20 +60,20 @@ def forget(path):
             pass
 
 
-def size(files, used):
-    return sum(len(files.seen_by_users(p)) for p in used)
+def size(used):
+    return sum(map(len, used))
 
 
 def best(files, used):
-    """(the state that knows most of the files `used`, in their order; how many it knows), or (None, 0)."""
-    wanted, mine = [files.seen_digest(p) for p in used], system(files)
+    """(the state that knows most of the used texts `used`, in their order; how many it knows), or (None, 0)."""
+    wanted, mine = [files.digest(text) for text in used], system(files)
     choice = (None, 0)
     for path, about in listed():
         if about["system"] == mine:
             n = next((i for i, (a, b) in enumerate(zip(wanted, about["used"])) if a != b), min(len(wanted), len(about["used"])))
             if n > choice[1]:
                 choice = (path, n, about["sha256"])
-    if choice[0] is None or size(files, used[:choice[1]]) < WORTH:
+    if choice[0] is None or size(used[:choice[1]]) < WORTH:
         return None, 0
     path, n, expected = choice
     try:
@@ -98,7 +98,7 @@ def add(files, path, used):
     """Describes the state that Poly/ML has written at `path`, and removes the states that are not needed any more."""
     with open(path + ".state", "rb") as f:
         checksum = hashlib.file_digest(f, "sha256").hexdigest()
-    about = {"system": system(files), "used": [files.seen_digest(p) for p in used], "sha256": checksum}
+    about = {"system": system(files), "used": [files.digest(text) for text in used], "sha256": checksum}
     with open(path + ".part", "w", encoding="utf-8") as f:
         json.dump(about, f)
     os.replace(path + ".part", path + ".json")

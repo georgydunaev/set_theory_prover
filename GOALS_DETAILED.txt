@@ -109,9 +109,9 @@ How to tell it is achieved.
   - Each model article has a section with the soundness argument of (a), covering every rule
     and axiom, read by a second reader (#8333, #8334). (A session of Claude that had not written the
     arguments read those of MKTD1A, MKTD2, MKTD3, NBGT and BASE on 2026-12-31 and repaired the gaps
-    that it found. Whether such a reading counts as the second reader is not decided. Open after it:
-    hypothesis (E) of mktd3_model.tex, that the conversion of the type checker, which ignores types,
-    accepts no more than typed conversion. The soundness of MKTD3 and of MKTD2 depends on it.)
+    that it found. Whether such a reading counts as the second reader is not decided. What it left
+    open, hypothesis (E) of mktd3_model.tex on the conversion of the type checker, was replaced on the
+    same day by a soundness theorem about the conversion algorithm itself. No second reader has read that proof.)
   - The evidence register (#8125) has a row for every pedestal rule and every extension, naming
     its evidence or saying "none yet", and no page claims more than the register shows.
   - Every commit on main that changes a pedestal or a theorem passed the check of the changed

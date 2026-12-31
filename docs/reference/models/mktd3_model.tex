@@ -28,16 +28,30 @@
 \newcommand{\fst}{\mathsf{fst}}
 \newcommand{\snd}{\mathsf{snd}}
 \newcommand{\natrec}{\mathsf{natrec}}
-\newcommand{\code}[1]{\texttt{#1}}
 % A constructor of DependentSyntax.Term (program/mktd3/pedestal/dependent_syntax.ML), as in mktd3_rules.tex.
 \newcommand{\termctor}[1]{\code{#1}}
 \newcommand{\conv}{\equiv}
-% The coding of functions and pairs by sets.
-\newcommand{\lamset}{\mathsf{lam}}
-\newcommand{\appset}{\mathsf{app}}
+% Codes of types, their elements, and the values of terms.
+\newcommand{\El}{\mathrm{El}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cs}[1]{\mathcal U^{\mathrm s}_{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\codeof}[1]{\mathsf{#1}}
+\newcommand{\pr}{\star}
+\newcommand{\true}{\mathbf 1}
+\newcommand{\false}{\mathbf 0}
+\newcommand{\lamset}{\mathrm{lam}}
+\newcommand{\pairset}{\mathrm{pair}}
 \newcommand{\Piset}{\boldsymbol{\Pi}}
 \newcommand{\Sigmaset}{\boldsymbol{\Sigma}}
-\newcommand{\pairset}[2]{\langle #1,#2\rangle}
+\newcommand{\Fun}{\mathrm{Fun}}
+\newcommand{\has}[3]{#1\downarrow #2:#3}
+\newcommand{\istype}[2]{#1\triangleright #2}
 
 \title{Models of MKTD3}
 \author{Obelisk project (set\_theory\_prover)}
@@ -54,10 +68,9 @@ This document presents the set-theoretic semantics of MKTD3. It uses two layers 
 internal Morse--Kelley universe $(V_\kappa,\mathcal P(V_\kappa))$ interprets $\Set$, $\Class$ and the
 small universes $\Small n$. A sequence of strongly inaccessible cardinals
 $\lambda_0<\lambda_1<\cdots$ above $\kappa$ interprets the universes $\LargeType i$. All proofs of a
-proposition have the same value. The document interprets all type and term formers, verifies
-conversion, the registered definitions and the postulated axioms, and proves that the typing rules with
-typed conversion are sound in this semantics. That the untyped conversion algorithm of the checker accepts no more than typed
-conversion is a separate hypothesis, stated here and not proved. The raw term grammar is defined in
+proposition have the same value. The value of a function records its domain, and a type is a code from which its parts can be read.
+Therefore each step of the conversion algorithm keeps values, although the algorithm does not look at types. The document proves
+this and the soundness of the type checker, and verifies the registered definitions and the postulated axioms. The proofs are on paper. The raw term grammar is defined in
 \sitelink{syntaxes/mktd3_syntax.pdf}{\emph{Syntax of MKTD3}} and the typing and conversion rules
 (with syntactic preservation analysis) in
 \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}.
@@ -88,181 +101,203 @@ layers of inaccessible cardinals:
       are instead interpreted by $V_{\lambda_i}$.
 \end{enumerate}
 
-\paragraph{Carriers of sorts and base types.}
-Take truth values as the von Neumann ordinals $0=\emptyset$ and $1=\{\emptyset\}$, writing
-$\ast=\emptyset$ for the unique proof witness of a true proposition ($1=\{\ast\}$):
+\paragraph{Codes and elements.}
+A type is interpreted by a \emph{code}, a set from which the parts of the type can be read, and each code $\cC$ has a set $\El(\cC)$ of
+\emph{elements}. Numbers, classes, functions, pairs, codes and the other values below are tuples with different first entries, so that no value is of two kinds; for
+numbers and classes we do not write this entry. The codes without parts are
 \[
-\llbracket\Prop\rrbracket = \{0,1\},\quad
-\llbracket\Nat\rrbracket = \omega,\quad
-\llbracket\Set\rrbracket = V_\kappa,\quad
-\llbracket\Class\rrbracket = \mathcal P(V_\kappa),\quad
-\llbracket\Small n\rrbracket = U_n = V_{\mu_n},\quad
-\llbracket\LargeType i\rrbracket = V_{\lambda_i}
+\begin{array}{@{}l@{\qquad}l@{}}
+\El(\false)=\emptyset,\quad \El(\true)=\{\pr\},\quad \El(\codeof{prop})=\{\false,\true\}, &
+\El(\codeof{nat})=\omega,\quad \El(\codeof{set})=V_\kappa,\quad \El(\codeof{class})=\mathcal P(V_\kappa),\\
+\El(\codeof s_n)=\cs n, & \El(\codeof u_i)=\cU_i .
+\end{array}
 \]
-(pedestal constructors \termctor{TProp}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass},
-\termctor{SmallUniverse} and \termctor{Universe}, in this order).
-Here $U_0 = V_{\mu_0}$ is the least Tarski universe of $M_\kappa$ (\indexentry{axm_tarski_universes},
-\indexentry{def_class_universe}) and $U_{n+1} = V_{\mu_{n+1}}$ is the least Tarski universe
-containing $U_n$. For any sort-checked type $A$, its element carrier $\mathrm{El}(\llbracket A\rrbracket)$
-is $\llbracket A\rrbracket$ itself (for $A:\Prop$, $\llbracket A\rrbracket\in\{\emptyset,\{\ast\}\}$,
-so false decodes to the empty carrier and true to the singleton $\{\ast\}$).
-
-\paragraph{Semantic satisfaction of sort axioms, smallness, and subsumption.}
-\begin{itemize}[nosep]
-\item \emph{Large sort axioms:} $\{0,1\},\omega,V_\kappa\in V_{\lambda_0}$,
-      $\mathcal P(V_\kappa)\in V_{\lambda_1}$ (in fact also in $V_{\lambda_0}$, though the calculus
-      conservatively assigns $\Class:\LargeType 1$), and $V_{\lambda_i}\in V_{\lambda_{i+1}}$.
-\item \emph{Small universe hierarchy and one-way subsumption:} $U_n = V_{\mu_n}\in V_{\mu_{n+1}} = U_{n+1}$;
-      $\omega,\{0,1\}\in V_{\mu_0}=U_0$; every proposition decodes to a subset of $\{\ast\}\in U_0$;
-      since each $\mu_m$ is strongly inaccessible, $U_m$ is closed under dependent
-      products and sums (Lemma~\ref{lem:coding}(3)), disjoint unions, finite sequences, binary trees and well-founded
-      W-trees over families in $U_m$; $U_m\subseteq U_n$ for $m\le n$; and
-      $U_m\subseteq V_\kappa\subseteq V_{\lambda_0}\subseteq V_{\lambda_i}$, validating one-way
-      subsumption from $\Small m$ into $\LargeType i$. Neither $V_\kappa$ nor $\mathcal P(V_\kappa)$
-      belongs to any $U_n$, matching the non-smallness of $\Set$ and $\Class$.
-\end{itemize}
-
-\section{Denotation of types and terms, and soundness of conversion}
+They belong to the pedestal constructors \termctor{TProp}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass},
+\termctor{SmallUniverse} and \termctor{Universe}. The codes $\false$ and $\true$ are the values of propositions, and $\pr$ is the value of every proof. We call $\codeof{prop}$, $\codeof s_n$ and
+$\codeof u_i$ the \emph{universe codes}; their elements are codes again.
 
 \paragraph{Functions and pairs.}
 A proposition is a small type, so a variable $X{:}\Small 0$ may be replaced by one. Then $\Pi n{:}\Nat.\,X$, a type
-of data functions, becomes a proposition. If functions were their graphs, the value would change with it, from the set
-that contains the constant function $\ast$ on $\omega$ to the truth value $1=\{\emptyset\}$. The following coding of functions, due to
-Aczel \cite{Aczel99}, gives both the same value. Pairs are coded in the same way, since
-$\Sigma x{:}A.\,B$ is a proposition when $A$ and $B$ are.
+of data functions, becomes a proposition. Its code must become a truth value, and its elements must become $\pr$. So
+products, functions and pairs are formed as follows, by operations that never ask whether a type was declared as a proposition.
 
-\begin{definition}
-For a set $A$ and sets $b(a)$, $a\in A$, let
-\[
- \lamset(A,b)=\{(a,y)\mid a\in A,\ y\in b(a)\},\qquad \appset(f,a)=\{y\mid (a,y)\in f\}.
-\]
-For sets $a,b$ let $\pairset ab=(\{0\}\times a)\cup(\{1\}\times b)$, with the projections $\appset(p,0)$ and $\appset(p,1)$.
-For sets $B(a)$, $a\in A$, let
-\[
- \Piset(A,B)=\{\lamset(A,b)\mid b(a)\in B(a)\text{ for all }a\in A\},\qquad
- \Sigmaset(A,B)=\{\pairset ab\mid a\in A,\ b\in B(a)\}.
-\]
+\begin{definition}\label{def:coding}
+Let $\cA$ be a code, let $\cB(a)$ be a code for each $a\in\El(\cA)$, and let $b$ be a function on $\El(\cA)$.
+\begin{itemize}[nosep]
+\item $\lamset(\cA,b)$ is $\pr$ if $b(a)=\pr$ for all $a\in\El(\cA)$, and otherwise the tuple $(\lambda,\cA,b)$, \emph{which contains the domain}. Application is
+      $(\lambda,\cA,b)\cdot a=b(a)$ for $a\in\El(\cA)$, and $\pr\cdot a=\pr$ for every $a$.
+\item $\Piset(\cA,\cB)$ is $\true$ if every $\cB(a)$ is $\true$; it is $\false$ if every $\cB(a)$ is $\false$ or $\true$ and one is $\false$; otherwise it is the tuple $(\pi,\cA,\cB)$, with the elements
+      $\lamset(\cA,b)$ for all $b$ with $b(a)\in\El(\cB(a))$.
+\item $\pairset(a,b)$ is $\pr$ if $a=b=\pr$, and otherwise the tuple $(\mathrm{p},a,b)$. The projections of $(\mathrm p,a,b)$ are $a$ and $b$, those of $\pr$ are $\pr$ and $\pr$.
+\item If $\cA$ and every $\cB(a)$ is $\false$ or $\true$, then $\Sigmaset(\cA,\cB)$ is $\true$ if $\cA=\true$ and $\cB(\pr)=\true$, and $\false$ otherwise. In all other cases
+      it is the tuple $(\sigma,\cA,\cB)$, with the elements $\pairset(a,b)$ for $a\in\El(\cA)$, $b\in\El(\cB(a))$.
+\end{itemize}
 \end{definition}
+
+\noindent For a code $\cC$ we also write $\cC$ for the family with this one value. The remaining type formers have the codes $(\mathsf{list},\cA)$, whose elements are the finite sequences in $\El(\cA)$; $(\mathsf{sum},\cA,\cB)$, with
+the elements $(\mathsf{inl},a)$, $a\in\El(\cA)$, and $(\mathsf{inr},b)$, $b\in\El(\cB)$; $(\mathsf{tree},\cA)$, the finite binary trees with leaves in $\El(\cA)$; and, for codes $\cB(a)$, $a\in\El(\cA)$, the
+code $\cW=(\mathsf w,\cA,\cB)$. $\El(\cW)$ is the least set that contains $(\mathsf{sup},a,f)$ for all $a\in\El(\cA)$ and all $f=\lamset(\cB(a),g)$ with values $g(i)$ in $\El(\cW)$.
+
+\paragraph{The universes.} $\cs n$ is the least set that contains $\false$, $\true$, $\codeof{nat}$, $\codeof{prop}$ and $\codeof s_k$ for $k<n$ and is closed under $\Piset$, $\Sigmaset$, $\mathsf{sum}$, $\mathsf{list}$, $\mathsf{tree}$ and
+$\mathsf w$, with families that have their values in it. $\cU_i$ is the least set that contains these codes for all $n$, that is $\false,\true,\codeof{nat},\codeof{prop}$ and all $\codeof s_k$, further $\codeof{set}$, $\codeof u_j$ for $j<i$, and
+$\codeof{class}$ if $i\ge1$, and is closed in the same way. A \emph{code} is an element of some $\cU_i$. The set $\El(\cC)$ is defined together with the code $\cC$, from the elements of its parts.
 
 \begin{lemma}\label{lem:coding}
 \begin{enumerate}[nosep]
-\item $\appset(\lamset(A,b),a)=b(a)$ for $a\in A$. If $f\in\Piset(A,B)$, then $\appset(f,a)\in B(a)$ for $a\in A$, and
-      $f=\lamset(A,a\mapsto\appset(f,a))$; so two elements of $\Piset(A,B)$ with the same values are equal.
-      The projections of $\pairset ab$ are $a$ and $b$, and every $p\in\Sigmaset(A,B)$ is the pair of its projections.
-\item If every $B(a)$ is $0$ or $1$, then $\Piset(A,B)$ is $1$ if every $B(a)$ is $1$, and $0$ otherwise. If also $A$ is $0$ or $1$, then
-      $\Sigmaset(A,B)$ is $1$ if $A=1$ and $B(\ast)=1$, and $0$ otherwise.
-\item If $\lambda$ is strongly inaccessible, $A\in V_\lambda$ and every $B(a)\in V_\lambda$, then $\Piset(A,B)$ and $\Sigmaset(A,B)$ are in $V_\lambda$.
+\item In all cases of Definition~\ref{def:coding}, $\El(\Piset(\cA,\cB))$ is the set of all $\lamset(\cA,b)$ with $b(a)\in\El(\cB(a))$, and $\El(\Sigmaset(\cA,\cB))$ the set of all $\pairset(a,b)$ with $a\in\El(\cA)$, $b\in\El(\cB(a))$.
+      Such an $f=\lamset(\cA,b)$ has $f\cdot a=b(a)$ for $a\in\El(\cA)$, and $f=\lamset(\cA,a\mapsto f\cdot a)$; so two elements of $\Piset(\cA,\cB)$ with the same values are equal. An element of $\Sigmaset(\cA,\cB)$ is the pair of its projections.
+\item $\pr$ is an element of $\true$ and of no other code.
+\item If $\Piset(\cA,\cB)\ne\true$ has an element, it determines $\cA$ and $\cB$. The same holds for $\Sigmaset$, and for the codes $\mathsf{list}$, $\mathsf{sum}$, $\mathsf{tree}$ and $\mathsf w$ without condition.
+\item $\cs m\subseteq\cs n\subseteq\cU_i\subseteq\cU_j$ for $m\le n$ and $i\le j$. For $\cC\in\cs n$ both $\cC$ and $\El(\cC)$ are in $V_{\mu_n}$, and for $\cC\in\cU_i$ they are in $V_{\lambda_i}$.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(1) is immediate from the definitions. (2) If some $B(a)=0$, there is no $b$, and $\Piset(A,B)=0$. Otherwise the only
-$b$ has $b(a)=\emptyset$ for all $a$, and $\lamset(A,b)=\emptyset$. For $\Sigmaset$: $\pairset\emptyset\emptyset=\emptyset$. (3) As $|A|<\lambda$ and $\lambda$ is
-regular, there is a limit ordinal $\beta<\lambda$ with $A\in V_\beta$ and $B(a)\in V_\beta$ for all $a\in A$. Every $\lamset(A,b)$ and every $\pairset ab$ is a subset of $V_\beta$,
-so both sets are subsets of $V_{\beta+1}\in V_\lambda$.
+(1) If every $\cB(a)$ is $\true$, the only $b$ is constantly $\pr$, and $\lamset(\cA,b)=\pr$; if one is $\false$ there is no $b$. For $\Sigmaset$ similarly. The rest is immediate from the definition; $\El(\cA)=\emptyset$ gives $\Piset(\cA,\cB)=\true$ and $f=\pr$.
+(2) By induction on codes. If $\pr=\lamset(\cA,b)$ is in $(\pi,\cA,\cB)$, then $\pr\in\El(\cB(a))$, so $\cB(a)=\true$ for all $a$, and the code would be $\true$. If $\pr=\pairset(\pr,\pr)$ is in $(\sigma,\cA,\cB)$, then $\cA=\true$ and $\cB(\pr)=\true$, and the code would be $\true$.
+(3) A code with an element is not $\false$, so it is a tuple that contains its parts.
+(4) The inclusions follow by induction. Let $\mu=\mu_n$ and $V=V_\mu$; the case of $\lambda_i$ is the same, with $V_\kappa,\mathcal P(V_\kappa)\in V_{\lambda_0}$. Induction on codes: $\cs k\subseteq V_{\mu_k}$ is in $V$ for $k<n$. If $\cA$, $\El(\cA)$, all $\cB(a)$ and all $\El(\cB(a))$ are in $V$, then the ranks of the $\cB(a)$ and $\El(\cB(a))$ are bounded below $\mu$,
+because $|\El(\cA)|<\mu$ and $\mu$ is regular; so the families, the tuples and the sets of all functions, pairs and finite sequences are in $V$. For $\cW=(\mathsf w,\cA,\cB)$ let $\nu$ be a regular cardinal below $\mu$ that is greater than every $|\El(\cB(a))|$, and build
+$\El(\cW)$ in stages: stage $\alpha+1$ adds the $(\mathsf{sup},a,f)$ with the values of $f$ in stage $\alpha$, and limit stages are unions. Each stage up to $\nu$ is in $V$, and stage $\nu$ is closed, since the fewer than $\nu$ values of $f$ appear before one stage below $\nu$.
 \end{proof}
 
-\paragraph{The interpretation.}
-Let $\rho$ assign to each local variable (\termctor{Var}) $(x{:}A)\in C$ an element
-$\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$, and suppose every postulated constant (\termctor{Const})
-$(c{:}A)\in\Sigma_0$ is assigned an element $\llbracket c\rrbracket\in\mathrm{El}(\llbracket A\rrbracket)$
-(verified in Section~\ref{sec:constants}). Direct acyclic defined constants $c:=t$ denote
-$\llbracket t\rrbracket$. The value $\llbracket\cdot\rrbracket_\rho$ is defined
-compositionally. No clause asks whether a type is a proposition; that every proof denotes
-$\ast=\emptyset$ follows from Theorem~\ref{thm:sound}, because a true proposition has no other element. The pairs $(a,b)$ are those of ZFC:
-\begin{itemize}[nosep]
-\item \emph{Arithmetic} (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}): $\llbracket\underline k\rrbracket=k\in\omega$,
-      $\llbracket\mathsf{succ}\,t\rrbracket=\llbracket t\rrbracket+1$, and
-      $\llbracket\natrec(P,b_0,s_0,t)\rrbracket = r(\llbracket t\rrbracket)$ where
-      $r(0)=\llbracket b_0\rrbracket$ and $r(k+1)=\appset(\appset(\llbracket s_0\rrbracket,k),r(k))$.
-\item \emph{Dependent products} (\termctor{Pi}, \termctor{Lam}, \termctor{App}):
-      $\llbracket\Pi x{:}A.\,B\rrbracket_\rho = \Piset(\llbracket A\rrbracket_\rho,\,a\mapsto\llbracket B\rrbracket_{\rho[x\mapsto a]})$,
-      $\llbracket\lambda x{:}A.\,t\rrbracket_\rho = \lamset(\llbracket A\rrbracket_\rho,\,a\mapsto\llbracket t\rrbracket_{\rho[x\mapsto a]})$
-      and $\llbracket f\,u\rrbracket_\rho = \appset(\llbracket f\rrbracket_\rho,\llbracket u\rrbracket_\rho)$. If $B$ is a proposition,
-      the product is $1$ iff $B$ is true for all $a$ (Lemma~\ref{lem:coding}(2)).
-\item \emph{Dependent sums} (\termctor{Sigma}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}):
-      $\llbracket\Sigma x{:}A.\,B\rrbracket_\rho = \Sigmaset(\llbracket A\rrbracket_\rho,\,a\mapsto\llbracket B\rrbracket_{\rho[x\mapsto a]})$,
-      $\llbracket(t,u)\rrbracket=\pairset{\llbracket t\rrbracket}{\llbracket u\rrbracket}$, and $\fst,\snd$ are the
-      projections. If $A$ and $B$ are propositions, the sum is $1$ iff both are true.
-\item \emph{Identity} (\termctor{Id}, \termctor{Refl}, \termctor{Transport}): $\llbracket\Id_A(t,u)\rrbracket_\rho = 1$ if
-      $\llbracket t\rrbracket_\rho = \llbracket u\rrbracket_\rho$ and $0$ otherwise; both
-      $\refl\,t$ and $\mathsf{transport}(A,P,x,y,e,p)$ are proofs, and their value is $\ast$.
-\item \emph{Lists, sums, and binary trees} (\termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}): $\llbracket\mathsf{List}(A)\rrbracket$ is the set of
-      finite sequences over $\mathrm{El}(\llbracket A\rrbracket)$ ($\mathsf{nil}=\langle\rangle$,
-      $\mathsf{cons}$ prepends, $\mathsf{listrec}$ recurses on length);
-      $\llbracket\mathsf{Sum}(A,B)\rrbracket = (\{0\}\times\mathrm{El}(\llbracket A\rrbracket))\cup(\{1\}\times\mathrm{El}(\llbracket B\rrbracket))$
-      ($\mathsf{inl},\mathsf{inr}$ tag with $0,1$, $\mathsf{sumrec}$ branches on tag);
-      $\llbracket\mathsf{Tree}(A)\rrbracket = \bigcup_{n\in\omega} T_n$ with
-      $T_0=\{0\}\times\mathrm{El}(\llbracket A\rrbracket)$ and
-      $T_{n+1}=T_n\cup(\{1\}\times(T_n\times T_n))$ ($\mathsf{treerec}$ recurses on minimal depth).
-\item \emph{W-types} (\termctor{TW}, \termctor{Sup}, \termctor{WRec}): for $\mathsf{W}(A,B)$ at universe cardinal $\lambda\in\{\mu_m,\lambda_i\}$,
-      define transfinite stages $W_0=\emptyset$,
-      $W_{\alpha+1}=W_\alpha\cup\{(a,f)\mid a\in\mathrm{El}(\llbracket A\rrbracket),\
-      f\in\Piset(B_a,W_\alpha)\}$ with $B_a=\appset(\llbracket B\rrbracket,a)$, and
-      $W_\delta=\bigcup_{\alpha<\delta}W_\alpha$ at limit $\delta$, putting
-      $\llbracket\mathsf{W}(A,B)\rrbracket = W_\lambda$. Because every arity carrier lies in
-      $V_\lambda$ and $\lambda$ is regular, the values of every $f\in\Piset(B_a,W_\lambda)$
-      lie in one $W_\alpha$ with $\alpha<\lambda$, so $W_\lambda$ is
-      closed under $\llbracket\mathsf{sup}(A,B,x_0,s_0)\rrbracket = (\llbracket x_0\rrbracket,\llbracket s_0\rrbracket)$.
-      It is the least set closed in this way, so it does not depend on the choice of $\lambda$. It is also an element of $V_\lambda$, as the sort of
-      $\mathsf{W}(A,B)$ demands, and not only a subset: there are fewer than $\lambda$ labels, so $\nu=(\omega+\sup_a|B_a|)^+$ is a regular
-      cardinal below $\lambda$. By the argument just given $W_\nu$ is closed, hence $W_\lambda=W_\nu$, and $W_\alpha\in V_\lambda$ for each
-      $\alpha\le\nu$ by induction, with Lemma~\ref{lem:coding}(3) at successors and regularity of $\lambda$ at limits.
-      $\mathsf{wrec}$ is defined by transfinite recursion on the least stage:
-      $r((a,f))$ is the value of $\llbracket e\rrbracket$ at $a$, at $f$ and at $\lamset(B_a,\,b\mapsto r(\appset(f,b)))$.
-\item \emph{Local binding} (\termctor{Let}):
-      $\llbracket\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u\rrbracket_\rho = \llbracket u\rrbracket_{\rho[x\mapsto\llbracket t\rrbracket_\rho]}$.
-\end{itemize}
-Strong inaccessibility of each $\lambda_i$ (and $\mu_m$) ensures that dependent function spaces,
-dependent sums, finite sequences, tagged unions, binary trees and $W_{\lambda_i}$ remain inside
-$V_{\lambda_i}$; the truth values are in $V_{\mu_0}$.
+\noindent In particular the sorts have the codes that the checker infers: $\codeof{prop},\codeof{nat},\codeof{set}\in\cU_0$, $\codeof{class}\in\cU_1$, $\codeof u_i\in\cU_{i+1}$ and $\codeof s_n\in\cs{n+1}$, and an element of $\codeof s_m$ is one of every $\codeof u_i$. $\codeof{set}$ and $\codeof{class}$ are in no $\cs n$.
 
-\paragraph{Semantic soundness of typed conversion.}
+\section{Values of terms}
+
+A \emph{valuation} $\rho$ gives to finitely many variables $x$ a pair $(\cA,a)$ with $a\in\El(\cA)$. Every constant $c$ of the signature (\termctor{Const}) has a code $\cC_c$ and a value $v_c\in\El(\cC_c)$ (Section~\ref{sec:constants}).
+We define when the raw term $t$ \emph{has the value $v$ at the code $\cC$} under $\rho$, written $\rho\Vdash\has tv\cC$. We leave out $\rho$ when it does not change, and write
+$\istype A\cA$ if $\has A\cA\cS$ for some universe code $\cS$. The relation is the least one with these rules, where every code that is mentioned has to be a code:
+\begin{itemize}[nosep]
+\item \emph{Proofs}: $\has t\pr\true$ for \emph{every} raw term $t$. So nothing is asked of a proof. \termctor{Refl} and \termctor{Transport} have no other rule.
+\item \emph{Universes}: if $\has A\cA\cS$ and $\cA\in\El(\cS')$ for universe codes $\cS,\cS'$, then $\has A\cA{\cS'}$. A sort or base type has its code as value, at each universe code that contains it.
+\item \emph{Variables and constants} (\termctor{Var}): $\has xa\cA$ if $\rho(x)=(\cA,a)$, and $\has c{v_c}{\cC_c}$.
+\item \emph{Functions} (\termctor{Pi}, \termctor{Lam}, \termctor{App}): let $\istype A\cA$. If $\rho[x\mapsto(\cA,a)]\Vdash\istype B{\cB(a)}$ for all $a\in\El(\cA)$, then $\istype{\Pi x{:}A.\,B}{\Piset(\cA,\cB)}$.
+      If $\rho[x\mapsto(\cA,a)]\Vdash\has t{b(a)}{\cB(a)}$ for all $a\in\El(\cA)$, then $\has{\lambda x{:}A.\,t}{\lamset(\cA,b)}{\Piset(\cA,\cB)}$.
+      If $\has f v{\Piset(\cA,\cB)}$ and $\has ua\cA$, then $\has{f\,u}{v\cdot a}{\cB(a)}$.
+\item \emph{Pairs} (\termctor{Sigma}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}): the rule of $\Sigma$ is that of $\Pi$ with $\Sigmaset$. If $\has ta\cA$ and $\has ub{\cB(a)}$, then
+      $\has{(t,u)}{\pairset(a,b)}{\Sigmaset(\cA,\cB)}$. If $\has pv{\Sigmaset(\cA,\cB)}$ and $v$ has the projections $a,b$, then $\has{\fst\,p}a\cA$ and $\has{\snd\,p}b{\cB(a)}$. The constants \code{fst} and \code{snd}
+      have the value $\lamset(\cC,\text{projection})$ at each $\Piset(\cC,\mathcal D)$ with $\cC=\Sigmaset(\cA,\cB)$ in which $\mathcal D(v)$ is the code that the rule for $\fst\,p$ or $\snd\,p$ names, or both are universe codes that contain the projection.
+\item \emph{Identity} (\termctor{Id}): if $\istype A\cA$, $\has ta\cA$ and $\has ub\cA$, then $\istype{\Id_A(t,u)}{\true}$ if $a=b$, and $\istype{\Id_A(t,u)}{\false}$ otherwise.
+\item \emph{Numbers} (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}): $\has{\underline k}k{\codeof{nat}}$; from $\has tk{\codeof{nat}}$ follows $\has{\mathsf{succ}\,t}{k+1}{\codeof{nat}}$. Let $\has P F{\Piset(\codeof{nat},\cS)}$ with a universe code $\cS$, $\has{b_0}c{F\cdot 0}$,
+      $\has{s_0}h{\Piset(\codeof{nat},k\mapsto\Piset(F\cdot k,F\cdot(k+1)))}$ and $\has tk{\codeof{nat}}$. Then $\has{\natrec(P,b_0,s_0,t)}{r(k)}{F\cdot k}$, where $r(0)=c$ and $r(k+1)=h\cdot k\cdot r(k)$.
+\item \emph{Lists, sums, binary trees and W-types} (\termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec},
+      \termctor{TW}, \termctor{Sup}, \termctor{WRec}): in the same way. There is one rule for each typing rule of \emph{Derivation Rules of MKTD3}, whose premises are those of the typing rule with values and codes in place of types; the types that a constructor or a recursor names are among them.
+      The value of a type former is its code, where the family of $\mathsf W(A,B)$ is $a\mapsto F\cdot a$ for the value $F$ of $B$. The value of a constructor is the element named above. The value of a recursor is $r(v)$ for the value $v$ of its last argument, with $r$ defined by recursion on finite sequences, on the two cases, on finite trees, and on the least set $\El(\cW)$. There, with the
+      value $e$ of the step, $r((\mathsf{sup},a,f))=e\cdot a\cdot f\cdot\lamset(\cB(a),\,i\mapsto r(f\cdot i))$.
+\item \emph{Local binding} (\termctor{Let}): if $\has{u[t/x]}v\cC$, then $\has{(\mathsf{let}\ x{:}A=t\ \mathsf{in}\ u)}v\cC$.
+\end{itemize}
+
+\noindent The rule for application is where the domain matters: a function has a value at $u$ only if the value of $u$ is an element of its domain.
+
+\begin{lemma}\label{lem:values}
+\begin{enumerate}[nosep]
+\item If $\has tv\cC$, then $v\in\El(\cC)$. Only the free variables of $t$ matter, and the names of bound variables do not.
+\item \emph{Inversion}: let $\has tv\cC$ with $\cC\ne\true$. Then the last rule, apart from the one for universes, is the rule for the form of $t$. If $t$ is $f\,u$, $\fst\,p$ or $\snd\,p$, the code of $f$ or $p$ in its premise is not $\true$, so it determines $\cA$ and $\cB$.
+\item \emph{Substitution}: if $\rho[x\mapsto(\cA,a)]\Vdash\has tv\cC$ and $\rho\Vdash\has ua\cA$, then $\rho\Vdash\has{t[u/x]}v\cC$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) By induction on the derivation, with Lemma~\ref{lem:coding}(1). (2) The rule for proofs gives the code $\true$ only. If the code of $f$ is $\Piset(\cA,\cB)=\true$, then every $\cB(a)$ is $\true$, and so is the code of $f\,u$; if $\Sigmaset(\cA,\cB)=\true$, both projections have the code $\true$. A code that has an element and is not $\true$ determines its parts by Lemma~\ref{lem:coding}(3).
+(3) By induction on the derivation of $\has tv\cC$. A proof stays a proof, because the rule for proofs asks nothing; the case $t=x$ is the assumption; for $\mathsf{let}$ use $(u'[t'/y])[u/x]=u'[u/x]\,[t'[u/x]/y]$; the other rules are used again.
+\end{proof}
+
+Call two codes \emph{near} if they are equal, or both are universe codes, or they are $\Piset(\cA,\cS)$ and $\Piset(\cA,\cS')$ with universe codes $\cS,\cS'$. If one of two near codes is $\true$, both are.
+A raw term can have values at several codes: $(\underline 0,\refl\,\underline 0)$ has the type $\Sigma n{:}\Nat.\,\Id_{\Nat}(n,n)$ and the type $\Nat\times\Id_{\Nat}(\underline 0,\underline 0)$. But it has at most one at each code:
+
+\begin{lemma}[One value]\label{lem:one}
+If $\has tv\cC$ and $\has tw{\cC'}$ under the same valuation, and $\cC,\cC'$ are near, then $v=w$.
+\end{lemma}
+\begin{proof}
+Give each derivation an ordinal as its size, such that it is greater than the natural sum of the sizes of its premises; if a rule has a premise for each $a\in\El(\cA)$, it is greater than the natural sum of the others and the premise for $a$, for each $a$. We use induction on the size of the first derivation, for all $t$, $\rho$, $\cC$ and $\cC'$. If $\cC=\true$, then $v=w=\pr$; so let $\cC,\cC'\ne\true$. The rule for universes can be left out, since all universe codes are near.
+Write $t=h\,E$, where $E$ is the sequence of the arguments and projections that are applied to $h$, and $h$ is no application or projection. By inversion both derivations give values to $h$ and the arguments, all codes on the way are different from $\true$, and those of the functions and of the pairs that are projected determine their parts.
+\begin{itemize}[nosep]
+\item $h$ is a variable, or a constant other than \code{fst} and \code{snd}. It has one value at one code. Go through $E$ from the left: an argument has values at the same code $\cA$ in both derivations, so they are equal by induction, and the next value and code are the same again.
+\item $h=\lambda x{:}A.\,s$ and $E=u,E'$. By induction $A$ has the same code $\cA$ in both derivations, so $u$ has the same value $a$ in both, at $\cA$. Under $\rho[x\mapsto(\cA,a)]$ the term $s\,E'$ has the values $v$ and $w$ at $\cC$ and $\cC'$, by derivations that are smaller. If $E$ is empty, then $\cC$ and $\cC'$ have the same $\cA$, and the values $b(a)$ and $b'(a)$ of $s$ are equal for each $a\in\El(\cA)$, because their codes are near.
+\item $h=(t_1,t_2)$ and $E$ begins with a projection: replace $h$ and it by $t_1$ or $t_2$. If $h$ is \code{fst} or \code{snd} with a first argument $u$, replace both by $\fst\,u$ or $\snd\,u$. If $h$ is a $\mathsf{let}$, use its premise. In each case the derivations are smaller, and the codes stay near.
+\item $h$ is a recursor. Its parts have equal values by induction, taken in their order: first the types, at universe codes; then the motive and an arity, at near codes; then the other parts, at codes that are computed from the former values. So $h$ has the same value and code in both derivations. Continue with $E$ as for a variable.
+\item $h$ is a type former or a constructor, or \code{fst} or \code{snd}, and $E$ is empty. The parts of a type are types, or for $\Id$ terms at the code of the first part, and an arity has near codes; the code of a constructor determines the codes of its arguments, one after the other. So the parts have equal values. \code{fst} and \code{snd} have one value at each code.\qedhere
+\end{itemize}
+\end{proof}
+
+\section{What the checker accepts as equal}
+
+\paragraph{Reduction.}
+Write $t\Rrightarrow t'$ if $t'$ arises from $t$ by contracting some of the redexes of $t$ at the same time, possibly none (parallel reduction). The redexes are those of \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}} for $\beta$, $\zeta$, the projections, the recursors, $\mathsf{transport}$ and \code{false\_elim}, further
+$\mathsf{succ}\,\underline k$, the constants \code{fst} and \code{snd} with an argument, and the left sides of the registered definitions. Neither $\eta$ nor uniqueness of pairs is a reduction. All of this is about raw terms. If $t\Rrightarrow t'$ and $u\Rrightarrow u'$, then $t[u/x]\Rrightarrow t'[u'/x]$, as usual, because the rules are closed under substitution.
+
+\begin{lemma}[Reduction keeps values]\label{lem:reduction}
+If $\has tv\cC$ and $t\Rrightarrow t'$, then $\has{t'}v\cC$.
+\end{lemma}
+\begin{proof}
+By induction on the derivation of $\has tv\cC$. If $\cC=\true$, then $v=\pr$ and $t'$ has this value by the rule for proofs. So let $\cC\ne\true$. The rule for universes is used again. If the outermost form of $t$ is not contracted, the same rule applies to the reducts of the parts; for $\mathsf{let}$ the premise is about $u[t/x]\Rrightarrow u'[t'/x]$, which also settles $\zeta$. Otherwise $t$ is a redex:
+\begin{itemize}[nosep]
+\item $(\lambda x{:}A.\,s)\,u\Rrightarrow s'[u'/x]$. By inversion $\lambda x{:}A.\,s$ has a value at some $\Piset(\cA,\cB)\ne\true$, $\has ua\cA$ and $\cC=\cB(a)$. By inversion for $\lambda$, and because $\Piset(\cA,\cB)$ determines its parts, $\istype A\cA$ \emph{with the same $\cA$}, and $s$ has the value $v$ at $\cB(a)$ under $\rho[x\mapsto(\cA,a)]$. By induction
+      $s'$ has it too, and $\has{u'}a\cA$. Now use Lemma~\ref{lem:values}(3).
+\item Projections and recursors: the constructor has the value named in its rule, at a code that is not $\true$, so its arguments have the values that occur in the equation for the projection or for $r$, and the reduct has the right side as its value, by the rules for its parts. For $\mathsf{wrec}$ the reduct contains $\lambda y{:}B\,x_0.\,\mathsf{wrec}(A,B,P,e,s_0\,y)$, whose value is $\lamset(\cB(a),i\mapsto r(f\cdot i))$.
+      The types that the constructor names are not used.
+\item $\mathsf{transport}$ has the code $\true$ only. The constant \code{false\_elim} has the code $\true$, so by inversion $\code{false\_elim}\,P\,p$ has no other code. These cases are done.
+\item Definitions: by inversion the arguments have values at the types of the parameters, and Section~\ref{sec:constants} shows that both sides have the same value for all values of the parameters. Then use substitution. \code{fst} and \code{snd}: by their rule.\qedhere
+\end{itemize}
+\end{proof}
+
+\noindent No confluence, termination or typing of the reducts is needed, and none is claimed.
+
+\paragraph{The comparison.}
+\code{DependentEval.conv} normalises both terms with these reductions, without unfolding definitions, and compares the results with two procedures, \code{loop} and \code{heads}. \code{loop} accepts $a$ and $b$ if they are the same up to names of bound variables, or if one of these cases applies:
+\begin{enumerate}[nosep]
+\item[(a)] both have the same form and are no application, projection or recursor, and \code{loop} accepts the parts; below a binder it puts the same new variable for the two bound ones;
+\item[(b)] $a=\lambda x{:}A.\,t$, $b$ is another form, and \code{loop} accepts $t[z/x]$ and the normal form of $b\,z$ for a new $z$ ($\eta$), or the same with $a$ and $b$ exchanged;
+\item[(c)] $a=(t,u)$, $b$ is another form, and \code{loop} accepts $t$ and the normal form of $\fst\,b$, and $u$ and that of $\snd\,b$ (uniqueness of pairs), or the same with $a$ and $b$ exchanged;
+\item[(d)] \code{heads} accepts $a$ and $b$;
+\item[(e)] \code{loop} accepts the normal forms that $a$ and $b$ have after definitions in them were unfolded.
+\end{enumerate}
+\code{heads} accepts the same variable or constant twice; $f\,x$ and $g\,y$ if \code{heads} accepts $f,g$ and \code{loop} accepts $x,y$; $\fst\,p$ and $\fst\,q$ (or $\snd$) if \code{heads} accepts $p,q$; and two equal recursors if \code{loop} accepts all their parts. If the steps run out, an exception is raised and nothing is accepted.
+
+\begin{theorem}[Conversion of the checker]\label{thm:conv}
+Let $\has av\cC$ and $\has bw{\cC'}$ under the same valuation.
+\begin{enumerate}[nosep]
+\item If \code{conv} accepts $a$ and $b$, and $\cC$ and $\cC'$ are near, then $v=w$. In particular, two accepted terms with values at one code have the same value, and two accepted types have the same code.
+\item If $a$ and $b$ are normal, \code{heads} accepts them, and $\cC,\cC'\ne\true$, then $v=w$, and $\cC=\cC'$ or both are universe codes.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:reduction} it is enough to prove (1) for \code{loop} and normal terms. We use induction on the number of calls in the accepting run, for (1) and (2) together. A normal term contains no redex, except left sides of definitions. If $\cC=\true$ in (1), then $v=w=\pr$. So let $\cC,\cC'\ne\true$; then inversion applies to $a$ and $b$.
+
+(2) A variable or constant has one value and one code, up to the rule for universes. (The constants \code{fst} and \code{snd}, which have many codes, are not applied in a normal term, and alone they are the case of equal terms below.) For $f\,x$ and $g\,y$ the codes of $f$ and $g$ are not $\true$ and are no universe codes, so by induction $f$ and $g$ have the same value at the same $\Piset(\cA,\cB)$.
+Hence $x$ and $y$ have values at the same code $\cA$, these are equal by (1), and so are the values $v\cdot a$ and the codes $\cB(a)$. Projections are similar. For recursors go through the parts in their order, as in the proof of Lemma~\ref{lem:one}, with (1) in place of the induction there: all values agree, and with them the result and its code. $\mathsf{transport}$ has the code $\true$ only.
+
+(1) Terms that are equal up to names of bound variables: Lemma~\ref{lem:one}.
+
+(a) If the terms are types, their parts are types or, for $\Id$, terms at one code by the comparison of the first part; so the parts have the same values, below a binder for each $a\in\El(\cA)$ with $\rho[z\mapsto(\cA,a)]$. The arities of $\mathsf W$ have near codes, as in (2). If the terms are constructors, the common code $\cC=\cC'$ determines the codes of their arguments; for the second part of a pair, and for the second argument of $\mathsf{sup}$, after the values of the first have been found equal.
+If both are $\lambda$, then $\cC=\Piset(\cA,\cB)$, $\cC'=\Piset(\cA,\cB')$, and by inversion both annotations have the code $\cA$. For each $a\in\El(\cA)$ the codes $\cB(a)$ and $\cB'(a)$ are equal or both universe codes, so the bodies have equal values, and $\lamset(\cA,\cdot)$ of them is the same.
+
+(b) Let $a=\lambda x{:}A.\,t$, with $\cC=\Piset(\cA,\cB)$ and $\cC'=\Piset(\cA,\cB')$ as before. For $c\in\El(\cA)$ and $\rho[z\mapsto(\cA,c)]$ the term $b\,z$ has the value $w\cdot c$ at $\cB'(c)$, and its normal form has it too. By induction it is the value of $t[z/x]$. So $v=\lamset(\cA,c\mapsto w\cdot c)=w$ by Lemma~\ref{lem:coding}(1).
+
+(c) $\cC=\cC'=\Sigmaset(\cA,\cB)$. The projections of $b$ have the projections of $w$ as values, at $\cA$ and at $\cB$ of the first one. So $v$ and $w$ have the same projections, and $v=w$ by Lemma~\ref{lem:coding}(1).
+
+(d) is (2), and (e) follows from Lemma~\ref{lem:reduction} and the induction hypothesis.
+\end{proof}
+
+\paragraph{Why $\eta$ is a comparison and not a reduction.}
+Let $f:\Pi X{:}\LargeType 0.\,B$. The checker accepts $f\,X$ for $X:\Small 0$, so $\lambda X{:}\Small 0.\,f\,X$ is a term. Its value is the restriction of the value of $f$ to $\cs 0$, with another domain, so it is not the value of $f$. The two terms have no type in common. A reduction of the first to the second, which \code{conv} had before, therefore does not keep values: the reduct
+does not have the type of the redex. As a comparison $\eta$ is used only for two terms at one code, where the domain is the same. The same example shows why \code{DependentTypeChecker.check} has to know that the expected type is a type: with $P:(\Pi X{:}\Small 0.\,B)\to\Prop$ the term $P\,f$ is no type, and \code{conv} accepts $P\,f$ and $P\,(\lambda X{:}\Small 0.\,f\,X)$. \code{check} refuses $P\,f$.
+
+\paragraph{Typed conversion.}
 \emph{Typed conversion} $C\vdash t\conv u:A$ is the least congruence and equivalence relation on terms of type $A$ in $C$ that contains
 the generating rules of \sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}, each for terms with the types that the rule
 names: $\beta$ for $C,x{:}A\vdash t:B$ and $C\vdash u:A$, and $\eta$, that is $\lambda x{:}A.\,f\,x\conv f$, for $C\vdash f:\Pi x{:}A.\,B$ with the same $A$. All terms on the way
-from $t$ to $u$ are typed.
-Structural induction on capture-avoiding substitution yields
-$\llbracket t[u/x]\rrbracket_\rho = \llbracket t\rrbracket_{\rho[x\mapsto\llbracket u\rrbracket_\rho]}$, also when a
-proposition replaces a variable for small types, since no clause depends on the sort of a type.
-Consequently every generating rule of typed conversion holds as a set-theoretic equality of denotations:
-$\beta$ and $\zeta$ by the substitution lemma and Lemma~\ref{lem:coding}(1); $\eta$ and
-$(\fst\,p,\snd\,p)\conv p$ by Lemma~\ref{lem:coding}(1);
-$\fst/\snd$ and the five recursor equations by the defining clauses of pairs and $r$; acyclic
-$\delta$-unfolding by definition; and $\mathsf{transport}(A,P,x,x,\refl\,x,p)\to p$ and
-$\code{false\_elim}\,P\,(\code{false\_intro}\,f)\to f\,P$ (as well as any
-recursor with $\Prop$-valued motive) by proof irrelevance ($\ast=\ast$).
-
-The types are needed. By the definition of $\lamset$, $\appset(\lamset(A,b),a)=\emptyset$ for $a\notin A$, so $\beta$ is false
-in this semantics when the argument is outside the domain that the $\lambda$ names. And $\lambda X{:}\Small 0.\,f\,X$ is the restriction of $f$ to
-$U_0$, so it differs from an $f:\Pi X{:}\LargeType 0.\,B$ whose values are not all empty.
-
-\begin{definition}[Hypothesis (E) on the checker]\label{def:E}
-If $t$ and $u$ both have the type $A$ in $C$, or are both types in $C$, and \code{DependentEval.conv} accepts $t$ and $u$, then $C\vdash t\conv u:A$, or they are
-convertible as types.
-\end{definition}
-
-\noindent The function \code{conv} reduces raw terms and does not look at types, so (E) is a claim about it. It is \emph{not proved} here. What is known:
-\begin{itemize}[nosep]
-\item (E) would follow from subject reduction for all rules that \code{conv} uses, with the one exception below. The rules paper has subject reduction at the root for $\beta$,
-      projections and $\zeta$ in the core fragment; the general case is open (\#8156). The critical case is a
-      redex $(\lambda x{:}A'.\,t)\,u$ that arises from another step: one needs that $A'$ and the type of $u$ are convertible, which is
-      the injectivity of $\Pi$ under conversion.
-\item The exception is $\eta$. The checker contracts $\lambda X{:}\Small 0.\,f\,X$ to $f$ also for $f:\Pi X{:}\LargeType 0.\,B$, because
-      $X:\Small 0$ is accepted where a large type is expected. The contracted term $f$ does not have the type
-      $\Pi X{:}\Small 0.\,B$, so for this step there is no subject reduction. We expect no harm from it: two terms are compared at one type,
-      the expected type at each place of a normal term determines the domain, and with it the $\lambda$ that was removed can be put back in one
-      way only. This is a reason, not a proof.
-\end{itemize}
+from $t$ to $u$ are typed. Theorem~\ref{thm:conv} does not say that \code{conv} accepts only pairs that are convertible in this sense. It says that their values are equal, and this is all that soundness needs.
+\sitelink{models/mktd2_model.pdf}{\emph{Models of MKTD2}} uses typed conversion.
 
 \section{Constants, registered definitions, and postulates}\label{sec:constants}
 
 \paragraph{Constants and registered definitions.}
 Interpret the class-theoretic constants of $\Sigma_0$ directly in the internal structure $M_\kappa$. A constant of a function type is
-the function described here, coded with $\lamset$ in each argument:
+the function described here, formed with $\lamset$ in each argument. Its code is that of its type:
 $\modellink{MKTD3/symbols/in-pred.html}{\code{In}}$ as membership on $\mathcal P(V_\kappa)$
-($X\in V_\kappa\wedge X\in Y$), $\modellink{MKTD3/symbols/True.html}{\code{True}}=1$,
-$\modellink{MKTD3/symbols/False.html}{\code{False}}=0$ (\code{false\_intro} and \code{false\_elim} denote $\ast$: no
-proof of $\Pi P{:}\Prop.\,P$ exists, as $0\in\Prop$, and $0$ has no element),
+($X\in V_\kappa\wedge X\in Y$), $\modellink{MKTD3/symbols/True.html}{\code{True}}=\true$,
+$\modellink{MKTD3/symbols/False.html}{\code{False}}=\false$ (\code{false\_intro} and \code{false\_elim} have the value $\pr$ and the code $\true$:
+the code of $\Pi P{:}\Prop.\,P$ is $\false$, and a product over a type without elements is $\true$),
 $\modellink{MKTD3/symbols/opair-op.html}{\code{DOPair}}$ and
 $\modellink{MKTD3/symbols/pr1-op.html}{\code{DunaevPr1}},
 \modellink{MKTD3/symbols/pr2-op.html}{\code{DunaevPr2}}$ as the Dunaev ordered pair and projections
@@ -275,11 +310,12 @@ and $\emptyset$ otherwise (unconstrained constants not mentioned in postulates o
 any element of their carrier). For \code{DependentEval.definitionTable}:
 \begin{itemize}[nosep]
 \item \emph{Direct definitions} (\code{DefPred}, \code{DefType}, \code{DefOperator},
-      \code{DefClass}, \code{DefTerm}): well-defined by acyclicity of the table.
+      \code{DefClass}, \code{DefTerm}): the value of the symbol is the value that Theorem~\ref{thm:sound} gives to its body, as a function of the
+      parameters, when \code{checkDefinition} accepts it. The table is acyclic.
 \item \emph{Membership rewrites} (\code{DefMember}, \code{DefMemberTyped},
       $z\in c\,\vec a\conv\delta(z,\vec a)$): interpret $c\,\vec a$ by
-      $\{z\in V_\kappa\mid\llbracket\delta(z,\vec a)\rrbracket=1\}\subseteq V_\kappa$. Equivalence
-      holds for all $z\in\mathcal P(V_\kappa)$ iff $\llbracket\delta(z,\vec a)\rrbracket=0$ whenever
+      $\{z\in V_\kappa\mid\delta(z,\vec a)\text{ has the value }\true\}\subseteq V_\kappa$. Equivalence
+      holds for all $z\in\mathcal P(V_\kappa)$ iff $\delta(z,\vec a)$ has the value $\false$ whenever
       $z\notin V_\kappa$, which is guaranteed by the load-time sethood guard
       \code{membershipGuardViolation} (and for $\omega$ by taking the inductive class $Q=V_\kappa$).
 \item \emph{Pair-membership rewrites} (\code{DefPairMember},
@@ -296,15 +332,14 @@ single-valued set-graph dependent product (matching MKTD1A \indexentry{def_depen
 domains).
 
 \paragraph{Satisfaction of all postulates in \code{globalTheoremContext}.}
-For every postulate $(c:A)\in\Sigma_0$ the proposition $A$ has $\llbracket A\rrbracket = 1$, hence is inhabited by
-$\ast\in\mathrm{El}(1)$:
+For every postulate $(c:A)\in\Sigma_0$ the proposition $A$ has the code $\true$, so $c$ gets the value $\pr$:
 \begin{itemize}[nosep]
 \item \emph{Classical logic, funext, and proof irrelevance:}
       \modellink{MKTD3/postulates/pst_dneg_elim.html}{\code{pst\_dneg\_elim}} and
       \modellink{MKTD3/postulates/pst_peirce.html}{\code{pst\_peirce}} hold because
-      $\llbracket\Prop\rrbracket=\{0,1\}$ is two-valued; \code{pst\_funext} and \code{pst\_funext\_small} hold because functions
-      with the same values are equal (Lemma~\ref{lem:coding}(1)) and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
-      holds because all proof terms denote $\ast$.
+      $\El(\codeof{prop})=\{\false,\true\}$ is two-valued; \code{pst\_funext} and \code{pst\_funext\_small} hold because two elements of one
+      $\Piset(\cA,\cB)$ with the same values are equal (Lemma~\ref{lem:coding}(1)) and $\Id$ denotes equality; \code{pst\_proof\_irrelevance}
+      holds because $\El(\true)$ has one element.
 \item \emph{Morse--Kelley, Tarski, and global choice axioms:}
       \modellink{MKTD3/axioms/axm_extensionality.html}{\code{axm\_extensionality}},
       \modellink{MKTD3/axioms/axm_heredity.html}{\code{axm\_heredity}},
@@ -324,47 +359,49 @@ $\ast\in\mathrm{El}(1)$:
       $\kappa$, so $X\in V_\kappa$.
 \end{itemize}
 
-\section{Semantic typing soundness and relative-consistency scope}
+\section{Soundness of the type checker}
 
-Call $\rho$ \emph{typed for $C$} if $\rho(x)\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ for every
-$(x{:}A)\in C$.
+Let $C=(x_1{:}A_1,\dots,x_k{:}A_k)$ be a context. A valuation $\rho$ is \emph{typed for $C$} if $\rho(x_i)=(\cA_i,a_i)$ with $\istype{A_i}{\cA_i}$ for each $i$, under the part of $\rho$ for $x_1,\dots,x_{i-1}$. The signature is the one of
+Section~\ref{sec:constants}, with $\istype{A}{\cC_c}$ for each constant $c:A$.
 
-\begin{theorem}[Semantic soundness of the reference typing rules]\label{thm:sound}
-Read each premise $A\conv B$ of the typing rules as typed conversion. Let $C$ be a well-formed context. If $C\vdash t\Rightarrow A$, or if $A$
-is a type in $C$ and $C\vdash t\Leftarrow A$, in $\Sigma_0$, then for every assignment
-$\rho$ typed for $C$, $\llbracket t\rrbracket_\rho\in\mathrm{El}(\llbracket A\rrbracket_\rho)$ (and
-if $A$ is a sort $s\in\mathcal S$, $\llbracket t\rrbracket_\rho\in\llbracket s\rrbracket$). In
-particular, no closed term has the type $\modellink{MKTD3/symbols/False.html}{\code{False}}$ in
-$\Sigma_0$. Under hypothesis (E) the same holds for the terms that the checker accepts.
+\begin{theorem}[Soundness]\label{thm:sound}
+Let $\rho$ be typed for $C$.
+\begin{enumerate}[nosep]
+\item If the checker infers $C\vdash t\Rightarrow A$, then there are $\cA$ and $v$ with $\istype A\cA$ and $\has tv\cA$.
+\item If the checker accepts $C\vdash t\Leftarrow A$, and $\istype A\cA$, then there is $v$ with $\has tv\cA$.
+\item If $\ell_{\mathrm{sm}}(C,A)=m$ (\code{smallLevelOf}) and $\istype A\cA$, then $\cA\in\cs m$.
+\end{enumerate}
+So each closed proposition of which \code{DependentTypeChecker.check} accepts a proof in $\Sigma_0$ has the value $\true$, that is, it is true in the model. In particular, it accepts no closed term of type $\modellink{MKTD3/symbols/False.html}{\code{False}}$.
 \end{theorem}
 \begin{proof}
-By structural induction on the typing derivation. Variables and constants (\termctor{Var}, \termctor{Const}) hold by typedness of
-$\rho$ and Section~\ref{sec:constants}; sorts and base types (\termctor{TProp}, \termctor{TSet}, \termctor{TClass}, \termctor{TNat}, \termctor{Universe}, \termctor{SmallUniverse}), smallness and one-way subsumption by
-Section~1; $\Pi$, $\Sigma$, $\lambda$, application, pairs and projections (\termctor{Pi}, \termctor{Sigma}, \termctor{Lam}, \termctor{App}, \termctor{Pair}, \termctor{Fst}, \termctor{Snd}) by Lemma~\ref{lem:coding}
-together with the semantic substitution lemma; part (2) puts products and sums with sort $\Prop$ into $\{0,1\}$, part (3) the others into their universes; $\Id$-formation (\termctor{Id}) because $\llbracket\Id_A(t,u)\rrbracket_\rho\in\{0,1\}=\llbracket\Prop\rrbracket$; $\refl$ and $\mathsf{transport}$ (\termctor{Refl}, \termctor{Transport}) because semantic conversion gives
-$\llbracket u\rrbracket=\llbracket v\rrbracket$ and $\llbracket P\,x\rrbracket=\llbracket P\,y\rrbracket$,
-each inhabited by $\ast$; the five recursors and constructors (\termctor{NatLit}, \termctor{Succ}, \termctor{NatRec}, \termctor{TList}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{TSum}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{TTree}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}, \termctor{TW}, \termctor{Sup}, \termctor{WRec}) by induction on $\omega$, list length,
-sum tag, tree depth, and W-stage ordinal $\alpha<\lambda$; $\mathsf{let}$ (\termctor{Let}) by the substitution lemma
-under the typed extension $\rho[x\mapsto\llbracket t\rrbracket_\rho]$; and conversion checking
-because $A\conv B$ implies $\llbracket A\rrbracket_\rho=\llbracket B\rrbracket_\rho$. Since
-$\mathrm{El}(\llbracket\code{False}\rrbracket)=\mathrm{El}(0)=\emptyset$, no closed term can inhabit
-\code{False}. Under (E) each conversion that the checker accepts between a type that it has inferred and a type in $C$ is a typed conversion,
-so its derivations are derivations in the sense of the theorem.
+By induction on the run of the checker, for the three statements together. The checker evaluates types and unfolds definitions in them; by Lemma~\ref{lem:reduction} they keep their codes. If a type of the form $\Pi x{:}A.\,B$ has a code, then by inversion it is $\Piset(\cA,\cB)$ with $\istype A\cA$ and $\istype B{\cB(a)}$ for each $a\in\El(\cA)$, and similarly for the other type formers; inversion applies, because a universe code is not $\true$.
+If the inferred type of $A$ evaluates to a sort, then the code of that sort is a universe code, so $\istype A\cA$ for some $\cA$ (\code{sortOf}).
+
+(1) \termctor{Var}, \termctor{Const}, the sorts and base types (\termctor{TProp}, \termctor{Universe}, \termctor{SmallUniverse}, \termctor{TNat}, \termctor{TSet}, \termctor{TClass}) and the numbers (\termctor{NatLit}, \termctor{Succ}) have their rules, and the universe that the checker infers for a sort or base type contains its code (after Lemma~\ref{lem:coding}). \termctor{Pi} and \termctor{Sigma}: the code is in the universe that the checker infers, because $\cU_i$ is closed under $\Piset$ and $\Sigmaset$ and contains every $\cs m$, and because $\Piset(\cA,\cB)$ is a truth value if every $\cB(a)$ is, as $\Sigmaset(\cA,\cB)$ is if $\cA$ is one too. The same closure gives the sorts of
+\termctor{TList}, \termctor{TSum}, \termctor{TTree} and \termctor{TW}. \termctor{Lam}, \termctor{Pair}, \termctor{Id}: by the rules. \termctor{App}: $f$ has a value at the code $\Piset(\cA,\cB)$ of its inferred type, by (2) $u$ has a value $a$ at $\cA$, and $B[u/x]$ has the code $\cB(a)$ by substitution. \termctor{Fst} and \termctor{Snd} are similar.
+\termctor{Refl}: $\istype{\Id_A(t,t)}\true$. \termctor{Transport}: $e$ has a value at the code of $\Id_A(x,y)$, so this is $\true$ and $x$, $y$ have the same value; hence $P\,x$ and $P\,y$ have the same code, which is $\true$, because $p$ has a value at it and it is a truth value.
+Constructors and recursors (\termctor{NatRec}, \termctor{Nil}, \termctor{Cons}, \termctor{ListRec}, \termctor{InL}, \termctor{InR}, \termctor{SumRec}, \termctor{Leaf}, \termctor{Branch}, \termctor{TreeRec}, \termctor{Sup}, \termctor{WRec}): each premise that the checker tests gives a premise of the rule for values, where the domain of a motive or arity is compared by \code{conv} and has the right code by Theorem~\ref{thm:conv}. \termctor{Let}: the checker infers the type
+of $u[((\lambda z{:}A.\,z)\,t)/x]$. This reduces to $u[t/x]$, which has the same value, and the rule for $\mathsf{let}$ applies.
+
+(2) $\lambda x{:}A'.\,t$ against $\Pi x{:}A.\,B$: \code{conv} accepts $A'$ and $A$, so they have the same code $\cA$, and by induction $t$ has a value at $\cB(a)$ for each $a\in\El(\cA)$. The constants \code{fst} and \code{snd} are checked as $\lambda p.\,\fst\,p$ and $\lambda p.\,\snd\,p$. A pair: by its rule. $\refl\,t$ against $\Id_A(u,u')$: $t$, $u$ and $u'$ have values at the code of $A$, and by Theorem~\ref{thm:conv} they are equal, so
+the code is $\true$. In the general case the checker has inferred a type $A'$ of $t$. If \code{conv} accepts $A'$ and $A$, they have the same code by Theorem~\ref{thm:conv}. Otherwise $A'$ is some $\Small m$ and $A$ some $\LargeType i$, and $\cs m\subseteq\cU_i$; or $A'$ is a sort, $A=\Small n$ and $\ell_{\mathrm{sm}}(C,t)\le n$, and then (3) gives the value of $t$ in $\cs n$. In both cases use the rule for universes.
+
+(3) By induction the parts of $A$ have codes in $\cs m$, which is closed under the type formers; $\codeof{nat},\codeof{prop},\false,\true\in\cs0$ and $\codeof s_i\in\cs{i+1}$; and a type whose inferred type is $\Small m$ or $\Prop$ has a code in $\cs m$ or in $\{\false,\true\}$ by (1), which is $\cA$ by Lemma~\ref{lem:one}. If the arity of a W-type is a $\lambda$, its body has the code $\cB(a)$ for each label $a$ by inversion; if there is no label, nothing has to be shown.
+
+For the last claim, \code{check} first computes the sort of the expected type, so $\istype A\cA$ by (1), and then (2) gives an element of $\cA$. So $\cA\ne\false$, and $\cA=\true$ if $A$ is a proposition.
 \end{proof}
 
-\noindent The condition that $A$ is a type in $C$ is not checked by \code{DependentTypeChecker.check} itself. It is the task of the caller: \code{checkDecl},
-\code{assume} and the reader of theory files compute the sort of $A$ first.
+\noindent The code of the statement is the statement about $M_\kappa$ that one reads in it: $\Pi$ over a type is the quantifier over its elements, $\Id$ is equality, and the constants have the meaning given in Section~\ref{sec:constants}.
 
 \paragraph{Limits and remaining metatheoretic questions.}
-This model argument establishes semantic soundness of the mathematical typing rules in ZFC assuming
-$\kappa$ (inaccessible limit of inaccessibles) together with the external inaccessible sequence
+The theorem is proved in ZFC with
+$\kappa$ (an inaccessible limit of inaccessibles) and the external inaccessible sequence
 $\lambda_0<\lambda_1<\cdots$ above $\kappa$ (a stronger cardinal hypothesis than the single-$\kappa$
-assumption sufficient for MKTD1A and MKTD2). For the checker it depends on hypothesis (E). It does not prove full syntactic subject reduction or
+assumption sufficient for MKTD1A and MKTD2). It needs no hypothesis about conversion. Earlier versions of this document had one, called (E). The theorem speaks about the algorithm described here and in
+\sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}. It is an argument on paper about the SML file \sourcefile{program/mktd3/pedestal/dependent_typechecker.ML}{dependent\_typechecker.ML} and the files it loads, and not a machine-checked proof that this program
+implements the algorithm without discrepancy (\code{docs/generated/EVIDENCE\_REGISTER.txt}); the same holds for the \code{.mktd3} elaborator. It does not prove syntactic subject reduction, that \code{conv} accepts only typed conversions, or
 strong normalization (which fails for unrestricted membership rewrites and remains open for the
-acyclic core via CIC translation, \#8156), nor does it provide a machine-checked proof that the SML
-implementation \sourcefile{program/mktd3/pedestal/dependent_typechecker.ML}{dependent\_typechecker.ML} and
-the \code{.mktd3} elaborator implement the mathematical specification without discrepancy
-(\code{docs/generated/EVIDENCE\_REGISTER.txt}).
+acyclic core via CIC translation, \#8156).
 
 \paragraph{Sources.} Pure type systems are described in \cite{Barendregt92}, the impredicative sort of propositions in \cite{CoquandHuet88}, identity types in \cite{MartinLof75} and W-types in \cite{MartinLof82}. That the stages $V_\kappa$ at inaccessible cardinals are models of set theory goes back to Zermelo \cite{Zermelo30}.
 
