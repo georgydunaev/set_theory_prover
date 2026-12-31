@@ -9,6 +9,7 @@
 # - slope_from_near_slopes: a function with such a c for each e > 0 has a slope at 0 (the supremum of the numbers c - e), and it is within e of each c;
 # - tail_of_steps: v(N) is within 2 c / 2^N of the limit of v, if |v(k + 1) - v(k)| <= c / 2^k;
 # - slope_of_limits: the statement above; the slope of p is within 2 A / 2^k of that of F(k);
+# - slopes_within: if the changes of f and f' from 0 to x differ by at most |x| B, then their slopes differ by at most B;
 # - slope_at_most: if |f(x) - f(0)| <= |x| B for x near 0, then the slope is at most B.
 use "uniform_slopes.obt" ;
 
@@ -75,6 +76,10 @@ Schema near_slope_wider (f : Fn) (c e e' : Scalar) (l : e <= e') (s : HasNearSlo
 Schema near_by_other (P0 Q c x a e : Scalar) (h : |P0 - Q| <= |x| * a) (k : |Q - x * c| <= |x| * e) : |P0 - x * c| <= |x| * (a + e) :=
   (fle_trans (fle_of_eq (eq_map (z. |z|) (calc P0 - x * c = (P0 - Q) + (Q - x * c) by algebra)))
     (fle_trans fabs_triangle (fle_trans (fle_add_both h k) (fle_of_eq (calc |x| * a + |x| * e = |x| * (a + e) by algebra))))) ;
+Schema slopes_within (f f' : Fn) (c c' B : Scalar) (h : (Forall (x : Scalar) (x1 : |x| <= 1) -> |(f x - f 0) - (f' x - f' 0)| <= |x| * B)) (s : HasSlopeAtZero K f c) (s' : HasSlopeAtZero K f' c') : |c' - c| <= B :=
+  (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (fle_trans (near_slopes_close K f c' c (B + half * e) (half * e)
+      (exists_elim (r. k. (exists_intro r (both (fst k) (fn (x : Scalar) (x1 : |x| <= 1) (l : |x| <= r) => (near_by_other (h x x1) ((snd k) x x1 l)))))) (s' (half * e) (fhalf_of_pos e0)))
+      (s (half * e) (fhalf_of_pos e0))) (fle_of_eq (eq_trans (summands_regrouped B (half * e) (half * e)) (eq_map (z. B + z) (fhalf_sum e))))))) ;
 Section (complete : SupremumLaw K) (F : (Pi (k : Nat) -> NumFun K (rel (ring K)))) (p : NumFun K (rel (ring K))) (A : (rel (ring K))) (A0 : 0 <= A)
   (steps : (Forall (k : Nat) (x : (rel (ring K))) (x1 : |x| <= 1) -> |((F (succ k)) x - (F (succ k)) 0) - ((F k) x - (F k) 0)| <= |x| * powered K half A k))
   (slopes : (Forall (k : Nat) -> (Exists (c : (rel (ring K))) * HasSlopeAtZero K (F k) c))) (lim : (Forall (x : (rel (ring K))) (x1 : |x| <= 1) -> TendsTo K (fn (k : Nat) => (F k) x) (p x))) ;

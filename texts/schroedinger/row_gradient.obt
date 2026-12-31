@@ -7,6 +7,7 @@
 # Results, for q > 0 with q^2 <= t/2:
 #   kernel_row_change       |p(t, x + h a, y) - p(t, x, y)| <= |h| b (1/q + 4 q M) (wide(t, x + h a, y) + wide(t, x, y))/d(t)
 #   kernel_row_has_slope    h -> p(t, x + h a, y) has a slope at 0
+#   kernel_slope_near_cut   this slope is near -<z, V(x) kk(t - q^2, y)> for the slope z of rho(q^2) under U
 # Chapter 3 of the author's thesis on Schroedinger operators (#19). The proof is pair_slopes.obt.
 use "pair_slopes.obt" ;
 use "ordered_kernel_derivatives.obt" ;
@@ -133,6 +134,16 @@ Schema kernel_row_has_slope (Gm : Scalar) (Gb : (Forall (h : Scalar) (h1 : |h| <
     (fn (h r : Scalar) (r0 : 0 < r) => (rows_ordered_there em complete ks ko kv kh fam steps wd r0)) (fn (h s : Scalar) (s0 : 0 < s) (l : s <= half * t) => (row_pair_small em complete kc ks ko kv kh fam steps wd t0 s0 l)) q q0 ql
     (fn (h : Scalar) => value (there x h)) (fn (h : Scalar) => (exists_intro (cutRate (there x h)) (both (cut_error_nonneg em complete kc ks ko kv kh fam steps wd sy t0 x) (fn (s : Scalar) (s0 : 0 < s) (l : s <= half * t) => (cuts_near_value em complete kc ks ko kv kh fam steps wd sy t0 x s0 l))))) Gm Gb
     (fn (r : Scalar) (r0 : 0 < r) (k : Vec E) => (exists_elim (z. hz. (exists_intro (-(g z ((V (-_F (-_F x))) k))) (paired_slope gU ig ((V (-_F (-_F x))) k) hz (fn (h : Scalar) => (pair_there em complete kc ks ko kv kh fam steps wd x h (r * r) k))))) (slopes r r0)))) ;
+Schema cut_has_slope (gU : IsContractionGroup K E U) (s : Scalar) (z : Vec E) (hz : HasSlope0 K E U (rho s) z) : HasSlopeAtZero K (fn (h : Scalar) => g (rowAt x h s) ((kk (t - s)) y)) (-(g z ((V (-_F (-_F x))) ((kk (t - s)) y)))) :=
+    (paired_slope gU ig ((V (-_F (-_F x))) ((kk (t - s)) y)) hz (fn (h : Scalar) => (pair_there em complete kc ks ko kv kh fam steps wd x h s ((kk (t - s)) y)))) ;
+# The slope of the cut <V(-x - h a) rho(q^2), kk(t - q^2, y)> at h = 0 is near that of the kernel, if q is small.
+Schema kernel_slope_near_cut (Gm : Scalar) (Gb : (Forall (h : Scalar) (h1 : |h| <= 1) -> gauge_ h <= Gm)) (gU : IsContractionGroup K E U) (z : Vec E) (hz : HasSlope0 K E U (rho (q * q)) z) (c' : Scalar) (sc : HasSlopeAtZero K (fn (h : Scalar) => value (there x h)) c') :
+    |(-(g z ((V (-_F (-_F x))) ((kk (t - q * q)) y)))) - c'| <= q * ((1 + 1) * b * (M * (Gm + Gm))) + q * ((1 + 1) * b * (M * (Gm + Gm))) :=
+  (slope_near_cut em K complete E (x. y. g x y) ig P T W lP (fst (snd (snd ks))) gP (fst (snd (snd (snd ks)))) cP cT M d (fst (snd ks)) (fst ks) bP (fst (snd (snd (snd (snd ks))))) sy c t c0 t0 nearP slopeP (fn (s : Scalar) => (kk s) y) (family_is_orbit em complete kc ks ko kv kh fam) D (fn (s : Scalar) (s0 : 0 < s) => (family_row_kept em complete kc ks ko kv kh fam s0)) sW bW
+    (fn (h s : Scalar) => rowAt x h s) (fn (h : Scalar) => (row_there_orbit em complete kc ks ko kv kh fam steps wd)) b b0 (fn (h : Scalar) => gauge_ h) (fn (h : Scalar) => (gauge_nonneg em complete kc ks ko kv kh fam steps wd t0))
+    (fn (h r : Scalar) (r0 : 0 < r) => (rows_ordered_there em complete ks ko kv kh fam steps wd r0)) (fn (h s : Scalar) (s0 : 0 < s) (l : s <= half * t) => (row_pair_small em complete kc ks ko kv kh fam steps wd t0 s0 l)) q q0 ql
+    (fn (h : Scalar) => value (there x h)) (fn (h : Scalar) => (exists_intro (cutRate (there x h)) (both (cut_error_nonneg em complete kc ks ko kv kh fam steps wd sy t0 x) (fn (s : Scalar) (s0 : 0 < s) (l : s <= half * t) => (cuts_near_value em complete kc ks ko kv kh fam steps wd sy t0 x s0 l))))) Gm Gb c' (-(g z ((V (-_F (-_F x))) ((kk (t - q * q)) y)))) sc
+    (cut_has_slope ko kv kh fam steps wd sy t0 x y gP cP cT bP c0 nearP slopeP sW bW b0 q0 ql gU hz)) ;
 End ;
 End ;
 End ;
