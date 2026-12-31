@@ -1,0 +1,422 @@
+# program/obt/checkers/mktd3_equality_correct.obt
+# The computations of the checker of MKTD3 are correct: a term, computed or with definitions unfolded, is equal to what it was by the rules
+# of mktd3_rules.obt, and two terms that the test conv finds equal are equal by these rules. All of it is proved by induction on the
+# number left (see whnf in mktd3_proofs.obt).
+use "mktd3_laws.obt";
+
+# ==== equal terms ====
+
+Section (g : (Store Entry)) ;
+
+Schema is_same (t u : Tm) (e : (Id Tm t u)) : (Same g t u) := (transport (z. (Same g t z)) e (same_refl g t)) ;
+
+Schema all_same (ts : (List Tm)) : (SameAll g ts ts) := (list_rec Tm (ts. (SameAll g ts ts)) (same_none g) (t. ts. i. (same_more g t ts t ts (same_refl g t) i)) ts) ;
+
+Schema elim_from (k : Recursor) (ts us : (List Tm)) (t v : Tm) (e : (Id (List Tm) ts us)) (h : (Same g (elim k us t) v)) : (Same g (elim k ts t) v)
+  := (transport (z. (Same g (elim k z t) v)) (sym (List Tm) ts us e) h) ;
+
+# the recursor k with ts, applied to what c makes of us: the names and lists may be replaced by equal ones
+Schema elim_by (k : Recursor) (ts ts1 : (List Tm)) (c c1 : Intro) (us us1 : (List Tm)) (v : Tm) (d : (Id (List Tm) ts ts1)) (e : (Id Intro c c1)) (f : (Id (List Tm) us us1)) (h : (Same g (elim k ts1 (intro c1 us1)) v)) : (Same g (elim k ts (intro c us)) v)
+  := (same_trans g (elim k ts (intro c us)) (elim k ts1 (intro c1 us1)) v (is_same g (elim k ts (intro c us)) (elim k ts1 (intro c1 us1)) (map_eq3 (List Tm) Intro (List Tm) Tm (x. y. z. (elim k x (intro y z))) ts ts1 c c1 us us1 d e f)) h) ;
+
+Schema applied_to (ts : (List Tm)) : (Pi (f h : Tm) (e : (Same g f h)) -> (Same g (applyTo f ts) (applyTo h ts)))
+  := (list_rec Tm (ts. (Pi (f h : Tm) (e : (Same g f h)) -> (Same g (applyTo f ts) (applyTo h ts)))) (fn (f h : Tm) (e : (Same g f h)) => e)
+       (t. ts. i. (fn (f h : Tm) (e : (Same g f h)) => (i (app f t) (app h t) (same_app g f t h t e (same_refl g t))))) ts) ;
+
+End ;
+
+# ==== computation ====
+
+# w: what is claimed, for the computations with a smaller number
+Section (g : (Store Entry)) (left : Nat) (w(t : Tm) : (Same g t (whnf left t))) ;
+
+Schema refuted_ok (p t : Tm) : (Same g (app (app (const "false_elim") p) t) (refuted left p t))
+  := (is_app Tm (z. (Same g (app (app (const "false_elim") p) t) z)) t (c. f. (ite Tm (isConst "false_intro" c) (whnf left (app f p)) (app (app (const "false_elim") p) t))) (app (app (const "false_elim") p) t)
+       (c. f. e. (ite_cases Tm (z. (Same g (app (app (const "false_elim") p) t) z)) (isConst "false_intro" c) (whnf left (app f p)) (app (app (const "false_elim") p) t)
+         (q. (same_trans g (app (app (const "false_elim") p) t) (app (app (const "false_elim") p) (app (const "false_intro") f)) (whnf left (app f p)) (is_same g (app (app (const "false_elim") p) t) (app (app (const "false_elim") p) (app (const "false_intro") f)) (map_eq Tm Tm (z. (app (app (const "false_elim") p) z)) t (app (const "false_intro") f) (trans Tm t (app c f) (app (const "false_intro") f) e (map_eq Tm Tm (z. (app z f)) c (const "false_intro") (is_const "false_intro" c q))))) (same_trans g (app (app (const "false_elim") p) (app (const "false_intro") f)) (app f p) (whnf left (app f p)) (comp_false g p f) (w (app f p)))))
+         (q. (same_refl g (app (app (const "false_elim") p) t))))) (same_refl g (app (app (const "false_elim") p) t))) ;
+
+Schema applied_ok (f x : Tm) : (Same g (app f x) (applied left f x))
+  := (tm_cases (f. (Same g (app f x) (applied left f x)))
+       (n1. (same_refl g (app (bound n1) x)))
+       (c1. (same_refl g (app (const c1) x)))
+       (r1. (same_refl g (app (sort r1) x)))
+       (n1. (same_refl g (app (lit n1) x)))
+       (k1. a1. b1. (binder_rec (k. (Same g (app (bind k a1 b1) x) (applied left (bind k a1 b1) x))) (same_refl g (app (pi a1 b1) x)) (same_refl g (app (bind sigmaB a1 b1) x)) (same_trans g (app (lam a1 b1) x) (put x b1) (whnf left (put x b1)) (comp_app g a1 b1 x) (w (put x b1))) k1))
+       (a1. t1. u1. (same_refl g (app (letIn a1 t1 u1) x)))
+       (f1. x1. (ite_cases Tm (z. (Same g (app (app f1 x1) x) z)) (isConst "false_elim" f1) (refuted left x1 (whnf left x)) (app (app f1 x1) x) (q. (same_trans g (app (app f1 x1) x) (app (app (const "false_elim") x1) x) (refuted left x1 (whnf left x)) (is_same g (app (app f1 x1) x) (app (app (const "false_elim") x1) x) (map_eq Tm Tm (z. (app (app z x1) x)) f1 (const "false_elim") (is_const "false_elim" f1 q))) (same_trans g (app (app (const "false_elim") x1) x) (app (app (const "false_elim") x1) (whnf left x)) (refuted left x1 (whnf left x)) (same_app g (app (const "false_elim") x1) x (app (const "false_elim") x1) (whnf left x) (same_refl g (app (const "false_elim") x1)) (w x)) (refuted_ok g left (t. (w t)) x1 (whnf left x))))) (q. (same_refl g (app (app f1 x1) x)))))
+       (k1. ts1. (same_refl g (app (former k1 ts1) x)))
+       (c1. ts1. (same_refl g (app (intro c1 ts1) x)))
+       (k1. ts1. u1. (same_refl g (app (elim k1 ts1 u1) x))) f) ;
+
+Schema counted_ok (ts : (List Tm)) (n : Nat) : (Same g (elim natRecR ts (lit n)) (counted left ts n))
+  := (nat_rec (n. (Same g (elim natRecR ts (lit n)) (counted left ts n)))
+       (is_given3 Tm (z. (Same g (elim natRecR ts (lit 0)) z)) ts (p. b. s. (whnf left b)) (elim natRecR ts (lit 0))
+         (p. b. s. e. (elim_from g natRecR ts (three p b s) (lit 0) (whnf left b) e (same_trans g (elim natRecR (three p b s) (lit 0)) b (whnf left b) (comp_zero g p b s) (w b)))) (same_refl g (elim natRecR ts (lit 0))))
+       (n. i. (is_given3 Tm (z. (Same g (elim natRecR ts (lit (succ n))) z)) ts (p. b. s. (whnf left (app (app s (lit n)) (elim natRecR (three p b s) (lit n))))) (elim natRecR ts (lit (succ n)))
+         (p. b. s. e. (elim_from g natRecR ts (three p b s) (lit (succ n)) (whnf left (app (app s (lit n)) (elim natRecR (three p b s) (lit n)))) e (same_trans g (elim natRecR (three p b s) (lit (succ n))) (app (app s (lit n)) (elim natRecR (three p b s) (lit n))) (whnf left (app (app s (lit n)) (elim natRecR (three p b s) (lit n)))) (comp_next g p b s n) (w (app (app s (lit n)) (elim natRecR (three p b s) (lit n))))))) (same_refl g (elim natRecR ts (lit (succ n)))))) n) ;
+
+Schema fst_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim fstR ts (intro c us)) (computed left fstR ts c us))
+  := (ite_cases Tm (z. (Same g (elim fstR ts (intro c us)) z)) (eqString (introWord c) (introWord pairI)) (given0 Tm ts (given2 Tm us (x. y. (whnf left x)) (elim fstR ts (intro c us))) (elim fstR ts (intro c us))) (elim fstR ts (intro c us))
+       (wd. (is_given0 Tm (z. (Same g (elim fstR ts (intro c us)) z)) ts (given2 Tm us (x. y. (whnf left x)) (elim fstR ts (intro c us))) (elim fstR ts (intro c us))
+         (d. (is_given2 Tm (z. (Same g (elim fstR ts (intro c us)) z)) us (x. y. (whnf left x)) (elim fstR ts (intro c us))
+           (x. y. e. (elim_by g fstR ts (nil Tm) c pairI us (two x y) (whnf left x) d (intro_by_word c pairI wd) e
+             (same_trans g (elim fstR (nil Tm) (intro pairI (two x y))) x (whnf left x) (comp_fst g x y) (w x)))) (same_refl g (elim fstR ts (intro c us))))) (same_refl g (elim fstR ts (intro c us)))))
+       (wd. (same_refl g (elim fstR ts (intro c us))))) ;
+
+Schema snd_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim sndR ts (intro c us)) (computed left sndR ts c us))
+  := (ite_cases Tm (z. (Same g (elim sndR ts (intro c us)) z)) (eqString (introWord c) (introWord pairI)) (given0 Tm ts (given2 Tm us (x. y. (whnf left y)) (elim sndR ts (intro c us))) (elim sndR ts (intro c us))) (elim sndR ts (intro c us))
+       (wd. (is_given0 Tm (z. (Same g (elim sndR ts (intro c us)) z)) ts (given2 Tm us (x. y. (whnf left y)) (elim sndR ts (intro c us))) (elim sndR ts (intro c us))
+         (d. (is_given2 Tm (z. (Same g (elim sndR ts (intro c us)) z)) us (x. y. (whnf left y)) (elim sndR ts (intro c us))
+           (x. y. e. (elim_by g sndR ts (nil Tm) c pairI us (two x y) (whnf left y) d (intro_by_word c pairI wd) e
+             (same_trans g (elim sndR (nil Tm) (intro pairI (two x y))) y (whnf left y) (comp_snd g x y) (w y)))) (same_refl g (elim sndR ts (intro c us))))) (same_refl g (elim sndR ts (intro c us)))))
+       (wd. (same_refl g (elim sndR ts (intro c us))))) ;
+
+Schema transport_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim transportR ts (intro c us)) (computed left transportR ts c us))
+  := (ite_cases Tm (z. (Same g (elim transportR ts (intro c us)) z)) (eqString (introWord c) (introWord reflI)) (given5 Tm ts (a. p. x. y. q. (given1 Tm us (z. (whnf left q)) (elim transportR ts (intro c us)))) (elim transportR ts (intro c us))) (elim transportR ts (intro c us))
+       (wd. (is_given5 Tm (z. (Same g (elim transportR ts (intro c us)) z)) ts (a. p. x. y. q. (given1 Tm us (z. (whnf left q)) (elim transportR ts (intro c us)))) (elim transportR ts (intro c us))
+         (a. p. x. y. q. d. (is_given1 Tm (z. (Same g (elim transportR ts (intro c us)) z)) us (z. (whnf left q)) (elim transportR ts (intro c us))
+           (z. e. (elim_by g transportR ts (five a p x y q) c reflI us (one z) (whnf left q) d (intro_by_word c reflI wd) e
+             (same_trans g (elim transportR (five a p x y q) (intro reflI (one z))) q (whnf left q) (comp_transport g a p x y q z) (w q)))) (same_refl g (elim transportR ts (intro c us))))) (same_refl g (elim transportR ts (intro c us)))))
+       (wd. (same_refl g (elim transportR ts (intro c us))))) ;
+
+Schema nat_rec_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim natRecR ts (intro c us)) (computed left natRecR ts c us))
+  := (ite_cases Tm (z. (Same g (elim natRecR ts (intro c us)) z)) (eqString (introWord c) (introWord succI)) (given3 Tm ts (p. b. s. (given1 Tm us (u. (whnf left (app (app s u) (elim natRecR (three p b s) u)))) (elim natRecR ts (intro c us)))) (elim natRecR ts (intro c us))) (elim natRecR ts (intro c us))
+       (wd. (is_given3 Tm (z. (Same g (elim natRecR ts (intro c us)) z)) ts (p. b. s. (given1 Tm us (u. (whnf left (app (app s u) (elim natRecR (three p b s) u)))) (elim natRecR ts (intro c us)))) (elim natRecR ts (intro c us))
+         (p. b. s. d. (is_given1 Tm (z. (Same g (elim natRecR ts (intro c us)) z)) us (u. (whnf left (app (app s u) (elim natRecR (three p b s) u)))) (elim natRecR ts (intro c us))
+           (u. e. (elim_by g natRecR ts (three p b s) c succI us (one u) (whnf left (app (app s u) (elim natRecR (three p b s) u))) d (intro_by_word c succI wd) e
+             (same_trans g (elim natRecR (three p b s) (intro succI (one u))) (app (app s u) (elim natRecR (three p b s) u)) (whnf left (app (app s u) (elim natRecR (three p b s) u))) (comp_succ g p b s u) (w (app (app s u) (elim natRecR (three p b s) u)))))) (same_refl g (elim natRecR ts (intro c us))))) (same_refl g (elim natRecR ts (intro c us)))))
+       (wd. (same_refl g (elim natRecR ts (intro c us))))) ;
+
+Schema sum_rec_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim sumRecR ts (intro c us)) (computed left sumRecR ts c us))
+  := (ite_cases Tm (z. (Same g (elim sumRecR ts (intro c us)) z)) (eqString (introWord c) (introWord inlI)) (given5 Tm ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app f x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us))) (ite Tm (eqString (introWord c) (introWord inrI)) (given5 Tm ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app h x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us))) (elim sumRecR ts (intro c us)))
+       (wd. (is_given5 Tm (z. (Same g (elim sumRecR ts (intro c us)) z)) ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app f x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us))
+         (a. b. p. f. h. d. (is_given3 Tm (z. (Same g (elim sumRecR ts (intro c us)) z)) us (a1. b1. x. (whnf left (app f x))) (elim sumRecR ts (intro c us))
+           (a1. b1. x. e. (elim_by g sumRecR ts (five a b p f h) c inlI us (three a1 b1 x) (whnf left (app f x)) d (intro_by_word c inlI wd) e
+             (same_trans g (elim sumRecR (five a b p f h) (intro inlI (three a1 b1 x))) (app f x) (whnf left (app f x)) (comp_inl g a b p f h a1 b1 x) (w (app f x))))) (same_refl g (elim sumRecR ts (intro c us))))) (same_refl g (elim sumRecR ts (intro c us)))))
+       (wd. (ite_cases Tm (z. (Same g (elim sumRecR ts (intro c us)) z)) (eqString (introWord c) (introWord inrI)) (given5 Tm ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app h x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us))) (elim sumRecR ts (intro c us))
+       (wd. (is_given5 Tm (z. (Same g (elim sumRecR ts (intro c us)) z)) ts (a. b. p. f. h. (given3 Tm us (a1. b1. x. (whnf left (app h x))) (elim sumRecR ts (intro c us)))) (elim sumRecR ts (intro c us))
+         (a. b. p. f. h. d. (is_given3 Tm (z. (Same g (elim sumRecR ts (intro c us)) z)) us (a1. b1. x. (whnf left (app h x))) (elim sumRecR ts (intro c us))
+           (a1. b1. x. e. (elim_by g sumRecR ts (five a b p f h) c inrI us (three a1 b1 x) (whnf left (app h x)) d (intro_by_word c inrI wd) e
+             (same_trans g (elim sumRecR (five a b p f h) (intro inrI (three a1 b1 x))) (app h x) (whnf left (app h x)) (comp_inr g a b p f h a1 b1 x) (w (app h x))))) (same_refl g (elim sumRecR ts (intro c us))))) (same_refl g (elim sumRecR ts (intro c us)))))
+       (wd. (same_refl g (elim sumRecR ts (intro c us))))))) ;
+
+Schema tree_rec_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim treeRecR ts (intro c us)) (computed left treeRecR ts c us))
+  := (ite_cases Tm (z. (Same g (elim treeRecR ts (intro c us)) z)) (eqString (introWord c) (introWord leafI)) (given4 Tm ts (a. p. f. h. (given2 Tm us (a1. x. (whnf left (app f x))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us))) (ite Tm (eqString (introWord c) (introWord branchI)) (given4 Tm ts (a. p. f. h. (given3 Tm us (a1. x. y. (whnf left (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y)))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us))) (elim treeRecR ts (intro c us)))
+       (wd. (is_given4 Tm (z. (Same g (elim treeRecR ts (intro c us)) z)) ts (a. p. f. h. (given2 Tm us (a1. x. (whnf left (app f x))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us))
+         (a. p. f. h. d. (is_given2 Tm (z. (Same g (elim treeRecR ts (intro c us)) z)) us (a1. x. (whnf left (app f x))) (elim treeRecR ts (intro c us))
+           (a1. x. e. (elim_by g treeRecR ts (four a p f h) c leafI us (two a1 x) (whnf left (app f x)) d (intro_by_word c leafI wd) e
+             (same_trans g (elim treeRecR (four a p f h) (intro leafI (two a1 x))) (app f x) (whnf left (app f x)) (comp_leaf g a p f h a1 x) (w (app f x))))) (same_refl g (elim treeRecR ts (intro c us))))) (same_refl g (elim treeRecR ts (intro c us)))))
+       (wd. (ite_cases Tm (z. (Same g (elim treeRecR ts (intro c us)) z)) (eqString (introWord c) (introWord branchI)) (given4 Tm ts (a. p. f. h. (given3 Tm us (a1. x. y. (whnf left (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y)))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us))) (elim treeRecR ts (intro c us))
+       (wd. (is_given4 Tm (z. (Same g (elim treeRecR ts (intro c us)) z)) ts (a. p. f. h. (given3 Tm us (a1. x. y. (whnf left (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y)))) (elim treeRecR ts (intro c us)))) (elim treeRecR ts (intro c us))
+         (a. p. f. h. d. (is_given3 Tm (z. (Same g (elim treeRecR ts (intro c us)) z)) us (a1. x. y. (whnf left (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y)))) (elim treeRecR ts (intro c us))
+           (a1. x. y. e. (elim_by g treeRecR ts (four a p f h) c branchI us (three a1 x y) (whnf left (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y))) d (intro_by_word c branchI wd) e
+             (same_trans g (elim treeRecR (four a p f h) (intro branchI (three a1 x y))) (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y)) (whnf left (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y))) (comp_branch g a p f h a1 x y) (w (app (app (app (app h x) y) (elim treeRecR (four a p f h) x)) (elim treeRecR (four a p f h) y)))))) (same_refl g (elim treeRecR ts (intro c us))))) (same_refl g (elim treeRecR ts (intro c us)))))
+       (wd. (same_refl g (elim treeRecR ts (intro c us))))))) ;
+
+Schema w_rec_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim wRecR ts (intro c us)) (computed left wRecR ts c us))
+  := (ite_cases Tm (z. (Same g (elim wRecR ts (intro c us)) z)) (eqString (introWord c) (introWord supI)) (given4 Tm ts (a. b. p. f. (given4 Tm us (a1. b1. x. s. (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0))))))) (elim wRecR ts (intro c us)))) (elim wRecR ts (intro c us))) (elim wRecR ts (intro c us))
+       (wd. (is_given4 Tm (z. (Same g (elim wRecR ts (intro c us)) z)) ts (a. b. p. f. (given4 Tm us (a1. b1. x. s. (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0))))))) (elim wRecR ts (intro c us)))) (elim wRecR ts (intro c us))
+         (a. b. p. f. d. (is_given4 Tm (z. (Same g (elim wRecR ts (intro c us)) z)) us (a1. b1. x. s. (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0))))))) (elim wRecR ts (intro c us))
+           (a1. b1. x. s. e. (elim_by g wRecR ts (four a b p f) c supI us (four a1 b1 x s) (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0)))))) d (intro_by_word c supI wd) e
+             (same_trans g (elim wRecR (four a b p f) (intro supI (four a1 b1 x s))) (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0))))) (whnf left (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0)))))) (comp_sup g a b p f a1 b1 x s) (w (app (app (app f x) s) (lam (app b x) (elim wRecR (shifts 1 (four a b p f)) (app (shift 1 s) (bound 0))))))))) (same_refl g (elim wRecR ts (intro c us))))) (same_refl g (elim wRecR ts (intro c us)))))
+       (wd. (same_refl g (elim wRecR ts (intro c us))))) ;
+
+Schema list_rec_ok (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim listRecR ts (intro c us)) (computed left listRecR ts c us))
+  := (ite_cases Tm (z. (Same g (elim listRecR ts (intro c us)) z)) (eqString (introWord c) (introWord nilI)) (given4 Tm ts (a. p. b. s. (given1 Tm us (a1. (whnf left b)) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us))) (ite Tm (eqString (introWord c) (introWord consI)) (given4 Tm ts (a. p. b. s. (given3 Tm us (a1. x. y. (whnf left (app (app (app s x) y) (elim listRecR (four a p b s) y)))) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us))) (elim listRecR ts (intro c us)))
+       (wd. (is_given4 Tm (z. (Same g (elim listRecR ts (intro c us)) z)) ts (a. p. b. s. (given1 Tm us (a1. (whnf left b)) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us))
+         (a. p. b. s. d. (is_given1 Tm (z. (Same g (elim listRecR ts (intro c us)) z)) us (a1. (whnf left b)) (elim listRecR ts (intro c us))
+           (a1. e. (elim_by g listRecR ts (four a p b s) c nilI us (one a1) (whnf left b) d (intro_by_word c nilI wd) e
+             (same_trans g (elim listRecR (four a p b s) (intro nilI (one a1))) b (whnf left b) (comp_nil g a p b s a1) (w b)))) (same_refl g (elim listRecR ts (intro c us))))) (same_refl g (elim listRecR ts (intro c us)))))
+       (wd. (ite_cases Tm (z. (Same g (elim listRecR ts (intro c us)) z)) (eqString (introWord c) (introWord consI)) (given4 Tm ts (a. p. b. s. (given3 Tm us (a1. x. y. (whnf left (app (app (app s x) y) (elim listRecR (four a p b s) y)))) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us))) (elim listRecR ts (intro c us))
+       (wd. (is_given4 Tm (z. (Same g (elim listRecR ts (intro c us)) z)) ts (a. p. b. s. (given3 Tm us (a1. x. y. (whnf left (app (app (app s x) y) (elim listRecR (four a p b s) y)))) (elim listRecR ts (intro c us)))) (elim listRecR ts (intro c us))
+         (a. p. b. s. d. (is_given3 Tm (z. (Same g (elim listRecR ts (intro c us)) z)) us (a1. x. y. (whnf left (app (app (app s x) y) (elim listRecR (four a p b s) y)))) (elim listRecR ts (intro c us))
+           (a1. x. y. e. (elim_by g listRecR ts (four a p b s) c consI us (three a1 x y) (whnf left (app (app (app s x) y) (elim listRecR (four a p b s) y))) d (intro_by_word c consI wd) e
+             (same_trans g (elim listRecR (four a p b s) (intro consI (three a1 x y))) (app (app (app s x) y) (elim listRecR (four a p b s) y)) (whnf left (app (app (app s x) y) (elim listRecR (four a p b s) y))) (comp_cons g a p b s a1 x y) (w (app (app (app s x) y) (elim listRecR (four a p b s) y)))))) (same_refl g (elim listRecR ts (intro c us))))) (same_refl g (elim listRecR ts (intro c us)))))
+       (wd. (same_refl g (elim listRecR ts (intro c us))))))) ;
+
+Schema computed_ok (k : Recursor) (ts : (List Tm)) (c : Intro) (us : (List Tm)) : (Same g (elim k ts (intro c us)) (computed left k ts c us))
+  := (recursor_rec (k. (Same g (elim k ts (intro c us)) (computed left k ts c us))) (fst_ok g left (t. (w t)) ts c us) (snd_ok g left (t. (w t)) ts c us) (transport_ok g left (t. (w t)) ts c us) (nat_rec_ok g left (t. (w t)) ts c us) (sum_rec_ok g left (t. (w t)) ts c us) (tree_rec_ok g left (t. (w t)) ts c us) (w_rec_ok g left (t. (w t)) ts c us) (list_rec_ok g left (t. (w t)) ts c us) k) ;
+
+Schema taken_ok (k : Recursor) (ts : (List Tm)) (u : Tm) : (Same g (elim k ts u) (taken left k ts u))
+  := (tm_cases (u. (Same g (elim k ts u) (taken left k ts u)))
+       (n1. (same_refl g (elim k ts (bound n1))))
+       (c1. (same_refl g (elim k ts (const c1))))
+       (r1. (same_refl g (elim k ts (sort r1))))
+       (n1. (ite_cases Tm (z. (Same g (elim k ts (lit n1)) z)) (eqString (recursorWord k) (recursorWord natRecR)) (counted left ts n1) (elim k ts (lit n1))
+         (q. (transport (z. (Same g (elim z ts (lit n1)) (counted left ts n1))) (sym Recursor k natRecR (recursor_by_word k natRecR q)) (counted_ok g left (t. (w t)) ts n1))) (q. (same_refl g (elim k ts (lit n1))))))
+       (k1. a1. b1. (same_refl g (elim k ts (bind k1 a1 b1))))
+       (a1. t1. u1. (same_refl g (elim k ts (letIn a1 t1 u1))))
+       (f1. x1. (same_refl g (elim k ts (app f1 x1))))
+       (k1. ts1. (same_refl g (elim k ts (former k1 ts1))))
+       (c1. ts1. (computed_ok g left (t. (w t)) k ts c1 ts1))
+       (k1. ts1. u1. (same_refl g (elim k ts (elim k1 ts1 u1)))) u) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema whnf_ok (left : Nat) : (Pi (t : Tm) -> (Same g t (whnf left t)))
+  := (nat_rec (left. (Pi (t : Tm) -> (Same g t (whnf left t)))) (fn (t : Tm) => (same_refl g t))
+       (left. w. (fn (t : Tm) => (tm_cases (t. (Same g t (whnf (succ left) t)))
+       (n1. (same_refl g (bound n1)))
+       (c1. (same_refl g (const c1)))
+       (r1. (same_refl g (sort r1)))
+       (n1. (same_refl g (lit n1)))
+       (k1. a1. b1. (same_refl g (bind k1 a1 b1)))
+       (a1. t1. u1. (same_trans g (letIn a1 t1 u1) (put t1 u1) (whnf left (put t1 u1)) (comp_let g a1 t1 u1) (w (put t1 u1))))
+       (f1. x1. (same_trans g (app f1 x1) (app (whnf left f1) x1) (applied left (whnf left f1) x1) (same_app g f1 x1 (whnf left f1) x1 (w f1) (same_refl g x1)) (applied_ok g left (t. (w t)) (whnf left f1) x1)))
+       (k1. ts1. (same_refl g (former k1 ts1)))
+       (c1. ts1. (same_refl g (intro c1 ts1)))
+       (k1. ts1. u1. (same_trans g (elim k1 ts1 u1) (elim k1 ts1 (whnf left u1)) (taken left k1 ts1 (whnf left u1)) (same_elim g k1 ts1 u1 ts1 (whnf left u1) (all_same g ts1) (w u1)) (taken_ok g left (t. (w t)) k1 ts1 (whnf left u1)))) t))) left) ;
+
+End ;
+
+# ==== definitions ====
+
+# v: what is claimed, for the unfoldings with a smaller number
+Section (g : (Store Entry)) (left : Nat) (v(t : Tm) : (IfDone Tm (r. (Same g t r)) (unfold left g t))) ;
+
+Schema class_ok (z x : Tm) : (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (unfoldClass left g z x))
+  := (then_ok Tm Tm (r. (Same g x r)) (r. (Same g (app (app (const "In") z) x) r)) (unfold left g x) (v x) (r. (done Tm (app (app (const "In") z) r)))
+       (r. d. (same_app g (app (const "In") z) x (app (const "In") z) r (same_refl g (app (const "In") z)) d))) ;
+
+Schema element_ok (z x : Tm) : (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (unfoldElement left g z x))
+  := (then_ok Tm Tm (r. (Same g z r)) (r. (Same g (app (app (const "In") z) x) r)) (unfold left g z) (v z) (r. (done Tm (app (app (const "In") r) x)))
+       (r. d. (same_app g (app (const "In") z) x (app (const "In") r) x (same_app g (const "In") z (const "In") r (same_refl g (const "In")) d) (same_refl g x)))) ;
+
+Schema pair_ok (c : String) (a : Tm) (n : Nat) (t : Tm) (ts : (List Tm)) (z x : Tm) (d : (Declared g c (entry a (pairMember n t)))) (l : (Id Nat (length Tm ts) n)) (h : (Id Tm x (applyTo (const c) ts))) : (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (unfoldPair left g t ts z x))
+  := (is_symbol (Answer Tm) (s. (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) s)) z (nil Tm) (c1. us. (ite (Answer Tm) (eqString c1 "DOPair") (onTwo (Answer Tm) us (y. u. (done Tm (applyTo (app (app t y) u) ts))) noUnfolding) (unfoldElement left g z x))) (unfoldElement left g z x)
+       (c1. us. e. (ite_cases (Answer Tm) (s. (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) s)) (eqString c1 "DOPair") (onTwo (Answer Tm) us (y. u. (done Tm (applyTo (app (app t y) u) ts))) noUnfolding) (unfoldElement left g z x)
+         (q. (is_two (Answer Tm) (s. (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) s)) us (y. u. (done Tm (applyTo (app (app t y) u) ts))) noUnfolding
+           (y. u. f. (same_trans g (app (app (const "In") z) x) (app (app (const "In") (app (app (const "DOPair") y) u)) (applyTo (const c) ts)) (applyTo (app (app t y) u) ts) (is_same g (app (app (const "In") z) x) (app (app (const "In") (app (app (const "DOPair") y) u)) (applyTo (const c) ts)) (map_eq2 Tm Tm Tm (y1. y2. (app (app (const "In") y1) y2)) z (app (app (const "DOPair") y) u) x (applyTo (const c) ts) (trans Tm z (applyTo (const c1) us) (app (app (const "DOPair") y) u) e (map_eq2 String (List Tm) Tm (y. ys. (applyTo (const y) ys)) c1 "DOPair" us (two y u) ((same_strings c1 "DOPair") q) f)) h)) (unfold_pair g c a n t ts y u d l))) star))
+         (q. (element_ok g left (t. (v t)) z x)))) (element_ok g left (t. (v t)) z x)) ;
+
+Schema member_ok (c : String) (e : Entry) (ts : (List Tm)) (z x : Tm) (h : (Id Tm x (applyTo (const c) ts))) : (Pi (d : (Declared g c e)) -> (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (memberOf left g e ts z x)))
+  := (entry_rec (e. (Pi (d : (Declared g c e)) -> (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (memberOf left g e ts z x)))) (a. b. (def_rec (b. (Pi (d : (Declared g c (entry a b))) -> (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (memberOf left g (entry a b) ts z x))))
+       (fn (d : (Declared g c (entry a opaque))) => star)
+       (t. (fn (d : (Declared g c (entry a (plain t)))) => (class_ok g left (t. (v t)) z x)))
+       (n. t. (fn (d : (Declared g c (entry a (member n t)))) => (ite_cases (Answer Tm) (s. (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) s)) (eqNat (length Tm ts) n) (done Tm (applyTo (app t z) ts)) noUnfolding (q. (same_trans g (app (app (const "In") z) x) (app (app (const "In") z) (applyTo (const c) ts)) (applyTo (app t z) ts) (is_same g (app (app (const "In") z) x) (app (app (const "In") z) (applyTo (const c) ts)) (map_eq Tm Tm (y. (app (app (const "In") z) y)) x (applyTo (const c) ts) h)) (unfold_member g c a n t ts z d ((same_numbers (length Tm ts)) n q)))) (q. star))))
+       (n. t. (fn (d : (Declared g c (entry a (pairMember n t)))) => (ite_cases (Answer Tm) (s. (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) s)) (eqNat (length Tm ts) n) (unfoldPair left g t ts (whnf left z) x) noUnfolding (q. (if_done_map Tm (r. (Same g (app (app (const "In") (whnf left z)) x) r)) (r. (Same g (app (app (const "In") z) x) r)) (unfoldPair left g t ts (whnf left z) x) (pair_ok g left (t. (v t)) c a n t ts (whnf left z) x d ((same_numbers (length Tm ts)) n q) h)
+             (r. k. (same_trans g (app (app (const "In") z) x) (app (app (const "In") (whnf left z)) x) r (same_app g (app (const "In") z) x (app (const "In") (whnf left z)) x (same_app g (const "In") z (const "In") (whnf left z) (same_refl g (const "In")) ((whnf_ok g left) z)) (same_refl g x)) k)))) (q. star)))) b)) e) ;
+
+Schema in_ok (z x : Tm) : (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) (unfoldMember left g z x))
+  := (is_symbol (Answer Tm) (s. (IfDone Tm (r. (Same g (app (app (const "In") z) x) r)) s)) x (nil Tm) (c. ts. (andThen Entry Tm (entryOf g c) (e. (memberOf left g e ts z x)))) (unfoldClass left g z x)
+       (c. ts. h. (and_then Entry Tm (r. (Same g (app (app (const "In") z) x) r)) (entryOf g c) (e. (memberOf left g e ts z x)) (e. d. ((member_ok g left (t. (v t)) c e ts z x h) d)))) (class_ok g left (t. (v t)) z x)) ;
+
+Schema function_ok (f x : Tm) : (IfDone Tm (r. (Same g (app f x) r)) (unfoldFunction left g f x))
+  := (then_ok Tm Tm (r. (Same g f r)) (r. (Same g (app f x) r)) (unfold left g f) (v f) (r. (done Tm (app r x))) (r. d. (same_app g f x r x d (same_refl g x)))) ;
+
+Schema unfold_app_ok (f x : Tm) : (IfDone Tm (r. (Same g (app f x) r)) (unfoldApp left g f x))
+  := (is_app (Answer Tm) (s. (IfDone Tm (r. (Same g (app f x) r)) s)) f (y. z. (ite (Answer Tm) (isConst "In" y) (unfoldMember left g z (whnf left x)) (ite (Answer Tm) (isConst "false_elim" y) (andThen Tm Tm (unfold left g (whnf left x)) (r. (done Tm (app f r)))) (unfoldFunction left g f x)))) (unfoldFunction left g f x)
+       (y. z. e. (ite_cases (Answer Tm) (s. (IfDone Tm (r. (Same g (app f x) r)) s)) (isConst "In" y) (unfoldMember left g z (whnf left x)) (ite (Answer Tm) (isConst "false_elim" y) (andThen Tm Tm (unfold left g (whnf left x)) (r. (done Tm (app f r)))) (unfoldFunction left g f x))
+         (q. (if_done_map Tm (r. (Same g (app (app (const "In") z) (whnf left x)) r)) (r. (Same g (app f x) r)) (unfoldMember left g z (whnf left x)) (in_ok g left (t. (v t)) z (whnf left x))
+           (r. k. (same_trans g (app f x) (app (app (const "In") z) (whnf left x)) r (same_app g f x (app (const "In") z) (whnf left x) (is_same g f (app (const "In") z) (trans Tm f (app y z) (app (const "In") z) e (map_eq Tm Tm (u. (app u z)) y (const "In") (is_const "In" y q)))) ((whnf_ok g left) x)) k))))
+         (q. (ite_cases (Answer Tm) (s. (IfDone Tm (r. (Same g (app f x) r)) s)) (isConst "false_elim" y) (andThen Tm Tm (unfold left g (whnf left x)) (r. (done Tm (app f r)))) (unfoldFunction left g f x)
+           (q1. (then_ok Tm Tm (r. (Same g (whnf left x) r)) (r. (Same g (app f x) r)) (unfold left g (whnf left x)) (v (whnf left x)) (r. (done Tm (app f r))) (r. d. (same_app g f x f r (same_refl g f) (same_trans g x (whnf left x) r ((whnf_ok g left) x) d)))))
+           (q1. (function_ok g left (t. (v t)) f x)))))) (function_ok g left (t. (v t)) f x)) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema body_ok (c : String) (e : Entry) : (Pi (d : (Declared g c e)) -> (IfDone Tm (r. (Same g (const c) r)) (body e)))
+  := (entry_rec (e. (Pi (d : (Declared g c e)) -> (IfDone Tm (r. (Same g (const c) r)) (body e)))) (a. b. (def_rec (b. (Pi (d : (Declared g c (entry a b))) -> (IfDone Tm (r. (Same g (const c) r)) (body (entry a b))))) (fn (d : (Declared g c (entry a opaque))) => star) (t. (fn (d : (Declared g c (entry a (plain t)))) => (unfold_plain g c a t d))) (n. t. (fn (d : (Declared g c (entry a (member n t)))) => star)) (n. t. (fn (d : (Declared g c (entry a (pairMember n t)))) => star)) b)) e) ;
+
+Schema unfold_ok (left : Nat) : (Pi (t : Tm) -> (IfDone Tm (r. (Same g t r)) (unfold left g t)))
+  := (nat_rec (left. (Pi (t : Tm) -> (IfDone Tm (r. (Same g t r)) (unfold left g t)))) (fn (t : Tm) => star)
+       (left. v. (fn (t : Tm) => (tm_cases (t. (IfDone Tm (r. (Same g t r)) (unfold (succ left) g t)))
+       (n1. star)
+       (c1. (and_then Entry Tm (r. (Same g (const c1) r)) (entryOf g c1) (e. (body e)) (e. d. ((body_ok g c1 e) d))))
+       (r1. star)
+       (n1. star)
+       (k1. a1. b1. star)
+       (a1. t1. u1. star)
+       (f1. x1. (unfold_app_ok g left (t. (v t)) f1 x1))
+       (k1. ts1. star)
+       (c1. ts1. star)
+       (k1. ts1. u1. (then_ok Tm Tm (r. (Same g u1 r)) (r. (Same g (elim k1 ts1 u1) r)) (unfold left g u1) (v u1) (r. (done Tm (elim k1 ts1 r))) (r. d. (same_elim g k1 ts1 u1 ts1 r (all_same g ts1) d)))) t))) left) ;
+
+Schema next_ok (left n : Nat) : (Pi (t : Tm) -> (Same g t (exposedNext left n g t)))
+  := (nat_rec (n. (Pi (t : Tm) -> (Same g t (exposedNext left n g t)))) (fn (t : Tm) => (same_refl g t))
+       (n. i. (fn (t : Tm) => ((answer_rec (s. (Pi (h : (IfDone Tm (r. (Same g t r)) s)) -> (Same g t (exposedAs left n g t s))))
+         (u. (fn (h : (Same g t u)) => (same_trans g t u (exposedAs left n g t (done Tm u)) h (same_trans g u (whnf left u) (exposedAs left n g t (done Tm u)) ((whnf_ok g left) u) (i (whnf left u))))))
+         (m. (fn (h : Unit) => (same_refl g t))) (unfold left g t)) ((unfold_ok g left) t)))) n) ;
+
+Schema exposed_ok (left n : Nat) (t : Tm) : (Same g t (exposed left n g t)) := (same_trans g t (whnf left t) (exposed left n g t) ((whnf_ok g left) t) ((next_ok g left n) (whnf left t))) ;
+
+End ;
+
+# ==== the test of equality ====
+
+# c and k: what is claimed, for the tests with a smaller number
+Section (g : (Store Entry)) (left : Nat) (c(n : Nat) (t : Tm) (u : Tm) (h : (Holds (conv left n g t u))) : (Same g t u)) (k(n : Nat) (t : Tm) (u : Tm) (h : (Holds (alike left n g t u))) : (Same g t u)) ;
+
+Schema conv_all_ok (n : Nat) (ts : (List Tm)) : (Pi (us : (List Tm)) -> (Pi (h : (Holds (convAll left n g ts us))) -> (SameAll g ts us)))
+  := (list_rec Tm (ts. (Pi (us : (List Tm)) -> (Pi (h : (Holds (convAll left n g ts us))) -> (SameAll g ts us))))
+       (fn (us : (List Tm)) => (list_rec Tm (us. (Pi (h : (Holds (convAll left n g (nil Tm) us))) -> (SameAll g (nil Tm) us))) (fn (h : (Holds true)) => (same_none g)) (u. us. j. (fn (h : (Holds false)) => (never (SameAll g (nil Tm) (cons Tm u us)) h))) us))
+       (t. ts. i. (fn (us : (List Tm)) => (list_rec Tm (us. (Pi (h : (Holds (convAll left n g (cons Tm t ts) us))) -> (SameAll g (cons Tm t ts) us))) (fn (h : (Holds false)) => (never (SameAll g (cons Tm t ts) (nil Tm)) h))
+         (u. us. j. (fn (h : (Holds (andb (conv left n g t u) (convAll left n g ts us)))) => (same_more g t ts u us (c n t u (and_left (conv left n g t u) (convAll left n g ts us) h)) (i us (and_right (conv left n g t u) (convAll left n g ts us) h))))) us))) ts) ;
+
+Schema after_ok (n : Nat) (m : Nat) (x : Tm) : (Pi (h : (Holds (isAfter left n g m x))) -> (Same g (intro succI (one x)) (lit m)))
+  := (nat_rec (m. (Pi (h : (Holds (isAfter left n g m x))) -> (Same g (intro succI (one x)) (lit m)))) (fn (h : (Holds false)) => (never (Same g (intro succI (one x)) (lit 0)) h))
+       (m. i. (fn (h : (Holds (conv left n g (lit m) x))) => (same_trans g (intro succI (one x)) (intro succI (one (lit m))) (lit (succ m)) (same_intro g succI (one x) (one (lit m)) (same_more g x (nil Tm) (lit m) (nil Tm) (same_sym g (lit m) x (c n (lit m) x h)) (same_none g))) (same_number g m)))) m) ;
+
+Schema extended_ok (n : Nat) (t u : Tm) : (Pi (h : (Holds (extended left n g t u))) -> (Same g t u))
+  := (is_bind Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) lamB t (a. b. (conv left n g b (app (shift 1 u) (bound 0)))) (onBind Bool lamB u (a. b. (conv left n g (app (shift 1 t) (bound 0)) b)) (onPair Bool t (x. y. (andb (isNeutral u) (andb (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u))))) (onPair Bool u (x. y. (andb (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y)))) (onSucc Bool t (x. (onLit Bool u (m. (isAfter left n g m x)) false)) (onSucc Bool u (x. (onLit Bool t (m. (isAfter left n g m x)) false)) false)))))
+       (a. b. e. (fn (h : (Holds (conv left n g b (app (shift 1 u) (bound 0))))) => (same_trans g t (lam a b) u (is_same g t (lam a b) e) (same_trans g (lam a b) (lam a (app (shift 1 u) (bound 0))) u (same_bind g lamB a b a (app (shift 1 u) (bound 0)) (same_refl g a) (c n b (app (shift 1 u) (bound 0)) h)) (same_function g a u)))))
+       (is_bind Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) lamB u (a. b. (conv left n g (app (shift 1 t) (bound 0)) b)) (onPair Bool t (x. y. (andb (isNeutral u) (andb (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u))))) (onPair Bool u (x. y. (andb (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y)))) (onSucc Bool t (x. (onLit Bool u (m. (isAfter left n g m x)) false)) (onSucc Bool u (x. (onLit Bool t (m. (isAfter left n g m x)) false)) false))))
+       (a. b. e. (fn (h : (Holds (conv left n g (app (shift 1 t) (bound 0)) b))) => (same_sym g u t (same_trans g u (lam a b) t (is_same g u (lam a b) e) (same_trans g (lam a b) (lam a (app (shift 1 t) (bound 0))) t (same_bind g lamB a b a (app (shift 1 t) (bound 0)) (same_refl g a) (same_sym g (app (shift 1 t) (bound 0)) b (c n (app (shift 1 t) (bound 0)) b h))) (same_function g a t))))))
+       (is_pair Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) t (x. y. (andb (isNeutral u) (andb (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u))))) (onPair Bool u (x. y. (andb (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y)))) (onSucc Bool t (x. (onLit Bool u (m. (isAfter left n g m x)) false)) (onSucc Bool u (x. (onLit Bool t (m. (isAfter left n g m x)) false)) false)))
+       (x. y. e. (fn (h : (Holds (andb (isNeutral u) (andb (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u)))))) => (same_trans g t (intro pairI (two x y)) u (is_same g t (intro pairI (two x y)) e) (same_trans g (intro pairI (two x y)) (intro pairI (two (elim fstR (nil Tm) u) (elim sndR (nil Tm) u))) u (same_intro g pairI (two x y) (two (elim fstR (nil Tm) u) (elim sndR (nil Tm) u)) (same_more g x (one y) (elim fstR (nil Tm) u) (one (elim sndR (nil Tm) u)) (c n x (elim fstR (nil Tm) u) (and_left (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u)) (and_right (isNeutral u) (andb (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u))) h))) (same_more g y (nil Tm) (elim sndR (nil Tm) u) (nil Tm) (c n y (elim sndR (nil Tm) u) (and_right (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u)) (and_right (isNeutral u) (andb (conv left n g x (elim fstR (nil Tm) u)) (conv left n g y (elim sndR (nil Tm) u))) h))) (same_none g)))) (same_pair g u)))))
+       (is_pair Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) u (x. y. (andb (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y)))) (onSucc Bool t (x. (onLit Bool u (m. (isAfter left n g m x)) false)) (onSucc Bool u (x. (onLit Bool t (m. (isAfter left n g m x)) false)) false))
+       (x. y. e. (fn (h : (Holds (andb (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y))))) => (same_sym g u t (same_trans g u (intro pairI (two x y)) t (is_same g u (intro pairI (two x y)) e) (same_trans g (intro pairI (two x y)) (intro pairI (two (elim fstR (nil Tm) t) (elim sndR (nil Tm) t))) t (same_intro g pairI (two x y) (two (elim fstR (nil Tm) t) (elim sndR (nil Tm) t)) (same_more g x (one y) (elim fstR (nil Tm) t) (one (elim sndR (nil Tm) t)) (same_sym g (elim fstR (nil Tm) t) x (c n (elim fstR (nil Tm) t) x (and_left (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y) (and_right (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y)) h)))) (same_more g y (nil Tm) (elim sndR (nil Tm) t) (nil Tm) (same_sym g (elim sndR (nil Tm) t) y (c n (elim sndR (nil Tm) t) y (and_right (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y) (and_right (isNeutral t) (andb (conv left n g (elim fstR (nil Tm) t) x) (conv left n g (elim sndR (nil Tm) t) y)) h)))) (same_none g)))) (same_pair g t))))))
+       (is_succ Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) t (x. (onLit Bool u (m. (isAfter left n g m x)) false)) (onSucc Bool u (x. (onLit Bool t (m. (isAfter left n g m x)) false)) false)
+       (x. e. (is_lit Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) u (m. (isAfter left n g m x)) false (m. f. (fn (h : (Holds (isAfter left n g m x))) => (same_trans g t (intro succI (one x)) u (is_same g t (intro succI (one x)) e) (same_trans g (intro succI (one x)) (lit m) u ((after_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n m x) h) (same_sym g u (lit m) (is_same g u (lit m) f)))))) (fn (h : (Holds false)) => (never (Same g t u) h))))
+       (is_succ Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) u (x. (onLit Bool t (m. (isAfter left n g m x)) false)) false
+       (x. e. (is_lit Bool (b. (Pi (h : (Holds b)) -> (Same g t u))) t (m. (isAfter left n g m x)) false (m. f. (fn (h : (Holds (isAfter left n g m x))) => (same_sym g u t (same_trans g u (intro succI (one x)) t (is_same g u (intro succI (one x)) e) (same_trans g (intro succI (one x)) (lit m) t ((after_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n m x) h) (same_sym g t (lit m) (is_same g t (lit m) f))))))) (fn (h : (Holds false)) => (never (Same g t u) h))))
+       (fn (h : (Holds false)) => (never (Same g t u) h)))))))) ;
+
+Schema form_ok (n : Nat) (t u : Tm) : (Pi (h : (Holds (alikeForm left n g t u))) -> (Same g t u))
+  := (tm_cases (t. (Pi (h : (Holds (alikeForm left n g t u))) -> (Same g t u)))
+       (n1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (bound n1) u))) -> (Same g (bound n1) u)))
+         (n2. (fn (h : (Holds (eqNat n1 n2))) => (is_same g (bound n1) (bound n2) (map_eq Nat Tm (z. (bound z)) n1 n2 ((same_numbers n1) n2 h)))))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bound n1) (elim k2 ts2 u2))) u))
+       (c1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (const c1) u))) -> (Same g (const c1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (bound n2)))
+         (c2. (fn (h : (Holds (eqString c1 c2))) => (is_same g (const c1) (const c2) (map_eq String Tm (z. (const z)) c1 c2 ((same_strings c1 c2) h)))))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (const c1) (elim k2 ts2 u2))) u))
+       (r1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (sort r1) u))) -> (Same g (sort r1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (const c2)))
+         (r2. (fn (h : (Holds (eqSort r1 r2))) => (is_same g (sort r1) (sort r2) (map_eq Sort Tm (z. (sort z)) r1 r2 ((same_sort r1 r2) h)))))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (sort r1) (elim k2 ts2 u2))) u))
+       (n1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (lit n1) u))) -> (Same g (lit n1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (sort r2)))
+         (n2. (fn (h : (Holds (eqNat n1 n2))) => (is_same g (lit n1) (lit n2) (map_eq Nat Tm (z. (lit z)) n1 n2 ((same_numbers n1) n2 h)))))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (lit n1) (elim k2 ts2 u2))) u))
+       (k1. a1. b1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (bind k1 a1 b1) u))) -> (Same g (bind k1 a1 b1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (lit n2)))
+         (k2. a2. b2. (fn (h : (Holds (andb (eqString (binderWord k1) (binderWord k2)) (andb (conv left n g a1 a2) (conv left n g b1 b2))))) => (same_trans g (bind k1 a1 b1) (bind k2 a1 b1) (bind k2 a2 b2) (is_same g (bind k1 a1 b1) (bind k2 a1 b1) (map_eq Binder Tm (z. (bind z a1 b1)) k1 k2 (binder_by_word k1 k2 (and_left (eqString (binderWord k1) (binderWord k2)) (andb (conv left n g a1 a2) (conv left n g b1 b2)) h)))) (same_bind g k2 a1 b1 a2 b2 (c n a1 a2 (and_left (conv left n g a1 a2) (conv left n g b1 b2) (and_right (eqString (binderWord k1) (binderWord k2)) (andb (conv left n g a1 a2) (conv left n g b1 b2)) h))) (c n b1 b2 (and_right (conv left n g a1 a2) (conv left n g b1 b2) (and_right (eqString (binderWord k1) (binderWord k2)) (andb (conv left n g a1 a2) (conv left n g b1 b2)) h)))))))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (bind k1 a1 b1) (elim k2 ts2 u2))) u))
+       (a1. t1. u1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (letIn a1 t1 u1) u))) -> (Same g (letIn a1 t1 u1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (bind k2 a2 b2)))
+         (a2. t2. u2. (fn (h : (Holds (andb (conv left n g a1 a2) (andb (conv left n g t1 t2) (conv left n g u1 u2))))) => (same_let g a1 t1 u1 a2 t2 u2 (c n a1 a2 (and_left (conv left n g a1 a2) (andb (conv left n g t1 t2) (conv left n g u1 u2)) h)) (c n t1 t2 (and_left (conv left n g t1 t2) (conv left n g u1 u2) (and_right (conv left n g a1 a2) (andb (conv left n g t1 t2) (conv left n g u1 u2)) h))) (c n u1 u2 (and_right (conv left n g t1 t2) (conv left n g u1 u2) (and_right (conv left n g a1 a2) (andb (conv left n g t1 t2) (conv left n g u1 u2)) h))))))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (letIn a1 t1 u1) (elim k2 ts2 u2))) u))
+       (f1. x1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (app f1 x1) u))) -> (Same g (app f1 x1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (letIn a2 t2 u2)))
+         (f2. x2. (fn (h : (Holds (andb (alike left n g f1 f2) (conv left n g x1 x2)))) => (same_app g f1 x1 f2 x2 (k n f1 f2 (and_left (alike left n g f1 f2) (conv left n g x1 x2) h)) (c n x1 x2 (and_right (alike left n g f1 f2) (conv left n g x1 x2) h)))))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (app f1 x1) (elim k2 ts2 u2))) u))
+       (k1. ts1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (former k1 ts1) u))) -> (Same g (former k1 ts1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (app f2 x2)))
+         (k2. ts2. (fn (h : (Holds (andb (eqString (formerWord k1) (formerWord k2)) (convAll left n g ts1 ts2)))) => (same_trans g (former k1 ts1) (former k2 ts1) (former k2 ts2) (is_same g (former k1 ts1) (former k2 ts1) (map_eq Former Tm (z. (former z ts1)) k1 k2 (former_by_word k1 k2 (and_left (eqString (formerWord k1) (formerWord k2)) (convAll left n g ts1 ts2) h)))) (same_former g k2 ts1 ts2 ((conv_all_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n ts1) ts2 (and_right (eqString (formerWord k1) (formerWord k2)) (convAll left n g ts1 ts2) h))))))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (intro c2 ts2)))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (former k1 ts1) (elim k2 ts2 u2))) u))
+       (c1. ts1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (intro c1 ts1) u))) -> (Same g (intro c1 ts1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (former k2 ts2)))
+         (c2. ts2. (fn (h : (Holds (andb (eqString (introWord c1) (introWord c2)) (convAll left n g ts1 ts2)))) => (same_trans g (intro c1 ts1) (intro c2 ts1) (intro c2 ts2) (is_same g (intro c1 ts1) (intro c2 ts1) (map_eq Intro Tm (z. (intro z ts1)) c1 c2 (intro_by_word c1 c2 (and_left (eqString (introWord c1) (introWord c2)) (convAll left n g ts1 ts2) h)))) (same_intro g c2 ts1 ts2 ((conv_all_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n ts1) ts2 (and_right (eqString (introWord c1) (introWord c2)) (convAll left n g ts1 ts2) h))))))
+         (k2. ts2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (intro c1 ts1) (elim k2 ts2 u2))) u))
+       (k1. ts1. u1. (tm_cases (u. (Pi (h : (Holds (alikeForm left n g (elim k1 ts1 u1) u))) -> (Same g (elim k1 ts1 u1) u)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (bound n2)))
+         (c2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (const c2)))
+         (r2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (sort r2)))
+         (n2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (lit n2)))
+         (k2. a2. b2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (bind k2 a2 b2)))
+         (a2. t2. u2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (letIn a2 t2 u2)))
+         (f2. x2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (app f2 x2)))
+         (k2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (former k2 ts2)))
+         (c2. ts2. (extended_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (elim k1 ts1 u1) (intro c2 ts2)))
+         (k2. ts2. u2. (fn (h : (Holds (andb (eqString (recursorWord k1) (recursorWord k2)) (andb (convAll left n g ts1 ts2) (conv left n g u1 u2))))) => (same_trans g (elim k1 ts1 u1) (elim k2 ts1 u1) (elim k2 ts2 u2) (is_same g (elim k1 ts1 u1) (elim k2 ts1 u1) (map_eq Recursor Tm (z. (elim z ts1 u1)) k1 k2 (recursor_by_word k1 k2 (and_left (eqString (recursorWord k1) (recursorWord k2)) (andb (convAll left n g ts1 ts2) (conv left n g u1 u2)) h)))) (same_elim g k2 ts1 u1 ts2 u2 ((conv_all_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n ts1) ts2 (and_left (convAll left n g ts1 ts2) (conv left n g u1 u2) (and_right (eqString (recursorWord k1) (recursorWord k2)) (andb (convAll left n g ts1 ts2) (conv left n g u1 u2)) h))) (c n u1 u2 (and_right (convAll left n g ts1 ts2) (conv left n g u1 u2) (and_right (eqString (recursorWord k1) (recursorWord k2)) (andb (convAll left n g ts1 ts2) (conv left n g u1 u2)) h))))))) u)) t) ;
+
+Schema unfolded_ok (n : Nat) (t u : Tm) (s r : (Answer Tm)) : (Pi (d : (IfDone Tm (r. (Same g t r)) s)) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left n g t u s r))) -> (Same g t u))
+  := (nat_rec (n. (Pi (d : (IfDone Tm (r. (Same g t r)) s)) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left n g t u s r))) -> (Same g t u)))
+       (answer_rec (s. (Pi (d : (IfDone Tm (r. (Same g t r)) s)) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left 0 g t u s r))) -> (Same g t u)))
+         (y. (answer_rec (r. (Pi (d : (IfDone Tm (r. (Same g t r)) (done Tm y))) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left 0 g t u (done Tm y) r))) -> (Same g t u))) (z. (fn (d : (IfDone Tm (r. (Same g t r)) (done Tm y))) (e : (IfDone Tm (r. (Same g u r)) (done Tm z))) (h : (Holds false)) => (never (Same g t u) h))) (m. (fn (d : (IfDone Tm (r. (Same g t r)) (done Tm y))) (e : Unit) (h : (Holds false)) => (never (Same g t u) h))) r))
+         (l. (answer_rec (r. (Pi (d : (IfDone Tm (r. (Same g t r)) (wrong Tm l))) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left 0 g t u (wrong Tm l) r))) -> (Same g t u))) (z. (fn (d : Unit) (e : (IfDone Tm (r. (Same g u r)) (done Tm z))) (h : (Holds false)) => (never (Same g t u) h))) (m. (fn (d : Unit) (e : Unit) (h : (Holds false)) => (never (Same g t u) h))) r)) s)
+       (n. i. (answer_rec (s. (Pi (d : (IfDone Tm (r. (Same g t r)) s)) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left (succ n) g t u s r))) -> (Same g t u)))
+         (y. (answer_rec (r. (Pi (d : (IfDone Tm (r. (Same g t r)) (done Tm y))) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left (succ n) g t u (done Tm y) r))) -> (Same g t u))) (z. (fn (d : (IfDone Tm (r. (Same g t r)) (done Tm y))) (e : (IfDone Tm (r. (Same g u r)) (done Tm z))) (h : (Holds (conv left n g y z))) => (same_trans g t y u d (same_trans g y z u (c n y z h) (same_sym g u z e))))) (m. (fn (d : (IfDone Tm (r. (Same g t r)) (done Tm y))) (e : Unit) (h : (Holds (conv left n g y u))) => (same_trans g t y u d (c n y u h)))) r))
+         (l. (answer_rec (r. (Pi (d : (IfDone Tm (r. (Same g t r)) (wrong Tm l))) (e : (IfDone Tm (r. (Same g u r)) r)) (h : (Holds (unfoldedAlike left (succ n) g t u (wrong Tm l) r))) -> (Same g t u))) (z. (fn (d : Unit) (e : (IfDone Tm (r. (Same g u r)) (done Tm z))) (h : (Holds (conv left n g t z))) => (same_trans g t z u (c n t z h) (same_sym g u z e)))) (m. (fn (d : Unit) (e : Unit) (h : (Holds false)) => (never (Same g t u) h))) r)) s)) n) ;
+
+Schema forms_ok (n : Nat) (t u : Tm) (h : (Holds (convForms left n g t u))) : (Same g t u)
+  := (or_cases (Same g t u) (alike left n g t u) (unfoldedAlike left n g t u (unfold left g t) (unfold left g u)) h (q. (k n t u q)) (q. ((unfolded_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n t u (unfold left g t) (unfold left g u)) ((unfold_ok g left) t) ((unfold_ok g left) u) q))) ;
+
+Schema conv_next (n : Nat) (t u : Tm) (h : (Holds (orb (convForms left n g (whnf left t) (whnf left u)) (eqTm t u)))) : (Same g t u)
+  := (or_cases (Same g t u) (convForms left n g (whnf left t) (whnf left u)) (eqTm t u) h
+       (q. (same_trans g t (whnf left t) u ((whnf_ok g left) t) (same_trans g (whnf left t) (whnf left u) u (forms_ok g left (n. t. u. h. (c n t u h)) (n. t. u. h. (k n t u h)) n (whnf left t) (whnf left u) q) (same_sym g u (whnf left u) ((whnf_ok g left) u)))))
+       (q. (is_same g t u ((same_tm t) u q)))) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema conv_and_alike_ok (left : Nat) : (Sigma (c : (Pi (n : Nat) (t u : Tm) (h : (Holds (conv left n g t u))) -> (Same g t u))) * (Pi (n : Nat) (t u : Tm) (h : (Holds (alike left n g t u))) -> (Same g t u)))
+  := (nat_rec (left. (Sigma (c : (Pi (n : Nat) (t u : Tm) (h : (Holds (conv left n g t u))) -> (Same g t u))) * (Pi (n : Nat) (t u : Tm) (h : (Holds (alike left n g t u))) -> (Same g t u))))
+       (pair (c. (Pi (n : Nat) (t u : Tm) (h : (Holds (alike 0 n g t u))) -> (Same g t u))) (fn (n : Nat) (t u : Tm) (h : (Holds (eqTm t u))) => (is_same g t u ((same_tm t) u h))) (fn (n : Nat) (t u : Tm) (h : (Holds false)) => (never (Same g t u) h)))
+       (left. i. (pair (c. (Pi (n : Nat) (t u : Tm) (h : (Holds (alike (succ left) n g t u))) -> (Same g t u))) (fn (n : Nat) (t u : Tm) (h : (Holds (conv (succ left) n g t u))) => (conv_next g left (n. t. u. h. ((fst i) n t u h)) (n. t. u. h. ((snd i) n t u h)) n t u h))
+         (fn (n : Nat) (t u : Tm) (h : (Holds (alikeForm left n g t u))) => ((form_ok g left (n. t. u. h. ((fst i) n t u h)) (n. t. u. h. ((snd i) n t u h)) n t u) h)))) left) ;
+
+Schema equal_ok (left : Nat) (t u : Tm) (h : (Holds (equal left g t u))) : (Same g t u) := ((fst (conv_and_alike_ok g left)) limit t u h) ;
+
+End ;
