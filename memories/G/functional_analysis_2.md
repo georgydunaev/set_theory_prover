@@ -83,6 +83,6 @@ The scalars are an ordered field, so the real case; the notes allow complex scal
 | 3.32 | open mapping theorem | `open_mapping_frechet.obt` |
 | 3.33, 3.35 | examples of Fréchet spaces | `smooth_function_space.obt` (with `nets_of_numbers.obt`), for real functions of one variable; the space is given by its laws; open: several variables |
 | 3.36, 3.37, 3.40, 3.42 to 3.44 | test functions, distributions, derivative | `union_of_spaces.obt`, `distributions.obt`, for real functions of one variable, with the space of test functions given by its laws; open: (iv) of 3.40 |
-| 3.41, 3.45 | examples of distributions | `distributions.obt`: the delta distribution and its derivative; open: functions and measures as distributions, the Heaviside function |
+| 3.41, 3.45 | examples of distributions | `distributions.obt`: the delta distribution and its derivative; `regular_distributions.obt` (with `curve_products.obt`): continuous functions, the Heaviside function, where the functional is given by its integrals; open: 3.41 (i), (ii), (v), locally integrable functions |
 | 3.38, 3.39 | convergent sequences of test functions, inductive limits in general | open |
 | 3.46, 3.47 | Fourier transform | open |
