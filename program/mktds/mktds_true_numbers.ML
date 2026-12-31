@@ -25,7 +25,6 @@ struct
     open E.Numbers
     val (has, trees) = (M.has, M.trees)
     val p0 = A.pa_zero
-    val hc = N.hc
     val is_number = C.is_number
     fun ends h = case concl h of Node (_, _, [c, t]) => (c, t) | _ => raise MKTDS "ends"
   in
@@ -48,7 +47,7 @@ struct
            let val hs = number_closed hk :: number_closed hl :: hs
                val same = M.same_numeral (hk, hl) (L.chain hs [L.symmetric hs e1, e, e2])
                val sets = List.map A.member_set [t1, t2, hk, hl]
-               val both = impE (at_with sets [vt, A.element hl] (impE (at_with sets [vs, A.element hk] (impE M.number_is_unique hc)) k1)) k2
+               val both = impE (at_with sets [vt, A.element hl] (impE (at_with sets [vs, A.element hk] M.number_is_unique) k1)) k2
            in impE (iffE2 both) same end)))) end
     (* the numeral n is the number of t: |- has t n *)
     val number_of_numeral =
@@ -144,7 +143,7 @@ struct
                   val two = succ (succ p0)
                   val (u1, u2) = (M.number_pair vc vd, M.number_pair x y)
                   val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) pair_, e3, L.calculate hs (M.code_pair x y) (plus two u2)]]
-                  val both = L.law_at (impE M.number_pair_injective hc) hs [vc, vd, x, y] [inside]
+                  val both = L.law_at M.number_pair_injective hs [vc, vd, x, y] [inside]
                   val (s, t) = (A.element h1, A.element h2)
                 in exInI a (ex_in b trees (conjs [eq vj (pair va vb), is_number vc va, is_number vd vb])) h1
                      (exInI b (conjs [eq vj (pair s vb), is_number vc s, is_number vd vb]) h2 (andIs [eq_,
@@ -175,7 +174,7 @@ struct
         val h = assume (holds (G.rule_code r) vs)
         val cn = number_closed hn
         val abn = closed_ab @ [cn]
-        fun true_for hc h k = obtain (impEs (at_with [] [code_ h, vn, va, vb] checked_is_true) ([hc, h, h_agrees] @ abn)) (fn (_, th) => k (andE1 th, andE2 th))
+        fun true_for closed_ h k = obtain (impEs (at_with [] [code_ h, vn, va, vb] checked_is_true) ([closed_, h, h_agrees] @ abn)) (fn (_, th) => k (andE1 th, andE2 th))
         fun finish hks th =
           let
             val facts = parts (1 + m + length (premises (List.map A.element hks))) th

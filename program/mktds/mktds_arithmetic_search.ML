@@ -370,7 +370,7 @@ struct
                 fun claim l = imp (is (plus vk l) vn) goal
                 fun given l = assume (is (plus vk l) vn)
                 val hs = [ck, cn]
-                val same = impE (allInE (allInE (impE numerals_are_different N.hc) hk) hn) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), given p0])
+                val same = impE (allInE (allInE numerals_are_different hk) hn) (L.chain hs [L.symmetric hs (L.law_at L.plus_zero hs [vk] []), given p0])
               in impE (allInE (MKTDSArithmeticDivisibility.numeral_cases l claim (impI (concl (given p0)) (impE (impI (eq vk vn) at_n) same))
                    (fn h => impI (concl (given (succ (A.element h)))) (impE (impI (smaller vk vn) smaller_) (exInI l (is (plus vk (succ vl)) vn) h (given (succ (A.element h))))))) hl) e1 end)
             val all_ = sy "instancesProved" [vy, vn, case_ g]
@@ -396,14 +396,14 @@ struct
         val able = sy "canSearch" [vy, vz, vu, vr, vs, vq]
         val opened_ = parts (length conditions) (open_def (assume able))
         val th = List.foldl (fn (h, th) => impE (impI (concl h) th) h) th opened_
-      in impI (concl N.hc) (allIs [y, z, u, r, s, q] (impI able (allInI n numerals (allIs [a, b] (impIs hs_ th))))) end
+      in allIs [y, z, u, r, s, q] (impI able (allInI n numerals (allIs [a, b] (impIs hs_ th)))) end
     val least_is_decided =
       let
         val able = assume (sy "canSearch" [vy, vz, vu, vr, vs, vq])
         val hn = assume (mem vn numerals)
         val hs_ = List.map assume instance_hypotheses
         val qn = Var (V "b")
-        val both = impEs (List.foldl (fn (v, th) => allE v th) (allInE (impE (at_with [] [vy, vz, vu, vr, vs, vq] (impE least_is_equivalent N.hc)) able) hn) [va, qn]) hs_
+        val both = impEs (List.foldl (fn (v, th) => allE v th) (allInE (impE (at_with [] [vy, vz, vu, vr, vs, vq] least_is_equivalent) able) hn) [va, qn]) hs_
         (* the conditions on the names and codes say that they are sets *)
         val sets = hd (parts 3 (open_def (List.last hs_))) :: List.map A.member_set (List.take (parts (length conditions) (open_def able), 3)
                      @ List.take (List.drop (parts (length conditions) (open_def able), 6), 3))
@@ -414,6 +414,6 @@ struct
         fun way (p, q, q') h = let val hp = assume (shows p)
           in impI (concl hp) (named (shows q) (A.in_pa sets q' (App (Known (named (shows (oimp (plain p) q')) h), Known (named (shows (plain p)) hp))))) end
         val th = andI2 (way (qn, least, whole) (andE1 both)) (way (oneg qn, oneg least, no whole) (andE2 both))
-      in impI (concl N.hc) (allIs [y, z, u, r, s, q] (impI (concl able) (allInI n numerals (allIs [a, b] (impIs instance_hypotheses th))))) end
+      in allIs [y, z, u, r, s, q] (impI (concl able) (allInI n numerals (allIs [a, b] (impIs instance_hypotheses th)))) end
   end
 end;

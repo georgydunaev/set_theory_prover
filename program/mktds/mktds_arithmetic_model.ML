@@ -958,10 +958,11 @@ struct
           (assume h)
         val at_s = close_def_with [] (true_at va vs) (open_def (impE (allE vs (out th)) ha))
       in allI a (impI h (allI s (impI (assignment vs) at_s))) end
-    val arithmetic_is_consistent =
+    val falsity_is_not_proved =
       let
         val h = proves A.pa code_bot
         val true_bot = impE (allE zero (impE (allE code_bot arithmetic_is_sound) (assume h))) empty_assignment
-      in close_def_with [] (consistent A.pa) (notI h (notE (allSetE falsity_is_not_true (is_set [] zero)) true_bot)) end
+      in notI h (notE (allSetE falsity_is_not_true (is_set [] zero)) true_bot) end
+    val arithmetic_is_consistent = close_def_with [] (consistent A.pa) falsity_is_not_proved
   end
 end;

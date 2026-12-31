@@ -67,7 +67,7 @@ struct
           MKTDSExtensionArithmetic.absurd (bot ()) hs [(MKTDSExtensionArithmetic.one_, e)] (MKTDSExtensionArithmetic.sum (element hw) (element ht)) | _ => wrong ())
     fun shown_ hc h = proves_intro (nothing_out h0 hc h)
     (* |- goal, from |- PA proves c and |- PA proves "not c" *)
-    fun contradiction goal sets yes no = raa goal (notE (open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent) (A.in_pa sets code_bot (App (Known no, Known yes))))
+    fun contradiction goal sets yes no = raa goal (notE MKTDSArithmeticModel.falsity_is_not_proved (A.in_pa sets code_bot (App (Known no, Known yes))))
 
     val [ta, tv] = [ha, hv]
     val table_names = [k, d', u, w, V "a'", V "r'"]

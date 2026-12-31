@@ -203,7 +203,6 @@ struct
           val bot_ = is_set [] code_bot
           val h' = up_to ["code_neg"] (shows (oimp (box code_bot) code_bot)) h
           val th = impE (allSetE loeb_for_arithmetic bot_) h'
-          val no = notE (open_def MKTDSArithmeticModel.arithmetic_is_consistent) th
-      in notI (concl h) no end
+      in notI (concl h) (notE MKTDSArithmeticModel.falsity_is_not_proved th) end
   end
 end;

@@ -60,7 +60,7 @@ struct
     (* ---- a counterexample for "for all y, d" ---- *)
     val name_is_in_its_variable =                      (* all sets x. x is free in code_var(x) *)
       let val h = assume (not_free vx (variable vx)) in allSetI x (notI (concl h) (U.not_in_itself (bot ()) [set_ vx] h)) end
-    val counterexample_is_possible = Fr.given_consistency
+    val counterexample_is_possible =
       let
         val (hg, hy, hd, h1, h2) = (assume (mem vg codes), assume (mem vy names), assume (mem vd codes), assume (possible vg), assume (shows (oimp vg (oneg (forall vy vd)))))
         val hy_code = S.code [hy] (variable vy)
@@ -110,10 +110,10 @@ struct
     fun same_trees sn (h1, t1) (h2, t2) =         (* two trees with one number are equal *)
       let val (s, n) = M.ends h1 val (t, _) = M.ends h2
           val sets = [set_of t1, set_of t2, sn]
-          val one_ = impE (at_with sets [s, n] (impE M.number_is_unique N.hc)) h1
+          val one_ = impE (at_with sets [s, n] M.number_is_unique) h1
       in impE (iffE2 (impE (at_with sets [t, n] one_) h2)) (refl n) end
     fun itself sets a = A.in_pa sets (oimp a a) (Lam (a, Hyp a))
-    val next_stage_exists = Fr.given_consistency
+    val next_stage_exists =
       let
         val (hg, hp, hn) = (assume (mem vg codes), assume (possible vg), assume (mem vn numerals))
         val goal = ex h (next_stage vh vn vg)

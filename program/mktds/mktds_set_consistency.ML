@@ -52,7 +52,7 @@ struct
             val e = trans (OP.point_of_quotation (r, hbot)) (point_of_tree_term [] code_bot)
             val reading_ = R.reading (R.environment_of []) (SP.code_set_provable r)
           in impE (iffE2 reading_) (renamed_to (#2 (F.sides reading_)) (move SX.set_provable (sym e) th)) end)
-        val th = shown (proved_by_completeness (plain_implication (pi, ps)) th)
+        val th = proved_by_completeness (plain_implication (pi, ps)) th
       in OP.at_quotations (OP.for_closed [hr] (impI (OP.own (r, code_bot)) th)) [hbot] end
     val consistency = oneg (SP.code_set_provable (Pr.quotation code_bot))                            (* "falsity is not provable in set_theory" *)
     fun value_at_falsity () =

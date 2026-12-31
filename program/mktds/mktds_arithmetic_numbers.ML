@@ -20,19 +20,18 @@ struct
     val [vk, vl, vm, vn, vw] = List.map Var [k, l, m, n, w]
     open E.Numbers
     val p0 = A.pa_zero
-    val hc = N.hc
     val absurd = N.absurd
   in
     (* ---- pairs of numbers ---- *)
     fun number_pair s t = plus (times (plus s t) (plus s t)) s
-    val numerals_are_different =      (* if PA is consistent and proves n = m for numerals, then n = m *)
+    val numerals_are_different =      (* if PA proves n = m for numerals, then n = m *)
       let
         val (hn, hm) = (number n, number m)
         val e = assume (is vn vm)
         val no = contradiction [number_closed hn, number_closed hm] (assume (E.refutes vn vm)) e
-      in impI (concl hc) (allInI n numerals (allInI m numerals (impI (concl e)
-           (orE2 (allInE (allInE E.different_numerals_refuted hn) hm) (assume (eq vn vm)) (absurd (eq vn vm) no))))) end
-    fun same_numeral (hn, hm) e = impE (allInE (allInE (impE numerals_are_different hc) hn) hm) e
+      in allInI n numerals (allInI m numerals (impI (concl e)
+           (orE2 (allInE (allInE E.different_numerals_refuted hn) hm) (assume (eq vn vm)) (absurd (eq vn vm) no)))) end
+    fun same_numeral (hn, hm) e = impE (allInE (allInE numerals_are_different hn) hm) e
     (* a + b < c + d makes the numbers of the pairs different *)
     val larger_sum =
       let
@@ -77,7 +76,7 @@ struct
               let val r = A.element hr val hs = number_closed hr :: hs
               in no hs (vc, vd, va, vb) (r, smaller hs (t, ej, j, ei) (succ r) er) (L.symmetric hs e) end)
           in orE2 (allInE (allInE MKTDSArithmeticDivisibility.numerals_compare hj) hi) c1 c2 end))
-      in impI (concl hc) (L.law [a, b, c, d] [concl e] th) end
+      in L.law [a, b, c, d] [concl e] th end
 
 
     (* ---- trees ---- *)
@@ -176,7 +175,6 @@ struct
         val none = A.out_of (move (fn w => mem va w) s_zero a_in)
       in allSetIs [a, b] (notI e (by [none, refl va] (bot ()))) end
 
-    (* PA is consistent: hc *)
     val number_is_unique =
       let
         fun says (s, i) (t, j) = iff (eq s t) (eq i j)
@@ -239,7 +237,7 @@ struct
                     val two = succ (succ p0)
                     val (u1, u2) = (number_pair x1 y1, number_pair x2 y2)
                     val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) c1, proved_same, L.calculate hs c2 (plus two u2)]]
-                    val both = L.law_at (impE number_pair_injective hc) hs [x1, y1, x2, y2] [inside]
+                    val both = L.law_at number_pair_injective hs [x1, y1, x2, y2] [inside]
                     val (s1, s2) = (impE (iffE2 i1) (same_numeral (m1, m2) (andE1 both)), impE (iffE2 i2) (same_numeral (k1, k2) (andE2 both)))
                     val (a1, b1) = (hd vs1, List.nth (vs1, 1))
                     val way2 = move (fn w => eq s (pair (hd vs2) w)) s2 (move (fn w => eq s (pair w b1)) s1 (refl s))
@@ -249,7 +247,7 @@ struct
           in allSetIs [y, l] (impI (concl h) (tree_induction (y, l, says (s, n1) (vy, vl)) (List.map inner [0, 1, 2]) h)) end
         val h = assume (has vx vk)
         val th = tree_induction (x, k, whole (vx, vk)) (List.map outer [0, 1, 2]) h
-      in impI (concl hc) (allSetIs [x, k] (impI (concl h) th)) end
+      in allSetIs [x, k] (impI (concl h) th) end
 
     (* ---- the names of proofs: the relation m of isProofPredicate(p, m, d) ----
        proof_names holds (k, (u, a)) if k is the number of the tree (u, a) *)

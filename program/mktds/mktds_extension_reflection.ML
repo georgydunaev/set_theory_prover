@@ -138,6 +138,6 @@ struct
           | walk _ _ _ = raise MKTDS "rule_in_arithmetic"
         fun at_vs [] q = q | at_vs (v :: vs) (Node (_, [x], [_, q])) = at_vs vs (put [] (Var v) x q) | at_vs _ _ = raise MKTDS "rule_in_arithmetic"
         val th = renamed_to q (all_points vs (walk js [] (at_vs vs q)))
-      in (c, R.plain_is_code hc, shown (proved_by_completeness hc (impE (iffE2 i) th))) end
+      in (c, R.plain_is_code hc, proved_by_completeness hc (impE (iffE2 i) th)) end
   end
 end;

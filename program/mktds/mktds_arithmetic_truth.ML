@@ -2,7 +2,7 @@
    value of MKTDSPedestal.thm. Choices: mktds_selector_proofs.ML.dev.md.
 
    holds(c, s) says that PA proves c with the numerals of the environment s put for its variables, and decided(c, s) that PA proves or refutes
-   it. If PA is consistent, holds follows the connectives and the bounded quantifiers, as truth does. *)
+   it. PA is consistent, so holds follows the connectives and the bounded quantifiers, as truth does. *)
 use "mktds/mktds_arithmetic_values.ML";
 structure MKTDSArithmeticTruth =
 struct
@@ -51,7 +51,7 @@ struct
     val falsity_does_not_hold =
       let val h = W.closing_of [hs] own [] code_bot
           val yes = assume (holds code_bot vs)
-      in impI (concl N.hc) (general [] (notI (concl yes) (N.absurd (bot ()) (at_value shows own hs h yes)))) end
+      in general [] (notI (concl yes) (N.absurd (bot ()) (at_value shows own hs h yes))) end
     val implication_is_decided =
       let
         val sets = own @ List.map set_ [va, vb]
@@ -79,20 +79,20 @@ struct
               in result (decided_by sets h (orI2 (shows (oimp e1 e2)) th)) [not_holds cu h th, holds_by sets h1 y1, not_holds cb h2 n2] end
           in orE2 p2 b_true (orE2 p1 refuted a_false) end
         val th = with_value d1 (fn v1 => with_value d2 (fn v2 => prove v1 v2))
-      in impI (concl N.hc) (general [a, b] (impIs [concl d1, concl d2] th)) end
+      in general [a, b] (impIs [concl d1, concl d2] th) end
     (* the theorem th about the codes us, at the environment env *)
     fun at_env sets env th us hs = let val y = #1 (W.any_env [env])
-      in impEs (at_with (List.map (is_set sets) us) us (allInE (at_with [is_set sets y] [y] (impE th N.hc)) env)) hs end
+      in impEs (at_with (List.map (is_set sets) us) us (allInE (at_with [is_set sets y] [y] th) env)) hs end
     fun implied sets env (a, b) (d1, d2) = let val th = at_env sets env implication_is_decided [a, b] [d1, d2] in (andE1 th, andE2 th) end
     val negation_is_decided =
       let
         val sets = own @ [set_ va]
         val d = assume (decided va vs)
         val (dn, th) = implied sets hs (va, code_bot) (d, allInE (at_with own [vy] falsity_is_decided) hs)
-        val no = allInE (at_with own [vy] (impE falsity_does_not_hold N.hc)) hs
+        val no = allInE (at_with own [vy] falsity_does_not_hold) hs
         fun says u = conj (decided u vs) (iff (holds u vs) (neg (holds va vs)))
         val whole = andI2 dn (by [th, no] (iff (holds (oimp va code_bot) vs) (neg (holds va vs))))
-      in impI (concl N.hc) (general [a] (impI (concl d) (up_to ["code_neg"] (says (oneg va)) whole))) end
+      in general [a] (impI (concl d) (up_to ["code_neg"] (says (oneg va)) whole)) end
     fun negated sets env a d = let val th = at_env sets env negation_is_decided [a] [d] in (andE1 th, andE2 th) end
     fun connective symbol build result =
       let
@@ -102,7 +102,7 @@ struct
         fun says u = conj (decided u vs) (iff (holds u vs) (result (holds va vs, holds vb vs)))
         val u = sy symbol [va, vb]
         val u' = definiens (unfold [] u)
-      in impI (concl N.hc) (general [a, b] (impIs [concl d1, concl d2] (up_to [symbol] (says u) (andI2 d (by ths (iff (holds u' vs) (result (holds va vs, holds vb vs)))))))) end
+      in general [a, b] (impIs [concl d1, concl d2] (up_to [symbol] (says u) (andI2 d (by ths (iff (holds u' vs) (result (holds va vs, holds vb vs))))))) end
     val conjunction_is_decided = connective "code_and" (fn sets => fn (d1, d2) =>
       let val (n, t1) = negated sets hs vb d2
           val (i, t2) = implied sets hs (va, oneg vb) (d1, n)
@@ -199,7 +199,7 @@ struct
                   in allInI k numerals (impI (concl hb) (raa_not goal (notE open_goal (decided_by sets closed_ (orI2 (shows e') (refuted hk hb no)))))) end
               in raa_not (decided whole vs) (notE open_goal (decided_by sets closed_ (orI1 (shows (oneg e')) (impE (impI truth shows_all) all_)))) end
           in andI2 d (iffI out back) end)
-      in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impIs given_ th)))) end
+      in allIs [y, z, s, c] (allSetI t (allI b (impIs given_ th))) end
     val some_is_decided =
       let
         val given_ = [mem vy names, mem vz names, neg (eq vy vz), mem vs (environments vy), mem vs (environments vz), mem vc V.codes, not_free vz vc,
@@ -217,7 +217,7 @@ struct
         val nc = oneg vc
         val hn = MKTDSArithmeticSearch.code [hc] nc
         val absent' = up_to ["code_neg"] (not_free vz nc) (MKTDSArithmeticSearch.absent_in [absent] sets vz (oimp vc code_bot))
-        val both = impEs (at_with sets [vy, vz, vs, nc, vt, vb] (impE quantifier_is_decided N.hc)) [hy, hz, apart, env_y, env_z, hn, absent', hb, ht, all_no]
+        val both = impEs (at_with sets [vy, vz, vs, nc, vt, vb] quantifier_is_decided) [hy, hz, apart, env_y, env_z, hn, absent', hb, ht, all_no]
         val whole = sy "bounded_all" [vy, vz, vt, nc]
         val (d, th) = negated sets env_y whole (andE1 both)
         val some = ex_in k numerals (conj (below vk vb) (holds vc s'))
@@ -234,7 +234,7 @@ struct
                     in by [no', n', andE2 h] (bot ()) end))))
         val u = sy "bounded_ex" [vy, vz, vt, vc]
         fun says u = conj (decided u vs) (iff (holds u vs) some)
-      in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impIs given_ (up_to ["bounded_ex"] (says u) (andI2 d (iffI out back))))))) end
+      in allIs [y, z, s, c] (allSetI t (allI b (impIs given_ (up_to ["bounded_ex"] (says u) (andI2 d (iffI out back)))))) end
 
     (* ---- the two theorems with one premise, for the page ----
        canBound(y, z, s, c, t, b): what they assume; b is the value of the term t *)
@@ -244,8 +244,8 @@ struct
     val [bounded_all_is_decided, bounded_some_is_decided] =
       List.map (fn th =>
         let val h = assume (sy "canBound" [vy, vz, vs, vc, vt, vb])
-        in impI (concl N.hc) (allIs [y, z, s, c] (allSetI t (allI b (impI (concl h)
-             (impEs (at_with [set_ vt] [vy, vz, vs, vc, vt, vb] (impE th N.hc)) (parts 10 (open_def h))))))) end)
+        in allIs [y, z, s, c] (allSetI t (allI b (impI (concl h)
+             (impEs (at_with [set_ vt] [vy, vz, vs, vc, vt, vb] th) (parts 10 (open_def h)))))) end)
         [quantifier_is_decided, some_is_decided]
   end
 end;

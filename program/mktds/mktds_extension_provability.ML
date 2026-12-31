@@ -244,7 +244,6 @@ struct
         val e1 = trans (TP.part_app sets (k, a)) (cong (fn w => code_app w (part a)) ek)
         val e2 = trans (TP.part_app sets (code_app k a, c)) (cong (fn w => code_app w (part c)) e1)
       in up_to ["code_imp"] (eq (part (oimp a c)) (oimp (part a) (part c))) e2 end
-    val shown = MKTDSFreshNames.given_consistency
     (* PA proves a, if a is in each complete extension h *)
     fun by_completeness hc th = impE (allInE MKTDSCompleteExtensions.in_complete_extensions_is_provable hc) (allI (V "h") (impI (MKTDSCompleteExtensions.complete vh_) th))
     val box = Pr.box
@@ -282,6 +281,6 @@ struct
           let val p1 = move provable_point same (impE (iffE1 (box_meaning si)) h1)
               val p2 = impE (iffE1 (box_meaning sa)) h2
           in impE (iffE2 (box_meaning sc)) (impEs (at_points point_detachment (List.map tree_point_in [tta, ttc])) [p1, p2]) end))
-      in allSetIs [a, c] (shown (proved_by_completeness (plain_implication (pi, rest)) th)) end
+      in allSetIs [a, c] (proved_by_completeness (plain_implication (pi, rest)) th) end
   end
 end;

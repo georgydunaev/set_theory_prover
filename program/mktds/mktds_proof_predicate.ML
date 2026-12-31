@@ -22,7 +22,7 @@ struct
     structure D = MKTDSTrueNumbers
     open E.Numbers
     val (has, trees) = (M.has, M.trees)
-    val (element, hc) = (A.element, N.hc)
+    val element = A.element
     val [i, j, k, l, m, n] = List.map V ["i", "j", "k", "l", "m", "n"]
     val [vi, vj, vk, vl, vm, vn] = List.map Var [i, j, k, l, m, n]
     val (code_pair, pa_pair, below) = (M.code_pair, F.pa_pair, T.below)
@@ -87,7 +87,7 @@ struct
         val two = succ (succ A.pa_zero)
         val e = assume (is (code_pair va vb) (code_pair vc vd))
         val inside = L.law_at MKTDSArithmeticDivisibility.plus_cancels hs [two, u1, u2] [L.chain hs [L.calculate hs (plus two u1) (code_pair va vb), e, L.calculate hs (code_pair vc vd) (plus two u2)]]
-      in L.law [a, b, c, d] [concl e] (L.law_at (impE M.number_pair_injective hc) hs [va, vb, vc, vd] [inside]) end
+      in L.law [a, b, c, d] [concl e] (L.law_at M.number_pair_injective hs [va, vb, vc, vd] [inside]) end
     fun same_parts hs (r, s, r', s') e = let val both = L.law_at pairs_equal hs [r, s, r', s'] [e] in (andE1 both, andE2 both) end
     fun closed_all hs = List.map number_closed hs
     (* "u is in the set of a and b" as the formula has it, and back *)
@@ -279,7 +279,7 @@ struct
     val certificate_exists = K.with_parts (fn known => K.with_judgement known (fn (hc_, no) =>
       let
         val c = element hc_
-        val named_set = allInE (allE D.true_numbers (impE MKTDSNamedSets.finite_sets_have_names hc)) hc_
+        val named_set = allInE (allE D.true_numbers MKTDSNamedSets.finite_sets_have_names) hc_
         val goal = ex_in j numerals certificate_says
       in members (named_set, fn (ha0, th) => members (th, fn (hb0, names) =>
            members (allInE E.closed_terms_have_values ha0, fn (ha', ea) => members (allInE E.closed_terms_have_values hb0, fn (hb', eb) =>
@@ -418,7 +418,7 @@ struct
                        (by [at_numeral hk r_decided, impE (allInE none hk) small] (shows (oneg e)))))) end
                  val refuted_below = close_def_with [k, l, e'] (sy "refutedBelow" [n, P.y_, P.u_, vr', vs']) (allInI k numerals refuted)
                  val first_ = close_def_with [] (sy "isLeastWith" [n, at r_code, P.y_, P.u_, vr', vs']) (andIs [at_numeral hn both_put, yes, refuted_below])
-                 val th = impE (at_with [] [P.y_, P.z_, P.u_, vr', vs', vq'] (impE MKTDSArithmeticSearch.least_is_decided hc)) able
+                 val th = impE (at_with [] [P.y_, P.z_, P.u_, vr', vs', vq'] MKTDSArithmeticSearch.least_is_decided) able
                  val th = impEs (at_with [] [at r_code, at q_code] (allInE th hn)) [first_, at_numeral hn answer_put]
                  val right = at_numeral hn (impI certificate_says answer_is_right)
                  val right = impE right (impE (iffE1 (at_numeral hn r_means)) yes)
@@ -437,7 +437,7 @@ struct
             let val (Var x, body) = (c', conj (mem c' MKTDSMetalemmaVerifier.codes) (W.closes c' c s1))
             in impEs (allE (Var w) (allI x (impIs [mem c' MKTDSMetalemmaVerifier.codes, W.closes c' c s1] th))) [andE1 h, andE2 h] end)
         val th = closed_part (vr', r_part, P.r_code) (closed_part (vs', s_part, P.s_code) (closed_part (vq', q_part, P.q_code) whole))
-      in impE (impI (concl hc) th) MKTDSArithmeticModel.arithmetic_is_consistent end
+      in th end
   end
 end;
 
@@ -528,6 +528,6 @@ struct
     (* the consistency scheme of PA, instance by instance: for each u with a number, PA proves "u is no proof of Bot" *)
     val consistency_instances_provable =
       impEs (at_with [] [code_bot, proof_predicate, M.proof_names, A.pa] MKTDSSelectorProofs.unprovable_is_instance_provable)
-        [is_set [] code_bot, proof_predicate_of_arithmetic, open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent]
+        [is_set [] code_bot, proof_predicate_of_arithmetic, MKTDSArithmeticModel.falsity_is_not_proved]
   end
 end;

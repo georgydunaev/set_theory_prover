@@ -218,7 +218,7 @@ struct
             val below = T.below (Var k') v
             val all_ = close_def_with [k', l] (sy "decidedUpTo" [c, x, v, s]) (allInI k' numerals (impI below (andE1 inner)))
             val place_x = place env x
-            val out = impEs (at_with [is_set [] (variable t)] [x, z_, s, c, variable t, v] (impE th N.hc))
+            val out = impEs (at_with [is_set [] (variable t)] [x, z_, s, c, variable t, v] th)
                         [name_of x, name_of z_, apart x z_, place_x, place env z_, form_code codes p, form_absent sets absent z_ p, hb, ht, all_]
           in (out, k', hk, below, andE2 inner) end
       in case form of

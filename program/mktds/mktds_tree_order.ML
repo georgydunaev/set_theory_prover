@@ -75,7 +75,6 @@ struct
     val (t, vt) = (V "t", Var (V "t"))
     val () = define_form ("isBelow", ["s", "t"], ex_in m numerals (ex_in n numerals (conjs [mem vs trees, mem vt trees, has vs vm, has vt vn, less vm vn])))
     fun below_ s t = sy "isBelow" [s, t]
-    val hc = N.hc
     (* A numbered tree is a triple of |- m in numerals, |- has t m and |- t in trees. k gets one for a tree *)
     fun with_number ht k = members (allInE M.trees_have_numbers ht, fn (hm, h) => k (hm, h, ht))
     (* of the pair of two trees with numbers: k gets its number k and |- PA proves code_pair m n = k *)
@@ -106,7 +105,7 @@ struct
     fun same_number (hm, h1, ht) (hn, h2, _) =
       let val (t, m) = M.ends h1 val (_, n) = M.ends h2
           val sets = List.map A.member_set [ht, hm, hn]
-          val one_ = impE (at_with sets [t, m] (impE M.number_is_unique hc)) h1
+          val one_ = impE (at_with sets [t, m] M.number_is_unique) h1
       in impE (iffE1 (impE (at_with sets [t, n] one_) h2)) (refl t) end
     val [hs_, ht, hu, hv] = List.map (fn v => assume (mem v trees)) [vs, vt, vu, vv]
     fun closed_numbers ps = List.map (number_closed o #1) ps

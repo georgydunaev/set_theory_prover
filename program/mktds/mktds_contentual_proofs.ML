@@ -22,7 +22,6 @@ struct
     val [vc, vn, vr, vt, vu] = List.map Var [c, n, r, t, u]
     val omega = W.omega
     val y_ = F.y_
-    val shown = MKTDSFreshNames.given_consistency
   in
     (* "each formula of which r is a proof is true, by the formula t" *)
     val () = define_term ("code_proves_truth", ["t", "r"],
@@ -34,7 +33,7 @@ struct
       in allInI t R.plain_codes (allInI r E.closed_terms (E.given [A.member_set (assume (mem vr E.closed_terms))] (R.over [ht] (sy "code_proves_truth" [vt, vr])))) end
     fun truth_formula hn hu = allInE (allInE proves_truth_is_plain (allInE truth_definitions_are_plain hn)) (closed_number (quotation_number hu))
     (* |- PA proves c, from |- c in plain_codes and |- c holds in h *)
-    fun proved hc th = shown (by_completeness (R.plain_is_code hc) (impE (iffE1 (R.holds_is_member (R.plain_is_code hc))) th))
+    fun proved hc th = by_completeness (R.plain_is_code hc) (impE (iffE1 (R.holds_is_member (R.plain_is_code hc))) th)
     (* |- c holds in h, from |- PA proves c *)
     fun held hc th = impE (iffE2 (R.holds_is_member (R.plain_is_code hc))) (P.theorem_in (R.plain_is_code hc) th)
     (* what a formula c says in h, if the numbers of the trees hs are put for its closed terms rs *)

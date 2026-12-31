@@ -74,8 +74,8 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   premise. Both say the same in PA.
 - `peano_arithmetic` is consistent: `arithmetic_is_consistent`, by its standard model, see "The standard model of PA" below.
 - `[WHY]` The files about proofs in PA use no class of numbers with its own + and *. The closed terms, up to equality proved by PA, serve as the numbers
-  (`mktds_arithmetic_laws.ML`). If PA is consistent, this is right: PA refutes each equation between different numerals. If PA is not
-  consistent, `isProofPredicate` holds without it. So `finite_sets_have_names` may assume that PA is consistent.
+  (`mktds_arithmetic_laws.ML`). PA is consistent (`arithmetic_is_consistent`) and refutes each equation between
+  different numerals. The file of the model is loaded before all files that need this, so no theorem has the consistency of PA as a premise.
 - `calculate hs s t` proves an equation by normal sums of products. `law_at` gives the instance of a law; it takes 1 ms, `rewrite` of
   `mktds_arithmetic_equations.ML`, which builds a proof inside PA, takes much longer.
 - `[WHY]` "a is invertible modulo m" is a * x + m * y = m * z + 1. With y, no subtraction is needed, and products of invertible numbers
@@ -92,7 +92,7 @@ not contradict each other, not that they hold for PA. In `consistency_example` b
   same. It shows y and c: without it nothing in the axiom bounds the size of c, and a check of proofs in PA could not be a bounded formula.
 - Truth (`mktds_arithmetic_truth.ML`): `holds(c, s)` is "PA proves c with the numerals of the environment s put for its variables", and
   `decided(c, s)` is "PA proves or refutes it". `[WHY]` No truth definition with sets: for formulas with bounded quantifiers this one has the
-  same laws, if PA is consistent.
+  same laws, because PA is consistent.
 - `truth_of` of `mktds_arithmetic_formulas.ML` is an ML function: from a given formula with bounded quantifiers it builds the theorem that
   says when the formula holds. `[WHY]` No induction on all such formulas is needed, because the formula for proofs is one given formula.
 - Judgements (`mktds_judgements.ML`): "x is a name", "e is c with t put for x", "u proves a" and others are trees, `says_name(x)` and so on;

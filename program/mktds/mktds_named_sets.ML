@@ -109,6 +109,6 @@ struct
           in exInI a_ (ex_in b closed_terms (names (Var a_) vb)) ha (exInI b (names a vb) (E.succ_closed hb)
                (close_def_with [u] (names a b1) (allInI u numerals (impI (concl u_small) th)))) end)
         val th = members (allInE common_multiples hn, fn (h, m) => impE (allInE (allInI b closed_terms (impI (concl all_) named)) h) m)
-      in impI (concl hc) (allI s (allInI n numerals th)) end
+      in allI s (allInI n numerals th) end
   end
 end;

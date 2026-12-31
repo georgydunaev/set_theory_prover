@@ -43,18 +43,17 @@ struct
           fun put u = K.put_with facts [] sets (context u, context (variable q), q, u)
         in E.given sets (A.replacement hq h_s h_t (put (element h_s)) (put (element h_t))) end)
     fun pa_law hs q t = A.in_pa (List.map set_of hs) q t
-    val shown = Fr.given_consistency
     (* [WHY] the laws have bound variables of their own, so that terms with a, b and c can be put into them *)
     local
       val [a, b, c] = List.map V ["a_1", "b_1", "c_1"]
       val [va, vb, vc] = List.map Var [a, b, c]
       val [ha, hb, hc] = List.map (fn v => assume (mem v terms)) [va, vb, vc]
     in
-    val symmetric_law = shown
+    val symmetric_law =
       let val q = oimp (equal va vb) (equal vb va)
       in allInI a terms (allInI b terms (pa_law [ha, hb] q (Lam (equal va vb, App (App (Known (replaced [ha, hb] (ha, hb) (fn u => equal u va)), Hyp (equal va vb)),
            Known (A.reflexivity ha)))))) end
-    val transitive_law = shown
+    val transitive_law =
       let val (p, q) = (equal va vb, equal vb vc)
       in allInI a terms (allInI b terms (allInI c terms (pa_law [ha, hb, hc] (oimp p (oimp q (equal va vc)))
            (Lam (p, Lam (q, App (App (Known (replaced [ha, hb, hc] (hb, hc) (equal va)), Hyp q), Hyp p))))))) end
@@ -62,9 +61,9 @@ struct
       let val p = equal (element h_s) (element h_t)
       in pa_law hs (oimp p (equal (f (element h_s)) (f (element h_t))))
            (Lam (p, App (App (Known (replaced hs (h_s, h_t) (fn u => equal (f (element h_s)) (f u))), Hyp p), Known (A.reflexivity h_f)))) end
-    val succ_law = shown (allInI a terms (allInI b terms (congruence_law [ha, hb] (ha, hb) succ (A.succ_term ha))))
-    fun two_law (f, make) = shown (List.foldr (fn (x, th) => allInI x terms th) (andI2
-      (congruence_law [ha, hb, hc] (ha, hb) (fn u => f u vc) (make ha hc)) (congruence_law [ha, hb, hc] (ha, hb) (fn u => f vc u) (make hc ha))) [a, b, c])
+    val succ_law = allInI a terms (allInI b terms (congruence_law [ha, hb] (ha, hb) succ (A.succ_term ha)))
+    fun two_law (f, make) = List.foldr (fn (x, th) => allInI x terms th) (andI2
+      (congruence_law [ha, hb, hc] (ha, hb) (fn u => f u vc) (make ha hc)) (congruence_law [ha, hb, hc] (ha, hb) (fn u => f vc u) (make hc ha))) [a, b, c]
     val (plus_law, times_law) = (two_law (plus, A.plus_term), two_law (times, A.times_term))
     end
 

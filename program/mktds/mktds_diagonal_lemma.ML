@@ -48,7 +48,6 @@ struct
     val hk = assume (mem vk' numerals)
     val fact = R1.fact                                    (* k' is the number of a diagonal pair of c' *)
     val least_number = MKTDSCertificateLaws.least_number
-    val consistent = MKTDSArithmeticModel.arithmetic_is_consistent
   in
     (* ---- the formula for the diagonal is a code, and some variables are not free in it ---- *)
     fun code_of_least (codes_, least) = S.code codes_ least
@@ -229,7 +228,7 @@ struct
                val number_r = impE (at_with [sr, A.member_set hc'] [r, vc'] quotation_is_number) hr
                val cr = #2 (C.number_parts number_r)
                val equivalent = impEs (List.foldl (fn (v, th) => allE v th) (allInE (impE (at_with [] [w_, z_, t_, vd1, vd2, vf]
-                                  (impE S.least_is_equivalent consistent)) able) hn) [(case concl least of Node (_, _, _ :: a :: _) => a | _ => raise MKTDS "fixed"), result_of hb]) [least, hb]
+                                  S.least_is_equivalent) able) hn) [(case concl least of Node (_, _, _ :: a :: _) => a | _ => raise MKTDS "fixed"), result_of hb]) [least, hb]
              in put_closed x_ cr theta_code (fn ht =>
                 let
                   val t = result_of ht
@@ -276,7 +275,6 @@ struct
           let val n = (case A.element h of Node (_, _, [_, n]) => n | _ => raise MKTDS "fixed_points_exist")
               val th = allSetIs [c', i] (impIs [concl same_c, concl code_c, concl h_name] inner)
           in impEs (at_with [A.member_set whole_code, A.member_set hn] [whole, n] th) [refl whole, whole_code, h] end)
-        val th = impE (impI (concl N.hc) th) consistent
       in allInI f codes (allInI a codes (impIs (List.map concl absent) th)) end
 
   end

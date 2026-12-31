@@ -93,7 +93,7 @@ struct
       let val hc = R.over [] c
           val i = R.reading env0 c
           val q = right_side i
-      in (hc, shown (proved_by_completeness hc (impE (iffE2 i) (renamed_to q (prove q))))) end
+      in (hc, proved_by_completeness hc (impE (iffE2 i) (renamed_to q (prove q)))) end
     (* |- the point of c is provable in h, written with the symbols of c *)
     fun provable_theorem (hc, th) =
       let val tc = plain_tree hc

@@ -3,6 +3,7 @@
 
    The numbers a and b name the set of the numerals u for which 1 + (u + 1) * b divides a. "Divides" is defined in
    mktds_arithmetic_divisibility.ML; that each finite set has such numbers is in mktds_named_sets.ML. *)
+use "mktds/mktds_arithmetic_model.ML";
 use "mktds/mktds_arithmetic_divisibility.ML";
 structure MKTDSArithmeticSets =
 struct
@@ -19,8 +20,7 @@ struct
     open MKTDSArithmeticDivisibility
   in
     (* ---- finite sets ---- *)
-    val hc = assume (consistent A.pa)
-    fun absurd goal th = raa goal (notE (open_def hc) th)       (* PA |- falsity gives everything, since PA is consistent *)
+    fun absurd goal th = raa goal (notE MKTDSArithmeticModel.falsity_is_not_proved th)       (* PA |- falsity gives everything, since PA is consistent *)
     fun member_modulus u b = modulus (succ u) b
     (* all n in numerals. some S(b) is a multiple of 1, ..., n *)
     fun multiple d b = ex_in e closed_terms (is (times (succ d) ve) (succ b))

@@ -37,7 +37,7 @@ struct
                       (fn no_ =>            (* PA is consistent *)
                          let val r = last (andE1 no_) hno
                              val falsity = shown_instance some_below (List.map closed [hn, andE1 b_]) [andE2 no_, andE2 b_]
-                         in raa (gives_w (program_of r) vn (is_least_proof vn)) (notE (open_def_with [] MKTDSArithmeticModel.arithmetic_is_consistent) falsity) end) end)) end)) | _ => wrong)))
+                         in raa (gives_w (program_of r) vn (is_least_proof vn)) (notE MKTDSArithmeticModel.falsity_is_not_proved falsity) end) end)) end)) | _ => wrong)))
 
     (* ---- the selector, without assumptions ----
        least_consistency_proof(n, t): the formula "t is the least proof of the consistency statement at n". The selector is the class of the pairs (n, t)
