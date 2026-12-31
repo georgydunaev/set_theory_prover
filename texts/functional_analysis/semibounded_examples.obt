@@ -4,8 +4,7 @@
 # Source: E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020).
 #
 # How to read the names (PositiveGraph: selfadjoint_semigroup.obt; BoundedBelowGraph: bounded_below_semigroup.obt; IsSmoothPair:
-# ../schroedinger/smooth_vectors.obt; MultiplierGraph: ../integration/l2_unbounded_multiplier.obt):
-#   GraphSum G P           the sum of the operators with the graphs G and P, on the vectors where both are defined
+# ../schroedinger/smooth_vectors.obt; MultiplierGraph: ../integration/l2_unbounded_multiplier.obt; GraphSum, the sum on the common domain: kato_rellich.obt):
 #   smoothSchroedinger V   minus the Laplacian plus the multiplication by V, on the smooth functions f with compact support for which V f is in L^2
 # Proved:
 # - graph_sum_bounded_below: the sum of a positive operator and one that is bounded below by -M is bounded below by -M;
@@ -17,6 +16,7 @@
 # Letters and premises: as in ../schroedinger/laplacian_core.obt.
 use "../schroedinger/laplacian_core.obt" ;
 use "../integration/l2_multiplier_bound.obt" ;
+use "kato_rellich.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -25,32 +25,19 @@ End ;
 
 Section (E : InnerProductSpace) ;
 open inner_signs E ;
-# Example: on L^2(R), G the graph of f -> -f'' and P that of f -> t^2 f give the graph of the harmonic oscillator.
-abbrevTerm GraphSum (G P : Relation E) : Relation E := (fn (x w : Vec) => (Exists (y z : Vec) * Both (Both (G x y) (P x z)) (w = y + z))) ;
-Schema smaller_positive (G H : Relation E) (to : (Forall (x z : Vec) (a : G x z) -> H x z)) (p : PositiveGraph E H) : PositiveGraph E G :=
+Schema positive_on_smaller (G H : Relation E) (to : (Forall (x z : Vec) (a : G x z) -> H x z)) (p : PositiveGraph E H) : PositiveGraph E G :=
   (both (fn (x z : Vec) (a : G x z) (x' z' : Vec) (b : G x' z') => (fst p) x z (to x z a) x' z' (to x' z' b)) (fn (x z : Vec) (a : G x z) => (snd p) x z (to x z a))) ;
-Schema graph_sum_symmetric (G P : Relation E) (g : SymmetricGraph E G) (h : SymmetricGraph E P) : SymmetricGraph E (GraphSum E G P) :=
-  proof
-    take x w a x' w' b
-    obtain (y : Vec) where c1 by a
-    obtain (z : Vec) where c by c1
-    obtain (y' : Vec) where d1 by b
-    obtain (z' : Vec) where d by d1
-    show inner x w' =_C inner w x' by (calc inner x w' =_C inner x (y' + z') by snd d in Vec =_C inner x y' +_C inner x z' by ip_add_right
-      =_C inner y x' +_C inner x z' by g x y (fst (fst c)) x' y' (fst (fst d)) =_C inner y x' +_C inner z x' by h x z (snd (fst c)) x' z' (snd (fst d))
-      =_C inner (y + z) x' by sym ip_add_left =_C inner w x' by sym snd c in Vec)
-  qed ;
 Schema graph_sum_bounded_below (G P : Relation E) (g : PositiveGraph E G) (M : Real) (h : BoundedBelowGraph E P M) : BoundedBelowGraph E (GraphSum E G P) M :=
   proof
     have v : (Forall (x w : Vec) (a : (GraphSum E G P) x w) -> (Exists (c : Real) * Both (0_R <=_R c +_R M *_R sqnorm x) (complex c =_C inner x w))) by proof
       take x w a
       obtain (y : Vec) where c1 by a
       obtain (z : Vec) where c by c1
-      obtain (s : Real) where e by (snd g) x y (fst (fst c))
-      obtain (t : Real) where f by (snd h) x z (snd (fst c))
+      obtain (s : Real) where e by (snd g) x y (fst c)
+      obtain (t : Real) where f by (snd h) x z (fst (snd c))
       show (Exists (c : Real) * Both (0_R <=_R c +_R M *_R sqnorm x) (complex c =_C inner x w)) by exists_intro (s +_R t) (both (bound_of_sum Reals s t M (sqnorm x) (fst e) (fst f))
         (calc complex (s +_R t) =_C complex s +_C complex t by creal_add =_C inner x y +_C complex t by snd e =_C inner x y +_C inner x z by snd f
-          =_C inner x (y + z) by sym ip_add_right =_C inner x w by sym snd c in Vec))
+          =_C inner x (y + z) by sym ip_add_right =_C inner x w by snd (snd c) in Vec))
     qed
     show BoundedBelowGraph E (GraphSum E G P) M by both (graph_sum_symmetric E G P (fst g) (fst h)) v
   qed ;
@@ -77,7 +64,7 @@ Section (ch : (CountableChoice (Pi (y : (rel (ring (cf_reals Z)))) -> (Map G G))
   (ut : (UniqueChoice (Sigma (y : (rel (ring (cf_reals Z)))) * (el G)) (el G))) (uv : (UniqueChoice (el G) (el G))) (uz : (UniqueChoice (el G) (rel (cf_ring Z)))) ;
 # See the head of the file.
 Schema smooth_laplacian_positive : PositiveGraph Space SmoothPair :=
-  (exists_elim (T. h. (smaller_positive Space SmoothPair (slopeGraph Space n nq T) (fn (x z : (el G)) (g : SmoothPair x z) => (smooth_pair_in_slope em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up T h x z g)) (fst (snd (snd (fst h))))))
+  (exists_elim (T. h. (positive_on_smaller Space SmoothPair (slopeGraph Space n nq T) (fn (x z : (el G)) (g : SmoothPair x z) => (smooth_pair_in_slope em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up T h x z g)) (fst (snd (snd (fst h))))))
     (laplace_semigroup_exists em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up ch cn ut uv uz)) ;
 Section (V : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) (M : (rel (ring (cf_reals Z)))) (above : (Forall (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (fle (cf_reals Z) (rneg (ring (cf_reals Z)) M) (V x)))) ;
 # Example: V(x) = |x|^2 and M = 0.
