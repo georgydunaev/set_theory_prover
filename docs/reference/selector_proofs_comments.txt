@@ -585,11 +585,14 @@ code_set_proof_of | the code of the formula "n is a proof in set_theory of the f
 code_set_provable | the code of the formula "the formula with the number c is provable in set_theory"
 code_set_provable_at | the code of the formula "the formula with the number r is provable in set_theory, with the numeral of n put for the variable n"
 isSetProvableAtNumeral | in the complete extension h, the formula with the number a is provable in set_theory with the numeral of n put for the variable '00'b
-isListedProvableIn | in the complete extension h, the formula with the number a is provable in theory_listed_by(p), where p is given by its number
 code_listed_proof_of | the code of the formula "n is a proof in theory_listed_by(p) of the formula with the number r", where s is the number of p
 code_listed_provable | the code of the formula "the formula with the number c is provable in theory_listed_by(p)", where s is the number of p
 code_listed_provable_at | the code of the formula "the formula with the number r is provable in theory_listed_by(p), with the numeral of n put for the variable n"
 isListedProvableAtNumeral | in the complete extension h, the formula with the number a is provable in theory_listed_by(p) with the numeral of n put for the variable '00'b
+code_listed_proof_at_numeral | the code of the formula "t is a proof in theory_listed_by(p) of the formula with the number r, with the numeral of n put for the variable n", where s is the number of p
+code_least_listed_proof | the code of the formula "t is the least number with code_listed_proof_at_numeral(s, r, t)"
+least_listed_consistency_proof | the code of the formula "t1 is the least proof of 'n is no proof of falsity' in theory_listed_by(p) at the numeral of n", for n = n1
+least_listed_proof_selector | the class of the pairs of numerals ⟨n, t⟩ such that PA proves least_listed_consistency_proof(p, n, t)
 theory_with_axiom | the coded theory d with the additional axiom a
 provability_with_axiom | the function that takes each set x to value(b, code_imp(a, x)): "x is provable from a", if b is the provability operator
 consistency_with | the code of the formula "PA with the axiom a is consistent": a ⟶ ⊥ is not provable in PA

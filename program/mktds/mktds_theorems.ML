@@ -26,6 +26,7 @@ use "mktds/mktds_operator_with_axiom.ML";
 use "mktds/mktds_arithmetic_extensions.ML";
 use "mktds/mktds_listed_provability.ML";
 use "mktds/mktds_listed_consistency.ML";
+use "mktds/mktds_listed_selector.ML";
 use "mktds/mktds_proof_number_pairs.ML";
 use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_inconsistency_scheme.ML";
@@ -183,6 +184,15 @@ struct
            ("listed_theory_does_not_prove_consistency",
             "if PA with the axioms that a program lists is consistent, it does not prove the one formula 'falsity is not provable in this theory'",
             MKTDSListedConsistency.listed_theory_does_not_prove_consistency),
+           ("listed_selector_is_total",
+            "PA proves that for each n exactly one number is the least proof of 'n is no proof of Bot' in PA with the axioms that a program p lists",
+            MKTDSListedSelector.listed_selector_is_total),
+           ("least_listed_proof_is_unique", "at most one numeral is, provably in PA, this least proof",
+            MKTDSListedSelector.least_listed_proof_is_unique),
+           ("listed_selector_gives_least_proofs", "the selector for p gives for each numeral n a numeral that is, provably in PA, this least proof",
+            MKTDSListedSelector.listed_selector_gives_least_proofs),
+           ("listed_selector_is_primitive_recursive", "the selector of the consistency scheme of PA with the axioms that p lists is primitive recursive",
+            MKTDSListedSelector.listed_selector_is_primitive_recursive),
            ("numerals_split", "PA proves 'for all y, c' if it proves c for 0, ..., n and for the numbers greater than n", numerals_split),
            ("least_is_decided", "PA decides 'the least number with r has q' as it decides q at the least numeral for which it proves r",
             least_is_decided),

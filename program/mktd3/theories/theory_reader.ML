@@ -43,8 +43,11 @@ struct
   (* Lines that start with # are comments. *)
   fun tokenize (text : string) : Token vector =
     let
-      val n = String.size text
-      fun at i = String.sub (text, i)
+      (* [WHY] A vector: in a program made from the translation of this file, String.sub looks through the string from its beginning. *)
+      val chars = Vector.fromList (String.explode text)
+      val n = Vector.length chars
+      fun at i = Vector.sub (chars, i)
+      fun between i j = String.implode (List.tabulate (j - i, fn k => at (i + k)))
       fun skipLine i = if i >= n orelse at i = #"\n" then i else skipLine (i + 1)
       fun word i j = if j < n andalso isNameChar (at j) then word i (j + 1) else j
       (* the end of a name of a variable like \Gamma_1 or A_{ij}, from the place j in it; DisplayName.check decides whether it is well formed *)
@@ -79,12 +82,12 @@ struct
             else if c = #"\\" orelse (isNameChar c andalso newName i > word i i) then
               let
                 val j = newName (i + 1)
-                val s = String.substring (text, i, j - i)
+                val s = between i j
               in go j false (Word (DisplayName.check s handle DisplayName.Malformed m => raise TheoryReadError m) :: acc) end
             else if isNameChar c then
               let
                 val j = word i i
-                val s = String.substring (text, i, j - i)
+                val s = between i j
                 val tok = if allDigits s then Num (valOf (IntInf.fromString s)) else Word s
               in go j false (tok :: acc) end
             else raise TheoryReadError ("unexpected character " ^ String.str c ^
@@ -135,8 +138,13 @@ struct
 
   fun isReserved (w : string) : bool = List.exists (fn r => r = w) reserved
 
-  (* A parser over a token vector; pos is the index of the next token. *)
-  fun parser (toks : Token vector) =
+  (* what a text holds: the blocks of a theory file (name, statement, proof), or one closed term *)
+  datatype Text = Blocks of (string * Term * Term) list | One of Term
+
+  (* Reads the tokens of a text; pos is the index of the next token.
+     [WHY] The result holds no function that uses pos: tools/sml_to_obt.py translates this reader to a theory file, and it has no form
+     for a function that keeps a reference after its declaration has ended. *)
+  fun parsed (inBlocks : bool) (toks : Token vector) : Text =
     let
       val pos = ref 0
       fun peek () = if !pos < Vector.length toks then SOME (Vector.sub (toks, !pos)) else NONE
@@ -261,16 +269,18 @@ struct
 
       fun wholeTerm () : Term =
         let val t = term [] in if peek () = NONE then t else fail "end of text" end
-    in
-      {theory = theory, term = wholeTerm}
-    end
+    in if inBlocks then Blocks (theory ()) else One (wholeTerm ()) end
+
+  fun oneTerm (toks : Token vector) : Term =
+    case parsed false toks of One t => t | Blocks _ => raise TheoryReadError "expected one term"
 
   (* The blocks of a theory file: name, statement, proof, in order. *)
-  fun readTheory (text : string) : (string * Term * Term) list = #theory (parser (tokenize text)) ()
+  fun readTheory (text : string) : (string * Term * Term) list =
+    case parsed true (tokenize text) of Blocks l => l | One _ => raise TheoryReadError "expected blocks"
 
   (* One closed term, as printed by termToString. *)
-  fun readTerm (text : string) : Term = #term (parser (tokenize text)) ()
+  fun readTerm (text : string) : Term = oneTerm (tokenize text)
 
   (* One closed term from tokens already read (the .mktd3 term layer splits a declaration first). *)
-  fun readTokens (toks : Token vector) : Term = #term (parser toks) ()
+  fun readTokens (toks : Token vector) : Term = oneTerm toks
 end;

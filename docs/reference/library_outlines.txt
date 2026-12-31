@@ -1089,7 +1089,7 @@ open_provability takes a formula a with the variable n to "a is provable at the 
 mktds/mktds_consistency_selector | The consistency scheme and its selector
 Peano arithmetic proves: for each n, "n is no proof of falsity" is provable. Its selector gives for n the least proof, as a formula of Peano arithmetic.
 mktds/mktds_quotation_sizes | A program gives a bound for the size of a quotation
-mktds/mktds_least_proof_bounds | A program gives a bound for the least proof of "n is no proof of falsity"
+mktds/mktds_least_proof_search | A program searches for the least proof of "n is no proof of falsity"
 mktds/mktds_bounded_quantifiers | Bounded quantifiers decided one number after another
 mktds/mktds_table_contexts | The inputs of the program that looks into a table
 mktds/mktds_recursive_selector | The selector is primitive recursive
@@ -1133,6 +1133,8 @@ mktds/mktds_listed_provability | Each such theory proves its own consistency sch
 For each number n, theory_listed_by(p) proves that "n is no proof of falsity in this theory" is provable in it.
 mktds/mktds_listed_consistency | No such theory proves its consistency as one formula
 If theory_listed_by(p) is consistent, it does not prove "falsity is not provable in this theory".
+mktds/mktds_listed_selector | The selector of each such theory is primitive recursive
+least_listed_proof_selector(p) gives for each numeral n the least proof of "n is no proof of falsity in theory_listed_by(p)" in this theory, as a numeral. One program on trees computes it, as for Peano arithmetic.
 mktds/mktds_proof_number_pairs | The proof predicate at all pairs of numerals
 PA decides 'f is a proof of g' for all numerals f and g, also for those that are not the numbers of trees.
 mktds/mktds_true_provability | True provability is provability

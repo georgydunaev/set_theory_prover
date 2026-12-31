@@ -121,6 +121,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_uniform_steps.ML` | the start, the step and the end of the selector's recursion, there (`mktds_invariant_statements.ML.dev.md`) | no |
 | `mktds_uniform_selector.ML` | one primitive recursive selector for the consistency of PA, verified in PA for all x (`mktds_invariant_statements.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
+| `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_extension_set_proofs.ML` | provability in ZF with numbers, inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_provability.ML` | ZF with numbers proves its own consistency scheme (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_set_consistency.ML` | ZF with numbers does not prove its consistency as one formula, if it is consistent (`mktds_set_theory.ML.dev.md`) | no |
@@ -128,6 +130,8 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_extension_listed_proofs.ML` | provability from the axioms that a program lists, inside a complete extension of PA (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_listed_provability.ML` | PA with the axioms that a program lists proves its own consistency scheme (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_listed_consistency.ML` | PA with the axioms that a program lists does not prove its consistency as one formula, if it is consistent (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_listed_proof_notion.ML` | the notion of a proof from PA and the axioms that a program lists (`mktds_program_runs.ML.dev.md`) | no |
+| `mktds_listed_selector.ML` | the selector of the consistency scheme of PA with the axioms that a program lists is primitive recursive (`mktds_program_runs.ML.dev.md`) | no |
 | `mktds_provability_conditions.ML` | PA's provability operator with fixed points, and the theorems of Loeb and Goedel for PA (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_open_provability.ML` | a provability operator of PA that keeps a free variable (`mktds_complete_extensions.ML.dev.md`) | no |
 | `mktds_consistency_selector.ML` | isProofFormula for PA, its consistency scheme, and a selector for it as a formula (`mktds_complete_extensions.ML.dev.md`) | no |
@@ -149,12 +153,11 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_truth_tables.ML` | one program decides a step from a table of the answers below n (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_truth_programs.ML` | one program proves or refutes in PA, for each n, that n is a true number (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_function_programs.ML` | programs for the values of terms of PA at numerals (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_search_sentences.ML` | theorems of PA about the search for the least proof (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_numeral_sentences.ML` | theorems of PA about numerals, for the search for the least proof (`mktds_decision_programs.ML.dev.md`) | no |
+| `mktds_sentence_programs.ML` | programs that decide sentences with numerals (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_closed_instances.ML` | theorems of PA with closed terms for their variables (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_proof_bounds.ML` | PA recognises a proof that is given as a tree (`mktds_decision_programs.ML.dev.md`) | no |
-| `mktds_search_programs.ML` | one program decides 't is a proof at n' and searches for the least one (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_quotation_sizes.ML` | a program gives a bound for the size of a quotation (`mktds_recursive_selector.ML`) | no |
-| `mktds_least_proof_bounds.ML` | a program gives a bound for the least proof of "n is no proof of falsity" (`mktds_recursive_selector.ML`) | no |
+| `mktds_least_proof_search.ML` | one program searches for the least proof of "n is no proof of falsity", for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_recursive_selector.ML` | the selector of the consistency scheme of PA is primitive recursive (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_added_axiom.ML` | a coded theory with one more axiom, and the deduction theorem (`mktds_added_axiom.ML.dev.md`) | no |
 | `mktds_operator_with_axiom.ML` | provability from one more axiom satisfies the conditions of Löb (`mktds_added_axiom.ML.dev.md`) | no |

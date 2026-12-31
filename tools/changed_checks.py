@@ -77,6 +77,8 @@ def choose(files, texts):
         found = []
         if path.suffix == ".obt":
             theories.append(name)
+            if name.startswith("program/obt/std/"):
+                tests.append("test_obt")    # what every file of the standard library has to satisfy
             continue
         if path.parent == Path("tests") and path.stem in texts and path.stem not in LONG:
             found = [path.stem]

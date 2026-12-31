@@ -54,6 +54,17 @@ struct
     ("R7: Pr is a symbol type", symbolType ctx (Pi ("_", TClass, TProp))),
     ("strict W data: W Bool NatArityS has small arities (R4)", strict (TW (Const "Bool", Const "NatArityS"))),
     ("liberal W data: W Bool NatArity rejected (R4: arity motive into LargeType 0)", rejected (TW (Const "Bool", Const "NatArity"))),
+    (* docs/reference/models/mktd2_categorical_semantics.tex, section 1: the pass refuses some terms that the rules allow, so what it
+       accepts is not closed under substitution. [WHY] If one of these changes, that section has to change too. *)
+    ("R5: fn (y : Nat) => X with X : SmallType 1", null (strictViolations (("X", SmallUniverse 1) :: ctx) (Lam ("y", TNat, Var "X")))),
+    ("R5: Nat put for X there is refused, though it has the same type",
+       rejected (Lam ("y", TNat, TNat)) andalso
+       ((check ctx (Lam ("y", TNat, TNat)) (arrow (TNat, SmallUniverse 1)); true) handle TypeError _ => false)),
+    ("R5: with an ascription it is accepted", strict (Lam ("y", TNat, App (Lam ("k", SmallUniverse 1, Var "k"), TNat)))),
+    ("a variable can be refused though its type is strict",
+       let val f = App (Lam ("z", SmallUniverse 1, Lam ("y", TNat, Var "z")), TNat)
+           val ty = Id (arrow (TNat, SmallUniverse 1), f, f)
+       in strict ty andalso not (null (strictViolations (("p", ty) :: ctx) (Var "p"))) end),
     ("NatWS is a small type", setElemented ctx (Const "NatWS")),
     ("Pi (x : Set). Set is not set-elemented", not (setElemented ctx (Pi ("x", TSet, TSet)))),
     ("Class is not set-elemented", not (setElemented ctx TClass))

@@ -16,7 +16,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 - towers of theories: `program/mktds/mktds_theory_towers.ML`, `program/mktds/mktds_consistency_tower.ML`;
 - MKTDS seen from inside: `program/mktds/mktds_own_consistency.ML`;
 - PA with one more axiom: `program/mktds/mktds_arithmetic_extensions.ML`;
-- PA with the axioms that a program lists: `program/mktds/mktds_program_runs.ML`, `program/mktds/mktds_listed_provability.ML`, `program/mktds/mktds_listed_consistency.ML`;
+- PA with the axioms that a program lists: `program/mktds/mktds_program_runs.ML`, `program/mktds/mktds_listed_provability.ML`, `program/mktds/mktds_listed_consistency.ML`, `program/mktds/mktds_listed_selector.ML`;
 - the verifier of the metalemmas: `program/mktds/mktds_metalemma_verifier.ML`;
 - examples: `program/mktds/mktds_truth_classes.ML`.
 
@@ -103,7 +103,7 @@ d is a coded theory: a class of axioms that contains propositional logic, with m
 | Proposition 3, the scheme is not strongly provable | `consistency_scheme_not_strongly_provable` | the same hypotheses, d consistent |
 | the same for PA | `consistency_scheme_not_strongly_provable_in_arithmetic` | no hypotheses |
 | Section 4.1, an extension T of PA proves its own consistency scheme | `consistency_scheme_of_extension`, `extension_does_not_prove_consistency` | for T = PA with one axiom a that is a tree (so also with finitely many); the second theorem assumes that T is consistent; "u is a proof of c in T" is expressed by u:(a ⟶ c) in PA |
-| Section 4.1, the same for T = PA with infinitely many axioms | `listed_theory_proves_consistency_scheme`, `listed_theory_does_not_prove_consistency`, `proofs_of_listed_theory` | a primitive recursive program lists the axioms, which are trees; the second theorem assumes that T is consistent (`program/mktds/mktds_program_runs.ML.dev.md`) |
+| Section 4.1, the same for T = PA with infinitely many axioms | `listed_theory_proves_consistency_scheme`, `listed_theory_does_not_prove_consistency`, `proofs_of_listed_theory`, `listed_selector_gives_least_proofs`, `listed_selector_is_primitive_recursive` | a primitive recursive program lists the axioms, which are trees; the second theorem assumes that T is consistent (`program/mktds/mktds_program_runs.ML.dev.md`) |
 | Section 4.1, the same for ZF | `set_theory_proves_consistency_scheme`, `set_theory_does_not_prove_consistency`, `proofs_of_set_theory` | hypothesis of the second: `set_theory` is consistent; for `set_theory`, ZF with a quantifier for numbers (`program/mktds/mktds_set_theory.ML.dev.md`); see section 6 |
 | the same for a theory d | `own_consistency_scheme`, `operator_with_axiom`, `fixed_points_with_axiom` | hypothesis: d recognises its proofs of a ⟶ ⊥ |
 | the same for MKTDS seen from inside | `coded_mktds`, `own_consistency_instances`, `own_scheme_provable`, `own_scheme_not_strongly_provable` | the scheme is stated; that it is provable has the hypotheses of `consistency_scheme_provable`: section 6 |
