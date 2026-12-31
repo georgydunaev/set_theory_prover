@@ -1,0 +1,125 @@
+# program/mktds/mktds_provability_with_axiom.mktds: a notion of provability for d gives one for d with one more axiom a: "c is provable from a" says
+# that a --> c is provable. The definitions: mktds_added_axiom.ML, mktds_operator_with_axiom.ML. The syntax: docs/reference/syntaxes/mktds_file_syntax.tex.
+theory MKTDS;
+use "mktds/mktds_coded_reasons.ML";
+use "mktds/mktds_operator_with_axiom.ML";
+use "mktds/mktds_provability_logic.mktds";
+
+theorem operator_with_axiom "a provability operator of d gives one of d with one more axiom" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) -->
+    (forall a set. isProvabilityOperator(provability_with_axiom(b, a), theory_with_axiom(d, a)))
+proof
+  fix b, d; assume h; fix a with a_set;
+  let b_a := provability_with_axiom(b, a);
+  let d_a := theory_with_axiom(d, a);
+  have values : forall c set. value(b_a, c) = value(b, code_imp(a, c)) by value_with_axiom[b, d], h, a_set;
+  have provable : forall c set. Proves(d_a, c) <--> Proves(d, code_imp(a, c)) by deduction_theorem[d], h, a_set;
+  have boxes : forall c set. isSet(value(b, c)) by box_is_set[b, d], h;
+  have sets : forall c set. isSet(value(b_a, c)) by values, boxes, a_set, code_imp_is_set;
+  have necessary : forall c set. Proves(d_a, c) --> Proves(d_a, value(b_a, c))
+  proof
+    fix c with c_set; assume c_proved;
+    let box_c := value(b, code_imp(a, c));
+    have boxed : Proves(d, box_c) by h, provable, c_proved, c_set, a_set, code_imp_is_set opening isProvabilityOperator;
+    have box_set : isSet(box_c) by boxes, a_set, c_set, code_imp_is_set;
+    have from_a : Proves(d, code_imp(a, box_c)) derived by h, boxed, a_set, box_set;
+    show by provable, from_a, box_set, values, c_set;
+  qed;
+  have distributes : forall c set. forall e set. Proves(d_a, code_imp(value(b_a, code_imp(c, e)), code_imp(value(b_a, c), value(b_a, e))))
+  proof
+    fix c with c_set, e with e_set;
+    have ce_set : isSet(code_imp(c, e)) by c_set, e_set, code_imp_is_set;
+    have implications : isSet(code_imp(a, code_imp(c, e))) /\ isSet(code_imp(a, c)) /\ isSet(code_imp(a, e)) by a_set, c_set, e_set, ce_set, code_imp_is_set;
+    let whole := code_imp(value(b, code_imp(a, code_imp(c, e))), code_imp(value(b, code_imp(a, c)), value(b, code_imp(a, e))));
+    have law : Proves(d, code_imp(code_imp(a, code_imp(c, e)), code_imp(code_imp(a, c), code_imp(a, e)))) derived by h, a_set, c_set, e_set;
+    have boxed : Proves(d, whole) by box_of_two_premises[b, d], h, implications, law;
+    have from_a : Proves(d, code_imp(a, whole)) derived by h, boxed, a_set, proves_is_set[d, whole];
+    have there : Proves(d_a, whole) by provable, from_a, proves_is_set, boxed;
+    show by there, values, c_set, e_set, ce_set;
+  qed;
+  have repeats : forall c set. Proves(d_a, code_imp(value(b_a, c), value(b_a, value(b_a, c))))
+  proof
+    fix c with c_set;
+    let box_c := value(b, code_imp(a, c));
+    have box_set : isSet(box_c) by boxes, a_set, c_set, code_imp_is_set;
+    have long_set : isSet(code_imp(a, box_c)) by a_set, box_set, code_imp_is_set;
+    let whole := code_imp(box_c, value(b, code_imp(a, box_c)));
+    have again : Proves(d, code_imp(box_c, value(b, box_c))) by h, a_set, c_set, code_imp_is_set opening isProvabilityOperator;
+    have weaker : Proves(d, code_imp(box_c, code_imp(a, box_c))) derived by h, a_set, box_set;
+    have boxed : Proves(d, code_imp(value(b, box_c), value(b, code_imp(a, box_c)))) by box_of_consequence[b, d], h, weaker, box_set, long_set;
+    have all_set : isSet(value(b, box_c)) /\ isSet(value(b, code_imp(a, box_c))) by boxes, box_set, long_set;
+    have from_a : Proves(d, code_imp(a, whole)) derived by h, again, boxed, a_set, box_set, all_set;
+    have whole_set : isSet(whole) by box_set, all_set, code_imp_is_set;
+    have there : Proves(d_a, whole) by provable, from_a, whole_set;
+    show by there, values, c_set, box_set;
+  qed;
+  show by sets, necessary, distributes, repeats opening isProvabilityOperator;
+qed;
+
+# For the fixed point p of c' := (a --> c), the formula g := (if p is provable, then c) is one of c for d with a: d proves that p is a --> g.
+theorem fixed_points_with_axiom "if b has fixed points in d, so has 'provable from a' in d with a" :
+  forall b. forall d. isProvabilityNotion(b, d) --> (forall a set. hasFixedPoints(provability_with_axiom(b, a), theory_with_axiom(d, a)))
+proof
+  fix b, d; assume notion; fix a with a_set;
+  unfold hasFixedPoints;
+  fix c with c_set;
+  let b_a := provability_with_axiom(b, a);
+  let d_a := theory_with_axiom(d, a);
+  have h : isTheory(d) /\ isProvabilityOperator(b, d) by notion opening isProvabilityNotion;
+  have provable : forall c set. Proves(d_a, c) <--> Proves(d, code_imp(a, c)) by deduction_theorem[d], h, a_set;
+  have ac_set : isSet(code_imp(a, c)) by a_set, c_set, code_imp_is_set;
+  obtain p with p_set : isSet(p), opens : Proves(d, code_imp(p, code_imp(value(b, p), code_imp(a, c)))), closes : Proves(d, code_imp(code_imp(value(b, p), code_imp(a, c)), p))
+    by notion, ac_set opening isProvabilityNotion hasFixedPoints;
+  let g := code_imp(value(b, p), c);
+  have bp_set : isSet(value(b, p)) by box_is_set[b, d], h, p_set;
+  have g_set : isSet(g) by bp_set, c_set, code_imp_is_set;
+  have ag_set : isSet(code_imp(a, g)) by a_set, g_set, code_imp_is_set;
+  let box_g := value(b, code_imp(a, g));
+  have box_g_set : isSet(box_g) by box_is_set[b, d], h, ag_set;
+  have there : Proves(d, code_imp(code_imp(a, g), p)) derived by h, closes, a_set, c_set, p_set, bp_set;
+  have here : Proves(d, code_imp(p, code_imp(a, g))) derived by h, opens, a_set, c_set, p_set, bp_set;
+  have box_there : Proves(d, code_imp(box_g, value(b, p))) by box_of_consequence[b, d], h, there, ag_set, p_set;
+  have box_here : Proves(d, code_imp(value(b, p), box_g)) by box_of_consequence[b, d], h, here, ag_set, p_set;
+  have first : Proves(d, code_imp(a, code_imp(g, code_imp(box_g, c)))) derived by h, box_there, a_set, c_set, bp_set, box_g_set;
+  have second : Proves(d, code_imp(a, code_imp(code_imp(box_g, c), g))) derived by h, box_here, a_set, c_set, bp_set, box_g_set;
+  have sides : isSet(code_imp(box_g, c)) by box_g_set, c_set, code_imp_is_set;
+  have whole : isSet(code_imp(g, code_imp(box_g, c))) /\ isSet(code_imp(code_imp(box_g, c), g)) by sides, g_set, code_imp_is_set;
+  have both : Proves(d_a, code_imp(g, code_imp(box_g, c))) /\ Proves(d_a, code_imp(code_imp(box_g, c), g)) by provable, first, second, whole;
+  have same : value(b_a, g) = box_g by value_with_axiom[b, d], h, a_set, g_set;
+  have fixed : isSet(g) /\ Proves(d_a, code_imp(g, code_imp(value(b_a, g), c))) /\ Proves(d_a, code_imp(code_imp(value(b_a, g), c), g)) by g_set, both, same;
+  show by fixed;
+qed;
+
+theorem provability_with_axiom_is_provability "a notion of provability for d gives one for d with one more axiom" :
+  forall b. forall d. isProvabilityNotion(b, d) --> (forall a set. isProvabilityNotion(provability_with_axiom(b, a), theory_with_axiom(d, a)))
+proof
+  fix b, d; assume notion; fix a with a_set;
+  have h : isTheory(d) /\ isProvabilityOperator(b, d) by notion opening isProvabilityNotion;
+  have theory : isTheory(theory_with_axiom(d, a)) by theory_with_axiom_is_theory, h, a_set;
+  show by theory, operator_with_axiom[b, d], fixed_points_with_axiom[b, d], notion, h, a_set opening isProvabilityNotion;
+qed;
+
+# e says that x is a proof of a --> falsity, which is a proof of falsity from a. By cases: if x is such a proof, a is refuted, and then everything is
+# provable from a; if not, d knows it.
+theorem own_consistency_scheme "if d recognises the proofs of a --> Bot and the other numbers, d proves of each x that it is provable from a that x is no such proof" :
+  forall b. forall d. isTheory(d) /\ isProvabilityOperator(b, d) --> (forall a set. forall e set.
+    Proves(d, code_imp(e, value(b, code_imp(a, code_bot)))) /\ Proves(d, code_imp(code_neg(e), value(b, code_neg(e)))) -->
+      Proves(d, value(provability_with_axiom(b, a), code_neg(e))))
+proof
+  fix b, d; assume h; fix a with a_set, e with e_set; assume recognised;
+  let refuted := code_imp(a, code_bot);
+  let other_e := code_imp(e, code_bot);                        # that is, code_neg(e)
+  let goal := code_imp(a, other_e);
+  have sets : isSet(refuted) /\ isSet(other_e) by a_set, e_set, code_bot_is_set, code_imp_is_set;
+  have goal_set : isSet(goal) by a_set, sets, code_imp_is_set;
+  have by_e : Proves(d, code_imp(e, value(b, refuted))) by recognised;
+  have by_other : Proves(d, code_imp(other_e, value(b, other_e))) by recognised opening code_neg;
+  have anything : Proves(d, code_imp(refuted, goal)) derived by h, a_set, e_set;
+  have keeps : Proves(d, code_imp(other_e, goal)) derived by h, a_set, e_set;
+  have one : Proves(d, code_imp(value(b, refuted), value(b, goal))) by box_of_consequence[b, d], h, anything, sets, goal_set;
+  have two : Proves(d, code_imp(value(b, other_e), value(b, goal))) by box_of_consequence[b, d], h, keeps, sets, goal_set;
+  have boxes : isSet(value(b, refuted)) /\ isSet(value(b, goal)) /\ isSet(value(b, other_e)) by box_is_set[b, d], h, sets, goal_set;
+  have result : Proves(d, value(b, goal)) derived by h, by_e, by_other, one, two, boxes, e_set;
+  have same : value(provability_with_axiom(b, a), other_e) = value(b, goal) by value_with_axiom[b, d], h, a_set, sets;
+  show by result, same opening code_neg;
+qed;

@@ -38,8 +38,7 @@ struct
       in close_def_with [z] (sub d e) (allInI z d (impE (f (allSetE same (member_set hz))) hz)) end
     val out_ = included (vd, listed_theory vp, iffE1)
     val into_ = included (listed_theory vp, vd, iffE2)
-    fun carried s h = case (concl s, concl h) of
-        (Node (_, _, [d, e]), Node (_, _, [_, c])) => impEs (at_with [] [d, e, c] (MKTDSArithmeticLaws.renamed MKTDSConsistencyTower.same_theorems)) [s, h] | _ => wrong "carried"
+    val carried = MKTDSSelectorProofs.larger_proves
     val listing_proves_consistency_scheme =         (* all p d. if p lists d: d proves its consistency scheme *)
       allIs [p, d] (impI (concl h) (carried into_ (allInE MKTDSListedProvability.listed_theory_proves_consistency_scheme hp)))
     val listing_does_not_prove_consistency =        (* all p d. if p lists d and d is consistent: d does not prove its consistency as one formula *)

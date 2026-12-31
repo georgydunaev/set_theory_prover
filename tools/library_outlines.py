@@ -381,7 +381,7 @@ class MktdsOutline(Outlines):
                 self.sources_shown[first.rpartition(".")[0]] = statement.split("\f")
                 continue
             if kind == "Def":
-                name, file, notes = second, first.rpartition(".")[0], [explained[second]] if second in explained else []
+                name, file, notes = second, first.rpartition(".")[0], re.split(r" \| (?=Example: |Counterexample: )", explained[second]) if second in explained else []
             else:
                 name, file, notes = first, self.file_of(first), [second]
             if name in self.own:
@@ -414,7 +414,9 @@ class MktdsOutline(Outlines):
             self.sources = {f"mktds/{p.stem}": p.read_text(encoding="utf-8") for p in sorted((REPO / SML).glob("mktds_*.ML"))
                             if p.stem not in ("mktds_all", "mktds_theorems")}
             # ("name", "meaning", MKTDSStructure.value): the last structure of the entry has the proof
-            entries = re.findall(r'\("(\w+)",\s*"[^"]*",([^"]*?)\)(?:,|\])', (REPO / SML / "mktds_theorems.ML").read_text(encoding="utf-8"))
+            listed = (REPO / SML / "mktds_theorems.ML").read_text(encoding="utf-8")
+            self.opened = set(re.findall(r"\bMKTDS\w+", " ".join(re.findall(r"\bopen ((?:MKTDS\w+\s+)+)", listed))))
+            entries = re.findall(r'\("(\w+)",\s*"[^"]*",([^"]*?)\)(?:,|\])', listed)
             # library.mktds belongs to the system
             self.texts = {f"mktds/{p.stem}": p.read_text(encoding="utf-8") for p in sorted((REPO / SML).glob("mktds_*.mktds"))}
             self.structures = {name: re.findall(r"\b(MKTDS\w+)\.", proof)[-1:] for name, proof in entries}
@@ -425,6 +427,8 @@ class MktdsOutline(Outlines):
             return next(name for name, text in self.sources.items() if re.search(rf"^structure {structure}\b", text, re.M))
         value = re.compile(rf"\bval (?:\([^)=]*\b{theorem}\b[^)=]*\)|{theorem}) *=")
         found = [name for name, text in self.sources.items() if value.search(text)]
+        if len(found) > 1:      # a local value of another file has the same name; the list of theorems opens the structure of this one
+            found = [name for name in found if self.opened & set(re.findall(r"^structure (\w+)", self.sources[name], re.M))]
         if len(found) != 1:
             raise SystemExit(f"library_outlines: the proof of {theorem} is in {found or 'no file'}")
         return found[0]
@@ -492,6 +496,14 @@ class MktdsOutline(Outlines):
         last = next(i for i in range(first, len(lines)) if re.match(r"qed\b", lines[i]))
         return f"{file.split('/')[1]}.html#L{first + 2}", f"L{last}"
 
+    @staticmethod
+    def folded(statement):
+        """A very long statement, such as a proof that is written out as a term, is folded behind its first line."""
+        first, _, rest = statement.partition("\n")
+        size = len(re.sub(r"\n *", " ", html.unescape(re.sub(r"<[^>]*>", "", statement))))
+        return f"  {statement}\n" if size < 3000 or not rest else (
+            f'<details class="ol-long"><summary title="Show the statement">  {first} … <span class="ol-dots">({size:,} characters)</span></summary>{rest}</details>')
+
     def section(self, library, number, name, title):
         out = [self.said(line) for line in library.comments.get(name, [])]
         for i, (kind, row, notes, statement) in enumerate(self.rows[name], 1):
@@ -504,7 +516,7 @@ class MktdsOutline(Outlines):
                     dots = f'href="{address}" data-last="{last}" title="Show the proof"'
             out.append(f'<span id="{row}"><span class="ol-num">{number}.{i} </span><span class="ol-kind ol-{kind}">{kind} </span>'
                        f'<a class="ol-name" href="{source}">{row}</a>\n' + "".join("  " + self.said(n) for n in notes) +
-                       f"  {statement_lines.lines(self.statement(statement))}\n" +
+                       f"{self.folded(statement_lines.lines(self.statement(statement)))}" +
                        (f'<span class="ol-proof">Proof. <a class="ol-dots" {dots}>(...)</a> QED.</span>\n'
                         if kind == "Thm" else "") + "</span>")
         return (f'<details class="ol-sec" open><summary class="ol-head">{number}. {html.escape(title)} ({len(self.rows[name])})</summary>' +

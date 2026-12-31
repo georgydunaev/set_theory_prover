@@ -140,29 +140,7 @@ proof
   show by r, b_set;
 qed;
 """, None),
-    # the theorem of Loeb, as a longer example; mktds_selector_proofs.ML proves it in Standard ML
-    "coded_loeb.mktds": (CODED + 'use "mktds/mktds_selector_proofs.ML";\n' + """theorem loeb_example "what d proves from its own provability, d proves" :
-  forall b. forall d. forall a set. isTheory(d) /\\ isProvabilityOperator(b, d) /\\ hasFixedPoints(b, d) --> Proves(d, code_imp(value(b, a), a)) --> Proves(d, a)
-proof
-  fix b, d, a with a_set;
-  assume h : isTheory(d) /\\ isProvabilityOperator(b, d) /\\ hasFixedPoints(b, d);
-  assume reflects;
-  # the laws of the operator, by its definition
-  have formulas : forall c set. isSet(value(b, c)) by h opening isProvabilityOperator;
-  have necessary : forall c set. Proves(d, c) --> Proves(d, value(b, c)) by h opening isProvabilityOperator;
-  have distributes : forall c set. forall e set. Proves(d, code_imp(value(b, code_imp(c, e)), code_imp(value(b, c), value(b, e)))) by h opening isProvabilityOperator;
-  have repeats : forall c set. Proves(d, code_imp(value(b, c), value(b, value(b, c)))) by h opening isProvabilityOperator;
-  obtain g with g_set : isSet(g), opens : Proves(d, code_imp(g, code_imp(value(b, g), a))), closes : Proves(d, code_imp(code_imp(value(b, g), a), g))
-    by h, a_set opening hasFixedPoints;
-  let box_g := value(b, g);
-  have in_box : Proves(d, value(b, code_imp(g, code_imp(box_g, a)))) by necessary, opens, proves_is_set;
-  have g_gives_a : Proves(d, code_imp(box_g, a))
-    derived by h, reflects, in_box, distributes[g, code_imp(box_g, a)], distributes[box_g, a], repeats[g], formulas, a_set, g_set;
-  have g_holds : Proves(d, g) derived by h, closes, g_gives_a, formulas, a_set, g_set;
-  have box_g_holds : Proves(d, box_g) by necessary, g_holds, g_set;
-  show derived by h, g_gives_a, box_g_holds, formulas, a_set, g_set;
-qed;
-""", None),
+    # longer examples: program/mktds/mktds_provability_logic.mktds
     "coded_converse.mktds": (CODED + 'theorem c1 "" : forall d. forall a set. forall b set. isTheory(d) /\\ Proves(d, code_imp(a, b)) --> Proves(d, code_imp(b, a)) '
                              'proof fix d, a with a_set, b with b_set; assume h; show derived by h, a_set, b_set; qed;', "code_imp(b, a) is no consequence"),
     "coded_other.mktds": (CODED + 'theorem c2 "" : forall d. forall e. forall a. isTheory(d) /\\ Proves(e, a) --> Proves(d, a) '

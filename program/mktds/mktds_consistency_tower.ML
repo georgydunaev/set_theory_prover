@@ -48,12 +48,7 @@ struct
            (allInI n omega (allSetI a th)) end
 
     (* ---- the same members, the same theorems ---- *)
-    val same_theorems =             (* all classes d e. if d is included in e, e proves what d proves *)
-      let val (d, e) = (V "d", V "e'") val (vd, ve) = (Var d, Var e)
-          val (h, s) = (assume (proves vd vc), assume (sub vd ve))
-      in allIs [d, e, c] (impIs [concl s, concl h] (with_proof h (fn (w, p) => proves_intro (impEs (at_with [] [Var w, vc, vd, ve] (renamed SP.more_axioms)) [s, p])))) end
-    fun carried s h = case (concl s, concl h) of
-        (Node (_, _, [d, e]), Node (_, _, [_, c])) => impEs (at_with [] [d, e, c] same_theorems) [s, h] | _ => raise MKTDS "carried"
+    val carried = SP.larger_proves
     fun included t u f = let val z = fresh () in close_def_with [z] (sub t u) (allInI z t (f (assume (mem (Var z) t)))) end
     fun out_member h = A.out_of h
     (* a in trees, c a set: to prove c from "a, and PA with a is consistent" is to prove it from the two *)
@@ -75,9 +70,6 @@ struct
     val stage_is_extension =
       let
         fun p n = conj (sy "isTheory" [stage n]) (all_set c (iff (proves (stage n) vc) (shows (oimp (iterated n) vc))))
-        fun theory_of (hs, s) = case (concl hs, concl s) of            (* a class that includes a theory is a theory *)
-            (Node (_, _, [t]), Node (_, _, [_, u])) => close_def_with [] (sy "isTheory" [u]) (included propositional u (fn h => allInE (open_def s) (allInE (open_def (open_def hs)) h)))
-          | _ => raise MKTDS "theory_of"
         val always = oimp code_bot code_bot
         val base =
           let
@@ -89,7 +81,7 @@ struct
             val th1 = move (fn w => shows (oimp w vc)) (sym iteration_begins) th1
             val h2' = move (fn w => shows (oimp w vc)) iteration_begins h2
             val th2 = carried up (A.in_pa [sc] vc (App (Known h2', Lam (code_bot, Hyp code_bot))))
-          in andI2 (theory_of (A.arithmetic_is_theory, up)) (allSetI c (iffI (impI (concl h1) th1) (impI (concl h2) th2))) end
+          in andI2 (SP.larger_is_theory up A.arithmetic_is_theory) (allSetI c (iffI (impI (concl h1) th1) (impI (concl h2) th2))) end
         fun step hn' hp =
           let
             val n = element hn'
@@ -102,7 +94,7 @@ struct
             val down = included t' whole (fn h => A.into_class (element h, whole) (set_of h) (by [impE (iffE1 (allSetE members_ (set_of h))) h]))
             val up = included whole t' (fn h => impE (iffE2 (allSetE members_ (set_of h))) (out_member h))
             val (t_theory, so_far) = (andE1 hp, andE2 hp)
-            val theory_ = theory_of (impE (at_with [] [t, con] theory_with_axiom_is_theory) t_theory, up)
+            val theory_ = SP.larger_is_theory up (impE (at_with [] [t, con] theory_with_axiom_is_theory) t_theory)
             val from_axiom = at_with [s_con, sc] [con, vc] (impE (at_with [] [t] deduction_theorem) t_theory)
             val from_a = allSetE so_far (is_set [s_con, sc] (oimp con vc))
             val both = allSetE (allInE (renamed two_axioms) a_tree) sc

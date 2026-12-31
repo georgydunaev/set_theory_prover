@@ -110,12 +110,12 @@ def main(arguments=None):
 
     def say(text):
         print("%5d s  %s" % (time.time() - started, text), flush=True)
-    library, theorems = options.upto
+    library, theorems = options.upto            # mktds_theory_files.ML is loaded first, because FILE may be a .mktds file
     parts = Parts()
     try:
         program = options.checker or obt_checkers.compile_checker("mktds_checker", folder)
         if not options.planned:
-            poly(LOAD + 'val finish = MKTDSProofParts.plan "%s";\nval _ = use "%s";\nval _ = finish %s %d;\n' % (folder, library, theorems, options.size),
+            poly(LOAD + 'val finish = MKTDSProofParts.plan "%s";\nval _ = use "mktds/mktds_theory_files.ML";\nval _ = use "%s";\nval _ = finish %s %d;\n' % (folder, library, theorems, options.size),
                  lambda line: say(line.strip()) if line.startswith("steps ") else None)
         with open(os.path.join(folder, "plan.bin"), "rb") as f:
             count = len(re.findall(rb"[\x04-\x07]", f.read()))
@@ -158,7 +158,7 @@ def main(arguments=None):
                 if line.startswith("part "):
                     running.append(pool.submit(run, int(line.split()[1])))
                     accept(wait=False)
-            poly(LOAD + 'val finish = MKTDSProofParts.write_parts "%s";\nval _ = use "%s";\nval _ = finish ();\n' % (folder, library), on_line)
+            poly(LOAD + 'val finish = MKTDSProofParts.write_parts "%s";\nval _ = use "mktds/mktds_theory_files.ML";\nval _ = use "%s";\nval _ = finish ();\n' % (folder, library), on_line)
             if len(running) != count:
                 raise RuntimeError("%d parts were written, not %d" % (len(running), count))
             accept(wait=True)
