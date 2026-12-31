@@ -39,7 +39,7 @@ Section (em : ExcludedMiddle) (E : InnerProductSpace) (rpart ipart : (Pi (z : (r
 open inner_signs E ;
 let H := (normedFrom E n nq) ;
 let ig := (real_part_form E rpart ipart join p n nq) ;
-let x \Scaling_H y := (scaled H x y) ;
+let (x : Real) \Scaling_H (y : Vec) := (scaled H x y) ;
 let x -_H y := (gadd (vecs H) x (gneg (vecs H) y)) ;
 Section (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (G : Relation E) (s : SelfAdjointGraph E G) (dense : DenseDomain E G) (q : PositiveGraph E G) (V : Operator E) (sV : SymmetricOperator E V)
     (M : Real) (M0 : 0_R <=_R M) (v : BoundedBy Reals H H V M) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) (P T : (Pi (t : Real) -> Operator E)) (gP : IsSymmetricSemigroup E n nq G P)
