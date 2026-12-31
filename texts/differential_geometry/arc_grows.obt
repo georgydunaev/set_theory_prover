@@ -280,6 +280,7 @@ Schema arcs_in_one : Or (HasLoop K M) (GrowsOver K M lo hi f a b (pointsOn K M g
   (or_elim (HasLoop K M) (GrowsOver K M lo hi f a b (fn (p : pt M) => Or ((pointsOn K M f a b) p)
     (Exists (t : Scalar) * Both (Both (t0 <= t) (t < d)) (Id (pt M) (g t) p)))) (Or (HasLoop K M) (GrowsOver K M lo hi f a b (pointsOn K M g c d)))
     (k. (or_left (HasLoop K M) (GrowsOver K M lo hi f a b (pointsOn K M g c d)) k))
-    (k. (exists_elim (f1. j. (exists_elim (a1. j. (exists_elim (b1. j. (backward_too em K complete M hM uc con lo hi f a b F la bh g c d G t0 i u f1 a1 b1 j)) j)) j)) k))
+    (k. (exists_elim (f1. j. (exists_elim (a1. j. (exists_elim (b1. j.
+      (backward_too em K complete M hM uc con lo hi f a b F la bh g c d G t0 i u f1 a1 b1 j)) j)) j)) k))
     (grows_forward em K complete M hM uc con lo hi f a b F la bh g c d G t0 i u)) ;
 End ;
