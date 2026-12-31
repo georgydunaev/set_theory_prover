@@ -12,7 +12,7 @@
 #   flat_at_critical      a function of the class C^2 is flat at its critical points
 #   sard_on_line          the critical values of f are a null set, for f of the class C^2 on W
 #
-# Compared with the notes: they have smooth maps between manifolds of any dimensions and refer to [M65] for the proof. Null sets are those of the integral on the
+# Compared with the notes: they have smooth maps between manifolds of any dimensions and refer to [M65] for the proof. The case dim M < dim R is in sard_small_dimension.obt. Null sets are those of the integral on the
 # line (IsNull, integration/base.obt). Premises: excluded middle, the supremum law, and countable choice for sequences of functions, for the union of the null sets.
 use "../integration/refined_cover.obt";
 use "../integration/high_tent.obt";
