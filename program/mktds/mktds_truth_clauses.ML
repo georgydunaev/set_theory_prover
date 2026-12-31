@@ -41,7 +41,7 @@ struct
       in F.iff_trans th (iffI out back) end) :: !R.atoms
 
     (* ---- a fixed theorem for all points ----
-       q is "for all points x1 ... xn, if p1, ..., pk, then c": prove gets the points and the |- pi, and gives c *)
+       q is "for all points x1 ... xn, if p1, ..., pk, then c": prove gets the points and the |- pi, and gives c. |- q *)
     fun for_points prove q =
       let
         fun go hs q = case q of
@@ -50,7 +50,7 @@ struct
         and premises hs ps q = case q of
             Node ("Imp", _, [p, q]) => impI p (premises hs (ps @ [assume p]) q)
           | _ => renamed_to q (prove (hs, ps) q)
-      in go [] q end
+      in renamed_to q (go [] q) end
     val entry_term = List.map (fn x => S.in_ x S.terms_)
     (* the statement for the variables xs, from the formula c of n terms and the proof for the points *)
     fun clause xs c prove =
