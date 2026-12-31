@@ -491,6 +491,9 @@ functional_analysis/model_products | Inner products of two such maps
 functional_analysis/peak_weights | Weights that gather at a point
 functional_analysis/curve_moments | Curves whose moments lie in a subspace
 functional_analysis/orthogonal_to_averages | Only 0 is orthogonal to all averages of f(Q) U(t) g(Q) z
+functional_analysis/unit_function | A Lipschitz function f with compact support and the integral 1 of f^2
+functional_analysis/model_map_space | Sums and multiples of model maps
+functional_analysis/model_basis | Orthogonal ranges of model maps, with only 0 orthogonal to all
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
