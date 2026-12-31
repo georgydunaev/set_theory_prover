@@ -1,7 +1,7 @@
 # Plan 19: programs written as theory files run faster
 
 Asked by the operator on 2026-12-31: how long do our programs run, compared with those written in the usual way, and what can be done?
-State: measured, nothing built. Steps 3 and 4 wait for a decision, see "Decision".
+State: measured, step 1 built. Steps 3 and 4 wait for a decision, see "Decision".
 
 ## Result
 
@@ -65,7 +65,7 @@ The cheapest first. Tokens are guesses for the output of one session.
 
 | Step | What | Gain | Added to what is trusted | Tokens |
 |---|---|---|---|---|
-| 1 | Start our programs made by Poly/ML with `--minheap 500` (`tools/obt_checkers.py`, `tools/file_commands.py`) | 1.1 to 1.7 times, 500 MB of memory | nothing | 3,000 |
+| 1 | Done: `tools/obt_checkers.py` starts a checker with `--minheap 500` when the proofs are long | 1.1 to 1.3 times by the clock (BASE, MKTD2, MKTD3); 500 MB to 1.5 GB of memory | nothing | |
 | 2 | Make a new name one string at once (`fresh`, `beforePercent` in `obt_type_checker.obt`) | about 1.15 times after step 4 | nothing: the rules are checked as before | 5,000 |
 | 3 | `ite`, `andb`, `orb` as `if`, and no cell for an argument that the called function looks at first. In both extractors | 1.5 times alone, 2.8 times with step 4 | about 100 lines of the extractor. The order of computation stays | 25,000 |
 | 4 | The typed translation as the usual one: repair the two faults, and write it in `obt_type_checker.obt` too, so that the fixpoint stays | 2 to 3 times | 560 lines of SML take the place of part of 400, and more runtime. In return the SML compiler finds many mistakes of the translation, because the text has types | 100,000 |
