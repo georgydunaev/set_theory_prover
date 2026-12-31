@@ -174,12 +174,7 @@ Schema line_sum_axis_slopes (Q0 : 0 <= Q) (ov : IsOneVariable K E Nat a i f) : H
       <= |s| * (Q + P) by fmul_le fabs_nonneg (fle_add_nonneg (fall_bound_nonneg em complete r md b cl)) = |s| * (P + Q) by algebra))
     (ov j)) ;
 Schema line_sum_continuous (Q0 : 0 <= Q) (ov : IsOneVariable K E Nat a i f) (al : IsAxisLipschitz K E a) : IsContinuousMap K E Line H :=
-  (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => exists_elim (q. j. norm_within_intro (fst j) (fn (y : Vec E) (l : |y -_E x|_E < q) => fle_lt_trans
-      (calc |H y - H x| <= (P + Q) * |y -_E x|_E by al H (P + Q) (fadd_nonneg (fall_bound_nonneg em complete r md b cl) Q0)
-          (line_sum_axis_slopes em complete r md b cl hs bs Q0 ov) y x
-        <= (P + Q) * q by fmul_le (fadd_nonneg (fall_bound_nonneg em complete r md b cl) Q0) (fst l) <= half * e by snd j)
-      (flt_eq refl fhalf_sum (fabove (half * e) (fhalf_of_pos e0)))))
-    (short_enough (fadd_nonneg (fall_bound_nonneg em complete r md b cl) Q0) (fhalf_of_pos e0))) ;
+  (axis_slopes_continuous al (fadd_nonneg (fall_bound_nonneg em complete r md b cl) Q0) (line_sum_axis_slopes em complete r md b cl hs bs Q0 ov)) ;
 End ;
 
 # ---- the integral over the space ----

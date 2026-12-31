@@ -55,7 +55,8 @@ Schema step_quotient_size (C : Scalar) (n : Nat) (t : Vec E) (b : (Forall (r : S
       (transport (z. |f (t +_E (halvings K n) \Scaling_E a) - z| <= halvings K n * C) (value_after_no_step em complete w cc un uc ti sl t)
         (transport (z. |f (t +_E (halvings K n) \Scaling_E a) - f (t +_E 0 \Scaling_E a)| <= z * C) (calc halvings K n - 0 = halvings K n by algebra)
           (flat_bound em K Line complete (fn (s : Scalar) => g ((lineThrough K E t a) s)) (fn (s : Scalar) => f ((lineThrough K E t a) s)) C 0 (halvings K n)
-            (fst (halving_positive K n)) ((sl t) 0 (halvings K n)) (fn (r : Scalar) (l : 0 <= r) (m : r <= halvings K n) => b r l (fle_trans m halving_below_one)))))
+            (fst (halving_positive K n)) ((sl t) 0 (halvings K n)) (fn (r : Scalar) (l : 0 <= r) (m : r <= halvings K n) => b r l
+              (fle_trans m halving_below_one)))))
     = C by undone_factor (fpos_ne_zero halving_positive)) ;
 Schema step_quotient_near (t : Vec E) (e d : Scalar) (n : Nat)
   (h : Both (0 < d) (SlopeNear K Line (fn (s : Scalar) => f ((lineThrough K E t a) s)) 0 1 (g ((lineThrough K E t a) 0)) e 0 d))
