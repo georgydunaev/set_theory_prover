@@ -456,6 +456,13 @@ struct
           | NONE => parts core
     in before_ ^ shown ^ after end
 
+  (* [WHY] phi, psi, ... are the ASCII forms of the formula variables, and the parser reads them so. A variable whose name in the
+     tree is this ASCII form is therefore written in LaTeX as the same letter; set as a word it would be a product of letters. *)
+  fun formula_letter name =
+    let fun is_letter (glyph, ascii) =
+          ascii = name andalso (case sign_of glyph of SOME (href, _, _) => href = "symbols/formula-metavariables.html" | NONE => false)
+    in case List.find is_letter AnsiiParser.signsInAscii of SOME (glyph, _) => glyph | NONE => name end
+
   (* the text between the marks, changed by f *)
   fun map_text f s =
     let fun piece s =
@@ -477,7 +484,7 @@ struct
           | RuleOpen => cut ^ "o" | RuleComma => cut ^ "c" | RuleBar => cut ^ "b" | RuleClose => cut ^ "e"
           | NoPremise => ""
           | Occurrence (PrintOccurrence.Named _) => latex_text text
-          | _ => DisplayName.latex latex_text text
+          | _ => DisplayName.latex (latex_text o formula_letter) text
       val shown = OccurrenceText.expand items token (map_text (String.translate latex_char o strip_ansi) body)
       fun segment "" = ""
         | segment s = (case String.sub (s, 0) of #"o" => "\\dfrac{" | #"c" => " \\quad " | #"b" => "}{" | _ => "}") ^

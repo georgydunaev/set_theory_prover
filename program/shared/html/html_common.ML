@@ -1097,6 +1097,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("Fresh",          "symbols/fresh-pred.html", "Variable freshness predicate symbol (Fresh)", "\\mathrm{Fresh}"),
   ("Name",           "symbols/name-sort.html", "Syntactic variable-name sort (Name)", "\\mathsf{Name}"),
   ("Bool",           "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool)", "\\mathsf{Bool}"),
+  (* [WHY] the printer of the pedestal writes this name of Bool (UTruth); in LaTeX it is Bool, as NOTATION.txt says *)
+  ("Truth",          "symbols/bool-sort.html", "Semantic Boolean truth-value type (Bool); the pedestal calls it Truth", "\\mathsf{Bool}"),
   ("true",           "symbols/bool-true.html", "Boolean truth value (true : Bool, distinct from the formula Verum T / top and the proposition True)", "\\mathsf{true}"),
   ("false",          "symbols/bool-false.html", "Boolean falsity value (false : Bool, distinct from the formula Falsum F / bottom and the proposition False)", "\\mathsf{false}"),
   ("Unit",           "symbols/unit-type.html", ("Data type Unit of " ^ nameMKTD3 ^ ", Sum(True, False), with one element"), "\\mathsf{Unit}"),
