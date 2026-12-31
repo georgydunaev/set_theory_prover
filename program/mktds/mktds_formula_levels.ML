@@ -303,5 +303,66 @@ struct
       in allInI x' whole (allInE th (move (mem (Var x')) e h)) end
     fun sigma_induction hn p on_core on_more = blocks_induction (sigma_by_blocks, some_induction, sigma) hn p on_core on_more
     fun pi_induction hn p on_core on_more = blocks_induction (pi_by_blocks, all_induction, pi) hn p on_core on_more
+
+    (* ---- given formulas ----
+       hs: theorems for the parts that are not opened: |- y in plain_names, |- t in plain_terms, |- c in bounded_formulas, |- not y = z, |- NotFreeIn(y, t).
+       [WHY] A theorem without hypotheses is kept: the same parts come again and again in a large formula. *)
+    val kept = ref [] : (expr * thm) list ref
+    fun found hs p = List.find (fn h => concl h = p) hs
+    fun once hs p prove = case found hs p of
+        SOME h => h
+      | NONE => (case List.find (fn (q, _) => q = p) (!kept) of
+          SOME (_, th) => th
+        | NONE => let val th = prove () in (if null (hyps th) then kept := (p, th) :: !kept else (); th) end)
+    fun plain_name_of hs y = case found hs (mem y plain) of SOME h => h | NONE => R.is_plain y
+    fun names_apart hs (y, z) = case (found hs (neg (eq y z)), found hs (neg (eq z y))) of
+        (SOME h, _) => h | (_, SOME h) => notI (eq y z) (notE h (sym (assume (eq y z)))) | _ => F.apart y z
+    fun by_its_definition p u prove = let val e = R.definition u in move p (sym e) (prove (definiens e)) end
+    fun plain_term_of hs t = once hs (mem t plain_terms) (fn () =>
+      let
+        fun two make (a, b) =
+          let val ((ta, pa), (tb, pb)) = (plain_term_parts (plain_term_of hs a), plain_term_parts (plain_term_of hs b))
+          in plain_term (make ta tb) (R.over [pa, pb] t) end
+      in case t of
+          Node ("code_var", _, [y]) => let val hy = plain_name_of hs y in plain_term (A.variable_term (#1 (R.plain_name hy))) (plain_variable hy) end
+        | Node ("pa_zero", _, _) => plain_term A.zero_term (R.over [] t)
+        | Node ("pa_succ", _, [a]) => let val (ta, pa) = plain_term_parts (plain_term_of hs a) in plain_term (A.succ_term ta) (R.over [pa] t) end
+        | Node ("pa_plus", _, [a, b]) => two A.plus_term (a, b)
+        | Node ("pa_times", _, [a, b]) => two A.times_term (a, b)
+        | Node _ => by_its_definition (fn w => mem w plain_terms) t (plain_term_of hs)
+        | _ => raise MKTDS "plain_term_of" end)
+    fun absent_from hs z t = once hs (not_free z t) (fn () =>
+      let val sets = List.mapPartial (fn h => case concl h of Node ("In", _, _) => SOME (set_of h) | _ => NONE) hs
+      in case t of
+          Node ("code_var", _, [y]) => MKTDSArithmeticEquations.given sets (#not_free (MKTDSSideConditions.prover [names_apart hs (z, y)]) z t)
+        | Node (f, _, us) => (case SOME (#2 (F.lemma f)) handle MKTDS _ => NONE of
+              SOME th => impEs (at_with (List.map (is_set sets) (z :: us)) (z :: us) th) (List.map (absent_from hs z) us)
+            | NONE => by_its_definition (not_free z) t (absent_from hs z))
+        | _ => raise MKTDS "absent_from" end)
+    (* |- u in bounded_formulas: a symbol other than those of the clauses is opened *)
+    fun bounded_of hs u = once hs (mem u bounded) (fn () => case u of
+        Node ("code_bot", _, _) => bot_is_bounded
+      | Node ("pa_eq", _, [a, b]) => equation_is_bounded (plain_term_of hs a, plain_term_of hs b)
+      | Node ("code_imp", _, [a, b]) => implication_is_bounded (bounded_of hs a, bounded_of hs b)
+      | Node ("bounded_all", _, [y, z, t, c]) =>
+          let val (hy, hz) = (plain_name_of hs y, plain_name_of hs z)
+          in bounded_all_is_bounded (hy, hz, bound (hy, hz, names_apart hs (y, z), plain_term_of hs t, absent_from hs y t, absent_from hs z t), bounded_of hs c) end
+      | Node ("code_forall", _, _) => raise MKTDS "bounded_of: a quantifier without a bound"
+      | Node _ => by_its_definition (fn w => mem w bounded) u (bounded_of hs)
+      | _ => raise MKTDS "bounded_of")
+    (* |- u in sigma_formulas(1): quantifiers "for some" before a bounded formula *)
+    fun sigma_one_of hs u =
+      let
+        val l = pi zero
+        val e = allInE sigma_goes_on W.zero_natural
+        fun bounded_part u = from_some l (move (mem u) (sym pi_begins) (bounded_of hs u))
+        fun go u = case found hs (mem u (sigma (next zero))) of
+            SOME h => move (mem u) e h
+          | NONE => (case u of
+              Node ("code_exists", _, [y, c]) => some_more l (plain_name_of hs y, go c)
+            | Node (f, _, _) => if member f [F.bounded_all, F.bounded_ex, "code_imp", "code_neg", "code_and", "code_or", "code_bot", "pa_eq"] then bounded_part u
+                                else by_its_definition (fn w => mem w (by_some l)) u go
+            | _ => bounded_part u)
+      in move (mem u) (sym e) (go u) end
   end
 end;
