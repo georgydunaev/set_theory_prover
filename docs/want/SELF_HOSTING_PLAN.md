@@ -58,7 +58,7 @@ refuses broken proofs; a test with random proofs compares its verdicts with thos
 | MKTD1A | done: `mktd1a_checker.obt` (`mktd1a_checker.obt.dev.md`), all definitions, axioms and theorems, 3 minutes; proved correct: `mktd1a_checker_correct.obt` |
 | NBGT | done: `nbgt_checker.obt` (`nbgt_checker.obt.dev.md`), all axioms and theorems, 1 second; proved correct: `nbgt_checker_correct.obt` |
 | MKTD2 | done: `mktd2_checker.obt` (`mktd2_checker.obt.dev.md`), the machine of MKTD3 with the strict rules, all definitions, axioms and theorems, 13 seconds; proved correct, also for the strict rules: `mktd2_checker_correct.obt` |
-| MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs is left out, because it is too large; proved correct: `mktds_checker_correct.obt` |
+| MKTDS | done: `mktds_checker.obt` (`mktds_checker.obt.dev.md`), all definitions, axioms, theorem schemes and theorems of the system, half a minute; the library of selector proofs in parts, TIME_; proved correct: `mktds_checker_correct.obt` |
 
 All six checkers are proved correct. What each proof says and what it does not say: the `.dev.md` files.
 

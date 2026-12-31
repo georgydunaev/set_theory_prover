@@ -98,7 +98,7 @@ def main(arguments=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--upto", nargs=2, metavar=("FILE", "EXPRESSION"), default=(LIBRARY, THEOREMS))
     parser.add_argument("--size", type=int, default=1000000)
-    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--keep", metavar="DIR")
     parser.add_argument("--checker", metavar="PROGRAM", help="a compiled checker")
     options = parser.parse_args(arguments)
@@ -123,8 +123,11 @@ def main(arguments=None):
         def run(number):
             here = os.path.join(folder, str(number))
             begin = time.time()
+            # [WHY] Only 1 GB is needed, but Poly/ML takes what it may have, and several checkers run at once beside the export. One thread for the
+            # garbage collection each, because the processors have the other parts to do.
+            heap = ["--minheap", "500", "--maxheap", "1500", "--gcthreads", "1"]
             with open(os.path.join(here, "proofs.txt")) as f, open(os.path.join(here, "printed.txt"), "w") as out:
-                r = subprocess.run([program, "--minheap", "500", "--maxheap", "4000"], stdin=f, stdout=out, stderr=subprocess.PIPE, text=True)
+                r = subprocess.run([program, *heap], stdin=f, stdout=out, stderr=subprocess.PIPE, text=True)
                 if r.returncode != 0:
                     out.write("error: " + r.stderr[-1000:] + "\n")
             size = os.path.getsize(os.path.join(here, "proofs.txt"))
