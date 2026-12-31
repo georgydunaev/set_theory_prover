@@ -5,7 +5,8 @@
 the file. program/obt/obt_files.ML checks a file after the statements of the files it uses.
 
 [WHY] A verdict is kept under a hash of the type checker, of the program that runs it, of the version of Poly/ML and
-of every text that the check read, so it is the verdict of exactly this check. `fresh` ignores what is kept. The type
+of every text that the check read, so it is the verdict of exactly this check. Of a used file the check reads
+only what `without_proofs` leaves, so a new proof or comment there forgets no verdict but that of the file itself. `fresh` ignores what is kept. The type
 checker and the texts are read once and passed on as read: a file that changes meanwhile does not get the verdict of
 its old text. The hash is no signature (decision systems/signed-verdicts): it finds changes, not forgeries.
 """
@@ -70,11 +71,41 @@ def assumed_constants(text):
     return found
 
 
+PIECE = re.compile(r'"(?:[^"\\\n]|\\.)*"|#[^\n]*|[ \t\n\v\f\r]+|:=|;|[^"#\s:;]+|.', re.S)
+PROVED = ("Thm", "Schema", "abbrevPrf")
+
+
+def without_proofs(text):
+    """What a file that uses `text` sees of it: no comments, and `0` in the place of each proof. Everything else stays: statements,
+    rules, definitions with their bodies, labels, the names and the order of the blocks.
+    [WHY] ObtFiles.useFile puts away the proofs that it reads (`withoutProof`), so any term may stand there. A `;` stands only at
+    the end of a statement, and `:=` only before a proof or the body of a definition, never inside a term. The type checker
+    gets this text, not the whole one: so a mistake here cannot leave a verdict standing that a new check would not give."""
+    kept, word, proof, gap = [], None, False, False    # word: the first one of the block
+    for piece in PIECE.findall(text):
+        if piece[0] in "# \t\n\v\f\r":
+            gap = True
+            continue
+        if piece == ";":
+            word, proof = None, False
+        elif proof:
+            continue
+        elif word is None:
+            word = piece
+        kept.append(" " + piece if gap else piece)
+        gap = False
+        if piece == ":=" and word in PROVED:
+            kept.append(" 0")
+            proof = gap = True
+    return "".join(kept)
+
+
 class Files:
     """Theory files, each read once."""
 
     def __init__(self):
         self.texts = {}       # path -> what the type checker reads: without `use` lines, local notation written out
+        self.seen = {}        # path -> what the type checker reads of it when another file uses it
         self.notations = {}   # path -> its Notation blocks
         self.symbols = {}     # path -> the names that its blocks declare
         self.direct = {}
@@ -93,6 +124,10 @@ class Files:
         """What decides a verdict besides the texts. [WHY] No commit: it changes with every other file, and does not show an edit."""
         return [*self.checker, content(DRIVER), poly_version().encode()]
 
+    def read(self, path):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+
     def closure(self, path, above=()):
         """The files that `path` uses, directly or not, each after those it uses; then `path`."""
         path = os.path.realpath(path)
@@ -103,8 +138,7 @@ class Files:
         text = None
         if path not in self.texts:
             try:
-                with open(path, encoding="utf-8") as f:
-                    names, text = split(f.read(), path)
+                names, text = split(self.read(path), path)
             except OSError as e:
                 raise UseError(f"{path}: {e.strerror}" + (f" (used by {above[-1]})" if above else "")) from e
             self.direct[path] = [os.path.join(os.path.dirname(path), name) for name in names]
@@ -126,11 +160,16 @@ class Files:
         """One text without `use` lines: the files that `path` uses, then `path`."""
         return "\n".join(self.texts[p] for p in self.closure(path))
 
+    def seen_by_users(self, path):
+        if path not in self.seen:
+            self.seen[path] = without_proofs(self.texts[path])
+        return self.seen[path]
+
     def key(self, path):
         path = os.path.realpath(path)
         if path not in self.keys:
             digest = hashlib.sha256()
-            for part in self.system + [self.texts[p].encode() for p in self.closure(path)]:
+            for part in self.system + [text.encode() for text in [*map(self.seen_by_users, self.closure(path)[:-1]), self.texts[path]]]:
                 digest.update(len(part).to_bytes(8, "big") + part)
             self.keys[path] = digest.hexdigest()
         return self.keys[path]

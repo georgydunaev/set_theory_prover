@@ -85,6 +85,10 @@ class TestTheoryFiles(unittest.TestCase):
     def path(self, name):
         return os.path.join(self.dir, name)
 
+    def write(self, name, text):
+        with open(self.path(name), "w", encoding="utf-8") as f:
+            f.write(text)
+
     def verdicts(self, name, **options):
         blocks = theory_check.obt_verdicts(self.path(name), **options)
         self.assertIsNotNone(blocks)
@@ -165,6 +169,51 @@ class TestTheoryFiles(unittest.TestCase):
                 with open(self.path("nat.obt"), "w", encoding="utf-8") as f:
                     f.write(NAT)
             self.assertEqual(len(checked), 4)  # every file stands on nat.obt
+
+    def test_only_what_a_file_sees_of_another_makes_it_be_checked_again(self):
+        base = ('use "nat.obt";\nabbrevTerm three : Nat := 3 ;\nThm same : (Pi (x : Nat) -> (Id Nat x x)) := (fn (x : Nat) => (refl x)) ;\n'
+                'Const k k : Nat ; Computation k =COMP= 3 : Nat ; End ;\nabbrevPrf zero : (Id Nat 0 0) := (refl 0) ;\n'
+                'Schema self (A : type) (x : A) : (Id A x x) := (refl x) ;\n')
+        user = 'use "edited.obt";\nThm t : (Id Nat three k) := (self Nat 3) ;\nThm u : (Id Nat 0 0) := zero ;\n'
+        # an edit of edited.obt; is its user checked again; the problem of the user then
+        edits = [("# a comment ; Thm no : := \"\n" + base, False, None),
+                 (base.replace("(fn (x : Nat) => (refl x))", "(fn (y : Nat) =>  (refl y))"), False, None),    # a proof of a Thm
+                 (base.replace(":= (refl 0)", ":= (self' Nat 0)"), False, "zero is rejected"),    # a wrong proof of an abbrevPrf
+                 (base.replace(":= (refl x) ;", ":= (refl (x) ;"), False, "is rejected"),    # a proof that cannot be read
+                 (base.replace("three : Nat := 3", "three : Nat := 2"), True, "is not"),    # the body of a definition
+                 (base.replace("three : Nat := 3", "three : Nat := (succ 2)"), True, None),
+                 (base.replace("k =COMP= 3", "k =COMP= 4"), True, "is not"),    # a computation rule
+                 (base.replace("zero : (Id Nat 0 0) := (refl 0)", "zero : (Id Nat 1 1) := (refl 1)"), True, "expected (Id Nat 0 0)"),    # a statement
+                 (base.replace("(A : type) (x : A)", "(A : type) (y : A)").replace("(Id A x x) := (refl x)", "(Id A y y) := (refl y)"), True, None),
+                 (base.replace("Thm same", "Thm other"), True, None),    # a name
+                 (base.replace("abbrevPrf zero", "Thm zero"), True, None),
+                 (base.replace(":= (refl 0) ;", ";").replace("abbrevPrf zero", "Axm zero"), True, None),    # a theorem becomes an axiom
+                 ("\n".join(base.split("\n")[:1] + base.split("\n")[2:5] + base.split("\n")[1:2] + base.split("\n")[5:]), True, None)]    # the order
+        for name, text in (("edited.obt", base), ("user.obt", user)):
+            self.write(name, text)
+            self.addCleanup(os.remove, self.path(name))
+        self.assertEqual(self.problems("user.obt"), [])
+        before = theory_files.Files().key(self.path("user.obt"))
+        for text, again, problem in edits:
+            with self.subTest(text):
+                self.assertNotEqual(text, base)
+                self.write("edited.obt", text)
+                self.assertEqual(theory_files.Files().key(self.path("user.obt")) != before, again)
+                kept = [b["problem"] for b in self.verdicts("user.obt", recheck=False) if b["problem"]]
+                self.assertEqual(kept, [b["problem"] for b in self.verdicts("user.obt", fresh=True) if b["problem"]])
+                self.assertTrue(any(problem in p for p in kept) if problem else not kept, kept)
+        # local notation is written out in the file that opens it, so a new meaning of a sign changes the text of the user itself
+        sign = 'use "nat.obt";\nNotation Signs ;\n  let two := %s ;\nEnd ;\n'
+        self.write("edited.obt", sign % "2")
+        self.write("user.obt", 'use "edited.obt";\nSection ;\nopen Signs ;\nThm t : (Id Nat two 2) := (refl 2) ;\nEnd ;\n')
+        self.assertEqual(self.problems("user.obt"), [])
+        self.write("edited.obt", sign % "1")
+        self.assertIn("is not", " ".join(b["problem"] or "" for b in self.verdicts("user.obt", recheck=False)))
+
+    def test_a_text_without_proofs(self):
+        self.assertEqual(theory_files.without_proofs(
+            'Thm a:(S) := (f # ; no\n (x)) ;\nabbrevTerm b : S := "; # := " ; # end\nSchema c (x : S) : (P x) := (q "a;\\"b" x);\nchecked c : M ;'),
+            'Thm a:(S) := 0 ; abbrevTerm b : S := "; # := " ; Schema c (x : S) : (P x) := 0 ; checked c : M ;')
 
     def test_files_checked_in_one_process_have_the_verdicts_of_separate_checks(self):
         paths = [self.path(n) for n in ("both.obt", "clash.obt", "const_clash.obt", "right_const.obt", "type_clash.obt", "opens.obt",
