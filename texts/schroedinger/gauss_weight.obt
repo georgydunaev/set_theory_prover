@@ -2,13 +2,13 @@
 # The function u+ e^(-p), where u+ is u where u >= 0 and 0 elsewhere: from chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   weighted_upper       u+ e^(-p) is upper continuous if u is, and if p falls at most linearly below each point
-#   decay_far            M e^(-s) <= e for all s >= some s0
+#   (decay_far, M e^(-s) <= e for all s >= some s0, is in ../integration/decay_far.obt)
 #   phase_falls          p(x, t) = (m + k t) Q(x) + C t falls at most linearly on 0 <= t <= T
 #
 # [WHY] u+ in place of u: a negative u times a weight that jumps down would not be upper continuous.
 use "gauss_phase.obt";
 use "strip_principle.obt";
-use "../integration/gaussian_mass.obt";
+use "../integration/decay_far.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -35,14 +35,6 @@ Schema decay_rises (p q w : Scalar) (p0 : 0 <= p) (q0 : 0 <= q) (w0 : 0 <= w) (l
   (or_elim (p <= q) (q < p) (d q <= d p + w) (a. (fle_trans K (d q) (d p) (d p + w) (decay_falls K d i p q p0 a) (fle_add_nonneg K (d p) w w0)))
     (a. (fle_trans K (d q) (d p + (p - q)) (d p + w) (below_by_gap K (d q) (d p) (p - q) (fle_eq K (|d p - d q|) (|d q - d p|) (p - q) (p - q) (eq_trans Scalar (|d p - d q|) (| -(d p - d q)|) (|d q - d p|) (eq_sym Scalar (| -(d p - d q)|) (|d p - d q|) (fabs_neg K (d p - d q))) (eq_map Scalar Scalar (z. |z|) (-(d p - d q)) (d q - d p) (calc -(d p - d q) = d q - d p by algebra))) (refl (p - q)) (decay_change K d i q p q0 (fst a))))
       (fle_add_both K (d p) (d p) (p - q) w (fle_refl K (d p)) (fsub_le_of_le_add K p q w l)))) (fle_or_lt K p q)) ;
-Section (em : ExcludedMiddle) (complete : SupremumLaw K) ;
-Schema far_enough (M e s : Scalar) (e0 : 0 < e) (s0 : 0 <= s) (l : |M| * inv e <= s) : |M| * d s <= e :=
-  (fle_trans K (|M| * d s) ((e * s) * d s) e (multiple_kept_below K (|M|) (e * s) (d s) (decay_nonneg K d i s s0) (fle_eq K (e * (|M| * inv e)) (|M|) (e * s) (e * s) (radius_product K e M e0) (refl (e * s)) (fmul_le K (|M| * inv e) s e (fst e0) l)))
-      (fle_eq K (e * (s * d s)) ((e * s) * d s) (e * 1) e (calc e * (s * d s) = (e * s) * d s by algebra) (ring_one_right (ring K) e) (fmul_le K (s * d s) 1 e (fst e0) (decay_times em K complete d i s s0)))) ;
-Schema decay_far (M e : Scalar) (e0 : 0 < e) : (Exists (z : Scalar) * Both (0 <= z) (Forall (s : Scalar) (l : z <= s) -> |M| * d s <= e)) :=
-  (exists_intro (z. Both (0 <= z) (Forall (s : Scalar) (l : z <= s) -> |M| * d s <= e)) (|M| * inv e) (both (0 <= |M| * inv e) (Forall (s : Scalar) (l : |M| * inv e <= s) -> |M| * d s <= e) (fmul_nonneg K (|M|) (inv e) (fabs_nonneg K M) (fst (finv_pos K e e0)))
-    (fn (s : Scalar) (l : |M| * inv e <= s) => (far_enough K d i em complete M e s e0 (fle_trans K 0 (|M| * inv e) s (fmul_nonneg K (|M|) (inv e) (fabs_nonneg K M) (fst (finv_pos K e e0))) l) l)))) ;
-End ;
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (D D' : (Pi (x : (el (vecs E))) -> prop)) (n : (Forall (x : (el (vecs E))) (a : D x) -> D' x)) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (u p : (Pi (x : (el (vecs E))) -> (rel (ring K)))) ;
