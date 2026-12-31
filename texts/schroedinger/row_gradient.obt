@@ -1,0 +1,51 @@
+# texts/schroedinger/row_gradient.obt
+# The kernel p(t, x, y) of a perturbed semigroup S on L^2 has a derivative in x along a vector a of F, with a bound by a wider Gaussian weight. The heat semigroup is P, the row of its
+# kernel around x is V(-x) rho(s), and kk(t, x) is the row of the kernel of S, so that p(t, x, y) = <kk(t/2, x), kk(t/2, y)>. The premises on P are:
+#   HasOrderedSteps    |<V(-h a) rho(s) - rho(s), k>| <= |h| (b/r) <V(-h a) rho(2s) + rho(2s), k> for k >= 0 and s = r^2,
+#   IsWideWeight       <V(-x) rho(2s), V(-y) rho(t - s)> <= wide(t, x, y) for 0 < s <= t/2,
+#   and rho(s) has a slope under the group h -> V(-h a).
+# Results, for q > 0 with q^2 <= t/2:
+#   kernel_row_change       |p(t, x + h a, y) - p(t, x, y)| <= |h| b (1/q + 4 q M) (wide(t, x + h a, y) + wide(t, x, y))/d(t)
+#   kernel_row_has_slope    h -> p(t, x + h a, y) has a slope at 0
+# Chapter 3 of the author's thesis on Schroedinger operators (#19). The proof is pair_slopes.obt.
+use "pair_slopes.obt" ;
+use "ordered_kernel_derivatives.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) ;
+open normed_signs K ;
+# See the head of the file.
+# Example: rho(s) = the Gaussian weight at the time s on R and a = 1, with b = 4. Counterexample: rho(s) = 1 on [0, 1] and 0 elsewhere, for each s: its steps are |h| large, but at two points of small weight.
+abbrevFm HasOrderedSteps (a : Vec F) (b : Scalar) := (Forall (h r : Scalar) (r0 : 0 < r) (k : Vec E) (c : D k) -> |g (((familyAlong K F E V a) h) (rho (r * r))) k - g (rho (r * r)) k| <= |h| * b * inv r * (g (((familyAlong K F E V a) h) (rho (r * r + r * r))) k + g (rho (r * r + r * r)) k)) ;
+# See the head of the file.
+# Example: wide(t, x, y) = 2 e^(-|x - y|^2/(8 t))/(8 pi t)^(1/2) for the Gaussian weights on R. Counterexample: wide = 0.
+abbrevFm IsWideWeight (wide : (Pi (t : Scalar) (x y : Vec F) -> Scalar)) := (Forall (t s : Scalar) (s0 : 0 < s) (l : s <= half * t) (x y : Vec F) -> g ((V (-_F x)) (rho (s + s))) ((V (-_F y)) (rho (t - s))) <= wide t x y) ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (U : TimeFamily K E) (u : IsContractionGroup K E U) ;
+open normed_signs K ;
+let NearStep x y h e := (|((U h) x -_E x) +_E h \Scaling_E y|_E <= |h| * e) ;
+Schema step_forwards (x y : Vec E) (h e : Scalar) (h0 : 0 <= h) (n : IsNear K E (h * e) ((U h) x) (x -_E h \Scaling_E y)) : NearStep x y h e :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_E) (calc ((U h) x -_E x) +_E h \Scaling_E y =_E (U h) x -_E (x -_E h \Scaling_E y) by algebra))) (fle_trans n (fle_of_eq (eq_map (z. z * e) (eq_sym (fabs_of_nonneg h0)))))) ;
+Schema step_backwards (x y : Vec E) (h e : Scalar) (h0 : 0 <= h) (n : IsNear K E (h * e) ((U (-h)) x) (x -_E h \Scaling_E (-_E y))) : NearStep x y (-h) e :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_E) (eq_trans (eq_map (z. ((U (-h)) x -_E x) +_E z) (eq_trans (neg_scaled K E h y) (eq_sym (scaled_neg K E h y)))) (calc ((U (-h)) x -_E x) +_E h \Scaling_E (-_E y) =_E (U (-h)) x -_E (x -_E h \Scaling_E (-_E y)) by algebra))))
+    (fle_trans n (fle_of_eq (eq_map (z. z * e) (eq_sym (eq_trans (fabs_neg K h) (fabs_of_nonneg h0))))))) ;
+Schema step_either_way (x y : Vec E) (d e : Scalar) (f : (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((U h) x) (x -_E h \Scaling_E y))) (b : (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E (h * e) ((U (-h)) x) (x -_E h \Scaling_E (-_E y)))) (h : Scalar) (l : |h| <= d) : NearStep x y h e :=
+  (or_elim (0 <= h) (h <= 0) (NearStep x y h e) (h0. (step_forwards K E U u x y h e h0 (f h h0 (fle_trans (fle_abs K h) l))))
+    (h0. (transport Scalar (z. NearStep x y z e) (-(-h)) h (calc -(-h) = h by algebra) (step_backwards K E U u x y (-h) e (fneg_nonneg K h h0) (b (-h) (fneg_nonneg K h h0) (fle_trans (fneg_le_abs K h) l))))) (fle_total K 0 h)) ;
+Schema slope_both_ways (x y : Vec E) (s : HasSlope0 K E U x y) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> NearStep x y h e)) :=
+  (exists_elim (d. hd. (exists_elim (d'. hd'. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (l : |h| <= r) =>
+      (step_either_way K E U u x y r e (fn (h : Scalar) (h0 : 0 <= h) (m : h <= r) => ((snd hd) h h0 (fle_trans m (fst (snd hr))))) (fn (h : Scalar) (h0 : 0 <= h) (m : h <= r) => ((snd hd') h h0 (fle_trans m (snd (snd hr))))) h l)))))
+    (common_radius K d d' (fst hd) (fst hd')))) ((reversed_slope K E U u x y s) e e0))) (s e e0)) ;
+Section (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (x y k : (el (vecs E))) ;
+Schema pair_of_step (h : Scalar) : g ((U h) x) k - g x k - h * (-(g y k)) = g (((U h) x -_E x) +_E h \Scaling_E y) k :=
+  (eq_sym (eq_trans (form_left_sum K E (x. y. g x y) ig ((U h) x -_E x) (h \Scaling_E y) k) (eq_trans (eq_map (z. z + g (h \Scaling_E y) k) (form_left_gap K E (x. y. g x y) ig ((U h) x) x k)) (eq_trans (eq_map (z. g ((U h) x) k - g x k + z) (form_left_multiple K E (x. y. g x y) ig h y k))
+    (calc g ((U h) x) k - g x k + h * g y k = g ((U h) x) k - g x k - h * (-(g y k)) by algebra))))) ;
+Schema pair_step_near (h n e : Scalar) (l : NearStep x y h n) (s : n * |k|_E <= e) : |g ((U h) x) k - g x k - h * (-(g y k))| <= |h| * e :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (pair_of_step K E U u (x. y. g x y) ig x y k h))) (fle_trans (form_abs_below K E (x. y. g x y) ig (((U h) x -_E x) +_E h \Scaling_E y) k)
+    (fle_trans (fmul_le_right K (|((U h) x -_E x) +_E h \Scaling_E y|_E) (|h| * n) (|k|_E) (norm_nonneg K E k) l) (fle_trans (fle_of_eq (calc (|h| * n) * |k|_E = |h| * (n * |k|_E) by algebra)) (fmul_le (fabs_nonneg K h) s))))) ;
+Schema pair_slope (s : HasSlope0 K E U x y) (f : NumFun K Scalar) (e : (Forall (h : Scalar) -> f h = g ((U h) x) k)) : HasSlopeAtZero K f (-(g y k)) :=
+  (fn (r : Scalar) (r0 : 0 < r) => (exists_elim (n. hn. (exists_elim (q. hq. (exists_intro q (both (fst hq) (fn (h : Scalar) (h1 : |h| <= 1) (l : |h| <= q) =>
+    (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z - f 0 - h * (-(g y k))|) (e h)) (eq_map (z. |g ((U h) x) k - z - h * (-(g y k))|) (eq_trans (e 0) (eq_map (z. g z k) ((fst (snd u)) x)))))) (pair_step_near K E U u (x. y. g x y) ig x y k h n r ((snd hq) h l) (snd (snd hn))))))))
+      (slope_both_ways K E U u x y s n (fst hn)))) (small_factor K (|k|_E) r (norm_nonneg K E k) r0))) ;
+End ;
+End ;
