@@ -622,6 +622,7 @@ functional_analysis/square_rows | A square-integrable function from its integral
 functional_analysis/square_kernel | An operator from L^2 to the bounded functions has a kernel
 functional_analysis/operator_of_square_kernel | A kernel with square-integrable rows gives an operator from L^2 to the bounded functions
 functional_analysis/square_kernel_unique | The kernel of an operator from L^2 is unique
+functional_analysis/complex_square_kernel | The kernel of an operator from L^2 of complex functions
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
