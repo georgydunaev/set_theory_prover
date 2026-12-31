@@ -47,6 +47,15 @@ Schema three_errors (a b c w : Vec) (h q : Real) (h0 : 0_R <=_R h) (e : w = a + 
       (fle_add_both Reals (n (a + b)) (h *_R g +_R h *_R g') (n c) (h *_R g') (fle_trans Reals (n (a + b)) (n a +_R n b) (h *_R g +_R h *_R g') (norm_triangle Reals N a b) (fle_add_both Reals (n a) (h *_R g) (n b) (h *_R g') ha hb)) hc)
     show n w <=_R h *_R q by transport Vec (z. n z <=_R h *_R q) (a + b + c) w (eq_sym Vec w (a + b + c) e) (transport Real (r. n (a + b + c) <=_R r) (h *_R g +_R h *_R g' +_R h *_R g') (h *_R q) (halves_of_time Reals h q) t)
   qed ;
+Schema three_small (a b c w : Vec) (q : Real) (e : w = a + b + c) (ha : n a <=_R fhalf Reals *_R q) (hb : n b <=_R fhalf Reals *_R (fhalf Reals *_R q)) (hc : n c <=_R fhalf Reals *_R (fhalf Reals *_R q)) : n w <=_R q :=
+  proof
+    have one : (Forall (r : Real) -> 1_R *_R r =_R r) by (fn (r : Real) => rone_left (ring Reals) r)
+    let g := (fhalf Reals *_R q)
+    let g' := (fhalf Reals *_R g)
+    show n w <=_R q by transport Real (r. n w <=_R r) (1_R *_R q) q (one q) (three_errors E n nq a b c w 1_R q (fst (fzero_lt_one Reals)) e
+      (transport Real (r. n a <=_R r) g (1_R *_R g) (eq_sym Real (1_R *_R g) g (one g)) ha) (transport Real (r. n b <=_R r) g' (1_R *_R g') (eq_sym Real (1_R *_R g') g' (one g')) hb) (transport Real (r. n c <=_R r) g' (1_R *_R g') (eq_sym Real (1_R *_R g') g' (one g')) hc))
+  qed ;
+Schema moved_in_three (p r x y : Vec) : p + r - x = (p - y) + r + (y - x) := (calc p + r - x = (p - y) + r + (y - x) by algebra) ;
 Schema split_in_three (p x r y y1 x1 : Vec) : p + r - (x - y) = (p - (x1 - y1)) + (r - (x - x1)) + (y - y1) := (calc p + r - (x - y) = (p - (x1 - y1)) + (r - (x - x1)) + (y - y1) by algebra) ;
 Schema start_same_family (em : ExcludedMiddle) (sup : SupremumLaw Reals) (U V : (Pi (t : Real) -> Operator E)) (g : IsContractionGroup Reals N U) (x y : Vec) (e : (Forall (t : Real) -> (U t) x = (V t) x)) (s : HasSlope0 Reals N U x y) (h : Real) (h0 : 0_R <=_R h) : IsNear Reals N (h *_R n y) ((V h) x) x :=
   (transport Vec (z. IsNear Reals N (h *_R n y) z x) ((U h) x) ((V h) x) (e h) (semigroup_start em Reals N sup U (fst g) (group_semigroup Reals N U g) (group_contraction Reals N U g) x y s h h0)) ;
@@ -334,6 +343,51 @@ Schema whole_exponential_slope (x z : Vec) (g : G x z) : HasSlope0 Reals N V x (
       show SlopeWithin em E sup P p uc v nc i u Co Si cs n nq V k sa x (j \Scaling z) q by split_slope em E sup P p uc v nc i u Co Si cs n nq V k sa c (fst hc) S hS x z g q q0
         (bound_of_square em E sup P p uc v nc i u Co Si cs n nq V k (vsub E z ((windowOf E P c) z)) r (fst r0) ((snd hc) c (fle_refl Reals c)))
     qed) ;
+Schema exponential_not_longer (t : Real) (x : Vec) : n ((V t) x) <=_R n x := (norm_le_of_square E n nq ((V t) x) x (whole_exponential_contracts em E sup P p uc v nc i u Co Si cs t (V t) (k t) x)) ;
+# |V(h) x - x| <= e, by a vector y of the domain that is near x
+Schema start_near_from_domain (x y z : Vec) (g : G y z) (e h : Real) (h0 : 0_R <=_R h) (m : n (vsub E x y) <=_R fhalf Reals *_R (fhalf Reals *_R e)) (l : h *_R n z <=_R fhalf Reals *_R e) : n (vsub E ((V h) x) x) <=_R e :=
+  proof
+    let r := (fhalf Reals *_R (fhalf Reals *_R e))
+    let w := (vsub E x y)
+    have lV : IsLinearOperator E (V h) by whole_exponential_linear em E sup P p uc v nc i u Co Si cs h (V h) (k h)
+    have s : (V h) x = (V h) y + (V h) w by eq_trans Vec ((V h) x) ((V h) (y + w)) ((V h) y + (V h) w) (eq_map Vec Vec (o. (V h) o) x (y + w) (calc x = y + (x - y) by algebra)) ((fst lV) y w)
+    show n (vsub E ((V h) x) x) <=_R e by three_small E n nq (vsub E ((V h) y) y) ((V h) w) (vsub E y x) (vsub E ((V h) x) x) e
+      (eq_trans Vec (vsub E ((V h) x) x) (vsub E ((V h) y + (V h) w) x) (vsub E ((V h) y) y + (V h) w + vsub E y x) (eq_map Vec Vec (o. vsub E o x) ((V h) x) ((V h) y + (V h) w) s) (moved_in_three E n nq ((V h) y) ((V h) w) x y))
+      (fle_trans Reals (n (vsub E ((V h) y) y)) (h *_R n z) (fhalf Reals *_R e) (whole_exponential_start_near em E sup P p uc v nc i u Co Si cs n nq V k y z g h h0) l)
+      (fle_trans Reals (n ((V h) w)) (n w) r (exponential_not_longer em E sup P p uc v nc i u Co Si cs n nq V k sa h w) m) (near_flip Reals N r x y m)
+  qed ;
+Schema whole_exponential_continuous : StronglyContinuous Reals N V :=
+  (fn (x : Vec) (e : Real) (e0 : pos E e) =>
+    proof
+      let r := (fhalf Reals *_R (fhalf Reals *_R e))
+      have h1 : pos E (fhalf Reals *_R e) by fhalf_of_pos Reals e e0
+      have r0 : pos E r by fhalf_of_pos Reals (fhalf Reals *_R e) h1
+      obtain c where hc by window_near E P v x (r *_R r) (fmul_pos Reals r r r0 r0)
+      obtain (S : Op) where hS by function_piece_exists em E sup P p id ev uc nc c (fst hc)
+      let y := ((windowOf E P c) x)
+      let z := (S y)
+      have g : G y z by function_graph_piece em E sup P p id uc c (fst hc) S hS x
+      have m : n (vsub E x y) <=_R r by bound_of_square em E sup P p uc v nc i u Co Si cs n nq V k (vsub E x y) r (fst r0) ((snd hc) c (fle_refl Reals c))
+      obtain d where hd by small_factor Reals (n z) (fhalf Reals *_R e) (snd (nq z)) h1
+      show (Exists (d : Real) * Both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (l : h <=_R d) -> IsNear Reals N e ((V h) x) x)) by
+        exists_intro (d. Both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (l : h <=_R d) -> IsNear Reals N e ((V h) x) x)) d
+          (both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (l : h <=_R d) -> IsNear Reals N e ((V h) x) x) (fst hd)
+            (fn (h : Real) (h0 : 0_R <=_R h) (l : h <=_R d) => start_near_from_domain em E sup P p uc v nc i u Co Si cs n nq V k sa x y z g e h h0 m
+              (fle_trans Reals (h *_R n z) (d *_R n z) (fhalf Reals *_R e) (factor_le Reals h d (n z) (snd (nq z)) l) (snd (snd hd)))))
+    qed) ;
+Schema whole_exponential_flow : IsUnitaryFlow E n nq V :=
+  proof
+    have li : (Forall (t : Real) -> IsLinearOperator E (V t)) by (fn (t : Real) => whole_exponential_linear em E sup P p uc v nc i u Co Si cs t (V t) (k t))
+    let A := (Forall (x : Vec) -> (V 0_R) x = x)
+    let B := (Forall (s t : Real) (x : Vec) -> (V (s +_R t)) x = (V s) ((V t) x))
+    let C' := (Forall (t : Real) -> BoundedBy Reals N N (V t) 1_R)
+    have a : A by (fn (x : Vec) => whole_exponential_start em E sup P p uc v nc i u Co Si cs (V 0_R) (k 0_R) x)
+    have b : B by (fn (s t : Real) (x : Vec) => whole_exponential_sum em E sup P p uc v nc i u Co Si cs s t (V s) (V t) (V (s +_R t)) (k s) (k t) (k (s +_R t)) x)
+    have c : C' by (fn (t : Real) (x : Vec) => norm_from_squares E n nq ((V t) x) x (whole_exponential_contracts em E sup P p uc v nc i u Co Si cs t (V t) (k t) x))
+    have d : StronglyContinuous Reals N V by whole_exponential_continuous em E sup P p uc v nc i u Co Si cs n nq V k sa
+    show IsUnitaryFlow E n nq V by both (Forall (t : Real) -> IsLinearOperator E (V t)) (IsContractionGroup Reals N V) li
+      (both (FamilyLinear Reals N V) (Both A (Both B (Both C' (StronglyContinuous Reals N V)))) (fn (t : Real) => operator_linear E n nq (V t) (li t)) (both A (Both B (Both C' (StronglyContinuous Reals N V))) a (both B (Both C' (StronglyContinuous Reals N V)) b (both C' (StronglyContinuous Reals N V) c d))))
+  qed ;
 End ;
 End ;
 End ;
