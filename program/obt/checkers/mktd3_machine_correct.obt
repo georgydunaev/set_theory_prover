@@ -1,0 +1,181 @@
+# program/obt/checkers/mktd3_machine_correct.obt
+# The machine of mktd3_proofs.obt is correct: whatever words it is given, each line that it prints before the end, or before an error, is an
+# axiom with a type, a theorem with a proof, or a definition with a type, by the rules of MKTD3 (mktd3_rules.obt), and no name is used twice.
+# The theorem is run_ok at the end. It holds for every system that refuses more, so for the checkers of MKTD3 and of MKTD2:
+# mktd3_checker_correct.obt, mktd2_checker_correct.obt. What it says and what it does not say: mktd3_checker.obt.dev.md.
+use "mktd3_typing_correct.obt";
+
+# ==== the claim ====
+
+# An element of (Reported g s) shows that the text s is right after the symbols of g. Each line extends g by the symbol of the line, and the
+# rest of the text is right after the longer signature. n: the name is new; d: the type is one; e: the proof or the definition has its type.
+# For the definitions by elements: m is the number of the arguments, u says what the elements are, and h that no proper class is one.
+Type Reported
+  Formation
+    (g : (Store Entry)) (s : String) |- (Reported g s) : type ;
+  Introduction
+    (g : (Store Entry)) |- (reported_end g) : (Reported g "end\n") ;
+    (g : (Store Entry)) (m : String) |- (reported_error g m) : (Reported g (cat "error: " m)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s))
+      |- (reported_axiom g c a s n r d i) : (Reported g (typeLine "axiom" c a s)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s))
+      |- (reported_theorem g c a t s n r d e i) : (Reported g (typeLine "theorem" c a s)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s))
+      |- (reported_definition g c a t s n r d e i) : (Reported g (definitionLine "define" c a t s)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (e : (HasType g (nil Tm) t a)) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s))
+      |- (reported_data g c a t s n r d e i) : (Reported g (definitionLine "dataTerm" c a t s)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (m : Nat) (u : Tm) (k : (Id (Answer Nat) (classArguments a) (done Nat m))) (e : (HasType g (nil Tm) t (pi class (shift 1 (propertyType a)))))
+      (b : (Id (Answer Tm) (bodyBelow (succ m) t) (done Tm u))) (h : (Holds (orb (isLeastInductive m u) (failsForClass m u)))) (i : (Reported (keepIn Entry (codes c) (entry a (member m t)) g) s))
+      |- (reported_member g c a t s n r d m u k e b h i) : (Reported g (definitionLine "member" c a t s)) ;
+    (g : (Store Entry)) (c : String) (a : Tm) (t : Tm) (s : String) (n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) (m : Nat) (u : Tm) (k : (Id (Answer Nat) (classArguments a) (done Nat m))) (e : (HasType g (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))))
+      (b : (Id (Answer Tm) (bodyBelow (succ (succ m)) t) (done Tm u))) (h : (Holds (andb (failsForClass m u) (failsForClass (succ m) u)))) (i : (Reported (keepIn Entry (codes c) (entry a (pairMember m t)) g) s))
+      |- (reported_pairs g c a t s n r d m u k e b h i) : (Reported g (definitionLine "pairMember" c a t s)) ;
+  Elimination
+    # No rule: this type states what is proved at the end, and no other proof uses it.
+  Computation
+    # No rule: a Computation rule says what an Elimination rule gives, and there is none.
+  Uniqueness
+    # No rule: without an Elimination rule there are no parts to put together.
+End ;
+
+# (Allows g c line e): the entry e may be kept for c: the line, before every text that is right after it, is right after g
+abbrevType Allows (g : (Store Entry)) (c : String) (line(s : String) : String) (e : Entry)
+  := (Pi (s : String) -> (Pi (i : (Reported (keepIn Entry (codes c) e g) s)) -> (Reported g (line s)))) ;
+
+# ==== what is entered ====
+
+Section (g : (Store Entry)) (c : String) (a : Tm) ;
+
+Schema new_ok (P(e : Entry) : type) (s : (Answer Entry)) (h(n : (Holds (isNew (entryOf g c)))) (r : Sort) (d : (HasType g (nil Tm) a (sort r))) : (IfDone Entry (e. (P e)) s)) : (IfDone Entry (e. (P e)) (newSymbol g c a s))
+  := (demand_ok Entry (e. (P e)) (isNew (entryOf g c)) "the name is used already" (andThen Sort Entry (sortOf depth g (nil Tm) a) (r. s))
+       (n. (then_ok Sort Entry (r. (HasType g (nil Tm) a (sort r))) (e. (P e)) (sortOf depth g (nil Tm) a) (sort_of_ok g depth (nil Tm) a) (r. s) (r. d. (h n r d))))) ;
+
+Schema assumed_ok : (IfDone Entry (e. (Allows g c (s. (typeLine "axiom" c a s)) e)) (assumed g c a))
+  := (new_ok g c a (e. (Allows g c (s. (typeLine "axiom" c a s)) e)) (done Entry (entry a opaque))
+       (n. r. d. (fn (s : String) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s)) => (reported_axiom g c a s n r d i)))) ;
+
+Schema proved_ok (t : Tm) : (IfDone Entry (e. (Allows g c (s. (typeLine "theorem" c a s)) e)) (proved g c a t))
+  := (new_ok g c a (e. (Allows g c (s. (typeLine "theorem" c a s)) e)) (andThen Tm Entry (check depth g (nil Tm) t a) (v. (done Entry (entry a opaque))))
+       (n. r. d. (then_ok Tm Entry (v. (HasType g (nil Tm) t a)) (e. (Allows g c (s. (typeLine "theorem" c a s)) e)) (check depth g (nil Tm) t a) (check_ok g depth (nil Tm) t a) (v. (done Entry (entry a opaque)))
+         (v. e. (fn (s : String) (i : (Reported (keepIn Entry (codes c) (entry a opaque) g) s)) => (reported_theorem g c a t s n r d e i)))))) ;
+
+Schema defined_ok (t : Tm) : (IfDone Entry (e. (Allows g c (s. (definitionLine "define" c a t s)) e)) (defined g c a t))
+  := (new_ok g c a (e. (Allows g c (s. (definitionLine "define" c a t s)) e)) (andThen Tm Entry (check depth g (nil Tm) t a) (v. (done Entry (entry a (plain t)))))
+       (n. r. d. (then_ok Tm Entry (v. (HasType g (nil Tm) t a)) (e. (Allows g c (s. (definitionLine "define" c a t s)) e)) (check depth g (nil Tm) t a) (check_ok g depth (nil Tm) t a) (v. (done Entry (entry a (plain t))))
+         (v. e. (fn (s : String) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s)) => (reported_definition g c a t s n r d e i)))))) ;
+
+Schema data_ok (t : Tm) : (IfDone Entry (e. (Allows g c (s. (definitionLine "dataTerm" c a t s)) e)) (defined g c a t))
+  := (new_ok g c a (e. (Allows g c (s. (definitionLine "dataTerm" c a t s)) e)) (andThen Tm Entry (check depth g (nil Tm) t a) (v. (done Entry (entry a (plain t)))))
+       (n. r. d. (then_ok Tm Entry (v. (HasType g (nil Tm) t a)) (e. (Allows g c (s. (definitionLine "dataTerm" c a t s)) e)) (check depth g (nil Tm) t a) (check_ok g depth (nil Tm) t a) (v. (done Entry (entry a (plain t))))
+         (v. e. (fn (s : String) (i : (Reported (keepIn Entry (codes c) (entry a (plain t)) g) s)) => (reported_data g c a t s n r d e i)))))) ;
+
+Schema member_line_ok (t : Tm) : (IfDone Entry (e. (Allows g c (s. (definitionLine "member" c a t s)) e)) (definedMember g c a t))
+  := (new_ok g c a (e. (Allows g c (s. (definitionLine "member" c a t s)) e)) (andThen Nat Entry (classArguments a) (m. (andThen Tm Entry (check depth g (nil Tm) t (pi class (shift 1 (propertyType a)))) (v. (andThen Tm Entry (bodyBelow (succ m) t) (u. (demand Entry (orb (isLeastInductive m u) (failsForClass m u)) "a proper class may be an element" (done Entry (entry a (member m t))))))))))
+       (n. r. d. (and_then Nat Entry (e. (Allows g c (s. (definitionLine "member" c a t s)) e)) (classArguments a) (m. (andThen Tm Entry (check depth g (nil Tm) t (pi class (shift 1 (propertyType a)))) (v. (andThen Tm Entry (bodyBelow (succ m) t) (u. (demand Entry (orb (isLeastInductive m u) (failsForClass m u)) "a proper class may be an element" (done Entry (entry a (member m t)))))))))
+         (m. k. (then_ok Tm Entry (v. (HasType g (nil Tm) t (pi class (shift 1 (propertyType a))))) (e. (Allows g c (s. (definitionLine "member" c a t s)) e)) (check depth g (nil Tm) t (pi class (shift 1 (propertyType a)))) (check_ok g depth (nil Tm) t (pi class (shift 1 (propertyType a)))) (v. (andThen Tm Entry (bodyBelow (succ m) t) (u. (demand Entry (orb (isLeastInductive m u) (failsForClass m u)) "a proper class may be an element" (done Entry (entry a (member m t)))))))
+           (v. e. (and_then Tm Entry (e. (Allows g c (s. (definitionLine "member" c a t s)) e)) (bodyBelow (succ m) t) (u. (demand Entry (orb (isLeastInductive m u) (failsForClass m u)) "a proper class may be an element" (done Entry (entry a (member m t)))))
+             (u. b. (demand_ok Entry (e. (Allows g c (s. (definitionLine "member" c a t s)) e)) (orb (isLeastInductive m u) (failsForClass m u)) "a proper class may be an element" (done Entry (entry a (member m t)))
+               (h. (fn (s : String) (i : (Reported (keepIn Entry (codes c) (entry a (member m t)) g) s)) => (reported_member g c a t s n r d m u k e b h i)))))))))))) ;
+
+Schema pairs_line_ok (t : Tm) : (IfDone Entry (e. (Allows g c (s. (definitionLine "pairMember" c a t s)) e)) (definedPairs g c a t))
+  := (new_ok g c a (e. (Allows g c (s. (definitionLine "pairMember" c a t s)) e)) (andThen Nat Entry (classArguments a) (m. (andThen Tm Entry (check depth g (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))) (v. (andThen Tm Entry (bodyBelow (succ (succ m)) t) (u. (demand Entry (andb (failsForClass m u) (failsForClass (succ m) u)) "a proper class may be part of an element" (done Entry (entry a (pairMember m t))))))))))
+       (n. r. d. (and_then Nat Entry (e. (Allows g c (s. (definitionLine "pairMember" c a t s)) e)) (classArguments a) (m. (andThen Tm Entry (check depth g (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))) (v. (andThen Tm Entry (bodyBelow (succ (succ m)) t) (u. (demand Entry (andb (failsForClass m u) (failsForClass (succ m) u)) "a proper class may be part of an element" (done Entry (entry a (pairMember m t)))))))))
+         (m. k. (then_ok Tm Entry (v. (HasType g (nil Tm) t (pi class (pi class (shift 2 (propertyType a)))))) (e. (Allows g c (s. (definitionLine "pairMember" c a t s)) e)) (check depth g (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))) (check_ok g depth (nil Tm) t (pi class (pi class (shift 2 (propertyType a))))) (v. (andThen Tm Entry (bodyBelow (succ (succ m)) t) (u. (demand Entry (andb (failsForClass m u) (failsForClass (succ m) u)) "a proper class may be part of an element" (done Entry (entry a (pairMember m t)))))))
+           (v. e. (and_then Tm Entry (e. (Allows g c (s. (definitionLine "pairMember" c a t s)) e)) (bodyBelow (succ (succ m)) t) (u. (demand Entry (andb (failsForClass m u) (failsForClass (succ m) u)) "a proper class may be part of an element" (done Entry (entry a (pairMember m t)))))
+             (u. b. (demand_ok Entry (e. (Allows g c (s. (definitionLine "pairMember" c a t s)) e)) (andb (failsForClass m u) (failsForClass (succ m) u)) "a proper class may be part of an element" (done Entry (entry a (pairMember m t)))
+               (h. (fn (s : String) (i : (Reported (keepIn Entry (codes c) (entry a (pairMember m t)) g) s)) => (reported_pairs g c a t s n r d m u k e b h i)))))))))))) ;
+
+# what a system refuses besides changes nothing in what is entered
+Schema entry_if_ok (P(e : Entry) : type) (s : (Answer Entry)) (r : (Answer Tm)) (p : (IfDone Entry (e. (P e)) s)) : (IfDone Entry (e. (P e)) (entryIf s r))
+  := (then_ok Entry Entry (e. (P e)) (e. (P e)) s p (e. (andThen Tm Entry r (v. (done Entry e))))
+       (e. d. (and_then Tm Entry (e. (P e)) r (v. (done Entry e)) (v. q. d)))) ;
+
+End ;
+
+# ==== the machine ====
+
+# ih: what is claimed, for the words that come after the instruction; admit: any system that refuses more
+Section (admit(w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) (ws : (List Word)) (ih : (Pi (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry)) -> (Reported g (run (w. g. a. t. (admit w g a t)) ws xs ts kt g)))) (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry)) ;
+
+Schema term_ok : (Reported g (doTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g))
+  := (pop_any (s. (Reported g s)) (m. (reported_error g m)) String (n. xs1. (finished xs1 (recalled Tm (recallFrom Tm (codes n) kt) (t. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm t ts) kt g))))) xs
+       (n. xs1. (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs1 (recalled Tm (recallFrom Tm (codes n) kt) (t. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm t ts) kt g))) (recalled_any (s. (Reported g s)) (m. (reported_error g m)) Tm (t. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm t ts) kt g)) (recallFrom Tm (codes n) kt) (t. (ih (nil String) (cons Tm t ts) kt g)))))) ;
+
+Schema keep_ok : (Reported g (doKeepTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g))
+  := (pop_any (s. (Reported g s)) (m. (reported_error g m)) String (n. xs1. (finished xs1 (pop Tm ts (t. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) ts (keepIn Tm (codes n) t kt) g))))) xs
+       (n. xs1. (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs1 (pop Tm ts (t. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) ts (keepIn Tm (codes n) t kt) g))) (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (t. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) ts (keepIn Tm (codes n) t kt) g)) ts
+       (t. ts1. (ih (nil String) ts (keepIn Tm (codes n) t kt) g)))))) ;
+
+Schema atom_ok (k(x : String) : Tm) : (Reported g (doAtom (w. g. a. t. (admit w g a t)) (x. (k x)) ws xs ts kt g))
+  := (pop_any (s. (Reported g s)) (m. (reported_error g m)) String (x. xs1. (finished xs1 (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (k x) ts) kt g))) xs
+       (x. xs1. (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs1 (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (k x) ts) kt g) (ih (nil String) (cons Tm (k x) ts) kt g)))) ;
+
+Schema taken_terms_ok (n : Nat) (k(us : (List Tm)) (ts : (List Tm)) : String) (h(us : (List Tm)) (ts : (List Tm)) : (Reported g (k us ts))) : (Pi (us ts : (List Tm)) -> (Reported g (takeTerms n us ts (us. ts. (k us ts)))))
+  := (nat_rec (n. (Pi (us ts : (List Tm)) -> (Reported g (takeTerms n us ts (us. ts. (k us ts)))))) (fn (us ts : (List Tm)) => (h us ts))
+       (n. i. (fn (us ts : (List Tm)) => (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (t. ts1. (takeTerms n (cons Tm t us) ts1 (us. ts. (k us ts)))) ts (t. ts1. (i (cons Tm t us) ts1))))) n) ;
+
+Schema make_ok (s : (Answer Shape)) : (Reported g (doMake (w. g. a. t. (admit w g a t)) s ws xs ts kt g))
+  := (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs (recalled Shape s (r. (takeTerms (arity r) (nil Tm) ts (us. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (made r us) ts1) kt g))))) (recalled_any (s. (Reported g s)) (m. (reported_error g m)) Shape (r. (takeTerms (arity r) (nil Tm) ts (us. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (made r us) ts1) kt g)))) s
+       (r. ((taken_terms_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (arity r) (us. ts1. (run (w. g. a. t. (admit w g a t)) ws (nil String) (cons Tm (made r us) ts1) kt g)) (us. ts1. (ih (nil String) (cons Tm (made r us) ts1) kt g))) (nil Tm) ts)))) ;
+
+Schema axiom_ok : (Reported g (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g))
+  := (pop_any (s. (Reported g s)) (m. (reported_error g m)) String (c. xs1. (finished xs1 (pop Tm ts (a. ts1. (recalled Entry (entryIf (assumed g c a) (admit "axiom" g a a)) (e. (typeLine "axiom" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g))))))))) xs
+       (c. xs1. (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs1 (pop Tm ts (a. ts1. (recalled Entry (entryIf (assumed g c a) (admit "axiom" g a a)) (e. (typeLine "axiom" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g))))))) (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (a. ts1. (recalled Entry (entryIf (assumed g c a) (admit "axiom" g a a)) (e. (typeLine "axiom" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g)))))) ts
+       (a. ts1. (recalled_all (s. (Reported g s)) (m. (reported_error g m)) Entry (e. (Allows g c (s. (typeLine "axiom" c a s)) e)) (e. (typeLine "axiom" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g)))) (entryIf (assumed g c a) (admit "axiom" g a a)) (entry_if_ok g c a (e. (Allows g c (s. (typeLine "axiom" c a s)) e)) (assumed g c a) (admit "axiom" g a a) (assumed_ok g c a))
+         (e. p. (p (run (w. g. a. t. (admit w g a t)) ws (nil String) ts1 kt (keepIn Entry (codes c) e g)) (ih (nil String) ts1 kt (keepIn Entry (codes c) e g)))))))))) ;
+
+Schema theorem_ok : (Reported g (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g))
+  := (pop_any (s. (Reported g s)) (m. (reported_error g m)) String (c. xs1. (finished xs1 (pop Tm ts (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (proved g c a t) (admit "theorem" g a t)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g))))))))))) xs
+       (c. xs1. (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs1 (pop Tm ts (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (proved g c a t) (admit "theorem" g a t)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g))))))))) (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (proved g c a t) (admit "theorem" g a t)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))) ts
+       (t. ts1. (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (a. ts2. (recalled Entry (entryIf (proved g c a t) (admit "theorem" g a t)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))) ts1
+       (a. ts2. (recalled_all (s. (Reported g s)) (m. (reported_error g m)) Entry (e. (Allows g c (s. (typeLine "theorem" c a s)) e)) (e. (typeLine "theorem" c a (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))) (entryIf (proved g c a t) (admit "theorem" g a t)) (entry_if_ok g c a (e. (Allows g c (s. (typeLine "theorem" c a s)) e)) (proved g c a t) (admit "theorem" g a t) (proved_ok g c a t))
+         (e. p. (p (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)) (ih (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))))))) ;
+
+Schema define_ok (w : String) (k(c : String) (a : Tm) (t : Tm) : (Answer Entry)) (h(c : String) (a : Tm) (t : Tm) : (IfDone Entry (e. (Allows g c (s. (definitionLine w c a t s)) e)) (k c a t))) : (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (k c a t)) ws xs ts kt g))
+  := (pop_any (s. (Reported g s)) (m. (reported_error g m)) String (c. xs1. (finished xs1 (pop Tm ts (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (k c a t) (admit w g a t)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g))))))))))) xs
+       (c. xs1. (finished_ok (s. (Reported g s)) (m. (reported_error g m)) xs1 (pop Tm ts (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (k c a t) (admit w g a t)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g))))))))) (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (t. ts1. (pop Tm ts1 (a. ts2. (recalled Entry (entryIf (k c a t) (admit w g a t)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))) ts
+       (t. ts1. (pop_any (s. (Reported g s)) (m. (reported_error g m)) Tm (a. ts2. (recalled Entry (entryIf (k c a t) (admit w g a t)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))))) ts1
+       (a. ts2. (recalled_all (s. (Reported g s)) (m. (reported_error g m)) Entry (e. (Allows g c (s. (definitionLine w c a t s)) e)) (e. (definitionLine w c a t (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)))) (entryIf (k c a t) (admit w g a t)) (entry_if_ok g c a (e. (Allows g c (s. (definitionLine w c a t s)) e)) (k c a t) (admit w g a t) (h c a t))
+         (e. p. (p (run (w. g. a. t. (admit w g a t)) ws (nil String) ts2 kt (keepIn Entry (codes c) e g)) (ih (nil String) ts2 kt (keepIn Entry (codes c) e g)))))))))))) ;
+
+Schema define_word_ok (w : String) (h : (Holds (eqString w "define"))) : (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g))
+  := (transport (w. (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g))) (sym String w "define" ((same_strings w "define") h))
+       (define_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g "define" (c. a. t. (defined g c a t)) (c. a. t. (defined_ok g c a t)))) ;
+
+Schema data_word_ok (w : String) (h : (Holds (eqString w "dataTerm"))) : (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g))
+  := (transport (w. (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g))) (sym String w "dataTerm" ((same_strings w "dataTerm") h))
+       (define_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g "dataTerm" (c. a. t. (defined g c a t)) (c. a. t. (data_ok g c a t)))) ;
+
+Schema member_word_ok (w : String) (h : (Holds (eqString w "member"))) : (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g))
+  := (transport (w. (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g))) (sym String w "member" ((same_strings w "member") h))
+       (define_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g "member" (c. a. t. (definedMember g c a t)) (c. a. t. (member_line_ok g c a t)))) ;
+
+Schema pairs_word_ok (w : String) (h : (Holds (eqString w "pairMember"))) : (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g))
+  := (transport (w. (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g))) (sym String w "pairMember" ((same_strings w "pairMember") h))
+       (define_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g "pairMember" (c. a. t. (definedPairs g c a t)) (c. a. t. (pairs_line_ok g c a t)))) ;
+
+Schema obey_ok (w : String) : (Reported g (obey (w. g. a. t. (admit w g a t)) w ws xs ts kt g))
+  := (ite_cases String (s. (Reported g s)) (eqString w "term") (doTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "keepTerm") (doKeepTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "bound") (doAtom (w. g. a. t. (admit w g a t)) (x. (bound (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "const") (doAtom (w. g. a. t. (admit w g a t)) (x. (const x)) ws xs ts kt g) (ite String (eqString w "lit") (doAtom (w. g. a. t. (admit w g a t)) (x. (lit (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g)))))))))))) (q. (term_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "keepTerm") (doKeepTerm (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "bound") (doAtom (w. g. a. t. (admit w g a t)) (x. (bound (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "const") (doAtom (w. g. a. t. (admit w g a t)) (x. (const x)) ws xs ts kt g) (ite String (eqString w "lit") (doAtom (w. g. a. t. (admit w g a t)) (x. (lit (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g))))))))))) (q. (keep_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "bound") (doAtom (w. g. a. t. (admit w g a t)) (x. (bound (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "const") (doAtom (w. g. a. t. (admit w g a t)) (x. (const x)) ws xs ts kt g) (ite String (eqString w "lit") (doAtom (w. g. a. t. (admit w g a t)) (x. (lit (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g)))))))))) (q. (atom_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (x. (bound (numberOf 0 (codes x))))))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "const") (doAtom (w. g. a. t. (admit w g a t)) (x. (const x)) ws xs ts kt g) (ite String (eqString w "lit") (doAtom (w. g. a. t. (admit w g a t)) (x. (lit (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g))))))))) (q. (atom_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (x. (const x))))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "lit") (doAtom (w. g. a. t. (admit w g a t)) (x. (lit (numberOf 0 (codes x)))) ws xs ts kt g) (ite String (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g)))))))) (q. (atom_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (x. (lit (numberOf 0 (codes x))))))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "large") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (large (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g))))))) (q. (atom_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (x. (sort (large (numberOf 0 (codes x)))))))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "small") (doAtom (w. g. a. t. (admit w g a t)) (x. (sort (small (numberOf 0 (codes x))))) ws xs ts kt g) (ite String (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g)))))) (q. (atom_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (x. (sort (small (numberOf 0 (codes x)))))))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "axiom") (doAxiom (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g))))) (q. (axiom_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "theorem") (doTheorem (w. g. a. t. (admit w g a t)) ws xs ts kt g) (ite String (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g)))) (q. (theorem_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g))
+       (q. (ite_cases String (s. (Reported g s)) (orb (eqString w "define") (eqString w "dataTerm")) (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g) (ite String (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g))) (q. (or_cases (Reported g (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (defined g c a t)) ws xs ts kt g)) (eqString w "define") (eqString w "dataTerm") q (z. (define_word_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g w z)) (z. (data_word_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g w z))))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "member") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedMember g c a t)) ws xs ts kt g) (ite String (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g)) (q. (member_word_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g w q))
+       (q. (ite_cases String (s. (Reported g s)) (eqString w "pairMember") (doDefine (w. g. a. t. (admit w g a t)) w (c. a. t. (definedPairs g c a t)) ws xs ts kt g) (doMake (w. g. a. t. (admit w g a t)) (shapeNamed w) ws xs ts kt g) (q. (pairs_word_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g w q))
+       (q. (make_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g (shapeNamed w)))))))))))))))))))))))))) ;
+
+End ;
+
+Section (admit(w : String) (g : (Store Entry)) (a : Tm) (t : Tm) : (Answer Tm)) ;
+
+# The machine prints only what the rules of MKTD3 give, whatever a system refuses besides.
+Schema run_ok (ws : (List Word)) : (Pi (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry)) -> (Reported g (run (w. g. a. t. (admit w g a t)) ws xs ts kt g)))
+  := (list_rec Word (ws. (Pi (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry)) -> (Reported g (run (w. g. a. t. (admit w g a t)) ws xs ts kt g)))) (fn (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry)) => (reported_end g))
+       (w. ws. ih. (fn (xs : (List String)) (ts : (List Tm)) (kt : (Store Tm)) (g : (Store Entry)) => (word_rec (w. (Reported g (run (w. g. a. t. (admit w g a t)) (cons Word w ws) xs ts kt g))) (x. (ih (cons String x xs) ts kt g)) (v. (obey_ok (w. g. a. t. (admit w g a t)) ws ih xs ts kt g v)) w))) ws) ;
+
+End ;
