@@ -50,4 +50,24 @@ Schema birkhoff (steady : (Forall (S : (Pi (x : X) -> X)) (p : P S) (e : Scalar)
     (ergodic_mean_limit em K complete X L I w unit cc P keepsAll (fn (k : Nat) => M k f) C C0 (fn (k : Nat) (x : X) => (cube_mean_bounded K X T d k f C fb x)) steady cn un uc pr (fn (k : Nat) => (cube_mean_limited em K complete X L I w T keeps d k f lf)) erg
       (cube_means_cauchy em K complete X L I w T keeps d unit cc un uc pr com C C0 f lf fb))) ;
 End ;
+
+# ---- the maps themselves ----
+# R is one of the maps T(0), ..., T(d - 1).
+# Example: d = 2 and R = T(1). Counterexample: d = 1 and R(x) = T(0) (T(0) x) for the shift T(0) x = x + 1.
+abbrevFm IsOneOfMaps (R : (Pi (x : X) -> X)) := (Exists (j m : Nat) * Both (Id Nat (succ (nadd j m)) d) (Forall (x : X) -> (Id X (T j x) (R x)))) ;
+Schema one_map_keeps (R : (Pi (x : X) -> X)) (o : IsOneOfMaps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R) : KeepsIntegral em K complete X L I w R :=
+  (exists_elim (j. a. (exists_elim (m. b. (fn (g : NumFun K X) (t : Scalar) (i : Has g t) => (integral_is_same em complete w ((keeps j) g t i) (fn (x : X) => (eq_map (y. g y) ((snd b) x)))))) a)) o) ;
+Schema mean_after_map (j k : Nat) (x : X) : (M k (fn (x : X) => f x - f (T j x))) x = (M k f) x - (M k f) (T j x) :=
+  (eq_trans (cube_mean_of_difference K X T d k f (fn (x : X) => f (T j x)) x) (eq_map (z. (M k f) x - inv (cubeSize K d (succ k)) * z) ((cube_sum_commutes K X T (succ k) (T j) (fn (i : Nat) (x : X) => (com i j x)) f d) x))) ;
+Schema step_from_map (j k : Nat) (e : Scalar) (x : X) (l : |(cubeSum K X T d (succ k) (fn (x : X) => f x - f (T j x))) x| <= cubeSize K d (succ k) * e) : |(M k f) (T j x) - (M k f) x| <= e :=
+  (transport (z. z <= e) (eq_trans (eq_sym (fabs_neg K ((M k f) x - (M k f) (T j x)))) (eq_map (z. |z|) (calc -((M k f) x - (M k f) (T j x)) = (M k f) (T j x) - (M k f) x by algebra)))
+    (transport (z. |z| <= e) (mean_after_map em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb j k x) (mean_abs_below K X T d k (fn (x : X) => f x - f (T j x)) e x l))) ;
+Schema one_map_steady (R : (Pi (x : X) -> X)) (o : IsOneOfMaps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R) (e : Scalar) (e0 : 0 < e) : Eventually (k. (Forall (x : X) -> |(M k f) (R x) - (M k f) x| <= e)) :=
+  (exists_elim (j. a. (exists_elim (m. b. (eventually_map (k. (Forall (x : X) -> |(cubeSum K X T d (succ k) (fn (x : X) => f x - f (T j x))) x| <= cubeSize K d (succ k) * e)) (k. (Forall (x : X) -> |(M k f) (R x) - (M k f) x| <= e))
+        (k. l. (fn (x : X) => (transport X (y. |(M k f) y - (M k f) x| <= e) (T j x) (R x) ((snd b) x) (step_from_map em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb j k e x (l x)))))
+        (((transport Nat (n. IsNegligible K X T n (fn (x : X) => f x - f (T j x))) (succ (nadd j m)) d (fst b) (direction_forgotten em K complete X T com f C fb j m)) e) e0))) a)) o) ;
+Schema birkhoff_for_maps (cn : CountableChoice Nat) (erg : IsErgodicFor em K complete X L I w (fn (R : (Pi (x : X) -> X)) => IsOneOfMaps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R)) :
+    (Exists (c : Scalar) * IsNull K X L I (fn (x : X) => Not (TendsTo K (fn (k : Nat) => (M k f) x) c))) :=
+  (birkhoff em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb cn (fn (R : (Pi (x : X) -> X)) => IsOneOfMaps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R) (fn (R : (Pi (x : X) -> X)) (o : IsOneOfMaps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R) => (one_map_keeps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R o))
+    (fn (R : (Pi (x : X) -> X)) (o : IsOneOfMaps em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R) (e : Scalar) (e0 : 0 < e) => (one_map_steady em K complete X L I w unit cc un uc pr T keeps com d C C0 f lf fb R o e e0)) erg) ;
 End ;
