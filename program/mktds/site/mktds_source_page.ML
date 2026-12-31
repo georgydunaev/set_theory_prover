@@ -88,8 +88,9 @@ in
       fun name i w = (names := (w, i) :: !names; span (if is_variable w then "bound" else "") [htAttr "id" (variable_id i)] w)
       fun begin_proof () = (proofs := !names :: !proofs; conditional := ""; naming := false; scopes := [[]])
       fun word i w =
-        if not (proving ()) andalso begins_line i andalso member ["scheme", "theorem", "definition", "proof", "if", "discouraged"] w then
+        if not (proving ()) andalso begins_line i andalso member ["theory", "use", "scheme", "theorem", "definition", "proof", "if", "discouraged"] w then
           (if w = "proof" then begin_proof () else if w = "if" then conditional := "in" else (); link "keyword" (page w) w)
+        else if not (proving ()) andalso last_before i = Word "theory" then link "type" "../../MKTDS/outline.html" w
         else if proving () andalso outermost () andalso w = "proof" then (begin_proof (); link "keyword" (page w) w)
         else if proving () andalso w = "qed" then (closing := true; scopes := [[]]; link "keyword" (page w) w)
         else if is_step i then name i w
