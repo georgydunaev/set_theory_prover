@@ -256,12 +256,8 @@ struct
                  SOME (_, value) => norm [] value | NONE => cur)
           | Pi (x, a, b) => binder Pi x a b
           | Sigma (x, a, b) => binder Sigma x a b
-          | Lam (x, a, b) =>
-              (case binder Lam x a b of
-                 Lam (y, a', App (f, Var z)) =>
-                   if y = z andalso not (member y (freeVars f)) then f
-                   else Lam (y, a', App (f, Var z))
-               | result => result)
+          (* [WHY] No eta here: the domain a may be smaller than that of the function in b (dependent_eval.ML). *)
+          | Lam (x, a, b) => binder Lam x a b
           | App (f, arg) =>
               (case n f of
                  Lam (x, _, body) => n (subst x arg body)
