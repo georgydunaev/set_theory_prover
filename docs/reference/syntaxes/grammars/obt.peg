@@ -52,7 +52,7 @@ let       <- 'let' meaning ';'
 open      <- 'open' NAME atom* ';'
 meaning   <- ('-' / NEGSUB) NAME ':=' expr / '|' NAME ('|' / BARSUB) ':=' expr
            / '(' NAME ':' expr ')' SCALING '(' NAME ':' expr ')' ':=' expr
-           / NAME ('=' / relation / '+' / PLUSSUB / '-' / NEGSUB / EQSUB / '*' / '/' / MULSUB) NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
+           / NAME ('=' / relation / '+' / PLUSSUB / '-' / NEGSUB / EQSUB / '*' / '/' / MULSUB / SCALING) NAME ':=' expr / (NAME / NUM) NAME* ':=' expr
 group     <- '(' NAME+ ':' expr ')' / '(' NAME ('(' NAME ':' expr ')')+ ':' expr ')'
 relation  <- NOTEQ / '<=' / '<' / RELSUB
 expr      <- 'calc' sum step+ / steps / sum (('=' / EQSUB / relation) sum)?

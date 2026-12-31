@@ -149,6 +149,11 @@ class TestFiles(unittest.TestCase):
         self.derives(terms, files[False])
         self.derives(proofs, files[True])
 
+    def test_mktd3_signs(self):
+        """The signs of proof_expression_reader.ML count as the ASCII words."""
+        text = "theory MKTD3; theorem t (A B : Class) (h : A ⊆ B ∧ ¬ A ∈ ω) : ∀ (x : Class). x = ∅ → (A ∪ B) = (A ∩ x) ∨ ⊤ ↔ ⊥ = h;"
+        self.assertEqual(refusal(grammar("mktd3_proofs"), text.encode().decode("latin-1")), "")
+
     def test_mktd3_names(self):
         self.assertEqual(refusal(grammar("mktd3"), r"theory MKTD3; abbrevFm f (\Gamma_1 A_{ij} : Class) := (Id Class \Gamma_1 A_{ij});"), "")
 
