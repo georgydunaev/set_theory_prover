@@ -4,9 +4,9 @@
 #
 # Main statements:
 #   cube_polarised         if T(x, x, x) = 0 for all x, then T(a, x, x) + T(x, a, x) + T(x, x, a) = 0
-#   symbols_at_center      the Christoffel symbols are 0 at the point 0
+#   symbols_at_center      the Christoffel symbols are 0 at the point 0 (Proposition 2.6.31)
 #   curvature_at_center    R(a, x) x = - 3 DG(x)(x, a) at 0, for the derivative DG of the Christoffel symbols
-#   normal_metric          |g_x(a, b) - g_0(a, b) - g_0(R(a, x) b, x) / 3| <= C |x|^3 near 0
+#   normal_metric          |g_x(a, b) - g_0(a, b) - g_0(R(a, x) b, x) / 3| <= C |x|^3 near 0. This contains Corollary 2.6.33, g_x = g_0 + O(|x|^2)
 #
 # Idea. Along the line t x the equation of geodesics says that the symbol G(t x)(x, x) is 0. Its value and its slope at t = 0 give G = 0 at 0 and
 # DG(x)(x, x) = 0. The rule for the slope of the metric then gives its second derivative at 0, and Taylor's formula (taylor_second.obt) the rest.
