@@ -2,7 +2,7 @@
 # The largest numbers s1 and s2 of the closures of two sets of numbers differ by at most g, if each number of the closure of one set has distance at most g from the other set.
 # With subsystem_hausdorff.obt this holds for the spectra of e^(-t(-L + V_z)) over two invariant sets of points. For the exponents, s = e^(-tE), it gives |E1 - E2| t s <= g for each s <= s1, s2.
 # This is the last statement of Theorem dynamic_subsystem_spectra in chapter 5 of the author's thesis on Schroedinger operators (#19), on the bottom E of the spectra of the operators -L + V_z.
-# That e^(-tE) is the largest number of the spectrum of the semigroup, if E is the smallest one of the spectrum of -L + V_z, is not proved here.
+# That e^(-tE) is the largest number of the spectrum of the semigroup, if E is the smallest one of the spectrum of -L + V_z: see family_top.obt; both together: subsystem_bottom.obt.
 #
 #   tops_near           |s1 - s2| <= g
 #   exponents_near      |E1 - E2| t s <= g; written with E + M >= 0, because e^(-x) is given for x >= 0 only: e^(-Mt) s1 = e^(-t(E1 + M))
