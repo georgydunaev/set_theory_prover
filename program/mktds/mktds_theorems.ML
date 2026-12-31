@@ -29,6 +29,7 @@ use "mktds/mktds_true_provability.ML";
 use "mktds/mktds_inconsistency_scheme.ML";
 use "mktds/mktds_iterated_consistency.ML";
 use "mktds/mktds_consistency_tower.ML";
+use "mktds/mktds_tower_program.ML";
 use "mktds/mktds_coded_mktds.ML";
 use "mktds/mktds_own_consistency.ML";
 structure MKTDSTheorems =
@@ -308,6 +309,11 @@ struct
             MKTDSConsistencyTower.union_is_consistent),
            ("proof_from_union", "a proof from this union is a proof from one of its theories",
             MKTDSConsistencyTower.proof_from_union),
+           ("union_has_listing", "some program lists the axioms of this union", MKTDSTowerProgram.union_has_listing),
+           ("union_proves_consistency_scheme", "the union proves its consistency scheme: for each n, 'n is no proof of Bot in the union' is provable in the union",
+            MKTDSTowerProgram.union_proves_consistency_scheme),
+           ("union_does_not_prove_consistency", "the union does not prove its consistency as one formula",
+            MKTDSTowerProgram.union_does_not_prove_consistency),
            ("coded_theory_is_theory", "MKTDS as a coded theory contains propositional logic",
             MKTDSCodedMKTDS.coded_theory_is_theory),
            ("coded_generalisation", "the coded theory has the rule of generalisation: with a it proves 'for all y, a'",
