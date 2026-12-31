@@ -97,7 +97,7 @@ Schema density_integral : BumpIntegral K E M :=
 Schema density_finite : IsFiniteMeasure K E M :=
   (finite_from_cuts em K complete E cc M (density_integral em complete cc un uc w a d f0) A
     (fn (n : Nat) => integral_is_monotone em K complete (Vec E) Bump J w (fn (x : Vec E) => (cutAt K E (fn (x : Vec E) => 1) n) x * f x) (M (cutAt K E (fn (x : Vec E) => 1) n))
-      (d (cutAt K E (fn (x : Vec E) => 1) n) (cut_is_bump em complete w cc fle_refl (constant_one_slope em K complete E) (fn (x : Vec E) => fle_refl) n)) f A a
+      (d (cutAt K E (fn (x : Vec E) => 1) n) (cut_is_bump em K complete E J w cc (fn (x : Vec E) => 1) 0 (fle_refl K 0) (|1|) (constant_one_slope em K complete E) (fn (x : Vec E) => fle_refl K (|1|)) n)) f A a
       (fn (x : Vec E) => (calc 1 * plateau K E (psum K (fn (i : Nat) => 1) n) x * f x = f x * plateau K E (psum K (fn (i : Nat) => 1) n) x by algebra <= f x * 1 by fmul_le (f0 x) plateau_le_one = f x by algebra)))) ;
 End ;
 End ;
@@ -114,7 +114,7 @@ Schema signed_from_larger (f g : NumFun K (Vec E)) (A P : Scalar) (a : Has f A) 
     (finite_density_exists em K complete E cc un uc J w (fn (x : Vec E) => g x - f x) (P - A) (integral_is_difference em complete w p a) uf (fn (x : Vec E) => fsub_nonneg (l x))))
     (finite_density_exists em K complete E cc un uc J w g P p uf g0)) ;
 Schema signed_density (f : NumFun K (Vec E)) (A : Scalar) (a : Has f A) (M : OnBumps) (d : HasDensity K E J M f) : IsSignedMeasure K E M :=
-  (exists_elim (P. p. signed_from_larger em K complete E cc un uc J w uf f (fn (x : Vec E) => |f x|) A P a (fst p) (fn (x : Vec E) => fabs_nonneg) (fn (x : Vec E) => fle_abs K (f x)) M d) (integral_is_abs em complete w a)) ;
+  (exists_elim (P. p. signed_from_larger em K complete E cc un uc J w uf f (fn (x : Vec E) => |f x|) A P a (fst p) (fn (x : Vec E) => fabs_nonneg K (f x)) (fn (x : Vec E) => fle_abs K (f x)) M d) (integral_is_abs em complete w a)) ;
 Schema signed_density_exists (f : NumFun K (Vec E)) (A : Scalar) (a : Has f A) : (Exists (M : OnBumps) * Both (IsSignedMeasure K E M) (HasDensity K E J M f)) :=
   (exists_elim (M. d. exists_intro M (both (signed_density em complete cc un uc w uf a d) d)) (density_map_exists em complete cc un uc w a uf)) ;
 End ;
