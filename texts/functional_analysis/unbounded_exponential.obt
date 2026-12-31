@@ -17,6 +17,20 @@
 use "bounded_functions.obt";
 use "unitary_exponential.obt";
 
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+Schema slope_same_family (U V : (Pi (t : Real) -> Operator E)) (x y : Vec) (e : (Forall (t : Real) -> (U t) x = (V t) x)) (s : HasSlope0 Reals N U x y) : HasSlope0 Reals N V x y :=
+  (fn (q : Real) (q0 : pos E q) =>
+    proof
+      obtain d where hd by s q q0
+      show (Exists (d : Real) * Both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling y)))) by
+        exists_intro (d. Both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling y)))) d
+          (both (pos E d) (Forall (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) -> IsNear Reals N (h *_R q) ((V h) x) (vsub E x (complex h \Scaling y))) (fst hd)
+            (fn (h : Real) (h0 : 0_R <=_R h) (k : h <=_R d) => transport Vec (z. IsNear Reals N (h *_R q) z (vsub E x (complex h \Scaling y))) ((U h) x) ((V h) x) (e h) ((snd hd) h h0 k)))
+    qed) ;
+End ;
+
 Section (E : InnerProductSpace) (i : (el (additive (cf_ring (field_of E))))) ;
 open inner_signs E ;
 let Op := (Operator E) ;
@@ -176,4 +190,34 @@ Schema whole_exponential_contracts (t : Real) (T : Op) (h : IsWholeExponentialOf
       show sqnorm (D (T x)) <=_R sqnorm x by transport Vec (z. sqnorm z <=_R sqnorm x) ((V t) y) (D (T x)) (eq_sym Vec (D (T x)) ((V t) y) a)
         (transport Real (z. z <=_R sqnorm x) (sqnorm y) (sqnorm ((V t) y)) (eq_sym Real (sqnorm ((V t) y)) (sqnorm y) (exponential_keeps_length em E sup Q qf c ql i u Co Si cs t (V t) (k t) y)) (window_contracts E P p c c0 x))
     qed)) ;
+E
+
+# ---- the derivative at 0 ----
+
+Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (V : (Pi (t : (el (Rx E))) -> Operator E)) (k : (Forall (t : (el (Rx E))) -> IsWholeExponentialOf em E sup P p uc v nc i u Co Si cs t (V t))) ;
+let N := (normedFrom E n nq) ;
+let j := (conj i) ;
+let id := (fn (r : Real) => r) ;
+Schema identity_even (c : Real) : IsEvenlyContinuous E id c := (continuous_is_even em E sup c id (transport_identity E sup c)) ;
+# on the vectors of a window V has the slope of the bounded theory
+Section (c : Real) (c0 : 0_R <=_R c) (S : Op) (hS : IsFunctionOf E P id c S) (y : Vec) (w : (windowOf E P c) y = y) ;
+Schema window_slope_and_start : Both (HasSlope0 Reals N V y (j \Scaling (S y))) (Forall (h : Real) (h0 : 0_R <=_R h) -> IsNear Reals N (h *_R n (j \Scaling (S y))) ((V h) y) y) :=
+  proof
+    obtain (Q : (Pi (r : Real) -> Operator E)) where q by clipped_exists em E P p c c0 uc
+    let qf := (clipped_projections E P p c c0 Q q)
+    let ql := (clipped_lives E P p c c0 Q q)
+    obtain (U : (Pi (t : Real) -> Operator E)) where kU by unitary_exponential_exists em E sup Q qf c ql i u Co Si cs uc nc
+    obtain (F : Op) where hF by function_exists em E sup Q qf c ql id (identity_even em E sup P p uc v nc i u Co Si cs n nq V k c) (unique_choice_for_vectors em E uc) nc
+    have a : S y = F y by clipped_function_agrees em E P p c c0 id sup uc Q q F hF S hS y w
+    have b : (Forall (t : Real) -> (U t) y = (V t) y) by (fn (t : Real) => eq_sym Vec ((V t) y) ((U t) y) (whole_exponential_agrees em E sup P p uc v nc i u Co Si cs t (V t) (k t) c c0 Q q (U t) (kU t) y w))
+    have g : IsContractionGroup Reals N U by exponential_group em E sup Q qf c ql i u Co Si cs F hF n nq U kU
+    have sU : HasSlope0 Reals N U y (j \Scaling (S y)) by transport Vec (z. HasSlope0 Reals N U y (j \Scaling z)) (F y) (S y) (eq_sym Vec (S y) (F y) a) (exponential_slope_at em E sup Q qf c ql i u Co Si cs F hF n nq U kU y)
+    have sV : HasSlope0 Reals N V y (j \Scaling (S y)) by slope_same_family E n nq U V y (j \Scaling (S y)) b sU
+    have st : (Forall (h : Real) (h0 : 0_R <=_R h) -> IsNear Reals N (h *_R n (j \Scaling (S y))) ((V h) y) y) by (fn (h : Real) (h0 : 0_R <=_R h) =>
+      transport Vec (z. IsNear Reals N (h *_R n (j \Scaling (S y))) z y) ((U h) y) ((V h) y) (b h) (semigroup_start em Reals N sup U (fst g) (group_semigroup Reals N U g) (group_contraction Reals N U g) y (j \Scaling (S y)) sU h h0))
+    show Both (HasSlope0 Reals N V y (j \Scaling (S y))) (Forall (h : Real) (h0 : 0_R <=_R h) -> IsNear Reals N (h *_R n (j \Scaling (S y))) ((V h) y) y) by
+      both (HasSlope0 Reals N V y (j \Scaling (S y))) (Forall (h : Real) (h0 : 0_R <=_R h) -> IsNear Reals N (h *_R n (j \Scaling (S y))) ((V h) y) y) sV st
+  qed ;
+End ;
+End ;
 End ;
