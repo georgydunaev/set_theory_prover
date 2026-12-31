@@ -31,6 +31,14 @@ class StatementLines(unittest.TestCase):
         made = statement_lines.lines("(aaaa(x) ∧ (bbbb(x) ∧ (cccc(x) ∧ dddd(x))))", 20).split("\n")
         self.assertEqual(len({len(line) - len(line.lstrip()) for line in made[1:]}), 1, made)
 
+    def test_a_bounded_quantifier_stays_together(self):
+        made = statement_lines.lines("∀a ∈ trees. (Proves(theory, aaaa(a)) ⟶ Proves(theory, bbbb(a)))", 40)
+        self.assertEqual(made.split("\n")[0], "∀a ∈ trees. (Proves(theory, aaaa(a))")
+
+    def test_the_formula_behind_long_quantifiers_gets_its_own_line(self):
+        made = statement_lines.lines("∀a ∈ trees. ∀b ∈ trees. (Proves(theory, aaaa(a)) ⟶ Proves(theory, bbbb(a)))", 45)
+        self.assertEqual(made.split("\n")[:2], ["∀a ∈ trees. ∀b ∈ trees.", "    (Proves(theory, aaaa(a))"])
+
 
 if __name__ == "__main__":
     unittest.main()

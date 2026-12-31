@@ -434,6 +434,10 @@ local
       "theorem s \"\" : x = x --> (forall x. x = x) proof done = scheme vacuous_all [x := x, P := (x = x)]; qed done;"),
      ("a malformed name", "backslash", "scheme s \"\" : \\Foo_1 --> P" ^ by_impI),
      ("a label with an unknown reason", "unknown reason", "discouraged all_and : old;")]
+  val _ = check "element_induction of the .mktds file is the theorem of mktds_set_induction.ML"
+    (K.concl (MKTDSTheoryFiles.theorem "element_induction") = K.concl MKTDSSetInduction.element_induction)
+  val _ = check "the definitions of .mktds libraries are none of the system"
+    (let val names = List.map #name MKTDSProofCodes.system_definitions in member "isSet" names andalso not (member "complement" names) end)
   (* ---- the labels "usage discouraged" ---- *)
   val names = List.map #name MKTDSTheorems.schemes @ List.map #name MKTDSTheorems.entries
   val faults = DiscouragedUsage.faults {labels = !MKTDSTheorems.labels, known = fn n => member n names, citations = MKTDSTheorems.citations}

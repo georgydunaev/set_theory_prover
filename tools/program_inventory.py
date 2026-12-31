@@ -51,6 +51,8 @@ ROLES = {
     "mktds/mktds_all.ML": ("library", "loads the libraries of MKTDS"),
     "mktds/mktds_print.ML": ("generator", "MKTDS formulas and side conditions as text"),
     "mktds/mktds_deduction.ML": ("library", "MKTDS derived rules, and the normal form without definitions"),
+    "mktds/mktds_reasons.ML": ("library", "MKTDS the reason 'by' of .mktds files: a step that follows from the facts named (untrusted search)"),
+    "mktds/mktds_coded_reasons.ML": ("library", "MKTDS the reason 'derived by' of .mktds files: a step inside a coded theory, by classical propositional logic (untrusted search)"),
     "mktds/mktds_schemes.ML": ("library", "MKTDS theorem schemes that use theorem schemes, with derived side conditions"),
     "mktds/mktds_base_recorder.ML": ("library", "BasePedestal with a record of each proof, for MKTDS"),
     "mktds/mktds_base_proofs.ML": ("library", "the pedestal and theorems of BASE, loaded with that record, as one library"),
@@ -189,6 +191,7 @@ ROLES = {
     "mktds/mktds_recorder.ML": ("tool", "MKTDSPedestal with a record of the step that made each theorem, for the export of the proofs"),
     "mktds/mktds_proof_words.ML": ("tool", "MKTDS proofs exported to the checker that is written as a theory file (obt/checkers/mktds_checker.obt)"),
     "mktds/mktds_system_theorems.ML": ("library", "MKTDS theorem schemes and theorems of the system: library.mktds, and three proved in SML"),
+    "mktds/mktds_theory_files.ML": ("library", "MKTDS .mktds files as libraries, and theorems between them and Standard ML"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
     "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems: those of the system, and the library of selector proofs"),
     # BASE (program/base/base_pedestal.ML.dev.md)

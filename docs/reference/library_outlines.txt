@@ -729,6 +729,14 @@ functional_analysis/cauchy_problem | The equation v' = -A v has exactly one solu
 functional_analysis/norm_continuous_semigroup | Norm-continuous semigroups are those with a bounded generator
 functional_analysis/exponential_series | The exponential series of a bounded generator
 functional_analysis/small_adjoint_domain | Closable operators, and two operators whose adjoint has a small domain
+functional_analysis/interval_derivative | The operators i d/dt on [0, 1] and their adjoints
+functional_analysis/bounded_extension | A bounded map on a dense set has a bounded linear extension
+functional_analysis/interval_integral | The integral over [0, 1] of continuous real functions
+functional_analysis/interval_primitives | Primitives of continuous real functions on [0, 1]
+functional_analysis/volterra_estimate | Estimates for the integration from one end of [0, 1]
+functional_analysis/start_end_operators | Two operators that behave like the integrations from both ends
+functional_analysis/interval_space | The integration on a space over [0, 1], from laws
+functional_analysis/interval_l2 | The integration on L^2 of [0, 1]
 functional_analysis/semigroup_integrals | The integrals of a strongly continuous semigroup, and its resolvents as integrals
 functional_analysis/bounded_below_semigroup | The semigroup of a self-adjoint operator that is bounded below
 functional_analysis/bounded_sum | The sum of a self-adjoint and a bounded symmetric operator
@@ -991,7 +999,7 @@ One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/
 A theory such as Peano arithmetic is coded here by sets: d is a class of axioms, a proof is a set, and Proves(d, a) says that the coded theory d proves the coded formula a.
 A formula of Peano arithmetic is its proof predicate: proof_predicate_of_arithmetic. The formula "a is provable" made from it satisfies the three conditions of Hilbert, Bernays and Löb and has fixed points (provability_is_operator, operator_has_fixed_points). So the theorems of Löb and Gödel hold for Peano arithmetic without hypotheses (loeb_for_arithmetic, arithmetic_does_not_prove_consistency).
 Names such as isSet and NotFreeIn, and the signs, lead to the outline of MKTDS: https://obeliskproofassistant.github.io/MKTDS/outline.html
-The proofs are programs in Standard ML, and the pedestal of MKTDS checks each step. The three dots in "Proof. (...) QED." and the name of a row lead to the program.
+The proofs are programs in Standard ML and texts in .mktds files, and the pedestal of MKTDS checks each step. The three dots in "Proof. (...) QED." and the name of a row lead to the proof.
 # Selector proofs
 mktds/mktds_proof_codes | Coded theories and their proofs
 Codes of formulas, and proofs as sets: by_axiom(a) for an axiom a, by_mp(u, v) for modus ponens.
@@ -1118,6 +1126,8 @@ mktds/mktds_consistency_tower | The union of PA, PA + Con(PA), ...
 consistency_tower gives the theories PA, PA + Con(PA), ... Each proves the consistency of the one before, none proves its own, and the union is consistent: Example 4 of the paper.
 mktds/mktds_quoted_language | The code of a formula of MKTDS
 quoted_s(a, b) is the code of the expression s(t, u), where a and b are the codes of t and u.
+mktds/mktds_element_induction | Induction on the elements of sets
+Two general theorems about classes, proved from the axiom of regularity.
 mktds/mktds_coded_mktds | The axioms of MKTDS as a coded theory
 coded_theory(g, d) has the axioms and rules of MKTDS for the language with the signs in g, and the definitions in d.
 mktds/mktds_own_consistency | MKTDS seen from inside

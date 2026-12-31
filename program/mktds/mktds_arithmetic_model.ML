@@ -46,7 +46,7 @@ struct
            (fn h => into (A.element h, row g s) (set_of h) (fn _ => impE (#1 (pairs h)) h)) end)
     (* the same for a name g of graph x t *)
     fun own_names g = case g of
-        Node (s, _, _) => (case List.find (fn d => #name d = s) (definitions ()) of
+        Node (s, _, _) => (case definition_of s of
           SOME d => List.map (fn MV y => V y | y => y) (auxiliary d) | NONE => raise MKTDS "own_names") | _ => raise MKTDS "own_names"
     fun named_row sets g (x, t) s =
       let val def = unfold (own_names g) g

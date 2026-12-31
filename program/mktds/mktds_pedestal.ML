@@ -101,7 +101,15 @@ struct
         else keep c
     | FreeFor (t, x, e) => if t = Var x orelse holds known (NotFree (x, e)) then [] else [c]
     | _ => [c]
-  and holds known c = null (rest known c) handle MKTDS _ => false
+  and holds known c =
+    case c of NotFree (x, e) => absent known x e | _ => null (rest known c) handle MKTDS _ => false
+  (* rest known (NotFree (x, e)) = []. [WHY] This question is asked most, and the answer no needs neither a list nor an exception. *)
+  and absent known x e =
+    (not (null known) andalso member (NotFree (x, e)) known) orelse
+    (case e of
+       Var y => differ known x y
+     | Node (_, ys, es) => member x ys orelse (List.all (differ known x) ys andalso List.all (absent known x) es)
+     | _ => false)
 
   (* t for x in e, literally: a bound variable may catch a variable of t. That it does not is the condition FreeFor.
      Where it is open whether two variables are the same, Sub stays. *)
@@ -114,8 +122,11 @@ struct
         else if List.all (differ known x) ys then Node (s, ys, List.map (put known t x) es)
         else Sub (e, t, x)
     | _ => if holds known (NotFree (x, e)) then e else Sub (e, t, x)
+  fun has_sub e = case e of Node (_, _, es) => List.exists has_sub es | Sub _ => true | _ => false
+  (* [WHY] Without Sub nothing changes, and the same value in the memory is compared at once. *)
   fun evaluate known e =
-    case e of
+    if not (has_sub e) then e
+    else case e of
       Node (s, xs, es) => Node (s, xs, List.map (evaluate known) es)
     | Sub (e, t, x) => put known (evaluate known t) x (evaluate known e)
     | _ => e
@@ -137,11 +148,14 @@ struct
     | NotFree (x, e) => NotFree (assign_var a x, evaluate [] (assign a e))
     | FreeFor (t, x, e) => FreeFor (evaluate [] (assign a t), assign_var a x, evaluate [] (assign a e))
   fun metas e =
-    case e of
-      Var _ => []
-    | Node (_, _, es) => List.concat (List.map metas es)
-    | Meta m => [m]
-    | Sub (e, t, _) => metas e @ metas t
+    let
+      fun before_ (e, ms) = case e of                                  (* the metavariables of e, then ms *)
+          Var _ => ms
+        | Node (_, _, es) => all_before (es, ms)
+        | Meta m => m :: ms
+        | Sub (e, t, _) => before_ (e, before_ (t, ms))
+      and all_before ([], ms) = ms | all_before (e :: es, ms) = before_ (e, all_before (es, ms))
+    in before_ (e, []) end
   fun metas_cond c = case c of Distinct _ => [] | NotFree (_, e) => metas e | FreeFor (t, _, e) => metas t @ metas e
 end;
 
@@ -155,6 +169,7 @@ sig
   val concl : thm -> MKTDSLanguage.expr
   val is_theorem : thm -> bool                        (* no metavariable, no condition left *)
   val definitions : unit -> MKTDSLanguage.definition list                          (* in order of definition *)
+  val definition_of : string -> MKTDSLanguage.definition option                    (* the one with this name *)
   val axioms : (string * MKTDSLanguage.cond list * MKTDSLanguage.expr) list
   val sort_of : MKTDSLanguage.expr -> MKTDSLanguage.sort            (* refuses what is not well-formed *)
   (* an instance of an axiom; its conditions are decided, or stay if metavariables are left *)
@@ -221,18 +236,16 @@ struct
   (* ---- symbols and definitions ---- *)
   val defined : definition list ref = ref []                       (* the last one first *)
   fun definitions () = List.rev (!defined)
-  (* [WHY] The same definitions, in 256 lists by a number computed from the name: sort_of looks up the symbol of each node,
+  (* [WHY] The same definitions, in 1024 lists by a number computed from the name: sort_of looks up the symbol of each node,
      and a search through the one list of 500 definitions took 97% of the time of a proof. A bad number only costs time. *)
-  val by_name : definition list Array.array = Array.array (256, [])
-  fun place name = CharVector.foldl (fn (c, n) => (31 * n + Char.ord c) mod 256) 0 name
+  val by_name : definition list Array.array = Array.array (1024, [])
+  fun place name = Word.toInt (Word.andb (CharVector.foldl (fn (c, n) => 0w31 * n + Word.fromInt (Char.ord c)) 0w0 name, 0w1023))
   fun definition_of name = List.find (fn d : definition => #name d = name) (Array.sub (by_name, place name))
   (* the symbols in the same way: the primitive ones, and one for each definition *)
-  val symbols : symbol list Array.array = Array.array (256, [])
+  val symbols : symbol list Array.array = Array.array (1024, [])
   fun enter_symbol (s : symbol) = Array.update (symbols, place (#name s), s :: Array.sub (symbols, place (#name s)))
   val () = List.app enter_symbol primitives
   fun symbol_of name = List.find (fn s : symbol => #name s = name) (Array.sub (symbols, place name))
-  fun takes (Fixed sorts) given = sorts = given
-    | takes (Any sort) given = List.all (fn s => s = sort) given
   fun sort_of e =
     case e of
       Var _ => Term
@@ -241,9 +254,11 @@ struct
     | Node (s, xs, es) =>
         (case symbol_of s of
            SOME {vars, args, result, ...} =>
-             if vars = length xs andalso distinct xs andalso takes args (List.map sort_of es) then result
+             if vars = length xs andalso distinct xs andalso takes args es then result
              else raise MKTDS ("the arguments of " ^ s)
          | NONE => raise MKTDS ("no symbol " ^ s))
+  and takes (Any sort) es = List.all (fn e => sort_of e = sort) es
+    | takes (Fixed sorts) es = ListPair.allEq (fn (s, e) => sort_of e = s) (sorts, es)
   fun checked s e = if sort_of e = s then e else raise MKTDS "a formula and a term confused"
   (* one sort for each metavariable *)
   fun one_sort ms = List.all (fn (m, s) => List.all (fn (n, r) => n <> m orelse r = s) ms) ms
@@ -296,7 +311,7 @@ struct
           val p = if result = Form then Node ("Iff", [], [left, right]) else eq left right
         in make (need [] (pairwise_distinct xs), [], List.foldr (fn (y, p) => all y p) p ys) end
   (* ---- natural deduction ---- *)
-  fun assume p = make ([], [checked Form p], checked Form p)
+  fun assume p = let val p = checked Form p in make ([], [p], p) end
   fun impI p (Thm (c, h, q)) = make (c, List.filter (fn r => r <> p) h, imp (checked Form p) q)
   fun impE (Thm (c, h, Node ("Imp", _, [p, q]))) (Thm (d, k, r)) =
         if p = r then make (join c d, join h k, q) else raise MKTDS "impE: not the premise"
