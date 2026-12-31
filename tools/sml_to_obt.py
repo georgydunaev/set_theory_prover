@@ -41,7 +41,7 @@ PRIMITIVES = {
     "^": ("string * string -> string", "(join {0} {1})"), "@": ("'a list * 'a list -> 'a list", "(append {A} {0} {1})"),
     "not": ("bool -> bool", "(notb {0})"), "List.length": ("'a list -> int", "(length {A} {0})"), "length": ("'a list -> int", "(length {A} {0})"),
     "size": ("string -> int", "(size {0})"), "String.size": ("string -> int", "(size {0})"), "str": ("char -> string", "(charString {0})"),
-    "String.str": ("char -> string", "(charString {0})"), "ord": ("char -> int", "{0}"), "Char.ord": ("char -> int", "{0}"),
+    "String.str": ("char -> string", "(charString {0})"), "Char.ofCode": ("int -> char", "{0}"), "ord": ("char -> int", "{0}"), "Char.ord": ("char -> int", "{0}"),
     "String.explode": ("string -> char list", "(codes {0})"), "explode": ("string -> char list", "(codes {0})"),
     "String.implode": ("char list -> string", "(pack {0})"), "implode": ("char list -> string", "(pack {0})"),
     # references are not values: tools/sml_types.py allows them in `val x = ref e`, `!x` and `x := e` only
@@ -1465,6 +1465,8 @@ def translate(texts, folder, header=""):
     general = set()
     if any("Vector." in text for text in texts):
         texts = [(ROOT / "tools/sml_vector.ML").read_text(), *texts]
+    if any(re.search(r"\b(LESS|EQUAL|GREATER)\b", text) for text in texts):
+        texts = ["datatype order = LESS | EQUAL | GREATER", *texts]
     while True:
         try:
             t = Translator(texts, ["sml.obt"], general)

@@ -16,6 +16,7 @@ use "base/base_trees.ML";
 use "base/base_prover.ML";
 use "base/class_prover.ML";
 use "base/base_library.ML";
+use "base/base_syntax.ML";
 use "base/base_reader.ML";
 use "base/base_pairs.ML";
 use "base/base_inference.ML";

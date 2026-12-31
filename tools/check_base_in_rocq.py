@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILES = ["shared/libs/000_use_all_libs.ML", "shared/libs/display_name.ML", "shared/libs/marked_names.ML",
          "base/base_pedestal.ML", "base/base_deduction.ML", "base/base_print.ML", "base/base_trees.ML",
          "base/class_prover.ML", "base/base_recorder.ML", "base/base_theorems.ML", "base/base_prover.ML",
-         "base/base_library.ML", "base/base_reader.ML", "base/base_pairs.ML", "base/base_inference.ML", "base/base_files.ML",
+         "base/base_library.ML", "base/base_syntax.ML", "base/base_reader.ML", "base/base_pairs.ML", "base/base_inference.ML", "base/base_files.ML",
          "base/base_rocq.ML", "base/base_rocq_files.ML"]
 FIRST = ["base_axioms", "base_rules", "base_proofs"]        # each needs those before it
 OTHERS = ["base_library_proofs", "base_inference_proofs"]   # both need FIRST only
