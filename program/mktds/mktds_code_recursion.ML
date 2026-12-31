@@ -65,7 +65,8 @@ struct
 
     (* ---- a code of a tree of a known shape, opened at some paths ---- *)
     datatype view = Unknown
-      | Empty of thm * thm * thm * thm * thm * thm           (* a code of ∅: |- l in trees, |- l is its left part, |- l is a leaf, and the same for the right part *)
+      (* a code of ∅: |- l in trees, |- l is its left part, |- l is a leaf, and the same for the right part *)
+      | Empty of thm * thm * thm * thm * thm * thm
       | Unit of thm * thm * thm * thm * thm * thm            (* a code of {∅}: the same for the left part; the right part is (a, b) *)
       | Two of thm * (thm * thm) * thm * node * node         (* |- it is ((s1, s2), t), and |- s1, s2, t in trees *)
     withtype node = {code : thm, tree : thm, decodes : thm, view : view}
@@ -140,11 +141,13 @@ struct
         Empty (_, _, _, hr, cr, l) => (after hi code (right_, hr, cr), Leaf l)
       | Unit (_, _, _, ha, hb, cr) => (after hi code (right_, two (ha, hb), cr), Pair (ha, hb))
       | _ => let val r = guessed hi code right_ in (r, Leaf (assume (leaf_ (#result r)))) end
-    fun question_paths qs = case qs of Case _ => [] | IsPair (p, q, r) => p :: question_paths q @ question_paths r | IsZero (p, q, r) => p :: question_paths q @ question_paths r
+    fun question_paths qs = case qs of Case _ => [] | IsPair (p, q, r) => p :: question_paths q @ question_paths r | IsZero (p, q, r) =>
+        p :: question_paths q @ question_paths r
     fun prefixes [] = [] | prefixes (side :: path) = [] :: List.map (fn p => side :: p) (prefixes path)
 
     (* ---- the nine symbols: a tree with this symbol, and for each of its parts if the value of the part is wanted ---- *)
-    val symbols = [(A.variable vy, [false]), (T.zero_, []), (A.succ va, [true])] @ List.map (fn (_, f) => (sy f [va, vb], [true, true])) (List.take (T.two_symbols, 3)) @
+    val symbols = [(A.variable vy, [false]), (T.zero_, []), (A.succ va, [true])] @ List.map (fn (_, f) => (sy f [va, vb], [true, true])) (List.take
+        (T.two_symbols, 3)) @
           [(code_bot, []), (oimp va vb, [true, true]), (A.forall vb va, [false, true])]
     val shapes = ListPair.zip (List.tabulate (9, fn i => i), List.map #1 symbols)
     val questions_ = questions_for shapes
@@ -153,7 +156,8 @@ struct
     val spots_wanted = asked @ List.concat (List.concat (List.tabulate (9, fn i => List.map prefixes (part_paths i))))
     (* the run for the symbol k: the parameter, and for each part its reading, perhaps with its value *)
     type reader = thm * thm                       (* |- a program, |- it gives readings *)
-    type part = {read : thm * thm, value : (thm * thm) option}      (* |- the reading is a tree, |- the program gives it; the same for the value, from the stored values *)
+    (* |- the reading is a tree, |- the program gives it; the same for the value, from the stored values *)
+    type part = {read : thm * thm, value : (thm * thm) option}
     fun case_run hi (hread : thm) (ru : run) spot_at i hj (known : (part list * (thm * thm)) option) =
       let
         fun item (k, (path, wants)) =
@@ -214,7 +218,8 @@ struct
         let
           val read_law = MKTDSArithmeticLaws.renamed read_law
           val hV = let val hs = List.map (assume o is_tree o Var o V) ["@u", "@s", "@t", "@w1", "@w2"]
-                   in #program (step_run hread hjs (case hs of [hu, h1, h2, w1, w2] => (hu, h1, h2, w1, w2) | _ => wrong "hs") (NONE, NONE, NONE, NONE) NONE) end
+                   in #program (step_run hread hjs (case hs of [hu, h1, h2, w1, w2] => (hu, h1, h2, w1, w2) | _ => wrong "hs") (NONE, NONE, NONE,
+                       NONE) NONE) end
         in members (allInE values_can_be_stored hV, fn (hR, law) =>
           let
             val law = MKTDSArithmeticLaws.renamed (open_def law) val R_ = element hR
@@ -226,7 +231,8 @@ struct
             fun part_facts hu node values path wants hr_fact use =
               let
                 val {code = hz, tree = ha, decodes = d, ...} = node_at path node
-                fun with_reading use = members (impE (at_typed read_law [hz, ha]) d, fn (hw, k) => use (move is_tree (sym (andE2 k)) hw, move (computes (element hread) (element hz)) (sym (andE2 k)) (andE1 k)))
+                fun with_reading use = members (impE (at_typed read_law [hz, ha]) d, fn (hw, k) => use (move is_tree (sym (andE2 k)) hw, move (computes
+                    (element hread) (element hz)) (sym (andE2 k)) (andE1 k)))
               in with_reading (fn reading_ => case (wants, hr_fact) of
                    (true, SOME (hr, cr)) =>
                      let val v as Values (hw, _, _) = values_at path values
@@ -246,7 +252,8 @@ struct
                 fun pair_up [] _ = [] | pair_up (true :: ws) (f :: fs) = SOME f :: pair_up ws fs | pair_up (_ :: ws) fs = NONE :: pair_up ws fs
                 val (e, h12, n1, n2) = case #view (node : node) of Two (e, (s1, s2), ht, n1, n2) => (e, (two (s1, s2), ht), n1, n2) | _ => wrong "last_part"
                 val (v1, v2) = case values of Values (_, _, SOME (_, v1, v2)) => (v1, v2) | _ => wrong "last_part"
-              in parts_facts hu node values (ListPair.map (fn (p, (w, f)) => (p, w, f)) (part_paths i, ListPair.zip (wants, pair_up wants (ListPair.zip (hrs, crs))))) (fn ps =>
+              in parts_facts hu node values (ListPair.map (fn (p, (w, f)) => (p, w, f)) (part_paths i, ListPair.zip (wants, pair_up wants (ListPair.zip
+                  (hrs, crs))))) (fn ps =>
                    let
                      val r = step_run hread hjs (hu, #1 h12, #2 h12, value_of v1, value_of v2) (SOME n1, SOME n2, SOME v1, SOME v2) (SOME (i, (ps, (hv, cv))))
                      val () = if program_of r = element hV then () else wrong "another program"

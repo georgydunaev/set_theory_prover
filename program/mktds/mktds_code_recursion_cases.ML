@@ -38,8 +38,10 @@ struct
     val pair_body = fn z => conjs [eq z (pair (pair vs1 vs2) vt), decodes (pair vs1 vs2) vc1, decodes vt vc2]
     val parts_text = fn z => ex_trees [c1, c2, s1, s2, t_] (conj (decodes z (pair vc1 vc2)) (pair_body z))
     fun cases_text z = Node ("Or", [], [conj (decodes z zero) (zero_parts_ z), conj (decodes z (one zero)) (one_parts_ z), parts_text z])
-    fun left_of (hs, ht) = T.compute 3 (T.form 2 [], pair (element hs) (element ht), element hs) (List.map member_set [hs, ht]) [element hs, element ht] [hs, ht]
-    fun right_of (hs, ht) = T.compute 5 (T.form 3 [], pair (element hs) (element ht), element ht) (List.map member_set [hs, ht]) [element hs, element ht] [hs, ht]
+    fun left_of (hs, ht) = T.compute 3 (T.form 2 [], pair (element hs) (element ht), element hs) (List.map member_set [hs, ht]) [element hs,
+        element ht] [hs, ht]
+    fun right_of (hs, ht) = T.compute 5 (T.form 3 [], pair (element hs) (element ht), element ht) (List.map member_set [hs, ht]) [element hs,
+        element ht] [hs, ht]
     val code_cases =
       let
         val hz = assume (is_tree vz)
@@ -71,7 +73,8 @@ struct
                in third z (some_trees [c1, c2, s1, s2, t_] (conj (decodes z (pair vc1 vc2)) (pair_body z)) [hd1, hd2, ha, hb, ht]
                     (andIs [C.decoded (#computes d), refl z, k1, k2])) end)) end
       in allInI z trees (T.by_tree_cases cases_text hz (at_leaf hz)
-           (fn (hs, ht) => T.by_tree_cases (fn s => cases_text (pair s (element ht))) hs (fn l => leaf_first (hs, l) ht) (fn (ha, hb) => pair_first (ha, hb) ht))) end
+           (fn (hs, ht) => T.by_tree_cases (fn s => cases_text (pair s (element ht))) hs (fn l => leaf_first (hs, l) ht) (fn (ha, hb) => pair_first (ha,
+               hb) ht))) end
 
     (* ---- a code of a known tree ---- *)
     val decoded_once =       (* one code has one tree *)
@@ -107,7 +110,8 @@ struct
            (fn hs as [hc, hd_, a1, a2, a3] => (fn k => 
               let val (k0, e, k1, k2) = case parts 4 k of [k0, e, k1, k2] => (k0, e, k1, k2) | _ => wrong "parts"
                   val (e1, e2) = pair_parts (List.map member_set [hc, hd_, hc1, hc2]) (same_decoded (hz, two (hc, hd_), whole) (k0, h))
-              in some_trees [s1, s2, t_] (pair_body vz) [a1, a2, a3] (andIs [e, move (decodes (pair (element a1) (element a2))) e1 k1, move (decodes (element a3)) e2 k2]) end)
+              in some_trees [s1, s2, t_] (pair_body vz) [a1, a2, a3] (andIs [e, move (decodes (pair (element a1) (element a2))) e1 k1, move (decodes
+                  (element a3)) e2 k2]) end)
              | _ => wrong "pair"))))) end
   end
 end;
