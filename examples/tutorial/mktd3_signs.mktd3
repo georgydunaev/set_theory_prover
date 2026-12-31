@@ -1,0 +1,11 @@
+# The signs of the website may be written instead of the words: ∈ for in, ∧ for /\, → for ->.
+theory MKTD3;
+
+theorem t_and_swap (z A B : Class) (h : z ∈ A ∧ z ∈ B) : z ∈ B ∧ z ∈ A =
+  pair(snd(h), fst(h));
+
+theorem t_exists : ∀ (A x : Class). x ∈ A → ∃ (y : Class). y ∈ A =
+  Lam (A x : Class) => fn (h : x ∈ A) => pack(x, h, ∃ (y : Class). y ∈ A);
+
+theorem t_or_false (x A : Class) (h : x ∈ A ∨ ⊥) : x ∈ A =
+  case h of inl a => a | inr b => abort(b, x ∈ A);

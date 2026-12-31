@@ -7,7 +7,20 @@ quantifier rules. Its use as a formula, class or theory is written with antiquot
 MKTD3 already works this way ("in MKTD3 the parameters are ordinary bound variables",
 FACTBOOK §1). This plan brings MKTD1A to the same shape.
 
-Status: in progress since 2026-12-11. Q1: no (operator). Q5: closed by the operator, MKTD2 is not
+Status: finished 2026-12-31. How the points that were open until then ended:
+
+- **Steps 7 and 10.** `IfDef`, `BinderDef`, `SigmaAx`, `SigmaClassAx` and `ZetaClassAx` stay schemata with a formula or term argument. They are
+  definitions, and the rules paper proves that they are conservative (`docs/reference/rules/mktd1_rules.tex`, theorems on definitions and on
+  explicit substitution and let). `def_class_conditional` is a theorem from `IfDef`, closed over a Boolean variable and two class variables.
+  `axm_meta_conecessitation` became `stm_meta_conecessitation`, a true statement about ℱ without a pedestal rule. The mechanism for unchecked definitions is deleted.
+- **Step 3.** No separate `subst_code`: the splice of step 2 does its work.
+- **Steps 4 and 5.** `¬IFV` hypotheses from the context, and a literal name for a variable of sort `Variable`, are not built: no axiom needs them.
+- **Step 8.** The laws that need a rule with a formula argument stay functions and tactics.
+- **§2.9.1.** `ForaR` still refuses a substitution inside a compound quotation. This is sound, and no entry needs more.
+- **Step 12.** Lemma S5 is in the model paper ("Normal form of quotations"). The section "Code sorts" of the categorical article is not written:
+  the paragraph "Boundary at reflection" there refers to the model paper instead.
+
+Begun 2026-12-11. Q1: no (operator). Q5: closed by the operator, MKTD2 is not
 changed. Q2, Q3, Q4, Q6: the recommended options (agent, on the operator's instruction).
 
 ## 0. Where we start (measured on 6b8a3f1, 2026-12-11)

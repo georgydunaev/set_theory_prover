@@ -164,17 +164,21 @@ Schema function_graph_selfadjoint : SelfAdjointGraph E G :=
 End ;
 End ;
 
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+# the identity is uniformly continuous
+Schema identity_evenly_continuous (c : Real) : IsEvenlyContinuous E (fn (r : Real) => r) c :=
+  (fn (e : Real) (e0 : pos E e) => exists_intro (d. Both (pos E d) (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R d) (l : b -_R a <=_R d) -> fabs Reals (a -_R b) <=_R e)) e
+    (both (pos E e) (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R e) (l : b -_R a <=_R e) -> fabs Reals (a -_R b) <=_R e) e0
+      (fn (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R e) (l : b -_R a <=_R e) =>
+        fabs_le Reals (a -_R b) e k (fle_eq Reals (b -_R a) (-_R (a -_R b)) e e (calc b -_R a =_R -_R (a -_R b) by algebra) (refl e) l)))) ;
+End ;
+
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (sup : SupremumLaw (cf_reals (field_of E))) (P : (Pi (r : (el (Rx E))) -> Operator E)) (uc : UniqueChoice (Sigma (r : (el (Rx E))) * (el (vectors E))) (el (vectors E))) (A : Relation E) (sa : SelfAdjointGraph E A) (o : DenseDomain E A) (f : IsSpectralFamilyOf E A P) ;
 open inner_signs E ;
 let Op := (Operator E) ;
 let p := (fst (fst f)) ;
 let id := (fn (r : Real) => r) ;
-# the identity is uniformly continuous
-Schema identity_evenly_continuous (c : Real) : IsEvenlyContinuous E id c :=
-  (fn (e : Real) (e0 : pos E e) => exists_intro (d. Both (pos E d) (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R d) (l : b -_R a <=_R d) -> fabs Reals (a -_R b) <=_R e)) e
-    (both (pos E e) (Forall (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R e) (l : b -_R a <=_R e) -> fabs Reals (a -_R b) <=_R e) e0
-      (fn (a b : Real) (i : IsWithinOne Reals c a) (j : IsWithinOne Reals c b) (k : a -_R b <=_R e) (l : b -_R a <=_R e) =>
-        fabs_le Reals (a -_R b) e k (fle_eq Reals (b -_R a) (-_R (a -_R b)) e e (calc b -_R a =_R -_R (a -_R b) by algebra) (refl e) l)))) ;
 Schema graph_value_within (c : Real) (c0 : 0_R <=_R c) (x z : Vec) (g : A x z) : HasValueWithin em E P p c c0 id x z :=
   (fn (e : Real) (e0 : pos E e) => exists_intro (d. Both (pos E d) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R d) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s a x z) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x))) e
     (both (pos E e) (Forall (r s a : Real) (i : r <=_R a) (j : a <=_R s) (m : s -_R r <=_R e) (o : IsWithinOne Reals c a) -> sqnorm (stepError E P r s a x z) <=_R e *_R e *_R sqnorm ((stepOf E P r s) x)) e0
@@ -193,5 +197,5 @@ Schema value_in_identity_graph (x z : Vec) (g : A x z) : (functionGraph E P id) 
 Schema function_graph_of_identity (nc : NestedComplete E) (v : FadesAway E P) (x z : Vec) : Both (Forall (a : A x z) -> (functionGraph E P id) x z) (Forall (a : (functionGraph E P id) x z) -> A x z) :=
   (both (Forall (a : A x z) -> (functionGraph E P id) x z) (Forall (a : (functionGraph E P id) x z) -> A x z) (fn (a : A x z) => (value_in_identity_graph em E sup P uc A sa o f x z a))
     (fn (a : (functionGraph E P id) x z) => (snd sa) x z (fn (u w : Vec) (g : A u w) =>
-      (function_graph_symmetric em E sup P p id uc (fn (c : Real) => identity_evenly_continuous em E sup P uc A sa o f c) nc v) x z a u w (value_in_identity_graph em E sup P uc A sa o f u w g)))) ;
+      (function_graph_symmetric em E sup P p id uc (fn (c : Real) => identity_evenly_continuous E c) nc v) x z a u w (value_in_identity_graph em E sup P uc A sa o f u w g)))) ;
 End ;

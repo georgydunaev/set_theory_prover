@@ -79,8 +79,8 @@ struct
       DefGen.concl (DefGen.unfold (GuardedDefinitions.partial_certificate partial) [y]) =
       Eq (head "TestPartial" [y]) (EIf (set y, y, universe))),
     ("all derived proofs replay in the pedestal", List.all checked [true_thm, false_thm, partial_thm, applied, false_applied]),
-    ("no unchecked postulate dependencies",
-      List.all (fn th => List.null (Thm.unchecked_assumptions (Thm.prf th))) [true_thm, false_thm, partial_thm]),
+    ("no principle beyond the core",
+      List.all (fn th => List.null (Thm.principles_used (Thm.prf th))) [true_thm, false_thm, partial_thm]),
     ("free variable in domain rejected", rejected (fn () => ignore (GuardedDefinitions.define_partial {
       name = "BadPartialDomain", params = [lv vx], extra_bound = [], lhs = head "BadPartialDomain",
       domain = fn _ => fn _ => set y, value = fn [a] => (fn _ => a) | _ => raise Fail "arity"}))),

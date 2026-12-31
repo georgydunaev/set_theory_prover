@@ -104,7 +104,7 @@ Obelisk resolves this in two ways, which have different scopes:
 1. **Finite ML Stratification for Bounded-Depth Meta-Reasoning (`small_explanation.txt`):**
    In `program/mktd1/library/small_explanation.txt`, Georgy Dunaev observed that standard proof-assistant work operates across a fixed, bounded number of meta-levels:
    - **Level 1 (`Term` / `A.Expression`):** Object-language formulas and class expressions of MK/NBG.
-   - **Level 2 (`TermTerm`):** Meta-level inference schemas (`axm_meta_conecessitation`) and sequent rules.
+   - **Level 2 (`TermTerm`):** Statements about sequents (`stm_meta_conecessitation`) and sequent rules.
    - **Level 3 (`TermTermTerm`):** Tactics and external certificate exporters.
    Fixing a finite ML stratification (`Term`, `TermTerm`) eliminates polymorphic recursion for the bounded-depth fragment ($k \le 2$) used in everyday pedestal rules.
 2. **First-Order Set Coding (`Enc_A : A.Expression → Class`) for Arbitrary Finite Depth:**
