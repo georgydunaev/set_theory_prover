@@ -37,9 +37,11 @@ struct
   (* theorems: name, statement, proof, in order. origin: where they come from, for the heading.
      originsOf: the systems that checked an entry, each with the axioms that its proof uses; each is written as a label "checked"
      (program/obt/obt_labels.ML). labels: the entries whose use is discouraged. defined: symbols that are declared even if no entry uses them.
+     definitionOf: a symbol as its .mktd3 file defines it, if that uses abbreviations: the names and types of its parameters, and the body.
      written: the number of theorems; leftOut: the constants and theorems that are not written, with the reason *)
   fun translateItems { items : Item list, folding : Folding, origin : string, typesFile : string, target : string,
-                       originsOf : string -> (string * string list) list, labels : (string * DiscouragedUsage.Advice) list, defined : string list }
+                       originsOf : string -> (string * string list) list, labels : (string * DiscouragedUsage.Advice) list, defined : string list,
+                       definitionOf : string -> ((string * Term) list * Term) option }
         : { written : int, leftOut : (string * string) list } =
     let
       val own = ProofExpressionToPedestal.constantsContext
@@ -50,12 +52,14 @@ struct
       val constants = own @ cited
       val abbrevNames = List.map #1 (#abbrevs folding)
       val (used, needed) = (ref (keywords @ abbrevNames @ List.map #1 constants), ref [])
-      fun st part : State = { constants = part, used = used, needed = needed, abbrevs = #abbrevs folding, expand = #expand folding }
+      fun state needed part : State = { constants = part, used = used, needed = needed, abbrevs = #abbrevs folding, expand = #expand folding }
+      val st = state needed
       val X = #expand folding
       (* the term t in the notation of the file, below the local variables ctx *)
-      fun shown column ctx t expected =
+      fun shownWith needed column ctx t expected =
         withPart constants (List.map X (t :: List.map #2 ctx @ (case expected of SOME a => [a] | NONE => [])))
-          (fn part => pretty column (term (st part) (ctx @ part) t expected))
+          (fn part => pretty column (term (state needed part) (ctx @ part) t expected))
+      val shown = shownWith needed
       val leftOut = ref ([] : (string * string) list)
       fun attempt name f = SOME (f ()) handle e as NotTranslated _ => (leftOut := (name, reason e) :: !leftOut; NONE)
                                             | e as K.TypeError _ => (leftOut := (name, reason e) :: !leftOut; NONE)
@@ -73,9 +77,10 @@ struct
           "Thm " ^ #name r ^ " :\n  " ^ shown 2 [] (#statement r) NONE ^ "\n  := " ^
           shown 5 [] (#proof r) (SOME (X (#statement r))) ^ " ;\n" ^ checked (#name r))
       (* each parameter becomes a premise without parameters, as TermToObt writes its arguments *)
-      fun abbreviation { word, name, params, ty, body } =
+      fun abbreviation needed { word, name, params, ty, body } =
         attempt name (fn () =>
           let
+            val shown = shownWith needed
             fun premise ((x, a), (ctx, out)) =
               ((x, X a) :: ctx, out @ ["(" ^ x ^ " : " ^ shown 6 ctx a NONE ^ ")"])
             val (ctx, premises) = List.foldl premise ([], []) params
@@ -85,24 +90,42 @@ struct
             (case ty of SOME a => " :\n  " ^ shown 2 ctx a NONE | NONE => "") ^
             "\n  := " ^ shown 5 ctx body expected ^ " ;\n" ^ checked name
           end)
-      datatype piece = Text of string | Place of string
-      val theorems = List.mapPartial (fn ThmItem r => Option.map Text (theorem r) | AbbrevItem a => Option.map Text (abbreviation a)
+      (* Abbreviation: its name, and what it is, written when it is known where it stands *)
+      datatype piece = Text of string | Place of string | Abbreviation of string * string
+      val theorems = List.mapPartial (fn ThmItem r => Option.map Text (theorem r) | AbbrevItem a => Option.map (fn s => Abbreviation (#name a, s)) (abbreviation needed a)
                                          | HeadingItem (level, title) => SOME (Text ("# " ^ CharVector.tabulate (level, fn _ => #"=") ^ " " ^ title ^ "\n"))
                                          | TypeItem "Prop" => SOME (Place "prop")
                                          | TypeItem t => SOME (Place t)) items
       val () = List.app (need (st constants)) defined
       val types = readFile typesFile
       val known = "fn" :: List.map #1 (blocks types) @ List.map #1 cited
+      (* [WHY] A definition whose file writes it with abbreviations is written with them, so that the pages show it as the file has it, and
+         not unfolded (decision mktd3/shown-statements). The abbreviations then stand before it, and not under their heading. *)
+      fun abbreviationsIn ts = List.filter (fn n => member n abbrevNames) (List.concat (List.map E.constsOf ts))
+      fun declarationOf needed c =
+        case (List.find (fn AbbrevItem a => #name a = c | _ => false) items, definitionOf c) of
+            (SOME (AbbrevItem a), _) => (abbreviation needed a, abbreviationsIn (#body a :: List.map #2 (#params a)))
+          | (_, SOME (params, body)) =>
+              let
+                val ctx = List.map (fn (x, a) => (x, X a)) params
+                val a = K.infer (ctx @ constants) (applied (Const c, List.map (Var o #1) params))
+                val (word, ty) = case a of TProp => ("abbrevFm", NONE) | _ => ("abbrevTerm", SOME a)
+              in (abbreviation needed { word = word, name = c, params = params, ty = ty, body = body }, abbreviationsIn (body :: List.map #2 params)) end
+          | _ => (Option.map (fn s => s ^ checked c)
+                    (attempt c (fn () => declaration { constants = constants, used = used, needed = needed, abbrevs = [], expand = fn t => t } c)), [])
       (* as Mktd3ToObt.declarations, but a constant that cannot be written does not stop the others *)
       fun visit (c, (done, out)) =
         if member c done orelse member c known then (done, out)
         else
           let
-            val inner : State = { constants = constants, used = used, needed = ref [], abbrevs = [], expand = fn t => t }
-            val text = attempt c (fn () => declaration inner c)
-            val (done', out') = List.foldl visit (c :: done, out) (List.rev (!(#needed inner)))
-          in (done', case text of SOME s => out' @ [(c, s ^ checked c, !(#needed inner))] | NONE => out') end
+            val inner = ref []
+            val (text, abbreviations) = declarationOf inner c
+            val mentions = abbreviations @ List.rev (!inner)
+            val (done', out') = List.foldl visit (c :: done, out) mentions
+          in (done', case text of SOME s => out' @ [(c, s, mentions)] | NONE => out') end
       val (_, declared) = List.foldl visit ([], []) (List.rev (!needed))
+      val theorems = List.mapPartial (fn Abbreviation (n, s) => if List.exists (fn (m, _, _) => m = n) declared then NONE else SOME (Text s)
+                                       | piece => SOME piece) theorems
       (* The types stand where the lines "type NAME;" are, and the others first. A constant stands at the first place at which the types and
          the constants that its declaration mentions stand above it. *)
       val typeBlocks = blocks types
@@ -121,6 +144,7 @@ struct
       fun assembled ([], _, []) = []
         | assembled ([], _, (c, _, _) :: _) = raise Fail ("the declaration of " ^ c ^ " mentions what is never declared")
         | assembled (Text s :: rest, above, waiting) = s :: assembled (rest, above, waiting)
+        | assembled (Abbreviation (_, s) :: rest, above, waiting) = s :: assembled (rest, above, waiting)
         | assembled (Place t :: rest, above, waiting) =
             let
               (* [WHY] Types that follow each other stay together; the constants come after the last of them. *)
@@ -139,7 +163,8 @@ struct
 
   fun translateTheorems { theorems : Theorem list, origin : string, typesFile : string, target : string } =
     translateItems { items = List.map ThmItem theorems, folding = { abbrevs = [], expand = fn t => t },
-                     origin = origin, typesFile = typesFile, target = target, originsOf = fn _ => [], labels = [], defined = [] }
+                     origin = origin, typesFile = typesFile, target = target, originsOf = fn _ => [], labels = [], defined = [],
+                     definitionOf = fn _ => NONE }
 
   (* the records of VerifiedTheorems.allTheorems *)
   fun translate { typesFile : string, target : string } =
@@ -194,8 +219,24 @@ struct
                             SOME (AbbrevItem { body, ... }) => VerifiedTheorems.axiomsBehind (X body)
                           | _ => [])
         in List.map (fn system => (system, axioms)) (nameMKTD3 :: (if MKTD2Classification.inMKTD2 name then [nameMKTD2] else [])) end
+      val definitions = List.mapPartial
+        (fn (_, PedestalTermReader.SourceDefinition { form = PedestalTermReader.Equation, name, params, term, ... }) =>
+              let val (ps, body) = peel (List.length params) (N term) []
+              in if List.exists (fn n => List.exists (fn (m, _) => m = n) abbrevs) (E.constsOf body) then SOME (name, (ps, body)) else NONE end
+          | _ => NONE) (PedestalTermReader.sourceEntries source)
+      (* [WHY] If the equation of the file, unfolded, were not the one of the pedestal, the one of the pedestal would be written. *)
+      fun definitionOf name =
+        case (List.find (fn (n, _) => n = name) definitions, List.mapPartial (fn d => if E.definitionHead d = name then SOME d else NONE) (E.definitionTable ())) of
+            (SOME (_, (ps, body)), [_]) =>
+              (case equations { constants = ProofExpressionToPedestal.constantsContext, used = ref [], needed = ref [], abbrevs = [], expand = fn t => t } name of
+                   [(xs, _, right)] =>
+                     if length xs = length ps andalso
+                        DependentSubstitution.alphaEq (X body) (ListPair.foldl (fn ((x, _), (p, _), t) => E.subst x (Var p) t) right (xs, ps))
+                     then SOME (ps, body) else NONE
+                 | _ => NONE)
+          | _ => NONE
     in
-      translateItems { items = items, folding = { abbrevs = abbrevs, expand = X }, originsOf = originsOf,
+      translateItems { items = items, folding = { abbrevs = abbrevs, expand = X }, originsOf = originsOf, definitionOf = definitionOf,
                        labels = VerifiedTheorems.discouraged, defined = List.map DependentEval.definitionHead (DependentEval.definitionTable ()), origin = shown, typesFile = typesFile, target = target }
     end
 
