@@ -73,13 +73,8 @@ Section (q : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (qc : IsContinuousMap 
   (C : (rel (ring K))) (C0 : 0 <= C) (b : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) -> |q t| <= C)) ;
 let V := (overTimes K d c q) ;
 let cut n := (fn (s : Scalar) => (overTimes K d c q) s * plateau K (fieldNormed K) (count n) s) ;
-Schema rate_slope : BumpSlope K Line (fn (s : Scalar) => d (|c * s|)) c :=
-  (fn (s t : Scalar) => (fle_trans K (|d (|c * s|) - d (|c * t|)|) (1 * |c * s - c * t|) (c * |s - t|) ((decay_abs_slope em K complete d i) (c * s) (c * t))
-    (fle_of_eq K (1 * |c * s - c * t|) (c * |s - t|) (eq_trans Scalar (1 * |c * s - c * t|) (|c * s - c * t|) (c * |s - t|) (calc 1 * |c * s - c * t| = |c * s - c * t| by algebra)
-      (eq_trans Scalar (|c * s - c * t|) (|c * (s - t)|) (c * |s - t|) (eq_map Scalar Scalar (z. |z|) (c * s - c * t) (c * (s - t)) (calc c * s - c * t = c * (s - t) by algebra))
-        (eq_trans Scalar (|c * (s - t)|) (|c| * |s - t|) (c * |s - t|) (fabs_mul K c (s - t)) (eq_map Scalar Scalar (z. z * |s - t|) (|c|) c (fabs_of_nonneg K c (fst c0))))))))) ;
 Schema over_times_continuous : IsContinuousMap K Line Line V :=
-  (fn (s : Scalar) => times_continuous K Line Line (fn (s : Scalar) => d (|c * s|)) (fn (s : Scalar) => q (|s|)) s ((slope_is_continuous K Line (fn (s : Scalar) => d (|c * s|)) c (fst c0) (rate_slope em K complete d i c c0 q qc C C0 b)) s) (qc s)) ;
+  (fn (s : Scalar) => times_continuous K Line Line (fn (s : Scalar) => d (|c * s|)) (fn (s : Scalar) => q (|s|)) s ((slope_is_continuous K Line (fn (s : Scalar) => d (|c * s|)) c (fst c0) (rate_size_slope em K complete d i c (fst c0))) s) (qc s)) ;
 Schema cut_continuous (n : Nat) : IsContinuousMap K Line Line (cut n) :=
   (fn (s : Scalar) => times_continuous K Line Line V (fn (s : Scalar) => plateau K Line (count n) s) s ((over_times_continuous em K complete d i c c0 q qc C C0 b) s) ((slope_is_continuous K Line (fn (s : Scalar) => plateau K Line (count n) s) 1 (fst (fzero_lt_one K)) (plateau_slope K Line (count n))) s)) ;
 Schema over_times_size (s : Scalar) : |V s| <= C * d (|c * s|) :=

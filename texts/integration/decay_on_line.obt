@@ -100,6 +100,12 @@ Schema decay_both_halves (f : Path K (fieldNormed K)) (r J : Scalar) (r0 : 0 <= 
 Schema decay_abs_slope : (BumpSlope K (fieldNormed K) (fn (x : Scalar) => d (|x|)) 1) :=
   (fn (x y : Scalar) => (fle_trans K (|d (|x|) - d (|y|)|) (| |x| - |y| |) (1 * |x - y|) (decay_near K d i (|x|) (|y|) (fabs_nonneg K x) (fabs_nonneg K y))
     (fle_eq K (| |x| - |y| |) (| |x| - |y| |) (|x - y|) (1 * |x - y|) (refl (| |x| - |y| |)) (eq_sym Scalar (1 * |x - y|) (|x - y|) (rone_left (ring K) (|x - y|))) (norm_moves_less K (fieldNormed K) x y)))) ;
+# e^(-c|s|) changes by at most c |s - t|
+Schema rate_size_slope (c : Scalar) (c0 : 0 <= c) : BumpSlope K (fieldNormed K) (fn (s : Scalar) => d (|c * s|)) c :=
+  (fn (s t : Scalar) => (fle_trans K (|d (|c * s|) - d (|c * t|)|) (1 * |c * s - c * t|) (c * |s - t|) ((decay_abs_slope em K complete d i) (c * s) (c * t))
+    (fle_of_eq K (1 * |c * s - c * t|) (c * |s - t|) (eq_trans Scalar (1 * |c * s - c * t|) (|c * s - c * t|) (c * |s - t|) (calc 1 * |c * s - c * t| = |c * s - c * t| by algebra)
+      (eq_trans Scalar (|c * s - c * t|) (|c * (s - t)|) (c * |s - t|) (eq_map Scalar Scalar (z. |z|) (c * s - c * t) (c * (s - t)) (calc c * s - c * t = c * (s - t) by algebra))
+        (eq_trans Scalar (|c * (s - t)|) (|c| * |s - t|) (c * |s - t|) (fabs_mul K c (s - t)) (eq_map Scalar Scalar (z. z * |s - t|) (|c|) c (fabs_of_nonneg K c c0)))))))) ;
 Schema decay_abs_bounded (x : Scalar) : |d (|x|)| <= 1 :=
   (fle_eq K (d (|x|)) (|d (|x|)|) 1 1 (eq_sym Scalar (|d (|x|)|) (d (|x|)) (fabs_of_nonneg K (d (|x|)) (decay_nonneg K d i (|x|) (fabs_nonneg K x)))) (refl 1) (decay_le_one K d i (|x|) (fabs_nonneg K x))) ;
 Section (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) ;
