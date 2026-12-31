@@ -95,3 +95,62 @@ Schema shifted_bell_moment : (HasMomentBelow K Line I sb D slope_sum) :=
 End ;
 End ;
 End ;
+
+Section (K : OrderedField) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) ;
+open normed_signs K ;
+Schema nonneg_factor_out (c x : Scalar) (c0 : 0 <= c) : |c * x| = c * |x| := (eq_trans Scalar (|c * x|) (|c| * |x|) (c * |x|) (fabs_mul K c x) (eq_map Scalar Scalar (z. z * |x|) (|c|) c (fabs_of_nonneg K c c0))) ;
+Schema middle_size (s u w : Scalar) (s0 : 0 <= s) (s1 : s <= 1) : | -(u + s * (w - u))| <= (1 - s) * |u| + s * |w| :=
+  (fle_eq K (|(1 - s) * u + s * w|) (| -(u + s * (w - u))|) (|(1 - s) * u| + |s * w|) ((1 - s) * |u| + s * |w|)
+    (eq_trans Scalar (|(1 - s) * u + s * w|) (|u + s * (w - u)|) (| -(u + s * (w - u))|) (eq_map Scalar Scalar (z. |z|) ((1 - s) * u + s * w) (u + s * (w - u)) (calc (1 - s) * u + s * w = u + s * (w - u) by algebra)) (eq_sym Scalar (| -(u + s * (w - u))|) (|u + s * (w - u)|) (fabs_neg K (u + s * (w - u)))))
+    (eq_map2 Scalar Scalar Scalar (a. b. a + b) (|(1 - s) * u|) ((1 - s) * |u|) (|s * w|) (s * |w|) (nonneg_factor_out K d i (1 - s) u (fsub_nonneg K s 1 s1)) (nonneg_factor_out K d i s w s0)) (fabs_triangle K ((1 - s) * u) (s * w))) ;
+Schema bells_around (a b s : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (s0 : 0 <= s) (e : s * (a + b) = b) (z u w : Scalar) : (bell K d a) (z + (-(u))) * (bell K d b) (z + (-(w))) = (bell K d (a + b)) (z + (-(u + s * (w - u)))) * (bell K d (s * a)) (u + (-(w))) :=
+  (eq_trans Scalar ((bell K d a) (z + (-(u))) * (bell K d b) (z + (-(w)))) ((bell K d a) (z + (-(u))) * (bell K d b) ((w - u) - (z + (-(u))))) ((bell K d (a + b)) (z + (-(u + s * (w - u)))) * (bell K d (s * a)) (u + (-(w))))
+    (eq_map Scalar Scalar (y. (bell K d a) (z + (-(u))) * y) ((bell K d b) (z + (-(w)))) ((bell K d b) ((w - u) - (z + (-(u)))))
+      (eq_trans Scalar ((bell K d b) (z + (-(w)))) ((bell K d b) (-(z + (-(w))))) ((bell K d b) ((w - u) - (z + (-(u))))) (eq_sym Scalar ((bell K d b) (-(z + (-(w))))) ((bell K d b) (z + (-(w)))) (bell_mirrored K d b (z + (-(w))))) (eq_map Scalar Scalar (y. (bell K d b) y) (-(z + (-(w)))) ((w - u) - (z + (-(u)))) (calc -(z + (-(w))) = (w - u) - (z + (-(u))) by algebra))))
+    (eq_trans Scalar ((bell K d a) (z + (-(u))) * (bell K d b) ((w - u) - (z + (-(u))))) ((bell K d (a + b)) (z + (-(u)) - s * (w - u)) * (bell K d (s * a)) (w - u)) ((bell K d (a + b)) (z + (-(u + s * (w - u)))) * (bell K d (s * a)) (u + (-(w)))) (bells_combine K d i a b s (z + (-(u))) (w - u) a0 b0 s0 e)
+      (eq_map2 Scalar Scalar Scalar (x. y. x * y) ((bell K d (a + b)) (z + (-(u)) - s * (w - u))) ((bell K d (a + b)) (z + (-(u + s * (w - u))))) ((bell K d (s * a)) (w - u)) ((bell K d (s * a)) (u + (-(w)))) (eq_map Scalar Scalar (y. (bell K d (a + b)) y) (z + (-(u)) - s * (w - u)) (z + (-(u + s * (w - u)))) (calc z + (-(u)) - s * (w - u) = z + (-(u + s * (w - u))) by algebra))
+        (eq_trans Scalar ((bell K d (s * a)) (w - u)) ((bell K d (s * a)) (-(u + (-(w))))) ((bell K d (s * a)) (u + (-(w)))) (eq_map Scalar Scalar (y. (bell K d (s * a)) y) (w - u) (-(u + (-(w)))) (calc w - u = -(u + (-(w))) by algebra)) (bell_mirrored K d (s * a) (u + (-(w)))))))) ;
+Schema middle_factor (p q x y : Scalar) : (p * q) * (x * y) = ((p * q) * y) * x := (calc (p * q) * (x * y) = ((p * q) * y) * x by algebra) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K))) (cp : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K))))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K))) (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+  (a b s A B D M : (rel (ring K))) (a0 : (flt K (rzero (ring K)) a)) (b0 : (flt K (rzero (ring K)) b)) (s0 : (flt K (rzero (ring K)) s)) (s1 : (fle K s (rone (ring K)))) (e : (Id (rel (ring K)) (rmul (ring K) s (radd (ring K) a b)) b))
+  (jA : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d a) A)) (jB : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d b) B)) (jD : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (radd (ring K) a b)) D)) (jM : (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (rmul (ring K) s a)) M)) (h : (rel (ring K))) (h0 : (flt K (rzero (ring K)) h)) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let A0 := (bell_total_positive em K complete d i I v cc un uc a A a0 jA) ;
+let B0 := (bell_total_positive em K complete d i I v cc un uc b B b0 jB) ;
+let M0 := (bell_total_positive em K complete d i I v cc un uc (s * a) M (fmul_pos K s a s0 a0) jM) ;
+let q := (gaussWeight K d A a) ;
+let q' := (gaussWeight K d B b) ;
+let q2 := (gaussWeight K d M (s * a)) ;
+let factor_at u w := ((inv A * inv B) * (bell K d (s * a)) (u + (-(w)))) ;
+let shift_to u w := (-(u + s * (w - u))) ;
+let spread := (half * h + half * (inv h * inv ((a + b) + (a + b)))) ;
+Schema rates_sum_positive : 0 < a + b := (fadd_pos_right K a b (fst a0) b0) ;
+Schema bridge_value (u w : Scalar) : factor_at u w * D = q2 (u + (-(w))) :=
+  (eq_trans Scalar (factor_at u w * D) ((inv A * inv B) * (D * (bell K d (s * a)) (u + (-(w))))) (q2 (u + (-(w)))) (calc factor_at u w * D = (inv A * inv B) * (D * (bell K d (s * a)) (u + (-(w)))) by algebra)
+    (quotient_moves K A B D M ((bell K d (s * a)) (u + (-(w)))) (fpos_ne_zero K A A0) (fpos_ne_zero K B B0) (fpos_ne_zero K M M0) (masses_multiply em K complete d i I v cp un uc uq up a b s A B D M a0 b0 (fst s0) e jA jB jD jM))) ;
+Schema factor_nonneg_at (u w : Scalar) : 0 <= factor_at u w :=
+  (fmul_nonneg K (inv A * inv B) ((bell K d (s * a)) (u + (-(w)))) (fmul_nonneg K (inv A) (inv B) (fst (finv_pos K A A0)) (fst (finv_pos K B B0))) (bell_nonneg K d i (s * a) (u + (-(w))) (fst (fmul_pos K s a s0 a0)))) ;
+Schema bridge_point (u w z : Scalar) : factor_at u w * (bell K d (a + b)) (z + shift_to u w) = q (z + (-(u))) * q' (z + (-(w))) :=
+  (eq_sym Scalar (q (z + (-(u))) * q' (z + (-(w)))) (factor_at u w * (bell K d (a + b)) (z + shift_to u w))
+    (eq_trans Scalar (q (z + (-(u))) * q' (z + (-(w)))) ((inv A * inv B) * ((bell K d a) (z + (-(u))) * (bell K d b) (z + (-(w))))) (factor_at u w * (bell K d (a + b)) (z + shift_to u w)) (kernels_collected K (inv A) ((bell K d a) (z + (-(u)))) (inv B) ((bell K d b) (z + (-(w)))))
+      (eq_trans Scalar ((inv A * inv B) * ((bell K d a) (z + (-(u))) * (bell K d b) (z + (-(w))))) ((inv A * inv B) * ((bell K d (a + b)) (z + shift_to u w) * (bell K d (s * a)) (u + (-(w))))) (factor_at u w * (bell K d (a + b)) (z + shift_to u w))
+        (eq_map Scalar Scalar (y. (inv A * inv B) * y) ((bell K d a) (z + (-(u))) * (bell K d b) (z + (-(w)))) ((bell K d (a + b)) (z + shift_to u w) * (bell K d (s * a)) (u + (-(w)))) (bells_around K d i a b s (fst a0) (fst b0) (fst s0) e z u w))
+        (middle_factor K d i (inv A) (inv B) ((bell K d (a + b)) (z + shift_to u w)) ((bell K d (s * a)) (u + (-(w)))))))) ;
+let around u w := (fn (z : Scalar) => (bell K d (a + b)) (z + shift_to u w)) ;
+let scaled_bridge u w := (fn (z : Scalar) => factor_at u w * (around u w) z) ;
+let bridge u w := (fn (z : Scalar) => q (z + (-(u))) * q' (z + (-(w)))) ;
+Schema bridge_tame (u w : Scalar) : IsTameWeight K Line (bridge u w) :=
+  (tame_weight_same K Line (scaled_bridge u w) (bridge u w) (fn (z : Scalar) => (bridge_point em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w z)) (tame_weight_multiple K Line (around u w) (shifted_bell_tame em K complete d i I v cc un uc (a + b) D (rates_sum_positive em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0) jD (shift_to u w)) (factor_at u w) (factor_nonneg_at em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w))) ;
+Schema bell_total_nonneg : 0 <= D := (fst (bell_total_positive em K complete d i I v cc un uc (a + b) D (rates_sum_positive em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0) jD)) ;
+Schema around_moment (u w : Scalar) : (HasMomentBelow K Line I (around u w) D (((1 - s) * |u| + s * |w|) + spread)) :=
+  (moment_weaker em K complete Line I (line_integral_laws em K complete I v) (around u w) D (|shift_to u w| + spread) (((1 - s) * |u| + s * |w|) + spread) (bell_total_nonneg em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0) (fle_add K (|shift_to u w|) ((1 - s) * |u| + s * |w|) spread (middle_size K d i s u w (fst s0) s1))
+    (shifted_bell_moment em K complete d i I v cc un uc (a + b) D (rates_sum_positive em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0) jD (shift_to u w) h h0)) ;
+Schema bridge_moment (u w : Scalar) : (HasMomentBelow K Line I (bridge u w) (q2 (u + (-(w)))) (((1 - s) * |u| + s * |w|) + spread)) :=
+  (moment_below_same em K complete Line I (line_integral_laws em K complete I v) (scaled_bridge u w) (bridge u w) (fn (z : Scalar) => (bridge_point em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w z)) (factor_at u w * D) (q2 (u + (-(w)))) (((1 - s) * |u| + s * |w|) + spread) (((1 - s) * |u| + s * |w|) + spread) (bridge_value em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w) (refl (((1 - s) * |u| + s * |w|) + spread))
+    (moment_multiple em K complete Line I (line_integral_laws em K complete I v) (around u w) D (((1 - s) * |u| + s * |w|) + spread) (around_moment em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w) (factor_at u w) (factor_nonneg_at em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w))) ;
+Schema bridge_moments : HasShiftedMoments K Line I q q' q2 (1 - s) s spread :=
+  (fn (u w : Scalar) => (both (IsTameWeight K Line (bridge u w)) (HasMomentBelow K Line I (bridge u w) (q2 (u + (-(w)))) (((1 - s) * |u| + s * |w|) + spread)) (bridge_tame em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w) (bridge_moment em K complete d i I v cc un uc cp uq up a b s A B D M a0 b0 s0 s1 e jA jB jD jM h h0 u w))) ;
+End ;
