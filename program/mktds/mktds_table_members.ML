@@ -35,10 +35,10 @@ struct
                     in members (andE2 a, fn (ha, a) => members (a, fn (hr, a) =>
                          let
                            val ra = left hi (renamed_result (andE1 a) rw) (ha, hr)
-                           fun outcome_ r f flag result_ : outcome1 =
-                             {other = fn ru => choice_run hi flag (guessed hi (rule_input hi ri ns [re, rg, guessed hi (lift_input_ hi ((rn, hn), rv) [(rk, hk)] (f vk) ru) (#1 p)]) (#1 r)),
-                              real = fn u => fn use => lifted_proof hi p ((rn, hn), rv) [(rk, hk)] (f vk) u (fn (ru, h) =>
-                                use_rule_with hi r ri ns [re, rg, ru] [he, hg', h] (fn (r, holds) => use (choice_run hi flag r, result_ at_input (r, holds))))}
-                         in two_ways hi ra (andE2 a) (outcome_ r1 is_true hyes first_of, outcome_ r2 is_untrue hno second_of) done end)) end))) end) | _ => wrong) | _ => wrong ()))) end
+                           fun by r f is =
+                             through (fn ru => guessed hi (lift_input_ hi ((rn, hn), rv) [(rk, hk)] (f vk) ru) (#1 p), lifted_proof hi p ((rn, hn), rv) [(rk, hk)] (f vk))
+                               (by_rule hi ri r ns [(re, he), (rg, hg')] is)
+                           val (is_yes, is_no) = answers (whole, given_input, checked vk)
+                         in two_ways hi ra (andE2 a) (by r1 is_true is_yes, by r2 is_untrue is_no) done end)) end))) end) | _ => wrong) | _ => wrong ()))) end
   end
 end;

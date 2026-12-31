@@ -18,7 +18,6 @@ struct
     val [vn, vt, v1, v2] = List.map Var [n', t', y1, y2]
     val [hn, ht, h1, h2] = List.map (fn v => assume (mem v numerals)) [vn, vt, v1, v2]
     val [hx, ha, hb, hu] = List.map (assume o is_tree) [vx, va, vb, vu]
-    fun tree_of h = allInE T.numerals_are_trees h
     val h0 = M.tree [] zero
     val closed = E.closed_numeral
     val shows = E.shows

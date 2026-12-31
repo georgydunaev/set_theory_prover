@@ -19,7 +19,6 @@ struct
     val [vg, vn, vk, vd', vr, vw, vt] = List.map Var [g, n, k, d', r, w, t]
     val [hn, hk, hd_] = List.map (fn v => assume (mem v numerals)) [vn, vk, vd']
     val [ha, ht, hv, hy, hx, hu] = List.map (assume o is_tree) [va, vt, vv, vy, vx, vu]
-    fun tree_of h = allInE T.numerals_are_trees h
     val h0 = M.tree [] zero
     val hz = M.tree [] zero_
   in
@@ -69,7 +68,6 @@ struct
     (* |- goal, from |- PA proves c and |- PA proves "not c" *)
     fun contradiction goal sets yes no = raa goal (notE MKTDSArithmeticModel.falsity_is_not_proved (A.in_pa sets code_bot (App (Known no, Known yes))))
 
-    val [ta, tv] = [ha, hv]
     val table_names = [k, d', u, w, V "a'", V "r'"]
     fun goal_at g v k d = gives_w g (pair v d) (is_answer k)
     (* |- isTruthTable(g, n, v), from the proof of what it says for k and d, which gets |- k in numerals, |- d in numerals, the proof u and what it proves *)
@@ -102,12 +100,8 @@ struct
                  val hc = equation_tree [hk, hn] (below vk zero_ Sn)
                  val th = with_derived same_successor [hk, hn] [(hc, hu, h)] (fn (_, h') =>
                    let
-                     val q = equal vk vn
-                     val hq = equation_tree [hk, hn] q
-                     val same_ = let val e = assume (eq vk vn)
-                                 in gives_ zero_ hav (drop_zero hav) (entry ha hv vk (move (fn k => choice_at va k) (sym e) answer_)) end
-                     val no = assume (E.shows (oneg q))
-                   in orE2 (allInE (allInE (MKTDSArithmeticLaws.renamed E.different_numerals_refuted) hk) hn) same_ (contradiction (goal zero_) [member_set hq] (shown_ hq h') no) end)
+                     val e = M.same_numeral (hk, hn) (shown_ (equation_tree [hk, hn] (equal vk vn)) h')                 (* k = n *)
+                   in gives_ zero_ hav (drop_zero hav) (entry ha hv vk (move (fn k => choice_at va k) (sym e) answer_)) end)
                in move goal (sym e) th end)
             (fn (hb, e) =>
                let
@@ -115,8 +109,8 @@ struct
                  val h = move (fn d => under base zero (below vk d Sn) vu) e h
                  val hc = equation_tree [hk, hb, hn] (below vk (succ b) Sn)
                  val th = with_derived less_successor [hk, hb, hn] [(hc, hu, h)] (fn (hu', h') =>
-                   members (impE (allInE (allInE (allInE (MKTDSArithmeticLaws.renamed (open_def_with table_names table_)) hk) hb) hu') h', fn (hw, h) =>
-                     gives_ (succ b) hw (impE (allInE (allInE (allInE (allInE (MKTDSArithmeticLaws.renamed drop_first) ha) hv) hb) hw) (andE1 h)) (andE2 h)))
+                   members (impE (at_typed (open_def_with table_names table_) [hk, hb, hu']) h', fn (hw, h) =>
+                     gives_ (succ b) hw (impE (at_typed drop_first [ha, hv, hb, hw]) (andE1 h)) (andE2 h)))
                in move goal (sym e) th end))
       in all_trees [hn, ha, hv] (impIs [concl table_, concl answer_] th) end
 
@@ -131,7 +125,7 @@ struct
         val x0 = M.tree [tree_of hn, hv] (pair (element hn) (element hv))
         fun more hx hh = M.tree [hx, hh] (pair (element hx) (element hh))
         val x1 = more x0 nothing_tree val x2 = more x1 nothing_tree
-        fun down (ctx, y, hx, hh, hc) h = out_of_layer [program_of_context ctx, allInE names_are_trees (MKTDSArithmeticFormulas.name_of y), hx, hh, hc] h
+        fun down (ctx, y, hx, hh, hc) h = out_of_layer [program_of_context ctx, M.name_tree (MKTDSArithmeticFormulas.name_of y), hx, hh, hc] h
         fun formula_ h = case concl h of Node (_, _, [_, _, c, _]) => tree_ c | _ => wrong ()
         val [n_, a_, b_] = outer
         val h2 = down (context2, b_, x2, gt, hc) h
@@ -139,23 +133,20 @@ struct
         val h0' = down (context0, n_, x0, nothing_tree, formula_ h1) h1
       in nothing_in h0 (formula_ h0') (nothing_out x0 (formula_ h0') h0') end
     val table_gives_answer =        (* one program gives for n and a table for n the answer for n *)
-      members (open_def step_is_decided_, fn (hj, j_law) =>
-      let val j_law = open_def_with [fresh (), fresh ()] j_law
-          fun rule_ th c a use = rule_from_in context0 th [hn] [hn] [in_layers vn c] (a vn) use
+      members (open_def step_is_decided_, fn step_program =>
+      let fun rule_ th c a use = rule_from_in context0 th [hn] [hn] [in_layers vn c] (a vn) use
       in rule_ rules_give_true step is_true (fn r1 => rule_ rules_give_untrue (oneg step) is_untrue (fn r2 =>
            exists_program [hn, hv] [concl table_] (pair vn vv) (fn w => choice_at w vn) (fn (hi, [rn, rv]) => (fn done =>
-             run_program hi (hj, j_law) (input_run hi (rn, rv)) [is_input hn hv table_] [] (fn (rw, h) =>
+             run_program hi step_program (input_run hi (rn, rv)) [is_input hn hv table_] [] (fn (rw, h) =>
                let
                  val rz = constant hi h0
-                 val at_ = (base, zero, is_true vn, is_untrue vn)
-                 fun outcome_ r hc flag result_ : outcome1 =
-                   {other = fn ru => choice_run hi flag (guessed hi (rule_input hi rz [(rn, hn)] [ru]) (#1 r)),
-                    real = fn (ru, h) => fn use => use_rule_with hi r rz [(rn, hn)] [ru] [out_of_layers (hn, hv) hc h] (fn (r, h) => use (choice_run hi flag r, result_ at_ (r, h)))}
-               in two_ways hi rw h (outcome_ r1 step_yes hyes first_of, outcome_ r2 step_no hno second_of) done end)) | _ => wrong))) end)
+                 val (is_yes, is_no) = answers_of (base, zero, is_true vn, is_untrue vn)
+                 fun by r hc is = restated (out_of_layers (hn, hv) hc) (by_rule hi rz r [(rn, hn)] [] is)
+               in two_ways hi rw h (by r1 step_yes is_yes, by r2 step_no is_no) done end)) | _ => wrong))) end)
 
     (* ---- the program: for all numerals n, a proof that n is a true number, or that it is not ---- *)
     val numbers_are_decided =
-      members (allInE (allInE (MKTDSArithmeticLaws.renamed numeral_recursion) same_) drop_next, fn (hp, p_law) => impE (allInE (allInI g programs (impI (concl drop_law) (
+      members (at_typed numeral_recursion [same_, drop_next], fn (hp, p_law) => impE (allInE (allInI g programs (impI (concl drop_law) (
         members (table_gives_answer, fn pa =>
         let
           fun phi n' v = is_table vg n' v
@@ -164,7 +155,7 @@ struct
           val first = exists_program [hx] [] vx (phi zero_) (fn (hi, _) => fn done => done (constant hi h0, allInE table_zero h0))
           val next = exists_program [hx, hm', hv'] [concl ih] (step_input [hx]) (phi (succ (element hm'))) (fn (hi, [_, rm, rv]) => (fn done =>
                 run_program hi pa (both hi rm rv) [hm', hv'] [ih] (fn (ra, h) =>
-                  done (both hi ra rv, impEs (List.foldl (fn (h, th) => allInE th h) (MKTDSArithmeticLaws.renamed table_next) [hm', #result ra, hv']) [ih, h]))) | _ => wrong)
+                  done (both hi ra rv, impEs (at_typed table_next [hm', #result ra, hv']) [ih, h]))) | _ => wrong)
         in members (loop [hx] [] phi first next, fn pt =>
              exists_program [hn] [] vn (fn w => choice_at w vn) (fn (hi, [rn]) => (fn done =>
                run_program hi pt (both hi (constant hi h0) rn) [h0, hn] [] (fn (rv, h) => run_program hi pa (both hi rn rv) [hn, #result rv] [h] done)) | _ => wrong)) end)))) hp) p_law)
