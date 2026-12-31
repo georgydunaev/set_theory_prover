@@ -91,6 +91,7 @@ analysis/scaled_signs | Signs in a normed space
 analysis/normed_product | Products of normed spaces and bounded linear maps
 analysis/norm_topology | The topology of a normed space
 analysis/norm_products | The topology of a product of normed spaces
+analysis/norm_basis | Countable bases of the topology of normed spaces
 # Derivatives
 analysis/limit_in_field | Limits in an ordered field
 analysis/derivative | The derivative of a function
@@ -629,6 +630,7 @@ differential_geometry/projective_space | Projective spaces are manifolds
 differential_geometry/complex_projective_space | Real and complex projective spaces
 differential_geometry/sard_on_line | Sard's theorem for functions of one variable
 differential_geometry/sard_small_dimension | Images in a space of larger dimension are null sets
+differential_geometry/sard_between_manifolds | Images in a manifold of larger dimension are null sets
 differential_geometry/chart_ball | A curve that starts in a ball of a chart
 differential_geometry/curve_in_chart | A curve of one chart read in another chart
 differential_geometry/manifold_distance | The distance on a Riemannian manifold
