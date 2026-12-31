@@ -208,6 +208,8 @@ integration/square_functionals | A functional bounded in the mean square has a d
 integration/bounded_functionals | Local densities of a functional bounded in the mean
 integration/bounded_density | The dual of L^1
 integration/sign_function | The sign of a measurable function
+integration/mean_limit | Limits in the mean without measurability
+integration/kernel_rows | The integrals of the rows of a kernel, from products of bumps
 integration/bounded_multiplier | Products with a bounded function
 integration/integrable_growth | Integrability from cut-offs with bounded integrals
 integration/tested_by_bumps | Functions that are 0 when tested with bumps
@@ -600,6 +602,9 @@ functional_analysis/linear_samples | A functional from its values at a dense seq
 functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
 functional_analysis/mean_space | L^1 as a normed space
 functional_analysis/mean_space_dense | L^1 has a dense sequence
+functional_analysis/moving_vector | The values of functionals at a moving vector
+functional_analysis/functional_on_pairs | Functionals on L^1 give one functional on the bumps of a product
+functional_analysis/kernel_of_operator | An operator from L^1 to the bounded functions has a kernel
 functional_analysis/complex_dual_pair | Complex dual pairs, and measures with complex values
 functional_analysis/complex_resolvents | The resolvent of A + iv
 functional_analysis/right_half_plane | The resolvent on the right half plane
