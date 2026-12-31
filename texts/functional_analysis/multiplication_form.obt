@@ -6,7 +6,8 @@
 #   valueOnLine                (n, r) -> r
 #   isMultiplied y z           y is the class of some f in L^2, r f(n, r) is in L^2 too, and z is its class
 #   HasCarryingSpace K I       for integrals K(n) on the line and their sum I: there is a unitary U from E to L^2 of the pairs (n, r), and A x z if and only if isMultiplied (U x) (U z)
-#   HasMultiplicationForm A    there are such integrals K(n) and I, and the function 1 has an integral, that is, the measure of all pairs is finite
+#   LivesOnSpectrum A K        K(n) f = 0 for each bounded continuous f that is 0 on the spectrum of A: the measure of K(n) lives on the spectrum
+#   HasMultiplicationForm A    there are such integrals K(n) and I with LivesOnSpectrum A K, and the function 1 has an integral, that is, the measure of all pairs is finite
 #   UniqueChoices, CountableChoices    unique choice and countable choice for all types
 # Proved:
 # - multiplication_form: HasMultiplicationForm A for each self-adjoint A with a dense domain, bounded or not.
@@ -16,6 +17,7 @@ use "multiplication_model.obt";
 use "generating_sequence.obt";
 use "calculus_of_operator.obt";
 use "total_measure.obt";
+use "spectrum_measure.obt";
 use "../integration/l2_hilbert.obt";
 
 Section ;
@@ -55,12 +57,17 @@ abbrevFm HasCarryingSpace :=
         Both (IsUnitaryBetween E (mkSpaceOver Z H m B Q q) U Vm) (Forall (x z : Vec) -> Both (Forall (a : A x z) -> Mult H Cl (U x) (U z)) (Forall (a : Mult H Cl (U x) (U z)) -> A x z)))))))))) ;
 End ;
 # See the head of the file.
+# Example: A f(r) = r f(r) on L^2 of the interval [0, 1], where the spectrum is [0, 1], and K(n) f the integral of f over [0, 1].
+# Counterexample: the same A and K(n) f = f(2), as f(r) = max(0, 1 - |r - 2|) is 0 on [0, 1] and f(2) = 1.
+abbrevFm LivesOnSpectrum (K : (Pi (n : Nat) (f : RealFun) -> Real)) := (Forall (n : Nat) (f : RealFun) (k : IsBoundedContinuous E f) (z : (Forall (r : Real) (s : InGraphSpectrum E A (complex r)) -> f r =_R 0_R)) -> (K n) f =_R 0_R) ;
+let OnSpectrum K := (LivesOnSpectrum E rpart ipart A K) ;
+# See the head of the file.
 # Example: each symmetric matrix, with K(n) f = f(e(n)) |psi(n)|^2 for the eigenvalues e(n) and orthogonal eigenvectors psi(n), and K(n) = 0 for the other n.
 # Counterexample: A(x1, x2) = (x2, 0) on C^2, because a multiplication by r is symmetric.
 abbrevFm HasMultiplicationForm :=
-  (Exists (K : (Pi (n : Nat) (f : RealFun) -> Real)) * (Exists (I : (Pi (f : RealN) -> Real)) * Both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R))) (HasCarryingSpace E rpart ipart A K I))) ;
-Schema multiplication_form_intro (K : (Pi (n : Nat) (f : RealFun) -> Real)) (I : (Pi (f : RealN) -> Real)) (w : (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n))) (ii : IsStackedIntegral Reals Real L K I) (o : (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R))) (h : (HasCarryingSpace E rpart ipart A K I)) : HasMultiplicationForm E rpart ipart A :=
-  (exists_intro (K. (Exists (I : (Pi (f : RealN) -> Real)) * Both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R))) (HasCarryingSpace E rpart ipart A K I))) K (exists_intro (I. Both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R))) (HasCarryingSpace E rpart ipart A K I)) I (both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R))) (HasCarryingSpace E rpart ipart A K I) (both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I) w ii) o) h))) ;
+  (Exists (K : (Pi (n : Nat) (f : RealFun) -> Real)) * (Exists (I : (Pi (f : RealN) -> Real)) * Both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (Both (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (OnSpectrum K))) (HasCarryingSpace E rpart ipart A K I))) ;
+Schema multiplication_form_intro (K : (Pi (n : Nat) (f : RealFun) -> Real)) (I : (Pi (f : RealN) -> Real)) (w : (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n))) (ii : IsStackedIntegral Reals Real L K I) (o : (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R))) (on : OnSpectrum K) (h : (HasCarryingSpace E rpart ipart A K I)) : HasMultiplicationForm E rpart ipart A :=
+  (exists_intro (K. (Exists (I : (Pi (f : RealN) -> Real)) * Both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (Both (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (OnSpectrum K))) (HasCarryingSpace E rpart ipart A K I))) K (exists_intro (I. Both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (Both (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (OnSpectrum K))) (HasCarryingSpace E rpart ipart A K I)) I (both (Both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (Both (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (OnSpectrum K))) (HasCarryingSpace E rpart ipart A K I) (both (Both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I)) (Both (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (OnSpectrum K)) (both (Forall (n : Nat) -> IsSimpleIntegral Reals Real L (K n)) (IsStackedIntegral Reals Real L K I) w ii) (both (IsIntegrable Reals NR (fn (f : RealN) => IsStackedSimple Reals Real L K f) I (fn (q : NR) => 1_R)) (OnSpectrum K) o on)) h))) ;
 End ;
 
 Section (E : InnerProductSpace) (M : (Pi (x : (el (vectors E))) -> (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (Rx E))))) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsContinuousCalculus E M Phi)
@@ -109,6 +116,15 @@ End ;
 End ;
 
 # ---- the space L^2 and the sequence psi exist ----
+Section (E : InnerProductSpace) (M : (Pi (x : (el (vectors E))) -> (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> (el (Rx E))))) (Phi : (Pi (f : (Pi (r : (el (Rx E))) -> (el (Rx E)))) -> Operator E)) (c : IsContinuousCalculus E M Phi) ;
+open inner_signs E ;
+let RealFun := (Pi (r : Real) -> Real) ;
+Schema value_of_zero_operator (f : RealFun) (k : IsBoundedContinuous E f) (y : Vec) (a : (Phi f) y = (Phi (fn (r : Real) => 0_R)) y) : (M y) f =_R 0_R :=
+  (eq_trans Real ((M y) f) (formValue E (Phi f) y) 0_R ((snd (fst c)) y f k) (eq_trans Real (formValue E (Phi f) y) (formValue E (Phi (fn (r : Real) => 0_R)) y) 0_R (eq_map Vec Real (t. fhalf Reals *_R Cross E y t) ((Phi f) y) ((Phi (fn (r : Real) => 0_R)) y) a)
+    (eq_trans Real (formValue E (Phi (fn (r : Real) => 0_R)) y) ((M y) (fn (r : Real) => 0_R)) 0_R (eq_sym Real ((M y) (fn (r : Real) => 0_R)) (formValue E (Phi (fn (r : Real) => 0_R)) y) ((snd (fst c)) y (fn (r : Real) => 0_R) (bounded_continuous_constant E 0_R)))
+      (simple_zero_value Reals Real (fn (f : RealFun) => IsBoundedContinuous E f) (M y) ((fst (fst c)) y))))) ;
+End ;
+
 Section (E : InnerProductSpace) (hE : HilbertSpace E) (em : ExcludedMiddle) (uq : UniqueChoices) (cq : CountableChoices) (T : prop) (hT : (EqualityPremises T))
   (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E)))))) (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join))
   (i : (el (additive (cf_ring (field_of E))))) (u : IsImaginaryNumber E i) (i0 : Id (el (Rx E)) (rpart i) (rzero (ring (cf_reals (field_of E))))) (i1 : Id (el (Rx E)) (ipart i) (rone (ring (cf_reals (field_of E)))))
@@ -152,6 +168,13 @@ Schema mass_is_length (y : Vec) : (M y) (fn (r : Real) => 1_R) =_R sqnorm y :=
     (snd (simple_same Reals Real L (M y) ((fst (fst c)) y) (fn (r : Real) => 1_R) (bounded_continuous_constant E 1_R) (fn (r : Real) => 1_R *_R 1_R) (fn (r : Real) => eq_sym Real (1_R *_R 1_R) 1_R (rone_left (ring Reals) 1_R))))
     (eq_trans Real ((M y) (fn (r : Real) => 1_R *_R 1_R)) (sqnorm ((Phi (fn (r : Real) => 1_R)) y)) (sqnorm y) (eq_sym Real (sqnorm ((Phi (fn (r : Real) => 1_R)) y)) ((M y) (fn (r : Real) => 1_R *_R 1_R)) (cc_length E M Phi c (fn (r : Real) => 1_R) (bounded_continuous_constant E 1_R) y))
       (eq_map Vec Real (z. sqnorm z) ((Phi (fn (r : Real) => 1_R)) y) y (cc_one E M Phi c y)))) ;
+# M y f = <y, f(A) y> = 0 for a function f that is 0 on the spectrum
+Schema zero_on_spectrum (o : DenseDomain E A) (y : Vec) (f : RealFun) (k : IsBoundedContinuous E f) (z : (Forall (r : Real) (s : InGraphSpectrum E A (complex r)) -> f r =_R 0_R)) : (Phi f) y = (Phi (fn (r : Real) => 0_R)) y :=
+  (exists_elim (m. hm. exists_elim (n. hn. calculus_on_spectrum em E hE i u (uq (Sigma (r : Real) * (el (vectors E))) Vec) (uq Nat Real) (uq Real Real) (cq (Pi (n : Nat) -> RealFun)) (cq Op) (uq (Sigma (x : (el (vectors E))) * RealFun) Real) (uq (Sigma (g : RealFun) * (el (vectors E))) Vec) A sa o Phi cA f (fn (r : Real) => 0_R) m n hm hn z y)
+    (continuous_borel_bound E (fn (r : Real) => 0_R) (bounded_continuous_constant E 0_R))) (continuous_borel_bound E f k)) ;
+Schema values_on_spectrum (o : DenseDomain E A) (gen : (Pi (n : Nat) -> Vec)) : LivesOnSpectrum E rpart ipart A (fn (n : Nat) => M (gen n)) :=
+  (fn (n : Nat) (f : RealFun) (k : IsBoundedContinuous E f) (z : (Forall (r : Real) (s : InGraphSpectrum E A (complex r)) -> f r =_R 0_R)) =>
+    value_of_zero_operator E M Phi c f k (gen n) (zero_on_spectrum E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA o (gen n) f k z)) ;
 Section (gen : (Pi (n : Nat) -> Vec)) (h : (Forall (n : Nat) -> sqnorm (gen n) <=_R halfPower Reals (succ n))) ;
 let Mg := (fn (n : Nat) => M (gen n)) ;
 Schema mass_small (n : Nat) : (Mg n) (fn (r : Real) => 1_R) <=_R halfPower Reals (succ n) :=
@@ -188,14 +211,14 @@ Schema generators_generate : GeneratesAll E M Phi c rpart ipart join p i u i0 i1
     eq_trans Complex (inner y (S (start n))) (inner y (S (complex (finv Reals (s n)) \Scaling (gen n)))) 0_C (eq_map Vec Complex (z. inner y (S z)) (start n) (complex (finv Reals (s n)) \Scaling (gen n)) (eq_sym Vec (complex (finv Reals (s n)) \Scaling (gen n)) (start n) (factor_taken_back E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q n)))
       (h n (fn (t : Vec) => S (complex (finv Reals (s n)) \Scaling t)) (scaled_before E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q (complex (finv Reals (s n))) S a)))) ;
 let w := (fn (n : Nat) => (fst (fst c)) (gen n)) ;
-Schema form_from_generators : HasMultiplicationForm E rpart ipart A :=
-  (exists_elim (I. ii. multiplication_form_intro E rpart ipart A Mg I w ii (finite_mass E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA gen (fn (n : Nat) => generator_small E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q n) I ii) (carrying_space_exists E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA gen (generators_orthogonal E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) (generators_generate E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) I ii))
+Schema form_from_generators (o : DenseDomain E A) : HasMultiplicationForm E rpart ipart A :=
+  (exists_elim (I. ii. multiplication_form_intro E rpart ipart A Mg I w ii (finite_mass E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA gen (fn (n : Nat) => generator_small E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q n) I ii) (values_on_spectrum E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA o gen) (carrying_space_exists E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA gen (generators_orthogonal E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) (generators_generate E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) I ii))
     (stacked_integral_exists Reals Real L Mg w em (uq RealN Real))) ;
 End ;
-Schema form_from_calculus : HasMultiplicationForm E rpart ipart A := (exists_elim (Q. q. form_from_generators E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q) (cyclic_projections_exist em E hE Alg choicePairs)) ;
+Schema form_from_calculus (o : DenseDomain E A) : HasMultiplicationForm E rpart ipart A := (exists_elim (Q. q. form_from_generators E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi c cA Q q o) (cyclic_projections_exist em E hE Alg choicePairs)) ;
 End ;
 # See the head of the file.
 Schema multiplication_form (o : DenseDomain E A) : HasMultiplicationForm E rpart ipart A :=
-  (exists_elim (M. h. exists_elim (Phi. k. form_from_calculus E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi (snd k) (fst k)) h)
+  (exists_elim (M. h. exists_elim (Phi. k. form_from_calculus E hE em uq cq T hT rpart ipart join p i u i0 i1 x d A sa M Phi (snd k) (fst k) o) h)
     (operator_calculus_exists em E hE i u (uq (Sigma (r : Real) * (el (vectors E))) Vec) (uq Nat Real) (uq Real Real) (cq (Pi (n : Nat) -> RealFun)) (uq (Sigma (x : (el (vectors E))) * RealFun) Real) (uq (Sigma (g : RealFun) * (el (vectors E))) Vec) A sa o)) ;
 End ;
