@@ -2,6 +2,7 @@
    theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md. *)
 use "mktds/mktds_list_programs_rules.ML";
 use "mktds/mktds_code_recursion_values.ML";
+use "mktds/mktds_truth_connectives.ML";
 structure MKTDSListChanges =
 struct
   local
@@ -21,7 +22,7 @@ struct
     fun of_program (th : thm) use = members (th, use)
   in
     (* ---- the theorems of the other parts, with the formulas as they stand here ---- *)
-    val [entry_of_first, entry_of_other] = List.map assume [S.entry_of_first, S.entry_of_other]
+    val (entry_of_first, entry_of_other) = (MKTDSTruthConnectives.entry_of_first, MKTDSTruthConnectives.entry_of_other)
     val names_are_compared = MKTDSCodeValues.names_are_compared
     fun number_equation ty =             (* |- the number of the variable y = the quotation of the variable y *)
       trans (unfold [] (S.variable_number (quotation (element ty)))) (sym (allInE quotation_of_variable ty))
