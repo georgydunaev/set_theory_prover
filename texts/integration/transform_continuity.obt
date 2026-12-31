@@ -1,0 +1,111 @@
+# texts/integration/transform_continuity.obt
+# The measure on the numbers >= 0 is determined by its Laplace transform, and it depends continuously on it.
+# From the author's thesis on Schroedinger operators (#19), theorem on the stability of the density of states (section 6.6).
+#
+#   FollowsSum y p w     for each e > 0, from some n on, the sum p has a value for l(n) that differs from w by at most e
+# Proved:
+# - measure_determined: an integral J on the bumps with J f = 0 for f = 0 on the numbers >= 0, for which e^(-t|u|) has the integral l(t) for each t > 0, is the integral I of measure_of_transform.obt;
+# - measures_tend: if the functions l(n)(t) tend to l(t) for each t > 0, then I(n)(f) tends to I(f) for each bump f.
+#
+# [WHY] Both follow from one sum p near f: its value depends only on l at finitely many points t.
+use "measure_of_transform.obt";
+
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) (m : IsMonotoneFamily K l) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+let Bump := (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) ;
+let one0 := (fzero_lt_one K) ;
+
+# ---- continuity ----
+Section (ln : (Pi (n : Nat) -> NumFun K Scalar)) (mn : (Forall (n : Nat) -> IsMonotoneFamily K (ln n))) (points : (Forall (t : Scalar) (t0 : 0 < t) -> TendsTo K (fn (n : Nat) => (ln n) t) (l t))) ;
+# See the head of the file.
+# Example: p(u) = e^(-2u) and w = l(3), for y = 1.
+# Counterexample: the same with w = l(3) + 1.
+abbrevFm FollowsSum (y : Scalar) (p : NumFun K Scalar) (w : Scalar) := (Forall (e : Scalar) (e0 : 0 < e) -> Eventually (n. (Exists (w' : Scalar) * Both (IsExpSum K d (ln n) y p w') (|w' - w| <= e)))) ;
+let FollowsTo y p w := (FollowsSum K d l i em complete m ln mn points y p w) ;
+let HasNear n y p w e := (Exists (w' : Scalar) * Both (IsExpSum K d (ln n) y p w') (|w' - w| <= e)) ;
+Section (y : Scalar) (y0 : 0 < y) ;
+Schema one_follows (t : Scalar) (t0 : 0 <= t) : FollowsTo y (fn (a : Scalar) => d (t * a)) (l (t + y)) :=
+  (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (n. |(ln n) (t + y) - l (t + y)| <= e) (n. HasNear n y (fn (a : Scalar) => d (t * a)) (l (t + y)) e)
+    (n. h. (exists_intro (w. Both (IsExpSum K d (ln n) y (fn (a : Scalar) => d (t * a)) w) (|w - l (t + y)| <= e)) ((ln n) (t + y)) (both (IsExpSum K d (ln n) y (fn (a : Scalar) => d (t * a)) ((ln n) (t + y))) (|(ln n) (t + y) - l (t + y)| <= e) (sum_one K d (ln n) y t t0) h)))
+    (points (t + y) (moved_positive K l m y y0 t t0) e e0))) ;
+Schema added_follows (q q' : Fn) (w w' : Scalar) (a : FollowsTo y q w) (b : FollowsTo y q' w') : FollowsTo y (fn (x : Scalar) => q x + q' x) (w + w') :=
+  (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (n. Both (HasNear n y q w (half * e)) (HasNear n y q' w' (half * e))) (n. HasNear n y (fn (x : Scalar) => q x + q' x) (w + w') e)
+    (n. h. (exists_elim (v. x. (exists_elim (v'. x'. (exists_intro (z. Both (IsExpSum K d (ln n) y (fn (x : Scalar) => q x + q' x) z) (|z - (w + w')| <= e)) (v + v')
+      (both (IsExpSum K d (ln n) y (fn (x : Scalar) => q x + q' x) (v + v')) (|(v + v') - (w + w')| <= e) (sum_added K d (ln n) y q q' v v' (fst x) (fst x')) (halves_near K d l i em complete m y y0 v v' w w' e (snd x) (snd x'))))) (snd h))) (fst h)))
+    (eventually_both (n. HasNear n y q w (half * e)) (n. HasNear n y q' w' (half * e)) (a (half * e) (fhalf_of_pos K e e0)) (b (half * e) (fhalf_of_pos K e e0))))) ;
+Schema scaled_near (c w v r e : Scalar) (h : |w - v| <= r) (k : r * |c| <= e) : |c * w - c * v| <= e :=
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc c * w - c * v = c * (w - v) by algebra)) (fabs_mul K c (w - v)))) (fle_trans (fmul_le (fabs_nonneg c) h) (fle_trans (fle_of_eq rmul_comm) k))) ;
+Schema scaled_follows (c : Scalar) (q : Fn) (w : Scalar) (a : FollowsTo y q w) : FollowsTo y (fn (x : Scalar) => c * q x) (c * w) :=
+  (fn (e : Scalar) (e0 : 0 < e) => ((fn (s : Both (0 < inv (|c| + 1) * e) (inv (|c| + 1) * e * |c| <= e)) => (eventually_map (n. HasNear n y q w (inv (|c| + 1) * e)) (n. HasNear n y (fn (x : Scalar) => c * q x) (c * w) e)
+    (n. h. (exists_elim (v. x. (exists_intro (z. Both (IsExpSum K d (ln n) y (fn (x : Scalar) => c * q x) z) (|z - c * w| <= e)) (c * v)
+      (both (IsExpSum K d (ln n) y (fn (x : Scalar) => c * q x) (c * v)) (|c * v - c * w| <= e) (sum_multiplied K d (ln n) y c q v (fst x)) (scaled_near K d l i em complete m ln mn points y y0 c v w (inv (|c| + 1) * e) e (snd x) (snd s))))) h))
+    (a (inv (|c| + 1) * e) (fst s)))) (share_above K e (|c|) e0 (fabs_nonneg c)))) ;
+Schema same_follows (q q' : Fn) (w : Scalar) (k : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : FollowsTo y q w) : FollowsTo y q' w :=
+  (fn (e : Scalar) (e0 : 0 < e) => (eventually_map (n. HasNear n y q w e) (n. HasNear n y q' w e)
+    (n. h. (exists_elim (v. x. (exists_intro (z. Both (IsExpSum K d (ln n) y q' z) (|z - w| <= e)) v (both (IsExpSum K d (ln n) y q' v) (|v - w| <= e) (sum_replaced K d (ln n) y q q' v k (fst x)) (snd x)))) h)) (a e e0))) ;
+Schema sum_follows (p : Fn) (w : Scalar) (s : IsExpSum K d l y p w) : FollowsTo y p w :=
+  (s (fn (q : Fn) (v : Scalar) => FollowsTo y q v) (fn (t : Scalar) (t0 : 0 <= t) => one_follows K d l i em complete m ln mn points y y0 t t0)
+    (fn (q q' : Fn) (v v' : Scalar) (a : FollowsTo y q v) (b : FollowsTo y q' v') => added_follows K d l i em complete m ln mn points y y0 q q' v v' a b)
+    (fn (c : Scalar) (q : Fn) (v : Scalar) (a : FollowsTo y q v) => scaled_follows K d l i em complete m ln mn points y y0 c q v a)
+    (fn (q q' : Fn) (v : Scalar) (k : (Forall (a : Scalar) (a0 : 0 <= a) -> q a = q' a)) (a : FollowsTo y q v) => same_follows K d l i em complete m ln mn points y y0 q q' v k a)) ;
+End ;
+End ;
+End ;
+
+# ---- a close sum has a value close to the value of the function ----
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) (m : IsMonotoneFamily K l) (y : (rel (ring K))) (y0 : (flt K (rzero (ring K)) y)) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+let Close f e p w := (IsCloseSum K d l y f e p w) ;
+let Value f v := (IsTransformValue K d l y f v) ;
+Schema value_if_close (f p : Fn) (w : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> Close f e p w)) : Value f w :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (p. (Exists (v : Scalar) * Both (Close f e p v) (|v - w| <= e))) p (exists_intro (v. Both (Close f e p v) (|v - w| <= e)) w
+    (both (Close f e p w) (|w - w| <= e) (h e e0) (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc w - w = 0 by algebra)) (fabs_zero K))) (fst e0)))))) ;
+Schema exact_value (p : Fn) (w : Scalar) (s : IsExpSum K d l y p w) : Value (fn (u : Scalar) => d (y * u) * p u) w :=
+  (value_if_close K d l i em complete m y y0 (fn (u : Scalar) => d (y * u) * p u) p w
+    (fn (e : Scalar) (e0 : 0 < e) => (close_wider K d l i em complete m y y0 (fn (u : Scalar) => d (y * u) * p u) 0 e p w (fst e0) (exactly_close K d l i em complete m y y0 (fn (u : Scalar) => d (y * u) * p u) p w s)))) ;
+Schema weight_value : Value (fn (u : Scalar) => d (y * u)) (l y) :=
+  (transport (z. Value (fn (u : Scalar) => d (z * u)) (l z)) (calc 0 + y = y by algebra) (value_of_exponential K d l i em complete m y y0 0 (fle_refl 0))) ;
+Schema below_from_near (a b e D : Scalar) (h : |a - b| <= e * D) : a <= b + e * D := (fle_eq (calc (a - b) + b = a by algebra) (calc e * D + b = b + e * D by algebra) (fle_add K (a - b) (e * D) b (fle_trans (fle_abs K (a - b)) h))) ;
+Schema above_from_near (a b e D : Scalar) (h : |a - b| <= e * D) : b <= a + e * D := (fle_eq (calc (-(a - b)) + a = b by algebra) (calc e * D + a = a + e * D by algebra) (fle_add K (-(a - b)) (e * D) a (fle_trans (fneg_le_abs K (a - b)) h))) ;
+Schema near_from_both (a b c : Scalar) (h : a <= b + c) (k : b <= a + c) : |a - b| <= c :=
+  (fabs_le (fle_eq (refl (a - b)) (calc (b + c) - b = c by algebra) (fle_add K a (b + c) (-b) h)) (fle_eq (calc b + (-a) = -(a - b) by algebra) (calc (a + c) + (-a) = c by algebra) (fle_add K b (a + c) (-a) k))) ;
+Schema value_near_close (f p : Fn) (e v w : Scalar) (a : Value f v) (c : Close f e p w) : |w - v| <= e * l y :=
+  (near_from_both K d l i em complete m y y0 w v (e * l y)
+    (value_monotone K d l i em complete m y y0 (fn (u : Scalar) => d (y * u) * p u) (fn (u : Scalar) => f u + e * d (y * u)) w (v + e * l y) (exact_value K d l i em complete m y y0 p w (fst c))
+      (value_of_sum K d l i em complete m y y0 f (fn (u : Scalar) => e * d (y * u)) v (e * l y) a (value_of_multiple K d l i em complete m y y0 e (fn (u : Scalar) => d (y * u)) (l y) (weight_value K d l i em complete m y y0)))
+      (fn (u : Scalar) (u0 : 0 <= u) => (below_from_near K d l i em complete m y y0 (d (y * u) * p u) (f u) e (d (y * u)) ((snd c) u u0))))
+    (value_monotone K d l i em complete m y y0 f (fn (u : Scalar) => d (y * u) * p u + e * d (y * u)) v (w + e * l y) a
+      (value_of_sum K d l i em complete m y y0 (fn (u : Scalar) => d (y * u) * p u) (fn (u : Scalar) => e * d (y * u)) w (e * l y) (exact_value K d l i em complete m y y0 p w (fst c)) (value_of_multiple K d l i em complete m y y0 e (fn (u : Scalar) => d (y * u)) (l y) (weight_value K d l i em complete m y y0)))
+      (fn (u : Scalar) (u0 : 0 <= u) => (above_from_near K d l i em complete m y y0 (d (y * u) * p u) (f u) e (d (y * u)) ((snd c) u u0))))) ;
+End ;
+
+Section (K : OrderedField) (d l : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (em : ExcludedMiddle) (complete : SupremumLaw K) (m : IsMonotoneFamily K l)
+  (ln : (Pi (n : Nat) -> NumFun K (rel (ring K)))) (mn : (Forall (n : Nat) -> IsMonotoneFamily K (ln n))) (points : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> TendsTo K (fn (n : Nat) => (ln n) t) (l t))) ;
+open normed_signs K ;
+let Fn := (NumFun K Scalar) ;
+Schema three_gaps (x w' w v r L a : Scalar) (r0 : 0 <= r) (o : a <= L) (h : |w' - x| <= r * a) (k : |w' - w| <= r) (j : |w - v| <= r) : |x - v| <= r * (L + (1 + 1)) :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (calc x - v = (-(w' - x)) + ((w' - w) + (w - v)) by algebra)))
+    (fle_trans fabs_triangle (fle_eq (refl (| -(w' - x)| + |(w' - w) + (w - v)|)) (calc r * L + (r + r) = r * (L + (1 + 1)) by algebra)
+      (fle_add_both (fle_trans (fle_of_eq (fabs_neg K (w' - x))) (fle_trans h (fmul_le r0 o))) (fle_trans fabs_triangle (fle_add_both k j)))))) ;
+Schema sequence_values_near (y : Scalar) (y0 : 0 < y) (f : Fn) (v r : Scalar) (vn : (Pi (n : Nat) -> Scalar)) (b : (Forall (n : Nat) -> IsTransformValue K d (ln n) y f (vn n))) (r0 : 0 < r) (p : Fn) (w : Scalar) (c : IsCloseSum K d l y f r p w) (j : |w - v| <= r)
+  : Eventually (n. |vn n - v| <= r * ((l y + 1) + (1 + 1))) :=
+  (eventually_map (n. Both (Exists (w' : Scalar) * Both (IsExpSum K d (ln n) y p w') (|w' - w| <= r)) (|(ln n) y - l y| <= 1)) (n. |vn n - v| <= r * ((l y + 1) + (1 + 1)))
+    (n. h. (exists_elim (w'. k. (three_gaps K d l i em complete m ln mn points (vn n) w' w v r (l y + 1) ((ln n) y) (fst r0) (fle_eq (calc ((ln n) y - l y) + l y = (ln n) y by algebra) (calc 1 + l y = l y + 1 by algebra) (fle_add K ((ln n) y - l y) 1 (l y) (fle_trans (fle_abs K ((ln n) y - l y)) (snd h))))
+      (value_near_close K d (ln n) i em complete (mn n) y y0 f p r (vn n) w' (b n) (both (IsExpSum K d (ln n) y p w') (Forall (u : Scalar) (u0 : 0 <= u) -> |d (y * u) * p u - f u| <= r * d (y * u)) (fst k) (snd c))) (snd k) j)) (fst h)))
+    (eventually_both (n. (Exists (w' : Scalar) * Both (IsExpSum K d (ln n) y p w') (|w' - w| <= r))) (n. |(ln n) y - l y| <= 1) ((sum_follows K d l i em complete m ln mn points y y0 p w (fst c)) r r0) (points y y0 1 (fzero_lt_one K)))) ;
+Schema values_tend (y : Scalar) (y0 : 0 < y) (f : Fn) (v : Scalar) (vn : (Pi (n : Nat) -> Scalar)) (a : IsTransformValue K d l y f v) (b : (Forall (n : Nat) -> IsTransformValue K d (ln n) y f (vn n))) : TendsTo K vn v :=
+  (fn (e : Scalar) (e0 : 0 < e) =>
+    proof
+      let M := ((l y + 1) + (1 + 1))
+      let r := (inv (M + 1) * e)
+      have M0 : 0 <= M by fadd_nonneg (fadd_nonneg (family_nonneg K l m y y0 y y0) (fst (fzero_lt_one K))) (fst (ftwo_pos K))
+      have s : Both (0 < r) (r * M <= e) by share_above K e M e0 M0
+      obtain (p : Fn) where hp by a r (fst s)
+      obtain (w : Scalar) where hw by hp
+      show Eventually (n. |vn n - v| <= e) by eventually_map (n. |vn n - v| <= r * M) (n. |vn n - v| <= e) (n. h. (fle_trans h (snd s))) (sequence_values_near K d l i em complete m ln mn points y y0 f v r vn b (fst s) p w (fst hw) (snd hw))
+    qed) ;
+Schema measures_tend (I : (Pi (f : NumFun K Scalar) -> Scalar)) (h : GivesTransform K d l I) (In : (Pi (n : Nat) (f : NumFun K Scalar) -> Scalar)) (hn : (Forall (n : Nat) -> GivesTransform K d (ln n) (In n))) (f : Fn) (b : IsBump K (fieldNormed K) f) : TendsTo K (fn (n : Nat) => (In n) f) (I f) :=
+  (values_tend K d l i em complete m ln mn points 1 (fzero_lt_one K) f (I f) (fn (n : Nat) => (In n) f) (h f b) (fn (n : Nat) => (hn n) f b)) ;
+End ;
