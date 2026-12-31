@@ -62,3 +62,8 @@ Schema value_below_growth_and (g e : Scalar) (bound : (Forall (x : Vec H) -> |S 
 Schema value_below_growth (g : Scalar) (bound : (Forall (x : Vec H) -> |S x|_H <= g * |x|_H)) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (x : Vec H) * Both (0 < |x|_H) (|l \Scaling_H x -_H S x|_H <= e * |x|_H)))) : |l| <= g :=
   (fle_of_all_above K (|l|) g (e. e0. (exists_elim (x. o. (value_below_growth_and K H S l g e bound x (fst o) (snd o))) (h e e0)))) ;
 End ;
+
+Section (K : OrderedField) (M : (rel (ring K))) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : (IsDecay K M dm)) ;
+open normed_signs K ;
+Schema growth_nonneg_at (t : Scalar) (t0 : 0 < t) : 0 <= inv (dm t) := (fst (finv_pos K (dm t) (fst ((fst (snd im)) t (fst t0))))) ;
+End ;
