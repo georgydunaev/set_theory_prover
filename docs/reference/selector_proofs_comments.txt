@@ -852,3 +852,4 @@ isNumeralFunction | g(n) is a numeral for each numeral n
 isNumberRecursive | one program of number_programs has the value g(n) for each numeral n: g is primitive recursive in the usual sense
 isNumeralValueClosed | r contains ⟨0, ∅⟩ for the numeral 0, and with ⟨m, n⟩ also ⟨S(m), n + 1⟩ for a numeral m and a number n of ω
 numeral_values | the class of all ⟨m, n⟩ where the numeral m stands for the number n of ω
+program_of_code_for_term | a program on trees that takes ⟨a, b⟩ to code_for_term(a, b)
