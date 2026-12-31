@@ -3,7 +3,7 @@
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Definition 2.94 and Corollary 2.96, in part.
 #
 # How to read the names (J is the multiplication by i, Co and Si are the cosine and the sine):
-#   HasWeylRelation U V        U(t) V(s) x = Co(ts) V(s) U(t) x + Si(ts) J V(s) U(t) x
+#   HasWeylRelation U V        see weyl_law.obt
 #   HasSlope0 U x y            U(t) x = x - t y + o(t) (time_family.obt): y = -i P x, for the generator P
 # Proved:
 # - weyl_moved_slope: V(s) keeps the domain of P, and P V(s) x = V(s) P x + s V(s) x;
@@ -13,17 +13,13 @@
 # [WHY] The notes derive the corollary from the theorem of von Neumann, which they do not prove. Here the relation is differentiated, first in t and then in s, and the generator is closed.
 # Not proved: a dense domain that is kept by P and Q, on which both are essentially self-adjoint; the theorem of von Neumann.
 # Premises: excluded middle, the supremum law, a complete space, countable choice and unique choice.
+use "weyl_law.obt" ;
 use "closed_generator.obt" ;
 use "unitary_exponential.obt" ;
 use "unitary_core.obt" ;
 
 Section (K : OrderedField) (E : (NormedSpace K)) ;
 open normed_signs K ;
-# U(t) V(s) = e^(ist) V(s) U(t) for all t and s, with e^(ir) = Co(r) + Si(r) J.
-# Example: (U(t) f)(x) = f(x + t) and (V(s) f)(x) = e^(isx) f(x) on L^2(R).
-# Counterexample: U(t) = V(t) = 1 for each t, on a space with a vector x ≠ 0.
-abbrevFm HasWeylRelation (J : Fun K E E) (Co Si : (Pi (r : Scalar) -> Scalar)) (U V : TimeFamily K E) :=
-  (Forall (t s : Scalar) (x : Vec E) -> (U t) ((V s) x) =_E (Co (t * s)) \Scaling_E ((V s) ((U t) x)) +_E (Si (t * s)) \Scaling_E (J ((V s) ((U t) x)))) ;
 # the error of U(h) V(s) x, in four parts
 Schema turn_split (c g h s : Scalar) (a p q j k : Vec E) :
     c a +_E g j -_E (p -_E h \Scaling_E (q -_E s k)) =_E a -_E (p -_E h q) +_E (c - 1) \Scaling_E a +_E
