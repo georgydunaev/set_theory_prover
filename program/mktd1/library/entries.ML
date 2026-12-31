@@ -4546,6 +4546,8 @@ val entry_registry : (string * (unit -> Entry)) list = [
   ("def_derives_substitution_argument_steps", named_definition "The formulas for substitution are provable: lists of terms" (PedestalDefinitions.lookup_cert "def_derives_substitution_argument_steps")),
   ("def_derives_scope_steps", named_definition "The formulas for substitution below a binder are provable" (PedestalDefinitions.lookup_cert "def_derives_scope_steps")),
   ("def_derives_substitution_steps", named_definition "All formulas for substitution are provable" (PedestalDefinitions.lookup_cert "def_derives_substitution_steps")),
+  ("def_substitution_setting", named_definition "Provable formulas and code terms for a substitution" (PedestalDefinitions.lookup_cert "def_substitution_setting")),
+  ("def_scope_code_terms", named_definition "Code terms of a bound variable, a part and its image" (PedestalDefinitions.lookup_cert "def_scope_code_terms")),
   ("thm_derives_substitution_pairs", checked_class_law "It is provable what a substitution gives" thm_derives_substitution_pairs),
   ("def_context_members", named_definition "The formulas of a context" (PedestalDefinitions.lookup_cert "def_context_members")),
   ("def_context_codes_code", named_definition "Code of the class term ContextCodes" (PedestalDefinitions.lookup_cert "def_context_codes_code")),

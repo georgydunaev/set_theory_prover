@@ -1298,6 +1298,8 @@ def_derives_substitution_term_binding_steps
 def_derives_substitution_argument_steps
 def_derives_scope_steps
 def_derives_substitution_steps
+def_substitution_setting
+def_scope_code_terms
 thm_derives_substitution_pairs
 == Contexts
 def_context_members

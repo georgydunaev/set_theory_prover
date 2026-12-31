@@ -935,6 +935,8 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("DerivesSubstitutionArgumentSteps", "definitions/def_derives_substitution_argument_steps.html", "DerivesSubstitutionArgumentSteps(D): the formulas for substitution are provable: lists of terms", "\\mathrm{DerivesSubstitutionArgumentSteps}"),
   ("DerivesScopeSteps", "definitions/def_derives_scope_steps.html", "DerivesScopeSteps(D): the formulas for substitution below a binder are provable", "\\mathrm{DerivesScopeSteps}"),
   ("DerivesSubstitutionSteps", "definitions/def_derives_substitution_steps.html", "DerivesSubstitutionSteps(D): all formulas for substitution are provable", "\\mathrm{DerivesSubstitutionSteps}"),
+  ("SubstitutionSetting", "definitions/def_substitution_setting.html", "SubstitutionSetting(D, x, s, t, u): all formulas for substitution are provable, and t and u are the code terms of the name x and of s", "\\mathrm{SubstitutionSetting}"),
+  ("ScopeCodeTerms", "definitions/def_scope_code_terms.html", "ScopeCodeTerms(y, p, q, a, b, c): a, b, c are the code terms of y, p, q", "\\mathrm{ScopeCodeTerms}"),
   ("ContextMembers", "definitions/def_context_members.html", "ContextMembers(l): the class of the formulas in the list l", "\\mathrm{ContextMembers}"),
   ("isListConjunctionClosed", "definitions/def_list_conjunction_closed.html", "isListConjunctionClosed(R): R is closed under the rules for the conjunction of a list", "\\mathrm{isListConjunctionClosed}"),
   ("ListConjunctionPairs", "definitions/def_list_conjunction_pairs.html", "ListConjunctionPairs: the pairs of a list of formulas and the code of its conjunction", "\\mathrm{ListConjunctionPairs}"),
