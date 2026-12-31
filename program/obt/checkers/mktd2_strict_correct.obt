@@ -1,0 +1,174 @@
+# program/obt/checkers/mktd2_strict_correct.obt
+# What the checker of MKTD2 finds strict is strict by the rules of mktd2_rules.obt: types whose elements are sets, strict terms with all that
+# their rules need, schemes, and entries (entry_ok at the end). Proved by induction on the number left (see whnf in mktd3_proofs.obt) and on
+# terms; the proofs follow the functions of mktd2_checker.obt step by step.
+use "mktd2_rules.obt";
+use "mktd3_typing_correct.obt";
+
+# the text m gives no reason
+abbrevType Fine (m : String) := (Holds (eqString m "")) ;
+
+# ==== reasons ====
+
+Section ;
+
+Schema either_right (m l : String) (h : (Fine (either m l))) : (Fine l)
+  := (by_cases (Fine l) (eqString m "") (q. (transport (z. (Fine z)) (ite_true String (eqString m "") l m q) h))
+       (q. (fails_and_holds (Fine l) (eqString m "") q (transport (z. (Fine z)) (ite_false String (eqString m "") l m q) h)))) ;
+
+Schema either_left (m l : String) (h : (Fine (either m l))) : (Fine m)
+  := (by_cases (Fine m) (eqString m "") (q. q)
+       (q. (transport (z. (Fine z)) (ite_false String (eqString m "") l m q) h))) ;
+
+# a condition whose reason m is not given holds, or does not hold
+Schema unless_ok (b : Bool) (m : String) (n : (Fails (eqString m ""))) (h : (Fine (reasonUnless b m))) : (Holds b)
+  := (by_cases (Holds b) b (q. q) (q. (fails_and_holds (Holds b) (eqString m "") n (transport (z. (Fine z)) (ite_false String b "" m q) h)))) ;
+
+Schema if_ok (b : Bool) (m : String) (n : (Fails (eqString m ""))) (h : (Fine (reasonIf b m))) : (Fails b)
+  := (by_cases (Fails b) b (q. (fails_and_holds (Fails b) (eqString m "") n (transport (z. (Fine z)) (ite_true String b m "" q) h))) (q. q)) ;
+
+Schema parts_known (R : type) (h : (Fine otherParts)) : R
+  := (never R h) ;
+
+Schema type_known (R : type) (P(c : Tm) : type) (s : (Answer Tm)) (k(c : Tm) : String) (p : (IfDone Tm (c. (P c)) s)) (h : (Fine (ofType s (c. (k c))))) (f(c : Tm) (d : (P c)) (q : (Fine (k c))) : R) : R
+  := ((answer_rec (s. (Pi (p : (IfDone Tm (c. (P c)) s)) (h : (Fine (ofType s (c. (k c))))) -> R)) (x. (fn (p : (P x)) (h : (Fine (k x))) => (f x p h)))
+        (m. (fn (p : Unit) (h : (Fine "a part has no type")) => (never R h))) s) p h) ;
+
+Schema is_done (A R : type) (P(x : A) : type) (s : (Answer A)) (p : (IfDone A (x. (P x)) s)) (h : (Holds (isDone A s))) (f(x : A) (d : (P x)) : R) : R
+  := ((answer_rec (s. (Pi (p : (IfDone A (x. (P x)) s)) (h : (Holds (isDone A s))) -> R)) (x. (fn (p : (P x)) (h : (Holds true)) => (f x p)))
+        (m. (fn (p : Unit) (h : (Holds false)) => (never R h))) s) p h) ;
+
+Schema is_prop (P(r : Sort) : type) (s : (Answer Sort)) (p : (IfDone Sort (r. (P r)) s)) (h : (Holds (isProp s))) : (P prop)
+  := ((answer_rec (s. (Pi (p : (IfDone Sort (r. (P r)) s)) (h : (Holds (isProp s))) -> (P prop)))
+        (r. (fn (p : (P r)) (h : (Holds (eqSort r prop))) => (transport (r. (P r)) ((same_sort r prop) h) p)))
+        (m. (fn (p : Unit) (h : (Holds false)) => (never (P prop) h))) s) p h) ;
+
+Schema not_and (R : type) (a b : Bool) (h : (Fails (andb a (notb b)))) (l(n : (Fails a)) : R) (r(n : (Holds b)) : R) : R
+  := (by_cases R a (p. (by_cases R b (q. (r q)) (q. (fails_and_holds R (andb a (notb b)) h (and_intro a (notb b) p (map_eq Bool Bool (z. (notb z)) b false q))))))
+       (p. (l p))) ;
+
+End ;
+
+# ==== normal forms ====
+
+# w: what is claimed, for the computations with a smaller number
+Section (g : (Store Entry)) (left : Nat) (w(t : Tm) : (Same g t (normal left t))) ;
+
+Schema normal_parts (t : Tm) : (Same g t (normalParts left t))
+  := (tm_rec (t. (Same g t (normalParts left t))) (ts. (SameAll g ts (map Tm Tm (t. (normal left t)) ts)))
+       (n1. (same_refl g (bound n1)))
+       (c1. (same_refl g (const c1)))
+       (r1. (same_refl g (sort r1)))
+       (n1. (same_refl g (lit n1)))
+       (k1. a1. b1. i. j. (same_bind g k1 a1 b1 (normal left a1) (normal left b1) (w a1) (w b1)))
+       (a1. t1. u1. i. j. l. (same_refl g (letIn a1 t1 u1)))
+       (f1. x1. i. j. (same_app g f1 x1 (normalParts left f1) (normal left x1) i (w x1)))
+       (k1. ts1. i. (same_former g k1 ts1 (map Tm Tm (t. (normal left t)) ts1) i))
+       (c1. ts1. i. (same_intro g c1 ts1 (map Tm Tm (t. (normal left t)) ts1) i))
+       (k1. ts1. u1. i. j. (same_elim g k1 ts1 u1 (map Tm Tm (t. (normal left t)) ts1) (normalParts left u1) i j))
+       (same_none g) (t. ts. i. j. (same_more g t ts (normal left t) (map Tm Tm (t. (normal left t)) ts) (w t) j)) t) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema normal_ok (left : Nat) : (Pi (t : Tm) -> (Same g t (normal left t)))
+  := (nat_rec (left. (Pi (t : Tm) -> (Same g t (normal left t)))) (fn (t : Tm) => (same_refl g t))
+       (left. w. (fn (t : Tm) => (same_trans g t (whnf left t) (normalParts left (whnf left t)) ((whnf_ok g left) t) (normal_parts g left (t. (w t)) (whnf left t))))) left) ;
+
+Schema shown_ok (left : Nat) (a : Tm) : (Same g a (shown left g a))
+  := (same_trans g a (exposed left limit g a) (shown left g a) (exposed_ok g left limit a) ((normal_ok g left) (exposed left limit g a))) ;
+
+Schema small_type (R : type) (left : Nat) (hs : (List Tm)) (a : Tm) (h : (Holds (isSmall left g hs a))) (f(n : Nat) (d : (Small g hs a n)) : R) : R
+  := (is_done Nat R (n. (Small g hs a n)) (smallLevel left g hs a) ((snd (snd (all_types_ok g left))) hs a) h (n. d. (f n d))) ;
+
+Schema exposed_as (left : Nat) (a b : Tm) (e : (Id Tm (exposed left limit g a) b)) : (Same g a b)
+  := (same_trans g a (exposed left limit g a) b (exposed_ok g left limit a) (is_same g (exposed left limit g a) b e)) ;
+
+End ;
+
+# ==== types whose elements are sets ====
+
+Section (g : (Store Entry)) (hs : (List Tm)) (b : Tm) ;
+
+Schema values_ok (a : Tm) (r : Sort) : (Pi (d : (HasType g hs b (pi a (sort r)))) -> (IfDone Nat (n. (SetFamily g hs b)) (levelOfElement r)))
+  := (sort_rec (r. (Pi (d : (HasType g hs b (pi a (sort r)))) -> (IfDone Nat (n. (SetFamily g hs b)) (levelOfElement r)))) (fn (d : (HasType g hs b (pi a (sort prop)))) => (proposition_values g hs b a d))
+       (n. (fn (d : (HasType g hs b (pi a (sort (large n))))) => star)) (n. (fn (d : (HasType g hs b (pi a (sort (small n))))) => (sort_values g hs b a n d))) r) ;
+
+Schema typed_values (left : Nat) : (IfDone Nat (n. (SetFamily g hs b)) (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))))
+  := (then_ok Tm Nat (c. (HasType g hs b c)) (n. (SetFamily g hs b)) (infer left g hs b) (infer_ok g left hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))
+       (c. t. (is_bind (Answer Nat) (v. (IfDone Nat (n. (SetFamily g hs b)) v)) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")
+         (d. s. e. (is_sort (Answer Nat) (v. (IfDone Nat (n. (SetFamily g hs b)) v)) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types")
+           (r. f. ((values_ok g hs b d r) (of_same g hs b c (pi d (sort r)) t (same_trans g c (pi d s) (pi d (sort r)) (same_trans g c (whnf left c) (pi d s) ((whnf_ok g left) c) (is_same g (whnf left c) (pi d s) e))
+             (same_bind g piB d s d (sort r) (same_refl g d) (same_trans g s (whnf left s) (sort r) ((whnf_ok g left) s) (is_same g (whnf left s) (sort r) f))))))) star)) star))) ;
+
+Schema arities_ok (left : Nat) (h : (Holds (smallArities left g hs b))) : (SetFamily g hs b)
+  := ((is_bind Bool (v. (Pi (h : (Holds v)) -> (SetFamily g hs b))) lamB (exposed left limit g b) (d. t. (isSmall left g (cons Tm d hs) t)) (isDone Nat (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))))
+       (d. t. e. (fn (h : (Holds (isSmall left g (cons Tm d hs) t))) => (small_type g (SetFamily g hs b) left (cons Tm d hs) t h (n. s. (small_values g hs b d t n (exposed_as g left b (lam d t) e) s)))))
+       (fn (h : (Holds (isDone Nat (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types"))))))) => (is_done Nat (SetFamily g hs b) (n. (SetFamily g hs b)) (andThen Tm Nat (infer left g hs b) (c. (onBind (Answer Nat) piB (whnf left c) (d. s. (onSort (Answer Nat) (whnf left s) (r. (levelOfElement r)) (wrong Nat "no family of types"))) (wrong Nat "no family of types")))) (typed_values g hs b left) h (n. d. d)))) h) ;
+
+End ;
+
+# sh: what is claimed, for the computations with a smaller number
+Section (g : (Store Entry)) (left : Nat) (sh(hs : (List Tm)) (a : Tm) (h : (Holds (setElements left g hs a))) : (SetElements g hs a)) ;
+
+Schema set_natF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs natF ts))) -> (SetElements g hs (former natF ts)))
+  := (is_given0 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former natF ts)))) ts true false
+       (e. (fn (h : (Holds true)) => (transport (z. (SetElements g hs (former natF z))) (sym (List Tm) ts (nil Tm) e) (set_small g hs nat 0 (small_nat g hs)))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former natF ts)) h))) ;
+
+Schema set_setF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs setF ts))) -> (SetElements g hs (former setF ts)))
+  := (is_given0 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former setF ts)))) ts true false
+       (e. (fn (h : (Holds true)) => (transport (z. (SetElements g hs (former setF z))) (sym (List Tm) ts (nil Tm) e) (set_set g hs))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former setF ts)) h))) ;
+
+Schema set_sumF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs sumF ts))) -> (SetElements g hs (former sumF ts)))
+  := (is_given2 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former sumF ts)))) ts (a. b. (andb (setElements left g hs a) (setElements left g hs b))) false
+       (a. b. e. (fn (h : (Holds (andb (setElements left g hs a) (setElements left g hs b)))) => (transport (z. (SetElements g hs (former sumF z))) (sym (List Tm) ts (two a b) e) (set_sum g hs a b (sh hs a (and_left (setElements left g hs a) (setElements left g hs b) h)) (sh hs b (and_right (setElements left g hs a) (setElements left g hs b) h))))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former sumF ts)) h))) ;
+
+Schema set_treeF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs treeF ts))) -> (SetElements g hs (former treeF ts)))
+  := (is_given1 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former treeF ts)))) ts (a. (setElements left g hs a)) false
+       (a. e. (fn (h : (Holds (setElements left g hs a))) => (transport (z. (SetElements g hs (former treeF z))) (sym (List Tm) ts (one a) e) (set_tree g hs a (sh hs a h)))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former treeF ts)) h))) ;
+
+Schema set_listF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs listF ts))) -> (SetElements g hs (former listF ts)))
+  := (is_given1 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former listF ts)))) ts (a. (setElements left g hs a)) false
+       (a. e. (fn (h : (Holds (setElements left g hs a))) => (transport (z. (SetElements g hs (former listF z))) (sym (List Tm) ts (one a) e) (set_list g hs a (sh hs a h)))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former listF ts)) h))) ;
+
+Schema set_wF (hs : (List Tm)) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs wF ts))) -> (SetElements g hs (former wF ts)))
+  := (is_given2 Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs (former wF ts)))) ts (a. b. (andb (setElements left g hs a) (smallArities left g hs b))) false
+       (a. b. e. (fn (h : (Holds (andb (setElements left g hs a) (smallArities left g hs b)))) => (transport (z. (SetElements g hs (former wF z))) (sym (List Tm) ts (two a b) e) (set_w g hs a b (sh hs a (and_left (setElements left g hs a) (smallArities left g hs b) h)) (arities_ok g hs b left (and_right (setElements left g hs a) (smallArities left g hs b) h))))))
+       (fn (h : (Holds false)) => (never (SetElements g hs (former wF ts)) h))) ;
+
+Schema set_former (hs : (List Tm)) (k : Former) (ts : (List Tm)) : (Pi (h : (Holds (setFormer left g hs k ts))) -> (SetElements g hs (former k ts)))
+  := (former_rec (k. (Pi (h : (Holds (setFormer left g hs k ts))) -> (SetElements g hs (former k ts)))) (set_natF g left (hs. a. h. (sh hs a h)) hs ts) (set_setF g left (hs. a. h. (sh hs a h)) hs ts) (fn (h : (Holds false)) => (never (SetElements g hs (former classF ts)) h)) (fn (h : (Holds false)) => (never (SetElements g hs (former idF ts)) h)) (set_sumF g left (hs. a. h. (sh hs a h)) hs ts) (set_treeF g left (hs. a. h. (sh hs a h)) hs ts) (set_wF g left (hs. a. h. (sh hs a h)) hs ts) (set_listF g left (hs. a. h. (sh hs a h)) hs ts) k) ;
+
+Schema set_form (hs : (List Tm)) (a : Tm) : (Pi (h : (Holds (setForm left g hs a))) -> (SetElements g hs a))
+  := (tm_cases (t. (Pi (h : (Holds (setForm left g hs t))) -> (SetElements g hs t)))
+       (n1. (fn (h : (Holds false)) => (never (SetElements g hs (bound n1)) h)))
+       (c1. (fn (h : (Holds false)) => (never (SetElements g hs (const c1)) h)))
+       (r1. (sort_rec (r. (Pi (h : (Holds (setForm left g hs (sort r)))) -> (SetElements g hs (sort r)))) (fn (h : (Holds true)) => (set_small g hs proposition 0 (small_prop g hs))) (n. (fn (h : (Holds false)) => (never (SetElements g hs (sort (large n))) h))) (n. (fn (h : (Holds true)) => (set_small g hs (sort (small n)) (succ n) (small_sort g hs n)))) r1))
+       (n1. (fn (h : (Holds false)) => (never (SetElements g hs (lit n1)) h)))
+       (k1. a1. b1. (binder_rec (k. (Pi (h : (Holds (setForm left g hs (bind k a1 b1)))) -> (SetElements g hs (bind k a1 b1)))) (fn (h : (Holds (andb (isSmall left g hs a1) (setElements left g (cons Tm a1 hs) b1)))) => (small_type g (SetElements g hs (pi a1 b1)) left hs a1 (and_left (isSmall left g hs a1) (setElements left g (cons Tm a1 hs) b1) h) (n. d. (set_pi g hs a1 b1 n d (sh (cons Tm a1 hs) b1 (and_right (isSmall left g hs a1) (setElements left g (cons Tm a1 hs) b1) h)))))) (fn (h : (Holds (andb (setElements left g hs a1) (setElements left g (cons Tm a1 hs) b1)))) => (set_sigma g hs a1 b1 (sh hs a1 (and_left (setElements left g hs a1) (setElements left g (cons Tm a1 hs) b1) h)) (sh (cons Tm a1 hs) b1 (and_right (setElements left g hs a1) (setElements left g (cons Tm a1 hs) b1) h)))) (fn (h : (Holds false)) => (never (SetElements g hs (lam a1 b1)) h)) k1))
+       (a1. t1. u1. (fn (h : (Holds false)) => (never (SetElements g hs (letIn a1 t1 u1)) h)))
+       (f1. x1. (fn (h : (Holds false)) => (never (SetElements g hs (app f1 x1)) h)))
+       (k1. ts1. (set_former g left (hs. a. h. (sh hs a h)) hs k1 ts1))
+       (c1. ts1. (fn (h : (Holds false)) => (never (SetElements g hs (intro c1 ts1)) h)))
+       (k1. ts1. u1. (fn (h : (Holds false)) => (never (SetElements g hs (elim k1 ts1 u1)) h))) a) ;
+
+Schema set_next (hs : (List Tm)) (a : Tm) (h : (Holds (setElements (succ left) g hs a))) : (SetElements g hs a)
+  := ((ite_cases Bool (v. (Pi (h : (Holds v)) -> (SetElements g hs a))) (isSmall left g hs a) true (setForm left g hs (exposed left limit g a))
+       (q. (fn (h : (Holds true)) => (small_type g (SetElements g hs a) left hs a q (n. d. (set_small g hs a n d)))))
+       (q. (fn (h : (Holds (setForm left g hs (exposed left limit g a)))) => (set_same g hs a (exposed left limit g a) (exposed_ok g left limit a) ((set_form g left (hs. a. h. (sh hs a h)) hs (exposed left limit g a)) h))))) h) ;
+
+End ;
+
+Section (g : (Store Entry)) ;
+
+Schema sets_ok (left : Nat) : (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (setElements left g hs a))) -> (SetElements g hs a))
+  := (nat_rec (left. (Pi (hs : (List Tm)) (a : Tm) (h : (Holds (setElements left g hs a))) -> (SetElements g hs a))) (fn (hs : (List Tm)) (a : Tm) (h : (Holds false)) => (never (SetElements g hs a) h))
+       (left. i. (fn (hs : (List Tm)) (a : Tm) (h : (Holds (setElements (succ left) g hs a))) => (set_next g left (hs. a. h. (i hs a h)) hs a h))) left) ;
+
+End ;
