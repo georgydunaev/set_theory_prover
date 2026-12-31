@@ -89,12 +89,12 @@ Schema index_on_grid (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finite
               = ((g (c t)) (c1 t)) (c1 t) by form_of_equal K E g ((variedBy K H E sigma tau c xi) ((p 0) t)) (c t)
                 ((D ((p 0) t)) dt) (c1 t) ((D ((p 0) t)) dt) (c1 t) (e t)
                 (varied_velocity K H E hH hE (variedSet K H E sigma tau T W c xi) W (variedBy K H E sigma tau c xi) D
-                   DD pa p ds dt gr T oT c c1 xi P (varied_values K H E p sigma tau rd c xi)
+                   DD pa p ds dt gr T oT c c1 xi P (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                    (fn (t : Scalar) (i : T t) =>
                       varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc t
                    (((ins t) i) j))
                 (varied_velocity K H E hH hE (variedSet K H E sigma tau T W c xi) W (variedBy K H E sigma tau c xi) D
-                   DD pa p ds dt gr T oT c c1 xi P (varied_values K H E p sigma tau rd c xi)
+                   DD pa p ds dt gr T oT c c1 xi P (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                    (fn (t : Scalar) (i : T t) =>
                       varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc t
                    (((ins t) i) j))
@@ -113,7 +113,7 @@ Schema index_on_grid (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finite
               =_E (variedBy K H E sigma tau c xi) ((p 0) 1) by sym e 1))
         (fn (t : Scalar) (i : 0 <= t) (j : t <= 1) =>
            varied_geodesic K H E hH hE (variedSet K H E sigma tau T W c xi) W (variedBy K H E sigma tau c xi) D DD pa
-             p ds dt gr T oT c c1 xi P (varied_values K H E p sigma tau rd c xi)
+             p ds dt gr T oT c c1 xi P (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
              (fn (t : Scalar) (i : T t) =>
                 varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc G geo t
              (((ins t) i) j))
@@ -121,7 +121,7 @@ Schema index_on_grid (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finite
            (calc (D ((p 0) 0)) ds
               =_E xi 0 by varied_field K H E hH hE (variedSet K H E sigma tau T W c xi) W
                 (variedBy K H E sigma tau c xi) D DD pa p ds dt gr T oT c c1 xi P
-                (varied_values K H E p sigma tau rd c xi)
+                (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                 (fn (t : Scalar) (i : T t) =>
                    varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc 0
                 (((ins 0) (fle_refl K 0)) (fst (fzero_lt_one K)))
@@ -129,7 +129,7 @@ Schema index_on_grid (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finite
            (calc (D ((p 0) 1)) ds
               =_E xi 1 by varied_field K H E hH hE (variedSet K H E sigma tau T W c xi) W
                 (variedBy K H E sigma tau c xi) D DD pa p ds dt gr T oT c c1 xi P
-                (varied_values K H E p sigma tau rd c xi)
+                (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                 (fn (t : Scalar) (i : T t) =>
                    varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc 1
                 (((ins 1) (fst (fzero_lt_one K))) (fle_refl K 1))
@@ -160,17 +160,17 @@ Schema index_on_grid (complete : SupremumLaw K) (E : NormedSpace K) (hE : Finite
                    ((D ((p 0) t)) ds) (xi t) ((D ((p 0) t)) dt) (c1 t) (e t)
                    (varied_covariant K H E hH hE (variedSet K H E sigma tau T W c xi) W
                       (variedBy K H E sigma tau c xi) D DD pa p ds dt gr T oT c c1 xi P
-                      (varied_values K H E p sigma tau rd c xi)
+                      (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                       (fn (t : Scalar) (i : T t) =>
                          varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc G
                       rx t (((ins t) i) j))
                    (varied_field K H E hH hE (variedSet K H E sigma tau T W c xi) W (variedBy K H E sigma tau c xi) D
-                      DD pa p ds dt gr T oT c c1 xi P (varied_values K H E p sigma tau rd c xi)
+                      DD pa p ds dt gr T oT c c1 xi P (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                       (fn (t : Scalar) (i : T t) =>
                          varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc t
                       (((ins t) i) j))
                    (varied_velocity K H E hH hE (variedSet K H E sigma tau T W c xi) W (variedBy K H E sigma tau c xi)
-                      D DD pa p ds dt gr T oT c c1 xi P (varied_values K H E p sigma tau rd c xi)
+                      D DD pa p ds dt gr T oT c c1 xi P (varies_starts K H E hE (variedBy K H E sigma tau c xi) p c xi (varied_values K H E p sigma tau rd c xi))
                       (fn (t : Scalar) (i : T t) =>
                          varied_start_inside K H E (variedBy K H E sigma tau c xi) p sigma tau rd T W c xi w t i) hc t
                       (((ins t) i) j)))) I i0))

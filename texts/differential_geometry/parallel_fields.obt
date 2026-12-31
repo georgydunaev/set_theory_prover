@@ -445,10 +445,11 @@ Section (em : ExcludedMiddle) (K : OrderedField) (E : NormedSpace K) (complete :
     (hc : HasVelocityOn K E T c c') (a b : (rel (ring K))) (ins : (Forall (u : (rel (ring K))) (i : (fle K a u)) (j : (fle K u b)) -> T u)) ;
 open normed_signs K ;
 
-Schema parallel_basis_exists (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) (i : (interval K a b) s) (ob : IsOrthonormalBasis K E (g (c s)) m f)
-    : (Exists (e : (Pi (i : Nat) -> Path K E)) * IsParallelBasis K E G g c c' a b m e) :=
+Schema parallel_basis_from (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) (i : (interval K a b) s) (ob : IsOrthonormalBasis K E (g (c s)) m f)
+    : (Exists (e : (Pi (i : Nat) -> Path K E)) * Both (IsParallelBasis K E G g c c' a b m e) (Forall (i : Nat) (l : IndexBelow i m) -> (e i) s =_E f i)) :=
   (exists_elim
-    (e. h. (exists_intro (e. IsParallelBasis K E G g c c' a b m e) e
+    (e. h. (exists_intro (e. Both (IsParallelBasis K E G g c c' a b m e) (Forall (i : Nat) (l : IndexBelow i m) -> (e i) s =_E f i)) e
+      (both (IsParallelBasis K E G g c c' a b m e) (Forall (i : Nat) (l : IndexBelow i m) -> (e i) s =_E f i)
         (both (Forall (i : Nat) (l : IndexBelow i m) -> FollowsMaps K E (interval K a b) (alongCurve K E G c c') (e i))
           (Forall (t : Scalar) (j : (interval K a b) t) -> IsOrthonormalBasis K E (g (c t)) m (fn (i : Nat) => (e i) t))
           (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l))
@@ -457,8 +458,13 @@ Schema parallel_basis_exists (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar
               (fn (i : Nat) (l : IndexBelow i m) => fst ((h i) l)) s t i j
               (basis_of_same K E (g (c s)) m f (fn (i : Nat) => (e i) s)
                 (fn (i : Nat) (l : IndexBelow i m) => eq_sym (Vec E) ((e i) s) (f i) (snd ((h i) l)))
-                ob))))))
+                ob))))
+        (fn (i : Nat) (l : IndexBelow i m) => snd ((h i) l)))))
     (((chosen_below (Path K E) m) (fn (n : Nat) (V : Path K E) => Both (FollowsMaps K E (interval K a b) (alongCurve K E G c c') V) (V s =_E f n)))
       (fn (n : Nat) => parallel_exists_at em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins s i (f n)))) ;
+Schema parallel_basis_exists (m : Nat) (f : (Pi (i : Nat) -> Vec E)) (s : Scalar) (i : (interval K a b) s) (ob : IsOrthonormalBasis K E (g (c s)) m f)
+    : (Exists (e : (Pi (i : Nat) -> Path K E)) * IsParallelBasis K E G g c c' a b m e) :=
+  (exists_elim (e. h. (exists_intro (e. IsParallelBasis K E G g c c' a b m e) e (fst h)))
+    (parallel_basis_from em K E complete hE B uc W o G k g lc pos T c c' sm hc a b ins m f s i ob)) ;
 
 End ;
