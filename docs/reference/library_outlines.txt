@@ -363,6 +363,7 @@ functional_analysis/compact_separation | A compact and a closed convex set
 functional_analysis/continuous_seminorms | Continuous seminorms and linear maps
 functional_analysis/nets | Nets and continuity
 functional_analysis/dual_pairs | Dual pairs of vector spaces
+functional_analysis/dual_pair_examples | Examples of dual pairs
 functional_analysis/countable_seminorms | The distance of countably many seminorms
 functional_analysis/metrizable_space | Metrizable locally convex spaces
 functional_analysis/frechet_space | Fréchet spaces and uniform boundedness
