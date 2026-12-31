@@ -14,6 +14,7 @@ struct
     structure P = MKTDSExtensionPoints
     structure Pr = MKTDSProvability
     structure R = MKTDSExtensionTruth
+    val some_member = MKTDSExtensionSets.some_member
     open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionTrees MKTDSExtensionNumerals MKTDSExtensionSentences MKTDSEvaluationFormulas
          MKTDSEvaluationConditions MKTDSEvaluationTruth MKTDSVariableLists
     val zero = MKTDSProofCodes.zero
