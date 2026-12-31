@@ -489,6 +489,9 @@ functional_analysis/model_maps | Averages of f(Q) U(t) x over t
 functional_analysis/good_primitive | Lipschitz functions with compact support and their primitives
 functional_analysis/model_map_laws | Maps from functions on the line to vectors
 functional_analysis/model_products | Inner products of two such maps
+functional_analysis/peak_weights | Weights that gather at a point
+functional_analysis/curve_moments | Curves whose moments lie in a subspace
+functional_analysis/orthogonal_to_averages | Only 0 is orthogonal to all averages of f(Q) U(t) g(Q) z
 functional_analysis/bell_in_space | The function e^(-t^2/2) is in the Schwartz space
 functional_analysis/line_primitive | One primitive for the whole line
 functional_analysis/moved_factor | The integrals of a kernel from 0 to r
