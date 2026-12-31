@@ -2,6 +2,7 @@
 
 `python3 tools/check_mktd3_in_obt.py [DIR]` compiles the checker, writes the definitions, axioms and proofs of the MKTD3 library for it,
 and compares what it prints with the same entries written from the records; about 20 seconds, of it 4 for the checker.
+The language, the rules and the machine are in `mktd3_proofs.obt`, which `mktd2_checker.obt` uses too; `mktd3_checker.obt` has only `main`.
 Test: `tests/test_mktd3_checker.py`. How a checker reads a proof, and why it does so with stacks and numbers: `base_checker.obt.dev.md`.
 
 The checker prints a line for each entry: `axiom` and `theorem` with the name and the type, `define`, `member` and `pairMember` with the
@@ -10,7 +11,7 @@ and stops.
 
 ## What has to be trusted
 
-- this file: the terms, the rules of the types, `conv`, the guard of definitions, `show`;
+- `mktd3_proofs.obt` and `mktd3_checker.obt`: the terms, the rules of the types, `conv`, the guard of definitions, `show`;
 - that the program computes what the rules of the file say, as for BASE.
 
 Not the SML of MKTD3 and not `mktd3_proof_words.ML`. The tool compares the printed text with the records. The axioms of the library are entries like
@@ -18,7 +19,7 @@ any other: the checker prints them, and whoever reads the output decides about t
 
 ## Rules
 
-Those of `program/mktd3/pedestal/dependent_typechecker.ML`, the liberal ones. The strict rules of MKTD2 are not part of it. Differences:
+Those of `program/mktd3/pedestal/dependent_typechecker.ML`, the liberal ones. The strict rules of MKTD2: `mktd2_checker.obt.dev.md`. Differences:
 
 - **Variables are numbers**, the number of binders in between. [WHY] No renaming, no names that are taken for each other. The holes of the
   prover that came from names (#8100, #316) cannot be written here.
@@ -54,6 +55,7 @@ Words as in `base_checker.obt.dev.md`. There is one stack, of terms and types, b
 | `n keepTerm`, `n term` | | as in BASE; the first definitions use the numbers from 0 up |
 | `'c axiom` | a type | the symbol c |
 | `'c define` | a type, a term | c, which is the term |
+| `'c dataTerm` | the same | the same; only MKTD2 needs the difference (`mktd2_checker.obt.dev.md`) |
 | `'c member` | the type of c, a function of z and the arguments of c | c, with z in c exactly if the value holds |
 | `'c pairMember` | the same with x and y for z | the same for the pair (x, y) |
 | `'c theorem` | a statement, a proof | the symbol c |
@@ -64,7 +66,7 @@ Words as in `base_checker.obt.dev.md`. There is one stack, of terms and types, b
   forms, comparing two terms alone needs hundreds of rules. `arity` makes sure that no term has other parts than its rules
   expect; so the warnings of `./obelisk compile` that no rule fits for some lists are expected.
 - `conv` has a rule with one premise twice; why the warning about it is expected: `base_checker.obt.dev.md`, "Choices".
-- `firstDefinitions` takes the text that is typed: [WHY] at `before` in the file.
+- `firstDefinitions` takes the text that is typed: [WHY] at `before` in `mktd3_proofs.obt`.
 
 ## Evidence
 
