@@ -12,7 +12,7 @@
 # lemma bounds both (integral_term_bound). The thesis first shows that the series solves the equation and then that the solution is unique; here one induction does both.
 # [WHY] That A(n)(t) x is continuous in t is proved with the integral of P(s) V A(n)(t - s) x (moved_integral_continuous): in this form only the interval and the
 # continuous curve depend on t, and not the operators P(s).
-# NOT formalised: that the semigroups extend to complex times t with a positive real part.
+# For complex times t with a positive real part see complex_dyson_series.obt.
 # Premises: as in duhamel.obt; for dyson_terms_exist also a function J that gives each curve its integral over [0, 1] (unit_integral_exists).
 use "duhamel.obt";
 use "../functional_analysis/continuous_curve.obt";
