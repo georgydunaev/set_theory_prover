@@ -199,6 +199,9 @@ Schema factor_below_square (F a : Scalar) (F0 : 0 <= F) (a0 : 0 <= a) : F * a <=
   (fle_trans (fle_add_nonneg (fmul_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fadd_nonneg F0 (fmul_nonneg F0 F0))) a0)) (fle_of_eq (calc F * a + (1 + (F + F * F)) * a = ((1 + F) * (1 + F)) * a by algebra))) ;
 Schema factor_moved_left (q T a b : Scalar) (q0 : 0 < q) (h : T * a <= q * b) : (inv q * T) * a <= b :=
   (calc (inv q * T) * a = inv q * (T * a) by algebra <= inv q * (q * b) by fmul_le (fst (finv_pos K q q0)) h = (q * inv q) * b by algebra = 1 * b by finv_right K q (fpos_ne_zero K q q0) = b by algebra) ;
+Schema root_of_bound (T q F a b A B : Scalar) (q0 : 0 <= q) (b0 : 0 <= b) (h : (T * T) * A <= F * B) (k : F * B <= (q * q) * B) (ea : a * a = A) (eb : b * b = B) : T * a <= q * b :=
+  (fle_of_square_le K (T * a) (q * b) (fmul_nonneg q0 b0) (calc (T * a) * (T * a) = (T * T) * (a * a) by algebra = (T * T) * A by ea <= F * B by h <= (q * q) * B by k = (q * q) * (b * b) by sym eb = (q * b) * (q * b) by algebra)) ;
+Schema one_more_positive (d : Scalar) (h : 0 <= d) : 0 < 1 + d := (flt_le_trans (fzero_lt_one K) (fle_add_nonneg h)) ;
 Schema gaps_joined (E0 E1 E2 r s t e : Scalar) (h : E1 <= E0 + (s - r) * e) (k : E2 <= E1 + (t - s) * e) : E2 <= E0 + (t - r) * e :=
   (calc E2 <= E1 + (t - s) * e by k <= (E0 + (s - r) * e) + (t - s) * e by fle_add_both h fle_refl = E0 + (t - r) * e by algebra) ;
 End ;
@@ -289,6 +292,45 @@ Schema energy_falls_along (e0 : pos E e) : EnergyFalls E n nq A H lA lH sA pA C 
         both (fn (l : s <=_R t) => (snd a) s t l (fle_trans (fle_abs Reals (t -_R s)) (fst o)))
           (fn (l : t <=_R s) => (snd a) t s l (fle_trans (fle_trans (fle_abs Reals (s -_R t)) (fle_of_eq (gap_size_turned Reals s t))) (fst o)))))))
     (energy_steps_small E n nq A H lA lH sA pA C C0 pair S gS x w b T e T1 e0)) ;
+Schema last_energy (d : Real) (d0 : pos E d) (e1 : e =_R d) : (T *_R T) *_R sqnorm ((S T) w) <=_R energyFactor Reals C *_R sqnorm x +_R d :=
+  (exists_elim (z. a. exists_elim (z1. a1. transport (v. (T *_R T) *_R sqnorm ((S T) w) <=_R energyFactor Reals C *_R sqnorm v +_R d) ((fst sS) x)
+        (end_numbers Reals (energyFactor Reals C) C (sqnorm ((S 0_R) x)) (sqnorm ((S T) x)) (Cross E ((S 0_R) x) z) (Cross E ((S T) x) z1) T (sqnorm ((S T) w)) d (energy_factor_nonneg Reals C C0) C0 (square_nonneg E ((S T) x)) (pA ((S T) x) z1 a1) T0 T1 (fst d0)
+          (transport (r. energyAt E C (sqnorm ((S T) w)) T ((S T) x) z1 <=_R energyAt E C (sqnorm ((S T) w)) 0_R ((S 0_R) x) z +_R (T -_R 0_R) *_R r) e1
+            ((snd (energy_falls_along E n nq A H lA lH sA pA C C0 pair S gS em complete x w b T e T0 T1 (transport (r. pos E r) (eq_sym e1) d0))) (fle_refl Reals 0_R) (fle_refl Reals T) z z1 a a1))))
+      ((fst pair) ((S T) x) ((S T) w) (generated_keeps_graph Reals N (x. y. H x y) S gS T T0 x w b)))
+    ((fst pair) ((S 0_R) x) ((S 0_R) w) (generated_keeps_graph Reals N (x. y. H x y) S gS 0_R (fle_refl Reals 0_R) x w b))) ;
 End ;
+Section (em : ExcludedMiddle) (complete : SupremumLaw Reals) (x w : Vec) (b : H x w) (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) ;
+Schema square_of_speed : (T *_R T) *_R sqnorm ((S T) w) <=_R energyFactor Reals C *_R sqnorm x :=
+  (fle_with_room Reals ((T *_R T) *_R sqnorm ((S T) w)) (energyFactor Reals C *_R sqnorm x) (fn (d : Real) (d0 : pos E d) => last_energy E n nq A H lA lH sA pA C C0 pair S gS em complete x w b T d (fst T0) T1 d d0 (refl d))) ;
+# |H S(T) x| <= (1 + F)/T |x| for x in the domain of H, where F is the factor of the energy
+Schema speed_bounded : (finv Reals (1_R +_R energyFactor Reals C) *_R T) *_R n ((S T) w) <=_R n x :=
+  ((fn (F0 : 0_R <=_R energyFactor Reals C) => factor_moved_left Reals (1_R +_R energyFactor Reals C) T (n ((S T) w)) (n x) (one_more_positive Reals (energyFactor Reals C) F0)
+      (root_of_bound Reals T (1_R +_R energyFactor Reals C) (energyFactor Reals C) (n ((S T) w)) (n x) (sqnorm ((S T) w)) (sqnorm x) (fst (one_more_positive Reals (energyFactor Reals C) F0)) (snd (nq x))
+        (square_of_speed E n nq A H lA lH sA pA C C0 pair S gS em complete x w b T T0 T1) (factor_below_square Reals (energyFactor Reals C) (sqnorm x) F0 (square_nonneg E x)) (fst (nq ((S T) w))) (fst (nq x))))
+    (energy_factor_nonneg Reals C C0)) ;
+End ;
+Section (em : ExcludedMiddle) (hs : HilbertSpace E) (cc : CountableChoice (Path (RealField E) (normedFrom E n nq))) (uc : UniqueChoice (Sigma (t : rel (ring (RealField E))) * Vector E) (Vector E)) ;
+let bb := (hilbert_is_banach E n nq hs) ;
+Schema early_smoothing (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) (q : Real) (q0 : pos E q) (eq1 : q =_R finv Reals (1_R +_R energyFactor Reals C) *_R T) (v : Vec) : (Exists (y : Vec) * Both (H ((S T) v) y) (q *_R n y <=_R n v)) :=
+  (everywhere_in_graph em Reals (fst hs) N bb (vectors_from_paths Reals N cc) (x. y. H x y) (generated_combinations em Reals N (fst hs) bb cc uc (x. y. H x y) S gS)
+    (generated_closed em Reals N (fst hs) bb cc uc (x. y. H x y) S gS) (generated_domain_dense em Reals N (fst hs) bb cc uc (x. y. H x y) S gS)
+    (S T) (lS T) (cS T (fst T0)) q q0 (fn (x y : Vec) (g : H x y) => generated_keeps_graph Reals N (x. y. H x y) S gS T (fst T0) x y g)
+    (fn (x y : Vec) (g : H x y) => transport (r. r *_R n ((S T) y) <=_R n x) (eq_sym eq1) (speed_bounded E n nq A H lA lH sA pA C C0 pair S gS em (fst hs) x y g T T0 T1)) v) ;
+Schema early_bound (T : Real) (T0 : pos E T) (T1 : T <=_R 1_R) : (Exists (c : Real) * Both (0_R <=_R c) (Forall (v : Vec) -> (Exists (y : Vec) * Both (H ((S T) v) y) (n y <=_R c *_R n v)))) :=
+  ((fn (q0 : pos E (finv Reals (1_R +_R energyFactor Reals C) *_R T)) => exists_intro (finv Reals (finv Reals (1_R +_R energyFactor Reals C) *_R T)) (both (fst (finv_pos Reals (finv Reals (1_R +_R energyFactor Reals C) *_R T) q0))
+      (fn (v : Vec) => exists_elim (y. a. exists_intro y (both (fst a) (divide_bound Reals (finv Reals (1_R +_R energyFactor Reals C) *_R T) (n y) (n v) q0 (snd a))))
+        (early_smoothing E n nq A H lA lH sA pA C C0 pair S gS em hs cc uc T T0 T1 (finv Reals (1_R +_R energyFactor Reals C) *_R T) q0 (refl (finv Reals (1_R +_R energyFactor Reals C) *_R T)) v))))
+    (fmul_pos Reals (finv Reals (1_R +_R energyFactor Reals C)) T (finv_pos Reals (1_R +_R energyFactor Reals C) (one_more_positive Reals (energyFactor Reals C) (energy_factor_nonneg Reals C C0))) T0)) ;
+# See the head of the file.
+Schema smoothing_by_energy : IsSmoothing E n nq S H :=
+  (fn (r : Real) (r0 : pos E r) => or_elim (l. early_bound E n nq A H lA lH sA pA C C0 pair S gS em hs cc uc r r0 l)
+    (l. exists_elim (c. a. exists_intro c (both (fst a) (fn (v : Vec) => exists_elim (y. k. exists_intro y (both (transport (u. H u y) (eq_trans (eq_sym ((snd sS) 1_R (r -_R 1_R) (fst (fzero_lt_one Reals)) (fsub_nonneg l) v)) (eq_map (t. (S t) v) (time_later Reals 1_R r))) (fst k))
+            (fle_trans (snd k) (fmul_le Reals (n ((S (r -_R 1_R)) v)) (n v) c (fst a) (orbit_size_falls E n nq A H lA lH sA pA C C0 pair S gS v (r -_R 1_R) (fsub_nonneg l) (n v) (fle_refl Reals (n v)))))))
+          ((snd a) ((S (r -_R 1_R)) v)))))
+      (early_bound E n nq A H lA lH sA pA C C0 pair S gS em hs cc uc 1_R (fzero_lt_one Reals) (fle_refl Reals 1_R)))
+    (fle_total Reals r 1_R)) ;
+End ;
+
 End ;
 End ;
