@@ -33,7 +33,7 @@ Schema bracket_value (t w D r C : Scalar) (e : r * (D * w) = 1) : (t * (1 + C * 
 Schema sizes_moved (x x1 y y1 r : Scalar) (l : |x - x1| <= half * r) (m : |y - y1| <= half * r) : ||x - y| - |x1 - y1|| <= r :=
   (fle_trans (norm_moves_less K (fieldNormed K) (x - y) (x1 - y1)) (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc (x - y) - (x1 - y1) = (x - x1) - (y - y1) by algebra)) (eq_map (z. |z|) (calc (x - x1) - (y - y1) = (x - x1) + (-(y - y1)) by algebra))))
     (fle_trans (fabs_triangle (x - x1) (-(y - y1))) (fle_trans (fle_add_both l (fle_trans (fle_of_eq fabs_neg) m)) (fle_of_eq (fhalf_sum r)))))) ;
-Schema bracket_grows (t w x C g G p : Scalar) (x0 : 0 <= x) (C0 : 0 <= C) (t0 : 0 <= t) (w0 : 0 <= w) (g0 : 0 <= g) (gG : g <= G) (l : t <= p) (m : t * w <= p) : |(t * (1 + half * x) + C * (t * w)) * g| <= (((1 + half * x) + C) * G) * p :=
+Schema bracket_bound_in_time (t w x C g G p : Scalar) (x0 : 0 <= x) (C0 : 0 <= C) (t0 : 0 <= t) (w0 : 0 <= w) (g0 : 0 <= g) (gG : g <= G) (l : t <= p) (m : t * w <= p) : |(t * (1 + half * x) + C * (t * w)) * g| <= (((1 + half * x) + C) * G) * p :=
   ((fn (x1 : 0 <= 1 + half * x) => (fn (b0 : 0 <= t * (1 + half * x) + C * (t * w)) (p0 : 0 <= p) => (calc |(t * (1 + half * x) + C * (t * w)) * g| = (t * (1 + half * x) + C * (t * w)) * g by fabs_of_nonneg (fmul_nonneg b0 g0)
         <= (t * (1 + half * x) + C * (t * w)) * G by fmul_le b0 gG <= (p * (1 + half * x) + C * p) * G by fmul_le_right (fle_trans g0 gG) (fle_add_both (fmul_le_right x1 l) (fmul_le C0 m)) = (((1 + half * x) + C) * G) * p by algebra))
       (fadd_nonneg (fmul_nonneg t0 x1) (fmul_nonneg C0 (fmul_nonneg t0 w0))) (fle_trans t0 l))
@@ -113,7 +113,7 @@ Schema bracket_integral_exists (z : X) (z0 : 0 < Len z) : (Exists (W : Scalar) *
           (later_sum (later_product (later_itself K) (later_constant (1 + half * L z)))
             (later_product (later_constant C) (later_product (later_itself K) (root_later em complete v cc un uc i ir jA c0)))))) z)
       (((1 + half * L z) + C) * G) (fmul_nonneg (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fmul_nonneg (fst (fhalf_pos K)) (fst (len z)))) C0) (fle_trans ((fst (heat_is_unit em complete i v cc un uc cn ux ja n (fzero_lt_one K))) z) (b 1 fzero_lt_one z fle_refl))) (succ (succ zero))
-      (fn (t : Scalar) (t0 : 0 < t) => bracket_grows (fst (len z)) C0 (fst t0) (fst (ir t (fst t0))) ((fst (heat_is_unit em complete i v cc un uc cn ux ja n t0)) z) (b t t0 z fle_refl)
+      (fn (t : Scalar) (t0 : 0 < t) => bracket_bound_in_time (fst (len z)) C0 (fst t0) (fst (ir t (fst t0))) ((fst (heat_is_unit em complete i v cc un uc cn ux ja n t0)) z) (b t t0 z fle_refl)
         (time_below_square (fst t0)) (fle_trans (fle_abs (t * rt t)) (fle_trans (three_halves_bound em complete v cc un uc i ir (fst t0)) (fle_of_eq (calc 1 * ((1 + t) * ((1 + t) * 1)) = (1 + t) * ((1 + t) * 1) by algebra))))))
     (gauss_bounded_in_time em complete i v cc un uc ja n z0)) ;
 Section (h h' : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs (normedPower K n))))) (near : (Forall (t : (rel (ring K))) (t0 : 0 < t) (z : (el (vecs (normedPower K n)))) -> |(h t) z - (h' t) z| <= B * ((t * (1 + half * L z) + C * (t * rt t)) * (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) z))) ;
