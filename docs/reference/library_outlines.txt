@@ -859,6 +859,8 @@ functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/separable_dual | A normed space with a separable dual is separable
 functional_analysis/complex_functionals | Functionals on a complex normed space
 functional_analysis/difference_degree | Maps of finite degree between abelian groups
+functional_analysis/positive_differences | Maps with positive differences of each order
+functional_analysis/integral_into | Bounded linear maps into another space, and integrals of curves
 functional_analysis/flat_differences | Maps with bounded differences of every order
 functional_analysis/flat_slopes | The slope of such a map in a direction
 functional_analysis/smooth_composites | Derivatives of every order of such a map along a smooth map
