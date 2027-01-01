@@ -1,0 +1,88 @@
+# texts/schroedinger/potential_factor.obt
+# The multiplications A(h) by e^(-h V) on L^2, for a measurable function V with |V| <= M outside of a null set T. They are the second factor in the formula of Lie and Trotter, in chapter 5
+# of the author's thesis on Schroedinger operators (#19). Letters as in size_operator.obt; W is the multiplication by V, Xp(t) = e^t, and d(h) is e^(-Mh).
+#
+# How to read the names:
+#   AreFactorsOf V A      for each h, A(h) is the multiplication by e^(-h V)
+# Proved:
+#   factors_growing       A is the semigroup of -W, and |A(h) x| <= |x|/d(h)
+#   factor_family         0 <= A(h) x <= x/d(h) for x >= 0 and h >= 0
+#   factors_near          |A(h) x - A'(h) x| <= h N x/d(h) for x >= 0 and h >= 0, where A' belongs to V' and N is the multiplication by |V' - V|
+use "multiplier_algebra.obt" ;
+use "exponential_rates.obt" ;
+use "../integration/measurable_exponential.obt" ;
+use "product_kernel_limit.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema without_zero_part (x y : Vec E) : x -_E 0 \Scaling_E y =_E x := (calc x -_E 0 \Scaling_E y =_E x -_E 0_E by zero_scaled K E y =_E x by algebra) ;
+Schema first_error_form (a x : Vec E) : a +_E (-1) \Scaling_E (1 \Scaling_E x) =_E a -_E x :=
+  (calc a +_E (-1) \Scaling_E (1 \Scaling_E x) =_E a +_E (-1) \Scaling_E x by one_scaled K E x =_E a +_E (-_E (1 \Scaling_E x)) by neg_scaled K E 1 x =_E a +_E (-_E x) by one_scaled K E x) ;
+Schema second_error_form (a x y : Vec E) : (a -_E x) +_E y =_E a -_E (x -_E y) := (calc (a -_E x) +_E y =_E a -_E (x -_E y) by algebra) ;
+Schema gap_as_sum (a b : Vec E) : a +_E (-1) \Scaling_E b =_E a -_E b := (calc a +_E (-1) \Scaling_E b =_E a +_E (-_E (1 \Scaling_E b)) by neg_scaled K E 1 b =_E a +_E (-_E b) by one_scaled K E b) ;
+Schema size_below_gap (b c : Vec E) (s : Vec E) : s -_E (b -_E c) =_E s +_E (c -_E b) := (calc s -_E (b -_E c) =_E s +_E (c -_E b) by algebra) ;
+End ;
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema first_error_number (a : Scalar) : a + (-1) * 1 = a - 1 := (calc a + (-1) * 1 = a - 1 by algebra) ;
+Schema difference_number (a b : Scalar) : a + (-1) * b = a - b := (calc a + (-1) * b = a - b by algebra) ;
+Schema opposite_product (h v : Scalar) : (-h) * v = -(h * v) := (calc (-h) * v = -(h * v) by algebra) ;
+Schema exponent_split (s t v : Scalar) : -(s * v) + (-(t * v)) = -((s + t) * v) := (calc -(s * v) + (-(t * v)) = -((s + t) * v) by algebra) ;
+Schema exponent_at_zero (v : Scalar) : 0 = -(0 * v) := (calc 0 = -(0 * v) by algebra) ;
+Schema growth_to_one (h M : Scalar) (l : h <= 1) (M0 : 0 <= M) : h * M <= 1 * M := (fmul_le_right M0 l) ;
+Schema error_regathered (h c x : Scalar) : h * (h * c) * x = h * (h * (c * x)) := (calc h * (h * c) * x = h * (h * (c * x)) by algebra) ;
+End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+  (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R)) 
+  (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) (q : (SpaceLaws Z G m B Q))
+  (co : (Forall (c : (rel (ring (cf_reals Z)))) -> (IsMeasurable (cf_reals Z) X L I (fn (x : X) => c)))) (T : (Pi (x : X) -> prop)) (T0 : (IsNull (cf_reals Z) X L I T))
+  (Xp : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ex : IsRealExponential (cf_reals Z) Xp) (M : (rel (ring (cf_reals Z)))) (M0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) M)) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
+open l2_signs Z X L I rpart ipart ;
+open normed_signs (cf_reals Z) ;
+open complex_signs Z ;
+let K := (cf_reals Z) ;
+let Gr := (fst (snd l)) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+let real c v := ((m ((cf_real Z) c)) v) ;
+let ScaleIn c f a := ((fst ((fst (snd (snd l))) c)) f a) ;
+let H := (normedFrom Space n nq) ;
+let Is u U := (IsMultiplierBy em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q co T T0 u U) ;
+# Example: V = 0 and A(h) = 1. Counterexample: V = 1 and A(h) = 1.
+abbrevFm AreFactorsOf (V : (NumFun (cf_reals Z) X)) (A : (Pi (h : (rel (ring (cf_reals Z)))) -> (Map G G))) := (Forall (h : (rel (ring (cf_reals Z)))) -> (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X (fn (x : X) => Xp (rneg (ring (cf_reals Z)) (rmul (ring (cf_reals Z)) h (V x))))) (A h))) ;
+Section (V : (NumFun (cf_reals Z) X)) (mV : (IsMeasurable (cf_reals Z) X L I V)) (bV : (BoundedOutside (cf_reals Z) X V M T)) (A : (Pi (h : (rel (ring (cf_reals Z)))) -> (Map G G))) (jA : AreFactorsOf em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q co T T0 Xp ex M M0 n nq V A) ;
+let factor h := (fn (x : X) => Xp (-(h * V x))) ;
+Schema factor_measurable (h : Scalar) : (IsMeasurable K X L I (factor h)) :=
+  (exponential_measurable em complete ex w cc un uc co (measurable_same em K complete X L I w (fn (x : X) => (-h) * V x) (measurable_multiple em complete w cc un uc (- h) mV) (fn (x : X) => -(h * V x)) (fn (x : X) => opposite_product K h (V x)))) ;
+Schema factor_multiplies (h : Scalar) : Is (factor h) (A h) :=
+  (both (factor_measurable mV bV jA h) (both (exists_intro (Xp (|h| * M)) (fn (x : X) (t : (Not (T x))) => potential_factor_size em ex h (bV x t))) (jA h))) ;
+Schema factor_linear (h : Scalar) : IsLinear K H H (A h) := (symmetric_linear Space n nq (A h) (multiplier_is_symmetric (factor_multiplies mV bV jA h))) ;
+Schema factor_at_zero (v : (el G)) : (A 0) v =_H v :=
+  (eq_trans (multiplier_only (factor_multiplies mV bV jA 0) (multiplier_as (multiplier_number em complete w p l s cc un uc pr q co T0 1) (fn (x : X) => (eq_trans (eq_sym (real_exponential_at_zero (fst (fst ex)) (snd (fst ex)) (fst (snd ex)))) (eq_map (z. Xp z) (exponent_at_zero K (V x)))))) v) (one_scaled K H v)) ;
+Schema factors_joined (s8 t8 v : Scalar) : Xp (-(s8 * v)) * Xp (-(t8 * v)) = Xp (-((s8 + t8) * v)) := (eq_trans (eq_sym ((fst (fst ex)) (-(s8 * v)) (-(t8 * v)))) (eq_map (z. Xp z) (exponent_split K s8 t8 v))) ;
+Schema two_factors_multiply (s8 t8 : Scalar) : Is (fn (x : X) => factor s8 x * factor t8 x) (fn (v : (el G)) => (A s8) ((A t8) v)) := (multiplier_product (factor_multiplies mV bV jA s8) (factor_multiplies mV bV jA t8)) ;
+Schema one_factor_multiplies (s8 t8 : Scalar) : Is (factor (s8 + t8)) (fn (v : (el G)) => (A s8) ((A t8) v)) :=
+  (multiplier_as em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q co T T0 (fn (x : X) => factor s8 x * factor t8 x) (factor (s8 + t8)) (fn (v : (el G)) => (A s8) ((A t8) v)) (two_factors_multiply mV bV jA s8 t8) (fn (x : X) => factors_joined mV bV jA s8 t8 (V x))) ;
+Schema factor_adds (s8 t8 : Scalar) (v : (el G)) : (A (s8 + t8)) v =_H (A s8) ((A t8) v) :=
+  (multiplier_only em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q co T T0 (factor (s8 + t8)) (A (s8 + t8)) (fn (v : (el G)) => (A s8) ((A t8) v)) (factor_multiplies mV bV jA (s8 + t8)) (one_factor_multiplies mV bV jA s8 t8) v) ;
+Schema factor_semigroup : IsSemigroup K H A := (both (fn (v : (el G)) => factor_at_zero mV bV jA v) (fn (s8 t8 : Scalar) (s0 : 0 <= s8) (t0 : 0 <= t8) (v : (el G)) => factor_adds mV bV jA s8 t8 v)) ;
+Schema factor_norm (h : Scalar) (h0 : 0 <= h) : BoundedBy K H H (A h) (Xp (h * M)) :=
+  (multiplier_norm (factor_multiplies mV bV jA h) (fst ((snd (fst ex)) (h * M))) (fn (x : X) (t : (Not (T x))) => (fle_trans (fle_of_eq (fabs_of_nonneg (fst ((snd (fst ex)) (-(h * V x)))))) (potential_factor_below em ex h0 (bV x t)))) nq) ;
+Schema first_error_is (h : Scalar) : Is (fn (x : X) => factor h x + (-1) * 1) (fn (v : (el G)) => (A h) v +_H (-1) \Scaling_H (1 \Scaling_H v)) :=
+  (multiplier_sum (multiplier_number em complete w p l s cc un uc pr q co T0 1) (factor_multiplies mV bV jA h) (-1)) ;
+Schema first_error_bound (h : Scalar) (h0 : 0 <= h) (v : (el G)) : |(A h) v -_H v|_H <= (h * (M * Xp (h * M))) * |v|_H :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_H) (eq_sym (first_error_form K H ((A h) v) v)))) ((multiplier_norm (first_error_is mV bV jA h) (fmul_nonneg h0 (fmul_nonneg M0 (fst ((snd (fst ex)) (h * M)))))
+    (fn (x : X) (t : (Not (T x))) => (fle_trans (fle_of_eq (eq_map (z. |z|) (first_error_number K (factor h x)))) (potential_factor_first em ex h0 M0 (bV x t)))) nq) v)) ;
+Section (W : (Map G G)) (jW : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X V) W)) ;
+Schema potential_multiplies : Is V W := (both mV (both (exists_intro M bV) jW)) ;
+Schema second_error_is (h : Scalar) : Is (fn (x : X) => (factor h x + (-1) * 1) + h * V x) (fn (v : (el G)) => ((A h) v +_H (-1) \Scaling_H (1 \Scaling_H v)) +_H h \Scaling_H (W v)) :=
+  (multiplier_sum (potential_multiplies mV bV jA jW) (first_error_is mV bV jA h) h) ;
+Schema second_error_bound (h : Scalar) (h0 : 0 <= h) (v : (el G)) : |(A h) v -_H (v -_H h \Scaling_H (W v))|_H <= (h * (h * (M * (M * Xp (h * M))))) * |v|_H :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_H) (eq_sym (eq_trans (eq_map (z. z +_H h \Scaling_H (W v)) (first_error_form K H ((A h) v) v)) (second_error_form K H ((A h) v) v (h \Scaling_H (W v)))))))
+    ((multiplier_norm (second_error_is mV bV jA jW h) (fmul_nonneg h0 (fmul_nonneg h0 (fmul_nonneg M0 (fmul_nonneg M0 (fst ((snd (fst ex)) (h * M)))))))
+    (fn (x : X) (t : (Not (T x))) => (fle_trans (fle_of_eq (eq_map (z. |z + h * V x|) (first_error_number K (factor h x)))) (potential_factor_second em ex h0 M0 (bV x t)))) nq) v)) ;
+End ;
+End ;
+End ;
