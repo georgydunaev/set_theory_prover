@@ -61,9 +61,10 @@ End ;
 Schema square_below_next (n : Nat) (h : IsSquareBelow K n) : IsSquareBelow K (succ n) := (fn (j : Nat) (v : Coordinates K (succ n)) => next_read_below K (normedPower K n) (coordinates K n) (squaredLength K n) h j v) ;
 Schema coordinate_square_below (n : Nat) : IsSquareBelow K n := (nat_rec (n. IsSquareBelow K n) (fn (j : Nat) (v : Coordinates K zero) => both (fle_refl K 0) (fle_of_eq (calc 0 * 0 = 0 by algebra))) (n. h. square_below_next h) n) ;
 let four := ((1 + 1) * (1 + 1)) ;
+Schema doubled_square_below (x a q b : Scalar) (e : x = a + a) (h : a * a <= q) (s : b = q) : x * x <= four * b :=
+  (fle_trans (fle_of_eq (eq_trans (eq_map2 (y. z. y * z) e e) (calc (a + a) * (a + a) = four * (a * a) by algebra))) (fle_trans (fmul_le (fsquare_nonneg (1 + 1)) h) (fle_of_eq (eq_map (z. four * z) (eq_sym s))))) ;
 Schema doubled_axis_square_below (n j : Nat) (v : Coordinates K n) : phase n (doubledAxis n j) v * phase n (doubledAxis n j) v <= four * quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n :=
-  (fle_trans (fle_of_eq (eq_trans (eq_map (z. z * z) (phase_of_doubled K n j v)) (calc (coordinate K n j v + coordinate K n j v) * (coordinate K n j v + coordinate K n j v) = four * (coordinate K n j v * coordinate K n j v) by algebra)))
-    (fle_trans (fmul_le (fsquare_nonneg (1 + 1)) (snd ((coordinate_square_below n) j v))) (fle_of_eq (eq_map (z. four * z) (eq_sym (doubled_axes_squares K n v)))))) ;
+  (doubled_square_below K (phase n (doubledAxis n j) v) (coordinate K n j v) ((squaredLength K n) v) (quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n) (phase_of_doubled K n j v) (snd ((coordinate_square_below K n) j v)) (doubled_axes_squares K n v)) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs E)) (rel (ring K)))
