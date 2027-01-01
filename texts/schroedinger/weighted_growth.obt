@@ -1,13 +1,14 @@
 # texts/schroedinger/weighted_growth.obt
 # The size of G S(t) x for a bounded operator G and the semigroup S(t) = e^(-tH), |S(t)| <= e^(Mt), on a Hilbert space:
 #
+#   weighted_rate_of_sum   this inequality holds for H = A + V with c + 2 M, if it holds with c for pairs (y, A y) that are near to all such pairs, and |G V y| <= M |G y|
 #   weighted_orbit_grows   |G S(t) x|^2 <= e^(ct) |G x|^2, if -2 Re <G y, G H y> <= c |G y|^2 for each y in the domain of H
 #
 # In the proof of the bound of Davies and Gaffney G multiplies by a weight e^phi, and c = 2 (a^2 + M) if the gradient of phi has at most the length a.
 # X is the exponential function of the real numbers.
 use "heat_solution.obt" ;
 use "../functional_analysis/energy_growth.obt" ;
-use "../functional_analysis/stone_converse.obt" ;
+use "../functional_analysis/energy_of_limits.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -75,4 +76,17 @@ Schema weighted_orbit_grows (t : Real) (t0 : 0_R <=_R t) : sqnorm (G ((S t) x)) 
         (eq_sym Real (X (c *_R 0_R) *_R sqnorm (G x)) (sqnorm (G x)) (exponential_factor_gone Reals X (c *_R 0_R) (sqnorm (G x)) (ring_mul_zero (ring Reals) c) (real_exponential_at_zero Reals X (fst (fst ex)) (snd (fst ex)) (fst (snd ex))))))))
     (positive_or_zero Reals em t t0)) ;
 End ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (cc : CountableChoice (Path (RealField E) (normedFrom E n nq))) (uc : UniqueChoice (Sigma (t : (rel (ring (RealField E)))) * (Vector E)) (Vector E))
+  (T : (Pi (t : (rel (ring (RealField E)))) -> Operator E)) (V : Operator E) (M : (rel (ring (RealField E)))) (dm : (Pi (t : (rel (ring (RealField E)))) -> (rel (ring (RealField E))))) (im : IsDecay (RealField E) M dm) (S : (Pi (t : (rel (ring (RealField E)))) -> Operator E)) (g : IsSymmetricGrowing E n nq (SumWith E (slopeGraph E n nq T) V) dm S)
+  (G : Operator E) (lG : IsLinear (RealField E) (normedFrom E n nq) (normedFrom E n nq) G) (b : (rel (ring (RealField E)))) (b0 : flt (RealField E) (rzero (ring (RealField E))) b) (bG : (Forall (x : Vector E) -> fle (RealField E) (n (G x)) (rmul (ring (RealField E)) b (n x))))
+  (F : Relation E) (c : (rel (ring (RealField E)))) (c0 : fle (RealField E) (rzero (ring (RealField E))) c) (M1 : (rel (ring (RealField E)))) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+# See the head of the file.
+Schema weighted_rate_of_sum (h : (Forall (x z : Vec) (k : F x z) -> -_R Cross E (G x) (G z) <=_R c *_R sqnorm (G x))) (core : (Forall (x z : Vec) (k : HasSlope0 Reals N T x z) (d : Real) (d0 : pos E d) -> (Exists (x' z' : Vec) * Both (F x' z') (Both (n (x' - x) <=_R d) (n (z' - z) <=_R d)))))
+    (part : (Forall (x : Vec) -> n (G (V x)) <=_R M1 *_R n (G x))) (y z : Vec) (k : HasSlope0 Reals N S y z) : -_R Cross E (G y) (G z) <=_R (c +_R (M1 +_R M1)) *_R sqnorm (G y) :=
+  (transport Vec (w. -_R Cross E (G y) (G w) <=_R (c +_R (M1 +_R M1)) *_R sqnorm (G y)) ((z - V y) + V y) z (calc (z - V y) + V y = z by algebra)
+    (energy_with_part E n nq c c0 G lG b b0 bG y (z - V y) (V y) M1 (energy_closure E n nq c c0 G lG b b0 bG F h y (z - V y) (fn (d : Real) (d0 : pos E d) => core y (z - V y) ((snd (snd (snd (snd (snd (fst g)))))) y z k) d d0)) (part y))) ;
 End ;
