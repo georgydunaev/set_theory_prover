@@ -70,7 +70,7 @@ Schema steps_from_parts (r : Scalar) (f0 f' : NumFun K Scalar) (f : (Pi (h : Sca
 Schema bell_steps_times (r : Scalar) (r1 : r <= 1) (f0 f' : NumFun K Scalar) (f : (Pi (h : Scalar) -> NumFun K Scalar)) (s : HasBellSteps K d m r f0 f' f) (a0 a' A : Scalar) (a1 : (Pi (h : Scalar) -> Scalar)) (t : (Forall (h : Scalar) (l : |h| <= r) -> IsNumberStep K h a0 (a1 h) a' A)) :
     (Exists (C : Scalar) * Both (0 <= C) (Forall (h : Scalar) (l : |h| <= r) (y : Scalar) -> IsNumberStep K h (a0 * f0 y) (a1 h * (f h) y) (a' * f0 y + a0 * f' y) (C * (bell K d m) y))) :=
   (exists_elim (C. c. (exists_intro (|(1 + 1 + 1 + (1 + 1 + 1)) * (A * C)|) (both fabs_nonneg (fn (h : Scalar) (l : |h| <= r) (y : Scalar) =>
-      (step_with_larger_bound (product_step (fle_trans l r1) (t h l) ((snd c) h l y))
+      (step_with_larger_bound (steps_multiplied (fle_trans l r1) (t h l) ((snd c) h l y))
         (fle_trans (fle_of_eq (calc (1 + 1 + 1 + (1 + 1 + 1)) * (A * (C * (bell K d m) y)) = ((1 + 1 + 1 + (1 + 1 + 1)) * (A * C)) * (bell K d m) y by algebra)) (bell_share i m0 y (fle_abs ((1 + 1 + 1 + (1 + 1 + 1)) * (A * C)))))))))) s) ;
 Schema bell_steps_rewritten (r : Scalar) (f0 f' g0 g' : NumFun K Scalar) (f g : (Pi (h : Scalar) -> NumFun K Scalar)) (s : HasBellSteps K d m r f0 f' f) (e0 : (Forall (y : Scalar) -> f0 y = g0 y)) (e1 : (Forall (h : Scalar) (l : |h| <= r) (y : Scalar) -> (f h) y = (g h) y)) (e2 : (Forall (y : Scalar) -> f' y = g' y)) : HasBellSteps K d m r g0 g' g :=
   (exists_elim (C. c. (exists_intro C (both (fst c) (fn (h : Scalar) (l : |h| <= r) (y : Scalar) => (step_rewritten ((snd c) h l y) (e0 y) (e1 h l y) (e2 y)))))) s) ;

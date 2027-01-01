@@ -3,7 +3,7 @@
 # bounded continuous start values of the heat equation in chapter 2 of the author's thesis on Schroedinger operators (#19).
 #
 #   IsNumberStep h a0 a1 a' B   |a0| <= B, |a'| <= B and |a1 - a0 - h a'| <= h^2 B
-#   product_step                for |h| <= 1 the products of two such numbers are such numbers again, with 6 times the product of the bounds
+#   steps_multiplied            for |h| <= 1 the products of two such numbers are such numbers again, with 6 times the product of the bounds
 use "../functional_analysis/curve_products.obt" ;
 
 Section (K : OrderedField) ;
@@ -37,7 +37,7 @@ Schema one_below_six (P : Scalar) (P0 : 0 <= P) : P <= six * P :=
   (fle_trans (fle_add_nonneg (fadd_nonneg (fadd_nonneg P0 P0) (fadd_nonneg P0 (fadd_nonneg P0 P0)))) (fle_of_eq (calc P + (P + P + (P + (P + P))) = six * P by algebra))) ;
 Schema two_below_six (P : Scalar) (P0 : 0 <= P) : P + P <= six * P :=
   (fle_trans (fle_add_nonneg (fadd_nonneg (fadd_nonneg P0 P0) (fadd_nonneg P0 P0))) (fle_of_eq (calc P + P + (P + P + (P + P)) = six * P by algebra))) ;
-Schema product_step (h a0 a1 a' c0 c1 c' B C : Scalar) (l : |h| <= 1) (s : IsNumberStep K h a0 a1 a' B) (t : IsNumberStep K h c0 c1 c' C) : IsNumberStep K h (a0 * c0) (a1 * c1) (a' * c0 + a0 * c') (six * (B * C)) :=
+Schema steps_multiplied (h a0 a1 a' c0 c1 c' B C : Scalar) (l : |h| <= 1) (s : IsNumberStep K h a0 a1 a' B) (t : IsNumberStep K h c0 c1 c' C) : IsNumberStep K h (a0 * c0) (a1 * c1) (a' * c0 + a0 * c') (six * (B * C)) :=
   ((fn (P0 : 0 <= B * C) => (both (both (fle_trans (product_size_below (fst (fst s)) (fst (fst t))) (one_below_six P0))
       (fle_trans fabs_triangle (fle_trans (fle_add_both (product_size_below (snd (fst s)) (fst (fst t))) (product_size_below (fst (fst s)) (snd (fst t)))) (two_below_six P0))))
       (product_error_below l s t)))

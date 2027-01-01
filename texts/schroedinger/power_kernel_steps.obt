@@ -63,7 +63,7 @@ let back a h v := (a +_F (-_F (h \Scaling_F v))) ;
 let Dn := (six * (D * C)) ;
 Schema step_product_bound (z : Vec F) (y : Scalar) : six * ((D * G z) * (C * g y)) = (six * (D * C)) * (G z * g y) := (calc six * ((D * G z) * (C * g y)) = (six * (D * C)) * (G z * g y) by algebra) ;
 Schema factors_step (h a0 a1 a' c0 c1 c' : Scalar) (l : |h| <= 1) (z : Vec F) (y : Scalar) (m : IsNumberStep K h a0 a1 a' (D * G z)) (n : IsNumberStep K h c0 c1 c' (C * g y)) : IsNumberStep K h (a0 * c0) (a1 * c1) (a' * c0 + a0 * c') ((six * (D * C)) * (G z * g y)) :=
-  (step_with_larger_bound (product_step l m n) (fle_of_eq step_product_bound)) ;
+  (step_with_larger_bound (steps_multiplied l m n) (fle_of_eq step_product_bound)) ;
 Schema first_rests (h a0 c0 c1 c' : Scalar) (l : |h| <= 1) (z : Vec F) (y : Scalar) (m : |a0| <= D * G z) (n : IsNumberStep K h c0 c1 c' (C * g y)) : IsNumberStep K h (a0 * c0) (a0 * c1) (a0 * c') ((six * (D * C)) * (G z * g y)) :=
   (step_rewritten (factors_step l (resting_step h m) n) refl refl (calc 0 * c0 + a0 * c' = a0 * c' by algebra)) ;
 Schema last_rests (h a0 a1 a' c0 : Scalar) (l : |h| <= 1) (z : Vec F) (y : Scalar) (m : IsNumberStep K h a0 a1 a' (D * G z)) (n : |c0| <= C * g y) : IsNumberStep K h (a0 * c0) (a1 * c0) (a' * c0) ((six * (D * C)) * (G z * g y)) :=

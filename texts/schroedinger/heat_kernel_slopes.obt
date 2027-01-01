@@ -5,7 +5,7 @@
 #   axis_kernel_continuous   the product with p(x_j) in place of q(x_j) is continuous
 #   sum_kernel_read          sumKernel is the sum of these products over j < n
 #   heat_line_is_stepped     the slopes on the line with the bound C q_s for a later or earlier time s (HasLineSteps, power_kernel_steps.obt)
-#   heat_has_slopes          the slopes on K^n with the bound D g(s)
+#   (The slopes on K^n with the bound D g(s) are gauss_has_slopes in heat_on_bounded.obt.)
 # [WHY] The bound e^(-m y^2) of gauss_time_steps.obt is a multiple of a heat kernel at another time, so its properties need no second proof.
 use "flow_derivatives.obt" ;
 use "gauss_time_steps.obt" ;
