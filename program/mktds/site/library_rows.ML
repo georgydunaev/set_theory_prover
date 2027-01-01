@@ -19,14 +19,25 @@ local
   fun file_of name = valOf (Libraries.home "symbol" name)
   val () = MarkedSigns.binders := 0
   (* [WHY] The printer writes a variable that a program has made as @pair, and it is shown as pair with a prime. The table of the signs knows
-     names of letters only, so the variable is called pair_made_here while its links are made. *)
+     names of letters only, so the variable is called pair_made_here while its links are made. MKTDSDeduction calls its variables @1, @2 and so on: a number tells a
+     reader nothing, so each gets a letter that the statement does not use. *)
   val made_here = "_made_here"
   fun renamed s =
     let
       fun name (c :: cs, w) = if SignLinks.is_letter c then name (cs, c :: w) else (String.implode (List.rev w), c :: cs)
         | name ([], w) = (String.implode (List.rev w), [])
+      val used = String.tokens (not o SignLinks.is_letter) s
+      val letters = ref (List.filter (fn l => not (List.exists (fn w => w = l) used)) ["w", "u", "v", "r", "s", "z", "y", "q", "k", "h"])
+      val chosen : (string * string) list ref = ref []
+      fun letter_for number = case List.find (fn (n, _) => n = number) (!chosen) of
+          SOME (_, l) => l
+        | NONE => (case !letters of
+              [] => number
+            | l :: rest => (letters := rest; chosen := (number, l) :: !chosen; l))
       fun go [] = []
-        | go (#"@" :: cs) = let val (w, rest) = name (cs, []) in w :: made_here :: go rest end
+        | go (#"@" :: cs) =
+            let val (w, rest) = name (cs, [])
+            in (if CharVector.all Char.isDigit w then letter_for w else w) :: made_here :: go rest end
         | go (c :: cs) = String.str c :: go cs
     in String.concat (go (String.explode s)) end
   fun primed html =
