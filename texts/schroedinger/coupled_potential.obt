@@ -5,6 +5,7 @@
 #   multiple_maps   c U is the multiplication by c w
 #   coupled_maps    W + e U is that by V + e w
 #   coupled_is      each multiplication by V + e w is W + e U
+#   combined_is, multiple_is   the multiplications by functions that are equal to V + c w and to c w
 #   above_multiple  h f - c U f is in the cone of the functions >= 0 for f in the cone, if c w <= h; so h f - U f and h f + U f are in it
 use "size_operator.obt";
 
@@ -70,6 +71,13 @@ Schema coupled_maps : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) (fn (
 Schema coupled_is (W' : (Map G G)) (jW' : (MapsVectors Fun InL2 G R (mulReal Z X sum_function) W')) (v : (el G)) : Id (el G) (W' v) (gadd G (W v) (real c (U v))) :=
   (exists_elim (f. a. (related_same_vector (fst l) Gr (fst s) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (jW' f (fst a) v (snd a)) ((coupled_maps em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c) f (fst a) v (snd a))
       (same_everywhere w (fn (x : X) => refl)))) ((fst (fst s)) v)) ;
+# the same for a multiplication by any function that is equal to V + c w at each point
+Schema combined_is (w2 : (NumFun (cf_reals Z) X)) (mw2 : (IsMeasurable (cf_reals Z) X L I w2)) (h2 : Scalar) (bw2 : (BoundedOutside (cf_reals Z) X w2 h2 T)) (W2 : (Map G G)) (jW2 : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X w2) W2)) (ew : (Forall (x : X) -> w2 x = V x + c * w1 x)) (v : (el G)) : Id (el G) (W2 v) (gadd G (W v) (real c (U v))) :=
+  (exists_elim (f. a. (related_same_vector (fst l) Gr (fst s) (l2_multiplied_in em complete w p T0 cc un uc pr mw2 bw2 (fst a)) (coupled_in em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW (fst a)) (jW2 f (fst a) v (snd a)) ((coupled_maps em complete w p l s cc un uc pr q T0 mw bw jU mV bV jW c) f (fst a) v (snd a))
+      (same_everywhere w (fn (x : X) => (eq_map (z. (rmul (cf_ring Z) ((cf_real Z) z) (f x))) (ew x)))))) ((fst (fst s)) v)) ;
 End ;
+Schema multiple_is (c : Scalar) (w2 : (NumFun (cf_reals Z) X)) (mw2 : (IsMeasurable (cf_reals Z) X L I w2)) (h2 : Scalar) (bw2 : (BoundedOutside (cf_reals Z) X w2 h2 T)) (W2 : (Map G G)) (jW2 : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X w2) W2)) (ew : (Forall (x : X) -> w2 x = c * w1 x)) (v : (el G)) : Id (el G) (W2 v) (real c (U v)) :=
+  (exists_elim (f. a. (related_same_vector (fst l) Gr (fst s) (l2_multiplied_in em complete w p T0 cc un uc pr mw2 bw2 (fst a)) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU (fst a)) (jW2 f (fst a) v (snd a)) ((multiple_maps em complete w p l s cc un uc pr q T0 mw bw jU c) f (fst a) v (snd a))
+      (same_everywhere w (fn (x : X) => (eq_map (z. (rmul (cf_ring Z) ((cf_real Z) z) (f x))) (ew x)))))) ((fst (fst s)) v)) ;
 End ;
 End ;
