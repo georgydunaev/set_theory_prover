@@ -8,10 +8,13 @@ the format of the outlines of the systems.
 The libraries, their chapters and the titles of the sections are docs/reference/library_outlines.txt. A section is one theory file, a row one
 block of it. A name leads to its row: in this library, in the library that declares it, or in the outline of MKTD3. The name of a row leads to
 the theory file. The statements are printed by program/obt/site/library_rows.ML in the notation of the outline of MKTD3.
-The library over MKTDS has its proofs in Standard ML and in .mktds files; its rows come from program/mktds/site/library_rows.ML, which loads all of MKTDS (1 to 2 minutes).
+The library over MKTDS has its proofs in Standard ML and in .mktds files; its rows come from program/mktds/site/library_rows.ML, which needs all of MKTDS: half a
+minute after `tools/libraries.py check mktds` has passed, else about 15 minutes.
 """
 # [WHY] (operator, 2026-12-29) decisions mktd3/libraries and mktds/library: a library is no system, so it has an outline and no pages of entries, rules or models.
+import contextlib
 import html
+import io
 import os
 import re
 import subprocess
@@ -26,6 +29,7 @@ import outline_parts  # noqa: E402
 import statement_lines  # noqa: E402
 import theory_files  # noqa: E402
 import view_obt  # noqa: E402
+from tools.libraries import Checker, System  # noqa: E402
 from tools.polyml import run_polyml  # noqa: E402
 from tools.sml_utils import sml_string  # noqa: E402
 
@@ -536,12 +540,14 @@ class MktdsOutline(Outlines):
 
 
 def mktds_rows():
+    """[WHY] The tool that checks the libraries loads them from its saved state if they have passed: seconds, not a quarter of an hour. Otherwise it checks them first."""
     with tempfile.TemporaryDirectory() as tmp:
-        output = Path(tmp) / "rows"
-        code, out, err = run_polyml(f'val _ = OS.FileSys.chDir "program";\nval library_rows_output = {sml_string(str(output))};\n'
-                                    'use "mktds/site/library_rows.ML";', timeout=1200, heap=2200)
-        if code:
-            raise SystemExit(f"library_outlines: the library over MKTDS was not loaded:\n{out[-3000:]}\n{err}")
+        output, script, said = Path(tmp) / "rows", Path(tmp) / "rows.ML", io.StringIO()
+        script.write_text(f'val library_rows_output = {sml_string(str(output))};\nPolyML.use "mktds/site/library_rows.ML";\n', encoding="utf-8")
+        with contextlib.redirect_stdout(said):
+            failed = Checker(System("mktds")).run(files=[script])
+        if failed:
+            raise SystemExit(f"library_outlines: the library over MKTDS was not loaded:\n{said.getvalue()[-3000:]}")
         return output.read_text(encoding="utf-8").split("\n")[:-1]
 
 

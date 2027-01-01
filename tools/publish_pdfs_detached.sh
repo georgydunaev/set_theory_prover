@@ -209,12 +209,13 @@ if changed words set_theory_prover docs/reference/proof_words.txt tools/proof_wo
 fi
 
 # The outlines of the libraries of texts/, after the pages of the texts that their rows link. They link rows of the outlines of MKTD3 and MKTDS.
-# [WHY] The only step here that runs Poly/ML: it prints the statements of texts/, some 15 seconds, and loads MKTDS with its library, 1 to 2 minutes.
+# [WHY] The only step here that runs Poly/ML: it prints the statements of texts/, some 15 seconds, and those of
+# the library over MKTDS, half a minute if tools/libraries.py has checked it as it is now; else it is checked first, about 15 minutes.
 M_SHA="$(git -C "${SITE}" rev-parse --short HEAD)"
 if changed libraries set_theory_prover texts docs/reference/library_outlines.txt tools/library_outlines.py tools/outline_parts.py program/obt program/mktds program/base program/shared \
     || changed librarylinks "${SITE_NAME}" 'MKTD3/MKTD3_outline*.html' 'MKTDS/MKTDS_outline*.html'; then
   status "RUNNING outlines of the libraries (set_theory_prover ${S_SHA})"
-  if timeout 700 python3 "${P}/set_theory_prover/tools/library_outlines.py" "${SITE}"; then
+  if timeout 2100 python3 "${P}/set_theory_prover/tools/library_outlines.py" "${SITE}"; then
     NEW_STAMPS+=("libraries ${S_SHA}" "librarylinks ${M_SHA}")
   else
     FAILED="${FAILED} libraries"

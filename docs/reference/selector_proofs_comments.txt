@@ -164,6 +164,7 @@ program_identity | the program with the result x for each input x
 program_left | the program with the result a for the input ⟨a, b⟩; it leaves ∅ and {∅} as they are
 program_right | the program with the result b for the input ⟨a, b⟩; it leaves ∅ and {∅} as they are
 program_pair | the program with the result ⟨y, z⟩, where y and z are the results of the programs a and b for the same input
+program_choice | the program that gives, for the input ⟨x, f⟩, the result of a for x if f is ∅ or {∅}, and else that of b for x
 program_after | the composition of two programs: b runs first, and a gets its result as input
 program_recursion | the program defined by recursion on the second part of the input: a gives the result at ∅ and {∅}, and b that at a pair
 isProgramClosed | the class r contains the constant programs of trees, the identity, left and right, and is closed under pairing, composition and recursion of programs
@@ -1023,3 +1024,63 @@ program_of_first_twice | a program on trees that takes ⟨y, ⟨a, b⟩⟩ to fi
 program_of_second_twice | a program on trees that takes ⟨y, ⟨a, ⟨b, c⟩⟩⟩ to second_twice(y, a, b, c)
 program_of_classical_twice | a program on trees that takes ⟨y, a⟩ to classical_twice(y, a)
 program_of_last_below_proof | a program on trees that takes ⟨y, w⟩ to last_below_proof(y, w)
+code_has_entry | the formula of Peano arithmetic that says of n_: some evaluation has the entry n_
+code_value_is | the formula of Peano arithmetic: the formula or term with the number x has at the list e, with the moves s, the value v
+truth_terms | the terms that can be put for a variable of the truth formulas: n_ is not in them, and no parameter but the variable for the list of values
+isNameListClosed | r contains ∅, and with l also ⟨y, l⟩ for each object name y
+name_lists | the class of the finite lists of object names: ∅ and, for a list l and a name y, ⟨y, l⟩ | Example: ∅, the list without names
+isListedTermClosed | r contains ⟨∅, pa_zero⟩, and with ⟨l, t⟩ also ⟨⟨y, l⟩, longer_list(y, t)⟩
+isKnownValueClosed | r contains ⟨∅, ⊥ ⟶ ⊥⟩, and with ⟨l, g⟩ also ⟨⟨y, l⟩, h⟩, where h says: the list s gives the variable y its value, and g
+isOccurrenceClosed | r contains ⟨y, ⟨y, l⟩⟩ for each list l, and with ⟨y, l⟩ also ⟨y, ⟨z, l⟩⟩
+listed_terms | the class of the pairs ⟨l, t⟩ of a list l of names and the term t of Peano arithmetic that lists the variables with these names
+known_values | the class of the pairs ⟨l, g⟩ of a list l of names and the formula g that says: the list s gives each variable with a name in l its value
+name_occurrences | the class of the pairs ⟨y, l⟩ of a name y and a list l that has it
+names_in_list | the class of the names that the list l has
+isRecursionAtConstant | the program p gives for u and a code of the constant c what j gives for u
+isRecursionAtVariable | the program p gives for u and a code of the variable y what j gives for u and the reading of y
+isRecursionAtNext | the program p gives for u and a code of S(a) what j gives for u, the reading of a and the result of p for a
+isRecursionByParts | the program p gives for u and the code x what j gives for u, the readings of the parts a and b and the results of p for them
+isRecursionAtSum | the program p comes from j by recursion at the sums a + b
+isRecursionAtProduct | the program p comes from j by recursion at the products a · b
+isRecursionAtEquation | the program p comes from j by recursion at the equations a = b
+isRecursionAtImplication | the program p comes from j by recursion at the implications a ⟶ b
+isRecursionAtForAll | the program p gives for u and a code of ∀b. a what j gives for u, the readings of b and a and the result of p for a
+isFormulaRecursion | the program p goes along codes of terms and formulas, with one of the programs j0, ..., j8 for each symbol
+isObjectExpressionClosed | r contains the variables with object names, 0 and ⊥, and is closed under S, +, ·, =, ⟶ and ∀
+object_expressions | the class of the terms and formulas of Peano arithmetic with object names, also such as 0 + ⊥, which are neither
+isNameListOf | w is a code of a list of names that has the names of all variables of c, free or bound
+isTruthProof | w is a pair ⟨t, u⟩ of a list t of the variables of c and a proof u in Peano arithmetic of: the truth formula f is true of c and t exactly if c
+isValueProof | w is a proof in Peano arithmetic of: if g, the term c has at the list of values the value c
+isDecisionProof | w is a proof in Peano arithmetic of: if g, the formula c has the value 1 exactly if c, and the value 0 exactly if not c
+isTruthEquivalence | w is a proof in Peano arithmetic of: if g, the truth formula f is true of c exactly if c
+isNumberedEntry | e is ⟨m, ⟨a, b⟩⟩, where m is the numeral of k
+isLevelEntry | e is ⟨m, ⟨a, b⟩⟩, where m is the numeral of k; a is a truth proof of c for Σₖ, if c has this level, and b is one for Πₖ, if c has that level
+isTableClosed | t contains each table with one entry for 0, and with a table up to k also each table with one more entry for k + 1; r says which entries are allowed
+entry_tables | the class of the pairs ⟨n, t⟩, where t is a table with the entries 0, ..., n, each of them allowed by r
+numbered_entries | the class of the pairs ⟨k, e⟩, where the entry e begins with the numeral of k
+level_entries | the class of the pairs ⟨k, e⟩, where e has the truth proofs of c for the level k
+isStoredRecursion | the program p gives at a pair the result of j, stored together with its own results at the two parts
+isQuotationValue | the tree w has the quotation of t, a numeral and a proof in PA that the two are equal
+isTrueAfterIn | the formula before the quantifiers is true at the value n of n_ and the value t of the list of moves
+isRowOfPrefixes | v has, for the number n with the numeral m, the name of the move n and the formula c after n quantifiers, by turns "for some" and "for all"
+generalisation_step | the program for one step of the recursion that turns a proof of a in PA into a proof of ∀y. a
+listed_expressions | the terms and formulas whose variables, free or bound, have names in the list l
+isProofSetting | u = ⟨⟨x, g⟩, s⟩, where x is a code of the list l of names, g says that the list e gives the names in l their values, and s is a table with n + 1 entries
+isRecordWithInput | w = ⟨t, ⟨b, ⟨s, i⟩⟩⟩ for some trees t, b and s: w is a record with the input i
+isProofRecord | w is a right record of c: (a proof of the value of c, if c is a term; a proof that decides c, if c is bounded; the table of truth proofs for c; an input)
+isRecordedPart | q is the reading of c (a code of c, c, the quotation of c) with a right record of c
+isPartWithInput | q is a pair whose second part is a record with the input i
+isInputAfterSome | the input i for ∃y. d has, in the records of its parts, a code of y and the reading of d with a right record
+isInputAfterBound | the input i for ∀y. ∀z. (y + z = u ⟶ a) has, in the records of its parts, a code of z and the readings of u and a with right records
+isVariableInput | c is a variable with an object name y, and i is a reading of y
+isNextInput | c = S(a), and i is a reading of a with a right record
+isSumInput | c = a + b, and i has the readings of a and b with right records
+isProductInput | c = a · b, and i has the readings of a and b with right records
+isEquationInput | c is the equation a = b, and i has the readings of a and b with right records
+isImplicationInput | c is a ⟶ b, i has the readings of a and b with right records; if c is ∃y. d, then i also has a right record of d
+isForAllInput | c is ∀y. a, i has a reading of y and one of a with a right record; if c has a bound, then i also has right records of the bound and the inner formula
+isClosedUnderParts | with each pair ⟨a, b⟩ the class r has a and b
+hasPartsIn | all parts of the tree c, however deep, are in k
+isComputedPart | q is a reading of c with what the program p gives for ⟨u, the code of c⟩
+isRowOfMoves | v is the row for the numeral m of a number n: the name of the move n, and the lists of the moves before it that begin with "for some" and with "for all"
+isRowOfProofs | v is the row for the numeral m of a number n: the n quantifiers before a and before b, and two proofs in Peano arithmetic that, under h, the formula with a gives the one with b

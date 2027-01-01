@@ -1126,6 +1126,7 @@ mktds/mktds_named_sets | Each finite set of numerals is named by two numbers
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
 mktds/mktds_substitution_values | The result of a substitution
 mktds/mktds_tree_programs | Primitive recursive functions on trees
+mktds/mktds_program_steps | A program that chooses between two
 A program is a tree, and (j, (x, y)) in tree_computations means that the program j has the result y for the input x. The selector that a strong proof in Peano arithmetic gives is primitive recursive.
 mktds/mktds_arithmetic_search | The least number with a property
 mktds/mktds_proof_rules | How names, terms and proofs are built
@@ -1243,6 +1244,32 @@ mktds/mktds_pi_truth_level | The level of the truth formula for Πₙ
 mktds/mktds_variable_lists | Lists of variables
 mktds/mktds_sigma_truth_in_arithmetic | Peano arithmetic proves that these truth formulas are right
 For each formula c of the level Σₙ, also with free variables, Peano arithmetic proves: sigma_truth(n) is true of c and the list of its variables exactly if c. This is Proposition 1 of the article.
+mktds/mktds_truth_program_statements | One program for Proposition 1: lists, recursions and programs
+mktds/mktds_truth_recursion_statements | Records and tables of truth proofs
+mktds/mktds_quantifier_rules | Programs for generalisation
+mktds/mktds_truth_rules | Programs for the steps of a truth proof
+mktds/mktds_truth_prefix_facts | The first move in a truth formula
+mktds/mktds_truth_connectives | Values of equations and implications, proved by programs
+mktds/mktds_truth_bounded | Values of a bounded "for all", proved by programs
+mktds/mktds_truth_prefix_loops | Along the quantifiers of a truth formula
+mktds/mktds_truth_prefix_programs | Quantifiers in the truth formulas, for each n
+mktds/mktds_code_recursion_steps | A recursion that stores its results
+mktds/mktds_code_recursion | Recursion along codes of formulas
+mktds/mktds_code_recursion_values | Comparing two names
+mktds/mktds_code_recursion_beginnings | Does a formula begin with a quantifier?
+mktds/mktds_code_recursion_expressions | What formulas are made of
+mktds/mktds_code_recursion_names | The names in a formula
+mktds/mktds_list_programs_values | The values that a list gives
+mktds/mktds_truth_recursion_steps_levels | One level more
+mktds/mktds_truth_recursion_steps_quantifiers | One more quantifier
+mktds/mktds_truth_recursion_steps_bounded | One more bounded "for all"
+mktds/mktds_truth_recursion_tables_levels | Truth proofs for all levels up to n
+mktds/mktds_truth_recursion_records | What the recursion along a formula keeps
+mktds/mktds_truth_recursion_shapes | Parts of a tree
+mktds/mktds_truth_recursion_nine_steps | The nine steps of the recursion
+mktds/mktds_truth_recursion_claim | Each formula has a right record
+mktds/mktds_truth_program | Proposition 1 by one function
+A primitive recursive function computes, from n and a formula c of the level Σₙ, a list t of its variables and a proof in Peano arithmetic that sigma_truth(n) is true of c and t exactly if c.
 mktds/mktds_explicit_proofs | Proofs that are written out as terms
 mktds/mktds_complete_induction | Example 1: complete induction
 If p(x) follows from p(y) for all y < x, then p(x) for all x. The proof uses ordinary induction for "p(y) for all y < x".

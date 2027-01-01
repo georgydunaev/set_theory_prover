@@ -159,6 +159,58 @@ What the system is: `FACTBOOK.md` section 1. Decisions: `docs/decided/decisions.
 | `mktds_inner_products.ML` | products of polynomials in a complete extension (`mktds_inner_polynomials.ML.dev.md`) | no |
 | `mktds_inner_product_selector.ML` | PA proves that products of polynomials are polynomials, and that a selector gives them (`mktds_inner_polynomials.ML.dev.md`) | no |
 | `mktds_recognised_polynomials.ML` | a term is a polynomial exactly if PA proves the formula for its number (`mktds_inner_polynomials.ML.dev.md`) | no |
+| `mktds_symbol_programs.ML` | trees and programs for terms with many symbols: each symbol is opened once (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_program_statements.ML` | one program for the proofs of Proposition 1: what its parts must do (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_rule_programs.ML` | for each derivation from premises one program that makes a proof in PA from proofs of the premises (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_program_instances.ML` | one program for all instances of a theorem of PA (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_clauses.ML` | programs that prove the values of 0, successors, sums, products and falsity (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_unique_values.ML` | in a complete extension a term or formula has at most one value at a list (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_statements.ML` | the recursion along a formula with its truth proofs: what its parts must do (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_quantifier_rules.ML` | programs for generalisation, instances, and "for all" and "for some" on both sides (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_rules.ML` | programs for the steps of a proof that the truth formula says what a formula says (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_facts.ML` | PA proves what the first move does in the truth formulas (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_connectives.ML` | programs that prove the values of equations, implications and variables (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_bounded.ML` | programs that prove the values of a bounded "for all" (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_rules.ML` | programs that put "for all" and "for some" on both sides of an implication (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_levels.ML` | the first move below the quantifiers of the other moves, for each n (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_renaming.ML` | the same with other names for the bound variables (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_instances.ML` | the same for the number of a given formula (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_moved.ML` | the quantifier of the first move in front (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_names.ML` | which variables are free in the truth formulas (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_loops.ML` | programs that go along the quantifiers of the truth formulas (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_prefix_programs.ML` | programs that prove how the truth formulas treat quantifiers, for each n (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion_cases.ML` | what a code of a pair, of 0 and of {0} looks like (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion_steps.ML` | a recursion on trees that stores its results at the parts (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion.ML` | recursion along codes of terms and formulas (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion_values.ML` | a program that compares two names, with a proof in PA if they differ (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion_beginnings.ML` | a program that sees if a formula begins with a quantifier, with a proof in PA if not (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion_expressions.ML` | the formulas of all levels are made of variables, terms, equations, implications and "for all" (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_code_recursion_names.ML` | a program that lists the names of all variables of a formula (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_list_programs_members.ML` | lists of names, their terms, and what they say of the values (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_list_programs_recursion.ML` | recursion along a list of names (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_list_programs_terms.ML` | programs for the term of a list and for "the list gives each variable its value" (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_list_programs_rules.ML` | rules for the values of a list (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_list_programs_changes.ML` | a longer list still gives the names their values, with a proof (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_list_programs_values.ML` | programs that prove which values a list gives (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_steps_tools.ML` | tools for the steps of the recursion along a formula (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_steps.ML` | programs that prove the values of terms, equations and implications, from the proofs for their parts (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_steps_levels.ML` | programs that go from one level of the truth formulas to the next (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_steps_quantifiers.ML` | programs that go from a formula to this formula with a quantifier, at its level (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_steps_bounded.ML` | a program that proves the values of a bounded "for all", from the proof for its formula (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_parts.ML` | parts of bounded formulas and of formulas of the levels Sigma_n and Pi_n (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_parts_codes.ML` | programs that make a code of a term or formula from codes of its parts (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_tables.ML` | tables of truth proofs for the levels 0 to n (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_tables_along.ML` | recursion along a table (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_tables_levels.ML` | programs that make the table for a formula, from the table for its part (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_records.ML` | records of a formula: what the recursion along it keeps (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_shapes.ML` | parts of expressions, and induction for all parts of a tree (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_laws.ML` | the programs that the recursion along a formula uses (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_calls.ML` | the tables for the three kinds of formulas (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_programs.ML` | for each symbol the proof of the value and of the decision (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_tables_of_parts.ML` | for each symbol the table of truth proofs (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_nine_steps.ML` | the nine steps of the recursion along a formula (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_recursion_claim.ML` | the induction: each formula has a right record (`mktds_truth_program.ML.dev.md`) | no |
+| `mktds_truth_program.ML` | one primitive recursive function computes the proofs of Proposition 1 from n and the formula (`mktds_truth_program.ML.dev.md`) | no |
 | `mktds_extension_derivations.ML` | propositional derivations inside a complete extension of PA (`mktds_set_theory.ML.dev.md`) | no |
 | `mktds_proof_notions.ML` | the codes of "t is a proof at the numeral of n" for each notion of a proof, and the notion for PA (`mktds_decision_programs.ML.dev.md`) | no |
 | `mktds_least_proofs.ML` | if a formula is provable at the numeral of n, exactly one number is its least proof, for each notion of a proof (`mktds_decision_programs.ML.dev.md`) | no |
