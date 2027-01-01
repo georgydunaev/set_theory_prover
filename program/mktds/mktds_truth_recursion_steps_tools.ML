@@ -106,7 +106,8 @@ struct
        constants. body gets the tools, the opened rules, and the function for the last made proof. [WHY] The statements have forms such as isValueProof(g, c, w)
        for "w proves g --> ...": the last function closes them. *)
     type made = run * thm
-    type tools = {hi : thm, rs : run list, constants : thm list, ts : thm list, run : expr -> run, tree : expr -> thm, apply : thm * thm -> thm list -> thm list -> thm list -> made list -> (made -> thm) -> thm}
+    type tools = {hi : thm, rs : run list, constants : thm list, ts : thm list, run : expr -> run, tree : expr -> thm,
+                  apply : thm * thm -> thm list -> thm list -> thm list -> made list -> (made -> thm) -> thm}
     fun tools_for hi rs constants ts : tools =
       let
         fun run u = Sy.run_for hi rs constants u

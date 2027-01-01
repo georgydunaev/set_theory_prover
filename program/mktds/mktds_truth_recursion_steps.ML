@@ -55,7 +55,8 @@ struct
       let val u = A.succ va
           val (val_a, c) = (value_ (quotation va, va), fn w => value_ (w, u))
       in program RS.value_of_next [RS.tg, RS.ea, RS.tv] [RS.tg, ta, qa, RS.tv] [] constant_ (with_value (va, vv))
-           (MKTDSProgramSteps.tuple [vg, RS.quoted va, vv]) (RS.value_proof vg u) [Cl.entry_of_next, RU.chained] (fn {apply, tree, run, ...} => fn rules => fn done =>
+           (MKTDSProgramSteps.tuple [vg, RS.quoted va, vv]) (RS.value_proof vg u) [Cl.entry_of_next, RU.chained]
+           (fn {apply, tree, run, ...} => fn rules => fn done =>
            apply (hd rules) [LM.quotation_is_truth_term ta, list_term, term_a] [] [] [] (fn p =>
              apply (List.nth (rules, 1)) [RS.tg, tree val_a, tree (c (number_of u))] [] [] [given_proof run vv (RS.value_proof vg va vv), p]
                (done o rewritten (fn w => oimp vg (c w)) (number_is_quotation [ta] u)))) end
