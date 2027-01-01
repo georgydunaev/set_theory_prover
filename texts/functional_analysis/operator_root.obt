@@ -46,7 +46,7 @@ Schema scaled_below (r c a s : Scalar) (p : 0 < r) (h : a <= c * s) (k : c <= r 
       (fle_trans K a (c * s) (s * (r * r)) h
         (fle_eq K (s * c) (c * s) (s * (r * r)) (s * (r * r)) (calc s * c = c * s by algebra) (refl (s * (r * r))) (fmul_le K c (r * r) s s0 k))))) ;
 
-Schema half_below (a s : Scalar) (s0 : 0 <= s) (h : a <= s) : half * a <= s :=
+Schema half_of_smaller (a s : Scalar) (s0 : 0 <= s) (h : a <= s) : half * a <= s :=
   (fle_trans K (half * a) (half * (a + s)) s
     (fmul_le K a (a + s) half (fst (fhalf_pos K)) (fle_add_nonneg K a s s0))
     (mean_below K a s s h (fle_refl K s))) ;
@@ -379,7 +379,7 @@ Schema positive_sum_zero (W T : Op) (p : IsPositive E W) (q : IsPositive E T) (c
 
 # <x, y> <= |x|^2 + |y|^2, for the real part of the inner product
 Schema product_by_squares (x y : Vec) : fhalf Reals *_R Cross E x y <=_R sqnorm x +_R sqnorm y :=
-  (half_below Reals (Cross E x y) (sqnorm x +_R sqnorm y) (fadd_nonneg Reals (sqnorm x) (sqnorm y) (square_nonneg E x) (square_nonneg E y))
+  (half_of_smaller Reals (Cross E x y) (sqnorm x +_R sqnorm y) (fadd_nonneg Reals (sqnorm x) (sqnorm y) (square_nonneg E x) (square_nonneg E y))
     (through_one Reals (Cross E x y) (sqnorm x +_R sqnorm y) (sqnorm x +_R sqnorm y)
       (symmetric_polar_bound E (fn (x : Vec) => x) (fst (positive_identity E)) 1_R (fst (fzero_lt_one Reals))
         (form_squares_from_within E (fn (x : Vec) => x) (fst (positive_identity E)) 1_R (identity_within_one E)) x y)
