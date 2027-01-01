@@ -882,6 +882,7 @@ functional_analysis/kato_rellich | The theorem of Kato and Rellich
 functional_analysis/bounded_below_by_gaps | A self-adjoint operator without spectrum below a number is bounded from below
 functional_analysis/kato_rellich_below | The lower bound in the theorem of Kato and Rellich
 functional_analysis/relative_perturbation | Sums of accretive operators that generate contraction semigroups
+functional_analysis/turned_accretive | The edges of a sector of complex times: (1 + i)A generates a contraction semigroup too
 functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
