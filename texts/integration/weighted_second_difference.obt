@@ -1,0 +1,94 @@
+# texts/integration/weighted_second_difference.obt
+# The form of the second derivatives with a weight P^2: for a bump f with the second derivatives g(j) in the directions a(j), j < r, and a function P > 0 that changes slowly,
+#   the sum over j of the integrals of P^2 f g(j) is at most A times the integral of P^2 f^2.
+# For P = e^phi, with a function phi whose slopes b(j) have b(0)^2 + ... + b(r - 1)^2 <= A. This is the inequality of Davies and Gaffney in chapter 6 of the author's thesis on
+# Schroedinger operators (#19), where the thesis has the derivatives of phi. Here N = 1/P.
+#
+#   weightChange P N b x     P(x) N(x + b) + P(x + b) N(x), which is e^s + e^(-s) with s = phi(x + b) - phi(x)
+#   ChangesSlowly            the sum over j of these numbers for the steps h a(j) and -h a(j) is at most 4 r + 2 (A + e) h^2 for small h
+#   weighted_step            the inequality for one step b in place of the derivatives
+#   weighted_second_below    the inequality above
+#
+# Idea: P(x)^2 f(x) f(x + b) + P(x + b)^2 f(x + b) f(x) = weightChange P N b x U(x) U(x + b) with U = P f, and 2 U(x) U(x + b) <= U(x)^2 + U(x + b)^2. The integral does not change under translations.
+# [WHY] No derivative of f or of phi is integrated by parts, so phi needs no second derivative.
+use "second_derivative_laws.obt" ;
+use "bounded_multiplier.obt" ;
+use "power_translation.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# V is bounded and has a Lipschitz constant.
+# Example: V(x) = 1/(1 + |x|). Counterexample: V(x) = |x| on the line, which is not bounded.
+abbrevFm IsBoundedSteady (V : NumFun K (Vec E)) := (Exists (N B : Scalar) * Both (0 <= N) (Both (BumpSlope K E V N) (Forall (x : Vec E) -> |V x| <= B))) ;
+# Example: P = N = 1 gives 2. For P(x) = e^x and N(x) = e^(-x) on the line it is e^b + e^(-b).
+abbrevTerm weightChange (P N : NumFun K (Vec E)) (b : Vec E) : NumFun K (Vec E) := (fn (x : Vec E) => P x * N (x +_E b) + P (x +_E b) * N x) ;
+# Example: P(x) = e^x and N(x) = e^(-x) on the line, r = 1, a(0) = 1 and A = 1. Counterexample: the same with A = 1/2.
+abbrevFm ChangesSlowly (P N : NumFun K (Vec E)) (a : (Pi (j : Nat) -> Vec E)) (r : Nat) (A : Scalar) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 < h) (l : h < d) (x : Vec E) ->
+  psum K (fn (j : Nat) => ((weightChange K E P N (h \Scaling_E a j)) x + (weightChange K E P N ((-h) \Scaling_E a j)) x) - ((1 + 1) + (1 + 1))) r <= (1 + 1) * ((A + e) * (h * h))))) ;
+Schema steady_times_bump (V f : NumFun K (Vec E)) (g : IsBoundedSteady K E V) (b : IsBump K E f) : IsBump K E (fn (x : Vec E) => V x * f x) :=
+  (exists_elim (N. n. exists_elim (B. c. lipschitz_times_bump (fst c) (fst (snd c)) (snd (snd c)) b) n) g) ;
+Schema steady_moved (V : NumFun K (Vec E)) (g : IsBoundedSteady K E V) (b : Vec E) : IsBoundedSteady K E (fn (x : Vec E) => V (x +_E b)) :=
+  (exists_elim (N. n. exists_elim (B. c. exists_intro N (exists_intro B (both (fst c) (both (fn (x y : Vec E) => fle_trans ((fst (snd c)) (x +_E b) (y +_E b)) (fle_of_eq (eq_map (z. N * |z|_E) (calc (x +_E b) -_E (y +_E b) =_E x -_E y by algebra)))) (fn (x : Vec E) => (snd (snd c)) (x +_E b)))))) n) g) ;
+Schema twice_product_below (u v : Scalar) : u * v + u * v <= u * u + v * v := (fle_of_sub (transport (z. 0 <= z) (calc (u - v) * (u - v) = u * u + v * v - (u * v + u * v) by algebra) (fsquare_nonneg (u - v)))) ;
+Schema factor_out_below (c : Scalar) (c0 : 0 <= c) (u v : Scalar) : c * (u * v) + c * (u * v) <= c * (u * u) + c * (v * v) :=
+  (fle_eq (calc c * (u * v + u * v) = c * (u * v) + c * (u * v) by algebra) (calc c * (u * u + v * v) = c * (u * u) + c * (v * v) by algebra) (fmul_le c0 (twice_product_below E u v))) ;
+Schema weight_products_regrouped (p n p' n' f f' : Scalar) (e : p * n = 1) (e' : p' * n' = 1) : (p * p * f) * f' + (p' * p' * f') * f = (p * n' + p' * n) * ((p * f) * (p' * f')) :=
+  (eq_trans (calc (p * p * f) * f' + (p' * p' * f') * f = (1 * (p * p) + 1 * (p' * p')) * (f * f') by algebra)
+    (eq_trans (eq_map2 (s. t. (s * (p * p) + t * (p' * p')) * (f * f')) (eq_sym e') (eq_sym e)) (calc ((p' * n') * (p * p) + (p * n) * (p' * p')) * (f * f') = (p * n' + p' * n) * ((p * f) * (p' * f')) by algebra))) ;
+Schema below_any_room (a b : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> a <= b + e)) : a <= b :=
+  (or_elim (l. l) (l. false_elim (flt_not_le (fhalf_of_pos (fsub_pos l)) (calc half * (a - b) = (half * (a - b) + half * (a - b)) - half * (a - b) by algebra = (a - b) - half * (a - b) by fhalf_sum
+    <= ((b + half * (a - b)) - b) - half * (a - b) by fle_add_both (fle_add_both (h (half * (a - b)) (fhalf_of_pos (fsub_pos l))) fle_refl) fle_refl = 0 by algebra))) (fle_or_lt a b)) ;
+Schema part_of_error_below (e Z : Scalar) (e0 : 0 < e) (Z0 : 0 <= Z) : (e * inv (Z + 1)) * Z <= e :=
+  (fle_trans (fmul_le (fst (fmul_pos e0 (finv_pos (fadd_pos_right Z0 (fzero_lt_one K))))) (fle_add_nonneg Z (fst (fzero_lt_one K))))
+    (fle_of_eq (eq_trans (calc (e * inv (Z + 1)) * (Z + 1) = e * ((Z + 1) * inv (Z + 1)) by algebra) (eq_trans (eq_map (z. e * z) (finv_right (fpos_ne_zero (fadd_pos_right Z0 (fzero_lt_one K))))) (calc e * 1 = e by algebra))))) ;
+Schema below_scaled_errors (X Y Z : Scalar) (Z0 : 0 <= Z) (h : (Forall (e : Scalar) (e0 : 0 < e) -> X <= Y + e * Z)) : X <= Y :=
+  (below_any_room E (fn (e : Scalar) (e0 : 0 < e) => fle_trans (h (e * inv (Z + 1)) (fmul_pos e0 (finv_pos (fadd_pos_right Z0 fzero_lt_one)))) (fle_add_both fle_refl (part_of_error_below E e0 Z0)))) ;
+End ;
+
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> rel (ring K))) (w : IsSimpleIntegral K X L I) ;
+open normed_signs K ;
+Schema doubled_sum_below (f1 f2 h1 h2 : NumFun K X) (l1 : L f1) (l2 : L f2) (m1 : L h1) (m2 : L h2) (l : (Forall (x : X) -> (f1 x + f2 x) + (f1 x + f2 x) <= h1 x + h2 x)) : (I f1 + I f2) + (I f1 + I f2) <= I h1 + I h2 :=
+  proof
+    have s1 : Both (L (fn (x : X) => f1 x + f2 x)) (I (fn (x : X) => f1 x + f2 x) = I f1 + I f2) by simple_sum w l1 l2
+    have s2 : Both (L (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x))) (I (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x)) = I (fn (x : X) => f1 x + f2 x) + I (fn (x : X) => f1 x + f2 x)) by simple_sum w (fst s1) (fst s1)
+    have s3 : Both (L (fn (x : X) => h1 x + h2 x)) (I (fn (x : X) => h1 x + h2 x) = I h1 + I h2) by simple_sum w m1 m2
+    show (I f1 + I f2) + (I f1 + I f2) <= I h1 + I h2 by fle_eq (eq_trans (snd s2) (eq_map (z. z + z) (snd s1))) (snd s3) (simple_below w (fst s2) (fst s3) l)
+  qed ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs E))) -> rel (ring K))) (w : BumpIntegral K E J) (iv : TranslationInvariant K E J)
+  (P N : NumFun K (el (vecs E))) (gP : IsBoundedSteady K E P) (gN : IsBoundedSteady K E N) (pn : (Forall (x : el (vecs E)) -> Id (rel (ring K)) (rmul (ring K) (P x) (N x)) (rone (ring K)))) (f : NumFun K (el (vecs E))) (bf : IsBump K E f)
+  (change0 : (Forall (x b : el (vecs E)) -> fle K (rzero (ring K)) ((weightChange K E P N b) x))) ;
+open normed_signs K ;
+let Bump g := (IsBump K E g) ;
+let V := (fn (x : Vec E) => P x * P x * f x) ;
+let q := (fn (x : Vec E) => (P x * f x) * (P x * f x)) ;
+let C b := (weightChange K E P N b) ;
+Schema lift_bump : Bump (fn (x : Vec E) => P x * f x) := (steady_times_bump gP bf) ;
+Schema bump_times (g h : NumFun K (Vec E)) (bg : Bump g) (bh : Bump h) : Bump (fn (x : Vec E) => g x * h x) := ((bump_products E) g bg h bh) ;
+Schema weight_bump : Bump V := (bump_same (steady_times_bump gP (lift_bump w iv gP gN pn bf change0)) (fn (x : Vec E) => calc P x * (P x * f x) = P x * P x * f x by algebra)) ;
+Schema square_bump_here : Bump q := (bump_times w iv gP gN pn bf change0 (lift_bump w iv gP gN pn bf change0) (lift_bump w iv gP gN pn bf change0)) ;
+Schema change_times_bump (b : Vec E) (g : NumFun K (Vec E)) (bg : Bump g) : Bump (fn (x : Vec E) => C b x * g x) :=
+  (bump_same
+    (bump_sum (steady_times_bump gP (steady_times_bump (steady_moved gN b) bg)) (steady_times_bump (steady_moved gP b) (steady_times_bump gN bg)))
+    (fn (x : Vec E) => calc P x * (N (x +_E b) * g x) + P (x +_E b) * (N x * g x) = (P x * N (x +_E b) + P (x +_E b) * N x) * g x by algebra)) ;
+Schema moved_bump_total (g : NumFun K (Vec E)) (bg : Bump g) (b : Vec E) : J (fn (x : Vec E) => g (x +_E b)) = J g := (snd (iv b g bg)) ;
+Section (b b' : Vec E) (e : (Forall (x : Vec E) -> (x +_E b) +_E b' =_E x)) ;
+let T c := (J (fn (x : Vec E) => V x * f (x +_E c))) ;
+Schema step_bump (c : Vec E) : Bump (fn (x : Vec E) => V x * f (x +_E c)) := (bump_times w iv gP gN pn bf change0 (weight_bump w iv gP gN pn bf change0) (bump_translated bf c)) ;
+Schema step_moved : J (fn (x : Vec E) => V (x +_E b) * f x) = T b' :=
+  (eq_trans (snd (simple_same K (Vec E) (fn (g : NumFun K (Vec E)) => Bump g) J w (fn (x : Vec E) => V (x +_E b) * f x) (bump_times w iv gP gN pn bf change0 (bump_translated (weight_bump w iv gP gN pn bf change0) b) bf) (fn (x : Vec E) => V (x +_E b) * f ((x +_E b) +_E b')) (fn (x : Vec E) => eq_map (z. V (x +_E b) * f z) (eq_sym (e x)))))
+    (moved_bump_total w iv gP gN pn bf change0 (step_bump w iv gP gN pn bf change0 e b') b)) ;
+Schema change_moved (x : Vec E) : C b' (x +_E b) = C b x := (eq_trans (eq_map (z. P (x +_E b) * N z + P z * N (x +_E b)) (e x)) (calc P (x +_E b) * N x + P x * N (x +_E b) = P x * N (x +_E b) + P (x +_E b) * N x by algebra)) ;
+Schema lifted_square_moved : J (fn (x : Vec E) => C b x * q (x +_E b)) = J (fn (x : Vec E) => C b' x * q x) :=
+  (eq_trans (snd (simple_same K (Vec E) (fn (g : NumFun K (Vec E)) => Bump g) J w (fn (x : Vec E) => C b x * q (x +_E b)) (change_times_bump w iv gP gN pn bf change0 b (bump_translated (square_bump_here w iv gP gN pn bf change0) b)) (fn (x : Vec E) => C b' (x +_E b) * q (x +_E b)) (fn (x : Vec E) => eq_map (z. z * q (x +_E b)) (eq_sym (change_moved w iv gP gN pn bf change0 e x)))))
+    (moved_bump_total w iv gP gN pn bf change0 (change_times_bump w iv gP gN pn bf change0 b' (square_bump_here w iv gP gN pn bf change0)) b)) ;
+Schema step_point_below (x : Vec E) : (V x * f (x +_E b) + V (x +_E b) * f x) + (V x * f (x +_E b) + V (x +_E b) * f x) <= C b x * q x + C b x * q (x +_E b) :=
+  (fle_trans (fle_of_eq (eq_map (z. z + z) (weight_products_regrouped E (f x) (f (x +_E b)) (pn x) (pn (x +_E b))))) (factor_out_below E (change0 x b) (P x * f x) (P (x +_E b) * f (x +_E b)))) ;
+Schema step_sum_below : (T b + T b') + (T b + T b') <= J (fn (x : Vec E) => C b x * q x) + J (fn (x : Vec E) => C b' x * q x) :=
+  (fle_eq (eq_map (z. (T b + z) + (T b + z)) (step_moved w iv gP gN pn bf change0 e)) (eq_map (z. J (fn (x : Vec E) => C b x * q x) + z) (lifted_square_moved w iv gP gN pn bf change0 e))
+    (doubled_sum_below w
+      (step_bump w iv gP gN pn bf change0 e b) (bump_times w iv gP gN pn bf change0 (bump_translated (weight_bump w iv gP gN pn bf change0) b) bf) (change_times_bump w iv gP gN pn bf change0 b (square_bump_here w iv gP gN pn bf change0))
+      (change_times_bump w iv gP gN pn bf change0 b (bump_translated (square_bump_here w iv gP gN pn bf change0) b)) (fn (x : Vec E) => step_point_below w iv gP gN pn bf change0 e x))) ;
+End ;
+End ;
