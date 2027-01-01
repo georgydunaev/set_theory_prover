@@ -11,7 +11,7 @@
 # The functions v form a normed space W, val w z is the value of w at z, and |w(z)| <= |w|: for a compact space of points z it is C(Z) with the largest value as norm.
 # The theorem of the thesis is the case i = (z, u), x = 0, y = u, g(i) = e^(a |u|); then the norm of Y contains the norm of C_a(R^d). L is a set of bounded functions of i that is closed
 # under uniform limits and contains i -> g(i) p_z(t, x, y) for each v: for example the bounded continuous functions (local_parameter_continuity.obt). So the derivatives are functions of i
-# in L too, continuous in the example, and limits of difference quotients for all i at once. Not proved: that they are Hoelder continuous in z.
+# in L too, continuous in the example, and limits of difference quotients for all i at once. They are Hoelder continuous in z: orbital_hoelder.obt.
 use "kernel_smooth_in_potential.obt" ;
 use "near_potentials.obt" ;
 
