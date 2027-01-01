@@ -28,7 +28,8 @@ struct
                in move (fn w => iff (R.holds w (R.assignment_name (#hs env))) (#2 (F.sides i))) (sym e_) i end)
            | _ => wrong "code_is_value") :: atoms_ end
     (* isTrueAfterIn(h, n, t): code_true_after(t) for the values n of n_ and t of the list of moves *)
-    val list_name = F.v0
+    (* [WHY] no formula of the evaluations binds the names of this theorem, so terms can be put for them *)
+    val list_name = F.x1
     val true_after = code_true_after (variable list_name)
     val () = define_form ("isTrueAfterIn", ["h", "n'", "t_1"],
           #2 (F.sides (R.reading (in_env [(F.n_, point_of vn), (list_name, point_of vt)]) true_after)))
@@ -54,7 +55,7 @@ struct
 
     (* ---- the formulas ----
        The first move is (sign, m). x: the number of the formula, q the quotation of a name, e the list, v and m the parts of the first move. *)
-    val (n_, m_, x_, q_, e_, v_, k_) = (F.n_, F.v1, F.v2, F.v3, F.v4, F.v5, F.v6)
+    val (n_, m_, x_, q_, e_, v_, k_) = (F.n_, F.x2, F.x3, F.x4, F.x5, F.v7, F.v8)
     fun first (sign, m, t) = F.pa_pair (F.pa_pair sign m) t
     fun after_moves t p = sy "code_for_term" [code_true_after t, p]                     (* for all n_, if n_ = p, then code_true_after(t) *)
     val is_a_pair = code_begins "pair"
