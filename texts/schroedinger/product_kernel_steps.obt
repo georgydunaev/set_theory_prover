@@ -21,6 +21,8 @@ Schema steps_gathered (q h w big gap S G D : Scalar) (e : (h * q) * big = q * ga
 Schema last_time (h k : Scalar) : (h + k * h) + h = h + (k + 1) * h := (calc (h + k * h) + h = h + (k + 1) * h by algebra) ;
 Schema time_of_steps (h k : Scalar) : h + (k + 1) * h = (h + k * h) + h := (calc h + (k + 1) * h = (h + k * h) + h by algebra) ;
 Schema first_time (h : Scalar) : h + fnat K zero * h = h := (calc h + 0 * h = h by algebra) ;
+Schema half_sum_moved (h k : Scalar) : half * k + (half * k + h) = h + k := (eq_trans (calc half * k + (half * k + h) = h + (half * k + half * k) by algebra) (eq_map (z. h + z) (fhalf_sum k))) ;
+Schema half_of_total (h k : Scalar) : half * k + h = half * ((h + k) + h) := (eq_trans (eq_map (z. half * k + z) (eq_sym (fhalf_sum h))) (calc half * k + (half * h + half * h) = half * ((h + k) + h) by algebra)) ;
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P : TimeFamily K E) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
@@ -44,6 +46,12 @@ Schema last_row_below (r : Vec E) (f : orbit zero =_E r) : g (RowOf A' r) (row h
   (transport (z. g (RowOf A' z) (row h y) <= powered K q q n * g (orbit n) (row h y)) f
     (fle_trans (fle_of_sub (fle_trans ((snd (snd kc)) (powered K q q n \Scaling_E (orbit n) -_E RowOf A' (orbit zero)) (row h y) (product_row_below (fst (snd kc)) (fst (growth_positive i (fst h0))) (fmul_nonneg (fst h0) (fst (growth_positive i (fst h0)))) (fst (fA h (fst h0))) (fst (fA' h (fst h0))) (lP h) lN (fst (snd (fA h (fst h0)))) (fst (snd (fA' h (fst h0)))) (kP h (fst h0)) kN (snd (snd (fA h (fst h0)))) (snd (snd (fA' h (fst h0)))) (near h (fst h0)) (heat_row_in_cone kc kv kh yP x (moment_positive kc kv kh yP x h0 (fst h0) zero) x) (refl (orbit zero)) (fn (n8 : Nat) => heat_orbit_step kc kv kh yP x h0 (fst h0) n8) n) (heat_row_in_cone kc kv kh yP x h0 y)) (fle_of_eq (form_left_gap (fst kc) (powered K q q n \Scaling_E (orbit n)) (RowOf A' (orbit zero)) (row h y)))))
       (fle_of_eq (form_left_multiple (fst kc) (powered K q q n) (orbit n) (row h y))))) ;
+# <r(t - h, x), r(h, y)> = <r(t/2, x), r(t/2, y)>
+Schema end_rows_at_half : g (orbit n) (row h y) = g (row (half * t) x) (row (half * t) y) :=
+  ((fn (v0 : 0 <= half * (fnat K n * h)) => (eq_trans (eq_map (v. g v (row h y)) (eq_sym (eq_trans (heat_row_moves kc kv kh yP x v0 (flt_le_trans h0 (fle_trans (fle_of_eq (calc h = 0 + h by algebra)) (fle_add h v0))) x) (eq_map (z. row z x) (half_sum_moved K h (fnat K n * h))))))
+      (eq_trans (yP (half * (fnat K n * h)) v0 (row (half * (fnat K n * h) + h) x) (row h y)) (eq_trans (eq_map (v. g (row (half * (fnat K n * h) + h) x) v) (heat_row_moves kc kv kh yP x v0 h0 y))
+        (eq_map (z. g (row z x) (row z y)) (eq_trans (half_of_total K h (fnat K n * h)) (eq_map (z. half * z) e)))))))
+    (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg (sample_count_nonneg K n) (fst h0)))) ;
 Section (B : (Pi (s : Scalar) -> Scalar)) (wt : IsWeightBelow K E (x. y. g x y) F V rho N t x y B) ;
 Schema rows_gap_split (r : Vec E) (f : orbit zero =_E r) : |g (RowOf A r) (row h y) - g (RowOf A' r) (row h y)| <= powered K q (h * q) n * sampledSum K B h h n :=
   (transport (z. |g (RowOf A z) (row h y) - g (RowOf A' z) (row h y)| <= powered K q (h * q) n * sampledSum K B h h n) f
