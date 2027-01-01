@@ -36,7 +36,7 @@ let F := (normedPower K n) ;
 let S := (squaredLength K n) ;
 let phase c v := (coordinatePhase K n c v) ;
 Schema length_as_product : (Forall (x : Vec F) -> S x = phase x x) :=
-  (nat_rec (m. IsSquareBy K (normedPower K m) m (coordinates K m) (squaredLength K m)) (fn (x : Vec (normedPower K zero)) => refl 0) (m. h. square_by_next h) n) ;
+  (nat_rec (m. IsSquareBy K (normedPower K m) m (coordinates K m) (squaredLength K m)) (fn (x : Vec (normedPower K zero)) => refl) (m. h. square_by_next h) n) ;
 Schema product_with_shifted (b c u : Vec F) (a : Scalar) : phase b (u -_F a \Scaling_F c) = phase b u - a * phase b c :=
   (eq_trans (linear_sub ((shift_phase_linear K n) b) u (a \Scaling_F c)) (eq_map (z. phase b u - z) ((snd ((shift_phase_linear K n) b)) a c))) ;
 Schema shifted_with_product (b c u : Vec F) (a : Scalar) : phase (u -_F a \Scaling_F c) b = phase u b - a * phase c b :=
@@ -64,15 +64,15 @@ Schema bell_exponential (x : Scalar) (x0 : 0 <= x) : d (k * x) = X (-(k * x)) :=
 Schema tilted_gauss (c u : Vec F) : X (phase c u) * d (k * S u) = X (t * S c) * d (k * S (u -_F (t + t) \Scaling_F c)) :=
   (eq_trans (eq_map (z. X (phase c u) * z) (bell_exponential em complete n i ex k0 t0 e ((length_square_nonneg K n) u)))
     (eq_trans (eq_sym (sumX (phase c u) (-(k * S u))))
-      (eq_trans (eq_map (z. X z) (eq_sym (eq_trans (eq_map (z. t * S c + (-(k * z))) (length_of_shifted K n c u (t + t))) (tilt_numbers K k t (S c) (S u) (phase c u) e))))
+      (eq_trans (eq_map (z. X z) (eq_sym (eq_trans (eq_map (z. t * S c + (-(k * z))) (length_of_shifted c u (t + t))) (tilt_numbers (S c) (S u) (phase c u) e))))
         (eq_trans (sumX (t * S c) (-(k * S (u -_F (t + t) \Scaling_F c)))) (eq_map (z. X (t * S c) * z) (eq_sym (bell_exponential em complete n i ex k0 t0 e ((length_square_nonneg K n) (u -_F (t + t) \Scaling_F c))))))))) ;
 Schema tilted_gauss_below (c u : Vec F) : X (phase c u) * d (k * S u) <= X (t * S c) :=
   (fle_trans (fle_of_eq (tilted_gauss em complete i ex k0 t0 e c u)) (fle_trans (fmul_le (fst (posX (t * S c))) (decay_size_at_most em complete i (fmul_nonneg k0 ((length_square_nonneg K n) (u -_F (t + t) \Scaling_F c))))) (fle_of_eq (calc X (t * S c) * 1 = X (t * S c) by algebra)))) ;
 Schema best_tilt_exponent (u : Vec F) : X (-(phase ((k + k) \Scaling_F u) u)) * X (t * S ((k + k) \Scaling_F u)) = d (k * S u) :=
   (eq_trans (calc X (-(phase ((k + k) \Scaling_F u) u)) * X (t * S ((k + k) \Scaling_F u)) = X (t * S ((k + k) \Scaling_F u)) * X (-(phase ((k + k) \Scaling_F u) u)) by algebra)
     (eq_trans (eq_sym (sumX (t * S ((k + k) \Scaling_F u)) (-(phase ((k + k) \Scaling_F u) u))))
-      (eq_trans (eq_map2 (x. y. X (t * x + (-y))) (length_of_multiple K n u (k + k)) (eq_trans (product_with_multiple K n u u (k + k)) (eq_map (z. (k + k) * z) (eq_sym ((length_as_product K n) u)))))
-        (eq_trans (eq_map (z. X z) (best_tilt_numbers K k t (S u) e)) (eq_sym (bell_exponential em complete n i ex k0 t0 e ((length_square_nonneg K n) u))))))) ;
+      (eq_trans (eq_map2 (x. y. X (t * x + (-y))) (length_of_multiple u (k + k)) (eq_trans (product_with_multiple u u (k + k)) (eq_map (z. (k + k) * z) (eq_sym ((length_as_product K n) u)))))
+        (eq_trans (eq_map (z. X z) (best_tilt_numbers (S u) e)) (eq_sym (bell_exponential em complete n i ex k0 t0 e ((length_square_nonneg K n) u))))))) ;
 Schema best_tilt (u : Vec F) (v N : Scalar) (h : (Forall (c : Vec F) -> X (phase c u) * v <= N * X (t * S c))) : v <= N * d (k * S u) :=
   (fle_trans (fle_of_eq (eq_trans (calc v = 1 * v by algebra) (eq_trans (eq_map (z. z * v) (eq_sym (real_exponential_inverse sumX posX (fst (snd ex)) (-(phase ((k + k) \Scaling_F u) u))))) (eq_trans (eq_map (z. (X (-(phase ((k + k) \Scaling_F u) u)) * X z) * v) (calc -(-(phase ((k + k) \Scaling_F u) u)) = phase ((k + k) \Scaling_F u) u by algebra)) (calc (X (-(phase ((k + k) \Scaling_F u) u)) * X (phase ((k + k) \Scaling_F u) u)) * v = X (-(phase ((k + k) \Scaling_F u) u)) * (X (phase ((k + k) \Scaling_F u) u) * v) by algebra)))))
     (fle_trans (fmul_le (fst (posX (-(phase ((k + k) \Scaling_F u) u)))) (h ((k + k) \Scaling_F u)))
@@ -94,7 +94,7 @@ let F := (normedPower K n) ;
 let phase c v := (coordinatePhase K n c v) ;
 let posX := (snd (fst ex)) ;
 Schema root_length_scaled (c : Vec F) (a : Scalar) (a0 : 0 <= a) : L (a \Scaling_F c) <= a * L c :=
-  (root_length_small em l (fmul_nonneg a0 (fst (l c))) (fle_of_eq (eq_trans (length_of_multiple K n c a) (eq_trans (eq_map (z. (a * a) * z) (eq_sym (snd (l c)))) (calc (a * a) * (L c * L c) = (a * L c) * (a * L c) by algebra))))) ;
+  (root_length_small em l (fmul_nonneg a0 (fst (l c))) (fle_of_eq (eq_trans length_of_multiple (eq_trans (eq_map (z. (a * a) * z) (eq_sym (snd (l c)))) (calc (a * a) * (L c * L c) = (a * L c) * (a * L c) by algebra))))) ;
 Schema length_before_shift (c u : Vec F) : L u <= L (u -_F (t + t) \Scaling_F c) + (t + t) * L c :=
   (fle_trans (fle_of_eq (eq_map (z. L z) (calc u =_F (u -_F (t + t) \Scaling_F c) +_F (t + t) \Scaling_F c by algebra)))
     (fle_trans (length_triangle em l (u -_F (t + t) \Scaling_F c) ((t + t) \Scaling_F c)) (fle_add_both fle_refl (root_length_scaled em complete l i ex k0 t0 e c (fadd_nonneg (fst t0) (fst t0)))))) ;
@@ -135,6 +135,6 @@ Schema tilted_from_linear (m rh : Scalar) (m0 : 0 <= m) (rh0 : 0 <= rh) (rh2 : r
     (tilted_linear_below em complete l i ex (fst (heat_rate_positive t0)) t0 (heat_rate_inverse t0) m0 rh0 rh2 b y)) ;
 # e^(b y) v <= c A^(-n) e^(|b|^2 t) for all b gives v <= c g(y): the best b is y/(2t).
 Schema back_from_tilts (y : Vec F) (v : Scalar) (h : (Forall (b : Vec F) -> X (phase b y) * v <= c * (front * X (t * (L b * L b))))) : v <= c * g0 y :=
-  (fle_trans (best_tilt em K complete n d X i ex k t (fst (heat_rate_positive t0)) t0 (heat_rate_inverse t0) y v (c * front) (fn (b : Vec F) => (fle_trans (h b) (fle_of_eq (eq_trans (calc c * (front * X (t * (L b * L b))) = (c * front) * X (t * (L b * L b)) by algebra) (eq_map (z. (c * front) * X (t * z)) (snd (l b))))))))
+  (fle_trans (best_tilt em complete i ex (fst (heat_rate_positive t0)) t0 (heat_rate_inverse t0) (fn (b : Vec F) => (fle_trans (h b) (fle_of_eq (eq_trans (calc c * (front * X (t * (L b * L b))) = (c * front) * X (t * (L b * L b)) by algebra) (eq_map (z. (c * front) * X (t * z)) (snd (l b))))))))
     (fle_of_eq (eq_trans (calc (c * front) * d (k * (squaredLength K n) y) = c * (front * d (k * (squaredLength K n) y)) by algebra) (eq_trans (eq_map (z. c * (front * d (k * z))) (eq_sym (snd (l y)))) (eq_map (z. c * z) (eq_sym (value_by_length em complete l i ex t0 A0 f c0 y))))))) ;
 End ;

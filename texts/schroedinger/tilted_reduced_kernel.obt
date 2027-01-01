@@ -46,12 +46,12 @@ let front := (powered K (inv (a t)) 1 r) ;
 let wholeMass := (bell_total_positive em complete i v cl un ux (heat_rate_positive t0) (ja t t0)) ;
 Schema kernel_from_point (u : Vec F) : |from u| <= inv (dm t) * gauss t (gzero (vecs F) -_F u) :=
   (transport (z. |rpart (kernelOf Z X G B kk t z (x +_F u))| <= inv (dm t) * gauss t (gzero (vecs F) -_F u)) (calc (x +_F u) +_F (gzero (vecs F) -_F u) =_F x by algebra)
-    (semigroup_kernel_below em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 (x +_F u) (gzero (vecs F) -_F u))) ;
+    (semigroup_kernel_below em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0)) ;
 Schema growth_not_negative : 0 <= inv (dm t) := (fst (finv_pos (fst ((fst (snd im)) t (fst t0))))) ;
 Schema tilted_kernel_below (b u : Vec F) : Xe (phase b u) * |from u| <= inv (dm t) * (front * Xe (t * (L b * L b))) :=
-  (tilted_from_flat em K complete r L e d Xe i ex t (a t) t0 wholeMass (fn (u : Vec F) => from u) (inv (dm t)) (growth_not_negative em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 L e Xe ex x) (fn (u : Vec F) => kernel_from_point em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 L e Xe ex x u) b u) ;
+  (tilted_from_flat em K complete r L e d Xe i ex t (a t) t0 wholeMass (fn (u : Vec F) => from u) (inv (dm t)) (growth_not_negative em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0 e ex x) (fn (u : Vec F) => kernel_from_point em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0 e ex) b u) ;
 Schema gauss_from_tilts (u : Vec F) (w : Scalar) (h : (Forall (b : Vec F) -> Xe (phase b u) * w <= inv (dm t) * (front * Xe (t * (L b * L b))))) : w <= inv (dm t) * gauss t (gzero (vecs F) -_F u) :=
-  (back_from_tilts em K complete r L e d Xe i ex t (a t) t0 wholeMass (fn (u : Vec F) => from u) (inv (dm t)) (growth_not_negative em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 L e Xe ex x) u w h) ;
+  (back_from_tilts em complete e i ex t0 wholeMass (fn (u : Vec F) => from u) (growth_not_negative em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0 e ex x) h) ;
 End ;
 End ;
 
