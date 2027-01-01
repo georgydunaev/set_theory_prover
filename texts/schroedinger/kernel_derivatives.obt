@@ -5,7 +5,7 @@
 #   IsNearFamily k           each s -> k(s, x) is an orbit, and (s, x) -> k(s, x) is continuous for s > 0
 #   slope_family_near        then the slopes in s are such a family again
 #   HasTimeDerivatives p     functions q(n) with q(0) = p, q(n + 1) the derivative of q(n) in t, each continuous in (t, x, y), and with the bound
-#                            |q(n)(t, x, y)| <= (c(r) / r)^n N(s) N(t/2) for t/2 = n r + s
+#                            |q(n)(t, x, y)| <= (c(r) / r)^n N(s)^2 for t = n r + 2 s
 #   derived_rows_exist, derivatives_from_rows   the theorem, for rows with |k(s, x)| <= N(s)
 use "semigroup_derivatives.obt" ;
 use "kernel_time.obt" ;
@@ -35,7 +35,7 @@ abbrevFm IsContinuousKernel (q : (Pi (t : Scalar) (x y : Vec F) -> Scalar)) := (
   (Exists (b : Scalar) * Both (0 < b) (Forall (t : Scalar) (x y : Vec F) (h : |t - t1| < b) (k : |x -_F x1|_F < b) (l : |y -_F y1|_F < b) -> |q t x y - q t1 x1 y1| <= e))) ;
 # Example: q(n)(t, x, y) = (-1)^n e^(-t) with N(s) = e^(-s) and c = 1. Counterexample: q(n)(t, x, y) = n + 1 with the same N and c.
 abbrevFm HasDerivativeBound (c N : (Pi (r : Scalar) -> Scalar)) (q : (Pi (n : Nat) (t : Scalar) (x y : Vec F) -> Scalar)) :=
-  (Forall (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : half * t = fnat K n * r + s) (x y : Vec F) -> |q n t x y| <= powered K (inv r * c r) (N s) n * N (half * t)) ;
+  (Forall (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : t = fnat K n * r + (s + s)) (x y : Vec F) -> |q n t x y| <= powered K (inv r * c r) (N s) n * N s) ;
 # Example: q(n)(t, x, y) = (-1)^n e^(-t) and p = q(0). Counterexample: q(n)(t, x, y) = t for each n.
 abbrevFm IsDerivedInTime (p : (Pi (t : Scalar) (x y : Vec F) -> Scalar)) (q : (Pi (n : Nat) (t : Scalar) (x y : Vec F) -> Scalar)) :=
   (Both (Forall (t : Scalar) (x y : Vec F) -> q zero t x y = p t x y) (Forall (x y : Vec F) -> AreTimeDerivatives K (fn (n : Nat) (t : Scalar) => q n t x y))) ;
@@ -100,19 +100,23 @@ Schema row_products_near (u v : (Pi (t : Scalar) (x : Vec F) -> Vec E)) (fu : Is
 Section (c : (Pi (r : Scalar) -> Scalar)) (c0 : (Forall (r : Scalar) (r0 : 0 < r) -> 0 <= c r)) (k : (Pi (t : Scalar) (x : Vec F) -> Vec E)) (f : IsNearFamily K E F T k) (kn : (Pi (n : Nat) (t : Scalar) (x : Vec F) -> Vec E)) (de : AreDerivedRows K E F T c k kn)
   (N : (Pi (r : Scalar) -> Scalar)) (size : (Forall (s : Scalar) (s0 : 0 < s) (x : Vec F) -> |(k s) x|_E <= N s)) ;
 let qn := (fn (n : Nat) (t : Scalar) (x y : Vec F) => g (((kn n) (half * t)) x) ((k (half * t)) y)) ;
-Schema halved_time_split_positive (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : half * t = fnat K n * r + s) : 0 < half * t :=
-  (flt_le_trans s0 (fle_trans (fle_of_sub (transport (z. 0 <= z) (calc fnat K n * r = fnat K n * r + s - s by algebra) (fmul_nonneg fnat_nonneg (fst r0)))) (fle_of_eq (eq_sym e)))) ;
-Schema kernel_derivative_size (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : half * t = fnat K n * r + s) (x y : Vec F) : |qn n t x y| <= powered K (inv r * c r) (N s) n * N (half * t) :=
-  (powered_product_grows (fmul_nonneg (fst (finv_pos r0)) (c0 r r0)) norm_nonneg norm_nonneg (size s s0 x)
-    (size (half * t) (halved_time_split_positive ig sy c0 f de size r0 s0 e) y)
-    (fle_trans (form_abs_below ig) (fmul_le_right (norm_nonneg ((k (half * t)) y))
-      (transport (z. |((kn n) z) x|_E <= powered K (inv r * c r) (|(k s) x|_E) n) (eq_sym e) ((snd (snd de)) n r s r0 s0 x))))) ;
+Schema time_split_positive (n : Nat) (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : 0 < fnat K n * r + s :=
+  (flt_le_trans s0 (fle_of_sub (transport (z. 0 <= z) (calc fnat K n * r = fnat K n * r + s - s by algebra) (fmul_nonneg fnat_nonneg (fst r0))))) ;
+# The times t/2 and t/2 of the two rows are moved to n r + s and s.
+Schema derivative_balanced (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : t = fnat K n * r + (s + s)) (x y : Vec F) : qn n t x y = g ((kn n (fnat K n * r + s)) x) ((k s) y) :=
+  ((fn (t0 : 0 < half * t) => (pair_by_sum K E (x. y. g x y) ig T sy (fn (z : Scalar) => ((kn n) z) x) (fn (z : Scalar) => (k z) y) ((fst ((snd (fst de)) n)) x) ((fst f) y) (half * t) (half * t) (fnat K n * r + s) s t0 t0 (time_split_positive ig sy c0 f de size n r0 s0) s0
+      (eq_trans (fhalf_sum t) (eq_trans e (calc fnat K n * r + (s + s) = fnat K n * r + s + s by algebra)))))
+    (fhalf_of_pos (transport (z. 0 < z) (eq_sym e) (time_split_positive ig sy c0 f de size n r0 (fadd_pos_right (fst s0) s0))))) ;
+Schema kernel_derivative_size (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : t = fnat K n * r + (s + s)) (x y : Vec F) : |qn n t x y| <= powered K (inv r * c r) (N s) n * N s :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (derivative_balanced ig sy c0 f de size r0 s0 e x y)))
+    (powered_product_grows (fmul_nonneg (fst (finv_pos r0)) (c0 r r0)) norm_nonneg norm_nonneg (size s s0 x) (size s s0 y)
+      (fle_trans (form_abs_below ig) (fmul_le_right (norm_nonneg ((k s) y)) ((snd (snd de)) n r s r0 s0 x))))) ;
 Schema derivative_kernels_slopes (x y : Vec F) : AreTimeDerivatives K (fn (n : Nat) (t : Scalar) => qn n t x y) :=
   (pair_derivatives K E (x. y. g x y) ig T sy (fn (n : Nat) (s : Scalar) => ((kn n) s) x) (fn (s : Scalar) => (k s) y) (fn (n : Nat) => (fst ((snd (fst de)) n)) x) ((fst f) y) ((fst (snd de)) x)) ;
 Schema derivative_kernels_near (n : Nat) : IsContinuousKernel K F (fn (t : Scalar) (x y : Vec F) => qn n t x y) := (row_products_near ig sy ((snd (fst de)) n) f) ;
 Schema derivative_kernels_start (t : Scalar) (x y : Vec F) : qn zero t x y = g ((k (half * t)) x) ((k (half * t)) y) := (eq_map (z. g z ((k (half * t)) y)) ((fst (fst de)) (half * t) x)) ;
 Schema derivative_kernels_all_near : (Forall (n : Nat) -> IsContinuousKernel K F (fn (t : Scalar) (x y : Vec F) => qn n t x y)) := (fn (n : Nat) => (derivative_kernels_near ig sy c0 f de size)) ;
-Schema derivative_kernels_size : HasDerivativeBound K F c N qn := (fn (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : half * t = fnat K n * r + s) (x y : Vec F) => (kernel_derivative_size ig sy c0 f de size r0 s0 e)) ;
+Schema derivative_kernels_size : HasDerivativeBound K F c N qn := (fn (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : t = fnat K n * r + (s + s)) (x y : Vec F) => (kernel_derivative_size ig sy c0 f de size r0 s0 e)) ;
 Schema derivative_kernels_first : IsDerivedInTime K F (fn (t : Scalar) (x y : Vec F) => g ((k (half * t)) x) ((k (half * t)) y)) qn := (both (fn (t : Scalar) (x y : Vec F) => (derivative_kernels_start ig sy c0 f de size)) (fn (x y : Vec F) => (derivative_kernels_slopes ig sy c0 f de size))) ;
 Schema derivative_kernels_second : IsRegularSequence K F c N qn := (both (derivative_kernels_all_near ig sy c0 f de size) (derivative_kernels_size ig sy c0 f de size)) ;
 Schema derivatives_from_rows : HasTimeDerivatives K F c N (fn (t : Scalar) (x y : Vec F) => g ((k (half * t)) x) ((k (half * t)) y)) :=
