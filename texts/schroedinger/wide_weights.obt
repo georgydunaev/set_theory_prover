@@ -72,7 +72,7 @@ Schema wide_weight_holds : IsWideWeight K E (x. y. g x y) D F V rho (fn (t : Sca
         (transport (z. g (row x (half * s + half * s + (half * s + half * s))) (row y ((t - s - half * s) + half * s)) <= N * g (row x z) (row y z)) (whole_time_split em complete ig act w pos kV kh av bt syP t s)
           (wide_in_parts em complete ig act w pos kV kh av bt syP (fhalf_of_pos s0) (rest_time_nonneg em complete ig act w pos kV kh av bt syP s0 l) x y))))) ;
 End ;
-Section (near : MovesLittle K E F V) (a : (el (vecs F))) ;
+Section (near : MovesRowsLittle K E F V) (a : (el (vecs F))) ;
 let step h := (-_F (scaled F h a)) ;
 Schema small_steps (f : Vec E) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (l : |h| <= r) -> |(V (step h)) f -_E f|_E <= e)) :=
   (exists_elim (r. hr. (exists_elim (n. hn. (exists_intro n (both (fst hn) (fn (h : Scalar) (l : |h| <= n) =>
