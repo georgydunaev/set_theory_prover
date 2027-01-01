@@ -32,6 +32,15 @@ Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema linear_sum_next (F : Fun K E E) (l : IsLinear K E E F) (c : Scalar) (zs : (Pi (j : Nat) -> Vec E)) (k : Nat) : F (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) (succ k)) =_E F (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) k) +_E c \Scaling_E (F (zs k)) :=
   (eq_trans ((fst l) (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) k) (c \Scaling_E (zs k))) (eq_map (z. F (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) k) +_E z) ((snd l) c (zs k)))) ;
+Schema turned_slope_at (F W : Fun K E E) (u : IsTurn K E F W) (T : TimeFamily K E) (y z t : Vec E) (k : HasSlope0 K E T (W y) t) (e : F t =_E z) : HasSlope0 K E (turned K E F W T) y z :=
+  (transport (z. HasSlope0 K E (turned K E F W T) y z) e (transport (y. HasSlope0 K E (turned K E F W T) y (F t)) ((fst (fst (snd u))) y) (turned_slope u k))) ;
+Schema turned_as_given (F W : Fun K E E) (u : IsTurn K E F W) (T : TimeFamily K E) (A : TimeFamily K E) (t : Scalar) (e : (Forall (y : Vec E) -> ((turned K E F W T) t) y =_E (A t) y)) (x : Vec E) : F ((T t) x) =_E (A t) (F x) := (eq_trans (eq_map (z. F ((T t) z)) (eq_sym ((snd (fst (snd u))) x))) (e (F x))) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (F W : Operator E) (u : IsUnitaryBetween E (overOwn E) F W) ;
+open inner_signs E ;
+let H := (normedFrom E n nq) ;
+Schema unitary_slope_at (T : (Pi (t : Real) -> Operator E)) (y z t : Vec) (k : (slopeGraph E n nq T) (W y) t) (e : F t = z) : (slopeGraph E n nq (seenThrough E F W T)) y z := (turned_slope_at Reals H F W (unitary_turn E n nq F W u) T y z t k e) ;
 End ;
 
 Section (Z : ComplexField) ;
@@ -103,9 +112,53 @@ Schema next_sum_related (k : Nat) (o : Holds k) : (R ((Sum ((mulReal Z X (upTo k
   (sums ((mulReal Z X (upTo k)) g) (Next k) (fst o) (next_slope_in em complete w p l s cc un uc pr u nq a8 i8 is jz k) (F (total k)) ((-(half * half)) \Scaling_H (F (zs k))) (snd o) (next_slope_class em complete w p l s cc un uc pr u nq a8 i8 is jz k)) ;
 Schema next_sum_class (k : Nat) (o : Holds k) : Holds (succ k) :=
   (transport (z. Both (InL2 ((mulReal Z X (upTo (succ k))) g)) (R ((mulReal Z X (upTo (succ k))) g) z)) (eq_sym (image_of_next em complete w p l s cc un uc pr u nq a8 i8 is jz k))
-    (class_by_same em complete w p l s cc un uc pr u nq a8 i8 is jz (next_sum_in em complete w p l s cc un uc pr u nq a8 i8 is jz k o) (fn (x : X) => quarter_sum_at em complete w p l s cc un uc pr u nq a8 i8 is jz k x) (next_sum_related em complete w p l s cc un uc pr u nq a8 i8 is jz k o))) ;
+    (class_by_same em complete w p l s cc un uc pr u nq a8 i8 is jz (next_sum_in em complete w p l s cc un uc pr u a8 i8 is jz o) (fn (x : X) => quarter_sum_at em complete w p l s cc un uc pr u nq a8 i8 is jz k x) (next_sum_related em complete w p l s cc un uc pr u a8 i8 is jz o))) ;
 # F(-(z(0) + ... + z(k - 1))/4) is the class of u (c(0)^2 + ... + c(k - 1)^2)/4, if F z(j) is that of -c(j)^2 u
-Schema sum_of_slopes_class (k : Nat) : Holds k := (nat_rec (k. Holds k) (empty_sum_class em complete w p l s cc un uc pr u nq a8 i8 is jz) (k. o. next_sum_class em complete w p l s cc un uc pr u nq a8 i8 is jz k o) k) ;
+Schema sum_of_slopes_class (k : Nat) : Holds k := (nat_rec (k. Holds k) (empty_sum_class em complete w p l s cc un uc pr u nq a8 i8 is jz) (k. o. next_sum_class em complete w p l s cc un uc pr u a8 i8 is jz o) k) ;
+End ;
+End ;
+
+Section (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : NumFun (cf_reals Z) X) -> prop)) (I : (Pi (f : NumFun (cf_reals Z) X) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (q : (SpaceLaws Z G m B Q)) (V : (NumFun (cf_reals Z) X))
+  (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (F : (Map G G)) ;
+open scalar_signs (cf_reals Z) ;
+# T(t) x = x - t z + o(t) for some z, where F z is the class of max(0, N - |V|) V g.
+# Example: F = 1, T(t) the multiplication by e^(-t V) for V >= 0, and x the class of max(0, N - V) g.
+# Counterexample: F = 1 and T(t) = 1, if max(0, N - V) V g is not 0.
+abbrevFm HasClassSlope (T : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (N : Scalar) (g : (ComplexFun Z X)) (x : (el G)) := (Exists (z : (el G)) * (Both ((slopeGraph (mkInnerProductSpace Z G m B Q q) n nq T) x z)
+  (Both ((IsL2 Z X L I rpart ipart) ((mulReal Z X (fn (x : X) => ((cut (cf_reals Z) N (V x)) * (V x)))) g)) ((R ((mulReal Z X (fn (x : X) => ((cut (cf_reals Z) N (V x)) * (V x)))) g)) (F z))))) ;
+# The same for each N >= 0, each g of L^2 and each x such that F x is the class of max(0, N - |V|) g.
+# Example and counterexample: as for HasClassSlope.
+abbrevFm HasClassSlopes (T : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) := (Forall (N : Scalar) (N0 : 0 <= N) (g : (ComplexFun Z X)) (a8 : ((IsL2 Z X L I rpart ipart) g)) (x : (el G)) (jx : ((R ((mulReal Z X (fn (x : X) => (cut (cf_reals Z) N (V x)))) g)) (F x))) ->
+  HasClassSlope Z X L I rpart ipart G m B Q R q V n nq F T N g x) ;
+End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+  (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R))
+  (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) (q : (SpaceLaws Z G m B Q)) ;
+open l2_signs Z X L I rpart ipart ;
+open normed_signs (cf_reals Z) ;
+open complex_signs Z ;
+let K := (cf_reals Z) ;
+let Gr := (fst (snd l)) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+let real c v := ((m ((cf_real Z) c)) v) ;
+Section (F W : (Map G G)) (u : IsUnitaryBetween Space (overOwn Space) F W) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (V : (NumFun (cf_reals Z) X)) (T : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) ;
+let H := (normedFrom Space n nq) ;
+let P N := (mulReal Z X (fn (x : X) => cut K N (V x) * V x)) ;
+Schema class_slope_intro (N : Scalar) (g : Fun) (x z : (el G)) (k : HasSlope0 K H T x z) (i : Both (InL2 ((P N) g)) (R ((P N) g) (F z))) : HasClassSlope Z X L I rpart ipart G m B Q R q V n nq F T N g x :=
+  (exists_intro z (both k i)) ;
+Schema class_slope_value (N : Scalar) (g : Fun) (z t : (el G)) (i : Both (InL2 ((P N) g)) (R ((P N) g) (F t))) (iz : (R ((P N) g) z)) : Id (el G) (F t) z := (l2_vectors_equal l s (fst i) (snd i) (fst i) iz (same_everywhere w (fn (x : X) => refl))) ;
+Schema slope_moved (y z t : (el G)) (k : (slopeGraph Space n nq T) (W y) t) (e : Id (el G) (F t) z) : (slopeGraph Space n nq (seenThrough Space F W T)) y z := (unitary_slope_at Space n nq F W u T y z t k e) ;
+Schema slope_from_class (N : Scalar) (g : Fun) (y z : (el G)) (iz : (R ((P N) g) z)) (k : HasClassSlope Z X L I rpart ipart G m B Q R q V n nq F T N g (W y)) : (slopeGraph Space n nq (seenThrough Space F W T)) y z :=
+  (exists_elim (t. i. (slope_moved em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q F W u n nq V T y z t (fst i) (class_slope_value em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q F W u n nq V T N g z t (snd i) iz))) k) ;
+Schema seen_class (f : Fun) (y : (el G)) (i : (R f y)) : (R f (F (W y))) := (transport (z. (R f z)) (eq_sym (inverse_before u y)) i) ;
+let Cut N := (mulReal Z X (fn (x : X) => cut K N (V x))) ;
+Schema slope_for_cut (k : HasClassSlopes Z X L I rpart ipart G m B Q R q V n nq F T) (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (y z : (el G)) (iy : (R ((Cut N) g) y)) (iz : (R ((P N) g) z)) : (slopeGraph Space n nq (seenThrough Space F W T)) y z :=
+  (slope_from_class em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q F W u n nq V T N g y z iz (k N N0 g a8 (W y) (seen_class em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q F W u n nq V T ((Cut N) g) y iy))) ;
+Schema slopes_from_classes (k : HasClassSlopes Z X L I rpart ipart G m B Q R q V n nq F T) : IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq (seenThrough Space F W T) := (fn (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (y z : (el G)) (iy : (R ((Cut N) g) y)) (iz : (R ((P N) g) z)) => slope_for_cut em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q F W u n nq V T k N N0 g a8 y z iy iz) ;
 End ;
 End ;
 
@@ -167,19 +220,38 @@ Schema product_slope_on_cut : HasSlope0 K H (familyProduct Space n nq D r) x tot
   (several_directions_extend em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h x (fn (j : Nat) => (-(half * half)) \Scaling_H (zs j)) (fn (j : Nat) => direction_slope em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv j g a8 x (zs j) jx (jz j)) r) ;
 Schema product_slope_class : Both (InL2 ((mulReal Z X (fn (x : X) => cut K N ((V r) x) * (V r) x)) g)) (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x) * (V r) x)) g) (F total)) :=
   (sum_of_slopes_class em Z complete X Bump I w rpart ipart join p l G m B Q R s cp un uc pr q F W u n nq c (V r) N g a8 (cut_in em complete w p cp un uc pr l s co (quarter_squares_measurable em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu r) N0 a8) (fn (j : Nat) => square_factor_in em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv j g a8) zs jz r) ;
+Schema slope_with_class : HasClassSlope Z X Bump I rpart ipart G m B Q R q (V r) n nq F (familyProduct Space n nq D r) N g x :=
+  (class_slope_intro em complete w p l s cp un uc pr u (product_slope_on_cut em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz x jx) (product_slope_class em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz x jx)) ;
 End ;
 End ;
 Section (uv : (UniqueChoice (el G) (el G))) (cg : CountableChoice (el G)) ;
 let T := (familyProduct Space n nq D r) ;
-let Seen := (turned K H F W (familyProduct Space n nq D r)) ;
+let Seen := (seenThrough Space F W (familyProduct Space n nq D r)) ;
+Schema found_gives_slope (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (x : (el G)) (jx : (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) (F x)))
+  (k : (Exists (zs : (Pi (j : Nat) -> (el G))) * (Forall (j : Nat) -> (R ((mulReal Z X (fn (x : X) => (-((c j) x * (c j) x)) * cut K N ((V r) x))) g) (F (zs j)))))) : HasClassSlope Z X Bump I rpart ipart G m B Q R q (V r) n nq F (familyProduct Space n nq D r) N g x :=
+  (exists_elim (zs. jz. (slope_with_class em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz x jx)) k) ;
+Schema class_slope_found (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (x : (el G)) (jx : (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) (F x))) : HasClassSlope Z X Bump I rpart ipart G m B Q R q (V r) n nq F (familyProduct Space n nq D r) N g x :=
+  (found_gives_slope em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg N N0 g a8 x jx (slopes_found em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv cg g a8)) ;
 # The family F T(t) F^-1 has the slope -V u at the class of each u = max(0, N - V) g.
 Schema heat_slope_on_cuts : IsSlopeOnCuts Z X Bump I rpart ipart G m B Q R q (V r) n nq Seen :=
-  (fn (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (y z : (el G)) (iy : (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) y)) (iz : (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x) * (V r) x)) g) z)) =>
-    (exists_elim (zs. jz. (transport (z. HasSlope0 K H Seen y z) (l2_vectors_equal l s (fst (product_slope_class em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz (W y) (transport (z. (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) z)) (eq_sym (inverse_before u y)) iy)))
-         (snd (product_slope_class em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz (W y) (transport (z. (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) z)) (eq_sym (inverse_before u y)) iy))) (fst (product_slope_class em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz (W y) (transport (z. (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) z)) (eq_sym (inverse_before u y)) iy))) iz (same_everywhere w (fn (x : X) => refl)))
-       (transport (y. HasSlope0 K H Seen y (F (nat_rec (j. (el G)) (gzero G) (j. sum. (gadd G sum ((-(half * half)) \Scaling_H (zs j)))) r))) (inverse_before u y)
-         (turned_slope (unitary_turn Space n nq F W u) (product_slope_on_cut em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv g a8 zs jz (W y) (transport (z. (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) z)) (eq_sym (inverse_before u y)) iy))))))
-      (slopes_found em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu N N0 uv cg g a8))) ;
+  (slopes_from_classes em complete w p l s cp un uc pr u (fn (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (x : (el G)) (jx : (R ((mulReal Z X (fn (x : X) => cut K N ((V r) x))) g) (F x))) => class_slope_found em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg N N0 g a8 x jx)) ;
+Section (cn : CountableChoice (Path (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq))) (ut : (UniqueChoice (Sigma (y : (rel (ring (cf_reals Z)))) * (el G)) (el G))) ;
+let HL := (several_heat_like em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h r) ;
+let VM := (quarter_squares_measurable em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu r) ;
+Schema seen_heat_semigroup : IsHeatSemigroup Space n nq Seen := (heat_like_generated Space n nq Seen em hE cn ut (turned_heat_like Space n nq F W u T HL)) ;
+# x is in the domain of the operator A of T exactly if V F x is in L^2, and F A x = V F x.
+Schema heat_operator_seen (x z : (el G)) : Both (Forall (g : (slopeGraph Space n nq T) x z) -> ((MultiplierGraph em Z (fst hE) X Bump I w rpart ipart join p cp un uc (bump_products K E) l G m B Q R s (V r)) (F x)) (F z))
+    (Forall (g : ((MultiplierGraph em Z (fst hE) X Bump I w rpart ipart join p cp un uc (bump_products K E) l G m B Q R s (V r)) (F x)) (F z)) -> (slopeGraph Space n nq T) x z) :=
+  (both (fn (g : (slopeGraph Space n nq T) x z) => (fst (generator_from_cuts em Z complete X Bump I w rpart ipart join p l G m B Q R s cp un uc pr q co (V r) VM n nq Seen (seen_heat_semigroup em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg cn ut) (heat_slope_on_cuts em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg) (F x) (F z))) (seen_slope Space n nq F W u T x z g))
+    (fn (g : ((MultiplierGraph em Z (fst hE) X Bump I w rpart ipart join p cp un uc (bump_products K E) l G m B Q R s (V r)) (F x)) (F z)) => (seen_slope_back Space n nq F W u T x z ((snd (generator_from_cuts em Z complete X Bump I w rpart ipart join p l G m B Q R s cp un uc pr q co (V r) VM n nq Seen (seen_heat_semigroup em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg cn ut) (heat_slope_on_cuts em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg) (F x) (F z))) g)))) ;
+Section (Xp : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ex : IsRealExponential (cf_reals Z) Xp) (A : (Pi (h : (rel (ring (cf_reals Z)))) -> (Map G G))) (jA : (IsPotentialSemigroup Z X Bump I rpart ipart G R (V r) Xp A)) ;
+Schema quarter_semigroup : IsHeatSemigroup Space n nq A := (heat_like_generated Space n nq A em hE cn ut (potential_heat_like em complete w p l s cp un uc pr co VM (fn (x : X) => quarter_squares_nonneg K (fn (j : Nat) => (c j) x) r) ex nq jA hE)) ;
+Schema quarter_slopes : IsSlopeOnCuts Z X Bump I rpart ipart G m B Q R q (V r) n nq A := (potential_slope_on_cuts em complete w p l s cp un uc pr co VM (fn (x : X) => quarter_squares_nonneg K (fn (j : Nat) => (c j) x) r) ex nq jA uv) ;
+# F T(t) x is the product of e^(-t V) with F x.
+Schema heat_seen_multiplies (t : Scalar) (t0 : 0 <= t) (x : (el G)) : Id (el G) (F ((T t) x)) ((A t) (F x)) :=
+  (eq_trans (eq_map (z. F ((T t) z)) (eq_sym (inverse_after u x))) (cuts_determine em Z complete X Bump I w rpart ipart join p l G m B Q R s cp un uc pr q co (V r) VM n nq Seen A (seen_heat_semigroup em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg cn ut) (quarter_semigroup em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg cn ut Xp ex A jA) (heat_slope_on_cuts em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg) (quarter_slopes em Z rpart ipart join p E I w ti cp un uc G m B Q R s q l a hE n nq d i J v cc cl ux uq up D h F W u c co mc r S S0 o Co Si cs Ne Ne0 er sb mC Wv law mu uv cg cn ut Xp ex A jA) hE ut t t0 (F x))) ;
+End ;
+End ;
 End ;
 End ;
 End ;
