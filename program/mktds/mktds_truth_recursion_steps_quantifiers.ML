@@ -1,5 +1,5 @@
-(* program/mktds/mktds_truth_recursion_steps_quantifiers.ML: programs that go from a formula d to "for some y, d" and "for all y, d": from a proof that the truth
-   formula of a level says of d what d says, for a list of values, a proof of the same for the formula with the quantifier. Untrusted: every theorem is a
+(* program/mktds/mktds_truth_recursion_steps_quantifiers.ML: programs that go from a formula d to "for some y, d" and "for all y, d": from a proof that the
+   truth formula of a level says of d what d says, for a list of values, a proof of the same for the formula with the quantifier. Untrusted: every theorem is a
    value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md.
 
    The proof for d is there for each list, since the list is a variable. So the longer list, with the value y for the name of y, can be put for it. *)
@@ -47,7 +47,8 @@ struct
         val th = two_cases first (fn e => orI1 other e) (fn no => orI2 first (absent hp vp [set_of hp, by_cases cu, by_cases cv]))
         val t = MKTDSTruthPrefixInstances.term_of [tu, tv] w
       in allInI u S.terms_ (allInI v S.terms_ (A.into_class (w, S.terms_) (is_set sets w) (fn goal =>
-           andIs [t, absent (F.name_of F.n_) F.n_ [no_u, no_v], MKTDSExtensionArithmetic.renamed_to (List.nth (conjuncts goal, 2)) (allInI p Fr.parameters th)]))) end
+           andIs [t, absent (F.name_of F.n_) F.n_ [no_u, no_v],
+             MKTDSExtensionArithmetic.renamed_to (List.nth (conjuncts goal, 2)) (allInI p Fr.parameters th)]))) end
     fun pair_term (h1, h2) = allInE (allInE (MKTDSArithmeticLaws.renamed pairs_are_truth_terms) h1) h2
     (* |- the list e with the value y for y is a term, from |- y in object_names and |- e in truth_terms *)
     fun longer_term hy he = pair_term (pair_term (LM.quotation_is_truth_term (LM.name_tree hy), LM.variable_is_truth_term hy), he)
