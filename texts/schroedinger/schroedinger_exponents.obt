@@ -65,9 +65,9 @@ Schema factor_here : 0 <= L := (power_factor_nonneg em ex complete i po v cc un 
 Schema root_back (s : Scalar) (s0 : 0 <= s) : pw (pw s (inv c)) c = s := (eq_trans (power_of_power em ex po s0 (finv_pos c0) c0) (eq_trans (eq_map (z. pw s z) (finv_left (fpos_ne_zero c0))) (power_one em ex po s0))) ;
 Schema whole_factor_nonneg : 0 <= pw D (inv c) * L := (fmul_nonneg (real_power_nonneg em ex po (growth_here bd jc co ex po t0) (finv_pos c0)) (factor_here bd jc co ex po t0 c0)) ;
 Schema bound_is_root (z : Vec F) : pw ((pw D (inv c) * L) * (gauss (t * c)) z) c = D * (gauss t) z :=
-  (eq_trans (eq_map (y. pw y c) (eq_trans (calc (pw D (inv c) * L) * (gauss (t * c)) z = pw D (inv c) * (L * (gauss (t * c)) z) by algebra) (eq_trans (eq_map (y. pw D (inv c) * y) (eq_sym (gauss_power em ex complete i po v cc un uc ja t0 c0 n z)))
-      (eq_sym (real_power_of_product em ex po (growth_here bd jc co ex po t0) (gauss_above_zero em complete i v cc un uc cn ux ja t0) (finv_pos c0))))))
-    (root_back bd jc co ex po t0 c0 (fmul_nonneg (growth_here bd jc co ex po t0) (gauss_above_zero em complete i v cc un uc cn ux ja t0)))) ;
+  (eq_trans (eq_map (y. pw y c) (eq_trans (calc (pw D (inv c) * L) * (gauss (t * c)) z = pw D (inv c) * (L * (gauss (t * c)) z) by algebra) (eq_trans (eq_map (y. pw D (inv c) * y) (eq_sym (gauss_power em ex complete i po v cc un uc ja t0 c0 z)))
+      (eq_sym (real_power_of_product em ex po (growth_here bd jc co ex po t0) (gauss_above_zero em K complete d i I v cc un uc cn ux a ja n t t0 z) (finv_pos c0))))))
+    (root_back bd jc co ex po t0 c0 (fmul_nonneg (growth_here bd jc co ex po t0) (gauss_above_zero em K complete d i I v cc un uc cn ux a ja n t t0 z)))) ;
 Schema whole_factor_power : pw (pw D (inv c) * L) c = D * N := (eq_trans (real_power_of_product em ex po (real_power_nonneg em ex po (growth_here bd jc co ex po t0) (finv_pos c0)) (factor_here bd jc co ex po t0 c0) c0) (eq_map2 (y. z. y * z) (root_back bd jc co ex po t0 c0 (growth_here bd jc co ex po t0)) (heat_norm_is_root em ex complete i po v cc un uc ja t0 c0 n))) ;
 # See the head of the file. The exponent q is 1/b, and p is 1/a'.
 Schema evolution_between (a' b A : Scalar) (b0 : 0 <= b) (a1 : a' <= 1) (c1 : c <= 1) (e : c + a' = 1 + b) (f : NumFun K (Vec F)) (mf : IsMeasurable K (Vec F) Bump Whole f) (nf : IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple (cn n) un (ux n) (bump_products K F) constants a' (fn (y : Vec F) => |f y|) A) :
