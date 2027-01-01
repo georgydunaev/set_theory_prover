@@ -63,11 +63,11 @@ Schema number_step_multiple (c h a0 a1 a' B : Scalar) (s : IsNumberStep K h a0 a
 Schema step_rewritten (h a0 a1 a' b0 b1 b' B : Scalar) (s : IsNumberStep K h a0 a1 a' B) (e0 : a0 = b0) (e1 : a1 = b1) (e2 : a' = b') : IsNumberStep K h b0 b1 b' B :=
   (transport (z. IsNumberStep K h z b1 b' B) e0 (transport (z. IsNumberStep K h a0 z b' B) e1 (transport (z. IsNumberStep K h a0 a1 z B) e2 s))) ;
 # ---- the slopes of 1/t and of a square root ----
-Schema inverse_gap (t h u v : Scalar) (e : u * t = 1) (e1 : v * (t + h) = 1) : v - u = -(h * (u * v)) :=
+Schema step_inverse_gap (t h u v : Scalar) (e : u * t = 1) (e1 : v * (t + h) = 1) : v - u = -(h * (u * v)) :=
   (eq_trans (eq_trans (calc v - u = v * 1 - u * 1 by algebra) (eq_trans (eq_map (z. v * z - u * 1) (eq_sym e)) (eq_map (z. v * (u * t) - u * z) (eq_sym e1)))) (calc v * (u * t) - u * (v * (t + h)) = -(h * (u * v)) by algebra)) ;
 Schema inverse_error (t h u v : Scalar) (e : u * t = 1) (e1 : v * (t + h) = 1) : v - u - h * (-(u * u)) = (h * h) * (u * (u * v)) :=
-  (eq_trans (eq_map (z. z - h * (-(u * u))) (inverse_gap e e1)) (eq_trans (calc -(h * (u * v)) - h * (-(u * u)) = (-(h * u)) * (v - u) by algebra)
-    (eq_trans (eq_map (z. (-(h * u)) * z) (inverse_gap e e1)) (calc (-(h * u)) * (-(h * (u * v))) = (h * h) * (u * (u * v)) by algebra)))) ;
+  (eq_trans (eq_map (z. z - h * (-(u * u))) (step_inverse_gap e e1)) (eq_trans (calc -(h * (u * v)) - h * (-(u * u)) = (-(h * u)) * (v - u) by algebra)
+    (eq_trans (eq_map (z. (-(h * u)) * z) (step_inverse_gap e e1)) (calc (-(h * u)) * (-(h * (u * v))) = (h * h) * (u * (u * v)) by algebra)))) ;
 Schema inverse_number_step (t h u v C : Scalar) (u0 : 0 <= u) (v0 : 0 <= v) (vC : v <= C) (e : u * t = 1) (e1 : v * (t + h) = 1) : IsNumberStep K h u v (-(u * u)) (u + u * u + u * (u * C)) :=
   ((fn (P : 0 <= u * u) => ((fn (Q : 0 <= u * (u * C)) => (both
       (both (fle_trans (fle_of_eq (fabs_of_nonneg u0)) (fle_trans (fle_add_nonneg P) (fle_add_nonneg (u + u * u) Q)))

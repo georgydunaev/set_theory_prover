@@ -1,0 +1,109 @@
+# texts/schroedinger/continuous_start.obt
+# A continuous approximate eigenvector to start from. Let S be a bounded symmetric operator on L^2(E) whose values are the functions x -> <ra(x), v>, with rows ra that are bounded and continuous in x.
+# Then each real number l of the spectrum of S and each e > 0 have a vector v not 0 with |S v - l v|^2 <= e^2 |v|^2, such that v and S v - l v are classes of bounded continuous functions.
+# For the cut-offs of averaged_localization.obt. A step to the theorem on the spectra of the subsystems in chapter 5 of the author's thesis on Schroedinger operators (#19).
+#
+#   HasGoodParts       the real and the imaginary part of a complex function are continuous and at most C
+#   good_row_values    x -> <ra(x), v> has good parts
+#   start_vector       a class v of a function with Lipschitz parts that vanish far away, |S v - l v| <= e |v|
+#   continuous_start   the statement
+use "averaged_localization.obt" ;
+use "spectrum_dense.obt" ;
+use "heat_hilbert.obt" ;
+use "l2_order_values.obt" ;
+use "heat_kernel_slopes.obt" ;
+use "../functional_analysis/real_form.obt" ;
+use "../functional_analysis/real_multiples.obt" ;
+use "../integration/l2_point_limits.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema size_of_gap_below (x y l A C : Scalar) (a : |x| <= A) (c : |y| <= C) : |x + (-(l * y))| <= A + |l| * C :=
+  (fle_trans (fabs_triangle K x (-(l * y))) (fle_add_both a (fle_trans (fle_of_eq (eq_trans (fabs_neg K (l * y)) (fabs_mul K l y))) (fmul_le (fabs_nonneg K l) c)))) ;
+Section (E H : NormedSpace K) (g(x : (el (vecs H)))(y : (el (vecs H))) : (rel (ring K))) (ig : InnerProductOfNorm K H (x. y. g x y)) (k : (Pi (x : (el (vecs E))) -> (el (vecs H)))) ;
+Schema value_gap_below (x x1 : Vec E) (y : Vec H) : |g (k x) y - g (k x1) y| <= |k x -_H k x1|_H * |y|_H :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (eq_sym (form_left_gap K H (x. y. g x y) ig (k x) (k x1) y)))) (form_abs_below K H (x. y. g x y) ig (k x -_H k x1) y)) ;
+Schema value_small (d e : Scalar) (e0 : 0 < e) (x x1 : Vec E) (y : Vec H) (h : SmallFactor K (|y|_H) (half * e) d) (o : |k x -_H k x1|_H < d) : |g (k x) y - g (k x1) y| < e :=
+  (fle_lt_trans (fle_trans (value_gap_below E H (x. y. g x y) ig k x x1 y) (fle_trans (fmul_le_right (norm_nonneg K H y) (fst o)) (snd (snd h)))) (fhalf_less e0)) ;
+Schema values_of_rows_continuous (kc : IsContinuousMap K E H k) (y : Vec H) : IsContinuousMap K E (fieldNormed K) (fn (x : Vec E) => g (k x) y) :=
+  (fn (x1 : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. h. (exists_elim (c. o. (norm_within_intro K E (fieldNormed K) (fn (x : Vec E) => g (k x) y) x1 e c (fst o)
+      (fn (x : Vec E) (a : |x -_E x1|_E < c) => (value_small E H (x. y. g x y) ig k d e e0 x x1 y h ((snd o) x a))))) (kc x1 d (fst h)))) (small_factor K (|y|_H) (half * e) (norm_nonneg K H y) (fhalf_of_pos e0)))) ;
+Schema values_of_rows_bounded (C : Scalar) (kb : (Forall (x : (el (vecs E))) -> |k x|_H <= C)) (y : Vec H) (x : Vec E) : |g (k x) y| <= C * |y|_H :=
+  (fle_trans (form_abs_below K H (x. y. g x y) ig (k x) y) (fmul_le_right (norm_nonneg K H y) (kb x))) ;
+End ;
+Schema continuous_by_equal_values (E : NormedSpace K) (f h : NumFun K (Vec E)) (e : (Forall (x : Vec E) -> f x = h x)) (c : IsContinuousMap K E (fieldNormed K) f) : IsContinuousMap K E (fieldNormed K) h :=
+  (fn (x1 : Vec E) (r : Scalar) (r0 : 0 < r) => (exists_elim (d. o. (norm_within_intro K E (fieldNormed K) h x1 r d (fst o) (fn (x : Vec E) (a : |x -_E x1|_E < d) => (transport (z. z < r) (eq_map2 (y. z. |y - z|) (e x) (e x1)) ((snd o) x a))))) (c x1 r r0))) ;
+Schema gap_continuous (E : NormedSpace K) (u w : NumFun K (Vec E)) (l : Scalar) (uc : IsContinuousMap K E (fieldNormed K) u) (wc : IsContinuousMap K E (fieldNormed K) w) : IsContinuousMap K E (fieldNormed K) (fn (x : Vec E) => u x + (-(l * w x))) :=
+  (continuous_by_equal_values K E (fn (x : Vec E) => u x + (-l) * w x) (fn (x : Vec E) => u x + (-(l * w x))) (fn (x : Vec E) => (calc u x + (-l) * w x = u x + (-(l * w x)) by algebra)) (parts_sum_continuous K E u (fn (x : Vec E) => (-l) * w x) uc (multiple_continuous K E (-l) w wc))) ;
+End ;
+
+Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (E : NormedSpace (cf_reals Z)) ;
+open normed_signs (cf_reals Z) ;
+# The real and the imaginary part of f are continuous and their size is at most C.
+# Example: f = 1 with C = 1. Counterexample: f(x) = x on the line, for each C.
+abbrevFm HasGoodParts (C : (rel (ring (cf_reals Z)))) (f : (ComplexFun Z (el (vecs E)))) := (Both (Both (Forall (x : Vec E) -> |rpart (f x)| <= C) (Forall (x : Vec E) -> |ipart (f x)| <= C))
+  (Both (IsContinuousMap (cf_reals Z) E (fieldNormed (cf_reals Z)) (fn (x : Vec E) => rpart (f x))) (IsContinuousMap (cf_reals Z) E (fieldNormed (cf_reals Z)) (fn (x : Vec E) => ipart (f x))))) ;
+End ;
+
+Section (em : ExcludedMiddle)
+  (Z : ComplexField)
+  (complete : (SupremumLaw (cf_reals Z)))
+  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
+  (p : (HasRealParts Z rpart ipart join))
+  (E : NormedSpace (cf_reals Z))
+  (J : (Pi (f : (NumFun (cf_reals Z) (el (vecs E)))) -> (rel (ring (cf_reals Z)))))
+  (w : BumpIntegral (cf_reals Z) E J)
+  (cp : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) (el (vecs E))))))
+  (un : (UniqueChoice Nat (rel (ring (cf_reals Z)))))
+  (ux : (UniqueChoice (el (vecs E)) (rel (ring (cf_reals Z)))))
+  (G : AbelianGroup)
+  (m : (Scaling (additive (cf_ring Z)) G))
+  (B : (Form G (additive (cf_ring Z))))
+  (Q : (Map G (additive (ring (cf_reals Z)))))
+  (R : (Pi (f : (ComplexFun Z (el (vecs E)))) (v : (el G)) -> prop))
+  (s : (IsL2Space Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart G m B Q R))
+  (q : (SpaceLaws Z G m B Q))
+  (l : (L2Laws Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart))
+  (n : (Map G (additive (ring (cf_reals Z)))))
+  (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n))
+  (hE : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (uw : UniqueChoice (el G) (el G)) ;
+let K := (cf_reals Z) ;
+let X := (el (vecs E)) ;
+let Bump := (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) ;
+open l2_signs Z (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J rpart ipart ;
+open normed_signs (cf_reals Z) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+let N := (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ;
+let Good C f := (HasGoodParts Z rpart ipart E C f) ;
+let Simple f := (HasSimpleParts Z X Bump rpart ipart f) ;
+let ig := (real_part_form Space rpart ipart join p n nq) ;
+Schema simple_has_good_parts (f : Fun) (a : Simple f) : (Exists (C : Scalar) * Good C f) :=
+  (exists_elim (c1. h1. (exists_elim (c2. h2. (exists_intro (c1 + c2) (both (both (fn (x : X) => fle_trans ((snd h1) x) (fle_add_nonneg K c1 c2 (fst h2))) (fn (x : X) => fle_trans ((snd h2) x) (fle_trans (fle_add_nonneg K c2 c1 (fst h1)) (fle_of_eq (calc c2 + c1 = c1 + c2 by algebra)))))
+      (both (bump_continuous_map K E (fn (x : X) => rpart (f x)) (fst a)) (bump_continuous_map K E (fn (x : X) => ipart (f x)) (snd a)))))) (bump_bounded K E (fn (x : X) => ipart (f x)) (snd a)))) (bump_bounded K E (fn (x : X) => rpart (f x)) (fst a))) ;
+Section (ra : (Pi (x : (el (vecs E))) -> (el G))) (rc : IsContinuousMap (cf_reals Z) E (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ra) (Cr : (rel (ring (cf_reals Z)))) (rb : (Forall (x : (el (vecs E))) -> n (ra x) <= Cr)) ;
+Schema real_row_values_good (v : (el G)) : Both (Forall (x : X) -> |rpart (B (ra x) v)| <= Cr * n v) (IsContinuousMap K E (fieldNormed K) (fn (x : X) => rpart (B (ra x) v))) :=
+  (both (values_of_rows_bounded K E N (x. y. rpart (B x y)) ig ra Cr rb v) (values_of_rows_continuous K E N (x. y. rpart (B x y)) ig ra rc v)) ;
+Schema good_row_values (v : (el G)) : (Exists (C : Scalar) * Good C (fn (x : X) => (B (ra x) v))) :=
+  (exists_elim (c. h. (exists_intro (Cr * n v + Cr * n ((m c) v)) (both
+      (both (fn (x : X) => fle_trans ((fst (real_row_values_good em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw ra rc Cr rb v)) x) (fle_add_nonneg K (Cr * n v) (Cr * n ((m c) v)) (fle_trans (fabs_nonneg K (rpart (B (ra x) ((m c) v)))) ((fst (real_row_values_good em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw ra rc Cr rb ((m c) v))) x))))
+        (fn (x : X) => fle_trans (fle_trans (fle_of_eq (eq_map (z. |z|) (h (ra x) v))) ((fst (real_row_values_good em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw ra rc Cr rb ((m c) v))) x)) (fle_trans (fle_add_nonneg K (Cr * n ((m c) v)) (Cr * n v) (fle_trans (fabs_nonneg K (rpart (B (ra x) v))) ((fst (real_row_values_good em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw ra rc Cr rb v)) x))) (fle_of_eq (calc Cr * n ((m c) v) + Cr * n v = Cr * n v + Cr * n ((m c) v) by algebra)))))
+      (both (snd (real_row_values_good em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw ra rc Cr rb v)) (continuous_by_equal_values K E (fn (x : X) => rpart (B (ra x) ((m c) v))) (fn (x : X) => ipart (B (ra x) v)) (fn (x : X) => eq_sym (h (ra x) v)) (snd (real_row_values_good em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw ra rc Cr rb ((m c) v)))))))) (imaginary_as_real Space rpart ipart join p)) ;
+End ;
+let gapFun a l1 f := ((funSum Z X) a ((funNeg Z X) ((funScale Z X) ((cf_real Z) l1) f))) ;
+Schema scaled_opposite_part (l1 : Scalar) (z : (rel (cf_ring Z))) : Both (rpart (gneg (additive (cf_ring Z)) (rmul (cf_ring Z) ((cf_real Z) l1) z)) = -(l1 * rpart z)) (ipart (gneg (additive (cf_ring Z)) (rmul (cf_ring Z) ((cf_real Z) l1) z)) = -(l1 * ipart z)) :=
+  (both (eq_trans (neg_real_part Z rpart ipart join p (rmul (cf_ring Z) ((cf_real Z) l1) z)) (eq_map (y. -y) (real_times_real_part Z rpart ipart join p l1 z)))
+    (eq_trans (neg_imag_part Z rpart ipart join p (rmul (cf_ring Z) ((cf_real Z) l1) z)) (eq_map (y. -y) (real_times_imag_part Z rpart ipart join p l1 z)))) ;
+Schema gap_parts (a f : Fun) (l1 : Scalar) (x : X) : Both (rpart (gapFun a l1 f x) = rpart (a x) + (-(l1 * rpart (f x)))) (ipart (gapFun a l1 f x) = ipart (a x) + (-(l1 * ipart (f x)))) :=
+  (both (eq_trans (sum_real_part Z rpart ipart join p (a x) (gneg (additive (cf_ring Z)) (rmul (cf_ring Z) ((cf_real Z) l1) (f x)))) (eq_map (y. rpart (a x) + y) (fst (scaled_opposite_part em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw l1 (f x)))))
+    (eq_trans (sum_imag_part Z rpart ipart join p (a x) (gneg (additive (cf_ring Z)) (rmul (cf_ring Z) ((cf_real Z) l1) (f x)))) (eq_map (y. ipart (a x) + y) (snd (scaled_opposite_part em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw l1 (f x)))))) ;
+Schema gap_has_good_parts (a f : Fun) (l1 A C : Scalar) (ga : Good A a) (gf : Good C f) : Good (A + |l1| * C) (gapFun a l1 f) :=
+  (both (both (fn (x : X) => fle_trans (fle_of_eq (eq_map (z. |z|) (fst (gap_parts em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw a f l1 x)))) (size_of_gap_below K (rpart (a x)) (rpart (f x)) l1 A C ((fst (fst ga)) x) ((fst (fst gf)) x)))
+      (fn (x : X) => fle_trans (fle_of_eq (eq_map (z. |z|) (snd (gap_parts em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw a f l1 x)))) (size_of_gap_below K (ipart (a x)) (ipart (f x)) l1 A C ((snd (fst ga)) x) ((snd (fst gf)) x))))
+    (both (continuous_by_equal_values K E (fn (x : X) => rpart (a x) + (-(l1 * rpart (f x)))) (fn (x : X) => rpart (gapFun a l1 f x)) (fn (x : X) => eq_sym (fst (gap_parts em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw a f l1 x))) (gap_continuous K E (fn (x : X) => rpart (a x)) (fn (x : X) => rpart (f x)) l1 (fst (snd ga)) (fst (snd gf))))
+      (continuous_by_equal_values K E (fn (x : X) => ipart (a x) + (-(l1 * ipart (f x)))) (fn (x : X) => ipart (gapFun a l1 f x)) (fn (x : X) => eq_sym (snd (gap_parts em Z complete rpart ipart join p E J w cp un ux G m B Q R s q l n nq hE uw a f l1 x))) (gap_continuous K E (fn (x : X) => ipart (a x)) (fn (x : X) => ipart (f x)) l1 (snd (snd ga)) (snd (snd gf)))))) ;
+Schema gap_class (a f : Fun) (l1 : Scalar) (ain : InL2 a) (fin : InL2 f) (u v : (el G)) (ru : R a u) (rf : R f v) : Both (InL2 (gapFun a l1 f)) (R (gapFun a l1 f) (u -_N l1 \Scaling_N v)) :=
+  (both (difference_in em Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s q a ((funScale Z X) ((cf_real Z) l1) f) ain (multiple_in em Z complete X Bump J w rpart ipart join p l G m B Q R s q cp un ux (bump_products K E) ((cf_real Z) l1) f fin))
+    (difference_class em Z complete X Bump J w rpart ipart join p cp un ux (bump_products K E) l G m B Q R s q a ((funScale Z X) ((cf_real Z) l1) f) ain (multiple_in em Z complete X Bump J w rpart ipart join p l G m B Q R s q cp un ux (bump_products K E) ((cf_real Z) l1) f fin) u (l1 \Scaling_N v) ru
+      (class_of_multiple em Z complete X Bump J w rpart ipart join p l G m B Q R s q cp un ux (bump_products K E) ((cf_real Z) l1) f fin v rf))) ;
+End ;

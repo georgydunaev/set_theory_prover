@@ -32,8 +32,8 @@ Schema near_time_high (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : t + h 
   (fle_trans (fle_add_both (fle_refl t) (fle_trans (fle_trans (fle_abs h) l) (half_below (fst t0)))) (fle_of_eq (twice_as_two t))) ;
 Schema near_time_positive (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : 0 < t + h :=
   (flt_eq (calc half * 0 = 0 by algebra) (eq_trans (calc half * ((1 + 1) * (t + h)) = half * (t + h) + half * (t + h) by algebra) (fhalf_sum (t + h))) (flt_eq (calc 0 = half * 0 by algebra) refl (fmul_pos (fhalf_pos K) (flt_le_trans t0 (near_time_low l))))) ;
-Schema near_inverse_high (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : inv (t + h) <= (1 + 1) * inv t := (inverse_at_most (near_time_positive t0 l) t0 (near_time_low l)) ;
-Schema near_inverse_low (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : inv t <= (1 + 1) * inv (t + h) := (inverse_at_most t0 (near_time_positive t0 l) (near_time_high t0 l)) ;
+Schema near_inverse_high (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : inv (t + h) <= (1 + 1) * inv t := (rate_inverse_at_most (near_time_positive t0 l) t0 (near_time_low l)) ;
+Schema near_inverse_low (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : inv t <= (1 + 1) * inv (t + h) := (rate_inverse_at_most t0 (near_time_positive t0 l) (near_time_high t0 l)) ;
 Schema near_rate_low (t h : Scalar) (t0 : 0 < t) (l : |h| <= half * t) : half * heatRate K t <= heatRate K (t + h) :=
   (fle_trans (fmul_le (fst (fhalf_pos K)) (fmul_le_right (fst (fmul_pos (fhalf_pos K) (fhalf_pos K))) (near_inverse_low t0 l)))
     (fle_of_eq (eq_trans (calc half * (((1 + 1) * inv (t + h)) * (half * half)) = half * (inv (t + h) * (half * half)) + half * (inv (t + h) * (half * half)) by algebra) fhalf_sum))) ;
