@@ -132,6 +132,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema absolute_below_square (a M : Scalar) (h : a * a <= M) : |a| <= 1 + M :=
   (or_elim (l. (fle_trans l (fle_add_nonneg 1 (fle_trans (fsquare_nonneg a) h)))) (l. (fle_trans (fle_trans (calc |a| = |a| * 1 by algebra <= |a| * |a| by fmul_le (fabs_nonneg a) l = a * a by fabs_square) h) (fle_trans (fle_add_nonneg M (fst (fzero_lt_one K))) (fle_of_eq (calc M + 1 = 1 + M by algebra))))) (fle_total (|a|) 1)) ;
+Schema size_regathered (h b d : Scalar) : ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) := (calc ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) by algebra) ;
 Schema scaled_error_form (e a h u : Scalar) : (e * u) - (h * h) * ((-(a * a)) * u) = (e + (h * a) * (h * a)) * u := (calc (e * u) - (h * h) * ((-(a * a)) * u) = (e + (h * a) * (h * a)) * u by algebra) ;
 Schema scaled_error_bound (Ne a h u : Scalar) : Ne * ((h * a) * (h * a)) * |h * a| * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) :=
   (eq_trans (eq_map (z. Ne * ((h * a) * (h * a)) * z * u) (fabs_mul K h a)) (calc Ne * ((h * a) * (h * a)) * (|h| * |a|) * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) by algebra)) ;
@@ -187,12 +188,11 @@ let gapSizeNonneg := (fmul_nonneg (fmul_nonneg (fmul_nonneg Ne0 (fmul_nonneg N0 
 Schema waves_gap_size (h : Scalar) : |secondGap K H Y y z h|_H <= (((h * h) * |h|) * C1) * n v :=
   (waves_second_gap em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q (W h) (W (-h)) g (fn (x : X) => Co (h * a x) + Co (h * a x)) Cut Second (h * h) (law h) a8 y z ((Y h) y) ((Y (-h)) y) iu ik ju jk (hY h y) (hY (-h) y) v jv (((h * h) * |h|) * C1) (fmul_nonneg (fmul_nonneg (fsquare_nonneg h) (fabs_nonneg h)) (fmul_nonneg (fmul_nonneg Ne0 (fmul_nonneg N0 (fadd_nonneg (fst (fzero_lt_one K)) N0))) N0))
     (error_measurable em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0 h) (fn (x : X) => waves_error_bound em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0 h x) uv n nq) ;
-Schema size_regathered (h b d : Scalar) : ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) := (calc ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) by algebra) ;
 # See the head of the file.
 Schema waves_have_second_derivative : HasSecondDerivative K H Y y z :=
   (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (r. Both (0 < r) (Forall (h : Scalar) (o9 : |h| < r) -> |secondGap K H Y y z h|_H <= e * (h * h))) (inv (C1 * n v + 1) * (half * e))
     (both (fmul_pos (finv_pos (fadd_pos_right K (C1 * n v) 1 gapSizeNonneg (fzero_lt_one K))) (fmul_pos (fhalf_pos K) e0))
-      (fn (h : Scalar) (o9 : |h| < inv (C1 * n v + 1) * (half * e)) => (fle_trans (waves_gap_size co mV ma o Ne0 er sb mC law N0 hY a8 iu ik ju jk jv uv nq h) (calc (((h * h) * |h|) * C1) * n v = (h * h) * (|h| * (C1 * n v)) by size_regathered h C1 (n v)
+      (fn (h : Scalar) (o9 : |h| < inv (C1 * n v + 1) * (half * e)) => (fle_trans (waves_gap_size co mV ma o Ne0 er sb mC law N0 hY a8 iu ik ju jk jv uv nq h) (calc (((h * h) * |h|) * C1) * n v = (h * h) * (|h| * (C1 * n v)) by size_regathered K h C1 (n v)
           <= (h * h) * e by fmul_le (fsquare_nonneg h) (fst (small_product_below K (|h|) (C1 * n v) e gapSizeNonneg (fabs_nonneg h) (fst o9) e0)) = e * (h * h) by algebra)))))) ;
 End ;
 End ;
