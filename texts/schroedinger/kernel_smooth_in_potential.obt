@@ -64,7 +64,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (W :
 open normed_signs K ;
 Schema taylor_bound_from_near (top0 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) -> 0 <= b k * (c * Top S))) (top1 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> b k * (c * f w0) <= b k * (c * Top S)))
     (near : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (w0 +_W w) - P w| <= powered K (|w|_W) (b k * (c * f w0)) k)))) : HasTaylorBound K W (fieldNormed K) (fn (S : Scalar) (k : Nat) => b k * (c * Top S)) f :=
-  (fn (S : Scalar) (S0 : 0 <= S) (k : Nat) => (both (top0 S S0 k) (fn (w0 : Vec W) (l : |w0|_W <= S) => (exists_elim (P. i. (exists_intro (P. Both (HasDegreeBelow (vecs W) (vecs (fieldNormed K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (w0 +_W w) - P w| <= powered K (|w|_W) (b k * (c * Top S)) k)) P
+  (fn (S : Scalar) (S0 : 0 <= S) (k : Nat) => (both (top0 S S0 k) (fn (w0 : Vec W) (l : |w0|_W <= S) => (exists_elim (P. i. (exists_intro P
       (both (fst i) (fn (w : Vec W) (l1 : |w|_W <= 1) => (fle_trans ((snd i) w l1) (powered_start_larger em complete (norm_nonneg w) (top1 S S0 k w0 l) k))))))
       (near S S0 k w0 l))))) ;
 End ;
