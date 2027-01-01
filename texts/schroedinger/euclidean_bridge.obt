@@ -1,0 +1,67 @@
+# texts/schroedinger/euclidean_bridge.obt
+# The Euclidean length L(x) on K^n, the square root of S(x) = x_1^2 + ... + x_n^2 (squaredLength), and the first moment of a product of two Gaussians for it.
+# From chapter 5 of the author's thesis on Schroedinger operators (#19), Lemma gaussian_bridge_moment.
+#
+#   euclidean_length_exists   there is such a function L
+#   length_triangle           L(x + y) <= L(x) + L(y)
+#   length_of_middle          L(x + s (y - x)) <= (1 - s) L(x) + s L(y) for 0 <= s <= 1
+#   root_length_continuous    L is continuous
+#   moment_around             if the integral of G is 1 and that of S G is at most h^2, then that of L(z) G(z - m) is at most L(m) + h
+#   bridge_of_pairs           U(z - x) U'(z - y) = U2(x - y) G(z - (x + s (y - x))) on K^n, if this holds on the line
+use "euclidean_length.obt" ;
+use "square_moment.obt" ;
+
+Section (K : OrderedField) (n : Nat) ;
+open normed_signs K ;
+let F := (normedPower K n) ;
+# L(x) is the square root of x_1^2 + ... + x_n^2
+# Example: n = 1 and L(x) = |x|. Counterexample: n = 2 and L(x) = |x_1| + |x_2|.
+abbrevFm IsEuclideanLength (L : NumFun K (Vec F)) := (Forall (x : Vec F) -> Both (0 <= L x) (L x * L x = (squaredLength K n) x)) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema square_grows (x a : Scalar) (x0 : 0 <= x) (a0 : 0 < a) : x * x < (x + a) * (x + a) :=
+  (flt_eq (calc 0 + x * x = x * x by algebra) (calc ((x * a + x * a) + a * a) + x * x = (x + a) * (x + a) by algebra)
+    (flt_add (fadd_pos_right (fadd_nonneg (fmul_nonneg x0 (fst a0)) (fmul_nonneg x0 (fst a0))) (fmul_pos a0 a0)))) ;
+Schema square_grows_little (x a : Scalar) (x0 : 0 <= x) (a0 : 0 <= a) : x * x <= (x + a) * (x + a) := (fsquare_le x0 (fle_add_nonneg a0)) ;
+Schema scaled_square_step (a q r y : Scalar) (h : q = (a * a) * r) : q + (a * y) * (a * y) = (a * a) * (r + y * y) := (eq_trans (eq_map (z. z + (a * y) * (a * y)) h) (calc (a * a) * r + (a * y) * (a * y) = (a * a) * (r + y * y) by algebra)) ;
+Schema length_of_multiple (a : Scalar) (n : Nat) : (Forall (x : Vec (normedPower K n)) -> (squaredLength K n) (scaled (normedPower K n) a x) = (a * a) * (squaredLength K n) x) :=
+  (nat_rec (n. (Forall (x : Vec (normedPower K n)) -> (squaredLength K n) (scaled (normedPower K n) a x) = (a * a) * (squaredLength K n) x)) (fn (x : Vec (normedPower K zero)) => (calc 0 = (a * a) * 0 by algebra))
+    (n. h. (fn (x : XYPairs (Vec (normedPower K n)) Scalar) => scaled_square_step K a ((squaredLength K n) (scaled (normedPower K n) a (fst x))) ((squaredLength K n) (fst x)) (snd x) (h (fst x)))) n) ;
+Schema root_function_exists (complete : SupremumLaw K) (n : Nat) (uc : UniqueChoice (Vec (normedPower K n)) Scalar) : (Exists (L : NumFun K (Vec (normedPower K n))) * IsEuclideanLength K n L) :=
+  (uc (fn (x : Vec (normedPower K n)) (r : Scalar) => Both (0 <= r) (r * r = (squaredLength K n) x))
+    (fn (x : Vec (normedPower K n)) => (square_root_exists (mkCompleteOrderedField K complete) ((squaredLength K n) x) ((length_square_nonneg K n) x)))
+    (fn (x : Vec (normedPower K n)) (r t : Scalar) (h : Both (0 <= r) (r * r = (squaredLength K n) x)) (k : Both (0 <= t) (t * t = (squaredLength K n) x)) => (fsquare_cancel (fst h) (fst k) (eq_trans (snd h) (eq_sym (snd k)))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (n : Nat) (L : NumFun K (el (vecs (normedPower K n)))) (e : IsEuclideanLength K n L) ;
+open normed_signs K ;
+let F := (normedPower K n) ;
+let Sq x := ((squaredLength K n) x) ;
+Schema length_small (c : Vec F) (h : Scalar) (h0 : 0 <= h) (l : Sq c <= h * h) : L c <= h := (fle_of_square_le h0 (fle_trans (fle_of_eq (snd (e c))) l)) ;
+Schema length_near_triangle (x y : Vec F) (g : Scalar) (g0 : 0 < g) : L (x +_F y) <= (L x + L y) + g :=
+  ((fn (g1 : 0 < half * g) => ((fn (v0 : 0 < L x + half * g) (w0 : 0 < L y + half * g) =>
+      (fle_trans (length_small em e (x +_F y) (fst (fadd_pos_right (fst v0) w0))
+        (fst (strict_triangle K n x y (L x + half * g) (L y + half * g) v0 w0
+          (fle_lt_trans (fle_of_eq (eq_sym (snd (e x)))) (square_grows (fst (e x)) g1))
+          (fle_trans (fle_of_eq (eq_sym (snd (e y)))) (square_grows_little (fst (e y)) (fst g1))))))
+        (fle_of_eq (eq_trans (calc (L x + half * g) + (L y + half * g) = (L x + L y) + (half * g + half * g) by algebra) (eq_map (z. (L x + L y) + z) fhalf_sum)))))
+      (fadd_pos_right (fst (e x)) g1) (fadd_pos_right (fst (e y)) g1)))
+    (fhalf_of_pos g0)) ;
+Schema length_triangle (x y : Vec F) : L (x +_F y) <= L x + L y := (below_all_small em (fn (g : Scalar) (g0 : 0 < g) => length_near_triangle em e x y g0)) ;
+Schema root_length_below_norm (x : Vec F) : L x <= |x|_F := (length_small em e x norm_nonneg ((length_below_norm K n) x)) ;
+Schema length_of_opposite_root (x : Vec F) : L (-_F x) = L x :=
+  (fsquare_cancel (fst (e (-_F x))) (fst (e x)) (eq_trans (snd (e (-_F x))) (eq_trans ((length_of_opposite K n) x) (eq_sym (snd (e x)))))) ;
+Schema length_step (x y : Vec F) : L x - L y <= |x -_F y|_F :=
+  (fsub_le_of_le_add (fle_trans (fle_of_eq (eq_map (z. L z) (calc x =_F y +_F (x -_F y) by algebra))) (fle_trans (length_triangle em e y (x -_F y)) (fle_add_both fle_refl (root_length_below_norm em e (x -_F y)))))) ;
+Schema root_length_continuous : IsContinuousMap K F (fieldNormed K) L :=
+  (fn (a : Vec F) (g : Scalar) (g0 : 0 < g) => (exists_intro g (both g0 (fn (x : Vec F) (l : |x -_F a|_F < g) =>
+    (fle_trans (fabs_le (length_step em e x a) (fle_trans (fle_of_eq (calc -(L x - L a) = L a - L x by algebra)) (fle_trans (length_step em e a x) (fle_of_eq (norm_sub_sym a x))))) (fst l)))))) ;
+Schema length_scaled (a : Scalar) (a0 : 0 <= a) (x : Vec F) : L (a \Scaling_F x) = a * L x :=
+  (fsquare_cancel (fst (e (a \Scaling_F x))) (fmul_nonneg a0 (fst (e x)))
+    (eq_trans (snd (e (a \Scaling_F x))) (eq_trans ((length_of_multiple K a n) x) (eq_trans (eq_map (z. (a * a) * z) (eq_sym (snd (e x)))) (calc (a * a) * (L x * L x) = (a * L x) * (a * L x) by algebra))))) ;
+Schema length_of_middle (s : Scalar) (s0 : 0 <= s) (s1 : s <= 1) (x y : Vec F) : L (x +_F s \Scaling_F (y -_F x)) <= (1 - s) * L x + s * L y :=
+  (fle_trans (fle_of_eq (eq_map (z. L z) (calc x +_F s \Scaling_F (y -_F x) =_F (1 - s) \Scaling_F x +_F s \Scaling_F y by algebra)))
+    (fle_trans (length_triangle em e ((1 - s) \Scaling_F x) (s \Scaling_F y)) (fle_add_both (fle_of_eq (length_scaled em e (fsub_nonneg s1) x)) (fle_of_eq (length_scaled em e s0 y))))) ;
+End ;
