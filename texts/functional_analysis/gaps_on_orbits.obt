@@ -4,7 +4,8 @@
 # the differences of f as a function of v (gaps_of_values.obt, mixed_differences.obt). For chapter 6 of the author's thesis on Schroedinger operators (#19).
 #
 #   values_as_map     v -> (i -> f(z(i), i)) is one map with bounded differences of each order
-#   orbit_of_values   the statement above
+#   orbit_of_values   the statement above, for a family c(h) of functions v
+#   moved_orbit_of_values  the same where c(h) at z is v at the moved point T(h, z)
 use "gaps_of_values.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (uc : (Forall (A B : (LargeType 0)) -> UniqueChoice A B)) (F W E : NormedSpace K) (Om : (LargeType 0))
@@ -37,6 +38,9 @@ Schema orbit_of_values (P : NormedSpace K) (c : (Pi (h : Vec P) -> Vec E)) (n : 
     (Exists (Phi : (Pi (h : Vec P) -> Vec Y)) * Both (IsSmoothWithPartners K Y Y0 (fn (y : Vec Y) (y0 : Vec Y0) => HasGaps K Ix Jx L Y at1 bY Y0 at0 bY0 g9 a9 b9 y y0) P n Phi) (Forall (h : Vec P) (ix : Ix) -> (at1 (Phi h)) ix = value_ ix (c h))) :=
   (exists_elim (Qm. e. (exists_intro (fn (h : Vec P) => Qm (c h)) (both (gaps_of_composite K Ix Jx L Y at1 bY Y0 at0 bY0 g9 a9 b9 em complete uc closed E V i9 ai mi Qm (fst e) (fn (R : Scalar) (R0 : 0 <= R) (n : Nat) => (gaps_flat em K complete uc F W E Om pf Ao Ix pt xx yy wg L Y at1 bY closed inL fl Jx Y0 at0 bY0 g9 a9 b9 ex ey ew V i9 ai mi fj Qm (snd e) R R0 n)) P n c hc) (fn (h : Vec P) (ix : Ix) => ((snd e) (c h) ix)))))
     (values_as_map em K complete uc F W E Om pf Ao Ix pt xx yy wg L Y at1 bY closed inL fl)) ;
+Schema moved_orbit_of_values (P : NormedSpace K) (c : (Pi (h : Vec P) -> Vec E)) (n : Nat) (hc : IsSmoothWithPartners K E V (fn (v : Vec E) (v0 : Vec V) => v =_E i9 v0) P n c) (act : (Pi (h : Vec P) (z : Om) -> Om)) (v1 : Vec E) (ev : (Forall (h : Vec P) (z : Om) -> (Ao z) (c h) =_W (Ao ((act h) z)) v1)) :
+    (Exists (Phi : (Pi (h : Vec P) -> Vec Y)) * Both (IsSmoothWithPartners K Y Y0 (fn (y : Vec Y) (y0 : Vec Y0) => HasGaps K Ix Jx L Y at1 bY Y0 at0 bY0 g9 a9 b9 y y0) P n Phi) (Forall (h : Vec P) (ix : Ix) -> (at1 (Phi h)) ix = wg ix * ((pf (xx ix)) (yy ix)) ((Ao ((act h) (pt ix))) v1))) :=
+  (exists_elim (Phi. e. (exists_intro Phi (both (fst e) (fn (h : Vec P) (ix : Ix) => (eq_trans ((snd e) h ix) (eq_map (w. wg ix * ((pf (xx ix)) (yy ix)) w) (ev h (pt ix)))))))) (orbit_of_values em K complete uc F W E Om pf Ao Ix pt xx yy wg L Y at1 bY closed inL fl Jx Y0 at0 bY0 g9 a9 b9 ex ey ew V i9 ai mi fj P c n hc)) ;
 End ;
 End ;
 End ;
