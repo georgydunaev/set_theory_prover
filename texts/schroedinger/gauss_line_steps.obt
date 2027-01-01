@@ -76,7 +76,7 @@ Schema bell_steps_rewritten (r : Scalar) (f0 f' g0 g' : NumFun K Scalar) (f g : 
   (exists_elim (C. c. (exists_intro C (both (fst c) (fn (h : Scalar) (l : |h| <= r) (y : Scalar) => (step_rewritten ((snd c) h l y) (e0 y) (e1 h l y) (e2 y)))))) s) ;
 Schema bell_steps_multiple (r c0 : Scalar) (f0 f' : NumFun K Scalar) (f : (Pi (h : Scalar) -> NumFun K Scalar)) (s : HasBellSteps K d m r f0 f' f) : HasBellSteps K d m r (fn (y : Scalar) => c0 * f0 y) (fn (y : Scalar) => c0 * f' y) (fn (h y : Scalar) => c0 * (f h) y) :=
   (exists_elim (C. c. (exists_intro (|c0| * C) (both (fmul_nonneg fabs_nonneg (fst c)) (fn (h : Scalar) (l : |h| <= r) (y : Scalar) =>
-      (step_with_larger_bound (step_multiple c0 ((snd c) h l y)) (fle_of_eq (calc |c0| * (C * (bell K d m) y) = (|c0| * C) * (bell K d m) y by algebra))))))) s) ;
+      (step_with_larger_bound (number_step_multiple c0 ((snd c) h l y)) (fle_of_eq (calc |c0| * (C * (bell K d m) y) = (|c0| * C) * (bell K d m) y by algebra))))))) s) ;
 End ;
 End ;
 
