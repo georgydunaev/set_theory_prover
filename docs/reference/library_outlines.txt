@@ -866,6 +866,10 @@ functional_analysis/flat_slopes | The slope of such a map in a direction
 functional_analysis/smooth_composites | Derivatives of every order of such a map along a smooth map
 functional_analysis/taylor_differences | Maps near polynomials of every degree have bounded differences
 functional_analysis/differences_at_once | Families of such maps with common bounds, as maps into a space of functions
+functional_analysis/halved_sequences | The sequence c, c/2, c/4, .. tends to 0
+functional_analysis/sharp_differences | Sharp bounds of all differences of a map with positive differences of each order
+functional_analysis/form_from_differences | The derivatives at a point of a sum of forms, as limits of differences
+functional_analysis/sharp_forms | Sharp bounds of these derivatives
 functional_analysis/mixed_differences | Differences of two maps with positive differences of each order
 functional_analysis/gap_of_maps | Such a map after two linear maps that are near
 functional_analysis/monotone_flat | Such a map after one linear map has bounded differences of every order
