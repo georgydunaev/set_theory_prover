@@ -1,5 +1,5 @@
-(* program/mktds/mktds_truth_recursion_tables.ML: tables with one entry for each level 0, ..., n: how they begin and go on, an induction along them, and a program
-   that makes a first table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
+(* program/mktds/mktds_truth_recursion_tables.ML: tables with one entry for each level 0, ..., n: how they begin and go on, an induction along them, and a
+   program that makes a first table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_statements.ML";
 use "mktds/mktds_truth_prefix_loops.ML";
 use "mktds/mktds_list_programs_recursion.ML";
@@ -40,8 +40,9 @@ struct
              (fn (cs, lift) => impEs (at_typed (List.nth (cs, 1)) [hk, hs, he]) [lift h1, h2])))))) end
     fun begins r he h = impE (allInE (allE r table_begins) he) h
     fun goes_on r (hk, hs, he) h1 h2 = impEs (at_typed (allE r table_goes_on) [hk, hs, he]) [h1, h2]
-    (* |- p(n, t) from h: |- t is a table for n, for |- n in omega and |- t in trees. base: from |- e in trees and |- (0, e) in r; step: from the facts that k is in omega, s and e are trees, s is a
-       table for k, (k + 1, e) is in r, and p(k, s) *)
+    (* |- p(n, t) from h: |- t is a table for n, for |- n in omega and |- t in trees.
+       base: from |- e in trees and |- (0, e) in r; step: from the facts that k is in omega, s and e are trees, s is a table for k, (k + 1, e) is in r,
+       and p(k, s) *)
     fun table_induction p (base, step) (hn, ht) h =
       let
         val (n, t, r) = case concl h of Node (_, _, [Node (_, _, [n, t]), Node (_, _, [r])]) => (n, t, r) | _ => wrong "table_induction"
