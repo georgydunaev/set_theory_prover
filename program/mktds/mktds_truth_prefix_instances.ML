@@ -115,7 +115,7 @@ struct
         val there = TB.renamed_all (no (variable m)) ((hv, hk), (hv', hk'))
         val c = oneg old
         val th = TB.in_pa c (Lam (old, App (App (itself nothing_known hm (oneg new), Theorem (#2 PF.moves_are_written)), App (Theorem there, Assumed old))))
-        val sides = List.map (is_not vp) [v_, k_]
+        val sides = List.map (is_not vp) [v_, k_, F.y_, F.w_, F.z_]
         val (s, c') = instance_of (List.map assume sides @ [member_set hp]) (A.generalised hm th) [variable_argument (List.map assume sides) hp]
         val goal = oneg (all_ (variable vp) (v_, k_))
       in if c' = goal then RP.proof_rule [hp] sides [] goal s else wrong "some_parts" end
