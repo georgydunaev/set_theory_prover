@@ -72,7 +72,7 @@ Schema moments_near (z : Vec P) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exist
 Schema length_cylinder_closed : IsClosedPart K P DP :=
   (fn (z : Vec P) (h : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (y : Vec P) * Both (DP y) (|y -_P z|_P <= e)))) => (both (lengths_near h) (moments_near h))) ;
 Schema length_pair_size (x : Vec E) (t : Scalar) (l : Q x <= R) (d : Both (0 <= t) (t <= T)) : |x|_E + |t| <= (N + R) + T :=
-  (fle_add_both (fle_trans ((barrier_grows b) x) (fle_add_both fle_refl l)) (size_below a r R (fst d) (snd d))) ;
+  (fle_add_both (fle_trans ((barrier_grows b) x) (fle_add_both fle_refl l)) (strip_size_below a r R (fst d) (snd d))) ;
 Schema length_cylinder_bounded (z : Vec P) (d : DP z) : |z|_P <= (N + R) + T := (length_pair_size r b qa (fst d) (snd d)) ;
 Section (x : Vec E) (L : Scalar) (l : Both (0 <= L) (Forall (y : Vec E) -> Q x <= Q y + L * |y -_E x|_E)) (h : Scalar) (h0 : 0 < h) (h1 : h <= 1) (k : h * ((1 + 1) + L) <= R - Q x) (j : Nat) ;
 let step := (scaled E h (a j)) ;
@@ -107,7 +107,7 @@ open normed_signs K ;
 Schema length_is_barrier (n : Nat) : (Exists (N : Scalar) * IsBarrier K (normedPower K n) (axes K n) (squaredLength K n) N) :=
   (nat_rec (n. (Exists (N : Scalar) * IsBarrier K (normedPower K n) (axes K n) (squaredLength K n) N)) (exists_intro 0 (zero_barrier K))
     (n. h. (exists_elim (N. b. (exists_intro (N + 1) (next_barrier b))) h)) n) ;
-Schema axis_length (n j : Nat) : (squaredLength K n) ((axes K n) j) <= 1 :=
+Schema unit_axis_length (n j : Nat) : (squaredLength K n) ((axes K n) j) <= 1 :=
   (fle_trans (fle_of_eq (eq_map (z. (squaredLength K n) z) (eq_sym (one_scaled ((axes K n) j))))) (fle_trans ((axes_are_short K n) j 1) (fle_of_eq (calc 1 * 1 = 1 by algebra)))) ;
 End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (m : Nat) (dc : (DependentChoice (NumberedOf (Pi (x : (el (vecs (normedPower K (succ m))))) -> prop)))) (cc : CountableChoice (el (vecs (normedPower K (succ m))))) ;
@@ -124,6 +124,6 @@ Schema heat_cylinder_maximum (R T : Scalar) (T0 : 0 <= T) (u : (Pi (x : Vec E) (
     (o : IsUpperContinuous K P (pairPart K E a m (euclideanCylinder em K complete m dc cc R T)) (onPairs K E a m (euclideanCylinder em K complete m dc cc R T) u))
     (g : (Forall (x : Vec E) (t : Scalar) (i : Q x < R * R) (t0 : 0 < t) (l : t <= T) -> IsHeatBelow K E a m u x t)) (bottom : (Forall (x : Vec E) (i : Q x <= R * R) -> (u x) 0 <= B))
     (side : (Forall (x : Vec E) (t : Scalar) (i : Q x = R * R) (t0 : 0 <= t) (l : t <= T) -> (u x) t <= B)) (x : Vec E) (t : Scalar) (d : ((euclideanCylinder em K complete m dc cc R T) x) t) : (u x) t <= B :=
-  (exists_elim (N. b. (length_cylinder_maximum K E a m Q N b (fn (j : Nat) => axis_length) (R * R) T (power_has_maxima em complete dc cc)
+  (exists_elim (N. b. (length_cylinder_maximum K E a m Q N b (fn (j : Nat) => unit_axis_length) (R * R) T (power_has_maxima em complete dc cc)
       (fadd_nonneg (fle_trans norm_nonneg (fle_trans ((barrier_grows b) 0_E) (fle_add_both (fle_refl N) (fle_trans (fle_of_eq (length_of_zero K m)) (fsquare_nonneg R))))) T0) u B o g bottom side x t d)) (length_is_barrier K m)) ;
 End ;
