@@ -726,6 +726,10 @@ functional_analysis/exponent_norms | The norms of L^p for all p and their produc
 functional_analysis/power_space | L^P of real functions as a normed space, for every P > 1
 functional_analysis/power_simple_dense | Simple functions are dense in L^P
 functional_analysis/power_space_dense | L^P has a dense sequence
+functional_analysis/power_columns | The columns u(x, .) of a function in L^P
+functional_analysis/power_rows | A row of a kernel tested with bounded functions of L^P
+functional_analysis/power_row_total | The bound in L^Q of a row of a kernel
+functional_analysis/power_kernel | Operators from L^P to L^infinity have kernels, for every P > 1
 functional_analysis/young_for_kernels | The inequality of Young for integral operators
 functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
 functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
