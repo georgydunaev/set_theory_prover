@@ -866,6 +866,12 @@ functional_analysis/flat_slopes | The slope of such a map in a direction
 functional_analysis/smooth_composites | Derivatives of every order of such a map along a smooth map
 functional_analysis/taylor_differences | Maps near polynomials of every degree have bounded differences
 functional_analysis/differences_at_once | Families of such maps with common bounds, as maps into a space of functions
+functional_analysis/mixed_differences | Differences of two maps with positive differences of each order
+functional_analysis/gap_of_maps | Such a map after two linear maps that are near
+functional_analysis/monotone_flat | Such a map after one linear map has bounded differences of every order
+functional_analysis/related_composites | Derivatives of every order of a composite, with values in a smaller space
+functional_analysis/gaps_of_values | Hölder continuity of the derivatives, as functions of an index
+functional_analysis/gaps_on_orbits | Values that depend on a point of an orbit, with Hölder continuous derivatives
 # Spaces of classes of functions
 functional_analysis/classes | Classes of an equivalence relation
 functional_analysis/class_group | The group of the classes
