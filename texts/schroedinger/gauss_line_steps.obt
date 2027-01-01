@@ -170,14 +170,14 @@ let low := (bell K d m16) ;
 Schema level_sixteen_positive : 0 < m16 := (rate_above_zero em complete i m0 (fle_refl m16)) ;
 Schema fourth_power_below (P : Scalar) (bP : (Forall (y : Scalar) -> |y * (y * (y * (y * low y)))| <= P * (bell K d m) y)) (n : Scalar) (ln : m16 <= n) (y : Scalar) : y * (y * (y * (y * (bell K d n) y))) <= P * (bell K d m) y :=
   (fle_trans (square_times_order y (square_times_order y (bell_above_wider i y (fst (level_sixteen_positive em complete i m0 R l)) ln))) (fle_trans (fle_abs (y * (y * (y * (y * low y))))) (bP y))) ;
-Schema second_order_below (P : Scalar) (bP : (Forall (y : Scalar) -> |y * (y * (y * (y * low y)))| <= P * (bell K d m) y)) (h u : Scalar) (h1 : |h| <= 1) (lu : m16 <= u) (s : IsNumberStep K h k u (-c) R) (y : Scalar) :
+Schema line_second_order_below (P : Scalar) (bP : (Forall (y : Scalar) -> |y * (y * (y * (y * low y)))| <= P * (bell K d m) y)) (h u : Scalar) (h1 : |h| <= 1) (lu : m16 <= u) (s : IsNumberStep K h k u (-c) R) (y : Scalar) :
     |(bell K d u) y - e y + (u * (y * y) - k * (y * y)) * e y| <= (h * h) * (((R + R) * (R + R)) * (P * (bell K d m) y + P * (bell K d m) y)) :=
   (fourth_powers_collected (decay_second_order em complete i (bell_argument_nonneg i y (fle_trans (fst (level_sixteen_positive em complete i m0 R l)) l)) (bell_argument_nonneg i y (fle_trans (fst (level_sixteen_positive em complete i m0 R l)) lu)))
     (fourth_power_below em complete i m0 R l bP l y) (fourth_power_below em complete i m0 R l bP lu y) (fle_trans fabs_nonneg (bP y)) (square_of_change h1 s)) ;
 Schema rate_error_at (P B : Scalar) (bP : (Forall (y : Scalar) -> |y * (y * (y * (y * low y)))| <= P * (bell K d m) y)) (bB : (Forall (y : Scalar) -> |R * (y * (y * e y))| <= B * (bell K d m) y)) (h u : Scalar) (h1 : |h| <= 1) (lu : m16 <= u) (s : IsNumberStep K h k u (-c) R) (y : Scalar) :
     |(bell K d u) y - e y - h * (c * (y * (y * e y)))| <= (h * h) * ((((R + R) * (R + R)) * (P + P) + B) * (bell K d m) y) :=
   (fle_eq (eq_map (z. |z|) (rate_error_split ((bell K d u) y) (e y) u k c h y)) (two_bounds_joined (h * h) ((R + R) * (R + R)) P B ((bell K d m) y))
-    (fle_trans fabs_triangle (fle_add_both (second_order_below em complete i m0 l bP h1 lu s y)
+    (fle_trans fabs_triangle (fle_add_both (line_second_order_below em complete i m0 l bP h1 lu s y)
       (rest_collected (snd s) (fsquare_nonneg h) (step_bound_at_least_zero s) (bB y))))) ;
 Schema rate_step (r : Scalar) (r1 : r <= 1) (ka : (Pi (h : Scalar) -> Scalar)) (s : (Forall (h : Scalar) (h1 : |h| <= r) -> Both (m16 <= ka h) (IsNumberStep K h k (ka h) (-c) R))) :
     HasBellSteps K d m r e (fn (y : Scalar) => c * (y * (y * e y))) (fn (h : Scalar) => (bell K d (ka h))) :=
