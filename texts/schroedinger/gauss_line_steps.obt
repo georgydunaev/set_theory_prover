@@ -67,6 +67,16 @@ Schema steps_from_parts (r : Scalar) (f0 f' : NumFun K Scalar) (f : (Pi (h : Sca
         (both (fle_trans ((snd c) y) (bell_share i m0 y (fle_trans (fle_add_nonneg K C D (fst k)) (fle_add_nonneg K (C + D) B (fst a)))))
           (fle_trans ((snd k) y) (bell_share i m0 y (fle_trans (fle_eq refl (calc D + C = C + D by algebra) (fle_add_nonneg K D C (fst c))) (fle_add_nonneg K (C + D) B (fst a))))))
         (fle_trans ((snd a) h l y) (fmul_le (fsquare_nonneg h) (bell_share i m0 y (fle_eq refl (calc B + (C + D) = C + D + B by algebra) (fle_add_nonneg K B (C + D) (fadd_nonneg (fst c) (fst k)))))))))))) e)) b')) b) ;
+Schema bell_steps_times (r : Scalar) (r1 : r <= 1) (f0 f' : NumFun K Scalar) (f : (Pi (h : Scalar) -> NumFun K Scalar)) (s : HasBellSteps K d m r f0 f' f) (a0 a' A : Scalar) (a1 : (Pi (h : Scalar) -> Scalar)) (t : (Forall (h : Scalar) (l : |h| <= r) -> IsNumberStep K h a0 (a1 h) a' A)) :
+    (Exists (C : Scalar) * Both (0 <= C) (Forall (h : Scalar) (l : |h| <= r) (y : Scalar) -> IsNumberStep K h (a0 * f0 y) (a1 h * (f h) y) (a' * f0 y + a0 * f' y) (C * (bell K d m) y))) :=
+  (exists_elim (C. c. (exists_intro (|(1 + 1 + 1 + (1 + 1 + 1)) * (A * C)|) (both fabs_nonneg (fn (h : Scalar) (l : |h| <= r) (y : Scalar) =>
+      (step_with_larger_bound (product_step (fle_trans l r1) (t h l) ((snd c) h l y))
+        (fle_trans (fle_of_eq (calc (1 + 1 + 1 + (1 + 1 + 1)) * (A * (C * (bell K d m) y)) = ((1 + 1 + 1 + (1 + 1 + 1)) * (A * C)) * (bell K d m) y by algebra)) (bell_share i m0 y (fle_abs ((1 + 1 + 1 + (1 + 1 + 1)) * (A * C)))))))))) s) ;
+Schema bell_steps_rewritten (r : Scalar) (f0 f' g0 g' : NumFun K Scalar) (f g : (Pi (h : Scalar) -> NumFun K Scalar)) (s : HasBellSteps K d m r f0 f' f) (e0 : (Forall (y : Scalar) -> f0 y = g0 y)) (e1 : (Forall (h : Scalar) (l : |h| <= r) (y : Scalar) -> (f h) y = (g h) y)) (e2 : (Forall (y : Scalar) -> f' y = g' y)) : HasBellSteps K d m r g0 g' g :=
+  (exists_elim (C. c. (exists_intro C (both (fst c) (fn (h : Scalar) (l : |h| <= r) (y : Scalar) => (step_rewritten ((snd c) h l y) (e0 y) (e1 h l y) (e2 y)))))) s) ;
+Schema bell_steps_multiple (r c0 : Scalar) (f0 f' : NumFun K Scalar) (f : (Pi (h : Scalar) -> NumFun K Scalar)) (s : HasBellSteps K d m r f0 f' f) : HasBellSteps K d m r (fn (y : Scalar) => c0 * f0 y) (fn (y : Scalar) => c0 * f' y) (fn (h y : Scalar) => c0 * (f h) y) :=
+  (exists_elim (C. c. (exists_intro (|c0| * C) (both (fmul_nonneg fabs_nonneg (fst c)) (fn (h : Scalar) (l : |h| <= r) (y : Scalar) =>
+      (step_with_larger_bound (step_multiple c0 ((snd c) h l y)) (fle_of_eq (calc |c0| * (C * (bell K d m) y) = (|c0| * C) * (bell K d m) y by algebra))))))) s) ;
 End ;
 End ;
 
@@ -113,6 +123,13 @@ Schema bell_one_step : (Exists (C : Scalar) * Both (0 <= C) (Forall (h : Scalar)
         (fmul_le (fsquare_nonneg h) (fmul_le_right (bell_nonneg i (fst m0)) (fle_abs D))))))))
     (line_error_bound em K complete d i k m m0 l (fst (rate_above_zero em complete i m0 l)))) ;
 Schema slope_four_bound : IsBelowBell K d m (fn (y : Scalar) => ((k + k) * (k + k)) * (y * (y * e y))) := (below_bell_multiple i (fst m0) ((k + k) * (k + k)) (fst (snd (powers_below_bell em complete i m0 l)))) ;
+Schema bell_back_step : HasBellSteps K d m 1 e (fn (y : Scalar) => (k + k) * (y * e y)) (fn (h y : Scalar) => e (y + (-h))) :=
+  (steps_from_parts i (fst m0) (fst (fst (powers_below_bell em complete i m0 l))) (below_bell_multiple i (fst m0) (k + k) (snd (fst (powers_below_bell em complete i m0 l)))) (bell_zero_step em complete i m0 l)) ;
+Schema line_slope_below : IsBelowBell K d m (fn (y : Scalar) => (k + k) * (y * (y * e y)) - e y) :=
+  (below_by_other i (fst m0) (below_bell_sum i (fst m0) (below_bell_multiple i (fst m0) (k + k) (fst (snd (powers_below_bell em complete i m0 l)))) (below_bell_multiple i (fst m0) (-1) (fst (fst (powers_below_bell em complete i m0 l)))))
+    (fn (y : Scalar) => (fle_of_eq (eq_map (z. |z|) (calc (k + k) * (y * (y * e y)) - e y = (k + k) * (y * (y * e y)) + (-1) * e y by algebra))))) ;
+Schema line_back_step : HasBellSteps K d m 1 (fn (y : Scalar) => y * e y) (fn (y : Scalar) => (k + k) * (y * (y * e y)) - e y) (fn (h y : Scalar) => (y + (-h)) * e (y + (-h))) :=
+  (steps_from_parts i (fst m0) (snd (fst (powers_below_bell em complete i m0 l))) (line_slope_below em complete i m0 l) (bell_one_step em complete i m0 l)) ;
 End ;
 End ;
 
