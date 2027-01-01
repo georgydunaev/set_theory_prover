@@ -11,7 +11,7 @@
 #
 # [WHY] No root of |z|^2 is needed: 2 c r <= (c r)^2 + 1 is an equality for c r = 1, where r e^(-(c r)^2/2) is largest.
 use "gauss_difference.obt" ;
-use "euclidean_length.obt" ;
+use "euclidean_products.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -90,11 +90,11 @@ Schema fall_at_points (z b : Vec F) (t : Scalar) (t0 : 0 < t) (l : S b <= t * t)
   (exists_elim (m. h. (fall_on_step em complete i c0 t0 (length_nonneg_here em complete i c0 A0 e z) (length_nonneg_here em complete i c0 A0 e (z +_F b)) h l)) ((length_products K n) z b)) ;
 Schema weight_falls (z b : Vec F) (t : Scalar) (t0 : 0 < t) (l : S b <= t * t) : narrow z - narrow (z +_F b) <= rate_ t * powered K lam 1 n * wide z :=
   (fle_trans (fle_of_eq (narrow_gap em complete i c0 A0 e z (z +_F b)))
-    (fall_scaled em complete i c0 A0 e (fall_at_points em complete i c0 A0 e z b t0 l) (wide_closed em complete i c0 A0 e z))) ;
+    (fall_scaled em complete i c0 A0 e (fall_at_points em complete i c0 A0 e t0 l) (wide_closed em complete i c0 A0 e z))) ;
 Schema step_undone (z b : Vec F) : (z +_F b) +_F (-_F b) =_F z := (calc (z +_F b) +_F (-_F b) =_F z by algebra) ;
 Schema weight_rises (z b : Vec F) (t : Scalar) (t0 : 0 < t) (l : S b <= t * t) : narrow (z +_F b) - narrow z <= rate_ t * powered K lam 1 n * wide (z +_F b) :=
   (transport (y. narrow (z +_F b) - narrow y <= rate_ t * powered K lam 1 n * wide (z +_F b)) (step_undone em complete i c0 A0 e z b)
-    (weight_falls em complete i c0 A0 e (z +_F b) (-_F b) t0 (fle_trans (fle_of_eq ((length_of_opposite K n) b)) l))) ;
+    (weight_falls em complete i c0 A0 e t0 (fle_trans (fle_of_eq ((length_of_opposite K n) b)) l))) ;
 End ;
 End ;
 End ;
