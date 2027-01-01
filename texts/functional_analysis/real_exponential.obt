@@ -44,7 +44,7 @@ Schema tangents_in_mean (a b s t c x : Scalar) (e : a + b = 1) (f : a * s + b * 
     (eq_trans (eq_map Scalar Scalar (z. z * x + ((a * s + b * t) - z * c) * x) (a + b) 1 e) (eq_trans (eq_map Scalar Scalar (z. 1 * x + (z - 1 * c) * x) (a * s + b * t) c f) (calc 1 * x + (c - 1 * c) * x = x by algebra)))) ;
 Schema exponential_of_mean (a b s t : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (e : a + b = 1) : X (a * s + b * t) <= a * X s + b * X t :=
   (fle_trans (fle_of_eq (eq_sym (tangents_in_mean K X add pos above a b s t (a * s + b * t) (X (a * s + b * t)) e refl)))
-    (fle_add_both (tangent_below add pos above a s (a * s + b * t) a0) (tangent_below add pos above b t (a * s + b * t) b0))) ;
+    (fle_add_both (tangent_below K X add pos above a s (a * s + b * t) a0) (tangent_below K X add pos above b t (a * s + b * t) b0))) ;
 # ---- each number > 0 is a value, if X has the values of a continuous function ----
 Schema exponential_speed (T s t : Scalar) (l : s <= t) (m : t <= T) : |X t - X s| <= X T * |t - s| :=
   (calc |X t - X s| = X t - X s by fabs_of_nonneg (fsub_nonneg (exponential_increases add pos above l)) <= (t - s) * X t by snd (exponential_slopes add pos above s t)
@@ -113,7 +113,7 @@ Schema exponential_above_line (t : Scalar) (t0 : 0 <= t) : 1 + t <= G t :=
 Schema exponential_above (t : Scalar) : 1 + t <= G t :=
   (or_elim (l. exponential_above_line em complete i l) (l. (calc 1 + t = 1 - (-t) * 1 by algebra <= d (-t) by below_from_gap em complete i ((fst (snd (snd i))) (-t) (nonneg_of_minus i l)) = G t by eq_sym (growth_left em complete i l))) (fle_total 0 t)) ;
 Schema growth_is_exponential : IsRealExponential K (fn (t : Scalar) => G t) :=
-  (exponential_from_parts (growth_sum em complete i) (fn (t : Scalar) => line_decay_positive i (-t)) (exponential_above em complete i) em complete) ;
+  (exponential_from_parts (fn (s t : Scalar) => growth_sum em complete i s t) (fn (t : Scalar) => line_decay_positive i (-t)) (fn (t : Scalar) => exponential_above em complete i t) em complete) ;
 End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
