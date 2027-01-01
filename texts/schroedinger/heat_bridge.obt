@@ -26,6 +26,12 @@ Schema square_terms : q * ((P * R) * ((p - r) * (p - r))) = q * (u - 1 - 1 + v) 
   (eq_trans Scalar (q * ((P * R) * ((p - r) * (p - r)))) (q * ((p * P) * u - (p * P) * (r * R) - (p * P) * (r * R) + (r * R) * v)) (q * (u - 1 - 1 + v)) (calc q * ((P * R) * ((p - r) * (p - r))) = q * ((p * P) * (p * R) - (p * P) * (r * R) - (p * P) * (r * R) + (r * R) * (r * P)) by algebra)
     (eq_trans Scalar (q * ((p * P) * u - (p * P) * (r * R) - (p * P) * (r * R) + (r * R) * v)) (q * (1 * u - 1 * 1 - 1 * 1 + 1 * v)) (q * (u - 1 - 1 + v)) (eq_map2 Scalar Scalar Scalar (a. b. q * (a * u - a * b - a * b + b * v)) (p * P) 1 (r * R) 1 e f)
       (four_ones K q u v))) ;
+Schema variance_opened (X : Scalar) : ((P * q + R * q) + (P * q + R * q)) * ((p * r + p * r) * X) = ((1 + 1) * (1 + 1) * q) * ((p * P) * (r * X) + (r * R) * (p * X)) := (calc ((P * q + R * q) + (P * q + R * q)) * ((p * r + p * r) * X) = ((1 + 1) * (1 + 1) * q) * ((p * P) * (r * X) + (r * R) * (p * X)) by algebra) ;
+Schema variance_ones (X : Scalar) (o : (p + r) * X = 1) : 1 * (1 * (r * X) + 1 * (p * X)) = 1 := (eq_trans Scalar (1 * (1 * (r * X) + 1 * (p * X))) ((p + r) * X) 1 (calc 1 * (1 * (r * X) + 1 * (p * X)) = (p + r) * X by algebra) o) ;
+Schema variance_undone (X : Scalar) (o : (p + r) * X = 1) : ((P * q + R * q) + (P * q + R * q)) * ((p * r + p * r) * X) = 1 :=
+  (eq_trans Scalar (((P * q + R * q) + (P * q + R * q)) * ((p * r + p * r) * X)) (((1 + 1) * (1 + 1) * q) * ((p * P) * (r * X) + (r * R) * (p * X))) 1 (variance_opened K p r P R q e f g X)
+    (eq_trans Scalar (((1 + 1) * (1 + 1) * q) * ((p * P) * (r * X) + (r * R) * (p * X))) (1 * (1 * (r * X) + 1 * (p * X))) 1
+      (eq_map2 Scalar Scalar Scalar (a. b. a * b) ((1 + 1) * (1 + 1) * q) 1 ((p * P) * (r * X) + (r * R) * (p * X)) (1 * (r * X) + 1 * (p * X)) g (eq_map2 Scalar Scalar Scalar (a. b. a * (r * X) + b * (p * X)) (p * P) 1 (r * R) 1 e f)) (variance_ones K p r P R q e f g X o))) ;
 Schema rates_expanded : (P * q + R * q) * (p + r) = 1 + q * ((P * R) * ((p - r) * (p - r))) :=
   (eq_trans Scalar ((P * q + R * q) * (p + r)) (q * ((1 + 1) + (u + v))) (1 + q * ((P * R) * ((p - r) * (p - r)))) (cross_terms K p r P R q e f g)
     (eq_trans Scalar (q * ((1 + 1) + (u + v))) ((1 + 1) * (1 + 1) * q + q * (u - 1 - 1 + v)) (1 + q * ((P * R) * ((p - r) * (p - r)))) (four_removed K q u v)
@@ -73,10 +79,7 @@ Schema inverse_total_below : inv (total + total) <= half * T :=
           (fle_add_both K 1 1 0 spare (fle_refl K 1) (spare_nonneg K p r p0 r0))))))
     (fadd_pos_right K total total (fst (total_positive K p r p0 r0)) (total_positive K p r p0 r0))) ;
 # The variance of the bridge: 1/(2 (1/(4p) + 1/(4r))) = 2 p r/(p + r).
-Schema total_undone : (total + total) * ((p * r + p * r) * X) = 1 :=
-  (eq_trans Scalar ((total + total) * ((p * r + p * r) * X)) ((1 + 1) * (1 + 1) * q4 * ((p * P) * (r * X) + (r * R) * (p * X))) 1 (calc ((P * q4 + R * q4) + (P * q4 + R * q4)) * ((p * r + p * r) * X) = (1 + 1) * (1 + 1) * q4 * ((p * P) * (r * X) + (r * R) * (p * X)) by algebra)
-    (eq_trans Scalar ((1 + 1) * (1 + 1) * q4 * ((p * P) * (r * X) + (r * R) * (p * X))) (1 * (1 * (r * X) + 1 * (p * X))) 1 (eq_map2 Scalar Scalar Scalar (a. b. a * b) ((1 + 1) * (1 + 1) * q4) 1 ((p * P) * (r * X) + (r * R) * (p * X)) (1 * (r * X) + 1 * (p * X)) (quarter_undone K p r p0 r0) (eq_map2 Scalar Scalar Scalar (a. b. a * (r * X) + b * (p * X)) (p * P) 1 (r * R) 1 (first_undone K p r p0 r0) (second_undone K p r p0 r0)))
-      (eq_trans Scalar (1 * (1 * (r * X) + 1 * (p * X))) ((p + r) * X) 1 (calc 1 * (1 * (r * X) + 1 * (p * X)) = (p + r) * X by algebra) (both_undone K p r p0 r0)))) ;
+Schema total_undone : (total + total) * ((p * r + p * r) * X) = 1 := (variance_undone K p r P R q4 (first_undone K p r p0 r0) (second_undone K p r p0 r0) (quarter_undone K p r p0 r0) X (both_undone K p r p0 r0)) ;
 Schema twice_total_positive : 0 < total + total := (fadd_pos_right K total total (fst (total_positive K p r p0 r0)) (total_positive K p r p0 r0)) ;
 Schema inverse_total_is : inv (total + total) = (p * r + p * r) * X :=
   (eq_trans Scalar (inv (total + total)) (inv (total + total) * ((total + total) * ((p * r + p * r) * X))) ((p * r + p * r) * X) (eq_trans Scalar (inv (total + total)) (inv (total + total) * 1) (inv (total + total) * ((total + total) * ((p * r + p * r) * X))) (calc inv (total + total) = inv (total + total) * 1 by algebra) (eq_map Scalar Scalar (z. inv (total + total) * z) 1 ((total + total) * ((p * r + p * r) * X)) (eq_sym Scalar ((total + total) * ((p * r + p * r) * X)) 1 (total_undone K p r p0 r0))))
