@@ -37,7 +37,8 @@ struct
        has its parts more than once in its definition, so a proof that opens all symbols takes minutes *)
     val term_lemmas = ref [] : ((string * int) * thm) list ref
     fun term_of hs u = case List.find (fn h => element h = u) hs of
-        SOME h => if left_side h = u andalso (case concl h of Node (_, _, [_, k]) => k = S.closed_terms | _ => false) then MKTDSArithmeticEquations.term_of h else h
+        SOME h => if left_side h = u andalso (case concl h of Node (_, _, [_, k]) => k = S.closed_terms | _ => false) then MKTDSArithmeticEquations.term_of
+           h else h
       | NONE => (case u of
           Node ("code_var", _, [y]) => A.variable_term (case List.find (fn h => element h = y) hs of SOME h => h | NONE => name_theorem y)
         | Node ("pa_zero", _, _) => A.zero_term
@@ -69,7 +70,8 @@ struct
     val detached =
       let fun says c = MKTDSArithmeticEquations.shows c
           val (h1, h2) = (assume (says (oimp va vb)), assume (says va))
-      in allSetIs [a, b] (impIs [concl h1, concl h2] (A.in_pa [assume (set va), assume (set vb)] vb (MKTDSProofCodes.App (MKTDSProofCodes.Known h1, MKTDSProofCodes.Known h2)))) end
+      in allSetIs [a, b] (impIs [concl h1, concl h2] (A.in_pa [assume (set va), assume (set vb)] vb (MKTDSProofCodes.App (MKTDSProofCodes.Known h1,
+         MKTDSProofCodes.Known h2)))) end
     fun at_n_ th = case concl th of
         Node (_, _, [_, all_ as Node ("code_forall", _, [_, c])]) =>
           let val hc = R.plain_is_code (R.over [] c)

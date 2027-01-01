@@ -121,7 +121,8 @@ struct
              List.map (absent k_) [h1, h2, va] @ [absent n_ vd]) (us @ [u5, u6, u7, u8, u9, u10]) (fn first =>
            call 6 [ny, cx, cq] [] [] (fn w1 => call 7 [ny, cx, cq] [] [] (fn w2 =>
            value 4 hv (variable vy) call (fn w3 => value 5 name_y v' call (fn w4 =>
-           call 1 (name_y :: List.map code [h2, h2', e4, c]) [absent vy h2, absent vy c, absent v_ h2', absent v_ c, absent n_ e4] [w1, w2, w3, w4] (fn second =>
+           call 1 (name_y :: List.map code [h2, h2', e4, c]) [absent vy h2, absent vy c, absent v_ h2', absent v_ c, absent n_ e4] [w1, w2, w3, w4] (fn
+              second =>
            call 2 (List.map code [says h1, quantifier v_ (says h2), quantifier vy (says h2')]) [] [first, second] done))))))))))))) end
     val moved_some = moved (some_signs, exists, for_some_level, RN.renamed_for_some)
     val moved_all = moved (all_signs, forall, for_all_level, RN.renamed_for_all)

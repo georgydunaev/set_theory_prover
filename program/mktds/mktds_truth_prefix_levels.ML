@@ -51,7 +51,8 @@ struct
         val (all_a, all_k, all_both) = (forall y_ a, forall k_ d, forall v_ (forall k_ d))
         val inst = itself at_level
         (* e --> h --> all_ --> c, from f: (h and e) --> b --> c and s: b, from all_ *)
-        fun under (h, e, all_, b, c) f s = By (oimp e (oimp h (oimp all_ c)), Lam (e, Lam (h, Lam (all_, modus (Premise 1) [Assumed e, Assumed h, s (Assumed all_)]))),
+        fun under (h, e, all_, b, c) f s = By (oimp e (oimp h (oimp all_ c)), Lam (e, Lam (h, Lam (all_, modus (Premise 1) [Assumed e, Assumed h, s
+           (Assumed all_)]))),
               [parted (h, e, oimp b c) f])
         fun from_a s = App (inst hy a, s)
         fun from_d s = App (inst hk d, s)
@@ -66,13 +67,17 @@ struct
         val back1 = into_all_under at_level hy (h1, all_both, a) (without_parts (to_ (h1, all_both, a)) (under (h1, e1, all_both, d, a) f1 from_both))
         val out1 = into_all_under at_level hv (h1, all_a, all_k) (into_all_under at_level hk (h1, all_a, d)
               (out_of_some at_level hy (e2, to_ (h1, all_a, d)) (Given 6) (under (h1, e2, all_a, a, d) f2 from_a)))
-        val out2 = into_all_under at_level hk (h2, all_a, d) (out_of_some at_level hy (e3, to_ (h2, all_a, d)) (Given 7) (under (h2, e3, all_a, a, d) f3 from_a))
-        val back2 = into_all_under at_level hy (h2, all_k, a) (out_of_some at_level hk (e3, to_ (h2, all_k, a)) (Given 8) (under (h2, e3, all_k, d, a) f4 from_d))
+        val out2 = into_all_under at_level hk (h2, all_a, d) (out_of_some at_level hy (e3, to_ (h2, all_a, d)) (Given 7) (under (h2, e3, all_a, a, d) f3
+           from_a))
+        val back2 = into_all_under at_level hy (h2, all_k, a) (out_of_some at_level hk (e3, to_ (h2, all_k, a)) (Given 8) (under (h2, e3, all_k, d, a) f4
+           from_d))
       in ((out1, back1), (out2, back2)) end
-    (* z = "for all n_, h --> c" is c' for the value of n_ that h gives it: the derivations of z --> c' and c' --> z, from h --> (c --> c') and h --> (c' --> c) *)
+    (* z = "for all n_, h --> c" is c' for the value of n_ that h gives it: the derivations of z --> c' and c' --> z, from h --> (c --> c') and h --> (c'
+       --> c) *)
     fun at_value (h, c, c') some (out, back) =
       let val z = forall n_ (oimp h c)
-          val s = By (oimp h (oimp z c'), Lam (h, Lam (z, modus (Premise 1) [Assumed h, App (App (itself at_level hn (oimp h c), Assumed z), Assumed h)])), [out])
+          val s = By (oimp h (oimp z c'), Lam (h, Lam (z, modus (Premise 1) [Assumed h, App (App (itself at_level hn (oimp h c), Assumed z), Assumed h)])),
+             [out])
           val t = By (oimp c' (oimp h c), Lam (c', Lam (h, modus (Premise 1) [Assumed h, Assumed c'])), [back])
       in (out_of_some at_level hn (h, oimp z c') some s, into_all at_level hn (c', oimp h c) t) end
     fun under_name h (c, c') f = By (oimp (forall (element h) c) (forall (element h) c'), App (distribution at_level h (c, c'), Premise 1), [Gen (h, f)])
@@ -104,13 +109,15 @@ struct
         fun renamed_ c f = By (c, Premise 1, [f])
         val (z1, z2) = (forall n_ (oimp h1 some_a), forall n_ (oimp h2 some_a))
         fun level (h, all_) some (out, back) = at_value (h, some_a, oneg all_) some
-              (renamed_ (oimp h (oimp some_a (oneg all_))) (negated (h, all_, all_a) back), renamed_ (oimp h (oimp (oneg all_) some_a)) (negated (h, all_a, all_) out))
+              (renamed_ (oimp h (oimp some_a (oneg all_))) (negated (h, all_, all_a) back), renamed_ (oimp h (oimp (oneg all_) some_a)) (negated (h, all_a,
+                 all_) out))
         val (o1, b1) = level (h1, all_both) (Given 9) r1
         val (o2, b2) = level (h2, all_k) (Given 10) r2
         val no_z = oneg z2 val some_z = exists v_ z2 val all_z = forall v_ no_z
         val to_k = By (oimp no_z all_k, Lam (no_z, App (Classical all_k, Lam (oneg all_k, App (Assumed no_z, App (Premise 1, Assumed (oneg all_k)))))), [b2])
         val from_k = By (oimp all_k no_z, Lam (all_k, Lam (z2, modus (Premise 1) [Assumed z2, Assumed all_k])), [o2])
-        val out = By (oimp z1 some_z, Lam (z1, Lam (all_z, modus (Premise 1) [Assumed z1, App (Premise 2, Assumed all_z)])), [o1, under_name hv (no_z, all_k) to_k])
+        val out = By (oimp z1 some_z, Lam (z1, Lam (all_z, modus (Premise 1) [Assumed z1, App (Premise 2, Assumed all_z)])), [o1, under_name hv (no_z,
+           all_k) to_k])
         val back = By (oimp some_z z1, Lam (some_z, App (Premise 1, Lam (all_both, App (Assumed some_z, App (Premise 2, Assumed all_both))))),
               [b1, under_name hv (all_k, no_z) from_k])
       in rule level_inputs level_side ([fact h1 e1 (a, d), fact h1 e2 (d, a), fact h2 e3 (a, d), fact h2 e3 (d, a)] @ exist_) (iff_ (z1, some_z))

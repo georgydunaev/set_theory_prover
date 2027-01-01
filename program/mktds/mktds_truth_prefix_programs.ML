@@ -1,4 +1,5 @@
-(* program/mktds/mktds_truth_prefix_programs.ML: for each n, how the truth formulas of the level n + 1 treat quantifiers: programs that prove this in PA from the
+(* program/mktds/mktds_truth_prefix_programs.ML: for each n, how the truth formulas of the level n + 1 treat quantifiers: programs that prove this in PA
+   from the
    numeral of n. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md.
 
    The statements are in section 2 of mktds_truth_program_statements.ML. *)
@@ -107,14 +108,16 @@ struct
           val e = assume (eq (Var x0) p')
           val new = notI (concl e) (notE (allInE Q.move_is_new hn) (move (fn w => mem w (Q.earlier (element hn))) e h))
       in allInI x0 (Q.earlier (element hn)) (impEs (at_typed law [name_, hp', cq, cx]) (new :: apart)) end
-    (* n quantifiers on both sides: w: the run of a proof of g --> (a --> b) with |- it is one. use gets the run of the proof of g --> (the longer a --> the longer b), for the kind own of
+    (* n quantifiers on both sides: w: the run of a proof of g --> (a --> b) with |- it is one. use gets the run of the proof of g --> (the longer a -->
+       the longer b), for the kind own of
        quantifiers, |- it is one, and the runs of the row *)
     fun with_quantifiers hi known rule (own, code) clear (w : run, h) use =
       let
         val (g, a, b) = implication (#2 (RP.proof_facts h))
         val cs = List.map code [g, a, b]
         val run = Sy.run_for hi known []
-      in D.run_program hi rule (both hi (tuple_run hi (List.map run [g, a, b] @ [w])) (hd known)) (List.map M.code_tree cs @ [#result w, hm]) (cs @ [h]) (fn (r, row) =>
+      in D.run_program hi rule (both hi (tuple_run hi (List.map run [g, a, b] @ [w])) (hd known)) (List.map M.code_tree cs @ [#result w, hm]) (cs @ [h])
+         (fn (r, row) =>
            members (impE (allInE (open_def_with [V "n0", V "w1", V "w2", V "x0"] row) hn) stands_, fn (h1, rest) => members (rest, fn (h2, both_) =>
              let val [_, ca, cb] = cs
                  val trees_ = List.map M.code_tree (List.concat (List.map (fn c => prefix_codes c hn) [ca, cb]))
@@ -163,7 +166,8 @@ struct
         val (hc, hd_) = (code (whole_ sign (p', t')), code (part_ sign (t', vq, vx)))
         val (ha, hd') = (pick (at_typed PN.prefixes_are_codes [hc, hn]), pick (at_typed PN.prefixes_are_codes [hd_, hn]))
         val (whole, longer_) = (pair_ (MKTDSExtensionProofs.number (#2 signs) [vq, vx]) S.list_, pair_ vx (S.longer (vq, A.variable vy, S.list_)))
-        val said = iff_ (S.truth_at T (MKTDSExtensionProofs.number (#2 signs) [vq, vx], S.list_), make vy (S.truth_at T (vx, S.longer (vq, A.variable vy, S.list_))))
+        val said = iff_ (S.truth_at T (MKTDSExtensionProofs.number (#2 signs) [vq, vx], S.list_), make vy (S.truth_at T (vx, S.longer (vq, A.variable vy,
+           S.list_))))
         val sides = p_sides @ t_sides pick @ [no_p pick]
         val [no_p_part, no_n_part, no_v, no_k] = parts 4 (impEs (at_typed absent_law [hp', ht', cq, cx])
               (picked sides (move_side p' @ moves_side t' @ [not_free p' t', not_free v_ t', not_free k_ t'])))
@@ -176,7 +180,8 @@ struct
               fun says w1 w2 = iff_ (w1, make vy w2)
               fun all_ p = A.forall n_ (oimp (PF.known_as p) T)
               val w = #1 (RP.proof_facts th)
-              val th = move (fn c => proves (iff_ (A.forall n_ (oimp (PF.known_as whole) c), make vy (A.forall n_ (oimp (PF.known_as longer_) c)))) w) (sym e_T) th
+              val th = move (fn c => proves (iff_ (A.forall n_ (oimp (PF.known_as whole) c), make vy (A.forall n_ (oimp (PF.known_as longer_) c)))) w) (sym
+                 e_T) th
               val th = move (fn c => proves (says c (all_ longer_)) w) (sym (R.definition (sy "code_for_term" [T, whole]))) th
           in move (fn c => proves (says (sy "code_for_term" [T, whole]) c) w) (sym (R.definition (sy "code_for_term" [T, longer_]))) th end
       in at_level statement [ny, cq, cx] said ([moves_loop, proofs_loop, moved_] @ programs_) (fn hi => fn rs => fn rules => fn done =>

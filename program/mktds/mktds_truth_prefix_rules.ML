@@ -1,4 +1,5 @@
-(* program/mktds/mktds_truth_prefix_rules.ML: programs for rules of PA about quantifiers and equations that say what a variable is. Untrusted: every theorem is a
+(* program/mktds/mktds_truth_prefix_rules.ML: programs for rules of PA about quantifiers and equations that say what a variable is. Untrusted: every
+   theorem is a
    value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md.
 
    All formulas are inputs. n_ is the variable of the truth formulas, y the name of a move, v and k the parameters for the parts of a move. *)
@@ -94,7 +95,8 @@ struct
     val () = RP.add_class codes_are_trees
     val hy = assume (mem vy A.names)
     val y_ = element hy
-    fun known_of hs side : known = {trees = List.map RP.as_tree hs, codes = List.filter (fn h => case concl h of Node (_, _, [_, t]) => t = V'.codes orelse t = A.names | _ => false) hs,
+    fun known_of hs side : known = {trees = List.map RP.as_tree hs, codes = List.filter (fn h => case concl h of Node (_, _, [_, t]) => t = V'.codes orelse
+       t = A.names | _ => false) hs,
           absent = List.map assume side}
 
     (* ---- quantifiers on both sides of an implication ----
@@ -104,7 +106,8 @@ struct
     val step_side = [not_free y_ h]
     val step_known = known_of step_inputs step_side
     fun all_in_both (a, b) d =
-      By (oimp h (oimp (forall y_ a) (forall y_ b)), Lam (h, App (distribution step_known hy (a, b), App (Premise 1, Assumed h))), [into_all step_known hy (h, oimp a b) d])
+      By (oimp h (oimp (forall y_ a) (forall y_ b)), Lam (h, App (distribution step_known hy (a, b), App (Premise 1, Assumed h))), [into_all step_known hy
+         (h, oimp a b) d])
     val all_step = rule step_inputs step_side [oimp h (oimp a b)] (oimp h (oimp (forall y_ a) (forall y_ b))) (all_in_both (a, b) (Given 1))
     fun turned_ (a, b) h s = Lam (h, Lam (oneg b, Lam (a, App (Assumed (oneg b), App (App (s, Assumed h), Assumed a)))))      (* h --> (not b --> not a) *)
     val some_step =

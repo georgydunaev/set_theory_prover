@@ -25,7 +25,8 @@ struct
       fun one_way (h, z) (h', z') i = into_all_under k hn (e, z, oimp h' c) (By (oimp e (oimp z (oimp h' c)), Lam (e, Lam (z, Lam (h',
             App (App (itself k hn (oimp h c), Assumed z), modus (Premise 1) [Assumed e, Assumed h'])))), [Given i]))
       val (forth, back) = (one_way (h, z) (h', z') 2, one_way (h', z') (h, z) 1)
-      fun turned (z, z') d = By (oimp e (oimp (oneg z') (oneg z)), Lam (e, Lam (oneg z', Lam (z, App (Assumed (oneg z'), modus (Premise 1) [Assumed e, Assumed z])))), [d])
+      fun turned (z, z') d = By (oimp e (oimp (oneg z') (oneg z)), Lam (e, Lam (oneg z', Lam (z, App (Assumed (oneg z'), modus (Premise 1) [Assumed e,
+         Assumed z])))), [d])
       (* (for all x, z) --> for all x', z', from e --> z --> z' and "for some x, e" *)
       fun moved_all hx hx' (z, z') some d =
         let val (x, x') = (A.element hx, A.element hx') val all_ = forall x z
@@ -37,7 +38,8 @@ struct
       val renamed_for_some =
         let val (no, no') = (oneg z, oneg z')
             val (some, some') = (exists v_ z, exists y_ z')
-            fun out (x, no) (x', no') some some' d = By (oimp some some', Lam (some, Lam (forall x' no', App (Assumed some, App (Premise 1, Assumed (forall x' no'))))), [d])
+            fun out (x, no) (x', no') some some' d = By (oimp some some', Lam (some, Lam (forall x' no', App (Assumed some, App (Premise 1, Assumed (forall
+               x' no'))))), [d])
         in rule renaming_inputs renaming_side renaming_premises (iff_ (some, some')) (equivalence (some, some')
              (out (v_, no) (y_, no') some some' (moved_all hy hv (no', no) (Given 4) (turned (z, z') forth)))
              (out (y_, no') (v_, no) some' some (moved_all hv hy (no, no') (Given 3) (turned (z', z) back)))) end

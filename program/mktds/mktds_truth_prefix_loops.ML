@@ -1,4 +1,5 @@
-(* program/mktds/mktds_truth_prefix_loops.ML: two recursions on the numeral of n: the program that makes the lists of moves, and the program that puts n quantifiers
+(* program/mktds/mktds_truth_prefix_loops.ML: two recursions on the numeral of n: the program that makes the lists of moves, and the program that puts n
+   quantifiers
    on both sides of a proved implication. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md. *)
 use "mktds/mktds_truth_prefix_names.ML";
 structure MKTDSTruthPrefixLoops =
@@ -33,7 +34,8 @@ struct
           impE (iffE1 (impE (at_with sets [m, n] (impE (at_with sets [m, k] NN.numeral_values_are_unique) h)) h')) (refl m)
       | _ => raise MKTDS "number_is"
     fun at_number sets hn st p th =
-      let val hk = assume (mem vn omega) val st' = assume (stands (#1 (case concl st of Node (_, _, [Node (_, _, [m, n]), _]) => (m, n) | _ => raise MKTDS "at_number")) vn)
+      let val hk = assume (mem vn omega) val st' = assume (stands (#1 (case concl st of Node (_, _, [Node (_, _, [m, n]), _]) => (m, n) | _ => raise MKTDS
+         "at_number")) vn)
       in allInI n omega (impI (concl st') (move p (number_is (set_of hn :: set_of hk :: sets) st st') th)) end
 
     (* ---- the lists of moves ---- *)
@@ -66,7 +68,8 @@ struct
                   val known = leaves hi (move_trees hn) (renamed_result e (run_for hi rs [] v'))
                   fun new e u = named (allInE e hn) (run_ hi known u)
                 in finish done ([new Q.names_go_on (bit0 (Q.move_name n')), new (#some_goes_on Q.moves) (Q.moved (Q.some_sign, n', Q.all_moves n')),
-                     new (#all_goes_on Q.moves) (Q.moved (Q.all_sign, n', Q.some_moves n'))], [set_of hm, next_set hm], W.next_natural hn, NN.succ_stands (hm, hn, st), A.succ m', hi) end))
+                     new (#all_goes_on Q.moves) (Q.moved (Q.all_sign, n', Q.some_moves n'))], [set_of hm, next_set hm], W.next_natural hn, NN.succ_stands
+                        (hm, hn, st), A.succ m', hi) end))
       in D.loop [] [] moves_row base step end
 
     (* ---- quantifiers on both sides of an implication ----
@@ -101,7 +104,8 @@ struct
       let val f = V "f" val sf = assume (set (Var f))
           val {some_begins, all_begins, some_goes_on, all_goes_on} = Q.prefixes sf
           val [l1, l2, l3, l4] = List.map (allSetI f o MKTDSArithmeticLaws.renamed) [some_begins, all_begins, some_goes_on, all_goes_on]
-      in fn hc => let val s = set_of hc in {some_begins = allSetE l1 s, all_begins = allSetE l2 s, some_goes_on = allSetE l3 s, all_goes_on = allSetE l4 s} end end
+      in fn hc => let val s = set_of hc in {some_begins = allSetE l1 s, all_begins = allSetE l2 s, some_goes_on = allSetE l3 s, all_goes_on = allSetE l4 s}
+         end end
     val proofs_loop =
       let
         fun finish done (runs, (r1 : run, r2 : run), fact, sets, hn, st, m, hi) =
@@ -112,12 +116,15 @@ struct
               val th = exInI u1 (ex_in u2 trees (inner vu1 vu2)) (#result r1) (exInI u2 (inner w1 vu2) (#result r2) (andI2 (refl w) fact))
               val th = at_number sets hn st (some_row w) th
           in done (r, close_def_with [n, u1, u2, x] (proofs_row m w) th) end
-        val base = D.exists_program loop_inputs loop_premises (tuple (List.map element loop_inputs)) (proofs_row A.pa_zero) (fn (hi, [_, ra, rb, ru]) => (fn done =>
+        val base = D.exists_program loop_inputs loop_premises (tuple (List.map element loop_inputs)) (proofs_row A.pa_zero) (fn (hi, [_, ra, rb, ru]) =>
+           (fn done =>
               let
                 val (za, zb) = (begun ca, begun cb)
-                fun both (e1, e2) = move (fn w => proves (oimp vh (oimp (left_side e1) w)) vu) (sym e2) (move (fn w => proves (oimp vh (oimp w vb)) vu) (sym e1) pu)
+                fun both (e1, e2) = move (fn w => proves (oimp vh (oimp (left_side e1) w)) vu) (sym e2) (move (fn w => proves (oimp vh (oimp w vb)) vu)
+                   (sym e1) pu)
                 val fact = impI (without_moves zero) (andI2 (both (#some_begins za, #some_begins zb)) (both (#all_begins za, #all_begins zb)))
-              in finish done ([named Q.names_begin (run_ hi [] Q.first_move_name), named (#some_begins za) ra, named (#all_begins za) ra, named (#some_begins zb) rb,
+              in finish done ([named Q.names_begin (run_ hi [] Q.first_move_name), named (#some_begins za) ra, named (#all_begins za) ra, named
+                 (#some_begins zb) rb,
                    named (#all_begins zb) rb], (ru, ru), fact, [zero_set], W.zero_natural, NN.zero_stands, A.pa_zero, hi) end)
               | _ => raise MKTDS "proofs_loop")
         val (hm, hv) = (D.hm', D.hv')

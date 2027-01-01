@@ -1,4 +1,5 @@
-(* program/mktds/mktds_truth_prefix_facts.ML: theorems of PA about the formula before the quantifiers of a truth formula: what the first move does with a formula
+(* program/mktds/mktds_truth_prefix_facts.ML: theorems of PA about the formula before the quantifiers of a truth formula: what the first move does with a
+   formula
    that begins with "for some" or "for all", and with another formula. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
    mktds_truth_prefix_facts.ML.dev.md.
 
@@ -12,7 +13,8 @@ struct
     structure F = MKTDSArithmeticFormulas
     structure R = MKTDSExtensionTruth
     structure NS = MKTDSExtensionNumeralSums
-    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionNumerals MKTDSExtensionSets MKTDSExtensionAssignments
+    open MKTDSExtensionArithmetic MKTDSExtensionRules MKTDSExtensionProofs MKTDSExtensionProvability MKTDSExtensionNumerals MKTDSExtensionSets
+       MKTDSExtensionAssignments
          MKTDSEvaluationFormulas MKTDSEvaluationSteps MKTDSEvaluationJoins MKTDSEvaluationValues MKTDSEvaluationConditions
     val (n, t, x, e) = (V "n'", V "t_1", V "x'", V "e'")
     val [vn, vt, vx, ve] = List.map Var [n, t, x, e]

@@ -77,7 +77,8 @@ struct
             val h = assume (given_ (next n'))
             val at_n = allInE (allInE prefixes_are_codes hf) hn
             fun after h =
-              let fun one (make, own, other, e) = in_ (allInE e hn) (absent_any [own h, set_of hz, set_of (Q.move_is_name hn), set_of (own at_n)] vz (make m other))
+              let fun one (make, own, other, e) = in_ (allInE e hn) (absent_any [own h, set_of hz, set_of (Q.move_is_name hn), set_of (own at_n)] vz (make
+                 m other))
               in andI2 (one (R.exists, andE2, Q.all_prefix vf n', some_goes_on)) (one (A.forall, andE1, Q.some_prefix vf n', all_goes_on)) end
             fun from_ih th = after (impE ih th)
             val cases = orE2 h
@@ -99,7 +100,8 @@ struct
           val no' = notI (eq vk vz) (notE no (sym (assume (eq vk vz))))
           fun one sign = PI.absent_from ([no, no', h, set_of hz, set_of hk, set_of ht], []) vz (F.pa_pair (F.pa_pair sign (A.variable vk)) vt)
       in allInI z names (allInI k names (allInI t A.terms (impIs [concl no, concl h] (andI2 (one Q.some_sign) (one Q.all_sign))))) end
-    fun term_moves own hn = #1 (MKTDSFormulaLevels.plain_term_parts (own (allInE Q.moves_are_plain_terms hn)))      (* |- some_moves(n), all_moves(n) in pa_terms *)
+    fun term_moves own hn = #1 (MKTDSFormulaLevels.plain_term_parts (own (allInE Q.moves_are_plain_terms hn)))      (* |- some_moves(n), all_moves(n) in
+       pa_terms *)
     val absent_from_moves =                            (* z is no earlier move: z is not free in some_moves(n) and all_moves(n) *)
       let
         fun given_ n = neg (mem vz (Q.earlier n))
@@ -160,6 +162,7 @@ struct
       in allInI n omega (andIs (List.map one (numbered fixed_names))) end
     (* |- y is not free in some_moves(n), all_moves(n), for y in fixed_names *)
     fun fixed_absent hn =
-      List.map (fn (i, y) => impE (at_typed absent_from_moves [PI.name_theorem y, hn]) (List.nth (apart_parts (allInE fixed_are_later hn), i - 1))) (numbered fixed_names)
+      List.map (fn (i, y) => impE (at_typed absent_from_moves [PI.name_theorem y, hn]) (List.nth (apart_parts (allInE fixed_are_later hn), i - 1)))
+         (numbered fixed_names)
   end
 end;
