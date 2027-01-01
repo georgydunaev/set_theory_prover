@@ -7,7 +7,7 @@
 #   IsTurn F W              F and W are linear, keep the norm, and F W = 1 = W F
 # Proved:
 #   turned_slope            T(t) x = x - t z + o(t) gives F T(t) W F x = F x - t F z + o(t)
-#   turned_second           the same for second derivatives (gauss_generator.obt)
+#   second_seen_through     if Y(h) F = F U(h), and F z is the second derivative of h -> Y(h) F x, then z is that of h -> U(h) x (gauss_generator.obt)
 #   turned_heat_like        if T(t) are symmetric contractions with the laws of commuting_semigroups.obt, then F T(t) W too, for a unitary F
 use "commuting_semigroups.obt" ;
 use "gauss_generator.obt" ;
@@ -47,13 +47,14 @@ Schema turned_continuous (c : StronglyContinuous K E T) : StronglyContinuous K E
     (fn (h : Scalar) (h0 : 0 <= h) (l : h <= d) => (transport (z. IsNear K E e (F ((T h) (W x))) z) (fw x) (turn_near u ((snd i) h h0 l))))))) (c (W x) e e0))) ;
 End ;
 # ---- second derivatives ----
-Section (Y : TimeFamily K E) (y z : Vec E) ;
-Schema turned_second_gap (h : Scalar) : secondGap K E (turned K E F W Y) (F y) (F z) h =_E F (secondGap K E Y y z h) :=
-  (eq_sym (eq_trans (turn_slope_point u (h * h) (((Y h) y +_E (Y (-h)) y) -_E (y +_E y)) z) (eq_map (r. r -_E (h * h) \Scaling_E (F z))
-    (eq_trans (linear_sub lF ((Y h) y +_E (Y (-h)) y) (y +_E y)) (eq_map2 (r. s. r -_E s) (eq_trans ((fst lF) ((Y h) y) ((Y (-h)) y)) (eq_map2 (r. s. r +_E s) (eq_sym (turned_at u Y h y)) (eq_sym (turned_at u Y (-h) y)))) ((fst lF) y y)))))) ;
-Schema turned_second (s : HasSecondDerivative K E Y y z) : HasSecondDerivative K E (turned K E F W Y) (F y) (F z) :=
-  (fn (c : Scalar) (c0 : 0 < c) => (exists_elim (r. i. (exists_intro (r. Both (0 < r) (Forall (h : Scalar) (l : |h| < r) -> |secondGap K E (turned K E F W Y) (F y) (F z) h|_E <= c * (h * h))) r (both (fst i)
-    (fn (h : Scalar) (l : |h| < r) => (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|_E) (turned_second_gap u Y y z h)) (nF (secondGap K E Y y z h)))) ((snd i) h l)))))) (s c c0))) ;
+Section (U Y : TimeFamily K E) (c : (Forall (h : Scalar) (x : Vec E) -> (Y h) (F x) =_E F ((U h) x))) (x z : Vec E) ;
+Schema turned_second_gap (h : Scalar) : secondGap K E Y (F x) (F z) h =_E F (secondGap K E U x z h) :=
+  (eq_sym (eq_trans (turn_slope_point u (h * h) (((U h) x +_E (U (-h)) x) -_E (x +_E x)) z) (eq_map (r. r -_E (h * h) \Scaling_E (F z))
+    (eq_trans (linear_sub lF ((U h) x +_E (U (-h)) x) (x +_E x)) (eq_map2 (r. s. r -_E s) (eq_trans ((fst lF) ((U h) x) ((U (-h)) x)) (eq_map2 (r. s. r +_E s) (eq_sym (c h x)) (eq_sym (c (-h) x)))) ((fst lF) x x)))))) ;
+# See the head of the file.
+Schema second_seen_through (s : HasSecondDerivative K E Y (F x) (F z)) : HasSecondDerivative K E U x z :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (r. i. (exists_intro (r. Both (0 < r) (Forall (h : Scalar) (l : |h| < r) -> |secondGap K E U x z h|_E <= e * (h * h))) r (both (fst i)
+    (fn (h : Scalar) (l : |h| < r) => (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |z|_E) (turned_second_gap u c x z h)) (nF (secondGap K E U x z h))))) ((snd i) h l)))))) (s e e0))) ;
 End ;
 End ;
 End ;
