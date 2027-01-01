@@ -1,6 +1,6 @@
 # Plan 20: one primitive recursive function for the proofs of Proposition 1
 
-The remark after Proposition 1 of S. Artemov, arXiv:2403.12272. State, 31 December 2026: not started. The code was read for this plan; nothing of it was tried in Poly/ML.
+The remark after Proposition 1 of S. Artemov, arXiv:2403.12272. State, 1 January 2027: built, `program_for_sigma` and `program_for_pi` in `program/mktds/mktds_truth_program.ML`, 51 files. How it was done: `program/mktds/mktds_truth_program.ML.dev.md`. The text below is the plan as it was written before.
 
 ## What is proved and what is missing
 
@@ -41,7 +41,7 @@ S(c): H(t) ⟶ (c is true at e ⟷ c), and in the end the term for t is put for 
 
 ## Size
 
-An estimate, not a measurement: 3000 to 5000 lines in 15 to 25 files. The nearest thing done, stage B of [plan 15](archive/PLAN_15_PARTIAL_TRUTH.md) (`mktds_invariant_*`, `mktds_letter_*`,
+An estimate, not a measurement: 3000 to 5000 lines in 15 to 25 files. The nearest thing done, stage B of [plan 15](PLAN_15_PARTIAL_TRUTH.md) (`mktds_invariant_*`, `mktds_letter_*`,
 `mktds_inner_*`, `mktds_uniform_*`, #682), has 27 files with 5244 lines. Steps 1, 2 and 3 do not depend on each other; 4 needs 1 and 2, 5 needs all four. The risk is in steps 2 and 5: variables of c that are bound twice.
 
 What it would add: the remark of the paper itself. No other theorem of `docs/explain/SELECTOR_PROOFS.md` uses it.

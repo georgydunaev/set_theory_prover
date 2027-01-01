@@ -34,6 +34,23 @@ use "mktds/mktds_induction_for_codes.ML";
 use "mktds/mktds_polynomial_products.ML";
 use "mktds/mktds_inner_product_selector.ML";
 use "mktds/mktds_recognised_polynomials.ML";
+use "mktds/mktds_quantifier_rules.ML";
+use "mktds/mktds_truth_rules.ML";
+use "mktds/mktds_truth_connectives.ML";
+use "mktds/mktds_truth_bounded.ML";
+use "mktds/mktds_truth_prefix_programs.ML";
+use "mktds/mktds_code_recursion.ML";
+use "mktds/mktds_code_recursion_values.ML";
+use "mktds/mktds_code_recursion_beginnings.ML";
+use "mktds/mktds_code_recursion_expressions.ML";
+use "mktds/mktds_code_recursion_names.ML";
+use "mktds/mktds_list_programs_values.ML";
+use "mktds/mktds_truth_recursion_steps_quantifiers.ML";
+use "mktds/mktds_truth_recursion_steps_bounded.ML";
+use "mktds/mktds_truth_recursion_tables_levels.ML";
+use "mktds/mktds_truth_recursion_nine_steps.ML";
+use "mktds/mktds_truth_recursion_claim.ML";
+use "mktds/mktds_truth_program.ML";
 use "mktds/mktds_number_functions.ML";
 use "mktds/mktds_natural_numerals.ML";
 use "mktds/mktds_added_axioms.ML";
@@ -144,6 +161,64 @@ struct
            ("falsity_is_not_true", "Proposition 1: PA proves for each n that falsity is not true, with any list of variables", MKTDSSigmaTruthInArithmetic.falsity_is_not_true),
            ("lists_cover_formulas", "each formula without the variable of the truth formulas has a list with all its free variables, so truth_is_correct applies to it",
             MKTDSSigmaTruthInArithmetic.lists_cover_formulas),
+           ("program_for_sigma", "Proposition 1: one primitive recursive function computes, from n and a Sigma_n formula c, a list t of its variables and a proof in PA that sigma_truth(n) is true of c and t exactly if c",
+            MKTDSTruthProgram.program_for_sigma),
+           ("program_for_pi", "Proposition 1: the same for the Pi_n formulas and pi_truth(n)",
+            MKTDSTruthProgram.program_for_pi),
+           ("record_program", "one program makes for each term and formula the proofs of its values, and of its truth at the levels 0, ..., n",
+            MKTDSTruthClaim.record_program),
+           ("implication_step", "the step of this recursion for an implication, and so for 'for some'",
+            MKTDSTruthNineSteps.implication_step),
+           ("for_all_step", "the step of this recursion for 'for all', also with a bound",
+            MKTDSTruthNineSteps.for_all_step),
+           ("formula_recursion", "nine programs, one for each symbol, give one program for the recursion along codes of terms and formulas",
+            MKTDSCodeRecursion.formula_recursion),
+           ("names_are_compared", "one program compares two names, and proves in PA that their quotations are different if the names are",
+            MKTDSCodeValues.names_are_compared),
+           ("some_is_recognised", "one program sees if a formula begins with 'for some', and proves in PA that it does not if it does not",
+            MKTDSCodeBeginnings.some_is_recognised),
+           ("all_is_recognised", "the same for 'for all'",
+            MKTDSCodeBeginnings.all_is_recognised),
+           ("names_are_listed", "one program lists the names of all variables of a formula, free or bound",
+            MKTDSCodeNames.names_are_listed),
+           ("formulas_are_expressions", "the formulas of the levels Sigma_n and Pi_n are made of variables, terms, equations, implications and 'for all'",
+            MKTDSCodeExpressions.formulas_are_expressions),
+           ("generalised", "one program makes from a proof of a in PA a proof of 'for all y, a'",
+            MKTDSQuantifierRules.generalised),
+           ("decided_implication", "one program proves what the values 1 and 0 of an implication say, from the same for its two parts",
+            MKTDSTruthRules.decided_implication),
+           ("list_knows_its_values", "one program proves in PA that the term of a list of names gives each variable its value",
+            MKTDSListValues.list_knows_its_values),
+           ("binding_keeps_values", "one program proves in PA that these values stay when the list gets one more name",
+            MKTDSListValues.binding_keeps_values),
+           ("decided_equation", "one program proves in PA when an equation has the value 1 and when 0",
+            MKTDSTruthConnectives.decided_equation),
+           ("entries_of_implication", "one program proves in PA when an implication has the value 1 and when 0",
+            MKTDSTruthConnectives.entries_of_implication),
+           ("true_bounded_all", "one program proves in PA when a bounded 'for all' has the value 1",
+            MKTDSTruthBounded.true_bounded_all),
+           ("false_bounded_all", "one program proves in PA when a bounded 'for all' has the value 0",
+            MKTDSTruthBounded.false_bounded_all),
+           ("some_at_level", "one program proves in PA for each n: 'for some y, c' is true at the level n + 1 exactly if c is for some value of y",
+            MKTDSTruthPrefixPrograms.some_at_level),
+           ("all_at_level", "the same for 'for all y, c' and the truth formula for Pi_(n + 1)",
+            MKTDSTruthPrefixPrograms.all_at_level),
+           ("sigma_passes", "one program proves in PA for each n: for a formula that does not begin with 'for some', truth for Sigma_(n + 1) is truth for Pi_n",
+            MKTDSTruthPrefixPrograms.sigma_passes),
+           ("pi_passes", "the same for 'for all', Pi_(n + 1) and Sigma_n",
+            MKTDSTruthPrefixPrograms.pi_passes),
+           ("sigma_of_some", "one program goes from the truth proof of d to that of 'for some y, d', at the level Sigma_(n + 1)",
+            MKTDSTruthStepQuantifiers.sigma_of_some),
+           ("pi_of_all", "the same for 'for all y, d' and Pi_(n + 1)",
+            MKTDSTruthStepQuantifiers.pi_of_all),
+           ("decision_of_bounded_all", "one program proves that the values of a bounded 'for all' say what it says, from the same for its formula",
+            MKTDSTruthStepBounded.decision_of_bounded_all),
+           ("table_without_quantifier", "one program makes the truth proofs for the levels 0, ..., n, for a formula that begins with no quantifier",
+            MKTDSLevelTables.table_without_quantifier),
+           ("table_of_some", "the same for 'for some y, d', from the table for d",
+            MKTDSLevelTables.table_of_some),
+           ("table_of_all", "the same for 'for all y, d', from the table for d",
+            MKTDSLevelTables.table_of_all),
            ("induction_is_proved", "Example 1: a term that is written out is a proof in PA of complete induction for the formula p", MKTDSCompleteInduction.induction_is_proved),
            ("arithmetic_proves_complete_induction", "Example 1: PA proves complete induction for each formula p", MKTDSCompleteInduction.arithmetic_proves_complete_induction),
            ("complete_induction_selector_is_right", "one primitive recursive function gives for each formula a proof in PA of its complete induction",
