@@ -1,0 +1,68 @@
+# texts/schroedinger/derivative_formula.obt
+# The derivatives of order n of the kernels p(w)(t, x, y) of e^(-t(-L + w)) in the bounded potential w, as sums over all orders of the directions h_0, .., h_(n-1) of n-fold integrals of
+# Duhamel's formula: the formula of Theorem frechet_analyticity_in_v, section 6.5 of the author's thesis on Schroedinger operators (#19).
+#
+# The derivative is the difference of order n of the form c(n) of the expansion of the kernel (sharp_kernel_forms.obt, form_from_differences.obt). T(h)(n)(t) is the sum over the orders of
+# the directions (symmetric_terms.obt), an operator on L^2. The kernel of an operator at two points is not a number of L^2, so the formula is given by the cuts of cut_pairs.obt:
+#   the derivative is the limit for s -> 0 of g(T(h)(n)(t - 2s) u(s), v(s)),
+# where u(s) and v(s) are the rows of the kernel at the points x and y at the time s, so that g(S(t - 2s) u(s), v(s)) is the kernel itself. Here S and T are multiplied by a decay d, and
+# d(t - 2s) is divided out.
+#
+#   HasDerivativeFormula    the statement for an abstract semigroup
+#   forms_are_cut_limits    the forms of each expansion are limits along the cuts
+#   abstract_derivative_formula, kernel_derivative_formula   the formula
+use "symmetric_terms.obt" ;
+use "kernel_smooth_in_potential.obt" ;
+use "../functional_analysis/form_from_differences.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (W : NormedSpace K) ;
+open normed_signs K ;
+# See the head of the file; b(n) are the bounds of the errors of the expansion of val at 0.
+# Example: E = R, S(t) = d(t) = 1, V(w) x = w x, u = v = 1 and val(w) = e^(-t w): the derivative in the directions h_0, h_1 is t^2 h_0 h_1. Counterexample: the same with val(w) = e^(t w).
+abbrevFm HasDerivativeFormula (d : NumFun K Scalar) (S : TimeFamily K E) (V : (Pi (w : Vec W) -> Fun K E E)) (u v : Path K E) (t : Scalar) (val : (Pi (w : Vec W) -> Scalar)) (b : (Pi (n : Nat) -> Scalar)) :=
+  (Exists (T : (Pi (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) -> TimeFamily K E)) * Both (IsDuhamelSumFamily K E (vecs W) (timesNumbers K E d S) V t T)
+    (Forall (c : (Pi (m : Nat) (w : Vec W) -> Scalar)) (e : IsFormExpansion K W val c b) (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) ->
+      TendsTo K (fn (k : Nat) => inv (d (t - (powered K half (half * t) k + powered K half (half * t) k))) * g ((((T hs) n) (t - (powered K half (half * t) k + powered K half (half * t) k))) (u (powered K half (half * t) k))) (v (powered K half (half * t) k))) ((differencesAlong K W hs n (c n)) 0_W))) ;
+Schema differences_of_limit (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) : (Forall (q : (Pi (k : Nat) (w : Vec W) -> Scalar)) (c : (Pi (w : Vec W) -> Scalar)) (l : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => (q k) w) (c w))) (w : Vec W) -> TendsTo K (fn (k : Nat) => (differencesAlong K W hs n (q k)) w) ((differencesAlong K W hs n c) w)) :=
+  (nat_rec (n. (Forall (q : (Pi (k : Nat) (w : Vec W) -> Scalar)) (c : (Pi (w : Vec W) -> Scalar)) (l : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => (q k) w) (c w))) (w : Vec W) -> TendsTo K (fn (k : Nat) => (differencesAlong K W hs n (q k)) w) ((differencesAlong K W hs n c) w)))
+    (fn (q : (Pi (k : Nat) (w : Vec W) -> Scalar)) (c : (Pi (w : Vec W) -> Scalar)) (l : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => (q k) w) (c w))) (w : Vec W) => (l w))
+    (n. f. (fn (q : (Pi (k : Nat) (w : Vec W) -> Scalar)) (c : (Pi (w : Vec W) -> Scalar)) (l : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => (q k) w) (c w))) (w : Vec W) =>
+      (f (fn (k : Nat) (w : Vec W) => (q k) (w +_W hs n) - (q k) w) (fn (w : Vec W) => c (w +_W hs n) - c w) (fn (w : Vec W) => (tends_difference (l (w +_W hs n)) (l w))) w))) n) ;
+Schema image_in_numbers (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) (L : (Pi (x : Vec E) -> Scalar)) (l : IsAdditiveMap (vecs E) (additive (ring K)) L) (q : (Pi (w : Vec W) -> Vec E)) (w : Vec W) : L ((groupDifferences (vecs W) (vecs E) hs n q) w) = (differencesAlong K W hs n (fn (w : Vec W) => L (q w))) w :=
+  (eq_sym ((differences_of_image (vecs W) (vecs E) (additive (ring K)) L l hs n) q w)) ;
+Schema limit_through_maps (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) (L : (Pi (k : Nat) (x : Vec E) -> Scalar)) (l : (Forall (k : Nat) -> IsAdditiveMap (vecs E) (additive (ring K)) (L k))) (q : (Pi (k : Nat) (w : Vec W) -> Vec E)) (c : (Pi (w : Vec W) -> Scalar)) (a : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => (L k) ((q k) w)) (c w))) : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => (L k) ((groupDifferences (vecs W) (vecs E) hs n (q k)) w)) ((differencesAlong K W hs n c) w)) :=
+  (fn (w : Vec W) => (tends_replaced K (fn (k : Nat) => (L k) ((groupDifferences (vecs W) (vecs E) hs n (q k)) w)) (fn (k : Nat) => (differencesAlong K W hs n (fn (w : Vec W) => (L k) ((q k) w))) w) ((differencesAlong K W hs n c) w) (fn (k : Nat) => (image_in_numbers K E (x. y. g x y) W hs n (L k) (l k) (q k) w)) ((differences_of_limit K E (x. y. g x y) W hs n) (fn (k : Nat) (w : Vec W) => (L k) ((q k) w)) c a w))) ;
+Schema limit_of_symmetric (A : (Pi (w : Vec W) (n : Nat) -> TimeFamily K E)) (r p : (Pi (k : Nat) -> Scalar)) (x y : (Pi (k : Nat) -> Vec E)) (l : (Forall (k : Nat) -> IsAdditiveMap (vecs E) (additive (ring K)) (fn (z : Vec E) => r k * g z (y k)))) (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) (c : (Pi (w : Vec W) -> Scalar))
+    (a : (Forall (w : Vec W) -> TendsTo K (fn (k : Nat) => r k * g ((((A w) n) (p k)) (x k)) (y k)) (c w))) : TendsTo K (fn (k : Nat) => r k * g ((((symmetricTerms K E (vecs W) A hs) n) (p k)) (x k)) (y k)) ((differencesAlong K W hs n c) 0_W) :=
+  ((limit_through_maps K E (x. y. g x y) W hs n (fn (k : Nat) (z : Vec E) => r k * g z (y k)) l (fn (k : Nat) (w : Vec W) => (((A w) n) (p k)) (x k)) c a) 0_W) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (I : (Pi (u : Path K E) -> el (vecs E))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (S : TimeFamily K E) (lS : FamilyLinear K E S)
+  (u v : Path K E) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (W : NormedSpace K) (V : (Pi (w : (el (vecs W))) -> Fun K E E)) (lV : (Forall (w : (el (vecs W))) -> IsLinear K E E (V w)))
+  (aV : (Forall (w h : (el (vecs W))) (x : el (vecs E)) -> Id (el (vecs E)) ((V (gadd (vecs W) w h)) x) (gadd (vecs E) ((V w) x) ((V h) x)))) (mV : (Forall (c : (rel (ring K))) (w : (el (vecs W))) (x : el (vecs E)) -> Id (el (vecs E)) ((V (scaled W c w)) x) (scaled E c ((V w) x))))
+  (a : (Forall (w : (el (vecs W))) -> IsTermSequence K E (timesNumbers K E d S) (V w) t (fn (n : Nat) => iteratedTerm K E I (timesNumbers K E d S) (V w) n)))
+  (h q v0 : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (q0 : (fle K (rzero (ring K)) q)) (v1 : (fle K (rzero (ring K)) v0)) (val : (Pi (w : (el (vecs W))) -> (rel (ring K))))
+  (ser : (Forall (w : (el (vecs W))) (l : (fle K (norm W w) (rone (ring K)))) -> IsTermSeries K E (x. y. g x y) I d S (V w) u v h t q v0 (fn (e : (rel (ring K))) => val (scaled W e w)))) ;
+open normed_signs K ;
+let cuts k := (powered K half (half * t) k) ;
+let restSize n := (expTerm K (h * t) n * (q * v0)) ;
+let Sd := (timesNumbers K E d S) ;
+let termOf := (fn (w : Vec W) (n : Nat) => iteratedTerm K E I Sd (V w) n) ;
+Section (c : (Pi (m : Nat) (w : (el (vecs W))) -> (rel (ring K)))) (e : IsFormExpansion K W val c (fn (n : Nat) => expTerm K (h * t) n * (q * v0))) ;
+Schema scaled_size_below (w : Vec W) (l : |w|_W <= 1) (r : Scalar) : |r \Scaling_W w|_W <= |r| := (fle_trans (fle_of_eq (norm_scaled r w)) (fle_trans (fmul_le (fabs_nonneg r) l) (fle_of_eq (calc |r| * 1 = |r| by algebra)))) ;
+Schema expansion_along_line (w : Vec W) (l : |w|_W <= 1) : IsExpansion K (fn (n : Nat) => restSize n) (fn (m : Nat) => (c m) w) (fn (r : Scalar) => val (r \Scaling_W w)) :=
+  (fn (n : Nat) (r : Scalar) (r1 : |r| <= 1) => (fle_trans (fle_of_eq (eq_map (y. |val (r \Scaling_W w) - y|) (psum_same K (fn (m : Nat) => powered K r ((c m) w) m) (fn (m : Nat) => (c m) (r \Scaling_W w)) (fn (m : Nat) => (eq_trans (powered_times r ((c m) w) m) (eq_sym ((fst (snd e)) m r w)))) n)))
+    (fle_trans ((snd (snd e)) n (r \Scaling_W w) (fle_trans (scaled_size_below em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser c e w l r) r1)) (powered_base_larger em complete (norm_nonneg (r \Scaling_W w)) (scaled_size_below em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser c e w l r) (rest_is_nonneg em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser n) n)))) ;
+Schema short_cut_limits (w : Vec W) (l : |w|_W <= 1) : AreCutLimits K E (x. y. g x y) I d S (V w) u v t (fn (m : Nat) => (c m) w) :=
+  (series_limits_given em complete ig lS t0 (ser w l) (fn (n : Nat) => (rest_is_nonneg em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser n)) (expansion_along_line em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser c e w l)) ;
+Schema forms_are_cut_limits (w : Vec W) (m : Nat) : TendsTo K (fn (k : Nat) => cutCoefficient K E (x. y. g x y) I d S (V w) u v t (cuts k) m) ((c m) w) :=
+  (transport (z. TendsTo K (fn (k : Nat) => cutCoefficient K E (x. y. g x y) I d S (V z) u v t (cuts k) m) ((c m) z)) (unit_rejoined w)
+    (transport (z. TendsTo K (fn (k : Nat) => cutCoefficient K E (x. y. g x y) I d S (V (|w|_W \Scaling_W unitOf K W w)) u v t (cuts k) m) z) (eq_sym ((fst (snd e)) m (|w|_W) (unitOf K W w)))
+      (coefficient_rescaled em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser (unitOf K W w) (|w|_W) ((c m) (unitOf K W w)) m ((short_cut_limits em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser c e (unitOf K W w) (unit_is_short w)) m)))) ;
+Schema formula_along_cuts (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) : TendsTo K (fn (k : Nat) => inv (d (t - (cuts k + cuts k))) * g ((((symmetricTerms K E (vecs W) termOf hs) n) (t - (cuts k + cuts k))) (u (cuts k))) (v (cuts k))) ((differencesAlong K W hs n (c n)) 0_W) :=
+  (limit_of_symmetric K E (x. y. g x y) W termOf (fn (k : Nat) => inv (d (t - (cuts k + cuts k)))) (fn (k : Nat) => t - (cuts k + cuts k)) (fn (k : Nat) => u (cuts k)) (fn (k : Nat) => v (cuts k)) (fn (k : Nat) => (paired_additive em complete ig I d lS u v t0 (inv (d (t - (cuts k + cuts k)))) (v (cuts k)))) hs n (c n) (fn (w : Vec W) => (forms_are_cut_limits em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser c e w n))) ;
+End ;
+Schema abstract_derivative_formula : HasDerivativeFormula K E (x. y. g x y) W d S V u v t val (fn (n : Nat) => restSize n) :=
+  (exists_intro (symmetricTerms K E (vecs W) termOf)
+    (both (differences_are_symmetric em K complete E (vecs W) Sd V t (times_numbers_linear lS) (fn (w : Vec W) => (fst (lV w))) aV termOf a) (fn (c : (Pi (m : Nat) (w : Vec W) -> Scalar)) (e : IsFormExpansion K W val c (fn (n : Nat) => restSize n)) (hs : (Pi (k : Nat) -> Vec W)) (n : Nat) => (formula_along_cuts em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser c e hs n)))) ;
+End ;
