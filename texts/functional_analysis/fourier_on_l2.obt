@@ -35,21 +35,21 @@ let Total := (powerIntegral K I n) ;
 let law := (power_integral K I (line_integral_laws em K complete I v) n) ;
 # the functions of the Schwartz space on K^n in L^2
 Schema power_sample (B : (Pi (x y : el V) -> Scalar)) (hb : IsSpaceProduct K E V ev Total B) : IsSampleOf K (Vec E) Bumps Total V m (elementValues K E V ev) B :=
-  (schwartz_is_sample em K complete E (axes K n) V m vl ev p ss d dd (axis_lipschitz K n) Total law (cn n) un (ux n) B hb) ;
-Schema power_dense (B : (Pi (x y : el V) -> Scalar)) : IsDenseSample K (Vec E) Bumps Total V m (elementValues K E V ev) B :=
-  (schwartz_is_dense em K complete E (axes K n) V m vl ev p ss d dd (axis_lipschitz K n) Total law (cn n) un (ux n) (tame_near_power em K complete cc us n) B) ;
+  (schwartz_is_sample em complete vl ss dd axis_lipschitz law (cn n) un (ux n) hb) ;
+Schema power_sample_dense (B : (Pi (x y : el V) -> Scalar)) : IsDenseSample K (Vec E) Bumps Total V m (elementValues K E V ev) B :=
+  (schwartz_is_dense em complete vl ss dd axis_lipschitz law (cn n) un (ux n) (tame_near_power em complete cc us)) ;
 Section (B : (Pi (x y : el V) -> rel (ring K))) (hb : IsSpaceProduct K (normedPower K n) V ev (powerIntegral K I n) B)
   (P Q : (Pi (s : (Sigma (x : el V) * el V)) -> (Sigma (x : el V) * el V))) (fo : IsFourierTransformOn K n V ev U eU C S P Q)
   (uu : UniqueChoice (Sigma (x : el U) * el U) (rel (ring K))) (k : rel (ring K)) ;
 # The transform with its factor.
 Schema fourier_pair_isometry (kb : k * k * powered K (fullTurn K h) 1 n = 1) : IsPairIsometry K V m B (factoredPair K V m k P) :=
-  (factored_pair_isometry K V m vl P (fst (fourier_space_linear em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw P Q fo)) (fn (s : (Sigma (x : el V) * el V)) => transform_turned em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw P Q fo s) k B
-    (space_form_symmetric em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B hb P Q fo uu) (powered K (fullTurn K h) 1 n) kb
-    (fn (s : (Sigma (x : el V) * el V)) => plancherel_on_space em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B hb P Q fo uu s s)) ;
+  (factored_pair_isometry vl (fst (fourier_space_linear em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw fo)) (fn (s : (Sigma (x : el V) * el V)) => transform_turned em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw fo)
+    (space_form_symmetric em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw v ci cn un ux hb fo uu) kb
+    (fn (s : (Sigma (x : el V) * el V)) => plancherel_on_space em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw v ci cn un ux hb fo uu s s)) ;
 Schema fourier_pair_onto (k0 : 0 < k) (c : (Sigma (x : el V) * el V)) : (Exists (s : (Sigma (x : el V) * el V)) * Id (Sigma (x : el V) * el V) ((factoredPair K V m k P) s) c) :=
-  (factored_pair_onto K V m vl P (fst (fourier_space_linear em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw P Q fo)) (fn (s : (Sigma (x : el V) * el V)) => transform_turned em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw P Q fo s) k k0 (fn (u : (Sigma (x : el V) * el V)) => fourier_space_onto em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw P Q fo u) c) ;
+  (factored_pair_onto vl (fst (fourier_space_linear em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw fo)) (fn (s : (Sigma (x : el V) * el V)) => transform_turned em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw fo) k0 (fn (u : (Sigma (x : el V) * el V)) => fourier_space_onto em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw fo)) ;
 Schema fourier_factor_exists : (Exists (k : Scalar) * Both (0 < k) (k * k * powered K (fullTurn K h) 1 n = 1)) :=
-  (factor_exists em K complete (powered K (fullTurn K h) 1 n) (space_factor_pos em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw P Q fo n)) ;
+  (length_factor_exists em complete (space_factor_pos em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw fo)) ;
 End ;
 End ;
 
@@ -98,7 +98,6 @@ let Space := (mkInnerProductSpace Z G mG BG QG sl) ;
 # See the head of the file.
 Schema fourier_operator_exists (hs : HilbertSpace Space) (ug : UniqueChoice (el G) (el G)) :
   (Exists (F W : (Map G G)) * Both (IsUnitaryBetween Space (overOwn Space) F W) (IsFourierOperator Z (Vec E) join V m (elementValues K E V ev) P G R k F)) :=
-  (pair_isometry_extends em Z complete (Vec E) Bumps Total (power_integral K I (line_integral_laws em K complete I v) n) rpart ipart join jp full (cn n) un (ux n) (bump_products K E) ll G mG BG QG R sL
-    V m (elementValues K E V ev) B (power_sample em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B hb) (factoredPair K V m k P) (fourier_pair_isometry em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B hb P Q fo uu k kb) sl
-    (power_dense em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B) (fn (c : (Sigma (x : el V) * el V)) => fourier_pair_onto em K complete cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B hb P Q fo uu k k0 c) hs ug) ;
+  (pair_isometry_extends em complete (power_integral (line_integral_laws em complete v) n) jp full (cn n) un (ux n) bump_products ll sL (power_sample em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw v ci cn un ux hb) (fourier_pair_isometry em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw v ci cn un ux hb fo uu kb)
+    (power_sample_dense em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw v ci cn un ux) (fn (c : (Sigma (x : el V) * el V)) => fourier_pair_onto em complete cc us uo ud vU sU mt dU cs qt wC wS vl ss dd pw v ci cn un ux hb fo uu k0) hs ug) ;
 End ;
