@@ -7,7 +7,8 @@
 #   weak_from_strong         if u has the derivative -z at t, then <f, u(t)> has the derivative -<f, z>
 #   growing_weak_equation    <f, S(t) x> has the derivative -<H f, S(t) x> at each t > 0, for f in the domain of H and every x
 #
-# [WHY] The thesis has the bound M e^(Mt) + 1/(e t), from the spectral theorem. smoothing_semigroup.obt avoids this theorem and gives 1/t in place of 1/(e t).
+# [WHY] The thesis has the bound M e^(Mt) + 1/(e t), from the spectral theorem. smoothing_semigroup.obt avoids this theorem and gives 1/t in place of 1/(e t), which is
+# enough here. For the bound of the thesis see growing_sharp_smoothing (sharp_solution.obt).
 use "smoothing_semigroup.obt" ;
 use "schroedinger_semigroup.obt" ;
 use "semigroup_generator.obt" ;

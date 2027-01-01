@@ -5,10 +5,12 @@
 # Chapter 3 of the author's thesis on Schroedinger operators (#19), the time derivatives in the proposition on continuous functions.
 #
 #   schroedinger_slope_maps    S(r) maps into the domain of H for r > 0, with r |H S(r) f| <= e^(rM) (1 + r M) |f|
+#   schroedinger_sharp_domain  S(t) y is in the domain of H for t > 0 and every y, and |H S(t) y| <= (M e^(Mt) + 1/(e t)) |y|, as in the proposition on the L^2 solution
 #   schroedinger_derivatives   the theorem (HasTimeDerivatives, kernel_derivatives.obt)
 #   schroedinger_sharp_derivatives   the same with the constants of the thesis (sharp_time_derivatives.obt)
 use "schroedinger_order.obt" ;
 use "sharp_time_derivatives.obt" ;
+use "sharp_solution.obt" ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
@@ -46,6 +48,9 @@ open normed_signs K ;
 let smoothingRate := (fn (o : Scalar) => growthFactor K M dm o) ;
 Schema schroedinger_slope_maps : (Exists (A : TimeFamily K H) * HasSlopeMaps K H S A smoothingRate) :=
   (growing_slope_maps em Space hE n nq cq ut (SumWith Space (slopeGraph Space n nq P) W) M M0 dm im S gS) ;
+# The bound of the thesis for the solution u(t) = S(t) y of u' = -H u (schroedinger_equation.obt); d(t) = e^(-t) and dm(t) = e^(-Mt).
+Schema schroedinger_sharp_domain (t : Scalar) (t0 : 0 < t) (y : (el G)) : (Exists (z : (el G)) * Both ((SumWith Space (slopeGraph Space n nq P) W) ((S t) y) z) (n z <= (M * inv (dm t) + inv t * d 1) * n y)) :=
+  (growing_sharp_smoothing em Space hE n nq cq ut rpart ipart join p (SumWith Space (slopeGraph Space n nq P) W) M M0 dm im S gS d i t t0 y) ;
 Schema schroedinger_real_symmetric (h1 : Scalar) (h0 : 0 <= h1) (x y : (el G)) : val ((S h1) x) y = val x ((S h1) y) := (eq_map (z. rpart z) ((snd gS) h1 h0 x y)) ;
 Schema schroedinger_derivatives : HasTimeDerivatives K F smoothingRate (fn (o : Scalar) => rowBound K H dm rho o) (fn (t : Scalar) (x y : (Vec F)) => rpart (kernelOf Z (el (vecs F)) G B kk t x y)) :=
   (ordered_kernel_derivatives em complete (schroedinger_has_rows em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows) (perturbed_strongly_continuous em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS) fam (fn (h1 : Scalar) (h0 : 0 <= h1) (x y : (el G)) => (schroedinger_real_symmetric em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows fam h0)) (schroedinger_slope_maps em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows fam)) ;
