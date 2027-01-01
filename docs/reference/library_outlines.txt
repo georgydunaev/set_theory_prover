@@ -193,6 +193,7 @@ integration/fubini_major | Slices of integrable functions
 integration/fubini | The theorem of Fubini
 integration/power_translation | Translations and reflection of K^n
 integration/line_scaling | The substitution y = c x on the line
+integration/space_scaling | The substitution y = c x on K^n
 integration/power_orders | Both orders of integration on K^m x K^l
 integration/measurable | Measurable functions
 integration/refined_cover | Sets covered by finer and finer cells
