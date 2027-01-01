@@ -14,17 +14,19 @@
 use "bounded_functionals.obt" ;
 use "l2_dense.obt" ;
 
-Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (M : (Pi (f : NumFun K X) -> (rel (ring K)))) ;
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) ;
 open normed_signs K ;
 # See the head of the file.
 # Example: u(x) = 2 and v(x) = 1, if constant functions are simple. Counterexample: u(x) = 1 and v(x) = 2.
 abbrevFm IsUnder (u v : NumFun K X) := (Both (L v) (Both (Forall (x : X) -> 0 <= v x) (Forall (x : X) -> v x <= u x))) ;
+Section (M : (Pi (f : NumFun K X) -> (rel (ring K)))) ;
 # See the head of the file.
 # Example: M u = u(0) - u(1), with the bound u(0). Counterexample: on the line, M u = the derivative of u at 0, for the smooth u.
-abbrevFm IsOrderBounded := (Forall (u : NumFun K X) (k : L u) -> (Exists (b : Scalar) * (Forall (v : NumFun K X) (h : IsUnder K X L M u v) -> M v <= b))) ;
+abbrevFm IsOrderBounded := (Forall (u : NumFun K X) (k : L u) -> (Exists (b : Scalar) * (Forall (v : NumFun K X) (h : IsUnder K X L u v) -> M v <= b))) ;
 # See the head of the file.
 # Example: M u = u(0) - u(1) on the line and s = u(0). Counterexample: the same M and s = M u, if u(1) > 0.
-abbrevFm IsPartValue (u : NumFun K X) (s : Scalar) := (Both (Forall (v : NumFun K X) (h : IsUnder K X L M u v) -> M v <= s) (Forall (b : Scalar) (k : (Forall (v : NumFun K X) (h : IsUnder K X L M u v) -> M v <= b)) -> s <= b)) ;
+abbrevFm IsPartValue (u : NumFun K X) (s : Scalar) := (Both (Forall (v : NumFun K X) (h : IsUnder K X L u v) -> M v <= s) (Forall (b : Scalar) (k : (Forall (v : NumFun K X) (h : IsUnder K X L u v) -> M v <= b)) -> s <= b)) ;
+End ;
 End ;
 Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (M P : (Pi (f : NumFun K X) -> (rel (ring K)))) ;
 open normed_signs K ;
@@ -57,7 +59,7 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
   (M : (Pi (f : NumFun K X) -> (rel (ring K)))) (same : RespectsValues K X L I M M) (l : IsLinearOnSimple K X L I M) (bd : IsOrderBounded K X L M) ;
 open normed_signs K ;
-let Under u v := (IsUnder K X L M u v) ;
+let Under u v := (IsUnder K X L u v) ;
 let Value u s := (IsPartValue K X L M u s) ;
 Schema zero_under (u : NumFun K X) (u0 : (Forall (x : X) -> 0 <= u x)) : Under u (fn (x : X) => 0) := (both (simple_zero K X L I w) (both (fn (x : X) => fle_refl K 0) u0)) ;
 Schema part_found (u : NumFun K X) (k : L u) (u0 : (Forall (x : X) -> 0 <= u x)) : (Exists (s : Scalar) * Value u s) :=
@@ -69,7 +71,7 @@ Schema part_unique (u : NumFun K X) (s t : Scalar) (a : Value u s) (b : Value u 
 Schema sum_under (u v a b : NumFun K X) (h : Under u a) (k : Under v b) : Under (fn (x : X) => u x + v x) (fn (x : X) => a x + b x) :=
   (both (fst (simple_sum K X L I w a (fst h) b (fst k))) (both (fn (x : X) => fadd_nonneg ((fst (snd h)) x) ((fst (snd k)) x)) (fn (x : X) => fle_add_both ((snd (snd h)) x) ((snd (snd k)) x)))) ;
 Section (u v : NumFun K X) (lu : L u) (lv : L v) (u0 : (Forall (x : X) -> fle K (rzero (ring K)) (u x))) (v0 : (Forall (x : X) -> fle K (rzero (ring K)) (v x))) (s t : (rel (ring K))) (a : IsPartValue K X L M u s) (b : IsPartValue K X L M v t) ;
-Section (r : NumFun K X) (h : IsUnder K X L M (fn (x : X) => radd (ring K) (u x) (v x)) r) ;
+Section (r : NumFun K X) (h : IsUnder K X L (fn (x : X) => radd (ring K) (u x) (v x)) r) ;
 let over := (fn (x : X) => max (r x - u x) 0) ;
 Schema over_simple : L over := (simple_max K X L I w (fn (x : X) => r x - u x) (fst (simple_difference K X L I w r (fst h) u lu)) (fn (x : X) => 0) (simple_zero K X L I w)) ;
 Schema over_under : Under v over := (both (over_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h) (both (fn (x : X) => excess_nonneg K (r x) (u x)) (fn (x : X) => excess_within K (r x) (u x) (v x) (v0 x) ((snd (snd h)) x)))) ;
