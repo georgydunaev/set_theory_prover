@@ -1,0 +1,89 @@
+# texts/schroedinger/weighted_semigroup.obt
+# The semigroup S(t) = e^(-t(-L + V)) on L^2(K^r), |V| <= M, with a weight: for the multiplication GP by a function Pw that changes slowly with the constant A
+# (ChangesSlowly, weighted_second_difference.obt)
+#
+#   weighted_semigroup_bound   |GP S(t) x|^2 <= e^(2 (A + M) t) |GP x|^2
+#   weighted_cut_bound         |Wc S(t) Wd x|^2 <= c1 e^(2 (A + M) t) c2 |x|^2, if Wc and Wd multiply by chi and psi with chi^2 <= c1 Pw^2 and (Pw psi)^2 <= c2
+#
+# For Pw = e^(a g) with |grad g| <= 1 one has A = a^2. This is the method of Davies for the bound of Davies and Gaffney in chapter 6 of the author's thesis on
+# Schroedinger operators (#19). No kernel of S(t) is used. X is the exponential function of the real numbers.
+use "schroedinger_equation.obt" ;
+use "laplacian_core.obt" ;
+use "weighted_energy.obt" ;
+use "weighted_growth.obt" ;
+use "../functional_analysis/multiplier_rules.obt" ;
+use "../integration/averaged_translates.obt" ;
+use "../integration/l2_multiplier_spectrum.obt" ;
+
+Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) ;
+open scalar_signs (cf_reals Z) ;
+open complex_signs Z ;
+Schema cut_point_below (u v c : Scalar) (z : Complex) (h : u * u <= c * (v * v)) : (sqabs (complex u *_Z z)) <= c * (sqabs (complex v *_Z z)) :=
+  (fle_eq (cf_reals Z) ((sqabs z) * (u * u)) (sqabs (complex u *_Z z)) ((sqabs z) * (c * (v * v))) (c * (sqabs (complex v *_Z z)))
+    (eq_trans Scalar ((sqabs z) * (u * u)) (u * u * (sqabs z)) (sqabs (complex u *_Z z)) (calc (sqabs z) * (u * u) = u * u * (sqabs z) by algebra) (eq_sym Scalar (sqabs (complex u *_Z z)) (u * u * (sqabs z)) (real_times_square Z rpart ipart join p u z)))
+    (eq_trans Scalar ((sqabs z) * (c * (v * v))) (c * (v * v * (sqabs z))) (c * (sqabs (complex v *_Z z))) (calc (sqabs z) * (c * (v * v)) = c * (v * v * (sqabs z)) by algebra) (eq_map Scalar Scalar (r. c * r) (v * v * (sqabs z)) (sqabs (complex v *_Z z)) (eq_sym Scalar (sqabs (complex v *_Z z)) (v * v * (sqabs z)) (real_times_square Z rpart ipart join p v z))))
+    (fmul_le (cf_reals Z) (u * u) (c * (v * v)) (sqabs z) (square_nonneg_parts Z rpart ipart join p z) h)) ;
+Schema double_cut_below (u v c : Scalar) (z : Complex) (h : (u * v) * (u * v) <= c) : (sqabs (complex u *_Z (complex v *_Z z))) <= c * (sqabs z) :=
+  (fle_eq (cf_reals Z) ((sqabs z) * ((u * v) * (u * v))) (sqabs (complex u *_Z (complex v *_Z z))) ((sqabs z) * c) (c * (sqabs z))
+    (eq_trans Scalar ((sqabs z) * ((u * v) * (u * v))) (u * u * (v * v * (sqabs z))) (sqabs (complex u *_Z (complex v *_Z z))) (calc (sqabs z) * ((u * v) * (u * v)) = u * u * (v * v * (sqabs z)) by algebra)
+      (eq_sym Scalar (sqabs (complex u *_Z (complex v *_Z z))) (u * u * (v * v * (sqabs z))) (eq_trans Scalar (sqabs (complex u *_Z (complex v *_Z z))) (u * u * (sqabs (complex v *_Z z))) (u * u * (v * v * (sqabs z))) (real_times_square Z rpart ipart join p u (complex v *_Z z)) (eq_map Scalar Scalar (r. u * u * r) (sqabs (complex v *_Z z)) (v * v * (sqabs z)) (real_times_square Z rpart ipart join p v z)))))
+    (calc (sqabs z) * c = c * (sqabs z) by algebra) (fmul_le (cf_reals Z) ((u * v) * (u * v)) c (sqabs z) (square_nonneg_parts Z rpart ipart join p z) h)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema steady_measurable (V : NumFun K (Vec E)) (g : IsBoundedSteady K E V) (I : (Pi (f : NumFun K (Vec E)) -> Scalar)) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (Vec E))) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice (Vec E) Scalar) : IsMeasurable K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I V :=
+  (exists_elim (N. a. exists_elim (B. b. continuous_measurable em K complete E V B (snd (snd b)) I w cc un uc (slope_is_continuous K E V N (fst b) (fst (snd b)))) a) g) ;
+End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (J : (Pi (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) -> (rel (ring (cf_reals Z))))) (v : (GivesLineValues (cf_reals Z) J)) (r : Nat) ;
+let K := (cf_reals Z) ;
+open power_signs K J r ;
+open l2_signs Z Points Simple Power rpart ipart ;
+let x +_P c := (gadd (vecs (normedPower K r)) x c) ;
+let -_P c := (gneg (vecs (normedPower K r)) c) ;
+Section (V : (NumFun K Points)) (T : (Pi (x : Points) -> prop)) (null : (IsNull K Points Simple Power T)) (cc : (CountableChoice (Pi (n : Nat) -> (NumFun K Points)))) (un : (UniqueChoice Nat Real)) (uc : (UniqueChoice Points Real)) (mV : (IsMeasurable K Points Simple Power V)) (M : Real) (b : (BoundedOutside K Points V M T))
+    (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring K)))) (R : (Pi (f : Fun) (v : (el G)) -> prop)) (s : (IsL2Space Z Points Simple Power rpart ipart G m B Q R)) (q : (SpaceLaws Z G m B Q))
+    (W : (Map G G)) (jW : (MapsVectors Fun InL2 G R (mulReal Z Points V) W))
+    (h : (HilbertSpace (mkInnerProductSpace Z G m B Q q))) (n : (Map G (additive (ring K)))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) (up : (UniqueChoice (Sigma (t : Real) * (el G)) (el G)))
+    (P : (Pi (t : Real) -> (Map G G))) (hP : (IsLaplaceSemigroup Z rpart ipart r Power G m B Q R q n nq P)) (M0 : (fle K (rzero (ring K)) M)) (d : (Pi (t : Real) -> Real)) (i : (IsDecay K M d)) ;
+Section (S : (Pi (t : Real) -> (Map G G))) (gS : (IsSymmetricGrowing (mkInnerProductSpace Z G m B Q q) n nq (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) d S)) ;
+Section (cu : CountableChoice (Path K (normedFrom (mkInnerProductSpace Z G m B Q q) n nq))) ;
+Section (core : (HasSmoothCore Z rpart ipart r G m B Q R q n nq P)) (X : (Pi (t : Real) -> Real)) (ex : IsRealExponential K X)
+  (Pw Nw : (NumFun K Points)) (gP : IsBoundedSteady K (normedPower K r) Pw) (gN : IsBoundedSteady K (normedPower K r) Nw) (pn : (Forall (x : Points) -> Id Real (rmul (ring K) (Pw x) (Nw x)) (rone (ring K)))) (change0 : (Forall (x c : Points) -> fle K (rzero (ring K)) ((weightChange K (normedPower K r) Pw Nw c) x)))
+  (A : Real) (A0 : flt K (rzero (ring K)) A) (slow : ChangesSlowly K (normedPower K r) Pw Nw (fn (j : Nat) => (axis K r j)) r A) (bP : Real) (bP0 : flt K (rzero (ring K)) bP) (bounded : (Forall (x : Points) -> fle K (fabs K (Pw x)) bP)) (GP : (Map G G)) (jG : (MapsVectors Fun InL2 G R (mulReal Z Points Pw) GP)) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+let simple := (power_simple_integral em Z complete rpart ipart join p J v r) ;
+let laws := (power_l2_laws em Z complete rpart ipart join p J v r cc un uc) ;
+let products := (bump_products K (normedPower K r)) ;
+let mP := (steady_measurable em K complete (normedPower K r) Pw gP Power simple cc un uc) ;
+let outside := (fn (x : Points) (t : Not (T x)) => bounded x) ;
+let HN := (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) ;
+Schema weight_linear : IsLinearOperator Space GP := (multiplier_operator_linear em Z complete Points Simple Power simple rpart ipart join p Pw T null cc un uc products mP bP outside laws G m B Q R s q GP jG) ;
+Schema weight_linear_here : IsLinear K HN HN GP := (operator_linear Space n nq GP (weight_linear em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG)) ;
+Schema weight_bounded : (Forall (x : (el G)) -> fle K (n (GP x)) (rmul (ring K) bP (n x))) :=
+  (norm_bound_of_squares Space n nq GP bP (fst bP0) (snd (multiplier_operator_bounded em Z complete Points Simple Power simple rpart ipart join p Pw T null cc un uc products mP bP outside laws G m B Q R s q GP jG))) ;
+Schema weight_keeps (f : Fun) (a : InL2 f) : InL2 (((mulReal Z Points Pw) f)) := (l2_multiplied_in em Z complete Points Simple Power simple rpart ipart join p Pw T null cc un uc products mP bP outside f a) ;
+Schema potential_keeps (f : Fun) (a : InL2 f) : InL2 (((mulReal Z Points V) f)) := (l2_multiplied_in em Z complete Points Simple Power simple rpart ipart join p V T null cc un uc products mV M b f a) ;
+Schema weight_meets_potential (x : (el G)) : Id (el G) (GP (W x)) (W (GP x)) :=
+  (multipliers_swap em Z complete Points Simple Power simple rpart ipart join p laws G m B Q R s Pw V Pw (fn (f : Fun) (a : InL2 f) => weight_keeps em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG f a) (fn (f : Fun) (a : InL2 f) => potential_keeps em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG f a) (fn (f : Fun) (a : InL2 f) => weight_keeps em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG f a) GP W GP jG jW jG x) ;
+Schema weight_of_potential (x : (el G)) : fle K (n (GP (W x))) (rmul (ring K) M (n (GP x))) :=
+  (transport (el G) (u. fle K (n u) (rmul (ring K) M (n (GP x)))) (W (GP x)) (GP (W x)) (eq_sym (el G) (GP (W x)) (W (GP x)) (weight_meets_potential em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG x)) ((laplace_potential_bounded em complete p v null cc un uc mV b s jW h up hP M0 i) (GP x))) ;
+let c := (radd (ring K) (radd (ring K) A A) (radd (ring K) M M)) ;
+let SmoothPairs := (fn (x z : (el G)) => (IsSmoothPair Z (normedPower K r) rpart ipart G R (fn (j : Nat) => (axis K r j)) r x z)) ;
+let Sum2 := (SumWith (mkInnerProductSpace Z G m B Q q) (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq P) W) ;
+Schema rate_positive : flt K (rzero (ring K)) c := (flt_le_trans K (rzero (ring K)) (radd (ring K) A A) c (fadd_pos_right K A A (fst A0) A0) (fle_add_nonneg K (radd (ring K) A A) (radd (ring K) M M) (fadd_nonneg K M M M0 M0))) ;
+Schema smooth_rate_here (x z : (el G)) (k : SmoothPairs x z) : fle K (rneg (ring K) (Cross Space (GP x) (GP z))) (rmul (ring K) (radd (ring K) A A) (nsq Space (GP x))) :=
+  (smooth_energy_below em Z complete rpart ipart join p (normedPower K r) Power simple G m B Q R s q Pw gP GP jG (power_translated em K complete J v r) Nw gN pn change0 (fn (j : Nat) => (axis K r j)) r A slow (fst (weight_linear_here em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG)) x z k) ;
+Schema smooth_core_here (x z : (el G)) (k : HasSlope0 K HN P x z) (e : Real) (e0 : flt K (rzero (ring K)) e) : (Exists (x' z' : (el G)) * Both (SmoothPairs x' z') (Both (fle K (n (gadd G x' (gneg G x))) e) (fle K (n (gadd G z' (gneg G z))) e))) := (core x z k e e0) ;
+Schema weighted_rate_here (y z : (el G)) (k : HasSlope0 K HN S y z) : fle K (rneg (ring K) (Cross Space (GP y) (GP z))) (rmul (ring K) c (nsq Space (GP y))) :=
+  (weighted_rate_of_sum em Space h n nq cu up P W M d i S gS GP (weight_linear_here em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG) bP bP0 (weight_bounded em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG) SmoothPairs (radd (ring K) A A) (fadd_nonneg K A A (fst A0) (fst A0)) M
+    (fn (x z : (el G)) (k : SmoothPairs x z) => smooth_rate_here em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG x z k) (fn (x z : (el G)) (k : HasSlope0 K HN P x z) (e : Real) (e0 : flt K (rzero (ring K)) e) => smooth_core_here em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG x z k e e0) (fn (x : (el G)) => weight_of_potential em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG x) y z k) ;
+# See the head of the file.
+Schema weighted_semigroup_bound (x : (el G)) (t : Real) (t0 : fle K (rzero (ring K)) t) : fle K (nsq Space (GP ((S t) x))) (rmul (ring K) (X (rmul (ring K) c t)) (nsq Space (GP x))) :=
+  (weighted_orbit_grows em Space h n nq cu up Sum2 M d i S gS X ex GP (weight_linear_here em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG) bP bP0 (weight_bounded em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG) c (rate_positive em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG) (fn (y z : (el G)) (k : HasSlope0 K HN S y z) => weighted_rate_here em Z complete rpart ipart join p J v r V T null cc un uc mV M b G m B Q R s q W jW h n nq up P hP M0 d i S gS cu core X ex Pw Nw gP gN pn change0 A A0 slow bP bP0 bounded GP jG y z k) M0 x t t0) ;
+End ;
+End ;
+End ;
+End ;
+End ;

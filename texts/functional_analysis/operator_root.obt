@@ -412,7 +412,7 @@ Schema roots_cancel (A W V : Op) (i : IsPositiveRoot E A W) (v : SymmetricOperat
     = 0                                                        by round_trip E (A x) (W (V x)) ;
 
 # <y, y> = <x, W y> - <x, V y> for this y
-Schema difference_vanishes (W V : Op) (w : SymmetricOperator E W) (v : SymmetricOperator E V) (x : Vec) (h : W (vsub E (W x) (V x)) = 0)
+Schema root_difference_gone (W V : Op) (w : SymmetricOperator E W) (v : SymmetricOperator E V) (x : Vec) (h : W (vsub E (W x) (V x)) = 0)
     (k : V (vsub E (W x) (V x)) = 0) : W x = V x :=
   (group_sub_zero (vectors E) (W x) (V x)
     (ip_definite E (vsub E (W x) (V x))
@@ -427,7 +427,7 @@ Schema difference_vanishes (W V : Op) (w : SymmetricOperator E W) (v : Symmetric
 # A has only one positive root, if one of its roots commutes along A; positive_root_exists gives such a root.
 Schema positive_root_unique (A W V : Op) (i : IsPositiveRoot E A W) (a : CommutesAlong E A W) (j : IsPositiveRoot E A V) (c : Real) (c0 : 0_R <=_R c)
     (k : (Forall (x : Vec) -> formValue E A x <=_R c *_R sqnorm x)) (x : Vec) : W x = V x :=
-  (difference_vanishes E W V (fst (fst i)) (fst (fst j)) x
+  (root_difference_gone E W V (fst (fst i)) (fst (fst j)) x
     (positive_sum_zero E W V (fst i) (fst j) (c +_R 1_R) (fst (next_pos Reals c c0)) (fn (x : Vec) => root_bounded E A W i c k x) (vsub E (W x) (V x))
       (roots_cancel E A W V i (fst (fst j)) (snd j) (a V (fst (fst j)) (root_commutes_with_own_square E A V j)) x))
     (positive_sum_zero E V W (fst j) (fst i) (c +_R 1_R) (fst (next_pos Reals c c0)) (fn (x : Vec) => root_bounded E A V j c k x) (vsub E (W x) (V x))

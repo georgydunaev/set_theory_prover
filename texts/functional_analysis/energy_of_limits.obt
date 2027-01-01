@@ -41,13 +41,13 @@ Schema energy_closed (near : (Forall (d : Real) (d0 : pos E d) -> (Exists (u' v'
     (fadd_nonneg Reals (n u) 1_R (snd (nq u)) (fst (fzero_lt_one Reals)))) ;
 End ;
 Section (G : Operator E) (lG : IsLinear Reals N N G) (b : Real) (b0 : pos E b) (bG : (Forall (x : Vec) -> n (G x) <=_R b *_R n x)) ;
-Schema image_near (x y : Vec) (d : Real) (h : n (x - y) <=_R d *_R finv Reals b) : n (G x - G y) <=_R d :=
+Schema energy_image_near (x y : Vec) (d : Real) (h : n (x - y) <=_R d *_R finv Reals b) : n (G x - G y) <=_R d :=
   (fle_trans (fle_of_eq (eq_sym (eq_map (w. n w) (linear_sub Reals N N G lG x y)))) (fle_trans (bG (x - y)) (fle_trans (fmul_le Reals (n (x - y)) (d *_R finv Reals b) b (fst b0) h) (fle_of_eq (image_share Reals b d b0))))) ;
 # See the head of the file.
 Schema energy_closure (F : Relation E) (h : (Forall (x z : Vec) (k : F x z) -> -_R Cross E (G x) (G z) <=_R c *_R sqnorm (G x))) (x z : Vec)
     (near : (Forall (d : Real) (d0 : pos E d) -> (Exists (x' z' : Vec) * Both (F x' z') (Both (n (x' - x) <=_R d) (n (z' - z) <=_R d))))) : -_R Cross E (G x) (G z) <=_R c *_R sqnorm (G x) :=
   (energy_closed E n nq c c0 (G x) (G z) (fn (d : Real) (d0 : pos E d) => exists_elim (x'. a. exists_elim (z'. k. exists_intro (G x') (exists_intro (G z') (both (h x' z' (fst k))
-      (both (image_near E n nq c c0 G lG b b0 bG x' x d (fst (snd k))) (image_near E n nq c c0 G lG b b0 bG z' z d (snd (snd k))))))) a) (near (d *_R finv Reals b) (fmul_pos Reals d (finv Reals b) d0 (finv_pos Reals b b0))))) ;
+      (both (energy_image_near E n nq c c0 G lG b b0 bG x' x d (fst (snd k))) (energy_image_near E n nq c c0 G lG b b0 bG z' z d (snd (snd k))))))) a) (near (d *_R finv Reals b) (fmul_pos Reals d (finv Reals b) d0 (finv_pos Reals b b0))))) ;
 # See the head of the file.
 Schema energy_with_part (x z y : Vec) (M : Real) (h : -_R Cross E (G x) (G z) <=_R c *_R sqnorm (G x)) (k : n (G y) <=_R M *_R n (G x)) : -_R Cross E (G x) (G (z + y)) <=_R (c +_R (M +_R M)) *_R sqnorm (G x) :=
   (energy_with_part_shares Reals (Cross E (G x) (G (z + y))) (Cross E (G x) (G z)) (Cross E (G x) (G y)) c (sqnorm (G x)) M (eq_trans (eq_map (w. Cross E (G x) w) ((fst lG) z y)) (cross_add_right E (G x) (G z) (G y))) h
