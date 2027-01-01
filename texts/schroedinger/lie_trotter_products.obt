@@ -1,6 +1,14 @@
 # texts/schroedinger/lie_trotter_products.obt
+# product_kernel_gap (product_kernel_steps.obt) for L^2(K^r): P(h) = e^(hL), and A(h) and A'(h) are the multiplications by e^(-h V) and e^(-h V'). For statement (2) of Theorem
+# trotter_lipschitz_proof in chapter 5 of the author's thesis on Schroedinger operators (#19). The premises and the rate B (weight9) are those of sharp_dynamic_kernel.obt.
+#
+#   one_step_gap                |e^(-t V(y)) - e^(-t V'(y))| g_t(x - y) <= e^(Mt) t B(t)
+#   product_kernels_lipschitz   |e^(-h V(y)) <A (P A)^k r(h, x), r(h, y)> - the same for V'| <= e^(Mt) h (B(h) + B(2h) + ... + B(t)), for t = (k + 2) h
+# That these numbers are the kernels of the products: lie_trotter_integral.obt.
+# [WHY] As in lie_trotter_kernel.obt, the long premises are bundled into named formulas, because the type checker takes more than its 100000 steps otherwise.
 use "lie_trotter_kernel.obt" ;
 use "product_kernel_steps.obt" ;
+
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema end_rate_opened (c f0 a b z g : Scalar) : (c * (f0 + ((1 - 1) * a + 1 * b + z))) * g = (c * (f0 + b)) * g + (c * z) * g := (calc (c * (f0 + ((1 - 1) * a + 1 * b + z))) * g = (c * (f0 + b)) * g + (c * z) * g by algebra) ;

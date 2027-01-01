@@ -1,8 +1,17 @@
 # texts/schroedinger/lie_trotter_kernel.obt
+# The Lipschitz bound of the kernels of e^(-t(-L + V)) and e^(-t(-L + V')) a second time, by the formula of Lie and Trotter and without the formula of Duhamel: statement (3) of Theorem
+# trotter_lipschitz_proof in chapter 5 of the author's thesis on Schroedinger operators (#19). The premises are those of sharp_dynamic_kernel.obt.
+#
+#   factors_fit, limits_fit        the multiplications A(h) by e^(-h V) and A'(h) by e^(-h V') satisfy the premises of product_kernels_near (product_kernel_limit.obt)
+#   dynamic_kernel_by_products     |p'(t, x, y) - p(t, x, y)| <= e^(Mt) total9, the bound of dynamic_kernel_sharp, from product_kernels_near
+# The exponential function Xp and the multiplications A and A' are premises of this proof only; real_exponential_exists and multiplier_operator_exists give them.
+# [WHY] The premises of product_kernels_near are bundled into named formulas (AreSplitFactors, AreProductLimits, IsRateWithTotal), because the type checker takes more than its 100000 steps
+# if it has to compare them one by one for L^2(K^r). For the same reason the names with "Power" repeat them for this space.
 use "sharp_dynamic_kernel.obt" ;
 use "potential_factor.obt" ;
 use "laplace_schroedinger.obt" ;
 use "../integration/power_multiplier.obt" ;
+
 
 Section (E : InnerProductSpace) (rpart ipart : (Pi (z : (rel (cf_ring (field_of E)))) -> (rel (ring (cf_reals (field_of E)))))) (join : (Pi (s t : (rel (ring (cf_reals (field_of E))))) -> (rel (cf_ring (field_of E))))) (p : (HasRealParts (field_of E) rpart ipart join))
   (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (N : (Pi (k : (el (vectors E))) -> prop)) (c : (rel (cf_ring (field_of E)))) ;
