@@ -8,6 +8,7 @@
 #   form_additive        the derivative is additive in the first direction, so by difference_steps_exchanged in each
 use "form_from_differences.obt" ;
 use "halved_sequences.obt" ;
+use "scalar_decay.obt" ;
 use "../integration/measurable_products.obt" ;
 
 Section (K : OrderedField) (W : NormedSpace K) (g : (Pi (b : (rel (ring K))) -> (rel (ring K)))) (t C : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (C0 : (fle K (rzero (ring K)) C)) ;
@@ -80,6 +81,38 @@ Schema sharp_form_bound : |(differencesAlong K W hs n (c n)) 0_W| <= sizes * F 0
     (halves_tend_to_zero em K complete (inv (1 + (m + (t * m + t * m)))) (finv_pos (size_sum_positive em K complete t m t0 m0)))
     (transport (y. TendsTo K (fn (k : Nat) => powered K (1 + rk k * (m * C)) 1 n * (sizes * F 0_W)) y) (calc 1 * (sizes * F 0_W) = sizes * F 0_W by algebra) (tends_times_constant em complete (sizes * F 0_W) (powers_tend_to_one em K complete (fn (k : Nat) => rk k) (halves_tend_to_zero em K complete (inv (1 + (m + (t * m + t * m)))) (finv_pos (size_sum_positive em K complete t m t0 m0))) (m * C) n)))
     (fn (k : Nat) => (scaled_difference_bound em K complete W D s z F aF top g hg sF t C t0 C0 ge c b i hs n b0 k))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (W : NormedSpace K) (D : (Pi (w : (el (vecs W))) -> prop)) (s : (Forall (w h : (el (vecs W))) (d : D w) (e : D h) -> D (gadd (vecs W) w h))) (z : D (gzero (vecs W))) (F : (Pi (w : (el (vecs W))) -> (rel (ring K)))) (aF : IsAbsolutelyMonotone K W D F)
+  (top : (el (vecs W))) (g : (Pi (b : (rel (ring K))) -> (rel (ring K)))) (hg : HasGrowth K W D F top g) (sF : IsScaledByConstants K W D F top g F) (w0 : (el (vecs W))) ;
+open normed_signs K ;
+let moved := (fn (w : Vec W) => F (w0 +_W w)) ;
+Schema monotone_at_point : IsAbsolutelyMonotone K W D moved :=
+  (monotone_same K W D s z (fn (w : Vec W) => F (w +_W w0)) moved (fn (w : Vec W) => (eq_map (y. F y) (calc w +_W w0 =_W w0 +_W w by algebra))) (monotone_shifted K W D s z F aF w0)) ;
+Schema scaled_at_point : IsScaledByConstants K W D moved top g moved := (fn (b : Scalar) (b0 : 0 <= b) (w : Vec W) => (eq_trans (eq_map (y. F y) (calc w0 +_W (w +_W b \Scaling_W top) =_W (w0 +_W w) +_W b \Scaling_W top by algebra)) (sF b b0 (w0 +_W w)))) ;
+Section (t C : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (C0 : (fle K (rzero (ring K)) C)) (ge : IsExponentialBelow K W g t C t0 C0)
+  (c : (Pi (m : Nat) (w : (el (vecs W))) -> (rel (ring K)))) (b : (Pi (n : Nat) -> (rel (ring K)))) (i : IsFormExpansion K W (fn (w : (el (vecs W))) => F (gadd (vecs W) w0 w)) c b) (hs : (Pi (k : Nat) -> (el (vecs W)))) (n : Nat) (b0 : (fle K (rzero (ring K)) (b (succ n)))) ;
+Schema sharp_form_bound_at : |(differencesAlong K W hs n (c n)) 0_W| <= (productBelow K W (fn (k : Nat) => t * |hs k|_W) n) * F w0 :=
+  (fle_trans (sharp_form_bound em K complete W D s z moved (monotone_at_point em K complete W D s z F aF top g hg sF w0) top g hg (scaled_at_point em K complete W D s z F aF top g hg sF w0) t C t0 C0 ge c b i hs n b0)
+    (fle_of_eq (eq_map (y. (productBelow K W (fn (k : Nat) => t * |hs k|_W) n) * F y) (calc w0 +_W 0_W =_W w0 by algebra)))) ;
+End ;
+End ;
+
+Section (K : OrderedField) (W : NormedSpace K) ;
+open normed_signs K ;
+Schema growth_numbers_below (d : Scalar) (d0 : 0 < d) (d1 : d <= 1) (y : Scalar) (l : 1 - d <= y) : Both (1 <= inv d) (inv d - 1 <= y * inv d) :=
+  (both (fle_trans (fle_of_eq (eq_sym (finv_left K d (fpos_ne_zero K d d0)))) (fle_trans (fmul_le (fst (finv_pos d0)) d1) (fle_of_eq (calc inv d * 1 = inv d by algebra))))
+    (fle_trans (fle_of_eq (eq_trans (eq_map (u. inv d - u) (eq_sym (finv_left K d (fpos_ne_zero K d d0)))) (calc inv d - inv d * d = (1 - d) * inv d by algebra))) (fmul_le_right (fst (finv_pos d0)) l))) ;
+Schema twice_above_one (d y : Scalar) (l : 1 - d <= y) (small : y <= half) : 1 <= d + d :=
+  (fle_trans (fle_of_eq (calc 1 = ((1 - d) + (1 - d)) + (d + d - 1) by algebra)) (fle_trans (fle_add_both (fle_trans (fle_add_both (fle_trans l small) (fle_trans l small)) (fle_of_eq (fhalf_and_half K))) (fle_refl (d + d - 1))) (fle_of_eq (calc 1 + (d + d - 1) = d + d by algebra)))) ;
+Schema growth_near_one (d : Scalar) (d0 : 0 < d) (y : Scalar) (y0 : 0 <= y) (l : 1 - d <= y) (small : y <= half) (k : inv d - 1 <= y * inv d) : inv d <= 1 + (y + y) :=
+  (fle_trans (fle_of_eq (calc inv d = 1 + (inv d - 1) by algebra)) (fle_add_both (fle_refl 1) (fle_trans k (fle_trans (fmul_le y0 (fle_trans (fle_of_eq (calc inv d = inv d * 1 by algebra)) (fle_trans (fmul_le (fst (finv_pos d0)) (twice_above_one K W d y l small)) (fle_of_eq (eq_trans (calc inv d * (d + d) = inv d * d + inv d * d by algebra) (eq_map (u. u + u) (finv_left K d (fpos_ne_zero K d d0)))))))) (fle_of_eq (calc y * (1 + 1) = y + y by algebra)))))) ;
+Schema decay_defect_below (dmf : (Pi (M t : Scalar) -> Scalar)) (im : (Forall (M : Scalar) (M0 : 0 <= M) -> IsDecay K M (dmf M))) (t : Scalar) (t0 : 0 <= t) (b : Scalar) (b0 : 0 <= b) : 1 - (dmf b) t <= t * b :=
+  (fle_trans (fle_of_eq (calc 1 - (dmf b) t = -((dmf b) t - 1) by algebra)) (fle_trans (fneg_le_abs ((dmf b) t - 1)) ((fst (snd (snd (im b b0)))) t t0))) ;
+Schema decay_growth_exponential (dmf : (Pi (M t : Scalar) -> Scalar)) (im : (Forall (M : Scalar) (M0 : 0 <= M) -> IsDecay K M (dmf M))) (t : Scalar) (t0 : 0 <= t) (C0 : 0 <= t + t) : IsExponentialBelow K W (fn (b : Scalar) => inv ((dmf b) t)) t (t + t) t0 C0 :=
+  (fn (b : Scalar) (b0 : 0 <= b) => (both (both (fst (growth_numbers_below K W ((dmf b) t) (fst ((fst (snd (im b b0))) t t0)) (snd ((fst (snd (im b b0))) t t0)) (t * b) (decay_defect_below K W dmf im t t0 b b0)))
+      (fle_trans (snd (growth_numbers_below K W ((dmf b) t) (fst ((fst (snd (im b b0))) t t0)) (snd ((fst (snd (im b b0))) t t0)) (t * b) (decay_defect_below K W dmf im t t0 b b0))) (fle_of_eq (calc t * b * inv ((dmf b) t) = b * (t * inv ((dmf b) t)) by algebra))))
+    (fn (small : t * b <= half) => (fle_trans (growth_near_one K W ((dmf b) t) (fst ((fst (snd (im b b0))) t t0)) (t * b) (fmul_nonneg t0 b0) (decay_defect_below K W dmf im t t0 b b0) small (snd (growth_numbers_below K W ((dmf b) t) (fst ((fst (snd (im b b0))) t t0)) (snd ((fst (snd (im b b0))) t t0)) (t * b) (decay_defect_below K W dmf im t t0 b b0)))) (fle_of_eq (calc 1 + (t * b + t * b) = 1 + b * (t + t) by algebra)))))) ;
 End ;
 
 Section (K : OrderedField) (W : NormedSpace K) ;
