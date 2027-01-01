@@ -14,7 +14,7 @@
 #   kernel_unique, extension_only_one            with full support there is one kernel only, and one extension only
 #
 # [WHY] T f is given as a function, and all statements about it are for x outside of a null set. So T may also be a choice of functions for classes.
-# This is for real functions; the thesis (issue 19 on GitHub, chapter 1) has complex functions on a locally compact metric space.
+# This is for real functions; for complex ones see complex_simon_criterion.obt. The thesis (issue 19 on GitHub, chapter 1) has a locally compact metric space in place of E.
 use "kernel_criterion.obt" ;
 use "density_measures.obt" ;
 use "full_support.obt" ;

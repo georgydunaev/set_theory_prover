@@ -59,7 +59,7 @@ End ;
 Section (K : OrderedField) (E : NormedSpace K) (b : (Pi (u z : (el (vecs E))) -> (rel (ring K)))) ;
 open normed_signs K ;
 # b is continuous in both variables together
-# Example: b(u, z) = |u - z|. Counterexample on the line: b(0, 0) = 0 and b(u, z) = u z / (u^2 + z^2) elsewhere, which is continuous in u and in z.
+# Example: b(u, z) = |u - z|. Counterexample on the line: b(0, 0) = 0 and b(u, z) = u z / (u^2 + z^2) elsewhere, which is continuous in u and in z (separate_not_joint.obt).
 abbrevFm IsJointlyContinuous := (Forall (u1 z1 : Vec E) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (u z : Vec E) (h : |u -_E u1|_E < c) (k : |z -_E z1|_E < c) -> |b u z - b u1 z1| <= e))) ;
 Schema jointly_continuous_pairs (h : IsJointlyContinuous K E b) : IsContinuousMap K (normedProduct K E E) (fieldNormed K) (fn (q : XYPairs (Vec E) (Vec E)) => b (snd q) (fst q)) :=
   (fn (q1 : XYPairs (Vec E) (Vec E)) (e : Scalar) (e0 : 0 < e) => (exists_elim (c. hc. (norm_within_intro (fst hc)
