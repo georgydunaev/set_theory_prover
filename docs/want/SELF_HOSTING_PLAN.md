@@ -51,7 +51,8 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
      the library give the same formulas and the same displayed statements in half a second, and 300 changed texts the same formulas or refusals. The
      parsed proofs are not compared, only the messages about their syntax.
      Not done, and why: the readers of `.mktd3` and `.mktd1` files also run proof searches, which keep references inside data and in lists of
-     functions; the translator refuses this, and searches stay in Standard ML. Such a reader has to be split in two first, as that of BASE. The reader of `.mktds` files is being rewritten (pull request 672), and gets searches too.
+     functions; the translator refuses this, and searches stay in Standard ML. Such a reader has to be split in two first, as that of BASE.
+     The reader of `.mktds` files has searches too. Stage 3 stops here (operator, 2027-01-01): these three readers stay in Standard ML.
    - Not begun: reading extracted programs back, and the program that writes out notation.
    The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
 
