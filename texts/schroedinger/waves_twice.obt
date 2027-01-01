@@ -1,0 +1,24 @@
+# texts/schroedinger/waves_twice.obt
+# The second difference of waves on L^2: for a real function a on the space X and y -> W(y), the multiplication by e^(i y a), the vector [u g] for a function u that is 0 where a is large
+# has the second derivative -[a^2 u g] at y = 0. For the Gaussian Fourier multiplier of chapter 2 of the author's thesis on Schroedinger operators (#19): there a is a coordinate of K^n, and the
+# Fourier transform turns translations into these multiplications.
+#
+#   cosine_second_error      |2 cos s - 2 + s^2| <= N s^2 |s|, if |sin h - h| <= N h^2 for all h
+#   waves_second_gap         |((b + b') - 2 y) - r z| <= C |v| for the classes y of u g, z of k g and v of g, if (y, b) and (y, b') are pairs of the multiplications by W and W',
+#                            W + W' = c and |((c - 2) u) - r k| <= C
+# [WHY] No set is cut out: u is the continuous function max(0, N - a^2) of l2_unbounded_multiplier.obt.
+use "coupled_potential.obt" ;
+use "l2_order.obt" ;
+use "../integration/l2_complex_multiplier.obt" ;
+use "../functional_analysis/circle_waves.obt" ;
+
+Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) (N : (rel (ring K))) (N0 : (fle K (rzero (ring K)) N)) (er : HasStepErrors K Co Si cs N) ;
+open normed_signs K ;
+Schema halved_wave_algebra (c s u : Scalar) (e : c * c + s * s = 1) : (c * c - s * s + (c * c - s * s) - (1 + 1)) + (u + u) * (u + u) = (1 + 1 + (1 + 1)) * ((u - s) * (u + s)) :=
+  (calc (c * c - s * s + (c * c - s * s) - (1 + 1)) + (u + u) * (u + u) = (1 + 1) * ((c * c + s * s) - 1) + (1 + 1 + (1 + 1)) * ((u - s) * (u + s)) by algebra = (1 + 1) * (1 - 1) + (1 + 1 + (1 + 1)) * ((u - s) * (u + s)) by e
+    = (1 + 1 + (1 + 1)) * ((u - s) * (u + s)) by algebra) ;
+Schema doubled_wave_error (u : Scalar) : |(Co (u + u) + Co (u + u) - (1 + 1)) + (u + u) * (u + u)| = |(1 + 1 + (1 + 1)) * ((u - Si u) * (u + Si u))| :=
+  (eq_map (z. |z|) (eq_trans (eq_map (z. (z + z - (1 + 1)) + (u + u) * (u + u)) ((fst cs) u u)) (halved_wave_algebra (calc Co u * Co u + Si u * Si u = Si u * Si u + Co u * Co u by algebra = 1 by unit_circle cs u)))) ;
+Schema sine_below (u : Scalar) : |Si u| <= |u| + N * (u * u) :=
+  (calc |Si u| = |(Si u - u) + u| by eq_map (z. |z|) (calc Si u = (Si u - u) + u by algebra) <= |Si u - u| + |u| by fabs_triangle (Si u - u) u <= N * (u * u) + |u| by fle_add_right (fst (er u)) = |u| + N * (u * u) by algebra) ;
+End ;

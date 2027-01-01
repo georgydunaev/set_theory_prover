@@ -37,7 +37,7 @@ Schema number_in (c : Scalar) (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X (fn
 Schema number_maps (c : Scalar) : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => c)) (fn (v : (el G)) => real c v)) :=
   (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) => ((snd (snd (snd (snd (snd (snd (fst s))))))) f a ((cf_real Z) c) v u)) ;
 Section (w1 : (NumFun (cf_reals Z) X)) (T : (Pi (x : X) -> prop)) (T0 : (IsNull (cf_reals Z) X L I T)) (mw : (IsMeasurable (cf_reals Z) X L I w1)) (h : (rel (ring (cf_reals Z)))) (bw : (BoundedOutside (cf_reals Z) X w1 h T)) (U : (Map G G)) (jU : (MapsVectors (ComplexFun Z X) (IsL2 Z X L I rpart ipart) G R (mulReal Z X w1) U)) ;
-Schema multiplied_once (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X w1) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr mw bw a) ;
+Schema once_multiplied (f : Fun) (a : (InL2 f)) : (InL2 ((mulReal Z X w1) f)) := (l2_multiplied_in em complete w p T0 cc un uc pr mw bw a) ;
 Schema multiple_measurable (c : Scalar) : (IsMeasurable K X L I (fn (x : X) => c * w1 x)) := (measurable_multiple em complete w cc un uc mw) ;
 Schema multiple_function_bounded (c : Scalar) : (BoundedOutside K X (fn (x : X) => c * w1 x) (|c| * h) T) :=
   (fn (x : X) (t : (Not (T x))) => (fle_eq (eq_sym fabs_mul) refl (fmul_le (fabs_nonneg c) (bw x t)))) ;
@@ -46,8 +46,8 @@ Schema multiple_function_in (c : Scalar) (f : Fun) (a : (InL2 f)) : (InL2 ((mulR
 Schema multiple_maps (c : Scalar) : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => c * w1 x)) (fn (v : (el G)) => real c (U v))) :=
   (fn (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) =>
     (class_of_same em complete w p l s
-      (ScaleIn ((cf_real Z) c) ((mulReal Z X w1) f) (multiplied_once em complete w p l s cc un uc pr q T0 mw bw jU a)) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)
-      (same_everywhere w (fn (x : X) => real_product_times)) ((snd (snd (snd (snd (snd (snd (fst s))))))) ((mulReal Z X w1) f) (multiplied_once em complete w p l s cc un uc pr q T0 mw bw jU a) ((cf_real Z) c) (U v) (jU f a v u)))) ;
+      (ScaleIn ((cf_real Z) c) ((mulReal Z X w1) f) (once_multiplied em complete w p l s cc un uc pr q T0 mw bw jU a)) (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)
+      (same_everywhere w (fn (x : X) => real_product_times)) ((snd (snd (snd (snd (snd (snd (fst s))))))) ((mulReal Z X w1) f) (once_multiplied em complete w p l s cc un uc pr q T0 mw bw jU a) ((cf_real Z) c) (U v) (jU f a v u)))) ;
 Schema multiplier_symmetric : SymmetricOperator Space U := (multiplier_operator_symmetric em complete w p T0 cc un uc pr mw bw l s q jU) ;
 Schema class_above_multiple (c : Scalar) (o : (Forall (x : X) (t : (Not (T x))) -> c * w1 x <= h)) (k : (el G)) (z : (IsNonnegClass Z X L I rpart ipart G R k)) : (IsNonnegClass Z X L I rpart ipart G R (gadd G (real h k) (gneg G (real c (U k))))) :=
   (nonneg_class_gap em Z complete X L I w rpart ipart join p l G m B Q R s (fn (x : X) => c * w1 x) (fn (x : X) => h) T T0 o (fn (f : Fun) (a : (InL2 f)) => (number_in em complete w p l s cc un uc pr q a)) (fn (f : Fun) (a : (InL2 f)) => (multiple_function_in em complete w p l s cc un uc pr q T0 mw bw jU a)) (fn (v : (el G)) => real h v) (fn (v : (el G)) => real c (U v)) (number_maps em complete w p l s cc un uc pr q) (multiple_maps em complete w p l s cc un uc pr q T0 mw bw jU) k z) ;

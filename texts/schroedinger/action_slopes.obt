@@ -35,7 +35,7 @@ open normed_signs K ;
 abbrevTerm familyAlong : TimeFamily K E := (fn (h : Scalar) => V (-_F (scaled F h a))) ;
 End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (act : IsAction K E (x. y. g x y) F V)
-  (lV : (Forall (x : (el (vecs F))) -> IsLinear K E E (V x))) (near : MovesLittle K E F V) (a : (el (vecs F))) ;
+  (lV : (Forall (x : (el (vecs F))) -> IsLinear K E E (V x))) (near : MovesRowsLittle K E F V) (a : (el (vecs F))) ;
 open normed_signs K ;
 let U := (familyAlong K F E V a) ;
 Schema steps_opposite (s t : Scalar) : -_F (scaled F (s + t) a) =_F -_F (scaled F s a) +_F (-_F (scaled F t a)) :=

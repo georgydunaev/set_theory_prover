@@ -27,7 +27,7 @@ End ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (F : NormedSpace K) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (act : IsAction K E (x. y. g x y) F V)
-  (lV : (Forall (x : (el (vecs F))) -> IsLinear K E E (V x))) (near : MovesLittle K E F V) (a : (el (vecs F)))
+  (lV : (Forall (x : (el (vecs F))) -> IsLinear K E E (V x))) (near : MovesRowsLittle K E F V) (a : (el (vecs F)))
   (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (w : IsSimpleIntegral K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) I) (moves : TranslationInvariant K F I)
   (D : (Pi (x : (el (vecs E))) -> prop)) (pos : (Forall (x y : (el (vecs E))) (a : D x) (b : D y) -> (fle K (rzero (ring K)) (g x y)))) (kV : ActionKeepsCone K E D F V) (P : TimeFamily K E) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E)))) (kh : (AreHeatRows K E D P F V rho))
   (Q : (Pi (s : (rel (ring K))) -> NumFun K (el (vecs F)))) (C N : (rel (ring K))) (C0 : (fle K (rzero (ring K)) C)) (N0 : (fle K (rzero (ring K)) N)) ;

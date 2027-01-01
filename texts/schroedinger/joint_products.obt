@@ -72,7 +72,7 @@ End ;
 # ---- rows ----
 Section (K : OrderedField) (F E : NormedSpace K) ;
 open normed_signs K ;
-Schema moved_row_continuous (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (act : IsAction K E (x. y. g x y) F V) (near : MovesLittle K E F V) (linV : MovesDifferences K E F V) (f : Vec E) : IsContinuousMap K F E (fn (x : Vec F) => (V (-_F x)) f) :=
+Schema moved_row_continuous (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (V : (Pi (x : (el (vecs F))) -> Fun K E E)) (act : IsAction K E (x. y. g x y) F V) (near : MovesRowsLittle K E F V) (linV : MovesDifferences K E F V) (f : Vec E) : IsContinuousMap K F E (fn (x : Vec F) => (V (-_F x)) f) :=
   proof
     have inner : (Forall (x y : Vec F) -> (V (-_F x)) ((V (-_F (y -_F x))) f) =_E (V (-_F y)) f) by (fn (x y : Vec F) => eq_trans (eq_sym ((snd (fst act)) (-_F x) (-_F (y -_F x)) f)) (eq_map (z. (V z) f) (calc (-_F x) +_F (-_F (y -_F x)) =_F -_F y by algebra)))
     have same : (Forall (x y : Vec F) -> (V (-_F y)) f -_E (V (-_F x)) f =_E (V (-_F x)) ((V (-_F (y -_F x))) f -_E f)) by (fn (x y : Vec F) => eq_trans (eq_map (z. z -_E (V (-_F x)) f) (eq_sym (inner x y))) (eq_sym (linV (-_F x) ((V (-_F (y -_F x))) f) f)))
