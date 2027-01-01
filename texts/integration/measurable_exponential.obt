@@ -14,7 +14,7 @@ use "../analysis/dense_points.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema half_part_below (d : Scalar) (d0 : 0 < d) : half * d < d := (transport (z. half * d < z) (fhalf_sum d) (fabove (fmul_pos fhalf_pos d0))) ;
+Schema half_of_bound_below (d : Scalar) (d0 : 0 < d) : half * d < d := (transport (z. half * d < z) (fhalf_sum d) (fabove (fmul_pos fhalf_pos d0))) ;
 End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) ;
 open normed_signs K ;
@@ -51,8 +51,8 @@ Schema high_near (n : Nat) (y e : Scalar) (l : |y - listedNumber K n| < 1) (b : 
       <= X (y + 1) * |y - listedNumber K n| by (tangent_near em complete ex l) <= e by b)) ;
 Schema highest_line_tends (y : Scalar) : TendsTo K (fn (n : Nat) => high n y) (X y) :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d. i. exists_elim (n. j. exists_intro n (fn (k : Nat) => high_near
-      (fle_lt_trans j (flt_le_trans (half_part_below (fst i)) (fst (snd i))))
-      (fle_trans (fmul_le (fst (positive (y + 1))) (fle_trans j (fst (half_part_below (fst i))))) (fle_trans (fle_of_eq (calc X (y + 1) * d = d * X (y + 1) by algebra)) (snd (snd i))))))
+      (fle_lt_trans j (flt_le_trans (half_of_bound_below (fst i)) (fst (snd i))))
+      (fle_trans (fmul_le (fst (positive (y + 1))) (fle_trans j (fst (half_of_bound_below (fst i))))) (fle_trans (fle_of_eq (calc X (y + 1) * d = d * X (y + 1) by algebra)) (snd (snd i))))))
     ((listed_dense em complete) y (half * d) (fmul_pos fhalf_pos (fst i)))) (small_factor K (X (y + 1)) e (fst (positive (y + 1))) e0)) ;
 Section (Y : Large) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> Scalar)) (w : IsSimpleIntegral K Y L I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K Y)) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice Y Scalar)
   (co : (Forall (c : Scalar) -> IsMeasurable K Y L I (fn (x : Y) => c))) (f : NumFun K Y) (mf : IsMeasurable K Y L I f) ;
