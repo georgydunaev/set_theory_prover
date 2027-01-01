@@ -1,17 +1,17 @@
 # texts/functional_analysis/differences_at_once.obt
-# Families of maps q(z) with bounded differences of each order, with constants that do not depend on z. Such a family is one map into a space of bounded functions of z, with the largest
-# absolute value as norm, and this map has bounded differences too. So derivatives of q(z)(c(h)) in h are limits of difference quotients for all z at once. For the derivatives of each order
+# Families of maps q(z) with bounded differences of each order, with constants that do not depend on z. Such a family is one map into a space of bounded functions of z, and this map has bounded differences too. So derivatives of q(z)(c(h)) in h are limits of difference quotients for all z at once. For the derivatives of each order
 # of the kernel along the orbits, in chapter 6 of the author's thesis on Schroedinger operators (#19).
 #
 #   HasTaylorBound b q          on the ball of radius S the map q is near polynomials of a degree below n up to b(S, n) |w|^n
 #   taylor_flat                 then the differences of q of the order n are bounded with the constant flatConstant, that depends on b, n and the radius only
 #   taylor_smooth               so q has bounded differences of each order
-#   IsBoundedFunctionSpace      a normed space S of functions on Om with values in Y: |s| <= C if and only if |s(z)| <= C for all z, and each bounded function belongs to S
-#   family_as_map               a family q(z) with common bounds is one map Q into S: Q(v)(z) = q(z)(v)
-#   family_smooth               Q has bounded differences of each order, if the constants for q(z) do not depend on z
+#   family_as_map               if z -> q(z)(v) is in the set L of functions for each v, there is one map Q into the space S of these functions with Q(v)(z) = q(z)(v)
+#   family_smooth               Q has bounded differences of each order, if the constants b for q(z) do not depend on z
 #
-# [WHY] The space S is a premise and is not built: functions that agree at each point would have to be equal elements, which needs classes of functions.
+# [WHY] S is the space of functions in L with the smallest bound of |s(z)| as norm (IsFunctionSpaceOf in function_space.obt, where it is built). With L the bounded continuous functions,
+# the derivatives of h -> Q(c(h)) are in S again, so they are continuous in z without a further proof.
 use "taylor_differences.obt" ;
+use "function_space_complete.obt" ;
 
 Section (K : OrderedField) (E Y : NormedSpace K) ;
 open normed_signs K ;
@@ -61,47 +61,37 @@ Schema taylor_smooth (b : Bounds) (q : MapHere) (t : HasTaylorBound K E Y b q) :
   (fn (R : Scalar) (R0 : 0 <= R) (n : Nat) => (exists_intro (C. Both (0 <= C) (HasFlatDifferences K E Y R n C q)) (flatConstant K b R n) (both (flat_constant_nonneg em complete t R0 n) (taylor_flat em complete t R0 n)))) ;
 End ;
 
-Section (K : OrderedField) (S Y : NormedSpace K) (Om : (LargeType 0)) ;
+Section (K : OrderedField) (Om : (LargeType 0)) (L : (Pi (f : (Pi (z : Om) -> (rel (ring K)))) -> prop)) (S : NormedSpace K) (val : (Pi (s : (el (vecs S))) (z : Om) -> (rel (ring K)))) (b : IsFunctionSpaceOf K Om L S val) ;
 open normed_signs K ;
-# S is the space of all bounded functions on Om with values in Y, with the norm sup |s(z)|. val s z is the value of the function s at z.
-# Example: for a set Om with n elements and Y the line, S is K^n with the norm max |x_j|.
-# Counterexample: K^n with the Euclidean norm: |s| is larger than each |s(z)| for s = (1, 1).
-abbrevFm IsBoundedFunctionSpace (val : (Pi (s : Vec S) (z : Om) -> Vec Y)) :=
-  (Both (Both (Forall (s r : Vec S) (z : Om) -> (val (s +_S r)) z =_Y (val s) z +_Y (val r) z) (Forall (c : Scalar) (s : Vec S) (z : Om) -> (val (c \Scaling_S s)) z =_Y c \Scaling_Y (val s) z))
-    (Both (Both (Forall (s : Vec S) (z : Om) -> |(val s) z|_Y <= |s|_S) (Forall (s : Vec S) (C : Scalar) (C0 : 0 <= C) (l : (Forall (z : Om) -> |(val s) z|_Y <= C)) -> |s|_S <= C))
-      (Forall (f : (Pi (z : Om) -> Vec Y)) (C : Scalar) (l : (Forall (z : Om) -> |f z|_Y <= C)) -> (Exists (s : Vec S) * (Forall (z : Om) -> (val s) z =_Y f z))))) ;
-End ;
-
-Section (K : OrderedField) (S Y : NormedSpace K) (Om : (LargeType 0)) (val : (Pi (s : (el (vecs S))) (z : Om) -> (el (vecs Y)))) (b : IsBoundedFunctionSpace K S Y Om val) ;
-open normed_signs K ;
-Schema value_of_gap (s r : Vec S) (z : Om) : (val (s -_S r)) z =_Y (val s) z -_Y (val r) z := (group_hom_sub (vecs S) (vecs Y) (x. (val x) z) (x. y. (fst (fst b)) x y z) s r) ;
+let Line := (fieldNormed K) ;
 Schema equal_without_gap (s r : Vec S) (l : |s -_S r|_S <= 0) : s =_S r := (eq_trans (calc s =_S (s -_S r) +_S r by algebra) (eq_trans (eq_map (x. x +_S r) (norm_definite (fle_antisym l (norm_nonneg (s -_S r))))) (calc 0_S +_S r =_S r by algebra))) ;
-Schema same_if_same_values (s r : Vec S) (e : (Forall (z : Om) -> (val s) z =_Y (val r) z)) : s =_S r :=
-  (equal_without_gap b ((snd (fst (snd b))) (s -_S r) 0 (fle_refl 0) (fn (z : Om) => (fle_of_eq (eq_trans (eq_map (x. |x|_Y) (eq_trans (value_of_gap b s r z) (eq_trans (eq_map (x. x -_Y (val r) z) (e z)) (calc (val r) z -_Y (val r) z =_Y 0_Y by algebra)))) norm_zero))))) ;
-Section (E : NormedSpace K) (q : (Pi (z : Om) (v : (el (vecs E))) -> (el (vecs Y)))) ;
-Schema family_as_map (uc : UniqueChoice (Vec E) (Vec S)) (l : (Forall (v : Vec E) -> (Exists (C : Scalar) * (Forall (z : Om) -> |(q z) v|_Y <= C)))) : (Exists (Q : (Pi (v : Vec E) -> Vec S)) * (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) :=
-  ((uc (fn (v : Vec E) (s : Vec S) => (Forall (z : Om) -> (val s) z =_Y (q z) v))) (fn (v : Vec E) => (exists_elim (C. i. (exists_elim (s. j. (exists_intro (s. Both (Forall (z : Om) -> (val s) z =_Y (q z) v) (Forall (r : Vec S) (k : (Forall (z : Om) -> (val r) z =_Y (q z) v)) -> r =_S s)) s
-    (both j (fn (r : Vec S) (k : (Forall (z : Om) -> (val r) z =_Y (q z) v)) => (same_if_same_values b (fn (z : Om) => (eq_trans (k z) (eq_sym (j z)))))))))
-    ((snd (snd b)) (fn (z : Om) => (q z) v) C i))) (l v)))) ;
+Schema size_from_values (s : Vec S) (C : Scalar) (C0 : 0 <= C) (l : (Forall (z : Om) -> |(val s) z| <= C)) : |s|_S <= C := ((snd (snd ((fst (snd b)) s))) C C0 l) ;
+Schema same_if_same_values (s r : Vec S) (e : (Forall (z : Om) -> (val s) z = (val r) z)) : s =_S r :=
+  (equal_without_gap b (size_from_values b (fle_refl 0) (fn (z : Om) => (fle_of_eq (eq_trans (eq_map (x. |x|) (eq_trans (function_value_of_difference b s r z) (eq_trans (eq_map (x. x - (val r) z) (e z)) (calc (val r) z - (val r) z = 0 by algebra)))) (fabs_zero K)))))) ;
+Section (E : NormedSpace K) ;
+Schema family_as_map (q : (Pi (z : Om) (v : Vec E) -> Scalar)) (uc : UniqueChoice (Vec E) (Vec S)) (l : (Forall (v : Vec E) -> L (fn (z : Om) => (q z) v))) : (Exists (Q : (Pi (v : Vec E) -> Vec S)) * (Forall (v : Vec E) (z : Om) -> (val (Q v)) z = (q z) v)) :=
+  ((uc (fn (v : Vec E) (s : Vec S) => (Forall (z : Om) -> (val s) z = (q z) v))) (fn (v : Vec E) => (exists_elim (s. j. (exists_intro (s. Both (Forall (z : Om) -> (val s) z = (q z) v) (Forall (r : Vec S) (k : (Forall (z : Om) -> (val r) z = (q z) v)) -> r =_S s)) s
+    (both j (fn (r : Vec S) (k : (Forall (z : Om) -> (val r) z = (q z) v)) => (same_if_same_values b (fn (z : Om) => (eq_trans (k z) (eq_sym (j z)))))))))
+    ((snd (snd (snd b))) (fn (z : Om) => (q z) v) (l v))))) ;
+Section (R : (rel (ring K))) ;
+let IsFlat n := (Forall (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Scalar)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z = (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E (fieldNormed K) R n C (q z))) -> HasFlatDifferences K E S R n C Q) ;
+Schema map_size_below (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Scalar)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z = (q z) v)) (v : Vec E) (l : (Forall (z : Om) -> |(q z) v| <= C)) : |Q v|_S <= C :=
+  (size_from_values b C0 (fn (z : Om) => (fle_trans (fle_of_eq (eq_map (x. |x|) (e v z))) (l z)))) ;
+Schema family_flat (n : Nat) : IsFlat n :=
+  (nat_rec (n. IsFlat n)
+    (fn (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Scalar)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z = (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E (fieldNormed K) R zero C (q z))) (v : Vec E) (l : |v|_E <= R) =>
+      (map_size_below K Om L S val b E R C C0 Q q e v (fn (z : Om) => (f z v l))))
+    (n. i. (fn (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Scalar)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z = (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E (fieldNormed K) R (succ n) C (q z))) =>
+      (both (fn (v : Vec E) (l : |v|_E <= R) => (map_size_below K Om L S val b E R C C0 Q q e v (fn (z : Om) => ((fst (f z)) v l))))
+        (fn (h : Vec E) (l : |h|_E <= R) => (i (C * |h|_E) (fmul_nonneg C0 (norm_nonneg h)) (fn (v : Vec E) => Q (v +_E h) -_S Q v) (fn (z : Om) (v : Vec E) => (q z) (v +_E h) - (q z) v)
+          (fn (v : Vec E) (z : Om) => (eq_trans (function_value_of_difference b (Q (v +_E h)) (Q v) z) (eq_map2 (x. y. x - y) (e (v +_E h) z) (e v z)))) (fn (z : Om) => (snd (f z)) h l)))))) n) ;
 End ;
-Section (E : NormedSpace K) (R : (rel (ring K))) ;
-Schema family_flat (n : Nat) : (Forall (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Vec Y)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E Y R n C (q z))) -> HasFlatDifferences K E S R n C Q) :=
-  (nat_rec (n. (Forall (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Vec Y)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E Y R n C (q z))) -> HasFlatDifferences K E S R n C Q))
-    (fn (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Vec Y)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E Y R zero C (q z))) (v : Vec E) (l : |v|_E <= R) =>
-      ((snd (fst (snd b))) (Q v) C C0 (fn (z : Om) => (fle_trans (fle_of_eq (eq_map (x. |x|_Y) (e v z))) (f z v l)))))
-    (n. i. (fn (C : Scalar) (C0 : 0 <= C) (Q : (Pi (v : Vec E) -> Vec S)) (q : (Pi (z : Om) (v : Vec E) -> Vec Y)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) (f : (Forall (z : Om) -> HasFlatDifferences K E Y R (succ n) C (q z))) =>
-      (both (fn (v : Vec E) (l : |v|_E <= R) => ((snd (fst (snd b))) (Q v) C C0 (fn (z : Om) => (fle_trans (fle_of_eq (eq_map (x. |x|_Y) (e v z))) ((fst (f z)) v l)))))
-        (fn (h : Vec E) (l : |h|_E <= R) => (i (C * |h|_E) (fmul_nonneg C0 (norm_nonneg h)) (fn (v : Vec E) => Q (v +_E h) -_S Q v) (fn (z : Om) (v : Vec E) => (q z) (v +_E h) -_Y (q z) v)
-          (fn (v : Vec E) (z : Om) => (eq_trans (value_of_gap b (Q (v +_E h)) (Q v) z) (group_sub_eq (e (v +_E h) z) (e v z)))) (fn (z : Om) => (snd (f z)) h l)))))) n) ;
 End ;
 End ;
 
-Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (S Y : NormedSpace K) (Om : (LargeType 0)) (val : (Pi (s : (el (vecs S))) (z : Om) -> (el (vecs Y)))) (b : IsBoundedFunctionSpace K S Y Om val)
-  (E : NormedSpace K) (q : (Pi (z : Om) (v : (el (vecs E))) -> (el (vecs Y)))) (B : (Pi (R : (rel (ring K))) (n : Nat) -> (rel (ring K)))) (t : (Forall (z : Om) -> HasTaylorBound K E Y B (q z))) (some : Om) ;
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (Om : (LargeType 0)) (L : (Pi (f : (Pi (z : Om) -> (rel (ring K)))) -> prop)) (S : NormedSpace K) (val : (Pi (s : (el (vecs S))) (z : Om) -> (rel (ring K)))) (b : IsFunctionSpaceOf K Om L S val)
+  (E : NormedSpace K) (q : (Pi (z : Om) (v : (el (vecs E))) -> (rel (ring K)))) (B : (Pi (R : (rel (ring K))) (n : Nat) -> (rel (ring K)))) (t : (Forall (z : Om) -> HasTaylorBound K E (fieldNormed K) B (q z))) (some : Om) ;
 open normed_signs K ;
-Schema family_value_bounded (v : Vec E) (z : Om) : |(q z) v|_Y <= flatConstant K B (|v|_E) zero := ((taylor_flat em complete (t z) (norm_nonneg v) zero) v (fle_refl (|v|_E))) ;
-Schema family_smooth (Q : (Pi (v : Vec E) -> Vec S)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) : IsDifferenceSmooth K E S Q :=
-  (fn (R : Scalar) (R0 : 0 <= R) (n : Nat) => (exists_intro (C. Both (0 <= C) (HasFlatDifferences K E S R n C Q)) (flatConstant K B R n) (both (flat_constant_nonneg em complete (t some) R0 n) ((family_flat b E R n) (flatConstant K B R n) (flat_constant_nonneg em complete (t some) R0 n) Q q e (fn (z : Om) => (taylor_flat em complete (t z) R0 n)))))) ;
-Schema family_map_exists (uc : UniqueChoice (Vec E) (Vec S)) : (Exists (Q : (Pi (v : Vec E) -> Vec S)) * (Forall (v : Vec E) (z : Om) -> (val (Q v)) z =_Y (q z) v)) :=
-  (family_as_map b uc (fn (v : Vec E) => (exists_intro (C. (Forall (z : Om) -> |(q z) v|_Y <= C)) (flatConstant K B (|v|_E) zero) (fn (z : Om) => family_value_bounded em complete b t some v z)))) ;
+Schema family_smooth (Q : (Pi (v : Vec E) -> Vec S)) (e : (Forall (v : Vec E) (z : Om) -> (val (Q v)) z = (q z) v)) : IsDifferenceSmooth K E S Q :=
+  (fn (R : Scalar) (R0 : 0 <= R) (n : Nat) => (exists_intro (C. Both (0 <= C) (HasFlatDifferences K E S R n C Q)) (flatConstant K B R n) (both (flat_constant_nonneg em complete (t some) R0 n) ((family_flat K Om L S val b E R n) (flatConstant K B R n) (flat_constant_nonneg em complete (t some) R0 n) Q q e (fn (z : Om) => (taylor_flat em complete (t z) R0 n)))))) ;
 End ;
