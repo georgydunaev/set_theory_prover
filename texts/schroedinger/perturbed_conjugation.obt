@@ -15,7 +15,7 @@ use "../functional_analysis/energy_growth.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema unit_square_below (q r t : Scalar) (r0 : 0 <= r) (h : r + (1 * 1) * q <= t) : q <= t := (fle_trans (fle_add_nonneg q r0) (fle_trans (fle_of_eq (calc q + r = r + (1 * 1) * q by algebra)) h)) ;
+Schema unit_step_below (q r t : Scalar) (r0 : 0 <= r) (h : r + (1 * 1) * q <= t) : q <= t := (fle_trans (fle_add_nonneg q r0) (fle_trans (fle_of_eq (calc q + r = r + (1 * 1) * q by algebra)) h)) ;
 Schema cross_and_lift (c x v m : Scalar) (x0 : 0 <= x) (a : |c| <= x * v + x * v) (b : v <= m * x) : 0 <= c + m * (x * x + x * x) :=
   (fle_trans (fsub_nonneg (fle_trans (fle_trans fle_abs (fle_of_eq (fabs_neg c))) (fle_trans a (fle_trans (fle_add_both (fmul_le x0 b) (fmul_le x0 b)) (fle_of_eq (calc x * (m * x) + x * (m * x) = m * (x * x + x * x) by algebra)))))) (fle_of_eq (calc m * (x * x + x * x) - (-c) = c + m * (x * x + x * x) by algebra))) ;
 Schema lifted_size (q v m x : Scalar) (v0 : 0 <= v) (b : v <= m * x) (e : q <= (v * v + v * v) + ((m * m) * (x * x) + (m * m) * (x * x))) : q <= ((m * m + m * m) + (m * m + m * m)) * (x * x) :=
@@ -51,7 +51,7 @@ let N := (normedFrom E n nq) ;
 Section (H : Relation E) (l : IsGraphSubspace E H) (a : AccretiveGraph E H) (P : (Pi (t : Real) -> Operator E)) (g : IsGeneratedBy Reals N (x. z. H x z) P) ;
 Schema unit_rest_below (J : Operator E) (o : IsStep Reals N (x. y. H x y) 1_R J) : BoundedBy Reals N N (fn (w : Vec) => w - J w) 1_R :=
   (fn (w : Vec) => exists_elim (z. k. (transport (p. n p <=_R 1_R *_R n w) (eq_trans (calc z = (J w + z) - J w by algebra) (eq_map (p. p - J w) (eq_trans (eq_map (p. J w + p) (eq_sym (scale_one E z))) (snd k))))
-      (norm_from_squares E n nq z w (unit_square_below Reals (sqnorm z) (sqnorm (J w)) (sqnorm w) (square_nonneg E (J w)) (transport (p. sqnorm (J w) +_R (1_R *_R 1_R) *_R sqnorm z <=_R sqnorm p) (snd k) (accretive_step E H a (J w) z (fst k) 1_R (fst (fzero_lt_one Reals)))))))) ((fst (fst o)) w)) ;
+      (norm_from_squares E n nq z w (unit_step_below Reals (sqnorm z) (sqnorm (J w)) (sqnorm w) (square_nonneg E (J w)) (transport (p. sqnorm (J w) +_R (1_R *_R 1_R) *_R sqnorm z <=_R sqnorm p) (snd k) (accretive_step E H a (J w) z (fst k) 1_R (fst (fzero_lt_one Reals)))))))) ((fst (fst o)) w)) ;
 Schema contraction_unit_resolvent : (Exists (J : Operator E) * IsUnitResolvent Reals N (x. y. H x y) J) :=
   (exists_elim (J. o. exists_intro J (unit_resolvent_parts Reals N (x. y. H x y) J (graph_keeps_real em hs cc uc l) (snd o) (unit_rest_below em E hs n nq cc uc H l a P g J (snd o)))) (first_step_of em (fst hs) (hilbert_is_banach hs) cc uc g)) ;
 Section (V : Operator E) (lV : IsLinearOperator E V) (M : Real) (M0 : 0_R <=_R M) (bV : BoundedBy Reals N N V M) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) ;

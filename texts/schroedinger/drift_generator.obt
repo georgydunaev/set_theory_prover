@@ -50,10 +50,10 @@ Schema family_slope_multiple (c : Complex) (x y : Vec) (g : HasSlope0 Reals N T 
     (g (finv Reals (1_R +_R sqabs c) *_R e) (fmul_pos (finv_pos (one_plus_is_positive Reals (sqabs c) (modulus_nonneg c))) e0)))) ;
 Schema family_slope_start : HasSlope0 Reals N T 0 0 :=
   (fn (e : Real) (e0 : pos E e) => (exists_intro 1_R (both fzero_lt_one (fn (h : Real) (h0 : 0_R <=_R h) (i : h <=_R 1_R) =>
-    (fle_trans (fle_of_eq (eq_trans (eq_map (p. n p) (eq_trans (eq_map2 (p. q. p - (0 - q)) (linear_zero ((family_real_linear nq lT) h)) (scaled_zero N h)) (calc 0 - (0 - 0) = 0 by algebra))) (norm_zero N))) (fmul_nonneg Reals h e h0 (fst e0))))))) ;
+    (fle_trans (fle_of_eq (eq_trans (eq_map (p. n p) (eq_trans (eq_map2 (p. q. p - (0 - q)) (linear_zero ((family_real_linear lT) h)) (scaled_zero N h)) (calc 0 - (0 - 0) = 0 by algebra))) (norm_zero N))) (fmul_nonneg Reals h e h0 (fst e0))))))) ;
 Schema family_slope_difference (x x' z z' : Vec) (g : HasSlope0 Reals N T x z) (g' : HasSlope0 Reals N T x' z') : HasSlope0 Reals N T (x - x') (z - z') :=
   (transport (p. HasSlope0 Reals N T (x + p) (z - z')) (scaled_minus_one Reals N x') (transport (q. HasSlope0 Reals N T (x + complex (gneg (Rx E) 1_R) \Scaling x') (z + q)) (scaled_minus_one Reals N z')
-    (slope0_sum (family_real_linear nq lT) g (slope0_scaled (family_real_linear nq lT) (gneg (Rx E) 1_R) g')))) ;
+    (slope0_sum (family_real_linear lT) g (slope0_scaled (family_real_linear lT) (gneg (Rx E) 1_R) g')))) ;
 Schema family_slope_differences : KeepsDifferences E (slopeGraph E n nq T) := (fn (x x' z z' : Vec) (g : (slopeGraph E n nq T) x z) (g' : (slopeGraph E n nq T) x' z') => family_slope_difference lT g g') ;
 Schema family_slope_multiples : GraphKeepsMultiples E (slopeGraph E n nq T) := (fn (c : Complex) (x z : Vec) (g : (slopeGraph E n nq T) x z) => family_slope_multiple lT g) ;
 Schema family_slopes_subspace : IsGraphSubspace E (slopeGraph E n nq T) :=
@@ -90,8 +90,8 @@ Section (P Y : (Pi (t : Real) -> Operator E)) (lP : IsLinearLater E n nq P) (lY 
 let G := (slopeGraph E n nq P) ;
 let D := (slopeGraph E n nq Y) ;
 let Both2 := (GraphSum E G D) ;
-let lP' := (family_real_linear nq lP) ;
-let lY' := (family_real_linear nq lY) ;
+let lP' := (family_real_linear lP) ;
+let lY' := (family_real_linear lY) ;
 Schema first_is_generated : IsGeneratedBy Reals N (x. z. G x z) P := (generated_parts lP' gP cP sP (fn (x z : Vec) (g : G x z) => g) (fn (x z : Vec) (g : G x z) => g)) ;
 Schema drift_sum_accretive : AccretiveGraph E Both2 := (sum_accretive (contraction_slopes_accretive lP cP) (contraction_slopes_accretive lY cY)) ;
 Schema drift_rate_nonneg : 0_R <=_R (1_R +_R 1_R) *_R (s *_R s) := (fmul_nonneg (fadd_nonneg (fst (fzero_lt_one Reals)) (fst (fzero_lt_one Reals))) (fsquare_nonneg Reals s)) ;

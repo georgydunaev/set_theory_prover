@@ -1,0 +1,67 @@
+# texts/schroedinger/davies_semigroup.obt
+# The conjugated operator of Davies on a Hilbert space, for a heat semigroup P = e^(-tA), a unitary group Y that commutes with it and has the slopes -D, and a bounded operator V:
+# e^(-t(A + D + V)) exists, with norm at most e^(Mt), and Re <x, (A + D + V) x> = <x, A x> + Re <x, V x>. If P(h) u = W (k(h) P(h) Y(h) v) for all u = W v, where W commutes with V,
+# then e^(-t(A + V)) u = W (k(t) e^(-t(A + D + V)) v). For L^2(K^r) this is used in davies_operator.obt: W is the multiplication by e^(c . x), D = -2 c . grad and k(t) = e^(t |c|^2).
+# From chapter 6 of the author's thesis on Schroedinger operators (#19).
+#
+#   HasSlopesBelow             the premise: each x of the domain of A has a slope y along Y with |y|^2 <= c Re <x, A x>
+#   davies_form                the formula for Re <x, (A + D + V) x>
+#   davies_semigroup           the theorem
+use "perturbed_conjugation.obt" ;
+use "potential_semigroup.obt" ;
+use "../functional_analysis/stone.obt" ;
+use "../functional_analysis/compact_spectrum.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema kept_sum (a b : Scalar) (e : b = 0) : a + b = a := (eq_trans (eq_map (z. a + z) e) (calc a + 0 = a by algebra)) ;
+End ;
+
+Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+# Y(h) x = x + h y + O(h^2), with |y|^2 <= c Re <x, z>, where Cross E x z = 2 Re <x, z>
+# Example: A = -L and Y(h) = the translation by h a on L^2(K^r), with c = |a|^2/2.
+# Counterexample: A = 0 on E = C and Y(h) x = e^(ih) x.
+abbrevFm HasSlopesBelow (A : Relation E) (Y : (Pi (t : Real) -> Operator E)) (c : Real) := (Forall (x z : Vec) (g : A x z) -> (Exists (y : Vec) * Both (sqnorm y <=_R c *_R Cross E x z) (Exists (C : Real) * Both (0_R <=_R C) (Forall (h : Real) -> n (((Y h) x - x) - complex h \Scaling y) <=_R (h *_R h) *_R C)))) ;
+Schema slope_from_error (Y : TimeFamily Reals N) (x y : Vec) (C : Real) (C0 : 0_R <=_R C) (b : (Forall (h : Real) -> n (((Y h) x - x) - complex h \Scaling y) <=_R (h *_R h) *_R C)) : HasSlope0 Reals N Y x (-y) :=
+  (slope_by_square_rate Reals N Y x (-y) C 1_R C0 (fst (fzero_lt_one Reals)) (fn (h : Real) (h0 : 0_R <=_R h) => (transport (p. n p <=_R ((h *_R h) *_R C) *_R 1_R) (calc ((Y h) x - x) - complex h \Scaling y = (Y h) x - (x - (-(complex h \Scaling y))) by algebra = (Y h) x - (x - complex h \Scaling (-y)) by (eq_map (p. (Y h) x - (x - p)) (eq_sym (scaled_neg Reals N h y))))
+    (fle_trans (b h) (fle_of_eq (eq_sym (rone_right (ring Reals) ((h *_R h) *_R C)))))))) ;
+End ;
+
+Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (cc : CountableChoice (Path (RealField E) (normedFrom E n nq))) (uc : UniqueChoice (Sigma (t : rel (ring (RealField E))) * Vector E) (Vector E)) ;
+open inner_signs E ;
+let N := (normedFrom E n nq) ;
+Section (P : (Pi (t : Real) -> Operator E)) (hP : IsHeatLike E n nq P) (Y : (Pi (t : Real) -> Operator E)) (uY : IsUnitaryFlow E n nq Y) (com : (Forall (s t : Real) (s0 : 0_R <=_R s) (t0 : 0_R <=_R t) (x : Vec) -> (P s) ((Y t) x) = (Y t) ((P s) x)))
+  (c : Real) (sl : HasSlopesBelow E n nq (slopeGraph E n nq P) Y c) ;
+let A := (slopeGraph E n nq P) ;
+let D := (slopeGraph E n nq Y) ;
+let lP := (both (fst hP) (fn (t : Real) (t0 : 0_R <=_R t) => symmetric_operator_linear em E (P t) ((snd (snd (snd (snd hP)))) t t0))) ;
+let lY := (both (fst (snd uY)) (fn (t : Real) (t0 : 0_R <=_R t) => (fst uY) t)) ;
+let Prod := (fn (t : Real) => (fn (x : Vec) => (P t) ((Y t) x))) ;
+Schema drift_is_below : DriftBelow E A D c :=
+  (fn (x z : Vec) (g : A x z) => (exists_elim (y. k. exists_elim (C. j. exists_intro (-y) (both (slope_from_error E n nq Y x y C (fst j) (snd j)) (fle_trans Reals (sqnorm (-y)) (sqnorm y) (c *_R Cross E x z) (fle_of_eq Reals (sqnorm (-y)) (sqnorm y) (square_neg E y)) (fst k)))) (snd k)) (sl x z g))) ;
+let gP := (fst (snd hP)) ;
+let cP := (fst (snd (snd hP))) ;
+let sP := (fst (snd (snd (snd hP)))) ;
+let gY := (group_semigroup Reals N Y (snd uY)) ;
+let cY := (group_contraction Reals N Y (snd uY)) ;
+let sY := (snd (snd (snd (snd (snd uY))))) ;
+Schema davies_subspace : IsGraphSubspace E (GraphSum E A D) := (drift_sum_subspace em E hs n nq cc uc P Y lP lY gP gY cP cY sP sY com c (drift_is_below em E hs n nq cc uc P hP Y uY com c sl)) ;
+Schema davies_accretive : AccretiveGraph E (GraphSum E A D) := (drift_sum_accretive em E hs n nq cc uc P Y lP lY gP gY cP cY sP sY com c (drift_is_below em E hs n nq cc uc P hP Y uY com c sl)) ;
+Schema davies_generated : IsGeneratedBy Reals N (x. z. (GraphSum E A D) x z) Prod := (drift_is_generated em E hs n nq cc uc P Y lP lY gP gY cP cY sP sY com c (drift_is_below em E hs n nq cc uc P hP Y uY com c sl)) ;
+Schema heat_generated : IsGeneratedBy Reals N (x. z. A x z) P := (first_is_generated em E hs n nq cc uc P Y lP lY gP gY cP cY sP sY com c (drift_is_below em E hs n nq cc uc P hP Y uY com c sl)) ;
+# 2 Re <x, w> = 2 <x, z> + 2 Re <x, V x>, for a value z of A at x and a value w of A + D + V
+Schema davies_form (V : Operator E) (x w : Vec) (g : (sumGraph Reals N (x. y. (GraphSum E A D) x y) V) x w) : (Exists (z : Vec) * Both (A x z) (Cross E x w =_R Cross E x z +_R Cross E x (V x))) :=
+  (exists_elim (z. j. exists_elim (y. k. exists_intro z (both (fst k) (eq_trans (eq_map (p. Cross E x p) (eq_trans (calc w = (w - V x) + V x by algebra) (eq_map (p. p + V x) (eq_sym (snd (snd k)))))) (eq_trans (cross_add_right E x (z + y) (V x)) (eq_map (r. r +_R Cross E x (V x)) (eq_trans (cross_add_right E x z y) (kept_sum Reals (Cross E x z) (Cross E x y) (slope_real_part E n nq Y uY x y (fst (snd k))))))))) ) j) g) ;
+Section (V : Operator E) (lV : IsLinearOperator E V) (M : Real) (M0 : 0_R <=_R M) (bV : BoundedBy Reals N N V M) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) ;
+Schema davies_semigroup_exists : (Exists (T' : TimeFamily Reals N) * IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (GraphSum E A D) x y) V) x y) d T') :=
+  (perturbed_exists em E hs n nq cc uc (GraphSum E A D) (davies_subspace em E hs n nq cc uc P hP Y uY com c sl) (davies_accretive em E hs n nq cc uc P hP Y uY com c sl) Prod (davies_generated em E hs n nq cc uc P hP Y uY com c sl) V lV M M0 bV d i) ;
+Schema davies_semigroup (T : TimeFamily Reals N) (gT : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. A x y) V) x y) d T)
+  (Rel : Relation E) (lR : IsGraphSubspace E Rel) (cl : GraphIsClosed E Rel) (k : (Pi (t : Real) -> Real)) (kp : (Forall (s t : Real) -> k (s +_R t) =_R k s *_R k t)) (k0 : k 0_R =_R 1_R)
+  (free : (Forall (h : Real) (h0 : 0_R <=_R h) (v u : Vec) (c : Rel v u) -> Rel (complex (k h) \Scaling (P h) ((Y h) v)) ((P h) u))) (pot : (Forall (v u : Vec) (c : Rel v u) -> Rel (V v) (V u)))
+  (T' : TimeFamily Reals N) (gT' : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (GraphSum E A D) x y) V) x y) d T') (v u : Vec) (o : Rel v u) (t : Real) (t0 : 0_R <=_R t) : Rel (complex (k t) \Scaling (T' t) v) ((T t) u) :=
+  (conjugated_perturbed em E hs n nq cc uc A (GraphSum E A D) (family_slopes_subspace E n nq P lP) (contraction_slopes_accretive E n nq P lP cP) (davies_subspace em E hs n nq cc uc P hP Y uY com c sl) (davies_accretive em E hs n nq cc uc P hP Y uY com c sl) P Prod (heat_generated em E hs n nq cc uc P hP Y uY com c sl) (davies_generated em E hs n nq cc uc P hP Y uY com c sl) V lV M M0 bV d i T T' gT gT' Rel (fst (snd lR)) (snd (snd lR)) cl k kp k0 free pot v u o t t0) ;
+End ;
+End ;
+End ;
