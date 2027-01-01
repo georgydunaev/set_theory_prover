@@ -618,6 +618,7 @@ functional_analysis/full_support | Kernels and measures with full support
 functional_analysis/simon_criterion | Simon's criterion for kernels
 functional_analysis/linear_samples | A functional from its values at a dense sequence
 functional_analysis/dunford_pettis | Theorem of Dunford and Pettis
+functional_analysis/family_norm | The norm of a family of functionals is measurable
 functional_analysis/mean_space | L^1 as a normed space
 functional_analysis/mean_space_dense | L^1 has a dense sequence
 functional_analysis/moving_vector | The values of functionals at a moving vector
