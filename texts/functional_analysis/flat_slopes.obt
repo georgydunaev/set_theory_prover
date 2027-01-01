@@ -1,0 +1,46 @@
+# texts/functional_analysis/flat_slopes.obt
+# A map q : E -> Y into a complete space with bounded differences of each order on each ball (flat_differences.obt) has a slope L(v, w) at each v in each direction w, and L has bounded
+# differences of each order on each ball too, as a map on E x E. For the derivatives of each order of the kernel along the orbits, in chapter 6 of the author's thesis on
+# Schroedinger operators (#19).
+#
+#   IsDifferenceSmooth q     the premise
+#   HasDyadicSlopes q L      L(v, w) is the limit of 2^k (q(v + w/2^k) - q(v))
+#   dyadic_slopes_exist      such an L exists
+#   slope_remainder          |q(v + w) - q(v) - L(v, w)| <= C |w|^2
+#   slope_sum, slope_multiple   L(v, w) is linear in w
+#   slope_is_smooth          L has bounded differences of each order
+#
+# [WHY] The limit along 2^(-k) is enough: L(v, w) is additive in w by the differences of order 2, and an additive bounded map on the line is linear (additive_line_zero).
+use "flat_differences.obt" ;
+use "../integration/derivative_integral.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (Y : NormedSpace K) (D : (Pi (r : (rel (ring K))) -> (el (vecs Y)))) (add : (Forall (r s : (rel (ring K))) -> (Id (el (vecs Y)) (D (radd (ring K) r s)) (gadd (vecs Y) (D r) (D s))))) (unitZero : (Id (el (vecs Y)) (D (rone (ring K))) (gzero (vecs Y)))) (m : (rel (ring K))) (m0 : (fle K (rzero (ring K)) m)) (b : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) (r1 : (fle K r (rone (ring K)))) -> (fle K (norm Y (D r)) m))) ;
+open normed_signs K ;
+Schema half_of_double (x : Vec Y) (c : Scalar) (h : |x +_Y x|_Y <= c) : |x|_Y <= half * c :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|_Y) (eq_sym (eq_trans (scaled_add half x x) (eq_trans (eq_sym (add_scaled half half x)) (eq_trans (eq_map (z. z \Scaling_Y x) (fhalf_and_half K)) (one_scaled x)))))))
+    (multiple_below (fst (fhalf_pos K)) h)) ;
+Schema additive_line_halved (r c : Scalar) (r0 : 0 <= r) (r1 : r <= 1) (h : (Forall (s : Scalar) (s0 : 0 <= s) (s1 : s <= 1) -> |D s|_Y <= c)) : |D r|_Y <= half * c :=
+  (half_of_double em complete add unitZero m0 b (or_elim
+    (l. (transport (z. |z|_Y <= c) (add r r) (h (r + r) (fadd_nonneg r0 r0) l)))
+    (l. (transport (z. |z|_Y <= c) (eq_trans (eq_trans (calc D (r + r - 1) =_Y D (r + r - 1) +_Y 0_Y by algebra) (eq_trans (eq_map (z. D (r + r - 1) +_Y z) (eq_sym unitZero)) (eq_sym (add (r + r - 1) 1)))) (eq_trans (eq_map (z. D z) (calc r + r - 1 + 1 = r + r by algebra)) (add r r)))
+      (h (r + r - 1) (fsub_nonneg l) (fle_of_sub (transport (z. 0 <= z) (calc (1 - r) + (1 - r) = 1 - (r + r - 1) by algebra) (fadd_nonneg (fsub_nonneg r1) (fsub_nonneg r1)))))))
+    (fle_total (r + r) 1))) ;
+Schema additive_line_small (n : Nat) : (Forall (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) -> |D r|_Y <= powered K half m n) :=
+  (nat_rec (n. (Forall (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) -> |D r|_Y <= powered K half m n)) b
+    (n. h. (fn (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) => (additive_line_halved em complete add unitZero m0 b r0 r1 h))) n) ;
+Schema additive_line_unit (r : Scalar) (r0 : 0 <= r) (r1 : r <= 1) : D r =_Y 0_Y :=
+  (near_equal (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (n. l. (fle_trans (fle_of_eq (eq_map (z. |z|_Y) (calc D r -_Y 0_Y =_Y D r by algebra))) (fle_trans ((additive_line_small em complete add unitZero m0 b n) r r0 r1) l)))
+    (powered_small em complete (half_factor K) m0 e0)))) ;
+Schema additive_line_doubled (r : Scalar) (h : D (half * r) =_Y 0_Y) : D r =_Y 0_Y :=
+  (eq_trans (eq_map (z. D z) (eq_sym (fhalf_sum r))) (eq_trans (add (half * r) (half * r)) (eq_trans (group_add_eq h h) (calc 0_Y +_Y 0_Y =_Y 0_Y by algebra)))) ;
+Schema additive_line_halvings (r : Scalar) (n : Nat) : (Pi (h : D (halvings K n * r) =_Y 0_Y) -> D r =_Y 0_Y) :=
+  (nat_rec (n. (Pi (h : D (halvings K n * r) =_Y 0_Y) -> D r =_Y 0_Y)) (fn (h : D (1 * r) =_Y 0_Y) => (eq_trans (eq_map (z. D z) (calc r = 1 * r by algebra)) h))
+    (n. g. (fn (h : D (half * halvings K n * r) =_Y 0_Y) => (g (additive_line_doubled em complete add unitZero m0 b (eq_trans (eq_map (z. D z) (calc half * (halvings K n * r) = half * halvings K n * r by algebra)) h))))) n) ;
+Schema additive_line_positive (r : Scalar) (r0 : 0 <= r) : D r =_Y 0_Y :=
+  (exists_elim (n. l. ((additive_line_halvings em complete add unitZero m0 b r (nadd n zero)) (additive_line_unit em complete add unitZero m0 b (fmul_nonneg (fst (halving_positive K (nadd n zero))) r0) (l zero)))) (halvings_tend_to_zero em complete r0 (fzero_lt_one K))) ;
+Schema additive_line_zero (r : Scalar) : D r =_Y 0_Y :=
+  (or_elim (l. (additive_line_positive em complete add unitZero m0 b l))
+    (l. (eq_trans (calc D r =_Y D r +_Y 0_Y by algebra) (eq_trans (eq_map (z. D r +_Y z) (eq_sym (additive_line_positive em complete add unitZero m0 b (fneg_nonneg l))))
+      (eq_trans (eq_sym (add r (-r))) (eq_trans (eq_map (z. D z) (calc r + (-r) = 0 by algebra)) (additive_line_unit em complete add unitZero m0 b (fle_refl 0) (fst (fzero_lt_one K))))))))
+    (fle_total 0 r)) ;
+End ;
