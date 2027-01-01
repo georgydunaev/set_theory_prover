@@ -30,7 +30,7 @@ Schema larger_again : x = y + half * y :=
   (eq_trans Scalar x (1 * x) (y + half * y) (eq_sym Scalar (1 * x) x (rone_left (ring K) x)) (eq_trans Scalar (1 * x) ((inv u * u) * x) (y + half * y) (eq_map Scalar Scalar (z. z * x) 1 (inv u * u) (eq_sym Scalar (inv u * u) 1 (finv_left K u (fpos_ne_zero K u (three_halves_positive K b b0)))))
     (calc (inv u * (1 + half)) * x = inv u * x + half * (inv u * x) by algebra))) ;
 Schema smaller_positive : 0 < y := (fmul_pos K (inv u) x (finv_pos K u (three_halves_positive K b b0)) x0) ;
-Schema squares_fall : y * y + y * y <= x * x :=
+Schema slab_squares_fall : y * y + y * y <= x * x :=
   (transport Scalar (z. y * y + y * y <= z * z) (y + half * y) x (eq_sym Scalar x (y + half * y) (larger_again K b b0 x x0))
     (fle_eq K (y * y + y * y) (y * y + y * y) ((y * y + y * y) + (half * y) * (half * y)) ((y + half * y) * (y + half * y)) (refl (y * y + y * y))
       (eq_trans Scalar ((y * y + y * y) + (half * y) * (half * y)) ((y * y + (half * (y * y) + half * (y * y))) + (half * y) * (half * y)) ((y + half * y) * (y + half * y))
@@ -89,7 +89,7 @@ abbrevFm IsLimited (j : Nat) (v : Vec E) := (Exists (lo : Scalar) * (Exists (hi 
 abbrevFm LiesInSlab (c : Scalar) (j : Nat) (v : Vec E) := (Exists (lo : Scalar) * (Exists (hi : Scalar) * (Both (Supp j lo hi v) (hi <= lo + c)))) ;
 Schema limited_part (j : Nat) (p : Scalar) (v : Vec E) (s : IsLimited K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 j v) (v0 : 0 < sq v) (h : sq (gapAt v) <= p * sq v) : HasPartIn K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 j W0 v (p + K1 * (a * a)) :=
   (exists_elim (lo. o1. (exists_elim (hi. s1. (slab_reached K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts j (fn (n : Nat) => (powered K (inv (1 + half)) a n)) (fn (n : Nat) => (widths_positive em K complete a a0 n)) (fn (n : Nat) => (widths_fit K 0 (fle_refl K 0) (powered K (inv (1 + half)) a n) (widths_positive em K complete a a0 n)))
-    (fn (n : Nat) => (squares_fall K 0 (fle_refl K 0) (powered K (inv (1 + half)) a n) (widths_positive em K complete a a0 n))) (fn (c : Scalar) => (each_width_reached em K complete a a0 c)) p lo hi v s1 v0 h)) o1)) s) ;
+    (fn (n : Nat) => (slab_squares_fall K 0 (fle_refl K 0) (powered K (inv (1 + half)) a n) (widths_positive em K complete a a0 n))) (fn (c : Scalar) => (each_width_reached em K complete a a0 c)) p lo hi v s1 v0 h)) o1)) s) ;
 Schema slab_kept (c : Scalar) (j : Nat) (v w : Vec E) (q : Scalar) (b : IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v q w) (s : LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 c j v) : LiesInSlab K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 c j w :=
   (exists_elim (lo. o1. (exists_elim (hi. s1. (exists_intro (lo. (Exists (hi : Scalar) * (Both (Supp j lo hi w) (hi <= lo + c)))) lo (exists_intro (hi. (Both (Supp j lo hi w) (hi <= lo + c))) hi (both (Supp j lo hi w) (hi <= lo + c) ((snd b) j lo hi (fst s1)) (snd s1))))) o1)) s) ;
 Schema limit_kept (j : Nat) (v w : Vec E) (q : Scalar) (b : IsGoodPart K E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 v q w) (s : IsLimited K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 j v) : IsLimited K em complete E (x. y. g x y) ig S sS z9 l L o Supp ka kb ka0 kb0 cuts a a0 j w :=
