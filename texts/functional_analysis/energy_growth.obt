@@ -43,7 +43,7 @@ Schema growth_transitive (d : Scalar) : TransitiveRelation K (s. t. N t + d <= X
       = X (c * (t - s) + c * (s - r)) * (N r + d) by sym (fst (fst ex)) (c * (t - s)) (c * (s - r))
       = X (c * (t - r)) * (N r + d) by (calc c * (t - s) + c * (s - r) = c * (t - r) by algebra))) ;
 Schema zero_time_related (d t : Scalar) : Related d t t := (fle_of_eq (calc N t + d = 1 * (N t + d) by algebra = X 0 * (N t + d) by sym (real_exponential_at_zero (fst (fst ex)) (snd (fst ex)) (fst (snd ex))) = X (c * (t - t)) * (N t + d) by (calc 0 = c * (t - t) by algebra))) ;
-Schema growth_near (positive : (Forall (t : Scalar) -> 0 <= N t)) (c0 : 0 < c) (d : Scalar) (d0 : 0 < d) (t : Scalar) (g : RateAtMost K N c t) : LocallyRelated K (s. t. N t + d <= X (c * (t - s)) * (N s + d)) t :=
+Schema rate_related_near (positive : (Forall (t : Scalar) -> 0 <= N t)) (c0 : 0 < c) (d : Scalar) (d0 : 0 < d) (t : Scalar) (g : RateAtMost K N c t) : LocallyRelated K (s. t. N t + d <= X (c * (t - s)) * (N s + d)) t :=
   (exists_elim (h. i. exists_intro h (both (fst i) (fn (q : Scalar) (k : |q - t| < h) =>
       both (fn (l : t <= q) => growth_of_factor ((fst (snd ex)) (c * (q - t))) (fadd_nonneg (positive t) (fst d0)) (((snd i) t q l (fle_lt_trans (fle_of_eq (size_of_itself K t)) (fst i))) k))
         (fn (l : q <= t) => growth_of_factor ((fst (snd ex)) (c * (t - q))) (fadd_nonneg (positive q) (fst d0)) (((snd i) q t l k) (fle_lt_trans (fle_of_eq (size_of_itself K t)) (fst i)))))))
@@ -51,7 +51,7 @@ Schema growth_near (positive : (Forall (t : Scalar) -> 0 <= N t)) (c0 : 0 < c) (
 # See the head of the file.
 Schema growth_over_interval (complete : SupremumLaw K) (positive : (Forall (t : Scalar) -> 0 <= N t)) (c0 : 0 < c) (a b : Scalar) (ab : a <= b) (g : (Forall (t : Scalar) (s1 : a <= t) (tb : t <= b) -> RateAtMost K N c t)) : N b <= X (c * (b - a)) * N a :=
   (room_gone em (fst ((snd (fst ex)) (c * (b - a)))) (fn (d : Scalar) (d0 : 0 < d) => interval_chain em K complete (s. t. N t + d <= X (c * (t - s)) * (N s + d)) a b ab (growth_transitive em ex N c d)
-    (fn (t : Scalar) (s1 : a <= t) (tb : t <= b) => growth_near em ex positive c0 d0 (g t s1 tb)))) ;
+    (fn (t : Scalar) (s1 : a <= t) (tb : t <= b) => rate_related_near em ex positive c0 d0 (g t s1 tb)))) ;
 End ;
 
 Section (K : OrderedField) ;
