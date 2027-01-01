@@ -239,7 +239,7 @@ struct
   (* [WHY] The same definitions, in 1024 lists by a number computed from the name: sort_of looks up the symbol of each node,
      and a search through the one list of 500 definitions took 97% of the time of a proof. A bad number only costs time. *)
   val by_name : definition list Array.array = Array.array (1024, [])
-  fun place name = Word.toInt (Word.andb (CharVector.foldl (fn (c, n) => 0w31 * n + Word.fromInt (Char.ord c)) 0w0 name, 0w1023))
+  fun place name = CharVector.foldl (fn (c, n) => (31 * n + Char.ord c) mod 1024) 0 name
   fun definition_of name = List.find (fn d : definition => #name d = name) (Array.sub (by_name, place name))
   (* the symbols in the same way: the primitive ones, and one for each definition *)
   val symbols : symbol list Array.array = Array.array (1024, [])

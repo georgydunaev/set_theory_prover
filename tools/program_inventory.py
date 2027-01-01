@@ -326,6 +326,7 @@ ROLES = {
     "mktds/mktds_proof_parts.ML": ("tool", "MKTDS proofs of the whole library exported in parts, for tools/check_mktds_library_in_obt.py"),
     "mktds/mktds_system_theorems.ML": ("library", "MKTDS theorem schemes and theorems of the system: library.mktds, and three proved in SML"),
     "mktds/mktds_theory_files.ML": ("library", "MKTDS .mktds files as libraries, and theorems between them and Standard ML"),
+    "mktds/mktds_syntax.ML": ("front end", "words, terms, formulas and definitions of .mktds files, for mktds_reader.ML"),
     "mktds/mktds_reader.ML": ("front end", "reads .mktds files and checks each step through the MKTDS pedestal"),
     "mktds/mktds_theorems.ML": ("library", "MKTDS theorem schemes and theorems: those of the system, and the library of selector proofs"),
     # BASE (program/base/base_pedestal.ML.dev.md)

@@ -52,7 +52,10 @@ programs are theory files (.obt). Tickets: GitLab project 3, label `self-hosting
      parsed proofs are not compared, only the messages about their syntax.
      Not done, and why: the readers of `.mktd3` and `.mktd1` files also run proof searches, which keep references inside data and in lists of
      functions; the translator refuses this, and searches stay in Standard ML. Such a reader has to be split in two first, as that of BASE.
-     The reader of `.mktds` files has searches too. Stage 3 stops here (operator, 2027-01-01): these three readers stay in Standard ML.
+     Done for the statements of MKTDS too: `mktds/mktds_syntax.ML` reads definitions, schemes and theorems with their side conditions,
+     `mktds/mktds_reader.ML` the proofs. The translation prints the same for the statements of all `.mktds` files, with definitions made for the test in
+     place of those from Standard ML libraries, and for about 300 texts, most of them wrong.
+     Stage 3 stops here (operator, 2027-01-01): the readers of `.mktd1` and `.mktd3` files and all proof searches stay in Standard ML.
    - Not begun: reading extracted programs back, and the program that writes out notation.
    The rules of the programs keep the types of all variables ([[mktd3/types-in-programs]]).
 

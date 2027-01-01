@@ -143,6 +143,37 @@ class TestSmlToObt(unittest.TestCase):
         self.assertEqual(sum(len(re.findall(r"^\d+ (?:theorem|lemma|axiom) ", part, re.M)) for part in parts[:4]),
                          sum(len(re.findall(r"^(?:theorem|lemma|axiom) ", text, re.M)) for text in library))
 
+    def test_statements_of_mktds(self):
+        """The same for MKTDS. The symbols that the libraries in Standard ML define get other definitions here, with as many arguments."""
+        files = sorted((ROOT / "program/mktds").glob("*.mktds"), key=lambda f: (f.stem != "library", f.stem))
+        library = [f.read_text() for f in files]
+        bare = re.sub(r"(?s)\bproof\b.*?\nqed", "", re.sub(r'#.*|"[^"]*"', "", "".join(library)))
+        symbols = {}
+        for m in re.finditer(r"\b([A-Za-z]\w*)\(", bare):
+            depth, commas, i = 1, 0, m.end()
+            while depth:
+                depth += (bare[i] in "([{") - (bare[i] in ")]}")
+                commas += bare[i] == "," and depth == 1
+                i += 1
+            symbols[m[1]] = commas + 1
+        for name in {"isSet", "Subclass", "pair", *re.findall(r"definition (\w+)", bare)}:
+            symbols.pop(name, None)
+        given = "theory MKTDS;\n"
+        for name, n in sorted(symbols.items()):
+            letters = [chr(65 + i) for i in range(n)]
+            body = " /\\ ".join(f"{a} = {a}" for a in letters) if re.match("is|has|prove|Prove|refute", name) else "{x | " + " \\/ ".join(f"x in {a}" for a in letters) + "}"
+            given += f'definition {name}({", ".join(letters)}) "a symbol of a library in Standard ML" : {body};\n'
+        blocks = [b for text in library for b in re.split(r"\n(?=(?:theorem|scheme|definition|discouraged) )", re.sub(r"(?m)#.*$", "", text))[1:]]
+        library.insert(1, given)
+        chance = random.Random(5)
+        texts = library + ["", "theory NBG;", 'theory MKTDS;\nuse "a', "theory MKTDS;\nlemma", "theory MKTDS;\ndiscouraged theorem"]
+        texts += ["theory MKTDS;\n" + t for b in blocks for t in self.with_a_changed_word(re.sub(r"(?s)\nproof\b.*\nqed", "\nproof qed", b), 8, chance)]
+        sources = [f"program/shared/libs/{f}.ML" for f in ("unicodedefs", "notation", "display_name")]
+        sources += [f"program/mktds/mktds_{f}.ML" for f in ("pedestal", "print", "deduction", "syntax")]
+        parts = self.compare([*sources, "tests/mktds_syntax_main.ML"], "MKTDSSyntaxMain.main", texts,
+                             ("expected, but there is", "is a symbol already", "arguments", "a theorem has no metavariable", "begins with a small letter"), "$")
+        self.assertNotIn("refused", "".join(parts[:len(library)]))
+
     def test_refused(self):
         for text, reason in [("val r = ref 0\nfun f x = !x\nval a = f r", "something else than a variable"), ("val r = [ref 0]", "a reference that is passed on"),
                              ("fun f x = while x do ()", "while"), ("val n = ~1", "a negative number"),

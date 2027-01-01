@@ -12,6 +12,7 @@ use "mktds/mktds_base_proofs.ML";
 use "mktds/mktds_from_base.ML";
 use "mktds/mktds_set_facts.ML";
 use "mktds/mktds_side_conditions.ML";
+use "mktds/mktds_syntax.ML";
 use "mktds/mktds_reader.ML";
 use "mktds/mktds_theory_files.ML";
 use "mktds/library.mktds";
