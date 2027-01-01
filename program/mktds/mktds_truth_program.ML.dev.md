@@ -1,6 +1,6 @@
 # mktds_truth_program.ML and the files it uses: one function for the proofs of Proposition 1
 
-Plan: `docs/want/plans/PLAN_20_ONE_FUNCTION_FOR_TRUTH.md`. The end theorems are `program_for_sigma` and `program_for_pi`: one tree program p computes, from the
+Plan: `docs/want/plans/archive/PLAN_20_ONE_FUNCTION_FOR_TRUTH.md`. The end theorems are `program_for_sigma` and `program_for_pi`: one tree program p computes, from the
 numeral of n and a code of a formula c of the level Σₙ (Πₙ), a list t of the variables of c and a proof in PA of "the truth formula says of c and t what c says".
 `truth_is_correct` proves by completeness only that such a proof exists. The tree programs are the primitive recursive functions (`mktds_number_functions.ML`).
 
