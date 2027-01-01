@@ -6,6 +6,7 @@
 #   doubled_axes_squares       ((2 e_0 v)^2 + ... + (2 e_(n - 1) v)^2)/4 = |v|^2, the sum of the squares of the coordinates
 #   doubled_axis_square_below  (2 e_j v)^2 <= 4 |v|^2
 #   slope_function_measurable  f is measurable, if |f x - f y| <= N |x - y|; f need not be bounded
+#   turned_wave_measurable     k(h f) is measurable for a cosine or a sine k
 use "fourier_of_heat.obt" ;
 use "gauss_separated.obt" ;
 use "../functional_analysis/phase_of_shift.obt" ;
@@ -61,8 +62,9 @@ End ;
 Schema square_below_next (n : Nat) (h : IsSquareBelow K n) : IsSquareBelow K (succ n) := (fn (j : Nat) (v : Coordinates K (succ n)) => next_read_below K (normedPower K n) (coordinates K n) (squaredLength K n) h j v) ;
 Schema coordinate_square_below (n : Nat) : IsSquareBelow K n := (nat_rec (n. IsSquareBelow K n) (fn (j : Nat) (v : Coordinates K zero) => both (fle_refl K 0) (fle_of_eq (calc 0 * 0 = 0 by algebra))) (n. h. square_below_next h) n) ;
 let four := ((1 + 1) * (1 + 1)) ;
+Schema square_of_doubled (a : Scalar) : (a + a) * (a + a) = four * (a * a) := (calc (a + a) * (a + a) = ((1 + 1) * (1 + 1)) * (a * a) by algebra) ;
 Schema doubled_square_below (x a q b : Scalar) (e : x = a + a) (h : a * a <= q) (s : b = q) : x * x <= four * b :=
-  (fle_trans (fle_of_eq (eq_trans (eq_map2 (y. z. y * z) e e) (calc (a + a) * (a + a) = four * (a * a) by algebra))) (fle_trans (fmul_le (fsquare_nonneg (1 + 1)) h) (fle_of_eq (eq_map (z. four * z) (eq_sym s))))) ;
+  (fle_trans (fle_of_eq (eq_trans Scalar (x * x) ((a + a) * (a + a)) (four * (a * a)) (eq_map Scalar Scalar (z. z * z) x (a + a) e) (square_of_doubled K a))) (fle_trans (fmul_le (fsquare_nonneg (1 + 1)) h) (fle_of_eq (eq_map (z. four * z) (eq_sym s))))) ;
 Schema doubled_axis_square_below (n j : Nat) (v : Coordinates K n) : phase n (doubledAxis n j) v * phase n (doubledAxis n j) v <= four * quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n :=
   (doubled_square_below K (phase n (doubledAxis n j) v) (coordinate K n j v) ((squaredLength K n) v) (quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n) (phase_of_doubled K n j v) (snd ((coordinate_square_below K n) j v)) (doubled_axes_squares K n v)) ;
 End ;
@@ -77,4 +79,10 @@ Schema part_measurable (n : Nat) : IsMeasurable K (Vec E) (fn (g : NumFun K (Vec
 Schema slope_function_measurable : IsMeasurable K (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I f :=
   (measurable_limit em K complete (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I w cc un uc (fn (n : Nat) => part n) (fn (n : Nat) => part_measurable em complete w cc un uc N0 s n) (fn (x : Vec E) => False) (null_empty w) f
     (fn (x : Vec E) (t : Not False) => (tends_eventually K (fn (n : Nat) => part n x) (f x) (exists_elim (k. l. (exists_intro k (fn (i : Nat) => clip_inside K (fnat K (nadd k i)) (f x) (fle_trans (fst l) (fnat_le_sum K k i))))) (archimedean em (mkCompleteOrderedField K complete) (|f x|)))))) ;
+# For a cosine or a sine k and a number h: the function k(h f) is measurable, as it is bounded.
+Schema turned_wave_slope (k : (Pi (u : (rel (ring K))) -> (rel (ring K)))) (tk : IsTameKernel K k) (h : (rel (ring K))) : BumpSlope K E (fn (x : Vec E) => k (h * f x)) (|h| * N) :=
+  (fn (x y : Vec E) => (fle_trans ((snd tk) (h * f x) (h * f y)) (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc h * f x - h * f y = h * (f x - f y) by algebra)) (fabs_mul K h (f x - f y))))
+    (fle_trans (fmul_le (fabs_nonneg h) (s x y)) (fle_of_eq (eq_sym (rmul_assoc (ring K) (|h|) N (|x -_E y|_E)))))))) ;
+Schema turned_wave_measurable (k : (Pi (u : (rel (ring K))) -> (rel (ring K)))) (tk : IsTameKernel K k) (h : (rel (ring K))) : IsMeasurable K (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I (fn (x : Vec E) => k (h * f x)) :=
+  (lipschitz_measurable em K complete E I w cc un uc (fn (x : Vec E) => k (h * f x)) (|h| * N) (fmul_nonneg (fabs_nonneg h) N0) 1 (turned_wave_slope em complete w cc un uc N0 s tk h) (fn (x : Vec E) => (fst tk) (h * f x))) ;
 End ;
