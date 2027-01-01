@@ -8,8 +8,8 @@
 #   outerWord a             the letters i + 1 of the word a, each as the letter i; innerCount a is the number of the letters 0
 #   spaceLineChain g c        the partial derivatives of g(y) c(t) as a function of (y, t)
 # Proved:
-# - tame_zero, tame_sum: the function 0 and sums; tame_admitted: such a chain belongs to an element of the Schwartz space;
-# - tame_product: spaceLineChain g c is such a chain, if g and c are.
+# - tame_zero, sum_of_tame: the function 0 and sums; tame_admitted: such a chain belongs to an element of the Schwartz space;
+# - product_of_tame: spaceLineChain g c is such a chain, if g and c are.
 #
 # [WHY] In K^(n+1) = K^n × K the direction 0 is the last coordinate, and i + 1 is the direction i of K^n. So a word splits into a word and a number.
 use "self_similar_bump.obt" ;
@@ -67,7 +67,7 @@ Schema tame_zero (r : Scalar) : Tame (fn (a : (List Nat)) (t : Vec E) => 0) r :=
       (fn (p q r : Scalar) => (calc 0 - 0 = (q - p) * 0 by algebra)))
     (both (fn (a : (List Nat)) (t : Vec E) (l : r <= |t|_E) => refl)
       (fn (n : Nat) => exists_intro 0 (both (fle_refl K 0) (fn (a : (List Nat)) (j : Nat) (l : Id Nat n (nadd (len a) j)) (t : Vec E) => fle_of_eq (fabs_zero K)))))) ;
-Schema tame_sum (g g' : WordValues K (Vec E) Nat) (r : Scalar) (h : Tame g r) (h' : Tame g' r) :
+Schema sum_of_tame (g g' : WordValues K (Vec E) Nat) (r : Scalar) (h : Tame g r) (h' : Tame g' r) :
   Tame (fn (a : (List Nat)) (t : Vec E) => (g a) t + (g' a) t) r :=
   (both (fn (a : (List Nat)) (i : Nat) (t : Vec E) (p q : Scalar) =>
       primitive_sum K Line (fn (s : Scalar) => (g (cons Nat i a)) (move i s t)) (fn (s : Scalar) => (g' (cons Nat i a)) (move i s t))
@@ -81,7 +81,7 @@ Schema tame_sum (g g' : WordValues K (Vec E) Nat) (r : Scalar) (h : Tame g r) (h
 Schema weight_in_ball (r : Scalar) (r0 : 0 <= r) (n : Nat) (t : Vec E) (l : |t|_E <= r) : ((spaceWeight K E) n) t <= powered K (1 + r) 1 n :=
   (nat_rec (n. ((spaceWeight K E) n) t <= powered K (1 + r) 1 n) (fle_refl K 1)
     (n. h. fmul_le_both (weight_base K E t) (fle_add_both fle_refl l) (space_weight_nonneg K E n t) h) n) ;
-Schema ball_bound_nonneg (r : Scalar) (r0 : 0 <= r) (n : Nat) : 0 <= powered K (1 + r) 1 n :=
+Schema ball_weight_nonneg (r : Scalar) (r0 : 0 <= r) (n : Nat) : 0 <= powered K (1 + r) 1 n :=
   (nat_rec (n. 0 <= powered K (1 + r) 1 n) (fst (fzero_lt_one K)) (n. h. fmul_nonneg (fadd_nonneg (fst (fzero_lt_one K)) r0) h) n) ;
 Schema tame_admitted (g : WordValues K (Vec E) Nat) (r : Scalar) (r0 : 0 <= r) (h : Tame g r) :
   IsPartialAdmitted K (Vec E) Nat move (spaceWeight K E) (noVector K E) g :=
@@ -90,7 +90,7 @@ Schema tame_admitted (g : WordValues K (Vec E) Nat) (r : Scalar) (r0 : 0 <= r) (
       or_elim (o. fmul_le_both fabs_nonneg (fle_trans (fle_of_eq (space_weight_size K E n t)) (weight_in_ball em K complete E u r r0 n t o)) fabs_nonneg ((snd i) k j l t))
         (o. (calc |((spaceWeight K E) n) t| * |(g k) t| = |((spaceWeight K E) n) t| * |0| by eq_map (z. |((spaceWeight K E) n) t| * |z|) ((fst (snd h)) k t o) at |((spaceWeight K E) n) t| * |(g k) t|
           = |((spaceWeight K E) n) t| * 0 by fabs_zero K = 0 by algebra
-          <= powered K (1 + r) 1 n * C by fmul_nonneg (ball_bound_nonneg em K complete E u r r0 n) (fst i))) (fle_total (|t|_E) r))) ((snd (snd h)) n)))) ;
+          <= powered K (1 + r) 1 n * C by fmul_nonneg (ball_weight_nonneg em K complete E u r r0 n) (fst i))) (fle_total (|t|_E) r))) ((snd (snd h)) n)))) ;
 End ;
 
 # ---- one more variable ----
@@ -164,11 +164,11 @@ Schema product_slope_any (a : (List Nat)) (i : Nat) (y : Vec E) (t : Scalar) : (
   (fn (s : Scalar) => (GC a) (move i s (duo y t))) p q) :=
   (nat_rec (i. (Forall (p q : Scalar) -> IsCurvePrimitive K Line (fn (s : Scalar) => (GC (cons Nat i a)) (move i s (duo y t))) (fn (s : Scalar) => (GC a) (move i s (duo y t))) p q))
     (fn (p q : Scalar) => product_slope_last em K complete E u g c r r' h h' a y t p q) (j. k. (fn (p q : Scalar) => product_slope_first em K complete E u g c r r' h h' a j y t p q)) i) ;
-Schema pair_of_parts (z : Vec Longer) : duo (fst z) (snd z) =_Longer z := (sum_pair_eq refl refl) ;
+Schema longer_from_parts (z : Vec Longer) : duo (fst z) (snd z) =_Longer z := (sum_pair_eq refl refl) ;
 Schema product_is_chain : IsPartialChain K (Vec Longer) Nat move GC :=
   (fn (a : (List Nat)) (i : Nat) (z : Vec Longer) (p q : Scalar) =>
     ((transport (Vec Longer) (z. (Forall (p q : Scalar) -> IsCurvePrimitive K Line (fn (s : Scalar) => (GC (cons Nat i a)) (move i s z)) (fn (s : Scalar) => (GC a) (move i s z)) p q))
-      (duo (fst z) (snd z)) z (pair_of_parts em K complete E u g c r r' h h' z) (product_slope_any em K complete E u g c r r' h h' a i (fst z) (snd z))) p) q) ;
+      (duo (fst z) (snd z)) z (longer_from_parts em K complete E u g c r r' h h' z) (product_slope_any em K complete E u g c r r' h h' a i (fst z) (snd z))) p) q) ;
 Schema product_far (a : (List Nat)) (z : Vec Longer) (l : r + r' <= |z|_Longer) : (GC a) z = 0 :=
   (vanishing_product K ((g (outerWord a)) (fst z)) ((c (innerCount a)) (snd z)) (|fst z|_E) (|snd z|) r r' ((fst (snd h)) (outerWord a) (fst z)) ((fst (snd h')) (innerCount a) (snd z)) l) ;
 Schema outer_word_fits (n j : Nat) (a : (List Nat)) (l : Id Nat n (nadd (len a) j)) : Id Nat n (nadd (len (outerWord a)) (nadd (innerCount a) j)) :=
@@ -176,7 +176,7 @@ Schema outer_word_fits (n j : Nat) (a : (List Nat)) (l : Id Nat n (nadd (len a) 
 Schema inner_count_fits (n j : Nat) (a : (List Nat)) (l : Id Nat n (nadd (len a) j)) : Id Nat n (nadd (innerCount a) (nadd (len (outerWord a)) j)) :=
   (eq_trans l (eq_trans (eq_map (z. nadd z j) (eq_trans (split_length a) (nadd_comm (len (outerWord a)) (innerCount a)))) nadd_assoc)) ;
 # See the head of the file.
-Schema tame_product : IsTameChain K Longer next GC (r + r') :=
+Schema product_of_tame : IsTameChain K Longer next GC (r + r') :=
   (both (product_is_chain em K complete E u g c r r' h h') (both (fn (a : (List Nat)) (z : Vec Longer) (l : r + r' <= |z|_Longer) => product_far em K complete E u g c r r' h h' a z l)
     (fn (n : Nat) => exists_elim (C. i. exists_elim (D. k. exists_intro (C * D) (both (fmul_nonneg (fst i) (fst k))
       (fn (a : (List Nat)) (j : Nat) (l : Id Nat n (nadd (len a) j)) (z : Vec Longer) => tame_size_product K ((g (outerWord a)) (fst z)) ((c (innerCount a)) (snd z)) C D

@@ -5,8 +5,8 @@
 #   waveOf val s          for the pair s = (x, y) the complex function x + i y
 #   IsSampleOf val S      S x y is the integral of (val x)(val y), each val x is square-integrable, and val is linear
 #   IsDenseSample val     each real square-integrable function is near to some val x
-#   turnedBy a b s        the pair of (a + i b)(x + i y)
-#   IsPairIsometry S T    T keeps differences, the multiples turnedBy a b, and S x x + S y y
+#   pairTurned a b s        the pair of (a + i b)(x + i y)
+#   IsPairIsometry S T    T keeps differences, the multiples pairTurned a b, and S x x + S y y
 # Proved:
 # - wave_length: the class v of x + i y has |v|^2 = S x x + S y y;
 # - waves_dense: the classes of the functions x + i y are dense in L^2;
@@ -60,7 +60,7 @@ Section (K : OrderedField) (V : AbelianGroup) (times : (Pi (c : rel (ring K)) (x
 open normed_signs K ;
 let Couple := (Sigma (x : el V) * el V) ;
 # Example: a = 0 and b = 1: (x, y) goes to (-y, x).
-abbrevTerm turnedBy (a b : Scalar) (s : Couple) : Couple := (pair (x. el V) (gadd V (times a (fst s)) (times (-b) (snd s))) (gadd V (times a (snd s)) (times b (fst s)))) ;
+abbrevTerm pairTurned (a b : Scalar) (s : Couple) : Couple := (pair (x. el V) (gadd V (times a (fst s)) (times (-b) (snd s))) (gadd V (times a (snd s)) (times b (fst s)))) ;
 # Example: ((x, y), (x', y')) goes to (x - x', y - y'), if times is the usual multiple.
 abbrevTerm pairGap (s s' : Couple) : Couple := (pair (x. el V) (gadd V (fst s) (times (-1) (fst s'))) (gadd V (snd s) (times (-1) (snd s')))) ;
 End ;
@@ -70,7 +70,7 @@ let Couple := (Sigma (x : el V) * el V) ;
 # Example: S the integral of x y, and T the Fourier transform with a factor; or T (x, y) = (-y, x).
 # Counterexample: T (x, y) = (x, -y), which does not keep the multiples by i.
 abbrevFm IsPairIsometry (T : (Pi (s : Couple) -> Couple)) := (Both (Both (Forall (s s' : Couple) -> Id Couple (T (pairGap K V times s s')) (pairGap K V times (T s) (T s')))
-  (Forall (a b : Scalar) (s : Couple) -> Id Couple (T (turnedBy K V times a b s)) (turnedBy K V times a b (T s))))
+  (Forall (a b : Scalar) (s : Couple) -> Id Couple (T (pairTurned K V times a b s)) (pairTurned K V times a b (T s))))
   (Forall (s : Couple) -> pairSquare K V S (T s) = pairSquare K V S s)) ;
 End ;
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0))
@@ -109,7 +109,7 @@ Schema joined_inner (A A' : Scalar) (i : IntegralIs K X L I (fn (t : X) => a t *
 Schema joined_length (sa : IsSquareIntegrable K X L I a) (sb : IsSquareIntegrable K X L I b) (A A' : Scalar) (i : IntegralIs K X L I (fn (t : X) => a t * a t) A)
   (j : IntegralIs K X L I (fn (t : X) => b t * b t) A') (v : el G) (k : R (fn (t : X) => join (a t) (b t)) v) : Q v = A + A' :=
   (l2_norm_square Z X L I rpart ipart l G m B Q R s (fn (t : X) => join (a t) (b t)) (joined_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s a b sa sb) v k (A + A') (joined_inner em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s a b A A' i j)) ;
-Schema joined_near (f : Fun) (e : Scalar) (n : SquareNear K X L I (fn (t : X) => rpart (f t)) a (half * e)) (n' : SquareNear K X L I (fn (t : X) => ipart (f t)) b (half * e)) :
+Schema joined_pair_near (f : Fun) (e : Scalar) (n : SquareNear K X L I (fn (t : X) => rpart (f t)) a (half * e)) (n' : SquareNear K X L I (fn (t : X) => ipart (f t)) b (half * e)) :
   PartsNear Z X L I rpart ipart f (fn (t : X) => join (a t) (b t)) e :=
   (parts_near_from_halves Z X L I rpart ipart f (fn (t : X) => join (a t) (b t)) e
     (square_near_other_limit em K complete X L I w (fn (t : X) => rpart (f t)) a (half * e) n (fn (t : X) => rpart (join (a t) (b t))) (fn (t : X) => eq_sym (join_real_part Z rpart ipart join p (a t) (b t))))
@@ -152,7 +152,7 @@ Schema wave_gap_value (c c' : Couple) (t : X) : (wave c) t +_Z (-_Z ((wave c') t
   (eq_trans (eq_map (z. (wave c) t +_Z z) (join_minus em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp ((val (fst c')) t) ((val (snd c')) t)))
     (eq_trans (join_sum Z rpart ipart join p full ((val (fst c)) t) ((val (snd c)) t) ((-1) * (val (fst c')) t) ((-1) * (val (snd c')) t))
       (eq_map2 (x. y. join x y) (sample_gap em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (fst c) (fst c') t) (sample_gap em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (snd c) (snd c') t)))) ;
-Schema wave_turned_value (d : Complex) (c : Couple) (t : X) : d *_Z (wave c) t =_Z (wave (turnedBy K V times (rpart d) (ipart d) c)) t :=
+Schema wave_turned_value (d : Complex) (c : Couple) (t : X) : d *_Z (wave c) t =_Z (wave (pairTurned K V times (rpart d) (ipart d) c)) t :=
   (eq_trans (join_times Z rpart ipart join p full d ((val (fst c)) t) ((val (snd c)) t))
       (eq_map2 (x. y. join x y) (eq_trans (calc rpart d * (val (fst c)) t - ipart d * (val (snd c)) t = rpart d * (val (fst c)) t + (-(ipart d)) * (val (snd c)) t by algebra)
         (sample_combined em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (rpart d) (-(ipart d)) (fst c) (snd c) t))
@@ -162,8 +162,8 @@ Schema wave_gap_class (c c' : Couple) (v v' : el G) (i : R (wave c) v) (j : R (w
     (l2_sum em Z complete X L I w rpart ipart join p cc un uc pr (wave c) (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c) (Neg (wave c')) (l2_neg em Z complete X L I w rpart ipart join p cc un uc pr (wave c') (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c')))
     (gadd G v (gneg G v')) (read_sum em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s (wave c) (Neg (wave c')) (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c) (l2_neg em Z complete X L I w rpart ipart join p cc un uc pr (wave c') (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c')) v (gneg G v') i
       (read_negative em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s (wave c') (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c') v' j)) (fn (t : X) => wave_gap_value em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c c' t)) ;
-Schema wave_turned_class (d : Number) (c : Couple) (v : el G) (i : R (wave c) v) : R (wave (turnedBy K V times (rpart d) (ipart d) c)) ((m d) v) :=
-  (read_same_function em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s ((Scale d) (wave c)) (wave (turnedBy K V times (rpart d) (ipart d) c))
+Schema wave_turned_class (d : Number) (c : Couple) (v : el G) (i : R (wave c) v) : R (wave (pairTurned K V times (rpart d) (ipart d) c)) ((m d) v) :=
+  (read_same_function em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s ((Scale d) (wave c)) (wave (pairTurned K V times (rpart d) (ipart d) c))
     (l2_scale em Z complete X L I w rpart ipart join p cc un uc pr d (wave c) (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c)) ((m d) v) (read_multiple em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s d (wave c) (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c) v i)
     (fn (t : X) => wave_turned_value em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp d c t)) ;
 Schema wave_has_class (c : Couple) : (Exists (v : el G) * R (wave c) v) := ((fst (snd (fst s))) (wave c) (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c)) ;
@@ -171,7 +171,7 @@ Schema wave_has_class (c : Couple) : (Exists (v : el G) * R (wave c) v) := ((fst
 Schema waves_dense (dn : IsDenseSample K X L I V times val S) (v : el G) (e : Scalar) (e0 : 0 < e) : (Exists (c : Couple) * (Exists (u : el G) * Both (R (wave c) u) (Q (gadd G v (gneg G u)) <= e))) :=
   (exists_elim (f. i. exists_elim (x. n. exists_elim (y. n'. exists_elim (u. j. exists_intro (pair (x. el V) x y) (exists_intro u (both j
       (l2_vectors_near em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s f (fst i) v (snd i) (wave (pair (x. el V) x y)) (wave_in_l2 em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (pair (x. el V) x y)) u j e
-        (joined_near em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s (val x) (val y) f e n n')))))
+        (joined_pair_near em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s (val x) (val y) f e n n')))))
       (wave_has_class em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (pair (x. el V) x y)))
     (dn (fn (t : X) => ipart (f t)) (snd (fst i)) (half * e) (fhalf_of_pos K e e0)))
     (dn (fn (t : X) => rpart (f t)) (fst (fst i)) (half * e) (fhalf_of_pos K e e0))) ((fst (fst s)) v)) ;
@@ -179,20 +179,20 @@ Section (T : (Pi (c : (Sigma (x : el V) * el V)) -> (Sigma (x : el V) * el V))) 
 # Example: T c = c: v and u are equal, and the class of a wave.
 # Counterexample: T c = c, v = 0 and u the class of a function that is not 0.
 abbrevFm IsWaveImage (v u : el G) := (Exists (c : Couple) * Both (R (wave c) v) (R (wave (T c)) u)) ;
-Schema image_gap (v v' u u' : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) (b : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v' u') : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso (gadd G v (gneg G v')) (gadd G u (gneg G u')) :=
+Schema wave_image_gap (v v' u u' : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) (b : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v' u') : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso (gadd G v (gneg G v')) (gadd G u (gneg G u')) :=
   (exists_elim (c. i. exists_elim (c'. j. exists_intro (pairGap K V times c c') (both (wave_gap_class em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c c' v v' (fst i) (fst j))
     (transport (d. R (wave d) (gadd G u (gneg G u'))) (eq_sym ((fst (fst iso)) c c')) (wave_gap_class em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (T c) (T c') u u' (snd i) (snd j))))) b) a) ;
-Schema image_multiple (d : Number) (v u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso ((m d) v) ((m d) u) :=
-  (exists_elim (c. i. exists_intro (turnedBy K V times (rpart d) (ipart d) c) (both (wave_turned_class em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp d c v (fst i))
+Schema wave_image_multiple (d : Number) (v u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso ((m d) v) ((m d) u) :=
+  (exists_elim (c. i. exists_intro (pairTurned K V times (rpart d) (ipart d) c) (both (wave_turned_class em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp d c v (fst i))
     (transport (e. R (wave e) ((m d) u)) (eq_sym ((snd (fst iso)) (rpart d) (ipart d) c)) (wave_turned_class em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp d (T c) u (snd i))))) a) ;
-Schema image_length (v u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) : Q v = Q u :=
+Schema wave_image_length (v u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) : Q v = Q u :=
   (exists_elim (c. i. eq_trans (wave_length em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp c v (fst i)) (eq_trans (eq_sym ((snd iso) c)) (eq_sym (wave_length em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp (T c) u (snd i))))) a) ;
 Section (q : SpaceLaws Z G m B Q) ;
 let Space := (mkInnerProductSpace Z G m B Q q) ;
 Schema image_isometric : IsIsometricRelation Space (overOwn Space) (fn (v u : el G) => IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) :=
-  (both (both (fn (v v' : el G) (u u' : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) (b : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v' u') => image_gap em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v v' u u' a b)
-    (fn (d : Number) (v : el G) (u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) => image_multiple em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso d v u a))
-    (fn (v : el G) (u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) => image_length em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u a)) ;
+  (both (both (fn (v v' : el G) (u u' : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) (b : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v' u') => wave_image_gap em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v v' u u' a b)
+    (fn (d : Number) (v : el G) (u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) => wave_image_multiple em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso d v u a))
+    (fn (v : el G) (u : el G) (a : IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) => wave_image_length em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u a)) ;
 Section (dn : IsDenseSample (cf_reals Z) X L I V times val S) ;
 Schema image_from : IsReachedFrom Space (overOwn Space) (fn (v u : el G) => IsWaveImage em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp T iso v u) :=
   (fn (v : el G) (e : Scalar) (e0 : 0 < e) => exists_elim (c. i. exists_elim (v'. j. exists_elim (u. k. exists_intro v' (exists_intro u (both (exists_intro c (both (fst j) k))
