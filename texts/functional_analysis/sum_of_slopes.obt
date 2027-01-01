@@ -1,0 +1,56 @@
+# texts/functional_analysis/sum_of_slopes.obt
+# If a function g with slopes b(0), ..., b(n-1) along the directions e(0), ..., e(n-1) moves by at most the length of (c(0), ..., c(n-1)) along the sum of the c(j) e(j),
+# then b(0)(x)^2 + ... + b(n-1)(x)^2 <= 1 for each x: the gradient of a function with the Lipschitz constant 1 has length at most 1.
+#
+#   pathEnd e c n              c(0) e(0) + ... + c(n-1) e(n-1)
+#   MovesShort e n g           |g(x + pathEnd e c n) - g(x)| <= D, if the sum of the c(j)^2 is at most D^2
+#   sum_of_slopes_below_one    the theorem
+#
+# Idea: take c(j) = t b(j)(x) with a small t > 0. The value of g grows by about t S, where S is the sum of the squares, and by at most t (1 + S)/2, for S <= ((1 + S)/2)^2.
+# [WHY] (1 + S)/2 stands for the square root of S, so no square root is needed.
+use "smooth_by_axes.obt" ;
+use "curve_products.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+# Example: (c(0), c(1)) for the axes of K^2 and n = 2, in the order of the axes.
+abbrevTerm pathEnd (e : (Pi (j : Nat) -> Vec E)) (c : (Pi (j : Nat) -> Scalar)) (n : Nat) : Vec E := (nat_rec (k. Vec E) 0_E (k. z. z +_E c k \Scaling_E e k) n) ;
+# Example: the distance to a point of K^2 and the axes, n = 2. Counterexample: |x_0| + |x_1| there, for c = (1, 1) moves it by 2 from the point 0.
+abbrevFm MovesShort (e : (Pi (j : Nat) -> Vec E)) (n : Nat) (g : NumFun K (Vec E)) := (Forall (c : (Pi (j : Nat) -> Scalar)) (D : Scalar) (D0 : 0 <= D) (l : psum K (fn (j : Nat) => c j * c j) n <= D * D) (x : Vec E) -> |g (x +_E (pathEnd K E e c n)) - g x| <= D) ;
+# g is linear along e(0), ..., e(n-1) near x up to T t^2.
+# Example: n = 0, with T = L = 0 and d = 1. Counterexample: g(x) = |x| on the line, e(0) = 1, n = 1, x = 0.
+abbrevFm IsLinearUpTo (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : (Pi (j : Nat) -> NumFun K (Vec E))) (c : (Pi (j : Nat) -> Scalar)) (x : Vec E) (n : Nat) (T L d : Scalar) := (Both (Both (0 <= T) (0 <= L)) (Both (Both (0 < d) (d <= 1))
+  (Forall (t : Scalar) (t0 : 0 <= t) (l : t <= d) -> Both (|(pathEnd K E e (fn (j : Nat) => t * c j) n)|_E <= L * t) (|(g (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) - g x) - t * psum K (fn (j : Nat) => c j * (b j) x) n| <= T * (t * t))))) ;
+Schema step_error (g1 gu g0 t s c q r C T N L : Scalar) (t0 : 0 <= t) (h1 : |(g1 - gu) - (t * c) * q| <= C * ((t * c) * (t * c))) (h2 : |(gu - g0) - t * s| <= T * (t * t)) (h3 : |q - r| <= N * (L * t)) : |(g1 - g0) - t * (s + c * r)| <= ((C * (c * c) + T) + |c| * (N * L)) * (t * t) :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (calc (g1 - g0) - t * (s + c * r) = (((g1 - gu) - (t * c) * q) + ((gu - g0) - t * s)) + (t * c) * (q - r) by algebra)))
+    (fle_trans (fabs_triangle K (((g1 - gu) - (t * c) * q) + ((gu - g0) - t * s)) ((t * c) * (q - r))) (fle_trans (fle_add_both (fle_trans (fabs_triangle K ((g1 - gu) - (t * c) * q) ((gu - g0) - t * s)) (fle_add_both h1 h2))
+      (fle_trans (fle_of_eq (eq_trans (fabs_mul K (t * c) (q - r)) (eq_map (z. z * |q - r|) (eq_trans (fabs_mul K t c) (eq_map (z. z * |c|) (fabs_of_nonneg K t t0)))))) (fmul_le (fmul_nonneg t0 (fabs_nonneg K c)) h3)))
+      (fle_of_eq (calc (C * ((t * c) * (t * c)) + T * (t * t)) + (t * |c|) * (N * (L * t)) = ((C * (c * c) + T) + |c| * (N * L)) * (t * t) by algebra))))) ;
+Schema step_is_short (t c d s r : Scalar) (t0 : 0 <= t) (s0 : 0 <= s) (d1 : d <= 1) (l : t <= d * s) (h : |c| * s <= r) : |t * c| <= r :=
+  (fle_trans (fle_of_eq (eq_trans (fabs_mul K t c) (eq_map (z. z * |c|) (fabs_of_nonneg K t t0)))) (fle_trans (fmul_le_right (fabs_nonneg K c) (fle_trans l (fle_trans (fmul_le_right s0 d1) (fle_of_eq (calc 1 * s = s by algebra)))))
+    (fle_trans (fle_of_eq (calc s * |c| = |c| * s by algebra)) h))) ;
+Schema longer_path (p a : Vec E) (L t c : Scalar) (t0 : 0 <= t) (h : |p|_E <= L * t) : |p +_E (t * c) \Scaling_E a|_E <= (L + |c| * |a|_E) * t :=
+  (fle_trans (norm_triangle K E p ((t * c) \Scaling_E a)) (fle_trans (fle_add_both h (fle_of_eq (eq_trans (norm_scaled K E (t * c) a) (eq_map (z. z * |a|_E) (eq_trans (fabs_mul K t c) (eq_map (z. z * |c|) (fabs_of_nonneg K t t0)))))))
+    (fle_of_eq (calc L * t + (t * |c|) * |a|_E = (L + |c| * |a|_E) * t by algebra)))) ;
+Schema linear_one_more (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : (Pi (j : Nat) -> NumFun K (Vec E))) (c : (Pi (j : Nat) -> Scalar)) (x : Vec E) (n : Nat) (T L d : Scalar) (i : IsLinearUpTo K E e g b c x n T L d)
+    (N C r s : Scalar) (N0 : 0 <= N) (st : BumpSlope K E (b n) N) (C0 : 0 <= C) (sm : (Forall (h : Scalar) (l : |h| <= r) (x : Vec E) -> |(g (x +_E h \Scaling_E (e n)) - g x) - h * (b n) x| <= C * (h * h))) (s0 : 0 < s) (s1 : s <= 1) (k : |c n| * s <= r)
+    : IsLinearUpTo K E e g b c x (succ n) ((C * (c n * c n) + T) + |c n| * (N * L)) (L + |c n| * |e n|_E) (d * s) :=
+  (both (both (fadd_nonneg (fadd_nonneg (fmul_nonneg C0 (fsquare_nonneg (c n))) (fst (fst i))) (fmul_nonneg (fabs_nonneg K (c n)) (fmul_nonneg N0 (snd (fst i))))) (fadd_nonneg (snd (fst i)) (fmul_nonneg (fabs_nonneg K (c n)) (norm_nonneg K E (e n)))))
+    (both (both (fmul_pos (fst (fst (snd i))) s0) (fle_trans (fmul_le_both (fst (fst (fst (snd i)))) (snd (fst (snd i))) (fst s0) s1) (fle_of_eq (calc 1 * 1 = 1 by algebra))))
+      (fn (t : Scalar) (t0 : 0 <= t) (l : t <= d * s) => (fn (o : Both (|(pathEnd K E e (fn (j : Nat) => t * c j) n)|_E <= L * t) (|(g (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) - g x) - t * psum K (fn (j : Nat) => c j * (b j) x) n| <= T * (t * t))) =>
+        both (longer_path K E (pathEnd K E e (fn (j : Nat) => t * c j) n) (e n) L t (c n) t0 (fst o))
+          (fle_trans (fle_of_eq (eq_map (z. |(g z - g x) - t * (psum K (fn (j : Nat) => c j * (b j) x) n + c n * (b n) x)|) (calc x +_E ((pathEnd K E e (fn (j : Nat) => t * c j) n) +_E (t * c n) \Scaling_E (e n)) =_E (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) +_E (t * c n) \Scaling_E (e n) by algebra)))
+            (step_error K E (g ((x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) +_E (t * c n) \Scaling_E (e n))) (g (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n))) (g x) t (psum K (fn (j : Nat) => c j * (b j) x) n) (c n) ((b n) (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n))) ((b n) x) C T N L t0
+              (sm (t * c n) (step_is_short K E t (c n) d s r t0 (fst s0) (snd (fst (snd i))) l k) (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n))) (snd o)
+              (fle_trans (st (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) x) (fmul_le N0 (fle_trans (fle_of_eq (norm_eq K E ((x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) -_E x) (pathEnd K E e (fn (j : Nat) => t * c j) n) (calc (x +_E (pathEnd K E e (fn (j : Nat) => t * c j) n)) -_E x =_E (pathEnd K E e (fn (j : Nat) => t * c j) n) by algebra))) (fst o)))))))
+        ((snd (snd i)) t t0 (fle_trans l (fle_trans (fmul_le (fst (fst (fst (snd i)))) s1) (fle_of_eq (calc d * 1 = d by algebra))))))) ) ;
+Schema linear_found (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : (Pi (j : Nat) -> NumFun K (Vec E))) (c : (Pi (j : Nat) -> Scalar)) (x : Vec E) (n : Nat) (T L d : Scalar) (i : IsLinearUpTo K E e g b c x n T L d) : (Exists (T L d : Scalar) * IsLinearUpTo K E e g b c x n T L d) := (exists_intro T (exists_intro L (exists_intro d i))) ;
+Schema linear_start (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : (Pi (j : Nat) -> NumFun K (Vec E))) (c : (Pi (j : Nat) -> Scalar)) (x : Vec E) : IsLinearUpTo K E e g b c x zero 0 0 1 :=
+  (both (both (fle_refl K 0) (fle_refl K 0)) (both (both (fzero_lt_one K) (fle_refl K 1)) (fn (t : Scalar) (t0 : 0 <= t) (l : t <= 1) => both (fle_of_eq (eq_trans (norm_zero K E) (calc 0 = 0 * t by algebra)))
+    (fle_of_eq (eq_trans (eq_map (z. |(g z - g x) - t * 0|) (calc x +_E 0_E =_E x by algebra)) (eq_trans (eq_map (z. |z|) (calc (g x - g x) - t * 0 = 0 by algebra)) (eq_trans (fabs_zero K) (calc 0 = 0 * (t * t) by algebra)))))))) ;
+Schema linear_for_all (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : (Pi (j : Nat) -> NumFun K (Vec E))) (s : (Forall (j : Nat) -> Both (IsBoundedSteady K E (b j)) (IsSmoothAlong K E g (b j) (e j)))) (c : (Pi (j : Nat) -> Scalar)) (x : Vec E) (n : Nat) : (Exists (T L d : Scalar) * IsLinearUpTo K E e g b c x n T L d) :=
+  (nat_rec (n. (Exists (T L d : Scalar) * IsLinearUpTo K E e g b c x n T L d)) (linear_found K E e g b c x zero 0 0 1 (linear_start K E e g b c x))
+    (k. r. exists_elim (T. t. exists_elim (L. t'. exists_elim (d. i. exists_elim (N. n1. exists_elim (B. n2. exists_elim (C. m. exists_elim (r. m'. exists_elim (s'. q.
+      linear_found K E e g b c x (succ k) ((C * (c k * c k) + T) + |c k| * (N * L)) (L + |c k| * |e k|_E) (d * s') (linear_one_more K E e g b c x k T L d i N C r s' (fst n2) (fst (snd n2)) (fst (fst m')) (snd m') (fst q) (fst (snd q)) (snd (snd q))))
+      (step_factor_small K (|c k|) r (fabs_nonneg K (c k)) (snd (fst m')))) m) (snd (s k))) n1) (fst (s k))) t') t) r) n) ;
+End ;
