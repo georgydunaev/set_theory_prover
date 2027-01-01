@@ -66,8 +66,10 @@ local
      24000 characters long. *)
   fun code_of_code name = String.isPrefix "definition_of_" name andalso
     not (List.exists (fn {name = s, ...} : MKTDSLanguage.definition => "definition_of_" ^ s = name) MKTDSProofCodes.system_definitions)
+  (* [WHY] mktds_symbol_programs.ML names the program for each symbol that it opens. The name stands for a long term that no theorem of the outline mentions. *)
+  fun program_of_symbol name = String.isPrefix "program_of_" name andalso not (List.exists (fn s => s = name) (!reached))
   fun shown (i, {name, ...} : MKTDSLanguage.definition) =
-    not (code_of_code name) andalso
+    not (code_of_code name) andalso not (program_of_symbol name) andalso
     (not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached))
 in
   val () = List.app definition (List.filter shown (List.filter (not o of_system o #2) (ListPair.zip (List.tabulate (length all, fn i => i), all))))

@@ -2,6 +2,7 @@
     and proves in PA
    that its quotation is not the number of such a formula if it is none. Untrusted: every theorem is a value of MKTDSPedestal.thm.
    Choices: mktds_truth_program.ML.dev.md. *)
+use "mktds/mktds_code_recursion.ML";
 use "mktds/mktds_code_recursion_values.ML";
 use "mktds/mktds_evaluation_levels.ML";
 structure MKTDSCodeBeginnings =

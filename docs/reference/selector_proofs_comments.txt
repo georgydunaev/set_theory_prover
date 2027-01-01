@@ -1081,3 +1081,5 @@ isForAllInput | c is ∀y. a, i has a reading of y and one of a with a right rec
 isClosedUnderParts | with each pair ⟨a, b⟩ the class r has a and b
 hasPartsIn | all parts of the tree c, however deep, are in k
 isComputedPart | q is a reading of c with what the program p gives for ⟨u, the code of c⟩
+isRowOfMoves | v is the row for the numeral m of a number n: the name of the move n, and the lists of the moves before it that begin with "for some" and with "for all"
+isRowOfProofs | v is the row for the numeral m of a number n: the n quantifiers before a and before b, and two proofs in Peano arithmetic that, under h, the formula with a gives the one with b
