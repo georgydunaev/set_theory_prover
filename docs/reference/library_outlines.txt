@@ -716,6 +716,12 @@ functional_analysis/complex_dunford_pettis | Theorem of Dunford and Pettis for c
 functional_analysis/complex_simon_criterion | Simon's criterion for complex kernels
 functional_analysis/power_full_support | The usual integrals on R and R^n have full support
 functional_analysis/point_mass_map | Simon's criterion needs the weak continuity
+functional_analysis/real_exponential | The exponential function of an ordered field, described by its laws
+functional_analysis/exponential_exists | An ordered field that is complete has an exponential function
+functional_analysis/real_powers | Powers with real exponents and the weighted mean
+functional_analysis/holder_inequality | The inequality of Hoelder for all exponents
+functional_analysis/exponent_norms | The norms of L^p for all p and their products
+functional_analysis/young_for_kernels | The inequality of Young for integral operators
 functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
 functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
 functional_analysis/fourier_on_l2 | The Fourier transform is a unitary operator on L^2
