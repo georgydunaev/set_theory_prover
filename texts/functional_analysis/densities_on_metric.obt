@@ -49,6 +49,18 @@ Schema part_from_near (o v : Scalar) (h : |v - o| <= half * o) : half * o <= v :
 Schema half_from_near (v : Scalar) (h : |v - 1| <= half) : half <= v := (fle_trans (fle_of_eq (calc half = half * 1 by algebra)) (part_from_near (fle_trans h (fle_of_eq (calc half = half * 1 by algebra))))) ;
 End ;
 
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (d : (Pi (x y : X) -> rel (ring K))) (m : IsMetric K X d) (cv : CountableChoice X) ;
+open normed_signs K ;
+Schema distance_continuous (a : X) : IsContinuousAtAll K X d (fn (x : X) => (d a) x) :=
+  (fn (x : X) (e : Scalar) (e0 : 0 < e) => exists_intro e (both e0 (fn (z : X) (n : (d x) z <= e) => fabs_le (fle_trans (fle_sub_by_sum ((snd (snd m)) a x z)) n)
+    (fle_trans (fle_of_eq (calc -((d a) z - (d a) x) = (d a) x - (d a) z by algebra)) (fle_trans (fle_sub_by_sum ((snd (snd m)) a z x)) (fle_trans (fle_of_eq ((fst (snd m)) z x)) n)))))) ;
+# a bounded continuous function that is 1 for d(a, x) <= s and 0 for c (d(a, x) - s) >= 1
+Schema peak_test (a : X) (c s : Scalar) (c0 : 0 <= c) : IsTestOn K X d (fn (x : X) => fallingSpot K c ((d a) x - s)) :=
+  (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (b : X) (l : MetricLimit K X d u b) =>
+      tends_max_zero (one_less_tends (tends_multiple c (tends_max_zero (tends_difference K (fn (n : Nat) => (d a) (u n)) (fn (n : Nat) => s) ((d a) b) s (along_sequence (distance_continuous em complete m cv a) m l) (tends_constant K s)))))))
+    (exists_intro 1 (fn (x : X) => fle_trans (fle_of_eq (fabs_of_nonneg (falling_nonneg c ((d a) x - s)))) (falling_at_most_one ((d a) x - s) c0)))) ;
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (d : (Pi (x y : X) -> rel (ring K))) (m : IsMetric K X d) (cv : CountableChoice X)
   (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice X (rel (ring K)))
   (L : (Pi (f : NumFun K X) -> prop)) (base : IsTestBase K X d L) (J : (Pi (f : NumFun K X) -> rel (ring K))) (w : IsSimpleIntegral K X L J) ;
@@ -118,13 +130,6 @@ Schema signed_density_on (f : NumFun K X) (A : Scalar) (a : Has f A) : (Exists (
 End ;
 # ---- full support ----
 Section (full : IsFullOn K X d L J) ;
-Schema distance_continuous (a : X) : IsContinuousAtAll K X d (fn (x : X) => (d a) x) :=
-  (fn (x : X) (e : Scalar) (e0 : 0 < e) => exists_intro e (both e0 (fn (z : X) (n : (d x) z <= e) => fabs_le (fle_trans (fle_sub_by_sum ((snd (snd m)) a x z)) n)
-    (fle_trans (fle_of_eq (calc -((d a) z - (d a) x) = (d a) x - (d a) z by algebra)) (fle_trans (fle_sub_by_sum ((snd (snd m)) a z x)) (fle_trans (fle_of_eq ((fst (snd m)) z x)) n)))))) ;
-# a bounded continuous function that is 1 at a and 0 for d(a, x) >= r
-Schema peak_test (a : X) (c : Scalar) (c0 : 0 <= c) : Test (fn (x : X) => fallingSpot K c ((d a) x)) :=
-  (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (b : X) (l : MetricLimit K X d u b) =>
-      tends_max_zero (one_less_tends (tends_multiple c (tends_max_zero (along_sequence (distance_continuous em complete m cv cc un uc base w full a) m l)))))) (exists_intro 1 (fn (x : X) => fle_trans (fle_of_eq (fabs_of_nonneg (falling_nonneg c ((d a) x)))) (falling_at_most_one ((d a) x) c0)))) ;
 Schema middle_value_on (c v z : Scalar) (l : |z - v| <= half * (v - c)) : c + half * (v - c) <= z :=
   proof
     have e : c + half * (v - c) = v - half * (v - c) by (calc c + half * (v - c) = c + (half * (v - c) + half * (v - c)) - half * (v - c) by algebra = c + (v - c) - half * (v - c) by fhalf_sum = v - half * (v - c) by algebra)
@@ -135,15 +140,15 @@ Schema small_bump_at (g : NumFun K X) (cg : IsContinuousAtAll K X d g) (c : Scal
   (e : (Pi (n : Nat) -> NumFun K X)) (b : (Forall (n : Nat) -> L (e n))) (N : Nat) (q : half <= (e N) a)
   : (Exists (u : NumFun K X) * Both (Both (L u) (Forall (x : X) -> 0 <= u x)) (Both (0 < J u) (Forall (x : X) -> Or (u x = 0) (c + half * (g a - c) <= g x)))) :=
   proof
-    let peak := (fn (x : X) => fallingSpot K (inv r) ((d a) x))
+    let peak := (fn (x : X) => fallingSpot K (inv r) ((d a) x - 0))
     let u := (fn (x : X) => ((e N) x * peak x) * (e N) x)
     have i0 : 0 <= inv r by fst (finv_pos (fst h))
-    have inside : L u by (fst (snd base)) (fn (x : X) => (e N) x * peak x) (e N) (product_test em complete m cv ((fst base) (e N) (b N)) (peak_test em complete m cv cc un uc base w full a i0)) (b N)
-    have least : (Forall (x : X) -> 0 <= u x) by (fn (x : X) => fle_trans (fmul_nonneg (falling_nonneg (inv r) ((d a) x)) (fsquare_nonneg ((e N) x))) (fle_of_eq (calc fallingSpot K (inv r) ((d a) x) * ((e N) x * (e N) x) = ((e N) x * fallingSpot K (inv r) ((d a) x)) * (e N) x by algebra)))
+    have inside : L u by (fst (snd base)) (fn (x : X) => (e N) x * peak x) (e N) (product_test em complete m cv ((fst base) (e N) (b N)) (peak_test em complete m cv a 0 i0)) (b N)
+    have least : (Forall (x : X) -> 0 <= u x) by (fn (x : X) => fle_trans (fmul_nonneg (falling_nonneg (inv r) ((d a) x - 0)) (fsquare_nonneg ((e N) x))) (fle_of_eq (calc fallingSpot K (inv r) ((d a) x - 0) * ((e N) x * (e N) x) = ((e N) x * fallingSpot K (inv r) ((d a) x - 0)) * (e N) x by algebra)))
     have v0 : 0 < (e N) a by flt_le_trans (fhalf_pos K) q
-    have at_a : u a = (e N) a * (e N) a by eq_trans (eq_map (z. ((e N) a * z) * (e N) a) (falling_at_zero (inv r) (fle_of_eq ((fst m) a)))) (calc ((e N) a * 1) * (e N) a = (e N) a * (e N) a by algebra)
+    have at_a : u a = (e N) a * (e N) a by eq_trans (eq_map (z. ((e N) a * z) * (e N) a) (falling_at_zero (inv r) (fle_of_eq (eq_trans (eq_map (z. z - 0) ((fst m) a)) (calc 0 - 0 = 0 by algebra))))) (calc ((e N) a * 1) * (e N) a = (e N) a * (e N) a by algebra)
     have far : (Forall (x : X) (l : r <= (d a) x) -> u x = 0) by (fn (x : X) (l : r <= (d a) x) =>
-      eq_trans (eq_map (z. ((e N) x * z) * (e N) x) (falling_far i0 (fle_trans (fle_of_eq (eq_sym (finv_left (fpos_ne_zero (fst h))))) (fmul_le i0 l)))) (calc ((e N) x * 0) * (e N) x = 0 by algebra))
+      eq_trans (eq_map (z. ((e N) x * z) * (e N) x) (falling_far i0 (fle_trans (fle_of_eq (eq_sym (finv_left (fpos_ne_zero (fst h))))) (fmul_le i0 (fle_trans l (fle_of_eq (calc (d a) x = (d a) x - 0 by algebra))))))) (calc ((e N) x * 0) * (e N) x = 0 by algebra))
     show (Exists (u : NumFun K X) * Both (Both (L u) (Forall (x : X) -> 0 <= u x)) (Both (0 < J u) (Forall (x : X) -> Or (u x = 0) (c + half * (g a - c) <= g x))))
       by exists_intro u (both (both inside least) (both (full u inside least a (transport (z. 0 < z) (eq_sym at_a) (fmul_pos v0 v0)))
         (fn (x : X) => or_elim (l. or_left (far x l)) (l. or_right (middle_value_on em complete m cv cc un uc base w full ((snd h) x (fst l)))) (fle_or_lt r ((d a) x)))))
