@@ -137,11 +137,14 @@ Schema norms_multiplied (a b c d : Scalar) (f g : NumFun K Y) (h : Norm a f c) (
       (t. exists_elim (N. n. exists_elim (R. r. exists_elim (M. m. exists_elim (S. o. exists_elim (T. v. norm_enlarged (norm_from_root (fadd_pos_right (fst (fst s)) (fst t)) (fst v)) (fle_trans (snd v)
             (fmul_le_both (real_power_nonneg em ex p (root_total_nonneg (fst r)) (fst s)) (snd r) (real_power_nonneg em ex p (root_total_nonneg (fst o)) (fst t)) (snd o))))
           (roots_multiplied (fst s) (fst t) (finv_pos (fadd_pos_right (fst (fst s)) (fst t))) (finv_left (fpos_ne_zero (fadd_pos_right (fst (fst s)) (fst t)))) (fst r) (fst o))) m) (snd t)) n) (snd s)) (snd (snd k))) (snd (snd h))) ;
-Schema power_split (a b R : Scalar) (N : NumFun K Y) (b0 : 0 < b) (l : b <= a) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) :
-    (Exists (f : NumFun K Y) (c : Scalar) * Both (Both (Forall (x : Y) -> pw (N x) b * f x = pw (N x) a) (pw R b * c = pw R a)) (Norm (a - b) f c)) :=
-  (or_elim (e. exists_intro (fn (x : Y) => 1) (exists_intro 1 (both (both (fn (x : Y) => eq_trans (calc pw (N x) b * 1 = pw (N x) b by algebra) (eq_map (z. pw (N x) z) (eq_sym e))) (eq_trans (calc pw R b * 1 = pw R b by algebra) (eq_map (z. pw R z) (eq_sym e))))
-        (transport (z. Norm z (fn (x : Y) => 1) 1) (eq_sym (eq_trans (eq_map (z. z - b) e) (calc b - b = 0 by algebra))) (bounded_has_norm em complete ex p w cc un uc pr co (fst (fzero_lt_one K)) (fn (x : Y) => fst (fzero_lt_one K)) (co 1) (fn (x : Y) => fle_refl))))))
-    (e. (fn (d0 : 0 < a - b) => exists_intro (fn (x : Y) => pw (N x) (a - b)) (exists_intro (pw R (a - b)) (both (both (fn (x : Y) => joined_exponents em complete ex p b0 d0 (n0 x)) (joined_exponents em complete ex p b0 d0 (integral_is_nonneg em complete w j n0)))
-        (norm_from_root em K complete X ex pw p Y L I w cc un uc pr co (a - b) R (fn (x : Y) => pw (N x) (a - b)) N d0 (both (both n0 j) (fn (x : Y) => refl (pw (N x) (a - b)))))))) (positive_part_of em complete (fsub_nonneg l) (fn (z : a - b = 0) => e (eq_trans (calc a = (a - b) + b by algebra) (eq_trans (eq_map (y. y + b) z) (calc 0 + b = b by algebra)))))) (em (a = b))) ;
+# The number c depends on R only, not on N.
+Schema power_split (a b R : Scalar) (b0 : 0 < b) (l : b <= a) (R0 : 0 <= R) :
+    (Exists (c : Scalar) * Both (Both (0 <= c) (pw R b * c = pw R a)) (Forall (N : NumFun K Y) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) -> (Exists (f : NumFun K Y) * Both (Forall (x : Y) -> pw (N x) b * f x = pw (N x) a) (Norm (a - b) f c)))) :=
+  (or_elim (e. exists_intro 1 (both (both (fst (fzero_lt_one K)) (eq_trans (calc pw R b * 1 = pw R b by algebra) (eq_map (z. pw R z) (eq_sym e)))) (fn (N : NumFun K Y) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) =>
+        exists_intro (fn (x : Y) => 1) (both (fn (x : Y) => eq_trans (calc pw (N x) b * 1 = pw (N x) b by algebra) (eq_map (z. pw (N x) z) (eq_sym e)))
+        (transport (z. Norm z (fn (x : Y) => 1) 1) (eq_sym (eq_trans (eq_map (z. z - b) e) (calc b - b = 0 by algebra))) (bounded_has_norm em complete ex p w cc un uc pr co (fst (fzero_lt_one K)) (fn (x : Y) => fst (fzero_lt_one K)) (co 1) (fn (x : Y) => fle_refl)))))))
+    (e. (fn (d0 : 0 < a - b) => exists_intro (pw R (a - b)) (both (both (real_power_nonneg em ex p R0 d0) (joined_exponents em complete ex p b0 d0 R0)) (fn (N : NumFun K Y) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) =>
+        exists_intro (fn (x : Y) => pw (N x) (a - b)) (both (fn (x : Y) => joined_exponents em complete ex p b0 d0 (n0 x)) (norm_from_root em K complete X ex pw p Y L I w cc un uc pr co (a - b) R (fn (x : Y) => pw (N x) (a - b)) N d0 (both (both n0 j) (fn (x : Y) => refl (pw (N x) (a - b)))))))))
+      (positive_part_of em complete (fsub_nonneg l) (fn (z : a - b = 0) => e (eq_trans (calc a = (a - b) + b by algebra) (eq_trans (eq_map (y. y + b) z) (calc 0 + b = b by algebra)))))) (em (a = b))) ;
 End ;
 End ;
