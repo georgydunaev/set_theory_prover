@@ -87,7 +87,7 @@ struct
     val [ch, ca, cb, pu] = List.map assume loop_premises
     fun code_tree h = M.code_tree h
     (* |- some_prefix(c, n), all_prefix(c, n) in codes *)
-    fun prefix_codes hc hn = let val th = allInE (allInE PN.prefixes_are_codes hc) hn in [andE1 th, andE2 th] end
+    fun prefix_codes hc hn = let val th = at_typed PN.prefixes_are_codes [hc, hn] in [andE1 th, andE2 th] end
     (* the run of a rule whose side conditions hold only under the condition c: |- its result is one tree, and |- c --> this is a proof.
        facts gives the side conditions and the premises from |- c *)
     fun conditional hi (rule_ as (hk, law)) rs hs c facts conclusion use =
@@ -100,7 +100,7 @@ struct
     val begun =
       let val f = V "f" val sf = assume (set (Var f))
           val {some_begins, all_begins, some_goes_on, all_goes_on} = Q.prefixes sf
-          val [l1, l2, l3, l4] = List.map (allSetI f) [some_begins, all_begins, some_goes_on, all_goes_on]
+          val [l1, l2, l3, l4] = List.map (allSetI f o MKTDSArithmeticLaws.renamed) [some_begins, all_begins, some_goes_on, all_goes_on]
       in fn hc => let val s = set_of hc in {some_begins = allSetE l1 s, all_begins = allSetE l2 s, some_goes_on = allSetE l3 s, all_goes_on = allSetE l4 s} end end
     val proofs_loop =
       let
