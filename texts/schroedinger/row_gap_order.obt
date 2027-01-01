@@ -30,9 +30,9 @@ let Space := (mkInnerProductSpace Z G m B Q q) ;
 let fun_of u := (fn (x : X) => ((cf_real Z) (u x))) ;
 let Row u v := (IsRealRow Z X L I rpart ipart G R u v) ;
 Schema real_row_sum (u u1 : (NumFun (cf_reals Z) X)) (v v1 : (el G)) (h : Row u v) (k : Row u1 v1) : Row (fn (x : X) => u x + u1 x) (gadd G v v1) :=
-  (class_of_equal em complete w p s q l cc un uc pr ((fst (fst (fst Gr))) (fun_of u) (fun_of u1) (fst h) (fst k)) (fn (x : X) => (eq_sym (real_sum_law Z (u x) (u1 x)))) ((fst (snd (snd (snd (snd (fst s)))))) (fun_of u) (fun_of u1) (fst h) (fst k) v v1 (snd h) (snd k))) ;
+  (class_of_equal em complete w p s q l cc un uc pr ((fst (fst (fst Gr))) (fun_of u) (fun_of u1) (fst h) (fst k)) (fn (x : X) => (eq_sym real_sum_law)) ((fst (snd (snd (snd (snd (fst s)))))) (fun_of u) (fun_of u1) (fst h) (fst k) v v1 (snd h) (snd k))) ;
 Schema real_row_multiple (c : Scalar) (u : (NumFun (cf_reals Z) X)) (v : (el G)) (h : Row u v) : Row (fn (x : X) => c * u x) ((m ((cf_real Z) c)) v) :=
-  (class_of_equal em complete w p s q l cc un uc pr ((fst ((fst (snd (snd l))) ((cf_real Z) c))) (fun_of u) (fst h)) (fn (x : X) => (eq_sym (real_product_law Z c (u x)))) ((snd (snd (snd (snd (snd (snd (fst s))))))) (fun_of u) (fst h) ((cf_real Z) c) v (snd h))) ;
+  (class_of_equal em complete w p s q l cc un uc pr ((fst ((fst (snd (snd l))) ((cf_real Z) c))) (fun_of u) (fst h)) (fn (x : X) => (eq_sym real_product_law)) ((snd (snd (snd (snd (snd (snd (fst s))))))) (fun_of u) (fst h) ((cf_real Z) c) v (snd h))) ;
 Schema real_row_nonneg (u : (NumFun (cf_reals Z) X)) (v : (el G)) (h : Row u v) (u0 : (Forall (x : X) -> 0 <= u x)) : (IsNonnegClass Z X L I rpart ipart G R v) :=
   (exists_intro (fun_of u) (both (fst h) (both (snd h) (fn (x : X) => (both (transport (z. 0 <= z) (eq_sym (real_real_part p (u x))) (u0 x)) (real_imag_part p (u x))))))) ;
 Section (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;

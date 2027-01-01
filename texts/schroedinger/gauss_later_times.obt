@@ -26,11 +26,11 @@ Schema scaled_rate (m s u : Scalar) (m0 : 0 < m) (s0 : 0 < s) : heatRate K s * (
   (eq_trans (calc inv s * (inv (1 + 1) * inv (1 + 1)) * ((inv m * u) * (inv m * u)) = (inv m * inv m * inv s) * (inv (1 + 1) * inv (1 + 1)) * (u * u) by algebra) (eq_map (z. z * (inv (1 + 1) * inv (1 + 1)) * (u * u)) (eq_sym (inverse_of_cube m0 s0)))) ;
 Schema room_in_step (X e h Y : Scalar) (h0 : 0 <= h) (l : Y <= X + half * e) (k : h * (X + half * e) <= half * e) : Y * (1 + h) <= X + e :=
   (fle_trans (fmul_le_right (fadd_nonneg (fst (fzero_lt_one K)) h0) l) (fle_trans (fle_of_eq (calc (X + half * e) * (1 + h) = X + half * e + h * (X + half * e) by algebra))
-    (fle_trans (fle_add_both (fle_refl (X + half * e)) k) (fle_of_eq (eq_trans (calc X + half * e + half * e = X + (half * e + half * e) by algebra) (eq_map (z. X + z) (fhalf_sum K e))))))) ;
+    (fle_trans (fle_add_both (fle_refl (X + half * e)) k) (fle_of_eq (eq_trans (calc X + half * e + half * e = X + (half * e + half * e) by algebra) (eq_map (z. X + z) (fhalf_sum e))))))) ;
 # X (1 + h)^k <= X + e for small h
 Schema powers_near_one (X : Scalar) (X0 : 0 <= X) (k : Nat) : (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (q : Scalar) * Both (0 < q) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= q) -> X * powered K (1 + h) 1 k <= X + e))) :=
   (nat_rec (k. (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (q : Scalar) * Both (0 < q) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= q) -> X * powered K (1 + h) 1 k <= X + e))))
-    (fn (e : Scalar) (e0 : 0 < e) => (exists_intro 1 (both (fzero_lt_one K) (fn (h : Scalar) (h0 : 0 <= h) (l : h <= 1) => (fle_trans (fle_of_eq (calc X * 1 = X by algebra)) (fle_add_nonneg X (fst e0)))))))
+    (fn (e : Scalar) (e0 : 0 < e) => (exists_intro 1 (both fzero_lt_one (fn (h : Scalar) (h0 : 0 <= h) (l : h <= 1) => (fle_trans (fle_of_eq (calc X * 1 = X by algebra)) (fle_add_nonneg X (fst e0)))))))
     (k. H. (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (q. hq. (exists_elim (p. hp. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (h : Scalar) (h0 : 0 <= h) (l : h <= r) =>
         (fle_trans (fle_of_eq (calc X * ((1 + h) * powered K (1 + h) 1 k) = X * powered K (1 + h) 1 k * (1 + h) by algebra))
           (room_in_step h0 ((snd hq) h h0 (fle_trans l (fst (snd hr)))) (fle_trans (fmul_le_right (fadd_nonneg X0 (fst (fhalf_of_pos e0))) (fle_trans l (snd (snd hr)))) (snd (snd hp)))))))))
@@ -51,7 +51,7 @@ let q s := (gaussWeight K d (a s) (heatRate K s)) ;
 let mass s s0 := (mass_is_positive em K complete d i I v cc un uc cn ux a ja s s0) ;
 let g_ s n := (powerWeight K (q s) n) ;
 Schema mass_scaled (m s : Scalar) (m0 : 0 < m) (s0 : 0 < s) : a (m * m * s) = m * a s :=
-  (integral_determined em K complete Scalar Bump I line (bell K d (heatRate K (m * m * s))) (a (m * m * s)) (m * a s) (ja (m * m * s) (fmul_pos (fmul_pos m0 m0) s0))
+  (integral_determined em complete line (ja (m * m * s) (fmul_pos (fmul_pos m0 m0) s0))
     (transport (z. IntegralIs K Scalar Bump I (bell K d (heatRate K (m * m * s))) (z * a s)) (inverse_of_inverse m0)
       (integral_is_same em complete line (line_integral_scaled em complete v (finv_pos m0) (ja s s0)) (fn (u : Scalar) => (eq_map (z. d z) (scaled_rate u m0 s0)))))) ;
 Schema mass_of_double (lam : Scalar) (l0 : 0 < lam) (ll : lam * lam = two) (s : Scalar) (s0 : 0 < s) : a (s + s) = lam * a s :=

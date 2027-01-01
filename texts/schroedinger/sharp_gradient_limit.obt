@@ -47,7 +47,7 @@ Schema rest_nonneg_here : 0 <= rest := (fadd_nonneg (fmul_nonneg b'0 (fmul_nonne
 Schema gradient_before_end (m : Scalar) (m0 : 0 < m) (mm : m * m < 1) : |c'| <= b' * inv (m * R) * (powered K (inv m) 1 n * E1) + rest * (m * R) :=
   (sharp_gradient ko kv kh fam steps wd sy t0 gP cP cT bP c0 nearP slopeP sW bW b0 b'0 sh gU G0 small slopes Gb sc (fmul_pos m0 R0) (shrunk_root_below t0 Rt mm) (transport (u. g ((V (-_F x)) (rho (u + u))) ((kk (t - u)) y) <= powered K (inv m) 1 n * E1) (eq_sym (shrunk_root_square m Rt)) (ends m m0 mm)) Gm0) ;
 Schema gradient_at_end : |c'| <= b' * inv R * E1 + rest * R :=
-  (fle_with_room K (|c'|) (b' * inv R * E1 + rest * R) (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (h. hh. (shrinking_factor (fst hh) (fn (m : Scalar) (m0 : 0 < m) (mm : m * m < 1) (m1 : m <= 1) (i : inv m = 1 + h) =>
+  (fle_with_room (fn (e : Scalar) (e0 : 0 < e) => (exists_elim (h. hh. (shrinking_factor (fst hh) (fn (m : Scalar) (m0 : 0 < m) (mm : m * m < 1) (m1 : m <= 1) (i : inv m = 1 + h) =>
       (end_collected m0 R0 m1 (rest_nonneg_here ko kv kh fam steps wd sy t0 gP cP cT bP c0 nearP slopeP sW bW b0 b'0 sh gU G0 small slopes Gb sc Gm0 R0 Rt E10 ends) i (gradient_before_end ko kv kh fam steps wd sy t0 gP cP cT bP c0 nearP slopeP sW bW b0 b'0 sh gU G0 small slopes Gb sc Gm0 R0 Rt E10 ends m0 mm)
         (transport (z. b' * inv R * E1 * ((1 + h) * powered K z 1 n) <= b' * inv R * E1 + e) (eq_sym i) ((snd hh) h (fst (fst hh)) (fle_refl h)))))))
     ((powers_near_one (fmul_nonneg (fmul_nonneg b'0 (fst (finv_pos R0))) E10) (succ n)) e e0)))) ;
@@ -67,7 +67,7 @@ Section (I : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (wi : IsSimple
 Schema pair_at_times (u v w : Scalar) (u0 : 0 < u) (v0 : 0 < v) (w0 : 0 < w) (e : w + w = u + v) : g (row x u) (row y v) = g (row x w) (row y w) :=
   (or_elim (l. (eq_trans (eq_map (z. g (row x u) (row y z)) (eq_sym (back_to_time w v))) (eq_trans (pair_shifted em complete (fst kc) (fst kv) wi (snd (snd kc)) (snd (snd (snd kv))) kh syP x y u0 (fsub_nonneg l) w0) (eq_map (z. g (row x z) (row y w)) (halves_give_other e)))))
     (l. (eq_trans (eq_map (z. g (row x z) (row y v)) (eq_sym (back_to_time w u))) (eq_trans (eq_sym (pair_shifted em complete (fst kc) (fst kv) wi (snd (snd kc)) (snd (snd (snd kv))) kh syP x y w0 (fsub_nonneg (low_part_here e l)) v0)) (eq_map (z. g (row x w) (row y z)) (halves_give_first e)))))
-    (fle_total K w v)) ;
+    (fle_total w v)) ;
 Schema mixed_pair_below (t s w : Scalar) (s0 : 0 < s) (l : s < t) (w0 : 0 < w) (e : w + w = t + s) : g (row x (s + s)) ((kk (t - s)) y) <= inv (d t) * g (row x w) (row y w) :=
   (fle_trans (fle_of_eq ((fst (fst kc)) (row x (s + s)) ((kk (t - s)) y))) (fle_trans (cone_pair_ratio em complete (fst kc) (snd (snd kc)) (family_row_below em complete kc ks ko kv kh fam y (fsub_pos l)) (gaussian_kept em complete kc ks ko kv kh fam x (fadd_pos_right (fst s0) s0)))
     (fle_trans (fmul_le_right ((snd (snd kc)) (row y (t - s)) (row x (s + s)) (gaussian_kept em complete kc ks ko kv kh fam y (fsub_pos l)) (gaussian_kept em complete kc ks ko kv kh fam x (fadd_pos_right (fst s0) s0))) (growth_of_rest (fst (snd ks)) (fst s0) (fst (fsub_pos l))))

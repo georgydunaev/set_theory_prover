@@ -4,10 +4,11 @@
 # For the constant of the first derivatives in x of the kernel of a Schroedinger operator, chapter 3 of the author's thesis (#19). There sup r e^(-r^2/2) = e^(-1/2) is used for the length r = c |z|.
 #
 #   largest_of_share     (1/2 + u) e^(-u) <= e^(-1/2) for u >= 0
-#   product_below_rate  2 c m <= |h| (k P + 1) for P = |z|^2 and the scalar product m of z and h a
+#   product_below_rate   2 c m <= |h| (k P + 1) for P = |z|^2 and the scalar product m of z and h a
 #   fall_on_step         the statement for numbers P = |z|^2 and R = |z + h a|^2
-#   weight_falls         the statement
-#   weight_changes       |G(z + h a) - G(z)| <= 3 c |h| (E(z + h a) + E(z)) for all h
+#   weight_falls         the statement, with a factor for two weights of different mass
+#   weight_rises         the same for G(z + h a) - G(z), with E(z + h a)
+#   (for |G(z + h a) - G(z)| and all h: weight_moved_any in gauss_short_steps.obt)
 #
 # [WHY] No root of |z|^2 is needed: 2 c r <= (c r)^2 + 1 is an equality for c r = 1, where r e^(-(c r)^2/2) is largest.
 use "gauss_difference.obt" ;
@@ -15,7 +16,7 @@ use "euclidean_products.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema one_in_halves : half + half = 1 := (eq_trans (calc half + half = half * 1 + half * 1 by algebra) (fhalf_sum K 1)) ;
+Schema one_in_halves : half + half = 1 := (eq_trans (calc half + half = half * 1 + half * 1 by algebra) fhalf_sum) ;
 Schema rneg_right_here (x : Scalar) : x - x = 0 := (calc x - x = 0 by algebra) ;
 Schema factor_replaced (a b b1 : Scalar) (h : b = b1) : a * b = a * b1 := (eq_map (z. a * z) h) ;
 Schema middle_replaced (a p q b b1 : Scalar) (h : b = b1) : a * (p + b * q) = a * (p + b1 * q) := (eq_map (z. a * (p + z * q)) h) ;
@@ -33,7 +34,7 @@ Schema late_share (u : Scalar) (l : half <= u) : (half + u) * d u <= d half :=
     (fle_trans (fmul_le (decay_nonneg i (fst (fhalf_pos K))) (fle_add_both (decay_drop em complete i (fsub_nonneg l)) fle_refl)) (fle_of_eq (calc d half * (1 - d (u - half) + 1 * d (u - half)) = d half by algebra)))) ;
 Schema early_share (u : Scalar) (u0 : 0 <= u) (l : u <= half) : (half + u) * d u <= d half :=
   (fle_trans (fle_trans (fle_of_eq (eq_trans (calc (half + u) * d u = d u * ((half + half) - (half - u)) by algebra) (eq_map (z. d u * (z - (half - u))) (one_in_halves K))))
-      (fmul_le (decay_nonneg i u0) (fle_of_sub (fle_trans (fsub_nonneg (fle_trans (fneg_le_abs K (d (half - u) - 1)) ((fst (snd (snd i))) (half - u) (fsub_nonneg l)))) (fle_of_eq (calc (half - u) * 1 - (-(d (half - u) - 1)) = d (half - u) - (1 - (half - u)) by algebra))))))
+      (fmul_le (decay_nonneg i u0) (fle_of_sub (fle_trans (fsub_nonneg (fle_trans fneg_le_abs ((fst (snd (snd i))) (half - u) (fsub_nonneg l)))) (fle_of_eq (calc (half - u) * 1 - (-(d (half - u) - 1)) = d (half - u) - (1 - (half - u)) by algebra))))))
     (fle_of_eq (eq_sym (decay_step i u0 l)))) ;
 Schema largest_of_share (u : Scalar) (u0 : 0 <= u) : (half + u) * d u <= d half :=
   (or_elim (l. (early_share em complete i u0 l)) (l. (late_share em complete i l)) (fle_total u half)) ;
@@ -42,9 +43,9 @@ let E P := (d (half * (c * c * P))) ;
 Schema rate_square_nonneg (P : Scalar) (P0 : 0 <= P) : 0 <= c * c * P := (fmul_nonneg (fmul_nonneg c0 c0) P0) ;
 Schema half_rate_nonneg (P : Scalar) (P0 : 0 <= P) : 0 <= half * (c * c * P) := (fmul_nonneg (fst (fhalf_pos K)) (rate_square_nonneg em complete i c0 P0)) ;
 Schema weight_in_halves (P : Scalar) (P0 : 0 <= P) : d (c * c * P) = E P * E P :=
-  (eq_trans (eq_map (z. d z) (eq_sym Scalar (half * (c * c * P) + half * (c * c * P)) (c * c * P) (fhalf_sum K (c * c * P)))) ((snd (fst i)) (half * (c * c * P)) (half * (c * c * P)) (half_rate_nonneg em complete i c0 P0) (half_rate_nonneg em complete i c0 P0))) ;
+  (eq_trans (eq_map (z. d z) (eq_sym (fhalf_sum K (c * c * P)))) ((snd (fst i)) (half * (c * c * P)) (half * (c * c * P)) (half_rate_nonneg em complete i c0 P0) (half_rate_nonneg em complete i c0 P0))) ;
 Schema length_absorbed (P : Scalar) (P0 : 0 <= P) : (c * c * P + 1) * d (c * c * P) <= two * d half * E P :=
-  (fle_trans (fle_of_eq (eq_trans (sum_replaced (d (c * c * P)) (eq_sym Scalar (half * (c * c * P) + half * (c * c * P)) (c * c * P) (fhalf_sum K (c * c * P))) (eq_sym Scalar (half + half) 1 (one_in_halves K))) (eq_trans (factor_replaced (half * (c * c * P) + half * (c * c * P) + (half + half)) (weight_in_halves em complete i c0 P0))
+  (fle_trans (fle_of_eq (eq_trans (sum_replaced (d (c * c * P)) (eq_sym fhalf_sum) (eq_sym one_in_halves)) (eq_trans (factor_replaced (half * (c * c * P) + half * (c * c * P) + (half + half)) (weight_in_halves em complete i c0 P0))
       (calc (half * (c * c * P) + half * (c * c * P) + (half + half)) * (E P * E P) = (two * ((half + half * (c * c * P)) * E P)) * E P by algebra))))
     (fmul_le_right (decay_nonneg i (half_rate_nonneg em complete i c0 P0)) (fmul_le (fst (ftwo_pos K)) (largest_of_share em complete i (half_rate_nonneg em complete i c0 P0))))) ;
 Schema product_below_rate (P C R m n : Scalar) (n0 : 0 < n) (h : IsProductOf K P C R m) (l : C <= n * n) : c * (m + m) <= n * (c * c * P + 1) :=
@@ -58,7 +59,7 @@ Schema fall_rate_nonneg (n : Scalar) (n0 : 0 <= n) : 0 <= rate_ n := (fmul_nonne
 Schema fall_outwards (P C R m n : Scalar) (n0 : 0 < n) (P0 : 0 <= P) (h : IsProductOf K P C R m) (l : C <= n * n) (o : P <= R) : d (c * c * P) - d (c * c * R) <= rate_ n * E P :=
   ((fn (cn : 0 <= c * n) (p0 : 0 <= c * c * P) (o' : c * c * P <= c * c * R) =>
     (fle_trans (fle_of_eq (eq_trans (eq_map (z. d (c * c * P) - z) (decay_step i p0 o')) (calc d (c * c * P) - d (c * c * P) * d (c * c * R - c * c * P) = d (c * c * P) * (-(d (c * c * R - c * c * P) - 1)) by algebra)))
-      (fle_trans (fmul_le (decay_nonneg i p0) (fle_trans (fle_trans (fneg_le_abs K (d (c * c * R - c * c * P) - 1)) ((fst (snd (snd i))) (c * c * R - c * c * P) (fsub_nonneg o'))) (fle_trans (fle_of_eq (calc (c * c * R - c * c * P) * 1 = c * c * R - c * c * P by algebra)) (rate_on_step em complete i c0 n0 h l))))
+      (fle_trans (fmul_le (decay_nonneg i p0) (fle_trans (fle_trans (fneg_le_abs (d (c * c * R - c * c * P) - 1)) ((fst (snd (snd i))) (c * c * R - c * c * P) (fsub_nonneg o'))) (fle_trans (fle_of_eq (calc (c * c * R - c * c * P) * 1 = c * c * R - c * c * P by algebra)) (rate_on_step em complete i c0 n0 h l))))
         (fle_trans (fle_of_eq (calc d (c * c * P) * (c * n * (c * c * P + 1) + c * n * (c * n)) = c * n * ((c * c * P + 1) * d (c * c * P)) + c * n * (c * n) * d (c * c * P) by algebra))
           (fle_trans (fle_add_both (fmul_le cn (length_absorbed em complete i c0 P0)) (fmul_le (fmul_nonneg cn cn) (decay_falls i (half_rate_nonneg em complete i c0 P0) (fle_trans (fle_add_nonneg (half * (c * c * P)) (half_rate_nonneg em complete i c0 P0)) (fle_of_eq (fhalf_sum K (c * c * P)))))))
             (fle_of_eq (calc c * n * (two * d half * E P) + c * n * (c * n) * E P = rate_ n * E P by algebra)))))))

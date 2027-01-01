@@ -48,7 +48,7 @@ let Cone := (fn (x : (el G)) => (NumberCone Space rpart n nq (fn (x : (el G)) =>
 let U := (familyAlong K E H V dir) ;
 let shift h := (-_E (scaled E h dir)) ;
 Schema real_row_shifted (u : NumFun K X) (k : (el G)) (h : Row u k) (y : X) : Row (fn (x : X) => u (x +_E y)) ((V y) k) :=
-  (both (all_shifted_in em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l y (fn (x : X) => ((cf_real Z) (u x))) (fst h)) ((((jV y) (fn (x : X) => ((cf_real Z) (u x)))) (fst h)) k (snd h))) ;
+  (both (all_shifted_in em complete p w iv cp un ux s q l y (fst h)) ((((jV y) (fn (x : X) => ((cf_real Z) (u x)))) (fst h)) k (snd h))) ;
 Section (u1 u2 : (NumFun (cf_reals Z) (el (vecs E)))) (k1 k2 : (el G)) (h1 : (IsRealRow Z (el (vecs E)) (fn (f : NumFun (cf_reals Z) (el (vecs E))) => (IsBump (cf_reals Z) E f)) J rpart ipart G R u1 k1)) (h2 : (IsRealRow Z (el (vecs E)) (fn (f : NumFun (cf_reals Z) (el (vecs E))) => (IsBump (cf_reals Z) E f)) J rpart ipart G R u2 k2)) (b N : (rel (ring (cf_reals Z)))) ;
 Schema falls_for_rows (falls : (Forall (h : Scalar) (h0 : 0 < h) (x : X) -> u1 x - u1 (x +_E shift h) <= h * (b + N * h) * u2 x)) (h : Scalar) (h0 : 0 < h) (k : (el G)) (ck : Cone k) : val k1 k - val ((U h) k1) k <= h * ((b + N * h) * val k2 k) :=
   (factor_outside (real_rows_ordered em complete w p l s cp un ux bump_products h1 (real_row_shifted em complete p w iv cp un ux s l jV nq dir h1 (shift h)) h2 (fn (x : X) => (falls h h0 x)) ck)) ;
@@ -59,7 +59,7 @@ Schema rows_fall (falls : (Forall (h : Scalar) (h0 : 0 < h) (x : X) -> u1 x - u1
 Schema rows_rise (rises : (Forall (h : Scalar) (h0 : 0 < h) (x : X) -> u1 (x +_E shift h) - u1 x <= h * (b + N * h) * u2 (x +_E shift h))) : RisesBy K H (x. y. (rpart (ip Space x y))) Cone U b N k1 k2 :=
   (fn (h : Scalar) (h0 : 0 < h) (k : (el G)) (ck : Cone k) => (rises_for_rows em complete p w iv cp un ux s l jV h1 h2 rises h0 ck)) ;
 Schema rows_have_steps (falls : (Forall (h : Scalar) (h0 : 0 < h) (x : X) -> u1 x - u1 (x +_E shift h) <= h * (b + N * h) * u2 x)) (rises : (Forall (h : Scalar) (h0 : 0 < h) (x : X) -> u1 (x +_E shift h) - u1 x <= h * (b + N * h) * u2 (x +_E shift h))) : HasSteps K H (x. y. (rpart (ip Space x y))) Cone U b N k1 k2 :=
-  (steps_from_sides K H (x. y. (rpart (ip Space x y))) Cone U b N k1 k2 (rows_fall em complete p w iv cp un ux s l jV h1 h2 falls) (rows_rise em complete p w iv cp un ux s l jV h1 h2 rises)) ;
+  (steps_from_sides (rows_fall em complete p w iv cp un ux s l jV h1 h2 falls) (rows_rise em complete p w iv cp un ux s l jV h1 h2 rises)) ;
 Schema row_pair_nonneg (o : (Forall (x : X) -> 0 <= u2 x)) (k : (el G)) (ck : Cone k) : 0 <= val k2 k := (nonneg_row_paired em complete w p l s cp un ux bump_products ck (real_row_nonneg em complete w p l s cp un ux bump_products q h2 o)) ;
 End ;
 End ;

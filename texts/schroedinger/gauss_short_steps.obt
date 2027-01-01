@@ -21,7 +21,7 @@ Schema two_sided_gap (u v w1 w2 X : Scalar) (X0 : 0 <= X) (w10 : 0 <= w1) (w20 :
   (fabs_le (fle_trans k (fmul_le X0 (fle_add_nonneg w2 w10))) (fle_trans (fle_of_eq (calc -(v - u) = u - v by algebra)) (fle_trans h (fmul_le X0 (fle_trans (fle_add_nonneg w1 w20) (fle_of_eq (calc w1 + w2 = w2 + w1 by algebra))))))) ;
 Schema gap_from_zero (u v C t w : Scalar) (v0 : 0 <= v) (C0 : 0 <= C) (w0 : 0 <= w) (h : u <= C * w) (t1 : 1 <= t) : u - v <= t * C * w :=
   (fle_trans (fle_of_sub (transport (z. 0 <= z) (calc v = u - (u - v) by algebra) v0)) (fle_trans h (fle_trans (fle_of_eq (calc C * w = 1 * (C * w) by algebra)) (fle_trans (fmul_le_right (fmul_nonneg C0 w0) t1) (fle_of_eq (calc t * (C * w) = t * C * w by algebra)))))) ;
-Schema either_side (t c : Scalar) : (Or (t * c <= 1) (1 <= t * c)) := (fle_total K (t * c) 1) ;
+Schema either_side (t c : Scalar) : (Or (t * c <= 1) (1 <= t * c)) := fle_total ;
 Schema factor_enlarged (x X Y w : Scalar) (w0 : 0 <= w) (h : x <= X * w) (l : X <= Y) : x <= Y * w := (fle_trans h (fmul_le_right w0 l)) ;
 Schema short_step_factor (t c A P Q : Scalar) (t0 : 0 <= t) (c0 : 0 <= c) (P0 : 0 <= P) (Q0 : 0 <= Q) (h : t * c <= 1) : t * (c * A * P + c * c * P * t) <= t * (c * (P * (A + 1) + Q)) :=
   (fle_trans (fle_of_eq (calc t * (c * A * P + c * c * P * t) = t * c * P * A + t * c * P * (t * c) by algebra)) (fle_trans (fle_add_both (fle_refl (t * c * P * A)) (fmul_le (fmul_nonneg (fmul_nonneg t0 c0) P0) h))
