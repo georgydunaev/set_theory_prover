@@ -859,6 +859,10 @@ functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/separable_dual | A normed space with a separable dual is separable
 functional_analysis/complex_functionals | Functionals on a complex normed space
 functional_analysis/difference_degree | Maps of finite degree between abelian groups
+functional_analysis/flat_differences | Maps with bounded differences of every order
+functional_analysis/flat_slopes | The slope of such a map in a direction
+functional_analysis/smooth_composites | Derivatives of every order of such a map along a smooth map
+functional_analysis/taylor_differences | Maps near polynomials of every degree have bounded differences
 # Spaces of classes of functions
 functional_analysis/classes | Classes of an equivalence relation
 functional_analysis/class_group | The group of the classes

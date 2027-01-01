@@ -49,12 +49,12 @@ Schema power_near_polynomial (W : NormedSpace K) (U : (Pi (w : Vec W) -> (Map G 
     (aU : (Forall (w b1 : Vec W) (x : (el G)) -> (Id (el G) ((U (w +_W b1)) x) (gadd G ((U w) x) ((U b1) x))))) (mU : (Forall (c : Scalar) (w : Vec W) (x : (el G)) -> (Id (el G) ((U (c \Scaling_W w)) x) (scaled H c ((U w) x)))))
     (q0 v0 : Scalar) (q1 : 0 <= q0) (v1 : 0 <= v0) (val1 : (Pi (w : Vec W) -> Scalar)) (ser : (Forall (w : Vec W) (l : |w|_W <= 1) -> (IsPowerTermSeries Z rpart ipart join r J G m B Q R q n nq I dm S (U w) k1 k2 1 t q0 v0 (fn (e : Scalar) => val1 (e \Scaling_W w)))))
     (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) (k : Nat) : (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |val1 w - P w| <= powered K (|w|_W) (expTerm K (1 * t) k * (q0 * v0)) k)) :=
-  (bundled_near_polynomial em K complete H (x. y. val x y) Cone M dm P S F V rho hr cS t t0 ban cc uv I z k1 k2 W U lU bU aU mU 1 q0 v0 (fst (fzero_lt_one K)) q1 v1 val1 ser uc k) ;
+  (bundled_near_polynomial complete hr cS t0 ban cc uv z lU bU aU mU (fst (fzero_lt_one K)) q1 v1 ser uc) ;
 Schema power_has_forms (W : NormedSpace K) (U : (Pi (w : Vec W) -> (Map G G))) (lU : (Forall (w : Vec W) -> IsLinear K H H (U w))) (bU : (Forall (w : Vec W) -> BoundedBy K H H (U w) (|w|_W)))
     (aU : (Forall (w b1 : Vec W) (x : (el G)) -> (Id (el G) ((U (w +_W b1)) x) (gadd G ((U w) x) ((U b1) x))))) (mU : (Forall (c : Scalar) (w : Vec W) (x : (el G)) -> (Id (el G) ((U (c \Scaling_W w)) x) (scaled H c ((U w) x)))))
     (q0 v0 : Scalar) (q1 : 0 <= q0) (v1 : 0 <= v0) (val1 : (Pi (w : Vec W) -> Scalar)) (ser : (Forall (w : Vec W) (l : |w|_W <= 1) -> (IsPowerTermSeries Z rpart ipart join r J G m B Q R q n nq I dm S (U w) k1 k2 1 t q0 v0 (fn (e : Scalar) => val1 (e \Scaling_W w)))))
     (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) : HasFormExpansion K W val1 (fn (k : Nat) => expTerm K (1 * t) k * (q0 * v0)) :=
-  (bundled_has_forms em K complete H (x. y. val x y) Cone M dm P S F V rho hr cS t t0 ban cc uv I z k1 k2 W U lU bU aU mU 1 q0 v0 (fst (fzero_lt_one K)) q1 v1 val1 ser uc) ;
+  (bundled_has_forms complete hr cS t0 ban cc uv z lU bU aU mU (fst (fzero_lt_one K)) q1 v1 ser uc) ;
 End ;
 End ;
 End ;
@@ -63,8 +63,8 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (W :
 open normed_signs K ;
 Schema taylor_parts_from_bounds (top0 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) -> 0 <= b k * (c * Top S))) (top1 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> b k * (c * f w0) <= b k * (c * Top S)))
     (near : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (w0 +_W w) - P w| <= powered K (|w|_W) (b k * (c * f w0)) k)))) : HasTaylorParts em K complete W (fieldNormed K) f :=
-  (fn (S : Scalar) (S0 : 0 <= S) (k : Nat) => (exists_intro (C. Both (0 <= C) (Forall (v : Vec W) (lv : |v|_W <= S) -> (Exists (P : (Pi (v : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (vecs (fieldNormed K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (v +_W w) - P w| <= powered K (|w|_W) C k)))) (b k * (c * Top S))
-    (both (top0 S S0 k) (fn (w0 : Vec W) (l : |w0|_W <= S) => (exists_elim (P. i. (exists_intro (P. Both (HasDegreeBelow (vecs W) (vecs (fieldNormed K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (w0 +_W w) - P w| <= powered K (|w|_W) (b k * (c * Top S)) k)) P
+  (fn (S : Scalar) (S0 : 0 <= S) (k : Nat) => (exists_intro (b k * (c * Top S))
+    (both (top0 S S0 k) (fn (w0 : Vec W) (l : |w0|_W <= S) => (exists_elim (P. i. (exists_intro P
       (both (fst i) (fn (w : Vec W) (l1 : |w|_W <= 1) => (fle_trans ((snd i) w l1) (powered_start_larger em complete (norm_nonneg w) (top1 S S0 k w0 l) k))))))
       (near S S0 k w0 l)))))) ;
 End ;
@@ -108,9 +108,8 @@ let Cone := (fn (x : (el G)) => (InPowerCone Z rpart ipart join r J G m B Q R q 
 open normed_signs K ;
 Schema multiplication_same (V1 V2 : NumFun K X) (mV : IsMeasurable K X Bump Whole V1) (M : Scalar) (bV : BoundedOutside K X V1 M T) (bV' : BoundedOutside K X V2 M T) (e : (Forall (x : X) -> V1 x = V2 x)) (U1 : (Map G G)) (jU1 : (MapsVectors (ComplexFun Z X) (IsL2 Z X Bump Whole rpart ipart) G R (mulReal Z X V1) U1)) : (MapsVectors (ComplexFun Z X) (IsL2 Z X Bump Whole rpart ipart) G R (mulReal Z X V2) U1) :=
   (fn (f : (ComplexFun Z X)) (a : ((IsL2 Z X Bump Whole rpart ipart) f)) (u : (el G)) (k : (R f u)) =>
-    (vector_of_same em Z complete X Bump Whole simple rpart ipart join p cp un uc (bump_products K F) laws G m B Q R s ((mulReal Z X V1) f) (l2_multiplied_in em Z complete X Bump Whole simple rpart ipart join p V1 T null cp un uc (bump_products K F) mV M bV f a)
-      ((mulReal Z X V2) f) (l2_multiplied_in em Z complete X Bump Whole simple rpart ipart join p V2 T null cp un uc (bump_products K F) (measurable_same em K complete X Bump Whole simple V1 mV V2 e) M bV' f a)
-      (same_everywhere Z X Bump Whole simple ((mulReal Z X V1) f) ((mulReal Z X V2) f) (fn (x : X) => (eq_map Scalar (rel (cf_ring Z)) (y. (rmul (cf_ring Z) ((cf_real Z) y) (f x))) (V1 x) (V2 x) (e x)))) (U1 u) (jU1 f a u k))) ;
+    (vector_of_same em complete simple p cp un uc bump_products laws s (l2_multiplied_in em complete simple p null cp un uc bump_products mV bV a) (l2_multiplied_in em complete simple p null cp un uc bump_products (measurable_same em complete simple mV e) bV' a)
+      (same_everywhere simple (fn (x : X) => (eq_map (y. (rmul (cf_ring Z) ((cf_real Z) y) (f x))) (e x)))) (jU1 f a u k))) ;
 Schema potential_multiplied_sum (w b1 : Vec W) (x : (el G)) : (Id (el G) ((U (w +_W b1)) x) (gadd G ((U w) x) ((U b1) x))) :=
   (eq_trans (combined_is em complete simple p laws s cp un uc bump_products q null (mw b1) (bw b1) (jU b1) (mw w) (bw w) (jU w) (mw (w +_W b1)) (bw (w +_W b1)) (jU (w +_W b1)) (fn (x : X) => (sum_with_one (aw w b1 x))) x)
     (eq_map (z. (gadd G ((U w) x) z)) (one_scaled K H ((U b1) x)))) ;
@@ -163,7 +162,7 @@ Schema kernel_has_forms (uw : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) : H
     (inv ((dmf 1) t)) (kernel_ w0) (damping_factor_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y w0) (fn (w : Vec W) => kernel_ (w0 +_W w)) (fn (w : Vec W) (l : |w|_W <= 1) => (moved_kernel_series p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0 l)) uw) ;
 End ;
 let bound_ S1 k := (expTerm K (1 * t) k * (inv ((dmf 1) t) * (inv ((dmf (S1 + 1)) t) * heat))) ;
-Schema one_more_below (b1 c1 : Scalar) (l : b1 <= c1) : b1 + 1 <= c1 + 1 := (fle_add_both K b1 c1 1 1 l (fle_refl K 1)) ;
+Schema one_more_below (b1 c1 : Scalar) (l : b1 <= c1) : b1 + 1 <= c1 + 1 := (fle_add_both l fle_refl) ;
 Schema bound_on_ball_nonneg (S1 : Scalar) (S0 : 0 <= S1) : 0 <= inv ((dmf (S1 + 1)) t) * heat := (fle_trans (kernel_at_potential_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y 0_W) (kernel_on_ball_below p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fle_trans (fle_of_eq norm_zero) (fadd_nonneg S0 (fst (fzero_lt_one K)))))) ;
 Schema polynomial_bound_nonneg (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) : 0 <= bound_ S1 k := (fmul_nonneg (exp_term_nonneg (fmul_nonneg (fst (fzero_lt_one K)) (fst t0))) (fmul_nonneg (damping_factor_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fst (fzero_lt_one K))) (bound_on_ball_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0))) ;
 Schema polynomial_bound_on_ball (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) : expTerm K (1 * t) k * (inv ((dmf 1) t) * kernel_ w0) <= bound_ S1 k :=
@@ -172,7 +171,7 @@ Section (uw : UniqueChoice (Sigma (w : (el (vecs W))) * Nat) (rel (ring (cf_real
 Schema kernel_taylor_parts : HasTaylorParts em K complete W (fieldNormed K) (fn (w : Vec W) => kernel_ w) :=
   (taylor_parts_from_bounds em K complete W (fn (w : Vec W) => kernel_ w) (fn (k : Nat) => expTerm K (1 * t) k) (inv ((dmf 1) t)) (fn (S1 : Scalar) => inv ((dmf (S1 + 1)) t) * heat) (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) => (polynomial_bound_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0 k)) (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) => (polynomial_bound_on_ball p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0 k l))
     (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) => (kernel_near_polynomial p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fadd_nonneg S0 (fst (fzero_lt_one K))) (one_more_below p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y l) uw k))) ;
-Schema kernel_smooth : IsDifferenceSmooth K W (fieldNormed K) (fn (w : Vec W) => kernel_ w) := (taylor_smooth em K complete W (fieldNormed K) (fn (w : Vec W) => kernel_ w) (kernel_taylor_parts p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw)) ;
+Schema kernel_smooth : IsDifferenceSmooth K W (fieldNormed K) (fn (w : Vec W) => kernel_ w) := (taylor_smooth (kernel_taylor_parts p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw)) ;
 Schema number_line_complete : IsBanach K (fieldNormed K) := (field_banach complete) ;
 Schema kernel_along_curve (all : (Forall (A B : Large) -> UniqueChoice A B)) (F1 : NormedSpace K) (c : (Pi (p : Vec F1) -> Vec W)) (k : Nat) (hc : IsSmoothUpTo K F1 W k c) : IsSmoothUpTo K F1 (fieldNormed K) k (fn (p : Vec F1) => kernel_ (c p)) :=
   ((composite_smooth em complete all F1 (number_line_complete p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw) k) W (fn (w : Vec W) => kernel_ w) (kernel_smooth p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw) c hc) ;
