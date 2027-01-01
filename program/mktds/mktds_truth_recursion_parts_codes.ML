@@ -35,7 +35,8 @@ struct
         fun triples (r :: rs) (h :: hs) (d :: ds) = (r, h, d) :: triples rs hs ds | triples _ _ _ = []
       in exists_program (ts @ cs) (List.map concl facts) input_ (fn w => C.decodes w f) (fn (hi, rs) => fn done =>
            encoded hi (triples rs ts facts) (fn ps =>
-             run_program hi maker (if null xs then input hi else tuple_run hi (List.map #1 ps)) (ts @ List.map (C.code_tree o #2) ps) (List.map #2 ps) done)) end)))
+             run_program hi maker (if null xs then input hi else tuple_run hi (List.map #1 ps)) (ts @ List.map (C.code_tree o #2) ps)
+               (List.map #2 ps) done)) end)))
     (* in the order of the nine symbols: variable, 0, S, +, *, =, falsity, implication, for all *)
     val makers as [make_variable, make_zero, make_next, make_sum, make_product, make_equation, make_falsity, make_implication, make_for_all] =
       List.map (fn (xs, f) => code_maker xs f)
