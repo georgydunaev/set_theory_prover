@@ -19,14 +19,14 @@ abbrevTerm cutExcess (i s : Scalar) : Scalar := (clip K 1 (max 0 (i * s - 1))) ;
 # Example: i = 1, y = 1 and z = 0: 1.
 abbrevTerm damped (i y z : Scalar) : Scalar := (y - cutExcess K i (y * y + z * z) * y) ;
 Schema one_nonneg : 0 <= 1 := (fst (fzero_lt_one K)) ;
-Schema one_less_one : 1 - 1 = 0 := (calc 1 - 1 = 0 by algebra) ;
-Schema full_square (s : Scalar) : ((1 - 0) * (1 - 0)) * s = s := (calc ((1 - 0) * (1 - 0)) * s = s by algebra) ;
+Schema nothing_left_of_one : 1 - 1 = 0 := (calc 1 - 1 = 0 by algebra) ;
+Schema square_times_full (s : Scalar) : ((1 - 0) * (1 - 0)) * s = s := (calc ((1 - 0) * (1 - 0)) * s = s by algebra) ;
 Schema empty_square (s : Scalar) : ((1 - 1) * (1 - 1)) * s = 0 := (calc ((1 - 1) * (1 - 1)) * s = 0 by algebra) ;
 Schema square_by_inverse (q s i d : Scalar) (e : i * d = 1) : q * s = (q * (i * s)) * d := (eq_trans (calc q * s = (q * s) * 1 by algebra) (eq_trans (eq_map (t. (q * s) * t) (eq_sym e)) (calc (q * s) * (i * d) = (q * (i * s)) * d by algebra))) ;
 Schema excess_moves (i s t : Scalar) (i0 : 0 <= i) : |cutExcess K i s - cutExcess K i t| <= i * |s - t| :=
   (fle_trans (clip_moves_less one_nonneg) (fle_trans (max_zero_moves_less (i * s - 1) (i * t - 1)) (fle_of_eq (eq_trans (eq_map (z. |z|) (calc (i * s - 1) - (i * t - 1) = i * (s - t) by algebra)) (eq_trans (fabs_mul i (s - t)) (eq_map (z. z * |s - t|) (fabs_of_nonneg i0))))))) ;
 Schema excess_zero (i s : Scalar) (h : i * s <= 1) : cutExcess K i s = 0 :=
-  (eq_trans (eq_map (z. clip K 1 z) (fmax_left (fle_trans (fle_add_both h (fle_refl (-1))) (fle_of_eq (one_less_one K))))) (clip_inside (fle_trans (fle_of_eq (fabs_of_nonneg (fle_refl 0))) one_nonneg))) ;
+  (eq_trans (eq_map (z. clip K 1 z) (fmax_left (fle_trans (fle_add_both h (fle_refl (-1))) (fle_of_eq (nothing_left_of_one K))))) (clip_inside (fle_trans (fle_of_eq (fabs_of_nonneg (fle_refl 0))) one_nonneg))) ;
 Schema excess_inside (i s : Scalar) (h : 1 <= i * s) (k : i * s - 1 <= 1) : cutExcess K i s = i * s - 1 :=
   (eq_trans (eq_map (z. clip K 1 z) (fmax_right (fsub_nonneg h))) (clip_inside (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg h))) k))) ;
 Schema excess_full (i s : Scalar) (k : 1 <= i * s - 1) : cutExcess K i s = 1 := (eq_trans (eq_map (z. clip K 1 z) (fmax_right (fle_trans (one_nonneg K) k))) (clip_high one_nonneg k)) ;
@@ -35,7 +35,7 @@ Schema cubic_below_one (t u : Scalar) (e : u = t - 1) (u0 : 0 <= u) (u1 : u <= 1
     (calc ((1 - (t - 1)) * (1 - (t - 1))) * t + ((t - 1) + ((t - 1) * (t - 1)) * (1 - (t - 1))) = 1 by algebra)))) ;
 let cutSquare i s := (((1 - cutExcess K i s) * (1 - cutExcess K i s)) * (i * s) <= 1) ;
 Schema square_small (i s : Scalar) (h : i * s <= 1) : cutSquare i s :=
-  (fle_trans (fle_of_eq (eq_trans (eq_map (z. ((1 - z) * (1 - z)) * (i * s)) (excess_zero h)) full_square)) h) ;
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. ((1 - z) * (1 - z)) * (i * s)) (excess_zero h)) square_times_full)) h) ;
 Schema square_middle (i s : Scalar) (h : 1 <= i * s) (k : i * s - 1 <= 1) : cutSquare i s :=
   (cubic_below_one (excess_inside h k) (fle_trans (fsub_nonneg h) (fle_of_eq (eq_sym (excess_inside h k)))) (fle_trans (fle_of_eq (excess_inside h k)) k)) ;
 Schema square_large (i s : Scalar) (k : 1 <= i * s - 1) : cutSquare i s :=
