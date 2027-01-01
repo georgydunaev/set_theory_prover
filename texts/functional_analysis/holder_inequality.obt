@@ -8,7 +8,7 @@
 # Proved:
 # - weighted_product_integrable: f^a g^b is integrable;
 # - holder_inequality: the inequality above;
-# - power_integrable_by_one: if the function 1 is integrable, too, then so is f^a.
+# - product_of_powers_integrable, holder_usual: the same for u = f^a and v = g^b: the integral of u v is at most (integral of u^P)^(1/P) (integral of v^Q)^(1/Q).
 #
 # Idea: x^a y^b is the infimum of the numbers meanBound a b x y t = a X(b t) x + b X(-(a t)) y. For each t the integral of f^a g^b is at most meanBound a b A B t for the integrals A and B
 # of f and g, and the infimum of these numbers is A^a B^b. The function f^a g^b is the limit of the functions lowestBound n f g, so it is integrable by dominated convergence.
@@ -20,8 +20,8 @@ open normed_signs K ;
 # The smaller one of two numbers.
 # Example: lesser 2 5 = 2 + 5 - 5 = 2.
 abbrevTerm lesser (r s : Scalar) : Scalar := r + s - max r s ;
-Schema lesser_first (r s : Scalar) : lesser K r s <= r := (calc r + s - max r s <= r + s - s by fle_add_both fle_refl (fle_neg (fle_max_right K r s)) = r by algebra) ;
-Schema lesser_second (r s : Scalar) : lesser K r s <= s := (calc r + s - max r s <= r + s - r by fle_add_both fle_refl (fle_neg (fle_max_left K r s)) = s by algebra) ;
+Schema lesser_first (r s : Scalar) : lesser K r s <= r := (calc r + s - max r s <= r + s - s by fle_add_both fle_refl (fle_neg fle_max_right) = r by algebra) ;
+Schema lesser_second (r s : Scalar) : lesser K r s <= s := (calc r + s - max r s <= r + s - r by fle_add_both fle_refl (fle_neg fle_max_left) = s by algebra) ;
 Schema lesser_greatest (c r s : Scalar) (h : c <= r) (k : c <= s) : c <= lesser K r s :=
   (or_elim (l. fle_trans h (fle_of_eq (eq_trans (calc r = r + s - s by algebra) (eq_map (z. r + s - z) (eq_sym (fmax_right l)))))) (l. fle_trans k (fle_of_eq (eq_trans (calc s = r + s - r by algebra) (eq_map (z. r + s - z) (eq_sym (fmax_left l)))))) (fle_total r s)) ;
 Schema below_with_room (a b : Scalar) (h : (Forall (e : Scalar) (e0 : 0 < e) -> a <= b + e)) : a <= b :=
@@ -36,9 +36,9 @@ open normed_signs K ;
 # Example: a = b = 1/2 and n = 0: (x + y)/2, as the first number of the sequence is 0.
 abbrevTerm lowestBound (n : Nat) (x y : Scalar) : Scalar := nat_rec (n. Scalar) (meanBound K X a b x y (listedNumber K zero)) (n. r. lesser K r (meanBound K X a b x y (listedNumber K (succ n)))) n ;
 let low n x y := (lowestBound em K complete X ex pw p a b a0 b0 e1 n x y) ;
-Schema lowest_falls (n : Nat) (x y : Scalar) : low (succ n) x y <= low n x y := (lesser_first K (low n x y) (meanBound K X a b x y (listedNumber K (succ n)))) ;
+Schema lowest_falls (n : Nat) (x y : Scalar) : low (succ n) x y <= low n x y := lesser_first ;
 Schema lowest_below (n : Nat) (x y : Scalar) : low n x y <= meanBound K X a b x y (listedNumber K n) :=
-  (nat_rec (n. low n x y <= meanBound K X a b x y (listedNumber K n)) fle_refl (n. h. lesser_second K (low n x y) (meanBound K X a b x y (listedNumber K (succ n)))) n) ;
+  (nat_rec (n. low n x y <= meanBound K X a b x y (listedNumber K n)) fle_refl (n. h. lesser_second) n) ;
 Schema lowest_falls_on (n k : Nat) (x y : Scalar) : low (nadd n k) x y <= low n x y :=
   (nat_rec (k. low (nadd n k) x y <= low n x y) fle_refl (k. h. fle_trans (lowest_falls em complete ex p a0 b0 e1 (nadd n k) x y) h) k) ;
 Schema lowest_above (n : Nat) (x y : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) : pw x a * pw y b <= low n x y :=
@@ -69,5 +69,19 @@ Schema weighted_product_integrable (cc : CountableChoice (Pi (n : Nat) -> NumFun
 Schema holder_inequality (H : Scalar) (jh : Has (fn (x : Y) => pw (f x) a * pw (g x) b) H) : H <= pw A a * pw B b :=
   (below_with_room (fn (e : Scalar) (e0 : 0 < e) => exists_elim (n. h. fle_trans (integral_is_monotone em complete w jh (bound_has_integral em complete ex p a0 b0 e1 w f0 g0 jf jg (listedNumber K n)) (fn (x : Y) => mean_bound_above em ex p a0 b0 e1 (listedNumber K n) (f0 x) (g0 x))) h)
     (mean_bound_near em ex p a0 b0 e1 complete (integral_is_nonneg em complete w jf f0) (integral_is_nonneg em complete w jg g0) e0))) ;
+End ;
+Section (P Q : Scalar) (P0 : 0 < P) (Q0 : 0 < Q) (pa : P * a = 1) (qb : Q * b = 1) ;
+Schema power_undone (x : Scalar) (x0 : 0 <= x) : pw (pw x P) a = x := (eq_trans (power_of_power em ex p x0 P0 a0) (eq_trans (eq_map (z. pw x z) pa) (power_one em ex p x0))) ;
+Schema second_power_undone (x : Scalar) (x0 : 0 <= x) : pw (pw x Q) b = x := (eq_trans (power_of_power em ex p x0 Q0 b0) (eq_trans (eq_map (z. pw x z) qb) (power_one em ex p x0))) ;
+Section (Y : Large) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> Scalar)) (w : IsSimpleIntegral K Y L I) (u v : NumFun K Y) (u0 : (Forall (x : Y) -> 0 <= u x)) (v0 : (Forall (x : Y) -> 0 <= v x)) (A B : Scalar)
+  (ju : IntegralIs K Y L I (fn (x : Y) => pw (u x) P) A) (jv : IntegralIs K Y L I (fn (x : Y) => pw (v x) Q) B) ;
+# The usual form, with P = 1/a and Q = 1/b.
+Schema product_of_powers_integrable (cc : CountableChoice (Pi (n : Nat) -> NumFun K Y)) (un : UniqueChoice Nat Scalar) (uc : UniqueChoice Y Scalar) : IsIntegrable K Y L I (fn (x : Y) => u x * v x) :=
+  (exists_elim (H. h. exists_intro H (integral_is_same em complete w h (fn (x : Y) => eq_map2 (y. z. y * z) (power_undone em complete ex p a0 b0 e1 P0 Q0 pa qb (u0 x)) (second_power_undone em complete ex p a0 b0 e1 P0 Q0 pa qb (v0 x)))))
+    (weighted_product_integrable em complete ex p a0 b0 e1 w (fn (x : Y) => real_power_nonneg em ex p (u0 x) P0) (fn (x : Y) => real_power_nonneg em ex p (v0 x) Q0) ju jv cc un uc)) ;
+Schema holder_usual (H : Scalar) (h : IntegralIs K Y L I (fn (x : Y) => u x * v x) H) : H <= pw A a * pw B b :=
+  (holder_inequality em complete ex p a0 b0 e1 w (fn (x : Y) => real_power_nonneg em ex p (u0 x) P0) (fn (x : Y) => real_power_nonneg em ex p (v0 x) Q0) ju jv
+    (integral_is_same em complete w h (fn (x : Y) => eq_sym (eq_map2 (y. z. y * z) (power_undone em complete ex p a0 b0 e1 P0 Q0 pa qb (u0 x)) (second_power_undone em complete ex p a0 b0 e1 P0 Q0 pa qb (v0 x)))))) ;
+End ;
 End ;
 End ;
