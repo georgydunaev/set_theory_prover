@@ -723,6 +723,9 @@ functional_analysis/exponential_exists | An ordered field that is complete has a
 functional_analysis/real_powers | Powers with real exponents and the weighted mean
 functional_analysis/holder_inequality | The inequality of Hoelder for all exponents
 functional_analysis/exponent_norms | The norms of L^p for all p and their products
+functional_analysis/power_space | L^P of real functions as a normed space, for every P > 1
+functional_analysis/power_simple_dense | Simple functions are dense in L^P
+functional_analysis/power_space_dense | L^P has a dense sequence
 functional_analysis/young_for_kernels | The inequality of Young for integral operators
 functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
 functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
