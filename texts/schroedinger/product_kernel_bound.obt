@@ -24,7 +24,7 @@ let row s z := ((V (-_F z)) (rho s)) ;
 Schema heat_row_moves (h s : Scalar) (h0 : 0 <= h) (s0 : 0 < s) (z : Vec F) : (P h) (row s z) =_E row (h + s) z :=
   (eq_trans ((fst kh) h h0 (-_F z) (rho s)) (eq_map (v. (V (-_F z)) v) ((snd (snd kh)) h s h0 s0))) ;
 Schema heat_row_in_cone (s : Scalar) (s0 : 0 < s) (z : Vec F) : D (row s z) := ((snd (snd (snd kv))) (-_F z) (rho s) ((fst (snd kh)) s s0)) ;
-Schema later_time (a h k : Scalar) : h + (a + k * h) = a + (k + 1) * h := (calc h + (a + k * h) = a + (k + 1) * h by algebra) ;
+Schema next_row_time (a h k : Scalar) : h + (a + k * h) = a + (k + 1) * h := (calc h + (a + k * h) = a + (k + 1) * h by algebra) ;
 Schema time_to_end (s b : Scalar) : (s + b) - s = b := (calc (s + b) - s = b by algebra) ;
 Schema time_passed_on (a h k b : Scalar) : (a + k * h) + (h + b) = (a + (k + 1) * h) + b := (calc (a + k * h) + (h + b) = (a + (k + 1) * h) + b by algebra) ;
 Section (a h : Scalar) (a0 : 0 < a) (h0 : 0 <= h) ;
@@ -32,7 +32,7 @@ let moment n := (a + fnat K n * h) ;
 let orbit := (fn (n : Nat) => row (a + fnat K n * h) x) ;
 Schema moment_positive (n : Nat) : 0 < moment n := (flt_le_trans a0 (fle_eq (calc 0 + a = a by algebra) (calc fnat K n * h + a = a + fnat K n * h by algebra) (fle_add a (fmul_nonneg (sample_count_nonneg K n) h0)))) ;
 Schema heat_orbit_step (n : Nat) : orbit (succ n) =_E (P h) (orbit n) :=
-  (eq_sym (eq_trans (heat_row_moves kc kv kh yP x h0 (moment_positive kc kv kh yP x a0 h0 n) x) (eq_map (s. row s x) (later_time kc kv kh yP x a h (fnat K n))))) ;
+  (eq_sym (eq_trans (heat_row_moves kc kv kh yP x h0 (moment_positive kc kv kh yP x a0 h0 n) x) (eq_map (s. row s x) (next_row_time kc kv kh yP x a h (fnat K n))))) ;
 Section (N : Fun K E E) (y : Vec F) (t : Scalar) (B : (Pi (s : Scalar) -> Scalar)) (wt : IsWeightBelow K E (x. y. g x y) F V rho N t x y B) ;
 Schema weight_at (n : Nat) (b : Scalar) (b0 : 0 < b) (e : moment n + b = t) : g (N (orbit n)) (row b y) <= B (moment n) :=
   (transport (s. g (N (orbit n)) (row s y) <= B (moment n)) (eq_trans (eq_map (s. s - moment n) (eq_sym e)) (time_to_end kc kv kh yP x (moment n) b))
