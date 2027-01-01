@@ -33,7 +33,9 @@ struct
     val (cx, cq) = (S.in_ x S.closed_terms, S.in_ q S.closed_terms)
     val ny = S.in_ y S.object_names
     fun is_not u v = neg (eq u v)
-    (* |- u in pa_terms; hs: such theorems, and |- y in names, for the parts that are not opened *)
+    (* |- u in pa_terms, by one lemma for each symbol; hs: such theorems, and |- y in names, for the parts that are not opened. [WHY] The number of a formula
+       has its parts more than once in its definition, so a proof that opens all symbols takes minutes *)
+    val term_lemmas = ref [] : ((string * int) * thm) list ref
     fun term_of hs u = case List.find (fn h => element h = u) hs of
         SOME h => if left_side h = u andalso (case concl h of Node (_, _, [_, k]) => k = S.closed_terms | _ => false) then MKTDSArithmeticEquations.term_of h else h
       | NONE => (case u of
@@ -42,8 +44,16 @@ struct
         | Node ("pa_succ", _, [a]) => A.succ_term (term_of hs a)
         | Node ("pa_plus", _, [a, b]) => A.plus_term (term_of hs a) (term_of hs b)
         | Node ("pa_times", _, [a, b]) => A.times_term (term_of hs a) (term_of hs b)
-        | Node (_, [], _) => let val e = R.definition u in move (fn w => mem w A.terms) (sym e) (term_of hs (definiens e)) end
+        | Node (f, [], us) => List.foldl (fn (v, th) => allInE th (term_of hs v)) (MKTDSArithmeticLaws.renamed (term_lemma (f, length us))) us
         | _ => wrong "term_of")
+    and term_lemma (f, n) = case List.find (fn (k, _) => k = (f, n)) (!term_lemmas) of
+        SOME (_, th) => th
+      | NONE =>
+          let val xs = List.take (MKTDSProgramSteps.argument_names, n)
+              val e = R.definition (sy f (List.map Var xs))
+              val h = move (fn w => mem w A.terms) (sym e) (term_of (List.map (fn x => assume (mem (Var x) A.terms)) xs) (definiens e))
+              val th = List.foldr (fn (x, th) => allInI x A.terms th) h xs
+          in (term_lemmas := ((f, n), th) :: !term_lemmas; th) end
 
     (* ---- the instances of the theorems about the first move ---- *)
     val plain_names = [F.n_, F.u_, F.a_, F.b_, F.c_, PF.m_, PF.x_, PF.q_, PF.e_, PF.v_, PF.k_]
