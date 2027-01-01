@@ -8,7 +8,8 @@
 #   schroedinger_weak_equation   for smooth f the number <f, u(t)> has the derivative -<-L f, u(t)> - <f, V u(t)> at each t > 0
 #
 # In the last theorem f is any function of L^2 with second derivatives g(j) of L^2 in the directions j < r, as in ExtendsLaplacian (smooth_laplacian.obt); so all test functions are covered.
-# NOT proved here: the bound of |H u(t)| with 1/(e t) as in the thesis, and that the domain of H is the Sobolev space H^2.
+# The bound of |H u(t)| with 1/(e t) as in the thesis is schroedinger_sharp_domain (schroedinger_derivatives.obt). The domain of H is the domain of L, because V is bounded, and
+# laplacian_seen (fourier_laplacian.obt) says that this is the Sobolev space H^2.
 use "laplace_schroedinger.obt" ;
 use "heat_solution.obt" ;
 
