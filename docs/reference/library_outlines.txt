@@ -199,6 +199,7 @@ integration/refined_cover | Sets covered by finer and finer cells
 integration/exhaustion | Integrability by growing cut-offs
 integration/tonelli | The theorem of Tonelli
 integration/measurable_products | Products of measurable functions
+integration/measurable_exponential | The exponential of a measurable function
 integration/measurable_quotients | Quotients of measurable functions
 integration/square_integrable | Square-integrable functions
 integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
@@ -883,6 +884,7 @@ functional_analysis/form_from_differences | The derivatives at a point of a sum 
 functional_analysis/sharp_forms | Sharp bounds of these derivatives
 functional_analysis/differences_of_product | Differences of products, as sums over the orders of the steps
 functional_analysis/total_growth | How much a function changes, if its rate depends on the time
+functional_analysis/sampled_totals | The total of a rate as a limit of its sums
 functional_analysis/rate_totals | The total of a rate that is linear in the time, plus a given rate
 functional_analysis/mixed_differences | Differences of two maps with positive differences of each order
 functional_analysis/gap_of_maps | Such a map after two linear maps that are near
