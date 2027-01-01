@@ -6,7 +6,6 @@
 #   middle_moved    g(T(t - 2s) u'(s), v'(s)) = g(u'(t/2), v'(t/2))
 #   cut_near        the estimate of the error
 #   cuts_tend       the limit along s = (t/2)/2^k
-#   tends_by_halves F(k) tends to f, if |F(k) - f| <= C c/2^k
 # Orbits (IsOrbit): pair_difference.obt; the order of pairs (ordered_pairs): row_order.obt.
 use "../functional_analysis/halved_sequences.obt";
 use "row_order.obt";

@@ -44,27 +44,27 @@ open normed_signs K ;
 let Fn := (Pi (w : Vec W) -> Scalar) ;
 let Mono G := (IsAbsolutelyMonotone K W D G) ;
 let Scaled G := (IsScaledByConstants K W D F top g G) ;
-Schema square_over_growth (x : Scalar) (x0 : 0 < x) : 0 <= (x - 1) * (x - 1) * inv x := (fmul_nonneg (fsquare_nonneg K (x - 1)) (fst (finv_pos x0))) ;
+Schema square_over_growth (x : Scalar) (x0 : 0 < x) : 0 <= (x - 1) * (x - 1) * inv x := (fmul_nonneg fsquare_nonneg (fst (finv_pos x0))) ;
 Schema lower_numbers (x y a b q : Scalar) (e : y * x = 1) (f : a = x * b) : (q - b) + (x - 1) * (x - 1) * y * a = (x - 1) * a + (q - a) :=
   (eq_trans (eq_map (u. (q - u) + (x - 1) * (x - 1) * y * a) (calc b = 1 * b by algebra = y * x * b by sym e = y * (x * b) by algebra = y * a by sym f))
     (eq_trans (calc (q - y * a) + (x - 1) * (x - 1) * y * a = q + (x * (y * x) - (y * x + y * x)) * a by algebra) (eq_trans (eq_map (u. q + (x * u - (u + u)) * a) e) (calc q + (x * 1 - (1 + 1)) * a = (x - 1) * a + (q - a) by algebra)))) ;
 Schema growth_factor_positive (b : Scalar) (b0 : 0 <= b) : 0 < g b := (fst (hg b b0)) ;
 Schema lower_part (A : Fn) (a : Mono A) (e : Scaled A) (h : Vec W) (b : Scalar) (b0 : 0 <= b) (l : |h|_W <= b) : Mono (fn (w : Vec W) => (g b - 1) * A w + (A (w +_W h) - A w)) :=
-  (monotone_same K W D s z (fn (w : Vec W) => (A ((w -_W b \Scaling_W top) +_W (h +_W b \Scaling_W top)) - A (w -_W b \Scaling_W top)) + (g b - 1) * (g b - 1) * inv (g b) * A w) (fn (w : Vec W) => (g b - 1) * A w + (A (w +_W h) - A w))
+  (monotone_same s z
     (fn (w : Vec W) => (eq_trans (eq_map (y. (A y - A (w -_W b \Scaling_W top)) + (g b - 1) * (g b - 1) * inv (g b) * A w) (calc (w -_W b \Scaling_W top) +_W (h +_W b \Scaling_W top) =_W w +_W h by algebra))
-      (lower_numbers K W D s z F aF top g hg sF (g b) (inv (g b)) (A w) (A (w -_W b \Scaling_W top)) (A (w +_W h)) (finv_left K (g b) (fpos_ne_zero K (g b) (growth_factor_positive K W D s z F aF top g hg sF b b0))) (eq_trans (eq_map (y. A y) (calc w =_W (w -_W b \Scaling_W top) +_W b \Scaling_W top by algebra)) (e b b0 (w -_W b \Scaling_W top))))))
-    (monotone_added K W D s z (fn (w : Vec W) => A ((w -_W b \Scaling_W top) +_W (h +_W b \Scaling_W top)) - A (w -_W b \Scaling_W top)) (fn (w : Vec W) => (g b - 1) * (g b - 1) * inv (g b) * A w)
-      (monotone_shifted K W D s z (fn (w : Vec W) => A (w +_W (h +_W b \Scaling_W top)) - A w) (monotone_stepped K W D s z A a (h +_W b \Scaling_W top) ((snd (hg b b0)) h l)) (-_W (b \Scaling_W top)))
-      (monotone_scaled K W D s z ((g b - 1) * (g b - 1) * inv (g b)) (square_over_growth K W D s z F aF top g hg sF (g b) (growth_factor_positive K W D s z F aF top g hg sF b b0)) A a))) ;
+      (lower_numbers s z aF hg sF (finv_left (fpos_ne_zero (growth_factor_positive s z aF hg sF b0))) (eq_trans (eq_map (y. A y) (calc w =_W (w -_W b \Scaling_W top) +_W b \Scaling_W top by algebra)) (e b b0 (w -_W b \Scaling_W top))))))
+    (monotone_added s z
+      (monotone_shifted s z (monotone_stepped s z a ((snd (hg b b0)) h l)) (-_W (b \Scaling_W top)))
+      (monotone_scaled s z (square_over_growth s z aF hg sF (growth_factor_positive s z aF hg sF b0)) a))) ;
 Schema upper_part (A : Fn) (a : Mono A) (e : Scaled A) (h : Vec W) (b : Scalar) (b0 : 0 <= b) (l : |h|_W <= b) : Mono (fn (w : Vec W) => (g b - 1) * A w - (A (w +_W h) - A w)) :=
-  (monotone_same K W D s z (fn (w : Vec W) => A ((w +_W h) +_W (-_W h +_W b \Scaling_W top)) - A (w +_W h)) (fn (w : Vec W) => (g b - 1) * A w - (A (w +_W h) - A w))
+  (monotone_same s z
     (fn (w : Vec W) => (eq_trans (eq_map (y. y - A (w +_W h)) (eq_trans (eq_map (y. A y) (calc (w +_W h) +_W (-_W h +_W b \Scaling_W top) =_W w +_W b \Scaling_W top by algebra)) (e b b0 w))) (calc g b * A w - A (w +_W h) = (g b - 1) * A w - (A (w +_W h) - A w) by algebra)))
-    (monotone_shifted K W D s z (fn (w : Vec W) => A (w +_W (-_W h +_W b \Scaling_W top)) - A w) (monotone_stepped K W D s z A a (-_W h +_W b \Scaling_W top) ((snd (hg b b0)) (-_W h) (fle_trans (fle_of_eq (norm_neg h)) l))) h)) ;
+    (monotone_shifted s z (monotone_stepped s z a ((snd (hg b b0)) (-_W h) (fle_trans (fle_of_eq (norm_neg h)) l))) h)) ;
 Schema joined_numbers (x c f f' a a' : Scalar) : half * (((x - 1) * (c * f + a) + ((c * f' + a') - (c * f + a))) + ((x - 1) * (c * f - a) - ((c * f' - a') - (c * f - a)))) = c * (x - 1) * f + (a' - a) :=
   (eq_trans (eq_map (y. half * y) (calc ((x - 1) * (c * f + a) + ((c * f' + a') - (c * f + a))) + ((x - 1) * (c * f - a) - ((c * f' - a') - (c * f - a))) = (c * (x - 1) * f + (a' - a)) + (c * (x - 1) * f + (a' - a)) by algebra)) fhalf_double) ;
 Schema joined_numbers_below (x c f f' a a' : Scalar) : half * (((x - 1) * (c * f - a) + ((c * f' - a') - (c * f - a))) + ((x - 1) * (c * f + a) - ((c * f' + a') - (c * f + a)))) = c * (x - 1) * f - (a' - a) :=
   (eq_trans (eq_map (y. half * y) (calc ((x - 1) * (c * f - a) + ((c * f' - a') - (c * f - a))) + ((x - 1) * (c * f + a) - ((c * f' + a') - (c * f + a))) = (c * (x - 1) * f - (a' - a)) + (c * (x - 1) * f - (a' - a)) by algebra)) fhalf_double) ;
-Schema halves_monotone (A B : Fn) (a : Mono A) (b : Mono B) : Mono (fn (w : Vec W) => half * (A w + B w)) := (monotone_scaled K W D s z half (fst (fhalf_pos K)) (fn (w : Vec W) => A w + B w) (monotone_added K W D s z A B a b)) ;
+Schema halves_monotone (A B : Fn) (a : Mono A) (b : Mono B) : Mono (fn (w : Vec W) => half * (A w + B w)) := (monotone_scaled s z (fst (fhalf_pos K)) (monotone_added s z a b)) ;
 Section (c : (rel (ring K))) (G : (Pi (w : (el (vecs W))) -> (rel (ring K)))) (i : IsWithinTimes K W D F top g c G) ;
 let PlusG := (fn (w : Vec W) => c * F w + G w) ;
 let MinusG := (fn (w : Vec W) => c * F w - G w) ;
@@ -74,32 +74,32 @@ Section (h : (el (vecs W))) (b : (rel (ring K))) (b0 : (fle K (rzero (ring K)) b
 Schema step_scaled : Scaled (fn (w : Vec W) => G (w +_W h) - G w) :=
   (fn (b' : Scalar) (b0' : 0 <= b') (w : Vec W) => (eq_trans (eq_map2 (x. y. x - y) (eq_trans (eq_map (y. G y) (calc (w +_W b' \Scaling_W top) +_W h =_W (w +_W h) +_W b' \Scaling_W top by algebra)) ((snd i) b' b0' (w +_W h))) ((snd i) b' b0' w)) (calc g b' * G (w +_W h) - g b' * G w = g b' * (G (w +_W h) - G w) by algebra))) ;
 Schema step_within_above : Mono (fn (w : Vec W) => c * (g b - 1) * F w + (G (w +_W h) - G w)) :=
-  (monotone_same K W D s z (fn (w : Vec W) => half * (((g b - 1) * PlusG w + (PlusG (w +_W h) - PlusG w)) + ((g b - 1) * MinusG w - (MinusG (w +_W h) - MinusG w)))) (fn (w : Vec W) => c * (g b - 1) * F w + (G (w +_W h) - G w))
-    (fn (w : Vec W) => (joined_numbers K W D s z F aF top g hg sF (g b) c (F w) (F (w +_W h)) (G w) (G (w +_W h))))
-    (halves_monotone K W D s z F aF top g hg sF (fn (w : Vec W) => (g b - 1) * PlusG w + (PlusG (w +_W h) - PlusG w)) (fn (w : Vec W) => (g b - 1) * MinusG w - (MinusG (w +_W h) - MinusG w))
-      (lower_part K W D s z F aF top g hg sF PlusG (fst (fst i)) (upper_sum_scaled K W D s z F aF top g hg sF c G i) h b b0 l) (upper_part K W D s z F aF top g hg sF MinusG (snd (fst i)) (lower_sum_scaled K W D s z F aF top g hg sF c G i) h b b0 l))) ;
+  (monotone_same s z
+    (fn (w : Vec W) => (joined_numbers s z aF hg sF))
+    (halves_monotone s z aF hg sF
+      (lower_part s z aF hg sF (fst (fst i)) (upper_sum_scaled s z aF hg sF i) b0 l) (upper_part s z aF hg sF (snd (fst i)) (lower_sum_scaled s z aF hg sF i) b0 l))) ;
 Schema step_within_below : Mono (fn (w : Vec W) => c * (g b - 1) * F w - (G (w +_W h) - G w)) :=
-  (monotone_same K W D s z (fn (w : Vec W) => half * (((g b - 1) * MinusG w + (MinusG (w +_W h) - MinusG w)) + ((g b - 1) * PlusG w - (PlusG (w +_W h) - PlusG w)))) (fn (w : Vec W) => c * (g b - 1) * F w - (G (w +_W h) - G w))
-    (fn (w : Vec W) => (joined_numbers_below K W D s z F aF top g hg sF (g b) c (F w) (F (w +_W h)) (G w) (G (w +_W h))))
-    (halves_monotone K W D s z F aF top g hg sF (fn (w : Vec W) => (g b - 1) * MinusG w + (MinusG (w +_W h) - MinusG w)) (fn (w : Vec W) => (g b - 1) * PlusG w - (PlusG (w +_W h) - PlusG w))
-      (lower_part K W D s z F aF top g hg sF MinusG (snd (fst i)) (lower_sum_scaled K W D s z F aF top g hg sF c G i) h b b0 l) (upper_part K W D s z F aF top g hg sF PlusG (fst (fst i)) (upper_sum_scaled K W D s z F aF top g hg sF c G i) h b b0 l))) ;
+  (monotone_same s z
+    (fn (w : Vec W) => (joined_numbers_below s z aF hg sF))
+    (halves_monotone s z aF hg sF
+      (lower_part s z aF hg sF (snd (fst i)) (lower_sum_scaled s z aF hg sF i) b0 l) (upper_part s z aF hg sF (fst (fst i)) (upper_sum_scaled s z aF hg sF i) b0 l))) ;
 Schema within_step : IsWithinTimes K W D F top g (c * (g b - 1)) (fn (w : Vec W) => G (w +_W h) - G w) :=
-  (both (both (step_within_above K W D s z F aF top g hg sF c G i h b b0 l) (step_within_below K W D s z F aF top g hg sF c G i h b b0 l)) (step_scaled K W D s z F aF top g hg sF c G i h b b0 l)) ;
+  (both (both (step_within_above s z aF hg sF i b0 l) (step_within_below s z aF hg sF i b0 l)) (step_scaled s z aF hg sF i b0 l)) ;
 End ;
 Schema value_within (w : Vec W) : |G w| <= c * F w :=
-  (fabs_le (fle_of_sub (monotone_nonneg K W D s z MinusG (snd (fst i)) w)) (fle_of_sub (fle_trans (monotone_nonneg K W D s z PlusG (fst (fst i)) w) (fle_of_eq (calc c * F w + G w = c * F w - (-(G w)) by algebra))))) ;
+  (fabs_le (fle_of_sub (monotone_nonneg s z (snd (fst i)) w)) (fle_of_sub (fle_trans (monotone_nonneg s z (fst (fst i)) w) (fle_of_eq (calc c * F w + G w = c * F w - (-(G w)) by algebra))))) ;
 End ;
 Schema itself_within : IsWithinTimes K W D F top g 1 F :=
-  (both (both (monotone_same K W D s z (fn (w : Vec W) => F w + F w) (fn (w : Vec W) => 1 * F w + F w) (fn (w : Vec W) => (calc F w + F w = 1 * F w + F w by algebra)) (monotone_added K W D s z F F aF aF))
-    (monotone_same K W D s z (fn (w : Vec W) => 0) (fn (w : Vec W) => 1 * F w - F w) (fn (w : Vec W) => (calc 0 = 1 * F w - F w by algebra)) (fn (b : Vec W) (k : Nat) => (positive_of_zero (vecs W) (additive (ring K)) D (fn (x : Scalar) => 0 <= x) s (fle_refl 0) k)))) sF) ;
+  (both (both (monotone_same s z (fn (w : Vec W) => (calc F w + F w = 1 * F w + F w by algebra)) (monotone_added s z aF aF))
+    (monotone_same K W D s z (fn (w : Vec W) => 0) (fn (w : Vec W) => 1 * F w - F w) (fn (w : Vec W) => (calc 0 = 1 * F w - F w by algebra)) (fn (b : Vec W) (k : Nat) => (positive_of_zero s (fle_refl 0))))) sF) ;
 Section (hs : (Pi (k : Nat) -> (el (vecs W)))) ;
 let prod n := (productBelow K W (fn (k : Nat) => g (|hs k|_W) - 1) n) ;
 Schema differences_within (n : Nat) : (Forall (c : Scalar) (G : Fn) (i : IsWithinTimes K W D F top g c G) -> IsWithinTimes K W D F top g (c * prod n) (differencesAlong K W hs n G)) :=
   (nat_rec (n. (Forall (c : Scalar) (G : Fn) (i : IsWithinTimes K W D F top g c G) -> IsWithinTimes K W D F top g (c * prod n) (differencesAlong K W hs n G)))
     (fn (c : Scalar) (G : Fn) (i : IsWithinTimes K W D F top g c G) => (transport (y. IsWithinTimes K W D F top g y G) (calc c = c * 1 by algebra) i))
     (n. f. (fn (c : Scalar) (G : Fn) (i : IsWithinTimes K W D F top g c G) => (transport (y. IsWithinTimes K W D F top g y (differencesAlong K W hs n (fn (w : Vec W) => G (w +_W hs n) - G w))) (calc c * (g (|hs n|_W) - 1) * prod n = c * (prod n * (g (|hs n|_W) - 1)) by algebra)
-      (f (c * (g (|hs n|_W) - 1)) (fn (w : Vec W) => G (w +_W hs n) - G w) (within_step K W D s z F aF top g hg sF c G i (hs n) (|hs n|_W) (norm_nonneg (hs n)) (fle_refl (|hs n|_W))))))) n) ;
+      (f (c * (g (|hs n|_W) - 1)) (fn (w : Vec W) => G (w +_W hs n) - G w) (within_step s z aF hg sF i (norm_nonneg (hs n)) (fle_refl (|hs n|_W))))))) n) ;
 Schema sharp_difference_bound (n : Nat) (w : Vec W) : |(differencesAlong K W hs n F) w| <= prod n * F w :=
-  (fle_trans (value_within K W D s z F aF top g hg sF (1 * prod n) (differencesAlong K W hs n F) ((differences_within K W D s z F aF top g hg sF hs n) 1 F (itself_within K W D s z F aF top g hg sF)) w) (fle_of_eq (calc 1 * prod n * F w = prod n * F w by algebra))) ;
+  (fle_trans (value_within s z aF hg sF ((differences_within s z aF hg sF hs n) 1 F (itself_within s z aF hg sF))) (fle_of_eq (calc 1 * prod n * F w = prod n * F w by algebra))) ;
 End ;
 End ;
