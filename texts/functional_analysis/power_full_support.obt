@@ -28,11 +28,11 @@ let Bump := (fn (f : NumFun K (Vec E)) => IsBump K E f) ;
 let J := (powerIntegral K I n) ;
 let w := (power_integral K I (line_integral_laws em K complete I v) n) ;
 Schema nonzero_when_near (s t : Scalar) (l : |s - t| < t) : s ≠ 0 :=
-  (fn (e : s = 0) => flt_not_le l (fle_trans (fle_abs K t) (fle_of_eq (eq_trans Scalar (|t|) (| -t|) (|s - t|) (eq_sym Scalar (| -t|) (|t|) (fabs_neg K t)) (eq_map (z. |z|) (calc -t = 0 - t by algebra = s - t by eq_sym e)))))) ;
+  (fn (e : s = 0) => flt_not_le l (fle_trans fle_abs (fle_of_eq (eq_trans (eq_sym (fabs_neg t)) (eq_map (z. |z|) (calc -t = 0 - t by algebra = s - t by eq_sym e)))))) ;
 Schema power_full_support (cc : CountableChoice (Pi (k : Nat) -> NumFun K (Vec E))) : HasFullSupport K E J :=
   (fn (u : NumFun K (Vec E)) (b : Bump u) (u0 : (Forall (x : Vec E) -> 0 <= u x)) (a : Vec E) (p : 0 < u a) => or_elim
-    (l. false_elim (exists_elim (r. h. ball_not_null em K complete I v n cc (fn (x : Vec E) => u x ≠ 0) (nonneg_integral_zero em K complete (Vec E) Bump J w cc u u0
-        (transport (z. IntegralIs K (Vec E) Bump J u z) (fle_antisym l (simple_nonneg K (Vec E) Bump J w u b u0)) (integral_is_simple em K complete (Vec E) Bump J w u b)))
+    (l. false_elim (exists_elim (r. h. ball_not_null em K complete I v n cc (fn (x : Vec E) => u x ≠ 0) (nonneg_integral_zero em complete w cc u0
+        (transport (z. IntegralIs K (Vec E) Bump J u z) (fle_antisym l (simple_nonneg w b u0)) (integral_is_simple em complete w b)))
         a (half * r) (fhalf_of_pos (fst h)) (fn (x : Vec E) (k : |x -_E a|_E <= half * r) => nonzero_when_near em K complete I v n (u x) (u a) ((snd h) x (fle_lt_trans k (fhalf_less (fst h)))))) ((bump_continuous_map b) a (u a) p)))
     (l. l) (fle_or_lt (J u) 0)) ;
 End ;

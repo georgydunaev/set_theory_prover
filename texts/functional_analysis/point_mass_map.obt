@@ -30,7 +30,7 @@ let peak n := (spotAt K E (fnat K (succ n)) a) ;
 Schema mark_at_point : mark a = 1 := ((fst (im a)) refl) ;
 Schema peak_at_point (n : Nat) : (peak n) a = 1 :=
   (spot_one (fnat_succ_pos K n) (calc fnat K (succ n) * |a -_E a|_E = fnat K (succ n) * 0 by self_distance = 0 by algebra <= 1 by fst (fzero_lt_one K))) ;
-Schema peak_within_one (n : Nat) (x : Vec E) : |(peak n) x| <= 1 := (fle_trans (fle_of_eq (fabs_of_nonneg (plateau_nonneg K E 1 (fnat K (succ n) \Scaling_E (x +_E (-_E a)))))) (plateau_le_one K E 1 (fnat K (succ n) \Scaling_E (x +_E (-_E a))))) ;
+Schema peak_within_one (n : Nat) (x : Vec E) : |(peak n) x| <= 1 := (fle_trans (fle_of_eq (fabs_of_nonneg plateau_nonneg)) (plateau_le_one 1 (fnat K (succ n) \Scaling_E (x +_E (-_E a))))) ;
 Schema peaks_end (x : Vec E) (o : Not (x =_E a)) : TendsTo K (fn (n : Nat) => (peak n) x) 0 :=
   (tends_eventually (eventually_map (n. l. spots_end K E (fn (i : Nat) => a) n zero x (|x -_E a|_E) (fle_trans (fle_of_eq (eq_sym (eq_trans (eq_map (z. |z|) (calc freciprocal K n - 0 = freciprocal K n by algebra)) (fabs_of_nonneg (fst (freciprocal_pos K n)))))) l) fle_refl)
     ((reciprocals_tend em complete) (half * |x -_E a|_E) (fhalf_of_pos (apart_pos o))))) ;
@@ -78,7 +78,7 @@ Schema mass_map_exists (us : UniqueChoice (el V') (el V)) : (Exists (S : (Pi (y 
   (us (fn (y : el V') (z : el V) => (Forall (x : Vec E) -> IsMeasureValue K E mark (mu y) ((ev z) x))) (fn (y : el V') => exists_elim (p. i. exists_elim (z. e. exists_intro z
       (both (fn (x : Vec E) => transport (r. IsMeasureValue K E mark (mu y) r) (eq_sym (e x)) i)
         (fn (z' : el V) (i' : (Forall (x : Vec E) -> IsMeasureValue K E mark (mu y) ((ev z') x))) => element_by_values em complete cc un uc cn cv sv sm h (fn (x : Vec E) => eq_trans (mass_unique em complete cc un uc cn cv im (i' x) i) (eq_sym (e x))))))
-      ((snd (snd (fst sv))) (fn (x : Vec E) => p) (both (constant_continuous K E (fieldNormed K) p) (exists_intro (|p|) (fn (x : Vec E) => fle_refl)))))
+      ((snd (snd (fst sv))) (fn (x : Vec E) => p) (both constant_continuous (exists_intro (|p|) (fn (x : Vec E) => fle_refl)))))
     (mass_exists em complete cc un uc cn cv im ((fst (snd (fst sm))) y)))) ;
 Section (S : (Pi (y : el V') -> el V)) (s : IsPointMass em K complete E cc un uc cn cv V m ev V' m' mu vl vl' sv sm B h a mark im S) ;
 Schema mass_map_linear : IsLinearToFunctions K E V m ev V' m' mu B S :=
@@ -95,7 +95,7 @@ Schema mass_map_extends : IsExtendedBy K E J Zero V ev V' mu S :=
   (fn (f : NumFun K (Vec E)) (A : Scalar) (i : IntegralIs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) J f A) (y : el V') (d : HasDensity K E J (mu y) f) => exists_intro (fn (x : Vec E) => False)
     (both (null_empty w) (fn (x : Vec E) (o : Not False) => mass_of_density em complete cc un uc cn cv im w null i d (s y x)))) ;
 Schema nothing_is_bounded_kernel : IsBoundedKernel K E E (fn (x y : Vec E) => 0) 0 :=
-  (both (both (fn (x : Vec E) => constant_continuous K E (fieldNormed K) 0) (fn (y : Vec E) => constant_continuous K E (fieldNormed K) 0)) (fn (x y : Vec E) => fle_of_eq (fabs_of_nonneg fle_refl))) ;
+  (both (both (fn (x : Vec E) => constant_continuous) (fn (y : Vec E) => constant_continuous K E (fieldNormed K) 0)) (fn (x y : Vec E) => fle_of_eq (fabs_of_nonneg fle_refl))) ;
 Schema zero_kernel_of_zero : IsKernelOf K E J Zero (fn (x y : Vec E) => 0) :=
   (fn (f : NumFun K (Vec E)) (A : Scalar) (i : IntegralIs K (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) J f A) => exists_intro (fn (x : Vec E) => False)
     (both (null_empty w) (fn (x : Vec E) (o : Not False) => integral_is_same em complete w (integral_of_zero_function em complete w) (fn (y : Vec E) => (calc 0 = 0 * f y by algebra))))) ;
@@ -103,7 +103,7 @@ Schema mass_map_at_point (d : el V') (at_point : (Forall (f : NumFun K (Vec E)) 
 Schema mass_map_not_weak (full : HasFullSupport K E J) (zorn : ZornLaw (GraphOn K (pairsOf K V' m'))) (up : UniqueChoice (SumPairs V' V') Scalar) (ud : UniqueChoice (Vec E) (el V')) (uf : UniqueChoice (NumFun K (Vec E)) Scalar)
   (c : IsWeaklyContinuousMap K E V m ev V' m' mu B S) : False :=
   (exists_elim (delta. p. (fn (g : Both (Both (IsBoundedKernel K E E (fn (x y : Vec E) => (ev (S (delta y))) x) 1) (IsKernelMap K E V m ev V' m' mu B S (fn (x y : Vec E) => (ev (S (delta y))) x))) (IsKernelOf K E J Zero (fn (x y : Vec E) => (ev (S (delta y))) x))) =>
-      flt_not_le (fzero_lt_one K) (fle_of_eq (eq_trans (eq_sym (mass_map_at_point s w null (p a) a)) (kernel_unique em complete cc un uc cn cv w full uf (fst (fst g)) (nothing_is_bounded_kernel s w null) (snd g) (zero_kernel_of_zero s w null) a a))))
+      flt_not_le fzero_lt_one (fle_of_eq (eq_trans (eq_sym (mass_map_at_point s w null (p a) a)) (kernel_unique em complete cc un uc cn cv w full uf (fst (fst g)) (nothing_is_bounded_kernel s w null) (snd g) (zero_kernel_of_zero s w null) a a))))
       (extension_has_kernel em complete cc un uc cn cv vl vl' sv sm h w p zorn up uf (mass_map_linear s) (mass_map_below s) c (mass_map_extends s w null)))
     (point_elements em complete cc un uc cn cv vl vl' sv sm h ud)) ;
 End ;
