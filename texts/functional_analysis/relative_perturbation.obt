@@ -17,7 +17,7 @@ use "model_maps.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema half_strictly_below : half < 1 := (flt_eq gzero_left fhalf_and_half (flt_add half (fhalf_pos K))) ;
+Schema half_below_a_number : half < 1 := (flt_eq gzero_left fhalf_and_half (flt_add half (fhalf_pos K))) ;
 Schema square_step_numbers (x z c h : Scalar) (c0 : 0 <= h * c) : x + (h * h) * z <= h * c + (x + (h * h) * z) := (fle_trans (fle_of_eq (calc x + (h * h) * z = 0 + (x + (h * h) * z) by algebra)) (fle_add_both c0 (fle_refl (x + (h * h) * z)))) ;
 Schema small_part_numbers (x z y b h w : Scalar) (x0 : 0 <= x) (l : y <= half * z + b * x) (hb : (h * h) * b <= half) (o : x + (h * h) * z <= w) : (h * h) * y <= half * w :=
   (fle_trans (fmul_le (fsquare_nonneg h) l) (fle_trans (fle_of_eq (calc (h * h) * (half * z + b * x) = ((h * h) * b) * x + half * ((h * h) * z) by algebra))
@@ -62,7 +62,7 @@ Schema step_rest_multiples (G H : Relation E) (l : IsGraphSubspace E G) (k : IsG
         (eq_trans relative_step_multiple (eq_map (p. c \Scaling p) (snd (snd a3))))))
       a2)) a1)) a)) ;
 Schema step_rest_near (G H : Relation E) (a : AccretiveGraph E G) (b h : Real) (h0 : 0_R <=_R h) (o : SquaresBounded E G H (fhalf Reals) b) (hb : (h *_R h) *_R b <=_R fhalf Reals) : NearIdentity E (StepRest E G H h) (fhalf Reals) :=
-  (both (both (fst (fhalf_pos Reals)) half_strictly_below) (fn (w v : Vec) (q : (StepRest E G H h) w v) =>
+  (both (both (fst (fhalf_pos Reals)) half_below_a_number) (fn (w v : Vec) (q : (StepRest E G H h) w v) =>
     (exists_elim (x. a1. (exists_elim (z. a2. (exists_elim (y. a3.
       (fle_trans (fle_of_eq (eq_trans (eq_map (p. dsq E w p) (eq_sym (snd (snd a3)))) (eq_trans (eq_map (p. sqnorm p) (calc w - (w + complex h \Scaling y) = - (complex h \Scaling y) by algebra)) (eq_trans (square_neg (complex h \Scaling y)) (square_real_multiple h y)))))
         (small_part_numbers Reals (sqnorm x) (sqnorm z) (sqnorm y) b h (sqnorm w) (square_nonneg x) (o x z y (fst (fst a3)) (snd (fst a3))) hb

@@ -15,11 +15,11 @@ open normed_signs K ;
 # Example: U = V = the function 1 on [0, 1] and 0 elsewhere on the line, W(x) = x on [0, 1], 2 - x on [1, 2] and 0 elsewhere. Counterexample: the same with W = U.
 abbrevFm IsConvolution (J : (Pi (f : NumFun K (Vec F)) -> Scalar)) (U V W : NumFun K (Vec F)) :=
   (Forall (x : Vec F) -> (IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => (IsBump K F f)) J (fn (z : Vec F) => U z * V (x +_F (-_F z))) (W x))) ;
-Schema reflected_continuous (V : NumFun K (Vec F)) (c : IsContinuousMap K F (fieldNormed K) V) (x : Vec F) : IsContinuousMap K F (fieldNormed K) (fn (z : Vec F) => V (x +_F (-_F z))) :=
+Schema turned_curve_continuous (V : NumFun K (Vec F)) (c : IsContinuousMap K F (fieldNormed K) V) (x : Vec F) : IsContinuousMap K F (fieldNormed K) (fn (z : Vec F) => V (x +_F (-_F z))) :=
   (fn (a : Vec F) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. hd. (norm_within_intro (fst hd) (fn (y : Vec F) (l : |y -_F a|_F < d) =>
       ((snd hd) (x +_F (-_F y)) (flt_eq (eq_trans (eq_sym norm_neg) (norm_eq (calc -_F (y -_F a) =_F (x +_F (-_F y)) -_F (x +_F (-_F a)) by algebra))) refl l)))))
     (c (x +_F (-_F a)) e e0))) ;
-Schema four_regrouped (a b c e : Scalar) : (a * b) * (c * e) = (a * c) * (b * e) := (calc (a * b) * (c * e) = (a * c) * (b * e) by algebra) ;
+Schema four_terms_regrouped (a b c e : Scalar) : (a * b) * (c * e) = (a * c) * (b * e) := (calc (a * b) * (c * e) = (a * c) * (b * e) by algebra) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d)
@@ -32,7 +32,7 @@ let Total f R := (IntegralIs K Scalar Bump I f R) ;
 let laws := (line_integral_laws em K complete I v) ;
 Schema two_bells_at (a b s A B x z : Scalar) (a0 : 0 <= a) (b0 : 0 <= b) (s0 : 0 <= s) (e : s * (a + b) = b) :
     ((inv A * inv B) * (bell K d (s * a)) x) * (bell K d (a + b)) (z + (-(s * x))) = (gaussWeight K d A a) z * (gaussWeight K d B b) (x + (-z)) :=
-  (eq_sym (eq_trans (four_regrouped (fieldNormed K))
+  (eq_sym (eq_trans (four_terms_regrouped (fieldNormed K))
     (eq_trans (eq_map (r. (inv A * inv B) * r) (bells_combine i z x a0 b0 s0 e))
       (calc (inv A * inv B) * ((bell K d (a + b)) (z + (-(s * x))) * (bell K d (s * a)) x) = ((inv A * inv B) * (bell K d (s * a)) x) * (bell K d (a + b)) (z + (-(s * x))) by algebra)))) ;
 Schema total_value (x : Scalar) (a b s A B D M : Scalar) (a0 : 0 < a) (b0 : 0 < b) (s0 : 0 <= s) (e : s * (a + b) = b) (jA : Total (bell K d a) A) (jB : Total (bell K d b) B) (jD : Total (bell K d (a + b)) D) (jM : Total (bell K d (s * a)) M)
@@ -64,8 +64,8 @@ let OnPairs := (fn (f : NumFun K Pt) => (IsBump K Product f)) ;
 let Iter := (fn (f : NumFun K Pt) => (iterated K (Vec F) Scalar J I f)) ;
 let left x := (fn (z : Vec F) => U z * V (x +_F (-_F z))) ;
 let right y := (fn (z : Scalar) => u z * v (y + (-z))) ;
-Schema left_continuous (x : Vec F) : IsContinuousMap K F Line (left x) := (fn (a : Vec F) => (times_continuous (Uc a) ((reflected_continuous Vc x) a))) ;
-Schema right_continuous (y : Scalar) : IsContinuousMap K Line Line (right y) := (fn (a : Scalar) => (times_continuous (uc a) ((reflected_continuous vc y) a))) ;
+Schema left_continuous (x : Vec F) : IsContinuousMap K F Line (left x) := (fn (a : Vec F) => (times_continuous (Uc a) ((turned_curve_continuous Vc x) a))) ;
+Schema right_continuous (y : Scalar) : IsContinuousMap K Line Line (right y) := (fn (a : Scalar) => (times_continuous (uc a) ((turned_curve_continuous vc y) a))) ;
 Schema factors_convolved (x : Vec F) (y : Scalar) : (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (left x) (fst z) * (right y) (snd z)) (w y * W' x)) :=
   (weight_on_pairs em complete SJ SI cc un uf uq (fn (z : Vec F) => fmul_nonneg (U0 z) (V0 (x +_F (-_F z)))) (fn (z : Scalar) => fmul_nonneg (u0 z) (v0 (y + (-z)))) (first x) (line y)
     (continuous_first_measurable em K complete F Line J SJ I SI cc un uf uq (left x) (left_continuous em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x) (CU * CV) (fn (z : Vec F) => product_abs_below (Ub z) (Vb (x +_F (-_F z)))))
@@ -73,7 +73,7 @@ Schema factors_convolved (x : Vec F) (y : Scalar) : (IntegralIs K Pt OnPairs Ite
 Schema convolved_in_order (x : Vec F) (y : Scalar) : (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (U (fst z) * u (snd z)) * (V (x +_F (-_F (fst z))) * v (y + (-(snd z))))) (W' x * w y)) :=
   (transport (r. (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (U (fst z) * u (snd z)) * (V (x +_F (-_F (fst z))) * v (y + (-(snd z))))) r)) (rmul_comm (w y) (W' x))
     (integral_is_same em complete (bump_product SJ SI) (factors_convolved em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x y)
-      (fn (z : Pt) => four_regrouped F (U (fst z)) (V (x +_F (-_F (fst z)))) (u (snd z)) (v (y + (-(snd z))))))) ;
+      (fn (z : Pt) => four_terms_regrouped F (U (fst z)) (V (x +_F (-_F (fst z)))) (u (snd z)) (v (y + (-(snd z))))))) ;
 Schema first_part_of_difference (x z : Pt) : fst (gadd (vecs Product) x (gneg (vecs Product) z)) =_F (fst x) +_F (-_F (fst z)) := refl ;
 Schema second_part_of_difference (x z : Pt) : snd (gadd (vecs Product) x (gneg (vecs Product) z)) = (snd x) + (-(snd z)) := refl ;
 Section (P Q R : NumFun K (XYPairs (el (vecs F)) (rel (ring K)))) (p1 : (Forall (p : Pt) -> U (fst p) * u (snd p) = P p)) (p2 : (Forall (p : Pt) -> V (fst p) * v (snd p) = Q p)) (p3 : (Forall (p : Pt) -> W' (fst p) * w (snd p) = R p)) ;
