@@ -4,6 +4,8 @@ Which texts belong to the format and what they mean: `docs/reference/syntaxes/mk
 libraries (`docs/reference/LIBRARIES.md`); `library.mktds` belongs to the system itself. Tests: `tests/mktds_pedestal.ML` (accepted and refused texts), `tests/test_mktds_theory_files.py` (libraries and
 definitions), `tests/test_file_syntaxes.py` (the grammar).
 
+- `[WHY]` `mktds_syntax.ML` reads names, formulas, definitions and statements, and proves nothing; this file reads the proofs, and needs the search of `by` for that. So the first
+  file can be translated into a theory file (`tools/sml_to_obt.py`; `test_statements_of_mktds` in `tests/test_sml_to_obt.py` compares the two), without the searches, which the translator refuses.
 - `[WHY]` There are two ways to write a proof, and they can be mixed. A step `n = rule ...;` is one use of a rule: the file then shows what the pedestal checks. Until 31 December 2026 it was the only way, and
   the induction on elements took 70 such steps. A proof in blocks (`fix`, `assume`, `have`, `obtain`, `show`, ...) says what is proved and from what, and `by` finds the uses of the rules (`mktds_reasons.ML`); the
   same proof has 15 lines. The words are those of mathematical texts. The language is MKTDS's own: the readers of the other systems are not joined with it.

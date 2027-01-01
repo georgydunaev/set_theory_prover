@@ -116,6 +116,12 @@ struct
   fun order (a, b) = if a < b then LESS else if b < a then GREATER else EQUAL
   fun sign_of p = case order p of LESS => "<" | EQUAL => "=" | GREATER => ">"
 
+  (* a record whose type is known only below its pattern; a table; division *)
+  fun names_of l = List.map (fn {name, ...} => name) (List.filter (fn {row, ...} : place => row > 0) l)
+  val table : string list Array.array = Array.array (5, [])
+  fun put n s = Array.update (table, n mod 5, s :: Array.sub (table, n mod 5))
+  fun remainders n = [n div 7, n mod 7, Int.max (n, 9), Int.min (9, n)]
+
   fun lines () =
     [ numbers (flat (List.foldl (fn (x, t) => insert (op <) x t) Leaf [5, 2, 8, 2, 9, 1])),
       number (evenNumber (Next (After (Next (After Zero))))),
@@ -142,6 +148,10 @@ struct
       truth (String.isSubstring "bc" "abcd"), truth (String.isSubstring "bd" "abcd"), said (fn () => numbers (List.take ([1, 2, 3], 2) @ List.drop ([1, 2, 3], 2))),
       number (1 PLUS 2 * 3), "a" THEN "b" THEN "c", ((raise Again "x") handle Wrong s => s ^ "y" | _ => "z"), number (total (Two (Known 3, Two (Known 4, Known 5)))),
       String.concatWith " " (!entries), String.concat (List.map sign_of [(1, 2), (2, 2), (3, 2)]), String.concatWith "," (String.tokens Char.isSpace "  a b  c"),
-      truth (CharVector.all Char.isDigit "12"), truth (CharVector.exists Char.isDigit "ab") ]
+      truth (CharVector.all Char.isDigit "12"), truth (CharVector.exists Char.isDigit "ab"),
+      String.concat (names_of [{row = 1, column = 2, name = "p"}, {row = 0, column = 2, name = "q"}]),
+      said (fn () => (List.app (fn n => put n (number n)) [3, 8, 4, 13]; String.concat (Array.sub (table, 3)))), said (fn () => String.concat (Array.sub (table, 5))),
+      said (fn () => numbers (List.concat (List.map remainders [0, 6, 7, 50, 1000]))), said (fn () => number (seven mod 0)), truth (ListPair.allEq (op =) ([1], [1, 2])),
+      said (fn () => number (CharVector.foldl (fn (c, n) => (31 * n + Char.ord c) mod 1024) 0 "isSet")) ]
   fun main (_ : string) = String.concatWith "\n" (lines ())
 end;
