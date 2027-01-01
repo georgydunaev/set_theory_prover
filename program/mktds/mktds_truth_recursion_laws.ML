@@ -1,27 +1,21 @@
-(* program/mktds/mktds_truth_recursion_laws.ML: the programs that the steps of the recursion along a formula are made of. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md. *)
-use "mktds/mktds_truth_recursion_steps_statements.ML";
+(* program/mktds/mktds_truth_recursion_laws.ML: the programs that the steps of the recursion along a formula are made of, in one place. Untrusted: every
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_parts.ML";
 use "mktds/mktds_truth_recursion_parts_codes.ML";
-use "mktds/mktds_truth_recursion_tables.ML";
+use "mktds/mktds_truth_recursion_steps.ML";
+use "mktds/mktds_truth_recursion_steps_bounded.ML";
+use "mktds/mktds_truth_recursion_tables_levels.ML";
 structure MKTDSTruthLaws =
 struct
   local
-    structure RS = MKTDSTruthRecursionStatements
-    structure ST = MKTDSTruthStepStatements
-    val assume = MKTDSPedestal.assume
+    structure B = MKTDSTruthStepBounded
+    structure S = MKTDSTruthSteps
+    structure T = MKTDSLevelTables
   in
-    val value_of_variable = assume RS.value_of_variable
-    val value_of_zero = assume RS.value_of_zero
-    val value_of_next = assume RS.value_of_next
-    val value_of_sum = assume ST.value_of_sum
-    val value_of_product = assume ST.value_of_product
-    val decision_of_equation = assume ST.decision_of_equation
-    val decision_of_falsity = assume RS.decision_of_falsity
-    val decision_of_implication = assume ST.decision_of_implication
-    val decision_of_bounded_all = assume ST.decision_of_bounded_all
-    val table_without_quantifier = assume RS.table_without_quantifier
-    val table_of_some = assume RS.table_of_some
-    val table_of_all = assume RS.table_of_all
+    val (value_of_variable, value_of_zero, value_of_next) = (S.value_of_variable, S.value_of_zero, S.value_of_next)
+    val (value_of_sum, value_of_product) = (S.value_of_sum, S.value_of_product)
+    val (decision_of_equation, decision_of_falsity, decision_of_implication) = (S.decision_of_equation, S.decision_of_falsity, S.decision_of_implication)
+    val decision_of_bounded_all = B.decision_of_bounded_all
+    val (table_without_quantifier, table_of_some, table_of_all) = (T.table_without_quantifier, T.table_of_some, T.table_of_all)
   end
 end;
