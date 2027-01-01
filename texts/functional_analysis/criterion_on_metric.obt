@@ -5,8 +5,8 @@
 #
 # How to read the names (J is an integral on a class L of functions: IsTestBase, HasDensityOn, IsFullOn in densities_on_metric.obt; the spaces V and V': kernel_maps_on_metric.obt):
 #   IsKernelFor T k          (T f)(x) is the integral of k(x, y) f(y) in y, for all x outside of a null set
-#   ExtendsTo T S            (S mu)(x) = (T f)(x) outside of a null set, if mu has the density f
-#   IsNormBelow T C          |T f| <= C times the integral of |f| outside of a null set
+#   IsExtensionTo T S            (S mu)(x) = (T f)(x) outside of a null set, if mu has the density f
+#   IsNormFromL1Below T C          |T f| <= C times the integral of |f| outside of a null set
 # Main statements:
 #   metric_extension_of_kernel, metric_kernel_of_extension   the two directions of the criterion, with the same bound C
 #   norm_below_kernel, kernel_below_norm      |k| <= C implies |T| <= C; and |T| <= c implies |k(x, y)| <= c for all x and y, if J has full support
@@ -28,13 +28,13 @@ abbrevFm IsKernelFor (k : (Pi (x y : X) -> Scalar)) := (Forall (f : NumFun K X) 
 # If the measure y has the integrable density f, then (S y)(x) = (T f)(x) for all x outside of a null set.
 # Example: (T f)(x) = the integral of f, and (S mu)(x) = mu(1).
 # Counterexample: the same T with S = 0.
-abbrevFm ExtendsTo (V : AbelianGroup) (ev : (Pi (x : el V) -> NumFun K X)) (V' : AbelianGroup) (mu : (Pi (y : el V') (f : NumFun K X) -> rel (ring K))) (S : (Pi (y : el V') -> el V)) :=
+abbrevFm IsExtensionTo (V : AbelianGroup) (ev : (Pi (x : el V) -> NumFun K X)) (V' : AbelianGroup) (mu : (Pi (y : el V') (f : NumFun K X) -> rel (ring K))) (S : (Pi (y : el V') -> el V)) :=
   (Forall (f : NumFun K X) (A : Scalar) (a : Has f A) (y : el V') (e : HasDensityOn K X d L J (mu y) f) -> (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L J N)
     (Forall (x : X) (o : Not (N x)) -> (ev (S y)) x = (T f) x))) ;
 # |(T f)(x)| <= C times the integral of |f| for all x outside of a null set: the norm of T from L^1 to L^infinity is at most C.
 # Example: (T f)(x) = the integral of f, with C = 1.
 # Counterexample: the same with C = 1/2, if J is the integral on R.
-abbrevFm IsNormBelow (C : Scalar) := (Forall (f : NumFun K X) (A H : Scalar) (a : Has f A) (h : Has (fn (x : X) => |f x|) H) -> (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L J N)
+abbrevFm IsNormFromL1Below (C : Scalar) := (Forall (f : NumFun K X) (A H : Scalar) (a : Has f A) (h : Has (fn (x : X) => |f x|) H) -> (Exists (N : (Pi (x : X) -> prop)) * Both (IsNull K X L J N)
   (Forall (x : X) (o : Not (N x)) -> |(T f) x| <= C * H))) ;
 End ;
 
@@ -43,7 +43,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X :
   (L : (Pi (f : NumFun K X) -> prop)) (base : IsTestBase K X d L) (J : (Pi (f : NumFun K X) -> rel (ring K))) (w : IsSimpleIntegral K X L J) (T : (Pi (f : NumFun K X) -> NumFun K X)) ;
 open normed_signs K ;
 let Has f R := (IntegralIs K X L J f R) ;
-Schema norm_below_kernel (k : (Pi (x y : X) -> Scalar)) (C : Scalar) (b : (Forall (x y : X) -> |(k x) y| <= C)) (t : IsKernelFor K X d L J T k) : IsNormBelow K X d L J T C :=
+Schema norm_below_kernel (k : (Pi (x y : X) -> Scalar)) (C : Scalar) (b : (Forall (x y : X) -> |(k x) y| <= C)) (t : IsKernelFor K X d L J T k) : IsNormFromL1Below K X d L J T C :=
   (fn (f : NumFun K X) (A H : Scalar) (a : Has f A) (h : Has (fn (x : X) => |f x|) H) => exists_elim (N. n. exists_intro N (both (fst n) (fn (x : X) (o : Not (N x)) =>
     exists_elim (G. g. fle_trans (snd g) (integral_is_monotone em complete w (fst g) (integral_is_multiple em complete w C h)
         (fn (y : X) => (calc |(k x) y * f y| = |f y * (k x) y| by algebra <= C * |f y| by product_below_multiple (fieldNormed K) (b x y)))))
@@ -68,7 +68,7 @@ Section (k : (Pi (x y : X) -> rel (ring K))) (C : rel (ring K)) (q : IsKernelOn 
 Schema multiple_kernel_on (s : Scalar) : IsKernelOn K X d (fn (x y : X) => s * (k x) y) (|s| * C) :=
   (both (both (fn (x : X) => fst (multiple_test em complete m0 cv s (row_test_on q x))) (fn (y : X) => fst (multiple_test em complete m0 cv s (column_test_on q y))))
     (fn (x y : X) => (calc |s * (k x) y| = |s| * |(k x) y| by fabs_mul <= |s| * C by fmul_le fabs_nonneg ((snd q) x y)))) ;
-Schema signed_part_below (s : Scalar) (s1 : |s| <= 1) (c : Scalar) (l : IsNormBelow K X d L J T c) (x y : X) : s * (k x) y <= c :=
+Schema signed_part_below (s : Scalar) (s1 : |s| <= 1) (c : Scalar) (l : IsNormFromL1Below K X d L J T c) (x y : X) : s * (k x) y <= c :=
   (kernel_below_at_all em K complete X d m0 cv cc un uc L base J w T full uf (fn (x y : X) => s * (k x) y) (|s| * C) (multiple_kernel_on em complete m0 cv cc un uc base w full uf q t s) c (fn (u : NumFun K X) (b : L u) (u0 : (Forall (x : X) -> 0 <= u x)) =>
       (fn (j : Has u (J u)) => exists_elim (N. n. exists_elim (N'. n'. exists_intro (fn (x : X) => Or (N x) (N' x)) (both (null_or w (fst n) (fst n'))
           (fn (x : X) (o : Not (Or (N x) (N' x))) (R : Scalar) (r : Has (fn (y : X) => s * (k x) y * u y) R) =>
@@ -78,7 +78,7 @@ Schema signed_part_below (s : Scalar) (s1 : |s| <= 1) (c : Scalar) (l : IsNormBe
           (l u (J u) (J u) j (integral_is_same em complete w j (fn (x : X) => eq_sym (fabs_of_nonneg (u0 x)))))) (t u (J u) j))
       (integral_is_simple em complete w b)) x y) ;
 # With full support the bound of the operator is a bound of the kernel, so that the norm of T is the supremum of |k|.
-Schema kernel_below_norm (c : Scalar) (l : IsNormBelow K X d L J T c) (x y : X) : |(k x) y| <= c :=
+Schema kernel_below_norm (c : Scalar) (l : IsNormFromL1Below K X d L J T c) (x y : X) : |(k x) y| <= c :=
   (fabs_le (calc (k x) y = 1 * (k x) y by algebra <= c by signed_part_below em complete m0 cv cc un uc base w full uf q t (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))) l x y)
     (calc -((k x) y) = (-1) * (k x) y by algebra <= c by signed_part_below em complete m0 cv cc un uc base w full uf q t (fle_of_eq (eq_trans (fabs_neg 1) (fabs_of_nonneg (fst (fzero_lt_one K))))) l x y)) ;
 Section (k' : (Pi (x y : X) -> rel (ring K))) (C' : rel (ring K)) (q' : IsKernelOn K X d k' C') (t' : IsKernelFor K X d L J T k') ;
@@ -109,13 +109,13 @@ Section (S : (Pi (y : el V') -> el V)) (k : (Pi (x y : X) -> rel (ring K))) (C :
 # for a measure y with the density f the number (S y)(x) is the integral of k(x, .) f
 Schema row_of_density (f : NumFun K X) (y : el V') (e : HasDensityOn K X d L J (mu y) f) (x : X) : Has (fn (z : X) => (k x) z * f z) ((ev (S y)) x) :=
   (transport (z. IntegralIs K X L J (fn (z : X) => (k x) z * f z) z) (eq_sym (s y x)) (e (k x) (row_test_on q x))) ;
-Schema extends_by_kernel (t : IsKernelFor K X d L J T k) : ExtendsTo K X d L J T V ev V' mu S :=
+Schema extends_by_kernel (t : IsKernelFor K X d L J T k) : IsExtensionTo K X d L J T V ev V' mu S :=
   (fn (f : NumFun K X) (A : Scalar) (a : Has f A) (y : el V') (e : HasDensityOn K X d L J (mu y) f) => exists_elim (N. n. exists_intro N (both (fst n) (fn (x : X) (o : Not (N x)) =>
     integral_determined em complete w (row_of_density em complete m0 cv cc un uc base w T vl vl' sv sm q s e x) ((snd n) x o)))) (t f A a)) ;
 Schema element_of_density (uf : UniqueChoice (NumFun K X) Scalar) (f : NumFun K X) (A : Scalar) (a : Has f A) : (Exists (y : el V') * HasDensityOn K X d L J (mu y) f) :=
   (exists_elim (M. n. exists_elim (y. e. exists_intro y (fn (u : NumFun K X) (b : IsTestOn K X d u) => transport (z. IntegralIs K X L J (fn (x : X) => u x * f x) z) (eq_sym (e u b)) ((snd n) u b)))
     ((snd (snd (fst sm))) M (fst n))) (signed_density_on em complete m0 cv cc un uc base w uf a)) ;
-Schema kernel_by_extension (uf : UniqueChoice (NumFun K X) Scalar) (t : ExtendsTo K X d L J T V ev V' mu S) : IsKernelFor K X d L J T k :=
+Schema kernel_by_extension (uf : UniqueChoice (NumFun K X) Scalar) (t : IsExtensionTo K X d L J T V ev V' mu S) : IsKernelFor K X d L J T k :=
   (fn (f : NumFun K X) (A : Scalar) (a : Has f A) => exists_elim (y. e. exists_elim (N. n. exists_intro N (both (fst n) (fn (x : X) (o : Not (N x)) =>
     transport (z. IntegralIs K X L J (fn (z : X) => (k x) z * f z) z) ((snd n) x o) (row_of_density em complete m0 cv cc un uc base w T vl vl' sv sm q s e x)))) (t f A a y e))
     (element_of_density em complete m0 cv cc un uc base w T vl vl' sv sm q s uf a)) ;
@@ -125,7 +125,7 @@ End ;
 # Example: (T f)(x) = the integral of f, with C = 1.
 # Counterexample: the same with C = 1/2, if J is the integral on R.
 let KernelWith C := (Exists (k : (Pi (x y : X) -> Scalar)) * Both (IsKernelOn K X d k C) (IsKernelFor K X d L J T k)) ;
-let ExtensionWith C := (Exists (S : (Pi (y : el V') -> el V)) * Both (Both (IsLinearMapOn K X d V m ev V' m' mu S) (IsMapBelowOn K X d V m ev V' m' mu S C)) (Both (IsWeaklyContinuousOn K X d V m ev V' m' mu S) (ExtendsTo K X d L J T V ev V' mu S))) ;
+let ExtensionWith C := (Exists (S : (Pi (y : el V') -> el V)) * Both (Both (IsLinearMapOn K X d V m ev V' m' mu S) (IsMapBelowOn K X d V m ev V' m' mu S C)) (Both (IsWeaklyContinuousOn K X d V m ev V' m' mu S) (IsExtensionTo K X d L J T V ev V' mu S))) ;
 Section (C : (rel (ring K))) ;
 Schema metric_extension_of_kernel (points : (Pi (j : Nat) -> X)) (dense : IsDenseOn K X d points) (us : UniqueChoice (el V') (el V)) (t : KernelWith C) : ExtensionWith C :=
   (exists_elim (k. a. exists_elim (S. b. exists_intro S (both (both (snd (fst b)) (fst (snd b))) (both (snd (snd b)) (extends_by_kernel em complete m0 cv cc un uc base w vl vl' sv sm (fst a) (fst (fst b)) (snd a)))))
@@ -138,7 +138,7 @@ End ;
 let kern S delta := (fn (x y : X) => (ev (S (delta y))) x) ;
 Section (delta : (Pi (a : X) -> el V')) (at_points : (Forall (a : X) (f : NumFun K X) (b : IsTestOn K X d f) -> Id (rel (ring K)) ((mu (delta a)) f) (f a)))
   (zorn : ZornLaw (GraphOn K (pairsOf K V' m'))) (up : UniqueChoice (SumPairs V' V') (rel (ring K))) (uf : UniqueChoice (NumFun K X) (rel (ring K))) ;
-Schema kernel_in_extension (S : (Pi (y : el V') -> el V)) (C : Scalar) (l : IsLinearMapOn K X d V m ev V' m' mu S) (b : IsMapBelowOn K X d V m ev V' m' mu S C) (c : IsWeaklyContinuousOn K X d V m ev V' m' mu S) (t : ExtendsTo K X d L J T V ev V' mu S)
+Schema kernel_in_extension (S : (Pi (y : el V') -> el V)) (C : Scalar) (l : IsLinearMapOn K X d V m ev V' m' mu S) (b : IsMapBelowOn K X d V m ev V' m' mu S C) (c : IsWeaklyContinuousOn K X d V m ev V' m' mu S) (t : IsExtensionTo K X d L J T V ev V' mu S)
   : Both (Both (IsKernelOn K X d (kern S delta) C) (IsKernelMapOn K X d V m ev V' m' mu S (kern S delta))) (IsKernelFor K X d L J T (kern S delta)) :=
   ((fn (g : Both (IsKernelOn K X d (kern S delta) C) (IsKernelMapOn K X d V m ev V' m' mu S (kern S delta))) => both g (kernel_by_extension em complete m0 cv cc un uc base w vl vl' sv sm (fst g) (snd g) uf t))
     (kernel_of_map_on em complete m0 cv cc un uc vl vl' sv sm at_points zorn up l c b)) ;

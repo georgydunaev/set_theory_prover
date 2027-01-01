@@ -58,7 +58,7 @@ Schema continuous_by_sequences (f : NumFun K X) (h : (Forall (u : (Pi (n : Nat) 
 Schema constant_test (c : Scalar) : Test (fn (x : X) => c) :=
   (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) => tends_constant c)) (exists_intro (|c|) (fn (x : X) => fle_refl))) ;
 Schema same_test (f g : NumFun K X) (b : Test f) (e : (Forall (x : X) -> f x = g x)) : Test g :=
-  (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) => transport (z. TendsTo K (fn (n : Nat) => g (u n)) z) (e a) (tends_near K (fn (n : Nat) => f (u n)) (fn (n : Nat) => g (u n)) (f a) (along_sequence (fst b) m l) (fn (n : Nat) => e (u n)))))
+  (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) => transport (z. TendsTo K (fn (n : Nat) => g (u n)) z) (e a) (tends_near (along_sequence (fst b) m l) (fn (n : Nat) => e (u n)))))
     (exists_elim (D. h. exists_intro D (fn (x : X) => transport (z. |z| <= D) (e x) (h x))) (snd b))) ;
 Schema sum_test (f g : NumFun K X) (b : Test f) (c : Test g) : Test (fn (x : X) => f x + g x) :=
   (both (continuous_by_sequences em complete m cv (fn (u : (Pi (n : Nat) -> X)) (a : X) (l : MetricLimit K X d u a) => tends_sum (along_sequence (fst b) m l) (along_sequence (fst c) m l)))
@@ -93,7 +93,7 @@ Section (M : (Pi (f : NumFun K X) -> rel (ring K))) (w : IsMeasureOn K X d M) ;
 Schema measure_sum (f g : NumFun K X) (b : Test f) (c : Test g) : M (fn (x : X) => f x + g x) = M f + M g := (snd ((fst (snd (fst w))) f g b c)) ;
 Schema measure_multiple (c : Scalar) (f : NumFun K X) (b : Test f) : M (fn (x : X) => c * f x) = c * M f := (snd ((snd (snd (fst w))) c f b)) ;
 Schema measure_same (f g : NumFun K X) (b : Test f) (e : (Forall (x : X) -> f x = g x)) : M f = M g := (snd ((snd (fst (fst w))) f g b e)) ;
-Schema measure_integral (f : NumFun K X) (b : Test f) : IntegralIs K X (fn (f : NumFun K X) => IsTestOn K X d f) M f (M f) := (integral_is_simple em K complete X (fn (f : NumFun K X) => IsTestOn K X d f) M w f b) ;
+Schema measure_integral (f : NumFun K X) (b : Test f) : IntegralIs K X (fn (f : NumFun K X) => IsTestOn K X d f) M f (M f) := (integral_is_simple em complete w b) ;
 Schema multiple_of_total (D : Scalar) : IntegralIs K X (fn (f : NumFun K X) => IsTestOn K X d f) M (fn (x : X) => D * 1) (D * M (fn (x : X) => 1)) :=
   (integral_is_multiple em complete w D (measure_integral em complete m cv cc un uc w (constant_test em complete m cv 1))) ;
 Schema measure_bounded (f : NumFun K X) (b : Test f) (D : Scalar) (l : (Forall (x : X) -> |f x| <= D)) : |M f| <= D * M (fn (x : X) => 1) :=

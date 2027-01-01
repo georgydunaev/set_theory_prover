@@ -65,27 +65,27 @@ Schema cluster_of_late (A : Part) (c : Compact A) (u : (Pi (n : Nat) -> X)) (l :
 Schema union_compact (A B : Part) (c : Compact A) (c' : Compact B) : Compact (fn (x : X) => Or (A x) (B x)) :=
   (fn (u : (Pi (n : Nat) -> X)) (i : (Forall (n : Nat) -> Or (A (u n)) (B (u n)))) => or_elim
     (l. exists_elim (a. n. exists_intro a (both (or_left (fst n)) (snd n))) (cluster_of_late em complete m cv c l))
-    (o. exists_elim (a. n. exists_intro a (both (or_right (fst n)) (snd n))) (cluster_of_late em complete m cv c' (fn (N : Nat) => by_contradiction em (Exists (k : Nat) * B (u (nadd N k))) (o'. o (fn (N' : Nat) => by_contradiction em (Exists (k : Nat) * A (u (nadd N' k))) (o''.
+    (o. exists_elim (a. n. exists_intro a (both (or_right (fst n)) (snd n))) (cluster_of_late em complete m cv c' (fn (N : Nat) => by_contradiction em (Exists (k : Nat) * B (u (nadd N k))) (o'. o (fn (N' : Nat) => by_contradiction em (o''.
       or_elim (p. o'' (exists_intro N (transport (z. A (u z)) (nadd_comm N N') p))) (p. o' (exists_intro N' p)) (i (nadd N N'))))))))
     (em (Forall (N : Nat) -> (Exists (k : Nat) * A (u (nadd N k)))))) ;
 Schema smaller_ball_compact (x y : X) (r s : Scalar) (c : Compact (fn (z : X) => (d x) z <= r)) (l : (d x) y + s <= r) : Compact (fn (z : X) => (d y) z <= s) :=
   (fn (u : (Pi (n : Nat) -> X)) (i : (Forall (n : Nat) -> (d y) (u n) <= s)) => exists_elim (a. n. exists_intro a (both
-      (below_by_small K ((d y) a) s 1 (fst (fzero_lt_one K)) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (k. p. (calc (d y) a <= (d y) (u (nadd zero k)) + (d (u (nadd zero k))) a by (snd (snd m)) y (u (nadd zero k)) a <= s + e by fle_add_both (i (nadd zero k)) p = s + e * 1 by algebra)) ((snd n) e e0 zero)))
+      (below_by_small (fst (fzero_lt_one K)) (fn (e : Scalar) (e0 : 0 < e) => exists_elim (k. p. (calc (d y) a <= (d y) (u (nadd zero k)) + (d (u (nadd zero k))) a by (snd (snd m)) y (u (nadd zero k)) a <= s + e by fle_add_both (i (nadd zero k)) p = s + e * 1 by algebra)) ((snd n) e e0 zero)))
       (snd n)))
     (c u (fn (n : Nat) => fle_trans ((snd (snd m)) x y (u n)) (fle_trans (fle_add_both (fle_refl ((d x) y)) (i n)) l)))) ;
 # ---- the functions with compact support ----
 Section (f : NumFun K X) (s : HasCompactSupport K X d f) ;
-Schema far_values (o : Not (Exists (D : Scalar) * (Forall (x : X) -> |f x| <= D))) (A : Part) (z : (Forall (x : X) (o : Not (A x)) -> f x = 0)) (n : Nat) : (Exists (x : X) * Both (A x) (fnat K n <= |f x|)) :=
+Schema values_in_support (o : Not (Exists (D : Scalar) * (Forall (x : X) -> |f x| <= D))) (A : Part) (z : (Forall (x : X) (o : Not (A x)) -> f x = 0)) (n : Nat) : (Exists (x : X) * Both (A x) (fnat K n <= |f x|)) :=
   (by_contradiction em (o'. o (exists_intro (fnat K n) (fn (x : X) => or_elim (h. h) (h. false_elim (or_elim (a. o' (exists_intro x (both a (fst h))))
       (a. flt_not_le h (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (z x a)) (fabs_of_nonneg (fle_refl 0)))) fnat_nonneg)) (em (A x)))) (fle_or_lt (|f x|) (fnat K n)))))) ;
 Schema bounded_at_cluster (a : X) (u : (Pi (n : Nat) -> X)) (n : OftenNear u a) (l : (Forall (n : Nat) -> fnat K n <= |f (u n)|)) : False :=
   (exists_elim (r. q. exists_elim (N. h. exists_elim (k. p. flt_not_le h
         (calc fnat K N <= fnat K (nadd N k) by fnat_le_sum <= |f (u (nadd N k))| by l (nadd N k) = |(f (u (nadd N k)) - f a) + f a| by algebra <= |f (u (nadd N k)) - f a| + |f a| by fabs_triangle
           <= 1 + |f a| by fle_add_both ((snd q) (u (nadd N k)) (fle_trans (fle_of_eq ((fst (snd m)) a (u (nadd N k)))) p)) fle_refl)) (n r (fst q) N))
-      (archimedean em (mkCompleteOrderedField K complete) (1 + |f a|))) ((fst s) a 1 (fzero_lt_one K))) ;
+      (archimedean em (mkCompleteOrderedField K complete) (1 + |f a|))) ((fst s) a 1 fzero_lt_one)) ;
 Schema compact_support_bounded : IsTestOn K X d f :=
   (both (fst s) (by_contradiction em (o. exists_elim (A. c. exists_elim (u. q. exists_elim (a. n. bounded_at_cluster em complete m cv s (snd n) (fn (n : Nat) => snd (q n))) ((fst c) u (fn (n : Nat) => fst (q n))))
-    (cv (fn (n : Nat) (x : X) => Both (A x) (fnat K n <= |f x|)) (fn (n : Nat) => far_values em complete m cv s o (snd c) n))) (snd s)))) ;
+    (cv (fn (n : Nat) (x : X) => Both (A x) (fnat K n <= |f x|)) (fn (n : Nat) => values_in_support em complete m cv s o (snd c) n))) (snd s)))) ;
 Schema times_compact_support (g : NumFun K X) (b : IsTestOn K X d g) : Supp (fn (x : X) => g x * f x) :=
   (both (fst (product_test em complete m cv b (compact_support_bounded em complete m cv s))) (exists_elim (A. c. exists_intro A (both (fst c) (fn (x : X) (o : Not (A x)) => eq_trans (eq_map (z. g x * z) ((snd c) x o)) (calc g x * 0 = 0 by algebra)))) (snd s))) ;
 Schema sum_compact_support (g : NumFun K X) (t : Supp g) : Supp (fn (x : X) => f x + g x) :=
@@ -100,7 +100,7 @@ Schema joined_support (s : (Pi (j : Nat) -> NumFun K X)) (c : (Forall (j : Nat) 
   (nat_rec (n. Supp (joinedSpots K X d s n)) (same_compact_support em complete m cv (zero_compact_support em complete m cv) (fn (x : X) => (calc 0 = 1 - 1 by algebra)))
     (n. h. same_compact_support em complete m cv (sum_compact_support em complete m cv h (times_compact_support em complete m cv (c n)
         (same_test em K complete X d m cv (fn (x : X) => 1 - (joinedSpots K X d s n) x) (fn (x : X) => spotRemainder K (fn (j : Nat) => (s j) x) n) (difference_test em complete m cv (constant_test em complete m cv 1) (compact_support_bounded em complete m cv h))
-          (fn (x : X) => less_twice K (spotRemainder K (fn (j : Nat) => (s j) x) n)))))
+          (fn (x : X) => less_twice))))
       (fn (x : X) => eq_sym (joined_next (spotRemainder K (fn (j : Nat) => (s j) x) n) ((s n) x)))) n) ;
 # ---- a spot in a compact ball ----
 let IsSpotAt a r f := (Both (Both (Supp f) (Forall (x : X) -> Both (0 <= f x) (f x <= 1))) (Forall (c : Compact (fn (z : X) => (d a) z <= r)) (x : X) (l : (d a) x <= half * r) -> f x = 1)) ;
@@ -135,16 +135,16 @@ let joinedTwice F n := (bothJoined K X d F n) ;
 Schema joined_good (s : Funs) (h : (Forall (j : Nat) -> Good (s j))) (n : Nat) : Good (joinedSpots K X d s n) :=
   (both (joined_support em complete m cv (fn (j : Nat) => fst (h j)) n) (fn (x : X) => both (joined_from_zero d (fn (j : Nat) => snd (h j)) n x) (joined_to_one d (fn (j : Nat) => snd (h j)) n x))) ;
 Schema twice_good (F : (Pi (j : Nat) -> Funs)) (h : (Forall (j i : Nat) -> Good ((F j) i))) (n : Nat) : Good (joinedTwice F n) :=
-  (joined_good em K complete X d m cv cc b dense loc (fn (j : Nat) => joinedSpots K X d (F j) n) (fn (j : Nat) => joined_good em K complete X d m cv cc b dense loc (F j) (h j) n) n) ;
+  (joined_good em complete m cv cc dense loc (fn (j : Nat) => joined_good em complete m cv cc dense loc (h j))) ;
 Schema twice_is_one (F : (Pi (j : Nat) -> Funs)) (x : X) (j i n k k' : Nat) (e : ((F j) i) x = 1) (q : Id Nat n (nadd (succ j) k)) (q' : Id Nat n (nadd (succ i) k')) : (joinedTwice F n) x = 1 :=
-  (joined_from em K complete X d m cv cc b dense loc (fn (j : Nat) => joinedSpots K X d (F j) n) x j k n (joined_from em K complete X d m cv cc b dense loc (F j) x i k' n e q') q) ;
+  (joined_from em complete m cv cc dense loc (joined_from em complete m cv cc dense loc e q') q) ;
 Schema twice_tends (F : (Pi (j : Nat) -> Funs)) (x : X) (j i : Nat) (o : ((F j) i) x = 1) : TendsTo K (fn (n : Nat) => (joinedTwice F n) x) 1 :=
-  (tends_to_later_one K (fn (n : Nat) => (joinedTwice F n) x) (nadd (succ j) (succ i)) (fn (k : Nat) => twice_is_one em K complete X d m cv cc b dense loc F x j i (nadd (nadd (succ j) (succ i)) k) (nadd (succ i) k) (nadd (succ j) k) o
+  (tends_to_later_one K (fn (n : Nat) => (joinedTwice F n) x) (nadd (succ j) (succ i)) (fn (k : Nat) => twice_is_one em complete m cv cc dense loc o
     (nadd_assoc (succ j) (succ i) k) (eq_trans (eq_map (z. nadd z k) (nadd_comm (succ j) (succ i))) (nadd_assoc (succ i) (succ j) k)))) ;
 Schema compact_support_exhausts : (Exists (e : Funs) * Both (Forall (n : Nat) -> Good (e n)) (Forall (x : X) -> TendsTo K (fn (n : Nat) => (e n) x) 1)) :=
-  (exists_elim (F. q. exists_intro (fn (n : Nat) => joinedTwice F n) (both (fn (n : Nat) => twice_good em K complete X d m cv cc b dense loc F (fn (j i : Nat) => fst (q j i)) n)
-      (fn (x : X) => exists_elim (j. h. exists_elim (i. o. twice_tends em K complete X d m cv cc b dense loc F x j i o) h) (some_spot_is_one em complete m cv cc dense loc q x))))
-    (cc (fn (j : Nat) (s : Funs) => (Forall (i : Nat) -> IsSpotAt (b j) (freciprocal K i) (s i))) (fn (j : Nat) => spots_for_centre em K complete X d m cv cc b dense loc j))) ;
+  (exists_elim (F. q. exists_intro (fn (n : Nat) => joinedTwice F n) (both (fn (n : Nat) => twice_good em complete m cv cc dense loc (fn (j i : Nat) => fst (q j i)))
+      (fn (x : X) => exists_elim (j. h. exists_elim (i. o. twice_tends em complete m cv cc dense loc o) h) (some_spot_is_one em complete m cv cc dense loc q x))))
+    (cc (fn (j : Nat) (s : Funs) => (Forall (i : Nat) -> IsSpotAt (b j) (freciprocal K i) (s i))) (fn (j : Nat) => spots_for_centre em complete m cv cc dense loc))) ;
 Schema compact_support_is_base : IsTestBase K X d (fn (f : NumFun K X) => HasCompactSupport K X d f) :=
   (both (fn (u : NumFun K X) (s : Supp u) => compact_support_bounded em complete m cv s) (both (fn (g u : NumFun K X) (t : IsTestOn K X d g) (s : Supp u) => times_compact_support em complete m cv s t)
     (exists_elim (e. q. exists_intro e (both (fn (n : Nat) => fst ((fst q) n)) (snd q))) (compact_support_exhausts em complete m cv cc dense loc)))) ;

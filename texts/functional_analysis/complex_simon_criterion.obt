@@ -1,7 +1,7 @@
 # texts/functional_analysis/complex_simon_criterion.obt
 # Simon's criterion for complex kernels (B. Simon, Schroedinger semigroups, Theorem A.1.3; chapter 1 of the author's thesis on Schroedinger operators, #19): a complex operator on the
 # integrable functions has a bounded kernel that is continuous in each variable if and only if it extends to the measures, with the same bound.
-# For real functions: simon_criterion.obt.
+# For real functions: simon_criterion.obt. On metric spaces that are not normed: complex_criterion_on_metric.obt.
 #
 # A complex linear operator is given by its values T f + i T' f on the real functions f, with two real operators T and T'. Its kernel is k + i l, and its extension to the real signed
 # measures y is S y + i S' y. All bounds are bounds of squares: |a + i b|^2 = a^2 + b^2.
