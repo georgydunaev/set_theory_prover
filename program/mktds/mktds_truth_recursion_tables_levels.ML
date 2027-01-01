@@ -2,7 +2,8 @@
    formula c: for a formula without a first quantifier, and for "for some y, d" and "for all y, d" from the table for d. Untrusted: every theorem is a value of
    MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_tables_along.ML";
-use "mktds/mktds_truth_recursion_steps_tools.ML";
+use "mktds/mktds_truth_recursion_steps_levels.ML";
+use "mktds/mktds_truth_recursion_steps_quantifiers.ML";
 use "mktds/mktds_truth_recursion_parts.ML";
 structure MKTDSLevelTables =
 struct
@@ -19,6 +20,8 @@ struct
     structure R = MKTDSExtensionTruth
     structure RS = MKTDSTruthRecursionStatements
     structure S = MKTDSSigmaTruth
+    structure SL = MKTDSTruthStepLevels
+    structure SQ = MKTDSTruthStepQuantifiers
     structure Sy = MKTDSSymbolPrograms
     structure TE = MKTDSTreeEncodings
     structure Tools = MKTDSTruthStepTools
@@ -29,16 +32,7 @@ struct
     val (V_n1, V_v1, V_e1) = (V "n1", V "v1", V "e1")
     val [hn1, hv1, he1] = List.map assume [mem (Var V_n1) W.omega, mem (Var V_v1) trees, mem (Var V_e1) trees]
     val n1 = element hn1
-    fun exactly q th = if concl th = q then th else raise MKTDS "level_tables: not the statement"
-    (* [UNFINISHED] the theorems of the part "steps" that are not proved yet, as assumptions *)
-    structure ST =
-    struct
-      local structure X = MKTDSTruthStepStatements in
-        val (sigma_at_zero, pi_at_zero) = (assume X.sigma_at_zero, assume X.pi_at_zero)
-        val (sigma_without_some, pi_without_all) = (assume X.sigma_without_some, assume X.pi_without_all)
-        val (sigma_of_some, pi_of_all) = (assume X.sigma_of_some, assume X.pi_of_all)
-      end
-    end
+    fun exactly q th = if concl th = q andalso null (hyps th) then th else raise MKTDS "level_tables: not the statement"
   in
     (* ---- the programs for one level ----
        A rule has a result for each input, and its result w has the property q w under the condition c; facts gives the premises of the rule from |- c.
@@ -72,7 +66,7 @@ struct
        The inputs typed, with the trees ts as parts of the input q, have g, c with its quotation, and b: a proof for c, if c is bounded.
        start: the entry 0; formula: |- g, b in trees, |- c is an expression, |- if c is bounded, b is its proof *)
     type formula = {tg : thm, hc : thm, tb : thm, if_b : thm}
-    val (zero_sigma, zero_pi) = (ST.sigma_at_zero, ST.pi_at_zero)
+    val (zero_sigma, zero_pi) = (SL.sigma_at_zero, SL.pi_at_zero)
     fun start inputs premises given ({tg, hc, tb, if_b} : formula) =
       let val (g, c, b) = (element tg, element hc, element tb)
       in members (zero_sigma, fn rule1 => members (zero_pi, fn rule2 =>
@@ -137,7 +131,7 @@ struct
         val (typed, ts, q) = ([tg, ec, tu, tv, tb], tg :: formula_trees ec @ [tu, tv, tb], tuple [g, quoted c, u, v, b])
         val formula = formula_of c ec
         val inputs = (typed, ts, q)
-        val table_ = members (ST.sigma_without_some, fn rule1 => members (ST.pi_without_all, fn rule2 =>
+        val table_ = members (SL.sigma_without_some, fn rule1 => members (SL.pi_without_all, fn rule2 =>
               along_tables inputs premises (numbered, levels_of g c) (start inputs premises numbered formula)
                 (continued inputs premises (numbered, NONE) formula (sigma_passing formula (tu, by_u, no_some) rule1,
                   pi_passing formula (tv, by_v, no_all) rule2))))
@@ -179,10 +173,10 @@ struct
     val table_of_some = table_with RS.table_of_some (R.exists, "all", L.clash sets (L.all_formula (R.exists y d)))
           (fn hc => fn formula => fn other => fn (rule1, rule2) =>
              (quantified (L.sigma, S.sigma_truth, P.sigma_after_some, "sigma") hc rule1, pi_passing formula other rule2))
-          (ST.sigma_of_some, ST.pi_without_all)
+          (SQ.sigma_of_some, SL.pi_without_all)
     val table_of_all = table_with RS.table_of_all (A.forall, "some", L.clash sets (L.some_formula (A.forall y d)))
           (fn hc => fn formula => fn other => fn (rule1, rule2) =>
              (sigma_passing formula other rule1, quantified (L.pi, S.pi_truth, P.pi_after_all, "pi") hc rule2))
-          (ST.sigma_without_some, ST.pi_of_all)
+          (SL.sigma_without_some, SQ.pi_of_all)
   end
 end;
