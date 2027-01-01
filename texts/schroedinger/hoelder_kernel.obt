@@ -4,6 +4,7 @@
 #
 #   power_below_line          x^al <= s^al + b (x - s) for a number b > 0 and all x >= 0, if s > 0: the tangent of the concave function x^al
 #   hoelder_kernel_bound      |k_t(w, y) - k_t(z, y)| <= t e^(Mt) L (C dist(w, z))^al (1 + |y| + r (h/2 + t/(4h)))^al g_t(0 - y) for each h > 0
+#   hoelder_kernel_sharp      the same with the constant of the thesis: the last power is (1 + |y|/2 + r (pi sqrt(2)/8) t^(1/2))^al
 #   hoelder_kernel_weighted   |k_t(w, .) - k_t(z, .)|_b <= t e^(Mt) L (C dist(w, z))^al N in the weighted norm, N the number of weighted_space.obt
 #
 # [WHY] concave_kernel.obt and concave_weighted.obt prove these bounds for any modulus G with lines above it. Here G(u) = L u^al, and the line comes from x^al s^(1 - al) <= al x + (1 - al) s.
@@ -101,6 +102,16 @@ Schema hoelder_kernel_bound (c0 : 0 < C1 * dist z2 z1) (hh : Scalar) (hh0 : 0 < 
     |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= t * inv (dm t) * (Lh * pwr (C1 * dist z2 z1) al * pwr (mean t hh (|y|_F)) al) * (gauss t) (less (gzero (vecs F)) y) :=
   (transport (z. |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= t * inv (dm t) * z * (gauss t) (less (gzero (vecs F)) y)) (modulus_of_product em ex po Lh0 al0 al1 (fst c0) (fst (mean_positive em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' pz pw ex po Lh0 al0 al1 dn lv la y t0 hh0)))
     (reduced_kernel_modulus em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw (fn (u : Scalar) => om u) C1 (fn (p1 p2 : Scalar) (l : p1 <= p2) => modulus_increases em ex po Lh0 al0 al1 l) (fn (z w : Om) => fle_trans (lv z w) (fle_of_eq (eq_sym (modulus_at em ex po Lh0 al0 al1 (dn z w))))) la c0 hh hh0 t t0 y (modulus_has_line em ex po Lh0 al0 al1 (fmul_pos c0 (mean_positive em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' pz pw ex po Lh0 al0 al1 dn lv la t0 hh0))))) ;
+let sharp_mean kk1 c8 h8 := (1 + (kk1 + fnat K r * (half * (c8 * h8)))) ;
+Schema sharp_mean_positive (y : Vec F) (c8 h8 : Scalar) (c80 : 0 <= c8) (h80 : 0 <= h8) : 0 < sharp_mean (half * |y|_F) c8 h8 :=
+  (flt_le_trans (fzero_lt_one K) (fle_add_nonneg (fadd_nonneg (fmul_nonneg (fst (fhalf_pos K)) norm_nonneg) (fmul_nonneg fnat_nonneg (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg c80 h80)))))) ;
+# The bound with the constant of the thesis: c8 is the root of t/2 and h8 is pi/2, so half c8 h8 = (pi sqrt(2)/8) t^(1/2).
+Schema hoelder_kernel_sharp (c0 : 0 < C1 * dist z2 z1) (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Scalar) (ip : IsPiFor K Co Si h8) (t : Scalar) (t0 : 0 < t) (c8 : Scalar) (r0 : 0 <= c8) (rr : c8 * c8 = half * t) (y : Vec F) :
+    |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= t * inv (dm t) * (Lh * pwr (C1 * dist z2 z1) al * pwr (sharp_mean (half * |y|_F) c8 h8) al) * (gauss t) (less (gzero (vecs F)) y) :=
+  ((fn (m0 : 0 < sharp_mean (half * |y|_F) c8 h8) => (transport (z. |rpart (kernelOf Z X G B kk' t (gzero (vecs F)) y) - rpart (kernelOf Z X G B kk t (gzero (vecs F)) y)| <= t * inv (dm t) * z * (gauss t) (less (gzero (vecs F)) y)) (modulus_of_product em ex po Lh0 al0 al1 (fst c0) (fst m0))
+    (reduced_modulus_sharp em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' Om dist act v1 z1 z2 pz pw (fn (u : Scalar) => om u) C1 (fn (p1 p2 : Scalar) (l : p1 <= p2) => modulus_increases em ex po Lh0 al0 al1 l) (fn (z w : Om) => fle_trans (lv z w) (fle_of_eq (eq_sym (modulus_at em ex po Lh0 al0 al1 (dn z w))))) la c0
+      (fle_trans (fmul_nonneg (fst Lh0) (real_power_nonneg em ex po (fle_refl 0) al0)) (fle_of_eq (eq_sym (modulus_at em ex po Lh0 al0 al1 (fle_refl 0))))) Co Si h8 ip t t0 c8 r0 rr y (modulus_has_line em ex po Lh0 al0 al1 (fmul_pos c0 m0)))))
+    (sharp_mean_positive em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' pz pw ex po Lh0 al0 al1 dn lv la y r0 (fst (fst (fst (snd ip)))))) ;
 Section (hh : (rel (ring (cf_reals Z)))) (hh0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) hh)) (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t))
   (bb c9 : (rel (ring (cf_reals Z)))) (bb0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) bb)) (c90 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) c9)) ;
 let O1 := (gzero (vecs F)) ;
