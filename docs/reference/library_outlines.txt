@@ -865,6 +865,8 @@ functional_analysis/continuous_curve | Continuous curves on an interval
 functional_analysis/exponential_terms | The terms of the exponential series
 functional_analysis/near_identity | Operators near the identity
 functional_analysis/kato_rellich | The theorem of Kato and Rellich
+functional_analysis/bounded_below_by_gaps | A self-adjoint operator without spectrum below a number is bounded from below
+functional_analysis/kato_rellich_below | The lower bound in the theorem of Kato and Rellich
 functional_analysis/many_imaginary | Imaginary numbers in a space over the complex numbers
 functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
