@@ -6,7 +6,7 @@
 #   DriftBelow                 the premise on D
 #   family_slopes_subspace     the slopes of a family of linear operators form a linear graph
 #   contraction_slopes_accretive   Re <x, D x> >= 0 for a family of contractions
-#   isometric_slopes_skew      Re <x, D x> = 0 for a family of isometries
+#   (for a family of isometries Re <x, D x> = 0: slope_real_part in functional_analysis/stone.obt)
 #   drift_is_generated         the theorem on A + D
 #   drift_with_bounded         A + D + W
 use "../functional_analysis/relative_perturbation.obt" ;
@@ -14,13 +14,13 @@ use "commuting_semigroups.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
-Schema one_plus_positive (c : Scalar) (c0 : 0 <= c) : 0 < 1 + c := (flt_eq refl (calc c + 1 = 1 + c by algebra) (fadd_pos_right c0 (fzero_lt_one K))) ;
+Schema one_plus_is_positive (c : Scalar) (c0 : 0 <= c) : 0 < 1 + c := (flt_eq refl (calc c + 1 = 1 + c by algebra) (fadd_pos_right c0 (fzero_lt_one K))) ;
 Schema one_plus_square (c : Scalar) (c0 : 0 <= c) : c <= (1 + c) * (1 + c) :=
   (fle_trans (fle_add_nonneg c (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) c0) (fsquare_nonneg c))) (fle_of_eq (calc c + ((1 + c) + c * c) = (1 + c) * (1 + c) by algebra))) ;
 Schema multiple_square_numbers (c a b u : Scalar) (c0 : 0 <= c) (e : a * a = c * u) (f : b * b = u) (b0 : 0 <= b) : a <= (1 + c) * b :=
-  (fle_of_square_le (fmul_nonneg (fst (one_plus_positive c0)) b0) (fle_trans (fle_of_eq (eq_trans e (eq_map (z. c * z) (eq_sym f)))) (fle_trans (fmul_le_right (fsquare_nonneg b) (one_plus_square c0)) (fle_of_eq (calc ((1 + c) * (1 + c)) * (b * b) = ((1 + c) * b) * ((1 + c) * b) by algebra))))) ;
+  (fle_of_square_le (fmul_nonneg (fst (one_plus_is_positive c0)) b0) (fle_trans (fle_of_eq (eq_trans e (eq_map (z. c * z) (eq_sym f)))) (fle_trans (fmul_le_right (fsquare_nonneg b) (one_plus_square c0)) (fle_of_eq (calc ((1 + c) * (1 + c)) * (b * b) = ((1 + c) * b) * ((1 + c) * b) by algebra))))) ;
 Schema rate_cancels (c h e : Scalar) (c0 : 0 <= c) : (1 + c) * (h * (inv (1 + c) * e)) = h * e :=
-  (eq_trans (calc (1 + c) * (h * (inv (1 + c) * e)) = ((1 + c) * inv (1 + c)) * (h * e) by algebra) (eq_trans (eq_map (z. z * (h * e)) (finv_right (fpos_ne_zero (one_plus_positive c0)))) (calc 1 * (h * e) = h * e by algebra))) ;
+  (eq_trans (calc (1 + c) * (h * (inv (1 + c) * e)) = ((1 + c) * inv (1 + c)) * (h * e) by algebra) (eq_trans (eq_map (z. z * (h * e)) (finv_right (fpos_ne_zero (one_plus_is_positive c0)))) (calc 1 * (h * e) = h * e by algebra))) ;
 Schema growth_rest_plain (x c q : Scalar) (l : x <= c + (x + q)) : 0 <= (half * c + half * c) + q :=
   (fle_trans (fsub_nonneg l) (fle_of_eq (eq_trans (calc (c + (x + q)) - x = c + q by algebra) (eq_map (z. z + q) (eq_sym (fhalf_sum c)))))) ;
 Schema half_steps (h c : Scalar) : half * (h * c) + half * (h * c) = h * (half * c) + h * (half * c) := (calc half * (h * c) + half * (h * c) = h * (half * c) + h * (half * c) by algebra) ;
@@ -36,16 +36,16 @@ open inner_signs E ;
 let N := (normedFrom E n nq) ;
 Schema multiple_norm_below (c : Complex) (x : Vec) : n (c \Scaling x) <=_R (1_R +_R sqabs c) *_R n x :=
   (multiple_square_numbers Reals (sqabs c) (n (c \Scaling x)) (n x) (sqnorm x) (modulus_nonneg c) (eq_trans (fst (nq (c \Scaling x))) (square_scale c x)) (fst (nq x)) (snd (nq x))) ;
-Schema multiple_gap (c : Complex) (v x y : Vec) (h : Real) : c \Scaling v - (c \Scaling x - complex h \Scaling (c \Scaling y)) = c \Scaling (v - (x - complex h \Scaling y)) :=
+Schema multiple_of_gap (c : Complex) (v x y : Vec) (h : Real) : c \Scaling v - (c \Scaling x - complex h \Scaling (c \Scaling y)) = c \Scaling (v - (x - complex h \Scaling y)) :=
   (eq_sym (eq_trans (scale_difference_of_vectors c v (x - complex h \Scaling y)) (eq_map (p. c \Scaling v - p) (eq_trans (scale_difference_of_vectors c x (complex h \Scaling y)) (eq_map (p. c \Scaling x - p)
     (eq_trans (scale_product c (complex h) y) (eq_trans (eq_map (r. r \Scaling y) (rmul_comm (cf_ring (field_of E)) c (complex h))) (eq_sym (scale_product (complex h) c y))))))))) ;
 Section (T : (Pi (t : Real) -> Operator E)) (lT : (Forall (t : Real) -> IsLinearOperator E (T t))) ;
 Schema family_real_linear : FamilyLinear Reals N T := (fn (t : Real) => both (fst (lT t)) (fn (c : Real) (x : Vec) => (snd (lT t)) (complex c) x)) ;
 Schema family_slope_multiple (c : Complex) (x y : Vec) (g : HasSlope0 Reals N T x y) : HasSlope0 Reals N T (c \Scaling x) (c \Scaling y) :=
   (fn (e : Real) (e0 : pos E e) => (exists_elim (d. k. (exists_intro d (both (fst k) (fn (h : Real) (h0 : 0_R <=_R h) (i : h <=_R d) =>
-      (fle_trans (fle_of_eq (eq_map (p. n p) (eq_trans (eq_map (p. p - (c \Scaling x - complex h \Scaling (c \Scaling y))) ((snd (lT h)) c x)) (multiple_gap nq c ((T h) x) x y h))))
-        (fle_trans (multiple_norm_below nq c ((T h) x - (x - complex h \Scaling y))) (fle_trans (fmul_le (fst (one_plus_positive Reals (sqabs c) (modulus_nonneg c))) ((snd k) h h0 i)) (fle_of_eq (rate_cancels Reals (sqabs c) h e (modulus_nonneg c))))))))))
-    (g (finv Reals (1_R +_R sqabs c) *_R e) (fmul_pos (finv_pos (one_plus_positive Reals (sqabs c) (modulus_nonneg c))) e0)))) ;
+      (fle_trans (fle_of_eq (eq_map (p. n p) (eq_trans (eq_map (p. p - (c \Scaling x - complex h \Scaling (c \Scaling y))) ((snd (lT h)) c x)) (multiple_of_gap nq c ((T h) x) x y h))))
+        (fle_trans (multiple_norm_below nq c ((T h) x - (x - complex h \Scaling y))) (fle_trans (fmul_le (fst (one_plus_is_positive Reals (sqabs c) (modulus_nonneg c))) ((snd k) h h0 i)) (fle_of_eq (rate_cancels Reals (sqabs c) h e (modulus_nonneg c))))))))))
+    (g (finv Reals (1_R +_R sqabs c) *_R e) (fmul_pos (finv_pos (one_plus_is_positive Reals (sqabs c) (modulus_nonneg c))) e0)))) ;
 Schema family_slope_start : HasSlope0 Reals N T 0 0 :=
   (fn (e : Real) (e0 : pos E e) => (exists_intro 1_R (both fzero_lt_one (fn (h : Real) (h0 : 0_R <=_R h) (i : h <=_R 1_R) =>
     (fle_trans (fle_of_eq (eq_trans (eq_map (p. n p) (eq_trans (eq_map2 (p. q. p - (0 - q)) (linear_zero ((family_real_linear nq lT) h)) (scaled_zero N h)) (calc 0 - (0 - 0) = 0 by algebra))) (norm_zero N))) (fmul_nonneg Reals h e h0 (fst e0))))))) ;
