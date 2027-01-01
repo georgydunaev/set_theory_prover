@@ -103,7 +103,7 @@ Schema lifted_primitive (f F : (Pi (x : Scalar) -> Scalar)) (k a b : Scalar) (p 
 Schema place_primitive : IsCurvePrimitive K Line (fn (x : Scalar) => (-u) * (-(S x))) (fn (x : Scalar) => m x) 0 H :=
   (lifted_primitive em complete u0 c0 cc w iq u (primitive_through (rate_factor_linear em complete (-u)) fabs_nonneg (rate_factor_bounded em complete (-u)) (fst (fst (snd w))))) ;
 Schema place_bounds (x : Scalar) : Both (0 <= m x) (m x <= u + u) :=
-  (both (fle_eq (eq_refl_here K 0) (calc u * (1 - C x) = (-u) * C x + u by algebra) (fmul_nonneg (fst u0) (fsub_nonneg (fle_trans fle_abs (turn_first_below_one em complete u0 c0 cc w iq x)))))
+  (both (fle_eq (eq_refl_here 0) (calc u * (1 - C x) = (-u) * C x + u by algebra) (fmul_nonneg (fst u0) (fsub_nonneg (fle_trans fle_abs (turn_first_below_one em complete u0 c0 cc w iq x)))))
     (fle_eq (calc u * (-(C x)) + u = (-u) * C x + u by algebra) (calc u * 1 + u = u + u by algebra)
       (fle_add u (fmul_le (fst u0) (fle_trans (fle_abs (-(C x))) (fle_trans (fle_of_eq (fabs_neg (C x))) (turn_first_below_one em complete u0 c0 cc w iq x))))))) ;
 Schema place_gap (x y : Scalar) : m y - m x = u * (C x - C y) := (calc m y - m x = u * (C x - C y) by algebra) ;
@@ -112,7 +112,7 @@ Schema place_grows : GrowsIntoInterval K (fn (x : Scalar) => m x) 0 (u + u) 0 H 
     (fn (x y : Scalar) (x0 : 0 <= x) (xy : x <= y) (yh : y <= H) => both
       (fle_eq (calc 0 + m x = m x by algebra) (calc (m y - m x) + m x = m y by algebra) (fle_add (m x)
         (fle_trans (fmul_nonneg (fst u0) (fsub_nonneg (falls x y x0 xy yh))) (fle_of_eq (eq_sym (place_gap em complete u0 c0 cc w iq x y))))))
-      (fle_trans (fle_of_eq (place_gap em complete u0 c0 cc w iq x y)) (fle_eq (eq_refl_here K (u * (C x - C y))) (calc u * ((y - x) * 1) = (y - x) * u by algebra) (fmul_le (fst u0)
+      (fle_trans (fle_of_eq (place_gap em complete u0 c0 cc w iq x y)) (fle_eq eq_refl_here (calc u * ((y - x) * 1) = (y - x) * u by algebra) (fmul_le (fst u0)
         (fle_trans (fle_eq (calc -(C y - C x) = C x - C y by algebra) (fabs_neg (C y - C x)) (fle_abs (-(C y - C x)))) (flat_bound em K Line complete (fn (z : Scalar) => -(S z)) C 1 x y xy (primitive_within x0 yh (fst (fst (snd w)))) (fn (z : Scalar) (xz : x <= z) (zy : z <= y) => turn_second_below_one em complete u0 c0 cc w iq z)))))))) ;
 Schema double_cancels : (u + u) * inv (u + u) = 1 := (finv_right (fpos_ne_zero (fadd_pos_right (fst u0) u0))) ;
 Schema circle_rest (x : Scalar) : 1 - C x * C x = S x * S x :=
@@ -130,7 +130,7 @@ Schema sine_square_primitive : IsCurvePrimitive K Line (fn (x : Scalar) => share
   (primitive_through (rate_factor_linear em complete share) fabs_nonneg (rate_factor_bounded em complete share)
     (curve_primitive_difference em (one_primitive em complete 0 H)
       (primitive_product (snd (fst (snd w))) (fst (fst (snd w))) (primitive_continuous (snd (fst (snd w)))) (primitive_continuous (fst (fst (snd w))))))) ;
-Schema slopes_same (x : Scalar) (x0 : 0 <= x) (xh : x <= H) : q (m x) * ((-u) * (-(S x))) = share * (1 - (C x * C x + S x * (-(S x)))) :=
+Schema turned_slopes_agree (x : Scalar) (x0 : 0 <= x) (xh : x <= H) : q (m x) * ((-u) * (-(S x))) = share * (1 - (C x * C x + S x * (-(S x)))) :=
   (calc q (m x) * ((-u) * (-(S x))) = (c * S x) * ((-u) * (-(S x))) by height_on_circle em complete u0 c0 cc w iq x0 xh
     = (u * c) * (S x * S x) by algebra = half * ((u * c) * (S x * S x)) + half * ((u * c) * (S x * S x)) by sym fhalf_sum
     = share * ((S x * S x + C x * C x) - (C x * C x + S x * (-(S x)))) by algebra
@@ -143,7 +143,7 @@ Schema integral_over_double (T : Scalar) (i : IsCurveIntegral K Line q 0 (u + u)
   (exists_elim (F. j. eq_trans (snd j) (eq_trans (eq_map2 (y. z. F y - F z) (eq_sym (place_last em complete u0 c0 cc w iq)) (eq_sym (place_first em complete u0 c0 cc w iq)))
     (eq_trans (primitives_agree em complete H0
         (substituted_primitive em complete (fst u0) (fst j) (place_primitive em complete u0 c0 cc w iq) (place_grows em complete u0 c0 cc w iq))
-        (sine_square_primitive em complete u0 c0 cc w iq) (fn (x : Scalar) (x0 : 0 <= x) (xh : x <= H) => slopes_same em complete u0 c0 cc w iq x0 xh))
+        (sine_square_primitive em complete u0 c0 cc w iq) (fn (x : Scalar) (x0 : 0 <= x) (xh : x <= H) => turned_slopes_agree em complete u0 c0 cc w iq x0 xh))
       (ends_subtracted em complete u0 c0 cc w iq (C 0) (C H) (snd (fst (fst (snd (snd w))))) (snd (snd (fst (snd (snd w))))))))) i) ;
 End ;
 
@@ -171,22 +171,22 @@ let pi := (h + h) ;
 let cs := (fst (fst ip)) ;
 let r := (fst (snd ip)) ;
 let half_turn := (snd (snd ip)) ;
-Schema strictly_below (x y : Scalar) (l : x <= y) (n : x ≠ y) : x < y := (both l n) ;
+Schema strict_when_apart (x y : Scalar) (l : x <= y) (n : x ≠ y) : x < y := (both l n) ;
 Schema cosine_falls_weakly (x y : Scalar) (x0 : 0 <= x) (xy : x <= y) (yh : y <= pi) : Co y <= Co x :=
-  (or_elim (o. fle_of_eq (eq_map (z. Co z) (eq_sym o))) (o. fst (cosine_falls em complete cs r x0 (strictly_below em complete ip xy o) yh)) (feq_or_ne x y)) ;
+  (or_elim (o. fle_of_eq (eq_map (z. Co z) (eq_sym o))) (o. fst (cosine_falls em complete cs r x0 (strict_when_apart em complete ip xy o) yh)) (feq_or_ne x y)) ;
 Schema cosine_at_half_turn : Co pi = -1 :=
   (eq_trans (cosine_double cs h) (eq_trans (eq_map (z. z * z + z * z - 1) (fst (snd r))) (calc 0 * 0 + 0 * 0 - 1 = -1 by algebra))) ;
 Schema sine_nonneg_to_half_turn (x : Scalar) (x0 : 0 <= x) (xh : x <= pi) : 0 <= Si x :=
   (or_elim (o. fle_of_eq (eq_trans (eq_sym (sine_of_zero cs)) (eq_map (z. Si z) o)))
     (o. or_elim (o'. fle_of_eq (eq_trans (eq_sym (fst (snd half_turn))) (eq_map (z. Si z) (eq_sym o'))))
-      (o'. fst (sine_positive em complete cs r (strictly_below em complete ip x0 o) (strictly_below em complete ip xh o'))) (feq_or_ne x pi)) (feq_or_ne 0 x)) ;
-Schema cosine_below_one (x : Scalar) : |Co x| <= 1 := (unit_above (eq_trans (calc Co x * Co x + Si x * Si x = Si x * Si x + Co x * Co x by algebra) (unit_circle cs x))) ;
+      (o'. fst (sine_positive em complete cs r (strict_when_apart em complete ip x0 o) (strict_when_apart em complete ip xh o'))) (feq_or_ne x pi)) (feq_or_ne 0 x)) ;
+Schema cosine_absolute_bound (x : Scalar) : |Co x| <= 1 := (unit_above (eq_trans (calc Co x * Co x + Si x * Si x = Si x * Si x + Co x * Co x by algebra) (unit_circle cs x))) ;
 Schema opposite_sine_below_one (x : Scalar) : | -(Si x)| <= 1 := (fle_trans (fle_of_eq (fabs_neg (Si x))) (unit_above (unit_circle cs x))) ;
 Schema cosine_slopes (b : Scalar) (b0 : 0 <= b) : Both (IsCurvePrimitive K Line (fn (x : Scalar) => -(Si x)) Co 0 b) (IsCurvePrimitive K Line Co Si 0 b) :=
   (exists_elim (C. i. (fn (N0 : 0 <= C * b + 1) => both
-      (velocity_primitive K (fn (x : Scalar) => -(Si x)) Co C (C * b + 1) 0 b (fst i) N0 (fst (snd i))
-        (speed_of_opposite em complete (speed_from_velocity em complete (fst i) (snd (snd i)) (fn (x : Scalar) => cosine_below_one em complete ip x))))
-      (velocity_primitive K Co Si C (C * b + 1) 0 b (fst i) N0 (snd (snd i)) (speed_from_velocity em complete (fst i) (fst (snd i)) (fn (x : Scalar) => opposite_sine_below_one em complete ip x))))
+      (velocity_primitive (fst i) N0 (fst (snd i))
+        (speed_of_opposite em complete (speed_from_velocity em complete (fst i) (snd (snd i)) (fn (x : Scalar) => cosine_absolute_bound em complete ip x))))
+      (velocity_primitive (fst i) N0 (snd (snd i)) (speed_from_velocity em complete (fst i) (fst (snd i)) (fn (x : Scalar) => opposite_sine_below_one em complete ip x))))
     (fadd_nonneg (fmul_nonneg (fst i) b0) (fst (fzero_lt_one K)))) ((snd (fst ip)) b b0)) ;
 Schema cosine_is_upper_half_turn : IsUpperHalfTurn K Co Si pi :=
   (both (both (fst (fst half_turn)) (fn (x : Scalar) => unit_circle cs x))
@@ -206,12 +206,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
 Schema root_gap_square (x y : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) : |x - y| * |x - y| <= |x * x - y * y| :=
-  (calc |x - y| * |x - y| <= |x - y| * (|x| + |y|) by fmul_le fabs_nonneg (fle_trans fabs_triangle (fle_eq (eq_refl_here K (|x| + | -y|)) (eq_map (z. |x| + z) (fabs_neg y)) fle_refl)) = |x - y| * (x + y) by eq_map2 (a. b. a + b) (fabs_of_nonneg x0) (fabs_of_nonneg y0)
+  (calc |x - y| * |x - y| <= |x - y| * (|x| + |y|) by fmul_le fabs_nonneg (fle_trans fabs_triangle (fle_eq (eq_refl_here (|x| + | -y|)) (eq_map (z. |x| + z) (fabs_neg y)) fle_refl)) = |x - y| * (x + y) by eq_map2 (a. b. a + b) (fabs_of_nonneg x0) (fabs_of_nonneg y0)
     = |x - y| * |x + y| by sym fabs_of_nonneg (fadd_nonneg x0 y0) = |(x - y) * (x + y)| by sym fabs_mul = |x * x - y * y| by algebra) ;
 Schema height_difference (s r t : Scalar) : (s * (t - s) + s * (t - s)) - (r * (t - r) + r * (t - r)) = (s - r) * ((t - s - r) + (t - s - r)) := (calc (s * (t - s) + s * (t - s)) - (r * (t - r) + r * (t - r)) = (s - r) * ((t - s - r) + (t - s - r)) by algebra) ;
-Schema common_factor (x y a b i : Scalar) (e : x - y = a * (b + b)) : x * i - y * i = a * (b * i + b * i) :=
+Schema right_factor_out (x y a b i : Scalar) (e : x - y = a * (b + b)) : x * i - y * i = a * (b * i + b * i) :=
   (calc x * i - y * i = (x - y) * i by algebra = (a * (b + b)) * i by e = a * (b * i + b * i) by algebra) ;
-Schema height_gap_form (s r t i : Scalar) : (s * (t - s) + s * (t - s)) * i - (r * (t - r) + r * (t - r)) * i = (s - r) * ((t - s - r) * i + (t - s - r) * i) := (common_factor em complete i (height_difference em complete s r t)) ;
+Schema height_gap_form (s r t i : Scalar) : (s * (t - s) + s * (t - s)) * i - (r * (t - r) + r * (t - r)) * i = (s - r) * ((t - s - r) * i + (t - s - r) * i) := (right_factor_out em complete i (height_difference em complete s r t)) ;
 Schema close_roots (x y X Y d e : Scalar) (x0 : 0 <= x) (y0 : 0 <= y) (e0 : 0 <= e) (i : x * x = X) (j : y * y = Y) (g : |X - Y| <= d * (1 + 1)) (l : d <= half * (e * e)) : |x - y| <= e :=
   (fle_of_square_le e0 (calc |x - y| * |x - y| <= |x * x - y * y| by root_gap_square em complete x0 y0 = |X - Y| by eq_map2 (a. b. a - b) i j <= d * (1 + 1) by g = d + d by algebra
     <= half * (e * e) + half * (e * e) by fle_add_both l l = e * e by fhalf_sum)) ;
@@ -234,7 +234,7 @@ Schema half_circle_continuous (q : (Pi (s : Scalar) -> Scalar)) (iq : IsHalfCirc
 Schema half_circle_exists (uc : UniqueChoice Scalar Scalar) : (Exists (q : (Pi (s : Scalar) -> Scalar)) * IsHalfCircle K t q) :=
   (exists_elim (q. i. exists_intro q (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => both (fst (i s)) (eq_trans (snd (i s)) (fabs_of_nonneg (height_nonneg em complete t0 s0 st)))))
     (uc (fn (s y : Scalar) => Both (0 <= y) (y * y = |height s|)) (fn (s : Scalar) => exists_elim (y. k. exists_intro y (both k (fn (z : Scalar) (k' : Both (0 <= z) (z * z = |height s|)) =>
-      fsquare_cancel (fst k') (fst k) (eq_trans (snd k') (eq_sym (snd k)))))) (root_exists_from K complete (|height s|) (fabs_nonneg K (height s)))))) ;
+      fsquare_cancel (fst k') (fst k) (eq_trans (snd k') (eq_sym (snd k)))))) (root_exists_from complete (fabs_nonneg K (height s)))))) ;
 # The function of the theorem above with all that the bounds of the kernels use.
 Schema half_circle_with_integral (uc : UniqueChoice Scalar Scalar) (cc : CountableChoice (Path K Line)) :
   (Exists (q : (Pi (s : Scalar) -> Scalar)) (T : Scalar) * Both (IsHalfCircle K t q) (Both (CurveContinuous K Line q 0 t) (IsCurveIntegral K Line q 0 t T))) :=

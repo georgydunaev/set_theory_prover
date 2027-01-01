@@ -78,6 +78,6 @@ Schema reduced_kernel_constant (c0 : 0 <= (L1 * (C1 * dist z2 z1))) (t : Scalar)
       (half_circle_integral em complete ip t0 r0 rr (fst j8) (snd (snd j8)))
       (reduced_kernel_sharp em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' pz pw L0 lv la c0 t0 (fst (snd j8)) (snd (snd j8))
         (fn (s8 : Scalar) (s0 : 0 <= s8) (l : s8 <= t) => fst ((fst j8) s8 s0 l)) (fn (s8 : Scalar) (s0 : 0 < s8) (l : s8 < t) => fle_of_eq (eq_sym (snd ((fst j8) s8 (fst s0) (fst l)))))))
-    a8) (half_circle_with_integral em complete t0 ux (choice_of_first_terms K Scalar cl))) ;
+    a8) (half_circle_with_integral em complete t0 ux (choice_of_first_terms cl))) ;
 End ;
 End ;
