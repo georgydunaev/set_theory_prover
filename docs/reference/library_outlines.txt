@@ -385,6 +385,7 @@ functional_analysis/adjoint_between_spaces | The adjoint of an operator between 
 functional_analysis/adjoint_between_range | The range of the adjoint
 functional_analysis/adjoint_operator | The adjoint of an operator on a space
 functional_analysis/symmetric_norm | The norm of a symmetric operator
+functional_analysis/symmetric_form_bound | The norm of a symmetric map from its form
 # Spectrum
 functional_analysis/eigenvalue | Eigenvalues
 functional_analysis/resolvent_set | The resolvent set and the spectrum

@@ -1,16 +1,14 @@
 # texts/schroedinger/schroedinger_derivatives.obt
 # The kernel p(t, x, y) of e^(-tH) for H = -L + V on K^r (L: the sum of the second derivatives, V measurable and |V| <= M almost everywhere) has derivatives in t of
-# all orders at t > 0, for all x and y. Each derivative is continuous in (t, x, y) together. For t/2 = n r + s with r, s > 0 the n-th derivative is at most
-# ((1/r + M) e^(rM))^n N(s) N(t/2), where N(s) = e^(sM) |rho(s)| and |rho(s)|^2 is the heat kernel at the time 2 s and distance 0.
+# all orders at t > 0, for all x and y. Each derivative is continuous in (t, x, y) together. For t = n r + 2 s with r, s > 0 the n-th derivative is at most
+# ((1/r + M) e^(rM))^n N(s)^2, where N(s) = e^(sM) |rho(s)| and |rho(s)|^2 is the heat kernel at the time 2 s and distance 0.
 # Chapter 3 of the author's thesis on Schroedinger operators (#19), the time derivatives in the proposition on continuous functions.
 #
 #   schroedinger_slope_maps    S(r) maps into the domain of H for r > 0, with r |H S(r) f| <= e^(rM) (1 + r M) |f|
 #   schroedinger_derivatives   the theorem (HasTimeDerivatives, kernel_derivatives.obt)
-#
-# [WHY] The thesis has the bound M^n e^(tM) + (2 n / (e t))^n e^(tM/2) in the place of ((1/r + M) e^(rM))^n, by the spectral theorem. Here r = t/(4 n) gives the same
-# powers of n, 1/t and M, up to a factor C^n.
+#   schroedinger_sharp_derivatives   the same with the constants of the thesis (sharp_time_derivatives.obt)
 use "schroedinger_order.obt" ;
-use "ordered_kernel_derivatives.obt" ;
+use "sharp_time_derivatives.obt" ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
   (r : Nat) (J : (Pi (f : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) J) (complete : (SupremumLaw (cf_reals Z)))
@@ -51,4 +49,8 @@ Schema schroedinger_slope_maps : (Exists (A : TimeFamily K H) * HasSlopeMaps K H
 Schema schroedinger_real_symmetric (h1 : Scalar) (h0 : 0 <= h1) (x y : (el G)) : val ((S h1) x) y = val x ((S h1) y) := (eq_map (z. rpart z) ((snd gS) h1 h0 x y)) ;
 Schema schroedinger_derivatives : HasTimeDerivatives K F smoothingRate (fn (o : Scalar) => rowBound K H dm rho o) (fn (t : Scalar) (x y : (Vec F)) => rpart (kernelOf Z (el (vecs F)) G B kk t x y)) :=
   (ordered_kernel_derivatives em complete (schroedinger_has_rows em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows) (perturbed_strongly_continuous em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS) fam (fn (h1 : Scalar) (h0 : 0 <= h1) (x y : (el G)) => (schroedinger_real_symmetric em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows fam h0)) (schroedinger_slope_maps em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows fam)) ;
+# The same with the constants of the thesis: for n >= 1, |q(n)(t, x, y)| <= (M^n e^(tM) + (2 n / (e t))^n e^(tM/2)) |rho(t/4)|^2, and |rho(t/4)|^2 is the heat kernel at
+# the time t/2 and distance 0, which is (2 pi t)^(-r/2) (heat_row_size, laplace_floor.obt).
+Schema schroedinger_sharp_derivatives : HasThesisDerivatives K F M dm d (fn (o : Scalar) => |rho o|_H) (fn (t : Scalar) (x y : (Vec F)) => rpart (kernelOf Z (el (vecs F)) G B kk t x y)) :=
+  (ordered_sharp_derivatives em complete (schroedinger_has_rows em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows) (perturbed_strongly_continuous em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS) fam (fn (h1 : Scalar) (h0 : 0 <= h1) (x y : (el G)) => (schroedinger_real_symmetric em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows fam h0)) i (schroedinger_slope_maps em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS rows fam)) ;
 End ;
