@@ -33,7 +33,7 @@ let rx x := ((V (gneg (vecs E) x)) rho) ;
 let ry x := ((V (gneg (vecs E) x)) rho') ;
 Schema rows_below_integral (x y : X) (b0 : (Forall (z : X) -> 0 <= (bridge x y) z)) (T : (Pi (x : X) -> prop)) (null : (IsNull K X Bump J T)) (wgt : NumFun K X) (below : (Forall (z : X) (n : (Not (T z))) -> U z <= wgt z)) (c : Scalar) (j : (IntegralIs K X Bump J (fn (z : X) => wgt z * (bridge x y) z) c)) :
     (rpart (B (N (rx x)) (ry y))) <= c :=
-  (integral_is_monotone_outside em K complete X Bump J w T null (fn (z : X) => (U z) * (bridge x y) z) (rpart (B (N (rx x)) (ry y))) (weighted_integral em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l V jV wt wt' wt rho rho' o k o' k' U N jN oN x y) (fn (z : X) => wgt z * (bridge x y) z) c j
+  (integral_is_monotone_outside em complete w null (weighted_integral em complete p w iv cp un ux s q l jV wt o k o' k' jN oN x y) j
     (fn (z : X) (n : (Not (T z))) => (fmul_le_right (b0 z) (below z n)))) ;
 End ;
 
@@ -65,8 +65,8 @@ let X := (el (vecs F)) ;
 let Bump := (fn (f : (NumFun K X)) => (IsBump K F f)) ;
 Schema heat_rows_below (To : (Pi (x : X) -> prop)) (nullo : (IsNull K X Bump Whole To)) (wgt : NumFun K X) (below : (Forall (z : X) (o : (Not (To z))) -> U z <= wgt z)) (u1 u : Scalar) (s0 : 0 < u1) (u0 : 0 < u) (x y : X) (C : Scalar) (j : (IntegralIs K X Bump Whole (fn (z : X) => wgt z * ((gauss u1) (less z x) * (gauss u) (less z y))) C)) :
     (rpart (B (N ((V (gneg (vecs F) x)) (rho u1))) ((V (gneg (vecs F) y)) (rho u)))) <= C :=
-  (rows_below_integral em Z complete rpart ipart join p F Whole simple moves cp un uc G m B Q R s q laws V jV (gauss u1) (gauss u) (rho u1) (rho u) (fst (snd (fst (rows u1 s0)))) (snd (snd (fst (rows u1 s0)))) (fst (snd (fst (rows u u0)))) (snd (snd (fst (rows u u0)))) U N jN oN x y
-    (fn (z : X) => fmul_nonneg ((fst (fst (rows u1 s0))) (less z x)) ((fst (fst (rows u u0))) (less z y))) To nullo wgt below C j) ;
+  (rows_below_integral em complete p simple moves cp un uc s q laws jV (fst (snd (fst (rows u1 s0)))) (snd (snd (fst (rows u1 s0)))) (fst (snd (fst (rows u u0)))) (snd (snd (fst (rows u u0)))) jN oN
+    (fn (z : X) => fmul_nonneg ((fst (fst (rows u1 s0))) (less z x)) ((fst (fst (rows u u0))) (less z y))) nullo below j) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -146,7 +146,7 @@ Schema euclidean_kernel_constant (Co Si : (Pi (x : Scalar) -> Scalar)) (h8 : Sca
     |rpart (kernelOf Z X G B kk' t x y) - rpart (kernelOf Z X G B kk t x y)| <= inv (dm t) * ((c * (t * (f0 + half * (L x + L y)) + ro * (half * (t * (c8 * h8))))) * (gauss t) (less x y)) :=
   (exists_elim (qq. a8. exists_elim (T9. j8. transport (z. |rpart (kernelOf Z X G B kk' t x y) - rpart (kernelOf Z X G B kk t x y)| <= inv (dm t) * ((c * (t * (f0 + half * (L x + L y)) + ro * z)) * (gauss t) (less x y)))
       (half_circle_integral em complete ip t0 r0 rt (fst j8) (snd (snd j8)))
-      (euclidean_kernel_sharp em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' f0 c c0 f1 L e ro ro0 rr To nullo below t t0 x y (fn (s : Scalar) => qq s) T9 (fst (snd j8)) (snd (snd j8))
+      (euclidean_kernel_sharp em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' c0 f1 e ro0 rr nullo below t0 (fst (snd j8)) (snd (snd j8))
         (fn (s8 : Scalar) (s0 : 0 <= s8) (l : s8 <= t) => fst ((fst j8) s8 s0 l)) (fn (s8 : Scalar) (s0 : 0 < s8) (l : s8 < t) => fle_of_eq (eq_sym (snd ((fst j8) s8 (fst s0) (fst l)))))))
     a8) (half_circle_with_integral em complete t0 ux (choice_of_first_terms cl))) ;
 End ;

@@ -14,12 +14,12 @@ open normed_signs K ;
 let Line := (fieldNormed K) ;
 Schema line_square_continuous : IsContinuousMap K Line Line (fn (y : Vec Line) => y * y) := (fn (a : Vec Line) => times_continuous (same_point_continuous a) (same_point_continuous a)) ;
 Schema split_sum_continuous (F G : NormedSpace K) (S : NumFun K (Vec F)) (T : NumFun K (Vec G)) (Sc : IsContinuousMap K F Line S) (Tc : IsContinuousMap K G Line T) : IsContinuousMap K (normedProduct K F G) Line (fn (p : XYPairs (Vec F) (Vec G)) => S (fst p) + T (snd p)) :=
-  (parts_sum_continuous K (normedProduct K F G) (fn (p : XYPairs (Vec F) (Vec G)) => S (fst p)) (fn (p : XYPairs (Vec F) (Vec G)) => T (snd p)) (first_continuous K F G S Sc) (second_continuous K F G T Tc)) ;
+  (parts_sum_continuous (first_continuous G Sc) (second_continuous F Tc)) ;
 let Len n := (squaredLength K n) ;
 Schema continuous_on_next (n : Nat) (P : NumFun K (Vec (normedPower K (succ n)))) (c : IsContinuousMap K (normedProduct K (normedPower K n) Line) Line P) : IsContinuousMap K (normedPower K (succ n)) Line P := c ;
 Schema length_continuous (n : Nat) : IsContinuousMap K (normedPower K n) Line (Len n) :=
-  (nat_rec (n. IsContinuousMap K (normedPower K n) Line (Len n)) (constant_continuous K (normedPower K zero) Line 0)
-    (n. h. (continuous_on_next K n (Len (succ n)) (split_sum_continuous h (line_square_continuous K)))) n) ;
+  (nat_rec (n. IsContinuousMap K (normedPower K n) Line (Len n)) constant_continuous
+    (n. h. (continuous_on_next (split_sum_continuous h (line_square_continuous K)))) n) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (SI : BumpIntegral K (fieldNormed K) I) (un : UniqueChoice Nat (rel (ring K)))
@@ -43,23 +43,23 @@ let Pt := (XYPairs (Vec F) Scalar) ;
 let OnPairs := (fn (f : NumFun K Pt) => (IsBump K Product f)) ;
 let Iter := (fn (f : NumFun K Pt) => (iterated K (Vec F) Scalar J I f)) ;
 let SU := (fn (z : Vec F) => S z * U z) ;
-Schema square_split (s y a b : Scalar) : (s * a) * b + a * ((y * y) * b) = (s + y * y) * (a * b) := (calc (s * a) * b + a * ((y * y) * b) = (s + y * y) * (a * b) by algebra) ;
+Schema line_square_split (s y a b : Scalar) : (s * a) * b + a * ((y * y) * b) = (s + y * y) * (a * b) := (calc (s * a) * b + a * ((y * y) * b) = (s + y * y) * (a * b) by algebra) ;
 Schema earlier_squares : (IntegralIs K Pt OnPairs Iter (fn (p : Pt) => SU (fst p) * u (snd p)) (1 * M)) :=
   (weight_on_pairs em complete SJ SI cc un uf uq (fn (z : Vec F) => fmul_nonneg (S0 z) (U0 z)) (fn (y : Vec Line) => weight_on_line_nonneg em complete SI un u0 ub sb uc ju js y) jS (weight_on_line_total em complete SI un u0 ub sb uc ju js)
     (continuous_first_measurable em K complete F Line J SJ I SI cc un uf uq SU (factors_continuous Sc Uc) B Sb) (continuous_second_measurable em K complete F Line J SJ I SI cc un uf uq u uc Q0 ub)) ;
 Schema last_square : (IntegralIs K Pt OnPairs Iter (fn (p : Pt) => U (fst p) * su (snd p)) (v * 1)) :=
   (weight_on_pairs em complete SJ SI cc un uf uq U0 (fn (y : Vec Line) => square_part_nonneg em complete SI un u0 ub sb uc ju js y) jU (square_on_line_total em complete SI un u0 ub sb uc ju js)
-    (continuous_first_measurable em K complete F Line J SJ I SI cc un uf uq U Uc A Ub)
+    (continuous_first_measurable em complete SJ SI cc un uf uq Uc Ub)
     (continuous_second_measurable em K complete F Line J SJ I SI cc un uf uq su (factors_continuous (line_square_continuous K) uc) Q1 sb)) ;
 Schema pair_squares_added : (IntegralIs K Pt OnPairs Iter (fn (p : Pt) => SU (fst p) * u (snd p) + U (fst p) * su (snd p)) (1 * M + v * 1)) :=
   (integral_is_sum em complete (bump_product SJ SI) (earlier_squares em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS) (last_square em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS)) ;
 Schema pair_square_total : (IntegralIs K Pt OnPairs Iter (fn (p : Pt) => (S (fst p) + snd p * snd p) * (U (fst p) * u (snd p))) (1 * M + v * 1)) :=
   (integral_is_same em complete (bump_product SJ SI) (pair_squares_added em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS)
-      (fn (p : Pt) => square_split em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS (S (fst p)) (snd p) (U (fst p)) (u (snd p)))) ;
+      (fn (p : Pt) => line_square_split em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS (S (fst p)) (snd p) (U (fst p)) (u (snd p)))) ;
 Schema pair_square_moment (m : Scalar) (e : 1 * M + v * 1 = m) : (IntegralIs K Pt OnPairs Iter (fn (p : Pt) => (S (fst p) + snd p * snd p) * (U (fst p) * u (snd p))) m) :=
   (transport (z. (IntegralIs K Pt OnPairs Iter (fn (p : Pt) => (S (fst p) + snd p * snd p) * (U (fst p) * u (snd p))) z)) e (pair_square_total em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS)) ;
 Schema pair_square_bounded (p : Pt) : |(S (fst p) + snd p * snd p) * (U (fst p) * u (snd p))| <= B * Q0 + A * Q1 :=
-  (transport (z. |z| <= B * Q0 + A * Q1) (square_split em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS (S (fst p)) (snd p) (U (fst p)) (u (snd p)))
+  (transport (z. |z| <= B * Q0 + A * Q1) (line_square_split em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS (S (fst p)) (snd p) (U (fst p)) (u (snd p)))
     (fle_trans fabs_triangle (fle_add_both (product_abs_below (Sb (fst p)) (ub (snd p))) (product_abs_below (Ub (fst p)) (sb (snd p)))))) ;
 Schema pair_square_bounded_as (P R : NumFun K Pt) (p1 : (Forall (p : Pt) -> S (fst p) + snd p * snd p = P p)) (p2 : (Forall (p : Pt) -> U (fst p) * u (snd p) = R p)) (p : Pt) : |P p * R p| <= B * Q0 + A * Q1 :=
   (fle_trans (fle_of_eq (eq_sym (eq_map2 (a. b. |a * b|) (p1 p) (p2 p)))) (pair_square_bounded em complete SI un u0 ub sb uc ju js SJ cc uf uq U0 S0 Ub Sb Uc Sc jU jS p)) ;
@@ -83,11 +83,11 @@ Schema moment_on_next (n : Nat) (P : NumFun K (Vec (normedPower K (succ n)))) (m
 Section (n : Nat) (A B : (rel (ring K))) (a : (Forall (x : (el (vecs (normedPower K n)))) -> (fle K (fabs K ((powerWeight K u n) x)) A))) (b : (Forall (x : (el (vecs (normedPower K n)))) -> (fle K (fabs K (rmul (ring K) ((squaredLength K n) x) ((powerWeight K u n) x))) B)))
   (h : IntegralIs K (el (vecs (normedPower K n))) (fn (f : NumFun K (el (vecs (normedPower K n)))) => (IsBump K (normedPower K n) f)) (powerIntegral K I n) (fn (z : (el (vecs (normedPower K n)))) => (rmul (ring K) ((squaredLength K n) z) ((powerWeight K u n) z))) (rmul (ring K) (fnat K n) v)) ;
 Schema next_bounded : (BoundedAt (succ n)) :=
-  (bounded_on_next em K complete I SI un u u0 Q0 Q1 v ub sb uc ju js cn ux n (Len (succ n)) (Wt (succ n)) (B * Q0 + A * Q1)
-    (fn (z : PairsAt n) => pair_square_bounded_as em complete SI un u0 ub sb uc ju js (power_integral SI n) (cn (succ n)) (ux n) (ux (succ n)) (power_weight_nonneg u0 n) (length_square_nonneg K n) a b (power_weight_continuous uc n) (length_continuous K n) (power_weight_total em complete SI u0 ub uc ju cn un ux n) h (fn (p : PairsAt n) => length_read em complete SI un u0 ub sb uc ju js cn ux p) (fn (p : PairsAt n) => weight_read em complete SI un u0 ub sb uc ju js cn ux p) z)) ;
+  (bounded_on_next em complete SI un u0 ub sb uc ju js cn ux
+    (fn (z : PairsAt n) => pair_square_bounded_as em complete SI un u0 ub sb uc ju js (power_integral SI n) (cn (succ n)) (ux n) (ux (succ n)) (power_weight_nonneg u0 n) length_square_nonneg a b (power_weight_continuous uc n) length_continuous (power_weight_total em complete SI u0 ub uc ju cn un ux n) h (fn (p : PairsAt n) => length_read em complete SI un u0 ub sb uc ju js cn ux p) (fn (p : PairsAt n) => weight_read em complete SI un u0 ub sb uc ju js cn ux p) z)) ;
 Schema next_moment : (MomentAt (succ n)) :=
   (moment_on_next em complete SI un u0 ub sb uc ju js cn ux
-    (pair_square_moment em complete SI un u0 ub sb uc ju js (power_integral SI n) (cn (succ n)) (ux n) (ux (succ n)) (power_weight_nonneg u0 n) (length_square_nonneg K n) a b (power_weight_continuous uc n) (length_continuous K n) (power_weight_total em complete SI u0 ub uc ju cn un ux n) h (one_more_square em complete SI un u0 ub sb uc ju js cn ux (fnat K n) v))) ;
+    (pair_square_moment em complete SI un u0 ub sb uc ju js (power_integral SI n) (cn (succ n)) (ux n) (ux (succ n)) (power_weight_nonneg u0 n) length_square_nonneg a b (power_weight_continuous uc n) length_continuous (power_weight_total em complete SI u0 ub uc ju cn un ux n) h (one_more_square em complete SI un u0 ub sb uc ju js cn ux (fnat K n) v))) ;
 End ;
 Schema power_square_moment (n : Nat) : Both (BoundedAt n) (MomentAt n) :=
   (nat_rec (n. Both (BoundedAt n) (MomentAt n))
