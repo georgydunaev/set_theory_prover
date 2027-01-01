@@ -59,14 +59,14 @@ Schema reached_step (n : Nat) (h : Scalar) (r : IsReached K G dbl n h) : IsReach
       (halved_from_doubled (fle_trans (snd (snd r)) (transport (z. G z <= G (half * h) + G (half * h)) (fhalf_sum h) (dbl (half * h) (fst (fhalf_of_pos (fst (fst r)))) (fle_trans (fle_of_eq (fhalf_sum h)) (snd (fst r)))))))) ) ;
 Schema reached_all (n : Nat) : (Exists (h : Scalar) * IsReached K G dbl n h) :=
   (nat_rec (n. (Exists (h : Scalar) * IsReached K G dbl n h))
-    (exists_intro 1 (both (both (fzero_lt_one K) (fle_refl 1)) (both (fle_trans (fle_of_eq (calc 0 * 1 = 0 by algebra)) (fst (fzero_lt_one K))) (fle_of_eq (calc 1 * G 1 = G 1 by algebra)))))
+    (exists_intro 1 (both (both fzero_lt_one (fle_refl 1)) (both (fle_trans (fle_of_eq (calc 0 * 1 = 0 by algebra)) (fst (fzero_lt_one K))) (fle_of_eq (calc 1 * G 1 = G 1 by algebra)))))
     (n. h. (exists_elim (k. r. (exists_intro (half * k) (reached_step r))) h)) n) ;
 Schema count_makes_small (b h p : Scalar) (p0 : 0 < p) (h0 : 0 <= h) (l : inv p <= b) (k : b * h <= 1) : h <= p :=
   (fle_trans (fle_of_eq (eq_sym (calc p * (inv p * h) = p * inv p * h by algebra = 1 * h by finv_right (fpos_ne_zero p0) = h by algebra)))
     (fle_trans (fmul_le (fst p0) (fle_trans (fmul_le_right h0 l) k)) (fle_of_eq (calc p * 1 = p by algebra)))) ;
 Schema halving_reaches_below (em : ExcludedMiddle) (complete : SupremumLaw K) (p : Scalar) (p0 : 0 < p) : (Exists (h : Scalar) * Both (Both (0 < h) (h <= p)) (Both (h <= 1) (h * G 1 <= G h))) :=
-  (exists_elim (n. hn. (exists_elim (h. r. (exists_intro h (both (both (fst (fst r)) (count_makes_small dbl p0 (fst (fst (fst r))) (fst hn) (fst (snd r)))) (both (snd (fst r)) (snd (snd r)))))) (reached_all K G dbl n)))
-    (natural_above em K complete (inv p))) ;
+  (exists_elim (n. hn. (exists_elim (h. r. (exists_intro h (both (both (fst (fst r)) (count_makes_small dbl p0 (fst (fst (fst r))) (fst hn) (fst (snd r)))) (both (snd (fst r)) (snd (snd r)))))) (reached_all dbl n)))
+    (natural_above em complete (inv p))) ;
 End ;
 End ;
 
@@ -117,11 +117,11 @@ open normed_signs K ;
 Section (x : Vec E) ;
 let F s := g ((T s) x) x ;
 Schema slope_curve_value (t : Scalar) (t0 : 0 < t) : (orbitSlope K E Q (fn (s : Scalar) => (T s) x)) t =_E (Q t) x :=
-  (opposites_equal em lT sT cT i M0 bT (refl (-_E (orbitSlope K E Q (fn (s : Scalar) => (T s) x)) t)) (one_slope (slope_on_orbit em lT sT cT i M0 bT sm (orbit_of_point sT ig sy j x) t0) (fst ((snd (sm t t0)) x)))) ;
+  (opposites_equal em lT sT cT i M0 bT refl (one_slope (slope_on_orbit em lT sT cT i M0 bT sm (orbit_of_point sT ig sy j x) t0) (fst ((snd (sm t t0)) x)))) ;
 Schema orbit_pairing_slope (y : Vec E) (t e : Scalar) (t0 : 0 < t) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (k : Scalar) (l : |k| <= r) -> |g ((T (t + k)) x) y - (g ((T t) x) y + k * g ((Q t) x) y)| <= |k| * e)) :=
   (exists_elim (q. hq. (exists_elim (r. hr. (exists_intro r (both (fst hr) (fn (k : Scalar) (l : |k| <= r) =>
       (form_near_slope ig T sy (snd hq) (near_replaced (refl ((T (t + k)) x)) (eq_map (z. (T t) x +_E k \Scaling_E z) (slope_curve_value em complete lT sT cT i M0 bT ig sy j sm x t0)) ((snd hr) k l)))))))
-      ((orbit_has_slope em K E T lT sT cT M d i M0 bT Q c sm (fn (s : Scalar) => (T s) x) (orbit_of_point sT ig sy j x)) t t0 q (fst hq))))
+      ((orbit_has_slope em lT sT cT i M0 bT sm (orbit_of_point sT ig sy j x)) t t0 q (fst hq))))
     (short_enough (norm_nonneg y) e0)) ;
 Schema orbit_form_slope (t e : Scalar) (t0 : 0 < t) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (k : Scalar) (l : |k| <= r) -> |F (t + k) - (F t + k * g ((Q t) x) x)| <= |k| * e)) := (orbit_pairing_slope em complete lT sT cT i M0 bT ig sy j sm x x t0 e0) ;
 Schema above_step (t h e : Scalar) (t0 : 0 < t) (e0 : 0 <= e) (h0 : 0 < h) (h1 : h <= 1) (n : |F (t + (-(h * t))) - (F t + (-(h * t)) * g ((Q t) x) x)| <= | -(h * t)| * e)
@@ -137,7 +137,7 @@ Schema slope_form_above_near (t e : Scalar) (t0 : 0 < t) (e0 : 0 < e) (q0 : 0 <=
       (gained
         (above_step em complete lT sT cT i M0 bT ig sy j sm x t0 (fst (fst he)) (fst (fst hh)) (fst (snd hh))
           ((snd hr) (-(h * t)) (fle_trans (fle_of_eq (step_back_size (fst (fst (fst hh))) (fst t0)))
-            (fle_trans (fmul_le_right (fst t0) (fle_trans (snd (fst hh)) (fst (snd hb)))) (fle_trans (fle_of_eq (rmul_comm (ring K) p t)) (snd hp)))))
+            (fle_trans (fmul_le_right (fst t0) (fle_trans (snd (fst hh)) (fst (snd hb)))) (fle_trans (fle_of_eq rmul_comm) (snd hp)))))
           (snd (snd hh)) q0)
         (snd he)
         (fle_trans (fle_of_eq (calc h * (1 * (-(t * g ((Q t) x) x))) = (-(t * g ((Q t) x) x)) * h by algebra)) (fle_trans (fmul_le q0 (fle_trans (snd (fst hh)) (snd (snd hb)))) (snd hp')))))
@@ -176,7 +176,7 @@ Schema slope_form_below_near (t e : Scalar) (t0 : 0 < t) (e0 : 0 < e) (q0 : 0 <=
       (gained_below
         (below_step em complete lT sT cT i M0 bT ig sy j sm x t0 (fst (fhalf_of_pos e0)) (fst hh) ((snd hr) h (fle_trans (fle_of_eq (fabs_of_nonneg (fst (fst hh)))) (fst (snd hh)))) q0)
         (fle_refl (half * e))
-        (fle_trans (fle_of_eq (rmul_comm (ring K) h (M * g ((Q t) x) x))) (fle_trans (fmul_le (fmul_nonneg M0 q0) (snd (snd hh))) (snd hp)))))
+        (fle_trans (fle_of_eq rmul_comm) (fle_trans (fmul_le (fmul_nonneg M0 q0) (snd (snd hh))) (snd hp)))))
       (smaller_above (fst hr) (fst hp))))
       (short_enough (fmul_nonneg M0 q0) (fhalf_of_pos e0))))
     (orbit_form_slope em complete lT sT cT i M0 bT ig sy j sm x t0 (fhalf_of_pos e0))) ;

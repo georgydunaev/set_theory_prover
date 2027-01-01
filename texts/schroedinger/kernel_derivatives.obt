@@ -104,7 +104,7 @@ Schema time_split_positive (n : Nat) (r s : Scalar) (r0 : 0 < r) (s0 : 0 < s) : 
   (flt_le_trans s0 (fle_of_sub (transport (z. 0 <= z) (calc fnat K n * r = fnat K n * r + s - s by algebra) (fmul_nonneg fnat_nonneg (fst r0))))) ;
 # The times t/2 and t/2 of the two rows are moved to n r + s and s.
 Schema derivative_balanced (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : t = fnat K n * r + (s + s)) (x y : Vec F) : qn n t x y = g ((kn n (fnat K n * r + s)) x) ((k s) y) :=
-  ((fn (t0 : 0 < half * t) => (pair_by_sum K E (x. y. g x y) ig T sy (fn (z : Scalar) => ((kn n) z) x) (fn (z : Scalar) => (k z) y) ((fst ((snd (fst de)) n)) x) ((fst f) y) (half * t) (half * t) (fnat K n * r + s) s t0 t0 (time_split_positive ig sy c0 f de size n r0 s0) s0
+  ((fn (t0 : 0 < half * t) => (pair_by_sum ig sy ((fst ((snd (fst de)) n)) x) ((fst f) y) t0 t0 (time_split_positive ig sy c0 f de size n r0 s0) s0
       (eq_trans (fhalf_sum t) (eq_trans e (calc fnat K n * r + (s + s) = fnat K n * r + s + s by algebra)))))
     (fhalf_of_pos (transport (z. 0 < z) (eq_sym e) (time_split_positive ig sy c0 f de size n r0 (fadd_pos_right (fst s0) s0))))) ;
 Schema kernel_derivative_size (n : Nat) (r s t : Scalar) (r0 : 0 < r) (s0 : 0 < s) (e : t = fnat K n * r + (s + s)) (x y : Vec F) : |qn n t x y| <= powered K (inv r * c r) (N s) n * N s :=

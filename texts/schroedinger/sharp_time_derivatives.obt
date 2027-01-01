@@ -43,12 +43,12 @@ open normed_signs K ;
 Schema growth_power (r : Scalar) (r0 : 0 <= r) (n : Nat) : powered K (inv (d r)) 1 n = inv (d (fnat K n * r)) :=
   (nat_rec (n. powered K (inv (d r)) 1 n = inv (d (fnat K n * r)))
     (eq_sym (eq_trans (eq_map (z. inv (d z)) (calc 0 * r = 0 by algebra)) (eq_trans (eq_map (z. inv z) (fst (fst i)))
-      (eq_trans (calc inv 1 = 1 * inv 1 by algebra) (finv_right (fpos_ne_zero (fzero_lt_one K)))))))
+      (eq_trans (calc inv 1 = 1 * inv 1 by algebra) (finv_right (fpos_ne_zero fzero_lt_one))))))
     (n. h. (eq_trans (eq_map (z. inv (d r) * z) h) (eq_trans (growths_joined i r0 (fmul_nonneg fnat_nonneg r0)) (eq_map (z. inv (d z)) (calc r + fnat K n * r = (fnat K n + 1) * r by algebra))))) n) ;
 Schema thesis_factor_reached (D : (Pi (t : Scalar) -> Scalar)) (M0 : 0 <= M) (D0 : 0 <= D 1) (n : Nat) (r s t w z : Scalar) (r0 : 0 < r) (s0 : 0 < s) (t0 : 0 < t) (e : fnat K n * r = half * t) (e' : s + s = half * t)
     (h : z <= powered K (inv r * sharpRate K M d D r) (inv (d s) * w) n * (inv (d s) * w)) : z <= thesisFactor K M d D n t * (w * w) :=
   ((fn (g0 : 0 <= half * t) => ((fn (G0 : 0 <= inv (d (half * t))) => ((fn (w0 : 0 <= w * w) => (fle_trans h
-    (fle_trans (fle_of_eq (squares_gathered (refl (powered K (inv r * sharpRate K M d D r) (inv (d s) * w) n * (inv (d s) * w))) (eq_trans (growths_joined i (fst s0) (fst s0)) (eq_map (z. inv (d z)) e'))))
+    (fle_trans (fle_of_eq (squares_gathered refl (eq_trans (growths_joined i (fst s0) (fst s0)) (eq_map (z. inv (d z)) e'))))
       (fle_trans (fmul_le_right (fmul_nonneg G0 w0) (power_of_larger r0 (fmul_nonneg M0 (fst (finv_pos (fst ((fst (snd i)) r (fst r0)))))) D0 n))
         (fle_of_eq (eq_trans (calc (powered K (M * inv (d r)) 1 n + powered K (inv r * D 1) 1 n) * (inv (d (half * t)) * (w * w)) = (powered K (M * inv (d r)) 1 n * inv (d (half * t)) + powered K (inv r * D 1) 1 n * inv (d (half * t))) * (w * w) by algebra)
           (eq_map (z. z * (w * w)) (eq_trans
@@ -79,7 +79,7 @@ Schema thesis_bound_holds (q : (Pi (n : Nat) (t : Scalar) (x y : Vec F) -> Scala
         (thesis_factor_reached i M0 (fst (fst ((fst (snd j)) 1 (fst (fzero_lt_one K))))) r0 (fhalf_of_pos (fhalf_of_pos t0)) t0 (count_times_step n0) (fhalf_sum (half * t))
           (h (succ n) (inv (fnat K (succ n)) * (half * t)) (half * (half * t)) t r0 (fhalf_of_pos (fhalf_of_pos t0)) (time_in_quarters (fhalf_sum t) (count_times_step n0)) x y)))
       (fmul_pos (finv_pos n0) (fhalf_of_pos t0))))
-      (fadd_pos_right (fnat_nonneg K n) (fzero_lt_one K)))) ;
+      (fadd_pos_right (fnat_nonneg K n) fzero_lt_one))) ;
 Schema thesis_derivatives (p : (Pi (t : Scalar) (x y : Vec F) -> Scalar)) (h : HasTimeDerivatives K F (fn (r : Scalar) => sharpRate K M d D r) (fn (s : Scalar) => inv (d s) * w s) p) : HasThesisDerivatives K F M d D w p :=
   (exists_elim (q. hq. (exists_intro q (both (fst hq) (both (fst (snd hq)) (thesis_bound_holds i M0 j (snd (snd hq))))))) h) ;
 End ;
