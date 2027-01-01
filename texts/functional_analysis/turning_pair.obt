@@ -125,24 +125,24 @@ Schema second_combination_constant (t : Scalar) : Z t = Z 0 :=
       (fn (t : Scalar) => C t * y t) (fn (t : Scalar) => S t * x t) a b
       (product_primitive em K complete Co Si cs w (fn (t : Scalar) => w * (-(S t))) (fn (t : Scalar) => C t) (fn (t : Scalar) => w * x t) y a b (turning_cosine em K complete Co Si cs w a b) (py a b))
       (product_primitive em K complete Co Si cs w (fn (t : Scalar) => w * C t) (fn (t : Scalar) => S t) (fn (t : Scalar) => (-w) * y t) x a b (turning_sine em K complete Co Si cs w a b) (px a b))) t) ;
-Schema cosine_at_start : C 0 = 1 := (eq_trans (eq_map (z. Co z) (calc w * 0 = 0 by algebra)) (cosine_of_zero K Co Si cs)) ;
-Schema sine_at_start : S 0 = 0 := (eq_trans (eq_map (z. Si z) (calc w * 0 = 0 by algebra)) (sine_of_zero K Co Si cs)) ;
-Schema first_at_start : U 0 = x 0 :=
-  (calc C 0 * x 0 + S 0 * y 0 = 1 * x 0 + S 0 * y 0 by cosine_at_start em K complete Co Si cs w x y px py = 1 * x 0 + 0 * y 0 by sine_at_start em K complete Co Si cs w x y px py = x 0 by algebra) ;
-Schema second_at_start : Z 0 = y 0 :=
-  (calc C 0 * y 0 - S 0 * x 0 = 1 * y 0 - S 0 * x 0 by cosine_at_start em K complete Co Si cs w x y px py = 1 * y 0 - 0 * x 0 by sine_at_start em K complete Co Si cs w x y px py = y 0 by algebra) ;
+Schema turned_cosine_start : C 0 = 1 := (eq_trans (eq_map (z. Co z) (calc w * 0 = 0 by algebra)) (cosine_of_zero K Co Si cs)) ;
+Schema turned_sine_start : S 0 = 0 := (eq_trans (eq_map (z. Si z) (calc w * 0 = 0 by algebra)) (sine_of_zero K Co Si cs)) ;
+Schema first_combination_start : U 0 = x 0 :=
+  (calc C 0 * x 0 + S 0 * y 0 = 1 * x 0 + S 0 * y 0 by turned_cosine_start em K complete Co Si cs w x y px py = 1 * x 0 + 0 * y 0 by turned_sine_start em K complete Co Si cs w x y px py = x 0 by algebra) ;
+Schema second_combination_start : Z 0 = y 0 :=
+  (calc C 0 * y 0 - S 0 * x 0 = 1 * y 0 - S 0 * x 0 by turned_cosine_start em K complete Co Si cs w x y px py = 1 * y 0 - 0 * x 0 by turned_sine_start em K complete Co Si cs w x y px py = y 0 by algebra) ;
 Schema turned_back_first (c s a b : Scalar) (e : s * s + c * c = 1) : a = c * (c * a + s * b) - s * (c * b - s * a) :=
   (calc a = 1 * a by algebra = (s * s + c * c) * a by sym e = c * (c * a + s * b) - s * (c * b - s * a) by algebra) ;
 Schema turned_back_second (c s a b : Scalar) (e : s * s + c * c = 1) : b = s * (c * a + s * b) + c * (c * b - s * a) :=
   (calc b = 1 * b by algebra = (s * s + c * c) * b by sym e = s * (c * a + s * b) + c * (c * b - s * a) by algebra) ;
 Schema first_solved (t : Scalar) : x t = C t * x 0 - S t * y 0 :=
   (calc x t = C t * U t - S t * Z t by turned_back_first em K complete Co Si cs w x y px py (C t) (S t) (x t) (y t) (unit_circle K Co Si cs (w * t))
-    = C t * x 0 - S t * Z t by eq_trans (first_combination_constant em K complete Co Si cs w x y px py t) (first_at_start em K complete Co Si cs w x y px py)
-    = C t * x 0 - S t * y 0 by eq_trans (second_combination_constant em K complete Co Si cs w x y px py t) (second_at_start em K complete Co Si cs w x y px py)) ;
+    = C t * x 0 - S t * Z t by eq_trans (first_combination_constant em K complete Co Si cs w x y px py t) (first_combination_start em K complete Co Si cs w x y px py)
+    = C t * x 0 - S t * y 0 by eq_trans (second_combination_constant em K complete Co Si cs w x y px py t) (second_combination_start em K complete Co Si cs w x y px py)) ;
 Schema second_solved (t : Scalar) : y t = S t * x 0 + C t * y 0 :=
   (calc y t = S t * U t + C t * Z t by turned_back_second em K complete Co Si cs w x y px py (C t) (S t) (x t) (y t) (unit_circle K Co Si cs (w * t))
-    = S t * x 0 + C t * Z t by eq_trans (first_combination_constant em K complete Co Si cs w x y px py t) (first_at_start em K complete Co Si cs w x y px py)
-    = S t * x 0 + C t * y 0 by eq_trans (second_combination_constant em K complete Co Si cs w x y px py t) (second_at_start em K complete Co Si cs w x y px py)) ;
+    = S t * x 0 + C t * Z t by eq_trans (first_combination_constant em K complete Co Si cs w x y px py t) (first_combination_start em K complete Co Si cs w x y px py)
+    = S t * x 0 + C t * y 0 by eq_trans (second_combination_constant em K complete Co Si cs w x y px py t) (second_combination_start em K complete Co Si cs w x y px py)) ;
 End ;
 # See the head of the file.
 Schema turning_pair_solved (x y : RealMap) (sx : HasShortSteps K x (fn (t : Scalar) => (-w) * y t)) (sy : HasShortSteps K y (fn (t : Scalar) => w * x t))

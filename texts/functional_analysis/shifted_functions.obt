@@ -18,7 +18,7 @@ Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 let Wt := (spaceWeight K E) ;
 Schema back_from_shift (t c : Vec E) : t =_E t +_E c -_E c := (calc t =_E t +_E c -_E c by algebra) ;
-Schema last_two_swapped (t c b : Vec E) : t +_E c +_E b =_E t +_E b +_E c := (calc t +_E c +_E b =_E t +_E b +_E c by algebra) ;
+Schema last_two_vectors_swapped (t c b : Vec E) : t +_E c +_E b =_E t +_E b +_E c := (calc t +_E c +_E b =_E t +_E b +_E c by algebra) ;
 Schema shifted_base (t c : Vec E) : 1 + |t|_E <= (1 + |c|_E) * (1 + |t +_E c|_E) :=
   (calc 1 + |t|_E = 1 + |t +_E c -_E c|_E by eq_map (z. |z|_E) (back_from_shift K E t c) at |t|_E
     <= 1 + (|t +_E c|_E + |c|_E) by fle_add_both fle_refl (norm_sub_le K E (t +_E c) c)
@@ -78,8 +78,8 @@ Schema shifted_sizes_grow : AreGrowingSizes K State size :=
     (fn (n : Nat) (s : State) => fmul_le_both (space_weight_nonneg K E n (fst s)) (space_weight_next K E n (fst s))
       (space_size_nonneg em vl ss n (snd s)) (space_size_next em vl ss n (snd s)))) ;
 Schema moved_then_shifted (i : I) (r : Scalar) (t c : Vec E) : Id (Vec E) (move i r (plus t c)) (plus (move i r t) c) :=
-  (last_two_swapped K E t c (r (a i))) ;
-Schema shifted_slope (i : I) (s : State) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line (fn (r : Scalar) => val (next i s) (move i r t))
+  (last_two_vectors_swapped K E t c (r (a i))) ;
+Schema space_shift_slope (i : I) (s : State) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line (fn (r : Scalar) => val (next i s) (move i r t))
   (fn (r : Scalar) => val s (move i r t)) u v :=
   (primitive_same_both K (fn (r : Scalar) => at0 (d i (snd s)) (move i r (plus t (fst s)))) (fn (r : Scalar) => val (next i s) (move i r t))
     (fn (r : Scalar) => at0 (snd s) (move i r (plus t (fst s)))) (fn (r : Scalar) => val s (move i r t)) u v
@@ -97,7 +97,7 @@ Schema shifted_next_size (n : Nat) (i : I) (s : State) : size n (next i s) <= 1 
       (space_weight_next K E n (fst s)) (space_size_nonneg em vl ss n (d i (snd s))) (space_derivative_size em vl ss dd i n (snd s))
     = 1 * ((Wt (succ n)) (fst s) * q (succ n) (snd s)) by algebra) ;
 Schema shifted_family : IsClosedFamily K (Vec E) I move Wt State val next size :=
-  (both (fn (i : I) (s : State) (t : Vec E) (u v : Scalar) => shifted_slope em K E I a V m vl ev p ss d dd i s t u v)
+  (both (fn (i : I) (s : State) (t : Vec E) (u v : Scalar) => space_shift_slope em K E I a V m vl ev p ss d dd i s t u v)
   (both (shifted_sizes_grow em K E I a V m vl ev p ss d dd) (both
     (fn (n : Nat) => exists_intro (succ n) (exists_intro 1 (both (fst (fzero_lt_one K)) (fn (i : I) (s : State) => shifted_next_size em K E I a V m vl ev p ss d dd n i s))))
     (fn (n : Nat) => exists_intro n (exists_intro 1 (both (fst (fzero_lt_one K)) (fn (t : Vec E) (s : State) => shifted_value_size em K E I a V m vl ev p ss d dd n t s))))))) ;

@@ -3,7 +3,7 @@
 # So the derivative of the shifts in the direction a_j is the partial derivative d_j, for each seminorm of the space.
 #
 # How to read the names (A c x is the function t -> x(t + c), as in shifted_functions.obt):
-#   shiftError j (h, x) t    the number x(t + |h| a_j) - x(t) - |h| (d_j x)(t)
+#   stepRemainder j (h, x) t    the number x(t + |h| a_j) - x(t) - |h| (d_j x)(t)
 #   errorSize j n (h, x)     |h|^2 (1 + |h a_j|)^n p (n + 2) x
 # Proved:
 # - short_second_error: |f h - f 0 - h f' 0| <= h^2 M, if |f''| <= M between 0 and h;
@@ -43,13 +43,13 @@ Schema short_second_error (b : (Forall (r : Scalar) (l : 0 <= r) (l' : r <= h) -
       (curve_primitive_difference em K Line f1 (fn (s : Scalar) => f1 0) f0 (fn (s : Scalar) => s * f1 0) 0 h (p0 0 h) (primitive_constant K Line (f1 0) 0 h))
       (fn (r : Scalar) (l : 0 <= r) (l' : r <= h) => short_first_change em K complete f0 f1 f2 p0 p1 h M h0 b r l l')
     = h * h * M by algebra) ;
-Schema factor_removed (W x y : Scalar) (W0 : 0 < W) (l : W * x <= y) : x <= inv W * y :=
+Schema weight_taken_away (W x y : Scalar) (W0 : 0 < W) (l : W * x <= y) : x <= inv W * y :=
   (calc x = 1 * x by algebra = inv W * W * x by eq_sym (finv_left (fpos_ne_zero W0)) = inv W * (W * x) by algebra
     <= inv W * y by fmul_le (fst (finv_pos W0)) l) ;
 Schema short_weighted_error (W : Scalar) (W0 : 0 < W) (b : (Forall (r : Scalar) (l : 0 <= r) (l' : r <= h) -> W * |f2 r| <= M)) :
   W * |f0 h - f0 0 - h * f1 0| <= h * h * M :=
   (calc W * |f0 h - f0 0 - h * f1 0| <= W * (h * h * (inv W * M)) by fmul_le (fst W0) (short_second_error em K complete f0 f1 f2 p0 p1 h (inv W * M) h0
-      (fn (r : Scalar) (l : 0 <= r) (l' : r <= h) => factor_removed em K complete f0 f1 f2 p0 p1 h M h0 W (|f2 r|) M W0 (b r l l')))
+      (fn (r : Scalar) (l : 0 <= r) (l' : r <= h) => weight_taken_away em K complete f0 f1 f2 p0 p1 h M h0 W (|f2 r|) M W0 (b r l l')))
     = W * inv W * (h * h * M) by algebra = 1 * (h * h * M) by finv_right (fpos_ne_zero W0) = h * h * M by algebra) ;
 End ;
 End ;
@@ -71,7 +71,7 @@ open normed_signs K ;
 let at0 x t := (((ev x) (nil I)) t) ;
 # x(t + |h| a_j) - x(t) - |h| (d_j x)(t) for the pair s = (h, x).
 # Example: E = K and a_j = 1, without regard to the size at infinity: for x(t) = t^2 it is h^2.
-abbrevTerm shiftError (j : I) : (Pi (s : (Sigma (h : Scalar) * el V)) (t : Vec E) -> Scalar) := (fn (s : (Sigma (h : Scalar) * el V)) (t : Vec E) =>
+abbrevTerm stepRemainder (j : I) : (Pi (s : (Sigma (h : Scalar) * el V)) (t : Vec E) -> Scalar) := (fn (s : (Sigma (h : Scalar) * el V)) (t : Vec E) =>
   at0 (snd s) (t +_E |fst s| (a j)) - at0 (snd s) t - |fst s| * at0 (d j (snd s)) t) ;
 # |h|^2 (1 + |h a_j|)^n p (n + 2) x for the pair s = (h, x).
 # Example: h = 0: the number 0.
@@ -98,7 +98,7 @@ let at0 x t := (((ev x) (nil I)) t) ;
 let q n x := ((p n) x) ;
 let State := (Sigma (h : Scalar) * el V) ;
 let far s := (|fst s| (a j)) ;
-let val := (shiftError K E I a V m ev p d j) ;
+let val := (stepRemainder K E I a V m ev p d j) ;
 let size := (errorSize K E I a V m ev p d j) ;
 let next := (fn (i : I) (s : State) => pair (h. el V) (fst s) (d i (snd s))) ;
 Schema error_sizes_grow : AreGrowingSizes K State size :=
@@ -114,7 +114,7 @@ Schema error_next_size (n : Nat) (i : I) (s : State) : size n (next i s) <= 1 * 
     = 1 * (|fst s| * |fst s| * ((Wt (succ n)) (far s) * q (succ (succ (succ n))) (snd s))) by algebra) ;
 Schema far_slope (i : I) (e : Vec E) (x : el V) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line
   (fn (r : Scalar) => at0 (d i x) (gadd (vecs E) (move i r t) e)) (fn (r : Scalar) => at0 x (gadd (vecs E) (move i r t) e)) u v :=
-  (shifted_slope em K E I a V m vl ev p ss d dd i (pair (c. el V) e x) t u v) ;
+  (space_shift_slope em K E I a V m vl ev p ss d dd i (pair (c. el V) e x) t u v) ;
 Schema error_slope_of (i : I) (c : Scalar) (e : Vec E) (x : el V) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line
   (fn (r : Scalar) => at0 (d i x) (gadd (vecs E) (move i r t) e) - at0 (d i x) (move i r t) - c * at0 (d j (d i x)) (move i r t))
   (fn (r : Scalar) => at0 x (gadd (vecs E) (move i r t) e) - at0 x (move i r t) - c * at0 (d j x) (move i r t)) u v :=
