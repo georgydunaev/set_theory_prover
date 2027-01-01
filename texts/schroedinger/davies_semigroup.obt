@@ -7,6 +7,7 @@
 #   HasSlopesBelow             the premise: each x of the domain of A has a slope y along Y with |y|^2 <= c Re <x, A x>
 #   davies_form                the formula for Re <x, (A + D + V) x>
 #   davies_semigroup           the theorem
+#   pair_form, pair_semigroup_exists, pair_rule   the same with the premises in two predicates
 use "perturbed_conjugation.obt" ;
 use "potential_semigroup.obt" ;
 use "../functional_analysis/stone.obt" ;
@@ -71,6 +72,40 @@ Schema davies_semigroup (T : TimeFamily Reals N) (gT : IsGrowingSemigroup Reals 
   (free : (Forall (h : Real) (h0 : 0_R <=_R h) (v u : Vec) (c : Rel v u) -> Rel (complex (k h) \Scaling (P h) ((Y h) v)) ((P h) u))) (pot : (Forall (v u : Vec) (c : Rel v u) -> Rel (V v) (V u)))
   (T' : TimeFamily Reals N) (gT' : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (GraphSum E A D) x y) V) x y) d T') (v u : Vec) (o : Rel v u) (t : Real) (t0 : 0_R <=_R t) : Rel (complex (k t) \Scaling (T' t) v) ((T t) u) :=
   (conjugated_perturbed em E hs n nq cc uc A (GraphSum E A D) (family_slopes_subspace E n nq P lP) (contraction_slopes_accretive E n nq P lP cP) (davies_subspace em E hs n nq cc uc P hP Y hY skew com c sl) (davies_accretive em E hs n nq cc uc P hP Y hY skew com c sl) P Prod (heat_generated em E hs n nq cc uc P hP Y hY skew com c sl) (davies_generated em E hs n nq cc uc P hP Y hY skew com c sl) V lV M M0 bV d i T T' gT gT' Rel (fst (snd lR)) (snd (snd lR)) cl k kp k0 free pot v u o t t0) ;
+End ;
+End ;
+# The premises above, each list in one predicate. For these predicates the checker needs less steps.
+# Example: the heat semigroup P on L^2(K^r) and the translations Y by t a.
+# Counterexample: Y(t) x = e^(-t) x, as Re <x, y> is not 0 for its slopes y.
+abbrevFm IsDriftPair (P Y : TimeFamily Reals N) (c : Real) := Both (Both (IsComplexSemigroup E n nq P) (IsComplexSemigroup E n nq Y)) (Both (Forall (x y : Vec) (k : (slopeGraph E n nq Y) x y) -> Cross E x y =_R 0_R)
+  (Both (Forall (s t : Real) (s0 : 0_R <=_R s) (t0 : 0_R <=_R t) (x : Vec) -> (P s) ((Y t) x) = (Y t) ((P s) x)) (HasSlopesBelow E n nq (slopeGraph E n nq P) Y c))) ;
+# Example: Rel v u for u = e^(a . x) v, with k(t) = e^(t |a|^2), Y = the translations by 2 t a and V the multiplication by a bounded function.
+# Counterexample: the same with V = a translation, as it does not commute with the weight.
+abbrevFm IsCarriedWith (Rel : Relation E) (k : (Pi (t : Real) -> Real)) (P Y : TimeFamily Reals N) (V : Operator E) := Both (Both (IsGraphSubspace E Rel) (GraphIsClosed E Rel)) (Both (Both (Forall (s t : Real) -> k (s +_R t) =_R k s *_R k t) (k 0_R =_R 1_R))
+  (Both (Forall (h : Real) (h0 : 0_R <=_R h) (v u : Vec) (c : Rel v u) -> Rel (complex (k h) \Scaling (P h) ((Y h) v)) ((P h) u)) (Forall (v u : Vec) (c : Rel v u) -> Rel (V v) (V u)))) ;
+# The conclusion for all relations.
+# Example: P the heat semigroup, Y the translations by 2 t a, V = 0: then T = P and T'(t) = P(t) Y(t).
+# Counterexample: no one, if P and Y are an IsDriftPair (pair_rule).
+abbrevFm CarriesOver (P Y : TimeFamily Reals N) (V : Operator E) (d : (Pi (t : Real) -> Real)) := (Forall (Rel : Relation E) (k : (Pi (t : Real) -> Real)) (carried : IsCarriedWith em E hs n nq cc uc Rel k P Y V) (T T' : TimeFamily Reals N)
+  (gT : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (slopeGraph E n nq P) x y) V) x y) d T) (gT' : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (GraphSum E (slopeGraph E n nq P) (slopeGraph E n nq Y)) x y) V) x y) d T')
+  (v u : Vec) (o : Rel v u) (t : Real) (t0 : 0_R <=_R t) -> Rel (complex (k t) \Scaling (T' t) v) ((T t) u)) ;
+Section (P : (Pi (t : Real) -> Operator E)) (hP : IsComplexSemigroup E n nq P) (Y : (Pi (t : Real) -> Operator E)) (hY : IsComplexSemigroup E n nq Y) (skew : (Forall (x y : Vec) (k : (slopeGraph E n nq Y) x y) -> Cross E x y =_R 0_R)) (com : (Forall (s t : Real) (s0 : 0_R <=_R s) (t0 : 0_R <=_R t) (x : Vec) -> (P s) ((Y t) x) = (Y t) ((P s) x)))
+  (c : Real) (sl : HasSlopesBelow E n nq (slopeGraph E n nq P) Y c) (V : Operator E) (lV : IsLinearOperator E V) (M : Real) (M0 : 0_R <=_R M) (bV : BoundedBy Reals N N V M) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) ;
+Schema davies_rule : CarriesOver em E hs n nq cc uc P Y V d :=
+  (fn (Rel : Relation E) (k : (Pi (t : Real) -> Real)) (carried : IsCarriedWith em E hs n nq cc uc Rel k P Y V) (T T' : TimeFamily Reals N)
+    (gT : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (slopeGraph E n nq P) x y) V) x y) d T) (gT' : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (GraphSum E (slopeGraph E n nq P) (slopeGraph E n nq Y)) x y) V) x y) d T')
+    (v u : Vec) (o : Rel v u) (t : Real) (t0 : 0_R <=_R t) => davies_semigroup em E hs n nq cc uc P hP Y hY skew com c sl V lV M M0 bV d i T gT Rel (fst (fst carried)) (snd (fst carried)) k (fst (fst (snd carried))) (snd (fst (snd carried))) (fst (snd (snd carried))) (snd (snd (snd carried))) T' gT' v u o t t0) ;
+End ;
+Section (P Y : TimeFamily Reals N) (c : Real) (drifts : IsDriftPair em E hs n nq cc uc P Y c) (V : Operator E) ;
+let A := (slopeGraph E n nq P) ;
+let D := (slopeGraph E n nq Y) ;
+Schema pair_form (x w : Vec) (g : (sumGraph Reals N (x. y. (GraphSum E A D) x y) V) x w) : (Exists (z : Vec) * Both (A x z) (Cross E x w =_R Cross E x z +_R Cross E x (V x))) :=
+  (davies_form em E hs n nq cc uc P (fst (fst drifts)) Y (snd (fst drifts)) (fst (snd drifts)) (fst (snd (snd drifts))) c (snd (snd (snd drifts))) V x w g) ;
+Section (lV : IsLinearOperator E V) (M : Real) (M0 : 0_R <=_R M) (bV : BoundedBy Reals N N V M) (d : (Pi (t : Real) -> Real)) (i : IsDecay Reals M d) ;
+Schema pair_semigroup_exists : (Exists (T' : TimeFamily Reals N) * IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. (GraphSum E A D) x y) V) x y) d T') :=
+  (davies_semigroup_exists em E hs n nq cc uc P (fst (fst drifts)) Y (snd (fst drifts)) (fst (snd drifts)) (fst (snd (snd drifts))) c (snd (snd (snd drifts))) V lV M M0 bV d i) ;
+Schema pair_rule : CarriesOver em E hs n nq cc uc P Y V d :=
+  (davies_rule em E hs n nq cc uc P (fst (fst drifts)) Y (snd (fst drifts)) (fst (snd drifts)) (fst (snd (snd drifts))) c (snd (snd (snd drifts))) V lV M M0 bV d i) ;
 End ;
 End ;
 End ;
