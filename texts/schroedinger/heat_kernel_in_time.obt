@@ -74,3 +74,54 @@ Schema inverse_later : ContinuousLater K (fn (t : Scalar) => inv t) :=
         (smaller_above (fmul_pos (finv_pos B0) e0) (fhalf_of_pos t0)))
     (fmul_pos (fmul_pos (fadd_pos_right (fst (fzero_lt_one K)) (fzero_lt_one K)) (finv_pos t0)) (finv_pos t0)))) ;
 End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K)))
+  (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K))))
+  (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ja : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (heatRate K t)) (a t))))
+  (rt : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ir : IsRootFunction K rt) (n : Nat) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let F := (normedPower K n) ;
+let X := (el (vecs (normedPower K n))) ;
+let Len := (squaredLength K n) ;
+let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) ;
+let front t := (powered K (inv (a t)) 1 n) ;
+let quarter := (inv (1 + 1) * inv (1 + 1)) ;
+Schema root_positive (t : Scalar) (t0 : 0 < t) : 0 < rt t := (positive_from_square (fst (ir t (fst t0))) (transport (z. 0 < z) (eq_sym (snd (ir t (fst t0)))) t0)) ;
+Schema mass_by_root (t : Scalar) (t0 : 0 < t) : a t = rt t * a 1 :=
+  (eq_trans (eq_map (z. a z) (eq_trans (eq_sym (snd (ir t (fst t0)))) (calc rt t * rt t = rt t * rt t * 1 by algebra)))
+    (mass_scaled em complete i v cc un uc cn ux ja (root_positive em complete i v cc un uc cn ux ja ir n t0) (fzero_lt_one K))) ;
+Schema inverse_of_root (t : Scalar) (t0 : 0 < t) : inv (rt t) = rt t * inv t :=
+  ((fn (r0 : 0 < rt t) => (calc inv (rt t) = inv (rt t) * 1 by algebra = inv (rt t) * (t * inv t) by sym finv_right (fpos_ne_zero t0) = inv (rt t) * ((rt t * rt t) * inv t) by sym (snd (ir t (fst t0)))
+    = (rt t * inv (rt t)) * (rt t * inv t) by algebra = 1 * (rt t * inv t) by finv_right (fpos_ne_zero r0) = rt t * inv t by algebra)) (root_positive em complete i v cc un uc cn ux ja ir n t0)) ;
+Schema inverse_mass_by_root (t : Scalar) (t0 : 0 < t) : inv (a t) = (rt t * inv t) * inv (a 1) :=
+  (eq_trans (eq_map (z. inv z) (mass_by_root em complete i v cc un uc cn ux ja ir n t0))
+    (eq_trans (inverse_of_product (fpos_ne_zero (root_positive em complete i v cc un uc cn ux ja ir n t0)) (fpos_ne_zero (mass_is_positive em K complete d i I v cc un uc cn ux a ja 1 (fzero_lt_one K))))
+      (eq_map (z. z * inv (a 1)) (inverse_of_root em complete i v cc un uc cn ux ja ir n t0)))) ;
+let level t := ((rt (|t|) * inv t) * inv (a 1)) ;
+Schema level_joint : IsJointLater em K F (fn (t : Scalar) (y : X) => level t) :=
+  (product_joint em K F (fn (t : Scalar) (y : X) => rt (|t|) * inv t) (fn (t : Scalar) (y : X) => inv (a 1))
+    (product_joint em K F (fn (t : Scalar) (y : X) => rt (|t|)) (fn (t : Scalar) (y : X) => inv t)
+      (time_joint em K F (fn (t : Scalar) => rt (|t|)) (fn (t : Scalar) (t0 : 0 < t) => (root_of_size_continuous em complete v cc un uc i ir) t)) (time_joint em K F (fn (t : Scalar) => inv t) (inverse_later em K)))
+    (time_joint em K F (fn (t : Scalar) => inv (a 1)) (fn (t : Scalar) (t0 : 0 < t) => (constant_continuous K Line Line (inv (a 1))) t))) ;
+Schema powers_joint (m : Nat) : IsJointLater em K F (fn (t : Scalar) (y : X) => powered K (level t) 1 m) :=
+  (nat_rec (m. IsJointLater em K F (fn (t : Scalar) (y : X) => powered K (level t) 1 m)) (time_joint em K F (fn (t : Scalar) => 1) (fn (t : Scalar) (t0 : 0 < t) => (constant_continuous K Line Line 1) t))
+    (m. h. (product_joint em K F (fn (t : Scalar) (y : X) => level t) (fn (t : Scalar) (y : X) => powered K (level t) 1 m) (level_joint em complete i v cc un uc cn ux ja ir n) h)) m) ;
+Schema exponent_joint : IsJointLater em K F (fn (t : Scalar) (y : X) => d (|1 * ((inv t * quarter) * Len y)|)) :=
+  (map_joint em K F (fn (s : Scalar) => d (|1 * s|)) (slope_is_continuous (fst (fzero_lt_one K)) (rate_size_slope em complete i (fst (fzero_lt_one K)))) (fn (t : Scalar) (y : X) => (inv t * quarter) * Len y)
+    (product_joint em K F (fn (t : Scalar) (y : X) => inv t * quarter) (fn (t : Scalar) (y : X) => Len y)
+      (product_joint em K F (fn (t : Scalar) (y : X) => inv t) (fn (t : Scalar) (y : X) => quarter) (time_joint em K F (fn (t : Scalar) => inv t) (inverse_later em K)) (time_joint em K F (fn (t : Scalar) => quarter) (fn (t : Scalar) (t0 : 0 < t) => (constant_continuous K Line Line quarter) t)))
+      (place_joint em K F (fn (y : X) => Len y) (length_continuous K n)))) ;
+Schema gauss_from_level (t : Scalar) (t0 : 0 < t) (y : X) : powered K (level t) 1 n * d (|1 * ((inv t * quarter) * Len y)|) = (gauss t) y :=
+  (eq_trans (eq_map2 (r. s. powered K r 1 n * d s) (eq_trans (eq_map (z. (rt z * inv t) * inv (a 1)) (fabs_of_nonneg (fst t0))) (eq_sym (inverse_mass_by_root em complete i v cc un uc cn ux ja ir n t0)))
+      (eq_trans (eq_map (z. |z|) (calc 1 * ((inv t * quarter) * Len y) = (inv t * quarter) * Len y by algebra)) (fabs_of_nonneg (fmul_nonneg (fst (heat_rate_positive t0)) ((squared_length_nonneg i n) y)))))
+    (eq_sym ((gauss_closed_form i (fst (heat_rate_positive t0)) (inv (a t)) n) y))) ;
+# h(t, y) g_t(y) is continuous after the start, if h is continuous in t > 0 and y together
+Schema gauss_joint (h : (Pi (t : Scalar) -> NumFun K X)) (c : IsJointLater em K F h) : ContinuousAfterStart K F (fn (t : Scalar) (y : X) => (h t) y * (gauss t) y) :=
+  (after_start_same em K F (fn (t : Scalar) (y : X) => (h t) y * (powered K (level t) 1 n * d (|1 * ((inv t * quarter) * Len y)|))) (fn (t : Scalar) (y : X) => (h t) y * (gauss t) y)
+    (fn (t : Scalar) (t0 : 0 < t) (y : X) => eq_map (z. (h t) y * z) (gauss_from_level em complete i v cc un uc cn ux ja ir t0 y))
+    (joint_after_start em K F (fn (t : Scalar) (y : X) => (h t) y * (powered K (level t) 1 n * d (|1 * ((inv t * quarter) * Len y)|)))
+      (product_joint em K F h (fn (t : Scalar) (y : X) => powered K (level t) 1 n * d (|1 * ((inv t * quarter) * Len y)|)) c
+        (product_joint em K F (fn (t : Scalar) (y : X) => powered K (level t) 1 n) (fn (t : Scalar) (y : X) => d (|1 * ((inv t * quarter) * Len y)|)) (powers_joint em complete i v cc un uc cn ux ja ir n n) (exponent_joint em complete i v cc un uc cn ux ja ir n))))) ;
+End ;
