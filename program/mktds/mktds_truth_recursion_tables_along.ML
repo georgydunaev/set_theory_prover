@@ -26,7 +26,8 @@ struct
        base: |- some j in programs. for all typed and e1 in trees, if premises and (0, e1) in given, j gives for (q, e1) some w with (0, w) in made.
        step: |- some k in programs. for all typed, n1 in omega, v1 and e1 in trees, if premises, (n1, v1) in made and (n1 + 1, e1) in given, k gives for
        ((q, v1), e1) some w with (n1 + 1, w) in made: from the last entry of the new table and the next one of the given table the next entry.
-       |- some p in programs. for all typed, n1 in omega and t1 in trees, if premises and t1 is a table for n1 and given, p gives for (q, t1) a table for n1 and made.
+       |- some p in programs. for all typed, n1 in omega and t1 in trees, if premises and t1 is a table for n1 and given, p gives for (q, t1) a table for
+       n1 and made.
        [WHY] The result for (s, e) needs the last entry of the result for s. So the claim of the induction says that this result is a pair. *)
     fun entry r k e = mem (pair k e) r
     fun base_program (typed, ts, q) premises (given, made) body =
