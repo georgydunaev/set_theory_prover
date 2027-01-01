@@ -7,7 +7,7 @@
 #   tilt_is_carried            the premises on the weight e^(b . x)
 #   shifted_form               Re <x, H x> = <x, A x> + Re <x, V x> - m |x|^2; potential_form_below: Re <x, V x> >= -M |x|^2
 #   davies_conjugated_semigroup   the theorem
-# Not stated here: that the semigroup of H is holomorphic.
+# That the semigroup of H is holomorphic: see davies_times.obt.
 use "davies_rows.obt" ;
 use "davies_weight.obt" ;
 use "drift_below_laplacian.obt" ;
