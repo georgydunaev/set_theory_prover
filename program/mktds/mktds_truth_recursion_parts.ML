@@ -45,7 +45,8 @@ struct
       in allInI n W.omega (allSetIs [y, d] (impI (concl h) th)) end
     val sigma_after_some = after_quantifier (L.sigma_induction, L.sigma, R.exists, L.some_formula)
     val pi_after_all = after_quantifier (L.pi_induction, L.pi, A.forall, L.all_formula)
-    fun lower (induct, level, other, make, form) =            (* all n in omega. all c in the level n + 1: if c does not begin with Q, c is in the other level n *)
+    (* all n in omega. all c in the level n + 1: if c does not begin with Q, c is in the other level n *)
+    fun lower (induct, level, other, make, form) =
       let
         val goal = fn c => mem c (other vn)
         fun p c = imp (neg (form c)) (goal c)
@@ -70,7 +71,8 @@ struct
                 val th = case result of SOME es => own (q, e, es) | NONE => raa q ((ignore (L.equal_parts sets e); wrong "by_form") handle L.Different no => no)
             in allSetIs xs (impI (concl e) th) end
       in andIs (List.map part forms) end
-    fun moved_parts facts (_, _, es) = andIs (ListPair.map (fn (e, h) => case concl h of Node (_, _, [_, t]) => move (fn w => mem w t) e h | _ => wrong "parts") (es, facts))
+    fun moved_parts facts (_, _, es) =
+      andIs (ListPair.map (fn (e, h) => case concl h of Node (_, _, [_, t]) => move (fn w => mem w t) e h | _ => wrong "parts") (es, facts))
     fun same_kind forms c facts = by_form forms c facts (moved_parts facts)
     (* |- all sets xs: if the i-th form u(xs) is in the class, the claim for xs *)
     fun form_theorem class_ th i (xs, make) =
