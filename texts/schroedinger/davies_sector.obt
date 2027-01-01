@@ -136,3 +136,35 @@ Schema drift_main_square : sqnorm z <=_R Cross E w z +_R Cst *_R sqnorm x :=
     (drift_numbers_nonneg E M c L M0 c1 big x z y v w d e)) ;
 End ;
 End ;
+
+# ---- the theorem for H = A + D + V + L ----
+
+Section (E : InnerProductSpace) ;
+open inner_signs E ;
+# Each value w of H at x is z + (y + (v + L x)), with z = A x, y that of the drift and v that of the bounded part.
+# Example: H x = A x + L x.
+# Counterexample: H x = 4 x and A x = x on E = C, with M = 1, c = 0 and L = 0: then y = 0, so 4 x = x + v with |v| <= |x|.
+abbrevFm IsDriftSum (A H : Relation E) (M c L : Real) := (Forall (x w : Vec) (h : H x w) -> (Exists (z : Vec) * (Exists (y : Vec) * (Exists (v : Vec) * Both (Both (A x z) (IsDriftPart E M c x z y v)) (w = z + (y + (v + complex L \Scaling x))))))) ;
+Section (A H : Relation E) (lA : IsGraphSubspace E A) (sA : HasSymmetricForm E A) (pA : AccretiveGraph E A) (one_value : (Forall (x z z' : Vec) (a : A x z) (b : A x z') -> z' = z))
+  (M c L : Real) (M0 : pos E M) (c1 : 1_R <=_R c) (big : ((M +_R M) +_R (M +_R M)) +_R c <=_R L +_R L) (sum : IsDriftSum E A H M c L) ;
+let Cst := (driftConstant Reals ((c +_R c) +_R (c +_R c)) (((M *_R M +_R M *_R M) +_R (L *_R L +_R L *_R L)) +_R ((M *_R M +_R M *_R M) +_R (L *_R L +_R L *_R L)))) ;
+Schema drift_sum_energy : IsEnergyPair E A H Cst :=
+  (both (fn (x w : Vec) (h : H x w) => exists_elim (z. a. exists_elim (y. b. exists_elim (v. d. exists_intro z (fst (fst d))) b) a) (sum x w h))
+    (fn (x w z : Vec) (a : A x z) (h : H x w) => exists_elim (z'. a'. exists_elim (y. b. exists_elim (v. d.
+        transport (q. Both (Cross E x q +_R sqnorm x <=_R Cross E x w) (Both (sqnorm w <=_R Cst *_R sqnorm q +_R Cst *_R (Cross E x q +_R sqnorm x)) (sqnorm q <=_R Cross E w q +_R Cst *_R sqnorm x))) (one_value x z z' a (fst (fst d)))
+          (both (drift_form_above E M c L M0 c1 big x z' y v w (snd (fst d)) (snd d)) (both (drift_whole_square E M c L M0 c1 big x z' y v w (snd (fst d)) (snd d) (pA x z' (fst (fst d)))) (drift_main_square E M c L M0 c1 big x z' y v w (snd (fst d)) (snd d))))) b) a') (sum x w h))) ;
+Schema drift_sum_accretive_graph : AccretiveGraph E H :=
+  (fn (x w : Vec) (h : H x w) => exists_elim (z. a. exists_elim (y. b. exists_elim (v. d. fle_trans (fadd_nonneg Reals (Cross E x z) (sqnorm x) (pA x z (fst (fst d))) (square_nonneg E x)) (drift_form_above E M c L M0 c1 big x z y v w (snd (fst d)) (snd d))) b) a) (sum x w h)) ;
+Schema drift_sum_in_sector (i : Complex) (u : IsImaginaryNumber E i) : IsWithinSector E i H :=
+  (fn (x q : Vec) (t : (Turned E i H) x q) => exists_elim (w. f. transport (r. 0_R <=_R Cross E x r) (snd f) (exists_elim (z. a. exists_elim (y. b. exists_elim (v. d.
+        drift_in_sector E M c L M0 c1 big x z y v w (snd (fst d)) (snd d) i u (turned_form_nothing E A lA sA i u x z (fst (fst d)))) b) a) (sum x w (fst f)))) t) ;
+Schema drift_constant_nonneg_here : 0_R <=_R Cst :=
+  (fle_trans (fadd_nonneg Reals 1_R 1_R (fst (fzero_lt_one Reals)) (fst (fzero_lt_one Reals))) (drift_constant_two Reals ((c +_R c) +_R (c +_R c)) (((M *_R M +_R M *_R M) +_R (L *_R L +_R L *_R L)) +_R ((M *_R M +_R M *_R M) +_R (L *_R L +_R L *_R L)))
+    (four_copies_nonneg Reals c (fle_trans (fst (fzero_lt_one Reals)) c1)) (squares_twice_nonneg Reals M L))) ;
+# See the head of the file.
+Schema drift_sum_extension (em : ExcludedMiddle) (hs : HilbertSpace E) (n : Map (vectors E) R) (nq : NormOf E n) (cc : CountableChoice (Path Reals (normedFrom E n nq))) (uc : UniqueChoice (Sigma (t : Real) * Vec) Vec) (lH : IsGraphSubspace E H)
+  (S : (Pi (t : Real) -> Operator E)) (gS : IsGeneratedBy Reals (normedFrom E n nq) (x. y. H x y) S) (i : Complex) (u : IsImaginaryNumber E i) : (Exists (F : (Pi (s t : Real) -> Operator E)) * IsSectorExtension E n nq i (fn (s : Real) => 1_R) S F) :=
+  (sector_extension_exists em E hs n nq cc uc H lH (drift_sum_accretive_graph E A H lA sA pA one_value M c L M0 c1 big sum) i u (drift_sum_in_sector E A H lA sA pA one_value M c L M0 c1 big sum i u) (drift_sum_in_sector E A H lA sA pA one_value M c L M0 c1 big sum (conj i) (conjugate_is_imaginary E i u)) S gS
+    (smoothing_by_energy E n nq A H lA lH sA pA Cst (drift_constant_nonneg_here E A H lA sA pA one_value M c L M0 c1 big sum) (drift_sum_energy E A H lA sA pA one_value M c L M0 c1 big sum) S gS em hs cc uc)) ;
+End ;
+End ;
