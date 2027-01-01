@@ -6,7 +6,7 @@
 #   average_turned         the integral of k times the average of f is that of f times the average of k
 #   spread_value           m = chi^2 - 2 chi P chi + P chi^2, where P f is the average of f
 #   spread_turned          the integral of the average of (chi(x + z) - chi(x))^2 u(x + z) is that of m u
-#   spread_total           the integral of m is at most G M N, if |chi(. + z) - chi|^2 <= G s(z) N for all z, N = |chi|^2, and M is the integral of s w
+#   cut_spread_total           the integral of m is at most G M N, if |chi(. + z) - chi|^2 <= G s(z) N for all z, N = |chi|^2, and M is the integral of s w
 #   swept_total            the integral over a of the integral of u(y) m(y + a) is the product of the integrals of u and m
 # Premises: as in averaged_translates.obt; even and mirrored say that w and the integral do not change under z -> -z.
 use "derived_averages.obt" ;
@@ -92,20 +92,20 @@ let psi x := (b1 x - (chi x * b2 x + chi x * b2 x) + sq x * b3 x) ;
 Schema spread_of_function (x : X) : Has (fn (z : X) => w z * (((chi (x +_E z) - chi x) * (chi (x +_E z) - chi x)) * u (x +_E z))) (psi x) :=
   (three_combined em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (z : X) => w z * (sq (x +_E z) * u (x +_E z))) (fn (z : X) => w z * (chi (x +_E z) * u (x +_E z))) (fn (z : X) => w z * u (x +_E z)) (fn (z : X) => w z * (((chi (x +_E z) - chi x) * (chi (x +_E z) - chi x)) * u (x +_E z))) (b1 x) (b2 x) (b3 x) (chi x) (sq x) (k1 x) (k2 x) (k3 x)
       (fn (z : X) => weighted_spread_opened K (chi x) (chi (x +_E z)) (w z) (u (x +_E z)))) ;
-Schema square_bounded (x : X) : |sq x| <= c * c := (product_abs_below (cb x) (cb x)) ;
-Schema square_continuous : Cont (fn (x : X) => sq x) := (fn (p : X) => times_continuous (cc9 p) (cc9 p)) ;
+Schema cut_square_bounded (x : X) : |sq x| <= c * c := (product_abs_below (cb x) (cb x)) ;
+Schema cut_square_continuous : Cont (fn (x : X) => sq x) := (fn (p : X) => times_continuous (cc9 p) (cc9 p)) ;
 Schema pieces_ready : (Exists (T : Scalar) * Both (Has (fn (x : X) => sq x * u x) T) (Both (Exists (A : Scalar) * Has (fn (x : X) => |sq x * u x|) A) (Both (Exists (A : Scalar) * Has (fn (x : X) => |chi x * u x|) A) (Exists (A : Scalar) * Has (fn (x : X) => |sq x|) A)))) :=
   (exists_elim (T. j. (exists_intro T (both j (both (size_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x * u x) (exists_intro T j)) (both (size_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => chi x * u x) (bounded_part_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u chi Cu c ub cb uc9 cc9 Au jU))
       (size_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x) (bounded_part_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 chi chi c c cb cb cc9 cc9 B jB)))))))
-    (bounded_part_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u (fn (x : X) => sq x) Cu (c * c) ub (fn (x : X) => square_bounded orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3 x) uc9 (square_continuous orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3) Au jU)) ;
+    (bounded_part_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u (fn (x : X) => sq x) Cu (c * c) ub (fn (x : X) => cut_square_bounded orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3 x) uc9 (cut_square_continuous orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3) Au jU)) ;
 Schema spread_turned : (Exists (R : Scalar) * Both (Has (fn (x : X) => psi x) R) (Has (fn (x : X) => u x * m x) R)) :=
   (exists_elim (T. h. (exists_elim (A1. i1. (exists_elim (A2. i2. (exists_elim (A3. i3. (exists_elim (R2. j2. (exists_elim (R3. j3.
       (exists_intro ((T - (1 * R2 + 1 * R2)) + 1 * R3) (both
-        (three_combined em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => b1 x) (fn (x : X) => chi x * b2 x) (fn (x : X) => sq x * b3 x) (fn (x : X) => psi x) T R2 R3 1 1 (average_keeps_total em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x * u x) ((c * c) * Cu) (fn (x : X) => product_abs_below (square_bounded orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3 x) (ub x)) (fn (p : X) => times_continuous ((square_continuous orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3) p) (uc9 p)) A1 i1 b1 k1 T (fst h)) (fst j2) (fst j3)
+        (three_combined em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => b1 x) (fn (x : X) => chi x * b2 x) (fn (x : X) => sq x * b3 x) (fn (x : X) => psi x) T R2 R3 1 1 (average_keeps_total em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x * u x) ((c * c) * Cu) (fn (x : X) => product_abs_below (cut_square_bounded orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3 x) (ub x)) (fn (p : X) => times_continuous ((cut_square_continuous orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3) p) (uc9 p)) A1 i1 b1 k1 T (fst h)) (fst j2) (fst j3)
           (fn (x : X) => ones_dropped K (b1 x) (chi x * b2 x) (sq x * b3 x)))
         (three_combined em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x * u x) (fn (x : X) => (chi x * u x) * a1 x) (fn (x : X) => u x * a2 x) (fn (x : X) => u x * m x) T R2 R3 1 1 (fst h) (snd j2) (snd j3)
           (fn (x : X) => factor_collected K (chi x) (u x) (a1 x) (a2 x))))))
-      (average_turned em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u Cu ub uc9 Au jU b3 k3 even mirrored (fn (x : X) => sq x) (c * c) (fn (x : X) => square_bounded orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3 x) (square_continuous orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3) A3 i3 a2 h2)))
+      (average_turned em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u Cu ub uc9 Au jU b3 k3 even mirrored (fn (x : X) => sq x) (c * c) (fn (x : X) => cut_square_bounded orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3 x) (cut_square_continuous orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3) A3 i3 a2 h2)))
       (average_turned em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => chi x * u x) (c * Cu) (fn (x : X) => product_abs_below (cb x) (ub x)) (fn (p : X) => times_continuous (cc9 p) (uc9 p)) A2 i2 b2 k2 even mirrored chi c cb cc9 B jB a1 h1)))
       (snd (snd (snd h))))) (fst (snd (snd h))))) (fst (snd h)))) (pieces_ready orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 ub uc9 jU k1 k2 k3)) ;
 End ;
@@ -125,7 +125,7 @@ Schema spread_as_sum (r : Has (fn (x : X) => chi x * a1 x) R) (A : Scalar) (a : 
   (three_combined em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x) (fn (x : X) => chi x * a1 x) (fn (x : X) => a2 x) (fn (x : X) => m x) N R N 1 1 jN r (average_keeps_total em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x) (c * c) (fn (x : X) => product_abs_below (cb x) (cb x)) (fn (p : X) => times_continuous (cc9 p) (cc9 p)) A a a2 h2 N jN)
     (fn (x : X) => ones_dropped K (sq x) (chi x * a1 x) (a2 x))) ;
 End ;
-Schema spread_total : (Exists (T : Scalar) * Both (Has (fn (x : X) => m x) T) (T <= (G * N) * M)) :=
+Schema cut_spread_total : (Exists (T : Scalar) * Both (Has (fn (x : X) => m x) T) (T <= (G * N) * M)) :=
   (exists_elim (A. a. (exists_elim (V. h. (exists_elim (R. r. (exists_intro ((N - (1 * R + 1 * R)) + 1 * N) (both (spread_as_sum orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 jN jM je le9 h (fst r) a) (spread_below orders cc ce un ux uq w0 wb wc w1 even mirrored cb cc9 jB h1 h2 jN jM je le9 h (snd r)))))
       (translates_swapped em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 chi c cb cc9 B jB a1 h1 chi c cb cc9 V h)))
       (shifted_products_chosen em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 chi chi c c cb cb cc9 cc9 B jB))) (size_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 (fn (x : X) => sq x) (exists_intro N jN))) ;
