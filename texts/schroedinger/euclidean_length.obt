@@ -2,7 +2,7 @@
 # The square S(x) = x_1^2 + ... + x_n^2 of the Euclidean length on K^n (squaredLength, gauss_separated.obt), whose norm is |x| = |x_1| + ... + |x_n|.
 #
 #   length_products       S(p + c) = S(p) + 2 m + S(c) with 2 v D m <= D^2 S(p) + v^2 S(c) for all v and D (m is the scalar product)
-#   length_triangle       S(p + c) <= (v + D)^2, if S(p) <= v^2 and S(c) <= D^2 with v, D > 0
+#   strict_triangle       S(p + c) < (v + D)^2, if S(p) < v^2 and S(c) <= D^2 with v, D > 0
 #   length_below_norm     S(x) <= |x|^2
 #   length_of_path        S(c(0) e(0) + ... + c(n-1) e(n-1)) = c(0)^2 + ... + c(n-1)^2 for the axes e(j)
 use "gauss_separated.obt" ;
@@ -28,6 +28,8 @@ abbrevFm HasProducts := (Forall (p c : Vec E) -> (Exists (m : Scalar) * IsProduc
 abbrevFm AreShortFor (u : (Pi (j : Nat) -> Vec E)) := (Forall (j : Nat) (t : Scalar) -> Q (t \Scaling_E u j) <= t * t) ;
 # Example: the axes of K^n. Counterexample: u(0) = u(1) = 1 on the line, n = 2 and Q(x) = x^2, for c = (1, 1).
 abbrevFm ArePathsShort (u : (Pi (j : Nat) -> Vec E)) (n : Nat) := (Forall (c : (Pi (j : Nat) -> Scalar)) -> Q (pathEnd K E u c n) <= psum K (fn (j : Nat) => c j * c j) n) ;
+# Example: Q(x) = x^2 on the line. Counterexample: Q(x) = x.
+abbrevFm IsEvenOn := (Forall (x : Vec E) -> Q (-_E x) = Q x) ;
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) (Q : (Pi (x : (el (vecs E))) -> (rel (ring K)))) ;
@@ -67,6 +69,11 @@ Schema next_has_products (h : HasProducts K E Q) : HasProducts K Two NextLength 
 Schema next_path_short (u : (Pi (j : Nat) -> Vec E)) (n : Nat) (h : ArePathsShort K E Q u n) : ArePathsShort K Two NextLength (nextFamily K E u) (succ n) :=
   (fn (c : (Pi (j : Nat) -> Scalar)) => fle_trans (fle_of_eq (eq_map2 (Vec E) Scalar Scalar (y. z. Q y + z * z) (fst (pathEnd K Two (nextFamily K E u) c (succ n))) (pathEnd K E u (fn (j : Nat) => c (succ j)) n) (snd (pathEnd K Two (nextFamily K E u) c (succ n))) (c zero) (fst (path_as_pair K E Q u c n)) (snd (path_as_pair K E Q u c n))))
     (fle_trans (fle_add_both (h (fn (j : Nat) => c (succ j))) (fle_refl K (c zero * c zero))) (fle_of_eq (eq_trans (calc psum K (fn (j : Nat) => c (succ j) * c (succ j)) n + c zero * c zero = c zero * c zero + psum K (fn (j : Nat) => c (succ j) * c (succ j)) n by algebra) (eq_sym (psum_first K (fn (j : Nat) => c j * c j) n)))))) ;
+Schema opposite_as_first (z : Vec Two) : fst (gneg (vecs Two) z) =_E -_E (fst z) := (refl (-_E (fst z))) ;
+Schema opposite_as_second (z : Vec Two) : snd (gneg (vecs Two) z) = -(snd z) := (refl (-(snd z))) ;
+Schema next_is_even (h : IsEvenOn K E Q) : IsEvenOn K Two NextLength :=
+  (fn (z : Vec Two) => eq_trans Scalar (Next (gneg (vecs Two) z)) (Q (-_E (fst z)) + (-(snd z)) * (-(snd z))) (Next z) (eq_map2 (Vec E) Scalar Scalar (y. z. Q y + z * z) (fst (gneg (vecs Two) z)) (-_E (fst z)) (snd (gneg (vecs Two) z)) (-(snd z)) (opposite_as_first K E Q z) (opposite_as_second K E Q z))
+    (eq_map2 Scalar Scalar Scalar (y. z. y + z) (Q (-_E (fst z))) (Q (fst z)) ((-(snd z)) * (-(snd z))) (snd z * snd z) (h (fst z)) (calc (-(snd z)) * (-(snd z)) = snd z * snd z by algebra))) ;
 Schema next_short_axes (u : (Pi (j : Nat) -> Vec E)) (z : Q 0_E = 0) (h : AreShortFor K E Q u) : AreShortFor K Two NextLength (nextFamily K E u) :=
   (fn (j : Nat) => nat_rec (j. (Forall (t : Scalar) -> Next (scaled Two t ((nextFamily K E u) j)) <= t * t)) (fn (t : Scalar) => next_of_first_axis K E Q t z) (i. k. (fn (t : Scalar) => next_of_later_axis K E Q t (u i) (h i t))) j) ;
 End ;
@@ -92,12 +99,14 @@ Schema more_axes_short (n : Nat) (h : AreShortFor K (normedPower K n) (squaredLe
 Schema axes_are_short (n : Nat) : AreShortFor K (normedPower K n) (squaredLength K n) (axes K n) := (nat_rec (n. AreShortFor K (normedPower K n) (squaredLength K n) (axes K n)) (no_axes_short K) (n. h. more_axes_short K n h) n) ;
 Schema no_path_short : ArePathsShort K (normedPower K zero) (squaredLength K zero) (axes K zero) zero := (fn (c : (Pi (j : Nat) -> Scalar)) => fle_refl K 0) ;
 Schema path_length (n : Nat) : ArePathsShort K (normedPower K n) (squaredLength K n) (axes K n) n := (nat_rec (n. ArePathsShort K (normedPower K n) (squaredLength K n) (axes K n) n) (no_path_short K) (n. h. next_path_short K (normedPower K n) (squaredLength K n) (axes K n) n h) n) ;
-Schema triangle_numbers (P C R m v D : Scalar) (h : IsProductOf K P C R m) (v0 : 0 < v) (D0 : 0 < D) (p : P <= v * v) (c : C <= D * D) : R <= (v + D) * (v + D) :=
-  (fle_trans (fle_of_eq (fst h)) (fle_trans (fle_add_both (fle_add_both p (fmul_le_cancel_here K (fieldNormed K) (v * D) (m + m) (v * D + v * D) (fmul_pos v0 D0)
-      (fle_trans (fle_of_eq (calc (v * D) * (m + m) = (v * D) * m + (v * D) * m by algebra)) (fle_trans ((snd h) v D) (fle_trans (fle_add_both (fmul_le (fsquare_nonneg D) p) (fmul_le (fsquare_nonneg v) c)) (fle_of_eq (calc (D * D) * (v * v) + (v * v) * (D * D) = (v * D) * (v * D + v * D) by algebra))))))) c)
-    (fle_of_eq (calc (v * v + (v * D + v * D)) + D * D = (v + D) * (v + D) by algebra)))) ;
-Schema length_triangle (n : Nat) (p c : Vec (normedPower K n)) (v D : Scalar) (v0 : 0 < v) (D0 : 0 < D) (a : Len n p <= v * v) (b : Len n c <= D * D) : Len n (plus n p c) <= (v + D) * (v + D) :=
-  (exists_elim (m. h. triangle_numbers K (Len n p) (Len n c) (Len n (plus n p c)) m v D h v0 D0 a b) ((length_products K n) p c)) ;
+Schema strict_triangle_numbers (P C R m v D : Scalar) (h : IsProductOf K P C R m) (v0 : 0 < v) (D0 : 0 < D) (p : P < v * v) (c : C <= D * D) : R < (v + D) * (v + D) :=
+  (fle_lt_trans (fle_trans (fle_of_eq (fst h)) (fle_trans (fle_add_both (fle_add_both (fle_refl K P) (fmul_le_cancel_here K (fieldNormed K) (v * D) (m + m) (v * D + v * D) (fmul_pos v0 D0)
+      (fle_trans (fle_of_eq (calc (v * D) * (m + m) = (v * D) * m + (v * D) * m by algebra)) (fle_trans ((snd h) v D) (fle_trans (fle_add_both (fmul_le (fsquare_nonneg D) (fst p)) (fmul_le (fsquare_nonneg v) c)) (fle_of_eq (calc (D * D) * (v * v) + (v * v) * (D * D) = (v * D) * (v * D + v * D) by algebra))))))) c)
+    (fle_of_eq (calc (P + (v * D + v * D)) + D * D = P + ((v * D + v * D) + D * D) by algebra)))) (flt_le_trans (flt_add p) (fle_of_eq (calc v * v + ((v * D + v * D) + D * D) = (v + D) * (v + D) by algebra)))) ;
+Schema strict_triangle (n : Nat) (p c : Vec (normedPower K n)) (v D : Scalar) (v0 : 0 < v) (D0 : 0 < D) (a : Len n p < v * v) (b : Len n c <= D * D) : Len n (plus n p c) < (v + D) * (v + D) :=
+  (exists_elim (m. h. strict_triangle_numbers K (Len n p) (Len n c) (Len n (plus n p c)) m v D h v0 D0 a b) ((length_products K n) p c)) ;
+Schema zero_is_even : IsEvenOn K (normedPower K zero) (squaredLength K zero) := (fn (x : Vec (normedPower K zero)) => refl 0) ;
+Schema length_of_opposite (n : Nat) : IsEvenOn K (normedPower K n) (squaredLength K n) := (nat_rec (n. IsEvenOn K (normedPower K n) (squaredLength K n)) (zero_is_even K) (n. h. next_is_even K (normedPower K n) (squaredLength K n) h) n) ;
 Schema axes_zero_later (n : Nat) : IsZeroFrom K (normedPower K n) (axes K n) n :=
   (nat_rec (n. IsZeroFrom K (normedPower K n) (axes K n) n) (fn (k : Nat) => refl (gzero (vecs (normedPower K zero)))) (n. h. (fn (k : Nat) => axis_after_zero K n (nadd k n) (h k))) n) ;
 End ;
