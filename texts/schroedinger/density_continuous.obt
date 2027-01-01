@@ -68,7 +68,7 @@ Schema diagonal_size (t : Scalar) (t0 : 0 < t) (z : Om) : |diag z t 0_F| <= top 
   (size_within (fst ((fst (snd (snd (snd (pz z))))) t t0 0_F 0_F)) (snd ((snd (snd (snd (snd (snd (pz z)))))) t t0 0_F 0_F))) ;
 Schema diagonal_steady (t : Scalar) (t0 : 0 < t) : IsSteadyIn K Om dist (fn (z : Om) => diag z t 0_F) :=
   (fn (z0 : Om) (e : Scalar) (e0 : 0 < e) => exists_elim (d1. k. exists_intro d1 (both (fst k) (fn (z : Om) (g : (dist z) z0 < d1) =>
-      (fle_trans ((snd k) z g t (both fle_refl fle_refl) 0_F) (fle_trans (fmul_le (fst e0) (decay_le_one K d i (0 * |0_F|_F) (fmul_nonneg fle_refl norm_nonneg))) (fle_of_eq (calc e * 1 = e by algebra)))))))
+      (fle_trans ((snd k) z g t (both fle_refl fle_refl) 0_F) (fle_trans (fmul_le (fst e0) (decay_le_one i (fmul_nonneg fle_refl norm_nonneg))) (fle_of_eq (calc e * 1 = e by algebra)))))))
     (weighted_parameter_continuity em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om dist act v1 z0 (dz z0) (cT z0) cv1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc t t0 t t0 0 fle_refl fle_refl e e0)) ;
 Section (vs : (Pi (j1 : Nat) -> (Pi (z : Om) -> (rel (ring (cf_reals Z)))))) (bvs : (Forall (j1 : Nat) -> (Forall (z : Om) -> (fle (cf_reals Z) (fabs (cf_reals Z) ((vs j1) z)) M))))
   (mzs : (Forall (j1 : Nat) -> (Forall (z : Om) -> (IsMeasurable (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) (fn (u : (el (vecs (normedPower (cf_reals Z) r)))) => ((vs j1) ((act u) z)))))))
@@ -88,7 +88,7 @@ Section (LO : (Pi (f : NumFun (cf_reals Z) Om) -> prop)) (E : (Pi (f : NumFun (c
 let IsTrace L := (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> IntegralIs K Om LO E (fn (z : Om) => diag z t 0_F) (L t)) ;
 let AreTraces Lj := (Forall (j1 : Nat) (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> IntegralIs K Om LO (Ej j1) (fn (z : Om) => diags j1 z t 0_F) ((Lj j1) t)) ;
 Schema heat_traces_tend (L : NumFun K Scalar) (iL : IsTrace L) (Lj : (Pi (j1 : Nat) -> NumFun K Scalar)) (jL : AreTraces Lj) (t : Scalar) (t0 : 0 < t) : TendsTo K (fn (j1 : Nat) => (Lj j1) t) (L t) :=
-  (joint_means_tend em K complete Om dist LO E SO Ej SOj unit weak (fn (z : Om) => diag z t 0_F) (diagonal_steady em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc dist dz cT cv1 t t0) (top t) (fn (z : Om) => diagonal_size em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc dist dz cT cv1 t t0 z) (fn (j1 : Nat) (z : Om) => diags j1 z t 0_F)
+  (joint_means_tend em K complete Om dist LO E SO Ej SOj unit weak (fn (z : Om) => diag z t 0_F) (diagonal_steady em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc dz cT cv1 t0) (top t) (fn (z : Om) => diagonal_size em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc dz cT cv1 t0) (fn (j1 : Nat) (z : Om) => diags j1 z t 0_F)
     (fn (j1 : Nat) => t * inv (dm t) * gap j1 * (gauss t) (gadd (vecs F) 0_F (gneg (vecs F) 0_F))) (scaled_to_zero small)
     (fn (j1 : Nat) (z : Om) => diagonal_near_potentials em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc (bvs j1) (mzs j1) (jzs j1) (gzs j1) (fzs j1) (gap0 j1) (below j1) t0 z)
     (L t) (iL t t0) (fn (j1 : Nat) => (Lj j1) t) (fn (j1 : Nat) => jL j1 t t0)) ;
@@ -98,12 +98,10 @@ Schema density_jointly_continuous (L : NumFun K Scalar) (iL : IsTrace L) (Lj : (
     (N1 : Integral) (hN : IsTransformMeasure K d (damped L) N1) (Nj : (Pi (j1 : Nat) -> Integral)) (hj : (Forall (j1 : Nat) -> IsTransformMeasure K d (damped (Lj j1)) (Nj j1)))
     (f : NumFun K Scalar) (c : IsContinuousMap K (fieldNormed K) (fieldNormed K) f) (w : Scalar) (w0 : 0 <= w) (z : IsZeroBeyond K (fieldNormed K) f w)
     (y : Scalar) (iy : HasIntegralOn K (fieldNormed K) N1 f y) (yj : (Pi (j1 : Nat) -> Scalar)) (jy : (Forall (j1 : Nat) -> HasIntegralOn K (fieldNormed K) (Nj j1) f (yj j1))) : TendsTo K yj y :=
-  (limits_on_continuous em K complete (fieldNormed K) (clusters_field em K complete) ux N1 (fst hN) Nj (fn (j1 : Nat) => fst (hj j1))
+  (limits_on_continuous em complete (clusters_field em complete) ux (fst hN) (fn (j1 : Nat) => fst (hj j1))
     (fn (g : NumFun K Scalar) (b : IsBump K (fieldNormed K) g) =>
-      densities_tend em K complete d i dm L (heat_trace_family em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc SO iL) N1 hN
-        Lj (fn (j1 : Nat) => heat_trace_family em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs (bvs j1) M0 im (mzs j1) (jzs j1) cq ut uv (gzs j1) ur ja rows (fzs j1) (pzs j1) ck ukk uf cn cv uvc (SOj j1) (jL j1)) Nj hj
-        (fn (t : Scalar) (t0 : 0 < t) => heat_traces_tend em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs Om act v1 M bv M0 dm im mz Wz jz cq ut uv Sz gz ur a ja rho rows kz fz pz ck ukk uf cn cv uvc dist dz cT cv1 vs bvs mzs Wzs jzs Szs gzs kzs fzs pzs gap gap0 small below LO E SO Ej SOj unit weak L iL Lj jL t t0) g b)
-    f w w0 c z y iy yj jy) ;
+      densities_tend em complete i (heat_trace_family em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc SO iL) hN (fn (j1 : Nat) => heat_trace_family em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs (bvs j1) M0 im (mzs j1) (jzs j1) cq ut uv (gzs j1) ur ja rows (fzs j1) (pzs j1) ck ukk uf cn cv uvc (SOj j1) (jL j1)) hj
+        (fn (t : Scalar) (t0 : 0 < t) => heat_traces_tend em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs bv M0 im mz jz cq ut uv gz ur ja rows fz pz ck ukk uf cn cv uvc dz cT cv1 bvs mzs jzs gzs fzs pzs gap0 small below SO SOj unit weak iL jL t0) b) w0 c z iy jy) ;
 End ;
 End ;
 End ;

@@ -25,14 +25,14 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
   (f h : (Pi (x : el (vecs E)) -> rel (ring K))) (r e : (rel (ring K))) (z : IsZeroBeyond K E f r) (k : IsNearBump K E f h r e) ;
 open normed_signs K ;
 Schema error_below_plateau (e0 : 0 <= e) (x : Vec E) : |f x - h x| <= e * plateau K E (r + 1) x :=
-  (or_elim (l. fle_trans ((snd k) x) (fle_of_eq (calc e = e * 1 by algebra = e * plateau K E (r + 1) x by sym plateau_one K E (r + 1) x l)))
+  (or_elim (l. fle_trans ((snd k) x) (fle_of_eq (calc e = e * 1 by algebra = e * plateau K E (r + 1) x by sym plateau_one l)))
     (l. fle_trans (fle_of_eq (calc |f x - h x| = |0 - h x| by z x (fle_lt_trans (fle_add_nonneg (fst (fzero_lt_one K))) l) = |0 - 0| by (snd (fst k)) x (fst l) = |0| by algebra = 0 by fabs_zero))
-      (fmul_nonneg e0 (plateau_nonneg K E (r + 1) x)))
+      (fmul_nonneg e0 plateau_nonneg))
     (fle_or_lt (|x|_E) (r + 1))) ;
 Schema integral_near_bump (e0 : 0 <= e) (r0 : 0 <= r) (y : Scalar) (i : HasIntegralOn K E I f y) : |y - I h| <= e * I (fn (x : Vec E) => plateau K E (r + 1) x) :=
   (exists_elim (C. o. fle_trans (snd o) (integral_is_monotone em complete w (fst o)
     (integral_is_multiple em complete w e (integral_is_simple em K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I w (fn (x : Vec E) => plateau K E (r + 1) x) (plateau_is_bump E (fadd_nonneg r0 (fst (fzero_lt_one K))))))
-    (fn (x : Vec E) => error_below_plateau em K complete E I w f h r e z k e0 x)))
+    (fn (x : Vec E) => error_below_plateau em complete w z k e0)))
     (integral_is_abs em complete w (integral_is_difference em complete w i (integral_is_simple em K complete (Vec E) (fn (f : NumFun K (Vec E)) => IsBump K E f) I w h (fst (fst k)))))) ;
 End ;
 
@@ -48,11 +48,11 @@ Schema limits_on_continuous (f : NumFun K (Vec E)) (r : Scalar) (r0 : 0 <= r) (c
           eventually_map (n. a. gap_through_bumps
               (fle_trans (near (Ij n) (wj n) e' (fst s) h k (yj n) (ij n)) (fle_trans (fmul_le (fst (fst s)) (bound_of_near (snd a))) (snd s)))
               (fst a)
-              (fle_trans (near I w e' (fst s) h k y i) (fle_trans (fmul_le (fst (fst s)) (fle_trans (fle_abs (I P)) (fle_add_nonneg K (|I P|) 1 (fst (fzero_lt_one K))))) (snd s))))
-            (eventually_both (tend h (fst (fst k)) (half * e) (fhalf_of_pos e0)) (tend P bP 1 (fzero_lt_one K))))
-        (bump_near_function em K complete E cl uc f r r0 z c e' (fst s)))
-      (factor_below_bound (flt_le_trans (fzero_lt_one K) (fle_trans (fle_add_nonneg K 1 (|I P|) (fabs_nonneg (I P))) (fle_of_eq (calc 1 + |I P| = |I P| + 1 by algebra)))) (fhalf_of_pos (fhalf_of_pos e0))))
+              (fle_trans (near I w e' (fst s) h k y i) (fle_trans (fmul_le (fst (fst s)) (fle_trans (fle_abs (I P)) (fle_add_nonneg (|I P|) (fst (fzero_lt_one K))))) (snd s))))
+            (eventually_both (tend h (fst (fst k)) (half * e) (fhalf_of_pos e0)) (tend P bP 1 fzero_lt_one)))
+        (bump_near_function em complete cl uc r0 z c (fst s)))
+      (factor_below_bound (flt_le_trans (fzero_lt_one K) (fle_trans (fle_add_nonneg 1 (fabs_nonneg (I P))) (fle_of_eq (calc 1 + |I P| = |I P| + 1 by algebra)))) (fhalf_of_pos (fhalf_of_pos e0))))
     (fn (x : Vec E) => plateau K E (r + 1) x) (plateau_is_bump E (fadd_nonneg r0 (fst (fzero_lt_one K))))
     (fn (J : (Pi (f : NumFun K (Vec E)) -> Scalar)) (v : BumpIntegral K E J) (e' : Scalar) (e1 : 0 < e') (h : NumFun K (Vec E)) (k : IsNearBump K E f h r e') (q : Scalar) (j : HasIntegralOn K E J f q) =>
-      integral_near_bump em K complete E J v f h r e' z k (fst e1) r0 q j)) ;
+      integral_near_bump em complete v z k (fst e1) r0 j)) ;
 End ;

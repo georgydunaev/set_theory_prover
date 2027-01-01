@@ -32,7 +32,7 @@ open normed_signs K ;
 Schema joint_means_tend (k : NumFun K Om) (c : IsSteadyIn K Om dist k) (C : Scalar) (b : (Forall (z : Om) -> |k z| <= C)) (kj : (Pi (j : Nat) -> NumFun K Om)) (q : (Pi (j : Nat) -> Scalar)) (q0 : TendsTo K q 0)
     (near : (Forall (j : Nat) (z : Om) -> |(kj j) z - k z| <= q j)) (L : Scalar) (i : IntegralIs K Om LO E k L) (Lj : (Pi (j : Nat) -> Scalar)) (ij : (Forall (j : Nat) -> IntegralIs K Om LO (Ej j) (kj j) (Lj j))) : TendsTo K Lj L :=
   (exists_elim (y. o. exists_elim (yj. h. (fn (e : Scalar) (e0 : 0 < e) =>
-      eventually_map (j. a. two_gaps K Om dist (Lj j) (yj j) L (q j) e (mean_near_functions em K complete Om LO (Ej j) (SOj j) (unit j) (kj j) k (q j) (near j) (Lj j) (yj j) (ij j) ((snd (fst h)) j)) (fst a)
+      eventually_map (j. a. two_gaps dist (mean_near_functions em complete (SOj j) (unit j) (near j) (ij j) ((snd (fst h)) j)) (fst a)
           (transport (u. |yj j - u| <= half * e) (integral_determined em complete SO (fst (fst h)) i) (snd a)))
         (eventually_both (q0 (half * e) (fhalf_of_pos e0)) ((snd h) (half * e) (fhalf_of_pos e0))))) o)
     (weak k c C b)) ;
