@@ -135,12 +135,12 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
   (gS : IsSemigroup K E S) (gS' : IsSemigroup K E S') (cS : StronglyContinuous K E S) (cS' : StronglyContinuous K E S') (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : (IsDecay K M d)) (M0 : (fle K (rzero (ring K)) M))
   (bS : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (S r) (finv K (d r)))) (bS' : (Forall (r : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) -> BoundedBy K E E (S' r) (finv K (d r))))
   (sy' : (Forall (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (x y : (el (vecs E))) -> (Id (rel (ring K)) (g ((S' h) x) y) (g x ((S' h) y))))) (c t : (rel (ring K))) (c0 : (fle K (rzero (ring K)) c)) (t0 : (flt K (rzero (ring K)) t)) (near : (AreNear em K complete E (x. y. g x y) ig S S' W lS lS' c t)) (slope : (HasDifferenceSlope em K complete E (x. y. g x y) ig S S' W lS lS'))
-  (u v : Path K E) (ou : (IsOrbit K E S u)) (ov : (IsOrbit K E S' v)) (B : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (bound : (Forall (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) (l : (flt K r t)) -> (fle K (fabs K (g (W (u r)) (v (rsub (ring K) t r)))) (B r)))) (C : (rel (ring K))) (tot : IsTotalOf K B t C) ;
+  (u v : Path K E) (ou : (IsOrbit K E S u)) (ov : (IsOrbit K E S' v)) (B : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (bound : (Forall (r : (rel (ring K))) (r0 : (flt K (rzero (ring K)) r)) (l : (flt K r t)) -> (fle K (fabs K (g (W (u r)) (v (rsub (ring K) t r)))) (B r)))) (C : (rel (ring K))) (tot : IsTotalOfRate K B t C) ;
 open normed_signs K ;
 Schema mirrored_orbit (p q : Scalar) (pq : p <= q) (qt : q < t) : v (t - p) =_E (S' (q - p)) (v (t - q)) :=
   (eq_trans (Vec E) (v (t - p)) ((S' (t - p - (t - q))) (v (t - q))) ((S' (q - p)) (v (t - q))) (row_orbit_later K E S' v ov (t - q) (t - p) (fsub_pos K q t qt) (sub_falls K E t p q pq))
     (eq_map Scalar (Vec E) (z. (S' z) (v (t - q))) (t - p - (t - q)) (q - p) (calc t - p - (t - q) = q - p by algebra))) ;
-Schema pair_grows_at_most (a b : Scalar) (a0 : 0 < a) (bt : b < t) : GrowsAtMost K B (fn (p : Scalar) => g (u p) (v (t - p))) a b :=
+Schema pair_grows_at_most (a b : Scalar) (a0 : 0 < a) (bt : b < t) : HasRateBelow K B (fn (p : Scalar) => g (u p) (v (t - p))) a b :=
   (fn (p0 q0 C' : Scalar) (ap0 : a <= p0) (pq0 : p0 <= q0) (qb0 : q0 <= b) (k : (Forall (s : Scalar) (ps : p0 <= s) (sq : s <= q0) -> B s <= C')) =>
     ((fn (pp : 0 < p0) (qt : q0 < t) =>
       (pair_growth em K complete E (x. y. g x y) ig S S' W lS lS' sy' c t c0 near slope p0 q0 (fst pp) pq0 (fst qt) u (fn (p : Scalar) => v (t - p))
