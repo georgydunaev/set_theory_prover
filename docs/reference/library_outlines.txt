@@ -199,6 +199,7 @@ integration/refined_cover | Sets covered by finer and finer cells
 integration/exhaustion | Integrability by growing cut-offs
 integration/tonelli | The theorem of Tonelli
 integration/measurable_products | Products of measurable functions
+integration/measurable_quotients | Quotients of measurable functions
 integration/square_integrable | Square-integrable functions
 integration/l2_complete | The theorem of Riesz and Fischer for square-integrable functions
 integration/l2_dense | Simple functions are dense in the square-integrable ones
@@ -636,6 +637,7 @@ functional_analysis/columns_of_pairs | One functional from the columns of functi
 functional_analysis/square_functional_on_pairs | Functionals on L^2 and functions of two variables
 functional_analysis/square_rows | A square-integrable function from its integrals with a list
 functional_analysis/square_kernel | An operator from L^2 to the bounded functions has a kernel
+functional_analysis/measurable_slices | Rows of a measurable function are measurable
 functional_analysis/operator_of_square_kernel | A kernel with square-integrable rows gives an operator from L^2 to the bounded functions
 functional_analysis/square_kernel_unique | The kernel of an operator from L^2 is unique
 functional_analysis/complex_square_kernel | The kernel of an operator from L^2 of complex functions
@@ -731,6 +733,8 @@ functional_analysis/power_rows | A row of a kernel tested with bounded functions
 functional_analysis/power_row_total | The bound in L^Q of a row of a kernel
 functional_analysis/power_kernel | Operators from L^P to L^infinity have kernels, for every P > 1
 functional_analysis/power_kernel_converse | Kernels with rows in L^Q give operators from L^P, and are unique
+functional_analysis/complex_power_rows | The inequality of Hölder for complex functions, and its converse
+functional_analysis/complex_power_kernel | Kernels of complex operators from L^P to L^infinity
 functional_analysis/young_for_kernels | The inequality of Young for integral operators
 functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
 functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
