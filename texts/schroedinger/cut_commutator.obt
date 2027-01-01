@@ -29,7 +29,7 @@ Schema half_taken (k s t v : Scalar) (k0 : 0 <= k) (l : (s + s) * (k * s) + (t +
     (fmul_le k0 (fle_of_sub (transport (z. 0 <= z) (calc k * (v + (s * s + t * t) * 1) - ((s + s) * (k * s) + (t + t) * (k * t)) = k * v - k * (s * s + t * t) by algebra) (fsub_nonneg l))))) ;
 Schema squares_replaced (a b p q : Scalar) (h : a = p) (g : b = q) : a * a + b * b = p * p + q * q := (eq_trans (eq_map (z. z * z + b * b) h) (eq_map (z. p * p + z * z) g)) ;
 Schema commutator_factored (q c e g t : Scalar) (h : t = c * g) : q * t - e * (q * g) = (q * (c - e)) * g := (eq_trans (eq_map (z. q * z - e * (q * g)) h) (calc q * (c * g) - e * (q * g) = (q * (c - e)) * g by algebra)) ;
-Schema inverse_scaled_back (k r : Scalar) (n : Not (k = 0)) : k * (inv k * r) = r := (eq_trans (calc k * (inv k * r) = (inv k * k) * r by algebra) (eq_trans (eq_map (z. z * r) (finv_left n)) (calc 1 * r = r by algebra))) ;
+Schema weight_scaled_back (k r : Scalar) (n : Not (k = 0)) : k * (inv k * r) = r := (eq_trans (calc k * (inv k * r) = (inv k * k) * r by algebra) (eq_trans (eq_map (z. z * r) (finv_left n)) (calc 1 * r = r by algebra))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E J)
@@ -57,9 +57,9 @@ Schema commutator_row_turned (s t v : Scalar) (j1 : Has (fn (y : X) => (q y * d 
     (fn (z : X) => row_point (qb z)))) ;
 Schema commutator_row_below (r r' v : Scalar) (j1 : Has (fn (y : X) => (q y * d y) * fr y) r) (j2 : Has (fn (y : X) => (q y * d y) * fi y) r')
     (jv : Has (fn (z : X) => w z * ((d (x +_E z) * d (x +_E z)) * (fr (x +_E z) * fr (x +_E z) + fi (x +_E z) * fi (x +_E z)))) v) : r * r + r' * r' <= (k * k) * v :=
-  (fle_trans (fle_of_eq (squares_replaced (eq_sym (inverse_scaled_back (fpos_ne_zero k0))) (eq_sym (inverse_scaled_back (fpos_ne_zero k0)))))
+  (fle_trans (fle_of_eq (squares_replaced (eq_sym (weight_scaled_back (fpos_ne_zero k0))) (eq_sym (weight_scaled_back (fpos_ne_zero k0)))))
     (commutator_row_turned em complete S moves orders cc ce un ux uq w0 wb wc w1 k0 qb
-      (transport (z. Has (fn (y : X) => (q y * d y) * fr y) z) (eq_sym (inverse_scaled_back r (fpos_ne_zero k0))) j1) (transport (z. Has (fn (y : X) => (q y * d y) * fi y) z) (eq_sym (inverse_scaled_back r' (fpos_ne_zero k0))) j2) jv)) ;
+      (transport (z. Has (fn (y : X) => (q y * d y) * fr y) z) (eq_sym (weight_scaled_back r (fpos_ne_zero k0))) j1) (transport (z. Has (fn (y : X) => (q y * d y) * fi y) z) (eq_sym (weight_scaled_back r' (fpos_ne_zero k0))) j2) jv)) ;
 End ;
 Schema weight_average_exists (f : NumFun K X) (C : Scalar) (fb : (Forall (x : X) -> |f x| <= C)) (fc : IsContinuousMap K E (fieldNormed K) f) : (Exists (v : NumFun K X) * (IsMovingAverage em K complete E J S moves w f v)) :=
   (average_of_kernel w0 w1 ce un ux (fn (z : X) => (fle_of_eq (eq_trans (fabs_of_nonneg (w0 z)) (eq_sym (rone_left (w z)))))) wc wb fb fc) ;
