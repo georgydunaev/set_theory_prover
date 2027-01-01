@@ -8,6 +8,7 @@
 #                            W + W' = c and |((c - 2) u) - r k| <= C
 # [WHY] No set is cut out: u is the continuous function max(0, N - a^2) of l2_unbounded_multiplier.obt.
 use "coupled_potential.obt" ;
+use "gauss_generator.obt" ;
 use "l2_order.obt" ;
 use "../integration/l2_complex_multiplier.obt" ;
 use "../functional_analysis/circle_waves.obt" ;
@@ -118,9 +119,81 @@ Section (v : (el G)) (jv : (R g v)) (C : (rel (ring (cf_reals Z)))) (C0 : (fle (
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
 Schema error_is_bounded : (BoundedOutside K X err C (fn (x : X) => False)) := (fn (x : X) (o : (Not False)) => bE x) ;
 Schema waves_second_gap : n gapVector <= C * n v :=
-  (exists_elim (U. j. (fle_trans (fle_of_eq (eq_map (z. n z) (l2_vectors_equal l s (gap_of_waves_in q r h a iu ik ju jk gb gb') (gap_of_waves_class q r h a iu ik ju jk gb gb') (gap_of_waves_in q r h a iu ik ju jk gb gb') (j g a v jv) (same_everywhere w (fn (x : X) => refl)))))
-      (norm_bound_of_squares Space n nq U C C0 (snd (multiplier_operator_bounded em complete w p (null_empty w) cc un uc pr mE (error_is_bounded h a iu ik ju jk gb gb' jv C0 mE bE uv nq) l s q j)) v)))
+  (exists_elim (U. j. (transport (el G) (z. n z <= C * n v) (U v) gapVector
+      (eq_sym (l2_vectors_equal l s (gap_of_waves_in q r h a iu ik ju jk gb gb') (gap_of_waves_class q r h a iu ik ju jk gb gb') (gap_of_waves_in q r h a iu ik ju jk gb gb') (j g a v jv) (same_everywhere w (fn (x : X) => refl))))
+      ((norm_bound_of_squares Space n nq U C C0 (snd (multiplier_operator_bounded em complete w p (null_empty w) cc un uc pr mE (error_is_bounded h a iu ik ju jk gb gb' jv C0 mE bE uv nq) l s q j))) v)))
     (multiplier_operator_exists em complete w p (null_empty w) cc un uc pr mE (error_is_bounded h a iu ik ju jk gb gb' jv C0 mE bE uv nq) l s uv)) ;
+End ;
+End ;
+End ;
+
+# ---- the second derivative ----
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema absolute_below_square (a M : Scalar) (h : a * a <= M) : |a| <= 1 + M :=
+  (or_elim (l. (fle_trans l (fle_add_nonneg 1 (fle_trans (fsquare_nonneg a) h)))) (l. (fle_trans (fle_trans (calc |a| = |a| * 1 by algebra <= |a| * |a| by fmul_le (fabs_nonneg a) l = a * a by fabs_square) h) (fle_trans (fle_add_nonneg M (fst (fzero_lt_one K))) (fle_of_eq (calc M + 1 = 1 + M by algebra))))) (fle_total (|a|) 1)) ;
+Schema scaled_error_form (e a h u : Scalar) : (e * u) - (h * h) * ((-(a * a)) * u) = (e + (h * a) * (h * a)) * u := (calc (e * u) - (h * h) * ((-(a * a)) * u) = (e + (h * a) * (h * a)) * u by algebra) ;
+Schema scaled_error_bound (Ne a h u : Scalar) : Ne * ((h * a) * (h * a)) * |h * a| * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) :=
+  (eq_trans (eq_map (z. Ne * ((h * a) * (h * a)) * z * u) (fabs_mul K h a)) (calc Ne * ((h * a) * (h * a)) * (|h| * |a|) * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) by algebra)) ;
+Schema cubed_on_cut (Ne a V N : Scalar) (Ne0 : 0 <= Ne) (N0 : 0 <= N) (o : a * a <= V) : Ne * ((a * a) * |a|) * cut K N V <= Ne * (N * (1 + N)) * N :=
+  (or_elim (l. (calc Ne * ((a * a) * |a|) * cut K N V = Ne * ((a * a) * |a|) * 0 by (cut_zero K N V l) = 0 by algebra
+        <= Ne * (N * (1 + N)) * N by (fmul_nonneg (fmul_nonneg Ne0 (fmul_nonneg N0 (fadd_nonneg (fst (fzero_lt_one K)) N0))) N0)))
+      (l. ((fn (b : a * a <= N) => (fmul_le_both (fmul_nonneg Ne0 (fmul_nonneg (fsquare_nonneg a) (fabs_nonneg a)))
+          (fmul_le Ne0 (fmul_le_both (fsquare_nonneg a) b (fabs_nonneg a) (absolute_below_square b))) (cut_nonneg K N V) (cut_below K N V N0)))
+        (fle_trans o (fle_trans (fle_abs V) l))))
+    (fle_total N (|V|))) ;
+End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
+  (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z))))) (w : (IsSimpleIntegral (cf_reals Z) X L I)) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
+  (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join)) (l : (L2Laws Z X L I rpart ipart)) (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G))
+  (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (s : (IsL2Space Z X L I rpart ipart G m B Q R))
+  (cc : (CountableChoice (Pi (n : Nat) -> (NumFun (cf_reals Z) X)))) (un : (UniqueChoice Nat (rel (ring (cf_reals Z))))) (uc : (UniqueChoice X (rel (ring (cf_reals Z))))) (pr : (SimpleProducts (cf_reals Z) X L)) (q : (SpaceLaws Z G m B Q)) ;
+open l2_signs Z X L I rpart ipart ;
+open normed_signs (cf_reals Z) ;
+open complex_signs Z ;
+let K := (cf_reals Z) ;
+let Gr := (fst (snd l)) ;
+let Space := (mkInnerProductSpace Z G m B Q q) ;
+let real c v := ((m ((cf_real Z) c)) v) ;
+let Graph W := (ComplexGraph em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s W) ;
+let Mul u := (mulReal Z X u) ;
+let MulC W := (mulComplex Z X W) ;
+Section (V a : (NumFun (cf_reals Z) X)) (co : (Forall (c : (rel (ring (cf_reals Z)))) -> (IsMeasurable (cf_reals Z) X L I (fn (x : X) => c)))) (mV : (IsMeasurable (cf_reals Z) X L I V)) (ma : (IsMeasurable (cf_reals Z) X L I a)) (o : (Forall (x : X) -> a x * a x <= V x))
+  (Co Si : (Pi (x : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (cs : IsCosineSine (cf_reals Z) Co Si) (Ne : (rel (ring (cf_reals Z)))) (Ne0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) Ne)) (er : HasStepErrors (cf_reals Z) Co Si cs Ne)
+  (sb : (Forall (z : (rel (ring (cf_reals Z)))) -> |Si z| <= |z|)) (mC : (Forall (h : (rel (ring (cf_reals Z)))) -> (IsMeasurable (cf_reals Z) X L I (fn (x : X) => Co (h * a x)))))
+  (W : (Pi (h : (rel (ring (cf_reals Z)))) -> (ComplexFun Z X))) (law : (Forall (h : (rel (ring (cf_reals Z)))) (x : X) -> (W h) x +_Z (W (-h)) x =_Z complex (Co (h * a x) + Co (h * a x))))
+  (N : (rel (ring (cf_reals Z)))) (N0 : (fle (cf_reals Z) (rzero (ring (cf_reals Z))) N)) ;
+let Cut := (fn (x : X) => cut K N (V x)) ;
+let Second := (fn (x : X) => (-(a x * a x)) * cut K N (V x)) ;
+let err h := (fn (x : X) => ((Co (h * a x) + Co (h * a x)) - (1 + 1)) * Cut x - (h * h) * Second x) ;
+let C1 := (Ne * (N * (1 + N)) * N) ;
+Schema waves_error_bound (h : Scalar) (x : X) : |err h x| <= ((h * h) * |h|) * C1 :=
+  (calc |err h x| = |(((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)) * Cut x| by (scaled_error_form K ((Co (h * a x) + Co (h * a x)) - (1 + 1)) (a x) h (Cut x))
+    <= Ne * ((h * a x) * (h * a x)) * |h * a x| * Cut x by (fle_trans (fle_of_eq (fabs_mul K (((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)) (Cut x))) (fle_trans (fle_of_eq (eq_map (z. |((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)| * z) (fabs_of_nonneg (cut_nonneg K N (V x))))) (fmul_le_right (cut_nonneg K N (V x)) (cosine_second_error_plain Ne0 er sb (h * a x)))))
+    = ((h * h) * |h|) * (Ne * ((a x * a x) * |a x|) * Cut x) by scaled_error_bound K Ne (a x) h (Cut x)
+    <= ((h * h) * |h|) * C1 by fmul_le (fmul_nonneg (fsquare_nonneg h) (fabs_nonneg h)) (cubed_on_cut K Ne (a x) (V x) N Ne0 N0 (o x))) ;
+Schema cut_function_measurable : (IsMeasurable K X L I Cut) := (cut_measurable em complete w p cc un uc pr l s co mV N0) ;
+Schema second_measurable : (IsMeasurable K X L I Second) :=
+  (measurable_same em complete w (measurable_multiple em complete w cc un uc (-1) (measurable_product em complete w cc un uc pr (measurable_product em complete w cc un uc pr ma ma) (cut_function_measurable em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0)))
+    (fn (x : X) => (calc (-1) * (a x * a x * Cut x) = (-(a x * a x)) * Cut x by algebra))) ;
+Schema error_measurable (h : Scalar) : (IsMeasurable K X L I (err h)) :=
+  (measurable_difference em complete w cc un uc (measurable_product em complete w cc un uc pr (measurable_difference em complete w cc un uc (measurable_sum em complete w cc un uc (mC h) (mC h)) (co (1 + 1))) (cut_function_measurable em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0))
+    (measurable_multiple em complete w cc un uc (h * h) (second_measurable em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0))) ;
+Section (Y : (Pi (h : (rel (ring (cf_reals Z)))) -> (Map G G))) (hY : (Forall (h : (rel (ring (cf_reals Z)))) (y : (el G)) -> Graph (W h) y ((Y h) y))) (g : Fun) (a8 : (InL2 g)) (y z v : (el G)) (iu : (InL2 (Mul Cut g))) (ik : (InL2 (Mul Second g))) (ju : (R (Mul Cut g) y)) (jk : (R (Mul Second g) z)) (jv : (R g v))
+  (uv : (UniqueChoice (el G) (el G))) (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
+let H := (normedFrom Space n nq) ;
+let gapSizeNonneg := (fmul_nonneg (fmul_nonneg (fmul_nonneg Ne0 (fmul_nonneg N0 (fadd_nonneg (fst (fzero_lt_one K)) N0))) N0) (snd (nq v))) ;
+Schema waves_gap_size (h : Scalar) : |secondGap K H Y y z h|_H <= (((h * h) * |h|) * C1) * n v :=
+  (waves_second_gap em Z complete X L I w rpart ipart join p l G m B Q R s cc un uc pr q (W h) (W (-h)) g (fn (x : X) => Co (h * a x) + Co (h * a x)) Cut Second (h * h) (law h) a8 y z ((Y h) y) ((Y (-h)) y) iu ik ju jk (hY h y) (hY (-h) y) v jv (((h * h) * |h|) * C1) (fmul_nonneg (fmul_nonneg (fsquare_nonneg h) (fabs_nonneg h)) (fmul_nonneg (fmul_nonneg Ne0 (fmul_nonneg N0 (fadd_nonneg (fst (fzero_lt_one K)) N0))) N0))
+    (error_measurable em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0 h) (fn (x : X) => waves_error_bound em complete w p l s cc un uc pr q co mV ma o Ne0 er sb mC law N0 h x) uv n nq) ;
+Schema size_regathered (h b d : Scalar) : ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) := (calc ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) by algebra) ;
+# See the head of the file.
+Schema waves_have_second_derivative : HasSecondDerivative K H Y y z :=
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (r. Both (0 < r) (Forall (h : Scalar) (o9 : |h| < r) -> |secondGap K H Y y z h|_H <= e * (h * h))) (inv (C1 * n v + 1) * (half * e))
+    (both (fmul_pos (finv_pos (fadd_pos_right K (C1 * n v) 1 gapSizeNonneg (fzero_lt_one K))) (fmul_pos (fhalf_pos K) e0))
+      (fn (h : Scalar) (o9 : |h| < inv (C1 * n v + 1) * (half * e)) => (fle_trans (waves_gap_size co mV ma o Ne0 er sb mC law N0 hY a8 iu ik ju jk jv uv nq h) (calc (((h * h) * |h|) * C1) * n v = (h * h) * (|h| * (C1 * n v)) by size_regathered h C1 (n v)
+          <= (h * h) * e by fmul_le (fsquare_nonneg h) (fst (small_product_below K (|h|) (C1 * n v) e gapSizeNonneg (fabs_nonneg h) (fst o9) e0)) = e * (h * h) by algebra)))))) ;
 End ;
 End ;
 End ;
