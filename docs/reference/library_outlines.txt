@@ -718,6 +718,7 @@ functional_analysis/unitary_conjugation | Unitary operators keep the spectrum
 functional_analysis/shift_as_multiplier | A shift as a multiplication, general form
 functional_analysis/phase_of_shift | The phase a v of a shift by a
 functional_analysis/shift_on_l2 | The shift on L^2(K^n) and its spectrum
+functional_analysis/shifts_of_space | All shifts of L^2, a continuous unitary group
 functional_analysis/continuous_calculus | The operators f(A) of complex functions, from the laws of the calculus
 functional_analysis/level_vectors | From a function f(n, r) to a vector
 functional_analysis/line_model | The vectors f(n, A) psi(n) are dense
