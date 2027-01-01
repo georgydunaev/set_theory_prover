@@ -5,6 +5,7 @@
 #   IsTame v            v is bounded and uniformly continuous
 #   IsAveragedFlow U            each U(t), t > 0, is tame, and U(s + t)(x) is the integral of g(t)(z) U(s)(x + z) over z
 #   derived_flows       if a family Y(j)(t)(h) of changes of U(t) has tame slopes in h at h = 0 and is averaged with U, then these slopes are flows V(j)
+#   averages_chosen     the averages of a bounded continuous function f with the weights g(t) form one function of t and x
 # Used with Y(j)(t)(h)(x) = U(t)(x + h u(j)), the derivatives in the directions of the axes, and with Y(j)(t)(h) = U(t + h), the derivative in the time.
 # [WHY] So all derivatives of a flow exist without any calculation beyond the first ones: each derivative is again a flow.
 use "slopes_of_averages.obt" ;
@@ -80,6 +81,13 @@ let Flow U := (IsAveragedFlow em K complete F J S moves cc un ux uq g g0 g1 gc g
 Schema weight_is_majorant (t : Scalar) (t0 : 0 < t) (z : Vec F) : |(g t) z| <= 1 * (g t) z := (fle_of_eq (eq_trans (fabs_of_nonneg (g0 t t0 z)) (calc (g t) z = 1 * (g t) z by algebra))) ;
 Schema average_of_tame (t : Scalar) (t0 : 0 < t) (f : NumFun K (Vec F)) (m : Tame f) : (Exists (v : NumFun K (Vec F)) * Average (g t) f v) :=
   (exists_elim (C. c. (exists_elim (B. b. (average_of_kernel em K complete F J S moves (g t) (g0 t t0) (g1 t t0) cc un ux (g t) 1 (fn (z : Vec F) => weight_is_majorant em K complete F J S moves cc un ux uq g g0 g1 gc gb t t0 z) (gc t t0) B b f C c (tame_continuous K F f m))) (gb t t0))) (snd m)) ;
+Schema average_of_bounded (f : NumFun K (Vec F)) (C : Scalar) (bf : (Forall (x : Vec F) -> |f x| <= C)) (fc : IsContinuousMap K F (fieldNormed K) f) (t : Scalar) (t0 : 0 < t) : (Exists (v : NumFun K (Vec F)) * Average (g t) f v) :=
+  (exists_elim (B. b. (average_of_kernel em K complete F J S moves (g t) (g0 t t0) (g1 t t0) cc un ux (g t) 1 (fn (z : Vec F) => weight_is_majorant em K complete F J S moves cc un ux uq g g0 g1 gc gb t t0 z) (gc t t0) B b f C bf fc)) (gb t t0)) ;
+Schema averages_chosen (f : NumFun K (Vec F)) (C : Scalar) (bf : (Forall (x : Vec F) -> |f x| <= C)) (fc : IsContinuousMap K F (fieldNormed K) f) : (Exists (U : (Pi (t : Scalar) -> NumFun K (Vec F))) * (Forall (t : Scalar) (t0 : 0 < t) -> Average (g t) f (U t))) :=
+  (exists_elim (V. h. (exists_intro (V zero) (h zero)))
+    (functions_chosen K F (fn (j : Nat) (t : Scalar) (w : NumFun K (Vec F)) => Average (g t) f w) em uq (fn (j : Nat) (t : Scalar) (t0 : 0 < t) => average_of_bounded em K complete F J S moves cc un ux uq g g0 g1 gc gb f C bf fc t t0)
+    (fn (j : Nat) (t : Scalar) (w w' : NumFun K (Vec F)) (a : Average (g t) f w) (b : Average (g t) f w') (x : Vec F) => (integral_determined em complete S (a x) (b x)))
+    (fn (j : Nat) (t : Scalar) (w w' : NumFun K (Vec F)) (e : (Forall (x : Vec F) -> w' x = w x)) (a : Average (g t) f w) (x : Vec F) => (transport (y. IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J (fn (z : Vec F) => (g t) z * f (x +_F z)) y) (eq_sym (e x)) (a x))))) ;
 Section (U : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (Y : (Pi (j : Nat) (t h : (rel (ring K))) -> NumFun K (el (vecs F))))
   (ex : (Forall (j : Nat) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (Exists (v : NumFun K (el (vecs F))) * Both (IsSlopeOf K F (Y j t) (U t) v) (IsTame K F v)))) ;
 Section (flow : IsAveragedFlow em K complete F J S moves cc un ux uq g g0 g1 gc gb U) (mv : (Forall (j : Nat) (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> (Exists (p : (rel (ring K))) * Both (flt K (rzero (ring K)) p) (Forall (h : (rel (ring K))) (l : (fle K (fabs K h) p)) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> IsMovingAverage em K complete F J S moves (g t) (Y j s h) (Y j (radd (ring K) s t) h))))) ;
