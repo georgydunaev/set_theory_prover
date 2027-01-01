@@ -1,0 +1,63 @@
+# texts/schroedinger/resolvent_constants.obt
+# The Theorem "Combes-Thomas exponential decay and Z-Lipschitz regularity" in chapter 6 of the author's thesis on Schroedinger operators (#19), with its constants. Let u(t, z) be continuous in
+# t > 0 and z, and e^(-Mt) g_t(z) <= u(t, z) <= e^(Mt) g_t(z), where g_t is the heat kernel on K^n (HasHeatBounds). For g > 0 let
+#   G(z) = the integral of e^(-g^2 t) e^(-Mt) u(t, z) over all t > 0.
+# For the reduced kernel u of H = -L + V with |V| <= M this is the kernel of (H - E)^(-1) at E = -M - g^2 (resolvent_of_schroedinger.obt).
+#
+#   resolvent_at_one_point   0 < G(z) <= the integral of e^(-g^2 t) g_t(z)
+#   resolvent_weighted_sum   the integral of e^(a|z|) G(z) over z is at most (1 - a/g)^(-n/2)/(g (g - a)), for 0 <= a < g
+#   resolvent_weighted_sup   e^(a|z|) G(z) <= the integral of e^(-g(g-a)t) (4 pi t)^(-n/2) e^(-(1 - a/g) R^2/(4t)) for |z| >= R
+#   resolvent_gap_at_point   if |u'(t, z) - u(t, z)| <= e^(Mt) B (t (1 + |z|/2) + C t^(3/2)) g_t(z), then |G'(z) - G(z)| <= B times the integral of e^(-g^2 t) (t (1 + |z|/2) + C t^(3/2)) g_t(z)
+#   resolvent_gap_sum        and the integral of |G' - G| is at most B (1/g^4 + (C + (n/2)^(1/2)) (3/4) A/g^5), where A is the integral of e^(-y^2), pi^(1/2)
+# The integrals on the right exist for z not 0: front_integral_exists, gauss_integral_exists (resolvent_values.obt) and bracket_integral_exists (resolvent_gap.obt).
+use "resolvent_gap.obt" ;
+use "rows_in_time.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K)))
+  (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K))))
+  (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ja : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (heatRate K t)) (a t))))
+  (n : Nat) (L : NumFun K (el (vecs (normedPower K n)))) (len : IsEuclideanLength K n L)
+  (M : (rel (ring K))) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : IsDecay K M dm) ;
+open normed_signs K ;
+# u(t, z) is continuous in t > 0 and z, and lies between e^(-Mt) g_t(z) and e^(Mt) g_t(z)
+# Example: u = g with M = 0. Counterexample: u = 0.
+abbrevFm HasHeatBounds (u : (Pi (t : Scalar) -> NumFun K (Vec (normedPower K n)))) := Both (ContinuousAfterStart K (normedPower K n) u)
+  (Forall (t : Scalar) (t0 : 0 < t) (z : Vec (normedPower K n)) -> Both (dm t * (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) z <= (u t) z) ((u t) z <= inv (dm t) * (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) z)) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K)))
+  (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K))))
+  (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ja : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (heatRate K t)) (a t))))
+  (n : Nat) (L : NumFun K (el (vecs (normedPower K n)))) (len : IsEuclideanLength K n L)
+  (M : (rel (ring K))) (dm : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (im : IsDecay K M dm) (rt : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ir : IsRootFunction K rt) (g : (rel (ring K))) (g0 : flt K (rzero (ring K)) g) ;
+open normed_signs K ;
+let F := (normedPower K n) ;
+let X := (el (vecs (normedPower K n))) ;
+let Len := (squaredLength K n) ;
+let Whole := (powerIntegral K I n) ;
+let BumpF := (fn (f : NumFun K (el (vecs (normedPower K n)))) => (IsBump K (normedPower K n) f)) ;
+let whole := (power_integral K I (line_integral_laws em K complete I v) n) ;
+let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) ;
+let HasBounds u := (HasHeatBounds em K complete d i I v cc un uc cn ux a ja n L len M dm im u) ;
+Schema rate_positive : 0 < g * g := (fmul_pos g0 g0) ;
+Schema heat_value_positive (t : Scalar) (t0 : 0 < t) (z : X) : 0 < (gauss t) z :=
+  (transport (r. 0 < r) (eq_sym ((gauss_closed_form i (fst (heat_rate_positive t0)) (inv (a t)) n) z))
+    (fmul_pos (positive_power (finv_pos (mass_is_positive em K complete d i I v cc un uc cn ux a ja t t0)) n) (fst ((fst (snd i)) (heatRate K t * Len z) (fmul_nonneg (fst (heat_rate_positive t0)) ((squared_length_nonneg i n) z)))))) ;
+Section (u : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs (normedPower K n))))) (ub : HasHeatBounds em K complete d i I v cc un uc cn ux a ja n L len M dm im u) ;
+let h := (fn (t : Scalar) (z : X) => dm (|t|) * (u t) z) ;
+Schema damped_value_positive (t : Scalar) (t0 : 0 < t) (z : X) : 0 < (h t) z :=
+  (fmul_pos (fst ((fst (snd im)) (|t|) (fabs_nonneg t))) (flt_le_trans (fmul_pos (fst ((fst (snd im)) t (fst t0))) (heat_value_positive em complete i v cc un uc cn ux ja len im ir g0 t0 z)) (fst ((snd ub) t t0 z)))) ;
+Schema damped_value_bounds (t : Scalar) (t0 : 0 < t) (z : X) : Both (0 <= (h t) z) ((h t) z <= (gauss t) z) :=
+  (both (fst (damped_value_positive em complete i v cc un uc cn ux ja len im ir g0 ub t0 z))
+    (fle_trans (fmul_le (fst (fst ((fst (snd im)) (|t|) (fabs_nonneg t)))) (snd ((snd ub) t t0 z))) (fle_of_eq (eq_trans (eq_map (r. dm r * (inv (dm t) * (gauss t) z)) (fabs_of_nonneg (fst t0)))
+      (calc dm t * (inv (dm t) * (gauss t) z) = (dm t * inv (dm t)) * (gauss t) z by algebra = 1 * (gauss t) z by finv_right (fpos_ne_zero (fst ((fst (snd im)) t (fst t0)))) = (gauss t) z by algebra))))) ;
+Schema damped_value_continuous : ContinuousAfterStart K F (fn (t : Scalar) => h t) := (damped_after_start im (fst ub)) ;
+# G(z) for this u
+let IsValue z y := (IsTimeIntegral K I d (g * g) (fn (t : Scalar) => dm (|t|) * (u t) z) y) ;
+Schema resolvent_at_one_point (z : X) (y W : Scalar) (j : IsValue z y) (o : IsTimeIntegral K I d (g * g) (fn (t : Scalar) => (gauss t) z) W) : Both (0 < y) (y <= W) :=
+  (both (time_integral_positive em K complete d i I v cc un uc cn ux a ja (g * g) (fmul_pos g0 g0) (fn (t : Scalar) => (h t) z) (fn (t : Scalar) (t0 : 0 < t) => damped_value_positive em complete i v cc un uc cn ux ja len im ir g0 ub t0 z) y j)
+    (value_at_most_gauss em K complete d i I v cc un uc cn ux a ja rt ir n (g * g) (fmul_pos g0 g0) (fn (t : Scalar) => h t) (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_value_bounds em complete i v cc un uc cn ux ja len im ir g0 ub t0 z) z y W j o)) ;
+End ;
+End ;
