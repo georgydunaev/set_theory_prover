@@ -54,7 +54,7 @@ Schema length_step (x y : Vec F) : L x - L y <= |x -_F y|_F :=
   (fsub_le_of_le_add (fle_trans (fle_of_eq (eq_map (z. L z) (calc x =_F y +_F (x -_F y) by algebra))) (fle_trans (length_triangle em e y (x -_F y)) (fle_add_both fle_refl (root_length_below_norm em e (x -_F y)))))) ;
 Schema root_length_continuous : IsContinuousMap K F (fieldNormed K) L :=
   (fn (a : Vec F) (g : Scalar) (g0 : 0 < g) => (exists_intro g (both g0 (fn (x : Vec F) (l : |x -_F a|_F < g) =>
-    (fle_trans (fabs_le (length_step em e x a) (fle_trans (fle_of_eq (calc -(L x - L a) = L a - L x by algebra)) (fle_trans (length_step em e a x) (fle_of_eq (eq_trans (norm_eq (calc a -_F x =_F -_F (x -_F a) by algebra)) (norm_neg (x -_F a))))))) (fst l)))))) ;
+    (fle_lt_trans (fabs_le (length_step em e x a) (fle_trans (fle_of_eq (calc -(L x - L a) = L a - L x by algebra)) (fle_trans (length_step em e a x) (fle_of_eq (eq_trans (norm_eq (calc a -_F x =_F -_F (x -_F a) by algebra)) (norm_neg (x -_F a))))))) l))))) ;
 Schema length_scaled (a : Scalar) (a0 : 0 <= a) (x : Vec F) : L (a \Scaling_F x) = a * L x :=
   (fsquare_cancel (fst (e (a \Scaling_F x))) (fmul_nonneg a0 (fst (e x)))
     (eq_trans (snd (e (a \Scaling_F x))) (eq_trans ((length_of_multiple K a n) x) (eq_trans (eq_map (z. (a * a) * z) (eq_sym (snd (e x)))) (calc (a * a) * (L x * L x) = (a * L x) * (a * L x) by algebra))))) ;
@@ -106,15 +106,41 @@ open normed_signs K ;
 abbrevFm IsBridge (F : NormedSpace K) (U U' U2 G : NumFun K (Vec F)) := (Forall (x y z : Vec F) -> U (z -_F x) * U' (z -_F y) = U2 (x -_F y) * G (z -_F ((1 - s) \Scaling_F x +_F s \Scaling_F y))) ;
 Schema four_factors (a b c e a1 b1 c1 e1 : Scalar) (h : a * b = c * e) (k : a1 * b1 = c1 * e1) : (a * a1) * (b * b1) = (c * c1) * (e * e1) :=
   (eq_trans (calc (a * a1) * (b * b1) = (a * b) * (a1 * b1) by algebra) (eq_trans (eq_map2 (x. y. x * y) h k) (calc (c * e) * (c1 * e1) = (c * c1) * (e * e1) by algebra))) ;
-Section (F E : NormedSpace K) (U U' U2 G : NumFun K (el (vecs F))) (u u' u2 g : NumFun K (el (vecs E))) (a : IsBridge K s F U U' U2 G) (b : IsBridge K s E u u' u2 g) ;
+Section (F E : NormedSpace K) ;
 let Both2 := (normedProduct K F E) ;
-Schema bridge_of_pairs : IsBridge K s Both2 (fn (p : XYPairs (Vec F) (Vec E)) => U (fst p) * u (snd p)) (fn (p : XYPairs (Vec F) (Vec E)) => U' (fst p) * u' (snd p)) (fn (p : XYPairs (Vec F) (Vec E)) => U2 (fst p) * u2 (snd p)) (fn (p : XYPairs (Vec F) (Vec E)) => G (fst p) * g (snd p)) :=
-  (fn (x y z : XYPairs (Vec F) (Vec E)) => four_factors s (a (fst x) (fst y) (fst z)) (b (snd x) (snd y) (snd z))) ;
+let Pt := (XYPairs (Vec F) (Vec E)) ;
+# [WHY] The values at pairs are read in theorems of their own, because together they take too many steps.
+Schema gap_read (V : NumFun K (Vec F)) (w : NumFun K (Vec E)) (x z : Pt) : V (fst (gadd (vecs Both2) z (gneg (vecs Both2) x))) * w (snd (gadd (vecs Both2) z (gneg (vecs Both2) x))) = V ((fst z) -_F (fst x)) * w ((snd z) -_E (snd x)) := refl ;
+let mid x y := (gadd (vecs Both2) (scaled Both2 (1 - s) x) (scaled Both2 s y)) ;
+Schema first_of_middle (x y : Pt) : fst (mid x y) =_F (1 - s) \Scaling_F (fst x) +_F s \Scaling_F (fst y) := refl ;
+Schema second_of_middle (x y : Pt) : snd (mid x y) =_E (1 - s) \Scaling_E (snd x) +_E s \Scaling_E (snd y) := refl ;
+Schema middle_read (V : NumFun K (Vec F)) (w : NumFun K (Vec E)) (x y z : Pt) : V ((fst z) -_F (fst (mid x y))) * w ((snd z) -_E (snd (mid x y))) = V ((fst z) -_F ((1 - s) \Scaling_F (fst x) +_F s \Scaling_F (fst y))) * w ((snd z) -_E ((1 - s) \Scaling_E (snd x) +_E s \Scaling_E (snd y))) :=
+  (eq_map2 (a. b. V ((fst z) -_F a) * w ((snd z) -_E b)) (first_of_middle K s F E x y) (second_of_middle K s F E x y)) ;
+Section (U U' U2 G : NumFun K (el (vecs F))) (u u' u2 g : NumFun K (el (vecs E))) (a : IsBridge K s F U U' U2 G) (b : IsBridge K s E u u' u2 g) ;
+Schema bridge_at_pairs (x y z : Pt) : (U ((fst z) -_F (fst x)) * u ((snd z) -_E (snd x))) * (U' ((fst z) -_F (fst y)) * u' ((snd z) -_E (snd y))) = (U2 ((fst x) -_F (fst y)) * u2 ((snd x) -_E (snd y))) * (G ((fst z) -_F (fst (mid x y))) * g ((snd z) -_E (snd (mid x y)))) :=
+  (eq_trans (four_factors s (a (fst x) (fst y) (fst z)) (b (snd x) (snd y) (snd z))) (eq_map (r. (U2 ((fst x) -_F (fst y)) * u2 ((snd x) -_E (snd y))) * r) (eq_sym (middle_read K s F E G g x y z)))) ;
+Schema gap_as (V : NumFun K (Vec F)) (w : NumFun K (Vec E)) (P : NumFun K Pt) (p1 : (Forall (p : Pt) -> V (fst p) * w (snd p) = P p)) (x z : Pt) : P (gadd (vecs Both2) z (gneg (vecs Both2) x)) = V ((fst z) -_F (fst x)) * w ((snd z) -_E (snd x)) := (eq_trans (eq_sym (p1 (gadd (vecs Both2) z (gneg (vecs Both2) x)))) (gap_read K s F E V w x z)) ;
+Section (P P' P2 R : NumFun K (XYPairs (el (vecs F)) (el (vecs E)))) (p1 : (Forall (p : (XYPairs (el (vecs F)) (el (vecs E)))) -> (Id (rel (ring K)) (rmul (ring K) (U (fst p)) (u (snd p))) (P p)))) (p2 : (Forall (p : (XYPairs (el (vecs F)) (el (vecs E)))) -> (Id (rel (ring K)) (rmul (ring K) (U' (fst p)) (u' (snd p))) (P' p))))
+  (p3 : (Forall (p : (XYPairs (el (vecs F)) (el (vecs E)))) -> (Id (rel (ring K)) (rmul (ring K) (U2 (fst p)) (u2 (snd p))) (P2 p)))) (p4 : (Forall (p : (XYPairs (el (vecs F)) (el (vecs E)))) -> (Id (rel (ring K)) (rmul (ring K) (G (fst p)) (g (snd p))) (R p)))) ;
+Schema bridge_left (x y z : Pt) : P (gadd (vecs Both2) z (gneg (vecs Both2) x)) * P' (gadd (vecs Both2) z (gneg (vecs Both2) y)) = (U ((fst z) -_F (fst x)) * u ((snd z) -_E (snd x))) * (U' ((fst z) -_F (fst y)) * u' ((snd z) -_E (snd y))) :=
+  (eq_map2 (r. t. r * t) (gap_as K s F E U U' U2 G u u' u2 g a b U u P p1 x z) (gap_as K s F E U U' U2 G u u' u2 g a b U' u' P' p2 y z)) ;
+Schema bridge_right (x y z : Pt) : P2 (gadd (vecs Both2) x (gneg (vecs Both2) y)) * R (gadd (vecs Both2) z (gneg (vecs Both2) (mid x y))) = (U2 ((fst x) -_F (fst y)) * u2 ((snd x) -_E (snd y))) * (G ((fst z) -_F (fst (mid x y))) * g ((snd z) -_E (snd (mid x y)))) :=
+  (eq_map2 (r. t. r * t) (gap_as K s F E U U' U2 G u u' u2 g a b U2 u2 P2 p3 y x) (gap_as K s F E U U' U2 G u u' u2 g a b G g R p4 (mid x y) z)) ;
+Schema bridge_of_pairs (x y z : Pt) : P (gadd (vecs Both2) z (gneg (vecs Both2) x)) * P' (gadd (vecs Both2) z (gneg (vecs Both2) y)) = P2 (gadd (vecs Both2) x (gneg (vecs Both2) y)) * R (gadd (vecs Both2) z (gneg (vecs Both2) (mid x y))) :=
+  (eq_trans (bridge_left K s F E U U' U2 G u u' u2 g a b P P' P2 R p1 p2 p3 p4 x y z) (eq_trans (bridge_at_pairs K s F E U U' U2 G u u' u2 g a b x y z) (eq_sym (bridge_right K s F E U U' U2 G u u' u2 g a b P P' P2 R p1 p2 p3 p4 x y z)))) ;
+Schema bridge_named : IsBridge K s Both2 P P' P2 R := (fn (x y z : Pt) => bridge_of_pairs K s F E U U' U2 G u u' u2 g a b P P' P2 R p1 p2 p3 p4 x y z) ;
+End ;
+End ;
 End ;
 Section (u u' u2 g : NumFun K (rel (ring K))) (line : IsBridge K s (fieldNormed K) u u' u2 g) ;
 Schema bridge_on_next (n : Nat) (P P' P2 R : NumFun K (Vec (normedPower K (succ n)))) (a : IsBridge K s (normedProduct K (normedPower K n) (fieldNormed K)) P P' P2 R) : IsBridge K s (normedPower K (succ n)) P P' P2 R := a ;
+let PairsAt n := (XYPairs (Vec (normedPower K n)) Scalar) ;
+Schema weight_at_pairs (w : NumFun K Scalar) (n : Nat) (p : PairsAt n) : (powerWeight K w n) (fst p) * w (snd p) = (powerWeight K w (succ n)) p := refl ;
+Schema next_bridge (n : Nat) (h : IsBridge K s (normedPower K n) (powerWeight K u n) (powerWeight K u' n) (powerWeight K u2 n) (powerWeight K g n)) : IsBridge K s (normedProduct K (normedPower K n) (fieldNormed K)) (powerWeight K u (succ n)) (powerWeight K u' (succ n)) (powerWeight K u2 (succ n)) (powerWeight K g (succ n)) :=
+  (bridge_named K s (normedPower K n) (fieldNormed K) (powerWeight K u n) (powerWeight K u' n) (powerWeight K u2 n) (powerWeight K g n) u u' u2 g h line (powerWeight K u (succ n)) (powerWeight K u' (succ n)) (powerWeight K u2 (succ n)) (powerWeight K g (succ n))
+    (fn (p : PairsAt n) => weight_at_pairs K s u u' u2 g line u n p) (fn (p : PairsAt n) => weight_at_pairs K s u u' u2 g line u' n p) (fn (p : PairsAt n) => weight_at_pairs K s u u' u2 g line u2 n p) (fn (p : PairsAt n) => weight_at_pairs K s u u' u2 g line g n p)) ;
 Schema bridge_on_power (n : Nat) : IsBridge K s (normedPower K n) (powerWeight K u n) (powerWeight K u' n) (powerWeight K u2 n) (powerWeight K g n) :=
   (nat_rec (n. IsBridge K s (normedPower K n) (powerWeight K u n) (powerWeight K u' n) (powerWeight K u2 n) (powerWeight K g n)) (fn (x y z : Vec (normedPower K zero)) => refl)
-    (n. h. (bridge_on_next K s u u' u2 g line n (powerWeight K u (succ n)) (powerWeight K u' (succ n)) (powerWeight K u2 (succ n)) (powerWeight K g (succ n)) (bridge_of_pairs h line))) n) ;
+    (n. h. (bridge_on_next K s u u' u2 g line n (powerWeight K u (succ n)) (powerWeight K u' (succ n)) (powerWeight K u2 (succ n)) (powerWeight K g (succ n)) (next_bridge K s u u' u2 g line n h))) n) ;
 End ;
 End ;
