@@ -102,48 +102,48 @@ let Laws := (power_l2_laws em Z complete rpart ipart join p I v n cc un uc) ;
 let Products := (bump_products K (normedPower K n)) ;
 
 
-Section (Co Si : (Pi (x : Real) -> Real)) (cs : IsCosineSine K Co Si) (h : Real) (qt : IsQuarterTurn K Co h) (lam : (NumFun K Points)) (c0 : Real) (c1 : fle K (rzero (ring K)) c0) (sl : BumpSlope K Space lam c0)
-  (onto : (Forall (t : Real) -> (Exists (x : Points) * (Id Real (lam x) t)))) ;
+Section (Co Si : (Pi (x : Real) -> Real)) (cs : IsCosineSine K Co Si) (h : Real) (qt : IsQuarterTurn K Co h) (lam : (NumFun K Points)) (c0 : Real) (c1 : fle K (rzero (ring K)) c0) (sl : BumpSlope K Space lam c0) ;
 open normed_signs K ;
 open complex_signs Z ;
 let Null T := (IsNull K Points Simple Power T) ;
 # Example: n = 1, lam x = x, Co = cos and Si = sin: the function e^(-i x).
 abbrevTerm waveNumber : (ComplexFun Z (el (vecs (normedPower (cf_reals Z) n)))) := (fn (x : Points) => ((join (Co (lam x))) (rneg (ring K) (Si (lam x))))) ;
-let Wave := (waveNumber em Z complete rpart ipart join p I v n im cc un uc Co Si cs h qt lam c0 c1 sl onto) ;
+let Wave := (waveNumber em Z complete rpart ipart join p I v n im cc un uc Co Si cs h qt lam c0 c1 sl) ;
 Schema wave_real_part (x : Points) : rpart (Wave x) = Co (lam x) := (join_real_part p) ;
 Schema wave_imag_part (x : Points) : ipart (Wave x) = rneg (ring K) (Si (lam x)) := (im (Co (lam x)) (rneg (ring K) (Si (lam x)))) ;
 Schema wave_parts_slopes : (Exists (N : Real) * (Both (0 <= N) (Both (BumpSlope K Space (fn (x : Points) => Co (lam x)) N) (BumpSlope K Space (fn (x : Points) => Si (lam x)) N)))) :=
   (exists_elim (D. d. (exists_intro (D * c0) (both (fmul_nonneg (fst d) c1) (both (wave_after_coordinate sl (fst d) (fn (x y : Scalar) => (fst (snd (snd (snd d)))) y x))
     (wave_after_coordinate sl (fst d) (fn (x y : Scalar) => (snd (snd (snd (snd d)))) y x)))))) (turning_bound_exists cs)) ;
-Schema wave_cosine_continuous : IsContinuousMap K Space (fieldNormed K) (fn (x : Points) => Co (lam x)) := (exists_elim (N. a. (slope_is_continuous (fst a) (fst (snd a)))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl onto)) ;
-Schema wave_sine_continuous : IsContinuousMap K Space (fieldNormed K) (fn (x : Points) => Si (lam x)) := (exists_elim (N. a. (slope_is_continuous (fst a) (snd (snd a)))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl onto)) ;
+Schema wave_cosine_continuous : IsContinuousMap K Space (fieldNormed K) (fn (x : Points) => Co (lam x)) := (exists_elim (N. a. (slope_is_continuous (fst a) (fst (snd a)))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl)) ;
+Schema wave_sine_continuous : IsContinuousMap K Space (fieldNormed K) (fn (x : Points) => Si (lam x)) := (exists_elim (N. a. (slope_is_continuous (fst a) (snd (snd a)))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl)) ;
 Schema slope_measured (f : (NumFun K Points)) (b : (Forall (x : Points) -> |f x| <= 1)) (a : (Exists (N : Real) * (Both (0 <= N) (BumpSlope K Space f N)))) : (IsMeasurable K Points Simple Power f) :=
   (exists_elim (N. i. (lipschitz_measurable em complete (power_integral (line_integral_laws em complete v)) cc un uc (fst i) (snd i) b)) a) ;
 Schema wave_measurable : (HasMeasurableParts em Z complete Points Simple Power PowerSimple rpart ipart join p Wave) :=
-  (both (measurable_same em complete PowerSimple (slope_measured em Z complete rpart ipart join p I v n im cc un uc Co Si cs h qt lam c0 c1 sl onto (fn (x : Points) => Co (lam x)) (fn (x : Points) => (unit_above (swapped_circle cs (lam x)))) (exists_elim (N. a. (exists_intro N (both (fst a) (fst (snd a))))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl onto))) (fn (x : Points) => (eq_sym wave_real_part)))
-    (measurable_same em complete PowerSimple (measurable_multiple em complete PowerSimple cc un uc (rneg (ring K) (rone (ring K))) (slope_measured em Z complete rpart ipart join p I v n im cc un uc Co Si cs h qt lam c0 c1 sl onto (fn (x : Points) => Si (lam x)) (fn (x : Points) => (unit_above (unit_circle cs (lam x)))) (exists_elim (N. a. (exists_intro N (both (fst a) (snd (snd a))))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl onto)))) (fn (x : Points) => (eq_trans (calc (rneg (ring K) (rone (ring K))) * Si (lam x) = rneg (ring K) (Si (lam x)) by algebra) (eq_sym wave_imag_part))))) ;
+  (both (measurable_same em complete PowerSimple (slope_measured em Z complete rpart ipart join p I v n im cc un uc Co Si cs h qt lam c0 c1 sl (fn (x : Points) => Co (lam x)) (fn (x : Points) => (unit_above (swapped_circle cs (lam x)))) (exists_elim (N. a. (exists_intro N (both (fst a) (fst (snd a))))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl))) (fn (x : Points) => (eq_sym wave_real_part)))
+    (measurable_same em complete PowerSimple (measurable_multiple em complete PowerSimple cc un uc (rneg (ring K) (rone (ring K))) (slope_measured em Z complete rpart ipart join p I v n im cc un uc Co Si cs h qt lam c0 c1 sl (fn (x : Points) => Si (lam x)) (fn (x : Points) => (unit_above (unit_circle cs (lam x)))) (exists_elim (N. a. (exists_intro N (both (fst a) (snd (snd a))))) (wave_parts_slopes em complete p v im cc un uc cs qt c1 sl)))) (fn (x : Points) => (eq_trans (calc (rneg (ring K) (rone (ring K))) * Si (lam x) = rneg (ring K) (Si (lam x)) by algebra) (eq_sym wave_imag_part))))) ;
 Schema wave_distance (c : Number) (x : Points) : sqabs (c -_Z (Wave x)) = (rpart c - Co (lam x)) * (rpart c - Co (lam x)) + (ipart c - (rneg (ring K) (Si (lam x)))) * (ipart c - (rneg (ring K) (Si (lam x)))) :=
-  (eq_trans (square_by_parts p) (eq_map2 (y. z. y * y + z * z) (eq_trans (difference_real_part p c (Wave x)) (eq_map (y. rpart c - y) (wave_real_part em complete p v im cc un uc cs qt c1 sl onto x)))
-    (eq_trans (difference_imag_part p c (Wave x)) (eq_map (y. ipart c - y) (wave_imag_part em complete p v im cc un uc cs qt c1 sl onto x))))) ;
+  (eq_trans (square_by_parts p) (eq_map2 (y. z. y * y + z * z) (eq_trans (difference_real_part p c (Wave x)) (eq_map (y. rpart c - y) (wave_real_part em complete p v im cc un uc cs qt c1 sl x)))
+    (eq_trans (difference_imag_part p c (Wave x)) (eq_map (y. ipart c - y) (wave_imag_part em complete p v im cc un uc cs qt c1 sl x))))) ;
 Schema wave_on_circle (x : Points) : Co (lam x) * Co (lam x) + (rneg (ring K) (Si (lam x))) * (rneg (ring K) (Si (lam x))) = 1 :=
   (eq_trans (calc Co (lam x) * Co (lam x) + (rneg (ring K) (Si (lam x))) * (rneg (ring K) (Si (lam x))) = Si (lam x) * Si (lam x) + Co (lam x) * Co (lam x) by algebra) (unit_circle cs)) ;
 let EssentialAt c := (Forall (e : Real) (e0 : 0 < e) -> Not (Null (fn (x : Points) => sqabs (c -_Z (Wave x)) < e * e))) ;
 Schema wave_essential_only (c : Number) (a : EssentialAt c) : sqabs c = 1 :=
   (or_elim (o. o) (o. (false_elim (exists_elim (e. i. (a e (fst i) (null_subset (null_empty PowerSimple)
-      (fn (x : Points) (l : sqabs (c -_Z (Wave x)) < e * e) => ((snd i) (rpart c) (ipart c) (Co (lam x)) (rneg (ring K) (Si (lam x))) (eq_sym (square_by_parts p)) (wave_on_circle em complete p v im cc un uc cs qt c1 sl onto)
+      (fn (x : Points) (l : sqabs (c -_Z (Wave x)) < e * e) => ((snd i) (rpart c) (ipart c) (Co (lam x)) (rneg (ring K) (Si (lam x))) (eq_sym (square_by_parts p)) (wave_on_circle em complete p v im cc un uc cs qt c1 sl)
         (flt_eq wave_distance refl l))))))
     (near_circle (square_nonneg_parts p) o)))) (em (sqabs c = 1))) ;
 Schema wave_near_point (c : Number) (x0 x : Points) (e : Real) (e0 : 0 < e) (a : Co (lam x0) = rpart c) (b : Si (lam x0) = rneg (ring K) (ipart c)) (k : |Co (lam x) - Co (lam x0)| < half * e) (l : |Si (lam x) - Si (lam x0)| < half * e) : sqabs (c -_Z (Wave x)) < e * e :=
   (flt_eq
     (eq_trans (eq_map2 (y. z. (Co (lam x) - y) * (Co (lam x) - y) + (Si (lam x) - z) * (Si (lam x) - z)) a b)
-      (eq_trans (calc (Co (lam x) - rpart c) * (Co (lam x) - rpart c) + (Si (lam x) - (rneg (ring K) (ipart c))) * (Si (lam x) - (rneg (ring K) (ipart c))) = (rpart c - Co (lam x)) * (rpart c - Co (lam x)) + (ipart c - (rneg (ring K) (Si (lam x)))) * (ipart c - (rneg (ring K) (Si (lam x)))) by algebra) (eq_sym (wave_distance em complete p v im cc un uc cs qt c1 sl onto c x))))
+      (eq_trans (calc (Co (lam x) - rpart c) * (Co (lam x) - rpart c) + (Si (lam x) - (rneg (ring K) (ipart c))) * (Si (lam x) - (rneg (ring K) (ipart c))) = (rpart c - Co (lam x)) * (rpart c - Co (lam x)) + (ipart c - (rneg (ring K) (Si (lam x)))) * (ipart c - (rneg (ring K) (Si (lam x)))) by algebra) (eq_sym (wave_distance em complete p v im cc un uc cs qt c1 sl c x))))
     refl (two_small_squares e0 k l)) ;
 Schema wave_ball_large (c : Number) (x0 : Points) (a : Co (lam x0) = rpart c) (b : Si (lam x0) = rneg (ring K) (ipart c)) : EssentialAt c :=
   (fn (e : Real) (e0 : 0 < e) (null : Null (fn (x : Points) => sqabs (c -_Z (Wave x)) < e * e)) =>
     (exists_elim (d. i. (exists_elim (d'. j. (exists_elim (r. k. (ball_not_null em K complete I v n cc (fn (x : Points) => sqabs (c -_Z (Wave x)) < e * e) null x0 r (fst k)
         (fn (x : Points) (l : norm Space (nsub K Space x x0) <= r) => (wave_near_point e0 a b
           ((snd i) x (fle_lt_trans l (fst (snd k)))) ((snd j) x (fle_lt_trans l (snd (snd k))))))))
-        (two_radii (fst i) (fst j)))) ((wave_sine_continuous em complete p v im cc un uc cs qt c1 sl onto) x0 (half * e) (fmul_pos fhalf_pos e0)))) ((wave_cosine_continuous em complete p v im cc un uc cs qt c1 sl onto) x0 (half * e) (fmul_pos fhalf_pos e0)))) ;
+        (two_radii (fst i) (fst j)))) ((wave_sine_continuous em complete p v im cc un uc cs qt c1 sl) x0 (half * e) (fmul_pos fhalf_pos e0)))) ((wave_cosine_continuous em complete p v im cc un uc cs qt c1 sl) x0 (half * e) (fmul_pos fhalf_pos e0)))) ;
+Section (onto : (Forall (t : Real) -> (Exists (x : Points) * (Id Real (lam x) t)))) ;
 Schema wave_essential_all (c : Number) (o : sqabs c = 1) : EssentialAt c :=
   (exists_elim (t. i. (exists_elim (x0. j. (wave_ball_large (eq_trans (eq_map (z. Co z) j) (fst i)) (eq_trans (eq_map (z. Si z) j) (snd i)))) (onto t)))
     (angle_of_point em complete cs qt (eq_trans (calc rpart c * rpart c + (rneg (ring K) (ipart c)) * (rneg (ring K) (ipart c)) = rpart c * rpart c + ipart c * ipart c by algebra) (eq_trans (eq_sym (square_by_parts p c)) o)))) ;
@@ -155,8 +155,9 @@ let L2 := (mkInnerProductSpace Z G m B Q q) ;
 let A := (ComplexGraph em Z complete Points Simple Power PowerSimple rpart ipart join p cc un uc Products Laws G m B Q R s Wave) ;
 Schema wave_multiplier_spectrum (hs : (HilbertSpace L2)) (uv : (UniqueChoice (el G) (el G))) (c : Number) :
     (Both (Forall (n' : (InGraphSpectrum L2 A c)) -> sqabs c = 1) (Forall (o : sqabs c = 1) -> (InGraphSpectrum L2 A c))) :=
-  (both (fn (n' : (InGraphSpectrum L2 A c)) => (wave_essential_only ((fst (power_complex_spectrum cc un uc s (wave_measurable em complete p v im cc un uc cs qt c1 sl onto) hs uv c)) n')))
-    (fn (o : sqabs c = 1) => ((snd (power_complex_spectrum cc un uc s (wave_measurable em complete p v im cc un uc cs qt c1 sl onto) hs uv c)) (wave_essential_all o)))) ;
+  (both (fn (n' : (InGraphSpectrum L2 A c)) => (wave_essential_only ((fst (power_complex_spectrum cc un uc s (wave_measurable em complete p v im cc un uc cs qt c1 sl) hs uv c)) n')))
+    (fn (o : sqabs c = 1) => ((snd (power_complex_spectrum cc un uc s (wave_measurable em complete p v im cc un uc cs qt c1 sl) hs uv c)) (wave_essential_all em complete p v im cc un uc cs qt c1 sl onto o)))) ;
+End ;
 End ;
 End ;
 End ;
