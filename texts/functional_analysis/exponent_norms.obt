@@ -17,14 +17,14 @@ use "../integration/measurable_products.obt" ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
 open normed_signs K ;
-Schema count_nonneg (n : Nat) : 0 <= fnat K n := (nat_rec (n. 0 <= fnat K n) fle_refl (n. h. fadd_nonneg h (fst (fzero_lt_one K))) n) ;
+Schema counting_nonneg (n : Nat) : 0 <= fnat K n := (nat_rec (n. 0 <= fnat K n) fle_refl (n. h. fadd_nonneg h (fst (fzero_lt_one K))) n) ;
 Schema positive_part_of (a : Scalar) (a0 : 0 <= a) (n : Not (a = 0)) : 0 < a := (both a0 (fn (e : 0 = a) => n (eq_sym e))) ;
 # Each a > 0 is (n + 1) s with s < 1.
 Schema share_of_exponent (a : Scalar) (a0 : 0 < a) : (Exists (n : Nat) (s : Scalar) * Both (Both (0 < s) (0 < 1 - s)) (fnat K n * s + s = a)) :=
   proof
     obtain (n : Nat) where h : a < fnat K n by archimedean em (mkCompleteOrderedField K complete) a
     let N := (fnat K n + 1)
-    have N0 : 0 < N by fadd_pos_right (count_nonneg em complete n) (fzero_lt_one K)
+    have N0 : 0 < N by fadd_pos_right (counting_nonneg em complete n) (fzero_lt_one K)
     have i : inv N * N = 1 by finv_left (fpos_ne_zero N0)
     have l : 0 < N - a by fsub_pos (flt_le_trans h (fle_add_nonneg (fst (fzero_lt_one K))))
     have s0 : 0 < inv N * a by fmul_pos (finv_pos N0) a0
@@ -57,7 +57,7 @@ Schema small_power_measurable (a b : Scalar) (a0 : 0 < a) (b0 : 0 < b) (e1 : a +
       (eq_trans (eq_map (z. pw (u x) a * z) (power_of_one em complete ex p b)) (calc pw (u x) a * 1 = pw (u x) a by algebra)) (lowest_tends em complete ex p a0 b0 e1 (u0 x) (fst (fzero_lt_one K))))) ;
 Schema repeated_power_measurable (s : Scalar) (s0 : 0 < s) (m : Meas (fn (x : Y) => pw (u x) s)) (n : Nat) : Meas (fn (x : Y) => pw (u x) (fnat K n * s + s)) :=
   (nat_rec (n. Meas (fn (x : Y) => pw (u x) (fnat K n * s + s))) (measurable_same em complete w m (fn (x : Y) => eq_map (z. pw (u x) z) (calc s = 0 * s + s by algebra)))
-    (n. h. measurable_same em complete w (measurable_product em complete w cc un uc pr h m) (fn (x : Y) => eq_trans (eq_sym (power_sum em ex p (u0 x) (fadd_pos_right (fmul_nonneg (count_nonneg em complete n) (fst s0)) s0) s0))
+    (n. h. measurable_same em complete w (measurable_product em complete w cc un uc pr h m) (fn (x : Y) => eq_trans (eq_sym (power_sum em ex p (u0 x) (fadd_pos_right (fmul_nonneg (counting_nonneg em complete n) (fst s0)) s0) s0))
       (eq_map (z. pw (u x) z) (calc (fnat K n * s + s) + s = (fnat K n + 1) * s + s by algebra)))) n) ;
 Schema power_measurable (a : Scalar) (a0 : 0 < a) : Meas (fn (x : Y) => pw (u x) a) :=
   (exists_elim (n. h. exists_elim (s. k. measurable_same em complete w (repeated_power_measurable em complete ex p w cc un uc pr co u0 mu (fst (fst k)) (small_power_measurable em complete ex p w cc un uc pr co u0 mu (fst (fst k)) (snd (fst k)) (calc s + (1 - s) = 1 by algebra)) n)

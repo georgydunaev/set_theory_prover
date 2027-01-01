@@ -55,9 +55,9 @@ Schema positive_if_rising (f m : Path K (fieldNormed K)) (a b : Scalar) (ab : a 
                 (both (fst n)
                   (fn (t : Scalar) (l : |t - s| < r) =>
                     (both
-                      (fn (l' : s <= t) => (fn (p : 0 < f s) => (sign_kept (size_positive o) size_square
+                      (fn (l' : s <= t) => (fn (p : 0 < f s) => (sign_kept (size_positive o) size_times_itself
                         (((snd n) t) l) p)))
-                      (fn (l' : t <= s) => (fn (p : 0 < f t) => (sign_was (size_positive o) size_square
+                      (fn (l' : t <= s) => (fn (p : 0 < f t) => (sign_was (size_positive o) size_times_itself
                         (((snd n) t) l) p))))))))
             (((slope_continuous (((d s) i) j)) (|f s|)) (size_positive o))))
           (feq_or_ne (f s) 0)))) p) ;

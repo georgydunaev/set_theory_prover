@@ -6,7 +6,7 @@
 #   H x y                 (h x y)^(1/c), with the integral W over y for each x
 #   AreColumnsBelow H W   if F >= 0 has the integral A, then the integral of F(y) H(x, y) over y exists for each x, and its integral over x is at most W A
 #   IsImage k f u         u(x) = the integral of k(x, y) f(y) over y, for each x
-# Proved: if the norm of f in L^p is at most A, then u exists for each x, and its norm in L^q is at most A W^(1/r) (young_for_kernels). For h(x, y) = h(y - x) the number W^(1/r) is the norm of h in L^r.
+# Proved: if the norm of f in L^p is at most A, then u exists for each x, and its norm in L^q is at most A W^(1/r) (young_for_all_exponents). For h(x, y) = h(y - x) the number W^(1/r) is the norm of h in L^r.
 #
 # Idea: |f| h = (F H)^b F^(a - b) H^(c - b) with F = |f|^(1/a). By the inequality of Hoelder |u(x)| <= Phi(x)^b R^(a - b) W^(c - b), where Phi(x) is the integral of F H(x, .) and R that of F.
 # So |u|^q is at most a multiple of Phi, whose integral is at most W R.
@@ -112,7 +112,7 @@ Schema norm_from_pointwise (q D Z : Scalar) (q0 : 0 < q) (qb : q * b = 1) (D0 : 
       (fle_of_eq (eq_trans (real_power_of_product em ex p (real_power_nonneg em ex p D0 q0) Z0 b0) (eq_trans (eq_map (z. z * pw Z b) undo2) (calc D * pw Z b = pw Z b * D by algebra))))
     show Norm b (fn (x : Y) => |u x|) (pw Z b * D) by norm_enlarged (norm_from_power em complete ex p w cc un uc pr co q0 b0 qb (fn (x : Y) => fabs_nonneg (u x)) t) v
   qed ;
-Schema bounds_multiplied (c1 d1 Z : Scalar) (c2 : pw R b * c1 = pw R a) (d2 : pw W b * d1 = pw W c) (D0 : 0 <= c1 * d1) (Z0 : 0 <= Z) (l : Z <= W * R) : pw Z b * (c1 * d1) <= pw W c * pw R a :=
+Schema young_bounds_multiplied (c1 d1 Z : Scalar) (c2 : pw R b * c1 = pw R a) (d2 : pw W b * d1 = pw W c) (D0 : 0 <= c1 * d1) (Z0 : 0 <= Z) (l : Z <= W * R) : pw Z b * (c1 * d1) <= pw W c * pw R a :=
   (fle_trans (fmul_le_right D0 (power_increases em ex p Z0 l b0)) (fle_of_eq (eq_trans (eq_map (z. z * (c1 * d1)) (real_power_of_product em ex p W0 (root_total_nonneg rf) b0))
     (eq_trans (calc (pw W b * pw R b) * (c1 * d1) = (pw W b * d1) * (pw R b * c1) by algebra) (eq_map2 (y. z. y * z) d2 c2))))) ;
 Schema young_to_power : (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn (x : Y) => |u x|) (pw W c * pw R a))) :=
@@ -128,12 +128,12 @@ Schema young_to_power : (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn 
     obtain (u : NumFun K Y) where i : Both (Both (Image f u) (Meas u)) (Forall (x : Y) -> |u x| <= pw (Phi x) b * (c1 * d1)) by image_from_rows em K complete Y L I w cc un uc pr k h below rows g ge tame co X ex pw p c c0 H W W0 roots columns f mf a (pw R a) (norm_from_root a0 rf) (fn (x : Y) => pw (Phi x) b * (c1 * d1)) l
     have D0 : 0 <= c1 * d1 by fmul_nonneg (fst (fst s1)) (fst (fst s2))
     have n : Norm b (fn (x : Y) => |u x|) (pw Z b * (c1 * d1)) by norm_from_pointwise em K complete Y L I w cc un uc pr k h below rows g ge tame co X ex pw p c c0 H W W0 roots columns a b a0 b0 ba bc e f N mf R rf (inv b) (c1 * d1) Z (finv_pos b0) (finv_left (fpos_ne_zero b0)) D0 u Phi (snd (fst i)) Phi0 (snd (fst t)) (snd i)
-    have m : pw Z b * (c1 * d1) <= pw W c * pw R a by bounds_multiplied below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf (snd (fst s1)) (snd (fst s2)) D0 (integral_is_nonneg em complete w (snd (fst t)) Phi0) (snd t)
+    have m : pw Z b * (c1 * d1) <= pw W c * pw R a by young_bounds_multiplied below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf (snd (fst s1)) (snd (fst s2)) D0 (integral_is_nonneg em complete w (snd (fst t)) Phi0) (snd t)
     show (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn (x : Y) => |u x|) (pw W c * pw R a))) by exists_intro u (both (fst (fst i)) (norm_enlarged n m))
   qed ;
 End ;
 # The inequality of Young: 1/q = b = a + c - 1 with a = 1/p and c = 1/r, all from 0 to 1.
-Schema young_for_kernels (a b A : Scalar) (b0 : 0 <= b) (a1 : a <= 1) (c1 : c <= 1) (e : c + a = 1 + b) (f : NumFun K Y) (mf : Meas f) (nf : Norm a (fn (y : Y) => |f y|) A) : (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn (x : Y) => |u x|) (pw W c * A))) :=
+Schema young_for_all_exponents (a b A : Scalar) (b0 : 0 <= b) (a1 : a <= 1) (c1 : c <= 1) (e : c + a = 1 + b) (f : NumFun K Y) (mf : Meas f) (nf : Norm a (fn (y : Y) => |f y|) A) : (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn (x : Y) => |u x|) (pw W c * A))) :=
   proof
     have ba : b <= a by (calc b = (1 + b) - 1 by algebra <= (c + a) - 1 by fle_add_both (fle_of_eq (eq_sym e)) fle_refl <= (1 + a) - 1 by fle_add_both (fle_add_both c1 fle_refl) fle_refl = a by algebra)
     have bc : b <= c by (calc b = (1 + b) - 1 by algebra <= (c + a) - 1 by fle_add_both (fle_of_eq (eq_sym e)) fle_refl <= (c + 1) - 1 by fle_add_both (fle_add_both fle_refl a1) fle_refl = c by algebra)
