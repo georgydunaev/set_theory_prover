@@ -11,6 +11,21 @@
 use "commuting_semigroups.obt" ;
 use "../integration/l2_unbounded_multiplier.obt" ;
 
+Section (em : ExcludedMiddle) (E : InnerProductSpace) ;
+open inner_signs E ;
+Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (T : (Pi (t : Real) -> Operator E)) ;
+let H := (normedFrom E n nq) ;
+Schema slopes_generate (M A : Relation E) (g : IsGeneratedBy Reals H (x. z. M x z) T) (a : (Forall (x z : Vec) (g : A x z) -> HasSlope0 Reals H T x z)) (b : (Forall (x z : Vec) (g : HasSlope0 Reals H T x z) -> A x z)) : IsGeneratedBy Reals H (x. z. A x z) T :=
+  (generated_parts Reals H (x. z. A x z) T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) a b) ;
+Schema equal_by_generator (hs : HilbertSpace E) (ug : UniqueChoice (Sigma (t : Real) * Vec) Vec) (S : (Pi (t : Real) -> Operator E)) (A : Relation E) (h : IsSymmetricSemigroup E n nq A S) (s : Both (SelfAdjointGraph E A) (Both (PositiveGraph E A) (DenseDomain E A)))
+  (k : IsGeneratedBy Reals H (x. z. A x z) T) (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x := (selfadjoint_semigroup_unique em E hs ug n nq A (fst s) (snd (snd s)) (fst (snd s)) S T (fst h) k t t0 x) ;
+End ;
+Section (hs : HilbertSpace E) (ug : UniqueChoice (Sigma (t : Real) * Vec) Vec) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (S T : (Pi (t : Real) -> Operator E)) (h : IsHeatSemigroup E n nq S) (k : IsHeatSemigroup E n nq T) ;
+Schema equal_by_slopes (a : (Forall (x z : Vec) (g : (slopeGraph E n nq S) x z) -> (slopeGraph E n nq T) x z)) (b : (Forall (x z : Vec) (g : (slopeGraph E n nq T) x z) -> (slopeGraph E n nq S) x z)) (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x :=
+  (equal_by_generator em E n nq T hs ug S (slopeGraph E n nq S) (fst h) (snd h) (slopes_generate em E n nq T (slopeGraph E n nq T) (slopeGraph E n nq S) (fst (fst k)) a b) t t0 x) ;
+End ;
+End ;
+
 Section (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : NumFun (cf_reals Z) X) -> prop)) (I : (Pi (f : NumFun (cf_reals Z) X) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
   (G : AbelianGroup) (m : (Scaling (additive (cf_ring Z)) G)) (B : (Form G (additive (cf_ring Z)))) (Q : (Map G (additive (ring (cf_reals Z))))) (R : (Pi (f : (ComplexFun Z X)) (v : (el G)) -> prop)) (q : (SpaceLaws Z G m B Q)) (V : (NumFun (cf_reals Z) X))
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
@@ -46,11 +61,14 @@ Schema multiple_gives_slope (x z : (el G)) (g : Multiple x z) : A x z :=
 Schema generator_from_cuts (x z : (el G)) : Both (Forall (g : A x z) -> Multiple x z) (Forall (g : Multiple x z) -> A x z) :=
   (both (fn (g : A x z) => slope_gives_multiple co mV h c g) (fn (g : Multiple x z) => multiple_gives_slope co mV h c g)) ;
 End ;
+Section (S T : Motion) (h : IsHeatSemigroup Space n nq S) (k : IsHeatSemigroup Space n nq T) (c : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq S)) (d : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq T)) ;
+Schema cuts_same_slopes (x z : (el G)) (g : (slopeGraph Space n nq S) x z) : (slopeGraph Space n nq T) x z := (multiple_gives_slope co mV k d (slope_gives_multiple em complete w p l s cc un uc pr co mV h c g)) ;
+End ;
+Section (S T : Motion) (h : IsHeatSemigroup Space n nq S) (k : IsHeatSemigroup Space n nq T) (c : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq S)) (d : (IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq T)) ;
 # See the head of the file.
-Schema cuts_determine (hs : HilbertSpace Space) (ug : UniqueChoice (Sigma (t : Scalar) * (el G)) (el G)) (S T : Motion) (h : IsHeatSemigroup Space n nq S) (k : IsHeatSemigroup Space n nq T) (c : IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq S) (d : IsSlopeOnCuts Z X L I rpart ipart G m B Q R q V n nq T) (t : Scalar) (t0 : 0 <= t) (x : (el G)) :
-    Id (el G) ((S t) x) ((T t) x) :=
-  (selfadjoint_semigroup_unique em Space hs ug n nq (slopeGraph Space n nq S) (fst (snd h)) (snd (snd (snd h))) (fst (snd (snd h))) S T (fst (fst h))
-    (generated_parts K (normedFrom Space n nq) (x. z. (slopeGraph Space n nq S) x z) T (fst (fst (fst k))) (fst (snd (fst (fst k)))) (fst (snd (snd (fst (fst k))))) (fst (snd (snd (snd (fst (fst k))))))
-      (fn (x z : (el G)) (g : (slopeGraph Space n nq S) x z) => multiple_gives_slope co mV k d (slope_gives_multiple em complete w p l s cc un uc pr co mV h c g)) (fn (x z : (el G)) (g : (slopeGraph Space n nq T) x z) => multiple_gives_slope co mV h c (slope_gives_multiple em complete w p l s cc un uc pr co mV k d g))) t t0 x) ;
+Schema cuts_determine (hs : HilbertSpace Space) (ug : UniqueChoice (Sigma (t : Scalar) * (el G)) (el G)) (t : Scalar) (t0 : 0 <= t) (x : (el G)) : Id (el G) ((S t) x) ((T t) x) :=
+  (equal_by_slopes em Space hs ug n nq S T h k (fn (x z : (el G)) (g : (slopeGraph Space n nq S) x z) => cuts_same_slopes em complete w p l s cc un uc pr co mV h k c d g)
+    (fn (x z : (el G)) (g : (slopeGraph Space n nq T) x z) => cuts_same_slopes em complete w p l s cc un uc pr co mV k h d c g) t t0 x) ;
+End ;
 End ;
 End ;
