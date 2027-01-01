@@ -32,6 +32,6 @@ Schema moved_average_total (v : NumFun K (Vec F)) (h : Average w2 f v) (x u : Ve
   (integral_is_same em complete simple (moves (fn (z : Vec F) => w2 z * f ((x +_F u) +_F z)) (v (x +_F u)) (h (x +_F u)) (-_F u))
     (fn (z : Vec F) => (eq_map (y. w2 (z +_F (-_F u)) * f y) (calc (x +_F u) +_F (z +_F (-_F u)) =_F x +_F z by algebra)))) ;
 Schema averages_composed (v V : NumFun K (Vec F)) (h : Average w2 f v) (k : Average W' f V) : Average w1 v V :=
-  (fn (x : Vec F) => (kernel_law_on_powers em K complete I lv r up uq cc un ux w1 (fn (u z : Vec F) => w2 (z -_F u)) (startFrom x) A B C c1 (difference_jointly K F w2 c2) (start_moved_continuous em K complete I lv r up uq cc un ux uw w1 w2 W' A B p1 p2 p3 b1 b2 c1 c2 law f C bf fc x)
-    b1 (fn (u z : Vec F) => b2 (z -_F u)) (fn (z : Vec F) => bf (x +_F z)) uw W' p1 (fn (u z : Vec F) => p2 (z -_F u)) p3 law (V x) (k x) (fn (u : Vec F) => v (x +_F u)) (fn (u : Vec F) => moved_average_total em K complete I lv r up uq cc un ux uw w1 w2 W' A B p1 p2 p3 b1 b2 c1 c2 law f C bf fc v h x u))) ;
+  (fn (x : Vec F) => (kernel_law_on_powers em K complete I lv r up uq cc un ux w1 (fn (u z : Vec F) => w2 (z -_F u)) (startFrom x) A B C c1 (difference_jointly c2) (start_moved_continuous em complete lv up uq cc un ux uw p1 p2 p3 b1 b2 c1 c2 law bf fc)
+    b1 (fn (u z : Vec F) => b2 (z -_F u)) (fn (z : Vec F) => bf (x +_F z)) uw W' p1 (fn (u z : Vec F) => p2 (z -_F u)) p3 law (V x) (k x) (fn (u : Vec F) => v (x +_F u)) (fn (u : Vec F) => moved_average_total up uq cc un ux uw p1 p2 p3 b1 b2 c1 c2 law bf fc h x u))) ;
 End ;

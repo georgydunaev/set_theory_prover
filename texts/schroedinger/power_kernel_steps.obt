@@ -5,9 +5,12 @@
 #
 #   axisKernel q p n j      the product with p(x_j) in place of q(x_j); it is 0 for j >= n
 #   sumKernel q p n         the sum of these products over j < n
-#   HasKernelSteps          the slopes of h -> W(z - h u(j)), of h -> S1(j)(z - h u(j)) and of h -> W_h(z), with the bound D G(z)
-#   steps_of_product        from F to F x K
-#   power_kernel_steps      for K^n: with q' and q'' for the slopes of q on the line, the slopes are axisKernel q q', axisKernel q q'' and sumKernel q q''
+#   HasAxisSteps            the slopes of h -> V(j)(z - h u(j)) at h = 0, for functions V(j) and directions u(j), with the bound D G(z)
+#   HasKernelTimeSteps      the slope of h -> W_h(z) at h = 0, with the bound D G(z)
+#   all_weight_steps, all_slope_steps, all_time_steps     from F to F x K
+#   power_weight_steps      for K^n: with q' and q'' for the slopes of q on the line, the slopes of W are the axisKernel q q' (q'(x_j) in place of q(x_j))
+#   power_slope_steps       those of these slopes are the axisKernel q q''
+#   power_time_steps        the slope in t is sumKernel q q'', the sum of the latter
 # [WHY] The axis 0 is the last coordinate of K^(n+1) = K^n x K (partial_derivative.obt), so the kernels are given by recursion over j.
 use "kernel_steps.obt" ;
 use "power_average.obt" ;
@@ -28,7 +31,7 @@ Section (K : OrderedField) (F : NormedSpace K) ;
 open normed_signs K ;
 let Product := (normedProduct K F (fieldNormed K)) ;
 let LastPairs := (XYPairs (Vec F) Scalar) ;
-Schema first_moved (z v : LastPairs) (h : Scalar) : fst (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h v))) =_F (fst z) +_F (-_F (h \Scaling_F (fst v))) := (refl ((fst z) +_F (-_F (h \Scaling_F (fst v))))) ;
+Schema first_moved (z v : LastPairs) (h : Scalar) : fst (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h v))) =_F (fst z) +_F (-_F (h \Scaling_F (fst v))) := refl ;
 Schema second_moved (z v : LastPairs) (h : Scalar) : snd (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h v))) = (snd z) + (-(h * (snd v))) := (refl ((snd z) + (-(h * (snd v))))) ;
 # The slopes at h = 0 of V(j)(z - h u(j)), for |h| <= 1.
 # Example: F the line, u(j) = 1, V(j)(z) = e^(-z^2) and V'(j)(z) = 2 z e^(-z^2), with G(z) = e^(-z^2/8) and some D. Counterexample: the same with V' = 0.
@@ -38,7 +41,7 @@ abbrevFm HasAxisSteps (u : (Pi (j : Nat) -> Vec F)) (V V' : (Pi (j : Nat) -> Num
 # Example: Wt(h) = e^h W and T = W for a function W with |W| <= G, r = 1 and D = 3. Counterexample: the same with T = 0 and W not 0.
 abbrevFm HasKernelTimeSteps (W : NumFun K (Vec F)) (Wt : (Pi (h : Scalar) -> NumFun K (Vec F))) (T : NumFun K (Vec F)) (D : Scalar) (G : NumFun K (Vec F)) (r : Scalar) :=
   (Forall (h : Scalar) (l : |h| <= r) (z : Vec F) -> IsNumberStep K h (W z) ((Wt h) z) (T z) (D * G z)) ;
-Schema no_move (z : Vec F) (h : Scalar) : z +_F (-_F (h \Scaling_F 0_F)) =_F z := (eq_trans (eq_map (w. z +_F (-_F w)) (scaled_zero K F h)) (calc z +_F (-_F 0_F) =_F z by algebra)) ;
+Schema no_move (z : Vec F) (h : Scalar) : z +_F (-_F (h \Scaling_F 0_F)) =_F z := (eq_trans (eq_map (w. z +_F (-_F w)) (scaled_zero F h)) (calc z +_F (-_F 0_F) =_F z by algebra)) ;
 Schema no_line_move (y h : Scalar) : y + (-(h * 0)) = y := (calc y + (-(h * 0)) = y by algebra) ;
 Schema full_line_move (y h : Scalar) : y + (-(h * 1)) = y + (-h) := (calc y + (-(h * 1)) = y + (-h) by algebra) ;
 End ;
@@ -60,11 +63,11 @@ let back a h v := (a +_F (-_F (h \Scaling_F v))) ;
 let Dn := (six * (D * C)) ;
 Schema step_product_bound (z : Vec F) (y : Scalar) : six * ((D * G z) * (C * g y)) = (six * (D * C)) * (G z * g y) := (calc six * ((D * G z) * (C * g y)) = (six * (D * C)) * (G z * g y) by algebra) ;
 Schema factors_step (h a0 a1 a' c0 c1 c' : Scalar) (l : |h| <= 1) (z : Vec F) (y : Scalar) (m : IsNumberStep K h a0 a1 a' (D * G z)) (n : IsNumberStep K h c0 c1 c' (C * g y)) : IsNumberStep K h (a0 * c0) (a1 * c1) (a' * c0 + a0 * c') ((six * (D * C)) * (G z * g y)) :=
-  (step_with_larger_bound (product_step l m n) (fle_of_eq (step_product_bound K F D G g C z y))) ;
+  (step_with_larger_bound (product_step l m n) (fle_of_eq step_product_bound)) ;
 Schema first_rests (h a0 c0 c1 c' : Scalar) (l : |h| <= 1) (z : Vec F) (y : Scalar) (m : |a0| <= D * G z) (n : IsNumberStep K h c0 c1 c' (C * g y)) : IsNumberStep K h (a0 * c0) (a0 * c1) (a0 * c') ((six * (D * C)) * (G z * g y)) :=
-  (step_rewritten (factors_step l (resting_step h m) n) (refl (a0 * c0)) (refl (a0 * c1)) (calc 0 * c0 + a0 * c' = a0 * c' by algebra)) ;
+  (step_rewritten (factors_step l (resting_step h m) n) refl refl (calc 0 * c0 + a0 * c' = a0 * c' by algebra)) ;
 Schema last_rests (h a0 a1 a' c0 : Scalar) (l : |h| <= 1) (z : Vec F) (y : Scalar) (m : IsNumberStep K h a0 a1 a' (D * G z)) (n : |c0| <= C * g y) : IsNumberStep K h (a0 * c0) (a1 * c0) (a' * c0) ((six * (D * C)) * (G z * g y)) :=
-  (step_rewritten (factors_step l m (resting_step h n)) (refl (a0 * c0)) (refl (a1 * c0)) (calc a' * c0 + a0 * 0 = a' * c0 by algebra)) ;
+  (step_rewritten (factors_step l m (resting_step h n)) refl refl (calc a' * c0 + a0 * 0 = a' * c0 by algebra)) ;
 Schema step_along_last (V : NumFun K (Vec F)) (k k' : NumFun K Scalar) (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) (m : |V a| <= D * G a) (n : IsNumberStep K h (k y) (k (y + (-h))) (k' y) (C * g y)) : IsNumberStep K h (V a * k y) (V (back a h 0_F) * k (y + (-(h * 1)))) (V a * k' y) (Dn * (G a * g y)) :=
   (transport (x. IsNumberStep K h (V a * k y) (V x * k (y + (-(h * 1)))) (V a * k' y) (Dn * (G a * g y))) (eq_sym (no_move a h))
     (transport (x. IsNumberStep K h (V a * k y) (V a * k x) (V a * k' y) (Dn * (G a * g y))) (eq_sym (full_line_move F y h)) (first_rests l m n))) ;
@@ -79,10 +82,10 @@ open normed_signs K ;
 let P := (XYPairs (Vec F) Scalar) ;
 let Product := (normedProduct K F (fieldNormed K)) ;
 let six := (1 + 1 + 1 + (1 + 1 + 1)) ;
-Schema line_bounded (y : Scalar) : |q y| <= C * g y := (fst (fst ((fst t) 0 (zero_size K) y))) ;
+Schema line_bounded (y : Scalar) : |q y| <= C * g y := (fst (fst ((fst t) 0 zero_size y))) ;
 let first k := (fn (p : P) => k (fst p) * q (snd p)) ;
 let next k k0 := (fn (j : Nat) (p : P) => nat_rec (j. Scalar) (W (fst p) * k0 (snd p)) (i. h. (k i) (fst p) * q (snd p)) j) ;
-Schema weight_bounded (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (z : Vec F) : |W z| <= D * G z := (fst (fst (s zero 0 (zero_size K) z))) ;
+Schema weight_bounded (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (z : Vec F) : |W z| <= D * G z := (fst (fst (s zero 0 zero_size z))) ;
 let Gn := (fn (p : P) => G (fst p) * g (snd p)) ;
 let axisNext := (nextFamily K F u) ;
 let Dn := (six * (D * C)) ;
@@ -90,41 +93,41 @@ let back a h v := (a +_F (-_F (h \Scaling_F v))) ;
 let axisAt j := (nextAxis K F u j) ;
 Schema next_weight_step (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (j : Nat) : (Forall (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) -> IsNumberStep K h (W a * q y) (W (back a h (fst (axisAt j))) * q (y + (-(h * (snd (axisAt j)))))) ((next S1 q1 j) (xyPair (Vec F) Scalar a y)) (Dn * (G a * g y))) :=
   (nat_rec (j. (Forall (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) -> IsNumberStep K h (W a * q y) (W (back a h (fst (axisAt j))) * q (y + (-(h * (snd (axisAt j)))))) ((next S1 q1 j) (xyPair (Vec F) Scalar a y)) (Dn * (G a * g y))))
-    (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_last K F D G g C W q q1 h l a y (weight_bounded Wt S2 T t r1 s a) ((fst t) h l y)))
-    (j. e. (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_others K F D G g C q W (S1 j) (u j) h l a y (line_bounded u W Wt S1 S2 T D G t r1 y) (s j h l a)))) j) ;
+    (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_last l (weight_bounded Wt S2 T t r1 s a) ((fst t) h l y)))
+    (j. e. (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_others l (line_bounded u W Wt S1 S2 T D G t r1 y) (s j h l a)))) j) ;
 Schema next_slope_step (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (s' : HasAxisSteps K F u S1 S2 D G) (j : Nat) : (Forall (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) -> IsNumberStep K h ((next S1 q1 j) (xyPair (Vec F) Scalar a y)) ((next S1 q1 j) (xyPair (Vec F) Scalar (back a h (fst (axisAt j))) (y + (-(h * (snd (axisAt j))))))) ((next S2 q2 j) (xyPair (Vec F) Scalar a y)) (Dn * (G a * g y))) :=
   (nat_rec (j. (Forall (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) -> IsNumberStep K h ((next S1 q1 j) (xyPair (Vec F) Scalar a y)) ((next S1 q1 j) (xyPair (Vec F) Scalar (back a h (fst (axisAt j))) (y + (-(h * (snd (axisAt j))))))) ((next S2 q2 j) (xyPair (Vec F) Scalar a y)) (Dn * (G a * g y))))
-    (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_last K F D G g C W q1 q2 h l a y (weight_bounded Wt S2 T t r1 s a) ((fst (snd t)) h l y)))
-    (j. e. (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_others K F D G g C q (S1 j) (S2 j) (u j) h l a y (line_bounded u W Wt S1 S2 T D G t r1 y) (s' j h l a)))) j) ;
+    (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_last l (weight_bounded Wt S2 T t r1 s a) ((fst (snd t)) h l y)))
+    (j. e. (fn (h : Scalar) (l : |h| <= 1) (a : Vec F) (y : Scalar) => (step_along_others l (line_bounded u W Wt S1 S2 T D G t r1 y) (s' j h l a)))) j) ;
 Schema weight_at_moved (V : NumFun K (Vec F)) (k : NumFun K Scalar) (z v : P) (h : Scalar) : V (back (fst z) h (fst v)) * k ((snd z) + (-(h * (snd v)))) = (fn (p : P) => V (fst p) * k (snd p)) (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h v))) :=
   (eq_map2 (x. y. V x * k y) (eq_sym (first_moved z v h)) (eq_sym (second_moved z v h))) ;
 Schema product_weight_steps (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (j : Nat) (h : Scalar) (l : |h| <= 1) (z : P) : IsNumberStep K h (W (fst z) * q (snd z)) ((first W) (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h (axisAt j))))) ((next S1 q1 j) z) (Dn * Gn z) :=
-  (step_rewritten ((next_weight_step K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s j) h l (fst z) (snd z)) (refl (W (fst z) * q (snd z))) (weight_at_moved K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 W q z (axisAt j) h) (refl ((next S1 q1 j) z))) ;
+  (step_rewritten ((next_weight_step Wt S2 T t r1 s j) h l (fst z) (snd z)) refl (weight_at_moved u W Wt S1 S2 T D G t r1) refl) ;
 Schema slope_at_moved (j : Nat) (z v : P) (h : Scalar) : (next S1 q1 j) (xyPair (Vec F) Scalar (back (fst z) h (fst v)) ((snd z) + (-(h * (snd v))))) = (next S1 q1 j) (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h v))) :=
   (eq_map2 (x. y. (next S1 q1 j) (xyPair (Vec F) Scalar x y)) (eq_sym (first_moved z v h)) (eq_sym (second_moved z v h))) ;
 Schema product_slope_steps (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (s' : HasAxisSteps K F u S1 S2 D G) (j : Nat) (h : Scalar) (l : |h| <= 1) (z : P) : IsNumberStep K h ((next S1 q1 j) z) ((next S1 q1 j) (gadd (vecs Product) z (gneg (vecs Product) (scaled Product h (axisAt j))))) ((next S2 q2 j) z) (Dn * Gn z) :=
-  (step_rewritten ((next_slope_step K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s s' j) h l (fst z) (snd z)) (refl ((next S1 q1 j) z)) (slope_at_moved K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 j z (axisAt j) h) (refl ((next S2 q2 j) z))) ;
+  (step_rewritten ((next_slope_step Wt T t r1 s s' j) h l (fst z) (snd z)) refl (slope_at_moved u Wt S2 T D G t r1) refl) ;
 Schema product_time_steps (s : HasKernelTimeSteps K F W Wt T D G r) (h : Scalar) (l : |h| <= r) (z : Vec Product) : IsNumberStep K h ((first W) z) ((Wt h) (fst z) * (qt h) (snd z)) (T (fst z) * q (snd z) + W (fst z) * q2 (snd z)) (Dn * Gn z) :=
   (factors_step (fle_trans l r1) (s h l (fst z)) ((snd (snd t)) h l (snd z))) ;
 Schema all_weight_steps (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) : (Forall (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) -> IsNumberStep K h ((first W) z) ((first W) (z +_Product (-_Product (h \Scaling_Product (axisNext j))))) ((next S1 q1 j) z) (Dn * Gn z)) :=
-  (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) => product_weight_steps K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s j h l z) ;
+  (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) => product_weight_steps Wt S2 T t r1 s l) ;
 Schema all_slope_steps (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (s' : HasAxisSteps K F u S1 S2 D G) : (Forall (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) -> IsNumberStep K h ((next S1 q1 j) z) ((next S1 q1 j) (z +_Product (-_Product (h \Scaling_Product (axisNext j))))) ((next S2 q2 j) z) (Dn * Gn z)) :=
-  (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) => product_slope_steps K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s s' j h l z) ;
+  (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) => product_slope_steps Wt T t r1 s s' l) ;
 Schema all_time_steps (s : HasKernelTimeSteps K F W Wt T D G r) : (Forall (h : Scalar) (l : |h| <= r) (z : Vec Product) -> IsNumberStep K h ((first W) z) ((fn (h : Scalar) (p : P) => (Wt h) (fst p) * (qt h) (snd p)) h z) ((fn (p : P) => T (fst p) * q (snd p) + W (fst p) * q2 (snd p)) z) (Dn * Gn z)) :=
-  (fn (h : Scalar) (l : |h| <= r) (z : Vec Product) => product_time_steps K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s h l z) ;
+  (fn (h : Scalar) (l : |h| <= r) (z : Vec Product) => product_time_steps u S1 S2 t r1 s l) ;
 # [WHY] The functions as variables with their values as premises: with the products written out the step of the induction below goes beyond the limit of the checker.
 Section (G1 : NumFun K (Vec Product)) (gg : (Forall (z : Vec Product) -> Gn z = G1 z)) ;
 Schema bound_read (z : Vec Product) : Dn * Gn z <= Dn * G1 z := (fle_of_eq (eq_map (x. Dn * x) (gg z))) ;
 Schema slope_steps_read (V1 V2 : (Pi (j : Nat) -> NumFun K (Vec Product))) (e1 : (Forall (j : Nat) (z : Vec Product) -> (next S1 q1 j) z = (V1 j) z)) (e2 : (Forall (j : Nat) (z : Vec Product) -> (next S2 q2 j) z = (V2 j) z))
   (s : HasAxisSteps K F u (fn (j : Nat) => W) S1 D G) (s' : HasAxisSteps K F u S1 S2 D G) : HasAxisSteps K Product axisNext V1 V2 Dn G1 :=
-  (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) => step_with_larger_bound (step_rewritten (product_slope_steps K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s s' j h l z) (e1 j z) (e1 j (z +_Product (-_Product (h \Scaling_Product (axisNext j))))) (e2 j z)) (bound_read K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 G1 gg z)) ;
+  (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec Product) => step_with_larger_bound (step_rewritten (product_slope_steps Wt T t r1 s s' l) (e1 j z) (e1 j (z +_Product (-_Product (h \Scaling_Product (axisNext j))))) (e2 j z)) (bound_read u W Wt S1 S2 T D t r1 gg z)) ;
 Schema time_steps_read (W1 : NumFun K (Vec Product)) (Wt1 : (Pi (h : Scalar) -> NumFun K (Vec Product))) (T1 : NumFun K (Vec Product)) (e1 : (Forall (z : Vec Product) -> W (fst z) * q (snd z) = W1 z)) (e2 : (Forall (h : Scalar) (z : Vec Product) -> (Wt h) (fst z) * (qt h) (snd z) = (Wt1 h) z)) (e3 : (Forall (z : Vec Product) -> T (fst z) * q (snd z) + W (fst z) * q2 (snd z) = T1 z))
   (s : HasKernelTimeSteps K F W Wt T D G r) : HasKernelTimeSteps K Product W1 Wt1 T1 Dn G1 r :=
-  (fn (h : Scalar) (l : |h| <= r) (z : Vec Product) => step_with_larger_bound (step_rewritten (product_time_steps K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 s h l z) (e1 z) (e2 h z) (e3 z)) (bound_read K F u W Wt S1 S2 T D G r q qt q1 q2 g C t r1 G1 gg z)) ;
+  (fn (h : Scalar) (l : |h| <= r) (z : Vec Product) => step_with_larger_bound (step_rewritten (product_time_steps u S1 S2 t r1 s l z) (e1 z) (e2 h z) (e3 z)) (bound_read u W Wt S1 S2 T t r1 gg)) ;
 End ;
 End ;
 
-Schema one_times_one (K : OrderedField) : (fle K (fabs K (rone (ring K))) (rmul (ring K) (rone (ring K)) (rone (ring K)))) := (fle_of_eq (eq_trans (fabs_of_nonneg (fst (fzero_lt_one K))) (eq_sym (ring_one_right (ring K) (rone (ring K)))))) ;
+Schema one_times_one (K : OrderedField) : (fle K (fabs K (rone (ring K))) (rmul (ring K) (rone (ring K)) (rone (ring K)))) := (fle_of_eq (eq_trans (fabs_of_nonneg (fst (fzero_lt_one K))) (eq_sym ring_one_right))) ;
 Schema zero_below_product (K : OrderedField) : (fle K (fabs K (rzero (ring K))) (rmul (ring K) (rone (ring K)) (rone (ring K)))) := (fle_trans (fle_of_eq fabs_zero) (fle_trans (fst (fzero_lt_one K)) (fle_of_eq (eq_sym (ring_one_right (ring K) (rone (ring K))))))) ;
 Section (K : OrderedField) (C : (rel (ring K))) ;
 open normed_signs K ;
@@ -144,25 +147,25 @@ let Kn n := (kernelBound K C n) ;
 let Gm n := (powerWeight K g n) ;
 let Wh n := (fn (h : Scalar) => powerWeight K (qt h) n) ;
 Section (t : HasLineSteps K q qt q1 q2 g C r) (r1 : r <= 1) ;
-Schema first_power_weight : HasAxisSteps K (normedPower K zero) (axes K zero) (fn (j : Nat) => Wn zero) (Sa zero) (Kn zero) (Gm zero) := (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec (normedPower K zero)) => (resting_step h (one_times_one K))) ;
+Schema first_power_weight : HasAxisSteps K (normedPower K zero) (axes K zero) (fn (j : Nat) => Wn zero) (Sa zero) (Kn zero) (Gm zero) := (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec (normedPower K zero)) => (resting_step h one_times_one)) ;
 Schema next_power_weight (n : Nat) (e : HasAxisSteps K (normedPower K n) (axes K n) (fn (j : Nat) => Wn n) (Sa n) (Kn n) (Gm n)) : HasAxisSteps K (normedPower K (succ n)) (axes K (succ n)) (fn (j : Nat) => Wn (succ n)) (Sa (succ n)) (Kn (succ n)) (Gm (succ n)) :=
-  (all_weight_steps K (normedPower K n) (axes K n) (Wn n) (Wh n) (Sa n) (Sb n) (Tn n) (Kn n) (Gm n) r q qt q1 q2 g C t r1 e) ;
-Schema first_power_slope : HasAxisSteps K (normedPower K zero) (axes K zero) (Sa zero) (Sb zero) (Kn zero) (Gm zero) := (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec (normedPower K zero)) => (resting_step h (zero_below_product K))) ;
-Schema bound_split (n : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : (Gm n) (fst z) * g (snd z) = (Gm (succ n)) z := (refl ((Gm (succ n)) z)) ;
-Schema slope_split (n : Nat) (p : NumFun K Scalar) (j : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : nat_rec (j. Scalar) ((Wn n) (fst z) * p (snd z)) (i. g. ((axisKernel K q p n) i) (fst z) * q (snd z)) j = ((axisKernel K q p (succ n)) j) z := (refl (((axisKernel K q p (succ n)) j) z)) ;
-Schema time_split (n : Nat) (h : Scalar) (z : XYPairs (Vec (normedPower K n)) Scalar) : ((Wh n) h) (fst z) * (qt h) (snd z) = ((Wh (succ n)) h) z := (refl (((Wh (succ n)) h) z)) ;
-Schema sum_split (n : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : (Tn n) (fst z) * q (snd z) + (Wn n) (fst z) * q2 (snd z) = (Tn (succ n)) z := (refl ((Tn (succ n)) z)) ;
-Schema power_weight_read (n : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : (Wn n) (fst z) * q (snd z) = (Wn (succ n)) z := (refl ((Wn (succ n)) z)) ;
+  (all_weight_steps (Wh n) (Sb n) (Tn n) t r1 e) ;
+Schema first_power_slope : HasAxisSteps K (normedPower K zero) (axes K zero) (Sa zero) (Sb zero) (Kn zero) (Gm zero) := (fn (j : Nat) (h : Scalar) (l : |h| <= 1) (z : Vec (normedPower K zero)) => (resting_step h zero_below_product)) ;
+Schema bound_split (n : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : (Gm n) (fst z) * g (snd z) = (Gm (succ n)) z := refl ;
+Schema slope_split (n : Nat) (p : NumFun K Scalar) (j : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : nat_rec (j. Scalar) ((Wn n) (fst z) * p (snd z)) (i. g. ((axisKernel K q p n) i) (fst z) * q (snd z)) j = ((axisKernel K q p (succ n)) j) z := refl ;
+Schema time_split (n : Nat) (h : Scalar) (z : XYPairs (Vec (normedPower K n)) Scalar) : ((Wh n) h) (fst z) * (qt h) (snd z) = ((Wh (succ n)) h) z := refl ;
+Schema sum_split (n : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : (Tn n) (fst z) * q (snd z) + (Wn n) (fst z) * q2 (snd z) = (Tn (succ n)) z := refl ;
+Schema power_weight_read (n : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) : (Wn n) (fst z) * q (snd z) = (Wn (succ n)) z := refl ;
 Schema next_power_slope (n : Nat) (w : HasAxisSteps K (normedPower K n) (axes K n) (fn (j : Nat) => Wn n) (Sa n) (Kn n) (Gm n)) (e : HasAxisSteps K (normedPower K n) (axes K n) (Sa n) (Sb n) (Kn n) (Gm n)) : HasAxisSteps K (normedPower K (succ n)) (axes K (succ n)) (Sa (succ n)) (Sb (succ n)) (Kn (succ n)) (Gm (succ n)) :=
-  (slope_steps_read K (normedPower K n) (axes K n) (Wn n) (Wh n) (Sa n) (Sb n) (Tn n) (Kn n) (Gm n) r q qt q1 q2 g C t r1 (Gm (succ n)) (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => bound_split K q qt q1 q2 g C r t r1 n z) (Sa (succ n)) (Sb (succ n)) (fn (j : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) => slope_split K q qt q1 q2 g C r t r1 n q1 j z) (fn (j : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) => slope_split K q qt q1 q2 g C r t r1 n q2 j z) w e) ;
-Schema first_power_time : HasKernelTimeSteps K (normedPower K zero) (Wn zero) (Wh zero) (Tn zero) (Kn zero) (Gm zero) r := (fn (h : Scalar) (l : |h| <= r) (z : Vec (normedPower K zero)) => (resting_step h (one_times_one K))) ;
+  (slope_steps_read (Wh n) (Tn n) t r1 (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => bound_split t r1) (fn (j : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) => slope_split t r1) (fn (j : Nat) (z : XYPairs (Vec (normedPower K n)) Scalar) => slope_split t r1) w e) ;
+Schema first_power_time : HasKernelTimeSteps K (normedPower K zero) (Wn zero) (Wh zero) (Tn zero) (Kn zero) (Gm zero) r := (fn (h : Scalar) (l : |h| <= r) (z : Vec (normedPower K zero)) => (resting_step h one_times_one)) ;
 Schema next_power_time (n : Nat) (e : HasKernelTimeSteps K (normedPower K n) (Wn n) (Wh n) (Tn n) (Kn n) (Gm n) r) : HasKernelTimeSteps K (normedPower K (succ n)) (Wn (succ n)) (Wh (succ n)) (Tn (succ n)) (Kn (succ n)) (Gm (succ n)) r :=
-  (time_steps_read K (normedPower K n) (axes K n) (Wn n) (Wh n) (Sa n) (Sb n) (Tn n) (Kn n) (Gm n) r q qt q1 q2 g C t r1 (Gm (succ n)) (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => bound_split K q qt q1 q2 g C r t r1 n z) (Wn (succ n)) (Wh (succ n)) (Tn (succ n)) (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => power_weight_read K q qt q1 q2 g C r t r1 n z) (fn (h : Scalar) (z : XYPairs (Vec (normedPower K n)) Scalar) => time_split K q qt q1 q2 g C r t r1 n h z) (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => sum_split K q qt q1 q2 g C r t r1 n z) e) ;
+  (time_steps_read (axes K n) (Sa n) (Sb n) t r1 (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => bound_split t r1) (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => power_weight_read t r1) (fn (h : Scalar) (z : XYPairs (Vec (normedPower K n)) Scalar) => time_split t r1) (fn (z : XYPairs (Vec (normedPower K n)) Scalar) => sum_split t r1) e) ;
 Schema power_weight_steps (n : Nat) : HasAxisSteps K (normedPower K n) (axes K n) (fn (j : Nat) => Wn n) (Sa n) (Kn n) (Gm n) :=
-  (nat_rec (n. HasAxisSteps K (normedPower K n) (axes K n) (fn (j : Nat) => Wn n) (Sa n) (Kn n) (Gm n)) (first_power_weight K q qt q1 q2 g C r t r1) (n. e. (next_power_weight K q qt q1 q2 g C r t r1 n e)) n) ;
+  (nat_rec (n. HasAxisSteps K (normedPower K n) (axes K n) (fn (j : Nat) => Wn n) (Sa n) (Kn n) (Gm n)) (first_power_weight t r1) (n. e. (next_power_weight t r1 e)) n) ;
 Schema power_slope_steps (n : Nat) : HasAxisSteps K (normedPower K n) (axes K n) (Sa n) (Sb n) (Kn n) (Gm n) :=
-  (nat_rec (n. HasAxisSteps K (normedPower K n) (axes K n) (Sa n) (Sb n) (Kn n) (Gm n)) (first_power_slope K q qt q1 q2 g C r t r1) (n. e. (next_power_slope K q qt q1 q2 g C r t r1 n (power_weight_steps K q qt q1 q2 g C r t r1 n) e)) n) ;
+  (nat_rec (n. HasAxisSteps K (normedPower K n) (axes K n) (Sa n) (Sb n) (Kn n) (Gm n)) (first_power_slope t r1) (n. e. (next_power_slope t r1 (power_weight_steps t r1) e)) n) ;
 Schema power_time_steps (n : Nat) : HasKernelTimeSteps K (normedPower K n) (Wn n) (Wh n) (Tn n) (Kn n) (Gm n) r :=
-  (nat_rec (n. HasKernelTimeSteps K (normedPower K n) (Wn n) (Wh n) (Tn n) (Kn n) (Gm n) r) (first_power_time K q qt q1 q2 g C r t r1) (n. e. (next_power_time K q qt q1 q2 g C r t r1 n e)) n) ;
+  (nat_rec (n. HasKernelTimeSteps K (normedPower K n) (Wn n) (Wh n) (Tn n) (Kn n) (Gm n) r) (first_power_time t r1) (n. e. (next_power_time t r1 e)) n) ;
 End ;
 End ;

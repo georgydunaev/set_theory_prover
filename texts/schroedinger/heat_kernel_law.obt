@@ -28,21 +28,21 @@ let Line := (fieldNormed K) ;
 let Bump := (fn (f : NumFun K Scalar) => (IsBump K (fieldNormed K) f)) ;
 let Total f R := (IntegralIs K Scalar Bump I f R) ;
 let q t := (gaussWeight K d (a t) (heatRate K t)) ;
-Schema mass_not_zero (t : Scalar) (t0 : 0 < t) : a t ≠ 0 := (fpos_ne_zero (mass_is_positive em K complete d i I v cc un uc cn ux a ja t t0)) ;
-Schema mass_at_rate (m : Scalar) (m0 : 0 < m) : Total (bell K d m) (a (heatRate K m)) := (transport (z. Total (bell K d z) (a (heatRate K m))) (rate_undone_twice K m m0) (ja (heatRate K m) (heat_rate_positive m0))) ;
+Schema mass_not_zero (t : Scalar) (t0 : 0 < t) : a t ≠ 0 := (fpos_ne_zero (mass_is_positive em complete i v cc un uc cn ux ja t0)) ;
+Schema mass_at_rate (m : Scalar) (m0 : 0 < m) : Total (bell K d m) (a (heatRate K m)) := (transport (z. Total (bell K d z) (a (heatRate K m))) (rate_undone_twice m0) (ja (heatRate K m) (heat_rate_positive m0))) ;
 Schema heat_kernel_law (r t : Scalar) (r0 : 0 < r) (t0 : 0 < t) : IsConvolution K Line I (q r) (q t) (q (r + t)) :=
   ((fn (rt : 0 < r + t) => ((fn (e : (inv (r + t) * r) * (heatRate K r + heatRate K t) = heatRate K t) (e' : (inv (r + t) * r) * heatRate K r = heatRate K (r + t)) =>
       (transport (z. IsConvolution K Line I (q r) (q t) (gaussWeight K d (a (r + t)) z)) e'
-        (line_convolution em K complete d i I v cp un uc uq2 up2 (heatRate K r) (heatRate K t) (inv (r + t) * r) (a r) (a t) (a (heatRate K (heatRate K r + heatRate K t))) (a (r + t)) (heat_rate_positive r0) (heat_rate_positive t0)
-          (fmul_nonneg (fst (finv_pos rt)) (fst r0)) e (ja r r0) (ja t t0) (mass_at_rate em K complete d i I v cc un uc cn ux a ja cp uq2 up2 (heatRate K r + heatRate K t) (fadd_pos_right (fst (heat_rate_positive r0)) (heat_rate_positive t0)))
-          (transport (z. Total (bell K d z) (a (r + t))) (eq_sym e') (ja (r + t) rt)) (mass_not_zero em K complete d i I v cc un uc cn ux a ja cp uq2 up2 r r0) (mass_not_zero em K complete d i I v cc un uc cn ux a ja cp uq2 up2 t t0) (mass_not_zero em K complete d i I v cc un uc cn ux a ja cp uq2 up2 (r + t) rt))))
-      (shares_of_time K r t (inv r) (inv t) (inv (r + t)) (half * half) (finv_left (fpos_ne_zero r0)) (finv_left (fpos_ne_zero t0)) (finv_left (fpos_ne_zero rt)))
-      (share_of_earlier K r (inv r) (inv (r + t)) (half * half) (finv_left (fpos_ne_zero r0))))) (fadd_pos_right (fst r0) t0)) ;
-Schema heat_kernel_above_zero (t : Scalar) (t0 : 0 < t) (y : Scalar) : 0 <= (q t) y := (fmul_nonneg (fst (finv_pos (mass_is_positive em K complete d i I v cc un uc cn ux a ja t t0))) (bell_nonneg K d i (heatRate K t) y (fst (heat_rate_positive t0)))) ;
-Schema heat_kernel_below (t : Scalar) (t0 : 0 < t) (y : Scalar) : |(q t) y| <= inv (a t) := (fle_trans (fle_of_eq (fabs_of_nonneg (heat_kernel_above_zero em K complete d i I v cc un uc cn ux a ja cp uq2 up2 t t0 y)))
-  (fle_trans (fmul_le (fst (finv_pos (mass_is_positive em K complete d i I v cc un uc cn ux a ja t t0))) (bell_le_one K d i (heatRate K t) y (fst (heat_rate_positive t0)))) (fle_of_eq (calc inv (a t) * 1 = inv (a t) by algebra)))) ;
-Schema heat_kernel_is_continuous (t : Scalar) (t0 : 0 < t) : IsContinuousMap K Line Line (q t) := (multiple_continuous K Line (inv (a t)) (bell K d (heatRate K t)) (bell_at_rate_continuous em K complete d i I v cc un uc cn ux a ja t t0)) ;
+        (line_convolution em complete i v cp un uc uq2 up2 (heat_rate_positive r0) (heat_rate_positive t0)
+          (fmul_nonneg (fst (finv_pos rt)) (fst r0)) e (ja r r0) (ja t t0) (mass_at_rate em complete i v cc un uc cn ux ja cp uq2 up2 (fadd_pos_right (fst (heat_rate_positive r0)) (heat_rate_positive t0)))
+          (transport (z. Total (bell K d z) (a (r + t))) (eq_sym e') (ja (r + t) rt)) (mass_not_zero em complete i v cc un uc cn ux ja cp uq2 up2 r0) (mass_not_zero em complete i v cc un uc cn ux ja cp uq2 up2 t0) (mass_not_zero em complete i v cc un uc cn ux ja cp uq2 up2 rt))))
+      (shares_of_time (finv_left (fpos_ne_zero r0)) (finv_left (fpos_ne_zero t0)) (finv_left (fpos_ne_zero rt)))
+      (share_of_earlier (finv_left (fpos_ne_zero r0))))) (fadd_pos_right (fst r0) t0)) ;
+Schema heat_kernel_above_zero (t : Scalar) (t0 : 0 < t) (y : Scalar) : 0 <= (q t) y := (fmul_nonneg (fst (finv_pos (mass_is_positive em complete i v cc un uc cn ux ja t0))) (bell_nonneg i (fst (heat_rate_positive t0)))) ;
+Schema heat_kernel_below (t : Scalar) (t0 : 0 < t) (y : Scalar) : |(q t) y| <= inv (a t) := (fle_trans (fle_of_eq (fabs_of_nonneg (heat_kernel_above_zero em complete i v cc un uc cn ux ja cp uq2 up2 t0)))
+  (fle_trans (fmul_le (fst (finv_pos (mass_is_positive em complete i v cc un uc cn ux ja t0))) (bell_le_one i y (fst (heat_rate_positive t0)))) (fle_of_eq (calc inv (a t) * 1 = inv (a t) by algebra)))) ;
+Schema heat_kernel_is_continuous (t : Scalar) (t0 : 0 < t) : IsContinuousMap K Line Line (q t) := (multiple_continuous (inv (a t)) (bell_at_rate_continuous em complete i v cc un uc cn ux ja t0)) ;
 Schema heat_kernel_power_law (r t : Scalar) (r0 : 0 < r) (t0 : 0 < t) (n : Nat) : IsConvolution K (normedPower K n) (powerIntegral K I n) (powerWeight K (q r) n) (powerWeight K (q t) n) (powerWeight K (q (r + t)) n) :=
-  (power_convolution em K complete I (line_integral_laws em K complete I v) un (q r) (q t) (q (r + t)) (fn (y : Scalar) => heat_kernel_above_zero em K complete d i I v cc un uc cn ux a ja cp uq2 up2 r r0 y) (fn (y : Scalar) => heat_kernel_above_zero em K complete d i I v cc un uc cn ux a ja cp uq2 up2 t t0 y) (inv (a r)) (inv (a t))
-    (fn (y : Scalar) => heat_kernel_below em K complete d i I v cc un uc cn ux a ja cp uq2 up2 r r0 y) (fn (y : Scalar) => heat_kernel_below em K complete d i I v cc un uc cn ux a ja cp uq2 up2 t t0 y) (heat_kernel_is_continuous em K complete d i I v cc un uc cn ux a ja cp uq2 up2 r r0) (heat_kernel_is_continuous em K complete d i I v cc un uc cn ux a ja cp uq2 up2 t t0) (heat_kernel_law em K complete d i I v cc un uc cn ux a ja cp uq2 up2 r t r0 t0) cn ux n) ;
+  (power_convolution em complete (line_integral_laws em complete v) un (fn (y : Scalar) => heat_kernel_above_zero em complete i v cc un uc cn ux ja cp uq2 up2 r0) (fn (y : Scalar) => heat_kernel_above_zero em complete i v cc un uc cn ux ja cp uq2 up2 t0)
+    (fn (y : Scalar) => heat_kernel_below em complete i v cc un uc cn ux ja cp uq2 up2 r0 y) (fn (y : Scalar) => heat_kernel_below em complete i v cc un uc cn ux ja cp uq2 up2 t0 y) (heat_kernel_is_continuous em complete i v cc un uc cn ux ja cp uq2 up2 r0) (heat_kernel_is_continuous em complete i v cc un uc cn ux ja cp uq2 up2 t0) (heat_kernel_law em complete i v cc un uc cn ux ja cp uq2 up2 r0 t0) cn ux) ;
 End ;

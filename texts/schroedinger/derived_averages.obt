@@ -72,9 +72,9 @@ Schema average_moved_back (k v : NumFun K (Vec F)) (h : Average k f v) (c : Vec 
   (integral_is_same em complete S (moves (fn (z : Vec F) => k z * f ((x +_F c) +_F z)) (v (x +_F c)) (h (x +_F c)) (-_F c))
     (fn (z : Vec F) => (eq_map (y. k (z +_F (-_F c)) * f y) (calc (x +_F c) +_F (z +_F (-_F c)) =_F x +_F z by algebra)))) ;
 Schema average_has_slope (u : Vec F) (k k' v v' : NumFun K (Vec F)) (D0 : 0 <= D) (s : (Forall (h : Scalar) (l : |h| <= 1) (z : Vec F) -> IsNumberStep K h (k z) (k (z +_F (-_F (h \Scaling_F u)))) (k' z) (D * G z))) (h : Average k f v) (h' : Average k' f v') : HasUniformSlope K F u v v' :=
-  (exists_intro (D * C) (both (fmul_nonneg D0 (fle_trans (fabs_nonneg K (f 0_F)) (bf 0_F))) (fn (t : Scalar) (l : |t| <= 1) (x : Vec F) =>
+  (exists_intro (D * C) (both (fmul_nonneg D0 (fle_trans fabs_nonneg (bf 0_F))) (fn (t : Scalar) (l : |t| <= 1) (x : Vec F) =>
     (average_moves_at em K complete F J S moves G G0 G1 f C bf D k (fn (z : Vec F) => k (z +_F (-_F (t \Scaling_F u)))) k' v (fn (x : Vec F) => v (x +_F t \Scaling_F u)) v' t (fn (z : Vec F) => s t l z) h
-      (fn (x : Vec F) => average_moved_back em K complete F J S moves G G0 G1 f C bf D k v h (t \Scaling_F u) x) h' x)))) ;
+      (fn (x : Vec F) => average_moved_back G0 G1 bf D h) h' x)))) ;
 End ;
 # ---- existence ----
 Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (el (vecs F)) (rel (ring K)))

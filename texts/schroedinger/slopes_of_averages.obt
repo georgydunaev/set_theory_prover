@@ -14,7 +14,7 @@ use "../functional_analysis/complete_product.obt" ;
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema quadratic_size (d B c e : Scalar) (c0 : 0 < c) (l : |c * d| <= (c * c) * B) (k : c * B <= e) : |d| <= e :=
-  (fle_trans (fle_cancel_left_factor K c (|d|) (c * B) (fst c0) (fpos_ne_zero c0) (fle_trans (fle_of_eq (eq_sym (eq_trans (fabs_mul c d) (eq_map (z. z * |d|) (fabs_of_nonneg (fst c0)))))) (fle_trans l (fle_of_eq (calc (c * c) * B = c * (c * B) by algebra))))) k) ;
+  (fle_trans (fle_cancel_left_factor (fst c0) (fpos_ne_zero c0) (fle_trans (fle_of_eq (eq_sym (eq_trans (fabs_mul c d) (eq_map (z. z * |d|) (fabs_of_nonneg (fst c0)))))) (fle_trans l (fle_of_eq (calc (c * c) * B = c * (c * B) by algebra))))) k) ;
 Schema quadratic_is_zero (d B r : Scalar) (r0 : 0 < r) (B0 : 0 <= B) (h : (Forall (c : Scalar) (c0 : 0 < c) (l : c <= r) -> |c * d| <= (c * c) * B)) : d = 0 :=
   (fabs_definite (fle_zero (fabs_nonneg d) (below_by_small (fst (fzero_lt_one K)) (fn (e : Scalar) (e0 : 0 < e) =>
     (exists_elim (a. ha. (exists_elim (c. hc. (quadratic_size (fst hc) (h c (fst hc) (snd (snd hc)))
@@ -68,5 +68,5 @@ Schema average_keeps_slope_of (D0 : 0 <= D) (Y Y' : (Pi (h : Scalar) -> NumFun K
 End ;
 Schema kernels_give_slope (f : NumFun K (Vec F)) (C : Scalar) (C0 : 0 <= C) (bf : (Forall (x : Vec F) -> |f x| <= C)) (D : Scalar) (D0 : 0 <= D) (k0 k' : NumFun K (Vec F)) (kt : (Pi (h : Scalar) -> NumFun K (Vec F))) (Y : (Pi (h : Scalar) -> NumFun K (Vec F))) (v0 v' : NumFun K (Vec F)) (r : Scalar)
   (s : (Forall (h : Scalar) (l : |h| <= r) (z : Vec F) -> IsNumberStep K h (k0 z) ((kt h) z) (k' z) (D * G z))) (a0 : Average k0 f v0) (a' : Average k' f v') (ah : (Forall (h : Scalar) (l : |h| <= r) -> Average (kt h) f (Y h))) : HasSlopeUpTo K F Y v0 v' r :=
-  (exists_intro (D * C) (both (fmul_nonneg D0 C0) (fn (h : Scalar) (l : |h| <= r) (x : Vec F) => (average_moves_at em K complete F J S moves G G0 G1 f C bf D k0 (kt h) k' v0 (Y h) v' h (fn (z : Vec F) => s h l z) a0 (ah h l) a' x)))) ;
+  (exists_intro (D * C) (both (fmul_nonneg D0 C0) (fn (h : Scalar) (l : |h| <= r) (x : Vec F) => (average_moves_at G0 G1 bf (fn (z : Vec F) => s h l z) a0 (ah h l) a')))) ;
 End ;
