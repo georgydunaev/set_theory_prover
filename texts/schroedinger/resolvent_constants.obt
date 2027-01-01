@@ -74,7 +74,7 @@ Schema damped_value_bounds (t : Scalar) (t0 : 0 < t) (z : X) : Both (0 <= (h t) 
   (both (fst (damped_value_positive ir g0 ub t0 z))
     (fle_trans (fmul_le (fst (fst ((fst (snd im)) (|t|) (fabs_nonneg t)))) (snd ((snd ub) t t0 z))) (fle_of_eq (eq_trans (eq_map (r. dm r * (inv (dm t) * (gauss t) z)) (fabs_of_nonneg (fst t0)))
       (calc dm t * (inv (dm t) * (gauss t) z) = (dm t * inv (dm t)) * (gauss t) z by algebra = 1 * (gauss t) z by finv_right (fpos_ne_zero (fst ((fst (snd im)) t (fst t0)))) = (gauss t) z by algebra))))) ;
-Schema damped_value_continuous : ContinuousAfterStart K F (fn (t : Scalar) => h t) := (damped_after_start im (fst ub)) ;
+Schema damped_values_after_start : ContinuousAfterStart K F (fn (t : Scalar) => h t) := (damped_after_start im (fst ub)) ;
 # G(z) for this u
 let IsValue z y := (IsTimeIntegral K I d (g * g) (fn (t : Scalar) => dm (|t|) * (u t) z) y) ;
 Schema resolvent_at_one_point (z : X) (y W : Scalar) (j : IsValue z y) (o : IsTimeIntegral K I d (g * g) (fn (t : Scalar) => (gauss t) z) W) : Both (0 < y) (y <= W) :=
@@ -93,7 +93,7 @@ Section (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNorme
 Schema resolvent_weighted_sum (G : NumFun K X) (N0 : (Pi (y : X) -> prop)) (n0 : IsNull K X BumpF Whole N0) (j : (Forall (z : X) (o : Not (N0 z)) -> IsValue z (G z))) :
   (Exists (R : Scalar) * Both (IntegralIs K X BumpF Whole (fn (z : X) => growth z * G z) R) (R <= powered K (inv (rt (1 - al * inv g))) 1 n * inv (g * (g - al)))) :=
   (exists_elim (R. r. exists_intro R (both (integral_is_same em K complete X BumpF Whole whole (fn (z : X) => inv (d (rt (al * g) * (rt (al * inv g) * L z))) * G z) R (fst r) (fn (z : X) => growth z * G z) (fn (z : X) => eq_map (r. inv (d r) * G z) (roots_to_rate K rt ir g g0 al al0 al1 (L z)))) (snd r)))
-    (weighted_time_total_of em K complete d i I v cc un uc cn ux a ja n L len (rt (al * g)) (rt (al * inv g)) (1 - al * inv g) (inv (rt (1 - al * inv g))) (fst (ir (al * g) (fmul_nonneg al0 (fst g0)))) (fst (ir (al * inv g) (rate_share_nonneg K rt ir g g0 al al0 al1))) (fst (rate_share_rest K rt ir g g0 al al0 al1)) (finv_pos (root_of_rest K rt ir g g0 al al0 al1)) (shares_to_one K rt ir g g0 al al0 al1) (rest_undone K rt ir g g0 al al0 al1) (fn (t : Scalar) => h t) (damped_value_continuous ir g0 ub) (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_value_bounds ir g0 ub t0 z) up uq cp rt ir (g * (g - al)) (slow_rate_above_zero K rt ir g g0 al al0 al1) G N0 n0
+    (weighted_time_total_of em K complete d i I v cc un uc cn ux a ja n L len (rt (al * g)) (rt (al * inv g)) (1 - al * inv g) (inv (rt (1 - al * inv g))) (fst (ir (al * g) (fmul_nonneg al0 (fst g0)))) (fst (ir (al * inv g) (rate_share_nonneg K rt ir g g0 al al0 al1))) (fst (rate_share_rest K rt ir g g0 al al0 al1)) (finv_pos (root_of_rest K rt ir g g0 al al0 al1)) (shares_to_one K rt ir g g0 al al0 al1) (rest_undone K rt ir g g0 al al0 al1) (fn (t : Scalar) => h t) (damped_values_after_start ir g0 ub) (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_value_bounds ir g0 ub t0 z) up uq cp rt ir (g * (g - al)) (slow_rate_above_zero K rt ir g g0 al al0 al1) G N0 n0
       (fn (z : X) (o : Not (N0 z)) => transport (r. IsTimeIntegral K I d r (fn (t : Scalar) => dm (|t|) * (u t) z) (G z)) (rates_split K rt ir g g0 al al0 al1) (j z o)))) ;
 End ;
 End ;
@@ -118,7 +118,7 @@ Schema resolvent_gap_sum (G G' : NumFun K X) (N0 : (Pi (y : X) -> prop)) (n0 : I
     (R <= B * (inv (g * g) * inv (g * g) + (C + half * D) * (inv ((g * g) * g) * (inv (g * g) * ((1 + half) * (half * A))))))) :=
   (transport (r. (Exists (R : Scalar) * Both (IntegralIs K X BumpF Whole (fn (z : X) => |G' z - G z|) R) (R <= B * (inv (g * g) * inv (g * g) + (C + half * D) * (inv ((g * g) * r) * (inv (g * g) * ((1 + half) * (half * A)))))))) (root_on_square em complete v cc un uc i ir (fst g0))
     (gap_total em K complete d i I v cc un uc cn ux a ja n L len rt ir A jA (g * g) g2 D D0 DD B C B0 C0 (fn (t : Scalar) => h' t) (fn (t : Scalar) => h t) (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_gap ir g0 ub ub' jA D0 DD B0 C0 near t0 z)
-      (damped_value_continuous ir g0 ub') (damped_value_continuous ir g0 ub) up uq cp G' G N0 n0 j' j y' y o' o)) ;
+      (damped_values_after_start ir g0 ub') (damped_values_after_start ir g0 ub) up uq cp G' G N0 n0 j' j y' y o' o)) ;
 End ;
 End ;
 End ;
