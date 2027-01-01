@@ -1,0 +1,132 @@
+# texts/functional_analysis/related_composites.obt
+# More about a composite q(c(p)) of a map q with bounded differences of each order and a smooth curve c (smooth_composites.obt). Let q0 : E0 -> Y0 be a second such map, and let R and S be
+# closed linear relations such that R(v, v0) gives S(q(v), q0(v0)). If each derivative of c has a partner in E0, then each derivative of q(c(p)) has a partner in Y0. For the Hoelder bound
+# of the derivatives of the kernel along the orbits, in chapter 6 of the author's thesis on Schroedinger operators (#19).
+#
+#   IsLinearRelation     a relation that is kept by sums and multiples
+#   IsClosedRelation     it is kept by limits too
+#   IsSmoothWithPartners c is smooth up to order n, and each value of c and of its derivatives has a partner
+#   slopes_related       the slopes of q and q0 are related too
+#   composite_partners   the statement above
+#
+# [WHY] The case in mind: v0 is a Hoelder continuous function v with its Hoelder norm, and S(f, f0) says f(z) - f(w) = d(z, w) f0(z, w). The curve c is smooth only for the largest value as
+# norm, not for the Hoelder norm, since moving a function is not continuous for that norm. So it is not enough to take the Hoelder continuous functions as the space E.
+use "smooth_composites.obt" ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema minus_one_times (x : Vec E) : (-1) \Scaling_E x =_E -_E x := (eq_trans (neg_scaled 1 x) (group_neg_eq (one_scaled x))) ;
+End ;
+
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+let EE := (normedProduct K E E) ;
+Schema first_of_sum (z w : PairOf K E E) : fst (z +_EE w) =_E fst z +_E fst w := refl ;
+Schema second_of_sum (z w : PairOf K E E) : snd (z +_EE w) =_E snd z +_E snd w := refl ;
+Schema first_of_multiple (t : Scalar) (z : PairOf K E E) : fst (t \Scaling_EE z) =_E t \Scaling_E fst z := refl ;
+Schema second_of_multiple (t : Scalar) (z : PairOf K E E) : snd (t \Scaling_EE z) =_E t \Scaling_E snd z := refl ;
+End ;
+
+Section (K : OrderedField) (E E0 : NormedSpace K) (R : (Pi (v : (el (vecs E))) (v0 : (el (vecs E0))) -> prop)) ;
+open normed_signs K ;
+# The relation R is a linear subspace of E x E0.
+# Example: R(v, v0) says v = 2 v0. Counterexample: R(v, v0) says v = v0 + e with a vector e that is not 0.
+abbrevFm IsLinearRelation := Both (Forall (v w : Vec E) (v0 w0 : Vec E0) (a : R v v0) (b : R w w0) -> R (v +_E w) (v0 +_E0 w0)) (Forall (s : Scalar) (v : Vec E) (v0 : Vec E0) (a : R v v0) -> R (s \Scaling_E v) (s \Scaling_E0 v0)) ;
+# It is kept by limits.
+# Example: R(v, v0) says v = L v0 with a bounded linear map L. Counterexample: R(v, v0) says v0 = 0 and that v is a polynomial, for continuous functions v.
+abbrevFm IsClosedRelation := (Forall (u : NormSequence K E) (u0 : NormSequence K E0) (v : Vec E) (v0 : Vec E0) (l : HasLimit K E u v) (l0 : HasLimit K E0 u0 v0) (a : (Forall (k : Nat) -> R (u k) (u0 k))) -> R v v0) ;
+Section (lin : IsLinearRelation K E E0 R) ;
+Schema related_same (v w : Vec E) (v0 w0 : Vec E0) (e : v =_E w) (e0 : v0 =_E0 w0) (a : R v v0) : R w w0 := (transport (z. R z w0) e (transport (z. R v z) e0 a)) ;
+Schema related_gap (v w : Vec E) (v0 w0 : Vec E0) (a : R v v0) (b : R w w0) : R (v -_E w) (v0 -_E0 w0) :=
+  (related_same K E E0 R lin (v +_E (-1) \Scaling_E w) (v -_E w) (v0 +_E0 (-1) \Scaling_E0 w0) (v0 -_E0 w0) (eq_map (z. v +_E z) (minus_one_times w)) (eq_map (z. v0 +_E0 z) (minus_one_times w0)) ((fst lin) v ((-1) \Scaling_E w) v0 ((-1) \Scaling_E0 w0) a ((snd lin) (-1) w w0 b))) ;
+End ;
+Section (P : NormedSpace K) ;
+# c is smooth up to order n, and the values of c and of its derivatives up to this order have partners.
+# Example: E and E0 are the polynomials, R says v = v0 and c(p) = p^2 x. Counterexample: R(v, v0) says v = 0, and c is not 0 at some point.
+abbrevFm IsSmoothWithPartners (n : Nat) (c : (Pi (p : Vec P) -> Vec E)) := ((nat_rec (k. (Pi (c : (Pi (p : Vec P) -> Vec E)) -> prop)) (fn (c : (Pi (p : Vec P) -> Vec E)) => Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0)))
+  (k. Q. (fn (c : (Pi (p : Vec P) -> Vec E)) => Both (Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))) (Forall (a : Vec P) -> (Exists (c' : (Pi (p : Vec P) -> Vec E)) * Both (HasDirectionSlopes K P E c a c') (Q c'))))) n) c) ;
+Schema partners_here (n : Nat) : (Forall (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P n c) -> Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))) :=
+  (nat_rec (n. (Forall (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P n c) -> Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))))
+    (fn (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P zero c) => s) (n. h. (fn (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P (succ n) c) => (fst s))) n) ;
+Schema partners_lower (n : Nat) : (Forall (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P (succ n) c) -> IsSmoothWithPartners K E E0 R P n c) :=
+  (nat_rec (n. (Forall (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P (succ n) c) -> IsSmoothWithPartners K E E0 R P n c))
+    (fn (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P (succ zero) c) => (fst s))
+    (n. h. (fn (c : (Pi (p : Vec P) -> Vec E)) (s : IsSmoothWithPartners K E E0 R P (succ (succ n)) c) => (both (fst s) (fn (a : Vec P) => (exists_elim (c'. i. (exists_intro c' (both (fst i) (h c' (snd i))))) ((snd s) a)))))) n) ;
+End ;
+End ;
+
+Section (K : OrderedField) (E E0 : NormedSpace K) (R : (Pi (v : (el (vecs E))) (v0 : (el (vecs E0))) -> prop)) ;
+open normed_signs K ;
+# Two vectors of other spaces are related if their images under the maps f, g and f0, g0 are. With linear maps this is a linear relation.
+Section (lin : IsLinearRelation K E E0 R) (X X0 : NormedSpace K) (f g : (Pi (z : (el (vecs X))) -> (el (vecs E)))) (f0 g0 : (Pi (z : (el (vecs X0))) -> (el (vecs E0)))) ;
+Schema both_related_linear (af : (Forall (z w : Vec X) -> f (z +_X w) =_E f z +_E f w)) (ag : (Forall (z w : Vec X) -> g (z +_X w) =_E g z +_E g w)) (af0 : (Forall (z w : Vec X0) -> f0 (z +_X0 w) =_E0 f0 z +_E0 f0 w)) (ag0 : (Forall (z w : Vec X0) -> g0 (z +_X0 w) =_E0 g0 z +_E0 g0 w))
+    (mf : (Forall (t : Scalar) (z : Vec X) -> f (t \Scaling_X z) =_E t \Scaling_E f z)) (mg : (Forall (t : Scalar) (z : Vec X) -> g (t \Scaling_X z) =_E t \Scaling_E g z)) (mf0 : (Forall (t : Scalar) (z : Vec X0) -> f0 (t \Scaling_X0 z) =_E0 t \Scaling_E0 f0 z)) (mg0 : (Forall (t : Scalar) (z : Vec X0) -> g0 (t \Scaling_X0 z) =_E0 t \Scaling_E0 g0 z)) :
+    IsLinearRelation K X X0 (fn (z : Vec X) (z0 : Vec X0) => Both (R (f z) (f0 z0)) (R (g z) (g0 z0))) :=
+  (both (fn (z w : Vec X) (z0 w0 : Vec X0) (a : Both (R (f z) (f0 z0)) (R (g z) (g0 z0))) (b : Both (R (f w) (f0 w0)) (R (g w) (g0 w0))) =>
+      (both (related_same K E E0 R lin (f z +_E f w) (f (z +_X w)) (f0 z0 +_E0 f0 w0) (f0 (z0 +_X0 w0)) (eq_sym (af z w)) (eq_sym (af0 z0 w0)) ((fst lin) (f z) (f w) (f0 z0) (f0 w0) (fst a) (fst b)))
+        (related_same K E E0 R lin (g z +_E g w) (g (z +_X w)) (g0 z0 +_E0 g0 w0) (g0 (z0 +_X0 w0)) (eq_sym (ag z w)) (eq_sym (ag0 z0 w0)) ((fst lin) (g z) (g w) (g0 z0) (g0 w0) (snd a) (snd b)))))
+    (fn (t : Scalar) (z : Vec X) (z0 : Vec X0) (a : Both (R (f z) (f0 z0)) (R (g z) (g0 z0))) =>
+      (both (related_same K E E0 R lin (t \Scaling_E f z) (f (t \Scaling_X z)) (t \Scaling_E0 f0 z0) (f0 (t \Scaling_X0 z0)) (eq_sym (mf t z)) (eq_sym (mf0 t z0)) ((snd lin) t (f z) (f0 z0) (fst a)))
+        (related_same K E E0 R lin (t \Scaling_E g z) (g (t \Scaling_X z)) (t \Scaling_E0 g0 z0) (g0 (t \Scaling_X0 z0)) (eq_sym (mg t z)) (eq_sym (mg0 t z0)) ((snd lin) t (g z) (g0 z0) (snd a)))))) ;
+End ;
+# Two maps with partners are joined by a map J of pairs.
+Section (P X X0 : NormedSpace K) (Q : (Pi (z : (el (vecs X))) (z0 : (el (vecs X0))) -> prop)) (J : (Pi (x y : (el (vecs E))) -> (el (vecs X)))) ;
+let HasPartners c := (Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))) ;
+let JoinsStart := (Forall (c d : (Pi (p : Vec P) -> Vec E)) (hc : HasPartners c) (hd : HasPartners d) -> Both (IsContinuousInNorm K P X (fn (p : Vec P) => J (c p) (d p))) (Forall (p : Vec P) -> (Exists (z0 : Vec X0) * Q (J (c p) (d p)) z0))) ;
+let JoinsSlopes := (Forall (c c' d d' : (Pi (p : Vec P) -> Vec E)) (a : Vec P) (i : HasDirectionSlopes K P E c a c') (j : HasDirectionSlopes K P E d a d') -> HasDirectionSlopes K P X (fn (p : Vec P) => J (c p) (d p)) a (fn (p : Vec P) => J (c' p) (d' p))) ;
+let PairsKept n := (Forall (c d : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P n c) (hd : IsSmoothWithPartners K E E0 R P n d) -> IsSmoothWithPartners K X X0 Q P n (fn (p : Vec P) => J (c p) (d p))) ;
+Schema partners_joined (js : JoinsStart) (jl : JoinsSlopes) (n : Nat) : PairsKept n :=
+  (nat_rec (n. PairsKept n) (fn (c d : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P zero c) (hd : IsSmoothWithPartners K E E0 R P zero d) => (js c d hc hd))
+    (n. h. (fn (c d : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P (succ n) c) (hd : IsSmoothWithPartners K E E0 R P (succ n) d) => (both (js c d (fst hc) (fst hd))
+      (fn (a : Vec P) => (exists_elim (c'. i. (exists_elim (d'. j. (exists_intro (fn (p : Vec P) => J (c' p) (d' p)) (both (jl c c' d d' a (fst i) (fst j)) (h c' d' (snd i) (snd j))))) ((snd hd) a))) ((snd hc) a)))))) n) ;
+End ;
+let EE := (normedProduct K E E) ;
+let EE0 := (normedProduct K E0 E0) ;
+let Rel2 := (fn (z : Vec EE) (z0 : Vec EE0) => Both (R (fst z) (fst z0)) (R (snd z) (snd z0))) ;
+Schema pairs_related_linear (lin : IsLinearRelation K E E0 R) : IsLinearRelation K EE EE0 Rel2 :=
+  (both_related_linear K E E0 R lin EE EE0 (fn (z : Vec EE) => fst z) (fn (z : Vec EE) => snd z) (fn (z : Vec EE0) => fst z) (fn (z : Vec EE0) => snd z) (fn (z w : Vec EE) => (first_of_sum K E z w)) (fn (z w : Vec EE) => (second_of_sum K E z w)) (fn (z w : Vec EE0) => (first_of_sum K E0 z w)) (fn (z w : Vec EE0) => (second_of_sum K E0 z w)) (fn (t : Scalar) (z : Vec EE) => (first_of_multiple K E t z)) (fn (t : Scalar) (z : Vec EE) => (second_of_multiple K E t z)) (fn (t : Scalar) (z : Vec EE0) => (first_of_multiple K E0 t z)) (fn (t : Scalar) (z : Vec EE0) => (second_of_multiple K E0 t z))) ;
+Section (P : NormedSpace K) ;
+let both_ c d := (fn (p : Vec P) => (sumPair (vecs E) (vecs E) (c p) (d p))) ;
+Schema pair_has_partner (x y : Vec E) (h : (Exists (v0 : Vec E0) * R x v0)) (k : (Exists (v0 : Vec E0) * R y v0)) : (Exists (z0 : Vec EE0) * Both (R (fst (sumPair (vecs E) (vecs E) x y)) (fst z0)) (R (snd (sumPair (vecs E) (vecs E) x y)) (snd z0))) :=
+  (exists_elim (a. i. (exists_elim (b. j. (exists_intro (sumPair (vecs E0) (vecs E0) a b) (both i j))) k)) h) ;
+Schema pairs_start (c d : (Pi (p : Vec P) -> Vec E)) (hc : Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))) (hd : Both (IsContinuousInNorm K P E d) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (d p) v0))) :
+    Both (IsContinuousInNorm K P EE (both_ c d)) (Forall (p : Vec P) -> (Exists (z0 : Vec EE0) * Rel2 ((both_ c d) p) z0)) :=
+  (both (paired_maps_continuous (fst hc) (fst hd)) (fn (p : Vec P) => (pair_has_partner P ((snd hc) p) ((snd hd) p)))) ;
+Schema partners_paired (n : Nat) : (Forall (c d : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P n c) (hd : IsSmoothWithPartners K E E0 R P n d) -> IsSmoothWithPartners K EE EE0 Rel2 P n (fn (p : Vec P) => (sumPair (vecs E) (vecs E) (c p) (d p)))) :=
+  (partners_joined K E E0 R P EE EE0 Rel2 (fn (x y : Vec E) => (sumPair (vecs E) (vecs E) x y)) (fn (c d : (Pi (p : Vec P) -> Vec E)) (hc : Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))) (hd : Both (IsContinuousInNorm K P E d) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (d p) v0))) => (pairs_start hc hd))
+    (fn (c c' d d' : (Pi (p : Vec P) -> Vec E)) (a : Vec P) (i : HasDirectionSlopes K P E c a c') (j : HasDirectionSlopes K P E d a d') => (pair_slopes_join i j)) n) ;
+End ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E E0 Y Y0 : NormedSpace K) (R : (Pi (v : (el (vecs E))) (v0 : (el (vecs E0))) -> prop)) (lin : IsLinearRelation K E E0 R) (S : (Pi (y : (el (vecs Y))) (y0 : (el (vecs Y0))) -> prop)) (linS : IsLinearRelation K Y Y0 S)
+  (q : (Pi (v : (el (vecs E))) -> (el (vecs Y)))) (q0 : (Pi (v : (el (vecs E0))) -> (el (vecs Y0)))) (rel_ : (Forall (v : (el (vecs E))) (v0 : (el (vecs E0))) (a : R v v0) -> S (q v) (q0 v0))) ;
+open normed_signs K ;
+Schema quotients_related (v w : Vec E) (v0 w0 : Vec E0) (a : R v v0) (b : R w w0) (e : Scalar) : S (slopeQuotient K E Y q v w e) (slopeQuotient K E0 Y0 q0 v0 w0 e) :=
+  ((snd linS) (inv e) (q (v +_E e \Scaling_E w) -_Y q v) (q0 (v0 +_E0 e \Scaling_E0 w0) -_Y0 q0 v0)
+    (related_gap K Y Y0 S linS (q (v +_E e \Scaling_E w)) (q v) (q0 (v0 +_E0 e \Scaling_E0 w0)) (q0 v0) (rel_ (v +_E e \Scaling_E w) (v0 +_E0 e \Scaling_E0 w0) ((fst lin) v (e \Scaling_E w) v0 (e \Scaling_E0 w0) a ((snd lin) e w w0 b))) (rel_ v v0 a))) ;
+Schema slopes_related (clS : IsClosedRelation K Y Y0 S) (L : (Pi (z : PairOf K E E) -> Vec Y)) (hL : HasDyadicSlopes K E Y q L) (L0 : (Pi (z : PairOf K E0 E0) -> Vec Y0)) (hL0 : HasDyadicSlopes K E0 Y0 q0 L0) (z : PairOf K E E) (z0 : PairOf K E0 E0) (a : Both (R (fst z) (fst z0)) (R (snd z) (snd z0))) : S (L z) (L0 z0) :=
+  (clS (fn (k : Nat) => slopeQuotient K E Y q (fst z) (snd z) (halvings K k)) (fn (k : Nat) => slopeQuotient K E0 Y0 q0 (fst z0) (snd z0) (halvings K k)) (L z) (L0 z0) (hL z) (hL0 z0) (fn (k : Nat) => (quotients_related em complete lin linS rel_ (fst a) (snd a) (halvings K k)))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (uc : (Forall (A B : (LargeType 0)) -> UniqueChoice A B)) (P Y Y0 : NormedSpace K) (B : IsBanach K Y) (B0 : IsBanach K Y0) (S : (Pi (y : (el (vecs Y))) (y0 : (el (vecs Y0))) -> prop)) (linS : IsLinearRelation K Y Y0 S) (clS : IsClosedRelation K Y Y0 S) ;
+open normed_signs K ;
+let KeepsPartners n := (Forall (E E0 : NormedSpace K) (R : (Pi (v : Vec E) (v0 : Vec E0) -> prop)) (lin : IsLinearRelation K E E0 R) (q : (Pi (v : Vec E) -> Vec Y)) (ds : IsDifferenceSmooth K E Y q) (q0 : (Pi (v : Vec E0) -> Vec Y0)) (ds0 : IsDifferenceSmooth K E0 Y0 q0)
+  (rel_ : (Forall (v : Vec E) (v0 : Vec E0) (a : R v v0) -> S (q v) (q0 v0))) (c : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P n c) -> IsSmoothWithPartners K Y Y0 S P n (fn (p : Vec P) => q (c p))) ;
+Section (E E0 : NormedSpace K) (R : (Pi (v : (el (vecs E))) (v0 : (el (vecs E0))) -> prop)) (lin : IsLinearRelation K E E0 R) (q : (Pi (v : (el (vecs E))) -> (el (vecs Y)))) (ds : IsDifferenceSmooth K E Y q) (q0 : (Pi (v : (el (vecs E0))) -> (el (vecs Y0)))) (ds0 : IsDifferenceSmooth K E0 Y0 q0) (rel_ : (Forall (v : (el (vecs E))) (v0 : (el (vecs E0))) (a : R v v0) -> S (q v) (q0 v0))) ;
+Schema composite_start (c : (Pi (p : Vec P) -> Vec E)) (hc : Both (IsContinuousInNorm K P E c) (Forall (p : Vec P) -> (Exists (v0 : Vec E0) * R (c p) v0))) : Both (IsContinuousInNorm K P Y (fn (p : Vec P) => q (c p))) (Forall (p : Vec P) -> (Exists (y0 : Vec Y0) * S (q (c p)) y0)) :=
+  (both (exists_elim (L. hL. (composite_continuous em complete ds hL (fst hc))) (dyadic_slopes_exist em complete ds B (uc (PairOf K E E) (Vec Y))))
+    (fn (p : Vec P) => (exists_elim (v0. i. (exists_intro (q0 v0) (rel_ (c p) v0 i))) ((snd hc) p)))) ;
+Schema composite_partners_step (n : Nat) (h : KeepsPartners n) (c : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P (succ n) c) : IsSmoothWithPartners K Y Y0 S P (succ n) (fn (p : Vec P) => q (c p)) :=
+  (both (composite_start em complete uc B B0 linS clS lin ds ds0 rel_ (fst hc)) (fn (a : Vec P) => (exists_elim (L. hL. (exists_elim (L0. hL0. (exists_elim (c'. i. (exists_intro (fn (p : Vec P) => L (sumPair (vecs E) (vecs E) (c p) (c' p)))
+      (both (composite_slopes em complete ds hL (fst i))
+        (h (normedProduct K E E) (normedProduct K E0 E0) (fn (z : PairOf K E E) (z0 : PairOf K E0 E0) => Both (R (fst z) (fst z0)) (R (snd z) (snd z0))) (pairs_related_linear lin) L (dyadic_slope_smooth em complete ds hL) L0 (dyadic_slope_smooth em complete ds0 hL0) (slopes_related em complete lin linS rel_ clS L hL L0 hL0)
+          (fn (p : Vec P) => (sumPair (vecs E) (vecs E) (c p) (c' p))) ((partners_paired P n) c c' ((partners_lower P n) c hc) (snd i)))))) ((snd hc) a)))
+    (dyadic_slopes_exist em complete ds0 B0 (uc (PairOf K E0 E0) (Vec Y0))))) (dyadic_slopes_exist em complete ds B (uc (PairOf K E E) (Vec Y)))))) ;
+End ;
+Schema composite_partners (n : Nat) : KeepsPartners n :=
+  (nat_rec (n. KeepsPartners n)
+    (fn (E E0 : NormedSpace K) (R : (Pi (v : Vec E) (v0 : Vec E0) -> prop)) (lin : IsLinearRelation K E E0 R) (q : (Pi (v : Vec E) -> Vec Y)) (ds : IsDifferenceSmooth K E Y q) (q0 : (Pi (v : Vec E0) -> Vec Y0)) (ds0 : IsDifferenceSmooth K E0 Y0 q0)
+      (rel_ : (Forall (v : Vec E) (v0 : Vec E0) (a : R v v0) -> S (q v) (q0 v0))) (c : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P zero c) => (composite_start em complete uc B B0 linS clS lin ds ds0 rel_ hc))
+    (n. h. (fn (E E0 : NormedSpace K) (R : (Pi (v : Vec E) (v0 : Vec E0) -> prop)) (lin : IsLinearRelation K E E0 R) (q : (Pi (v : Vec E) -> Vec Y)) (ds : IsDifferenceSmooth K E Y q) (q0 : (Pi (v : Vec E0) -> Vec Y0)) (ds0 : IsDifferenceSmooth K E0 Y0 q0)
+      (rel_ : (Forall (v : Vec E) (v0 : Vec E0) (a : R v v0) -> S (q v) (q0 v0))) (c : (Pi (p : Vec P) -> Vec E)) (hc : IsSmoothWithPartners K E E0 R P (succ n) c) => (composite_partners_step em complete uc B B0 linS clS lin ds ds0 rel_ n h c hc))) n) ;
+End ;
