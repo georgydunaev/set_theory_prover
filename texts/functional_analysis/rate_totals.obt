@@ -8,8 +8,21 @@ use "total_growth.obt" ;
 use "curve_products.obt" ;
 use "smooth_multiplier.obt" ;
 use "continuous_curve.obt" ;
-use "whole_line_integral.obt" ;
-use "curve_moments.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+Schema rate_factor_linear (c : Scalar) : IsLinear K Line Line (fn (x : Scalar) => c * x) :=
+  (both (fn (x y : Scalar) => calc c * (x + y) = c * x + c * y by algebra) (fn (d x : Scalar) => calc c * (d * x) = d * (c * x) by algebra)) ;
+Schema rate_factor_bounded (c : Scalar) : BoundedBy K Line Line (fn (x : Scalar) => c * x) (|c|) := (fn (x : Scalar) => (fle_of_eq (fabs_mul c x))) ;
+Schema rate_multiple_integral (c : Scalar) (f : (Pi (s : Scalar) -> Scalar)) (a b x : Scalar) (h : IsCurveIntegral K Line f a b x) : IsCurveIntegral K Line (fn (t : Scalar) => c * f t) a b (c * x) :=
+  (integral_through em K Line (fn (x : Scalar) => c * x) (rate_factor_linear em K complete c) (|c|) (fabs_nonneg c) (rate_factor_bounded em K complete c) f a b x h) ;
+Schema rate_gap (c x y : Scalar) : |c * x - c * y| = |c| * |x - y| := (eq_trans (eq_map (z. |z|) (calc c * x - c * y = c * (x - y) by algebra)) (fabs_mul c (x - y))) ;
+Schema rate_multiple_continuous (c : Scalar) (f : (Pi (s : Scalar) -> Scalar)) (a b : Scalar) (h : CurveContinuous K Line f a b) : CurveContinuous K Line (fn (t : Scalar) => c * f t) a b :=
+  (fn (r : Scalar) (ar : a <= r) (rb : r <= b) (e : Scalar) (e0 : 0 < e) => (exists_elim (n. N. (exists_elim (d. i. (exists_intro d (both (fst i) (fn (s : Scalar) (as : a <= s) (sb : s <= b) (l : |s - r| < d) =>
+    (fle_trans (fle_of_eq (rate_gap em K complete c (f s) (f r))) (fle_trans (fmul_le (fabs_nonneg c) ((snd i) s as sb l)) (fle_trans (fle_of_eq (calc |c| * n = n * |c| by algebra)) (snd (snd N)))))))))
+    (h r ar rb n (fst N)))) (small_factor K (|c|) e (fabs_nonneg c) e0))) ;
+End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (a b : (rel (ring K))) ;
 open normed_signs K ;
@@ -34,16 +47,16 @@ let unmixed := (fn (s : Scalar) => m0 * 1 + (half * m1) * (1 * s + s * 1)) ;
 let mixed := (fn (s : Scalar) => (m0 * 1 + (half * m1) * (1 * s + s * 1)) + m2 * q s) ;
 Schema linear_rate_integral : IsCurveIntegral K Line unmixed 0 t (m0 * (t - 0) + (half * m1) * (t * t - 0 * 0)) :=
   (curve_integral_sum em K Line (fn (s : Scalar) => m0 * 1) (fn (s : Scalar) => (half * m1) * (1 * s + s * 1)) 0 t (m0 * (t - 0)) ((half * m1) * (t * t - 0 * 0))
-    (multiple_of_integral em K complete m0 (fn (s : Scalar) => 1) 0 t (t - 0) (exists_intro (fn (s : Scalar) => s) (both (one_primitive em K complete 0 t) (refl (t - 0)))))
-    (multiple_of_integral em K complete (half * m1) (fn (s : Scalar) => 1 * s + s * 1) 0 t (t * t - 0 * 0) (exists_intro (fn (s : Scalar) => s * s) (both (time_primitive em K complete 0 t) (refl (t * t - 0 * 0)))))) ;
+    (rate_multiple_integral em K complete m0 (fn (s : Scalar) => 1) 0 t (t - 0) (exists_intro (fn (s : Scalar) => s) (both (one_primitive em K complete 0 t) (refl (t - 0)))))
+    (rate_multiple_integral em K complete (half * m1) (fn (s : Scalar) => 1 * s + s * 1) 0 t (t * t - 0 * 0) (exists_intro (fn (s : Scalar) => s * s) (both (time_primitive em K complete 0 t) (refl (t * t - 0 * 0)))))) ;
 Schema rate_integral : IsCurveIntegral K Line mixed 0 t ((m0 * (t - 0) + (half * m1) * (t * t - 0 * 0)) + m2 * T) :=
-  (curve_integral_sum em K Line unmixed (fn (s : Scalar) => m2 * q s) 0 t (m0 * (t - 0) + (half * m1) * (t * t - 0 * 0)) (m2 * T) (linear_rate_integral em K complete t m0 m1 m2 q T c i) (multiple_of_integral em K complete m2 q 0 t T i)) ;
+  (curve_integral_sum em K Line unmixed (fn (s : Scalar) => m2 * q s) 0 t (m0 * (t - 0) + (half * m1) * (t * t - 0 * 0)) (m2 * T) (linear_rate_integral em K complete t m0 m1 m2 q T c i) (rate_multiple_integral em K complete m2 q 0 t T i)) ;
 Schema doubled_time_continuous : CurveContinuous K Line (fn (s : Scalar) => 1 * s + s * 1) 0 t :=
   ((fn (c1 : CurveContinuous K Line (fn (s : Scalar) => 1 * s) 0 t) => (same_curve_continuous em K complete 0 t (fn (s : Scalar) => 1 * s + 1 * s) (fn (s : Scalar) => 1 * s + s * 1) (fn (s : Scalar) => (time_twice_same em K complete 0 t s)) (curves_add_continuous em K Line (fn (s : Scalar) => 1 * s) (fn (s : Scalar) => 1 * s) 0 t c1 c1)))
-    (curve_multiple_continuous K Line 1 (fn (s : Scalar) => s) 0 t (time_curve_continuous em K complete 0 t))) ;
+    (rate_multiple_continuous em K complete 1 (fn (s : Scalar) => s) 0 t (time_curve_continuous em K complete 0 t))) ;
 Schema mixed_rate_continuous : CurveContinuous K Line mixed 0 t :=
-  (curves_add_continuous em K Line unmixed (fn (s : Scalar) => m2 * q s) 0 t (curves_add_continuous em K Line (fn (s : Scalar) => m0 * 1) (fn (s : Scalar) => (half * m1) * (1 * s + s * 1)) 0 t (constant_curve_continuous em K Line (m0 * 1) 0 t) (curve_multiple_continuous K Line (half * m1) (fn (s : Scalar) => 1 * s + s * 1) 0 t (doubled_time_continuous em K complete t m0 m1 m2 q T c i)))
-    (curve_multiple_continuous K Line m2 q 0 t c)) ;
+  (curves_add_continuous em K Line unmixed (fn (s : Scalar) => m2 * q s) 0 t (curves_add_continuous em K Line (fn (s : Scalar) => m0 * 1) (fn (s : Scalar) => (half * m1) * (1 * s + s * 1)) 0 t (constant_curve_continuous em K Line (m0 * 1) 0 t) (rate_multiple_continuous em K complete (half * m1) (fn (s : Scalar) => 1 * s + s * 1) 0 t (doubled_time_continuous em K complete t m0 m1 m2 q T c i)))
+    (rate_multiple_continuous em K complete m2 q 0 t c)) ;
 Schema half_gathered (x : Scalar) : half * x + half * x = x := (fhalf_sum x) ;
 Schema rate_simpler (s w : Scalar) : (m0 * 1 + (half * m1) * (1 * s + s * 1)) + w = (m0 + m1 * s) + w :=
   (eq_trans Scalar ((m0 * 1 + (half * m1) * (1 * s + s * 1)) + w) ((m0 + (half * (m1 * s) + half * (m1 * s))) + w) ((m0 + m1 * s) + w) (calc (m0 * 1 + (half * m1) * (1 * s + s * 1)) + w = (m0 + (half * (m1 * s) + half * (m1 * s))) + w by algebra)
