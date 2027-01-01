@@ -13,6 +13,7 @@ The files are read in this order, as one program. What is written:
   those that it writes, and its result. A function value takes and gives the contents of all of them as one tuple.
 - if a file defines `main`, a function from string to string, only what it needs is written, and declarations that cannot be translated are left
   out and reported.
+- an array is a reference to a vector (tools/sml_vector.ML), so reading and writing one place takes as many steps as the logarithm of its length.
 - int and char become Nat. So `a - b` is 0 where Standard ML gives a negative number; each `-` is reported, and a negative literal refused.
 Refused, with the line: a reference that is passed on as a value, `while`, a local function with `=` or `<` that is used at two types, `val rec`, and what tools/sml_basis.ML lacks.
 - a function value has the type (Fun A B) of std/sml.obt, so a list or a record can hold it. The type of a record gets a declaration of its own.
@@ -241,6 +242,8 @@ class Translator:
         if not re.match(r"[A-Za-z]", name):    # fun a == b = ...
             name = "sign" + "_".join(str(ord(c)) for c in name)
         if value and name in self.locals:
+            name += "_value"
+        if re.fullmatch("[A-W]", name):    # these letters stand for types (close)
             name += "_value"
         result, n = name, 1
         while result in self.taken:
@@ -1375,7 +1378,7 @@ NO_RULES = """
     # No rule, because there is no Elimination rule.
 End ;
 """
-BASIS_EXCEPTIONS = ("Match", "Bind", "Empty", "Option", "Subscript")
+BASIS_EXCEPTIONS = ("Match", "Bind", "Empty", "Option", "Subscript", "Div")
 
 
 def comment_lines(text):
@@ -1466,7 +1469,8 @@ def translate(texts, folder, header=""):
     import os
     std = os.path.relpath(ROOT / "program/obt/std", folder)
     general = set()
-    if any("Vector." in text for text in texts):
+    texts = [text.replace("Thread.Mutex.mutex ()", "()") for text in texts]    # one thread needs no lock
+    if any(re.search(r"\b(Vector|Array)\.", text) for text in texts):
         texts = [(ROOT / "tools/sml_vector.ML").read_text(), *texts]
     if any(re.search(r"\b(LESS|EQUAL|GREATER)\b", text) for text in texts):
         texts = ["datatype order = LESS | EQUAL | GREATER", *texts]

@@ -18,6 +18,10 @@ struct
       case Libraries.home kind name of
         SOME f => if member f (Libraries.reached file) orelse member f (Libraries.reached own) then NONE else SOME f
       | NONE => NONE
+    (* the symbols that file does not see, each with its library *)
+    fun hidden file =
+      let val seen = Libraries.reached file @ Libraries.reached own
+      in List.mapPartial (fn {kind, name, file = f} => if kind = "symbol" andalso not (member f seen) then SOME (name, f) else NONE) (!Libraries.given) end
     fun enter kind table (name, a) = (Libraries.give kind name; table := (name, a) :: !table)
     fun find kind table name =
       ((case !Libraries.open_now of
@@ -55,7 +59,7 @@ struct
           if not (OS.FileSys.access (file, [OS.FileSys.A_READ])) then SOME ("there is no file " ^ file)
           else (Libraries.load file; NONE) handle Libraries.Circular m => SOME ("circular use: " ^ m)
         val (declarations, text) =
-          R.read_file {library = {scheme = fn s => lookup s (!schemes), theorem = fn s => lookup s (!theorems)}, use = use, home = unseen path} path
+          R.read_file {library = {scheme = fn s => lookup s (!schemes), theorem = fn s => lookup s (!theorems)}, use = use, home = unseen path, hidden = fn () => hidden path} path
       in
         files := {path = path, declarations = declarations, text = text} :: !files;
         List.app (fn R.Scheme {name, proof, ...} => enter "scheme" schemes (name, proof)

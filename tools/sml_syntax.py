@@ -137,7 +137,10 @@ class Parser:
         else:
             args = [Node("con", line, name=self.name(), args=[])]
         while self.toks[self.i][0] == "name":
-            args = [Node("con", line, name=self.next(), args=args)]
+            name = self.next()
+            if name == "Array.array":    # a reference to a vector, as in `array_call`
+                name, args = "ref", [Node("con", line, name="vector", args=args)]
+            args = [Node("con", line, name=name, args=args)]
         if len(args) != 1:
             self.fail("a type constructor")
         return args[0]
@@ -282,8 +285,24 @@ class Parser:
     def application(self):
         left = self.atomic()
         while self.begins():
-            left = Node("app", left.line, f=left, x=self.atomic())
+            left = self.array_call(left, self.atomic())
         return left
+
+    @staticmethod
+    def array_call(f, x):
+        """f x; for a function of the structure Array the same with a reference to a vector"""
+        line, name = f.line, f.name if f.k == "name" else ""
+
+        def call(f, *args):
+            return Node("app", line, f=Node("name", line, name=f), x=args[0] if len(args) == 1 else Node("tuple", line, parts=list(args)))
+        if name not in ("Array.array", "Array.sub", "Array.update") or x.k != "tuple":
+            return Node("app", line, f=f, x=x)
+        if name == "Array.array":
+            return call("ref", call("Vector.filled", *x.parts))
+        array, *rest = x.parts
+        if name == "Array.sub":
+            return call("Vector.sub", call("!", array), *rest)
+        return call(":=", array, call("Vector.changed", *rest, call("!", array)))
 
     def atomic(self):
         line, (kind, value, *_) = self.line, self.toks[self.i]

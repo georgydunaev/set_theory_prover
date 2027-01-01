@@ -253,7 +253,7 @@ class Inference:
             top.structures[name].types["int"] = top.types["int"]
         top.types["ref"] = ("data", None, Con("ref"))
         self.top = top
-        for name in ("Match", "Bind", "Empty", "Option", "Subscript"):
+        for name in ("Match", "Bind", "Empty", "Option", "Subscript", "Div"):
             top.values[name] = Constructor(name, self.exn, [], False)
         top.values["Fail"] = Constructor("Fail", self.exn, [STRING], True)
         self.partial, self.left, self.reference = False, [], None
@@ -390,12 +390,13 @@ class Inference:
         """[WHY] Each use of a function of the Basis such as List.map gets its own copy, because the function that it gets may raise at one use
         and not at another. sml_to_obt.py writes one constant for all copies with the same effects."""
         level, eff, current, self.level, self.current = self.level, self.eff, self.current, self.level + 1, None
+        pending, self.pending = self.pending, []
         env = Env(basis.home or self.top)
         if "." in basis.name:
             env.values.update(self.top.structures[basis.name.split(".")[0]].values)
         d = copy.deepcopy(basis.decl)
         self.functions([d], env, basis)
-        self.level, self.eff, self.current = level, eff, current
+        self.level, self.eff, self.current, self.pending = level, eff, current, pending
         self.copies.append(d)
         return d.var
 
@@ -493,23 +494,37 @@ class Inference:
             rows.append(([fits], e))
         return rows
 
-    def complete_match(self, rows, eff):
-        done = self.all_known(rows)
-        if not exhaustive([r[0] for r in rows], len(rows[0][0])):
+    def complete_match(self, rows, eff, node):
+        """Sets node.complete: whether the patterns of the rows are complete, and no test of another kind is needed. If the type of a record is
+        not known yet, this waits for the end of the declaration, as in Standard ML."""
+        line = self.unknown_record(rows)
+        if line:
+            self.pending.append((rows, eff, node))
+        elif exhaustive([r[0] for r in rows], len(rows[0][0])):
+            node.complete = True
+        else:
             eff.root().direct.add("raise")
             self.raised.append(self.match)
-            return False
-        return done
+            node.complete = False
 
-    @staticmethod
-    def all_known(rows):
-        def known(p):
+    def unknown_record(self, rows):
+        """The line of a record pattern whose type is not known, else None"""
+        def unknown(p):
             p = bare(p)
             if isinstance(p, Fits) and p.c is None:
-                _, _, line = p.record
+                self.complete(p)
+                if p.c is None:
+                    return p.record[2]
+            return next((n for q in getattr(p, "subs", []) if (n := unknown(q))), None)
+        return next((n for r in rows for p in r[0] if (n := unknown(p))), None)
+
+    def settle(self):
+        """At the end of a declaration that is not inside another one"""
+        pending, self.pending = self.pending, []
+        for rows, eff, node in pending:
+            if line := self.unknown_record(rows):
                 raise Refused(f"line {line}: the type of the record is not known here; write it")
-            return all(known(q) for q in getattr(p, "subs", []))
-        return all(known(p) for r in rows for p in r[0])
+            self.complete_match(rows, eff, node)
 
     def expression(self, e, env):
         e.ty = getattr(self, "e_" + e.k)(e, env)
@@ -597,13 +612,13 @@ class Inference:
     def e_case(self, e, env):
         arg, result = self.expression(e.e, env), TV(self.level)
         e.rows = self.rules(e.rules, env, arg, result, self.eff)
-        e.complete = self.complete_match(e.rows, self.eff)
+        self.complete_match(e.rows, self.eff, e)
         return result
 
     def e_fn(self, e, env):
         arg, result, e.eff = TV(self.level), TV(self.level), Effect()
         e.rows = self.rules(e.rules, env, arg, result, e.eff)
-        e.complete = self.complete_match(e.rows, e.eff)
+        self.complete_match(e.rows, e.eff, e)
         return Arrow(arg, result, e.eff)
 
     def e_handle(self, e, env):
@@ -645,10 +660,12 @@ class Inference:
                 inner.values.update(bound)
                 self.unify(self.inside(f.eff, e, inner), f.result, e.line)
                 f.rows.append((fits, e))
-            f.complete = self.complete_match(f.rows, f.eff)
+            self.complete_match(f.rows, f.eff, f)
             self.current = old_current
         self.written = old
         self.level -= 1
+        if not self.current:
+            self.settle()
         for f in functions:
             f.var.vars = self.generalised(f.var.ty)
 
@@ -663,7 +680,7 @@ class Inference:
                     for n in nodes:
                         n.inst.pop(i)
 
-    records, ordered = [], []
+    records, ordered, pending = [], [], []
 
     def declarations(self, decls, env, shown_env):
         """env: where the names are looked up; shown_env: where the new ones go, env itself or a part of it"""
@@ -674,7 +691,7 @@ class Inference:
                 try:
                     getattr(self, "d_" + d.k)(d, here)
                 except Refused as refused:
-                    (self.level, self.eff, self.written), self.current, self.reference = before, None, None
+                    (self.level, self.eff, self.written), self.current, self.reference, self.pending = before, None, None, []
                     self.leave_out(d, here, str(refused))
             else:
                 getattr(self, "d_" + d.k)(d, here)
@@ -727,7 +744,7 @@ class Inference:
         self.unify(p, ty, d.line)
         self.level -= 1
         d.rows = [([d.fits], None)]
-        d.complete = self.complete_match(d.rows, d.eff)
+        self.complete_match(d.rows, d.eff, d)
         value = d.e.k in ("name", "fn", "lit") or isinstance(d.fits, Any) and d.e.k == "typed" and d.e.e.k in ("name", "fn")
         for var in bound.values():
             var.vars = self.generalised(var.ty) if value else []
