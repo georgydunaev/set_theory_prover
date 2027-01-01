@@ -49,6 +49,10 @@ Schema edge_twice_size (i k : Complex) (u : IsImaginaryNumber E i) (v : IsImagin
   (fle_trans (edge_size nq v (x + i \Scaling x)) (fmul_le (fst (ftwo_pos Reals)) (fle_trans (edge_size nq u x) (fmul_le (fst (ftwo_pos Reals)) b)))) ;
 Schema six_composed (F1 F2 F3 F4 F5 F6 : Operator E) (l1 : IsLinearOperator E F1) (l2 : IsLinearOperator E F2) (l3 : IsLinearOperator E F3) (l4 : IsLinearOperator E F4) (l5 : IsLinearOperator E F5) (l6 : IsLinearOperator E F6) : IsLinearOperator E (fn (w : Vec) => F1 (F2 (F3 (F4 (F5 (F6 w)))))) :=
   (operators_composed E F1 (fn (w : Vec) => F2 (F3 (F4 (F5 (F6 w))))) l1 (operators_composed E F2 (fn (w : Vec) => F3 (F4 (F5 (F6 w)))) l2 (operators_composed E F3 (fn (w : Vec) => F4 (F5 (F6 w))) l3 (operators_composed E F4 (fn (w : Vec) => F5 (F6 w)) l4 (operators_composed E F5 F6 l5 l6))))) ;
+Schema opposite_linear (L : Operator E) (o : IsLinearOperator E L) : IsLinearOperator E (fn (w : Vec) => - (L w)) :=
+  (both (fn (x y : Vec) => (eq_trans (eq_map (p. - p) ((fst o) x y)) (calc - (L x + L y) = - (L x) + (- (L y)) by algebra)))
+    (fn (c : Complex) (x : Vec) => (eq_trans (eq_map (p. - p) ((snd o) c x)) (eq_sym (group_hom_neg (vectors E) (vectors E) (r. c \Scaling r) (r. t. scale_sum_of_vectors c r t) (L x)))))) ;
+Schema opposite_bounded (L : Operator E) (c : Real) (b : (Forall (w : Vec) -> n (L w) <=_R c *_R n w)) : BoundedBy Reals N N (fn (w : Vec) => - (L w)) c := (fn (w : Vec) => (fle_trans (fle_of_eq (norm_neg Reals N (L w))) (b w))) ;
 # a derivative from steps that are small for |a|, |b| <= R, R <= r and C R <= e
 Schema derivative_from_steps (i : Complex) (F : (Pi (s t : Real) -> Operator E)) (D : Operator E) (s t C r : Real) (C0 : 0_R <=_R C) (rpos : pos E r)
   (step : (Forall (w : Vec) (R0 h k d e : Real) (hR : fabs Reals h <=_R R0) (kR : fabs Reals k <=_R R0) (Rr : R0 <=_R r) (Rd : R0 <=_R d) (o : C *_R d <=_R e) -> IsNear Reals N (e *_R (R0 *_R n w)) ((F (s +_R h) (t +_R k)) w) ((F s t) w + fromParts E i h k \Scaling (D w)))) : HasComplexDerivative E n nq i F s t D :=
@@ -185,6 +189,8 @@ Schema sector_step (w : Vec) (R0 h k d e : Real) (hR : fabs Reals h <=_R R0) (kR
 Schema sector_derivative_at (rpos : pos E r) : HasComplexDerivative E n nq i F s t D :=
   (derivative_from_steps E n nq i F D s t ((1_R +_R 1_R +_R (1_R +_R 1_R) +_R 1_R) *_R ((1_R +_R 1_R) *_R ((1_R +_R 1_R) *_R (c *_R c)))) r (sector_rate_nonneg Reals c) rpos (fn (w : Vec) (R0 h k d e : Real) (hR : fabs Reals h <=_R R0) (kR : fabs Reals k <=_R R0) (Rr : R0 <=_R r) (Rd : R0 <=_R d) (o : ((1_R +_R 1_R +_R (1_R +_R 1_R) +_R 1_R) *_R ((1_R +_R 1_R) *_R ((1_R +_R 1_R) *_R (c *_R c)))) *_R d <=_R e) =>
       sector_step E n nq em complete A l i u T V hT hV com slT slV kT kV r c r0 c0 S sS gS joined keep Y hY bY P Q hP hQ s t eP eQ w R0 h k d e hR kR Rr Rd o)) ;
+Schema sector_bounded_derivative (rpos : pos E r) (kS : IsLinearOperator E (S r)) (kY : IsLinearOperator E Y) : HasBoundedDerivative E n nq i F s t :=
+  (bounded_derivative_from E n nq i F s t D c c0 (opposite_linear E n nq lastSteps (last_steps_linear E n nq em complete A l i u T V hT hV com slT slV kT kV r c r0 c0 S sS gS joined keep Y hY bY P Q hP hQ kS kY)) (opposite_bounded E n nq lastSteps c (fn (w : Vec) => last_steps_bounded E n nq em complete A l i u T V hT hV com slT slV kT kV r c r0 c0 S sS gS joined keep Y hY bY P Q hP hQ w)) (sector_derivative_at E n nq em complete A l i u T V hT hV com slT slV kT kV r c r0 c0 S sS gS joined keep Y hY bY P Q hP hQ s t eP eQ rpos)) ;
 End ;
 End ;
 End ;

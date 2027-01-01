@@ -49,6 +49,10 @@ abbrevTerm sectorTime (T V : (Pi (t : Real) -> Operator E)) : (Pi (s t : Real) -
 # Counterexample: the same S and F(s + i t) x = (1 + t) e^(as) x.
 abbrevFm ExtendsToSector (S : (Pi (t : Real) -> Operator E)) (F : (Pi (s t : Real) -> Operator E)) :=
   Both (Forall (s : Real) (s0 : 0_R <=_R s) (x : Vec) -> (F s 0_R) x = (S s) x) (Forall (s s' t t' : Real) (c : IsInSector Reals s t) (c' : IsInSector Reals s' t') (x : Vec) -> (F (s +_R s') (t +_R t')) x = (F s t) ((F s' t') x)) ;
+# F(z) x tends to x for z to 0 in the sector
+# Example: E = C and F(z) x = e^(-z) x. Counterexample: F(z) x = 0, if E is not {0}.
+abbrevFm IsContinuousAtZero (n : Map (vectors E) R) (nq : NormOf E n) (F : (Pi (s t : Real) -> Operator E)) :=
+  (Forall (x : Vec) (e : Real) (e0 : pos E e) -> (Exists (d : Real) * Both (pos E d) (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) -> IsNear Reals (normedFrom E n nq) e ((F s t) x) x))) ;
 Section (n : Map (vectors E) R) (nq : NormOf E n) (T V S : (Pi (t : Real) -> Operator E)) ;
 let N := (normedFrom E n nq) ;
 let F := (sectorTime E T V) ;
@@ -67,10 +71,10 @@ Schema sector_linear (lT : IsLinearLater E n nq T) (lV : IsLinearLater E n nq V)
   (operators_composed E (T (fhalf Reals *_R (s +_R t))) (V (fhalf Reals *_R (s -_R t))) ((snd lT) (fhalf Reals *_R (s +_R t)) (sector_part_nonneg Reals (s +_R t) (fst c))) ((snd lV) (fhalf Reals *_R (s -_R t)) (sector_part_nonneg Reals (s -_R t) (snd c)))) ;
 Schema sector_contracts (cT : IsContraction Reals N T) (cV : IsContraction Reals N V) (s t : Real) (c : IsInSector Reals s t) : BoundedBy Reals N N (F s t) 1_R :=
   (bounded_through (fst (fzero_lt_one Reals)) (cT (fhalf Reals *_R (s +_R t)) (sector_part_nonneg Reals (s +_R t) (fst c))) (cV (fhalf Reals *_R (s -_R t)) (sector_part_nonneg Reals (s -_R t) (snd c)))) ;
-# F(z) x tends to x for z to 0 in the sector
-Schema sector_continuous (lT : FamilyLinear Reals N T) (cT : IsContraction Reals N T) (cV : IsContraction Reals N V) (qT : StronglyContinuous Reals N T) (qV : StronglyContinuous Reals N V) (x : Vec) (e : Real) (e0 : pos E e) :
-    (Exists (d : Real) * Both (pos E d) (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) -> IsNear Reals N e ((F s t) x) x)) :=
+Schema sector_continuous (lT : FamilyLinear Reals N T) (cT : IsContraction Reals N T) (cV : IsContraction Reals N V) (qT : StronglyContinuous Reals N T) (qV : StronglyContinuous Reals N V) : IsContinuousAtZero E n nq F :=
+  (fn (x : Vec) (e : Real) (e0 : pos E e) =>
   (exists_elim (d. b. (exists_intro d (both (fst b) (fn (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) => ((snd b) (fhalf Reals *_R (s +_R t)) (fhalf Reals *_R (s -_R t)) (sector_part_nonneg Reals (s +_R t) (fst c)) (sector_part_nonneg Reals (s -_R t) (snd c))
-      (fle_trans (fst (sector_part_below Reals s t c)) k) (fle_trans (snd (sector_part_below Reals s t c)) k)))))) (two_starts_exist Reals N T cT V cV lT qT qV x e e0)) ;
+      (fle_trans (fst (sector_part_below Reals s t c)) k) (fle_trans (snd (sector_part_below Reals s t c)) k)))))) (two_starts_exist Reals N T cT V cV lT qT qV x e e0))) ;
+Schema sector_continuous_from (hT : IsContractive Reals N T) (hV : IsContractive Reals N V) : IsContinuousAtZero E n nq F := (sector_continuous E n nq T V S (fst hT) (fst (snd (snd hT))) (fst (snd (snd hV))) (snd (snd (snd hT))) (snd (snd (snd hV)))) ;
 End ;
 End ;
