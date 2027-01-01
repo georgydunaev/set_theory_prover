@@ -259,6 +259,7 @@ integration/tent_average | Averages with tents
 integration/tent_smoothing | Functions with second derivatives near a bump
 integration/second_derivative_laws | Laws of second derivatives
 integration/weighted_second_difference | Second derivatives of bumps with a weight
+integration/half_circle_integral | The integral of the square root of s (t - s)
 integration/smooth_line_weight | A smooth weight on the line
 integration/smooth_dense | Smooth functions are dense
 # Gaussian weights
