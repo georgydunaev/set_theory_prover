@@ -24,7 +24,7 @@ let above := (fst (snd ex)) ;
 Schema exponent_not_above (t v : Scalar) (v0 : 0 <= v) : -(|t| * v) <= 0 := (fle_trans (fle_neg (fmul_nonneg (fabs_nonneg t) v0)) (fle_of_eq (calc -0 = 0 by algebra))) ;
 Schema decaying_below_one (t v : Scalar) (v0 : 0 <= v) : |X (-(|t| * v))| <= 1 :=
   (fle_trans (fle_of_eq (fabs_of_nonneg (fst (positive (-(|t| * v)))))) (fle_trans (exponential_increases add positive above (exponent_not_above em ex t v0)) (fle_of_eq (real_exponential_at_zero add positive above)))) ;
-Schema gap_from_tangent (c w : Scalar) (a : 1 + (-w) <= c) : 1 - c <= w := (fsub_le_of_le_add (fle_trans (fle_of_eq (calc 1 = (1 + (-w)) + w by algebra)) (fle_add_both a (fle_refl K w)))) ;
+Schema gap_from_tangent (c w : Scalar) (a : 1 + (-w) <= c) : 1 - c <= w := (fsub_le_of_le_add (fle_trans (fle_of_eq (calc 1 = (1 + (-w)) + w by algebra)) (fle_add_both a fle_refl))) ;
 Schema decaying_first (t v : Scalar) (v0 : 0 <= v) : |X (-(|t| * v)) - 1| <= |t| * v :=
   (fle_trans (fle_of_eq (size_turned add positive above (X (-(|t| * v))) 1)) (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg (fle_trans fle_abs (decaying_below_one em ex t v0))))) (gap_from_tangent em ex (above (-(|t| * v)))))) ;
 Schema decaying_second (t v : Scalar) (v0 : 0 <= v) : |(X (-(|t| * v)) - 1) + |t| * v| <= (|t| * v) * (|t| * v) :=
@@ -33,37 +33,37 @@ Schema decaying_second (t v : Scalar) (v0 : 0 <= v) : |(X (-(|t| * v)) - 1) + |t
 Schema cut_error_form (c t u v : Scalar) : (c * u + (-1) * u) + t * (u * v) = ((c - 1) + t * v) * u := (calc (c * u + (-1) * u) + t * (u * v) = ((c - 1) + t * v) * u by algebra) ;
 Schema cut_error_size (t u v : Scalar) : ((t * v) * (t * v)) * u = (t * t) * ((v * v) * u) := (calc ((t * v) * (t * v)) * u = (t * t) * ((v * v) * u) by algebra) ;
 Schema square_on_cut (v N : Scalar) (v0 : 0 <= v) (N0 : 0 <= N) : (v * v) * cut K N v <= (N * N) * N :=
-  (or_elim (l. (fle_trans (fle_of_eq (eq_trans (eq_map (z. (v * v) * z) (cut_zero K N v l)) (calc (v * v) * 0 = 0 by algebra))) (fmul_nonneg (fmul_nonneg N0 N0) N0)))
-    (l. (fmul_le_both (fsquare_nonneg v) (fsquare_le v0 (fle_trans fle_abs l)) (cut_nonneg K N v) (cut_below K N v N0))) (fle_total N (|v|))) ;
+  (or_elim (l. (fle_trans (fle_of_eq (eq_trans (eq_map (z. (v * v) * z) (cut_zero l)) (calc (v * v) * 0 = 0 by algebra))) (fmul_nonneg (fmul_nonneg N0 N0) N0)))
+    (l. (fmul_le_both (fsquare_nonneg v) (fsquare_le v0 (fle_trans fle_abs l)) cut_nonneg (cut_below N0))) (fle_total N (|v|))) ;
 Schema decaying_error_on_cut (t v N : Scalar) (v0 : 0 <= v) (N0 : 0 <= N) : |(X (-(|t| * v)) * cut K N v + (-1) * cut K N v) + |t| * (cut K N v * v)| <= (|t| * |t|) * ((N * N) * N) :=
-  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (cut_error_form em ex (X (-(|t| * v))) (|t|) (cut K N v) v)) (eq_trans (fabs_mul K ((X (-(|t| * v)) - 1) + |t| * v) (cut K N v)) (eq_map (z. |(X (-(|t| * v)) - 1) + |t| * v| * z) (fabs_of_nonneg (cut_nonneg K N v))))))
-    (fle_trans (fmul_le_right (cut_nonneg K N v) (decaying_second em ex t v0)) (fle_trans (fle_of_eq (cut_error_size em ex (|t|) (cut K N v) v)) (fmul_le (fmul_nonneg (fabs_nonneg t) (fabs_nonneg t)) (square_on_cut em ex v0 N0))))) ;
+  (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (cut_error_form em ex (X (-(|t| * v))) (|t|) (cut K N v) v)) (eq_trans fabs_mul (eq_map (z. |(X (-(|t| * v)) - 1) + |t| * v| * z) (fabs_of_nonneg (cut_nonneg N v))))))
+    (fle_trans (fmul_le_right (cut_nonneg N v) (decaying_second em ex t v0)) (fle_trans (fle_of_eq (cut_error_size em ex (|t|) (cut K N v) v)) (fmul_le (fmul_nonneg (fabs_nonneg t) (fabs_nonneg t)) (square_on_cut em ex v0 N0))))) ;
 Schema exponents_joined (s t v : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) : X (-(|s| * v)) * X (-(|t| * v)) = X (-(|s + t| * v)) :=
   (eq_trans (eq_sym (add (-(|s| * v)) (-(|t| * v)))) (eq_map (z. X z) (eq_trans (calc -(|s| * v) + (-(|t| * v)) = -((|s| + |t|) * v) by algebra) (eq_map (z. -(z * v)) (eq_trans (eq_map2 (x. y. x + y) (fabs_of_nonneg s0) (fabs_of_nonneg t0)) (eq_sym (fabs_of_nonneg (fadd_nonneg s0 t0)))))))) ;
 Schema first_gap_number (t v : Scalar) (v0 : 0 <= v) : (X (-(|t| * v)) + (-1) * 1) * (X (-(|t| * v)) + (-1) * 1) <= (|t| * |t|) * (v * v) :=
   (fle_trans (fle_of_eq (eq_trans (eq_map (z. z * z) (calc X (-(|t| * v)) + (-1) * 1 = X (-(|t| * v)) - 1 by algebra)) (eq_sym (fabs_square (X (-(|t| * v)) - 1))))) (fle_trans (fsquare_le (fabs_nonneg (X (-(|t| * v)) - 1)) (decaying_first em ex t v0)) (fle_of_eq (calc (|t| * v) * (|t| * v) = (|t| * |t|) * (v * v) by algebra)))) ;
 Schema sign_taken_out (a v : Scalar) : (-a) * v = -(a * v) := (calc (-a) * v = -(a * v) by algebra) ;
-Schema exponent_at_start (v : Scalar) : 1 = X (-(|0| * v)) := (eq_trans (eq_sym (real_exponential_at_zero add positive above)) (eq_map (z. X z) (eq_trans (calc 0 = -(0 * v) by algebra) (eq_map (z. -(z * v)) (eq_sym (fabs_of_nonneg (fle_refl K 0))))))) ;
+Schema exponent_at_start (v : Scalar) : 1 = X (-(|0| * v)) := (eq_trans (eq_sym (real_exponential_at_zero add positive above)) (eq_map (z. X z) (eq_trans (calc 0 = -(0 * v) by algebra) (eq_map (z. -(z * v)) (eq_sym (fabs_of_nonneg (fle_refl 0))))))) ;
 End ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema first_gap_form (a x : Vec E) : a +_E (-1) \Scaling_E (1 \Scaling_E x) =_E a -_E x :=
-  (eq_trans (eq_map (y. a +_E y) (eq_trans (neg_scaled K E 1 (1 \Scaling_E x)) (eq_map (y. -_E y) (eq_trans (one_scaled K E (1 \Scaling_E x)) (one_scaled K E x))))) (calc a +_E (-_E x) =_E a -_E x by algebra)) ;
+  (eq_trans (eq_map (y. a +_E y) (eq_trans (neg_scaled 1 (1 \Scaling_E x)) (eq_map (y. -_E y) (eq_trans (one_scaled (1 \Scaling_E x)) (one_scaled x))))) (calc a +_E (-_E x) =_E a -_E x by algebra)) ;
 Schema collected_gap (a b z : Vec E) : (a +_E (-1) \Scaling_E b) +_E z =_E a -_E (b -_E z) :=
-  (eq_trans (eq_map (y. (a +_E y) +_E z) (eq_trans (neg_scaled K E 1 b) (eq_map (y. -_E y) (one_scaled K E b)))) (calc (a +_E (-_E b)) +_E z =_E a -_E (b -_E z) by algebra)) ;
+  (eq_trans (eq_map (y. (a +_E y) +_E z) (eq_trans (neg_scaled 1 b) (eq_map (y. -_E y) (one_scaled b)))) (calc (a +_E (-_E b)) +_E z =_E a -_E (b -_E z) by algebra)) ;
 Schema squares_regrouped (h c v : Scalar) : ((h * h) * c) * v = h * (h * (c * v)) := (calc ((h * h) * c) * v = h * (h * (c * v)) by algebra) ;
 Schema squares_paired (h c : Scalar) : (h * h) * (c * c) = (h * c) * (h * c) := (calc (h * h) * (c * c) = (h * c) * (h * c) by algebra) ;
 Schema slope_by_square_rate (T : TimeFamily K E) (x z : Vec E) (c v : Scalar) (c0 : 0 <= c) (v0 : 0 <= v) (b : (Forall (h : Scalar) (h0 : 0 <= h) -> |(T h) x -_E (x -_E h \Scaling_E z)|_E <= ((h * h) * c) * v)) : HasSlope0 K E T x z :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d1. j. exists_intro d1 (both (fst j) (fn (h : Scalar) (h0 : 0 <= h) (i1 : h <= d1) =>
-      (fle_trans (b h h0) (fle_trans (fle_of_eq (squares_regrouped K E h c v)) (fmul_le h0 (fle_trans (fmul_le_right (fmul_nonneg c0 v0) i1) (snd (snd j)))))))
+      (fle_trans (b h h0) (fle_trans (fle_of_eq (squares_regrouped E)) (fmul_le h0 (fle_trans (fmul_le_right (fmul_nonneg c0 v0) i1) (snd (snd j)))))))
     )) (small_factor K (c * v) e (fmul_nonneg c0 v0) e0)) ;
 End ;
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 open inner_signs E ;
 Schema norm_below_from_squares (x z : Vec) (c : Real) (c0 : 0_R <=_R c) (h : sqnorm x <=_R (c *_R c) *_R sqnorm z) : n x <=_R c *_R n z :=
-  (fle_of_square_le Reals (n x) (c *_R n z) (fmul_nonneg Reals c (n z) c0 (snd (nq z))) (fle_eq Reals (sqnorm x) (n x *_R n x) ((c *_R c) *_R sqnorm z) ((c *_R n z) *_R (c *_R n z)) (eq_sym Real (n x *_R n x) (sqnorm x) (fst (nq x)))
-    (eq_trans Real ((c *_R c) *_R sqnorm z) ((c *_R c) *_R (n z *_R n z)) ((c *_R n z) *_R (c *_R n z)) (eq_map Real Real (r. (c *_R c) *_R r) (sqnorm z) (n z *_R n z) (eq_sym Real (n z *_R n z) (sqnorm z) (fst (nq z)))) (squares_paired Reals (normedFrom E n nq) c (n z))) h)) ;
+  (fle_of_square_le (fmul_nonneg c0 (snd (nq z))) (fle_eq (eq_sym (fst (nq x)))
+    (eq_trans (eq_map (r. (c *_R c) *_R r) (eq_sym (fst (nq z)))) (squares_paired (normedFrom E n nq))) h)) ;
 End ;
 
 Section (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : NumFun (cf_reals Z) X) -> prop)) (I : (Pi (f : NumFun (cf_reals Z) X) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
@@ -101,7 +101,7 @@ Schema potential_value_exists (c : (Sigma (t : Scalar) * (el G))) : (Exists (y :
        (l2_multiplied_in em complete w p (null_empty w) cc un uc pr (decaying_measurable em complete w p l s cc un uc pr q co mV V0 ex (fst c)) (decaying_bounded em complete w p l s cc un uc pr q co mV V0 ex (fst c)) (fst i)) (j f (fst i) (snd c) (snd i)) (same_everywhere w (fn (x : X) => refl)))) (class_has_function em complete w p cc un uc pr l s (snd c)))))))
     (multiplier_operator_exists em complete w p (null_empty w) cc un uc pr (decaying_measurable em complete w p l s cc un uc pr q co mV V0 ex (fst c)) (decaying_bounded em complete w p l s cc un uc pr q co mV V0 ex (fst c)) l s uv)) ;
 Schema multiplication_semigroup_exists : (Exists (A : (Pi (h : Scalar) -> (Map G G))) * (IsPotentialSemigroup Z X L I rpart ipart G R V Xp A)) :=
-  (exists_elim (A. h. (exists_intro (A. (IsPotentialSemigroup Z X L I rpart ipart G R V Xp A)) (fn (h : Scalar) (v : (el G)) => A (pair (t. (el G)) h v)) (fn (t : Scalar) (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) => h (pair (t. (el G)) t v) f a u)))
+  (exists_elim (A. h. (exists_intro (fn (h : Scalar) (v : (el G)) => A (pair h v)) (fn (t : Scalar) (f : Fun) (a : (InL2 f)) (v : (el G)) (u : (R f v)) => h (pair t v) f a u)))
     (ug (fn (c : (Sigma (t : Scalar) * (el G))) (y : (el G)) => (Forall (f : Fun) (a : (InL2 f)) (u : (R f (snd c))) -> (R ((mulReal Z X (fac (fst c))) f) y))) (fn (c : (Sigma (t : Scalar) * (el G))) => potential_value_exists em complete w p l s cc un uc pr q co mV V0 ex ug uv c))) ;
 End ;
 # ---- the laws ----
@@ -124,17 +124,17 @@ Schema cut_gap_multiplies (h : Scalar) : Is (fn (x : X) => (fac h x * Cut x + (-
   (multiplier_sum j2 (multiplier_sum j1 (multiplier_product (decaying_multiplies em complete w p l s cc un uc pr co mV V0 ex nq jA h) j1) (-1)) (|h|)) ;
 Schema cut_gap_bound (h : Scalar) (h0 : 0 <= h) (v : (el G)) : |(A h) (C1 v) -_H (C1 v -_H h \Scaling_H (C2 v))|_H <= ((h * h) * ((N * N) * N)) * |v|_H :=
   (transport (t. |(A h) (C1 v) -_H (C1 v -_H t \Scaling_H (C2 v))|_H <= ((t * t) * ((N * N) * N)) * |v|_H) (fabs_of_nonneg h0)
-    (fle_trans (fle_of_eq (eq_map (z. |z|_H) (eq_sym (collected_gap K H ((A h) (C1 v)) (C1 v) (|h| \Scaling_H (C2 v))))))
+    (fle_trans (fle_of_eq (eq_map (z. |z|_H) (eq_sym (collected_gap ((A h) (C1 v)) (C1 v) (|h| \Scaling_H (C2 v))))))
       ((multiplier_norm (cut_gap_multiplies mV V0 ex nq jA N0 j1 j2 h) (fmul_nonneg (fmul_nonneg (fabs_nonneg h) (fabs_nonneg h)) (fmul_nonneg (fmul_nonneg N0 N0) N0)) (fn (x : X) (o : (Not False)) => decaying_error_on_cut em ex h (V0 x) N0) nq) v))) ;
 Schema cut_slope (v : (el G)) : HasSlope0 K H A (C1 v) (C2 v) :=
-  (slope_by_square_rate K H A (C1 v) (C2 v) ((N * N) * N) (|v|_H) (fmul_nonneg (fmul_nonneg N0 N0) N0) (norm_nonneg K H v) (fn (h : Scalar) (h0 : 0 <= h) => cut_gap_bound mV V0 ex nq jA N0 j1 j2 h0 v)) ;
+  (slope_by_square_rate (fmul_nonneg (fmul_nonneg N0 N0) N0) norm_nonneg (fn (h : Scalar) (h0 : 0 <= h) => cut_gap_bound mV V0 ex nq jA N0 j1 j2 h0 v)) ;
 End ;
 End ;
-Schema cut_bounded_outside (N : Scalar) (N0 : 0 <= N) : (BoundedOutside K X (fn (x : X) => cut K N (V x)) N Never) := (fn (x : X) (o : (Not False)) => cut_bounded K N (V x) N0) ;
+Schema cut_bounded_outside (N : Scalar) (N0 : 0 <= N) : (BoundedOutside K X (fn (x : X) => cut K N (V x)) N Never) := (fn (x : X) (o : (Not False)) => cut_bounded N0) ;
 Schema cut_multiple_bounded (N : Scalar) (N0 : 0 <= N) : (BoundedOutside K X (fn (x : X) => cut K N (V x) * V x) (N * N) Never) :=
-  (fn (x : X) (o : (Not False)) => (fle_trans (fle_of_eq (fabs_of_nonneg (fmul_nonneg (cut_nonneg K N (V x)) (V0 x)))) (or_elim
-    (i. (fle_trans (fle_of_eq (eq_trans (eq_map (z. z * V x) (cut_zero K N (V x) i)) (calc 0 * V x = 0 by algebra))) (fmul_nonneg N0 N0)))
-    (i. (fmul_le_both (cut_nonneg K N (V x)) (cut_below K N (V x) N0) (V0 x) (fle_trans fle_abs i))) (fle_total N (|V x|))))) ;
+  (fn (x : X) (o : (Not False)) => (fle_trans (fle_of_eq (fabs_of_nonneg (fmul_nonneg (cut_nonneg N (V x)) (V0 x)))) (or_elim
+    (i. (fle_trans (fle_of_eq (eq_trans (eq_map (z. z * V x) (cut_zero i)) (calc 0 * V x = 0 by algebra))) (fmul_nonneg N0 N0)))
+    (i. (fmul_le_both cut_nonneg (cut_below N0) (V0 x) (fle_trans fle_abs i))) (fle_total N (|V x|))))) ;
 Schema cut_multiple_measurable (N : Scalar) (N0 : 0 <= N) : (IsMeasurable K X L I (fn (x : X) => cut K N (V x) * V x)) := (measurable_product em complete w cc un uc pr (cut_measurable em complete w p cc un uc pr l s co mV N0) mV) ;
 Schema cut_multiplies (N : Scalar) (N0 : 0 <= N) (C : (Map G G)) (j : (MapsVectors Fun InL2 G R (mulReal Z X (fn (x : X) => cut K N (V x))) C)) : Is (fn (x : X) => cut K N (V x)) C :=
   (both (cut_measurable em complete w p cc un uc pr l s co mV N0) (both (exists_intro N (cut_bounded_outside em complete w p l s cc un uc pr co mV V0 ex nq jA N0)) j)) ;
@@ -157,13 +157,13 @@ Schema first_gap_squares (h : Scalar) (x z : (el G)) (g : Multiple x z) : Q ((A 
   (exists_elim (f. i. (square_below_pointwise em complete w p cc un uc pr l s (snd (fst i)) (multiplier_in (first_gap_multiplies em complete w p l s cc un uc pr co mV V0 ex nq jA h) (fst (fst i))) (snd (snd i))
       ((snd (snd (first_gap_multiplies em complete w p l s cc un uc pr co mV V0 ex nq jA h))) f (fst (fst i)) x (fst (snd i))) (null_empty w)
       (fn (t : X) (o : (Not False)) => (fle_trans (fle_of_eq (real_times_square p (fac h t + (-1) * 1) (f t))) (fle_trans (fmul_le_right (square_nonneg_parts p (f t)) (first_gap_number em ex h (V0 t)))
-         (fle_of_eq (eq_trans (rmul_assoc (ring K) (|h| * |h|) (V t * V t) (sqabs (f t))) (eq_map (z. (|h| * |h|) * z) (eq_sym (real_times_square p (V t) (f t))))))))))) g) ;
+         (fle_of_eq (eq_trans rmul_assoc (eq_map (z. (|h| * |h|) * z) (eq_sym (real_times_square p (V t) (f t))))))))))) g) ;
 Schema first_gap_norm (h : Scalar) (x z : (el G)) (g : Multiple x z) : |(A h) x -_H x|_H <= |h| * |z|_H :=
   (fle_trans (fle_of_eq (eq_map (z. |z|_H) (eq_sym (first_gap_form K H ((A h) x) x)))) (norm_below_from_squares Space n nq ((A h) x +_H (-1) \Scaling_H (1 \Scaling_H x)) z (|h|) (fabs_nonneg h) (first_gap_squares co mV V0 ex nq jA h g))) ;
 Schema still_near_on_domain (x z : (el G)) (g : Multiple x z) (e : Scalar) (e0 : 0 < e) : (Exists (r : Scalar) * Both (0 < r) (Forall (h : Scalar) (h0 : 0 <= h) (i : h <= r) -> IsNear K H e ((A h) x) x)) :=
   (exists_elim (d1. j. exists_intro d1 (both (fst j) (fn (h : Scalar) (h0 : 0 <= h) (i1 : h <= d1) =>
       (fle_trans (first_gap_norm co mV V0 ex nq jA h g) (fle_trans (fle_of_eq (eq_map (r. r * |z|_H) (fabs_of_nonneg h0))) (fle_trans (fmul_le_right (norm_nonneg K H z) i1) (snd (snd j))))))))
-    (small_factor K (|z|_H) e (norm_nonneg K H z) e0)) ;
+    (small_factor K (|z|_H) e norm_nonneg e0)) ;
 Section (hs : HilbertSpace (mkInnerProductSpace Z G m B Q q)) ;
 Schema decaying_continuous : StronglyContinuous K H A :=
   (continuous_by_dense_set (decaying_linear em complete w p l s cc un uc pr co mV V0 ex nq jA) (fn (h : Scalar) (h0 : 0 <= h) => decaying_contracts em complete w p l s cc un uc pr co mV V0 ex nq jA h)

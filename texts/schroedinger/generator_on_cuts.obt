@@ -16,13 +16,13 @@ open inner_signs E ;
 Section (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (T : (Pi (t : Real) -> Operator E)) ;
 let H := (normedFrom E n nq) ;
 Schema slopes_generate (M A : Relation E) (g : IsGeneratedBy Reals H (x. z. M x z) T) (a : (Forall (x z : Vec) (g : A x z) -> HasSlope0 Reals H T x z)) (b : (Forall (x z : Vec) (g : HasSlope0 Reals H T x z) -> A x z)) : IsGeneratedBy Reals H (x. z. A x z) T :=
-  (generated_parts Reals H (x. z. A x z) T (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) a b) ;
+  (generated_parts (fst g) (fst (snd g)) (fst (snd (snd g))) (fst (snd (snd (snd g)))) a b) ;
 Schema equal_by_generator (hs : HilbertSpace E) (ug : UniqueChoice (Sigma (t : Real) * Vec) Vec) (S : (Pi (t : Real) -> Operator E)) (A : Relation E) (h : IsSymmetricSemigroup E n nq A S) (s : Both (SelfAdjointGraph E A) (Both (PositiveGraph E A) (DenseDomain E A)))
-  (k : IsGeneratedBy Reals H (x. z. A x z) T) (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x := (selfadjoint_semigroup_unique em E hs ug n nq A (fst s) (snd (snd s)) (fst (snd s)) S T (fst h) k t t0 x) ;
+  (k : IsGeneratedBy Reals H (x. z. A x z) T) (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x := (selfadjoint_semigroup_unique em hs ug (fst s) (snd (snd s)) (fst (snd s)) (fst h) k t0) ;
 End ;
 Section (hs : HilbertSpace E) (ug : UniqueChoice (Sigma (t : Real) * Vec) Vec) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (S T : (Pi (t : Real) -> Operator E)) (h : IsHeatSemigroup E n nq S) (k : IsHeatSemigroup E n nq T) ;
 Schema equal_by_slopes (a : (Forall (x z : Vec) (g : (slopeGraph E n nq S) x z) -> (slopeGraph E n nq T) x z)) (b : (Forall (x z : Vec) (g : (slopeGraph E n nq T) x z) -> (slopeGraph E n nq S) x z)) (t : Real) (t0 : 0_R <=_R t) (x : Vec) : (S t) x = (T t) x :=
-  (equal_by_generator em E n nq T hs ug S (slopeGraph E n nq S) (fst h) (snd h) (slopes_generate em E n nq T (slopeGraph E n nq T) (slopeGraph E n nq S) (fst (fst k)) a b) t t0 x) ;
+  (equal_by_generator em hs ug (fst h) (snd h) (slopes_generate em (fst (fst k)) a b) t0) ;
 End ;
 End ;
 

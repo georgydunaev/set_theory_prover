@@ -21,12 +21,12 @@ abbrevFm ReadsAxes (n : Nat) := (Forall (j : Nat) (v : Coordinates K n) -> coord
 Schema nothing_after (p x : Scalar) : p + x * 0 = p := (calc p + x * 0 = p by algebra) ;
 Section (E : NormedSpace K) (r : Reader K E) (u : Family K E) (n : Nat) (z : (Forall (v : Vec E) -> productsBy K E n r 0_E v = 0)) (h : (Forall (j : Nat) (v : Vec E) -> productsBy K E n r (u j) v = (r j) v)) ;
 let Two := (normedProduct K E (fieldNormed K)) ;
-Schema last_axis_read (v : PairOf K E (fieldNormed K)) : productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u zero) v = nextCoordinate K E r zero v := (unit_multiple_alone K (productsBy K E n r 0_E (fst v)) (snd v) (z (fst v))) ;
-Schema earlier_axis_read (j : Nat) (v : PairOf K E (fieldNormed K)) : productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u (succ j)) v = nextCoordinate K E r (succ j) v := (eq_trans (nothing_after K (productsBy K E n r (u j) (fst v)) (snd v)) (h j (fst v))) ;
+Schema last_axis_read (v : PairOf K E (fieldNormed K)) : productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u zero) v = nextCoordinate K E r zero v := (unit_multiple_alone (snd v) (z (fst v))) ;
+Schema earlier_axis_read (j : Nat) (v : PairOf K E (fieldNormed K)) : productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u (succ j)) v = nextCoordinate K E r (succ j) v := (eq_trans (nothing_after (productsBy K E n r (u j) (fst v)) (snd v)) (h j (fst v))) ;
 Schema next_axes_read (j : Nat) (v : PairOf K E (fieldNormed K)) : productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u j) v = nextCoordinate K E r j v :=
-  (nat_rec (j. productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u j) v = nextCoordinate K E r j v) (last_axis_read K E r u n z h v) (j. o. earlier_axis_read K E r u n z h j v) j) ;
+  (nat_rec (j. productsBy K Two (succ n) (nextReader K E r) (nextAxis K E u j) v = nextCoordinate K E r j v) (last_axis_read z h) (j. o. earlier_axis_read z h) j) ;
 End ;
-Schema axes_read_next (n : Nat) (h : ReadsAxes K n) : ReadsAxes K (succ n) := (fn (j : Nat) (v : Coordinates K (succ n)) => next_axes_read K (normedPower K n) (coordinates K n) (axes K n) n (fn (v : Coordinates K n) => zero_phase K n v) h j v) ;
+Schema axes_read_next (n : Nat) (h : ReadsAxes K n) : ReadsAxes K (succ n) := (fn (j : Nat) (v : Coordinates K (succ n)) => next_axes_read K (normedPower K n) (coordinates K n) (axes K n) n (fn (v : Coordinates K n) => zero_phase v) h j v) ;
 # See the head of the file.
 Schema phase_of_axis (n : Nat) : ReadsAxes K n := (nat_rec (n. ReadsAxes K n) (fn (j : Nat) (v : Coordinates K zero) => refl) (n. h. axes_read_next h) n) ;
 let doubledAxis n j := (gadd (vecs (normedPower K n)) (axis K n j) (axis K n j)) ;
@@ -40,49 +40,49 @@ Schema quarter_squares_front (c : (Pi (j : Nat) -> Scalar)) (n : Nat) : quarterS
   (nat_rec (n. quarterSquares K c (succ n) = (half * half) * (c zero * c zero) + quarterSquares K (fn (j : Nat) => c (succ j)) n) (calc 0 + (half * half) * (c zero * c zero) = (half * half) * (c zero * c zero) + 0 by algebra)
     (n. h. (eq_trans (eq_map (z. z + (half * half) * (c (succ n) * c (succ n))) h) (first_square_split (quarterSquares K (fn (j : Nat) => c (succ j)) n) ((half * half) * (c zero * c zero)) ((half * half) * (c (succ n) * c (succ n)))))) n) ;
 Schema quarter_of_doubled (s : Scalar) : (half * half) * ((s + s) * (s + s)) = s * s :=
-  (eq_trans (calc (half * half) * ((s + s) * (s + s)) = (half * s + half * s) * (half * s + half * s) by algebra) (eq_map (z. z * z) (fhalf_sum K s))) ;
-Schema doubled_square_last (x y q s : Scalar) (e : x = (half * half) * ((s + s) * (s + s)) + y) (h : y = q) : x = q + s * s := (eq_trans e (eq_trans (eq_map2 (x. y. x + y) (quarter_of_doubled K s) h) (sum_other_way K (s * s) q))) ;
+  (eq_trans (calc (half * half) * ((s + s) * (s + s)) = (half * s + half * s) * (half * s + half * s) by algebra) (eq_map (z. z * z) (fhalf_sum s))) ;
+Schema doubled_square_last (x y q s : Scalar) (e : x = (half * half) * ((s + s) * (s + s)) + y) (h : y = q) : x = q + s * s := (eq_trans e (eq_trans (eq_map2 (x. y. x + y) (quarter_of_doubled s) h) sum_other_way)) ;
 Schema doubled_squares_next (E : NormedSpace K) (r : Reader K E) (S : (Pi (v : Vec E) -> Scalar)) (n : Nat) (h : (Forall (v : Vec E) -> quarterSquares K (fn (j : Nat) => (r j) v + (r j) v) n = S v)) (p : PairOf K E (fieldNormed K)) :
     quarterSquares K (fn (j : Nat) => nextCoordinate K E r j p + nextCoordinate K E r j p) (succ n) = S (fst p) + snd p * snd p :=
-  (doubled_square_last K (quarterSquares K (fn (j : Nat) => nextCoordinate K E r j p + nextCoordinate K E r j p) (succ n)) (quarterSquares K (fn (j : Nat) => (r j) (fst p) + (r j) (fst p)) n) (S (fst p)) (snd p) (quarter_squares_front K (fn (j : Nat) => nextCoordinate K E r j p + nextCoordinate K E r j p) n) (h (fst p))) ;
+  (doubled_square_last (quarter_squares_front (fn (j : Nat) => nextCoordinate K E r j p + nextCoordinate K E r j p) n) (h (fst p))) ;
 Schema doubled_coordinates_squares (n : Nat) : (Forall (v : Coordinates K n) -> quarterSquares K (fn (j : Nat) => coordinate K n j v + coordinate K n j v) n = (squaredLength K n) v) :=
   (nat_rec (n. (Forall (v : Coordinates K n) -> quarterSquares K (fn (j : Nat) => coordinate K n j v + coordinate K n j v) n = (squaredLength K n) v)) (fn (v : Coordinates K zero) => refl)
-    (n. h. (fn (v : Coordinates K (succ n)) => doubled_squares_next K (normedPower K n) (coordinates K n) (squaredLength K n) n h v)) n) ;
+    (n. h. (fn (v : Coordinates K (succ n)) => doubled_squares_next h)) n) ;
 Schema doubled_axes_squares (n : Nat) (v : Coordinates K n) : quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n = (squaredLength K n) v :=
-  (eq_trans (quarter_squares_same K (fn (j : Nat) => phase n (doubledAxis n j) v) (fn (j : Nat) => coordinate K n j v + coordinate K n j v) (fn (j : Nat) => phase_of_doubled K n j v) n) ((doubled_coordinates_squares K n) v)) ;
+  (eq_trans (quarter_squares_same (fn (j : Nat) => phase_of_doubled)) ((doubled_coordinates_squares K n) v)) ;
 abbrevFm IsSquareBelow (n : Nat) := (Forall (j : Nat) (v : Coordinates K n) -> Both (0 <= (squaredLength K n) v) (coordinate K n j v * coordinate K n j v <= (squaredLength K n) v)) ;
-Schema last_square_below (q a : Scalar) (q0 : 0 <= q) : Both (0 <= q + a * a) (a * a <= q + a * a) := (both (fadd_nonneg q0 (fsquare_nonneg a)) (fle_trans (fle_add_nonneg (a * a) q0) (fle_of_eq (sum_other_way K (a * a) q)))) ;
+Schema last_square_below (q a : Scalar) (q0 : 0 <= q) : Both (0 <= q + a * a) (a * a <= q + a * a) := (both (fadd_nonneg q0 (fsquare_nonneg a)) (fle_trans (fle_add_nonneg (a * a) q0) (fle_of_eq sum_other_way))) ;
 Schema first_square_below (q a b : Scalar) (h : Both (0 <= q) (b * b <= q)) : Both (0 <= q + a * a) (b * b <= q + a * a) := (both (fadd_nonneg (fst h) (fsquare_nonneg a)) (fle_trans (snd h) (fle_add_nonneg q (fsquare_nonneg a)))) ;
 Section (E : NormedSpace K) (r : Reader K E) (S : (Pi (v : Vec E) -> Scalar)) (h : (Forall (j : Nat) (v : Vec E) -> Both (0 <= S v) ((r j) v * (r j) v <= S v))) ;
-Schema last_read_below (p : PairOf K E (fieldNormed K)) : Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r zero p * nextCoordinate K E r zero p <= S (fst p) + snd p * snd p) := (last_square_below K (S (fst p)) (snd p) (fst (h zero (fst p)))) ;
-Schema earlier_read_below (j : Nat) (p : PairOf K E (fieldNormed K)) : Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r (succ j) p * nextCoordinate K E r (succ j) p <= S (fst p) + snd p * snd p) := (first_square_below K (S (fst p)) (snd p) ((r j) (fst p)) (h j (fst p))) ;
+Schema last_read_below (p : PairOf K E (fieldNormed K)) : Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r zero p * nextCoordinate K E r zero p <= S (fst p) + snd p * snd p) := (last_square_below (fst (h zero (fst p)))) ;
+Schema earlier_read_below (j : Nat) (p : PairOf K E (fieldNormed K)) : Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r (succ j) p * nextCoordinate K E r (succ j) p <= S (fst p) + snd p * snd p) := (first_square_below (h j (fst p))) ;
 Schema next_read_below (j : Nat) (p : PairOf K E (fieldNormed K)) : Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r j p * nextCoordinate K E r j p <= S (fst p) + snd p * snd p) :=
-  (nat_rec (j. Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r j p * nextCoordinate K E r j p <= S (fst p) + snd p * snd p)) (last_read_below K E r S h p) (j. o. earlier_read_below K E r S h j p) j) ;
+  (nat_rec (j. Both (0 <= S (fst p) + snd p * snd p) (nextCoordinate K E r j p * nextCoordinate K E r j p <= S (fst p) + snd p * snd p)) (last_read_below h) (j. o. earlier_read_below h) j) ;
 End ;
-Schema square_below_next (n : Nat) (h : IsSquareBelow K n) : IsSquareBelow K (succ n) := (fn (j : Nat) (v : Coordinates K (succ n)) => next_read_below K (normedPower K n) (coordinates K n) (squaredLength K n) h j v) ;
-Schema coordinate_square_below (n : Nat) : IsSquareBelow K n := (nat_rec (n. IsSquareBelow K n) (fn (j : Nat) (v : Coordinates K zero) => both (fle_refl K 0) (fle_of_eq (calc 0 * 0 = 0 by algebra))) (n. h. square_below_next h) n) ;
+Schema square_below_next (n : Nat) (h : IsSquareBelow K n) : IsSquareBelow K (succ n) := (fn (j : Nat) (v : Coordinates K (succ n)) => next_read_below h) ;
+Schema coordinate_square_below (n : Nat) : IsSquareBelow K n := (nat_rec (n. IsSquareBelow K n) (fn (j : Nat) (v : Coordinates K zero) => both fle_refl (fle_of_eq (calc 0 * 0 = 0 by algebra))) (n. h. square_below_next h) n) ;
 let four := ((1 + 1) * (1 + 1)) ;
 Schema square_of_doubled (a : Scalar) : (a + a) * (a + a) = four * (a * a) := (calc (a + a) * (a + a) = ((1 + 1) * (1 + 1)) * (a * a) by algebra) ;
 Schema doubled_square_below (x a q b : Scalar) (e : x = a + a) (h : a * a <= q) (s : b = q) : x * x <= four * b :=
-  (fle_trans (fle_of_eq (eq_trans Scalar (x * x) ((a + a) * (a + a)) (four * (a * a)) (eq_map Scalar Scalar (z. z * z) x (a + a) e) (square_of_doubled K a))) (fle_trans (fmul_le (fsquare_nonneg (1 + 1)) h) (fle_of_eq (eq_map (z. four * z) (eq_sym s))))) ;
+  (fle_trans (fle_of_eq (eq_trans (eq_map Scalar Scalar (z. z * z) x (a + a) e) (square_of_doubled a))) (fle_trans (fmul_le (fsquare_nonneg (1 + 1)) h) (fle_of_eq (eq_map (z. four * z) (eq_sym s))))) ;
 Schema doubled_axis_square_below (n j : Nat) (v : Coordinates K n) : phase n (doubledAxis n j) v * phase n (doubledAxis n j) v <= four * quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n :=
-  (doubled_square_below K (phase n (doubledAxis n j) v) (coordinate K n j v) ((squaredLength K n) v) (quarterSquares K (fn (j : Nat) => phase n (doubledAxis n j) v) n) (phase_of_doubled K n j v) (snd ((coordinate_square_below K n) j v)) (doubled_axes_squares K n v)) ;
+  (doubled_square_below phase_of_doubled (snd ((coordinate_square_below K n) j v)) doubled_axes_squares) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (I : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (w : BumpIntegral K E I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (el (vecs E)) (rel (ring K)))
   (f : NumFun K (el (vecs E))) (N : (rel (ring K))) (N0 : (fle K (rzero (ring K)) N)) (s : BumpSlope K E f N) ;
 open normed_signs K ;
 let part n := (fn (x : Vec E) => clip K (fnat K n) (f x)) ;
-Schema part_has_slope (n : Nat) : BumpSlope K E (part n) N := (fn (x y : Vec E) => (fle_trans (clip_moves_less K (fnat K n) (fnat_nonneg K n) (f x) (f y)) (s x y))) ;
+Schema part_has_slope (n : Nat) : BumpSlope K E (part n) N := (fn (x y : Vec E) => (fle_trans (clip_moves_less fnat_nonneg) (s x y))) ;
 Schema part_measurable (n : Nat) : IsMeasurable K (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I (part n) :=
-  (lipschitz_measurable em K complete E I w cc un uc (part n) N N0 (fnat K n) (part_has_slope em complete w cc un uc N0 s n) (fn (x : Vec E) => clip_bounded K (fnat K n) (fnat_nonneg K n) (f x))) ;
+  (lipschitz_measurable em K complete E I w cc un uc (part n) N N0 (fnat K n) (part_has_slope em complete w cc un uc N0 s n) (fn (x : Vec E) => clip_bounded fnat_nonneg)) ;
 Schema slope_function_measurable : IsMeasurable K (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I f :=
   (measurable_limit em K complete (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I w cc un uc (fn (n : Nat) => part n) (fn (n : Nat) => part_measurable em complete w cc un uc N0 s n) (fn (x : Vec E) => False) (null_empty w) f
-    (fn (x : Vec E) (t : Not False) => (tends_eventually K (fn (n : Nat) => part n x) (f x) (exists_elim (k. l. (exists_intro k (fn (i : Nat) => clip_inside K (fnat K (nadd k i)) (f x) (fle_trans (fst l) (fnat_le_sum K k i))))) (archimedean em (mkCompleteOrderedField K complete) (|f x|)))))) ;
+    (fn (x : Vec E) (t : Not False) => (tends_eventually (exists_elim (k. l. (exists_intro k (fn (i : Nat) => clip_inside (fle_trans (fst l) fnat_le_sum)))) (archimedean em (mkCompleteOrderedField K complete) (|f x|)))))) ;
 # For a cosine or a sine k and a number h: the function k(h f) is measurable, as it is bounded.
 Schema turned_wave_slope (k : (Pi (u : (rel (ring K))) -> (rel (ring K)))) (tk : IsTameKernel K k) (h : (rel (ring K))) : BumpSlope K E (fn (x : Vec E) => k (h * f x)) (|h| * N) :=
-  (fn (x y : Vec E) => (fle_trans ((snd tk) (h * f x) (h * f y)) (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc h * f x - h * f y = h * (f x - f y) by algebra)) (fabs_mul K h (f x - f y))))
-    (fle_trans (fmul_le (fabs_nonneg h) (s x y)) (fle_of_eq (eq_sym (rmul_assoc (ring K) (|h|) N (|x -_E y|_E)))))))) ;
+  (fn (x y : Vec E) => (fle_trans ((snd tk) (h * f x) (h * f y)) (fle_trans (fle_of_eq (eq_trans (eq_map (z. |z|) (calc h * f x - h * f y = h * (f x - f y) by algebra)) fabs_mul))
+    (fle_trans (fmul_le (fabs_nonneg h) (s x y)) (fle_of_eq (eq_sym (rmul_assoc (|h|) N (|x -_E y|_E)))))))) ;
 Schema turned_wave_measurable (k : (Pi (u : (rel (ring K))) -> (rel (ring K)))) (tk : IsTameKernel K k) (h : (rel (ring K))) : IsMeasurable K (Vec E) (fn (g : NumFun K (Vec E)) => IsBump K E g) I (fn (x : Vec E) => k (h * f x)) :=
   (lipschitz_measurable em K complete E I w cc un uc (fn (x : Vec E) => k (h * f x)) (|h| * N) (fmul_nonneg (fabs_nonneg h) N0) 1 (turned_wave_slope em complete w cc un uc N0 s tk h) (fn (x : Vec E) => (fst tk) (h * f x))) ;
 End ;

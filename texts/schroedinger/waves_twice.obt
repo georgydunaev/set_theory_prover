@@ -25,22 +25,22 @@ Schema gap_and_sum_below (s u e : Scalar) (h : |s - u| <= e) (k : |s| <= |u|) (e
   (calc |(1 + 1 + (1 + 1)) * ((u - s) * (u + s))| = |1 + 1 + (1 + 1)| * |(u - s) * (u + s)| by fabs_mul
     = (1 + 1 + (1 + 1)) * |(u - s) * (u + s)| by (fabs_of_nonneg (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K)))))
     <= (1 + 1 + (1 + 1)) * (e * (|u| + |u|)) by fmul_le (fadd_nonneg (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))) (fadd_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))))
-      (product_size_below K (u - s) (u + s) e (|u| + |u|) (fle_trans (fle_of_eq (distance_flipped K u s)) h) (fle_trans (fabs_triangle u s) (fle_add_both (fle_refl (|u|)) k)))) ;
+      (product_size_below (fle_trans (fle_of_eq distance_flipped) h) (fle_trans (fabs_triangle u s) (fle_add_both (fle_refl (|u|)) k)))) ;
 End ;
 
 Section (K : OrderedField) (Co Si : (Pi (x : (rel (ring K))) -> (rel (ring K)))) (cs : IsCosineSine K Co Si) (N : (rel (ring K))) (N0 : (fle K (rzero (ring K)) N)) (er : HasStepErrors K Co Si cs N) ;
 open normed_signs K ;
 Schema doubled_wave_error (u : Scalar) : (Co (u + u) + Co (u + u) - (1 + 1)) + (u + u) * (u + u) = (1 + 1 + (1 + 1)) * ((u - Si u) * (u + Si u)) :=
-  (eq_trans (eq_map (z. (z + z - (1 + 1)) + (u + u) * (u + u)) ((fst cs) u u)) (halved_wave_algebra K (Co u * Co u) (Si u) u (calc Co u * Co u + Si u * Si u = Si u * Si u + Co u * Co u by algebra = 1 by unit_circle cs u))) ;
+  (eq_trans (eq_map (z. (z + z - (1 + 1)) + (u + u) * (u + u)) ((fst cs) u u)) (halved_wave_algebra (calc Co u * Co u + Si u * Si u = Si u * Si u + Co u * Co u by algebra = 1 by unit_circle cs u))) ;
 Section (sb : (Forall (z : (rel (ring K))) -> (fle K (fabs K (Si z)) (fabs K z)))) ;
 Schema doubled_cosine_near (u : Scalar) : |(Co (u + u) + Co (u + u) - (1 + 1)) + (u + u) * (u + u)| <= (1 + 1 + (1 + 1)) * (N * (u * u) * (|u| + |u|)) :=
-  (fle_trans (fle_of_eq (eq_map (z. |z|) (doubled_wave_error N0 er u))) (gap_and_sum_below K (Si u) u (N * (u * u)) (fst (er u)) (sb u) (fmul_nonneg N0 (fsquare_nonneg u)))) ;
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (doubled_wave_error N0 er u))) (gap_and_sum_below (fst (er u)) (sb u) (fmul_nonneg N0 (fsquare_nonneg u)))) ;
 Schema error_of_double (u : Scalar) : (1 + 1 + (1 + 1)) * (N * (u * u) * (|u| + |u|)) = N * ((u + u) * (u + u)) * (|u| + |u|) := (calc (1 + 1 + (1 + 1)) * (N * (u * u) * (|u| + |u|)) = N * ((u + u) * (u + u)) * (|u| + |u|) by algebra) ;
 Schema cosine_second_error (s : Scalar) : |(Co s + Co s - (1 + 1)) + s * s| <= N * (s * s) * (|half * s| + |half * s|) :=
   (transport (z. |(Co z + Co z - (1 + 1)) + z * z| <= N * (z * z) * (|half * s| + |half * s|)) (calc half * s + half * s = (half + half) * s by algebra = 1 * s by fhalf_and_half at half + half = s by algebra)
     (fle_trans (doubled_cosine_near N0 er sb (half * s)) (fle_of_eq (error_of_double N0 er sb (half * s))))) ;
 Schema cosine_second_error_plain (s : Scalar) : |(Co s + Co s - (1 + 1)) + s * s| <= N * (s * s) * |s| :=
-  (fle_trans (cosine_second_error N0 er sb s) (fle_of_eq (eq_map (z. N * (s * s) * z) (eq_trans (eq_map (z. z + z) (fabs_mul K half s)) (calc |half| * |s| + |half| * |s| = (|half| + |half|) * |s| by algebra
+  (fle_trans (cosine_second_error N0 er sb s) (fle_of_eq (eq_map (z. N * (s * s) * z) (eq_trans (eq_map (z. z + z) (fabs_mul half s)) (calc |half| * |s| + |half| * |s| = (|half| + |half|) * |s| by algebra
     = (half + half) * |s| by eq_map2 (a. b. a + b) (fabs_of_nonneg (fst (fhalf_pos K))) (fabs_of_nonneg (fst (fhalf_pos K))) = 1 * |s| by fhalf_and_half at half + half = |s| by algebra))))) ;
 End ;
 End ;
@@ -49,7 +49,7 @@ Section (Z : ComplexField) ;
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 Schema sum_to_complex (a b : Scalar) : complex (a + b) =_Z complex a +_Z complex b := ((fst (complex_laws Z)) a b) ;
-Schema difference_to_complex (a b : Scalar) : complex (a - b) =_Z complex a +_Z (-_Z complex b) := (eq_trans (sum_to_complex a (-b)) (eq_map (z. complex a +_Z z) (real_neg_law Z b))) ;
+Schema difference_to_complex (a b : Scalar) : complex (a - b) =_Z complex a +_Z (-_Z complex b) := (eq_trans (sum_to_complex a (-b)) (eq_map (z. complex a +_Z z) (real_neg_law b))) ;
 Schema product_to_complex (a b : Scalar) : complex (a * b) =_Z complex a *_Z complex b := ((fst (snd (complex_laws Z))) a b) ;
 Schema error_to_complex (c e u r k : Scalar) : complex ((c - e) * u - r * k) =_Z (complex c +_Z (-_Z complex e)) *_Z complex u +_Z (-_Z (complex r *_Z complex k)) :=
   (eq_trans (difference_to_complex ((c - e) * u) (r * k)) (eq_map2 (x. y. x +_Z (-_Z y)) (eq_trans (product_to_complex (c - e) u) (eq_map (x. x *_Z complex u) (difference_to_complex c e))) (product_to_complex r k))) ;
@@ -62,9 +62,9 @@ Section (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (r
 open normed_signs (cf_reals Z) ;
 open complex_signs Z ;
 Schema real_one_keeps (z : Complex) : complex 1 *_Z z =_Z z :=
-  (parts_equal p (eq_trans (real_times_real_part p 1 z) (rone_left (ring (cf_reals Z)) (rpart z))) (eq_trans (real_times_imag_part p 1 z) (rone_left (ring (cf_reals Z)) (ipart z)))) ;
+  (parts_equal p (eq_trans (real_times_real_part p 1 z) rone_left) (eq_trans (real_times_imag_part p 1 z) rone_left)) ;
 Schema two_times_complex (z : Complex) : complex (1 + 1) *_Z z =_Z z +_Z z :=
-  (eq_trans (eq_sym (real_sum_times Z 1 1 z)) (eq_map (x. x +_Z x) (real_one_keeps p z))) ;
+  (eq_trans (eq_sym real_sum_times) (eq_map (x. x +_Z x) (real_one_keeps p z))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop))
@@ -92,8 +92,8 @@ let err := (fn (x : X) => (c x - (1 + 1)) * u x - r * k x) ;
 let firstPair := (graph_on_class q iu ju gb) ;
 let secondPair := (graph_on_class q iu ju gb') ;
 Schema gap_of_waves_at (x : X) : ((Sum ((Sum ((Sum (MulC W (Mul u g))) (MulC W' (Mul u g)))) (Neg ((Sum (Mul u g)) (Mul u g))))) (Neg ((Scale (complex r)) (Mul k g)))) x =_Z (Mul err g) x :=
-  (eq_trans (wave_ring_law Z (W x) (W' x) (complex (c x)) (complex (1 + 1)) (complex (u x)) (complex r) (complex (k x)) (g x) (h x) (two_times_complex p (complex (u x) *_Z (g x))))
-    (eq_map (z. z *_Z (g x)) (eq_sym (error_to_complex Z (c x) (1 + 1) (u x) r (k x))))) ;
+  (eq_trans (wave_ring_law (h x) (two_times_complex p (complex (u x) *_Z (g x))))
+    (eq_map (z. z *_Z (g x)) (eq_sym (error_to_complex (c x) (1 + 1) (u x) r (k x))))) ;
 let F1 := (MulC W (Mul u g)) ;
 let F2 := (MulC W' (Mul u g)) ;
 let F0 := (Mul u g) ;
@@ -119,7 +119,7 @@ Section (v : (el G)) (jv : (R g v)) (C : (rel (ring (cf_reals Z)))) (C0 : (fle (
   (n : (Map G (additive (ring (cf_reals Z))))) (nq : (NormOf (mkInnerProductSpace Z G m B Q q) n)) ;
 Schema error_is_bounded : (BoundedOutside K X err C (fn (x : X) => False)) := (fn (x : X) (o : (Not False)) => bE x) ;
 Schema waves_second_gap : n gapVector <= C * n v :=
-  (exists_elim (U. j. (transport (el G) (z. n z <= C * n v) (U v) gapVector
+  (exists_elim (U. j. (transport (z. n z <= C * n v)
       (eq_sym (l2_vectors_equal l s (gap_of_waves_in q r h a iu ik ju jk gb gb') (gap_of_waves_class q r h a iu ik ju jk gb gb') (gap_of_waves_in q r h a iu ik ju jk gb gb') (j g a v jv) (same_everywhere w (fn (x : X) => refl))))
       ((norm_bound_of_squares Space n nq U C C0 (snd (multiplier_operator_bounded em complete w p (null_empty w) cc un uc pr mE (error_is_bounded h a iu ik ju jk gb gb' jv C0 mE bE uv nq) l s q j))) v)))
     (multiplier_operator_exists em complete w p (null_empty w) cc un uc pr mE (error_is_bounded h a iu ik ju jk gb gb' jv C0 mE bE uv nq) l s uv)) ;
@@ -135,12 +135,12 @@ Schema absolute_below_square (a M : Scalar) (h : a * a <= M) : |a| <= 1 + M :=
 Schema size_regathered (h b d : Scalar) : ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) := (calc ((h * h) * |h| * b) * d = (h * h) * (|h| * (b * d)) by algebra) ;
 Schema scaled_error_form (e a h u : Scalar) : (e * u) - (h * h) * ((-(a * a)) * u) = (e + (h * a) * (h * a)) * u := (calc (e * u) - (h * h) * ((-(a * a)) * u) = (e + (h * a) * (h * a)) * u by algebra) ;
 Schema scaled_error_bound (Ne a h u : Scalar) : Ne * ((h * a) * (h * a)) * |h * a| * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) :=
-  (eq_trans (eq_map (z. Ne * ((h * a) * (h * a)) * z * u) (fabs_mul K h a)) (calc Ne * ((h * a) * (h * a)) * (|h| * |a|) * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) by algebra)) ;
+  (eq_trans (eq_map (z. Ne * ((h * a) * (h * a)) * z * u) (fabs_mul h a)) (calc Ne * ((h * a) * (h * a)) * (|h| * |a|) * u = ((h * h) * |h|) * (Ne * ((a * a) * |a|) * u) by algebra)) ;
 Schema cubed_on_cut (Ne a V N S : Scalar) (Ne0 : 0 <= Ne) (N0 : 0 <= N) (S0 : 0 <= S) (o : a * a <= S * V) : Ne * ((a * a) * |a|) * cut K N V <= Ne * ((S * N) * (1 + S * N)) * N :=
-  (or_elim (l. (calc Ne * ((a * a) * |a|) * cut K N V = Ne * ((a * a) * |a|) * 0 by (cut_zero K N V l) = 0 by algebra
+  (or_elim (l. (calc Ne * ((a * a) * |a|) * cut K N V = Ne * ((a * a) * |a|) * 0 by (cut_zero l) = 0 by algebra
         <= Ne * ((S * N) * (1 + S * N)) * N by (fmul_nonneg (fmul_nonneg Ne0 (fmul_nonneg (fmul_nonneg S0 N0) (fadd_nonneg (fst (fzero_lt_one K)) (fmul_nonneg S0 N0)))) N0)))
       (l. ((fn (b : a * a <= S * N) => (fmul_le_both (fmul_nonneg Ne0 (fmul_nonneg (fsquare_nonneg a) (fabs_nonneg a)))
-          (fmul_le Ne0 (fmul_le_both (fsquare_nonneg a) b (fabs_nonneg a) (absolute_below_square b))) (cut_nonneg K N V) (cut_below K N V N0)))
+          (fmul_le Ne0 (fmul_le_both (fsquare_nonneg a) b (fabs_nonneg a) (absolute_below_square b))) cut_nonneg (cut_below N0)))
         (fle_trans o (fmul_le S0 (fle_trans (fle_abs V) l)))))
     (fle_total N (|V|))) ;
 End ;
@@ -170,10 +170,10 @@ let Second := (fn (x : X) => (-(a x * a x)) * cut K N (V x)) ;
 let err h := (fn (x : X) => ((Co (h * a x) + Co (h * a x)) - (1 + 1)) * Cut x - (h * h) * Second x) ;
 let C1 := (Ne * ((S * N) * (1 + S * N)) * N) ;
 Schema waves_error_bound (h : Scalar) (x : X) : |err h x| <= ((h * h) * |h|) * C1 :=
-  (calc |err h x| = |(((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)) * Cut x| by (scaled_error_form K ((Co (h * a x) + Co (h * a x)) - (1 + 1)) (a x) h (Cut x))
-    <= Ne * ((h * a x) * (h * a x)) * |h * a x| * Cut x by (fle_trans (fle_of_eq (fabs_mul K (((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)) (Cut x))) (fle_trans (fle_of_eq (eq_map (z. |((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)| * z) (fabs_of_nonneg (cut_nonneg K N (V x))))) (fmul_le_right (cut_nonneg K N (V x)) (cosine_second_error_plain Ne0 er sb (h * a x)))))
-    = ((h * h) * |h|) * (Ne * ((a x * a x) * |a x|) * Cut x) by scaled_error_bound K Ne (a x) h (Cut x)
-    <= ((h * h) * |h|) * C1 by fmul_le (fmul_nonneg (fsquare_nonneg h) (fabs_nonneg h)) (cubed_on_cut K Ne (a x) (V x) N S Ne0 N0 S0 (o x))) ;
+  (calc |err h x| = |(((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)) * Cut x| by scaled_error_form
+    <= Ne * ((h * a x) * (h * a x)) * |h * a x| * Cut x by (fle_trans (fle_of_eq (fabs_mul (((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)) (Cut x))) (fle_trans (fle_of_eq (eq_map (z. |((Co (h * a x) + Co (h * a x)) - (1 + 1)) + (h * a x) * (h * a x)| * z) (fabs_of_nonneg (cut_nonneg N (V x))))) (fmul_le_right (cut_nonneg N (V x)) (cosine_second_error_plain Ne0 er sb (h * a x)))))
+    = ((h * h) * |h|) * (Ne * ((a x * a x) * |a x|) * Cut x) by scaled_error_bound
+    <= ((h * h) * |h|) * C1 by fmul_le (fmul_nonneg (fsquare_nonneg h) (fabs_nonneg h)) (cubed_on_cut Ne0 N0 S0 (o x))) ;
 Schema cut_function_measurable : (IsMeasurable K X L I Cut) := (cut_measurable em complete w p cc un uc pr l s co mV N0) ;
 Schema second_measurable : (IsMeasurable K X L I Second) :=
   (measurable_same em complete w (measurable_multiple em complete w cc un uc (-1) (measurable_product em complete w cc un uc pr (measurable_product em complete w cc un uc pr ma ma) (cut_function_measurable em complete w p l s cc un uc pr q co mV ma S0 o Ne0 er sb mC law N0)))
@@ -190,10 +190,10 @@ Schema waves_gap_size (h : Scalar) : |secondGap K H Y y z h|_H <= (((h * h) * |h
     (error_measurable em complete w p l s cc un uc pr q co mV ma S0 o Ne0 er sb mC law N0 h) (fn (x : X) => waves_error_bound em complete w p l s cc un uc pr q co mV ma S0 o Ne0 er sb mC law N0 h x) uv n nq) ;
 # See the head of the file.
 Schema waves_have_second_derivative : HasSecondDerivative K H Y y z :=
-  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (r. Both (0 < r) (Forall (h : Scalar) (o9 : |h| < r) -> |secondGap K H Y y z h|_H <= e * (h * h))) (inv (C1 * n v + 1) * (half * e))
-    (both (fmul_pos (finv_pos (fadd_pos_right K (C1 * n v) 1 gapSizeNonneg (fzero_lt_one K))) (fmul_pos (fhalf_pos K) e0))
-      (fn (h : Scalar) (o9 : |h| < inv (C1 * n v + 1) * (half * e)) => (fle_trans (waves_gap_size co mV ma S0 o Ne0 er sb mC law N0 hY a8 iu ik ju jk jv uv nq h) (calc (((h * h) * |h|) * C1) * n v = (h * h) * (|h| * (C1 * n v)) by size_regathered K h C1 (n v)
-          <= (h * h) * e by fmul_le (fsquare_nonneg h) (fst (small_product_below K (|h|) (C1 * n v) e gapSizeNonneg (fabs_nonneg h) (fst o9) e0)) = e * (h * h) by algebra)))))) ;
+  (fn (e : Scalar) (e0 : 0 < e) => (exists_intro (inv (C1 * n v + 1) * (half * e))
+    (both (fmul_pos (finv_pos (fadd_pos_right gapSizeNonneg fzero_lt_one)) (fmul_pos fhalf_pos e0))
+      (fn (h : Scalar) (o9 : |h| < inv (C1 * n v + 1) * (half * e)) => (fle_trans (waves_gap_size co mV ma S0 o Ne0 er sb mC law N0 hY a8 iu ik ju jk jv uv nq h) (calc (((h * h) * |h|) * C1) * n v = (h * h) * (|h| * (C1 * n v)) by size_regathered
+          <= (h * h) * e by fmul_le (fsquare_nonneg h) (fst (small_product_below gapSizeNonneg (fabs_nonneg h) (fst o9) e0)) = e * (h * h) by algebra)))))) ;
 End ;
 End ;
 End ;
