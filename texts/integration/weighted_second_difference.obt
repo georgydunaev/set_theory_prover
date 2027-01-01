@@ -143,7 +143,7 @@ End ;
 let four := ((1 + 1) + (1 + 1)) ;
 let M := (J (fn (x : Vec E) => |V x|)) ;
 Schema weight_with_lift : J (fn (x : Vec E) => V x * f x) = J q := (snd (simple_same K (Vec E) (fn (g : NumFun K (Vec E)) => Bump g) J w (fn (x : Vec E) => V x * f x) (bump_times w iv gP gN pn bf change0 (weight_bump w iv gP gN pn bf change0) bf) q (fn (x : Vec E) => calc (P x * P x * f x) * f x = (P x * f x) * (P x * f x) by algebra))) ;
-Schema forth_and_back (h : Scalar) (a x : Vec E) : (x +_E h \Scaling_E a) +_E (-h) \Scaling_E a =_E x := (eq_trans (eq_map (z. (x +_E h \Scaling_E a) +_E z) (neg_scaled h a)) (calc (x +_E h \Scaling_E a) +_E (-_E (h \Scaling_E a)) =_E x by algebra)) ;
+Schema second_step_returns (h : Scalar) (a x : Vec E) : (x +_E h \Scaling_E a) +_E (-h) \Scaling_E a =_E x := (eq_trans (eq_map (z. (x +_E h \Scaling_E a) +_E z) (neg_scaled h a)) (calc (x +_E h \Scaling_E a) +_E (-_E (h \Scaling_E a)) =_E x by algebra)) ;
 Schema lowered_changes (b b' : Vec E) : Both (Bump (fn (x : Vec E) => ((C b x + C b' x) - four) * q x)) (J (fn (x : Vec E) => ((C b x + C b' x) - four) * q x) = (J (fn (x : Vec E) => C b x * q x) + J (fn (x : Vec E) => C b' x * q x)) - four * J q) :=
   (total_of_lowered K (Vec E) (fn (g : NumFun K (Vec E)) => Bump g) J w (C b) (C b') q four (change_times_bump w iv gP gN pn bf change0 b (square_bump_here w iv gP gN pn bf change0)) (change_times_bump w iv gP gN pn bf change0 b' (square_bump_here w iv gP gN pn bf change0)) (square_bump_here w iv gP gN pn bf change0)) ;
 Schema direction_step (a : Vec E) (g : NumFun K (Vec E)) (bg : Bump g) (h c : Scalar) (l : (Forall (x : Vec E) -> |((f (x +_E h \Scaling_E a) + f (x +_E (-h) \Scaling_E a)) - (f x + f x)) - (h * h) * g x| <= c)) :
@@ -152,7 +152,7 @@ Schema direction_step (a : Vec E) (g : NumFun K (Vec E)) (bg : Bump g) (h c : Sc
       (J (fn (x : Vec E) => C (h \Scaling_E a) x * q x)) (J (fn (x : Vec E) => C ((-h) \Scaling_E a) x * q x))
       (fle_trans (second_difference_total K (Vec E) (fn (g : NumFun K (Vec E)) => Bump g) J w (bump_products K E) V (fn (x : Vec E) => f (x +_E h \Scaling_E a)) (fn (x : Vec E) => f (x +_E (-h) \Scaling_E a)) f g (weight_bump w iv gP gN pn bf change0) (bump_translated bf (h \Scaling_E a)) (bump_translated bf ((-h) \Scaling_E a)) bf bg (h * h) c l)
         (fle_of_eq (eq_map (z. ((J (fn (x : Vec E) => V x * f (x +_E h \Scaling_E a)) + J (fn (x : Vec E) => V x * f (x +_E (-h) \Scaling_E a))) - (z + z)) + c * M) (weight_with_lift w iv gP gN pn bf change0))))
-      (step_sum_below w iv gP gN pn bf change0 (fn (x : Vec E) => forth_and_back K E J w iv P N gP gN pn f bf change0 h a x)))
+      (step_sum_below w iv gP gN pn bf change0 (fn (x : Vec E) => second_step_returns K E J w iv P N gP gN pn f bf change0 h a x)))
     (fle_of_eq (eq_map (z. z + c * (M + M)) (eq_sym (snd (lowered_changes w iv gP gN pn bf change0 (h \Scaling_E a) ((-h) \Scaling_E a))))))) ;
 Section (a : (Pi (j : Nat) -> el (vecs E))) (g : (Pi (j : Nat) -> NumFun K (el (vecs E)))) (second : (Forall (j : Nat) -> BumpSecond K E (a j) f (g j))) ;
 let D h j := (fn (x : Vec E) => ((C (h \Scaling_E a j) x + C ((-h) \Scaling_E a j) x) - four)) ;
