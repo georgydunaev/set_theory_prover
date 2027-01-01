@@ -29,25 +29,25 @@ let N := (normedFrom Space n nq) ;
 # the translations by t a
 let Y := (fn (t : Scalar) => V (t \Scaling_E a)) ;
 Schema along_flow : IsUnitaryFlow Space n nq Y :=
-  (both (fn (t : Scalar) => fst (translations_unitary em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l a Y (translations_along Z E J rpart ipart G R V jV a) t))
-    (isometric_group_contracts K N Y (translations_isometric em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l a Y (translations_along Z E J rpart ipart G R V jV a) n nq))) ;
+  (both (fn (t : Scalar) => fst (translations_unitary em complete p w iv cp un ux s q l (translations_along jV a) t))
+    (isometric_group_contracts (translations_isometric em complete p w iv cp un ux s l (translations_along jV a)))) ;
 Schema along_commutes (t h : Scalar) (t0 : 0 <= t) (h0 : 0 <= h) (x : (el G)) : Id (el G) ((T t) ((Y h) x)) ((Y h) ((T t) x)) :=
-  (or_elim (e. transport Scalar (t. Id (el G) ((T t) ((Y h) x)) ((Y h) ((T t) x))) 0 t (eq_sym e) (eq_trans ((fst (fst (snd hT))) ((Y h) x)) (eq_map (z. (Y h) z) (eq_sym ((fst (fst (snd hT))) x)))))
-    (o. semigroup_translates em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV T hT wts rho rows t o (h \Scaling_E a) x) (fzero_or_pos K t t0)) ;
+  (or_elim (e. transport (t. Id (el G) ((T t) ((Y h) x)) ((Y h) ((T t) x))) (eq_sym e) (eq_trans ((fst (fst (snd hT))) ((Y h) x)) (eq_map (z. (Y h) z) (eq_sym ((fst (fst (snd hT))) x)))))
+    (o. semigroup_translates em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV T hT wts rho rows t o (h \Scaling_E a) x) (fzero_or_pos t0)) ;
 Section (hs : HilbertSpace (mkInnerProductSpace Z G m B Q q)) (cc : CountableChoice (Path (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq))) (uc : UniqueChoice (Sigma (t : rel (ring (cf_reals Z))) * (el G)) (el G))
   (c : Scalar) (sl : HasSlopesBelow (mkInnerProductSpace Z G m B Q q) n nq (slopeGraph (mkInnerProductSpace Z G m B Q q) n nq T) (fn (t : Scalar) => V (t \Scaling_E a)) c)
   (W : (Map G G)) (lW : IsLinearOperator (mkInnerProductSpace Z G m B Q q) W) (M1 : Scalar) (M0 : 0 <= M1) (bW : BoundedBy (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) W M1) (d1 : (Pi (t : Scalar) -> Scalar)) (i1 : IsDecay (cf_reals Z) M1 d1) ;
 let A := (slopeGraph Space n nq T) ;
 let D := (slopeGraph Space n nq Y) ;
-Schema along_skew (x y : (el G)) (k : D x y) : (Cross Space x y) = 0 := (slope_real_part Space n nq Y (along_flow em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows a) x y k) ;
+Schema along_skew (x y : (el G)) (k : D x y) : (Cross Space x y) = 0 := (slope_real_part (along_flow em complete p w iv cp un ux s l jV mult atzero hT rows) k) ;
 Schema rows_drift : IsDriftPair em Space hs n nq cc uc T Y c :=
-  (both (both (heat_is_complex Space n nq em T hT) (flow_is_complex Space n nq Y (along_flow em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows a))) (both (fn (x y : (el G)) (k : D x y) => along_skew em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows a hs cc uc c sl W lW M1 M0 bW d1 i1 x y k) (both (fn (t h : Scalar) (t0 : 0 <= t) (h0 : 0 <= h) (x : (el G)) => along_commutes em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows a t h t0 h0 x) sl))) ;
+  (both (both (heat_is_complex em hT) (flow_is_complex (along_flow em complete p w iv cp un ux s l jV mult atzero hT rows))) (both (fn (x y : (el G)) (k : D x y) => along_skew em complete p w iv cp un ux s l jV mult atzero hT rows hs cc uc sl lW M0 bW i1 k) (both (fn (t h : Scalar) (t0 : 0 <= t) (h0 : 0 <= h) (x : (el G)) => along_commutes em complete p w iv cp un ux s l jV mult atzero hT rows t0 h0) sl))) ;
 Section (mM : (IsMeasurable (cf_reals Z) (el (vecs E)) (fn (f : (NumFun (cf_reals Z) (el (vecs E)))) => (IsBump (cf_reals Z) E f)) J M)) (k : (Pi (t : Scalar) -> Scalar)) (kp : (Forall (s t : Scalar) -> k (s + t) = k s * k t)) (k0 : k 0 = 1)
   (moved : (Forall (t : Scalar) (t0 : 0 < t) (x : X) -> M x * (wts t) x = k t * (wts t) (x +_E (-_E (t \Scaling_E a)))))
   (b : NumFun K X) (bi : (Forall (f : Fun) (o : (InL2 f)) -> (InL2 ((mulReal Z X b) f)))) (jW : (MapsVectors Fun InL2 G R (mulReal Z X b) W)) ;
-Schema rows_free : (Forall (h : Scalar) (h0 : 0 <= h) (v u : (el G)) (o : Carried v u) -> Carried ((m (complex (k h))) ((T h) ((Y h) v))) ((T h) u)) := (fn (h : Scalar) (h0 : 0 <= h) (v u : (el G)) (o : Carried v u) => free_carried em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows k k0 a moved h h0 v u o) ;
-Schema rows_potential : (Forall (v u : (el G)) (o : Carried v u) -> Carried (W v) (W u)) := (fn (v u : (el G)) (o : Carried v u) => potential_carried em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero b W bi jW v u o) ;
-Schema rows_carried : IsCarriedWith em Space hs n nq cc uc Carried k T Y W := (both (both (carried_subspace em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero mM) (carried_closed em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero mM)) (both (both kp k0) (both (rows_free em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows a hs cc uc c sl W lW M1 M0 bW d1 i1 mM k kp k0 moved b bi jW) (rows_potential em Z complete rpart ipart join p E J w iv cp un ux G m B Q R s q l n nq V jV M mult atzero T hT wts rho rows a hs cc uc c sl W lW M1 M0 bW d1 i1 mM k kp k0 moved b bi jW)))) ;
+Schema rows_free : (Forall (h : Scalar) (h0 : 0 <= h) (v u : (el G)) (o : Carried v u) -> Carried ((m (complex (k h))) ((T h) ((Y h) v))) ((T h) u)) := (fn (h : Scalar) (h0 : 0 <= h) (v u : (el G)) (o : Carried v u) => free_carried iv jV mult atzero hT rows k0 moved h0 o) ;
+Schema rows_potential : (Forall (v u : (el G)) (o : Carried v u) -> Carried (W v) (W u)) := (fn (v u : (el G)) (o : Carried v u) => potential_carried iv nq jV mult atzero bi jW o) ;
+Schema rows_carried : IsCarriedWith em Space hs n nq cc uc Carried k T Y W := (both (both (carried_subspace iv nq jV mult atzero mM) (carried_closed iv nq jV mult atzero mM)) (both (both kp k0) (both (rows_free em complete p w iv cp un ux s l jV mult atzero hT rows hs cc uc sl lW M0 bW i1 mM kp k0 moved bi jW) (rows_potential iv jV mult atzero hT rows hs cc uc sl lW M0 bW i1 mM kp k0 moved bi jW)))) ;
 End ;
 End ;
 End ;
