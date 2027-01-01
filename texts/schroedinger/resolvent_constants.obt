@@ -9,7 +9,7 @@
 #   resolvent_weighted_sup   e^(a|z|) G(z) <= the integral of e^(-g(g-a)t) (4 pi t)^(-n/2) e^(-(1 - a/g) R^2/(4t)) for |z| >= R
 #   resolvent_gap_at_point   if |u'(t, z) - u(t, z)| <= e^(Mt) B (t (1 + |z|/2) + C t^(3/2)) g_t(z), then |G'(z) - G(z)| <= B times the integral of e^(-g^2 t) (t (1 + |z|/2) + C t^(3/2)) g_t(z)
 #   resolvent_gap_sum        and the integral of |G' - G| is at most B (1/g^4 + (C + (n/2)^(1/2)) (3/4) A/g^5), where A is the integral of e^(-y^2), pi^(1/2)
-# The integrals on the right exist for z not 0: front_integral_exists, gauss_integral_exists (resolvent_values.obt) and bracket_integral_exists (resolvent_gap.obt).
+# The integrals on the right exist for z not 0: front_integral_exists, gauss_integral_exists (resolvent_values.obt) and bracket_integral_exists (resolvent_gap.obt). On the line (n = 1) they exist for z = 0 too: resolvent_on_line.obt.
 use "resolvent_gap.obt" ;
 use "rows_in_time.obt" ;
 
@@ -105,10 +105,10 @@ let h := (fn (t : Scalar) (z : X) => dm (|t|) * (u t) z) ;
 let h' := (fn (t : Scalar) (z : X) => dm (|t|) * (u' t) z) ;
 let bracket t z := ((t * (1 + half * L z) + C * (t * rt t)) * (gauss t) z) ;
 let g2 := (fmul_pos K g g g0 g0) ;
-Schema damped_gap (t : Scalar) (t0 : 0 < t) (z : X) : |(h' t) z - (h t) z| <= B * bracket t z :=
+Schema damped_kernel_gap (t : Scalar) (t0 : 0 < t) (z : X) : |(h' t) z - (h t) z| <= B * bracket t z :=
   (fle_trans (fle_of_eq (eq_map (r. |r|) (calc dm (|t|) * (u' t) z - dm (|t|) * (u t) z = dm (|t|) * ((u' t) z - (u t) z) by algebra))) (damped_by_weight im t0 (near t t0 z))) ;
 Schema resolvent_gap_at_point (z : X) (y y' W : Scalar) (j : IsTimeIntegral K I d (g * g) (fn (t : Scalar) => dm (|t|) * (u t) z) y) (j' : IsTimeIntegral K I d (g * g) (fn (t : Scalar) => dm (|t|) * (u' t) z) y') (o : IsTimeIntegral K I d (g * g) (fn (t : Scalar) => bracket t z) W) : |y' - y| <= B * W :=
-  (gap_at_one_point em complete i v cc un uc cn ux ja len ir jA g2 D0 DD B0 C0 (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_gap ir g0 ub ub' jA D0 DD B0 C0 near t0 z) j' j o) ;
+  (gap_at_one_point em complete i v cc un uc cn ux ja len ir jA g2 D0 DD B0 C0 (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_kernel_gap ir g0 ub ub' jA D0 DD B0 C0 near t0 z) j' j o) ;
 Section (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K))) (uq : UniqueChoice (XYPairs (rel (ring K)) (el (vecs (normedPower K n)))) (rel (ring K)))
   (cp : CountableChoice (Pi (i : Nat) -> NumFun K (XYPairs (rel (ring K)) (el (vecs (normedPower K n)))))) ;
 Schema resolvent_gap_sum (G G' : NumFun K X) (N0 : (Pi (y : X) -> prop)) (n0 : IsNull K X BumpF Whole N0) (j : (Forall (z : X) (o : Not (N0 z)) -> IsTimeIntegral K I d (g * g) (fn (t : Scalar) => dm (|t|) * (u t) z) (G z)))
@@ -116,7 +116,7 @@ Schema resolvent_gap_sum (G G' : NumFun K X) (N0 : (Pi (y : X) -> prop)) (n0 : I
   (Exists (R : Scalar) * Both (IntegralIs K X BumpF Whole (fn (z : X) => |G' z - G z|) R)
     (R <= B * (inv (g * g) * inv (g * g) + (C + half * D) * (inv ((g * g) * g) * (inv (g * g) * ((1 + half) * (half * A))))))) :=
   (transport (r. (Exists (R : Scalar) * Both (IntegralIs K X BumpF Whole (fn (z : X) => |G' z - G z|) R) (R <= B * (inv (g * g) * inv (g * g) + (C + half * D) * (inv ((g * g) * r) * (inv (g * g) * ((1 + half) * (half * A)))))))) (root_on_square em complete v cc un uc i ir (fst g0))
-    (gap_total em complete i v cc un uc cn ux ja len ir jA g2 D0 DD B0 C0 (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_gap ir g0 ub ub' jA D0 DD B0 C0 near t0 z)
+    (gap_total em complete i v cc un uc cn ux ja len ir jA g2 D0 DD B0 C0 (fn (t : Scalar) (t0 : 0 < t) (z : X) => damped_kernel_gap ir g0 ub ub' jA D0 DD B0 C0 near t0 z)
       (damped_values_after_start ir g0 ub') (damped_values_after_start ir g0 ub) up uq cp n0 j' j o' o)) ;
 End ;
 End ;
