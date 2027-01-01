@@ -244,6 +244,8 @@ integration/l2_complex_multiplier | Multiplication by a complex function as an u
 integration/l2_complex_spectrum | The spectrum of the multiplication by a complex function
 integration/l2_complex_bound | When the multiplication by a complex function is bounded or self-adjoint
 integration/power_complex_multiplier | Multiplication by a complex function on L^2(K^n)
+integration/ball_not_null | A ball is not a null set
+integration/wave_spectrum | The multiplication by e^(-i lam(x)) has the unit circle as its spectrum
 integration/null_slices | A closed set with null slices is a null set
 # Approximation by smooth functions
 integration/bump_shift | Small shifts of a bump
