@@ -80,6 +80,12 @@ Schema point_on_metric (a : X) : IsMeasureOn K X d (fn (f : NumFun K X) => f a) 
       (both (fn (f g : NumFun K X) (b : Test f) (c : Test g) => both (sum_test em complete m cv b c) refl) (fn (c : Scalar) (f : NumFun K X) (b : Test f) => both (multiple_test em complete m cv c b) refl)))
     (both (fn (f : NumFun K X) (b : Test f) => size_test em complete m cv b) (both (fn (f : NumFun K X) (b : Test f) (p : (Forall (x : X) -> 0 <= f x)) => p a)
       (fn (s : (Pi (n : Nat) -> NumFun K X)) (h : (Forall (n : Nat) -> Test (s n))) (z : FallsToZero K X s) (e : Scalar) (e0 : 0 < e) => (snd z) a e e0)))) ;
+# no measure at all: 0 times the value at a
+Schema nothing_on_metric (a : X) : IsMeasureOn K X d (fn (f : NumFun K X) => 0 * f a) :=
+  (both (both (both (constant_test em complete m cv 0) (fn (f g : NumFun K X) (b : Test f) (e : (Forall (x : X) -> f x = g x)) => both (same_test em complete m cv b e) (eq_map (z. 0 * z) (e a))))
+      (both (fn (f g : NumFun K X) (b : Test f) (c : Test g) => both (sum_test em complete m cv b c) (calc 0 * (f a + g a) = 0 * f a + 0 * g a by algebra)) (fn (c : Scalar) (f : NumFun K X) (b : Test f) => both (multiple_test em complete m cv c b) (calc 0 * (c * f a) = c * (0 * f a) by algebra))))
+    (both (fn (f : NumFun K X) (b : Test f) => size_test em complete m cv b) (both (fn (f : NumFun K X) (b : Test f) (p : (Forall (x : X) -> 0 <= f x)) => fle_of_eq (calc 0 = 0 * f a by algebra))
+      (fn (s : (Pi (n : Nat) -> NumFun K X)) (h : (Forall (n : Nat) -> Test (s n))) (z : FallsToZero K X s) (e : Scalar) (e0 : 0 < e) => exists_intro zero (fle_trans (fle_of_eq (calc 0 * (s zero) a = 0 by algebra)) (fst e0)))))) ;
 
 Section (cc : CountableChoice (Pi (n : Nat) -> NumFun K X)) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice X (rel (ring K))) ;
 let Maps := (Pi (f : NumFun K X) -> Scalar) ;
