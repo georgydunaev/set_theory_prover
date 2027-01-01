@@ -730,6 +730,7 @@ functional_analysis/power_columns | The columns u(x, .) of a function in L^P
 functional_analysis/power_rows | A row of a kernel tested with bounded functions of L^P
 functional_analysis/power_row_total | The bound in L^Q of a row of a kernel
 functional_analysis/power_kernel | Operators from L^P to L^infinity have kernels, for every P > 1
+functional_analysis/power_kernel_converse | Kernels with rows in L^Q give operators from L^P, and are unique
 functional_analysis/young_for_kernels | The inequality of Young for integral operators
 functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
 functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
