@@ -75,3 +75,32 @@ Schema euclidean_bridge_with (x y : Vec F) : (Exists (R : Scalar) * Both (Integr
     (length_around em complete i v cc un uc cp uq up cn ux ja p0 r0 jD e h0 hv (midd x y))) ;
 End ;
 End ;
+
+# With the factor c (b0 + L(z)), as it stands in chapter 5; b0 is f0 here.
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (i : IsDecay K (rone (ring K)) d) (I : (Pi (f : NumFun K (rel (ring K))) -> (rel (ring K)))) (v : GivesLineValues K I) (cc : CountableChoice (Pi (n : Nat) -> NumFun K (rel (ring K)))) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice (rel (ring K)) (rel (ring K))) (cp : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (rel (ring K)) (rel (ring K))))) (uq : UniqueChoice (XYPairs (rel (ring K)) (rel (ring K))) (rel (ring K))) (up : UniqueChoice (rel (ring K)) (PairOf K (normedProduct K (fieldNormed K) (fieldNormed K)) (fieldNormed K)))
+  (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K))))
+  (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (ja : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) I (bell K d (heatRate K t)) (a t)))) (p r : (rel (ring K))) (p0 : (flt K (rzero (ring K)) p)) (r0 : (flt K (rzero (ring K)) r))
+  (n : Nat) (L : NumFun K (el (vecs (normedPower K n)))) (e : IsEuclideanLength K n L) (h : (rel (ring K))) (h0 : (flt K (rzero (ring K)) h)) ;
+open normed_signs K ;
+let gauss t := (gaussWeight K d (a t) (heatRate K t)) ;
+let F := (normedPower K n) ;
+let Whole := (powerIntegral K I n) ;
+let BumpF := (fn (f : NumFun K (Vec F)) => (IsBump K F f)) ;
+let HasLengthBelow t x y := (Exists (R : Scalar) * Both (IntegralIs K (Vec F) BumpF Whole (fn (z : Vec F) => L z * ((powerWeight K (gauss p) n) (z -_F x) * (powerWeight K (gauss r) n) (z -_F y))) R) (R <= (((1 - p * inv (t)) * L x + (p * inv (t)) * L y) + h) * (powerWeight K (gauss t) n) (x -_F y))) ;
+Schema length_bridge (hv : fnat K n * ((p * r + p * r) * inv (p + r)) <= h * h) (x y : Vec F) : (HasLengthBelow (p + r) x y) :=
+  (exists_elim (D. jD. (euclidean_bridge_with em complete i v cc un uc cp uq up cn ux ja p0 r0 jD e h0 hv x y)) (bell_integrable em complete i v cc un uc (total_positive p0 r0))) ;
+Schema bridge_total_mass (x y : Vec F) : IntegralIs K (Vec F) BumpF Whole (fn (z : Vec F) => (powerWeight K (gauss p) n) (z -_F x) * (powerWeight K (gauss r) n) (z -_F y)) ((powerWeight K (gauss (p + r)) n) (x -_F y)) :=
+  (fst (snd ((heat_bridge em complete i v cc un uc cp uq up cn ux ja p0 r0 h0 n) x y))) ;
+Schema affine_split (c f0 l b : Scalar) : c * (f0 * b + l * b) = (c * (f0 + l)) * b := (calc c * (f0 * b + l * b) = (c * (f0 + l)) * b by algebra) ;
+Schema affine_bridge (c f0 : Scalar) (c0 : 0 <= c) (hv : fnat K n * ((p * r + p * r) * inv (p + r)) <= h * h) (x y : Vec F) :
+    (Exists (R : Scalar) * Both (IntegralIs K (Vec F) BumpF Whole (fn (z : Vec F) => (c * (f0 + L z)) * ((powerWeight K (gauss p) n) (z -_F x) * (powerWeight K (gauss r) n) (z -_F y))) R) (R <= (c * (f0 + (((1 - p * inv (p + r)) * L x + (p * inv (p + r)) * L y) + h))) * (powerWeight K (gauss (p + r)) n) (x -_F y))) :=
+  (exists_elim (R. j. (exists_intro (c * (f0 * (powerWeight K (gauss (p + r)) n) (x -_F y) + R)) (both
+      (integral_is_same em complete (power_integral K I (line_integral_laws em complete v) n) (integral_is_multiple em complete (power_integral K I (line_integral_laws em complete v) n) c (integral_is_sum em complete (power_integral K I (line_integral_laws em complete v) n) (integral_is_multiple em complete (power_integral K I (line_integral_laws em complete v) n) f0 (bridge_total_mass em complete i v cc un uc cp uq up cn ux ja p0 r0 e h0 x y)) (fst j)))
+        (fn (z : Vec F) => affine_split em complete i v cc un uc cp uq up cn ux ja p0 r0 e h0 c f0 (L z) ((powerWeight K (gauss p) n) (z -_F x) * (powerWeight K (gauss r) n) (z -_F y))))
+      (fle_trans (fmul_le c0 (fle_add_both (fle_refl K (f0 * (powerWeight K (gauss (p + r)) n) (x -_F y))) (snd j))) (fle_of_eq (affine_split em complete i v cc un uc cp uq up cn ux ja p0 r0 e h0 c f0 (((1 - p * inv (p + r)) * L x + (p * inv (p + r)) * L y) + h) ((powerWeight K (gauss (p + r)) n) (x -_F y))))))))
+    (length_bridge em complete i v cc un uc cp uq up cn ux ja p0 r0 e h0 hv x y)) ;
+Schema euclidean_heat_bridge (t c f0 : Scalar) (o : p + r = t) (c0 : 0 <= c) (hv : fnat K n * ((p * r + p * r) * inv t) <= h * h) (x y : Vec F) :
+    (Exists (R : Scalar) * Both (IntegralIs K (Vec F) BumpF Whole (fn (z : Vec F) => (c * (f0 + L z)) * ((powerWeight K (gauss p) n) (z -_F x) * (powerWeight K (gauss r) n) (z -_F y))) R) (R <= (c * (f0 + (((1 - p * inv (t)) * L x + (p * inv (t)) * L y) + h))) * (powerWeight K (gauss t) n) (x -_F y))) :=
+  (transport (w. (Exists (R : Scalar) * Both (IntegralIs K (Vec F) BumpF Whole (fn (z : Vec F) => (c * (f0 + L z)) * ((powerWeight K (gauss p) n) (z -_F x) * (powerWeight K (gauss r) n) (z -_F y))) R) (R <= (c * (f0 + (((1 - p * inv (w)) * L x + (p * inv (w)) * L y) + h))) * (powerWeight K (gauss w) n) (x -_F y)))) o
+    (affine_bridge em complete i v cc un uc cp uq up cn ux ja p0 r0 e h0 f0 c0 (transport (w. fnat K n * ((p * r + p * r) * inv w) <= h * h) (eq_sym o) hv) x y)) ;
+End ;
