@@ -57,13 +57,13 @@ Schema moved_map_isometric : IsIsometricMap Space (fn (v : el G) => F (U v)) :=
       (fn (x y : el G) => eq_trans (eq_map (z. F z) (linear_adds Space U (fst iU) x y)) (linear_adds Space F (fst iF) (U x) (U y)))
       (fn (c : rel (cf_ring Z)) (x : el G) => eq_trans (eq_map (z. F z) (linear_multiples Space U (fst iU) c x)) (linear_multiples Space F (fst iF) c (U x))))
     (fn (x : el G) => eq_trans ((snd iF) (U x)) ((snd iU) x))) ;
-Schema classes_dense (x : el G) (e : Scalar) (e0 : 0 < e) : (Exists (u : el G) * Both (Exists (c : Couple) * R (wave c) u) (dsq Space x u <= e)) :=
+Schema sample_classes_dense (x : el G) (e : Scalar) (e0 : 0 < e) : (Exists (u : el G) * Both (Exists (c : Couple) * R (wave c) u) (dsq Space x u <= e)) :=
   (exists_elim (c. i. exists_elim (u. j. exists_intro u (both (exists_intro c (fst j)) (snd j))) i) (waves_dense em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn x e e0)) ;
 # See the head of the file.
 Schema moved_everywhere (v : el G) : Graph (F v) (F (U v)) :=
   (pair_on_dense Space Graph (complex_graph_linear em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s co q W mW) (fn (y : el G) => complex_domain_whole em Z complete X L I w rpart ipart join p cc un uc pr l G m B Q R s W mW 1 (unit_null em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn T move q co W mW one) y) (fn (y z : el G) (g : Graph y z) => unit_below em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn T move q co W mW one y z g)
     F (fn (v : el G) => F (U v)) iF (moved_map_isometric em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn T move q co W mW one F U hF hU law iF iU) (fn (u : el G) => (Exists (c : Couple) * R (wave c) u))
-    (fn (x : el G) (e : Scalar) (e0 : 0 < e) => classes_dense em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn T move q co W mW one F U hF hU law iF iU x e e0)
+    (fn (x : el G) (e : Scalar) (e0 : 0 < e) => sample_classes_dense em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn T move q co W mW one F U hF hU law iF iU x e e0)
     (fn (u : el G) (d : (Exists (c : Couple) * R (wave c) u)) => exists_elim (c. i. moved_on_sample em Z complete X L I w rpart ipart join p full cc un uc pr l G m B Q R s V times val S sp dn T move q co W mW one F U hF hU law c u i) d) v) ;
 End ;
 # See the head of the file.

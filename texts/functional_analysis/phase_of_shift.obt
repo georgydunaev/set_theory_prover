@@ -2,9 +2,9 @@
 # The number a v = a_0 v_0 + ... + a_(n-1) v_(n-1) (coordinatePhase) as a function of v: it is linear and Lipschitz, and it takes each value if a is not 0.
 #
 # Proved:
-# - phase_linear: v -> a v is linear;
+# - shift_phase_linear: v -> a v is linear;
 # - phase_opposite: (-a) v = -(a v);
-# - phase_slope: |a v - a w| <= N |v - w| for some N;
+# - shift_phase_slope: |a v - a w| <= N |v - w| for some N;
 # - phase_definite: a a >= 0, and a = 0 if a a = 0;
 # - phase_onto: if a is not 0, then each number is a v for some v.
 use "fourier_of_shift.obt" ;
@@ -30,7 +30,7 @@ Schema linear_at_start (c : Coordinates K zero) : IsLinear K (normedPower K zero
   (both (fn (x y : Coordinates K zero) => (calc 0 = 0 + 0 by algebra)) (fn (r : Scalar) (x : Coordinates K zero) => (calc 0 = r * 0 by algebra))) ;
 Schema products_linear_next (E : NormedSpace K) (n : Nat) (r : Reader K E) (h : AreProductsLinear K E n r) : AreProductsLinear K (normedProduct K E (fieldNormed K)) (succ n) (nextReader K E r) :=
   (fn (c : PairOf K E (fieldNormed K)) => linear_and_last K E (fn (v : Vec E) => productsBy K E n r (fst c) v) (h (fst c)) (snd c)) ;
-Schema phase_linear (n : Nat) : AreProductsLinear K (normedPower K n) n (coordinates K n) :=
+Schema shift_phase_linear (n : Nat) : AreProductsLinear K (normedPower K n) n (coordinates K n) :=
   (nat_rec (n. AreProductsLinear K (normedPower K n) n (coordinates K n)) (fn (c : Coordinates K zero) => linear_at_start K c) (n. h. products_linear_next K (normedPower K n) n (coordinates K n) h) n) ;
 # Example: E = K^n with its n coordinates: c v = v c. Counterexample: none of this form, as the products of numbers commute; c v = v_0 c_1 on K^2 is not symmetric.
 abbrevFm AreProductsSymmetric (E : NormedSpace K) (n : Nat) (r : Reader K E) := (Forall (c v : Vec E) -> productsBy K E n r c v = productsBy K E n r v c) ;
@@ -40,12 +40,12 @@ Schema phase_symmetric (n : Nat) : AreProductsSymmetric K (normedPower K n) n (c
   (nat_rec (n. AreProductsSymmetric K (normedPower K n) n (coordinates K n)) (fn (c v : Coordinates K zero) => refl 0) (n. h. products_symmetric_next K (normedPower K n) n (coordinates K n) h) n) ;
 Schema phase_opposite (n : Nat) (c v : Coordinates K n) : phase n (gneg (vecs (normedPower K n)) c) v = -(phase n c v) :=
   (eq_trans ((phase_symmetric K n) (gneg (vecs (normedPower K n)) c) v) (eq_trans
-    (group_hom_neg (vecs (normedPower K n)) Group (z. phase n v z) (x. y. (fst ((phase_linear K n) v)) x y) c)
+    (group_hom_neg (vecs (normedPower K n)) Group (z. phase n v z) (x. y. (fst ((shift_phase_linear K n) v)) x y) c)
     (eq_map (z. -z) ((phase_symmetric K n) v c)))) ;
-Schema phase_slope (n : Nat) (c : Coordinates K n) : (Exists (N : Scalar) * Both (0 <= N) (BumpSlope K (normedPower K n) (fn (v : Coordinates K n) => phase n c v) N)) :=
+Schema shift_phase_slope (n : Nat) (c : Coordinates K n) : (Exists (N : Scalar) * Both (0 <= N) (BumpSlope K (normedPower K n) (fn (v : Coordinates K n) => phase n c v) N)) :=
   (exists_elim (N. i. exists_intro N (both (fst (fst i)) (fn (x y : Coordinates K n) =>
-      fle_trans (fle_of_eq (eq_map (z. |z|) (eq_sym (linear_sub K (normedPower K n) (fieldNormed K) (fn (v : Coordinates K n) => phase n c v) ((phase_linear K n) c) x y)))) ((snd i) (nsub K (normedPower K n) x y)))))
-    ((linear_bounded K n (fieldNormed K)) (fn (v : Coordinates K n) => phase n c v) ((phase_linear K n) c))) ;
+      fle_trans (fle_of_eq (eq_map (z. |z|) (eq_sym (linear_sub K (normedPower K n) (fieldNormed K) (fn (v : Coordinates K n) => phase n c v) ((shift_phase_linear K n) c) x y)))) ((snd i) (nsub K (normedPower K n) x y)))))
+    ((linear_bounded K n (fieldNormed K)) (fn (v : Coordinates K n) => phase n c v) ((shift_phase_linear K n) c))) ;
 # Example: E = R^2, f the sum of the squares of the coordinates. Counterexample: f(c) = -1.
 abbrevFm IsDefiniteAt (E : NormedSpace K) (f : Fun K E (fieldNormed K)) (c : Vec E) := Both (0 <= f c) (Forall (e : f c = 0) -> Id (Vec E) c (gzero (vecs E))) ;
 Schema definite_and_last (E : NormedSpace K) (f : Fun K E (fieldNormed K)) (c : PairOf K E (fieldNormed K)) (h : IsDefiniteAt K E f (fst c)) :
@@ -60,10 +60,10 @@ Schema products_definite_next (E : NormedSpace K) (n : Nat) (r : Reader K E) (h 
   (fn (c : PairOf K E (fieldNormed K)) => definite_and_last K E (fn (c : Vec E) => productsBy K E n r c c) c (h (fst c))) ;
 Schema phase_definite (n : Nat) : AreProductsDefinite K (normedPower K n) n (coordinates K n) :=
   (nat_rec (n. AreProductsDefinite K (normedPower K n) n (coordinates K n)) (fn (c : Coordinates K zero) => definite_at_start K c) (n. h. products_definite_next K (normedPower K n) n (coordinates K n) h) n) ;
-Schema scaled_to (s t : Scalar) (o : Not (s = 0)) : t * inv s * s = t :=
+Schema ratio_times (s t : Scalar) (o : Not (s = 0)) : t * inv s * s = t :=
   (eq_trans (calc t * inv s * s = t * (s * inv s) by algebra) (eq_trans (eq_map (z. t * z) (finv_right o)) (calc t * 1 = t by algebra))) ;
 # See the head of the file.
 Schema phase_onto (n : Nat) (c : Coordinates K n) (o : Not (Id (Coordinates K n) c (gzero (vecs (normedPower K n))))) (t : Scalar) : (Exists (v : Coordinates K n) * phase n c v = t) :=
-  (exists_intro (scaled (normedPower K n) (t * inv (phase n c c)) c) (eq_trans ((snd ((phase_linear K n) c)) (t * inv (phase n c c)) c)
-    (scaled_to K (phase n c c) t (fn (e : phase n c c = 0) => o ((snd ((phase_definite K n) c)) e))))) ;
+  (exists_intro (scaled (normedPower K n) (t * inv (phase n c c)) c) (eq_trans ((snd ((shift_phase_linear K n) c)) (t * inv (phase n c c)) c)
+    (ratio_times K (phase n c c) t (fn (e : phase n c c = 0) => o ((snd ((phase_definite K n) c)) e))))) ;
 End ;
