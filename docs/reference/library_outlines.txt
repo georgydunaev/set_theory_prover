@@ -259,6 +259,7 @@ integration/tent_average | Averages with tents
 integration/tent_smoothing | Functions with second derivatives near a bump
 integration/second_derivative_laws | Laws of second derivatives
 integration/weighted_second_difference | Second derivatives of bumps with a weight
+integration/smooth_line_weight | A smooth weight on the line
 integration/smooth_dense | Smooth functions are dense
 # Gaussian weights
 integration/decay_on_line | The integral of e^(-|x|)
@@ -500,6 +501,12 @@ functional_analysis/smooth_function_space | The Schwartz space on R is a Fréche
 functional_analysis/union_of_spaces | The finest locally convex topology that agrees with given seminorms on each part of a space
 functional_analysis/distributions | Distributions on the real line
 functional_analysis/curve_products | The product rule and integration by parts
+functional_analysis/energy_growth | Growth of a square along an orbit
+functional_analysis/energy_of_limits | An inequality of a graph at limits
+functional_analysis/sum_of_slopes | The gradient of a function with the Lipschitz constant 1
+functional_analysis/exponential_weight | The weight e^(a g) changes slowly
+functional_analysis/weight_near_function | A weight near e^(a f) that changes slowly
+functional_analysis/rescaled_decay | The function e^(-E t) from e^(-t)
 functional_analysis/regular_distributions | Continuous functions as distributions; the derivative of the Heaviside function
 functional_analysis/seminorm_from_bounds | When a function is a seminorm: two inequalities are enough
 functional_analysis/convergent_in_a_part | A convergent sequence of test functions stays in one part
@@ -723,6 +730,8 @@ functional_analysis/complex_dunford_pettis | Theorem of Dunford and Pettis for c
 functional_analysis/complex_simon_criterion | Simon's criterion for complex kernels
 functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
 functional_analysis/power_full_support | The usual integrals on R and R^n have full support
+functional_analysis/smooth_means | Means with a smooth weight have slopes
+functional_analysis/smooth_by_axes | Smooth functions near a function, along finitely many directions
 functional_analysis/point_mass_map | Simon's criterion needs the weak continuity
 functional_analysis/real_exponential | The exponential function of an ordered field, described by its laws
 functional_analysis/exponential_exists | An ordered field that is complete has an exponential function
