@@ -29,6 +29,9 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
 
+A second program, the proof checker of MKTDS written as a theory file, accepts all theorems of the library as it was at commit 5602fa2c (1 January 2027); what this
+says and what has to be trusted: `program/obt/checkers/mktds_checker.obt.dev.md`.
+
 ## 1. The idea of the paper
 
 A serial property is a series of sentences F(0), F(1), F(2), ... Write S ⊢ F if S proves F, and, as the paper does, u:F for the formula that says
