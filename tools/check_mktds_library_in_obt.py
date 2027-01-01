@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Check all theorems of MKTDS, those of the library of selector proofs too, with the proof checker that is written as a theory file.
 
-    python3 tools/check_mktds_library_in_obt.py [--upto FILE EXPRESSION] [--size STEPS] [--jobs N] [--keep DIR]
+    python3 tools/check_mktds_library_in_obt.py [--upto FILE EXPRESSION] [--only NAME ...] [--size STEPS] [--jobs N] [--keep DIR]
 
 --upto: only the library file FILE (such as mktds/mktds_selector_proofs.ML) with all that it uses, and of it the theorems of the SML
-EXPRESSION, a list of pairs of a name and a theorem. --size: how many steps of the pedestal a part has.
+EXPRESSION, a list of pairs of a name and a theorem. --only: of the theorems only these, with all that their proofs use, such as the theorems
+that are new since a complete run. --size: how many steps of the pedestal a part has.
 
 The proofs do not fit into memory at once, so they are checked in parts (program/mktds/mktds_proof_parts.ML). A part takes theorems of parts
 before it as axioms. This tool accepts them only if the checker has printed the same line as a theorem in a part before.
@@ -98,6 +99,7 @@ class Parts:
 def main(arguments=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--upto", nargs=2, metavar=("FILE", "EXPRESSION"), default=(LIBRARY, THEOREMS))
+    parser.add_argument("--only", nargs="+", metavar="NAME", default=[])
     parser.add_argument("--size", type=int, default=1000000)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--keep", metavar="DIR")
@@ -111,6 +113,9 @@ def main(arguments=None):
     def say(text):
         print("%5d s  %s" % (time.time() - started, text), flush=True)
     library, theorems = options.upto            # mktds_theory_files.ML is loaded first, because FILE may be a .mktds file
+    if options.only:
+        names = ", ".join('"%s"' % name for name in options.only)
+        theorems = "(List.filter (fn (n, _) => List.exists (fn m => m = n) [%s]) %s)" % (names, theorems)
     parts = Parts()
     try:
         program = options.checker or obt_checkers.compile_checker("mktds_checker", folder)
@@ -119,6 +124,10 @@ def main(arguments=None):
                  lambda line: say(line.strip()) if line.startswith("steps ") else None)
         with open(os.path.join(folder, "plan.bin"), "rb") as f:
             count = len(re.findall(rb"[\x04-\x07]", f.read()))
+        with open(os.path.join(folder, "entries.txt")) as f:
+            missing = set(options.only) - {line.split()[1] for line in f}
+        if missing:
+            raise obt_checkers.Rejected("no theorem has the name " + ", ".join(sorted(missing)))
         say("%d parts" % count)
         for i in range(1, count + 1):
             os.makedirs(os.path.join(folder, str(i)), exist_ok=True)

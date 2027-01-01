@@ -22,6 +22,12 @@ library makes 165 million steps of the pedestal, of which the theorems need 118 
 first loading, with four checkers at a time (4.3 hours of processor time together; at most 206 seconds for one part). Memory: 5.5 GB for the export and
 1.3 GB for each checker. The parts took 11,880 theorems from each other. Because of the time the command is in no gate:
 run it after a change of the checker, the pedestal or the export, or before saying that the whole library is checked. `--upto` checks one library file with what it uses.
+`--only NAME ...` checks some theorems with all that their proofs use.
+
+After that run 29 theorems came, on the remark after Proposition 1 of the article (the first is `program_for_sigma`), in new library files; no file with proofs that was there before
+changed, nor the checker. They were checked by themselves, with all that their proofs use, on 1 January 2027 (commit 7ebed5ac): all accepted, 81 million steps
+in 89 parts, 56 minutes after the first loading. So each of the 318 theorem schemes and theorems of that commit is accepted, in two runs. A complete run
+needs 180 million steps now, about two hours by the times above.
 
 [WHY] In parts, because the record of all steps does not fit into memory. How it goes (`program/mktds/mktds_proof_parts.ML`):
 
