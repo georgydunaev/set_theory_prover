@@ -788,6 +788,8 @@ def let(scope, definition):
     # the 0 and the 1 of a field: `open` names the block, in the Section where its names hold.
     if name in scope.symbols:
         raise NotationError(f"{name} is declared as a symbol or a theorem, so it cannot be a local name too")
+    if name.endswith("_") and not parameters:
+        raise NotationError(f"{name} ends with _, which takes the last letter of a sign like +_C: it needs a parameter")
     if name.endswith("_") and (parameters[-1] in scope.bound or parameters[-1] in scope.lets):
         name, parameters = name + parameters[-1], parameters[:-1]
     inside = scope.binding(*parameters)

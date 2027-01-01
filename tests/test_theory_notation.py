@@ -99,6 +99,7 @@ class TestTheoryNotation(unittest.TestCase):
         self.gives(head + "Thm a : f (a +_C -_C b) (a +_B 0_B) 0_C := calc a =_C b by p =_C c by q ; End ;".replace("+_C -_C b", "+_C (-_C b)"),
                    "Schema a (K : type) : (f (plus a (minus b)) (add B a (zero B)) (nil (cx K))) := (eq_trans (cx K) a b c p q) ;")
         self.refuses(head + "Thm a : (All (C : B) -> (P (x +_C y))) := p ; End ;", "C has another meaning here")
+        self.refuses("Section (A : type) ; let b_ := A ; End ;", "b_ ends with _")
 
     def test_scaling(self):
         """c x is a multiple where the declared types show it, and an application everywhere else."""

@@ -11,8 +11,8 @@
 #   schroedinger_gradient_continuous   this derivative is continuous in (t, x, y) together (HasContinuousSlopesAlong, gradient_continuous.obt)
 #   schroedinger_second_gradient, schroedinger_second_continuous   the same for the derivatives in y, since p(t, x, y) = p(t, y, x)
 #
-# [WHY] The thesis has the smaller constants b_r e^(tM) t^(-1/2) (1 + 2^(r/2 + 1) M t) and one G_2t. Here the constants come from the comparison of G_s with G_t for
-# s <= t <= 4 s by the factor 2^r, which needs no roots of numbers.
+# [WHY] The thesis has the smaller constants b_r e^(tM) t^(-1/2) (1 + 2^(r/2 + 1) M t) and one G_2t; they are in sharp_schroedinger_gradient.obt. Here
+# the constants come from the comparison of G_s with G_t for s <= t <= 4 s by the factor 2^r, which needs no roots of numbers.
 use "schroedinger_series.obt" ;
 use "schroedinger_gap.obt" ;
 use "heat_weight_moves.obt" ;
