@@ -60,9 +60,11 @@ class TestAccept(unittest.TestCase):
 class TestLibraryFile(unittest.TestCase):
     def test_selector_proofs(self):
         theorems = "[%s]" % ", ".join('("%s", %s)' % (n, "MKTDSSelectorProofs." + n if n == NAMES[0] else 'MKTDSTheoryFiles.theorem "%s"' % n) for n in NAMES)
+        # --only leaves out the theorem with another name
+        theorems = '(("left_out", MKTDSSelectorProofs.double_negation_selected) :: %s)' % theorems
         with tempfile.TemporaryDirectory(prefix="mktds_library_test_") as folder, redirect_stdout(io.StringIO()) as out:
             # small parts, so that there are several
-            result = library.main(["--upto", "mktds/mktds_explicit_consistency.mktds", theorems, "--size", "150000", "--keep", folder])
+            result = library.main(["--upto", "mktds/mktds_explicit_consistency.mktds", theorems, "--only", *NAMES, "--size", "150000", "--keep", folder])
         self.assertEqual(result, 0, out.getvalue()[-2000:])
         self.assertRegex(out.getvalue(), r"accepted, 4 theorems; [1-9]\d+ times a part took")
 
