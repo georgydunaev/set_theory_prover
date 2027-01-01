@@ -127,3 +127,45 @@ Schema heat_seen (t : Scalar) (t0 : 0 <= t) (x : (el G)) : Id (el G) (F ((T t) x
 End ;
 End ;
 End ;
+
+Section (em : ExcludedMiddle) (Z : ComplexField) (cc : CountableChoice (Path (cf_reals Z) (fieldNormed (cf_reals Z))))
+  (us : UniqueChoice (rel (ring (cf_reals Z))) (el (vecs (fieldNormed (cf_reals Z))))) (uo : UniqueChoice (OrderAndTime (cf_reals Z)) (rel (ring (cf_reals Z))))
+  (ud : UniqueChoice (Sigma (t : (rel (ring (cf_reals Z)))) * (rel (ring (cf_reals Z)))) (rel (ring (cf_reals Z))))
+  (U : AbelianGroup) (mU : (Pi (c : rel (ring (cf_reals Z))) (x : el U) -> el U)) (vU : VectorSpaceLaws (cf_reals Z) U (c. x. mU c x)) (eU : (Pi (x : el U) -> Derivatives (cf_reals Z)))
+  (pU : (Pi (n : Nat) -> SizeOn (cf_reals Z) U mU)) (sU : IsSchwartzLine (cf_reals Z) U mU eU pU)
+  (TU D : (Pi (y : el U) -> el U)) (mt : IsMultiplication (cf_reals Z) U mU eU pU (timeChain (cf_reals Z) (rzero (ring (cf_reals Z)))) TU) (dU : IsDifferentiation (cf_reals Z) U mU eU D)
+  (Co Si : (Pi (t : rel (ring (cf_reals Z))) -> rel (ring (cf_reals Z)))) (cs : IsCosineSine (cf_reals Z) Co Si) (h : rel (ring (cf_reals Z))) (qt : IsQuarterTurn (cf_reals Z) Co h)
+  (C S : (Pi (x : el U) -> el U)) (wC : IsTransformWith (cf_reals Z) U mU eU Co C) (wS : IsTransformWith (cf_reals Z) U mU eU Si S)
+  (n : Nat) (V : AbelianGroup) (m : (Pi (c : rel (ring (cf_reals Z))) (x : el V) -> el V)) (vl : VectorSpaceLaws (cf_reals Z) V (c. x. m c x))
+  (ev : (Pi (x : el V) -> WordValues (cf_reals Z) (Coordinates (cf_reals Z) n) Nat)) (p : (Pi (n : Nat) -> SizeOn (cf_reals Z) V m))
+  (ss : IsSchwartzSpaceOn (cf_reals Z) (normedPower (cf_reals Z) n) Nat (axes (cf_reals Z) n) V m ev p)
+  (d : (Pi (i : Nat) (x : el V) -> el V)) (dd : AreDerivativesBy (cf_reals Z) (normedPower (cf_reals Z) n) Nat (axes (cf_reals Z) n) V m ev d) (T : (Pi (i : Nat) (x : el V) -> el V))
+  (pw : (Forall (i : Nat) -> IsProductWith (cf_reals Z) (normedPower (cf_reals Z) n) Nat (axes (cf_reals Z) n) V m ev (coordinateMap (cf_reals Z) n i) (T i)))
+  (I : (Pi (q : NumFun (cf_reals Z) (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (v : GivesLineValues (cf_reals Z) I) (ci : CountableChoice (Pi (n : Nat) -> NumFun (cf_reals Z) (rel (ring (cf_reals Z)))))
+  (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) n)))))) (un : UniqueChoice Nat (rel (ring (cf_reals Z))))
+  (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower (cf_reals Z) n))) (rel (ring (cf_reals Z)))))
+  (B : (Pi (x y : el V) -> rel (ring (cf_reals Z)))) (hb : IsSpaceProduct (cf_reals Z) (normedPower (cf_reals Z) n) V ev (powerIntegral (cf_reals Z) I n) B)
+  (P Q : (Pi (s : (Sigma (x : el V) * el V)) -> (Sigma (x : el V) * el V))) (fo : IsFourierTransformOn (cf_reals Z) n V ev U eU C S P Q)
+  (uu : UniqueChoice (Sigma (x : el U) * el U) (rel (ring (cf_reals Z)))) 
+  (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z))))
+  (jp : (HasRealParts Z rpart ipart join)) (full : (Forall (s t : (rel (ring (cf_reals Z)))) -> Id (rel (ring (cf_reals Z))) (ipart (join s t)) t))
+  (G : AbelianGroup) (mG : Scaling (additive (cf_ring Z)) G) (BG : Form G (additive (cf_ring Z)))
+  (QG : Map G (additive (ring (cf_reals Z)))) (R : (Pi (f : ComplexFun Z (el (vecs (normedPower (cf_reals Z) n)))) (v : el G) -> prop))
+  (sL : IsL2Space Z (el (vecs (normedPower (cf_reals Z) n))) (fn (g : NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) n)))) => IsBump (cf_reals Z) (normedPower (cf_reals Z) n) g) (powerIntegral (cf_reals Z) I n) rpart ipart G mG BG QG R)
+  (sl : SpaceLaws Z G mG BG QG) (hE : (HilbertSpace (mkInnerProductSpace Z G mG BG QG sl))) (k : rel (ring (cf_reals Z)))
+  (A : (Pi (c : Coordinates (cf_reals Z) n) (x : el V) -> el V)) (sh : AreShifts (cf_reals Z) (normedPower (cf_reals Z) n) Nat V ev A)
+  (F W : Map G G) ;
+open normed_signs (cf_reals Z) ;
+let K := (cf_reals Z) ;
+let Power := (normedPower K n) ;
+let X := (el (vecs Power)) ;
+let Space := (mkInnerProductSpace Z G mG BG QG sl) ;
+let Bumps := (fn (f : (NumFun K X)) => IsBump K Power f) ;
+# See the head of the file.
+Schema fourier_turns_translations (uF : IsUnitaryBetween Space (overOwn Space) F W) (hF : IsFourierOperator Z X join V m (elementValues K Power V ev) P G R k F) :
+    TurnsTranslations em Z rpart ipart join jp n I v (cn n) un (ux n) G mG BG QG R sL sl hE F Co Si :=
+  (fn (b : X) (Y : (Map G G)) (y : (MapsVectors (ComplexFun Z X) (IsL2 Z X Bumps (powerIntegral K I n) rpart ipart) G R (pullBy Z X (fn (t : X) => gadd (vecs Power) t b)) Y)) (x : (el G)) =>
+    (shift_on_space_multiplies em Z (fst hE) cc us uo ud U mU vU eU pU sU TU D mt dU Co Si cs h qt C S wC wS n V m vl ev p ss d dd T pw I v ci cn un ux B hb P Q fo uu rpart ipart join jp full (power_l2_laws em Z (fst hE) rpart ipart join jp I v n (cn n) un (ux n)) G mG BG QG R sL sl k A sh (gneg (vecs Power) b) F W Y uF hF (both
+      (transport X (c. (MapsVectors (ComplexFun Z X) (IsL2 Z X Bumps (powerIntegral K I n) rpart ipart) G R (pullBy Z X (fn (t : X) => gadd (vecs Power) t c)) Y)) b (gneg (vecs Power) (gneg (vecs Power) b)) (eq_sym (group_neg_neg (vecs Power) b)) y)
+      (both (one_translation_linear em Z (fst hE) rpart ipart join jp Power (powerIntegral K I n) (power_simple_integral em Z (fst hE) rpart ipart join jp I v n) (power_translated em K (fst hE) I v n) (cn n) un (ux n) G mG BG QG R sL sl (power_l2_laws em Z (fst hE) rpart ipart join jp I v n (cn n) un (ux n)) b Y y) (one_translation_unitary em Z (fst hE) rpart ipart join jp Power (powerIntegral K I n) (power_simple_integral em Z (fst hE) rpart ipart join jp I v n) (power_translated em K (fst hE) I v n) (cn n) un (ux n) G mG BG QG R sL sl (power_l2_laws em Z (fst hE) rpart ipart join jp I v n (cn n) un (ux n)) b Y y))) x)) ;
+End ;

@@ -7,7 +7,8 @@
 #
 # How to read the names:
 #   quarterSquares c r    (c(0)^2 + ... + c(r - 1)^2)/4
-#   HasWaves F W' c U     F U(j)(h) x is the product of the wave W'(j)(h) with F x
+#   heat_operator_seen    T(t) x = x - t z + o(t), if and only if F z = V F x
+#   heat_seen_multiplies  F T(t) x = e^(-t V) F x
 # Proof: no integral over the time is computed. On the functions u = max(0, N - V) g the waves have the second derivative -c(j)^2 u (waves_twice.obt), so the
 # heat semigroup has the slope -V u there, and these slopes determine a semigroup (generator_on_cuts.obt).
 use "waves_twice.obt" ;
