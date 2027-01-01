@@ -3,7 +3,8 @@
 # ((1 - s) |x| + s |y| + c n) g_(p + r)(x - y) with s = p/(p + r) and c = (h + (p + r)/(2h))/2 for any h > 0, for example c = h if h^2 = (p + r)/2. Here |z| = |z_1| + ... + |z_n|.
 # From chapter 5 of the author's thesis on Schroedinger operators (#19). Here g_t is the heat kernel in closed form of gauss_kernel.obt.
 #
-#   heat_bridge    the statement above
+#   heat_bridge        the statement above
+#   heat_bridge_root   the same with h in place of c, if h^2 >= 2 p r/(p + r), which is the exact variance; this is smaller than c, when p or r is small
 #
 # Proof: bridge_moments (bridge_moment.obt) on the line with the rates 1/(4p) and 1/(4r), and power_moment (shifted_moment.obt) for K^n.
 use "bridge_moment.obt";
@@ -71,6 +72,18 @@ Schema inverse_total_below : inv (total + total) <= half * T :=
             (eq_trans Scalar (total * T) (half * (total * T) + half * (total * T)) ((total + total) * (half * T)) (eq_sym Scalar (half * (total * T) + half * (total * T)) (total * T) (fhalf_sum K (total * T))) (calc half * (total * T) + half * (total * T) = (total + total) * (half * T) by algebra)))
           (fle_add_both K 1 1 0 spare (fle_refl K 1) (spare_nonneg K p r p0 r0))))))
     (fadd_pos_right K total total (fst (total_positive K p r p0 r0)) (total_positive K p r p0 r0))) ;
+# The variance of the bridge: 1/(2 (1/(4p) + 1/(4r))) = 2 p r/(p + r).
+Schema total_undone : (total + total) * ((p * r + p * r) * X) = 1 :=
+  (eq_trans Scalar ((total + total) * ((p * r + p * r) * X)) ((1 + 1) * (1 + 1) * q4 * ((p * P) * (r * X) + (r * R) * (p * X))) 1 (calc ((P * q4 + R * q4) + (P * q4 + R * q4)) * ((p * r + p * r) * X) = (1 + 1) * (1 + 1) * q4 * ((p * P) * (r * X) + (r * R) * (p * X)) by algebra)
+    (eq_trans Scalar ((1 + 1) * (1 + 1) * q4 * ((p * P) * (r * X) + (r * R) * (p * X))) (1 * (1 * (r * X) + 1 * (p * X))) 1 (eq_map2 Scalar Scalar Scalar (a. b. a * b) ((1 + 1) * (1 + 1) * q4) 1 ((p * P) * (r * X) + (r * R) * (p * X)) (1 * (r * X) + 1 * (p * X)) (quarter_undone K p r p0 r0) (eq_map2 Scalar Scalar Scalar (a. b. a * (r * X) + b * (p * X)) (p * P) 1 (r * R) 1 (first_undone K p r p0 r0) (second_undone K p r p0 r0)))
+      (eq_trans Scalar (1 * (1 * (r * X) + 1 * (p * X))) ((p + r) * X) 1 (calc 1 * (1 * (r * X) + 1 * (p * X)) = (p + r) * X by algebra) (both_undone K p r p0 r0)))) ;
+Schema twice_total_positive : 0 < total + total := (fadd_pos_right K total total (fst (total_positive K p r p0 r0)) (total_positive K p r p0 r0)) ;
+Schema inverse_total_is : inv (total + total) = (p * r + p * r) * X :=
+  (eq_trans Scalar (inv (total + total)) (inv (total + total) * ((total + total) * ((p * r + p * r) * X))) ((p * r + p * r) * X) (eq_trans Scalar (inv (total + total)) (inv (total + total) * 1) (inv (total + total) * ((total + total) * ((p * r + p * r) * X))) (calc inv (total + total) = inv (total + total) * 1 by algebra) (eq_map Scalar Scalar (z. inv (total + total) * z) 1 ((total + total) * ((p * r + p * r) * X)) (eq_sym Scalar ((total + total) * ((p * r + p * r) * X)) 1 (total_undone K p r p0 r0))))
+    (undone_factor K (total + total) ((p * r + p * r) * X) (fpos_ne_zero K (total + total) (twice_total_positive K p r p0 r0)))) ;
+# (h + v/h)/2 <= h, if the variance v is at most h^2
+Schema spread_of_root (h : Scalar) (h0 : 0 < h) (l : (p * r + p * r) * X <= h * h) : half * h + half * (inv h * inv (total + total)) <= h :=
+  (fle_trans (fle_add_both (fle_refl (half * h)) (fmul_le (fst (fhalf_pos K)) (fle_trans (fmul_le (fst (finv_pos h0)) (fle_trans (fle_of_eq (inverse_total_is K p r p0 r0)) l)) (fle_of_eq (undone_factor K h h (fpos_ne_zero K h h0)))))) (fle_of_eq (fhalf_sum h))) ;
 Schema spread_below (h : Scalar) (h0 : 0 < h) : half * h + half * (inv h * inv (total + total)) <= half * h + half * (inv h * (half * T)) :=
   (fle_add_both K (half * h) (half * h) (half * (inv h * inv (total + total))) (half * (inv h * (half * T))) (fle_refl K (half * h)) (fmul_le K (inv h * inv (total + total)) (inv h * (half * T)) half (fst (fhalf_pos K)) (fmul_le K (inv (total + total)) (half * T) (inv h) (fst (finv_pos K h h0)) (inverse_total_below K p r p0 r0)))) ;
 End ;
@@ -97,8 +110,12 @@ Schema line_bridge : HasShiftedMoments K Line I (gauss p) (gauss r) (gauss (p + 
   (transport Scalar (z. HasShiftedMoments K Line I (gauss p) (gauss r) (gaussWeight K d (a (p + r)) z) (1 - s) s (half * h + half * (inv h * inv ((heatRate K p + heatRate K r) + (heatRate K p + heatRate K r))))) (s * heatRate K p) (heatRate K (p + r)) (share_of_first K p r p0 r0)
     (exists_elim (D. jD. (bridge_moments em K complete d i I v cc un uc cp uq up (heatRate K p) (heatRate K r) s (a p) (a r) D (a (p + r)) (heat_rate_positive K p p0) (heat_rate_positive K r r0) (time_share_positive K p r p0 r0) (share_below_one K p r p0 r0) (share_of_rates K p r p0 r0) (ja p p0) (ja r r0) jD (first_share_total em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0) h h0))
       (bell_integrable em K complete d i I v cc un uc (heatRate K p + heatRate K r) (total_positive K p r p0 r0)))) ;
-Schema heat_bridge (n : Nat) : HasShiftedMoments K (normedPower K n) (powerIntegral K I n) (powerWeight K (gauss p) n) (powerWeight K (gauss r) n) (powerWeight K (gauss (p + r)) n) (1 - s) s (spread * fnat K n) :=
-  (power_moment em K complete I (line_integral_laws em K complete I v) un (gauss p) (gauss r) (gauss (p + r)) (1 - s) s spread
-    (shifted_moments_weaker em K complete Line I (line_integral_laws em K complete I v) (gauss p) (gauss r) (gauss (p + r)) (fn (y : Scalar) => (later_gauss_nonneg em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0 y)) (1 - s) s (half * h + half * (inv h * inv ((heatRate K p + heatRate K r) + (heatRate K p + heatRate K r)))) spread (spread_below K p r p0 r0 h h0) (line_bridge em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0))
+Schema heat_bridge_below (c1 : Scalar) (l1 : half * h + half * (inv h * inv ((heatRate K p + heatRate K r) + (heatRate K p + heatRate K r))) <= c1) (n : Nat) : HasShiftedMoments K (normedPower K n) (powerIntegral K I n) (powerWeight K (gauss p) n) (powerWeight K (gauss r) n) (powerWeight K (gauss (p + r)) n) (1 - s) s (c1 * fnat K n) :=
+  (power_moment em K complete I (line_integral_laws em K complete I v) un (gauss p) (gauss r) (gauss (p + r)) (1 - s) s c1
+    (shifted_moments_weaker em K complete Line I (line_integral_laws em K complete I v) (gauss p) (gauss r) (gauss (p + r)) (fn (y : Scalar) => (later_gauss_nonneg em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0 y)) (1 - s) s (half * h + half * (inv h * inv ((heatRate K p + heatRate K r) + (heatRate K p + heatRate K r)))) c1 l1 (line_bridge em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0))
     (fn (y : Scalar) => (later_gauss_nonneg em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0 y)) cn ux n) ;
+Schema heat_bridge (n : Nat) : HasShiftedMoments K (normedPower K n) (powerIntegral K I n) (powerWeight K (gauss p) n) (powerWeight K (gauss r) n) (powerWeight K (gauss (p + r)) n) (1 - s) s (spread * fnat K n) :=
+  (heat_bridge_below em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0 spread (spread_below K p r p0 r0 h h0) n) ;
+Schema heat_bridge_root (l : (p * r + p * r) * inv (p + r) <= h * h) (n : Nat) : HasShiftedMoments K (normedPower K n) (powerIntegral K I n) (powerWeight K (gauss p) n) (powerWeight K (gauss r) n) (powerWeight K (gauss (p + r)) n) (1 - s) s (h * fnat K n) :=
+  (heat_bridge_below em K complete d i I v cc un uc cp uq up cn ux a ja p r p0 r0 h h0 h (spread_of_root K p r p0 r0 h h0 l) n) ;
 End ;
