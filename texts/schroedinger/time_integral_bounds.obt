@@ -45,11 +45,11 @@ Schema growing_time_integral (q : (Pi (t : Scalar) -> Scalar)) (k : ContinuousLa
     ((power_absorbed em complete i n) hc (slow_rate_positive em complete v cc un uc i c0))) ;
 # two functions with the same values for t > 0
 Schema time_integral_rewritten (q p : (Pi (t : Scalar) -> Scalar)) (e : (Forall (t : Scalar) (t0 : 0 < t) -> q t = p t)) (g : Scalar) (j : IsTimeIntegral K I d c q g) : IsTimeIntegral K I d c p g :=
-  (integral_is_same_outside em K complete Scalar Bump I laws (fn (s : Scalar) => s = 0) (origin_is_null em complete v) (overTimes K d c q) (g + g) j (overTimes K d c p)
-    (fn (s : Scalar) (n : Not (s = 0)) => eq_map (z. d (|c * s|) * z) (e (|s|) (size_above_zero em K complete I v cc un uc d i c c0 s n)))) ;
+  (integral_is_same_outside em complete laws (origin_is_null em complete v) j
+    (fn (s : Scalar) (n : Not (s = 0)) => eq_map (z. d (|c * s|) * z) (e (|s|) (size_above_zero em complete v cc un uc i c0 n)))) ;
 Schema time_integral_scaled (q : (Pi (t : Scalar) -> Scalar)) (g : Scalar) (j : IsTimeIntegral K I d 1 q g) : IsTimeIntegral K I d c (fn (t : Scalar) => q (c * t)) (inv c * g) :=
   (transport (z. IntegralIs K Scalar Bump I (overTimes K d c (fn (t : Scalar) => q (c * t))) z) (calc inv c * (g + g) = inv c * g + inv c * g by algebra)
-    (integral_is_same em complete laws (line_integral_scaled em K complete I v c c0 (overTimes K d 1 q) (g + g) j)
+    (integral_is_same em complete laws (line_integral_scaled em complete v c0 j)
       (fn (s : Scalar) => eq_map2 (x. y. d x * q y) (eq_map (z. |z|) (calc 1 * (c * s) = c * s by algebra)) (rate_size em complete v cc un uc i c0 s (fst c0))))) ;
 let R n := (psum K (fn (i : Nat) => 1) n + 1) ;
 let shortened q n := (fn (s : Scalar) => (overTimes K d c q) s * plateau K (fieldNormed K) (psum K (fn (i : Nat) => 1) n) s) ;
@@ -65,7 +65,7 @@ Schema cut_and_rest (n : Nat) (t : Scalar) (t0 : 0 <= t) : Both (0 <= d (c * t) 
     (transport (z. Both (0 <= d (c * t) * q t - z * plateau K Line (psum K (fn (i : Nat) => 1) n) t) (d (c * t) * q t - z * plateau K Line (psum K (fn (i : Nat) => 1) n) t <= C)) (eq_sym e)
       (part_below_whole em complete v cc un uc i c0 (fmul_nonneg (decay_nonneg i r0) (q0 t t0))
         (calc d (c * t) * q t <= 1 * q t by fmul_le_right (q0 t t0) (decay_le_one i r0) = q t by algebra <= |q t| by fle_abs <= C by b t t0)
-        (plateau_nonneg K Line (psum K (fn (i : Nat) => 1) n) t) (plateau_le_one K Line (psum K (fn (i : Nat) => 1) n) t))))
+        plateau_nonneg plateau_le_one)))
     (overtimes_later em complete i c0 qc C0 b t0) (fmul_nonneg (fst c0) t0)) ;
 Schema cut_part_below (n : Nat) (x : Scalar) (j : IsCurveIntegral K Line (shortened q n) 0 (R n + 1) x) : x <= B :=
   ((fn (r0 : 0 <= R n + 1) => (exists_elim (y. h. (fle_trans
@@ -76,7 +76,7 @@ Schema cut_total_below (n : Nat) (z : Scalar) (j : IntegralIs K Scalar Bump I (s
       (fle_add_both (cut_part_below em complete v cc un uc i c0 qc C0 b q0 parts (snd h)) (cut_part_below em complete v cc un uc i c0 qc C0 b q0 parts (snd h)))))
     (cut_half_value em complete v cc un uc i c0 qc C0 b n)) ;
 Schema cut_value_nonneg (n : Nat) (s : Scalar) : 0 <= (shortened q n) s :=
-  (fmul_nonneg (fmul_nonneg (decay_nonneg i (fabs_nonneg (c * s))) (q0 (|s|) (fabs_nonneg s))) (plateau_nonneg K Line (psum K (fn (i : Nat) => 1) n) s)) ;
+  (fmul_nonneg (fmul_nonneg (decay_nonneg i (fabs_nonneg (c * s))) (q0 (|s|) (fabs_nonneg s))) plateau_nonneg) ;
 Schema bounded_time_integral_at_most (g : Scalar) (j : IsTimeIntegral K I d c q g) : g <= B :=
   (exists_elim (J. a. (exists_elim (H. h. (exists_elim (G. l.
         (doubles_ordered em complete v cc un uc i c0 (fle_trans (fle_abs (g + g)) (transport (z. |z| <= B + B) (integral_determined em complete laws (fst l) j)
@@ -122,7 +122,7 @@ Schema time_integral_at_most (q : (Pi (t : Scalar) -> Scalar)) (qc : IsContinuou
           (bounded_time_integral_at_most em complete v cc un uc i hc0 sc (fabs_nonneg (A * C)) sb
             (fn (t : Scalar) (t0 : 0 <= t) => fmul_nonneg (decay_nonneg i (fabs_nonneg (hc * t))) (q0 t t0))
             (fn (T : Scalar) (T0 : 0 <= T) => exists_elim (x. p. exists_intro x (both (curve_integral_same em (fn (t : Scalar) (t0 : 0 <= t) (l : t <= T) => slow_twice em complete v cc un uc i c0 q t0) (fst p)) (snd p))) (parts T T0)) j')))
-        (time_integral_exists em complete v cc un uc i hc0 (fn (t : Scalar) (t0 : 0 < t) => (later_from_sizes em K complete I v cc un uc d i c c0 (slow q) sc) t t0) (fn (t : Scalar) (t0 : 0 < t) => sb t (fst t0)))))
+        (time_integral_exists em complete v cc un uc i hc0 (fn (t : Scalar) (t0 : 0 < t) => (later_from_sizes em complete v cc un uc i c0 sc) t t0) (fn (t : Scalar) (t0 : 0 < t) => sb t (fst t0)))))
       (fn (t : Scalar) (t0 : 0 <= t) => fle_trans (slow_bounded em complete v cc un uc i c0 h A0 t0 (b t t0)) fle_abs))
       (slow_even_continuous em complete v cc un uc i c0 qc))
     (slow_rate_positive em complete v cc un uc i c0)))

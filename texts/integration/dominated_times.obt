@@ -30,31 +30,31 @@ Section (h H : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (h0 : (Foral
   (mH : IsMeasurable K (XYPairs (rel (ring K)) (el (vecs F))) (fn (f : NumFun K (XYPairs (rel (ring K)) (el (vecs F)))) => (IsBump K (normedProduct K (fieldNormed K) F) f)) (fn (f : NumFun K (XYPairs (rel (ring K)) (el (vecs F)))) => (iterated K (rel (ring K)) (el (vecs F)) I J f)) (laterPairs K F d k H))
   (a : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (j : (Forall (t : (rel (ring K))) (t0 : 0 < t) -> IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (H t) (a t)))
   (g : (rel (ring K))) (o : IsTimeIntegral K I d k a g) (l : (Forall (t : (rel (ring K))) (t0 : 0 < t) (y : (el (vecs F))) -> d (c * t) * (h t) y <= d (k * t) * (H t) y)) ;
-Schema rate_of_size (r s : Scalar) (r0 : 0 < r) : |r * s| = r * |s| := (size_of_product em K complete I v d r s (fst r0)) ;
+Schema rate_of_size (r s : Scalar) (r0 : 0 < r) : |r * s| = r * |s| := (size_of_product em complete v d (fst r0)) ;
 Schema major_pairs_total : IntegralIs K Pt Bump2 I2 (laterPairs K F d k H) (g + g) :=
-  (exists_elim (R. q. (transport (z. IntegralIs K Pt Bump2 I2 (laterPairs K F d k H) z) (time_total em K complete F I v J T up uq cp cl un ux uf d i k k0 H H0 mH a j g o R (fst (snd q))) (fst q)))
-    (tonelli_line em complete up uq laws (line_integrates v) T cp un ux mH (time_finite em K complete F I v J T up uq cp cl un ux uf d i k k0 H H0 mH a j g o))) ;
+  (exists_elim (R. q. (transport (z. IntegralIs K Pt Bump2 I2 (laterPairs K F d k H) z) (time_total em complete v T up uq cp cl un ux uf i k0 H0 mH j o (fst (snd q))) (fst q)))
+    (tonelli_line em complete up uq laws (line_integrates v) T cp un ux mH (time_finite em complete v T up uq cp cl un ux uf i k0 H0 mH j o))) ;
 Schema pairs_below (p : Pt) (n : Not (fst p = 0)) : |(laterPairs K F d c h) p| <= (laterPairs K F d k H) p :=
   ((fn (s0 : 0 < |fst p|) => (calc |d (|c * fst p|) * (h (|fst p|)) (snd p)| = d (|c * fst p|) * (h (|fst p|)) (snd p) by fabs_of_nonneg (fmul_nonneg (decay_nonneg i (fabs_nonneg (c * fst p))) (h0 (|fst p|) s0 (snd p)))
-      = d (c * |fst p|) * (h (|fst p|)) (snd p) by rate_of_size em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l c (fst p) c0
+      = d (c * |fst p|) * (h (|fst p|)) (snd p) by rate_of_size em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l c0
       <= d (k * |fst p|) * (H (|fst p|)) (snd p) by l (|fst p|) s0 (snd p)
-      = d (|k * fst p|) * (H (|fst p|)) (snd p) by sym rate_of_size em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l k (fst p) k0))
-    (size_above_zero em K complete I v cl un ux d i c c0 (fst p) n)) ;
+      = d (|k * fst p|) * (H (|fst p|)) (snd p) by sym rate_of_size em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l k0))
+    (size_above_zero em complete v cl un ux i c0 n)) ;
 Schema minor_pairs_total : (Exists (R : Scalar) * Both (IntegralIs K Pt Bump2 I2 (laterPairs K F d c h) R) (R <= g + g)) :=
-  (exists_elim (R. q. exists_intro R (both q (integral_is_monotone_outside em K complete Pt Bump2 I2 w2 Strip (strip_is_null em K complete F I v J T uq cp un ux h) (laterPairs K F d c h) R q (laterPairs K F d k H) (g + g)
-      (major_pairs_total em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l)
-      (fn (p : Pt) (n : Not (fst p = 0)) => fle_trans (fle_abs ((laterPairs K F d c h) p)) (pairs_below em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l p n)))))
-    (measurable_is_integrable em K complete Pt Bump2 I2 w2 Strip (strip_is_null em K complete F I v J T uq cp un ux h) (laterPairs K F d c h) mh (laterPairs K F d k H)
-      (exists_intro (g + g) (major_pairs_total em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l))
-      (fn (p : Pt) (n : Not (fst p = 0)) => pairs_below em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l p n))) ;
+  (exists_elim (R. q. exists_intro R (both q (integral_is_monotone_outside em K complete Pt Bump2 I2 w2 Strip (strip_is_null em complete v T uq cp un ux h) (laterPairs K F d c h) R q (laterPairs K F d k H) (g + g)
+      (major_pairs_total em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l)
+      (fn (p : Pt) (n : Not (fst p = 0)) => fle_trans (fle_abs ((laterPairs K F d c h) p)) (pairs_below em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l n)))))
+    (measurable_is_integrable em K complete Pt Bump2 I2 w2 Strip (strip_is_null em complete v T uq cp un ux h) (laterPairs K F d c h) mh (laterPairs K F d k H)
+      (exists_intro (g + g) (major_pairs_total em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l))
+      (fn (p : Pt) (n : Not (fst p = 0)) => pairs_below em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l n))) ;
 Schema dominated_with_time : (Exists (A : NumFun K (Vec F)) (R : Scalar) * Both (Both (IntegralIs K (Vec F) BumpF J A R) (R <= g))
     (Exists (N : (Pi (y : Vec F) -> prop)) * Both (IsNull K (Vec F) BumpF J N) (Forall (y : Vec F) (n : Not (N y)) -> IsTimeIntegral K I d c (fn (t : Scalar) => (h t) y) (A y)))) :=
   (exists_elim (R. q. (exists_elim (b. u. (exists_elim (N. m. (exists_intro (fn (y : Vec F) => half * b y) (exists_intro (half * R) (both
-          (both (integral_is_multiple em complete T half ((snd (snd (fubini_line em K complete F up uq I laws (line_integrates v) J T (laterPairs K F d c h) R (fst q)))) b (fst u)))
+          (both (integral_is_multiple em complete T half ((snd (snd (fubini_line em complete up uq laws (line_integrates v) T (fst q)))) b (fst u)))
             (fle_eq refl (fhalf_double g) (fmul_le (fst (fhalf_pos K)) (snd q))))
           (exists_intro N (both (fst m) (fn (y : Vec F) (n : Not (N y)) => (transport (z. IntegralIs K Scalar Bump I (overTimes K d c (fn (t : Scalar) => (h t) y)) z) (eq_sym (fhalf_sum (b y))) ((snd u) y ((snd m) y n)))))))))
-        ) (fst (snd (fubini_line em K complete F up uq I laws (line_integrates v) J T (laterPairs K F d c h) R (fst q))))))
+        ) (fst (snd (fubini_line em complete up uq laws (line_integrates v) T (fst q))))))
       (slice_integral_function em complete laws uf (swapped K Scalar (Vec F) (laterPairs K F d c h))))) 
-    (minor_pairs_total em K complete F I v J T up uq cp cl un ux uf d i c k c0 k0 h H h0 mh H0 mH a j g o l)) ;
+    (minor_pairs_total em complete v T up uq cp cl un ux uf i c0 k0 h0 mh H0 mH j o l)) ;
 End ;
 End ;

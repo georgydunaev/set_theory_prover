@@ -60,13 +60,13 @@ Section (S : (Pi (t : (rel (ring (cf_reals Z)))) -> (Map G G))) (kk : (Pi (t : (
 let gauss t := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) r) ;
 Schema reduced_kernel_inside (t : Scalar) (t0 : 0 < t) (z : X) : Both (dm t * (gauss t) z <= rpart (kernelOf Z X G B kk t (gzero (vecs F)) z)) (rpart (kernelOf Z X G B kk t (gzero (vecs F)) z) <= inv (dm t) * (gauss t) z) :=
   (transport (y. Both (dm t * y <= rpart (kernelOf Z X G B kk t (gzero (vecs F)) z)) (rpart (kernelOf Z X G B kk t (gzero (vecs F)) z) <= inv (dm t) * y))
-    (gauss_opposite_at K d i (a t) (heatRate K t) (fst (heat_rate_positive t0)) r z)
-    (gaussian_bounds Z F rpart G B V rho dm kk (fn (t : Scalar) => gauss t) (snd (snd (snd (snd (snd pk))))) (fn (t : Scalar) (t0 : 0 < t) (x y : X) => (heat_kernel_value em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows t t0 x y)) t t0 (gzero (vecs F)) z)) ;
+    (gauss_opposite_at i (a t) (fst (heat_rate_positive t0)) z)
+    (gaussian_bounds Z F rpart G B V rho dm kk (fn (t : Scalar) => gauss t) (snd (snd (snd (snd (snd pk))))) (fn (t : Scalar) (t0 : 0 < t) (x y : X) => (heat_kernel_value em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows t0)) t t0 (gzero (vecs F)) z)) ;
 Schema reduced_kernel_has_bounds (L : NumFun K (Vec (normedPower K r))) (len : IsEuclideanLength K r L) (joint : (Forall (t1 : Scalar) (p0 : 0 < t1) (x1 y1 : (Vec F)) (e : Scalar) (e0 : 0 < e) -> (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (x y : (Vec F)) (h1 : |t - t1| < c) (h2 : |x -_F x1|_F < c) (h3 : |y -_F y1|_F < c) -> |rpart (kernelOf Z (el (vecs F)) G B kk t x y) - rpart (kernelOf Z (el (vecs F)) G B kk t1 x1 y1)| <= e)))) :
   HasHeatBounds em K complete d i J v cl un ux cns uxs a ja r L len M dm im (fn (t : Scalar) (z : X) => rpart (kernelOf Z X G B kk t (gzero (vecs F)) z)) :=
   (both (fn (t1 : Scalar) (p0 : 0 < t1) (y1 : X) (e : Scalar) (e0 : 0 < e) => exists_elim (c. k. exists_intro c (both (fst k) (fn (t : Scalar) (y : X) (l : |t - t1| < c) (o : |y -_F y1|_F < c) =>
         (snd k) t (gzero (vecs F)) y l (fle_lt_trans (fle_of_eq self_distance) (fst k)) o))) (joint t1 p0 (gzero (vecs F)) y1 e e0))
-    (fn (t : Scalar) (t0 : 0 < t) (z : X) => reduced_kernel_inside em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows uv M dm im ck ukk uf cn cv uvc S kk pk t t0 z)) ;
+    (fn (t : Scalar) (t0 : 0 < t) (z : X) => reduced_kernel_inside em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows uv im ck ukk uf cn cv uvc pk t0)) ;
 End ;
 End ;
 
@@ -122,21 +122,21 @@ let b12 := (L1 * (C1 * dist z2 z1)) ;
 Schema reduced_kernels_near (t : Scalar) (t0 : 0 < t) (z : X) : |reduced' t z - reduced t z| <= inv (dm t) * (b12 * ((t * (1 + half * L z) + cr * (t * rt t)) * (gauss t) z)) :=
   (fle_trans (euclidean_kernel_lipschitz em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' e ro0 rr pz pw L0 lv la c0 ip t0 (fmul_nonneg (fst (ir half (fst (fhalf_pos K)))) (fst (ir t (fst t0))))
       (eq_trans (calc (rt half * rt t) * (rt half * rt t) = (rt half * rt half) * (rt t * rt t) by algebra) (eq_map2 (x. y. x * y) (snd (ir half (fst (fhalf_pos K)))) (snd (ir t (fst t0))))) z)
-    (fle_of_eq (eq_trans (eq_map (y. inv (dm t) * ((b12 * (t * (1 + half * L z) + ro * (half * (t * ((rt half * rt t) * h8))))) * y)) (gauss_opposite_at K d i (a t) (heatRate K t) (fst (heat_rate_positive t0)) r z))
-      (near_regathered K (inv (dm t)) b12 t (1 + half * L z) ro half (rt half) (rt t) h8 ((gauss t) z))))) ;
+    (fle_of_eq (eq_trans (eq_map (y. inv (dm t) * ((b12 * (t * (1 + half * L z) + ro * (half * (t * ((rt half * rt t) * h8))))) * y)) (gauss_opposite_at i (a t) (fst (heat_rate_positive t0)) z))
+      near_regathered))) ;
 Section (g : (rel (ring K))) (g0 : 0 < g) (ub : HasHeatBounds em K complete d i J v cl un ux cns uxs a ja r L e M dm im (fn (t : Scalar) (z : X) => reduced t z)) (ub' : HasHeatBounds em K complete d i J v cl un ux cns uxs a ja r L e M dm im (fn (t : Scalar) (z : X) => reduced' t z))
   (A : (rel (ring K))) (jA : IntegralIs K (rel (ring K)) (fn (f : NumFun K (rel (ring K))) => (IsBump K (fieldNormed K) f)) J (fn (y : (rel (ring K))) => d (y * y)) A) (D2 : (rel (ring K))) (D0 : 0 < D2) (DD : D2 * D2 = fnat K r + fnat K r) (h80 : 0 <= h8) ;
 Schema green_function_gap (z : X) (y y' total : Scalar) (j : IsTimeIntegral K J d (g * g) (fn (t : Scalar) => dm (|t|) * reduced t z) y) (j' : IsTimeIntegral K J d (g * g) (fn (t : Scalar) => dm (|t|) * reduced' t z) y')
     (o : IsTimeIntegral K J d (g * g) (fn (t : Scalar) => (t * (1 + half * L z) + cr * (t * rt t)) * (gauss t) z) total) : |y' - y| <= b12 * total :=
-  (resolvent_gap_at_point em K complete d i J v cl un ux cns uxs a ja r L e M dm im rt ir g g0 (fn (t : Scalar) (z : X) => reduced t z) (fn (t : Scalar) (z : X) => reduced' t z) ub ub' A jA D2 b12 cr D0 DD c0 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg (fst (ir half (fst (fhalf_pos K)))) h80)))
-    (fn (t : Scalar) (t0 : 0 < t) (z : X) => reduced_kernels_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' e ro0 rr pz pw L0 lv la ir ip c0 t0 z) z y y' total j j' o) ;
+  (resolvent_gap_at_point ir g0 ub ub' jA D0 DD c0 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg (fst (ir half (fst (fhalf_pos K)))) h80)))
+    (fn (t : Scalar) (t0 : 0 < t) (z : X) => reduced_kernels_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' e ro0 rr pz pw L0 lv la ir ip c0 t0 z) j j' o) ;
 Schema green_function_gap_sum (up2 : UniqueChoice (XYPairs (rel (ring K)) (el (vecs (normedPower K r)))) (rel (ring K))) (cp2 : CountableChoice (Pi (i : Nat) -> NumFun K (XYPairs (rel (ring K)) (el (vecs (normedPower K r))))))
     (G1 G2 : NumFun K X) (N0 : (Pi (y : X) -> prop)) (n0 : IsNull K X Bump Whole N0) (j : (Forall (z : X) (o : Not (N0 z)) -> IsTimeIntegral K J d (g * g) (fn (t : Scalar) => dm (|t|) * reduced t z) (G1 z)))
     (j' : (Forall (z : X) (o : Not (N0 z)) -> IsTimeIntegral K J d (g * g) (fn (t : Scalar) => dm (|t|) * reduced' t z) (G2 z))) (y y' : Scalar) (o : IntegralIs K X Bump Whole G1 y) (o' : IntegralIs K X Bump Whole G2 y') :
   (Exists (x : Scalar) * Both (IntegralIs K X Bump Whole (fn (z : X) => |G2 z - G1 z|) x)
     (x <= b12 * (inv (g * g) * inv (g * g) + (cr + half * D2) * (inv ((g * g) * g) * (inv (g * g) * ((1 + half) * (half * A))))))) :=
-  (resolvent_gap_sum em K complete d i J v cl un ux cns uxs a ja r L e M dm im rt ir g g0 (fn (t : Scalar) (z : X) => reduced t z) (fn (t : Scalar) (z : X) => reduced' t z) ub ub' A jA D2 b12 cr D0 DD c0 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg (fst (ir half (fst (fhalf_pos K)))) h80)))
-    (fn (t : Scalar) (t0 : 0 < t) (z : X) => reduced_kernels_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' e ro0 rr pz pw L0 lv la ir ip c0 t0 z) up up2 cp2 G1 G2 N0 n0 j j' y y' o o') ;
+  (resolvent_gap_sum ir g0 ub ub' jA D0 DD c0 (fmul_nonneg (fst ro0) (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg (fst (ir half (fst (fhalf_pos K)))) h80)))
+    (fn (t : Scalar) (t0 : 0 < t) (z : X) => reduced_kernels_near em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' e ro0 rr pz pw L0 lv la ir ip c0 t0 z) up up2 cp2 n0 j j' o o') ;
 End ;
 End ;
 End ;
