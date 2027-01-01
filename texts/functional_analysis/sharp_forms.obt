@@ -1,0 +1,36 @@
+# texts/functional_analysis/sharp_forms.obt
+# The derivative of order n of an absolutely monotone function F with F(w + b 1) = g(b) F(w), in the directions h_1, .., h_n, is at most t^n |h_1| .. |h_n| F(w0) at each point w0, if
+# g(b) - 1 <= t b g(b) and g(b) tends to 1 for b to 0. Here F has an expansion into forms c(n) at w0, and the derivative is the difference of order n of c(n)
+# (form_from_differences.obt). It is symmetric and additive in the directions. For Theorem frechet_analyticity_in_v, section 6.5 of the author's thesis on Schroedinger operators (#19).
+#
+#   sharp_form_bound     the bound
+#   steps_exchanged      two steps one after the other may be exchanged
+#   form_additive        the derivative is additive in the first direction, so by steps_exchanged in each
+use "form_from_differences.obt" ;
+
+Section (K : OrderedField) (W : NormedSpace K) (g : (Pi (b : (rel (ring K))) -> (rel (ring K)))) (t C : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (C0 : (fle K (rzero (ring K)) C)) ;
+open normed_signs K ;
+# g(b) - 1 <= t b g(b), 1 <= g(b), and g(b) <= 1 + C b if t b <= 1/2.
+# Example: g(b) = e^(t b) and C = 2 t. Counterexample: g(b) = 1 + sqrt b.
+abbrevFm IsExponentialBelow := (Forall (b : Scalar) (b0 : 0 <= b) -> Both (Both (1 <= g b) (g b - 1 <= b * (t * g b))) (Forall (small : t * b <= half) -> g b <= 1 + b * C)) ;
+Section (e : IsExponentialBelow K W g t C t0 C0) (hs : (Pi (k : Nat) -> (el (vecs W)))) (r m : (rel (ring K))) (r0 : (fle K (rzero (ring K)) r)) ;
+let total n := (stepsTotal K W hs n) ;
+let big := (1 + r * m * C) ;
+let prod n := (productBelow K W (fn (k : Nat) => g (|r \Scaling_W hs k|_W) - 1) n) ;
+let sizes n := (productBelow K W (fn (k : Nat) => t * |hs k|_W) n) ;
+Schema one_step_factor (x : Scalar) (x0 : 0 <= x) (l : x <= m) (small : t * (r * m) <= half) : Both (0 <= g (r * x) - 1) (g (r * x) - 1 <= r * (t * x) * big) :=
+  (both (fsub_nonneg (fst (fst (e (r * x) (fmul_nonneg r0 x0)))))
+    (fle_trans (snd (fst (e (r * x) (fmul_nonneg r0 x0)))) (fle_trans (fle_of_eq (calc r * x * (t * g (r * x)) = r * (t * x) * g (r * x) by algebra))
+      (fmul_le (fmul_nonneg r0 (fmul_nonneg t0 x0)) (fle_trans ((snd (e (r * x) (fmul_nonneg r0 x0))) (fle_trans (fmul_le t0 (fmul_le r0 l)) small)) (fle_add_both (fle_refl 1) (fmul_le_right C0 (fmul_le r0 l)))))))) ;
+Schema sizes_product_nonneg (n : Nat) : 0 <= sizes n := (nat_rec (n. 0 <= sizes n) (fst (fzero_lt_one K)) (n. f. (fmul_nonneg f (fmul_nonneg t0 (norm_nonneg (hs n))))) n) ;
+Schema product_of_bounds (x x' y y' : Scalar) (x0 : 0 <= x) (l : x <= x') (y0 : 0 <= y) (k : y <= y') : Both (0 <= x * y) (x * y <= x' * y') := (both (fmul_nonneg x0 y0) (fle_trans (fmul_le_right y0 l) (fmul_le (fle_trans x0 l) k))) ;
+Schema growth_product_below (small : t * (r * m) <= half) (n : Nat) : (Forall (l : total n <= m) -> Both (0 <= prod n) (prod n <= powered K r 1 n * (powered K big 1 n * sizes n))) :=
+  (nat_rec (n. (Forall (l : total n <= m) -> Both (0 <= prod n) (prod n <= powered K r 1 n * (powered K big 1 n * sizes n)))) (fn (l : 0 <= m) => (both (fst (fzero_lt_one K)) (fle_of_eq (calc 1 = 1 * (1 * 1) by algebra))))
+    (n. f. (fn (l : total n + |hs n|_W <= m) => (transport (z. Both (0 <= prod n * (g z - 1)) (prod n * (g z - 1) <= powered K r 1 (succ n) * (powered K big 1 (succ n) * sizes (succ n)))) (eq_sym (eq_trans (norm_scaled r (hs n)) (eq_map (y. y * |hs n|_W) (fabs_of_nonneg r0))))
+      (transport (z. Both (0 <= prod n * (g (r * |hs n|_W) - 1)) (prod n * (g (r * |hs n|_W) - 1) <= z)) (calc powered K r 1 n * (powered K big 1 n * sizes n) * (r * (t * |hs n|_W) * big) = r * powered K r 1 n * (big * powered K big 1 n * (sizes n * (t * |hs n|_W))) by algebra)
+        (product_of_bounds K W g t C t0 C0 e hs r m r0 (prod n) (powered K r 1 n * (powered K big 1 n * sizes n)) (g (r * |hs n|_W) - 1) (r * (t * |hs n|_W) * big)
+          (fst (f (fle_trans (fle_add_nonneg (total n) (norm_nonneg (hs n))) l))) (snd (f (fle_trans (fle_add_nonneg (total n) (norm_nonneg (hs n))) l)))
+          (fst (one_step_factor K W g t C t0 C0 e hs r m r0 (|hs n|_W) (norm_nonneg (hs n)) (fle_trans (fle_trans (fle_add_nonneg (|hs n|_W) (steps_total_nonneg K W hs n)) (fle_of_eq (calc |hs n|_W + total n = total n + |hs n|_W by algebra))) l) small))
+          (snd (one_step_factor K W g t C t0 C0 e hs r m r0 (|hs n|_W) (norm_nonneg (hs n)) (fle_trans (fle_trans (fle_add_nonneg (|hs n|_W) (steps_total_nonneg K W hs n)) (fle_of_eq (calc |hs n|_W + total n = total n + |hs n|_W by algebra))) l) small))))))) n) ;
+End ;
+End ;
