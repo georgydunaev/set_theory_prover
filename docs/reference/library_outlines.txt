@@ -714,6 +714,10 @@ functional_analysis/sampled_isometry | An isometry of pairs of functions extends
 functional_analysis/schwartz_in_l2 | The Schwartz space is dense in L^2
 functional_analysis/factored_pair_map | A linear map of pairs with a factor becomes an isometry
 functional_analysis/fourier_on_l2 | The Fourier transform is a unitary operator on L^2
+functional_analysis/unitary_conjugation | Unitary operators keep the spectrum
+functional_analysis/shift_as_multiplier | A shift as a multiplication, general form
+functional_analysis/phase_of_shift | The phase a v of a shift by a
+functional_analysis/shift_on_l2 | The shift on L^2(K^n) and its spectrum
 functional_analysis/continuous_calculus | The operators f(A) of complex functions, from the laws of the calculus
 functional_analysis/level_vectors | From a function f(n, r) to a vector
 functional_analysis/line_model | The vectors f(n, A) psi(n) are dense
