@@ -63,17 +63,12 @@ struct
                 | _ => wrong "recorded" end
           | _ => wrong "recorded"))
       | _ => wrong "recorded") | _ => wrong "recorded")
-    (* the run of the input i of the part q *)
-    fun open_inside hx rq h use = opened 2 (open_def h) (fn ([h_k, h_w], th) => opened 3 (open_def (andE2 th)) (fn (hs, e) =>
+    (* the runs of the parts ts of the input i that the record q has, from |- isPartWithInput(q, i) *)
+    fun open_inside hx rq ts h use = opened 2 (open_def h) (fn ([h_k, h_w], th) => opened 3 (open_def (andE2 th)) (fn (hs, e) =>
           let val rw = List.nth (split hx [h_k, h_w] (andE1 th) rq, 1)
-              val u = case concl e of Node (_, _, [_, u]) => u | _ => wrong "inside"
-              fun last v = case v of Node ("pair", _, [_, Node ("pair", _, [_, Node ("pair", _, [_, i])])]) => i | _ => wrong "inside"
-              val whole = move is_tree e h_w                      (* its last part is a tree *)
-              fun down 0 h = h
-                | down n h = down (n - 1) (andE2 (case element h of Node (_, _, [s, t]) =>
-                    impE (at_with [is_set [set_of h] s, is_set [set_of h] t] [s, t] (allInE (MKTDSArithmeticLaws.renamed CB.parts_are_trees) h))
-                      (refl (element h)) | _ => wrong "inside"))
-          in use (List.last (split hx (hs @ [down 3 whole]) e rw)) end))
+              val i = case concl h of Node (_, _, [_, i]) => i | _ => wrong "inside"
+              val ri = List.last (split hx (hs @ [M.tree ts i]) e rw)
+          in use (leaves hx ts ri) end) | _ => wrong "inside")
 
     (* ---- the tables of a formula ---- *)
     (* the run of the proof in an answer "no", and |- it proves the negation in PA; no: |- the formula is not of this form *)
