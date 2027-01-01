@@ -67,14 +67,14 @@ Schema tame_zero (r : Scalar) : Tame (fn (a : (List Nat)) (t : Vec E) => 0) r :=
       (fn (p q r : Scalar) => (calc 0 - 0 = (q - p) * 0 by algebra)))
     (both (fn (a : (List Nat)) (t : Vec E) (l : r <= |t|_E) => refl)
       (fn (n : Nat) => exists_intro 0 (both (fle_refl K 0) (fn (a : (List Nat)) (j : Nat) (l : Id Nat n (nadd (len a) j)) (t : Vec E) => fle_of_eq (fabs_zero K)))))) ;
-Schema tame_sum (g g' : WordValues K (Vec E) Nat) (r r' : Scalar) (r0 : 0 <= r) (r1 : 0 <= r') (h : Tame g r) (h' : Tame g' r') :
-  Tame (fn (a : (List Nat)) (t : Vec E) => (g a) t + (g' a) t) (r + r') :=
+Schema tame_sum (g g' : WordValues K (Vec E) Nat) (r : Scalar) (h : Tame g r) (h' : Tame g' r) :
+  Tame (fn (a : (List Nat)) (t : Vec E) => (g a) t + (g' a) t) r :=
   (both (fn (a : (List Nat)) (i : Nat) (t : Vec E) (p q : Scalar) =>
       primitive_sum K Line (fn (s : Scalar) => (g (cons Nat i a)) (move i s t)) (fn (s : Scalar) => (g' (cons Nat i a)) (move i s t))
         (fn (s : Scalar) => (g a) (move i s t)) (fn (s : Scalar) => (g' a) (move i s t)) p q ((fst h) a i t p q) ((fst h') a i t p q))
-    (both (fn (a : (List Nat)) (t : Vec E) (l : r + r' <= |t|_E) =>
-        (calc (g a) t + (g' a) t = 0 + (g' a) t by (fst (snd h)) a t (fle_trans (fle_add_nonneg K r r' r1) l)
-          = 0 + 0 by (fst (snd h')) a t (fle_trans (fle_trans (fle_add_nonneg K r' r r0) (fle_of_eq (calc r' + r = r + r' by algebra))) l) = 0 by algebra))
+    (both (fn (a : (List Nat)) (t : Vec E) (l : r <= |t|_E) =>
+        (calc (g a) t + (g' a) t = 0 + (g' a) t by (fst (snd h)) a t l
+          = 0 + 0 by (fst (snd h')) a t l = 0 by algebra))
       (fn (n : Nat) => exists_elim (C. i. exists_elim (D. j. exists_intro (C + D) (both (fadd_nonneg (fst i) (fst j))
         (fn (a : (List Nat)) (k : Nat) (l : Id Nat n (nadd (len a) k)) (t : Vec E) => tame_size_sum K ((g a) t) ((g' a) t) C D ((snd i) a k l t) ((snd j) a k l t))))
         ((snd (snd h')) n)) ((snd (snd h)) n)))) ;
