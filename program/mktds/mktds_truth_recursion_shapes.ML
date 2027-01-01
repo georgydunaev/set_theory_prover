@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_shapes.ML: the parts of terms and formulas, no term is a formula, and an induction over trees that gives the claim for
-   all parts of a tree, however deep they are. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md. *)
+   all parts of a tree, however deep they are. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_records.ML";
 structure MKTDSTruthShapes =
 struct
@@ -82,7 +82,8 @@ struct
           (cases_ term_shapes [fn _ => code_bot, two_ A.equal, two_ oimp, fn [y, z, t, c] => bounded_all (y, z, t, c) | _ => wrong "bounded"])
     (* |- Bot from |- u in the class and |- u in ..., for a term u that is opened; v1, v2: its parts *)
     fun clash_with th k h (v1, v2) sets =
-      let val no = List.nth (parts (if k < 10 then 4 else 5) (at_with (List.map (is_set sets) [v1, v2]) [v1, v2] (allInE (MKTDSArithmeticLaws.renamed th) h)), k mod 10)
+      let val no = List.nth (parts (if k < 10 then 4 else 5) (at_with (List.map (is_set sets) [v1, v2]) [v1, v2] (allInE
+            (MKTDSArithmeticLaws.renamed th) h)), k mod 10)
       in notE no (refl (element h)) end
     (* from |- u in pa_terms, for an equation u (0), falsity (1), an implication (2) or "for all" (3) *)
     fun no_term k h sets = clash_with terms_are_no_formulas k h (case element h of Node (_, _, [a, b]) => (a, b) | _ => (zero, zero)) sets
@@ -96,7 +97,8 @@ struct
     fun both_in r = conj (mem va vr) (mem vb vr)
     val () = List.app define_form
       [("isClosedUnderParts", ["r"], all_sets [a, b] (imp (mem (pair va vb) vr) (both_in vr))),
-       ("hasPartsIn", ["c", "k"], ex r (conjs [sy "isClosedUnderParts" [vr], all_in x vr (mem vx vk), all_sets [a, b] (imp (eq vc (pair va vb)) (both_in vr))]))]
+       ("hasPartsIn", ["c", "k"], ex r (conjs [sy "isClosedUnderParts" [vr], all_in x vr (mem vx vk), all_sets [a, b] (imp (eq vc (pair va vb))
+             (both_in vr))]))]
     fun closed_ r = sy "isClosedUnderParts" [r]
     fun parts_body (r, c, k) = conjs [closed_ r, all_in x r (mem vx k), all_sets [a, b] (imp (eq c (pair va vb)) (conj (mem va r) (mem vb r)))]
     fun parts_in (c, k) = sy "hasPartsIn" [c, k]
@@ -117,7 +119,8 @@ struct
             fun no_pair e = raa (both (one c)) (P.leaf_is_no_pair [sa, sb] l e)
             val none = class x (neg (eq vx vx))
             fun nothing h = notE (impE (class_elim x (neg (eq vx vx)) (element h)) h) (refl (element h))
-            val inside = in_k hc none [closed_intro none (fn h => raa (both none) (nothing h)), allInI x none (raa (mem vx vk) (nothing (assume (mem vx none)))),
+            val inside = in_k hc none [closed_intro none (fn h => raa (both none) (nothing h)), allInI x none (raa (mem vx vk) (nothing (assume
+                  (mem vx none)))),
                   allSetIs [a, b] (let val e = assume (eq c (pair va vb)) in impI (concl e) (raa (both none) (P.leaf_is_no_pair [sa, sb] l e)) end)]
             val only = one c
             fun equal_ h = MKTDSTruthClasses.in_one h
@@ -129,14 +132,15 @@ struct
             val u = M.tree [hs, ht] (pair s t)
             val (r1, r2) = (Var r1, Var r2)
             val [c1, s1, m1] = parts 3 h1 val [c2, s2, m2] = parts 3 h2
-            fun goes_up r0 into_ c h = let val th = impE (at_with [sa, sb] [va, vb] (open_def_with [fresh (), fresh ()] c)) h in andI2 (into_ (andE1 th)) (into_ (andE2 th)) end
+            fun goes_up r0 into_ c h = let val th = impE (at_with [sa, sb] [va, vb] (open_def_with [fresh (), fresh ()] c)) h in andI2 (into_ (andE1 th))
+                  (into_ (andE2 th)) end
             (* the members of r1 or r2 *)
             val body = disj (mem vx r1) (mem vx r2) val r0 = class x body
             fun left h = impEs (class_intro x body (element h)) [set_of h, orI1 (mem (element h) r2) h]
             fun right h = impEs (class_intro x body (element h)) [set_of h, orI2 (mem (element h) r1) h]
-            fun cases h p on1 on2 = let val u = element h in orE2 (impE (class_elim x body u) h) (on1 (assume (mem u r1))) (on2 (assume (mem u r2))) end
-            val closed0 = closed_intro r0 (fn h => cases h () (goes_up r0 left c1) (goes_up r0 right c2))
-            val sub0 = allInI x r0 (cases (assume (mem vx r0)) () (fn h => allInE s1 h) (fn h => allInE s2 h))
+            fun cases h on1 on2 = let val u = element h in orE2 (impE (class_elim x body u) h) (on1 (assume (mem u r1))) (on2 (assume (mem u r2))) end
+            val closed0 = closed_intro r0 (fn h => cases h (goes_up r0 left c1) (goes_up r0 right c2))
+            val sub0 = allInI x r0 (cases (assume (mem vx r0)) (fn h => allInE s1 h) (fn h => allInE s2 h))
             fun of_pair e = let val (e1, e2) = pair_parts [sa, sb, set_of hs, set_of ht] e       (* e: |- (s, t) = (a, b) *)
                             in andI2 (move (fn w => mem w r0) e1 (left m1)) (move (fn w => mem w r0) e2 (right m2)) end
             val top = let val e = assume (eq (pair s t) (pair va vb)) in allSetIs [a, b] (impI (concl e) (of_pair e)) end
@@ -162,14 +166,16 @@ struct
             let
               val closed = open_def closed
               fun halves sets th e = case right_side e of
-                  Node (_, _, [s, t]) => let val two = impE (at_with [is_set sets s, is_set sets t] [s, t] th) e in go sets (andE1 two) @ go sets (andE2 two) end
+                  Node (_, _, [s, t]) => let val two = impE (at_with [is_set sets s, is_set sets t] [s, t] th) e in go sets (andE1 two) @ go sets
+                        (andE2 two) end
                 | _ => wrong "with_parts"
               and go sets h = let val u = element h in case CR.kind_of u of
                   CR.Open => [h]
                 | CR.Pair_ _ =>
                     let val e = CR.pair_equation u
                         val (s, t) = case right_side e of Node (_, _, [s, t]) => (s, t) | _ => wrong "with_parts"
-                        val two = impE (at_with [is_set sets s, is_set sets t] [s, t] closed) (move (fn w => mem w (case concl h of Node (_, _, [_, r]) => r | _ => wrong "r")) e h)
+                        val two = impE (at_with [is_set sets s, is_set sets t] [s, t] closed) (move (fn w => mem w (case concl h of Node (_, _, [_,
+                              r]) => r | _ => wrong "r")) e h)
                     in go sets (andE1 two) @ go sets (andE2 two) end
                 | _ => [] end
             in use {top = fn sets => fn e => halves sets top (trans e (CR.pair_equation (right_side e))), down = go, up = fn h => allInE up h} end

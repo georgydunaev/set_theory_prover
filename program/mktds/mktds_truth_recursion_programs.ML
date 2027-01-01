@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_programs.ML: what the recursion along a formula computes at each symbol: the proof about the value of a term, the proof
-   that decides a bounded formula, and the table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md. *)
+   that decides a bounded formula, and the table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_calls.ML";
 structure MKTDSTruthSymbolPrograms =
 struct
@@ -26,25 +26,30 @@ struct
     (* ---- what the input i for c says of c and its parts ----
        e: |- c = f(x1, ..., xn); values: |- xi in trees; codes: the runs of their codes; decoded: |- they decode to the xi; typed: |- xi in the object names
        or the expressions; parts: the records; reading: the run of the reading of a name; more: what is said of deeper parts *)
-    type input_parts = {e : thm, values : thm list, codes : run list, decoded : thm list, typed : thm list, parts : part list, reading : run option, more : thm option, whole : run}
+    type input_parts = {e : thm, values : thm list, codes : run list, decoded : thm list, typed : thm list, parts : part list, reading : run option,
+          more : thm option, whole : run}
     fun code_ (p : part) = #code p
-    fun open_constant c hx ri h use = use {whole = ri, e = andE1 h, values = [], codes = [], decoded = [], typed = [], parts = [], reading = NONE, more = NONE} : thm
+    fun open_constant c hx ri h use = use {whole = ri, e = andE1 h, values = [], codes = [], decoded = [], typed = [], parts = [], reading = NONE,
+          more = NONE} : thm
     fun open_variable hx ri h use = opened 2 (open_def h) (fn ([hz, hy], th) => (case parts 3 th of
           [e, ei, dz] =>
             let val ty = name_tree hy val r = renamed_result ei ri
-            in use {whole = ri, e = e, values = [ty], codes = [hd (split hx [hz, quoted_tree ty] ei ri)], decoded = [dz], typed = [hy], parts = [], reading = SOME r,
+            in use {whole = ri, e = e, values = [ty], codes = [hd (split hx [hz, quoted_tree ty] ei ri)], decoded = [dz], typed = [hy], parts = [],
+                  reading = SOME r,
                     more = NONE} : thm end
         | _ => wrong "variable") | _ => wrong "variable")
     fun open_next hx ri h use = opened 1 (open_def h) (fn ([ha], th) =>
           let val ta = expression_tree ha
-          in open_recorded hx (ta, ri) (andE2 th) (fn p => use {whole = ri, e = andE1 th, values = [ta], codes = [code_ p], decoded = [#decoded p], typed = [ha], parts = [p],
+          in open_recorded hx (ta, ri) (andE2 th) (fn p => use {whole = ri, e = andE1 th, values = [ta], codes = [code_ p], decoded = [#decoded p],
+                typed = [ha], parts = [p],
                reading = NONE, more = NONE} : thm) end | _ => wrong "next")
     fun open_two n hx ri h use = opened 4 (open_def h) (fn ([h1, h2, ha, hb], th) => (case parts n th of
           e :: ei :: k1 :: k2 :: more =>
             let val (ta, tb) = (expression_tree ha, expression_tree hb)
                 val (r1, r2) = case split hx [h1, h2] ei ri of [r1, r2] => (r1, r2) | _ => wrong "two"
             in open_recorded hx (ta, r1) k1 (fn p => open_recorded hx (tb, r2) k2 (fn q =>
-                 use {whole = ri, e = e, values = [ta, tb], codes = [code_ p, code_ q], decoded = [#decoded p, #decoded q], typed = [ha, hb], parts = [p, q], reading = NONE,
+                 use {whole = ri, e = e, values = [ta, tb], codes = [code_ p, code_ q], decoded = [#decoded p, #decoded q], typed = [ha, hb], parts = [p,
+                       q], reading = NONE,
                       more = case more of [th] => SOME th | _ => NONE} : thm)) end
         | _ => wrong "two") | _ => wrong "two")
     fun open_for_all hx ri h use = opened 4 (open_def h) (fn ([hz, hq, hy, ha], th) => (case parts 5 th of
@@ -52,7 +57,8 @@ struct
             let val (ty, ta) = (name_tree hy, expression_tree ha) val t_reading = M.tree [hz, quoted_tree ty] (T.reading (element hz, element hy))
                 val (r1, r2) = case split hx [t_reading, hq] ei ri of [r1, r2] => (r1, r2) | _ => wrong "for all"
             in open_recorded hx (ta, r2) k (fn p =>
-                 use {whole = ri, e = e, values = [ty, ta], codes = [left hx r1 (hz, quoted_tree ty), code_ p], decoded = [dz, #decoded p], typed = [hy, ha], parts = [p],
+                 use {whole = ri, e = e, values = [ty, ta], codes = [left hx r1 (hz, quoted_tree ty), code_ p], decoded = [dz, #decoded p], typed = [hy,
+                       ha], parts = [p],
                       reading = SOME r1, more = SOME more} : thm) end
         | _ => wrong "for all") | _ => wrong "for all")
     (* a symbol: does it have parts, the form of its input, how this is opened, the maker of its code, c from its parts *)
@@ -71,7 +77,8 @@ struct
 
     (* ---- one program for the inputs of a symbol ----
        |- some k in programs. for all u, i (and b) in trees, l, g, n, c: if u is the setting for l, g and n, c is a listed expression, i is an input for c and
-       the facts extra hold, k gives for (u, i) (or ((u, i), b)) a result w with q w. body gets the tree of the input, the parts of the setting and of the input,
+       the facts extra hold, k gives for (u, i) (or ((u, i), b)) a result w with q w. body gets the tree of the input,
+             the parts of the setting and of the input,
        |- c in listed_expressions(l), |- the facts, the run of b, and the function for the end *)
     fun premises_of ({form, constant, ...} : symbol) = [setting (vu, vl, vg, vn), mem vc (listed vl), form (vg, vn, vc, if constant then zero else vi)]
     fun inputs_of ({constant, ...} : symbol) = if constant then ([hu], vu) else ([hu, hi], pair vu vi)

@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_nine_steps.ML: the nine programs of the recursion along a formula, one for each symbol: each gives for every input a
    record with this input, and the record is right if the input is right. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_truth_recursion.ML.dev.md. *)
+   Choices: mktds_truth_recursion_claim.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_tables_of_parts.ML";
 structure MKTDSTruthNineSteps =
 struct
@@ -53,7 +53,8 @@ struct
           let val h = assume (mem vc class_)
           in case (part, programs_) of
               (Program _, [(hk, law)]) => call hx r0 hk (fn c => use (#run c, impI (concl h) (result_of_call c q (at_law law hs own_variables (facts @ [h])))))
-            | (None refuted, _) => use (constant hx h0, impI (concl h) (raa (q zero) (#open_ symbol hx ri (List.nth (facts, 2)) (fn input_ => refuted input_ h))))
+            | (None refuted, _) => use (constant hx h0, impI (concl h) (raa (q zero) (#open_ symbol hx ri (List.nth (facts, 2))
+                  (fn input_ => refuted input_ h))))
             | _ => wrong "proof_part" end
         (* use gets the run of the table for the decision b, and |- it is one *)
         fun table_part rb decided use =

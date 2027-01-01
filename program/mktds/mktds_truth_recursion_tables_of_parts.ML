@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_tables_of_parts.ML: the table of a term or formula from the input of the recursion along a formula, for each symbol.
-   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md. *)
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_programs.ML";
 structure MKTDSTruthPartTables =
 struct
@@ -40,7 +40,8 @@ struct
     (* does an implication begin with "for some"? *)
     val implication_is_some = members (#maker implication_symbol, fn maker => members (MKTDSCodeBeginnings.some_is_recognised, fn recognised =>
           symbol_program implication_symbol false [] (fn w => T.answer w (L.some_formula vc) (neg (L.some_formula vc)) (oneg
-              (MKTDSEvaluationFormulas.code_begins "some" (T.quotation vc)))) (fn (hx, _, input_, hc, _, _) => fn done => code_run hx maker input_ (fn (rx, d) =>
+              (MKTDSEvaluationFormulas.code_begins "some" (T.quotation vc)))) (fn (hx, _, input_, hc, _, _) => fn done => code_run hx maker input_ (fn (rx,
+                    d) =>
             D.run_program hx recognised rx [#result rx, expression_tree (listed_expression hc)] [d] done))))
     (* the table of bind y d: y with the run of its reading, d with its record p; code: |- i decodes to y, with |- i in trees *)
     fun table_by hx table_law (place : setting_parts) (hy, r_reading, (hi, dy)) (hd_, p : part) (rx, d) (hc, decided, rb) use =

@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_program.ML: one primitive recursive function gives, from the numeral of n and a code of a Sigma_n formula c, a list t of the
    variables of c and a proof in Peano arithmetic of "the truth formula for Sigma_n says c of c and t, exactly if c"; and another one for Pi_n. Untrusted:
-   every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md. *)
+   every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_claim.ML";
 use "mktds/mktds_truth_recursion_steps_quantifiers.ML";
 use "mktds/mktds_list_programs_values.ML";
@@ -36,7 +36,8 @@ struct
         val r = case concl h of Node (_, _, [_, Node (_, _, [r])]) => r | _ => wrong "last_entry"
         fun claim (n, t) = ex_in s1 trees (ex_in e1 trees (conj (eq t (pair (Var s1) (Var e1))) (mem (pair n (Var e1)) r)))
         fun made n hs he h = CR.some_members (claim (n, pair (element hs) (element he))) [hs, he] (fn _ => andI2 (refl (pair (element hs) (element he))) h)
-      in MKTDSRecursionTables.table_induction claim (fn (he, h) => made zero h0 he h, fn (hk, hs, he, _, h, _) => made (MKTDSArithmeticModel.next (element hk)) hs he h)
+      in MKTDSRecursionTables.table_induction claim (fn (he, h) => made zero h0 he h, fn (hk, hs, he, _, h, _) => made (MKTDSArithmeticModel.next
+            (element hk)) hs he h)
            (hn, ht) h end
 
     val (hm, hn, hx) = (assume (mem vm A.numerals), assume (mem vn W.omega), assume (mem vx trees))
@@ -45,7 +46,8 @@ struct
     val programs_ = [MKTDSCodeNames.names_are_listed, MKTDSListTerms.known_values_are_given, MKTDSRecursionTables.first_table, MKTDSTruthClaim.record_program,
           MKTDSCodeSteps.program_of_reading, SL.truths_are_given, MKTDSListTerms.term_is_given, MKTDSListValues.list_knows_its_values, RU.implication_at_term,
           RU.detached]
-    (* kind: the truth formulas and the class of formulas for n; in_level: |- c is in one of the two classes; own: the one of two things that is for this kind *)
+    (* kind: the truth formulas and the class of formulas for n; in_level: |- c is
+          in one of the two classes; own: the one of two things that is for this kind *)
     fun program_for statement (truth, level) in_level (own : thm * thm -> thm, own_run : run * run -> run) entry_fact = with_programs programs_ (fn rules =>
       let
         val rule = fn i => List.nth (rules, i)
@@ -113,7 +115,8 @@ struct
                         val runs = [rg, rg', rt] @ parts_c @ parts_f
                         val {tree, apply, ...} = ST.tools_for hi runs [list_tree] (List.map #result runs)
                         val g' = result_of rg'
-                      in apply (rule 8) [name_e, hg, tree (says T.list_), #result rg', tree (says t)] [term_t] [put_g, put_] [(own_run (ra, rb), proof_)] (fn p =>
+                      in apply (rule 8) [name_e, hg, tree (says T.list_), #result rg', tree (says t)] [term_t] [put_g, put_] [(own_run (ra, rb), proof_)]
+                            (fn p =>
                          apply (rule 9) [#result rg', tree (says t)] [] [] [p, (r_known, known_)] (fn (ru, h_u) =>
                            let
                              val covers_ = impEs (LM.at_all LM.terms_have_the_names [hl, set_of (#result rt), set_of tc]) [is_term, over]

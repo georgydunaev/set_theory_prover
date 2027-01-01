@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_claim.ML: the recursion along a formula with the nine steps gives for each term and formula c a right record of c: the
    proof about its value, the proof that decides it, and its table of truth proofs. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_truth_recursion.ML.dev.md. *)
+   Choices: mktds_truth_recursion_claim.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_nine_steps.ML";
 structure MKTDSTruthClaim =
 struct
@@ -78,7 +78,8 @@ struct
                                 let val hq = two_trees (reading_tree (hz, ht), hr)
                                 in SOME (hq, intro (computed_part p_ (element ht) (element hq)) [hz, hr] (andIs [refl (element hq), dz, cr])) end
                           fun inside_ () = intro (inside (left_side e) i_) [reading_tree (hx, tc), hv] (andI2 e (andE1 result))
-                        in use {x = hx, v = hv, decoded = d, equation = e, result = result, input = h_input, inside = inside_, codes = ListPair.zip (codes, decoded),
+                        in use {x = hx, v = hv, decoded = d, equation = e, result = result, input = h_input, inside = inside_, codes = ListPair.zip (codes,
+                              decoded),
                                 records = List.mapPartial record_of (ListPair.zip (rs, decoded))} end) end) end) end
         | _ => wrong "undo") | _ => wrong "undo") end
 
@@ -146,14 +147,16 @@ struct
                 val t_sum = M.tree [ty, tz] sum val t_equation = M.tree [t_sum, tu] equation_ val t_inner = M.tree [t_equation, tb] inner
                 val inside_a = down (hs @ sets) (move (fn w => mem w (class_of (member_ a))) e1 (member_ a))
                 fun in_a v = valOf (List.find (fn h => element h = v) inside_a)
-              in undo recursion 8 (M.tree [tz, t_inner] (A.forall z inner)) [Name tz, Expression t_inner] (move (fn w => computed_part p_ w (element hq1)) e1 h1) (fn all_ =>
+              in undo recursion 8 (M.tree [tz, t_inner] (A.forall z inner)) [Name tz, Expression t_inner] (move (fn w => computed_part p_ w
+                    (element hq1)) e1 h1) (fn all_ =>
                  undo recursion 7 t_inner [Expression t_equation, Expression tb] (#2 (hd (#records all_))) (fn imp_ =>
                  undo recursion 5 t_equation [Expression t_sum, Expression tu] (#2 (hd (#records imp_))) (fn eq_ =>
                    let val (q2, _) = hd (#records all_) val (hx, dx) = hd (#codes all_)
                        val [(q3, _), (q4, k4)] = #records imp_ val [(q5, _), (q6, k6)] = #records eq_
                    in intro goal [hx, hq1, q2, q3, q4, q5, q6, h_reading] (andIs [refl (pair (element h_reading) (element hq1)), dx, #inside all_ (),
                         #inside imp_ (), recorded_by (in_a b, #2 hb) k4, #inside eq_ (), recorded_by (in_a u, #2 hu) k6]) end))) end
-          in undo recursion i (M.tree (List.map tree_of typed) c) (List.map kind typed) hq (fn {x, v, decoded, equation, result, input = h_input, codes, records, ...} =>
+          in undo recursion i (M.tree (List.map tree_of typed) c) (List.map kind typed) hq (fn {x, v, decoded, equation, result, input = h_input, codes,
+                records, ...} =>
                let
                  val (_, _, form) = List.nth (#steps recursion, i)
                  val goal = form (vg, vn, c, element h_input)
@@ -210,7 +213,8 @@ struct
           val th = with_total hp (two_trees (hu, hx)) (fn (hv, cv) =>
                 let
                   val tc = expression_tree (listed_expression hc)
-                  val right = impE (class_elim (case kept_ of Node (_, [x], _) => x | _ => c) (case kept_ of Node (_, _, [p]) => p | _ => vc) vc) (allInE all_kept tc)
+                  val right = impE (class_elim (case kept_ of Node (_, [x], _) => x | _ => c) (case kept_ of Node (_, _, [p]) => p | _ => vc) vc)
+                        (allInE all_kept tc)
                   val h_reading = M.tree [hx, quoted_tree tc] (T.reading (vx, vc))
                   val q_ = pair (element h_reading) (element hv)
                   val own = intro (computed_part p_ vc q_) [hx, hv] (andIs [refl q_, d, cv])

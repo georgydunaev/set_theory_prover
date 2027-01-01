@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_records.ML: what the recursion along a formula keeps for each part, and when this is right. Untrusted: every theorem is
-   a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion.ML.dev.md.
+   a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md.
 
    The parameter of the recursion is u = ((x, g), s): x a code of a list l of names, g the formula "the list e gives each name in l its value", s a table of
    the length n + 1. The record of c is (t, (b, (s, i))): a proof about the value of c, a proof that decides c, the table of c, and the input i that the
