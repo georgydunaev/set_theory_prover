@@ -1,19 +1,13 @@
 (* program/mktds/site/library_rows.ML: the rows of the outline of the library Selector proofs, which is built on MKTDS: the definitions and
-   theorems of the files that mktds_all.ML loads after the system itself. Run by tools/library_outlines.py from program/, after a declaration
-   of the name of the output file: val library_rows_output = "...";
+   theorems of the files that mktds_all.ML loads after the system itself. Run by tools/library_outlines.py from program/, when all libraries
+   of mktds_all.ML are loaded and after a declaration of the name of the output file: val library_rows_output = "...";
    Nothing is checked twice: a definition and a theorem here are values of the pedestal, made while the files are loaded.
-   [WHY] A definition does not say which file made it, so the number of definitions is recorded after each file. *)
+   [WHY] A definition does not say which file made it. Libraries.home does, also after a saved state of the libraries was loaded. *)
 
-use "shared/libs/000_use_all_libs.ML";
-use "shared/html/html_common.ML";
-use "shared/html/minimal_system_pages.ML";
-use "mktds/site/mktds_signs.ML";
-use "mktds/site/mktds_source_page.ML";
-val use = Libraries.load;
-use "mktds/mktds_pedestal.ML";
-val definitions_after : (string * int) list ref = ref [];
-val () = Libraries.after := (fn file => definitions_after := (file, length (MKTDSPedestal.definitions ())) :: !definitions_after);
-use "mktds/mktds_all.ML";
+PolyML.use "shared/html/html_common.ML";
+PolyML.use "shared/html/minimal_system_pages.ML";
+PolyML.use "mktds/site/mktds_signs.ML";
+PolyML.use "mktds/site/mktds_source_page.ML";
 
 (* A row is a line of fields: Def, file, name, statement; or Thm, name, meaning, statement. A statement is HTML in which each sign is a link
    to "@" and the name of its entry; tools/library_outlines.py knows in which outline that is.
@@ -22,8 +16,7 @@ local
   structure P = MKTDSPrint
   val out = TextIO.openOut library_rows_output
   fun row fields = TextIO.output (out, String.concatWith "\t" fields ^ "\n")
-  val made = List.rev (!definitions_after)
-  fun file_of i = #1 (valOf (List.find (fn (_, n) => i < n) made))
+  fun file_of name = valOf (Libraries.home "symbol" name)
   val () = MarkedSigns.binders := 0
   (* [WHY] The printer writes a variable that a program has made as @pair, and it is shown as pair with a prime. The table of the signs knows
      names of letters only, so the variable is called pair_made_here while its links are made. *)
@@ -43,9 +36,9 @@ local
   val constants = List.mapPartial (fn {name, args = [], ...} => SOME name | _ => NONE) (MKTDSPedestal.definitions () : MKTDSLanguage.definition list)
   val signs = MKTDSSigns.link {names = SOME, constants = constants}
   fun linked statement = primed (MarkedSigns.html (fn e => SOME ("@" ^ e)) (signs (renamed statement)))
-  fun definition (i, {name, ...} : MKTDSLanguage.definition) =
+  fun definition ({name, ...} : MKTDSLanguage.definition) =
     let val d = valOf (List.find (fn d => #name d = name) (MKTDSPedestal.definitions ()))
-    in row ["Def", file_of i, name, linked (P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d))))] end
+    in row ["Def", file_of name, name, linked (P.scope (MKTDSPedestal.concl (MKTDSPedestal.definition name (P.bound_names d))))] end
   fun of_system ({name, ...} : MKTDSLanguage.definition) =
     List.exists (fn d : MKTDSLanguage.definition => #name d = name) MKTDSProofCodes.system_definitions
   val all = MKTDSPedestal.definitions ()
@@ -68,11 +61,11 @@ local
     not (List.exists (fn {name = s, ...} : MKTDSLanguage.definition => "definition_of_" ^ s = name) MKTDSProofCodes.system_definitions)
   (* [WHY] mktds_symbol_programs.ML names the program for each symbol that it opens. The name stands for a long term that no theorem of the outline mentions. *)
   fun program_of_symbol name = String.isPrefix "program_of_" name andalso not (List.exists (fn s => s = name) (!reached))
-  fun shown (i, {name, ...} : MKTDSLanguage.definition) =
+  fun shown ({name, ...} : MKTDSLanguage.definition) =
     not (code_of_code name) andalso not (program_of_symbol name) andalso
-    (not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of i)) hidden) orelse List.exists (fn s => s = name) (!reached))
+    (not (List.exists (fn s => String.isPrefix ("mktds/mktds_" ^ s) (file_of name)) hidden) orelse List.exists (fn s => s = name) (!reached))
 in
-  val () = List.app definition (List.filter shown (List.filter (not o of_system o #2) (ListPair.zip (List.tabulate (length all, fn i => i), all))))
+  val () = List.app definition (List.filter shown (List.filter (not o of_system) all))
   val () = List.app (fn {name, meaning, theorem, ...} : MKTDSTheorems.entry => row ["Thm", name, meaning, linked (P.theorem theorem)]) MKTDSTheorems.library_entries
   fun source file =
     let
@@ -81,6 +74,6 @@ in
       val shown = String.map (fn #"\t" => #" " | c => c) (MKTDSSourcePage.html [] text)
     in row ["File", file, "", String.concatWith "\f" (String.fields (fn c => c = #"\n") shown)] end
   (* library.mktds belongs to the system, whose pages have its proofs *)
-  val () = List.app source (List.filter (fn file => String.isSuffix ".mktds" file andalso file <> "mktds/library.mktds") (List.map #1 made))
+  val () = List.app source (List.filter (fn file => String.isSuffix ".mktds" file andalso file <> "mktds/library.mktds") (List.rev (!Libraries.loaded)))
   val () = TextIO.closeOut out
 end;

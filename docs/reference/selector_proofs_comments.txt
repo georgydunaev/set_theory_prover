@@ -164,6 +164,7 @@ program_identity | the program with the result x for each input x
 program_left | the program with the result a for the input ⟨a, b⟩; it leaves ∅ and {∅} as they are
 program_right | the program with the result b for the input ⟨a, b⟩; it leaves ∅ and {∅} as they are
 program_pair | the program with the result ⟨y, z⟩, where y and z are the results of the programs a and b for the same input
+program_choice | the program that gives, for the input ⟨x, f⟩, the result of a for x if f is ∅ or {∅}, and else that of b for x
 program_after | the composition of two programs: b runs first, and a gets its result as input
 program_recursion | the program defined by recursion on the second part of the input: a gives the result at ∅ and {∅}, and b that at a pair
 isProgramClosed | the class r contains the constant programs of trees, the identity, left and right, and is closed under pairing, composition and recursion of programs

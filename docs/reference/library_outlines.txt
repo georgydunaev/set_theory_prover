@@ -1125,6 +1125,7 @@ mktds/mktds_named_sets | Each finite set of numerals is named by two numbers
 mktds/mktds_arithmetic_numbers | The numbers of codes and proofs
 mktds/mktds_substitution_values | The result of a substitution
 mktds/mktds_tree_programs | Primitive recursive functions on trees
+mktds/mktds_program_steps | A program that chooses between two
 A program is a tree, and (j, (x, y)) in tree_computations means that the program j has the result y for the input x. The selector that a strong proof in Peano arithmetic gives is primitive recursive.
 mktds/mktds_arithmetic_search | The least number with a property
 mktds/mktds_proof_rules | How names, terms and proofs are built
@@ -1258,6 +1259,7 @@ mktds/mktds_code_recursion_beginnings | Does a formula begin with a quantifier?
 mktds/mktds_code_recursion_expressions | What formulas are made of
 mktds/mktds_code_recursion_names | The names in a formula
 mktds/mktds_list_programs_values | The values that a list gives
+mktds/mktds_truth_recursion_steps_levels | One level more
 mktds/mktds_truth_recursion_steps_quantifiers | One more quantifier
 mktds/mktds_truth_recursion_steps_bounded | One more bounded "for all"
 mktds/mktds_truth_recursion_tables_levels | Truth proofs for all levels up to n
