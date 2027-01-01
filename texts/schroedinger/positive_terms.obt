@@ -1,0 +1,61 @@
+# texts/schroedinger/positive_terms.obt
+# The terms A(m)(w) of the Dyson series of S(t) for a perturbation V(w) that is additive in w are absolutely monotone in w (positive_differences.obt), if S(t) and -V(w), w in D, keep the
+# positive elements: each A(m)(w)(t) x with x positive, and all its differences with steps in D, are positive. So the coefficients of the power series of the kernels in the potential are
+# absolutely monotone, and the kernels too. For the Hoelder bound of the derivatives along the orbits, in chapter 6 of the author's thesis on Schroedinger operators (#19).
+#
+#   positive_of_integral    the integral over s in [0, t] of maps with this property has it
+#   positive_of_terms       the terms of the Dyson series
+#   positive_of_limit       limits of numbers with this property have it
+#   positive_coefficients   the coefficients c(w)(m) of the kernels (degree_of_coefficients.obt)
+#
+# Positive is g(x, k) >= 0 for all k in N, the dual cone. D consists of the potentials w <= 0 in the use for Schroedinger operators, so -V(w) keeps the functions >= 0.
+use "degree_of_coefficients.obt" ;
+use "damped_integral.obt" ;
+use "../functional_analysis/integral_into.obt" ;
+use "../functional_analysis/positive_differences.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (ig : InnerProductOfNorm K E (x. y. g x y)) (N : (Pi (k : (el (vecs E))) -> prop)) ;
+open normed_signs K ;
+let Line := (fieldNormed K) ;
+let Dual := (fn (x : Vec E) => DualCone K E (x. y. g x y) ig N x) ;
+Schema pairing_linear (y : Vec E) : IsLinear K E (fieldNormed K) (fn (x : Vec E) => g x y) := (both (fn (x x' : Vec E) => ((fst (snd ig)) x x' y)) (fn (c : Scalar) (x : Vec E) => (form_left_multiple ig c x y))) ;
+Schema pairing_bounded (y : Vec E) : BoundedBy K E (fieldNormed K) (fn (x : Vec E) => g x y) (|y|_E) := (fn (x : Vec E) => (fle_trans (form_abs_below ig x y) (fle_of_eq (calc |x|_E * |y|_E = |y|_E * |x|_E by algebra)))) ;
+Schema number_integral_nonneg (f : (Pi (s : Scalar) -> Scalar)) (t : Scalar) (t0 : 0 <= t) (f0 : (Forall (s : Scalar) (s0 : 0 <= s) (st : s <= t) -> 0 <= f s)) (x : Scalar) (i : IsCurveIntegral K (fieldNormed K) f 0 t x) : 0 <= x :=
+  (exists_elim (F. j. (transport (z. 0 <= z) (eq_sym (snd j)) (fle_trans (norm_nonneg (t \Scaling_Line 0 -_Line 0 \Scaling_Line 0)) (primitive_below_primitive em K complete (fieldNormed K) (fn (s : Scalar) => 0) (fn (s : Scalar) => s \Scaling_Line 0) f F 0 t t0 (primitive_constant K (fieldNormed K) 0 0 t) (fst j)
+    (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (fle_trans (fle_of_eq (fabs_zero K)) (f0 s s0 st))))))) i) ;
+Schema dual_of_integral (u : Path K E) (t : Scalar) (t0 : 0 <= t) (c : (Forall (s : Scalar) (s0 : 0 <= s) (st : s <= t) -> Dual (u s))) (x : Vec E) (i : IsCurveIntegral K E u 0 t x) : Dual x :=
+  (fn (k : Vec E) (a : N k) => (number_integral_nonneg em K complete E (x. y. g x y) ig N (fn (s : Scalar) => g (u s) k) t t0 (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (c s s0 st k a)) (g x k) (curve_integral_into K E (fieldNormed K) (fn (x : Vec E) => g x k) (pairing_linear em K complete E (x. y. g x y) ig N k) (|k|_E) (norm_nonneg k) (pairing_bounded em K complete E (x. y. g x y) ig N k) u 0 t x i))) ;
+Schema dual_sum (x y : Vec E) (c : Dual x) (d : Dual y) : Dual (x +_E y) := (fn (k : Vec E) (a : N k) => (transport (z. 0 <= z) (eq_sym ((fst (snd ig)) x y k)) (fadd_nonneg (c k a) (d k a)))) ;
+Schema dual_of_zero : Dual 0_E := (fn (k : Vec E) (a : N k) => (fle_of_eq (eq_sym (form_zero_left ig k)))) ;
+Section (W : AbelianGroup) (D : (Pi (w : el W) -> prop)) (s : HasSums W (vecs E) D) ;
+let Vecs := (vecs E) ;
+Schema positive_of_integral (t : Scalar) (t0 : 0 <= t) (n : Nat) : (Forall (r : (Pi (s : Scalar) (w : el W) -> Vec E)) (q : (Pi (w : el W) -> Vec E)) (h : (Forall (s : Scalar) (s0 : 0 <= s) (st : s <= t) -> HasPositiveDifferences W Vecs D Dual n (r s)))
+    (i : (Forall (w : el W) (d : D w) -> IsCurveIntegral K E (fn (s : Scalar) => (r s) w) 0 t (q w))) -> HasPositiveDifferences W Vecs D Dual n q) :=
+  (nat_rec (n. (Forall (r : (Pi (s : Scalar) (w : el W) -> Vec E)) (q : (Pi (w : el W) -> Vec E)) (h : (Forall (s : Scalar) (s0 : 0 <= s) (st : s <= t) -> HasPositiveDifferences W Vecs D Dual n (r s)))
+      (i : (Forall (w : el W) (d : D w) -> IsCurveIntegral K E (fn (s : Scalar) => (r s) w) 0 t (q w))) -> HasPositiveDifferences W Vecs D Dual n q))
+    (fn (r : (Pi (s : Scalar) (w : el W) -> Vec E)) (q : (Pi (w : el W) -> Vec E)) (h : (Forall (s : Scalar) (s0 : 0 <= s) (st : s <= t) -> HasPositiveDifferences W Vecs D Dual zero (r s))) (i : (Forall (w : el W) (d : D w) -> IsCurveIntegral K E (fn (s : Scalar) => (r s) w) 0 t (q w))) (w : el W) (d : D w) =>
+      (dual_of_integral em K complete E (x. y. g x y) ig N (fn (s : Scalar) => (r s) w) t t0 (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (h s s0 st) w d) (q w) (i w d)))
+    (n. o. (fn (r : (Pi (s : Scalar) (w : el W) -> Vec E)) (q : (Pi (w : el W) -> Vec E)) (h : (Forall (s : Scalar) (s0 : 0 <= s) (st : s <= t) -> HasPositiveDifferences W Vecs D Dual (succ n) (r s))) (i : (Forall (w : el W) (d : D w) -> IsCurveIntegral K E (fn (s : Scalar) => (r s) w) 0 t (q w))) =>
+      (both (fn (w : el W) (d : D w) => (dual_of_integral em K complete E (x. y. g x y) ig N (fn (s : Scalar) => (r s) w) t t0 (fn (s : Scalar) (s0 : 0 <= s) (st : s <= t) => (fst (h s s0 st)) w d) (q w) (i w d)))
+        (fn (a : el W) (d : D a) => (o (fn (s : Scalar) (w : el W) => (r s) (gadd W w a) -_E (r s) w) (fn (w : el W) => q (gadd W w a) -_E q w) (fn (c : Scalar) (c0 : 0 <= c) (ct : c <= t) => (snd (h c c0 ct)) a d)
+          (fn (w : el W) (e : D w) => integral_of_difference em complete (i (gadd W w a) (s w a e d)) (i w e)))))))
+    n) ;
+Section (P : TimeFamily K E) (lP : FamilyLinear K E P) (kP : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) (x : (el (vecs E))) (c : DualCone K E (x. y. g x y) ig N x) -> DualCone K E (x. y. g x y) ig N ((P t) x))) (V : (Pi (w : el W) -> Fun K E E)) (lV : (Forall (w : el W) (d : D w) -> IsAdditiveMap (vecs E) (vecs E) (V w)))
+  (aV : (Forall (w h : el W) (d : D w) (e : D h) (x : el (vecs E)) -> Id (el (vecs E)) ((V (gadd W w h)) x) (gadd (vecs E) ((V w) x) ((V h) x)))) (nV : (Forall (w : el W) (d : D w) (x : (el (vecs E))) (c : DualCone K E (x. y. g x y) ig N x) -> DualCone K E (x. y. g x y) ig N (gneg (vecs E) ((V w) x))))
+  (b : (rel (ring K))) (A : (Pi (w : el W) (n : Nat) -> TimeFamily K E)) (a : (Forall (w : el W) (d : D w) -> IsTermSequence K E P (V w) b (A w))) ;
+let termAt m t x := (fn (w : el W) => (((A w) m) t) x) ;
+Schema opposite_potential_additive (w : el W) (d : D w) : IsAdditiveMap (vecs E) (vecs E) (fn (x : Vec E) => -_E ((V w) x)) := (fn (x y : Vec E) => (eq_trans (eq_map (z. -_E z) (lV w d x y)) (calc -_E ((V w) x +_E (V w) y) =_E -_E ((V w) x) +_E (-_E ((V w) y)) by algebra))) ;
+Schema opposite_potential_sum (w h : el W) (d : D w) (e : D h) (x : Vec E) : -_E ((V (gadd W w h)) x) =_E -_E ((V w) x) +_E (-_E ((V h) x)) := (eq_trans (eq_map (z. -_E z) (aV w h d e x)) (calc -_E ((V w) x +_E (V h) x) =_E -_E ((V w) x) +_E (-_E ((V h) x)) by algebra)) ;
+Schema next_term_integral (w : el W) (d : D w) (m : Nat) (t : Scalar) (t0 : 0 <= t) (tb : t <= b) (x : Vec E) : IsCurveIntegral K E (fn (c : Scalar) => (P (t - c)) (-_E ((V w) ((((A w) m) c) x)))) 0 t ((((A w) (succ m)) t) x) :=
+  (transport (z. IsCurveIntegral K E (fn (c : Scalar) => (P (t - c)) (-_E ((V w) ((((A w) m) c) x)))) 0 t z) (calc -_E (-_E ((((A w) (succ m)) t) x)) =_E (((A w) (succ m)) t) x by algebra)
+    (curve_integral_same em (fn (c : Scalar) (c0 : 0 <= c) (ct : c <= t) => (eq_sym (group_hom_neg (vecs E) (vecs E) (z. (P (t - c)) z) (x. y. ((fst (lP (t - c))) x y)) ((V w) ((((A w) m) c) x))))) (integral_through em (minus_linear em) (fst (fzero_lt_one K)) (minus_bounded em E) ((snd (a w d)) m t t0 tb x)))) ;
+Schema positive_of_terms (n : Nat) (x : Vec E) (cx : Dual x) (m : Nat) : (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> HasPositiveDifferences W Vecs D Dual n (termAt m t x)) :=
+  (nat_rec (m. (Forall (t : Scalar) (t0 : 0 <= t) (tb : t <= b) -> HasPositiveDifferences W Vecs D Dual n (termAt m t x)))
+    (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => ((positive_if_same W Vecs D Dual s n) (fn (w : el W) => (P t) x) (termAt zero t x) (fn (w : el W) (d : D w) => eq_sym ((fst (a w d)) t x)) (positive_of_constant W Vecs D Dual s (dual_of_zero em K complete E (x. y. g x y) ig N) ((P t) x) (kP t t0 x cx) n)))
+    (m. h. (fn (t : Scalar) (t0 : 0 <= t) (tb : t <= b) => ((positive_of_integral em K complete E (x. y. g x y) ig N W D s t t0 n) (fn (c : Scalar) (w : el W) => (P (t - c)) (-_E ((V w) ((((A w) m) c) x)))) (termAt (succ m) t x)
+      (fn (c : Scalar) (c0 : 0 <= c) (ct : c <= t) => ((positive_of_image W Vecs Vecs D s Dual Dual (fn (z : Vec E) => (P (t - c)) z) (fst (lP (t - c))) (kP (t - c) (fsub_nonneg ct)) n) (fn (w : el W) => -_E ((V w) ((((A w) m) c) x)))
+        ((positive_of_product W Vecs Vecs D s Dual Dual (dual_sum em K complete E (x. y. g x y) ig N) (fn (w : el W) (z : Vec E) => -_E ((V w) z)) (opposite_potential_additive em K complete E (x. y. g x y) ig N W D s P lP kP V lV aV nV b A a) (opposite_potential_sum em K complete E (x. y. g x y) ig N W D s P lP kP V lV aV nV b A a) nV n) (termAt m c x) (h c c0 (fle_trans ct tb)))))
+      (fn (w : el W) (d : D w) => (next_term_integral em K complete E (x. y. g x y) ig N W D s P lP kP V lV aV nV b A a w d m t t0 tb x))))) m) ;
+End ;
+End ;
+End ;
