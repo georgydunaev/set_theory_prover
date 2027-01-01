@@ -67,10 +67,10 @@ Schema lifted_accretive (x : Vec) : 0_R <=_R Cross E x (lifted x) :=
 Schema lifted_squares (x : Vec) : sqnorm (lifted x) <=_R ((M *_R M +_R M *_R M) +_R (M *_R M +_R M *_R M)) *_R sqnorm x :=
   (transport (r. sqnorm (lifted x) <=_R ((M *_R M +_R M *_R M) +_R (M *_R M +_R M *_R M)) *_R r) (fst (nq x)) (lifted_size Reals (sqnorm (lifted x)) (n (V x)) M (n x) (snd (nq (V x))) (bV x)
     (fle_trans (square_of_sum_le (V x) (complex M \Scaling x)) (fle_of_eq (eq_map2 (r. s. (r +_R r) +_R (s +_R s)) (eq_sym (fst (nq (V x)))) (eq_trans (square_real_multiple M x) (eq_map (r. (M *_R M) *_R r) (eq_sym (fst (nq x)))))))))) ;
-Schema lifted_zero : 0 = lifted 0 := (eq_sym (linear_zero Reals N N lifted (both (fst (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) (fn (c : Real) (x : Vec) => (snd (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) (complex c) x)))) ;
+Schema lifted_start : 0 = lifted 0 := (eq_sym (linear_zero Reals N N lifted (both (fst (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) (fn (c : Real) (x : Vec) => (snd (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) (complex c) x)))) ;
 Schema lifted_sub (x x' : Vec) : lifted (x - x') = lifted x - lifted x' := (linear_sub Reals N N lifted (both (fst (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) (fn (c : Real) (x : Vec) => (snd (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) (complex c) x)) x x') ;
 Schema lifted_subspace : IsGraphSubspace E GL :=
-  (both (lifted_zero em E hs n nq cc uc H l a P g V lV M M0 bV d i) (both (fn (x x' z z' : Vec) (k : GL x z) (k' : GL x' z') => eq_trans (eq_map2 (p. q. p - q) k k') (eq_sym (lifted_sub em E hs n nq cc uc H l a P g V lV M M0 bV d i x x')))
+  (both (lifted_start em E hs n nq cc uc H l a P g V lV M M0 bV d i) (both (fn (x x' z z' : Vec) (k : GL x z) (k' : GL x' z') => eq_trans (eq_map2 (p. q. p - q) k k') (eq_sym (lifted_sub em E hs n nq cc uc H l a P g V lV M M0 bV d i x x')))
     (fn (c : Complex) (x z : Vec) (k : GL x z) => eq_trans (eq_map (p. c \Scaling p) k) (eq_sym ((snd (lifted_linear em E hs n nq cc uc H l a P g V lV M M0 bV d i)) c x))))) ;
 Schema lifted_graph_accretive : AccretiveGraph E GL := (fn (x z : Vec) (k : GL x z) => transport (p. 0_R <=_R Cross E x p) (eq_sym k) (lifted_accretive em E hs n nq cc uc H l a P g V lV M M0 bV d i x)) ;
 Schema lifted_graph_squares : SquaresBounded E H GL (fhalf Reals) ((M *_R M +_R M *_R M) +_R (M *_R M +_R M *_R M)) :=
@@ -83,11 +83,11 @@ Schema sum_to_raised (x z : Vec) (k : (GraphSum E H GL) x z) : Raised x z :=
   (exists_elim (p. k. exists_elim (q. j. (transport (r. H x r) (eq_trans (calc p = ((p + (V x + complex M \Scaling x)) - complex M \Scaling x) - V x by algebra) (eq_map (r. (r - complex M \Scaling x) - V x) (eq_trans (eq_map (r. p + r) (eq_sym (fst (snd j)))) (snd (snd j))))) (fst j))) k) k) ;
 Schema raised_to_sum (x z : Vec) (k : Raised x z) : (GraphSum E H GL) x z :=
   (graph_sum_pair E H GL x ((z - complex M \Scaling x) - V x) (lifted x) z k (refl (lifted x)) (calc ((z - complex M \Scaling x) - V x) + (V x + complex M \Scaling x) = z by algebra)) ;
-Schema raised_generated (S : TimeFamily Reals N) (gS : IsGeneratedBy Reals N (x. z. (GraphSum E H GL) x z) S) : IsGeneratedBy Reals N (x. z. Raised x z) S :=
+Schema raised_is_generated (S : TimeFamily Reals N) (gS : IsGeneratedBy Reals N (x. z. (GraphSum E H GL) x z) S) : IsGeneratedBy Reals N (x. z. Raised x z) S :=
   (generated_same Reals N (x. z. (GraphSum E H GL) x z) (x. z. Raised x z) (fn (x z : Vec) (k : (GraphSum E H GL) x z) => sum_to_raised em E hs n nq cc uc H l a P g V lV M M0 bV d i x z k) (fn (x z : Vec) (k : Raised x z) => raised_to_sum em E hs n nq cc uc H l a P g V lV M M0 bV d i x z k) S gS) ;
 # e^(-t(A + V))
 Schema perturbed_exists : (Exists (T : TimeFamily Reals N) * IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. H x y) V) x y) d T) :=
-  (exists_elim (S. gS. growing_of_raised Reals N (x. y. H x y) V M M0 d i S (raised_generated em E hs n nq cc uc H l a P g V lV M M0 bV d i S gS)) (lifted_generated em E hs n nq cc uc H l a P g V lV M M0 bV d i)) ;
+  (exists_elim (S. gS. growing_of_raised Reals N (x. y. H x y) V M M0 d i S (raised_is_generated em E hs n nq cc uc H l a P g V lV M M0 bV d i S gS)) (lifted_generated em E hs n nq cc uc H l a P g V lV M M0 bV d i)) ;
 # the product formula for it
 Schema perturbed_formula (T : TimeFamily Reals N) (gT : IsGrowingSemigroup Reals N (x. y. (sumGraph Reals N (x. y. H x y) V) x y) d T) (b : Real) (b0 : pos E b) (x : Vec) : ProductFormula Reals N (splitStep Reals N P (firstStep Reals N V)) T b x :=
   (exists_elim (J. u. (first_step_formula em Reals N (fst hs) (x. y. H x y) J u (generated_domain_dense em (fst hs) (hilbert_is_banach hs) cc uc g) P g V lVr M M0 bV d i T gT b b0 x)) (contraction_unit_resolvent em E hs n nq cc uc H l a P g)) ;
