@@ -2,6 +2,11 @@
    file of program/obt/std/ has already are in PRIMITIVES of that tool. No program loads this file. *)
 fun op o (f, g) = fn x => f (g x)
 fun ignore _ = ()
+(* (n div d, n mod d), by the double of d *)
+fun divided (n, d) =
+  if n < d then (0, n) else (case divided (n, 2 * d) of (q, r) => if r < d then (2 * q, r) else (2 * q + 1, r - d))
+fun op div (n, d) = if d = 0 then raise Div else (case divided (n, d) of (q, _) => q)
+fun op mod (n, d) = if d = 0 then raise Div else (case divided (n, d) of (_, r) => r)
 structure List =
 struct
   fun map f l = case l of [] => [] | x :: xs => f x :: map f xs
@@ -21,6 +26,7 @@ struct
   fun hd l = case l of [] => raise Empty | x :: _ => x
   fun tl l = case l of [] => raise Empty | _ :: xs => xs
   fun last l = case l of [] => raise Empty | [x] => x | _ :: xs => last xs
+  fun app f l = case l of [] => () | x :: xs => (f x; app f xs)
   fun take (l, n) = if n = 0 then [] else case l of [] => raise Subscript | x :: xs => x :: take (xs, n - 1)
   fun drop (l, n) = if n = 0 then l else case l of [] => raise Subscript | _ :: xs => drop (xs, n - 1)
   fun tabulate (n, f) = let fun from i = if i < n then (case f i of x => x :: from (i + 1)) else [] in from 0 end
@@ -31,6 +37,7 @@ struct
   fun zip (l, m) = case (l, m) of (x :: xs, y :: ys) => (x, y) :: zip (xs, ys) | _ => []
   fun map f (l, m) = case (l, m) of (x :: xs, y :: ys) => f (x, y) :: map f (xs, ys) | _ => []
   fun all p (l, m) = case (l, m) of (x :: xs, y :: ys) => p (x, y) andalso all p (xs, ys) | _ => true
+  fun allEq p (l, m) = case (l, m) of (x :: xs, y :: ys) => p (x, y) andalso allEq p (xs, ys) | ([], []) => true | _ => false
   fun foldl f a (l, m) = case (l, m) of (x :: xs, y :: ys) => foldl f (f (x, y, a)) (xs, ys) | _ => a
   fun exists p (l, m) = case (l, m) of (x :: xs, y :: ys) => p (x, y) orelse exists p (xs, ys) | _ => false
 end
@@ -74,8 +81,18 @@ struct
   fun isAlphaNum c = isAlpha c orelse isDigit c
   fun isSpace c = c = #" " orelse (#"\t" <= c andalso c <= #"\r")
 end
+structure ThreadLib =
+struct
+  fun protect _ f x = f x
+end
+structure Int =
+struct
+  fun max (m, n) = if m < n then n else m
+  fun min (m, n) = if m < n then m else n
+end
 structure CharVector =
 struct
+  fun foldl f a s = List.foldl f a (String.explode s)
   fun exists p s = List.exists p (String.explode s)
   fun all p s = List.all p (String.explode s)
 end
