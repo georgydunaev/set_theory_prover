@@ -24,7 +24,7 @@ Section (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) ;
 # Example: m = 0: g(S(t - 2s) u(s), v(s)).
 abbrevTerm cutCoefficient (I : (Pi (u : Path K E) -> Vec E)) (d : NumFun K Scalar) (S : TimeFamily K E) (V : Fun K E E) (u v : Path K E) (t s : Scalar) (m : Nat) : Scalar := (inv (d (t - (s + s))) * g (((iteratedTerm K E I (timesNumbers K E d S) V m) (t - (s + s))) (u s)) (v s)) ;
 # c(m) is the limit of these numbers for s = 2^(-k) t/2, k -> infinity.
-# Example: V = 0 and c(m) = 0 for m >= 1, c(0) = g(S(t/2) u(t/2), v(t/2)) if the numbers g(S(t - 2s) u(s), v(s)) do not depend on s. Counterexample: the same with c(1) = 1.
+# Example: V = 0 and c(m) = 0 for m >= 1, c(0) = g(u(t/2), v(t/2)) if S(0) = 1 and the numbers g(S(t - 2s) u(s), v(s)) do not depend on s. Counterexample: the same with c(1) = 1.
 abbrevFm AreCutLimits (I : (Pi (u : Path K E) -> Vec E)) (d : NumFun K Scalar) (S : TimeFamily K E) (V : Fun K E E) (u v : Path K E) (t : Scalar) (c : (Pi (m : Nat) -> Scalar)) :=
   (Forall (m : Nat) -> TendsTo K (fn (k : Nat) => cutCoefficient K E (x. y. g x y) I d S V u v t (powered K half (half * t) k) m) (c m)) ;
 # The numbers f(e) for |e| <= 1 are a power series in e with these coefficients c(m), |c(m)| <= (h t)^m/m! v0, and the rest |e|^n (h t)^n/n! q v0 after n terms.
