@@ -258,6 +258,7 @@ integration/tent_exchange | The exchange of two steps in an average with tents
 integration/tent_average | Averages with tents
 integration/tent_smoothing | Functions with second derivatives near a bump
 integration/second_derivative_laws | Laws of second derivatives
+integration/weighted_second_difference | Second derivatives of bumps with a weight
 integration/smooth_dense | Smooth functions are dense
 # Gaussian weights
 integration/decay_on_line | The integral of e^(-|x|)

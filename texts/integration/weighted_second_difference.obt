@@ -26,10 +26,10 @@ abbrevTerm weightChange (P N : NumFun K (Vec E)) (b : Vec E) : NumFun K (Vec E) 
 abbrevFm ChangesSlowly (P N : NumFun K (Vec E)) (a : (Pi (j : Nat) -> Vec E)) (r : Nat) (A : Scalar) := (Forall (e : Scalar) (e0 : 0 < e) -> (Exists (d : Scalar) * Both (0 < d) (Forall (h : Scalar) (h0 : 0 < h) (l : h < d) (x : Vec E) ->
   psum K (fn (j : Nat) => ((weightChange K E P N (h \Scaling_E a j)) x + (weightChange K E P N ((-h) \Scaling_E a j)) x) - ((1 + 1) + (1 + 1))) r <= (1 + 1) * ((A + e) * (h * h))))) ;
 Schema gentle_times_bump (V f : NumFun K (Vec E)) (g : IsGentle K E V) (b : IsBump K E f) : IsBump K E (fn (x : Vec E) => V x * f x) :=
-  (exists_elim (N. n. exists_elim (B. c. lipschitz_times_bump K E V N (fst c) B (fst (snd c)) (snd (snd c)) f b) n) g) ;
+  (exists_elim (N. n. exists_elim (B. c. lipschitz_times_bump (fst c) (fst (snd c)) (snd (snd c)) b) n) g) ;
 Schema gentle_moved (V : NumFun K (Vec E)) (g : IsGentle K E V) (b : Vec E) : IsGentle K E (fn (x : Vec E) => V (x +_E b)) :=
   (exists_elim (N. n. exists_elim (B. c. exists_intro N (exists_intro B (both (fst c) (both (fn (x y : Vec E) => fle_trans ((fst (snd c)) (x +_E b) (y +_E b)) (fle_of_eq (eq_map (z. N * |z|_E) (calc (x +_E b) -_E (y +_E b) =_E x -_E y by algebra)))) (fn (x : Vec E) => (snd (snd c)) (x +_E b)))))) n) g) ;
-Schema twice_product_below (u v : Scalar) : u * v + u * v <= u * u + v * v := (fle_of_sub (transport Scalar (z. 0 <= z) ((u - v) * (u - v)) (u * u + v * v - (u * v + u * v)) (calc (u - v) * (u - v) = u * u + v * v - (u * v + u * v) by algebra) (fsquare_nonneg (u - v)))) ;
+Schema twice_product_below (u v : Scalar) : u * v + u * v <= u * u + v * v := (fle_of_sub (transport (z. 0 <= z) (calc (u - v) * (u - v) = u * u + v * v - (u * v + u * v) by algebra) (fsquare_nonneg (u - v)))) ;
 Schema factor_out_below (c : Scalar) (c0 : 0 <= c) (u v : Scalar) : c * (u * v) + c * (u * v) <= c * (u * u) + c * (v * v) :=
   (fle_eq (calc c * (u * v + u * v) = c * (u * v) + c * (u * v) by algebra) (calc c * (u * u + v * v) = c * (u * u) + c * (v * v) by algebra) (fmul_le c0 (twice_product_below E u v))) ;
 Schema product_regrouped (p n p' n' f f' : Scalar) (e : p * n = 1) (e' : p' * n' = 1) : (p * p * f) * f' + (p' * p' * f') * f = (p * n' + p' * n) * ((p * f) * (p' * f')) :=
@@ -42,17 +42,17 @@ Schema part_of_error_below (e Z : Scalar) (e0 : 0 < e) (Z0 : 0 <= Z) : (e * inv 
   (fle_trans (fmul_le (fst (fmul_pos e0 (finv_pos (fadd_pos_right Z0 (fzero_lt_one K))))) (fle_add_nonneg Z (fst (fzero_lt_one K))))
     (fle_of_eq (eq_trans (calc (e * inv (Z + 1)) * (Z + 1) = e * ((Z + 1) * inv (Z + 1)) by algebra) (eq_trans (eq_map (z. e * z) (finv_right (fpos_ne_zero (fadd_pos_right Z0 (fzero_lt_one K))))) (calc e * 1 = e by algebra))))) ;
 Schema below_scaled_errors (X Y Z : Scalar) (Z0 : 0 <= Z) (h : (Forall (e : Scalar) (e0 : 0 < e) -> X <= Y + e * Z)) : X <= Y :=
-  (below_any_room E (fn (e : Scalar) (e0 : 0 < e) => fle_trans (h (e * inv (Z + 1)) (fmul_pos e0 (finv_pos (fadd_pos_right Z0 (fzero_lt_one K))))) (fle_add_both fle_refl (part_of_error_below E e0 Z0)))) ;
+  (below_any_room E (fn (e : Scalar) (e0 : 0 < e) => fle_trans (h (e * inv (Z + 1)) (fmul_pos e0 (finv_pos (fadd_pos_right Z0 fzero_lt_one)))) (fle_add_both fle_refl (part_of_error_below E e0 Z0)))) ;
 End ;
 
 Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> rel (ring K))) (w : IsSimpleIntegral K X L I) ;
 open normed_signs K ;
 Schema doubled_sum_below (f1 f2 h1 h2 : NumFun K X) (l1 : L f1) (l2 : L f2) (m1 : L h1) (m2 : L h2) (l : (Forall (x : X) -> (f1 x + f2 x) + (f1 x + f2 x) <= h1 x + h2 x)) : (I f1 + I f2) + (I f1 + I f2) <= I h1 + I h2 :=
   proof
-    have s1 : Both (L (fn (x : X) => f1 x + f2 x)) (I (fn (x : X) => f1 x + f2 x) = I f1 + I f2) by simple_sum K X L I w f1 l1 f2 l2
-    have s2 : Both (L (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x))) (I (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x)) = I (fn (x : X) => f1 x + f2 x) + I (fn (x : X) => f1 x + f2 x)) by simple_sum K X L I w (fn (x : X) => f1 x + f2 x) (fst s1) (fn (x : X) => f1 x + f2 x) (fst s1)
-    have s3 : Both (L (fn (x : X) => h1 x + h2 x)) (I (fn (x : X) => h1 x + h2 x) = I h1 + I h2) by simple_sum K X L I w h1 m1 h2 m2
-    show (I f1 + I f2) + (I f1 + I f2) <= I h1 + I h2 by fle_eq (eq_trans (snd s2) (eq_map (z. z + z) (snd s1))) (snd s3) (simple_below K X L I w (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x)) (fst s2) (fn (x : X) => h1 x + h2 x) (fst s3) l)
+    have s1 : Both (L (fn (x : X) => f1 x + f2 x)) (I (fn (x : X) => f1 x + f2 x) = I f1 + I f2) by simple_sum w l1 l2
+    have s2 : Both (L (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x))) (I (fn (x : X) => (f1 x + f2 x) + (f1 x + f2 x)) = I (fn (x : X) => f1 x + f2 x) + I (fn (x : X) => f1 x + f2 x)) by simple_sum w (fst s1) (fst s1)
+    have s3 : Both (L (fn (x : X) => h1 x + h2 x)) (I (fn (x : X) => h1 x + h2 x) = I h1 + I h2) by simple_sum w m1 m2
+    show (I f1 + I f2) + (I f1 + I f2) <= I h1 + I h2 by fle_eq (eq_trans (snd s2) (eq_map (z. z + z) (snd s1))) (snd s3) (simple_below w (fst s2) (fst s3) l)
   qed ;
 End ;
 
@@ -65,12 +65,12 @@ let V := (fn (x : Vec E) => P x * P x * f x) ;
 let q := (fn (x : Vec E) => (P x * f x) * (P x * f x)) ;
 let C b := (weightChange K E P N b) ;
 Schema lift_bump : Bump (fn (x : Vec E) => P x * f x) := (gentle_times_bump gP bf) ;
-Schema bump_times (g h : NumFun K (Vec E)) (bg : Bump g) (bh : Bump h) : Bump (fn (x : Vec E) => g x * h x) := ((bump_products K E) g bg h bh) ;
-Schema weight_bump : Bump V := (bump_same K E (fn (x : Vec E) => P x * (P x * f x)) V (gentle_times_bump gP (lift_bump w iv gP gN pn bf change0)) (fn (x : Vec E) => calc P x * (P x * f x) = P x * P x * f x by algebra)) ;
+Schema bump_times (g h : NumFun K (Vec E)) (bg : Bump g) (bh : Bump h) : Bump (fn (x : Vec E) => g x * h x) := ((bump_products E) g bg h bh) ;
+Schema weight_bump : Bump V := (bump_same (gentle_times_bump gP (lift_bump w iv gP gN pn bf change0)) (fn (x : Vec E) => calc P x * (P x * f x) = P x * P x * f x by algebra)) ;
 Schema square_bump_here : Bump q := (bump_times w iv gP gN pn bf change0 (lift_bump w iv gP gN pn bf change0) (lift_bump w iv gP gN pn bf change0)) ;
 Schema change_times_bump (b : Vec E) (g : NumFun K (Vec E)) (bg : Bump g) : Bump (fn (x : Vec E) => C b x * g x) :=
-  (bump_same K E (fn (x : Vec E) => P x * (N (x +_E b) * g x) + P (x +_E b) * (N x * g x)) (fn (x : Vec E) => C b x * g x)
-    (bump_sum K E (fn (x : Vec E) => P x * (N (x +_E b) * g x)) (fn (x : Vec E) => P (x +_E b) * (N x * g x)) (gentle_times_bump gP (gentle_times_bump (gentle_moved gN b) bg)) (gentle_times_bump (gentle_moved gP b) (gentle_times_bump gN bg)))
+  (bump_same
+    (bump_sum (gentle_times_bump gP (gentle_times_bump (gentle_moved gN b) bg)) (gentle_times_bump (gentle_moved gP b) (gentle_times_bump gN bg)))
     (fn (x : Vec E) => calc P x * (N (x +_E b) * g x) + P (x +_E b) * (N x * g x) = (P x * N (x +_E b) + P (x +_E b) * N x) * g x by algebra)) ;
 Schema moved_value (g : NumFun K (Vec E)) (bg : Bump g) (b : Vec E) : J (fn (x : Vec E) => g (x +_E b)) = J g := (snd (iv b g bg)) ;
 Section (b b' : Vec E) (e : (Forall (x : Vec E) -> (x +_E b) +_E b' =_E x)) ;
@@ -87,7 +87,7 @@ Schema step_point_below (x : Vec E) : (V x * f (x +_E b) + V (x +_E b) * f x) + 
   (fle_trans (fle_of_eq (eq_map (z. z + z) (product_regrouped E (f x) (f (x +_E b)) (pn x) (pn (x +_E b))))) (factor_out_below E (change0 x b) (P x * f x) (P (x +_E b) * f (x +_E b)))) ;
 Schema step_sum_below : (T b + T b') + (T b + T b') <= J (fn (x : Vec E) => C b x * q x) + J (fn (x : Vec E) => C b' x * q x) :=
   (fle_eq (eq_map (z. (T b + z) + (T b + z)) (step_moved w iv gP gN pn bf change0 e)) (eq_map (z. J (fn (x : Vec E) => C b x * q x) + z) (square_moved w iv gP gN pn bf change0 e))
-    (doubled_sum_below K (Vec E) (fn (g : NumFun K (Vec E)) => Bump g) J w (fn (x : Vec E) => V x * f (x +_E b)) (fn (x : Vec E) => V (x +_E b) * f x) (fn (x : Vec E) => C b x * q x) (fn (x : Vec E) => C b x * q (x +_E b))
+    (doubled_sum_below w
       (step_bump w iv gP gN pn bf change0 e b) (bump_times w iv gP gN pn bf change0 (bump_translated (weight_bump w iv gP gN pn bf change0) b) bf) (change_times_bump w iv gP gN pn bf change0 b (square_bump_here w iv gP gN pn bf change0))
       (change_times_bump w iv gP gN pn bf change0 b (bump_translated (square_bump_here w iv gP gN pn bf change0) b)) (fn (x : Vec E) => step_point_below w iv gP gN pn bf change0 e x))) ;
 End ;
