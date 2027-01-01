@@ -199,14 +199,7 @@ struct
                      apply into_two [k1, k2, tree_ all_, tree_ inner] nos [w] use)
              in apply instance [cq, cr, cu, cx, tm] [] [] (fn s1 => renamed there rule1 (fn s2 => renamed back rule2 (fn s3 =>
                   apply exchange (List.map tree_ [h, w, old, new]) [] [s1, s2, s3] done))) end)) end
-    (* the statement: q and r are inputs, with q and r for the quotations of y and z in the formula of the statement s of MKTDSTruthProgramStatements.
-       [WHY] No program can make the quotation of y from the tree y, since none tells ∅ from {∅}. The caller has the quotations *)
-    fun with_quotations s =
-      let fun go e = if e = S.quotation vy then vq else if e = S.quotation vz then vr else case e of Node (f, xs, es) => Node (f, xs, List.map go es) | _ => e
-          fun formula e = case e of Node ("isProofOf", _, [_, c, _]) => SOME c
-            | Node (_, _, es) => List.foldl (fn (e, NONE) => formula e | (_, found_) => found_) NONE es | _ => NONE
-      in S.from_terms inputs (List.map concl sides) (go (valOf (formula s))) end
-    val statements = (with_quotations S.true_bounded_all, with_quotations S.false_bounded_all)
+    val statements = (S.true_bounded_all, S.false_bounded_all)
     val (true_bounded_all, false_bounded_all) = (case List.map bounded_entry theorems of
         [th, th'] => (exactly (#1 statements) th, exactly (#2 statements) th') | _ => wrong "two theorems")
   end

@@ -112,12 +112,13 @@ struct
                  iff_ (val0 (number "code_imp" [vx, vy], zero_), and_ (val0 (vx, one_), val0 (vy, zero_)))))
     (* names y and z, m the value of the bound u; the list e is the variable list_ *)
     val [ny, nz] = List.map (fn x => in_ x object_names) [y, z]
-    val [cx, cu] = List.map (fn x => in_ x closed_terms) [x, u]
-    val two_longer = longer (quotation vz, variable vz, longer (quotation vy, variable vy, list_))
+    val [cx, cu, cq, cr] = List.map (fn x => in_ x closed_terms) [x, u, q, r]
+    (* q and r: terms for the quotations of the names y and z. [WHY] No program can make the quotation of y from the tree y, since none tells ∅ from {∅} *)
+    val two_longer = longer (vr, variable vz, longer (vq, variable vy, list_))
     val two_entries_of_bounded_all =
-      let val x_ = number F.bounded_all [quotation vy, quotation vz, vu, vx]
+      let val x_ = number F.bounded_all [vq, vr, vu, vx]
           fun all_ c = A.forall vy (A.forall vz (oimp (A.equal (A.plus (variable vy) (variable vz)) vm) c))
-          fun one c = from_terms [ny, nz, cu, cx, tm] [neg (eq vy vz), not_free vy vm, not_free vz vm] (oimp (value_of (vu, list_, vm)) c)
+          fun one c = from_terms [ny, nz, cq, cr, cu, cx, tm] [neg (eq vy vz), not_free vy vm, not_free vz vm] (oimp (value_of (vu, list_, vm)) c)
       in (one (iff_ (value_of (x_, list_, one_), all_ (value_of (vx, two_longer, one_)))),
           one (iff_ (value_of (x_, list_, zero_), oneg (all_ (oneg (value_of (vx, two_longer, zero_))))))) end
     val (true_bounded_all, false_bounded_all) = two_entries_of_bounded_all
@@ -135,8 +136,8 @@ struct
           (D.typed_all ts (PC.gives_w vk (tuple (vm :: List.map A.element ts)) (proves_ c))))))
     val no_level = from_terms [cx] [] (iff_ (truth_at (S.sigma_truth zero) (vx, list_), value_of (vx, list_, one_)))
     val no_level_of_pi = from_terms [cx] [] (iff_ (truth_at (S.pi_truth zero) (vx, list_), value_of (vx, list_, one_)))
-    fun quantified (f, quote_, bind) = at_level [ny, cx] (iff_ (truth_at (f (next vn)) (number quote_ [quotation vy, vx], list_),
-          bind vy (truth_at (f (next vn)) (vx, longer (quotation vy, variable vy, list_)))))
+    fun quantified (f, quote_, bind) = at_level [ny, cq, cx] (iff_ (truth_at (f (next vn)) (number quote_ [vq, vx], list_),
+          bind vy (truth_at (f (next vn)) (vx, longer (vq, variable vy, list_)))))
     val some_at_level = quantified (S.sigma_truth, "code_exists", R.exists)
     val all_at_level = quantified (S.pi_truth, "code_forall", A.forall)
     fun passed (f, g, begins) = at_level [cx] (oimp (oneg (Ev.code_begins begins vx)) (iff_ (truth_at (f (next vn)) (vx, list_), truth_at (g vn) (vx, list_))))
