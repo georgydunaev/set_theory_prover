@@ -16,33 +16,33 @@ open normed_signs K ;
 Schema bridge_rate_opened (v s w : Scalar) : (c * g * (f0 + a) + (c * g * (v * (b - a))) * s) + (c * g * r) * w = (c * (f0 + ((1 - s * v) * a + (s * v) * b + w * r))) * g := (calc (c * g * (f0 + a) + (c * g * (v * (b - a))) * s) + (c * g * r) * w = (c * (f0 + ((1 - s * v) * a + (s * v) * b + w * r))) * g by algebra) ;
 Schema bridge_total_opened (v h T : Scalar) : (c * g * (f0 + a) * t + h * ((c * g * (v * (b - a))) * (t * t))) + (c * g * r) * T = (c * g) * ((f0 + a) * t + (t * v) * (t * (h * b - h * a)) + r * T) := (calc (c * g * (f0 + a) * t + h * ((c * g * (v * (b - a))) * (t * t))) + (c * g * r) * T = (c * g) * ((f0 + a) * t + (t * v) * (t * (h * b - h * a)) + r * T) by algebra) ;
 Schema bridge_total_halves (h T z : Scalar) (e : h * z + h * z = z) : (f0 + z) * t + 1 * (t * (h * b - h * z)) + r * T = t * (f0 + h * (z + b)) + r * T :=
-  (eq_trans Scalar ((f0 + z) * t + 1 * (t * (h * b - h * z)) + r * T) ((f0 + (h * z + h * z)) * t + 1 * (t * (h * b - h * z)) + r * T) (t * (f0 + h * (z + b)) + r * T) (eq_map Scalar Scalar (y. (f0 + y) * t + 1 * (t * (h * b - h * z)) + r * T) z (h * z + h * z) (eq_sym Scalar (h * z + h * z) z e)) (calc (f0 + (h * z + h * z)) * t + 1 * (t * (h * b - h * z)) + r * T = t * (f0 + h * (z + b)) + r * T by algebra)) ;
+  (eq_trans (eq_map (y. (f0 + y) * t + 1 * (t * (h * b - h * z)) + r * T) (eq_sym e)) (calc (f0 + (h * z + h * z)) * t + 1 * (t * (h * b - h * z)) + r * T = t * (f0 + h * (z + b)) + r * T by algebra)) ;
 Schema bridge_total_closed (T : Scalar) (t0 : 0 < t) : (c * g * (f0 + a) * t + half * ((c * g * (inv t * (b - a))) * (t * t))) + (c * g * r) * T = (c * (t * (f0 + half * (a + b)) + r * T)) * g :=
-  (eq_trans Scalar ((c * g * (f0 + a) * t + half * ((c * g * (inv t * (b - a))) * (t * t))) + (c * g * r) * T) ((c * g) * ((f0 + a) * t + (t * inv t) * (t * (half * b - half * a)) + r * T)) ((c * (t * (f0 + half * (a + b)) + r * T)) * g) (bridge_total_opened K f0 c a b r g t (inv t) half T)
-    (eq_trans Scalar ((c * g) * ((f0 + a) * t + (t * inv t) * (t * (half * b - half * a)) + r * T)) ((c * g) * (t * (f0 + half * (a + b)) + r * T)) ((c * (t * (f0 + half * (a + b)) + r * T)) * g)
-      (eq_map Scalar Scalar (z. (c * g) * z) ((f0 + a) * t + (t * inv t) * (t * (half * b - half * a)) + r * T) (t * (f0 + half * (a + b)) + r * T) (eq_trans Scalar ((f0 + a) * t + (t * inv t) * (t * (half * b - half * a)) + r * T) ((f0 + a) * t + 1 * (t * (half * b - half * a)) + r * T) (t * (f0 + half * (a + b)) + r * T)
-        (eq_map Scalar Scalar (z. (f0 + a) * t + z * (t * (half * b - half * a)) + r * T) (t * inv t) 1 (finv_right K t (fpos_ne_zero K t t0))) (bridge_total_halves K f0 c a b r g t half T a (fhalf_sum K a))))
+  (eq_trans bridge_total_opened
+    (eq_trans
+      (eq_map (z. (c * g) * z) (eq_trans
+        (eq_map (z. (f0 + a) * t + z * (t * (half * b - half * a)) + r * T) (finv_right (fpos_ne_zero t0))) (bridge_total_halves f0 c a b r g t T (fhalf_sum a))))
       (calc (c * g) * (t * (f0 + half * (a + b)) + r * T) = (c * (t * (f0 + half * (a + b)) + r * T)) * g by algebra))) ;
 End ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
 Schema square_root_positive (h : Scalar) (h0 : 0 <= h) (p : 0 < h * h) : 0 < h := (both h0 (fn (e : 0 = h) => ((snd p) (eq_trans (calc 0 = 0 * 0 by algebra) (eq_map2 (y. z. y * z) e e))))) ;
-Schema root_positive (s t h : Scalar) (s0 : 0 < s) (l : s < t) (h0 : 0 <= h) (v : (s * (t - s) + s * (t - s)) * inv t <= h * h) : 0 < h :=
-  (square_root_positive K h h0 (flt_le_trans ((fn (p : 0 < s * (t - s)) => (fmul_pos (fadd_pos_right (fst p) p) (finv_pos (flt_le_trans s0 (fst l))))) (fmul_pos s0 (fsub_pos l))) v)) ;
-Schema share_below_one_of (s t : Scalar) (t0 : 0 < t) (l : s <= t) : 0 <= 1 - s * inv t := (fsub_nonneg (fle_trans (fmul_le_right (fst (finv_pos t0)) l) (fle_of_eq (finv_right (fpos_ne_zero K t t0))))) ;
+Schema bridge_root_positive (s t h : Scalar) (s0 : 0 < s) (l : s < t) (h0 : 0 <= h) (v : (s * (t - s) + s * (t - s)) * inv t <= h * h) : 0 < h :=
+  (square_root_positive h0 (flt_le_trans ((fn (p : 0 < s * (t - s)) => (fmul_pos (fadd_pos_right (fst p) p) (finv_pos (flt_le_trans s0 (fst l))))) (fmul_pos s0 (fsub_pos l))) v)) ;
+Schema share_below_one_of (s t : Scalar) (t0 : 0 < t) (l : s <= t) : 0 <= 1 - s * inv t := (fsub_nonneg (fle_trans (fmul_le_right (fst (finv_pos t0)) l) (fle_of_eq (finv_right (fpos_ne_zero t0))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (f0 c a b r g t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (f1 : (fle K (rzero (ring K)) f0)) (c0 : (fle K (rzero (ring K)) c)) (a0 : (fle K (rzero (ring K)) a)) (b0 : (fle K (rzero (ring K)) b)) (r0 : (fle K (rzero (ring K)) r)) (g0 : (fle K (rzero (ring K)) g))
   (q : (Pi (s : (rel (ring K))) -> (rel (ring K)))) (T : (rel (ring K))) (cT : CurveContinuous K (fieldNormed K) q (rzero (ring K)) t) (iT : IsCurveIntegral K (fieldNormed K) q (rzero (ring K)) t T) (qn : (Forall (s : (rel (ring K))) (s0 : (fle K (rzero (ring K)) s)) (l : (fle K s t)) -> (fle K (rzero (ring K)) (q s)))) ;
 open normed_signs K ;
 Schema bridge_rate_nonneg (s : Scalar) (s0 : 0 <= s) (l : s <= t) : 0 <= (c * (f0 + ((1 - s * inv t) * a + (s * inv t) * b + q s * r))) * g :=
-  (fmul_nonneg (fmul_nonneg c0 (fadd_nonneg f1 (fadd_nonneg (fadd_nonneg (fmul_nonneg (share_below_one_of K s t t0 l) a0) (fmul_nonneg (fmul_nonneg s0 (fst (finv_pos t0))) b0)) (fmul_nonneg (qn s s0 l) r0)))) g0) ;
+  (fmul_nonneg (fmul_nonneg c0 (fadd_nonneg f1 (fadd_nonneg (fadd_nonneg (fmul_nonneg (share_below_one_of t0 l) a0) (fmul_nonneg (fmul_nonneg s0 (fst (finv_pos t0))) b0)) (fmul_nonneg (qn s s0 l) r0)))) g0) ;
 Schema bridge_rate_total : IsTotalOfRate K (fn (s : Scalar) => (c * (f0 + ((1 - s * inv t) * a + (s * inv t) * b + q s * r))) * g) t ((c * (t * (f0 + half * (a + b)) + r * T)) * g) :=
-  (transport (z. IsTotalOfRate K (fn (s : Scalar) => (c * (f0 + ((1 - s * inv t) * a + (s * inv t) * b + q s * r))) * g) t z) (bridge_total_closed K f0 c a b r g t T t0)
-    (smaller_total K (fn (s : Scalar) => (c * (f0 + ((1 - s * inv t) * a + (s * inv t) * b + q s * r))) * g) (fn (s : Scalar) => (c * g * (f0 + a) + (c * g * (inv t * (b - a))) * s) + (c * g * r) * q s) t ((c * g * (f0 + a) * t + half * ((c * g * (inv t * (b - a))) * (t * t))) + (c * g * r) * T)
-      (fn (s : Scalar) (s0 : 0 < s) (l : s < t) => (fle_of_eq (eq_sym (bridge_rate_opened K f0 c a b r g t (inv t) s (q s)))))
-      (mixed_rate_total em K complete t (c * g * (f0 + a)) (c * g * (inv t * (b - a))) (c * g * r) q T cT iT (fn (s : Scalar) (s0 : 0 <= s) (l : s <= t) => (fle_trans (bridge_rate_nonneg em K complete f0 c a b r g t t0 f1 c0 a0 b0 r0 g0 q T cT iT qn s s0 l) (fle_of_eq (eq_sym (bridge_rate_opened K f0 c a b r g t (inv t) s (q s))))))))) ;
+  (transport (z. IsTotalOfRate K (fn (s : Scalar) => (c * (f0 + ((1 - s * inv t) * a + (s * inv t) * b + q s * r))) * g) t z) (bridge_total_closed f0 c a b r g T t0)
+    (smaller_total
+      (fn (s : Scalar) (s0 : 0 < s) (l : s < t) => (fle_of_eq (eq_sym (bridge_rate_opened t))))
+      (mixed_rate_total em complete cT iT (fn (s : Scalar) (s0 : 0 <= s) (l : s <= t) => (fle_trans (bridge_rate_nonneg em complete t0 f1 c0 a0 b0 r0 g0 cT iT qn s0 l) (fle_of_eq (eq_sym (bridge_rate_opened f0 c a b r g t (inv t) s (q s))))))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -97,12 +97,12 @@ let weight9 := (fn (u1 : Scalar) => (c * (f0 + ((1 - u1 * inv t) * |x|_F + (u1 *
 let total9 := ((c * (t * (f0 + half * (|x|_F + |y|_F)) + fnat K r * T9)) * gxy) ;
 Schema gaussian_value_nonneg : 0 <= gxy := ((fst (fst (rows t t0))) (less x y)) ;
 Schema weight_has_total : IsTotalOfRate K weight9 t total9 :=
-  (bridge_rate_total em K complete f0 c (|x|_F) (|y|_F) (fnat K r) gxy t t0 f1 c0 (norm_nonneg x) (norm_nonneg y) (fnat_nonneg K r) (gaussian_value_nonneg em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' f0 c c0 To nullo below f1 t t0 x y qq T9 cT iT qn qv) qq T9 cT iT qn) ;
+  (bridge_rate_total em complete t0 f1 c0 (norm_nonneg x) (norm_nonneg y) fnat_nonneg (gaussian_value_nonneg em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' c0 nullo below f1 t0 cT iT qn qv) cT iT qn) ;
 Schema root_weight_named (N : (Map G G)) (jN : (MapsVectors (ComplexFun Z (el (vecs (normedPower (cf_reals Z) r)))) (IsL2 Z (el (vecs (normedPower (cf_reals Z) r))) (fn (f : (NumFun (cf_reals Z) (el (vecs (normedPower (cf_reals Z) r))))) => (IsBump (cf_reals Z) (normedPower (cf_reals Z) r) f)) (powerIntegral (cf_reals Z) J r) rpart ipart) G R (mulReal Z (el (vecs (normedPower (cf_reals Z) r))) (fn (x : (el (vecs (normedPower (cf_reals Z) r)))) => (fabs (cf_reals Z) (rsub (ring (cf_reals Z)) (pot' x) (pot x))))) N)) : (IsPowerWeight Z rpart ipart join r J G m B Q R q n nq V rho N t x y weight9) :=
-  (fn (u1 : Scalar) (z0 : 0 < u1) (z1 : u1 < t) => (weighted_rows_root em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV cns uxs a ja P rho rows sV N jN (fn (f : (ComplexFun Z X)) (i9 : ((IsL2 Z X Bump Whole rpart ipart) f)) => (size_in_l2 em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur N jN f i9)) To nullo f0 c c0 below (qq u1) (root_positive K u1 t (qq u1) z0 z1 (qn u1 (fst z0) (fst z1)) (qv u1 z0 z1)) u1 t z0 (fsub_pos K u1 t z1) (qv u1 z0 z1) x y)) ;
+  (fn (u1 : Scalar) (z0 : 0 < u1) (z1 : u1 < t) => (weighted_rows_root em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows jN (fn (f : (ComplexFun Z X)) (i9 : ((IsL2 Z X Bump Whole rpart ipart) f)) => (size_in_l2 em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur jN i9)) nullo c0 below (bridge_root_positive z0 z1 (qn u1 (fst z0) (fst z1)) (qv u1 z0 z1)) z0 (fsub_pos z1) (qv u1 z0 z1))) ;
 Schema dynamic_kernel_sharp : |rpart (kernelOf Z X G B kk' t x y) - rpart (kernelOf Z X G B kk t x y)| <= inv (dm t) * total9 :=
-  (exists_elim (N. jN. (transport (z. z <= inv (dm t) * total9) (gap_turned_round em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' t x y) (kernel_gap_from_rows em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' N jN t t0 x y weight9 total9 (weight_has_total em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' f0 c c0 To nullo below f1 t t0 x y qq T9 cT iT qn qv) (root_weight_named em Z rpart ipart join p r J v complete cp un uc G m B Q R s q hE n nq d i cc cl ux uq up V jV D h cns uxs pot T null mV M b W jW M0 dm im cq ut uv S gS pot' T' null' mV' b' W' jW' S' gS' ur a ja rho rows kk kk' fam fam' f0 c c0 To nullo below f1 t t0 x y qq T9 cT iT qn qv N jN))))
-    (size_operator_exists em Z complete X Bump Whole simple rpart ipart join p laws G m B Q R s cp un uc (bump_products K F) q M pot T null mV b W jW pot' T' null' mV' b' W' jW' uv)) ;
+  (exists_elim (N. jN. (transport (z. z <= inv (dm t) * total9) (gap_turned_round em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' t x y) (kernel_gap_from_rows em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' jN t0 (weight_has_total em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' c0 nullo below f1 t0 cT iT qn qv) (root_weight_named em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS null' mV' b' jW' gS' ur ja rows fam fam' c0 nullo below f1 t0 x y cT iT qn qv jN))))
+    (size_operator_exists em complete simple p laws s cp un uc bump_products q null mV b jW null' mV' b' jW' uv)) ;
 End ;
 End ;
 End ;
