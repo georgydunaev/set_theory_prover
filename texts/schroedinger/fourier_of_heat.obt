@@ -33,9 +33,9 @@ Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema linear_sum_next (F : Fun K E E) (l : IsLinear K E E F) (c : Scalar) (zs : (Pi (j : Nat) -> Vec E)) (k : Nat) : F (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) (succ k)) =_E F (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) k) +_E c \Scaling_E (F (zs k)) :=
   (eq_trans ((fst l) (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) k) (c \Scaling_E (zs k))) (eq_map (z. F (nat_rec (j. Vec E) 0_E (j. sum. sum +_E c \Scaling_E (zs j)) k) +_E z) ((snd l) c (zs k)))) ;
-Schema turned_slope_at (F W : Fun K E E) (u : IsTurn K E F W) (T : TimeFamily K E) (y z t : Vec E) (k : HasSlope0 K E T (W y) t) (e : F t =_E z) : HasSlope0 K E (turned K E F W T) y z :=
-  (transport (z. HasSlope0 K E (turned K E F W T) y z) e (transport (y. HasSlope0 K E (turned K E F W T) y (F t)) ((fst (fst (snd u))) y) (turned_slope u k))) ;
-Schema turned_as_given (F W : Fun K E E) (u : IsTurn K E F W) (T : TimeFamily K E) (A : TimeFamily K E) (t : Scalar) (e : (Forall (y : Vec E) -> ((turned K E F W T) t) y =_E (A t) y)) (x : Vec E) : F ((T t) x) =_E (A t) (F x) := (eq_trans (eq_map (z. F ((T t) z)) (eq_sym ((snd (fst (snd u))) x))) (e (F x))) ;
+Schema turned_slope_at (F W : Fun K E E) (u : IsTurn K E F W) (T : TimeFamily K E) (y z t : Vec E) (k : HasSlope0 K E T (W y) t) (e : F t =_E z) : HasSlope0 K E (turnedFamily K E F W T) y z :=
+  (transport (z. HasSlope0 K E (turnedFamily K E F W T) y z) e (transport (y. HasSlope0 K E (turnedFamily K E F W T) y (F t)) ((fst (fst (snd u))) y) (family_turned_slope u k))) ;
+Schema turned_as_given (F W : Fun K E E) (u : IsTurn K E F W) (T : TimeFamily K E) (A : TimeFamily K E) (t : Scalar) (e : (Forall (y : Vec E) -> ((turnedFamily K E F W T) t) y =_E (A t) y)) (x : Vec E) : F ((T t) x) =_E (A t) (F x) := (eq_trans (eq_map (z. F ((T t) z)) (eq_sym ((snd (fst (snd u))) x))) (e (F x))) ;
 End ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (F W : Operator E) (u : IsUnitaryBetween E (overOwn E) F W) ;
@@ -152,9 +152,9 @@ let P N := (mulReal Z X (fn (x : X) => cut K N (V x) * V x)) ;
 Schema class_slope_intro (N : Scalar) (g : Fun) (x z : (el G)) (k : HasSlope0 K H T x z) (i : Both (InL2 ((P N) g)) (R ((P N) g) (F z))) : HasClassSlope Z X L I rpart ipart G m B Q R q V n nq F T N g x :=
   (exists_intro z (both k i)) ;
 Schema class_slope_value (N : Scalar) (g : Fun) (z t : (el G)) (i : Both (InL2 ((P N) g)) (R ((P N) g) (F t))) (iz : (R ((P N) g) z)) : Id (el G) (F t) z := (l2_vectors_equal l s (fst i) (snd i) (fst i) iz (same_everywhere w (fn (x : X) => refl))) ;
-Schema slope_moved (y z t : (el G)) (k : (slopeGraph Space n nq T) (W y) t) (e : Id (el G) (F t) z) : (slopeGraph Space n nq (seenThrough Space F W T)) y z := (unitary_slope_at u k e) ;
+Schema class_slope_moved (y z t : (el G)) (k : (slopeGraph Space n nq T) (W y) t) (e : Id (el G) (F t) z) : (slopeGraph Space n nq (seenThrough Space F W T)) y z := (unitary_slope_at u k e) ;
 Schema slope_from_class (N : Scalar) (g : Fun) (y z : (el G)) (iz : (R ((P N) g) z)) (k : HasClassSlope Z X L I rpart ipart G m B Q R q V n nq F T N g (W y)) : (slopeGraph Space n nq (seenThrough Space F W T)) y z :=
-  (exists_elim (t. i. (slope_moved em complete w p l s cc un uc pr u V (fst i) (class_slope_value em complete w p l s cc un uc pr u nq T (snd i) iz))) k) ;
+  (exists_elim (t. i. (class_slope_moved em complete w p l s cc un uc pr u V (fst i) (class_slope_value em complete w p l s cc un uc pr u nq T (snd i) iz))) k) ;
 Schema seen_class (f : Fun) (y : (el G)) (i : (R f y)) : (R f (F (W y))) := (transport (z. (R f z)) (eq_sym (inverse_before u y)) i) ;
 let Cut N := (mulReal Z X (fn (x : X) => cut K N (V x))) ;
 Schema slope_for_cut (k : HasClassSlopes Z X L I rpart ipart G m B Q R q V n nq F T) (N : Scalar) (N0 : 0 <= N) (g : Fun) (a8 : (InL2 g)) (y z : (el G)) (iy : (R ((Cut N) g) y)) (iz : (R ((P N) g) z)) : (slopeGraph Space n nq (seenThrough Space F W T)) y z :=

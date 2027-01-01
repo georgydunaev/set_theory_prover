@@ -53,7 +53,7 @@ Schema first_gap_form (a x : Vec E) : a +_E (-1) \Scaling_E (1 \Scaling_E x) =_E
 Schema collected_gap (a b z : Vec E) : (a +_E (-1) \Scaling_E b) +_E z =_E a -_E (b -_E z) :=
   (eq_trans (eq_map (y. (a +_E y) +_E z) (eq_trans (neg_scaled 1 b) (eq_map (y. -_E y) (one_scaled b)))) (calc (a +_E (-_E b)) +_E z =_E a -_E (b -_E z) by algebra)) ;
 Schema squares_regrouped (h c v : Scalar) : ((h * h) * c) * v = h * (h * (c * v)) := (calc ((h * h) * c) * v = h * (h * (c * v)) by algebra) ;
-Schema squares_paired (h c : Scalar) : (h * h) * (c * c) = (h * c) * (h * c) := (calc (h * h) * (c * c) = (h * c) * (h * c) by algebra) ;
+Schema potential_squares_paired (h c : Scalar) : (h * h) * (c * c) = (h * c) * (h * c) := (calc (h * h) * (c * c) = (h * c) * (h * c) by algebra) ;
 Schema slope_by_square_rate (T : TimeFamily K E) (x z : Vec E) (c v : Scalar) (c0 : 0 <= c) (v0 : 0 <= v) (b : (Forall (h : Scalar) (h0 : 0 <= h) -> |(T h) x -_E (x -_E h \Scaling_E z)|_E <= ((h * h) * c) * v)) : HasSlope0 K E T x z :=
   (fn (e : Scalar) (e0 : 0 < e) => exists_elim (d1. j. exists_intro d1 (both (fst j) (fn (h : Scalar) (h0 : 0 <= h) (i1 : h <= d1) =>
       (fle_trans (b h h0) (fle_trans (fle_of_eq (squares_regrouped E)) (fmul_le h0 (fle_trans (fmul_le_right (fmul_nonneg c0 v0) i1) (snd (snd j)))))))
@@ -63,7 +63,7 @@ Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) ;
 open inner_signs E ;
 Schema norm_below_from_squares (x z : Vec) (c : Real) (c0 : 0_R <=_R c) (h : sqnorm x <=_R (c *_R c) *_R sqnorm z) : n x <=_R c *_R n z :=
   (fle_of_square_le (fmul_nonneg c0 (snd (nq z))) (fle_eq (eq_sym (fst (nq x)))
-    (eq_trans (eq_map (r. (c *_R c) *_R r) (eq_sym (fst (nq z)))) (squares_paired (normedFrom E n nq))) h)) ;
+    (eq_trans (eq_map (r. (c *_R c) *_R r) (eq_sym (fst (nq z)))) (potential_squares_paired (normedFrom E n nq))) h)) ;
 End ;
 
 Section (Z : ComplexField) (X : (LargeType 0)) (L : (Pi (f : NumFun (cf_reals Z) X) -> prop)) (I : (Pi (f : NumFun (cf_reals Z) X) -> (rel (ring (cf_reals Z))))) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z)))))
