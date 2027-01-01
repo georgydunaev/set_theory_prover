@@ -13,6 +13,15 @@ use "gauss_time_steps.obt" ;
 use "square_moment.obt" ;
 use "../integration/later_measurable.obt" ;
 
+Section (K : OrderedField) (E : NormedSpace K) ;
+open normed_signs K ;
+Schema sum_near_point (u w : NumFun K (Vec E)) (x : Vec E) (c : NormContinuousAt K E (fieldNormed K) u x) (e : NormContinuousAt K E (fieldNormed K) w x) : NormContinuousAt K E (fieldNormed K) (fn (y : Vec E) => u y + w y) x :=
+  (fn (r : Scalar) (r0 : 0 < r) => exists_elim (m. a. exists_elim (n. b. exists_elim (z. k. exists_intro z (both (fst k) (fn (y : Vec E) (l : |y -_E x|_E < z) =>
+      fle_lt_trans (fle_trans (fle_of_eq (eq_map (z. |z|) (calc (u y + w y) - (u x + w x) = (u y - u x) + (w y - w x) by algebra))) (fabs_triangle K (u y - u x) (w y - w x)))
+        (flt_le_trans (flt_add_both ((snd a) y (flt_le_trans l (fst (snd k)))) ((snd b) y (flt_le_trans l (snd (snd k))))) (fle_of_eq (fhalf_sum r))))))
+    (smaller_above (fst a) (fst b))) (e (half * r) (fhalf_of_pos r0))) (c (half * r) (fhalf_of_pos r0))) ;
+End ;
+
 Section (em : ExcludedMiddle) (K : OrderedField) (F : NormedSpace K) ;
 open normed_signs K ;
 let Line := (fieldNormed K) ;
@@ -50,6 +59,8 @@ Schema place_joint (f : NumFun K (Vec F)) (c : IsContinuousMap K F Line f) : IsJ
   (fn (p : Pt) (p0 : 0 < fst p) (e : Scalar) (e0 : 0 < e) => exists_elim (r. k. exists_intro r (both (fst k) (fn (p' : Pt) (l : |p' -_Pair p|_Pair < r) => (snd k) (snd p') (fle_lt_trans (second_moves_less K Line F p' p) l)))) (c (snd p) e e0)) ;
 Schema product_joint (h h' : (Pi (t : Scalar) -> NumFun K (Vec F))) (c : IsJointLater em K F h) (c' : IsJointLater em K F h') : IsJointLater em K F (fn (t : Scalar) (y : Vec F) => (h t) y * (h' t) y) :=
   (fn (p : Pt) (p0 : 0 < fst p) => times_continuous (c p p0) (c' p p0)) ;
+Schema sum_joint (h h' : (Pi (t : Scalar) -> NumFun K (Vec F))) (c : IsJointLater em K F h) (c' : IsJointLater em K F h') : IsJointLater em K F (fn (t : Scalar) (y : Vec F) => (h t) y + (h' t) y) :=
+  (fn (p : Pt) (p0 : 0 < fst p) => sum_near_point K Pair (fn (p : Pt) => (h (fst p)) (snd p)) (fn (p : Pt) => (h' (fst p)) (snd p)) p (c p p0) (c' p p0)) ;
 Schema map_joint (g : (Pi (t : Scalar) -> Scalar)) (gc : IsContinuousMap K Line Line g) (h : (Pi (t : Scalar) -> NumFun K (Vec F))) (c : IsJointLater em K F h) : IsJointLater em K F (fn (t : Scalar) (y : Vec F) => g ((h t) y)) :=
   (fn (p : Pt) (p0 : 0 < fst p) => continuous_after K Pair Line Line g (fn (p : Pt) => (h (fst p)) (snd p)) p (gc ((h (fst p)) (snd p))) (c p p0)) ;
 End ;

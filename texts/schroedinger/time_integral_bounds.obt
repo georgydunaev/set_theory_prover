@@ -43,6 +43,10 @@ Schema growing_time_integral (q : (Pi (t : Scalar) -> Scalar)) (k : ContinuousLa
       (time_integral_exists em complete v cc un uc i (slow_rate_positive em complete v cc un uc i c0) (slow_continuous em complete v cc un uc i c0 A h k)
         (fn (t : Scalar) (t0 : 0 < t) => slow_bounded em complete v cc un uc i c0 h A0 (fst t0) (b t t0)))))
     ((power_absorbed em complete i n) hc (slow_rate_positive em complete v cc un uc i c0))) ;
+# two functions with the same values for t > 0
+Schema time_integral_rewritten (q p : (Pi (t : Scalar) -> Scalar)) (e : (Forall (t : Scalar) (t0 : 0 < t) -> q t = p t)) (g : Scalar) (j : IsTimeIntegral K I d c q g) : IsTimeIntegral K I d c p g :=
+  (integral_is_same_outside em K complete Scalar Bump I laws (fn (s : Scalar) => s = 0) (origin_is_null em complete v) (overTimes K d c q) (g + g) j (overTimes K d c p)
+    (fn (s : Scalar) (n : Not (s = 0)) => eq_map (z. d (|c * s|) * z) (e (|s|) (size_above_zero em K complete I v cc un uc d i c c0 s n)))) ;
 Schema time_integral_scaled (q : (Pi (t : Scalar) -> Scalar)) (g : Scalar) (j : IsTimeIntegral K I d 1 q g) : IsTimeIntegral K I d c (fn (t : Scalar) => q (c * t)) (inv c * g) :=
   (transport (z. IntegralIs K Scalar Bump I (overTimes K d c (fn (t : Scalar) => q (c * t))) z) (calc inv c * (g + g) = inv c * g + inv c * g by algebra)
     (integral_is_same em complete laws (line_integral_scaled em K complete I v c c0 (overTimes K d 1 q) (g + g) j)
