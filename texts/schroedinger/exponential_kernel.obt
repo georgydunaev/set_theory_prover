@@ -71,7 +71,7 @@ Schema tilted_rows_at (u1 t : Scalar) (s0 : 0 < u1) (l : 0 < t - u1) (x y : (Vec
   (transport (z. (Forall (M8 : Scalar) (o : (1 - u1 * inv z) * |x|_F + (u1 * inv z) * |y|_F <= M8) -> form u1 (t - u1) x y <= (c * inv (d (b9 * M8))) * (loss z * (gauss z) (less x y)))) (calc u1 + (t - u1) = t by algebra)
     (fn (M8 : Scalar) (o : (1 - u1 * inv (u1 + (t - u1))) * |x|_F + (u1 * inv (u1 + (t - u1))) * |y|_F <= M8) => (tilted_rows_split em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows jN oN nullo c0 b90 below s0 l o))) ;
 Schema tilted_rows_uniform (t : Scalar) (t0 : 0 < t) (x y : (Vec F)) (M8 : Scalar) (lx : |x|_F <= M8) (ly : |y|_F <= M8) (u1 : Scalar) (s0 : 0 < u1) (l : u1 < t) : form u1 (t - u1) x y <= (c * inv (d (b9 * M8))) * (loss t * (gauss t) (less x y)) :=
-  ((fn (u0 : 0 < t - u1) => ((tilted_rows_at em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows jN oN nullo c0 b90 below s0 u0 x y) M8 (mean_below (fst (fmul_pos s0 (finv_pos t0))) (rest_of_share_nonneg t0 u0) lx ly))) (fsub_pos l)) ;
+  ((fn (u0 : 0 < t - u1) => ((tilted_rows_at em p v complete cp un uc s hE i cc cl ux uq up jV cns uxs ja rows jN oN nullo c0 b90 below s0 u0 x y) M8 (mean_of_shares_below (fst (fmul_pos s0 (finv_pos t0))) (rest_of_share_nonneg t0 u0) lx ly))) (fsub_pos l)) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
