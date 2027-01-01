@@ -872,6 +872,7 @@ functional_analysis/semi_inner_example | Every inner product space has these law
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
 functional_analysis/space_over_model | Spaces over given scalars as records
+functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
 
 @ DifferentialGeometry | Differential geometry | differential_geometry
 A library over MKTD3: manifolds, smooth maps, tangent vectors, vector fields and curvature, after the lecture notes Differential Geometry of C. Bär (University of Potsdam, version of July 6, 2023).
