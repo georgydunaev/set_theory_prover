@@ -106,7 +106,7 @@ struct
        constants. body gets the tools, the opened rules, and the function for the last made proof. [WHY] The statements have forms such as isValueProof(g, c, w)
        for "w proves g --> ...": the last function closes them. *)
     type made = run * thm
-    type tools = {hi : thm, run : expr -> run, tree : expr -> thm, apply : thm * thm -> thm list -> thm list -> thm list -> made list -> (made -> thm) -> thm}
+    type tools = {hi : thm, rs : run list, constants : thm list, ts : thm list, run : expr -> run, tree : expr -> thm, apply : thm * thm -> thm list -> thm list -> thm list -> made list -> (made -> thm) -> thm}
     fun tools_for hi rs constants ts : tools =
       let
         fun run u = Sy.run_for hi rs constants u
@@ -115,7 +115,9 @@ struct
         fun apply rule inputs silent facts ps use =
           RP.use_rule hi rule (List.map (run o element) inputs @ List.map #1 ps) (inputs @ silent @ List.map (fn (r : run, _) => #result r) ps)
             (facts @ List.map #2 ps) use
-      in {hi = hi, run = run, tree = tree, apply = apply} end
+      in {hi = hi, rs = rs, constants = constants, ts = ts, run = run, tree = tree, apply = apply} end
+    (* the tools with more runs, whose results are parts of formulas *)
+    fun with_runs ({hi, rs, constants, ts, ...} : tools) (more : run list) = tools_for hi (rs @ more) constants (ts @ List.map #result more)
     fun program statement hs ts others constants premises input_ q rules body =
       PI.exactly statement (MKTDSQuantifierRules.with_rules rules (fn opened =>
         MKTDSListRecursion.program_on hs ts premises input_ q (fn (hi, rs) => fn done =>
