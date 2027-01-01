@@ -46,6 +46,8 @@ Schema monotone_grows (G : Fn) (a : IsAbsolutelyMonotone K W D G) (w h : Vec W) 
 Section (F : (Pi (w : Vec W) -> Scalar)) (aF : IsAbsolutelyMonotone K W D F) ;
 Schema below_added (c c' : Scalar) (G G' : Fn) (a : IsBelowMultiple K W D F c G) (a' : IsBelowMultiple K W D F c' G') : IsBelowMultiple K W D F (c + c') (fn (w : Vec W) => G w + G' w) :=
   (both (monotone_added s z (fst a) (fst a')) (monotone_same s z (fn (w : Vec W) => (calc (c * F w - G w) + (c' * F w - G' w) = (c + c') * F w - (G w + G' w) by algebra)) (monotone_added s z (snd a) (snd a')))) ;
+Schema below_larger (c c' : Scalar) (l : c <= c') (G : Fn) (a : IsBelowMultiple K W D F c G) : IsBelowMultiple K W D F c' G :=
+  (both (fst a) (monotone_same s z (fn (w : Vec W) => (calc (c * F w - G w) + (c' - c) * F w = c' * F w - G w by algebra)) (monotone_added s z (snd a) (monotone_scaled s z (fsub_nonneg l) aF)))) ;
 Schema below_moved_back (c : Scalar) (c0 : 0 <= c) (G : Fn) (a : IsBelowMultiple K W D F c G) (e : Vec W) (d : D e) : IsBelowMultiple K W D F c (fn (w : Vec W) => G (w +_W (-_W e))) :=
   (both (monotone_shifted s z (fst a) (-_W e)) (monotone_same s z (fn (w : Vec W) => (eq_trans (eq_map (x. (c * F (w +_W (-_W e)) - G (w +_W (-_W e))) + c * (F x - F (w +_W (-_W e)))) (calc (w +_W (-_W e)) +_W e =_W w by algebra)) (calc (c * F (w +_W (-_W e)) - G (w +_W (-_W e))) + c * (F w - F (w +_W (-_W e))) = c * F w - G (w +_W (-_W e)) by algebra)))
     (monotone_added s z (monotone_shifted s z (snd a) (-_W e)) (monotone_scaled s z c0 (monotone_shifted s z (monotone_stepped s z aF d) (-_W e)))))) ;
