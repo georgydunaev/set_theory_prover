@@ -25,12 +25,12 @@ let simple := (power_integral K I (line_integral_laws em K complete I v) n) ;
 let Bump := (fn (f : NumFun K (Vec F)) => IsBump K F f) ;
 let constants := (fn (c : Scalar) => bump_constant_measurable em K complete F Whole simple cs un ux c) ;
 Section (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (po : IsPowerFunction K X pw) (W : Scalar) (W0 : 0 <= W) (c : Scalar) (c0 : 0 < c) (h : NumFun K (Vec F)) (root : (Forall (z : Vec F) -> pw (W * w z) c = h z))
-  (k : (Pi (x y : Vec F) -> Scalar)) (below : (Forall (x y : Vec F) -> |k x y| <= h (y -_F x))) (rows : (Forall (x : Vec F) -> IsMeasurable K (Vec F) Bump Whole (k x))) (tame : (Forall (f u : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) Bump Whole f) (v : IsImage K (Vec F) Bump Whole k f u) -> IsMeasurable K (Vec F) Bump Whole u)) ;
+  (k : (Pi (x y : Vec F) -> Scalar)) (below : (Forall (x y : Vec F) -> |k x y| <= h (y -_F x))) (rows : (Forall (x : Vec F) -> IsMeasurable K (Vec F) Bump Whole (k x))) (tame : (Forall (f u : NumFun K (Vec F)) (i : IsIntegrable K (Vec F) Bump Whole f) (v : IsKernelImage K (Vec F) Bump Whole k f u) -> IsMeasurable K (Vec F) Bump Whole u)) ;
 Schema young_on_powers (a b A : Scalar) (b0 : 0 <= b) (a1 : a <= 1) (c1 : c <= 1) (e : c + a = 1 + b) (f : NumFun K (Vec F)) (mf : IsMeasurable K (Vec F) Bump Whole f) (nf : IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple cs un ux (bump_products K F) constants a (fn (y : Vec F) => |f y|) A) :
-    (Exists (u : NumFun K (Vec F)) * Both (IsImage K (Vec F) Bump Whole k f u) (IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple cs un ux (bump_products K F) constants b (fn (x : Vec F) => |u x|) (pw W c * A))) :=
-  (young_on_space em K complete F Whole simple (fn (f : NumFun K (Vec F)) (R : Scalar) (j : IntegralIs K (Vec F) Bump Whole f R) (c : Vec F) => power_integral_translated em K complete I v n f R j c)
-    (fn (f : NumFun K (XYPairs (Vec F) (Vec F))) (o : Scalar) (j : IntegralIs K (XYPairs (Vec F) (Vec F)) (fn (f : NumFun K (XYPairs (Vec F) (Vec F))) => IsBump K (normedProduct K F F) f) (fn (f : NumFun K (XYPairs (Vec F) (Vec F))) => iterated K (Vec F) (Vec F) Whole Whole f) f o) => (snd (fubini_powers em K complete I v n n up uq f o j)))
-    ck cs un ux uw w w0 Cw wb wc w1 W W0 X ex pw po c c0 h root k below rows tame a b A b0 a1 c1 e f mf nf) ;
+    (Exists (u : NumFun K (Vec F)) * Both (IsKernelImage K (Vec F) Bump Whole k f u) (IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple cs un ux (bump_products K F) constants b (fn (x : Vec F) => |u x|) (pw W c * A))) :=
+  (young_on_space (fn (f : NumFun K (Vec F)) (R : Scalar) (j : IntegralIs K (Vec F) Bump Whole f R) (c : Vec F) => power_integral_translated em complete v j)
+    (fn (f : NumFun K (XYPairs (Vec F) (Vec F))) (o : Scalar) (j : IntegralIs K (XYPairs (Vec F) (Vec F)) (fn (f : NumFun K (XYPairs (Vec F) (Vec F))) => IsBump K (normedProduct K F F) f) (fn (f : NumFun K (XYPairs (Vec F) (Vec F))) => iterated K (Vec F) (Vec F) Whole Whole f) f o) => (snd (fubini_powers em complete v up uq j)))
+    ck uw w0 wb wc w1 W0 c0 root below rows tame b0 a1 c1 e mf nf) ;
 End ;
 End ;
 
@@ -55,7 +55,7 @@ let constants := (fn (c : Scalar) => bump_constant_measurable em K complete F Wh
 Section (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (po : IsPowerFunction K X pw) (t : Scalar) (t0 : 0 < t) ;
 let D := (inv (dm t)) ;
 Schema growth_here : 0 <= D := (fst (growth_positive im (fst t0))) ;
-Schema image_of_integrable_measurable (f u : NumFun K (Vec F)) (g : IsIntegrable K (Vec F) Bump Whole f) (h : IsImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) : IsMeasurable K (Vec F) Bump Whole u :=
+Schema image_of_integrable_measurable (f u : NumFun K (Vec F)) (g : IsIntegrable K (Vec F) Bump Whole f) (h : IsKernelImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) : IsMeasurable K (Vec F) Bump Whole u :=
   (exists_elim (A0. j0. exists_elim (A. jA. exists_elim (u1. h1. measurable_same em complete simple (integrable_is_measurable em complete simple (fst (fst (snd h1)))) (fn (x : Vec F) => integral_determined em complete simple ((fst h1) x) (h x))) (integrable_evolution bd jc co t0 g jA))
     (integral_has_abs em complete simple j0)) g) ;
 Section (c : Scalar) (c0 : 0 < c) ;
@@ -66,16 +66,16 @@ Schema root_back (s : Scalar) (s0 : 0 <= s) : pw (pw s (inv c)) c = s := (eq_tra
 Schema whole_factor_nonneg : 0 <= pw D (inv c) * L := (fmul_nonneg (real_power_nonneg em ex po (growth_here bd jc co ex po t0) (finv_pos c0)) (factor_here bd jc co ex po t0 c0)) ;
 Schema bound_is_root (z : Vec F) : pw ((pw D (inv c) * L) * (gauss (t * c)) z) c = D * (gauss t) z :=
   (eq_trans (eq_map (y. pw y c) (eq_trans (calc (pw D (inv c) * L) * (gauss (t * c)) z = pw D (inv c) * (L * (gauss (t * c)) z) by algebra) (eq_trans (eq_map (y. pw D (inv c) * y) (eq_sym (gauss_power em ex complete i po v cc un uc ja t0 c0 z)))
-      (eq_sym (real_power_of_product em ex po (growth_here bd jc co ex po t0) (gauss_above_zero em K complete d i I v cc un uc cn ux a ja n t t0 z) (finv_pos c0))))))
-    (root_back bd jc co ex po t0 c0 (fmul_nonneg (growth_here bd jc co ex po t0) (gauss_above_zero em K complete d i I v cc un uc cn ux a ja n t t0 z)))) ;
+      (eq_sym (real_power_of_product em ex po (growth_here bd jc co ex po t0) (gauss_above_zero em complete i v cc un uc cn ux ja t0 z) (finv_pos c0))))))
+    (root_back bd jc co ex po t0 c0 (fmul_nonneg (growth_here bd jc co ex po t0) (gauss_above_zero em complete i v cc un uc cn ux ja t0)))) ;
 Schema whole_factor_power : pw (pw D (inv c) * L) c = D * N := (eq_trans (real_power_of_product em ex po (real_power_nonneg em ex po (growth_here bd jc co ex po t0) (finv_pos c0)) (factor_here bd jc co ex po t0 c0) c0) (eq_map2 (y. z. y * z) (root_back bd jc co ex po t0 c0 (growth_here bd jc co ex po t0)) (heat_norm_is_root em ex complete i po v cc un uc ja t0 c0 n))) ;
 # See the head of the file. The exponent q is 1/b, and p is 1/a'.
 Schema evolution_between (a' b A : Scalar) (b0 : 0 <= b) (a1 : a' <= 1) (c1 : c <= 1) (e : c + a' = 1 + b) (f : NumFun K (Vec F)) (mf : IsMeasurable K (Vec F) Bump Whole f) (nf : IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple (cn n) un (ux n) (bump_products K F) constants a' (fn (y : Vec F) => |f y|) A) :
-    (Exists (u : NumFun K (Vec F)) * Both (IsImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) (IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple (cn n) un (ux n) (bump_products K F) constants b (fn (x : Vec F) => |u x|) ((D * N) * A))) :=
-  (transport (z. (Exists (u : NumFun K (Vec F)) * Both (IsImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) (IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple (cn n) un (ux n) (bump_products K F) constants b (fn (x : Vec F) => |u x|) (z * A)))) (whole_factor_power bd jc co ex po t0 c0)
+    (Exists (u : NumFun K (Vec F)) * Both (IsKernelImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) (IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple (cn n) un (ux n) (bump_products K F) constants b (fn (x : Vec F) => |u x|) ((D * N) * A))) :=
+  (transport (z. (Exists (u : NumFun K (Vec F)) * Both (IsKernelImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) (IsNormBelow em K complete X ex pw po (Vec F) Bump Whole simple (cn n) un (ux n) bump_products constants b (fn (x : Vec F) => |u x|) (z * A)))) (whole_factor_power bd jc co ex po t0 c0)
     (young_on_powers em K complete I v n up uq ck (cn n) un (ux n) uw (gauss (t * c)) (fn (z : Vec F) => gauss_above_zero em complete i v cc un uc cn ux ja (fmul_pos t0 c0) z) (front (t * c)) (fn (z : Vec F) => gauss_size_below_front bd jc co (fmul_pos t0 c0) z)
       (gauss_is_continuous em complete i v cc un uc cn ux ja (fmul_pos t0 c0)) (gauss_has_total em complete i v cc un uc cn ux ja (fmul_pos t0 c0)) X ex pw po (pw D (inv c) * L) (whole_factor_nonneg bd jc co ex po t0 c0) c c0 (fn (z : Vec F) => D * (gauss t) z) (fn (z : Vec F) => bound_is_root bd jc co ex po t0 c0 z)
-      (fn (x y : Vec F) => p t x y) (fn (x y : Vec F) => entry_size_below bd jc co t0 x y) (fn (x : Vec F) => row_measurable bd jc co t0 x) (fn (f u : NumFun K (Vec F)) (g : IsIntegrable K (Vec F) Bump Whole f) (h : IsImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) => image_of_integrable_measurable bd jc co ex po t0 g h)
+      (fn (x y : Vec F) => p t x y) (fn (x y : Vec F) => entry_size_below bd jc co t0 x y) (fn (x : Vec F) => row_measurable bd jc co t0 x) (fn (f u : NumFun K (Vec F)) (g : IsIntegrable K (Vec F) Bump Whole f) (h : IsKernelImage K (Vec F) Bump Whole (fn (x y : Vec F) => p t x y) f u) => image_of_integrable_measurable bd jc co ex po t0 g h)
       a' b A b0 a1 c1 e f mf nf)) ;
 End ;
 End ;

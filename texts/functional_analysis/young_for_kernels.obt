@@ -5,7 +5,7 @@
 #   k x y                 the kernel, |k x y| <= h x y
 #   H x y                 (h x y)^(1/c), with the integral W over y for each x
 #   AreColumnsBelow H W   if F >= 0 has the integral A, then the integral of F(y) H(x, y) over y exists for each x, and its integral over x is at most W A
-#   IsImage k f u         u(x) = the integral of k(x, y) f(y) over y, for each x
+#   IsKernelImage k f u         u(x) = the integral of k(x, y) f(y) over y, for each x
 # Proved: if the norm of f in L^p is at most A, then u exists for each x, and its norm in L^q is at most A W^(1/r) (young_for_all_exponents). For h(x, y) = h(y - x) the number W^(1/r) is the norm of h in L^r.
 #
 # Idea: |f| h = (F H)^b F^(a - b) H^(c - b) with F = |f|^(1/a). By the inequality of Hoelder |u(x)| <= Phi(x)^b R^(a - b) W^(c - b), where Phi(x) is the integral of F H(x, .) and R that of F.
@@ -18,7 +18,7 @@ Section (K : OrderedField) (Y : (LargeType 0)) (L : (Pi (f : NumFun K Y) -> prop
 open normed_signs K ;
 # See the head of the file.
 # Example: k x y = g x * g y for the characteristic function g of [0, 1], and u = (the integral of f over [0, 1]) g. Counterexample: k = 1 and f = 1 on the line, for any u.
-abbrevFm IsImage (k : (Pi (x y : Y) -> Scalar)) (f u : NumFun K Y) := (Forall (x : Y) -> IntegralIs K Y L I (fn (y : Y) => k x y * f y) (u x)) ;
+abbrevFm IsKernelImage (k : (Pi (x y : Y) -> Scalar)) (f u : NumFun K Y) := (Forall (x : Y) -> IntegralIs K Y L I (fn (y : Y) => k x y * f y) (u x)) ;
 # Example: H x y = w(y - x) for an integrable continuous w >= 0 with the integral W on the line. Counterexample: H x y = w(y) for such w that is not 0.
 abbrevFm AreColumnsBelow (H : (Pi (x y : Y) -> Scalar)) (W : Scalar) := (Forall (F : NumFun K Y) (F0 : (Forall (y : Y) -> 0 <= F y)) (A : Scalar) (j : IntegralIs K Y L I F A) ->
   (Exists (Phi : NumFun K Y) (R : Scalar) * Both (Both (Forall (x : Y) -> IntegralIs K Y L I (fn (y : Y) => F y * H x y) (Phi x)) (IntegralIs K Y L I Phi R)) (R <= W * A))) ;
@@ -30,11 +30,11 @@ End ;
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (Y : (LargeType 0)) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> rel (ring K))) (w : IsSimpleIntegral K Y L I)
   (cc : CountableChoice (Pi (n : Nat) -> NumFun K Y)) (un : UniqueChoice Nat (rel (ring K))) (uc : UniqueChoice Y (rel (ring K))) (pr : SimpleProducts K Y L)
   (k : (Pi (x y : Y) -> rel (ring K))) (h : (Pi (x y : Y) -> rel (ring K))) (below : (Forall (x y : Y) -> fle K (fabs K (k x y)) (h x y))) (rows : (Forall (x : Y) -> IsMeasurable K Y L I (k x)))
-  (g : (Pi (n : Nat) -> NumFun K Y)) (ge : AreExhausting K Y L I g) (tame : (Forall (f u : NumFun K Y) (i : IsIntegrable K Y L I f) (v : IsImage K Y L I k f u) -> IsMeasurable K Y L I u)) ;
+  (g : (Pi (n : Nat) -> NumFun K Y)) (ge : AreExhausting K Y L I g) (tame : (Forall (f u : NumFun K Y) (i : IsIntegrable K Y L I f) (v : IsKernelImage K Y L I k f u) -> IsMeasurable K Y L I u)) ;
 open normed_signs K ;
 let Meas f := (IsMeasurable K Y L I f) ;
 let Has f R := (IntegralIs K Y L I f R) ;
-let Image f u := (IsImage K Y L I k f u) ;
+let Image f u := (IsKernelImage K Y L I k f u) ;
 Schema size_of_integral (f b : NumFun K Y) (A B : Scalar) (j : Has f A) (i : Has b B) (l : (Forall (x : Y) -> |f x| <= b x)) : |A| <= B :=
   (fabs_le (integral_is_monotone em complete w j i (fn (x : Y) => fle_trans (fle_abs (f x)) (l x)))
     (integral_is_monotone em complete w (transport (z. Has (fn (x : Y) => (-1) * f x) z) (calc (-1) * A = -A by algebra) (integral_is_multiple em complete w (-1) j)) i
@@ -52,13 +52,13 @@ Schema cut_smaller (n : Nat) (y : Y) : |cutF n y| <= |f y| := (clip_below_abs ((
 Schema cut_images : (Exists (v : (Pi (n : Nat) -> NumFun K Y)) * (Forall (n : Nat) -> Image (cutF n) (v n))) :=
   (exists_elim (V. hV. exists_intro (fn (n : Nat) => V n zero) hV) (cc (fn (n : Nat) (v : (Pi (i : Nat) -> NumFun K Y)) => Image (cutF n) (v zero)) (fn (n : Nat) => exists_elim (v. i. exists_intro (fn (j : Nat) => v) i) (image_of_smaller em complete w cc un uc pr below rows ge tame mf sums (integrable_is_measurable em complete w (cut_integrable em complete w cc un uc pr below rows ge tame mf sums n)) (fn (y : Y) => cut_smaller em complete w cc un uc pr below rows ge tame mf sums n y))))) ;
 Schema cut_entries_tend (x y : Y) : TendsTo K (fn (n : Nat) => k x y * cutF n y) (k x y * f y) :=
-  (tends_eventually (eventually_map (n. |f y| <= g n y) (n. k x y * cutF n y = k x y * f y) (n. l. eq_map (z. k x y * z) (clip_inside l)) ((snd ge) y (|f y|)))) ;
+  (tends_eventually (eventually_map (n. l. eq_map (z. k x y * z) (clip_inside l)) ((snd ge) y (|f y|)))) ;
 Schema cut_images_tend (v : (Pi (n : Nat) -> NumFun K Y)) (iv : (Forall (n : Nat) -> Image (cutF n) (v n))) (u : NumFun K Y) (iu : Image f u) (x : Y) : TendsTo K (fn (n : Nat) => v n x) (u x) :=
   (exists_elim (R. r. exists_elim (G. o. transport (z. TendsTo K (fn (n : Nat) => v n x) z) (integral_determined em complete w (fst o) (iu x)) (snd o))
       (dominated_convergence em K complete Y L I w cc un uc (fn (n : Nat) (y : Y) => k x y * cutF n y) (fn (n : Nat) => v n x) (fn (n : Nat) => iv n x) (fn (y : Y) => False) (null_empty w) (fn (y : Y) => h x y * |f y|) R r
         (fn (y : Y) (t : Not False) (n : Nat) => entry_below em complete w cc un uc pr below rows ge tame mf sums (fn (y : Y) => cut_smaller em complete w cc un uc pr below rows ge tame mf sums n y) x y) (fn (y : Y) => k x y * f y) (fn (y : Y) (t : Not False) => cut_entries_tend em complete w cc un uc pr below rows ge tame mf sums x y))) (sums x)) ;
 Schema image_measurable_from_cuts (u : NumFun K Y) (iu : Image f u) : Meas u :=
-  (exists_elim (v. iv. measurable_limit em K complete Y L I w cc un uc v (fn (n : Nat) => tame (cutF n) (v n) (cut_integrable em complete w cc un uc pr below rows ge tame mf sums n) (iv n)) (fn (y : Y) => False) (null_empty w) u (fn (x : Y) (t : Not False) => cut_images_tend em complete w cc un uc pr below rows ge tame mf sums iv iu x)) (cut_images em complete w cc un uc pr below rows ge tame mf sums)) ;
+  (exists_elim (v. iv. measurable_limit em complete w cc un uc (fn (n : Nat) => tame (cutF n) (v n) (cut_integrable em complete w cc un uc pr below rows ge tame mf sums n) (iv n)) (null_empty w) (fn (x : Y) (t : Not False) => cut_images_tend em complete w cc un uc pr below rows ge tame mf sums iv iu x)) (cut_images em complete w cc un uc pr below rows ge tame mf sums)) ;
 End ;
 # ---- norms ----
 Section (co : (Forall (c : Scalar) -> IsMeasurable K Y L I (fn (x : Y) => c))) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (p : IsPowerFunction K X pw)
@@ -78,7 +78,7 @@ Schema image_from_rows (S : NumFun K Y) (l : (Forall (x : Y) -> Norm 1 (fn (y : 
   qed ;
 # ---- q = infinity: the inequality of Hoelder ----
 Schema young_to_bounded (e : c + a = 1) : (Exists (u : NumFun K Y) * Both (Image f u) (Norm 0 (fn (x : Y) => |u x|) (pw W c * A))) :=
-  (exists_elim (u. i. exists_intro u (both (fst (fst i)) (bounded_has_norm em complete ex p w cc un uc pr co (fmul_nonneg (real_power_nonneg em ex p W0 c0) (fst (fst nf))) (fn (x : Y) => fabs_nonneg (u x)) (measurable_abs em complete w cc un uc (snd (fst i))) (snd i))))
+  (exists_elim (u. i. exists_intro u (both (fst (fst i)) (bounded_function_norm em complete ex p w cc un uc pr co (fmul_nonneg (real_power_nonneg em ex p W0 c0) (fst (fst nf))) (fn (x : Y) => fabs_nonneg (u x)) (measurable_abs em complete w cc un uc (snd (fst i))) (snd i))))
     (image_from_rows em K complete Y L I w cc un uc pr k h below rows g ge tame co X ex pw p c c0 H W W0 roots columns f mf a A nf (fn (x : Y) => pw W c * A) (fn (x : Y) => transport (z. Norm z (fn (y : Y) => h x y * |f y|) (pw W c * A)) e (norms_multiplied (row_norm below rows ge tame c0 W0 roots columns x) nf)))) ;
 End ;
 # ---- q < infinity ----
@@ -88,10 +88,10 @@ Schema row_factors (x y : Y) (s : Scalar) (l : pw (H x y) b * s = pw (H x y) c) 
   (eq_trans (eq_map (z. z * (f1 y * s)) (real_power_of_product em ex p ((fst (fst rf)) y) ((fst (fst (roots x))) y) b0))
     (eq_trans (calc (pw (N y) b * pw (H x y) b) * (f1 y * s) = (pw (H x y) b * s) * (pw (N y) b * f1 y) by algebra) (eq_map2 (y. z. y * z) (eq_trans l ((snd (roots x)) y)) (eq_trans (f2 y) ((snd rf) y))))) ;
 Schema row_root (x : Y) : Root b (fn (y : Y) => pw (N y * H x y) b) (fn (y : Y) => N y * H x y) (Phi x) :=
-  (both (both (fn (y : Y) => fmul_nonneg ((fst (fst rf)) y) ((fst (fst (roots x))) y)) (phi x)) (fn (y : Y) => refl (pw (N y * H x y) b))) ;
+  (both (both (fn (y : Y) => fmul_nonneg ((fst (fst rf)) y) ((fst (fst (roots x))) y)) (phi x)) (fn (y : Y) => refl)) ;
 Schema row_bound (x : Y) (h1 : NumFun K Y) (h2 : (Forall (y : Y) -> pw (H x y) b * h1 y = pw (H x y) c)) (nh : Norm (c - b) h1 d1) : Norm 1 (fn (y : Y) => h x y * |f y|) (pw (Phi x) b * (c1 * d1)) :=
   (norm_same (transport (z. Norm z (fn (y : Y) => pw (N y * H x y) b * (f1 y * h1 y)) (pw (Phi x) b * (c1 * d1))) (eq_trans (calc b + ((a - b) + (c - b)) = (c + a) - b by algebra) (eq_trans (eq_map (z. z - b) e) (calc (1 + b) - b = 1 by algebra)))
-      (norms_multiplied (norm_from_root em K complete X ex pw p Y L I w cc un uc pr co b (Phi x) (fn (y : Y) => pw (N y * H x y) b) (fn (y : Y) => N y * H x y) b0 (row_root below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf d1 f2 nf1 phi x)) (norms_multiplied nf1 nh)))
+      (norms_multiplied (norm_from_root b0 (row_root below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf d1 f2 nf1 phi x)) (norms_multiplied nf1 nh)))
     (fn (y : Y) => row_factors below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf d1 f2 nf1 phi (h2 y))) ;
 End ;
 # |u(x)| <= Phi(x)^b D gives the norm of u in L^(1/b).
@@ -127,7 +127,7 @@ Schema young_to_power : (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn 
     have l : (Forall (x : Y) -> Norm 1 (fn (y : Y) => h x y * |f y|) (pw (Phi x) b * (c1 * d1))) by (fn (x : Y) => exists_elim (h1. o1. row_bound below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf (fst o) (snd o) (fst (fst t)) (fst o1) (snd o1)) ((snd s2) (H x) (fst (fst (roots x))) (snd (fst (roots x)))))
     obtain (u : NumFun K Y) where i : Both (Both (Image f u) (Meas u)) (Forall (x : Y) -> |u x| <= pw (Phi x) b * (c1 * d1)) by image_from_rows em K complete Y L I w cc un uc pr k h below rows g ge tame co X ex pw p c c0 H W W0 roots columns f mf a (pw R a) (norm_from_root a0 rf) (fn (x : Y) => pw (Phi x) b * (c1 * d1)) l
     have D0 : 0 <= c1 * d1 by fmul_nonneg (fst (fst s1)) (fst (fst s2))
-    have n : Norm b (fn (x : Y) => |u x|) (pw Z b * (c1 * d1)) by norm_from_pointwise em K complete Y L I w cc un uc pr k h below rows g ge tame co X ex pw p c c0 H W W0 roots columns a b a0 b0 ba bc e f N mf R rf (inv b) (c1 * d1) Z (finv_pos b0) (finv_left (fpos_ne_zero b0)) D0 u Phi (snd (fst i)) Phi0 (snd (fst t)) (snd i)
+    have n : Norm b (fn (x : Y) => |u x|) (pw Z b * (c1 * d1)) by norm_from_pointwise below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf (finv_pos b0) (finv_left (fpos_ne_zero b0)) D0 (snd (fst i)) Phi0 (snd (fst t)) (snd i)
     have m : pw Z b * (c1 * d1) <= pw W c * pw R a by young_bounds_multiplied below rows ge tame c0 W0 roots columns a0 b0 ba bc e mf rf (snd (fst s1)) (snd (fst s2)) D0 (integral_is_nonneg em complete w (snd (fst t)) Phi0) (snd t)
     show (Exists (u : NumFun K Y) * Both (Image f u) (Norm b (fn (x : Y) => |u x|) (pw W c * pw R a))) by exists_intro u (both (fst (fst i)) (norm_enlarged n m))
   qed ;

@@ -24,7 +24,7 @@ Schema share_of_exponent (a : Scalar) (a0 : 0 < a) : (Exists (n : Nat) (s : Scal
   proof
     obtain (n : Nat) where h : a < fnat K n by archimedean em (mkCompleteOrderedField K complete) a
     let N := (fnat K n + 1)
-    have N0 : 0 < N by fadd_pos_right (counting_nonneg em complete n) (fzero_lt_one K)
+    have N0 : 0 < N by fadd_pos_right (counting_nonneg em complete n) fzero_lt_one
     have i : inv N * N = 1 by finv_left (fpos_ne_zero N0)
     have l : 0 < N - a by fsub_pos (flt_le_trans h (fle_add_nonneg (fst (fzero_lt_one K))))
     have s0 : 0 < inv N * a by fmul_pos (finv_pos N0) a0
@@ -86,7 +86,7 @@ Schema norm_enlarged (a c d : Scalar) (f : NumFun K Y) (h : Norm a f c) (l : c <
 Schema norm_same (a : Scalar) (f g : NumFun K Y) (c : Scalar) (h : Norm a f c) (e : (Forall (x : Y) -> f x = g x)) : Norm a g c :=
   (both (both (fst (fst h)) (fn (x : Y) => fle_trans ((snd (fst h)) x) (fle_of_eq (e x)))) (both (measurable_same em complete w (fst (snd h)) e) (or_elim (k. or_left (both (fst k) (fn (x : Y) => fle_trans (fle_of_eq (eq_sym (e x))) ((snd k) x))))
     (k. or_right (both (fst k) (exists_elim (N. n. exists_elim (R. r. exists_intro N (exists_intro R (both (both (fst (fst r)) (fn (x : Y) => eq_trans ((snd (fst r)) x) (e x))) (snd r)))) n) (snd k)))) (snd (snd h))))) ;
-Schema bounded_has_norm (f : NumFun K Y) (c : Scalar) (c0 : 0 <= c) (f0 : (Forall (x : Y) -> 0 <= f x)) (m : Meas f) (l : (Forall (x : Y) -> f x <= c)) : Norm 0 f c := (both (both c0 f0) (both m (or_left (both refl l)))) ;
+Schema bounded_function_norm (f : NumFun K Y) (c : Scalar) (c0 : 0 <= c) (f0 : (Forall (x : Y) -> 0 <= f x)) (m : Meas f) (l : (Forall (x : Y) -> f x <= c)) : Norm 0 f c := (both (both c0 f0) (both m (or_left (both refl l)))) ;
 # For a = 1 this is the integral.
 Schema norm_of_one (f : NumFun K Y) (c : Scalar) (h : Norm 1 f c) : (Exists (R : Scalar) * Both (Has f R) (R <= c)) :=
   (or_elim (k. false_elim ((fpos_ne_zero (fzero_lt_one K)) (fst k))) (k. exists_elim (N. n. exists_elim (R. r. exists_intro R (both (integral_is_same em complete w (snd (fst (fst r))) (fn (x : Y) => eq_trans (eq_sym (power_one em ex p ((fst (fst (fst r))) x))) ((snd (fst r)) x)))
@@ -142,9 +142,9 @@ Schema power_split (a b R : Scalar) (b0 : 0 < b) (l : b <= a) (R0 : 0 <= R) :
     (Exists (c : Scalar) * Both (Both (0 <= c) (pw R b * c = pw R a)) (Forall (N : NumFun K Y) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) -> (Exists (f : NumFun K Y) * Both (Forall (x : Y) -> pw (N x) b * f x = pw (N x) a) (Norm (a - b) f c)))) :=
   (or_elim (e. exists_intro 1 (both (both (fst (fzero_lt_one K)) (eq_trans (calc pw R b * 1 = pw R b by algebra) (eq_map (z. pw R z) (eq_sym e)))) (fn (N : NumFun K Y) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) =>
         exists_intro (fn (x : Y) => 1) (both (fn (x : Y) => eq_trans (calc pw (N x) b * 1 = pw (N x) b by algebra) (eq_map (z. pw (N x) z) (eq_sym e)))
-        (transport (z. Norm z (fn (x : Y) => 1) 1) (eq_sym (eq_trans (eq_map (z. z - b) e) (calc b - b = 0 by algebra))) (bounded_has_norm em complete ex p w cc un uc pr co (fst (fzero_lt_one K)) (fn (x : Y) => fst (fzero_lt_one K)) (co 1) (fn (x : Y) => fle_refl)))))))
+        (transport (z. Norm z (fn (x : Y) => 1) 1) (eq_sym (eq_trans (eq_map (z. z - b) e) (calc b - b = 0 by algebra))) (bounded_function_norm em complete ex p w cc un uc pr co (fst (fzero_lt_one K)) (fn (x : Y) => fst (fzero_lt_one K)) (co 1) (fn (x : Y) => fle_refl)))))))
     (e. (fn (d0 : 0 < a - b) => exists_intro (pw R (a - b)) (both (both (real_power_nonneg em ex p R0 d0) (joined_exponents em complete ex p b0 d0 R0)) (fn (N : NumFun K Y) (n0 : (Forall (x : Y) -> 0 <= N x)) (j : Has N R) =>
-        exists_intro (fn (x : Y) => pw (N x) (a - b)) (both (fn (x : Y) => joined_exponents em complete ex p b0 d0 (n0 x)) (norm_from_root em K complete X ex pw p Y L I w cc un uc pr co (a - b) R (fn (x : Y) => pw (N x) (a - b)) N d0 (both (both n0 j) (fn (x : Y) => refl (pw (N x) (a - b)))))))))
+        exists_intro (fn (x : Y) => pw (N x) (a - b)) (both (fn (x : Y) => joined_exponents em complete ex p b0 d0 (n0 x)) (norm_from_root em K complete X ex pw p Y L I w cc un uc pr co (a - b) R (fn (x : Y) => pw (N x) (a - b)) N d0 (both (both n0 j) (fn (x : Y) => refl)))))))
       (positive_part_of em complete (fsub_nonneg l) (fn (z : a - b = 0) => e (eq_trans (calc a = (a - b) + b by algebra) (eq_trans (eq_map (y. y + b) z) (calc 0 + b = b by algebra)))))) (em (a = b))) ;
 End ;
 End ;

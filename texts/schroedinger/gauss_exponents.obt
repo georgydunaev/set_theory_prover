@@ -6,7 +6,7 @@
 #   powerFactor c t n      the number with g_t(x)^r = powerFactor c t n g_(tc)(x), so it is the integral of g_t^r
 #   heatNorm c t n         the norm of g_t in L^r, r = 1/c
 # Proved:
-#   decay_power            d(t)^r = d(r t)
+#   power_of_decay            d(t)^r = d(r t)
 #   gauss_power            g_t^r = powerFactor c t n g_(tc)
 #   heat_norm_is_root      (powerFactor c t n)^c = heatNorm c t n
 #   heat_norm_value        heatNorm c t n = (c^(c/2) a(t)^(c - 1))^n for c < 1: with a(t) = (4 pi t)^(1/2) this is r^(-n/(2r)) (4 pi t)^(-(n/2)(1 - 1/r)), the constant of the thesis
@@ -38,11 +38,11 @@ Schema exponential_is_decay : IsDecay K 1 (fn (t : Scalar) => X (-t)) :=
         (fn (t : Scalar) (t0 : 0 <= t) => fabs_le (calc X (-t) - (1 - t * 1) <= (1 - t + t * t) - (1 - t * 1) by fle_add_both (second_order_below em ex t0) fle_refl = t * (t * (1 * 1)) by algebra)
           (calc -(X (-t) - (1 - t * 1)) = (1 - t) - X (-t) by algebra <= X (-t) - X (-t) by fle_add_both (first_order_above em ex t0) fle_refl = 0 by algebra <= t * (t * (1 * 1)) by fmul_nonneg t0 (fmul_nonneg t0 (fmul_nonneg (fst (fzero_lt_one K)) (fst (fzero_lt_one K))))))))) ;
 Section (complete : SupremumLaw K) (d : (Pi (t : Scalar) -> Scalar)) (i : IsDecay K 1 d) (pw : (Pi (x a : Scalar) -> Scalar)) (p : IsPowerFunction K X pw) ;
-Schema decay_power (t r : Scalar) (t0 : 0 <= t) (r0 : 0 <= r) : pw (d t) r = d (r * t) :=
-  (eq_trans (eq_map (z. pw z r) (decay_unique em K complete 1 d (fn (t : Scalar) => X (-t)) i (exponential_is_decay em ex) t t0)) (eq_trans ((fst p) (-t) r)
+Schema power_of_decay (t r : Scalar) (t0 : 0 <= t) (r0 : 0 <= r) : pw (d t) r = d (r * t) :=
+  (eq_trans (eq_map (z. pw z r) (decay_unique em complete i (exponential_is_decay em ex) t0)) (eq_trans ((fst p) (-t) r)
     (eq_trans (eq_map (z. X z) (calc r * (-t) = -(r * t) by algebra)) (eq_sym (decay_unique em K complete 1 d (fn (t : Scalar) => X (-t)) i (exponential_is_decay em ex) (r * t) (fmul_nonneg r0 t0)))))) ;
 Schema bell_power (k r y : Scalar) (k0 : 0 <= k) (r0 : 0 <= r) : pw ((bell K d k) y) r = (bell K d (r * k)) y :=
-  (eq_trans (decay_power em ex complete i p (fmul_nonneg k0 (fsquare_nonneg K y)) r0) (eq_map (z. d z) (calc r * (k * (y * y)) = (r * k) * (y * y) by algebra))) ;
+  (eq_trans (power_of_decay em ex complete i p (fmul_nonneg k0 (fsquare_nonneg y)) r0) (eq_map (z. d z) (calc r * (k * (y * y)) = (r * k) * (y * y) by algebra))) ;
 Schema inverse_removed (B x : Scalar) (B0 : 0 < B) : B * (inv B * x) = x := (eq_trans (calc B * (inv B * x) = (B * inv B) * x by algebra) (eq_trans (eq_map (z. z * x) (finv_right (fpos_ne_zero B0))) (calc 1 * x = x by algebra))) ;
 Schema gauss_weight_power (A B k r y : Scalar) (A0 : 0 < A) (B0 : 0 < B) (k0 : 0 <= k) (r0 : 0 < r) : pw ((gaussWeight K d A k) y) r = (pw (inv A) r * B) * (gaussWeight K d B (r * k)) y :=
   (eq_trans (real_power_of_product em ex p (fst (finv_pos A0)) (fst (fst ((fst (snd i)) (k * (y * y)) (fmul_nonneg k0 fsquare_nonneg)))) r0) (eq_trans (eq_map (z. pw (inv A) r * z) (eq_trans (bell_power em ex complete i p y k0 (fst r0)) (eq_sym (inverse_removed em ex complete i p ((bell K d (r * k)) y) B0))))
@@ -67,7 +67,7 @@ let gauss t n := (powerWeight K (gaussWeight K d (a t) (heatRate K t)) n) ;
 abbrevTerm powerFactor (c t : Scalar) (n : Nat) : Scalar := powered K (pw (inv (a t)) (inv c) * a (t * c)) 1 n ;
 # Example: c = 1: heatNorm 1 t n = 1.
 abbrevTerm heatNorm (c t : Scalar) (n : Nat) : Scalar := powered K (inv (a t) * pw (a (t * c)) c) 1 n ;
-Schema bell_mass_positive (t : Scalar) (t0 : 0 < t) : 0 < a t := (bell_total_positive em K complete d i I v cc un uc (heatRate K t) (a t) (heat_rate_positive t0) (ja t t0)) ;
+Schema bell_mass_positive (t : Scalar) (t0 : 0 < t) : 0 < a t := (bell_total_positive em complete i v cc un uc (heat_rate_positive t0) (ja t t0)) ;
 Section (t c : Scalar) (t0 : 0 < t) (c0 : 0 < c) ;
 Schema power_base_nonneg : 0 <= pw (inv (a t)) (inv c) * a (t * c) :=
   (fmul_nonneg (real_power_nonneg em ex p (fst (finv_pos (bell_mass_positive em ex complete i p v cc un uc ja t0))) (finv_pos c0)) (fst (bell_mass_positive em ex complete i p v cc un uc ja (fmul_pos t0 c0)))) ;
@@ -82,7 +82,7 @@ Schema heat_norm_is_root (n : Nat) : pw (powerFactor em K X ex complete d i pw p
       (eq_map (z. z * pw (a (t * c)) c) (eq_trans (power_of_power em ex p (fst (finv_pos (bell_mass_positive em ex complete i p v cc un uc ja t0))) (finv_pos c0) c0) (eq_trans (eq_map (z. pw (inv (a t)) z) (finv_left (fpos_ne_zero c0))) (power_one em ex p (fst (finv_pos (bell_mass_positive em ex complete i p v cc un uc ja t0))))))))))  ;
 Schema root_of_share : Both (0 < pw c half) (pw c half * pw c half = c) :=
   (both (exists_elim (s. e. transport (z. 0 < pw z half) e (transport (z. 0 < z) (eq_sym ((fst p) s half)) (posX (half * s)))) ((snd (snd ex)) c c0))
-    (eq_trans (eq_sym (power_sum em ex p (fst c0) (fhalf_pos K) (fhalf_pos K))) (eq_trans (eq_map (z. pw c z) (eq_trans (calc half + half = half * 1 + half * 1 by algebra) (fhalf_sum K 1))) (power_one em ex p (fst c0))))) ;
+    (eq_trans (eq_sym (power_sum em ex p (fst c0) fhalf_pos fhalf_pos)) (eq_trans (eq_map (z. pw c z) (eq_trans (calc half + half = half * 1 + half * 1 by algebra) (fhalf_sum K 1))) (power_one em ex p (fst c0))))) ;
 # a(tc) = c^(1/2) a(t), by the substitution y -> c^(-1/2) y.
 Schema mass_at_share : a (t * c) = pw c half * a t :=
   proof
@@ -93,9 +93,9 @@ Schema mass_at_share : a (t * c) = pw c half * a t :=
       (eq_sym (finv_right (fpos_ne_zero c0))))
     have e : (Forall (y : Scalar) -> (bell K d (heatRate K t)) (r * y) = (bell K d (heatRate K (t * c))) y) by (fn (y : Scalar) => eq_map (z. d z) (eq_trans (calc heatRate K t * ((r * y) * (r * y)) = ((r * r) * heatRate K t) * (y * y) by algebra)
       (eq_map (z. z * (y * y)) (eq_trans (eq_map (z. z * heatRate K t) rr) (eq_sym (rate_at_share em ex complete i p t0 c0))))))
-    have j : IntegralIs K Scalar (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I (bell K d (heatRate K (t * c))) (inv r * a t) by integral_is_same em complete (line_integral_laws em K complete I v) (line_integral_scaled em complete v (finv_pos s0) (ja t t0)) e
+    have j : IntegralIs K Scalar (fn (f : NumFun K Scalar) => IsBump K (fieldNormed K) f) I (bell K d (heatRate K (t * c))) (inv r * a t) by integral_is_same em complete (line_integral_laws em complete v) (line_integral_scaled em complete v (finv_pos s0) (ja t t0)) e
     have g : inv r = s by fmul_cancel (fpos_ne_zero (finv_pos s0)) (eq_trans (finv_right (fpos_ne_zero (finv_pos s0))) (eq_sym (finv_left (fpos_ne_zero s0))))
-    show a (t * c) = pw c half * a t by eq_trans (integral_determined em complete (line_integral_laws em K complete I v) (ja (t * c) (fmul_pos t0 c0)) j) (eq_map (z. z * a t) g)
+    show a (t * c) = pw c half * a t by eq_trans (integral_determined em complete (line_integral_laws em complete v) (ja (t * c) (fmul_pos t0 c0)) j) (eq_map (z. z * a t) g)
   qed ;
 Schema one_variable_norm (c1 : 0 < 1 - c) : inv (a t) * pw (a (t * c)) c = pw c (half * c) * pw (inv (a t)) (1 - c) :=
   proof
