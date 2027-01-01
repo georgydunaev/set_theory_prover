@@ -730,6 +730,15 @@ functional_analysis/tame_near_bumps | Each bump on K^n is a uniform limit of smo
 functional_analysis/sampled_isometry | An isometry of pairs of functions extends to a unitary operator on L^2
 functional_analysis/complex_dunford_pettis | Theorem of Dunford and Pettis for complex numbers
 functional_analysis/complex_simon_criterion | Simon's criterion for complex kernels
+functional_analysis/measures_on_metric | Finite measures on a metric space
+functional_analysis/near_partition | A division of 1 into weights by distances
+functional_analysis/kernels_on_metric | The order of integration for kernels on a metric space
+functional_analysis/kernel_maps_on_metric | Maps from measures to continuous functions on a metric space
+functional_analysis/densities_on_metric | Measures with a density on a metric space
+functional_analysis/criterion_on_metric | Simon's criterion on a metric space
+functional_analysis/pairs_by_directions | Bounds of pairs by all directions
+functional_analysis/complex_criterion_on_metric | Simon's criterion for complex kernels on a metric space
+functional_analysis/compact_support_base | Continuous functions with compact support
 functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
 functional_analysis/power_full_support | The usual integrals on R and R^n have full support
 functional_analysis/smooth_means | Means with a smooth weight have slopes
