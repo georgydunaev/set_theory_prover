@@ -107,10 +107,14 @@ End ;
 Section (em : ExcludedMiddle) (E : InnerProductSpace) (hs : HilbertSpace E) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (cc : CountableChoice (Path (RealField E) (normedFrom E n nq))) (uc : UniqueChoice (Sigma (t : rel (ring (RealField E))) * Vector E) (Vector E)) ;
 open inner_signs E ;
 let N := (normedFrom E n nq) ;
+Section (i : Complex) (u : IsImaginaryNumber E i) (A : Relation E) (S : TimeFamily Reals N) (g : IsGeneratedBy Reals N (x. z. A x z) S) ;
+Schema sector_edge_dense : MeetsEachBall Reals N (domainOf Reals N (x. z. (Turned E i A) x z)) :=
+  (fn (w : Vec) (e : Real) (e0 : pos E e) => (exists_elim (x. j. exists_elim (y. p. (exists_intro x (both (exists_intro (y + i \Scaling y) (turned_pair u p refl)) (snd j)))) (fst j)) ((generated_domain_dense em (fst hs) (hilbert_is_banach hs) cc uc g) w e e0))) ;
+Schema first_step_solved (w : Vec) : (Exists (x z : Vec) * Both (A x z) (x + complex 1_R \Scaling z = w)) := ((generated_solves em (fst hs) (hilbert_is_banach hs) cc uc g) 1_R (fzero_lt_one Reals) w) ;
+Schema sector_edge_onto (l : IsGraphSubspace E A) (a : AccretiveGraph E A) (w : Vec) : (Exists (x z : Vec) * Both ((Turned E i A) x z) (x + complex 1_R \Scaling z = w)) :=
+  (sector_edge_solves u em hs l a (fn (w : Vec) => first_step_solved em hs cc uc u g w) w) ;
 # See the head of the file.
-Schema sector_edge_generates (i : Complex) (u : IsImaginaryNumber E i) (A : Relation E) (l : IsGraphSubspace E A) (a : AccretiveGraph E A) (b : IsWithinSector E i A) (S : TimeFamily Reals N) (g : IsGeneratedBy Reals N (x. z. A x z) S) :
-    (Exists (T : TimeFamily Reals N) * IsGeneratedBy Reals N (x. z. (Turned E i A) x z) T) :=
-  (accretive_graph_generates em E hs n nq cc uc (Turned E i A) (turned_subspace u l) b
-    (fn (w : Vec) (e : Real) (e0 : pos E e) => (exists_elim (x. j. exists_elim (y. p. (exists_intro x (both (exists_intro (y + i \Scaling y) (turned_pair A p refl)) (snd j)))) (fst j)) ((generated_domain_dense em (fst hs) (hilbert_is_banach hs) cc uc g) w e e0)))
-    1_R (fzero_lt_one Reals) (fn (w : Vec) => sector_edge_solves E i u em hs A l a (fn (w : Vec) => ((generated_solves em (fst hs) (hilbert_is_banach hs) cc uc g) 1_R (fzero_lt_one Reals) w)) w)) ;
+Schema sector_edge_generates (l : IsGraphSubspace E A) (a : AccretiveGraph E A) (b : IsWithinSector E i A) : (Exists (T : TimeFamily Reals N) * IsGeneratedBy Reals N (x. z. (Turned E i A) x z) T) :=
+  (accretive_graph_generates em E hs n nq cc uc (Turned E i A) (turned_subspace u l) b (sector_edge_dense em hs cc uc u g) 1_R (fzero_lt_one Reals) (fn (w : Vec) => sector_edge_onto em hs cc uc u g l a w)) ;
+End ;
 End ;
