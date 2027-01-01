@@ -40,44 +40,44 @@ Schema lipschitz_multiple (c : Scalar) (g : RealMap) (b : IsLipschitzNear K g) :
 Schema step_size_bound (x y z h u D R G : Scalar) (h0 : 0 <= h) (D0 : 0 <= D) (l : h <= R) (i : |x - y - h * u| <= D * (h * h)) (k : |u| <= G) :
   |x - y| <= (D * R + G) * h :=
   (calc |x - y| = |x - y - h * u + h * u| by algebra <= |x - y - h * u| + |h * u| by fabs_triangle = |x - y - h * u| + |h| * |u| by fabs_mul
-    = |x - y - h * u| + h * |u| by fabs_of_nonneg K h h0 <= D * (h * h) + h * G by fle_add_both i (fmul_le h0 k) = D * h * h + h * G by algebra
+    = |x - y - h * u| + h * |u| by fabs_of_nonneg h0 <= D * (h * h) + h * G by fle_add_both i (fmul_le h0 k) = D * h * h + h * G by algebra
     <= D * h * R + h * G by fle_add_both (fmul_le (fmul_nonneg D0 h0) l) fle_refl = (D * R + G) * h by algebra) ;
-Schema fabs_apart (q r : Scalar) : |q - r| <= |q| + |r| := (calc |q - r| <= |q| + | -r| by fabs_triangle K q (-r) = |q| + |r| by fabs_neg K r at | -r|) ;
+Schema fabs_apart (q r : Scalar) : |q - r| <= |q| + |r| := (calc |q - r| <= |q| + | -r| by fabs_triangle = |q| + |r| by fabs_neg at | -r|) ;
 Schema double_radius (q r R : Scalar) (l : |q| <= R) (l' : |r| <= R) : q - r <= R + R :=
-  (calc q - r <= |q - r| by fle_abs <= |q| + |r| by fabs_apart K q r <= R + R by fle_add_both l l') ;
+  (calc q - r <= |q - r| by fle_abs <= |q| + |r| by fabs_apart <= R + R by fle_add_both l l') ;
 Schema forward_change (g u : RealMap) (R D G : Scalar) (D0 : 0 <= D) (R0 : 0 <= R)
   (s : (Forall (r h : Scalar) (l : |r| <= R + R) (h0 : 0 <= h) (l' : h <= R + R) -> |g (r + h) - g r - h * u r| <= D * (h * h)))
   (b : (Forall (r : Scalar) (l : |r| <= R) -> |u r| <= G)) (q r : Scalar) (l : |q| <= R) (l' : |r| <= R) (o : r <= q) :
   |g q - g r| <= (D * (R + R) + G) * |q - r| :=
   (calc |g q - g r| = |g (r + (q - r)) - g r| by eq_map (z. g z) (calc q = r + (q - r) by algebra) at g q
-    <= (D * (R + R) + G) * (q - r) by step_size_bound K (g (r + (q - r))) (g r) 0 (q - r) (u r) D (R + R) G (fsub_nonneg K r q o) D0
-      (double_radius K q r R l l') (s r (q - r) (fle_trans l' (fle_add_nonneg R0)) (fsub_nonneg K r q o) (double_radius K q r R l l')) (b r l')
-    = (D * (R + R) + G) * |q - r| by sym fabs_of_nonneg K (q - r) (fsub_nonneg K r q o)) ;
+    <= (D * (R + R) + G) * (q - r) by step_size_bound 0 (fsub_nonneg o) D0
+      (double_radius l l') (s r (q - r) (fle_trans l' (fle_add_nonneg R0)) (fsub_nonneg o) (double_radius l l')) (b r l')
+    = (D * (R + R) + G) * |q - r| by sym fabs_of_nonneg (fsub_nonneg o)) ;
 Schema steps_lipschitz (g u : RealMap) (s : HasShortSteps K g u) (b : IsBoundedNear K u) : IsLipschitzNear K g :=
   (fn (R : Scalar) (R0 : 0 <= R) => exists_elim (D. i. exists_elim (G. j. exists_intro (D * (R + R) + G)
     (both (fadd_nonneg (fmul_nonneg (fst i) (fadd_nonneg R0 R0)) (fst j)) (fn (q r : Scalar) (l : |q| <= R) (l' : |r| <= R) =>
-      or_elim (r <= q) (q <= r) (|g q - g r| <= (D * (R + R) + G) * |q - r|)
-        (o. forward_change K g u R D G (fst i) R0 (snd i) (snd j) q r l l' o)
-        (o. calc |g q - g r| = |g r - g q| by distance_flipped K (g q) (g r) at |g q - g r|
-          <= (D * (R + R) + G) * |r - q| by forward_change K g u R D G (fst i) R0 (snd i) (snd j) r q l' l o
-          = (D * (R + R) + G) * |q - r| by distance_flipped K r q at |r - q|) (fle_total K r q)))) (b R R0)) (s (R + R) (fadd_nonneg R0 R0))) ;
+      or_elim
+        (o. forward_change (fst i) R0 (snd i) (snd j) l l' o)
+        (o. calc |g q - g r| = |g r - g q| by distance_flipped at |g q - g r|
+          <= (D * (R + R) + G) * |r - q| by forward_change (fst i) R0 (snd i) (snd j) l' l o
+          = (D * (R + R) + G) * |q - r| by distance_flipped at |r - q|) (fle_total r q)))) (b R R0)) (s (R + R) (fadd_nonneg R0 R0))) ;
 Schema interval_radius (a b r : Scalar) (l : a <= r) (l' : r <= b) : |r| <= |a| + |b| :=
-  (fabs_le K r (|a| + |b|) (calc r <= b by l' <= |b| by fle_abs <= |b| + |a| by fle_add_nonneg fabs_nonneg = |a| + |b| by algebra)
-    (calc -r <= -a by fle_neg K a r l <= | -a| by fle_abs = |a| by fabs_neg K a at | -a| <= |a| + |b| by fle_add_nonneg fabs_nonneg)) ;
+  (fabs_le (calc r <= b by l' <= |b| by fle_abs <= |b| + |a| by fle_add_nonneg fabs_nonneg = |a| + |b| by algebra)
+    (calc -r <= -a by fle_neg l <= | -a| by fle_abs = |a| by fabs_neg at | -a| <= |a| + |b| by fle_add_nonneg fabs_nonneg)) ;
 Schema interval_step (a b p q : Scalar) (l : a <= p) (l' : q <= b) : q - p <= |a| + |b| :=
-  (calc q - p <= b - a by fle_add_both l' (fle_neg K a p l) <= |b| + | -a| by fle_add_both fle_abs fle_abs = |b| + |a| by fabs_neg K a at | -a| = |a| + |b| by algebra) ;
+  (calc q - p <= b - a by fle_add_both l' (fle_neg l) <= |b| + | -a| by fle_add_both fle_abs fle_abs = |b| + |a| by fabs_neg at | -a| = |a| + |b| by algebra) ;
 Schema below_sum_of_both (x D L z : Scalar) (z0 : 0 <= z) (L0 : 0 <= L) (h : x <= D * z) : x <= (D + L) * z :=
   (calc x <= D * z by h <= D * z + L * z by fle_add_nonneg (fmul_nonneg L0 z0) = (D + L) * z by algebra) ;
 Schema below_sum_of_both_left (x D L z : Scalar) (z0 : 0 <= z) (D0 : 0 <= D) (h : x <= L * z) : x <= (D + L) * z :=
   (calc x <= L * z by h <= L * z + D * z by fle_add_nonneg (fmul_nonneg D0 z0) = (D + L) * z by algebra) ;
 Schema short_steps_primitive (g u : RealMap) (s : HasShortSteps K g u) (k : IsLipschitzNear K u) (a b : Scalar) : IsCurvePrimitive K (fieldNormed K) u g a b :=
-  ((fn (R0 : 0 <= |a| + |b|) => exists_elim (D. i. exists_elim (L. j. slope_from_errors_on K g u (D + L) a b (fadd_nonneg (fst i) (fst j))
-    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) => below_sum_of_both K (|g q - g p - (q - p) * u p|) D L ((q - p) * (q - p))
-      (fsquare_nonneg K (q - p)) (fst j)
+  ((fn (R0 : 0 <= |a| + |b|) => exists_elim (D. i. exists_elim (L. j. slope_from_errors_on (fadd_nonneg (fst i) (fst j))
+    (fn (p q : Scalar) (ap : a <= p) (pq : p <= q) (qb : q <= b) => below_sum_of_both
+      fsquare_nonneg (fst j)
       (calc |g q - g p - (q - p) * u p| = |g (p + (q - p)) - g p - (q - p) * u p| by eq_map (z. g z) (calc q = p + (q - p) by algebra) at g q
-        <= D * ((q - p) * (q - p)) by (snd i) p (q - p) (interval_radius K a b p ap (fle_trans pq qb)) (fsub_nonneg K p q pq) (interval_step K a b p q ap qb)))
-    (fn (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) => below_sum_of_both_left K (|u p - u r|) D L (|p - r|) fabs_nonneg (fst i)
-      ((snd j) p r (interval_radius K a b p ap pb) (interval_radius K a b r ar rb))))
+        <= D * ((q - p) * (q - p)) by (snd i) p (q - p) (interval_radius ap (fle_trans pq qb)) (fsub_nonneg pq) (interval_step ap qb)))
+    (fn (p r : Scalar) (ap : a <= p) (pb : p <= b) (ar : a <= r) (rb : r <= b) => below_sum_of_both_left fabs_nonneg (fst i)
+      ((snd j) p r (interval_radius ap pb) (interval_radius ar rb))))
     (k (|a| + |b|) R0)) (s (|a| + |b|) R0)) (fadd_nonneg fabs_nonneg fabs_nonneg)) ;
 End ;
 
@@ -89,17 +89,17 @@ let Prim u F := (Forall (a b : Scalar) -> IsCurvePrimitive K Line u F a b) ;
 Schema numbers_same (x y : Scalar) (e : x - y = 0) : x = y := (calc x = x - y + y by algebra = 0 + y by e = y by algebra) ;
 Schema constant_of_slope_zero (F u : RealMap) (e : (Forall (t : Scalar) -> u t = 0)) (h : (Forall (a b : Scalar) -> IsCurvePrimitive K Line u F a b)) (t : Scalar) :
   F t = F 0 :=
-  (numbers_same em K complete (F t) (F 0) (fabs_definite (fle_antisym (calc |F t - F 0| <= 0 * |t - 0| by value_moves em K complete u F 0 0 t h
+  (numbers_same em complete (fabs_definite (fle_antisym (calc |F t - F 0| <= 0 * |t - 0| by value_moves em complete h
     (fn (t : Scalar) => fle_of_eq (eq_trans (eq_map (z. |z|) (e t)) fabs_zero)) = 0 by algebra) fabs_nonneg))) ;
 Section (Co Si : (Pi (t : rel (ring K)) -> rel (ring K))) (cs : IsCosineSine K Co Si) (w : rel (ring K)) ;
 let C t := (Co (w * t)) ;
 let S t := (Si (w * t)) ;
 Schema factor_slope (m m' : RealMap) (s : (Exists (L : Scalar) * IsSteadyFactor K L m m')) (a b : Scalar) : IsCurvePrimitive K Line m' m a b :=
-  (exists_elim (L. i. slope_from_squares K m m' L (fst i) (fn (p q : Scalar) => ((snd (snd i)) p) q) (fn (p q : Scalar) => ((snd (fst (snd i))) p) q) a b) s) ;
+  (exists_elim (L. i. slope_from_squares (fst i) (fn (p q : Scalar) => ((snd (snd i)) p) q) (fn (p q : Scalar) => ((snd (fst (snd i))) p) q)) s) ;
 Schema turning_cosine (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => w * (-(S t))) (fn (t : Scalar) => C t) a b :=
-  (factor_slope em K complete Co Si cs w (fn (t : Scalar) => C t) (fn (t : Scalar) => w * (-(S t))) (fst (wave_factors K Co Si cs w)) a b) ;
+  (factor_slope em complete cs w (fst (wave_factors cs w))) ;
 Schema turning_sine (a b : Scalar) : IsCurvePrimitive K Line (fn (t : Scalar) => w * C t) (fn (t : Scalar) => S t) a b :=
-  (factor_slope em K complete Co Si cs w (fn (t : Scalar) => S t) (fn (t : Scalar) => w * C t) (snd (wave_factors K Co Si cs w)) a b) ;
+  (factor_slope em complete cs w (snd (wave_factors cs w))) ;
 Schema product_primitive (u F v G : RealMap) (a b : Scalar) (h : IsCurvePrimitive K Line u F a b) (k : IsCurvePrimitive K Line v G a b) :
   IsCurvePrimitive K Line (fn (t : Scalar) => u t * G t + F t * v t) (fn (t : Scalar) => F t * G t) a b :=
   (primitive_product h k (primitive_continuous h) (primitive_continuous k)) ;
@@ -109,50 +109,45 @@ Section (x y : (Pi (t : rel (ring K)) -> rel (ring K)))
 let U t := (C t * x t + S t * y t) ;
 let Z t := (C t * y t - S t * x t) ;
 Schema first_combination_constant (t : Scalar) : U t = U 0 :=
-  (constant_of_slope_zero em K complete (fn (t : Scalar) => U t)
-    (fn (t : Scalar) => w * (-(S t)) * x t + C t * ((-w) * y t) + (w * C t * y t + S t * (w * x t)))
+  (constant_of_slope_zero em complete
     (fn (t : Scalar) => calc w * (-(S t)) * x t + C t * ((-w) * y t) + (w * C t * y t + S t * (w * x t)) = 0 by algebra)
-    (fn (a b : Scalar) => primitive_sum K Line (fn (t : Scalar) => w * (-(S t)) * x t + C t * ((-w) * y t)) (fn (t : Scalar) => w * C t * y t + S t * (w * x t))
-      (fn (t : Scalar) => C t * x t) (fn (t : Scalar) => S t * y t) a b
-      (product_primitive em K complete Co Si cs w (fn (t : Scalar) => w * (-(S t))) (fn (t : Scalar) => C t) (fn (t : Scalar) => (-w) * y t) x a b (turning_cosine em K complete Co Si cs w a b) (px a b))
-      (product_primitive em K complete Co Si cs w (fn (t : Scalar) => w * C t) (fn (t : Scalar) => S t) (fn (t : Scalar) => w * x t) y a b (turning_sine em K complete Co Si cs w a b) (py a b))) t) ;
+    (fn (a b : Scalar) => primitive_sum
+      (product_primitive em complete cs w (turning_cosine em complete cs w a b) (px a b))
+      (product_primitive em complete cs w (turning_sine em complete cs w a b) (py a b))) t) ;
 Schema second_combination_constant (t : Scalar) : Z t = Z 0 :=
-  (constant_of_slope_zero em K complete (fn (t : Scalar) => Z t)
-    (fn (t : Scalar) => w * (-(S t)) * y t + C t * (w * x t) - (w * C t * x t + S t * ((-w) * y t)))
+  (constant_of_slope_zero em complete
     (fn (t : Scalar) => calc w * (-(S t)) * y t + C t * (w * x t) - (w * C t * x t + S t * ((-w) * y t)) = 0 by algebra)
-    (fn (a b : Scalar) => curve_primitive_difference em K Line (fn (t : Scalar) => w * (-(S t)) * y t + C t * (w * x t))
-      (fn (t : Scalar) => w * C t * x t + S t * ((-w) * y t))
-      (fn (t : Scalar) => C t * y t) (fn (t : Scalar) => S t * x t) a b
-      (product_primitive em K complete Co Si cs w (fn (t : Scalar) => w * (-(S t))) (fn (t : Scalar) => C t) (fn (t : Scalar) => w * x t) y a b (turning_cosine em K complete Co Si cs w a b) (py a b))
-      (product_primitive em K complete Co Si cs w (fn (t : Scalar) => w * C t) (fn (t : Scalar) => S t) (fn (t : Scalar) => (-w) * y t) x a b (turning_sine em K complete Co Si cs w a b) (px a b))) t) ;
-Schema turned_cosine_start : C 0 = 1 := (eq_trans (eq_map (z. Co z) (calc w * 0 = 0 by algebra)) (cosine_of_zero K Co Si cs)) ;
-Schema turned_sine_start : S 0 = 0 := (eq_trans (eq_map (z. Si z) (calc w * 0 = 0 by algebra)) (sine_of_zero K Co Si cs)) ;
+    (fn (a b : Scalar) => curve_primitive_difference em
+      (product_primitive em complete cs w (turning_cosine em complete cs w a b) (py a b))
+      (product_primitive em complete cs w (turning_sine em complete cs w a b) (px a b))) t) ;
+Schema turned_cosine_start : C 0 = 1 := (eq_trans (eq_map (z. Co z) (calc w * 0 = 0 by algebra)) (cosine_of_zero cs)) ;
+Schema turned_sine_start : S 0 = 0 := (eq_trans (eq_map (z. Si z) (calc w * 0 = 0 by algebra)) (sine_of_zero cs)) ;
 Schema first_combination_start : U 0 = x 0 :=
-  (calc C 0 * x 0 + S 0 * y 0 = 1 * x 0 + S 0 * y 0 by turned_cosine_start em K complete Co Si cs w x y px py = 1 * x 0 + 0 * y 0 by turned_sine_start em K complete Co Si cs w x y px py = x 0 by algebra) ;
+  (calc C 0 * x 0 + S 0 * y 0 = 1 * x 0 + S 0 * y 0 by turned_cosine_start em complete cs px py = 1 * x 0 + 0 * y 0 by turned_sine_start em complete cs px py = x 0 by algebra) ;
 Schema second_combination_start : Z 0 = y 0 :=
-  (calc C 0 * y 0 - S 0 * x 0 = 1 * y 0 - S 0 * x 0 by turned_cosine_start em K complete Co Si cs w x y px py = 1 * y 0 - 0 * x 0 by turned_sine_start em K complete Co Si cs w x y px py = y 0 by algebra) ;
+  (calc C 0 * y 0 - S 0 * x 0 = 1 * y 0 - S 0 * x 0 by turned_cosine_start em complete cs px py = 1 * y 0 - 0 * x 0 by turned_sine_start em complete cs px py = y 0 by algebra) ;
 Schema turned_back_first (c s a b : Scalar) (e : s * s + c * c = 1) : a = c * (c * a + s * b) - s * (c * b - s * a) :=
   (calc a = 1 * a by algebra = (s * s + c * c) * a by sym e = c * (c * a + s * b) - s * (c * b - s * a) by algebra) ;
 Schema turned_back_second (c s a b : Scalar) (e : s * s + c * c = 1) : b = s * (c * a + s * b) + c * (c * b - s * a) :=
   (calc b = 1 * b by algebra = (s * s + c * c) * b by sym e = s * (c * a + s * b) + c * (c * b - s * a) by algebra) ;
 Schema first_solved (t : Scalar) : x t = C t * x 0 - S t * y 0 :=
-  (calc x t = C t * U t - S t * Z t by turned_back_first em K complete Co Si cs w x y px py (C t) (S t) (x t) (y t) (unit_circle K Co Si cs (w * t))
-    = C t * x 0 - S t * Z t by eq_trans (first_combination_constant em K complete Co Si cs w x y px py t) (first_combination_start em K complete Co Si cs w x y px py)
-    = C t * x 0 - S t * y 0 by eq_trans (second_combination_constant em K complete Co Si cs w x y px py t) (second_combination_start em K complete Co Si cs w x y px py)) ;
+  (calc x t = C t * U t - S t * Z t by turned_back_first em complete cs px py (unit_circle cs)
+    = C t * x 0 - S t * Z t by eq_trans (first_combination_constant em complete cs px py) (first_combination_start em complete cs px py)
+    = C t * x 0 - S t * y 0 by eq_trans (second_combination_constant em complete cs px py) (second_combination_start em complete cs px py)) ;
 Schema second_solved (t : Scalar) : y t = S t * x 0 + C t * y 0 :=
-  (calc y t = S t * U t + C t * Z t by turned_back_second em K complete Co Si cs w x y px py (C t) (S t) (x t) (y t) (unit_circle K Co Si cs (w * t))
-    = S t * x 0 + C t * Z t by eq_trans (first_combination_constant em K complete Co Si cs w x y px py t) (first_combination_start em K complete Co Si cs w x y px py)
-    = S t * x 0 + C t * y 0 by eq_trans (second_combination_constant em K complete Co Si cs w x y px py t) (second_combination_start em K complete Co Si cs w x y px py)) ;
+  (calc y t = S t * U t + C t * Z t by turned_back_second em complete cs px py (unit_circle cs)
+    = S t * x 0 + C t * Z t by eq_trans (first_combination_constant em complete cs px py) (first_combination_start em complete cs px py)
+    = S t * x 0 + C t * y 0 by eq_trans (second_combination_constant em complete cs px py) (second_combination_start em complete cs px py)) ;
 End ;
 # See the head of the file.
 Schema turning_pair_solved (x y : RealMap) (sx : HasShortSteps K x (fn (t : Scalar) => (-w) * y t)) (sy : HasShortSteps K y (fn (t : Scalar) => w * x t))
   (bx : IsBoundedNear K x) (by0 : IsBoundedNear K y) (t : Scalar) : Both (x t = C t * x 0 - S t * y 0) (y t = S t * x 0 + C t * y 0) :=
   ((fn (px : (Forall (a b : Scalar) -> IsCurvePrimitive K Line (fn (t : Scalar) => (-w) * y t) x a b))
       (py : (Forall (a b : Scalar) -> IsCurvePrimitive K Line (fn (t : Scalar) => w * x t) y a b)) =>
-      both (first_solved em K complete Co Si cs w x y px py t) (second_solved em K complete Co Si cs w x y px py t))
-    (fn (a b : Scalar) => short_steps_primitive K x (fn (t : Scalar) => (-w) * y t) sx (lipschitz_multiple K (-w) y
-      (steps_lipschitz K y (fn (t : Scalar) => w * x t) sy (near_multiple K w x bx))) a b)
-    (fn (a b : Scalar) => short_steps_primitive K y (fn (t : Scalar) => w * x t) sy (lipschitz_multiple K w x
-      (steps_lipschitz K x (fn (t : Scalar) => (-w) * y t) sx (near_multiple K (-w) y by0))) a b)) ;
+      both (first_solved em complete cs px py t) (second_solved em complete cs px py t))
+    (fn (a b : Scalar) => short_steps_primitive sx (lipschitz_multiple
+      (steps_lipschitz sy (near_multiple bx))))
+    (fn (a b : Scalar) => short_steps_primitive sy (lipschitz_multiple
+      (steps_lipschitz sx (near_multiple by0))))) ;
 End ;
 End ;

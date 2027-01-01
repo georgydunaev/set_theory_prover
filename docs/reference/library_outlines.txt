@@ -518,6 +518,12 @@ functional_analysis/transform_step | The cosine and the sine transform in one va
 functional_analysis/transforms_in_turn | The Fourier transform in one variable after the other
 functional_analysis/coordinate_bounds | The coordinates and the unit vectors of K^d
 functional_analysis/fourier_on_space | The Fourier transform on K^n is one to one and onto
+functional_analysis/shifted_functions | The shifts of the Schwartz space on K^n
+functional_analysis/shift_slopes | The slope of a shift in the Schwartz space
+functional_analysis/turning_pair | Two functions that turn around the circle
+functional_analysis/shift_transform | The Fourier transform of a shift in one direction
+functional_analysis/turned_by_sums | Turning by a sum of angles
+functional_analysis/fourier_of_shift | The Fourier transform turns shifts into waves
 functional_analysis/tempered_on_space | The Fourier transform of tempered distributions on K^n
 functional_analysis/falling_primitive | Primitives on the line that are small far out
 functional_analysis/zero_on_lines | A function with the integral 0 on parallel lines has the integral 0
