@@ -71,21 +71,21 @@ Schema factors_convolved (x : Vec F) (y : Scalar) : (IntegralIs K Pt OnPairs Ite
     (W' x) (w y) (first x) (line y)
     (continuous_first_measurable em K complete F Line J SJ I SI cc un uf uq (left x) (left_continuous em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x) (CU * CV) (fn (z : Vec F) => product_abs_below K (U z) (V (x +_F (-_F z))) CU CV (Ub z) (Vb (x +_F (-_F z)))))
     (continuous_second_measurable em K complete F Line J SJ I SI cc un uf uq (right y) (right_continuous em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first y) (Cu * Cv) (fn (z : Scalar) => product_abs_below K (u z) (v (y + (-z))) Cu Cv (ub z) (vb (y + (-z)))))) ;
-Schema factors_ordered (x : Vec F) (y : Scalar) : (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (U (fst z) * u (snd z)) * (V (x +_F (-_F (fst z))) * v (y + (-(snd z))))) (W' x * w y)) :=
+Schema convolved_in_order (x : Vec F) (y : Scalar) : (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (U (fst z) * u (snd z)) * (V (x +_F (-_F (fst z))) * v (y + (-(snd z))))) (W' x * w y)) :=
   (transport (r. (IntegralIs K Pt OnPairs Iter (fn (z : Pt) => (U (fst z) * u (snd z)) * (V (x +_F (-_F (fst z))) * v (y + (-(snd z))))) r)) (rmul_comm (ring K) (w y) (W' x))
     (integral_is_same em complete (bump_product K F Line J SJ I SI) (factors_convolved em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x y)
       (fn (z : Pt) => four_regrouped F (U (fst z)) (V (x +_F (-_F (fst z)))) (u (snd z)) (v (y + (-(snd z))))))) ;
-Schema first_of_difference (x z : Pt) : fst (gadd (vecs Product) x (gneg (vecs Product) z)) =_F (fst x) +_F (-_F (fst z)) := (refl ((fst x) +_F (-_F (fst z)))) ;
-Schema second_of_difference (x z : Pt) : snd (gadd (vecs Product) x (gneg (vecs Product) z)) = (snd x) + (-(snd z)) := (refl ((snd x) + (-(snd z)))) ;
+Schema first_part_of_difference (x z : Pt) : fst (gadd (vecs Product) x (gneg (vecs Product) z)) =_F (fst x) +_F (-_F (fst z)) := (refl ((fst x) +_F (-_F (fst z)))) ;
+Schema second_part_of_difference (x z : Pt) : snd (gadd (vecs Product) x (gneg (vecs Product) z)) = (snd x) + (-(snd z)) := (refl ((snd x) + (-(snd z)))) ;
 Section (P Q R : NumFun K (XYPairs (el (vecs F)) (rel (ring K)))) (p1 : (Forall (p : Pt) -> U (fst p) * u (snd p) = P p)) (p2 : (Forall (p : Pt) -> V (fst p) * v (snd p) = Q p)) (p3 : (Forall (p : Pt) -> W' (fst p) * w (snd p) = R p)) ;
 Schema second_factor_read (x z : Pt) : V ((fst x) +_F (-_F (fst z))) * v ((snd x) + (-(snd z))) = Q (gadd (vecs Product) x (gneg (vecs Product) z)) :=
   (eq_trans Scalar (V ((fst x) +_F (-_F (fst z))) * v ((snd x) + (-(snd z)))) (V (fst (gadd (vecs Product) x (gneg (vecs Product) z))) * v (snd (gadd (vecs Product) x (gneg (vecs Product) z)))) (Q (gadd (vecs Product) x (gneg (vecs Product) z)))
-    (eq_map2 (a. b. V a * v b) (eq_sym (first_of_difference em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x z)) (eq_sym (second_of_difference em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x z))) (p2 (gadd (vecs Product) x (gneg (vecs Product) z)))) ;
+    (eq_map2 (a. b. V a * v b) (eq_sym (first_part_of_difference em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x z)) (eq_sym (second_part_of_difference em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first x z))) (p2 (gadd (vecs Product) x (gneg (vecs Product) z)))) ;
 let ordered x := (fn (z : Pt) => (U (fst z) * u (snd z)) * (V ((fst x) +_F (-_F (fst z))) * v ((snd x) + (-(snd z))))) ;
 let moved x := (fn (z : Pt) => P z * Q (gadd (vecs Product) x (gneg (vecs Product) z))) ;
 Schema integrand_read (x z : Pt) : (ordered x) z = (moved x) z := (eq_map2 (a. b. a * b) (p1 z) (second_factor_read em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first p1 p2 p3 x z)) ;
 Schema convolved_at (x : Pt) : (IntegralIs K Pt OnPairs Iter (moved x) (W' (fst x) * w (snd x))) :=
-  (integral_is_same em K complete Pt OnPairs Iter (bump_product K F Line J SJ I SI) (ordered x) (W' (fst x) * w (snd x)) (factors_ordered em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first (fst x) (snd x)) (moved x) (fn (z : Pt) => integrand_read em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first p1 p2 p3 x z)) ;
+  (integral_is_same em K complete Pt OnPairs Iter (bump_product K F Line J SJ I SI) (ordered x) (W' (fst x) * w (snd x)) (convolved_in_order em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first (fst x) (snd x)) (moved x) (fn (z : Pt) => integrand_read em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first p1 p2 p3 x z)) ;
 Schema value_read (x : Pt) : (IntegralIs K Pt OnPairs Iter (moved x) (R x)) := (transport Scalar (r. (IntegralIs K Pt OnPairs Iter (moved x) r)) (W' (fst x) * w (snd x)) (R x) (p3 x) (convolved_at em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first p1 p2 p3 x)) ;
 Schema pairs_convolved : IsConvolution K Product Iter P Q R := (fn (x : Pt) => value_read em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first p1 p2 p3 x) ;
 End ;

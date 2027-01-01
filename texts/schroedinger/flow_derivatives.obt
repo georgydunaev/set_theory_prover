@@ -1,0 +1,123 @@
+# texts/schroedinger/flow_derivatives.obt
+# A flow U(t), t > 0, for the weights g(t) (heat_flows.obt) has derivatives of every order in the directions u(j) and in t, if the weights have slopes S1(j), S2(j) and T
+# with T = S2(0) + ... + S2(n - 1); and it solves the heat equation U' = the sum of its second derivatives. For the theorem on bounded continuous start values of the heat
+# equation in chapter 2 of the author's thesis on Schroedinger operators (#19).
+#
+#   AreKernelSlopes      the premises on g, S1, S2 and T at one time
+#   flow_axis_slopes     the derivatives of a flow in the directions u(j) are flows
+#   flow_time_slope      the derivative of a flow in t is a flow
+#   flow_heat_equation   it is the sum of the second derivatives
+#   flow_smooth          a flow has derivatives of every order (IsSmoothInTime)
+# Proof: U(2s) is the average of U(s) with g(s), so a slope of g(s) gives a derivative of U(2s) (slopes_of_averages.obt).
+use "heat_flows.obt" ;
+use "power_kernel_steps.obt" ;
+
+Section (K : OrderedField) (F : NormedSpace K) (u : (Pi (j : Nat) -> (el (vecs F)))) ;
+open normed_signs K ;
+# The changes of U(t) in the direction u(j), and in the time.
+# Example: U(t)(x) = e^(-t) cos x on the line with u(j) = 1: e^(-t) cos(x + h).
+abbrevTerm axisChange (U : (Pi (t : Scalar) -> NumFun K (Vec F))) (j : Nat) (t : Scalar) : (Pi (h : Scalar) -> NumFun K (Vec F)) := (fn (h : Scalar) (x : Vec F) => (U t) (x +_F h \Scaling_F (u j))) ;
+# Example: the same U: e^(-(t + h)) cos x.
+abbrevTerm timeChange (U : (Pi (t : Scalar) -> NumFun K (Vec F))) (t : Scalar) : (Pi (h : Scalar) -> NumFun K (Vec F)) := (fn (h : Scalar) (x : Vec F) => (U (t + h)) x) ;
+# V(t) is the derivative of U(t) in the direction u(j), for each t > 0.
+# Example: U(t)(x) = e^(-t) cos x and V(t)(x) = -e^(-t) sin x. Counterexample: the same with V = U.
+abbrevFm IsAxisSlope (U V : (Pi (t : Scalar) -> NumFun K (Vec F))) (j : Nat) := (Forall (t : Scalar) (t0 : 0 < t) -> IsSlopeOf K F (axisChange K F u U j t) (U t) (V t)) ;
+# V(t) is the derivative of U in the time t, for each t > 0.
+# Example: U(t)(x) = e^(-t) cos x and V = -U. Counterexample: the same with V = U.
+abbrevFm IsTimeSlope (U V : (Pi (t : Scalar) -> NumFun K (Vec F))) := (Forall (t : Scalar) (t0 : 0 < t) -> IsSlopeOf K F (timeChange K F u U t) (U t) (V t)) ;
+# Each U(t), t > 0, is bounded and uniformly continuous and, if m > 0, U has derivatives in the directions u(j) and in t with derivatives up to the order m - 1.
+# Example: U(t)(x) = e^(-t) cos x for each m. Counterexample: U(t)(x) = |sin x| for m = 1.
+abbrevFm IsSmoothInTime (m : Nat) (U : (Pi (t : Scalar) -> NumFun K (Vec F))) := ((nat_rec (k. (Pi (U : (Pi (t : Scalar) -> NumFun K (Vec F))) -> prop)) (fn (U : (Pi (t : Scalar) -> NumFun K (Vec F))) => (Forall (t : Scalar) (t0 : 0 < t) -> IsTame K F (U t)))
+  (k. S. (fn (U : (Pi (t : Scalar) -> NumFun K (Vec F))) => Both (Forall (t : Scalar) (t0 : 0 < t) -> IsTame K F (U t))
+    (Both (Forall (j : Nat) -> (Exists (V : (Pi (t : Scalar) -> NumFun K (Vec F))) * Both (IsAxisSlope K F u U V j) (S V))) (Exists (V : (Pi (t : Scalar) -> NumFun K (Vec F))) * Both (IsTimeSlope K F u U V) (S V))))) m) U) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+  (moves : (Forall (f : NumFun K (el (vecs F))) (R : (rel (ring K))) (j : (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J f R)) (c : (el (vecs F))) -> (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (fn (x : (el (vecs F))) => f (gadd (vecs F) x c)) R)))
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (el (vecs F)) (rel (ring K))) (uq : UniqueChoice (XYPairs (XYPairs Nat (rel (ring K))) (el (vecs F))) (rel (ring K)))
+  (g : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (g0 : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (z : (el (vecs F))) -> (fle K (rzero (ring K)) ((g t) z))))
+  (g1 : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (g t) (rone (ring K)))))
+  (gc : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> IsContinuousMap K F (fieldNormed K) (g t)))
+  (gb : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (Exists (B : (rel (ring K))) * (Forall (z : (el (vecs F))) -> (fle K (fabs K ((g t) z)) B))))) ;
+open normed_signs K ;
+let Average k f v := (IsMovingAverage em K complete F J S moves k f v) ;
+let Ks k n := (fn (z : Vec F) => sumOver (vecs (fieldNormed K)) n (fn (j : Nat) => (k j) z)) ;
+Schema average_with_zero (f : NumFun K (Vec F)) : Average (fn (z : Vec F) => 0) f (fn (x : Vec F) => 0) :=
+  (fn (x : Vec F) => (integral_is_same em complete S (integral_of_zero_function em K complete (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J S) (fn (z : Vec F) => (calc 0 = 0 * f (x +_F z) by algebra)))) ;
+Schema average_with_sum (f k k' v v' : NumFun K (Vec F)) (a : Average k f v) (b : Average k' f v') : Average (fn (z : Vec F) => k z + k' z) f (fn (x : Vec F) => v x + v' x) :=
+  (fn (x : Vec F) => (integral_is_same em complete S (integral_is_sum em complete S (a x) (b x)) (fn (z : Vec F) => (calc k z * f (x +_F z) + k' z * f (x +_F z) = (k z + k' z) * f (x +_F z) by algebra)))) ;
+Schema average_of_sum (f : NumFun K (Vec F)) (n : Nat) : (Forall (k : (Pi (j : Nat) -> NumFun K (Vec F))) (v : (Pi (j : Nat) -> NumFun K (Vec F))) (a : (Forall (j : Nat) -> Average (k j) f (v j))) -> Average (Ks k n) f (Ks v n)) :=
+  (nat_rec (n. (Forall (k : (Pi (j : Nat) -> NumFun K (Vec F))) (v : (Pi (j : Nat) -> NumFun K (Vec F))) (a : (Forall (j : Nat) -> Average (k j) f (v j))) -> Average (Ks k n) f (Ks v n))) (fn (k : (Pi (j : Nat) -> NumFun K (Vec F))) (v : (Pi (j : Nat) -> NumFun K (Vec F))) (a : (Forall (j : Nat) -> Average (k j) f (v j))) => average_with_zero em K complete F J S moves cc un ux uq g g0 g1 gc gb f)
+    (n. h. (fn (k : (Pi (j : Nat) -> NumFun K (Vec F))) (v : (Pi (j : Nat) -> NumFun K (Vec F))) (a : (Forall (j : Nat) -> Average (k j) f (v j))) => average_with_sum em K complete F J S moves cc un ux uq g g0 g1 gc gb f (Ks (fn (j : Nat) => k (succ j)) n) (k zero) (Ks (fn (j : Nat) => v (succ j)) n) (v zero) (h (fn (j : Nat) => k (succ j)) (fn (j : Nat) => v (succ j)) (fn (j : Nat) => a (succ j))) (a zero))) n) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (F : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs F))) -> (rel (ring K)))) (S : BumpIntegral K F J)
+  (moves : (Forall (f : NumFun K (el (vecs F))) (R : (rel (ring K))) (j : (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J f R)) (c : (el (vecs F))) -> (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (fn (x : (el (vecs F))) => f (gadd (vecs F) x c)) R)))
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs F)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (el (vecs F)) (rel (ring K))) (uq : UniqueChoice (XYPairs (XYPairs Nat (rel (ring K))) (el (vecs F))) (rel (ring K)))
+  (g : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (g0 : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (z : (el (vecs F))) -> (fle K (rzero (ring K)) ((g t) z))))
+  (g1 : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (IntegralIs K (el (vecs F)) (fn (f : NumFun K (el (vecs F))) => (IsBump K F f)) J (g t) (rone (ring K)))))
+  (gc : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> IsContinuousMap K F (fieldNormed K) (g t)))
+  (gb : (Forall (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) -> (Exists (B : (rel (ring K))) * (Forall (z : (el (vecs F))) -> (fle K (fabs K ((g t) z)) B)))))
+  (u : (Pi (j : Nat) -> (el (vecs F)))) (n : Nat) ;
+open normed_signs K ;
+let Average k f v := (IsMovingAverage em K complete F J S moves k f v) ;
+let Has := (fn (f : NumFun K (Vec F)) (R : Scalar) => IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) J f R) ;
+let Tame v := (IsTame K F v) ;
+let Flow U := (IsAveragedFlow em K complete F J S moves cc un ux uq g g0 g1 gc gb U) ;
+let Kernels := (Pi (j : Nat) -> NumFun K (Vec F)) ;
+let Motion := (Pi (t : Scalar) -> NumFun K (Vec F)) ;
+# G is a bounded function >= 0 with the integral 1, and D >= 0.
+# Example: F the line, G(z) = e^(-z^2)/A with the integral A of e^(-z^2), and D = 1. Counterexample: D = -1.
+abbrevFm IsMajorant (D : Scalar) (G : NumFun K (Vec F)) := Both (0 <= D) (Both (Forall (z : Vec F) -> 0 <= G z) (Both (Has G 1) (Exists (B : Scalar) * Both (0 <= B) (Forall (z : Vec F) -> |G z| <= B)))) ;
+# The slopes S1(j) of g(t) and S2(j) of S1(j) in the directions u(j), and the slope T of g in the time, with the bound D G.
+# Example: the heat kernels g(t) on the line with n = 1, u(0) = 1, S1(0) = -g(t)', S2(0) = T = g(t)'' for some D, G and r. Counterexample: the same with T = 0.
+abbrevFm AreKernelSlopes (t : Scalar) (S1 S2 : Kernels) (T : NumFun K (Vec F)) (D : Scalar) (G : NumFun K (Vec F)) (r : Scalar) :=
+  Both (IsMajorant em K complete F J S moves cc un ux uq g g0 g1 gc gb u n D G) (Both (Both (Forall (j : Nat) -> IsContinuousMap K F (fieldNormed K) (S1 j)) (Forall (j : Nat) -> IsContinuousMap K F (fieldNormed K) (S2 j)))
+    (Both (Both (HasAxisSteps K F u (fn (j : Nat) => g t) S1 D G) (HasAxisSteps K F u S1 S2 D G))
+      (Both (Both (0 < r) (r <= half * t)) (Both (HasKernelTimeSteps K F (g t) (fn (h : Scalar) => g (t + h)) T D G r) (Forall (z : Vec F) -> T z = sumOver (vecs (fieldNormed K)) n (fn (j : Nat) => (S2 j) z)))))) ;
+let Line := (fieldNormed K) ;
+Schema sum_of_halves (t : Scalar) : half * t + half * t = t := (eq_trans (calc half * t + half * t = half * (t + t) by algebra) (fhalf_double t)) ;
+Schema time_stays_positive (s h r : Scalar) (s0 : 0 < s) (l : |h| <= r) (r1 : r <= half * s) : 0 < s + h :=
+  (flt_le_trans (fhalf_of_pos s0) (fle_trans (fle_add_nonneg (half * s) (half * s - (-h)) (fsub_nonneg (fle_trans (fle_abs (-h)) (fle_trans (fle_of_eq (fabs_neg h)) (fle_trans l r1)))))
+    (fle_of_eq (eq_trans (calc half * s + (half * s - (-h)) = (half * s + half * s) + h by algebra) (eq_map (z. z + h) (sum_of_halves em K complete F J S moves cc un ux uq g g0 g1 gc gb u n s)))))) ;
+# ---- averages with one kernel ----
+Section (D : (rel (ring K))) (G k : NumFun K (el (vecs F))) (m : IsMajorant em K complete F J S moves cc un ux uq g g0 g1 gc gb u n D G) (kb : (Forall (z : (el (vecs F))) -> (fle K (fabs K (k z)) (rmul (ring K) D (G z))))) (f : NumFun K (el (vecs F))) (tf : IsTame K F f) ;
+Schema slope_kernel_average (kc : IsContinuousMap K F Line k) : (Exists (v : NumFun K (Vec F)) * Average k f v) :=
+  (exists_elim (C. c. (exists_elim (B. b. (average_of_kernel em K complete F J S moves G (fst (snd m)) (fst (snd (snd m))) cc un ux k D kb kc (D * B)
+      (fn (z : Vec F) => (fle_trans (kb z) (fmul_le (fst m) (fle_trans (fle_abs (G z)) ((snd b) z))))) f C c (tame_continuous K F f tf))) (snd (snd (snd m))))) (snd tf)) ;
+Schema slope_average_tame (v : NumFun K (Vec F)) (a : Average k f v) : Tame v :=
+  (both (average_keeps_uniform em K complete F J S moves G (fst (snd m)) (fst (snd (snd m))) k D kb (fst m) f v (fst tf) a)
+    (exists_elim (C. c. (exists_intro (D * C) (fn (x : Vec F) => average_size em K complete F J S moves G (fst (snd m)) (fst (snd (snd m))) k D kb f v C c a x))) (snd tf))) ;
+End ;
+# ---- the slopes of U(2s) ----
+Section (S1 S2 : (Pi (j : Nat) -> NumFun K (el (vecs F)))) (T : NumFun K (el (vecs F))) (D : (rel (ring K))) (G : NumFun K (el (vecs F))) (r s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) (dt : AreKernelSlopes em K complete F J S moves cc un ux uq g g0 g1 gc gb u n s S1 S2 T D G r)
+  (U : (Pi (t : (rel (ring K))) -> NumFun K (el (vecs F)))) (flow : IsAveragedFlow em K complete F J S moves cc un ux uq g g0 g1 gc gb U) ;
+let m := (fst dt) ;
+let axis1 := (fst (fst (snd (snd dt)))) ;
+let axis2 := (snd (fst (snd (snd dt)))) ;
+let inTime := (fst (snd (snd (snd (snd dt))))) ;
+let small := (fst (snd (snd (snd dt)))) ;
+Schema first_slope_bounded (j : Nat) (z : Vec F) : |(S1 j) z| <= D * G z := (fst (fst (axis2 j 0 (zero_size K) z))) ;
+Schema second_slope_bounded (j : Nat) (z : Vec F) : |(S2 j) z| <= D * G z := (snd (fst (axis2 j 0 (zero_size K) z))) ;
+Schema time_slope_bounded (z : Vec F) : |T z| <= D * G z := (snd (fst (inTime 0 (fle_trans (fle_of_eq fabs_zero) (fst (fst small))) z))) ;
+Schema first_slope_average (j : Nat) : (Exists (v : NumFun K (Vec F)) * Average (S1 j) (U s) v) :=
+  (slope_kernel_average em K complete F J S moves cc un ux uq g g0 g1 gc gb u n D G (S1 j) m (fn (z : Vec F) => first_slope_bounded em K complete F J S moves cc un ux uq g g0 g1 gc gb u n S1 S2 T D G r s s0 dt U flow j z) (U s) ((fst flow) s s0) ((fst (fst (snd dt))) j)) ;
+Schema second_slope_average (j : Nat) : (Exists (v : NumFun K (Vec F)) * Average (S2 j) (U s) v) :=
+  (slope_kernel_average em K complete F J S moves cc un ux uq g g0 g1 gc gb u n D G (S2 j) m (fn (z : Vec F) => second_slope_bounded em K complete F J S moves cc un ux uq g g0 g1 gc gb u n S1 S2 T D G r s s0 dt U flow j z) (U s) ((fst flow) s s0) ((snd (fst (snd dt))) j)) ;
+Schema first_slope_at (j : Nat) (v : NumFun K (Vec F)) (a : Average (S1 j) (U s) v) : IsSlopeOf K F (axisChange K F u U j (s + s)) (U (s + s)) v :=
+  (exists_elim (C. c. (exists_intro 1 (both (fzero_lt_one K) (average_has_slope em K complete F J S moves G (fst (snd m)) (fst (snd (snd m))) (U s) C c D (u j) (g s) (S1 j) (U (s + s)) v (fst m) (axis1 j) ((snd flow) s s s0 s0) a)))) (snd ((fst flow) s s0))) ;
+Schema second_slope_at (j : Nat) (v w : NumFun K (Vec F)) (a : Average (S1 j) (U s) v) (b : Average (S2 j) (U s) w) : IsSlopeOf K F (fn (h : Scalar) (x : Vec F) => v (x +_F h \Scaling_F (u j))) v w :=
+  (exists_elim (C. c. (exists_intro 1 (both (fzero_lt_one K) (average_has_slope em K complete F J S moves G (fst (snd m)) (fst (snd (snd m))) (U s) C c D (u j) (S1 j) (S2 j) v w (fst m) (axis2 j) a b)))) (snd ((fst flow) s s0))) ;
+Schema later_average (h : Scalar) (l : |h| <= r) : Average (g (s + h)) (U s) ((timeChange K F u U (s + s)) h) :=
+  (transport (t. Average (g (s + h)) (U s) (U t)) (calc s + (s + h) = (s + s) + h by algebra) ((snd flow) s (s + h) s0 (time_stays_positive em K complete F J S moves cc un ux uq g g0 g1 gc gb u n s h r s0 l (snd small)))) ;
+Schema time_slope_at (w : NumFun K (Vec F)) (b : Average T (U s) w) : IsSlopeOf K F (timeChange K F u U (s + s)) (U (s + s)) w :=
+  (exists_elim (C. c. (exists_intro r (both (fst small) (kernels_give_slope em K complete F J S moves G (fst (snd m)) (fst (snd (snd m))) (U s) C (bound_at_least_zero em K F (U s) C c) c D (fst m) (g s) T (fn (h : Scalar) => g (s + h)) (timeChange K F u U (s + s)) (U (s + s)) w r
+    inTime ((snd flow) s s s0 s0) b (fn (h : Scalar) (l : |h| <= r) => later_average em K complete F J S moves cc un ux uq g g0 g1 gc gb u n S1 S2 T D G r s s0 dt U flow h l))))) (snd ((fst flow) s s0))) ;
+Schema sum_average (W : (Pi (j : Nat) -> NumFun K (Vec F))) (a : (Forall (j : Nat) -> Average (S2 j) (U s) (W j))) : Average T (U s) (fn (x : Vec F) => sumOver (vecs Line) n (fn (j : Nat) => (W j) x)) :=
+  (fn (x : Vec F) => (integral_is_same em complete S ((average_of_sum em K complete F J S moves cc un ux uq g g0 g1 gc gb (U s) n) S2 W a x) (fn (z : Vec F) => (eq_map (y. y * (U s) (x +_F z)) (eq_sym ((snd (snd (snd (snd (snd dt))))) z)))))) ;
+Schema second_averages_chosen : (Exists (W : (Pi (j : Nat) (t : Scalar) -> NumFun K (Vec F))) * (Forall (j : Nat) (t : Scalar) (t0 : 0 < t) -> Average (S2 j) (U s) (W j t))) :=
+  (functions_chosen K F (fn (j : Nat) (t : Scalar) (v : NumFun K (Vec F)) => Average (S2 j) (U s) v) em uq (fn (j : Nat) (t : Scalar) (t0 : 0 < t) => second_slope_average em K complete F J S moves cc un ux uq g g0 g1 gc gb u n S1 S2 T D G r s s0 dt U flow j)
+    (fn (j : Nat) (t : Scalar) (v w : NumFun K (Vec F)) (a : Average (S2 j) (U s) v) (b : Average (S2 j) (U s) w) (x : Vec F) => (integral_determined em complete S (a x) (b x)))
+    (fn (j : Nat) (t : Scalar) (v w : NumFun K (Vec F)) (e : (Forall (x : Vec F) -> w x = v x)) (a : Average (S2 j) (U s) v) (x : Vec F) => (transport (y. Has (fn (z : Vec F) => (S2 j) z * (U s) (x +_F z)) y) (eq_sym (e x)) (a x)))) ;
+End ;
+End ;

@@ -18,7 +18,7 @@ open normed_signs K ;
 # |v(x + h u) - v(x) - h v'(x)| <= h^2 B for all x and |h| <= 1, with one number B.
 # Example: v(x) = x^2 on the line, u = 1 and v'(x) = 2 x, with B = 1. Counterexample: v(x) = x^3, as the error 3 x h^2 + h^3 has no such bound for all x.
 abbrevFm HasUniformSlope (u : Vec F) (v v' : NumFun K (Vec F)) := (Exists (B : Scalar) * Both (0 <= B) (Forall (h : Scalar) (l : |h| <= 1) (x : Vec F) -> |v (x +_F h \Scaling_F u) - v x - h * v' x| <= (h * h) * B)) ;
-Schema there_and_back (x u z : Vec F) (h : Scalar) : (x +_F h \Scaling_F u) +_F (z +_F (-_F (h \Scaling_F u))) =_F x +_F z := (calc (x +_F h \Scaling_F u) +_F (z +_F (-_F (h \Scaling_F u))) =_F x +_F z by algebra) ;
+Schema forth_and_back (x u z : Vec F) (h : Scalar) : (x +_F h \Scaling_F u) +_F (z +_F (-_F (h \Scaling_F u))) =_F x +_F z := (calc (x +_F h \Scaling_F u) +_F (z +_F (-_F (h \Scaling_F u))) =_F x +_F z by algebra) ;
 Schema shifted_order (x u z : Vec F) (h : Scalar) : (x +_F h \Scaling_F u) +_F z =_F (x +_F z) +_F h \Scaling_F u := (calc (x +_F h \Scaling_F u) +_F z =_F (x +_F z) +_F h \Scaling_F u by algebra) ;
 Schema weighted_error (b : Scalar) (a1 a0 a' h : Scalar) : a1 * b - a0 * b - h * (a' * b) = (a1 - a0 - h * a') * b := (calc a1 * b - a0 * b - h * (a' * b) = (a1 - a0 - h * a') * b by algebra) ;
 Schema weighted_error_right (b : Scalar) (a1 a0 a' h : Scalar) : b * a1 - b * a0 - h * (b * a') = b * (a1 - a0 - h * a') := (calc b * a1 - b * a0 - h * (b * a') = b * (a1 - a0 - h * a') by algebra) ;
