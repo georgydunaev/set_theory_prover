@@ -7,6 +7,7 @@
 #   flow_axis_slopes     the derivatives of a flow in the directions u(j) are flows
 #   flow_time_slope      the derivative of a flow in t is a flow
 #   flow_heat_equation   it is the sum of the second derivatives
+#   flow_solves          the two together (SolvesHeatEquation)
 #   flow_smooth          a flow has derivatives of every order (IsSmoothInTime)
 # Proof: U(2s) is the average of U(s) with g(s), so a slope of g(s) gives a derivative of U(2s) (slopes_of_averages.obt).
 use "heat_flows.obt" ;
@@ -25,6 +26,11 @@ abbrevFm IsAxisSlope (U V : (Pi (t : Scalar) -> NumFun K (Vec F))) (j : Nat) := 
 # V(t) is the derivative of U in the time t, for each t > 0.
 # Example: U(t)(x) = e^(-t) cos x and V = -U. Counterexample: the same with V = U.
 abbrevFm IsTimeSlope (U V : (Pi (t : Scalar) -> NumFun K (Vec F))) := (Forall (t : Scalar) (t0 : 0 < t) -> IsSlopeOf K F (timeChange K F u U t) (U t) (V t)) ;
+# U has a derivative in t and second derivatives V2(j) in the directions u(j) for t > 0, and the first is the sum of these over j < n.
+# Example: n = 1, u(0) = 1 and U(t)(x) = e^(-t) cos x on the line. Counterexample: U(t)(x) = e^t cos x.
+abbrevFm SolvesHeatEquation (n : Nat) (U : (Pi (t : Scalar) -> NumFun K (Vec F))) := (Exists (V1 V2 : (Pi (j : Nat) (t : Scalar) -> NumFun K (Vec F))) (U' : (Pi (t : Scalar) -> NumFun K (Vec F))) *
+  Both (Both (Forall (j : Nat) -> IsAxisSlope K F u U (V1 j) j) (Forall (j : Nat) -> IsAxisSlope K F u (V1 j) (V2 j) j))
+    (Both (IsTimeSlope K F u U U') (Forall (t : Scalar) (t0 : 0 < t) (x : Vec F) -> (U' t) x = sumOver (vecs (fieldNormed K)) n (fn (j : Nat) => (V2 j t) x)))) ;
 # Each U(t), t > 0, is bounded and uniformly continuous and, if m > 0, U has derivatives in the directions u(j) and in t with derivatives up to the order m - 1.
 # Example: U(t)(x) = e^(-t) cos x for each m. Counterexample: U(t)(x) = |sin x| for m = 1.
 abbrevFm IsSmoothInTime (m : Nat) (U : (Pi (t : Scalar) -> NumFun K (Vec F))) := ((nat_rec (k. (Pi (U : (Pi (t : Scalar) -> NumFun K (Vec F))) -> prop)) (fn (U : (Pi (t : Scalar) -> NumFun K (Vec F))) => (Forall (t : Scalar) (t0 : 0 < t) -> IsTame K F (U t)))
@@ -193,4 +199,13 @@ Schema heat_equation_later (s : Scalar) (s0 : 0 < s) (x : Vec F) : (U' (s + s)) 
 Schema flow_heat_equation (t : Scalar) (t0 : 0 < t) (x : Vec F) : (U' t) x = sumOver (vecs Line) n (fn (j : Nat) => (V2 j t) x) :=
   (transport (t. (U' t) x = sumOver (vecs Line) n (fn (j : Nat) => (V2 j t) x)) (sum_of_halves em K complete F J S moves cc un ux uq g g0 g1 gc gb u n t) (heat_equation_later em K complete F J S moves cc un ux uq g g0 g1 gc gb u n data U flow V1 V2 U' h1 h2 h' (half * t) (fhalf_of_pos t0) x)) ;
 End ;
+Schema second_slopes_chosen (data : (Forall (t : Scalar) (t0 : 0 < t) -> HasKernelSlopes em K complete F J S moves cc un ux uq g g0 g1 gc gb u n t)) (V1 : (Pi (j : Nat) -> Motion)) (flow : (Forall (j : Nat) -> Flow (V1 j))) : (Exists (V2 : (Pi (j : Nat) -> Motion)) * (Forall (j : Nat) -> IsAxisSlope K F u (V1 j) (V2 j) j)) :=
+  (functions_chosen K F (fn (j : Nat) (t : Scalar) (v : NumFun K (Vec F)) => IsSlopeOf K F (axisChange K F u (V1 j) j t) (V1 j t) v) em uq
+    (fn (j : Nat) (t : Scalar) (t0 : 0 < t) => (exists_elim (V. a. (exists_intro (V j t) ((snd (a j)) t t0))) (flow_axis_slopes em K complete F J S moves cc un ux uq g g0 g1 gc gb u n data (V1 j) (flow j))))
+    (fn (j : Nat) (t : Scalar) (v w : NumFun K (Vec F)) (a : IsSlopeOf K F (axisChange K F u (V1 j) j t) (V1 j t) v) (b : IsSlopeOf K F (axisChange K F u (V1 j) j t) (V1 j t) w) (x : Vec F) => (slope_determined a b x))
+    (fn (j : Nat) (t : Scalar) (v w : NumFun K (Vec F)) (e : (Forall (x : Vec F) -> w x = v x)) (a : IsSlopeOf K F (axisChange K F u (V1 j) j t) (V1 j t) v) => (slope_of_same (fn (x : Vec F) => eq_sym (e x)) a))) ;
+Schema flow_solves (data : (Forall (t : Scalar) (t0 : 0 < t) -> HasKernelSlopes em K complete F J S moves cc un ux uq g g0 g1 gc gb u n t)) (U : Motion) (flow : Flow U) : SolvesHeatEquation K F u n U :=
+  (exists_elim (V1. h1. (exists_elim (V2. h2. (exists_elim (W. h. (exists_intro V1 (exists_intro V2 (exists_intro W
+      (both (both (fn (j : Nat) => snd (h1 j)) h2) (both (snd h) (fn (t : Scalar) (t0 : 0 < t) (x : Vec F) => flow_heat_equation em K complete F J S moves cc un ux uq g g0 g1 gc gb u n data U flow V1 V2 W (fn (j : Nat) => snd (h1 j)) h2 (snd h) t t0 x)))))))
+    (flow_time_slope em K complete F J S moves cc un ux uq g g0 g1 gc gb u n data U flow))) (second_slopes_chosen em K complete F J S moves cc un ux uq g g0 g1 gc gb u n data V1 (fn (j : Nat) => fst (h1 j))))) (flow_axis_slopes em K complete F J S moves cc un ux uq g g0 g1 gc gb u n data U flow)) ;
 End ;

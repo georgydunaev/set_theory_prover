@@ -5,7 +5,7 @@
 #   free_heat_on_bounded    U exists, and
 #                           |U(t)(x)| <= C, if |f| <= C;
 #                           U has derivatives of every order in x and t for t > 0 (IsSmoothInTime, flow_derivatives.obt);
-#                           U solves the heat equation: its derivative in t is the sum of its second derivatives along the axes (SolvesHeatEquation);
+#                           U solves the heat equation: its derivative in t is the sum of its second derivatives along the axes (SolvesHeatEquation, flow_derivatives.obt);
 #                           U(t)(x) tends to f(x0) for t -> 0 and x -> x0, and to f uniformly on each ball (StartsWith);
 #                           U(s + t) is the average of U(s) with g(t), the law of semigroups (IsAveragedFlow, heat_flows.obt)
 # Proof: U is a flow by the law of the heat kernels (heat_kernel_law.obt), and flows have derivatives of every order by the slopes of the kernels (heat_kernel_slopes.obt).
@@ -17,11 +17,6 @@ use "average_at_start.obt" ;
 Section (K : OrderedField) (n : Nat) ;
 open normed_signs K ;
 let F := (normedPower K n) ;
-# U has a derivative in t and second derivatives V2(j) along the axes for t > 0, and the first is the sum of these.
-# Example: n = 1 and U(t)(x) = e^(-t) cos x. Counterexample: U(t)(x) = e^t cos x.
-abbrevFm SolvesHeatEquation (U : (Pi (t : Scalar) -> NumFun K (Vec F))) := (Exists (V1 V2 : (Pi (j : Nat) (t : Scalar) -> NumFun K (Vec F))) (U' : (Pi (t : Scalar) -> NumFun K (Vec F))) *
-  Both (Both (Forall (j : Nat) -> IsAxisSlope K F (axes K n) U (V1 j) j) (Forall (j : Nat) -> IsAxisSlope K F (axes K n) (V1 j) (V2 j) j))
-    (Both (IsTimeSlope K F (axes K n) U U') (Forall (t : Scalar) (t0 : 0 < t) (x : Vec F) -> (U' t) x = sumOver (vecs (fieldNormed K)) n (fn (j : Nat) => (V2 j t) x)))) ;
 # U(t)(x) tends to f(x0) for t -> 0 and x -> x0, and U(t) tends to f uniformly on each ball.
 # Example: U(t)(x) = e^(-t) cos x and f = cos. Counterexample: the same U and f = 0.
 abbrevFm StartsWith (f : NumFun K (Vec F)) (U : (Pi (t : Scalar) -> NumFun K (Vec F))) :=
@@ -80,6 +75,29 @@ Schema later_start_average (s t : Scalar) (s0 : 0 < s) (t0 : 0 < t) : Average (g
   (exists_elim (A. ha. (exists_elim (B. hb. (averages_composed em K complete I v n up uqn ck un (ux n) uw (gauss t) (gauss s) (gauss (s + t)) A B (gp t t0) (gp s s0) (gp (s + t) (fadd_pos_right (fst s0) t0)) ha hb (gk t t0) (gk s s0)
       (transport (r. IsConvolution K F Whole (gauss t) (gauss s) (gauss r)) (calc t + s = s + t by algebra) (heat_kernel_power_law em K complete d i I v cc un uc cn ux a ja cp uq2 up t s t0 s0 n)) f C bf fc (U s) (U (s + t)) (h s s0) (h (s + t) (fadd_pos_right (fst s0) t0)))) (gauss_size em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 s s0))) (gauss_size em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 t t0)) ;
 Schema start_averages_flow : Flow U := (both (fn (t : Scalar) (t0 : 0 < t) => start_average_tame em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h t t0) (fn (s t : Scalar) (s0 : 0 < s) (t0 : 0 < t) => later_start_average em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h s t s0 t0)) ;
+Schema start_gap (t : Scalar) (t0 : 0 < t) (m e r : Scalar) (e0 : 0 < e) (r0 : 0 < r) (jm : IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) Whole (fn (z : Vec F) => |z|_F * (gauss t) z) m) (small : ((C + C) * inv (half * r)) * m <= half * e)
+    (x0 x : Vec F) (near : (Forall (y : Vec F) (l : |y -_F x0|_F < r) -> |f y - f x0| <= half * e)) (l : |x -_F x0|_F < half * r) : |(U t) x - f x0| <= e :=
+  (fle_trans (value_near_start em K complete F Whole simple moves (gauss t) (gp t t0) (gt t t0) f C bf (U t) (h t t0) m jm x0 x e r e0 r0 near l) (fle_trans (fle_add_both (fle_refl K (half * e)) small) (fle_of_eq fhalf_sum))) ;
+Schema moment_small (r e : Scalar) (e0 : 0 < e) (r0 : 0 < r) : (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (t0 : 0 < t) (l : t < c) -> (Exists (m : Scalar) * Both (IntegralIs K (Vec F) (fn (f : NumFun K (Vec F)) => IsBump K F f) Whole (fn (z : Vec F) => |z|_F * (gauss t) z) m) (((C + C) * inv (half * r)) * m <= half * e)))) :=
+  ((fn (C0 : 0 <= C) => ((fn (N0 : 0 <= (C + C) * inv (half * r)) => (exists_elim (b. hb. (exists_elim (c. hc. (exists_intro c (both (fst hc) (fn (t : Scalar) (t0 : 0 < t) (l : t < c) =>
+      (exists_elim (m. hm. (exists_intro m (both (fst hm) (fle_trans (fmul_le N0 (snd hm)) (fle_trans (fle_of_eq (rmul_comm (ring K) ((C + C) * inv (half * r)) b)) (snd (snd hb))))))) ((snd hc) t t0 l)))))) (heat_moment_at_start em K complete d i I v cc un uc cn ux a ja n b (fst hb))))
+        (small_factor K ((C + C) * inv (half * r)) (half * e) N0 (fhalf_of_pos e0))))
+      (fmul_nonneg (fadd_nonneg C0 C0) (fst (finv_pos (fhalf_of_pos r0))))))
+    (fle_trans (fabs_nonneg (f 0_F)) (bf 0_F))) ;
+Schema start_at_points (x0 : Vec F) (e : Scalar) (e0 : 0 < e) : (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (t0 : 0 < t) (l : t < c) (x : Vec F) (k : |x -_F x0|_F < c) -> |(U t) x - f x0| <= e)) :=
+  (exists_elim (r. hr. (exists_elim (b. hb. (exists_elim (c. hc. (exists_intro c (both (fst hc) (fn (t : Scalar) (t0 : 0 < t) (l : t < c) (x : Vec F) (k : |x -_F x0|_F < c) =>
+      (exists_elim (m. hm. (start_gap em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h t t0 m e r e0 (fst hr) (fst hm) (snd hm) x0 x (fn (y : Vec F) (l : |y -_F x0|_F < r) => fst ((snd hr) y l)) (flt_le_trans k (snd (snd hc))))) ((snd hb) t t0 (flt_le_trans l (fst (snd hc)))))))))
+    (below_both K b (half * r) (fst hb) (fhalf_of_pos (fst hr))))) (moment_small em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h r e e0 (fst hr)))) (fc x0 (half * e) (fhalf_of_pos e0))) ;
+Schema start_on_balls (R e : Scalar) (e0 : 0 < e) : (Exists (c : Scalar) * Both (0 < c) (Forall (t : Scalar) (t0 : 0 < t) (l : t < c) (x : Vec F) (k : |x|_F <= R) -> |(U t) x - f x| <= e)) :=
+  (exists_elim (r. hr. (exists_elim (c. hc. (exists_intro c (both (fst hc) (fn (t : Scalar) (t0 : 0 < t) (l : t < c) (x : Vec F) (k : |x|_F <= R) =>
+      (exists_elim (m. hm. (start_gap em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h t t0 m e r e0 (fst hr) (fst hm) (snd hm) x x (fn (y : Vec F) (l : |y -_F x|_F < r) => (snd hr) x y k l) (flt_eq (eq_sym (eq_trans (norm_eq (calc x -_F x =_F 0_F by algebra)) (norm_zero K F))) refl (fhalf_of_pos (fst hr))))) ((snd hc) t t0 l))))))
+    (moment_small em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h r e e0 (fst hr)))) (continuous_on_balls em K F f fc (clusters_power em K complete n) R (half * e) (fhalf_of_pos e0))) ;
 End ;
+Schema free_heat_on_bounded : (Exists (U : (Pi (t : Scalar) -> NumFun K (Vec F))) * Both (Both (Forall (t : Scalar) (t0 : 0 < t) -> Average (gauss t) f (U t)) (Forall (t : Scalar) (t0 : 0 < t) (x : Vec F) -> |(U t) x| <= C))
+    (Both (Both (Forall (m : Nat) -> IsSmoothInTime K F (axes K n) m U) (SolvesHeatEquation K F (axes K n) n U)) (Both (StartsWith K n f U) (Flow U)))) :=
+  (exists_elim (U. h. ((fn (w : Flow U) => (exists_intro U (both (both h (fn (t : Scalar) (t0 : 0 < t) (x : Vec F) => start_average_below em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h t t0 x))
+      (both (both (fn (m : Nat) => (flow_smooth em K complete F Whole simple moves (cn n) un (ux n) uq3 gauss gp gt gk gn (axes K n) n (fn (t : Scalar) (t0 : 0 < t) => gauss_has_slopes em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 t t0) m) U w) (flow_solves em K complete F Whole simple moves (cn n) un (ux n) uq3 gauss gp gt gk gn (axes K n) n (fn (t : Scalar) (t0 : 0 < t) => gauss_has_slopes em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 t t0) U w))
+        (both (both (fn (x0 : Vec F) (e : Scalar) (e0 : 0 < e) => start_at_points em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h x0 e e0) (fn (R e : Scalar) (e0 : 0 < e) => start_on_balls em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h R e e0)) w)))))
+    (start_averages_flow em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc U h))) (start_averages_chosen em K complete d i I v cc un uc cn ux a ja n cp uq2 up uqn ck uw uq3 f C bf fc)) ;
 End ;
 End ;
