@@ -2,17 +2,36 @@
 # The value p(V + e V(w))(t, x, y) of a kernel, as a function of the direction w in a normed space, is near a polynomial of a degree below n up to C |w|^n for |w| <= 1: the sum of the first n
 # terms of its power series (bundled_series.obt). From the Theorem on the analytic dependence of the kernel on the potential, section 6.5 of the author's thesis on Schroedinger operators (#19).
 #
-#   UnitOf w                 w/|w|, and 0 for w = 0
+#   iterated_damped          the terms iteratedTerm for the semigroup d(t) S(t), with its growth taken away, form a sequence of Dyson terms
+#   unitOf w                 w/|w|, and 0 for w = 0
 #   limits_for_all, limits_chosen   the coefficients c(w)(m) exist for each w, also for |w| > 1, where the power series of the kernels is not given
 #   value_near_polynomial    |p(w) - (c(w)(0) + .. + c(w)(n - 1))| <= C |w|^n for |w| <= 1, and this sum has a degree below n in w
+#   value_has_forms          for each m there is c(w)(m), a form of degree m in w (a degree below m + 1, and c(r w)(m) = r^m c(w)(m)), and p(w) is near the sum of the first n of them
 #
 # [WHY] A degree (difference_degree.obt) speaks about w + h, so about all directions, while the kernels are known only for |w| <= 1, where the potentials V + e V(w) have a common bound. The
 # limits of Dyson terms that give c(w) exist for all w, because the terms for w = |w| u are |w|^m times those for u.
 use "degree_of_coefficients.obt" ;
 use "../analysis/normed_product.obt" ;
 
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) ;
+open normed_signs K ;
+Section (P : TimeFamily K E) (lP : FamilyLinear K E P) (sP : IsSemigroup K E P) (cP : StronglyContinuous K E P) (bP : (Forall (t : (rel (ring K))) (t0 : (fle K (rzero (ring K)) t)) -> BoundedBy K E E (P t) (rone (ring K)))) (V : Fun K E E) (lV : IsLinear K E E V) (h : (rel (ring K))) (h0 : (fle K (rzero (ring K)) h)) (vh : BoundedBy K E E V h) (b : (rel (ring K))) (b0 : (fle K (rzero (ring K)) b)) ;
+Schema terms_of_family (A : (Pi (n : Nat) -> TimeFamily K E)) (a : IsDysonFamily em K E complete P lP sP cP bP V lV h h0 vh b b0 A) : IsTermSequence K E P V b A := (both (fst a) (fn (n : Nat) => (snd ((snd a) n)))) ;
+Schema iterated_sequence (I : (Pi (u : Path K E) -> Vec E)) (z : IsUnitIntegral em K E I) (ban : IsBanach K E) (cc : CountableChoice (Path K E)) (uv : UniqueChoice Scalar (Vec E)) : IsTermSequence K E P V b (fn (n : Nat) => iteratedTerm K E I P V n) :=
+  (terms_of_family (dyson_terms_exist complete lP sP cP bP lV h0 vh b0 z ban cc uv)) ;
+End ;
+Schema iterated_damped (M : Scalar) (M0 : 0 <= M) (d : NumFun K Scalar) (i : IsDecay K M d) (S : TimeFamily K E) (lS : FamilyLinear K E S) (sS : IsSemigroup K E S) (cS : StronglyContinuous K E S) (bS : (Forall (r : Scalar) (r0 : 0 <= r) -> BoundedBy K E E (S r) (inv (d r))))
+    (V : Fun K E E) (lV : IsLinear K E E V) (h : Scalar) (h0 : 0 <= h) (vh : BoundedBy K E E V h) (b : Scalar) (b0 : 0 <= b) (I : (Pi (u : Path K E) -> Vec E)) (z : IsUnitIntegral em K E I) (ban : IsBanach K E) (cc : CountableChoice (Path K E)) (uv : UniqueChoice Scalar (Vec E)) :
+    IsTermSequence K E (timesNumbers K E d S) V b (fn (n : Nat) => iteratedTerm K E I (timesNumbers K E d S) V n) :=
+  (iterated_sequence complete (times_numbers_linear lS) (times_numbers_semigroup (fst (fst i)) (snd (fst i)) lS sS) (continuous_multiplied M0 i cS) (damped_contraction M0 i bS) lV h0 vh b0 z ban cc uv) ;
+End ;
+
 Section (K : OrderedField) (W : NormedSpace K) ;
 open normed_signs K ;
+# f(w) is near the sums c(w)(0) + .. + c(w)(n - 1) of forms c(w)(m) of degree m in w, up to b(n) |w|^n, for |w| <= 1.
+# Example: the exponential function on the line, c(w)(m) = w^m / m!.
+# Counterexample: f(w) = |w| on the line.
+abbrevFm HasFormExpansion (f : (Pi (w : Vec W) -> Scalar)) (b : (Pi (n : Nat) -> Scalar)) := (Exists (c : (Pi (m : Nat) (w : Vec W) -> Scalar)) * Both (Forall (m : Nat) -> HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) (succ m) (c m)) (Both (Forall (m : Nat) (r : Scalar) (w : Vec W) -> (c m) (r \Scaling_W w) = powered K r 1 m * (c m) w) (Forall (n : Nat) (w : Vec W) (l : |w|_W <= 1) -> |f w - psum K (fn (m : Nat) => (c m) w) n| <= powered K (|w|_W) (b n) n))) ;
 # Example: 1 for w = 3 on the line.
 abbrevTerm unitOf (w : Vec W) : Vec W := (inv (|w|_W) \Scaling_W w) ;
 Schema unit_rejoined (w : Vec W) : |w|_W \Scaling_W unitOf K W w =_W w :=
@@ -51,6 +70,7 @@ Schema chosen_degree (m : Nat) : HasDegreeBelow (vecs W) (additive (ring K)) Eve
 Schema polynomial_degree (n : Nat) : HasDegreeBelow (vecs W) (additive (ring K)) Everywhere n (fn (w : Vec W) => psum K (c w) n) :=
   (nat_rec (n. HasDegreeBelow (vecs W) (additive (ring K)) Everywhere n (fn (w : Vec W) => psum K (c w) n)) (fn (w : Vec W) (o : (Id Nat zero zero)) => (refl 0))
     (n. i. ((degree_sum (vecs W) (additive (ring K)) Everywhere sums (succ n)) (fn (w : Vec W) => psum K (c w) n) (fn (w : Vec W) => (c w) n) ((degree_larger (vecs W) (additive (ring K)) Everywhere sums n) (fn (w : Vec W) => psum K (c w) n) i) (chosen_degree em complete ig lS t0 lV aV mV a h0 q0 v1 ser ch n))) n) ;
+Schema chosen_homogeneous (w : Vec W) (r : Scalar) (m : Nat) : (c (r \Scaling_W w)) m = powered K r 1 m * (c w) m := (tends_unique (ch (r \Scaling_W w) m) (coefficient_rescaled em complete ig lS t0 lV aV mV a h0 q0 v1 ser r (ch w m))) ;
 Schema value_near_sum (w : Vec W) (l : |w|_W <= 1) (n : Nat) : |val w - psum K (c w) n| <= powered K (|w|_W) (rest n) n :=
   (exists_elim (b. i. (fle_trans (fle_of_eq (eq_map2 (x. y. |x - y|) (eq_map (z. val z) (eq_sym (unit_rejoined K W w)))
       (psum_same K (c w) (fn (m : Nat) => powered K (|w|_W) (b m) m) (fn (m : Nat) => (tends_unique (ch w m) (transport (z. TendsTo K (fn (k : Nat) => cutNumber w k m) z) (eq_sym (powered_times (|w|_W) (b m) m)) (transport (z. IsCoefficient z m (powered K (|w|_W) 1 m * b m)) (unit_rejoined K W w) (coefficient_rescaled em complete ig lS t0 lV aV mV a h0 q0 v1 ser (|w|_W) ((fst i) m)))))) n)))
@@ -62,5 +82,9 @@ Schema value_near_polynomial (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar
   (exists_elim (c. i. (exists_intro (P. Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) n P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |val w - P w| <= powered K (|w|_W) (rest n) n)) (fn (w : Vec W) => psum K (fn (m : Nat) => c (pair (x. Nat) w m)) n)
       (both (polynomial_degree em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser (fn (w : Vec W) (m : Nat) => c (pair (x. Nat) w m)) (fn (w : Vec W) (m : Nat) => i (pair (x. Nat) w m)) n)
         (fn (w : Vec W) (l : |w|_W <= 1) => (value_near_sum em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser (fn (w : Vec W) (m : Nat) => c (pair (x. Nat) w m)) (fn (w : Vec W) (m : Nat) => i (pair (x. Nat) w m)) w l n)))))
+    (limits_chosen em complete ig lS t0 lV aV mV a h0 q0 v1 ser uc)) ;
+Schema value_has_forms (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) : HasFormExpansion K W val (fn (n : Nat) => rest n) :=
+  (exists_elim (c. i. (exists_intro (c. Both (Forall (m : Nat) -> HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) (succ m) (c m)) (Both (Forall (m : Nat) (r : Scalar) (w : Vec W) -> (c m) (r \Scaling_W w) = powered K r 1 m * (c m) w) (Forall (n : Nat) (w : Vec W) (l : |w|_W <= 1) -> |val w - psum K (fn (m : Nat) => (c m) w) n| <= powered K (|w|_W) (rest n) n))) (fn (m : Nat) (w : Vec W) => c (pair (x. Nat) w m))
+      (both (fn (m : Nat) => (chosen_degree em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser (fn (w : Vec W) (m : Nat) => c (pair (x. Nat) w m)) (fn (w : Vec W) (m : Nat) => i (pair (x. Nat) w m)) m)) (both (fn (m : Nat) (r : Scalar) (w : Vec W) => (chosen_homogeneous em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser (fn (w : Vec W) (m : Nat) => c (pair (x. Nat) w m)) (fn (w : Vec W) (m : Nat) => i (pair (x. Nat) w m)) w r m)) (fn (n : Nat) (w : Vec W) (l : |w|_W <= 1) => (value_near_sum em K complete E (x. y. g x y) ig I d S lS u v t t0 W V lV aV mV a h q v0 h0 q0 v1 val ser (fn (w : Vec W) (m : Nat) => c (pair (x. Nat) w m)) (fn (w : Vec W) (m : Nat) => i (pair (x. Nat) w m)) w l n))))))
     (limits_chosen em complete ig lS t0 lV aV mV a h0 q0 v1 ser uc)) ;
 End ;

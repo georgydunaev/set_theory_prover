@@ -6,14 +6,20 @@
 #   bundled_near_polynomial, power_near_polynomial   polynomials_near_kernel.obt with the premises in the form of bundled_series.obt and of dynamic_kernel.obt
 #   multiplication_same      the multiplication by V is also that by V', if V' = V at each point
 #   kernel_near_polynomial   p(w0 + w) is a polynomial of a degree below n in w up to C |w|^n, for |w| <= 1
+#   kernel_has_forms         the coefficients c(w)(m) of its expansion in w are forms of degree m in w, for each w0 and for all w
 #   kernel_smooth            the kernel has bounded differences of each order in w
 #   kernel_along_curve       p(c(h))(t, x, y) is smooth up to order n in h if c is
 #
 # The potentials are the functions w1(w) for w in a normed space W, |w1(w)(x)| <= |w|. So W may be a space of bounded functions on K^r, or the functions v(T(u, z)) of u for v in C(Z).
 # The number M with |w| <= M is a premise of the semigroup S(w) and of its rows kk(w): they are the same for all such M, only the bounds e^(Mt) differ.
-use "schroedinger_form.obt" ;
+use "schroedinger_series.obt" ;
 use "polynomials_near_kernel.obt" ;
 use "../functional_analysis/taylor_differences.obt" ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema sum_with_one (x y z : Scalar) (e : x = y + z) : x = y + 1 * z := (eq_trans e (calc y + z = y + 1 * z by algebra)) ;
+End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (g(x : (el (vecs E)))(y : (el (vecs E))) : (rel (ring K))) (D : (Pi (x : (el (vecs E))) -> prop)) (M : (rel (ring K))) (d : (Pi (t : (rel (ring K))) -> (rel (ring K)))) (P : TimeFamily K E) (S : TimeFamily K E) (F : NormedSpace K) (act : (Pi (x : (el (vecs F))) -> Fun K E E)) (rho : (Pi (s : (rel (ring K))) -> (el (vecs E))))
   (hr : (HasOrderedRows K E (x. y. g x y) D M d P S F act rho)) (cS : StronglyContinuous K E S) (t : (rel (ring K))) (t0 : (flt K (rzero (ring K)) t)) (ban : IsBanach K E) (cc : CountableChoice (Path K E)) (uv : UniqueChoice (rel (ring K)) (el (vecs E))) (I : (Pi (u : Path K E) -> (el (vecs E)))) (z : IsUnitIntegral em K E I) ;
@@ -24,6 +30,8 @@ Section (u v : Path K E) (W : NormedSpace K) (U : (Pi (w : (el (vecs W))) -> Fun
   (ser : (Forall (w : (el (vecs W))) (l : (fle K (norm W w) (rone (ring K)))) -> IsTermSeries K E (x. y. g x y) I d S (U w) u v h t q v0 (fn (e : (rel (ring K))) => val (scaled W e w)))) ;
 Schema bundled_near_polynomial (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) (n : Nat) : (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) n P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |val w - P w| <= powered K (|w|_W) (expTerm K (h * t) n * (q * v0)) n)) :=
   (value_near_polynomial em complete (fst (fst hr)) (fst (snd (snd (fst (snd hr))))) t0 lU aU mU (fn (w : Vec W) => (iterated_damped complete (fst (fst (snd hr))) (fst (snd (fst (snd hr)))) (fst (snd (snd (fst (snd hr))))) (fst (snd (snd (snd (fst (snd hr)))))) cS (fst (snd (snd (snd (snd (fst (snd hr))))))) (lU w) (norm_nonneg w) (bU w) (fst t0) z ban cc uv)) h0 q0 v1 ser uc n) ;
+Schema bundled_has_forms (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) : HasFormExpansion K W val (fn (k : Nat) => expTerm K (h * t) k * (q * v0)) :=
+  (value_has_forms em complete (fst (fst hr)) (fst (snd (snd (fst (snd hr))))) t0 lU aU mU (fn (w : Vec W) => (iterated_damped complete (fst (fst (snd hr))) (fst (snd (fst (snd hr)))) (fst (snd (snd (fst (snd hr))))) (fst (snd (snd (snd (fst (snd hr)))))) cS (fst (snd (snd (snd (snd (fst (snd hr))))))) (lU w) (norm_nonneg w) (bU w) (fst t0) z ban cc uv)) h0 q0 v1 ser uc) ;
 End ;
 End ;
 
@@ -42,6 +50,11 @@ Schema power_near_polynomial (W : NormedSpace K) (U : (Pi (w : Vec W) -> (Map G 
     (q0 v0 : Scalar) (q1 : 0 <= q0) (v1 : 0 <= v0) (val1 : (Pi (w : Vec W) -> Scalar)) (ser : (Forall (w : Vec W) (l : |w|_W <= 1) -> (IsPowerTermSeries Z rpart ipart join r J G m B Q R q n nq I dm S (U w) k1 k2 1 t q0 v0 (fn (e : Scalar) => val1 (e \Scaling_W w)))))
     (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) (k : Nat) : (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |val1 w - P w| <= powered K (|w|_W) (expTerm K (1 * t) k * (q0 * v0)) k)) :=
   (bundled_near_polynomial em K complete H (x. y. val x y) Cone M dm P S F V rho hr cS t t0 ban cc uv I z k1 k2 W U lU bU aU mU 1 q0 v0 (fst (fzero_lt_one K)) q1 v1 val1 ser uc k) ;
+Schema power_has_forms (W : NormedSpace K) (U : (Pi (w : Vec W) -> (Map G G))) (lU : (Forall (w : Vec W) -> IsLinear K H H (U w))) (bU : (Forall (w : Vec W) -> BoundedBy K H H (U w) (|w|_W)))
+    (aU : (Forall (w b1 : Vec W) (x : (el G)) -> (Id (el G) ((U (w +_W b1)) x) (gadd G ((U w) x) ((U b1) x))))) (mU : (Forall (c : Scalar) (w : Vec W) (x : (el G)) -> (Id (el G) ((U (c \Scaling_W w)) x) (scaled H c ((U w) x)))))
+    (q0 v0 : Scalar) (q1 : 0 <= q0) (v1 : 0 <= v0) (val1 : (Pi (w : Vec W) -> Scalar)) (ser : (Forall (w : Vec W) (l : |w|_W <= 1) -> (IsPowerTermSeries Z rpart ipart join r J G m B Q R q n nq I dm S (U w) k1 k2 1 t q0 v0 (fn (e : Scalar) => val1 (e \Scaling_W w)))))
+    (uc : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) : HasFormExpansion K W val1 (fn (k : Nat) => expTerm K (1 * t) k * (q0 * v0)) :=
+  (bundled_has_forms em K complete H (x. y. val x y) Cone M dm P S F V rho hr cS t t0 ban cc uv I z k1 k2 W U lU bU aU mU 1 q0 v0 (fst (fzero_lt_one K)) q1 v1 val1 ser uc) ;
 End ;
 End ;
 End ;
@@ -144,6 +157,10 @@ Schema kernel_near_polynomial (uw : UniqueChoice (Sigma (w : Vec W) * Nat) Scala
   (power_near_polynomial Z rpart ipart join r J G m B Q R q n nq em complete M (dmf M) P (S w0) V rho (start_has_rows p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0) (start_strongly_continuous p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0) t t0 (hilbert_is_banach nq hE) cq ur I z (fn (s : Scalar) => ((kk w0) s) x) (fn (s : Scalar) => ((kk w0) s) y)
     W U (fn (w : Vec W) => (multiplication_by_linear em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS w)) (fn (w : Vec W) => (multiplication_by_bounded em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS w)) (fn (w b1 : Vec W) (x1 : (el G)) => (potential_multiplied_sum em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS w b1 x1)) (fn (c : Scalar) (w : Vec W) (x1 : (el G)) => (potential_multiplied_scale em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS c w x1))
     (inv ((dmf 1) t)) (kernel_ w0) (damping_factor_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y w0) (fn (w : Vec W) => kernel_ (w0 +_W w)) (fn (w : Vec W) (l : |w|_W <= 1) => (moved_kernel_series p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0 l)) uw k) ;
+Schema kernel_has_forms (uw : UniqueChoice (Sigma (w : Vec W) * Nat) Scalar) : HasFormExpansion K W (fn (w : Vec W) => kernel_ (w0 +_W w)) (fn (k : Nat) => expTerm K (1 * t) k * (inv ((dmf 1) t) * kernel_ w0)) :=
+  (power_has_forms Z rpart ipart join r J G m B Q R q n nq em complete M (dmf M) P (S w0) V rho (start_has_rows p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0) (start_strongly_continuous p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0) t t0 (hilbert_is_banach nq hE) cq ur I z (fn (s : Scalar) => ((kk w0) s) x) (fn (s : Scalar) => ((kk w0) s) y)
+    W U (fn (w : Vec W) => (multiplication_by_linear em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS w)) (fn (w : Vec W) => (multiplication_by_bounded em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS w)) (fn (w b1 : Vec W) (x1 : (el G)) => (potential_multiplied_sum em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS w b1 x1)) (fn (c : Scalar) (w : Vec W) (x1 : (el G)) => (potential_multiplied_scale em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS c w x1))
+    (inv ((dmf 1) t)) (kernel_ w0) (damping_factor_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fst (fzero_lt_one K))) (kernel_at_potential_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y w0) (fn (w : Vec W) => kernel_ (w0 +_W w)) (fn (w : Vec W) (l : |w|_W <= 1) => (moved_kernel_series p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y M0 l0 l)) uw) ;
 End ;
 let bound_ S1 k := (expTerm K (1 * t) k * (inv ((dmf 1) t) * (inv ((dmf (S1 + 1)) t) * heat))) ;
 Schema one_more_below (b1 c1 : Scalar) (l : b1 <= c1) : b1 + 1 <= c1 + 1 := (fle_add_both K b1 c1 1 1 l (fle_refl K 1)) ;
