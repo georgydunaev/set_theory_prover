@@ -90,7 +90,7 @@ Schema value_read (x : Pt) : (IntegralIs K Pt OnPairs Iter (moved x) (R x)) := (
 Schema pairs_convolved : IsConvolution K Product Iter P Q R := (fn (x : Pt) => value_read em complete SI un u0 v0 ub vb uc vc line SJ cc uf uq U0 V0 Ub Vb Uc Vc first p1 p2 p3 x) ;
 End ;
 End ;
-Section (cn : (Pi (n : Nat) -> CountableChoice (Pi (m : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Pi (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K)))) ;
+Section (cn : (Forall (n : Nat) -> CountableChoice (Pi (i : Nat) -> NumFun K (el (vecs (normedPower K n)))))) (ux : (Forall (n : Nat) -> UniqueChoice (el (vecs (normedPower K n))) (rel (ring K)))) ;
 let HoldsAt n := (IsConvolution K (normedPower K n) (powerIntegral K I n) (powerWeight K u n) (powerWeight K v n) (powerWeight K w n)) ;
 let Before n := (normedProduct K (normedPower K n) Line) ;
 let PairsAt n := (XYPairs (Vec (normedPower K n)) Scalar) ;
