@@ -1,0 +1,43 @@
+# texts/schroedinger/averaged_localization.obt
+# One place of a cut-off that keeps an approximate eigenvector, found by an average over all places. From chapter 5 of the author's thesis on Schroedinger operators (#19),
+# lemma dynamic_spectral_localization and the first half of the proof of theorem dynamic_subsystem_spectra.
+#
+#   place_exists      let u, g, s, m >= 0 have the integrals U, U', N, T. If A U' N + B U T < D U N, then there is a place a with A p3 + B p2 < D p1, where
+#                     p1, p2, p3 are the integrals of u(y) s(a + y), u(y) m(a + y) and g(y) s(a + y)
+#
+# Proof: if not, then D p1 <= A p3 + B p2 for all a, and the integrals over a (swept_total, swept_averages.obt) give the contrary of the premise.
+use "cut_commutator.obt" ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E : NormedSpace K) (J : (Pi (f : NumFun K (el (vecs E))) -> (rel (ring K)))) (S : BumpIntegral K E J)
+    (moves : (Forall (f : NumFun K (el (vecs E))) (R : (rel (ring K))) (j : (IntegralIs K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => (IsBump K E f)) J f R)) (c : (el (vecs E))) -> (IntegralIs K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => (IsBump K E f)) J (fn (x : (el (vecs E))) => f (gadd (vecs E) x c)) R)))
+    (orders : (Forall (f : NumFun K (XYPairs (el (vecs E)) (el (vecs E)))) (R : (rel (ring K))) (j : (IntegralIs K (XYPairs (el (vecs E)) (el (vecs E))) (fn (f : NumFun K (XYPairs (el (vecs E)) (el (vecs E)))) => (IsBump K (normedProduct K E E) f)) (fn (f : NumFun K (XYPairs (el (vecs E)) (el (vecs E)))) => (iterated K (el (vecs E)) (el (vecs E)) J J f)) f R)) ->
+        (HasIteratedIntegral K (el (vecs E)) (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => (IsBump K E f)) J (fn (f : NumFun K (el (vecs E))) => (IsBump K E f)) J (swapped K (el (vecs E)) (el (vecs E)) f) R)))
+    (cc : CountableChoice (Pi (n : Nat) -> NumFun K (XYPairs (el (vecs E)) (el (vecs E))))) (ce : CountableChoice (Pi (n : Nat) -> NumFun K (el (vecs E)))) (un : UniqueChoice Nat (rel (ring K))) (ux : UniqueChoice (el (vecs E)) (rel (ring K))) (uq : UniqueChoice (XYPairs (el (vecs E)) (el (vecs E))) (rel (ring K)))
+    (w : NumFun K (el (vecs E))) (w0 : (Forall (x : (el (vecs E))) -> (fle K (rzero (ring K)) (w x)))) (Cw : (rel (ring K))) (wb : (Forall (x : (el (vecs E))) -> (fle K (fabs K (w x)) Cw))) (wc : IsContinuousMap K E (fieldNormed K) w)
+    (w1 : (IntegralIs K (el (vecs E)) (fn (f : NumFun K (el (vecs E))) => (IsBump K E f)) J w (rone (ring K)))) ;
+open normed_signs K ;
+let X := (Vec E) ;
+let Has := (fn (f : NumFun K X) (R : Scalar) => IntegralIs K X (fn (f : NumFun K X) => IsBump K E f) J f R) ;
+let Cont f := (IsContinuousMap K E (fieldNormed K) f) ;
+Schema argument_moved_continuous (f : NumFun K X) (fc : Cont f) (a : X) : Cont (fn (y : X) => f (a +_E y)) :=
+  (fn (x : X) (e : Scalar) (e0 : 0 < e) => (exists_elim (r. hr. (norm_within_intro (fst hr) (fn (y : X) (l : |y -_E x|_E < r) => ((snd hr) (a +_E y) (flt_eq (norm_eq (calc y -_E x =_E (a +_E y) -_E (a +_E x) by algebra)) refl l))))) (fc (a +_E x) e e0))) ;
+Schema other_average_exists (g s : NumFun K X) (C D A : Scalar) (gb : (Forall (x : X) -> |g x| <= C)) (sb : (Forall (x : X) -> |s x| <= D)) (gc : Cont g) (sc : Cont s) (jA : Has (fn (x : X) => |g x|) A) : (Exists (v : NumFun K X) * (IsMovingAverage em K complete E J S moves g s v)) :=
+  (ux (fn (a : X) (r : Scalar) => Has (fn (y : X) => g y * s (a +_E y)) r) (fn (a : X) => (exists_elim (r. j. (exists_intro r (both (integral_is_same em complete S j (fn (y : X) => rmul_comm (s (a +_E y)) (g y))) (fn (t : Scalar) (i : Has (fn (y : X) => g y * s (a +_E y)) t) => integral_determined em complete S i (integral_is_same em complete S j (fn (y : X) => rmul_comm (s (a +_E y)) (g y)))))))
+    (bounded_part_integrable em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 g (fn (y : X) => s (a +_E y)) C D gb (fn (y : X) => sb (a +_E y)) gc (argument_moved_continuous em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 s sc a) A jA)))) ;
+Schema nonneg_size (g : NumFun K X) (g0 : (Forall (x : X) -> 0 <= g x)) (A : Scalar) (jA : Has g A) : Has (fn (x : X) => |g x|) A := (integral_is_same em complete S jA (fn (x : X) => eq_sym (fabs_of_nonneg (g0 x)))) ;
+Section (u : (NumFun K (el (vecs E)))) (u0 : (Forall (x : (el (vecs E))) -> 0 <= u x)) (Cu : (rel (ring K))) (ub : (Forall (x : (el (vecs E))) -> |u x| <= Cu)) (uc : IsContinuousMap K E (fieldNormed K) u) (U : (rel (ring K))) (jU : Has u U)
+  (g : (NumFun K (el (vecs E)))) (g0 : (Forall (x : (el (vecs E))) -> 0 <= g x)) (Cg : (rel (ring K))) (gb : (Forall (x : (el (vecs E))) -> |g x| <= Cg)) (gc : IsContinuousMap K E (fieldNormed K) g) (V : (rel (ring K))) (jV : Has g V)
+  (s : (NumFun K (el (vecs E)))) (s0 : (Forall (x : (el (vecs E))) -> 0 <= s x)) (Cs : (rel (ring K))) (sb : (Forall (x : (el (vecs E))) -> |s x| <= Cs)) (sc : IsContinuousMap K E (fieldNormed K) s) (N : (rel (ring K))) (jN : Has s N)
+  (m : (NumFun K (el (vecs E)))) (m0 : (Forall (x : (el (vecs E))) -> 0 <= m x)) (Cm : (rel (ring K))) (mb : (Forall (x : (el (vecs E))) -> |m x| <= Cm)) (mc : IsContinuousMap K E (fieldNormed K) m) (T : (rel (ring K))) (jT : Has m T)
+  (A B D : (rel (ring K))) (less : (A * (V * N) + B * (U * T)) < D * (U * N)) ;
+Schema place_exists : (Exists (a : X) (p1 p2 p3 : Scalar) * Both (Both (Has (fn (y : X) => u y * s (a +_E y)) p1) (Both (Has (fn (y : X) => u y * m (a +_E y)) p2) (Has (fn (y : X) => g y * s (a +_E y)) p3))) (A * p3 + B * p2 < D * p1)) :=
+  (exists_elim (v1. i1. (exists_elim (v2. i2. (exists_elim (v3. i3. (or_elim (h. (exists_elim (a. l. (exists_intro a (exists_intro (v1 a) (exists_intro (v2 a) (exists_intro (v3 a) (both (both (i1 a) (both (i2 a) (i3 a))) l)))))) h))
+      (n. (false_elim (flt_not_le less (integral_is_monotone em complete S (integral_is_multiple em complete S D (swept_total em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u u0 Cu ub uc U jU s Cs sb sc N (nonneg_size em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 s s0 N jN) N jN v1 i1))
+          (integral_is_sum em complete S (integral_is_multiple em complete S A (swept_total em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 g g0 Cg gb gc V jV s Cs sb sc N (nonneg_size em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 s s0 N jN) N jN v3 i3)) (integral_is_multiple em complete S B (swept_total em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u u0 Cu ub uc U jU m Cm mb mc T (nonneg_size em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 m m0 T jT) T jT v2 i2)))
+          (fn (a : X) => fle_of_not_lt (fn (l : A * v3 a + B * v2 a < D * v1 a) => n (exists_intro (a. A * v3 a + B * v2 a < D * v1 a) a l)))))))
+      (em (Exists (a : X) * (A * v3 a + B * v2 a < D * v1 a)))))
+      (other_average_exists em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 g s Cg Cs V gb sb gc sc (nonneg_size em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 g g0 V jV))))
+      (other_average_exists em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u m Cu Cm U ub mb uc mc (nonneg_size em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u u0 U jU))))
+    (other_average_exists em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u s Cu Cs U ub sb uc sc (nonneg_size em K complete E J S moves orders cc ce un ux uq w w0 Cw wb wc w1 u u0 U jU))) ;
+End ;
+End ;
