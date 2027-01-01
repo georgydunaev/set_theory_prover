@@ -41,7 +41,7 @@ Schema turned_semigroup (g : IsSemigroup K E T) : IsSemigroup K E (turned K E F 
   (both (fn (x : Vec E) => (eq_trans (eq_map (z. F z) ((fst g) (W x))) (fw x)))
     (fn (s t : Scalar) (s0 : 0 <= s) (t0 : 0 <= t) (x : Vec E) => (eq_trans (eq_map (z. F z) ((snd g) s t s0 t0 (W x))) (eq_map (z. F ((T s) z)) (eq_sym (wf ((T t) (W x)))))))) ;
 Schema turned_contraction (c : IsContraction K E T) : IsContraction K E (turned K E F W T) :=
-  (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => (calc |F ((T t) (W x))|_E = |(T t) (W x)|_E by nF ((T t) (W x)) <= 1 * |W x|_E by (c t t0 (W x)) = 1 * |x|_E by eq_map (z. 1 * z) (turn_back_norm K E F W u x))) ;
+  (fn (t : Scalar) (t0 : 0 <= t) (x : Vec E) => (fle_trans (fle_of_eq (nF ((T t) (W x)))) (fle_trans ((c t t0) (W x)) (fle_of_eq (eq_map (z. 1 * z) (turn_back_norm u x)))))) ;
 Schema turned_continuous (c : StronglyContinuous K E T) : StronglyContinuous K E (turned K E F W T) :=
   (fn (x : Vec E) (e : Scalar) (e0 : 0 < e) => (exists_elim (d. i. (exists_intro (d. Both (0 < d) (Forall (h : Scalar) (h0 : 0 <= h) (l : h <= d) -> IsNear K E e (((turned K E F W T) h) x) x)) d (both (fst i)
     (fn (h : Scalar) (h0 : 0 <= h) (l : h <= d) => (transport (z. IsNear K E e (F ((T h) (W x))) z) (fw x) (turn_near u ((snd i) h h0 l))))))) (c (W x) e e0))) ;
@@ -73,5 +73,5 @@ Schema turned_symmetric (S : Operator E) (y : SymmetricOperator E S) : Symmetric
   (fn (x z : Vec) => (eq_trans (eq_map (r. inner (F (S (W x))) r) (eq_sym (inverse_before u z))) (eq_trans (eq_sym ((snd (snd u)) (S (W x)) (W z))) (eq_trans (y (W x) (W z)) (eq_trans ((snd (snd u)) (W x) (S (W z))) (eq_map (r. inner r (F (S (W z)))) (inverse_before u x))))))) ;
 # See the head of the file.
 Schema turned_heat_like (T : (Pi (t : Real) -> Operator E)) (h : IsHeatLike E n nq T) : IsHeatLike E n nq (turned Reals H F W T) :=
-  (heat_like_intro (turned_linear (unitary_turn u) (fst h)) (turned_semigroup (unitary_turn u) (fst (snd h))) (turned_contraction (unitary_turn u) (fst (snd (snd h)))) (turned_continuous (unitary_turn u) (fst (snd (snd (snd h))))) (fn (t : Real) (t0 : 0_R <=_R t) => (turned_symmetric u (T t) ((snd (snd (snd (snd h)))) t t0)))) ;
+  (heat_like_intro E n nq (turned Reals H F W T) (turned_linear (unitary_turn E n nq F W u) (fst h)) (turned_semigroup (unitary_turn E n nq F W u) (fst (snd h))) (turned_contraction (unitary_turn E n nq F W u) (fst (snd (snd h)))) (turned_continuous (unitary_turn E n nq F W u) (fst (snd (snd (snd h))))) (fn (t : Real) (t0 : 0_R <=_R t) => (turned_symmetric E n nq F W u (T t) ((snd (snd (snd (snd h)))) t t0)))) ;
 End ;
