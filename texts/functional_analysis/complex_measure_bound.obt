@@ -34,14 +34,14 @@ Schema cubic_below_one (t u : Scalar) (e : u = t - 1) (u0 : 0 <= u) (u1 : u <= 1
   (fle_trans (fle_add_nonneg (((1 - u) * (1 - u)) * t) (fadd_nonneg u0 (fmul_nonneg (fsquare_nonneg u) (fsub_nonneg u1)))) (fle_of_eq (transport (z. ((1 - z) * (1 - z)) * t + (z + (z * z) * (1 - z)) = 1) (eq_sym e)
     (calc ((1 - (t - 1)) * (1 - (t - 1))) * t + ((t - 1) + ((t - 1) * (t - 1)) * (1 - (t - 1))) = 1 by algebra)))) ;
 let cutSquare i s := (((1 - cutExcess K i s) * (1 - cutExcess K i s)) * (i * s) <= 1) ;
-Schema square_small (i s : Scalar) (h : i * s <= 1) : cutSquare i s :=
+Schema cut_square_small (i s : Scalar) (h : i * s <= 1) : cutSquare i s :=
   (fle_trans (fle_of_eq (eq_trans (eq_map (z. ((1 - z) * (1 - z)) * (i * s)) (excess_zero h)) square_times_full)) h) ;
-Schema square_middle (i s : Scalar) (h : 1 <= i * s) (k : i * s - 1 <= 1) : cutSquare i s :=
+Schema cut_square_middle (i s : Scalar) (h : 1 <= i * s) (k : i * s - 1 <= 1) : cutSquare i s :=
   (cubic_below_one (excess_inside h k) (fle_trans (fsub_nonneg h) (fle_of_eq (eq_sym (excess_inside h k)))) (fle_trans (fle_of_eq (excess_inside h k)) k)) ;
-Schema square_large (i s : Scalar) (k : 1 <= i * s - 1) : cutSquare i s :=
+Schema cut_square_large (i s : Scalar) (k : 1 <= i * s - 1) : cutSquare i s :=
   (fle_trans (fle_of_eq (eq_trans (eq_map (z. ((1 - z) * (1 - z)) * (i * s)) (excess_full k)) empty_square)) (one_nonneg K)) ;
 Schema excess_square (i s : Scalar) : cutSquare i s :=
-  (or_elim (h. square_small h) (h. or_elim (k. square_middle h k) (k. square_large k) (fle_total (i * s - 1) 1)) (fle_total K (i * s) 1)) ;
+  (or_elim (h. cut_square_small h) (h. or_elim (k. cut_square_middle h k) (k. cut_square_large k) (fle_total (i * s - 1) 1)) (fle_total K (i * s) 1)) ;
 Schema damped_squares (e y z : Scalar) : (y - e * y) * (y - e * y) + (z - e * z) * (z - e * z) = ((1 - e) * (1 - e)) * (y * y + z * z) := (calc (y - e * y) * (y - e * y) + (z - e * z) * (z - e * z) = ((1 - e) * (1 - e)) * (y * y + z * z) by algebra) ;
 Schema damped_size_below (i d y z : Scalar) (d0 : 0 <= d) (e : i * d = 1) : damped K i y z * damped K i y z + (z - cutExcess K i (y * y + z * z) * z) * (z - cutExcess K i (y * y + z * z) * z) <= d :=
   (fle_trans (fle_of_eq (eq_trans damped_squares (square_by_inverse ((1 - cutExcess K i (y * y + z * z)) * (1 - cutExcess K i (y * y + z * z))) (y * y + z * z) e)))
