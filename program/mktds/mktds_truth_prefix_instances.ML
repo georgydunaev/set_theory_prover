@@ -57,7 +57,8 @@ struct
 
     (* ---- the instances of the theorems about the first move ---- *)
     val plain_names = [F.n_, F.u_, F.a_, F.b_, F.c_, PF.m_, PF.x_, PF.q_, PF.e_, PF.v_, PF.k_]
-    fun move_side p = List.map (is_not p) ([S.list_name, v_, k_, F.y_, F.w_, F.z_] @ plain_names)
+    val fixed_names = [S.list_name, v_, k_, F.y_, F.w_, F.z_] @ plain_names
+    fun move_side p = List.map (is_not p) fixed_names
     fun moves_side t = List.map (fn z => not_free z t) plain_names
     val instance_side = move_side vp @ moves_side vt
     val (list_, v', k') = (S.list_, variable v_, variable k_)
