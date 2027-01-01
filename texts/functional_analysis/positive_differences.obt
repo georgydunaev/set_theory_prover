@@ -31,22 +31,22 @@ Schema positive_shifted (b : el W) (o : D b) (n : Nat) : (Forall (q : Map) (h : 
   (nat_rec (n. (Forall (q : Map) (h : HasPositiveDifferences W V D C n q) -> HasPositiveDifferences W V D C n (fn (w : el W) => q (w +_W b))))
     (fn (q : Map) (h : HasPositiveDifferences W V D C 0 q) (w : el W) (d : D w) => (h (w +_W b) (s w b d o)))
     (n. i. (fn (q : Map) (h : HasPositiveDifferences W V D C (succ n) q) => (both (fn (w : el W) (d : D w) => ((fst h) (w +_W b) (s w b d o))) (fn (a : el W) (d : D a) =>
-      ((positive_if_same W V D C s n) (fn (w : el W) => q ((w +_W b) +_W a) -_V q (w +_W b)) (fn (w : el W) => q ((w +_W a) +_W b) -_V q (w +_W b))
-        (fn (w : el W) (c : D w) => (eq_map (z. q z -_V q (w +_W b)) (shifted_twice W V D w b a))) (i (fn (w : el W) => q (w +_W a) -_V q w) ((snd h) a d))))))) n) ;
+      ((positive_if_same C s n) (fn (w : el W) => q ((w +_W b) +_W a) -_V q (w +_W b)) (fn (w : el W) => q ((w +_W a) +_W b) -_V q (w +_W b))
+        (fn (w : el W) (c : D w) => (eq_map (z. q z -_V q (w +_W b)) (shifted_twice V D w b a))) (i (fn (w : el W) => q (w +_W a) -_V q w) ((snd h) a d))))))) n) ;
 Section (sC : (Forall (x y : el V) (c : C x) (d : C y) -> C (gadd V x y))) ;
 Schema positive_sum (n : Nat) : (Forall (q q' : Map) (h : HasPositiveDifferences W V D C n q) (h' : HasPositiveDifferences W V D C n q') -> HasPositiveDifferences W V D C n (fn (w : el W) => q w +_V q' w)) :=
   (nat_rec (n. (Forall (q q' : Map) (h : HasPositiveDifferences W V D C n q) (h' : HasPositiveDifferences W V D C n q') -> HasPositiveDifferences W V D C n (fn (w : el W) => q w +_V q' w)))
     (fn (q q' : Map) (h : HasPositiveDifferences W V D C 0 q) (h' : HasPositiveDifferences W V D C 0 q') (w : el W) (d : D w) => (sC (q w) (q' w) (h w d) (h' w d)))
     (n. i. (fn (q q' : Map) (h : HasPositiveDifferences W V D C (succ n) q) (h' : HasPositiveDifferences W V D C (succ n) q') => (both (fn (w : el W) (d : D w) => (sC (q w) (q' w) ((fst h) w d) ((fst h') w d))) (fn (a : el W) (d : D a) =>
-      ((positive_if_same W V D C s n) (fn (w : el W) => (q (w +_W a) -_V q w) +_V (q' (w +_W a) -_V q' w)) (fn (w : el W) => (q (w +_W a) +_V q' (w +_W a)) -_V (q w +_V q' w))
-        (fn (w : el W) (c : D w) => (eq_sym (step_of_sum W V D (q (w +_W a)) (q' (w +_W a)) (q w) (q' w)))) (i (fn (w : el W) => q (w +_W a) -_V q w) (fn (w : el W) => q' (w +_W a) -_V q' w) ((snd h) a d) ((snd h') a d))))))) n) ;
+      ((positive_if_same C s n) (fn (w : el W) => (q (w +_W a) -_V q w) +_V (q' (w +_W a) -_V q' w)) (fn (w : el W) => (q (w +_W a) +_V q' (w +_W a)) -_V (q w +_V q' w))
+        (fn (w : el W) (c : D w) => (eq_sym (step_of_sum D))) (i (fn (w : el W) => q (w +_W a) -_V q w) (fn (w : el W) => q' (w +_W a) -_V q' w) ((snd h) a d) ((snd h') a d))))))) n) ;
 End ;
 Schema positive_of_zero (c0 : C 0_V) (n : Nat) : HasPositiveDifferences W V D C n (fn (w : el W) => 0_V) :=
   (nat_rec (n. HasPositiveDifferences W V D C n (fn (w : el W) => 0_V)) (fn (w : el W) (d : D w) => c0)
-    (n. i. (both (fn (w : el W) (d : D w) => c0) (fn (a : el W) (d : D a) => ((positive_if_same W V D C s n) (fn (w : el W) => 0_V) (fn (w : el W) => 0_V -_V 0_V) (fn (w : el W) (c : D w) => (calc 0_V =_V 0_V -_V 0_V by algebra)) i)))) n) ;
+    (n. i. (both (fn (w : el W) (d : D w) => c0) (fn (a : el W) (d : D a) => ((positive_if_same C s n) (fn (w : el W) => 0_V) (fn (w : el W) => 0_V -_V 0_V) (fn (w : el W) (c : D w) => (calc 0_V =_V 0_V -_V 0_V by algebra)) i)))) n) ;
 Schema positive_of_constant (c0 : C 0_V) (v : el V) (cv : C v) (n : Nat) : HasPositiveDifferences W V D C n (fn (w : el W) => v) :=
   (nat_rec (n. HasPositiveDifferences W V D C n (fn (w : el W) => v)) (fn (w : el W) (d : D w) => cv)
-    (n. i. (both (fn (w : el W) (d : D w) => cv) (fn (a : el W) (d : D a) => ((positive_if_same W V D C s n) (fn (w : el W) => 0_V) (fn (w : el W) => v -_V v) (fn (w : el W) (c : D w) => (calc 0_V =_V v -_V v by algebra)) (positive_of_zero W V D C s c0 n))))) n) ;
+    (n. i. (both (fn (w : el W) (d : D w) => cv) (fn (a : el W) (d : D a) => ((positive_if_same C s n) (fn (w : el W) => 0_V) (fn (w : el W) => v -_V v) (fn (w : el W) (c : D w) => (calc 0_V =_V v -_V v by algebra)) (positive_of_zero s c0))))) n) ;
 End ;
 End ;
 
@@ -57,14 +57,14 @@ Schema positive_of_image (L : (Pi (x : el V) -> el U)) (l : IsAdditiveMap V U L)
   (nat_rec (n. (Forall (q : Map) (h : HasPositiveDifferences W V D C n q) -> HasPositiveDifferences W U D C' n (fn (w : el W) => L (q w))))
     (fn (q : Map) (h : HasPositiveDifferences W V D C 0 q) (w : el W) (d : D w) => (k (q w) (h w d)))
     (n. i. (fn (q : Map) (h : HasPositiveDifferences W V D C (succ n) q) => (both (fn (w : el W) (d : D w) => (k (q w) ((fst h) w d))) (fn (a : el W) (d : D a) =>
-      ((positive_if_same W U D C' s n) (fn (w : el W) => L (q (w +_W a) -_V q w)) (fn (w : el W) => L (q (w +_W a)) -_U L (q w)) (fn (w : el W) (c : D w) => (additive_difference V U L l (q (w +_W a)) (q w))) (i (fn (w : el W) => q (w +_W a) -_V q w) ((snd h) a d))))))) n) ;
+      ((positive_if_same C' s n) (fn (w : el W) => L (q (w +_W a) -_V q w)) (fn (w : el W) => L (q (w +_W a)) -_U L (q w)) (fn (w : el W) (c : D w) => (additive_difference l)) (i (fn (w : el W) => q (w +_W a) -_V q w) ((snd h) a d))))))) n) ;
 Section (sC : (Forall (x y : el U) (c : C' x) (d : C' y) -> C' (gadd U x y))) (M : (Pi (w : el W) (x : el V) -> el U)) (m : (Forall (w : el W) (d : D w) -> IsAdditiveMap V U (M w))) (p : (Forall (w h : el W) (d : D w) (e : D h) (x : el V) -> Id (el U) ((M (gadd W w h)) x) (gadd U ((M w) x) ((M h) x)))) (k : (Forall (w : el W) (d : D w) (x : el V) (c : C x) -> C' ((M w) x))) ;
 Schema positive_of_product (n : Nat) : (Forall (q : Map) (h : HasPositiveDifferences W V D C n q) -> HasPositiveDifferences W U D C' n (fn (w : el W) => (M w) (q w))) :=
   (nat_rec (n. (Forall (q : Map) (h : HasPositiveDifferences W V D C n q) -> HasPositiveDifferences W U D C' n (fn (w : el W) => (M w) (q w))))
     (fn (q : Map) (h : HasPositiveDifferences W V D C 0 q) (w : el W) (d : D w) => (k w d (q w) (h w d)))
     (n. i. (fn (q : Map) (h : HasPositiveDifferences W V D C (succ n) q) => (both (fn (w : el W) (d : D w) => (k w d (q w) ((fst h) w d))) (fn (a : el W) (d : D a) =>
-      ((positive_if_same W U D C' s n) (fn (w : el W) => (M w) (q (w +_W a) -_V q w) +_U (M a) (q (w +_W a))) (fn (w : el W) => (M (w +_W a)) (q (w +_W a)) -_U (M w) (q w)) (fn (w : el W) (c : D w) => (difference_of_product W V U D s M m p q a w d c))
-        ((positive_sum W U D C' s sC n) (fn (w : el W) => (M w) (q (w +_W a) -_V q w)) (fn (w : el W) => (M a) (q (w +_W a))) (i (fn (w : el W) => q (w +_W a) -_V q w) ((snd h) a d))
-          ((positive_of_image W V U D s C C' (fn (x : el V) => (M a) x) (m a d) (k a d) n) (fn (w : el W) => q (w +_W a)) ((positive_shifted W V D C s a d n) q ((positive_lower W V D C n) q h))))))))) n) ;
+      ((positive_if_same C' s n) (fn (w : el W) => (M w) (q (w +_W a) -_V q w) +_U (M a) (q (w +_W a))) (fn (w : el W) => (M (w +_W a)) (q (w +_W a)) -_U (M w) (q w)) (fn (w : el W) (c : D w) => (difference_of_product s m p d c))
+        ((positive_sum s sC n) (fn (w : el W) => (M w) (q (w +_W a) -_V q w)) (fn (w : el W) => (M a) (q (w +_W a))) (i (fn (w : el W) => q (w +_W a) -_V q w) ((snd h) a d))
+          ((positive_of_image s (m a d) (k a d) n) (fn (w : el W) => q (w +_W a)) ((positive_shifted C s d n) q ((positive_lower D C n) q h))))))))) n) ;
 End ;
 End ;

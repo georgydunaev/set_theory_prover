@@ -5,6 +5,9 @@
 #   rows_in_cone         the rows k(s, x) are positive
 #   rows_reach_value     g(T(t - 2s) k(s, x), k(s, y)) tends to the kernel of T for s -> 0, where k are the rows of another semigroup S with e^(-rt) S(t) <= T(t) <= e^(rt) S(t)
 #   positive_kernel      the statement above, from such limits with the rows k of one S for all w
+#   monotone_kernels     the same from short names for the premises: ArePositiveFamilies, AreNegativePotentials, HaveDuhamelIntegrals, HavePositiveRows
+#
+# [WHY] The premises have names, so that types are compared by name. Written out, they are too long for the Schroedinger operators (schroedinger_positive.obt).
 use "positive_semigroups.obt" ;
 use "bundled_series.obt" ;
 
@@ -48,14 +51,13 @@ open normed_signs K ;
 let Dual := (fn (x : Vec E) => DualCone K E (x. y. g x y) ig N x) ;
 Schema symmetric_keeps_dual (L : Fun K E E) (sy : (Forall (x y : Vec E) -> g (L x) y = g x (L y))) (k : KeepsCone K E N L) (x : Vec E) (c : Dual x) : Dual (L x) := (fn (y : Vec E) (a : N y) => (transport (z. 0 <= z) (eq_sym (sy x y)) (c (L y) (k y a)))) ;
 Schema opposite_symmetric (L : Fun K E E) (sy : (Forall (x y : Vec E) -> g (L x) y = g x (L y))) (x y : Vec E) : g (-_E (L x)) y = g x (-_E (L y)) :=
-  (eq_trans (group_hom_neg (vecs E) (additive (ring K)) (z. g z y) (a. b. ((fst (snd ig)) a b y)) (L x)) (eq_trans (eq_map (z. -z) (sy x y)) (eq_trans (eq_map (z. -z) ((fst ig) x (L y))) (eq_trans (eq_sym (group_hom_neg (vecs E) (additive (ring K)) (z. g z x) (a. b. ((fst (snd ig)) a b x)) (L y))) ((fst ig) (-_E (L y)) x))))) ;
+  (eq_trans (group_hom_neg (a. b. ((fst (snd ig)) a b y)) (L x)) (eq_trans (eq_map (z. -z) (sy x y)) (eq_trans (eq_map (z. -z) ((fst ig) x (L y))) (eq_trans (eq_sym (group_hom_neg (a. b. ((fst (snd ig)) a b x)) (L y))) ((fst ig) (-_E (L y)) x))))) ;
 Schema positive_pairing (n : Nat) (t : Scalar) (t0 : 0 <= t) (x y : Vec E) (a : N x) (b : N y) : HasPositiveDifferences W (additive (ring K)) D (fn (x : Scalar) => 0 <= x) n (fn (w : el W) => g (((S w) t) x) y) :=
   ((positive_of_image W (vecs E) (additive (ring K)) D s Dual (fn (x : Scalar) => 0 <= x) (fn (x : Vec E) => g x y) (fn (x1 x2 : Vec E) => ((fst (snd ig)) x1 x2 y)) (fn (x1 : Vec E) (c : Dual x1) => c y b) n) (fn (w : el W) => ((S w) t) x)
-    ((positive_semigroup em K complete E (x. y. g x y) ig N W D s S (fn (w : el W) (d : D w) (t : Scalar) => fst (lS w d t)) (fn (w : el W) (d : D w) (t : Scalar) (t0 : 0 <= t) (x : Vec E) (c : Dual x) => (symmetric_keeps_dual em K complete E (x. y. g x y) ig N pos W D s S lS sS kS V lV sV nV duh ((S w) t) (sS w d t t0) (kS w d t t0) x c))
-      V (fn (w : el W) (d : D w) => fst (lV w d)) (fn (w : el W) (d : D w) (x : Vec E) (c : Dual x) => (symmetric_keeps_dual em K complete E (x. y. g x y) ig N pos W D s S lS sS kS V lV sV nV duh (fn (z : Vec E) => -_E ((V w) z)) (fn (x1 y1 : Vec E) => (opposite_symmetric em K complete E (x. y. g x y) ig N pos W D s S lS sS kS V lV sV nV duh (V w) (sV w d) x1 y1)) (nV w d) x c)) duh n) t t0 x (fn (k : Vec E) (c : N k) => (pos x k a c)))) ;
+    ((positive_semigroup em complete s (fn (w : el W) (d : D w) (t : Scalar) => fst (lS w d t)) (fn (w : el W) (d : D w) (t : Scalar) (t0 : 0 <= t) (x : Vec E) (c : Dual x) => (symmetric_keeps_dual em complete pos s lS sS kS lV sV nV duh (sS w d t t0) (kS w d t t0) c)) (fn (w : el W) (d : D w) => fst (lV w d)) (fn (w : el W) (d : D w) (x : Vec E) (c : Dual x) => (symmetric_keeps_dual em complete pos s lS sS kS lV sV nV duh (fn (x1 y1 : Vec E) => (opposite_symmetric em complete ig pos s lS sS kS lV sV nV duh (V w) (sV w d) x1 y1)) (nV w d) c)) duh n) t t0 x (fn (k : Vec E) (c : N k) => (pos x k a c)))) ;
 Schema positive_kernel (n : Nat) (t : Scalar) (t0 : 0 < t) (u v : Path K E) (ku : (Forall (s : Scalar) (s0 : 0 < s) -> N (u s))) (kv : (Forall (s : Scalar) (s0 : 0 < s) -> N (v s))) (val : (Pi (w : el W) -> Scalar))
     (l : (Forall (w : el W) (d : D w) -> TendsTo K (fn (k : Nat) => g (((S w) (t - (powered K half (half * t) k + powered K half (half * t) k))) (u (powered K half (half * t) k))) (v (powered K half (half * t) k))) (val w))) : HasPositiveDifferences W (additive (ring K)) D (fn (x : Scalar) => 0 <= x) n val :=
-  ((positive_of_limit K complete W D s n) (fn (k : Nat) (w : el W) => g (((S w) (t - (powered K half (half * t) k + powered K half (half * t) k))) (u (powered K half (half * t) k))) (v (powered K half (half * t) k))) val
+  ((positive_of_limit complete s n) (fn (k : Nat) (w : el W) => g (((S w) (t - (powered K half (half * t) k + powered K half (half * t) k))) (u (powered K half (half * t) k))) (v (powered K half (half * t) k))) val
     (fn (k : Nat) => (positive_pairing em complete ig pos s lS sS kS lV sV nV duh n (fsub_nonneg (twice_below (halved_below (half_time_positive t0) k))) (ku (powered K half (half * t) k) (halved_positive (half_time_positive t0) k)) (kv (powered K half (half * t) k) (halved_positive (half_time_positive t0) k)))) l) ;
 End ;
 
@@ -86,7 +88,7 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
   (F : NormedSpace K) (kk : (Pi (w : el W) (t : (rel (ring K))) (x : el (vecs F)) -> el (vecs E))) (ku : (Forall (w : el W) (x : el (vecs F)) (s : (rel (ring K))) (s0 : (flt K (rzero (ring K)) s)) -> N (((kk w) s) x))) (l : (Forall (w h : el W) (d : D h) -> RowsReach K E (x. y. g x y) F (S (gadd W w h)) (kk w) (kk (gadd W w h)))) ;
 open normed_signs K ;
 Schema duhamel_after (w0 w h : el W) (d : D h) (t : Scalar) (t0 : 0 <= t) (x : Vec E) : IsCurveIntegral K E (duhamelCurve K E (S (gadd W w0 w)) (V h) (S (gadd W w0 (gadd W w h))) t x) 0 t (((S (gadd W w0 w)) t) x -_E ((S (gadd W w0 (gadd W w h))) t) x) :=
-  (transport (z. IsCurveIntegral K E (duhamelCurve K E (S (gadd W w0 w)) (V h) (S z) t x) 0 t (((S (gadd W w0 w)) t) x -_E ((S z) t) x)) (gassoc W w0 w h) (duh (gadd W w0 w) h d t t0 x)) ;
+  (transport (z. IsCurveIntegral K E (duhamelCurve K E (S (gadd W w0 w)) (V h) (S z) t x) 0 t (((S (gadd W w0 w)) t) x -_E ((S z) t) x)) (gassoc w0 w h) (duh (gadd W w0 w) h d t t0 x)) ;
 # the kernel at the time t of S(w0 + w), as a function of w in D
 Schema monotone_from (w0 : el W) (n : Nat) (t : Scalar) (t0 : 0 < t) (x y : Vec F) : HasPositiveDifferences W (additive (ring K)) D (fn (x : Scalar) => 0 <= x) n (fn (w : el W) => g (((kk (gadd W w0 w)) (half * t)) x) (((kk (gadd W w0 w)) (half * t)) y)) :=
   (positive_kernel em K complete E (x. y. g x y) ig N pos W D s (fn (w : el W) => S (gadd W w0 w)) (fn (w : el W) (d : D w) => lS (gadd W w0 w)) (fn (w : el W) (d : D w) => sS (gadd W w0 w)) (fn (w : el W) (d : D w) => kS (gadd W w0 w)) V lV sV nV (fn (w h : el W) (d : D w) (e : D h) (t : Scalar) (t0 : 0 <= t) (x : Vec E) => (duhamel_after em complete ig pos s lS sS kS lV sV nV duh ku l w0 w e t0 x))
@@ -98,5 +100,5 @@ Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (E :
   (S : (Pi (w : el W) -> TimeFamily K E)) (fa : (ArePositiveFamilies K E (x. y. g x y) N W D S)) (V : (Pi (w : el W) -> Fun K E E)) (fv : (AreNegativePotentials K E (x. y. g x y) N W D V)) (duh : (HaveDuhamelIntegrals K E (x. y. g x y) N W D S V)) (F : NormedSpace K) (kk : (Pi (w : el W) (t : (rel (ring K))) (x : el (vecs F)) -> el (vecs E))) (fr : (HavePositiveRows K E (x. y. g x y) N W D S F kk)) ;
 open normed_signs K ;
 Schema monotone_kernels (w0 : el W) (n : Nat) (t : Scalar) (t0 : 0 < t) (x y : Vec F) : HasPositiveDifferences W (additive (ring K)) D (fn (x : Scalar) => 0 <= x) n (fn (w : el W) => g (((kk (gadd W w0 w)) (half * t)) x) (((kk (gadd W w0 w)) (half * t)) y)) :=
-  (monotone_from em K complete E (x. y. g x y) ig N pos W D s S (fst fa) (fst (snd fa)) (snd (snd fa)) V (fst fv) (fst (snd fv)) (snd (snd fv)) duh F kk (fst fr) (snd fr) w0 n t t0 x y) ;
+  (monotone_from em complete ig pos s (fst fa) (fst (snd fa)) (snd (snd fa)) (fst fv) (fst (snd fv)) (snd (snd fv)) duh (fst fr) (snd fr) w0 t0 x y) ;
 End ;
