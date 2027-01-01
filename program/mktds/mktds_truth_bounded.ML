@@ -1,7 +1,7 @@
 (* program/mktds/mktds_truth_bounded.ML: programs that prove in PA how the evaluations treat a bounded "for all": it has the value 1 if the formula has the
    value 1 at all values up to the bound, and the value 0 if the formula has the value 0
    at one of them. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_truth_program_statements.ML.dev.md.
+   Choices: mktds_truth_program.ML.dev.md.
 
    One theorem of PA with parameters, also for its bound variables, is proved by completeness. The program puts terms for the free parameters, then the names
    y and z for the bound ones. [WHY] A term may have all plain names, so the bound names must be parameters when the terms are put in. *)

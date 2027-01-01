@@ -1,5 +1,5 @@
 (* program/mktds/mktds_symbol_programs.ML: trees and runs for terms with many symbols: each symbol is opened once, for variables. Untrusted: every theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_rule_programs.ML.dev.md.
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    [WHY] M.tree and run_for open the definitions down to pairs at each use, and pa_pair has its arguments more than once: for nested numbers of formulas
    this took minutes. Here a symbol f has one lemma "if a1, ..., an are trees, f(a1, ..., an) is a tree", and one program. *)

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_statements.ML: the recursion along a formula that proves in Peano arithmetic what the truth formulas say of it: what the
-   parts of the recursion must do. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md.
+   parts of the recursion must do. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    For each term and formula c in a formula there is a record (t, (b, (T, parts))). Under the assumption g, "the list e gives each variable its value":
    t proves "c has at e the value c", if c is a term; b proves that the values 1 and 0 of c say c and not c, if c is a bounded formula; T is the table of
@@ -56,6 +56,8 @@ struct
     fun levels_of g c = sy "level_entries" [g, c]
 
     (* ---- the inputs ---- *)
+    (* [WHY] the name s for the input w: "the program gives a result w with q(w)" is "some w in trees. ...", which would catch an input w *)
+    val (w, vw) = (s, vs)
     val [tb, td, tg, tu, tv, tw, tx, ty', tz, tt] = List.map (fn x => in_ x trees) [b, d, g, u, v, w, x, y, z, t]
     val [ea, eb, ec, ed, eu] = List.map (fn x => in_ x expressions) [a, b, c, d, u]
     val (hl, ny, nz, hm, hn) = (in_ l name_lists, in_ y object_names, in_ z object_names, in_ m numerals, in_ n W.omega)

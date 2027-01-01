@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_steps.ML: one program for each symbol of terms and bounded formulas: from the proofs for the parts it makes the proof
    that the evaluations give a term its value, and that the values 1 and 0 of a formula say what it says. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
+   MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_steps_tools.ML";
 structure MKTDSTruthSteps =
 struct
@@ -13,7 +13,7 @@ struct
     structure RS = MKTDSTruthRecursionStatements
     structure RU = MKTDSTruthRules
     structure S = MKTDSTruthProgramStatements
-    structure ST = MKTDSTruthStepStatements
+    structure ST = MKTDSTruthRecursionStatements
     val (element, quotation, list_) = (A.element, S.quotation, S.list_)
     val [va, vb, vg, vi, vl, vv, vw, vx, vy] = List.map (Var o V) ["a", "b", "g", "i", "l", "v", "s", "x", "y"]
     val (ta, tb) = (expression_tree RS.ea, expression_tree RS.eb)

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_quantifier_rules.ML: programs for the rules of PA about "for all": generalisation and instances. Untrusted: every theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_rule_programs.ML.dev.md.
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    Generalisation is a recursion on the proof u of a: an axiom a becomes the axiom "for all y, a", and modus ponens becomes two steps of modus ponens
    after the axiom of distribution. For (y, u) the recursion gives (s, (w, a)): s has its results for the two parts of u, w is a proof of "for all y, a".

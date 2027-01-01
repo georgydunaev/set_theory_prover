@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_steps_levels.ML: one program gives for the numeral of n the truth formulas for Sigma_n and Pi_n; and programs that
    go from the values of a bounded formula to its truth at the level 0, and from the level n to the level n + 1 for a formula without a quantifier at its
-   beginning. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
+   beginning. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_steps_tools.ML";
 structure MKTDSTruthStepLevels =
 struct
@@ -21,7 +21,7 @@ struct
     structure RS = MKTDSTruthRecursionStatements
     structure RU = MKTDSTruthRules
     structure S = MKTDSTruthProgramStatements
-    structure ST = MKTDSTruthStepStatements
+    structure ST = MKTDSTruthRecursionStatements
     structure Si = MKTDSSigmaTruth
     structure Sy = MKTDSSymbolPrograms
     structure V' = MKTDSMetalemmaVerifier

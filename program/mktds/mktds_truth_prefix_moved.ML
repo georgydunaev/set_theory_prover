@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_prefix_moved.ML: programs for two rules: the first quantifier of a formula goes into the list of values, and a formula without this
-   quantifier passes the first move. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md.
+   quantifier passes the first move. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    [WHY] The name p of the move and the truth formulas a and d are variables here, with side conditions: so nothing is said of the level n. *)
 use "mktds/mktds_truth_prefix_instances.ML";

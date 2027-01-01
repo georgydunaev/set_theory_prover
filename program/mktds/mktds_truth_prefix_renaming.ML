@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_prefix_renaming.ML: programs for two rules of PA about "for all n_, if n_ is this pair, then c": another variable in the pair, and
-   a quantifier that c does not need. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md. *)
+   a quantifier that c does not need. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_prefix_levels.ML";
 structure MKTDSTruthPrefixRenaming =
 struct

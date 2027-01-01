@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_calls.ML: programs for the inputs of the recursion along a formula: what such an input is made of, and the tables of a
-   formula from what the input says of its parts. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   formula from what the input says of its parts. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_shapes.ML";
 use "mktds/mktds_truth_recursion_laws.ML";
 use "mktds/mktds_code_recursion_beginnings.ML";

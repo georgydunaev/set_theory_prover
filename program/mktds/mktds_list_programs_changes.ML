@@ -1,5 +1,5 @@
 (* program/mktds/mktds_list_programs_changes.ML: a longer list still gives the names of a list their values, and a program gives the proofs. Untrusted: every
-   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md. *)
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_list_programs_rules.ML";
 use "mktds/mktds_code_recursion_values.ML";
 use "mktds/mktds_truth_connectives.ML";

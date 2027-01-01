@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_laws.ML: the programs that the steps of the recursion along a formula are made of, in one place. Untrusted: every
-   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_parts.ML";
 use "mktds/mktds_truth_recursion_parts_codes.ML";
 use "mktds/mktds_truth_recursion_steps.ML";

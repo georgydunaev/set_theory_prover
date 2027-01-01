@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_nine_steps.ML: the nine programs of the recursion along a formula, one for each symbol: each gives for every input a
    record with this input, and the record is right if the input is right. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_tables_of_parts.ML";
 structure MKTDSTruthNineSteps =
 struct

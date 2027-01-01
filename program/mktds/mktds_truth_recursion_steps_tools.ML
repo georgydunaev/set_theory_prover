@@ -1,7 +1,7 @@
 (* program/mktds/mktds_truth_recursion_steps_tools.ML: tools for the programs that prove, symbol by symbol, what the truth formulas say of a formula: facts
    about object expressions, the quotation of a term or formula from the quotations of its parts, and the use of rules. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
-use "mktds/mktds_truth_recursion_steps_statements.ML";
+   MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
+use "mktds/mktds_truth_recursion_statements.ML";
 use "mktds/mktds_truth_prefix_programs.ML";
 use "mktds/mktds_list_programs_values.ML";
 use "mktds/mktds_code_recursion_names.ML";

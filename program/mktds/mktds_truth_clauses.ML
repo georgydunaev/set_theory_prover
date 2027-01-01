@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_clauses.ML: programs that prove in PA how the evaluations treat variables, 0, S, +, * and falsity. Untrusted: every theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md.
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    Each is made of one fixed theorem of PA with parameters, proved by completeness, and the program for its instances. The statements are in
    mktds_truth_program_statements.ML. *)

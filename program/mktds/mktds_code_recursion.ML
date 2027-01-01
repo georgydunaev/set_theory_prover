@@ -1,5 +1,5 @@
 (* program/mktds/mktds_code_recursion.ML: from nine programs, one for each symbol of terms and formulas of PA, one program for the recursion along codes of
-   terms and formulas. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_code_recursion.ML.dev.md. *)
+   terms and formulas. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_code_recursion_steps.ML";
 structure MKTDSCodeRecursion =
 struct

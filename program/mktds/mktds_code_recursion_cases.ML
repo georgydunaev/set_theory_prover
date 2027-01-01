@@ -1,5 +1,5 @@
 (* program/mktds/mktds_code_recursion_cases.ML: what a code of a tree looks like, for each kind of the tree. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_code_recursion.ML.dev.md.
+   MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    A code of ∅ has two leaves as parts, or is a leaf; a code of {∅} is a leaf and a pair; a code of (a, b) is a pair of a code of a and a code of b, where
    the code of a is no leaf. So the left part of a code says if the tree is a pair, and the right part tells ∅ from {∅}. *)

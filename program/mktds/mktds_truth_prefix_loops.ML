@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_prefix_loops.ML: two recursions on the numeral of n: the program that makes the lists of moves, and the program that puts n
    quantifiers
-   on both sides of a proved implication. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md. *)
+   on both sides of a proved implication. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_prefix_names.ML";
 structure MKTDSTruthPrefixLoops =
 struct

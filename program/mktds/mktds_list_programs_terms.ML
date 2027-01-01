@@ -1,5 +1,5 @@
 (* program/mktds/mktds_list_programs_terms.ML: programs that give the term of a list of names, and the formula that says its values. Untrusted: every theorem
-   is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md. *)
+   is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_list_programs_recursion.ML";
 structure MKTDSListTerms =
 struct

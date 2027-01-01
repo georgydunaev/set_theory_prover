@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_claim.ML: the recursion along a formula with the nine steps gives for each term and formula c a right record of c: the
    proof about its value, the proof that decides it, and its table of truth proofs. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_nine_steps.ML";
 structure MKTDSTruthClaim =
 struct

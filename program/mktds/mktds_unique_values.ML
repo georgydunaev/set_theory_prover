@@ -1,5 +1,5 @@
 (* program/mktds/mktds_unique_values.ML: in a complete extension a term or formula has at a list, without moves, at most one value. Untrusted: every theorem is
-   a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md.
+   a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    By induction on the number x: a rule makes an entry from entries for parts of x, which are smaller, so two rules that make values for x have equal
    values for the parts, and give equal values or exclude each other. For a variable the list gets smaller. *)

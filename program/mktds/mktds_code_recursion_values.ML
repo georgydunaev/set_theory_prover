@@ -1,6 +1,6 @@
 (* program/mktds/mktds_code_recursion_values.ML: one program gives for a code of a tree the quotation of the tree, its number and a proof in PA that this is
    the value of the quotation; and one program compares two trees. Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_code_recursion.ML.dev.md. *)
+   Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_program_statements.ML";
 use "mktds/mktds_sentence_programs.ML";
 use "mktds/mktds_equation_programs.ML";

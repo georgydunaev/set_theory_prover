@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_prefix_rules.ML: programs for rules of PA about quantifiers and equations that say what a variable is. Untrusted: every
    theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md.
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    All formulas are inputs. n_ is the variable of the truth formulas, y the name of a move, v and k the parameters for the parts of a move. *)
 use "mktds/mktds_quantifier_rules.ML";

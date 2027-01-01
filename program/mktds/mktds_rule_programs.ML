@@ -1,5 +1,5 @@
 (* program/mktds/mktds_rule_programs.ML: programs that take proofs in PA and give a proof in PA: one program for each rule, for all formulas. Untrusted: every
-   theorem is a value of MKTDSPedestal.thm. Choices: mktds_rule_programs.ML.dev.md.
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    A rule has typed inputs hs (|- x in trees, names, pa_terms ...), side conditions, premises a1 ... an and a conclusion c, all made of the inputs. It says:
    some k in programs. for all hs, for all u1 ... un in trees, if the side conditions hold and each ui is a proof of ai in PA, then k gives for the input

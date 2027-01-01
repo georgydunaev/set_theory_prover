@@ -1,5 +1,5 @@
 (* program/mktds/mktds_program_instances.ML: one program for all instances of a theorem of PA "for all p1, ..., pn: a". Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md.
+   MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    The theorem is fixed, the terms t1, ..., tn are inputs of the program. The program puts the instantiation axioms together from the terms.
    Here is also how |- "a' is a with t for p" is proved for formulas with symbols, whose arguments are variables for codes: by one lemma for each symbol. *)

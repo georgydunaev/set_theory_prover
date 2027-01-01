@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_steps_quantifiers.ML: programs that go from a formula d to "for some y, d" and "for all y, d": from a proof that the
    truth formula of a level says of d what d says, for a list of values, a proof of the same for the formula with the quantifier. Untrusted: every theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md.
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    The proof for d is there for each list, since the list is a variable. So the longer list, with the value y for the name of y, can be put for it. *)
 use "mktds/mktds_truth_recursion_steps_levels.ML";
@@ -21,7 +21,7 @@ struct
     structure RS = MKTDSTruthRecursionStatements
     structure RU = MKTDSTruthRules
     structure S = MKTDSTruthProgramStatements
-    structure ST = MKTDSTruthStepStatements
+    structure ST = MKTDSTruthRecursionStatements
     structure Si = MKTDSSigmaTruth
     structure VL = MKTDSVariableLists
     val (element, set_of, quotation, list_, list_name) = (A.element, A.member_set, S.quotation, S.list_, S.list_name)

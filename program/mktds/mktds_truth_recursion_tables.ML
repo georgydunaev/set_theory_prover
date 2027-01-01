@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_tables.ML: tables with one entry for each level 0, ..., n: how they begin and go on, an induction along them, and a
-   program that makes a first table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
+   program that makes a first table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_statements.ML";
 use "mktds/mktds_truth_prefix_loops.ML";
 use "mktds/mktds_list_programs_recursion.ML";

@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_steps_bounded.ML: the program for a bounded "for all": from proofs that the values 1 and 0 of a formula a say a and not
    a, and that the bound has its value, a proof of the same for "for all y up to the bound, a". Untrusted: every theorem is a value of MKTDSPedestal.thm.
-   Choices: mktds_truth_recursion_statements.ML.dev.md.
+   Choices: mktds_truth_program.ML.dev.md.
 
    The formula is "for all y, for all z, if y + z = u, then a". The proof for a holds for each list, so the longer list with a value for z is put in, and
    then the one with a value for y. *)
@@ -19,7 +19,7 @@ struct
     structure RS = MKTDSTruthRecursionStatements
     structure RU = MKTDSTruthRules
     structure S = MKTDSTruthProgramStatements
-    structure ST = MKTDSTruthStepStatements
+    structure ST = MKTDSTruthRecursionStatements
     structure VL = MKTDSVariableLists
     val (element, set_of, quotation, variable, list_, list_name) = (A.element, A.member_set, S.quotation, A.variable, S.list_, S.list_name)
     val [va, vg, vi, vr, vs, vu, vv, vy, vz] = List.map (Var o V) ["a", "g", "i", "r", "s", "u", "v", "y", "z"]

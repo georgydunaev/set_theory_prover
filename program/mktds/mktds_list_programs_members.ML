@@ -1,5 +1,5 @@
 (* program/mktds/mktds_list_programs_members.ML: the members of a list of names, its term, and the formula that says its values. No programs. Untrusted: every
-   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md.
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    listed_terms and known_values(s) are functions on the lists of names, given as least classes of pairs. For each of the two: a member is there for
    each list, there is only one, and the member for a longer list comes from the one for the shorter list. *)

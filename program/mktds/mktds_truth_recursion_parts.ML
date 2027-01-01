@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_parts.ML: the parts of terms, of formulas and of codes over a class of names are of the same kind, and a formula of a
    level has, without its first quantifier, the same level or the level before. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
-   mktds_truth_recursion_parts.ML.dev.md. *)
+   mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_statements.ML";
 use "mktds/mktds_code_recursion_expressions.ML";
 structure MKTDSTruthRecursionParts =

@@ -1,7 +1,7 @@
 (* program/mktds/mktds_truth_prefix_facts.ML: theorems of PA about the formula before the quantifiers of a truth formula: what the first move does with a
    formula
    that begins with "for some" or "for all", and with another formula. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
-   mktds_truth_prefix_facts.ML.dev.md.
+   mktds_truth_program.ML.dev.md.
 
    The list of the other moves is a variable, so each theorem is one closed formula, proved by completeness: it is true in each complete extension of PA. *)
 use "mktds/mktds_truth_program_statements.ML";

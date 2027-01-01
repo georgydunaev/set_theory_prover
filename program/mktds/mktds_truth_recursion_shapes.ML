@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_shapes.ML: the parts of terms and formulas, no term is a formula, and an induction over trees that gives the claim for
-   all parts of a tree, however deep they are. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   all parts of a tree, however deep they are. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_records.ML";
 structure MKTDSTruthShapes =
 struct

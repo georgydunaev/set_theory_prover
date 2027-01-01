@@ -1,5 +1,5 @@
 (* program/mktds/mktds_list_programs_rules.ML: the variables of the formula "a list gives a value to a name", and what longer lists do to this formula, as
-   programs for proofs. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md. *)
+   programs for proofs. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_list_programs_terms.ML";
 use "mktds/mktds_quantifier_rules.ML";
 structure MKTDSListRules =

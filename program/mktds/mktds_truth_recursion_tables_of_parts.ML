@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_tables_of_parts.ML: the table of a term or formula from the input of the recursion along a formula, for each symbol.
-   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_programs.ML";
 structure MKTDSTruthPartTables =
 struct

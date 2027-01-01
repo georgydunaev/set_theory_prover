@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_program.ML: one primitive recursive function gives, from the numeral of n and a code of a Sigma_n formula c, a list t of the
    variables of c and a proof in Peano arithmetic of "the truth formula for Sigma_n says c of c and t, exactly if c"; and another one for Pi_n. Untrusted:
-   every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_claim.ML";
 use "mktds/mktds_truth_recursion_steps_quantifiers.ML";
 use "mktds/mktds_list_programs_values.ML";

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_code_recursion_steps.ML: recursion along a code, where each value is stored together with the values of all parts. Untrusted: every
-   theorem is a value of MKTDSPedestal.thm. Choices: mktds_code_recursion.ML.dev.md. *)
+   theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_program_statements.ML";
 use "mktds/mktds_code_recursion_cases.ML";
 structure MKTDSCodeSteps =

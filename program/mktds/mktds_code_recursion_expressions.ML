@@ -1,5 +1,5 @@
 (* program/mktds/mktds_code_recursion_expressions.ML: the formulas of the arithmetical hierarchy whose variables are object names are object expressions.
-   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_code_recursion.ML.dev.md. *)
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_program_statements.ML";
 structure MKTDSCodeExpressions =
 struct

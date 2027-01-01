@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_prefix_instances.ML: programs for the instances of the theorems of mktds_truth_prefix_facts.ML, and the rule that takes the first
    quantifier of a formula into the list of values. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
-   mktds_truth_prefix_facts.ML.dev.md.
+   mktds_truth_program.ML.dev.md.
 
    p is the name of the first move, t the term for the list of the other moves. *)
 use "mktds/mktds_truth_bounded.ML";

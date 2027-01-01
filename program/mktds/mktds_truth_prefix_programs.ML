@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_prefix_programs.ML: for each n, how the truth formulas of the level n + 1 treat quantifiers: programs that prove this in PA
    from the
-   numeral of n. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md.
+   numeral of n. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    The statements are in section 2 of mktds_truth_program_statements.ML. *)
 use "mktds/mktds_truth_prefix_loops.ML";

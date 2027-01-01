@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_parts_codes.ML: for each symbol of terms and formulas one program makes a code of f(a, b) from codes of a and b.
-   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_parts.ML.dev.md. *)
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_statements.ML";
 use "mktds/mktds_code_recursion_names.ML";
 structure MKTDSTruthRecursionCodes =

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_list_programs_recursion.ML: programs that go along a list of names, given by a code of the list. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_truth_program_statements.ML.dev.md. *)
+   MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_list_programs_members.ML";
 structure MKTDSListRecursion =
 struct

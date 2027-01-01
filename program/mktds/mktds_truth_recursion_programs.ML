@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_programs.ML: what the recursion along a formula computes at each symbol: the proof about the value of a term, the proof
-   that decides a bounded formula, and the table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_claim.ML.dev.md. *)
+   that decides a bounded formula, and the table. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_calls.ML";
 structure MKTDSTruthSymbolPrograms =
 struct

@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_program_statements.ML: what the parts of one program must do that computes, from n and a Sigma_n formula c, a proof in Peano
    arithmetic that the truth formula for Sigma_n says of c what c says. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
-   mktds_truth_program_statements.ML.dev.md.
+   mktds_truth_program.ML.dev.md.
 
    The statements are values here and theorems in other files. gives p x q: the program p has for x a result w with q(w). *)
 use "mktds/mktds_sigma_truth_in_arithmetic.ML";

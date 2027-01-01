@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_recursion_tables_along.ML: a program that goes along a table and makes a new table, entry by entry. Untrusted: every theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_tables.ML";
 structure MKTDSTablePrograms =
 struct

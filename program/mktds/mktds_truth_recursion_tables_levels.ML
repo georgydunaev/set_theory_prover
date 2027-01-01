@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_recursion_tables_levels.ML: programs that make the table of the proofs that the truth formulas of the levels 0, ..., n say c of a
    formula c: for a formula without a first quantifier, and for "for some y, d" and "for all y, d" from the table for d. Untrusted: every theorem is a value of
-   MKTDSPedestal.thm. Choices: mktds_truth_recursion_statements.ML.dev.md. *)
+   MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_recursion_tables_along.ML";
 use "mktds/mktds_truth_recursion_steps_levels.ML";
 use "mktds/mktds_truth_recursion_steps_quantifiers.ML";

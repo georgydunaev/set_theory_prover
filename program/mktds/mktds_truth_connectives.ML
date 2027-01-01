@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_connectives.ML: programs that prove in PA how the evaluations treat equations, implication and the variables in a list, and that
    the truth formulas without quantifiers say "the value is 1". Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
-   mktds_truth_program_statements.ML.dev.md. *)
+   mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_unique_values.ML";
 use "mktds/mktds_truth_prefix_facts.ML";
 structure MKTDSTruthConnectives =

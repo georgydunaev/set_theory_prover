@@ -1,5 +1,5 @@
 (* program/mktds/mktds_code_recursion_names.ML: one program gives for a code of an object expression a code of a list with the names of all its variables.
-   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_code_recursion.ML.dev.md. *)
+   Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_code_recursion.ML";
 use "mktds/mktds_code_recursion_expressions.ML";
 structure MKTDSCodeNames =

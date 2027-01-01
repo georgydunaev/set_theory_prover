@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_rules.ML: programs for the steps of a proof in PA that the truth formula says what a formula says. Untrusted: every theorem is a
-   value of MKTDSPedestal.thm. Choices: mktds_rule_programs.ML.dev.md.
+   value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md.
 
    Each theorem says: some k in programs. for all inputs, if u1 ... un are proofs in PA of the premises, k gives for (inputs, (u1, ..., un)) a proof of the
    conclusion. All inputs are trees, but y, z, e are names, and t is a term that only the statement has. g is the formula that is assumed. decided(p1, p0, a)

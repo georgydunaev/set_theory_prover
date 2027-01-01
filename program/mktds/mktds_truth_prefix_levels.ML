@@ -1,6 +1,6 @@
 (* program/mktds/mktds_truth_prefix_levels.ML: programs for rules of PA: what the formula "for some y (or for all y), a" says, where a is a truth formula
    without its first quantifier, from what the formula a says for each move. Untrusted: every theorem is a value of MKTDSPedestal.thm. Choices:
-   mktds_truth_prefix_facts.ML.dev.md. *)
+   mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_prefix_rules.ML";
 structure MKTDSTruthPrefixLevels =
 struct

@@ -1,5 +1,5 @@
 (* program/mktds/mktds_truth_prefix_names.ML: which variables are free in the truth formulas, in their parts and in the lists of moves. Untrusted: every theorem
-   is a value of MKTDSPedestal.thm. Choices: mktds_truth_prefix_facts.ML.dev.md. *)
+   is a value of MKTDSPedestal.thm. Choices: mktds_truth_program.ML.dev.md. *)
 use "mktds/mktds_truth_prefix_moved.ML";
 structure MKTDSTruthPrefixNames =
 struct
