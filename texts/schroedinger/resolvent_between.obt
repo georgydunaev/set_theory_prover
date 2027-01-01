@@ -38,8 +38,8 @@ let m := (k + a * a) ;
 let e := (fn (t : Scalar) => d (t * (k + a * a))) ;
 let slow := (fn (t : Scalar) => d (t * k)) ;
 let Weighted := (weightedFamily K E e dw T) ;
-Schema rate_above_zero : 0 < k + a * a := (transport Scalar (z. 0 < z) (a * a + k) (k + a * a) (calc a * a + k = k + a * a by algebra) (fadd_pos_right K (a * a) k (fsquare_nonneg K a) k0)) ;
-let rate0 := (rate_above_zero em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0) ;
+Schema between_rate_positive : 0 < k + a * a := (transport Scalar (z. 0 < z) (a * a + k) (k + a * a) (calc a * a + k = k + a * a by algebra) (fadd_pos_right K (a * a) k (fsquare_nonneg K a) k0)) ;
+let rate0 := (between_rate_positive em K complete E (x. y. G x y) w w0 dw iw T gT d i a D k a0 D0 k0) ;
 let ie := (rescaled_decay K d i (k + a * a) (fst rate0)) ;
 let is := (rescaled_decay K d i k (fst k0)) ;
 Schema growing_is_general : IsGeneralSemigroup K E (x. y. G x y) 1 dw T :=

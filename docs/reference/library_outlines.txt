@@ -284,6 +284,8 @@ integration/curve_is_line_integral | The integral by a primitive and the Lebesgu
 integration/point_null | A point is a null set
 integration/exchange_with_time | The integral over time and an integral over a space change places
 integration/later_measurable | Measurable functions of time and place
+integration/measurable_after_start | Measurable functions of time and place that may grow
+integration/dominated_times | An integral over time and place below another one
 integration/kernel_over_times | The integral over time of a family of kernels
 # Laplace transforms
 integration/binomial_mean | Binomial means
