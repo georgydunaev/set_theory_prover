@@ -66,5 +66,35 @@ Schema fall_outwards (P C R m n : Scalar) (n0 : 0 < n) (P0 : 0 <= P) (h : IsProd
 Schema fall_on_step (P C R m n : Scalar) (n0 : 0 < n) (P0 : 0 <= P) (R0 : 0 <= R) (h : IsProductOf K P C R m) (l : C <= n * n) : d (c * c * P) - d (c * c * R) <= rate_ n * E P :=
   (or_elim (o. (fall_outwards em complete i c0 n0 P0 h l o))
     (o. (fle_trans (fle_trans (fle_add_both (decay_falls i (rate_square_nonneg em complete i c0 R0) (fmul_le (fmul_nonneg c0 c0) o)) (fle_refl (-(d (c * c * R))))) (fle_of_eq (rneg_right_here (d (c * c * R))))) (fmul_nonneg (fall_rate_nonneg em complete i c0 (fst n0)) (decay_nonneg i (half_rate_nonneg em complete i c0 P0))))) (fle_total P R)) ;
+Section (A A2 lam : (rel (ring K))) (A0 : 0 < A) (e : inv A = lam * inv A2) (n : Nat) ;
+let F := (normedPower K n) ;
+let S := (squaredLength K n) ;
+let narrow := (powerWeight K (gaussWeight K d A (c * c)) n) ;
+let wide := (powerWeight K (gaussWeight K d A2 (half * (c * c))) n) ;
+Schema powers_exchanged_here (j : Nat) : powered K (inv A) 1 j = powered K lam 1 j * powered K (inv A2) 1 j :=
+  (nat_rec (j. powered K (inv A) 1 j = powered K lam 1 j * powered K (inv A2) 1 j) (calc 1 = 1 * 1 by algebra)
+    (j. o. (eq_trans (eq_map2 (x. y. x * y) e o) (calc (lam * inv A2) * (powered K lam 1 j * powered K (inv A2) 1 j) = (lam * powered K lam 1 j) * (inv A2 * powered K (inv A2) 1 j) by algebra))) j) ;
+Schema narrow_closed (z : Vec F) : narrow z = powered K (inv A) 1 n * d (c * c * S z) := ((gauss_closed_form i (fmul_nonneg c0 c0) (inv A) n) z) ;
+Schema wide_closed (z : Vec F) : powered K (inv A) 1 n * E (S z) = powered K lam 1 n * wide z :=
+  (eq_trans (eq_map2 (x. y. x * y) (powers_exchanged_here em complete i c0 A0 e n n) (eq_map (x. d x) (calc half * (c * c * S z) = half * (c * c) * S z by algebra)))
+    (eq_trans (calc (powered K lam 1 n * powered K (inv A2) 1 n) * d (half * (c * c) * S z) = powered K lam 1 n * (powered K (inv A2) 1 n * d (half * (c * c) * S z)) by algebra)
+      (eq_map (x. powered K lam 1 n * x) (eq_sym ((gauss_closed_form i (fmul_nonneg (fst (fhalf_pos K)) (fmul_nonneg c0 c0)) (inv A2) n) z))))) ;
+Schema narrow_gap (z y : Vec F) : narrow z - narrow y = powered K (inv A) 1 n * (d (c * c * S z) - d (c * c * S y)) :=
+  (eq_trans (eq_map2 (x. y. x - y) (narrow_closed em complete i c0 A0 e z) (narrow_closed em complete i c0 A0 e y))
+      (calc powered K (inv A) 1 n * d (c * c * S z) - powered K (inv A) 1 n * d (c * c * S y) = powered K (inv A) 1 n * (d (c * c * S z) - d (c * c * S y)) by algebra)) ;
+Schema fall_scaled (t x P w1 : Scalar) (h : x <= t * P) (o : powered K (inv A) 1 n * P = powered K lam 1 n * w1) : powered K (inv A) 1 n * x <= t * powered K lam 1 n * w1 :=
+  (fle_trans (fmul_le (power_nonneg (fst (finv_pos A0)) n) h) (fle_of_eq (eq_trans (calc powered K (inv A) 1 n * (t * P) = t * (powered K (inv A) 1 n * P) by algebra)
+        (eq_trans (eq_map (x. t * x) o) (calc t * (powered K lam 1 n * w1) = t * powered K lam 1 n * w1 by algebra))))) ;
+Schema length_nonneg_here (z : Vec F) : 0 <= S z := ((squared_length_nonneg i n) z) ;
+Schema fall_at_points (z b : Vec F) (t : Scalar) (t0 : 0 < t) (l : S b <= t * t) : d (c * c * S z) - d (c * c * S (z +_F b)) <= rate_ t * E (S z) :=
+  (exists_elim (m. h. (fall_on_step em complete i c0 t0 (length_nonneg_here em complete i c0 A0 e z) (length_nonneg_here em complete i c0 A0 e (z +_F b)) h l)) ((length_products K n) z b)) ;
+Schema weight_falls (z b : Vec F) (t : Scalar) (t0 : 0 < t) (l : S b <= t * t) : narrow z - narrow (z +_F b) <= rate_ t * powered K lam 1 n * wide z :=
+  (fle_trans (fle_of_eq (narrow_gap em complete i c0 A0 e z (z +_F b)))
+    (fall_scaled em complete i c0 A0 e (fall_at_points em complete i c0 A0 e z b t0 l) (wide_closed em complete i c0 A0 e z))) ;
+Schema step_undone (z b : Vec F) : (z +_F b) +_F (-_F b) =_F z := (calc (z +_F b) +_F (-_F b) =_F z by algebra) ;
+Schema weight_rises (z b : Vec F) (t : Scalar) (t0 : 0 < t) (l : S b <= t * t) : narrow (z +_F b) - narrow z <= rate_ t * powered K lam 1 n * wide (z +_F b) :=
+  (transport (y. narrow (z +_F b) - narrow y <= rate_ t * powered K lam 1 n * wide (z +_F b)) (step_undone em complete i c0 A0 e z b)
+    (weight_falls em complete i c0 A0 e (z +_F b) (-_F b) t0 (fle_trans (fle_of_eq ((length_of_opposite K n) b)) l))) ;
+End ;
 End ;
 End ;
