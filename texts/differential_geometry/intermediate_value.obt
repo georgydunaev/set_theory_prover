@@ -29,7 +29,7 @@ Schema sign_was (r p q : Scalar) (r0 : 0 < r) (far : r * r <= p * p) (near : |q 
                   (fle_eq K (r * r) (r * r) (p * p) ((-p) * (-p)) refl (calc p * p = (-p) * (-p) by algebra) far))))))))
     (l. l) (fle_or_lt p 0)) ;
 Schema size_positive (p : Scalar) (n : p ≠ 0) : 0 < |p| := (both fabs_nonneg (fn (e : 0 = |p|) => (n (fabs_definite (eq_sym e))))) ;
-Schema size_square (p : Scalar) : |p| * |p| <= p * p := (fle_eq (eq_sym fabs_square) refl (fle_refl K (p * p))) ;
+Schema size_times_itself (p : Scalar) : |p| * |p| <= p * p := (fle_eq (eq_sym fabs_square) refl (fle_refl K (p * p))) ;
 
 End ;
 
@@ -46,8 +46,8 @@ Schema positive_if_never_zero (far : (Forall (s : Scalar) (i : 0 <= s) (j : s <=
               (both (fst n)
                 (fn (t : Scalar) (l : |t - s| < d) =>
                   (both
-                    (fn (l' : s <= t) => (fn (p : 0 < h s) => (sign_kept (size_positive (((far s) i) j)) size_square (((snd n) t) l) p)))
-                    (fn (l' : t <= s) => (fn (p : 0 < h t) => (sign_was (size_positive (((far s) i) j)) size_square (((snd n) t) l) p))))))))
+                    (fn (l' : s <= t) => (fn (p : 0 < h s) => (sign_kept (size_positive (((far s) i) j)) size_times_itself (((snd n) t) l) p)))
+                    (fn (l' : t <= s) => (fn (p : 0 < h t) => (sign_was (size_positive (((far s) i) j)) size_times_itself (((snd n) t) l) p))))))))
           ((((ct s) i) j) (|h s|) (size_positive (((far s) i) j)))))) p) ;
 Schema intermediate_zero (p : 0 <= h 0) (q : h T <= 0) : (Exists (t : Scalar) * Both (Both (0 <= t) (t <= T)) (h t = 0)) :=
   (by_contradiction em

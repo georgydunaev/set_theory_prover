@@ -7,7 +7,7 @@
 #   square_to_bounded        if the integral of f^2 is A, then u(x)^2 <= A front(2t)/d(2t)
 #   schroedinger_on_integrable, schroedinger_square_to_bounded     these two for the kernel of e^(-tH)
 #
-# From L^1 to L^2: image_square.obt. From L^infinity to L^infinity: schroedinger_uniform.obt. The bounds for other p and q need real powers.
+# From L^1 to L^2: image_square.obt. From L^infinity to L^infinity: schroedinger_uniform.obt. For all other p <= q: schroedinger_exponents.obt.
 use "schroedinger_vanishing.obt" ;
 use "kernel_on_integrable.obt" ;
 
