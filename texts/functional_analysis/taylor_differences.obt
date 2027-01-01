@@ -6,7 +6,7 @@
 #   HasSmallDifferences n r B q v   the differences of q of the order n at v with steps of a length <= r are at most B
 #   taylor_small                    if q(v + w) = P(w) + O(|w|^n), this holds with B = C r^n for small r: the differences of P vanish
 #   long_step                       one long step h is a sum of m short steps h/m, so its difference is at most m times as large
-#   taylor_smooth                   the theorem above
+#   flat_from_powers                from such bounds with B = C r^n to HasFlatDifferences. The theorem above is taylor_smooth in differences_at_once.obt
 #
 # [WHY] The factors |h1| .. |hn| come from cutting the steps into parts of nearly equal length r, for r to 0. So no polarization and no multilinear map is needed.
 use "smooth_composites.obt" ;
@@ -178,10 +178,6 @@ Schema up_to_larger (C C' S : Scalar) (l : C <= C') (q : MapHere) (n : Nat) : (P
 Schema up_to_step (C S R : Scalar) (C0 : 0 <= C) (q : MapHere) (h : Vec E) (l : |h|_E <= R) (n : Nat) : (Pi (f : UpTo (succ n) C (S + R) q) -> UpTo n (C * |h|_E + C * |h|_E) S (dif h q)) :=
   (nat_rec (n. (Pi (f : UpTo (succ n) C (S + R) q) -> UpTo n (C * |h|_E + C * |h|_E) S (dif h q))) (fn (f : UpTo (succ zero) C (S + R) q) (v : Vec E) (lv : |v|_E <= S) => (power_differences_size (power_differences_step C0 (fst f) l) lv))
     (n. i. (fn (f : UpTo (succ (succ n)) C (S + R) q) => (both (power_differences_step C0 (fst f) l) (i (snd f))))) n) ;
-Schema up_to_from_powers (S : Scalar) (q : MapHere) (f : (Forall (k : Nat) -> (Exists (C : Scalar) * Both (0 <= C) (HasPowerDifferences em K complete E Y k C S q)))) (n : Nat) : (Exists (C : Scalar) * Both (0 <= C) (UpTo n C S q)) :=
-  (nat_rec (n. (Exists (C : Scalar) * Both (0 <= C) (UpTo n C S q))) (exists_elim (C. i. (exists_intro C (both (fst i) (fn (v : Vec E) (lv : |v|_E <= S) => (power_differences_size (snd i) lv))))) (f zero))
-    (n. g. (exists_elim (C. i. (exists_elim (C'. j. (exists_intro (C + C') (both (fadd_nonneg (fst i) (fst j))
-      (both (power_differences_larger (below_second_summand E Y (fst i)) (snd j)) ((up_to_larger em K complete E Y C (C + C') S (fle_add_nonneg C (fst j)) q n) (snd i)))))) (f (succ n)))) g)) n) ;
 Section (R : (rel (ring K))) (R0 : (fle K (rzero (ring K)) R)) ;
 let rad n := (nat_rec (k. Scalar) R (k. x. x + R) n) ;
 Schema radii_grow (n : Nat) : R <= rad n := (nat_rec (n. R <= rad n) (fle_refl R) (n. h. (fle_trans h (fle_add_nonneg (rad n) R0))) n) ;
@@ -192,15 +188,4 @@ Schema flat_from_powers (n : Nat) : (Forall (C : Scalar) (C0 : 0 <= C) (q : MapH
       (fn (h : Vec E) (l : |h|_E <= R) => (transport (z. HasFlatDifferences K E Y R n z (dif h q)) (doubled_constant em complete C (|h|_E) n) (i (C * |h|_E + C * |h|_E) (fadd_nonneg (fmul_nonneg C0 (norm_nonneg h)) (fmul_nonneg C0 (norm_nonneg h))) (dif h q) ((up_to_step em complete (rad n) C0 q l n) f))))))) n) ;
 Schema final_radius_nonneg (n : Nat) : 0 <= rad n := (fle_trans R0 (radii_grow em complete E Y R0 n)) ;
 End ;
-# On each ball and for each n the map q is near polynomials of a degree below n: q(v + w) = P(w) + O(|w|^n) for |w| <= 1, with one constant C for the whole ball. P may depend on v.
-# Example: the exponential function on the line.
-# Counterexample: q(v) = |v| on the line, n = 2 at v = 0.
-abbrevFm HasTaylorParts (q : MapHere) := (Forall (S : Scalar) (S0 : 0 <= S) (n : Nat) -> (Exists (C : Scalar) * Both (0 <= C) (Forall (v : Vec E) (lv : |v|_E <= S) -> (Exists (P : MapHere) * Both (HasDegreeBelow (vecs E) (vecs Y) (fn (w : Vec E) => (Id Nat zero zero)) n P) (Forall (w : Vec E) (l : |w|_E <= 1) -> |q (v +_E w) -_Y P w|_Y <= powered K (|w|_E) C n))))) ;
-Schema powers_from_taylor (q : MapHere) (t : HasTaylorParts em K complete E Y q) (S : Scalar) (S0 : 0 <= S) (n : Nat) : (Exists (C : Scalar) * Both (0 <= C) (HasPowerDifferences em K complete E Y n C S q)) :=
-  (exists_elim (C. i. (exists_intro (powered K (1 + 1) (powered K (fnat K n) C n) n) (both (powered_stays_nonneg em complete two_nonneg (powered_stays_nonneg em complete fnat_nonneg (fst i) n) n)
-    (exists_elim (b. j. (exists_intro b (both (fst j) (fn (r : Scalar) (r0 : 0 < r) (l : r <= b) (v : Vec E) (lv : |v|_E <= S) =>
-      (exists_elim (P. k. (taylor_small em complete (fst r0) (fle_trans (fle_of_eq (calc fnat K n * r = r * fnat K n by algebra)) (fle_trans (fmul_le_right fnat_nonneg l) (snd (snd j)))) (fst i) (fst k) (snd k))) ((snd i) v lv)))))) (small_factor K (fnat K n) 1 fnat_nonneg fzero_lt_one))))) (t S S0 n)) ;
-Schema taylor_smooth (q : MapHere) (t : HasTaylorParts em K complete E Y q) : IsDifferenceSmooth K E Y q :=
-  (fn (R : Scalar) (R0 : 0 <= R) (n : Nat) => (exists_elim (C. i. (exists_intro (powered K (1 + 1) C n) (both (powered_stays_nonneg em complete two_nonneg (fst i) n) ((flat_from_powers em complete E Y R0 n) C (fst i) q (snd i)))))
-    (up_to_from_powers (fn (k : Nat) => (powers_from_taylor t (final_radius_nonneg em complete E Y R0 n) k)) n))) ;
 End ;

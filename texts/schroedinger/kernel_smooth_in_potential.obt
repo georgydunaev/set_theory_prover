@@ -7,6 +7,7 @@
 #   multiplication_same      the multiplication by V is also that by V', if V' = V at each point
 #   kernel_near_polynomial   p(w0 + w) is a polynomial of a degree below n in w up to C |w|^n, for |w| <= 1
 #   kernel_has_forms         the coefficients c(w)(m) of its expansion in w are forms of degree m in w, for each w0 and for all w
+#   kernel_taylor_bound      this with one constant for all |w0| <= S, that depends on the potentials only by the numbers M
 #   kernel_smooth            the kernel has bounded differences of each order in w
 #   kernel_along_curve       p(c(h))(t, x, y) is smooth up to order n in h if c is
 #
@@ -14,7 +15,7 @@
 # The number M with |w| <= M is a premise of the semigroup S(w) and of its rows kk(w): they are the same for all such M, only the bounds e^(Mt) differ.
 use "schroedinger_series.obt" ;
 use "polynomials_near_kernel.obt" ;
-use "../functional_analysis/taylor_differences.obt" ;
+use "../functional_analysis/differences_at_once.obt" ;
 
 Section (K : OrderedField) ;
 open normed_signs K ;
@@ -61,12 +62,11 @@ End ;
 
 Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (W : NormedSpace K) (f : (Pi (w : (el (vecs W))) -> (rel (ring K)))) (b : (Pi (k : Nat) -> (rel (ring K)))) (c : (rel (ring K))) (Top : (Pi (S : (rel (ring K))) -> (rel (ring K)))) ;
 open normed_signs K ;
-Schema taylor_parts_from_bounds (top0 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) -> 0 <= b k * (c * Top S))) (top1 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> b k * (c * f w0) <= b k * (c * Top S)))
-    (near : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (w0 +_W w) - P w| <= powered K (|w|_W) (b k * (c * f w0)) k)))) : HasTaylorParts em K complete W (fieldNormed K) f :=
-  (fn (S : Scalar) (S0 : 0 <= S) (k : Nat) => (exists_intro (b k * (c * Top S))
-    (both (top0 S S0 k) (fn (w0 : Vec W) (l : |w0|_W <= S) => (exists_elim (P. i. (exists_intro P
+Schema taylor_bound_from_near (top0 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) -> 0 <= b k * (c * Top S))) (top1 : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> b k * (c * f w0) <= b k * (c * Top S)))
+    (near : (Forall (S : Scalar) (S0 : 0 <= S) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S) -> (Exists (P : (Pi (w : Vec W) -> Scalar)) * Both (HasDegreeBelow (vecs W) (additive (ring K)) (fn (w : Vec W) => (Id Nat zero zero)) k P) (Forall (w : Vec W) (l : |w|_W <= 1) -> |f (w0 +_W w) - P w| <= powered K (|w|_W) (b k * (c * f w0)) k)))) : HasTaylorBound K W (fieldNormed K) (fn (S : Scalar) (k : Nat) => b k * (c * Top S)) f :=
+  (fn (S : Scalar) (S0 : 0 <= S) (k : Nat) => (both (top0 S S0 k) (fn (w0 : Vec W) (l : |w0|_W <= S) => (exists_elim (P. i. (exists_intro P
       (both (fst i) (fn (w : Vec W) (l1 : |w|_W <= 1) => (fle_trans ((snd i) w l1) (powered_start_larger em complete (norm_nonneg w) (top1 S S0 k w0 l) k))))))
-      (near S S0 k w0 l)))))) ;
+      (near S S0 k w0 l))))) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (rpart ipart : (Pi (z : (rel (cf_ring Z))) -> (rel (ring (cf_reals Z))))) (join : (Pi (s t : (rel (ring (cf_reals Z)))) -> (rel (cf_ring Z)))) (p : (HasRealParts Z rpart ipart join))
@@ -168,10 +168,10 @@ Schema polynomial_bound_nonneg (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) : 0 <= bou
 Schema polynomial_bound_on_ball (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) : expTerm K (1 * t) k * (inv ((dmf 1) t) * kernel_ w0) <= bound_ S1 k :=
   (fmul_le (exp_term_nonneg (fmul_nonneg (fst (fzero_lt_one K)) (fst t0))) (fmul_le (damping_factor_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fst (fzero_lt_one K))) (kernel_on_ball_below p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fle_trans l (fle_add_nonneg S1 (fst (fzero_lt_one K))))))) ;
 Section (uw : UniqueChoice (Sigma (w : (el (vecs W))) * Nat) (rel (ring (cf_reals Z)))) ;
-Schema kernel_taylor_parts : HasTaylorParts em K complete W (fieldNormed K) (fn (w : Vec W) => kernel_ w) :=
-  (taylor_parts_from_bounds em K complete W (fn (w : Vec W) => kernel_ w) (fn (k : Nat) => expTerm K (1 * t) k) (inv ((dmf 1) t)) (fn (S1 : Scalar) => inv ((dmf (S1 + 1)) t) * heat) (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) => (polynomial_bound_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0 k)) (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) => (polynomial_bound_on_ball p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0 k l))
+Schema kernel_taylor_bound : HasTaylorBound K W (fieldNormed K) (fn (S : Scalar) (k : Nat) => bound_ S k) (fn (w : Vec W) => kernel_ w) :=
+  (taylor_bound_from_near em K complete W (fn (w : Vec W) => kernel_ w) (fn (k : Nat) => expTerm K (1 * t) k) (inv ((dmf 1) t)) (fn (S1 : Scalar) => inv ((dmf (S1 + 1)) t) * heat) (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) => (polynomial_bound_nonneg p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0 k)) (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) => (polynomial_bound_on_ball p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y S0 k l))
     (fn (S1 : Scalar) (S0 : 0 <= S1) (k : Nat) (w0 : Vec W) (l : |w0|_W <= S1) => (kernel_near_polynomial p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y (fadd_nonneg S0 (fst (fzero_lt_one K))) (one_more_below p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y l) uw k))) ;
-Schema kernel_smooth : IsDifferenceSmooth K W (fieldNormed K) (fn (w : Vec W) => kernel_ w) := (taylor_smooth (kernel_taylor_parts p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw)) ;
+Schema kernel_smooth : IsDifferenceSmooth K W (fieldNormed K) (fn (w : Vec W) => kernel_ w) := (taylor_smooth em complete (kernel_taylor_bound p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw)) ;
 Schema number_line_complete : IsBanach K (fieldNormed K) := (field_banach complete) ;
 Schema kernel_along_curve (all : (Forall (A B : Large) -> UniqueChoice A B)) (F1 : NormedSpace K) (c : (Pi (p : Vec F1) -> Vec W)) (k : Nat) (hc : IsSmoothUpTo K F1 W k c) : IsSmoothUpTo K F1 (fieldNormed K) k (fn (p : Vec F1) => kernel_ (c p)) :=
   ((composite_smooth em complete all F1 (number_line_complete p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw) k) W (fn (w : Vec W) => kernel_ w) (kernel_smooth p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mw bw aw cw jU im cq ut uv ur gS ja rows fam pk z uj t0 x y uw) c hc) ;
