@@ -23,7 +23,7 @@ Schema coupled_below (o c x k : Scalar) (c1 : |c| <= 1) (l : |x| <= k) : o <= o 
     (fle_trans (fle_abs (-(c * x))) (fle_eq (eq_sym (fabs_neg K (c * x))) (refl k) (coupling_small c1 l))))) ;
 Schema one_small : |1| <= 1 := (fle_of_eq (fabs_of_nonneg (fst (fzero_lt_one K)))) ;
 Schema minus_one_small : | -1| <= 1 := (fle_of_eq (eq_trans fabs_neg (fabs_of_nonneg (fst (fzero_lt_one K))))) ;
-Schema minus_multiple (E : NormedSpace K) (x y : Vec E) : x -_E (-1) \Scaling_E y =_E x +_E y :=
+Schema minus_negative_multiple (E : NormedSpace K) (x y : Vec E) : x -_E (-1) \Scaling_E y =_E x +_E y :=
   (eq_trans (eq_map (z. x -_E z) (neg_scaled 1 y))
     (eq_trans (calc x -_E (-_E (1 \Scaling_E y)) =_E x +_E 1 \Scaling_E y by algebra) (eq_map (z. x +_E z) (one_scaled y)))) ;
 Schema one_multiple (E : NormedSpace K) (x y : Vec E) : x -_E 1 \Scaling_E y =_E x -_E y := (eq_map (z. x -_E z) (one_scaled y)) ;
@@ -159,7 +159,7 @@ Schema coupling_bounded : BoundedBy K H H U hh := (norm_bound_of_squares Space n
 Schema coupling_up (y : (el G)) (z : Cone y) : Cone (hh \Scaling_H y -_H U y) :=
   (transport (z. Cone z) (one_multiple (hh \Scaling_H y) (U y)) (above_multiple em complete simple p laws s cp un uc bump_products null mw bw jU (fn (x : X) (o : (Not (T x))) => (coupling_below one_small (bw x o))) z)) ;
 Schema coupling_low (y : (el G)) (z : Cone y) : Cone (hh \Scaling_H y +_H U y) :=
-  (transport (z. Cone z) (minus_multiple (hh \Scaling_H y) (U y)) (above_multiple em complete simple p laws s cp un uc bump_products null mw bw jU (fn (x : X) (o : (Not (T x))) => (coupling_below minus_one_small (bw x o))) z)) ;
+  (transport (z. Cone z) (minus_negative_multiple (hh \Scaling_H y) (U y)) (above_multiple em complete simple p laws s cp un uc bump_products null mw bw jU (fn (x : X) (o : (Not (T x))) => (coupling_below minus_one_small (bw x o))) z)) ;
 Section (a : (Pi (t : (rel (ring (cf_reals Z)))) -> (rel (ring (cf_reals Z))))) (ja : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IntegralIs (cf_reals Z) (rel (ring (cf_reals Z))) (fn (f : (NumFun (cf_reals Z) (rel (ring (cf_reals Z))))) => (IsBump (cf_reals Z) (fieldNormed (cf_reals Z)) f)) J (bell (cf_reals Z) d (heatRate (cf_reals Z) t)) (a t))))
   (rho : (Pi (t : (rel (ring (cf_reals Z)))) -> (el G))) (rows : (Forall (t : (rel (ring (cf_reals Z)))) (t0 : (flt (cf_reals Z) (rzero (ring (cf_reals Z))) t)) -> (IsHeatRow Z (normedPower (cf_reals Z) r) (powerIntegral (cf_reals Z) J r) rpart ipart G m B Q R q n nq V ((familyProduct (mkInnerProductSpace Z G m B Q q) n nq D r) t) (powerWeight (cf_reals Z) (gaussWeight (cf_reals Z) d (a t) (heatRate (cf_reals Z) t)) r) (rho t))))
   (kk : (Pi (t : (rel (ring (cf_reals Z)))) (x : (el (vecs (normedPower (cf_reals Z) r)))) -> (el G))) (fam : (IsRowFamily (cf_reals Z) (normedFrom (mkInnerProductSpace Z G m B Q q) n nq) (normedPower (cf_reals Z) r) M dm S V rho kk))

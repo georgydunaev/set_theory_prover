@@ -103,7 +103,7 @@ Schema potential_is_symmetric (x y : (el G)) : (rpart (ip Space (W x) y)) = (rpa
 Schema potential_up (y : (el G)) (z : Cone y) : Cone (M \Scaling_H y -_H W y) :=
   (transport (z. Cone z) (one_multiple (M \Scaling_H y) (W y)) (above_multiple em complete simple p laws s cp un uc bump_products null mV b jW (fn (x : (el (vecs F))) (o : (Not (T x))) => (coupling_below one_small (b x o))) z)) ;
 Schema potential_low (y : (el G)) (z : Cone y) : Cone (M \Scaling_H y +_H W y) :=
-  (transport (z. Cone z) (minus_multiple (M \Scaling_H y) (W y)) (above_multiple em complete simple p laws s cp un uc bump_products null mV b jW (fn (x : (el (vecs F))) (o : (Not (T x))) => (coupling_below minus_one_small (b x o))) z)) ;
+  (transport (z. Cone z) (minus_negative_multiple (M \Scaling_H y) (W y)) (above_multiple em complete simple p laws s cp un uc bump_products null mV b jW (fn (x : (el (vecs F))) (o : (Not (T x))) => (coupling_below minus_one_small (b x o))) z)) ;
 Schema perturbed_curve (t : Scalar) (t0 : 0 < t) (h1 : Scalar) (n0 : 0 <= h1) (n1 : h1 <= t) (x : (el G)) : (IsCurveIntegral K H (duhamelCurve K H P W S h1 x) 0 h1 (gadd G ((P h1) x) (gneg G ((S h1) x)))) := (laplace_duhamel em complete p v null cp un uc mV b s jW hE ut (free_semigroup em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS) M0 im gS t0 cq ur n0 n1 x) ;
 Schema perturbed_duhamel : HasDuhamelIntegral K H P S W := (fn (t : Scalar) (t0 : 0 < t) (h1 : Scalar) (n0 : 0 <= h1) (n1 : h1 <= t) (x : (el G)) => (perturbed_curve em p v complete cp un uc s hE i cc cl ux uq up jV h cns uxs null mV b jW M0 im cq ut uv gS ur t0 n0 n1)) ;
 Schema potential_perturbs : IsPerturbedBy K H (x. y. (rpart (ip Space x y))) Cone M dm P S W :=
