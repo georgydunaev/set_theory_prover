@@ -8,7 +8,7 @@
 #   first_kernel_real, next_kernel_real       the kernels are real
 #   one_step_lipschitz, all_steps_lipschitz       |K(k, x, y) - K'(k, x, y)| <= e^(Mt) h (B(h) + B(2h) + ... + B(t)) for t = (k + 1) h, where B is the rate of the bridge (weight9, as in
 #                                             sharp_dynamic_kernel.obt): a Riemann sum for the integral in the bound of the kernels of the semigroups
-# [WHY] The bound of the thesis names the Riemann sum R_n of the square root. Here the sum is that of B, where q(s) is any number with q(s)^2 >= 2 s (t - s)/t, so that no square root is a premise.
+# [WHY] The bound of the thesis names the Riemann sum R_n of the square root. Here the sum is that of B, where q(s) is any number with q(s)^2 >= 2 s (t - s)/t, so that no square root is a premise. The bound with R_n is in lie_trotter_riemann.obt.
 # That K(k, x, y) is continuous in (x, y) for a continuous V is in lie_trotter_continuous.obt.
 # The exceptional points y are those of the null sets T, T' and To of the premises; if the premises hold everywhere, these sets can be empty and the bound holds for all y.
 use "lie_trotter_products.obt" ;
