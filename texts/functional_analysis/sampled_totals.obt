@@ -1,5 +1,5 @@
 # texts/functional_analysis/sampled_totals.obt
-# Riemann sums h (B(a) + B(a + h) + ... + B(a + n h)) of a continuous function B >= 0 on [0, t] are at most its integral over [0, t] plus e, if h is small.
+# Sums h (B(a) + B(a + h) + ... + B(a + n h)) of a continuous function B >= 0 on [0, t] are at most its integral over [0, t] plus e, if h is small.
 # For the limit of the bounds for the products of Lie and Trotter in chapter 5 of the author's thesis on Schroedinger operators (#19).
 #
 #   sampledSum B a h n    B(a) + B(a + h) + ... + B(a + n h)
@@ -29,22 +29,22 @@ open normed_signs K ;
 let Line := (fieldNormed K) ;
 Section (e d : Scalar) (e0 : 0 <= e) (near : (Forall (p q : Scalar) (ap : 0 <= p) (pb : p <= t) (aq : 0 <= q) (qb : q <= t) (h : |q - p| < d) -> IsNear K Line e (B q) (B p))) ;
 Schema near_start_above (p q s : Scalar) (p0 : 0 <= p) (qt : q <= t) (l : q - p < d) (ps : p <= s) (sq : s <= q) : B p - e <= B s :=
-  (fle_eq (eq_refl_here K (B p - e)) (calc (B s + e) + (-e) = B s by algebra) (fle_add_both (other_side_below (near p s p0 (fle_trans ps (fle_trans sq qt)) (fle_trans p0 ps) (fle_trans sq qt)
+  (fle_eq (eq_refl_here (B p - e)) (calc (B s + e) + (-e) = B s by algebra) (fle_add_both (other_side_below (near p s p0 (fle_trans ps (fle_trans sq qt)) (fle_trans p0 ps) (fle_trans sq qt)
     (fle_lt_trans (fle_trans (fle_of_eq (fabs_of_nonneg (fsub_nonneg ps))) (fle_add_both sq (fle_refl (-p)))) l))) (fle_refl (-e)))) ;
 Schema one_sample_below (p q : Scalar) (p0 : 0 <= p) (pq : p <= q) (qt : q <= t) (l : q - p < d) : (q - p) * B p <= (F q - F p) + (q - p) * e :=
   (or_elim
     (i. fle_trans (fmul_le (fsub_nonneg pq) i) (fle_trans (fle_of_eq (calc (q - p) * e = 0 + (q - p) * e by algebra)) (fle_add_both (rate_primitive_grows em complete c pr b0 p0 pq qt) fle_refl)))
     (i. sample_from_line (part_below_primitive em complete c pr b0 p0 pq qt (line_rate_below (fsub_nonneg (fst i)) (fn (s : Scalar) (ps : p <= s) (sq : s <= q) => near_start_above em complete c pr b0 e0 near p0 qt l ps sq))))
-    (fle_or_lt K (B p) e)) ;
+    (fle_or_lt (B p) e)) ;
 Schema step_gap_of (a h x : Scalar) : (a + (x + 1) * h) - (a + x * h) = h := (calc (a + (x + 1) * h) - (a + x * h) = h by algebra) ;
 Section (a h : Scalar) (a0 : 0 <= a) (h0 : 0 <= h) (hd : h < d) ;
 let moment n := (a + fnat K n * h) ;
-Schema time_nonneg (n : Nat) : 0 <= moment n := (fadd_nonneg a0 (fmul_nonneg (sample_count_nonneg K n) h0)) ;
+Schema time_nonneg (n : Nat) : 0 <= moment n := (fadd_nonneg a0 (fmul_nonneg sample_count_nonneg h0)) ;
 Schema sample_time_grows (n : Nat) : moment n <= moment (succ n) := (fle_trans (fle_eq (calc 0 + (a + fnat K n * h) = a + fnat K n * h by algebra) refl (fle_add (moment n) h0)) (fle_of_eq (calc h + (a + fnat K n * h) = a + (fnat K n + 1) * h by algebra))) ;
 Schema samples_start_later (n : Nat) : moment zero <= moment n := (nat_rec (n. moment zero <= moment n) fle_refl (n. r. fle_trans r (sample_time_grows em complete c pr b0 e0 near a0 h0 hd n)) n) ;
 Schema one_step_sample (n : Nat) (l : moment (succ n) <= t) : h * B (moment n) <= (F (moment (succ n)) - F (moment n)) + h * e :=
   (transport (z. z * B (moment n) <= (F (moment (succ n)) - F (moment n)) + z * e) (step_gap_of em complete c pr b0 e0 near a h (fnat K n))
-    (one_sample_below em K complete B F t c pr b0 e d e0 near (moment n) (moment (succ n)) (time_nonneg em complete c pr b0 e0 near a0 h0 hd n) (sample_time_grows em complete c pr b0 e0 near a0 h0 hd n) l (fle_lt_trans (fle_of_eq (step_gap_of em complete c pr b0 e0 near a h (fnat K n))) hd))) ;
+    (one_sample_below em complete c pr b0 e0 near (time_nonneg em complete c pr b0 e0 near a0 h0 hd n) (sample_time_grows em complete c pr b0 e0 near a0 h0 hd n) l (fle_lt_trans (fle_of_eq (step_gap_of em complete c pr b0 e0 near a h (fnat K n))) hd))) ;
 Schema samples_below (n : Nat) : (Forall (l : moment (succ n) <= t) -> h * sampledSum K B a h n <= (F (moment (succ n)) - F (moment zero)) + (fnat K (succ n) * h) * e) :=
   (nat_rec (n. (Forall (l : moment (succ n) <= t) -> h * sampledSum K B a h n <= (F (moment (succ n)) - F (moment zero)) + (fnat K (succ n) * h) * e))
     (fn (l : moment (succ zero) <= t) => fle_trans (one_step_sample em complete c pr b0 e0 near a0 h0 hd l) (fle_of_eq (calc (F (moment (succ zero)) - F (moment zero)) + h * e = (F (moment (succ zero)) - F (moment zero)) + ((0 + 1) * h) * e by algebra)))
@@ -66,5 +66,5 @@ Schema samples_below_total (c : CurveContinuous K (fieldNormed K) B 0 t) (b0 : (
   (exists_elim (e1. j. exists_elim (d. k. exists_intro d (both (fst k) (fn (a h : Scalar) (a0 : 0 <= a) (h0 : 0 <= h) (hd : h < d) (n : Nat) (l : a + fnat K (succ n) * h <= t) =>
       exists_elim (F. f. fle_trans (samples_below_integral em complete c (fst f) b0 (fst (fst j)) (snd k) a0 h0 hd l)
         (fle_add_both (fle_of_eq (eq_sym (snd f))) (fle_trans (fle_of_eq (calc t * e1 = e1 * t by algebra)) (snd (snd j))))) i)))
-    (evenly_continuous em K (fieldNormed K) complete B 0 t t0 c e1 (fst j))) (small_factor K t e t0 e0)) ;
+    (evenly_continuous em complete t0 c (fst j))) (small_factor K t e t0 e0)) ;
 End ;

@@ -16,7 +16,7 @@ use "l2_order.obt" ;
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
 Schema iterates_from_first (T : Fun K E E) (v : Vec E) (k : Nat) : (iterates K E T (T v)) k =_E (iterates K E T v) (succ k) :=
-  (nat_rec (k. (iterates K E T (T v)) k =_E (iterates K E T v) (succ k)) (refl (T v)) (k. i. eq_map (z. T z) i) k) ;
+  (nat_rec (k. (iterates K E T (T v)) k =_E (iterates K E T v) (succ k)) refl (k. i. eq_map (z. T z) i) k) ;
 End ;
 
 Section (E : InnerProductSpace) (n : Map (vectors E) (Rx E)) (nq : NormOf E n) (P A : Operator E) (yP : SymmetricOperator E P) (yA : SymmetricOperator E A) (u : (el (vectors E))) ;
@@ -46,7 +46,7 @@ Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_re
   (s : (IsL2Space Z X L I rpart ipart G m B Q R))  ;
 open l2_signs Z X L I rpart ipart ;
 Schema class_of_equal_function (f g : Fun) (j : (Forall (x : X) -> (Id Number (f x) (g x)))) (u : (el G)) (a : (Both (InL2 f) (R f u))) : (Both (InL2 g) (R g u)) :=
-  ((fn (b : (InL2 g)) => (both b (class_of_same em Z complete X L I w rpart ipart join p l G m B Q R s f g (fst a) b (same_everywhere Z X L I w f g j) u (snd a)))) (l2_same em Z complete X L I w rpart ipart join p f (fst a) g j)) ;
+  ((fn (b : (InL2 g)) => (both b (class_of_same em complete w p l s (fst a) b (same_everywhere w j) (snd a)))) (l2_same em complete w p (fst a) j)) ;
 End ;
 
 Section (em : ExcludedMiddle) (Z : ComplexField) (complete : (SupremumLaw (cf_reals Z))) (X : (LargeType 0)) (L : (Pi (f : (NumFun (cf_reals Z) X)) -> prop)) (I : (Pi (f : (NumFun (cf_reals Z) X)) -> (rel (ring (cf_reals Z)))))
@@ -66,22 +66,22 @@ let Step := (fn (v : (el G)) => (P (A v))) ;
 let RowAt k x := (iteratedRow Z X G m B Q q n nq P A row k x) ;
 let Last k v := (iteratedVector Z X G m B Q q n nq P A row k v) ;
 Schema class_times_real (f : Fun) (u : (el G)) (a : (Both (InL2 f) (R f u))) : (Both (InL2 ((mulReal Z X e) f)) (R ((mulReal Z X e) f) (A u))) := (both (ie f (fst a)) (jA f (fst a) u (snd a))) ;
-Schema pair_at_row (k : Nat) (v : (el G)) (x : X) : (Id Number (B (row x) (Last k v)) (B (RowAt k x) v)) := (eq_sym ((iterated_pair Space n nq P A yP yA (row x) k) v)) ;
+Schema pair_at_row (k : Nat) (v : (el G)) (x : X) : (Id Number (B (row x) (Last k v)) (B (RowAt k x) v)) := (eq_sym ((iterated_pair nq yP yA (row x) k) v)) ;
 Schema class_of_equal_pairs (rows' : (Pi (x : X) -> (el G))) (v z : (el G)) (j : (Forall (x : X) -> (Id Number (B (row x) z) (B (rows' x) v)))) : (Both (InL2 (fn (x : X) => (B (rows' x) v))) (R (fn (x : X) => (B (rows' x) v)) (P z))) :=
-  (class_of_equal_function em Z complete X L I w rpart ipart join p l G m B Q R s (fn (x : X) => (B (row x) z)) (fn (x : X) => (B (rows' x) v)) j (P z) (op z)) ;
+  (class_of_equal_function em complete w p l s j (op z)) ;
 let RowValue k v := (fn (x : X) => (B (RowAt k x) v)) ;
 Schema iterated_values (k : Nat) (v : (el G)) : (Both (InL2 (RowValue k v)) (R (RowValue k v) (P (Last k v)))) :=
-  (class_of_equal_pairs em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie (fn (x : X) => RowAt k x) v (Last k v) (fn (x : X) => pair_at_row em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie k v x)) ;
-Schema step_again (k : Nat) (v : (el G)) : (Id (el G) (P (Last k v)) ((iterates K H Step v) (succ k))) := (refl (P (Last k v))) ;
+  (class_of_equal_pairs em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie (fn (x : X) => RowAt k x) v (Last k v) (fn (x : X) => pair_at_row em complete w p l s yP yA op jA ie)) ;
+Schema step_again (k : Nat) (v : (el G)) : (Id (el G) (P (Last k v)) ((iterates K H Step v) (succ k))) := refl ;
 Schema iterated_row_class (k : Nat) (v : (el G)) : (Both (InL2 (RowValue k v)) (R (RowValue k v) ((iterates K H Step v) (succ k)))) :=
-  (transport (u. (Both (InL2 (RowValue k v)) (R (RowValue k v) u))) (step_again em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie k v) (iterated_values em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie k v)) ;
+  (transport (u. (Both (InL2 (RowValue k v)) (R (RowValue k v) u))) (step_again em complete w p l s nq yP yA op jA ie k v) (iterated_values em complete w p l s yP yA op jA ie)) ;
 Schema integral_of_rows (f g : Fun) (u v : (el G)) (a : (Both (InL2 f) (R f u))) (b : (InL2 g)) (r : (R g v)) : (Inner f g (B u v)) := ((fst (snd s)) f g (fst a) b u v (snd a) r) ;
 Section (c : (Pi (x : X) -> (ComplexFun Z X))) (ic : (Forall (x : X) -> (Both ((IsL2 Z X L I rpart ipart) (c x)) (R (c x) (row x))))) ;
 let KernelAt k x := (iteratedKernel Z X G m B Q q n nq P A row e c k x) ;
 Schema iterated_kernel_class (k : Nat) (x : X) : (Both (InL2 (KernelAt k x)) (R (KernelAt k x) (RowAt k x))) :=
-  (nat_rec (k. (Both (InL2 (KernelAt k x)) (R (KernelAt k x) (RowAt k x)))) (class_times_real em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie (c x) (row x) (ic x))
-    (k. i. (class_times_real em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie (fn (y : X) => (B (row y) (RowAt k x))) (P (RowAt k x)) (op (RowAt k x)))) k) ;
+  (nat_rec (k. (Both (InL2 (KernelAt k x)) (R (KernelAt k x) (RowAt k x)))) (class_times_real em complete w p l s nq yP yA op jA ie (ic x))
+    (k. i. (class_times_real em complete w p l s nq yP yA op jA ie (op (RowAt k x)))) k) ;
 # See the head of the file.
-Schema iterated_kernel_integral (k : Nat) (v : (el G)) (f : Fun) (a : (InL2 f)) (r : (R f v)) (x : X) : (Inner (KernelAt k x) f (B (RowAt k x) v)) := (integral_of_rows em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie (KernelAt k x) f (RowAt k x) v (iterated_kernel_class em Z complete X L I w rpart ipart join p l G m B Q R s q n nq P A yP yA row op e jA ie c ic k x) a r) ;
+Schema iterated_kernel_integral (k : Nat) (v : (el G)) (f : Fun) (a : (InL2 f)) (r : (R f v)) (x : X) : (Inner (KernelAt k x) f (B (RowAt k x) v)) := (integral_of_rows em complete w p l s nq yP yA op jA ie (iterated_kernel_class em complete w p l s yP yA op jA ie ic) a r) ;
 End ;
 End ;

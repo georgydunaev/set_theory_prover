@@ -53,9 +53,9 @@ Section (q e : Scalar) (q0 : 0 <= q) (e0 : 0 <= e) (A A' N : Fun K E E) (lA : Is
 # See the head of the file.
 Schema row_gap_paired (n : Nat) (y : Vec F) (t b : Scalar) (b0 : 0 < b) (i : moment n + b = t) (B : (Pi (s : Scalar) -> Scalar)) (wt : IsWeightBelow K E (x. y. g x y) F V rho N t x y B) :
     |g (productRow K E A (P h) (orbit zero) n -_E productRow K E A' (P h) (orbit zero) n) (row b y)| <= powered K q e n * sampledSum K B a h n :=
-  (fle_trans (pair_within kc (product_rows_near (fst (snd kc)) q0 e0 lA lA' lP lN kA kA' kP kN bA bA' near (heat_row_in_cone kc kv kh yP x (moment_positive kc kv kh yP x a0 h0 zero) x) (refl (orbit zero)) (fn (n8 : Nat) => heat_orbit_step kc kv kh yP x a0 h0 n8) n) (heat_row_in_cone kc kv kh yP x b0 y))
+  (fle_trans (pair_within kc (product_rows_near (fst (snd kc)) q0 e0 lA lA' lP lN kA kA' kP kN bA bA' near (heat_row_in_cone kc kv kh yP x (moment_positive kc kv kh yP x a0 h0 zero) x) refl (fn (n8 : Nat) => heat_orbit_step kc kv kh yP x a0 h0 n8) n) (heat_row_in_cone kc kv kh yP x b0 y))
     (fle_trans (fle_of_eq (form_left_multiple (fst kc) (powered K q e n) (delayedSum K E (P h) N orbit n) (row b y)))
-      (fmul_le (gap_nonneg_powers (fst (snd kc)) q0 e0 lA lA' lP lN kA kA' kP kN bA bA' near (heat_row_in_cone kc kv kh yP x (moment_positive kc kv kh yP x a0 h0 zero) x) (refl (orbit zero)) (fn (n8 : Nat) => heat_orbit_step kc kv kh yP x a0 h0 n8) n)
+      (fmul_le (gap_nonneg_powers (fst (snd kc)) q0 e0 lA lA' lP lN kA kA' kP kN bA bA' near (heat_row_in_cone kc kv kh yP x (moment_positive kc kv kh yP x a0 h0 zero) x) refl (fn (n8 : Nat) => heat_orbit_step kc kv kh yP x a0 h0 n8) n)
         ((late_sum_paired kc kv kh yP a0 h0 wt n) b b0 i)))) ;
 End ;
 End ;
