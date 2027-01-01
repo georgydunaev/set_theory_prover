@@ -68,7 +68,7 @@ Schema inverse_gap (t h u v : Scalar) (e : u * t = 1) (e1 : v * (t + h) = 1) : v
 Schema inverse_error (t h u v : Scalar) (e : u * t = 1) (e1 : v * (t + h) = 1) : v - u - h * (-(u * u)) = (h * h) * (u * (u * v)) :=
   (eq_trans (eq_map (z. z - h * (-(u * u))) (inverse_gap e e1)) (eq_trans (calc -(h * (u * v)) - h * (-(u * u)) = (-(h * u)) * (v - u) by algebra)
     (eq_trans (eq_map (z. (-(h * u)) * z) (inverse_gap e e1)) (calc (-(h * u)) * (-(h * (u * v))) = (h * h) * (u * (u * v)) by algebra)))) ;
-Schema inverse_step (t h u v C : Scalar) (u0 : 0 <= u) (v0 : 0 <= v) (vC : v <= C) (e : u * t = 1) (e1 : v * (t + h) = 1) : IsNumberStep K h u v (-(u * u)) (u + u * u + u * (u * C)) :=
+Schema inverse_number_step (t h u v C : Scalar) (u0 : 0 <= u) (v0 : 0 <= v) (vC : v <= C) (e : u * t = 1) (e1 : v * (t + h) = 1) : IsNumberStep K h u v (-(u * u)) (u + u * u + u * (u * C)) :=
   ((fn (P : 0 <= u * u) => ((fn (Q : 0 <= u * (u * C)) => (both
       (both (fle_trans (fle_of_eq (fabs_of_nonneg u0)) (fle_trans (fle_add_nonneg K u (u * u) P) (fle_add_nonneg K (u + u * u) (u * (u * C)) Q)))
         (fle_trans (fle_of_eq (eq_trans (fabs_neg K (u * u)) (fabs_of_nonneg P))) (fle_trans (fle_eq refl (calc u * u + u = u + u * u by algebra) (fle_add_nonneg K (u * u) u u0)) (fle_add_nonneg K (u + u * u) (u * (u * C)) Q))))
