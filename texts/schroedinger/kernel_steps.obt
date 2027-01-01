@@ -48,4 +48,13 @@ Schema resting_step (h a0 B : Scalar) (l : |a0| <= B) : IsNumberStep K h a0 a0 0
     (fle_trans fabs_nonneg l)) ;
 Schema step_with_larger_bound (h a0 a1 a' B C : Scalar) (s : IsNumberStep K h a0 a1 a' B) (l : B <= C) : IsNumberStep K h a0 a1 a' C :=
   (both (both (fle_trans (fst (fst s)) l) (fle_trans (snd (fst s)) l)) (fle_trans (snd s) (fmul_le (fsquare_nonneg h) l))) ;
+Schema step_change (h a0 a1 a' B : Scalar) (l : |h| <= 1) (s : IsNumberStep K h a0 a1 a' B) : |a1 - a0| <= |h| * (B + B) :=
+  (fle_eq (eq_map (z. |z|) (calc (a1 - a0 - h * a') + h * a' = a1 - a0 by algebra)) (calc |h| * B + |h| * B = |h| * (B + B) by algebra)
+    (fle_trans (fabs_triangle K (a1 - a0 - h * a') (h * a')) (fle_add_both
+      (fle_trans (snd s) (fle_trans (fle_of_eq (eq_trans Scalar (h * h * B) (|h| * |h| * B) ((|h| * B) * |h|) (eq_map Scalar Scalar (z. z * B) (h * h) (|h| * |h|) (eq_sym (fabs_square h))) (calc |h| * |h| * B = (|h| * B) * |h| by algebra)))
+        (fle_trans (fmul_le (fmul_nonneg fabs_nonneg (step_bound_at_least_zero s)) l) (fle_of_eq (calc (|h| * B) * 1 = |h| * B by algebra)))))
+      (product_size_below (fle_refl (|h|)) (snd (fst s)))))) ;
+Schema square_of_change (h a0 a1 a' B : Scalar) (l : |h| <= 1) (s : IsNumberStep K h a0 a1 a' B) : (a1 - a0) * (a1 - a0) <= (h * h) * ((B + B) * (B + B)) :=
+  (fle_eq (fabs_square (a1 - a0)) (eq_trans Scalar ((|h| * (B + B)) * (|h| * (B + B))) ((|h| * |h|) * ((B + B) * (B + B))) ((h * h) * ((B + B) * (B + B))) (calc (|h| * (B + B)) * (|h| * (B + B)) = (|h| * |h|) * ((B + B) * (B + B)) by algebra) (eq_map Scalar Scalar (z. z * ((B + B) * (B + B))) (|h| * |h|) (h * h) (fabs_square h)))
+    (fsquare_le fabs_nonneg (step_change l s))) ;
 End ;
