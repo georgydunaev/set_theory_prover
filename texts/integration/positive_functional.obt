@@ -1,0 +1,168 @@
+# texts/integration/positive_functional.obt
+# The positive part of a linear functional M on the simple functions: (pos M)(u) is the largest value of M v for the simple v with 0 <= v <= u, if u >= 0.
+#
+# How to read the names:
+#   IsUnder u v           v is simple and 0 <= v <= u
+#   IsOrderBounded M      for each simple u the values M v with 0 <= v <= u have an upper bound
+#   IsPartValue M u s     s is the least upper bound of the M v with 0 <= v <= u
+#   IsPositivePart M P    P is linear, and P u has this value for each simple u >= 0
+# Proved:
+# - positive_part_exists: an order bounded linear M has a positive part;
+# - positive_part_nonneg, positive_part_above: P u >= 0 and P u >= M u for u >= 0.
+#
+# [WHY] P is first found for u >= 0, where it is additive, because 0 <= v <= a + b gives v = v1 + v2 with v1 <= a and v2 <= b. For every u it is then P(|u| + u) - P(|u|).
+use "bounded_functionals.obt" ;
+use "l2_dense.obt" ;
+
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (M : (Pi (f : NumFun K X) -> (rel (ring K)))) ;
+open normed_signs K ;
+# See the head of the file.
+# Example: u(x) = 2 and v(x) = 1, if constant functions are simple. Counterexample: u(x) = 1 and v(x) = 2.
+abbrevFm IsUnder (u v : NumFun K X) := (Both (L v) (Both (Forall (x : X) -> 0 <= v x) (Forall (x : X) -> v x <= u x))) ;
+# See the head of the file.
+# Example: M u = u(0) - u(1), with the bound u(0). Counterexample: on the line, M u = the derivative of u at 0, for the smooth u.
+abbrevFm IsOrderBounded := (Forall (u : NumFun K X) (k : L u) -> (Exists (b : Scalar) * (Forall (v : NumFun K X) (h : IsUnder K X L M u v) -> M v <= b))) ;
+# See the head of the file.
+# Example: M u = u(0) - u(1) on the line and s = u(0). Counterexample: the same M and s = M u, if u(1) > 0.
+abbrevFm IsPartValue (u : NumFun K X) (s : Scalar) := (Both (Forall (v : NumFun K X) (h : IsUnder K X L M u v) -> M v <= s) (Forall (b : Scalar) (k : (Forall (v : NumFun K X) (h : IsUnder K X L M u v) -> M v <= b)) -> s <= b)) ;
+End ;
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (M P : (Pi (f : NumFun K X) -> (rel (ring K)))) ;
+open normed_signs K ;
+# M has the same value for functions with the same values.
+# Example: M u = u(0). Counterexample: none is known, because equal functions cannot be told apart.
+abbrevFm RespectsValues := (Forall (u v : NumFun K X) (k : L u) (e : (Forall (x : X) -> u x = v x)) -> M u = M v) ;
+# See the head of the file.
+# Example: M u = u(0) - u(1) on the line and P u = u(0). Counterexample: the same M and P = M.
+abbrevFm IsPositivePart := (Both (Both (IsLinearOnSimple K X L I P) (Forall (u v : NumFun K X) (k : L u) (e : (Forall (x : X) -> u x = v x)) -> P u = P v)) (Forall (u : NumFun K X) (k : L u) (u0 : (Forall (x : X) -> 0 <= u x)) -> IsPartValue K X L M u (P u))) ;
+End ;
+
+Section (K : OrderedField) ;
+open normed_signs K ;
+Schema excess_nonneg (w u : Scalar) : 0 <= max (w - u) 0 := (fle_max_right K (w - u) 0) ;
+Schema excess_within (w u v : Scalar) (v0 : 0 <= v) (h : w <= u + v) : max (w - u) 0 <= v := (fmax_le (calc w - u <= u + v - u by fle_add_both h fle_refl = v by algebra) v0) ;
+Schema rest_nonneg (w u : Scalar) (w0 : 0 <= w) (u0 : 0 <= u) : 0 <= w - max (w - u) 0 := (fsub_nonneg (excess_within K w u w w0 (fle_trans (fle_of_eq (calc w = 0 + w by algebra)) (fle_add_both u0 fle_refl)))) ;
+Schema rest_within (w u : Scalar) : w - max (w - u) 0 <= u := (calc w - max (w - u) 0 <= w - (w - u) by fle_add_both fle_refl (fle_neg (fle_max_left K (w - u) 0)) = u by algebra) ;
+Schema move_to_right (a b c : Scalar) (h : a + b <= c) : b <= c - a := (calc b = a + b - a by algebra <= c - a by fle_add_both h fle_refl) ;
+Schema move_to_left (a b c : Scalar) (h : a <= c - b) : a + b <= c := (calc a + b <= c - b + b by fle_add_both h fle_refl = c by algebra) ;
+Schema scaled_from_inverse (c x b : Scalar) (c0 : 0 < c) (h : x <= inv c * b) : c * x <= b := (calc c * x <= c * (inv c * b) by fmul_le (fst c0) h = (c * inv c) * b by algebra = 1 * b by finv_right (fpos_ne_zero c0) = b by algebra) ;
+Schema scaled_to_inverse (c x b : Scalar) (c0 : 0 < c) (h : c * x <= b) : x <= inv c * b := (calc x = 1 * x by algebra = (inv c * c) * x by eq_sym (finv_left (fpos_ne_zero c0)) = inv c * (c * x) by algebra <= inv c * b by fmul_le (fst (finv_pos c0)) h) ;
+Schema cross_differences (a b c d : Scalar) (h : a + d = b + c) : a - b = c - d := (calc a - b = a + d - b - d by algebra = b + c - b - d by h = c - d by algebra) ;
+Schema differences_added (a b c d : Scalar) : (a + b) - (c + d) = (a - c) + (b - d) := (calc (a + b) - (c + d) = (a - c) + (b - d) by algebra) ;
+Schema difference_scaled (c a b : Scalar) : c * a - c * b = c * (a - b) := (calc c * a - c * b = c * (a - b) by algebra) ;
+Schema difference_turned (c a b : Scalar) : (-c) * b - (-c) * a = c * (a - b) := (calc (-c) * b - (-c) * a = c * (a - b) by algebra) ;
+Schema size_plus_nonneg (u : Scalar) : 0 <= |u| + u := (calc 0 = |u| - |u| by algebra <= |u| + u by fle_add_both fle_refl (calc -|u| <= -(-u) by fle_neg fneg_le_abs = u by algebra)) ;
+Schema fadd_same_zero (x : Scalar) (h : x + x = x) : x = 0 := (calc x = (x + x) - x by algebra = x - x by h = 0 by algebra) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I)
+  (M : (Pi (f : NumFun K X) -> (rel (ring K)))) (same : RespectsValues K X L I M M) (l : IsLinearOnSimple K X L I M) (bd : IsOrderBounded K X L M) ;
+open normed_signs K ;
+let Under u v := (IsUnder K X L M u v) ;
+let Value u s := (IsPartValue K X L M u s) ;
+Schema zero_under (u : NumFun K X) (u0 : (Forall (x : X) -> 0 <= u x)) : Under u (fn (x : X) => 0) := (both (simple_zero K X L I w) (both (fn (x : X) => fle_refl K 0) u0)) ;
+Schema part_found (u : NumFun K X) (k : L u) (u0 : (Forall (x : X) -> 0 <= u x)) : (Exists (s : Scalar) * Value u s) :=
+  (exists_elim (s. h. exists_intro s (both (fn (v : NumFun K X) (a : Under u v) => (fst h) (M v) (exists_intro v (both a refl)))
+      (fn (b : Scalar) (o : (Forall (v : NumFun K X) (a : Under u v) -> M v <= b)) => (snd h) b (fn (t : Scalar) (m : (Exists (v : NumFun K X) * Both (Under u v) (t = M v))) => exists_elim (v. a. fle_trans (fle_of_eq (snd a)) (o v (fst a))) m))))
+    (complete (fn (t : Scalar) => (Exists (v : NumFun K X) * Both (Under u v) (t = M v))) (exists_intro (M (fn (x : X) => 0)) (exists_intro (fn (x : X) => 0) (both (zero_under em K complete X L I w M same l bd u u0) refl)))
+      (exists_elim (b. o. exists_intro b (fn (t : Scalar) (m : (Exists (v : NumFun K X) * Both (Under u v) (t = M v))) => exists_elim (v. a. fle_trans (fle_of_eq (snd a)) (o v (fst a))) m)) (bd u k)))) ;
+Schema part_unique (u : NumFun K X) (s t : Scalar) (a : Value u s) (b : Value u t) : s = t := (fle_antisym ((snd a) t (fst b)) ((snd b) s (fst a))) ;
+Schema sum_under (u v a b : NumFun K X) (h : Under u a) (k : Under v b) : Under (fn (x : X) => u x + v x) (fn (x : X) => a x + b x) :=
+  (both (fst (simple_sum K X L I w a (fst h) b (fst k))) (both (fn (x : X) => fadd_nonneg ((fst (snd h)) x) ((fst (snd k)) x)) (fn (x : X) => fle_add_both ((snd (snd h)) x) ((snd (snd k)) x)))) ;
+Section (u v : NumFun K X) (lu : L u) (lv : L v) (u0 : (Forall (x : X) -> fle K (rzero (ring K)) (u x))) (v0 : (Forall (x : X) -> fle K (rzero (ring K)) (v x))) (s t : (rel (ring K))) (a : IsPartValue K X L M u s) (b : IsPartValue K X L M v t) ;
+Section (r : NumFun K X) (h : IsUnder K X L M (fn (x : X) => radd (ring K) (u x) (v x)) r) ;
+let over := (fn (x : X) => max (r x - u x) 0) ;
+Schema over_simple : L over := (simple_max K X L I w (fn (x : X) => r x - u x) (fst (simple_difference K X L I w r (fst h) u lu)) (fn (x : X) => 0) (simple_zero K X L I w)) ;
+Schema over_under : Under v over := (both (over_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h) (both (fn (x : X) => excess_nonneg K (r x) (u x)) (fn (x : X) => excess_within K (r x) (u x) (v x) (v0 x) ((snd (snd h)) x)))) ;
+Schema rest_simple : Both (L (fn (x : X) => r x - over x)) (I (fn (x : X) => r x - over x) = I r - I over) := (simple_difference K X L I w r (fst h) over (over_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)) ;
+Schema rest_under : Under u (fn (x : X) => r x - over x) :=
+  (both (fst (rest_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)) (both (fn (x : X) => rest_nonneg K (r x) (u x) ((fst (snd h)) x) (u0 x)) (fn (x : X) => rest_within K (r x) (u x)))) ;
+Schema split_below : M r <= s + t :=
+  (fle_trans (fle_of_eq (eq_sym (same (fn (x : X) => (r x - over x) + over x) r (fst (simple_sum K X L I w (fn (x : X) => r x - over x) (fst (rest_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)) over (over_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h))) (fn (x : X) => (calc (r x - over x) + over x = r x by algebra)))))
+    (fle_trans (fle_of_eq ((fst l) (fn (x : X) => r x - over x) over (fst (rest_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)) (over_simple em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)))
+      (fle_add_both ((fst a) (fn (x : X) => r x - over x) (rest_under em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)) ((fst b) over (over_under em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h))))) ;
+End ;
+Schema part_of_sum : Value (fn (x : X) => u x + v x) (s + t) :=
+  (both (fn (r : NumFun K X) (h : Under (fn (x : X) => u x + v x) r) => split_below em K complete X L I w M same l bd u v lu lv u0 v0 s t a b r h)
+    (fn (c : Scalar) (o : (Forall (r : NumFun K X) (h : Under (fn (x : X) => u x + v x) r) -> M r <= c)) => move_to_left K s t c ((snd a) (c - t) (fn (p : NumFun K X) (hp : Under u p) =>
+      (calc M p = (M p + t) - t by algebra <= c - t by fle_add_both (fle_trans (fle_of_eq (calc M p + t = t + M p by algebra)) (move_to_left K t (M p) c ((snd b) (c - M p) (fn (q : NumFun K X) (hq : Under v q) =>
+        move_to_right K (M p) (M q) c (fle_trans (fle_of_eq (eq_sym ((fst l) p q (fst hp) (fst hq)))) (o (fn (x : X) => p x + q x) (sum_under em K complete X L I w M same l bd u v p q hp hq))))))) fle_refl))))) ;
+End ;
+Schema multiple_under (c : Scalar) (c0 : 0 <= c) (u a : NumFun K X) (h : Under u a) : Under (fn (x : X) => c * u x) (fn (x : X) => c * a x) :=
+  (both (fst (simple_multiple K X L I w c a (fst h))) (both (fn (x : X) => fmul_nonneg c0 ((fst (snd h)) x)) (fn (x : X) => fmul_le c0 ((snd (snd h)) x)))) ;
+Schema inverse_under (c : Scalar) (c0 : 0 < c) (u r : NumFun K X) (h : Under (fn (x : X) => c * u x) r) : Under u (fn (x : X) => inv c * r x) :=
+  (both (fst (simple_multiple K X L I w (inv c) r (fst h))) (both (fn (x : X) => fmul_nonneg (fst (finv_pos c0)) ((fst (snd h)) x)) (fn (x : X) => fle_trans (fmul_le (fst (finv_pos c0)) ((snd (snd h)) x)) (fle_of_eq (calc inv c * (c * u x) = (inv c * c) * u x by algebra = 1 * u x by finv_left (fpos_ne_zero c0) = u x by algebra))))) ;
+Schema part_of_positive_multiple (c : Scalar) (c0 : 0 < c) (u : NumFun K X) (s : Scalar) (a : Value u s) : Value (fn (x : X) => c * u x) (c * s) :=
+  (both (fn (r : NumFun K X) (h : Under (fn (x : X) => c * u x) r) => fle_trans (fle_of_eq (calc M r = 1 * M r by algebra = (c * inv c) * M r by eq_sym (finv_right (fpos_ne_zero c0)) = c * (inv c * M r) by algebra))
+        (fmul_le (fst c0) (fle_trans (fle_of_eq (eq_sym ((snd l) (inv c) r (fst h)))) ((fst a) (fn (x : X) => inv c * r x) (inverse_under em K complete X L I w M same l bd c c0 u r h)))))
+    (fn (b : Scalar) (o : (Forall (r : NumFun K X) (h : Under (fn (x : X) => c * u x) r) -> M r <= b)) => scaled_from_inverse K c s b c0 ((snd a) (inv c * b) (fn (p : NumFun K X) (hp : Under u p) =>
+      scaled_to_inverse K c (M p) b c0 (fle_trans (fle_of_eq (eq_sym ((snd l) c p (fst hp)))) (o (fn (x : X) => c * p x) (multiple_under em K complete X L I w M same l bd c (fst c0) u p hp))))))) ;
+Schema part_of_same (u v : NumFun K X) (e : (Forall (x : X) -> u x = v x)) (s : Scalar) (a : Value u s) : Value v s :=
+  (both (fn (r : NumFun K X) (h : Under v r) => (fst a) r (both (fst h) (both (fst (snd h)) (fn (x : X) => fle_trans ((snd (snd h)) x) (fle_of_eq (eq_sym (e x)))))))
+    (fn (b : Scalar) (o : (Forall (r : NumFun K X) (h : Under v r) -> M r <= b)) => (snd a) b (fn (r : NumFun K X) (h : Under u r) => o r (both (fst h) (both (fst (snd h)) (fn (x : X) => fle_trans ((snd (snd h)) x) (fle_of_eq (e x)))))))) ;
+# ---- the functional on all simple functions ----
+Section (V : (Pi (f : NumFun K X) -> (rel (ring K)))) (hV : (Forall (u : NumFun K X) (k : Both (L u) (Forall (x : X) -> fle K (rzero (ring K)) (u x))) -> IsPartValue K X L M u (V u))) ;
+let Good u := (Both (L u) (Forall (x : X) -> 0 <= u x)) ;
+Schema good_sum (u v : NumFun K X) (a : Good u) (b : Good v) : Good (fn (x : X) => u x + v x) := (both (fst (simple_sum K X L I w u (fst a) v (fst b))) (fn (x : X) => fadd_nonneg ((snd a) x) ((snd b) x))) ;
+Schema good_multiple (c : Scalar) (c0 : 0 <= c) (u : NumFun K X) (a : Good u) : Good (fn (x : X) => c * u x) := (both (fst (simple_multiple K X L I w c u (fst a))) (fn (x : X) => fmul_nonneg c0 ((snd a) x))) ;
+Schema good_size (u : NumFun K X) (k : L u) : Good (fn (x : X) => |u x|) := (both (simple_abs K X L I w u k) (fn (x : X) => fabs_nonneg)) ;
+Schema good_lift (u : NumFun K X) (k : L u) : Good (fn (x : X) => |u x| + u x) := (both (fst (simple_sum K X L I w (fn (x : X) => |u x|) (simple_abs K X L I w u k) u k)) (fn (x : X) => size_plus_nonneg K (u x))) ;
+Schema value_of_sum (u v : NumFun K X) (a : Good u) (b : Good v) : V (fn (x : X) => u x + v x) = V u + V v :=
+  (part_unique em K complete X L I w M same l bd (fn (x : X) => u x + v x) (V (fn (x : X) => u x + v x)) (V u + V v) (hV (fn (x : X) => u x + v x) (good_sum em K complete X L I w M same l bd V hV u v a b)) (part_of_sum em K complete X L I w M same l bd u v (fst a) (fst b) (snd a) (snd b) (V u) (V v) (hV u a) (hV v b))) ;
+Schema value_of_same (u v : NumFun K X) (a : Good u) (b : Good v) (e : (Forall (x : X) -> u x = v x)) : V u = V v :=
+  (part_unique em K complete X L I w M same l bd v (V u) (V v) (part_of_same em K complete X L I w M same l bd u v e (V u) (hV u a)) (hV v b)) ;
+Schema value_of_positive (c : Scalar) (c0 : 0 < c) (u : NumFun K X) (a : Good u) : V (fn (x : X) => c * u x) = c * V u :=
+  (part_unique em K complete X L I w M same l bd (fn (x : X) => c * u x) (V (fn (x : X) => c * u x)) (c * V u) (hV (fn (x : X) => c * u x) (good_multiple em K complete X L I w M same l bd V hV c (fst c0) u a)) (part_of_positive_multiple em K complete X L I w M same l bd c c0 u (V u) (hV u a))) ;
+Schema value_of_zero (u : NumFun K X) (a : Good u) (z : (Forall (x : X) -> u x = 0)) : V u = 0 :=
+  (fadd_same_zero K (V u) (eq_trans (eq_sym (value_of_sum em K complete X L I w M same l bd V hV u u a a)) (value_of_same em K complete X L I w M same l bd V hV (fn (x : X) => u x + u x) u (good_sum em K complete X L I w M same l bd V hV u u a a) a (fn (x : X) => eq_trans (eq_map (r. r + u x) (z x)) (calc 0 + u x = u x by algebra))))) ;
+Schema value_of_multiple (c : Scalar) (c0 : 0 <= c) (u : NumFun K X) (a : Good u) : V (fn (x : X) => c * u x) = c * V u :=
+  (or_elim (z. eq_trans (value_of_zero em K complete X L I w M same l bd V hV (fn (x : X) => c * u x) (good_multiple em K complete X L I w M same l bd V hV c c0 u a) (fn (x : X) => eq_trans (eq_map (r. r * u x) z) (calc 0 * u x = 0 by algebra))) (eq_sym (eq_trans (eq_map (r. r * V u) z) (calc 0 * V u = 0 by algebra))))
+    (n. value_of_positive em K complete X L I w M same l bd V hV c (fpos_of_nonneg c0 n) u a) (em (c = 0))) ;
+Schema value_of_differences (a b c d : NumFun K X) (ga : Good a) (gb : Good b) (gc : Good c) (gd : Good d) (e : (Forall (x : X) -> a x + d x = b x + c x)) : V a - V b = V c - V d :=
+  (cross_differences K (V a) (V b) (V c) (V d) (eq_trans (eq_sym (value_of_sum em K complete X L I w M same l bd V hV a d ga gd)) (eq_trans (value_of_same em K complete X L I w M same l bd V hV (fn (x : X) => a x + d x) (fn (x : X) => b x + c x) (good_sum em K complete X L I w M same l bd V hV a d ga gd) (good_sum em K complete X L I w M same l bd V hV b c gb gc) e) (value_of_sum em K complete X L I w M same l bd V hV b c gb gc)))) ;
+let P := (fn (u : NumFun K X) => V (fn (x : X) => |u x| + u x) - V (fn (x : X) => |u x|)) ;
+Schema extended_sum (u v : NumFun K X) (h : L u) (k : L v) : P (fn (x : X) => u x + v x) = P u + P v :=
+  (eq_trans (value_of_differences em K complete X L I w M same l bd V hV (fn (x : X) => |u x + v x| + (u x + v x)) (fn (x : X) => |u x + v x|) (fn (x : X) => (|u x| + u x) + (|v x| + v x)) (fn (x : X) => |u x| + |v x|)
+      (good_lift em K complete X L I w M same l bd V hV (fn (x : X) => u x + v x) (fst (simple_sum K X L I w u h v k))) (good_size em K complete X L I w M same l bd V hV (fn (x : X) => u x + v x) (fst (simple_sum K X L I w u h v k)))
+      (good_sum em K complete X L I w M same l bd V hV (fn (x : X) => |u x| + u x) (fn (x : X) => |v x| + v x) (good_lift em K complete X L I w M same l bd V hV u h) (good_lift em K complete X L I w M same l bd V hV v k)) (good_sum em K complete X L I w M same l bd V hV (fn (x : X) => |u x|) (fn (x : X) => |v x|) (good_size em K complete X L I w M same l bd V hV u h) (good_size em K complete X L I w M same l bd V hV v k))
+      (fn (x : X) => (calc |u x + v x| + (u x + v x) + (|u x| + |v x|) = |u x + v x| + ((|u x| + u x) + (|v x| + v x)) by algebra)))
+    (eq_trans (eq_map2 (p. q. p - q) (value_of_sum em K complete X L I w M same l bd V hV (fn (x : X) => |u x| + u x) (fn (x : X) => |v x| + v x) (good_lift em K complete X L I w M same l bd V hV u h) (good_lift em K complete X L I w M same l bd V hV v k)) (value_of_sum em K complete X L I w M same l bd V hV (fn (x : X) => |u x|) (fn (x : X) => |v x|) (good_size em K complete X L I w M same l bd V hV u h) (good_size em K complete X L I w M same l bd V hV v k)))
+      (differences_added K (V (fn (x : X) => |u x| + u x)) (V (fn (x : X) => |v x| + v x)) (V (fn (x : X) => |u x|)) (V (fn (x : X) => |v x|))))) ;
+Schema extended_positive (c : Scalar) (c0 : 0 <= c) (u : NumFun K X) (h : L u) : P (fn (x : X) => c * u x) = c * P u :=
+  (eq_trans (value_of_differences em K complete X L I w M same l bd V hV (fn (x : X) => |c * u x| + c * u x) (fn (x : X) => |c * u x|) (fn (x : X) => c * (|u x| + u x)) (fn (x : X) => c * |u x|)
+      (good_lift em K complete X L I w M same l bd V hV (fn (x : X) => c * u x) (fst (simple_multiple K X L I w c u h))) (good_size em K complete X L I w M same l bd V hV (fn (x : X) => c * u x) (fst (simple_multiple K X L I w c u h)))
+      (good_multiple em K complete X L I w M same l bd V hV c c0 (fn (x : X) => |u x| + u x) (good_lift em K complete X L I w M same l bd V hV u h)) (good_multiple em K complete X L I w M same l bd V hV c c0 (fn (x : X) => |u x|) (good_size em K complete X L I w M same l bd V hV u h))
+      (fn (x : X) => (calc |c * u x| + c * u x + c * |u x| = |c * u x| + c * (|u x| + u x) by algebra)))
+    (eq_trans (eq_map2 (p. q. p - q) (value_of_multiple em K complete X L I w M same l bd V hV c c0 (fn (x : X) => |u x| + u x) (good_lift em K complete X L I w M same l bd V hV u h)) (value_of_multiple em K complete X L I w M same l bd V hV c c0 (fn (x : X) => |u x|) (good_size em K complete X L I w M same l bd V hV u h)))
+      (difference_scaled K c (V (fn (x : X) => |u x| + u x)) (V (fn (x : X) => |u x|))))) ;
+Schema extended_negative (c : Scalar) (c0 : 0 <= -c) (u : NumFun K X) (h : L u) : P (fn (x : X) => c * u x) = c * P u :=
+  (eq_trans (value_of_differences em K complete X L I w M same l bd V hV (fn (x : X) => |c * u x| + c * u x) (fn (x : X) => |c * u x|) (fn (x : X) => (-c) * |u x|) (fn (x : X) => (-c) * (|u x| + u x))
+      (good_lift em K complete X L I w M same l bd V hV (fn (x : X) => c * u x) (fst (simple_multiple K X L I w c u h))) (good_size em K complete X L I w M same l bd V hV (fn (x : X) => c * u x) (fst (simple_multiple K X L I w c u h)))
+      (good_multiple em K complete X L I w M same l bd V hV (-c) c0 (fn (x : X) => |u x|) (good_size em K complete X L I w M same l bd V hV u h)) (good_multiple em K complete X L I w M same l bd V hV (-c) c0 (fn (x : X) => |u x| + u x) (good_lift em K complete X L I w M same l bd V hV u h))
+      (fn (x : X) => (calc |c * u x| + c * u x + (-c) * (|u x| + u x) = |c * u x| + (-c) * |u x| by algebra)))
+    (eq_trans (eq_map2 (p. q. p - q) (value_of_multiple em K complete X L I w M same l bd V hV (-c) c0 (fn (x : X) => |u x|) (good_size em K complete X L I w M same l bd V hV u h)) (value_of_multiple em K complete X L I w M same l bd V hV (-c) c0 (fn (x : X) => |u x| + u x) (good_lift em K complete X L I w M same l bd V hV u h)))
+      (difference_turned K c (V (fn (x : X) => |u x| + u x)) (V (fn (x : X) => |u x|))))) ;
+Schema extended_linear : IsLinearOnSimple K X L I P :=
+  (both (fn (u v : NumFun K X) (h : L u) (k : L v) => extended_sum em K complete X L I w M same l bd V hV u v h k) (fn (c : Scalar) (u : NumFun K X) (h : L u) => or_elim (z. extended_positive em K complete X L I w M same l bd V hV c z u h) (z. extended_negative em K complete X L I w M same l bd V hV c (fneg_nonneg z) u h) (fle_total 0 c))) ;
+Schema extended_same (u v : NumFun K X) (k : L u) (e : (Forall (x : X) -> u x = v x)) : P u = P v :=
+  (eq_map2 (p. q. p - q) (value_of_same em K complete X L I w M same l bd V hV (fn (x : X) => |u x| + u x) (fn (x : X) => |v x| + v x) (good_lift em K complete X L I w M same l bd V hV u k) (good_lift em K complete X L I w M same l bd V hV v (fst (simple_same K X L I w u k v e))) (fn (x : X) => eq_map (r. |r| + r) (e x)))
+    (value_of_same em K complete X L I w M same l bd V hV (fn (x : X) => |u x|) (fn (x : X) => |v x|) (good_size em K complete X L I w M same l bd V hV u k) (good_size em K complete X L I w M same l bd V hV v (fst (simple_same K X L I w u k v e))) (fn (x : X) => eq_map (r. |r|) (e x)))) ;
+Schema extended_value (u : NumFun K X) (a : Good u) : P u = V u :=
+  (eq_trans (eq_map (r. r - V (fn (x : X) => |u x|)) (value_of_sum em K complete X L I w M same l bd V hV (fn (x : X) => |u x|) u (good_size em K complete X L I w M same l bd V hV u (fst a)) a)) (calc (V (fn (x : X) => |u x|) + V u) - V (fn (x : X) => |u x|) = V u by algebra)) ;
+Schema extended_is_part : IsPositivePart K X L I M P :=
+  (both (both (extended_linear em K complete X L I w M same l bd V hV) (fn (u v : NumFun K X) (k : L u) (e : (Forall (x : X) -> u x = v x)) => extended_same em K complete X L I w M same l bd V hV u v k e))
+    (fn (u : NumFun K X) (k : L u) (u0 : (Forall (x : X) -> 0 <= u x)) => transport (s. IsPartValue K X L M u s) (eq_sym (extended_value em K complete X L I w M same l bd V hV u (both k u0))) (hV u (both k u0)))) ;
+Schema part_given : (Exists (P : (Pi (f : NumFun K X) -> Scalar)) * IsPositivePart K X L I M P) := (exists_intro P (extended_is_part em K complete X L I w M same l bd V hV)) ;
+End ;
+Schema positive_part_exists (uf : UniqueChoice (NumFun K X) Scalar) : (Exists (P : (Pi (f : NumFun K X) -> Scalar)) * IsPositivePart K X L I M P) :=
+  (exists_elim (V. hV. part_given em K complete X L I w M same l bd V hV) (choice_on_set em (NumFun K X) Scalar uf (u. Both (L u) (Forall (x : X) -> 0 <= u x)) (u. s. Value u s) 0
+    (u. k. exists_elim (s. a. exists_intro s (both a (fn (t : Scalar) (b : Value u t) => part_unique em K complete X L I w M same l bd u t s b a))) (part_found em K complete X L I w M same l bd u (fst k) (snd k))))) ;
+End ;
+Section (K : OrderedField) (X : (LargeType 0)) (L : (Pi (f : NumFun K X) -> prop)) (I : (Pi (f : NumFun K X) -> (rel (ring K)))) (w : IsSimpleIntegral K X L I) (M P : (Pi (f : NumFun K X) -> (rel (ring K)))) (l : IsLinearOnSimple K X L I M) (same : RespectsValues K X L I M M) (p : IsPositivePart K X L I M P)
+  (u : NumFun K X) (k : L u) (u0 : (Forall (x : X) -> fle K (rzero (ring K)) (u x))) ;
+open normed_signs K ;
+Schema functional_of_zero (v : NumFun K X) (h : L v) (z : (Forall (x : X) -> v x = 0)) : M v = 0 :=
+  (fadd_same_zero K (M v) (eq_trans (eq_sym ((fst l) v v h h)) (same (fn (x : X) => v x + v x) v (fst (simple_sum K X L I w v h v h)) (fn (x : X) => eq_trans (eq_map (r. r + v x) (z x)) (calc 0 + v x = v x by algebra))))) ;
+Schema positive_part_nonneg : 0 <= P u :=
+  (fle_trans (fle_of_eq (eq_sym (functional_of_zero K X L I w M P l same p u k u0 (fn (x : X) => 0) (simple_zero K X L I w) (fn (x : X) => refl)))) ((fst ((snd p) u k u0)) (fn (x : X) => 0) (both (simple_zero K X L I w) (both (fn (x : X) => fle_refl K 0) u0)))) ;
+Schema positive_part_above : M u <= P u := ((fst ((snd p) u k u0)) u (both k (both u0 (fn (x : X) => fle_refl K (u x))))) ;
+End ;
