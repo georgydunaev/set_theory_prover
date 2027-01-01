@@ -1,0 +1,120 @@
+# texts/functional_analysis/power_row_total.obt
+# A function g with the integral of g f equal to alpha(f) for countably many f (power_rows.obt), where alpha is a functional on L^P with |alpha v| <= C |v| and P > 1:
+# then |g|^Q has an integral of at most C^Q, and the integral of g f is alpha(f) for all f of L^P.
+#
+#   peak             (sign of g) |g_n|^(Q - 1), for g_n = g cut to the size n
+#   cut_power_below  A <= C^Q for the integral A of q(n) |g_n|^Q, because A <= (the integral of g q(n) peak) <= C A^(1/P)
+#   power_row_total  the first statement
+#   row_from_power_list   both statements
+use "power_rows.obt" ;
+
+Section (K : OrderedField) (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (Y : (LargeType 0)) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> (rel (ring K)))) (M : NormedSpace K) (R : (Pi (f : NumFun K Y) (x : el (vecs M)) -> prop)) ;
+open normed_signs K ;
+# g is measurable, the integral of |g|^Q is at most C^Q, and the integral of g f is alpha(v), if v is the vector of f.
+# Example: g = 0 and alpha = 0. Counterexample: g = 0 and alpha not 0.
+abbrevFm IsPowerRowOf (Q C : Scalar) (al : Functional K M) (g : NumFun K Y) := (Both (Both (IsMeasurable K Y L I g) (Exists (G : Scalar) * Both (IntegralIs K Y L I (fn (x : Y) => pw (|g x|) Q) G) (G <= pw C Q))) (Forall (f : NumFun K Y) (v : Vec M) (h : R f v) -> IntegralIs K Y L I (fn (x : Y) => g x * f x) (al v))) ;
+End ;
+
+Section (em : ExcludedMiddle) (K : OrderedField) (complete : SupremumLaw K) (X : (Pi (t : rel (ring K)) -> rel (ring K))) (ex : IsRealExponential K X)
+  (pw : (Pi (x a : rel (ring K)) -> rel (ring K))) (p : IsPowerFunction K X pw) (a b : rel (ring K)) (a0 : flt K (rzero (ring K)) a) (b0 : flt K (rzero (ring K)) b) (e1 : Id (rel (ring K)) (radd (ring K) a b) (rone (ring K)))
+  (P Q : rel (ring K)) (P0 : flt K (rzero (ring K)) P) (Q0 : flt K (rzero (ring K)) Q) (pa : Id (rel (ring K)) (rmul (ring K) P a) (rone (ring K))) (qb : Id (rel (ring K)) (rmul (ring K) Q b) (rone (ring K))) ;
+open normed_signs K ;
+Schema value_from_root (A C : Scalar) (A0 : 0 <= A) (C0 : 0 <= C) (h : A <= C * pw A a) : A <= pw C Q :=
+  (or_elim (z. fle_trans (fle_of_eq z) (real_power_nonneg em ex p C0 Q0)) (n. fle_trans (fle_of_eq (eq_sym (root_then_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb A b Q A0 b0 Q0 qb)))
+      (power_increases em ex p (real_power_nonneg em ex p A0 b0) (cancel_cut_factor (root_stays_positive em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb A a A0 a0 n) (fle_trans (fle_of_eq (eq_trans (calc pw A a * pw A b = pw A b * pw A a by algebra) (two_roots_joined em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb A A0))) (fle_trans h (fle_of_eq (calc C * pw A a = pw A a * C by algebra))))) Q0))
+    (em (A = 0))) ;
+# z is y cut to some size
+Schema peak_size (y z : Scalar) : |signOf K y * pw (pw (|z|) Q) a| <= pw (pw (|z|) Q) a :=
+  ((fn (t0 : 0 <= pw (pw (|z|) Q) a) => fle_trans (fle_of_eq (eq_trans (fabs_mul K (signOf K y) (pw (pw (|z|) Q) a)) (eq_map (t. |signOf K y| * t) (fabs_of_nonneg t0)))) (fle_trans (fmul_le_right t0 (sign_of_bounded K em y)) (fle_of_eq (calc 1 * pw (pw (|z|) Q) a = pw (pw (|z|) Q) a by algebra))))
+    (real_power_nonneg em ex p (real_power_nonneg em ex p (fabs_nonneg K z) Q0) a0)) ;
+Schema peak_power (y z : Scalar) : pw (|signOf K y * pw (pw (|z|) Q) a|) P <= pw (|z|) Q :=
+  (fle_trans (power_increases em ex p (fabs_nonneg K (signOf K y * pw (pw (|z|) Q) a)) (peak_size em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb y z) P0) (fle_of_eq (root_then_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (pw (|z|) Q) a P (real_power_nonneg em ex p (fabs_nonneg K z) Q0) a0 P0 pa))) ;
+Schema peak_product (y z : Scalar) (h : |z| <= |y|) : pw (|z|) Q <= y * (signOf K y * pw (pw (|z|) Q) a) :=
+  (fle_trans (fle_of_eq (eq_trans (eq_sym (two_roots_joined em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (pw (|z|) Q) (real_power_nonneg em ex p (fabs_nonneg K z) Q0))) (eq_map (t. t * pw (pw (|z|) Q) a) (second_power_undone em complete ex p a0 b0 e1 P0 Q0 pa qb (fabs_nonneg K z)))))
+    (fle_trans (fmul_le_right (real_power_nonneg em ex p (real_power_nonneg em ex p (fabs_nonneg K z) Q0) a0) h) (fle_of_eq (eq_trans (eq_map (t. t * pw (pw (|z|) Q) a) (eq_sym (sign_attains K em y))) (calc signOf K y * y * pw (pw (|z|) Q) a = y * (signOf K y * pw (pw (|z|) Q) a) by algebra))))) ;
+Schema cut_size_power (c r t : Scalar) (c0 : 0 <= c) (c1 : c <= 1) (h : pw (|r|) P <= t) : pw (|c * r|) P <= c * t :=
+  (fle_trans (fle_of_eq (eq_trans (power_of_size_product em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb c r) (eq_map (z. pw z P * pw (|r|) P) (fabs_of_nonneg c0)))) (fmul_le_both (real_power_nonneg em ex p c0 P0) (fle_trans (power_below_multiple em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb c 1 c0 c1) (fle_of_eq (eq_trans (eq_map (z. z * c) (power_of_one em K complete X ex pw p (P * b))) (calc 1 * c = c by algebra)))) (real_power_nonneg em ex p (fabs_nonneg K r) P0) h)) ;
+Section (Y : Large) (L : (Pi (f : NumFun K Y) -> prop)) (I : (Pi (f : NumFun K Y) -> (rel (ring K)))) (w : IsSimpleIntegral K Y L I)
+  (cc : CountableChoice (Pi (n : Nat) -> NumFun K Y)) (pr : SimpleProducts K Y L) (all : (Forall (A : Large) -> UniqueChoice A (rel (ring K)))) (co : (Forall (c : rel (ring K)) -> IsMeasurable K Y L I (fn (x : Y) => c))) ;
+Section (M : NormedSpace K) (R : (Pi (f : NumFun K Y) (x : el (vecs M)) -> prop)) (m : IsPowerSpace K pw Y L I P M R) (V : (Pi (f : NumFun K Y) -> el (vecs M))) (hV : (Forall (f : NumFun K Y) (i : HasPower K pw Y L I P f) -> R f (V f))) ;
+let In f := (HasPower K pw Y L I P f) ;
+let Is f J := (IntegralIs K Y L I f J) ;
+let Meas f := (IsMeasurable K Y L I f) ;
+Section (q : (Pi (n : Nat) -> NumFun K Y)) (cut : IsCutSequence K Y L I q) (q1 : (Forall (n : Nat) (x : Y) -> fle K (q n x) (rone (ring K)))) (g : NumFun K Y) (gi : (Forall (n : Nat) -> IsIntegrable K Y L I (fn (x : Y) => rmul (ring K) (q n x) (g x))))
+  (C : rel (ring K)) (C0 : fle K (rzero (ring K)) C) (al : Functional K M) (ha : BoundedFunctional K M al C) ;
+Section (u : (Pi (j : Nat) -> NumFun K Y)) (lu : (Forall (j : Nat) -> Both (L (u j)) (HasPower K pw Y L I P (u j)))) (dn : IsPowerDenseList em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV u)
+  (ts : (Forall (n N j : Nat) -> IntegralIs K Y L I (fn (x : Y) => rmul (ring K) (g x) (clip K (rmul (ring K) (fnat K N) (q n x)) (rmul (ring K) (q n x) (u j x)))) (al (V (fn (x : Y) => clip K (rmul (ring K) (fnat K N) (q n x)) (rmul (ring K) (q n x) (u j x))))))) ;
+Section (n : Nat) ;
+let part := (fn (x : Y) => clip K (fnat K n) (g x)) ;
+# See the head of the file.
+# Example: g = 0: the function 0.
+abbrevTerm peak (x : Y) : Scalar := signOf K (g x) * pw (pw (|clip K (fnat K n) (g x)|) Q) a ;
+let cutPeak := (fn (x : Y) => q n x * (signOf K (g x) * pw (pw (|clip K (fnat K n) (g x)|) Q) a)) ;
+let cutPower := (fn (x : Y) => q n x * pw (|clip K (fnat K n) (g x)|) Q) ;
+let top := (pw (pw (fnat K n) Q) a) ;
+Schema part_measurable : Meas part := (clip_measurable em complete w cc (all Nat) (all Y) (co 1) (fnat K n) (row_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha)) ;
+Schema part_power_measurable : Meas (fn (x : Y) => pw (|part x|) Q) := (size_power_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co part (part_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) Q Q0) ;
+Schema cut_peak_measurable : Meas cutPeak :=
+  (measurable_product em complete w cc (all Nat) (all Y) pr (cut_is_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha n) (measurable_product em complete w cc (all Nat) (all Y) pr (sign_of_measurable em complete w cc (all Nat) (all Y) (co 1) (row_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha))
+    (power_measurable em complete ex p w cc (all Nat) (all Y) pr co (fn (x : Y) => real_power_nonneg em ex p (fabs_nonneg K (part x)) Q0) (part_power_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) a0))) ;
+Schema part_power_size (x : Y) : pw (|part x|) Q <= pw (fnat K n) Q := (power_increases em ex p (fabs_nonneg K (part x)) (clip_bounded K (fnat K n) (natural_nonneg em K complete n) (g x)) Q0) ;
+Schema top_nonneg : 0 <= top := (real_power_nonneg em ex p (real_power_nonneg em ex p (natural_nonneg em K complete n) Q0) a0) ;
+Schema cut_peak_size (x : Y) : |cutPeak x| <= top * q n x :=
+  (calc |cutPeak x| = |q n x| * |peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x| by fabs_mul K (q n x) (peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) = q n x * |peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x| by fabs_of_nonneg ((snd (fst cut)) n x)
+    <= q n x * top by fmul_le ((snd (fst cut)) n x) (fle_trans (peak_size em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (g x) (part x)) (power_increases em ex p (real_power_nonneg em ex p (fabs_nonneg K (part x)) Q0) (part_power_size em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) a0)) = top * q n x by algebra) ;
+Schema cut_peak_integrable : IsIntegrable K Y L I cutPeak :=
+  (measurable_is_integrable em K complete Y L I w (fn (x : Y) => False) (null_empty w) cutPeak (cut_peak_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) (fn (x : Y) => top * q n x) (exists_intro (top * I (q n)) (integral_is_multiple em complete w top (integral_is_simple em complete w ((fst (fst cut)) n)))) (fn (x : Y) (t : Not False) => cut_peak_size em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x)) ;
+Schema cut_peak_bounded (x : Y) : |cutPeak x| <= top := (fle_trans (cut_peak_size em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) (calc top * q n x <= top * 1 by fmul_le (top_nonneg em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) (q1 n x) = top by algebra)) ;
+Schema cut_peak_power : In cutPeak := (bounded_has_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co cutPeak (cut_peak_integrable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) top (fn (x : Y) => cut_peak_bounded em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x)) ;
+Schema cut_power_integrable : IsIntegrable K Y L I cutPower :=
+  (measurable_is_integrable em K complete Y L I w (fn (x : Y) => False) (null_empty w) cutPower (measurable_product em complete w cc (all Nat) (all Y) pr (cut_is_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha n) (part_power_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n)) (fn (x : Y) => pw (fnat K n) Q * q n x)
+    (exists_intro (pw (fnat K n) Q * I (q n)) (integral_is_multiple em complete w (pw (fnat K n) Q) (integral_is_simple em complete w ((fst (fst cut)) n))))
+    (fn (x : Y) (t : Not False) => fle_trans (fle_of_eq (fabs_of_nonneg (fmul_nonneg ((snd (fst cut)) n x) (real_power_nonneg em ex p (fabs_nonneg K (part x)) Q0)))) (fle_trans (fmul_le ((snd (fst cut)) n x) (part_power_size em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x)) (fle_of_eq (calc q n x * pw (fnat K n) Q = pw (fnat K n) Q * q n x by algebra))))) ;
+Section (A : rel (ring K)) (jA : IntegralIs K Y L I (fn (x : Y) => q n x * pw (|clip K (fnat K n) (g x)|) Q) A) (l : Nat) (wide : (Forall (x : Y) -> q l x * q n x = q n x)) (N : Nat) (hN : pw (pw (fnat K n) Q) a <= fnat K N) ;
+let widePeak := (fn (x : Y) => q l x * cutPeak x) ;
+Schema peak_is_tested : Is (fn (x : Y) => g x * widePeak x) (al (V widePeak)) := (tested_with_bounded em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts l N cutPeak (cut_peak_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) (fn (x : Y) => fle_trans (cut_peak_bounded em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) hN)) ;
+Schema wide_peak_same (x : Y) : widePeak x = cutPeak x := (eq_trans (calc q l x * (q n x * peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) = (q l x * q n x) * peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x by algebra) (eq_map (z. z * peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) (wide x))) ;
+Schema wide_peak_power : In widePeak := (cut_bounded_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts l N cutPeak (cut_peak_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n) (fn (x : Y) => fle_trans (cut_peak_bounded em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) hN)) ;
+Schema cut_total_nonneg : 0 <= A := (integral_is_nonneg em complete w jA (fn (x : Y) => fmul_nonneg ((snd (fst cut)) n x) (real_power_nonneg em ex p (fabs_nonneg K (part x)) Q0))) ;
+Schema wide_peak_vector : |V widePeak|_M <= pw A a :=
+  (fle_trans (fle_of_eq (eq_sym (root_then_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (|V widePeak|_M) P a norm_nonneg P0 a0 (eq_trans (calc a * P = P * a by algebra) pa)))) (power_increases em ex p (real_power_nonneg em ex p norm_nonneg P0)
+    (integral_is_monotone em complete w (snd ((snd (snd m)) widePeak (V widePeak) (hV widePeak (wide_peak_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN)))) jA
+      (fn (x : Y) => fle_trans (fle_of_eq (eq_map (z. pw (|z|) P) (wide_peak_same em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN x))) (cut_size_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (q n x) (peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) (pw (|part x|) Q) ((snd (fst cut)) n x) (q1 n x) (peak_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (g x) (part x))))) a0)) ;
+Schema peak_total_above : A <= al (V widePeak) :=
+  (integral_is_monotone em complete w jA (peak_is_tested em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN) (fn (x : Y) => fle_trans (fmul_le ((snd (fst cut)) n x) (peak_product em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (g x) (part x) (clip_below_abs K (fnat K n) (natural_nonneg em K complete n) (g x))))
+    (fle_of_eq (eq_trans (calc q n x * (g x * peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) = g x * (q n x * peak em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n x) by algebra) (eq_map (z. g x * z) (eq_sym (wide_peak_same em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN x))))))) ;
+Schema cut_total_below_root : A <= pw C Q :=
+  (value_from_root em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb A C (cut_total_nonneg em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN) C0 (fle_trans (peak_total_above em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN) (fle_trans fle_abs (fle_trans ((snd ha) (V widePeak)) (fmul_le C0 (wide_peak_vector em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l wide N hN)))))) ;
+End ;
+Schema cut_power_below (A : Scalar) (jA : Is cutPower A) : A <= pw C Q :=
+  (exists_elim (l. h. exists_elim (N. o. cut_total_below_root em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n A jA l h N (fst o)) (natural_above em K complete top)) ((snd (snd cut)) (q n) ((fst (fst cut)) n))) ;
+End ;
+Schema cut_powers_tend (x : Y) : TendsTo K (fn (n : Nat) => q n x * pw (|clip K (fnat K n) (g x)|) Q) (pw (|g x|) Q) :=
+  (fn (e : Scalar) (e0 : 0 < e) => exists_elim (k. h. eventually_map (n. o. fle_trans (fle_of_eq (eq_map (z. |q n x * pw (|z|) Q - pw (|g x|) Q|) (clip_inside K (fnat K n) (g x) (snd o)))) (fst o))
+      (eventually_both (n. |q n x * pw (|g x|) Q - pw (|g x|) Q| <= e) (n. |g x| <= fnat K n) ((cut_tends K (fn (n : Nat) => q n x) (fn (n : Nat) => q n x * pw (|g x|) Q) (pw (|g x|) Q) ((fst (snd cut)) x) (fn (n : Nat) => refl (q n x * pw (|g x|) Q))) e e0) (exists_intro k (fn (j : Nat) => fle_trans (fst h) (natural_grows em K complete k j)))))
+    (natural_above em K complete (|g x|))) ;
+Schema power_row_total : (Exists (G : Scalar) * Both (Is (fn (x : Y) => pw (|g x|) Q) G) (G <= pw C Q)) :=
+  (exists_elim (J. j. fatou em K complete Y L I w cc (all Nat) (all Y) (fn (n : Nat) (x : Y) => q n x * pw (|clip K (fnat K n) (g x)|) Q) J j (pw C Q) (fn (n : Nat) => cut_power_below em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n (J n) (j n)) (fn (x : Y) => False) (null_empty w)
+      (fn (x : Y) (t : Not False) (n : Nat) => fmul_nonneg ((snd (fst cut)) n x) (real_power_nonneg em ex p (fabs_nonneg K (clip K (fnat K n) (g x))) Q0)) (fn (x : Y) => pw (|g x|) Q) (fn (x : Y) (t : Not False) => cut_powers_tend em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts x))
+    (integrals_exist em K complete Y L I w (all Nat) (fn (n : Nat) (x : Y) => q n x * pw (|clip K (fnat K n) (g x)|) Q) (fn (n : Nat) => cut_power_integrable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts n))) ;
+Section (tt : (Forall (j : Nat) -> IntegralIs K Y L I (fn (x : Y) => g x * u j x) (al (V (u j))))) (G : rel (ring K)) (jG : IntegralIs K Y L I (fn (x : Y) => pw (|g x|) Q) G) (f : NumFun K Y) (v : Vec M) (h : R f v) (T : rel (ring K)) (jT : IntegralIs K Y L I (fn (x : Y) => g x * f x) T) ;
+Schema row_gap_to_list (j : Nat) : |T - al (V (u j))| <= |v -_M V (u j)|_M * pw G b :=
+  (fle_trans (power_product_below em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co g (fn (x : Y) => f x - u j x) (row_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha) (measurable_difference em complete w cc (all Nat) (all Y) (fst (fst ((snd (snd m)) f v h))) (fst (snd (lu j)))) G (pw (|v -_M V (u j)|_M) P) jG (snd (power_space_difference em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m f (u j) v (V (u j)) h (hV (u j) (snd (lu j)))))
+      (T - al (V (u j))) (integral_is_same em complete w (integral_is_difference em complete w jT (tt j)) (fn (x : Y) => (calc g x * f x - g x * u j x = g x * (f x - u j x) by algebra))))
+    (fle_of_eq (eq_map (z. z * pw G b) (root_then_power em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb (|v -_M V (u j)|_M) P a norm_nonneg P0 a0 (eq_trans (calc a * P = P * a by algebra) pa))))) ;
+Schema list_gap_to_vector (j : Nat) : |al (V (u j)) - al v| <= |v -_M V (u j)|_M * C :=
+  (fle_trans (fle_of_eq (eq_map (z. |z|) (eq_trans (eq_map (z. z - al v) (functional_step K M al C ha (V (u j)) v)) (calc al (V (u j) -_M v) + al v - al v = al (V (u j) -_M v) by algebra))))
+    (fle_trans ((snd ha) (V (u j) -_M v)) (fle_of_eq (eq_trans (eq_map (z. C * z) (norm_sub_flip K M (V (u j)) v)) (calc C * |v -_M V (u j)|_M = |v -_M V (u j)|_M * C by algebra))))) ;
+Schema row_value_found : T = al v :=
+  ((fn (B0 : 0 <= pw G b + C) => group_sub_zero (small_is_zero em B0 (fn (e : Scalar) (e0 : 0 < e) => exists_elim (j. l. (calc |T - al v| = |(T - al (V (u j))) + (al (V (u j)) - al v)| by algebra <= |T - al (V (u j))| + |al (V (u j)) - al v| by fabs_triangle K (T - al (V (u j))) (al (V (u j)) - al v)
+      <= |v -_M V (u j)|_M * pw G b + |v -_M V (u j)|_M * C by fle_add_both (row_gap_to_list em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts tt G jG f v h T jT j) (list_gap_to_vector em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts tt G jG f v h T jT j) = (pw G b + C) * |v -_M V (u j)|_M by algebra <= (pw G b + C) * e by fmul_le B0 l)) (dn v e e0))))
+    (fadd_nonneg (real_power_nonneg em ex p (integral_is_nonneg em complete w jG (fn (x : Y) => real_power_nonneg em ex p (fabs_nonneg K (g x)) Q0)) b0) C0)) ;
+End ;
+Schema row_from_power_list (tt : (Forall (j : Nat) -> Is (fn (x : Y) => g x * u j x) (al (V (u j))))) : IsPowerRowOf K pw Y L I M R Q C al g :=
+  (both (both (row_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha) (power_row_total em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts)) (fn (f : NumFun K Y) (v : Vec M) (h : R f v) => exists_elim (G. o. exists_elim (T. j. transport (z. Is (fn (x : Y) => g x * f x) z) (row_value_found em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts tt G (fst o) f v h T j) j)
+      (exists_elim (D. d. power_product_integrable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co g f (row_measurable em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha) (fst (fst ((snd (snd m)) f v h))) G D (fst o) d) (snd (fst ((snd (snd m)) f v h))))) (power_row_total em K complete X ex pw p a b a0 b0 e1 P Q P0 Q0 pa qb Y L I w cc pr all co M R m V hV q cut q1 g gi C C0 al ha u lu dn ts))) ;
+End ;
+End ;
+End ;
+End ;
+End ;
