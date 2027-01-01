@@ -719,6 +719,7 @@ functional_analysis/tame_near_bumps | Each bump on K^n is a uniform limit of smo
 functional_analysis/sampled_isometry | An isometry of pairs of functions extends to a unitary operator on L^2
 functional_analysis/complex_dunford_pettis | Theorem of Dunford and Pettis for complex numbers
 functional_analysis/complex_simon_criterion | Simon's criterion for complex kernels
+functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
 functional_analysis/power_full_support | The usual integrals on R and R^n have full support
 functional_analysis/point_mass_map | Simon's criterion needs the weak continuity
 functional_analysis/real_exponential | The exponential function of an ordered field, described by its laws
@@ -856,6 +857,7 @@ functional_analysis/hahn_banach | The theorem of Hahn and Banach
 functional_analysis/functionals | Bounded functionals on a normed space
 functional_analysis/separable_dual | A normed space with a separable dual is separable
 functional_analysis/complex_functionals | Functionals on a complex normed space
+functional_analysis/difference_degree | Maps of finite degree between abelian groups
 # Spaces of classes of functions
 functional_analysis/classes | Classes of an equivalence relation
 functional_analysis/class_group | The group of the classes
@@ -872,7 +874,6 @@ functional_analysis/semi_inner_example | Every inner product space has these law
 functional_analysis/complex_field_model | The complex numbers as records
 functional_analysis/inner_product_space_model | Inner product spaces as records
 functional_analysis/space_over_model | Spaces over given scalars as records
-functional_analysis/complex_measure_bound | The bound of the extension to complex measures in Simon's criterion
 
 @ DifferentialGeometry | Differential geometry | differential_geometry
 A library over MKTD3: manifolds, smooth maps, tangent vectors, vector fields and curvature, after the lecture notes Differential Geometry of C. Bär (University of Potsdam, version of July 6, 2023).
