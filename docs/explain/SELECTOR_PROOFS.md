@@ -29,7 +29,7 @@ Proofs*, [arXiv:2509.19373](https://arxiv.org/abs/2509.19373), 2025. The files:
 
 The outline of the library, all definitions and theorems: [Selector proofs](https://obeliskproofassistant.github.io/SelectorProofs/outline.html).
 
-A second program, the proof checker of MKTDS written as a theory file, accepts all theorems of the library as it was at commit 7ebed5ac (1 January 2027, in two runs); what this
+A second program, the proof checker of MKTDS written as a theory file, accepts all theorems of the library as it was at commit 7ebed5a4 (1 January 2027, in two runs); what this
 says and what has to be trusted: `program/obt/checkers/mktds_checker.obt.dev.md`.
 
 ## 1. The idea of the paper
