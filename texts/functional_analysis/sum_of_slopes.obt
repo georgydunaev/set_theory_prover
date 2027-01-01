@@ -10,6 +10,7 @@
 # [WHY] (1 + S)/2 stands for the square root of S, so no square root is needed.
 use "smooth_by_axes.obt" ;
 use "curve_products.obt" ;
+use "graph_bound.obt" ;
 
 Section (K : OrderedField) (E : NormedSpace K) ;
 open normed_signs K ;
@@ -53,4 +54,33 @@ Schema linear_for_all (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : 
     (k. r. exists_elim (T. t. exists_elim (L. t'. exists_elim (d. i. exists_elim (N. n1. exists_elim (B. n2. exists_elim (C. m. exists_elim (r. m'. exists_elim (s'. q.
       linear_found K E e g b c x (succ k) ((C * (c k * c k) + T) + |c k| * (N * L)) (L + |c k| * |e k|_E) (d * s') (linear_one_more K E e g b c x k T L d i N C r s' (fst n2) (fst (snd n2)) (fst (fst m')) (snd m') (fst q) (fst (snd q)) (snd (snd q))))
       (step_factor_small K (|c k|) r (fabs_nonneg K (c k)) (snd (fst m')))) m) (snd (s k))) n1) (fst (s k))) t') t) r) n) ;
+Schema mean_with_one (S : Scalar) : half * (1 + S) = S + half * (1 - S) := (eq_trans (calc half * (1 + S) = (half * S + half * S) + half * (1 - S) by algebra) (eq_map (z. z + half * (1 - S)) (fhalf_sum K S))) ;
+Schema below_squared_mean (S h : Scalar) (e : h + h = 1 - S) : S <= (S + h) * (S + h) :=
+  (fle_trans (fle_of_eq (eq_trans (calc S = S * (S + (1 - S)) by algebra) (eq_map (z. S * (S + z)) (eq_sym e)))) (fle_trans (fle_add_nonneg (fsquare_nonneg h)) (fle_of_eq (calc S * (S + (h + h)) + h * h = (S + h) * (S + h) by algebra)))) ;
+Schema fmul_le_cancel_here (t a b : Scalar) (t0 : 0 < t) (h : t * a <= t * b) : a <= b := (fle_trans (fle_of_eq (eq_sym (eq_trans (calc inv t * (t * a) = (inv t * t) * a by algebra) (eq_trans (eq_map (z. z * a) (finv_left (fpos_ne_zero t0))) (calc 1 * a = a by algebra)))))
+  (fle_trans (fmul_le (fst (finv_pos t0)) h) (fle_of_eq (eq_trans (calc inv t * (t * b) = (inv t * t) * b by algebra) (eq_trans (eq_map (z. z * b) (finv_left (fpos_ne_zero t0))) (calc 1 * b = b by algebra)))))) ;
+Schema growth_step (X S T t : Scalar) (t0 : 0 < t) (h : |X - t * S| <= T * (t * t)) (h' : |X| <= t * (half * (1 + S))) : S <= half * (1 + S) + T * t :=
+  (fmul_le_cancel_here K E t S (half * (1 + S) + T * t) t0 (fle_trans (fle_of_eq (calc t * S = X + (-(X - t * S)) by algebra)) (fle_trans (fle_add_both (fle_trans (fle_abs K X) h') (fle_trans (fle_abs K (-(X - t * S))) (fle_trans (fle_of_eq (fabs_neg K (X - t * S))) h)))
+    (fle_of_eq (calc t * (half * (1 + S)) + T * (t * t) = t * (half * (1 + S) + T * t) by algebra))))) ;
+Schema growth_forces_one (X S T t : Scalar) (t0 : 0 < t) (h : |X - t * S| <= T * (t * t)) (h' : |X| <= t * (half * (1 + S))) : S <= 1 + (T + T) * t :=
+  (fle_add_cancel K S (1 + (T + T) * t) S (fle_trans (fle_add_both (growth_step K E X S T t t0 h h') (growth_step K E X S T t t0 h h'))
+    (fle_of_eq (eq_trans (calc (half * (1 + S) + T * t) + (half * (1 + S) + T * t) = (half * (1 + S) + half * (1 + S)) + (T + T) * t by algebra) (eq_trans (eq_map (z. z + (T + T) * t) (fhalf_sum K (1 + S))) (calc (1 + S) + (T + T) * t = (1 + (T + T) * t) + S by algebra)))))) ;
+Schema length_short_enough (S t : Scalar) (t0 : 0 <= t) : t * t * S <= (t * (half * (1 + S))) * (t * (half * (1 + S))) :=
+  (fle_trans (fmul_le (fsquare_nonneg t) (below_squared_mean K E S (half * (1 - S)) (fhalf_sum K (1 - S)))) (fle_of_eq (eq_trans (eq_map (z. t * t * (z * z)) (eq_sym (mean_with_one K E S))) (calc t * t * ((half * (1 + S)) * (half * (1 + S))) = (t * (half * (1 + S))) * (t * (half * (1 + S))) by algebra)))) ;
+Schema scaled_squares (c : (Pi (j : Nat) -> Scalar)) (t : Scalar) (n : Nat) : psum K (fn (j : Nat) => (t * c j) * (t * c j)) n = t * t * psum K (fn (j : Nat) => c j * c j) n :=
+  (eq_trans (psum_same K (fn (j : Nat) => (t * c j) * (t * c j)) (fn (j : Nat) => t * t * (c j * c j)) (fn (j : Nat) => calc (t * c j) * (t * c j) = t * t * (c j * c j) by algebra) n) (psum_multiple K (t * t) (fn (j : Nat) => c j * c j) n)) ;
+Section (e : (Pi (j : Nat) -> Vec E)) (g : NumFun K (Vec E)) (b : (Pi (j : Nat) -> NumFun K (Vec E))) (n : Nat) (m : MovesShort K E e n g) (x : Vec E) ;
+let S := (psum K (fn (j : Nat) => (b j) x * (b j) x) n) ;
+Schema squares_total_nonneg : 0 <= S := (psum_nonneg K (fn (j : Nat) => (b j) x * (b j) x) (fn (j : Nat) => fsquare_nonneg ((b j) x)) n) ;
+Schema slopes_near_one (T L d : Scalar) (i : IsLinearUpTo K E e g b (fn (j : Nat) => (b j) x) x n T L d) (t : Scalar) (t0 : 0 < t) (l : t <= d) : S <= 1 + (T + T) * t :=
+  (growth_forces_one K E (g (x +_E (pathEnd K E e (fn (j : Nat) => t * (b j) x) n)) - g x) S T t t0 (snd ((snd (snd i)) t (fst t0) l))
+    (m (fn (j : Nat) => t * (b j) x) (t * (half * (1 + S))) (fmul_nonneg (fst t0) (fmul_nonneg (fst (fhalf_pos K)) (fadd_nonneg (fst (fzero_lt_one K)) (squares_total_nonneg K E e g b n m x))))
+      (fle_trans (fle_of_eq (scaled_squares K E (fn (j : Nat) => (b j) x) t n)) (length_short_enough K E S t (fst t0))) x)) ;
+Schema slopes_near_one_all (T L d : Scalar) (i : IsLinearUpTo K E e g b (fn (j : Nat) => (b j) x) x n T L d) (a : Scalar) (a0 : 0 < a) : S <= 1 + a :=
+  (exists_elim (s. q. fle_trans (slopes_near_one K E e g b n m x T L d i (d * s) (fmul_pos (fst (fst (snd i))) (fst q)) (fle_trans (fmul_le (fst (fst (fst (snd i)))) (fst (snd q))) (fle_of_eq (calc d * 1 = d by algebra))))
+    (fle_add_both (fle_refl K 1) (fle_trans (fmul_le (fadd_nonneg (fst (fst i)) (fst (fst i))) (fle_trans (fmul_le_right (fst (fst q)) (snd (fst (snd i)))) (fle_of_eq (calc 1 * s = s by algebra)))) (snd (snd q)))))
+    (step_factor_small K (T + T) a (fadd_nonneg (fst (fst i)) (fst (fst i))) a0)) ;
+Schema sum_of_slopes_below_one (s : (Forall (j : Nat) -> Both (IsBoundedSteady K E (b j)) (IsSmoothAlong K E g (b j) (e j)))) : S <= 1 :=
+  (exists_elim (T. t. exists_elim (L. t'. exists_elim (d. i. below_all_small K S 1 (fn (a : Scalar) (a0 : 0 < a) => slopes_near_one_all K E e g b n m x T L d i a a0)) t') t) (linear_for_all K E e g b s (fn (j : Nat) => (b j) x) x n)) ;
+End ;
 End ;
