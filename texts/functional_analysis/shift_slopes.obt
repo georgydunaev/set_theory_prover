@@ -112,16 +112,22 @@ Schema error_next_size (n : Nat) (i : I) (s : State) : size n (next i s) <= 1 * 
         (fmul_le_both (space_weight_nonneg K E n (far s)) (space_weight_next K E n (far s)) (space_size_nonneg em vl ss (succ (succ n)) (d i (snd s)))
           (space_derivative_size em vl ss dd i (succ (succ n)) (snd s)))
     = 1 * (|fst s| * |fst s| * ((Wt (succ n)) (far s) * q (succ (succ (succ n))) (snd s))) by algebra) ;
+Schema far_slope (i : I) (e : Vec E) (x : el V) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line
+  (fn (r : Scalar) => at0 (d i x) (gadd (vecs E) (move i r t) e)) (fn (r : Scalar) => at0 x (gadd (vecs E) (move i r t) e)) u v :=
+  (shifted_slope em K E I a V m vl ev p ss d dd i (pair (c. el V) e x) t u v) ;
+Schema error_slope_of (i : I) (c : Scalar) (e : Vec E) (x : el V) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line
+  (fn (r : Scalar) => at0 (d i x) (gadd (vecs E) (move i r t) e) - at0 (d i x) (move i r t) - c * at0 (d j (d i x)) (move i r t))
+  (fn (r : Scalar) => at0 x (gadd (vecs E) (move i r t) e) - at0 x (move i r t) - c * at0 (d j x) (move i r t)) u v :=
+  (three_slopes em K complete c (fn (r : Scalar) => at0 (d i x) (gadd (vecs E) (move i r t) e))
+    (fn (r : Scalar) => at0 x (gadd (vecs E) (move i r t) e))
+    (fn (r : Scalar) => at0 (d i x) (move i r t)) (fn (r : Scalar) => at0 x (move i r t))
+    (fn (r : Scalar) => at0 (d i (d j x)) (move i r t)) (fn (r : Scalar) => at0 (d j x) (move i r t))
+    (fn (r : Scalar) => at0 (d j (d i x)) (move i r t)) u v
+    (fn (r : Scalar) => eq_map (z. at0 z (move i r t)) (comm i x))
+    (far_slope em K complete E I a V m vl ev p ss d dd j comm i e x t u v)
+    (space_slope em vl ss dd i x t u v) (space_slope em vl ss dd i (d j x) t u v)) ;
 Schema error_slope (i : I) (s : State) (t : Vec E) (u v : Scalar) : IsCurvePrimitive K Line (fn (r : Scalar) => val (next i s) (move i r t))
-  (fn (r : Scalar) => val s (move i r t)) u v :=
-  (three_slopes em K complete (|fst s|) (fn (r : Scalar) => at0 (d i (snd s)) (gadd (vecs E) (move i r t) (far s)))
-    (fn (r : Scalar) => at0 (snd s) (gadd (vecs E) (move i r t) (far s)))
-    (fn (r : Scalar) => at0 (d i (snd s)) (move i r t)) (fn (r : Scalar) => at0 (snd s) (move i r t))
-    (fn (r : Scalar) => at0 (d i (d j (snd s))) (move i r t)) (fn (r : Scalar) => at0 (d j (snd s)) (move i r t))
-    (fn (r : Scalar) => at0 (d j (d i (snd s))) (move i r t)) u v
-    (fn (r : Scalar) => eq_map (z. at0 z (move i r t)) (comm i (snd s)))
-    (shifted_slope em K E I a V m vl ev p ss d dd i (pair (c. el V) (far s) (snd s)) t u v)
-    (space_slope em vl ss dd i (snd s) t u v) (space_slope em vl ss dd i (d j (snd s)) t u v)) ;
+  (fn (r : Scalar) => val s (move i r t)) u v := (error_slope_of em K complete E I a V m vl ev p ss d dd j comm i (|fst s|) (far s) (snd s) t u v) ;
 Schema second_slope_bound (n : Nat) (h : Scalar) (x : el V) (t : Vec E) (r : Scalar) (l : 0 <= r) (l' : r <= h) :
   (Wt n) t * |at0 (d j (d j x)) (move j r t)| <= (Wt n) (h (a j)) * q (succ (succ n)) x :=
   (calc (Wt n) t * |at0 (d j (d j x)) (move j r t)|
@@ -136,7 +142,7 @@ Schema error_at_start (h : Scalar) (x : el V) (t : Vec E) : at0 x (move j h t) -
 Schema error_value_size (n : Nat) (t : Vec E) (s : State) : |(Wt n) t| * |val s t| <= 1 * size n s :=
   (calc |(Wt n) t| * |val s t| = (Wt n) t * |val s t| by space_weight_size
     = (Wt n) t * |at0 (snd s) (move j (|fst s|) t) - at0 (snd s) (move j 0 t) - |fst s| * at0 (d j (snd s)) (move j 0 t)| by
-      eq_map (z. (Wt n) t * |z|) (eq_sym (error_at_start em K complete E I a V m vl ev p ss d dd j comm (|fst s|) (snd s) t))
+      eq_sym (error_at_start em K complete E I a V m vl ev p ss d dd j comm (|fst s|) (snd s) t)
     <= |fst s| * |fst s| * ((Wt n) (far s) * q (succ (succ n)) (snd s)) by short_weighted_error em K complete
       (fn (r : Scalar) => at0 (snd s) (move j r t)) (fn (r : Scalar) => at0 (d j (snd s)) (move j r t)) (fn (r : Scalar) => at0 (d j (d j (snd s))) (move j r t))
       (fn (u v : Scalar) => space_slope em vl ss dd j (snd s) t u v) (fn (u v : Scalar) => space_slope em vl ss dd j (d j (snd s)) t u v)
@@ -159,7 +165,7 @@ Schema shift_error_value (h : Scalar) (h0 : 0 <= h) (x : el V) (t : Vec E) : at0
 Schema shift_error_size (n : Nat) : (Exists (N : Nat) * (Exists (B : Scalar) * Both (0 <= B) (Forall (h : Scalar) (h0 : 0 <= h) (x : el V) ->
   q n (A (h (a j)) x -_V x -_V m h (d j x)) <= B * (h * h * ((Wt N) (h (a j)) * q (succ (succ N)) x))))) :=
   (exists_elim (N. i. exists_elim (B. b. exists_intro N (exists_intro B (both (fst b) (fn (h : Scalar) (h0 : 0 <= h) (x : el V) =>
-    transport (z. q n (A (h (a j)) x -_V x -_V m h (d j x)) <= B * (z * z * ((Wt N) (z (a j)) * q (succ (succ N)) x))) (fabs_of_nonneg K h h0)
+    transport Scalar (z. q n (A (h (a j)) x -_V x -_V m h (d j x)) <= B * (z * z * ((Wt N) (scaled E z (a j)) * q (succ (succ N)) x))) (|h|) h (fabs_of_nonneg K h h0)
       (((snd b) (pair (h. el V) h x)) (A (h (a j)) x -_V x -_V m h (d j x)) (fn (t : Vec E) => shift_error_value em K complete E I a V m vl ev p ss d dd j comm A sh h h0 x t)))))) i)
     (closed_family_size em start stay vl sp sz none (error_family em K complete E I a V m vl ev p ss d dd j comm) n)) ;
 End ;
