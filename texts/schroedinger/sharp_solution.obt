@@ -19,7 +19,7 @@ Schema rate_over_time (M : Scalar) (d D : (Pi (t : Scalar) -> Scalar)) (t : Scal
     = 1 * (M * inv (d t)) + inv t * D 1 by finv_left (fpos_ne_zero t0)
     = M * inv (d t) + inv t * D 1 by algebra) ;
 Schema slope_size_over_time (q x : Vec E) (t c b : Scalar) (t0 : 0 < t) (k : t * |q|_E <= c * |x|_E) (l : inv t * c <= b) : | -_E q|_E <= b * |x|_E :=
-  (fle_trans (fle_of_eq (norm_neg K E q)) (fle_trans (divide_bound K t (|q|_E) (c * |x|_E) t0 k)
+  (fle_trans (fle_of_eq (norm_neg q)) (fle_trans (divide_bound t0 k)
     (fle_trans (fle_of_eq (calc inv t * (c * |x|_E) = (inv t * c) * |x|_E by algebra)) (fmul_le_right norm_nonneg l)))) ;
 End ;
 
@@ -32,7 +32,7 @@ Schema sharp_maps_of_growing (Q : TimeFamily K E) (c : (Pi (r : Scalar) -> Scala
 Schema sharp_value_found (Q : TimeFamily K E) (sm : HasSlopeMaps K E T Q (fn (t : Scalar) => sharpRate K M d D t)) (t : Scalar) (t0 : 0 < t) (x : Vec E) : (Exists (z : Vec E) * Both (H ((T t) x) z) (|z|_E <= (M * inv (d t) + inv t * D 1) * |x|_E)) :=
   (exists_intro (-_E (Q t) x) (both ((snd (snd (snd (snd (snd gT))))) ((T t) x) (-_E (Q t) x) (fst ((snd (sm t t0)) x)))
     (slope_size_over_time t0 (snd ((snd (sm t t0)) x))
-      (rate_over_time K E M d D t t0 (fmul_nonneg (fst t0) (fmul_nonneg M0 (fst (finv_pos (fst ((fst (snd i)) t (fst t0))))))) (fst (fst ((fst (snd j)) 1 (fst (fzero_lt_one K))))))))) ;
+      (rate_over_time E t0 (fmul_nonneg (fst t0) (fmul_nonneg M0 (fst (finv_pos (fst ((fst (snd i)) t (fst t0))))))) (fst (fst ((fst (snd j)) 1 (fst (fzero_lt_one K))))))))) ;
 Schema sharp_value_exists (c : (Pi (r : Scalar) -> Scalar)) (mp : (Exists (Q : TimeFamily K E) * HasSlopeMaps K E T Q c)) (t : Scalar) (t0 : 0 < t) (x : Vec E) : (Exists (z : Vec E) * Both (H ((T t) x) z) (|z|_E <= (M * inv (d t) + inv t * D 1) * |x|_E)) :=
   (exists_elim (Q. sm. (sharp_value_found em complete M0 i gT ig sy j (sharp_maps_of_growing em complete M0 i gT ig sy j sm) t0 x)) mp) ;
 End ;
@@ -42,7 +42,7 @@ open inner_signs E ;
 let N := (normedFrom E n nq) ;
 Section (H : Relation E) (M : Real) (M0 : 0_R <=_R M) (dm : (Pi (t : Real) -> Real)) (im : IsDecay Reals M dm) (S : (Pi (t : Real) -> Operator E)) (gS : IsSymmetricGrowing E n nq H dm S) (D : (Pi (t : Real) -> Real)) (j : IsDecay Reals 1_R D) ;
 Schema growing_sharp_smoothing (t : Real) (t0 : pos E t) (x : Vec) : (Exists (z : Vec) * Both (H ((S t) x) z) (n z <=_R (M *_R finv Reals (dm t) +_R finv Reals t *_R D 1_R) *_R n x)) :=
-  (sharp_value_exists em Reals (fst hs) N (x. y. H x y) M M0 dm im S (fst gS) (x. y. rpart (inner x y)) (real_part_form E rpart ipart join p n nq)
-    (fn (h : Real) (h0 : 0_R <=_R h) (x y : Vec) => eq_map Complex Real (z. rpart z) (inner ((S h) x) y) (inner x ((S h) y)) ((snd gS) h h0 x y)) D j (fn (r : Real) => growthFactor Reals M dm r) (growing_slope_maps em hs cc uc M0 im gS) t t0 x) ;
+  (sharp_value_exists em Reals (fst hs) N (x. y. H x y) M M0 dm im S (fst gS) (x. y. rpart (inner x y)) (real_part_form p)
+    (fn (h : Real) (h0 : 0_R <=_R h) (x y : Vec) => eq_map (z. rpart z) ((snd gS) h h0 x y)) D j (fn (r : Real) => growthFactor Reals M dm r) (growing_slope_maps em hs cc uc M0 im gS) t t0 x) ;
 End ;
 End ;
