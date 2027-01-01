@@ -24,7 +24,7 @@ Section (K : OrderedField) ;
 open normed_signs K ;
 Schema sector_inside (s t : Scalar) (c : IsInsideSector K s t) : IsInSector K s t := (both (fst (fst c)) (fst (snd c))) ;
 Schema sector_inside_positive (s t : Scalar) (c : IsInsideSector K s t) : 0 < s :=
-  (transport (z. 0 < z) (eq_trans (calc half * ((s + t) + (s - t)) = half * s + half * s by algebra) (fhalf_sum K s)) (fhalf_of_pos (fadd_pos_right (fst (fst c)) (snd c)))) ;
+  (transport (z. 0 < z) (eq_trans (calc half * ((s + t) + (s - t)) = half * s + half * s by algebra) (fhalf_sum s)) (fhalf_of_pos (fadd_pos_right (fst (fst c)) (snd c)))) ;
 Schema sector_time_size (s t : Scalar) (c : IsInSector K s t) : |t| <= s :=
   (fabs_le (fle_of_sub (snd c)) (fle_of_sub (transport (z. 0 <= z) (calc s + t = s - (-t) by algebra) (fst c)))) ;
 End ;
@@ -46,7 +46,7 @@ Schema near_zero_from (n : Map (vectors E) R) (nq : NormOf E n) (Q : (Pi (s t : 
     (near : (Forall (d : Real) (da : d <=_R a) (db : d <=_R b) (d1 : d <=_R 1_R) (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) (y : Vec) (y1 : IsNear Reals (normedFrom E n nq) r y x) -> IsNear Reals (normedFrom E n nq) e (Q s t y) x))
     : (Exists (d : Real) * Both (pos E d) (Exists (r : Real) * Both (pos E r) (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) (y : Vec) (y1 : IsNear Reals (normedFrom E n nq) r y x) -> IsNear Reals (normedFrom E n nq) e (Q s t y) x))) :=
   (exists_elim (d. o. exists_intro d (both (fst o) (exists_intro r (both r0 (near d (fst (fst (snd o))) (snd (fst (snd o))) (snd (snd o)))))))
-    (time_below_three Reals a b 1_R a0 b0 (fzero_lt_one Reals))) ;
+    (time_below_three a0 b0 (fzero_lt_one Reals))) ;
 # Q is a family of numbers with |Q(s, t)| <= g(s), as e^(s + i t) with g(s) = e^s on C.
 # Example: Q(s, t) y = e^(s + i t) y on C.
 # Counterexample: Q(s, t) y = 2 y, as Q(0, 0) y is not y.
@@ -66,29 +66,29 @@ Schema product_in_sector_law (com : (Forall (s s' t t' : Real) (c : IsInSector R
     : Q (s +_R s') (t +_R t') (F (s +_R s') (t +_R t') x) = Q s t (F s t (Q s' t' (F s' t' x))) :=
   (eq_trans (eq_map (v. Q (s +_R s') (t +_R t') v) ((snd (fst (fst h))) s s' t t' c c' x))
     (eq_trans ((snd (fst q)) s s' t t' (sector_real c) (sector_real c') (F s t (F s' t' x))) (eq_map (v. Q s t v) (eq_sym (com s s' t t' c (F s' t' x)))))) ;
-Schema product_in_sector_linear (s t : Real) (c : IsInSector Reals s t) : IsLinearOperator E (fn (x : Vec) => Q s t (F s t x)) := (operators_composed E (Q s t) (F s t) ((fst (fst q)) s t (sector_real c)) (linear s t c)) ;
-Schema product_in_sector_bounded (s t : Real) (c : IsInSector Reals s t) : BoundedBy Reals N N (fn (x : Vec) => Q s t (F s t x)) (g s) := (bounded_through E n nq (Q s t) (F s t) (g s) (g0 s (sector_real c)) ((fst (snd q)) s t (sector_real c)) (short s t c)) ;
+Schema product_in_sector_linear (s t : Real) (c : IsInSector Reals s t) : IsLinearOperator E (fn (x : Vec) => Q s t (F s t x)) := (operators_composed ((fst (fst q)) s t (sector_real c)) (linear s t c)) ;
+Schema product_in_sector_bounded (s t : Real) (c : IsInSector Reals s t) : BoundedBy Reals N N (fn (x : Vec) => Q s t (F s t x)) (g s) := (bounded_through (g0 s (sector_real c)) ((fst (snd q)) s t (sector_real c)) (short s t c)) ;
 Schema product_in_sector_derivative (s t : Real) (c : IsInsideSector Reals s t) : HasBoundedDerivative E n nq i (fn (s t : Real) (x : Vec) => Q s t (F s t x)) s t :=
-  (product_bounded_derivative E n nq i size_i Q F s t 1_R (g s) (fst (fzero_lt_one Reals)) (g0 s (fst (sector_inside_positive c))) ((fst (fst q)) s t (fst (sector_inside_positive c))) (linear s t (sector_inside c)) ((fst (snd q)) s t (fst (sector_inside_positive c))) (short s t (sector_inside c))
+  (product_bounded_derivative size_i (fst (fzero_lt_one Reals)) (g0 s (fst (sector_inside_positive c))) ((fst (fst q)) s t (fst (sector_inside_positive c))) (linear s t (sector_inside c)) ((fst (snd q)) s t (fst (sector_inside_positive c))) (short s t (sector_inside c))
     ((snd (snd q)) s t (sector_inside_positive c)) ((snd (snd h)) s t c)) ;
 Schema product_near_from (x : Vec) (e r d d1 : Real) (d0 : pos E d) (d10 : pos E d1) (k : (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) -> IsNear Reals N e (Q s t y) x))
     (m : (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d1) -> IsNear Reals N r (F s t x) x)) : (Exists (w : Real) * Both (pos E w) (Forall (s t : Real) (c : IsInSector Reals s t) (l : s <=_R w) -> IsNear Reals N e (Q s t (F s t x)) x)) :=
   (exists_elim (w. o. exists_intro w (both (fst o) (fn (s t : Real) (c : IsInSector Reals s t) (l : s <=_R w) =>
-      k s t c (fle_trans Reals s w d l (fst (snd o))) (F s t x) (m s t c (fle_trans Reals s w d1 l (snd (snd o)))))))
-    (smaller_above Reals d d1 0_R d0 d10)) ;
+      k s t c (fle_trans l (fst (snd o))) (F s t x) (m s t c (fle_trans l (snd (snd o)))))))
+    (smaller_above d0 d10)) ;
 Schema product_in_sector_near (b : IsNearAtZero E n nq Q) : IsContinuousAtZero E n nq (fn (s t : Real) (x : Vec) => Q s t (F s t x)) :=
-  (fn (x : Vec) (e : Real) (e0 : pos E e) => exists_elim (d. a. exists_elim (r. k. exists_elim (d1. m. product_near_from E n nq i g g0 size_i S S' Q F q h x e r d d1 (fst a) (fst m) (snd k) (snd m)) ((fst (snd h)) x r (fst k))) (snd a)) (b x e e0)) ;
+  (fn (x : Vec) (e : Real) (e0 : pos E e) => exists_elim (d. a. exists_elim (r. k. exists_elim (d1. m. product_near_from g0 size_i S q h (fst a) (fst m) (snd k) (snd m)) ((fst (snd h)) x r (fst k))) (snd a)) (b x e e0)) ;
 Schema product_extends (com : (Forall (s s' t t' : Real) (c : IsInSector Reals s t) (x : Vec) -> F s t (Q s' t' x) = Q s' t' (F s t x))) (start : (Forall (s : Real) (s0 : 0_R <=_R s) (x : Vec) -> Q s 0_R (F s 0_R x) = S s x)) : ExtendsToSector E S (fn (s t : Real) (x : Vec) => Q s t (F s t x)) :=
-  (both start (fn (s s' t t' : Real) (c : IsInSector Reals s t) (c' : IsInSector Reals s' t') (x : Vec) => product_in_sector_law E n nq i g g0 size_i S S' Q F q h com s s' t t' c c' x)) ;
+  (both start (fn (s s' t t' : Real) (c : IsInSector Reals s t) (c' : IsInSector Reals s' t') (x : Vec) => product_in_sector_law g0 size_i S q h com c c')) ;
 Schema product_in_sector (com : (Forall (s s' t t' : Real) (c : IsInSector Reals s t) (x : Vec) -> F s t (Q s' t' x) = Q s' t' (F s t x))) (start : (Forall (s : Real) (s0 : 0_R <=_R s) (x : Vec) -> Q s 0_R (F s 0_R x) = S s x)) (b : IsNearAtZero E n nq Q)
     : IsSectorExtension E n nq i g S (fn (s t : Real) (x : Vec) => Q s t (F s t x)) :=
-  (both (both (product_extends E n nq i g g0 size_i S S' Q F q h com start) (fn (s t : Real) (c : IsInSector Reals s t) => both (product_in_sector_linear E n nq i g g0 size_i S S' Q F q h s t c) (product_in_sector_bounded E n nq i g g0 size_i S S' Q F q h s t c)))
-    (both (product_in_sector_near E n nq i g g0 size_i S S' Q F q h b) (fn (s t : Real) (c : IsInsideSector Reals s t) => product_in_sector_derivative E n nq i g g0 size_i S S' Q F q h s t c))) ;
+  (both (both (product_extends g0 size_i q h com start) (fn (s t : Real) (c : IsInSector Reals s t) => both (product_in_sector_linear g0 size_i S q h c) (product_in_sector_bounded g0 size_i S q h c)))
+    (both (product_in_sector_near g0 size_i S q h b) (fn (s t : Real) (c : IsInsideSector Reals s t) => product_in_sector_derivative g0 size_i S q h c))) ;
 End ;
 End ;
 Schema packed_product_in_sector (n : Map (vectors E) R) (nq : NormOf E n) (i : Complex) (g : (Pi (t : Real) -> Real)) (S S' : (Pi (t : Real) -> Operator E)) (Q F : (Pi (s t : Real) -> Operator E)) (a : IsSectorFactor E n nq i g Q) (b : IsRestoredBy E S Q F) (h : IsSectorExtension E n nq i (fn (s : Real) => 1_R) S' F)
     : (Exists (G : (Pi (s t : Real) -> Operator E)) * IsSectorExtension E n nq i g S G) :=
-  (exists_intro (fn (s t : Real) (x : Vec) => Q s t (F s t x)) (product_in_sector E n nq i g (fst (fst a)) (snd (fst a)) S S' Q F (fst (snd a)) h (fst b) (snd b) (snd (snd a)))) ;
+  (exists_intro (fn (s t : Real) (x : Vec) => Q s t (F s t x)) (product_in_sector (fst (fst a)) (snd (fst a)) (fst (snd a)) h (fst b) (snd b) (snd (snd a)))) ;
 End ;
 
 Section (E : InnerProductSpace) ;
@@ -102,51 +102,51 @@ let sB := (raised_selfadjoint E Nothing (operator_selfadjoint E (fn (x : Vec) =>
 let g := (fn (s : Real) => finv Reals (dm s)) ;
 Schema restored_by_growth (s : Real) (s0 : 0_R <=_R s) : g s *_R dm s =_R 1_R := (finv_left (fpos_ne_zero (decay_over_zero Reals M dm im s s0))) ;
 Schema growth_below_one_time (s : Real) (s0 : 0_R <=_R s) (s1 : s <=_R 1_R) : g s <=_R g 1_R :=
-  (inverse_antitone Reals (dm 1_R) (dm s) (decay_over_zero Reals M dm im 1_R (fst (fzero_lt_one Reals))) (decay_falls_from Reals M dm im s s0 s1)) ;
+  (inverse_antitone (decay_over_zero im (fst (fzero_lt_one Reals))) (decay_falls_from im s0 s1)) ;
 Section (W : (Pi (t : Real) -> Operator E)) (gW : IsGroupOf E one (RaisedBy E Nothing M) sB i u n nq W) (hW : IsHolomorphicOnRight E n nq i (fn (s t : Real) => complexTime E (timesNumbers Reals N dm still) W s t)) ;
 let factor := (fn (s t : Real) (x : Vec) => complex (g s) \Scaling ((W t) x)) ;
 Schema factor_is_family : IsHolomorphicFamily E n nq i g factor :=
-  (holomorphic_family_parts E n nq i g factor (fn (s t : Real) (s0 : 0_R <=_R s) => factor_linear_at E n nq one i u em hs cc uc M M0 dm im W gW hW s t) (fn (s s' t t' : Real) (s0 : 0_R <=_R s) (s'0 : 0_R <=_R s') (x : Vec) => factor_law E n nq one i u em hs cc uc M M0 dm im W gW hW s s' t t' s0 s'0 x) (fn (s t : Real) (s0 : 0_R <=_R s) => factor_bounded_at E n nq one i u em hs cc uc M M0 dm im W gW hW s t s0) (fn (s t : Real) (s0 : pos E s) => factor_derivative E n nq one i u em hs cc uc M M0 dm im W gW hW s t s0)) ;
-Schema number_size (x : Vec) : n (i \Scaling x) =_R n x := (imaginary_keeps_norm E n nq W (fst gW) i u one x) ;
+  (holomorphic_family_parts (fn (s t : Real) (s0 : 0_R <=_R s) => factor_linear_at em hs cc uc M0 im gW hW) (fn (s s' t t' : Real) (s0 : 0_R <=_R s) (s'0 : 0_R <=_R s') (x : Vec) => factor_law em hs cc uc M0 im gW hW s0 s'0) (fn (s t : Real) (s0 : 0_R <=_R s) => factor_bounded_at em hs cc uc M0 im gW hW s0) (fn (s t : Real) (s0 : pos E s) => factor_derivative em hs cc uc M0 im gW hW s0)) ;
+Schema number_size (x : Vec) : n (i \Scaling x) =_R n x := (imaginary_keeps_norm (fst gW) u one) ;
 Schema phase_near (t r : Real) (y x : Vec) (y1 : IsNear Reals N r y x) : IsNear Reals N r ((W t) y) ((W t) x) :=
-  (fle_trans (fle_of_eq (eq_map (v. n v) (eq_sym (linear_sub Reals N N (W t) ((fst (snd (fst gW))) t) y x)))) (fle_trans (unitary_short E n nq one i u em hs cc uc M M0 dm im W gW hW t (y - x)) y1)) ;
+  (fle_trans (fle_of_eq (eq_map (v. n v) (eq_sym (linear_sub ((fst (snd (fst gW))) t) y x)))) (fle_trans (unitary_short em hs cc uc M0 im gW hW t (y - x)) y1)) ;
 Schema decayed_near (x : Vec) (s w r : Real) (s0 : 0_R <=_R s) (sw : s <=_R w) (h : (M *_R n x) *_R w <=_R r) : IsNear Reals N r x (complex (dm s) \Scaling x) :=
-  (fle_trans (decay_moves Reals N M dm im s s0 x) (fle_trans (fmul_le_right Reals s w (M *_R n x) (fmul_nonneg Reals M (n x) M0 (snd (nq x))) sw) (fle_trans (fle_of_eq (rmul_comm (ring Reals) w (M *_R n x))) h))) ;
+  (fle_trans (decay_moves Reals N M dm im s s0 x) (fle_trans (fmul_le_right (fmul_nonneg M0 (snd (nq x))) sw) (fle_trans (fle_of_eq (rmul_comm (ring Reals) w (M *_R n x))) h))) ;
 Schema near_by_factor (x y : Vec) (e r s t w : Real) (s0 : 0_R <=_R s) (s1 : s <=_R 1_R) (sw : s <=_R w) (r0 : 0_R <=_R r) (h : (M *_R n x) *_R w <=_R r) (k : ((g 1_R +_R g 1_R) +_R g 1_R) *_R r <=_R e) (y1 : IsNear Reals N r y x) (t1 : IsNear Reals N r ((W t) x) x) : IsNear Reals N e (factor s t y) x :=
-  (fle_trans (near_after_factor Reals N (g s) ((r +_R r) +_R r) (growth_factor_nonneg E n nq one i u em hs cc uc M M0 dm im W gW hW s s0) ((W t) y) x (dm s) (restored_by_growth E n nq one i u em hs cc uc M M0 dm im s s0)
-      (near_three Reals N ((W t) y) ((W t) x) x (complex (dm s) \Scaling x) r (phase_near E n nq one i u em hs cc uc M M0 dm im W gW hW t r y x y1) t1 (decayed_near E n nq one i u em hs cc uc M M0 dm im W gW hW x s w r s0 sw h)))
-    (three_shares_factor Reals N (g s) (g 1_R) r e r0 (growth_below_one_time E n nq one i u em hs cc uc M M0 dm im s s0 s1) k)) ;
+  (fle_trans (near_after_factor Reals N (g s) ((r +_R r) +_R r) (growth_factor_nonneg em hs cc uc M0 im gW hW s0) ((W t) y) x (dm s) (restored_by_growth one u em hs cc uc M0 im s0)
+      (near_three (phase_near em hs cc uc M0 im gW hW t y1) t1 (decayed_near em hs cc uc M0 im gW hW s0 sw h)))
+    (three_shares_factor Reals N (g s) (g 1_R) r e r0 (growth_below_one_time one u em hs cc uc M0 im s0 s1) k)) ;
 Schema factor_near_within (x : Vec) (e r w d1 d : Real) (r0 : 0_R <=_R r) (h : (M *_R n x) *_R w <=_R r) (k : ((g 1_R +_R g 1_R) +_R g 1_R) *_R r <=_R e) (d10 : pos E d1) (j : (Forall (h : Real) (l : flt Reals (fabs Reals h) d1) -> IsNear Reals N r ((W h) x) x))
     (dd : d <=_R fhalf Reals *_R d1) (dw : d <=_R w) (do : d <=_R 1_R) (s t : Real) (c : IsInSector Reals s t) (l : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) : IsNear Reals N e (factor s t y) x :=
-  (near_by_factor E n nq one i u em hs cc uc M M0 dm im W gW hW x y e r s t w (sector_real Reals s t c) (fle_trans Reals s d 1_R l do) (fle_trans Reals s d w l dw) r0 h k y1
-    (j t (fle_lt_trans Reals (fabs Reals t) (fhalf Reals *_R d1) d1 (fle_trans Reals (fabs Reals t) s (fhalf Reals *_R d1) (sector_time_size Reals s t c) (fle_trans Reals s d (fhalf Reals *_R d1) l dd)) (half_under_itself Reals d1 d10)))) ;
+  (near_by_factor em hs cc uc M0 im gW hW (sector_real c) (fle_trans l do) (fle_trans l dw) r0 h k y1
+    (j t (fle_lt_trans (fle_trans (sector_time_size c) (fle_trans l dd)) (half_under_itself d10)))) ;
 Schema factor_near_from (x : Vec) (e r w d1 : Real) (r0 : pos E r) (w0 : pos E w) (h : (M *_R n x) *_R w <=_R r) (k : ((g 1_R +_R g 1_R) +_R g 1_R) *_R r <=_R e) (d10 : pos E d1) (j : (Forall (h : Real) (l : flt Reals (fabs Reals h) d1) -> IsNear Reals N r ((W h) x) x)) :
     (Exists (d : Real) * Both (pos E d) (Exists (r : Real) * Both (pos E r) (Forall (s t : Real) (c : IsInSector Reals s t) (k : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) -> IsNear Reals N e (factor s t y) x))) :=
-  (near_zero_from E n nq factor x e r (fhalf Reals *_R d1) w r0 (fhalf_of_pos Reals d1 d10) w0 (fn (d : Real) (da : d <=_R fhalf Reals *_R d1) (db : d <=_R w) (do : d <=_R 1_R) (s t : Real) (c : IsInSector Reals s t) (l : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) => factor_near_within E n nq one i u em hs cc uc M M0 dm im W gW hW x e r w d1 d (fst r0) h k d10 j da db do s t c l y y1)) ;
+  (near_zero_from r0 (fhalf_of_pos d10) w0 (fn (d : Real) (da : d <=_R fhalf Reals *_R d1) (db : d <=_R w) (do : d <=_R 1_R) (s t : Real) (c : IsInSector Reals s t) (l : s <=_R d) (y : Vec) (y1 : IsNear Reals N r y x) => factor_near_within em hs cc uc M0 im gW hW (fst r0) h k d10 j da db do c l y1)) ;
 Schema growth_thrice_nonneg : 0_R <=_R (g 1_R +_R g 1_R) +_R g 1_R :=
-  ((fn (a : 0_R <=_R g 1_R) => fadd_nonneg Reals (g 1_R +_R g 1_R) (g 1_R) (fadd_nonneg Reals (g 1_R) (g 1_R) a a) a) (growth_factor_nonneg E n nq one i u em hs cc uc M M0 dm im W gW hW 1_R (fst (fzero_lt_one Reals)))) ;
+  ((fn (a : 0_R <=_R g 1_R) => fadd_nonneg Reals (g 1_R +_R g 1_R) (g 1_R) (fadd_nonneg Reals (g 1_R) (g 1_R) a a) a) (growth_factor_nonneg em hs cc uc M0 im gW hW (fst (fzero_lt_one Reals)))) ;
 Schema factor_near_zero : IsNearAtZero E n nq factor :=
   (fn (x : Vec) (e : Real) (e0 : pos E e) => exists_elim (r. a. exists_elim (w. b. exists_elim (d1. j. factor_near_from E n nq one i u em hs cc uc M M0 dm im W gW hW x e r w d1 (fst a) (fst b) (snd (snd b)) (snd (snd a)) (fst j) (snd j))
-        (group_near_start em Reals (fst hs) N W (snd (fst gW)) x r (fst a)))
-      (step_factor_small Reals (M *_R n x) r (fmul_nonneg Reals M (n x) M0 (snd (nq x))) (fst a)))
-    (step_factor_small Reals ((g 1_R +_R g 1_R) +_R g 1_R) e (growth_thrice_nonneg E n nq one i u em hs cc uc M M0 dm im W gW hW) e0)) ;
+        (group_near_start em (fst hs) (snd (fst gW)) x (fst a)))
+      (step_factor_small (fmul_nonneg Reals M (n x) M0 (snd (nq x))) (fst a)))
+    (step_factor_small Reals ((g 1_R +_R g 1_R) +_R g 1_R) e (growth_thrice_nonneg em hs cc uc M0 im gW hW) e0)) ;
 Schema phase_start (y : Vec) : (W 0_R) y = y := ((fst (snd (snd (fst gW)))) y) ;
 Section (S : (Pi (t : Real) -> Operator E)) (F : (Pi (s t : Real) -> Operator E)) (h : IsSectorExtension E n nq i (fn (s : Real) => 1_R) (timesNumbers Reals N dm S) F) ;
 Schema grown_commutes : (Forall (s s' t t' : Real) (c : IsInSector Reals s t) (x : Vec) -> F s t (factor s' t' x) = factor s' t' (F s t x)) :=
-  (fn (s s' t t' : Real) (c : IsInSector Reals s t) (x : Vec) => factor_commutes_at E n nq one i u em hs cc uc M M0 dm im W gW hW (F s t) (fst ((snd (fst h)) s t c)) (snd ((snd (fst h)) s t c)) s' t' x) ;
+  (fn (s s' t t' : Real) (c : IsInSector Reals s t) (x : Vec) => factor_commutes_at em hs cc uc M0 im gW hW (fst ((snd (fst h)) s t c)) (snd ((snd (fst h)) s t c))) ;
 Schema damped_start (s : Real) (s0 : 0_R <=_R s) (x : Vec) : F s 0_R x = complex (dm s) \Scaling ((S s) x) := ((fst (fst (fst h))) s s0 x) ;
 Schema grown_start : (Forall (s : Real) (s0 : 0_R <=_R s) (x : Vec) -> factor s 0_R (F s 0_R x) = S s x) :=
-  (fn (s : Real) (s0 : 0_R <=_R s) (x : Vec) => undone_value E n nq (g s) (dm s) (restored_by_growth E n nq one i u em hs cc uc M M0 dm im s s0) (W 0_R) (F s 0_R x) (S s x) (phase_start E n nq one i u em hs cc uc M M0 dm im W gW hW (F s 0_R x)) (damped_start E n nq one i u em hs cc uc M M0 dm im W gW hW S F h s s0 x)) ;
+  (fn (s : Real) (s0 : 0_R <=_R s) (x : Vec) => undone_value nq (restored_by_growth one u em hs cc uc M0 im s0) (phase_start em hs cc uc M0 im gW hW) (damped_start em hs cc uc M0 im gW hW h s0)) ;
 End ;
-Schema growth_all : (Forall (s : Real) (s0 : 0_R <=_R s) -> 0_R <=_R g s) := (fn (s : Real) (s0 : 0_R <=_R s) => growth_factor_nonneg E n nq one i u em hs cc uc M M0 dm im W gW hW s s0) ;
-Schema number_sizes : (Forall (x : Vec) -> n (i \Scaling x) =_R n x) := (fn (x : Vec) => number_size E n nq one i u em hs cc uc M M0 dm im W gW hW x) ;
-Schema factor_packed : IsSectorFactor E n nq i g factor := (both (both (growth_all E n nq one i u em hs cc uc M M0 dm im W gW hW) (number_sizes E n nq one i u em hs cc uc M M0 dm im W gW hW)) (both (factor_is_family E n nq one i u em hs cc uc M M0 dm im W gW hW) (factor_near_zero E n nq one i u em hs cc uc M M0 dm im W gW hW))) ;
-Schema undone_packed (S : (Pi (t : Real) -> Operator E)) (F : (Pi (s t : Real) -> Operator E)) (h : IsSectorExtension E n nq i (fn (s : Real) => 1_R) (timesNumbers Reals N dm S) F) : IsRestoredBy E S factor F := (both (grown_commutes E n nq one i u em hs cc uc M M0 dm im W gW hW S F h) (grown_start E n nq one i u em hs cc uc M M0 dm im W gW hW S F h)) ;
+Schema growth_all : (Forall (s : Real) (s0 : 0_R <=_R s) -> 0_R <=_R g s) := (fn (s : Real) (s0 : 0_R <=_R s) => growth_factor_nonneg em hs cc uc M0 im gW hW s0) ;
+Schema number_sizes : (Forall (x : Vec) -> n (i \Scaling x) =_R n x) := (fn (x : Vec) => number_size em hs cc uc M0 im gW hW) ;
+Schema factor_packed : IsSectorFactor E n nq i g factor := (both (both (growth_all em hs cc uc M0 im gW hW) (number_sizes em hs cc uc M0 im gW hW)) (both (factor_is_family em hs cc uc M0 im gW hW) (factor_near_zero em hs cc uc M0 im gW hW))) ;
+Schema undone_packed (S : (Pi (t : Real) -> Operator E)) (F : (Pi (s t : Real) -> Operator E)) (h : IsSectorExtension E n nq i (fn (s : Real) => 1_R) (timesNumbers Reals N dm S) F) : IsRestoredBy E S factor F := (both (grown_commutes em hs cc uc M0 im gW hW h) (grown_start em hs cc uc M0 im gW hW h)) ;
 Schema sector_grown (S : (Pi (t : Real) -> Operator E)) (F : (Pi (s t : Real) -> Operator E)) (h : IsSectorExtension E n nq i (fn (s : Real) => 1_R) (timesNumbers Reals N dm S) F) : (Exists (G : (Pi (s t : Real) -> Operator E)) * IsSectorExtension E n nq i g S G) :=
-  (packed_product_in_sector E n nq i g S (timesNumbers Reals N dm S) factor F (factor_packed E n nq one i u em hs cc uc M M0 dm im W gW hW) (undone_packed E n nq one i u em hs cc uc M M0 dm im W gW hW S F h) h) ;
+  (packed_product_in_sector (factor_packed em hs cc uc M0 im gW hW) (undone_packed em hs cc uc M0 im gW hW h) h) ;
 End ;
 # See the head of the file.
 Schema sector_with_growth (S : (Pi (t : Real) -> Operator E)) (some : (Exists (F : (Pi (s t : Real) -> Operator E)) * IsSectorExtension E n nq i (fn (s : Real) => 1_R) (timesNumbers Reals N dm S) F)) : (Exists (F : (Pi (s t : Real) -> Operator E)) * IsSectorExtension E n nq i g S F) :=
-  (exists_elim (F. h. exists_elim (W. a. sector_grown E n nq one i u em hs cc uc M M0 dm im W (fst a) (snd a) S F h) (multiplication_times E n nq one i u em hs cc uc M M0 dm im)) some) ;
+  (exists_elim (F. h. exists_elim (W. a. sector_grown em hs cc uc M0 im (fst a) (snd a) h) (multiplication_times one u em hs cc uc M0 im)) some) ;
 End ;
 End ;
