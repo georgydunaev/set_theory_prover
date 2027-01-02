@@ -9,7 +9,7 @@
 #
 # That there is such a function is proved in exponential_exists.obt.
 # [WHY] All that follows uses the four properties only, and 1 + t <= X(t) replaces the derivative.
-use "../differential_geometry/intermediate_value.obt" ;
+use "../analysis/intermediate_value.obt";
 
 Section (K : OrderedField) ;
 open normed_signs K ;

@@ -10,7 +10,7 @@
 # Main statements: ricci_symmetric (3.3.3 (i)), ricci_orthonormal (3.3.3 (ii)), ricci_from_planes (3.3.4), symmetric_from_squares (3.3.5), ricci_map_unique (3.3.6),
 # scalar_orthonormal and scalar_from_components (3.3.8), ricci_constant and scalar_constant (constant curvature).
 # [WHY] The symmetry is proved with the dual frame T(w(i)), not with an orthonormal basis as in the notes, because the existence of such a basis is not proved here.
-use "trace.obt";
+use "../analysis/trace.obt";
 use "plane_curvature.obt";
 
 Section (K : OrderedField) ;
