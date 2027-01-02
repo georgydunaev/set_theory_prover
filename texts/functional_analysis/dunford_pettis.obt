@@ -15,7 +15,7 @@
 #
 # [WHY] The usual proof chooses a linear lifting of the bounded functions modulo null sets (Lemma 46.1 of Treves). Here the numbers (A b(i))(x) satisfy the
 # inequalities of linear_samples.obt outside of one null set, because there are countably many; the functional a(x) is made from them, and is 0 on the null set.
-# Premises: em, complete, cc (countable choice, to unite null sets) and uc (unique choice, to make a function of x and f).
+# Used: excluded middle, complete, countable choice, to unite null sets and unique choice, to make a function of x and f.
 # Not proved here: complex functions, and that x -> |a(x)| is measurable.
 use "linear_samples.obt" ;
 use "separable_dual.obt" ;

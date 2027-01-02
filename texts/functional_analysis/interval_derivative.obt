@@ -118,7 +118,7 @@ Schema green_back (h y : Vec) (a b : Complex) (e : inner (J h + b \Scaling u) (i
 Schema without_end (y : Vec) : J y = J y + 0_C \Scaling u := (eq_sym (eq_trans (eq_map (r. J y + r) (zero_scales u)) (calc J y + 0 = J y by algebra))) ;
 Schema start_in_full (y : Vec) : (fullGraph E J u i) (J y) (i \Scaling y) := (exists_intro y (exists_intro 0_C (both (without_end l im one) refl))) ;
 Schema end_in_full : (fullGraph E J u i) u 0 := (exists_intro 0 (exists_intro (complex 1_R)
-  (both (calc u = 0 + u by algebra = J 0 + u by sym linear_at_zero (fst (fst l)) = J 0 + complex 1_R \Scaling u by sym scale_one)
+  (both (calc u = 0 + u by algebra = J 0 + u by sym linear_keeps_zero (fst (fst l)) = J 0 + complex 1_R \Scaling u by sym scale_one)
   (eq_sym (group_hom_zero (vectors E) (v. w. scale_sum_of_vectors i v w)))))) ;
 Schema conj_twice (b : Complex) : conj (conj b) =_C b :=
   proof
@@ -236,7 +236,7 @@ Schema end_not_zero : Not (u = 0) := (fn (z : u = 0) => (fpos_ne_zero (fzero_lt_
 Schema full_not_symmetric : Not (SymmetricGraph E (fullGraph E J u i)) :=
   (fn (y : SymmetricGraph E (fullGraph E J u i)) => exists_elim (h. m. (end_not_zero l im one) (calc u = J h by fst (snd m)
     = J (conj i \Scaling (i \Scaling h)) by sym imaginary_forth_back im = J (conj i \Scaling 0) by sym snd
-      (snd m) = J 0 by scale_zero_vector = 0 by linear_at_zero (fst (fst l))))
+      (snd m) = J 0 by scale_zero_vector = 0 by linear_keeps_zero (fst (fst l))))
     (full_adjoint_inside l im one (y u 0 (end_in_full l im one)))) ;
 
 # ---- the self-adjoint extensions ----
@@ -333,7 +333,7 @@ Schema start_spectrum : InGraphResolvent E (startGraph E J u i) s :=
     (exists_intro (fn (w : Vec) => J (T (i \Scaling w))) (start_inverse V b t))) r) ((snd V) c)) (fst V)) ;
 Schema solution_not_zero (x : Vec) (e : x - c \Scaling J x = u) : Not (x = 0) :=
   (fn (z : x = 0) => (end_not_zero l im one) (eq_trans (eq_sym e) (eq_trans
-    (eq_map2 (r. t. r - t) z (eq_trans (eq_map (r. c \Scaling J r) z) (eq_trans (eq_map (r. c \Scaling r) (linear_at_zero (fst (fst l))))
+    (eq_map2 (r. t. r - t) z (eq_trans (eq_map (r. c \Scaling J r) z) (eq_trans (eq_map (r. c \Scaling r) (linear_keeps_zero (fst (fst l))))
     (scale_zero_vector c)))) nothing_removed))) ;
 Schema regrouped_solution (x p : Vec) (e : x - p = u) : x = p + u := (calc x = p + (x - p) by algebra = p + u by e) ;
 Schema solution_in_full (x : Vec) (e : x - c \Scaling J x = u) : (fullGraph E J u i) x (s \Scaling x) :=

@@ -14,7 +14,7 @@
 # - weighted_splits;
 # - weighted_along: P(r) commutes with each symmetric operator that commutes with V and with B.
 # [WHY] A weight B does not change the proof: r < s and y in the range of P(r) and in the kernel of P(s) give s <y, B y> <= <y, V y> <= r <y, B y>, so y = 0.
-# Premises: the existence needs excluded middle, completeness and unique choice, as P(r) x is a function of r and x.
+# Used: the existence needs excluded middle, completeness and unique choice, as P(r) x is a function of r and x.
 use "operator_sign.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;

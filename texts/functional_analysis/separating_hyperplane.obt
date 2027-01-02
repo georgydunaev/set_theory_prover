@@ -15,7 +15,7 @@
 #
 # [WHY] A - a is a convex set around 0 for a point a of A, and -a is not in it. So its Minkowski functional g has g (-a) >= 1, and the theorem of Hahn and Banach
 # gives L <= g with L (-a) = g (-a). Then L (x - a) < 1 <= L (-a) for x in A.
-# Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn) and uc (unique choice).
+# Used: excluded middle, complete (the law of the supremum), the lemma of Zorn and unique choice.
 use "seminorm_functionals.obt";
 use "vector_topology.obt";
 use "../common/excluded_middle.obt" ;

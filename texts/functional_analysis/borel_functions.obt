@@ -15,7 +15,7 @@
 # [WHY] A sigma-algebra is not needed: the class of the Borel functions is the smallest class with these two properties, and a theorem on all of them is proved by
 # showing that its functions form such a class. The operators f(A) are defined for the larger class IsBoundedMeasurable, because sums and products of its
 # functions are in it by the theorems on measurable functions.
-# Premises: excluded middle, the supremum law, countable choice for sequences of functions, unique choice for numbers.
+# Used: excluded middle, the supremum law, countable choice for sequences of functions, unique choice for numbers.
 use "bounded_real_functions.obt";
 use "../integration/l2_dense.obt";
 use "../integration/l2_limits.obt";

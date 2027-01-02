@@ -9,7 +9,7 @@
 #
 # [WHY] The notes assume that the spectrum is empty, show that the spectrum of the inverse of A is {0}, and use that the norm of a bounded self-adjoint operator is
 # the largest number of its spectrum. Here the spectral family gives it at once, because a number of the resolvent set is a gap (resolvent_gives_gap).
-# Premises: excluded middle, the supremum law, unique choice, a dense domain, and a scalar s with Im s not 0, as for the spectral family itself.
+# Used: excluded middle, the supremum law, unique choice, a dense domain, and a scalar s with Im s not 0, as for the spectral family itself.
 use "resolvent_and_projections.obt";
 use "../analysis/mean_value.obt";
 use "../common/excluded_middle.obt" ;

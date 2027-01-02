@@ -9,7 +9,7 @@
 #   ResolventNear s J e t   t - T has a bounded inverse, and each inverse of it is as near to J
 #
 # [WHY] J - A = J (M - L) A, and J has the bound 2 (b + 1) if |L - M| is small enough (nearby_map_growth of nearly_linear.obt); so no series is needed.
-# Premises: E is complete, em (excluded middle), complete (the law of the supremum), and uc (unique choice) to have the inverse as a function.
+# Used: E is complete, excluded middle, complete (the law of the supremum), and unique choice to have the inverse as a function.
 use "resolvent_set.obt";
 
 Section (K : OrderedField) ;

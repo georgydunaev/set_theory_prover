@@ -11,7 +11,7 @@
 # - growing_operators_converge: a growing sequence of symmetric operators on a Hilbert space with one bound c for all of them converges at each vector, and the
 #   limit has the same bound (limit_within). This is the step of the positive square root (operator_root.obt) and of the spectral theorem.
 # [WHY] formValue is half of Cross E x (T x) = 2 Re <x, T x>: so it is defined for each T, and no choice of a real number is needed.
-# Premises: the limits need excluded middle, unique choice for vectors, and a Hilbert space.
+# Used: the limits need excluded middle, unique choice for vectors, and a Hilbert space.
 use "symmetric_norm.obt";
 use "unbounded_selfadjoint.obt";
 use "../common/number_steps.obt" ;

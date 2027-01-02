@@ -11,7 +11,7 @@
 # [WHY] The notes get the dense domain from the smooth functions of compact support, by convolution. Here x is the solution of x - h x'' = g for a small h: the parabola of the
 # barrier shows that x is near g, by the maximum principle alone.
 # [WHY] The largest value comes from the space itself: the positive part of u, continued by 0, is an element of it, and its norm is a value.
-# Premises: excluded middle, the supremum law, countable choice, unique choice, and that the space is complete. That such a space exists is not proved here.
+# Used: excluded middle, the supremum law, countable choice, unique choice, and that the space is complete. That such a space exists is not proved here.
 use "endpoint_space.obt" ;
 
 # ---- the positive part ----

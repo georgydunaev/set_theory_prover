@@ -13,7 +13,7 @@
 # - calculus_on_spectrum: f = g on the spectrum of A gives Phi f = Phi g for the functional calculus Phi of A.
 #
 # [WHY] The set of the gaps is open, so it is a union of countably many small intervals. The intervals ]gridPoint n k - h(n), t] with IsPieceEnd n k t serve for this:
-# each is empty or has the projection 0, and each gap is in one of them if n is large. The number t is chosen, and not the interval, because the premises give choice for functions.
+# each is empty or has the projection 0, and each gap is in one of them if n is large. The number t is chosen, and not the interval, because choice is used here for functions.
 use "null_sets.obt";
 use "measure_operator.obt";
 use "constant_projections.obt";

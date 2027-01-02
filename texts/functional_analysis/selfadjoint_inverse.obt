@@ -13,7 +13,7 @@
 # - selfadjoint_resolvent_not_real: each s with Im s not 0 is in the resolvent set (InGraphResolvent) of T.
 #
 # Used for the spectrum of a multiplication operator: ../integration/l2_multiplier_spectrum.obt.
-# Premises: em (excluded middle), h (E is a HilbertSpace), and uc (unique choice) for the inverse as a function.
+# Used: excluded middle, h (E is a HilbertSpace), and unique choice for the inverse as a function.
 use "unbounded_selfadjoint.obt";
 use "vector_steps.obt" ;
 use "../common/unique_choice_axiom.obt" ;

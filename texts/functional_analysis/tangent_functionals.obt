@@ -16,7 +16,7 @@
 #
 # [WHY] The notes take functionals for x + A x / n and an accumulation point of them on the span of x and A x. Here the theorem of Hahn and Banach is used once,
 # with the sublinear q for the norm: L <= q and L y = q y >= 0 give L x = |x|, and l = |x| L.
-# Premises of the last three: excluded middle, the supremum law, Zorn's lemma and unique choice.
+# The last three use excluded middle, the supremum law, Zorn's lemma and unique choice.
 use "seminorm_functionals.obt";
 use "hille_yosida_converse.obt";
 use "../common/number_steps.obt" ;

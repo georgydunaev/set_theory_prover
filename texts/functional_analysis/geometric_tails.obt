@@ -8,7 +8,7 @@
 #
 # [WHY] The distance and twice the next step together do not grow: |u(n + j) - u(n)| + 2 c / 8^(n + j) <= 2 c / 8^n, by induction on j (tail_step). So no sum of
 # a series is needed.
-# Premises: em (excluded middle) and complete (the law of the supremum), only to make c / 8^n small.
+# Used: excluded middle and complete (the law of the supremum), only to make c / 8^n small.
 use "spectral_radius.obt";
 use "../common/excluded_middle.obt" ;
 

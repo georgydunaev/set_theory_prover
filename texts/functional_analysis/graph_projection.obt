@@ -13,7 +13,7 @@
 #
 # [WHY] The notes get T* T from Lemma 2.30 on J J*, for the inclusion J of the domain with the norm of the graph. The projection of (f, 0) onto the graph gives the
 # solution x of x + T* T x = f at once. The first two statements need no dense domain, because T* is a relation here.
-# Premises: a HilbertSpace; excluded middle, for the projection.
+# Used: a HilbertSpace; excluded middle, for the projection.
 use "pair_space.obt";
 use "essential_selfadjoint.obt";
 use "bounded_below_semigroup.obt";

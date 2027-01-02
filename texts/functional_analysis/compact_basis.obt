@@ -8,7 +8,7 @@
 # Proved:
 # - hilbert_schmidt: each compact symmetric T has l, v and B with IsSpectralSystem T l v (compact_sum.obt) and IsEigenBasis T l v B.
 #
-# [WHY] The countable part v is chosen by dependent choice in compact_sum.obt. The kernel of T may need an uncountable basis, so the lemma of Zorn is a premise here.
+# [WHY] The countable part v is chosen by dependent choice in compact_sum.obt. The kernel of T may need an uncountable basis, so the lemma of Zorn is used here.
 use "hilbert_basis.obt";
 use "splitting_sequence.obt";
 use "vector_steps.obt" ;

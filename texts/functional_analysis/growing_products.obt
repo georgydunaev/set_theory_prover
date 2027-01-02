@@ -16,7 +16,7 @@
 #
 # [WHY] The semigroups times their decays are contraction semigroups, so product_of_semigroups.obt gives the formula for them, and the decays cancel: d(t/n)^n = d(t).
 # The notes estimate the difference of the n-th powers for matrices by C/n; the way here needs no power series of e^A. The sign is that of time_family.obt: take -A and -B for A and B.
-# Premises: excluded middle, the supremum law, E is a Banach space, countable, unique and dependent choice.
+# Used: excluded middle, the supremum law, E is a Banach space, countable, unique and dependent choice.
 use "product_of_semigroups.obt" ;
 use "lumer_phillips.obt" ;
 use "growing_semigroup.obt" ;

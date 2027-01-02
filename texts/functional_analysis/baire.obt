@@ -18,7 +18,7 @@
 # norm_is_metric: |x - y| is such a distance, so the theorems hold in each Banach space.
 # Compared with the notes: the same theorems, for distances in any ordered field with suprema. Countable intersections of open sets (4.1.6) are in
 # g_delta.obt; Lemma 4.1.9 is not here.
-# Premises: em (excluded middle), complete (the law of the supremum), and dc (dependent choice for numbered pairs of a point and a radius).
+# Used: excluded middle, complete (the law of the supremum), and dependent choice for numbered pairs of a point and a radius.
 use "geometric_tails.obt";
 use "../common/dependent_choice.obt";
 use "../common/dependent_choice_axiom.obt" ;

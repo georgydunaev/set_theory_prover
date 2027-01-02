@@ -14,7 +14,7 @@
 #
 # [WHY] A functional L that is 0 on all x + A x has A' L = -L, so |L| <= |L + A' L| = 0. The norm of a functional is not formed: |L| <= |M| is said as
 # "each C with |M v| <= C |v| for all v is such a number for L", so no supremum has to exist and the dual space is not needed.
-# Premises: those of lumer_phillips.obt, and Zorn's lemma and unique choice for the functionals.
+# Used: those of lumer_phillips.obt, and Zorn's lemma and unique choice for the functionals.
 use "lumer_phillips.obt" ;
 use "functionals.obt" ;
 use "closed_operator.obt" ;

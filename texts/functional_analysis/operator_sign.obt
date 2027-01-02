@@ -14,7 +14,7 @@
 # - part_invariant, projection_commutes: a symmetric operator that commutes with X maps the part into itself, and commutes with the projection onto it.
 # Example: X(x1, x2) = (2 x1, -3 x2) on R^2: |X|(x1, x2) = (2 x1, 3 x2), and the part is the second axis.
 # [WHY] The part is defined with "there is a modulus", so it is a set for each X and no modulus has to be chosen.
-# Premises: only the modulus needs excluded middle, completeness and unique choice.
+# Used: only the modulus needs excluded middle, completeness and unique choice.
 use "operator_root.obt";
 use "closed_subspace_order.obt";
 use "vector_steps.obt" ;

@@ -14,7 +14,7 @@
 # turn T x to a real number by a factor of absolute value 1. Here the factor is the conjugate z of T x: T(z x) = |T x|^2 is real, and |z x| = |T x| |x|, so
 # |T x|^4 <= B^2 |T x|^2 |x|^2 (bound_of_real_bound). No square root is needed.
 # Compared with the notes: the same theorems, for the complex numbers as pairs over an ordered field with suprema.
-# Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn), and uc (unique choice).
+# Used: excluded middle, complete (the law of the supremum), the lemma of Zorn, and unique choice.
 use "functionals.obt";
 use "complex_normed_space.obt";
 use "complex_numbers.obt";

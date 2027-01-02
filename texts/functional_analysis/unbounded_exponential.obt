@@ -15,7 +15,7 @@
 #
 # [WHY] On a window everything follows from the bounded case. Outside of it |V(h) x - x| <= h |A x| is enough (whole_exponential_start_near), so no estimate of
 # e^(i h r) - 1 - i h r at large r is needed. The generator of V is symmetric and extends A, so it is A, as A is self-adjoint.
-# Premises: a Hilbert space with a scalar i, excluded middle, unique choice, and functions Co and Si, which exist by cosine_sine_exist (cosine_sine.obt).
+# Used: a Hilbert space with a scalar i, excluded middle, unique choice, and functions Co and Si, which exist by cosine_sine_exist (cosine_sine.obt).
 use "bounded_functions.obt";
 use "unitary_exponential.obt";
 use "vector_steps.obt" ;

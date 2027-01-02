@@ -12,8 +12,8 @@
 # - generated_has_steps, generated_domain_dense: the converse, and hille_yosida_both: both directions in one statement.
 #
 # [WHY] With the fixed point no limit of vectors in the domain is needed, so it is not used that the graph of A is closed.
-# Premises: E is complete, em (excluded middle), complete (the law of the supremum), cc (countable choice, for the integral of a continuous curve) and
-# uc (unique choice).
+# Used: E is complete, excluded middle, complete (the law of the supremum), countable choice, for the integral of a continuous curve and
+# unique choice.
 use "generator_resolvents.obt";
 use "hille_yosida.obt";
 use "../common/number_steps.obt" ;
@@ -497,7 +497,7 @@ open normed_signs K ;
 
 # ---- the theorem ----
 
-# [WHY] Only one form of unique choice is a premise, the one of hille_yosida.obt; the two that are used above follow from it.
+# [WHY] Only one form of unique choice is used directly, the one of hille_yosida.obt; the two that are used above follow from it.
 Schema choice_for_numbers : UniqueChoice Scalar (Vec E) :=
   (fn (R : (Pi (t : Scalar) -> (Pi (y : Vec E) -> prop))) (h : (Forall (t : Scalar) -> (Exists (y : Vec E) * Both ((R t) y) (Forall (z : Vec E) (k : (R t) z) -> z =_E y)))) =>
     (exists_elim

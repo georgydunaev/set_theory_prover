@@ -28,7 +28,7 @@ Schema real_scales_combine (r s : Real) (x : Vec) : complex r \Scaling (complex 
   (eq_trans Vec (complex r \Scaling (complex s \Scaling x)) ((complex r *_C complex s) \Scaling x) (complex (r *_R s) \Scaling x)
     (scale_product E (complex r) (complex s) x)
     (eq_map Complex Vec (z. z \Scaling x) (complex r *_C complex s) (complex (r *_R s)) (eq_sym Complex (complex (r *_R s)) (complex r *_C complex s) (creal_mul E r s)))) ;
-Schema linear_at_zero (T : Operator E) (l : IsLinearOperator E T) : T 0 = 0 := (group_hom_zero (vectors E) (vectors E) (v. T v) (v. w. (fst l) v w)) ;
+Schema linear_keeps_zero (T : Operator E) (l : IsLinearOperator E T) : T 0 = 0 := (group_hom_zero (vectors E) (vectors E) (v. T v) (v. w. (fst l) v w)) ;
 
 # ---- sums and differences ----
 

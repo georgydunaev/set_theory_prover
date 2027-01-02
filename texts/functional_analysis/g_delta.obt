@@ -12,7 +12,7 @@
 #
 # [WHY] The sets O(n, m), one sequence for each n, are put into one sequence by the walk through all pairs of natural numbers in ../topology/countable_basis.obt.
 # Compared with the notes: only the subject of 4.1.6 is recorded in this repository, not its wording, so the statement here may differ from it.
-# Premises: those of baire.obt, and cc (countable choice) to take the open sets O(n, m) for all n at once.
+# Used: those of baire.obt, and countable choice to take the open sets O(n, m) for all n at once.
 use "baire.obt";
 use "../topology/countable_basis.obt";
 use "../common/countable_choice_axiom.obt" ;

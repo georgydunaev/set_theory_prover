@@ -7,7 +7,7 @@
 # Proved:
 # - smooth_span_dense: the span of the classes of smooth functions of compact support is dense in L^2 of the line;
 # - position_momentum_in_l2: on this span P and Q are essentially self-adjoint and P Q - Q P = - i, and e^(itP), e^(itQ) have the Weyl relation.
-# Premises: excluded middle, the supremum law, the choice principles that the parts need, an integral on the line that does not change with translations (line_integral.obt has one), and functions Co and Si with the laws of cosine and
+# Used: excluded middle, the supremum law, the choice principles that the parts need, an integral on the line that does not change with translations (line_integral.obt has one), and functions Co and Si with the laws of cosine and
 # sine, which exist (cosine_sine_exist, ../analysis/cosine_sine.obt).
 use "momentum_slope_l2.obt" ;
 use "position_momentum.obt" ;

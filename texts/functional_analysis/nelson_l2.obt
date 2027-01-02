@@ -7,7 +7,7 @@
 #   example_from_laws    they exist in each space of functions on the plane that has the laws of plane_example.obt
 #   nelson_in_plane_space     L^2 of the plane has them, for each translation invariant integral on the plane with an area law (IsPlaneArea, plane_l2.obt)
 #   nelson_in_l2         the same for the integral over x and y, with an integral J on the line.
-# Premises of nelson_in_l2: excluded middle, the supremum law, the choice principles that the parts need, and a number i with i^2 = -1 that is not real
+# nelson_in_l2 uses excluded middle, the supremum law, the choice principles that the parts need, and a number i with i^2 = -1 that is not real
 #
 # [WHY] The notes take a surface with two sheets over the plane. Only the functions that change their sign between the sheets matter, and these are the
 # functions on the plane, with a sign that changes on a half line; G puts this sign into V.

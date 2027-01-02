@@ -15,7 +15,7 @@
 # - compact_spectrum_eigenvalue: each s ≠ 0 in the spectrum is an eigenvalue.
 #
 # [WHY] The first statement speaks of sequences, not of dimensions: one statement covers both the limit points and the multiplicity.
-# Premises: excluded middle and the supremum law; the last theorem also needs that E is a HilbertSpace, and unique choice for the inverse as a function.
+# Used: excluded middle and the supremum law; the last theorem also needs that E is a HilbertSpace, and unique choice for the inverse as a function.
 use "orthonormal_sequences.obt";
 use "compact_eigenvalue.obt";
 use "selfadjoint_spectrum.obt";

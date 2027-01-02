@@ -13,7 +13,7 @@
 # [WHY] A functional L that is 0 on all f(n) is 0: if |L - F(n)| <= e, then |F(n) f(n)| = |L f(n) - F(n) f(n)| <= e, so |F(n)| <= 2 e and |L| <= 3 e.
 # Compared with the notes: that 5.2.7 states this is a guess, as only its number is recorded in this repository. The conclusion speaks of a dense span; the
 # combinations with rational coefficients, which are countably many and dense as well, are not formed here.
-# Premises: those of functionals.obt (em, complete, zorn, uc), and cc (countable choice) to choose the f(n).
+# Used: those of functionals.obt (excluded middle, the supremum law, Zorn, unique choice), and countable choice to choose the f(n).
 use "functionals.obt";
 use "operator_norm.obt";
 use "../analysis/mean_value.obt";

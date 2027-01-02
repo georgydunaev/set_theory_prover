@@ -5,7 +5,7 @@
 # [WHY] The relation T x = y is a closed linear subspace of the pairs. Read from F to E, each x of E occurs in it, so small_preimages of open_mapping.obt gives
 # |T x| <= D |x|. The notes instead make E a Banach space with the norm |x| + |T x| (Lemma 4.4.7); this is not needed here.
 # Compared with the notes: the same theorem, for T defined on the whole space, as in the notes. bounded_is_closed is the converse of Remark 4.4.3.
-# Premises: em (excluded middle), complete (the law of the supremum), A and B (both spaces are complete), and dc (dependent choice for numbered pairs).
+# Used: excluded middle, complete (the law of the supremum), A and B (both spaces are complete), and dependent choice for numbered pairs.
 use "open_mapping.obt";
 
 Section (K : OrderedField) (E : (NormedSpace K)) (F : (NormedSpace K)) ;

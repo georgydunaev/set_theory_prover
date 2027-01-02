@@ -12,7 +12,7 @@
 # - point_values_pair: the functions on X and the span of the point evaluations are a dual pair (Example 3.24 (c)).
 #
 # [WHY] The spaces are given by their elements and values, not built as types, because functions with the same values are not the same term here.
-# Premises: excluded middle; for the first example also the supremum law, Zorn's lemma and unique choice, for the theorem of Hahn and Banach.
+# Used: excluded middle; for the first example also the supremum law, Zorn's lemma and unique choice, for the theorem of Hahn and Banach.
 use "dual_pairs.obt" ;
 use "../common/excluded_middle.obt" ;
 

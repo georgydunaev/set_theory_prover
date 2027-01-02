@@ -13,7 +13,7 @@
 # value d at w. For U = {0} and d = |w| this is Corollary 5.2.1.
 # Compared with the notes: only real scalars; the complex ones are in complex_functionals.obt. In 5.2.1 the bound is |L x| <= |x| with L w = |w|, which gives |L| = 1 for w different from 0; the maximum of
 # Corollary 5.2.2 is attained there. In 5.2.4 "U is closed" is used as: a ball around w has no vector of U.
-# Premises: those of hahn_banach.obt, that is em, complete, zorn and uc.
+# Used: those of hahn_banach.obt, that is excluded middle, the supremum law, the lemma of Zorn and unique choice.
 use "hahn_banach.obt";
 use "bounded_continuous.obt";
 use "operators_complete.obt";

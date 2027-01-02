@@ -15,7 +15,7 @@
 #
 # [WHY] No covering and no sequence: "[s, s'] has a common bound" is a transitive relation, so interval_chain (mean_value.obt) gives an interval from bounds
 # near its points. Twice this gives the square. For the disc, P C t s says "if (t, s) is in the disc": near a point outside it, nothing has to be shown.
-# Premises: em (excluded middle) and complete (the law of the supremum). E need not be complete.
+# Used: excluded middle and complete (the law of the supremum). E need not be complete.
 use "nearby_inverse.obt";
 use "../common/number_steps.obt" ;
 use "../common/excluded_middle.obt" ;

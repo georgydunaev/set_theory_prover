@@ -12,7 +12,7 @@
 # - family_below_zero, family_above_one: if |<x, T x>| <= c |x|^2, then P(r) = 0 for r < -c and P(r) = 1 for c < r.
 # That T is the integral of r with respect to P(r) is in spectral_sums.obt.
 # [WHY] P(r) is the family of the pair T and B = 1 in spectral_parts.obt, so the work is done there.
-# Premises: the existence needs excluded middle, completeness and unique choice, as P(r) x is a function of r and x.
+# Used: the existence needs excluded middle, completeness and unique choice, as P(r) x is a function of r and x.
 use "spectral_parts.obt";
 
 Section (E : InnerProductSpace) ;

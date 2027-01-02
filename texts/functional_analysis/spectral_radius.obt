@@ -15,7 +15,7 @@
 # |T^n x| <= G t^n |x| for all n (powers_grow), and G t^n <= q^n for large n. The notes divide n by p with a remainder instead.
 # Compared with the notes: Definition 6.2.4 and Corollary 6.2.3 (the limit exists and is the infimum, by the lemma of Fekete). Lemma 6.2.5 (r <= |T|) is
 # spectral_radius_below_bound. E need not be complete and T need not be linear here.
-# Premises: em (excluded middle) and complete (the law of the supremum). No choice is used.
+# Used: excluded middle and complete (the law of the supremum). No choice is used.
 use "operator_norm.obt";
 use "../analysis/contraction.obt";
 use "../common/excluded_middle.obt" ;

@@ -4,7 +4,7 @@
 #   space_for_hilbert         each space with these equations is a HilbertSpace, if the elements are complete for sequences up to E (IsCompleteUpTo)
 #   hilbert_for_exists        there is such a Hilbert space
 #
-# Premises: excluded middle; countable choice for D (cc), and in space_for_hilbert for the vectors (cv); the supremum law of the real numbers of Z.
+# Used: excluded middle; countable choice for D, and in space_for_hilbert for the vectors (cv); the supremum law of the real numbers of Z.
 use "space_of_classes.obt";
 use "class_space_complete.obt";
 use "../common/countable_choice_axiom.obt" ;

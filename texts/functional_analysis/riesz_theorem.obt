@@ -5,7 +5,7 @@
 # to the kernel of f as a premise (UnitNormal); here the projection theorem gives this vector.
 #
 # [WHY] The proof is that of the notes: if f is not 0, then z = x - u, with u the part of some x in the kernel, is orthogonal
-# to the kernel and f z is not 0. Excluded middle is a parameter, for "f is 0 or f x is not 0 for some x" and for the
+# to the kernel and f z is not 0. Excluded middle is used for "f is 0 or f x is not 0 for some x" and for the
 # projection theorem. No choice is used. riesz_closed_kernel needs only that the kernel of f is closed.
 # - f is bounded: |f x|^2 <= c |x|^2 for all x with a number c >= 0 (FunctionalBoundedBy). That |f| = |y| says: c = |y|^2 is such a
 #   number, and it is the least one.

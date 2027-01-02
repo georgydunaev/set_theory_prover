@@ -12,7 +12,7 @@
 #
 # [WHY] The curve T(a - t) v(t) has the slope 0, so it is constant. The notes show this with the product rule and functionals (theorem of Hahn and Banach). Here the
 # difference T(a - q) (v(q) - T(q - p) v(p)) is estimated: v and the semigroup move v(p) by the same vector, up to a small part of q - p.
-# Premises: excluded middle and the supremum law. E need not be complete.
+# Used: excluded middle and the supremum law. E need not be complete.
 use "semigroup_integrals.obt" ;
 use "generator_resolvents.obt" ;
 use "../common/number_steps.obt" ;

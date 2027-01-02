@@ -10,7 +10,7 @@
 # - essentially_selfadjoint_iff: T is essentially self-adjoint exactly if T** = T*.
 #
 # [WHY] No dense domain is needed, because T* is a relation here.
-# Premises: excluded middle and a HilbertSpace where T** is compared with the closure of T.
+# Used: excluded middle and a HilbertSpace where T** is compared with the closure of T.
 use "graph_projection.obt";
 
 Section (E : InnerProductSpace) ;

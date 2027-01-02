@@ -15,7 +15,7 @@
 #
 # [WHY] The formula for the resolvent is integral_of_value for the semigroup e^(-(w + m) t) T(t): its generator is A + w + m, so the integral of its values at x over [0, t] is
 # v minus its value at v, and that value tends to 0. No integral over an infinite interval has to be shown to exist.
-# Premises: excluded middle and the supremum law; for the existence of integrals also completeness of E, countable choice and unique choice.
+# Used: excluded middle and the supremum law; for the existence of integrals also completeness of E, countable choice and unique choice.
 use "growth_bound.obt" ;
 use "general_semigroup_laws.obt" ;
 use "hille_yosida_converse.obt" ;

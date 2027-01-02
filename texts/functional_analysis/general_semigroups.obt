@@ -13,7 +13,7 @@
 # directions. That A is closed is not a premise: it follows from the inverses.
 # Compared with the notes: w >= 0. A bound with w < 0 is also one with w = 0, so no semigroup is left out, but the better bound is not kept.
 # The integral 2.62 ii) is in semigroup_integrals.obt.
-# Premises: those of hille_yosida_converse.obt, and unique choice for the norm.
+# Used: those of hille_yosida_converse.obt, and unique choice for the norm.
 use "power_bounded_steps.obt" ;
 use "growing_semigroup.obt" ;
 

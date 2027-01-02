@@ -21,7 +21,7 @@
 # [WHY] The books take the exponential series of the bounded operators A J(h), or an integral of the resolvent. With t halved again and again neither is
 # needed: each of the four estimates is an induction on k with one step, and no power of an operator is counted.
 # [WHY] J(0) = 1 is part of the definition, so that the times t >= 0 need no case t = 0 in the later statements.
-# Premises: none besides the field; excluded middle, completeness and choice come in hille_yosida.obt.
+# Used: nothing besides the field; excluded middle, completeness and choice come in hille_yosida.obt.
 use "time_family.obt";
 use "spectral_radius.obt";
 use "../analysis/map_pair.obt";

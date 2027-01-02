@@ -14,7 +14,7 @@
 # - uniform_seminorm_bound: seminorms R j that are continuous and bounded in each point (R j x <= b for all j, where b depends on x) are all below one
 #   multiple C s of a finite sum s of the family;
 # - uniform_map_bound: the same for continuous linear maps T j into a space with a seminorm q, with q (T j x) for R j x (Theorem 3.31).
-# Premises of the last two: excluded middle, the supremum law and dependent choice.
+# The last two use excluded middle, the supremum law and dependent choice.
 use "../common/later_numbers.obt";
 use "countable_seminorms.obt";
 use "continuous_seminorms.obt";

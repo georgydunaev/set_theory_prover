@@ -9,7 +9,7 @@
 # - function_space_complete: E is complete, if L is uniformly closed;
 # - vanishing_space_exists: there is such a space for each F whose bounded sets have cluster points, such as R^n, and each Z.
 #
-# Premises: excluded middle, the supremum law, EqualityPremises and unique choice (as in function_space.obt), and unique choice for the limit function.
+# Used: excluded middle, the supremum law, EqualityPremises and unique choice (as in function_space.obt), and unique choice for the limit function.
 use "vanishing_functions.obt" ;
 use "supremum_space.obt" ;
 use "../analysis/complete_spaces.obt" ;

@@ -15,7 +15,7 @@
 #
 # [WHY] The usual proof compares A and B with the set of the pairs (a, n), by the theorem of Cantor and Bernstein and the arithmetic of infinite cardinal numbers.
 # Here A and B are cut into countable parts that match by countable_bases.obt, and Zorn's lemma joins the matchings of the parts.
-# Premises: excluded middle, countable and dependent choice, Zorn's lemma for relations, a HilbertSpace.
+# Used: excluded middle, countable and dependent choice, Zorn's lemma for relations, a HilbertSpace.
 use "countable_partners.obt" ;
 use "countable_bases.obt" ;
 use "vector_steps.obt" ;

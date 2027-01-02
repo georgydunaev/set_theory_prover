@@ -9,7 +9,7 @@
 # class_space.obt puts the group of the classes in the place of G.
 #
 # [WHY] <x, y> is given by a relation and not by a function, since an integral is one: "the integral of f is J". A function on the classes is found
-# from it by the principle of unique choice (UniqueChoice), a premise: each pair of classes has exactly one value.
+# from it by the principle of unique choice (unique_choice_axiom.obt): each pair of classes has exactly one value.
 # [WHY] The theorems speak of an abstract group G and not of the classes themselves. So the checker never unfolds the classes.
 use "class_group.obt";
 use "inner_product_space.obt";

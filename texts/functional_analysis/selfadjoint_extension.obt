@@ -15,7 +15,7 @@
 # [WHY] The deficiency indices of the notes are the cardinalities of orthonormal bases of the two spaces. They are equal exactly if an isometry of one space onto the
 # other exists. That needs bases, so the axiom of choice, and is not proved here; the theorem is stated with the isometry. W is a relation, so no choice is needed.
 # The extension is written down at once instead of through the operator V of the notes on the whole space, and T need not have a dense domain.
-# Premises: excluded middle and a HilbertSpace; Im s ≠ 0 is written for s and for conj(s), because conj(conj(s)) = s is no law here.
+# Used: excluded middle and a HilbertSpace; Im s ≠ 0 is written for s and for conj(s), because conj(conj(s)) = s is no law here.
 use "essential_selfadjoint.obt";
 use "vector_steps.obt" ;
 

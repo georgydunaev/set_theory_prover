@@ -23,7 +23,7 @@
 # [WHY] The theorem does not need that E is complete, because the solutions in 1 and 2 come from the inverses of s - T; so it holds for each Banach space E.
 # Compared with the notes: this is "non-empty" in Theorem 6.1.8. The notes prove it with the theorem of Liouville and Corollary 5.2.2 of the theorem of
 # Hahn and Banach, and assume that the space is complete. That the vector different from 0 and the complex scalars are needed: Remarks 6.1.7 and 6.1.11.
-# Premises: em (excluded middle), complete (the law of the supremum for the real scalars), and ii: the scalars have a number i with i i = -1. Without i the
+# Used: excluded middle, complete (the law of the supremum for the real scalars), and ii: the scalars have a number i with i i = -1. Without i the
 # scalars can be real, and then the theorem is false (a quarter turn of the plane). No choice is used.
 use "resolvent_set.obt";
 use "uniform_lower_bound.obt";

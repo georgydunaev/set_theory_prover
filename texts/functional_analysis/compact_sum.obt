@@ -12,7 +12,7 @@
 # - kernel_of_sum: then T x = 0 exactly if x is orthogonal to all v(n).
 #
 # [WHY] The pairs (l(n), v(n)) are chosen one after the other: a top pair of T (compact_deflation.obt), then one of T without its part along v(0), and so on. So
-# dependent choice is a premise, but not Zorn's lemma, and E need not be complete. If there are only m eigenvalues other than 0, then v(n) = 0 and l(n) = 0 for n >= m.
+# dependent choice is used, but not Zorn's lemma, and E need not be complete. If there are only m eigenvalues other than 0, then v(n) = 0 and l(n) = 0 for n >= m.
 # In compact_basis.obt the v(n) are completed by an orthonormal basis of the kernel.
 use "compact_deflation.obt";
 use "../common/dependent_choice.obt";

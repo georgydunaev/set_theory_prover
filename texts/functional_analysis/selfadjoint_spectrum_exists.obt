@@ -22,8 +22,8 @@
 # - Bounds are squared, as in selfadjoint_spectrum.obt; so |T| <= m is |T x|^2 <= m^2 |x|^2.
 # - The operator norm of operator_norm.obt is for normed spaces, and symmetric_norm.obt needs inner_product_normed.obt, which defines names of
 #   bounded_form.obt again. So neither can be used with selfadjoint_spectrum.obt, and HasOperatorNorm is defined here.
-# Premises: em (excluded middle), h (E is a HilbertSpace; it contains the supremum law, used for the infimum of the bounds and its square root),
-# uc (UniqueChoice, as an inverse is a function; from selfadjoint_resolvent_by_bound); T is linear, bounded and self-adjoint; and z != 0 is a vector:
+# Used: excluded middle, h (E is a HilbertSpace; it contains the supremum law, used for the infimum of the bounds and its square root),
+# unique choice, as an inverse is a function; from selfadjoint_resolvent_by_bound; T is linear, bounded and self-adjoint; and z != 0 is a vector:
 # for E = {0} the spectrum is empty (trivial_space_inverse). bounded_has_norm needs only em, the supremum law and a bound of T.
 use "selfadjoint_spectrum.obt";
 use "../common/excluded_middle.obt" ;

@@ -17,7 +17,7 @@
 #
 # [WHY] "Finite dimension" is said as HasNoOrthonormalSequence (constant_projections.obt, where the reason is given). The notes take the projection of the open set
 # ]a - e, a + e[; here it is ]a - e, a + e], which contains it and is contained in the one for a larger e, so the parts are the same.
-# Premises: excluded middle, a HilbertSpace, UniqueChoice for the resolvents, dependent choice, and a dense domain.
+# Used: excluded middle, a HilbertSpace, unique choice for the resolvents, dependent choice, and a dense domain.
 use "constant_projections.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;

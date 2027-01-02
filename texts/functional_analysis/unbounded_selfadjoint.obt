@@ -24,7 +24,7 @@
 # [WHY] An operator is its graph, as in closed_operator.obt, so T* needs no choice of a value and exists without a dense domain; it is then a relation with
 # several values. GraphIsClosed speaks of near pairs and not of sequences, so it needs no countable choice; closed_operator.obt uses sequences.
 # [WHY] As in selfadjoint_spectrum.obt all bounds are squared, and the condition on s is that |s - conj(s)|^2 is not 0, as a ComplexField has no imaginary part.
-# Premises, only for selfadjoint_shift_onto and selfadjoint_shift_inverse: em (excluded middle) and h (E is a HilbertSpace); uc (unique choice) for the
+# Used, only for selfadjoint_shift_onto and selfadjoint_shift_inverse: excluded middle and h (E is a HilbertSpace); unique choice for the
 # inverse as a function.
 use "selfadjoint_spectrum.obt";
 use "vector_steps.obt" ;

@@ -20,7 +20,7 @@
 # so T(h) d is about (1 + h) d, and |T(h) d| <= |d| leaves only d = 0 (slope_in_graph).
 # Compared with the books: they write the generator as -A and ask |(s + A)^(-1)| <= 1/s for all s > 0; with h = 1/s this is the bound of J(h).
 # The converse, that the generator of a contraction semigroup has these resolvents, is in hille_yosida_converse.obt.
-# Premises: E is complete, em (excluded middle), complete (the law of the supremum), and uc (unique choice, as T(t) x is a function of t and x).
+# Used: E is complete, excluded middle, complete (the law of the supremum), and unique choice, as T(t) x is a function of t and x.
 use "resolvent_steps.obt";
 use "dense_convergence.obt";
 use "geometric_tails.obt";

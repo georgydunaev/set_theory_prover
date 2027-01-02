@@ -21,7 +21,7 @@
 # [WHY] The squared bounds are those of the other files here. |B u| <= a |A u| + b |u| gives them with (1 + e) a^2 < 1 in place of a, where 2 e = 1 - a.
 # [WHY] For real scalars there is no imaginary s, and selfadjoint_from_shifts has nothing to say.
 # That A + B is bounded from below if A is: kato_rellich_below.obt.
-# Premises: em (excluded middle), h (E is a HilbertSpace), im (ManyImaginary E; many_imaginary.obt proves it for the complex numbers).
+# Used: excluded middle, h (E is a HilbertSpace), im (ManyImaginary E; many_imaginary.obt proves it for the complex numbers).
 use "near_identity.obt";
 use "unbounded_selfadjoint.obt";
 use "vector_steps.obt" ;

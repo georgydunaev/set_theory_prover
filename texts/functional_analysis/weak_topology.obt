@@ -12,7 +12,7 @@
 # - weakly_continuous_bounded, bounded_weakly_continuous: a linear functional is continuous for the weak topology exactly if it is bounded;
 # - norm_family_opens, norm_opens_family: the locally convex topology of the one seminorm |x| is that of the norm, so normed spaces are an example.
 #
-# Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn) and uc (unique choice) for weak_hausdorff.
+# Used: excluded middle, complete (the law of the supremum), the lemma of Zorn and unique choice for weak_hausdorff.
 # Compared with E. Rosenberger, Functional Analysis 2 (lecture notes, University of Potsdam, Summer Term 2020): Example 3.4 (vii) and (viii).
 use "functional_span.obt";
 use "functionals.obt";

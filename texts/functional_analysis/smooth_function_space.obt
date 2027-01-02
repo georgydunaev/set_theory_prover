@@ -15,7 +15,7 @@
 #
 # [WHY] For k <= n the numbers p n take the place of the numbers sup |t^i g k t|: each is below a multiple of one of the others, so both give the same topology (this comparison is not proved here), and
 # the p n are a sequence, as Fréchet spaces need. The space is given by laws, because functions with the same values are not the same term here.
-# Premises: excluded middle, the supremum law, and unique choice for the limit function.
+# Used: excluded middle, the supremum law, and unique choice for the limit function.
 use "nets_of_numbers.obt" ;
 use "curve_integral.obt" ;
 use "seminorm_from_bounds.obt" ;

@@ -11,7 +11,7 @@
 # - minkowski_exists, minkowski_unique: there is exactly one such g;
 # - minkowski_sublinear: g is sublinear; minkowski_seminorm: if U is balanced, g is a seminorm;
 # - below_one_inside, inside_below_one: g x < 1 exactly for the x in U, if U reaches further.
-# Premises: only minkowski_exists needs excluded middle, the supremum law and unique choice, as g is a function.
+# Used: only minkowski_exists needs excluded middle, the supremum law and unique choice, as g is a function.
 use "seminorm_family.obt";
 use "real_estimates.obt";
 use "../common/number_steps.obt" ;

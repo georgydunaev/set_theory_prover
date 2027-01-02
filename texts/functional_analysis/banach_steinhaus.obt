@@ -6,7 +6,7 @@
 # [WHY] For each x the numbers |T(n) x| have a bound: |S x| + 1 from some n on, and the finitely many before it are added one by one (all_values_bounded). So the
 # principle of uniform boundedness gives one bound C of all T(n), and |S x| <= C |x| in the limit.
 # Compared with the notes: the same theorem. They write y(x) for S x and define S by it; here S is given with the premise that S x is the limit.
-# Premises: em (excluded middle), complete (the law of the supremum), B (E is complete), and cc (countable choice for pairs of an index and a vector).
+# Used: excluded middle, complete (the law of the supremum), B (E is complete), and countable choice for pairs of an index and a vector.
 use "uniform_boundedness.obt";
 use "operators_complete.obt";
 

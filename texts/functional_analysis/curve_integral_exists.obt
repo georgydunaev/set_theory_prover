@@ -9,7 +9,7 @@
 # Idea: near a point r the curve t -> t u(r) has these means with an error e. Two such curves glue to one, with the same error, so a real induction gives one on all of
 # [a, b] (means_exist). For the errors 1/8^n these curves converge, and the limit is a primitive.
 # [WHY] HasMeans speaks of all vectors w and not of u(p), so gluing makes no new error, and no division of [a, b] into small parts is needed.
-# Premises: em (excluded middle), complete (the law of the supremum), cc (countable choice, for the sequence of curves) and uc (unique choice, for the limit as a function).
+# Used: excluded middle, complete (the law of the supremum), countable choice, for the sequence of curves and unique choice, for the limit as a function.
 use "curve_integral.obt";
 use "geometric_tails.obt";
 use "closed_operator.obt";

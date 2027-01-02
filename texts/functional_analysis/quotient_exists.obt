@@ -11,7 +11,7 @@
 # - quotient_exists: some normed space Q with a map p is the quotient of E by U.
 #
 # [WHY] The laws of the norm are proved for any V, m and p with IsCosetMap, because the checker takes many steps each time it meets a class itself.
-# Premises: h (EqualityPremises, for the classes), un (unique choice, for the norm as a function), em and complete (for the infimum).
+# Used: h (EqualityPremises, for the classes), un (unique choice, for the norm as a function), excluded middle and complete (for the infimum).
 use "quotient_space.obt";
 use "class_group.obt";
 use "functionals.obt";

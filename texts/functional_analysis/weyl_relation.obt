@@ -12,7 +12,7 @@
 #
 # [WHY] The notes derive the corollary from the theorem of von Neumann, which they do not prove. Here the relation is differentiated, first in t and then in s, and the generator is closed.
 # The dense domain that P and Q keep, and on which both are essentially self-adjoint, is in weyl_corollary.obt. Not proved: the theorem of von Neumann.
-# Premises: excluded middle, the supremum law, a complete space, countable choice and unique choice.
+# Used: excluded middle, the supremum law, a complete space, countable choice and unique choice.
 use "weyl_law.obt" ;
 use "closed_generator.obt" ;
 use "unitary_exponential.obt" ;

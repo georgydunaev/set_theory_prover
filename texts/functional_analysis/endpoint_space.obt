@@ -13,7 +13,7 @@
 # - minus_second_onto: x + h A x = w has a solution x for some h > 0 and each w.
 #
 # [WHY] The functions are continued by 0, so that they are functions on the whole line and the laws of supremum_space.obt hold as they stand.
-# Premises: excluded middle, the supremum law, countable choice and unique choice.
+# Used: excluded middle, the supremum law, countable choice and unique choice.
 use "supremum_space.obt" ;
 use "continuous_curve.obt" ;
 use "lumer_phillips.obt" ;

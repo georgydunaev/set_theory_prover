@@ -11,7 +11,7 @@
 # - interval_heat_on_space: x -> x'' generates a contraction semigroup on it.
 #
 # [WHY] A function u on [0, 1] with u(0) = u(1) = 0 is continued by t -> u(the point of [0, 1] nearest to t), so no definition by cases is needed.
-# Premises: excluded middle, the supremum law, EqualityPremises, unique choice, and countable choice for the semigroup.
+# Used: excluded middle, the supremum law, EqualityPremises, unique choice, and countable choice for the semigroup.
 use "function_space_complete.obt" ;
 use "boundary_value_problem.obt" ;
 use "../analysis/linear_transport.obt" ;

@@ -57,10 +57,10 @@ Schema exchanges_added (v w : Vec) (a : Ex v) (b : Ex w) : Ex (v + w) :=
       (smaller_above Reals d c 0_R (fst k) (fst l))) b) a) ;
 Schema exchanges_zero : Ex 0 :=
   (exchanges_from E n nq W gW G r 0 1_R (fzero_lt_one Reals) (fn (h : Real) (h0 : 0_R <=_R h) (i : h <=_R 1_R) => eq_trans Vec ((W h) (G 0)) ((W h) 0)
-    (G ((W h) 0)) (eq_map Vec Vec (v. (W h) v) (G 0) 0 (linear_at_zero E G (fst r)))
-    (eq_trans Vec ((W h) 0) 0 (G ((W h) 0)) (linear_at_zero E (W h) ((fst gW) h))
-      (eq_sym Vec (G ((W h) 0)) 0 (eq_trans Vec (G ((W h) 0)) (G 0) 0 (eq_map Vec Vec (v. G v) ((W h) 0) 0 (linear_at_zero E (W h) ((fst gW) h)))
-      (linear_at_zero E G (fst r))))))) ;
+    (G ((W h) 0)) (eq_map Vec Vec (v. (W h) v) (G 0) 0 (linear_keeps_zero E G (fst r)))
+    (eq_trans Vec ((W h) 0) 0 (G ((W h) 0)) (linear_keeps_zero E (W h) ((fst gW) h))
+      (eq_sym Vec (G ((W h) 0)) 0 (eq_trans Vec (G ((W h) 0)) (G 0) 0 (eq_map Vec Vec (v. G v) ((W h) 0) 0 (linear_keeps_zero E (W h) ((fst gW) h)))
+      (linear_keeps_zero E G (fst r))))))) ;
 Schema exchanges_domain : IsLinearDomain E (v. Ex v) :=
   (both (Forall (x y : Vec) (a : Ex x) (b : Ex y) -> Ex (x + y)) (Forall (c : Complex) (x : Vec) (a : Ex x) -> Ex (c \Scaling x))
     (fn (x y : Vec) (a : Ex x) (b : Ex y) => exchanges_added E n nq W gW G r x y a b)

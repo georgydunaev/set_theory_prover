@@ -15,7 +15,7 @@
 # |T(i_n) x| >= r_n |T(i_n) v_n| / 2 >= 1 / (2 r_n), which has no bound.
 # [WHY] A term cannot be defined by cases of an order. pickLarger computes the choice with fmax and finv instead, so only one use of countable choice is left.
 # Compared with the notes: the same statement; the bound C(x) stands for the supremum.
-# Premises: em (excluded middle), complete (the law of the supremum), B (E is complete), and cc (countable choice for pairs of an index and a vector).
+# Used: excluded middle, complete (the law of the supremum), B (E is complete), and countable choice for pairs of an index and a vector.
 use "geometric_tails.obt";
 use "../common/countable_choice_axiom.obt" ;
 use "../common/excluded_middle.obt" ;

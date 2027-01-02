@@ -13,7 +13,7 @@
 # - vector_moved_open, vector_stretched_open: moved and stretched open sets are open; vector_open_absorbing: open sets around 0 are absorbing;
 # - family_vector_topology, family_convex_base: the topology of a family of seminorms has both properties;
 # - gauge_open_is_open, open_is_gauge_open, gauges_exist: a topology with both properties is that of the family of the g U.
-# Premises: only gauges_exist needs excluded middle, the supremum law and unique choice.
+# Used: only gauges_exist needs excluded middle, the supremum law and unique choice.
 use "minkowski.obt";
 use "../common/number_steps.obt" ;
 use "../common/unique_choice_axiom.obt" ;

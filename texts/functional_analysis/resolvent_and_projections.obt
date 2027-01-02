@@ -12,7 +12,7 @@
 #
 # [WHY] The notes derive this from the functional calculus with the function 1/(a - x). Here the domain is split by P(a - e): A - a is at most -e on the one part
 # and at least e on the other, so it has a lower bound, and a self-adjoint operator with a lower bound has an inverse.
-# Premises: excluded middle, a HilbertSpace and UniqueChoice for the inverse; a dense domain for the other direction.
+# Used: excluded middle, a HilbertSpace and unique choice for the inverse; a dense domain for the other direction.
 use "selfadjoint_inverse.obt";
 use "unbounded_spectral_sums.obt";
 use "../common/number_steps.obt" ;

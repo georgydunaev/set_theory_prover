@@ -14,7 +14,7 @@
 # - cut_is_metric: cutDistance g is a distance (IsMetric in baire.obt), and cut_distance_definite: it is 0 only for x = y if the family separates points;
 # - metric_from_family, family_from_metric: the open sets of the distance are those of the seminorms;
 # - cut_cauchy, cauchy_from_cut: both have the same Cauchy nets;
-# - cut_size_exists: there is such a g (premises: excluded middle, the supremum law and unique choice).
+# - cut_size_exists: there is such a g (it uses excluded middle, the supremum law and unique choice).
 use "nets.obt";
 use "minkowski.obt";
 use "baire.obt";

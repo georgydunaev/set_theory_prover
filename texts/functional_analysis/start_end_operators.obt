@@ -232,7 +232,7 @@ End ;
 let Zero := (fn (x y : Vec) => Both (inner u y =_C 0_C) (x = J y)) ;
 Schema ends_zero_dense (h : HilbertSpace E) (l : IsLinearOperator E J) : IsDense E (endsZero E J u) :=
   (domain_dense_from_perp h
-    (both (both ip_zero_right (eq_sym (linear_at_zero l))) (both
+    (both (both ip_zero_right (eq_sym (linear_keeps_zero l))) (both
       (fn (x x' y y' : Vec) (a : Zero x y) (b : Zero x' y') => both (eq_trans (minus_right y y' u)
         (products_no_difference CR (inner u y) (inner u y') (eq_trans (fst a) (eq_sym (fst b)))))
         (eq_trans (eq_map2 (r. s. r - s) (snd a) (snd b)) (eq_sym (group_hom_sub (r. s. (fst l) r s) y y'))))

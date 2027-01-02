@@ -11,7 +11,7 @@
 #   partial_null_sequence_from_part is the converse (3.38);
 # - partial_distribution_from_sequences: a linear functional that keeps null sequences is a distribution; partial_distribution_keeps_sequences is the converse (3.40).
 #
-# Premises: excluded middle, the supremum law, countable choice and unique choice.
+# Used: excluded middle, the supremum law, countable choice and unique choice.
 use "convergent_in_a_part.obt" ;
 use "partial_distributions.obt" ;
 use "metrizable_space.obt" ;

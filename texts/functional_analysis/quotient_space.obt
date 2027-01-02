@@ -12,7 +12,7 @@
 # - quotients_isometric: two quotients of E by U are the same up to a linear map that is onto and keeps the norm.
 #
 # [WHY] The theory has no quotient types. With the description by p a theorem speaks of a space Q and a map p and never of classes.
-# Premises: uc (unique choice) for M; em (excluded middle), complete (the supremum law) and cc (countable choice) for quotient_banach.
+# Used: unique choice for M; excluded middle, complete (the supremum law) and countable choice for quotient_banach.
 use "hille_yosida.obt";
 use "../common/nat_addition.obt";
 use "../common/countable_choice_axiom.obt" ;

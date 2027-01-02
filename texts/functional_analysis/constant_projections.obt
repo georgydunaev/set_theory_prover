@@ -12,7 +12,7 @@
 #
 # [WHY] A subspace of a Hilbert space has finite dimension exactly if there is no orthonormal sequence in it, with the axiom of dependent choice. This is used in
 # place of a finite basis, because projections_stop then needs no linear algebra: if the Q(e) do not stop, each change gives one more vector.
-# Premises: excluded middle, suprema, and dependent choice for the sequence in projections_stop.
+# Used: excluded middle, suprema, and dependent choice for the sequence in projections_stop.
 use "eigenvalue_projections.obt";
 use "compact_spectrum.obt";
 use "../common/dependent_choice.obt";

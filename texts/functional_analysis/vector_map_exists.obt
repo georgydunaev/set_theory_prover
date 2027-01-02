@@ -4,7 +4,7 @@
 #   vector_map_exists     there is a map U of the vectors that takes the vector of x to that of phi(x) (MapsVectors, semi_inner_operator.obt)
 #   vector_map_only       two such maps have the same values
 #
-# Premises: v, w, i as in class_space.obt; unique choice for the vectors, since U is a function.
+# Used: v, w, i as in class_space.obt; unique choice for the vectors, since U is a function.
 use "space_of_classes.obt";
 use "semi_inner_operator.obt";
 use "../common/unique_choice_axiom.obt" ;

@@ -11,7 +11,7 @@
 # - positive_root_exists: the same for each positive A with a bound c, <x, A x> <= c |x|^2;
 # - positive_root_unique: there is only one, W x = V x for each root V and all x.
 # [WHY] The steps start from B = 1 - A and grow to 1 - W, so operator_limits.obt applies: Y(n + 1) - Y(n) is in the cone of B (operator_cone.obt), so it is positive.
-# Premises: the existence needs excluded middle, completeness (in HilbertSpace) and unique choice for vectors; the uniqueness needs none of them.
+# Used: the existence needs excluded middle, completeness (in HilbertSpace) and unique choice for vectors; the uniqueness needs none of them.
 use "operator_cone.obt";
 use "../common/number_steps.obt" ;
 use "vector_steps.obt" ;

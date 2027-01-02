@@ -12,7 +12,7 @@
 # - line_integral_above: if 0 <= f, and c <= f on [0, 1], then c <= I.
 #
 # [WHY] This is the integral of calculus. The Lebesgue integral of texts/integration is not needed for functions that fall this fast.
-# Premises: excluded middle, the supremum law, countable choice for the integral over [a, b], and unique choice for the function r -> the integral over [-r, r].
+# Used: excluded middle, the supremum law, countable choice for the integral over [a, b], and unique choice for the function r -> the integral over [-r, r].
 use "curve_integral_exists.obt" ;
 use "endpoint_space.obt" ;
 use "nets_of_numbers.obt" ;

@@ -11,7 +11,7 @@
 #
 # [WHY] The x in M with countably many partners form a closed subspace that contains B, so it is M. The usual proof counts, for each n, the b with
 # |<b, x>|^2 > 1/n by Bessel's inequality; here no finite sum is needed.
-# Premises: excluded middle, countable choice (one numbering for each of countably many sets), a HilbertSpace.
+# Used: excluded middle, countable choice (one numbering for each of countably many sets), a HilbertSpace.
 use "hilbert_basis.obt" ;
 use "parseval.obt" ;
 use "../topology/countable_basis.obt" ;

@@ -5,7 +5,7 @@
 #
 # [WHY] The pointwise statement comes first: for each x there is exactly one vector z with B(x, y) = <z, y> for all y
 # (form_vector); it follows from the theorem of Frechet and Riesz and needs no choice. To make a function T of these vectors,
-# form_operator has UniqueChoice as a parameter. What holds for every T with B(x, y) = <T x, y> (linear, the bounds, only one
+# form_operator uses the axiom unique_choice. What holds for every T with B(x, y) = <T x, y> (linear, the bounds, only one
 # such T) needs neither completeness nor choice.
 # - The notes have two spaces H1 and H2; here both are E.
 # - "Bounded by c" is |B(x, y)|^2 <= c |x|^2 |y|^2 and |T x|^2 <= c |x|^2 with c >= 0; so c is the square of the bound in the

@@ -16,7 +16,7 @@
 #
 # [WHY] The notes show that the set of the s with s - A onto is open and closed. Here a solution for h/a is a fixed point of the contraction that maps x to the solution
 # z of z + h A z = a w + (1 - a) x. This gives all larger h at once, and with a = 3/2 the numbers (2/3)^n h, which go to 0.
-# Premises: E is complete, em (excluded middle), complete (the supremum law), cc (countable choice) and uc (unique choice).
+# Used: E is complete, excluded middle, complete (the supremum law), countable choice and unique choice.
 use "hille_yosida_converse.obt";
 use "minkowski.obt";
 use "../common/excluded_middle.obt" ;

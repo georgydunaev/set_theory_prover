@@ -26,8 +26,8 @@
 # the space E itself.
 # - The laws of a ComplexField do not say that |z|^2 = 0 gives z = 0, nor that the real number 1 is the 1 of the scalars. selfadjoint_spectrum
 #   needs neither; selfadjoint_spectrum_real has the second one as the premise one, and the first one follows from it if E is not {0}.
-# Premises, only where an inverse is constructed: em (excluded middle), h (E is a HilbertSpace; it contains the supremum law), uc (UniqueChoice,
-# as an inverse is a function); and that T is linear with a bound c. That a self-adjoint operator is bounded is not proved.
+# Used, only where an inverse is constructed: excluded middle, h (E is a HilbertSpace; it contains the supremum law), unique choice,
+# as an inverse is a function; and that T is linear with a bound c. That a self-adjoint operator is bounded is not proved.
 use "lax_milgram.obt";
 use "../common/excluded_middle.obt" ;
 use "../common/unique_choice_axiom.obt" ;

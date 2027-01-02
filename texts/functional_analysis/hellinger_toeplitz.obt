@@ -11,7 +11,7 @@
 # does not depend on y. So one C bounds all S_y (uniform_boundedness.obt). With x = T y: |T y|^2 |u| <= C |T y|, hence |T y| <= C / |u| for |y| <= 1.
 # Compared with the notes: the same theorem with another proof. They use the closed graph theorem, which is not proved here. That T is continuous follows from
 # the bound by bounded_continuous.obt, and "self-adjoint" is the premise <T x, y> = <x, T y> itself.
-# Premises: em (excluded middle), H (E is a Hilbert space, so the real scalars have suprema), and cc (countable choice for pairs of a point y and a vector).
+# Used: excluded middle, H (E is a Hilbert space, so the real scalars have suprema), and countable choice for pairs of a point y and a vector.
 use "uniform_boundedness.obt";
 use "hilbert_is_banach.obt";
 use "../common/number_steps.obt" ;

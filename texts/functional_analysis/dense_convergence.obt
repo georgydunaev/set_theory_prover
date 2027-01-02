@@ -10,7 +10,7 @@
 #
 # [WHY] As in the notes: |T(m) x - T(l) x| <= |T(m)(x - u)| + |T(m) u - T(l) u| + |T(l)(u - x)|, and the first and the last are at most C |x - u| (cauchy_everywhere).
 # Compared with the notes: the same proposition. For the first direction E need not be complete, and U is any set of vectors.
-# Premises: em, complete (the law of the supremum), and cc (countable choice for pairs) for the converse; uc (unique choice) for the limit operator.
+# Used: excluded middle, complete (the law of the supremum), and countable choice for pairs for the converse; unique choice for the limit operator.
 use "banach_steinhaus.obt";
 use "../common/unique_choice_axiom.obt" ;
 

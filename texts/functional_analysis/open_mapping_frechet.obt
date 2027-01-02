@@ -15,7 +15,7 @@
 #
 # [WHY] The balls of the second part are nested, so that their centres converge by the lemmas on balls in baire.obt, and no series is needed.
 # The sizes g and g' are premises of the theorems; cut_size_exists gives them, and reciprocal_weights the numbers w n.
-# Other premises of the last two: excluded middle, the supremum law, dependent choice, and that the seminorms of the second space separate points.
+# The last two also use excluded middle, the supremum law, dependent choice, and that the seminorms of the second space separate points.
 use "frechet_space.obt";
 use "metrizable_space.obt";
 use "../common/dependent_choice_axiom.obt" ;

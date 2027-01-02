@@ -4,7 +4,7 @@
 # integral_through and curve_integral_same. unit_integral_exists: there is a function J that gives each curve its integral over [0, 1], if it has one.
 #
 # [WHY] The proofs use real induction (interval_chain) and not that [a, b] is compact, because a relation between two times is all that is needed.
-# Premises: em (excluded middle), complete (the law of the supremum); for J also unique choice for functions from curves to vectors.
+# Used: excluded middle, complete (the law of the supremum); for J also unique choice for functions from curves to vectors.
 use "curve_integral_exists.obt";
 use "../common/excluded_middle.obt" ;
 use "../common/unique_choice_axiom.obt" ;

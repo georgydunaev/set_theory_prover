@@ -11,7 +11,7 @@
 # - base_from_metric: the balls around 0 of a compatible distance give a countable base;
 # - gauges_same_topology: the Minkowski functionals of the hulls of the U n give the same open sets as the family p;
 # - reciprocal_weights: 1/(n + 1) can be taken for the numbers w n that countable_seminorms.obt asks for;
-# - base_gauges_exist: there are such functionals (premises: excluded middle, the supremum law and unique choice).
+# - base_gauges_exist: there are such functionals (they use excluded middle, the supremum law and unique choice).
 #
 # [WHY] The notes choose a convex set in each U n. The hull of U n needs no choice: if U n lies in a convex and balanced set, so does its hull.
 use "countable_seminorms.obt";

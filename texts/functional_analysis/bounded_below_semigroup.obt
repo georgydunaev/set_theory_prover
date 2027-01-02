@@ -10,7 +10,7 @@
 # Proved:
 # - raised_selfadjoint, raised_dense, raised_positive: A + M is self-adjoint and >= 0 with the same domain;
 # - bounded_below_semigroup, bounded_below_unique: there is exactly one such T, for a dense domain; it is e^(Mt) e^(-t(A + M)).
-# Premises: excluded middle, unique choice for the pairs (t, x), and a Hilbert space; decay_exists needs unique choice for pairs of numbers.
+# Used: excluded middle, unique choice for the pairs (t, x), and a Hilbert space; decay_exists needs unique choice for pairs of numbers.
 use "selfadjoint_semigroup.obt";
 use "growing_semigroup.obt";
 use "vector_steps.obt" ;

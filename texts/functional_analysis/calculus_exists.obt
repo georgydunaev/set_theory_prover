@@ -12,7 +12,7 @@
 #
 # [WHY] The last theorem has no spectral family among its premises. The family, and the integrals that belong to it, exist by unbounded_spectral_theorem and
 # vector_integrals_exist.
-# Premises: excluded middle, a Hilbert space with a number i such that conj(i) = -i and |i| = 1, unique choice for four types and countable choice for sequences of
+# Used: excluded middle, a Hilbert space with a number i such that conj(i) = -i and |i| = 1, unique choice for four types and countable choice for sequences of
 # functions. The notes assume that the space is separable; this is not needed.
 use "calculus_unique.obt";
 use "imaginary_number.obt";

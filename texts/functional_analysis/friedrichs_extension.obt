@@ -15,7 +15,7 @@
 # [WHY] A solution of S x = f is the vector of least energy <x, A x> - 2 Re <x, f>. The notes find it with the adjoint of a map from the completed domain; here it is
 # found by the law of the parallelogram, as in the projection theorem. The theorem does not ask for a dense domain. If the domain is not dense, then S, which is only a
 # relation, may have several values.
-# Premises: excluded middle and a HilbertSpace.
+# Used: excluded middle and a HilbertSpace.
 use "friedrichs_form.obt";
 use "bounded_below_semigroup.obt";
 use "../common/number_steps.obt" ;

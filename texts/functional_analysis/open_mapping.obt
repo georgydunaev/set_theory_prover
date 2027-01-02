@@ -19,7 +19,7 @@
 # Second half: 1/2 becomes 1/8 by three repetitions, and then x is the limit of sums, each step for the rest y - z that is left over (exact_value).
 # Compared with the notes: the same theorems, 4.3.7 with the constant D of Lemma 4.3.4 (iii) too (small_solutions). Lemma 4.3.6 is the second half. Corollary
 # 4.3.9 (two complete norms on one space) is bounded_inverse with T x = x.
-# Premises: em (excluded middle), complete (the law of the supremum), A and B (both spaces are complete), and dc (dependent choice for numbered pairs).
+# Used: excluded middle, complete (the law of the supremum), A and B (both spaces are complete), and dependent choice for numbered pairs.
 use "geometric_tails.obt";
 use "operators_complete.obt";
 use "../analysis/inverse_derivative.obt";

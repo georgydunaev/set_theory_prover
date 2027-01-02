@@ -21,7 +21,7 @@
 #
 # [WHY] That T(t) is linear over the complex scalars is not said in IsGeneratedBy, which knows real scalars only. It follows from the symmetry (symmetric_additive
 # and its like in symmetric_norm.obt).
-# Premises: excluded middle, unique choice for the pairs (t, w), and a Hilbert space.
+# Used: excluded middle, unique choice for the pairs (t, w), and a Hilbert space.
 use "hille_yosida.obt";
 use "hilbert_is_banach.obt";
 use "symmetric_norm.obt";

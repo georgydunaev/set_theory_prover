@@ -11,7 +11,7 @@
 #
 # [WHY] The notes derive this from the theorem of von Neumann, which they do not prove, and which needs a separable space.
 # Averages of the vectors U(t) V(s) x with smooth weights give the domain directly, in each Hilbert space.
-# Premises: excluded middle, countable choice and unique choice.
+# Used: excluded middle, countable choice and unique choice.
 use "weyl_relation.obt" ;
 use "weyl_domain.obt" ;
 use "hump_weights.obt" ;

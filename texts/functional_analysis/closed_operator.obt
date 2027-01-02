@@ -22,8 +22,8 @@
 # [WHY] The proof does not repeat that for bounded operators: t - T is B (s - T) on the domain, where B z = z + (t - s) J z is defined on E and near 1.
 # So nearby_inverse.obt gives the inverse P of B, and J P is the resolvent at t.
 # Compared with the notes: they write T - z, which has a bounded inverse if and only if z - T has one; their scalars are complex, here they can be real too.
-# Premises: E is complete, em (excluded middle), complete (the law of the supremum), uc (unique choice, as an inverse is a function), and
-# dc (dependent choice) for the closed graph theorem.
+# Used: E is complete, excluded middle, complete (the law of the supremum), unique choice, as an inverse is a function, and
+# dependent choice for the closed graph theorem.
 use "resolvent_series.obt";
 use "closed_graph.obt";
 use "../common/unique_choice_axiom.obt" ;

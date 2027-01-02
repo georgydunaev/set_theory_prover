@@ -13,7 +13,7 @@
 #
 # [WHY] The notes write t = n r + s with a natural number n. Here the bound C / d(t) is carried from [0, n r] to [0, (n + 1) r] by one more factor T(r),
 # as C <= 1 / d(r), so no rest s is formed.
-# Premises: excluded middle, the supremum law, countable choice (for times and for vectors), and unique choice for the numbers e^(-wt).
+# Used: excluded middle, the supremum law, countable choice (for times and for vectors), and unique choice for the numbers e^(-wt).
 use "general_semigroups.obt" ;
 use "banach_steinhaus.obt" ;
 use "../analysis/cluster_sequence.obt" ;

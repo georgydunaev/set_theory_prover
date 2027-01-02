@@ -13,7 +13,7 @@
 # - half_plane_bound: a |x| <= |w|, and half_plane_unique: there is only one x.
 #
 # [WHY] No new integral is estimated: the statement for real numbers (semigroup_integrals.obt) is used for the semigroup P(t) T(t).
-# Premises: E is complete, excluded middle, the supremum law, countable choice and unique choice, as for real numbers.
+# Used: E is complete, excluded middle, the supremum law, countable choice and unique choice, as for real numbers.
 use "circle_waves.obt" ;
 use "semigroup_integrals.obt" ;
 use "product_with_closure.obt" ;

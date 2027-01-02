@@ -16,7 +16,7 @@
 #
 # [WHY] The square of T is used, not the form <x, T x>: |T (T x) - s x|^2 <= s (s - |T x|^2) for |x| <= 1 follows from the squares alone, for both signs of the eigenvalue
 # at once. From T (T y) = s y and l^2 = s, either T y + l y is an eigenvector with l, or it is 0 and y is one with -l.
-# E need not be complete. Premises: excluded middle and the supremum law.
+# E need not be complete. It uses excluded middle and the supremum law.
 use "compact_operator.obt";
 use "../common/number_steps.obt" ;
 use "../common/excluded_middle.obt" ;

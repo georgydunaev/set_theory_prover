@@ -5,7 +5,7 @@
 # which is linear and bounded with |T^-1| <= 1/c (coercive_inverse).
 #
 # [WHY] The first statement needs no function, hence no choice; it is proved with the relation "B(x, .) = <z, .>"
-# (linear_relation.obt). Only coercive_inverse has UniqueChoice as a parameter, as an inverse is a function.
+# (linear_relation.obt). Only coercive_inverse uses unique choice, as an inverse is a function.
 # - The notes assume that B(x, x) is real and >= c |x|^2. Coercive is weaker, c^2 |x|^4 <= |B(x, x)|^2, and
 #   coercive_from_real derives it from the assumption of the notes.
 # - The proof of the exercise is not in the notes. |T^-1| <= 1/c is |T^-1 y|^2 <= (1/c^2) |y|^2.

@@ -17,7 +17,7 @@
 # - steps_exist: there are such numbers t(n) for each e > 0;
 # - spectral_theorem: each bounded symmetric T has exactly one spectral family, and the estimate holds for it.
 # [WHY] The estimate is an induction on N: the ranges of the steps are orthogonal, so the squares of the errors add up.
-# Premises: only the existence, of the steps and of the family, needs excluded middle, completeness and unique choice; the steps need no choice.
+# Used: only the existence, of the steps and of the family, needs excluded middle, completeness and unique choice; the steps need no choice.
 use "spectral_family.obt";
 use "../common/number_steps.obt" ;
 use "../common/excluded_middle.obt" ;

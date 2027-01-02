@@ -9,7 +9,7 @@
 # - null_sequence_part: if u tends to 0, then all u n are 0 outside of one set S j, and u tends to 0 for the seminorms p; null_sequence_from_part is the converse (3.38);
 # - distribution_from_sequences: a linear functional that keeps null sequences is a distribution; distribution_keeps_sequences is the converse (3.40).
 #
-# Premises: excluded middle, the supremum law, countable choice and unique choice.
+# Used: excluded middle, the supremum law, countable choice and unique choice.
 use "convergent_in_a_part.obt" ;
 use "distributions.obt" ;
 use "metrizable_space.obt" ;

@@ -13,7 +13,7 @@
 # |T x|^n <= |T^n x| |x|^(n-1) (power_of_growth), and a bound C of T^n is at least m^n.
 # Compared with the notes: the same theorem. They prove |T^m| = |T|^m through |T T*| = |T|^2 and the powers 2^k. That the adjoint exists is
 # adjoint_exists in adjoint_operator.obt; here it is a part of IsNormalOperator. H must have a vector different from 0, which the notes do not say.
-# Premises: em (excluded middle), H (E is a Hilbert space, so the real scalars have suprema), uc (unique choice), and a scalar i with i i = -1.
+# Used: excluded middle, H (E is a Hilbert space, so the real scalars have suprema), unique choice, and a scalar i with i i = -1.
 use "spectral_radius_theorem.obt";
 use "hilbert_is_banach.obt";
 use "normal.obt";

@@ -14,7 +14,7 @@
 #
 # [WHY] The checker does not know that functions with the same values are equal, so the vectors are the classes of functions with the same values (classes.obt).
 # The value of a class at a point is found by unique choice.
-# Premises: h (EqualityPremises, for the classes), unique choice twice (for the values and for the norm), excluded middle and the supremum law (for the norm).
+# Used: h (EqualityPremises, for the classes), unique choice twice (for the values and for the norm), excluded middle and the supremum law (for the norm).
 use "class_group.obt" ;
 use "real_estimates.obt" ;
 use "../analysis/approximate_solution.obt" ;

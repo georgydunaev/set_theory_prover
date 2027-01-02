@@ -3,7 +3,7 @@
 # a <= b + e for all e > 0; for p >= 0 and e > 0 there is a d > 0 with d p <= e; and a set of numbers with a lower bound has a
 # largest lower bound, which its elements approach.
 #
-# [WHY] That the elements approach the infimum d is the only step with excluded middle (classical.obt) as a parameter: if no
+# [WHY] That the elements approach the infimum d is the only step with excluded middle: if no
 # element were <= d + e, then d + e would be a lower bound larger than d. The completeness of the field is a parameter too
 # (SupremumLaw); the other lemmas hold in every ordered field.
 use "../common/ordered_field_estimates.obt";

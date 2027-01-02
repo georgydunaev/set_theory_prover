@@ -14,7 +14,7 @@
 # and the rest is at most (C |t - s|)^n C' |x|. So no limit of operators has to be built: the series converges to the inverse that resolvent_near gives.
 # Compared with the notes: they write (T - z)^(-1), here it is (z - T)^(-1), so the series has powers of s - t in place of t - s. T is bounded and defined on the
 # whole space; the notes allow closed operators, see graph_resolvent_series in closed_operator.obt.
-# Premises: em (excluded middle), complete (the law of the supremum), B (E is complete), and uc (unique choice).
+# Used: excluded middle, complete (the law of the supremum), B (E is complete), and unique choice.
 use "spectral_radius_theorem.obt";
 use "geometric_tails.obt";
 use "../common/excluded_middle.obt" ;

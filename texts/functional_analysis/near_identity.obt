@@ -12,7 +12,7 @@
 #
 # [WHY] The usual proof sums the series 1 + B + B^2 + ... . Here the values are a closed set by the lower bound m, and nothing but 0 is orthogonal to them
 # (linear_relation.obt), so no series and no sequence is chosen.
-# Premises, only for near_identity_onto: em (excluded middle) and h (E is a HilbertSpace).
+# Used, only for near_identity_onto: excluded middle and h (E is a HilbertSpace).
 use "linear_relation.obt";
 use "selfadjoint_spectrum.obt";
 

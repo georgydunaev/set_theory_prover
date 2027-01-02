@@ -13,7 +13,7 @@
 #
 # [WHY] If not, each part n misses some u (k n), so that some L (c n) with c n in Q n is not 0 there. The supremum q of the sizes is finite, because for each x only finitely many
 # of them are not 0; it is a seminorm of the topology, but q (u (k n)) >= 1 for all n. The notes take the sum of the sizes in place of the supremum.
-# Premises: excluded middle, the supremum law, countable choice and unique choice.
+# Used: excluded middle, the supremum law, countable choice and unique choice.
 use "union_of_spaces.obt" ;
 use "seminorm_from_bounds.obt" ;
 use "frechet_space.obt" ;

@@ -21,7 +21,7 @@
 # words give the same functions and the same seminorms, and no order of the letters has to be chosen. A function whose partial derivatives exist for all words, with bounds, is
 # smooth in the usual sense, because bounded partial derivatives make each of these derivatives continuous. Both remarks are not proved here.
 # Nothing is assumed about move, so that other sets with curves in several directions, such as a torus, are covered too.
-# Premises: excluded middle, the supremum law, and unique choice for the limit function.
+# Used: excluded middle, the supremum law, and unique choice for the limit function.
 use "smooth_function_space.obt" ;
 use "../analysis/partial_derivative.obt" ;
 use "../common/unique_choice_axiom.obt" ;

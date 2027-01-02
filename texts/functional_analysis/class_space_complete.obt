@@ -6,7 +6,7 @@
 #   class_hilbert             classSpace is a HilbertSpace (hilbert_space.obt)
 #   countable_choice_classes  countable choice for the elements gives countable choice for the classes
 #
-# Premises beyond those of classSpace: countable choice for D, to choose an element of each class of a sequence, and the completeness of the elements
+# Used beyond those of classSpace: countable choice for D, to choose an element of each class of a sequence, and the completeness of the elements
 # (IsCompleteUpTo); for class_hilbert also excluded middle and the supremum law of the real numbers of Z.
 use "class_space.obt";
 use "hilbert_space.obt";

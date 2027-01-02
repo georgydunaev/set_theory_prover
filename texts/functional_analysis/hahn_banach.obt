@@ -13,7 +13,7 @@
 # [WHY] A functional on a subspace is a relation, so no type of subspaces is needed. That it has one value at each x follows from r <= p(x) alone (value_is_unique).
 # The number b lies between the r - p(x - w) and the p(y + w) - s (middle_value). A maximal functional is defined everywhere (maximal_everywhere).
 # Compared with the notes: the same theorem and proof. The scalars are any ordered field with suprema. hahn_banach_graph starts from a relation.
-# Premises: em (excluded middle), complete (the law of the supremum), zorn (the lemma of Zorn for the relations), and uc (unique choice) for L as a function.
+# Used: excluded middle, complete (the law of the supremum), the lemma of Zorn for the relations, and unique choice for L as a function.
 use "../common/zorn.obt";
 use "../common/complete_ordered_field.obt";
 use "../common/ordered_field_estimates.obt";

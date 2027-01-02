@@ -7,7 +7,7 @@
 # [WHY] No choice is used. The notes choose a sequence in A whose distances from x0 converge to the infimum d. Here A(e) is the
 # set of all elements with squared distance <= d + e (AlmostNearest). These sets are nested, and by the parallelogram identity
 # the squared distance of two elements of A(e/4) is <= e; completeness (NestedComplete, hilbert_space.obt) gives the point.
-# Excluded middle is a parameter: it shows that A(e) is not empty (infimum_approached). Completeness of the notes, by
+# Excluded middle is used: it shows that A(e) is not empty (infimum_approached). Completeness of the notes, by
 # sequences, is enough if countable choice is assumed: hilbert_from_sequences.
 # - (a) needs an element of A, which the notes do not say.
 # - (Nearest E A x0 x) says |x0 - x|^2 <= |x0 - y|^2 for all y in A, so that |x0 - x| is the infimum of the distances.

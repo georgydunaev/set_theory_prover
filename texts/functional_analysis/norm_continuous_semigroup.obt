@@ -15,7 +15,7 @@
 #
 # [WHY] The notes invert the mean of T over a short interval. Here |T(r) y - y| <= |y| / 2 for r <= h gives |x - T(h) x - h y| <= h |y| / 2 for y = A x, so
 # h |y| <= |x| at once.
-# Premises: excluded middle, the supremum law, a Banach space, countable, dependent and unique choice.
+# Used: excluded middle, the supremum law, a Banach space, countable, dependent and unique choice.
 use "cauchy_problem.obt" ;
 use "dense_convergence.obt" ;
 use "closed_graph.obt" ;

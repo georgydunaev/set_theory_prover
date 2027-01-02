@@ -15,7 +15,7 @@
 #
 # [WHY] The points and values are left open instead of building the space C_oo(R^n): only the four laws of IsSupremumSpace are used, so the theorem holds for all such spaces.
 # The notes take the functional x -> a x(t) at a point t where |x| is largest. The sign of x(t) does the same without functionals.
-# Premises: excluded middle and the supremum law.
+# Used: excluded middle and the supremum law.
 use "generator_resolvents.obt" ;
 use "hille_yosida_converse.obt" ;
 use "../common/number_steps.obt" ;

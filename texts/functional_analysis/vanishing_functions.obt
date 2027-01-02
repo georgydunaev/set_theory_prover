@@ -12,7 +12,7 @@
 # - vanishing_functions_closed: a function that has such functions as near as one likes, uniformly, is one.
 #
 # [WHY] One set Z serves both examples: no point for 2.66, and the points outside of ]0, 1[ on the line for 2.70.
-# Premises: excluded middle.
+# Used: excluded middle.
 use "function_space.obt" ;
 use "../analysis/cluster_points.obt" ;
 use "../common/excluded_middle.obt" ;

@@ -15,8 +15,8 @@
 # some n, but r^(2^n) is below each bound of T^(2^n). For r = 0 the spectrum is not empty, and all its elements have |s| <= 0. No complex analysis is used; the
 # notes use the integral formula of Cauchy and the theorem of Hahn and Banach.
 # [WHY] The laws of complex_field.obt do not say that |c d| = |c| |d|. It follows here from the norm of a vector different from 0 (square_of_product).
-# Premises: em (excluded middle), complete (the law of the supremum for the real scalars), B (E is complete), uc (unique choice, to get the inverse as a
-# function), and ii: the scalars have a number i with i i = -1.
+# Used: excluded middle, complete (the law of the supremum for the real scalars), B (E is complete), unique choice, to get the inverse as a
+# function, and ii: the scalars have a number i with i i = -1.
 use "spectrum_not_empty.obt";
 use "spectral_radius.obt";
 use "../common/excluded_middle.obt" ;
