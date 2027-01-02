@@ -60,14 +60,12 @@ Schema patch_is_change (complete : SupremumLaw K) (E : NormedSpace K) (hE : Fini
       (Both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL))
       (Both (SecondSymmetric K E W LL) (ReachesAll K E W L))))
  by (both
-      (Both (IsNormOpen K E W) (IsNormOpen K E V))
-      (Forall (x : Vec E) (i : W x) -> V (phi x))
       (fst q)
       (fst (snd q)))
- and (both (IsDerivativeField K E E W phi L) (SecondDerivative K E W L LL) (fst (fst (snd (snd (snd q)))))
+ and (both (fst (fst (snd (snd (snd q)))))
         (fst (snd (snd (snd (snd q))))))
  and (fn (x : Vec E) (i : W x) (u v : Vec E) =>
-          mixed_derivatives em K complete E E hE hE W (fst (fst q)) phi L LL (snd (snd q)) x i u v)
+          mixed_derivatives em complete hE hE (fst (fst q)) (snd (snd q)) i)
  and r qed ;
 
 End ;
@@ -92,8 +90,8 @@ Schema isometry_law (complete : SupremumLaw K) (E : NormedSpace K) (hE : FiniteL
     (phi : Fun K E E) (L : MapField K E E E) (LL : ConnectionMap K E) (g g2 : (Pi (x v w : Vec E) -> Scalar))
     (r : IsLocalIsometry K E W V phi L LL g g2) (G : ConnectionMap K E) (lc : LeviCivitaIn K E W g G)
     (G2 : ConnectionMap K E) (lc2 : LeviCivitaIn K E V g2 G2) : ChristoffelLaw K E W phi L LL G G2 :=
-  (christoffel_law K E hE W V phi L LL g G g2 G2
-    (patch_is_change em K complete E hE W V phi L LL (fst r) (fst (snd r)))
+  (christoffel_law hE
+    (patch_is_change em complete hE (fst r) (fst (snd r)))
     lc
     lc2
     (snd (snd r))) ;
