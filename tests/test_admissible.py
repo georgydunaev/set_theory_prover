@@ -17,8 +17,12 @@ FILES = {
     "two.obt": f'use "{TYPES}";\nmodel "construction.obt";\n# a number\nAdmissibleConst two : Nat := (fst pairOfTwo) ;\n'
                "AdmissibleAxiom two_law : (Id Nat two 2) := first_is_two ;\n"
                "AdmissibleAxiom two_twice (n : Nat) : (Id Nat two two) := (refl two) ;\n"
-               "AdmissibleConst three : Nat\n  with three_law : (Id Nat three (succ two))\n  := (exists_intro (n. (Id Nat n (succ two))) 3 (refl 3)) ;\n",
-    "user.obt": 'use "two.obt";\nThm t : (Id Nat two 2) := two_law ;\nThm u : (Id Nat three (succ two)) := three_law ;\nThm v : (Id Nat two two) := (two_twice 5) ;\n',
+               "AdmissibleConst three : Nat\n  with three_law : (Id Nat three (succ two))\n  := (exists_intro (n. (Id Nat n (succ two))) 3 (refl 3)) ;\n"
+               "AdmissibleConst four : Nat and five : Nat with four_law : (Id Nat four (succ three)) and five_law : (Id Nat five (succ four)) :=\n"
+               "  (exists_intro (n. (Exists (m : Nat) * (And (h : (Id Nat n (succ three))) * (Id Nat m (succ n))))) (succ three)\n"
+               "    (exists_intro (m. (And (h : (Id Nat (succ three) (succ three))) * (Id Nat m (succ (succ three))))) (succ (succ three))\n"
+               "      (pair (h. (Id Nat (succ (succ three)) (succ (succ three)))) (refl (succ three)) (refl (succ (succ three)))))) ;\n",
+    "user.obt": 'use "two.obt";\nThm t : (Id Nat two 2) := two_law ;\nThm u : (Id Nat three (succ two)) := three_law ;\nThm w : (Id Nat five (succ four)) := five_law ;\nThm v : (Id Nat two two) := (two_twice 5) ;\n',
     "sees.obt": 'use "two.obt";\nThm t : (Id Nat two 2) := (refl 2) ;\n',                  # the model stays hidden
     "sees_three.obt": 'use "two.obt";\nThm t : (Id Nat three 3) := (refl 3) ;\n',
     "names.obt": 'use "two.obt";\nThm t : (Id Nat 2 2) := first_is_two ;\n',               # and so do the names of its construction
@@ -71,11 +75,12 @@ class Admissible(unittest.TestCase):
     def test_the_two_texts(self):
         text = "AdmissibleConst c : (Pi (x : A) -> B) # said with : ;\n  with law : (P c) := p ;\nAdmissibleAxiom a : C := q ;\n"
         proved, seen = admissible.proved(text)
-        self.assertEqual(seen, {"law_exists": ("c", "law"), "a": "axiom"})
+        self.assertEqual(seen, {"law_exists": "proved", "c": "constant that exists", "law": "axiom that holds", "a": "axiom"})
         self.assertEqual(proved.count("\n"), text.count("\n"))
         users = admissible.for_users(theory_files.without_proofs(proved), seen)
-        self.assertEqual(" ".join(users.split()), "Const c c : (Pi (x : A) -> B) ; End ; Axm law : (P c) ; Axm a : C ;")
-        for wrong in ("AdmissibleConst c (x : A) : B := t ;", "AdmissibleConst c := t ;", "AdmissibleAxiom a : B ;", "AdmissibleConst c : A with : B := t ;"):
+        self.assertEqual(" ".join(users.split()), "Const c c : (Pi (x : A) -> B) ; End ; Axm law : (P c); Axm a : C ;")
+        for wrong in ("AdmissibleConst c (x : A) : B := t ;", "AdmissibleConst c := t ;", "AdmissibleAxiom a : B ;", "AdmissibleConst c : A with : B := t ;",
+                      "AdmissibleConst c : A and d with l : B := t ;"):
             with self.assertRaises(admissible.AdmissibleError, msg=wrong):
                 admissible.proved(wrong)
 

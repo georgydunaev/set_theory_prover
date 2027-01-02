@@ -88,12 +88,13 @@ A file may say what its users see of a model, and that they do not see the model
 \item \code{AdmissibleConst c : A := t ;} In this file it is read as \code{abbrevTerm c : A := t ;}. A file that uses this one reads \code{Const c c : A ; End ;}, a constant without rules.
 \item \code{AdmissibleAxiom a (x : B) : C := p ;} In this file it is read as \code{Schema}, and as \code{Thm} without parameters, so $p$ must prove $C$ about the model. A file that uses this one
  reads \code{Axm a (x : B) : C ;}.
-\item \code{AdmissibleConst c : A with a : C := p ;} In this file it is read as the theorem \code{a\_exists} with the statement \code{(Exists (c : A) * C)}, and \code{c} has no other meaning here. A file that
- uses this one reads \code{Const c c : A ; End ;} and \code{Axm a : C ;}.
+\item \code{AdmissibleConst c : A and d : B with a : C and b : D := p ;} In this file it is read as \code{Thm a\_exists : (Exists (c : A) * (Exists (d : B) * (And (a : C) * D))) := p ;},
+ then \code{Const c c : A ; End ;} and \code{Const d d : B ; End ;}, then \code{Axm a : C ;} and \code{Axm b : D ;}. There may be one or more constants and one or more laws. A file that uses this one reads the
+ constants and the axioms.
 \item \code{model "FILE.obt";} stands where \code{use} stands. This file may name what the used file declares, and its users may not, unless they use that file as well. A file in which a statement for the users names
  such a declaration is refused.
 \end{itemize}
-Nothing new is assumed: in a proof of a user, replace $c$ by $t$, or by the element that exists, and \code{a} by its proof. In the third form \code{a} has no parameters, and the
+Nothing new is assumed: in a proof of a user, replace $c$ by $t$, or by the element that exists, and the axiom by its proof. In the third form the
 replacement is the elimination rule of \code{Exists}; so it holds for theorems, which is all that a user proves.
 
 \section{Arguments that a proof leaves out}\label{sec:leftout}

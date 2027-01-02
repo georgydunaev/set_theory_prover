@@ -183,10 +183,8 @@ def check_obt(path: str, as_json: bool = False, fresh: bool = False) -> int:
     status = "FAIL" if failed else "PASS"
     # [WHY] A proof may use the rules of the used files too, so an axiom there must be shown here.
     used = [] if any(b["kind"] == "file" for b in blocks) else files.rules_of_used(abs_path)
-    refused = {b["block"] for b in failed}
-    own = {"file": abs_path, "axioms": [b["block"] for b in blocks if b["kind"] == "rule" and b["part"] == "Axiom" and not b["problem"]],
-           "constants": [] if any(b["kind"] == "file" for b in blocks) else
-           [c for c in theory_files.assumed_constants(files.texts[os.path.realpath(abs_path)]) if c not in refused]}
+    axioms, constants = ([], []) if any(b["kind"] == "file" for b in blocks) else files.assumed(abs_path, blocks)
+    own = {"file": abs_path, "axioms": axioms, "constants": constants}
     assumptions = [{"name": name, "kind": kind, "file": f["file"]} for f in [own] + used
                    for kind, names in (("axiom", f["axioms"]), ("constant", f["constants"])) for name in names]
     warnings = [] if failed else obt_warnings(abs_path, files)

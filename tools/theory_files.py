@@ -236,13 +236,13 @@ class Files:
             shown = {p for used in self.direct[path] for p in self.open[os.path.realpath(used)]}
             self.sights[path] = sight = [p for p in order if p in shown]
             known = {name: value for p in sight for name, value in self.notations[p].items()}
-            self.symbols[path] = theory_notation.declared_symbols(text) | admissible.symbols(self.admitted[path])
+            self.symbols[path] = theory_notation.declared_symbols(text)
             key = self.written_key(path, text, sight) if self.stored else None
             self.texts[path], self.notations[path] = read_written(key), {}
             if self.texts[path] is None:
                 try:
                     self.texts[path], self.notations[path] = theory_notation.written_out(
-                        text, known, path, frozenset().union(admissible.symbols(self.admitted[path]), *(self.symbols[p] for p in sight)))
+                        text, known, path, frozenset().union(*(self.symbols[p] for p in sight)))
                 except theory_notation.NotationError as e:
                     del self.texts[path]
                     raise UseError(str(e)) from e
@@ -382,10 +382,17 @@ class Files:
         The files were checked before."""
         found = []
         for used in self.closure(path)[:-1]:
-            rules = [b for b in remembered(self.key(used)) if b["kind"] == "rule"]
-            found.append({"file": used, "rules": len(rules), "axioms": [b["block"] for b in rules if b["part"] == "Axiom"],
-                          "constants": assumed_constants(self.texts[used])})
+            blocks = remembered(self.key(used))
+            axioms, constants = self.assumed(used, blocks)
+            found.append({"file": used, "rules": sum(b["kind"] == "rule" for b in blocks), "axioms": axioms, "constants": constants})
         return found
+
+    def assumed(self, path, blocks):
+        """The axioms and the constants that a file assumes, by the verdicts on its blocks: not those that it proves admissible (tools/admissible.py)."""
+        path = os.path.realpath(path)
+        refused = {b["block"] for b in blocks if b["problem"]} | self.admitted[path].keys()
+        axioms = [b["block"] for b in blocks if b["kind"] == "rule" and b["part"] == "Axiom"]
+        return tuple([name for name in names if name not in refused] for names in (axioms, assumed_constants(self.texts[path])))
 
 
 def read_written(key):

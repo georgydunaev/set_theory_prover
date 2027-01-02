@@ -46,7 +46,8 @@ local     <- 'Axm' NAME group* ':' expr
            / ('Schema' / 'Thm' / 'abbrevTerm' / 'abbrevPrf') NAME group* ':' expr ':=' expr
            / ('abbrevType' / 'abbrevFm') NAME group* ':=' expr
 example   <- ('Example' / 'Counterexample') NAME 'of' NAME group* ':' expr ':=' expr
-admissible <- 'AdmissibleConst' NAME ':' expr ('with' NAME ':' expr)? ':=' expr
+admissible <- 'AdmissibleConst' NAME ':' term ('and' NAME ':' term)* 'with' NAME ':' expr ('and' NAME ':' expr)* ':=' (steps / expr)
+           / 'AdmissibleConst' NAME ':' expr ':=' expr
            / 'AdmissibleAxiom' NAME group* ':' expr ':=' (steps / expr)
 proved    <- ('Schema' / 'Thm' / 'abbrevTerm' / 'abbrevPrf') NAME group* ':' expr ':=' steps
 names     <- 'where' meaning ('and' meaning)*

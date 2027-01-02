@@ -1,17 +1,20 @@
 """Admissible constants and axioms of a theory file (.obt): what its users may use without seeing the model.
 
-    AdmissibleConst Reals : OrderedField := (realField ...) ;                       Reals is a name for a model
-    AdmissibleAxiom reals_complete : (SupremumLaw Reals) := real_supremum ;         a theorem about this model
-    AdmissibleConst root : Real with root_law : (Id Real (sq root) two) := proof ;  some element with this law; the proof shows that there is one
+    AdmissibleConst TheReals : OrderedField := (realField ...) ;                    TheReals is a name for a model
+    AdmissibleAxiom reals_complete : (SupremumLaw TheReals) := real_supremum ;      a theorem about this model
+    AdmissibleConst root : Real with root_law : (Id Real (sq root) two) := proof ;  an element with this law; the proof shows that there is one
 
-The file itself is checked with Reals as an abbreviation and reals_complete as a theorem, so the type checker accepts an admissible axiom only if its
-statement is proved about the model. The third form is checked as the theorem (Exists (root : Real) * (Id Real (sq root) two)). The files that use this one
-see Reals and root as constants without rules, and the two laws as axioms.
+The file itself is checked with TheReals as an abbreviation and reals_complete as a theorem, so the type checker accepts an admissible axiom only if its
+statement is proved about the model. The files that use this one see TheReals as a constant without rules, and its law as an axiom.
+
+The third form is first the theorem root_law_exists : (Exists (root : Real) * (Id Real (sq root) two)), and behind it, for this file and its users, root is a
+constant and root_law an axiom. Several constants are joined by `and`, and so are several laws; a law may name those before it:
+`AdmissibleConst c : A and d : B with l : P and k : Q` is the theorem l_exists : (Exists (c : A) * (Exists (d : B) * (And (l : P) * Q))).
 
 [WHY] The axiomatic method: a user proves from few axioms, the steps of the type checker do not go through the model, and the model may change. Nothing
 is assumed: in a proof of a user the constant can be replaced by the model, or by the element that exists, and the axiom by its proof. So neither counts as
-an assumption (theory_files.assumed_constants gets the text in which they are proved). The statement is written once, so the theorem and the
-axiom cannot differ. Decision mktd3/admissible-axioms; tests/test_admissible.py.
+an assumption (`Files.assumed` in theory_files.py). The statement is written once, so the theorem and the axiom cannot differ.
+Decision mktd3/admissible-axioms; tests/test_admissible.py.
 """
 import re
 
@@ -47,9 +50,25 @@ def outside(text, sign, start, end):
     return -1
 
 
+def typings(text, bare, start, end, fail):
+    """[(name, type)] of "c : A and d : B"."""
+    found = []
+    while start < end:
+        join = outside(bare, r"\band\b", start, end)
+        stop = end if join < 0 else join
+        colon = outside(bare, ":(?!=)", start, stop)
+        name = bare[start:colon].strip() if colon >= 0 else ""
+        if not NAME.match(name):
+            fail("expected NAME : TYPE", start)
+        found.append((name, uncommented(text[colon + 1:stop])))
+        start = stop + len("and")
+    return found
+
+
 def proved(text):
-    """(the text in which constants are abbreviations and admissible axioms are theorems, {name of an abbreviation or theorem: what the users see:
-    "constant", "axiom" or (constant, axiom)}). Lines keep their numbers."""
+    """(the text in which constants are abbreviations and admissible axioms are theorems, {a name: what it is}). "constant" and "axiom": the users see
+    this, and the file itself the abbreviation or theorem; "constant that exists", "axiom that holds": all see it behind the theorem, which is "proved" and
+    which the users do not see. Lines keep their numbers."""
     bare = blank(text)
     if not BEGIN.search(bare):
         return text, {}
@@ -80,33 +99,20 @@ def proved(text):
             pieces += [text[at:m.start(1)], "abbrevTerm"]
             at = start
             continue
-        law = outside(bare, ":(?!=)", having, body)
-        axiom = bare[having + len("with"):law].strip() if law >= 0 else ""
-        if not NAME.match(axiom):
-            fail("expected with NAME : LAW", having)
-        seen[axiom + "_exists"] = (name, axiom)
-        pieces += [text[at:m.start(1)], f"Thm {axiom}_exists : (Exists ({name} : ", uncommented(text[colon + 1:having]), ") * ",
-                   "\n" * text.count("\n", m.start(1), body), uncommented(text[law + 1:body]), ") "]
-        at = body
+        constants, laws = (typings(text, bare, a, b, fail) for a, b in ((start, having), (having + len("with"), body)))
+        law = laws[0][0] + "_exists"
+        seen[law] = "proved"
+        seen.update({name: "constant that exists" for name, _ in constants} | {name: "axiom that holds" for name, _ in laws})
+        statement = "".join(f"(Exists ({c} : {t}) * " for c, t in constants) + "".join(f"(And ({a} : {t}) * " for a, t in laws[:-1]) + laws[-1][1]
+        pieces += [text[at:m.start(1)], f"Thm {law} : {statement}{')' * (len(constants) + len(laws) - 1)} ", "\n" * text.count("\n", m.start(1), body),
+                   text[body:end], " ;", *(f" Const {c} {c} : {t} ; End ;" for c, t in constants), "".join(f" Axm {a} : {t} ;" for a, t in laws)[:-2]]
+        at = end
     return "".join(pieces) + text[at:], seen
-
-
-def existing(seen):
-    """Those of the third form."""
-    return {name: shown for name, shown in seen.items() if isinstance(shown, tuple)}
 
 
 def words(seen):
     """{a name that the users see: the word that declares it in the file}."""
-    found = {name: WORDS[shown == "axiom"] for name, shown in seen.items() if isinstance(shown, str)}
-    for constant, axiom in existing(seen).values():
-        found.update({constant: WORDS[0], axiom: WORDS[1]})
-    return found
-
-
-def symbols(seen):
-    """The names of constants that the proved text does not declare."""
-    return frozenset(name for shown in existing(seen).values() for name in shown)
+    return {name: WORDS[shown.startswith("axiom")] for name, shown in seen.items() if shown != "proved"}
 
 
 def for_users(text, seen):
@@ -118,23 +124,10 @@ def for_users(text, seen):
         if m[2] not in seen:
             continue
         shown, end = seen[m[2]], bare.index(";", m.end())
-        body = outside(bare, ":=", m.end(), end)
-        statement = text[m.end():body].rstrip()
-        if shown == "constant":
-            written = f"Const {m[2]} {m[2]}{statement} ; End"
-        elif shown == "axiom":
-            written = f"Axm {m[2]}{statement}"
-        else:
-            # " : (Exists (c : T) * LAW)"
-            inner = blank(statement)
-            a = re.compile(r"\s*:\s*\(\s*Exists\s*\(").match(inner)
-            b = outside(inner, r"\*", a.end() - 1, len(inner) - 1)
-            written = f"Const {shown[0]} {text_between(statement, a.end(), b)} ; End ; Axm {shown[1]} : {statement[b + 1:-1].strip()}"
+        statement = text[m.end():outside(bare, ":=", m.end(), end)].rstrip()
+        if shown == "proved":       # its constants and axioms stand behind it
+            end += 1
+        written = {"proved": "", "constant": f"Const {m[2]} {m[2]}{statement} ; End", "axiom": f"Axm {m[2]}{statement}"}[shown]
         pieces += [text[at:m.start()], written, " " + "\n" * text.count("\n", m.start(), end)]
         at = end
     return "".join(pieces) + text[at:]
-
-
-def text_between(statement, start, star):
-    """"c : T" of "(c : T) *"."""
-    return statement[start:star].rstrip()[:-1].strip()

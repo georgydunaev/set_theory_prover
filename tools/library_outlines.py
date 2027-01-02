@@ -130,7 +130,7 @@ def defining(text):
 def proof_lines(text):
     """name -> (first, last line) of the proof of a theorem."""
     found = {}
-    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf|AdmissibleAxiom|AdmissibleConst[^;]*?\n?[ \t]*\bwith) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
+    for m in re.finditer(r"^(?:Thm|Schema|Example|Counterexample|abbrevPrf|AdmissibleAxiom|AdmissibleConst[^;]*?\bwith) +(\S+)\s.*?:=\s*(.*?)\s*;[ \t]*$", text, re.S | re.M):
         found[m[1]] = (text.count("\n", 0, m.start(2)) + 1, text.count("\n", 0, m.end(2)) + 1)
     return found
 
@@ -142,7 +142,7 @@ def rows_of(paths, files):
         jobs = []
         for path, i in number.items():
             copy = Path(tmp) / f"{i}.obt"
-            copy.write_text(admissible.for_users(files.texts[path], admissible.existing(files.admitted[path])), encoding="utf-8")
+            copy.write_text(files.texts[path], encoding="utf-8")
             jobs.append(f"({sml_string(str(copy))}, {[number[p] for p in files.closure(path)[:-1]]})")
         output = Path(tmp) / "rows"
         loads = "\n".join(f"use {sml_string(name)};" for name in LOADS)
