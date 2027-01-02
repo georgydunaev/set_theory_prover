@@ -16,6 +16,8 @@ use "mktds/mktds_syntax.ML";
 use "mktds/mktds_reader.ML";
 use "mktds/mktds_theory_files.ML";
 use "mktds/library.mktds";
+use "mktds/sets.mktds";
+use "mktds/natural_numbers.mktds";
 use "mktds/mktds_prover.ML";
 use "mktds/mktds_proof_codes.ML";
 use "mktds/mktds_coded_reasons.ML";
