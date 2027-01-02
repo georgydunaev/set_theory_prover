@@ -466,10 +466,10 @@ Schema power_shortest_geodesic (complete : SupremumLaw K) (n : Nat) (uc : AllUni
       (Exists (v : Vec (normedPower K n)) (d : Scalar) * Both (Both (0 <= d) (d * d = ((g p) v) v))
          (Both (Id (Vec (normedPower K n)) ((fromPoint K (normedPower K n) xp p) v) q)
             (Both (RiemannianDistance K (normedPower K n) W g p q d) (CurvePiece K (normedPower K n) W g p q d)))) :=
-  (shortest_geodesic em (flow_space complete finite_like_power (power_banach complete) uc) lc (fst (snd S))
+  (shortest_geodesic em (power_flow_space complete uc) lc (fst (snd S))
     (exponential_chart (fst (fst (fst S))) (snd (fst (fst S))) ie sx)
     (fn (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n)) =>
-      exponential_from_complete em (flow_space complete finite_like_power (power_banach complete) uc) S ip)
+      exponential_from_complete em (power_flow_space complete uc) S ip)
     (fst (snd (snd S)))
     (fn (p : Vec (normedPower K n)) (ip : W p) =>
       power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n))

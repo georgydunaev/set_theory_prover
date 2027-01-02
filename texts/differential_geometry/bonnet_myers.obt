@@ -1104,7 +1104,7 @@ Schema bonnet_myers (complete : SupremumLaw K) (uc : AllUniqueChoice K) (n : Nat
                       (q : frameSize K (normedPower K (succ (succ n))) (succ (succ n)) (axes K (succ (succ n)))
                          (coordinates K (succ (succ n))) - 1 = ones K (succ n)) =>
                       bound_of_squares (fst hp)
-                        (geodesic_distance_bound em oW lc hG dG pos (flow_space complete finite_like_power (power_banach complete) uc) standard_frame a0 b1
+                        (geodesic_distance_bound em oW lc hG dG pos (power_flow_space complete uc) standard_frame a0 b1
                           geo l dd di
                           (fn (x : Vec (normedPower K (succ (succ n)))) (i : W x)
                               (u : Vec (normedPower K (succ (succ n)))) =>

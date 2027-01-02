@@ -595,7 +595,7 @@ Schema power_corners_least (complete : SupremumLaw K) (n : Nat) (uc : AllUniqueC
     (fn (least : LeastWithCorners K (normedPower K n) W g c a b En) =>
       (corners_least_shortest complete
         (fn (p : Vec (normedPower K n)) (ip : W p) =>
-          (even_near em (flow_space complete finite_like_power (power_banach complete) uc) lc pos ip (exponential_chart o k ie sx)
+          (even_near em (power_flow_space complete uc) lc pos ip (exponential_chart o k ie sx)
             (power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) o (fst lc) pos ip))) ab h l e least))
     (fn (x : Both (RiemannianDistance K (normedPower K n) W g (c a) (c b) L) (Forall (u : Scalar) (i : a <= u) (j : u <= b) -> s u = meanValue K L (b - a))) =>
       (corners_shortest_least em complete (fst lc)

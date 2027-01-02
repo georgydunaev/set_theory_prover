@@ -354,7 +354,7 @@ Schema power_short_geodesics (complete : SupremumLaw K) (n : Nat) (uc : AllUniqu
          (Within (Vec (normedPower K n)) U (ExpSet K (normedPower K n) W (acceleration K (normedPower K n) G) p))
          (Exists (R : Scalar) * Both (0 < R)
             (HasShortGeodesics K (normedPower K n) W g p (fromPoint K (normedPower K n) xp p) U R))) :=
-  (short_geodesics em (flow_space complete finite_like_power (power_banach complete) uc) lc pos ip (exponential_chart o k ie sx)
+  (short_geodesics em (power_flow_space complete uc) lc pos ip (exponential_chart o k ie sx)
     (power_metric_bound em ((uc (normedProduct K (normedPower K n) (normedPower K n))) (normedPower K n)) o (fst lc) pos ip)) ;
 
 End ;

@@ -597,6 +597,6 @@ Schema power_complete_geodesics (complete : SupremumLaw K) (n : Nat) (uc : AllUn
     (G : ConnectionMap K (normedPower K n)) (g : (Pi (x v w : Vec (normedPower K n)) -> Scalar))
     (S : CompleteChart K (normedPower K n) W G g) (p : Vec (normedPower K n)) (ip : W p) (v : Vec (normedPower K n))
     (b : Scalar) : GeodesicLasts K (normedPower K n) W (acceleration K (normedPower K n) G) p v b :=
-  (complete_geodesics em (flow_space complete finite_like_power (power_banach complete) uc) S ip) ;
+  (complete_geodesics em (power_flow_space complete uc) S ip) ;
 
 End ;
