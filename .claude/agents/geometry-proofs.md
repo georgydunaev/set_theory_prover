@@ -52,14 +52,16 @@ line in the head of the file and in `docs/reference/formalised.tsv`. The rules o
 - A small lemma in a section with many premises needs all premises that it mentions as arguments. Put it in a section
   with K only.
 
-## What remains worth doing (31 December 2026)
+## What remains worth doing (2 January 2027)
 
-- Sections with many premises: `angle_sum` (40), `shortest_is_geodesic` (39), `moving_ends` (37), `great_subspheres` (35),
-  `broken_critical` (33), `shortest_on_manifold` and `radial_length` (32), `frame_on_piece` and `critical_curves` (31),
-  `manifold_distance`, `gauss_lemma` and `frames_on_manifold` (29), and the section on the exponential map in
-  `conjugate_curvature` (28). `IsCurveInChart` and `IsRiemannianIn` probably fit several of them.
-- `theory_arguments.py shorten` has not run on about 110 older geometry files, nor on `order_of_integration`.
-- The longest proofs: `normal_is_multiple` in `riemannian_isometry.obt` and `sphere_exponential_derivative` in `sphere_exponential.obt`.
+- Names that exist now: `IsFlowSpace` and `IsExponentialChart` (`exponential_everywhere.obt`), `IsRiemannianIn` (`metric_lower_bound.obt`),
+  `HasEndlessGeodesics` (`shortest_geodesic.obt`), `IsMetricManifold` (`riemannian_manifold.obt`), and the signs `Plane` and `Point s t` for pairs of
+  numbers (`open plane_signs K ;`, `texts/analysis/normed_product.obt`).
+- Sections that still have many premises: `great_subspheres`, `angle_sum`, `shortest_is_geodesic`, `critical_curves`, `broken_critical`, `geodesic_variation`,
+  `pushed_curve`. Many of them belong to one patch of parameters (`IsPatch`, `IsGrid`, `ReadsGrid`).
+- Theorems that take the Christoffel symbols G of a metric as a premise need it no longer: `manifold_has_connection` (`hopf_rinow_on_manifold.obt`) gives
+  them. Done for Theorems 5.3.2 and 5.4.4.
+- The longest proofs: `index_on_grid` in `index_form.obt` and `broken_first_variation` in `broken_variation.obt`.
 - Small lemmas proved more than once in `functional_analysis`, `integration` and `schroedinger`: a number below four or two others,
   the inverse is decreasing, four quarters.
 
