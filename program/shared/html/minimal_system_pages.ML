@@ -112,6 +112,34 @@ struct
             in Substring.string before_ :: (case place name of SOME href => htAttr "href" href | NONE => "") :: go rest end
         end
     in String.concat (go (Substring.full html)) end
+  (* The comments of a theory file that stand directly above a declaration, by its name; a comment with an empty line below it is a heading.
+     words: the words that begin a declaration. *)
+  fun comments_of words path =
+    let
+      val file = TextIO.openIn path
+      fun declared line =
+        case String.tokens (fn c => Char.isSpace c orelse c = #"(" orelse c = #":") line of
+            word :: name :: _ => if List.exists (fn w => w = word) words then SOME name else NONE
+          | _ => NONE
+      fun go said found =
+        case TextIO.inputLine file of
+            NONE => List.rev found
+          | SOME line =>
+              if String.isPrefix "# " line then go (String.substring (line, 2, size line - 3) :: said) found
+              else case (said, declared line) of
+                       (_ :: _, SOME name) => go [] ((name, List.rev said) :: found)
+                     | _ => go [] found
+    in go [] [] before TextIO.closeIn file end
+  (* a meaning that a page shows in a cell, as a comment *)
+  fun as_sentence "" = ""
+    | as_sentence m = str (Char.toUpper (String.sub (m, 0))) ^ String.extract (m, 1, NONE) ^ "."
+  (* the numbers of the records go on from one part of a section to the next: [(title, makers)] *)
+  fun parts_of_section sec parts =
+    let fun go _ [] = []
+          | go n ((title, makers) :: rest) =
+              (title, ListPair.map (fn (i, f) => f (Int.toString sec ^ "." ^ Int.toString (n + i))) (upto (List.length makers), makers)) ::
+              go (n + List.length makers) rest
+    in go 0 parts end
   type extras = {labels : DiscouragedFields.labels, levels : int -> int, theory_file : (string * string) option,
                  below : string -> string list, json : record -> (string * string) list,
                  also_in : string -> string list, entry_of : string -> string option, entries : string, signs : string -> string,
@@ -123,6 +151,12 @@ struct
     {labels = labels, levels = #levels no_extras, theory_file = #theory_file no_extras, below = #below no_extras, json = #json no_extras,
      also_in = #also_in no_extras, entry_of = #entry_of no_extras, entries = #entries no_extras, signs = signs,
      remarks = #remarks no_extras, parts = parts}
+
+  (* the extras of a system whose sections from the number first + 1 on are parts of the section first *)
+  fun with_sections signs labels first remarks : extras =
+    {labels = labels, levels = fn i => if i > first then 2 else 1, theory_file = #theory_file no_extras, below = #below no_extras,
+     json = #json no_extras, also_in = #also_in no_extras, entry_of = #entry_of no_extras, entries = #entries no_extras, signs = signs,
+     remarks = remarks, parts = #parts no_extras}
 
   (* generator and source: paths in the repository; source_text: optional system source download
      (<SYSTEM>.<system>, decision mktd3/outline-downloads); about: html;

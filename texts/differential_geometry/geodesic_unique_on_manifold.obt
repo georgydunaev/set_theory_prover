@@ -15,16 +15,11 @@
 # Compared with the notes: they solve the equation in one chart and do not write out the step to the whole interval, which needs that the points of M are separated
 # (PointsSeparated). The Christoffel symbols are given in each chart; that they come from a metric is not used, and T is open, since each time has a small interval in T.
 # Premises: em (excluded middle), complete (the law of the supremum), irr (proof irrelevance), and that E is like a space of finite dimension (FiniteLike).
-use "geodesics_in_charts.obt";
 use "field_curve_unique.obt";
+use "manifold_metric.obt";
 
 Section (K : OrderedField) (M : (LargeType 0)) (E : (NormedSpace K)) (I : type) (c(i : I) : (Chart M (normSpace K E))) ;
 open normed_signs K ;
-
-# The coordinates of the point m in the chart c(i); d is the proof that m lies in its domain.
-# Example: The point (0.6, 0.8) in the chart (x, y) to x of the upper half of the circle: 0.6.
-abbrevTerm placeIn (i : I) (m : M) (d : (domainOf (c i)) m) : Vec E :=
-  fst ((mapOf (c i)) (part M (domainOf (c i)) m d)) ;
 
 # If the point m lies in the charts i and j, the tangent vector at m with the coordinates x in the chart i has the coordinates y in the chart j.
 # Example: The positive numbers with the charts t and log t at m = 2: x = 1 and y = 1/2.

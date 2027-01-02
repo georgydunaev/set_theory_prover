@@ -15,7 +15,6 @@
 # directions, so no geodesic is needed. Points that no curve joins have no distance.
 # Premises: excluded middle, the supremum law, unique choice.
 use "riemannian_distance.obt";
-use "christoffel_exists.obt";
 use "exponential_curve.obt";
 use "orthonormal_basis.obt";
 use "../analysis/parameter_integral.obt";

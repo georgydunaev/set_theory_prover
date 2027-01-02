@@ -1,0 +1,33 @@
+theory BASE;
+# Products of classes. The product of two sets is a set.
+use "existence.base";
+
+# The pairs of a member of a and a member of b.
+define product(a, b) := {p | exists x in a. exists y in b. p = <x, y>};
+
+theorem in_product : forall a b x y. isSet(x) --> isSet(y) --> (<x, y> in product(a, b) <--> x in a /\ y in b)
+  by search(pair_injective, pair_of_sets_is_set);
+theorem product_monotone : forall a b c d. a c= c --> b c= d --> product(a, b) c= product(c, d) by search;
+theorem product_join : forall a b c. product(a, join(b, c)) = join(product(a, b), product(a, c)) by search;
+theorem product_empty : forall a. product(a, 0) = 0 by search;
+theorem empty_product : forall a. product(0, a) = 0 by search;
+lemma product_only_if : forall a b p. p in product(a, b) --> exists x in a. exists y in b. p = <x, y> by search;
+
+# A pair of members of c is in the double power of c, so a product of sets is a subclass of the double power of their join.
+theorem in_power : forall c x. isSet(x) --> x c= c --> x in power(c) by search;
+lemma upair_sub : forall c x y. x in c --> y in c --> {x, y} c= c by search;
+lemma upair_in_power : forall c x y. x in c --> y in c --> {x, y} in power(c) by search(pairing);
+theorem pair_sub_power : forall c x y. x in c --> y in c --> <x, y> c= power(c)
+proof
+  fix c x y;
+  assume x_in : x in c;
+  assume y_in : y in c;
+  show upair_sub[power(c), {x}, {x, y}] (upair_in_power[c, x, x] x_in x_in) (upair_in_power[c, x, y] x_in y_in);
+qed;
+theorem pair_in_double_power : forall c x y. x in c --> y in c --> <x, y> in power(power(c)) by search(pair_sub_power, pair_of_sets_is_set);
+theorem in_join_left : forall a b x. x in a --> x in join(a, b) by search;
+theorem in_join_right : forall a b x. x in b --> x in join(a, b) by search;
+theorem product_sub : forall a b. product(a, b) c= power(power(join(a, b)))
+  by search(product_only_if, pair_in_double_power, in_join_left, in_join_right);
+theorem product_is_set : forall a b. isSet(a) --> isSet(b) --> isSet(product(a, b))
+  by search(product_sub, join_is_set, power_of_set_is_set, subclass_of_set_is_set);
