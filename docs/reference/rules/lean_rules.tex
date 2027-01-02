@@ -2,31 +2,11 @@
 % The rules of LEAN3 and LEAN4, and their names in the theory file program/obt/lean3.obt and lean4.obt (compared by tests/test_obt.py).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
-
-% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
-\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
-\newcommand{\LEAN}{LEAN\leanversion}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
+\input{../lean_symbols.tex}
 
 \title{Rules of \LEAN{}}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \input{rule_names.tex}
 
@@ -202,10 +182,9 @@ inaccessible cardinals. It is not published in a journal or at a conference, its
 has a model in sets; we did not build it. None of these is a proof about the kernel of Lean itself, a program in \texttt{C++}.
 }
 
-\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
+\paragraph{Sources.} \sourcesLean
 
 \rulenames{lean\leanversion}{LEAN\leanversion}
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

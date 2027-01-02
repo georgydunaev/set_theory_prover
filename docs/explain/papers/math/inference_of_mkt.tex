@@ -16,29 +16,18 @@ definition. It follows that \MKT{} proves the consistency of Morse--Kelley theor
 
 \section{The theory}\label{sec:theory}
 
-Morse--Kelley class theory is from \cite{Kelley,Morse65}, Tarski's axiom from \cite{Tarski38}, and the coding of formulas and derivations is an idea of G\"odel \cite{Godel31}.
-
-\MKT{} has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
-$s=t$ with $\to$ and $\forall$. $\ab{isSet}(x)$ is $\exists y\,(x\in y)$, $\forall_S$ and $\exists_S$ quantify over sets, and
-$\pair xy=\{\{x\},\{x,y\}\}$. The axioms of class theory are \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid \varphi(y)\}\to\varphi(x))$,
+The coding of formulas and derivations is an idea of G\"odel \cite{Godel31}. \MKT{} is Morse--Kelley class theory with global choice and Tarski's axiom, as in \sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}} (cited as [C]). It
+has one sort, classes. Its terms are variables, class terms $\{x\mid\varphi\}$ and $\varepsilon(t)$; its formulas are built from $\bot$, $s\in t$,
+$s=t$ with $\to$ and $\forall$. Here its axioms have the names \code{extensionality}, \code{comprehension\_elim} $\forall x\,(x\in\{y\mid \varphi(y)\}\to\varphi(x))$,
 \code{comprehension\_intro} $\forall_Sx\,(\varphi(x)\to x\in\{y\mid\varphi(y)\})$, \code{set\_exists} $\exists x.\,\ab{isSet}(x)$,
 \code{replacement}, \code{union\_set}, \code{regularity}, \code{global\_choice} and
 \[
 \code{tarski}:\quad\forall_Sx\,\exists_Su\,(x\in u\wedge\ab{isClassUniverse}(u)).
 \]
-Here $\ab{isClassUniverse}(u)$ is the conjunction of: $\omega\in u$; $x\in y\in u\to x\in u$ (\emph{transitive});
-$x\subseteq y\in u\to x\in u$ (\emph{hereditary}); $x\in u\to\Pow x\in u$ (\emph{powerful}); $x,y\in u\to\{x,y\}\in u$ (\emph{pairful}); and
-\[
-\text{(\emph{tight})}\qquad\forall b\subseteq u\,\big(b\in u\leftrightarrow\neg\,\ab{Injects}(u,b)\big),
-\]
+$\ab{isClassUniverse}(u)$ is [C, \mathref{class_theory}{Definition}{2.3}]; the last condition, \emph{tight}, is $\forall b\subseteq u\,\big(b\in u\leftrightarrow\neg\,\ab{Injects}(u,b)\big)$,
 where $\ab{Injects}(u,b)$ says that there is an injective class function from $u$ to $b$. The axioms of comprehension are schemas, one axiom for each formula $\varphi$; the rules are \textsc{mp} and \textsc{gen}.
 
-The axiom \code{set\_exists} does not follow from the others, see
-\sitelink{papers/math/extension_by_constants.pdf}{\emph{Extension by Constants}}.
-
-\paragraph{Elementary facts.} We use freely that \MKT{} proves: a subclass of a set is a set; $\Pow x$, $\{x,y\}$, $\pair xy$ are
-sets for sets $x,y$; pairs of sets are injective; $x\notin x$; $x\cup\{x\}$ is a set for a set $x$; $\emptyset$ and $\omega$ are sets. We add: \emph{$x\times y$ is a set for sets $x$, $y$}. Proof: let $u$ be a class universe with $\{x,y\}\in u$. By transitivity
-$x,y\in u$ and $x,y\subseteq u$; since $u$ is pairful, $x\times y\subseteq u$. So $x\times y$ is a set. Hence also the class $y^x$ of functions from $x$ to $y$, a subclass of $\Pow(x\times y)$, is a set.
+\paragraph{Elementary facts.} We use freely the facts of [C, \mathref{class_theory}{Lemma}{2.5} and \mathref{class_theory}{Proposition}{2.6}]: subclasses, power sets, pairs and products of sets are sets, and the class $y^x$ of functions from $x$ to $y$ is a set for sets $x$, $y$.
 
 On $\omega=\{n\mid n\text{ is in every inductive class}\}$ there is induction for every formula. Write $0=\emptyset$ and $n+1=n\cup\{n\}$. Then $0\ne n+1$, and $n+1=m+1$ implies $n=m$: otherwise $n\in m$ and
 $m\in n$, against \code{regularity} for $\{n,m\}$. By induction every $n\in\omega$ is a transitive subset of $\omega$, and $i\in n+1$ iff $i\in n$ or $i=n$.
@@ -53,6 +42,7 @@ $\mathrm{lfp}(\Phi)\setminus\{e\}$ would be closed and smaller.
 
 \section{Codes of expressions}
 
+\begin{definition}[Codes of expressions]\label{def:exp}
 Bound variables are indices that count binders (locally nameless), and free variables are names. Put
 \[
 \begin{array}{@{}l@{\qquad}l@{\qquad}l@{}}
@@ -61,7 +51,8 @@ Bound variables are indices that count binders (locally nameless), and free vari
 a\mathrel{\dot=}b=\pair6{\pair ab} & a\mathrel{\dot\to}b=\pair7{\pair ab} & \dot\forall a=\pair8a
 \end{array}
 \]
-with the numerals $0,\dots,8$, and let $\ab{Exp}$ be the least class that contains $\dot x_n$, $\dot\#_n$ ($n\in\omega$) and $\dot\bot$ and is closed under the other operations.
+with the numerals $0,\dots,8$. $\ab{Exp}$ is the least class that contains $\dot x_n$, $\dot\#_n$ ($n\in\omega$) and $\dot\bot$ and is closed under the other operations.
+\end{definition}
 
 \begin{lemma}\label{lem:exp}
 $\ab{Exp}$ is a set. The nine operations are injective on sets and have disjoint ranges.
@@ -81,15 +72,19 @@ with $\pair ev\in F$. Existence is clear. Uniqueness: let $e=c_k(\vec a)$ and $\
 $\vec b=\vec a$. By the induction hypothesis $w_i$ is the unique value at $a_i$. So $v=H_k(\vec a,\vec w)$ is determined. Uniqueness of the function $F$ is another induction.
 \end{proof}
 
-\paragraph{Well-formed expressions.} Let $\ab{Wf}$ be the least class of triples $\langle k,d,e\rangle$ (read: $e$ is the code of a term ($k=0$) or of a formula ($k=1$) below $d$ binders), that is closed under, for $n,d\in\omega$:
+\begin{definition}[Well-formed expressions]\label{def:wf}
+$\ab{Wf}$ is the least class of triples $\langle k,d,e\rangle$ (read: $e$ is the code of a term ($k=0$) or of a formula ($k=1$) below $d$ binders), that is closed under, for $n,d\in\omega$:
 \begin{itemize}[nosep]
 \item $\langle0,d,\dot x_n\rangle$; $\langle0,d,\dot\#_i\rangle$ if $i\in d$; $\langle1,d,\dot\bot\rangle$;
 \item from $\langle1,d+1,a\rangle$: $\langle0,d,\dot\{a\dot\}\rangle$ and $\langle1,d,\dot\forall a\rangle$; from $\langle0,d,a\rangle$: $\langle0,d,\dot\varepsilon a\rangle$;
 \item from $\langle0,d,a\rangle,\langle0,d,b\rangle$: $\langle1,d,a\mathrel{\dot\in}b\rangle$ and $\langle1,d,a\mathrel{\dot=}b\rangle$; from $\langle1,d,a\rangle,\langle1,d,b\rangle$: $\langle1,d,a\mathrel{\dot\to}b\rangle$.
 \end{itemize}
-$\ab{Tm}_d$ and $\ab{Fm}_d$ are the classes of $e$ with $\langle0,d,e\rangle\in\ab{Wf}$ and $\langle1,d,e\rangle\in\ab{Wf}$; $\ab{Tm}=\ab{Tm}_0$, $\ab{Fm}=\ab{Fm}_0$. All are subsets of $\ab{Exp}$, and $\ab{Tm}_d\subseteq\ab{Tm}_{d'}$, $\ab{Fm}_d\subseteq\ab{Fm}_{d'}$ for $d\subseteq d'$, by induction on $\ab{Wf}$.
+$\ab{Tm}_d$ and $\ab{Fm}_d$ are the classes of $e$ with $\langle0,d,e\rangle\in\ab{Wf}$ and $\langle1,d,e\rangle\in\ab{Wf}$; $\ab{Tm}=\ab{Tm}_0$, $\ab{Fm}=\ab{Fm}_0$.
+\end{definition}
+All are subsets of $\ab{Exp}$, and $\ab{Tm}_d\subseteq\ab{Tm}_{d'}$, $\ab{Fm}_d\subseteq\ab{Fm}_{d'}$ for $d\subseteq d'$, by induction on $\ab{Wf}$.
 
-\paragraph{Substitution.} For $t\in\ab{Exp}$ and $n\in\omega$ define by Lemma~\ref{lem:rec} functions $\ab{op}_t(e),\ab{ab}_n(e):\omega\to\ab{Exp}$ (these are sets, because $\omega\times\ab{Exp}$ is). Both leave $\dot\bot$ fixed, commute with $\dot\varepsilon,\dot\in,\dot=,\dot\to$, raise $d$ at binders,
+\begin{definition}[Substitution]\label{def:subst}
+For $t\in\ab{Exp}$ and $n\in\omega$ define by Lemma~\ref{lem:rec} functions $\ab{op}_t(e),\ab{ab}_n(e):\omega\to\ab{Exp}$ (these are sets, because $\omega\times\ab{Exp}$ is). Both leave $\dot\bot$ fixed, commute with $\dot\varepsilon,\dot\in,\dot=,\dot\to$, raise $d$ at binders,
 \[
 \ab{op}_t(\dot\forall a)(d)=\dot\forall\,\ab{op}_t(a)(d+1),\qquad\ab{op}_t(\dot\{a\dot\})(d)=\dot\{\ab{op}_t(a)(d+1)\dot\}\qquad\text{(and in the same way for $\ab{ab}_n$)},
 \]
@@ -101,6 +96,7 @@ and on variables
 \ab{ab}_n(\dot\#_i)(d)=\dot\#_i.
 \]
 Write $a[t]=\ab{op}_t(a)(0)$ and $\dot\forall x_n.\,a=\dot\forall\,\ab{ab}_n(a)(0)$.
+\end{definition}
 
 \begin{lemma}\label{lem:wf}
 Let $t\in\ab{Tm}$. If $e\in\ab{Fm}_{d+1}$, then $\ab{op}_t(e)(d)\in\ab{Fm}_d$; if $e\in\ab{Fm}_d$, then $\ab{ab}_n(e)(d)\in\ab{Fm}_{d+1}$. The same holds for $\ab{Tm}$. In particular $a[t]\in\ab{Fm}$ for $a\in\ab{Fm}_1$, and $\dot\forall x_n.\,a\in\ab{Fm}$ for $a\in\ab{Fm}$.
@@ -190,6 +186,7 @@ $\dot\forall x_n.\,b\in Q$. By induction $\ab{Prov}(G\cup\{a\})\subseteq Q$.
 
 A truth definition for \emph{all} classes cannot exist in \MKT{} (Tarski \cite{Tarski36}). For the subclasses of a \emph{set} there is one, since they form a set. Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $M=\Pow u$, also a set. Since $u$ is transitive, $u\subseteq M$. The elements of $M$ play the role of classes and those of $u$ the role of sets.
 
+\begin{definition}[Value]\label{def:val}
 For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$ be the sequence with $(m{::}b)(0)=m$ and $(m{::}b)(i+1)=b(i)$. By Lemma~\ref{lem:rec} define for $e\in\ab{Exp}$ the function $\ab{Val}_e$ on $M^\omega\times M^\omega$ (a set):
 \begin{gather*}
 \ab{Val}_{\dot x_n}(s,b)=s(n),\qquad\ab{Val}_{\dot\#_i}(s,b)=b(i),\\
@@ -198,6 +195,7 @@ For $s,b\in M^\omega$ ($s$ for names, $b$ for indices) and $m\in M$ let $m{::}b$
 \end{gather*}
 and for formulas the value is $1$ if the following holds and $0$ otherwise: $\dot\bot$: never; $a\mathrel{\dot\in}b'$, $a\mathrel{\dot=}b'$: the values of $a$ and $b'$ are related by $\in$, $=$; $a\mathrel{\dot\to}b'$: $\ab{Val}_a(s,b)=0$ or $\ab{Val}_{b'}(s,b)=1$; $\dot\forall a$: $\ab{Val}_a(s,m{::}b)=1$ for all $m\in M$.
 Write $M\models_{s,b}a$ for $\ab{Val}_a(s,b)=1$.
+\end{definition}
 
 \begin{lemma}\label{lem:val}
 For $e\in\ab{Tm}_d\cup\ab{Fm}_d$, all $s,b$ and $t\in\ab{Tm}$:
@@ -213,26 +211,6 @@ Induction on $\ab{Wf}$. (1) $\{m\in u\mid\dots\}\subseteq u$. If $v=\ab{Val}_a(s
 (2) At a binder use that $m{::}b$ and $m{::}b'$ agree on $d+1$.
 (3) For $\dot\#_i$, $i\in d+1$: for $i=d$ both sides are $\ab{Val}_t(s)$, by~(2); for $i\in d$ both are $b(i)$. At a binder, $(m{::}b)[d+1\mapsto v]=m{::}(b[d\mapsto v])$. The addition follows from (2) for $d=1$, since $b[0\mapsto v]$ and $v{::}b$ agree at $0$.
 (4) $\dot x_n$ becomes $\dot\#_d$ with value $b(d)$. An index $\dot\#_i$ of $e$ has $i\in d$ and is unchanged. At a binder, $(m{::}b)(d+1)=b(d)$.
-\end{proof}
-
-\subsection{Two lemmas about universes}
-
-\begin{lemma}[Replacement in $u$]\label{lem:repl}
-Let $\ab{isClassUniverse}(u)$, $a\in u$, and $F$ a class function with $F(x)\in u$ for $x\in\dom F\subseteq a$. Then $\{F(x)\mid x\in\dom F\}\in u$.
-\end{lemma}
-\begin{proof}
-Let $r$ be this class; $r\subseteq u$. If $r\notin u$, there is an injection $g:u\to r$, as $u$ is tight. For $w\in u$ the class of $x\in a$ with $F(x)=g(w)$ is a non-empty set; let $h(w)$ be the element chosen by $\varepsilon$. Then $h:u\to a$ is injective, since $F(h(w))=g(w)$. But $a\in u$ and $a\subseteq u$, so there is no such injection, as $u$ is tight.
-\end{proof}
-
-\begin{lemma}[Union in $u$]\label{lem:union}
-Let $u$ be a set with $\ab{isClassUniverse}(u)$ and $a\in u$. Then $\bigcup a\in u$.
-\end{lemma}
-\begin{proof}
-$\bigcup a\subseteq u$ by transitivity. Suppose $\bigcup a\notin u$, and let $j:u\to\bigcup a$ be injective. For $x\in a$ let $A_x=\{w\in u\mid j(w)\in x\}$. Then $A_x\in u$: otherwise $u$ injects into $A_x$, and by $j$ into $x$, but $x\in u$. By Lemma~\ref{lem:repl} $B=\{A_x\mid x\in a\}\in u$. Since each $j(w)$ is in some $x\in a$,
-$\bigcup B=u$.
-
-We diagonalise, as in the theorem of K\"onig. For $x\in B$ let $D_x$ be the class of all $f(x)$ with $f\in x$ and $f$ a function from $B$ to $u$. Since $u$ is hereditary, Lemma~\ref{lem:repl}, applied to $x\in u$, gives $D_x\in u$. As $u\notin u$, $D_x\ne u$, so $u\setminus D_x$ is a non-empty set. Let $h(x)=\varepsilon(u\setminus D_x)$. Then $h$ is a function from $B$ to $u$. It is the class of
-the pairs $\pair x{h(x)}\in u$, $x\in B$, so $h\in u$ by Lemma~\ref{lem:repl}. As $u=\bigcup B$, $h\in x$ for some $x\in B$. Then $h(x)\in D_x$, a contradiction.
 \end{proof}
 
 \subsection{Soundness}
@@ -259,8 +237,8 @@ The same holds for $\Pow x$, since $u$ is hereditary.
 \item \code{extensionality}: elements of $a,b\in M$ are elements of $u\subseteq M$. If $a$ and $b$ have the same elements in $M$, then $a=b$.
 \item $\omega$: its value is the class of $x\in u$ that are in each inductive $q\in M$. Since $\omega\in u$, also $\omega\subseteq u$ and $\omega\in M$, and $\omega$ is inductive; so the value is $\omega$, which is a set in $M$. This gives also \code{set\_exists}.
 \item subclasses of sets, unordered pairs and power sets: hereditary, pairful, powerful.
-\item \code{replacement}: let $f\in M$ be single-valued in $M$ and $a\in u$. If $\pair xy\in f$, then $\pair xy\in u$, so $x,y\in u$ by transitivity. So $f$ is a function from its domain, and $f[a]\in u$ by Lemma~\ref{lem:repl}.
-\item \code{union\_set}: Lemma~\ref{lem:union}.
+\item \code{replacement}: let $f\in M$ be single-valued in $M$ and $a\in u$. If $\pair xy\in f$, then $\pair xy\in u$, so $x,y\in u$ by transitivity. So $f$ is a function from its domain, and $f[a]\in u$ by [C, \mathref{class_theory}{Lemma}{3.1}].
+\item \code{union\_set}: [C, \mathref{class_theory}{Theorem}{3.2}].
 \item \code{regularity}: let $a\in M$ be non-empty. By \code{regularity} some $x\in a$ has no element in $a$; $x\in u\subseteq M$.
 \item \code{global\_choice}: if $x\in u$ is non-empty, the value of $\varepsilon(x)$ is $\varepsilon(x)\in x$.\qedhere
 \end{itemize}

@@ -2,27 +2,10 @@
 % Syntax of ROCQ (rules: docs/reference/rules/rocq_rules.tex; theory file: program/obt/rocq.obt).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
 
 \title{Syntax of ROCQ}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -94,8 +77,7 @@ $0$, \ $n+1$ & \code{O}, \ \code{S n} & \code{O}, \ \code{(S n)} \\
 An argument \code{(x. t)} binds $x$ in $t$; Rocq has a function in its place. The file treats the sorts as elements of a type \code{Sort}, so one rule
 speaks about all universes; \code{(U s)} is the universe of $s$. A type of one universe is used in
 the next one without a sign for it, as in Rocq.
-\paragraph{Sources.} The theory of Rocq is documented in its reference manual \cite{RocqManual}. It extends the calculus of constructions \cite{CoquandHuet88} by inductive definitions \cite{PaulinMohring93} and cumulative universes \cite{TimanySozeau18}.
+\paragraph{Sources.} \sourcesRocq
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

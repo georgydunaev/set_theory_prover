@@ -2,31 +2,11 @@
 % Syntax of LEAN3 and LEAN4 (rules: docs/reference/rules/lean_rules.tex; theory file: program/obt/lean3.obt and lean4.obt).
 % Build and publish: bash tools/build_models.sh --publish
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,array}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newcommand{\sitelink}[2]{\href{https://obeliskproofassistant.github.io/#1}{#2}}
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ab}[1]{\mathsf{#1}}
-\newcommand{\sem}[1]{[\![#1]\!]}
-\newtheorem{definition}{Definition}
-\newtheorem{lemma}[definition]{Lemma}
-\newtheorem{proposition}[definition]{Proposition}
-\newtheorem{theorem}[definition]{Theorem}
-\theoremstyle{remark}
-\newtheorem{remark}[definition]{Remark}
-
-% \leanversion is 3 or 4 (lean3_KIND.tex, lean4_KIND.tex): one text, and \three{for LEAN3}{for LEAN4} where they differ.
-\ifnum\leanversion=3 \newcommand{\three}[2]{#1}\else\newcommand{\three}[2]{#2}\fi
-\newcommand{\LEAN}{LEAN\leanversion}
+\input{../article_preamble.tex}
+\renewcommand{\ab}[1]{\mathsf{#1}}
+\input{../lean_symbols.tex}
 
 \title{Syntax of \LEAN{}}
-\author{Obelisk project (set\_theory\_prover)}
-\providecommand{\modelcommit}{(unknown)}
-\providecommand{\modeldate}{\today}
-\date{Commit \code{\modelcommit}, \modeldate}
 
 \begin{document}
 \sloppy
@@ -102,8 +82,7 @@ quotient of $A$ by $R$ & \code{\three{@quot A R}{@Quot A R}} & \code{(Quot A (x.
 
 An argument \code{(x. t)} binds $x$ in $t$; Lean has a function in its place. A dot in a name of Lean is an underscore in the file\three{, and the file has the capital letters that Lean 4 uses (\code{Nat}, \code{Quot}) where Lean 3 has small ones}{}.
 Numbers in the file are levels, not elements of $\ab{Nat}$.
-\paragraph{Sources.} \three{The type theory of Lean 3 is described in \cite{Carneiro19}.}{Lean 4 is described in \cite{MouraUllrich21}; its type theory in \cite{Carneiro26} and, for Lean 3, in \cite{Carneiro19}.}
+\paragraph{Sources.} \sourcesLean
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

@@ -1,15 +1,11 @@
-\documentclass[11pt]{article}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb}
-\usepackage[margin=1in]{geometry}
-\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\documentclass[11pt,a4paper]{article}
+\input{../article_preamble.tex}
 \hypersetup{pdftitle={Dependent substitutions and sections in MKTD3}}
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\Class}{\mathsf{Class}}
 \newcommand{\Nat}{\mathsf{Nat}}
 \newcommand{\Id}{\mathsf{Id}}
 \newcommand{\refl}{\mathsf{refl}}
-\newcommand{\sem}[1]{[\![#1]\!]}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.5em}
 \raggedbottom
@@ -66,7 +62,7 @@ $s_t=\langle\id_C,t\rangle$ with $p\circ s_t=\id_C$.
 For a closed type $A$ the same term can also be presented directly as
 $(t):C\to(x:A)$.
 
-Categories with families (CwF) are Definition 3 of \href{https://obeliskproofassistant.github.io/catmodels/categorical_definitions.pdf}{\emph{Definitions from Category Theory}}.
+Categories with families (CwF) are Definition 3 of \catdefs.
 Types and typed terms reindex by substitution. With the empty telescope as
 $\diamond$ and the bijection above, telescopes, types and terms form a CwF.
 It is contextual: a telescope $(x_1:A_1,\ldots,x_n:A_n)$ is the extension
@@ -163,13 +159,12 @@ Other recursors, registered rewrites and correspondence with fuel-bounded
 checking require separate arguments.
 
 \paragraph{Further reading.}
-\href{https://obeliskproofassistant.github.io/rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}
+\sitelink{rules/mktd3_rules.pdf}{\emph{Derivation Rules of MKTD3}}
 gives the sort rules and the fragment substitution argument, and
-\href{https://obeliskproofassistant.github.io/models/mktd3_model.pdf}{\emph{Models of MKTD3}}
+\sitelink{models/mktd3_model.pdf}{\emph{Models of MKTD3}}
 gives the set-theoretic interpretation. For the general context-extension property see
 \cite{Dybjer96,CastellanClairambaultDybjer21}.
 \paragraph{Sources.} An introduction to the semantics of dependent types is \cite{Hofmann97}.
 
-\bibliographystyle{plain}
 \bibliography{references}
 \end{document}

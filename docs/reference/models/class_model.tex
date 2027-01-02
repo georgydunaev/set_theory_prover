@@ -1,0 +1,87 @@
+% set_theory_prover/docs/reference/models/class_model.tex
+% The classes over V_kappa as a model of class theory, written once; the articles on the models of BASE, NBGT, MKTDS,
+% MKTD1A, MKTD3 and ZFCT cite it. Names no system. Build and publish: bash tools/build_models.sh --publish
+\documentclass[11pt,a4paper]{article}
+\input{../article_preamble.tex}
+\newcommand{\Pow}{\mathcal P}
+
+\title{The Classes over an Inaccessible Stage}
+
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+Let $\kappa$ be strongly inaccessible. The subsets of $V_\kappa$, with the true membership, are a model of Morse--Kelley class theory with global
+choice, whose sets are the elements of $V_\kappa$. If the strongly inaccessible cardinals are unbounded in $\kappa$, Tarski's axiom holds
+as well. The argument is standard and is given on paper; it is not machine-checked.
+\end{abstract}
+
+Work in ZFC. Strongly inaccessible cardinals are uncountable, regular and strong limits, as in
+\mathref{cardinal_arithmetic}{Definition}{5.1}. Universes and the axioms of MK are those of
+\sitelink{papers/math/class_theory.pdf}{\emph{Classes, Sets and Universes}}.
+
+\begin{lemma}[Stages]\label{lem:stage}
+Let $\mu$ be strongly inaccessible.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $V_\mu$ is a universe: it is transitive, contains $\omega$, and contains with $x$ and $y$ every subset of $x$, $\Pow(x)$ and $\{x,y\}$.
+\item $|V_\mu|=\mu$, and for $X\subseteq V_\mu$ the following are equivalent: $X\in V_\mu$; $|X|<\mu$; there is no injection of $V_\mu$ into $X$.
+\item If $a\in V_\mu$ and $F:a\to V_\mu$, then $F[a]\in V_\mu$. If $x,y\in V_\mu$, then $\bigcup x$ and $x\times y$ are in $V_\mu$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) and the first claim of (b) are \mathref{cardinal_arithmetic}{Theorem}{5.3} and its proof. The equivalence in (b) is the tightness of the universe $V_\mu$ together with
+$|V_\mu|=\mu$. (c) $|F[a]|\le|a|<\mu$, so $F[a]\in V_\mu$ by (b). The ranks of $\bigcup x$ and $x\times y$ are at most finitely many steps above the larger rank of $x$ and $y$, and $\mu$ is a limit.
+\end{proof}
+
+Now let $\kappa$ be strongly inaccessible and $M=\Pow(V_\kappa)=V_{\kappa+1}$. The elements of $M$ are the \emph{classes}. Fix a well-order of $V_\kappa$.
+
+\begin{lemma}[Classes and functions]\label{lem:classes}
+\begin{enumerate}[label=(\alph*),nosep]
+\item $x\in M$ is an element of an element of $M$ iff $x\in V_\kappa$. So the sets in the sense of $(M,\in)$ are the elements of $V_\kappa$.
+\item For $x,y\in V_\kappa$ the values of $\emptyset$, $\{x,y\}$, $\langle x,y\rangle$, $\bigcup x$, $\Pow(x)$ and $\omega$ in $(M,\in)$ are those of ZFC.
+\item Every relation between elements of $V_\kappa$ is an element of $M$. So for $X,Y\in M$ there is an injection of $X$ into $Y$ in
+$(M,\in)$ iff there is one in ZFC, and the same holds for bijections and functions.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $x\in y\in M$, then $x\in y\subseteq V_\kappa$. If $x\in V_\kappa$, then $x\in\{x\}\in M$, and $x\in M$ because $V_\kappa$ is transitive.
+(b) By Lemma~\ref{lem:stage} these sets are in $V_\kappa$, and so are all their elements. The value of $\Pow(x)$ in $(M,\in)$ is the class of the
+$y\in V_\kappa$ with $y\subseteq x$, and these are all subsets of $x$. $\omega$ is an inductive element of $M$ and is contained in every inductive element of $M$.
+(c) A set of pairs of elements of $V_\kappa$ is a subset of $V_\kappa$ by (b).
+\end{proof}
+
+\begin{theorem}\label{thm:mk}
+In $(M,\in)$ hold:
+\begin{enumerate}[label=(\alph*),nosep]
+\item \emph{extensionality}: classes with the same elements are equal;
+\item \emph{comprehension}: for \emph{every} $R\subseteq M$ there is the class $\{x\in V_\kappa\mid x\in R\}$. So comprehension holds for every formula, with
+parameters and with quantifiers over classes;
+\item \emph{sets}: $\emptyset$ and $\omega$ are sets, and $\{x,y\}$, $\bigcup x$, $\Pow(x)$ and every subclass of $x$ are sets for sets $x$, $y$;
+\item \emph{replacement}: the image of a set under a class function is a set;
+\item \emph{limitation of size}: a class $X$ is a set iff there is no injection of the class $V_\kappa$ of all sets into $X$;
+\item \emph{regularity}: every nonempty class $b$ has an element $u$ with $u\cap b=\emptyset$; and a class $K$ that contains every set $x\subseteq K$ contains every set;
+\item \emph{global choice}: the function $\varepsilon$ that takes a nonempty $x\in M$ to its least element in the well-order satisfies $\varepsilon(x)\in x$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) Classes are sets of elements of $V_\kappa$. (b) Every subset of $V_\kappa$ is in $M$. (c) Lemma~\ref{lem:stage}(a), (c). (d)~Lemma~\ref{lem:stage}(c). (e) Lemma~\ref{lem:stage}(b) with
+Lemma~\ref{lem:classes}(c). (f) An element of $b$ of least rank is a $u$ as claimed. If $K$ does not contain every set, let $x$ be a set of least rank outside $K$; then $x\subseteq K$, so $x\in K$, a contradiction. (g) is the definition of $\varepsilon$.
+\end{proof}
+
+\begin{theorem}[Tarski's axiom]\label{thm:tarski}
+\begin{enumerate}[label=(\alph*),nosep]
+\item A set $u\in V_\kappa$ is a universe in the sense of $(M,\in)$ iff it is one in ZFC, that is, iff $u=V_\mu$ for a strongly inaccessible $\mu<\kappa$.
+\item Every set is an element of a universe in $(M,\in)$ iff the strongly inaccessible cardinals below $\kappa$ are unbounded in $\kappa$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The definition of a universe speaks about the elements of $u$, their subsets, power sets and pairs, and about injections of $u$ into subsets of $u$. By
+Lemma~\ref{lem:classes} all these are the same in $(M,\in)$. The universes of ZFC are the $V_\mu$ by \mathref{cardinal_arithmetic}{Theorem}{5.3}, and $V_\mu\in V_\kappa$ iff $\mu<\kappa$.
+(b) If they are unbounded, let $x\in V_\kappa$ and let $\mu<\kappa$ be strongly inaccessible and greater than the rank of $x$; then $x\in V_\mu$. Conversely, let $\alpha<\kappa$. By assumption $\alpha\in u$ for some universe
+$u=V_\mu$ with $\mu<\kappa$, and $V_\mu$ contains only ordinals below $\mu$, so $\alpha<\mu$.
+\end{proof}
+
+\paragraph{Sources.} \sourcesStages{} \sourcesMK
+
+\bibliography{references}
+\end{document}
