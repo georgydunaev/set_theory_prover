@@ -1,0 +1,219 @@
+theory MKTD1A;
+use "mktd1/theories/tree_branches.mktd1";
+use "mktd1/theories/family_extensionality.mktd1";
+use "mktd1/theories/class_function_graphs.mktd1";
+use "mktd1/theories/w_types.mktd1";
+# Syntax trees as a W-type, and functions on them by recursion. A label is a pair (m, x), where m is 0, 1, 2 or 3; m gives the
+# number of branches. Programs, expressions and conditions are such trees (program_semantics.mktd1, program_expressions.mktd1).
+section "Trees with given labels";
+
+definition def_label_branches (l) : LabelBranches(l) = (CIF pr1(l) = set0 THEN set0 ELSE (CIF pr1(l) = set3 THEN set1 ELSE set2 FI) FI);
+definition def_branch_signature (L) : BranchSignature(L) = {p | exists q. q in L /\ p = (q, LabelBranches(q))};
+definition def_labelled_trees (L) : LabelledTrees(L) = WType(BranchSignature(L));
+definition def_tree_recursion (L X a) : TreeRecursion(L, X, a) = {z | forall H. H class-function /\ (Dom(H) = LabelledTrees(L) /\ WAlgHom(BranchSignature(L), X, a, H)) --> z in H};
+
+lemma lem_label_branches_values : forall x. LabelBranches((set0, x)) = set0 /\ LabelBranches((set1, x)) = set2 /\ LabelBranches((set2, x)) = set2 /\ LabelBranches((set3, x)) = set1
+proof
+  take x;
+  note t = thm_numeral_tags_distinct;
+  note u = lem_set3_distinct;
+  have two : forall n. ~(n = set0) --> ~(n = set3) --> LabelBranches((n, x)) = set2 proof
+    take n; assume a b;
+    note p = thm_dunaev_first_projection [n, x];
+    have a2 : ~(pr1((n, x)) = set0) by rewrite [eqSym p] a;
+    have b2 : ~(pr1((n, x)) = set3) by rewrite [eqSym p] b;
+    show by eqTrans (unfold def_label_branches [(n, x)]) (eqTrans (use (if_false {pr1((n, x)) = set0} [set0, (CIF pr1((n, x)) = set3 THEN set1 ELSE set2 FI)]) a2) (use (if_false {pr1((n, x)) = set3} [set1, set2]) b2));
+  qed;
+  have a0 : LabelBranches((set0, x)) = set0 by eqTrans (unfold def_label_branches [(set0, x)]) (use (if_true {pr1((set0, x)) = set0} [set0, (CIF pr1((set0, x)) = set3 THEN set1 ELSE set2 FI)]) (thm_dunaev_first_projection [set0, x]));
+  have n10 : set1 = set0 --> Bot proof
+    assume e;
+    show by negE (andE1 t) (eqSym e);
+  qed;
+  have n13 : set1 = set3 --> Bot proof
+    assume e;
+    show by negE (andE2 u) (eqSym e);
+  qed;
+  have n20 : set2 = set0 --> Bot proof
+    assume e;
+    show by negE (andE1 (andE2 t)) (eqSym e);
+  qed;
+  have n23 : set2 = set3 --> Bot proof
+    assume e;
+    show by negE (andE3 u) (eqSym e);
+  qed;
+  have a1 : LabelBranches((set1, x)) = set2 by two [set1] (negI n10) (negI n13);
+  have a2 : LabelBranches((set2, x)) = set2 by two [set2] (negI n20) (negI n23);
+  have b3 : ~(pr1((set3, x)) = set0) by rewrite [eqSym (thm_dunaev_first_projection [set3, x])] (andE1 u);
+  have a3 : LabelBranches((set3, x)) = set1 by eqTrans (unfold def_label_branches [(set3, x)]) (eqTrans (use (if_false {pr1((set3, x)) = set0} [set0, (CIF pr1((set3, x)) = set3 THEN set1 ELSE set2 FI)]) b3) (use (if_true {pr1((set3, x)) = set3} [set1, set2]) (thm_dunaev_first_projection [set3, x])));
+  show LabelBranches((set0, x)) = set0 /\ LabelBranches((set1, x)) = set2 /\ LabelBranches((set2, x)) = set2 /\ LabelBranches((set3, x)) = set1 by andI a0 a1 a2 a3;
+qed;
+
+lemma lem_label_branches_set : forall l. LabelBranches(l) set
+proof
+  take l;
+  note n = lem_numerals_in_omega;
+  have a : pr1(l) = set0 --> LabelBranches(l) set proof
+    assume e;
+    show by rewrite [eqSym (eqTrans (unfold def_label_branches [l]) (use (if_true {pr1(l) = set0} [set0, (CIF pr1(l) = set3 THEN set1 ELSE set2 FI)]) e))] (in_set (andE1 n));
+  qed;
+  have b : ~(pr1(l) = set0) --> LabelBranches(l) set proof
+    assume e;
+    note g = eqTrans (unfold def_label_branches [l]) (use (if_false {pr1(l) = set0} [set0, (CIF pr1(l) = set3 THEN set1 ELSE set2 FI)]) e);
+    have c : pr1(l) = set3 --> LabelBranches(l) set proof
+      assume q;
+      show by rewrite [eqSym (eqTrans g (use (if_true {pr1(l) = set3} [set1, set2]) q))] (in_set (andE2 n));
+    qed;
+    have d : ~(pr1(l) = set3) --> LabelBranches(l) set proof
+      assume q;
+      show by rewrite [eqSym (eqTrans g (use (if_false {pr1(l) = set3} [set1, set2]) q))] (in_set (andE3 n));
+    qed;
+    show by cases c d;
+  qed;
+  show LabelBranches(l) set by cases a b;
+qed;
+
+lemma lem_labels_distinct : forall m n x y f g. ~(m = n) --> ~(((m, x), f) = ((n, y), g))
+proof
+  take m n x y f g; assume h;
+  have a : ((m, x), f) = ((n, y), g) --> Bot proof
+    assume e;
+    note i = andE1 (thm_dunaev_opair_injective [(m, x), f, (n, y), g] e);
+    show by negE h (andE1 (thm_dunaev_opair_injective [m, x, n, y] i));
+  qed;
+  show by negI a;
+qed;
+
+lemma lem_tag_distinct : forall m n b. ~(n = m) --> ~(pr1((m, b)) = n)
+proof
+  take m n b; assume h;
+  have a : pr1((m, b)) = n --> Bot proof
+    assume e;
+    show by negE h (eqTrans (eqSym e) (thm_dunaev_first_projection [m, b]));
+  qed;
+  show by negI a;
+qed;
+
+lemma lem_branch_signature_map : forall L. Dom(BranchSignature(L)) = L /\ (forall l. l in L --> (BranchSignature(L))(l) = LabelBranches(l))
+proof
+  take L;
+  have s : forall l. l in L --> LabelBranches(l) set proof take l; assume h; show by lem_label_branches_set [l]; qed;
+  show by andE2 (map_on [BranchSignature(L), L, l => LabelBranches(l)] (unfold def_branch_signature [L]) s);
+qed;
+
+lemma lem_branch_signature_value : forall L l. l in L --> l in Dom(BranchSignature(L)) /\ (BranchSignature(L))(l) = LabelBranches(l)
+proof
+  take L l; assume h;
+  note m = lem_branch_signature_map [L];
+  show by andI (subE (eqSub2 (andE1 m)) h) (use (andE2 m) [l] h);
+qed;
+
+lemma lem_branch_signature_label : forall L l. l in Dom(BranchSignature(L)) --> l in L
+proof
+  take L l; assume h;
+  show by subE (eqSub1 (andE1 (lem_branch_signature_map [L]))) h;
+qed;
+
+lemma lem_labelled_tree : forall L l f. l in L --> f in Arrow(LabelBranches(l), LabelledTrees(L)) --> (l, f) in LabelledTrees(L)
+proof
+  take L l f; assume h k;
+  note v = lem_branch_signature_value [L, l] h;
+  have k2 : f in Arrow((BranchSignature(L))(l), WType(BranchSignature(L))) by rewrite [eqSym (andE2 v), unfold def_labelled_trees [L]] k;
+  show by rewrite [eqSym (unfold def_labelled_trees [L])] (lem_w_intro [BranchSignature(L), l, f] (andI (andE1 v) k2));
+qed;
+
+lemma lem_labelled_leaf : forall L l. l in L --> LabelBranches(l) = set0 --> (l, EmptySet) in LabelledTrees(L)
+proof
+  take L l; assume h e;
+  have f : EmptySet in Arrow(LabelBranches(l), LabelledTrees(L)) by rewrite [eqSym e] (lem_no_branches [LabelledTrees(L)]);
+  show by lem_labelled_tree [L, l, EmptySet] h f;
+qed;
+
+# a sends a label and the values at its branches to a value.
+abbrevFm IsStep (L X a) := forall l. forall k. l in L --> k in Arrow(LabelBranches(l), X) --> (a)((l, k)) in X;
+abbrevFm IsRecursion (L X a H) := H class-function /\ (Dom(H) = LabelledTrees(L) /\ WAlgHom(BranchSignature(L), X, a, H));
+
+lemma lem_tree_recursion_unique : forall L X a H G. IsRecursion(L, X, a, H) --> IsRecursion(L, X, a, G) --> H = G
+proof
+  take L X a H G; assume h g;
+  note e = fwd (unfold def_family_equality_over [H, G, WType(BranchSignature(L))]) (thm_w_type_recursion_unique [BranchSignature(L), X, a, H, G] (andI (andE2 (andE2 h)) (andE2 (andE2 g))));
+  have v : forall x. x in (Dom(H) n+ Dom(G)) --> H(x) = G(x) proof
+    take x; assume m;
+    have w : x in WType(BranchSignature(L)) by rewrite [eqTrans (andE1 (andE2 h)) (unfold def_labelled_trees [L])] (andE1 (andE2 (fwd (elem def_binary_intersection [Dom(H), Dom(G)] [x]) m)));
+    show by e [x] w;
+  qed;
+  note f = bwd (unfold def_family_equality [H, G]) (andI (eqTrans (andE1 (andE2 h)) (eqSym (andE1 (andE2 g)))) (bwd (unfold def_family_equality_over [H, G, (Dom(H) n+ Dom(G))]) v));
+  show by lem_family_ext [H, G] (andE1 (fwd (unfold def_class_function [H]) (andE1 h))) (andE1 (fwd (unfold def_class_function [G]) (andE1 g))) f;
+qed;
+
+lemma lem_tree_recursion : forall L X a. IsStep(L, X, a) --> IsRecursion(L, X, a, TreeRecursion(L, X, a))
+proof
+  take L X a; assume h;
+  have st : forall x k. x in Dom(BranchSignature(L)) /\ k in Arrow((BranchSignature(L))(x), X) --> a((x, k)) in X proof
+    take x k; assume m;
+    note l = lem_branch_signature_label [L, x] (andE1 m);
+    have k2 : k in Arrow(LabelBranches(x), X) by rewrite [andE2 (lem_branch_signature_value [L, x] l)] (andE2 m);
+    show by h [x, k] l k2;
+  qed;
+  obtain M where m : (M class-function /\ Dom(M) = WType(BranchSignature(L))) /\ WAlgHom(BranchSignature(L), X, a, M) by thm_w_type_recursion [BranchSignature(L), X, a] st;
+  have g : IsRecursion(L, X, a, M) by andI (andE1 (andE1 m)) (andI (eqTrans (andE2 (andE1 m)) (eqSym (unfold def_labelled_trees [L]))) (andE2 m));
+  have p : forall z. z in TreeRecursion(L, X, a) --> z in M proof
+    take z; assume k;
+    show by use (andE2 (fwd (elem def_tree_recursion [L, X, a] [z]) k)) [M] g;
+  qed;
+  have b : forall z. z in M --> z in TreeRecursion(L, X, a) proof
+    take z; assume k;
+    have all : forall H. IsRecursion(L, X, a, H) --> z in H proof
+      take H; assume q;
+      show by rewrite [lem_tree_recursion_unique [L, X, a, M, H] g q] k;
+    qed;
+    show by bwd (elem def_tree_recursion [L, X, a] [z]) (andI (in_set k) all);
+  qed;
+  have e : M = TreeRecursion(L, X, a) by eqI (subI b) (subI p);
+  show IsRecursion(L, X, a, TreeRecursion(L, X, a)) by rewrite [e] g;
+qed;
+
+lemma lem_tree_recursion_value : forall L X a c. IsStep(L, X, a) --> c in LabelledTrees(L) --> (TreeRecursion(L, X, a))(c) in X
+proof
+  take L X a c; assume h m;
+  have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
+  show by lem_w_hom_value [BranchSignature(L), X, a, TreeRecursion(L, X, a), c] (andE2 (andE2 (lem_tree_recursion [L, X, a] h))) m2;
+qed;
+
+lemma lem_tree_recursion_hom : forall L X a. IsStep(L, X, a) --> WAlgHom(BranchSignature(L), X, a, TreeRecursion(L, X, a))
+proof
+  take L X a; assume h;
+  show by andE2 (andE2 (lem_tree_recursion [L, X, a] h));
+qed;
+
+lemma lem_tree_recursion_leaf : forall L X a H l. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set0 --> H((l, EmptySet)) = a((l, EmptySet))
+proof
+  take L X a H l; assume h i e;
+  note v = lem_branch_signature_value [L, l] i;
+  show by thm_w_recursion_no_branches [BranchSignature(L), X, a, H, l] h (andE1 v) (eqTrans (andE2 v) e);
+qed;
+
+lemma lem_tree_recursion_one_branch : forall L X a H l c. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set1 --> c in LabelledTrees(L) --> H((l, OneBranch(c))) = a((l, OneBranch(H(c))))
+proof
+  take L X a H l c; assume h i e m;
+  note v = lem_branch_signature_value [L, l] i;
+  have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
+  show by thm_w_recursion_one_branch [BranchSignature(L), X, a, H, l, c] h (andE1 v) (eqTrans (andE2 v) e) m2;
+qed;
+
+lemma lem_tree_recursion_two_branches : forall L X a H l c d. WAlgHom(BranchSignature(L), X, a, H) --> l in L --> LabelBranches(l) = set2 --> c in LabelledTrees(L) --> d in LabelledTrees(L) --> H((l, TwoBranches(c, d))) = a((l, TwoBranches(H(c), H(d))))
+proof
+  take L X a H l c d; assume h i e m n;
+  note v = lem_branch_signature_value [L, l] i;
+  have m2 : c in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] m;
+  have n2 : d in WType(BranchSignature(L)) by rewrite [unfold def_labelled_trees [L]] n;
+  show by thm_w_recursion_two_branches [BranchSignature(L), X, a, H, l, c, d] h (andE1 v) (eqTrans (andE2 v) e) m2 n2;
+qed;
+
+lemma lem_branch_members : set0 in set2 /\ set1 in set2 /\ set0 in set1
+proof
+  note n = lem_numerals_in_omega;
+  have a : set0 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_left [set0, set1] (in_set (andE1 n)));
+  have b : set1 in set2 by rewrite [eqSym thm_set2_pair] (lem_upair_member_right [set0, set1] (in_set (andE2 n)));
+  have c : set0 in set1 by rewrite [eqSym thm_set1_singleton] (bwd (elem def_singleton [set0] [set0]) (andI (in_set (andE1 n)) (refl [set0])));
+  show by andI a b c;
+qed;

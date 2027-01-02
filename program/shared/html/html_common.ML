@@ -526,7 +526,6 @@ val shared_word_symbols : (string * string * string * string) list = [
   ("StateRelations", "definitions/def_state_relations.html", "StateRelations(S): the relations on the class S of states", "\\mathrm{StateRelations}"),
   ("ProgramLabels", "definitions/def_program_labels.html", "ProgramLabels(S): the labels of the nodes of programs", "\\mathrm{ProgramLabels}"),
   ("LabelBranches", "definitions/def_label_branches.html", "LabelBranches(l): the branches below a node with label l", "\\mathrm{LabelBranches}"),
-  ("ProgramSignature", "definitions/def_program_signature.html", "ProgramSignature(S): the labels of programs with their branches", "\\mathrm{ProgramSignature}"),
   ("Programs", "definitions/def_programs.html", "Programs(S): the programs on the states S, as trees", "\\mathrm{Programs}"),
   ("StepProgram", "definitions/def_step_program.html", "StepProgram(r): the program that makes one step of the relation r", "\\mathrm{StepProgram}"),
   ("SequenceProgram", "definitions/def_sequence_program.html", "SequenceProgram(c, d): first c, then d", "\\mathrm{SequenceProgram}"),
