@@ -1152,6 +1152,439 @@ differential_geometry/sectional_determines | The sectional curvature determines 
 # The rules of the structures, proved
 differential_geometry/chart_model | Charts as records
 
+@ Thesis | Schrödinger Semigroups and Dynamical Potentials (master thesis) | schroedinger
+The statements of Georgy Dunaev's master thesis (University of Potsdam, 2027) as theorems of a library over MKTD3, in the order of its chapters. It is the formal version: the prose of the thesis is not repeated here.
+A file stands in the chapter that its comment or the list of the formalised statements names, and a file that only helps in the first chapter that needs it.
+Which theorem belongs to which statement, and where a formal statement differs from the thesis: https://github.com/georgydunaev/set_theory_prover/issues/19#issuecomment-8225617234
+General results that the thesis uses are in the libraries Analysis and Functional analysis, among them most of chapter 1: https://obeliskproofassistant.github.io/FunctionalAnalysis/outline.html
+
+# Chapter 1. Preliminaries and Simon's kernels
+schroedinger/dense_testing | Dense testing
+schroedinger/separate_not_joint | Separate not joint
+
+# Chapter 2. The free Laplacian and the heat kernel
+schroedinger/average_at_start | Average at start
+schroedinger/averaged_family | Averaged family
+schroedinger/average_exists | Average exists
+schroedinger/gauss_average | Gauss average
+schroedinger/gauss_start | Gauss start
+schroedinger/heat_semigroup | Heat semigroup
+schroedinger/heat_commute | Heat commute
+schroedinger/semigroup_generator | Semigroup generator
+schroedinger/heat_hilbert | Heat hilbert
+schroedinger/unitary_group | Unitary group
+schroedinger/commuting_semigroups | Commuting semigroups
+schroedinger/moved_core | Moved core
+schroedinger/heat_orthogonal | Heat orthogonal
+schroedinger/l2_translation_group | L2 translation group
+schroedinger/l2_heat | L2 heat
+schroedinger/l2_laplacian | L2 laplacian
+schroedinger/gauss_spread | Gauss spread
+schroedinger/gauss_generator | Gauss generator
+schroedinger/l2_second_derivative | L2 second derivative
+schroedinger/smooth_laplacian | Smooth laplacian
+schroedinger/laplacian_translations | Laplacian translations
+schroedinger/pair_sums | Pair sums
+schroedinger/smooth_functions | Smooth functions
+schroedinger/smooth_vectors | Smooth vectors
+schroedinger/laplacian_core | Laplacian core
+schroedinger/power_average | Power average
+schroedinger/averaged_class | Averaged class
+schroedinger/kernel_steps | Kernel steps
+schroedinger/derived_averages | Derived averages
+schroedinger/heat_rows | Heat rows
+schroedinger/gauss_scaling | Gauss scaling
+schroedinger/heat_average | Heat average
+schroedinger/heat_kernel | Heat kernel
+schroedinger/heat_family | Heat family
+schroedinger/joint_products | Joint products
+schroedinger/gauss_convolution | Gauss convolution
+schroedinger/two_time_convolution | Two time convolution
+schroedinger/averages_composed | Averages composed
+schroedinger/gauss_kernel | Gauss kernel
+schroedinger/disjoint_bumps | Disjoint bumps
+schroedinger/complete_sequence | Complete sequence
+schroedinger/generator_on_cuts | Generator on cuts
+schroedinger/coupled_potential | Coupled potential
+schroedinger/potential_semigroup | Potential semigroup
+schroedinger/turned_semigroup | Turned semigroup
+schroedinger/waves_twice | Waves twice
+schroedinger/fourier_of_heat | Fourier of heat
+schroedinger/coordinate_squares | Coordinate squares
+schroedinger/euclidean_length | Euclidean length
+schroedinger/slopes_of_averages | Slopes of averages
+schroedinger/heat_flows | Heat flows
+schroedinger/power_kernel_steps | Power kernel steps
+schroedinger/flow_derivatives | Flow derivatives
+schroedinger/fourier_laplacian | Fourier laplacian
+schroedinger/heat_inequality | Heat inequality
+schroedinger/maximum_exists | Maximum exists
+schroedinger/square_barrier | Square barrier
+schroedinger/heat_maximum | Heat maximum
+schroedinger/strip_maximum | Strip maximum
+schroedinger/gauss_growth | Gauss growth
+schroedinger/gauss_line_steps | Gauss line steps
+schroedinger/gauss_top | Gauss top
+schroedinger/gauss_phase | Gauss phase
+schroedinger/heat_strip | Heat strip
+schroedinger/strip_principle | Strip principle
+schroedinger/gauss_weight | Gauss weight
+schroedinger/gauss_strip | Gauss strip
+schroedinger/heat_uniqueness | Heat uniqueness
+schroedinger/gauss_slabs | Gauss slabs
+schroedinger/power_square | Power square
+schroedinger/gauss_principle | Gauss principle
+schroedinger/gauss_time_steps | Gauss time steps
+schroedinger/heat_kernel_slopes | Heat kernel slopes
+schroedinger/heat_kernel_law | Heat kernel law
+schroedinger/heat_on_bounded | Heat on bounded
+schroedinger/region_maximum | Region maximum
+schroedinger/schroedinger_derivatives | Schroedinger derivatives
+
+# Chapter 3. Kato-Rellich, Trotter, and bounded potentials
+schroedinger/law_of_kernels | Law of kernels
+schroedinger/covered_averages | Covered averages
+schroedinger/uniform_flow | Uniform flow
+schroedinger/product_formula | Product formula
+schroedinger/lie_trotter | Lie trotter
+schroedinger/duhamel | Duhamel
+schroedinger/dyson | Dyson
+schroedinger/resolvent_domain | Resolvent domain
+schroedinger/schroedinger_semigroup | Schroedinger semigroup
+schroedinger/first_step_formula | First step formula
+schroedinger/potential_order | Potential order
+schroedinger/heat_positive | Heat positive
+schroedinger/semigroup_bounds | Semigroup bounds
+schroedinger/dual_cone_bounds | Dual cone bounds
+schroedinger/l2_order | L2 order
+schroedinger/laplace_schroedinger | Laplace schroedinger
+schroedinger/laplace_order | Laplace order
+schroedinger/l2_order_values | L2 order values
+schroedinger/kernel_vectors | Kernel vectors
+schroedinger/kernel_limit | Kernel limit
+schroedinger/kernel_rows | Kernel rows
+schroedinger/kernel_operator | Kernel operator
+schroedinger/real_cone | Real cone
+schroedinger/kernel_function | Kernel function
+schroedinger/row_family | Row family
+schroedinger/row_premises | Row premises
+schroedinger/perturbed_kernel | Perturbed kernel
+schroedinger/schroedinger_kernel | Schroedinger kernel
+schroedinger/kernel_time | Kernel time
+schroedinger/real_kernel | Real kernel
+schroedinger/euclidean_products | Euclidean products
+schroedinger/uniform_kernel | Uniform kernel
+schroedinger/uniform_semigroup | Uniform semigroup
+schroedinger/uniform_on_powers | Uniform on powers
+schroedinger/gauss_difference | Gauss difference
+schroedinger/power_weight_moves | Power weight moves
+schroedinger/heat_weight_moves | Heat weight moves
+schroedinger/gauss_later_times | Gauss later times
+schroedinger/schroedinger_uniform | Schroedinger uniform
+schroedinger/orbit_slopes | Orbit slopes
+schroedinger/pair_derivatives | Pair derivatives
+schroedinger/smoothing_semigroup | Smoothing semigroup
+schroedinger/semigroup_derivatives | Semigroup derivatives
+schroedinger/sharp_smoothing | Sharp smoothing
+schroedinger/sharp_solution | Sharp solution
+schroedinger/kernel_derivatives | Kernel derivatives
+schroedinger/ordered_kernel_derivatives | Ordered kernel derivatives
+schroedinger/sharp_time_derivatives | Sharp time derivatives
+schroedinger/action_slopes | Action slopes
+schroedinger/bounded_perturbation | Bounded perturbation
+schroedinger/class_perturbation | Class perturbation
+schroedinger/complex_times | Complex times
+schroedinger/ray_slopes | Ray slopes
+schroedinger/turned_dyson | Turned dyson
+schroedinger/ray_semigroup | Ray semigroup
+schroedinger/holomorphic_semigroup | Holomorphic semigroup
+schroedinger/schroedinger_holomorphic | Schroedinger holomorphic
+schroedinger/step_of_product | Step of product
+schroedinger/still_semigroup | Still semigroup
+schroedinger/shifted_times | Shifted times
+schroedinger/ray_operator | Ray operator
+schroedinger/complex_dyson | Complex dyson
+schroedinger/schroedinger_times | Schroedinger times
+schroedinger/shifted_group | Shifted group
+schroedinger/complex_dyson_series | Complex dyson series
+schroedinger/cone_potential | Cone potential
+schroedinger/cut_pairs | Cut pairs
+schroedinger/difference_of_rows | Difference of rows
+schroedinger/extension_unique | Extension unique
+schroedinger/gauss_exponents | Gauss exponents
+schroedinger/gauss_step_sharp | Gauss step sharp
+schroedinger/pair_slopes | Pair slopes
+schroedinger/row_gradient | Row gradient
+schroedinger/row_steps | Row steps
+schroedinger/wide_weights | Wide weights
+schroedinger/kernel_gradient | Kernel gradient
+schroedinger/gauss_short_steps | Gauss short steps
+schroedinger/gradient_continuous | Gradient continuous
+schroedinger/heat_solution | Heat solution
+schroedinger/kernel_on_integrable | Kernel on integrable
+schroedinger/kernel_far | Kernel far
+schroedinger/schroedinger_vanishing | Schroedinger vanishing
+schroedinger/schroedinger_integrable | Schroedinger integrable
+schroedinger/image_square | Image square
+schroedinger/kernel_continuous | Kernel continuous
+schroedinger/l2_perturbation | L2 perturbation
+schroedinger/root_time_growth | Root time growth
+schroedinger/row_gap_order | Row gap order
+schroedinger/schroedinger_equation | Schroedinger equation
+schroedinger/young_on_space | Young on space
+schroedinger/schroedinger_exponents | Schroedinger exponents
+schroedinger/schroedinger_gradient | Schroedinger gradient
+schroedinger/schroedinger_measures | Schroedinger measures
+schroedinger/sharp_row_slope | Sharp row slope
+schroedinger/sharp_row_gradient | Sharp row gradient
+schroedinger/sharp_gradient_limit | Sharp gradient limit
+schroedinger/sharp_heat_slopes | Sharp heat slopes
+schroedinger/sharp_kernel_gradient | Sharp kernel gradient
+schroedinger/sharp_schroedinger_gradient | Sharp schroedinger gradient
+schroedinger/telescope | Telescope
+
+# Chapter 4. Dynamical potentials and the covariant kernel
+schroedinger/finite_cover | Finite cover
+schroedinger/semigroup_compare | Semigroup compare
+schroedinger/l2_covariance | L2 covariance
+schroedinger/l2_potentials_converge | L2 potentials converge
+schroedinger/l2_orbit_spectrum | L2 orbit spectrum
+schroedinger/kernel_covariance | Kernel covariance
+schroedinger/arzela_ascoli | Arzela ascoli
+schroedinger/covariance | Covariance
+schroedinger/normalized_metric | Normalized metric
+schroedinger/potential_hull | Potential hull
+schroedinger/schroedinger_covariance | Schroedinger covariance
+
+# Chapter 5. Lipschitz and Hölder continuity in z
+schroedinger/strong_potentials | Strong potentials
+schroedinger/averaged_classes | Averaged classes
+schroedinger/exponential_rates | Exponential rates
+schroedinger/row_order | Row order
+schroedinger/perturbed_order | Perturbed order
+schroedinger/product_rows | Product rows
+schroedinger/semigroup_order | Semigroup order
+schroedinger/laplace_near_order | Laplace near order
+schroedinger/schroedinger_order | Schroedinger order
+schroedinger/semigroup_difference | Semigroup difference
+schroedinger/pair_difference | Pair difference
+schroedinger/weighted_rows | Weighted rows
+schroedinger/semigroup_injective | Semigroup injective
+schroedinger/total_translates | Total translates
+schroedinger/size_operator | Size operator
+schroedinger/multiplier_algebra | Multiplier algebra
+schroedinger/weight_moment | Weight moment
+schroedinger/shifted_moment | Shifted moment
+schroedinger/bridge_moment | Bridge moment
+schroedinger/heat_moment | Heat moment
+schroedinger/bundled_rows | Bundled rows
+schroedinger/schroedinger_gap | Schroedinger gap
+schroedinger/heat_bridge | Heat bridge
+schroedinger/weighted_gauss | Weighted gauss
+schroedinger/weighted_heat_rows | Weighted heat rows
+schroedinger/dynamic_kernel | Dynamic kernel
+schroedinger/sharp_dynamic_kernel | Sharp dynamic kernel
+schroedinger/dynamical_kernel | Dynamical kernel
+schroedinger/weighted_space | Weighted space
+schroedinger/exponential_bridge | Exponential bridge
+schroedinger/exponential_gauss | Exponential gauss
+schroedinger/square_weight | Square weight
+schroedinger/two_cuts | Two cuts
+schroedinger/heat_square | Heat square
+schroedinger/wider_gauss | Wider gauss
+schroedinger/sizes_of_parts | Sizes of parts
+schroedinger/young_bound | Young bound
+schroedinger/young_kernel | Young kernel
+schroedinger/kernel_difference | Kernel difference
+schroedinger/cut_kernel | Cut kernel
+schroedinger/cut_error | Cut error
+schroedinger/cut_place | Cut place
+schroedinger/cut_stable | Cut stable
+schroedinger/concave_kernel | Concave kernel
+schroedinger/local_operator | Local operator
+schroedinger/semigroup_cut | Semigroup cut
+schroedinger/swept_averages | Swept averages
+schroedinger/cut_commutator | Cut commutator
+schroedinger/averaged_localization | Averaged localization
+schroedinger/qualitative_continuity | Qualitative continuity
+schroedinger/cut_off_near | Cut off near
+schroedinger/spectrum_near | Spectrum near
+schroedinger/spectrum_dense | Spectrum dense
+schroedinger/spectrum_bottom | Spectrum bottom
+schroedinger/eigenvector_in_time | Eigenvector in time
+schroedinger/spectrum_in_time | Spectrum in time
+schroedinger/spectrum_top_in_time | Spectrum top in time
+schroedinger/bottom_and_top | Bottom and top
+schroedinger/cut_eigenvector | Cut eigenvector
+schroedinger/slab_cuts | Slab cuts
+schroedinger/slab_box | Slab box
+schroedinger/coordinate_box | Coordinate box
+schroedinger/l2_cuts | L2 cuts
+schroedinger/narrow_in_ball | Narrow in ball
+schroedinger/centred_vector | Centred vector
+schroedinger/concave_weighted | Concave weighted
+schroedinger/constant_potential | Constant potential
+schroedinger/continuous_start | Continuous start
+schroedinger/square_moment | Square moment
+schroedinger/euclidean_bridge | Euclidean bridge
+schroedinger/hoelder_kernel | Hoelder kernel
+schroedinger/euclidean_heat_bridge | Euclidean heat bridge
+schroedinger/kernel_gap_by_weight | Kernel gap by weight
+schroedinger/euclidean_reduced_kernel | Euclidean reduced kernel
+schroedinger/euclidean_weighted | Euclidean weighted
+schroedinger/weighted_from_bounds | Weighted from bounds
+schroedinger/euclidean_tilted_bridge | Euclidean tilted bridge
+schroedinger/euclidean_exponential_kernel | Euclidean exponential kernel
+schroedinger/near_potentials | Near potentials
+schroedinger/euclidean_weighted_kernel | Euclidean weighted kernel
+schroedinger/size_weight | Size weight
+schroedinger/euclidean_local_operator | Euclidean local operator
+schroedinger/exponential_kernel | Exponential kernel
+schroedinger/parameter_continuity | Parameter continuity
+schroedinger/norm_gap | Norm gap
+schroedinger/spectrum_compare | Spectrum compare
+schroedinger/orbit_operators | Orbit operators
+schroedinger/subsystem_spectra | Subsystem spectra
+schroedinger/subsystem_hausdorff | Subsystem hausdorff
+schroedinger/spectral_top | Spectral top
+schroedinger/family_top | Family top
+schroedinger/free_bottom | Free bottom
+schroedinger/laplace_floor | Laplace floor
+schroedinger/free_norm | Free norm
+schroedinger/iterated_kernels | Iterated kernels
+schroedinger/product_kernel_bound | Product kernel bound
+schroedinger/product_kernel_limit | Product kernel limit
+schroedinger/potential_factor | Potential factor
+schroedinger/lie_trotter_kernel | Lie trotter kernel
+schroedinger/product_kernel_steps | Product kernel steps
+schroedinger/lie_trotter_products | Lie trotter products
+schroedinger/lie_trotter_integral | Lie trotter integral
+schroedinger/lie_trotter_continuous | Lie trotter continuous
+schroedinger/lie_trotter_riemann | Lie trotter riemann
+schroedinger/local_parameter_continuity | Local parameter continuity
+schroedinger/stretched_cut_offs | Stretched cut offs
+schroedinger/localized_at_width | Localized at width
+schroedinger/semigroup_at_width | Semigroup at width
+schroedinger/semigroup_distance | Semigroup distance
+schroedinger/shear_action | Shear action
+schroedinger/shear_norm_jump | Shear norm jump
+schroedinger/subsystem_bottom | Subsystem bottom
+schroedinger/subsystem_spectra_sharp | Subsystem spectra sharp
+schroedinger/subsystem_hausdorff_sharp | Subsystem hausdorff sharp
+schroedinger/subsystem_bottom_sharp | Subsystem bottom sharp
+
+# Chapter 6. Davies' method and ergodic spectral stability
+schroedinger/orbit_spectrum | Orbit spectrum
+schroedinger/operator_orbit_spectrum | Operator orbit spectrum
+schroedinger/unitary_action | Unitary action
+schroedinger/l2_translation_action | L2 translation action
+schroedinger/gauss_separated | Gauss separated
+schroedinger/gauss_in_time | Gauss in time
+schroedinger/gap_duhamel | Gap duhamel
+schroedinger/damped_gap | Damped gap
+schroedinger/ordered_dyson | Ordered dyson
+schroedinger/dyson_expansion | Dyson expansion
+schroedinger/kernel_expansion | Kernel expansion
+schroedinger/kernel_series | Kernel series
+schroedinger/bundled_series | Bundled series
+schroedinger/schroedinger_series | Schroedinger series
+schroedinger/drift_generator | Drift generator
+schroedinger/carried_semigroups | Carried semigroups
+schroedinger/cut_both_sides | Cut both sides
+schroedinger/davies_gaffney | Davies gaffney
+schroedinger/damped_integral | Damped integral
+schroedinger/resolvent_between | Resolvent between
+schroedinger/combes_thomas | Combes thomas
+schroedinger/distance_to_set | Distance to set
+schroedinger/weighted_energy | Weighted energy
+schroedinger/weighted_growth | Weighted growth
+schroedinger/weighted_semigroup | Weighted semigroup
+schroedinger/davies_for_sets | Davies for sets
+schroedinger/combes_thomas_for_sets | Combes thomas for sets
+schroedinger/conjugated_rows | Conjugated rows
+schroedinger/conjugated_heat | Conjugated heat
+schroedinger/conjugated_kernel | Conjugated kernel
+schroedinger/growing_duhamel | Growing duhamel
+schroedinger/degree_of_terms | Degree of terms
+schroedinger/degree_of_coefficients | Degree of coefficients
+schroedinger/polynomials_near_kernel | Polynomials near kernel
+schroedinger/kernel_smooth_in_potential | Kernel smooth in potential
+schroedinger/positive_semigroups | Positive semigroups
+schroedinger/positive_kernels | Positive kernels
+schroedinger/schroedinger_positive | Schroedinger positive
+schroedinger/constant_step | Constant step
+schroedinger/constant_step_kernel | Constant step kernel
+schroedinger/mean_of_averages | Mean of averages
+schroedinger/density_of_states | Density of states
+schroedinger/weighted_averages | Weighted averages
+schroedinger/cube_limit | Cube limit
+schroedinger/cut_shape_exists | Cut shape exists
+schroedinger/trace_of_rows | Trace of rows
+schroedinger/cut_trace | Cut trace
+schroedinger/perturbed_conjugation | Perturbed conjugation
+schroedinger/davies_semigroup | Davies semigroup
+schroedinger/davies_rows | Davies rows
+schroedinger/tilted_gauss | Tilted gauss
+schroedinger/davies_weight | Davies weight
+schroedinger/phase_slope | Phase slope
+schroedinger/drift_below_laplacian | Drift below laplacian
+schroedinger/davies_operator | Davies operator
+schroedinger/generated_linear | Generated linear
+schroedinger/two_times | Two times
+schroedinger/sector_semigroup | Sector semigroup
+schroedinger/sector_times | Sector times
+schroedinger/sector_derivative | Sector derivative
+schroedinger/sector_extension | Sector extension
+schroedinger/sector_growth | Sector growth
+schroedinger/smoothing_by_energy | Smoothing by energy
+schroedinger/davies_sector | Davies sector
+schroedinger/davies_times | Davies times
+schroedinger/heat_trace | Heat trace
+schroedinger/orbit_differences | Orbit differences
+schroedinger/heat_trace_measure | Heat trace measure
+schroedinger/joint_means | Joint means
+schroedinger/density_continuous | Density continuous
+schroedinger/symmetric_terms | Symmetric terms
+schroedinger/derivative_formula | Derivative formula
+schroedinger/long_integral_on_line | Long integral on line
+schroedinger/functional_of_resolvent | Functional of resolvent
+schroedinger/orbit_closure | Orbit closure
+schroedinger/orbit_closure_spectrum | Orbit closure spectrum
+schroedinger/generic_points | Generic points
+schroedinger/time_integral_bounds | Time integral bounds
+schroedinger/time_powers | Time powers
+schroedinger/heat_kernel_in_time | Heat kernel in time
+schroedinger/heat_trace_limit | Heat trace limit
+schroedinger/heat_trace_all_times | Heat trace all times
+schroedinger/heat_trace_sum | Heat trace sum
+schroedinger/kernel_gap_flat | Kernel gap flat
+schroedinger/kernel_after_maps | Kernel after maps
+schroedinger/kernel_derivative | Kernel derivative
+schroedinger/orbital_derivative | Orbital derivative
+schroedinger/orbital_derivative_continuous | Orbital derivative continuous
+schroedinger/orbital_hoelder | Orbital hoelder
+schroedinger/orbital_smooth | Orbital smooth
+schroedinger/resolvent_kernel | Resolvent kernel
+schroedinger/resolvent_weighted | Resolvent weighted
+schroedinger/resolvent_values | Resolvent values
+schroedinger/time_totals | Time totals
+schroedinger/resolvent_gap | Resolvent gap
+schroedinger/rows_in_time | Rows in time
+schroedinger/resolvent_constants | Resolvent constants
+schroedinger/resolvent_from_kernel | Resolvent from kernel
+schroedinger/tested_vector | Tested vector
+schroedinger/resolvent_function | Resolvent function
+schroedinger/resolvent_lipschitz | Resolvent lipschitz
+schroedinger/resolvent_on_power | Resolvent on power
+schroedinger/resolvent_of_schroedinger | Resolvent of schroedinger
+schroedinger/singular_time_integral | Singular time integral
+schroedinger/resolvent_on_line | Resolvent on line
+schroedinger/weighted_series | Weighted series
+schroedinger/schroedinger_weighted_series | Schroedinger weighted series
+schroedinger/sharp_kernel_forms | Sharp kernel forms
+schroedinger/sum_of_derivatives | Sum of derivatives
+schroedinger/tilted_reduced_kernel | Tilted reduced kernel
+
 @ SelectorProofs | Selector proofs | program/mktds
 A library over MKTDS: a formalisation of a part of S. Artemov, "Serial Properties, Selector Proofs, and the Provability of Consistency": https://arxiv.org/abs/2403.12272
 One lemma is from E. Gadsby, "Properties of Selector Proofs": https://arxiv.org/abs/2509.19373
